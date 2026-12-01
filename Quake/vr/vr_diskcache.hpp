@@ -57,7 +57,7 @@ enum class Product : int
 struct Part
 {
     const void* data;
-    za::SizeT size;
+    za::SizeT   size;
 };
 
 // `parts` (in order) written beside `path` and renamed into place; false: not written (nothing left behind).
@@ -80,22 +80,42 @@ void noteShippedHit(Product p); // (with noteHit) the hit's file was the shipped
 
 // The main thread, each frame (VR_HostFrameEnd): whether a map is in play (signed on, not loading): misses from now on
 // are "in play".
-void setInPlay(bool inPlay);
+void               setInPlay(bool inPlay);
 [[nodiscard]] bool inPlay();
 
 // The file of `key` (`<folder>/<key 16 hex>.<ext>`): 4 bytes of magic, the layout's version, two numbers of the
 // caller's, then the data. read: its two numbers and its data, or false (none, another version, short); a hit or a
-// miss is counted (no file in the player's cache, or one amiss: the shipped cache's, when it has one). write: on the pool (its folder made here), counted when written.
-[[nodiscard]] bool read(Product p, const char* build, unsigned long long key, const char* ext, const char (&magic)[5],
-    unsigned& a, unsigned& b, za::Vector<char>& data, const char* what = nullptr);
-void write(Product p, const char* build, unsigned long long key, const char* ext, const char (&magic)[5], unsigned a,
-    unsigned b, const void* data, za::SizeT length);
+// miss is counted (no file in the player's cache, or one amiss: the shipped cache's, when it has one). write: on the
+// pool (its folder made here), counted when written.
+[[nodiscard]] bool read(
+    Product            p,
+    const char*        build,
+    unsigned long long key,
+    const char*        ext,
+    const char (&magic)[5],
+    unsigned&         a,
+    unsigned&         b,
+    za::Vector<char>& data,
+    const char*       what = nullptr);
+void write(Product            p,
+           const char*        build,
+           unsigned long long key,
+           const char*        ext,
+           const char (&magic)[5],
+           unsigned    a,
+           unsigned    b,
+           const void* data,
+           za::SizeT   length);
 // Any thread (a skin's normal map job, vr_normalmaps.cpp VR_SkinNormalsPost): the RGBA file of `key` in `folder`
 // (folderOf's, taken on the main thread) read into `rgba` (width x height x 4): 1 read, 2 none, 3 there but amiss.
 // Counts nothing and reads no cvar: the main thread notes what it found (noteRgbaRead) at the job's join.
-[[nodiscard]] int readRgbaAt(const za::String& folder, unsigned long long key, unsigned char* rgba, int width, int height,
-    double& seconds);
-void noteRgbaRead(Product p, int status, za::SizeT bytes, double seconds, const char* what); // main thread
+[[nodiscard]] int readRgbaAt(const za::String&  folder,
+                             unsigned long long key,
+                             unsigned char*     rgba,
+                             int                width,
+                             int                height,
+                             double&            seconds);
+void              noteRgbaRead(Product p, int status, za::SizeT bytes, double seconds, const char* what); // main thread
 // Whether that file is there (no read; the warm-up's and the loads' look-ahead).
 [[nodiscard]] bool has(Product p, const char* build, unsigned long long key, const char* ext);
 
@@ -109,7 +129,7 @@ void info_f();
 [[nodiscard]] inline unsigned long long fnv(unsigned long long h, const void* p, za::SizeT n)
 {
     const unsigned char* bytes = static_cast<const unsigned char*>(p);
-    for(za::SizeT i = 0; i < n; i++)
+    for (za::SizeT i = 0; i < n; i++)
     {
         h = (h ^ bytes[i]) * 1099511628211ull;
     }
@@ -124,12 +144,12 @@ constexpr unsigned long long fnvStart = 14695981039346656037ull;
 [[nodiscard]] inline unsigned long long wideHash(unsigned long long h, const void* p, za::SizeT n)
 {
     constexpr unsigned long long p1 = 0x9E3779B185EBCA87ull, p2 = 0xC2B2AE3D27D4EB4Full;
-    const unsigned char* bytes = static_cast<const unsigned char*>(p);
-    unsigned long long lanes[4] = {h + p1 + p2, h + p2, h, h - p1};
-    za::SizeT i = 0;
-    for(; i + 32 <= n; i += 32)
+    const unsigned char*         bytes    = static_cast<const unsigned char*>(p);
+    unsigned long long           lanes[4] = {h + p1 + p2, h + p2, h, h - p1};
+    za::SizeT                    i        = 0;
+    for (; i + 32 <= n; i += 32)
     {
-        for(int k = 0; k < 4; k++)
+        for (int k = 0; k < 4; k++)
         {
             unsigned long long w;
             ZA_MEMCPY(&w, bytes + i + 8 * k, 8);

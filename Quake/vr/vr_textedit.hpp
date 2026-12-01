@@ -15,9 +15,9 @@ namespace qvr::textedit
 struct Box
 {
     float x{0.f}, top{0.f}, bottom{0.f}, size{8.f};
-    int first{0};
-    int visible{0};
-    bool shown{false};
+    int   first{0};
+    int   visible{0};
+    bool  shown{false};
 };
 
 // A za::String field: its caret (-1: the text's end) and the selection's anchor (-1: none), its box.

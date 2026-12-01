@@ -38,41 +38,63 @@ namespace grab
 
 enum class Kind : za::U8
 {
-    None = 0,
-    ZoneDrag = 1,
+    None         = 0,
+    ZoneDrag     = 1,
     ChainsawCord = 2,
-    Lamp = 3,
-    Climb = 4,
-    Foe = 5,
-    Ragdoll = 6,
-    Prop = 7,
-    Round = 8,
-    ArmedWeapon = 9,
-    Weapon = 10,
-    Box = 11,
-    SecondHand = 12,
-    Torch = 13,
+    Lamp         = 3,
+    Climb        = 4,
+    Foe          = 5,
+    Ragdoll      = 6,
+    Prop         = 7,
+    Round        = 8,
+    ArmedWeapon  = 9,
+    Weapon       = 10,
+    Box          = 11,
+    SecondHand   = 12,
+    Torch        = 13,
     GrenadePouch = 14,
-    AmmoPouch = 15,
-    Holster = 16,
-    ForceCatch = 17,
+    AmmoPouch    = 15,
+    Holster      = 16,
+    ForceCatch   = 17,
 };
 
 struct Candidate
 {
-    Kind kind = Kind::None;
-    edict_t* ent = nullptr;
-    float distance = 0.f; // units from the hand (its fist) to the thing; 0 when the provider only tests touching
+    Kind     kind     = Kind::None;
+    edict_t* ent      = nullptr;
+    float    distance = 0.f; // units from the hand (its fist) to the thing; 0 when the provider only tests touching
 
-    [[nodiscard]] constexpr int priority() const { return static_cast<int>(kind); } // smaller takes the grip
-    [[nodiscard]] constexpr explicit operator bool() const { return kind != Kind::None; }
+    [[nodiscard]] constexpr int priority() const
+    {
+        return static_cast<int>(kind);
+    } // smaller takes the grip
+    [[nodiscard]] constexpr explicit operator bool() const
+    {
+        return kind != Kind::None;
+    }
 };
 
 [[nodiscard]] constexpr const char* name(Kind k)
 {
-    constexpr const char* names[] = {"none", "zone drag", "chainsaw cord", "lamp", "climb", "foe", "ragdoll", "prop",
-        "round", "armed weapon", "weapon", "box", "second hand", "torch", "grenade pouch", "ammo pouch", "holster",
-        "force catch"};
+    constexpr const char* names[] =
+        {"none",
+         "zone drag",
+         "chainsaw cord",
+         "lamp",
+         "climb",
+         "foe",
+         "ragdoll",
+         "prop",
+         "round",
+         "armed weapon",
+         "weapon",
+         "box",
+         "second hand",
+         "torch",
+         "grenade pouch",
+         "ammo pouch",
+         "holster",
+         "force catch"};
     const int i = static_cast<int>(k);
     return i >= 0 && i < static_cast<int>(sizeof(names) / sizeof(names[0])) ? names[i] : "?";
 }

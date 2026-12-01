@@ -7211,6 +7211,7 @@ struct VR_SmallGibRow
 	float QG_VIEW::*mult, QG_VIEW::*brains;
 };
 static constexpr VR_SmallGibRow vr_smallgib_rows[] = {
+	// clang-format off
 	{&QG_VIEW::army_die, &QG_VIEW::cvarh_vr_smallgibs_mult_grunt, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_grunt},
 	{&QG_VIEW::enf_die, &QG_VIEW::cvarh_vr_smallgibs_mult_enforcer, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_enforcer},
 	{&QG_VIEW::dog_die, &QG_VIEW::cvarh_vr_smallgibs_mult_dog, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_dog},
@@ -7228,6 +7229,7 @@ static constexpr VR_SmallGibRow vr_smallgib_rows[] = {
 	{&QG_VIEW::gremlin_die, &QG_VIEW::cvarh_vr_smallgibs_mult_gremlin, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_gremlin},
 	{&QG_VIEW::scourge_die, &QG_VIEW::cvarh_vr_smallgibs_mult_scourge, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_scourge},
 	{&QG_VIEW::eel_death, &QG_VIEW::cvarh_vr_smallgibs_mult_eel, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_eel},
+	// clang-format on
 	// a zombie or a mummy beheaded (vr_decap.qc): as VR_Corpse_Parts reads them (the mummy's row by its classname, below)
 	{&QG_VIEW::VR_Decap_ZombieDie, &QG_VIEW::cvarh_vr_smallgibs_mult_zombie, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_zombie},
 	{&QG_VIEW::zombie_die, &QG_VIEW::cvarh_vr_smallgibs_mult_zombie, &QG_VIEW::cvarh_vr_smallgibs_brains_mult_zombie},

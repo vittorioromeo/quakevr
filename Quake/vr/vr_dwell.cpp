@@ -29,7 +29,7 @@ constexpr Shadowed shadowedFiles[] = {
 #undef VR_DWELL_SHADOWED
 
 constexpr const char* ownerStatus[] = {nullptr, "vr_hipnotic_status", "vr_rogue_status", "vr_ad_status"};
-bool versionWarned = false; // (the "another version" line said once)
+bool                  versionWarned = false; // (the "another version" line said once)
 
 } // namespace
 
@@ -41,25 +41,30 @@ int versionStatus(const char* folder)
     char path[MAX_OSPATH];
     q_snprintf(path, sizeof(path), "%s/progs.dat", folder);
     const int status = qvr::sha256::fileMatches(path, VR_DWELL_PROGS_SIZE, VR_DWELL_PROGS_SHA) ? 1 : 3;
-    if(status != 1 && !versionWarned)
+    if (status != 1 && !versionWarned)
     {
         versionWarned = true;
-        Con_Printf("VR: Dwell in %s is not v2.2 (its progs.dat differs). Quake VR plays Dwell v2.2 (dwellv2p2.zip): "
-                   "install it over this one.\n", folder);
+        Con_Printf(
+            "VR: Dwell in %s is not v2.2 (its progs.dat differs). Quake VR plays Dwell v2.2 (dwellv2p2.zip): "
+            "install it over this one.\n",
+            folder);
     }
     return status;
 }
 
 bool skipInFolder(const char* filename)
 {
-    if(!q_strcasecmp(filename, "quake.rc") || !q_strcasecmp(filename, "progs.dat") ||
+    if (!q_strcasecmp(filename, "quake.rc") || !q_strcasecmp(filename, "progs.dat") ||
         !q_strcasecmp(filename, "csprogs.dat") || !q_strcasecmp(filename, "default.cfg"))
     {
         return true;
     }
-    for(const Shadowed& s : shadowedFiles) // (78 names, sorted; a lookup per file search while Dwell is active)
+    for (const Shadowed& s : shadowedFiles) // (78 names, sorted; a lookup per file search while Dwell is active)
     {
-        if(q_strcasecmp(filename, s.name)) { continue; }
+        if (q_strcasecmp(filename, s.name))
+        {
+            continue;
+        }
         return s.owner == 0 || Cvar_VariableValue(ownerStatus[s.owner]) == 1.f;
     }
     return false;
@@ -73,11 +78,14 @@ bool skipOutside(const char* filename)
 
 bool folderMounted()
 {
-    for(const searchpath_t* s = com_searchpaths; s; s = s->next)
+    for (const searchpath_t* s = com_searchpaths; s; s = s->next)
     {
         char name[MAX_OSPATH];
         VR_GameFolderName(s->pack ? s->pack->filename : s->filename, name, sizeof(name));
-        if(!q_strcasecmp(name, "dwell") || !q_strcasecmp(name, "dwellv2p2")) { return true; }
+        if (!q_strcasecmp(name, "dwell") || !q_strcasecmp(name, "dwellv2p2"))
+        {
+            return true;
+        }
     }
     return false;
 }

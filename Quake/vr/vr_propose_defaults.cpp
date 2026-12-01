@@ -45,25 +45,27 @@ enum Rank : int
 struct Row
 {
     const cvar_t* var{nullptr};
-    za::String area;  // its section's title: the pages above its row, "Weapon slot 05 (progs/v_rock.mdl)", ...
-    za::String where; // its row's menu path ("" : not in the menus)
-    int rank{RankOther};
+    za::String    area;  // its section's title: the pages above its row, "Weapon slot 05 (progs/v_rock.mdl)", ...
+    za::String    where; // its row's menu path ("" : not in the menus)
+    int           rank{RankOther};
 };
 
 // What a name holding one of these looks like (lower case): one's own (the body, the room, the comfort settings, the
 // menus' own state) or a debug aid.
-constexpr const char* personalParts[] = {"calib", "bodycal", "handcal", "comfort", "height", "handed", "seated",
-    "floor_offset", "gunangle", "gunyaw", "offhandpitch", "offhandyaw", "dominant", "body_tweak", "body_arm",
-    "body_elbow", "body_shoulder", "body_forearm", "body_wrist", "body_eye", "body_torso", "xr_runtime", "_version",
-    "tips_seen", "tutorial", "note_device", "vr_motion_", "vr_menu_", "vignette", "snapturn"};
-constexpr const char* debugParts[] = {"debug", "test", "show", "dump", "profile", "trace", "mock", "dryrun",
-    "developer", "verbose", "_log", "log_"};
+constexpr const char* personalParts[] =
+    {"calib",      "bodycal",      "handcal",    "comfort",    "height",        "handed",
+     "seated",     "floor_offset", "gunangle",   "gunyaw",     "offhandpitch",  "offhandyaw",
+     "dominant",   "body_tweak",   "body_arm",   "body_elbow", "body_shoulder", "body_forearm",
+     "body_wrist", "body_eye",     "body_torso", "xr_runtime", "_version",      "tips_seen",
+     "tutorial",   "note_device",  "vr_motion_", "vr_menu_",   "vignette",      "snapturn"};
+constexpr const char* debugParts[] =
+    {"debug", "test", "show", "dump", "profile", "trace", "mock", "dryrun", "developer", "verbose", "_log", "log_"};
 
 [[nodiscard]] bool hasAny(const char* name, const char* const* parts, int count)
 {
-    for(int i = 0; i < count; i++)
+    for (int i = 0; i < count; i++)
     {
-        if(ZA_STRSTR(name, parts[i]))
+        if (ZA_STRSTR(name, parts[i]))
         {
             return true;
         }
@@ -74,11 +76,11 @@ constexpr const char* debugParts[] = {"debug", "test", "show", "dump", "profile"
 // Two values the same: as numbers when both are (0.50 and 0.5), else as text.
 [[nodiscard]] bool sameValue(const char* a, const char* b)
 {
-    char* endA = nullptr;
-    char* endB = nullptr;
-    const double x = strtod(a, &endA);
-    const double y = strtod(b, &endB);
-    if(endA != a && !*endA && endB != b && !*endB)
+    char*        endA = nullptr;
+    char*        endB = nullptr;
+    const double x    = strtod(a, &endA);
+    const double y    = strtod(b, &endB);
+    if (endA != a && !*endA && endB != b && !*endB)
     {
         return static_cast<float>(x) == static_cast<float>(y);
     }
@@ -89,13 +91,13 @@ constexpr const char* debugParts[] = {"debug", "test", "show", "dump", "profile"
 [[nodiscard]] int slotOf(const char* name)
 {
     const char* last = ZA_STRRCHR(name, '_');
-    if(!last || !last[1])
+    if (!last || !last[1])
     {
         return 0;
     }
-    for(const char* c = last + 1; *c; c++)
+    for (const char* c = last + 1; *c; c++)
     {
-        if(*c < '0' || *c > '9')
+        if (*c < '0' || *c > '9')
         {
             return 0;
         }
@@ -106,8 +108,8 @@ constexpr const char* debugParts[] = {"debug", "test", "show", "dump", "profile"
 // The weapon or held object slot's area, `prefix` "vr_wofs" or "vr_prop": its model (its ID key) after its number.
 [[nodiscard]] za::String slotArea(const char* title, const char* prefix, int slot)
 {
-    const cvar_t* id = Cvar_FindVar(va("%s_id_%02d", prefix, slot));
-    const char* model = id && id->string[0] ? id->string : "free";
+    const cvar_t* id    = Cvar_FindVar(va("%s_id_%02d", prefix, slot));
+    const char*   model = id && id->string[0] ? id->string : "free";
     return za::String{va("%s %02d (%s)", title, slot, model)};
 }
 
@@ -115,10 +117,10 @@ constexpr const char* debugParts[] = {"debug", "test", "show", "dump", "profile"
 // one, itself.
 [[nodiscard]] za::String prefixArea(const char* name)
 {
-    const char* first = ZA_STRCHR(name, '_');
+    const char* first  = ZA_STRCHR(name, '_');
     const char* second = first && !q_strncasecmp(name, "vr_", 3) ? ZA_STRCHR(first + 1, '_') : nullptr;
-    const char* end = second ? second : first;
-    if(!end)
+    const char* end    = second ? second : first;
+    if (!end)
     {
         return za::String{"Not in the menus: "} + name;
     }
@@ -129,15 +131,15 @@ constexpr const char* debugParts[] = {"debug", "test", "show", "dump", "profile"
 {
     char lower[128];
     q_strlcpy(lower, var.name, sizeof(lower));
-    for(char* c = lower; *c; c++)
+    for (char* c = lower; *c; c++)
     {
         *c = *c >= 'A' && *c <= 'Z' ? static_cast<char>(*c - 'A' + 'a') : *c;
     }
-    if(hasAny(lower, debugParts, static_cast<int>(sizeof(debugParts) / sizeof(debugParts[0]))))
+    if (hasAny(lower, debugParts, static_cast<int>(sizeof(debugParts) / sizeof(debugParts[0]))))
     {
         return ", debug?";
     }
-    if(hasAny(lower, personalParts, static_cast<int>(sizeof(personalParts) / sizeof(personalParts[0]))))
+    if (hasAny(lower, personalParts, static_cast<int>(sizeof(personalParts) / sizeof(personalParts[0]))))
     {
         return ", personal?";
     }
@@ -148,7 +150,7 @@ constexpr const char* debugParts[] = {"debug", "test", "show", "dump", "profile"
 [[nodiscard]] za::String quoted(const char* value)
 {
     za::String out{"\""};
-    for(const char* c = value; *c; c++)
+    for (const char* c = value; *c; c++)
     {
         out += *c == '"' ? '\'' : *c;
     }
@@ -168,7 +170,7 @@ int write(za::String& path)
 {
     // First the config and tunables.cfg, as quit writes them (Host_WriteConfiguration, the one path): his changes kept
     // on disk right away, should the game crash before he quits.
-    if(Host_WriteConfiguration())
+    if (Host_WriteConfiguration())
     {
 #ifdef QVR_RELEASE
         Con_Printf("Saved your settings to disk: %s\n", CONFIG_NAME);
@@ -178,89 +180,91 @@ int write(za::String& path)
     }
     else
     {
-        Con_Printf("\x02" "Your settings were not saved to disk (-noconfigwrite, the config not loaded, or a write "
-                          "failed)\n");
+        Con_Printf(
+            "\x02"
+            "Your settings were not saved to disk (-noconfigwrite, the config not loaded, or a write "
+            "failed)\n");
     }
 
     za::Vector<Row> rows;
     // The cvars, then the data tables' values (no cvars: weapons.txt's and props.txt's stand-ins, by their old names).
     za::Vector<const cvar_t*> vars;
-    for(const cvar_t* var = Cvar_FindVarAfter("", 0); var; var = Cvar_FindVarAfter(var->name, 0))
+    for (const cvar_t* var = Cvar_FindVarAfter("", 0); var; var = Cvar_FindVarAfter(var->name, 0))
     {
         vars.pushBack(var);
     }
-    for(const za::Span<cvar_t> table : standInTables())
+    for (const za::Span<cvar_t> table : standInTables())
     {
-        for(const cvar_t& var : table)
+        for (const cvar_t& var : table)
         {
             vars.pushBack(&var);
         }
     }
-    for(const cvar_t* var : vars)
+    for (const cvar_t* var : vars)
     {
-        if(!var->default_string || (var->flags & CVAR_ROM) || sameValue(var->string, var->default_string))
+        if (!var->default_string || (var->flags & CVAR_ROM) || sameValue(var->string, var->default_string))
         {
             continue;
         }
         Row r;
-        r.var = var;
+        r.var          = var;
         const int slot = slotOf(var->name);
-        if(slot > 0 && !q_strncasecmp(var->name, "vr_wofs_", 8))
+        if (slot > 0 && !q_strncasecmp(var->name, "vr_wofs_", 8))
         {
-            r.rank = RankWeaponSlot;
-            r.area = slotArea("Weapon slot", "vr_wofs", slot);
+            r.rank  = RankWeaponSlot;
+            r.area  = slotArea("Weapon slot", "vr_wofs", slot);
             r.where = "its weapon's tuning pages (that weapon held)";
         }
-        else if(slot > 0 && !q_strncasecmp(var->name, "vr_prop_", 8))
+        else if (slot > 0 && !q_strncasecmp(var->name, "vr_prop_", 8))
         {
-            r.rank = RankPropSlot;
-            r.area = slotArea("Held object slot", "vr_prop", slot);
+            r.rank  = RankPropSlot;
+            r.area  = slotArea("Held object slot", "vr_prop", slot);
             r.where = "its held object's tuning pages (that object held)";
         }
         rows.pushBack(ZA_MOVE(r));
     }
 
     // The menus' rows: each setting's first (nearest the roots).
-    menu::forEachSettingPath(
-        [&](const cvar_t& var, const char* page, const char* label)
-        {
-            for(Row& r : rows)
-            {
-                if(r.var == &var && r.rank == RankOther && r.where.empty())
-                {
-                    r.rank = RankMenu;
-                    r.area = page;
-                    r.where = za::String{page} + " > " + label;
-                }
-            }
-        });
-    for(Row& r : rows)
+    menu::forEachSettingPath([&](const cvar_t& var, const char* page, const char* label)
     {
-        if(r.rank == RankOther)
+        for (Row& r : rows)
+        {
+            if (r.var == &var && r.rank == RankOther && r.where.empty())
+            {
+                r.rank  = RankMenu;
+                r.area  = page;
+                r.where = za::String{page} + " > " + label;
+            }
+        }
+    });
+    for (Row& r : rows)
+    {
+        if (r.rank == RankOther)
         {
             r.area = prefixArea(r.var->name);
         }
     }
-    za::stableSort(rows.begin(), rows.end(),
-        [](const Row& a, const Row& b)
+    za::stableSort(rows.begin(),
+                   rows.end(),
+                   [](const Row& a, const Row& b)
+    {
+        if (a.rank != b.rank)
         {
-            if(a.rank != b.rank)
-            {
-                return a.rank < b.rank;
-            }
-            if(const int order = q_strcasecmp(a.area.cStr(), b.area.cStr()); order != 0)
-            {
-                return order < 0;
-            }
-            return q_strcasecmp(a.var->name, b.var->name) < 0;
-        });
+            return a.rank < b.rank;
+        }
+        if (const int order = q_strcasecmp(a.area.cStr(), b.area.cStr()); order != 0)
+        {
+            return order < 0;
+        }
+        return q_strcasecmp(a.var->name, b.var->name) < 0;
+    });
 
-    const time_t now = time(nullptr);
+    const time_t     now = time(nullptr);
     const za::String dir = za::String{com_gamedir} + "/proposed_defaults";
     files::createDirectories(dir.cStr());
     const za::String stamp = files::timestamp(now);
-    path = dir + "/" + stamp + ".cfg";
-    for(int n = 2; files::exists(path.cStr()); n++)
+    path                   = dir + "/" + stamp + ".cfg";
+    for (int n = 2; files::exists(path.cStr()); n++)
     {
         path = va("%s/%s_%d.cfg", dir.cStr(), stamp.cStr(), n); // (two in one second)
     }
@@ -268,12 +272,13 @@ int write(za::String& path)
     za::String text;
     text += "// Quake VR: settings changed from their shipped defaults, proposed as new defaults (vr_propose_defaults, ";
     text += files::timestamp(now, "%Y-%m-%d %H:%M:%S");
-    text += ").\n// Nothing was changed in the game. Each line: name \"value\" // default \"old\", its menu row, archived or "
-            "not;\n// \"personal?\" and \"debug?\" mark the rows that look like one's own or a debug aid, for filtering.\n";
+    text +=
+        ").\n// Nothing was changed in the game. Each line: name \"value\" // default \"old\", its menu row, archived or "
+        "not;\n// \"personal?\" and \"debug?\" mark the rows that look like one's own or a debug aid, for filtering.\n";
     const za::String* lastArea = nullptr;
-    for(const Row& r : rows)
+    for (const Row& r : rows)
     {
-        if(!lastArea || *lastArea != r.area)
+        if (!lastArea || *lastArea != r.area)
         {
             text += "\n// == ";
             text += r.area;
@@ -291,11 +296,11 @@ int write(za::String& path)
         text += tagOf(*r.var);
         text += "\n";
     }
-    if(rows.empty())
+    if (rows.empty())
     {
         text += "\n// Nothing changed from the defaults.\n";
     }
-    if(!files::writeText(path.cStr(), text.toStringView()))
+    if (!files::writeText(path.cStr(), text.toStringView()))
     {
         Con_Printf("vr_propose_defaults: can't write %s\n", path.cStr());
         return -1;

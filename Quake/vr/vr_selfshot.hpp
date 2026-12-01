@@ -18,20 +18,20 @@ namespace qvr::selfshot
 // The parts (QC vr_selfshot.qc QVR_SS_PART_*): a skip mask is 1 << part.
 enum Part : int
 {
-    PartTorso = 0,
-    PartLegs = 1,
-    PartOffForearm = 2,
-    PartOffHand = 3,
+    PartTorso       = 0,
+    PartLegs        = 1,
+    PartOffForearm  = 2,
+    PartOffHand     = 3,
     PartMainForearm = 4,
-    PartMainHand = 5,
-    PartHead = 6, // (your own shots only: current(); the wounds' capsules, build(), have none)
+    PartMainHand    = 5,
+    PartHead        = 6, // (your own shots only: current(); the wounds' capsules, build(), have none)
 };
 
 struct Capsule
 {
     glm::vec3 a{0.f}, b{0.f};
-    float r{1.f};
-    int part{PartTorso};
+    float     r{1.f};
+    int       part{PartTorso};
 };
 
 using Capsules = za::InPlaceVector<Capsule, 7>;
@@ -40,8 +40,8 @@ using Capsules = za::InPlaceVector<Capsule, 7>;
 // the body is posed): the torso and the legs, each forearm from the elbow to the wrist, each hand past the wrist.
 [[nodiscard]] Capsules build(entity_t* const own[3]);
 
-// Another player's copy's (syncfix5; mpavatar::woundTargets): the same round his drawn body and hands -- the torso and the
-// legs round the pelvis, each forearm back from the hand along its drawn way, the hand. His wounds' and his gore's.
+// Another player's copy's (syncfix5; mpavatar::woundTargets): the same round his drawn body and hands -- the torso and
+// the legs round the pelvis, each forearm back from the hand along its drawn way, the hand. His wounds' and his gore's.
 [[nodiscard]] Capsules buildCopy(entity_t* const copy[3]);
 
 // As drawn now (view::woundTargets), and the head round the eyes (the view's place and angles: PartHead).
@@ -49,10 +49,10 @@ using Capsules = za::InPlaceVector<Capsule, 7>;
 
 struct Hit
 {
-    float fraction{1.f}; // along a..b (0: it starts inside)
+    float     fraction{1.f}; // along a..b (0: it starts inside)
     glm::vec3 at{0.f};
     glm::vec3 normal{0.f};
-    int part{-1};
+    int       part{-1};
 };
 
 // Where the segment a..b (a sphere of `radius` swept along it) first meets one of `caps` not in `skip` (1 << part).

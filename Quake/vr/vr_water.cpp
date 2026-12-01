@@ -84,7 +84,6 @@
 #include "vr_api_render.h"
 
 
-
 extern "C" za::SizeT gl_bmodel_vbo_size; // r_brush.c
 
 namespace qvr::water
@@ -97,26 +96,27 @@ namespace
 // them, linearly filtered, 0 past its border. The shader reads it a cell out from a surface, on the side it is seen
 // from: the floors and walls of a pool are lit, a dry ledge over the water or the far side of a pool's wall not.
 
-GLuint volumeTex = 0;
-const qmodel_t* volumeModel = nullptr;
-char volumeName[MAX_QPATH] = {};
-bool volumeWet = false;
-float volumeOrigin[3] = {};
-float volumeScale[3] = {};
-float volumeCell = 16.f;
+GLuint          volumeTex             = 0;
+const qmodel_t* volumeModel           = nullptr;
+char            volumeName[MAX_QPATH] = {};
+bool            volumeWet             = false;
+float           volumeOrigin[3]       = {};
+float           volumeScale[3]        = {};
+float           volumeCell            = 16.f;
 
 // A water or slime leaf, not a teleport's (the thin water brush a teleport's face is on).
 bool wetLeaf(const qmodel_t* m, const mleaf_t* leaf)
 {
-    if(const int kind = worldtrace::liquidKind(leaf->contents); kind != CONTENTS_WATER && kind != CONTENTS_SLIME) // (a current: water)
+    if (const int kind = worldtrace::liquidKind(leaf->contents);
+        kind != CONTENTS_WATER && kind != CONTENTS_SLIME) // (a current: water)
     {
         return false;
     }
     bool liquid = false, tele = false;
-    for(int i = 0; i < leaf->nummarksurfaces; i++)
+    for (int i = 0; i < leaf->nummarksurfaces; i++)
     {
         const int s = leaf->firstmarksurface[i];
-        if(s < 0 || s >= m->numsurfaces)
+        if (s < 0 || s >= m->numsurfaces)
         {
             continue;
         }
@@ -137,11 +137,11 @@ struct CellBox
 // What buildVolume fills its texels by: the cells' centres (as the point test takes them) and what they go to.
 struct VolumeFill
 {
-    qmodel_t* m;
-    const za::Vector<char>& wet;
+    qmodel_t*                  m;
+    const za::Vector<char>&    wet;
     za::Vector<unsigned char>& texels;
-    int nx, ny;
-    float cell;
+    int                        nx, ny;
+    float                      cell;
 
     // The centre of cell `i` along `axis`: the very float the point test was given (the same expression).
     [[nodiscard]] float centre(int axis, int i) const
@@ -151,7 +151,7 @@ struct VolumeFill
 
     void set(int x, int y, int z, const mleaf_t* leaf) const
     {
-        const za::PtrDiffT li = leaf - m->leafs;
+        const za::PtrDiffT li                                 = leaf - m->leafs;
         texels[(static_cast<za::SizeT>(z) * ny + y) * nx + x] = li >= 0 && li <= m->numleafs && wet[li] ? 255 : 0;
     }
 
@@ -161,63 +161,63 @@ struct VolumeFill
     // a few thousand box tests and the cells along the planes' cuts instead of a descent for each of up to 4M cells.
     void fill(const mnode_t* node, const CellBox& box) const
     {
-        while(node->contents >= 0)
+        while (node->contents >= 0)
         {
             // The plane's distance over the box's centres (a linear function: the extremes at its corners, the centres
             // growing with the index along each axis), in double; a float's test (DotProduct less dist) is within
             // `slack` of it.
             const mplane_t* plane = node->plane;
             double lo = -static_cast<double>(plane->dist), hi = lo, size = za::abs(static_cast<double>(plane->dist));
-            for(int a = 0; a < 3; a++)
+            for (int a = 0; a < 3; a++)
             {
-                const double n = plane->normal[a];
+                const double n  = plane->normal[a];
                 const double c0 = centre(a, box.lo[a]), c1 = centre(a, box.hi[a] - 1);
                 lo += za::min(n * c0, n * c1);
                 hi += za::max(n * c0, n * c1);
                 size += za::max(za::abs(n * c0), za::abs(n * c1));
             }
             const double slack = size * 1e-5 + 1e-6; // (the float test's rounding: a few times 2^-24 of `size`)
-            if(lo > slack)
+            if (lo > slack)
             {
                 node = node->children[0]; // all in front (d > 0)
             }
-            else if(hi < -slack)
+            else if (hi < -slack)
             {
                 node = node->children[1]; // all behind
             }
             else
             {
                 int widest = 0;
-                for(int a = 1; a < 3; a++)
+                for (int a = 1; a < 3; a++)
                 {
-                    if(box.hi[a] - box.lo[a] > box.hi[widest] - box.lo[widest])
+                    if (box.hi[a] - box.lo[a] > box.hi[widest] - box.lo[widest])
                     {
                         widest = a;
                     }
                 }
-                if(box.hi[widest] - box.lo[widest] == 1)
+                if (box.hi[widest] - box.lo[widest] == 1)
                 {
                     // One cell on (or about) the plane: the point test itself.
                     vec3_t p = {centre(0, box.lo[0]), centre(1, box.lo[1]), centre(2, box.lo[2])};
                     set(box.lo[0], box.lo[1], box.lo[2], Mod_PointInLeaf(p, m));
                     return;
                 }
-                const int mid = (box.lo[widest] + box.hi[widest]) / 2;
-                CellBox half = box;
+                const int mid   = (box.lo[widest] + box.hi[widest]) / 2;
+                CellBox   half  = box;
                 half.hi[widest] = mid;
                 fill(node, half);
-                half = box;
+                half            = box;
                 half.lo[widest] = mid;
                 fill(node, half);
                 return;
             }
         }
         const mleaf_t* leaf = reinterpret_cast<const mleaf_t*>(node);
-        for(int z = box.lo[2]; z < box.hi[2]; z++)
+        for (int z = box.lo[2]; z < box.hi[2]; z++)
         {
-            for(int y = box.lo[1]; y < box.hi[1]; y++)
+            for (int y = box.lo[1]; y < box.hi[1]; y++)
             {
-                for(int x = box.lo[0]; x < box.hi[0]; x++)
+                for (int x = box.lo[0]; x < box.hi[0]; x++)
                 {
                     set(x, y, z, leaf);
                 }
@@ -227,7 +227,7 @@ struct VolumeFill
 };
 
 jobs::Site layersSite{"water volume"}; // (its parallelFor: vr_jobs_sites)
-jobs::Site meshSite{"water mesh"};      // (buildMesh's rims and faces, a face at a time: vr_jobs_sites)
+jobs::Site meshSite{"water mesh"};     // (buildMesh's rims and faces, a face at a time: vr_jobs_sites)
 
 void buildVolume(qmodel_t* m)
 {
@@ -236,73 +236,73 @@ void buildVolume(qmodel_t* m)
     volumeWet = false;
 
     za::Vector<char> wet(static_cast<za::SizeT>(m->numleafs) + 1, 0);
-    float mins[3] = {1e9f, 1e9f, 1e9f}, maxs[3] = {-1e9f, -1e9f, -1e9f};
-    for(int i = 0; i <= m->numleafs; i++)
+    float            mins[3] = {1e9f, 1e9f, 1e9f}, maxs[3] = {-1e9f, -1e9f, -1e9f};
+    for (int i = 0; i <= m->numleafs; i++)
     {
         const mleaf_t* leaf = m->leafs + i;
-        if(!wetLeaf(m, leaf))
+        if (!wetLeaf(m, leaf))
         {
             continue;
         }
-        wet[i] = 1;
+        wet[i]    = 1;
         volumeWet = true;
-        for(int a = 0; a < 3; a++)
+        for (int a = 0; a < 3; a++)
         {
             mins[a] = za::min(mins[a], leaf->minmaxs[a]);
             maxs[a] = za::max(maxs[a], leaf->minmaxs[3 + a]);
         }
     }
-    if(!volumeWet)
+    if (!volumeWet)
     {
         return;
     }
 
     // 16-unit cells, coarser for big water (at most 256 a side, 4M cells); a cell of margin all round.
     float cell = 16.f;
-    int dims[3];
-    for(;;)
+    int   dims[3];
+    for (;;)
     {
         za::SizeT total = 1;
-        bool fits = true;
-        for(int a = 0; a < 3; a++)
+        bool      fits  = true;
+        for (int a = 0; a < 3; a++)
         {
             dims[a] = static_cast<int>(za::ceil((maxs[a] - mins[a]) / cell)) + 2;
             fits &= dims[a] <= 256;
             total *= static_cast<za::SizeT>(dims[a]);
         }
-        if(fits && total <= (4u << 20))
+        if (fits && total <= (4u << 20))
         {
             break;
         }
         cell *= 1.25f;
     }
-    for(int a = 0; a < 3; a++)
+    for (int a = 0; a < 3; a++)
     {
         volumeOrigin[a] = mins[a] - cell;
-        volumeScale[a] = 1.f / (dims[a] * cell);
+        volumeScale[a]  = 1.f / (dims[a] * cell);
     }
 
     volumeCell = cell;
 
-    const int nx = dims[0], ny = dims[1], nz = dims[2];
+    const int                 nx = dims[0], ny = dims[1], nz = dims[2];
     za::Vector<unsigned char> texels(static_cast<za::SizeT>(nx) * ny * nz);
     // Up to 4M cells, each the leaf its centre is in (a descent of the BSP tree each: 80-90 ms for e1m1 on one thread,
     // before 2026-10-12): boxes of cells down the tree instead (VolumeFill::fill), the layers shared out among the
     // game's threads (vr_jobs.hpp), each writing its own (the model only read), all done before the upload. The same
     // texels.
     const VolumeFill volume{m, wet, texels, nx, ny, cell};
-    const za::Clock clock;
+    const za::Clock  clock;
     jobs::parallelFor(layersSite, static_cast<za::SizeT>(nz), 1, [&](za::SizeT z0, za::SizeT z1) {
         volume.fill(m->nodes, CellBox{{0, 0, static_cast<int>(z0)}, {nx, ny, static_cast<int>(z1)}});
     });
-    const double ms = static_cast<double>(clock.getElapsedTime().asMicroseconds()) / 1e3;
-    za::U32 hash = 2166136261u; // (FNV-1a: the same texels whatever the threads, developer 1)
-    for(const unsigned char t : texels)
+    const double ms   = static_cast<double>(clock.getElapsedTime().asMicroseconds()) / 1e3;
+    za::U32      hash = 2166136261u; // (FNV-1a: the same texels whatever the threads, developer 1)
+    for (const unsigned char t : texels)
     {
         hash = (hash ^ t) * 16777619u;
     }
 
-    if(!volumeTex)
+    if (!volumeTex)
     {
         glGenTextures(1, &volumeTex);
     }
@@ -318,8 +318,17 @@ void buildVolume(qmodel_t* m)
     const float border[4] = {0.f, 0.f, 0.f, 0.f};
     glTexParameterfv(GL_TEXTURE_3D, GL_TEXTURE_BORDER_COLOR, border);
     GL_ObjectLabelFunc(GL_TEXTURE, volumeTex, -1, "vr liquid volume");
-    Con_DPrintf("VR water: liquid volume %d x %d x %d, %g-unit cells from %g %g %g (%.1f ms, %d workers; texels %08x)\n", nx,
-        ny, nz, cell, volumeOrigin[0], volumeOrigin[1], volumeOrigin[2], ms, jobs::workers(), hash);
+    Con_DPrintf("VR water: liquid volume %d x %d x %d, %g-unit cells from %g %g %g (%.1f ms, %d workers; texels %08x)\n",
+                nx,
+                ny,
+                nz,
+                cell,
+                volumeOrigin[0],
+                volumeOrigin[1],
+                volumeOrigin[2],
+                ms,
+                jobs::workers(),
+                hash);
 }
 
 int volumeGeneration = -1; // the map's (worldGeneration) the volume was built for (ensureVolume)
@@ -327,12 +336,14 @@ int volumeGeneration = -1; // the map's (worldGeneration) the volume was built f
 void ensureVolume()
 {
     qmodel_t* m = cl.worldmodel;
-    if(!m)
+    if (!m)
     {
         return;
     }
     int& generation = volumeGeneration;
-    if(m != volumeModel || ZA_STRCMP(m->name, volumeName) != 0 || generation != worldGeneration()) // the same model can hold another map: a map name loaded again (vr_relit_maps switched)
+    if (m != volumeModel || ZA_STRCMP(m->name, volumeName) != 0 ||
+        generation !=
+            worldGeneration()) // the same model can hold another map: a map name loaded again (vr_relit_maps switched)
     {
         buildVolume(m);
         generation = worldGeneration();
@@ -344,7 +355,7 @@ GLuint linearSampler = 0;
 
 void ensureSampler()
 {
-    if(linearSampler)
+    if (linearSampler)
     {
         return;
     }
@@ -388,23 +399,23 @@ void main()
 }
 )";
 
-GLuint distanceProgram = 0;
-bool distanceFailed = false;
+GLuint distanceProgram   = 0;
+bool   distanceFailed    = false;
 GLuint distanceProgramMs = 0; // from multisampled depth
-bool distanceFailedMs = false;
+bool   distanceFailedMs  = false;
 
 // Two, used in turn: the next view's does not wait for the last one's reads.
 struct Distances
 {
     GLuint texture = 0;
-    GLuint fbo = 0;
-    int width = 0, height = 0;
+    GLuint fbo     = 0;
+    int    width = 0, height = 0;
 };
 // Two for the eyes, two for the window's spectator camera (vr_window.cpp): each pair keeps its size.
 Distances distances[4];
-int distancesIndex = 0;
-int distancesTurn[2] = {0, 0};
-int distancesFrame = -1; // r_framecount the current one is for (one a view: each eye)
+int       distancesIndex   = 0;
+int       distancesTurn[2] = {0, 0};
+int       distancesFrame   = -1; // r_framecount the current one is for (one a view: each eye)
 
 // This view's distances from the depth texture `source` (made now if not yet: then `restore` puts back the framebuffer
 // drawn to), 0 if there is none.
@@ -412,9 +423,9 @@ int distancesFrame = -1; // r_framecount the current one is for (one a view: eac
 // (Each eye's, as single-pass stereo gives each eye its own depth texture; the spectator camera's.)
 struct SizedDistances
 {
-    GLuint source[3] = {};
-    GLint sourceWidth[3] = {}, sourceHeight[3] = {};
-    int vidWidth[3] = {}, vidHeight[3] = {};
+    GLuint source[3]      = {};
+    GLint  sourceWidth[3] = {}, sourceHeight[3] = {};
+    int    vidWidth[3] = {}, vidHeight[3] = {};
     int serial[3] = {}; // gl_framebufs_serial: the window's made again at another size for the same vid (vr_flat_render_scale)
 };
 SizedDistances sizedDistances;
@@ -423,41 +434,41 @@ SizedDistances sizedDistances;
 void makeDistanceProgram(bool multisampled)
 {
     GLuint& program = multisampled ? distanceProgramMs : distanceProgram;
-    bool& failed = multisampled ? distanceFailedMs : distanceFailed;
-    if(program || failed)
+    bool&   failed  = multisampled ? distanceFailedMs : distanceFailed;
+    if (program || failed)
     {
         return;
     }
     za::String fs = distanceFs;
-    if(multisampled)
+    if (multisampled)
     {
         fs.insert(fs.find('\n') + 1, "#define MULTISAMPLED\n");
     }
     program = gfx::glProgram(distanceVs, fs.cStr(), "vr scene distances");
-    failed = !program;
+    failed  = !program;
     gfx::ownDeferred(program, &failed);
 }
 
 GLuint makeDistances(GLuint source, bool multisampled, void (*restore)())
 {
-    if(portals::viewing())
+    if (portals::viewing())
     {
         return 0; // (the depth through a teleporter is oblique: no distances to be had from it)
     }
     bool& failed = multisampled ? distanceFailedMs : distanceFailed;
-    if(!source || failed)
+    if (!source || failed)
     {
         return 0;
     }
-    if(distancesFrame == r_framecount && distances[distancesIndex].texture)
+    if (distancesFrame == r_framecount && distances[distancesIndex].texture)
     {
         return distances[distancesIndex].texture;
     }
     GLuint& program = multisampled ? distanceProgramMs : distanceProgram;
-    if(!program)
+    if (!program)
     {
         makeDistanceProgram(multisampled);
-        if(failed)
+        if (failed)
         {
             return 0;
         }
@@ -468,38 +479,38 @@ GLuint makeDistances(GLuint source, bool multisampled, void (*restore)())
     // for another texture (a query a view cost a quarter of a millisecond of CPU), or another size of vid: GL
     // reuses a deleted texture's name, so framebuffers made anew at another size (vr_render_scale, the window) can
     // come back under the same name.
-    // (One for the eyes' size, one for the window's views: the spectator camera's, or mixedseats' desk seat's flat view,
-    // drawn after the eyes: sharing the eyes' slot, its other size made the texture again and asked GL its source's size
-    // every view, a glGet stall of 4-5 ms in the next view's liquids.)
-    const bool windowView = stereo::isWindowView();
-    const int slot = windowView ? 1 : 0;
-    const int sized = windowView ? 2 : stereo::eye() & 1;
-    GLuint& sizedSource = sizedDistances.source[sized];
-    GLint& sourceWidth = sizedDistances.sourceWidth[sized];
-    GLint& sourceHeight = sizedDistances.sourceHeight[sized];
-    if(source != sizedSource || vid.width != sizedDistances.vidWidth[sized] ||
+    // (One for the eyes' size, one for the window's views: the spectator camera's, or mixedseats' desk seat's flat
+    // view, drawn after the eyes: sharing the eyes' slot, its other size made the texture again and asked GL its
+    // source's size every view, a glGet stall of 4-5 ms in the next view's liquids.)
+    const bool windowView   = stereo::isWindowView();
+    const int  slot         = windowView ? 1 : 0;
+    const int  sized        = windowView ? 2 : stereo::eye() & 1;
+    GLuint&    sizedSource  = sizedDistances.source[sized];
+    GLint&     sourceWidth  = sizedDistances.sourceWidth[sized];
+    GLint&     sourceHeight = sizedDistances.sourceHeight[sized];
+    if (source != sizedSource || vid.width != sizedDistances.vidWidth[sized] ||
         vid.height != sizedDistances.vidHeight[sized] || gl_framebufs_serial != sizedDistances.serial[sized])
     {
-        sizedDistances.serial[sized] = gl_framebufs_serial;
-        sizedDistances.vidWidth[sized] = vid.width;
+        sizedDistances.serial[sized]    = gl_framebufs_serial;
+        sizedDistances.vidWidth[sized]  = vid.width;
         sizedDistances.vidHeight[sized] = vid.height;
         GL_BindNative(GL_TEXTURE0, sourceTarget, source);
         glGetTexLevelParameteriv(sourceTarget, 0, GL_TEXTURE_WIDTH, &sourceWidth);
         glGetTexLevelParameteriv(sourceTarget, 0, GL_TEXTURE_HEIGHT, &sourceHeight);
         sizedSource = source;
     }
-    if(sourceWidth <= 0 || sourceHeight <= 0)
+    if (sourceWidth <= 0 || sourceHeight <= 0)
     {
         return 0;
     }
     const int width = (sourceWidth + 1) / 2, height = (sourceHeight + 1) / 2;
 
     distancesTurn[slot] ^= 1;
-    distancesIndex = slot * 2 + distancesTurn[slot];
+    distancesIndex    = slot * 2 + distancesTurn[slot];
     Distances& target = distances[distancesIndex];
-    if(!target.texture || width != target.width || height != target.height)
+    if (!target.texture || width != target.width || height != target.height)
     {
-        if(target.texture)
+        if (target.texture)
         {
             GL_DeleteFramebuffersFunc(1, &target.fbo);
             GL_DeleteNativeTexture(target.texture);
@@ -514,13 +525,13 @@ GLuint makeDistances(GLuint source, bool multisampled, void (*restore)())
         GL_GenFramebuffersFunc(1, &target.fbo);
         GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
         GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target.texture, 0);
-        target.width = width;
+        target.width  = width;
         target.height = height;
     }
 
     // Into its own framebuffer (no depth or stencil: the tests pass), then back to the pass's: the half of the scene's
-    // viewport (from the corner: the readers' pixels), all of it but under dynamic resolution (its targets allocated at its
-    // ceiling, a part of them drawn: stereo::ViewSize; the readers keep to the part, SceneViewport).
+    // viewport (from the corner: the readers' pixels), all of it but under dynamic resolution (its targets allocated at
+    // its ceiling, a part of them drawn: stereo::ViewSize; the readers keep to the part, SceneViewport).
     int viewport[4];
     R_SceneViewport(viewport);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
@@ -541,15 +552,15 @@ GLuint makeDistances(GLuint source, bool multisampled, void (*restore)())
 GLuint sceneDistances(bool translucent)
 {
     const bool refract = translucent && r_framedata.water[2] > 0.f;
-    if(r_framedata.causticsscale[3] == 0.f || (!refract && r_framedata.water3[0] <= 0.f))
+    if (r_framedata.causticsscale[3] == 0.f || (!refract && r_framedata.water3[0] <= 0.f))
     {
         return 0;
     }
     GLuint color = 0, depth = 0;
-    int samples = 1, viewport[4];
+    int    samples = 1, viewport[4];
     VR_SceneTarget(&color, &depth, &samples, viewport);
     const GLuint made = makeDistances(depth, samples > 1, translucent ? R_RestoreTranslucentTarget : R_SetupGL);
-    if(!translucent)
+    if (!translucent)
     {
         distancesFrame = -1; // the opaque liquids are about to be drawn into the depth
     }
@@ -570,15 +581,15 @@ GLuint sceneDistances(bool translucent)
 // surface's (the swells are in LiquidWaves' normal): the faces only move on screen and in depth.
 
 constexpr float kPinDistance = 32.f;
-constexpr float kFadeEnd = 1024.f;   // gl_shaders.h, LiquidDisplace
-constexpr float kMaxSwell = 64.f;    // the most the swells rise or sink (vr_water_geo_amplitude up to 24, lava 1.3 times), and the ripples (kMaxRipple)
+constexpr float kFadeEnd     = 1024.f; // gl_shaders.h, LiquidDisplace
+constexpr float kMaxSwell = 64.f; // the most the swells rise or sink (vr_water_geo_amplitude up to 24, lava 1.3 times), and the ripples (kMaxRipple)
 constexpr za::SizeT kMaxCells = 2u << 20; // grid cells in a map at most (the cell grows past it)
 
 struct MeshVert
 {
-    float pos[3];
-    float st[4];
-    float lmofs;
+    float    pos[3];
+    float    st[4];
+    float    lmofs;
     unsigned styles;
     float pin; // 0: not held (a sloped or vertical face), -1: a level face under more liquid; else 1 + how far the rim is, in units (up to kPinDistance)
 };
@@ -586,35 +597,35 @@ static_assert(sizeof(MeshVert) == 40, "the vertex layout VR_WaterMeshBind gives"
 
 struct MeshFace
 {
-    int texnum = 0;
+    int      texnum = 0;
     unsigned full = 0, fullCount = 0; // its triangles, cut by the grid (a level face) or its polygon's fan
     unsigned flat = 0, flatCount = 0; // its polygon's fan (far away)
-    float mins[3] = {}, maxs[3] = {};
-    float normal[3] = {}, dist = 0.f; // facing where it is seen from
-    int firstLeaf = 0, numLeaves = 0;
-    int group = -1;       // its level group's (a kind, a side, a height), -1: not level
-    int pvsFrame = -1;    // r_framecount it was last in the view's PVS (VR_WaterMarkVis)
-    int lava = -1;        // its entry in Mesh::lava (the top of a level lava face), -1: none
+    float    mins[3] = {}, maxs[3] = {};
+    float    normal[3] = {}, dist = 0.f; // facing where it is seen from
+    int      firstLeaf = 0, numLeaves = 0;
+    int      group    = -1; // its level group's (a kind, a side, a height), -1: not level
+    int      pvsFrame = -1; // r_framecount it was last in the view's PVS (VR_WaterMarkVis)
+    int      lava     = -1; // its entry in Mesh::lava (the top of a level lava face), -1: none
 };
 
 
 struct Mesh
 {
-    const qmodel_t* model = nullptr;
-    char name[MAX_QPATH] = {};
-    int visframe = 0;     // r_visframecount last seen (R_NewMap sets it back to 0: rebuilt then)
-    float cell = 0.f;     // vr_water_geo_cell it was cut at
-    bool built = false;
-    GLuint vbo = 0, ibo = 0;
+    const qmodel_t*      model           = nullptr;
+    char                 name[MAX_QPATH] = {};
+    int                  visframe        = 0;   // r_visframecount last seen (R_NewMap sets it back to 0: rebuilt then)
+    float                cell            = 0.f; // vr_water_geo_cell it was cut at
+    bool                 built           = false;
+    GLuint               vbo = 0, ibo = 0;
     za::Vector<MeshFace> faces; // by texnum
-    za::Vector<int> leaves;
+    za::Vector<int>      leaves;
     // this view's: (first index, count) pairs, a texture's from ranges[texBegin[texnum]] to ranges[texEnd[texnum]]
-    int framecount = -1;
-    za::Vector<unsigned> ranges;
-    za::Vector<int> texBegin, texEnd;
-    za::Vector<LavaTop> lava; // the heat haze's (vr_haze.cpp)
-    za::Vector<ShoreSegment> shore; // the shore's foam particles' (vr_particles.cpp shoreFoam)
-    unsigned generation = 0;   // made anew each build
+    int                      framecount = -1;
+    za::Vector<unsigned>     ranges;
+    za::Vector<int>          texBegin, texEnd;
+    za::Vector<LavaTop>      lava;           // the heat haze's (vr_haze.cpp)
+    za::Vector<ShoreSegment> shore;          // the shore's foam particles' (vr_particles.cpp shoreFoam)
+    unsigned                 generation = 0; // made anew each build
 };
 Mesh mesh;
 
@@ -628,13 +639,13 @@ bool lexLess(const glm::vec3& a, const glm::vec3& b)
 // Where edge a-b crosses the plane axis = at, the same whichever way round the edge is.
 glm::vec3 cutPoint(glm::vec3 a, glm::vec3 b, int axis, float at)
 {
-    if(lexLess(b, a))
+    if (lexLess(b, a))
     {
         za::genericSwap(a, b);
     }
     const float t = (at - a[axis]) / (b[axis] - a[axis]);
-    glm::vec3 p = a + (b - a) * t;
-    p[axis] = at;
+    glm::vec3   p = a + (b - a) * t;
+    p[axis]       = at;
     return p;
 }
 
@@ -643,22 +654,26 @@ void splitPoly(const Poly& in, int axis, float at, Poly& back, Poly& front)
 {
     back.clear();
     front.clear();
-    const za::SizeT n = in.size();
-    const auto side = [&](const glm::vec3& p) { const float d = p[axis] - at; return d > 0.01f ? 1 : d < -0.01f ? -1 : 0; };
-    for(za::SizeT i = 0; i < n; i++)
+    const za::SizeT n    = in.size();
+    const auto      side = [&](const glm::vec3& p)
     {
-        const glm::vec3& a = in[i];
-        const glm::vec3& b = in[(i + 1) % n];
-        const int sa = side(a), sb = side(b);
-        if(sa <= 0)
+        const float d = p[axis] - at;
+        return d > 0.01f ? 1 : d < -0.01f ? -1 : 0;
+    };
+    for (za::SizeT i = 0; i < n; i++)
+    {
+        const glm::vec3& a  = in[i];
+        const glm::vec3& b  = in[(i + 1) % n];
+        const int        sa = side(a), sb = side(b);
+        if (sa <= 0)
         {
             back.pushBack(a);
         }
-        if(sa >= 0)
+        if (sa >= 0)
         {
             front.pushBack(a);
         }
-        if(sa * sb < 0)
+        if (sa * sb < 0)
         {
             const glm::vec3 p = cutPoint(a, b, axis, at);
             back.pushBack(p);
@@ -671,21 +686,21 @@ void splitPoly(const Poly& in, int axis, float at, Poly& back, Poly& front)
 void cutAlong(const Poly& poly, int axis, float cell, za::Vector<Poly>& out)
 {
     float lo = 1e30f, hi = -1e30f;
-    for(const glm::vec3& p : poly)
+    for (const glm::vec3& p : poly)
     {
         lo = za::min(lo, p[axis]);
         hi = za::max(hi, p[axis]);
     }
     Poly rest = poly, back, front;
-    for(long long k = static_cast<long long>(za::ceil(lo / cell)); k * cell < hi; k++)
+    for (long long k = static_cast<long long>(za::ceil(lo / cell)); k * cell < hi; k++)
     {
         splitPoly(rest, axis, static_cast<float>(k * cell), back, front);
-        if(back.size() >= 3)
+        if (back.size() >= 3)
         {
             out.pushBack(back);
         }
         rest.swap(front);
-        if(rest.size() < 3)
+        if (rest.size() < 3)
         {
             return;
         }
@@ -700,17 +715,23 @@ float cross2(const glm::vec2& a, const glm::vec2& b)
 
 // Items (faces, rim segments) bucketed by the xy cells their boxes cover: a point's cell lists every item whose box
 // holds it (buildMesh's lookups, which went through every face or segment of a group: 2.2 s a load on vrstart's lake,
-// 1/10th of its faces level water). The boxes' cells are found with the same arithmetic as the point's, so an item whose
-// box holds the point is always in the point's cell.
+// 1/10th of its faces level water). The boxes' cells are found with the same arithmetic as the point's, so an item
+// whose box holds the point is always in the point's cell.
 struct XYBuckets
 {
-    float x0 = 0.f, y0 = 0.f, inv = 1.f;
-    int nx = 0, ny = 0;
+    float           x0 = 0.f, y0 = 0.f, inv = 1.f;
+    int             nx = 0, ny = 0;
     za::Vector<int> start; // [cell .. cell + 1): its items in `items`
     za::Vector<int> items;
 
-    [[nodiscard]] int cellX(float x) const { return za::clamp(static_cast<int>(za::floor((x - x0) * inv)), 0, nx - 1); }
-    [[nodiscard]] int cellY(float y) const { return za::clamp(static_cast<int>(za::floor((y - y0) * inv)), 0, ny - 1); }
+    [[nodiscard]] int cellX(float x) const
+    {
+        return za::clamp(static_cast<int>(za::floor((x - x0) * inv)), 0, nx - 1);
+    }
+    [[nodiscard]] int cellY(float y) const
+    {
+        return za::clamp(static_cast<int>(za::floor((y - y0) * inv)), 0, ny - 1);
+    }
 
     // count items, box(i, lo, hi) their boxes (only items with box() true are bucketed); cells about `target` items
     // across the whole area at most a few million
@@ -718,10 +739,10 @@ struct XYBuckets
     void build(int count, const Box& box)
     {
         glm::vec2 lo{1e30f}, hi{-1e30f}, a, b;
-        int n = 0;
-        for(int i = 0; i < count; ++i)
+        int       n = 0;
+        for (int i = 0; i < count; ++i)
         {
-            if(box(i, a, b))
+            if (box(i, a, b))
             {
                 lo = glm::min(lo, a);
                 hi = glm::max(hi, b);
@@ -731,32 +752,32 @@ struct XYBuckets
         nx = ny = 0;
         start.clear();
         items.clear();
-        if(n == 0)
+        if (n == 0)
         {
             return;
         }
-        x0 = lo.x;
-        y0 = lo.y;
+        x0                   = lo.x;
+        y0                   = lo.y;
         const glm::vec2 size = glm::max(hi - lo, glm::vec2{1.f});
         // about one item a cell, cells of 16 units at least, 1024 x 1024 cells at most
         float cell = za::max(16.f, za::sqrt(size.x * size.y / static_cast<float>(n)));
-        cell = za::max(cell, za::max(size.x, size.y) / 1024.f);
-        inv = 1.f / cell;
-        nx = static_cast<int>(size.x * inv) + 1;
-        ny = static_cast<int>(size.y * inv) + 1;
+        cell       = za::max(cell, za::max(size.x, size.y) / 1024.f);
+        inv        = 1.f / cell;
+        nx         = static_cast<int>(size.x * inv) + 1;
+        ny         = static_cast<int>(size.y * inv) + 1;
         start.resize(static_cast<za::SizeT>(nx) * static_cast<za::SizeT>(ny) + 1, 0);
         const auto each = [&](const auto& visit)
         {
-            for(int i = 0; i < count; ++i)
+            for (int i = 0; i < count; ++i)
             {
-                if(!box(i, a, b))
+                if (!box(i, a, b))
                 {
                     continue;
                 }
                 const int ax = cellX(a.x), bx = cellX(b.x), ay = cellY(a.y), by = cellY(b.y);
-                for(int y = ay; y <= by; ++y)
+                for (int y = ay; y <= by; ++y)
                 {
-                    for(int x = ax; x <= bx; ++x)
+                    for (int x = ax; x <= bx; ++x)
                     {
                         visit(static_cast<za::SizeT>(y) * static_cast<za::SizeT>(nx) + static_cast<za::SizeT>(x), i);
                     }
@@ -764,14 +785,14 @@ struct XYBuckets
             }
         };
         each([&](za::SizeT c, int) { ++start[c + 1]; });
-        for(za::SizeT c = 1; c < start.size(); ++c)
+        for (za::SizeT c = 1; c < start.size(); ++c)
         {
             start[c] += start[c - 1];
         }
         items.resize(static_cast<za::SizeT>(start.back()));
         za::Vector<int> fill;
         fill.resize(start.size() - 1);
-        for(za::SizeT c = 0; c < fill.size(); ++c)
+        for (za::SizeT c = 0; c < fill.size(); ++c)
         {
             fill[c] = start[c];
         }
@@ -782,14 +803,15 @@ struct XYBuckets
     template <typename Visit>
     void at(const glm::vec2& p, const Visit& visit) const
     {
-        if(nx == 0)
+        if (nx == 0)
         {
             return;
         }
-        const za::SizeT c = static_cast<za::SizeT>(cellY(p.y)) * static_cast<za::SizeT>(nx) + static_cast<za::SizeT>(cellX(p.x));
-        for(int k = start[c]; k < start[c + 1]; ++k)
+        const za::SizeT c = static_cast<za::SizeT>(cellY(p.y)) * static_cast<za::SizeT>(nx) +
+                            static_cast<za::SizeT>(cellX(p.x));
+        for (int k = start[c]; k < start[c + 1]; ++k)
         {
-            if(!visit(items[static_cast<za::SizeT>(k)]))
+            if (!visit(items[static_cast<za::SizeT>(k)]))
             {
                 return;
             }
@@ -799,37 +821,37 @@ struct XYBuckets
 
 float segmentDistance(const glm::vec2& p, const glm::vec2& a, const glm::vec2& b)
 {
-    const glm::vec2 ab = b - a;
-    const float len2 = glm::dot(ab, ab);
-    const float t = len2 > 0.f ? za::clamp(glm::dot(p - a, ab) / len2, 0.f, 1.f) : 0.f;
+    const glm::vec2 ab   = b - a;
+    const float     len2 = glm::dot(ab, ab);
+    const float     t    = len2 > 0.f ? za::clamp(glm::dot(p - a, ab) / len2, 0.f, 1.f) : 0.f;
     return glm::length(p - (a + ab * t));
 }
 
 struct SrcFace
 {
-    int surf = 0;
-    bool level = false;
+    int  surf      = 0;
+    bool level     = false;
     bool submerged = false; // a level face with liquid over it (two liquid brushes stacked): no foam, no swells
-    int group = -1;
+    int  group     = -1;
     Poly poly;
-    const glvert_t* verts = nullptr; // Ironwail's, for the attributes
-    float normal[3] = {};
-    float dist = 0.f;
-    float mins[2] = {}, maxs[2] = {};
-    float winding = 1.f; // the sign of its area in xy
+    const glvert_t* verts     = nullptr; // Ironwail's, for the attributes
+    float           normal[3] = {};
+    float           dist      = 0.f;
+    float           mins[2] = {}, maxs[2] = {};
+    float           winding = 1.f; // the sign of its area in xy
 };
 
 bool insideXY(const SrcFace& f, const glm::vec2& p)
 {
-    if(p.x < f.mins[0] - 0.1f || p.x > f.maxs[0] + 0.1f || p.y < f.mins[1] - 0.1f || p.y > f.maxs[1] + 0.1f)
+    if (p.x < f.mins[0] - 0.1f || p.x > f.maxs[0] + 0.1f || p.y < f.mins[1] - 0.1f || p.y > f.maxs[1] + 0.1f)
     {
         return false;
     }
     const za::SizeT n = f.poly.size();
-    for(za::SizeT i = 0; i < n; i++)
+    for (za::SizeT i = 0; i < n; i++)
     {
         const glm::vec2 a(f.poly[i]), b(f.poly[(i + 1) % n]);
-        if(cross2(b - a, p - a) * f.winding < -0.01f)
+        if (cross2(b - a, p - a) * f.winding < -0.01f)
         {
             return false;
         }
@@ -841,28 +863,28 @@ bool insideXY(const SrcFace& f, const glm::vec2& p)
 // three of Ironwail's vertices), the lightmap offset and styles its own.
 struct Affine
 {
-    glm::vec3 p0{}, e1{}, e2{};
-    float g11 = 0.f, g12 = 0.f, g22 = 0.f, det = 0.f;
+    glm::vec3       p0{}, e1{}, e2{};
+    float           g11 = 0.f, g12 = 0.f, g22 = 0.f, det = 0.f;
     const glvert_t *v0 = nullptr, *v1 = nullptr, *v2 = nullptr;
 
     explicit Affine(const SrcFace& f)
     {
         const za::SizeT n = f.poly.size();
         v0 = v1 = v2 = f.verts;
-        p0 = f.poly[0];
-        float best = 0.f;
-        for(za::SizeT i = 1; i + 1 < n; i++)
+        p0           = f.poly[0];
+        float best   = 0.f;
+        for (za::SizeT i = 1; i + 1 < n; i++)
         {
-            for(za::SizeT j = i + 1; j < n; j++)
+            for (za::SizeT j = i + 1; j < n; j++)
             {
                 const float area = glm::length(glm::cross(f.poly[i] - p0, f.poly[j] - p0));
-                if(area > best)
+                if (area > best)
                 {
                     best = area;
-                    e1 = f.poly[i] - p0;
-                    e2 = f.poly[j] - p0;
-                    v1 = f.verts + i;
-                    v2 = f.verts + j;
+                    e1   = f.poly[i] - p0;
+                    e2   = f.poly[j] - p0;
+                    v1   = f.verts + i;
+                    v2   = f.verts + j;
                 }
             }
         }
@@ -877,20 +899,20 @@ struct Affine
         MeshVert v{};
         geom::store(p, v.pos);
         float a = 0.f, b = 0.f;
-        if(det > 1e-6f)
+        if (det > 1e-6f)
         {
-            const glm::vec3 d = p - p0;
-            const float r1 = glm::dot(d, e1), r2 = glm::dot(d, e2);
+            const glm::vec3 d  = p - p0;
+            const float     r1 = glm::dot(d, e1), r2 = glm::dot(d, e2);
             a = (r1 * g22 - r2 * g12) / det;
             b = (r2 * g11 - r1 * g12) / det;
         }
-        for(int i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++)
         {
             v.st[i] = v0->st[i] + a * (v1->st[i] - v0->st[i]) + b * (v2->st[i] - v0->st[i]);
         }
-        v.lmofs = v0->lmofs;
+        v.lmofs  = v0->lmofs;
         v.styles = v0->styles;
-        v.pin = pin;
+        v.pin    = pin;
         return v;
     }
 };
@@ -917,38 +939,39 @@ struct Affine
 struct PinSlot
 {
     za::U64 key{0};
-    float pin{0.f};
+    float   pin{0.f};
 };
 za::Vector<PinSlot> gridPins;
-za::SizeT gridPinCount = 0;
-float gridPinCell = 0.f;
+za::SizeT           gridPinCount = 0;
+float               gridPinCell  = 0.f;
 
 void recordPins(const za::Vector<MeshVert>& verts, float cell)
 {
-    gridPinCell = cell;
-    gridPinCount = 0;
-    const auto onCrossing = [cell](const MeshVert& v) {
+    gridPinCell           = cell;
+    gridPinCount          = 0;
+    const auto onCrossing = [cell](const MeshVert& v)
+    {
         const float gx = v.pos[0] / cell, gy = v.pos[1] / cell;
         return v.pin >= 1.f && za::abs(gx - za::round(gx)) < 1e-3f && za::abs(gy - za::round(gy)) < 1e-3f;
     };
     const za::SizeT most = static_cast<za::SizeT>(za::countIf(verts.begin(), verts.end(), onCrossing));
-    za::SizeT size = 16;
-    while(size < most * 2)
+    za::SizeT       size = 16;
+    while (size < most * 2)
     {
         size *= 2;
     }
     gridPins.clear();
     gridPins.resize(size, PinSlot{});
     const za::SizeT mask = size - 1;
-    for(const MeshVert& v : verts)
+    for (const MeshVert& v : verts)
     {
-        if(!onCrossing(v))
+        if (!onCrossing(v))
         {
             continue;
         }
         const za::U64 key = gridKey(za::llround(v.pos[0] / cell), za::llround(v.pos[1] / cell), v.pos[2]);
-        za::SizeT i = gridSlot(key, mask);
-        while(gridPins[i].pin != 0.f && gridPins[i].key != key)
+        za::SizeT     i   = gridSlot(key, mask);
+        while (gridPins[i].pin != 0.f && gridPins[i].key != key)
         {
             i = (i + 1) & mask;
         }
@@ -960,15 +983,15 @@ void recordPins(const za::Vector<MeshVert>& verts, float cell)
 // The pin at a crossing and height (its grid key), or 0: none.
 [[nodiscard]] float gridPin(za::U64 key)
 {
-    if(gridPins.empty())
+    if (gridPins.empty())
     {
         return 0.f;
     }
     const za::SizeT mask = gridPins.size() - 1;
-    for(za::SizeT i = gridSlot(key, mask);; i = (i + 1) & mask)
+    for (za::SizeT i = gridSlot(key, mask);; i = (i + 1) & mask)
     {
         const PinSlot& s = gridPins[i];
-        if(s.pin == 0.f || s.key == key)
+        if (s.pin == 0.f || s.key == key)
         {
             return s.pin;
         }
@@ -977,11 +1000,11 @@ void recordPins(const za::Vector<MeshVert>& verts, float cell)
 
 void freeMesh()
 {
-    if(mesh.vbo)
+    if (mesh.vbo)
     {
         GL_DeleteBuffer(mesh.vbo);
     }
-    if(mesh.ibo)
+    if (mesh.ibo)
     {
         GL_DeleteBuffer(mesh.ibo);
     }
@@ -1003,7 +1026,7 @@ struct Segment
 // A rim's piece with its group (buildMesh's pins).
 struct GroupSegment
 {
-    int group;
+    int     group;
     Segment s;
 };
 
@@ -1017,30 +1040,30 @@ struct FaceMade
 // buildMesh's state from phase to phase (each phase a function below, in the order buildMesh calls them).
 struct MeshBuild
 {
-    qmodel_t* m{nullptr};
-    float cell{0.f}; // (grown for big water: gatherFaces)
-    za::Vector<glvert_t> src;         // Ironwail's vertices of the brush models
-    za::Vector<SrcFace> faces;        // the world's liquid faces
-    za::Vector<int> faceOfSurface;    // each surface's face (-1 none)
-    za::Vector<za::Vector<int>> groups; // the level faces in groups: a kind, a side, a height
-    za::Vector<za::Array<int, 3>> groupKeys;
-    double area{0.};
+    qmodel_t*                       m{nullptr};
+    float                           cell{0.f};     // (grown for big water: gatherFaces)
+    za::Vector<glvert_t>            src;           // Ironwail's vertices of the brush models
+    za::Vector<SrcFace>             faces;         // the world's liquid faces
+    za::Vector<int>                 faceOfSurface; // each surface's face (-1 none)
+    za::Vector<za::Vector<int>>     groups;        // the level faces in groups: a kind, a side, a height
+    za::Vector<za::Array<int, 3>>   groupKeys;
+    double                          area{0.};
     za::Vector<za::Vector<Segment>> rims;     // each group's rim
     za::Vector<za::Vector<Segment>> faceRims; // the same, by the face whose edge it is on
-    za::Vector<GroupSegment> allRims;
-    XYBuckets rimBuckets;
-    za::Vector<int> order; // the faces, by texture
-    za::Vector<FaceMade> made;
-    za::Vector<int> meshFaceOf;
-    za::Vector<MeshVert> verts;
-    za::Vector<unsigned> fullIdx;
-    unsigned flatBase{0};
+    za::Vector<GroupSegment>        allRims;
+    XYBuckets                       rimBuckets;
+    za::Vector<int>                 order; // the faces, by texture
+    za::Vector<FaceMade>            made;
+    za::Vector<int>                 meshFaceOf;
+    za::Vector<MeshVert>            verts;
+    za::Vector<unsigned>            fullIdx;
+    unsigned                        flatBase{0};
 };
 
 // Ironwail's vertices of the brush models (once a map: a wait for the GPU is fine); false if they can't be read.
 bool readSource(MeshBuild& b)
 {
-    if(!gl_bmodel_vbo || gl_bmodel_vbo_size < sizeof(glvert_t))
+    if (!gl_bmodel_vbo || gl_bmodel_vbo_size < sizeof(glvert_t))
     {
         return false;
     }
@@ -1053,76 +1076,78 @@ bool readSource(MeshBuild& b)
 // The world's liquid faces; the level ones (not teleports') in groups: a kind, a side, a height.
 void gatherFaces(MeshBuild& b)
 {
-    qmodel_t* m = b.m;
-    const za::Vector<glvert_t>& src = b.src;
-    za::Vector<SrcFace>& faces = b.faces;
-    za::Vector<int>& faceOfSurface = b.faceOfSurface;
-    faceOfSurface = za::Vector<int>(static_cast<za::SizeT>(m->numsurfaces), -1);
-    za::Vector<za::Vector<int>>& groups = b.groups;
-    za::Vector<za::Array<int, 3>>& groupKeys = b.groupKeys;
-    double& area = b.area;
-    for(int i = m->firstmodelsurface; i < m->firstmodelsurface + m->nummodelsurfaces; i++)
+    qmodel_t*                   m             = b.m;
+    const za::Vector<glvert_t>& src           = b.src;
+    za::Vector<SrcFace>&        faces         = b.faces;
+    za::Vector<int>&            faceOfSurface = b.faceOfSurface;
+    faceOfSurface                             = za::Vector<int>(static_cast<za::SizeT>(m->numsurfaces), -1);
+    za::Vector<za::Vector<int>>&   groups     = b.groups;
+    za::Vector<za::Array<int, 3>>& groupKeys  = b.groupKeys;
+    double&                        area       = b.area;
+    for (int i = m->firstmodelsurface; i < m->firstmodelsurface + m->nummodelsurfaces; i++)
     {
         const msurface_t& s = m->surfaces[i];
-        if(!(s.flags & SURF_DRAWTURB) || s.numedges < 3 || s.texinfo->texnum < 0 || s.texinfo->texnum >= m->numtextures)
+        if (!(s.flags & SURF_DRAWTURB) || s.numedges < 3 || s.texinfo->texnum < 0 || s.texinfo->texnum >= m->numtextures)
         {
             continue;
         }
         const texture_t* t = m->textures[s.texinfo->texnum];
-        if(!t || !TEXTYPE_ISLIQUID(t->type) || t->type == TEXTYPE_TELE || s.vbo_firstvert + s.numedges > static_cast<int>(src.size()))
+        if (!t || !TEXTYPE_ISLIQUID(t->type) || t->type == TEXTYPE_TELE ||
+            s.vbo_firstvert + s.numedges > static_cast<int>(src.size()))
         {
             continue;
         }
         SrcFace f;
-        f.surf = i;
-        f.verts = src.data() + s.vbo_firstvert;
+        f.surf           = i;
+        f.verts          = src.data() + s.vbo_firstvert;
         const float flip = (s.flags & SURF_PLANEBACK) ? -1.f : 1.f;
-        for(int a = 0; a < 3; a++)
+        for (int a = 0; a < 3; a++)
         {
             f.normal[a] = s.plane->normal[a] * flip;
         }
-        f.dist = s.plane->dist * flip;
+        f.dist    = s.plane->dist * flip;
         f.mins[0] = f.mins[1] = 1e30f;
         f.maxs[0] = f.maxs[1] = -1e30f;
-        float twice = 0.f;
-        for(int k = 0; k < s.numedges; k++)
+        float twice           = 0.f;
+        for (int k = 0; k < s.numedges; k++)
         {
             const float* p = f.verts[k].pos;
             f.poly.emplaceBack(p[0], p[1], p[2]);
-            for(int a = 0; a < 2; a++)
+            for (int a = 0; a < 2; a++)
             {
                 f.mins[a] = za::min(f.mins[a], p[a]);
                 f.maxs[a] = za::max(f.maxs[a], p[a]);
             }
         }
-        for(za::SizeT k = 0; k < f.poly.size(); k++)
+        for (za::SizeT k = 0; k < f.poly.size(); k++)
         {
             twice += cross2(glm::vec2(f.poly[k]), glm::vec2(f.poly[(k + 1) % f.poly.size()]));
         }
         f.winding = twice < 0.f ? -1.f : 1.f;
-        f.level = za::fabs(f.normal[2]) > 0.99f && t->type != TEXTYPE_TELE;
-        if(f.level)
+        f.level   = za::fabs(f.normal[2]) > 0.99f && t->type != TEXTYPE_TELE;
+        if (f.level)
         {
             vec3_t above = {0.f, 0.f, f.poly[0].z + 1.f};
-            for(const glm::vec3& p : f.poly)
+            for (const glm::vec3& p : f.poly)
             {
                 above[0] += p.x / static_cast<float>(f.poly.size());
                 above[1] += p.y / static_cast<float>(f.poly.size());
             }
             const int contents = Mod_PointInLeaf(above, m)->contents;
-            f.submerged = worldtrace::isLiquid(contents);
+            f.submerged        = worldtrace::isLiquid(contents);
         }
-        if(f.level)
+        if (f.level)
         {
             area += za::fabs(twice) * 0.5;
-            const za::Array<int, 3> key = {static_cast<int>(t->type), f.normal[2] > 0.f ? 1 : -1,
-                static_cast<int>(za::lround(f.poly[0].z * 2.f))};
-            za::SizeT g = 0;
-            while(g < groupKeys.size() && groupKeys[g] != key)
+            const za::Array<int, 3> key = {static_cast<int>(t->type),
+                                           f.normal[2] > 0.f ? 1 : -1,
+                                           static_cast<int>(za::lround(f.poly[0].z * 2.f))};
+            za::SizeT               g   = 0;
+            while (g < groupKeys.size() && groupKeys[g] != key)
             {
                 g++;
             }
-            if(g == groupKeys.size())
+            if (g == groupKeys.size())
             {
                 groupKeys.pushBack(key);
                 groups.emplaceBack();
@@ -1139,76 +1164,84 @@ void gatherFaces(MeshBuild& b)
 // 2 units, half a unit out).
 void findRims(MeshBuild& b)
 {
-    const za::Vector<SrcFace>& faces = b.faces;
-    za::Vector<za::Vector<Segment>>& rims = b.rims;
+    const za::Vector<SrcFace>&       faces    = b.faces;
+    za::Vector<za::Vector<Segment>>& rims     = b.rims;
     za::Vector<za::Vector<Segment>>& faceRims = b.faceRims;
     rims.resize(b.groups.size());
     faceRims.resize(faces.size());
     XYBuckets faceBuckets; // the level faces (insideXY's slack included)
-    faceBuckets.build(static_cast<int>(faces.size()), [&](int i, glm::vec2& lo, glm::vec2& hi) {
+    faceBuckets.build(static_cast<int>(faces.size()),
+                      [&](int i, glm::vec2& lo, glm::vec2& hi)
+    {
         const SrcFace& f = faces[static_cast<za::SizeT>(i)];
-        lo = {f.mins[0] - 0.1f, f.mins[1] - 0.1f};
-        hi = {f.maxs[0] + 0.1f, f.maxs[1] + 0.1f};
+        lo               = {f.mins[0] - 0.1f, f.mins[1] - 0.1f};
+        hi               = {f.maxs[0] + 0.1f, f.maxs[1] + 0.1f};
         return f.level;
     });
     // (each face's own on the pool, then added to its group's in the faces' order: the same lists as one face after
     // another)
-    jobs::parallelFor(meshSite, faces.size(), 16, [&](za::SizeT faceBegin, za::SizeT faceEnd) {
-    for(za::SizeT fi = faceBegin; fi < faceEnd; fi++)
+    jobs::parallelFor(meshSite,
+                      faces.size(),
+                      16,
+                      [&](za::SizeT faceBegin, za::SizeT faceEnd)
     {
-        const SrcFace& f = faces[fi];
-        if(!f.level)
+        for (za::SizeT fi = faceBegin; fi < faceEnd; fi++)
         {
-            continue;
-        }
-        const za::SizeT n = f.poly.size();
-        for(za::SizeT i = 0; i < n; i++)
-        {
-            const glm::vec2 a(f.poly[i]), b(f.poly[(i + 1) % n]);
-            const float len = glm::length(b - a);
-            if(len < 0.01f)
+            const SrcFace& f = faces[fi];
+            if (!f.level)
             {
                 continue;
             }
-            const glm::vec2 out = glm::vec2((b - a).y, -(b - a).x) / len * f.winding; // right of a->b: out of a CCW face
-            const int samples = za::max(1, static_cast<int>(za::ceil(len / 2.f)));
-            int runStart = -1;
-            for(int k = 0; k <= samples; k++)
+            const za::SizeT n = f.poly.size();
+            for (za::SizeT i = 0; i < n; i++)
             {
-                bool open = false;
-                if(k < samples)
+                const glm::vec2 a(f.poly[i]), b(f.poly[(i + 1) % n]);
+                const float     len = glm::length(b - a);
+                if (len < 0.01f)
                 {
-                    const glm::vec2 p = a + (b - a) * ((k + 0.5f) / samples) + out * 0.5f;
-                    open = true;
-                    faceBuckets.at(p, [&](int other) {
-                        const SrcFace& o = faces[static_cast<za::SizeT>(other)];
-                        if(other != static_cast<int>(fi) && o.group == f.group && insideXY(o, p))
+                    continue;
+                }
+                const glm::vec2 out = glm::vec2((b - a).y, -(b - a).x) / len * f.winding; // right of a->b: out of a CCW face
+                const int samples  = za::max(1, static_cast<int>(za::ceil(len / 2.f)));
+                int       runStart = -1;
+                for (int k = 0; k <= samples; k++)
+                {
+                    bool open = false;
+                    if (k < samples)
+                    {
+                        const glm::vec2 p = a + (b - a) * ((k + 0.5f) / samples) + out * 0.5f;
+                        open              = true;
+                        faceBuckets.at(p,
+                                       [&](int other)
                         {
-                            open = false;
-                            return false;
-                        }
-                        return true;
-                    });
-                }
-                if(open && runStart < 0)
-                {
-                    runStart = k;
-                }
-                else if(!open && runStart >= 0)
-                {
-                    faceRims[fi].pushBack(
-                        {a + (b - a) * (static_cast<float>(runStart) / samples), a + (b - a) * (static_cast<float>(k) / samples)});
-                    runStart = -1;
+                            const SrcFace& o = faces[static_cast<za::SizeT>(other)];
+                            if (other != static_cast<int>(fi) && o.group == f.group && insideXY(o, p))
+                            {
+                                open = false;
+                                return false;
+                            }
+                            return true;
+                        });
+                    }
+                    if (open && runStart < 0)
+                    {
+                        runStart = k;
+                    }
+                    else if (!open && runStart >= 0)
+                    {
+                        faceRims[fi].pushBack({a + (b - a) * (static_cast<float>(runStart) / samples),
+                                               a + (b - a) * (static_cast<float>(k) / samples)});
+                        runStart = -1;
+                    }
                 }
             }
         }
-    }
     });
-    for(za::SizeT fi = 0; fi < faces.size(); fi++)
+    for (za::SizeT fi = 0; fi < faces.size(); fi++)
     {
-        if(faces[fi].level)
+        if (faces[fi].level)
         {
-            for(const Segment& r : faceRims[fi])
+            for (const Segment& r : faceRims[fi])
             {
                 rims[static_cast<za::SizeT>(faces[fi].group)].pushBack(r);
             }
@@ -1219,20 +1252,22 @@ void findRims(MeshBuild& b)
 // The rims' segments (with their groups), bucketed by their boxes grown by the pin's reach.
 void bucketRims(MeshBuild& b)
 {
-    za::Vector<GroupSegment>& allRims = b.allRims;
-    const za::Vector<za::Vector<Segment>>& rims = b.rims;
-    for(za::SizeT g = 0; g < rims.size(); ++g)
+    za::Vector<GroupSegment>&              allRims = b.allRims;
+    const za::Vector<za::Vector<Segment>>& rims    = b.rims;
+    for (za::SizeT g = 0; g < rims.size(); ++g)
     {
-        for(const Segment& r : rims[g])
+        for (const Segment& r : rims[g])
         {
             allRims.pushBack(GroupSegment{static_cast<int>(g), r});
         }
     }
     XYBuckets& rimBuckets = b.rimBuckets;
-    rimBuckets.build(static_cast<int>(allRims.size()), [&](int i, glm::vec2& lo, glm::vec2& hi) {
+    rimBuckets.build(static_cast<int>(allRims.size()),
+                     [&](int i, glm::vec2& lo, glm::vec2& hi)
+    {
         const Segment& r = allRims[static_cast<za::SizeT>(i)].s;
-        lo = glm::min(r.a, r.b) - kPinDistance;
-        hi = glm::max(r.a, r.b) + kPinDistance;
+        lo               = glm::min(r.a, r.b) - kPinDistance;
+        hi               = glm::max(r.a, r.b) + kPinDistance;
         return true;
     });
 }
@@ -1241,14 +1276,16 @@ void bucketRims(MeshBuild& b)
 // its group's rim, kPinDistance at most.
 float pinAt(const MeshBuild& b, int group, const glm::vec3& p)
 {
-    const za::Vector<GroupSegment>& allRims = b.allRims;
-    const XYBuckets& rimBuckets = b.rimBuckets;
-    const glm::vec2 q(p);
+    const za::Vector<GroupSegment>& allRims    = b.allRims;
+    const XYBuckets&                rimBuckets = b.rimBuckets;
+    const glm::vec2                 q(p);
     float d = kPinDistance; // (the nearest segment's distance: the same whatever order they are looked at in)
-    rimBuckets.at(q, [&](int i) {
+    rimBuckets.at(q,
+                  [&](int i)
+    {
         const GroupSegment& gs = allRims[static_cast<za::SizeT>(i)];
-        const Segment& s = gs.s;
-        if(gs.group != group || q.x < za::min(s.a.x, s.b.x) - d || q.x > za::max(s.a.x, s.b.x) + d ||
+        const Segment&      s  = gs.s;
+        if (gs.group != group || q.x < za::min(s.a.x, s.b.x) - d || q.x > za::max(s.a.x, s.b.x) + d ||
             q.y < za::min(s.a.y, s.b.y) - d || q.y > za::max(s.a.y, s.b.y) + d)
         {
             return true;
@@ -1264,36 +1301,44 @@ float pinAt(const MeshBuild& b, int group, const glm::vec3& p)
 void makeFaces(MeshBuild& b)
 {
     const za::Vector<SrcFace>& faces = b.faces;
-    const qmodel_t* m = b.m;
-    const float cell = b.cell;
-    za::Vector<int>& order = b.order;
+    const qmodel_t*            m     = b.m;
+    const float                cell  = b.cell;
+    za::Vector<int>&           order = b.order;
     order.resize(faces.size());
-    for(za::SizeT i = 0; i < order.size(); i++)
+    for (za::SizeT i = 0; i < order.size(); i++)
     {
         order[i] = static_cast<int>(i);
     }
-    za::stableSort(order.begin(), order.end(), [&](int a, int b) {
+    za::stableSort(order.begin(),
+                   order.end(),
+                   [&](int a, int b)
+    {
         return m->surfaces[faces[static_cast<za::SizeT>(a)].surf].texinfo->texnum <
                m->surfaces[faces[static_cast<za::SizeT>(b)].surf].texinfo->texnum;
     });
     b.meshFaceOf.resize(faces.size());
     za::Vector<FaceMade>& made = b.made;
     made.resize(order.size());
-    jobs::parallelFor(meshSite, order.size(), 16, [&](za::SizeT orderBegin, za::SizeT orderEnd) {
+    jobs::parallelFor(meshSite,
+                      order.size(),
+                      16,
+                      [&](za::SizeT orderBegin, za::SizeT orderEnd)
+    {
         ankerl::unordered_dense::map<za::U64, unsigned> index;
-        za::Vector<Poly> strips, pieces;
-        for(za::SizeT k = orderBegin; k < orderEnd; k++)
+        za::Vector<Poly>                                strips, pieces;
+        for (za::SizeT k = orderBegin; k < orderEnd; k++)
         {
-            const SrcFace& f = faces[static_cast<za::SizeT>(order[k])];
-            FaceMade& fm = made[k];
-            const Affine affine(f);
+            const SrcFace& f  = faces[static_cast<za::SizeT>(order[k])];
+            FaceMade&      fm = made[k];
+            const Affine   affine(f);
             index.clear();
-            const auto vertex = [&](const glm::vec3& p) {
+            const auto vertex = [&](const glm::vec3& p)
+            {
                 const za::U64 key = (static_cast<za::U64>(za::llround(p.x * 16.f) & 0x1fffff) << 42) |
-                                          (static_cast<za::U64>(za::llround(p.y * 16.f) & 0x1fffff) << 21) |
-                                          static_cast<za::U64>(za::llround(p.z * 16.f) & 0x1fffff);
-                const auto it = index.find(key);
-                if(it != index.end())
+                                    (static_cast<za::U64>(za::llround(p.y * 16.f) & 0x1fffff) << 21) |
+                                    static_cast<za::U64>(za::llround(p.z * 16.f) & 0x1fffff);
+                const auto    it  = index.find(key);
+                if (it != index.end())
                 {
                     return it->second;
                 }
@@ -1302,24 +1347,24 @@ void makeFaces(MeshBuild& b)
                 index.emplace(key, v);
                 return v;
             };
-            for(za::SizeT q = 2; q < f.poly.size(); q++)
+            for (za::SizeT q = 2; q < f.poly.size(); q++)
             {
                 fm.flat.pushBack(vertex(f.poly[0]));
                 fm.flat.pushBack(vertex(f.poly[q - 1]));
                 fm.flat.pushBack(vertex(f.poly[q]));
             }
-            if(f.level)
+            if (f.level)
             {
                 strips.clear();
                 pieces.clear();
                 cutAlong(f.poly, 0, cell, strips);
-                for(const Poly& strip : strips)
+                for (const Poly& strip : strips)
                 {
                     cutAlong(strip, 1, cell, pieces);
                 }
-                for(const Poly& piece : pieces)
+                for (const Poly& piece : pieces)
                 {
-                    for(za::SizeT q = 2; q < piece.size(); q++)
+                    for (za::SizeT q = 2; q < piece.size(); q++)
                     {
                         fm.full.pushBack(vertex(piece[0]));
                         fm.full.pushBack(vertex(piece[q - 1]));
@@ -1336,43 +1381,43 @@ void makeFaces(MeshBuild& b)
 // mesh's faces, lava tops and shore made on the way.
 void placeFaces(MeshBuild& b)
 {
-    const qmodel_t* m = b.m;
-    const za::Vector<SrcFace>& faces = b.faces;
-    const za::Vector<int>& order = b.order;
-    const za::Vector<FaceMade>& made = b.made;
-    const za::Vector<za::Vector<Segment>>& faceRims = b.faceRims;
-    za::Vector<int>& meshFaceOf = b.meshFaceOf;
-    za::Vector<MeshVert>& verts = b.verts;
-    za::Vector<unsigned>& fullIdx = b.fullIdx;
-    za::Vector<unsigned> vertAt(order.size()), fullAt(order.size()), flatAt(order.size());
-    unsigned vertTotal = 0, fullTotal = 0, flatTotal = 0;
-    for(za::SizeT k = 0; k < order.size(); k++)
+    const qmodel_t*                        m          = b.m;
+    const za::Vector<SrcFace>&             faces      = b.faces;
+    const za::Vector<int>&                 order      = b.order;
+    const za::Vector<FaceMade>&            made       = b.made;
+    const za::Vector<za::Vector<Segment>>& faceRims   = b.faceRims;
+    za::Vector<int>&                       meshFaceOf = b.meshFaceOf;
+    za::Vector<MeshVert>&                  verts      = b.verts;
+    za::Vector<unsigned>&                  fullIdx    = b.fullIdx;
+    za::Vector<unsigned>                   vertAt(order.size()), fullAt(order.size()), flatAt(order.size());
+    unsigned                               vertTotal = 0, fullTotal = 0, flatTotal = 0;
+    for (za::SizeT k = 0; k < order.size(); k++)
     {
-        const int fi = order[k];
-        const SrcFace& f = faces[static_cast<za::SizeT>(fi)];
-        const msurface_t& s = m->surfaces[f.surf];
-        const FaceMade& fm = made[k];
-        vertAt[k] = vertTotal;
+        const int         fi = order[k];
+        const SrcFace&    f  = faces[static_cast<za::SizeT>(fi)];
+        const msurface_t& s  = m->surfaces[f.surf];
+        const FaceMade&   fm = made[k];
+        vertAt[k]            = vertTotal;
         vertTotal += static_cast<unsigned>(fm.verts.size());
 
         MeshFace out;
         out.texnum = s.texinfo->texnum;
-        for(int a = 0; a < 3; a++)
+        for (int a = 0; a < 3; a++)
         {
-            out.mins[a] = s.mins[a];
-            out.maxs[a] = s.maxs[a];
+            out.mins[a]   = s.mins[a];
+            out.maxs[a]   = s.maxs[a];
             out.normal[a] = f.normal[a];
         }
-        out.dist = f.dist;
-        out.group = f.group;
+        out.dist             = f.dist;
+        out.group            = f.group;
         const texture_t* tex = m->textures[s.texinfo->texnum];
-        if(f.level && tex->type == TEXTYPE_LAVA && f.normal[2] > 0.f)
+        if (f.level && tex->type == TEXTYPE_LAVA && f.normal[2] > 0.f)
         {
             LavaTop top;
             top.face = static_cast<int>(mesh.faces.size());
-            top.z = f.poly[0].z;
+            top.z    = f.poly[0].z;
             top.poly = f.poly;
-            for(const Segment& r : faceRims[static_cast<za::SizeT>(fi)])
+            for (const Segment& r : faceRims[static_cast<za::SizeT>(fi)])
             {
                 top.rim.pushBack(r.a);
                 top.rim.pushBack(r.b);
@@ -1380,73 +1425,82 @@ void placeFaces(MeshBuild& b)
             out.lava = static_cast<int>(mesh.lava.size());
             mesh.lava.pushBack(ZA_MOVE(top));
         }
-        if(f.level && !f.submerged && f.normal[2] > 0.f)
+        if (f.level && !f.submerged && f.normal[2] > 0.f)
         {
             // the shore along this top's rim (into the liquid: left of a->b on a face wound CCW in xy)
             const int liquid = tex->type == TEXTYPE_LAVA ? 1 : tex->type == TEXTYPE_SLIME ? 2 : 0;
-            for(const Segment& r : faceRims[static_cast<za::SizeT>(fi)])
+            for (const Segment& r : faceRims[static_cast<za::SizeT>(fi)])
             {
-                const glm::vec2 d = r.b - r.a;
-                const float len = glm::length(d);
-                if(len >= 0.5f)
+                const glm::vec2 d   = r.b - r.a;
+                const float     len = glm::length(d);
+                if (len >= 0.5f)
                 {
-                    mesh.shore.pushBack(ShoreSegment{r.a, r.b, glm::vec2(-d.y, d.x) / len * f.winding, f.poly[0].z,
-                        static_cast<int>(mesh.faces.size()), liquid});
+                    mesh.shore.pushBack(
+                        ShoreSegment{r.a,
+                                     r.b,
+                                     glm::vec2(-d.y, d.x) / len * f.winding,
+                                     f.poly[0].z,
+                                     static_cast<int>(mesh.faces.size()),
+                                     liquid});
                 }
             }
         }
 
-        out.full = fullTotal;
+        out.full      = fullTotal;
         out.fullCount = static_cast<unsigned>(f.level ? fm.full.size() : fm.flat.size());
-        fullAt[k] = fullTotal;
+        fullAt[k]     = fullTotal;
         fullTotal += out.fullCount;
-        if(f.level)
+        if (f.level)
         {
-            out.flat = flatTotal; // offset by the full ones' below
+            out.flat      = flatTotal; // offset by the full ones' below
             out.flatCount = static_cast<unsigned>(fm.flat.size());
-            flatAt[k] = flatTotal;
+            flatAt[k]     = flatTotal;
             flatTotal += out.flatCount;
         }
         else
         {
-            out.flat = out.full;
+            out.flat      = out.full;
             out.flatCount = out.fullCount;
             out.flatCount |= 0x80000000u; // marks "already in the full section" until the offsets are fixed
         }
         meshFaceOf[static_cast<za::SizeT>(fi)] = static_cast<int>(mesh.faces.size());
         mesh.faces.pushBack(out);
     }
-    b.flatBase = fullTotal;
+    b.flatBase              = fullTotal;
     const unsigned flatBase = fullTotal;
     verts.resize(vertTotal);
     fullIdx.resize(static_cast<za::SizeT>(fullTotal) + flatTotal);
-    jobs::parallelFor(meshSite, order.size(), 64, [&](za::SizeT orderBegin, za::SizeT orderEnd) {
-        for(za::SizeT k = orderBegin; k < orderEnd; k++)
+    jobs::parallelFor(meshSite,
+                      order.size(),
+                      64,
+                      [&](za::SizeT orderBegin, za::SizeT orderEnd)
+    {
+        for (za::SizeT k = orderBegin; k < orderEnd; k++)
         {
-            const FaceMade& fm = made[k];
-            const bool level = faces[static_cast<za::SizeT>(order[k])].level;
-            const unsigned base = vertAt[k];
-            for(za::SizeT v = 0; v < fm.verts.size(); v++)
+            const FaceMade& fm    = made[k];
+            const bool      level = faces[static_cast<za::SizeT>(order[k])].level;
+            const unsigned  base  = vertAt[k];
+            for (za::SizeT v = 0; v < fm.verts.size(); v++)
             {
                 verts[base + v] = fm.verts[v];
             }
             const za::Vector<unsigned>& full = level ? fm.full : fm.flat;
-            for(za::SizeT i = 0; i < full.size(); i++)
+            for (za::SizeT i = 0; i < full.size(); i++)
             {
                 fullIdx[fullAt[k] + i] = base + full[i];
             }
-            if(level)
+            if (level)
             {
-                for(za::SizeT i = 0; i < fm.flat.size(); i++)
+                for (za::SizeT i = 0; i < fm.flat.size(); i++)
                 {
                     fullIdx[flatBase + flatAt[k] + i] = base + fm.flat[i];
                 }
             }
         }
     });
-    for(MeshFace& face : mesh.faces)
+    for (MeshFace& face : mesh.faces)
     {
-        if(face.flatCount & 0x80000000u)
+        if (face.flatCount & 0x80000000u)
         {
             face.flatCount &= 0x7fffffffu;
         }
@@ -1460,24 +1514,24 @@ void placeFaces(MeshBuild& b)
 // The leaves each face is in, for the PVS.
 void findLeaves(const MeshBuild& b)
 {
-    const qmodel_t* m = b.m;
-    const za::Vector<int>& faceOfSurface = b.faceOfSurface;
-    const za::Vector<int>& meshFaceOf = b.meshFaceOf;
+    const qmodel_t*             m             = b.m;
+    const za::Vector<int>&      faceOfSurface = b.faceOfSurface;
+    const za::Vector<int>&      meshFaceOf    = b.meshFaceOf;
     za::Vector<za::Vector<int>> faceLeaves(mesh.faces.size());
-    for(int i = 1; i <= m->numleafs; i++)
+    for (int i = 1; i <= m->numleafs; i++)
     {
         const mleaf_t* leaf = m->leafs + i;
-        for(int j = 0; j < leaf->nummarksurfaces; j++)
+        for (int j = 0; j < leaf->nummarksurfaces; j++)
         {
             const int s = leaf->firstmarksurface[j];
-            if(s >= 0 && s < m->numsurfaces && faceOfSurface[static_cast<za::SizeT>(s)] >= 0)
+            if (s >= 0 && s < m->numsurfaces && faceOfSurface[static_cast<za::SizeT>(s)] >= 0)
             {
                 faceLeaves[static_cast<za::SizeT>(meshFaceOf[static_cast<za::SizeT>(faceOfSurface[static_cast<za::SizeT>(s)])])]
                     .pushBack(i);
             }
         }
     }
-    for(za::SizeT i = 0; i < mesh.faces.size(); i++)
+    for (za::SizeT i = 0; i < mesh.faces.size(); i++)
     {
         mesh.faces[i].firstLeaf = static_cast<int>(mesh.leaves.size());
         mesh.faces[i].numLeaves = static_cast<int>(faceLeaves[i].size());
@@ -1488,45 +1542,62 @@ void findLeaves(const MeshBuild& b)
 // The mesh's buffers (and, developer 1, its numbers and hash).
 void uploadMesh(const MeshBuild& b)
 {
-    const za::Vector<MeshVert>& verts = b.verts;
-    const za::Vector<unsigned>& fullIdx = b.fullIdx;
-    const za::Vector<za::Vector<Segment>>& rims = b.rims;
-    const unsigned flatBase = b.flatBase;
-    const float cell = b.cell;
-    mesh.vbo = GL_CreateBuffer(GL_ARRAY_BUFFER, GL_STATIC_DRAW, "vr liquid mesh verts", verts.size() * sizeof(MeshVert), verts.data());
-    mesh.ibo = GL_CreateBuffer(GL_ELEMENT_ARRAY_BUFFER, GL_STATIC_DRAW, "vr liquid mesh indices", fullIdx.size() * sizeof(unsigned),
-        fullIdx.data());
-    za::SizeT rimCount = 0;
-    for(const auto& r : rims)
+    const za::Vector<MeshVert>&            verts    = b.verts;
+    const za::Vector<unsigned>&            fullIdx  = b.fullIdx;
+    const za::Vector<za::Vector<Segment>>& rims     = b.rims;
+    const unsigned                         flatBase = b.flatBase;
+    const float                            cell     = b.cell;
+    mesh.vbo                                        = GL_CreateBuffer(GL_ARRAY_BUFFER,
+                                                                      GL_STATIC_DRAW,
+                                                                      "vr liquid mesh verts",
+                                                                      verts.size() * sizeof(MeshVert),
+                                                                      verts.data());
+    mesh.ibo                                        = GL_CreateBuffer(GL_ELEMENT_ARRAY_BUFFER,
+                                                                      GL_STATIC_DRAW,
+                                                                      "vr liquid mesh indices",
+                                                                      fullIdx.size() * sizeof(unsigned),
+                                                                      fullIdx.data());
+    za::SizeT rimCount                              = 0;
+    for (const auto& r : rims)
     {
         rimCount += r.size();
     }
-    if(developer.value)
+    if (developer.value)
     {
         // (FNV-1a of the vertices, the indices, the faces' ranges and the rims: the same mesh whatever the threads)
-        za::U32 hash = 2166136261u;
-        const auto mix = [&hash](const void* data, za::SizeT bytes) {
-            for(za::SizeT i = 0; i < bytes; i++)
+        za::U32    hash = 2166136261u;
+        const auto mix  = [&hash](const void* data, za::SizeT bytes)
+        {
+            for (za::SizeT i = 0; i < bytes; i++)
             {
                 hash = (hash ^ static_cast<const byte*>(data)[i]) * 16777619u;
             }
         };
         mix(verts.data(), verts.size() * sizeof(MeshVert));
         mix(fullIdx.data(), fullIdx.size() * sizeof(unsigned));
-        for(const MeshFace& face : mesh.faces)
+        for (const MeshFace& face : mesh.faces)
         {
-            const unsigned ranges[6] = {face.full, face.fullCount, face.flat, face.flatCount,
-                static_cast<unsigned>(face.firstLeaf), static_cast<unsigned>(face.numLeaves)};
+            const unsigned ranges[6] = {face.full,
+                                        face.fullCount,
+                                        face.flat,
+                                        face.flatCount,
+                                        static_cast<unsigned>(face.firstLeaf),
+                                        static_cast<unsigned>(face.numLeaves)};
             mix(ranges, sizeof(ranges));
         }
-        for(const auto& r : rims)
+        for (const auto& r : rims)
         {
             mix(r.data(), r.size() * sizeof(Segment));
         }
-        Con_DPrintf("VR water: geometric waves' mesh: %d faces, %d vertices, %d triangles, %g-unit cells, %d rim segments "
-                    "(hash %08x)\n",
-            static_cast<int>(mesh.faces.size()), static_cast<int>(verts.size()), static_cast<int>(flatBase / 3), cell,
-            static_cast<int>(rimCount), hash);
+        Con_DPrintf(
+            "VR water: geometric waves' mesh: %d faces, %d vertices, %d triangles, %g-unit cells, %d rim segments "
+            "(hash %08x)\n",
+            static_cast<int>(mesh.faces.size()),
+            static_cast<int>(verts.size()),
+            static_cast<int>(flatBase / 3),
+            cell,
+            static_cast<int>(rimCount),
+            hash);
     }
 }
 
@@ -1535,22 +1606,22 @@ void buildMesh(qmodel_t* m, float cell)
     freeMesh();
     mesh.model = m;
     q_strlcpy(mesh.name, m->name, sizeof(mesh.name));
-    mesh.cell = cell;
+    mesh.cell  = cell;
     mesh.built = true;
 
     MeshBuild b;
-    b.m = m;
+    b.m    = m;
     b.cell = cell;
-    if(!readSource(b))
+    if (!readSource(b))
     {
         return;
     }
     gatherFaces(b);
-    if(b.faces.empty())
+    if (b.faces.empty())
     {
         return;
     }
-    while(b.area / (static_cast<double>(b.cell) * b.cell) > kMaxCells)
+    while (b.area / (static_cast<double>(b.cell) * b.cell) > kMaxCells)
     {
         b.cell *= 1.5f;
     }
@@ -1567,20 +1638,21 @@ void buildMesh(qmodel_t* m, float cell)
 bool ensureMesh()
 {
     qmodel_t* m = cl.worldmodel;
-    if(r_visframecount < mesh.visframe)
+    if (r_visframecount < mesh.visframe)
     {
         freeMesh(); // a map (re)loaded: its lightmaps and Ironwail's vertices made again (and not kept with the waves off)
     }
     mesh.visframe = r_visframecount;
     // wanted for the swells, the splashes' ripples, the shoreline foam (the distance to the shore, in the pins) or the
     // haze over lava
-    const bool waves = (vr_water_geo_waves.value > 0.f && vr_water_geo_amplitude.value > 0.f) || vr_water_ripples.value > 0.f;
-    if(!m || (!waves && vr_water_foam.value <= 0.f && vr_heat_haze.value <= 0.f))
+    const bool waves = (vr_water_geo_waves.value > 0.f && vr_water_geo_amplitude.value > 0.f) ||
+                       vr_water_ripples.value > 0.f;
+    if (!m || (!waves && vr_water_foam.value <= 0.f && vr_heat_haze.value <= 0.f))
     {
         return false;
     }
     const float cell = za::clamp(vr_water_geo_cell.value, 4.f, 128.f);
-    if(!mesh.built || m != mesh.model || ZA_STRCMP(m->name, mesh.name) != 0 || cell != mesh.cell)
+    if (!mesh.built || m != mesh.model || ZA_STRCMP(m->name, mesh.name) != 0 || cell != mesh.cell)
     {
         buildMesh(m, cell);
         mesh.cell = cell;
@@ -1593,7 +1665,7 @@ void markMesh(const byte* vis)
 {
     QVR_PROFILE("water mesh pick");
     mesh.framecount = -1;
-    if(!ensureMesh())
+    if (!ensureMesh())
     {
         return;
     }
@@ -1604,50 +1676,51 @@ void markMesh(const byte* vis)
     mesh.texBegin.resize(numtex, 0);
     mesh.texEnd.clear();
     mesh.texEnd.resize(numtex, 0);
-    const float* eye = r_refdef.vieworg;
-    int lastTex = -1;
-    for(MeshFace& f : mesh.faces)
+    const float* eye     = r_refdef.vieworg;
+    int          lastTex = -1;
+    for (MeshFace& f : mesh.faces)
     {
-        if(f.texnum != lastTex)
+        if (f.texnum != lastTex)
         {
-            if(lastTex >= 0)
+            if (lastTex >= 0)
             {
                 mesh.texEnd[static_cast<za::SizeT>(lastTex)] = static_cast<int>(mesh.ranges.size());
             }
-            lastTex = f.texnum;
+            lastTex                                        = f.texnum;
             mesh.texBegin[static_cast<za::SizeT>(lastTex)] = static_cast<int>(mesh.ranges.size());
         }
-        if(eye[0] * f.normal[0] + eye[1] * f.normal[1] + eye[2] * f.normal[2] - f.dist < -2.f * kMaxSwell)
+        if (eye[0] * f.normal[0] + eye[1] * f.normal[1] + eye[2] * f.normal[2] - f.dist < -2.f * kMaxSwell)
         {
             continue;
         }
         bool seen = vis == nullptr;
-        for(int i = 0; i < f.numLeaves && !seen; i++)
+        for (int i = 0; i < f.numLeaves && !seen; i++)
         {
             const int l = mesh.leaves[static_cast<za::SizeT>(f.firstLeaf + i)] - 1;
-            seen = (vis[l >> 3] & (1 << (l & 7))) != 0;
+            seen        = (vis[l >> 3] & (1 << (l & 7))) != 0;
         }
-        if(seen)
+        if (seen)
         {
             f.pvsFrame = r_framecount;
         }
         vec3_t mins, maxs;
-        float d2 = 0.f;
-        for(int a = 0; a < 3; a++)
+        float  d2 = 0.f;
+        for (int a = 0; a < 3; a++)
         {
-            mins[a] = f.mins[a] - kMaxSwell;
-            maxs[a] = f.maxs[a] + kMaxSwell;
+            mins[a]       = f.mins[a] - kMaxSwell;
+            maxs[a]       = f.maxs[a] + kMaxSwell;
             const float d = za::max(f.mins[a] - eye[a], 0.f, eye[a] - f.maxs[a]);
             d2 += d * d;
         }
-        if(!seen || R_CullBox(mins, maxs))
+        if (!seen || R_CullBox(mins, maxs))
         {
             continue;
         }
-        const bool flat = d2 > (kFadeEnd + 16.f) * (kFadeEnd + 16.f);
-        const unsigned first = flat ? f.flat : f.full, count = flat ? f.flatCount : f.fullCount;
+        const bool      flat  = d2 > (kFadeEnd + 16.f) * (kFadeEnd + 16.f);
+        const unsigned  first = flat ? f.flat : f.full, count = flat ? f.flatCount : f.fullCount;
         const za::SizeT n = mesh.ranges.size();
-        if(n > static_cast<za::SizeT>(mesh.texBegin[static_cast<za::SizeT>(lastTex)]) && mesh.ranges[n - 2] + mesh.ranges[n - 1] == first)
+        if (n > static_cast<za::SizeT>(mesh.texBegin[static_cast<za::SizeT>(lastTex)]) &&
+            mesh.ranges[n - 2] + mesh.ranges[n - 1] == first)
         {
             mesh.ranges[n - 1] += count;
         }
@@ -1657,7 +1730,7 @@ void markMesh(const byte* vis)
             mesh.ranges.pushBack(count);
         }
     }
-    if(lastTex >= 0)
+    if (lastTex >= 0)
     {
         mesh.texEnd[static_cast<za::SizeT>(lastTex)] = static_cast<int>(mesh.ranges.size());
     }
@@ -1667,16 +1740,16 @@ void markMesh(const byte* vis)
 // The underwater view: no pass of its own. The fog is the engine's (Fog_SetupFrame: every shader has it), the tint
 // Quake's colour shift in the liquid's colour, the wobble and blur the eye's post-processing (GL_PostProcess).
 
-int viewLiquid = 0;    // the contents the eye is in this view (0: none, or the underwater view off)
-float viewLight = 1.f; // how lit the place is (1: Quake's full light), for the fog's colour
+int   viewLiquid = 0;   // the contents the eye is in this view (0: none, or the underwater view off)
+float viewLight  = 1.f; // how lit the place is (1: Quake's full light), for the fog's colour
 
 struct Look
 {
-    float fog[3];
-    float distance;     // units at which half the view is fogged
-    unsigned char tint[3]; // the colour shift's colour
-    int percent;        // and its strength (Quake's: 128 water, 150 slime and lava)
-    bool lit;           // the fog is as lit as the place (lava glows)
+    float         fog[3];
+    float         distance; // units at which half the view is fogged
+    unsigned char tint[3];  // the colour shift's colour
+    int           percent;  // and its strength (Quake's: 128 water, 150 slime and lava)
+    bool          lit;      // the fog is as lit as the place (lava glows)
 };
 
 // Water's greenish murk, slime's thick green, lava's glow.
@@ -1699,14 +1772,14 @@ constexpr Look looks[3] = {
     return stereo::isRenderingEye() || !vrActive();
 }
 
-// vr_water_view_test (tutfix3): with the view in a liquid (the script puts him there: vrtutorial's pool), the underwater
-// view is on with the settings as they are (the defaults in a test run): its liquid, its wobble, and on a flat screen
-// the post-process that draws it, r_waterwarp's warp off. Ends "water_view_test: N passed, M failed".
+// vr_water_view_test (tutfix3): with the view in a liquid (the script puts him there: vrtutorial's pool), the
+// underwater view is on with the settings as they are (the defaults in a test run): its liquid, its wobble, and on a
+// flat screen the post-process that draws it, r_waterwarp's warp off. Ends "water_view_test: N passed, M failed".
 struct ViewTest
 {
-    bool on{false};
-    int views{0};
-    int wet{0}; // views in a row in a liquid
+    bool           on{false};
+    int            views{0};
+    int            wet{0}; // views in a row in a liquid
     testkit::Tally tally;
 };
 ViewTest viewTest; // seat-shared: the main view's
@@ -1715,15 +1788,15 @@ constexpr const char* viewTestName = "water_view_test";
 
 void viewTestFrame(int contents)
 {
-    if(!viewTest.on || (vrActive() && !stereo::isRenderingEye()))
+    if (!viewTest.on || (vrActive() && !stereo::isRenderingEye()))
     {
         return;
     }
     viewTest.views++;
     viewTest.wet = worldtrace::isLiquid(contents) ? viewTest.wet + 1 : 0;
-    if(viewTest.wet < 3)
+    if (viewTest.wet < 3)
     {
-        if(viewTest.views > 600)
+        if (viewTest.views > 600)
         {
             viewTest.tally.check(false, viewTestName, "timed out: the view never in a liquid (put him under water first)");
             viewTest.on = false;
@@ -1732,18 +1805,25 @@ void viewTestFrame(int contents)
         return;
     }
     const glm::vec3 w = viewWobble();
-    viewTest.tally.check(viewLiquid != 0, viewTestName,
-        va("the underwater view on in a liquid (%s; vr_water_underwater %s)", vrActive() ? "headset" : "flat screen",
-            vr_water_underwater.string));
+    viewTest.tally.check(viewLiquid != 0,
+                         viewTestName,
+                         va("the underwater view on in a liquid (%s; vr_water_underwater %s)",
+                            vrActive() ? "headset" : "flat screen",
+                            vr_water_underwater.string));
     viewTest.tally.check(w.y > 0.f, viewTestName, va("its wobble on (%.4f; vr_water_wobble %s)", w.y, vr_water_wobble.string));
     viewTest.tally.check(w.z > 0.f, viewTestName, va("its blur on (%.4f)", w.z));
-    if(!vrActive())
+    if (!vrActive())
     {
-        viewTest.tally.check(VR_WaterPostProcess() != 0 && GL_NeedsPostprocess(), viewTestName,
-            "a flat screen: the post-process draws it");
+        viewTest.tally.check(VR_WaterPostProcess() != 0 && GL_NeedsPostprocess(),
+                             viewTestName,
+                             "a flat screen: the post-process draws it");
     }
-    Con_Printf("%s: %s, liquid %d, wobble %.4f, blur %.4f\n", viewTestName, vrActive() ? "headset" : "flat screen", viewLiquid,
-        w.y, w.z);
+    Con_Printf("%s: %s, liquid %d, wobble %.4f, blur %.4f\n",
+               viewTestName,
+               vrActive() ? "headset" : "flat screen",
+               viewLiquid,
+               w.y,
+               w.z);
     viewTest.on = false;
     viewTest.tally.verdict(viewTestName);
 }
@@ -1752,7 +1832,7 @@ void viewTestFrame(int contents)
 
 void viewTest_f()
 {
-    viewTest = ViewTest{};
+    viewTest    = ViewTest{};
     viewTest.on = true;
     Con_Printf("%s: started\n", viewTestName);
 }
@@ -1789,24 +1869,60 @@ namespace
 // constants (vr_tunables.inc, "Graphics > Liquids - Shoreline Foam").
 struct FoamCvars
 {
-    cvar_t *on, *opacity;
+    cvar_t *       on, *opacity;
     const Tunable *frequency, *strength, *breathe, *breatheSpeed, *breatheIrregularity, *red, *green, *blue;
-    cvar_t* particles;
+    cvar_t*        particles;
     const Tunable *particleLife, *particleOpacity, *particleSize, *particleShore, *edge;
 };
 const FoamCvars foamCvars[3] = {
-    {&vr_water_foam_on, &vr_water_foam_opacity, &vr_water_foam_frequency, &vr_water_foam_strength, &vr_water_foam_breathe,
-        &vr_water_foam_breathe_speed, &vr_water_foam_breathe_irregularity, &vr_water_foam_red, &vr_water_foam_green,
-        &vr_water_foam_blue, &vr_water_foam_particles, &vr_water_foam_particle_life, &vr_water_foam_particle_opacity,
-        &vr_water_foam_particle_size, &vr_water_foam_particle_shore, &vr_water_foam_edge},
-    {&vr_lava_foam_on, &vr_lava_foam_opacity, &vr_lava_foam_frequency, &vr_lava_foam_strength, &vr_lava_foam_breathe,
-        &vr_lava_foam_breathe_speed, &vr_lava_foam_breathe_irregularity, &vr_lava_foam_red, &vr_lava_foam_green,
-        &vr_lava_foam_blue, &vr_lava_foam_particles, &vr_lava_foam_particle_life, &vr_lava_foam_particle_opacity,
-        &vr_lava_foam_particle_size, &vr_lava_foam_particle_shore, &vr_lava_foam_edge},
-    {&vr_slime_foam_on, &vr_slime_foam_opacity, &vr_slime_foam_frequency, &vr_slime_foam_strength, &vr_slime_foam_breathe,
-        &vr_slime_foam_breathe_speed, &vr_slime_foam_breathe_irregularity, &vr_slime_foam_red, &vr_slime_foam_green,
-        &vr_slime_foam_blue, &vr_slime_foam_particles, &vr_slime_foam_particle_life, &vr_slime_foam_particle_opacity,
-        &vr_slime_foam_particle_size, &vr_slime_foam_particle_shore, &vr_slime_foam_edge},
+    {&vr_water_foam_on,
+     &vr_water_foam_opacity,
+     &vr_water_foam_frequency,
+     &vr_water_foam_strength,
+     &vr_water_foam_breathe,
+     &vr_water_foam_breathe_speed,
+     &vr_water_foam_breathe_irregularity,
+     &vr_water_foam_red,
+     &vr_water_foam_green,
+     &vr_water_foam_blue,
+     &vr_water_foam_particles,
+     &vr_water_foam_particle_life,
+     &vr_water_foam_particle_opacity,
+     &vr_water_foam_particle_size,
+     &vr_water_foam_particle_shore,
+     &vr_water_foam_edge},
+    {&vr_lava_foam_on,
+     &vr_lava_foam_opacity,
+     &vr_lava_foam_frequency,
+     &vr_lava_foam_strength,
+     &vr_lava_foam_breathe,
+     &vr_lava_foam_breathe_speed,
+     &vr_lava_foam_breathe_irregularity,
+     &vr_lava_foam_red,
+     &vr_lava_foam_green,
+     &vr_lava_foam_blue,
+     &vr_lava_foam_particles,
+     &vr_lava_foam_particle_life,
+     &vr_lava_foam_particle_opacity,
+     &vr_lava_foam_particle_size,
+     &vr_lava_foam_particle_shore,
+     &vr_lava_foam_edge},
+    {&vr_slime_foam_on,
+     &vr_slime_foam_opacity,
+     &vr_slime_foam_frequency,
+     &vr_slime_foam_strength,
+     &vr_slime_foam_breathe,
+     &vr_slime_foam_breathe_speed,
+     &vr_slime_foam_breathe_irregularity,
+     &vr_slime_foam_red,
+     &vr_slime_foam_green,
+     &vr_slime_foam_blue,
+     &vr_slime_foam_particles,
+     &vr_slime_foam_particle_life,
+     &vr_slime_foam_particle_opacity,
+     &vr_slime_foam_particle_size,
+     &vr_slime_foam_particle_shore,
+     &vr_slime_foam_edge},
 };
 
 } // namespace
@@ -1814,21 +1930,21 @@ const FoamCvars foamCvars[3] = {
 FoamLook foamLook(int liquid)
 {
     const FoamCvars& v = foamCvars[za::clamp(liquid, 0, 2)];
-    FoamLook l;
-    l.opacity = za::clamp(v.opacity->value, 0.f, 1.5f);
-    l.on = vr_water_foam.value > 0.f && v.on->value != 0.f && l.opacity > 0.f;
-    l.frequency = za::clamp(v.frequency->value, 0.25f, 4.f);
-    l.strength = za::clamp(v.strength->value, 0.25f, 3.f);
-    l.breathe = za::clamp(v.breathe->value, 0.f, 1.f);
-    l.breatheSpeed = za::clamp(v.breatheSpeed->value, 0.1f, 4.f);
+    FoamLook         l;
+    l.opacity             = za::clamp(v.opacity->value, 0.f, 1.5f);
+    l.on                  = vr_water_foam.value > 0.f && v.on->value != 0.f && l.opacity > 0.f;
+    l.frequency           = za::clamp(v.frequency->value, 0.25f, 4.f);
+    l.strength            = za::clamp(v.strength->value, 0.25f, 3.f);
+    l.breathe             = za::clamp(v.breathe->value, 0.f, 1.f);
+    l.breatheSpeed        = za::clamp(v.breatheSpeed->value, 0.1f, 4.f);
     l.breatheIrregularity = za::clamp(v.breatheIrregularity->value, 0.f, 1.f);
     l.color = {za::clamp(v.red->value, 0.f, 2.f), za::clamp(v.green->value, 0.f, 2.f), za::clamp(v.blue->value, 0.f, 2.f)};
-    l.particles = za::clamp(v.particles->value, 0.f, 4.f);
-    l.particleLife = za::clamp(v.particleLife->value, 0.2f, 4.f);
+    l.particles       = za::clamp(v.particles->value, 0.f, 4.f);
+    l.particleLife    = za::clamp(v.particleLife->value, 0.2f, 4.f);
     l.particleOpacity = za::clamp(v.particleOpacity->value, 0.f, 1.f);
-    l.particleSize = za::clamp(v.particleSize->value, 0.25f, 4.f);
-    l.particleShore = za::clamp(v.particleShore->value, -4.f, 16.f);
-    l.edge = za::clamp(v.edge->value, 0.f, 12.f);
+    l.particleSize    = za::clamp(v.particleSize->value, 0.25f, 4.f);
+    l.particleShore   = za::clamp(v.particleShore->value, -4.f, 16.f);
+    l.edge            = za::clamp(v.edge->value, 0.f, 12.f);
     return l;
 }
 
@@ -1850,8 +1966,8 @@ int foamContents(int liquid)
 namespace
 {
 
-constexpr int kMaxRipples = 32; // gl_shaders.h's RippleAt
-constexpr float kMaxRipple = 24.f; // units, one ripple's height at most (kMaxSwell leaves room for it)
+constexpr int   kMaxRipples = 32;   // gl_shaders.h's RippleAt
+constexpr float kMaxRipple  = 24.f; // units, one ripple's height at most (kMaxSwell leaves room for it)
 
 // How many may be kept (vr_water_ripple_max).
 [[nodiscard]] int maxRipples()
@@ -1861,9 +1977,9 @@ constexpr float kMaxRipple = 24.f; // units, one ripple's height at most (kMaxSw
 
 struct RippleEvent
 {
-    glm::vec3 at{0.f};
-    double time = 0.0;
-    float amp = 0.f; // units at its start (0: none)
+    glm::vec3       at{0.f};
+    double          time  = 0.0;
+    float           amp   = 0.f; // units at its start (0: none)
     const qmodel_t* world = nullptr;
 };
 za::Array<RippleEvent, kMaxRipples> rippleEvents;
@@ -1871,7 +1987,7 @@ za::Array<RippleEvent, kMaxRipples> rippleEvents;
 // How high it is `age` seconds on.
 [[nodiscard]] float rippleHeight(const RippleEvent& e, float age)
 {
-    if(e.amp <= 0.f || e.world != cl.worldmodel || age < 0.f)
+    if (e.amp <= 0.f || e.world != cl.worldmodel || age < 0.f)
     {
         return 0.f;
     }
@@ -1883,24 +1999,24 @@ za::Array<RippleEvent, kMaxRipples> rippleEvents;
 void fillRipples()
 {
     int n = 0;
-    if(vr_water_ripples.value > 0.f)
+    if (vr_water_ripples.value > 0.f)
     {
         const int most = maxRipples();
-        for(int i = 0; i < kMaxRipples; i++)
+        for (int i = 0; i < kMaxRipples; i++)
         {
             RippleEvent& e = rippleEvents[static_cast<za::SizeT>(i)];
-            if(i >= most)
+            if (i >= most)
             {
                 e.amp = 0.f; // over vr_water_ripple_max
                 continue;
             }
             const float age = static_cast<float>(cl.time - e.time);
-            const float h = rippleHeight(e, age);
-            if(h < 0.02f)
+            const float h   = rippleHeight(e, age);
+            if (h < 0.02f)
             {
                 // (a little in the future is one made just before the client's clock was pulled back to the server's:
                 // still to come; far off, a map's or a demo's before)
-                if(age > 0.1f || age < -1.f || e.world != cl.worldmodel)
+                if (age > 0.1f || age < -1.f || e.world != cl.worldmodel)
                 {
                     e.amp = 0.f; // gone (or a map's before this one)
                 }
@@ -1908,13 +2024,13 @@ void fillRipples()
             }
             float* at = r_framedata.rippleat[n];
             geom::store(e.at, at);
-            at[3] = age;
+            at[3]                                = age;
             r_framedata.rippleamp[n >> 2][n & 3] = h;
             n++;
         }
     }
     const float wavelength = za::clamp(vr_water_ripple_wavelength.value, 8.f, 512.f);
-    const float cell = za::clamp(vr_water_geo_cell.value, 4.f, 128.f);
+    const float cell       = za::clamp(vr_water_geo_cell.value, 4.f, 128.f);
     const float cells = za::clamp((wavelength / cell - 2.f), 0.f, 1.f); // too short for the grid: in the shading only
     r_framedata.ripple[0] = static_cast<float>(n);
     r_framedata.ripple[1] = rippleSpeed(CONTENTS_WATER);
@@ -1927,7 +2043,7 @@ void fillRipples()
 
 void addRipple(const glm::vec3& at, float strength)
 {
-    if(vr_water_ripples.value <= 0.f || !cl.worldmodel || VR_NoLiquidEffects(cl.worldmodel, &at.x))
+    if (vr_water_ripples.value <= 0.f || !cl.worldmodel || VR_NoLiquidEffects(cl.worldmodel, &at.x))
     {
         return;
     }
@@ -1935,17 +2051,17 @@ void addRipple(const glm::vec3& at, float strength)
     // times, a body (20-50) 1.7 to 3 times; at most kMaxRipple. Splashes (1 and up) at least a quarter; a spent casing
     // (under 1, vr_shells.cpp) less: a tenth of a slap or so.
     const float amp = za::min(za::clamp(vr_water_ripple_amplitude.value, 0.f, 24.f) *
-                                   za::clamp(za::pow(strength / 10.f, 0.8f), strength < 1.f ? 0.02f : 0.25f, 3.f),
-        kMaxRipple);
-    if(amp <= 0.f)
+                                  za::clamp(za::pow(strength / 10.f, 0.8f), strength < 1.f ? 0.02f : 0.25f, 3.f),
+                              kMaxRipple);
+    if (amp <= 0.f)
     {
         return;
     }
     // One close by just now (both hands, a shotgun's pellets, the way out after the way in): that one stronger.
-    for(RippleEvent& e : rippleEvents)
+    for (RippleEvent& e : rippleEvents)
     {
         const double age = cl.time - e.time;
-        if(e.amp > 0.f && e.world == cl.worldmodel && age >= -0.15 && age < 0.15 && za::abs(e.at.z - at.z) < 2.f &&
+        if (e.amp > 0.f && e.world == cl.worldmodel && age >= -0.15 && age < 0.15 && za::abs(e.at.z - at.z) < 2.f &&
             glm::distance(glm::vec2{e.at}, glm::vec2{at}) < 16.f)
         {
             e.amp = za::min(za::max(e.amp, amp) + 0.3f * za::min(e.amp, amp), kMaxRipple);
@@ -1953,21 +2069,21 @@ void addRipple(const glm::vec3& at, float strength)
         }
     }
     // Else in the place of the weakest now (one gone first; one just made is at its start's height).
-    RippleEvent* slot = &rippleEvents[0];
-    float weakest = 1e9f;
-    for(int i = 0, most = maxRipples(); i < most; i++)
+    RippleEvent* slot    = &rippleEvents[0];
+    float        weakest = 1e9f;
+    for (int i = 0, most = maxRipples(); i < most; i++)
     {
-        RippleEvent& e = rippleEvents[static_cast<za::SizeT>(i)];
-        const float age = static_cast<float>(cl.time - e.time);
-        const float h = rippleHeight(e, za::max(age, 0.1f)) * (age >= -1.f ? 1.f : 0.f);
-        if(h < weakest)
+        RippleEvent& e   = rippleEvents[static_cast<za::SizeT>(i)];
+        const float  age = static_cast<float>(cl.time - e.time);
+        const float  h   = rippleHeight(e, za::max(age, 0.1f)) * (age >= -1.f ? 1.f : 0.f);
+        if (h < weakest)
         {
             weakest = h;
-            slot = &e;
+            slot    = &e;
         }
     }
     *slot = {at, cl.time, amp, cl.worldmodel};
-    if(developer.value >= 2)
+    if (developer.value >= 2)
     {
         Con_Printf("VR ripple: %.1f %.1f %.1f, %.2f units\n", at.x, at.y, at.z, amp);
     }
@@ -1990,21 +2106,21 @@ float rippleSpeed(int contents)
 namespace
 {
 
-constexpr int kMaxBlood = 16; // vr_glsl.h's BloodAt
+constexpr int   kMaxBlood         = 16; // vr_glsl.h's BloodAt
 constexpr float kMaxBloodStrength = 1.5f;
 
 struct BloodCloud
 {
-    glm::vec2 at{0.f};
-    float z = 0.f;
-    float size = 1.f;     // its radius's multiplier
-    float peak = 0.f;     // its strength as of `fadeFrom` (0: none)
-    double born = 0.0;    // (its spreading)
-    double fadeFrom = 0.0; // (its fading: from its last top-up)
-    const qmodel_t* world = nullptr;
+    glm::vec2       at{0.f};
+    float           z        = 0.f;
+    float           size     = 1.f; // its radius's multiplier
+    float           peak     = 0.f; // its strength as of `fadeFrom` (0: none)
+    double          born     = 0.0; // (its spreading)
+    double          fadeFrom = 0.0; // (its fading: from its last top-up)
+    const qmodel_t* world    = nullptr;
 };
 za::Array<BloodCloud, kMaxBlood> bloodClouds;
-int bloodAdded = 0, bloodMerged = 0; // since the map began (vr_water_blood_info)
+int                              bloodAdded = 0, bloodMerged = 0; // since the map began (vr_water_blood_info)
 
 [[nodiscard]] float bloodLife()
 {
@@ -2014,7 +2130,7 @@ int bloodAdded = 0, bloodMerged = 0; // since the map began (vr_water_blood_info
 // Its strength `t` on the client's clock (0: gone), without its first half second's rise.
 [[nodiscard]] float bloodStrength(const BloodCloud& c, double t)
 {
-    if(c.peak <= 0.f || c.world != cl.worldmodel)
+    if (c.peak <= 0.f || c.world != cl.worldmodel)
     {
         return 0.f;
     }
@@ -2037,9 +2153,9 @@ int bloodAdded = 0, bloodMerged = 0; // since the map began (vr_water_blood_info
 // Halving between a wet `wet` and a dry `dry` point (one above the other): the surface.
 [[nodiscard]] glm::vec3 halve(glm::vec3 wet, glm::vec3 dry)
 {
-    for(int i = 0; i < 6; i++)
+    for (int i = 0; i < 6; i++)
     {
-        const glm::vec3 mid = (wet + dry) * 0.5f;
+        const glm::vec3 mid               = (wet + dry) * 0.5f;
         (liquidContents(mid) ? wet : dry) = mid;
     }
     return (wet + dry) * 0.5f;
@@ -2048,26 +2164,26 @@ int bloodAdded = 0, bloodMerged = 0; // since the map began (vr_water_blood_info
 // This view's blood clouds into the frame data (the ones still there, packed).
 void fillBlood()
 {
-    int n = 0;
+    int         n    = 0;
     const float mult = za::clamp(vr_water_blood.value, 0.f, 2.f);
-    for(BloodCloud& c : bloodClouds)
+    for (BloodCloud& c : bloodClouds)
     {
         const float s = bloodStrength(c, cl.time);
-        if(s <= 0.f)
+        if (s <= 0.f)
         {
             c.peak = 0.f; // gone (or a map's before this one)
             continue;
         }
-        if(mult <= 0.f)
+        if (mult <= 0.f)
         {
             continue;
         }
-        const float rise = glm::smoothstep(0.f, 0.5f, static_cast<float>(cl.time - c.born));
-        float* at = r_framedata.bloodat[n];
-        at[0] = c.at.x;
-        at[1] = c.at.y;
-        at[2] = c.z;
-        at[3] = bloodRadius(c, cl.time);
+        const float rise                    = glm::smoothstep(0.f, 0.5f, static_cast<float>(cl.time - c.born));
+        float*      at                      = r_framedata.bloodat[n];
+        at[0]                               = c.at.x;
+        at[1]                               = c.at.y;
+        at[2]                               = c.z;
+        at[3]                               = bloodRadius(c, cl.time);
         r_framedata.bloodamp[n >> 2][n & 3] = s * rise * mult;
         n++;
     }
@@ -2078,38 +2194,39 @@ void fillBlood()
 
 void addBloodAt(const glm::vec3& surface, float amount)
 {
-    if(vr_water_blood.value <= 0.f || !cl.worldmodel || amount <= 0.f)
+    if (vr_water_blood.value <= 0.f || !cl.worldmodel || amount <= 0.f)
     {
         return;
     }
     amount = za::min(amount, kMaxBloodStrength);
     // Into a living one it falls in: that one stronger (its spreading goes on).
-    for(BloodCloud& c : bloodClouds)
+    for (BloodCloud& c : bloodClouds)
     {
         const float s = bloodStrength(c, cl.time);
-        if(s > 0.f && za::abs(c.z - surface.z) < 8.f && glm::distance(c.at, glm::vec2{surface}) < bloodRadius(c, cl.time) * 0.8f + 12.f)
+        if (s > 0.f && za::abs(c.z - surface.z) < 8.f &&
+            glm::distance(c.at, glm::vec2{surface}) < bloodRadius(c, cl.time) * 0.8f + 12.f)
         {
-            c.peak = za::min(s + amount * 0.6f, kMaxBloodStrength);
+            c.peak     = za::min(s + amount * 0.6f, kMaxBloodStrength);
             c.fadeFrom = cl.time;
             bloodMerged++;
             return;
         }
     }
     // Else in the place of the weakest now (one gone first).
-    BloodCloud* slot = &bloodClouds[0];
-    float weakest = 1e9f;
-    for(BloodCloud& c : bloodClouds)
+    BloodCloud* slot    = &bloodClouds[0];
+    float       weakest = 1e9f;
+    for (BloodCloud& c : bloodClouds)
     {
         const float s = bloodStrength(c, cl.time);
-        if(s < weakest)
+        if (s < weakest)
         {
             weakest = s;
-            slot = &c;
+            slot    = &c;
         }
     }
     *slot = {glm::vec2{surface}, surface.z, za::clamp(za::sqrt(amount), 0.6f, 1.4f), amount, cl.time, cl.time, cl.worldmodel};
     bloodAdded++;
-    if(developer.value >= 2)
+    if (developer.value >= 2)
     {
         Con_Printf("VR water blood: %.1f %.1f %.1f, %.2f\n", surface.x, surface.y, surface.z, amount);
     }
@@ -2117,38 +2234,38 @@ void addBloodAt(const glm::vec3& surface, float amount)
 
 bool addBlood(const glm::vec3& at, float amount, float above, float* surfaceZ)
 {
-    if(vr_water_blood.value <= 0.f || !cl.worldmodel || amount <= 0.f)
+    if (vr_water_blood.value <= 0.f || !cl.worldmodel || amount <= 0.f)
     {
         return false;
     }
     QVR_PROFILE("water blood");
     glm::vec3 surface;
-    if(const int c = liquidContents(at))
+    if (const int c = liquidContents(at))
     {
-        if(c == CONTENTS_LAVA)
+        if (c == CONTENTS_LAVA)
         {
             return true; // (in a liquid, none on it)
         }
         // Up to the surface, at most 192 units (deeper, or under a ceiling: none on it).
-        glm::vec3 wet = at;
-        bool found = false;
-        for(float d = 16.f; d <= 192.f && !found; d += 16.f)
+        glm::vec3 wet   = at;
+        bool      found = false;
+        for (float d = 16.f; d <= 192.f && !found; d += 16.f)
         {
             const glm::vec3 q = at + glm::vec3{0.f, 0.f, d};
-            if(liquidContents(q))
+            if (liquidContents(q))
             {
                 wet = q;
                 continue;
             }
             vec3_t v{q.x, q.y, q.z};
-            if(Mod_PointInLeaf(v, cl.worldmodel)->contents != CONTENTS_EMPTY)
+            if (Mod_PointInLeaf(v, cl.worldmodel)->contents != CONTENTS_EMPTY)
             {
                 return true;
             }
             surface = halve(wet, q);
-            found = true;
+            found   = true;
         }
-        if(!found)
+        if (!found)
         {
             return true;
         }
@@ -2157,18 +2274,18 @@ bool addBlood(const glm::vec3& at, float amount, float above, float* surfaceZ)
     {
         // A little above a surface: blood falling onto it.
         const glm::vec3 below = at - glm::vec3{0.f, 0.f, above};
-        const int c2 = above > 0.f ? liquidContents(below) : 0;
-        if(!c2 || c2 == CONTENTS_LAVA)
+        const int       c2    = above > 0.f ? liquidContents(below) : 0;
+        if (!c2 || c2 == CONTENTS_LAVA)
         {
             return false;
         }
         surface = halve(below, at);
     }
-    if(surfaceZ)
+    if (surfaceZ)
     {
         *surfaceZ = surface.z;
     }
-    if(VR_NoLiquidEffects(cl.worldmodel, &surface.x))
+    if (VR_NoLiquidEffects(cl.worldmodel, &surface.x))
     {
         return true;
     }
@@ -2186,19 +2303,22 @@ void bloodTest_f()
     vec3_t fwd, right, up;
     AngleVectors(r_refdef.viewangles, fwd, right, up);
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    const float dist = Cmd_Argc() > 1 ? static_cast<float>(atof(Cmd_Argv(1))) : 96.f;
-    const float amount = Cmd_Argc() > 2 ? static_cast<float>(atof(Cmd_Argv(2))) : 1.f;
+    const float     dist   = Cmd_Argc() > 1 ? static_cast<float>(atof(Cmd_Argv(1))) : 96.f;
+    const float     amount = Cmd_Argc() > 2 ? static_cast<float>(atof(Cmd_Argv(2))) : 1.f;
     // Down from that far ahead (at the eye's height) to the first liquid, 512 units at most.
     const glm::vec3 ahead = eye + glm::vec3{fwd[0], fwd[1], 0.f} * dist;
-    for(float d = 0.f; d <= 512.f; d += 8.f)
+    for (float d = 0.f; d <= 512.f; d += 8.f)
     {
         const glm::vec3 p = ahead - glm::vec3{0.f, 0.f, d};
-        if(liquidContents(p))
+        if (liquidContents(p))
         {
             const int before = bloodAdded + bloodMerged;
             (void)addBlood(p, amount, 0.f);
-            Con_Printf("vr_water_blood_test: %s at %.0f %.0f %.0f\n", bloodAdded + bloodMerged > before ? "a cloud" : "none",
-                static_cast<double>(p.x), static_cast<double>(p.y), static_cast<double>(p.z));
+            Con_Printf("vr_water_blood_test: %s at %.0f %.0f %.0f\n",
+                       bloodAdded + bloodMerged > before ? "a cloud" : "none",
+                       static_cast<double>(p.x),
+                       static_cast<double>(p.y),
+                       static_cast<double>(p.z));
             return;
         }
     }
@@ -2208,17 +2328,21 @@ void bloodTest_f()
 void bloodInfo_f()
 {
     int live = 0;
-    for(const BloodCloud& c : bloodClouds)
+    for (const BloodCloud& c : bloodClouds)
     {
         const float s = bloodStrength(c, cl.time);
-        if(s <= 0.f)
+        if (s <= 0.f)
         {
             continue;
         }
         live++;
-        Con_Printf("  %.0f %.0f %.0f: radius %.1f, strength %.2f, %.1f s old\n", static_cast<double>(c.at.x),
-            static_cast<double>(c.at.y), static_cast<double>(c.z), static_cast<double>(bloodRadius(c, cl.time)),
-            static_cast<double>(s), cl.time - c.born);
+        Con_Printf("  %.0f %.0f %.0f: radius %.1f, strength %.2f, %.1f s old\n",
+                   static_cast<double>(c.at.x),
+                   static_cast<double>(c.at.y),
+                   static_cast<double>(c.z),
+                   static_cast<double>(bloodRadius(c, cl.time)),
+                   static_cast<double>(s),
+                   cl.time - c.born);
     }
     Con_Printf("vr_water_blood_info: %d clouds (%d added, %d merged since the map began)\n", live, bloodAdded, bloodMerged);
 }
@@ -2230,21 +2354,22 @@ namespace
 [[nodiscard]] float swellHeight(float x, float y, int kind)
 {
     const float water2w = r_framedata.water2[3];
-    if(water2w <= 0.f || kind == 3)
+    if (water2w <= 0.f || kind == 3)
     {
         return 0.f;
     }
-    const float scale = kind == 1 ? 1.8f : kind == 2 ? 1.2f : 1.f;
-    const float speed = kind == 1 ? 0.25f : kind == 2 ? 0.4f : 1.f;
-    const float amp = water2w * (kind == 1 ? 1.3f : kind == 2 ? 0.6f : 1.f);
+    const float     scale      = kind == 1 ? 1.8f : kind == 2 ? 1.2f : 1.f;
+    const float     speed      = kind == 1 ? 0.25f : kind == 2 ? 0.4f : 1.f;
+    const float     amp        = water2w * (kind == 1 ? 1.3f : kind == 2 ? 0.6f : 1.f);
     constexpr float dirs[3][2] = {{0.96f, 0.28f}, {-0.45f, 0.89f}, {0.6f, -0.8f}};
-    constexpr float lens[3] = {173.f, 109.f, 71.f};
-    constexpr float shares[3] = {0.5f, 0.3f, 0.2f};
-    float h = 0.f;
-    for(int i = 0; i < 3; i++)
+    constexpr float lens[3]    = {173.f, 109.f, 71.f};
+    constexpr float shares[3]  = {0.5f, 0.3f, 0.2f};
+    float           h          = 0.f;
+    for (int i = 0; i < 3; i++)
     {
         const float k = 6.2831853f / (lens[i] * scale);
-        const float t = (dirs[i][0] * x + dirs[i][1] * y) * k + r_framedata.time * za::sqrt(200.f * k) * speed + static_cast<float>(i) * 2.3f;
+        const float t = (dirs[i][0] * x + dirs[i][1] * y) * k + r_framedata.time * za::sqrt(200.f * k) * speed +
+                        static_cast<float>(i) * 2.3f;
         h += amp * shares[i] * za::sin(t);
     }
     return h;
@@ -2253,22 +2378,22 @@ namespace
 [[nodiscard]] float rippleHeightAt(float x, float y, float z, int kind)
 {
     const int n = static_cast<int>(r_framedata.ripple[0]);
-    if(n <= 0 || kind == 3)
+    if (n <= 0 || kind == 3)
     {
         return 0.f;
     }
     const float speed = r_framedata.ripple[1] * (kind == 1 ? 0.35f : kind == 2 ? 0.7f : 1.f);
-    const float k = r_framedata.ripple[2] / (kind == 1 ? 1.5f : 1.f);
-    const float amp = kind == 1 ? 0.6f : kind == 2 ? 0.8f : 1.f;
+    const float k     = r_framedata.ripple[2] / (kind == 1 ? 1.5f : 1.f);
+    const float amp   = kind == 1 ? 0.6f : kind == 2 ? 0.8f : 1.f;
     const float width = 4.4f / k;
-    float h = 0.f;
-    for(int i = 0; i < n; i++)
+    float       h     = 0.f;
+    for (int i = 0; i < n; i++)
     {
-        const float* e = r_framedata.rippleat[i];
-        const float dist = za::sqrt((x - e[0]) * (x - e[0]) + (y - e[1]) * (y - e[1]));
-        const float front = speed * e[3];
-        const float u = (dist - front) / width;
-        if(za::abs(z - e[2]) > 4.f || za::abs(u) > 3.f)
+        const float* e     = r_framedata.rippleat[i];
+        const float  dist  = za::sqrt((x - e[0]) * (x - e[0]) + (y - e[1]) * (y - e[1]));
+        const float  front = speed * e[3];
+        const float  u     = (dist - front) / width;
+        if (za::abs(z - e[2]) > 4.f || za::abs(u) > 3.f)
         {
             continue;
         }
@@ -2285,28 +2410,28 @@ namespace
 // (the view's entries moved over) before it would be more.
 struct RiseSlot
 {
-    za::U64 key{0};
+    za::U64  key{0};
     unsigned stamp{0}; // riseStamp of the view it holds a rise for (0: none yet)
-    float rise{0.f};
+    float    rise{0.f};
 };
 za::Vector<RiseSlot> gridRises;
-za::SizeT gridRisesCount = 0; // this view's
-unsigned riseStamp = 0;
-int gridRisesFrame = -1;
+za::SizeT            gridRisesCount = 0; // this view's
+unsigned             riseStamp      = 0;
+int                  gridRisesFrame = -1;
 
 void growRises()
 {
     za::Vector<RiseSlot> old(gridRises.empty() ? 1024 : gridRises.size() * 2);
     old.swap(gridRises);
     const za::SizeT mask = gridRises.size() - 1;
-    for(const RiseSlot& s : old)
+    for (const RiseSlot& s : old)
     {
-        if(s.stamp != riseStamp)
+        if (s.stamp != riseStamp)
         {
             continue;
         }
         za::SizeT i = gridSlot(s.key, mask);
-        while(gridRises[i].stamp == riseStamp)
+        while (gridRises[i].stamp == riseStamp)
         {
             i = (i + 1) & mask;
         }
@@ -2316,76 +2441,77 @@ void growRises()
 
 [[nodiscard]] float gridRise(long long ix, long long iy, float z, int kind, const glm::vec3& eye)
 {
-    if(gridRisesFrame != r_framecount)
+    if (gridRisesFrame != r_framecount)
     {
         gridRisesFrame = r_framecount;
         gridRisesCount = 0;
-        if(++riseStamp == 0) // wrapped (after years of views): every slot emptied once
+        if (++riseStamp == 0) // wrapped (after years of views): every slot emptied once
         {
             za::fill(gridRises, RiseSlot{});
             riseStamp = 1;
         }
     }
-    if((gridRisesCount + 1) * 2 > gridRises.size())
+    if ((gridRisesCount + 1) * 2 > gridRises.size())
     {
         growRises();
     }
-    const za::U64 key = gridKey(ix, iy, z);
+    const za::U64   key  = gridKey(ix, iy, z);
     const za::SizeT mask = gridRises.size() - 1;
-    za::SizeT i = gridSlot(key, mask);
-    for(; gridRises[i].stamp == riseStamp; i = (i + 1) & mask)
+    za::SizeT       i    = gridSlot(key, mask);
+    for (; gridRises[i].stamp == riseStamp; i = (i + 1) & mask)
     {
-        if(gridRises[i].key == key)
+        if (gridRises[i].key == key)
         {
             return gridRises[i].rise;
         }
     }
     RiseSlot& slot = gridRises[i];
-    slot = {key, riseStamp, 0.f};
+    slot           = {key, riseStamp, 0.f};
     gridRisesCount++;
-    float& rise = slot.rise;
+    float&      rise     = slot.rise;
     const float pinValue = gridPin(key);
-    if(pinValue == 0.f)
+    if (pinValue == 0.f)
     {
         return rise = 0.f;
     }
     const float x = static_cast<float>(ix) * gridPinCell, y = static_cast<float>(iy) * gridPinCell;
-    const float t = za::clamp((pinValue - 1.f) / 32.f, 0.f, 1.f);
-    const float pin = t * t * (3.f - 2.f * t);
-    const float d = glm::distance(glm::vec3{x, y, z}, eye);
-    const float f = za::clamp((d - 512.f) / 512.f, 0.f, 1.f);
-    const float fade = 1.f - f * f * (3.f - 2.f * f);
+    const float t     = za::clamp((pinValue - 1.f) / 32.f, 0.f, 1.f);
+    const float pin   = t * t * (3.f - 2.f * t);
+    const float d     = glm::distance(glm::vec3{x, y, z}, eye);
+    const float f     = za::clamp((d - 512.f) / 512.f, 0.f, 1.f);
+    const float fade  = 1.f - f * f * (3.f - 2.f * f);
     const float swell = swellHeight(x, y, kind) * pin * fade;
-    float rip = rippleHeightAt(x, y, z, kind) * r_framedata.ripple[3] * pin * fade;
+    float       rip   = rippleHeightAt(x, y, z, kind) * r_framedata.ripple[3] * pin * fade;
     // kept off the eye as LiquidDisplace keeps it
     const float above = eye.z - z - swell;
-    const float room = za::max(za::abs(above) - 6.f, 0.f) + za::max(glm::distance(glm::vec2{x, y}, glm::vec2{eye}) - 24.f, 0.f);
-    rip = above >= 0.f ? za::min(rip, room) : za::max(rip, -room);
-    return rise = swell + rip;
+    const float room  = za::max(za::abs(above) - 6.f, 0.f) +
+                        za::max(glm::distance(glm::vec2{x, y}, glm::vec2{eye}) - 24.f, 0.f);
+    rip               = above >= 0.f ? za::min(rip, room) : za::max(rip, -room);
+    return rise       = swell + rip;
 }
 
 } // namespace
 
 float surfaceRise(const glm::vec3& p, int contents, const glm::vec3& eye)
 {
-    if(mesh.framecount != r_framecount || gridPinCell <= 0.f || gridPinCount == 0)
+    if (mesh.framecount != r_framecount || gridPinCell <= 0.f || gridPinCount == 0)
     {
         return 0.f; // the world's liquids are flat this view
     }
-    const int kind = contents == CONTENTS_LAVA ? 1 : contents == CONTENTS_SLIME ? 2 : 4;
-    const float gx = p.x / gridPinCell, gy = p.y / gridPinCell;
+    const int       kind = contents == CONTENTS_LAVA ? 1 : contents == CONTENTS_SLIME ? 2 : 4;
+    const float     gx = p.x / gridPinCell, gy = p.y / gridPinCell;
     const long long ix = static_cast<long long>(za::floor(gx)), iy = static_cast<long long>(za::floor(gy));
-    const float fx = gx - static_cast<float>(ix), fy = gy - static_cast<float>(iy);
-    const float h00 = gridRise(ix, iy, p.z, kind, eye), h10 = gridRise(ix + 1, iy, p.z, kind, eye);
-    const float h01 = gridRise(ix, iy + 1, p.z, kind, eye), h11 = gridRise(ix + 1, iy + 1, p.z, kind, eye);
+    const float     fx = gx - static_cast<float>(ix), fy = gy - static_cast<float>(iy);
+    const float     h00 = gridRise(ix, iy, p.z, kind, eye), h10 = gridRise(ix + 1, iy, p.z, kind, eye);
+    const float     h01 = gridRise(ix, iy + 1, p.z, kind, eye), h11 = gridRise(ix + 1, iy + 1, p.z, kind, eye);
     return (h00 * (1.f - fx) + h10 * fx) * (1.f - fy) + (h01 * (1.f - fx) + h11 * fx) * fy;
 }
 
 void releaseTargets()
 {
-    for(Distances& d : distances)
+    for (Distances& d : distances)
     {
-        if(d.texture)
+        if (d.texture)
         {
             GL_DeleteFramebuffersFunc(1, &d.fbo);
             GL_DeleteNativeTexture(d.texture);
@@ -2414,21 +2540,21 @@ void prepare()
 
 void opaqueSceneDistancesSize(int& width, int& height)
 {
-    width = distances[distancesIndex].width;
+    width  = distances[distancesIndex].width;
     height = distances[distancesIndex].height;
 }
 
 unsigned opaqueSceneDistances()
 {
     // The depth the scene is drawn with (none: the window's own, not a texture): the liquids' when they made it.
-    GLuint source = 0;
-    bool multisampled = false;
-    if(GL_NeedsSceneEffects())
+    GLuint source       = 0;
+    bool   multisampled = false;
+    if (GL_NeedsSceneEffects())
     {
-        source = framebufs.scene.depth_stencil_tex;
+        source       = framebufs.scene.depth_stencil_tex;
         multisampled = framebufs.scene.samples > 1;
     }
-    else if(GL_NeedsPostprocess() && stereo::directEye() < 2) // (2: an eye's own depth renderbuffer, no texture)
+    else if (GL_NeedsPostprocess() && stereo::directEye() < 2) // (2: an eye's own depth renderbuffer, no texture)
     {
         source = framebufs.composite.depth_stencil_tex;
     }
@@ -2455,18 +2581,21 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
     water::ensureSampler();
 
     const int actualContents = VR_LiquidContents(cl.worldmodel, r_refdef.vieworg, contents);
-    if(actualContents != contents) { *waterwarp = false; }
-    contents = actualContents;
-    const bool liquid = worldtrace::isLiquid(contents);
-    const float underwater = za::clamp(vr_water_underwater.value, 0.f, 2.f);
-    water::viewLiquid = liquid && underwater > 0.f && water::underwaterViewHere() ? contents : 0;
-    water::viewTestFrame(contents);
-    if(water::viewLiquid)
+    if (actualContents != contents)
     {
         *waterwarp = false;
-        const water::Look& look = water::look();
-        cshift_t& shift = cl.cshifts[CSHIFT_CONTENTS];
-        for(int i = 0; i < 3; i++)
+    }
+    contents               = actualContents;
+    const bool  liquid     = worldtrace::isLiquid(contents);
+    const float underwater = za::clamp(vr_water_underwater.value, 0.f, 2.f);
+    water::viewLiquid      = liquid && underwater > 0.f && water::underwaterViewHere() ? contents : 0;
+    water::viewTestFrame(contents);
+    if (water::viewLiquid)
+    {
+        *waterwarp               = false;
+        const water::Look& look  = water::look();
+        cshift_t&          shift = cl.cshifts[CSHIFT_CONTENTS];
+        for (int i = 0; i < 3; i++)
         {
             shift.destcolor[i] = look.tint[i];
         }
@@ -2474,15 +2603,15 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
         V_CalcBlend();
 
         lightcache_t cache{};
-        vec3_t p = {r_origin[0], r_origin[1], r_origin[2]};
+        vec3_t       p   = {r_origin[0], r_origin[1], r_origin[2]};
         water::viewLight = za::clamp(R_LightPoint(p, 0.f, &cache) / 128.f, 0.15f, 1.5f);
     }
     Fog_SetupFrame(); // again, with the liquid's fog (VR_WaterFog)
 
-    r_framedata.water[0] = za::clamp(vr_water_waves.value, 0.f, 3.f);
-    r_framedata.water[1] = za::clamp(vr_water_fresnel.value, 0.f, 2.f);
-    r_framedata.water[2] = VR_OpaqueSceneTexture() ? za::clamp(vr_water_refraction.value, 0.f, 3.f) : 0.f;
-    r_framedata.water[3] = za::clamp(vr_water_glints.value, 0.f, 3.f);
+    r_framedata.water[0]  = za::clamp(vr_water_waves.value, 0.f, 3.f);
+    r_framedata.water[1]  = za::clamp(vr_water_fresnel.value, 0.f, 2.f);
+    r_framedata.water[2]  = VR_OpaqueSceneTexture() ? za::clamp(vr_water_refraction.value, 0.f, 3.f) : 0.f;
+    r_framedata.water[3]  = za::clamp(vr_water_glints.value, 0.f, 3.f);
     r_framedata.water2[0] = za::clamp(vr_water_lava_glow.value, 0.f, 3.f);
     r_framedata.water2[1] = water::volumeWet ? za::clamp(vr_water_caustics.value, 0.f, 2.f) : 0.f;
     r_framedata.water2[2] = liquid ? 1.f : 0.f; // surfaces seen from inside
@@ -2490,37 +2619,38 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
     r_framedata.water2[3] = vr_water_geo_waves.value > 0.f ? za::clamp(vr_water_geo_amplitude.value, 0.f, 24.f) : 0.f;
     water::fillRipples(); // the splashes' ripples (vr_water_ripples)
     water::fillBlood();   // blood in the liquids (vr_water_blood)
-    for(int a = 0; a < 3; a++)
+    for (int a = 0; a < 3; a++)
     {
         r_framedata.causticsorigin[a] = water::volumeOrigin[a];
-        r_framedata.causticsscale[a] = water::volumeScale[a];
+        r_framedata.causticsscale[a]  = water::volumeScale[a];
     }
     r_framedata.causticsorigin[3] = water::volumeCell;
     // The shoreline foam (vr_water_foam); the scene's distances for the refraction and the foam (VR_WaterSceneDepth:
     // made as liquids draw), if the scene's depth can be read.
     r_framedata.water3[0] = za::clamp(vr_water_foam.value, 0.f, 2.f);
-    for(int i = 0; i < 3; i++) // each liquid's look (water, lava, slime)
+    for (int i = 0; i < 3; i++) // each liquid's look (water, lava, slime)
     {
-        const water::FoamLook l = water::foamLook(i);
-        const float look[3][4] = {{l.on ? l.opacity : 0.f, l.frequency, l.strength, l.edge}, {l.color.r, l.color.g, l.color.b, 0.f},
-            {l.breathe, l.breatheSpeed, l.breatheIrregularity, 0.f}};
-        for(int a = 0; a < 4; a++)
+        const water::FoamLook l          = water::foamLook(i);
+        const float           look[3][4] = {{l.on ? l.opacity : 0.f, l.frequency, l.strength, l.edge},
+                                            {l.color.r, l.color.g, l.color.b, 0.f},
+                                            {l.breathe, l.breatheSpeed, l.breatheIrregularity, 0.f}};
+        for (int a = 0; a < 4; a++)
         {
-            r_framedata.foam[i][a] = look[0][a];
-            r_framedata.foamcolor[i][a] = look[1][a];
+            r_framedata.foam[i][a]       = look[0][a];
+            r_framedata.foamcolor[i][a]  = look[1][a];
             r_framedata.foambreath[i][a] = look[2][a];
         }
     }
     envmap::waterFrameData(r_framedata.watercube, r_framedata.watercube2, liquid); // the room reflected (vr_envmap.cpp)
     VR_PortalFrameData(r_framedata.portalplane, r_framedata.portalmin, r_framedata.portalmax); // teleporters (vr_portals.cpp)
-    r_framedata.teleportlook[0] = vr_teleporters.value > 0.f ? za::clamp(
-        vr_teleporter_surface_size.value, 1.f, 2.f) : 1.f;
+    r_framedata.teleportlook[0] = vr_teleporters.value > 0.f ? za::clamp(vr_teleporter_surface_size.value, 1.f, 2.f) : 1.f;
     r_framedata.teleportlook[1] = VR_TeleportOpacity();
     // the shimmer over a gate's view fading out over the eye's last units to its plane (LiquidShade; 0: never)
     r_framedata.teleportlook[2] = za::clamp(vr_teleporter_surface_fade.value, 0.f, 4.f) * units::metresToUnits();
     int viewport[4];
     R_SceneViewport(viewport);
-    for(int i = 0; i < 4; i++) // (LiquidRefract, LiquidSceneDistance: the targets may be larger than it, dynamic resolution's)
+    for (int i = 0; i < 4;
+         i++) // (LiquidRefract, LiquidSceneDistance: the targets may be larger than it, dynamic resolution's)
     {
         r_framedata.sceneviewport[i] = static_cast<float>(viewport[i]);
     }
@@ -2529,16 +2659,16 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
     // (the views through the gates are drawn at their targets' origin, never at glx, gly: vr_stereo.cpp renderPortal)
     r_framedata.portaluv[0] = r_refdef.vrect.x - viewport[0] * r_framedata.portaluv[2];
     r_framedata.portaluv[1] = glheight - r_refdef.vrect.y - r_refdef.vrect.height - viewport[1] * r_framedata.portaluv[3];
-    if(portals::viewing())
+    if (portals::viewing())
     {
         // Through a teleporter the depth is oblique (vr_portals.cpp: VR_PortalClip): the scene's distances can't be
         // read from it (opaqueSceneDistances: none), so no refraction or foam there.
-        r_framedata.water[2] = 0.f;
-        r_framedata.water3[0] = 0.f;
+        r_framedata.water[2]         = 0.f;
+        r_framedata.water3[0]        = 0.f;
         r_framedata.causticsscale[3] = 0.f;
     }
     GLuint sceneColor = 0, sceneDepth = 0;
-    int sceneSamples = 1, sceneViewport[4];
+    int    sceneSamples = 1, sceneViewport[4];
     VR_SceneTarget(&sceneColor, &sceneDepth, &sceneSamples, sceneViewport);
     const bool distancesOk = sceneDepth && !(sceneSamples > 1 ? water::distanceFailedMs : water::distanceFailed);
     r_framedata.causticsscale[3] = (r_framedata.water[2] > 0.f || r_framedata.water3[0] > 0.f) && distancesOk ? 1.f : 0.f;
@@ -2548,19 +2678,19 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
 // Fog_SetupFrame: under water, the liquid's fog (the thicker of it and the map's), the sky wholly fogged.
 extern "C" void VR_WaterFog(float fog[4], float skyfog[4])
 {
-    if(!water::viewLiquid)
+    if (!water::viewLiquid)
     {
         return;
     }
-    const water::Look& look = water::look();
-    const float strength = za::clamp(vr_water_underwater.value, 0.f, 2.f);
-    const float light = look.lit ? water::viewLight : 1.f;
-    const float density = strength / look.distance; // ApplyFog: 1 - exp2(-(density * distance)^2)
-    for(int i = 0; i < 3; i++)
+    const water::Look& look     = water::look();
+    const float        strength = za::clamp(vr_water_underwater.value, 0.f, 2.f);
+    const float        light    = look.lit ? water::viewLight : 1.f;
+    const float        density  = strength / look.distance; // ApplyFog: 1 - exp2(-(density * distance)^2)
+    for (int i = 0; i < 3; i++)
     {
         fog[i] = skyfog[i] = look.fog[i] * light;
     }
-    fog[3] = za::max(fog[3], density * density);
+    fog[3]    = za::max(fog[3], density * density);
     skyfog[3] = 1.f;
 }
 
@@ -2581,7 +2711,7 @@ extern "C" unsigned VR_WaterSceneDepth(int translucent)
 // image after it (vr_stereo.cpp), the wrist gadget and the rest of the world wobble.
 glm::vec3 qvr::water::viewWobble()
 {
-    const bool on = water::viewLiquid != 0;
+    const bool  on     = water::viewLiquid != 0;
     const float wobble = on ? za::clamp(vr_water_wobble.value, 0.f, 3.f) * 0.004f : 0.f;
     // (and standing up under a low ceiling, the eyes past it: vr_lowceil.cpp's smear, the greater)
     const float blur = za::max(on ? za::clamp(vr_water_underwater.value, 0.f, 2.f) * 0.0008f : 0.f, lowceil::blur());
@@ -2591,7 +2721,7 @@ glm::vec3 qvr::water::viewWobble()
 // GL_NeedsPostprocess: a flat screen's view under water wobbles in the post-process too (an eye has its target anyway).
 extern "C" int VR_WaterPostProcess(void)
 {
-    if(stereo::isRenderingEye() || !water::underwaterViewHere())
+    if (stereo::isRenderingEye() || !water::underwaterViewHere())
     {
         return 0;
     }
@@ -2603,9 +2733,9 @@ extern "C" void VR_PostProcessWater(void)
 {
     const glm::vec3 w = water::underwaterViewHere() ? water::viewWobble() : glm::vec3{static_cast<float>(cl.time), 0.f, 0.f};
     const float wobble = w.y;
-    const float blur = w.z;
+    const float blur   = w.z;
     GL_Uniform4fFunc(2, w.x, wobble, blur, 0.f);
-    if(wobble + blur <= 0.f)
+    if (wobble + blur <= 0.f)
     {
         return;
     }
@@ -2633,12 +2763,12 @@ extern "C" int VR_WaterMeshActive(void)
 // The (first index, count) pairs of the mesh's triangles of the world's texture texnum seen this view.
 extern "C" int VR_WaterMeshRanges(int texnum, const unsigned** ranges)
 {
-    if(texnum < 0 || static_cast<za::SizeT>(texnum) >= water::mesh.texBegin.size())
+    if (texnum < 0 || static_cast<za::SizeT>(texnum) >= water::mesh.texBegin.size())
     {
         return 0;
     }
     const int begin = water::mesh.texBegin[static_cast<za::SizeT>(texnum)];
-    *ranges = water::mesh.ranges.data() + begin;
+    *ranges         = water::mesh.ranges.data() + begin;
     return (water::mesh.texEnd[static_cast<za::SizeT>(texnum)] - begin) / 2;
 }
 
@@ -2660,28 +2790,46 @@ extern "C" void VR_WaterMeshBind(void)
 // Recognise its own leaves/faces, retaining actual pools (including mixed liquid/teleport leaves).
 extern "C" int VR_NoLiquidEffects(qmodel_t* model, const float* point)
 {
-    if(!model) { return 0; }
+    if (!model)
+    {
+        return 0;
+    }
     const mleaf_t* leaf = Mod_PointInLeaf(const_cast<float*>(point), model);
-    bool tele = false, liquid = false;
-    for(int i = 0; i < leaf->nummarksurfaces; i++)
+    bool           tele = false, liquid = false;
+    for (int i = 0; i < leaf->nummarksurfaces; i++)
     {
         const int index = leaf->firstmarksurface[i];
-        if(index < 0 || index >= model->numsurfaces) { continue; }
+        if (index < 0 || index >= model->numsurfaces)
+        {
+            continue;
+        }
         const msurface_t& surface = model->surfaces[index];
         liquid |= (surface.flags & (SURF_DRAWWATER | SURF_DRAWSLIME | SURF_DRAWLAVA)) != 0;
-        if(!(surface.flags & SURF_DRAWTELE)) { continue; }
+        if (!(surface.flags & SURF_DRAWTELE))
+        {
+            continue;
+        }
         tele = true;
-        if(za::fabs(DotProduct(point, surface.plane->normal) - surface.plane->dist) > 2.f) { continue; }
+        if (za::fabs(DotProduct(point, surface.plane->normal) - surface.plane->dist) > 2.f)
+        {
+            continue;
+        }
         bool within = true;
-        for(int a = 0; a < 3; a++) { within &= point[a] >= surface.mins[a]-2.f && point[a] <= surface.maxs[a]+2.f; }
-        if(within) { return 1; }
+        for (int a = 0; a < 3; a++)
+        {
+            within &= point[a] >= surface.mins[a] - 2.f && point[a] <= surface.maxs[a] + 2.f;
+        }
+        if (within)
+        {
+            return 1;
+        }
     }
     return tele && !liquid && worldtrace::isLiquid(leaf->contents);
 }
 
 extern "C" int VR_LiquidContents(qmodel_t* model, const float* point, int contents)
 {
-    if(worldtrace::isLiquid(contents))
+    if (worldtrace::isLiquid(contents))
     {
         return VR_NoLiquidEffects(model, point) ? CONTENTS_EMPTY : contents;
     }

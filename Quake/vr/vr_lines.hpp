@@ -22,8 +22,8 @@ void glowPoint(const glm::vec3& p, float size, const glm::vec4& color);
 void sceneLine(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB);
 void sceneGlow(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB);
 
-// In the scene's translucent pass too, but over all that is drawn by then (no depth test): flatscreen play's stand-in for line,
-// which has no UI pass to be drawn in (the arcs on your own arms: vr_shock.cpp).
+// In the scene's translucent pass too, but over all that is drawn by then (no depth test): flatscreen play's stand-in
+// for line, which has no UI pass to be drawn in (the arcs on your own arms: vr_shock.cpp).
 void sceneOverLine(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& colorA, const glm::vec4& colorB);
 void sceneOverPoint(const glm::vec3& p, float size, const glm::vec4& color); // (the crosshair's dot in flatscreen play)
 

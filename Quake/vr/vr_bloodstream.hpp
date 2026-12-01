@@ -1,20 +1,20 @@
 // vr_bloodstream.hpp -- blood streaming out of bullet holes (vr_gore_streams; archive/ROUND22.md, "More gore"): a thin,
-// continuous stream of blood pouring from where a shot or a nail struck a monster or a corpse, pulsing with a heartbeat,
-// weakening over a few seconds, painting the floor (a pool spreading where it lands, moving on as the body moves) and
-// running down a wall it falls on.
+// continuous stream of blood pouring from where a shot or a nail struck a monster or a corpse, pulsing with a
+// heartbeat, weakening over a few seconds, painting the floor (a pool spreading where it lands, moving on as the body
+// moves) and running down a wall it falls on.
 //
-// The stream is a chain of points emitted from the wound about 45 times a second, each then falling on its own (gravity,
-// the body's motion at the moment it left), drawn as soft ribbon segments between neighbours (vr_lines' scene lines):
-// a velocity-stretched particle chain, so it reads as one unbroken stream that arcs off the body and trails behind it
-// as the body moves. The segments thin as the blood speeds up falling (a real stream's continuity), and with the flow.
-// The wound is the point the hit's line struck on the model's triangle (as the wounds and the dents place it), its
-// corners posed as drawn each frame and pushed in as its dents push them (dents::pushAt): it sits on the dented surface,
-// follows the animation, and a ragdoll's bodies (vr_ragdoll.cpp) once the monster falls. Its thickness swells and thins
-// as it pours (vr_gore_streams_thickness_*). Where it lands is one short arc traced through the world, and the things in
-// it (the local server's monsters, props, doors), a dozen times a second (not each point): the points live until then,
-// and the landing is painted with the decals (vr_decals.cpp: the gore's pools, drops and runs, so the permanent layer
-// bakes them too; not on things). Small drops spurt from the wound in a cone (vr_gore_streams_spurt*) and splash away
-// where it lands (vr_gore_streams_splash*): pooled particles (vr_particles.cpp's bloodDroplet).
+// The stream is a chain of points emitted from the wound about 45 times a second, each then falling on its own
+// (gravity, the body's motion at the moment it left), drawn as soft ribbon segments between neighbours (vr_lines' scene
+// lines): a velocity-stretched particle chain, so it reads as one unbroken stream that arcs off the body and trails
+// behind it as the body moves. The segments thin as the blood speeds up falling (a real stream's continuity), and with
+// the flow. The wound is the point the hit's line struck on the model's triangle (as the wounds and the dents place
+// it), its corners posed as drawn each frame and pushed in as its dents push them (dents::pushAt): it sits on the
+// dented surface, follows the animation, and a ragdoll's bodies (vr_ragdoll.cpp) once the monster falls. Its thickness
+// swells and thins as it pours (vr_gore_streams_thickness_*). Where it lands is one short arc traced through the world,
+// and the things in it (the local server's monsters, props, doors), a dozen times a second (not each point): the points
+// live until then, and the landing is painted with the decals (vr_decals.cpp: the gore's pools, drops and runs, so the
+// permanent layer bakes them too; not on things). Small drops spurt from the wound in a cone (vr_gore_streams_spurt*)
+// and splash away where it lands (vr_gore_streams_splash*): pooled particles (vr_particles.cpp's bloodDroplet).
 //
 // Capped per body (vr_gore_streams_per_body) and in all (vr_gore_streams_max); a new one past a cap takes the place of
 // the weakest. Fixed storage: no allocations while they run.
@@ -34,10 +34,10 @@ namespace qvr::bloodstream
 // next frame.
 enum Melee : int
 {
-    MeleeNone = 0,  // not yours (a monster's claw, a decapitation's cuts) or not a weapon's (a bash, a headbutt)
-    MeleeBlade = 1, // a blade in your hand: the axe, the sword, the chainsaw
-    MeleeBlunt = 2, // a blunt blow in your hand: the crowbar, a punch, a pommel, a gun, a thing in the fist
-    MeleeThrown = 3 // a blade you threw
+    MeleeNone   = 0, // not yours (a monster's claw, a decapitation's cuts) or not a weapon's (a bash, a headbutt)
+    MeleeBlade  = 1, // a blade in your hand: the axe, the sword, the chainsaw
+    MeleeBlunt  = 2, // a blunt blow in your hand: the crowbar, a punch, a pommel, a gun, a thing in the fist
+    MeleeThrown = 3  // a blade you threw
 };
 void onWound(int ent, const glm::vec3& at, const glm::vec3& dir, int kind, int amount, int melee);
 
@@ -57,7 +57,7 @@ void stopBladeWound(int blade);
 // the blow going `way`, `amount` its damage; vr_player_gore_stream_time of an enemy's time, vr_player_gore_stream_max at
 // once. False if none started (the streams off, the spot not drawn). ownStreams: yours pouring now.
 [[nodiscard]] bool startOwn(const playergore::Spot& spot, const glm::vec3& normal, const glm::vec3& way, int amount);
-[[nodiscard]] int ownStreams();
+[[nodiscard]] int  ownStreams();
 // Another player's (mpopen): a Spot with its `ent` set starts his on his copy (playergore::onWound's), his own cap of
 // vr_player_gore_stream_max; its pour's sound is this client's, so every client hears it. otherStreams: theirs pouring now.
 [[nodiscard]] int otherStreams();

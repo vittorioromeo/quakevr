@@ -25,20 +25,20 @@ enum Holster : int
 // QC/vr_defs.qc QVR_HS_*.
 enum Hotspot : int
 {
-    HS_NONE = 0,
-    HS_OFFHAND_2H_GRAB = 1,
-    HS_MAINHAND_2H_GRAB = 2,
-    HS_LEFT_SHOULDER_HOLSTER = 3,
+    HS_NONE                   = 0,
+    HS_OFFHAND_2H_GRAB        = 1,
+    HS_MAINHAND_2H_GRAB       = 2,
+    HS_LEFT_SHOULDER_HOLSTER  = 3,
     HS_RIGHT_SHOULDER_HOLSTER = 4,
-    HS_LEFT_HIP_HOLSTER = 5,
-    HS_RIGHT_HIP_HOLSTER = 6,
-    HS_HAND_SWITCH = 7,
-    HS_LEFT_UPPER_HOLSTER = 8,
-    HS_RIGHT_UPPER_HOLSTER = 9,
-    HS_CARRIED_GRIP = 10, // the handle of the gun the other hand carries by its foregrip (vr_twohand.cpp)
-    HS_GRENADE_POUCH = 11, // the grenade pouch at the small of the back (vr_handgrenade; either hand)
-    HS_AMMO_POUCH = 12,    // the ammo pouch on the front of the belt (vr_reload_mode 3; either hand)
-    HS_MAGAZINE = 13,      // the magazine attached to the other hand's gun (vr_reload_mode 3: an empty hand gripping it holds it)
+    HS_LEFT_HIP_HOLSTER       = 5,
+    HS_RIGHT_HIP_HOLSTER      = 6,
+    HS_HAND_SWITCH            = 7,
+    HS_LEFT_UPPER_HOLSTER     = 8,
+    HS_RIGHT_UPPER_HOLSTER    = 9,
+    HS_CARRIED_GRIP           = 10, // the handle of the gun the other hand carries by its foregrip (vr_twohand.cpp)
+    HS_GRENADE_POUCH          = 11, // the grenade pouch at the small of the back (vr_handgrenade; either hand)
+    HS_AMMO_POUCH             = 12, // the ammo pouch on the front of the belt (vr_reload_mode 3; either hand)
+    HS_MAGAZINE = 13, // the magazine attached to the other hand's gun (vr_reload_mode 3: an empty hand gripping it holds it)
 };
 
 // Holster positions follow the body's lean and crouch (vr_avatar) with vr_body_anchors, else the
@@ -54,12 +54,12 @@ struct HolsterPlate
 {
     glm::vec3 out{0.f};
     glm::vec3 up{0.f, 0.f, 1.f};
-    float clearance{0.f};
+    float     clearance{0.f};
 };
 using HolsterPlates = za::Array<HolsterPlate, HolsterCount>;
 [[nodiscard]] HolsterPositions holsterPositions(const hands::State& s, HolsterPlates* plates = nullptr);
-// The yaw the holsters and pouches face (world degrees): the body's, or with Equipment Anchor Headset (vr_gear_anchor 1,
-// hands::State::gearOnHead) the head's past its deadzone (State::gearYaw). Their drawn turn off the body takes it.
+// The yaw the holsters and pouches face (world degrees): the body's, or with Equipment Anchor Headset (vr_gear_anchor
+// 1, hands::State::gearOnHead) the head's past its deadzone (State::gearYaw). Their drawn turn off the body takes it.
 [[nodiscard]] float gearYaw(const hands::State& s);
 
 // Your holsters as they sit on your standing body (fbmisc1123; holsterPositions' placement before the body's lean, crouch
@@ -70,24 +70,24 @@ using HolsterPlates = za::Array<HolsterPlate, HolsterCount>;
 struct StandingHolsters
 {
     za::Array<glm::vec3, HolsterCount> at{};
-    HolsterPlates plate{};
+    HolsterPlates                      plate{};
 };
 [[nodiscard]] bool standingHolsters(const hands::State& s, StandingHolsters& out);
 
-// The grenade pouch (vr_handgrenade, vr_grenade_pouch_*; archive/ROUND21.md, "Hand grenades from the back pouch"): on the belt
-// at the small of the back, where a hand reaches for it, and (`plate`) the body's surface there (its `out` behind the
-// back). Carried by the pelvis with vr_body_anchors, round the hips' ring (never in the body) whether the body is drawn
-// or not (vr_body_mode 0: the player's own body is there), else the old placement's.
-[[nodiscard]] bool pouchEnabled();
+// The grenade pouch (vr_handgrenade, vr_grenade_pouch_*; archive/ROUND21.md, "Hand grenades from the back pouch"): on
+// the belt at the small of the back, where a hand reaches for it, and (`plate`) the body's surface there (its `out`
+// behind the back). Carried by the pelvis with vr_body_anchors, round the hips' ring (never in the body) whether the
+// body is drawn or not (vr_body_mode 0: the player's own body is there), else the old placement's.
+[[nodiscard]] bool      pouchEnabled();
 [[nodiscard]] glm::vec3 pouchPosition(const hands::State& s, HolsterPlate* plate = nullptr);
-[[nodiscard]] float pouchReach(); // world units (vr_grenade_pouch_thresh)
+[[nodiscard]] float     pouchReach(); // world units (vr_grenade_pouch_thresh)
 
 // The ammo pouch (immersive reloading, vr_reload_mode 3 with Weapon Mode Immersive; vr_ammo_pouch_*;
 // docs/vr-port/RELOAD.md): on the front of the belt between the hip holsters, placed as they are (carried by the
 // pelvis, on the belly's ring, the body drawn or not), where a hand reaches for it, and (`plate`) the body's surface there.
-[[nodiscard]] bool ammoPouchEnabled();
+[[nodiscard]] bool      ammoPouchEnabled();
 [[nodiscard]] glm::vec3 ammoPouchPosition(const hands::State& s, HolsterPlate* plate = nullptr);
-[[nodiscard]] float ammoPouchReach(); // world units (vr_ammo_pouch_thresh)
+[[nodiscard]] float     ammoPouchReach(); // world units (vr_ammo_pouch_thresh)
 
 // Flat-screen play: what the drawn belt gear (the hip holsters, the ammo pouch, the grenade pouch) is moved by, on top of
 // where the hands find it, to ride the drawn body on the view's bob (flatplay::bodyRide, which the drawn body and hands ride
@@ -104,10 +104,10 @@ enum class GearBob
 // Holster `h`'s drawn sleeve and gun: the hips' by the belt's sliders, the chest's by theirs, the shoulders' none.
 [[nodiscard]] glm::vec3 drawnHolsterRide(const hands::State& s, Holster h);
 
-// The gear hidden while the player is dead (vr_dead_hide_gear, on; the author's note vrfiringrange_2026-10-08_00-02-05):
-// the holsters and their guns, the ammo pouch, the grenade pouch and the wrist gadget (the flashlight and its cord hide
-// while dead whatever this is: vr_flashlight.cpp setupView); the HUD is then the status bar on a hand, as with HUD:
-// Status Bar. All back on respawning or loading a save (health over 0 again).
+// The gear hidden while the player is dead (vr_dead_hide_gear, on; the author's note
+// vrfiringrange_2026-10-08_00-02-05): the holsters and their guns, the ammo pouch, the grenade pouch and the wrist
+// gadget (the flashlight and its cord hide while dead whatever this is: vr_flashlight.cpp setupView); the HUD is then
+// the status bar on a hand, as with HUD: Status Bar. All back on respawning or loading a save (health over 0 again).
 [[nodiscard]] bool gearHiddenForDeath();
 
 // hands::bodyAnchor, carried by the chest with vr_body_anchors (the virtual stock's shoulders).
@@ -140,11 +140,11 @@ void crouchReport_f();
 void flatHolsterBobReport_f();
 
 // vr_gear_anchor_test <part> (holsteranchor, GitHub #85; Misc/quakevr/gearanchor_test.sh): Equipment Anchor Headset.
-// "still": every holster and pouch from your state now, then leant 30 degrees, the hips turned 45, walked 100 units and all
-// three: each one's offset from the head in the gear's yaw no more than 1 unit off (the most printed). "mark": the gear's
-// yaw marked; "flick <max>": it has turned less than <max> degrees since; "follow <yaw> <tol>": it faces within <tol> of
-// <yaw> (the play space's degrees) now. "verdict": "vr_gear_anchor_test: N passed, M failed" (Body mode: vr_seated_status's
-// lines against the placement before, by the script).
+// "still": every holster and pouch from your state now, then leant 30 degrees, the hips turned 45, walked 100 units and
+// all three: each one's offset from the head in the gear's yaw no more than 1 unit off (the most printed). "mark": the
+// gear's yaw marked; "flick <max>": it has turned less than <max> degrees since; "follow <yaw> <tol>": it faces within
+// <tol> of <yaw> (the play space's degrees) now. "verdict": "vr_gear_anchor_test: N passed, M failed" (Body mode:
+// vr_seated_status's lines against the placement before, by the script).
 void gearAnchorTest_f();
 
 } // namespace qvr::body

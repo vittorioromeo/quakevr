@@ -1,9 +1,9 @@
-// vr_smoulder.hpp -- smouldering bodies: thin smoke rising off the skin of the monsters and bodies the lightning strikes
-// (alive or dead) for vr_smoulder_time s from the last bolt, and of burning ones (QC vr_burning.qc) while their flames
-// burn and vr_smoulder_burn_time s after they go out, thinning as it ends. A client-side effect: the lightning's own
-// QVR_SVC_SHOCK body messages (vr_shock.cpp, each hit and the lasting shock) start it, and a burning body's fire sends
-// one when it is lit, burns on longer, or goes out (bodysmoulder(), KindSmoulder). The wisps leave random points of
-// the body as drawn now, so they follow it as it moves, dies and lies as a ragdoll (vr_particles.cpp smoulderSmoke).
+// vr_smoulder.hpp -- smouldering bodies: thin smoke rising off the skin of the monsters and bodies the lightning
+// strikes (alive or dead) for vr_smoulder_time s from the last bolt, and of burning ones (QC vr_burning.qc) while their
+// flames burn and vr_smoulder_burn_time s after they go out, thinning as it ends. A client-side effect: the lightning's
+// own QVR_SVC_SHOCK body messages (vr_shock.cpp, each hit and the lasting shock) start it, and a burning body's fire
+// sends one when it is lit, burns on longer, or goes out (bodysmoulder(), KindSmoulder). The wisps leave random points
+// of the body as drawn now, so they follow it as it moves, dies and lies as a ragdoll (vr_particles.cpp smoulderSmoke).
 #pragma once
 
 namespace qvr::smoulder

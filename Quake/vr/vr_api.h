@@ -28,14 +28,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // QVR (includes12): by area, vr_api_<area>.h (Misc/quakevr/includes/split_vr_api.py); a file includes the
 // areas it calls, this header all of them.
-#include "vr_api_core.h" // liquids, the VR protocol's flags and network version
-#include "vr_api_host.h" // host lifetime, pacing, lockstep, LAN servers, slow motion, frame cap, console
+#include "vr_api_core.h"    // liquids, the VR protocol's flags and network version
+#include "vr_api_host.h"    // host lifetime, pacing, lockstep, LAN servers, slow motion, frame cap, console
 #include "vr_api_runtime.h" // build info, start-up timing and trace, screenshots, jobs, loose files, flat-screen views, images, GL programs' cache, the loading panel
-#include "vr_api_fs.h" // filesystem, GL safe mode, run logs, diagnostics
-#include "vr_api_progs.h" // server QuakeC, the edict index, saves
-#include "vr_api_proto.h" // protocol, snapshots, model identities, broadcasts
-#include "vr_api_phys.h" // server physics, hulls, body contacts, hit models
-#include "vr_api_client.h" // client effects, view, console, screen, sound, menu
+#include "vr_api_fs.h"      // filesystem, GL safe mode, run logs, diagnostics
+#include "vr_api_progs.h"   // server QuakeC, the edict index, saves
+#include "vr_api_proto.h"   // protocol, snapshots, model identities, broadcasts
+#include "vr_api_phys.h"    // server physics, hulls, body contacts, hit models
+#include "vr_api_client.h"  // client effects, view, console, screen, sound, menu
 #include "vr_api_content.h" // limits, spatial audio, campaigns, continue and autosaves, music
 
 #endif // QVR_VR_API_H

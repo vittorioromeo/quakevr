@@ -34,14 +34,14 @@ constexpr const char* fullscreenVs = gfx::fullscreenTriangleVs;
 // Tone mapping (vr_flat_tonemap: Tone.x 1, a float scene up to tonemap::sceneMax): the eyes' curve with their knee and
 // white point rolls the top off, once: at the grade's exposure in the grade, at 1 in what the grade's strength blends
 // from. Without it (Quake's clamp: an 8-bit scene) the grade's own roll-off of what its exposure pushes past 1.
-// The grade: exposure (its top rolled off by the eyes' tone curve, QvrTonemap); shadows (a black point raised: crushed; or the blacks lifted); an S curve about mid grey of
-// slope `contrast` there, black and white kept; a split tone by brightness (highlights towards amber, shadows towards
-// blue, luma about kept); saturation about the luma; all of it blended in by its strength. The vignette darkens the
-// corners, its edge the screen's shape (the middles of the sides get the part of it the size reaches).
-// The zoom aim's visor look (Visor.x > 0: vr_flat_zoom_visor while a gun with no sights zooms; flatsight::zoomVisor): the
-// lens's edge, red and blue a pixel or two apart (more as it engages: Visor.y, 1 falling to 0), darkened towards the visor's
-// cool tint and lined like its panels (vr_flat_visor_crt's scanlines); four thin corner brackets round the middle; as it
-// engages, a scan line sweeping down and a shimmer of lines.
+// The grade: exposure (its top rolled off by the eyes' tone curve, QvrTonemap); shadows (a black point raised: crushed;
+// or the blacks lifted); an S curve about mid grey of slope `contrast` there, black and white kept; a split tone by
+// brightness (highlights towards amber, shadows towards blue, luma about kept); saturation about the luma; all of it
+// blended in by its strength. The vignette darkens the corners, its edge the screen's shape (the middles of the sides
+// get the part of it the size reaches). The zoom aim's visor look (Visor.x > 0: vr_flat_zoom_visor while a gun with no
+// sights zooms; flatsight::zoomVisor): the lens's edge, red and blue a pixel or two apart (more as it engages: Visor.y,
+// 1 falling to 0), darkened towards the visor's cool tint and lined like its panels (vr_flat_visor_crt's scanlines);
+// four thin corner brackets round the middle; as it engages, a scan line sweeping down and a shimmer of lines.
 constexpr const char* lookFs = R"(#version 430
 layout(binding = 0) uniform sampler2D Scene;
 layout(binding = 1) uniform sampler2D Glow;
@@ -126,8 +126,8 @@ void main()
 }
 )";
 
-GLuint program = 0; // seat-shared: the look pass's GL objects (program..windowFloat: phase 7's per-view caches)
-bool failed = false; // seat-shared: the look pass's GL program
+GLuint program = 0;     // seat-shared: the look pass's GL objects (program..windowFloat: phase 7's per-view caches)
+bool   failed  = false; // seat-shared: the look pass's GL program
 gfx::RenderTarget copy; // seat-shared: the look pass's GL copy; the view, copied: what the pass reads
 GLenum copyFormat = 0; // seat-shared: the look pass's GL copy; its format: the window's scene's (float with vr_flat_tonemap)
 long long passCount = 0; // seat-shared: the look pass's counter
@@ -136,7 +136,7 @@ bool windowFloat = false; // seat-shared: the window's targets; the window's tar
 // vr_flat_tonemap changed: the window's targets made again in the format it asks for (as vid_fsaa's change does).
 void onToneChanged(cvar_t* /*var*/)
 {
-    if(!host_initialized || !flatplay::windowFlat() || windowFloat == (vr_flat_tonemap.value > 0.f))
+    if (!host_initialized || !flatplay::windowFlat() || windowFloat == (vr_flat_tonemap.value > 0.f))
     {
         return;
     }
@@ -146,12 +146,12 @@ void onToneChanged(cvar_t* /*var*/)
 
 [[nodiscard]] bool ensureProgram()
 {
-    if(program || failed)
+    if (program || failed)
     {
         return !failed;
     }
     program = gfx::glProgram(fullscreenVs, lookFs, "vr flat look");
-    failed = !program;
+    failed  = !program;
     return !failed;
 }
 
@@ -167,27 +167,30 @@ void onToneChanged(cvar_t* /*var*/)
 
 void info_f()
 {
-    Con_Printf("vr_flatlook_info: passes %lld, active %d, flatscreen play %d, float scene %d\n", passCount,
-        active() ? 1 : 0, flatplay::active() ? 1 : 0, floatScene() ? 1 : 0);
+    Con_Printf("vr_flatlook_info: passes %lld, active %d, flatscreen play %d, float scene %d\n",
+               passCount,
+               active() ? 1 : 0,
+               flatplay::active() ? 1 : 0,
+               floatScene() ? 1 : 0);
 }
 
 // The pass, after the view is drawn into the window's target (R_RenderView, after R_WarpScaleView): x, y, w, h the
 // view's rectangle in that target.
 void apply(int x, int y, int w, int h)
 {
-    if(w < 16 || h < 16 || !ensureProgram())
+    if (w < 16 || h < 16 || !ensureProgram())
     {
         return;
     }
     QVR_GPU_PROFILE("flat look");
-    const bool tone = floatScene();
+    const bool   tone   = floatScene();
     const GLenum format = tone ? GL_RGBA16F : GL_RGB10_A2; // (the float scene's top kept for the curve and the glow)
-    if(copyFormat != format)
+    if (copyFormat != format)
     {
         copy.destroy();
         copyFormat = format;
     }
-    if(!copy.ensure(w, h, gfx::RenderTargetFormat{.internalFormat = format}, "vr flat look copy"))
+    if (!copy.ensure(w, h, gfx::RenderTargetFormat{.internalFormat = format}, "vr flat look copy"))
     {
         Con_Warning("VR flat look: framebuffer incomplete\n");
         failed = true;
@@ -205,19 +208,25 @@ void apply(int x, int y, int w, int h)
     GL_UseProgram(program);
     GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, copy.tex);
-    if(glow)
+    if (glow)
     {
         GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, glow);
     }
-    GL_Uniform4fFunc(0, gradeStrength(), za::clamp(vr_flat_grade_warmth.value, -2.f, 2.f),
-        za::clamp(vr_flat_grade_saturation.value, 0.f, 3.f), za::clamp(vr_flat_grade_contrast.value, 0.25f, 3.f));
-    GL_Uniform4fFunc(1, za::clamp(vr_flat_grade_shadows.value, -1.f, 1.f), za::clamp(vr_flat_grade_exposure.value, 0.25f, 4.f),
-        vignetteStrength(), za::clamp(vr_flat_vignette_size.value, 0.05f, 1.f));
+    GL_Uniform4fFunc(0,
+                     gradeStrength(),
+                     za::clamp(vr_flat_grade_warmth.value, -2.f, 2.f),
+                     za::clamp(vr_flat_grade_saturation.value, 0.f, 3.f),
+                     za::clamp(vr_flat_grade_contrast.value, 0.25f, 3.f));
+    GL_Uniform4fFunc(1,
+                     za::clamp(vr_flat_grade_shadows.value, -1.f, 1.f),
+                     za::clamp(vr_flat_grade_exposure.value, 0.25f, 4.f),
+                     vignetteStrength(),
+                     za::clamp(vr_flat_vignette_size.value, 0.05f, 1.f));
     GL_Uniform4fFunc(2, static_cast<float>(x), static_cast<float>(y), 1.f / w, 1.f / h);
     GL_Uniform1fFunc(3, glow ? 1.f : 0.f);
     GL_Uniform4fFunc(4, tone ? 1.f : 0.f, tonemap::knee, tonemap::white, 0.f);
-    float shimmer = 0.f;
-    const float visor = flatsight::zoomVisor(shimmer);
+    float       shimmer = 0.f;
+    const float visor   = flatsight::zoomVisor(shimmer);
     GL_Uniform4fFunc(5, visor, shimmer, 0.f, static_cast<float>(w) / static_cast<float>(h));
     glDrawArrays(GL_TRIANGLES, 0, 3);
     GL_EndGroup();
@@ -230,7 +239,7 @@ bool active()
 {
     float shimmer = 0.f;
     return flatplay::active() && (gradeStrength() > 0.f || vignetteStrength() > 0.f || vr_flat_bloom.value > 0.f ||
-                                     floatScene() || flatsight::zoomVisor(shimmer) > 0.f);
+                                  floatScene() || flatsight::zoomVisor(shimmer) > 0.f);
 }
 
 unsigned windowSceneFormat(const unsigned format)
@@ -268,7 +277,7 @@ extern "C" int VR_FlatLook(void)
 // R_RenderView, after R_WarpScaleView: the window's view (never an eye's or a teleporter's offscreen camera) graded.
 extern "C" void VR_FlatLookApply(void)
 {
-    if(!flatlook::active() || stereo::isRenderingEye() || VR_PortalDrawing() || !GL_NeedsPostprocess())
+    if (!flatlook::active() || stereo::isRenderingEye() || VR_PortalDrawing() || !GL_NeedsPostprocess())
     {
         return;
     }

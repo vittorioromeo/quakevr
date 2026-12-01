@@ -50,7 +50,7 @@ inline constexpr za::SizeT npos = za::StringView::nPos;
 struct StringAppender
 {
     using difference_type = za::PtrDiffT;
-    za::String* s;
+    za::String*     s;
     StringAppender& operator=(char c)
     {
         s->pushBack(c);
@@ -87,7 +87,7 @@ template <typename... Args>
 // One check's run: the repository's root, the QC compiler, its printed lines and its exit code.
 struct Ctx
 {
-    fs::path tree;   // the repository's root (absolute)
+    fs::path tree; // the repository's root (absolute)
 };
 
 struct Out
@@ -129,6 +129,8 @@ int checkCvarAreas(const Ctx& ctx, const Args& args, Out& out);
 int checkTunableAreas(const Ctx& ctx, const Args& args, Out& out);
 int checkGlApi(const Ctx& ctx, const Args& args, Out& out);
 int checkIwMarkers(const Ctx& ctx, const Args& args, Out& out);
+int checkFormat(const Ctx& ctx, const Args& args, Out& out);
+int checkTidy(const Ctx& ctx, const Args& args, Out& out);
 int checkStdUses(const Ctx& ctx, const Args& args, Out& out);
 
 // The source with comments, strings and character literals blanked (newlines kept): statics.cpp's.
@@ -140,7 +142,7 @@ za::String stripCode(za::StringView text);
 za::String readRaw(const fs::path& p, bool* ok = nullptr);
 // A file's text as Python's text mode reads it: "\r\n" and "\r" become "\n".
 za::String readText(const fs::path& p, bool* ok = nullptr);
-bool writeRaw(const fs::path& p, za::StringView data);
+bool       writeRaw(const fs::path& p, za::StringView data);
 // Every regular file under `dir` (recursive or not) whose extension is one of `exts` (".cpp"; empty: any).
 za::Vector<fs::path> listFiles(const fs::path& dir, const za::Vector<za::StringView>& exts, bool recursive);
 // `p` relative to `base`, with forward slashes.
@@ -184,14 +186,14 @@ inline bool isSpace(char c)
 }
 bool allDigits(za::StringView s); // non-empty, every character a digit
 // The value of a run of decimal digits (the callers check them first: std::stoll's result for those).
-long long toInt(za::StringView digits);
-za::StringView trim(za::StringView s);
-za::Vector<za::StringView> splitLines(za::StringView s); // str.splitlines() for \n text
-za::Vector<za::StringView> splitWords(za::StringView s); // str.split()
-za::String blankKeepNewlines(za::StringView s);          // re.sub(r"[^\n]", " ", s)
-int lineAt(za::StringView text, za::SizeT pos);          // 1-based line of a position
-bool startsWith(za::StringView s, za::StringView p);
-bool endsWith(za::StringView s, za::StringView p);
+long long                  toInt(za::StringView digits);
+za::StringView             trim(za::StringView s);
+za::Vector<za::StringView> splitLines(za::StringView s);               // str.splitlines() for \n text
+za::Vector<za::StringView> splitWords(za::StringView s);               // str.split()
+za::String                 blankKeepNewlines(za::StringView s);        // re.sub(r"[^\n]", " ", s)
+int                        lineAt(za::StringView text, za::SizeT pos); // 1-based line of a position
+bool                       startsWith(za::StringView s, za::StringView p);
+bool                       endsWith(za::StringView s, za::StringView p);
 // \bword at pos (the char before is not a word char).
 inline bool wordStart(za::StringView s, za::SizeT pos)
 {
@@ -214,9 +216,9 @@ void replaceChar(za::String& s, char from, char to);
 template <typename V, typename T>
 [[nodiscard]] bool has(const V& v, const T& x)
 {
-    for(const auto& e : v)
+    for (const auto& e : v)
     {
-        if(e == x)
+        if (e == x)
         {
             return true;
         }
@@ -233,10 +235,10 @@ za::Vector<za::String> lineStartGroups(za::StringView text, za::StringView patte
 
 struct ProcResult
 {
-    int rc = -1;
+    int        rc = -1;
     za::String out; // stdout (and stderr when merged)
     za::String err;
-    bool started = false;
+    bool       started = false;
 };
 // Runs a program and waits; inherits nothing but its own pipes (safe from several threads at once).
 ProcResult runProcess(const za::Vector<za::String>& args, const fs::path& cwd, bool mergeStderr);

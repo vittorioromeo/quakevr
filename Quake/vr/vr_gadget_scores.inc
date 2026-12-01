@@ -15,8 +15,8 @@
 //   [==]    3  Player                       (you: the lit strip)
 struct ScoreRow
 {
-    int slot{0};
-    int frags{0};
+    int  slot{0};
+    int  frags{0};
     bool you{false};
     bool talking{false};
 };
@@ -34,16 +34,16 @@ struct ScoreRow
 // The scoreboard's rows in its order (the game's Sbar_SortFrags, shared with the flat screen's scoreboard): how many.
 [[nodiscard]] int scoreRows(ScoreRow (&rows)[MAX_SCOREBOARD])
 {
-    if(!scoresAvailable())
+    if (!scoresAvailable())
     {
         return 0;
     }
     Sbar_SortFrags();
     int n = 0;
-    for(int i = 0; i < scoreboardlines && n < MAX_SCOREBOARD; i++)
+    for (int i = 0; i < scoreboardlines && n < MAX_SCOREBOARD; i++)
     {
         const int slot = fragsort[i];
-        rows[n++] = {slot, cl.scores[slot].frags, slot == cl.viewentity - 1, voicechat::talkingNow(slot)};
+        rows[n++]      = {slot, cl.scores[slot].frags, slot == cl.viewentity - 1, voicechat::talkingNow(slot)};
     }
     return n;
 }
@@ -52,8 +52,10 @@ struct ScoreRow
 // draws it.
 [[nodiscard]] glm::vec3 playerColour(int row)
 {
-    const unsigned c = d_8to24table[Sbar_ColorForMap(row) & 255];
-    const glm::vec3 rgb{static_cast<float>(c & 255u), static_cast<float>((c >> 8) & 255u), static_cast<float>((c >> 16) & 255u)};
+    const unsigned  c = d_8to24table[Sbar_ColorForMap(row) & 255];
+    const glm::vec3 rgb{static_cast<float>(c & 255u),
+                        static_cast<float>((c >> 8) & 255u),
+                        static_cast<float>((c >> 16) & 255u)};
     return glm::min(rgb / 255.f * screenBrightness(), glm::vec3{1.f});
 }
 
@@ -66,7 +68,7 @@ void scoresPage(const Readout& r, const Palette& pal)
     fill(margin, 16.f, width - 2.f * margin, 1.f, pal.line);
 
     float y = 20.f;
-    if(coop)
+    if (coop)
     {
         char line[48];
         q_snprintf(line, sizeof(line), "KILLS %d/%d  SECRETS %d/%d", r.kills, r.totalKills, r.secrets, r.totalSecrets);
@@ -74,24 +76,24 @@ void scoresPage(const Readout& r, const Palette& pal)
         y += 11.f;
     }
 
-    ScoreRow rows[MAX_SCOREBOARD];
-    const int n = scoreRows(rows);
+    ScoreRow    rows[MAX_SCOREBOARD];
+    const int   n      = scoreRows(rows);
     const float bottom = static_cast<float>(height) - 5.f;
     // At the screen's text size while they fit (the column header's line too), else smaller.
-    const bool small = y + 10.f * static_cast<float>(n + 1) > bottom;
+    const bool  small = y + 10.f * static_cast<float>(n + 1) > bottom;
     const float size = small ? 6.f : 8.f, step = small ? 7.f : 10.f;
     const float swatchX = margin, fragsEnd = margin + 18.f + 4.f * size, nameX = fragsEnd + size;
     drawText(fragsEnd - 5.f * 6.f, y, 6.f, "FRAGS", pal.dim, pal);
     drawText(nameX, y, 6.f, "NAME", pal.dim, pal);
     y += small ? 7.f : 9.f;
 
-    const int fit = za::max(0, static_cast<int>((bottom - y) / step));
+    const int fit   = za::max(0, static_cast<int>((bottom - y) / step));
     const int shown = n > fit ? za::max(0, fit - 1) : n; // (the last line says how many more)
-    for(int i = 0; i < shown; i++, y += step)
+    for (int i = 0; i < shown; i++, y += step)
     {
-        const ScoreRow& row = rows[i];
-        const scoreboard_t& s = cl.scores[row.slot];
-        if(row.you)
+        const ScoreRow&     row = rows[i];
+        const scoreboard_t& s   = cl.scores[row.slot];
+        if (row.you)
         {
             fill(margin - 3.f, y - 1.f, width - 2.f * margin + 6.f, size + 2.f, pal.dim * 0.55f);
         }
@@ -106,18 +108,18 @@ void scoresPage(const Readout& r, const Palette& pal)
         char name[24];
         q_snprintf(name, sizeof(name), "%.15s", s.name);
         drawText(nameX, y, size, name, row.you ? pal.value : pal.label, pal);
-        if(row.talking)
+        if (row.talking)
         {
             drawText(width - margin - 5.f * size, y, size, "((o))", pal.value, pal);
         }
     }
-    if(shown < n)
+    if (shown < n)
     {
         char more[24];
         q_snprintf(more, sizeof(more), "+%d MORE", n - shown);
         drawText(nameX, y, size, more, pal.dim, pal);
     }
-    if(!n)
+    if (!n)
     {
         drawText(margin, y, 8.f, "NO PLAYERS", pal.dim, pal);
     }
@@ -127,13 +129,22 @@ void scoresPage(const Readout& r, const Palette& pal)
 // Scoreboard row): a line for the page, then a line a row in its order.
 void scoresReport_f()
 {
-    ScoreRow rows[MAX_SCOREBOARD];
+    ScoreRow  rows[MAX_SCOREBOARD];
     const int n = scoreRows(rows);
-    Con_Printf("wristscore: page=%d available=%d shown=%d mode=%s rows=%d\n", gadget::page(), scoresAvailable() ? 1 : 0,
-        scoresPageShown() ? 1 : 0, cl.gametype == GAME_DEATHMATCH ? "dm" : "coop", n);
-    for(int i = 0; i < n; i++)
+    Con_Printf("wristscore: page=%d available=%d shown=%d mode=%s rows=%d\n",
+               gadget::page(),
+               scoresAvailable() ? 1 : 0,
+               scoresPageShown() ? 1 : 0,
+               cl.gametype == GAME_DEATHMATCH ? "dm" : "coop",
+               n);
+    for (int i = 0; i < n; i++)
     {
-        Con_Printf("wristscore: row=%d slot=%d frags=%d you=%d talking=%d name=\"%s\"\n", i, rows[i].slot, rows[i].frags,
-            rows[i].you ? 1 : 0, rows[i].talking ? 1 : 0, cl.scores[rows[i].slot].name);
+        Con_Printf("wristscore: row=%d slot=%d frags=%d you=%d talking=%d name=\"%s\"\n",
+                   i,
+                   rows[i].slot,
+                   rows[i].frags,
+                   rows[i].you ? 1 : 0,
+                   rows[i].talking ? 1 : 0,
+                   cl.scores[rows[i].slot].name);
     }
 }

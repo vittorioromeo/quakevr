@@ -56,12 +56,12 @@ namespace qvr::flataimsens
 namespace
 {
 
-constexpr float mostMatch = 4.f;
-constexpr float leastSens = 0.05f;
-constexpr float mostSens = 5.f;
-constexpr int testCounts = 200;           // the mouse's counts fed each step
-constexpr double testStepSeconds = 5.0;   // a step longer than this has failed (a safety net, never its end)
-constexpr int settledFrames = 3;          // frames the view stands at the step's fov before the mouse moves
+constexpr float  mostMatch       = 4.f;
+constexpr float  leastSens       = 0.05f;
+constexpr float  mostSens        = 5.f;
+constexpr int    testCounts      = 200; // the mouse's counts fed each step
+constexpr double testStepSeconds = 5.0; // a step longer than this has failed (a safety net, never its end)
+constexpr int    settledFrames   = 3;   // frames the view stands at the step's fov before the mouse moves
 
 [[nodiscard]] float halfTan(float fov)
 {
@@ -74,7 +74,7 @@ constexpr int settledFrames = 3;          // frames the view stands at the step'
 {
     const float b = r_refdef.basefov;
     const float y = r_refdef.fov_y;
-    if(!flatplay::active() || b < 1.f || b > 179.f || y < 1.f || y > 179.f)
+    if (!flatplay::active() || b < 1.f || b > 179.f || y < 1.f || y > 179.f)
     {
         return 0.75f;
     }
@@ -95,13 +95,13 @@ constexpr int settledFrames = 3;          // frames the view stands at the step'
 [[nodiscard]] float matchOverTangents(float lookFov, float hipFov)
 {
     const float m = match();
-    if(m <= 0.f)
+    if (m <= 0.f)
     {
         return 1.f;
     }
     const float tl = halfTan(lookFov);
     const float th = halfTan(hipFov);
-    const float k = m * verticalPerFov();
+    const float k  = m * verticalPerFov();
     return (za::atan(k * tl) / za::atan(k * th)) / (tl / th);
 }
 
@@ -110,42 +110,42 @@ constexpr int settledFrames = 3;          // frames the view stands at the step'
 struct Step
 {
     float fov;
-    bool sighted;
+    bool  sighted;
     float sens;
     float match;
 };
 
 constexpr Step steps[] = {
-    {95.f, false, 1.f, 0.f},     // hipfire: IN_FovScale's 1
-    {95.f, true, 1.f, 0.f},      // the old tangent ratio, exactly
-    {95.f, true, 1.f, 1.78f},    // the 16:9 edge
-    {95.f, true, 0.5f, 0.f},     // the multiplier
-    {95.f, false, 0.5f, 1.78f},  // unsighted: unchanged by either
-    {75.f, true, 0.5f, 1.78f},   // another fov: both
-    {75.f, true, 1.f, 0.f},      // and the tangents there
+    {95.f, false, 1.f, 0.f},    // hipfire: IN_FovScale's 1
+    {95.f, true, 1.f, 0.f},     // the old tangent ratio, exactly
+    {95.f, true, 1.f, 1.78f},   // the 16:9 edge
+    {95.f, true, 0.5f, 0.f},    // the multiplier
+    {95.f, false, 0.5f, 1.78f}, // unsighted: unchanged by either
+    {75.f, true, 0.5f, 1.78f},  // another fov: both
+    {75.f, true, 1.f, 0.f},     // and the tangents there
 };
 constexpr int stepCount = static_cast<int>(sizeof(steps) / sizeof(steps[0]));
 
 struct Test
 {
-    int phase{0}; // 0 off, 1 set the step, 2 settle, 3 the turn taken, 99 the verdict
-    int step{0};
-    double phaseAt{0.0};
-    int settled{0};
-    float yaw0{0.f};
-    float lookFov{0.f};
-    float factor{1.f};
+    int            phase{0}; // 0 off, 1 set the step, 2 settle, 3 the turn taken, 99 the verdict
+    int            step{0};
+    double         phaseAt{0.0};
+    int            settled{0};
+    float          yaw0{0.f};
+    float          lookFov{0.f};
+    float          factor{1.f};
     testkit::Tally tally;
-    float fovWas{90.f};
-    float sensWas{1.f};
-    float matchWas{0.f};
+    float          fovWas{90.f};
+    float          sensWas{1.f};
+    float          matchWas{0.f};
 };
 
 Test test; // seat-shared: a test's own (one at a time)
 
 void next(int phase)
 {
-    test.phase = phase;
+    test.phase   = phase;
     test.phaseAt = vr_gametime;
     test.settled = 0;
 }
@@ -165,15 +165,15 @@ void finish()
 // multiplier, all at the sighted fov the travel ends on.
 [[nodiscard]] float wanted(const Step& s)
 {
-    if(!s.sighted)
+    if (!s.sighted)
     {
         return 1.f;
     }
-    const float hip = s.fov;
-    const float look = flatsight::adsFovAt(hip);
-    const float tl = halfTan(look);
-    const float th = halfTan(hip);
-    const float k = s.match * verticalPerFov();
+    const float hip   = s.fov;
+    const float look  = flatsight::adsFovAt(hip);
+    const float tl    = halfTan(look);
+    const float th    = halfTan(hip);
+    const float k     = s.match * verticalPerFov();
     const float ratio = s.match > 0.f ? za::atan(k * tl) / za::atan(k * th) : tl / th;
     return ratio * s.sens;
 }
@@ -181,27 +181,32 @@ void finish()
 void testFrame()
 {
     Test& t = test;
-    if(t.phase == 0)
+    if (t.phase == 0)
     {
         return;
     }
     char line[320];
-    if(!flatplay::active())
+    if (!flatplay::active())
     {
         t.tally.check(false, "flataimsens", "flatscreen play went off");
         finish();
         return;
     }
-    if(vr_gametime - t.phaseAt > testStepSeconds)
+    if (vr_gametime - t.phaseAt > testStepSeconds)
     {
-        q_snprintf(line, sizeof(line), "timed out (step %d, phase %d, travel %.2f, look fov %.2f)", t.step, t.phase,
-            flatsight::adsShare(), VR_FlatLookFov(r_refdef.basefov));
+        q_snprintf(line,
+                   sizeof(line),
+                   "timed out (step %d, phase %d, travel %.2f, look fov %.2f)",
+                   t.step,
+                   t.phase,
+                   flatsight::adsShare(),
+                   VR_FlatLookFov(r_refdef.basefov));
         t.tally.check(false, "flataimsens", line);
         finish();
         return;
     }
     const Step& s = steps[t.step];
-    switch(t.phase)
+    switch (t.phase)
     {
         case 1:
             Cvar_SetValueQuick(&scr_fov, s.fov);
@@ -217,45 +222,56 @@ void testFrame()
         {
             // Settled: the travel all done (or none), the view drawn at the fov it ends on.
             const float travel = flatsight::adsShare();
-            const float want = s.sighted ? flatsight::adsFovAt(s.fov) : s.fov;
-            const float look = VR_FlatLookFov(r_refdef.basefov);
-            const bool there = travel == (s.sighted ? 1.f : 0.f) && za::abs(look - want) < 1e-3f;
-            t.settled = there ? t.settled + 1 : 0;
-            if(t.settled >= settledFrames)
+            const float want   = s.sighted ? flatsight::adsFovAt(s.fov) : s.fov;
+            const float look   = VR_FlatLookFov(r_refdef.basefov);
+            const bool  there  = travel == (s.sighted ? 1.f : 0.f) && za::abs(look - want) < 1e-3f;
+            t.settled          = there ? t.settled + 1 : 0;
+            if (t.settled >= settledFrames)
             {
-                t.yaw0 = cl.viewangles[YAW];
+                t.yaw0    = cl.viewangles[YAW];
                 t.lookFov = look;
-                t.factor = VR_FlatAimSens(look, scr_fov.value);
+                t.factor  = VR_FlatAimSens(look, scr_fov.value);
                 IN_MockMouseMotion(testCounts, 0);
                 next(3);
             }
             break;
         }
         case 3:
-            if(cl.viewangles[YAW] != t.yaw0)
+            if (cl.viewangles[YAW] != t.yaw0)
             {
-                const float turned = -za::remainder(cl.viewangles[YAW] - t.yaw0, 360.f);
+                const float turned     = -za::remainder(cl.viewangles[YAW] - t.yaw0, 360.f);
                 const float hipDegrees = m_yaw.value * sensitivity.value * static_cast<float>(testCounts);
-                const float got = turned / hipDegrees;
-                const float want = wanted(s);
-                const float tangents = halfTan(t.lookFov) / halfTan(s.fov);
-                const float stick = VR_FlatAimStickScale(t.lookFov);
-                const float menu = s.sighted ? sightedScale(s.fov) : 1.f;
-                q_snprintf(line, sizeof(line),
-                    "step %d: fov %.0f %s (look fov %.2f), sens %.2f, match %.2f: turned %.4f of hipfire, want %.4f "
-                    "(tangents %.4f, factor %.6f, stick %.4f, menu %.4f)",
-                    t.step, s.fov, s.sighted ? "sighted" : "hipfire", t.lookFov, s.sens, s.match, got, want, tangents,
-                    t.factor, stick, menu);
+                const float got        = turned / hipDegrees;
+                const float want       = wanted(s);
+                const float tangents   = halfTan(t.lookFov) / halfTan(s.fov);
+                const float stick      = VR_FlatAimStickScale(t.lookFov);
+                const float menu       = s.sighted ? sightedScale(s.fov) : 1.f;
+                q_snprintf(line,
+                           sizeof(line),
+                           "step %d: fov %.0f %s (look fov %.2f), sens %.2f, match %.2f: turned %.4f of hipfire, want %.4f "
+                           "(tangents %.4f, factor %.6f, stick %.4f, menu %.4f)",
+                           t.step,
+                           s.fov,
+                           s.sighted ? "sighted" : "hipfire",
+                           t.lookFov,
+                           s.sens,
+                           s.match,
+                           got,
+                           want,
+                           tangents,
+                           t.factor,
+                           stick,
+                           menu);
                 Con_Printf("flataimsens: %s\n", line);
                 bool ok = za::abs(got - want) <= 1e-3f * za::max(want, 0.1f);
                 // Match 0, multiplier 1: the old scale to the bit (the factor exactly 1); unsighted: no factor at all.
-                if((s.match == 0.f && s.sens == 1.f) || !s.sighted)
+                if ((s.match == 0.f && s.sens == 1.f) || !s.sighted)
                 {
                     ok = ok && t.factor == 1.f;
                 }
                 ok = ok && za::abs(stick - want) <= 1e-4f && za::abs(menu - want) <= 1e-4f;
                 t.tally.check(ok, "flataimsens", line);
-                if(++t.step >= stepCount)
+                if (++t.step >= stepCount)
                 {
                     finish();
                     return;
@@ -263,20 +279,21 @@ void testFrame()
                 next(1);
             }
             break;
-        default: break;
+        default:
+            break;
     }
 }
 
 void test_f()
 {
-    if(!flatplay::active())
+    if (!flatplay::active())
     {
         Con_Printf("vr_flat_aim_sens_test: flat-screen play (-flatscreenmode), a weapon with sights held, standing still\n");
         return;
     }
-    test = Test{};
-    test.fovWas = scr_fov.value;
-    test.sensWas = vr_flat_aim_sens.value;
+    test          = Test{};
+    test.fovWas   = scr_fov.value;
+    test.sensWas  = vr_flat_aim_sens.value;
     test.matchWas = vr_flat_aim_sens_match.value;
     next(1);
 }
@@ -284,10 +301,18 @@ void test_f()
 void status_f()
 {
     const float look = VR_FlatLookFov(r_refdef.basefov);
-    Con_Printf("aim sens: travel %.2f, look fov %.2f of %.2f, IN_FovScale's tangents %.4f times %.4f; sighted at full "
-               "travel %.4f of hipfire (vr_flat_aim_sens %g, vr_flat_aim_sens_match %g); stick %.4f\n",
-        flatsight::adsShare(), look, scr_fov.value, halfTan(look) / halfTan(scr_fov.value), lookFactor(look, scr_fov.value),
-        sightedScale(scr_fov.value), vr_flat_aim_sens.value, vr_flat_aim_sens_match.value, stickScale(look));
+    Con_Printf(
+        "aim sens: travel %.2f, look fov %.2f of %.2f, IN_FovScale's tangents %.4f times %.4f; sighted at full "
+        "travel %.4f of hipfire (vr_flat_aim_sens %g, vr_flat_aim_sens_match %g); stick %.4f\n",
+        flatsight::adsShare(),
+        look,
+        scr_fov.value,
+        halfTan(look) / halfTan(scr_fov.value),
+        lookFactor(look, scr_fov.value),
+        sightedScale(scr_fov.value),
+        vr_flat_aim_sens.value,
+        vr_flat_aim_sens_match.value,
+        stickScale(look));
 }
 
 } // namespace
@@ -311,7 +336,7 @@ float scaleFor(float lookFov, float hipFov, float travel)
 float lookFactor(float lookFov, float hipFov)
 {
     const float travel = flatsight::adsShare();
-    if(!flatplay::active() || travel <= 0.f)
+    if (!flatplay::active() || travel <= 0.f)
     {
         return 1.f;
     }
@@ -322,7 +347,7 @@ float lookFactor(float lookFov, float hipFov)
 float stickScale(float lookFov)
 {
     const float travel = flatsight::adsShare();
-    if(!flatplay::active() || travel <= 0.f)
+    if (!flatplay::active() || travel <= 0.f)
     {
         return 1.f;
     }

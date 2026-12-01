@@ -37,7 +37,7 @@
 // Each job keeps where it was posted (the file and line): what a worker is busy with (vr_jobs_info, the stall line);
 // profiling builds also name its "Job execute" zone by it (and by the posting zone).
 #include "Zancle/Base/SourceLocation.hpp"
-#define QVR_JOBS_WHERE , const za::SourceLocation where = za::SourceLocation::current()
+#define QVR_JOBS_WHERE     , const za::SourceLocation where = za::SourceLocation::current()
 #define QVR_JOBS_NOTE(job) (job)->note(where.fileName(), where.line())
 
 namespace qvr::jobs
@@ -53,10 +53,10 @@ namespace detail
 // What a Future and its queued task share: whoever claims it first (a worker, or get()) runs it.
 struct Job
 {
-    za::Atomic<int> phase{0}; // 0 queued, 1 running, 2 done
-    za::Atomic<za::U32> refs; // the JobPtrs to it (the Future's, the queued task's)
+    za::Atomic<int>     phase{0}; // 0 queued, 1 running, 2 done
+    za::Atomic<za::U32> refs;     // the JobPtrs to it (the Future's, the queued task's)
 
-    virtual ~Job() = default;
+    virtual ~Job()                  = default;
     virtual void execute() noexcept = 0;
 
     // Runs it here if nobody has claimed it yet; returns whether it did.
@@ -65,7 +65,7 @@ struct Job
     void wait() noexcept;
 
     const char* file{}; // where it was posted
-    unsigned line{};
+    unsigned    line{};
 #ifdef QVR_TRACY
     const char* tracyFrom{}; // the posting thread's innermost zone (VR_TracyCurrentName)
 #endif
@@ -81,17 +81,21 @@ public:
     JobPtr() = default;
     explicit JobPtr(J* j) noexcept : p{j}
     {
-        if(p)
+        if (p)
         {
             p->refs.fetchAddRelaxed(1u);
         }
     }
-    JobPtr(const JobPtr& o) noexcept : JobPtr{o.p} {}
+    JobPtr(const JobPtr& o) noexcept : JobPtr{o.p}
+    {
+    }
     template <typename U>
     JobPtr(const JobPtr<U>& o) noexcept : JobPtr{o.get()} // (a Result<T>'s as a Job's)
     {
     }
-    JobPtr(JobPtr&& o) noexcept : p{za::exchange(o.p, nullptr)} {}
+    JobPtr(JobPtr&& o) noexcept : p{za::exchange(o.p, nullptr)}
+    {
+    }
     JobPtr& operator=(JobPtr o) noexcept
     {
         za::genericSwap(p, o.p);
@@ -104,7 +108,7 @@ public:
 
     void reset() noexcept
     {
-        if(p && p->refs.fetchSubAcqRel(1u) == 1u)
+        if (p && p->refs.fetchSubAcqRel(1u) == 1u)
         {
             delete p;
         }
@@ -142,11 +146,15 @@ template <typename T, typename F>
 struct JobOf final : Result<T>
 {
     F f;
-    explicit JobOf(F&& fn) : f{ZA_MOVE(fn)} {}
-    explicit JobOf(const F& fn) : f{fn} {}
+    explicit JobOf(F&& fn) : f{ZA_MOVE(fn)}
+    {
+    }
+    explicit JobOf(const F& fn) : f{fn}
+    {
+    }
     void execute() noexcept override
     {
-        if constexpr(ZA_IS_VOID(T))
+        if constexpr (ZA_IS_VOID(T))
         {
             f();
         }
@@ -159,7 +167,7 @@ struct JobOf final : Result<T>
 
 // f's result type (std::invoke_result_t<std::decay_t<F>&>).
 template <typename F>
-using ResultOf = decltype(za::declVal<ZA_DECAY(F)&>()());
+using ResultOf = decltype(za::declVal<ZA_DECAY(F) &>()());
 
 } // namespace detail
 
@@ -169,18 +177,20 @@ class Future
 {
 public:
     Future() = default;
-    explicit Future(detail::JobPtr<detail::Result<T>> j) : job{ZA_MOVE(j)} {}
+    explicit Future(detail::JobPtr<detail::Result<T>> j) : job{ZA_MOVE(j)}
+    {
+    }
     Future(Future&&) noexcept = default;
     Future& operator=(Future&& o) noexcept
     {
-        if(this != &o)
+        if (this != &o)
         {
             finish();
             job = ZA_MOVE(o.job);
         }
         return *this;
     }
-    Future(const Future&) = delete;
+    Future(const Future&)            = delete;
     Future& operator=(const Future&) = delete;
     ~Future()
     {
@@ -197,7 +207,7 @@ public:
     }
     void wait() const noexcept
     {
-        if(job)
+        if (job)
         {
             job->wait();
         }
@@ -207,7 +217,7 @@ public:
     {
         detail::JobPtr<detail::Result<T>> j = ZA_MOVE(job);
         j->wait();
-        if constexpr(!ZA_IS_VOID(T))
+        if constexpr (!ZA_IS_VOID(T))
         {
             return ZA_MOVE(*j->value);
         }
@@ -216,7 +226,7 @@ public:
 private:
     void finish() noexcept
     {
-        if(job)
+        if (job)
         {
             job->wait();
             job.reset();
@@ -228,9 +238,9 @@ private:
 // Counters since start-up, every pool's (vr_jobs_info).
 struct Stats
 {
-    za::SizeT tasks{0};         // async tasks run (by workers or claimed by their waiter)
+    za::SizeT tasks{0};           // async tasks run (by workers or claimed by their waiter)
     za::SizeT claimedByWaiter{0}; // ... of them, run by the thread that waited
-    za::SizeT loops{0};         // parallelFor calls split between threads
+    za::SizeT loops{0};           // parallelFor calls split between threads
     za::SizeT serialLoops{0};   // parallelFor calls run on the caller alone (one chunk, no pool, or vr_jobs_parallel 0)
     za::SizeT chunksCaller{0};  // chunks run by the calling thread
     za::SizeT chunksHelpers{0}; // chunks run by helpers
@@ -243,13 +253,13 @@ struct Stats
 struct Site
 {
     explicit Site(const char* name) noexcept;
-    Site(const Site&) = delete;
+    Site(const Site&)            = delete;
     Site& operator=(const Site&) = delete;
 
-    const char* const name;
-    Site* const next; // (every site, newest first: sites())
+    const char* const     name;
+    Site* const           next; // (every site, newest first: sites())
     za::Atomic<za::SizeT> calls{0}, split{0}, items{0}, chunksCaller{0}, chunksHelpers{0};
-    za::Atomic<za::U64> nanoseconds{0}, worstNanoseconds{0}; // the caller's wall time in the call
+    za::Atomic<za::U64>   nanoseconds{0}, worstNanoseconds{0}; // the caller's wall time in the call
 };
 [[nodiscard]] Site* sites() noexcept;
 
@@ -260,7 +270,7 @@ public:
     explicit Pool(int workers);
     // Runs every task still queued, then joins the workers.
     ~Pool();
-    Pool(const Pool&) = delete;
+    Pool(const Pool&)            = delete;
     Pool& operator=(const Pool&) = delete;
 
     [[nodiscard]] int workers() const noexcept;
@@ -271,8 +281,11 @@ public:
 
     // body(begin, end) over [0, count) in chunks of `chunk` (0: about a quarter of an even share per thread), the
     // calling thread taking part; `parallel` false: every chunk on the calling thread (the same results).
-    void parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::SizeT, za::SizeT)> body, bool parallel = true,
-        Site* site = nullptr) noexcept;
+    void parallelFor(za::SizeT                               count,
+                     za::SizeT                               chunk,
+                     FunctionRef<void(za::SizeT, za::SizeT)> body,
+                     bool                                    parallel = true,
+                     Site*                                   site     = nullptr) noexcept;
 
     template <typename F>
     [[nodiscard]] auto async(F&& f QVR_JOBS_WHERE) -> Future<detail::ResultOf<F>>
@@ -301,7 +314,7 @@ class Task
 public:
     Task();
     ~Task();
-    Task(const Task&) = delete;
+    Task(const Task&)            = delete;
     Task& operator=(const Task&) = delete;
 
     void post(Pool& pool, void (*fn)(void*), void* context QVR_JOBS_WHERE);
@@ -320,13 +333,13 @@ void shutdown();
 void restart(int workers);
 // vr_heap_thread_tidy (B22): each worker tidies its own heap (vr_crtheap.h) after a job at most once in `milliseconds`,
 // and once when it has had no job for that long (Zancle's idle hook); 0: never.
-void setHeapTidy(int milliseconds);
-[[nodiscard]] Pool* pool() noexcept; // null outside init .. shutdown
-[[nodiscard]] int workers() noexcept;  // the game pool's (0 without one)
-[[nodiscard]] int hardwareThreads() noexcept;
+void                setHeapTidy(int milliseconds);
+[[nodiscard]] Pool* pool() noexcept;    // null outside init .. shutdown
+[[nodiscard]] int   workers() noexcept; // the game pool's (0 without one)
+[[nodiscard]] int   hardwareThreads() noexcept;
 // vr_jobs_parallel: parallelFor splits between threads (else the caller runs every chunk: the reference).
-void setParallel(bool on) noexcept;
-[[nodiscard]] bool parallel() noexcept;
+void                setParallel(bool on) noexcept;
+[[nodiscard]] bool  parallel() noexcept;
 [[nodiscard]] Stats stats() noexcept;
 // The pool now, in one line (vr_jobs_info, the stall line): tasks queued, parallelFor helpers posted and not yet run,
 // and what each busy worker runs (where its job was posted, or its parallelFor's site) and for how long. Returns `out`.
@@ -337,8 +350,7 @@ void setStallReport(void (*report)(const char* line)) noexcept;
 
 // On the game's pool; without one, on the calling thread (async: at once). Counted at `site`; `split` false: the same
 // chunks in order on the caller alone (a call its site knows is small: the same results).
-void parallelFor(Site& site, za::SizeT count, za::SizeT chunk, FunctionRef<void(za::SizeT, za::SizeT)> body,
-    bool split = true) noexcept;
+void parallelFor(Site& site, za::SizeT count, za::SizeT chunk, FunctionRef<void(za::SizeT, za::SizeT)> body, bool split = true) noexcept;
 
 template <typename F>
 [[nodiscard]] auto async(F&& f QVR_JOBS_WHERE) -> Future<detail::ResultOf<F>>
@@ -346,7 +358,7 @@ template <typename F>
     using T = detail::ResultOf<F>;
     detail::JobPtr<detail::Result<T>> job{new detail::JobOf<T, ZA_DECAY(F)>(ZA_FORWARD(f))};
     QVR_JOBS_NOTE(job);
-    if(Pool* p = pool())
+    if (Pool* p = pool())
     {
         p->post(job);
     }
@@ -358,9 +370,9 @@ template <typename F>
 }
 
 // The engine's side (vr_jobs_engine.cpp).
-void start();            // VR_Init: the game's pool made
-void registerCommands(); // vr_jobs_threads, vr_jobs_parallel; vr_jobs_info, vr_jobs_sites, vr_jobs_bench,
-                         // vr_jobs_test
+void start();                // VR_Init: the game's pool made
+void registerCommands();     // vr_jobs_threads, vr_jobs_parallel; vr_jobs_info, vr_jobs_sites, vr_jobs_bench,
+                             // vr_jobs_test
 void registerDiagCommands(); // vr_jobs_info, vr_jobs_sites, vr_jobs_bench, vr_jobs_test (vr_jobs_diag.cpp)
 
 } // namespace qvr::jobs

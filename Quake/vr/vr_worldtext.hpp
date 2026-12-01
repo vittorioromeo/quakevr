@@ -20,28 +20,28 @@ namespace qvr::worldtext
 
 enum class HAlign : int
 {
-    Left = 0,
+    Left   = 0,
     Centre = 1,
-    Right = 2
+    Right  = 2
 };
 
 struct WorldText
 {
     za::String text; // (the client's: as shown, its tokens resolved: vr_msgtokens.hpp)
     za::String raw;  // the client's: the text as sent when it has tokens (resolved again as the binds change), else ""
-    glm::vec3 pos{0.f};
-    glm::vec3 angles{0.f};
-    HAlign hAlign{HAlign::Left};
-    float scale{1.f};
+    glm::vec3  pos{0.f};
+    glm::vec3  angles{0.f};
+    HAlign     hAlign{HAlign::Left};
+    float      scale{1.f};
 };
 
 // A panel board: a text that is not shown as text but says what a panel drawn by the wrist gadget's screen code holds
-// (gadget::renderPanelBoard). "{arena:" and the Survival Arena's numbers (QC/vr_arena_banners.qc); it travels, replays to
-// a spawning client and goes into a demo as any text does. Its face is panelWidth by panelHeight pixels of the screen's,
-// `scale` units each. An empty text is no board, as for any other.
-inline constexpr int panelWidth = 250;
+// (gadget::renderPanelBoard). "{arena:" and the Survival Arena's numbers (QC/vr_arena_banners.qc); it travels, replays
+// to a spawning client and goes into a demo as any text does. Its face is panelWidth by panelHeight pixels of the
+// screen's, `scale` units each. An empty text is no board, as for any other.
+inline constexpr int panelWidth  = 250;
 inline constexpr int panelHeight = 40;
-[[nodiscard]] bool isPanel(const char* text);
+[[nodiscard]] bool   isPanel(const char* text);
 
 // A floating text: a short-lived label that rises from a point and fades out, facing the viewer
 // (the firing range dummy's damage numbers). The server only passes them on (unreliably, to every
@@ -49,24 +49,24 @@ inline constexpr int panelHeight = 40;
 struct FloatText
 {
     za::String text;
-    glm::vec3 pos{0.f};
-    glm::vec3 color{1.f};
-    float scale{1.f};
-    double start{0.0}; // the client time it appeared
+    glm::vec3  pos{0.f};
+    glm::vec3  color{1.f};
+    float      scale{1.f};
+    double     start{0.0}; // the client time it appeared
 };
 
 inline constexpr double floatTextLife = 1.5;
 
 // Server side (called by the builtins with the QC VM current).
-void serverReset();
+void              serverReset();
 [[nodiscard]] int serverMake();
-void serverSetText(int handle, const char* text);
-void serverSetPos(int handle, const glm::vec3& pos);
-void serverSetAngles(int handle, const glm::vec3& angles);
-void serverSetHAlign(int handle, HAlign hAlign);
-void serverSetScale(int handle, float scale);
-void serverWriteAll(sizebuf_t* msg); // replay for a spawning client
-void serverFloatText(const glm::vec3& pos, const char* text, const glm::vec3& color, float scale);
+void              serverSetText(int handle, const char* text);
+void              serverSetPos(int handle, const glm::vec3& pos);
+void              serverSetAngles(int handle, const glm::vec3& angles);
+void              serverSetHAlign(int handle, HAlign hAlign);
+void              serverSetScale(int handle, float scale);
+void              serverWriteAll(sizebuf_t* msg); // replay for a spawning client
+void              serverFloatText(const glm::vec3& pos, const char* text, const glm::vec3& color, float scale);
 // The server's texts (the Rig Studio places its subject clear of them: vr_rigstudio.cpp findStage).
 [[nodiscard]] const za::Vector<WorldText>& serverTextList();
 // A text's half size in world units (its longest line and its lines, 8 units a character at scale 1): x across, y down.
@@ -79,10 +79,10 @@ void clientParseFloatText();  // QVR_SVC_FLOATTEXT
 // QVR_SVC_VIEWMESSAGE, or QVR_SVC_ARENAMESSAGE (`arena`): the Survival Arena's, which with vr_arena_wrist the wrist
 // gadget's hologram shows instead (gadget::arenaMessage; in view as before when it has none).
 void clientParseViewMessage(bool arena);
-// The Survival Arena's messages shown in the middle of the view (a view message, or a flat screen's centre print) so far:
-// the tests' (QC panelboard_read's what 7).
+// The Survival Arena's messages shown in the middle of the view (a view message, or a flat screen's centre print) so
+// far: the tests' (QC panelboard_read's what 7).
 [[nodiscard]] int arenaInViewCount();
-void clientWriteAll(sizebuf_t* msg); // the client's texts, for a demo recorded mid-game
+void              clientWriteAll(sizebuf_t* msg); // the client's texts, for a demo recorded mid-game
 [[nodiscard]] const za::Vector<WorldText>& clientTexts();
 // Which list clientTexts() is: a new number at each clientReset (a new map or connection; never 0), so that what is
 // kept for a handle (vr_text3d.cpp's boards) is not taken for the next list's.
@@ -91,13 +91,13 @@ void clientWriteAll(sizebuf_t* msg); // the client's texts, for a demo recorded 
 // The floating texts still showing at client time `now` (those done are dropped).
 [[nodiscard]] const za::Vector<FloatText>& clientFloatTexts(double now);
 
-// A view message (QC viewmessage: target_vr_message, the tutorial's welcome): floating in the middle of the view, at eye
-// level, as VR Calibration's text (setup::drawViewText), for the seconds the server says; not in the wrist gadget's
-// hologram. Without a headset, a centre print held that long instead. Showing (VR): new tips wait (vr_tips.cpp), as for a
-// centre print.
+// A view message (QC viewmessage: target_vr_message, the tutorial's welcome): floating in the middle of the view, at
+// eye level, as VR Calibration's text (setup::drawViewText), for the seconds the server says; not in the wrist gadget's
+// hologram. Without a headset, a centre print held that long instead. Showing (VR): new tips wait (vr_tips.cpp), as for
+// a centre print.
 [[nodiscard]] bool viewMessageShowing();
-// Once a frame (vr_main.cpp, after the texts are cleared): the view message drawn while it lasts (in game: not in a menu,
-// paused or at the intermission).
+// Once a frame (vr_main.cpp, after the texts are cleared): the view message drawn while it lasts (in game: not in a
+// menu, paused or at the intermission).
 void viewMessageFrame();
 
 } // namespace qvr::worldtext

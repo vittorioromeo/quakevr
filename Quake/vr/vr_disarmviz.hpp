@@ -18,14 +18,15 @@ namespace qvr::disarmviz
 {
 
 void PF_debugdisarm();     // debugdisarm(e, kind, a, b, radius): a shape this server frame (vr_disarmviz.qc's kinds)
-void PF_debugdisarmnote(); // debugdisarmnote(e, what, at, text): 0 e's state this frame; 1-5 a hit (shown a moment); 6 a tug's verdict (kept tugShown s, printed)
+void PF_debugdisarmnote(); // debugdisarmnote(e, what, at, text): 0 e's state this frame; 1-5 a hit (shown a moment); 6
+                           // a tug's verdict (kept tugShown s, printed)
 
-void serverFrame();                // VR_ServerFrameEnd: the fists measured against the weapons
-void draw(const glm::vec3& eye);   // the view's debug draws
-[[nodiscard]] bool on();           // vr_debug_disarm (the flat view's overlay draws the lines then)
+void               serverFrame();              // VR_ServerFrameEnd: the fists measured against the weapons
+void               draw(const glm::vec3& eye); // the view's debug draws
+[[nodiscard]] bool on();                       // vr_debug_disarm (the flat view's overlay draws the lines then)
 
-// (bots4) Player entity `ent`'s volumes drawn last frame or this one (the host's from the QC, a client's rebuilt from the
-// weapons it draws): how many, and the first grab capsule's ends. False: none. (vr_mp_avatars' mp_debugviz line.)
+// (bots4) Player entity `ent`'s volumes drawn last frame or this one (the host's from the QC, a client's rebuilt from
+// the weapons it draws): how many, and the first grab capsule's ends. False: none. (vr_mp_avatars' mp_debugviz line.)
 [[nodiscard]] bool playerShown(int ent, int& count, glm::vec3& a, glm::vec3& b);
 
 } // namespace qvr::disarmviz

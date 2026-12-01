@@ -23,12 +23,12 @@ namespace
 struct Line
 {
     glm::vec3 a, b;
-    float width;
+    float     width;
     glm::vec4 colorA, colorB;
-    bool point;
-    bool additive{false};
-    bool scene{false}; // depth-tested, in the scene's translucent pass (drawInScene)
-    bool over{false};  // of the scene's: not depth-tested (sceneOverLine)
+    bool      point;
+    bool      additive{false};
+    bool      scene{false}; // depth-tested, in the scene's translucent pass (drawInScene)
+    bool      over{false};  // of the scene's: not depth-tested (sceneOverLine)
 };
 
 // splitfix3: one queue a seat (each seat's pass queues its own and draws its own: one for all, seat 2's tile drew seat
@@ -36,7 +36,7 @@ struct Line
 // seat 1's (the frame's setup: a headset's, one seat).
 struct SeatLines
 {
-    za::Vector<Line> queue;
+    za::Vector<Line>        queue;
     za::Vector<gfx::Vertex> surfaces[2]; // scene, xray
 };
 SeatLines seatLines[seat::maxSeats]; // seat-shared: one a seat, indexed by the seat (cleared together once a frame)
@@ -52,7 +52,7 @@ za::Vector<gfx::Vertex> vertices[2];
 
 void quad(za::Vector<gfx::Vertex>& out, const glm::vec3 (&p)[4], const glm::vec4 (&c)[4], const glm::vec2 (&uv)[4])
 {
-    for(int i : {0, 1, 2, 0, 2, 3})
+    for (int i : {0, 1, 2, 0, 2, 3})
     {
         out.pushBack({p[i], uv[i], c[i]});
     }
@@ -117,61 +117,74 @@ namespace
 void drawQueued(const glm::vec3& eye, bool scene, bool over = false)
 {
     const auto& surface = mine().surfaces[!scene];
-    if(!surface.empty() && !over)
+    if (!surface.empty() && !over)
     {
-        gfx::draw(surface, gfx::sceneViewProjection(),
-            {.shade = gfx::Shade::Color, .blend = gfx::Blend::Alpha, .depthTest = scene, .depthWrite = false});
+        gfx::draw(surface,
+                  gfx::sceneViewProjection(),
+                  {.shade = gfx::Shade::Color, .blend = gfx::Blend::Alpha, .depthTest = scene, .depthWrite = false});
     }
     vertices[0].clear();
     vertices[1].clear();
-    for(const Line& l : mine().queue)
+    for (const Line& l : mine().queue)
     {
-        if(l.scene != scene || l.over != over)
+        if (l.scene != scene || l.over != over)
         {
             continue;
         }
         za::Vector<gfx::Vertex>& out = vertices[l.additive];
-        if(l.point)
+        if (l.point)
         {
             // A disc facing the eye.
             const glm::vec3 toEye = glm::normalize(eye - l.a);
-            const glm::vec3 side = glm::normalize(glm::cross(toEye, za::fabs(toEye.z) < 0.99f
-                                                                        ? glm::vec3{0.f, 0.f, 1.f}
-                                                                        : glm::vec3{1.f, 0.f, 0.f}));
+            const glm::vec3 side  = glm::normalize(
+                glm::cross(toEye, za::fabs(toEye.z) < 0.99f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
             const glm::vec3 up = glm::cross(side, toEye);
-            const float r = l.width * 0.5f;
+            const float     r  = l.width * 0.5f;
             quad(out,
-                {l.a - side * r - up * r, l.a + side * r - up * r, l.a + side * r + up * r, l.a - side * r + up * r},
-                {l.colorA, l.colorA, l.colorA, l.colorA}, {{-1.f, -1.f}, {1.f, -1.f}, {1.f, 1.f}, {-1.f, 1.f}});
+                 {l.a - side * r - up * r, l.a + side * r - up * r, l.a + side * r + up * r, l.a - side * r + up * r},
+                 {l.colorA, l.colorA, l.colorA, l.colorA},
+                 {{-1.f, -1.f}, {1.f, -1.f}, {1.f, 1.f}, {-1.f, 1.f}});
             continue;
         }
 
         // A ribbon along the line, turned to face the eye.
-        const glm::vec3 dir = l.b - l.a;
-        glm::vec3 side = glm::cross(dir, eye - (l.a + l.b) * 0.5f);
-        if(glm::length(side) < 1e-4f)
+        const glm::vec3 dir  = l.b - l.a;
+        glm::vec3       side = glm::cross(dir, eye - (l.a + l.b) * 0.5f);
+        if (glm::length(side) < 1e-4f)
         {
             continue;
         }
         side = glm::normalize(side) * (l.width * 0.5f);
-        quad(out, {l.a - side, l.b - side, l.b + side, l.a + side}, {l.colorA, l.colorB, l.colorB, l.colorA},
-            {{0.f, -1.f}, {0.f, -1.f}, {0.f, 1.f}, {0.f, 1.f}});
+        quad(out,
+             {l.a - side, l.b - side, l.b + side, l.a + side},
+             {l.colorA, l.colorB, l.colorB, l.colorA},
+             {{0.f, -1.f}, {0.f, -1.f}, {0.f, 1.f}, {0.f, 1.f}});
     }
 
-    if(vertices[0].empty() && vertices[1].empty())
+    if (vertices[0].empty() && vertices[1].empty())
     {
         return;
     }
     const glm::mat4 viewProjection = gfx::sceneViewProjection();
-    if(!vertices[0].empty())
+    if (!vertices[0].empty())
     {
-        gfx::draw(vertices[0], viewProjection,
-            {.shade = gfx::Shade::SoftEdge, .blend = gfx::Blend::Alpha, .depthTest = scene && !over, .depthWrite = false, .flatModelFov = true}); // (the laser, a gun's arcs)
+        gfx::draw(vertices[0],
+                  viewProjection,
+                  {.shade        = gfx::Shade::SoftEdge,
+                   .blend        = gfx::Blend::Alpha,
+                   .depthTest    = scene && !over,
+                   .depthWrite   = false,
+                   .flatModelFov = true}); // (the laser, a gun's arcs)
     }
-    if(!vertices[1].empty())
+    if (!vertices[1].empty())
     {
-        gfx::draw(vertices[1], viewProjection,
-            {.shade = gfx::Shade::SoftEdge, .blend = gfx::Blend::Premultiplied, .depthTest = scene && !over, .depthWrite = false, .flatModelFov = true});
+        gfx::draw(vertices[1],
+                  viewProjection,
+                  {.shade        = gfx::Shade::SoftEdge,
+                   .blend        = gfx::Blend::Premultiplied,
+                   .depthTest    = scene && !over,
+                   .depthWrite   = false,
+                   .flatModelFov = true});
     }
 }
 
@@ -180,7 +193,7 @@ void drawQueued(const glm::vec3& eye, bool scene, bool over = false)
 void drawInEye(const glm::vec3& eye)
 {
     QVR_GPU_PROFILE("lines");
-    if(mine().queue.empty() && mine().surfaces[1].empty())
+    if (mine().queue.empty() && mine().surfaces[1].empty())
     {
         return;
     }
@@ -189,7 +202,7 @@ void drawInEye(const glm::vec3& eye)
 
 void drawInScene()
 {
-    if(mine().queue.empty() && mine().surfaces[0].empty())
+    if (mine().queue.empty() && mine().surfaces[0].empty())
     {
         return;
     }
@@ -202,7 +215,7 @@ void drawInScene()
 
 void clear()
 {
-    for(SeatLines& l : seatLines)
+    for (SeatLines& l : seatLines)
     {
         l.queue.clear();
         l.surfaces[0].clear();

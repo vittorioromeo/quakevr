@@ -10,6 +10,8 @@
 
 // Each gun's load point moved (model units of the gun: +x forward, +y left, +z up): the shotgun's port, the magazine
 // guns' wells (the lava nailguns' and the plasma gun's with theirs). vr_reload_show_ports draws them and their ranges.
+// A table, laid out by hand: not clang-formatted, to the end of the file (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
+// clang-format off
 QVR_WEAPON_VALUE(vr_reload_port_shot_x, 1, ReloadPortX)
 QVR_WEAPON_VALUE(vr_reload_port_shot_y, 1, ReloadPortY)
 QVR_WEAPON_VALUE(vr_reload_port_shot_z, 1, ReloadPortZ)

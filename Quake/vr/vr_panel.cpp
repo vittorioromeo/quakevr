@@ -90,7 +90,6 @@
 #include "vr_api_render.h"
 
 
-
 using namespace qvr;
 
 namespace
@@ -100,7 +99,7 @@ constexpr glm::vec4 wholeCanvas{0.f, 0.f, 1.f, 1.f};
 constexpr glm::vec4 noMask{0.f, 0.f, 0.f, 0.f};
 
 gfx::RenderTarget canvas;
-bool drawingToCanvas = false;
+bool              drawingToCanvas = false;
 
 // The headset's eye images: their pixels per unit of tangent up the view (their projection's), from the last eye
 // rendered; 0 before one was. What the canvas is sized for (vr_menu_resolution).
@@ -110,10 +109,13 @@ float eyePixelsPerTan = 0.f;
 struct PanelScratch
 {
     za::Vector<gfx::Vertex> vertices;
-    auto members() { return qvr::mem::list(vertices); }
+    auto                    members()
+    {
+        return qvr::mem::list(vertices);
+    }
 };
 mem::Scratch<PanelScratch> scratch{"panel"};
-bool stereoThisFrame = false;
+bool                       stereoThisFrame = false;
 
 bool panelWasVisible = false;
 bool panelWasForGame = false; // seat-shared: the headset's panel, as panelWasVisible; shown for the game (shownForGame)
@@ -124,7 +126,7 @@ double panelInEyesTime = -1.0; // when the panel was last shown in the eyes
 // placed: in front of the head, its yaw frozen when it appears, turning with the player.
 struct MenuPlacement
 {
-    bool placed{false};
+    bool      placed{false};
     glm::vec3 offset{0.f};
     glm::vec3 right{0.f, -1.f, 0.f};
     glm::vec3 up{0.f, 0.f, 1.f};
@@ -134,12 +136,12 @@ struct MenuPlacement
 // the 2D layer's own; the others their own, drawn after it: VR_End2D). The current menu's: curPanel().
 struct MenuPanel
 {
-    MenuPlacement placement;
-    float yawOffset{0.f}; // in front of the head: its yaw in the play space, frozen when it appears
-    gfx::RenderTarget own;      // (the panels after the first)
+    MenuPlacement     placement;
+    float             yawOffset{0.f}; // in front of the head: its yaw in the play space, frozen when it appears
+    gfx::RenderTarget own;            // (the panels after the first)
     // Where it was last (vr_menu_panel_remember), from the first panel: its middle and axes along the first's right, up
     // and facing (away from the viewer).
-    bool remembered{false};
+    bool      remembered{false};
     glm::vec3 centre{0.f}, right{0.f}, up{0.f};
 };
 MenuPanel menuPanels[menu::instanceSlots];
@@ -158,9 +160,9 @@ MenuPanel menuPanels[menu::instanceSlots];
 const gfx::RenderTarget* drawTarget = &canvas;
 
 // The in-game HUD panel follows the head, smoothly.
-bool hudAnglesValid = false;
+bool      hudAnglesValid = false;
 glm::vec2 hudAngles{0.f}; // pitch, yaw
-double hudAnglesTime = 0.0;
+double    hudAnglesTime = 0.0;
 
 // Crosshair setting, while the 2D pass draws into the canvas without it.
 float savedCrosshair = 0.f;
@@ -182,10 +184,12 @@ bool windowHudPending = false;
 // otherwise blend in the texels just inside it, a faint outline of the status bar in front of the
 // head. The canvas holds colours already multiplied by their alpha (2D was drawn over transparent
 // black). `target`: the canvas drawn (a menu's: menuCanvas).
-void drawCanvas(const glm::mat4& mvp, const glm::vec4& uvRect = wholeCanvas, const glm::vec4& mask = noMask,
-    const gfx::RenderTarget& target = canvas)
+void drawCanvas(const glm::mat4&         mvp,
+                const glm::vec4&         uvRect = wholeCanvas,
+                const glm::vec4&         mask   = noMask,
+                const gfx::RenderTarget& target = canvas)
 {
-    if(!target.tex)
+    if (!target.tex)
     {
         return;
     }
@@ -195,38 +199,40 @@ void drawCanvas(const glm::mat4& mvp, const glm::vec4& uvRect = wholeCanvas, con
 
     const glm::vec2 uv0{uvRect.x, uvRect.y};
     const glm::vec2 uv1{uvRect.z, uvRect.w};
-    const auto rect = [&](float x0, float y0, float x1, float y1) {
-        if(x1 <= x0 || y1 <= y0)
+    const auto      rect = [&](float x0, float y0, float x1, float y1)
+    {
+        if (x1 <= x0 || y1 <= y0)
         {
             return;
         }
-        for(const glm::vec2 c : {glm::vec2{x0, y0}, {x1, y0}, {x1, y1}, {x0, y0}, {x1, y1}, {x0, y1}})
+        for (const glm::vec2 c : {glm::vec2{x0, y0}, {x1, y0}, {x1, y1}, {x0, y0}, {x1, y1}, {x0, y1}})
         {
             vertices.pushBack({{c.x, c.y, 0.f}, glm::mix(uv0, uv1, c)});
         }
     };
 
-    if(mask.z <= mask.x)
+    if (mask.z <= mask.x)
     {
         rect(0.f, 0.f, 1.f, 1.f);
     }
     else
     {
         // The quad around the mask's hole (in the quad's coordinates), a texel wider all round.
-        const glm::vec2 m0 = (glm::vec2{mask.x, mask.y} - uv0) / (uv1 - uv0);
-        const glm::vec2 m1 = (glm::vec2{mask.z, mask.w} - uv0) / (uv1 - uv0);
+        const glm::vec2 m0    = (glm::vec2{mask.x, mask.y} - uv0) / (uv1 - uv0);
+        const glm::vec2 m1    = (glm::vec2{mask.z, mask.w} - uv0) / (uv1 - uv0);
         const glm::vec2 texel = glm::abs(1.f / (glm::vec2{target.width, target.height} * (uv1 - uv0)));
-        const glm::vec2 lo = glm::clamp(glm::min(m0, m1) - texel, 0.f, 1.f);
-        const glm::vec2 hi = glm::clamp(glm::max(m0, m1) + texel, 0.f, 1.f);
+        const glm::vec2 lo    = glm::clamp(glm::min(m0, m1) - texel, 0.f, 1.f);
+        const glm::vec2 hi    = glm::clamp(glm::max(m0, m1) + texel, 0.f, 1.f);
         rect(0.f, 0.f, 1.f, lo.y);
         rect(0.f, hi.y, 1.f, 1.f);
         rect(0.f, lo.y, lo.x, hi.y);
         rect(hi.x, lo.y, 1.f, hi.y);
     }
 
-    gfx::draw(vertices, mvp,
-        {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Premultiplied, .depthTest = false, .depthWrite = false},
-        target.tex);
+    gfx::draw(vertices,
+              mvp,
+              {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Premultiplied, .depthTest = false, .depthWrite = false},
+              target.tex);
 }
 
 [[nodiscard]] bool panelVisible()
@@ -247,17 +253,23 @@ void drawCanvas(const glm::mat4& mvp, const glm::vec4& uvRect = wholeCanvas, con
 
 // The canvas on a panel vr_menu_distance in front of the head, the way `angles` look, `height`
 // units high (as wide as `target`'s shape): its corner (0, 0) and the axes spanning it.
-void facingQuad(const hands::State& s, const glm::vec3& angles, float height, glm::vec3& corner, glm::vec3& xAxis,
-    glm::vec3& yAxis, const gfx::RenderTarget& target = canvas)
+void facingQuad(const hands::State&      s,
+                const glm::vec3&         angles,
+                float                    height,
+                glm::vec3&               corner,
+                glm::vec3&               xAxis,
+                glm::vec3&               yAxis,
+                const gfx::RenderTarget& target = canvas)
 {
     glm::vec3 fwd, right, up;
     hands::angleVectors(angles, fwd, right, up);
 
-    const float width = height * static_cast<float>(target.width) / static_cast<float>(target.height > 0 ? target.height : 1);
+    const float     width  = height * static_cast<float>(target.width) /
+                             static_cast<float>(target.height > 0 ? target.height : 1);
     const glm::vec3 centre = s.head + fwd * vr_menu_distance.value;
-    corner = centre - right * (width * 0.5f) - up * (height * 0.5f);
-    xAxis = right * width;
-    yAxis = up * height;
+    corner                 = centre - right * (width * 0.5f) - up * (height * 0.5f);
+    xAxis                  = right * width;
+    yAxis                  = up * height;
 }
 
 // The canvas on that panel (`mask` as drawCanvas's): the menus' and the in-game HUD's.
@@ -288,23 +300,23 @@ void drawFacing(const hands::State& s, const glm::vec3& angles, float height, co
 // Panel `instance`'s quad: where a hand put it, else in front of the head.
 void menuPanelQuad(const hands::State& s, int instance, glm::vec3& corner, glm::vec3& xAxis, glm::vec3& yAxis)
 {
-    const float height = panelHeight();
+    const float          height    = panelHeight();
     const MenuPlacement& placement = menuPanels[instance].placement;
     const gfx::RenderTarget& target = menuCanvas(instance).tex ? menuCanvas(instance) : canvas; // (its shape: the canvas's)
-    if(!placement.placed || (instance == 0 && shownForGame()))
+    if (!placement.placed || (instance == 0 && shownForGame()))
     {
-        facingQuad(s, {0.f, menuPanels[instance].yawOffset + hands::playSpaceYaw(), 0.f}, height, corner, xAxis, yAxis,
-            target);
+        facingQuad(s, {0.f, menuPanels[instance].yawOffset + hands::playSpaceYaw(), 0.f}, height, corner, xAxis, yAxis, target);
         return;
     }
-    const float turn = hands::playSpaceYaw();
-    const float width = height * static_cast<float>(target.width) / static_cast<float>(target.height > 0 ? target.height : 1);
-    const glm::vec3 right = hands::rotateYaw(placement.right, turn);
-    const glm::vec3 up = hands::rotateYaw(placement.up, turn);
+    const float     turn   = hands::playSpaceYaw();
+    const float     width  = height * static_cast<float>(target.width) /
+                             static_cast<float>(target.height > 0 ? target.height : 1);
+    const glm::vec3 right  = hands::rotateYaw(placement.right, turn);
+    const glm::vec3 up     = hands::rotateYaw(placement.up, turn);
     const glm::vec3 centre = s.playerOrigin + hands::rotateYaw(placement.offset, turn);
-    corner = centre - right * (width * 0.5f) - up * (height * 0.5f);
-    xAxis = right * width;
-    yAxis = up * height;
+    corner                 = centre - right * (width * 0.5f) - up * (height * 0.5f);
+    xAxis                  = right * width;
+    yAxis                  = up * height;
 }
 
 // The status bar's rectangle in the canvas (u0, v0, u1, v1; v up), and how many of its 48
@@ -312,7 +324,7 @@ void menuPanelQuad(const hands::State& s, int instance, glm::vec3& corner, glm::
 struct SbarRect
 {
     glm::vec4 uv{0.f};
-    float rows{0.f};
+    float     rows{0.f};
 };
 
 [[nodiscard]] SbarRect sbarRect()
@@ -320,22 +332,24 @@ struct SbarRect
     // As SCR_CalcRefdef's sb_lines, which is also 0 for a translucent status bar (it is drawn
     // all the same, only not given its own screen lines).
     SbarRect r;
-    if(!handSbar() || cl.intermission || scr_viewsize.value >= 120.f)
+    if (!handSbar() || cl.intermission || scr_viewsize.value >= 120.f)
     {
         return r;
     }
     r.rows = scr_viewsize.value >= 110.f ? 24.f : 48.f;
 
     // Placed as the canvas's classic status bar was (SCR_DrawSbar).
-    drawtransform_t t;
+    drawtransform_t  t;
     const hudstyle_t style = hudstyle;
-    hudstyle = HUD_CLASSIC;
+    hudstyle               = HUD_CLASSIC;
     Draw_GetCanvasTransform(CANVAS_SBAR, &t);
     hudstyle = style;
 
     const auto toUv = [](float ndc) { return (ndc + 1.f) * 0.5f; };
-    r.uv = {toUv(t.offset[0]), toUv(48.f * t.scale[1] + t.offset[1]), toUv(320.f * t.scale[0] + t.offset[0]),
-        toUv((48.f - r.rows) * t.scale[1] + t.offset[1])};
+    r.uv            = {toUv(t.offset[0]),
+                       toUv(48.f * t.scale[1] + t.offset[1]),
+                       toUv(320.f * t.scale[0] + t.offset[0]),
+                       toUv((48.f - r.rows) * t.scale[1] + t.offset[1])};
     return r;
 }
 
@@ -344,12 +358,12 @@ struct SbarRect
 void drawSbar(const hands::State& s, const SbarRect& r)
 {
     const float scale = vr_hud_scale.value;
-    glm::mat4 m{1.f};
+    glm::mat4   m{1.f};
 
-    if(static_cast<int>(vr_sbar_mode.value) == 0) // main hand
+    if (static_cast<int>(vr_sbar_mode.value) == 0) // main hand
     {
         const glm::vec3& rot = s.rot[HAND_MAIN];
-        glm::vec3 fwd, right, up;
+        glm::vec3        fwd, right, up;
         hands::angleVectors(rot, fwd, right, up);
 
         m = glm::translate(m, s.pos[HAND_MAIN] - right * 5.f);
@@ -363,9 +377,9 @@ void drawSbar(const hands::State& s, const SbarRect& r)
         hands::angleVectors(s.rot[HAND_OFF], fwd, right, up);
 
         glm::quat q = glm::quatLookAt(fwd, up);
-        q = glm::rotate(q, vr_sbar_offset_pitch.value, glm::vec3{1.f, 0.f, 0.f});
-        q = glm::rotate(q, vr_sbar_offset_yaw.value, glm::vec3{0.f, 1.f, 0.f});
-        q = glm::rotate(q, vr_sbar_offset_roll.value, glm::vec3{0.f, 0.f, 1.f});
+        q           = glm::rotate(q, vr_sbar_offset_pitch.value, glm::vec3{1.f, 0.f, 0.f});
+        q           = glm::rotate(q, vr_sbar_offset_yaw.value, glm::vec3{0.f, 1.f, 0.f});
+        q           = glm::rotate(q, vr_sbar_offset_roll.value, glm::vec3{0.f, 0.f, 1.f});
 
         m = glm::translate(m, s.pos[HAND_OFF]);
         m = m * glm::mat4_cast(glm::normalize(q));
@@ -375,8 +389,8 @@ void drawSbar(const hands::State& s, const SbarRect& r)
 
     // Rows 48 - rows .. 48 of the status bar are drawn; the quad's v goes up the canvas.
     const glm::vec3 origin = m * glm::vec4{0.f, 48.f, 0.f, 1.f};
-    const glm::vec3 xAxis = m * glm::vec4{320.f, 0.f, 0.f, 0.f};
-    const glm::vec3 yAxis = m * glm::vec4{0.f, -r.rows, 0.f, 0.f};
+    const glm::vec3 xAxis  = m * glm::vec4{320.f, 0.f, 0.f, 0.f};
+    const glm::vec3 yAxis  = m * glm::vec4{0.f, -r.rows, 0.f, 0.f};
     drawCanvas(gfx::sceneViewProjection() * quad(origin, xAxis, yAxis), r.uv);
 }
 
@@ -384,19 +398,19 @@ void drawSbar(const hands::State& s, const SbarRect& r)
 void drawHud(const hands::State& s, const glm::vec4& mask)
 {
     const glm::vec2 head{s.headAngles.x, s.headAngles.y};
-    const float dt = static_cast<float>(CLAMP(0.0, realtime - hudAnglesTime, 0.1));
-    hudAnglesTime = realtime;
+    const float     dt = static_cast<float>(CLAMP(0.0, realtime - hudAnglesTime, 0.1));
+    hudAnglesTime      = realtime;
 
-    if(!hudAnglesValid)
+    if (!hudAnglesValid)
     {
-        hudAngles = head;
+        hudAngles      = head;
         hudAnglesValid = true;
     }
     else
     {
         // (vr_view_text_smooth: as the view messages; 0.1 s fixed before 2026-10-23.)
         const float tau = za::max(vr_view_text_smooth.value, 0.f);
-        const float t = tau > 0.f ? 1.f - za::exp(-dt / tau) : 1.f;
+        const float t   = tau > 0.f ? 1.f - za::exp(-dt / tau) : 1.f;
         hudAngles.x += (head.x - hudAngles.x) * t;
         hudAngles.y += za::remainder(head.y - hudAngles.y, 360.f) * t;
     }
@@ -424,30 +438,34 @@ CenterPanel centerPanel;
 void drawCenterPanel(const hands::State& s)
 {
     const visor::HeadsetCenter look = visor::headsetCenter();
-    if(!centerPanelOn() || !look.shown || look.size.x <= 0.f || look.size.y <= 0.f)
+    if (!centerPanelOn() || !look.shown || look.size.x <= 0.f || look.size.y <= 0.f)
     {
         return;
     }
     const float menuUnit = vr_menu_scale.value;
-    const float unit = menuUnit * za::clamp(vr_center_panel_scale.value, 0.25f, 8.f); // (grown about its top middle)
+    const float unit   = menuUnit * za::clamp(vr_center_panel_scale.value, 0.25f, 8.f); // (grown about its top middle)
     const float height = 200.f * menuUnit;
-    glm::vec3 corner, xAxis, yAxis;
+    glm::vec3   corner, xAxis, yAxis;
     facingQuad(s, {hudAngles.x, hudAngles.y, 0.f}, height, corner, xAxis, yAxis);
     const glm::vec3 right = glm::normalize(xAxis), up = glm::normalize(yAxis);
     const glm::vec3 middle = corner + xAxis * 0.5f + yAxis * 0.5f;
     // Quake's centre print: its first line at 70 of the screen's 200 rows (48 with more than 4 lines), a margin above it.
-    const glm::vec2 text = look.contentsSize;
-    const float top = (text.y > 4.f * 10.f + 12.f ? 48.f : 70.f) - 5.f;
-    const glm::vec3 textTopLeft = middle - right * (text.x * 0.5f * unit) + up * ((100.f - top) * menuUnit);
-    const glm::vec3 topLeft = textTopLeft - right * (look.contentsAt.x * unit) + up * (look.contentsAt.y * unit);
-    const glm::vec3 w = right * (look.size.x * unit), h = up * (look.size.y * unit);
-    const glm::vec3 lowLeft = topLeft - h;
-    const glm::vec4 tint{1.f}; // (its fades are in it: the composite's)
-    const gfx::Vertex v[4] = {{lowLeft, {0.f, 0.f}, tint}, {lowLeft + w, {1.f, 0.f}, tint}, {lowLeft + w + h, {1.f, 1.f}, tint},
-        {lowLeft + h, {0.f, 1.f}, tint}};
+    const glm::vec2   text        = look.contentsSize;
+    const float       top         = (text.y > 4.f * 10.f + 12.f ? 48.f : 70.f) - 5.f;
+    const glm::vec3   textTopLeft = middle - right * (text.x * 0.5f * unit) + up * ((100.f - top) * menuUnit);
+    const glm::vec3   topLeft     = textTopLeft - right * (look.contentsAt.x * unit) + up * (look.contentsAt.y * unit);
+    const glm::vec3   w = right * (look.size.x * unit), h = up * (look.size.y * unit);
+    const glm::vec3   lowLeft = topLeft - h;
+    const glm::vec4   tint{1.f}; // (its fades are in it: the composite's)
+    const gfx::Vertex v[4]    = {{lowLeft, {0.f, 0.f}, tint},
+                                 {lowLeft + w, {1.f, 0.f}, tint},
+                                 {lowLeft + w + h, {1.f, 1.f}, tint},
+                                 {lowLeft + h, {0.f, 1.f}, tint}};
     const gfx::Vertex tris[6] = {v[0], v[1], v[2], v[0], v[2], v[3]};
-    gfx::draw(tris, gfx::sceneViewProjection(),
-        {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Premultiplied, .depthTest = false, .depthWrite = false}, look.texture);
+    gfx::draw(tris,
+              gfx::sceneViewProjection(),
+              {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Premultiplied, .depthTest = false, .depthWrite = false},
+              look.texture);
     centerPanel.draws++;
 }
 
@@ -460,8 +478,8 @@ void drawCenterPanel(const hands::State& s)
 [[nodiscard]] glm::ivec2 canvasPixels()
 {
     const glm::ivec2 window{vid.width, vid.height};
-    const float resolution = CLAMP(0.f, vr_menu_resolution.value, 3.f);
-    if(resolution <= 0.f || !stereoThisFrame || eyePixelsPerTan <= 0.f || window.x <= 0 || window.y <= 0)
+    const float      resolution = CLAMP(0.f, vr_menu_resolution.value, 3.f);
+    if (resolution <= 0.f || !stereoThisFrame || eyePixelsPerTan <= 0.f || window.x <= 0 || window.y <= 0)
     {
         return window;
     }
@@ -470,9 +488,9 @@ void drawCenterPanel(const hands::State& s)
 
     // Whole steps of 64 rows (a slider dragged doesn't make it again each frame), at most 4096 across (about 50 MB with its mipmaps).
     constexpr float maxSide = 4096.f;
-    const float aspect = static_cast<float>(window.x) / static_cast<float>(window.y);
-    float h = za::fmin(za::ceil(za::fmax(pixels, 64.f) / 64.f) * 64.f, maxSide);
-    h = za::fmin(h, za::floor(maxSide / aspect));
+    const float     aspect  = static_cast<float>(window.x) / static_cast<float>(window.y);
+    float           h       = za::fmin(za::ceil(za::fmax(pixels, 64.f) / 64.f) * 64.f, maxSide);
+    h                       = za::fmin(h, za::floor(maxSide / aspect));
     return {static_cast<int>(za::lround(h * aspect)), static_cast<int>(h)};
 }
 
@@ -482,17 +500,17 @@ void drawCenterPanel(const hands::State& s)
 void copyToRuntimePanel()
 {
     Backend* be = backend();
-    if(!be)
+    if (!be)
     {
         return;
     }
     const unsigned image = be->acquirePanelImage(canvas.width, canvas.height);
-    if(image)
+    if (image)
     {
         gfx::copy(canvas, image);
         be->releasePanelImage();
     }
-    if(be->frameActive())
+    if (be->frameActive())
     {
         be->endFrame(false);
     }
@@ -508,20 +526,20 @@ namespace
 
 // vr_intermission_test (Debug > Tests): the player put in the level's exit (vr_goto_exit), then the end-of-level stats
 // (the intermission's overlay, drawn into the canvas) checked shown in the headset: the canvas's panel drawn in the
-// eyes, in front of the head. In flat, the overlay's conditions (gl_screen.c's SCR_UpdateScreen). `finale` (an episode's
-// last level: e1m7): then jump pressed until the episode's end text (cl.intermission 2), checked the same. Its verdict
-// line: "intermission_test: N passed, M failed".
+// eyes, in front of the head. In flat, the overlay's conditions (gl_screen.c's SCR_UpdateScreen). `finale` (an
+// episode's last level: e1m7): then jump pressed until the episode's end text (cl.intermission 2), checked the same.
+// Its verdict line: "intermission_test: N passed, M failed".
 constexpr const char* intermissionTestName = "intermission_test";
 constexpr int intermissionTestSettle = 20; // frames of the intermission before the checks (the panel placed and drawn)
 constexpr int intermissionTestGiveUp = 1200; // (the finale: the stats' 5 s before a press goes on)
 
 struct IntermissionTest
 {
-    int step{-1}; // 0: waiting for the intermission; 1: settling, then the checks; 2: pressing for the finale; -1: off
-    int stage{1}; // the intermission checked: 1 the end of level's stats, 2 the episode's end text
+    int  step{-1}; // 0: waiting for the intermission; 1: settling, then the checks; 2: pressing for the finale; -1: off
+    int  stage{1}; // the intermission checked: 1 the end of level's stats, 2 the episode's end text
     bool finale{false};
-    int frames{0};
-    int settled{0};
+    int  frames{0};
+    int  settled{0};
     testkit::Tally tally;
 };
 IntermissionTest intermissionTest; // seat-shared (the headset's)
@@ -534,105 +552,125 @@ void intermissionTestEnd()
 
 void intermissionTest_f()
 {
-    if(!sv.active || cls.state != ca_connected)
+    if (!sv.active || cls.state != ca_connected)
     {
         Con_Printf("%s: FAIL no game running (map e1m1 first)\n", intermissionTestName);
         intermissionTest = IntermissionTest{};
         intermissionTestEnd();
         return;
     }
-    intermissionTest = IntermissionTest{};
+    intermissionTest      = IntermissionTest{};
     intermissionTest.step = 0;
-    bool unplaced = false;
-    bool walk = false;
-    for(int i = 1; i < Cmd_Argc(); i++)
+    bool unplaced         = false;
+    bool walk             = false;
+    for (int i = 1; i < Cmd_Argc(); i++)
     {
-        unplaced = unplaced || !q_strcasecmp(Cmd_Argv(i), "unplaced");
-        walk = walk || !q_strcasecmp(Cmd_Argv(i), "walk");
+        unplaced                = unplaced || !q_strcasecmp(Cmd_Argv(i), "unplaced");
+        walk                    = walk || !q_strcasecmp(Cmd_Argv(i), "walk");
         intermissionTest.finale = intermissionTest.finale || !q_strcasecmp(Cmd_Argv(i), "finale");
     }
-    const hands::State& s = hands::current();
-    const bool placeBehind = VR_IsActive() && s.valid && !unplaced;
-    if(placeBehind)
+    const hands::State& s           = hands::current();
+    const bool          placeBehind = VR_IsActive() && s.valid && !unplaced;
+    if (placeBehind)
     {
         // The menu's panel left behind the player (a hand moved it, or New Panel kept it, before the menu closed): his
         // note's case. Kept in the play space as placeInstance keeps it.
         glm::vec3 fwd, right, up;
         hands::angleVectors({0.f, s.headAngles.y, 0.f}, fwd, right, up);
-        const float turn = hands::playSpaceYaw();
-        menuPanels[0].placement = {true, hands::rotateYaw(s.head - fwd * vr_menu_distance.value - s.playerOrigin, -turn),
-            hands::rotateYaw(right, -turn), hands::rotateYaw(up, -turn)};
+        const float turn        = hands::playSpaceYaw();
+        menuPanels[0].placement = {true,
+                                   hands::rotateYaw(s.head - fwd * vr_menu_distance.value - s.playerOrigin, -turn),
+                                   hands::rotateYaw(right, -turn),
+                                   hands::rotateYaw(up, -turn)};
     }
     Cbuf_AddText(walk ? "+forward\n" : "vr_goto_exit\n");
-    Con_Printf("%s: started (%s%s%s)\n", intermissionTestName, VR_IsActive() ? "headset" : "flat",
-        placeBehind ? ", the menu's panel left behind the player" : "", walk ? ", walking ahead into the exit" : "");
+    Con_Printf("%s: started (%s%s%s)\n",
+               intermissionTestName,
+               VR_IsActive() ? "headset" : "flat",
+               placeBehind ? ", the menu's panel left behind the player" : "",
+               walk ? ", walking ahead into the exit" : "");
 }
 
 void intermissionTestFrame()
 {
     IntermissionTest& t = intermissionTest;
-    if(t.step < 0)
+    if (t.step < 0)
     {
         return;
     }
-    if(++t.frames > intermissionTestGiveUp)
+    if (++t.frames > intermissionTestGiveUp)
     {
         t.tally.check(false, intermissionTestName, va("step %d: timed out (intermission %d)", t.step, cl.intermission));
         intermissionTestEnd();
         return;
     }
-    if(t.step == 0)
+    if (t.step == 0)
     {
-        if(cl.intermission)
+        if (cl.intermission)
         {
             Cbuf_AddText("-forward\n"); // (walk's)
             t.step = 1;
         }
         return;
     }
-    if(t.step == 2)
+    if (t.step == 2)
     {
-        if(cl.intermission == 2)
+        if (cl.intermission == 2)
         {
             Cbuf_AddText("-jump\n");
-            t.step = 1;
+            t.step    = 1;
             t.settled = 0;
             return;
         }
         Cbuf_AddText(t.frames % 8 < 4 ? "+jump\n" : "-jump\n"); // (a press: the stats' 5 s first)
         return;
     }
-    if(++t.settled < intermissionTestSettle)
+    if (++t.settled < intermissionTestSettle)
     {
         return;
     }
     testkit::Tally& tally = t.tally;
-    const char* name = intermissionTestName;
-    tally.check(cl.intermission == t.stage, name,
-        va("%s (cl.intermission %d)", t.stage == 1 ? "the end of level's stats" : "the episode's end text", cl.intermission));
+    const char*     name  = intermissionTestName;
+    tally.check(cl.intermission == t.stage,
+                name,
+                va("%s (cl.intermission %d)",
+                   t.stage == 1 ? "the end of level's stats" : "the episode's end text",
+                   cl.intermission));
     tally.check(key_dest == key_game, name, va("the game's keys (key_dest %d): gl_screen.c draws the overlay", key_dest));
     tally.check(!scr_drawloading && !con_forcedup, name, "no loading plaque nor forced console over it");
-    if(VR_IsActive())
+    if (VR_IsActive())
     {
         const hands::State& s = hands::current();
         tally.check(panelVisible(), name, "the canvas shown as a panel (panelVisible)");
-        tally.check(realtime - panelInEyesTime < 0.25, name,
-            va("the panel drawn in the eyes (last %.2f s ago)", realtime - panelInEyesTime));
+        tally.check(realtime - panelInEyesTime < 0.25,
+                    name,
+                    va("the panel drawn in the eyes (last %.2f s ago)", realtime - panelInEyesTime));
         glm::vec3 corner, xAxis, yAxis;
         menuPanelQuad(s, 0, corner, xAxis, yAxis);
         const glm::vec3 centre = corner + (xAxis + yAxis) * 0.5f;
-        glm::vec3 fwd, right, up;
+        glm::vec3       fwd, right, up;
         hands::angleVectors(s.headAngles, fwd, right, up);
-        const glm::vec3 to = glm::normalize(centre - s.head);
-        const float angle = glm::degrees(za::acos(za::clamp(glm::dot(to, fwd), -1.f, 1.f)));
-        Con_Printf("%s: head %.0f %.0f %.0f angles %.1f %.1f, panel centre %.0f %.0f %.0f (%.1f deg off the view), "
-                   "yaw offset %.1f, play-space yaw %.1f\n",
-            name, s.head.x, s.head.y, s.head.z, s.headAngles.x, s.headAngles.y, centre.x, centre.y, centre.z, angle,
-            menuPanels[0].yawOffset, hands::playSpaceYaw());
+        const glm::vec3 to    = glm::normalize(centre - s.head);
+        const float     angle = glm::degrees(za::acos(za::clamp(glm::dot(to, fwd), -1.f, 1.f)));
+        Con_Printf(
+            "%s: head %.0f %.0f %.0f angles %.1f %.1f, panel centre %.0f %.0f %.0f (%.1f deg off the view), "
+            "yaw offset %.1f, play-space yaw %.1f\n",
+            name,
+            s.head.x,
+            s.head.y,
+            s.head.z,
+            s.headAngles.x,
+            s.headAngles.y,
+            centre.x,
+            centre.y,
+            centre.z,
+            angle,
+            menuPanels[0].yawOffset,
+            hands::playSpaceYaw());
         // (Its yaw: the panel stays level at the head's height, so a pitched head is off by its pitch.)
         const float yawOff = za::fabs(za::remainder(glm::degrees(za::atan2(to.y, to.x)) - s.headAngles.y, 360.f));
         tally.check(yawOff < 10.f, name, va("the panel in front of the head (%.1f degrees off its yaw)", yawOff));
-        if(t.stage == 2)
+        if (t.stage == 2)
         {
             tally.check(!VR_CenterPrintOnWrist(), name, "the episode's end text on the panel, not in the wrist's hologram");
         }
@@ -641,10 +679,10 @@ void intermissionTestFrame()
     {
         tally.check(!VR_LoadingPlaque(), name, "flat: no level change waiting (the overlay drawn in the window)");
     }
-    if(t.finale && t.stage == 1)
+    if (t.finale && t.stage == 1)
     {
         t.stage = 2;
-        t.step = 2;
+        t.step  = 2;
         return;
     }
     intermissionTestEnd();
@@ -671,40 +709,40 @@ void drawInEye(const hands::State& s, bool headText)
 {
     QVR_GPU_PROFILE("hud panel");
     const bool visible = panelVisible();
-    if(visible && !panelWasVisible)
+    if (visible && !panelWasVisible)
     {
-        for(MenuPanel& p : menuPanels) // (opened again: in front of the head, unless a hand or New Panel placed it)
+        for (MenuPanel& p : menuPanels) // (opened again: in front of the head, unless a hand or New Panel placed it)
         {
-            if(!p.placement.placed)
+            if (!p.placement.placed)
             {
                 p.yawOffset = s.headAngles.y - hands::playSpaceYaw();
             }
         }
     }
     const bool forGame = visible && shownForGame();
-    if(forGame && !panelWasForGame && menuPanels[0].placement.placed)
+    if (forGame && !panelWasForGame && menuPanels[0].placement.placed)
     {
         menuPanels[0].yawOffset = s.headAngles.y - hands::playSpaceYaw(); // (in front of the head, not where it was put)
     }
     panelWasVisible = visible;
     panelWasForGame = forGame;
 
-    if(!canvas.tex)
+    if (!canvas.tex)
     {
         return;
     }
 
-    if(!visible)
+    if (!visible)
     {
         // In game: the status bar on a hand (unless the wrist gadget shows the HUD: its screen is
         // drawn in the scene, gadget::drawScreen), the rest in front of the head.
         const SbarRect sbar = sbarRect();
         // (Not in the Immersive death view: the hands are where you stand, far from the view: vr_deathview.cpp.)
-        if(!gadget::active() && sbar.rows > 0.f && !deathview::immersive())
+        if (!gadget::active() && sbar.rows > 0.f && !deathview::immersive())
         {
             drawSbar(s, sbar);
         }
-        if(headText)
+        if (headText)
         {
             drawHud(s, sbar.rows > 0.f ? sbar.uv : noMask);
             drawCenterPanel(s);
@@ -720,26 +758,26 @@ void drawInEye(const hands::State& s, bool headText)
 
     // Each menu's panel (the others' while open, drawn this frame: VR_End2D), the farthest first (they overlap where
     // moved so).
-    int order[menu::instanceCount];
+    int   order[menu::instanceCount];
     float distance[menu::instanceCount];
-    int count = 0;
-    for(int i = 0; i < menu::instanceCount; i++)
+    int   count = 0;
+    for (int i = 0; i < menu::instanceCount; i++)
     {
         glm::vec3 corner, xAxis, yAxis;
-        if(i > 0 && (!menu::instanceOpen(i) || !menuPanels[i].own.tex))
+        if (i > 0 && (!menu::instanceOpen(i) || !menuPanels[i].own.tex))
         {
             continue;
         }
         menuPanelQuad(s, i, corner, xAxis, yAxis);
         distance[i] = glm::distance(s.head, corner + (xAxis + yAxis) * 0.5f);
-        int at = count++;
-        for(; at > 0 && distance[order[at - 1]] < distance[i]; at--)
+        int at      = count++;
+        for (; at > 0 && distance[order[at - 1]] < distance[i]; at--)
         {
             order[at] = order[at - 1];
         }
         order[at] = i;
     }
-    for(int k = 0; k < count; k++)
+    for (int k = 0; k < count; k++)
     {
         glm::vec3 corner, xAxis, yAxis;
         menuPanelQuad(s, order[k], corner, xAxis, yAxis);
@@ -747,7 +785,7 @@ void drawInEye(const hands::State& s, bool headText)
     }
     panelInEyesTime = realtime;
     vkeyboard::drawInEye(s); // the floating keyboard under the menu's panel
-    menuui::drawInEye(s); // the laser pointer, over the panel
+    menuui::drawInEye(s);    // the laser pointer, over the panel
 }
 
 bool menuQuad(const hands::State& s, glm::vec3& corner, glm::vec3& xAxis, glm::vec3& yAxis)
@@ -758,7 +796,7 @@ bool menuQuad(const hands::State& s, glm::vec3& corner, glm::vec3& xAxis, glm::v
 bool menuQuad(const hands::State& s, int instance, glm::vec3& corner, glm::vec3& xAxis, glm::vec3& yAxis)
 {
     // Shown in the eyes (not on the runtime's own panel, without a world), and placed.
-    if(instance < 0 || instance >= menu::instanceCount || (instance > 0 && !menu::instanceOpen(instance)) ||
+    if (instance < 0 || instance >= menu::instanceCount || (instance > 0 && !menu::instanceOpen(instance)) ||
         !menuCanvas(instance).tex || !panelWasVisible || !panelVisible() || realtime - panelInEyesTime > 0.25)
     {
         return false;
@@ -777,9 +815,11 @@ namespace
 
 void placeInstance(const hands::State& s, int instance, const glm::vec3& centre, const glm::vec3& right, const glm::vec3& up)
 {
-    const float turn = hands::playSpaceYaw();
-    menuPanels[instance].placement = {true, hands::rotateYaw(centre - s.playerOrigin, -turn), hands::rotateYaw(right, -turn),
-        hands::rotateYaw(up, -turn)};
+    const float turn               = hands::playSpaceYaw();
+    menuPanels[instance].placement = {true,
+                                      hands::rotateYaw(centre - s.playerOrigin, -turn),
+                                      hands::rotateYaw(right, -turn),
+                                      hands::rotateYaw(up, -turn)};
 }
 
 // A panel's middle and unit axes (right, up; facing: away from the viewer).
@@ -801,20 +841,22 @@ struct PanelFrame
 
 void openMenuPanel(int instance)
 {
-    if(instance <= 0 || instance >= menu::instanceCount)
+    if (instance <= 0 || instance >= menu::instanceCount)
     {
         return;
     }
     const hands::State& s = hands::current();
-    MenuPanel& p = menuPanels[instance];
-    p.yawOffset = menuPanels[0].yawOffset;
-    p.placement = menuPanels[0].placement;
+    MenuPanel&          p = menuPanels[instance];
+    p.yawOffset           = menuPanels[0].yawOffset;
+    p.placement           = menuPanels[0].placement;
     // Its own canvas, the first's size, before the first draw (its quad's shape).
-    if(canvas.tex)
+    if (canvas.tex)
     {
         const GLuint bound = GL_BoundDrawFramebuffer();
-        if(!p.own.ensure(canvas.width, canvas.height, gfx::RenderTargetFormat{.mipmaps = canvas.levels > 1, .fboName = "vr canvas"},
-               "panel canvas"))
+        if (!p.own.ensure(canvas.width,
+                          canvas.height,
+                          gfx::RenderTargetFormat{.mipmaps = canvas.levels > 1, .fboName = "vr canvas"},
+                          "panel canvas"))
         {
             Con_Warning("VR: a menu panel's canvas framebuffer is incomplete\n");
         }
@@ -825,9 +867,10 @@ void openMenuPanel(int instance)
     const PanelFrame first = panelFrame(s, 0);
     placeInstance(s, 0, first.centre, first.right, first.up);
 
-    if(p.remembered && vr_menu_panel_remember.value)
+    if (p.remembered && vr_menu_panel_remember.value)
     {
-        const auto from = [&first](const glm::vec3& v) { return first.right * v.x + first.up * v.y + first.facing * v.z; };
+        const auto from = [&first](const glm::vec3& v)
+        { return first.right * v.x + first.up * v.y + first.facing * v.z; };
         placeInstance(s, instance, first.centre + from(p.centre), glm::normalize(from(p.right)), glm::normalize(from(p.up)));
         return;
     }
@@ -836,36 +879,42 @@ void openMenuPanel(int instance)
     // from the head, facing it).
     glm::vec3 corner, xAxis, yAxis;
     menuPanelQuad(s, 0, corner, xAxis, yAxis);
-    glm::vec3 away = first.centre - s.head;
-    away.z = 0.f;
-    const float reach = za::fmax(1.f, glm::length(away));
-    const float turn = glm::degrees(2.f * za::atan2(glm::length(xAxis) * 0.5f * 1.04f, reach)) * (instance == 1 ? -1.f : 1.f);
+    glm::vec3 away        = first.centre - s.head;
+    away.z                = 0.f;
+    const float     reach = za::fmax(1.f, glm::length(away));
+    const float     turn  = glm::degrees(2.f * za::atan2(glm::length(xAxis) * 0.5f * 1.04f, reach)) *
+                            (instance == 1 ? -1.f : 1.f);
     const glm::vec3 pivot{s.head.x, s.head.y, first.centre.z};
     Con_DPrintf("menu panel %d beside the first: turned %.1f degrees round the head (%.0f units away, %.0f wide)\n",
-        instance + 1, turn, reach, glm::length(xAxis));
-    placeInstance(s, instance, pivot + hands::rotateYaw(first.centre - pivot, turn), hands::rotateYaw(first.right, turn),
-        hands::rotateYaw(first.up, turn));
+                instance + 1,
+                turn,
+                reach,
+                glm::length(xAxis));
+    placeInstance(s,
+                  instance,
+                  pivot + hands::rotateYaw(first.centre - pivot, turn),
+                  hands::rotateYaw(first.right, turn),
+                  hands::rotateYaw(first.up, turn));
 }
 
 void closeMenuPanel(int instance)
 {
-    if(instance <= 0 || instance >= menu::instanceCount)
+    if (instance <= 0 || instance >= menu::instanceCount)
     {
         return;
     }
-    MenuPanel& p = menuPanels[instance];
+    MenuPanel&          p = menuPanels[instance];
     const hands::State& s = hands::current();
-    if(s.valid && p.own.tex)
+    if (s.valid && p.own.tex)
     {
         const PanelFrame first = panelFrame(s, 0);
-        const PanelFrame f = panelFrame(s, instance);
-        const auto to = [&first](const glm::vec3& v) {
-            return glm::vec3{glm::dot(v, first.right), glm::dot(v, first.up), glm::dot(v, first.facing)};
-        };
+        const PanelFrame f     = panelFrame(s, instance);
+        const auto       to    = [&first](const glm::vec3& v)
+        { return glm::vec3{glm::dot(v, first.right), glm::dot(v, first.up), glm::dot(v, first.facing)}; };
         p.remembered = true;
-        p.centre = to(f.centre - first.centre);
-        p.right = to(f.right);
-        p.up = to(f.up);
+        p.centre     = to(f.centre - first.centre);
+        p.right      = to(f.right);
+        p.up         = to(f.up);
     }
     p.own.destroy();
 }
@@ -878,7 +927,7 @@ void placeMenu(const hands::State& s, const glm::vec3& centre, const glm::vec3& 
 void unplaceMenu()
 {
     curPanel().placement.placed = false;
-    curPanel().remembered = false;
+    curPanel().remembered       = false;
 }
 
 bool menuPlaced()
@@ -909,26 +958,26 @@ extern "C" void VR_Begin2D()
     // With VR active the 2D layer always goes to the canvas: into the eyes when they were
     // rendered, else onto the runtime's panel (menus before a map, the console, loading).
     drawingToCanvas = stereoThisFrame || vrActive();
-    if(!drawingToCanvas)
+    if (!drawingToCanvas)
     {
         return;
     }
 
-    savedCrosshair = crosshair.value;
+    savedCrosshair  = crosshair.value;
     crosshair.value = 0.f;
 
     const glm::ivec2 size = canvasPixels();
-    const bool own = size.x != vid.width || size.y != vid.height;
+    const bool       own  = size.x != vid.width || size.y != vid.height;
     gfx::beginCanvas(canvas, size.x, size.y, own, -CLAMP(0.f, vr_menu_sharpen.value, 1.f));
 }
 
 extern "C" int VR_CanvasPixels(int* width, int* height)
 {
-    if(!drawingToCanvas || !drawTarget->tex)
+    if (!drawingToCanvas || !drawTarget->tex)
     {
         return 0;
     }
-    *width = drawTarget->width;
+    *width  = drawTarget->width;
     *height = drawTarget->height;
     return 1;
 }
@@ -940,16 +989,18 @@ namespace
 // the eyes next frame, as the canvas (drawInEye).
 void renderMenuPanels()
 {
-    if(!stereoThisFrame || !panelVisible() || key_dest != key_menu || menu::openInstances() < 2)
+    if (!stereoThisFrame || !panelVisible() || key_dest != key_menu || menu::openInstances() < 2)
     {
         return;
     }
     QVR_GPU_PROFILE("menu panels");
-    for(int i = 1; i < menu::instanceCount; i++)
+    for (int i = 1; i < menu::instanceCount; i++)
     {
-        if(menu::instanceOpen(i))
+        if (menu::instanceOpen(i))
         {
-            panel::drawIntoCanvas(menuPanels[i].own, canvas.width, canvas.height, canvas.levels > 1, [i] { menu::drawInstance(i); });
+            panel::drawIntoCanvas(menuPanels[i].own, canvas.width, canvas.height, canvas.levels > 1, [i] {
+                menu::drawInstance(i);
+            });
         }
     }
     M_RefreshBounds(); // (the focused menu's again: its mouse and lists)
@@ -962,23 +1013,23 @@ namespace qvr::panel
 
 void drawIntoCanvas(gfx::RenderTarget& target, int width, int height, bool mipmaps, za::FunctionRef<void()> draw)
 {
-    const gfx::RenderTarget* const was = drawTarget;
-    const bool wasDrawing = drawingToCanvas;
-    drawingToCanvas = true;
-    drawTarget = &target;
+    const gfx::RenderTarget* const was        = drawTarget;
+    const bool                     wasDrawing = drawingToCanvas;
+    drawingToCanvas                           = true;
+    drawTarget                                = &target;
     gfx::beginCanvas(target, width, height, mipmaps, -CLAMP(0.f, vr_menu_sharpen.value, 1.f));
     GL_Set2D();
     draw();
-    Draw_ResetClipping(); // (and flushed)
+    Draw_ResetClipping();    // (and flushed)
     drawingToCanvas = false; // (before: endCanvas puts the usual blend back)
-    drawTarget = was;
+    drawTarget      = was;
     gfx::endCanvas();
     drawingToCanvas = wasDrawing;
 }
 
 void centerShow(const char* text, float alpha)
 {
-    if(!centerPanelOn() || !text || !text[0])
+    if (!centerPanelOn() || !text || !text[0])
     {
         return;
     }
@@ -988,10 +1039,16 @@ void centerShow(const char* text, float alpha)
 
 void centerStatus()
 {
-    const CenterPanel& c = centerPanel;
+    const CenterPanel&       c     = centerPanel;
     const gadget::VisorImage image = gadget::visorImage(gadget::VisorCenter);
-    Con_Printf("center panel: %s, claimed %d (frame %d), image %.0fx%.0f %s, %d draws\n", centerPanelOn() ? "on" : "off",
-        c.claimed, host_framecount, image.size.x, image.size.y, image.shown ? "shown" : "not shown", c.draws);
+    Con_Printf("center panel: %s, claimed %d (frame %d), image %.0fx%.0f %s, %d draws\n",
+               centerPanelOn() ? "on" : "off",
+               c.claimed,
+               host_framecount,
+               image.size.x,
+               image.size.y,
+               image.shown ? "shown" : "not shown",
+               c.draws);
     visor::headsetCenterStatus();
 }
 
@@ -1001,7 +1058,7 @@ void centerStatus()
 // nor the options menu's preview, which draws on the canvas).
 extern "C" int VR_CenterPrintInView(const char* text, float alpha)
 {
-    if(!text || cl.intermission || !centerPanelOn())
+    if (!text || cl.intermission || !centerPanelOn())
     {
         return 0;
     }
@@ -1011,7 +1068,7 @@ extern "C" int VR_CenterPrintInView(const char* text, float alpha)
 
 extern "C" int VR_SbarInCanvas()
 {
-    if(!drawingToCanvas)
+    if (!drawingToCanvas)
     {
         return 1;
     }
@@ -1030,16 +1087,16 @@ extern "C" void VR_FlatSeatPanels(void)
 
 extern "C" void VR_End2D(void (*windowHud)())
 {
-    if(!drawingToCanvas)
+    if (!drawingToCanvas)
     {
-        text3d::renderScreens(); // world-board images also belong to the ordinary flat-screen view
-        worldui::render();       // the maps' menu panels' images (vr_worldui.cpp)
-        if(SCR_SeatsDrawn() <= 1) // (seats in tiles: each seat's in its pass, VR_VisorSeatPanels and VR_FlatSeatPanels)
+        text3d::renderScreens();   // world-board images also belong to the ordinary flat-screen view
+        worldui::render();         // the maps' menu panels' images (vr_worldui.cpp)
+        if (SCR_SeatsDrawn() <= 1) // (seats in tiles: each seat's in its pass, VR_VisorSeatPanels and VR_FlatSeatPanels)
         {
             visor::renderPanels(); // (flatscreen play's visor HUD: its panels' images, shown in the next frame's view)
             VR_FlatSeatPanels();   // (the toolgun's panel, the holster menu, the weapon wheel)
         }
-        vkeyboard::render();   // (the floating keyboard over the window's foot: a gamepad's, vr_keyboard_flat)
+        vkeyboard::render(); // (the floating keyboard over the window's foot: a gamepad's, vr_keyboard_flat)
         vkeyboard::drawFlat();
         menuui::drawPadCursor(); // (a gamepad's cursor over the menus: vr_menuui.cpp, padflat; seat 1's full menu)
         return;
@@ -1049,10 +1106,10 @@ extern "C" void VR_End2D(void (*windowHud)())
 
     // Back to the window, with the HUD and the 2D layer over the mirrored eye.
     gfx::endCanvas();
-    renderMenuPanels(); // (the menu panels after the first, MULTI_MENU.md)
-    vkeyboard::render(); // the floating keyboard's image, shown in the eyes next frame
+    renderMenuPanels();     // (the menu panels after the first, MULTI_MENU.md)
+    vkeyboard::render();    // the floating keyboard's image, shown in the eyes next frame
     gadget::renderScreen(); // shown in the eyes next frame, as the canvas
-    if(centerPanelOn()) // (the centre print's panel, likewise: while it is up or fading)
+    if (centerPanelOn())    // (the centre print's panel, likewise: while it is up or fading)
     {
         visor::renderHeadsetCenter();
     }
@@ -1067,9 +1124,10 @@ extern "C" void VR_End2D(void (*windowHud)())
     // (VR_NoWindow: no window is shown: neither its HUD nor the canvas over it, QUEST_OPTIMISATIONS.md 6o)
     const bool noWindow = stereoThisFrame && VR_NoWindow();
     // (mixedseats: over the desk seat's view, never the headset player's HUD: its own is drawn in its pass)
-    const bool windowHudShown = !noWindow && view != window::View::Desk && (!stereoThisFrame ||
-                                (view == window::View::Spectator ? vr_window_hud_spectator.value : vr_window_hud_mirror.value) != 0.f);
-    if(za::exchange(windowHudPending, false) && windowHud && windowHudShown)
+    const bool windowHudShown = !noWindow && view != window::View::Desk &&
+                                (!stereoThisFrame || (view == window::View::Spectator ? vr_window_hud_spectator.value
+                                                                                      : vr_window_hud_mirror.value) != 0.f);
+    if (za::exchange(windowHudPending, false) && windowHud && windowHudShown)
     {
         windowHud();
     }
@@ -1078,23 +1136,24 @@ extern "C" void VR_End2D(void (*windowHud)())
     // the menus as the headset does, in the world; the console still, while it is down.
     // (mixedseats: nor over the desk seat's view: the headset's menus and texts are the headset player's)
     const bool recording = stereoThisFrame && (view == window::View::Smoothed || view == window::View::Spectator ||
-                                                  view == window::View::Desk);
+                                               view == window::View::Desk);
     // Nor, in game, over an eye's raw view with vr_mirror_hide_hud_text: in game the canvas holds only the head-locked
     // text (centre prints, notify lines), which the mirrored eye leaves out too (vr_stereo.cpp).
     const bool headTextHidden = stereoThisFrame && view == window::View::Raw && vr_mirror_hide_hud_text.value != 0.f &&
                                 !panelVisible();
     // (mixedseats phase 3: over the desk seat's view never the headset's console: the desk player's own is in his pass)
-    if(!noWindow && ((!recording && !headTextHidden) || ((key_dest == key_console || con_forcedup) && view != window::View::Desk)))
+    if (!noWindow &&
+        ((!recording && !headTextHidden) || ((key_dest == key_console || con_forcedup) && view != window::View::Desk)))
     {
         glm::mat4 toNdc{1.f};
-        toNdc[0][0] = 2.f;
-        toNdc[1][1] = 2.f;
-        toNdc[3] = glm::vec4{-1.f, -1.f, 0.f, 1.f};
+        toNdc[0][0]         = 2.f;
+        toNdc[1][1]         = 2.f;
+        toNdc[3]            = glm::vec4{-1.f, -1.f, 0.f, 1.f};
         const SbarRect sbar = sbarRect(); // the hand's status bar: the window has its own HUD
         drawCanvas(toNdc, wholeCanvas, sbar.rows > 0.f ? sbar.uv : noMask);
     }
 
-    if(stereoThisFrame)
+    if (stereoThisFrame)
     {
         highlights::drawFlash(); // the sync mark's flash, over everything the window shows (never the headset)
     }

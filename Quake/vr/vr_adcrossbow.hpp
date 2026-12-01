@@ -1,5 +1,5 @@
-// vr_adcrossbow.hpp -- AD support: the crossbow knight's crossbow in a hand, firing as a crossbow (ROUND22 "AD crossbow:
-// the bolt laid and fired, the bow animated"; vr_adgun_crossbow_anim):
+// vr_adcrossbow.hpp -- AD support: the crossbow knight's crossbow in a hand, firing as a crossbow (ROUND22 "AD
+// crossbow: the bolt laid and fired, the bow animated"; vr_adgun_crossbow_anim):
 // - A bolt (AD's progs/proj_bolt1.mdl, the projectile's own model and size) lies in its groove while it is ready to
 //   shoot, its back on the string at the latch, along the rail. Fired, it is gone from there (the shot leaves from that
 //   very spot: QC VR_ADGun_FireCrossbow); the next one morphs in (the ammo morph's seam: vr_weapon_morph_time's) as the
@@ -20,7 +20,7 @@ namespace qvr::adcrossbow
 {
 
 // The frames vr_adguns.cpp adds to the turned crossbow (1 released, 2 the snap past it), named so.
-inline constexpr int addedFrames = 2;
+inline constexpr int         addedFrames             = 2;
 inline constexpr const char* frameNames[addedFrames] = {"xbow_loose", "xbow_snap"};
 
 // AD's crossbow model as measured (AD 1.80p1: its string's and limbs' vertices are known): the frames are added.

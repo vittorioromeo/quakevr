@@ -42,8 +42,8 @@ namespace
 // The crouch toggle (vr_crouch_toggle): on or not, and how far it has eased in (0 .. 1).
 struct Crouch
 {
-    bool on{false};
-    float eased{0.f};
+    bool   on{false};
+    float  eased{0.f};
     double last{-1.0};
     bool stickTaken[HAND_COUNT] = {}; // the stick press taken at its press (vr_seated_crouch_button): its release is too
 };
@@ -55,12 +55,12 @@ constexpr float ESTIMATED_SHARE = 0.74f;
 
 void easeCrouch()
 {
-    const double now = realtime;
-    const float dt = crouch.last >= 0.0 ? static_cast<float>(za::clamp(now - crouch.last, 0.0, 0.1)) : 0.f;
-    crouch.last = now;
+    const double now   = realtime;
+    const float  dt    = crouch.last >= 0.0 ? static_cast<float>(za::clamp(now - crouch.last, 0.0, 0.1)) : 0.f;
+    crouch.last        = now;
     const float target = crouch.on && active() ? 1.f : 0.f;
-    const float tau = za::max(0.f, vr_seated_crouch_ease.value);
-    crouch.eased = tau > 0.f ? crouch.eased + (target - crouch.eased) * (1.f - za::exp(-dt / tau)) : target;
+    const float tau    = za::max(0.f, vr_seated_crouch_ease.value);
+    crouch.eased       = tau > 0.f ? crouch.eased + (target - crouch.eased) * (1.f - za::exp(-dt / tau)) : target;
 }
 
 // A calibration is measuring the body (its poses' hands where they really are).
@@ -71,7 +71,7 @@ void easeCrouch()
 
 void crouchToggle_f()
 {
-    if(!active())
+    if (!active())
     {
         Con_Printf("vr_crouch_toggle: seated play only (Position: Seated)\n");
         return;
@@ -83,15 +83,16 @@ void crouchToggle_f()
 void heightNow_f()
 {
     const TrackingState& t = tracking();
-    if(!vrActive() || !t.head.valid)
+    if (!vrActive() || !t.head.valid)
     {
         Con_Printf("vr_seated_height_now: no headset\n");
         return;
     }
-    if(t.head.position.y >= MAX_SHARE_OF_STANDING * vr_height_calibration.value)
+    if (t.head.position.y >= MAX_SHARE_OF_STANDING * vr_height_calibration.value)
     {
         Con_Printf("vr_seated_height_now: your eyes at %.2f m are not sitting (standing %.2f m): sit down first\n",
-            t.head.position.y, vr_height_calibration.value);
+                   t.head.position.y,
+                   vr_height_calibration.value);
         return;
     }
     Cvar_SetValueQuick(&vr_seated_height, t.head.position.y);
@@ -103,32 +104,47 @@ void heightNow_f()
 void status_f()
 {
     Con_Printf("seated: %s, standing eyes %.3f m, seated eyes %.3f m%s, lift %.3f m, crouch toggle %s (%.2f)\n",
-        active() ? "on" : "off", units::eyeHeight(), eyeHeight(), vr_seated_height.value > 0.3f ? "" : " (estimated)",
-        lift(), crouch.on ? "on" : "off", crouch.eased);
-    if(edict_t* pl = progs::localPlayer())
+               active() ? "on" : "off",
+               units::eyeHeight(),
+               eyeHeight(),
+               vr_seated_height.value > 0.3f ? "" : " (estimated)",
+               lift(),
+               crouch.on ? "on" : "off",
+               crouch.eased);
+    if (edict_t* pl = progs::localPlayer())
     {
         // The server's side (a game you host): QC's .vr_stand, the crouched box, lying down (flat play: always standing).
         Con_Printf("seated: server stand %.2f, crouched %d, prone %d, view height %.1f\n",
-            progs::fieldFloatOr(pl, progs::fields().vr_stand, -1.f), hull::isCrouched(pl) ? 1 : 0, hull::localProne(),
-            pl->v.view_ofs[2]);
+                   progs::fieldFloatOr(pl, progs::fields().vr_stand, -1.f),
+                   hull::isCrouched(pl) ? 1 : 0,
+                   hull::localProne(),
+                   pl->v.view_ofs[2]);
     }
     const hands::State& s = hands::current();
-    if(!s.valid)
+    if (!s.valid)
     {
         Con_Printf("seated: no hands state\n");
         return;
     }
-    const float m2u = units::metresToUnits();
+    const float m2u    = units::metresToUnits();
     const float floorZ = s.head.z - s.headHeight * m2u;
     Con_Printf("seated: head %.3f m over the floor (%.1f units), crouch ratio %.2f, leg tracking %.2f %.2f, torso %.2f\n",
-        s.headHeight, s.headHeight * m2u, s.crouchRatio, bodytrack::legWeight(0), bodytrack::legWeight(1),
-        bodytrack::torsoWeight());
+               s.headHeight,
+               s.headHeight * m2u,
+               s.crouchRatio,
+               bodytrack::legWeight(0),
+               bodytrack::legWeight(1),
+               bodytrack::torsoWeight());
     avatar::Skeleton sk;
-    if(avatar::skeleton(sk) && sk.legs)
+    if (avatar::skeleton(sk) && sk.legs)
     {
         Con_Printf("seated: legs: hips %.1f %.1f, knees %.1f %.1f, ankles %.1f %.1f units over the floor\n",
-            sk.hip[0].z - floorZ, sk.hip[1].z - floorZ, sk.knee[0].z - floorZ, sk.knee[1].z - floorZ,
-            sk.ankle[0].z - floorZ, sk.ankle[1].z - floorZ);
+                   sk.hip[0].z - floorZ,
+                   sk.hip[1].z - floorZ,
+                   sk.knee[0].z - floorZ,
+                   sk.knee[1].z - floorZ,
+                   sk.ankle[0].z - floorZ,
+                   sk.ankle[1].z - floorZ);
     }
     else
     {
@@ -137,14 +153,15 @@ void status_f()
     glm::vec3 fwd, right, up;
     hands::angleVectors({0.f, s.bodyYaw, 0.f}, fwd, right, up);
     const glm::vec3 centre{s.head.x, s.head.y, floorZ};
-    const auto rel = [&](const char* name, const glm::vec3& p) {
+    const auto      rel = [&](const char* name, const glm::vec3& p)
+    {
         const glm::vec3 d = p - centre;
         Con_Printf("seated: %-14s fwd %6.1f right %6.1f up %6.1f\n", name, glm::dot(d, fwd), glm::dot(d, right), d.z);
     };
-    static constexpr const char* names[body::HolsterCount] = {
-        "left shoulder", "right shoulder", "left hip", "right hip", "left upper", "right upper"};
+    static constexpr const char* names[body::HolsterCount] =
+        {"left shoulder", "right shoulder", "left hip", "right hip", "left upper", "right upper"};
     const body::HolsterPositions hp = body::holsterPositions(s);
-    for(int h = 0; h < body::HolsterCount; h++)
+    for (int h = 0; h < body::HolsterCount; h++)
     {
         rel(names[h], hp[h]);
     }
@@ -158,8 +175,8 @@ void status_f()
 
 bool active()
 {
-    // Flatscreen play is always standing (his 2026-11-10 feedback: "Flatscreen should ignore the 'seated position' value
-    // for VR settings and always assume we are in standing position"): the setting stays his headset play's.
+    // Flatscreen play is always standing (his 2026-11-10 feedback: "Flatscreen should ignore the 'seated position'
+    // value for VR settings and always assume we are in standing position"): the setting stays his headset play's.
     return vr_bodycal_seated.value != 0.f && !flatplay::active();
 }
 
@@ -170,7 +187,7 @@ float eyeHeight()
 
 float lift()
 {
-    if(!active())
+    if (!active())
     {
         return 0.f;
     }
@@ -181,7 +198,7 @@ float lift()
 float handDrop(float realY)
 {
     const float up = lift();
-    if(up <= 0.f || vr_seated_reach.value == 0.f || measuring())
+    if (up <= 0.f || vr_seated_reach.value == 0.f || measuring())
     {
         return 0.f;
     }
@@ -194,13 +211,13 @@ bool raise(const TrackingState& in, TrackingState& out)
 {
     easeCrouch();
     const float up = lift();
-    if(up == 0.f)
+    if (up == 0.f)
     {
         return false;
     }
     out = in;
     out.head.position.y += up;
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
         out.hands[h].position.y += up - handDrop(in.hands[h].position.y);
     }
@@ -215,19 +232,19 @@ bool crouchButtonConflict()
 
 bool stickPress(int hand, bool now)
 {
-    if(!now)
+    if (!now)
     {
-        const bool taken = crouch.stickTaken[hand];
+        const bool taken        = crouch.stickTaken[hand];
         crouch.stickTaken[hand] = false;
         return taken;
     }
     const int b = static_cast<int>(vr_seated_crouch_button.value);
-    if(!active() || key_dest != key_game || (b != 1 && b != 2) || hand != (b == 1 ? HAND_OFF : HAND_MAIN))
+    if (!active() || key_dest != key_game || (b != 1 && b != 2) || hand != (b == 1 ? HAND_OFF : HAND_MAIN))
     {
         return false;
     }
     crouchToggle_f();
-    if(crouchButtonConflict())
+    if (crouchButtonConflict())
     {
         return false; // bullet time takes the press as well
     }

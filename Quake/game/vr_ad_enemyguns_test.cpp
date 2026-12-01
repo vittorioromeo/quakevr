@@ -3983,11 +3983,13 @@ void AD_GunTest (float p0, Ent p1)
 				I(g::parm0) = I(g::cvarh_vr_ad_rules);
 				I(l_locked_8967) = I(g::return_);
 				QCPP_BUILTIN(634331, 1, 241); // cvar_hget
+				// clang-format off
 				I(g::parm0) = PR_SetEngineString ("adweapons: %g not made (its scope: vr_ad_upgrades %g, vr_ad_everywhere %g, vr_ad_rules %g): FAIL\n");
 				I(g::parm1) = I(l_c);
 				I(g::parm2) = I(l_locked_8966);
 				I(g::parm3) = I(l_locked_8967);
 				I(g::parm4) = I(l_return);
+				// clang-format on
 				QCPP_BUILTIN(634337, 5, 65); // sprintf
 				I(g::parm0) = I(l_return);
 				QCPP_BUILTIN(634339, 1, 21); // bprint

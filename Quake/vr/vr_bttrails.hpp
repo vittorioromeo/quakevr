@@ -24,8 +24,8 @@ void advance(double dt);
 // Whether a hitscan shot (`enemy`: a monster's) would start a trail now (vr_weaponfx.cpp: its muzzle found for it).
 [[nodiscard]] bool wanted(bool enemy);
 
-// A hitscan shot (vr_weaponfx.cpp parseTracer): from the muzzle to what it hit, its head flying at `speed` units a second
-// of the game's time; `enemy`: a monster's.
+// A hitscan shot (vr_weaponfx.cpp parseTracer): from the muzzle to what it hit, its head flying at `speed` units a
+// second of the game's time; `enemy`: a monster's.
 void hitscan(const glm::vec3& from, const glm::vec3& to, float speed, bool enemy);
 
 // VR_DrawHeatHaze, after the haze: this view's trails.

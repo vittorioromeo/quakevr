@@ -25,17 +25,17 @@ int rows(gadget::BindPanelRow* out, int max);
 
 // Over the holster menu and the weapon wheel in flatscreen play (vr_flat_bind_panel): shown, and its size in the menus'
 // virtual pixels.
-[[nodiscard]] bool shown();
+[[nodiscard]] bool      shown();
 [[nodiscard]] glm::vec2 size();
-// Drawn on the window with its top left at (x, y) (pixels, y down), `scale` window pixels a virtual pixel; its image made
-// at most once a frame.
+// Drawn on the window with its top left at (x, y) (pixels, y down), `scale` window pixels a virtual pixel; its image
+// made at most once a frame.
 void drawOnWindow(float x, float y, float scale, float alpha);
 
 // bindpanel2 (his words 2026-11-28: "the weapon wheel to have the same reminder panel, but with the current controllers
 // image + labeled buttons" ... "the correct icons for the controller buttons ... that match the connected controller
-// type"): with a gamepad the device last used, the rows above are its buttons (each bound one's action and Kenney's glyph
-// for that pad: vr_bindsetup.cpp's tables and binds, what the Controller Bindings screen edits); and the headset's weapon
-// wheel shows the detected controllers' pictures with each bound button's glyph and action beside it
+// type"): with a gamepad the device last used, the rows above are its buttons (each bound one's action and Kenney's
+// glyph for that pad: vr_bindsetup.cpp's tables and binds, what the Controller Bindings screen edits); and the
+// headset's weapon wheel shows the detected controllers' pictures with each bound button's glyph and action beside it
 // (vr_wheel_bind_panel): its image this frame (made at most once a frame; not shown: off, or no controller).
 [[nodiscard]] gadget::VisorImage headsetImage();
 

@@ -5,8 +5,8 @@
 // "<monster model>#gun<skin>" (progs/mon_soldier.mdl#gun4): the gun's triangles (the vertices vr_monstermods.cpp hides
 // in the soldier's deaths) as its firing frame has them, laid as Quake VR's enemy guns are (make_enemyguns.py): the
 // barrel along +x, up +z, the hand's place at the origin, scaled to a weapon's length; packed from the corner of the
-// Quake VR gun whose weapon settings it inherited (vr_weapons.inc slots 27-31 until vr_wofs_version 45: now the variants'). Its one skin the
-// monster's <skin> (the soldier of that kind's). One frame, no effects.
+// Quake VR gun whose weapon settings it inherited (vr_weapons.inc slots 27-31 until vr_wofs_version 45: now the
+// variants'). Its one skin the monster's <skin> (the soldier of that kind's). One frame, no effects.
 //
 // "<AD weapon model>#gun0" (progs/w_dcrossbow.mdl#gun0, the crossbow knight's crossbow): one of AD's own weapon models
 // authored sideways, whole and unscaled, turned a quarter about z to face +x as our guns do (vr_adguns.cpp
@@ -29,10 +29,10 @@ inline constexpr const char* suffix = "#gun";
 struct Built
 {
     za::Vector<byte> file;
-    int verts{0}, tris{0};
-    glm::vec3 lo{0.f}, hi{0.f}; // its box (model units: the hand's place at 0 0 0)
-    glm::vec3 muzzle{0.f};      // the middle of its front end (vr_weapons.inc's MuzzleAnchor)
-    bool cornerKept{false};     // packed from the settings' corner (else a vertex past it moved it: placement off)
+    int              verts{0}, tris{0};
+    glm::vec3        lo{0.f}, hi{0.f}; // its box (model units: the hand's place at 0 0 0)
+    glm::vec3        muzzle{0.f};      // the middle of its front end (vr_weapons.inc's MuzzleAnchor)
+    bool cornerKept{false}; // packed from the settings' corner (else a vertex past it moved it: placement off)
 };
 
 // The gun of `base` (one of AD's soldiers' models, the release measured) in skin `skin`, from its file's bytes.
@@ -50,14 +50,15 @@ void info_f();
 
 // The guns as variants of our burst rifle (vr_adgunart.cpp; archive/ROUND22.md, "AD guns as burst rifle variants"):
 // "progs/v_gruntgun.mdl#adv<n>", n the gun (WID_ADROCKET's order: 0 rocket, 1 grenade, 2 plasma, 3 defender,
-// 4 the eliminator's (gone: an older save's "#adv4" is the centurion's, variantOf), 5 centurion, 6 pyro, 7 fumigator). Made as they load from Quake VR's v_gruntgun.mdl (its frame, grip and
-// scale_origin, so slot 21's weapon settings hold them all) with each gun's own add-ons (a launch tube at the muzzle and
-// an exhaust, the grenade launcher's muzzle from our v_rock.mdl and a grenade magazine, cathode tubes and coils, a pump
-// and a shell carrier, a nozzle and a fuel canister) and its own skin (the rifle's recoloured, its add-ons' and decals painted: rockets, lightning,
-// hazard stripes, flames, poison). Nothing written anywhere. The QC (VR_ADGun_Model) names these; the older
+// 4 the eliminator's (gone: an older save's "#adv4" is the centurion's, variantOf), 5 centurion, 6 pyro, 7 fumigator).
+// Made as they load from Quake VR's v_gruntgun.mdl (its frame, grip and scale_origin, so slot 21's weapon settings hold
+// them all) with each gun's own add-ons (a launch tube at the muzzle and an exhaust, the grenade launcher's muzzle from
+// our v_rock.mdl and a grenade magazine, cathode tubes and coils, a pump and a shell carrier, a nozzle and a fuel
+// canister) and its own skin (the rifle's recoloured, its add-ons' and decals painted: rockets, lightning, hazard
+// stripes, flames, poison). Nothing written anywhere. The QC (VR_ADGun_Model) names these; the older
 // "<monster model>#gun<skin>" guns above still load (saved games).
 inline constexpr const char* variantSuffix = "#adv";
-inline constexpr int variantCount = 8;
+inline constexpr int         variantCount  = 8;
 enum Variant : int
 {
     Rocket,
@@ -99,22 +100,22 @@ struct FireFeel
         Electric,
         Shotgun
     };
-    float recoil{1.f}, recoilTime{1.f};
-    float flash{1.f}, flashTime{1.f};
+    float       recoil{1.f}, recoilTime{1.f};
+    float       flash{1.f}, flashTime{1.f};
     const char* flashModel{nullptr};
-    glm::vec3 light{1.f, 0.85f, 0.6f};
-    float lightRadius{1.f};
-    Burst burst{None};
-    glm::vec3 colour{1.f};
-    bool backBlast{false};
-    glm::vec3 exhaust{0.f}, exhaustDir{-1.f, 0.f, 0.f};
+    glm::vec3   light{1.f, 0.85f, 0.6f};
+    float       lightRadius{1.f};
+    Burst       burst{None};
+    glm::vec3   colour{1.f};
+    bool        backBlast{false};
+    glm::vec3   exhaust{0.f}, exhaustDir{-1.f, 0.f, 0.f};
 };
 [[nodiscard]] const FireFeel& fireFeel(int variant);
 
 // The plasma guns' muzzle flashes: "progs/vr_muzzleflash.mdl#adf<n>" (n the variant): our flash's model with its skin
 // in that gun's colour (its fullbright colours), made as it loads; null for any other name.
 inline constexpr const char* flashSuffix = "#adf";
-[[nodiscard]] byte* flashFile(const char* name, unsigned int* path_id);
+[[nodiscard]] byte*          flashFile(const char* name, unsigned int* path_id);
 
 // vr_adgun_variants: each variant made now (triangles, vertices, its box, whether the settings' corner held, the time).
 void variants_f();
@@ -123,8 +124,8 @@ void variants_f();
 // (the pyro's, red) and "#7" (the fumigator's, green), made as it loads: the back tank's bottle (vr_adtank.cpp) as an
 // alias model, upright along +z round its middle (the origin), its hose's outlet under it. 12 sides, 3 rects of skin.
 inline constexpr const char* tankSuffix = "vr_fueltank.mdl#";
-[[nodiscard]] int tankVariantOf(const char* name); // Pyro, Fumigator; -1 not a tank's
-[[nodiscard]] byte* tankFile(const char* name, unsigned int* path_id);
+[[nodiscard]] int            tankVariantOf(const char* name); // Pyro, Fumigator; -1 not a tank's
+[[nodiscard]] byte*          tankFile(const char* name, unsigned int* path_id);
 // The tank model's outlet (model units: the end of the neck under it), for the world hose.
 [[nodiscard]] glm::vec3 tankOutlet();
 

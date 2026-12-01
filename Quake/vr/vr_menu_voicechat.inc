@@ -45,11 +45,11 @@ constexpr float voiceVolumeStep = 0.25f;
 
 void voicePlayerButtonPress(int slot, int b)
 {
-    if(!voicechat::listed(slot))
+    if (!voicechat::listed(slot))
     {
         return;
     }
-    if(b == 0)
+    if (b == 0)
     {
         voicechat::setMuted(slot, !voicechat::muted(slot));
         return;
@@ -58,8 +58,8 @@ void voicePlayerButtonPress(int slot, int b)
     voicechat::setPlayerVolume(slot, ZA_MATH_FLOORF(v / voiceVolumeStep + 0.5f) * voiceVolumeStep);
 }
 
-// The row's own text tinted: green while he talks, red muted. (review C8: his talking itself, not "talking" searched for
-// in the row's text: a player named so was lit all the time)
+// The row's own text tinted: green while he talks, red muted. (review C8: his talking itself, not "talking" searched
+// for in the row's text: a player named so was lit all the time)
 [[nodiscard]] int voicePlayerMark(int slot)
 {
     return voicechat::muted(slot) ? 2 : voicechat::listed(slot) && voicechat::talkingNow(slot) ? 1 : 0;
@@ -70,7 +70,7 @@ void voicePlayerButtonPress(int slot, int b)
 [[nodiscard]] za::Vector<Choice> voiceDeviceChoices()
 {
     za::Vector<Choice> out;
-    for(int i = 0; i < voicechat::deviceCount(); i++)
+    for (int i = 0; i < voicechat::deviceCount(); i++)
     {
         out.pushBack({static_cast<float>(i), voicechat::deviceLabel(i)});
     }
@@ -122,30 +122,31 @@ void voicePlayerButtonPress(int slot, int b)
         header("Players"),
     };
     int shown = 0;
-    for(int slot = 0; slot < MAX_SCOREBOARD; slot++)
+    for (int slot = 0; slot < MAX_SCOREBOARD; slot++)
     {
-        if(!voicechat::listed(slot))
+        if (!voicechat::listed(slot))
         {
             continue;
         }
-        Item r = row(voicePlayerRow, voicePlayerHelp, nullptr, slot, -1);
-        r.markArg = voicePlayerMark;
-        r.buttons = 3;
+        Item r        = row(voicePlayerRow, voicePlayerHelp, nullptr, slot, -1);
+        r.markArg     = voicePlayerMark;
+        r.buttons     = 3;
         r.buttonPress = voicePlayerButtonPress;
-        r.buttonDim = voicePlayerButtonDim;
+        r.buttonDim   = voicePlayerButtonDim;
         items.pushBack(r);
-        Item b = row(voicePlayerButtonsText, voicePlayerHelp, nullptr, slot, -1);
-        b.partOf = 1;
-        b.buttons = 3;
+        Item b        = row(voicePlayerButtonsText, voicePlayerHelp, nullptr, slot, -1);
+        b.partOf      = 1;
+        b.buttons     = 3;
         b.buttonLabel = voicePlayerButtonLabel;
-        b.buttonDim = voicePlayerButtonDim;
-        b.buttonTint = voicePlayerButtonTint;
+        b.buttonDim   = voicePlayerButtonDim;
+        b.buttonTint  = voicePlayerButtonTint;
         items.pushBack(b);
         shown++;
     }
-    if(shown == 0)
+    if (shown == 0)
     {
-        items.pushBack(info([]() -> const char* { return "No other players (in a multiplayer game, each one is listed here)"; }));
+        items.pushBack(
+            info([]() -> const char* { return "No other players (in a multiplayer game, each one is listed here)"; }));
     }
     // (menurows, his words 2026-11-30 item 15: the Testing section is Advanced Settings > Sound's, "Voice Chat Testing")
     return items;

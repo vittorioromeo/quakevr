@@ -20,7 +20,7 @@ template <typename T, typename Map, typename Key>
 [[nodiscard]] T& stableAt(Map& map, const Key& key)
 {
     auto& slot = map[key];
-    if(!slot)
+    if (!slot)
     {
         slot = za::makeUnique<T>();
     }
@@ -34,7 +34,7 @@ template <typename Map>
 {
     za::Vector<const typename Map::value_type*> entries;
     entries.reserve(map.size());
-    for(const auto& e : map)
+    for (const auto& e : map)
     {
         entries.pushBack(&e);
     }

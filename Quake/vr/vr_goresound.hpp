@@ -1,13 +1,13 @@
-// vr_goresound.hpp -- the gore's sounds (vr_gore_sound; docs/vr-port/archive/ROUND22.md, "Gore sounds"): a stump's spurt with
-// each pulse of its fountain, a blood stream's splatter where it lands, a beheaded or face-smashed monster's wet choke
-// (instead of its cry), the wet rip and bone crack of a limb or a head torn off, a hand's squelch taking a gib or a dead
-// body, wet steps after a pool of blood, a gib slapping into a wall. Cut from CC0 recordings (quakevr/sound/vr/gore/,
-// make_gore_sounds.py; docs/vr-port/SOUNDS_OURS.md, "Gore").
+// vr_goresound.hpp -- the gore's sounds (vr_gore_sound; docs/vr-port/archive/ROUND22.md, "Gore sounds"): a stump's
+// spurt with each pulse of its fountain, a blood stream's splatter where it lands, a beheaded or face-smashed monster's
+// wet choke (instead of its cry), the wet rip and bone crack of a limb or a head torn off, a hand's squelch taking a
+// gib or a dead body, wet steps after a pool of blood, a gib slapping into a wall. Cut from CC0 recordings
+// (quakevr/sound/vr/gore/, make_gore_sounds.py; docs/vr-port/SOUNDS_OURS.md, "Gore").
 //
-// The client plays them (S_StartSoundPitch): each kind at most so many at once (the nearest kept: a nearer one takes the
-// farthest's place, a farther one is dropped) and at most one every so often (a much nearer one still plays), lower in
-// bullet time, vr_gore_sound loud. The QC's events (spurts, chokes, tears) and a ragdoll grabbed reach every client as
-// QVR_SVC_GORESOUND (QC goresound); the streams, the pools, the steps, the held gibs and the gibs' wall hits are the
+// The client plays them (S_StartSoundPitch): each kind at most so many at once (the nearest kept: a nearer one takes
+// the farthest's place, a farther one is dropped) and at most one every so often (a much nearer one still plays), lower
+// in bullet time, vr_gore_sound loud. The QC's events (spurts, chokes, tears) and a ragdoll grabbed reach every client
+// as QVR_SVC_GORESOUND (QC goresound); the streams, the pools, the steps, the held gibs and the gibs' wall hits are the
 // client's own. Nothing with vr_gore 0 or vr_gore_sound 0; each kind times its own volume (vr_gore_sound_vol_<kind>).
 // With vr_gore_sound_choke 1 (0 shipped: never, the cries never muted) a choke mutes its monster's voice channel on the
 // server for a moment (its pain or death cry dropped: SV_StartSoundPitch asks voiceMuted), and plays on that channel (a
@@ -52,8 +52,8 @@ void parseEvent();
 // One of `kind` from `at` (`ent` its entity, 0 none), `strength` 0..1 (the volume's share).
 void play(Kind kind, int ent, const glm::vec3& at, float strength);
 
-// A drop of blood landing at `at` (yours, vr_bodyblood.cpp; a ceiling's or a stuck gib's, vr_gore.cpp), `strength` 0..1:
-// a quiet drip, vr_gore_sound_drips of the drops (1: each), capped and rate-limited as the others.
+// A drop of blood landing at `at` (yours, vr_bodyblood.cpp; a ceiling's or a stuck gib's, vr_gore.cpp), `strength`
+// 0..1: a quiet drip, vr_gore_sound_drips of the drops (1: each), capped and rate-limited as the others.
 void drip(const glm::vec3& at, float strength);
 
 // A drop of water or slime landing at `at` (vr_drips.cpp), `strength` 0..1: the drip's sound, softer (vr_drips_volume),

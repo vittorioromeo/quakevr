@@ -49,9 +49,10 @@
 
 #include <cstdio>
 
-extern "C" {
-int VR_ActiveCampaign(void);
-void VR_GameFolderName(const char* path, char* out, za::SizeT size);
+extern "C"
+{
+    int  VR_ActiveCampaign(void);
+    void VR_GameFolderName(const char* path, char* out, za::SizeT size);
 }
 
 bool qvr::ad::precisePellet(const edict_s* ent)
@@ -65,7 +66,7 @@ namespace
 struct Shadowed
 {
     const char* name;
-    int owner; // 0 id1, 1 hipnotic, 2 rogue
+    int         owner; // 0 id1, 1 hipnotic, 2 rogue
 };
 
 #define VR_AD_SHADOWED(name, owner) {name, owner},
@@ -79,14 +80,23 @@ constexpr Shadowed shadowedFiles[] = {
 // rules, the ladders. AD's others (its monsters, its world logic, its backpacks: Quake's backpack's rules) only in AD
 // maps.
 constexpr const char* everywhereClasses[] = {
-#define QVR_AD_SPAWN(section, label, classname, model, lift, rulesOnly, choice) &classname[3],
+#define QVR_AD_SPAWN(section, label, classname, model, lift, rulesOnly, choice)            &classname[3],
 #define QVR_AD_SPAWN_MAP(section, label, classname, model, lift, choice, key, value, skin) // (only in AD's maps)
 #include "vr_ad_spawns.inc"
 #undef QVR_AD_SPAWN_MAP
 #undef QVR_AD_SPAWN
-    "item_artifact_airtank", "item_artifact_blastbelt", "item_artifact_cross", "item_artifact_jumpboots",
-    "item_artifact_lavashield", "item_artifact_nail_piercer", "item_artifact_sharp_shooter", "item_artifact_tomeofpower",
-    "item_artifact_trinity", "item_custom", "item_keyx", "trigger_ladder",
+    "item_artifact_airtank",
+    "item_artifact_blastbelt",
+    "item_artifact_cross",
+    "item_artifact_jumpboots",
+    "item_artifact_lavashield",
+    "item_artifact_nail_piercer",
+    "item_artifact_sharp_shooter",
+    "item_artifact_tomeofpower",
+    "item_artifact_trinity",
+    "item_custom",
+    "item_keyx",
+    "trigger_ladder",
     // (the health vials and gems are Quake VR's pickups with AD's look: QC vr_ad_items.qc item_healthvial)
 };
 
@@ -94,10 +104,10 @@ constexpr const char* everywhereClasses[] = {
 // each classname's version), and AD's entities outside them.
 struct MapState
 {
-    bool rules = false;
-    bool mounted = false;
-    bool outsideReady = false; // outside AD's rules: AD's reduced world setup done (QC VR_AD_WorldOnDemand)
-    int outsideSpawns = 0;     // AD's entities spawned outside AD's rules (everywhereClasses)
+    bool rules         = false;
+    bool mounted       = false;
+    bool outsideReady  = false; // outside AD's rules: AD's reduced world setup done (QC VR_AD_WorldOnDemand)
+    int  outsideSpawns = 0;     // AD's entities spawned outside AD's rules (everywhereClasses)
 } mapState;
 
 int versionWarned = 0; // (said once per start)
@@ -105,9 +115,12 @@ int versionWarned = 0; // (said once per start)
 template <za::SizeT N>
 [[nodiscard]] bool listed(const char* const (&list)[N], const char* s)
 {
-    for(const char* e : list)
+    for (const char* e : list)
     {
-        if(!ZA_STRCMP(e, s)) { return true; }
+        if (!ZA_STRCMP(e, s))
+        {
+            return true;
+        }
     }
     return false;
 }
@@ -115,16 +128,24 @@ template <za::SizeT N>
 void statusCommand()
 {
     Con_Printf("Arcane Dimensions: data %s (vr_ad_status %d); campaign %s\n",
-        qvr::vr_ad_status.value == 1.f ? "1.80 patch 1, ready" :
-        qvr::vr_ad_status.value == 3.f ? "another version: install ad_v1_80p1final.zip" :
-        qvr::vr_ad_status.value == 2.f ? "incomplete/corrupt" : "missing",
-        static_cast<int>(qvr::vr_ad_status.value), VR_ActiveCampaign() == qvr::ad::campaignIndex ? "active" : "not active");
+               qvr::vr_ad_status.value == 1.f   ? "1.80 patch 1, ready"
+               : qvr::vr_ad_status.value == 3.f ? "another version: install ad_v1_80p1final.zip"
+               : qvr::vr_ad_status.value == 2.f ? "incomplete/corrupt"
+                                                : "missing",
+               static_cast<int>(qvr::vr_ad_status.value),
+               VR_ActiveCampaign() == qvr::ad::campaignIndex ? "active" : "not active");
     const int signals = qvr::rules::signals(qvr::rules::AD);
-    Con_Printf("AD rules on this map: %s (%s; %d signals%s%s)\n", mapState.rules ? "on" : "off",
-        mapState.rules && qvr::rules::byCampaign() ? "the AD campaign" : "detection", signals, signals ? ": " : "",
-        qvr::rules::firstSignals(qvr::rules::AD));
-    Con_Printf("AD spawns: %d entities with AD's function, %d shared classnames with Quake VR's, %d AD entities outside "
-               "AD's rules\n", mapState.rules ? qvr::rules::importedSpawns() : 0, mapState.rules ? qvr::rules::oursShared() : 0,
+    Con_Printf("AD rules on this map: %s (%s; %d signals%s%s)\n",
+               mapState.rules ? "on" : "off",
+               mapState.rules && qvr::rules::byCampaign() ? "the AD campaign" : "detection",
+               signals,
+               signals ? ": " : "",
+               qvr::rules::firstSignals(qvr::rules::AD));
+    Con_Printf(
+        "AD spawns: %d entities with AD's function, %d shared classnames with Quake VR's, %d AD entities outside "
+        "AD's rules\n",
+        mapState.rules ? qvr::rules::importedSpawns() : 0,
+        mapState.rules ? qvr::rules::oursShared() : 0,
         mapState.outsideSpawns);
 }
 
@@ -137,24 +158,30 @@ int versionStatus(const char* folder)
 {
     char path[MAX_OSPATH];
     q_snprintf(path, sizeof(path), "%s/pak2.pak", folder);
-    int status = 3;
-    const char* why = "it has no pak2.pak (patch 1): AD 1.80 or older";
-    if(FILE* f = fopen(path, "rb"))
+    int         status = 3;
+    const char* why    = "it has no pak2.pak (patch 1): AD 1.80 or older";
+    if (FILE* f = fopen(path, "rb"))
     {
         why = "its pak2.pak is not patch 1's";
-        struct { char id[4]; za::I32 offset; za::I32 length; } header{};
+        struct
+        {
+            char    id[4];
+            za::I32 offset;
+            za::I32 length;
+        } header{};
         fseek(f, 0, SEEK_END);
         const long size = ftell(f);
         rewind(f);
-        if(size == VR_AD_PAK2_SIZE && fread(&header, 1, sizeof(header), f) == sizeof(header) && !ZA_MEMCMP(header.id, "PACK", 4))
+        if (size == VR_AD_PAK2_SIZE && fread(&header, 1, sizeof(header), f) == sizeof(header) &&
+            !ZA_MEMCMP(header.id, "PACK", 4))
         {
             const int offset = LittleLong(header.offset), length = LittleLong(header.length);
-            if(offset >= 12 && length > 0 && length < (1 << 20) && offset <= size - length)
+            if (offset >= 12 && length > 0 && length < (1 << 20) && offset <= size - length)
             {
                 za::Vector<unsigned char> bytes;
                 bytes.resize(static_cast<za::SizeT>(length) + sizeof(header));
                 ZA_MEMCPY(bytes.data(), &header, sizeof(header));
-                if(!fseek(f, offset, SEEK_SET) && fread(bytes.data() + sizeof(header), 1, length, f) == za::SizeT(length) &&
+                if (!fseek(f, offset, SEEK_SET) && fread(bytes.data() + sizeof(header), 1, length, f) == za::SizeT(length) &&
                     qvr::sha256::matches(qvr::sha256::of(bytes.data(), bytes.size()), VR_AD_PAK2_DIRSHA))
                 {
                     status = 1;
@@ -163,45 +190,58 @@ int versionStatus(const char* folder)
         }
         fclose(f);
     }
-    if(status != 1 && !versionWarned)
+    if (status != 1 && !versionWarned)
     {
         versionWarned = 1;
-        Con_Printf("VR: Arcane Dimensions in %s is not the latest release (%s). Quake VR plays only AD 1.80 patch 1 "
-                   "(\"1.81\", ad_v1_80p1final.zip): install it over this one.\n", folder, why);
+        Con_Printf(
+            "VR: Arcane Dimensions in %s is not the latest release (%s). Quake VR plays only AD 1.80 patch 1 "
+            "(\"1.81\", ad_v1_80p1final.zip): install it over this one.\n",
+            folder,
+            why);
     }
     return status;
 }
 
 bool skipInFolder(const char* filename)
 {
-    if(!q_strcasecmp(filename, "quake.rc") || !q_strcasecmp(filename, "progs.dat") || !q_strcasecmp(filename, "csprogs.dat"))
+    if (!q_strcasecmp(filename, "quake.rc") || !q_strcasecmp(filename, "progs.dat") ||
+        !q_strcasecmp(filename, "csprogs.dat"))
     {
         return true;
     }
     int lo = 0, hi = int(countof(shadowedFiles)) - 1;
-    while(lo <= hi)
+    while (lo <= hi)
     {
         const int mid = (lo + hi) / 2;
-        const int c = q_strcasecmp(filename, shadowedFiles[mid].name);
-        if(c == 0)
+        const int c   = q_strcasecmp(filename, shadowedFiles[mid].name);
+        if (c == 0)
         {
             const int owner = shadowedFiles[mid].owner;
-            return owner == 0 || Cvar_VariableValue(owner == 1 ? "vr_hipnotic_status" : "vr_rogue_status") == 1.f; // (1: valid)
+            return owner == 0 ||
+                   Cvar_VariableValue(owner == 1 ? "vr_hipnotic_status" : "vr_rogue_status") == 1.f; // (1: valid)
         }
-        if(c < 0) { hi = mid - 1; } else { lo = mid + 1; }
+        if (c < 0)
+        {
+            hi = mid - 1;
+        }
+        else
+        {
+            lo = mid + 1;
+        }
     }
     return false;
 }
 
 bool skipOutside(const char* filename)
 {
-    if(skipInFolder(filename))
+    if (skipInFolder(filename))
     {
         return true;
     }
     // Its models, sprites and sounds, its HUD icons, its brush models (maps/<folder>/...); never its maps, skies,
     // textures, effect files or menu art, which could change another campaign's look.
-    if(qvr::strings::startsWith(filename, "progs/") || qvr::strings::startsWith(filename, "sound/") || qvr::strings::startsWith(filename, "gfx/ad"))
+    if (qvr::strings::startsWith(filename, "progs/") || qvr::strings::startsWith(filename, "sound/") ||
+        qvr::strings::startsWith(filename, "gfx/ad"))
     {
         return false;
     }
@@ -210,11 +250,14 @@ bool skipOutside(const char* filename)
 
 bool folderMounted()
 {
-    for(const searchpath_t* s = com_searchpaths; s; s = s->next)
+    for (const searchpath_t* s = com_searchpaths; s; s = s->next)
     {
         char name[MAX_OSPATH];
         VR_GameFolderName(s->pack ? s->pack->filename : s->filename, name, sizeof(name));
-        if(!q_strcasecmp(name, "ad")) { return true; }
+        if (!q_strcasecmp(name, "ad"))
+        {
+            return true;
+        }
     }
     return false;
 }
@@ -222,8 +265,8 @@ bool folderMounted()
 void beforeLoad()
 {
     mapState.outsideSpawns = 0;
-    mapState.outsideReady = false;
-    mapState.mounted = folderMounted();
+    mapState.outsideReady  = false;
+    mapState.mounted       = folderMounted();
     mapState.rules = qvr::rules::current() == qvr::rules::AD; // (vr_rules.cpp, just before: the AD campaign or its signals)
     Cvar_SetROM("vr_ad_rules", mapState.rules ? "1" : "0");
     Cvar_SetROM("vr_ad_mounted", mapState.mounted ? "1" : "0");
@@ -231,7 +274,7 @@ void beforeLoad()
 
 bool clientDataInPlay()
 {
-    if(sv.active || cls.state != ca_connected)
+    if (sv.active || cls.state != ca_connected)
     {
         return qvr::vr_ad_mounted.value != 0.f;
     }
@@ -258,7 +301,7 @@ extern "C" int VR_AD_RulesOn(void)
 // one of a map runs AD's reduced world setup first (QC VR_AD_WorldOnDemand: what AD's entities read of AD's world).
 extern "C" int VR_AD_SpawnsOutside(const char* classname)
 {
-    if(mapState.rules || qvr::vr_ad_everywhere.value == 0.f || !listed(everywhereClasses, classname) ||
+    if (mapState.rules || qvr::vr_ad_everywhere.value == 0.f || !listed(everywhereClasses, classname) ||
         qvr::vr_ad_mounted.value == 0.f || !VR_ED_FindFunction(va("ad_%s", classname)))
     {
         return 0;
@@ -266,14 +309,19 @@ extern "C" int VR_AD_SpawnsOutside(const char* classname)
     return VR_AD_SpawnOutsideNow();
 }
 
-// The toolgun's (box3d::spawnClass): everywhereClasses as VR_AD_SpawnsOutside, and AD's ammo and armour backpacks in any
-// map while AD's data is mounted (his decision, archive/ROUND22.md "The toolgun's spawns: loaded, placed and drawn at once"); a
-// map's own backpacks keep AD's rule (AD's maps only: ARCANE_DIMENSIONS.md 16.1). The Fire tab's AD braziers, pyre and
-// long wall torch too (his ask, ROUND26.md "tgspawn": "available in any gamemode (even non-AD ones)"): their models and
-// crackle from AD's mounted folder (skipOutside lets its progs/ and sound/ through), AD's reduced world first
-// (VR_AD_SpawnOutsideNow).
-constexpr const char* toolgunAnywhereClasses[] = {"item_backpack", "item_backpack_armour", "light_flame_brazier_short",
-    "light_flame_brazier_tall", "light_flame_pyre", "light_torch_long_walltorch"};
+// The toolgun's (box3d::spawnClass): everywhereClasses as VR_AD_SpawnsOutside, and AD's ammo and armour backpacks in
+// any map while AD's data is mounted (his decision, archive/ROUND22.md "The toolgun's spawns: loaded, placed and drawn
+// at once"); a map's own backpacks keep AD's rule (AD's maps only: ARCANE_DIMENSIONS.md 16.1). The Fire tab's AD
+// braziers, pyre and long wall torch too (his ask, ROUND26.md "tgspawn": "available in any gamemode (even non-AD
+// ones)"): their models and crackle from AD's mounted folder (skipOutside lets its progs/ and sound/ through), AD's
+// reduced world first (VR_AD_SpawnOutsideNow).
+constexpr const char* toolgunAnywhereClasses[] =
+    {"item_backpack",
+     "item_backpack_armour",
+     "light_flame_brazier_short",
+     "light_flame_brazier_tall",
+     "light_flame_pyre",
+     "light_torch_long_walltorch"};
 
 // AD's monsters whose classnames a map's own spawn as AD's only in AD's maps (vr_ad_spawns.inc QVR_AD_SPAWN_MAP: id's
 // knight, Quoth's death guard, death lord and sentinel share them): the toolgun's explicit ad_ entries make them in any
@@ -288,16 +336,16 @@ constexpr const char* toolgunEverywhereClasses[] = {
 
 extern "C" int VR_AD_ToolgunSpawnsOutside(const char* classname)
 {
-    if(VR_AD_SpawnsOutside(classname))
+    if (VR_AD_SpawnsOutside(classname))
     {
         return 1;
     }
-    if(!mapState.rules && qvr::vr_ad_everywhere.value != 0.f && listed(toolgunEverywhereClasses, classname) &&
+    if (!mapState.rules && qvr::vr_ad_everywhere.value != 0.f && listed(toolgunEverywhereClasses, classname) &&
         qvr::vr_ad_mounted.value != 0.f && VR_ED_FindFunction(va("ad_%s", classname)))
     {
         return VR_AD_SpawnOutsideNow();
     }
-    if(mapState.rules || !listed(toolgunAnywhereClasses, classname) || qvr::vr_ad_mounted.value == 0.f ||
+    if (mapState.rules || !listed(toolgunAnywhereClasses, classname) || qvr::vr_ad_mounted.value == 0.f ||
         !VR_ED_FindFunction(va("ad_%s", classname)))
     {
         return 0;
@@ -308,12 +356,12 @@ extern "C" int VR_AD_ToolgunSpawnsOutside(const char* classname)
 // AD's reduced world setup before the map's first AD entity outside AD's rules (once a map), and the count.
 extern "C" int VR_AD_SpawnOutsideNow()
 {
-    if(!mapState.outsideReady)
+    if (!mapState.outsideReady)
     {
         mapState.outsideReady = true;
-        if(dfunction_t* f = VR_ED_FindFunction("VR_AD_WorldOnDemand"))
+        if (dfunction_t* f = VR_ED_FindFunction("VR_AD_WorldOnDemand"))
         {
-            const int oldSelf = pr_global_struct->self;
+            const int oldSelf      = pr_global_struct->self;
             pr_global_struct->self = 0; // (the world)
             PR_ExecuteProgram(static_cast<func_t>(f - qcvm->functions));
             pr_global_struct->self = oldSelf;
@@ -328,19 +376,22 @@ namespace qvr::ad
 
 bool spawnAvailable(const char* model, bool rulesOnly)
 {
-    const bool rules = qvr::vr_ad_rules.value != 0.f;
-    const bool everywhere = vr_ad_everywhere.value != 0.f;
-    const float upgrades = vr_ad_upgrades.value;
+    const bool  rules      = qvr::vr_ad_rules.value != 0.f;
+    const bool  everywhere = vr_ad_everywhere.value != 0.f;
+    const float upgrades   = vr_ad_upgrades.value;
     // (the upgrades: QC AD_UpgradeScope, "With AD Content" any map while Additional Content is Everywhere)
     const bool scope = rulesOnly ? (upgrades == 2.f || (upgrades == 1.f && (rules || everywhere))) : (rules || everywhere);
     // A soldier's gun ("<monster model>#gun<skin>": vr_adguns.cpp) is made from its monster's file. An upgraded weapon
-    // ("<AD view model>#vr") always loads: AD's v_plasma.mdl is skipped in AD's folder (an official pak's name), and was
-    // found as ours until our Thunderbolt's plasma model became v_light_plasma.mdl (2026-11-08).
+    // ("<AD view model>#vr") always loads: AD's v_plasma.mdl is skipped in AD's folder (an official pak's name), and
+    // was found as ours until our Thunderbolt's plasma model became v_light_plasma.mdl (2026-11-08).
     char file[MAX_QPATH] = {};
-    if(model && !adweapons::isMade(model))
+    if (model && !adweapons::isMade(model))
     {
         q_strlcpy(file, model, sizeof(file));
-        if(char* cut = ZA_STRCHR(file, '#')) { *cut = '\0'; }
+        if (char* cut = ZA_STRCHR(file, '#'))
+        {
+            *cut = '\0';
+        }
     }
     return qvr::vr_ad_mounted.value != 0.f && scope && (!file[0] || COM_FileExists(file, nullptr));
 }
@@ -362,9 +413,9 @@ constexpr float tintEase = 0.1f; // seconds: the shown tint's time constant towa
 
 struct TintState
 {
-    float shown = 0.f;           // the density drawn (0-255)
-    float colour[3] = {};        // and its colour
-    double last = -1.0;          // cl.time it was eased to
+    float  shown     = 0.f;  // the density drawn (0-255)
+    float  colour[3] = {};   // and its colour
+    double last      = -1.0; // cl.time it was eased to
 } tintState;
 
 } // namespace
@@ -379,29 +430,32 @@ extern "C" float VR_AD_SkyFog(float mapOwn)
 
 extern "C" void VR_AD_TintBlend(float* r, float* g, float* b, float* a, float percent)
 {
-    const int packed = cl.stats[qvr::protocol::STAT_QVR_ADTINT];
-    const int denStat = cl.stats[qvr::protocol::STAT_QVR_ADTINTDEN];
-    const bool fade = (denStat & 256) != 0;
-    const float target = static_cast<float>(za::clamp(denStat & 255, 0, 255));
-    const float want[3] = {static_cast<float>((packed >> 16) & 255), static_cast<float>((packed >> 8) & 255),
-        static_cast<float>(packed & 255)};
+    const int   packed  = cl.stats[qvr::protocol::STAT_QVR_ADTINT];
+    const int   denStat = cl.stats[qvr::protocol::STAT_QVR_ADTINTDEN];
+    const bool  fade    = (denStat & 256) != 0;
+    const float target  = static_cast<float>(za::clamp(denStat & 255, 0, 255));
+    const float want[3] = {static_cast<float>((packed >> 16) & 255),
+                           static_cast<float>((packed >> 8) & 255),
+                           static_cast<float>(packed & 255)};
 
     const double dt = cl.time - tintState.last;
-    const float k = (tintState.last < 0.0 || dt < 0.0 || dt > 0.5) ? 1.f
-                    : 1.f - za::exp(-static_cast<float>(dt) / tintEase);
-    tintState.last = cl.time;
+    const float k = (tintState.last < 0.0 || dt < 0.0 || dt > 0.5) ? 1.f : 1.f - za::exp(-static_cast<float>(dt) / tintEase);
+    tintState.last        = cl.time;
     const bool snapColour = tintState.shown < 1.f;
     // (A camera's fade darkens at once: it hides the cut to the camera, as AD's own; it eases back like a tint.)
     tintState.shown = fade && target > tintState.shown ? target : tintState.shown + (target - tintState.shown) * k;
-    if(tintState.shown < 0.5f && target == 0.f) { tintState.shown = 0.f; }
-    for(int i = 0; i < 3; ++i)
+    if (tintState.shown < 0.5f && target == 0.f)
+    {
+        tintState.shown = 0.f;
+    }
+    for (int i = 0; i < 3; ++i)
     {
         tintState.colour[i] = snapColour ? want[i] : tintState.colour[i] + (want[i] - tintState.colour[i]) * k;
     }
 
     const float scale = fade ? 1.f : za::clamp(qvr::vr_ad_tints.value, 0.f, 1.f);
-    float a2 = tintState.shown / 255.f * scale * percent / 100.f;
-    if(a2 <= 0.f)
+    float       a2    = tintState.shown / 255.f * scale * percent / 100.f;
+    if (a2 <= 0.f)
     {
         return;
     }
@@ -416,15 +470,22 @@ extern "C" void VR_AD_TintBlend(float* r, float* g, float* b, float* a, float pe
 void qvr::ad::tintInfo()
 {
     Con_Printf("adtint: stat %d %d (%s), shown %.1f (%.0f %.0f %.0f), scale %.2f, blend alpha %.3f\n",
-        cl.stats[protocol::STAT_QVR_ADTINT], cl.stats[protocol::STAT_QVR_ADTINTDEN] & 255,
-        (cl.stats[protocol::STAT_QVR_ADTINTDEN] & 256) ? "fade" : "tint", tintState.shown, tintState.colour[0],
-        tintState.colour[1], tintState.colour[2], qvr::vr_ad_tints.value, V_SeatView()->blend[3]);
+               cl.stats[protocol::STAT_QVR_ADTINT],
+               cl.stats[protocol::STAT_QVR_ADTINTDEN] & 255,
+               (cl.stats[protocol::STAT_QVR_ADTINTDEN] & 256) ? "fade" : "tint",
+               tintState.shown,
+               tintState.colour[0],
+               tintState.colour[1],
+               tintState.colour[2],
+               qvr::vr_ad_tints.value,
+               V_SeatView()->blend[3]);
 }
 
 void qvr::ad::skyFogInfo()
 {
     Con_Printf("adskyfog: stat %g, sky fog drawn %g (the map's own: -1)\n",
-        cl.statsf[protocol::STAT_QVR_ADSKYFOG], VR_AD_SkyFog(-1.f));
+               cl.statsf[protocol::STAT_QVR_ADSKYFOG],
+               VR_AD_SkyFog(-1.f));
 }
 
 // A shotgun's pellets/tracer leave one muzzle together. Point hull traces can meet the
@@ -432,13 +493,13 @@ void qvr::ad::skyFogInfo()
 // pass other pellets (of either owner), while still meeting bodies and solid props.
 extern "C" int VR_AD_PelletsPass(const edict_t* mover, const edict_t* target)
 {
-    if(!mover || !qvr::progs::bindings().isVrProgs)
+    if (!mover || !qvr::progs::bindings().isVrProgs)
     {
         return 0;
     }
     const int movingType = static_cast<int>(mover->v.movetype);
     const int targetType = static_cast<int>(target->v.movetype);
-    if((movingType != MOVETYPE_FLYMISSILE && movingType != MOVETYPE_FLY) ||
+    if ((movingType != MOVETYPE_FLYMISSILE && movingType != MOVETYPE_FLY) ||
         (targetType != MOVETYPE_FLYMISSILE && targetType != MOVETYPE_FLY))
     {
         return 0;

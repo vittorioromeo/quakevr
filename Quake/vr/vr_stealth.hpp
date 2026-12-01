@@ -7,9 +7,9 @@
 namespace qvr::stealth
 {
 
-// The client: the light on its own player at `point` (his origin), as the stealth AI reckons it (stealthlight's sum: his
-// map's lightmaps and the dynamic lights he sees, his own flashlight's left out), measured ten times a second; -1 with no
-// world (or playing a demo). Sent in his VR move (vr_move.hpp) for the server's clientlight.
+// The client: the light on its own player at `point` (his origin), as the stealth AI reckons it (stealthlight's sum:
+// his map's lightmaps and the dynamic lights he sees, his own flashlight's left out), measured ten times a second; -1
+// with no world (or playing a demo). Sent in his VR move (vr_move.hpp) for the server's clientlight.
 [[nodiscard]] float lightAt(const glm::vec3& point);
 
 // The same measured now (not the tenth of a second's), and the dynamic lights' share of it added to `dynamic`:

@@ -40,20 +40,20 @@ namespace qvr::mapinstall
 
 // A zip whose files unpack to more than maxUnpackRatio times its size is refused as a zip bomb (a real package's files
 // are 1 to 10 times its zip; deflate's ceiling is about 1000), unless they come to unpackRatioFloor or less.
-constexpr za::U64 maxUnpackRatio = 100;
+constexpr za::U64 maxUnpackRatio   = 100;
 constexpr za::U64 unpackRatioFloor = 256ull * 1024 * 1024;
 // Left free on the disk past a download's zip, and past an unpacking's files.
 constexpr za::U64 diskMargin = 64ull * 1024 * 1024;
-constexpr int maxFiles = 20000;
+constexpr int     maxFiles   = 20000;
 
 // Where a job is. Downloaded means the zip is in the cache; Installed means its files are in the game dir.
 enum class Phase
 {
-    Idle,       // no job
-    Download,   // the zip is coming
-    Extract,    // the zip is unpacking
-    Done,       // the job finished
-    Failed,     // it stopped (its `message` says why)
+    Idle,     // no job
+    Download, // the zip is coming
+    Extract,  // the zip is unpacking
+    Done,     // the job finished
+    Failed,   // it stopped (its `message` says why)
 };
 
 // One file an installed package wrote (maps_installed.txt's line).
@@ -61,7 +61,7 @@ struct InstalledFile
 {
     za::String sha;
     za::String path; // in the game dir, e.g. "maps/colony5.bsp"
-    za::U64 bytes{0};
+    za::U64    bytes{0};
 };
 
 // A package that is installed, as the Installed list shows it.
@@ -69,30 +69,29 @@ struct Installed
 {
     za::String sha;
     za::String title;
-    za::U64 bytes{0};
-    int files{0};
+    za::U64    bytes{0};
+    int        files{0};
 };
 
 // The one live job, and what it reported. Filled by the worker thread behind `handoff`, read by poll() and the page.
 struct Job
 {
-    za::String sha;     // the package it is for
-    za::String title;   // its title, for the console line and the page
-    Phase phase{Phase::Idle};
-    bool install{true}; // false: only download the zip
-    za::String message; // what to show ("4.1 MB of 5.1 MB", "12 files written, 2 already there")
-    za::U64 gotBytes{0}; // zip bytes received so far
-    za::U64 zipBytes{0}; // the package's size (the index's), for the percent
-    int extractMs{0};  // what the unpacking took (maps_stats and the scratch file)
-    int downloadMs{0};
-    int written{0}; // files written
-    int skipped{0}; // files left as they were (already on disk)
-    za::Vector<InstalledFile> wrote; // what it put in the game dir (poll() records these in maps_installed.txt)
+    za::String                sha;   // the package it is for
+    za::String                title; // its title, for the console line and the page
+    Phase                     phase{Phase::Idle};
+    bool                      install{true}; // false: only download the zip
+    za::String                message;       // what to show ("4.1 MB of 5.1 MB", "12 files written, 2 already there")
+    za::U64                   gotBytes{0};   // zip bytes received so far
+    za::U64                   zipBytes{0};   // the package's size (the index's), for the percent
+    int                       extractMs{0};  // what the unpacking took (maps_stats and the scratch file)
+    int                       downloadMs{0};
+    int                       written{0}; // files written
+    int                       skipped{0}; // files left as they were (already on disk)
+    za::Vector<InstalledFile> wrote;      // what it put in the game dir (poll() records these in maps_installed.txt)
 
     auto members()
     {
-        return mem::list(sha, title, phase, install, message, gotBytes, zipBytes, extractMs, downloadMs, written,
-            skipped, wrote);
+        return mem::list(sha, title, phase, install, message, gotBytes, zipBytes, extractMs, downloadMs, written, skipped, wrote);
     }
 };
 

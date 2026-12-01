@@ -52,12 +52,12 @@ namespace
 
 struct Sample
 {
-    double time{0.0};
-    glm::vec3 pos{0.f};    // world units
-    glm::vec3 vel{0.f};    // controller point
+    double    time{0.0};
+    glm::vec3 pos{0.f}; // world units
+    glm::vec3 vel{0.f}; // controller point
     glm::vec3 angVel{0.f};
     glm::vec3 forward{1.f, 0.f, 0.f};
-    double spinTime{0.0}; // when `angVel` is for: `time` less the spin's lag (Motion::spinLag)
+    double    spinTime{0.0}; // when `angVel` is for: `time` less the spin's lag (Motion::spinLag)
 };
 
 // Over a second at 240 fps (the windows take under 0.4 s of it at their sliders' most).
@@ -66,8 +66,8 @@ constexpr int capacity = 256;
 struct History
 {
     za::Array<Sample, capacity> samples;
-    int count{0};
-    int next{0};
+    int                         count{0};
+    int                         next{0};
 
     // i = 0 is the newest sample.
     [[nodiscard]] const Sample& at(int i) const
@@ -78,12 +78,12 @@ struct History
     void clear()
     {
         count = 0;
-        next = 0;
+        next  = 0;
     }
 };
 
 // seat-shared: scratch, used within one call
-History bothHistory;    // estimateBothAt's samples (scratch: off the stack)
+History bothHistory; // estimateBothAt's samples (scratch: off the stack)
 // seat-shared: scratch, used within one call
 History ownBothHistory; // the same of ownHistories
 
@@ -101,7 +101,7 @@ History ownBothHistory; // the same of ownHistories
 struct Track
 {
     const History& h;
-    bool spin;
+    bool           spin;
 
     [[nodiscard]] int size() const
     {
@@ -124,10 +124,10 @@ struct Track
     [[nodiscard]] int after(double t) const
     {
         int lo = 0, hi = size();
-        while(lo < hi)
+        while (lo < hi)
         {
             const int mid = (lo + hi) / 2;
-            if(time(mid) > t)
+            if (time(mid) > t)
             {
                 hi = mid;
             }
@@ -143,16 +143,16 @@ struct Track
     // the samples' times only increase (push); the spin's may not (each sample's lag its own), so searched.
     [[nodiscard]] int afterNear(double t, int k) const
     {
-        if(spin)
+        if (spin)
         {
             return after(t);
         }
         k = za::clamp(k, 0, size());
-        while(k < size() && time(k) <= t)
+        while (k < size() && time(k) <= t)
         {
             k++;
         }
-        while(k > 0 && time(k - 1) > t)
+        while (k > 0 && time(k - 1) > t)
         {
             k--;
         }
@@ -168,11 +168,11 @@ struct Track
     // valueAt(t), `k` being after(t).
     [[nodiscard]] glm::dvec3 valueAfter(double t, int k) const
     {
-        if(k == 0)
+        if (k == 0)
         {
             return value(0);
         }
-        if(k >= size())
+        if (k >= size())
         {
             return value(size() - 1);
         }
@@ -181,18 +181,18 @@ struct Track
     }
 };
 
-// Where `t` falls among a track's samples: `k` the first after it (0: before them all, size(): after them all) and, between
-// samples k - 1 and k, how far from the one to the other (`s`).
+// Where `t` falls among a track's samples: `k` the first after it (0: before them all, size(): after them all) and,
+// between samples k - 1 and k, how far from the one to the other (`s`).
 struct Bracket
 {
-    int k{0};
+    int   k{0};
     float s{0.f};
 };
 [[nodiscard]] Bracket bracket(const Track& tr, double t)
 {
     Bracket b;
     b.k = tr.after(t);
-    if(b.k > 0 && b.k < tr.size())
+    if (b.k > 0 && b.k < tr.size())
     {
         const double t0 = tr.time(b.k - 1), t1 = tr.time(b.k);
         b.s = static_cast<float>(t1 > t0 ? (t - t0) / (t1 - t0) : 1.0);
@@ -203,9 +203,9 @@ struct Bracket
 // Where a history's samples put the hand at `t` (world units; linear between them).
 [[nodiscard]] glm::vec3 posAt(const History& h, double t)
 {
-    const Track tr{h, false};
+    const Track   tr{h, false};
     const Bracket b = bracket(tr, t);
-    if(b.k == 0 || b.k >= tr.size())
+    if (b.k == 0 || b.k >= tr.size())
     {
         return tr.at(b.k == 0 ? 0 : tr.size() - 1).pos;
     }
@@ -227,42 +227,44 @@ struct Bracket
 // points are found from the piece's sample, afterNear, not searched for.)
 [[nodiscard]] glm::dvec3 localFit(const Track& tr, double centre, double a, double b, int degree, bool speed = false)
 {
-    const auto valueNear = [&](double t, int k) {
+    const auto valueNear = [&](double t, int k)
+    {
         const glm::dvec3 v = tr.valueAfter(t, tr.afterNear(t, k));
         return speed ? glm::dvec3{glm::length(v), 0.0, 0.0} : v;
     };
     const auto valueAt = [&](double t) { return valueNear(t, tr.after(t)); };
-    if(tr.size() == 0)
+    if (tr.size() == 0)
     {
         return glm::dvec3{0.0};
     }
-    if(b - a < 1e-6)
+    if (b - a < 1e-6)
     {
         return valueAt(centre);
     }
 
     constexpr double gaussX[3] = {-0.7745966692414834, 0.0, 0.7745966692414834};
     constexpr double gaussW[3] = {5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0};
-    double m[5]{};
-    glm::dvec3 y[3]{glm::dvec3{0.0}, glm::dvec3{0.0}, glm::dvec3{0.0}};
+    double           m[5]{};
+    glm::dvec3       y[3]{glm::dvec3{0.0}, glm::dvec3{0.0}, glm::dvec3{0.0}};
     // [p, q] up to the sample `end` (its end's; past the last sample: size()).
-    const auto piece = [&](double p, double q, int end) {
-        if(q <= p)
+    const auto piece = [&](double p, double q, int end)
+    {
+        if (q <= p)
         {
             return;
         }
         const double half = (q - p) * 0.5, mid = (p + q) * 0.5;
-        for(int g = 0; g < 3; g++)
+        for (int g = 0; g < 3; g++)
         {
-            const double t = mid + half * gaussX[g];
-            const double w = half * gaussW[g];
-            const glm::dvec3 v = valueNear(t, end);
-            const double x = t - centre;
-            double px = 1.0;
-            for(int k = 0; k < 5; k++)
+            const double     t  = mid + half * gaussX[g];
+            const double     w  = half * gaussW[g];
+            const glm::dvec3 v  = valueNear(t, end);
+            const double     x  = t - centre;
+            double           px = 1.0;
+            for (int k = 0; k < 5; k++)
             {
                 m[k] += w * px;
-                if(k < 3)
+                if (k < 3)
                 {
                     y[k] += v * (w * px);
                 }
@@ -271,31 +273,31 @@ struct Bracket
         }
     };
     double p = a;
-    int k = tr.after(a);
-    for(; k < tr.size() && tr.time(k) < b; k++)
+    int    k = tr.after(a);
+    for (; k < tr.size() && tr.time(k) < b; k++)
     {
         piece(p, tr.time(k), k);
         p = tr.time(k);
     }
     piece(p, b, k);
 
-    if(degree >= 2)
+    if (degree >= 2)
     {
         const double mm[3][3] = {{m[0], m[1], m[2]}, {m[1], m[2], m[3]}, {m[2], m[3], m[4]}};
-        if(const double d = det3(mm); za::abs(d) > 1e-30)
+        if (const double d = det3(mm); za::abs(d) > 1e-30)
         {
             glm::dvec3 out{0.0};
-            for(int c = 0; c < 3; c++)
+            for (int c = 0; c < 3; c++)
             {
                 const double mc[3][3] = {{y[0][c], m[1], m[2]}, {y[1][c], m[2], m[3]}, {y[2][c], m[3], m[4]}};
-                out[c] = det3(mc) / d;
+                out[c]                = det3(mc) / d;
             }
             return out;
         }
     }
-    if(degree >= 1)
+    if (degree >= 1)
     {
-        if(const double d = m[0] * m[2] - m[1] * m[1]; d > 1e-30)
+        if (const double d = m[0] * m[2] - m[1] * m[1]; d > 1e-30)
         {
             return (y[0] * m[2] - y[1] * m[1]) / d;
         }
@@ -304,8 +306,8 @@ struct Bracket
 }
 
 // The speeds the peak is looked for at (releasePeak: one a millisecond of the window).
-constexpr double peakGrid = 0.001;
-constexpr int peakGridMax = 1024;
+constexpr double                   peakGrid    = 0.001;
+constexpr int                      peakGridMax = 1024;
 za::Array<double, peakGridMax + 1> peakSpeeds; // seat-shared: scratch, used within one call
 // The peak: the middle of where the smoothed speed is within this share of its top (weighed by how far within), not
 // its very top, which a flat-topped or noisy peak moves by tens of milliseconds for a hundredth of its speed.
@@ -338,66 +340,67 @@ struct Stroke
     float peak{0.f}; // the controller's fastest speed in the release's window (real m/s)
 };
 
-constexpr float strokeStop = 0.2f;       // of the peak's speed
-constexpr float strokeStill = 0.1f;      // m/s, real
-constexpr double strokeLookback = 2.0;   // real seconds
+constexpr float  strokeStop     = 0.2f; // of the peak's speed
+constexpr float  strokeStill    = 0.1f; // m/s, real
+constexpr double strokeLookback = 2.0;  // real seconds
 
 [[nodiscard]] Stroke strokeOf(const History& own, double releaseTime, double real)
 {
-    const double from = releaseTime - static_cast<double>(za::max(vr_throw_window.value, 0.f)) * real;
-    int peak = -1;
-    float peakSpeed = 0.f;
-    for(int i = 0; i < own.count; i++)
+    const double from      = releaseTime - static_cast<double>(za::max(vr_throw_window.value, 0.f)) * real;
+    int          peak      = -1;
+    float        peakSpeed = 0.f;
+    for (int i = 0; i < own.count; i++)
     {
         const Sample& s = own.at(i);
-        if(const float speed = glm::length(s.vel); s.time >= from && s.time <= releaseTime && speed > peakSpeed)
+        if (const float speed = glm::length(s.vel); s.time >= from && s.time <= releaseTime && speed > peakSpeed)
         {
-            peak = i;
+            peak      = i;
             peakSpeed = speed;
         }
     }
-    if(peak < 0)
+    if (peak < 0)
     {
         return {};
     }
-    const float stop = za::max(peakSpeed * strokeStop, strokeStill / static_cast<float>(real)); // the samples' m/s
+    const float  stop   = za::max(peakSpeed * strokeStop, strokeStill / static_cast<float>(real)); // the samples' m/s
     const double oldest = releaseTime - strokeLookback * real;
-    const auto moving = [&](int i) { return glm::length(own.at(i).vel) >= stop; };
-    int last = peak; // newest of the stroke (i = 0 the newest sample)
-    while(last > 0 && own.at(last - 1).time <= releaseTime && moving(last - 1))
+    const auto   moving = [&](int i) { return glm::length(own.at(i).vel) >= stop; };
+    int          last   = peak; // newest of the stroke (i = 0 the newest sample)
+    while (last > 0 && own.at(last - 1).time <= releaseTime && moving(last - 1))
     {
         last--;
     }
     int first = peak; // its oldest
-    while(first + 1 < own.count && own.at(first + 1).time >= oldest && moving(first + 1))
+    while (first + 1 < own.count && own.at(first + 1).time >= oldest && moving(first + 1))
     {
         first++;
     }
     Stroke out;
-    for(int i = last; i < first; i++)
+    for (int i = last; i < first; i++)
     {
         out.path += glm::length(own.at(i).pos - own.at(i + 1).pos);
     }
     out.path /= units::metresToUnits();
     out.duration = static_cast<float>((own.at(last).time - own.at(first).time) / real);
-    out.peak = peakSpeed * static_cast<float>(real);
+    out.peak     = peakSpeed * static_cast<float>(real);
     return out;
 }
 
 // The bullet-time throw (archive/ROUND22.md, "Bullet-time throws: the stroke's tempo", and "... only": the older rules
-// removed): in slow motion the controller's samples are in the game's time, 1/scale times its real speed. A throw made at real speed (a flick, a toss to re-grip,
-// a quick lob) is taken at its real speed: as small as it was made. The full-strength throw made slowly with the
-// slowed world is taken at its game-time speed: as at full speed. Which, its stroke tells without a threshold: its
-// tempo, its path up to the release over its peak speed (real seconds; it grows with the time the stroke took, but
-// unlike that is not moved by where the speed's edges fell), against the tempo a stroke of its path has at real speed:
-// vr_throw_slowmo_stroke_time for a full arm's (strokeFullPath to the release), shorter ones quicker (a toss's
-// strokeShortTempo of it). One that many times longer was made that many times slower, its speed raised as much (the
-// gain), from 1 up to 1/scale: a stroke slowed so ends up at about the speed the same stroke has at real speed, however
-// slowly it was made (a slow 5 cm toss is still a 5 cm toss). Continuous in the motion: no threshold to cross.
-// The synthetic strokes (stroke_sweep_test.sh, flick_slowmo_test.sh) at real speed: flicks, nudges and lobs 0.02 to
-// 0.10 s for 2 to 40 cm, overhands (53 cm) 0.09 and 0.12 s (with the wrist); made 3.3 times slower, 3.2 times that.
-constexpr float strokeFullPath = 0.5f;    // metres
-constexpr float strokeShortTempo = 0.6f;  // of vr_throw_slowmo_stroke_time, a stroke of no path's
+// removed): in slow motion the controller's samples are in the game's time, 1/scale times its real speed. A throw made
+// at real speed (a flick, a toss to re-grip, a quick lob) is taken at its real speed: as small as it was made. The
+// full-strength throw made slowly with the slowed world is taken at its game-time speed: as at full speed. Which, its
+// stroke tells without a threshold: its tempo, its path up to the release over its peak speed (real seconds; it grows
+// with the time the stroke took, but unlike that is not moved by where the speed's edges fell), against the tempo a
+// stroke of its path has at real speed: vr_throw_slowmo_stroke_time for a full arm's (strokeFullPath to the release),
+// shorter ones quicker (a toss's strokeShortTempo of it). One that many times longer was made that many times slower,
+// its speed raised as much (the gain), from 1 up to 1/scale: a stroke slowed so ends up at about the speed the same
+// stroke has at real speed, however slowly it was made (a slow 5 cm toss is still a 5 cm toss). Continuous in the
+// motion: no threshold to cross. The synthetic strokes (stroke_sweep_test.sh, flick_slowmo_test.sh) at real speed:
+// flicks, nudges and lobs 0.02 to 0.10 s for 2 to 40 cm, overhands (53 cm) 0.09 and 0.12 s (with the wrist); made 3.3
+// times slower, 3.2 times that.
+constexpr float strokeFullPath   = 0.5f; // metres
+constexpr float strokeShortTempo = 0.6f; // of vr_throw_slowmo_stroke_time, a stroke of no path's
 
 struct Gain
 {
@@ -409,14 +412,14 @@ struct Gain
 {
     Gain g;
     g.tempo = stroke.peak > 1e-3f ? stroke.path / stroke.peak : 0.f;
-    if(vr_throw_slowmo_real_strength.value != 0.f || real >= 1.0)
+    if (vr_throw_slowmo_real_strength.value != 0.f || real >= 1.0)
     {
         return g;
     }
-    const float most = 1.f / static_cast<float>(real);
+    const float most  = 1.f / static_cast<float>(real);
     const float quick = za::max(vr_throw_slowmo_stroke_time.value, 1e-3f) *
                         (strokeShortTempo + (1.f - strokeShortTempo) * stroke.path / strokeFullPath);
-    g.gain = za::clamp(g.tempo / quick, 1.f, most);
+    g.gain            = za::clamp(g.tempo / quick, 1.f, most);
     return g;
 }
 
@@ -425,14 +428,14 @@ struct Gain
 [[nodiscard]] glm::vec3 pitched(const glm::vec3& vel)
 {
     const float level = glm::length(glm::vec2{vel.x, vel.y});
-    if(vr_throw_pitch.value == 0.f || level < 1e-4f)
+    if (vr_throw_pitch.value == 0.f || level < 1e-4f)
     {
         return vel;
     }
-    const float most = glm::radians(89.9f);
-    const float up = CLAMP(-most, za::atan2(vel.z, level) + glm::radians(vr_throw_pitch.value), most);
-    const float speed = glm::length(vel);
-    const glm::vec2 way = glm::vec2{vel.x, vel.y} / level;
+    const float     most  = glm::radians(89.9f);
+    const float     up    = CLAMP(-most, za::atan2(vel.z, level) + glm::radians(vr_throw_pitch.value), most);
+    const float     speed = glm::length(vel);
+    const glm::vec2 way   = glm::vec2{vel.x, vel.y} / level;
     return glm::vec3{way * (speed * za::cos(up)), speed * za::sin(up)};
 }
 
@@ -448,43 +451,43 @@ struct Gain
 // `rate`: the samples' clock's seconds in one of the windows' (strokeEstimate).
 [[nodiscard]] Estimate releasePeak(const History& h, double releaseTime, float leverArm, bool wrist, double rate, bool pitch = true)
 {
-    if(h.count == 0)
+    if (h.count == 0)
     {
         return {};
     }
-    const Track vel{h, false};
-    const Track spin{h, true};
-    const double lo = vel.time(0);
-    const double newest = vel.time(vel.size() - 1);
-    const double to = za::clamp(releaseTime, lo, newest);
-    const double from = za::max(lo, to - static_cast<double>(za::max(vr_throw_window.value, 0.f)) * rate);
-    const double span = static_cast<double>(za::max(vr_throw_peak_span.value, 0.f)) * rate;
-    const auto smoothed = [&](double t) { return localFit(vel, t, za::max(t - span, lo), za::min(t + span, to), 1); };
+    const Track  vel{h, false};
+    const Track  spin{h, true};
+    const double lo       = vel.time(0);
+    const double newest   = vel.time(vel.size() - 1);
+    const double to       = za::clamp(releaseTime, lo, newest);
+    const double from     = za::max(lo, to - static_cast<double>(za::max(vr_throw_window.value, 0.f)) * rate);
+    const double span     = static_cast<double>(za::max(vr_throw_peak_span.value, 0.f)) * rate;
+    const auto   smoothed = [&](double t) { return localFit(vel, t, za::max(t - span, lo), za::min(t + span, to), 1); };
 
     // The smoothed speed a millisecond apart over the window, and the middle of its top.
-    const int n = za::clamp(static_cast<int>((to - from) / (peakGrid * rate) + 0.5), 0, peakGridMax);
+    const int    n    = za::clamp(static_cast<int>((to - from) / (peakGrid * rate) + 0.5), 0, peakGridMax);
     const double step = n > 0 ? (to - from) / n : 0.0;
-    int best = 0;
-    for(int i = 0; i <= n; i++)
+    int          best = 0;
+    for (int i = 0; i <= n; i++)
     {
         peakSpeeds[i] = glm::length(smoothed(from + step * i));
-        if(peakSpeeds[i] > peakSpeeds[best])
+        if (peakSpeeds[i] > peakSpeeds[best])
         {
             best = i;
         }
     }
     const double floor = peakSpeeds[best] * (1.0 - peakTopShare);
-    int first = best, last = best;
-    while(first > 0 && peakSpeeds[first - 1] >= floor)
+    int          first = best, last = best;
+    while (first > 0 && peakSpeeds[first - 1] >= floor)
     {
         first--;
     }
-    while(last < n && peakSpeeds[last + 1] >= floor)
+    while (last < n && peakSpeeds[last + 1] >= floor)
     {
         last++;
     }
     double weight = 0.0, sum = 0.0;
-    for(int i = first; i <= last; i++)
+    for (int i = first; i <= last; i++)
     {
         weight += peakSpeeds[i] - floor;
         sum += (peakSpeeds[i] - floor) * (from + step * i);
@@ -494,11 +497,11 @@ struct Gain
     glm::dvec3 v = smoothed(peak);
     // As fast as the speeds' parabola about the peak says (a line's average of a peak is a little under its top); not
     // at the release (the parabola would run on past it).
-    if(const double speed = glm::length(v); speed > 1e-4 && peak < to - step * 0.5)
+    if (const double speed = glm::length(v); speed > 1e-4 && peak < to - step * 0.5)
     {
         const double fit = peakFit * rate;
         const double top = localFit(vel, peak, za::max(peak - fit, lo), za::min(peak + fit, to), 2, true).x;
-        if(top > speed)
+        if (top > speed)
         {
             v *= za::min(top, 1.2 * speed) / speed;
         }
@@ -506,10 +509,10 @@ struct Gain
 
     // The direction from the hand's way over the lookback before the peak: at the peak itself an overarm throw is
     // already curving down, and throws went lower than meant.
-    if(const double lookback = static_cast<double>(vr_throw_dir_lookback.value) * rate; lookback > 0.0)
+    if (const double lookback = static_cast<double>(vr_throw_dir_lookback.value) * rate; lookback > 0.0)
     {
         const glm::dvec3 dir = localFit(vel, peak, za::max(peak - lookback, lo), peak, 0);
-        if(glm::length(dir) > 1e-4 && glm::length(v) > 1e-4)
+        if (glm::length(dir) > 1e-4 && glm::length(v) > 1e-4)
         {
             v = glm::normalize(dir) * glm::length(v);
         }
@@ -517,27 +520,28 @@ struct Gain
     glm::vec3 velocity{v};
 
     // The spin, the mean over twice the span (noisier).
-    const glm::vec3 angVel{localFit(spin, peak, za::max(peak - span * 2.0, spin.time(0)), za::min(peak + span * 2.0, to), 0)};
+    const glm::vec3 angVel{
+        localFit(spin, peak, za::max(peak - span * 2.0, spin.time(0)), za::min(peak + span * 2.0, to), 0)};
 
     // Where the hand was and pointed at the peak (between the samples: a flick turns it 11 degrees in a frame at 72 fps).
     glm::vec3 forward = vel.at(vel.size() - 1).forward;
-    glm::vec3 pos = vel.at(vel.size() - 1).pos;
-    if(const Bracket b = bracket(vel, peak); b.k == 0)
+    glm::vec3 pos     = vel.at(vel.size() - 1).pos;
+    if (const Bracket b = bracket(vel, peak); b.k == 0)
     {
         forward = vel.at(0).forward;
-        pos = vel.at(0).pos;
+        pos     = vel.at(0).pos;
     }
-    else if(b.k < vel.size())
+    else if (b.k < vel.size())
     {
         const glm::vec3 f = glm::mix(vel.at(b.k - 1).forward, vel.at(b.k).forward, b.s);
-        forward = glm::length(f) > 1e-4f ? glm::normalize(f) : vel.at(b.k).forward;
-        pos = glm::mix(vel.at(b.k - 1).pos, vel.at(b.k).pos, b.s); // (posAt(h, peak))
+        forward           = glm::length(f) > 1e-4f ? glm::normalize(f) : vel.at(b.k).forward;
+        pos               = glm::mix(vel.at(b.k - 1).pos, vel.at(b.k).pos, b.s); // (posAt(h, peak))
     }
 
     // The object's centre, and the velocity a clear wrist flick adds there.
     const glm::vec3 lever = forward * leverArm; // metres
-    glm::vec3 flick{0.f};
-    if(glm::length(angVel) * static_cast<float>(rate) > vr_throw_ang_threshold.value) // (real rad/s)
+    glm::vec3       flick{0.f};
+    if (glm::length(angVel) * static_cast<float>(rate) > vr_throw_ang_threshold.value) // (real rad/s)
     {
         flick = glm::cross(angVel, lever) * vr_throw_ang_factor.value;
         velocity += flick;
@@ -545,7 +549,7 @@ struct Gain
     // The part of it the hand's turn about the wrist gives (vr_throw_wrist_dist behind the controller's point): a heavy
     // thing keeps less of it (weight::throwVelocity), the wrist being too weak to flick it. Not pitched (vr_throw_pitch
     // turns the whole throw a little).
-    if(wrist)
+    if (wrist)
     {
         flick += glm::cross(angVel, forward * za::max(vr_throw_wrist_dist.value, 0.f));
     }
@@ -562,65 +566,68 @@ struct Gain
 {
     static_assert(sizeof(Sample) == sizeof(double) * 2 + sizeof(glm::vec3) * 4, "Sample has padding: compare by member");
     // (Filled from slot 0 on from their last clear on, the same slots in use when both counts and nexts agree.)
-    return &a == &b || (a.count == b.count && a.next == b.next &&
-                           ZA_MEMCMP(a.samples.data(), b.samples.data(), sizeof(Sample) * static_cast<za::SizeT>(a.count)) == 0);
+    return &a == &b ||
+           (a.count == b.count && a.next == b.next &&
+            ZA_MEMCMP(a.samples.data(), b.samples.data(), sizeof(Sample) * static_cast<za::SizeT>(a.count)) == 0);
 }
 
 void push(History& h, const Sample& s)
 {
     const double time = s.time;
-    if(h.count > 0 && h.at(0).time == time)
+    if (h.count > 0 && h.at(0).time == time)
     {
         // Resampled within the same frame (the hands were recomputed): replace.
         h.samples[(h.next - 1 + capacity) % capacity] = s;
         return;
     }
 
-    if(h.count > 0 && time < h.at(0).time)
+    if (h.count > 0 && time < h.at(0).time)
     {
         h.clear(); // time went backwards (new map, demo, another runtime clock): start over
     }
 
     h.samples[h.next] = s;
-    h.next = (h.next + 1) % capacity;
-    h.count = za::min(h.count + 1, capacity);
+    h.next            = (h.next + 1) % capacity;
+    h.count           = za::min(h.count + 1, capacity);
 }
 
 // A throw (in slow motion: clockRate() `real` under 1) from the hand's samples `hand` (where and when the object leaves
 // it, as drawn) and its controller's own `own` (the way, speed and spin: in slow motion the slowed hand lags it and is
-// capped at vr_timescale_hand_speed, _spin; otherwise the same samples, and the estimate is releasePeak's own). The controller's game-time speed times the time scale
-// is its real one; times strokeGain's too, the throw's. The windows are the same multiple of the game's time (real
-// seconds for a stroke at real speed, the game's for one made slowly with the world: the same part of the arc as at
-// full speed). A raised throw is capped at vr_throw_slowmo_max_speed, never under its real speed.
+// capped at vr_timescale_hand_speed, _spin; otherwise the same samples, and the estimate is releasePeak's own). The
+// controller's game-time speed times the time scale is its real one; times strokeGain's too, the throw's. The windows
+// are the same multiple of the game's time (real seconds for a stroke at real speed, the game's for one made slowly
+// with the world: the same part of the arc as at full speed). A raised throw is capped at vr_throw_slowmo_max_speed,
+// never under its real speed.
 [[nodiscard]] Estimate strokeEstimate(const History& hand, const History& own, double releaseTime, float leverArm, bool wrist, double real)
 {
-    const Stroke stroke = strokeOf(own, releaseTime, real);
-    const Gain g = strokeGain(stroke, real);
-    float k = static_cast<float>(real) * g.gain; // of the game-time velocity
-    Estimate e = releasePeak(hand, releaseTime, leverArm, wrist, k);
-    const bool same = sameSamples(hand, own);
-    const Estimate o = same ? e : releasePeak(own, releaseTime, leverArm, wrist, k);
-    if(const float speed = glm::length(o.vel) * k, cap = vr_throw_slowmo_max_speed.value; g.gain > 1.f && cap > 0.f && speed > cap)
+    const Stroke   stroke = strokeOf(own, releaseTime, real);
+    const Gain     g      = strokeGain(stroke, real);
+    float          k      = static_cast<float>(real) * g.gain; // of the game-time velocity
+    Estimate       e      = releasePeak(hand, releaseTime, leverArm, wrist, k);
+    const bool     same   = sameSamples(hand, own);
+    const Estimate o      = same ? e : releasePeak(own, releaseTime, leverArm, wrist, k);
+    if (const float speed = glm::length(o.vel) * k, cap = vr_throw_slowmo_max_speed.value;
+        g.gain > 1.f && cap > 0.f && speed > cap)
     {
         k = za::max(k * cap / speed, static_cast<float>(real));
     }
-    if(const float speed = glm::length(e.vel), ownSpeed = glm::length(o.vel); !same && speed > 1e-4f && ownSpeed > 1e-4f)
+    if (const float speed = glm::length(e.vel), ownSpeed = glm::length(o.vel); !same && speed > 1e-4f && ownSpeed > 1e-4f)
     {
         e.aimTurn = glm::degrees(za::acos(za::clamp(glm::dot(e.vel, o.vel) / (speed * ownSpeed), -1.f, 1.f)));
     }
-    e.vel = o.vel * k;
+    e.vel    = o.vel * k;
     e.angVel = o.angVel * k;
-    e.flick = o.flick * k;
-    if(hand.count > 0)
+    e.flick  = o.flick * k;
+    if (hand.count > 0)
     {
         e.lag = glm::length(posAt(own, e.time) - posAt(hand, e.time)) / units::metresToUnits();
     }
-    e.rate = static_cast<float>(real) * g.gain;
-    e.travel = stroke.path;
+    e.rate       = static_cast<float>(real) * g.gain;
+    e.travel     = stroke.path;
     e.strokeTime = stroke.duration;
-    e.gain = real < 1.0 || !same ? k / static_cast<float>(real) : 0.f; // 0: full speed, the hand on its controller
+    e.gain  = real < 1.0 || !same ? k / static_cast<float>(real) : 0.f; // 0: full speed, the hand on its controller
     e.tempo = g.tempo;
-    e.peak = stroke.peak;
+    e.peak  = stroke.peak;
     return e;
 }
 
@@ -633,36 +640,36 @@ void bothSamples(const History& h0, const History& h1, const glm::vec3& centre, 
     // body's). Not across a hand's gap (a frame one hand missed).
     both.clear();
     const float m2u = units::metresToUnits();
-    int j = h1.count - 1;
-    for(int i = h0.count - 1; i >= 0; i--) // oldest first
+    int         j   = h1.count - 1;
+    for (int i = h0.count - 1; i >= 0; i--) // oldest first
     {
         const Sample& a = h0.at(i);
-        while(j >= 0 && h1.at(j).time < a.time)
+        while (j >= 0 && h1.at(j).time < a.time)
         {
             j--;
         }
-        if(j < 0 || h1.at(j).time != a.time)
+        if (j < 0 || h1.at(j).time != a.time)
         {
             continue;
         }
-        const Sample& b = h1.at(j);
+        const Sample&   b    = h1.at(j);
         const glm::vec3 line = (b.pos - a.pos) / m2u; // metres, from the off hand to the main
-        const float d = glm::length(line);
-        glm::vec3 spin = (a.angVel + b.angVel) * 0.5f;
-        if(d > 0.03f)
+        const float     d    = glm::length(line);
+        glm::vec3       spin = (a.angVel + b.angVel) * 0.5f;
+        if (d > 0.03f)
         {
-            const glm::vec3 u = line / d;
-            const glm::vec3 dv = b.vel - a.vel;
+            const glm::vec3 u      = line / d;
+            const glm::vec3 dv     = b.vel - a.vel;
             const glm::vec3 across = dv - u * glm::dot(dv, u);
-            const glm::vec3 rigid = u * glm::dot(spin, u) + glm::cross(u, across) / d;
-            spin = glm::mix(spin, rigid, glm::clamp((d - 0.03f) / 0.03f, 0.f, 1.f));
+            const glm::vec3 rigid  = u * glm::dot(spin, u) + glm::cross(u, across) / d;
+            spin                   = glm::mix(spin, rigid, glm::clamp((d - 0.03f) / 0.03f, 0.f, 1.f));
         }
         Sample s;
-        s.time = a.time;
-        s.pos = (a.pos + b.pos) * 0.5f + centre * m2u;
-        s.vel = (a.vel + b.vel) * 0.5f + glm::cross(spin, centre);
-        s.angVel = spin;
-        s.forward = (a.forward + b.forward) * 0.5f;
+        s.time     = a.time;
+        s.pos      = (a.pos + b.pos) * 0.5f + centre * m2u;
+        s.vel      = (a.vel + b.vel) * 0.5f + glm::cross(spin, centre);
+        s.angVel   = spin;
+        s.forward  = (a.forward + b.forward) * 0.5f;
         s.spinTime = (a.spinTime + b.spinTime) * 0.5;
         push(both, s);
     }
@@ -671,10 +678,10 @@ void bothSamples(const History& h0, const History& h1, const glm::vec3& centre, 
 // Grip state per hand, for the release detection.
 struct Grip
 {
-    bool held{false};
-    float peak{0.f};
+    bool   held{false};
+    float  peak{0.f};
     double released{-1.0};
-    float lastValue{0.f}; // the analog grip as of the frame before, and when (< 0: none)
+    float  lastValue{0.f}; // the analog grip as of the frame before, and when (< 0: none)
     double lastTime{-1.0};
 };
 
@@ -683,11 +690,11 @@ struct Grip
 struct ThrowSeat
 {
     History histories[2];
-    // The controllers' own (timescale::controllerPose), in step with `histories` (the same samples unless the slowed hand
-    // lags its controller in slow motion): a throw's direction, speed and spin (strokeEstimate).
+    // The controllers' own (timescale::controllerPose), in step with `histories` (the same samples unless the slowed
+    // hand lags its controller in slow motion): a throw's direction, speed and spin (strokeEstimate).
     History ownHistories[2];
-    History pointHistory;   // the physgun's held point (pointSample)
-    Grip grips[2];
+    History pointHistory; // the physgun's held point (pointSample)
+    Grip    grips[2];
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Throw)
@@ -700,10 +707,20 @@ struct ThrowSeat
 
 void sample(int hand, double time, const Motion& handMotion, const Motion& controller)
 {
-    push(ts().histories[hand], {time, handMotion.pos, handMotion.vel, handMotion.angVel, handMotion.forward,
-                              time - static_cast<double>(handMotion.spinLag)});
-    push(ts().ownHistories[hand], {time, controller.pos, controller.vel, controller.angVel, controller.forward,
-                                 time - static_cast<double>(controller.spinLag)});
+    push(ts().histories[hand],
+         {time,
+          handMotion.pos,
+          handMotion.vel,
+          handMotion.angVel,
+          handMotion.forward,
+          time - static_cast<double>(handMotion.spinLag)});
+    push(ts().ownHistories[hand],
+         {time,
+          controller.pos,
+          controller.vel,
+          controller.angVel,
+          controller.forward,
+          time - static_cast<double>(controller.spinLag)});
 }
 
 Estimate estimate(int hand)
@@ -714,7 +731,7 @@ Estimate estimate(int hand)
 Estimate estimateAt(int hand, double releaseTime)
 {
     const History& h = ts().histories[hand];
-    if(h.count == 0)
+    if (h.count == 0)
     {
         return {};
     }
@@ -725,7 +742,7 @@ Estimate estimateAt(int hand, double releaseTime)
 Estimate estimateBothAt(double releaseTime, const glm::vec3& centre)
 {
     bothSamples(ts().histories[0], ts().histories[1], centre, bothHistory);
-    if(bothHistory.count == 0)
+    if (bothHistory.count == 0)
     {
         return {};
     }
@@ -735,7 +752,7 @@ Estimate estimateBothAt(double releaseTime, const glm::vec3& centre)
 
 Estimate release(int handMask, double at, const glm::vec3& centre)
 {
-    if((handMask & 3) == 3)
+    if ((handMask & 3) == 3)
     {
         return estimateBothAt(at, centre);
     }
@@ -744,7 +761,7 @@ Estimate release(int handMask, double at, const glm::vec3& centre)
 
 double releaseAt(int hand)
 {
-    const double latest = latestTime(hand);
+    const double latest   = latestTime(hand);
     const double released = releaseTime(hand);
     return released >= 0.0 && latest - released >= -0.05 && latest - released < 0.25 ? released : latest;
 }
@@ -753,8 +770,8 @@ namespace
 {
 struct KindLimit
 {
-    float cap;   // top speed (0: none)
-    bool metres; // `cap` in metres per second (else world units)
+    float cap;    // top speed (0: none)
+    bool  metres; // `cap` in metres per second (else world units)
 };
 constexpr KindLimit kindLimits[] = {
     {0.f, false},    // Hand
@@ -765,9 +782,9 @@ constexpr KindLimit kindLimits[] = {
 
 glm::vec3 kindCap(Kind kind, const glm::vec3& vel)
 {
-    const KindLimit& k = kindLimits[static_cast<int>(kind)];
-    const float cap = k.metres ? k.cap * units::metresToUnits() : k.cap;
-    const float speed = glm::length(vel);
+    const KindLimit& k     = kindLimits[static_cast<int>(kind)];
+    const float      cap   = k.metres ? k.cap * units::metresToUnits() : k.cap;
+    const float      speed = glm::length(vel);
     return cap > 0.f && speed > cap ? vel * (cap / speed) : vel;
 }
 
@@ -794,21 +811,21 @@ double latestTime(int hand)
 
 void filterGrips(TrackingState& t)
 {
-    for(int hand = 0; hand < HAND_COUNT; hand++)
+    for (int hand = 0; hand < HAND_COUNT; hand++)
     {
-        HandInput& in = t.input.hands[hand];
-        Grip& g = ts().grips[hand];
-        const double now = t.time >= 0.0 ? t.time : realtime;
-        const bool wasHeld = g.held;
-        double released = now; // (a button's: the frame it reads let go)
+        HandInput&   in       = t.input.hands[hand];
+        Grip&        g        = ts().grips[hand];
+        const double now      = t.time >= 0.0 ? t.time : realtime;
+        const bool   wasHeld  = g.held;
+        double       released = now; // (a button's: the frame it reads let go)
 
         // Controllers whose grip is only a button report no value while it is pressed.
         const bool analog = in.gripValue > 0.01f || !in.grip;
-        if(!vr_throw_release.value || !analog)
+        if (!vr_throw_release.value || !analog)
         {
             g.held = in.grip;
         }
-        else if(!g.held)
+        else if (!g.held)
         {
             g.held = in.gripValue >= vr_throw_grab_press.value;
             g.peak = in.gripValue;
@@ -821,29 +838,32 @@ void filterGrips(TrackingState& t)
             const bool throwing = pose.velocityValid && glm::length(pose.linearVelocity) * static_cast<float>(clockRate()) >
                                                             vr_throw_release_speed.value; // (real m/s)
             const float easedBelow = g.peak * (1.f - CLAMP(0.f, vr_throw_release_drop.value, 1.f));
-            const bool eased = in.gripValue < easedBelow;
-            if(in.gripValue < vr_throw_release_floor.value || (throwing && eased))
+            const bool  eased      = in.gripValue < easedBelow;
+            if (in.gripValue < vr_throw_release_floor.value || (throwing && eased))
             {
-                g.held = false;
+                g.held   = false;
                 released = now;
                 // When the grip crossed the line that let go, between this frame and the one before (linear): not up
                 // to a frame late, as many milliseconds as the frame rate says (14 at 72 fps, 4 at 240).
-                const float line = throwing && eased ? za::max(easedBelow, vr_throw_release_floor.value) : vr_throw_release_floor.value;
-                if(g.lastTime >= 0.0 && now > g.lastTime && g.lastValue >= line && g.lastValue > in.gripValue)
+                const float line = throwing && eased ? za::max(easedBelow, vr_throw_release_floor.value)
+                                                     : vr_throw_release_floor.value;
+                if (g.lastTime >= 0.0 && now > g.lastTime && g.lastValue >= line && g.lastValue > in.gripValue)
                 {
-                    const double s = za::clamp(static_cast<double>((g.lastValue - line) / (g.lastValue - in.gripValue)), 0.0, 1.0);
-                    released = g.lastTime + (now - g.lastTime) * s;
+                    const double s = za::clamp(static_cast<double>((g.lastValue - line) / (g.lastValue - in.gripValue)),
+                                               0.0,
+                                               1.0);
+                    released       = g.lastTime + (now - g.lastTime) * s;
                 }
             }
         }
 
-        if(wasHeld && !g.held)
+        if (wasHeld && !g.held)
         {
             g.released = released;
         }
         g.lastValue = in.gripValue;
-        g.lastTime = analog ? now : -1.0;
-        in.grip = g.held;
+        g.lastTime  = analog ? now : -1.0;
+        in.grip     = g.held;
     }
 }
 
@@ -854,16 +874,16 @@ double releaseTime(int hand)
 
 void reset()
 {
-    for(History& h : ts().histories)
+    for (History& h : ts().histories)
     {
         h.clear();
     }
-    for(History& h : ts().ownHistories)
+    for (History& h : ts().ownHistories)
     {
         h.clear();
     }
     ts().pointHistory.clear();
-    for(Grip& g : ts().grips)
+    for (Grip& g : ts().grips)
     {
         g = Grip{};
     }

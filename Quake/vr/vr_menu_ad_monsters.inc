@@ -1,13 +1,16 @@
 // vr_menu_ad_monsters.inc -- Debug > Tests > Arcane Dimensions Monsters (AD support; docs/vr-port/ARCANE_DIMENSIONS.md
-// section 17; QC vr_ad_monsters.qc, vr_ad_monsters_test.qc): AD's monsters ahead of you (the debug spawner's 200..) in a
-// map played by AD's rules, and "admtest:" reports (developer 1). Included by vr_menu.cpp (inside its namespace).
+// section 17; QC vr_ad_monsters.qc, vr_ad_monsters_test.qc): AD's monsters ahead of you (the debug spawner's 200..) in
+// a map played by AD's rules, and "admtest:" reports (developer 1). Included by vr_menu.cpp (inside its namespace).
 
 // AD support: every spawn menu shares the toolgun's availability checks.
 [[nodiscard]] int adSpawnIndex(int choice)
 {
-    for(int i = 0; i < toolgun::spawnableCount(); ++i)
+    for (int i = 0; i < toolgun::spawnableCount(); ++i)
     {
-        if(toolgun::spawnableAD(i) && toolgun::spawnableDebugChoice(i) == choice) { return i; }
+        if (toolgun::spawnableAD(i) && toolgun::spawnableDebugChoice(i) == choice)
+        {
+            return i;
+        }
     }
     return -1;
 }
@@ -15,16 +18,21 @@
 [[nodiscard]] Item adSpawnRow(int choice, Item item)
 {
     const int i = adSpawnIndex(choice);
-    if(i < 0) { return item; }
-    return toolgun::spawnableAvailable(i) ? item : item.unavailableBecause(
-        "Needs Arcane Dimensions data installed and enabled, and outside its maps Additional Content Everywhere. Weapon upgrades also follow Advanced Settings > Arcane Dimensions > Weapon Upgrades.");
+    if (i < 0)
+    {
+        return item;
+    }
+    return toolgun::spawnableAvailable(i)
+               ? item
+               : item.unavailableBecause(
+                     "Needs Arcane Dimensions data installed and enabled, and outside its maps Additional Content Everywhere. Weapon upgrades also follow Advanced Settings > Arcane Dimensions > Weapon Upgrades.");
 }
 
 [[nodiscard]] Item adSpawnChoices(Item item)
 {
-    for(int i = 0; i < toolgun::spawnableCount(); ++i)
+    for (int i = 0; i < toolgun::spawnableCount(); ++i)
     {
-        if(toolgun::spawnableAD(i))
+        if (toolgun::spawnableAD(i))
         {
             item.choices.pushBack({static_cast<float>(toolgun::spawnableDebugChoice(i)), toolgun::spawnableName(i)});
         }
@@ -35,9 +43,12 @@
 [[nodiscard]] za::Vector<Item> adSpawnItems(za::Vector<Item> items, bool weaponsOnly = false)
 {
     items.pushBack(header("Arcane Dimensions Pickups"));
-#define QVR_AD_SPAWN(section, label, classname, model, lift, rulesOnly, choice) \
-    if(!weaponsOnly || !strcmp(section, "Weapons")) \
-    { items.pushBack(adSpawnRow(choice, command(label, "vr_test_spawn " #choice "; vr_test_spawn_dist 64; impulse 241"))); }
+#define QVR_AD_SPAWN(section, label, classname, model, lift, rulesOnly, choice)                                   \
+    if (!weaponsOnly || !strcmp(section, "Weapons"))                                                              \
+    {                                                                                                             \
+        items.pushBack(                                                                                           \
+            adSpawnRow(choice, command(label, "vr_test_spawn " #choice "; vr_test_spawn_dist 64; impulse 241"))); \
+    }
 #define QVR_AD_SPAWN_MAP(section, label, classname, model, lift, choice, key, value, skin) \
     QVR_AD_SPAWN(section, label, classname, model, lift, false, choice)
 #include "vr_ad_spawnitems.inc"

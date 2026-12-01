@@ -29,18 +29,18 @@ constexpr int maxCorners = 32;
 // vr_nav_follow_repath seconds. state: what the last plan found (State).
 enum State : int
 {
-    stateOff = 0,      // not following
-    stateOn = 1,       // a path (perhaps partial: no way all the way)
+    stateOff      = 0, // not following
+    stateOn       = 1, // a path (perhaps partial: no way all the way)
     stateBuilding = 2, // no navmesh for a player's size yet (its build on the pool)
-    stateNoPath = 3,   // his feet or the goal off the mesh
+    stateNoPath   = 3, // his feet or the goal off the mesh
 };
 struct Plan
 {
     nav::PathCorner corners[maxCorners];
-    int count = 0;
-    bool partial = false;
-    int state = stateOff;
-    double repathAt = 0.0;
+    int             count    = 0;
+    bool            partial  = false;
+    int             state    = stateOff;
+    double          repathAt = 0.0;
 };
 
 // The plan of `self` (a walking edict: a player, a bot) to `goal`'s feet, found again when due (now: the server's time).
@@ -51,33 +51,38 @@ bool replan(Plan& p, const edict_t* self, const edict_t* goal, double now);
 // The steering: along the corners (the first where the plan found it), from its feet now.
 struct Steer
 {
-    za::U32 serial = 0;   // the corners' it steers along (a new plan starts it again)
-    int next = 1;         // the corner it walks to
+    za::U32   serial = 0; // the corners' it steers along (a new plan starts it again)
+    int       next   = 1; // the corner it walks to
     glm::vec3 stuckAt{0.f};
-    double stuckSince = -1.0;
-    bool arrived = false;
+    double    stuckSince = -1.0;
+    bool      arrived    = false;
 };
 // What to do this frame: the yaw to face (world degrees), whether to walk forward, jump (stuck half a second walking:
 // a human's hop over a lip), arrived (within `stop` units of the end along the path: stands facing it).
 struct Input
 {
-    float yaw = 0.f;
-    bool move = false, jump = false, arrived = false, standing = false;
+    float yaw  = 0.f;
+    bool  move = false, jump = false, arrived = false, standing = false;
 };
-[[nodiscard]] Input steer(Steer& s, const nav::PathCorner* corners, int count, za::U32 serial, const glm::vec3& feet,
-                          double now, float stop);
+[[nodiscard]] Input steer(Steer&                 s,
+                          const nav::PathCorner* corners,
+                          int                    count,
+                          za::U32                serial,
+                          const glm::vec3&       feet,
+                          double                 now,
+                          float                  stop);
 
 // ---- Bots: FrikBot's walk on the navmesh (vr_bot_navmesh; NAVMESH.md 23) --------------------------------------------
 
-// The builtin navbot(bot, goal, what) (QC frikbot/bot_nav.qc). what 0: `bot`'s plan to `goal` (kept per bot, by its client
-// slot: found again every vr_nav_follow_repath of server time, at once for a new goal) and its steering -> the corner to
-// walk to (its feet; the bot's own feet when it has no path). 1: that step -> (its plan's State, its BotFlags, the path
-// left in units). 2: its plan dropped. 3: a one-off probe from its feet to the goal's -> (1 a whole path, 0 none or
-// partial, -1 no navmesh for its size yet; its length; its corners).
+// The builtin navbot(bot, goal, what) (QC frikbot/bot_nav.qc). what 0: `bot`'s plan to `goal` (kept per bot, by its
+// client slot: found again every vr_nav_follow_repath of server time, at once for a new goal) and its steering -> the
+// corner to walk to (its feet; the bot's own feet when it has no path). 1: that step -> (its plan's State, its
+// BotFlags, the path left in units). 2: its plan dropped. 3: a one-off probe from its feet to the goal's -> (1 a whole
+// path, 0 none or partial, -1 no navmesh for its size yet; its length; its corners).
 enum BotFlags : int
 {
-    botWalk = 1,    // walk toward the corner
-    botJump = 2,    // the follower's hop (stuck half a second walking)
+    botWalk    = 1, // walk toward the corner
+    botJump    = 2, // the follower's hop (stuck half a second walking)
     botArrived = 4, // within its stop of the goal along the path (an item: on it; a player: 48 units)
     botPartial = 8, // the path stops short of the goal
 };
@@ -92,8 +97,8 @@ void serverFrame();
 
 // Client: QVR_SVC_NAVFOLLOW's body.
 void parse();
-// Client: the move about to be sent (VR_AdjustMove, keys and sticks already in): following and not handed back, the view
-// turned toward the next corner and the move replaced by the follower's -> true. `stick`: a stick asks to move.
+// Client: the move about to be sent (VR_AdjustMove, keys and sticks already in): following and not handed back, the
+// view turned toward the next corner and the move replaced by the follower's -> true. `stick`: a stick asks to move.
 bool clientMove(float* forwardmove, float* sidemove, float* upmove, bool stick);
 // Client: the move's jump bit asked by the follower this frame (VR_MoveJump).
 [[nodiscard]] bool jumpNow();

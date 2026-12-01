@@ -7,10 +7,10 @@
 
 struct ConsolePage
 {
-    int scroll{0};      // rows up from the newest
-    int visibleRows{1}; // as last drawn
-    int rows{0};        // the console's rows as last drawn (wrapped to the page)
-    textedit::Box box;  // the line's box as last drawn (the mouse's and the laser's clicks: vr_textedit.hpp)
+    int           scroll{0};      // rows up from the newest
+    int           visibleRows{1}; // as last drawn
+    int           rows{0};        // the console's rows as last drawn (wrapped to the page)
+    textedit::Box box;            // the line's box as last drawn (the mouse's and the laser's clicks: vr_textedit.hpp)
 };
 ConsolePage consolePage;
 
@@ -22,7 +22,7 @@ struct ConsoleLayout
     float half, k;             // half the line's box (true pixels); the canvas's row spacing
 };
 
-constexpr float consoleTextSize = 6.f; // the console's letters (menu pixels)
+constexpr float consoleTextSize  = 6.f; // the console's letters (menu pixels)
 constexpr float consoleRowHeight = 7.f;
 
 void consoleEdges(float& left, float& right)
@@ -32,7 +32,7 @@ void consoleEdges(float& left, float& right)
     float cLeft, ct, cr, cb;
     Draw_GetTransformBounds(&t, &cLeft, &ct, &cr, &cb);
     left = cLeft + 4.f;
-    if(!menuui::toolbarRow())
+    if (!menuui::toolbarRow())
     {
         left = za::fmax(left, menuui::toolbarRight() + 4.f); // (right of the corner's buttons: the text from the top)
     }
@@ -43,16 +43,16 @@ void consoleEdges(float& left, float& right)
 // now the text's).
 [[nodiscard]] ConsoleLayout consoleLayout()
 {
-    const Layout l = layout();
+    const Layout    l = layout();
     drawtransform_t t;
     Draw_GetCanvasTransform(CANVAS_MENU, &t);
     ConsoleLayout c;
-    c.k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
+    c.k    = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
     c.half = 8.5f;
     consoleEdges(c.left, c.right);
-    c.boxY = static_cast<float>(l.bottom) - 2.f - c.half / c.k;
+    c.boxY    = static_cast<float>(l.bottom) - 2.f - c.half / c.k;
     c.textTop = static_cast<float>(l.top) + 2.f; // (no title: the page is the console's)
-    if(menuui::toolbarRow())
+    if (menuui::toolbarRow())
     {
         c.textTop = za::fmax(c.textTop, menuui::toolbarBottom() + 2.f); // (below the flat screen's row of icons)
     }
@@ -63,7 +63,7 @@ void consoleEdges(float& left, float& right)
 // A letter typed into the console's line (VR_Menu_Char: the floating keyboard's, a desktop keyboard's).
 void typeInConsole(char ch)
 {
-    if(ch >= 32 && ch < 127)
+    if (ch >= 32 && ch < 127)
     {
         Char_Console(ch);
     }
@@ -74,7 +74,7 @@ void typeInConsole(char ch)
 struct ConsoleRow
 {
     const char* text;
-    int length;
+    int         length;
 };
 
 // The Console page's scratch (vr_mem.hpp): the rows as wrapped for the page. Its capacity stays from draw to draw, the
@@ -82,31 +82,34 @@ struct ConsoleRow
 struct MenuConsoleScratch
 {
     za::Vector<ConsoleRow> rows;
-    auto members() { return qvr::mem::list(rows); }
+    auto                   members()
+    {
+        return qvr::mem::list(rows);
+    }
 };
 mem::Scratch<MenuConsoleScratch> consoleScratch{"menu console rows"};
 
 void consoleRows(int fit, za::Vector<ConsoleRow>& out)
 {
     out.clear();
-    if(!con_text || con_linewidth <= 0 || con_totallines <= 0 || fit <= 0)
+    if (!con_text || con_linewidth <= 0 || con_totallines <= 0 || fit <= 0)
     {
         return;
     }
-    for(int line = con_current; line >= 0 && line > con_current - con_totallines; line--)
+    for (int line = con_current; line >= 0 && line > con_current - con_totallines; line--)
     {
-        const char* text = con_text + (line % con_totallines) * con_linewidth;
-        int length = con_linewidth;
-        while(length > 0 && (text[length - 1] & 0x7f) == ' ')
+        const char* text   = con_text + (line % con_totallines) * con_linewidth;
+        int         length = con_linewidth;
+        while (length > 0 && (text[length - 1] & 0x7f) == ' ')
         {
             length--;
         }
-        if(line == con_current && length == 0)
+        if (line == con_current && length == 0)
         {
             continue;
         }
         const int parts = q_max((length + fit - 1) / fit, 1);
-        for(int part = parts - 1; part >= 0; part--)
+        for (int part = parts - 1; part >= 0; part--)
         {
             out.pushBack({text + part * fit, q_min(fit, length - part * fit)});
         }
@@ -115,39 +118,46 @@ void consoleRows(int fit, za::Vector<ConsoleRow>& out)
 
 void drawConsolePage()
 {
-    const ConsoleLayout c = consoleLayout();
+    const ConsoleLayout      c = consoleLayout();
     const menupaint::Painter p;
     namespace colors = menupaint::colors;
     // The console's text, on a dark panel: the newest at the bottom.
     const float textHalf = (c.textBottom - c.textTop) * 0.5f;
     p.rounded(c.left, c.right, c.textTop + textHalf, textHalf * c.k, 3.f, colors::boxFill);
-    const int fit = static_cast<int>((c.right - c.left - 6.f) / consoleTextSize);
+    const int               fit  = static_cast<int>((c.right - c.left - 6.f) / consoleTextSize);
     za::Vector<ConsoleRow>& rows = consoleScratch.rows;
     consoleRows(fit, rows);
-    consolePage.rows = static_cast<int>(rows.size());
+    consolePage.rows        = static_cast<int>(rows.size());
     consolePage.visibleRows = q_max(static_cast<int>((c.textBottom - c.textTop - 4.f) / consoleRowHeight), 1);
-    consolePage.scroll = CLAMP(0, consolePage.scroll, q_max(consolePage.rows - consolePage.visibleRows, 0));
-    const int note = consolePage.scroll > 0 ? 1 : 0; // (scrolled up: the bottom row says so)
-    for(int i = 0; i < consolePage.visibleRows - note; i++)
+    consolePage.scroll      = CLAMP(0, consolePage.scroll, q_max(consolePage.rows - consolePage.visibleRows, 0));
+    const int note          = consolePage.scroll > 0 ? 1 : 0; // (scrolled up: the bottom row says so)
+    for (int i = 0; i < consolePage.visibleRows - note; i++)
     {
         const int r = consolePage.scroll + i;
-        if(r >= consolePage.rows)
+        if (r >= consolePage.rows)
         {
             break;
         }
         const float y = c.textBottom - 2.f - consoleRowHeight * static_cast<float>(i + 1 + note);
-        for(int j = 0; j < rows[r].length; j++)
+        for (int j = 0; j < rows[r].length; j++)
         {
-            Draw_CharacterEx(c.left + 3.f + consoleTextSize * static_cast<float>(j), y, consoleTextSize, consoleTextSize,
-                static_cast<unsigned char>(rows[r].text[j]));
+            Draw_CharacterEx(c.left + 3.f + consoleTextSize * static_cast<float>(j),
+                             y,
+                             consoleTextSize,
+                             consoleTextSize,
+                             static_cast<unsigned char>(rows[r].text[j]));
         }
     }
-    if(consolePage.scroll > 0)
+    if (consolePage.scroll > 0)
     {
         char more[48];
         q_snprintf(more, sizeof(more), "%d rows newer below", consolePage.scroll);
-        searchText(c.right - 5.f * static_cast<float>(strlen(more)) - 4.f, c.textBottom - 2.f - consoleRowHeight + 1.f, 5.f,
-            c.right - c.left, more, false);
+        searchText(c.right - 5.f * static_cast<float>(strlen(more)) - 4.f,
+                   c.textBottom - 2.f - consoleRowHeight + 1.f,
+                   5.f,
+                   c.right - c.left,
+                   more,
+                   false);
     }
 
     // The line typed: "]" and the text, the cursor where it is (the line's end shown if it is long), the completion's
@@ -155,16 +165,16 @@ void drawConsolePage()
     p.rounded(c.left, c.right, c.boxY, c.half, 3.f, colors::boxBorder);
     p.rounded(c.left + 1.f, c.right - 1.f, c.boxY, c.half - 1.f, 2.f, colors::boxFill);
     // (textedit: the selection highlighted, the caret a bar; vr_textedit.hpp)
-    const textedit_t te = Key_LineEdit();
-    const int length = static_cast<int>(strlen(te.text));
-    const float tx = c.left + 5.f;
-    const float ty = c.boxY - 4.f;
+    const textedit_t te     = Key_LineEdit();
+    const int        length = static_cast<int>(strlen(te.text));
+    const float      tx     = c.left + 5.f;
+    const float      ty     = c.boxY - 4.f;
     textedit::draw(te, consolePage.box, tx, ty, 8.f, c.right - c.left - 2.f);
-    const textedit::Box& b = consolePage.box;
-    int shown = length - b.first;
-    if(key_linepos >= length && key_tabhint[0])
+    const textedit::Box& b     = consolePage.box;
+    int                  shown = length - b.first;
+    if (key_linepos >= length && key_tabhint[0])
     {
-        for(int i = 0; key_tabhint[i] && shown < b.visible; i++, shown++)
+        for (int i = 0; key_tabhint[i] && shown < b.visible; i++, shown++)
         {
             Draw_CharacterEx(tx + 8.f * static_cast<float>(shown), ty, 8.f, 8.f, key_tabhint[i] | 128); // (dim)
         }
@@ -181,12 +191,14 @@ void consoleScroll(int rows)
 // history, Left and Right move the cursor); the wheel and Page Up and Down scroll the text.
 void consoleKey(int key)
 {
-    switch(key)
+    switch (key)
     {
         case K_ESCAPE:
         case K_BBUTTON:
         case K_MOUSE2:
-        case K_MOUSE4: goBack(); return;
+        case K_MOUSE4:
+            goBack();
+            return;
         case K_ENTER:
         case K_KP_ENTER:
             Key_Console(K_ENTER);
@@ -201,23 +213,33 @@ void consoleKey(int key)
         case K_UPARROW:
         case K_DOWNARROW:
         case K_LEFTARROW:
-        case K_RIGHTARROW: Key_Console(key); return;
-        case K_MWHEELUP: consoleScroll(2); return;
-        case K_MWHEELDOWN: consoleScroll(-2); return;
-        case K_PGUP: consoleScroll(q_max(consolePage.visibleRows - 2, 1)); return;
-        case K_PGDN: consoleScroll(-q_max(consolePage.visibleRows - 2, 1)); return;
+        case K_RIGHTARROW:
+            Key_Console(key);
+            return;
+        case K_MWHEELUP:
+            consoleScroll(2);
+            return;
+        case K_MWHEELDOWN:
+            consoleScroll(-2);
+            return;
+        case K_PGUP:
+            consoleScroll(q_max(consolePage.visibleRows - 2, 1));
+            return;
+        case K_PGDN:
+            consoleScroll(-q_max(consolePage.visibleRows - 2, 1));
+            return;
         case K_MOUSE1:
         {
             // A click (the mouse, the laser) on the line: its caret placed, a word or the line selected (textedit).
             textedit_t te = Key_LineEdit();
-            if(textedit::mouseDownField(te, consolePage.box, m_mousex, m_mousey))
+            if (textedit::mouseDownField(te, consolePage.box, m_mousex, m_mousey))
             {
                 Key_LineEditDone(&te, TEXTEDIT_HANDLED);
             }
             return;
         }
         default:
-            if(Key_Seat()->down[K_CTRL] && key < 128)
+            if (Key_Seat()->down[K_CTRL] && key < 128)
             {
                 Key_Console(key); // (Ctrl+A, C, X, V, Z, Y: the line's editor)
             }
@@ -237,7 +259,7 @@ void consoleMouse(float x)
 void openConsolePage()
 {
     const int target = pageIndex(pageConsole);
-    if(m_state == m_vr && ui().page == target)
+    if (m_state == m_vr && ui().page == target)
     {
         S_LocalSound("misc/menu1.wav");
         return;

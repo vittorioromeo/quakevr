@@ -22,8 +22,8 @@
     };
 }
 
-// Grunts and enforcers shove you away when you stand too close (QC vr_enemyshove.qc; archive/ROUND21.md, "Grunts and enforcers
-// shove you").
+// Grunts and enforcers shove you away when you stand too close (QC vr_enemyshove.qc; archive/ROUND21.md, "Grunts and
+// enforcers shove you").
 [[nodiscard]] za::Vector<Item> pageEnemyShoves()
 {
     return {
@@ -38,9 +38,9 @@
     };
 }
 
-// Enemy melee (QC fight.qc; archive/ROUND22.md, "Melee arc", "Melee space", "Enemy Melee menu"): the monsters' melee blows at
-// you: where they land (the arc ahead of the monster, its reach, both growing with its size and kind), how fast it turns
-// after you while swinging, how close it comes.
+// Enemy melee (QC fight.qc; archive/ROUND22.md, "Melee arc", "Melee space", "Enemy Melee menu"): the monsters' melee
+// blows at you: where they land (the arc ahead of the monster, its reach, both growing with its size and kind), how
+// fast it turns after you while swinging, how close it comes.
 [[nodiscard]] za::Vector<Item> pageEnemyMelee()
 {
     return {
@@ -89,8 +89,8 @@
     };
 }
 
-// Holding enemies (vr_foegrab.cpp, QC vr_foegrab.qc; archive/ROUND21.md, "Holding enemies"): an empty hand holds on to a living
-// monster, slows it and drags it a little.
+// Holding enemies (vr_foegrab.cpp, QC vr_foegrab.qc; archive/ROUND21.md, "Holding enemies"): an empty hand holds on to
+// a living monster, slows it and drags it a little.
 [[nodiscard]] za::Vector<Item> pageHoldingEnemies()
 {
     return {
@@ -237,14 +237,20 @@ void kdTrigWeightRows(za::Vector<Item>& items)
     return {
         row(opt::vr_kdtrig),
         header("Triggers"),
-        open("Ledges", pageIndex(pageKdTrigLedge)).help("Struck with a drop of Least Drop or more right behind it (along the hit, room for its body to drop), it is pushed off."),
-        open("Stairs", pageIndex(pageKdTrigStairs)).help("Struck at the top of steps going down behind it (two or more, the first right behind its feet), it falls down them."),
+        open("Ledges", pageIndex(pageKdTrigLedge))
+            .help("Struck with a drop of Least Drop or more right behind it (along the hit, room for its body to drop), it is pushed off."),
+        open("Stairs", pageIndex(pageKdTrigStairs))
+            .help("Struck at the top of steps going down behind it (two or more, the first right behind its feet), it falls down them."),
         open("Slopes", pageIndex(pageKdTrigSlope)).help("Standing on a steep slope, hit down it, it topples down the slope."),
-        open("Shotgun Range", pageIndex(pageKdTrigShotgun)).help("A shotgun or super shotgun blast of yours from close by knocks it over."),
+        open("Shotgun Range", pageIndex(pageKdTrigShotgun))
+            .help("A shotgun or super shotgun blast of yours from close by knocks it over."),
         open("Wounded", pageIndex(pageKdTrigWounded)).help("Badly hurt, any hit may knock it down."),
-        open("Strong Blows", pageIndex(pageKdTrigBlow)).help("A strong melee blow or a prop you fling knocks it over (up to twice the chance at twice Least Damage: a hard punch is about 30)."),
-        open("Explosions", pageIndex(pageKdTrigBlast)).help("A nearby explosion (a rocket, a grenade, a barrel, any blast that leaves it alive) throws it down away from the blast's centre (Least Damage: the damage it took, already less with distance)."),
-        open("Thrown Bodies", pageIndex(pageKdTrigThrown)).help("A body you throw or swing into a monster knocks it over by weight and momentum; a heavier one staggers."),
+        open("Strong Blows", pageIndex(pageKdTrigBlow))
+            .help("A strong melee blow or a prop you fling knocks it over (up to twice the chance at twice Least Damage: a hard punch is about 30)."),
+        open("Explosions", pageIndex(pageKdTrigBlast))
+            .help("A nearby explosion (a rocket, a grenade, a barrel, any blast that leaves it alive) throws it down away from the blast's centre (Least Damage: the damage it took, already less with distance)."),
+        open("Thrown Bodies", pageIndex(pageKdTrigThrown))
+            .help("A body you throw or swing into a monster knocks it over by weight and momentum; a heavier one staggers."),
         open("Shoulder Charges", pageIndex(pageKdTrigTackle))
             .help("Running at full speed into a monster side-on, a shoulder leading, knocks it back; a heavier one "
                   "staggers back."),
@@ -354,12 +360,10 @@ void armedGripsDragMode()
 // The Grip Editor (vr_aggrip.cpp): the nearest armed monster's weapon in its hand, live.
 [[nodiscard]] za::Vector<Item> pageArmedGrips()
 {
-    const auto pos = [](const char* label, cvar_t& c, const char* what) {
-        return slider(label, c, -8.f, 8.f, 0.1f, "%.1f").extend(-30.f, 30.f).help(what);
-    };
-    const auto ang = [](const char* label, cvar_t& c, const char* what) {
-        return slider(label, c, -180.f, 180.f, 2.5f, "%.1f deg").help(what);
-    };
+    const auto pos = [](const char* label, cvar_t& c, const char* what)
+    { return slider(label, c, -8.f, 8.f, 0.1f, "%.1f").extend(-30.f, 30.f).help(what); };
+    const auto ang = [](const char* label, cvar_t& c, const char* what)
+    { return slider(label, c, -180.f, 180.f, 2.5f, "%.1f deg").help(what); };
     return {
         header("Editing"),
         action("Drag Mode (Grab and Place)", armedGripsDragMode)
@@ -373,8 +377,10 @@ void armedGripsDragMode()
         row(opt::vr_agrunt_grip_hand),
         row(opt::vr_agrunt_grip_scope),
         header("The Weapon in the Hand"),
-        pos("Forward", vr_agrunt_grip_x, "Moves the weapon forward (back: negative) in the hand: units, along the hand's "
-                                          "grip (the way its own gun pointed). Second Grip: the hand along the weapon."),
+        pos("Forward",
+            vr_agrunt_grip_x,
+            "Moves the weapon forward (back: negative) in the hand: units, along the hand's "
+            "grip (the way its own gun pointed). Second Grip: the hand along the weapon."),
         pos("Left", vr_agrunt_grip_y, "Moves the weapon to the hand's left (units)."),
         pos("Up", vr_agrunt_grip_z, "Moves the weapon up in the hand (units): a sword's handle into the fist, not its guard."),
         ang("Pitch", vr_agrunt_grip_pitch, "Tips the weapon down (up: negative) in the hand."),
@@ -388,20 +394,21 @@ void armedGripsDragMode()
     };
 }
 
-// Combat > Armed Grunts > Armour (QC vr_agarmor.qc; archive/ROUND23.md, "Armour for armed humanoids, P1"): armed grunts' breakable
-// armour, its rules and how often they wear it.
+// Combat > Armed Grunts > Armour (QC vr_agarmor.qc; archive/ROUND23.md, "Armour for armed humanoids, P1"): armed
+// grunts' breakable armour, its rules and how often they wear it.
 [[nodiscard]] za::Vector<Item> pageArmedArmour()
 {
-    const auto skillRows = [](za::Vector<Item>& out, const char* name, cvar_t& chance, cvar_t& type, cvar_t& pieces) {
+    const auto skillRows = [](za::Vector<Item>& out, const char* name, cvar_t& chance, cvar_t& type, cvar_t& pieces)
+    {
         out.pushBack(header(name));
         out.pushBack(slider("Chance Armoured", chance, 0.f, 1.f, 0.05f, "%.2f")
-                .help("The chance an armed grunt spawns wearing armour at this skill."));
+                         .help("The chance an armed grunt spawns wearing armour at this skill."));
         out.pushBack(slider("Best Armour", type, 1.f, 3.f, 1.f, "%.0f")
-                .help("Its armour is rolled up to this type: 1 green (saves 30% of a hit, 100 in all), 2 yellow (60%, "
-                      "150), 3 red (80%, 200)."));
+                         .help("Its armour is rolled up to this type: 1 green (saves 30% of a hit, 100 in all), 2 yellow (60%, "
+                               "150), 3 red (80%, 200)."));
         out.pushBack(slider("Pieces", pieces, 1.f, 10.f, 1.f, "%.0f")
-                .help("How many pieces it wears: 1 the cuirass, 2 and the helmet, more: pauldrons, bracers, thigh and "
-                      "shin plates picked at random; 10 the full set."));
+                         .help("How many pieces it wears: 1 the cuirass, 2 and the helmet, more: pauldrons, bracers, thigh and "
+                               "shin plates picked at random; 10 the full set."));
     };
     za::Vector<Item> items{
         header("Rules"),
@@ -427,8 +434,8 @@ void armedGripsDragMode()
     return items;
 }
 
-// Combat > Armed Grunts > Worn Backpacks (QC vr_wornpack.qc; vr_box3d_wornpack.cpp; archive/ROUND23.md, "Worn backpacks"):
-// armed ones with a ranged weapon wear theirs (VR_WP_Spawn's rule); the page tunes them, its fit per kind.
+// Combat > Armed Grunts > Worn Backpacks (QC vr_wornpack.qc; vr_box3d_wornpack.cpp; archive/ROUND23.md, "Worn
+// backpacks"): armed ones with a ranged weapon wear theirs (VR_WP_Spawn's rule); the page tunes them, its fit per kind.
 [[nodiscard]] za::Vector<Item> pageArmedPacks()
 {
     return {
@@ -447,7 +454,8 @@ void armedGripsDragMode()
         header("Fit"),
         open("Grunts", pageIndex(pageArmedPackGrunt)).help("Where the pack sits on a grunt's back; changes show at once."),
         open("Knights", pageIndex(pageArmedPackKnight)).help("Where the pack sits on a knight's back; changes show at once."),
-        open("Death Knights", pageIndex(pageArmedPackDKnight)).help("Where the pack sits on a death knight's back; changes show at once."),
+        open("Death Knights", pageIndex(pageArmedPackDKnight))
+            .help("Where the pack sits on a death knight's back; changes show at once."),
         row(opt::vr_worn_backpack_mass),
     };
 }
@@ -501,9 +509,8 @@ void armedGripsDragMode()
 // a map's grunts and enforcers as armed ones. Everything off by default; a map's new loadouts at its next load.
 [[nodiscard]] za::Vector<Item> pageArmedRepl()
 {
-    const auto chance = [](const char* label, cvar_t& c, const char* what) {
-        return slider(label, c, 0.f, 1.f, 0.05f, "%.2f").help(what);
-    };
+    const auto chance = [](const char* label, cvar_t& c, const char* what)
+    { return slider(label, c, 0.f, 1.f, 0.05f, "%.2f").help(what); };
     return {
         header("Replacements"),
         row(opt::vr_agrunt_repl),
@@ -512,44 +519,52 @@ void armedGripsDragMode()
         row(opt::vr_agdknight_cast_cooldown),
         row(opt::vr_agknight_ranged_pickup),
         header("Weapon Variety (on top)"),
-        chance("Common: Shotgun, Nail Pistol", vr_agrunt_repl_common,
-            "The chance one holds a shotgun or a nail pistol instead of its own gun (vr_agrunt_repl_common)."),
-        chance("Uncommon: Nailguns, Super Shotgun", vr_agrunt_repl_uncommon,
-            "The chance of a nailgun, a super nailgun or a super shotgun, each only once you own that weapon "
-            "(vr_agrunt_repl_uncommon)."),
-        chance("Rare: Launchers, Thunderbolt, Melee", vr_agrunt_repl_rare,
-            "The chance of a grenade or rocket launcher, the thunderbolt, a melee weapon, a mission pack's gun or AD's "
-            "soldiers' guns (in AD maps): each only once you own it, and only later in an episode "
-            "(vr_agrunt_repl_rare)."),
+        chance("Common: Shotgun, Nail Pistol",
+               vr_agrunt_repl_common,
+               "The chance one holds a shotgun or a nail pistol instead of its own gun (vr_agrunt_repl_common)."),
+        chance("Uncommon: Nailguns, Super Shotgun",
+               vr_agrunt_repl_uncommon,
+               "The chance of a nailgun, a super nailgun or a super shotgun, each only once you own that weapon "
+               "(vr_agrunt_repl_uncommon)."),
+        chance("Rare: Launchers, Thunderbolt, Melee",
+               vr_agrunt_repl_rare,
+               "The chance of a grenade or rocket launcher, the thunderbolt, a melee weapon, a mission pack's gun or AD's "
+               "soldiers' guns (in AD maps): each only once you own it, and only later in an episode "
+               "(vr_agrunt_repl_rare)."),
         row(opt::vr_agrunt_repl_rare_map),
-        chance("Dual Wielding", vr_agrunt_repl_dual,
-            "The chance of a second weapon that pairs with the first: two guns not too big, two one-handed blades "
-            "(vr_agrunt_repl_dual)."),
-        chance("Gun and Melee Weapon", vr_agrunt_repl_gunaxe,
-            "The chance of a gun in the right hand and a melee weapon (axe or dagger, by Armed Grunts' Axe and "
-            "Dagger weights) in the left: it fires the gun, takes to the blade when you get close or its gun runs "
-            "dry, back to the gun when you back off (vr_agrunt_repl_gunaxe)."),
+        chance("Dual Wielding",
+               vr_agrunt_repl_dual,
+               "The chance of a second weapon that pairs with the first: two guns not too big, two one-handed blades "
+               "(vr_agrunt_repl_dual)."),
+        chance("Gun and Melee Weapon",
+               vr_agrunt_repl_gunaxe,
+               "The chance of a gun in the right hand and a melee weapon (axe or dagger, by Armed Grunts' Axe and "
+               "Dagger weights) in the left: it fires the gun, takes to the blade when you get close or its gun runs "
+               "dry, back to the gun when you back off (vr_agrunt_repl_gunaxe)."),
         header("Run Mutators: Ranged Knights"),
         slider("Own Sword", vr_rangedknights_w_sword, 0.f, 10.f, 0.25f, "%.2f")
             .help("Ranged Knights (Run Setup): how often a knight or death knight holds his own sword, against the "
                   "others' weights (vr_rangedknights_w_sword). 0: never."),
-        chance("Two Swords", vr_rangedknights_dual,
-            "Ranged Knights: the chance a sword knight holds a second sword (vr_rangedknights_dual)."),
+        chance("Two Swords",
+               vr_rangedknights_dual,
+               "Ranged Knights: the chance a sword knight holds a second sword (vr_rangedknights_dual)."),
         slider("Crossbow", vr_rangedknights_w_crossbow, 0.f, 10.f, 0.25f, "%.2f")
             .help("Ranged Knights: the weight of Arcane Dimensions' crossbow (with AD's rules on; "
                   "vr_rangedknights_w_crossbow)."),
-        chance("Crossbow and Sword", vr_rangedknights_xbow_sword,
-            "Ranged Knights: the chance a crossbow knight keeps his sword in the other hand: the crossbow at range, the "
-            "sword up close (vr_rangedknights_xbow_sword)."),
+        chance("Crossbow and Sword",
+               vr_rangedknights_xbow_sword,
+               "Ranged Knights: the chance a crossbow knight keeps his sword in the other hand: the crossbow at range, the "
+               "sword up close (vr_rangedknights_xbow_sword)."),
         slider("Chainsaw", vr_rangedknights_w_chainsaw, 0.f, 10.f, 0.25f, "%.2f")
             .help("Ranged Knights: the weight of the chainsaw (vr_rangedknights_w_chainsaw)."),
         slider("Other Guns", vr_rangedknights_w_gun, 0.f, 10.f, 0.25f, "%.2f")
             .help("Ranged Knights: the weight of any other gun of the variety tiers, each once you own it and the rare "
                   "ones later in an episode, unless Wild Weaponry (vr_rangedknights_w_gun)."),
         header("Run Mutators: Armored Foes"),
-        chance("Extra Armour Chance", vr_armoredfoes_chance,
-            "Armored Foes (Run Setup): the chance an armed humanoid the difficulty's armour roll left bare is armoured "
-            "after all, with the difficulty's armour types and pieces (vr_armoredfoes_chance)."),
+        chance("Extra Armour Chance",
+               vr_armoredfoes_chance,
+               "Armored Foes (Run Setup): the chance an armed humanoid the difficulty's armour roll left bare is armoured "
+               "after all, with the difficulty's armour types and pieces (vr_armoredfoes_chance)."),
         header("Difficulty"),
         row(opt::vr_agrunt_repl_seed),
         header("Where"),
@@ -571,23 +586,26 @@ void armedHoldsReset()
     agholds::reset();
 }
 
-// Combat > Armed Grunts > IK Stretch (agpose::stretch; vr_agrunt_ik_stretch; archive/ROUND22.md, "IK stretch per kind and
-// class"): a row per kind and pose class, each pick a step of 0.05 up to the most, then back to 1. The Rig Studio's Pose
-// Studio Data window has the same as a slider.
+// Combat > Armed Grunts > IK Stretch (agpose::stretch; vr_agrunt_ik_stretch; archive/ROUND22.md, "IK stretch per kind
+// and class"): a row per kind and pose class, each pick a step of 0.05 up to the most, then back to 1. The Rig Studio's
+// Pose Studio Data window has the same as a slider.
 constexpr float ikStretchStep = 0.05f;
-char ikStretchText[agpose::numKinds * agpose::numClassOrder][64]{}; // (each row's text, made as it is drawn)
+char            ikStretchText[agpose::numKinds * agpose::numClassOrder][64]{}; // (each row's text, made as it is drawn)
 
 [[nodiscard]] const char* ikStretchRow(int arg)
 {
     const int kind = arg / 100, klass = arg % 100;
-    int slot = 0;
-    for(int i = 0; i < agpose::numClassOrder; i++)
+    int       slot = 0;
+    for (int i = 0; i < agpose::numClassOrder; i++)
     {
         slot = agpose::classOrder[i] == klass ? kind * agpose::numClassOrder + i : slot;
     }
     const float by = agpose::stretch(kind, klass);
-    q_snprintf(ikStretchText[slot], sizeof(ikStretchText[slot]), "%s: %s", agpose::classTitle(klass),
-        by > 1.0001f ? va("%.2fx", static_cast<double>(by)) : "1 (none)");
+    q_snprintf(ikStretchText[slot],
+               sizeof(ikStretchText[slot]),
+               "%s: %s",
+               agpose::classTitle(klass),
+               by > 1.0001f ? va("%.2fx", static_cast<double>(by)) : "1 (none)");
     return ikStretchText[slot];
 }
 
@@ -601,16 +619,16 @@ char ikStretchText[agpose::numKinds * agpose::numClassOrder][64]{}; // (each row
 
 void ikStretchPick(int arg)
 {
-    const int kind = arg / 100, klass = arg % 100;
+    const int   kind = arg / 100, klass = arg % 100;
     const float by = agpose::stretch(kind, klass) + ikStretchStep;
     agpose::setStretch(kind, klass, by > agpose::stretchMost + 0.001f ? 1.f : by);
 }
 
 void ikStretchReset()
 {
-    for(int k = 0; k < agpose::numKinds; k++)
+    for (int k = 0; k < agpose::numKinds; k++)
     {
-        for(const int c : agpose::classOrder)
+        for (const int c : agpose::classOrder)
         {
             agpose::setStretch(k, c, agpose::shippedStretch(k, c));
         }
@@ -621,10 +639,10 @@ void ikStretchReset()
 {
     za::Vector<Item> items;
     items.pushBack(action("Reset to Defaults", ikStretchReset).help("Every kind and class back to its shipped IK stretch."));
-    for(int k = 0; k < agpose::numKinds; k++)
+    for (int k = 0; k < agpose::numKinds; k++)
     {
         items.pushBack(header(k == 0 ? "Grunts" : "Enforcers"));
-        for(const int c : agpose::classOrder)
+        for (const int c : agpose::classOrder)
         {
             items.pushBack(row(ikStretchRow, ikStretchHelp, ikStretchPick, k * 100 + c, -1));
         }
@@ -635,35 +653,44 @@ void ikStretchReset()
 [[nodiscard]] za::Vector<Item> pageArmedHolds()
 {
     za::Vector<Item> items;
-    items.pushBack(action("Reset to Defaults", armedHoldsReset)
-            .help("Every weapon back to Auto for every kind (vr_agholds_reset)."));
-    for(int k = 0; k < agholds::numKinds; k++)
+    items.pushBack(
+        action("Reset to Defaults", armedHoldsReset).help("Every weapon back to Auto for every kind (vr_agholds_reset)."));
+    for (int k = 0; k < agholds::numKinds; k++)
     {
         items.pushBack(header(k == 0 ? "Grunts" : "Enforcers")); // (agpose::kindsName's, titled)
-        for(int r = 0; r < agholds::count(); r++)
+        for (int r = 0; r < agholds::count(); r++)
         {
             const bool autoOne = agholds::autoHands(k, r) == 1;
-            items.pushBack(cycle(agholds::label(r), agholds::setting(k, r),
-                {{0.f, autoOne ? "Auto (One-Handed)" : "Auto (Two-Handed)"}, {1.f, "One-Handed"}, {2.f, "Two-Handed"}})
+            items.pushBack(
+                cycle(agholds::label(r),
+                      agholds::setting(k, r),
+                      {{0.f, autoOne ? "Auto (One-Handed)" : "Auto (Two-Handed)"}, {1.f, "One-Handed"}, {2.f, "Two-Handed"}})
                     .help("How this kind holds this weapon (one with two weapons, one in each hand, as it is). One-Handed: "
                           "the off hand free, hanging or in its carry pose, the weapon aimed and kicked by the one hand. "
                           "Two-Handed: the off hand on the weapon's second grip (a foregrip, a front handle), else under "
                           "and round the other on its handle. Auto: the built-in hold (the axe and the enforcer's pistols "
                           "in one hand). Takes effect at once (vr_agrunt_hold_<grunt|enforcer>_<weapon>)."));
-            if(!agholds::isGun(r))
+            if (!agholds::isGun(r))
             {
                 continue;
             }
-            const int autoCls = agholds::autoClass(r);
+            const int   autoCls   = agholds::autoClass(r);
             const char* autoLabel = autoCls == agpose::Pistol        ? "Auto (Pistol)"
                                     : autoCls == agpose::Launcher    ? "Auto (Shoulder Launcher)"
                                     : autoCls == agpose::Sprayer     ? "Auto (Sprayer)"
                                     : autoCls == agpose::LaserCannon ? "Auto (Laser Cannon)"
                                     : autoCls == agpose::Widowmaker  ? "Auto (Widowmaker)"
                                                                      : "Auto (Rifle)";
-            items.pushBack(cycle(agholds::poseLabel(r), agholds::categorySetting(k, r),
-                {{0.f, autoLabel}, {1.f, "Rifle"}, {2.f, "Pistol"}, {3.f, "Shoulder Launcher"}, {4.f, "Sprayer"},
-                    {5.f, "Laser Cannon"}, {6.f, "Widowmaker"}})
+            items.pushBack(
+                cycle(agholds::poseLabel(r),
+                      agholds::categorySetting(k, r),
+                      {{0.f, autoLabel},
+                       {1.f, "Rifle"},
+                       {2.f, "Pistol"},
+                       {3.f, "Shoulder Launcher"},
+                       {4.f, "Sprayer"},
+                       {5.f, "Laser Cannon"},
+                       {6.f, "Widowmaker"}})
                     .help("The pose category this kind's poses take with this weapon: the Pose Studio's keys of that "
                           "category (its aim, carry, run and pickup; Rig Studio > Pose Studio Data, or the VR Pose Studio). "
                           "Auto: the built-in one (pistols, rifles, shoulder launchers, sprayers, the laser cannon and the "
@@ -674,35 +701,38 @@ void ikStretchReset()
     return items;
 }
 
-// Combat > Armed Grunts > AI Behaviour (QC vr_armedgrunt_ai.qc; archive/ROUND22.md, "Armed humanoids' AI behaviour"): every
-// armed humanoid's decision in one place, the knobs (1: as before at Normal) and the skill's impact on them.
+// Combat > Armed Grunts > AI Behaviour (QC vr_armedgrunt_ai.qc; archive/ROUND22.md, "Armed humanoids' AI behaviour"):
+// every armed humanoid's decision in one place, the knobs (1: as before at Normal) and the skill's impact on them.
 [[nodiscard]] za::Vector<Item> pageArmedAI()
 {
-    const auto knob = [](const char* label, cvar_t& c, const char* what) {
-        return slider(label, c, 0.f, 3.f, 0.05f, "%.2fx").extend(0.f, 10.f).help(what);
-    };
+    const auto knob = [](const char* label, cvar_t& c, const char* what)
+    { return slider(label, c, 0.f, 3.f, 0.05f, "%.2fx").extend(0.f, 10.f).help(what); };
     return {
         header("Difficulty"),
         row(opt::vr_agrunt_ai_skill),
         header("Fighting"),
-        knob("Aggressiveness", vr_agrunt_ai_aggression,
-            "How readily they attack and press you: their chance to attack whenever they can, times this, and their "
-            "best and furthest fighting distances nearer as it rises (times 2 / (1 + this): at 2 two-thirds as far, "
-            "at 0.5 a third further). Under 1 they hold back and fire less (vr_agrunt_ai_aggression)."),
-        knob("Accuracy", vr_agrunt_ai_accuracy,
-            "Their aim error and their guns' spread divided by this: 2 half as much, 0.5 twice. An enforcer's own "
-            "laser (no error of its own) strays under 1 (vr_agrunt_ai_accuracy)."),
+        knob("Aggressiveness",
+             vr_agrunt_ai_aggression,
+             "How readily they attack and press you: their chance to attack whenever they can, times this, and their "
+             "best and furthest fighting distances nearer as it rises (times 2 / (1 + this): at 2 two-thirds as far, "
+             "at 0.5 a third further). Under 1 they hold back and fire less (vr_agrunt_ai_aggression)."),
+        knob("Accuracy",
+             vr_agrunt_ai_accuracy,
+             "Their aim error and their guns' spread divided by this: 2 half as much, 0.5 twice. An enforcer's own "
+             "laser (no error of its own) strays under 1 (vr_agrunt_ai_accuracy)."),
         row(opt::vr_agrunt_aim_error),
         row(opt::vr_agrunt_ai_reaction),
-        knob("Fire Rate", vr_agrunt_ai_firerate,
-            "Their pause after an attack (a shot or a burst, a swing) divided by this: 2 half the pause "
-            "(vr_agrunt_ai_firerate)."),
+        knob("Fire Rate",
+             vr_agrunt_ai_firerate,
+             "Their pause after an attack (a shot or a burst, a swing) divided by this: 2 half the pause "
+             "(vr_agrunt_ai_firerate)."),
         header("Fighting Distance"),
         row(opt::vr_agrunt_range),
-        knob("Retreat Readiness", vr_agrunt_ai_retreat,
-            "How readily a gun's holder backs off: the distance it backs away from you nearer than (its weapon's "
-            "least), times this, and the health share it turns warier below (0.35 times this). 0: it never backs "
-            "off (only from its own blast) (vr_agrunt_ai_retreat)."),
+        knob("Retreat Readiness",
+             vr_agrunt_ai_retreat,
+             "How readily a gun's holder backs off: the distance it backs away from you nearer than (its weapon's "
+             "least), times this, and the health share it turns warier below (0.35 times this). 0: it never backs "
+             "off (only from its own blast) (vr_agrunt_ai_retreat)."),
         header("Movement"),
         row(opt::vr_agrunt_speed),
         row(opt::vr_agrunt_speed_back),
@@ -719,15 +749,19 @@ void ikStretchReset()
                   "body, its arm's reach plus its weapon's length from its grip, and swings from there; you stepping in, "
                   "it holds its ground; you backing off, it comes back. Fists, the axe, the hammers and the chainsaw "
                   "come right up to you as before. Off: every melee weapon closes in (vr_agrunt_mspace)."),
-        slider("Reach Share", vr_agrunt_mspace_reach, 0.5f, 1.f, 0.05f, "%.2f").extend(0.f, 1.5f)
+        slider("Reach Share", vr_agrunt_mspace_reach, 0.5f, 1.f, 0.05f, "%.2f")
+            .extend(0.f, 1.5f)
             .help("Where in its swing's reach (arm plus weapon, from your body's front) it stands: 1 its tip just "
                   "meeting you, 0.8 a fifth of its reach inside you, less nearer (vr_agrunt_mspace_reach)."),
-        slider("Shortest Standoff", vr_agrunt_mspace_min, 32.f, 96.f, 2.f, "%.0f units").extend(0.f, 160.f)
+        slider("Shortest Standoff", vr_agrunt_mspace_min, 32.f, 96.f, 2.f, "%.0f units")
+            .extend(0.f, 160.f)
             .help("A weapon whose standoff comes out shorter than this (its middle to yours) closes right in as before: "
                   "the fists, the axe, the hammers (vr_agrunt_mspace_min)."),
-        slider("Longest Standoff", vr_agrunt_mspace_max, 48.f, 128.f, 2.f, "%.0f units").extend(0.f, 200.f)
+        slider("Longest Standoff", vr_agrunt_mspace_max, 48.f, 128.f, 2.f, "%.0f units")
+            .extend(0.f, 200.f)
             .help("The furthest it stands from you, however long its blade (vr_agrunt_mspace_max)."),
-        slider("Re-Close Speed", vr_agrunt_mspace_speed, 0.25f, 2.f, 0.05f, "%.2fx").extend(0.f, 4.f)
+        slider("Re-Close Speed", vr_agrunt_mspace_speed, 0.25f, 2.f, 0.05f, "%.2fx")
+            .extend(0.f, 4.f)
             .help("How fast it comes back to its standoff when you back off, times its run's step "
                   "(vr_agrunt_mspace_speed)."),
         header("Aiming"),
@@ -763,11 +797,11 @@ void ikStretchReset()
     };
 }
 
-// Combat > Survival Arena (QC vr_arena.qc and vr_arena_perks.qc; docs/vr-port/archive/ROUND23.md, "Survival Arena"): the wave
-// director's knobs, how far the game's difficulty (skill) moves them, and the perks a boss wave's clear offers. Which
-// foes a wave brings is the ladder in vr_arena.qc; this page is what a run is built from. The waves follow the Skill
-// below exactly as the armed humanoids' fighting follows its own Difficulty Impact above -- the two knobs are separate
-// and neither touches the other's feature.
+// Combat > Survival Arena (QC vr_arena.qc and vr_arena_perks.qc; docs/vr-port/archive/ROUND23.md, "Survival Arena"):
+// the wave director's knobs, how far the game's difficulty (skill) moves them, and the perks a boss wave's clear
+// offers. Which foes a wave brings is the ladder in vr_arena.qc; this page is what a run is built from. The waves
+// follow the Skill below exactly as the armed humanoids' fighting follows its own Difficulty Impact above -- the two
+// knobs are separate and neither touches the other's feature.
 [[nodiscard]] za::Vector<Item> pageArena()
 {
     return {
@@ -830,10 +864,13 @@ void ikStretchReset()
 
 [[nodiscard]] za::Vector<Item> pageArmedGrunts()
 {
-    const auto weight = [](const char* label, cvar_t& c) {
-        return slider(label, c, 0.f, 5.f, 0.25f, "%.2f").extend(0.f, 100.f)
-            .help("How often an armed grunt from the pool (the toolgun's Armed Grunt (Pool), a map's with no weapon "
-                  "set) holds this, against the others' weights. 0: never.");
+    const auto weight = [](const char* label, cvar_t& c)
+    {
+        return slider(label, c, 0.f, 5.f, 0.25f, "%.2f")
+            .extend(0.f, 100.f)
+            .help(
+                "How often an armed grunt from the pool (the toolgun's Armed Grunt (Pool), a map's with no weapon "
+                "set) holds this, against the others' weights. 0: never.");
     };
     return {
         open("AI Behaviour", pageIndex(pageArmedAI))
@@ -1031,8 +1068,8 @@ void ikStretchReset()
     };
 }
 
-// Options > Sound: the spatial audio (vr_audio.cpp; archive/ROUND21.md, "Spatial audio (Steam Audio)"). Each feature off at
-// 0; without Steam Audio (phonon.dll) only the underwater filter, the hands' and the moving sounds work.
+// Options > Sound: the spatial audio (vr_audio.cpp; archive/ROUND21.md, "Spatial audio (Steam Audio)"). Each feature
+// off at 0; without Steam Audio (phonon.dll) only the underwater filter, the hands' and the moving sounds work.
 [[nodiscard]] za::Vector<Item> pageSound()
 {
     return {
@@ -1077,15 +1114,19 @@ void ikStretchReset()
             .help("vr_snd_info: in the console, Steam Audio loaded or not, the voices, the scene and the simulations' times."),
         // (menurows, his words 2026-11-30 item 15: Options > Voice Chat's Testing section, moved here)
         header("Voice Chat Testing").developer(),
-        command("Players (Console)", "vr_voicechat_players").developer()
+        command("Players (Console)", "vr_voicechat_players")
+            .developer()
             .help("vr_voicechat_players: each player's number, whether you hear or muted him, his volume, who talks. Also: "
                   "vr_voicechat_mute <number or name>, vr_voicechat_player_volume <number or name> <0-4>."),
-        command("Report", "vr_voicechat_report").developer()
+        command("Report", "vr_voicechat_report")
+            .developer()
             .help("vr_voicechat_report: what you send (frames, bytes, spurts, the level) and each voice heard (frames played, "
                   "recovered by FEC, concealed, late, the jitter, the gain at his distance); hosting: vr_voicechat_relay."),
-        command("Self-Test", "vr_voicechat_selftest").developer()
+        command("Self-Test", "vr_voicechat_selftest")
+            .developer()
             .help("vr_voicechat_selftest: Opus and RNNoise in a loop (SNR, bitrate, FEC, concealment, noise) and the jitter buffer."),
-        slider("Voice Budget (Hosting)", "vr_net_voice_bytes", 0.f, 16000.f, 500.f, "%.0f B/s").developer()
+        slider("Voice Budget (Hosting)", "vr_net_voice_bytes", 0.f, 16000.f, 500.f, "%.0f B/s")
+            .developer()
             .help("vr_net_voice_bytes: hosting, each player's voice chat bytes a second at most (at most half his rate cap); "
                   "frames waiting over 0.3 s are dropped. 0: no voice relayed."),
     };
@@ -1158,9 +1199,11 @@ void ikStretchReset()
         header("Parry"),
         row(opt::vr_parry),
         row(opt::vr_parry_stagger),
-        row(opt::vr_parry_ragdoll).extend()
+        row(opt::vr_parry_ragdoll)
+            .extend()
             .help("A parried humanoid (its monster group's Ragdoll Triggers on: Combat > Monster Groups) staggers back as an active ragdoll, as a shove's stagger, for Parry Stagger; on level ground it never falls, with stairs, a ledge or a slope behind it it may go down. Off: its pain animation's stagger (Stagger Frames, Stagger Sway)."),
-        slider("Parry Pushback", vr_parry_push_enemy, 0.f, 2.f, 0.05f, "%.2fx").extend(0.f, 3.f)
+        slider("Parry Pushback", vr_parry_push_enemy, 0.f, 2.f, 0.05f, "%.2fx")
+            .extend(0.f, 3.f)
             .help("How far a parry pushes the attacker back (times Knockback; the distance goes about as its square: "
                   "0.55 about half as far as 0.8). More makes room; less keeps it within reach of a counter-attack. "
                   "Separate from shoves (Shove and Bash Push below)."),
@@ -1168,7 +1211,8 @@ void ikStretchReset()
         row(opt::vr_parry_drop_chance),
         row(opt::vr_parry_wobble),
         row(opt::vr_parry_unarmed),
-        row(opt::vr_parry_cooldown_attack).extend()
+        row(opt::vr_parry_cooldown_attack)
+            .extend()
             .help("Every blow of the attack whose blow you last parried is a cooldown blow, however long between them "
                   "(a fiend's two claws, the Overlord's double smash, a shambler's chained swings): one parry and one "
                   "stamina cost per attack. Off: only the Parry Cooldown's time."),
@@ -1207,11 +1251,12 @@ void ikStretchReset()
     return {
         header("Parry Stamina"),
         row(opt::vr_parry_stamina),
-        open("Stamina on the Gadget: Screens", pageIndex(pageScreens)).help("What the gadget shows (stamina and counters) is on HUD and Menus > Screens."),
+        open("Stamina on the Gadget: Screens", pageIndex(pageScreens))
+            .help("What the gadget shows (stamina and counters) is on HUD and Menus > Screens."),
         header("Shove and Strike Stamina"),
         row(opt::vr_shove_stamina),
         row(opt::vr_strike_stamina),
-                header("Climbing Stamina"),
+        header("Climbing Stamina"),
         row(opt::vr_climb_stamina),
         header("Tired Arms"),
         row(opt::vr_fatigue_shake),
@@ -1219,7 +1264,8 @@ void ikStretchReset()
         row(opt::vr_fatigue_shake_always),
         header("Tired Legs"),
         row(opt::vr_stamina_speed),
-        open("Heavy When Tired (Aiming)", pageIndex(pageAimingSettings)).help("Tired hands get heavy too (what they hold, and an empty hand): Tired Arms, on the Aiming page."),
+        open("Heavy When Tired (Aiming)", pageIndex(pageAimingSettings))
+            .help("Tired hands get heavy too (what they hold, and an empty hand): Tired Arms, on the Aiming page."),
     };
 }
 
@@ -1231,7 +1277,9 @@ void ikStretchReset()
         row(opt::vr_deflect),
         row(opt::vr_deflect_speed),
         row(opt::vr_deflect_window),
-        row(opt::vr_deflect_swing).extend().help("Only a real swing bats: the hand itself moving fast (Batting Hand Speed), from some way off, not a weapon waved back and forth. Off: any weapon moving fast enough at its end bats, a turn of the wrist or a gun brought round to aim too."),
+        row(opt::vr_deflect_swing)
+            .extend()
+            .help("Only a real swing bats: the hand itself moving fast (Batting Hand Speed), from some way off, not a weapon waved back and forth. Off: any weapon moving fast enough at its end bats, a turn of the wrist or a gun brought round to aim too."),
         row(opt::vr_bash_deflect_window),
         header("Grenades"),
         row(opt::vr_grenade_catch),
@@ -1244,7 +1292,8 @@ void ikStretchReset()
         row(opt::vr_handgrenade),
         row(opt::vr_handgrenade_arm),
         header("Grenade Pouch"),
-        open("Grenade Pouch: Hip Holsters", pageIndex(pageHipHolsters)).help("Where the grenade pouch is and how a grenade sits in the hand: Weapons > Hip Holsters."),
+        open("Grenade Pouch: Hip Holsters", pageIndex(pageHipHolsters))
+            .help("Where the grenade pouch is and how a grenade sits in the hand: Weapons > Hip Holsters."),
         open("Pouch Turn (Hip Holsters)", pageIndex(pageHipHolsters))
             .help("The same place, and how the pouch is turned, with the hip holsters."),
     };

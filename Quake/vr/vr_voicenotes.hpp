@@ -35,7 +35,7 @@ void frame();
 // wanted. Call wantMicLevel() each frame it is needed: it opens on the first and closes some seconds after the last; no
 // microphone: nothing said, the level stays 0. micLevel(): its RMS (0..1), smoothed over a fraction of a second
 // (vr_test_mic_level: a fake one, none opened).
-void wantMicLevel();
+void                wantMicLevel();
 [[nodiscard]] float micLevel();
 
 // The capture device vr_note_device names (a part of its name), or null for the default (voice chat's too).

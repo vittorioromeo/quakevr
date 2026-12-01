@@ -23,10 +23,10 @@ void fall(glm::vec3* p, glm::vec3* prev, const char* pinned, za::SizeT n, float 
 // correction made a pass.
 void holdLengths(glm::vec3* p, const char* pinned, za::SizeT n, const float* rest, int iterations, float stiffness);
 
-// Each piece kept within `share` of `rest[j]` (longer or shorter), for a pinned end moving a piece's length a frame, which
-// holdLengths' pulls can't answer: nothing pushes the next point away, so the end runs into it and the pieces bunch.
-// `rounds` of a pass from the last point back and one from the first on, each point moved to its neighbour's limit
-// only (prev with it: no speed from the move), so a chain within its limits doesn't move at all.
+// Each piece kept within `share` of `rest[j]` (longer or shorter), for a pinned end moving a piece's length a frame,
+// which holdLengths' pulls can't answer: nothing pushes the next point away, so the end runs into it and the pieces
+// bunch. `rounds` of a pass from the last point back and one from the first on, each point moved to its neighbour's
+// limit only (prev with it: no speed from the move), so a chain within its limits doesn't move at all.
 void limitPieces(glm::vec3* p, glm::vec3* prev, const char* pinned, za::SizeT n, const float* rest, float share, int rounds);
 
 // The world: each free point traced from where it was before this step (`from`: stopped on what it meets, the rest of
@@ -35,8 +35,16 @@ void limitPieces(glm::vec3* p, glm::vec3* prev, const char* pinned, za::SizeT n,
 // given, counts the traces made. `touching`, when given (n of them), is set to 1 for each point left lying on or
 // stopped by the world, 0 for the rest. `serverWorld`: traced through the local server's world (SV_Move: the level,
 // doors and lifts) rather than the client's: the climbable ropes (vr_climbrope.cpp), the server's own.
-void collide(glm::vec3* p, glm::vec3* prev, const glm::vec3* from, const char* pinned, za::SizeT n, float rad, float slide,
-    int* traces = nullptr, char* touching = nullptr, bool serverWorld = false);
+void collide(glm::vec3*       p,
+             glm::vec3*       prev,
+             const glm::vec3* from,
+             const char*      pinned,
+             za::SizeT        n,
+             float            rad,
+             float            slide,
+             int*             traces      = nullptr,
+             char*            touching    = nullptr,
+             bool             serverWorld = false);
 
 // The polyline `pts[0 .. count - 1]` as `n` + 1 points evenly along it (its ends kept), appended to `out`.
 void resample(const glm::vec3* pts, int count, int n, za::Vector<glm::vec3>& out);

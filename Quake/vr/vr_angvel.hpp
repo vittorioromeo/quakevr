@@ -16,9 +16,9 @@ namespace qvr::angvel
 // The frame vr_angvel_frame picked (-1 auto: what the runtime's name suggests, then what its samples show).
 enum class Frame : int
 {
-    Tracking = 0, // as OpenXR says: used as it comes (the old behavior)
+    Tracking   = 0, // as OpenXR says: used as it comes (the old behavior)
     Controller = 1, // the controller's own frame (VirtualDesktopXR): turned into the tracking space
-    Pose = 2 // the controller's turn between samples, the runtime's ignored
+    Pose       = 2  // the controller's turn between samples, the runtime's ignored
 };
 
 // Once per frame, after the backend's tracking (and a take's playback, which replays the runtime's own numbers):

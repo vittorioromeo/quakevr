@@ -38,27 +38,27 @@ struct Chain
     Target up[levels - 1];
     Target mean;
 };
-Chain chains[3];
+Chain  chains[3];
 GLuint brightProgram = 0;
-GLuint downProgram = 0;
-GLuint upProgram = 0;
-GLuint meanProgram = 0;
+GLuint downProgram   = 0;
+GLuint upProgram     = 0;
+GLuint meanProgram   = 0;
 // The bright pass's sampler: its four taps are bilinear by design (each on a texel corner, the 4x4 block in four
 // reads), and the scene it reads is made GL_NEAREST (gl_rmain.c's composite): without it each tap read one texel.
 GLuint linearSampler = 0;
-bool failed = false;
+bool   failed        = false;
 
 // This eye's result, for GL_PostProcess (VR_PostProcessBloom), and its sizes (drawn width, height, its texture's).
-GLuint resultTex = 0;
+GLuint    resultTex = 0;
 glm::vec4 resultView{1.f};
-bool resultValid = false;
+bool      resultValid = false;
 
 // How much each level adds: the quarter a tight halo, the smaller ones a wide soft glow (the sixteenth 1 + 0.4: the
 // thirty-second's that was).
 constexpr float levelWeight[levels] = {0.5f, 0.8f, 1.4f};
 
 // vr_profile_detail 2: each pass timed apart.
-constexpr const char* downNames[levels] = {"", "bloom down 1", "bloom down 2"};
+constexpr const char* downNames[levels]   = {"", "bloom down 1", "bloom down 2"};
 constexpr const char* upNames[levels - 1] = {"bloom up 0", "bloom up 1"};
 
 constexpr const char* fullscreenVs = gfx::fullscreenTriangleVs;
@@ -181,16 +181,16 @@ void main()
 
 [[nodiscard]] bool ensurePrograms()
 {
-    if(brightProgram || failed)
+    if (brightProgram || failed)
     {
         return !failed;
     }
     brightProgram = gfx::glProgram(fullscreenVs, brightFs, "vr bloom bright pass");
-    downProgram = gfx::glProgram(fullscreenVs, downFs, "vr bloom down");
-    upProgram = gfx::glProgram(fullscreenVs, upFs, "vr bloom up");
-    meanProgram = gfx::glProgram(fullscreenVs, meanFs, "vr bloom mean");
-    failed = !brightProgram || !downProgram || !upProgram || !meanProgram;
-    for(GLuint* p : {&brightProgram, &downProgram, &upProgram, &meanProgram})
+    downProgram   = gfx::glProgram(fullscreenVs, downFs, "vr bloom down");
+    upProgram     = gfx::glProgram(fullscreenVs, upFs, "vr bloom up");
+    meanProgram   = gfx::glProgram(fullscreenVs, meanFs, "vr bloom mean");
+    failed        = !brightProgram || !downProgram || !upProgram || !meanProgram;
+    for (GLuint* p : {&brightProgram, &downProgram, &upProgram, &meanProgram})
     {
         gfx::ownDeferred(*p, &failed);
     }
@@ -204,7 +204,7 @@ void destroy(Target& t)
 
 [[nodiscard]] bool ensure(Target& t, int width, int height, const char* name)
 {
-    if(!t.ensure(width, height, gfx::RenderTargetFormat{.internalFormat = GL_R11F_G11F_B10F}, name))
+    if (!t.ensure(width, height, gfx::RenderTargetFormat{.internalFormat = GL_R11F_G11F_B10F}, name))
     {
         Con_Warning("VR bloom: framebuffer incomplete\n");
         failed = true;
@@ -218,7 +218,7 @@ void destroy(Target& t)
 struct Level
 {
     const Target* target = nullptr;
-    int w = 0, h = 0;
+    int           w = 0, h = 0;
 };
 
 // Uniform `location`: the drawn part's texels' centres in the level's uv (lo xy, hi xy): a tap clamped to them reads
@@ -250,7 +250,7 @@ bool detailScopes = false;
 
 void scopeBegin(const char* name)
 {
-    if(detailScopes)
+    if (detailScopes)
     {
         profile::begin(name, true);
     }
@@ -258,43 +258,43 @@ void scopeBegin(const char* name)
 
 void scopeEnd()
 {
-    if(detailScopes)
+    if (detailScopes)
     {
         profile::end();
     }
 }
 
 // The chain's passes for sceneTex, whose texture is allocatedWidth x allocatedHeight and of which the bottom left
-// drawnWidth x drawnHeight is the view, with `strength`: the glow (a quarter of the drawn part, in a texture of a quarter
-// of the allocated size: `view` their sizes), 0 for none. The chain is made for the allocated size (not made again as
-// dynamic resolution's drawn part changes) and draws the drawn part's.
+// drawnWidth x drawnHeight is the view, with `strength`: the glow (a quarter of the drawn part, in a texture of a
+// quarter of the allocated size: `view` their sizes), 0 for none. The chain is made for the allocated size (not made
+// again as dynamic resolution's drawn part changes) and draws the drawn part's.
 [[nodiscard]] GLuint run(Chain& chain, GLuint sceneTex, const stereo::ViewSize& size, float strength, glm::vec4& view)
 {
-    if(strength <= 0.f || size.drawnWidth < 128 || size.drawnHeight < 128 || !ensurePrograms())
+    if (strength <= 0.f || size.drawnWidth < 128 || size.drawnHeight < 128 || !ensurePrograms())
     {
         return 0;
     }
     Target* const down = chain.down;
-    Target* const up = chain.up;
-    Target& mean = chain.mean;
-    Level downs[levels], ups[levels - 1];
-    for(int l = 0; l < levels; l++)
+    Target* const up   = chain.up;
+    Target&       mean = chain.mean;
+    Level         downs[levels], ups[levels - 1];
+    for (int l = 0; l < levels; l++)
     {
         const int w = za::max(1, size.allocatedWidth >> (2 + l));
         const int h = za::max(1, size.allocatedHeight >> (2 + l));
-        if(!ensure(down[l], w, h, "vr bloom down") || (l < levels - 1 && !ensure(up[l], w, h, "vr bloom up")))
+        if (!ensure(down[l], w, h, "vr bloom down") || (l < levels - 1 && !ensure(up[l], w, h, "vr bloom up")))
         {
             return 0;
         }
         const int dw = za::max(1, size.drawnWidth >> (2 + l));
         const int dh = za::max(1, size.drawnHeight >> (2 + l));
-        downs[l] = {&down[l], dw, dh};
-        if(l < levels - 1)
+        downs[l]     = {&down[l], dw, dh};
+        if (l < levels - 1)
         {
             ups[l] = {&up[l], dw, dh};
         }
     }
-    if(!ensure(mean, 1, 1, "vr bloom mean"))
+    if (!ensure(mean, 1, 1, "vr bloom mean"))
     {
         return 0;
     }
@@ -304,10 +304,10 @@ void scopeEnd()
     GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
 
     const float threshold = za::clamp(vr_bloom_threshold.value, 0.f, 0.99f);
-    const float spread = za::clamp(vr_bloom_radius.value, 0.25f, 4.f);
+    const float spread    = za::clamp(vr_bloom_radius.value, 0.25f, 4.f);
 
     scopeBegin("bloom bright");
-    if(!linearSampler)
+    if (!linearSampler)
     {
         GL_GenSamplersFunc(1, &linearSampler);
         GL_SamplerParameteriFunc(linearSampler, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -322,7 +322,7 @@ void scopeEnd()
     pass(downs[0], brightProgram, sceneTex, threshold, 0.f, 1.f / size.allocatedWidth, 1.f / size.allocatedHeight);
     GL_BindSamplerFunc(0, 0);
     scopeEnd();
-    for(int l = 1; l < levels; l++)
+    for (int l = 1; l < levels; l++)
     {
         const Level& source = downs[l - 1];
         scopeBegin(downNames[l]);
@@ -333,17 +333,22 @@ void scopeEnd()
     }
     scopeBegin("bloom mean");
     const Level& smallest = downs[levels - 1];
-    pass({&mean, 1, 1}, meanProgram, smallest.target->tex, static_cast<float>(smallest.w) / static_cast<float>(smallest.target->width),
-        static_cast<float>(smallest.h) / static_cast<float>(smallest.target->height), 0.f, 0.f);
+    pass({&mean, 1, 1},
+         meanProgram,
+         smallest.target->tex,
+         static_cast<float>(smallest.w) / static_cast<float>(smallest.target->width),
+         static_cast<float>(smallest.h) / static_cast<float>(smallest.target->height),
+         0.f,
+         0.f);
     scopeEnd();
 
     GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, mean.tex);
     // The smallest level has no up level of its own: it comes in by its weight in the first up pass.
-    for(int l = levels - 2; l >= 0; l--)
+    for (int l = levels - 2; l >= 0; l--)
     {
-        const bool first = l == levels - 2;
+        const bool   first   = l == levels - 2;
         const Level& smaller = first ? downs[levels - 1] : ups[l + 1];
-        const Level& own = ups[l];
+        const Level& own     = ups[l];
         GL_UseProgram(upProgram);
         GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, down[l].tex);
         GL_Uniform3fFunc(1, first ? levelWeight[levels - 1] : 1.f, l == 0 ? strength : 0.f, za::max(0.f, vr_bloom_adapt.value));
@@ -351,22 +356,31 @@ void scopeEnd()
         // Own's uv to Smaller's: own allocated / own drawn * smaller drawn / smaller allocated (1 when both are whole)
         const auto scale = [&](int ownAllocated, int ownDrawn, int smallerDrawn, int smallerAllocated)
         {
-            return static_cast<float>((static_cast<double>(ownAllocated) * smallerDrawn) /
-                                      (static_cast<double>(ownDrawn) * smallerAllocated));
+            return static_cast<float>(
+                (static_cast<double>(ownAllocated) * smallerDrawn) / (static_cast<double>(ownDrawn) * smallerAllocated));
         };
-        GL_Uniform2fFunc(3, scale(own.target->width, own.w, smaller.w, smaller.target->width),
-            scale(own.target->height, own.h, smaller.h, smaller.target->height));
+        GL_Uniform2fFunc(3,
+                         scale(own.target->width, own.w, smaller.w, smaller.target->width),
+                         scale(own.target->height, own.h, smaller.h, smaller.target->height));
         drawnUniform(4, smaller);
         drawnUniform(5, downs[l]); // (Own: this level's down texture, the same size as the up one)
         scopeBegin(upNames[l]);
-        pass(own, upProgram, smaller.target->tex, spread, levelWeight[l], 1.f / smaller.target->width, 1.f / smaller.target->height);
+        pass(own,
+             upProgram,
+             smaller.target->tex,
+             spread,
+             levelWeight[l],
+             1.f / smaller.target->width,
+             1.f / smaller.target->height);
         scopeEnd();
     }
 
     GL_EndGroup();
     const Level& result = ups[0];
-    view = {static_cast<float>(result.w), static_cast<float>(result.h), static_cast<float>(result.target->width),
-        static_cast<float>(result.target->height)};
+    view                = {static_cast<float>(result.w),
+                           static_cast<float>(result.h),
+                           static_cast<float>(result.target->width),
+                           static_cast<float>(result.target->height)};
     return up[0].tex;
 }
 
@@ -375,7 +389,7 @@ void scopeEnd()
 void apply(GLuint sceneTex, const stereo::ViewSize& size)
 {
     QVR_GPU_PROFILE("bloom");
-    resultTex = run(chains[stereo::isWindowView() ? 1 : 0], sceneTex, size, vr_bloom.value, resultView);
+    resultTex   = run(chains[stereo::isWindowView() ? 1 : 0], sceneTex, size, vr_bloom.value, resultView);
     resultValid = resultTex != 0;
 }
 
@@ -389,50 +403,50 @@ GLuint applyFlat(GLuint sceneTex, int width, int height, float strength)
 bool result(unsigned& texture, glm::vec4& view)
 {
     texture = resultTex;
-    view = resultView;
+    view    = resultView;
     return resultValid;
 }
 
 void shutdown()
 {
-    for(Chain& chain : chains)
+    for (Chain& chain : chains)
     {
-        for(Target& t : chain.down)
+        for (Target& t : chain.down)
         {
             destroy(t);
         }
-        for(Target& t : chain.up)
+        for (Target& t : chain.up)
         {
             destroy(t);
         }
         destroy(chain.mean);
     }
-    for(GLuint* p : {&brightProgram, &downProgram, &upProgram, &meanProgram})
+    for (GLuint* p : {&brightProgram, &downProgram, &upProgram, &meanProgram})
     {
-        if(*p)
+        if (*p)
         {
             GL_DeleteProgramFunc(*p);
             *p = 0;
         }
     }
-    if(linearSampler)
+    if (linearSampler)
     {
         GL_DeleteSamplersFunc(1, &linearSampler);
         linearSampler = 0;
     }
     resultValid = false;
-    failed = false;
+    failed      = false;
 }
 
 void releaseTargets()
 {
-    for(int c = 0; c < 2; c++) // (not flatscreen play's window's)
+    for (int c = 0; c < 2; c++) // (not flatscreen play's window's)
     {
-        for(Target& t : chains[c].down)
+        for (Target& t : chains[c].down)
         {
             destroy(t);
         }
-        for(Target& t : chains[c].up)
+        for (Target& t : chains[c].up)
         {
             destroy(t);
         }
@@ -454,14 +468,16 @@ void precompilePrograms()
 // the window's own post-processing; 1: by one tap).
 extern "C" float VR_PostProcessBloom()
 {
-    unsigned texture = 0;
+    unsigned  texture = 0;
     glm::vec4 view{1.f};
-    if(!VR_RenderingEye() || !qvr::bloom::result(texture, view))
+    if (!VR_RenderingEye() || !qvr::bloom::result(texture, view))
     {
         return 0.f;
     }
-    const glm::vec4 map = qvr::stereo::viewUvMap(static_cast<int>(view.x), static_cast<int>(view.y), static_cast<int>(view.z),
-        static_cast<int>(view.w));
+    const glm::vec4 map = qvr::stereo::viewUvMap(static_cast<int>(view.x),
+                                                 static_cast<int>(view.y),
+                                                 static_cast<int>(view.z),
+                                                 static_cast<int>(view.w));
     GL_Uniform4fFunc(13, map.x, map.y, map.z, map.w); // (BloomMap)
     GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, texture);
     return 1.f;

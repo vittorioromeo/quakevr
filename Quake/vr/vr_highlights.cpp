@@ -41,11 +41,11 @@ namespace
 // A moment logged (the main thread: the server's QC, bullet time, the frame).
 struct Event
 {
-    double t = 0.0;        // real seconds after the sync mark
-    double gameTime = 0.0; // the server's clock (slowed in slow motion)
-    float duration = 0.f;  // real seconds (0: an instant)
-    float score = 0.f;
-    int count = 1;         // a multi-kill's kills
+    double     t        = 0.0; // real seconds after the sync mark
+    double     gameTime = 0.0; // the server's clock (slowed in slow motion)
+    float      duration = 0.f; // real seconds (0: an instant)
+    float      score    = 0.f;
+    int        count    = 1; // a multi-kill's kills
     za::String kind, map, subject, detail;
 };
 
@@ -53,23 +53,25 @@ struct Event
 struct KindInfo
 {
     const char* kind;
-    float score;
+    float       score;
     const char* colour;
 };
 static constexpr KindInfo kinds[] = {
+    // clang-format off
     {"sync", 0.f, "Cream"},          {"mark", 5.f, "Fuchsia"},        {"kill", 1.f, "Blue"},
     {"gib", 3.f, "Red"},             {"corpsegib", 1.5f, "Rose"},     {"multikill", 4.f, "Rose"},
     {"parry", 3.f, "Cyan"},          {"counter", 4.f, "Green"},       {"shoveparry", 4.f, "Mint"},
     {"bullettime", 4.f, "Purple"},   {"explosion", 3.f, "Yellow"},    {"barrel", 2.f, "Sand"},
     {"chain", 4.f, "Lemon"},         {"shotgrenade", 4.f, "Pink"},    {"axestick", 3.f, "Cocoa"},
     {"swing", 3.f, "Sky"},           {"grapplepull", 3.f, "Lavender"},
+    // clang-format on
 };
 
 [[nodiscard]] const KindInfo* kindInfo(const char* kind)
 {
-    for(const KindInfo& k : kinds)
+    for (const KindInfo& k : kinds)
     {
-        if(!ZA_STRCMP(k.kind, kind))
+        if (!ZA_STRCMP(k.kind, kind))
         {
             return &k;
         }
@@ -80,26 +82,26 @@ static constexpr KindInfo kinds[] = {
 // The log (main thread).
 struct Session
 {
-    bool active = false;
-    double syncRealtime = 0.0; // realtime at the sync mark: t 0
-    double syncGameTime = 0.0;
-    char started[32] = {};     // the wall clock at the sync mark, "YYYY-MM-DD HH:MM:SS"
-    za::String base;           // <game dir>/highlights/<date>_<time> (no extension)
-    FILE* csv = nullptr;
+    bool              active       = false;
+    double            syncRealtime = 0.0; // realtime at the sync mark: t 0
+    double            syncGameTime = 0.0;
+    char              started[32]  = {}; // the wall clock at the sync mark, "YYYY-MM-DD HH:MM:SS"
+    za::String        base;              // <game dir>/highlights/<date>_<time> (no extension)
+    FILE*             csv = nullptr;
     za::Vector<Event> events;
 
     // A multi-kill: kills no more than vr_highlights_multikill game seconds apart.
-    int streak = 0;
-    double streakFirstT = 0.0, streakLastT = 0.0, streakFirstGame = 0.0, streakLastGame = 0.0;
+    int        streak       = 0;
+    double     streakFirstT = 0.0, streakLastT = 0.0, streakFirstGame = 0.0, streakLastGame = 0.0;
     za::String streakVictims;
 
     // Bullet time running since (t), and its scale.
-    bool bulletTime = false;
+    bool   bulletTime  = false;
     double bulletTimeT = 0.0, bulletTimeGame = 0.0;
-    float bulletTimeScale = 1.f;
+    float  bulletTimeScale = 1.f;
 
     double flashUntil = -1.0; // realtime: the sync mark's flash is drawn until then
-    int syncs = 0;            // sync marks made (vr_timescale_wav: a game-time WAV from each)
+    int    syncs      = 0;    // sync marks made (vr_timescale_wav: a game-time WAV from each)
 };
 Session session;
 
@@ -113,8 +115,8 @@ struct ClockSample
 struct ClockHistory
 {
     za::Array<ClockSample, 1024> samples;
-    int next = 0;
-    int count = 0;
+    int                          next  = 0;
+    int                          count = 0;
 };
 ClockHistory clockHistory;
 
@@ -131,16 +133,16 @@ ClockHistory clockHistory;
 // Realtime when the game's clock read `game` (now's when it is later than the history's last, or none fits).
 [[nodiscard]] double realtimeAt(double game)
 {
-    if(game <= 0.0 || game >= gameTime() || clockHistory.count == 0)
+    if (game <= 0.0 || game >= gameTime() || clockHistory.count == 0)
     {
         return realtime;
     }
-    const int n = static_cast<int>(clockHistory.samples.size());
+    const int   n = static_cast<int>(clockHistory.samples.size());
     ClockSample later{gameTime(), realtime};
-    for(int i = 0; i < clockHistory.count; ++i)
+    for (int i = 0; i < clockHistory.count; ++i)
     {
         const ClockSample& s = clockHistory.samples[static_cast<za::SizeT>((clockHistory.next - 1 - i + n) % n)];
-        if(s.game <= game)
+        if (s.game <= game)
         {
             const double span = later.game - s.game;
             return span > 0.0 ? s.real + (later.real - s.real) * (game - s.game) / span : s.real;
@@ -154,15 +156,15 @@ ClockHistory clockHistory;
 void csvField(za::String& out, const za::String& s)
 {
     const bool quote = ZA_STRPBRK(s.cStr(), ",\"\r\n") != nullptr;
-    if(!quote)
+    if (!quote)
     {
         out += s;
         return;
     }
     out += '"';
-    for(const char c : s)
+    for (const char c : s)
     {
-        if(c == '"')
+        if (c == '"')
         {
             out += '"';
         }
@@ -174,14 +176,14 @@ void csvField(za::String& out, const za::String& s)
 void jsonString(za::String& out, const za::String& s)
 {
     out += '"';
-    for(const char c : s)
+    for (const char c : s)
     {
-        if(c == '"' || c == '\\')
+        if (c == '"' || c == '\\')
         {
             out += '\\';
             out += c;
         }
-        else if(static_cast<unsigned char>(c) < 0x20)
+        else if (static_cast<unsigned char>(c) < 0x20)
         {
             char esc[8];
             snprintf(esc, sizeof(esc), "\\u%04x", static_cast<unsigned char>(c));
@@ -197,7 +199,7 @@ void jsonString(za::String& out, const za::String& s)
 
 void csvRow(const Event& e)
 {
-    if(!session.csv)
+    if (!session.csv)
     {
         return;
     }
@@ -219,10 +221,16 @@ void csvRow(const Event& e)
 
 void add(Event&& e)
 {
-    if(vr_debug_highlights.value)
+    if (vr_debug_highlights.value)
     {
-        Con_Printf("highlight: %.2f s %s (%.1f)%s%s%s%s, %.2f s long\n", e.t, e.kind.cStr(), e.score,
-                   e.subject.empty() ? "" : " ", e.subject.cStr(), e.detail.empty() ? "" : ": ", e.detail.cStr(),
+        Con_Printf("highlight: %.2f s %s (%.1f)%s%s%s%s, %.2f s long\n",
+                   e.t,
+                   e.kind.cStr(),
+                   e.score,
+                   e.subject.empty() ? "" : " ",
+                   e.subject.cStr(),
+                   e.detail.empty() ? "" : ": ",
+                   e.detail.cStr(),
                    e.duration);
     }
     csvRow(e);
@@ -232,44 +240,44 @@ void add(Event&& e)
 [[nodiscard]] Event makeEvent(const char* kind, float score, double realStart)
 {
     Event e;
-    e.t = realStart - session.syncRealtime;
-    e.gameTime = gameTime();
-    e.kind = kind;
+    e.t                  = realStart - session.syncRealtime;
+    e.gameTime           = gameTime();
+    e.kind               = kind;
     const KindInfo* info = kindInfo(kind);
-    e.score = score > 0.f ? score : (info ? info->score : 1.f);
-    e.map = mapName();
+    e.score              = score > 0.f ? score : (info ? info->score : 1.f);
+    e.map                = mapName();
     return e;
 }
 
 // The multi-kill so far, as one moment when it had two kills or more; then none.
 void closeStreak()
 {
-    if(session.streak >= 2)
+    if (session.streak >= 2)
     {
         Event e = makeEvent("multikill", 2.f * static_cast<float>(session.streak), session.syncRealtime + session.streakFirstT);
         e.gameTime = session.streakFirstGame;
         e.duration = static_cast<float>(session.streakLastT - session.streakFirstT);
-        e.count = session.streak;
+        e.count    = session.streak;
         char what[48];
         snprintf(what, sizeof(what), "%d kills", session.streak);
-        e.detail = what;
+        e.detail  = what;
         e.subject = session.streakVictims;
         add(ZA_MOVE(e));
     }
-    session.streak = 0;
+    session.streak        = 0;
     session.streakVictims = za::String{};
 }
 
 void closeBulletTime()
 {
-    if(!session.bulletTime)
+    if (!session.bulletTime)
     {
         return;
     }
     session.bulletTime = false;
-    Event e = makeEvent("bullettime", 0.f, session.syncRealtime + session.bulletTimeT);
-    e.gameTime = session.bulletTimeGame;
-    e.duration = static_cast<float>(realtime - session.syncRealtime - session.bulletTimeT);
+    Event e            = makeEvent("bullettime", 0.f, session.syncRealtime + session.bulletTimeT);
+    e.gameTime         = session.bulletTimeGame;
+    e.duration         = static_cast<float>(realtime - session.syncRealtime - session.bulletTimeT);
     char what[48];
     snprintf(what, sizeof(what), "%.2fx", session.bulletTimeScale);
     e.detail = what;
@@ -280,8 +288,8 @@ void closeBulletTime()
 void timecode(char* out, za::SizeT size, double seconds, int fps)
 {
     const long long frames = static_cast<long long>(seconds * fps + 0.5);
-    const long long f = frames % fps;
-    const long long s = frames / fps;
+    const long long f      = frames % fps;
+    const long long s      = frames / fps;
     snprintf(out, size, "%02lld:%02lld:%02lld:%02lld", s / 3600, (s / 60) % 60, s % 60, f);
 }
 
@@ -289,10 +297,17 @@ void timecode(char* out, za::SizeT size, double seconds, int fps)
 [[nodiscard]] za::String markerName(const Event& e)
 {
     char text[320];
-    snprintf(text, sizeof(text), "%s %.1f%s%s%s%s", e.kind.cStr(), e.score, e.subject.empty() ? "" : " ",
-             e.subject.cStr(), e.detail.empty() ? "" : " - ", e.detail.cStr());
+    snprintf(text,
+             sizeof(text),
+             "%s %.1f%s%s%s%s",
+             e.kind.cStr(),
+             e.score,
+             e.subject.empty() ? "" : " ",
+             e.subject.cStr(),
+             e.detail.empty() ? "" : " - ",
+             e.detail.cStr());
     za::String out;
-    for(const char* c = text; *c; ++c)
+    for (const char* c = text; *c; ++c)
     {
         const bool keep = (*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') || (*c >= '0' && *c <= '9') ||
                           ZA_STRCHR(" _-.+:()x", *c) != nullptr;
@@ -305,31 +320,35 @@ void timecode(char* out, za::SizeT size, double seconds, int fps)
 // marker, one frame of the timeline at its time (the sync mark at 01:00:00:00), its colour, name and length in frames.
 void writeEdl(const za::Vector<Event>& events)
 {
-    const int fps = za::max(1, static_cast<int>(vr_highlights_fps.value + 0.5f));
+    const int  fps = za::max(1, static_cast<int>(vr_highlights_fps.value + 0.5f));
     za::String text{"TITLE: Quake VR highlights "};
     text += session.started;
     text += "\nFCM: NON-DROP FRAME\n\n";
     int n = 0;
-    for(const Event& e : events)
+    for (const Event& e : events)
     {
-        if(e.score < vr_highlights_min_score.value && ZA_STRCMP(e.kind.cStr(), "sync") != 0)
+        if (e.score < vr_highlights_min_score.value && ZA_STRCMP(e.kind.cStr(), "sync") != 0)
         {
             continue;
         }
         const double at = 3600.0 + za::max(0.0, e.t);
-        char in[16], out[16], line[256];
+        char         in[16], out[16], line[256];
         timecode(in, sizeof(in), at, fps);
         timecode(out, sizeof(out), at + 1.0 / fps, fps);
         snprintf(line, sizeof(line), "%03d  001      V     C        %s %s %s %s  \n", ++n, in, out, in, out);
         text += line;
-        const KindInfo* info = kindInfo(e.kind.cStr());
-        const int frames = za::max(1, static_cast<int>(e.duration * static_cast<float>(fps) + 0.5f));
-        snprintf(line, sizeof(line), " |C:ResolveColor%s |M:%s |D:%d\n\n", info ? info->colour : "Blue",
-                 markerName(e).cStr(), frames);
+        const KindInfo* info   = kindInfo(e.kind.cStr());
+        const int       frames = za::max(1, static_cast<int>(e.duration * static_cast<float>(fps) + 0.5f));
+        snprintf(line,
+                 sizeof(line),
+                 " |C:ResolveColor%s |M:%s |D:%d\n\n",
+                 info ? info->colour : "Blue",
+                 markerName(e).cStr(),
+                 frames);
         text += line;
     }
     const za::String path = session.base + ".edl";
-    if(!files::writeText(path.cStr(), text))
+    if (!files::writeText(path.cStr(), text))
     {
         Con_Printf("highlights: can't write %s\n", path.cStr());
     }
@@ -337,21 +356,24 @@ void writeEdl(const za::Vector<Event>& events)
 
 void writeJson(const za::Vector<Event>& events)
 {
-    char line[256];
+    char       line[256];
     za::String text{"{\n  \"format\": \"quakevr-highlights\",\n  \"version\": 1,\n  \"started\": "};
     jsonString(text, za::String{session.started});
-    snprintf(line, sizeof(line), ",\n  \"sync\": {\"realtime\": %.3f, \"game_time\": %.3f},\n  \"fps\": %g,\n",
-             session.syncRealtime, session.syncGameTime, static_cast<double>(vr_highlights_fps.value));
+    snprintf(line,
+             sizeof(line),
+             ",\n  \"sync\": {\"realtime\": %.3f, \"game_time\": %.3f},\n  \"fps\": %g,\n",
+             session.syncRealtime,
+             session.syncGameTime,
+             static_cast<double>(vr_highlights_fps.value));
     text += line;
     text += "  \"events\": [\n";
-    for(za::SizeT i = 0; i < events.size(); ++i)
+    for (za::SizeT i = 0; i < events.size(); ++i)
     {
         const Event& e = events[i];
         snprintf(line, sizeof(line), "    {\"t\": %.3f, \"game_time\": %.3f, \"kind\": ", e.t, e.gameTime);
         text += line;
         jsonString(text, e.kind);
-        snprintf(line, sizeof(line), ", \"score\": %.2f, \"duration\": %.3f, \"count\": %d, \"map\": ", e.score,
-                 e.duration, e.count);
+        snprintf(line, sizeof(line), ", \"score\": %.2f, \"duration\": %.3f, \"count\": %d, \"map\": ", e.score, e.duration, e.count);
         text += line;
         jsonString(text, e.map);
         text += ", \"subject\": ";
@@ -362,7 +384,7 @@ void writeJson(const za::Vector<Event>& events)
     }
     text += "  ]\n}\n";
     const za::String path = session.base + ".json";
-    if(!files::writeText(path.cStr(), text))
+    if (!files::writeText(path.cStr(), text))
     {
         Con_Printf("highlights: can't write %s\n", path.cStr());
     }
@@ -370,23 +392,23 @@ void writeJson(const za::Vector<Event>& events)
 
 void syncMark(const char* why)
 {
-    if(vr_highlights_flash.value > 0.f)
+    if (vr_highlights_flash.value > 0.f)
     {
         session.flashUntil = realtime + vr_highlights_flash.value;
     }
-    if(vr_highlights_beep.value > 0.f)
+    if (vr_highlights_beep.value > 0.f)
     {
-        if(sfx_t* sfx = S_PrecacheSound("vr/sync_beep.wav")) // (none without sound)
+        if (sfx_t* sfx = S_PrecacheSound("vr/sync_beep.wav")) // (none without sound)
         {
             audio::playLocal(sfx, za::min(1.f, vr_highlights_beep.value));
         }
     }
     // The game-time mix (as at normal speed: slow motion sped up in editing) from the beep on, a file a sync mark.
     session.syncs++;
-    if(vr_timescale_wav.value != 0.f)
+    if (vr_timescale_wav.value != 0.f)
     {
         za::String path = session.base + "_gametime";
-        if(session.syncs > 1)
+        if (session.syncs > 1)
         {
             char n[16];
             snprintf(n, sizeof(n), "_%d", session.syncs);
@@ -395,27 +417,27 @@ void syncMark(const char* why)
         path += ".wav";
         audio::startGameWav(path.cStr());
     }
-    Event e = makeEvent("sync", 0.f, realtime);
+    Event e  = makeEvent("sync", 0.f, realtime);
     e.detail = why;
     add(ZA_MOVE(e));
 }
 
 void start()
 {
-    if(session.active)
+    if (session.active)
     {
         return;
     }
     const time_t now = time(nullptr);
-    char stamp[32];
+    char         stamp[32];
     strftime(stamp, sizeof(stamp), "%Y-%m-%d_%H-%M-%S", localtime(&now));
     strftime(session.started, sizeof(session.started), "%Y-%m-%d %H:%M:%S", localtime(&now));
     const za::String dir = za::String{com_gamedir} + "/highlights";
     files::createDirectories(dir.cStr());
-    session.base = dir + "/" + stamp;
+    session.base             = dir + "/" + stamp;
     const za::String csvPath = session.base + ".csv";
-    session.csv = fopen(csvPath.cStr(), "w");
-    if(!session.csv)
+    session.csv              = fopen(csvPath.cStr(), "w");
+    if (!session.csv)
     {
         Con_Printf("highlights: can't write %s\n", csvPath.cStr());
         Cvar_SetValueQuick(&vr_highlights, 0.f);
@@ -424,45 +446,46 @@ void start()
     fputs("t,game_time,kind,score,duration,count,map,subject,detail\n", session.csv);
     session.active = true;
     session.events.clear();
-    session.streak = 0;
-    session.bulletTime = false;
+    session.streak       = 0;
+    session.bulletTime   = false;
     session.syncRealtime = realtime;
     session.syncGameTime = gameTime();
-    session.syncs = 0;
+    session.syncs        = 0;
     syncMark("start");
     Con_Printf("highlights: logging to %s.csv\n", session.base.cStr());
 }
 
 void stop()
 {
-    if(!session.active)
+    if (!session.active)
     {
         return;
     }
     closeStreak();
     closeBulletTime();
-    za::stableSort(session.events.begin(), session.events.end(),
-                   [](const Event& l, const Event& r) { return l.t < r.t; });
+    za::stableSort(session.events.begin(), session.events.end(), [](const Event& l, const Event& r) { return l.t < r.t; });
     writeJson(session.events);
     writeEdl(session.events);
     fclose(session.csv);
     session.csv = nullptr;
     audio::stopGameWav();
-    session.active = false;
+    session.active     = false;
     session.flashUntil = -1.0;
-    int markers = 0;
-    for(const Event& e : session.events)
+    int markers        = 0;
+    for (const Event& e : session.events)
     {
         markers += e.score >= vr_highlights_min_score.value ? 1 : 0;
     }
-    Con_Printf("highlights: %d moments (%d markers) in %s.csv, .json, .edl\n", static_cast<int>(session.events.size()),
-               markers, session.base.cStr());
+    Con_Printf("highlights: %d moments (%d markers) in %s.csv, .json, .edl\n",
+               static_cast<int>(session.events.size()),
+               markers,
+               session.base.cStr());
     session.events = za::Vector<Event>{};
 }
 
 void onCvar(cvar_t* var)
 {
-    if(var->value != 0.f)
+    if (var->value != 0.f)
     {
         start();
     }
@@ -485,7 +508,7 @@ void stop_f()
 // vr_highlights_sync: another sync mark in a running log (a recording started after it).
 void sync_f()
 {
-    if(!session.active)
+    if (!session.active)
     {
         Con_Printf("vr_highlights_sync: no log running (vr_highlights 1)\n");
         return;
@@ -496,14 +519,14 @@ void sync_f()
 // vr_highlight_mark [score] [words...]: a moment by hand (a bound key: "that was good").
 void mark_f()
 {
-    if(!session.active)
+    if (!session.active)
     {
         Con_Printf("vr_highlight_mark: no log running (vr_highlights 1)\n");
         return;
     }
     const float score = Cmd_Argc() >= 2 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 0.f;
-    za::String words;
-    for(int i = 2; i < Cmd_Argc(); ++i)
+    za::String  words;
+    for (int i = 2; i < Cmd_Argc(); ++i)
     {
         words += i > 2 ? " " : "";
         words += Cmd_Argv(i);
@@ -530,25 +553,25 @@ bool active()
 void frame()
 {
     const double game = gameTime();
-    if(clockHistory.count > 0)
+    if (clockHistory.count > 0)
     {
-        const za::SizeT n = clockHistory.samples.size();
+        const za::SizeT    n    = clockHistory.samples.size();
         const ClockSample& last = clockHistory.samples[(static_cast<za::SizeT>(clockHistory.next) + n - 1) % n];
-        if(game < last.game)
+        if (game < last.game)
         {
             clockHistory.count = 0; // a new map: its clock starts again
         }
     }
     clockHistory.samples[static_cast<za::SizeT>(clockHistory.next)] = {game, realtime};
-    clockHistory.next = (clockHistory.next + 1) % static_cast<int>(clockHistory.samples.size());
+    clockHistory.next  = (clockHistory.next + 1) % static_cast<int>(clockHistory.samples.size());
     clockHistory.count = za::min(clockHistory.count + 1, static_cast<int>(clockHistory.samples.size()));
 
-    if(!session.active)
+    if (!session.active)
     {
         return;
     }
-    if(session.streak > 0 &&
-       (game - session.streakLastGame > static_cast<double>(vr_highlights_multikill.value) || game < session.streakLastGame))
+    if (session.streak > 0 && (game - session.streakLastGame > static_cast<double>(vr_highlights_multikill.value) ||
+                               game < session.streakLastGame))
     {
         closeStreak();
     }
@@ -556,7 +579,7 @@ void frame()
 
 void drawFlash()
 {
-    if(realtime >= session.flashUntil)
+    if (realtime >= session.flashUntil)
     {
         return;
     }
@@ -567,7 +590,7 @@ void drawFlash()
 
 void shutdown()
 {
-    if(session.active)
+    if (session.active)
     {
         stop();
     }
@@ -575,32 +598,32 @@ void shutdown()
 
 void event(const char* kind, float score, const char* subject, const char* detail, double since)
 {
-    if(!session.active)
+    if (!session.active)
     {
         return;
     }
     const double realStart = since > 0.0 ? realtimeAt(since) : realtime;
-    Event e = makeEvent(kind, score, realStart);
-    e.subject = subject ? subject : "";
-    e.detail = detail ? detail : "";
+    Event        e         = makeEvent(kind, score, realStart);
+    e.subject              = subject ? subject : "";
+    e.detail               = detail ? detail : "";
 
     const bool kill = !ZA_STRCMP(kind, "kill") || !ZA_STRCMP(kind, "gib");
-    if(kill)
+    if (kill)
     {
         const double game = gameTime();
-        if(session.streak > 0 && game - session.streakLastGame > static_cast<double>(vr_highlights_multikill.value))
+        if (session.streak > 0 && game - session.streakLastGame > static_cast<double>(vr_highlights_multikill.value))
         {
             closeStreak();
         }
-        if(session.streak == 0)
+        if (session.streak == 0)
         {
-            session.streakFirstT = e.t;
+            session.streakFirstT    = e.t;
             session.streakFirstGame = game;
         }
         ++session.streak;
-        session.streakLastT = e.t;
+        session.streakLastT    = e.t;
         session.streakLastGame = game;
-        if(!e.subject.empty())
+        if (!e.subject.empty())
         {
             session.streakVictims += session.streakVictims.empty() ? "" : " ";
             session.streakVictims += e.subject;
@@ -611,16 +634,16 @@ void event(const char* kind, float score, const char* subject, const char* detai
 
 void bulletTime(bool on, float scale)
 {
-    if(!session.active)
+    if (!session.active)
     {
         return;
     }
-    if(on)
+    if (on)
     {
         closeBulletTime();
-        session.bulletTime = true;
-        session.bulletTimeT = realtime - session.syncRealtime;
-        session.bulletTimeGame = gameTime();
+        session.bulletTime      = true;
+        session.bulletTimeT     = realtime - session.syncRealtime;
+        session.bulletTimeGame  = gameTime();
         session.bulletTimeScale = scale;
         return;
     }

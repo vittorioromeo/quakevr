@@ -71,15 +71,15 @@ enum Shape : int
     ShapeCount
 };
 inline constexpr const char* modelNames[ShapeCount] = {"progs/hand_rig.mdl", "progs/hand_rig_f.mdl"};
-inline constexpr const char* meshFiles[ShapeCount] = {"progs/hand_rig.md5mesh", "progs/hand_rig_f.md5mesh"};
-inline constexpr const char* animFiles[ShapeCount] = {"progs/hand_rig.md5anim", "progs/hand_rig_f.md5anim"};
+inline constexpr const char* meshFiles[ShapeCount]  = {"progs/hand_rig.md5mesh", "progs/hand_rig_f.md5mesh"};
+inline constexpr const char* animFiles[ShapeCount]  = {"progs/hand_rig.md5anim", "progs/hand_rig_f.md5anim"};
 
 // The hand model to draw: the chosen shape's (vr_hand_shape), the standard one if the feminine one can't be used.
 // (Always one of modelNames[]: view::viewModel keys its cache by the pointer.)
 [[nodiscard]] const char* modelName();
 // Rig space's units a millimetre (make_vrbody.py HAND_UNIT: 12.86 mm a hand unit at the default sizes), and the
 // body's (Quake units: 38.1 mm at vr_world_scale 1): the gloves' shells' thickness (vr_glove_thickness).
-inline constexpr float rigUnitsPerMm = 1.f / 12.86f;
+inline constexpr float rigUnitsPerMm  = 1.f / 12.86f;
 inline constexpr float bodyUnitsPerMm = 1.f / 38.1f;
 
 // A rigid transform of rig space.
@@ -88,8 +88,14 @@ struct Rigid
     glm::mat3 r{1.f};
     glm::vec3 t{0.f};
 
-    [[nodiscard]] glm::vec3 operator()(const glm::vec3& p) const { return r * p + t; }
-    [[nodiscard]] Rigid operator*(const Rigid& o) const { return {r * o.r, r * o.t + t}; }
+    [[nodiscard]] glm::vec3 operator()(const glm::vec3& p) const
+    {
+        return r * p + t;
+    }
+    [[nodiscard]] Rigid operator*(const Rigid& o) const
+    {
+        return {r * o.r, r * o.t + t};
+    }
     [[nodiscard]] Rigid inverse() const
     {
         const glm::mat3 rt = glm::transpose(r);
@@ -101,34 +107,34 @@ struct Rigid
 struct Vertex
 {
     glm::vec3 pos{0.f};
-    int count{1};
-    short joint[4]{};
-    float weight[4]{};
+    int       count{1};
+    short     joint[4]{};
+    float     weight[4]{};
 };
 
 struct SegmentSphere
 {
-    int finger{0}, bone{1}; // bone: the segment, 1..3
+    int       finger{0}, bone{1}; // bone: the segment, 1..3
     glm::vec3 c{0.f};
-    float r{0.f};
+    float     r{0.f};
 };
 
 struct Sphere
 {
     glm::vec3 c{0.f};
-    float r{0.f};
+    float     r{0.f};
 };
 
 // A rig: the compiled one, or one read from progs/hand_rig.md5mesh (or the feminine progs/hand_rig_f.md5mesh).
 struct Rig
 {
     za::String source{"compiled"};
-    glm::vec3 pivot[FingerCount][jointsPerFinger]{};
-    glm::quat turns[FingerCount][data::numFrames][jointsPerFinger]; // per curl frame, relative to the segment before
-    za::Vector<Vertex> vertices;                                  // the whole mesh
-    za::Vector<za::Array<int, 3>> triangles;                     // clockwise seen from outside
-    za::Vector<SegmentSphere> segmentSpheres;                     // the grasp solver's, at rest
-    za::Vector<Sphere> palmSpheres, thenarSpheres;
+    glm::vec3  pivot[FingerCount][jointsPerFinger]{};
+    glm::quat  turns[FingerCount][data::numFrames][jointsPerFinger]; // per curl frame, relative to the segment before
+    za::Vector<Vertex>            vertices;                          // the whole mesh
+    za::Vector<za::Array<int, 3>> triangles;                         // clockwise seen from outside
+    za::Vector<SegmentSphere>     segmentSpheres;                    // the grasp solver's, at rest
+    za::Vector<Sphere>            palmSpheres, thenarSpheres;
 };
 
 // The rig in use: the drawn shape's (modelName()).
@@ -140,17 +146,17 @@ struct Rig
 
 struct Pose
 {
-    float curl[FingerCount][jointsPerFinger]{}; // curl frames, per finger (Finger) and joint (0 the knuckle)
-    glm::quat metacarpal{1.f, 0.f, 0.f, 0.f};   // the thumb's turn at its base, relative to the palm
-    glm::vec3 shift[FingerCount]{};             // each finger's move from its bind place (its settings)
+    float     curl[FingerCount][jointsPerFinger]{}; // curl frames, per finger (Finger) and joint (0 the knuckle)
+    glm::quat metacarpal{1.f, 0.f, 0.f, 0.f};       // the thumb's turn at its base, relative to the palm
+    glm::vec3 shift[FingerCount]{};                 // each finger's move from its bind place (its settings)
 };
 
 // A pose: each finger's root (0: its move) and segments (1..3), each joint's turn, and every MD5 joint (from rest to
 // the pose) as transforms of rig space.
 struct Posed
 {
-    Rigid segment[FingerCount][jointsPerFinger + 1];
-    glm::quat turn[FingerCount][jointsPerFinger]; // relative to the segment before
+    Rigid                             segment[FingerCount][jointsPerFinger + 1];
+    glm::quat                         turn[FingerCount][jointsPerFinger]; // relative to the segment before
     za::Array<Rigid, data::numJoints> joint;
 };
 

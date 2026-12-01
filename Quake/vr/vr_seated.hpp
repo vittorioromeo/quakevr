@@ -1,11 +1,11 @@
 // vr_seated.hpp -- seated play (docs/vr-port/SEATED.md). With Position: Seated (vr_bodycal_seated, VR Calibration's
 // first row) the game stands you up: the head, the hands and the tracked body are raised by your standing eye height
-// (vr_height_calibration) less your seated one (vr_seated_height), so your eyes are a standing player's, the body stands
-// on the floor with its legs planted and walking (body tracking's legs left out: bodytrack.cpp), a jump in the room
-// doesn't jump (it can't be made sitting; the head rising as you sit up would), the holsters and pouches take their
-// seated layout (vr_*_seated_*: body.cpp, view.cpp), and a hand reaching low goes further down so that the floor is in
-// reach from the chair (vr_seated_reach). vr_crouch_toggle crouches (vr_seated_crouch_depth); ducking in the chair still
-// crouches as far as the head goes down.
+// (vr_height_calibration) less your seated one (vr_seated_height), so your eyes are a standing player's, the body
+// stands on the floor with its legs planted and walking (body tracking's legs left out: bodytrack.cpp), a jump in the
+// room doesn't jump (it can't be made sitting; the head rising as you sit up would), the holsters and pouches take
+// their seated layout (vr_*_seated_*: body.cpp, view.cpp), and a hand reaching low goes further down so that the floor
+// is in reach from the chair (vr_seated_reach). vr_crouch_toggle crouches (vr_seated_crouch_depth); ducking in the
+// chair still crouches as far as the head goes down.
 
 #pragma once
 

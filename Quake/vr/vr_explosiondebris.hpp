@@ -9,12 +9,12 @@ namespace qvr::explosiondebris
 void noteBroadcast(const glm::vec3& origin); // an explosion's temp entity broadcast (vr_server.cpp): chunks at the frame's end
 void serverFrame();                          // VR_ServerFrameEnd: the new chunks, the ended, the cap, the fades
 void serverReset();                          // a new map, a loaded game (its mem::Reset: ServerWorld)
-void serverClear();                          // every chunk removed now (Debug > Cheats' cleanups; vr_explosion_debris_test clear)
+void serverClear(); // every chunk removed now (Debug > Cheats' cleanups; vr_explosion_debris_test clear)
 
 // The client's.
 void frame(); // each frame, after the entities: the nearest chunks' glow
 void prepare();
 void clear();
 void registerCommands();
-int liveCount(); // chunks drawn in the last frame
-}
+int  liveCount(); // chunks drawn in the last frame
+} // namespace qvr::explosiondebris

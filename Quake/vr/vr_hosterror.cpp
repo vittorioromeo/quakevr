@@ -43,12 +43,12 @@ namespace
 // What VR_OnHostError found open at the last error (vr_hosterror_test reads it). The main thread's.
 struct Unwound
 {
-    int errors{0};          // VR_OnHostError's calls so far
-    int overrides{0};       // cvars::Override scopes put back
+    int  errors{0};    // VR_OnHostError's calls so far
+    int  overrides{0}; // cvars::Override scopes put back
     bool timescalePair{false};
     bool muzzleShift{false};
-    int profileScopes{0};   // the profiler's scopes ended
-    int profileLeft{0};     // ... and those still open after (0)
+    int  profileScopes{0}; // the profiler's scopes ended
+    int  profileLeft{0};   // ... and those still open after (0)
 };
 Unwound unwound;
 
@@ -56,16 +56,16 @@ Unwound unwound;
 struct Test
 {
     testkit::Tally tally;
-    int errorsBefore{0};
-    int depthBefore{0};   // the profiler's open scopes in a console command, before the test's own
-    bool pairOpened{false};
-    char overridden[64]{}; // the overridden cvar's value before
-    char map[64]{};
+    int            errorsBefore{0};
+    int            depthBefore{0}; // the profiler's open scopes in a console command, before the test's own
+    bool           pairOpened{false};
+    char           overridden[64]{}; // the overridden cvar's value before
+    char           map[64]{};
 };
 Test test;
 
-constexpr const char* testName = "vr_hosterror_test";
-constexpr double probeFrame = 12345.0; // (VR_ThinkFrame gives it back unless a pair is open)
+constexpr const char* testName   = "vr_hosterror_test";
+constexpr double      probeFrame = 12345.0; // (VR_ThinkFrame gives it back unless a pair is open)
 
 void check(bool ok, const char* what)
 {
@@ -76,23 +76,23 @@ void check(bool ok, const char* what)
 void arm()
 {
     test = Test{};
-    if(cls.state == ca_dedicated || !sv.active || svs.maxclients != 1)
+    if (cls.state == ca_dedicated || !sv.active || svs.maxclients != 1)
     {
         check(false, "needs a single-player game with a client (a dedicated server exits on a Host_Error)");
         test.tally.verdict(testName);
         return;
     }
     const progs::ServerVm vm;
-    const func_t raise = progs::findFunction("VR_HostErrorTest_Raise");
-    edict_t* const player = progs::playerEdict();
-    if(!raise || !player)
+    const func_t          raise  = progs::findFunction("VR_HostErrorTest_Raise");
+    edict_t* const        player = progs::playerEdict();
+    if (!raise || !player)
     {
         check(false, "VR_HostErrorTest_Raise in the progs (QC/vr_hosterror_test.qc: a build with QVR_TESTS)");
         test.tally.verdict(testName);
         return;
     }
     test.errorsBefore = unwound.errors;
-    test.depthBefore = profile::openScopes();
+    test.depthBefore  = profile::openScopes();
     q_strlcpy(test.overridden, vr_debug_snd.string, sizeof(test.overridden));
     q_strlcpy(test.map, sv.name, sizeof(test.map));
     Cbuf_InsertText(va("wait; %s check\n", testName)); // (left in the buffer by the jump: the next frame's)
@@ -102,9 +102,12 @@ void arm()
     const cvars::Override knob{vr_debug_snd, vr_debug_snd.value + 1.f};
     VR_ProfileBegin("vr_hosterror_test");
     const double world = VR_PhysicsEntityBegin(player, 1);
-    test.pairOpened = world > 0.0;
+    test.pairOpened    = world > 0.0;
     Con_Printf("%s: raising a QuakeC error inside the player's turn (%s; time scale %g), %d profile scopes open\n",
-        testName, test.pairOpened ? "in the player's time" : "in the world's time", VR_TimeScale(), profile::openScopes());
+               testName,
+               test.pairOpened ? "in the player's time" : "in the world's time",
+               VR_TimeScale(),
+               profile::openScopes());
     progs::callQc(raise); // PR_RunError: Host_Error's longjmp; nothing after this runs
     check(false, "the QuakeC error ended the call");
     VR_PhysicsEntityEnd(player, 1, world);
@@ -115,8 +118,12 @@ void checkAfter()
 {
     const Unwound& u = unwound;
     Con_Printf("%s: VR_OnHostError found %d override(s), the pair %s, the muzzle shift %s, %d profile scope(s) (%d left)\n",
-        testName, u.overrides, u.timescalePair ? "open" : "closed", u.muzzleShift ? "set" : "unset", u.profileScopes,
-        u.profileLeft);
+               testName,
+               u.overrides,
+               u.timescalePair ? "open" : "closed",
+               u.muzzleShift ? "set" : "unset",
+               u.profileScopes,
+               u.profileLeft);
     check(u.errors == test.errorsBefore + 1, "the error ran VR_OnHostError once");
     check(!sv.active, "the error ended the server");
     check(u.overrides == 1, "it put back the cvars::Override the error jumped out of");
@@ -127,7 +134,7 @@ void checkAfter()
     check(u.profileScopes >= test.depthBefore + 1, "it found the profiler's scopes open (the test's and its callers')");
     check(u.profileLeft == 0, "it ended them all before the jump");
     char waits[30 * 6 + 1] = ""; // (30 frames of the new map: "wait;" each, as the console has no count)
-    for(int i = 0; i < 30; i++)
+    for (int i = 0; i < 30; i++)
     {
         q_strlcat(waits, "wait;", sizeof(waits));
     }
@@ -139,10 +146,10 @@ void checkPair()
     check(sv.active, "the map loaded again");
     check(VR_ThinkFrame(probeFrame) == probeFrame, "the next map's frames left no pair open");
     check(profile::openScopes() == test.depthBefore, "the profiler's depth in a console command is as before the error");
-    if(edict_t* const player = sv.active ? progs::playerEdict() : nullptr)
+    if (edict_t* const player = sv.active ? progs::playerEdict() : nullptr)
     {
         const progs::ServerVm vm;
-        const double world = VR_PhysicsEntityBegin(player, 1);
+        const double          world = VR_PhysicsEntityBegin(player, 1);
         check(world > 0.0 && VR_ThinkFrame(probeFrame) == world, "the next pair opens (the player's time)");
         VR_PhysicsEntityEnd(player, 1, world);
         check(VR_ThinkFrame(probeFrame) == probeFrame, "... and closes");
@@ -158,11 +165,11 @@ void checkPair()
 void test_f()
 {
     const char* step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    if(!q_strcasecmp(step, "check"))
+    if (!q_strcasecmp(step, "check"))
     {
         checkAfter();
     }
-    else if(!q_strcasecmp(step, "pair"))
+    else if (!q_strcasecmp(step, "pair"))
     {
         checkPair();
     }
@@ -188,12 +195,16 @@ extern "C" void VR_OnHostError(void)
     using namespace qvr;
     hosterror::Unwound& u = hosterror::unwound;
     ++u.errors;
-    u.overrides = cvars::Override::putBackAll();
+    u.overrides     = cvars::Override::putBackAll();
     u.timescalePair = timescale::onHostError();
-    u.muzzleShift = physics::onHostError();
+    u.muzzleShift   = physics::onHostError();
     u.profileScopes = profile::onHostError();
-    u.profileLeft = profile::openScopes();
-    Con_DPrintf("VR_OnHostError: %d cvar override(s) put back, slow motion's pair %s, the muzzle shift %s, %d profile "
-                "scope(s) ended\n",
-        u.overrides, u.timescalePair ? "closed" : "not open", u.muzzleShift ? "forgotten" : "not set", u.profileScopes);
+    u.profileLeft   = profile::openScopes();
+    Con_DPrintf(
+        "VR_OnHostError: %d cvar override(s) put back, slow motion's pair %s, the muzzle shift %s, %d profile "
+        "scope(s) ended\n",
+        u.overrides,
+        u.timescalePair ? "closed" : "not open",
+        u.muzzleShift ? "forgotten" : "not set",
+        u.profileScopes);
 }

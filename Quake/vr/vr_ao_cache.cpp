@@ -20,8 +20,8 @@ using namespace qvr;
 using namespace qvr::ao::detail;
 
 // ----------------------------------------------------------------------------
-// The bakes kept on disk (vr_ao_cache): `<cache root>/ao/v<BAKE_VERSION>/<key>.ao` (vr_diskcache.hpp), beside the normal
-// maps' and the hulls' caches. <key> is the SHA-256 of everything a bake reads: its numbers (RAYS, the shares,
+// The bakes kept on disk (vr_ao_cache): `<cache root>/ao/v<BAKE_VERSION>/<key>.ao` (vr_diskcache.hpp), beside the
+// normal maps' and the hulls' caches. <key> is the SHA-256 of everything a bake reads: its numbers (RAYS, the shares,
 // the rays' directions), Quake's vertex normals, and the model's poses (with their normal indices), triangles, scale
 // and origin; so a changed model, or changed numbers, never reads an old file. A file is read and checked (magic,
 // version, sizes, the whole key, its bytes' FNV-1a) on the bake task's thread, never the main thread; anything amiss
@@ -36,11 +36,11 @@ constexpr char FILE_MAGIC[4] = {'Q', 'V', 'R', 'A'};
 
 struct FileHeader
 {
-    char magic[4];
+    char    magic[4];
     za::U32 version;
     za::U32 numverts;
     za::U32 numposes;
-    za::U8 key[32];
+    za::U8  key[32];
     za::U64 payloadBytes;
     za::U64 payloadHash; // FNV-1a (64-bit) of the payload: numposes x numverts bytes, the poses in turn
 };
@@ -67,15 +67,19 @@ namespace qvr::ao::detail
 [[nodiscard]] sha256::Digest bakeKey(const BakeJob& job)
 {
     za::Vector<unsigned char> bytes;
-    const auto put = [&bytes](const void* data, za::SizeT n) {
+    const auto                put = [&bytes](const void* data, za::SizeT n)
+    {
         const za::SizeT at = bytes.size();
         bytes.resize(at + n);
         ZA_MEMCPY(bytes.data() + at, data, n);
     };
     const char tag[8] = {'q', 'v', 'r', 'a', 'o', 'k', 'e', 'y'};
     put(tag, sizeof(tag));
-    const za::U32 counts[5] = {BAKE_VERSION, static_cast<za::U32>(RAYS), static_cast<za::U32>(job.numverts),
-        static_cast<za::U32>(job.numposes), static_cast<za::U32>(job.tris.size())};
+    const za::U32 counts[5] = {BAKE_VERSION,
+                               static_cast<za::U32>(RAYS),
+                               static_cast<za::U32>(job.numverts),
+                               static_cast<za::U32>(job.numposes),
+                               static_cast<za::U32>(job.tris.size())};
     put(counts, sizeof(counts));
     const float numbers[5] = {REACH_SHARE, REACH_MIN, REACH_MAX, NEAREST_SHARE, LIFT_SHARE};
     put(numbers, sizeof(numbers));
@@ -102,23 +106,28 @@ namespace qvr::ao::detail
 }
 
 // The model's file, checked whole: its bytes into `vis` (numposes x numverts).
-[[nodiscard]] FileRead readBake(const za::String& path, const BakeJob& job, const sha256::Digest& key, za::Vector<unsigned char>& vis)
+[[nodiscard]] FileRead readBake(const za::String&          path,
+                                const BakeJob&             job,
+                                const sha256::Digest&      key,
+                                za::Vector<unsigned char>& vis)
 {
     FILE* in = Sys_fopen(path.cStr(), "rb");
-    if(!in)
+    if (!in)
     {
         return FileRead::Missing;
     }
     const za::SizeT count = static_cast<za::SizeT>(job.numposes) * job.numverts;
-    FileHeader h;
-    bool ok = fread(&h, 1, sizeof(h), in) == sizeof(h) && ZA_MEMCMP(h.magic, FILE_MAGIC, 4) == 0 && h.version == BAKE_VERSION &&
-              h.numverts == static_cast<za::U32>(job.numverts) && h.numposes == static_cast<za::U32>(job.numposes) &&
-              ZA_MEMCMP(h.key, key.bytes, sizeof(h.key)) == 0 && h.payloadBytes == count;
-    if(ok)
+    FileHeader      h;
+    bool ok = fread(&h, 1, sizeof(h), in) == sizeof(h) && ZA_MEMCMP(h.magic, FILE_MAGIC, 4) == 0 &&
+              h.version == BAKE_VERSION && h.numverts == static_cast<za::U32>(job.numverts) &&
+              h.numposes == static_cast<za::U32>(job.numposes) && ZA_MEMCMP(h.key, key.bytes, sizeof(h.key)) == 0 &&
+              h.payloadBytes == count;
+    if (ok)
     {
         vis.resize(count);
         char extra;
-        ok = fread(vis.data(), 1, count, in) == count && fread(&extra, 1, 1, in) == 0 && fnv64(vis.data(), count) == h.payloadHash;
+        ok = fread(vis.data(), 1, count, in) == count && fread(&extra, 1, 1, in) == 0 &&
+             fnv64(vis.data(), count) == h.payloadHash;
     }
     fclose(in);
     return ok ? FileRead::Read : FileRead::Rejected;
@@ -128,14 +137,14 @@ namespace qvr::ao::detail
 {
     FileHeader h{};
     ZA_MEMCPY(h.magic, FILE_MAGIC, 4);
-    h.version = BAKE_VERSION;
+    h.version  = BAKE_VERSION;
     h.numverts = static_cast<za::U32>(job.numverts);
     h.numposes = static_cast<za::U32>(job.numposes);
     ZA_MEMCPY(h.key, key.bytes, sizeof(h.key));
-    h.payloadBytes = job.vis.size();
-    h.payloadHash = fnv64(job.vis.data(), job.vis.size());
+    h.payloadBytes                = job.vis.size();
+    h.payloadHash                 = fnv64(job.vis.data(), job.vis.size());
     const diskcache::Part parts[] = {{&h, sizeof(h)}, {job.vis.data(), job.vis.size()}};
-    if(!diskcache::writeAtomic(path, parts, 2))
+    if (!diskcache::writeAtomic(path, parts, 2))
     {
         return false;
     }

@@ -52,10 +52,10 @@ constexpr unsigned version = 1; // the framed files' layout (read / write)
 
 struct ProductInfo
 {
-    const char* kind;
-    const char* what;
+    const char*        kind;
+    const char*        what;
     unsigned long long budget; // bytes kept in its build's folder (0: no limit)
-    cvar_t* mode; // (nullptr: always on, no setting)
+    cvar_t*            mode;   // (nullptr: always on, no setting)
 };
 
 const ProductInfo products[] = {
@@ -91,19 +91,19 @@ za::Atomic<bool> playing{false};
 struct ModelLoadsInPlay
 {
     long long count{0};
-    double ms{0.0};
-    double worstMs{0.0};
+    double    ms{0.0};
+    double    worstMs{0.0};
 };
 ModelLoadsInPlay modelLoadsInPlay;
 
 // The folders made ready this session (prepare), by their whole path: any thread.
-za::AtomicMutex preparedLock;
+za::AtomicMutex        preparedLock;
 za::Vector<za::String> prepared;
 za::AtomicMutex prepareLocks[static_cast<int>(Product::Count)]; // held through a product's prune and folder making
 
 za::String rootDir()
 {
-    if(qvr::vr_cache_dir.string && qvr::vr_cache_dir.string[0])
+    if (qvr::vr_cache_dir.string && qvr::vr_cache_dir.string[0])
     {
         return za::String{qvr::vr_cache_dir.string};
     }
@@ -116,52 +116,56 @@ void prune(Product p, const za::String& kindDir, const char* build)
 {
     QVR_TRACY_SCOPE(tracyScope, "disk cache prune");
     za::Vector<za::String> others;
-    qvr::files::forEachEntry(kindDir.cStr(), [&](const char* name, bool) {
-        if(ZA_STRCMP(name, build) != 0)
+    qvr::files::forEachEntry(kindDir.cStr(),
+                             [&](const char* name, bool)
+    {
+        if (ZA_STRCMP(name, build) != 0)
         {
             others.pushBack(kindDir + "/" + name);
         }
     });
-    for(const za::String& other : others)
+    for (const za::String& other : others)
     {
         qvr::files::removeAll(other.cStr());
     }
     const unsigned long long budget = infoOf(p).budget;
-    if(!budget)
+    if (!budget)
     {
         return;
     }
     struct Entry
     {
         za::String path;
-        za::I64 time;
-        za::U64 bytes;
+        za::I64    time;
+        za::U64    bytes;
     };
     za::Vector<Entry> entries;
-    za::U64 total = 0;
-    const za::String dir = kindDir + "/" + build;
-    qvr::files::forEachEntry(dir.cStr(), [&](const char* name, bool isDirectory) {
-        if(!isDirectory)
+    za::U64           total = 0;
+    const za::String  dir   = kindDir + "/" + build;
+    qvr::files::forEachEntry(dir.cStr(),
+                             [&](const char* name, bool isDirectory)
+    {
+        if (!isDirectory)
         {
             Entry e{dir + "/" + name, 0, 0};
-            e.time = qvr::files::lastWriteTime(e.path.cStr());
+            e.time  = qvr::files::lastWriteTime(e.path.cStr());
             e.bytes = qvr::files::fileSize(e.path.cStr());
             total += e.bytes;
             entries.pushBack(ZA_MOVE(e));
         }
     });
-    if(total <= budget)
+    if (total <= budget)
     {
         return;
     }
     za::quickSort(entries.begin(), entries.end(), [](const Entry& a, const Entry& b) { return a.time < b.time; });
-    for(const Entry& e : entries)
+    for (const Entry& e : entries)
     {
-        if(total <= budget * 3 / 4)
+        if (total <= budget * 3 / 4)
         {
             break;
         }
-        if(qvr::files::remove(e.path.cStr()))
+        if (qvr::files::remove(e.path.cStr()))
         {
             total -= e.bytes;
         }
@@ -186,8 +190,8 @@ bool readFile(const za::String& path, const char (&magic)[5], unsigned& a, unsig
 {
     QVR_TRACY_SCOPE(tracyScope, "disk cache read");
     FILE* in = Sys_fopen(path.cStr(), "rb");
-    there = in != nullptr;
-    if(!in)
+    there    = in != nullptr;
+    if (!in)
     {
         return false;
     }
@@ -195,11 +199,11 @@ bool readFile(const za::String& path, const char (&magic)[5], unsigned& a, unsig
     const qfileofs_t size = Sys_ftell(in);
     Sys_fseek(in, 0, SEEK_SET);
     constexpr qfileofs_t headerSize = 4 + 3 * sizeof(unsigned);
-    char m[4];
-    unsigned header[3];
+    char                 m[4];
+    unsigned             header[3];
     bool ok = size >= headerSize && fread(m, 1, sizeof(m), in) == sizeof(m) &&
               fread(header, 1, sizeof(header), in) == sizeof(header) && ZA_MEMCMP(m, magic, 4) == 0 && header[0] == version;
-    if(ok)
+    if (ok)
     {
         a = header[1];
         b = header[2];
@@ -215,7 +219,7 @@ bool readFile(const za::String& path, const char (&magic)[5], unsigned& a, unsig
 // bytes). Until a file is renamed into place it is not there: the same key asked for meanwhile is made again (the same
 // bytes), as before its first write.
 za::Vector<qvr::jobs::Future<void>> writes;
-constexpr za::SizeT writesMost = 64;
+constexpr za::SizeT                 writesMost = 64;
 // The program pack's write under way (progWrite): one at a time, each waiting for the last (two on the pool at once,
 // the older renamed into place after the newer would win). Finished with the others (VR_TexCacheFinishWrites).
 qvr::jobs::Future<void> progWriting;
@@ -232,9 +236,9 @@ constexpr char normalMagic[5] = "QVRN";
 constexpr const char* shippedFolder = "cache_shipped";
 struct Shipped
 {
-    za::AtomicMutex lock;
-    bool loaded{false};
-    za::String dir;              // the folder ("": no index)
+    za::AtomicMutex        lock;
+    bool                   loaded{false};
+    za::String             dir;   // the folder ("": no index)
     za::Vector<za::String> names; // the cache names (`<kind>/<build>/<key>.<ext>`)
     za::Vector<za::String> paths; // their files (the folder's)
 };
@@ -242,23 +246,23 @@ Shipped shipped; // seat-shared: one disk cache, the shipped files
 
 void shippedLoad()
 {
-    shipped.loaded = true;
+    shipped.loaded   = true;
     const char* base = VR_GameDirectoryRoot("quakevr", 0);
-    if(!base || !base[0])
+    if (!base || !base[0])
     {
         return;
     }
     const za::String dir = za::String{base} + "/quakevr/" + shippedFolder;
-    FILE* in = Sys_fopen((dir + "/index.txt").cStr(), "rb");
-    if(!in)
+    FILE*            in  = Sys_fopen((dir + "/index.txt").cStr(), "rb");
+    if (!in)
     {
         return;
     }
     char text[512];
-    while(fgets(text, sizeof(text), in))
+    while (fgets(text, sizeof(text), in))
     {
         char name[256], path[256];
-        if(text[0] != '#' && sscanf(text, "%255s %255s", name, path) == 2 && !ZA_STRSTR(path, ".."))
+        if (text[0] != '#' && sscanf(text, "%255s %255s", name, path) == 2 && !ZA_STRSTR(path, ".."))
         {
             shipped.names.pushBack(za::String{name});
             shipped.paths.pushBack(dir + "/" + path);
@@ -271,23 +275,23 @@ void shippedLoad()
 // The shipped file for `<kind>/<build><name>` (name: `/<key>.<ext>`, as fileFor's), or "" (none, vr_cache_shipped 0).
 za::String shippedFile(Product p, const char* build, const za::String& name)
 {
-    if(qvr::vr_cache_shipped.value == 0.f)
+    if (qvr::vr_cache_shipped.value == 0.f)
     {
         return {};
     }
     za::LockGuard guard(shipped.lock);
-    if(!shipped.loaded)
+    if (!shipped.loaded)
     {
         shippedLoad();
     }
-    if(shipped.names.empty())
+    if (shipped.names.empty())
     {
         return {};
     }
     const za::String full = za::String{infoOf(p).kind} + "/" + build + name;
-    for(za::SizeT i = 0; i < shipped.names.size(); i++)
+    for (za::SizeT i = 0; i < shipped.names.size(); i++)
     {
-        if(shipped.names[i] == full)
+        if (shipped.names[i] == full)
         {
             return shipped.paths[i];
         }
@@ -318,14 +322,14 @@ za::String folderOf(Product p, const char* build)
 za::String prepare(Product p, const char* build)
 {
     const za::String kindDir = rootDir() + "/" + kindOf(p);
-    za::String dir = kindDir + "/" + build;
+    za::String       dir     = kindDir + "/" + build;
     // One thread prunes and makes the product's folder; any other asking meanwhile (a write's job, the main thread)
     // waits for it: no file is written before its folder is made, none while the prune runs (it never removes one that
     // is being written).
     za::LockGuard folderGuard(prepareLocks[static_cast<int>(p)]);
     {
         za::LockGuard guard(preparedLock);
-        if(za::find(prepared.begin(), prepared.end(), dir) != prepared.end())
+        if (za::find(prepared.begin(), prepared.end(), dir) != prepared.end())
         {
             return dir;
         }
@@ -343,21 +347,24 @@ za::String prepare(Product p, const char* build)
 bool writeAtomic(const za::String& path, const Part* parts, int count)
 {
     char suffix[48];
-    snprintf(suffix, sizeof(suffix), ".%llx.%x.tmp", static_cast<unsigned long long>(Sys_DoubleTime() * 1e6),
-        static_cast<unsigned>(reinterpret_cast<za::UIntPtrT>(&suffix) >> 4));
+    snprintf(suffix,
+             sizeof(suffix),
+             ".%llx.%x.tmp",
+             static_cast<unsigned long long>(Sys_DoubleTime() * 1e6),
+             static_cast<unsigned>(reinterpret_cast<za::UIntPtrT>(&suffix) >> 4));
     const za::String tmp = path + suffix;
-    FILE* out = Sys_fopen(tmp.cStr(), "wb");
-    if(!out)
+    FILE*            out = Sys_fopen(tmp.cStr(), "wb");
+    if (!out)
     {
         return false;
     }
     bool ok = true;
-    for(int i = 0; i < count && ok; i++)
+    for (int i = 0; i < count && ok; i++)
     {
         ok = !parts[i].size || fwrite(parts[i].data, 1, parts[i].size, out) == parts[i].size;
     }
     ok = fclose(out) == 0 && ok;
-    if(!ok || !files::rename(tmp.cStr(), path.cStr()))
+    if (!ok || !files::rename(tmp.cStr(), path.cStr()))
     {
         files::remove(tmp.cStr());
         return false;
@@ -368,7 +375,7 @@ bool writeAtomic(const za::String& path, const Part* parts, int count)
 int modeOf(Product p)
 {
     const cvar_t* mode = infoOf(p).mode;
-    if(!mode)
+    if (!mode)
     {
         return 1;
     }
@@ -388,10 +395,10 @@ void noteMiss(Product p, const char* what)
 {
     Counts& c = counts[static_cast<int>(p)];
     c.misses.fetchAddSeqCst(1);
-    if(playing.loadRelaxed())
+    if (playing.loadRelaxed())
     {
         c.missesInPlay.fetchAddSeqCst(1);
-        if(developer.value)
+        if (developer.value)
         {
             Con_DPrintf("cache miss in play: %s %s (made now)\n", kindOf(p), what ? what : "");
         }
@@ -414,10 +421,13 @@ void noteChecked(Product p, bool same, const char* what)
 {
     Counts& c = counts[static_cast<int>(p)];
     (same ? c.same : c.differed).fetchAddSeqCst(1);
-    if(!same)
+    if (!same)
     {
-        Con_Warning("%s cache check: %s differs from its file (%lld of %lld so far)\n", kindOf(p), what ? what : "",
-            c.differed.loadSeqCst(), c.same.loadSeqCst() + c.differed.loadSeqCst());
+        Con_Warning("%s cache check: %s differs from its file (%lld of %lld so far)\n",
+                    kindOf(p),
+                    what ? what : "",
+                    c.differed.loadSeqCst(),
+                    c.same.loadSeqCst() + c.differed.loadSeqCst());
     }
 }
 
@@ -431,23 +441,30 @@ bool inPlay()
     return playing.loadRelaxed();
 }
 
-bool read(Product p, const char* build, unsigned long long key, const char* ext, const char (&magic)[5], unsigned& a,
-    unsigned& b, za::Vector<char>& data, const char* what)
+bool read(Product            p,
+          const char*        build,
+          unsigned long long key,
+          const char*        ext,
+          const char (&magic)[5],
+          unsigned&         a,
+          unsigned&         b,
+          za::Vector<char>& data,
+          const char*       what)
 {
-    const double t0 = Sys_DoubleTime();
-    bool there = false;
-    if(!readFile(fileFor(p, build, key, ext), magic, a, b, data, there))
+    const double t0    = Sys_DoubleTime();
+    bool         there = false;
+    if (!readFile(fileFor(p, build, key, ext), magic, a, b, data, there))
     {
-        if(there)
+        if (there)
         {
             noteRejected(p);
         }
         // (the player's cache has none, or one amiss: the shipped cache's, when it has this very name)
-        const za::String ship = shippedFile(p, build, nameOf(key, ext));
-        bool shipThere = false;
-        if(ship.empty() || !readFile(ship, magic, a, b, data, shipThere))
+        const za::String ship      = shippedFile(p, build, nameOf(key, ext));
+        bool             shipThere = false;
+        if (ship.empty() || !readFile(ship, magic, a, b, data, shipThere))
         {
-            if(shipThere)
+            if (shipThere)
             {
                 noteRejected(p);
             }
@@ -472,15 +489,15 @@ void noteShippedHit(Product p)
 
 int readRgbaAt(const za::String& folder, unsigned long long key, unsigned char* rgba, int width, int height, double& seconds)
 {
-    const double t0 = Sys_DoubleTime();
-    unsigned w = 0, h = 0;
-    bool there = false;
+    const double     t0 = Sys_DoubleTime();
+    unsigned         w = 0, h = 0;
+    bool             there = false;
     za::Vector<char> data;
-    if(!readFile(folder + nameOf(key, "nrm"), normalMagic, w, h, data, there))
+    if (!readFile(folder + nameOf(key, "nrm"), normalMagic, w, h, data, there))
     {
         return there ? 3 : 2;
     }
-    if(w != static_cast<unsigned>(width) || h != static_cast<unsigned>(height) ||
+    if (w != static_cast<unsigned>(width) || h != static_cast<unsigned>(height) ||
         data.size() != static_cast<za::SizeT>(width) * height * 4)
     {
         return 3;
@@ -492,12 +509,12 @@ int readRgbaAt(const za::String& folder, unsigned long long key, unsigned char* 
 
 void noteRgbaRead(Product p, int status, za::SizeT bytes, double seconds, const char* what)
 {
-    if(status == 1)
+    if (status == 1)
     {
         noteHit(p, bytes, seconds);
         return;
     }
-    if(status == 3)
+    if (status == 3)
     {
         noteRejected(p);
     }
@@ -509,26 +526,33 @@ bool has(Product p, const char* build, unsigned long long key, const char* ext)
     return files::isFile(fileFor(p, build, key, ext).cStr());
 }
 
-void write(Product p, const char* build, unsigned long long key, const char* ext, const char (&magic)[5], unsigned a,
-    unsigned b, const void* data, za::SizeT length)
+void write(Product            p,
+           const char*        build,
+           unsigned long long key,
+           const char*        ext,
+           const char (&magic)[5],
+           unsigned    a,
+           unsigned    b,
+           const void* data,
+           za::SizeT   length)
 {
     QVR_TRACY_SCOPE(tracyScope, "disk cache write prepare");
     // (The folder made ready, its first time a session pruned too, in the job: off the main thread.)
-    const za::String path = fileFor(p, build, key, ext);
+    const za::String          path = fileFor(p, build, key, ext);
     za::Vector<unsigned char> bytes;
-    const unsigned header[3] = {version, a, b};
+    const unsigned            header[3] = {version, a, b};
     bytes.resize(4 + sizeof(header) + length);
     ZA_MEMCPY(bytes.data(), magic, 4);
     ZA_MEMCPY(bytes.data() + 4, header, sizeof(header));
-    if(length)
+    if (length)
     {
         ZA_MEMCPY(bytes.data() + 4 + sizeof(header), data, length);
     }
-    while(!writes.empty() && writes.front().ready())
+    while (!writes.empty() && writes.front().ready())
     {
         writes.erase(writes.begin());
     }
-    if(writes.size() >= writesMost)
+    if (writes.size() >= writesMost)
     {
         QVR_TRACY_SCOPE(tracyScope, "disk cache oldest wait");
         const double t0 = Sys_DoubleTime();
@@ -537,11 +561,12 @@ void write(Product p, const char* build, unsigned long long key, const char* ext
         writes.erase(writes.begin());
     }
     QVR_TRACY_SCOPE(submitScope, "disk cache submit");
-    writes.pushBack(jobs::async([p, path, buildName = za::String{build}, bytes = ZA_MOVE(bytes)] {
+    writes.pushBack(jobs::async([p, path, buildName = za::String{build}, bytes = ZA_MOVE(bytes)]
+    {
         QVR_TRACY_SCOPE(tracyScope, "disk cache write async");
         (void)prepare(p, buildName.cStr());
         const Part part{bytes.data(), bytes.size()};
-        if(writeAtomic(path, &part, 1))
+        if (writeAtomic(path, &part, 1))
         {
             noteWrite(p, bytes.size());
         }
@@ -559,21 +584,25 @@ void info_f()
 {
     Con_Printf("vr_cache_info: the derived-data cache, %s (vr_cache_dir)\n", rootDir().cStr());
     long long allFiles = 0, allBytes = 0;
-    for(int i = 0; i < static_cast<int>(Product::Count); i++)
+    for (int i = 0; i < static_cast<int>(Product::Count); i++)
     {
-        const Product p = static_cast<Product>(i);
-        const ProductInfo& info = infoOf(p);
-        const Counts& c = counts[i];
-        long long files = 0, bytes = 0;
-        const za::String kindDir = rootDir() + "/" + info.kind;
-        files::forEachEntry(kindDir.cStr(), [&](const char* name, bool isDirectory) {
-            if(!isDirectory)
+        const Product      p     = static_cast<Product>(i);
+        const ProductInfo& info  = infoOf(p);
+        const Counts&      c     = counts[i];
+        long long          files = 0, bytes = 0;
+        const za::String   kindDir = rootDir() + "/" + info.kind;
+        files::forEachEntry(kindDir.cStr(),
+                            [&](const char* name, bool isDirectory)
+        {
+            if (!isDirectory)
             {
                 return;
             }
             const za::String dir = kindDir + "/" + name;
-            files::forEachEntry(dir.cStr(), [&](const char* file, bool sub) {
-                if(!sub)
+            files::forEachEntry(dir.cStr(),
+                                [&](const char* file, bool sub)
+            {
+                if (!sub)
                 {
                     files++;
                     bytes += static_cast<long long>(files::fileSize((dir + "/" + file).cStr()));
@@ -582,31 +611,49 @@ void info_f()
         });
         allFiles += files;
         allBytes += bytes;
-        Con_Printf("  %-10s %-24s %s %g: %lld files, %.1f MB on disk; this session %lld read (%lld shipped, %.1f MB, %.1f ms), %lld "
-                   "missed (%lld in play), %lld written (%.1f MB), %lld rejected, checked %lld same %lld differed\n",
-            info.kind, info.what, info.mode ? info.mode->name : "(always)", info.mode ? info.mode->value : 1.f, files, static_cast<double>(bytes) / 1048576.0,
-            c.hits.loadSeqCst(), c.shippedHits.loadSeqCst(), static_cast<double>(c.bytesRead.loadSeqCst()) / 1048576.0, static_cast<double>(c.readUs.loadSeqCst()) / 1000.0,
-            c.misses.loadSeqCst(), c.missesInPlay.loadSeqCst(), c.written.loadSeqCst(), static_cast<double>(c.bytesWritten.loadSeqCst()) / 1048576.0,
-            c.rejected.loadSeqCst(), c.same.loadSeqCst(), c.differed.loadSeqCst());
+        Con_Printf(
+            "  %-10s %-24s %s %g: %lld files, %.1f MB on disk; this session %lld read (%lld shipped, %.1f MB, %.1f ms), %lld "
+            "missed (%lld in play), %lld written (%.1f MB), %lld rejected, checked %lld same %lld differed\n",
+            info.kind,
+            info.what,
+            info.mode ? info.mode->name : "(always)",
+            info.mode ? info.mode->value : 1.f,
+            files,
+            static_cast<double>(bytes) / 1048576.0,
+            c.hits.loadSeqCst(),
+            c.shippedHits.loadSeqCst(),
+            static_cast<double>(c.bytesRead.loadSeqCst()) / 1048576.0,
+            static_cast<double>(c.readUs.loadSeqCst()) / 1000.0,
+            c.misses.loadSeqCst(),
+            c.missesInPlay.loadSeqCst(),
+            c.written.loadSeqCst(),
+            static_cast<double>(c.bytesWritten.loadSeqCst()) / 1048576.0,
+            c.rejected.loadSeqCst(),
+            c.same.loadSeqCst(),
+            c.differed.loadSeqCst());
     }
     Con_Printf("  all: %lld files, %.1f MB\n", allFiles, static_cast<double>(allBytes) / 1048576.0);
     {
         za::LockGuard guard(shipped.lock);
-        if(!shipped.loaded)
+        if (!shipped.loaded)
         {
             shippedLoad();
         }
         long long shippedBytes = 0;
-        for(const za::String& path : shipped.paths)
+        for (const za::String& path : shipped.paths)
         {
             shippedBytes += static_cast<long long>(files::fileSize(path.cStr()));
         }
-        Con_Printf("  shipped (read-only, vr_cache_shipped %g): %s, %d files, %.1f MB\n", vr_cache_shipped.value,
-            shipped.dir.empty() ? "none" : shipped.dir.cStr(), static_cast<int>(shipped.paths.size()),
-            static_cast<double>(shippedBytes) / 1048576.0);
+        Con_Printf("  shipped (read-only, vr_cache_shipped %g): %s, %d files, %.1f MB\n",
+                   vr_cache_shipped.value,
+                   shipped.dir.empty() ? "none" : shipped.dir.cStr(),
+                   static_cast<int>(shipped.paths.size()),
+                   static_cast<double>(shippedBytes) / 1048576.0);
     }
-    Con_Printf("  models loaded in play: %lld (%.1f ms, the worst %.1f ms)\n", modelLoadsInPlay.count,
-        modelLoadsInPlay.ms, modelLoadsInPlay.worstMs);
+    Con_Printf("  models loaded in play: %lld (%.1f ms, the worst %.1f ms)\n",
+               modelLoadsInPlay.count,
+               modelLoadsInPlay.ms,
+               modelLoadsInPlay.worstMs);
     warmup::printProgress();
 }
 
@@ -622,16 +669,22 @@ extern "C" int VR_NormalCacheMode(void)
 namespace
 {
 
-[[nodiscard]] int rgbaCacheLoad(Product p, const char* build, unsigned long long key, unsigned char* rgba, int width,
-    int height, const char* what)
+[[nodiscard]] int rgbaCacheLoad(
+    Product            p,
+    const char*        build,
+    unsigned long long key,
+    unsigned char*     rgba,
+    int                width,
+    int                height,
+    const char*        what)
 {
-    unsigned w = 0, h = 0;
+    unsigned         w = 0, h = 0;
     za::Vector<char> data;
-    if(!qvr::diskcache::read(p, build, key, "nrm", normalMagic, w, h, data, what))
+    if (!qvr::diskcache::read(p, build, key, "nrm", normalMagic, w, h, data, what))
     {
         return 0;
     }
-    if(w != static_cast<unsigned>(width) || h != static_cast<unsigned>(height) ||
+    if (w != static_cast<unsigned>(width) || h != static_cast<unsigned>(height) ||
         data.size() != static_cast<za::SizeT>(width) * height * 4)
     {
         qvr::diskcache::noteRejected(p);
@@ -643,8 +696,15 @@ namespace
 
 void rgbaCacheStore(Product p, const char* build, unsigned long long key, const unsigned char* rgba, int width, int height)
 {
-    qvr::diskcache::write(p, build, key, "nrm", normalMagic, static_cast<unsigned>(width), static_cast<unsigned>(height),
-        rgba, static_cast<za::SizeT>(width) * height * 4);
+    qvr::diskcache::write(p,
+                          build,
+                          key,
+                          "nrm",
+                          normalMagic,
+                          static_cast<unsigned>(width),
+                          static_cast<unsigned>(height),
+                          rgba,
+                          static_cast<za::SizeT>(width) * height * 4);
 }
 
 } // namespace
@@ -671,7 +731,7 @@ extern "C" void VR_ReliefCacheStore(const char* build, unsigned long long key, c
 
 extern "C" void VR_NoteModelLoad(const char* name, double seconds)
 {
-    if(!qvr::diskcache::inPlay())
+    if (!qvr::diskcache::inPlay())
     {
         return;
     }
@@ -685,7 +745,7 @@ extern "C" void VR_NoteModelLoad(const char* name, double seconds)
 // The files still being written finished (VR_Shutdown, before the pool goes).
 extern "C" void VR_TexCacheFinishWrites(void)
 {
-    writes.clear(); // (each Future waits for its write)
+    writes.clear();     // (each Future waits for its write)
     progWriting.wait(); // (the program pack's)
 }
 
@@ -694,12 +754,12 @@ extern "C" void VR_NormalCacheChecked(int same, const char* name)
     qvr::diskcache::noteChecked(Product::NormalMaps, same != 0, name);
 }
 
-// The GL programs' binaries (vr_api.h VR_ProgCache*; gl_shaders.c; QUEST_OPTIMISATIONS.md, C4d): the Quest's Adreno compiles the
-// start's ~120 programs in ~51 s at every start (its EGL blob cache keeps nothing: no shaders_cache file in the app's
-// cache folder); the driver gives each one back (glProgramBinary) from one pack file per driver identity (vendor,
-// renderer, version: another driver, or an update of it, never reads it), read once a session. A program's key hashes
-// the very text the driver compiles (VR_GLShaderHash: the ES rewrite and its switches included). Pack: "QVPB", its
-// layout's version, the count, the session's number (version 2), then each program's key (8 bytes), format, length,
+// The GL programs' binaries (vr_api.h VR_ProgCache*; gl_shaders.c; QUEST_OPTIMISATIONS.md, C4d): the Quest's Adreno
+// compiles the start's ~120 programs in ~51 s at every start (its EGL blob cache keeps nothing: no shaders_cache file
+// in the app's cache folder); the driver gives each one back (glProgramBinary) from one pack file per driver identity
+// (vendor, renderer, version: another driver, or an update of it, never reads it), read once a session. A program's key
+// hashes the very text the driver compiles (VR_GLShaderHash: the ES rewrite and its switches included). Pack: "QVPB",
+// its layout's version, the count, the session's number (version 2), then each program's key (8 bytes), format, length,
 // the last session that used it (version 2) and binary. Main thread only (GL).
 // Several shader sets live side by side (2026-11-17, his adb session: safe mode on and off, vr_shadow_dlights, MSAA
 // each a set of ~120 programs, 45-75 s to compile on the Quest 3): a program is dropped only when no session used it
@@ -709,30 +769,30 @@ extern "C" void VR_NormalCacheChecked(int same, const char* name)
 namespace
 {
 
-constexpr char progMagic[4] = {'Q', 'V', 'P', 'B'};
-constexpr unsigned progVersion = 2;
-constexpr unsigned progKeepSessions = 24;                 // a set unused this many sessions goes
+constexpr char      progMagic[4]     = {'Q', 'V', 'P', 'B'};
+constexpr unsigned  progVersion      = 2;
+constexpr unsigned  progKeepSessions = 24;                       // a set unused this many sessions goes
 constexpr za::SizeT progMaxBytes = za::SizeT{128} * 1024 * 1024; // the pack's binaries at most (the oldest go first)
 
 struct ProgEntry
 {
     unsigned long long key;
-    unsigned format;
-    za::Vector<char> data;
-    bool used;        // asked for, or made, this session
-    unsigned session; // the last session that used it
+    unsigned           format;
+    za::Vector<char>   data;
+    bool               used;    // asked for, or made, this session
+    unsigned           session; // the last session that used it
 };
 
 struct ProgCache
 {
     za::Vector<ProgEntry> entries;
-    unsigned long long driver = 0; // the pack's driver identity (its file's name)
-    unsigned session = 1;          // this session's number (the pack's, plus one)
-    bool loaded = false;
-    bool batch = false; // inside GL_CreateShaders: written at its end
-    bool dirty = false;
-    const char* loadNote = "";  // the pack's read, for the start-up trace (VR_StepNote)
-    int hits = 0, misses = 0;   // this batch's programs given back / not in the pack (VR_ProgCacheEnd's note)
+    unsigned long long    driver   = 0; // the pack's driver identity (its file's name)
+    unsigned              session  = 1; // this session's number (the pack's, plus one)
+    bool                  loaded   = false;
+    bool                  batch    = false; // inside GL_CreateShaders: written at its end
+    bool                  dirty    = false;
+    const char*           loadNote = ""; // the pack's read, for the start-up trace (VR_StepNote)
+    int hits = 0, misses = 0;            // this batch's programs given back / not in the pack (VR_ProgCacheEnd's note)
 };
 ProgCache progCache;
 
@@ -748,29 +808,29 @@ void progLoad()
     progCache.entries.clear();
     progCache.session = 1;
     za::Vector<char> bytes;
-    if(!qvr::files::readBytes(progPath(progCache.driver).cStr(), bytes))
+    if (!qvr::files::readBytes(progPath(progCache.driver).cStr(), bytes))
     {
         progCache.loadNote = "no pack for this driver yet (the first start, a new driver or a cleared cache)";
         return;
     }
-    if(bytes.size() < 12 || ZA_MEMCMP(bytes.data(), progMagic, 4) != 0)
+    if (bytes.size() < 12 || ZA_MEMCMP(bytes.data(), progMagic, 4) != 0)
     {
         progCache.loadNote = "the pack is not one (cut short or damaged): every program made again";
         return;
     }
     unsigned header[2];
     ZA_MEMCPY(header, bytes.data() + 4, sizeof(header));
-    if(header[0] != progVersion && header[0] != 1)
+    if (header[0] != progVersion && header[0] != 1)
     {
         progCache.loadNote = "the pack is an older layout: every program made again";
         return;
     }
-    const bool stamped = header[0] >= 2; // version 2: the session's number, and each program's last session
-    unsigned packSession = 0;
-    za::SizeT at = 12;
-    if(stamped)
+    const bool stamped     = header[0] >= 2; // version 2: the session's number, and each program's last session
+    unsigned   packSession = 0;
+    za::SizeT  at          = 12;
+    if (stamped)
     {
-        if(bytes.size() < 16)
+        if (bytes.size() < 16)
         {
             progCache.loadNote = "the pack is not one (cut short or damaged): every program made again";
             return;
@@ -778,14 +838,14 @@ void progLoad()
         ZA_MEMCPY(&packSession, bytes.data() + 12, 4);
         at = 16;
     }
-    progCache.session = packSession + 1;
-    progCache.loadNote = stamped ? "read" : "read (version 1: its programs kept as the last session's)";
+    progCache.session         = packSession + 1;
+    progCache.loadNote        = stamped ? "read" : "read (version 1: its programs kept as the last session's)";
     const za::SizeT entryHead = stamped ? 20 : 16;
-    for(unsigned i = 0; i < header[1]; i++)
+    for (unsigned i = 0; i < header[1]; i++)
     {
         ProgEntry e{};
-        unsigned length = 0;
-        if(at + entryHead > bytes.size())
+        unsigned  length = 0;
+        if (at + entryHead > bytes.size())
         {
             break;
         }
@@ -793,12 +853,12 @@ void progLoad()
         ZA_MEMCPY(&e.format, bytes.data() + at + 8, 4);
         ZA_MEMCPY(&length, bytes.data() + at + 12, 4);
         e.session = packSession;
-        if(stamped)
+        if (stamped)
         {
             ZA_MEMCPY(&e.session, bytes.data() + at + 16, 4);
         }
         at += entryHead;
-        if(length > bytes.size() - at)
+        if (length > bytes.size() - at)
         {
             break;
         }
@@ -813,12 +873,12 @@ void progLoad()
 // and off, the lite forms, MSAA), then the most recently used first up to progMaxBytes. Returns how many went.
 int progPrune()
 {
-    const unsigned now = progCache.session;
+    const unsigned        now = progCache.session;
     za::Vector<ProgEntry> kept;
-    int dropped = 0;
-    for(ProgEntry& e : progCache.entries)
+    int                   dropped = 0;
+    for (ProgEntry& e : progCache.entries)
     {
-        if(e.used || now - e.session < progKeepSessions)
+        if (e.used || now - e.session < progKeepSessions)
         {
             kept.pushBack(static_cast<ProgEntry&&>(e));
         }
@@ -828,21 +888,21 @@ int progPrune()
         }
     }
     za::SizeT total = 0;
-    for(const ProgEntry& e : kept)
+    for (const ProgEntry& e : kept)
     {
         total += e.data.size();
     }
-    while(total > progMaxBytes)
+    while (total > progMaxBytes)
     {
         za::SizeT oldest = kept.size();
-        for(za::SizeT i = 0; i < kept.size(); i++)
+        for (za::SizeT i = 0; i < kept.size(); i++)
         {
-            if(!kept[i].used && (oldest == kept.size() || kept[i].session < kept[oldest].session))
+            if (!kept[i].used && (oldest == kept.size() || kept[i].session < kept[oldest].session))
             {
                 oldest = i;
             }
         }
-        if(oldest == kept.size())
+        if (oldest == kept.size())
         {
             break; // (this session's own: all kept)
         }
@@ -858,39 +918,40 @@ void progWrite()
 {
     progPrune();
     za::Vector<char> bytes;
-    const unsigned header[3] = {progVersion, static_cast<unsigned>(progCache.entries.size()), progCache.session};
+    const unsigned   header[3] = {progVersion, static_cast<unsigned>(progCache.entries.size()), progCache.session};
     bytes.resize(16);
     ZA_MEMCPY(bytes.data(), progMagic, 4);
     ZA_MEMCPY(bytes.data() + 4, header, sizeof(header));
-    for(const ProgEntry& e : progCache.entries)
+    for (const ProgEntry& e : progCache.entries)
     {
-        const za::SizeT at = bytes.size();
-        const unsigned length = static_cast<unsigned>(e.data.size());
-        const unsigned session = e.used ? progCache.session : e.session;
+        const za::SizeT at      = bytes.size();
+        const unsigned  length  = static_cast<unsigned>(e.data.size());
+        const unsigned  session = e.used ? progCache.session : e.session;
         bytes.resize(at + 20 + length);
         ZA_MEMCPY(bytes.data() + at, &e.key, 8);
         ZA_MEMCPY(bytes.data() + at + 8, &e.format, 4);
         ZA_MEMCPY(bytes.data() + at + 12, &length, 4);
         ZA_MEMCPY(bytes.data() + at + 16, &session, 4);
-        if(length)
+        if (length)
         {
             ZA_MEMCPY(bytes.data() + at + 20, e.data.data(), length);
         }
     }
     // The file written on the game's pool (the pack is up to 128 MB: a program made in play, or a queued set's
     // every-10-s save, waited for it on the main thread); its bytes made here, from the entries the main thread changes.
-    const za::String dir = rootDir() + "/programs";
+    const za::String dir  = rootDir() + "/programs";
     const za::String path = progPath(progCache.driver);
-    if(progWriteFailed.exchangeSeqCst(false))
+    if (progWriteFailed.exchangeSeqCst(false))
     {
         Con_DPrintf("vr_program_cache: %s not written (the last time)\n", path.cStr());
     }
     progWriting.wait(); // (the last pack's write done first)
-    progWriting = qvr::jobs::async([dir, path, bytes = ZA_MOVE(bytes)] {
+    progWriting     = qvr::jobs::async([dir, path, bytes = ZA_MOVE(bytes)]
+    {
         QVR_TRACY_SCOPE(tracyScope, "program pack write async");
         qvr::files::createDirectories(dir.cStr()); // (thread-safe: the map installer's workers call it)
         const qvr::diskcache::Part part{bytes.data(), bytes.size()};
-        if(!qvr::diskcache::writeAtomic(path, &part, 1))
+        if (!qvr::diskcache::writeAtomic(path, &part, 1))
         {
             progWriteFailed.storeSeqCst(true);
         }
@@ -900,9 +961,9 @@ void progWrite()
 
 ProgEntry* progFind(unsigned long long key)
 {
-    for(ProgEntry& e : progCache.entries)
+    for (ProgEntry& e : progCache.entries)
     {
-        if(e.key == key)
+        if (e.key == key)
         {
             return &e;
         }
@@ -931,20 +992,23 @@ extern "C" unsigned long long VR_ProgCacheKey(unsigned long long h, const char* 
 extern "C" void VR_ProgCacheBegin(const char* vendor, const char* renderer, const char* version)
 {
     unsigned long long driver = VR_ProgCacheKey(0, vendor);
-    driver = VR_ProgCacheKey(driver, renderer);
-    driver = VR_ProgCacheKey(driver, version);
-    if(!progCache.loaded || driver != progCache.driver)
+    driver                    = VR_ProgCacheKey(driver, renderer);
+    driver                    = VR_ProgCacheKey(driver, version);
+    if (!progCache.loaded || driver != progCache.driver)
     {
         progCache.driver = driver;
         progCache.loaded = true;
-        const double t0 = Sys_DoubleTime();
+        const double t0  = Sys_DoubleTime();
         progLoad();
         VR_TimeAdd(progCache.entries.empty() ? "  the program cache's pack: none" : "  the program cache's pack read",
-            Sys_DoubleTime() - t0); // load timing (vr_startup_times)
-        Con_DPrintf("vr_program_cache: %d programs in %s\n", static_cast<int>(progCache.entries.size()),
-            progPath(driver).cStr());
-        VR_StepNote("program cache: %s (%d programs, %s)", progCache.loadNote, static_cast<int>(progCache.entries.size()),
-            progPath(driver).cStr());
+                   Sys_DoubleTime() - t0); // load timing (vr_startup_times)
+        Con_DPrintf("vr_program_cache: %d programs in %s\n",
+                    static_cast<int>(progCache.entries.size()),
+                    progPath(driver).cStr());
+        VR_StepNote("program cache: %s (%d programs, %s)",
+                    progCache.loadNote,
+                    static_cast<int>(progCache.entries.size()),
+                    progPath(driver).cStr());
     }
     progCache.batch = true;
     progCache.hits = progCache.misses = 0;
@@ -953,7 +1017,7 @@ extern "C" void VR_ProgCacheBegin(const char* vendor, const char* renderer, cons
 extern "C" const void* VR_ProgCacheFind(unsigned long long key, unsigned* format, int* length)
 {
     ProgEntry* e = progCache.loaded ? progFind(key) : nullptr;
-    if(!e || e->data.empty())
+    if (!e || e->data.empty())
     {
         progCache.misses++;
         return nullptr;
@@ -967,9 +1031,9 @@ extern "C" const void* VR_ProgCacheFind(unsigned long long key, unsigned* format
 
 extern "C" void VR_ProgCacheReject(unsigned long long key)
 {
-    for(za::SizeT i = 0; i < progCache.entries.size(); i++)
+    for (za::SizeT i = 0; i < progCache.entries.size(); i++)
     {
-        if(progCache.entries[i].key == key)
+        if (progCache.entries[i].key == key)
         {
             progCache.entries.erase(progCache.entries.begin() + i);
             progCache.dirty = true;
@@ -980,22 +1044,22 @@ extern "C" void VR_ProgCacheReject(unsigned long long key)
 
 extern "C" void VR_ProgCacheAdd(unsigned long long key, unsigned format, const void* data, int length)
 {
-    if(!progCache.loaded || length <= 0)
+    if (!progCache.loaded || length <= 0)
     {
         return;
     }
     ProgEntry* e = progFind(key);
-    if(!e)
+    if (!e)
     {
         progCache.entries.pushBack(ProgEntry{key, 0, {}, true, progCache.session});
         e = &progCache.entries.back();
     }
     e->format = format;
-    e->used = true;
+    e->used   = true;
     e->data.resize(static_cast<za::SizeT>(length));
     ZA_MEMCPY(e->data.data(), data, static_cast<za::SizeT>(length));
     progCache.dirty = true;
-    if(!progCache.batch)
+    if (!progCache.batch)
     {
         progWrite(); // (a program made in play: rare, the decals' retro ones)
     }
@@ -1004,19 +1068,21 @@ extern "C" void VR_ProgCacheAdd(unsigned long long key, unsigned format, const v
 extern "C" void VR_ProgCacheEnd(void)
 {
     progCache.batch = false;
-    if(progCache.misses)
+    if (progCache.misses)
     {
         // (a pack read but programs missing from it: their text changed since it was written, a new build's shaders or
         // switches: those are compiled from their sources, the slow start, and added)
-        VR_StepNote("program cache: %d from their binaries, %d compiled (%s)", progCache.hits, progCache.misses,
-            progCache.hits ? "not in the pack: their shaders changed since (a new build) or are new"
-                           : "none in the pack matched: a new build's shaders, or no pack");
+        VR_StepNote("program cache: %d from their binaries, %d compiled (%s)",
+                    progCache.hits,
+                    progCache.misses,
+                    progCache.hits ? "not in the pack: their shaders changed since (a new build) or are new"
+                                   : "none in the pack matched: a new build's shaders, or no pack");
     }
     else
     {
         VR_StepNote("program cache: all %d from their binaries", progCache.hits);
     }
-    if(progCache.dirty)
+    if (progCache.dirty)
     {
         progWrite();
     }
@@ -1026,7 +1092,7 @@ extern "C" void VR_ProgCacheEnd(void)
 // pending, so a start stopped mid-set keeps them.
 extern "C" void VR_ProgCacheFlush(void)
 {
-    if(progCache.dirty)
+    if (progCache.dirty)
     {
         progWrite();
     }
@@ -1034,6 +1100,6 @@ extern "C" void VR_ProgCacheFlush(void)
 
 extern "C" void VR_ProgCacheCounts(int* hits, int* misses)
 {
-    *hits = progCache.hits;
+    *hits   = progCache.hits;
     *misses = progCache.misses;
 }

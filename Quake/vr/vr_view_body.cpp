@@ -53,20 +53,24 @@
 namespace view_detail
 {
 
-// vr_body_wrist_info: per hand, how big the drawn hand is against the body (metres of the modelled body a hand unit, along
-// the hand's x, y, z) and how far the body's posed wrist is from the hand's.
+// vr_body_wrist_info: per hand, how big the drawn hand is against the body (metres of the modelled body a hand unit,
+// along the hand's x, y, z) and how far the body's posed wrist is from the hand's.
 void wristInfo_f()
 {
-    const hands::State& s = hands::current();
-    const float m2w = units::metresToUnits() * units::bodyScale();
+    const hands::State& s     = hands::current();
+    const float         m2w   = units::metresToUnits() * units::bodyScale();
     const gadget::Pose& mount = gadget::pose();
-    Con_Printf("wrist mount: bracers %d, valid %d, origin %.5f %.5f %.5f, straps %d\n", drawnBare() ? 0 : 1,
-        mount.valid ? 1 : 0, mount.origin.x, mount.origin.y, mount.origin.z,
-        static_cast<int>(entities().gadgetStrap[0].visible) + static_cast<int>(entities().gadgetStrap[1].visible));
-    for(int hand = 0; hand < 2; hand++)
+    Con_Printf("wrist mount: bracers %d, valid %d, origin %.5f %.5f %.5f, straps %d\n",
+               drawnBare() ? 0 : 1,
+               mount.valid ? 1 : 0,
+               mount.origin.x,
+               mount.origin.y,
+               mount.origin.z,
+               static_cast<int>(entities().gadgetStrap[0].visible) + static_cast<int>(entities().gadgetStrap[1].visible));
+    for (int hand = 0; hand < 2; hand++)
     {
         const view::ViewEntity& base = entities().hand[hand];
-        if(!s.valid || !base.ent.model)
+        if (!s.valid || !base.ent.model)
         {
             Con_Printf("wrist %d: no hand drawn\n", hand);
             continue;
@@ -74,29 +78,51 @@ void wristInfo_f()
         const glm::vec3 w = rigHands()[hand].drawn ? vec3Of(handrig::data::wrist) : glm::vec3{-6.86f, -1.08f, 1.42f};
         const glm::vec3 o = view::modelPoint(base, w);
         const glm::vec3 k{glm::distance(view::modelPoint(base, w + glm::vec3{1.f, 0.f, 0.f}), o) / m2w,
-            glm::distance(view::modelPoint(base, w + glm::vec3{0.f, 1.f, 0.f}), o) / m2w,
-            glm::distance(view::modelPoint(base, w + glm::vec3{0.f, 0.f, 1.f}), o) / m2w};
+                          glm::distance(view::modelPoint(base, w + glm::vec3{0.f, 1.f, 0.f}), o) / m2w,
+                          glm::distance(view::modelPoint(base, w + glm::vec3{0.f, 0.f, 1.f}), o) / m2w};
         avatar::ForearmFrame f;
-        const float gap = entities().body.visible && avatar::forearmFrame(hand, 1.f, f) ? glm::distance(f.point, o) / m2w : -1.f;
-        // The wrist from the controller in the play space's axes (as vr_mock_hand and vr_mock_camera take them: x right,
-        // y up, -z forward), metres.
-        const glm::vec3 d = (o - s.gripPos[hand]) / units::metresToUnits();
-        const float yaw = glm::radians(s.turnYaw);
+        const float          gap = entities().body.visible && avatar::forearmFrame(hand, 1.f, f)
+                                       ? glm::distance(f.point, o) / m2w
+                                       : -1.f;
+        // The wrist from the controller in the play space's axes (as vr_mock_hand and vr_mock_camera take them: x
+        // right, y up, -z forward), metres.
+        const glm::vec3 d   = (o - s.gripPos[hand]) / units::metresToUnits();
+        const float     yaw = glm::radians(s.turnYaw);
         const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f}, right{za::sin(yaw), -za::cos(yaw), 0.f};
         // The forearm's direction there (play space) and the wrist's bend: the hand's forward against it, degrees.
         const glm::vec3 handFwd = glm::normalize(view::modelPoint(base, w + glm::vec3{1.f, 0.f, 0.f}) - o);
-        const glm::vec3 fa = gap >= 0.f ? f.axes[0] : handFwd;
-        Con_Printf("wrist %d: rig %d, body %s%s, m/unit %.5f %.5f %.5f, arm's wrist off the hand's %.2f mm; the wrist from "
-                   "the controller %.3f %.3f %.3f m, the forearm along %.3f %.3f %.3f (play space), the wrist bent %.0f deg\n",
-            hand, rigHands()[hand].drawn ? 1 : 0,
-            entities().body.visible && entities().body.ent.model ? entities().body.ent.model->name : "-", drawnBare() ? " (bare)" : "",
-            k.x, k.y, k.z, gap * 1000.f, glm::dot(d, right), d.z, -glm::dot(d, fwd), glm::dot(fa, right), fa.z,
-            -glm::dot(fa, fwd), glm::degrees(za::acos(CLAMP(-1.f, glm::dot(fa, handFwd), 1.f))));
+        const glm::vec3 fa      = gap >= 0.f ? f.axes[0] : handFwd;
+        Con_Printf(
+            "wrist %d: rig %d, body %s%s, m/unit %.5f %.5f %.5f, arm's wrist off the hand's %.2f mm; the wrist from "
+            "the controller %.3f %.3f %.3f m, the forearm along %.3f %.3f %.3f (play space), the wrist bent %.0f deg\n",
+            hand,
+            rigHands()[hand].drawn ? 1 : 0,
+            entities().body.visible && entities().body.ent.model ? entities().body.ent.model->name : "-",
+            drawnBare() ? " (bare)" : "",
+            k.x,
+            k.y,
+            k.z,
+            gap * 1000.f,
+            glm::dot(d, right),
+            d.z,
+            -glm::dot(d, fwd),
+            glm::dot(fa, right),
+            fa.z,
+            -glm::dot(fa, fwd),
+            glm::degrees(za::acos(CLAMP(-1.f, glm::dot(fa, handFwd), 1.f))));
     }
-    Con_Printf("wrist light: body %.3f %.3f %.3f, off hand %.3f %.3f %.3f, main hand %.3f %.3f %.3f (its own; drawn in the "
-               "body's: %s)\n",
-        bareLit().color.x, bareLit().color.y, bareLit().color.z, bareLit().hand[0].x, bareLit().hand[0].y,
-        bareLit().hand[0].z, bareLit().hand[1].x, bareLit().hand[1].y, bareLit().hand[1].z,
+    Con_Printf(
+        "wrist light: body %.3f %.3f %.3f, off hand %.3f %.3f %.3f, main hand %.3f %.3f %.3f (its own; drawn in the "
+        "body's: %s)\n",
+        bareLit().color.x,
+        bareLit().color.y,
+        bareLit().color.z,
+        bareLit().hand[0].x,
+        bareLit().hand[0].y,
+        bareLit().hand[0].z,
+        bareLit().hand[1].x,
+        bareLit().hand[1].y,
+        bareLit().hand[1].z,
         bareLitHand(&entities().hand[0].ent) >= 0 ? "yes" : "no");
 }
 
@@ -104,12 +130,12 @@ void wristInfo_f()
 // drawn, and the forearms while the body is posed.
 void dripBlood(const hands::State& s)
 {
-    avatar::HandPose poses[2];
+    avatar::HandPose        poses[2];
     const avatar::HandPose* drawn[2]{nullptr, nullptr};
-    for(int hand = 0; hand < 2; hand++)
+    for (int hand = 0; hand < 2; hand++)
     {
         const view::ViewEntity& base = entities().hand[hand];
-        if(base.visible && base.ent.model)
+        if (base.visible && base.ent.model)
         {
             poses[hand] = drawnHand(s, hand);
             drawn[hand] = &poses[hand];
@@ -121,12 +147,13 @@ void dripBlood(const hands::State& s)
 }
 
 // ----------------------------------------------------------------------------
-// The armour's plates on your body (vr_player_plates; archive/ROUND24.md, "The player's armour plates"). The server's word on them
-// (QC vr_playerplates.qc, by QVR_SVC_ARMOR) says which pieces and what colour; here is how they come and go: a piece lost is
-// gone at once (its debris flies from QC), a piece gained comes in over vr_player_plates_morph_time as a gun's other ammo's
-// model does (the alias shader's dissolve, each entity its own morph: plate[0] the settled pieces, the others one change
-// each), another colour dissolves out as the new one appears. The bones are the body's, a hidden piece's collapsed;
-// the helmet is only ever drawn in a view that draws the head too (never from the eyes: plateBonePoses).
+// The armour's plates on your body (vr_player_plates; archive/ROUND24.md, "The player's armour plates"). The server's
+// word on them (QC vr_playerplates.qc, by QVR_SVC_ARMOR) says which pieces and what colour; here is how they come and
+// go: a piece lost is gone at once (its debris flies from QC), a piece gained comes in over vr_player_plates_morph_time
+// as a gun's other ammo's model does (the alias shader's dissolve, each entity its own morph: plate[0] the settled
+// pieces, the others one change each), another colour dissolves out as the new one appears. The bones are the body's, a
+// hidden piece's collapsed; the helmet is only ever drawn in a view that draws the head too (never from the eyes:
+// plateBonePoses).
 namespace
 {
 
@@ -138,9 +165,11 @@ struct PlayerPlates : view::PlateMorphs
 {
     int entityPieces[plateEntities]{}; // each of entities.plate's pieces this frame
     int drawnFrame{-1};
-    int fromEyes{0}, withHead{0}, fromEyesLast{0}, withHeadLast{0}; // the pieces the views drew this frame, the last (the tests)
-    int clone{0}, cloneLast{0}; // the pieces the body's mirror image drew (PlatePass::Clone) this frame, the last (the tests)
-    int bridgePieces{0};        // the pieces the joints' leather is over this frame (entities.plate[plateBridge])
+    int fromEyes{0}, withHead{0}, fromEyesLast{0},
+        withHeadLast{0}; // the pieces the views drew this frame, the last (the tests)
+    int clone{0},
+        cloneLast{0};    // the pieces the body's mirror image drew (PlatePass::Clone) this frame, the last (the tests)
+    int bridgePieces{0}; // the pieces the joints' leather is over this frame (entities.plate[plateBridge])
 };
 // Splitscreen (phase 7): each seat's own.
 [[nodiscard]] PlayerPlates& ownPlates()
@@ -151,14 +180,16 @@ float platesBones[plateEntities][128 * 12]{}; // (agarmor's maxSlots)
 
 void beginPlateMorph(view::PlateMorphs& p, int pieces, int type, bool in, double now)
 {
-    if(!pieces)
+    if (!pieces)
     {
         return;
     }
     PlateMorph* slot = &p.morphs[0];
-    for(PlateMorph& m : p.morphs)
+    for (PlateMorph& m : p.morphs)
     {
-        slot = !slot->pieces ? slot : !m.pieces || m.start < slot->start ? &m : slot; // (a free one, else the oldest ends now)
+        slot = !slot->pieces                        ? slot
+               : !m.pieces || m.start < slot->start ? &m
+                                                    : slot; // (a free one, else the oldest ends now)
     }
     *slot = PlateMorph{pieces, type, now, in};
     p.begun++;
@@ -171,22 +202,22 @@ void beginPlateMorph(view::PlateMorphs& p, int pieces, int type, bool in, double
 void placeOnBody(view::ViewEntity& ve, qmodel_t* model, const view::ViewEntity& body, int type, float morph)
 {
     place(ve, model, {body.ent.origin[0], body.ent.origin[1], body.ent.origin[2]}, glm::vec3{0.f}, 0, false);
-    ve.ent.skinnum = type - 1;
-    ve.ent.alpha = body.ent.alpha;
+    ve.ent.skinnum   = type - 1;
+    ve.ent.alpha     = body.ent.alpha;
     ve.lightMultiply = body.lightMultiply;
-    ve.lightMod = body.lightMod;
-    ve.morph = morph;
+    ve.lightMod      = body.lightMod;
+    ve.morph         = morph;
 }
 
 // The plates' bones (`numSlots` slots, each its body bone and piece) from a body's `src` (`have` bones), a piece not in
 // `pieces` collapsed (its triangles gone), into `out`.
 void fillPlateSlots(int numSlots, const int* slotBone, const int* slotPiece, const float* src, int have, int pieces, float* out)
 {
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
-        const int b = slotBone[slot];
+        const int  b     = slotBone[slot];
         const bool shown = src && b < have && ((pieces >> slotPiece[slot]) & 1);
-        for(int i = 0; i < 12; i++)
+        for (int i = 0; i < 12; i++)
         {
             out[slot * 12 + i] = shown ? src[b * 12 + i] : 0.f;
         }
@@ -196,15 +227,15 @@ void fillPlateSlots(int numSlots, const int* slotBone, const int* slotPiece, con
 // Your plates' morphs as the server's word on you changes (what drawBody draws on your body: `out`).
 void platesNow(view::BodyPlates& out)
 {
-    PlayerPlates& p = ownPlates();
-    const bool on = vr_player_plates.value != 0.f;
-    int type = on ? za::max(agarmor::clientState(cl.viewentity, 0), 0) : 0;
-    int pieces = on && type > 0 ? za::max(agarmor::clientState(cl.viewentity, 1), 0) : 0;
+    PlayerPlates& p      = ownPlates();
+    const bool    on     = vr_player_plates.value != 0.f;
+    int           type   = on ? za::max(agarmor::clientState(cl.viewentity, 0), 0) : 0;
+    int           pieces = on && type > 0 ? za::max(agarmor::clientState(cl.viewentity, 1), 0) : 0;
     // (the Armour Studio on the player's kind: the armour it edits, whatever you wear; ARMOUR_STUDIO.md, "Your own body")
     int studioType = 0, studioPieces = 0;
-    if(on && armourstudio::playerArmour(studioType, studioPieces))
+    if (on && armourstudio::playerArmour(studioType, studioPieces))
     {
-        type = studioType;
+        type   = studioType;
         pieces = studioPieces;
     }
     view::morphPlates(p, on, type, pieces, vr_gametime, out);
@@ -221,43 +252,44 @@ void setupBody(const hands::State& s)
     view::BodyDraw b;
     platesNow(b.plates);
     // Not while dead (the view lies on the floor) or at the end of a level.
-    const bool alive = cl.stats[STAT_HEALTH] > 0 && !cl.intermission;
-    b.shown = mode >= 1 && alive;
-    b.player = cl.viewentity;
-    b.s = s;
-    const avatar::HandPose handPoses[2] = {b.shown ? drawnHand(s, 0) : avatar::HandPose{}, b.shown ? drawnHand(s, 1) : avatar::HandPose{}};
-    b.poses = handPoses;
-    // The build (vr_body_build): progs/vrbody_lean, vrbody (athletic), vrbody_brawny or vrbody_fem; their bare forearms'
-    // (vr_body_bracers 0) if both hands are the jointed hand they are fitted round.
+    const bool alive                    = cl.stats[STAT_HEALTH] > 0 && !cl.intermission;
+    b.shown                             = mode >= 1 && alive;
+    b.player                            = cl.viewentity;
+    b.s                                 = s;
+    const avatar::HandPose handPoses[2] = {b.shown ? drawnHand(s, 0) : avatar::HandPose{},
+                                           b.shown ? drawnHand(s, 1) : avatar::HandPose{}};
+    b.poses                             = handPoses;
+    // The build (vr_body_build): progs/vrbody_lean, vrbody (athletic), vrbody_brawny or vrbody_fem; their bare
+    // forearms' (vr_body_bracers 0) if both hands are the jointed hand they are fitted round.
     b.build = avatar::bodyBuild();
-    b.bare = bareForearms() && rigHands()[0].drawn && rigHands()[1].drawn;
-    b.legs = mode >= 3;
-    // Flatscreen play: the body rides the drawn view's own move off the pose's eye (the walk's bob, a step's easing) as the
-    // drawn hands do (flatplay::drawnOffset), so the arms move with the hands. The whole body: its head height stays (taking
-    // the bob in the legs changed the crouch's depth, and crouched the shoulders moved 2.5 on the screen against 0.1), so the
-    // feet ride the bob too, a few units off the floor at most.
-    b.ride = b.shown ? flatplay::bodyRide(s) : glm::vec3{0.f};
-    b.shade = showPlayerState;
+    b.bare  = bareForearms() && rigHands()[0].drawn && rigHands()[1].drawn;
+    b.legs  = mode >= 3;
+    // Flatscreen play: the body rides the drawn view's own move off the pose's eye (the walk's bob, a step's easing) as
+    // the drawn hands do (flatplay::drawnOffset), so the arms move with the hands. The whole body: its head height
+    // stays (taking the bob in the legs changed the crouch's depth, and crouched the shoulders moved 2.5 on the screen
+    // against 0.1), so the feet ride the bob too, a few units off the floor at most.
+    b.ride                   = b.shown ? flatplay::bodyRide(s) : glm::vec3{0.f};
+    b.shade                  = showPlayerState;
     view::PauldronLook& look = b.pauldrons;
-    look.on = vr_body_pauldrons.value != 0.f;
-    look.style = static_cast<int>(vr_body_pauldron_style.value);
-    look.size = vr_body_pauldron_size.value;
-    look.follow = vr_body_pauldron_follow.value;
-    look.offset = {vr_body_pauldron_forward.value, vr_body_pauldron_out.value, vr_body_pauldron_up.value};
-    look.build = b.build;
-    look.armour = armorWorn();
+    look.on                  = vr_body_pauldrons.value != 0.f;
+    look.style               = static_cast<int>(vr_body_pauldron_style.value);
+    look.size                = vr_body_pauldron_size.value;
+    look.follow              = vr_body_pauldron_follow.value;
+    look.offset              = {vr_body_pauldron_forward.value, vr_body_pauldron_out.value, vr_body_pauldron_up.value};
+    look.build               = b.build;
+    look.armour              = armorWorn();
     view::BodyEntities out;
-    out.body = &entities().body;
-    out.plates = entities().plate;
-    out.numPlates = plateEntities;
+    out.body        = &entities().body;
+    out.plates      = entities().plate;
+    out.numPlates   = plateEntities;
     out.platePieces = ownPlates().entityPieces;
-    out.bridge = &entities().plate[plateBridge];
-    out.cap = entities().pauldron;
-    out.arm = entities().pauldronArm;
+    out.bridge      = &entities().plate[plateBridge];
+    out.cap         = entities().pauldron;
+    out.arm         = entities().pauldronArm;
     qmodel_t* model = view::drawBody(b, out);
-    drawnBuild() = model && model != viewModel("progs/vrbody.mdl") ? b.build : 1;
-    drawnBare() = model && b.bare && model == viewModel(bodyModelName(b.build, true));
-    if(entities().plate[plateBridge].visible)
+    drawnBuild()    = model && model != viewModel("progs/vrbody.mdl") ? b.build : 1;
+    drawnBare()     = model && b.bare && model == viewModel(bodyModelName(b.build, true));
+    if (entities().plate[plateBridge].visible)
     {
         ownPlates().bridgePieces = b.plates.pieces;
     }
@@ -287,58 +319,68 @@ void setupBody(const hands::State& s)
 // above the face, still counts). Its angle off the face in `angle`.
 [[nodiscard]] bool buttonFromFront(const glm::vec3& fingertip, const glm::vec3& at, const glm::vec3& face, float& angle)
 {
-    const glm::vec3 d = fingertip - (at - face * za::max(vr_weapon_button_depth.value, 0.f));
-    const float len = glm::length(d);
-    angle = len > 0.05f ? glm::degrees(za::acos(CLAMP(-1.f, glm::dot(d / len, face), 1.f))) : 0.f;
+    const glm::vec3 d   = fingertip - (at - face * za::max(vr_weapon_button_depth.value, 0.f));
+    const float     len = glm::length(d);
+    angle               = len > 0.05f ? glm::degrees(za::acos(CLAMP(-1.f, glm::dot(d / len, face), 1.f))) : 0.f;
     return vr_weapon_button_cone.value >= 180.f || angle <= vr_weapon_button_cone.value;
 }
 
 void pressWeaponButtons(const hands::State& s)
 {
-    for(int k = 0; k < 4; k++)
+    for (int k = 0; k < 4; k++)
     {
-        const int hand = k & 1;
-        const bool front = k >= 2;
-        ButtonState& st = front ? frontButtonStates()[hand] : buttonStates()[hand];
+        const int               hand   = k & 1;
+        const bool              front  = k >= 2;
+        ButtonState&            st     = front ? frontButtonStates()[hand] : buttonStates()[hand];
         const view::ViewEntity& button = front ? entities().frontButton[hand] : entities().button[hand];
-        if(!button.visible)
+        if (!button.visible)
         {
             st.hover = false;
             continue;
         }
-        const int other = 1 - hand;
+        const int       other     = 1 - hand;
         const glm::vec3 fingertip = buttonFingertip(s, other);
         const glm::vec3 buttonPos{button.ent.origin[0], button.ent.origin[1], button.ent.origin[2]};
-        float angle = 0.f;
-        const bool fromFront = buttonFromFront(fingertip, buttonPos, buttonFace(button), angle);
+        float           angle     = 0.f;
+        const bool      fromFront = buttonFromFront(fingertip, buttonPos, buttonFace(button), angle);
 
-        const float dist = glm::distance(fingertip, buttonPos);
-        const bool hover = dist < buttonReach || (st.hover && dist < buttonReach + buttonLeave);
-        if(developer.value >= 2 && glm::distance(fingertip, buttonPos) < 8.f) // (placing a button: how near the finger is)
+        const float dist  = glm::distance(fingertip, buttonPos);
+        const bool  hover = dist < buttonReach || (st.hover && dist < buttonReach + buttonLeave);
+        if (developer.value >= 2 && glm::distance(fingertip, buttonPos) < 8.f) // (placing a button: how near the finger is)
         {
-            Con_Printf("weapon button %d%s: the other fingertip %.1f from it (%.1f %.1f %.1f), %.0f deg off its face\n", hand,
-                front ? " (front)" : "", static_cast<double>(glm::distance(fingertip, buttonPos)),
-                static_cast<double>(fingertip.x), static_cast<double>(fingertip.y), static_cast<double>(fingertip.z),
-                static_cast<double>(angle));
+            Con_Printf("weapon button %d%s: the other fingertip %.1f from it (%.1f %.1f %.1f), %.0f deg off its face\n",
+                       hand,
+                       front ? " (front)" : "",
+                       static_cast<double>(glm::distance(fingertip, buttonPos)),
+                       static_cast<double>(fingertip.x),
+                       static_cast<double>(fingertip.y),
+                       static_cast<double>(fingertip.z),
+                       static_cast<double>(angle));
         }
-        if(hover && !st.hover && !fromFront)
+        if (hover && !st.hover && !fromFront)
         {
-            if(developer.value)
+            if (developer.value)
             {
-                Con_Printf("weapon button %d%s: not pressed, the fingertip came %.0f deg off its face (cone %g)\n", hand,
-                    front ? " (front)" : "", static_cast<double>(angle), static_cast<double>(vr_weapon_button_cone.value));
+                Con_Printf("weapon button %d%s: not pressed, the fingertip came %.0f deg off its face (cone %g)\n",
+                           hand,
+                           front ? " (front)" : "",
+                           static_cast<double>(angle),
+                           static_cast<double>(vr_weapon_button_cone.value));
             }
         }
-        else if(hover && !st.hover && cl.time - st.lastPress >= buttonRepeat)
+        else if (hover && !st.hover && cl.time - st.lastPress >= buttonRepeat)
         {
             st.lastPress = cl.time;
-            if(developer.value)
+            if (developer.value)
             {
-                Con_Printf("weapon button %d%s: pressed, the fingertip came %.0f deg off its face\n", hand,
-                    front ? " (front)" : "", static_cast<double>(angle));
+                Con_Printf("weapon button %d%s: pressed, the fingertip came %.0f deg off its face\n",
+                           hand,
+                           front ? " (front)" : "",
+                           static_cast<double>(angle));
             }
             // (Inserted: it runs next, before the rest of a mock script; a real game's buffer is empty then.)
-            Cbuf_InsertText(front ? (hand == HAND_OFF ? "impulse 44\n" : "impulse 45\n") : (hand == HAND_OFF ? "impulse 42\n" : "impulse 43\n"));
+            Cbuf_InsertText(front ? (hand == HAND_OFF ? "impulse 44\n" : "impulse 45\n")
+                                  : (hand == HAND_OFF ? "impulse 42\n" : "impulse 43\n"));
         }
         st.hover = hover;
     }
@@ -346,12 +388,12 @@ void pressWeaponButtons(const hands::State& s)
 
 void setupButton(int hand)
 {
-    view::ViewEntity& ve = entities().button[hand];
+    view::ViewEntity&       ve     = entities().button[hand];
     const view::ViewEntity& weapon = entities().weapon[hand];
-    const int slot = weapons::slotForModel(weapon.ent.model);
+    const int               slot   = weapons::slotForModel(weapon.ent.model);
 
-    if(!weapon.ent.model || slot < 0 || weapons::value(slot, Key::WpnButtonMode) == 0.f ||
-       ammoButtonHidden(weapon.ent.model, nullptr)) // (ammomags: its ammo follows the rounds loaded)
+    if (!weapon.ent.model || slot < 0 || weapons::value(slot, Key::WpnButtonMode) == 0.f ||
+        ammoButtonHidden(weapon.ent.model, nullptr)) // (ammomags: its ammo follows the rounds loaded)
     {
         ve.visible = false;
         return;
@@ -360,18 +402,18 @@ void setupButton(int hand)
     // On the weapon as it is drawn: mirrored as the weapon is, and turned with the pose it is drawn
     // from (a gun carried by its foregrip is drawn from the pose of the hand that let it go, not
     // from the carrying hand's: round 18).
-    const twohand::HeldAs& held = drawnAs()[hand];
-    const bool mirrored = held.mirrored;
+    const twohand::HeldAs& held     = drawnAs()[hand];
+    const bool             mirrored = held.mirrored;
     const glm::vec3 pos = view::anchorPosition(weapon,
-        weapons::anchor(slot, Key::WpnButtonAnchor),
-        weapons::vec(slot, Key::WpnButtonX, Key::WpnButtonY, Key::WpnButtonZ));
+                                               weapons::anchor(slot, Key::WpnButtonAnchor),
+                                               weapons::vec(slot, Key::WpnButtonX, Key::WpnButtonY, Key::WpnButtonZ));
 
     glm::vec3 angles = weapons::vec(slot, Key::WpnButtonPitch, Key::WpnButtonYaw, Key::WpnButtonRoll);
-    if(mirrored)
+    if (mirrored)
     {
         angles.z = -angles.z;
     }
-    angles = composeAngles(held.rot, angles);
+    angles   = composeAngles(held.rot, angles);
     angles.x = -angles.x; // alias models' pitch is the other way
 
     place(ve, viewModel("progs/wpnbutton.mdl"), pos, angles, 0, mirrored);
@@ -381,30 +423,37 @@ void setupButton(int hand)
 // (vr_grapple_front_button_x/y/z, model units), turned as it is.
 void setupFrontButton(int hand)
 {
-    view::ViewEntity& ve = entities().frontButton[hand];
+    view::ViewEntity&       ve     = entities().frontButton[hand];
     const view::ViewEntity& weapon = entities().weapon[hand];
-    const int slot = weapon.ent.model ? weapons::slotForModel(weapon.ent.model) : -1;
-    if(!vr_grapple_front_button.value || slot < 0 || !modelmeta::is(weapon.ent.model, modelmeta::Id::VGrpple) ||
+    const int               slot   = weapon.ent.model ? weapons::slotForModel(weapon.ent.model) : -1;
+    if (!vr_grapple_front_button.value || slot < 0 || !modelmeta::is(weapon.ent.model, modelmeta::Id::VGrpple) ||
         weapons::value(slot, Key::WpnButtonMode) == 0.f || !entities().button[hand].visible)
     {
         ve.visible = false;
         return;
     }
-    const twohand::HeldAs& held = drawnAs()[hand];
-    const bool mirrored = held.mirrored;
-    const glm::vec3 pos = view::anchorPosition(weapon, weapons::anchor(slot, Key::WpnButtonAnchor),
-        weapons::vec(slot, Key::WpnButtonX, Key::WpnButtonY, Key::WpnButtonZ) +
-            glm::vec3{vr_grapple_front_button_x.value, vr_grapple_front_button_y.value, vr_grapple_front_button_z.value});
+    const twohand::HeldAs& held     = drawnAs()[hand];
+    const bool             mirrored = held.mirrored;
+    const glm::vec3 pos = view::anchorPosition(weapon,
+                                               weapons::anchor(slot, Key::WpnButtonAnchor),
+                                               weapons::vec(slot, Key::WpnButtonX, Key::WpnButtonY, Key::WpnButtonZ) +
+                                                   glm::vec3{vr_grapple_front_button_x.value,
+                                                             vr_grapple_front_button_y.value,
+                                                             vr_grapple_front_button_z.value});
     const view::ViewEntity& back = entities().button[hand];
-    place(ve, viewModel("progs/wpnbutton.mdl"), pos, geom::vec(back.ent.angles), 0,
-        mirrored);
+    place(ve, viewModel("progs/wpnbutton.mdl"), pos, geom::vec(back.ent.angles), 0, mirrored);
     double& logAt = grappleDebug.frontLogAt;
-    if(vr_grapple_debug.value >= 3 && developer.value && vr_gametime >= logAt)
+    if (vr_grapple_debug.value >= 3 && developer.value && vr_gametime >= logAt)
     {
         logAt = vr_gametime + 0.5;
-        Con_Printf("grapple: hand %d's gun: the back button at %.1f %.1f %.1f, the front one at %.1f %.1f %.1f\n", hand,
-            static_cast<double>(back.ent.origin[0]), static_cast<double>(back.ent.origin[1]), static_cast<double>(back.ent.origin[2]),
-            static_cast<double>(pos.x), static_cast<double>(pos.y), static_cast<double>(pos.z));
+        Con_Printf("grapple: hand %d's gun: the back button at %.1f %.1f %.1f, the front one at %.1f %.1f %.1f\n",
+                   hand,
+                   static_cast<double>(back.ent.origin[0]),
+                   static_cast<double>(back.ent.origin[1]),
+                   static_cast<double>(back.ent.origin[2]),
+                   static_cast<double>(pos.x),
+                   static_cast<double>(pos.y),
+                   static_cast<double>(pos.z));
     }
 }
 
@@ -418,22 +467,22 @@ void morphPlates(PlateMorphs& p, bool on, int type, int pieces, double now, Body
     using view_detail::beginPlateMorph;
     using view_detail::PlateMorph;
     const float time = vr_player_plates_morph_time.value;
-    if(p.resync)
+    if (p.resync)
     {
-        p.resync = false;
+        p.resync      = false;
         p.settleUntil = now + 1.0;
     }
-    if(now < p.settleUntil || time <= 0.f || !on)
+    if (now < p.settleUntil || time <= 0.f || !on)
     {
-        for(PlateMorph& m : p.morphs)
+        for (PlateMorph& m : p.morphs)
         {
             m.pieces = 0;
         }
     }
-    else if(type != p.type && p.type > 0 && type > 0)
+    else if (type != p.type && p.type > 0 && type > 0)
     {
         // Another armour: the old colour's pieces out where the new one's come in (their noise the same: nothing shows twice).
-        for(PlateMorph& m : p.morphs)
+        for (PlateMorph& m : p.morphs)
         {
             m.pieces = 0;
         }
@@ -442,45 +491,46 @@ void morphPlates(PlateMorphs& p, bool on, int type, int pieces, double now, Body
     }
     else
     {
-        for(PlateMorph& m : p.morphs)
+        for (PlateMorph& m : p.morphs)
         {
             m.pieces &= m.in ? pieces : m.pieces; // (one lost while it came in: gone)
         }
         beginPlateMorph(p, pieces & ~p.pieces, type, true, now);
     }
-    p.type = type;
+    p.type   = type;
     p.pieces = pieces;
 
     int coming = 0;
-    for(PlateMorph& m : p.morphs)
+    for (PlateMorph& m : p.morphs)
     {
         const double t = time > 0.f ? (now - m.start) / static_cast<double>(time) : 1.0;
-        m.pieces = t >= 1.0 || t < 0.0 ? 0 : m.pieces;
+        m.pieces       = t >= 1.0 || t < 0.0 ? 0 : m.pieces;
         coming |= m.in ? m.pieces : 0;
     }
 
-    out.on = on;
-    out.type = type;
+    out.on     = on;
+    out.type   = type;
     out.pieces = pieces;
     out.coming = coming;
-    for(int i = 0; i < BodyPlates::maxMorphs; i++)
+    for (int i = 0; i < BodyPlates::maxMorphs; i++)
     {
         const PlateMorph& m = p.morphs[i];
-        const float t = time > 0.f ? za::clamp(static_cast<float>((now - m.start) / static_cast<double>(time)), 1e-3f, 1.f) : 1.f;
+        const float t = time > 0.f ? za::clamp(static_cast<float>((now - m.start) / static_cast<double>(time)), 1e-3f, 1.f)
+                                   : 1.f;
         out.morphPieces[i] = m.pieces;
-        out.morphType[i] = m.type;
-        out.morphValue[i] = (m.in ? 1.f : -1.f) * (2.f + t); // (the shader's kind 1, the seam amber: morphValue)
+        out.morphType[i]   = m.type;
+        out.morphValue[i]  = (m.in ? 1.f : -1.f) * (2.f + t); // (the shader's kind 1, the seam amber: morphValue)
     }
 }
 
 void placePauldrons(const ViewEntity& body, const PauldronLook& look, int player, ViewEntity cap[2], ViewEntity arm[2])
 {
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
         cap[side].visible = false;
         arm[side].visible = false;
     }
-    if(!look.on || !body.visible)
+    if (!look.on || !body.visible)
     {
         return;
     }
@@ -490,21 +540,21 @@ void placePauldrons(const ViewEntity& body, const PauldronLook& look, int player
     const int skin = look.style == 1 ? (look.plates ? 0 : look.armour) : look.style >= 2 ? 4 : 0;
 
     // Made for the athletic build.
-    const float size = CLAMP(0.25f, look.size, 4.f) * avatar::buildShape(look.build).pauldron;
-    const float k = avatar::modelScale(&body.ent); // world units per model unit
-    const unsigned char scale = static_cast<unsigned char>(CLAMP(1.f, k * size * ENTSCALE_DEFAULT + 0.5f, 255.f));
-    const float follow = CLAMP(0.f, look.follow, 1.f);
+    const float         size   = CLAMP(0.25f, look.size, 4.f) * avatar::buildShape(look.build).pauldron;
+    const float         k      = avatar::modelScale(&body.ent); // world units per model unit
+    const unsigned char scale  = static_cast<unsigned char>(CLAMP(1.f, k * size * ENTSCALE_DEFAULT + 0.5f, 255.f));
+    const float         follow = CLAMP(0.f, look.follow, 1.f);
 
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
         avatar::Shoulder sh;
-        if(!(player > 0 ? avatar::otherShoulder(player, side, sh) : avatar::shoulder(side, sh)))
+        if (!(player > 0 ? avatar::otherShoulder(player, side, sh) : avatar::shoulder(side, sh)))
         {
             return;
         }
 
         // A plate on this shoulder takes the cap's and the lames' place (they'd show through it).
-        if(look.plates && (look.platePieces >> (side == 0 ? agarmor::PauldronL : agarmor::PauldronR)) & 1)
+        if (look.plates && (look.platePieces >> (side == 0 ? agarmor::PauldronL : agarmor::PauldronR)) & 1)
         {
             continue;
         }
@@ -514,15 +564,16 @@ void placePauldrons(const ViewEntity& body, const PauldronLook& look, int player
         const glm::vec3 offset = glm::vec3{look.offset.x, look.offset.y * (mirrored ? -1.f : 1.f), look.offset.z} * sh.m2w;
 
         const glm::quat capRot = glm::slerp(sh.clavicle, sh.upperArm, follow);
-        const auto part = [&](ViewEntity& ve, const char* model, const glm::quat& rot) {
+        const auto      part   = [&](ViewEntity& ve, const char* model, const glm::quat& rot)
+        {
             const glm::mat3 m = glm::mat3_cast(rot);
             const glm::vec3 a = hands::anglesFromVectors(m[0], m[2]);
             view_detail::place(ve, view_detail::viewModel(model), sh.joint + rot * offset, {-a.x, a.y, a.z}, 0, mirrored);
-            ve.ent.skinnum = skin;
-            ve.ent.scale = scale;
-            ve.ent.alpha = body.ent.alpha;
+            ve.ent.skinnum   = skin;
+            ve.ent.scale     = scale;
+            ve.ent.alpha     = body.ent.alpha;
             ve.lightMultiply = body.lightMultiply;
-            ve.lightMod = body.lightMod;
+            ve.lightMod      = body.lightMod;
         };
         part(cap[side], "progs/vrpauldron.mdl", capRot);
         part(arm[side], "progs/vrpauldron_arm.mdl", sh.upperArm);
@@ -531,13 +582,20 @@ void placePauldrons(const ViewEntity& body, const PauldronLook& look, int player
 
 void printPauldrons(const char* what, int ent, const ViewEntity cap[2])
 {
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
         const ViewEntity& ve = cap[side];
-        if(ve.visible && ve.ent.model)
+        if (ve.visible && ve.ent.model)
         {
-            Con_Printf("%s: ent=%d side=%d skin=%d scale=%d at=%.2f %.2f %.2f\n", what, ent, side, ve.ent.skinnum, ve.ent.scale,
-                ve.ent.origin[0], ve.ent.origin[1], ve.ent.origin[2]);
+            Con_Printf("%s: ent=%d side=%d skin=%d scale=%d at=%.2f %.2f %.2f\n",
+                       what,
+                       ent,
+                       side,
+                       ve.ent.skinnum,
+                       ve.ent.scale,
+                       ve.ent.origin[0],
+                       ve.ent.origin[1],
+                       ve.ent.origin[2]);
         }
     }
 }
@@ -549,47 +607,47 @@ void printOwnPauldrons(int ent)
 
 int plateBonePoses(const entity_t* e, const float** matrices, PlatePass pass)
 {
-    if(e == &entities().plate[plateBridge].ent)
+    if (e == &entities().plate[plateBridge].ent)
     {
         // The joints' leather: from the body's bones as the views draw it (the limbs are the same in every pass)
         const entity_t& body = entities().body.ent;
-        if(!matrices)
+        if (!matrices)
         {
             return agarmor::playerBridgePoses(body.model, ownPlates().bridgePieces, nullptr, 0, nullptr);
         }
-        const float* src = nullptr;
-        const int have = VR_AliasBonePoses(&body, &src);
+        const float* src  = nullptr;
+        const int    have = VR_AliasBonePoses(&body, &src);
         return agarmor::playerBridgePoses(body.model, ownPlates().bridgePieces, src, have, matrices);
     }
     int index = -1;
-    for(int i = 0; i < plateEntities; i++)
+    for (int i = 0; i < plateEntities; i++)
     {
         index = e == &entities().plate[i].ent ? i : index;
     }
-    if(index < 0)
+    if (index < 0)
     {
         return 0;
     }
-    const entity_t& body = entities().body.ent;
-    int numSlots = 0;
-    const int* slotBone = nullptr;
-    const int* slotPiece = nullptr;
-    if(!agarmor::playerSlots(body.model, numSlots, slotBone, slotPiece))
+    const entity_t& body      = entities().body.ent;
+    int             numSlots  = 0;
+    const int*      slotBone  = nullptr;
+    const int*      slotPiece = nullptr;
+    if (!agarmor::playerSlots(body.model, numSlots, slotBone, slotPiece))
     {
         return 0;
     }
-    if(!matrices)
+    if (!matrices)
     {
         return numSlots;
     }
     const float* withHead = avatar::skinWithHead();
-    const float* src = nullptr;
-    const int have = VR_AliasBonePoses(&body, nullptr);
-    if(pass == PlatePass::Clone)
+    const float* src      = nullptr;
+    const int    have     = VR_AliasBonePoses(&body, nullptr);
+    if (pass == PlatePass::Clone)
     {
         src = withHead;
     }
-    else if(pass == PlatePass::Shadow)
+    else if (pass == PlatePass::Shadow)
     {
         (void)VR_AliasShadowBonePoses(&body, &src);
     }
@@ -598,18 +656,18 @@ int plateBonePoses(const entity_t* e, const float** matrices, PlatePass pass)
         (void)VR_AliasBonePoses(&body, &src);
     }
     // The helmet where the head is drawn: never from the eyes, VR or flat-screen (the body's own rule: VR_AliasBonePoses).
-    const bool head = src && src == withHead;
-    PlayerPlates& p = ownPlates();
-    const int pieces = p.entityPieces[index] & (head ? agarmor::allPieces : ~(1 << agarmor::Helmet));
-    if(pass == PlatePass::View || pass == PlatePass::Clone)
+    const bool    head   = src && src == withHead;
+    PlayerPlates& p      = ownPlates();
+    const int     pieces = p.entityPieces[index] & (head ? agarmor::allPieces : ~(1 << agarmor::Helmet));
+    if (pass == PlatePass::View || pass == PlatePass::Clone)
     {
         // (rolled over by whichever pass draws first in a frame: the renderer may draw the image before its source)
-        if(p.drawnFrame != host_framecount)
+        if (p.drawnFrame != host_framecount)
         {
-            p.drawnFrame = host_framecount;
+            p.drawnFrame   = host_framecount;
             p.fromEyesLast = p.fromEyes;
             p.withHeadLast = p.withHead;
-            p.cloneLast = p.clone;
+            p.cloneLast    = p.clone;
             p.fromEyes = p.withHead = p.clone = 0;
         }
         (pass == PlatePass::Clone ? p.clone : head ? p.withHead : p.fromEyes) |= pieces;
@@ -623,37 +681,37 @@ int plateBonePoses(const entity_t* e, const float** matrices, PlatePass pass)
 qmodel_t* drawBody(const BodyDraw& b, const BodyEntities& out)
 {
     ViewEntity& body = *out.body;
-    body.visible = false;
-    for(int i = 0; i < out.numPlates; i++)
+    body.visible     = false;
+    for (int i = 0; i < out.numPlates; i++)
     {
         out.plates[i].visible = false;
-        out.plates[i].morph = 0.f;
-        if(out.platePieces)
+        out.plates[i].morph   = 0.f;
+        if (out.platePieces)
         {
             out.platePieces[i] = 0;
         }
     }
     out.bridge->visible = false;
-    qmodel_t* model = b.shown ? bodyModel(b.build, b.bare) : nullptr;
-    if(model)
+    qmodel_t* model     = b.shown ? bodyModel(b.build, b.bare) : nullptr;
+    if (model)
     {
         hands::State moved = b.s;
         moved.head += b.ride;
         const glm::vec3 origin = b.who ? avatar::poseOther(b.player, *b.who, moved, model, &body.ent, b.poses)
                                        : avatar::pose(moved, model, &body.ent, b.poses, b.legs);
         // (another's body posed: his skeleton kept)
-        if(avatar::Skeleton k; !b.who || avatar::otherSkeleton(b.player, k))
+        if (avatar::Skeleton k; !b.who || avatar::otherSkeleton(b.player, k))
         {
             view_detail::place(body, model, origin, glm::vec3{0.f}, 0, false);
-            if(b.shade)
+            if (b.shade)
             {
                 b.shade(body, b.s);
             }
             else
             {
-                body.ent.skinnum = 0;
+                body.ent.skinnum   = 0;
                 body.lightMultiply = false;
-                body.lightMod = glm::vec3{1.f};
+                body.lightMod      = glm::vec3{1.f};
             }
         }
         else
@@ -662,65 +720,66 @@ qmodel_t* drawBody(const BodyDraw& b, const BodyEntities& out)
         }
     }
 
-    // The armour's plates (the shell made as the body first shows: a level's load, not a first pickup's hitch, armour or
-    // not), the settled pieces, the joints' leather over the pieces worn (settled or coming), each morph.
-    const BodyPlates& p = b.plates;
-    qmodel_t* armor = p.on && body.visible ? agarmor::playerArmorModel(model) : nullptr;
-    if(armor)
+    // The armour's plates (the shell made as the body first shows: a level's load, not a first pickup's hitch, armour
+    // or not), the settled pieces, the joints' leather over the pieces worn (settled or coming), each morph.
+    const BodyPlates& p     = b.plates;
+    qmodel_t*         armor = p.on && body.visible ? agarmor::playerArmorModel(model) : nullptr;
+    if (armor)
     {
-        const auto show = [&](int i, int pieces, int type, float morph) {
-            if(pieces && i < out.numPlates)
+        const auto show = [&](int i, int pieces, int type, float morph)
+        {
+            if (pieces && i < out.numPlates)
             {
                 view_detail::placeOnBody(out.plates[i], armor, body, type, morph);
-                if(out.platePieces)
+                if (out.platePieces)
                 {
                     out.platePieces[i] = pieces;
                 }
             }
         };
         show(0, p.pieces & ~p.coming, p.type, 0.f);
-        if(qmodel_t* bridge = p.pieces ? agarmor::playerBridgeModel(model) : nullptr)
+        if (qmodel_t* bridge = p.pieces ? agarmor::playerBridgeModel(model) : nullptr)
         {
             view_detail::placeOnBody(*out.bridge, bridge, body, p.type, 0.f);
         }
-        for(int i = 0; i < BodyPlates::maxMorphs; i++)
+        for (int i = 0; i < BodyPlates::maxMorphs; i++)
         {
             show(i + 1, p.morphPieces[i], p.morphType[i], p.morphValue[i]);
         }
     }
 
     PauldronLook look = b.pauldrons;
-    look.plates = p.on;
-    look.platePieces = static_cast<unsigned>(p.pieces);
+    look.plates       = p.on;
+    look.platePieces  = static_cast<unsigned>(p.pieces);
     placePauldrons(body, look, b.who ? b.player : 0, out.cap, out.arm);
     return model;
 }
 
 int otherPlateBonePoses(const entity_t& body, bool bridge, int pieces, float* out, const float** matrices)
 {
-    if(bridge)
+    if (bridge)
     {
-        if(!matrices)
+        if (!matrices)
         {
             return agarmor::playerBridgePoses(body.model, pieces, nullptr, 0, nullptr);
         }
-        const float* src = nullptr;
-        const int have = VR_AliasBonePoses(&body, &src);
-        *matrices = out;
+        const float* src  = nullptr;
+        const int    have = VR_AliasBonePoses(&body, &src);
+        *matrices         = out;
         return agarmor::playerBridgePosesInto(body.model, pieces, src, have, out);
     }
-    int numSlots = 0;
-    const int* slotBone = nullptr;
+    int        numSlots  = 0;
+    const int* slotBone  = nullptr;
     const int* slotPiece = nullptr;
-    if(!agarmor::playerSlots(body.model, numSlots, slotBone, slotPiece))
+    if (!agarmor::playerSlots(body.model, numSlots, slotBone, slotPiece))
     {
         return 0;
     }
-    if(matrices)
+    if (matrices)
     {
         // (his body's bones as drawn: seen from outside, with its head, so his helmet too)
-        const float* src = nullptr;
-        const int have = VR_AliasBonePoses(&body, &src);
+        const float* src  = nullptr;
+        const int    have = VR_AliasBonePoses(&body, &src);
         view_detail::fillPlateSlots(numSlots, slotBone, slotPiece, src, have, pieces, out);
         *matrices = out;
     }
@@ -731,24 +790,29 @@ void printOwnPlates(int ent)
 {
     // (the settled ones, else the first coming in)
     const view::ViewEntity* shown = &entities().plate[0];
-    for(int i = plateEntities - 1; i >= 0; i--)
+    for (int i = plateEntities - 1; i >= 0; i--)
     {
         shown = entities().plate[i].visible ? &entities().plate[i] : shown;
     }
-    const view::ViewEntity& plate = *shown;
-    int coming = 0;
-    for(const PlateMorph& m : ownPlates().morphs)
+    const view::ViewEntity& plate  = *shown;
+    int                     coming = 0;
+    for (const PlateMorph& m : ownPlates().morphs)
     {
         coming |= m.in ? m.pieces : 0;
     }
-    Con_Printf("mp_plates_own: ent=%d type=%d pieces=%d skin=%d begun=%d coming=%d model=%s\n", ent, ownPlates().type,
-        ownPlates().pieces, plate.visible ? plate.ent.skinnum : -1, ownPlates().begun, coming,
-        plate.visible && plate.ent.model ? plate.ent.model->name : "-");
+    Con_Printf("mp_plates_own: ent=%d type=%d pieces=%d skin=%d begun=%d coming=%d model=%s\n",
+               ent,
+               ownPlates().type,
+               ownPlates().pieces,
+               plate.visible ? plate.ent.skinnum : -1,
+               ownPlates().begun,
+               coming,
+               plate.visible && plate.ent.model ? plate.ent.model->name : "-");
 }
 
 void platesResync()
 {
-    for(int i = 0; i < seat::maxSeats; i++) // (every seat's: the level is theirs too)
+    for (int i = 0; i < seat::maxSeats; i++) // (every seat's: the level is theirs too)
     {
         seat::part<PlayerPlates>(seat::at(i), seat::Part::ViewPlates).resync = true;
     }
@@ -761,32 +825,67 @@ bool playerArmourShown()
 
 void platesInfo_f()
 {
-    const PlayerPlates& p = ownPlates();
-    const entity_t& body = entities().body.ent;
-    Con_Printf("plates: on %d, colour %d, pieces %d, morphs begun %d, body %s (visible %d, scale %.3f)\n", vr_player_plates.value != 0.f ? 1 : 0,
-        p.type, p.pieces, p.begun, body.model ? body.model->name : "-", entities().body.visible ? 1 : 0, static_cast<double>(avatar::modelScale(&body)));
-    for(int i = 0; i < plateEntities; i++)
+    const PlayerPlates& p    = ownPlates();
+    const entity_t&     body = entities().body.ent;
+    Con_Printf("plates: on %d, colour %d, pieces %d, morphs begun %d, body %s (visible %d, scale %.3f)\n",
+               vr_player_plates.value != 0.f ? 1 : 0,
+               p.type,
+               p.pieces,
+               p.begun,
+               body.model ? body.model->name : "-",
+               entities().body.visible ? 1 : 0,
+               static_cast<double>(avatar::modelScale(&body)));
+    for (int i = 0; i < plateEntities; i++)
     {
         const view::ViewEntity& ve = entities().plate[i];
-        Con_Printf("plates: entity %d: visible %d, pieces %d, skin %d, morph %.3f, model %s, origin %.1f %.1f %.1f, alpha %d, scale %d\n", i, ve.visible ? 1 : 0,
-            p.entityPieces[i], ve.ent.skinnum, static_cast<double>(ve.morph), ve.ent.model ? ve.ent.model->name : "-", static_cast<double>(ve.ent.origin[0]),
-            static_cast<double>(ve.ent.origin[1]), static_cast<double>(ve.ent.origin[2]), static_cast<int>(ve.ent.alpha), static_cast<int>(ve.ent.scale));
+        Con_Printf("plates: entity %d: visible %d, pieces %d, skin %d, morph %.3f, model %s, origin %.1f %.1f %.1f, alpha %d, scale %d\n",
+                   i,
+                   ve.visible ? 1 : 0,
+                   p.entityPieces[i],
+                   ve.ent.skinnum,
+                   static_cast<double>(ve.morph),
+                   ve.ent.model ? ve.ent.model->name : "-",
+                   static_cast<double>(ve.ent.origin[0]),
+                   static_cast<double>(ve.ent.origin[1]),
+                   static_cast<double>(ve.ent.origin[2]),
+                   static_cast<int>(ve.ent.alpha),
+                   static_cast<int>(ve.ent.scale));
     }
-    if(qmodel_t* mod = entities().plate[0].ent.model; mod && mod->type == mod_alias)
+    if (qmodel_t* mod = entities().plate[0].ent.model; mod && mod->type == mod_alias)
     {
         const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(mod));
-        Con_Printf("plates: %s: %d verts, %d indexes, %d bones, vbo %u/%u, skins %d (%d x %d), texture %p, flags %d, mins %.0f\n", mod->name, hdr->numverts_vbo, hdr->numindexes,
-            hdr->numbones, mod->meshvbo, mod->meshindexesvbo, hdr->numskins, hdr->skinwidth, hdr->skinheight,
-            static_cast<const void*>(hdr->gltextures[za::clamp(entities().plate[0].ent.skinnum, 0, 3)][0]), mod->flags, static_cast<double>(mod->mins[0]));
+        Con_Printf("plates: %s: %d verts, %d indexes, %d bones, vbo %u/%u, skins %d (%d x %d), texture %p, flags %d, mins %.0f\n",
+                   mod->name,
+                   hdr->numverts_vbo,
+                   hdr->numindexes,
+                   hdr->numbones,
+                   mod->meshvbo,
+                   mod->meshindexesvbo,
+                   hdr->numskins,
+                   hdr->skinwidth,
+                   hdr->skinheight,
+                   static_cast<const void*>(hdr->gltextures[za::clamp(entities().plate[0].ent.skinnum, 0, 3)][0]),
+                   mod->flags,
+                   static_cast<double>(mod->mins[0]));
     }
-    const float* m = nullptr;
-    const int n = plateBonePoses(&entities().plate[0].ent, &m, PlatePass::View);
-    const float* b = nullptr;
-    const int nb = VR_AliasBonePoses(&body, &b);
+    const float* m  = nullptr;
+    const int    n  = plateBonePoses(&entities().plate[0].ent, &m, PlatePass::View);
+    const float* b  = nullptr;
+    const int    nb = VR_AliasBonePoses(&body, &b);
     Con_Printf("plates: drawn from the eyes %d, with the head %d, in the mirror image %d; %d slots, slot 0 row 0 %.3f %.3f %.3f %.3f; %d body bones, bone 1 row 0 %.3f %.3f %.3f %.3f\n",
-        p.fromEyesLast, p.withHeadLast, p.cloneLast, n, n ? static_cast<double>(m[0]) : 0.0, n ? static_cast<double>(m[1]) : 0.0, n ? static_cast<double>(m[2]) : 0.0,
-        n ? static_cast<double>(m[3]) : 0.0, nb, nb ? static_cast<double>(b[12]) : 0.0, nb ? static_cast<double>(b[13]) : 0.0, nb ? static_cast<double>(b[14]) : 0.0,
-        nb ? static_cast<double>(b[15]) : 0.0);
+               p.fromEyesLast,
+               p.withHeadLast,
+               p.cloneLast,
+               n,
+               n ? static_cast<double>(m[0]) : 0.0,
+               n ? static_cast<double>(m[1]) : 0.0,
+               n ? static_cast<double>(m[2]) : 0.0,
+               n ? static_cast<double>(m[3]) : 0.0,
+               nb,
+               nb ? static_cast<double>(b[12]) : 0.0,
+               nb ? static_cast<double>(b[13]) : 0.0,
+               nb ? static_cast<double>(b[14]) : 0.0,
+               nb ? static_cast<double>(b[15]) : 0.0);
 }
 
 // vr_player_plates_model_check's tally (its `end` prints and clears it).
@@ -795,24 +894,29 @@ testkit::Tally platesModelTally;
 void platesModelCheck_f()
 {
     testkit::Tally& c = platesModelTally;
-    if(Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "end"))
+    if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "end"))
     {
         c.verdict("ppmodel");
         c.reset();
         return;
     }
     // The settled plates drawn, as the armour made for the body drawn ("<body>#armor"), the body the build's own.
-    const view::ViewEntity& body = entities().body;
-    const view::ViewEntity& plate = entities().plate[0];
-    const char* bodyName = body.visible && body.ent.model ? body.ent.model->name : "-";
-    const char* plateName = plate.visible && plate.ent.model ? plate.ent.model->name : "-";
-    const int build = avatar::bodyBuild();
-    char want[MAX_QPATH];
+    const view::ViewEntity& body      = entities().body;
+    const view::ViewEntity& plate     = entities().plate[0];
+    const char*             bodyName  = body.visible && body.ent.model ? body.ent.model->name : "-";
+    const char*             plateName = plate.visible && plate.ent.model ? plate.ent.model->name : "-";
+    const int               build     = avatar::bodyBuild();
+    char                    want[MAX_QPATH];
     q_snprintf(want, sizeof(want), "%s#armor", bodyName);
-    const bool bodyOk = !ZA_STRCMP(bodyName, bodyModelName(build, drawnBare()));
+    const bool bodyOk  = !ZA_STRCMP(bodyName, bodyModelName(build, drawnBare()));
     const bool plateOk = plate.ent.model && plate.ent.model->type == mod_alias && !ZA_STRCMP(plateName, want);
-    const bool ok = c.check(bodyOk && plateOk && ownPlates().entityPieces[0] != 0);
-    Con_Printf("ppmodel: %s build %d, body %s, plates %s (pieces %d)\n", ok ? "ok" : "FAIL", build, bodyName, plateName, ownPlates().entityPieces[0]);
+    const bool ok      = c.check(bodyOk && plateOk && ownPlates().entityPieces[0] != 0);
+    Con_Printf("ppmodel: %s build %d, body %s, plates %s (pieces %d)\n",
+               ok ? "ok" : "FAIL",
+               build,
+               bodyName,
+               plateName,
+               ownPlates().entityPieces[0]);
 }
 
 namespace
@@ -823,16 +927,16 @@ namespace
 struct LitNote
 {
     glm::vec3 color{0.f};
-    int frame{-1};
+    int       frame{-1};
 };
 constexpr za::SizeT litSlots = sizeof(view_detail::Entities) / sizeof(ViewEntity);
-LitNote litNotes[litSlots]; // seat-shared: a debug read of the last frame drawn
+LitNote             litNotes[litSlots]; // seat-shared: a debug read of the last frame drawn
 
 [[nodiscard]] za::SizeT litSlot(const entity_t* e)
 {
-    const ViewEntity* ve = find(e);
-    const auto* first = reinterpret_cast<const ViewEntity*>(&entities());
-    if(!ve || ve < first || ve >= first + litSlots)
+    const ViewEntity* ve    = find(e);
+    const auto*       first = reinterpret_cast<const ViewEntity*>(&entities());
+    if (!ve || ve < first || ve >= first + litSlots)
     {
         return litSlots;
     }
@@ -843,12 +947,12 @@ LitNote litNotes[litSlots]; // seat-shared: a debug read of the last frame drawn
 // 32 colours).
 [[nodiscard]] bool hasFullbrights(const entity_t& e)
 {
-    if(!e.model || e.model->type != mod_alias)
+    if (!e.model || e.model->type != mod_alias)
     {
         return false;
     }
-    const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e.model));
-    const int skin = za::clamp(e.skinnum, 0, za::max(hdr->numskins - 1, 0));
+    const auto* hdr  = static_cast<const aliashdr_t*>(Mod_Extradata(e.model));
+    const int   skin = za::clamp(e.skinnum, 0, za::max(hdr->numskins - 1, 0));
     return hdr->fbtextures[skin][0] != nullptr;
 }
 
@@ -857,7 +961,7 @@ LitNote litNotes[litSlots]; // seat-shared: a debug read of the last frame drawn
 void noteLit(const entity_t* e, const float lightcolor[3])
 {
     const za::SizeT slot = litSlot(e);
-    if(slot < litSlots)
+    if (slot < litSlots)
     {
         litNotes[slot] = LitNote{glm::vec3{lightcolor[0], lightcolor[1], lightcolor[2]}, host_framecount};
     }
@@ -872,7 +976,7 @@ void bodyLightCheck_f()
 {
     testkit::Tally tally;
     const LitNote& body = litNotes[litSlot(&entities().body.ent)];
-    if(!entities().body.visible || body.frame < host_framecount - 2)
+    if (!entities().body.visible || body.frame < host_framecount - 2)
     {
         Con_Printf("BODYLIGHT FAIL the body not drawn\n");
         tally.check(false);
@@ -882,37 +986,49 @@ void bodyLightCheck_f()
     const float bodySum = body.color.x + body.color.y + body.color.z;
     Con_Printf("BODYLIGHT body %.3f %.3f %.3f\n", body.color.x, body.color.y, body.color.z);
     constexpr float tolerance = 1.25f;
-    int parts = 0;
-    const auto part = [&](const ViewEntity& ve, const char* what) {
+    int             parts     = 0;
+    const auto      part      = [&](const ViewEntity& ve, const char* what)
+    {
         const LitNote& n = litNotes[litSlot(&ve.ent)];
-        if(!ve.visible || !ve.ent.model || n.frame < host_framecount - 2)
+        if (!ve.visible || !ve.ent.model || n.frame < host_framecount - 2)
         {
-            if(ve.visible && ve.ent.model)
+            if (ve.visible && ve.ent.model)
             {
-                Con_Printf("BODYLIGHT %s (%s): not drawn lately (frame %d, now %d)\n", what, ve.ent.model->name, n.frame, host_framecount);
+                Con_Printf("BODYLIGHT %s (%s): not drawn lately (frame %d, now %d)\n",
+                           what,
+                           ve.ent.model->name,
+                           n.frame,
+                           host_framecount);
             }
             return;
         }
         parts++;
         const float sum = n.color.x + n.color.y + n.color.z;
-        const bool fb = hasFullbrights(ve.ent);
-        const bool ok = sum <= bodySum * tolerance + 0.02f && !fb;
-        Con_Printf("BODYLIGHT %s %s (%s): %.3f %.3f %.3f, %.2fx the body's%s\n", ok ? "PASS" : "FAIL", what, ve.ent.model->name,
-            n.color.x, n.color.y, n.color.z, bodySum > 0.f ? sum / bodySum : 0.f, fb ? ", fullbright texels" : "");
+        const bool  fb  = hasFullbrights(ve.ent);
+        const bool  ok  = sum <= bodySum * tolerance + 0.02f && !fb;
+        Con_Printf("BODYLIGHT %s %s (%s): %.3f %.3f %.3f, %.2fx the body's%s\n",
+                   ok ? "PASS" : "FAIL",
+                   what,
+                   ve.ent.model->name,
+                   n.color.x,
+                   n.color.y,
+                   n.color.z,
+                   bodySum > 0.f ? sum / bodySum : 0.f,
+                   fb ? ", fullbright texels" : "");
         tally.check(ok);
     };
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
         part(entities().pauldron[side], "pauldron");
         part(entities().pauldronArm[side], "pauldron lames");
     }
     part(entities().pouch, "grenade pouch");
     part(entities().ammoPouch, "ammo pouch");
-    for(const ViewEntity& item : entities().ammoPouchItem)
+    for (const ViewEntity& item : entities().ammoPouchItem)
     {
         part(item, "ammo pouch round");
     }
-    for(const ViewEntity& h : entities().holster)
+    for (const ViewEntity& h : entities().holster)
     {
         part(h, "holstered weapon");
     }
@@ -923,35 +1039,47 @@ void bodyLightCheck_f()
 
 int platesState(int what)
 {
-    const PlayerPlates& p = ownPlates();
-    int coming = 0, going = 0;
-    const PlateMorph* newest = nullptr;
-    for(const PlateMorph& m : p.morphs)
+    const PlayerPlates& p      = ownPlates();
+    int                 coming = 0, going = 0;
+    const PlateMorph*   newest = nullptr;
+    for (const PlateMorph& m : p.morphs)
     {
         coming |= m.in ? m.pieces : 0;
         going |= m.in ? 0 : m.pieces;
         newest = m.in && m.pieces && (!newest || m.start > newest->start) ? &m : newest;
     }
-    int slots = 0;
-    const int* bone = nullptr;
+    int        slots = 0;
+    const int* bone  = nullptr;
     const int* piece = nullptr;
-    switch(what)
+    switch (what)
     {
-        case 10: return p.entityPieces[0];
-        case 11: return coming;
-        case 12: return going;
+        case 10:
+            return p.entityPieces[0];
+        case 11:
+            return coming;
+        case 12:
+            return going;
         case 13:
         {
             const float time = vr_player_plates_morph_time.value;
-            return newest && time > 0.f ? static_cast<int>((vr_gametime - newest->start) / static_cast<double>(time) * 1000.0) : 0;
+            return newest && time > 0.f
+                       ? static_cast<int>((vr_gametime - newest->start) / static_cast<double>(time) * 1000.0)
+                       : 0;
         }
-        case 14: return p.begun;
-        case 15: return p.fromEyesLast;
-        case 16: return p.withHeadLast;
-        case 17: return agarmor::playerSlots(entities().body.ent.model, slots, bone, piece) ? slots : 0;
-        case 18: return p.type;
-        case 19: return p.cloneLast;
-        default: return -1;
+        case 14:
+            return p.begun;
+        case 15:
+            return p.fromEyesLast;
+        case 16:
+            return p.withHeadLast;
+        case 17:
+            return agarmor::playerSlots(entities().body.ent.model, slots, bone, piece) ? slots : 0;
+        case 18:
+            return p.type;
+        case 19:
+            return p.cloneLast;
+        default:
+            return -1;
     }
 }
 

@@ -50,8 +50,14 @@ void integrateFinished();
 // The bakes' version (their disk folder's: the warm-up's done list is kept per version).
 [[nodiscard]] int bakeVersion();
 
-[[nodiscard]] int warmBake(const char* name, int numverts, int numposes, const unsigned char* verts, const int* tris,
-    int numtris, const float* scale, const float* origin);
+[[nodiscard]] int warmBake(
+    const char*          name,
+    int                  numverts,
+    int                  numposes,
+    const unsigned char* verts,
+    const int*           tris,
+    int                  numtris,
+    const float*         scale,
+    const float*         origin);
 
 } // namespace qvr::ao
-

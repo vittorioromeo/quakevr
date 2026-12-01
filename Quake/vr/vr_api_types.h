@@ -39,17 +39,17 @@ struct entity_s; // (render.h)
 // QVR (includes12): the engine types it names, forward (pointers and the like only): not progs.h, world.h, q_sound.h,
 // modelgen.h, wad.h, zone.h, sys.h, pr_comp.h (a user that needs one includes it). The anonymous ones are tagged with
 // their typedef's name (C++ names unchanged).
-typedef struct edict_s edict_t;
-typedef struct trace_t trace_t;
-typedef struct qpic_t qpic_t;
-typedef struct sfx_s sfx_t;
-typedef struct channel_t channel_t;
+typedef struct edict_s               edict_t;
+typedef struct trace_t               trace_t;
+typedef struct qpic_t                qpic_t;
+typedef struct sfx_s                 sfx_t;
+typedef struct channel_t             channel_t;
 typedef struct portable_samplepair_t portable_samplepair_t;
-typedef struct stvert_t stvert_t;
-typedef struct dtriangle_s dtriangle_t;
-typedef struct trivertx_t trivertx_t;
-typedef struct cache_user_s cache_user_t;
-typedef int func_t;			// pr_comp.h
-typedef int64_t qfileofs_t; // sys.h
+typedef struct stvert_t              stvert_t;
+typedef struct dtriangle_s           dtriangle_t;
+typedef struct trivertx_t            trivertx_t;
+typedef struct cache_user_s          cache_user_t;
+typedef int                          func_t;     // pr_comp.h
+typedef int64_t                      qfileofs_t; // sys.h
 
 #endif // QVR_VR_API_TYPES_H

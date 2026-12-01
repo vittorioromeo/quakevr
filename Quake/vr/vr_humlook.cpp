@@ -59,9 +59,23 @@ namespace qvr::humlook
 namespace
 {
 // The table's names: the rows (QC VR_AM_* order) and the categories (QC VR_HUM_CAT_*; 0 none).
-constexpr const char* kindNames[] = {"grunt", "enforcer", "knight", "dknight"};
+constexpr const char* kindNames[]     = {"grunt", "enforcer", "knight", "dknight"};
 constexpr const char* categoryNames[] = {
-    "none", "explosive", "energy", "flame", "poison", "shells", "nails", "melee", "own", "9", "10", "11", "12", "13", "14",
+    "none",
+    "explosive",
+    "energy",
+    "flame",
+    "poison",
+    "shells",
+    "nails",
+    "melee",
+    "own",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
     "elite", // (catElite: an elite's clothes, whatever it holds; vr_humlook.hpp eliteBit)
 };
 static_assert(countof(categoryNames) == maxCategories && catElite == maxCategories - 1);
@@ -77,7 +91,7 @@ struct Table
 {
     Spec specs[maxKinds][maxCategories][2];
     bool loaded{false};
-    int rows{0};
+    int  rows{0};
 };
 // seat-shared: the looks' table, loaded once
 Table table;
@@ -87,10 +101,10 @@ struct MaskSet
     unsigned char rows[numKeys][16]{}; // each key's palette rows' classes (ClassNone, ClassClothes, ClassPack)
     // Flesh: its rows (never dyed by any class), and a texel of a dyed row left as it is where at least `nearShare` of
     // the texels within `nearRadius` are flesh (the highlights of arms and faces share the uniforms' tans: a grunt's).
-    bool flesh[16]{};
+    bool  flesh[16]{};
     float nearShare{0.35f};
-    int nearRadius{2};
-    bool loaded{false};
+    int   nearRadius{2};
+    bool  loaded{false};
 };
 
 // The flesh round each texel (Skin::nearFlesh): its texels within the radius on the flesh's rows, over their count.
@@ -99,31 +113,33 @@ void markNearFlesh(Skin& s, const MaskSet& m)
     const int w = s.w, h = s.h, r = za::clamp(m.nearRadius, 0, 8);
     s.nearFlesh.clear();
     s.nearFlesh.resize(static_cast<za::SizeT>(w * h), 0);
-    if(m.nearShare <= 0.f || m.nearShare > 1.f)
+    if (m.nearShare <= 0.f || m.nearShare > 1.f)
     {
         return;
     }
     // (a summed-area table of the flesh texels: each window counted in four reads)
     za::Vector<int> sum;
     sum.resize(static_cast<za::SizeT>((w + 1) * (h + 1)), 0);
-    for(int y = 0; y < h; y++)
+    for (int y = 0; y < h; y++)
     {
-        for(int x = 0; x < w; x++)
+        for (int x = 0; x < w; x++)
         {
             const int f = m.flesh[s.texels[static_cast<za::SizeT>(y * w + x)] >> 4] ? 1 : 0;
             sum[static_cast<za::SizeT>((y + 1) * (w + 1) + x + 1)] = f + sum[static_cast<za::SizeT>(y * (w + 1) + x + 1)] +
-                sum[static_cast<za::SizeT>((y + 1) * (w + 1) + x)] - sum[static_cast<za::SizeT>(y * (w + 1) + x)];
+                                                                     sum[static_cast<za::SizeT>((y + 1) * (w + 1) + x)] -
+                                                                     sum[static_cast<za::SizeT>(y * (w + 1) + x)];
         }
     }
-    for(int y = 0; y < h; y++)
+    for (int y = 0; y < h; y++)
     {
-        for(int x = 0; x < w; x++)
+        for (int x = 0; x < w; x++)
         {
-            const int x0 = za::max(x - r, 0), x1 = za::min(x + r + 1, w), y0 = za::max(y - r, 0), y1 = za::min(y + r + 1, h);
+            const int x0 = za::max(x - r, 0), x1 = za::min(x + r + 1, w), y0 = za::max(y - r, 0),
+                      y1 = za::min(y + r + 1, h);
             const int n = sum[static_cast<za::SizeT>(y1 * (w + 1) + x1)] - sum[static_cast<za::SizeT>(y0 * (w + 1) + x1)] -
-                sum[static_cast<za::SizeT>(y1 * (w + 1) + x0)] + sum[static_cast<za::SizeT>(y0 * (w + 1) + x0)];
-            s.nearFlesh[static_cast<za::SizeT>(y * w + x)] =
-                static_cast<float>(n) >= m.nearShare * static_cast<float>((x1 - x0) * (y1 - y0)) ? 1 : 0;
+                          sum[static_cast<za::SizeT>(y1 * (w + 1) + x0)] + sum[static_cast<za::SizeT>(y0 * (w + 1) + x0)];
+            s.nearFlesh[static_cast<za::SizeT>(
+                y * w + x)] = static_cast<float>(n) >= m.nearShare * static_cast<float>((x1 - x0) * (y1 - y0)) ? 1 : 0;
         }
     }
 }
@@ -140,8 +156,9 @@ int bufferUsed = 0;
 char pathText[MAX_OSPATH];
 
 // seat-shared: the server's, per entity
-za::Vector<unsigned short> sent;  // the server's: per entity, what the clients were last told
-za::Vector<int> sentKept, sentVisit; // seat-shared: the server's (serverFrame: the entities last told other than 0; those it visits)
+za::Vector<unsigned short> sent; // the server's: per entity, what the clients were last told
+za::Vector<int>            sentKept,
+    sentVisit; // seat-shared: the server's (serverFrame: the entities last told other than 0; those it visits)
 // seat-shared: the looks drawn, by entity: the client world's effects (phase 7)
 za::Vector<unsigned short> looks; // the client's: per entity, its look from the server
 // seat-shared: with looks (phase 7)
@@ -157,7 +174,7 @@ za::Vector<DrawnMarker> drawnMarkers; // seat-shared: per entity, the world's li
 // The client's: per entity, when its look's deadBit arrived (client time; its elite effects fade from then: eliteFade).
 struct Death
 {
-    bool dead{false};
+    bool   dead{false};
     double at{0.0}; // (cl.time it arrived; a large negative: dead on arrival, faded already)
 };
 za::Vector<Death> deaths; // seat-shared: per entity (as looks)
@@ -165,54 +182,54 @@ za::Vector<Death> deaths; // seat-shared: per entity (as looks)
 // vr_humlook_fadetest's state (the client frame steps it: testFrame).
 struct FadeTest
 {
-    int step{0};          // 0 idle, 1 waiting for three elites, 2 settling, 3 killed: sampling, 4 done
-    int elites[3]{};      // the bodies: [0] killed, [1] overkilled, [2] left alive
-    double t0{0.0};       // the client time of the step's start
-    double killedAt{0.0}; // the client time the two were killed
-    float full{0.f};      // a living elite's marker (its glow's brightest channel; pulse off)
-    float last[2]{};      // the two dead ones' last sample
-    float maxStep[2]{};   // ... the largest drop in one frame
-    float atHalf[2]{-1.f, -1.f}; // ... the sample nearest half the fade
-    double zeroAt[2]{-1.0, -1.0}; // ... the client time it first read 0 (after the kill)
-    bool rose[2]{};       // ... it rose again at some frame
-    bool aliveSteady{true}; // the living one at full throughout
-    int frames{0};
-    int plates{0}, platesLit{0}; // the killed one's plate entities, lit after its fade
-    float prevRows[2][4][4]{}; // the killed one's and the living one's dye rows, the frame before
+    int            step{0};               // 0 idle, 1 waiting for three elites, 2 settling, 3 killed: sampling, 4 done
+    int            elites[3]{};           // the bodies: [0] killed, [1] overkilled, [2] left alive
+    double         t0{0.0};               // the client time of the step's start
+    double         killedAt{0.0};         // the client time the two were killed
+    float          full{0.f};             // a living elite's marker (its glow's brightest channel; pulse off)
+    float          last[2]{};             // the two dead ones' last sample
+    float          maxStep[2]{};          // ... the largest drop in one frame
+    float          atHalf[2]{-1.f, -1.f}; // ... the sample nearest half the fade
+    double         zeroAt[2]{-1.0, -1.0}; // ... the client time it first read 0 (after the kill)
+    bool           rose[2]{};             // ... it rose again at some frame
+    bool           aliveSteady{true};     // the living one at full throughout
+    int            frames{0};
+    int            plates{0}, platesLit{0}; // the killed one's plate entities, lit after its fade
+    float          prevRows[2][4][4]{};     // the killed one's and the living one's dye rows, the frame before
     testkit::Tally tally;
 };
 FadeTest fadeTest; // seat-shared: one console test at a time, on the host's client
 
 [[nodiscard]] int nameIndex(const char* name, const char* const* names, int n)
 {
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
-        if(!q_strcasecmp(name, names[i]))
+        if (!q_strcasecmp(name, names[i]))
         {
             return i;
         }
     }
-    char* end = nullptr;
-    const long v = strtol(name, &end, 10); // (a number: a row or category the names don't have yet)
+    char*      end = nullptr;
+    const long v   = strtol(name, &end, 10); // (a number: a row or category the names don't have yet)
     return end && end != name && *end == '\0' ? static_cast<int>(v) : -1;
 }
 
 // The next line of `text` (cut there, its comment gone), or nullptr at the end.
 [[nodiscard]] char* nextLine(char*& text)
 {
-    if(!text || !*text)
+    if (!text || !*text)
     {
         return nullptr;
     }
     char* line = text;
     char* next = ZA_STRCHR(line, '\n');
-    if(next)
+    if (next)
     {
         *next++ = '\0';
     }
-    text = next;
+    text       = next;
     char* hash = ZA_STRCHR(line, '#');
-    if(hash)
+    if (hash)
     {
         *hash = '\0';
     }
@@ -221,44 +238,44 @@ FadeTest fadeTest; // seat-shared: one console test at a time, on the host's cli
 
 void loadTable()
 {
-    table = Table{};
+    table        = Table{};
     table.loaded = true;
-    char* data = reinterpret_cast<char*>(COM_LoadMallocFile(tableName(), nullptr));
-    if(!data)
+    char* data   = reinterpret_cast<char*>(COM_LoadMallocFile(tableName(), nullptr));
+    if (!data)
     {
         Con_DPrintf("humlook: no %s (no recolours)\n", tableName());
         return;
     }
     char* cursor = data;
-    int lineNo = 0;
-    while(char* line = nextLine(cursor))
+    int   lineNo = 0;
+    while (char* line = nextLine(cursor))
     {
         lineNo++;
-        char kind[32], cat[32], part[32];
+        char  kind[32], cat[32], part[32];
         float v[6];
-        const int got = sscanf(line, "%31s %31s %31s %f %f %f %f %f %f", kind, cat, part, &v[0], &v[1], &v[2], &v[3],
-            &v[4], &v[5]);
-        if(got <= 0)
+        const int
+            got = sscanf(line, "%31s %31s %31s %f %f %f %f %f %f", kind, cat, part, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]);
+        if (got <= 0)
         {
             continue;
         }
         const int k = nameIndex(kind, kindNames, static_cast<int>(countof(kindNames)));
         const int c = nameIndex(cat, categoryNames, static_cast<int>(countof(categoryNames)));
         const int p = nameIndex(part, partNames, static_cast<int>(countof(partNames)));
-        if(got != 9 || k < 0 || k >= maxKinds || c <= 0 || c >= maxCategories || p < 0 || p > 1)
+        if (got != 9 || k < 0 || k >= maxKinds || c <= 0 || c >= maxCategories || p < 0 || p > 1)
         {
             Con_Warning("%s:%d: not a row (<type> <category> <part> r g b strength light tint)\n", tableName(), lineNo);
             continue;
         }
         Spec& s = table.specs[k][c][p];
-        s.set = true;
-        for(int i = 0; i < 3; i++)
+        s.set   = true;
+        for (int i = 0; i < 3; i++)
         {
             s.rgb[i] = za::clamp(v[i], 0.f, 1.f);
         }
         s.strength = za::clamp(v[3], 0.f, 1.f);
-        s.light = za::clamp(v[4], 0.f, 4.f);
-        s.tint = za::clamp(v[5], 0.f, 1.f);
+        s.light    = za::clamp(v[4], 0.f, 4.f);
+        s.tint     = za::clamp(v[5], 0.f, 1.f);
         table.rows++;
     }
     free(data);
@@ -268,25 +285,25 @@ void loadTable()
 // "a-b" or "a": texel ranges into `paint` as `klass`.
 void readRanges(const char* text, Skin& s, unsigned char klass)
 {
-    const int n = s.w * s.h;
+    const int   n = s.w * s.h;
     const char* p = text;
-    while(*p)
+    while (*p)
     {
-        char* end = nullptr;
-        const long a = strtol(p, &end, 10);
-        if(end == p)
+        char*      end = nullptr;
+        const long a   = strtol(p, &end, 10);
+        if (end == p)
         {
             p++;
             continue;
         }
         long b = a;
-        p = end;
-        if(*p == '-')
+        p      = end;
+        if (*p == '-')
         {
             b = strtol(p + 1, &end, 10);
             p = end;
         }
-        for(long t = za::max(a, 0L); t <= b && t < n; t++)
+        for (long t = za::max(a, 0L); t <= b && t < n; t++)
         {
             s.paint[static_cast<za::SizeT>(t)] = klass;
         }
@@ -295,9 +312,9 @@ void readRanges(const char* text, Skin& s, unsigned char klass)
 
 [[nodiscard]] Skin* findSkin(const char* model, int skin, int key)
 {
-    for(Skin& s : skins)
+    for (Skin& s : skins)
     {
-        if(s.skin == skin && s.key == key && !q_strcasecmp(s.model.cStr(), model))
+        if (s.skin == skin && s.key == key && !q_strcasecmp(s.model.cStr(), model))
         {
             return &s;
         }
@@ -308,63 +325,65 @@ void readRanges(const char* text, Skin& s, unsigned char klass)
 [[nodiscard]] Skin& addSkin(const char* model, int skin, int key)
 {
     Skin* s = findSkin(model, skin, key);
-    if(s)
+    if (s)
     {
         return *s;
     }
     skins.pushBack(Skin{});
     Skin& made = skins.back();
     made.model = za::String{model};
-    made.skin = skin;
-    made.key = key;
+    made.skin  = skin;
+    made.key   = key;
     return made;
 }
 
 void loadMasks()
 {
-    maskSet = MaskSet{};
-    maskSet.loaded = true;
+    maskSet          = MaskSet{};
+    maskSet.loaded   = true;
     maskSet.flesh[7] = true; // (Quake's peach row; a `flesh` line says otherwise)
-    bool fleshRead = false;
+    bool fleshRead   = false;
     skins.clear();
     bufferUsed = 0;
     char* data = reinterpret_cast<char*>(COM_LoadMallocFile(masksName(), nullptr));
-    if(!data)
+    if (!data)
     {
         Con_DPrintf("humlook: no %s (no masks: nothing recoloured)\n", masksName());
         return;
     }
     char* cursor = data;
-    int lineNo = 0;
-    while(char* line = nextLine(cursor))
+    int   lineNo = 0;
+    while (char* line = nextLine(cursor))
     {
         lineNo++;
-        char what[16], a[MAX_QPATH], b[32] = "", c[32], d[32];
-        int used = 0;
-        const int got = sscanf(line, "%15s %63s %31s%n", what, a, b, &used);
-        if(got < 2 || (got < 3 && q_strcasecmp(what, "flesh")))
+        char      what[16], a[MAX_QPATH], b[32] = "", c[32], d[32];
+        int       used = 0;
+        const int got  = sscanf(line, "%15s %63s %31s%n", what, a, b, &used);
+        if (got < 2 || (got < 3 && q_strcasecmp(what, "flesh")))
         {
             continue;
         }
-        if(!q_strcasecmp(what, "rows")) // rows <key> <class> <row>...: a key's palette rows of that class
+        if (!q_strcasecmp(what, "rows")) // rows <key> <class> <row>...: a key's palette rows of that class
         {
-            const int key = nameIndex(a, keyNames, numKeys);
+            const int key   = nameIndex(a, keyNames, numKeys);
             const int klass = nameIndex(b, classNames, 3);
-            if(key < 0 || key >= numKeys || klass < 0)
+            if (key < 0 || key >= numKeys || klass < 0)
             {
-                Con_Warning("%s:%d: rows <grunt|enforcer|knight|dknight|pack> <none|clothes|pack> <row>...\n", masksName(), lineNo);
+                Con_Warning("%s:%d: rows <grunt|enforcer|knight|dknight|pack> <none|clothes|pack> <row>...\n",
+                            masksName(),
+                            lineNo);
                 continue;
             }
-            for(const char* p = line + used; *p;)
+            for (const char* p = line + used; *p;)
             {
-                char* end = nullptr;
-                const long r = strtol(p, &end, 10);
-                if(end == p)
+                char*      end = nullptr;
+                const long r   = strtol(p, &end, 10);
+                if (end == p)
                 {
                     break;
                 }
                 p = end;
-                if(r >= 0 && r < 16)
+                if (r >= 0 && r < 16)
                 {
                     maskSet.rows[key][r] = static_cast<unsigned char>(klass);
                 }
@@ -373,31 +392,31 @@ void loadMasks()
         }
         // skinrows <model> <skin> <key> <class> <row>... / paint <model> <skin> <key> <w> <h> <class> <ranges>...
         int used2 = 0;
-        if(!q_strcasecmp(what, "skinrows") && sscanf(line + used, "%31s %31s%n", c, d, &used2) == 2)
+        if (!q_strcasecmp(what, "skinrows") && sscanf(line + used, "%31s %31s%n", c, d, &used2) == 2)
         {
-            const int key = nameIndex(c, keyNames, numKeys);
+            const int key   = nameIndex(c, keyNames, numKeys);
             const int klass = nameIndex(d, classNames, 3);
-            if(key < 0 || key >= numKeys || klass < 0)
+            if (key < 0 || key >= numKeys || klass < 0)
             {
                 Con_Warning("%s:%d: skinrows <model> <skin> <key> <class> <row>...\n", masksName(), lineNo);
                 continue;
             }
             Skin& s = addSkin(a, atoi(b), key);
-            if(!s.ownRows)
+            if (!s.ownRows)
             {
                 s.ownRows = true;
                 ZA_MEMSET(s.rows, 0, sizeof(s.rows));
             }
-            for(const char* p = line + used + used2; *p;)
+            for (const char* p = line + used + used2; *p;)
             {
-                char* end = nullptr;
-                const long r = strtol(p, &end, 10);
-                if(end == p)
+                char*      end = nullptr;
+                const long r   = strtol(p, &end, 10);
+                if (end == p)
                 {
                     break;
                 }
                 p = end;
-                if(r >= 0 && r < 16)
+                if (r >= 0 && r < 16)
                 {
                     s.rows[r] = static_cast<unsigned char>(klass);
                 }
@@ -405,18 +424,20 @@ void loadMasks()
             continue;
         }
         char klassName[32];
-        int w = 0, h = 0;
-        if(!q_strcasecmp(what, "paint") && sscanf(line + used, "%31s %d %d %31s%n", c, &w, &h, klassName, &used2) == 4)
+        int  w = 0, h = 0;
+        if (!q_strcasecmp(what, "paint") && sscanf(line + used, "%31s %d %d %31s%n", c, &w, &h, klassName, &used2) == 4)
         {
-            const int key = nameIndex(c, keyNames, numKeys);
+            const int key   = nameIndex(c, keyNames, numKeys);
             const int klass = nameIndex(klassName, classNames, 4);
-            if(key < 0 || key >= numKeys || klass <= 0 || w <= 0 || h <= 0 || w * h > bufferWords * 8)
+            if (key < 0 || key >= numKeys || klass <= 0 || w <= 0 || h <= 0 || w * h > bufferWords * 8)
             {
-                Con_Warning("%s:%d: paint <model> <skin> <key> <w> <h> <clothes|pack|never> <texel ranges>...\n", masksName(), lineNo);
+                Con_Warning("%s:%d: paint <model> <skin> <key> <w> <h> <clothes|pack|never> <texel ranges>...\n",
+                            masksName(),
+                            lineNo);
                 continue;
             }
             Skin& s = addSkin(a, atoi(b), key);
-            if(s.paint.empty() || s.w != w || s.h != h)
+            if (s.paint.empty() || s.w != w || s.h != h)
             {
                 s.w = w;
                 s.h = h;
@@ -426,29 +447,29 @@ void loadMasks()
             readRanges(line + used + used2, s, static_cast<unsigned char>(klass));
             continue;
         }
-        if(!q_strcasecmp(what, "flesh")) // flesh <row>...: the flesh's rows
+        if (!q_strcasecmp(what, "flesh")) // flesh <row>...: the flesh's rows
         {
-            if(!fleshRead)
+            if (!fleshRead)
             {
                 ZA_MEMSET(maskSet.flesh, 0, sizeof(maskSet.flesh));
                 fleshRead = true;
             }
-            for(const char* p = line + ZA_STRLEN(what) + 1; *p;)
+            for (const char* p = line + ZA_STRLEN(what) + 1; *p;)
             {
-                char* end = nullptr;
-                const long r = strtol(p, &end, 10);
-                if(end == p)
+                char*      end = nullptr;
+                const long r   = strtol(p, &end, 10);
+                if (end == p)
                 {
                     break;
                 }
-                p = end;
+                p                                                    = end;
                 maskSet.flesh[za::clamp(static_cast<int>(r), 0, 15)] = true;
             }
             continue;
         }
-        if(!q_strcasecmp(what, "fleshnear")) // fleshnear <share> <radius>
+        if (!q_strcasecmp(what, "fleshnear")) // fleshnear <share> <radius>
         {
-            maskSet.nearShare = static_cast<float>(atof(a));
+            maskSet.nearShare  = static_cast<float>(atof(a));
             maskSet.nearRadius = atoi(b);
             continue;
         }
@@ -460,11 +481,11 @@ void loadMasks()
 
 void ensureLoaded()
 {
-    if(!table.loaded)
+    if (!table.loaded)
     {
         loadTable();
     }
-    if(!maskSet.loaded)
+    if (!maskSet.loaded)
     {
         loadMasks();
     }
@@ -473,42 +494,47 @@ void ensureLoaded()
 // The skin's 8-bit texels from its model's file (an MDL: the skins' block; a group's first picture), or false.
 [[nodiscard]] bool readTexels(Skin& s)
 {
-    s.read = true;
-    int size = 0;
+    s.read     = true;
+    int   size = 0;
     byte* data = COM_LoadMallocFile(s.model.cStr(), nullptr);
-    size = data ? com_filesize : 0;
-    if(!data)
+    size       = data ? com_filesize : 0;
+    if (!data)
     {
         return false;
     }
     bool ok = false;
-    if(size >= 84 && !ZA_MEMCMP(data, "IDPO", 4))
+    if (size >= 84 && !ZA_MEMCMP(data, "IDPO", 4))
     {
         const int numskins = LittleLong(*reinterpret_cast<const int*>(data + 48));
-        const int w = LittleLong(*reinterpret_cast<const int*>(data + 52));
-        const int h = LittleLong(*reinterpret_cast<const int*>(data + 56));
-        int p = 84;
-        const int want = za::clamp(s.skin, 0, za::max(numskins - 1, 0));
-        for(int i = 0; i < numskins && w > 0 && h > 0 && w * h <= bufferWords * 8; i++)
+        const int w        = LittleLong(*reinterpret_cast<const int*>(data + 52));
+        const int h        = LittleLong(*reinterpret_cast<const int*>(data + 56));
+        int       p        = 84;
+        const int want     = za::clamp(s.skin, 0, za::max(numskins - 1, 0));
+        for (int i = 0; i < numskins && w > 0 && h > 0 && w * h <= bufferWords * 8; i++)
         {
-            if(p + 4 > size)
+            if (p + 4 > size)
             {
                 break;
             }
             const int type = LittleLong(*reinterpret_cast<const int*>(data + p));
             p += 4;
             int pics = 1;
-            if(type != 0)
+            if (type != 0)
             {
                 pics = p + 4 <= size ? LittleLong(*reinterpret_cast<const int*>(data + p)) : 0;
                 p += 4 + 4 * za::max(pics, 0);
             }
-            if(i == want && pics > 0 && p + w * h <= size)
+            if (i == want && pics > 0 && p + w * h <= size)
             {
-                if(!s.paint.empty() && (s.w != w || s.h != h))
+                if (!s.paint.empty() && (s.w != w || s.h != h))
                 {
-                    Con_Warning("humlook: %s skin %d is %dx%d, its painted mask %dx%d (dropped)\n", s.model.cStr(), s.skin, w,
-                        h, s.w, s.h);
+                    Con_Warning("humlook: %s skin %d is %dx%d, its painted mask %dx%d (dropped)\n",
+                                s.model.cStr(),
+                                s.skin,
+                                w,
+                                h,
+                                s.w,
+                                s.h);
                     s.paint.clear();
                 }
                 s.w = w;
@@ -516,7 +542,7 @@ void ensureLoaded()
                 s.texels.clear();
                 s.texels.resize(static_cast<za::SizeT>(w * h), 0);
                 ZA_MEMCPY(s.texels.data(), data + p, static_cast<za::SizeT>(w * h));
-                if(s.paint.empty())
+                if (s.paint.empty())
                 {
                     s.paint.resize(static_cast<za::SizeT>(w * h), 0);
                 }
@@ -528,28 +554,28 @@ void ensureLoaded()
         }
     }
     free(data);
-    if(!ok)
+    if (!ok)
     {
         Con_DPrintf("humlook: %s skin %d: no 8-bit skin (not recoloured)\n", s.model.cStr(), s.skin);
     }
     return ok;
 }
 
-// The mask's words: each texel's class (painted, else its palette row's), 2 bits each; the Texture Studio's brush cursor
-// 3 (the shader shows it yellow).
+// The mask's words: each texel's class (painted, else its palette row's), 2 bits each; the Texture Studio's brush
+// cursor 3 (the shader shows it yellow).
 void build(Skin& s, za::Vector<za::U32>& words)
 {
     const int n = s.w * s.h;
     words.clear();
     words.resize(static_cast<za::SizeT>((n + 15) / 16), 0u);
-    for(int t = 0; t < n; t++)
+    for (int t = 0; t < n; t++)
     {
         const unsigned klass = classAt(s, t);
         words[static_cast<za::SizeT>(t >> 4)] |= klass << ((t & 15) * 2);
     }
-    for(const int t : s.cursor)
+    for (const int t : s.cursor)
     {
-        if(t >= 0 && t < n)
+        if (t >= 0 && t < n)
         {
             words[static_cast<za::SizeT>(t >> 4)] |= 3u << ((t & 15) * 2);
         }
@@ -559,26 +585,29 @@ void build(Skin& s, za::Vector<za::U32>& words)
 // Its mask in the buffer (written again when changed): its first word, or -1.
 [[nodiscard]] int upload(Skin& s)
 {
-    if(!s.read)
+    if (!s.read)
     {
         (void)readTexels(s);
     }
-    if(s.texels.empty())
+    if (s.texels.empty())
     {
         return -1;
     }
     const int words = (s.w * s.h + 15) / 16;
-    if(!buffer)
+    if (!buffer)
     {
-        buffer = GL_CreateBuffer(GL_SHADER_STORAGE_BUFFER, GL_DYNAMIC_DRAW, "vr humlook masks",
-            sizeof(za::U32) * bufferWords, nullptr);
+        buffer = GL_CreateBuffer(GL_SHADER_STORAGE_BUFFER,
+                                 GL_DYNAMIC_DRAW,
+                                 "vr humlook masks",
+                                 sizeof(za::U32) * bufferWords,
+                                 nullptr);
     }
-    if(s.first < 0)
+    if (s.first < 0)
     {
-        if(bufferUsed + words > bufferWords) // (full: from the start again, the others written again when next drawn)
+        if (bufferUsed + words > bufferWords) // (full: from the start again, the others written again when next drawn)
         {
             bufferUsed = 0;
-            for(Skin& other : skins)
+            for (Skin& other : skins)
             {
                 other.first = -1;
             }
@@ -587,13 +616,15 @@ void build(Skin& s, za::Vector<za::U32>& words)
         bufferUsed += words;
         s.dirty = true;
     }
-    if(s.dirty)
+    if (s.dirty)
     {
         za::Vector<za::U32> bits;
         build(s, bits);
         GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, buffer);
-        GL_BufferSubDataFunc(GL_SHADER_STORAGE_BUFFER, static_cast<GLintptr>(s.first) * static_cast<GLintptr>(sizeof(za::U32)),
-            static_cast<GLsizeiptr>(words) * static_cast<GLsizeiptr>(sizeof(za::U32)), bits.data());
+        GL_BufferSubDataFunc(GL_SHADER_STORAGE_BUFFER,
+                             static_cast<GLintptr>(s.first) * static_cast<GLintptr>(sizeof(za::U32)),
+                             static_cast<GLsizeiptr>(words) * static_cast<GLsizeiptr>(sizeof(za::U32)),
+                             bits.data());
         s.dirty = false;
     }
     return s.first;
@@ -604,26 +635,26 @@ void build(Skin& s, za::Vector<za::U32>& words)
     return e->free ? 0 : za::clamp(static_cast<int>(progs::fieldFloat(e, ofs)), 0, 65535);
 }
 
-// Its look: its own (.vr_hum_look), or a worn backpack's, its wearer's body's with partPack (whenever the pack was made:
-// a refit, a deferred spawn). The server's VM current.
+// Its look: its own (.vr_hum_look), or a worn backpack's, its wearer's body's with partPack (whenever the pack was
+// made: a refit, a deferred spawn). The server's VM current.
 [[nodiscard]] unsigned short stateOf(edict_t* e)
 {
     const progs::FieldOffsets& f = progs::fields();
-    if(e->free || f.vr_hum_look < 0)
+    if (e->free || f.vr_hum_look < 0)
     {
         return 0;
     }
-    int look = ownLook(e, f.vr_hum_look) & ~deadBit;
+    int      look = ownLook(e, f.vr_hum_look) & ~deadBit;
     edict_t* body = e; // (whose life the dead bit tells: its own, a worn pack's wearer's)
-    if(look == 0 && f.vr_wp_wearer >= 0 && f.vr_wp_state >= 0 && progs::fieldFloat(e, f.vr_wp_state) > 0.f)
+    if (look == 0 && f.vr_wp_wearer >= 0 && f.vr_wp_state >= 0 && progs::fieldFloat(e, f.vr_wp_state) > 0.f)
     {
-        const int w = progs::fieldInt(e, f.vr_wp_wearer);
-        body = w > 0 ? PROG_TO_EDICT(w) : nullptr;
+        const int w        = progs::fieldInt(e, f.vr_wp_wearer);
+        body               = w > 0 ? PROG_TO_EDICT(w) : nullptr;
         const int bodyLook = body ? ownLook(body, f.vr_hum_look) & ~deadBit : 0;
-        look = bodyLook > 0 && !(bodyLook & partPack) ? bodyLook + partPack : 0;
+        look               = bodyLook > 0 && !(bodyLook & partPack) ? bodyLook + partPack : 0;
     }
     // An elite dead (his note 2026-11-30: its glow and marker fade out once it dies): the client fades them (eliteFade).
-    if((look & eliteBit) && body && !body->free && (body->v.health <= 0.f || body->v.deadflag != 0.f))
+    if ((look & eliteBit) && body && !body->free && (body->v.health <= 0.f || body->v.deadflag != 0.f))
     {
         look |= deadBit;
     }
@@ -640,29 +671,36 @@ void writeState(sizebuf_t* msg, int num, unsigned short look)
 
 void describe(int look)
 {
-    const int part = (look & partPack) ? 1 : 0;
-    const int body = look & (partPack - 1);
-    const int kind = body / maxCategories;
-    const int cat = body % maxCategories;
+    const int  part  = (look & partPack) ? 1 : 0;
+    const int  body  = look & (partPack - 1);
+    const int  kind  = body / maxCategories;
+    const int  cat   = body % maxCategories;
     const bool elite = (look & eliteBit) != 0;
-    Con_Printf("  look %d: %s %s %s%s", look, kind < static_cast<int>(countof(kindNames)) ? kindNames[kind] : "?",
-        cat < static_cast<int>(countof(categoryNames)) ? categoryNames[cat] : "?", partNames[part], elite ? " elite" : "");
-    if(elite && !part)
+    Con_Printf("  look %d: %s %s %s%s",
+               look,
+               kind < static_cast<int>(countof(kindNames)) ? kindNames[kind] : "?",
+               cat < static_cast<int>(countof(categoryNames)) ? categoryNames[cat] : "?",
+               partNames[part],
+               elite ? " elite" : "");
+    if (elite && !part)
     {
         const Spec* e = kind < maxKinds ? spec(kind, catElite, 0) : nullptr;
         Con_Printf(e && e->set ? ": elite colour %g %g %g strength %g light %g tint %g\n" : ": no elite row (as it is)\n",
-            e ? e->rgb[0] : 0.f, e ? e->rgb[1] : 0.f, e ? e->rgb[2] : 0.f, e ? e->strength : 0.f, e ? e->light : 0.f,
-            e ? e->tint : 0.f);
+                   e ? e->rgb[0] : 0.f,
+                   e ? e->rgb[1] : 0.f,
+                   e ? e->rgb[2] : 0.f,
+                   e ? e->strength : 0.f,
+                   e ? e->light : 0.f,
+                   e ? e->tint : 0.f);
         return;
     }
     const Spec* s = kind < maxKinds && cat > 0 ? spec(kind, cat, part) : nullptr;
-    if(!s || !s->set)
+    if (!s || !s->set)
     {
         Con_Printf(": no row (as it is)\n");
         return;
     }
-    Con_Printf(": colour %g %g %g strength %g light %g tint %g\n", s->rgb[0], s->rgb[1], s->rgb[2], s->strength, s->light,
-        s->tint);
+    Con_Printf(": colour %g %g %g strength %g light %g tint %g\n", s->rgb[0], s->rgb[1], s->rgb[2], s->strength, s->light, s->tint);
 }
 
 // vr_humlook_info [entity]: the table, the client's looks, and the server's armed humanoid nearest you (or that one).
@@ -670,69 +708,98 @@ void info_f()
 {
     ensureLoaded();
     int elites = 0; // (the client's elites' bodies: the MP test reads it)
-    for(const unsigned short l : looks)
+    for (const unsigned short l : looks)
     {
         elites += (l & eliteBit) && !(l & partPack) ? 1 : 0;
     }
     Con_Printf("humlook: %d rows from %s, %d skins' masks, %d looks known by the client, %d elites, vr_humlook %g\n",
-        table.rows, tableName(), static_cast<int>(skins.size()), numLooks, elites, vr_humlook.value);
+               table.rows,
+               tableName(),
+               static_cast<int>(skins.size()),
+               numLooks,
+               elites,
+               vr_humlook.value);
     // The client's elites as they are drawn: each one's instance's clothes row (the elite dye, pulsing), a remote client's too.
-    for(int i = 0; i < static_cast<int>(looks.size()) && cl_entities && i < cl_max_edicts; i++)
+    for (int i = 0; i < static_cast<int>(looks.size()) && cl_entities && i < cl_max_edicts; i++)
     {
         const int look = looks[static_cast<za::SizeT>(i)];
-        if((look & eliteBit) && !(look & partPack) && cl_entities[i].model)
+        if ((look & eliteBit) && !(look & partPack) && cl_entities[i].model)
         {
             float rows[4][4];
             instanceRows(&cl_entities[i], rows);
             float glow[4];
             eliteGlow(&cl_entities[i], glow);
-            const DrawnMarker dm = i < static_cast<int>(drawnMarkers.size()) ? drawnMarkers[static_cast<za::SizeT>(i)] : DrawnMarker{};
-            Con_Printf("  client elite %d (%s, look %d): clothes %.2f %.2f %.2f strength %.2f light %.2f, mask %s, marker %.2f "
-                       "(rim %.1f, fill %.2f), drawn x%.2f in light %.2f%s x%.2f\n",
-                i, cl_entities[i].model->name, look, rows[0][0], rows[0][1], rows[0][2], rows[0][3], rows[2][0],
-                rows[3][0] > 0.f ? "yes" : "no", za::max(glow[0], za::max(glow[1], glow[2])), eliteGlowRim(glow),
-                eliteGlowFill(glow), dm.share, dm.level, (look & deadBit) ? ", dead: faded to" : ", alive", eliteFade(i));
+            const DrawnMarker dm = i < static_cast<int>(drawnMarkers.size()) ? drawnMarkers[static_cast<za::SizeT>(i)]
+                                                                             : DrawnMarker{};
+            Con_Printf(
+                "  client elite %d (%s, look %d): clothes %.2f %.2f %.2f strength %.2f light %.2f, mask %s, marker %.2f "
+                "(rim %.1f, fill %.2f), drawn x%.2f in light %.2f%s x%.2f\n",
+                i,
+                cl_entities[i].model->name,
+                look,
+                rows[0][0],
+                rows[0][1],
+                rows[0][2],
+                rows[0][3],
+                rows[2][0],
+                rows[3][0] > 0.f ? "yes" : "no",
+                za::max(glow[0], za::max(glow[1], glow[2])),
+                eliteGlowRim(glow),
+                eliteGlowFill(glow),
+                dm.share,
+                dm.level,
+                (look & deadBit) ? ", dead: faded to" : ", alive",
+                eliteFade(i));
         }
     }
-    for(const Skin& s : skins)
+    for (const Skin& s : skins)
     {
         int count[4] = {};
-        for(int t = 0; t < s.w * s.h && !s.texels.empty(); t++)
+        for (int t = 0; t < s.w * s.h && !s.texels.empty(); t++)
         {
             count[classAt(s, t)]++;
         }
-        Con_Printf("  mask %s skin %d (%s): %dx%d, %s, clothes %d pack %d texels\n", s.model.cStr(), s.skin, keyNames[s.key],
-            s.w, s.h, s.texels.empty() ? "not read" : s.ownRows ? "its own rows" : "its kind's rows", count[1], count[2]);
+        Con_Printf("  mask %s skin %d (%s): %dx%d, %s, clothes %d pack %d texels\n",
+                   s.model.cStr(),
+                   s.skin,
+                   keyNames[s.key],
+                   s.w,
+                   s.h,
+                   s.texels.empty() ? "not read"
+                   : s.ownRows      ? "its own rows"
+                                    : "its kind's rows",
+                   count[1],
+                   count[2]);
     }
-    if(!sv.active || progs::fields().vr_hum_look < 0)
+    if (!sv.active || progs::fields().vr_hum_look < 0)
     {
         return;
     }
     const progs::ServerVm vm;
-    edict_t* player = progs::playerEdict();
-    int best = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : -1;
-    if(best < 0 && player)
+    edict_t*              player = progs::playerEdict();
+    int                   best   = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : -1;
+    if (best < 0 && player)
     {
         float bestD = 1e30f;
-        for(int i = svs.maxclients + 1; i < sv.qcvm.num_edicts; i++)
+        for (int i = svs.maxclients + 1; i < sv.qcvm.num_edicts; i++)
         {
             edict_t* e = EDICT_NUM(i);
-            if(stateOf(e) == 0 || (stateOf(e) & partPack))
+            if (stateOf(e) == 0 || (stateOf(e) & partPack))
             {
                 continue;
             }
             vec3_t d;
             VectorSubtract(e->v.origin, player->v.origin, d);
             const float dist = VectorLength(d);
-            if(dist < bestD)
+            if (dist < bestD)
             {
                 bestD = dist;
-                best = i;
+                best  = i;
             }
         }
     }
     edict_t* e = progs::edictAt(best);
-    if(!e)
+    if (!e)
     {
         Con_Printf("  no armed humanoid with a look\n");
         return;
@@ -744,96 +811,111 @@ void info_f()
 // The shader's HumDye (vr_glsl_alias.h) on the CPU: `c` dyed by the row `col` (rgb, strength) at light/tint `lt`.
 void humDye(const float c[3], const float col[4], const float lt[2], float out[3])
 {
-    const auto lum = [](const float* v) { return v[0] * 0.299f + v[1] * 0.587f + v[2] * 0.114f; };
-    const float l = lum(c) * lt[0];
+    const auto  lum    = [](const float* v) { return v[0] * 0.299f + v[1] * 0.587f + v[2] * 0.114f; };
+    const float l      = lum(c) * lt[0];
     const float colLum = za::max(lum(col), 0.02f);
-    const float cm = za::max(za::max(col[0], col[1]), za::max(col[2], 0.02f));
-    for(int i = 0; i < 3; i++)
+    const float cm     = za::max(za::max(col[0], col[1]), za::max(col[2], 0.02f));
+    for (int i = 0; i < 3; i++)
     {
-        const float dyed = za::min(col[i] * (l / colLum), 1.f);
+        const float dyed   = za::min(col[i] * (l / colLum), 1.f);
         const float tinted = za::min(c[i] * lt[0] * col[i] / cm, 1.f);
-        const float d = dyed + (tinted - dyed) * lt[1];
-        out[i] = c[i] + (d - c[i]) * col[3];
+        const float d      = dyed + (tinted - dyed) * lt[1];
+        out[i]             = c[i] + (d - c[i]) * col[3];
     }
 }
 
 // vr_humlook_dyetest [n]: each of the client's elites' clothes as drawn (its skin texture's masked texels, read back,
-// through its instance's rows, the shader's dye on the CPU) against its stock skin: the mean colour moved, towards gold (red over blue). Ends on
-// `humlook dyetest: P passed, F failed` (fewer than n elites: a failure each). ROUND26.md, "elitedye".
+// through its instance's rows, the shader's dye on the CPU) against its stock skin: the mean colour moved, towards gold
+// (red over blue). Ends on `humlook dyetest: P passed, F failed` (fewer than n elites: a failure each). ROUND26.md,
+// "elitedye".
 void dyeTest_f()
 {
     ensureLoaded();
-    const int want = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0;
+    const int      want = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0;
     testkit::Tally tally;
-    for(int i = 0; i < static_cast<int>(looks.size()) && cl_entities && i < cl_max_edicts; i++)
+    for (int i = 0; i < static_cast<int>(looks.size()) && cl_entities && i < cl_max_edicts; i++)
     {
-        const int look = looks[static_cast<za::SizeT>(i)];
-        const entity_t* e = &cl_entities[i];
-        if(!(look & eliteBit) || (look & partPack) || !e->model || keyOf(look) < 0)
+        const int       look = looks[static_cast<za::SizeT>(i)];
+        const entity_t* e    = &cl_entities[i];
+        if (!(look & eliteBit) || (look & partPack) || !e->model || keyOf(look) < 0)
         {
             continue; // (AD's death guard and crossbow knight: their own look, no dye; the marker alone)
         }
         float rows[4][4];
         instanceRows(e, rows);
         const int kind = (look & (partPack - 1)) / maxCategories;
-        Skin* s = skinFor(e->model, e->skinnum, keyOf(look));
+        Skin*     s    = skinFor(e->model, e->skinnum, keyOf(look));
         // (the skin as drawn: its texture read back, an external or retro one too; the mask's texel at its place)
-        const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e->model));
-        const int sk = hdr && e->skinnum >= 0 && e->skinnum < hdr->numskins ? e->skinnum : 0;
-        gltexture_t* tex = hdr ? hdr->gltextures[sk][0] : nullptr;
-        GLint tw = 0, th = 0;
+        const auto*               hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e->model));
+        const int                 sk  = hdr && e->skinnum >= 0 && e->skinnum < hdr->numskins ? e->skinnum : 0;
+        gltexture_t*              tex = hdr ? hdr->gltextures[sk][0] : nullptr;
+        GLint                     tw = 0, th = 0;
         za::Vector<unsigned char> px;
-        if(tex)
+        if (tex)
         {
             GL_Bind(GL_TEXTURE0, tex);
             glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &tw);
             glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &th);
             px.resize(static_cast<za::SizeT>(za::max(tw, 0) * za::max(th, 0) * 4), 0);
-            if(px.empty() || !gfx::readTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data(), false))
+            if (px.empty() || !gfx::readTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data(), false))
             {
                 px.clear();
             }
         }
         double before[3] = {}, after[3] = {};
-        int n = 0;
-        for(int t = 0; s && !px.empty() && rows[3][0] > 0.f && t < s->w * s->h; t++)
+        int    n = 0;
+        for (int t = 0; s && !px.empty() && rows[3][0] > 0.f && t < s->w * s->h; t++)
         {
-            if(classAt(*s, t) != 1u)
+            if (classAt(*s, t) != 1u)
             {
                 continue;
             }
-            const int x = (t % s->w) * tw / s->w, y = (t / s->w) * th / s->h;
-            const unsigned char* p = &px[static_cast<za::SizeT>((y * tw + x) * 4)];
-            const float c[3] = {p[0] / 255.f, p[1] / 255.f, p[2] / 255.f};
-            float d[3];
+            const int            x = (t % s->w) * tw / s->w, y = (t / s->w) * th / s->h;
+            const unsigned char* p    = &px[static_cast<za::SizeT>((y * tw + x) * 4)];
+            const float          c[3] = {p[0] / 255.f, p[1] / 255.f, p[2] / 255.f};
+            float                d[3];
             humDye(c, rows[0], rows[2], d);
-            for(int k = 0; k < 3; k++)
+            for (int k = 0; k < 3; k++)
             {
                 before[k] += c[k];
                 after[k] += d[k];
             }
             n++;
         }
-        for(int k = 0; k < 3 && n > 0; k++)
+        for (int k = 0; k < 3 && n > 0; k++)
         {
             before[k] /= n;
             after[k] /= n;
         }
-        // (by hue, not lightness: the elite rows darken; each colour's channels' shares of its sum. Gold's blue share is
-        // 0.1: the dyed clothes' blue share down by 0.05 or more, red over green)
-        const double sb = za::max(before[0] + before[1] + before[2], 1e-6), sa = za::max(after[0] + after[1] + after[2], 1e-6);
-        double moved = 0.0;
-        for(int k = 0; k < 3; k++)
+        // (by hue, not lightness: the elite rows darken; each colour's channels' shares of its sum. Gold's blue share
+        // is 0.1: the dyed clothes' blue share down by 0.05 or more, red over green)
+        const double sb    = za::max(before[0] + before[1] + before[2], 1e-6),
+                     sa    = za::max(after[0] + after[1] + after[2], 1e-6);
+        double       moved = 0.0;
+        for (int k = 0; k < 3; k++)
         {
             moved = za::max(moved, za::abs(after[k] / sa - before[k] / sb));
         }
         const double warmer = before[2] / sb - after[2] / sa;
-        const bool ok = n > 0 && moved > 0.04 && warmer > 0.05 && after[0] > after[1];
+        const bool   ok     = n > 0 && moved > 0.04 && warmer > 0.05 && after[0] > after[1];
         tally.check(ok);
-        Con_Printf("humlook dyetest: %s entity %d (%s %s, look %d): %d clothes texels, mean %.3f %.3f %.3f -> %.3f %.3f %.3f "
-                   "(moved %.3f, warmer %.3f)\n",
-            ok ? "PASS" : "FAIL", i, kind < static_cast<int>(countof(kindNames)) ? kindNames[kind] : "?", e->model->name, look,
-            n, before[0], before[1], before[2], after[0], after[1], after[2], moved, warmer);
+        Con_Printf(
+            "humlook dyetest: %s entity %d (%s %s, look %d): %d clothes texels, mean %.3f %.3f %.3f -> %.3f %.3f %.3f "
+            "(moved %.3f, warmer %.3f)\n",
+            ok ? "PASS" : "FAIL",
+            i,
+            kind < static_cast<int>(countof(kindNames)) ? kindNames[kind] : "?",
+            e->model->name,
+            look,
+            n,
+            before[0],
+            before[1],
+            before[2],
+            after[0],
+            after[1],
+            after[2],
+            moved,
+            warmer);
     }
     const int drawn = tally.passed + tally.failed;
     tally.check(drawn >= want, "humlook dyetest", "fewer elites drawn than wanted");
@@ -847,44 +929,45 @@ void dyeTest_f()
 // elites drawn. Ends on `humlook glowtest: P passed, F failed` (vr_test_humlook_glow: its failures; test 234 reads it).
 void glowTest_f()
 {
-    const int want = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0;
-    const int wantPlates = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 0;
+    const int      want       = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0;
+    const int      wantPlates = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 0;
     testkit::Tally tally;
-    int bodies[2] = {}, plates[2] = {}; // (ordinary, elite)
-    float shareSum = 0.f, levelSum = 0.f; // (the elite bodies' marker as last drawn: its share by their light)
-    int shared = 0;
+    int            bodies[2] = {}, plates[2] = {}; // (ordinary, elite)
+    float          shareSum = 0.f, levelSum = 0.f; // (the elite bodies' marker as last drawn: its share by their light)
+    int            shared = 0;
     // Undrawn frames (vr_mock_fast 2, the test lanes: VR_SkipScreen) light no model, so no marker was drawn with its
-    // light and the share would stay unknown: reckon each elite body's light here as a drawn frame does (the light styles
-    // as of now, then R_SetupAliasLighting) and its marker with it (elitefix, 2026-11-28).
+    // light and the share would stay unknown: reckon each elite body's light here as a drawn frame does (the light
+    // styles as of now, then R_SetupAliasLighting) and its marker with it (elitefix, 2026-11-28).
     const bool undrawn = VR_SkipScreen() != 0;
-    if(undrawn)
+    if (undrawn)
     {
         R_AnimateLight();
     }
-    for(int v = 0; v < cl_numvisedicts && cl_entities; v++)
+    for (int v = 0; v < cl_numvisedicts && cl_entities; v++)
     {
-        const entity_t* e = cl_visedicts[v];
-        const bool own = e && e >= cl_entities && e < cl_entities + cl_max_edicts;
-        const entity_t* src = own ? e : (e ? agarmor::sourceOf(e) : nullptr);
-        const int num = src ? static_cast<int>(src - cl_entities) : -1;
-        const int look = num >= 0 ? lookOf(num) : 0;
-        if(!e || !e->model || look <= 0 || (look & partPack))
+        const entity_t* e    = cl_visedicts[v];
+        const bool      own  = e && e >= cl_entities && e < cl_entities + cl_max_edicts;
+        const entity_t* src  = own ? e : (e ? agarmor::sourceOf(e) : nullptr);
+        const int       num  = src ? static_cast<int>(src - cl_entities) : -1;
+        const int       look = num >= 0 ? lookOf(num) : 0;
+        if (!e || !e->model || look <= 0 || (look & partPack))
         {
             continue; // (armed humanoids' bodies and what they wear; their packs and the rest left out)
         }
         float g[4];
         eliteGlow(e, g);
-        const int elite = (look & eliteBit) ? 1 : 0;
-        const bool lit = g[3] > 0.f;
+        const int  elite = (look & eliteBit) ? 1 : 0;
+        const bool lit   = g[3] > 0.f;
         const bool wanted = elite != 0 && vr_elite_glow.value > 0.f && vr_elite_glow_on.value != 0.f && eliteFade(num) > 0.f;
         (own ? bodies : plates)[elite]++;
-        if(own && elite && undrawn)
+        if (own && elite && undrawn)
         {
             R_SetupAliasLighting(&cl_entities[num]);
             float drawnGlow[4];
             eliteGlow(&cl_entities[num], drawnGlow, lightcolor); // (records its drawnMarkers entry, as VR_AliasInstance would)
         }
-        if(own && elite && num < static_cast<int>(drawnMarkers.size()) && drawnMarkers[static_cast<za::SizeT>(num)].level >= 0.f)
+        if (own && elite && num < static_cast<int>(drawnMarkers.size()) &&
+            drawnMarkers[static_cast<za::SizeT>(num)].level >= 0.f)
         {
             const DrawnMarker& dm = drawnMarkers[static_cast<za::SizeT>(num)];
             shareSum += dm.share;
@@ -892,22 +975,43 @@ void glowTest_f()
             shared++;
         }
         // (a plate entity's skin: an elite's the gold-trimmed nine, 9..17, an ordinary one's 0..8; the leather's its own 0..2)
-        const auto* ahdr = !own && e->model->type == mod_alias ? static_cast<const aliashdr_t*>(Mod_Extradata(e->model)) : nullptr;
-        const bool trimmable = ahdr && ahdr->numskins >= 18 && !ZA_STRSTR(e->model->name, "#bridge");
-        const bool trimOk = !trimmable || (e->skinnum >= 9) == (elite != 0 && vr_elite_trim.value != 0.f);
+        const auto* ahdr = !own && e->model->type == mod_alias ? static_cast<const aliashdr_t*>(Mod_Extradata(e->model))
+                                                               : nullptr;
+        const bool  trimmable = ahdr && ahdr->numskins >= 18 && !ZA_STRSTR(e->model->name, "#bridge");
+        const bool  trimOk    = !trimmable || (e->skinnum >= 9) == (elite != 0 && vr_elite_trim.value != 0.f);
         tally.check(lit == wanted && trimOk);
-        if(lit != wanted || !trimOk)
+        if (lit != wanted || !trimOk)
         {
-            Con_Printf("humlook glowtest: FAIL entity %d %s (%s skin %d, look %d): glow %.2f %.2f %.2f fill %.2f\n", num,
-                own ? "body" : "plates", e->model->name, e->skinnum, look, g[0], g[1], g[2], eliteGlowFill(g));
+            Con_Printf("humlook glowtest: FAIL entity %d %s (%s skin %d, look %d): glow %.2f %.2f %.2f fill %.2f\n",
+                       num,
+                       own ? "body" : "plates",
+                       e->model->name,
+                       e->skinnum,
+                       look,
+                       g[0],
+                       g[1],
+                       g[2],
+                       eliteGlowFill(g));
         }
     }
-    Con_Printf("humlook glowtest: bodies %d elite (lit), %d ordinary (dark); plate entities %d on elites, %d on ordinary ones; "
-               "vr_elite_glow %g\n", bodies[1], bodies[0], plates[1], plates[0], vr_elite_glow.value);
+    Con_Printf(
+        "humlook glowtest: bodies %d elite (lit), %d ordinary (dark); plate entities %d on elites, %d on ordinary ones; "
+        "vr_elite_glow %g\n",
+        bodies[1],
+        bodies[0],
+        plates[1],
+        plates[0],
+        vr_elite_glow.value);
     const float share = shared > 0 ? shareSum / static_cast<float>(shared) : -1.f;
-    Con_Printf("humlook glowtest: the elites' marker drawn at x%.2f of its strength by their light (mean light %.2f, %d drawn; "
-               "vr_elite_glow_light_adapt %g, floor %g%s)\n", share, shared > 0 ? levelSum / static_cast<float>(shared) : -1.f, shared,
-        vr_elite_glow_light_adapt.value, vr_elite_glow_light_floor.value, undrawn ? "; undrawn: its light reckoned here" : "");
+    Con_Printf(
+        "humlook glowtest: the elites' marker drawn at x%.2f of its strength by their light (mean light %.2f, %d drawn; "
+        "vr_elite_glow_light_adapt %g, floor %g%s)\n",
+        share,
+        shared > 0 ? levelSum / static_cast<float>(shared) : -1.f,
+        shared,
+        vr_elite_glow_light_adapt.value,
+        vr_elite_glow_light_floor.value,
+        undrawn ? "; undrawn: its light reckoned here" : "");
     Cvar_SetValueQuick(&vr_test_humlook_glow_share, share);
     tally.check(bodies[1] >= want, "humlook glowtest", "fewer elites drawn than wanted");
     tally.check(plates[1] >= wantPlates, "humlook glowtest", "fewer plates drawn on elites than wanted");
@@ -917,13 +1021,14 @@ void glowTest_f()
 
 // vr_humlook_fadetest: dead elites lose their marker smoothly (his note 2026-11-30; ROUND26.md "elitefade"). Run on a
 // scene with three armed humanoids (quakevr/scenarios/elite_marker.txt: one elite, the others made elite here): one is
-// killed, one overkilled (400 a hit, its corpse hit twice more), one left alive; their marker sampled every client frame (its pulse taken out). The dead ones' must ease
-// from full to 0 within vr_elite_death_fade (no jump, never rising), the living one's stay full, the dead one's dye pulse
-// stop and its gold trim stay. Ends on `humlook fadetest: P passed, F failed` (the client frame steps it: testFrame).
-// The marker's pulse on entity `num` now (the dye's, on the same phase: brightest as the dye is; eliteGlow).
+// killed, one overkilled (400 a hit, its corpse hit twice more), one left alive; their marker sampled every client
+// frame (its pulse taken out). The dead ones' must ease from full to 0 within vr_elite_death_fade (no jump, never
+// rising), the living one's stay full, the dead one's dye pulse stop and its gold trim stay. Ends on `humlook fadetest:
+// P passed, F failed` (the client frame steps it: testFrame). The marker's pulse on entity `num` now (the dye's, on the
+// same phase: brightest as the dye is; eliteGlow).
 [[nodiscard]] float markerPulse(int num)
 {
-    if(vr_elite_pulse.value <= 0.f)
+    if (vr_elite_pulse.value <= 0.f)
     {
         return 1.f;
     }
@@ -945,20 +1050,20 @@ void glowTest_f()
 float hurtToDeath(int num, float damage, int after)
 {
     const progs::ServerVm vm;
-    const func_t fn = progs::findFunction("T_Damage");
-    if(!fn || num <= 0 || num >= qcvm->num_edicts)
+    const func_t          fn = progs::findFunction("T_Damage");
+    if (!fn || num <= 0 || num >= qcvm->num_edicts)
     {
         return 1.f;
     }
     edict_t* e = EDICT_NUM(num);
-    for(int i = 0; i < 20 && !e->free && (e->v.health > 0.f || after-- > 0); i++)
+    for (int i = 0; i < 20 && !e->free && (e->v.health > 0.f || after-- > 0); i++)
     {
         pr_global_struct->time = qcvm->time;
         pr_global_struct->self = EDICT_TO_PROG(e);
-        G_INT(OFS_PARM0) = EDICT_TO_PROG(e);
-        G_INT(OFS_PARM1) = EDICT_TO_PROG(qcvm->edicts);
-        G_INT(OFS_PARM2) = EDICT_TO_PROG(qcvm->edicts);
-        G_FLOAT(OFS_PARM3) = damage > 0.f ? damage : e->v.health + 5.f;
+        G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
+        G_INT(OFS_PARM1)       = EDICT_TO_PROG(qcvm->edicts);
+        G_INT(OFS_PARM2)       = EDICT_TO_PROG(qcvm->edicts);
+        G_FLOAT(OFS_PARM3)     = damage > 0.f ? damage : e->v.health + 5.f;
         server::commandBroadcastBegin();
         PR_ExecuteProgram(fn);
         server::commandBroadcastEnd();
@@ -968,20 +1073,20 @@ float hurtToDeath(int num, float damage, int after)
 
 void fadeTest_f()
 {
-    fadeTest = FadeTest{}; // (a game loading is waited for: `vr_scenario elite_marker;vr_humlook_fadetest`)
+    fadeTest      = FadeTest{}; // (a game loading is waited for: `vr_scenario elite_marker;vr_humlook_fadetest`)
     fadeTest.step = 1;
     Con_Printf("humlook fadetest: waiting for three living elites on the client (vr_elite_death_fade %g s)\n",
-        vr_elite_death_fade.value);
+               vr_elite_death_fade.value);
 }
 
 // Where a file of quakevr/ is written: quakevr/ in the last base folder that has one (as vr_armourdata.cpp's).
 [[nodiscard]] const char* writePath(const char* name)
 {
-    for(int i = com_numbasedirs - 1; i >= 0; i--)
+    for (int i = com_numbasedirs - 1; i >= 0; i--)
     {
         char dir[MAX_OSPATH];
         q_snprintf(dir, sizeof(dir), "%s/quakevr", com_basedirs[i]);
-        if(files::isDirectory(dir) || i == 0)
+        if (files::isDirectory(dir) || i == 0)
         {
             q_snprintf(pathText, sizeof(pathText), "%s/%s", dir, name);
             return pathText;
@@ -1035,14 +1140,13 @@ const char* tableName()
 
 const char* masksName()
 {
-    return vr_humlook_masks_file.string && vr_humlook_masks_file.string[0] ? vr_humlook_masks_file.string
-                                                                           : "humlook_masks.txt";
+    return vr_humlook_masks_file.string && vr_humlook_masks_file.string[0] ? vr_humlook_masks_file.string : "humlook_masks.txt";
 }
 
 Spec* spec(int kind, int cat, int part)
 {
     ensureLoaded();
-    if(kind < 0 || kind >= maxKinds || cat <= 0 || cat >= maxCategories || part < 0 || part > 1)
+    if (kind < 0 || kind >= maxKinds || cat <= 0 || cat >= maxCategories || part < 0 || part > 1)
     {
         return nullptr;
     }
@@ -1058,16 +1162,16 @@ unsigned char* keyRows(int key)
 unsigned classAt(const Skin& s, int t)
 {
     const unsigned char p = t >= 0 && t < static_cast<int>(s.paint.size()) ? s.paint[static_cast<za::SizeT>(t)] : 0;
-    if(p != ClassNone)
+    if (p != ClassNone)
     {
         return p == ClassNever ? 0u : p;
     }
-    if(t < 0 || t >= static_cast<int>(s.texels.size()))
+    if (t < 0 || t >= static_cast<int>(s.texels.size()))
     {
         return 0u;
     }
     const int row = s.texels[static_cast<za::SizeT>(t)] >> 4;
-    if(maskSet.flesh[row] || (t < static_cast<int>(s.nearFlesh.size()) && s.nearFlesh[static_cast<za::SizeT>(t)]))
+    if (maskSet.flesh[row] || (t < static_cast<int>(s.nearFlesh.size()) && s.nearFlesh[static_cast<za::SizeT>(t)]))
     {
         return 0u; // (flesh, and a dyed row's texel amid it)
     }
@@ -1077,19 +1181,19 @@ unsigned classAt(const Skin& s, int t)
 Skin* skinFor(const qmodel_t* model, int skinnum, int key)
 {
     ensureLoaded();
-    if(!model || model->type != mod_alias || key < 0 || key >= numKeys)
+    if (!model || model->type != mod_alias || key < 0 || key >= numKeys)
     {
         return nullptr;
     }
     char name[MAX_QPATH]; // (its file: a derived model's name without its "#rig2" and the like)
     q_strlcpy(name, model->name, sizeof(name));
     char* hash = ZA_STRCHR(name, '#');
-    if(hash)
+    if (hash)
     {
         *hash = '\0';
     }
     Skin& s = addSkin(name, za::max(skinnum, 0), key);
-    if(!s.read)
+    if (!s.read)
     {
         (void)readTexels(s);
     }
@@ -1098,11 +1202,11 @@ Skin* skinFor(const qmodel_t* model, int skinnum, int key)
 
 int keyOf(int look)
 {
-    if(look <= 0)
+    if (look <= 0)
     {
         return -1;
     }
-    if(look & partPack)
+    if (look & partPack)
     {
         return keyPack;
     }
@@ -1131,18 +1235,28 @@ bool saveTable()
 {
     ensureLoaded();
     za::String out{tableHead};
-    char line[256];
-    for(int k = 0; k < static_cast<int>(countof(kindNames)); k++)
+    char       line[256];
+    for (int k = 0; k < static_cast<int>(countof(kindNames)); k++)
     {
-        for(int c = 1; c < static_cast<int>(countof(categoryNames)); c++)
+        for (int c = 1; c < static_cast<int>(countof(categoryNames)); c++)
         {
-            for(int p = 0; p < 2; p++)
+            for (int p = 0; p < 2; p++)
             {
                 const Spec& s = table.specs[k][c][p];
-                if(s.set)
+                if (s.set)
                 {
-                    q_snprintf(line, sizeof(line), "%-10s %-9s %-8s %5.2f %5.2f %5.2f   %5.2f  %5.2f  %5.2f\n", kindNames[k],
-                        categoryNames[c], partNames[p], s.rgb[0], s.rgb[1], s.rgb[2], s.strength, s.light, s.tint);
+                    q_snprintf(line,
+                               sizeof(line),
+                               "%-10s %-9s %-8s %5.2f %5.2f %5.2f   %5.2f  %5.2f  %5.2f\n",
+                               kindNames[k],
+                               categoryNames[c],
+                               partNames[p],
+                               s.rgb[0],
+                               s.rgb[1],
+                               s.rgb[2],
+                               s.strength,
+                               s.light,
+                               s.tint);
                     out += line;
                 }
             }
@@ -1155,50 +1269,50 @@ bool saveMasks()
 {
     ensureLoaded();
     za::String out{masksHead};
-    char line[512];
+    char       line[512];
     q_strlcpy(line, "flesh", sizeof(line));
-    for(int r = 0; r < 16; r++)
+    for (int r = 0; r < 16; r++)
     {
-        if(maskSet.flesh[r])
+        if (maskSet.flesh[r])
         {
             q_strlcat(line, va(" %d", r), sizeof(line));
         }
     }
     out += line;
     out += va("\nfleshnear %g %d\n", maskSet.nearShare, maskSet.nearRadius);
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
-        for(int klass = ClassClothes; klass <= ClassPack; klass++)
+        for (int klass = ClassClothes; klass <= ClassPack; klass++)
         {
             q_snprintf(line, sizeof(line), "rows %-8s %-7s", keyNames[key], classNames[klass]);
             bool any = false;
-            for(int r = 0; r < 16; r++)
+            for (int r = 0; r < 16; r++)
             {
-                if(maskSet.rows[key][r] == klass)
+                if (maskSet.rows[key][r] == klass)
                 {
                     q_strlcat(line, va(" %d", r), sizeof(line));
                     any = true;
                 }
             }
-            if(any)
+            if (any)
             {
                 out += line;
                 out += "\n";
             }
         }
     }
-    for(const Skin& s : skins)
+    for (const Skin& s : skins)
     {
-        if(s.ownRows)
+        if (s.ownRows)
         {
             q_snprintf(line, sizeof(line), "skinrows %s %d %s none\n", s.model.cStr(), s.skin, keyNames[s.key]);
             out += line;
-            for(int klass = ClassClothes; klass <= ClassPack; klass++)
+            for (int klass = ClassClothes; klass <= ClassPack; klass++)
             {
                 q_snprintf(line, sizeof(line), "skinrows %s %d %s %s", s.model.cStr(), s.skin, keyNames[s.key], classNames[klass]);
-                for(int r = 0; r < 16; r++)
+                for (int r = 0; r < 16; r++)
                 {
-                    if(s.rows[r] == klass)
+                    if (s.rows[r] == klass)
                     {
                         q_strlcat(line, va(" %d", r), sizeof(line));
                     }
@@ -1207,34 +1321,42 @@ bool saveMasks()
                 out += "\n";
             }
         }
-        for(int klass = ClassClothes; klass <= ClassNever; klass++)
+        for (int klass = ClassClothes; klass <= ClassNever; klass++)
         {
             // (the texels in runs, a line every 24 runs)
-            int runs = 0;
-            const int n = static_cast<int>(s.paint.size());
-            for(int t = 0; t < n;)
+            int       runs = 0;
+            const int n    = static_cast<int>(s.paint.size());
+            for (int t = 0; t < n;)
             {
-                if(s.paint[static_cast<za::SizeT>(t)] != klass)
+                if (s.paint[static_cast<za::SizeT>(t)] != klass)
                 {
                     t++;
                     continue;
                 }
                 int e = t;
-                while(e + 1 < n && s.paint[static_cast<za::SizeT>(e + 1)] == klass)
+                while (e + 1 < n && s.paint[static_cast<za::SizeT>(e + 1)] == klass)
                 {
                     e++;
                 }
-                if(runs % 24 == 0)
+                if (runs % 24 == 0)
                 {
-                    q_snprintf(line, sizeof(line), "%spaint %s %d %s %d %d %s", runs ? "\n" : "", s.model.cStr(), s.skin,
-                        keyNames[s.key], s.w, s.h, classNames[klass]);
+                    q_snprintf(line,
+                               sizeof(line),
+                               "%spaint %s %d %s %d %d %s",
+                               runs ? "\n" : "",
+                               s.model.cStr(),
+                               s.skin,
+                               keyNames[s.key],
+                               s.w,
+                               s.h,
+                               classNames[klass]);
                     out += line;
                 }
                 out += e > t ? va(" %d-%d", t, e) : va(" %d", t);
                 runs++;
                 t = e + 1;
             }
-            if(runs)
+            if (runs)
             {
                 out += "\n";
             }
@@ -1245,48 +1367,49 @@ bool saveMasks()
 
 void serverFrame()
 {
-    if(!sv.active || progs::fields().vr_hum_look < 0)
+    if (!sv.active || progs::fields().vr_hum_look < 0)
     {
         return;
     }
     const progs::ServerVm vm; // (a pack's wearer: PROG_TO_EDICT)
-    const int n = sv.qcvm.num_edicts;
-    if(static_cast<int>(sent.size()) < n)
+    const int             n = sv.qcvm.num_edicts;
+    if (static_cast<int>(sent.size()) < n)
     {
         sent.resize(static_cast<za::SizeT>(n), 0);
     }
-    const auto check = [n](int i) {
+    const auto check = [n](int i)
+    {
         const unsigned short now = i < n ? stateOf(EDICT_NUM(i)) : 0;
-        unsigned short& was = sent[static_cast<za::SizeT>(i)];
-        if(now != was && sv.reliable_datagram.cursize + 8 < sv.reliable_datagram.maxsize)
+        unsigned short&      was = sent[static_cast<za::SizeT>(i)];
+        if (now != was && sv.reliable_datagram.cursize + 8 < sv.reliable_datagram.maxsize)
         {
             writeState(&sv.reliable_datagram, i, now);
             was = now;
         }
     };
-    if(static_cast<int>(sv_perf_off.value) & 4096)
+    if (static_cast<int>(sv_perf_off.value) & 4096)
     {
-        for(int i = svs.maxclients + 1; i < static_cast<int>(sent.size()); i++)
+        for (int i = svs.maxclients + 1; i < static_cast<int>(sent.size()); i++)
         {
             check(i);
         }
         return;
     }
     // (questopt5-17: only the edicts whose state can be other than 0 or was last sent other than 0, in the same order:
-    // stateOf is 0 unless its .vr_hum_look is not 0 or it is a pack (.vr_wp_state not 0: the edict index's); the walk of
-    // every edict was 0.16 ms a server tick on the PC in ad_sepulcher)
+    // stateOf is 0 unless its .vr_hum_look is not 0 or it is a pack (.vr_wp_state not 0: the edict index's); the walk
+    // of every edict was 0.16 ms a server tick on the PC in ad_sepulcher)
     sentKept.clear();
-    for(za::SizeT i = static_cast<za::SizeT>(svs.maxclients) + 1; i < sent.size(); i++)
+    for (za::SizeT i = static_cast<za::SizeT>(svs.maxclients) + 1; i < sent.size(); i++)
     {
-        if(sent[i])
+        if (sent[i])
         {
             sentKept.pushBack(static_cast<int>(i));
         }
     }
-    const progs::FieldOffsets& f = progs::fields();
-    const int fieldsOf[] = {f.vr_hum_look, f.vr_wp_state};
+    const progs::FieldOffsets& f          = progs::fields();
+    const int                  fieldsOf[] = {f.vr_hum_look, f.vr_wp_state};
     edictindex::nonzeroOrKept(svs.maxclients, fieldsOf, 2, sentKept, sentVisit);
-    for(const int i : sentVisit)
+    for (const int i : sentVisit)
     {
         check(i);
     }
@@ -1295,18 +1418,18 @@ void serverFrame()
 void serverWriteAll(sizebuf_t* msg)
 {
     sent.clear();
-    if(!sv.active || progs::fields().vr_hum_look < 0)
+    if (!sv.active || progs::fields().vr_hum_look < 0)
     {
         return;
     }
     writeState(msg, -1, 0);
     const progs::ServerVm vm;
     sent.resize(static_cast<za::SizeT>(sv.qcvm.num_edicts), 0);
-    for(int i = svs.maxclients + 1; i < sv.qcvm.num_edicts; i++)
+    for (int i = svs.maxclients + 1; i < sv.qcvm.num_edicts; i++)
     {
-        const unsigned short now = stateOf(EDICT_NUM(i));
+        const unsigned short now        = stateOf(EDICT_NUM(i));
         sent[static_cast<za::SizeT>(i)] = now;
-        if(now && msg->cursize + 8 < msg->maxsize)
+        if (now && msg->cursize + 8 < msg->maxsize)
         {
             writeState(msg, i, now);
         }
@@ -1315,9 +1438,9 @@ void serverWriteAll(sizebuf_t* msg)
 
 void parseEvent()
 {
-    const int num = MSG_ReadShort();
+    const int            num  = MSG_ReadShort();
     const unsigned short look = static_cast<unsigned short>(MSG_ReadShort() & 0xffff);
-    if(num < 0)
+    if (num < 0)
     {
         looks.clear();
         deaths.clear();
@@ -1325,7 +1448,7 @@ void parseEvent()
     }
     else
     {
-        if(num >= static_cast<int>(looks.size()))
+        if (num >= static_cast<int>(looks.size()))
         {
             looks.resize(static_cast<za::SizeT>(num + 1), 0);
             deaths.resize(static_cast<za::SizeT>(num + 1));
@@ -1334,64 +1457,65 @@ void parseEvent()
         numLooks += (look != 0 ? 1 : 0) - (l != 0 ? 1 : 0);
         l = look;
         // Its death: the fade starts as the dead bit arrives; one dead as you come in (a connect, a load) is faded already.
-        Death& d = deaths[static_cast<za::SizeT>(num)];
+        Death&     d    = deaths[static_cast<za::SizeT>(num)];
         const bool dead = (look & deadBit) != 0;
-        if(dead && !d.dead)
+        if (dead && !d.dead)
         {
             d.at = cls.signon == SIGNONS ? cl.time : -1.0e9;
         }
         d.dead = dead;
     }
-    if(vr_humlook_known.value != static_cast<float>(numLooks))
+    if (vr_humlook_known.value != static_cast<float>(numLooks))
     {
         Cvar_SetROM(vr_humlook_known.name, va("%d", numLooks)); // (read-only: the tests read it)
     }
 }
 
-// vr_attr_set <attribute> <0|1> [entity]: an enemy attribute (QC vr_attrs.qc's table: infected, elite, or its bit) given
-// or taken on that entity, or on the monster nearest the first player (Debug > Tools > Enemy Attributes).
+// vr_attr_set <attribute> <0|1> [entity]: an enemy attribute (QC vr_attrs.qc's table: infected, elite, or its bit)
+// given or taken on that entity, or on the monster nearest the first player (Debug > Tools > Enemy Attributes).
 namespace
 {
 void attrSet_f()
 {
-    if(Cmd_Argc() < 3)
+    if (Cmd_Argc() < 3)
     {
-        Con_Printf("vr_attr_set <attribute> <0|1> [entity]: infected, elite (QC vr_attrs.qc), on the nearest monster or that one\n");
+        Con_Printf(
+            "vr_attr_set <attribute> <0|1> [entity]: infected, elite (QC vr_attrs.qc), on the nearest monster or that one\n");
         return;
     }
-    if(!sv.active)
+    if (!sv.active)
     {
         Con_Printf("vr_attr_set: no game running here\n");
         return;
     }
     const progs::ServerVm vm;
-    const func_t count = progs::findFunction("VR_Attr_UiCount"), name = progs::findFunction("VR_Attr_UiName"),
-                 cmd = progs::findFunction("VR_Attr_Cmd");
-    if(!count || !name || !cmd)
+    const func_t          count = progs::findFunction("VR_Attr_UiCount"), name = progs::findFunction("VR_Attr_UiName"),
+                          cmd = progs::findFunction("VR_Attr_Cmd");
+    if (!count || !name || !cmd)
     {
         Con_Printf("vr_attr_set: not in this game's QC\n");
         return;
     }
-    int bit = 0;
-    const int n = static_cast<int>(progs::qcFloat(count));
-    for(int i = 0; i < n && i < 16 && !bit; i++)
+    int       bit = 0;
+    const int n   = static_cast<int>(progs::qcFloat(count));
+    for (int i = 0; i < n && i < 16 && !bit; i++)
     {
         char text[32];
         progs::qcText(text, sizeof(text), name, static_cast<float>(i));
         bit = !q_strcasecmp(text, Cmd_Argv(1)) ? 1 << i : 0;
     }
     bit = bit ? bit : atoi(Cmd_Argv(1));
-    if(bit <= 0)
+    if (bit <= 0)
     {
         Con_Printf("vr_attr_set: no attribute \"%s\"\n", Cmd_Argv(1));
         return;
     }
-    edict_t* e = Cmd_Argc() > 3 ? progs::edictAt(atoi(Cmd_Argv(3))) : nullptr;
+    edict_t* e             = Cmd_Argc() > 3 ? progs::edictAt(atoi(Cmd_Argv(3))) : nullptr;
     pr_global_struct->time = qcvm->time;
     pr_global_struct->self = EDICT_TO_PROG(qcvm->edicts);
-    G_FLOAT(OFS_PARM0) = static_cast<float>(bit);
-    G_FLOAT(OFS_PARM1) = atof(Cmd_Argv(2)) != 0.0 ? 1.f : 0.f;
-    G_INT(OFS_PARM2) = e ? EDICT_TO_PROG(e) : 0;
+    G_FLOAT(OFS_PARM0)     = static_cast<float>(bit);
+    G_FLOAT(OFS_PARM1)     = atof(Cmd_Argv(2)) != 0.0 ? 1.f : 0.f;
+    G_INT(OFS_PARM2)       = e ? EDICT_TO_PROG(e) : 0;
     PR_ExecuteProgram(cmd);
 }
 } // namespace
@@ -1399,7 +1523,9 @@ void attrSet_f()
 void registerCommands()
 {
     Cmd_AddCommand("vr_attr_set", attrSet_f);
-    Cmd_AddCommand("vr_humlook_reload", [] {
+    Cmd_AddCommand("vr_humlook_reload",
+                   []
+    {
         reload();
         Con_Printf("humlook: %d rows from %s, masks from %s\n", table.rows, tableName(), masksName());
     });
@@ -1413,41 +1539,41 @@ void registerCommands()
 void instanceRows(const entity_t* e, float rows[4][4])
 {
     ZA_MEMSET(rows, 0, sizeof(float) * 16);
-    if(vr_humlook.value == 0.f || numLooks <= 0 || !cl_entities || e < cl_entities || e >= cl_entities + cl_max_edicts)
+    if (vr_humlook.value == 0.f || numLooks <= 0 || !cl_entities || e < cl_entities || e >= cl_entities + cl_max_edicts)
     {
         return;
     }
     const int look = lookOf(static_cast<int>(e - cl_entities));
-    const int key = keyOf(look);
-    if(key < 0)
+    const int key  = keyOf(look);
+    if (key < 0)
     {
         return;
     }
-    const int part = key == keyPack ? 1 : 0;
-    const int body = look & (partPack - 1);
+    const int  part  = key == keyPack ? 1 : 0;
+    const int  body  = look & (partPack - 1);
     const bool elite = (look & eliteBit) != 0;
     // (an elite: its clothes the elite row's; its pack its weapon's colour, else the elite row's pack)
     const Spec* clothes = part ? nullptr : spec(body / maxCategories, elite ? catElite : body % maxCategories, 0);
-    const Spec* pack = spec(body / maxCategories, body % maxCategories, 1);
-    clothes = clothes && clothes->set ? clothes : nullptr;
-    pack = pack && pack->set ? pack : nullptr;
-    if(elite && !pack)
+    const Spec* pack    = spec(body / maxCategories, body % maxCategories, 1);
+    clothes             = clothes && clothes->set ? clothes : nullptr;
+    pack                = pack && pack->set ? pack : nullptr;
+    if (elite && !pack)
     {
         pack = spec(body / maxCategories, catElite, 1);
         pack = pack && pack->set ? pack : nullptr;
     }
     const bool overlay = studioOverlay();
-    if(!clothes && !pack && !overlay && !studioCursorOn())
+    if (!clothes && !pack && !overlay && !studioCursorOn())
     {
         return;
     }
-    Skin* s = skinFor(e->model, e->skinnum, key);
+    Skin*     s     = skinFor(e->model, e->skinnum, key);
     const int first = s ? upload(*s) : -1;
-    if(first < 0)
+    if (first < 0)
     {
         return;
     }
-    if(clothes)
+    if (clothes)
     {
         rows[0][0] = clothes->rgb[0];
         rows[0][1] = clothes->rgb[1];
@@ -1455,24 +1581,24 @@ void instanceRows(const entity_t* e, float rows[4][4])
         rows[0][3] = clothes->strength;
         rows[2][0] = clothes->light;
         rows[2][1] = clothes->tint;
-        if(elite && vr_elite_pulse.value > 0.f)
+        if (elite && vr_elite_pulse.value > 0.f)
         {
-            // (the elite's pulse: its dark gold row glows towards bright gold and back, brighter as it does; each one on its
-            // own phase by its number. The MP test reads the row at rest: rows[0] is the table's colour at t 0.)
+            // (the elite's pulse: its dark gold row glows towards bright gold and back, brighter as it does; each one
+            // on its own phase by its number. The MP test reads the row at rest: rows[0] is the table's colour at t 0.)
             const float phase = static_cast<float>(cl.time) * vr_elite_pulse_hz.value * 6.2831853f +
                                 static_cast<float>(e - cl_entities) * 1.7f;
             // (dead: the pulse fades out with the marker, eliteFade; the elite dye itself stays)
-            const float t = za::clamp(vr_elite_pulse.value, 0.f, 1.f) * (0.5f + 0.5f * za::sin(phase)) *
-                            eliteFade(static_cast<int>(e - cl_entities));
+            const float     t       = za::clamp(vr_elite_pulse.value, 0.f, 1.f) * (0.5f + 0.5f * za::sin(phase)) *
+                                      eliteFade(static_cast<int>(e - cl_entities));
             constexpr float gold[3] = {1.f, 0.85f, 0.35f};
-            for(int c = 0; c < 3; c++)
+            for (int c = 0; c < 3; c++)
             {
                 rows[0][c] = clothes->rgb[c] + (gold[c] - clothes->rgb[c]) * t;
             }
             rows[2][0] = clothes->light * (1.f + t);
         }
     }
-    if(pack)
+    if (pack)
     {
         rows[1][0] = pack->rgb[0];
         rows[1][1] = pack->rgb[1];
@@ -1494,13 +1620,13 @@ bool isElite(int num)
 
 float eliteFade(int num)
 {
-    if(num < 0 || num >= static_cast<int>(deaths.size()) || !deaths[static_cast<za::SizeT>(num)].dead)
+    if (num < 0 || num >= static_cast<int>(deaths.size()) || !deaths[static_cast<za::SizeT>(num)].dead)
     {
         return 1.f;
     }
-    const float span = vr_elite_death_fade.value;
+    const float  span  = vr_elite_death_fade.value;
     const double since = cl.time - deaths[static_cast<za::SizeT>(num)].at;
-    if(span <= 0.f || since >= static_cast<double>(span))
+    if (span <= 0.f || since >= static_cast<double>(span))
     {
         return 0.f;
     }
@@ -1516,21 +1642,21 @@ namespace
 // as Quake's flat model light did (the frame's few lights: a loop on the CPU, once an elite's instance).
 [[nodiscard]] float eliteLightLevel(const entity_t* e, const float light[3])
 {
-    const auto luma = [](const float* c) { return 0.3f * c[0] + 0.59f * c[1] + 0.11f * c[2]; };
-    float level = luma(light) * (gl_overbright_models.value != 0.f ? 2.f : 1.f);
-    if(VR_ModelDlightsPerPixel())
+    const auto luma  = [](const float* c) { return 0.3f * c[0] + 0.59f * c[1] + 0.11f * c[2]; };
+    float      level = luma(light) * (gl_overbright_models.value != 0.f ? 2.f : 1.f);
+    if (VR_ModelDlightsPerPixel())
     {
         float dyn = 0.f;
-        for(int i = 0; i < r_framedata.numlights; i++)
+        for (int i = 0; i < r_framedata.numlights; i++)
         {
             const gpulight_t* l = &r_lightbuffer.lights[i];
-            if(l->shadow[3] != 0.f) // (a map light's shadow entry)
+            if (l->shadow[3] != 0.f) // (a map light's shadow entry)
             {
                 continue;
             }
             const float d[3] = {e->origin[0] - l->pos[0], e->origin[1] - l->pos[1], e->origin[2] - l->pos[2]};
             const float dist = za::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
-            if(dist < l->radius)
+            if (dist < l->radius)
             {
                 dyn += (l->radius - dist) * VR_SpotCone(l, e->origin) * luma(l->color);
             }
@@ -1544,53 +1670,56 @@ namespace
 void eliteGlow(const entity_t* e, float out[4], const float* light)
 {
     ZA_MEMSET(out, 0, sizeof(float) * 4);
-    if(vr_elite_glow.value <= 0.f || vr_elite_glow_on.value == 0.f || !cl_entities || !e)
+    if (vr_elite_glow.value <= 0.f || vr_elite_glow_on.value == 0.f || !cl_entities || !e)
     {
         return;
     }
     const entity_t* drawn = e;
-    const bool worn = e < cl_entities || e >= cl_entities + cl_max_edicts;
-    if(worn)
+    const bool      worn  = e < cl_entities || e >= cl_entities + cl_max_edicts;
+    if (worn)
     {
         e = agarmor::sourceOf(e); // (an armour's plates or its joints' leather: its wearer's)
-        if(!e || e < cl_entities || e >= cl_entities + cl_max_edicts)
+        if (!e || e < cl_entities || e >= cl_entities + cl_max_edicts)
         {
             return;
         }
     }
     const int num = static_cast<int>(e - cl_entities);
-    if(!(lookOf(num) & eliteBit))
+    if (!(lookOf(num) & eliteBit))
     {
         return;
     }
     // Dead: fading out over vr_elite_death_fade, then none (his note 2026-11-30); its plates' outline with it (sourceOf).
     const float fade = eliteFade(num);
-    if(fade <= 0.f)
+    if (fade <= 0.f)
     {
         return;
     }
     float strength = za::clamp(vr_elite_glow.value, 0.f, 4.f) * fade * markerPulse(num);
-    // Weaker in the dark (vr_elite_glow_light_adapt; his note 2026-11-28: too strong in dark areas): by its light's share
-    // of vr_elite_glow_light_ref, never under vr_elite_glow_light_floor. (No light given: a test's read, full.)
+    // Weaker in the dark (vr_elite_glow_light_adapt; his note 2026-11-28: too strong in dark areas): by its light's
+    // share of vr_elite_glow_light_ref, never under vr_elite_glow_light_floor. (No light given: a test's read, full.)
     const float adapt = za::clamp(vr_elite_glow_light_adapt.value, 0.f, 1.f);
-    if(light)
+    if (light)
     {
         const float level = eliteLightLevel(drawn, light);
         const float share = za::clamp(level / za::max(vr_elite_glow_light_ref.value, 0.01f), 0.f, 1.f);
-        const float by = adapt > 0.f ? za::max(1.f - adapt * (1.f - share), za::clamp(vr_elite_glow_light_floor.value, 0.f, 1.f)) : 1.f;
+        const float by = adapt > 0.f
+                             ? za::max(1.f - adapt * (1.f - share), za::clamp(vr_elite_glow_light_floor.value, 0.f, 1.f))
+                             : 1.f;
         strength *= by;
-        if(!worn) // (its body's: vr_humlook_info)
+        if (!worn) // (its body's: vr_humlook_info)
         {
-            if(static_cast<int>(drawnMarkers.size()) <= num)
+            if (static_cast<int>(drawnMarkers.size()) <= num)
             {
                 drawnMarkers.resize(static_cast<za::SizeT>(num + 1));
             }
             drawnMarkers[static_cast<za::SizeT>(num)] = DrawnMarker{level, by};
         }
     }
-    const float colour[3] = {za::clamp(vr_elite_glow_r.value, 0.f, 1.f), za::clamp(vr_elite_glow_g.value, 0.f, 1.f),
-        za::clamp(vr_elite_glow_b.value, 0.f, 1.f)};
-    for(int c = 0; c < 3; c++)
+    const float colour[3] = {za::clamp(vr_elite_glow_r.value, 0.f, 1.f),
+                             za::clamp(vr_elite_glow_g.value, 0.f, 1.f),
+                             za::clamp(vr_elite_glow_b.value, 0.f, 1.f)};
+    for (int c = 0; c < 3; c++)
     {
         out[c] = colour[c] * strength;
     }
@@ -1598,9 +1727,9 @@ void eliteGlow(const entity_t* e, float out[4], const float* light)
     // halves as the whole part (1 .. 16: 0.5 .. 8, kept small for a half-float's precision), half its fill as the
     // fraction; never 0 while lit. (The plates: their outline alone, no fill over their faces: the tier's colour stays
     // clearly read under the gold trim.)
-    const float power = 2.f / za::clamp(vr_elite_glow_width.value, 0.25f, 4.f);
+    const float power  = 2.f / za::clamp(vr_elite_glow_width.value, 0.25f, 4.f);
     const float halves = za::clamp(static_cast<float>(static_cast<int>(power * 2.f + 0.5f)), 1.f, 16.f);
-    out[3] = halves + 0.5f * (worn ? 0.f : za::clamp(vr_elite_glow_fill.value, 0.f, 1.f));
+    out[3]             = halves + 0.5f * (worn ? 0.f : za::clamp(vr_elite_glow_fill.value, 0.f, 1.f));
 }
 
 float eliteGlowFill(const float glow[4])
@@ -1616,57 +1745,59 @@ float eliteGlowRim(const float glow[4])
 void testFrame()
 {
     FadeTest& t = fadeTest;
-    if(t.step == 0)
+    if (t.step == 0)
     {
         return;
     }
     constexpr const char* name = "humlook fadetest";
     t.frames++;
     const bool playing = sv.active && cl_entities && cls.signon == SIGNONS;
-    if(t.step == 1 && !playing && t.frames <= 72 * 15)
+    if (t.step == 1 && !playing && t.frames <= 72 * 15)
     {
         return; // (its game still loading)
     }
-    if(!playing)
+    if (!playing)
     {
-        t.tally.check(false, name, t.step == 1 ? "timed out: no game (vr_scenario elite_marker first)" : "the game ended mid-test");
+        t.tally.check(false,
+                      name,
+                      t.step == 1 ? "timed out: no game (vr_scenario elite_marker first)" : "the game ended mid-test");
         t.tally.verdict(name);
         t.step = 0;
         return;
     }
     const float span = za::max(vr_elite_death_fade.value, 0.f);
-    if(t.step == 1) // three living elite bodies on the client (the ordinary armed ones made elite once)
+    if (t.step == 1) // three living elite bodies on the client (the ordinary armed ones made elite once)
     {
         int found = 0, ordinary[3] = {}, ordinaries = 0;
-        for(int i = svs.maxclients + 1; i < static_cast<int>(looks.size()) && i < cl_max_edicts; i++)
+        for (int i = svs.maxclients + 1; i < static_cast<int>(looks.size()) && i < cl_max_edicts; i++)
         {
             const int look = looks[static_cast<za::SizeT>(i)];
-            if(look <= 0 || (look & partPack) || (look & deadBit) || !cl_entities[i].model)
+            if (look <= 0 || (look & partPack) || (look & deadBit) || !cl_entities[i].model)
             {
                 continue;
             }
-            if((look & eliteBit) && found < 3)
+            if ((look & eliteBit) && found < 3)
             {
                 t.elites[found++] = i;
             }
-            else if(!(look & eliteBit) && ordinaries < 3)
+            else if (!(look & eliteBit) && ordinaries < 3)
             {
                 ordinary[ordinaries++] = i;
             }
         }
-        if(found >= 3)
+        if (found >= 3)
         {
-            t.step = 2;
+            t.step   = 2;
             t.frames = 0;
         }
-        else if(t.frames == 1 || t.frames % 36 == 0)
+        else if (t.frames == 1 || t.frames % 36 == 0)
         {
-            for(int k = 0; k < ordinaries && k < 3 - found; k++)
+            for (int k = 0; k < ordinaries && k < 3 - found; k++)
             {
                 Cbuf_AddText(va("vr_attr_set elite 1 %d\n", ordinary[k]));
             }
         }
-        if(t.step == 1 && t.frames > 72 * 15)
+        if (t.step == 1 && t.frames > 72 * 15)
         {
             t.tally.check(false, name, "timed out: three living elites never seen (vr_scenario elite_marker first)");
             t.tally.verdict(name);
@@ -1674,77 +1805,84 @@ void testFrame()
         }
         return;
     }
-    if(t.step == 2) // settled: all three at full, then two killed on the server
+    if (t.step == 2) // settled: all three at full, then two killed on the server
     {
-        if(t.frames < 3)
+        if (t.frames < 3)
         {
             return;
         }
-        t.full = markerOf(t.elites[2]);
+        t.full    = markerOf(t.elites[2]);
         bool same = t.full > 0.f;
-        for(int k = 0; k < 3; k++)
+        for (int k = 0; k < 3; k++)
         {
             same = same && za::abs(markerOf(t.elites[k]) - t.full) < 1e-4f && eliteFade(t.elites[k]) == 1.f;
         }
-        Con_Printf("humlook fadetest: elites %d (to kill), %d (to overkill), %d (left alive); marker %.3f\n", t.elites[0],
-            t.elites[1], t.elites[2], t.full);
+        Con_Printf("humlook fadetest: elites %d (to kill), %d (to overkill), %d (left alive); marker %.3f\n",
+                   t.elites[0],
+                   t.elites[1],
+                   t.elites[2],
+                   t.full);
         t.tally.check(same, name, "the three living elites' marker not all at full before the kill");
         const float h0 = hurtToDeath(t.elites[0], 0.f, 0);   // (just past its health: a corpse or a ragdoll)
         const float h1 = hurtToDeath(t.elites[1], 400.f, 2); // (400 a hit, its corpse hit twice more: overkilled)
-        Con_Printf("humlook fadetest: killed %d (health %.0f, %s), overkilled %d (health %.0f, %s)\n", t.elites[0], h0,
-            cl_entities[t.elites[0]].model ? cl_entities[t.elites[0]].model->name : "-", t.elites[1], h1,
-            cl_entities[t.elites[1]].model ? cl_entities[t.elites[1]].model->name : "-");
+        Con_Printf("humlook fadetest: killed %d (health %.0f, %s), overkilled %d (health %.0f, %s)\n",
+                   t.elites[0],
+                   h0,
+                   cl_entities[t.elites[0]].model ? cl_entities[t.elites[0]].model->name : "-",
+                   t.elites[1],
+                   h1,
+                   cl_entities[t.elites[1]].model ? cl_entities[t.elites[1]].model->name : "-");
         t.tally.check(h0 <= 0.f && h1 <= 0.f, name, "the two elites not killed");
         t.killedAt = cl.time;
         t.last[0] = t.last[1] = t.full;
-        t.step = 3;
-        t.frames = 0;
+        t.step                = 3;
+        t.frames              = 0;
         return;
     }
     // step 3: sampled each frame from the kill
     const double since = cl.time - t.killedAt;
-    float g[3];
-    for(int k = 0; k < 3; k++)
+    float        g[3];
+    for (int k = 0; k < 3; k++)
     {
         g[k] = markerOf(t.elites[k]);
     }
-    for(int k = 0; k < 2; k++)
+    for (int k = 0; k < 2; k++)
     {
         t.maxStep[k] = za::max(t.maxStep[k], t.last[k] - g[k]);
-        t.rose[k] = t.rose[k] || g[k] > t.last[k] + 1e-4f;
-        if(g[k] <= 0.f && t.zeroAt[k] < 0.0)
+        t.rose[k]    = t.rose[k] || g[k] > t.last[k] + 1e-4f;
+        if (g[k] <= 0.f && t.zeroAt[k] < 0.0)
         {
             t.zeroAt[k] = since;
         }
-        if(t.atHalf[k] < 0.f && since >= static_cast<double>(span) * 0.5)
+        if (t.atHalf[k] < 0.f && since >= static_cast<double>(span) * 0.5)
         {
             t.atHalf[k] = g[k] / t.full;
         }
         t.last[k] = g[k];
     }
     t.aliveSteady = t.aliveSteady && za::abs(g[2] - t.full) < 1e-4f;
-    if(t.frames % 18 == 1)
+    if (t.frames % 18 == 1)
     {
         Con_Printf("humlook fadetest: t %.2f s: killed %.3f, overkilled %.3f, alive %.3f\n", since, g[0], g[1], g[2]);
     }
     // (the dye's rows, the killed one's and the living one's, this frame and the last: a pulse changes them each frame)
     const int pulseOf[2] = {t.elites[0], t.elites[2]};
-    float rows[2][4][4];
-    for(int k = 0; k < 2; k++)
+    float     rows[2][4][4];
+    for (int k = 0; k < 2; k++)
     {
         instanceRows(&cl_entities[pulseOf[k]], rows[k]);
     }
     const bool finished = since >= static_cast<double>(span) + 0.5 || t.frames >= 72 * 30;
-    if(!finished)
+    if (!finished)
     {
         ZA_MEMCPY(t.prevRows, rows, sizeof(rows));
         return;
     }
     // Done: its plates' outline gone with it; its dye pulse stopped (the living one's still on); its gold trim kept.
-    for(int v = 0; v < cl_numvisedicts; v++)
+    for (int v = 0; v < cl_numvisedicts; v++)
     {
         const entity_t* e = cl_visedicts[v];
-        if(e && (e < cl_entities || e >= cl_entities + cl_max_edicts) && agarmor::sourceOf(e) == &cl_entities[t.elites[0]])
+        if (e && (e < cl_entities || e >= cl_entities + cl_max_edicts) && agarmor::sourceOf(e) == &cl_entities[t.elites[0]])
         {
             float pg[4];
             eliteGlow(e, pg);
@@ -1756,21 +1894,36 @@ void testFrame()
     const bool pulsing = vr_elite_pulse.value > 0.f; // (the dye's pulse off: nothing to see on the living one either)
     const bool aliveWaves = !pulsing || (rows[1][3][0] > 0.f && ZA_MEMCMP(rows[1], t.prevRows[1], sizeof(rows[1])) != 0);
     const char* what[2] = {"killed", "overkilled"};
-    for(int k = 0; k < 2; k++)
+    for (int k = 0; k < 2; k++)
     {
-        Con_Printf("humlook fadetest: %s: 0 at %.3f s (span %.2f), at half the span x%.2f, largest drop in a frame %.4f (x%.3f "
-                   "of full)%s\n", what[k], t.zeroAt[k], span, t.atHalf[k], t.maxStep[k], t.maxStep[k] / t.full,
+        Con_Printf(
+            "humlook fadetest: %s: 0 at %.3f s (span %.2f), at half the span x%.2f, largest drop in a frame %.4f (x%.3f "
+            "of full)%s\n",
+            what[k],
+            t.zeroAt[k],
+            span,
+            t.atHalf[k],
+            t.maxStep[k],
+            t.maxStep[k] / t.full,
             t.rose[k] ? ", ROSE" : "");
         // (the dead bit arrives a server frame after the kill: a frame or two late)
-        t.tally.check(t.zeroAt[k] >= 0.0 && t.zeroAt[k] <= static_cast<double>(span) + 0.1, name, va("%s: not 0 within the span", what[k]));
-        t.tally.check(t.zeroAt[k] >= static_cast<double>(span) - 0.1, name, va("%s: gone before the span (not a fade)", what[k]));
+        t.tally.check(t.zeroAt[k] >= 0.0 && t.zeroAt[k] <= static_cast<double>(span) + 0.1,
+                      name,
+                      va("%s: not 0 within the span", what[k]));
+        t.tally.check(t.zeroAt[k] >= static_cast<double>(span) - 0.1,
+                      name,
+                      va("%s: gone before the span (not a fade)", what[k]));
         t.tally.check(t.maxStep[k] <= 0.03f * t.full && !t.rose[k], name, va("%s: not smooth (a jump, or rising)", what[k]));
         t.tally.check(t.atHalf[k] > 0.3f && t.atHalf[k] < 0.7f, name, va("%s: not about half way at half the span", what[k]));
         t.tally.check(t.last[k] == 0.f, name, va("%s: not off at the end", what[k]));
     }
     Con_Printf("humlook fadetest: alive %s; killed one's plates %d, lit %d; its dye pulse %s, the living one's %s; trim kept %s\n",
-        t.aliveSteady ? "steady" : "CHANGED", t.plates, t.platesLit, deadSteady ? "stopped" : "ON", aliveWaves ? "on" : "OFF",
-        isElite(t.elites[0]) ? "yes" : "no");
+               t.aliveSteady ? "steady" : "CHANGED",
+               t.plates,
+               t.platesLit,
+               deadSteady ? "stopped" : "ON",
+               aliveWaves ? "on" : "OFF",
+               isElite(t.elites[0]) ? "yes" : "no");
     t.tally.check(t.aliveSteady, name, "the living elite's marker changed");
     t.tally.check(t.platesLit == 0, name, "the killed elite's plates still glow");
     t.tally.check(deadSteady, name, "the killed elite's dye still pulses");
@@ -1784,7 +1937,7 @@ void testFrame()
 
 extern "C" void VR_HumlookBind(void)
 {
-    if(qvr::humlook::buffer)
+    if (qvr::humlook::buffer)
     {
         GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 17, qvr::humlook::buffer, 0, sizeof(za::U32) * qvr::humlook::bufferWords);
     }

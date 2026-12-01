@@ -41,14 +41,14 @@
 namespace qvr::netsnap
 {
 
-inline constexpr int ring = 32;           // snapshots each side keeps (an acknowledgement older than this: sent whole)
-inline constexpr int avatarKey = 1 << 16; // + a player's entity: his avatar's record
-inline constexpr int clientdataKey = 0;   // the player's own state (svc_clientdata)
-inline constexpr int predictKey = 2 << 16; // his walk's state (QVR_SVC_PREDICT, vr_predict.cpp)
-inline constexpr int heldKey = predictKey + 1; // what his hands hold, and where (QVR_SVC_HELDPLACE, vr_held.cpp, B27)
-inline constexpr int poseKey = 3 << 16;    // + an armed humanoid's entity: its pose this frame (QVR_SVC_ARMPOSE, B12)
-inline constexpr int ragKey = 4 << 16;     // + a ragdoll's entity: its parts' places (QVR_SVC_RAGPOSE, vr_netragdoll.cpp)
-inline constexpr int keyLimit = 5 << 16;   // every key below this
+inline constexpr int ring          = 32; // snapshots each side keeps (an acknowledgement older than this: sent whole)
+inline constexpr int avatarKey     = 1 << 16;   // + a player's entity: his avatar's record
+inline constexpr int clientdataKey = 0;         // the player's own state (svc_clientdata)
+inline constexpr int predictKey    = 2 << 16;   // his walk's state (QVR_SVC_PREDICT, vr_predict.cpp)
+inline constexpr int heldKey  = predictKey + 1; // what his hands hold, and where (QVR_SVC_HELDPLACE, vr_held.cpp, B27)
+inline constexpr int poseKey  = 3 << 16; // + an armed humanoid's entity: its pose this frame (QVR_SVC_ARMPOSE, B12)
+inline constexpr int ragKey   = 4 << 16; // + a ragdoll's entity: its parts' places (QVR_SVC_RAGPOSE, vr_netragdoll.cpp)
+inline constexpr int keyLimit = 5 << 16; // every key below this
 
 // Two kept places of an entity `span` seconds apart further than this on an axis: a teleport, not lerped across (100
 // units at the frames' rate as before; a slower send rate or a lost message lets a body at twice sv_maxvelocity's
@@ -70,19 +70,19 @@ struct Record
     za::I32 key{0};
     za::I32 at{0};
     za::I32 len{0};
-    bool fresh{false}; // its entry was in this snapshot (new or changed; not the base's kept: B12c's samples): decode's,
-                       // and encode's `sent` (B13c: the lag compensation's places he was sent)
+    bool    fresh{false}; // its entry was in this snapshot (new or changed; not the base's kept: B12c's samples):
+                          // decode's, and encode's `sent` (B13c: the lag compensation's places he was sent)
 };
 struct Snapshot
 {
-    za::U32 seq{0};
-    za::U32 baseSeq{0}; // the snapshot it was coded against (0: none; B12b's trend)
+    za::U32            seq{0};
+    za::U32            baseSeq{0}; // the snapshot it was coded against (0: none; B12b's trend)
     za::Vector<Record> records;
     za::Vector<za::U8> bytes;
 
-    void clear();
-    void add(int key, const za::U8* data, int len); // (keys in any order: sortByKey after)
-    void sortByKey();
+    void                        clear();
+    void                        add(int key, const za::U8* data, int len); // (keys in any order: sortByKey after)
+    void                        sortByKey();
     [[nodiscard]] const za::U8* data(const Record& r) const;
 };
 
@@ -98,22 +98,42 @@ struct Snapshot
 struct Trend
 {
     const Snapshot* older{nullptr};
-    int ahead{0}, span{0};
+    int             ahead{0}, span{0};
 };
 // `cosmetic` (one a `cur` record, or nullptr) marks the cosmetic fragments' records, whose changed entries take at most
 // `cosmeticBudget` bytes (by priority, with `prio`; B12c), the rest waiting as a rate's do; with `cosmeticFill` (> 0)
 // only what the other entries leave under that many bytes of body (B18). With `prio`, the ragdolls' changed records
 // (keyClass 5) go only in the room every other entry leaves, under `ragSoft` bytes of body too (>= 0; ragsync2).
-int encode(const Snapshot* base, const Snapshot& cur, sizebuf_t* body, int budget, Snapshot& sent, unsigned pflags,
-    const Trend* trend, const float* prio = nullptr, za::U8* unsent = nullptr, int soft = -1, const za::U8* cosmetic = nullptr,
-    int cosmeticBudget = -1, int cosmeticFill = -1, int ragSoft = -1);
+int encode(const Snapshot* base,
+           const Snapshot& cur,
+           sizebuf_t*      body,
+           int             budget,
+           Snapshot&       sent,
+           unsigned        pflags,
+           const Trend*    trend,
+           const float*    prio           = nullptr,
+           za::U8*         unsent         = nullptr,
+           int             soft           = -1,
+           const za::U8*   cosmetic       = nullptr,
+           int             cosmeticBudget = -1,
+           int             cosmeticFill   = -1,
+           int             ragSoft        = -1);
 // `tally` (keyClasses counts, or nullptr): each entry's bytes added by its key's class (keyClass).
-[[nodiscard]] bool decode(const Snapshot* base, int bodyLen, Snapshot& out, unsigned pflags, const Trend* trend,
-    long long* tally = nullptr);
+[[nodiscard]] bool decode(const Snapshot* base,
+                          int             bodyLen,
+                          Snapshot&       out,
+                          unsigned        pflags,
+                          const Trend*    trend,
+                          long long*      tally = nullptr);
 inline constexpr int keyClasses = 6; // 0 the player state, 1 an entity, 2 an avatar, 3 the walk's state, 4 a pose, 5 a ragdoll
 [[nodiscard]] constexpr int keyClass(int key)
 {
-    return key == clientdataKey ? 0 : key < avatarKey ? 1 : key < predictKey ? 2 : key < poseKey ? 3 : key < ragKey ? 4 : 5;
+    return key == clientdataKey ? 0
+           : key < avatarKey    ? 1
+           : key < predictKey   ? 2
+           : key < poseKey      ? 3
+           : key < ragKey       ? 4
+                                : 5;
 }
 
 // Server (sv_main.c through vr_api.h). begin: whether this datagram's records go into a snapshot (a remote client that
@@ -126,10 +146,10 @@ inline constexpr int keyClasses = 6; // 0 the player state, 1 an entity, 2 an av
 // (review 2026-11-18, finding 12) What a remote client may be sent a second, B/s (0: no cap): his vr_net_rate under the
 // server's vr_net_rate_max (his 0: the server's). The snapshot's bucket and the voice relay's share of it.
 [[nodiscard]] int clientRate(const client_t* client);
-void serverTake(sizebuf_t* msg, int at, int key);
-void serverRecord(int key, const za::U8* data, int len);
-void serverEnd(sizebuf_t* msg);
-void serverCharge(int bytes); // the datagram whose snapshot serverEnd wrote: its size, off his rate's bucket
+void              serverTake(sizebuf_t* msg, int at, int key);
+void              serverRecord(int key, const za::U8* data, int len);
+void              serverEnd(sizebuf_t* msg);
+void serverCharge(int bytes);          // the datagram whose snapshot serverEnd wrote: its size, off his rate's bucket
 void serverAck(int slot, za::U32 seq); // QVR_CLC_MOVES's acknowledgement
 void serverReset(int slot, bool keepCounts = false); // a new connection's (or, counts kept, a new map's spawn)
 // (B13c) What his client drew a record from: the server times of his kept snapshots made at or before `upTo` that
@@ -139,29 +159,29 @@ void serverReset(int slot, bool keepCounts = false); // a new connection's (or, 
 int serverSentTimes(int slot, int key, double upTo, double* out, int most, double& oldest, bool& sightBegan);
 struct ServerCounts
 {
-    int sent{0}, full{0}, delta{0}, cut{0};
-    int rate{0};           // his rate (B/s; 0 none)
-    long long waited{0};   // changed records that waited (his rate, or a full datagram)
-    int waitFrames{0};     // snapshots in which any waited
+    int       sent{0}, full{0}, delta{0}, cut{0};
+    int       rate{0};       // his rate (B/s; 0 none)
+    long long waited{0};     // changed records that waited (his rate, or a full datagram)
+    int       waitFrames{0}; // snapshots in which any waited
     long long bytes{0};
-    long long cosmeticBytes{0}; // (B12c) the cosmetic fragments' entries' bytes ...
+    long long cosmeticBytes{0};  // (B12c) the cosmetic fragments' entries' bytes ...
     long long cosmeticWaited{0}; // ... and their changed records that waited for their budget (or his rate)
-    long long ragHeld{0};  // (ragsync) ragdolls' changed records held by vr_net_ragdoll_bytes
-    long long ragWaited{0}; // (ragsync2) ragdolls' records that waited (held, or no room left by the others)
-    za::U32 seq{0}, acked{0};
+    long long ragHeld{0};        // (ragsync) ragdolls' changed records held by vr_net_ragdoll_bytes
+    long long ragWaited{0};      // (ragsync2) ragdolls' records that waited (held, or no room left by the others)
+    za::U32   seq{0}, acked{0};
 };
 [[nodiscard]] ServerCounts serverCounts(int slot);
 
 // Client. ack: the newest snapshot read (QVR_CLC_MOVES), 0 none. parse: QVR_SVC_SNAPSHOT's body (its records parsed).
 [[nodiscard]] za::U32 clientAck();
-void parse();
-void clientClear();
-// A demo begun mid-game (VR_WriteDemoState): none acknowledged until a whole snapshot comes, so the demo has one to start
-// from (the deltas before it are kept as they are read).
+void                  parse();
+void                  clientClear();
+// A demo begun mid-game (VR_WriteDemoState): none acknowledged until a whole snapshot comes, so the demo has one to
+// start from (the deltas before it are kept as they are read).
 void clientWantWhole();
 struct ClientCounts
 {
-    int decoded{0}, undecodable{0}, bad{0}, records{0};
+    int       decoded{0}, undecodable{0}, bad{0}, records{0};
     long long bytes{0};
 };
 [[nodiscard]] ClientCounts clientCounts();
@@ -174,15 +194,15 @@ void noteCommand(int at);
 void bytesReport();
 void bytesReset();
 
-// The interpolation buffer. active: a remote server's snapshots read, vr_net_interp on (not a demo). frame: once a frame
-// before the entities are placed (its clock). entity: entity `num`'s place and angles a delay behind; false: as before.
-// time: the server time the others are drawn at (active only). delayMs, holds: vr_mp_status.
-[[nodiscard]] bool interpActive();
-void interpFrame();
-[[nodiscard]] bool interpEntity(int num, float origin[3], float angles[3]);
+// The interpolation buffer. active: a remote server's snapshots read, vr_net_interp on (not a demo). frame: once a
+// frame before the entities are placed (its clock). entity: entity `num`'s place and angles a delay behind; false: as
+// before. time: the server time the others are drawn at (active only). delayMs, holds: vr_mp_status.
+[[nodiscard]] bool   interpActive();
+void                 interpFrame();
+[[nodiscard]] bool   interpEntity(int num, float origin[3], float angles[3]);
 [[nodiscard]] double interpTime();
 [[nodiscard]] double interpDelayMs();
-[[nodiscard]] int interpHolds();
+[[nodiscard]] int    interpHolds();
 [[nodiscard]] double interpNewest(); // the newest message's server time (vr_mp_trace)
 // Entity `num`'s sample `back` messages before its newest (0: the newest): its server time and place (vr_mp_trace).
 [[nodiscard]] bool interpSample(int num, int back, double& t, float origin[3]);

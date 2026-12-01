@@ -42,12 +42,12 @@ struct Box
 };
 
 // Holster Setup's size of a zone's holster or pouch (vr_holster_size_<zone>, clamped): its box and its model, times.
-[[nodiscard]] float size(int zone);
-[[nodiscard]] cvar_t& sizeCvar(int zone);
+[[nodiscard]] float       size(int zone);
+[[nodiscard]] cvar_t&     sizeCvar(int zone);
 [[nodiscard]] const char* name(int zone); // "lhip", "ammopouch" (vr_holster_zones_report's)
 
-// For Holster Setup (vr_holstersetup.cpp): zone `zone`'s reach point now (body::holsterPositions, the pouches'), and its
-// box as the hands find it. False: a pouch not there.
+// For Holster Setup (vr_holstersetup.cpp): zone `zone`'s reach point now (body::holsterPositions, the pouches'), and
+// its box as the hands find it. False: a pouch not there.
 [[nodiscard]] bool pivotNow(const hands::State& s, int zone, glm::vec3& out);
 [[nodiscard]] bool boxNow(const hands::State& s, int zone, Box& out);
 // How deep `p` is in `b`: 0 at its middle, 1 on its surface, more outside.
@@ -56,8 +56,13 @@ struct Box
 // The way a zone's holster or pouch is drawn this frame (vr_view.cpp): `pivot` its reach point (body::holsterPosition,
 // the pouches' positions), its turned frame (`out` away from the body, `side` outwards, `up`), `at` the holster model's
 // origin (the loops a gun hangs in; a pouch's back) and whether a weapon is in it.
-void publish(int zone, const glm::vec3& pivot, const glm::vec3& out, const glm::vec3& side, const glm::vec3& up,
-    const glm::vec3& at, bool occupied);
+void publish(int              zone,
+             const glm::vec3& pivot,
+             const glm::vec3& out,
+             const glm::vec3& side,
+             const glm::vec3& up,
+             const glm::vec3& at,
+             bool             occupied);
 // Where zone `zone`'s holster was last drawn (publish's `at`, the world), within the last few frames; false: not drawn.
 // (The holster menu's body preview points each slot at it: vr_flatholster.cpp.)
 [[nodiscard]] bool drawnAt(int zone, glm::vec3& out);
@@ -66,11 +71,14 @@ void publish(int zone, const glm::vec3& pivot, const glm::vec3& out, const glm::
 
 // The zone a hand is deepest in (zone index, or -1), the holsters at `holsters`, the pouches at their positions when
 // present; remembered for the hysteresis and the wireframes.
-[[nodiscard]] int pick(const hands::State& s, int hand, const body::HolsterPositions& holsters,
-    const glm::vec3* grenadePouch, const glm::vec3* ammoPouch);
+[[nodiscard]] int pick(const hands::State&           s,
+                       int                           hand,
+                       const body::HolsterPositions& holsters,
+                       const glm::vec3*              grenadePouch,
+                       const glm::vec3*              ammoPouch);
 
-// Zone `zone`'s holster model origin as drawn (the pivot if not drawn) plus `offset` in its frame (out, side, up), for the
-// mock hands' tests (vr_mock_hand_to <hand> zone). False for no such zone, or a pouch not there.
+// Zone `zone`'s holster model origin as drawn (the pivot if not drawn) plus `offset` in its frame (out, side, up), for
+// the mock hands' tests (vr_mock_hand_to <hand> zone). False for no such zone, or a pouch not there.
 [[nodiscard]] bool drawnPoint(const hands::State& s, int zone, const glm::vec3& offset, glm::vec3& out);
 
 // `boxMiddle`: the zone's box's middle instead (its offsets, vr_holster_zone_<kind>_x/y/z, applied; vr_mock_hand_to
@@ -84,13 +92,13 @@ void publish(int zone, const glm::vec3& pivot, const glm::vec3& out, const glm::
 // a sphere of vr_holster_zone_handle_radius round it is that holster's zone too, for a hand without a gun.
 void publishGrip(int zone, const glm::vec3& grip);
 
-// Dragging a zone by hand (vr_holster_zone_<kind>_drag; archive/ROUND22.md, "Holster zones: dragged by hand, on the clone"):
-// a grip pressed with the hand inside a zone of a kind switched on takes hold of it (true: the press, and later its
-// release, are not the game's); the second hand on the same kind resizes it instead. dragFrame (once a frame, after
-// the buttons) moves the held kind's offsets (vr_holster_zone_<kind>_x/y/z) with the hand in the body's frame, or
+// Dragging a zone by hand (vr_holster_zone_<kind>_drag; archive/ROUND22.md, "Holster zones: dragged by hand, on the
+// clone"): a grip pressed with the hand inside a zone of a kind switched on takes hold of it (true: the press, and
+// later its release, are not the game's); the second hand on the same kind resizes it instead. dragFrame (once a frame,
+// after the buttons) moves the held kind's offsets (vr_holster_zone_<kind>_x/y/z) with the hand in the body's frame, or
 // its depth, width and height with the hands' spread.
 [[nodiscard]] bool dragGrip(int hand, bool down);
-void dragFrame();
+void               dragFrame();
 
 // The wireframes (vr_holster_zones_show): idle grey, occupied blue, a candidate (a point of the hand's in it, not the
 // deepest) yellow, the one a hand is at green (holding a gun: where it would go); the hands' points as dots. A kind
@@ -98,8 +106,8 @@ void dragFrame();
 // the body's mirror image too while it is drawn (vr_bodyclone.cpp).
 void queueDebug(const hands::State& s);
 
-// vr_holster_zones_report: each zone (its middle in the body's frame from the eyes, its size) and each hand's points and
-// their depth in each zone, the one it is at.
+// vr_holster_zones_report: each zone (its middle in the body's frame from the eyes, its size) and each hand's points
+// and their depth in each zone, the one it is at.
 void report_f();
 
 } // namespace qvr::zones

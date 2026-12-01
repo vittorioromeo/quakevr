@@ -44,7 +44,7 @@ QVR_MODEL_ID(VShot2, "progs/v_shot2.mdl")
 QVR_MODEL_ID(VKsword, "progs/v_ksword.mdl")
 QVR_MODEL_ID(VHksword, "progs/v_hksword.mdl")
 QVR_MODEL_ID(VDagger, "progs/v_dagger.mdl") // the dagger (QC VR_SWORDKIND_DAGGER: the knight's sword made short)
-QVR_MODEL_ID(VSpear, "progs/v_spear.mdl")   // the spear (QC VR_SWORDKIND_SPEAR: a pole weapon, the Crystal Lance's hold)
+QVR_MODEL_ID(VSpear, "progs/v_spear.mdl") // the spear (QC VR_SWORDKIND_SPEAR: a pole weapon, the Crystal Lance's hold)
 QVR_MODEL_ID(VHammer, "progs/v_hammer.mdl")
 QVR_MODEL_ID(VLaserg, "progs/v_laserg.mdl")
 QVR_MODEL_ID(VCrowbar, "progs/v_crowbar.mdl")
@@ -54,6 +54,7 @@ QVR_MODEL_ID(Mg3SuperAxe, "owned/mg3/progs/v_hammer.mdl")
 QVR_MODEL_ID(Mg3SuperAxeGlow, "owned/mg3/progs/v_hammer_glow.mdl")
 // Dawn of the Machine's monsters, read from the owned MG3 pack in place (QC vr_mg3_*.qc): their ragdoll rigs
 // (vr_ragdoll.cpp seedTables).
+// clang-format off
 QVR_MODEL_ID(Mg3OgreRocket, "owned/mg3/progs/ogre_rocket.mdl")
 QVR_MODEL_ID(Mg3DogExplosive, "owned/mg3/progs/dog_explosive.mdl")
 QVR_MODEL_ID(Mg3Rknight, "owned/mg3/progs/rknight.mdl")
@@ -62,6 +63,7 @@ QVR_MODEL_ID(VrGrunt, "progs/vrgrunt.mdl") // the armed grunt: the grunt without
 QVR_MODEL_ID(VrEnforcer, "progs/vrenforcer.mdl") // the armed enforcer: the enforcer without its rifle (make_vrgrunt.py)
 QVR_MODEL_ID(VrKnight, "progs/vrknight.mdl") // the armed knight (vr_agknight): the knight without his sword (make_vrgrunt.py)
 QVR_MODEL_ID(VrHknight, "progs/vrhknight.mdl") // the armed death knight (vr_agdknight): the hell knight without his sword (make_vrgrunt.py)
+// clang-format on
 // AD's death guard and crossbow knight as armed knights (vr_agknight; QC vr_armedmon.qc rows 4 and 5): AD's models without
 // their weapons, their frames in the knight's order, made as they load (vr_monstermods.cpp VR_AdArmedModelFile; never a file)
 QVR_MODEL_ID(VrDguard, "progs/vrdguard.mdl")
@@ -122,20 +124,22 @@ QVR_MODEL_ID(HOgre, "progs/h_ogre.mdl")
 QVR_MODEL_ID(HShal, "progs/h_shal.mdl")
 QVR_MODEL_ID(HShams, "progs/h_shams.mdl")
 QVR_MODEL_ID(HDemon, "progs/h_demon.mdl")
-QVR_MODEL_ID(Spike, "progs/spike.mdl")     // the nailgun's nail, a trap's (vr_bttrails.cpp)
-QVR_MODEL_ID(SSpike, "progs/s_spike.mdl")  // the super nailgun's
+QVR_MODEL_ID(Spike, "progs/spike.mdl")    // the nailgun's nail, a trap's (vr_bttrails.cpp)
+QVR_MODEL_ID(SSpike, "progs/s_spike.mdl") // the super nailgun's
 // AD support: Arcane Dimensions' nails in flight, drawn at vr_nail_scale as Quake's (vr_props.cpp ownScale)
 QVR_MODEL_ID(AdProjNg, "progs/proj_ng.mdl")
 QVR_MODEL_ID(AdProjNgRed, "progs/proj_ngred.mdl")
 QVR_MODEL_ID(AdProjSng, "progs/proj_sng.mdl")
 #include "vr_ad_modelids.inc" // AD support: Arcane Dimensions' monster models (their rigs: vr_ad_rigs.inc)
 // AD support: AD's upgraded weapons' VR models (vr_adweapons.cpp: made from AD's view models as they load)
+// clang-format off
 QVR_MODEL_ID(AdVrAxe, "progs/v_shadaxe3.mdl#vr")
 QVR_MODEL_ID(AdVrWidowmaker, "progs/v_shot3.mdl#vr")
 QVR_MODEL_ID(AdVrPlasma, "progs/v_plasma.mdl#vr")
 QVR_MODEL_ID(DwVrRotary, "progs/dw_rotary.mdl#vr") // Dwell support: the Rotary Shotgun as a gauntlet (its shell port: vr_view_internal.hpp loadPorts)
 QVR_MODEL_ID(AdProjPlasma, "progs/proj_plasma.mdl") // AD support: a plasma bolt in flight (vr_emissive.cpp: its blue light, its arcs)
 QVR_MODEL_ID(AdProjPgPlasma, "progs/proj_pgplasma.mdl") // AD support: the player's Plasma Gun's bolt (the same light and arcs)
+// clang-format on
 // AD support: AD's fires the toolgun makes in any game (vr_emissive.cpp torchKinds: their light outside AD's maps)
 QVR_MODEL_ID(AdBrazierShort, "progs/misc_brazshrt.mdl")
 QVR_MODEL_ID(AdBrazierTall, "progs/misc_braztall.mdl")
@@ -143,6 +147,7 @@ QVR_MODEL_ID(AdFlameBig, "progs/misc_flame_big.mdl")
 QVR_MODEL_ID(AdLongTorch, "progs/misc_longtrch.mdl")
 QVR_MODEL_ID(Missile, "progs/missile.mdl") // the rocket in flight, drawn at vr_rocket_scale (vr_props.cpp ownScale)
 
+// clang-format off
 QVR_MODEL_TRAIT(Progs, Prefix, "progs/")
 QVR_MODEL_TRAIT(AmmoBox, Prefix, "maps/b_")
 QVR_MODEL_TRAIT(ExplosiveBox, Prefix, "maps/b_explob")
@@ -187,3 +192,4 @@ QVR_MODEL_TRAIT(ArmourLeather, Suffix, "#bridge") // the armour's joints' leathe
 QVR_MODEL_TRAIT(AmmoBoxInsensitive, PrefixInsensitive, "maps/b_")
 QVR_MODEL_TRAIT(RigHandInsensitive, ExactInsensitive, "progs/hand_rig.mdl")
 QVR_MODEL_TRAIT(RigHandFInsensitive, ExactInsensitive, "progs/hand_rig_f.mdl")
+// clang-format on

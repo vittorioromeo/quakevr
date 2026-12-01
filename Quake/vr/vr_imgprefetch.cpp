@@ -58,64 +58,70 @@ namespace
 
 struct Item
 {
-    za::String name; // as looked up: progs/vrbody_00_00_norm.png
+    za::String                name; // as looked up: progs/vrbody_00_00_norm.png
     za::Vector<unsigned char> bytes;
-    unsigned char* pixels = nullptr; // malloc'd by stb_image (the caller frees it, as stbi's own)
-    int width = 0, height = 0;
-    bool claimed = false;     // a task (or the asking thread) is decoding it
+    unsigned char*            pixels = nullptr; // malloc'd by stb_image (the caller frees it, as stbi's own)
+    int                       width = 0, height = 0;
+    bool                      claimed = false; // a task (or the asking thread) is decoding it
     za::Atomic<za::U32> done; // 1: decoded (set after the rest, under the lock; waited on by the thread that asks)
-    bool taken = false;
+    bool                taken = false;
     // A map load's (VR_TexturePrefetchBegin): taken if the file Image_LoadImage opens is this one (its identity, where
     // the image starts in it, its length: vr_imgcache's key), its bytes dropped once decoded.
-    bool batch = false;
+    bool                 batch = false;
     qvr::files::Identity file;
-    long offset = 0;
-    int length = 0;
+    long                 offset = 0;
+    int                  length = 0;
     // A texture's own image (not its glow nor a pack's map), with vr_pbr on: hashed on its task too, as VR_PBRNormal
     // will (vr_pbr.cpp: its session key and content hash), noted for it as the load takes the image
-    bool pbrHash = false;
+    bool    pbrHash = false;
     za::U64 hashKey = 0;
-    char hashHex[65]{};
+    char    hashHex[65]{};
 };
 
-za::AtomicMutex lock;
-za::Vector<za::UniquePtr<Item>> items;
-za::Vector<qvr::jobs::Future<void>> tasks; // each decodes items until none is left
-za::SizeT next = 0; // the items before it are all claimed
-bool active = false;
+za::AtomicMutex                     lock;
+za::Vector<za::UniquePtr<Item>>     items;
+za::Vector<qvr::jobs::Future<void>> tasks;      // each decodes items until none is left
+za::SizeT                           next   = 0; // the items before it are all claimed
+bool                                active = false;
 
 // The map load's textures (VR_TexturePrefetchBegin to VR_TexturePrefetchEnd, main thread but the counts).
 struct NameHash
 {
     using is_transparent = void;
-    [[nodiscard]] za::U64 operator()(za::StringView s) const { return ankerl::unordered_dense::hash<za::StringView>{}(s); }
+    [[nodiscard]] za::U64 operator()(za::StringView s) const
+    {
+        return ankerl::unordered_dense::hash<za::StringView>{}(s);
+    }
 };
 struct NameEqual
 {
     using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const { return a == b; }
+    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
+    {
+        return a == b;
+    }
 };
 constexpr long long aheadBudget = 256ll << 20; // decoded pixels not yet taken, at most (the tasks stop past it)
 ankerl::unordered_dense::map<za::String, Item*, NameHash, NameEqual> batchByName;
 // Images read ahead and not asked for (the pack's maps of a texture its picture doesn't match): not read again this
 // session (a load that asks decodes it itself).
 ankerl::unordered_dense::set<za::String, NameHash, NameEqual> unasked;
-bool batchOpen = false;
-int batchTasks = 0;                    // the tasks wanted (the pool's workers, up to 8)
+bool                                                          batchOpen = false;
+int                   batchTasks = 0; // the tasks wanted (the pool's workers, up to 8)
 za::Atomic<long long> aheadBytes{0};  // the batch's pixels decoded and not taken
-za::Atomic<int> liveTasks{0};
+za::Atomic<int>       liveTasks{0};
 struct BatchCounts
 {
-    int loads = 0, read = 0, taken = 0, asked = 0, unused = 0, cached = 0;
+    int    loads = 0, read = 0, taken = 0, asked = 0, unused = 0, cached = 0;
     double mainMs = 0.0; // finding and reading the files (Begin)
 };
 BatchCounts batchSession, batchLast, batchBiggest; // (vr_image_prefetch_info; the biggest set since it last printed)
 
 za::Vector<za::String> manifest; // the list read at the start
 za::Vector<za::String> decoded;  // this window's decodes (found png/tga/jpg files, over a millisecond)
-bool windowOpen = false;
-int takenCount = 0;  // decoded ahead and taken (developer 1: printed at the end)
-int askedCount = 0;  // ... of them decoded by the thread that asked (no task had come to them yet)
+bool                   windowOpen = false;
+int                    takenCount = 0; // decoded ahead and taken (developer 1: printed at the end)
+int                    askedCount = 0; // ... of them decoded by the thread that asked (no task had come to them yet)
 
 za::String manifestPath()
 {
@@ -125,16 +131,16 @@ za::String manifestPath()
 // Decodes a claimed item (outside the lock).
 void decode(Item* it)
 {
-    int w = 0, h = 0;
+    int            w = 0, h = 0;
     unsigned char* px = Image_DecodeMemory(it->bytes.data(), static_cast<int>(it->bytes.size()), &w, &h);
-    if(px && it->pbrHash)
+    if (px && it->pbrHash)
     {
         qvr::pbr::hashRgba(px, w, h, it->hashKey, it->hashHex);
     }
-    if(it->batch)
+    if (it->batch)
     {
         it->bytes = {}; // (matched by its file)
-        if(px)
+        if (px)
         {
             aheadBytes.fetchAddSeqCst(static_cast<long long>(w) * h * 4);
         }
@@ -142,7 +148,7 @@ void decode(Item* it)
     {
         za::LockGuard g(lock);
         it->pixels = px;
-        it->width = w;
+        it->width  = w;
         it->height = h;
     }
     it->done.storeRelease(1u);
@@ -151,20 +157,20 @@ void decode(Item* it)
 
 void work()
 {
-    for(;;)
+    for (;;)
     {
         Item* it = nullptr;
         {
             za::LockGuard g(lock);
-            while(next < items.size() && items[next]->claimed)
+            while (next < items.size() && items[next]->claimed)
             {
                 next++;
             }
-            if(next >= items.size() || (items[next]->batch && aheadBytes.loadSeqCst() >= aheadBudget))
+            if (next >= items.size() || (items[next]->batch && aheadBytes.loadSeqCst() >= aheadBudget))
             {
                 return; // (past the budget: the asking thread starts tasks again as it takes them)
             }
-            it = items[next++].get();
+            it          = items[next++].get();
             it->claimed = true;
         }
         decode(it);
@@ -174,7 +180,7 @@ void work()
 // Every task finished (one not started yet runs here).
 void finishTasks()
 {
-    for(qvr::jobs::Future<void>& t : tasks)
+    for (qvr::jobs::Future<void>& t : tasks)
     {
         t.wait();
     }
@@ -184,9 +190,9 @@ void finishTasks()
 void freeItems()
 {
     za::LockGuard g(lock);
-    for(auto& it : items)
+    for (auto& it : items)
     {
-        if(!it->taken && it->pixels)
+        if (!it->taken && it->pixels)
         {
             VR_HeapFree(it->pixels);
         }
@@ -198,22 +204,23 @@ void freeItems()
 // The map load's tasks started, up to batchTasks running, while items wait and the budget allows (main thread).
 void spawnTasks()
 {
-    while(batchOpen && liveTasks.loadSeqCst() < batchTasks && aheadBytes.loadSeqCst() < aheadBudget)
+    while (batchOpen && liveTasks.loadSeqCst() < batchTasks && aheadBytes.loadSeqCst() < aheadBudget)
     {
         {
             za::LockGuard g(lock);
-            za::SizeT n = next;
-            while(n < items.size() && items[n]->claimed)
+            za::SizeT     n = next;
+            while (n < items.size() && items[n]->claimed)
             {
                 n++;
             }
-            if(n >= items.size())
+            if (n >= items.size())
             {
                 return;
             }
         }
         liveTasks.fetchAddSeqCst(1);
-        tasks.pushBack(qvr::jobs::async([] {
+        tasks.pushBack(qvr::jobs::async([]
+        {
             work();
             liveTasks.fetchSubSeqCst(1);
         }));
@@ -224,9 +231,9 @@ void spawnTasks()
 bool startupWaiting(const char* name)
 {
     za::LockGuard g(lock);
-    for(const auto& it : items)
+    for (const auto& it : items)
     {
-        if(!it->batch && !it->taken && it->name == name)
+        if (!it->batch && !it->taken && it->name == name)
         {
             return true;
         }
@@ -239,23 +246,23 @@ bool startupWaiting(const char* name)
 // texture's own image, hashed on its task too (Item).
 bool batchFind(const char* base, bool pbrHash = false)
 {
-    if(!ZA_STRNCMP(base, "pbrmix/", 7))
+    if (!ZA_STRNCMP(base, "pbrmix/", 7))
     {
         return true; // (made, not read: Image_LoadImage stops there)
     }
-    const bool extmap = VR_ExtMapsIsPath(base) != 0;
+    const bool                   extmap    = VR_ExtMapsIsPath(base) != 0;
     static constexpr const char* formats[] = {"png", "tga", "jpg"};
-    for(const char* ext : formats)
+    for (const char* ext : formats)
     {
         char path[MAX_OSPATH];
         q_snprintf(path, sizeof(path), "%s.%s", base, ext);
-        if(VR_ImageCacheHasName(path) || unasked.contains(za::StringView{path}))
+        if (VR_ImageCacheHasName(path) || unasked.contains(za::StringView{path}))
         {
             batchLast.cached++; // (decoded before, or read for nothing before: not opened here; the loop decodes a changed one)
             return true;
         }
         FILE* f = nullptr;
-        if(extmap)
+        if (extmap)
         {
             f = VR_ExtMapsOpen(path);
         }
@@ -263,28 +270,28 @@ bool batchFind(const char* base, bool pbrHash = false)
         {
             COM_FOpenFile(path, &f, nullptr);
         }
-        if(!f)
+        if (!f)
         {
             continue;
         }
         const int length = com_filesize;
-        auto it = za::makeUnique<Item>();
-        if(batchByName.contains(za::StringView{path}) || startupWaiting(path))
+        auto      it     = za::makeUnique<Item>();
+        if (batchByName.contains(za::StringView{path}) || startupWaiting(path))
         {
         }
-        else if(VR_ImageCacheHas(path, f, length))
+        else if (VR_ImageCacheHas(path, f, length))
         {
             batchLast.cached++;
         }
-        else if(length > 0 && qvr::files::identity(f, it->file) && (it->offset = ftell(f)) >= 0)
+        else if (length > 0 && qvr::files::identity(f, it->file) && (it->offset = ftell(f)) >= 0)
         {
             it->bytes.resize(static_cast<za::SizeT>(length));
-            if(fread(it->bytes.data(), 1, it->bytes.size(), f) == it->bytes.size())
+            if (fread(it->bytes.data(), 1, it->bytes.size(), f) == it->bytes.size())
             {
-                it->name = path;
-                it->batch = true;
-                it->length = length;
-                it->pbrHash = pbrHash;
+                it->name              = path;
+                it->batch             = true;
+                it->length            = length;
+                it->pbrHash           = pbrHash;
                 batchByName[it->name] = it.get();
                 batchLast.read++;
                 {
@@ -297,16 +304,16 @@ bool batchFind(const char* base, bool pbrHash = false)
         fclose(f);
         return true;
     }
-    if(!extmap)
+    if (!extmap)
     {
         static constexpr const char* others[] = {"pcx", "lmp"};
-        for(const char* ext : others)
+        for (const char* ext : others)
         {
             char path[MAX_OSPATH];
             q_snprintf(path, sizeof(path), "%s.%s", base, ext);
             FILE* f = nullptr;
             COM_FOpenFile(path, &f, nullptr);
-            if(f)
+            if (f)
             {
                 fclose(f);
                 return true;
@@ -320,9 +327,9 @@ bool batchFind(const char* base, bool pbrHash = false)
 int batchFindFirst(za::InitializerList<const char*> bases, bool pbrHash = false)
 {
     int i = 0;
-    for(const char* b : bases)
+    for (const char* b : bases)
     {
-        if(batchFind(b, pbrHash))
+        if (batchFind(b, pbrHash))
         {
             return i;
         }
@@ -334,15 +341,15 @@ int batchFindFirst(za::InitializerList<const char*> bases, bool pbrHash = false)
 // The map load's tasks finished (the items no task had come to dropped), its images not taken freed.
 void batchEnd()
 {
-    if(!batchOpen)
+    if (!batchOpen)
     {
         return;
     }
     {
         za::LockGuard g(lock);
-        for(auto& it : items)
+        for (auto& it : items)
         {
-            if(it->batch && !it->claimed)
+            if (it->batch && !it->claimed)
             {
                 it->claimed = true;
                 it->done.storeRelease(1u);
@@ -351,33 +358,33 @@ void batchEnd()
     }
     finishTasks();
     {
-        za::LockGuard g(lock);
+        za::LockGuard                   g(lock);
         za::Vector<za::UniquePtr<Item>> kept;
-        for(auto& it : items)
+        for (auto& it : items)
         {
-            if(!it->batch)
+            if (!it->batch)
             {
                 kept.pushBack(ZA_MOVE(it));
                 continue;
             }
-            if(!it->taken)
+            if (!it->taken)
             {
                 batchLast.unused++;
                 unasked.insert(it->name);
-                if(it->pixels)
+                if (it->pixels)
                 {
                     VR_HeapFree(it->pixels);
                 }
             }
         }
         items = ZA_MOVE(kept);
-        next = 0;
+        next  = 0;
     }
     batchByName.clear();
     aheadBytes.storeSeqCst(0);
     batchOpen = false;
-    active = !items.empty() || windowOpen;
-    if(batchLast.read + batchLast.cached >= batchBiggest.read + batchBiggest.cached)
+    active    = !items.empty() || windowOpen;
+    if (batchLast.read + batchLast.cached >= batchBiggest.read + batchBiggest.cached)
     {
         batchBiggest = batchLast;
     }
@@ -392,15 +399,22 @@ void batchEnd()
 
 void printCounts(const char* what, const BatchCounts& c)
 {
-    Con_Printf("  %s: %d images read ahead, %d taken (%d decoded by the main thread: no task had come to them), %d not "
-               "asked for; %d decoded before (vr_image_cache); %.1f ms finding and reading them\n",
-        what, c.read, c.taken, c.asked, c.unused, c.cached, c.mainMs);
+    Con_Printf(
+        "  %s: %d images read ahead, %d taken (%d decoded by the main thread: no task had come to them), %d not "
+        "asked for; %d decoded before (vr_image_cache); %.1f ms finding and reading them\n",
+        what,
+        c.read,
+        c.taken,
+        c.asked,
+        c.unused,
+        c.cached,
+        c.mainMs);
 }
 
 void info_f()
 {
     Con_Printf("vr_image_prefetch_info (vr_texture_prefetch %d): the maps' textures decoded ahead\n",
-        static_cast<int>(qvr::vr_texture_prefetch.value));
+               static_cast<int>(qvr::vr_texture_prefetch.value));
     printCounts("the biggest texture set since the last vr_image_prefetch_info (a map's world)", batchBiggest);
     batchBiggest = BatchCounts{};
     printCounts(va("this session (%d texture sets)", batchSession.loads), batchSession);
@@ -418,36 +432,38 @@ void start()
     windowOpen = true;
     za::String text;
     (void)qvr::files::readText(manifestPath().cStr(), text); // (none: an empty list)
-    qvr::files::forLines(text, [](za::StringView line) {
-        if(line.endsWith('\r'))
+    qvr::files::forLines(text,
+                         [](za::StringView line)
+    {
+        if (line.endsWith('\r'))
         {
             line.removeSuffix(1);
         }
-        if(!line.empty())
+        if (!line.empty())
         {
             manifest.emplaceBack(line);
         }
     });
-    for(const za::String& name : manifest)
+    for (const za::String& name : manifest)
     {
         byte* data = COM_LoadMallocFile(name.cStr(), nullptr);
-        if(!data)
+        if (!data)
         {
             continue;
         }
-        auto it = za::makeUnique<Item>();
+        auto it  = za::makeUnique<Item>();
         it->name = name;
         it->bytes.assignRange(data, data + com_filesize);
         VR_HeapFree(data);
         items.pushBack(ZA_MOVE(it));
     }
-    if(items.empty())
+    if (items.empty())
     {
         return;
     }
-    active = true;
+    active            = true;
     const int threads = za::clamp(qvr::jobs::workers(), 1, 6);
-    for(int i = 0; i < za::min<int>(threads, static_cast<int>(items.size())); i++)
+    for (int i = 0; i < za::min<int>(threads, static_cast<int>(items.size())); i++)
     {
         tasks.pushBack(qvr::jobs::async(work));
     }
@@ -457,25 +473,27 @@ void start()
 // this session's differs.
 void end()
 {
-    if(!windowOpen)
+    if (!windowOpen)
     {
         return;
     }
     windowOpen = false;
     batchEnd(); // (closed by now: Mod_LoadTextures)
     finishTasks();
-    Con_DPrintf("imgprefetch: %d images read ahead, %d taken (%d of them decoded when asked for)\n", static_cast<int>(items.size()),
-        takenCount, askedCount);
+    Con_DPrintf("imgprefetch: %d images read ahead, %d taken (%d of them decoded when asked for)\n",
+                static_cast<int>(items.size()),
+                takenCount,
+                askedCount);
     freeItems();
     active = false;
-    if(decoded != manifest && !decoded.empty())
+    if (decoded != manifest && !decoded.empty())
     {
         qvr::files::createDirectories((za::String{com_gamedir} + "/cache").cStr());
         // (A temporary file of this copy's own: parallel test runs share the folder.)
         const za::String path = manifestPath(),
-                          tmp = path + va(".%u.tmp", static_cast<unsigned>(Sys_DoubleTime() * 1e6) & 0xffffffu);
-        za::String text;
-        for(const za::String& name : decoded)
+                         tmp  = path + va(".%u.tmp", static_cast<unsigned>(Sys_DoubleTime() * 1e6) & 0xffffffu);
+        za::String       text;
+        for (const za::String& name : decoded)
         {
             text += name;
             text += '\n';
@@ -492,7 +510,7 @@ void shutdown()
     batchEnd();
     finishTasks();
     freeItems();
-    active = false;
+    active     = false;
     windowOpen = false;
 }
 
@@ -502,42 +520,42 @@ void shutdown()
 // the file's (malloc'd; *width, *height set), else NULL with `f` where it was.
 extern "C" unsigned char* VR_ImagePrefetchTake(const char* name, FILE* f, int length, int* width, int* height)
 {
-    if(!active)
+    if (!active)
     {
         return nullptr;
     }
-    Item* it = nullptr;
-    bool decodeHere = false;
+    Item* it         = nullptr;
+    bool  decodeHere = false;
     {
         za::LockGuard g(lock);
-        for(auto& i : items)
+        for (auto& i : items)
         {
-            if(!i->batch && !i->taken && i->name == name)
+            if (!i->batch && !i->taken && i->name == name)
             {
                 it = i.get();
                 break;
             }
         }
-        if(!it && batchOpen) // (the map load's: Mod_LoadTextures, the main thread)
+        if (!it && batchOpen) // (the map load's: Mod_LoadTextures, the main thread)
         {
             const auto b = batchByName.find(za::StringView{name});
-            if(b != batchByName.end() && !b->second->taken)
+            if (b != batchByName.end() && !b->second->taken)
             {
                 it = b->second;
             }
         }
-        if(!it)
+        if (!it)
         {
             return nullptr;
         }
-        if(!it->claimed)
+        if (!it->claimed)
         {
             it->claimed = true; // no task has come to it yet: decoded here
             (it->batch ? batchLast.asked : askedCount)++;
             decodeHere = true;
         }
     }
-    if(decodeHere)
+    if (decodeHere)
     {
         decode(it);
     }
@@ -547,9 +565,9 @@ extern "C" unsigned char* VR_ImagePrefetchTake(const char* name, FILE* f, int le
         it->taken = true; // (freed by the caller if taken, below if not)
     }
     bool same = false;
-    if(it->batch)
+    if (it->batch)
     {
-        if(it->pixels)
+        if (it->pixels)
         {
             aheadBytes.fetchSubSeqCst(static_cast<long long>(it->width) * it->height * 4);
         }
@@ -560,15 +578,15 @@ extern "C" unsigned char* VR_ImagePrefetchTake(const char* name, FILE* f, int le
     }
     else
     {
-        const long pos = ftell(f);
+        const long                pos = ftell(f);
         za::Vector<unsigned char> bytes(static_cast<za::SizeT>(za::max(length, 0)));
         same = length == static_cast<int>(it->bytes.size()) && it->pixels &&
                fread(bytes.data(), 1, bytes.size(), f) == bytes.size() && bytes == it->bytes;
         fseek(f, pos, SEEK_SET);
     }
-    if(!same)
+    if (!same)
     {
-        if(it->pixels)
+        if (it->pixels)
         {
             VR_HeapFree(it->pixels);
             it->pixels = nullptr;
@@ -576,16 +594,16 @@ extern "C" unsigned char* VR_ImagePrefetchTake(const char* name, FILE* f, int le
         return nullptr;
     }
     unsigned char* px = it->pixels;
-    it->pixels = nullptr;
-    if(it->pbrHash)
+    it->pixels        = nullptr;
+    if (it->pbrHash)
     {
         qvr::pbr::noteHash(it->hashKey, it->hashHex); // (in the load's order: as it takes them)
     }
-    if(windowOpen && za::find(decoded.begin(), decoded.end(), it->name) == decoded.end())
+    if (windowOpen && za::find(decoded.begin(), decoded.end(), it->name) == decoded.end())
     {
         decoded.pushBack(it->name); // (kept on the list: taken ahead, it took no time here)
     }
-    *width = it->width;
+    *width  = it->width;
     *height = it->height;
     (it->batch ? batchLast.taken : takenCount)++;
     return px;
@@ -596,7 +614,7 @@ extern "C" unsigned char* VR_ImagePrefetchTake(const char* name, FILE* f, int le
 // every start, read ahead now for 10 ms of the start-up; its images 120 to 80 ms).
 extern "C" void VR_ImagePrefetchNote(const char* name, double seconds)
 {
-    if(windowOpen && seconds > 0.0002 && za::find(decoded.begin(), decoded.end(), name) == decoded.end())
+    if (windowOpen && seconds > 0.0002 && za::find(decoded.begin(), decoded.end(), name) == decoded.end())
     {
         decoded.pushBack(name);
     }
@@ -617,32 +635,32 @@ extern "C" void VR_TexturePrefetchBegin(const char* mapname, const char* const* 
 {
     batchEnd(); // (one left open)
     batchLast = BatchCounts{};
-    if(qvr::vr_texture_prefetch.value == 0.f || count <= 0)
+    if (qvr::vr_texture_prefetch.value == 0.f || count <= 0)
     {
         return;
     }
-    const double t0 = Sys_DoubleTime();
-    batchOpen = true;
-    active = true;
-    batchTasks = za::clamp(qvr::jobs::workers(), 1, 8);
-    const bool pbrHash = qvr::pbr::hashesWanted();
+    const double t0                            = Sys_DoubleTime();
+    batchOpen                                  = true;
+    active                                     = true;
+    batchTasks                                 = za::clamp(qvr::jobs::workers(), 1, 8);
+    const bool                         pbrHash = qvr::pbr::hashesWanted();
     za::Vector<za::Vector<za::String>> groups;
-    for(int i = 0; i < count; i++)
+    for (int i = 0; i < count; i++)
     {
         const char* name = names[i];
-        char a[MAX_OSPATH], b[MAX_OSPATH];
-        if(kinds[i] == 1)
+        char        a[MAX_OSPATH], b[MAX_OSPATH];
+        if (kinds[i] == 1)
         {
             q_snprintf(a, sizeof(a), "textures/%s/#%s", mapname, name + 1);
             q_snprintf(b, sizeof(b), "textures/#%s", name + 1);
             (void)batchFindFirst({a, b}, pbrHash);
         }
-        else if(kinds[i] == 2)
+        else if (kinds[i] == 2)
         {
             q_snprintf(a, sizeof(a), "textures/%s/%s", mapname, name);
             q_snprintf(b, sizeof(b), "textures/%s", name);
             const int found = batchFindFirst({a, b}, pbrHash);
-            if(found >= 0)
+            if (found >= 0)
             {
                 char glow[MAX_OSPATH], luma[MAX_OSPATH];
                 q_snprintf(glow, sizeof(glow), "%s_glow", found == 0 ? a : b);
@@ -651,11 +669,11 @@ extern "C" void VR_TexturePrefetchBegin(const char* mapname, const char* const* 
             }
             groups.clear();
             qvr::extmaps::prefetchNames(name, groups);
-            for(const za::Vector<za::String>& g : groups)
+            for (const za::Vector<za::String>& g : groups)
             {
-                for(const za::String& alt : g)
+                for (const za::String& alt : g)
                 {
-                    if(batchFind(alt.cStr()))
+                    if (batchFind(alt.cStr()))
                     {
                         break;
                     }

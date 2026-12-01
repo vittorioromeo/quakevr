@@ -53,7 +53,7 @@ struct Hit
 {
     const char* name;
     const char* what;
-    int count;
+    int         count;
 };
 
 za::Array<Hit, QVR_LIMIT_COUNT> hits{{
@@ -72,8 +72,14 @@ void row(const char* name, int used, int max, const char* note)
 void rowPeak(const char* name, int used, int peak, int max, const char* note)
 {
     const bool high = max > 0 && peak * 5 >= max * 4;
-    Con_Printf("%s%-22s %9d / %-9d %3d%%  peak %d. %s\n", high ? "\x02" : "", name, used, max, max > 0 ? peak * 100 / max : 0, peak,
-        note);
+    Con_Printf("%s%-22s %9d / %-9d %3d%%  peak %d. %s\n",
+               high ? "\x02" : "",
+               name,
+               used,
+               max,
+               max > 0 ? peak * 100 / max : 0,
+               peak,
+               note);
 }
 
 void rowInfo(const char* name, const char* text)
@@ -84,7 +90,7 @@ void rowInfo(const char* name, const char* text)
 int precacheCount(const char* const* list, int max)
 {
     int n = 1; // 0 is none
-    while(n < max && list[n])
+    while (n < max && list[n])
     {
         n++;
     }
@@ -93,21 +99,27 @@ int precacheCount(const char* const* list, int max)
 
 int staticSoundChannels()
 {
-    return total_channels > MAX_DYNAMIC_CHANNELS + NUM_AMBIENTS ? total_channels - MAX_DYNAMIC_CHANNELS - NUM_AMBIENTS : 0; // 0 without sound
+    return total_channels > MAX_DYNAMIC_CHANNELS + NUM_AMBIENTS
+               ? total_channels - MAX_DYNAMIC_CHANNELS - NUM_AMBIENTS
+               : 0; // 0 without sound
 }
 
 } // namespace
 
 void hit(int limit)
 {
-    if(limit < 0 || limit >= QVR_LIMIT_COUNT)
+    if (limit < 0 || limit >= QVR_LIMIT_COUNT)
     {
         return;
     }
     Hit& h = hits[static_cast<za::SizeT>(limit)];
-    if(h.count++ == 0)
+    if (h.count++ == 0)
     {
-        Con_Printf("\x02" "Limit reached: %s: %s (vr_limits)\n", h.name, h.what);
+        Con_Printf(
+            "\x02"
+            "Limit reached: %s: %s (vr_limits)\n",
+            h.name,
+            h.what);
     }
 }
 
@@ -116,21 +128,21 @@ double lastTimeCommand = 0.0; // "vr_limits time"'s last (Sys_DoubleTime; 0: non
 void command_f()
 {
     // "vr_limits time": the time since the last one (a stress test's timing: vr_limits time; exec big.cfg; vr_limits time).
-    if(Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "time"))
+    if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "time"))
     {
-        double& last = lastTimeCommand;
-        const double now = Sys_DoubleTime();
+        double&      last = lastTimeCommand;
+        const double now  = Sys_DoubleTime();
         Con_Printf("vr_limits time: %.1f ms since the last\n", last > 0.0 ? (now - last) * 1000.0 : 0.0);
         last = now;
         return;
     }
-    // "vr_limits stress <n>": n more cvars (qvr_stress_00000...), not saved: the stress test of the cvar count (archive/ROUND21.md,
-    // "Hardcoded limits audit": a config setting 50,000 of them).
-    if(Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(1), "stress"))
+    // "vr_limits stress <n>": n more cvars (qvr_stress_00000...), not saved: the stress test of the cvar count
+    // (archive/ROUND21.md, "Hardcoded limits audit": a config setting 50,000 of them).
+    if (Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(1), "stress"))
     {
-        const int n = Q_atoi(Cmd_Argv(2));
+        const int    n     = Q_atoi(Cmd_Argv(2));
         const double start = Sys_DoubleTime();
-        for(int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++)
         {
             Cvar_Create(va("qvr_stress_%05d", i), "0");
         }
@@ -138,17 +150,21 @@ void command_f()
         return;
     }
     // "vr_limits cvarlen <name>": a cvar value's length (Con_Printf shows at most 4095 characters of it).
-    if(Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(1), "cvarlen"))
+    if (Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(1), "cvarlen"))
     {
         const cvar_t* var = Cvar_FindVar(Cmd_Argv(2));
-        Con_Printf("vr_limits cvarlen: %s: %d characters, ends \"%s\"\n", Cmd_Argv(2), var ? static_cast<int>(ZA_STRLEN(var->string)) : -1,
-            var ? var->string + (ZA_STRLEN(var->string) > 8 ? ZA_STRLEN(var->string) - 8 : 0) : "");
+        Con_Printf("vr_limits cvarlen: %s: %d characters, ends \"%s\"\n",
+                   Cmd_Argv(2),
+                   var ? static_cast<int>(ZA_STRLEN(var->string)) : -1,
+                   var ? var->string + (ZA_STRLEN(var->string) > 8 ? ZA_STRLEN(var->string) - 8 : 0) : "");
         return;
     }
 
     Con_Printf("Limits: used / maximum, %% of the maximum (the peak's, when there is one). Highlighted: 80%% or more.\n");
 
-    Con_Printf("\x02" "Console and settings\n");
+    Con_Printf(
+        "\x02"
+        "Console and settings\n");
     row("cvars", Cvar_Count(), 0, "no maximum (was 16384); a hash map");
     row("commands", Cmd_CommandCount(), 0, "no maximum");
     row("aliases", Cmd_AliasCount(), 0, "no maximum");
@@ -157,58 +173,81 @@ void command_f()
     rowPeak("argument, chars", 0, cmd_limits.longest_token, 0, "any length (was 1023, cut silently)");
     rowPeak("arguments", 0, cmd_limits.max_argc, 1024, "was 80 (the rest dropped silently); now warned");
 
-    Con_Printf("\x02" "Memory\n");
+    Con_Printf(
+        "\x02"
+        "Memory\n");
     {
-        za::SizeT zoneUsed = 0;
-        za::SizeT zonePeak = 0;
+        za::SizeT zoneUsed   = 0;
+        za::SizeT zonePeak   = 0;
         za::SizeT zoneBlocks = 0;
         Z_Usage(&zoneUsed, &zonePeak, &zoneBlocks);
-        rowPeak("zone, KiB", static_cast<int>(zoneUsed / 1024), static_cast<int>(zonePeak / 1024), 0,
-            "the heap: no maximum (was 32 MiB, -zone)");
+        rowPeak("zone, KiB",
+                static_cast<int>(zoneUsed / 1024),
+                static_cast<int>(zonePeak / 1024),
+                0,
+                "the heap: no maximum (was 32 MiB, -zone)");
         row("zone blocks", static_cast<int>(zoneBlocks), 0, "Z_Malloc'd blocks in use (cvar values, aliases, arguments)");
-        int used = 0;
-        int peak = 0;
+        int used   = 0;
+        int peak   = 0;
         int blocks = 0;
         Hunk_Usage(&used, &peak, &blocks);
         rowPeak("hunk, KiB", used >> 10, peak >> 10, 0, "the heap: no maximum (was 384 MiB, -heapsize)");
         row("hunk blocks", blocks, 0, "Hunk_Alloc'd blocks in use (the level's data, loaders' buffers)");
-        za::SizeT cacheUsed = 0;
-        za::SizeT cachePeak = 0;
-        int cacheEntries = 0;
+        za::SizeT cacheUsed    = 0;
+        za::SizeT cachePeak    = 0;
+        int       cacheEntries = 0;
         Cache_Usage(&cacheUsed, &cachePeak, &cacheEntries);
-        rowPeak("cache, KiB", static_cast<int>(cacheUsed / 1024), static_cast<int>(cachePeak / 1024), 0,
-            "the heap: no maximum, never purged (alias models, sounds; freed by a game change)");
+        rowPeak("cache, KiB",
+                static_cast<int>(cacheUsed / 1024),
+                static_cast<int>(cachePeak / 1024),
+                0,
+                "the heap: no maximum, never purged (alias models, sounds; freed by a game change)");
         row("cache entries", cacheEntries, 0, "models and sounds cached (cache_print: each)");
         const mem::Totals held = mem::totals();
-        rowInfo("VR scratch, KiB", va("%9d in %d sets (given back at each map; vr_memstats: the largest)",
-                                       static_cast<int>(held.scratchBytes / 1024), held.scratchSets));
-        rowInfo("VR caches, KiB", va("%9d in %d sets (emptied on their events)", static_cast<int>(held.cacheBytes / 1024),
-                                      held.cacheSets));
+        rowInfo("VR scratch, KiB",
+                va("%9d in %d sets (given back at each map; vr_memstats: the largest)",
+                   static_cast<int>(held.scratchBytes / 1024),
+                   held.scratchSets));
+        rowInfo("VR caches, KiB",
+                va("%9d in %d sets (emptied on their events)", static_cast<int>(held.cacheBytes / 1024), held.cacheSets));
     }
 
-    Con_Printf("\x02" "Resources (for the whole session: never freed between maps)\n");
+    Con_Printf(
+        "\x02"
+        "Resources (for the whole session: never freed between maps)\n");
     row("models known", Mod_KnownCount(), Mod_KnownMax(), "full: Sys_Error (freed only by a game change)");
     row("sounds known", S_KnownSfxCount(), S_KnownSfxMax(), "full: Sys_Error (the game's freed by a game change)");
     row("textures", TexMgr_Count(), TexMgr_Max(), "full: Sys_Error");
     row("menu pictures", menu_numcachepics, Draw_CachedPicsMax(), "full: Sys_Error");
 
-    Con_Printf("\x02" "The map\n");
-    if(sv.active)
+    Con_Printf(
+        "\x02"
+        "The map\n");
+    if (sv.active)
     {
         const int free = sv.qcvm.max_edicts - sv.qcvm.num_edicts;
-        rowPeak("edicts", sv.qcvm.num_edicts, dev_peakstats.edicts, sv.qcvm.max_edicts,
-            va("max_edicts; %d never used (debris keeps 2048 free); full: Host_Error", free));
-        row("models precached", precacheCount(sv.model_precache, MAX_MODELS), MAX_MODELS, "full: Host_Error (protocol 999: 16 bits)");
+        rowPeak("edicts",
+                sv.qcvm.num_edicts,
+                dev_peakstats.edicts,
+                sv.qcvm.max_edicts,
+                va("max_edicts; %d never used (debris keeps 2048 free); full: Host_Error", free));
+        row("models precached",
+            precacheCount(sv.model_precache, MAX_MODELS),
+            MAX_MODELS,
+            "full: Host_Error (protocol 999: 16 bits)");
         row("sounds precached", precacheCount(sv.sound_precache, MAX_SOUNDS), MAX_SOUNDS, "full: Host_Error");
         int styles = 0;
-        for(const char* s : sv.lightstyles)
+        for (const char* s : sv.lightstyles)
         {
             styles += s && s[0];
         }
         row("light styles", styles, MAX_LIGHTSTYLES, "the protocol's; past it: ignored");
         row("signon buffers", sv.num_signon_buffers, MAX_SIGNON_BUFFERS, "31500 bytes each; full: Host_Error");
-        rowPeak("datagram, bytes", dev_stats.packetsize, dev_peakstats.packetsize, MAX_DATAGRAM,
-            "the local client's; remote: 1400 (the entities past it wait a frame)");
+        rowPeak("datagram, bytes",
+                dev_stats.packetsize,
+                dev_peakstats.packetsize,
+                MAX_DATAGRAM,
+                "the local client's; remote: 1400 (the entities past it wait a frame)");
     }
     else
     {
@@ -218,25 +257,32 @@ void command_f()
     rowPeak("entities drawn", cl_numvisedicts, dev_peakstats.visedicts, MAX_VISEDICTS, "the rest not drawn");
     rowPeak("temp entities", num_temp_entities, dev_peakstats.tempents, MAX_TEMP_ENTITIES, "the rest not drawn (warned)");
     rowPeak("beams", dev_stats.beams, dev_peakstats.beams, MAX_BEAMS, "full: \"Beam list overflow!\", dropped");
-    rowPeak("dynamic lights", dev_stats.dlights, dev_peakstats.dlights, MAX_DLIGHTS,
-        "the renderer's (one bit each); full: the first taken over (warned)");
+    rowPeak("dynamic lights",
+            dev_stats.dlights,
+            dev_peakstats.dlights,
+            MAX_DLIGHTS,
+            "the renderer's (one bit each); full: the first taken over (warned)");
     row("static sounds", staticSoundChannels(), MAX_CHANNELS - MAX_DYNAMIC_CHANNELS - NUM_AMBIENTS, "full: dropped, printed");
     row("stats", protocol::STAT_QVR_END, MAX_CL_STATS, "fixed at build (STAT_QVR_*)");
-    if(qcvm && qcvm->progs)
+    if (qcvm && qcvm->progs)
     {
         row("QC known strings", qcvm->numknownstrings, qcvm->maxknownstrings, "grows");
         row("QC fields (words)", qcvm->progs->entityfields, 0, "no maximum; each edict this many words");
         row("QC globals (words)", qcvm->progs->numglobals, 65535, "progs version 6: 16-bit offsets");
     }
 
-    Con_Printf("\x02" "Quake VR\n");
+    Con_Printf(
+        "\x02"
+        "Quake VR\n");
     row("prop slots", props::slotsUsed(), props::numSlots, "full: a new prop keeps its defaults (printed)");
     row("weapon slots", weapons::slotsUsed(), weapons::numSlots, "a weapon without one uses the defaults");
     row("decals", decals::liveCount(), static_cast<int>(vr_decal_max.value), "vr_decal_max; the oldest go first");
     row("particles", particles::liveCount(), particles::capacity(), "the rest not spawned");
 
-    Con_Printf("\x02" "Overflows this session (were silent)\n");
-    for(const Hit& h : hits)
+    Con_Printf(
+        "\x02"
+        "Overflows this session (were silent)\n");
+    for (const Hit& h : hits)
     {
         Con_Printf("%s%-22s %9d  %s\n", h.count ? "\x02" : "", h.name, h.count, h.what);
     }

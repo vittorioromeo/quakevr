@@ -3,10 +3,10 @@
 // The frame (VR_RenderView): both eyes' V_SetupView first (captureEye keeps each eye's r_refdef and matrices), then the
 // multiview pass (render: gl_rmain.c R_RenderStereoSingle) with eye 0's r_refdef current: R_SetupView with a frustum
 // holding both eyes' (VR_StereoSingleFrustum), both eyes' PVS (r_world.c) and light clusters (gl_rlight.c), then the
-// ported passes drawn into the 2-layer arrays through the multiview framebuffer, every program swapped for its multiview
-// twin (gl_shaders.c). Then each eye's own V_RenderView as before (its V_SetupView skipped: done), whose scene target
-// is its layer's texture views (R_SetupGL: VR_StereoSingleEyeTargets), not cleared (VR_StereoSingleSceneBegun), with
-// the pass's lights and clusters (R_PushDlights), skipping what the pass drew.
+// ported passes drawn into the 2-layer arrays through the multiview framebuffer, every program swapped for its
+// multiview twin (gl_shaders.c). Then each eye's own V_RenderView as before (its V_SetupView skipped: done), whose
+// scene target is its layer's texture views (R_SetupGL: VR_StereoSingleEyeTargets), not cleared
+// (VR_StereoSingleSceneBegun), with the pass's lights and clusters (R_PushDlights), skipping what the pass drew.
 
 #include "vr_stereo_single.hpp"
 #include "q_types.h"
@@ -44,7 +44,7 @@
 #include "Zancle/Math/Tan.hpp"
 
 #ifndef GL_NUM_EXTENSIONS
-#define GL_NUM_EXTENSIONS 0x821D
+    #define GL_NUM_EXTENSIONS 0x821D
 #endif
 
 namespace qvr::stereosingle
@@ -52,12 +52,19 @@ namespace qvr::stereosingle
 namespace
 {
 
-using MultiviewFn = void(APIENTRY*)(GLenum target, GLenum attachment, GLuint texture, GLint level, GLint baseView,
-    GLsizei numViews);
-using TextureViewFn = void(APIENTRY*)(GLuint texture, GLenum target, GLuint origTexture, GLenum format,
-    GLuint minLevel, GLuint numLevels, GLuint minLayer, GLuint numLayers);
-using StorageMultisampleFn = void(APIENTRY*)(GLenum target, GLsizei samples, GLenum format, GLsizei width,
-    GLsizei height, GLsizei depth, GLboolean fixedLocations);
+using MultiviewFn =
+    void(APIENTRY*)(GLenum target, GLenum attachment, GLuint texture, GLint level, GLint baseView, GLsizei numViews);
+using TextureViewFn = void(APIENTRY*)(
+    GLuint texture,
+    GLenum target,
+    GLuint origTexture,
+    GLenum format,
+    GLuint minLevel,
+    GLuint numLevels,
+    GLuint minLayer,
+    GLuint numLayers);
+using StorageMultisampleFn = void(
+    APIENTRY*)(GLenum target, GLsizei samples, GLenum format, GLsizei width, GLsizei height, GLsizei depth, GLboolean fixedLocations);
 
 // What an eye's V_SetupView left (captureEye).
 struct EyeView
@@ -65,8 +72,8 @@ struct EyeView
     float origin[3] = {};
     float angles[3] = {};
     float fovX = 0.f, fovY = 0.f;
-    float proj[16] = {};
-    float view[16] = {};
+    float proj[16]     = {};
+    float view[16]     = {};
     float viewProj[16] = {};
 };
 
@@ -81,87 +88,87 @@ constexpr GLuint viewsBinding = 5;
 
 struct State
 {
-    int support = -1; // -1 not checked yet, 0 no, 1 yes
-    const char* unsupported = "no GL_OVR_multiview2"; // why not (support 0)
-    MultiviewFn multiview = nullptr;
+    int           support     = -1;                     // -1 not checked yet, 0 no, 1 yes
+    const char*   unsupported = "no GL_OVR_multiview2"; // why not (support 0)
+    MultiviewFn   multiview   = nullptr;
     TextureViewFn textureView = nullptr;
 
     // The arrays (the eyes' scene size and formats) and their framebuffers: both layers (multiview); each layer's
     // texture views (colour, depth/stencil), which each eye renders on into as its own scene target (eyeTargets), with
     // their framebuffers: the scene, the OIT's (the eyes' accum and revealage textures with the layer's depth).
-    GLuint color = 0, depth = 0;
-    GLuint fboMulti = 0;
-    GLuint viewColor[2] = {}, viewDepth[2] = {};
-    GLuint fboEye[2] = {}, fboOit[2] = {};
-    unsigned eyeGeneration = 0; // the eyes' targets' (stereo::eyeTargetsGeneration) the OIT framebuffers were made for
-    int allocatedWidth = 0, allocatedHeight = 0; // the arrays' (the eyes' targets': stereo::ViewSize)
-    int drawnWidth = 0, drawnHeight = 0;         // the part of them this frame draws
-    int samples = 1; // the eyes' MSAA (multisample arrays)
-    int frameSamples = 1; // this frame's (wanted)
+    GLuint   color = 0, depth = 0;
+    GLuint   fboMulti     = 0;
+    GLuint   viewColor[2] = {}, viewDepth[2] = {};
+    GLuint   fboEye[2] = {}, fboOit[2] = {};
+    unsigned eyeGeneration  = 0; // the eyes' targets' (stereo::eyeTargetsGeneration) the OIT framebuffers were made for
+    int      allocatedWidth = 0, allocatedHeight = 0; // the arrays' (the eyes' targets': stereo::ViewSize)
+    int      drawnWidth = 0, drawnHeight = 0;         // the part of them this frame draws
+    int      samples      = 1;                        // the eyes' MSAA (multisample arrays)
+    int      frameSamples = 1;                        // this frame's (wanted)
     unsigned colorFormat = 0, depthFormat = 0;
-    bool targetsFailed = false;
+    bool     targetsFailed                  = false;
     StorageMultisampleFn storageMultisample = nullptr; // (null: no MSAA arrays: two-pass with MSAA)
-    GLuint clusters = 0; // the right eye's light clusters (gl_rlight.c's image's twin)
-    bool parallel = false; // GL_KHR_parallel_shader_compile: the twins compiled in the background
-    int compiling = 0;     // twins still compiling (the frames two-pass meanwhile)
-    double compileStart = 0.0;
+    GLuint               clusters           = 0;       // the right eye's light clusters (gl_rlight.c's image's twin)
+    bool                 parallel     = false; // GL_KHR_parallel_shader_compile: the twins compiled in the background
+    int                  compiling    = 0;     // twins still compiling (the frames two-pass meanwhile)
+    double               compileStart = 0.0;
 
     // This frame.
-    EyeView eyes[2];
-    mplane_t frustum[4] = {}; // holding both eyes' (unionFrustum)
-    bool captured = false;  // both eyes' views set up before the loop (captureEye)
-    bool active = false;    // the pass ran: the eyes' views follow it
-    bool inPass = false;    // R_RenderStereoSingle runs
-    bool viewReady = false; // an eye's own V_RenderView runs (its V_SetupView done before the pass)
-    bool scenePending[2] = {}; // the eye's scene not begun yet (its layer cleared and drawn in the pass: no clear)
+    EyeView  eyes[2];
+    mplane_t frustum[4]      = {};    // holding both eyes' (unionFrustum)
+    bool     captured        = false; // both eyes' views set up before the loop (captureEye)
+    bool     active          = false; // the pass ran: the eyes' views follow it
+    bool     inPass          = false; // R_RenderStereoSingle runs
+    bool     viewReady       = false; // an eye's own V_RenderView runs (its V_SetupView done before the pass)
+    bool     scenePending[2] = {}; // the eye's scene not begun yet (its layer cleared and drawn in the pass: no clear)
     // setDirect (questopt6e): the pass into the eyes' two-layer image (directMulti), each eye on into its layer's
     // framebuffer (the eyes' loop sets it as the composite's): no arrays, no texture views, no post-process
-    GLuint directMulti = 0;
+    GLuint directMulti  = 0;
     GLuint directEye[2] = {};
 
     // vr_stereo_single_info: since the last call.
-    int frames = 0, framesSingle = 0;
+    int         frames = 0, framesSingle = 0;
     const char* reason = "";
 };
 State state;
 
 bool supported()
 {
-    if(state.support >= 0)
+    if (state.support >= 0)
     {
         return state.support == 1;
     }
     state.support = 0;
-    GLint count = 0;
+    GLint count   = 0;
     glGetIntegerv(GL_NUM_EXTENSIONS, &count);
     bool found = false, multisample = false, parallelKhr = false, parallelArb = false, viewsOes = false, viewsExt = false;
-    for(GLint i = 0; i < count; i++)
+    for (GLint i = 0; i < count; i++)
     {
         const auto* name = reinterpret_cast<const char*>(GL_GetStringiFunc(GL_EXTENSIONS, static_cast<GLuint>(i)));
-        found = found || (name && !ZA_STRCMP(name, "GL_OVR_multiview2"));
-        viewsOes = viewsOes || (name && !ZA_STRCMP(name, "GL_OES_texture_view"));
-        viewsExt = viewsExt || (name && !ZA_STRCMP(name, "GL_EXT_texture_view"));
-        multisample = multisample || (name && !ZA_STRCMP(name, "GL_EXT_multiview_texture_multisample"));
-        parallelKhr = parallelKhr || (name && !ZA_STRCMP(name, "GL_KHR_parallel_shader_compile"));
-        parallelArb = parallelArb || (name && !ZA_STRCMP(name, "GL_ARB_parallel_shader_compile"));
+        found            = found || (name && !ZA_STRCMP(name, "GL_OVR_multiview2"));
+        viewsOes         = viewsOes || (name && !ZA_STRCMP(name, "GL_OES_texture_view"));
+        viewsExt         = viewsExt || (name && !ZA_STRCMP(name, "GL_EXT_texture_view"));
+        multisample      = multisample || (name && !ZA_STRCMP(name, "GL_EXT_multiview_texture_multisample"));
+        parallelKhr      = parallelKhr || (name && !ZA_STRCMP(name, "GL_KHR_parallel_shader_compile"));
+        parallelArb      = parallelArb || (name && !ZA_STRCMP(name, "GL_ARB_parallel_shader_compile"));
     }
-    if(parallelKhr || parallelArb) // (the driver's choice of threads)
+    if (parallelKhr || parallelArb) // (the driver's choice of threads)
     {
-        using MaxThreadsFn = void(APIENTRY*)(GLuint count);
+        using MaxThreadsFn    = void(APIENTRY*)(GLuint count);
         const auto maxThreads = reinterpret_cast<MaxThreadsFn>(
             SDL_GL_GetProcAddress(parallelKhr ? "glMaxShaderCompilerThreadsKHR" : "glMaxShaderCompilerThreadsARB"));
-        if(maxThreads)
+        if (maxThreads)
         {
             maxThreads(0xFFFFFFFFu);
             state.parallel = true;
         }
     }
-    if(multisample)
+    if (multisample)
     {
-        state.storageMultisample =
-            reinterpret_cast<StorageMultisampleFn>(SDL_GL_GetProcAddress("glTexStorage3DMultisample"));
+        state.storageMultisample = reinterpret_cast<StorageMultisampleFn>(
+            SDL_GL_GetProcAddress("glTexStorage3DMultisample"));
     }
-    if(found)
+    if (found)
     {
         state.multiview = reinterpret_cast<MultiviewFn>(SDL_GL_GetProcAddress("glFramebufferTextureMultiviewOVR"));
         // The layers' texture views: OpenGL 4.3's glTextureView; ES 3.2 has none in its core, but the Quest 3's Adreno
@@ -171,24 +178,26 @@ bool supported()
                              : viewsOes                       ? "glTextureViewOES"
                              : viewsExt                       ? "glTextureViewEXT"
                                                               : nullptr;
-        state.textureView = viewFn ? reinterpret_cast<TextureViewFn>(SDL_GL_GetProcAddress(viewFn)) : nullptr;
-        state.support = state.multiview && state.textureView ? 1 : 0;
-        state.unsupported = !state.multiview ? "no glFramebufferTextureMultiviewOVR"
-                                             : "no texture views (glTextureView, GL_OES/EXT_texture_view)";
+        state.textureView  = viewFn ? reinterpret_cast<TextureViewFn>(SDL_GL_GetProcAddress(viewFn)) : nullptr;
+        state.support      = state.multiview && state.textureView ? 1 : 0;
+        state.unsupported  = !state.multiview ? "no glFramebufferTextureMultiviewOVR"
+                                              : "no texture views (glTextureView, GL_OES/EXT_texture_view)";
     }
-    Con_Printf("VR: single-pass stereo (GL_OVR_multiview2) %s%s%s\n", state.support ? "available" : "not available",
-        state.support ? "" : ": ", state.support ? "" : state.unsupported);
+    Con_Printf("VR: single-pass stereo (GL_OVR_multiview2) %s%s%s\n",
+               state.support ? "available" : "not available",
+               state.support ? "" : ": ",
+               state.support ? "" : state.unsupported);
     return state.support == 1;
 }
 
 void deleteTargets()
 {
-    if(state.fboMulti)
+    if (state.fboMulti)
     {
         GL_DeleteFramebuffersFunc(1, &state.fboMulti);
         GL_DeleteFramebuffersFunc(2, state.fboEye);
         GL_DeleteFramebuffersFunc(2, state.fboOit);
-        for(int eye = 0; eye < 2; eye++)
+        for (int eye = 0; eye < 2; eye++)
         {
             GL_DeleteNativeTexture(state.viewColor[eye]);
             GL_DeleteNativeTexture(state.viewDepth[eye]);
@@ -220,7 +229,7 @@ GLuint makeLayerView(GLuint array, unsigned format, int samples, int layer)
     glGenTextures(1, &tex);
     const GLenum target = samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
     state.textureView(tex, target, array, format, 0, 1, static_cast<GLuint>(layer), 1);
-    if(samples <= 1) // (as GL_CreateFBOAttachment's)
+    if (samples <= 1) // (as GL_CreateFBOAttachment's)
     {
         GL_BindNative(GL_TEXTURE0, target, tex);
         glTexParameteri(target, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -239,7 +248,7 @@ bool makeFbo(GLuint& fbo, const GLuint* colors, int count, GLuint depth, int sam
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
     GL_ObjectLabelFunc(GL_FRAMEBUFFER, fbo, -1, "single pass stereo");
     GLenum buffers[2] = {};
-    for(int i = 0; i < count; i++)
+    for (int i = 0; i < count; i++)
     {
         GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i, target, colors[i], 0);
         buffers[i] = GL_COLOR_ATTACHMENT0 + i;
@@ -253,7 +262,7 @@ GLuint makeArray(unsigned format, int width, int height, int samples, const char
 {
     GLuint tex = 0;
     glGenTextures(1, &tex);
-    if(samples > 1) // (the eyes' MSAA: GL_EXT_multiview_texture_multisample)
+    if (samples > 1) // (the eyes' MSAA: GL_EXT_multiview_texture_multisample)
     {
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_MULTISAMPLE_ARRAY, tex);
         state.storageMultisample(GL_TEXTURE_2D_MULTISAMPLE_ARRAY, samples, format, width, height, 2, GL_FALSE);
@@ -278,25 +287,26 @@ bool ensureTargets(int width, int height, int samples)
     unsigned colorFormat = 0, depthFormat = 0;
     stereo::eyeSceneFormats(colorFormat, depthFormat);
     const unsigned generation = stereo::eyeTargetsGeneration();
-    if(state.fboMulti && state.allocatedWidth == width && state.allocatedHeight == height && state.colorFormat == colorFormat &&
-        state.depthFormat == depthFormat && state.samples == samples && state.eyeGeneration == generation)
+    if (state.fboMulti && state.allocatedWidth == width && state.allocatedHeight == height &&
+        state.colorFormat == colorFormat && state.depthFormat == depthFormat && state.samples == samples &&
+        state.eyeGeneration == generation)
     {
         return true;
     }
-    if(state.targetsFailed && state.allocatedWidth == width && state.allocatedHeight == height && state.samples == samples &&
-        state.eyeGeneration == generation)
+    if (state.targetsFailed && state.allocatedWidth == width && state.allocatedHeight == height &&
+        state.samples == samples && state.eyeGeneration == generation)
     {
         return false;
     }
     state.eyeGeneration = generation;
     deleteTargets();
-    state.allocatedWidth = width;
+    state.allocatedWidth  = width;
     state.allocatedHeight = height;
-    state.samples = samples;
-    state.colorFormat = colorFormat;
-    state.depthFormat = depthFormat;
-    state.color = makeArray(colorFormat, width, height, samples, "single-pass stereo colors");
-    state.depth = makeArray(depthFormat, width, height, samples, "single-pass stereo depth/stencil");
+    state.samples         = samples;
+    state.colorFormat     = colorFormat;
+    state.depthFormat     = depthFormat;
+    state.color           = makeArray(colorFormat, width, height, samples, "single-pass stereo colors");
+    state.depth           = makeArray(depthFormat, width, height, samples, "single-pass stereo depth/stencil");
 
     const GLuint bound = GL_BoundDrawFramebuffer();
     GL_GenFramebuffersFunc(1, &state.fboMulti);
@@ -304,9 +314,9 @@ bool ensureTargets(int width, int height, int samples)
     GL_ObjectLabelFunc(GL_FRAMEBUFFER, state.fboMulti, -1, "single pass stereo multiview");
     state.multiview(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, state.color, 0, 0, 2);
     state.multiview(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, state.depth, 0, 0, 2);
-    bool complete = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
-    const glframebufs_t& eyes = stereo::eyeFramebufs();
-    for(int eye = 0; eye < 2; eye++)
+    bool                 complete = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+    const glframebufs_t& eyes     = stereo::eyeFramebufs();
+    for (int eye = 0; eye < 2; eye++)
     {
         state.viewColor[eye] = makeLayerView(state.color, colorFormat, samples, eye);
         state.viewDepth[eye] = makeLayerView(state.depth, depthFormat, samples, eye);
@@ -314,13 +324,13 @@ bool ensureTargets(int width, int height, int samples)
         complete = makeFbo(state.fboOit[eye], eyes.oit.mrt, 2, state.viewDepth[eye], samples) && complete;
     }
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
-    if(!complete)
+    if (!complete)
     {
         Con_Printf("vr_stereo_single: the %dx%d arrays are not a complete framebuffer: two-pass\n", width, height);
         deleteTargets();
-        state.allocatedWidth = width;
+        state.allocatedWidth  = width;
         state.allocatedHeight = height;
-        state.targetsFailed = true;
+        state.targetsFailed   = true;
         return false;
     }
     state.targetsFailed = false;
@@ -336,24 +346,24 @@ bool unionFrustum(mplane_t* frustum)
     vec3_t forward, right, up;
     AngleVectors(state.eyes[0].angles, forward, right, up);
     float xmin = 1e9f, xmax = -1e9f, ymin = 1e9f, ymax = -1e9f;
-    for(int eye = 0; eye < 2; eye++)
+    for (int eye = 0; eye < 2; eye++)
     {
         vec3_t f, r, u;
         AngleVectors(state.eyes[eye].angles, f, r, u);
-        const Fov& fov = frameState().eyes[eye].fov;
+        const Fov&  fov   = frameState().eyes[eye].fov;
         const float tx[2] = {za::tan(fov.left), za::tan(fov.right)};
         const float ty[2] = {za::tan(fov.down), za::tan(fov.up)};
-        for(const float x : tx)
+        for (const float x : tx)
         {
-            for(const float y : ty)
+            for (const float y : ty)
             {
                 vec3_t d;
-                for(int i = 0; i < 3; i++)
+                for (int i = 0; i < 3; i++)
                 {
                     d[i] = f[i] + x * r[i] + y * u[i];
                 }
                 const float df = DotProduct(d, forward);
-                if(df <= 1e-3f)
+                if (df <= 1e-3f)
                 {
                     return false;
                 }
@@ -364,18 +374,18 @@ bool unionFrustum(mplane_t* frustum)
             }
         }
     }
-    if(xmin >= -1e-3f || xmax <= 1e-3f || ymin >= -1e-3f || ymax <= 1e-3f)
+    if (xmin >= -1e-3f || xmax <= 1e-3f || ymin >= -1e-3f || ymax <= 1e-3f)
     {
         return false;
     }
 
     vec3_t mid;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         mid[i] = 0.5f * (state.eyes[0].origin[i] + state.eyes[1].origin[i]);
     }
     float back = 0.f;
-    for(int eye = 0; eye < 2; eye++)
+    for (int eye = 0; eye < 2; eye++)
     {
         vec3_t p;
         VectorSubtract(state.eyes[eye].origin, mid, p);
@@ -390,17 +400,17 @@ bool unionFrustum(mplane_t* frustum)
     // Inward normals, as R_SetFrustum's order: right, left, bottom, top.
     const auto plane = [&](mplane_t& out, const vec3_t a, float sa, const vec3_t b, float sb)
     {
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             out.normal[i] = sa * a[i] + sb * b[i];
         }
         VectorNormalize(out.normal);
-        out.dist = DotProduct(out.normal, apex);
-        out.type = PLANE_ANYZ;
+        out.dist     = DotProduct(out.normal, apex);
+        out.type     = PLANE_ANYZ;
         out.signbits = 0;
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
-            if(out.normal[i] < 0.f)
+            if (out.normal[i] < 0.f)
             {
                 out.signbits |= 1 << i;
             }
@@ -417,11 +427,19 @@ void info_f()
 {
     int twins = 0, missing = 0;
     GL_MultiviewStats(&twins, &missing);
-    Con_Printf("vr_stereo_single %g: multiview %s; %d of %d frames single-pass since the last time%s%s; %d multiview "
-               "programs made, %d programs drawn in the pass without one; arrays %dx%d\n",
-        static_cast<double>(vr_stereo_single.value), supported() ? "available" : "not available", state.framesSingle,
-        state.frames, state.framesSingle < state.frames ? " (else: " : "",
-        state.framesSingle < state.frames ? va("%s)", state.reason) : "", twins, missing, state.allocatedWidth, state.allocatedHeight);
+    Con_Printf(
+        "vr_stereo_single %g: multiview %s; %d of %d frames single-pass since the last time%s%s; %d multiview "
+        "programs made, %d programs drawn in the pass without one; arrays %dx%d\n",
+        static_cast<double>(vr_stereo_single.value),
+        supported() ? "available" : "not available",
+        state.framesSingle,
+        state.frames,
+        state.framesSingle < state.frames ? " (else: " : "",
+        state.framesSingle < state.frames ? va("%s)", state.reason) : "",
+        twins,
+        missing,
+        state.allocatedWidth,
+        state.allocatedHeight);
     state.frames = state.framesSingle = 0;
 }
 
@@ -440,16 +458,16 @@ constexpr MultiviewException multiviewExceptions[] = {
 struct MultiviewCheck
 {
     testkit::Tally tally;
-    int allowed[countof(multiviewExceptions)]{};
-    int allowedBuilt[countof(multiviewExceptions)]{};
-    int programs = 0, built = 0, ported = 0;
+    int            allowed[countof(multiviewExceptions)]{};
+    int            allowedBuilt[countof(multiviewExceptions)]{};
+    int            programs = 0, built = 0, ported = 0;
 };
 
 int multiviewExceptionOf(const char* name)
 {
-    for(int i = 0; i < static_cast<int>(countof(multiviewExceptions)); i++)
+    for (int i = 0; i < static_cast<int>(countof(multiviewExceptions)); i++)
     {
-        if(multiviewExceptions[i].prefix && strings::startsWith(name, multiviewExceptions[i].prefix))
+        if (multiviewExceptions[i].prefix && strings::startsWith(name, multiviewExceptions[i].prefix))
         {
             return i;
         }
@@ -464,21 +482,20 @@ void multiviewCheckReport(const char* name, int ported, int ok, const char* log,
     check.built += ok != 0;
     check.ported += ported != 0;
     const int exception = ported ? -1 : multiviewExceptionOf(name); // (a ported pass's twin may never fail)
-    if(exception >= 0)
+    if (exception >= 0)
     {
         ++(ok ? check.allowedBuilt : check.allowed)[exception];
         check.tally.check(true);
         return;
     }
-    if(!check.tally.check(ok != 0))
+    if (!check.tally.check(ok != 0))
     {
         int line = 0; // the driver's first line
-        while(log[line] && log[line] != '\n' && line < 200)
+        while (log[line] && log[line] != '\n' && line < 200)
         {
             line++;
         }
-        Con_Printf("vr_multiview_check: FAIL %s%s: its twin does not build: %.*s\n", name, ported ? " (ported)" : "",
-            line, log);
+        Con_Printf("vr_multiview_check: FAIL %s%s: its twin does not build: %.*s\n", name, ported ? " (ported)" : "", line, log);
     }
 }
 
@@ -488,27 +505,33 @@ void multiviewCheckReport(const char* name, int ported, int ok, const char* log,
 // made with no room to keep its sources (gl_shaders.c gl_progsources).
 void multiviewCheck_f()
 {
-    if(!supported())
+    if (!supported())
     {
         Con_Printf("vr_multiview_check: SKIP the driver has no GL_OVR_multiview2\n");
         testkit::verdict("vr_multiview_check", 0, 0);
         return;
     }
     MultiviewCheck check;
-    const int dropped = GL_MultiviewCheck(multiviewCheckReport, &check);
-    check.tally.check(dropped == 0, "vr_multiview_check",
-        va("%d graphics programs made with gl_progsources full (gl_shaders.c): no twin; make it larger", dropped));
-    for(int i = 0; i < static_cast<int>(countof(multiviewExceptions)); i++)
+    const int      dropped = GL_MultiviewCheck(multiviewCheckReport, &check);
+    check.tally.check(dropped == 0,
+                      "vr_multiview_check",
+                      va("%d graphics programs made with gl_progsources full (gl_shaders.c): no twin; make it larger",
+                         dropped));
+    for (int i = 0; i < static_cast<int>(countof(multiviewExceptions)); i++)
     {
-        if(check.allowed[i] || check.allowedBuilt[i])
+        if (check.allowed[i] || check.allowedBuilt[i])
         {
-            Con_Printf("vr_multiview_check: allowed %s* (%d failing%s): %s\n", multiviewExceptions[i].prefix,
-                check.allowed[i], check.allowedBuilt[i] ? va(", %d built: take it off the list?", check.allowedBuilt[i]) : "",
-                multiviewExceptions[i].reason);
+            Con_Printf("vr_multiview_check: allowed %s* (%d failing%s): %s\n",
+                       multiviewExceptions[i].prefix,
+                       check.allowed[i],
+                       check.allowedBuilt[i] ? va(", %d built: take it off the list?", check.allowedBuilt[i]) : "",
+                       multiviewExceptions[i].reason);
         }
     }
-    Con_Printf("vr_multiview_check: %d of %d graphics programs' twins built (%d programs of a ported pass)\n", check.built,
-        check.programs, check.ported);
+    Con_Printf("vr_multiview_check: %d of %d graphics programs' twins built (%d programs of a ported pass)\n",
+               check.built,
+               check.programs,
+               check.ported);
     check.tally.verdict("vr_multiview_check");
 }
 
@@ -524,17 +547,17 @@ bool wanted(int samples)
 {
     ++state.frames;
     state.active = false;
-    if(vr_stereo_single.value == 0.f)
+    if (vr_stereo_single.value == 0.f)
     {
         state.reason = "off";
         return false;
     }
-    if(!supported())
+    if (!supported())
     {
         state.reason = state.unsupported;
         return false;
     }
-    if(samples > 1 && !state.storageMultisample)
+    if (samples > 1 && !state.storageMultisample)
     {
         state.reason = "MSAA without GL_EXT_multiview_texture_multisample";
         return false;
@@ -544,19 +567,21 @@ bool wanted(int samples)
     // mid-game the first time each draws: compiled by the driver's threads (about a second each for the world's), the
     // frames two-pass until they are all done.
     const double t0 = Sys_DoubleTime();
-    if(const int made = GL_MultiviewPrepare(state.parallel ? 1 : 0))
+    if (const int made = GL_MultiviewPrepare(state.parallel ? 1 : 0))
     {
         state.compileStart = t0;
-        Con_DPrintf("vr_stereo_single: %d multiview programs begun (%s, %.0f ms)\n", made,
-            state.parallel ? "in the background" : "waited for", (Sys_DoubleTime() - t0) * 1000.0);
+        Con_DPrintf("vr_stereo_single: %d multiview programs begun (%s, %.0f ms)\n",
+                    made,
+                    state.parallel ? "in the background" : "waited for",
+                    (Sys_DoubleTime() - t0) * 1000.0);
     }
-    if(const int left = GL_MultiviewPending())
+    if (const int left = GL_MultiviewPending())
     {
-        state.reason = "multiview programs compiling";
+        state.reason    = "multiview programs compiling";
         state.compiling = left;
         return false;
     }
-    if(state.compiling)
+    if (state.compiling)
     {
         state.compiling = 0;
         Con_DPrintf("vr_stereo_single: multiview programs ready after %.1f s\n", Sys_DoubleTime() - state.compileStart);
@@ -577,7 +602,7 @@ void captureEye(int eye)
 
 bool render(const stereo::ViewSize& size)
 {
-    if(!unionFrustum(state.frustum))
+    if (!unionFrustum(state.frustum))
     {
         state.reason = "the eyes' frusta";
         return false;
@@ -585,26 +610,26 @@ bool render(const stereo::ViewSize& size)
     // A teleporter's view in sight (either eye): two-pass. Each eye's views through the gates are drawn before its
     // scene, which hides what is behind the gates it shows (the frame data's gates: VR_PortalFrameData); the pass would
     // draw that before any eye's are known. (portals::update again in each eye's renderPortals.)
-    for(int eye = 0; eye < 2; eye++)
+    for (int eye = 0; eye < 2; eye++)
     {
         portals::update(state.eyes[eye].origin, state.eyes[eye].angles, 0);
-        if(portals::viewCount(0) > 0)
+        if (portals::viewCount(0) > 0)
         {
             state.reason = "a teleporter's view";
             return false;
         }
     }
-    if(state.directMulti && state.frameSamples > 1)
+    if (state.directMulti && state.frameSamples > 1)
     {
         state.reason = "MSAA with the eyes' two-layer image";
         return false;
     }
-    if(!state.directMulti && !ensureTargets(size.allocatedWidth, size.allocatedHeight, state.frameSamples))
+    if (!state.directMulti && !ensureTargets(size.allocatedWidth, size.allocatedHeight, state.frameSamples))
     {
         state.reason = "no arrays";
         return false;
     }
-    state.drawnWidth = size.drawnWidth;
+    state.drawnWidth  = size.drawnWidth;
     state.drawnHeight = size.drawnHeight;
     // Eye 0's view current (its projection: VR_OverrideProjection), as its own scene would have it.
     stereo::setCurrentEye(0);
@@ -616,8 +641,8 @@ bool render(const stereo::ViewSize& size)
     R_AliasEyeCacheBegin(0); // (each model set up once here: no second eye to keep it for)
     state.inPass = true;
     R_RenderStereoSingle();
-    state.inPass = false;
-    state.active = true;
+    state.inPass          = false;
+    state.active          = true;
     state.scenePending[0] = state.scenePending[1] = true;
     ++state.framesSingle;
     return true;
@@ -625,22 +650,22 @@ bool render(const stereo::ViewSize& size)
 
 void setDirect(unsigned multi, unsigned left, unsigned right)
 {
-    state.directMulti = multi;
+    state.directMulti  = multi;
     state.directEye[0] = left;
     state.directEye[1] = right;
 }
 
 void beginEye(int eye)
 {
-    if(!state.captured) // (captured, the pass not run: the eyes as before, their views not set up again)
+    if (!state.captured) // (captured, the pass not run: the eyes as before, their views not set up again)
     {
         return;
     }
     const EyeView& v = state.eyes[eye];
     VectorCopy(v.origin, r_refdef.vieworg);
     VectorCopy(v.angles, r_refdef.viewangles);
-    r_refdef.fov_x = v.fovX;
-    r_refdef.fov_y = v.fovY;
+    r_refdef.fov_x  = v.fovX;
+    r_refdef.fov_y  = v.fovY;
     state.viewReady = true;
 }
 
@@ -651,13 +676,13 @@ void endEye()
 
 void endFrame()
 {
-    if((vr_stereo_single_ran.value != 0.f) != state.active)
+    if ((vr_stereo_single_ran.value != 0.f) != state.active)
     {
         Cvar_SetROM(vr_stereo_single_ran.name, state.active ? "1" : "0"); // (read-only to the console)
     }
-    state.active = false;
-    state.captured = false;
-    state.viewReady = false;
+    state.active          = false;
+    state.captured        = false;
+    state.viewReady       = false;
     state.scenePending[0] = state.scenePending[1] = false;
     setDirect(0, 0, 0);
 }
@@ -668,7 +693,7 @@ using namespace qvr;
 
 extern "C" int VR_StereoSinglePhase()
 {
-    if(stereosingle::state.inPass)
+    if (stereosingle::state.inPass)
     {
         return 1;
     }
@@ -684,13 +709,13 @@ extern "C" int VR_StereoSingleViewReady()
 extern "C" void VR_StereoSingleFrustum(mplane_t* frustum)
 {
     ZA_MEMCPY(frustum, stereosingle::state.frustum, sizeof(stereosingle::state.frustum));
-    if(static_cast<int>(vr_stereo_single_passes.value) & 8) // (debug: the pass's frustum culls nothing)
+    if (static_cast<int>(vr_stereo_single_passes.value) & 8) // (debug: the pass's frustum culls nothing)
     {
-        for(int i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++)
         {
             frustum[i].normal[0] = frustum[i].normal[1] = frustum[i].normal[2] = 0.f;
-            frustum[i].dist = -1.f;
-            frustum[i].signbits = 0;
+            frustum[i].dist                                                    = -1.f;
+            frustum[i].signbits                                                = 0;
         }
     }
 }
@@ -710,19 +735,27 @@ extern "C" void VR_StereoSingleEyeMatrices(int eye, float proj[16], float view[1
 extern "C" unsigned VR_StereoSingleClusterTexture()
 {
     GLuint& tex = stereosingle::state.clusters;
-    if(!tex)
+    if (!tex)
     {
         glGenTextures(1, &tex);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_3D, tex);
         GL_ObjectLabelFunc(GL_TEXTURE, tex, -1, "light clusters (right eye)");
-        if(VR_GLESForm(VR_GLES_FORM_GLSL)) // (rgba32ui, immutable: OpenGL ES binds only those as images)
+        if (VR_GLESForm(VR_GLES_FORM_GLSL)) // (rgba32ui, immutable: OpenGL ES binds only those as images)
         {
             GL_TexStorage3DFunc(GL_TEXTURE_3D, 1, VR_GLESImageFormat(GL_RG32UI), LIGHT_TILES_X, LIGHT_TILES_Y, LIGHT_TILES_Z);
         }
         else
         {
-            GL_TexImage3DFunc(GL_TEXTURE_3D, 0, GL_RG32UI, LIGHT_TILES_X, LIGHT_TILES_Y, LIGHT_TILES_Z, 0, GL_RG_INTEGER,
-                GL_UNSIGNED_INT, nullptr);
+            GL_TexImage3DFunc(GL_TEXTURE_3D,
+                              0,
+                              GL_RG32UI,
+                              LIGHT_TILES_X,
+                              LIGHT_TILES_Y,
+                              LIGHT_TILES_Z,
+                              0,
+                              GL_RG_INTEGER,
+                              GL_UNSIGNED_INT,
+                              nullptr);
         }
         glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_BASE_LEVEL, 0);
         glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAX_LEVEL, 0);
@@ -746,9 +779,9 @@ extern "C" unsigned VR_StereoSingleBeginScene()
     // (one mesh an eye; the pass draws a little more at the lens's edges, which the runtime's foveation reduces).
     // vr_stereo_single_passes 4 (not into the two-layer image): questopt6d's order, each layer cleared through its texture
     // view with its hidden area drawn, then the pass: the A/B of the Adreno's left-eye silhouettes against the sky.
-    const GLuint multi = s.directMulti ? s.directMulti : s.fboMulti;
-    const bool layerClears = !s.directMulti && (static_cast<int>(vr_stereo_single_passes.value) & 4);
-    for(int eye = 0; eye < 2 && layerClears; eye++)
+    const GLuint multi       = s.directMulti ? s.directMulti : s.fboMulti;
+    const bool   layerClears = !s.directMulti && (static_cast<int>(vr_stereo_single_passes.value) & 4);
+    for (int eye = 0; eye < 2 && layerClears; eye++)
     {
         GL_BindFramebufferFunc(GL_FRAMEBUFFER, s.fboEye[eye]);
         glViewport(0, 0, s.drawnWidth, s.drawnHeight);
@@ -757,13 +790,13 @@ extern "C" unsigned VR_StereoSingleBeginScene()
     }
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, multi);
     glViewport(0, 0, s.drawnWidth, s.drawnHeight);
-    if(!layerClears)
+    if (!layerClears)
     {
         R_Clear();
     }
 
     stereosingle::ViewsBlock block;
-    for(int eye = 0; eye < 2; eye++)
+    for (int eye = 0; eye < 2; eye++)
     {
         ZA_MEMCPY(block.viewProj[eye], s.eyes[eye].viewProj, sizeof(block.viewProj[eye]));
         block.eyePos[eye][0] = s.eyes[eye].origin[0];
@@ -771,7 +804,7 @@ extern "C" unsigned VR_StereoSingleBeginScene()
         block.eyePos[eye][2] = s.eyes[eye].origin[2];
         block.eyePos[eye][3] = 1.f;
     }
-    GLuint buf = 0;
+    GLuint  buf = 0;
     GLbyte* ofs = nullptr;
     GL_Upload(GL_UNIFORM_BUFFER, &block, sizeof(block), &buf, &ofs);
     GL_BindBufferRange(GL_UNIFORM_BUFFER, stereosingle::viewsBinding, buf, reinterpret_cast<GLintptr>(ofs), sizeof(block));
@@ -788,41 +821,41 @@ extern "C" void VR_StereoSingleEndScene()
 
 extern "C" void VR_StereoSingleEyeTargets()
 {
-    const stereosingle::State& s = stereosingle::state;
-    const int eye = stereo::eye() & 1;
-    if(VR_StereoSinglePhase() != 2 || !s.fboEye[eye] || s.directMulti)
+    const stereosingle::State& s   = stereosingle::state;
+    const int                  eye = stereo::eye() & 1;
+    if (VR_StereoSinglePhase() != 2 || !s.fboEye[eye] || s.directMulti)
     {
         return; // (setDirect: the eye's layer's framebuffer is the composite's already: the eyes' loop's)
     }
     // The eye's targets with its layer's views as the scene's (MSAA, or a scene effect: the scene target; else the
     // composite, which the scene is then drawn into). Chosen here, as R_SetupGL chooses, from the eyes' own targets.
     framebufs = stereo::eyeFramebufs();
-    if(GL_NeedsSceneEffects())
+    if (GL_NeedsSceneEffects())
     {
-        framebufs.scene.color_tex = s.viewColor[eye];
+        framebufs.scene.color_tex         = s.viewColor[eye];
         framebufs.scene.depth_stencil_tex = s.viewDepth[eye];
-        framebufs.scene.fbo = s.fboEye[eye];
-        framebufs.oit.fbo_scene = s.fboOit[eye];
+        framebufs.scene.fbo               = s.fboEye[eye];
+        framebufs.oit.fbo_scene           = s.fboOit[eye];
     }
     else
     {
-        framebufs.composite.color_tex = s.viewColor[eye];
+        framebufs.composite.color_tex         = s.viewColor[eye];
         framebufs.composite.depth_stencil_tex = s.viewDepth[eye];
-        framebufs.composite.fbo = s.fboEye[eye];
-        framebufs.oit.fbo_composite = s.fboOit[eye];
+        framebufs.composite.fbo               = s.fboEye[eye];
+        framebufs.oit.fbo_composite           = s.fboOit[eye];
     }
 }
 
 extern "C" int VR_StereoSingleSceneBegun()
 {
-    stereosingle::State& s = stereosingle::state;
-    const int eye = stereo::eye() & 1;
-    if(VR_StereoSinglePhase() != 2 || !s.scenePending[eye])
+    stereosingle::State& s   = stereosingle::state;
+    const int            eye = stereo::eye() & 1;
+    if (VR_StereoSinglePhase() != 2 || !s.scenePending[eye])
     {
         return 0;
     }
-    s.scenePending[eye] = false;
-    const stereo::ViewSize size = stereo::viewSize(); // (the lens's place in the part drawn)
+    s.scenePending[eye]         = false;
+    const stereo::ViewSize size = stereo::viewSize();             // (the lens's place in the part drawn)
     foveated::beginScene(eye, size.drawnWidth, size.drawnHeight); // vr_foveated, as after VR_DrawHiddenArea
     return 1;
 }

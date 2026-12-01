@@ -1,43 +1,43 @@
-// vr_glsl_lighting.h -- Quake VR's GLSL, shadows and per-pixel light, ambient occlusion, gl_zfix's push back: part of vr_glsl.h (included there, in this order; macros
-// only, spliced into gl_shaders.h's shaders by name).
+// vr_glsl_lighting.h -- Quake VR's GLSL, shadows and per-pixel light, ambient occlusion, gl_zfix's push back: part of
+// vr_glsl.h (included there, in this order; macros only, spliced into gl_shaders.h's shaders by name).
 
 #pragma once
 
 // the bumped normal (SHADOW_FUNCTIONS, twice: QVR_SAMPLER_TWINS, vr_retro.h)
-#define QVR_BUMPED_NORMAL_FUNCS \
-"vec3 BumpedNormalFrame(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float strength, bool axes)\n"\
-"{\n"\
-"	vec3 dp2perp = cross(dpdy, n);\n"\
-"	vec3 dp1perp = cross(n, dpdx);\n"\
-"	vec3 t = dp2perp * duvdx.x + dp1perp * duvdy.x;\n"\
-"	vec3 b = dp2perp * duvdx.y + dp1perp * duvdy.y;\n"\
-"	float k = inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-24));\n"\
-"	if (axes)\n"\
-"	{\n"\
-"		t *= inversesqrt(max(dot(t, t), 1e-24));\n"\
-"		b *= inversesqrt(max(dot(b, b), 1e-24));\n"\
-"		k = 1.0;\n"\
-"	}\n"\
-"	vec4 s = RetroAux(tex, uv, duvdx, duvdy); // QVR: smooth, or the retro textures' blocks (vr_retro.h)\n"\
-"	vec2 m = s.xy * 2.0 - 1.0; // x and y (RG8): z makes it unit length\n"\
-"	float z = sqrt(max(1.0 - dot(m, m), 0.0025));\n"\
-"	if (Parallax.w > 0. && s.z > 0.25) // QVR: RGBA maps keep z: the mip's averaged normal, shorter where the normals under it differ (SpecularAA)\n"\
-"	{\n"\
-"		vec2 size = vec2(textureSize(tex, 0).xy), ex = duvdx * size, ey = duvdy * size;\n"\
-"		float len = length(s.xyz * 2.0 - 1.0), minified = clamp(0.5 * log2(max(max(dot(ex, ex), dot(ey, ey)), 1e-8)), 0.0, 1.0);\n"\
-"		BumpSpread = max(1.0 - len - 0.004, 0.0) / max(len, 0.1) * strength * strength * minified; // 0.004: 8 bits' rounding; not magnified (a blend of two texels is a slope)\n"\
-"	}\n"\
-"	m *= strength;\n"\
-"	return normalize((t * m.x - b * m.y) * k + n * z);\n"\
-"}\n"\
-"vec3 BumpedNormalK(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float strength)\n"\
-"{\n"\
-"	return BumpedNormalFrame(tex, uv, duvdx, duvdy, dpdx, dpdy, n, strength, true);\n"\
-"}\n"\
-"vec3 BumpedNormal(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float multiplier)\n"\
-"{\n"\
-"	return BumpedNormalFrame(tex, uv, duvdx, duvdy, dpdx, dpdy, n, LightTweak.w * multiplier, false);\n"\
-"}\n"
+#define QVR_BUMPED_NORMAL_FUNCS                                                                                                                                                   \
+    "vec3 BumpedNormalFrame(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float strength, bool axes)\n"                                               \
+    "{\n"                                                                                                                                                                         \
+    "	vec3 dp2perp = cross(dpdy, n);\n"                                                                                                                                           \
+    "	vec3 dp1perp = cross(n, dpdx);\n"                                                                                                                                           \
+    "	vec3 t = dp2perp * duvdx.x + dp1perp * duvdy.x;\n"                                                                                                                          \
+    "	vec3 b = dp2perp * duvdx.y + dp1perp * duvdy.y;\n"                                                                                                                          \
+    "	float k = inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-24));\n"                                                                                                            \
+    "	if (axes)\n"                                                                                                                                                                \
+    "	{\n"                                                                                                                                                                        \
+    "		t *= inversesqrt(max(dot(t, t), 1e-24));\n"                                                                                                                                \
+    "		b *= inversesqrt(max(dot(b, b), 1e-24));\n"                                                                                                                                \
+    "		k = 1.0;\n"                                                                                                                                                                \
+    "	}\n"                                                                                                                                                                        \
+    "	vec4 s = RetroAux(tex, uv, duvdx, duvdy); // QVR: smooth, or the retro textures' blocks (vr_retro.h)\n"                                                                     \
+    "	vec2 m = s.xy * 2.0 - 1.0; // x and y (RG8): z makes it unit length\n"                                                                                                      \
+    "	float z = sqrt(max(1.0 - dot(m, m), 0.0025));\n"                                                                                                                            \
+    "	if (Parallax.w > 0. && s.z > 0.25) // QVR: RGBA maps keep z: the mip's averaged normal, shorter where the normals under it differ (SpecularAA)\n"                           \
+    "	{\n"                                                                                                                                                                        \
+    "		vec2 size = vec2(textureSize(tex, 0).xy), ex = duvdx * size, ey = duvdy * size;\n"                                                                                         \
+    "		float len = length(s.xyz * 2.0 - 1.0), minified = clamp(0.5 * log2(max(max(dot(ex, ex), dot(ey, ey)), 1e-8)), 0.0, 1.0);\n"                                                \
+    "		BumpSpread = max(1.0 - len - 0.004, 0.0) / max(len, 0.1) * strength * strength * minified; // 0.004: 8 bits' rounding; not magnified (a blend of two texels is a slope)\n" \
+    "	}\n"                                                                                                                                                                        \
+    "	m *= strength;\n"                                                                                                                                                           \
+    "	return normalize((t * m.x - b * m.y) * k + n * z);\n"                                                                                                                       \
+    "}\n"                                                                                                                                                                         \
+    "vec3 BumpedNormalK(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float strength)\n"                                                              \
+    "{\n"                                                                                                                                                                         \
+    "	return BumpedNormalFrame(tex, uv, duvdx, duvdy, dpdx, dpdy, n, strength, true);\n"                                                                                          \
+    "}\n"                                                                                                                                                                         \
+    "vec3 BumpedNormal(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float multiplier)\n"                                                             \
+    "{\n"                                                                                                                                                                         \
+    "	return BumpedNormalFrame(tex, uv, duvdx, duvdy, dpdx, dpdy, n, LightTweak.w * multiplier, false);\n"                                                                        \
+    "}\n"
 
 // shadows and per-pixel light (vr/vr_lighting.cpp). Needs the frame data and LIGHT_BUFFER.
 // ShadowFlags: bits 0-1 filter (1, 4, 9 or 16 taps), 4 dynamic lights uncapped, 8 per-pixel
@@ -47,15 +47,15 @@
 // along the face's axis; each face has a border of SHADOW_BORDER texels for filtering.
 // QVR: vr_gles_define's probes (C4m; QUEST_OPTIMISATIONS.md 6t): one of the lights' lite form's parts (gl_shaders.c
 // GL_LightsLiteDefines) taken back out, in a session, to time each alone.
-#define QVR_LIGHTS_LITE_PROBES \
-"#ifdef QVR_PROBE_LLKEEP_ONEF\n#undef QVR_LITE_ONEFILTER\n#endif\n" \
-"#ifdef QVR_PROBE_LLKEEP_PORTAL\n#undef QVR_LITE_NOPORTALLIGHT\n#endif\n" \
-"#ifdef QVR_PROBE_LLKEEP_MAPSHADOW\n#undef QVR_LITE_NOMAPSHADOW\n#endif\n" \
-"#ifdef QVR_PROBE_LLKEEP_FALLOFF\n#undef QVR_LITE_NODLFALLOFF\n#endif\n" \
-"#ifdef QVR_PROBE_LLKEEP_FILT\n#undef QVR_LITE_SHADOWFILT\n#endif\n"
-#define SHADOW_FUNCTIONS \
-QVR_LIGHTS_LITE_PROBES \
-"layout(binding=4) uniform sampler2DShadow ShadowAtlas;\n"\
+#define QVR_LIGHTS_LITE_PROBES                                                 \
+    "#ifdef QVR_PROBE_LLKEEP_ONEF\n#undef QVR_LITE_ONEFILTER\n#endif\n"        \
+    "#ifdef QVR_PROBE_LLKEEP_PORTAL\n#undef QVR_LITE_NOPORTALLIGHT\n#endif\n"  \
+    "#ifdef QVR_PROBE_LLKEEP_MAPSHADOW\n#undef QVR_LITE_NOMAPSHADOW\n#endif\n" \
+    "#ifdef QVR_PROBE_LLKEEP_FALLOFF\n#undef QVR_LITE_NODLFALLOFF\n#endif\n"   \
+    "#ifdef QVR_PROBE_LLKEEP_FILT\n#undef QVR_LITE_SHADOWFILT\n#endif\n"
+#define SHADOW_FUNCTIONS   \
+    QVR_LIGHTS_LITE_PROBES \
+    "layout(binding=4) uniform sampler2DShadow ShadowAtlas;\n"\
 "layout(binding=5) uniform sampler2DShadow ShadowStatic;\n"\
 "\n"\
 QVR_RETROLIGHT_GLSL /* QVR: retro lighting (vr_retrolight.h) */ \
@@ -317,7 +317,7 @@ QVR_SAMPLER_TWINS(QVR_BUMPED_NORMAL_FUNCS)\
 "	float lum = max(lit.r, max(lit.g, lit.b));\n"\
 "	return RetroShadowQuant(1.0 - clamp(given / max(lum, 1e-3), 0.0, 1.0) * blocked * l.color.x); // QVR: in retro lighting's levels\n"\
 "}\n"\
-"\n"\
+"\n"
 
 ////////////////////////////////////////////////////////////////
 
@@ -328,115 +328,115 @@ QVR_SAMPLER_TWINS(QVR_BUMPED_NORMAL_FUNCS)\
 // strength, reach (an ellipsoid's in radii, a box's in units), -, its model's group), and each eye's screen tiles (the
 // light clusters' 32 x 16, two per uvec4) and depth slices (their 32): which occluders can reach the tile, and the
 // slice. Needs LIGHT_BUFFER's tile counts and the frame data's ZLogScale and ZLogBias.
-#define AO_FUNCTIONS \
-"layout(std140, binding=2) uniform AOBlock\n"\
-"{\n"\
-"	vec4	AOParams; // x the occluders (0: none)\n"\
-"	vec4	AOOcc[64 * 6];\n"\
-"	uvec4	AOTiles[LIGHT_TILES_X * LIGHT_TILES_Y / 2];\n"\
-"	uvec4	AOSlices[LIGHT_TILES_Z / 2]; // the light clusters' depth slices, two per uvec4: which occluders reach their depths\n"\
-"};\n"\
-"\n"\
-"// An edge's term in Lambert's formula over 2 pi (a, b: unit vectors to its ends): the angle between them over its sine\n"\
-"// by Heitz et al.'s rational fit (\"Real-Time Polygonal-Light Shading with Linearly Transformed Cosines\"), no atan.\n"\
-"float AOEdge(vec3 a, vec3 b, vec3 n)\n"\
-"{\n"\
-"	float x = dot(a, b), y = abs(x);\n"\
-"	float v = (0.8543985 + (0.4965155 + 0.0145206 * y) * y) / (3.4175940 + (4.1616724 + y) * y);\n"\
-"	return dot(n, cross(a, b)) * (x > 0.0 ? v : 0.5 * inversesqrt(max(1.0 - x * x, 1e-7)) - v);\n"\
-"}\n"\
-"float AOFace(vec3 p, vec3 n, vec3 o, vec3 u, vec3 w) // a box face (centre o, half edges u and w, u x w outwards)\n"\
-"{\n"\
-"	vec3 a = normalize(o - u - w - p), b = normalize(o + u - w - p), c = normalize(o + u + w - p), d = normalize(o - u + w - p);\n"\
-"	return AOEdge(a, b, n) + AOEdge(b, c, n) + AOEdge(c, d, n) + AOEdge(d, a, n);\n"\
-"}\n"\
-"// A box's occlusion at p (normal n; both in its frame; r its half sizes): the form factor of the faces facing p. Not\n"\
-"// clipped at p's horizon: a box partly behind the surface counts less than it should. A face in p's own plane (a wall\n"\
-"// flush with a door or a lift's side) is not seen: its polygon would wind round p and count as the whole hemisphere.\n"\
-"float AOBox(vec3 p, vec3 n, vec3 r)\n"\
-"{\n"\
-"	vec3 s = sign(p);\n"\
-"	float sum = 0.0;\n"\
-"	if (abs(p.x) > r.x + 0.125)\n"\
-"		sum += AOFace(p, n, vec3(s.x * r.x, 0.0, 0.0), s.x > 0. ? vec3(0.0, r.y, 0.0) : vec3(0.0, 0.0, r.z), s.x > 0. ? vec3(0.0, 0.0, r.z) : vec3(0.0, r.y, 0.0));\n"\
-"	if (abs(p.y) > r.y + 0.125)\n"\
-"		sum += AOFace(p, n, vec3(0.0, s.y * r.y, 0.0), s.y > 0. ? vec3(0.0, 0.0, r.z) : vec3(r.x, 0.0, 0.0), s.y > 0. ? vec3(r.x, 0.0, 0.0) : vec3(0.0, 0.0, r.z));\n"\
-"	if (abs(p.z) > r.z + 0.125)\n"\
-"		sum += AOFace(p, n, vec3(0.0, 0.0, s.z * r.z), s.z > 0. ? vec3(r.x, 0.0, 0.0) : vec3(0.0, r.y, 0.0), s.z > 0. ? vec3(0.0, r.y, 0.0) : vec3(r.x, 0.0, 0.0));\n"\
-"	return clamp(-sum, 0.0, 1.0);\n"\
-"}\n"\
-"// An ellipsoid's occlusion at q (normal m; both in its unit sphere's space): a sphere's form factor, s^2 cos (s the\n"\
-"// sine of its angular radius, cos towards its centre), smoothed where it sinks below the horizon ((cos + s)^2 / 4s),\n"\
-"// fading out to none at `reach` radii.\n"\
-"float AOEllipsoid(vec3 q, vec3 m, float reach)\n"\
-"{\n"\
-"	float d = max(length(q), 1e-4);\n"\
-"	float h = -dot(m, q) / d;\n"\
-"	float s = min(1.0 / d, 1.0);\n"\
-"	float ff = h >= s ? h * s * s : h <= -s ? 0.0 : (h + s) * (h + s) * s * 0.25;\n"\
-"	return ff * (1.0 - smoothstep(1.0, reach, d));\n"\
-"}\n"\
-"// The normal the occlusion is worked out for: leaning towards where the baked light comes from (l: the deluxemap's\n"\
-"// direction or the model's light; zero: from above, as Quake's lamps mostly are). The light is mostly direct, from\n"\
-"// lamps: a lift below a wall hides little of the lamp above it, though it fills much of the wall's hemisphere.\n"\
-"vec3 AONormal(vec3 n, vec3 l)\n"\
-"{\n"\
-"	vec3 m = n + 0.6 * (dot(l, l) > 0. ? l : vec3(0.0, 0.0, 1.0));\n"\
-"	return dot(m, m) > 0.04 ? normalize(m) : n;\n"\
-"}\n"\
-"// The light left at p (normal n) by the occluders of its tile (coord: the light clusters' screen coordinates), 1 none;\n"\
-"// `self` the receiver's own group (0 none), which does not darken it. Each occluder takes away its share (at most\n"\
-"// 90%), the shares multiplied.\n"\
-"float DynamicAO(vec3 p, vec3 n, float self, vec2 coord, float depth)\n"\
-"{\n"\
-"	if (AOParams.x <= 0.)\n"\
-"		return 1.0;\n"\
-"	ivec2 t = clamp(ivec2(coord), ivec2(0), ivec2(LIGHT_TILES_X - 1, LIGHT_TILES_Y - 1));\n"\
-"	int tile = t.x + t.y * LIGHT_TILES_X;\n"\
-"	uvec4 pair = AOTiles[tile >> 1];\n"\
-"	uvec2 mask = (tile & 1) != 0 ? pair.zw : pair.xy;\n"\
-"	int slice = clamp(int(floor(log2(depth) * ZLogScale + ZLogBias)), 0, LIGHT_TILES_Z - 1);\n"\
-"	uvec4 spair = AOSlices[slice >> 1];\n"\
-"	mask &= (slice & 1) != 0 ? spair.zw : spair.xy;\n"\
-"	float vis = 1.0;\n"\
-"	vec4 hp = vec4(p, 1.0);\n"\
-"	for (int i = 0; i < 2; i++)\n"\
-"	{\n"\
-"		uint bits = mask[i];\n"\
-"		while (bits != 0u)\n"\
-"		{\n"\
-"			int j = findLSB(bits);\n"\
-"			bits ^= 1u << j;\n"\
-"			int o = (i * 32 + j) * 6;\n"\
-"			vec4 c = AOOcc[o];\n"\
-"			vec3 d = p - c.xyz;\n"\
-"			vec4 k = AOOcc[o + 5];\n"\
-"			if (dot(d, d) >= c.w * c.w || k.w == self)\n"\
-"				continue;\n"\
-"			vec4 r0 = AOOcc[o + 1], r1 = AOOcc[o + 2], r2 = AOOcc[o + 3], sz = AOOcc[o + 4];\n"\
-"			vec3 q = vec3(dot(r0, hp), dot(r1, hp), dot(r2, hp));\n"\
-"			vec3 e = sz.w > 0.5 ? max(abs(q) - sz.xyz, 0.0) : q; // from its faces, or its centre in radii\n"\
-"			float d2 = dot(e, e);\n"\
-"			if (d2 >= k.y * k.y) // out of its reach\n"\
-"				continue;\n"\
-"			vec3 m = vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n));\n"\
-"			float ao;\n"\
-"			if (sz.w > 0.5)\n"\
-"			{\n"\
-"				if (dot(m, q) >= dot(abs(m), sz.xyz)) // all of it behind p's plane\n"\
-"					continue;\n"\
-"				ao = AOBox(q, m, sz.xyz) * (1.0 - smoothstep(0.25 * k.y, k.y, sqrt(d2)));\n"\
-"			}\n"\
-"			else\n"\
-"				ao = AOEllipsoid(q, normalize(m * sz.xyz), k.y);\n"\
-"			vis *= 1.0 - min(ao * k.x, 0.9);\n"\
-"			if (vis <= 0.1) // at the floor: the occluders left (each a share of what is left) keep it there\n"\
-"				return 0.1;\n"\
-"		}\n"\
-"	}\n"\
-"	return max(vis, 0.1);\n"\
-"}\n"\
-"\n"\
+#define AO_FUNCTIONS                                                                                                                                                  \
+    "layout(std140, binding=2) uniform AOBlock\n"                                                                                                                     \
+    "{\n"                                                                                                                                                             \
+    "	vec4	AOParams; // x the occluders (0: none)\n"                                                                                                                  \
+    "	vec4	AOOcc[64 * 6];\n"                                                                                                                                          \
+    "	uvec4	AOTiles[LIGHT_TILES_X * LIGHT_TILES_Y / 2];\n"                                                                                                            \
+    "	uvec4	AOSlices[LIGHT_TILES_Z / 2]; // the light clusters' depth slices, two per uvec4: which occluders reach their depths\n"                                    \
+    "};\n"                                                                                                                                                            \
+    "\n"                                                                                                                                                              \
+    "// An edge's term in Lambert's formula over 2 pi (a, b: unit vectors to its ends): the angle between them over its sine\n"                                       \
+    "// by Heitz et al.'s rational fit (\"Real-Time Polygonal-Light Shading with Linearly Transformed Cosines\"), no atan.\n"                                         \
+    "float AOEdge(vec3 a, vec3 b, vec3 n)\n"                                                                                                                          \
+    "{\n"                                                                                                                                                             \
+    "	float x = dot(a, b), y = abs(x);\n"                                                                                                                             \
+    "	float v = (0.8543985 + (0.4965155 + 0.0145206 * y) * y) / (3.4175940 + (4.1616724 + y) * y);\n"                                                                 \
+    "	return dot(n, cross(a, b)) * (x > 0.0 ? v : 0.5 * inversesqrt(max(1.0 - x * x, 1e-7)) - v);\n"                                                                  \
+    "}\n"                                                                                                                                                             \
+    "float AOFace(vec3 p, vec3 n, vec3 o, vec3 u, vec3 w) // a box face (centre o, half edges u and w, u x w outwards)\n"                                             \
+    "{\n"                                                                                                                                                             \
+    "	vec3 a = normalize(o - u - w - p), b = normalize(o + u - w - p), c = normalize(o + u + w - p), d = normalize(o - u + w - p);\n"                                 \
+    "	return AOEdge(a, b, n) + AOEdge(b, c, n) + AOEdge(c, d, n) + AOEdge(d, a, n);\n"                                                                                \
+    "}\n"                                                                                                                                                             \
+    "// A box's occlusion at p (normal n; both in its frame; r its half sizes): the form factor of the faces facing p. Not\n"                                         \
+    "// clipped at p's horizon: a box partly behind the surface counts less than it should. A face in p's own plane (a wall\n"                                        \
+    "// flush with a door or a lift's side) is not seen: its polygon would wind round p and count as the whole hemisphere.\n"                                         \
+    "float AOBox(vec3 p, vec3 n, vec3 r)\n"                                                                                                                           \
+    "{\n"                                                                                                                                                             \
+    "	vec3 s = sign(p);\n"                                                                                                                                            \
+    "	float sum = 0.0;\n"                                                                                                                                             \
+    "	if (abs(p.x) > r.x + 0.125)\n"                                                                                                                                  \
+    "		sum += AOFace(p, n, vec3(s.x * r.x, 0.0, 0.0), s.x > 0. ? vec3(0.0, r.y, 0.0) : vec3(0.0, 0.0, r.z), s.x > 0. ? vec3(0.0, 0.0, r.z) : vec3(0.0, r.y, 0.0));\n" \
+    "	if (abs(p.y) > r.y + 0.125)\n"                                                                                                                                  \
+    "		sum += AOFace(p, n, vec3(0.0, s.y * r.y, 0.0), s.y > 0. ? vec3(0.0, 0.0, r.z) : vec3(r.x, 0.0, 0.0), s.y > 0. ? vec3(r.x, 0.0, 0.0) : vec3(0.0, 0.0, r.z));\n" \
+    "	if (abs(p.z) > r.z + 0.125)\n"                                                                                                                                  \
+    "		sum += AOFace(p, n, vec3(0.0, 0.0, s.z * r.z), s.z > 0. ? vec3(r.x, 0.0, 0.0) : vec3(0.0, r.y, 0.0), s.z > 0. ? vec3(0.0, r.y, 0.0) : vec3(r.x, 0.0, 0.0));\n" \
+    "	return clamp(-sum, 0.0, 1.0);\n"                                                                                                                                \
+    "}\n"                                                                                                                                                             \
+    "// An ellipsoid's occlusion at q (normal m; both in its unit sphere's space): a sphere's form factor, s^2 cos (s the\n"                                          \
+    "// sine of its angular radius, cos towards its centre), smoothed where it sinks below the horizon ((cos + s)^2 / 4s),\n"                                         \
+    "// fading out to none at `reach` radii.\n"                                                                                                                       \
+    "float AOEllipsoid(vec3 q, vec3 m, float reach)\n"                                                                                                                \
+    "{\n"                                                                                                                                                             \
+    "	float d = max(length(q), 1e-4);\n"                                                                                                                              \
+    "	float h = -dot(m, q) / d;\n"                                                                                                                                    \
+    "	float s = min(1.0 / d, 1.0);\n"                                                                                                                                 \
+    "	float ff = h >= s ? h * s * s : h <= -s ? 0.0 : (h + s) * (h + s) * s * 0.25;\n"                                                                                \
+    "	return ff * (1.0 - smoothstep(1.0, reach, d));\n"                                                                                                               \
+    "}\n"                                                                                                                                                             \
+    "// The normal the occlusion is worked out for: leaning towards where the baked light comes from (l: the deluxemap's\n"                                           \
+    "// direction or the model's light; zero: from above, as Quake's lamps mostly are). The light is mostly direct, from\n"                                           \
+    "// lamps: a lift below a wall hides little of the lamp above it, though it fills much of the wall's hemisphere.\n"                                               \
+    "vec3 AONormal(vec3 n, vec3 l)\n"                                                                                                                                 \
+    "{\n"                                                                                                                                                             \
+    "	vec3 m = n + 0.6 * (dot(l, l) > 0. ? l : vec3(0.0, 0.0, 1.0));\n"                                                                                               \
+    "	return dot(m, m) > 0.04 ? normalize(m) : n;\n"                                                                                                                  \
+    "}\n"                                                                                                                                                             \
+    "// The light left at p (normal n) by the occluders of its tile (coord: the light clusters' screen coordinates), 1 none;\n"                                       \
+    "// `self` the receiver's own group (0 none), which does not darken it. Each occluder takes away its share (at most\n"                                            \
+    "// 90%), the shares multiplied.\n"                                                                                                                               \
+    "float DynamicAO(vec3 p, vec3 n, float self, vec2 coord, float depth)\n"                                                                                          \
+    "{\n"                                                                                                                                                             \
+    "	if (AOParams.x <= 0.)\n"                                                                                                                                        \
+    "		return 1.0;\n"                                                                                                                                                 \
+    "	ivec2 t = clamp(ivec2(coord), ivec2(0), ivec2(LIGHT_TILES_X - 1, LIGHT_TILES_Y - 1));\n"                                                                        \
+    "	int tile = t.x + t.y * LIGHT_TILES_X;\n"                                                                                                                        \
+    "	uvec4 pair = AOTiles[tile >> 1];\n"                                                                                                                             \
+    "	uvec2 mask = (tile & 1) != 0 ? pair.zw : pair.xy;\n"                                                                                                            \
+    "	int slice = clamp(int(floor(log2(depth) * ZLogScale + ZLogBias)), 0, LIGHT_TILES_Z - 1);\n"                                                                     \
+    "	uvec4 spair = AOSlices[slice >> 1];\n"                                                                                                                          \
+    "	mask &= (slice & 1) != 0 ? spair.zw : spair.xy;\n"                                                                                                              \
+    "	float vis = 1.0;\n"                                                                                                                                             \
+    "	vec4 hp = vec4(p, 1.0);\n"                                                                                                                                      \
+    "	for (int i = 0; i < 2; i++)\n"                                                                                                                                  \
+    "	{\n"                                                                                                                                                            \
+    "		uint bits = mask[i];\n"                                                                                                                                        \
+    "		while (bits != 0u)\n"                                                                                                                                          \
+    "		{\n"                                                                                                                                                           \
+    "			int j = findLSB(bits);\n"                                                                                                                                     \
+    "			bits ^= 1u << j;\n"                                                                                                                                           \
+    "			int o = (i * 32 + j) * 6;\n"                                                                                                                                  \
+    "			vec4 c = AOOcc[o];\n"                                                                                                                                         \
+    "			vec3 d = p - c.xyz;\n"                                                                                                                                        \
+    "			vec4 k = AOOcc[o + 5];\n"                                                                                                                                     \
+    "			if (dot(d, d) >= c.w * c.w || k.w == self)\n"                                                                                                                 \
+    "				continue;\n"                                                                                                                                                 \
+    "			vec4 r0 = AOOcc[o + 1], r1 = AOOcc[o + 2], r2 = AOOcc[o + 3], sz = AOOcc[o + 4];\n"                                                                           \
+    "			vec3 q = vec3(dot(r0, hp), dot(r1, hp), dot(r2, hp));\n"                                                                                                      \
+    "			vec3 e = sz.w > 0.5 ? max(abs(q) - sz.xyz, 0.0) : q; // from its faces, or its centre in radii\n"                                                             \
+    "			float d2 = dot(e, e);\n"                                                                                                                                      \
+    "			if (d2 >= k.y * k.y) // out of its reach\n"                                                                                                                   \
+    "				continue;\n"                                                                                                                                                 \
+    "			vec3 m = vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n));\n"                                                                                             \
+    "			float ao;\n"                                                                                                                                                  \
+    "			if (sz.w > 0.5)\n"                                                                                                                                            \
+    "			{\n"                                                                                                                                                          \
+    "				if (dot(m, q) >= dot(abs(m), sz.xyz)) // all of it behind p's plane\n"                                                                                       \
+    "					continue;\n"                                                                                                                                                \
+    "				ao = AOBox(q, m, sz.xyz) * (1.0 - smoothstep(0.25 * k.y, k.y, sqrt(d2)));\n"                                                                                 \
+    "			}\n"                                                                                                                                                          \
+    "			else\n"                                                                                                                                                       \
+    "				ao = AOEllipsoid(q, normalize(m * sz.xyz), k.y);\n"                                                                                                          \
+    "			vis *= 1.0 - min(ao * k.x, 0.9);\n"                                                                                                                           \
+    "			if (vis <= 0.1) // at the floor: the occluders left (each a share of what is left) keep it there\n"                                                           \
+    "				return 0.1;\n"                                                                                                                                               \
+    "		}\n"                                                                                                                                                           \
+    "	}\n"                                                                                                                                                            \
+    "	return max(vis, 0.1);\n"                                                                                                                                        \
+    "}\n"                                                                                                                                                             \
+    "\n"
 
 ////////////////////////////////////////////////////////////////
 
@@ -448,12 +448,14 @@ QVR_SAMPLER_TWINS(QVR_BUMPED_NORMAL_FUNCS)\
 // towards the far plane's (0 reversed, w otherwise) by a fraction moves the point back by that fraction (to first
 // order) with any near plane, and keeps the depths' order (portals' oblique near planes too).
 #define QVR_ZFIX_FRACTION "(1./4096.)"
-#define QVR_ZFIX_FUNCTION \
-"float QVR_ZFixDepth(float z, float w)\n"\
-"{\n"\
-"#if REVERSED_Z\n"\
-"	return z * (1. - " QVR_ZFIX_FRACTION ");\n"\
-"#else\n"\
-"	return mix(z, w, " QVR_ZFIX_FRACTION ");\n"\
-"#endif\n"\
-"}\n"
+#define QVR_ZFIX_FUNCTION                     \
+    "float QVR_ZFixDepth(float z, float w)\n" \
+    "{\n"                                     \
+    "#if REVERSED_Z\n"                        \
+    "	return z * (1. - " QVR_ZFIX_FRACTION  \
+    ");\n"                                    \
+    "#else\n"                                 \
+    "	return mix(z, w, " QVR_ZFIX_FRACTION  \
+    ");\n"                                    \
+    "#endif\n"                                \
+    "}\n"

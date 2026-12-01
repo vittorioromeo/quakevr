@@ -50,15 +50,15 @@ void endView(hands::State& s, const entity_s* const weapon[2], const bool mirror
 // hold where it is drawn, drawnOffset() from where it is tracked (vr_foegrab.cpp), not through the body.
 [[nodiscard]] int throughBody(int hand);
 
-// The weapon in `hand` as it was drawn last frame, turned with the hand to `rot` (Quake angles): its points (a couple of
-// dozen of its model's vertices, spread over it; the farthest apart first) as offsets from the hand in the world, into
-// `out`; then those of the prop the hand holds alone (its model's, or its box's corners and faces' middles), as it sat
-// in the hand. False without either (none drawn, another model since, a jointed model). For the walls
+// The weapon in `hand` as it was drawn last frame, turned with the hand to `rot` (Quake angles): its points (a couple
+// of dozen of its model's vertices, spread over it; the farthest apart first) as offsets from the hand in the world,
+// into `out`; then those of the prop the hand holds alone (its model's, or its box's corners and faces' middles), as it
+// sat in the hand. False without either (none drawn, another model since, a jointed model). For the walls
 // (vr_handpose.cpp).
 bool weaponShape(int hand, const glm::vec3& rot, za::Vector<glm::vec3>& out);
 
-// The weapon in `hand` (held or carried) as it was drawn last frame: its model's sample points in the world, and the hand
-// it was drawn from (`from`). False without one. For vr_gun_wall_depth (vr_handpose.cpp).
+// The weapon in `hand` (held or carried) as it was drawn last frame: its model's sample points in the world, and the
+// hand it was drawn from (`from`). False without one. For vr_gun_wall_depth (vr_handpose.cpp).
 bool drawnWeaponPoints(int hand, za::Vector<glm::vec3>& out, glm::vec3& from);
 
 // The triangles of `e` (entity number `num`: its pose is cached by it) as drawn this frame, in the world, three corners

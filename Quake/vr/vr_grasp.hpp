@@ -79,27 +79,27 @@ void reset();
 struct FingerStop
 {
     float stop[handrig::jointsPerFinger]{4.f, 4.f, 4.f};
-    bool met{false};
-    bool startsInside{false}; // in it at every curl (left as the controller has it)
-    bool fromClosed{false};   // in it open: closed from the tightest curl it is clear at
-    bool leastInside{false};  // the thumb in it at every turn and curl: where it is least in it
-    float lying{-1.f};        // the thumb lying along what the palm holds, open (Settings::thumbOutside): hand units its
-                              // base is sunk in it (-1: not lying)
+    bool  met{false};
+    bool  startsInside{false}; // in it at every curl (left as the controller has it)
+    bool  fromClosed{false};   // in it open: closed from the tightest curl it is clear at
+    bool  leastInside{false};  // the thumb in it at every turn and curl: where it is least in it
+    float lying{-1.f}; // the thumb lying along what the palm holds, open (Settings::thumbOutside): hand units its
+                       // base is sunk in it (-1: not lying)
 };
 
 struct Solution
 {
     FingerStop finger[handrig::FingerCount];
-    glm::vec3 palm{0.f};  // the hand's move (rig space) to hold it flush, the fingers solved there
-    glm::quat palmTurn{1.f, 0.f, 0.f, 0.f}; // and its turn about palmCentre, before the move
-    glm::vec3 palmCentre{0.f};
-    glm::quat thumbTurn{1.f, 0.f, 0.f, 0.f}; // the thumb's metacarpal turn (Pose::metacarpal) it closes at
-    int thumbChoice{-1};  // which of the thumb's turns (for the next solve's preference)
-    int triangles{0};     // the held thing's, within the hand's reach
-    int probes{0};        // the fingers' places tested
-    int fingerProbes[handrig::FingerCount]{}; // of which each finger's (the thumb's at all its turns)
-    int places{0};        // the palm's places tried (a grip through the hand)
-    double seconds{0.0};
+    glm::vec3  palm{0.f};                    // the hand's move (rig space) to hold it flush, the fingers solved there
+    glm::quat  palmTurn{1.f, 0.f, 0.f, 0.f}; // and its turn about palmCentre, before the move
+    glm::vec3  palmCentre{0.f};
+    glm::quat  thumbTurn{1.f, 0.f, 0.f, 0.f};        // the thumb's metacarpal turn (Pose::metacarpal) it closes at
+    int        thumbChoice{-1};                      // which of the thumb's turns (for the next solve's preference)
+    int        triangles{0};                         // the held thing's, within the hand's reach
+    int        probes{0};                            // the fingers' places tested
+    int        fingerProbes[handrig::FingerCount]{}; // of which each finger's (the thumb's at all its turns)
+    int        places{0};                            // the palm's places tried (a grip through the hand)
+    double     seconds{0.0};
 };
 
 struct Settings
@@ -107,22 +107,22 @@ struct Settings
     float palmLimit{0.f};     // hand units the palm may move to sit flush (0: not at all)
     float palmTurnLimit{0.f}; // degrees it may turn to face the surface in front of it
     float overlap{0.f};       // hand units the hand may sink into what it holds (snug, no gap)
-    bool thenar{false};       // the ball of the thumb meets it too (a thing held against the palm; not a weapon's grip)
-    bool thumbTop{false};     // the thumb along the top of what it holds, not wrapped round it
+    bool  thenar{false};      // the ball of the thumb meets it too (a thing held against the palm; not a weapon's grip)
+    bool  thumbTop{false};    // the thumb along the top of what it holds, not wrapped round it
     bool thumbOutside{false}; // the thumb round the outside of what the palm holds (In the Palm), never tucked under it
-    float thumbSink{0.f};     // with it: hand units more the thumb may sink into it (its base, on the thing the palm holds)
-    bool thumbWide{false};    // with it: a thumb in it open at every usual turn opens wider (swung up to 60 degrees away
-                              // from the index) and wraps round its outside, if one there does, rather than lying sunk in
-    bool thumbAround{false};  // (ropes12) a bar across the palm (a rope, a pole): the thumb opposed further (up to 90
-                              // degrees) and wrapped round it the other way from the fingers, never closed over them
-    bool thumbAlong{false};   // (ropes13) a bar too thick to wrap (a pole, vr_rope_thumb_wrap): the thumb resting along its
-                              // side, pointing along it, not round it nor over the fingers
-    bool fixedPalm{false};    // round 21, third pass: the palm's move given (palmMove; no turn), not searched nor fitted
+    float thumbSink{0.f}; // with it: hand units more the thumb may sink into it (its base, on the thing the palm holds)
+    bool  thumbWide{false}; // with it: a thumb in it open at every usual turn opens wider (swung up to 60 degrees away
+                            // from the index) and wraps round its outside, if one there does, rather than lying sunk in
+    bool thumbAround{false}; // (ropes12) a bar across the palm (a rope, a pole): the thumb opposed further (up to 90
+                             // degrees) and wrapped round it the other way from the fingers, never closed over them
+    bool thumbAlong{false};  // (ropes13) a bar too thick to wrap (a pole, vr_rope_thumb_wrap): the thumb resting along
+                             // its side, pointing along it, not round it nor over the fingers
+    bool fixedPalm{false};   // round 21, third pass: the palm's move given (palmMove; no turn), not searched nor fitted
     glm::vec3 palmMove{0.f};
     glm::quat palmTurnMove{1.f, 0.f, 0.f, 0.f};
-    bool searchPlace{false};  // round 21, third pass: the palm's place always searched (as for a grip through the palm),
-                              // within palmLimit, for where the fingers hold best: a weapon's grip, whatever the palm
-                              // touches (no flush along the normal, no turn)
+    bool searchPlace{false}; // round 21, third pass: the palm's place always searched (as for a grip through the palm),
+                             // within palmLimit, for where the fingers hold best: a weapon's grip, whatever the palm
+                             // touches (no flush along the normal, no turn)
 };
 
 // Solves the hand of `pose` (its shifts; its curls and metacarpal are ignored) holding `shape`, placed in the hand's
@@ -130,15 +130,21 @@ struct Settings
 // `previous`: the solve before for the same thing: among thumb turns nearly as good, its own wins (no flips).
 // `extra`: another thing in the way (the other hand, when this one cups it), its coordinates to the rig by
 // `extraToRig`, the hand allowed `extraOverlap` hand units into it (at least as much as into what it holds).
-void solve(const handrig::Pose& pose, const Shape& shape, const glm::mat4& shapeToRig, const Settings& settings,
-    const Solution* previous, Solution& out, Shape* extra = nullptr, const glm::mat4& extraToRig = glm::mat4{1.f},
-    float extraOverlap = 0.f);
+void solve(const handrig::Pose& pose,
+           const Shape&         shape,
+           const glm::mat4&     shapeToRig,
+           const Settings&      settings,
+           const Solution*      previous,
+           Solution&            out,
+           Shape*               extra        = nullptr,
+           const glm::mat4&     extraToRig   = glm::mat4{1.f},
+           float                extraOverlap = 0.f);
 
 // Forgets the afresh solves remembered (solve: the same inputs, the result they gave): vr_grasp_bench times a real one.
 void forgetSolves();
 
-// (ropes14) A thumb's turn at its base (Pose::metacarpal, relative to the palm) by the solve's own axes: across the palm
-// (opposition), swung in its plane (swing: positive towards the little finger) and lifted off it (lift), degrees.
+// (ropes14) A thumb's turn at its base (Pose::metacarpal, relative to the palm) by the solve's own axes: across the
+// palm (opposition), swung in its plane (swing: positive towards the little finger) and lifted off it (lift), degrees.
 [[nodiscard]] glm::quat thumbTurn(float opposition, float swing, float lift);
 
 // A shape of triangles as they are given (their own coordinates: no model), for solve's `extra`.
@@ -156,12 +162,12 @@ void curls(const FingerStop& stop, float curl, float engage, float out[handrig::
 
 // The hand's grip channel (rig space): where a handle held in the half-closed fingers lies, the line through the
 // middles of the circles the fingers curl round (`point` on it, `dir` from the little finger's side to the index's),
-// and how thick a handle it is (`radius`). False if it can't be found. `curl`: the fingers' curl it is taken at (half closed
-// by default; the tighter, the thinner the handle).
+// and how thick a handle it is (`radius`). False if it can't be found. `curl`: the fingers' curl it is taken at (half
+// closed by default; the tighter, the thinner the handle).
 bool gripChannel(const handrig::Pose& pose, glm::vec3& point, glm::vec3& dir, float& radius, float curl = 2.5f);
-// The same channel at the curl that wraps a handle `holdRadius` thick (rig units; flatgrip3: a pole's shaft, thinner than the
-// half-closed fingers' channel, closed round by them instead of passing through the fist's hole): the tightest fist if it is
-// thinner than that.
+// The same channel at the curl that wraps a handle `holdRadius` thick (rig units; flatgrip3: a pole's shaft, thinner
+// than the half-closed fingers' channel, closed round by them instead of passing through the fist's hole): the tightest
+// fist if it is thinner than that.
 bool gripChannelFor(const handrig::Pose& pose, float holdRadius, glm::vec3& point, glm::vec3& dir, float& radius);
 
 // The same for the hand before "Hands remodelled" (the six models' fit), for settings made with it: its channel with
@@ -169,15 +175,25 @@ bool gripChannelFor(const handrig::Pose& pose, float holdRadius, glm::vec3& poin
 void legacyGripChannel(const handrig::Pose& pose, glm::vec3& point, glm::vec3& dir, float& radius);
 
 // The signed distance (world units) from the world point `p` to `shape`'s surface, if within `reach`: negative inside
-// (the nearest triangle faces away from it); `at` that nearest point and `normal` its triangle's outward normal (world).
-// False if nothing is within `reach`.
-bool signedDistance(const Shape& shape, const glm::mat4& shapeToWorld, const glm::vec3& p, float reach, float& distance,
-    glm::vec3& at, glm::vec3& normal);
+// (the nearest triangle faces away from it); `at` that nearest point and `normal` its triangle's outward normal
+// (world). False if nothing is within `reach`.
+bool signedDistance(const Shape&     shape,
+                    const glm::mat4& shapeToWorld,
+                    const glm::vec3& p,
+                    float            reach,
+                    float&           distance,
+                    glm::vec3&       at,
+                    glm::vec3&       normal);
 
 // Where the segment from `from` to `to` (world) first meets `shape`'s surface: `at`, the normal of the triangle met,
 // facing `from`, and whether it goes in there (from outside) or out. False if it meets none.
-bool rayHit(const Shape& shape, const glm::mat4& shapeToWorld, const glm::vec3& from, const glm::vec3& to, glm::vec3& at,
-    glm::vec3& normal, bool& entering);
+bool rayHit(const Shape&     shape,
+            const glm::mat4& shapeToWorld,
+            const glm::vec3& from,
+            const glm::vec3& to,
+            glm::vec3&       at,
+            glm::vec3&       normal,
+            bool&            entering);
 
 // vr_debug_hand_bones: the distance (world units) from the world point `p` to `shape`'s surface (drawn with
 // `shapeToWorld`), if within `reach`: its nearest point in `at`, and whether `p` is inside it (the nearest triangle's

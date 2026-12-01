@@ -19,7 +19,6 @@
 #include <glm/vec4.hpp>
 
 
-
 namespace qvr::screenstyle
 {
 struct Style;
@@ -30,9 +29,9 @@ namespace qvr::text3d
 
 enum class Align : int
 {
-    Left = 0,
+    Left   = 0,
     Centre = 1,
-    Right = 2
+    Right  = 2
 };
 
 // Queued for this frame's scene: `pos` is the text block's centre, `angles` face it (Quake
@@ -56,27 +55,33 @@ enum class Align : int
 // style, vr_screenstyle.hpp: a housing whose numbers keep the font's size, only made smaller when they don't fit).
 struct Glyphs
 {
-    float size{1.f};
+    float     size{1.f};
     glm::vec2 shift{0.f};
-    float restSize{1.f};
-    float restBright{1.f};
+    float     restSize{1.f};
+    float     restBright{1.f};
     glm::vec2 fillCols{0.f};
-    float fill{1.f};
-    float fillMargin{0.08f};
-    float fillMax{0.f};
+    float     fill{1.f};
+    float     fillMargin{0.08f};
+    float     fillMax{0.f};
 };
-void queue(za::StringView text, const glm::vec3& pos, const glm::vec3& angles, Align align, float scale,
-    bool screen = false, const glm::vec3* tint = nullptr, const screenstyle::Style* style = nullptr,
-    const Glyphs& glyphs = {});
+void queue(za::StringView            text,
+           const glm::vec3&          pos,
+           const glm::vec3&          angles,
+           Align                     align,
+           float                     scale,
+           bool                      screen = false,
+           const glm::vec3*          tint   = nullptr,
+           const screenstyle::Style* style  = nullptr,
+           const Glyphs&             glyphs = {});
 
-// A filled bar in an overlay text (the profiler's panel): on line `line` (0 the first), from character `column`, `cells`
-// characters long (fractions too), over a dim track `track` characters long.
+// A filled bar in an overlay text (the profiler's panel): on line `line` (0 the first), from character `column`,
+// `cells` characters long (fractions too), over a dim track `track` characters long.
 struct OverlayBar
 {
-    int line;
-    float column;
-    float cells;
-    float track;
+    int       line;
+    float     column;
+    float     cells;
+    float     track;
     glm::vec4 color;
 };
 
@@ -85,28 +90,45 @@ struct OverlayBar
 // Each line is centred: lines of one length line up as a table. `bars` are drawn over the backing (of opacity
 // `backing`), under the text.
 // `tint`: the text in this colour (0..1) instead of white (the player markers' names: vr_coopmarkers.cpp).
-void queueOverlay(za::StringView text, const glm::vec3& pos, const glm::vec3& angles, float scale,
-    za::Span<const OverlayBar> bars = {}, float backing = 0.55f, const glm::vec3* tint = nullptr);
+void queueOverlay(za::StringView             text,
+                  const glm::vec3&           pos,
+                  const glm::vec3&           angles,
+                  float                      scale,
+                  za::Span<const OverlayBar> bars    = {},
+                  float                      backing = 0.55f,
+                  const glm::vec3*           tint    = nullptr);
 
 // A filled four-cornered shape (corners in order round it; a triangle repeats one) over the eye's image with the
 // overlay texts (drawOverlay: not depth tested, blended by color's alpha): the player markers' arrows.
-void queueOverlayShape(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec3& d,
-    const glm::vec4& color);
+void queueOverlayShape(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec3& d, const glm::vec4& color);
 
 // A tip's screen over the eye's image (vr_tips.cpp; drawOverlay: not depth tested): `text` on a CRT screen as the map
 // boards' (vr_worldtext_crt: its own image, the phosphor colour, the face, the bezel and the soft glow), centred on
 // `pos` in the plane of `right` and `up`, its characters `charSize` units, faded by `alpha`. With `lineTo`, a cable of
 // the same screen (bezel, face, glow) from inside the screen (under it: no seam) to that point, as thick on screen all
 // along (`widthPerUnit` its face's half width for each unit from `eye`, the head's middle), ending in a round spot.
-void queueOverlayScreen(za::StringView text, const glm::vec3& pos, const glm::vec3& right, const glm::vec3& up,
-    float charSize, float alpha, const glm::vec3& eye, const glm::vec3* lineTo = nullptr, float widthPerUnit = 0.f);
+void queueOverlayScreen(
+    za::StringView   text,
+    const glm::vec3& pos,
+    const glm::vec3& right,
+    const glm::vec3& up,
+    float            charSize,
+    float            alpha,
+    const glm::vec3& eye,
+    const glm::vec3* lineTo       = nullptr,
+    float            widthPerUnit = 0.f);
 
 // A menu panel in the world (vr_worldui.cpp) for this frame: `image` (a texture, `pixels` across and down) as a map
 // board's face (vr_worldtext_crt: through the CRT shader, its brightness in vr_worldtext_hue's phosphor), centred on
 // `pos` in the plane of `right` and `up` (unit axes; it faces along right x up), `halfSize` units each side, its bezel
 // and glow sized as a board's whose characters are `frame` units. Depth tested in the scene, as the boards are.
-void queueImageBoard(unsigned image, const glm::ivec2& pixels, const glm::vec3& pos, const glm::vec3& right,
-    const glm::vec3& up, const glm::vec2& halfSize, float frame);
+void queueImageBoard(unsigned          image,
+                     const glm::ivec2& pixels,
+                     const glm::vec3&  pos,
+                     const glm::vec3&  right,
+                     const glm::vec3&  up,
+                     const glm::vec2&  halfSize,
+                     float             frame);
 
 // Once per frame, after the eyes (and the flat view) are drawn.
 void clear();
@@ -132,7 +154,7 @@ void screenStats(int& draws, int& shared);
 // Splitscreen (split13; vr_seat_render_test): the ammo screens seat `seat`'s last pass laid out (each its place and its
 // text's hash), their count (at most maxPassScreens).
 inline constexpr int maxPassScreens = 16;
-int passScreens(int seat, const glm::vec3*& pos, const za::U32*& hash);
+int                  passScreens(int seat, const glm::vec3*& pos, const za::U32*& hash);
 
 // Its command (VR_Init): vr_fontstyle_live_test, a change to a font's style (Screens > World Text / Ammo Screen / Wrist
 // Gadget Font) drawing that surface's cached text images again once, on the next frame.

@@ -4,9 +4,9 @@
 // NetQuake's search (net_main.c's slist) broadcasts a server-info request to the LAN; besides it each favourite and
 // recent server is asked by its address (net_dgrm.c, VR_BrowserAddress), so a server on the internet answers too. A
 // reply's ping is its round trip. The rows are built again from the replies and the two lists (vr_mp_favourites,
-// vr_mp_recent: addresses separated by ';') whenever they are drawn: the favourites first, then the recent servers, then
-// the LAN's others; a listed server that did not answer shows its address and "no reply". Joining a server (here, at the
-// Join Game page's address or with connect) puts it first in the recent list (VR_MpNoteConnect).
+// vr_mp_recent: addresses separated by ';') whenever they are drawn: the favourites first, then the recent servers,
+// then the LAN's others; a listed server that did not answer shows its address and "no reply". Joining a server (here,
+// at the Join Game page's address or with connect) puts it first in the recent list (VR_MpNoteConnect).
 //
 // Commands: vr_mp_browse (a search; its rows printed when it ends: "mp_browser:", then "mp_browser_done:"),
 // vr_mp_browse join|favourite|forget <row> (what the menu's keys do), vr_mp_favourite [<address>] (one toggled by its
@@ -34,35 +34,35 @@ namespace qvr::browser
 namespace
 {
 
-constexpr int addressLength = 64;
-constexpr int maxFavourites = 16;
-constexpr int maxRecent = 8;
-constexpr int maxRows = maxFavourites + maxRecent + 32; // (32: net_defs.h's HOSTCACHESIZE)
-constexpr int rowTextLength = 48;
+constexpr int addressLength      = 64;
+constexpr int maxFavourites      = 16;
+constexpr int maxRecent          = 8;
+constexpr int maxRows            = maxFavourites + maxRecent + 32; // (32: net_defs.h's HOSTCACHESIZE)
+constexpr int rowTextLength      = 48;
 constexpr int netProtocolVersion = 3; // (net_defs.h's NET_PROTOCOL_VERSION: a reply of another is not joinable)
 
 struct AddressList
 {
     char items[maxFavourites + maxRecent][addressLength]{};
-    int count{0};
+    int  count{0};
 };
 
 struct Row
 {
     char address[addressLength]{};
-    int reply{-1}; // NET_SlistEntry's (-1: none)
+    int  reply{-1}; // NET_SlistEntry's (-1: none)
     bool favourite{false};
     bool recent{false};
 };
 
 struct State
 {
-    Row rows[maxRows];
-    int count{0};
+    Row         rows[maxRows];
+    int         count{0};
     AddressList asked; // the favourites and recent servers (VR_BrowserAddress), as the last count took them
-    bool printPending{false};
-    char text[rowTextLength]{};
-    char note[200]{}; // VR_BrowserRowNote's
+    bool        printPending{false};
+    char        text[rowTextLength]{};
+    char        note[200]{}; // VR_BrowserRowNote's
 };
 State state;
 
@@ -70,9 +70,9 @@ State state;
 void clean(const char* in, char* out)
 {
     int n = 0;
-    for(; *in && n < addressLength - 1; in++)
+    for (; *in && n < addressLength - 1; in++)
     {
-        if(*in != ' ' && *in != '\t' && *in != '"' && *in != ';' && *in != '\n' && *in != '\r')
+        if (*in != ' ' && *in != '\t' && *in != '"' && *in != ';' && *in != '\n' && *in != '\r')
         {
             out[n++] = *in;
         }
@@ -82,9 +82,9 @@ void clean(const char* in, char* out)
 
 [[nodiscard]] int find(const AddressList& l, const char* address)
 {
-    for(int i = 0; i < l.count; i++)
+    for (int i = 0; i < l.count; i++)
     {
-        if(!q_strcasecmp(l.items[i], address))
+        if (!q_strcasecmp(l.items[i], address))
         {
             return i;
         }
@@ -96,14 +96,14 @@ void parse(const char* text, AddressList& out, int max)
 {
     out.count = 0;
     char item[addressLength];
-    while(*text && out.count < max)
+    while (*text && out.count < max)
     {
         const char* end = ZA_STRCHR(text, ';');
-        const int len = end ? static_cast<int>(end - text) : static_cast<int>(ZA_STRLEN(text));
-        char raw[addressLength];
+        const int   len = end ? static_cast<int>(end - text) : static_cast<int>(ZA_STRLEN(text));
+        char        raw[addressLength];
         q_strlcpy(raw, text, static_cast<za::SizeT>(q_min(len + 1, addressLength)));
         clean(raw, item);
-        if(item[0] && find(out, item) < 0)
+        if (item[0] && find(out, item) < 0)
         {
             q_strlcpy(out.items[out.count++], item, addressLength);
         }
@@ -115,9 +115,9 @@ void store(const AddressList& l, cvar_t& var)
 {
     char text[(maxFavourites + maxRecent) * addressLength];
     text[0] = 0;
-    for(int i = 0; i < l.count; i++)
+    for (int i = 0; i < l.count; i++)
     {
-        if(i > 0)
+        if (i > 0)
         {
             q_strlcat(text, ";", sizeof(text));
         }
@@ -128,7 +128,7 @@ void store(const AddressList& l, cvar_t& var)
 
 void removeAt(AddressList& l, int i)
 {
-    for(; i + 1 < l.count; i++)
+    for (; i + 1 < l.count; i++)
     {
         q_strlcpy(l.items[i], l.items[i + 1], addressLength);
     }
@@ -141,42 +141,42 @@ void rebuild()
     parse(vr_mp_favourites.string, favourites, maxFavourites);
     parse(vr_mp_recent.string, recent, maxRecent);
     state.count = 0;
-    for(int i = 0; i < favourites.count; i++)
+    for (int i = 0; i < favourites.count; i++)
     {
         Row& r = state.rows[state.count++];
-        r = Row{};
+        r      = Row{};
         q_strlcpy(r.address, favourites.items[i], addressLength);
         r.favourite = true;
-        r.recent = find(recent, r.address) >= 0;
+        r.recent    = find(recent, r.address) >= 0;
     }
-    for(int i = 0; i < recent.count; i++)
+    for (int i = 0; i < recent.count; i++)
     {
-        if(find(favourites, recent.items[i]) >= 0)
+        if (find(favourites, recent.items[i]) >= 0)
         {
             continue;
         }
         Row& r = state.rows[state.count++];
-        r = Row{};
+        r      = Row{};
         q_strlcpy(r.address, recent.items[i], addressLength);
         r.recent = true;
     }
     const char *name, *map, *address;
-    int users, maxusers, ping, version;
-    for(int n = 0; NET_SlistEntry(n, &name, &map, &address, &users, &maxusers, &ping, &version); n++)
+    int         users, maxusers, ping, version;
+    for (int n = 0; NET_SlistEntry(n, &name, &map, &address, &users, &maxusers, &ping, &version); n++)
     {
         int at = 0;
-        while(at < state.count && q_strcasecmp(state.rows[at].address, address))
+        while (at < state.count && q_strcasecmp(state.rows[at].address, address))
         {
             at++;
         }
-        if(at == state.count)
+        if (at == state.count)
         {
-            if(state.count == maxRows)
+            if (state.count == maxRows)
             {
                 continue;
             }
             Row& r = state.rows[state.count++];
-            r = Row{};
+            r      = Row{};
             q_strlcpy(r.address, address, addressLength);
         }
         state.rows[at].reply = n;
@@ -193,8 +193,8 @@ void rebuild()
 [[nodiscard]] bool otherQvr(const Row& r, int& netVersion, const char*& release)
 {
     netVersion = 0;
-    release = "";
-    if(r.reply < 0 || !NET_SlistQvr(r.reply, &netVersion, &release))
+    release    = "";
+    if (r.reply < 0 || !NET_SlistQvr(r.reply, &netVersion, &release))
     {
         return false;
     }
@@ -206,22 +206,26 @@ const char* rowNote(const Row& r)
 {
     state.note[0] = 0;
     const char *name, *map, *address;
-    int users, maxusers, ping, version, netVersion;
+    int         users, maxusers, ping, version, netVersion;
     const char* release;
-    if(r.reply < 0 || !NET_SlistEntry(r.reply, &name, &map, &address, &users, &maxusers, &ping, &version))
+    if (r.reply < 0 || !NET_SlistEntry(r.reply, &name, &map, &address, &users, &maxusers, &ping, &version))
     {
         return state.note;
     }
-    if(version != netProtocolVersion)
+    if (version != netProtocolVersion)
     {
-        q_snprintf(state.note, sizeof(state.note), "Another Quake's server (NetQuake protocol %d): it can't be joined.",
-            version);
+        q_snprintf(state.note, sizeof(state.note), "Another Quake's server (NetQuake protocol %d): it can't be joined.", version);
     }
-    else if(otherQvr(r, netVersion, release))
+    else if (otherQvr(r, netVersion, release))
     {
-        q_snprintf(state.note, sizeof(state.note), "Needs Quake VR %s (network version %d); this game is %s (network "
-                                                   "version %d).",
-            release[0] ? release : "of another version", netVersion, NET_QvrRelease(), NET_QvrOwnVersion());
+        q_snprintf(state.note,
+                   sizeof(state.note),
+                   "Needs Quake VR %s (network version %d); this game is %s (network "
+                   "version %d).",
+                   release[0] ? release : "of another version",
+                   netVersion,
+                   NET_QvrRelease(),
+                   NET_QvrOwnVersion());
     }
     return state.note;
 }
@@ -230,24 +234,36 @@ void printRows()
 {
     rebuild();
     int answered = 0;
-    for(int i = 0; i < state.count; i++)
+    for (int i = 0; i < state.count; i++)
     {
-        const Row& r = state.rows[i];
+        const Row&  r    = state.rows[i];
         const char *name = "", *map = "", *address;
-        int users = 0, maxusers = 0, ping = -1, version = 0, netVersion = 0;
+        int         users = 0, maxusers = 0, ping = -1, version = 0, netVersion = 0;
         const char* release = "";
-        if(r.reply >= 0 && NET_SlistEntry(r.reply, &name, &map, &address, &users, &maxusers, &ping, &version))
+        if (r.reply >= 0 && NET_SlistEntry(r.reply, &name, &map, &address, &users, &maxusers, &ping, &version))
         {
             answered++;
         }
-        const bool other = otherQvr(r, netVersion, release);
-        const char* note = rowNote(r);
-        Con_Printf("mp_browser: row=%d address=%s favourite=%d recent=%d answered=%d users=%d max=%d ping=%d version=%d "
-                   "qvr=%d release=%s joinable=%d map=%s name=%s\n",
-            i, r.address, r.favourite ? 1 : 0, r.recent ? 1 : 0, r.reply >= 0 ? 1 : 0, users, maxusers, ping, version,
-            netVersion, release[0] ? release : "-", r.reply >= 0 && !other && version == netProtocolVersion ? 1 : 0,
-            map[0] ? map : "-", name);
-        if(note[0])
+        const bool  other = otherQvr(r, netVersion, release);
+        const char* note  = rowNote(r);
+        Con_Printf(
+            "mp_browser: row=%d address=%s favourite=%d recent=%d answered=%d users=%d max=%d ping=%d version=%d "
+            "qvr=%d release=%s joinable=%d map=%s name=%s\n",
+            i,
+            r.address,
+            r.favourite ? 1 : 0,
+            r.recent ? 1 : 0,
+            r.reply >= 0 ? 1 : 0,
+            users,
+            maxusers,
+            ping,
+            version,
+            netVersion,
+            release[0] ? release : "-",
+            r.reply >= 0 && !other && version == netProtocolVersion ? 1 : 0,
+            map[0] ? map : "-",
+            name);
+        if (note[0])
         {
             Con_Printf("mp_browser_note: row=%d %s\n", i, note);
         }
@@ -257,25 +273,25 @@ void printRows()
 
 void browse_f()
 {
-    if(Cmd_Argc() >= 3)
+    if (Cmd_Argc() >= 3)
     {
         rebuild();
         const int row = Q_atoi(Cmd_Argv(2));
-        if(!valid(row))
+        if (!valid(row))
         {
             Con_Printf("vr_mp_browse: no row %d (%d rows)\n", row, state.count);
             return;
         }
         const char* what = Cmd_Argv(1);
-        if(!q_strcasecmp(what, "join"))
+        if (!q_strcasecmp(what, "join"))
         {
             VR_BrowserJoin(row);
         }
-        else if(!q_strcasecmp(what, "favourite"))
+        else if (!q_strcasecmp(what, "favourite"))
         {
             VR_BrowserToggleFavourite(row);
         }
-        else if(!q_strcasecmp(what, "forget"))
+        else if (!q_strcasecmp(what, "forget"))
         {
             VR_BrowserForget(row);
         }
@@ -293,18 +309,18 @@ void toggleFavourite(const char* typed)
 {
     char address[addressLength];
     clean(typed, address);
-    if(!address[0])
+    if (!address[0])
     {
         return;
     }
     AddressList favourites;
     parse(vr_mp_favourites.string, favourites, maxFavourites);
     const int at = find(favourites, address);
-    if(at >= 0)
+    if (at >= 0)
     {
         removeAt(favourites, at);
     }
-    else if(favourites.count == maxFavourites)
+    else if (favourites.count == maxFavourites)
     {
         Con_Printf("The favourite servers are full (%d): take one off first.\n", maxFavourites);
         return;
@@ -319,7 +335,7 @@ void toggleFavourite(const char* typed)
 
 void favourite_f()
 {
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
         Con_Printf("mp_favourites: %s\nmp_recent: %s\n", vr_mp_favourites.string, vr_mp_recent.string);
         return;
@@ -339,22 +355,22 @@ void noteConnected(const char* host)
 {
     char address[addressLength];
     clean(host, address);
-    if(!address[0] || !q_strcasecmp(address, "local"))
+    if (!address[0] || !q_strcasecmp(address, "local"))
     {
         return;
     }
     AddressList recent;
     parse(vr_mp_recent.string, recent, maxRecent);
     const int at = find(recent, address);
-    if(at >= 0)
+    if (at >= 0)
     {
         removeAt(recent, at);
     }
-    else if(recent.count == maxRecent)
+    else if (recent.count == maxRecent)
     {
         recent.count--;
     }
-    for(int i = recent.count; i > 0; i--)
+    for (int i = recent.count; i > 0; i--)
     {
         q_strlcpy(recent.items[i], recent.items[i - 1], addressLength);
     }
@@ -374,9 +390,9 @@ extern "C" int VR_BrowserAddressCount(void)
     AddressList recent;
     parse(vr_mp_favourites.string, state.asked, maxFavourites);
     parse(vr_mp_recent.string, recent, maxRecent);
-    for(int i = 0; i < recent.count; i++)
+    for (int i = 0; i < recent.count; i++)
     {
-        if(find(state.asked, recent.items[i]) < 0)
+        if (find(state.asked, recent.items[i]) < 0)
         {
             q_strlcpy(state.asked.items[state.asked.count++], recent.items[i], addressLength);
         }
@@ -391,7 +407,7 @@ extern "C" const char* VR_BrowserAddress(int i)
 
 extern "C" void VR_BrowserSearchDone(void)
 {
-    if(state.printPending)
+    if (state.printPending)
     {
         state.printPending = false;
         printRows();
@@ -400,12 +416,12 @@ extern "C" void VR_BrowserSearchDone(void)
 
 extern "C" void VR_BrowserRefresh(void)
 {
-    if(slistInProgress)
+    if (slistInProgress)
     {
         return;
     }
     slistSilent = true;
-    slistLocal = false;
+    slistLocal  = false;
     NET_Slist_f();
 }
 
@@ -422,23 +438,23 @@ extern "C" int VR_BrowserCount(void)
 
 extern "C" const char* VR_BrowserRowText(int row)
 {
-    if(!valid(row))
+    if (!valid(row))
     {
         return "";
     }
-    const Row& r = state.rows[row];
+    const Row&  r = state.rows[row];
     const char *name, *map, *address;
-    int users, maxusers, ping, version;
-    if(r.reply >= 0 && NET_SlistEntry(r.reply, &name, &map, &address, &users, &maxusers, &ping, &version))
+    int         users, maxusers, ping, version;
+    if (r.reply >= 0 && NET_SlistEntry(r.reply, &name, &map, &address, &users, &maxusers, &ping, &version))
     {
-        char pingText[8];
-        int netVersion;
+        char        pingText[8];
+        int         netVersion;
         const char* release;
-        if(version != netProtocolVersion)
+        if (version != netProtocolVersion)
         {
             q_strlcpy(pingText, " old", sizeof(pingText)); // (another NetQuake protocol: not joinable)
         }
-        else if(otherQvr(r, netVersion, release))
+        else if (otherQvr(r, netVersion, release))
         {
             // (netmismatch) another Quake VR version: its network version instead of the ping (the note under the
             // list: the release it needs)
@@ -474,7 +490,7 @@ extern "C" int VR_BrowserRowRecent(int row)
 
 extern "C" void VR_BrowserToggleFavourite(int row)
 {
-    if(!valid(row))
+    if (!valid(row))
     {
         return;
     }
@@ -484,14 +500,14 @@ extern "C" void VR_BrowserToggleFavourite(int row)
 
 extern "C" void VR_BrowserForget(int row)
 {
-    if(!valid(row) || !state.rows[row].recent)
+    if (!valid(row) || !state.rows[row].recent)
     {
         return;
     }
     AddressList recent;
     parse(vr_mp_recent.string, recent, maxRecent);
     const int at = find(recent, state.rows[row].address);
-    if(at >= 0)
+    if (at >= 0)
     {
         removeAt(recent, at);
         store(recent, vr_mp_recent);
@@ -502,7 +518,7 @@ extern "C" void VR_BrowserForget(int row)
 
 extern "C" void VR_BrowserJoin(int row)
 {
-    if(!valid(row))
+    if (!valid(row))
     {
         return;
     }

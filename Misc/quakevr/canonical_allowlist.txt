@@ -40,6 +40,7 @@ strings-copy Quake/vr/vr_menu_help.inc 1  # a StringView trim lambda (no allocat
 strings-copy Quake/vr/vr_relight_bsp.cpp 1  # startsWith over za::StringView
 strings-copy Quake/vr/vr_relight_internal.hpp 1  # startsWith over za::StringView: its declaration (vr_relight_bsp.cpp)
 strings-copy Quake/vr/vr_selfcollide.cpp 1  # not merged yet (inventory F17: rank rule may differ from vrstats::quantileSorted)
+strings-copy Quake/vr/vr_stats.hpp 1  # canonical: vrstats::quantileSorted itself (clang-format put its template head on a line of its own, where the check sees it)
 strings-copy Quake/vr/vr_strings.cpp 4  # canonical
 strings-copy Quake/vr/vr_strings.hpp 6  # canonical
 

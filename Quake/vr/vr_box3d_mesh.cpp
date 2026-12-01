@@ -66,27 +66,27 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
     const double t0 = Sys_DoubleTime();
     struct Face
     {
-        int first, count; // into corners
+        int       first, count; // into corners
         glm::vec3 normal;
     };
-    za::Vector<Face> faces;
-    za::Vector<int> corners; // BSP vertex numbers, each face's outline in order
+    za::Vector<Face>   faces;
+    za::Vector<int>    corners; // BSP vertex numbers, each face's outline in order
     za::Vector<za::U8> used(static_cast<za::SizeT>(map->numvertexes), 0);
-    const auto position = [&](int v) { return vec(map->vertexes[v].position); };
-    for(int i = 0; i < map->nummodelsurfaces; i++)
+    const auto         position = [&](int v) { return vec(map->vertexes[v].position); };
+    for (int i = 0; i < map->nummodelsurfaces; i++)
     {
         const msurface_t& surf = map->surfaces[map->firstmodelsurface + i];
-        if(surf.flags & (SURF_DRAWSKY | SURF_DRAWTURB) || surf.numedges < 3)
+        if (surf.flags & (SURF_DRAWSKY | SURF_DRAWTURB) || surf.numedges < 3)
         {
             continue;
         }
         glm::vec3 normal = vec(surf.plane->normal);
-        if(surf.flags & SURF_PLANEBACK)
+        if (surf.flags & SURF_PLANEBACK)
         {
             normal = -normal;
         }
         faces.pushBack({static_cast<int>(corners.size()), surf.numedges, normal});
-        for(int k = 0; k < surf.numedges; k++)
+        for (int k = 0; k < surf.numedges; k++)
         {
             const int e = map->surfedges[surf.firstedge + k];
             const int v = static_cast<int>(e >= 0 ? map->edges[e].v[0] : map->edges[-e].v[1]);
@@ -96,17 +96,18 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
     }
 
     // The corners in a grid (cells of `cell` units, sorted by cell), to find those near an edge.
-    constexpr float cell = 64.f;
+    constexpr float cell   = 64.f;
     constexpr float onEdge = 0.1f; // units from the edge's line: in it
-    const auto cellOf = [](const glm::vec3& p) { return glm::ivec3{glm::floor(p / cell)}; };
-    const auto keyOf = [](const glm::ivec3& c) {
+    const auto      cellOf = [](const glm::vec3& p) { return glm::ivec3{glm::floor(p / cell)}; };
+    const auto      keyOf  = [](const glm::ivec3& c)
+    {
         const auto part = [](int v) { return static_cast<za::U64>(static_cast<za::U32>(v) & 0x1fffffu); };
         return (part(c.x) << 42) | (part(c.y) << 21) | part(c.z);
     };
     za::Vector<za::Pair<za::U64, int>> grid;
-    for(int v = 0; v < map->numvertexes; v++)
+    for (int v = 0; v < map->numvertexes; v++)
     {
-        if(used[static_cast<za::SizeT>(v)])
+        if (used[static_cast<za::SizeT>(v)])
         {
             grid.emplaceBack(keyOf(cellOf(position(v))), v);
         }
@@ -116,10 +117,10 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
     // along each edge was most of vrstart's 570 ms mesh, 90k faces).
     ankerl::unordered_dense::map<za::U64, za::Pair<int, int>> cellRuns;
     cellRuns.reserve(grid.size());
-    for(za::SizeT i = 0; i < grid.size();)
+    for (za::SizeT i = 0; i < grid.size();)
     {
         za::SizeT j = i + 1;
-        while(j < grid.size() && grid[j].first == grid[i].first)
+        while (j < grid.size() && grid[j].first == grid[i].first)
         {
             ++j;
         }
@@ -128,26 +129,28 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
     }
 
     za::Vector<za::I32> remap(static_cast<za::SizeT>(map->numvertexes), -1);
-    za::Vector<b3Vec3> vertices;
+    za::Vector<b3Vec3>  vertices;
     za::Vector<za::I32> indices;
-    const auto index = [&](int v) {
+    const auto          index = [&](int v)
+    {
         za::I32& r = remap[static_cast<za::SizeT>(v)];
-        if(r < 0)
+        if (r < 0)
         {
-            r = static_cast<za::I32>(vertices.size());
+            r                 = static_cast<za::I32>(vertices.size());
             const glm::vec3 p = position(v) / m2u;
             vertices.pushBack(b3Vec3{p.x, p.y, p.z});
         }
         return r;
     };
-    const auto triangle = [&](za::I32 a, za::I32 b, za::I32 c, const glm::vec3& pa, const glm::vec3& pb, const glm::vec3& pc,
-                              const glm::vec3& normal) {
+    const auto triangle =
+        [&](za::I32 a, za::I32 b, za::I32 c, const glm::vec3& pa, const glm::vec3& pb, const glm::vec3& pc, const glm::vec3& normal)
+    {
         const glm::vec3 n = glm::cross(pb - pa, pc - pa);
-        if(glm::length(n) < 1e-3f)
+        if (glm::length(n) < 1e-3f)
         {
             return; // degenerate
         }
-        if(glm::dot(n, normal) < 0.f)
+        if (glm::dot(n, normal) < 0.f)
         {
             za::genericSwap(b, c);
         }
@@ -156,31 +159,33 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
         indices.pushBack(c);
     };
 
-    // A face's outline: its corners, and the T-junctions put into its edges. Found for runs of faces at once on the pool
-    // (each run's outlines one after the other; read only: the map, the grid), then made into triangles in the faces'
-    // order, as on one thread (the same mesh; vrstart's 90k faces: 430 ms of searching on one thread).
+    // A face's outline: its corners, and the T-junctions put into its edges. Found for runs of faces at once on the
+    // pool (each run's outlines one after the other; read only: the map, the grid), then made into triangles in the
+    // faces' order, as on one thread (the same mesh; vrstart's 90k faces: 430 ms of searching on one thread).
     struct Outlines
     {
-        za::Vector<int> outline;
+        za::Vector<int>    outline;
         za::Vector<za::U8> corner; // per outline entry: one of the face's own corners (else a T-junction put in)
-        za::Vector<int> start;      // [face of the run]: its outline's first entry (and one past the last's end)
+        za::Vector<int>    start;  // [face of the run]: its outline's first entry (and one past the last's end)
         za::Vector<za::U8> split;  // [face of the run]: it got a T-junction
-        int junctions{0};
+        int                junctions{0};
     };
-    const auto findOutline = [&](const Face& f, Outlines& o, za::Vector<za::Pair<float, int>>& between,
-                                 za::Vector<za::U64>& nearCells) {
-        za::Vector<int>& outline = o.outline;
-        za::Vector<za::U8>& corner = o.corner;
-        bool split = false;
-        for(int k = 0; k < f.count; k++)
+    const auto findOutline =
+        [&](const Face& f, Outlines& o, za::Vector<za::Pair<float, int>>& between, za::Vector<za::U64>& nearCells)
+    {
+        za::Vector<int>&    outline = o.outline;
+        za::Vector<za::U8>& corner  = o.corner;
+        bool                split   = false;
+        for (int k = 0; k < f.count; k++)
         {
-            const int a = corners[static_cast<za::SizeT>(f.first + k)], b = corners[static_cast<za::SizeT>(f.first + (k + 1) % f.count)];
+            const int a = corners[static_cast<za::SizeT>(f.first + k)],
+                      b = corners[static_cast<za::SizeT>(f.first + (k + 1) % f.count)];
             outline.pushBack(a);
             corner.pushBack(1);
             const glm::vec3 pa = position(a), pb = position(b);
-            const glm::vec3 d = pb - pa;
-            const float length = glm::length(d);
-            if(length < 4.f * onEdge)
+            const glm::vec3 d      = pb - pa;
+            const float     length = glm::length(d);
+            if (length < 4.f * onEdge)
             {
                 continue;
             }
@@ -189,21 +194,21 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
             // found twice was found at the same t, and dropped as one below either way).
             between.clear();
             nearCells.clear();
-            const int steps = za::max(1, static_cast<int>(za::ceil(length / (cell * 0.5f))));
+            const int  steps = za::max(1, static_cast<int>(za::ceil(length / (cell * 0.5f))));
             glm::ivec3 last{INT32_MIN};
-            for(int step = 0; step <= steps; step++)
+            for (int step = 0; step <= steps; step++)
             {
                 const glm::ivec3 c = cellOf(pa + d * (static_cast<float>(step) / static_cast<float>(steps)));
-                if(c == last)
+                if (c == last)
                 {
                     continue;
                 }
                 last = c;
-                for(int dz = -1; dz <= 1; dz++)
+                for (int dz = -1; dz <= 1; dz++)
                 {
-                    for(int dy = -1; dy <= 1; dy++)
+                    for (int dy = -1; dy <= 1; dy++)
                     {
-                        for(int dx = -1; dx <= 1; dx++)
+                        for (int dx = -1; dx <= 1; dx++)
                         {
                             nearCells.pushBack(keyOf(c + glm::ivec3{dx, dy, dz}));
                         }
@@ -211,41 +216,41 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
                 }
             }
             za::quickSort(nearCells.begin(), nearCells.end());
-            for(za::SizeT i = 0; i < nearCells.size(); ++i)
+            for (za::SizeT i = 0; i < nearCells.size(); ++i)
             {
-                if(i > 0 && nearCells[i] == nearCells[i - 1])
+                if (i > 0 && nearCells[i] == nearCells[i - 1])
                 {
                     continue;
                 }
                 const auto run = cellRuns.find(nearCells[i]);
-                if(run == cellRuns.end())
+                if (run == cellRuns.end())
                 {
                     continue;
                 }
-                for(int g = run->second.first; g < run->second.second; ++g)
+                for (int g = run->second.first; g < run->second.second; ++g)
                 {
                     const int v = grid[static_cast<za::SizeT>(g)].second;
-                    if(v == a || v == b)
+                    if (v == a || v == b)
                     {
                         continue;
                     }
                     const glm::vec3 p = position(v);
-                    const float t = glm::dot(p - pa, dir);
-                    if(t > 2.f * onEdge && t < length - 2.f * onEdge && glm::length(p - (pa + dir * t)) <= onEdge)
+                    const float     t = glm::dot(p - pa, dir);
+                    if (t > 2.f * onEdge && t < length - 2.f * onEdge && glm::length(p - (pa + dir * t)) <= onEdge)
                     {
                         between.emplaceBack(t, v);
                     }
                 }
             }
-            if(between.empty())
+            if (between.empty())
             {
                 continue;
             }
             za::quickSort(between.begin(), between.end());
             float lastT = 0.f;
-            for(const auto& [t, v] : between)
+            for (const auto& [t, v] : between)
             {
-                if(t - lastT < 2.f * onEdge)
+                if (t - lastT < 2.f * onEdge)
                 {
                     continue; // (found from two cells, or two BSP vertices at one place)
                 }
@@ -258,65 +263,72 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
         }
         return split;
     };
-    constexpr za::SizeT runFaces = 1024;
+    constexpr za::SizeT  runFaces = 1024;
     za::Vector<Outlines> runs((faces.size() + runFaces - 1) / runFaces);
-    jobs::parallelFor(meshSite, runs.size(), 1,
-        [&](za::SizeT begin, za::SizeT end)
-        {
-            za::Vector<za::Pair<float, int>> between;
-            za::Vector<za::U64> nearCells;
-            for(za::SizeT r = begin; r < end; ++r)
-            {
-                Outlines& o = runs[r];
-                const za::SizeT last = za::min(faces.size(), (r + 1) * runFaces);
-                for(za::SizeT i = r * runFaces; i < last; ++i)
-                {
-                    o.start.pushBack(static_cast<int>(o.outline.size()));
-                    o.split.pushBack(findOutline(faces[i], o, between, nearCells) ? 1 : 0);
-                }
-                o.start.pushBack(static_cast<int>(o.outline.size()));
-            }
-        });
-    za::Vector<int> outline;
-    za::Vector<za::U8> corner;
-    for(za::SizeT i = 0; i < faces.size(); ++i)
+    jobs::parallelFor(meshSite,
+                      runs.size(),
+                      1,
+                      [&](za::SizeT begin, za::SizeT end)
     {
-        const Face& f = faces[i];
-        const Outlines& o = runs[i / runFaces];
-        const za::SizeT j = i % runFaces;
-        const auto first = static_cast<za::SizeT>(o.start[j]), past = static_cast<za::SizeT>(o.start[j + 1]);
+        za::Vector<za::Pair<float, int>> between;
+        za::Vector<za::U64>              nearCells;
+        for (za::SizeT r = begin; r < end; ++r)
+        {
+            Outlines&       o    = runs[r];
+            const za::SizeT last = za::min(faces.size(), (r + 1) * runFaces);
+            for (za::SizeT i = r * runFaces; i < last; ++i)
+            {
+                o.start.pushBack(static_cast<int>(o.outline.size()));
+                o.split.pushBack(findOutline(faces[i], o, between, nearCells) ? 1 : 0);
+            }
+            o.start.pushBack(static_cast<int>(o.outline.size()));
+        }
+    });
+    za::Vector<int>    outline;
+    za::Vector<za::U8> corner;
+    for (za::SizeT i = 0; i < faces.size(); ++i)
+    {
+        const Face&     f     = faces[i];
+        const Outlines& o     = runs[i / runFaces];
+        const za::SizeT j     = i % runFaces;
+        const auto      first = static_cast<za::SizeT>(o.start[j]), past = static_cast<za::SizeT>(o.start[j + 1]);
         outline.clear();
         corner.clear();
         outline.emplaceBackRange(o.outline.data() + first, past - first);
         corner.emplaceBackRange(o.corner.data() + first, past - first);
         const bool split = o.split[j] != 0;
         stats.faces++;
-        if(!split)
+        if (!split)
         {
             const int a = outline[0];
-            for(za::SizeT k = 2; k < outline.size(); k++)
+            for (za::SizeT k = 2; k < outline.size(); k++)
             {
-                triangle(index(a), index(outline[k - 1]), index(outline[k]), position(a), position(outline[k - 1]), position(outline[k]),
-                    f.normal);
+                triangle(index(a),
+                         index(outline[k - 1]),
+                         index(outline[k]),
+                         position(a),
+                         position(outline[k - 1]),
+                         position(outline[k]),
+                         f.normal);
             }
             continue;
         }
         // Fanned from one of its corners whose two edges have no junction in them (the fan's triangles then have every
         // piece of the outline as an edge, none of them flat), else from a new vertex in its middle.
         stats.junctionFaces++;
-        const za::SizeT n = outline.size();
-        za::SizeT from = n;
-        for(za::SizeT k = 0; k < n && from == n; k++)
+        const za::SizeT n    = outline.size();
+        za::SizeT       from = n;
+        for (za::SizeT k = 0; k < n && from == n; k++)
         {
-            if(corner[k] && corner[(k + 1) % n] && corner[(k + n - 1) % n])
+            if (corner[k] && corner[(k + 1) % n] && corner[(k + n - 1) % n])
             {
                 from = k;
             }
         }
-        if(from < n)
+        if (from < n)
         {
             const int a = outline[from];
-            for(za::SizeT k = 2; k < n; k++)
+            for (za::SizeT k = 2; k < n; k++)
             {
                 const int b = outline[(from + k - 1) % n], c = outline[(from + k) % n];
                 triangle(index(a), index(b), index(c), position(a), position(b), position(c), f.normal);
@@ -325,40 +337,40 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
         }
         stats.middleFans++;
         glm::vec3 middle{0.f};
-        for(const int v : outline)
+        for (const int v : outline)
         {
             middle += position(v);
         }
         middle /= static_cast<float>(outline.size());
         const za::I32 m = static_cast<za::I32>(vertices.size());
         vertices.pushBack(b3Vec3{middle.x / m2u, middle.y / m2u, middle.z / m2u});
-        for(za::SizeT k = 0; k < outline.size(); k++)
+        for (za::SizeT k = 0; k < outline.size(); k++)
         {
             const int a = outline[k], b = outline[(k + 1) % outline.size()];
             triangle(m, index(a), index(b), middle, position(a), position(b), f.normal);
         }
     }
-    for(const Outlines& o : runs)
+    for (const Outlines& o : runs)
     {
         stats.junctions += o.junctions;
     }
-    stats.triangles = static_cast<int>(indices.size() / 3);
+    stats.triangles  = static_cast<int>(indices.size() / 3);
     b3MeshData* mesh = nullptr;
-    if(!indices.empty())
+    if (!indices.empty())
     {
         b3MeshDef def{};
-        def.vertices = vertices.data();
-        def.stride = 0;
-        def.indices = indices.data();
-        def.materialIndices = nullptr;
-        def.vertexCount = static_cast<int>(vertices.size());
-        def.triangleCount = static_cast<int>(indices.size() / 3);
-        def.weldVertices = false;
-        def.weldTolerance = 0.f;
-        def.useMedianSplit = false;
-        def.identifyEdges = true;
+        def.vertices         = vertices.data();
+        def.stride           = 0;
+        def.indices          = indices.data();
+        def.materialIndices  = nullptr;
+        def.vertexCount      = static_cast<int>(vertices.size());
+        def.triangleCount    = static_cast<int>(indices.size() / 3);
+        def.weldVertices     = false;
+        def.weldTolerance    = 0.f;
+        def.useMedianSplit   = false;
+        def.identifyEdges    = true;
         def.clockWiseWinding = false;
-        mesh = b3CreateMesh(&def, nullptr, 0);
+        mesh                 = b3CreateMesh(&def, nullptr, 0);
     }
     stats.ms = (Sys_DoubleTime() - t0) * 1000.0;
     return mesh;
@@ -367,7 +379,7 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
 namespace
 {
 constexpr za::SizeT meshCacheScales = 4;
-za::U32 meshCacheSerial = 0;
+za::U32             meshCacheSerial = 0;
 
 [[nodiscard]] za::U32 floatWord(float f)
 {
@@ -378,7 +390,7 @@ za::U32 meshCacheSerial = 0;
 const MeshInputs& inputsOf(const qmodel_t* map)
 {
     MeshInputs& in = meshInputs;
-    if(in.map == map)
+    if (in.map == map)
     {
         return in;
     }
@@ -386,32 +398,32 @@ const MeshInputs& inputsOf(const qmodel_t* map)
     in.same.clear();
     in.words.clear();
     in.words.pushBack(static_cast<za::U32>(map->numvertexes));
-    for(int i = 0; i < map->nummodelsurfaces; i++)
+    for (int i = 0; i < map->nummodelsurfaces; i++)
     {
         const msurface_t& surf = map->surfaces[map->firstmodelsurface + i];
-        if(surf.flags & (SURF_DRAWSKY | SURF_DRAWTURB) || surf.numedges < 3) // (worldMesh's)
+        if (surf.flags & (SURF_DRAWSKY | SURF_DRAWTURB) || surf.numedges < 3) // (worldMesh's)
         {
             continue;
         }
         const float sign = (surf.flags & SURF_PLANEBACK) ? -1.f : 1.f;
         in.words.pushBack(static_cast<za::U32>(surf.numedges));
-        for(int k = 0; k < 3; k++)
+        for (int k = 0; k < 3; k++)
         {
             in.words.pushBack(floatWord(sign * surf.plane->normal[k]));
         }
-        for(int k = 0; k < surf.numedges; k++)
+        for (int k = 0; k < surf.numedges; k++)
         {
-            const int e = map->surfedges[surf.firstedge + k];
+            const int      e = map->surfedges[surf.firstedge + k];
             const unsigned v = e >= 0 ? map->edges[e].v[0] : map->edges[-e].v[1];
             in.words.pushBack(v);
-            for(int c = 0; c < 3; c++)
+            for (int c = 0; c < 3; c++)
             {
                 in.words.pushBack(floatWord(map->vertexes[v].position[c]));
             }
         }
     }
     za::U64 h = 14695981039346656037ull; // (FNV-1a over the words)
-    for(const za::U32 w : in.words)
+    for (const za::U32 w : in.words)
     {
         h = (h ^ w) * 1099511628211ull;
     }
@@ -423,22 +435,22 @@ namespace
 {
 [[nodiscard]] bool sameMap(const MeshCache& c, const qmodel_t* map)
 {
-    if(ZA_STRCMP(c.name, map->name) || c.vertexes != map->numvertexes || c.surfaces != map->numsurfaces)
+    if (ZA_STRCMP(c.name, map->name) || c.vertexes != map->numvertexes || c.surfaces != map->numsurfaces)
     {
         return false;
     }
     MeshInputs& in = meshInputs;
     (void)inputsOf(map);
-    if(c.inputsKey != in.key)
+    if (c.inputsKey != in.key)
     {
         return false;
     }
-    if(za::find(in.same.begin(), in.same.end(), c.serial) != in.same.end())
+    if (za::find(in.same.begin(), in.same.end(), c.serial) != in.same.end())
     {
         return true;
     }
-    if(c.inputs.size() != in.words.size() ||
-       ZA_MEMCMP(c.inputs.data(), in.words.data(), in.words.size() * sizeof(za::U32)) != 0)
+    if (c.inputs.size() != in.words.size() ||
+        ZA_MEMCMP(c.inputs.data(), in.words.data(), in.words.size() * sizeof(za::U32)) != 0)
     {
         return false;
     }
@@ -450,9 +462,9 @@ namespace
 [[nodiscard]] MeshCache* findMesh(const qmodel_t* map, float m2u)
 {
     settleMesh(); // (the one beforeLoad made, if any)
-    for(MeshCache& c : meshCache)
+    for (MeshCache& c : meshCache)
     {
-        if(c.m2u == m2u && sameMap(c, map))
+        if (c.m2u == m2u && sameMap(c, map))
         {
             return &c;
         }
@@ -479,14 +491,14 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
     // Kept: this map's newest scales, then the other maps' newest (one scale each), newest first.
     za::Vector<za::U8> keep(meshCache.size(), 0);
     {
-        za::SizeT scales = 1; // (the one being added)
+        za::SizeT                    scales = 1; // (the one being added)
         za::Vector<const MeshCache*> others;
-        for(za::SizeT i = meshCache.size(); i-- > 0;)
+        for (za::SizeT i = meshCache.size(); i-- > 0;)
         {
             const MeshCache& c = meshCache[i];
-            if(sameMap(c, map))
+            if (sameMap(c, map))
             {
-                if(scales < meshCacheScales)
+                if (scales < meshCacheScales)
                 {
                     keep[i] = 1;
                     scales++;
@@ -494,11 +506,11 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
                 continue;
             }
             bool counted = false;
-            for(const MeshCache* o : others)
+            for (const MeshCache* o : others)
             {
                 counted = counted || (!ZA_STRCMP(o->name, c.name) && o->inputsKey == c.inputsKey);
             }
-            if(!counted && others.size() < static_cast<za::SizeT>(keepMaps))
+            if (!counted && others.size() < static_cast<za::SizeT>(keepMaps))
             {
                 others.pushBack(&c);
                 keep[i] = 1;
@@ -506,11 +518,11 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
         }
     }
     za::SizeT index = 0;
-    for(auto it = meshCache.begin(); it != meshCache.end(); index++)
+    for (auto it = meshCache.begin(); it != meshCache.end(); index++)
     {
-        if(!keep[index] && !(world && world->mesh == it->mesh)) // (never the one the world's shape uses)
+        if (!keep[index] && !(world && world->mesh == it->mesh)) // (never the one the world's shape uses)
         {
-            if(it->mesh)
+            if (it->mesh)
             {
                 b3DestroyMesh(it->mesh);
             }
@@ -521,24 +533,30 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
             ++it;
         }
     }
-    MeshCache& c = meshCache.emplaceBack(ZA_MOVE(made));
+    MeshCache&        c  = meshCache.emplaceBack(ZA_MOVE(made));
     const MeshInputs& in = inputsOf(map);
-    c.inputsKey = in.key;
-    c.inputs = in.words;
-    c.serial = ++meshCacheSerial;
+    c.inputsKey          = in.key;
+    c.inputs             = in.words;
+    c.serial             = ++meshCacheSerial;
     meshInputs.same.pushBack(c.serial);
-    if(vr_debug_box3d.value)
+    if (vr_debug_box3d.value)
     {
         // (its bytes' hash, FNV-1a: the same made on the pool or not)
-        za::U32 hash = 2166136261u;
+        za::U32     hash  = 2166136261u;
         const auto* bytes = reinterpret_cast<const unsigned char*>(c.mesh);
-        for(za::I32 i = 0; c.mesh && i < c.mesh->byteCount; i++)
+        for (za::I32 i = 0; c.mesh && i < c.mesh->byteCount; i++)
         {
             hash = (hash ^ bytes[i]) * 16777619u;
         }
-        Con_Printf("box3d: the mesh of %s: %d faces, %d triangles, %d T-junctions joined in %d faces (%d fanned from the middle), %.1f ms, hash %08x\n", c.name,
-            c.stats.faces, c.stats.triangles, c.stats.junctions, c.stats.junctionFaces, c.stats.middleFans, c.stats.ms,
-            static_cast<unsigned>(hash));
+        Con_Printf("box3d: the mesh of %s: %d faces, %d triangles, %d T-junctions joined in %d faces (%d fanned from the middle), %.1f ms, hash %08x\n",
+                   c.name,
+                   c.stats.faces,
+                   c.stats.triangles,
+                   c.stats.junctions,
+                   c.stats.junctionFaces,
+                   c.stats.middleFans,
+                   c.stats.ms,
+                   static_cast<unsigned>(hash));
     }
     return c;
 }
@@ -546,20 +564,20 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
 
 void settleMesh()
 {
-    if(!pendingMesh.job.valid())
+    if (!pendingMesh.job.valid())
     {
         return;
     }
-    const double t0 = Sys_DoubleTime();
-    MeshCache made = pendingMesh.key;
-    made.mesh = pendingMesh.job.get();
-    made.stats = pendingMesh.key.stats;
+    const double t0   = Sys_DoubleTime();
+    MeshCache    made = pendingMesh.key;
+    made.mesh         = pendingMesh.job.get();
+    made.stats        = pendingMesh.key.stats;
     VR_TimeAdd("box3d: the world's mesh, waited for (made on the pool)", Sys_DoubleTime() - t0);
     (void)addMesh(ZA_MOVE(made), pendingMesh.map);
 }
 [[nodiscard]] b3MeshData* cachedWorldMesh(const qmodel_t* map, float m2u)
 {
-    if(MeshCache* found = findMesh(map, m2u))
+    if (MeshCache* found = findMesh(map, m2u))
     {
         za::rotate(found, found + 1, meshCache.data() + meshCache.size()); // the latest used last
         return meshCache.back().mesh;
@@ -568,39 +586,41 @@ void settleMesh()
     q_strlcpy(made.name, map->name, sizeof(made.name));
     made.vertexes = map->numvertexes;
     made.surfaces = map->numsurfaces;
-    made.m2u = m2u;
-    made.mesh = worldMesh(map, m2u, made.stats);
+    made.m2u      = m2u;
+    made.mesh     = worldMesh(map, m2u, made.stats);
     return addMesh(ZA_MOVE(made), map).mesh;
 }
 [[nodiscard]] za::Vector<b3Vec3> corners(const za::Vector<HalfSpace>& planes, float m2u)
 {
     za::Vector<glm::dvec3> points;
-    const za::SizeT count = planes.size();
-    for(za::SizeT i = 0; i < count; i++)
+    const za::SizeT        count = planes.size();
+    for (za::SizeT i = 0; i < count; i++)
     {
-        for(za::SizeT j = i + 1; j < count; j++)
+        for (za::SizeT j = i + 1; j < count; j++)
         {
             const glm::dvec3 ij = glm::cross(planes[i].n, planes[j].n);
-            if(glm::dot(ij, ij) < 1e-12)
+            if (glm::dot(ij, ij) < 1e-12)
             {
                 continue;
             }
-            for(za::SizeT k = j + 1; k < count; k++)
+            for (za::SizeT k = j + 1; k < count; k++)
             {
                 const double det = glm::dot(ij, planes[k].n);
-                if(za::abs(det) < 1e-9)
+                if (za::abs(det) < 1e-9)
                 {
                     continue;
                 }
-                const glm::dvec3 p = (glm::cross(planes[j].n, planes[k].n) * planes[i].d +
-                                         glm::cross(planes[k].n, planes[i].n) * planes[j].d + ij * planes[k].d) /
-                                     det;
-                bool inside = true;
-                for(za::SizeT m = 0; m < count && inside; m++)
+                const glm::dvec3 p      = (glm::cross(planes[j].n, planes[k].n) * planes[i].d +
+                                           glm::cross(planes[k].n, planes[i].n) * planes[j].d + ij * planes[k].d) /
+                                          det;
+                bool             inside = true;
+                for (za::SizeT m = 0; m < count && inside; m++)
                 {
                     inside = glm::dot(planes[m].n, p) <= planes[m].d + 0.01;
                 }
-                if(inside && !za::anyOf(points.begin(), points.end(), [&](const glm::dvec3& q) { return glm::distance(p, q) < 0.05; }))
+                if (inside && !za::anyOf(points.begin(), points.end(), [&](const glm::dvec3& q) {
+                    return glm::distance(p, q) < 0.05;
+                }))
                 {
                     points.pushBack(p);
                 }
@@ -609,7 +629,7 @@ void settleMesh()
     }
     za::Vector<b3Vec3> out;
     out.reserve(points.size());
-    for(const glm::dvec3& p : points)
+    for (const glm::dvec3& p : points)
     {
         out.pushBack(b3Vec3{static_cast<float>(p.x / m2u), static_cast<float>(p.y / m2u), static_cast<float>(p.z / m2u)});
     }
@@ -621,14 +641,14 @@ namespace
 // The solid leaves of a brush model's hull 0 (the drawn brushes' space, split by the BSP), each a convex region.
 void solidLeaves(const hull_t& hull, int num, za::Vector<HalfSpace>& path, float m2u, za::Vector<b3HullData*>& out, int depth)
 {
-    if(num < 0)
+    if (num < 0)
     {
-        if(num == CONTENTS_SOLID)
+        if (num == CONTENTS_SOLID)
         {
             const za::Vector<b3Vec3> points = corners(path, m2u);
-            if(points.size() >= 4)
+            if (points.size() >= 4)
             {
-                if(b3HullData* h = b3CreateHull(points.data(), static_cast<int>(points.size()), 64))
+                if (b3HullData* h = b3CreateHull(points.data(), static_cast<int>(points.size()), 64))
                 {
                     out.pushBack(h);
                 }
@@ -636,13 +656,13 @@ void solidLeaves(const hull_t& hull, int num, za::Vector<HalfSpace>& path, float
         }
         return;
     }
-    if(depth > 100 || num > hull.lastclipnode)
+    if (depth > 100 || num > hull.lastclipnode)
     {
         return;
     }
-    const mclipnode_t& node = hull.clipnodes[num];
-    const mplane_t& plane = hull.planes[node.planenum];
-    const glm::dvec3 n{plane.normal[0], plane.normal[1], plane.normal[2]};
+    const mclipnode_t& node  = hull.clipnodes[num];
+    const mplane_t&    plane = hull.planes[node.planenum];
+    const glm::dvec3   n{plane.normal[0], plane.normal[1], plane.normal[2]};
     path.pushBack({-n, -static_cast<double>(plane.dist)}); // in front: dot(n, p) >= dist
     solidLeaves(hull, node.children[0], path, m2u, out, depth + 1);
     path.back() = {n, static_cast<double>(plane.dist)}; // behind
@@ -653,32 +673,32 @@ void solidLeaves(const hull_t& hull, int num, za::Vector<HalfSpace>& path, float
 
 [[nodiscard]] const za::Vector<b3HullData*>& moverHulls(qmodel_t* model)
 {
-    auto it = world->moverHulls.find(model);
+    auto          it  = world->moverHulls.find(model);
     const za::U32 rev = brushes::revision(model);
-    if(it != world->moverHulls.end())
+    if (it != world->moverHulls.end())
     {
-        const auto r = world->moverHullRevs.find(model);
+        const auto    r      = world->moverHullRevs.find(model);
         const za::U32 oldRev = r == world->moverHullRevs.end() ? 0u : r->second;
-        if(oldRev == rev)
+        if (oldRev == rev)
         {
             return it->second;
         }
-        for(b3HullData* hull : it->second)
+        for (b3HullData* hull : it->second)
         {
             world->retiredHulls.pushBack({model, oldRev, hull});
         }
         world->moverHulls.erase(it);
     }
-    if(rev)
+    if (rev)
     {
         world->moverHullRevs[model] = rev;
     }
     za::Vector<b3HullData*> hulls;
-    const hull_t& hull = model->hulls[0];
-    if(hull.clipnodes && hull.planes)
+    const hull_t&           hull = model->hulls[0];
+    if (hull.clipnodes && hull.planes)
     {
         za::Vector<HalfSpace> path;
-        for(int i = 0; i < 3; i++) // the model's bounds close the leaves open to the outside
+        for (int i = 0; i < 3; i++) // the model's bounds close the leaves open to the outside
         {
             glm::dvec3 n{0.0};
             n[i] = 1.0;
@@ -687,20 +707,20 @@ void solidLeaves(const hull_t& hull, int num, za::Vector<HalfSpace>& path, float
         }
         solidLeaves(hull, hull.firstclipnode, path, world->m2u, hulls, 0);
     }
-    if(hulls.empty()) // nothing solid found: its bounds
+    if (hulls.empty()) // nothing solid found: its bounds
     {
-        const glm::vec3 lo = vec(model->mins), hi = vec(model->maxs);
+        const glm::vec3      lo = vec(model->mins), hi = vec(model->maxs);
         za::Array<b3Vec3, 8> points;
-        for(int i = 0; i < 8; i++)
+        for (int i = 0; i < 8; i++)
         {
             points[i] = world->toM(glm::vec3{(i & 1) ? hi.x : lo.x, (i & 2) ? hi.y : lo.y, (i & 4) ? hi.z : lo.z});
         }
-        if(b3HullData* h = b3CreateHull(points.data(), 8, 8))
+        if (b3HullData* h = b3CreateHull(points.data(), 8, 8))
         {
             hulls.pushBack(h);
         }
     }
-    if(vr_debug_box3d.value)
+    if (vr_debug_box3d.value)
     {
         Con_Printf("box3d: %s: %d convex pieces\n", model->name, static_cast<int>(hulls.size()));
     }
@@ -713,11 +733,11 @@ namespace
 [[nodiscard]] float hullShortfall(const b3HullData* hull, const za::Vector<b3Vec3>& points)
 {
     const b3Plane* planes = b3GetHullPlanes(hull);
-    float most = 0.f;
-    for(const b3Vec3& p : points)
+    float          most   = 0.f;
+    for (const b3Vec3& p : points)
     {
         float out = -1e9f;
-        for(int i = 0; i < hull->faceCount; i++)
+        for (int i = 0; i < hull->faceCount; i++)
         {
             out = za::max(out, b3Dot(planes[i].normal, p) - planes[i].offset);
         }
@@ -734,12 +754,12 @@ constexpr float hullTolerance = 0.2f;
 [[nodiscard]] b3HullData* fittedHull(const za::Vector<b3Vec3>& points, int budget, float m2u)
 {
     b3HullData* hull = b3CreateHull(points.data(), static_cast<int>(points.size()), budget);
-    while(hull && budget < B3_MAX_HULL_VERTICES && hull->vertexCount >= budget &&
-          hullShortfall(hull, points) * m2u > hullTolerance)
+    while (hull && budget < B3_MAX_HULL_VERTICES && hull->vertexCount >= budget &&
+           hullShortfall(hull, points) * m2u > hullTolerance)
     {
-        budget = za::min(budget * 3 / 2, B3_MAX_HULL_VERTICES);
+        budget           = za::min(budget * 3 / 2, B3_MAX_HULL_VERTICES);
         b3HullData* more = b3CreateHull(points.data(), static_cast<int>(points.size()), budget);
-        if(!more)
+        if (!more)
         {
             break;
         }
@@ -755,56 +775,56 @@ namespace
 // session (10-85 ms on the main thread, as the first grunt's gun drops) read back instead from a session before. The
 // key: a hash of all that decompose reads (the triangles, the settings); the folder: decompose's build (convex::build).
 // The file: the report, each piece's end in points, the points (model units), exactly as cut.
-constexpr char gunPiecesMagic[5] = "QVRG";
+constexpr char     gunPiecesMagic[5] = "QVRG";
 constexpr unsigned gunPiecesMostFile = 64; // (a file claiming more pieces is not ours)
 
 [[nodiscard]] unsigned long long gunPiecesKey(const za::Vector<glm::vec3>& triangles, const convex::Settings& settings)
 {
     QVR_TRACY_SCOPE(tracyScope, "gun pieces key");
     unsigned long long h = diskcache::fnvStart;
-    h = diskcache::fnv(h, &settings.cell, sizeof(settings.cell));
-    h = diskcache::fnv(h, &settings.tolerance, sizeof(settings.tolerance));
-    h = diskcache::fnv(h, &settings.maxPieces, sizeof(settings.maxPieces));
-    const za::U64 count = triangles.size();
-    h = diskcache::fnv(h, &count, sizeof(count));
+    h                    = diskcache::fnv(h, &settings.cell, sizeof(settings.cell));
+    h                    = diskcache::fnv(h, &settings.tolerance, sizeof(settings.tolerance));
+    h                    = diskcache::fnv(h, &settings.maxPieces, sizeof(settings.maxPieces));
+    const za::U64 count  = triangles.size();
+    h                    = diskcache::fnv(h, &count, sizeof(count));
     return diskcache::fnv(h, triangles.data(), triangles.size() * sizeof(glm::vec3));
 }
 
-[[nodiscard]] bool readGunPieces(
-    unsigned long long key, za::Vector<convex::Piece>& pieces, convex::Report& report, const char* name)
+[[nodiscard]] bool readGunPieces(unsigned long long key, za::Vector<convex::Piece>& pieces, convex::Report& report, const char* name)
 {
     QVR_TRACY_SCOPE(tracyScope, "gun pieces read");
-    unsigned count = 0, points = 0;
+    unsigned         count = 0, points = 0;
     za::Vector<char> data;
-    char what[96];
+    char             what[96];
     snprintf(what, sizeof(what), "(%s, %016llx)", name ? name : "a gun", key);
-    if(!diskcache::read(diskcache::Product::GunPieces, convex::build(), key, "gpc", gunPiecesMagic, count, points, data, what) ||
-       count > gunPiecesMostFile ||
-       data.size() != sizeof(convex::Report) + count * sizeof(za::I32) + static_cast<za::SizeT>(points) * sizeof(glm::vec3))
+    if (!diskcache::read(diskcache::Product::GunPieces, convex::build(), key, "gpc", gunPiecesMagic, count, points, data, what) ||
+        count > gunPiecesMostFile ||
+        data.size() != sizeof(convex::Report) + count * sizeof(za::I32) + static_cast<za::SizeT>(points) * sizeof(glm::vec3))
     {
         return false;
     }
     ZA_MEMCPY(&report, data.data(), sizeof(report));
     const char* ends = data.data() + sizeof(report);
-    const char* at = ends + count * sizeof(za::I32);
+    const char* at   = ends + count * sizeof(za::I32);
     pieces.clear();
     pieces.resize(count);
     za::I32 begin = 0;
-    for(unsigned i = 0; i < count; i++)
+    for (unsigned i = 0; i < count; i++)
     {
         za::I32 end = 0;
         ZA_MEMCPY(&end, ends + i * sizeof(za::I32), sizeof(end));
-        if(end < begin || end > static_cast<za::I32>(points))
+        if (end < begin || end > static_cast<za::I32>(points))
         {
             pieces.clear();
             return false;
         }
         pieces[i].points.resize(static_cast<za::SizeT>(end - begin));
-        ZA_MEMCPY(pieces[i].points.data(), at + static_cast<za::SizeT>(begin) * sizeof(glm::vec3),
-            static_cast<za::SizeT>(end - begin) * sizeof(glm::vec3));
+        ZA_MEMCPY(pieces[i].points.data(),
+                  at + static_cast<za::SizeT>(begin) * sizeof(glm::vec3),
+                  static_cast<za::SizeT>(end - begin) * sizeof(glm::vec3));
         begin = end;
     }
-    if(begin != static_cast<za::I32>(points))
+    if (begin != static_cast<za::I32>(points))
     {
         pieces.clear();
         return false;
@@ -816,37 +836,45 @@ void writeGunPieces(unsigned long long key, const za::Vector<convex::Piece>& pie
 {
     QVR_TRACY_SCOPE(tracyScope, "gun pieces write");
     za::I32 points = 0;
-    for(const convex::Piece& piece : pieces)
+    for (const convex::Piece& piece : pieces)
     {
         points += static_cast<za::I32>(piece.points.size());
     }
     za::Vector<char> data;
     data.resize(sizeof(report) + pieces.size() * sizeof(za::I32) + static_cast<za::SizeT>(points) * sizeof(glm::vec3));
     ZA_MEMCPY(data.data(), &report, sizeof(report));
-    char* ends = data.data() + sizeof(report);
-    char* at = ends + pieces.size() * sizeof(za::I32);
-    za::I32 end = 0;
-    for(za::SizeT i = 0; i < pieces.size(); i++)
+    char*   ends = data.data() + sizeof(report);
+    char*   at   = ends + pieces.size() * sizeof(za::I32);
+    za::I32 end  = 0;
+    for (za::SizeT i = 0; i < pieces.size(); i++)
     {
-        ZA_MEMCPY(at + static_cast<za::SizeT>(end) * sizeof(glm::vec3), pieces[i].points.data(),
-            pieces[i].points.size() * sizeof(glm::vec3));
+        ZA_MEMCPY(at + static_cast<za::SizeT>(end) * sizeof(glm::vec3),
+                  pieces[i].points.data(),
+                  pieces[i].points.size() * sizeof(glm::vec3));
         end += static_cast<za::I32>(pieces[i].points.size());
         ZA_MEMCPY(ends + i * sizeof(za::I32), &end, sizeof(end));
     }
-    diskcache::write(diskcache::Product::GunPieces, convex::build(), key, "gpc", gunPiecesMagic, static_cast<unsigned>(pieces.size()),
-        static_cast<unsigned>(points), data.data(), data.size());
+    diskcache::write(diskcache::Product::GunPieces,
+                     convex::build(),
+                     key,
+                     "gpc",
+                     gunPiecesMagic,
+                     static_cast<unsigned>(pieces.size()),
+                     static_cast<unsigned>(points),
+                     data.data(),
+                     data.size());
 }
 
 [[nodiscard]] bool samePieces(const za::Vector<convex::Piece>& a, const za::Vector<convex::Piece>& b)
 {
-    if(a.size() != b.size())
+    if (a.size() != b.size())
     {
         return false;
     }
-    for(za::SizeT i = 0; i < a.size(); i++)
+    for (za::SizeT i = 0; i < a.size(); i++)
     {
-        if(a[i].points.size() != b[i].points.size() ||
-           ZA_MEMCMP(a[i].points.data(), b[i].points.data(), a[i].points.size() * sizeof(glm::vec3)) != 0)
+        if (a[i].points.size() != b[i].points.size() ||
+            ZA_MEMCMP(a[i].points.data(), b[i].points.data(), a[i].points.size() * sizeof(glm::vec3)) != 0)
         {
             return false;
         }
@@ -857,48 +885,60 @@ void writeGunPieces(unsigned long long key, const za::Vector<convex::Piece>& pie
 
 // A gun's convex pieces (decompose), read from the disk when a session before cut them (vr_gun_pieces_cache 1: the
 // same pieces; 2: cut as well and compared, the cut ones used); true: read.
-[[nodiscard]] bool cutGun(const za::Vector<glm::vec3>& triangles, const convex::Settings& settings,
-    za::Vector<convex::Piece>& pieces, convex::Report& report, const char* name)
+[[nodiscard]] bool cutGun(const za::Vector<glm::vec3>& triangles,
+                          const convex::Settings&      settings,
+                          za::Vector<convex::Piece>&   pieces,
+                          convex::Report&              report,
+                          const char*                  name)
 {
     QVR_TRACY_SCOPE(tracyScope, "gun pieces cut");
-    const int mode = static_cast<int>(za::clamp(vr_gun_pieces_cache.value, 0.f, 2.f));
-    const unsigned long long key = mode ? gunPiecesKey(triangles, settings) : 0;
-    const double t0 = Sys_DoubleTime();
-    const bool fromDisk = mode && readGunPieces(key, pieces, report, name);
+    const int                mode     = static_cast<int>(za::clamp(vr_gun_pieces_cache.value, 0.f, 2.f));
+    const unsigned long long key      = mode ? gunPiecesKey(triangles, settings) : 0;
+    const double             t0       = Sys_DoubleTime();
+    const bool               fromDisk = mode && readGunPieces(key, pieces, report, name);
 #ifdef QVR_TRACY
     char detail[192];
-    snprintf(detail, sizeof(detail), "%s mode=%d hit=%d key=%016llx corners=%zu most=%d", name, mode, fromDisk, key,
-        static_cast<za::SizeT>(triangles.size()), settings.maxPieces);
+    snprintf(detail,
+             sizeof(detail),
+             "%s mode=%d hit=%d key=%016llx corners=%zu most=%d",
+             name,
+             mode,
+             fromDisk,
+             key,
+             static_cast<za::SizeT>(triangles.size()),
+             settings.maxPieces);
     VR_TracyText(detail);
 #endif
-    if(fromDisk)
+    if (fromDisk)
     {
         gunPiecesDisk.read.fetchAddSeqCst(1);
         report.ms = (Sys_DoubleTime() - t0) * 1000.0; // (the read's time)
-        if(mode < 2)
+        if (mode < 2)
         {
             return true;
         }
     }
     za::Vector<convex::Piece> cut;
-    convex::Report cutReport;
-    if(!convex::decompose(triangles, settings, cut, &cutReport))
+    convex::Report            cutReport;
+    if (!convex::decompose(triangles, settings, cut, &cutReport))
     {
         cut.clear();
     }
     gunPiecesDisk.cut.fetchAddSeqCst(1);
-    if(fromDisk)
+    if (fromDisk)
     {
         gunPiecesDisk.checked.fetchAddSeqCst(1);
         diskcache::noteChecked(diskcache::Product::GunPieces, samePieces(pieces, cut), name);
-        if(!samePieces(pieces, cut))
+        if (!samePieces(pieces, cut))
         {
             gunPiecesDisk.differed.fetchAddSeqCst(1);
-            Con_Warning("vr_gun_pieces_cache 2: %s's convex pieces differ from their file (%d of %d so far)\n", name,
-                gunPiecesDisk.differed.loadSeqCst(), gunPiecesDisk.checked.loadSeqCst());
+            Con_Warning("vr_gun_pieces_cache 2: %s's convex pieces differ from their file (%d of %d so far)\n",
+                        name,
+                        gunPiecesDisk.differed.loadSeqCst(),
+                        gunPiecesDisk.checked.loadSeqCst());
         }
     }
-    else if(mode)
+    else if (mode)
     {
         writeGunPieces(key, cut, cutReport);
         gunPiecesDisk.written.fetchAddSeqCst(1);
@@ -912,27 +952,27 @@ void writeGunPieces(unsigned long long key, const za::Vector<convex::Piece>& pie
 [[nodiscard]] const za::Vector<b3HullData*>& mirroredPieces(const PropHullKey& baseKey, const za::Vector<b3HullData*>& base)
 {
     const PropHullKey key{baseKey.model, -3, {}};
-    auto it = world->gunPieces.find(key);
-    if(it != world->gunPieces.end())
+    auto              it = world->gunPieces.find(key);
+    if (it != world->gunPieces.end())
     {
         return it->second;
     }
     za::Vector<b3HullData*> hulls;
-    za::Vector<b3Vec3> points;
-    for(const b3HullData* piece : base)
+    za::Vector<b3Vec3>      points;
+    for (const b3HullData* piece : base)
     {
         points.clear();
-        for(int i = 0; i < piece->vertexCount; i++)
+        for (int i = 0; i < piece->vertexCount; i++)
         {
             const b3Vec3 p = b3GetHullPoints(piece)[i];
             points.pushBack(b3Vec3{p.x, -p.y, p.z});
         }
-        if(b3HullData* hull = convex::hull(points.data(), static_cast<int>(points.size()), static_cast<int>(points.size())))
+        if (b3HullData* hull = convex::hull(points.data(), static_cast<int>(points.size()), static_cast<int>(points.size())))
         {
             hulls.pushBack(hull);
         }
     }
-    if(const auto report = world->gunReports.find(baseKey); report != world->gunReports.end())
+    if (const auto report = world->gunReports.find(baseKey); report != world->gunReports.end())
     {
         world->gunReports[key] = report->second;
     }
@@ -944,33 +984,37 @@ void writeGunPieces(unsigned long long key, const za::Vector<convex::Piece>& pie
 // mirrored; a lying one's -6) and its vertices' box (the gun's drawn transform). nullptr: none.
 [[nodiscard]] const b3HullData* magazineHull(const qmodel_t* mag, int code, const za::Vector<glm::vec3>& vertices)
 {
-    if(vertices.size() < 4)
+    if (vertices.size() < 4)
     {
         return nullptr;
     }
     glm::vec3 lo{1e30f}, hi{-1e30f};
-    for(const glm::vec3& v : vertices)
+    for (const glm::vec3& v : vertices)
     {
         lo = glm::min(lo, v);
         hi = glm::max(hi, v);
     }
     const PropHullKey key{mag, code, {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}};
-    auto it = world->propHulls.find(key);
-    if(it != world->propHulls.end())
+    auto              it = world->propHulls.find(key);
+    if (it != world->propHulls.end())
     {
         return it->second;
     }
     za::Vector<b3Vec3> points;
     points.reserve(vertices.size());
-    for(const glm::vec3& v : vertices)
+    for (const glm::vec3& v : vertices)
     {
         points.pushBack(world->toM(v));
     }
     b3HullData* hull = convex::hull(points.data(), static_cast<int>(points.size()), 32);
-    if(vr_debug_box3d.value && hull)
+    if (vr_debug_box3d.value && hull)
     {
-        Con_Printf("box3d: %s seated: a hull of %d vertices, %.2f x %.2f x %.2f units\n", mag->name, hull->vertexCount,
-            hi.x - lo.x, hi.y - lo.y, hi.z - lo.z);
+        Con_Printf("box3d: %s seated: a hull of %d vertices, %.2f x %.2f x %.2f units\n",
+                   mag->name,
+                   hull->vertexCount,
+                   hi.x - lo.x,
+                   hi.y - lo.y,
+                   hi.z - lo.z);
     }
     world->propHulls.emplace(key, hull);
     return hull;
@@ -988,25 +1032,25 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
     HullBuildStats& s = hullBuilds;
     s.built++;
     s.ms += ms;
-    s.mostMs = za::max(s.mostMs, ms);
+    s.mostMs     = za::max(s.mostMs, ms);
     za::SizeT at = s.slowest.size();
-    while(at > 0 && s.slowest[at - 1].ms < ms)
+    while (at > 0 && s.slowest[at - 1].ms < ms)
     {
         at--;
     }
-    if(at >= s.slowest.size())
+    if (at >= s.slowest.size())
     {
         return;
     }
-    for(za::SizeT i = s.slowest.size() - 1; i > at; i--)
+    for (za::SizeT i = s.slowest.size() - 1; i > at; i--)
     {
         s.slowest[i] = s.slowest[i - 1];
     }
     HullBuildStats::Slow& slow = s.slowest[at];
     q_strlcpy(slow.model, model ? model->name : "?", sizeof(slow.model));
     slow.frame = frame;
-    slow.ms = ms;
-    slow.time = qcvm ? qcvm->time : 0.0;
+    slow.ms    = ms;
+    slow.time  = qcvm ? qcvm->time : 0.0;
 }
 } // namespace
 
@@ -1014,13 +1058,13 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
 [[nodiscard]] bool propHullPoints(edict_t* ent, za::Vector<b3Vec3>& points)
 {
     za::Vector<glm::vec3>& vertices = scratch.propVerts;
-    if(!held::drawnVertices(ent, vertices) || vertices.size() < 4)
+    if (!held::drawnVertices(ent, vertices) || vertices.size() < 4)
     {
         return false;
     }
     points.clear();
     points.reserve(vertices.size());
-    for(const glm::vec3& v : vertices)
+    for (const glm::vec3& v : vertices)
     {
         points.pushBack(world->toM(v));
     }
@@ -1036,7 +1080,7 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
 [[nodiscard]] b3HullData* propHullOf(const za::Vector<b3Vec3>& points, int budget, float m2u)
 {
     b3HullData* hull = fittedHull(points, budget, m2u);
-    if(hull && hull->innerRadius * m2u < 0.25f)
+    if (hull && hull->innerRadius * m2u < 0.25f)
     {
         b3DestroyHull(hull);
         hull = nullptr;
@@ -1049,28 +1093,30 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
 [[nodiscard]] b3HullData* propHull(edict_t* ent, qmodel_t* model, const glm::vec3& lo, const glm::vec3& hi)
 {
     const PropHullKey key{model, static_cast<int>(ent->v.frame), {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}};
-    auto it = world->propHulls.find(key);
-    if(it != world->propHulls.end())
+    auto              it = world->propHulls.find(key);
+    if (it != world->propHulls.end())
     {
         return it->second;
     }
-    const double t0 = Sys_DoubleTime();
-    b3HullData* hull = nullptr;
+    const double       t0   = Sys_DoubleTime();
+    b3HullData*        hull = nullptr;
     za::Vector<b3Vec3> points;
-    if(const auto pending = world->pendingHulls.find(key); pending != world->pendingHulls.end())
+    if (const auto pending = world->pendingHulls.find(key); pending != world->pendingHulls.end())
     {
         hull = pending->second.get(); // (built ahead: done, or waited for, or built here if no worker came to it)
         world->pendingHulls.erase(pending);
         hullBuilds.ahead++;
     }
-    else if(propHullPoints(ent, points))
+    else if (propHullPoints(ent, points))
     {
         hull = propHullOf(points, isWeaponLike(ent) ? 32 : 16, world->m2u);
     }
-    if(vr_debug_box3d.value)
+    if (vr_debug_box3d.value)
     {
-        Con_Printf("box3d: %s frame %d: %s\n", model->name, key.frame,
-            hull ? va("a hull of %d vertices, %.0f cm^3", hull->vertexCount, hull->volume * 1e6f) : "a box");
+        Con_Printf("box3d: %s frame %d: %s\n",
+                   model->name,
+                   key.frame,
+                   hull ? va("a hull of %d vertices, %.0f cm^3", hull->vertexCount, hull->volume * 1e6f) : "a box");
     }
     noteHullBuild(model, key.frame, (Sys_DoubleTime() - t0) * 1000.0);
     world->propHulls.emplace(key, hull);
@@ -1085,37 +1131,38 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
 [[nodiscard]] b3HullData* actorHull(edict_t* ent, qmodel_t* model)
 {
     const PropHullKey key{model, -1, {}};
-    auto it = world->propHulls.find(key);
-    if(it != world->propHulls.end())
+    auto              it = world->propHulls.find(key);
+    if (it != world->propHulls.end())
     {
         return it->second;
     }
-    const double t0 = Sys_DoubleTime();
-    b3HullData* hull = nullptr;
+    const double           t0       = Sys_DoubleTime();
+    b3HullData*            hull     = nullptr;
     za::Vector<glm::vec3>& vertices = scratch.actorVerts;
-    const float frame = ent->v.frame;
-    ent->v.frame = 0.f;
-    const bool drawn = held::drawnVertices(ent, vertices);
-    ent->v.frame = frame;
-    if(drawn && vertices.size() >= 4)
+    const float            frame    = ent->v.frame;
+    ent->v.frame                    = 0.f;
+    const bool drawn                = held::drawnVertices(ent, vertices);
+    ent->v.frame                    = frame;
+    if (drawn && vertices.size() >= 4)
     {
         za::Vector<b3Vec3> points;
         points.reserve(vertices.size());
-        for(const glm::vec3& v : vertices)
+        for (const glm::vec3& v : vertices)
         {
             points.pushBack(world->toM(v));
         }
         hull = b3CreateHull(points.data(), static_cast<int>(points.size()), 24);
-        if(hull && hull->innerRadius * world->m2u < 2.f)
+        if (hull && hull->innerRadius * world->m2u < 2.f)
         {
             b3DestroyHull(hull); // a thin thing (a sprite-like model): Quake's box
             hull = nullptr;
         }
     }
-    if(vr_debug_box3d.value)
+    if (vr_debug_box3d.value)
     {
-        Con_Printf("box3d: %s at rest: %s\n", model->name,
-            hull ? va("a hull of %d vertices, %.0f litres", hull->vertexCount, hull->volume * 1e3f) : "its box");
+        Con_Printf("box3d: %s at rest: %s\n",
+                   model->name,
+                   hull ? va("a hull of %d vertices, %.0f litres", hull->vertexCount, hull->volume * 1e3f) : "its box");
     }
     noteHullBuild(model, -1, (Sys_DoubleTime() - t0) * 1000.0);
     world->propHulls.emplace(key, hull);
@@ -1123,13 +1170,13 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
 }
 [[nodiscard]] b3ShapeDef shapeDef(int num, za::U64 category, za::U64 mask)
 {
-    b3ShapeDef def = b3DefaultShapeDef();
-    def.userData = userOf(num);
-    def.filter.categoryBits = category;
-    def.filter.maskBits = mask;
-    def.baseMaterial.friction = za::max(vr_throw_friction.value, 0.f);
+    b3ShapeDef def               = b3DefaultShapeDef();
+    def.userData                 = userOf(num);
+    def.filter.categoryBits      = category;
+    def.filter.maskBits          = mask;
+    def.baseMaterial.friction    = za::max(vr_throw_friction.value, 0.f);
     def.baseMaterial.restitution = 0.f;
-    def.density = 1.f;
+    def.density                  = 1.f;
     return def;
 }
 
@@ -1150,16 +1197,16 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
 // vr_explosion_debris_bounce, no events or filtering of its own (made inside a monster, Box3D pushes it out).
 void addChunkShape(edict_t* ent, int num, b3BodyId body)
 {
-    b3ShapeDef def = shapeDef(num, catProp | catChunk, chunkMask);
-    const float radius = za::max(ent->v.maxs[0], 0.25f) / world->m2u;
-    const float volume = 4.18879f * radius * radius * radius;
-    def.density = za::max(massSetting(ent, nullptr), 1e-4f) / za::max(volume, 1e-9f);
-    def.baseMaterial.restitution = CLAMP(0.f, vr_explosion_debris_bounce.value, 1.f);
+    b3ShapeDef  def                    = shapeDef(num, catProp | catChunk, chunkMask);
+    const float radius                 = za::max(ent->v.maxs[0], 0.25f) / world->m2u;
+    const float volume                 = 4.18879f * radius * radius * radius;
+    def.density                        = za::max(massSetting(ent, nullptr), 1e-4f) / za::max(volume, 1e-9f);
+    def.baseMaterial.restitution       = CLAMP(0.f, vr_explosion_debris_bounce.value, 1.f);
     def.baseMaterial.rollingResistance = 0.2f; // (a sphere: it settles instead of rolling across the floor)
-    def.enableContactEvents = false;
-    def.enableHitEvents = false;
-    def.enablePreSolveEvents = false;
-    def.enableCustomFiltering = false;
+    def.enableContactEvents            = false;
+    def.enableHitEvents                = false;
+    def.enablePreSolveEvents           = false;
+    def.enableCustomFiltering          = false;
     const b3Sphere sphere{b3Vec3{0.f, 0.f, 0.f}, radius};
     b3CreateSphereShape(body, &def, &sphere);
 }
@@ -1168,24 +1215,24 @@ void addChunkShape(edict_t* ent, int num, b3BodyId body)
 // QVR_WPNFLAG_NOMAG), solid with it (vr_reload_mag_collide): its model (view::magazineModelOf), nullptr none.
 [[nodiscard]] const qmodel_t* seatedMagazine(edict_t* ent, const qmodel_t* model)
 {
-    if(!vr_reload_mag_collide.value || vr_holster_mode.value != 0.f || reloadModeBest() != 3 ||
-        !model || model->type != mod_alias || !isGun(ent))
+    if (!vr_reload_mag_collide.value || vr_holster_mode.value != 0.f || reloadModeBest() != 3 || !model ||
+        model->type != mod_alias || !isGun(ent))
     {
         return nullptr;
     }
     constexpr int weaponFlagNoMag = 16; // QC's QVR_WPNFLAG_NOMAG (vr_defs.qc)
-    if(static_cast<int>(fieldFloatOr(ent, fields().weaponflags, 0.f)) & weaponFlagNoMag)
+    if (static_cast<int>(fieldFloatOr(ent, fields().weaponflags, 0.f)) & weaponFlagNoMag)
     {
         return nullptr;
     }
     return view::magazineModelOf(model);
 }
 
-// The attachment on the gun `ent` lying about or flying (its weapon record's, vr_attach.hpp: a bayonet), when its weapon
-// takes it: its kind, attach::None if none.
+// The attachment on the gun `ent` lying about or flying (its weapon record's, vr_attach.hpp: a bayonet), when its
+// weapon takes it: its kind, attach::None if none.
 [[nodiscard]] int fittedAttachment(edict_t* ent, const qmodel_t* model)
 {
-    if(!model || model->type != mod_alias || !isGun(ent))
+    if (!model || model->type != mod_alias || !isGun(ent))
     {
         return qvr::attach::None;
     }
@@ -1197,11 +1244,11 @@ void addChunkShape(edict_t* ent, int num, b3BodyId body)
 // it collides by it, and a bayonet leads a gun thrown point first into what its point sticks in. nullptr: none.
 [[nodiscard]] const b3HullData* attachmentHull(edict_t* ent, const qmodel_t* model)
 {
-    const int kind = fittedAttachment(ent, model);
-    const qvr::attach::KindInfo* const info = qvr::attach::info(kind);
-    qmodel_t* const att = info ? Mod_ForName(info->model, false) : nullptr;
-    za::Vector<glm::vec3>& vertices = scratch.magVerts;
-    if(!att || !held::drawnAttachmentVertices(ent, kind, vertices))
+    const int                          kind     = fittedAttachment(ent, model);
+    const qvr::attach::KindInfo* const info     = qvr::attach::info(kind);
+    qmodel_t* const                    att      = info ? Mod_ForName(info->model, false) : nullptr;
+    za::Vector<glm::vec3>&             vertices = scratch.magVerts;
+    if (!att || !held::drawnAttachmentVertices(ent, kind, vertices))
     {
         return nullptr;
     }

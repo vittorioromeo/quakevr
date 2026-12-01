@@ -44,22 +44,22 @@ constexpr int chanBody = 4; // QC's CHAN_BODY (the jump's grunt's channel)
 // The last wall jumps the server made and the client saw (the tests, vr_walljump_debug).
 struct Report
 {
-    int kicks{0};             // wall jumps on the server since the map began
-    Kick last;                // the last one
-    float staminaBefore{-1.f}, staminaAfter{-1.f}, paid{0.f};
-    int grunts{0};            // grunts sent
-    int knocks{0};            // the foot's knock's sounds sent (the last one's)
-    const char* material{""}; // the last knock's material
-    int clientKicks{0};       // QVR_SVC_WALLKICK read by the client
+    int         kicks{0}; // wall jumps on the server since the map began
+    Kick        last;     // the last one
+    float       staminaBefore{-1.f}, staminaAfter{-1.f}, paid{0.f};
+    int         grunts{0};      // grunts sent
+    int         knocks{0};      // the foot's knock's sounds sent (the last one's)
+    const char* material{""};   // the last knock's material
+    int         clientKicks{0}; // QVR_SVC_WALLKICK read by the client
 };
 Report report; // seat-shared: the server's wall jumps (and the client's count of its kicks): the tests read it
 
 // The drawn foot's kick (the client's: parseKick, leg()).
 struct LegKick
 {
-    double at{-1e9};         // cl.time of the kick
-    glm::vec3 normal{0.f};   // the wall's facing
-    int side{-1};            // the leg (0 the body's left, 1 its right)
+    double    at{-1e9};    // cl.time of the kick
+    glm::vec3 normal{0.f}; // the wall's facing
+    int       side{-1};    // the leg (0 the body's left, 1 its right)
 };
 LegKick legKick; // seat-shared: his own drawn foot's kick (QVR_SVC_WALLKICK); splitscreen: the last seat's kick
 
@@ -72,18 +72,18 @@ LegKick legKick; // seat-shared: his own drawn foot's kick (QVR_SVC_WALLKICK); s
 // The kick's share now (0 none), out and back over vr_walljump_leg_time.
 [[nodiscard]] float legShare()
 {
-    if(legKick.side < 0)
+    if (legKick.side < 0)
     {
         return 0.f;
     }
     const float total = za::clamp(vr_walljump_leg_time.value, 0.05f, 2.f);
     const float since = static_cast<float>(cl.time - legKick.at);
-    if(since < 0.f || since > total)
+    if (since < 0.f || since > total)
     {
         return 0.f;
     }
     const float out = za::clamp(vr_walljump_leg_out.value, 0.05f, 0.95f);
-    const float u = since / total;
+    const float u   = since / total;
     return u < out ? smooth(u / out) : 1.f - smooth((u - out) / (1.f - out));
 }
 
@@ -104,10 +104,10 @@ LegKick legKick; // seat-shared: his own drawn foot's kick (QVR_SVC_WALLKICK); s
 // Each wait is a condition (on the ground, the wall jump counted, landed or the case's frames out); a wait past giveUp
 // frames is a FAIL "timed out". Ends "walljump_test: N passed, M failed".
 
-constexpr int giveUp = 600;     // frames any one wait may take
-constexpr int settleFrames = 8; // on the ground this long before a case
-constexpr float runSpeed = 320.f;
-constexpr float startAway = 90.f; // units along his way from the start to the wall
+constexpr int   giveUp       = 600; // frames any one wait may take
+constexpr int   settleFrames = 8;   // on the ground this long before a case
+constexpr float runSpeed     = 320.f;
+constexpr float startAway    = 90.f; // units along his way from the start to the wall
 
 enum class Stage
 {
@@ -130,29 +130,29 @@ enum class Case
 
 struct Test
 {
-    bool on{false};
-    Stage stage{Stage::Find};
-    int frames{0};
-    int total{0};
-    int caseNum{0};
+    bool           on{false};
+    Stage          stage{Stage::Find};
+    int            frames{0};
+    int            total{0};
+    int            caseNum{0};
     testkit::Tally tally;
-    glm::vec3 contact{0.f}; // his box's origin touching the wall (the floor's height)
-    glm::vec3 n{0.f};       // the wall's facing
-    glm::vec3 t{0.f};       // along it
-    int kicksWas{0};
-    int clientKicksWas{0};
-    int pushFrame{-1};      // (After, Late) the frame he is pushed off the wall
-    int pressFrame{-1};
-    float wallWas{1.f};     // vr_walljump before the test
-    bool tired{false};
-    bool kicked{false};
+    glm::vec3      contact{0.f}; // his box's origin touching the wall (the floor's height)
+    glm::vec3      n{0.f};       // the wall's facing
+    glm::vec3      t{0.f};       // along it
+    int            kicksWas{0};
+    int            clientKicksWas{0};
+    int            pushFrame{-1}; // (After, Late) the frame he is pushed off the wall
+    int            pressFrame{-1};
+    float          wallWas{1.f}; // vr_walljump before the test
+    bool           tired{false};
+    bool           kicked{false};
 };
 Test test; // seat-shared: vr_walljump_test's state (one test, the host's player)
 
 bool check(bool ok, const char* what)
 {
     test.tally.check(ok, "walljump_test", what);
-    if(ok)
+    if (ok)
     {
         Con_Printf("walljump_test: PASS %s\n", what);
     }
@@ -164,21 +164,21 @@ bool check(bool ok, const char* what)
 // least share off the wall; its speed.
 [[nodiscard]] glm::vec2 expected(const Tuning& tu, glm::vec2 in, glm::vec2 n, glm::vec2 wish, glm::vec2 look)
 {
-    const float into = za::max(0.f, -glm::dot(in, n));
-    glm::vec2 along = in + n * into; // (his way's part along the wall)
-    const float alongLen = glm::length(along);
-    const float incidence = za::atan2(into, alongLen);
-    const float bounceAngle = za::atan2(tu.restitution * za::sin(incidence), za::cos(incidence));
-    const glm::vec2 a = alongLen > 1e-3f ? along / alongLen : glm::vec2{0.f};
-    glm::vec2 d = alongLen > 1e-3f || into > 1e-3f ? a * za::cos(bounceAngle) + n * za::sin(bounceAngle) : n;
-    d = d * tu.bank + wish * tu.wish + look * tu.look;
-    d = glm::length(d) > 1e-4f ? glm::normalize(d) : n;
+    const float     into        = za::max(0.f, -glm::dot(in, n));
+    glm::vec2       along       = in + n * into; // (his way's part along the wall)
+    const float     alongLen    = glm::length(along);
+    const float     incidence   = za::atan2(into, alongLen);
+    const float     bounceAngle = za::atan2(tu.restitution * za::sin(incidence), za::cos(incidence));
+    const glm::vec2 a           = alongLen > 1e-3f ? along / alongLen : glm::vec2{0.f};
+    glm::vec2       d = alongLen > 1e-3f || into > 1e-3f ? a * za::cos(bounceAngle) + n * za::sin(bounceAngle) : n;
+    d                 = d * tu.bank + wish * tu.wish + look * tu.look;
+    d                 = glm::length(d) > 1e-4f ? glm::normalize(d) : n;
     const float least = za::asin(za::clamp(tu.minOut, 0.f, 1.f));
-    if(za::atan2(glm::dot(d, n), glm::length(d - n * glm::dot(d, n))) < least)
+    if (za::atan2(glm::dot(d, n), glm::length(d - n * glm::dot(d, n))) < least)
     {
         // (turned out to the least angle, along the wall the same way)
         const glm::vec2 side = glm::dot(d, glm::vec2{n.y, -n.x}) >= 0.f ? glm::vec2{n.y, -n.x} : glm::vec2{-n.y, n.x};
-        d = side * za::cos(least) + n * za::sin(least);
+        d                    = side * za::cos(least) + n * za::sin(least);
     }
     const float speed = za::clamp(glm::length(in) * tu.keep, tu.minSpeed, za::max(tu.minSpeed, tu.maxSpeed));
     return d * speed;
@@ -193,46 +193,47 @@ bool check(bool ok, const char* what)
 [[nodiscard]] bool findWall(edict_t* p)
 {
     float best = 1e9f;
-    for(int i = 0; i < 16; i++)
+    for (int i = 0; i < 16; i++)
     {
-        const float a = glm::radians(22.5f * static_cast<float>(i));
+        const float     a = glm::radians(22.5f * static_cast<float>(i));
         const glm::vec3 dir{za::cos(a), za::sin(a), 0.f};
-        vec3_t start{p->v.origin[0], p->v.origin[1], p->v.origin[2] + 1.f};
-        vec3_t end{start[0] + dir.x * 1200.f, start[1] + dir.y * 1200.f, start[2]};
-        const trace_t tr = SV_Move(start, p->v.mins, p->v.maxs, end, MOVE_NOMONSTERS, p);
-        if(tr.startsolid || tr.fraction >= 1.f || za::fabs(tr.plane.normal[2]) > 0.02f)
+        vec3_t          start{p->v.origin[0], p->v.origin[1], p->v.origin[2] + 1.f};
+        vec3_t          end{start[0] + dir.x * 1200.f, start[1] + dir.y * 1200.f, start[2]};
+        const trace_t   tr = SV_Move(start, p->v.mins, p->v.maxs, end, MOVE_NOMONSTERS, p);
+        if (tr.startsolid || tr.fraction >= 1.f || za::fabs(tr.plane.normal[2]) > 0.02f)
         {
             continue;
         }
         const float dist = tr.fraction * 1200.f;
-        if(dist < 140.f || dist > best)
+        if (dist < 140.f || dist > best)
         {
             continue;
         }
         const glm::vec3 n = glm::normalize(glm::vec3{tr.plane.normal[0], tr.plane.normal[1], 0.f});
         const glm::vec3 at{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
         // Room for both runs (45 and 80 degrees) on one side along the wall, the box clear all the way.
-        constexpr float sideSigns[2] = {1.f, -1.f};
+        constexpr float sideSigns[2]  = {1.f, -1.f};
         constexpr float runDegrees[2] = {45.f, 80.f};
-        for(const float sideSign : sideSigns)
+        for (const float sideSign : sideSigns)
         {
             const glm::vec3 t{-n.y * sideSign, n.x * sideSign, 0.f};
-            bool clear = true;
-            for(const float deg : runDegrees)
+            bool            clear = true;
+            for (const float deg : runDegrees)
             {
-                const float r = glm::radians(deg);
-                const glm::vec3 s = at + n * (startAway * za::sin(r) + 1.f) - t * (startAway * za::cos(r)) + glm::vec3{0.f, 0.f, 24.f};
-                vec3_t from{at.x + n.x * 1.f, at.y + n.y * 1.f, at.z + 24.f};
-                vec3_t to{s.x, s.y, s.z};
-                const trace_t room = SV_Move(from, p->v.mins, p->v.maxs, to, MOVE_NOMONSTERS, p);
-                clear = clear && !room.startsolid && room.fraction >= 1.f;
+                const float     r = glm::radians(deg);
+                const glm::vec3 s = at + n * (startAway * za::sin(r) + 1.f) - t * (startAway * za::cos(r)) +
+                                    glm::vec3{0.f, 0.f, 24.f};
+                vec3_t          from{at.x + n.x * 1.f, at.y + n.y * 1.f, at.z + 24.f};
+                vec3_t          to{s.x, s.y, s.z};
+                const trace_t   room = SV_Move(from, p->v.mins, p->v.maxs, to, MOVE_NOMONSTERS, p);
+                clear                = clear && !room.startsolid && room.fraction >= 1.f;
             }
-            if(clear)
+            if (clear)
             {
-                best = dist;
+                best         = dist;
                 test.contact = at;
-                test.n = n;
-                test.t = t;
+                test.n       = n;
+                test.t       = t;
                 break;
             }
         }
@@ -243,11 +244,11 @@ bool check(bool ok, const char* what)
 // The case's start: him in the air near the wall (the server's edict), rising.
 void place(edict_t* p, Case c)
 {
-    const bool pushed = c == Case::After || c == Case::Late;
-    const float deg = c == Case::Angle80 ? 80.f : 45.f;
-    const float r = glm::radians(deg);
-    glm::vec3 org, vel;
-    if(pushed)
+    const bool  pushed = c == Case::After || c == Case::Late;
+    const float deg    = c == Case::Angle80 ? 80.f : 45.f;
+    const float r      = glm::radians(deg);
+    glm::vec3   org, vel;
+    if (pushed)
     {
         // Against the wall, running into it a little (the contact taken), then pushed off it (pushFrame).
         org = test.contact + test.n * 2.f + glm::vec3{0.f, 0.f, 24.f};
@@ -256,15 +257,15 @@ void place(edict_t* p, Case c)
     else
     {
         const glm::vec3 way = -test.n * za::sin(r) + test.t * za::cos(r);
-        org = test.contact - way * startAway + test.n * 1.f + glm::vec3{0.f, 0.f, 24.f};
-        vel = way * runSpeed + glm::vec3{0.f, 0.f, 200.f};
+        org                 = test.contact - way * startAway + test.n * 1.f + glm::vec3{0.f, 0.f, 24.f};
+        vel                 = way * runSpeed + glm::vec3{0.f, 0.f, 200.f};
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
-        p->v.origin[i] = org[i];
+        p->v.origin[i]   = org[i];
         p->v.velocity[i] = vel[i];
     }
-    p->v.flags = static_cast<float>(static_cast<int>(p->v.flags) & ~FL_ONGROUND);
+    p->v.flags        = static_cast<float>(static_cast<int>(p->v.flags) & ~FL_ONGROUND);
     p->v.groundentity = 0;
     SV_LinkEdict(p, false);
 }
@@ -279,47 +280,72 @@ void place(edict_t* p, Case c)
 void judge(edict_t* p, Case c, bool kicked)
 {
     const bool wanted = c == Case::Angle45 || c == Case::Angle80 || c == Case::After;
-    if(!wanted)
+    if (!wanted)
     {
         check(!kicked, va("%s: no wall jump", caseName(static_cast<int>(c))));
         return;
     }
-    if(!check(kicked, va("%s: a wall jump", caseName(static_cast<int>(c)))))
+    if (!check(kicked, va("%s: a wall jump", caseName(static_cast<int>(c)))))
     {
         return;
     }
-    const Kick& k = report.last;
-    const Tuning tu = tuning();
+    const Kick&     k  = report.last;
+    const Tuning    tu = tuning();
     const glm::vec2 in{k.inVel.x, k.inVel.y}, n{k.normal.x, k.normal.y};
     const glm::vec2 want = expected(tu, in, n, glm::vec2{k.wish.x, k.wish.y}, glm::vec2{k.look.x, k.look.y});
     const glm::vec2 got{k.out.x, k.out.y};
-    const float inAngle = glm::degrees(za::atan2(za::max(0.f, -glm::dot(in, n)), glm::length(in + n * za::max(0.f, -glm::dot(in, n)))));
-    const float outAngle = glm::degrees(za::atan2(glm::dot(got, n), glm::length(got - n * glm::dot(got, n))));
+    const float     inAngle = glm::degrees(
+        za::atan2(za::max(0.f, -glm::dot(in, n)), glm::length(in + n * za::max(0.f, -glm::dot(in, n)))));
+    const float outAngle  = glm::degrees(za::atan2(glm::dot(got, n), glm::length(got - n * glm::dot(got, n))));
     const float wantAngle = glm::degrees(za::atan2(glm::dot(want, n), glm::length(want - n * glm::dot(want, n))));
-    Con_Printf("walljump_test: %s: in %.1f %.1f (|%.1f|, %.1f deg off the wall) wall %.3f %.3f; out %.1f %.1f %.1f (|%.1f|, "
-               "%.1f deg off it); expected %.1f %.1f (|%.1f|, %.1f deg); stamina %.1f -> %.1f (paid %.2f); grunts %d, knock %d "
-               "sounds on %s\n",
-        caseName(static_cast<int>(c)), in.x, in.y, glm::length(in), inAngle, n.x, n.y, got.x, got.y, k.out.z, glm::length(got),
-        outAngle, want.x, want.y, glm::length(want), wantAngle, report.staminaBefore, report.staminaAfter, report.paid,
-        report.grunts, report.knocks, report.material);
-    if(c != Case::After)
+    Con_Printf(
+        "walljump_test: %s: in %.1f %.1f (|%.1f|, %.1f deg off the wall) wall %.3f %.3f; out %.1f %.1f %.1f (|%.1f|, "
+        "%.1f deg off it); expected %.1f %.1f (|%.1f|, %.1f deg); stamina %.1f -> %.1f (paid %.2f); grunts %d, knock %d "
+        "sounds on %s\n",
+        caseName(static_cast<int>(c)),
+        in.x,
+        in.y,
+        glm::length(in),
+        inAngle,
+        n.x,
+        n.y,
+        got.x,
+        got.y,
+        k.out.z,
+        glm::length(got),
+        outAngle,
+        want.x,
+        want.y,
+        glm::length(want),
+        wantAngle,
+        report.staminaBefore,
+        report.staminaAfter,
+        report.paid,
+        report.grunts,
+        report.knocks,
+        report.material);
+    if (c != Case::After)
     {
-        check(glm::dot(n, glm::vec2{test.n.x, test.n.y}) > 0.99f, va("%s: the wall met is the wall run at", caseName(static_cast<int>(c))));
+        check(glm::dot(n, glm::vec2{test.n.x, test.n.y}) > 0.99f,
+              va("%s: the wall met is the wall run at", caseName(static_cast<int>(c))));
         const float deg = c == Case::Angle80 ? 80.f : 45.f;
-        check(za::fabs(inAngle - deg) < 2.f, va("%s: his way in is the run's (%.1f deg)", caseName(static_cast<int>(c)), inAngle));
+        check(za::fabs(inAngle - deg) < 2.f,
+              va("%s: his way in is the run's (%.1f deg)", caseName(static_cast<int>(c)), inAngle));
     }
     check(glm::length(got - want) < 1.f, va("%s: the way out is the bank shot's", caseName(static_cast<int>(c))));
     check(glm::dot(got, n) > 0.f, va("%s: the way out is off the wall", caseName(static_cast<int>(c))));
-    check(k.out.z >= tu.up - 0.5f && k.out.z <= za::max(tu.up, k.out.z) + 0.5f, va("%s: lifted (%.1f u/s up)", caseName(static_cast<int>(c)), k.out.z));
+    check(k.out.z >= tu.up - 0.5f && k.out.z <= za::max(tu.up, k.out.z) + 0.5f,
+          va("%s: lifted (%.1f u/s up)", caseName(static_cast<int>(c)), k.out.z));
     const glm::vec2 now{p->v.velocity[0], p->v.velocity[1]};
     check(glm::length(now - got) < 2.f || static_cast<int>(p->v.flags) & FL_ONGROUND,
-        va("%s: his velocity after it is the jump's (%.1f %.1f)", caseName(static_cast<int>(c)), now.x, now.y));
-    if(progs::staminaOn() && tu.stamina > 0.f)
+          va("%s: his velocity after it is the jump's (%.1f %.1f)", caseName(static_cast<int>(c)), now.x, now.y));
+    if (progs::staminaOn() && tu.stamina > 0.f)
     {
         check(report.paid > 0.99f && report.staminaBefore - report.staminaAfter > tu.stamina * 0.9f,
-            va("%s: stamina paid (%.1f)", caseName(static_cast<int>(c)), report.staminaBefore - report.staminaAfter));
+              va("%s: stamina paid (%.1f)", caseName(static_cast<int>(c)), report.staminaBefore - report.staminaAfter));
     }
-    check(report.grunts > 0 && report.knocks > 0 && report.material[0], va("%s: the grunt and the knock sent", caseName(static_cast<int>(c))));
+    check(report.grunts > 0 && report.knocks > 0 && report.material[0],
+          va("%s: the grunt and the knock sent", caseName(static_cast<int>(c))));
     check(report.clientKicks > test.clientKicksWas, va("%s: his client's kick read", caseName(static_cast<int>(c))));
 }
 
@@ -336,91 +362,97 @@ void finish()
     Test& t = test;
     t.frames++;
     const Case c = static_cast<Case>(t.caseNum);
-    switch(t.stage)
+    switch (t.stage)
     {
         case Stage::Find:
-            if(!(static_cast<int>(p->v.flags) & FL_ONGROUND) || t.frames < 3)
+            if (!(static_cast<int>(p->v.flags) & FL_ONGROUND) || t.frames < 3)
             {
                 break;
             }
-            if(!findWall(p))
+            if (!findWall(p))
             {
                 check(false, "a wall with room to run at it near the start");
                 return true;
             }
-            Con_Printf("walljump_test: the wall at %.1f %.1f %.1f facing %.3f %.3f\n", t.contact.x, t.contact.y, t.contact.z, t.n.x, t.n.y);
-            t.stage = Stage::Settle;
+            Con_Printf("walljump_test: the wall at %.1f %.1f %.1f facing %.3f %.3f\n",
+                       t.contact.x,
+                       t.contact.y,
+                       t.contact.z,
+                       t.n.x,
+                       t.n.y);
+            t.stage  = Stage::Settle;
             t.frames = 0;
             break;
         case Stage::Settle:
-            if(t.frames == 1)
+            if (t.frames == 1)
             {
-                Cbuf_AddText(va("-jump\nvr_walljump %d\nvr_stamina_set %d\n", c == Case::Off ? 0 : 1, c == Case::Tired ? 0 : 1));
+                Cbuf_AddText(
+                    va("-jump\nvr_walljump %d\nvr_stamina_set %d\n", c == Case::Off ? 0 : 1, c == Case::Tired ? 0 : 1));
             }
-            if(!(static_cast<int>(p->v.flags) & FL_ONGROUND) || cl.time - legKick.at < 1.0)
+            if (!(static_cast<int>(p->v.flags) & FL_ONGROUND) || cl.time - legKick.at < 1.0)
             {
                 t.frames = 2; // (still landing: wait on)
             }
-            else if(t.frames >= settleFrames)
+            else if (t.frames >= settleFrames)
             {
-                if(c == Case::Tired && !progs::staminaOn())
+                if (c == Case::Tired && !progs::staminaOn())
                 {
                     Con_Printf("walljump_test: the stamina pool is off: no out-of-stamina case\n");
                     t.caseNum++;
                     t.frames = 0;
                     return t.caseNum >= static_cast<int>(Case::Count);
                 }
-                t.kicksWas = report.kicks;
+                t.kicksWas       = report.kicks;
                 t.clientKicksWas = report.clientKicks;
                 place(p, c);
                 const bool pushed = c == Case::After || c == Case::Late;
-                t.pushFrame = pushed ? 4 : -1;
+                t.pushFrame       = pushed ? 4 : -1;
                 // (a run: pressed 0.11 s before he meets the wall; pushed off it: 0.12 s or 0.5 s after the push)
                 const float meet = (startAway - tuning().reach) / runSpeed;
                 t.pressFrame = pushed ? t.pushFrame + (c == Case::After ? 9 : 36) : static_cast<int>((meet - 0.11f) * 72.f);
                 t.kicked = false;
-                t.stage = Stage::Fly;
+                t.stage  = Stage::Fly;
                 t.frames = 0;
             }
             break;
         case Stage::Fly:
-            if(t.frames == t.pushFrame)
+            if (t.frames == t.pushFrame)
             {
                 // Pushed off the wall (away from it, along it), still rising.
                 const glm::vec3 v = t.n * 150.f + t.t * 200.f + glm::vec3{0.f, 0.f, p->v.velocity[2]};
-                p->v.velocity[0] = v.x;
-                p->v.velocity[1] = v.y;
-                p->v.velocity[2] = v.z;
+                p->v.velocity[0]  = v.x;
+                p->v.velocity[1]  = v.y;
+                p->v.velocity[2]  = v.z;
             }
-            if(t.frames == t.pressFrame)
+            if (t.frames == t.pressFrame)
             {
                 Cbuf_AddText("+jump\n");
             }
-            if(t.frames == t.pressFrame + 4)
+            if (t.frames == t.pressFrame + 4)
             {
                 Cbuf_AddText("-jump\n");
             }
-            if(report.kicks != t.kicksWas && !t.kicked)
+            if (report.kicks != t.kicksWas && !t.kicked)
             {
                 t.kicked = true;
                 t.frames = za::max(t.frames, t.pressFrame + 4); // (the -jump sent)
             }
-            if((t.kicked && report.clientKicks != t.clientKicksWas && t.frames > t.pressFrame + 6) ||
+            if ((t.kicked && report.clientKicks != t.clientKicksWas && t.frames > t.pressFrame + 6) ||
                 (!t.kicked && t.frames > t.pressFrame + 6 && (static_cast<int>(p->v.flags) & FL_ONGROUND)))
             {
                 judge(p, c, t.kicked);
-                if(++t.caseNum >= static_cast<int>(Case::Count))
+                if (++t.caseNum >= static_cast<int>(Case::Count))
                 {
                     return true;
                 }
-                t.stage = Stage::Settle;
+                t.stage  = Stage::Settle;
                 t.frames = 0;
             }
             break;
         case Stage::Done:
             return true;
     }
-    if(t.frames > giveUp)
+    if (t.frames > giveUp)
     {
         check(false, va("%s: timed out", caseName(t.caseNum)));
         return true;
@@ -430,8 +462,8 @@ void finish()
 
 QVR_DEBUG_CMD void test_f()
 {
-    test = Test{};
-    test.on = true;
+    test         = Test{};
+    test.on      = true;
     test.wallWas = vr_walljump.value;
     Con_Printf("walljump_test: started\n");
 }
@@ -441,22 +473,22 @@ QVR_DEBUG_CMD void test_f()
 Tuning tuning()
 {
     Tuning t;
-    t.on = vr_walljump.value != 0.f;
-    t.window = za::clamp(vr_walljump_window.value, 0.f, 1.f);
-    t.reach = za::clamp(vr_walljump_reach.value, 0.f, 64.f);
-    t.cooldown = za::clamp(vr_walljump_cooldown.value, 0.f, 5.f);
-    t.most = static_cast<int>(za::clamp(vr_walljump_max.value, 0.f, 20.f));
-    t.sameWall = za::clamp(vr_walljump_same_wall.value, 0.f, 180.f);
+    t.on          = vr_walljump.value != 0.f;
+    t.window      = za::clamp(vr_walljump_window.value, 0.f, 1.f);
+    t.reach       = za::clamp(vr_walljump_reach.value, 0.f, 64.f);
+    t.cooldown    = za::clamp(vr_walljump_cooldown.value, 0.f, 5.f);
+    t.most        = static_cast<int>(za::clamp(vr_walljump_max.value, 0.f, 20.f));
+    t.sameWall    = za::clamp(vr_walljump_same_wall.value, 0.f, 180.f);
     t.restitution = za::clamp(vr_walljump_restitution.value, 0.f, 2.f);
-    t.keep = za::clamp(vr_walljump_keep.value, 0.f, 2.f);
-    t.minSpeed = za::clamp(vr_walljump_min_speed.value, 0.f, 1000.f);
-    t.maxSpeed = za::clamp(vr_walljump_max_speed.value, 0.f, 2000.f);
-    t.bank = za::clamp(vr_walljump_bank.value, 0.f, 4.f);
-    t.wish = za::clamp(vr_walljump_wish.value, 0.f, 4.f);
-    t.look = za::clamp(vr_walljump_look.value, 0.f, 4.f);
-    t.minOut = za::clamp(vr_walljump_min_out.value, 0.f, 1.f);
-    t.up = za::clamp(vr_walljump_up.value, 0.f, 1000.f);
-    t.stamina = za::clamp(vr_walljump_stamina.value, 0.f, 200.f);
+    t.keep        = za::clamp(vr_walljump_keep.value, 0.f, 2.f);
+    t.minSpeed    = za::clamp(vr_walljump_min_speed.value, 0.f, 1000.f);
+    t.maxSpeed    = za::clamp(vr_walljump_max_speed.value, 0.f, 2000.f);
+    t.bank        = za::clamp(vr_walljump_bank.value, 0.f, 4.f);
+    t.wish        = za::clamp(vr_walljump_wish.value, 0.f, 4.f);
+    t.look        = za::clamp(vr_walljump_look.value, 0.f, 4.f);
+    t.minOut      = za::clamp(vr_walljump_min_out.value, 0.f, 1.f);
+    t.up          = za::clamp(vr_walljump_up.value, 0.f, 1000.f);
+    t.stamina     = za::clamp(vr_walljump_stamina.value, 0.f, 200.f);
     return t;
 }
 
@@ -464,53 +496,58 @@ void bankShot(const Tuning& t, const float* inVel, const float* n, const float* 
 {
     const glm::vec2 v{inVel[0], inVel[1]}, nn{n[0], n[1]};
     // The bounce: the part into the wall turned out times the restitution, the part along it kept.
-    const float into = za::min(glm::dot(v, nn), 0.f);
+    const float     into    = za::min(glm::dot(v, nn), 0.f);
     const glm::vec2 bounced = v - (1.f + t.restitution) * into * nn;
-    const float len = glm::length(bounced);
-    glm::vec2 d = (len > 1.f ? bounced / len : nn) * t.bank + glm::vec2{wish[0], wish[1]} * t.wish +
-                  glm::vec2{look[0], look[1]} * t.look;
-    const float dl = glm::length(d);
-    d = dl > 1e-4f ? d / dl : nn;
+    const float     len     = glm::length(bounced);
+    glm::vec2       d       = (len > 1.f ? bounced / len : nn) * t.bank + glm::vec2{wish[0], wish[1]} * t.wish +
+                              glm::vec2{look[0], look[1]} * t.look;
+    const float     dl      = glm::length(d);
+    d                       = dl > 1e-4f ? d / dl : nn;
     // At least minOut of it off the wall.
     const float least = za::clamp(t.minOut, 0.f, 1.f);
-    const float off = glm::dot(d, nn);
-    if(off < least)
+    const float off   = glm::dot(d, nn);
+    if (off < least)
     {
         const glm::vec2 along = d - off * nn;
-        const float al = glm::length(along);
-        d = al > 1e-4f ? nn * least + along / al * za::sqrt(1.f - least * least) : nn;
+        const float     al    = glm::length(along);
+        d                     = al > 1e-4f ? nn * least + along / al * za::sqrt(1.f - least * least) : nn;
     }
     const float speed = za::clamp(glm::length(v) * t.keep, t.minSpeed, za::max(t.minSpeed, t.maxSpeed));
-    out[0] = d.x * speed;
-    out[1] = d.y * speed;
+    out[0]            = d.x * speed;
+    out[1]            = d.y * speed;
 }
 
 float serverKicked(edict_t* ent, const Kick& k)
 {
     // The stamina (the melee's pool, QuakeC's).
-    const bool pool = progs::staminaOn() && k.cost > 0.f;
+    const bool pool      = progs::staminaOn() && k.cost > 0.f;
     report.staminaBefore = pool ? progs::staminaLeft(ent) : -1.f;
-    report.paid = pool ? progs::staminaEffort(ent, k.cost, "a wall jump") : 1.f;
-    report.staminaAfter = pool ? progs::staminaLeft(ent) : -1.f;
+    report.paid          = pool ? progs::staminaEffort(ent, k.cost, "a wall jump") : 1.f;
+    report.staminaAfter  = pool ? progs::staminaLeft(ent) : -1.f;
     // The jump's grunt again.
     const float grunt = za::clamp(vr_walljump_grunt.value, 0.f, 1.f);
-    if(grunt > 0.f)
+    if (grunt > 0.f)
     {
         SV_StartSound(ent, chanBody, "player/plyrjmp8.wav", static_cast<int>(grunt * 255.f), 1.f);
         report.grunts++;
     }
     // The foot's knock: on the wall's face in front of his waist.
-    vec3_t start{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
-    vec3_t end{start[0] - k.normal.x * 48.f, start[1] - k.normal.y * 48.f, start[2]};
-    const trace_t tr = SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NOMONSTERS, ent);
-    const glm::vec3 at = tr.fraction < 1.f ? glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]}
-                                           : glm::vec3{start[0], start[1], start[2]} - k.normal * 16.f;
-    edict_t* wallEnt = tr.fraction < 1.f && tr.ent && NUM_FOR_EDICT(tr.ent) != 0 ? tr.ent : nullptr;
-    report.knocks = 0;
-    report.material = physsound::wallKick(ent, at, k.normal, wallEnt, za::clamp(vr_walljump_volume.value, 0.f, 1.f), report.knocks);
+    vec3_t          start{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
+    vec3_t          end{start[0] - k.normal.x * 48.f, start[1] - k.normal.y * 48.f, start[2]};
+    const trace_t   tr      = SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NOMONSTERS, ent);
+    const glm::vec3 at      = tr.fraction < 1.f ? glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]}
+                                                : glm::vec3{start[0], start[1], start[2]} - k.normal * 16.f;
+    edict_t*        wallEnt = tr.fraction < 1.f && tr.ent && NUM_FOR_EDICT(tr.ent) != 0 ? tr.ent : nullptr;
+    report.knocks           = 0;
+    report.material         = physsound::wallKick(ent,
+                                                  at,
+                                                  k.normal,
+                                                  wallEnt,
+                                                  za::clamp(vr_walljump_volume.value, 0.f, 1.f),
+                                                  report.knocks);
     // His client's drawn foot.
     const int slot = progs::clientSlot(ent);
-    if(slot >= 0 && slot < svs.maxclients && svs.clients[slot].active && svs.clients[slot].netconnection)
+    if (slot >= 0 && slot < svs.maxclients && svs.clients[slot].active && svs.clients[slot].netconnection)
     {
         sizebuf_t* msg = &svs.clients[slot].message;
         MSG_WriteByte(msg, protocol::svc_quakevr);
@@ -520,12 +557,24 @@ float serverKicked(edict_t* ent, const Kick& k)
     }
     report.kicks++;
     report.last = k;
-    if(vr_walljump_debug.value != 0.f)
+    if (vr_walljump_debug.value != 0.f)
     {
-        Con_Printf("walljump: %.2f %d off a wall facing %.2f %.2f: in %.0f %.0f, out %.0f %.0f %.0f; stamina %.1f -> %.1f "
-                   "(paid %.2f), knock on %s (%d sounds)\n",
-            qcvm->time, NUM_FOR_EDICT(ent), k.normal.x, k.normal.y, k.inVel.x, k.inVel.y, k.out.x, k.out.y, k.out.z,
-            report.staminaBefore, report.staminaAfter, report.paid, report.material[0] ? report.material : "nothing",
+        Con_Printf(
+            "walljump: %.2f %d off a wall facing %.2f %.2f: in %.0f %.0f, out %.0f %.0f %.0f; stamina %.1f -> %.1f "
+            "(paid %.2f), knock on %s (%d sounds)\n",
+            qcvm->time,
+            NUM_FOR_EDICT(ent),
+            k.normal.x,
+            k.normal.y,
+            k.inVel.x,
+            k.inVel.y,
+            k.out.x,
+            k.out.y,
+            k.out.z,
+            report.staminaBefore,
+            report.staminaAfter,
+            report.paid,
+            report.material[0] ? report.material : "nothing",
             report.knocks);
     }
     return report.paid;
@@ -533,17 +582,17 @@ float serverKicked(edict_t* ent, const Kick& k)
 
 void parseKick()
 {
-    const float x = static_cast<float>(MSG_ReadChar()) / 127.f;
-    const float y = static_cast<float>(MSG_ReadChar()) / 127.f;
+    const float     x = static_cast<float>(MSG_ReadChar()) / 127.f;
+    const float     y = static_cast<float>(MSG_ReadChar()) / 127.f;
     const glm::vec3 n{x, y, 0.f};
-    if(glm::length(n) < 0.1f)
+    if (glm::length(n) < 0.1f)
     {
         return;
     }
-    legKick.at = cl.time;
+    legKick.at     = cl.time;
     legKick.normal = glm::normalize(n);
     // The leg nearer the wall: the body's left is the view's yaw's left.
-    const float yaw = glm::radians(cl.viewangles[YAW]);
+    const float     yaw = glm::radians(cl.viewangles[YAW]);
     const glm::vec3 left{-za::sin(yaw), za::cos(yaw), 0.f};
     legKick.side = glm::dot(-legKick.normal, left) >= 0.f ? 0 : 1;
     report.clientKicks++;
@@ -551,32 +600,32 @@ void parseKick()
 
 bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& target, glm::vec3& kneeDir, float& stretch)
 {
-    if(side != legKick.side)
+    if (side != legKick.side)
     {
         return false;
     }
     const float w = legShare();
-    if(w <= 1e-3f)
+    if (w <= 1e-3f)
     {
         return false;
     }
     // The foot out at the wall: below the hip by vr_walljump_leg_height of the leg, out to it as far as the leg reaches.
-    const float len = thigh + shin;
-    const float down = za::clamp(vr_walljump_leg_height.value, 0.f, 1.f) * len;
-    const float reach = za::clamp(vr_walljump_leg_reach.value, 0.5f, 1.5f) * len;
-    const float out = za::sqrt(za::max(0.f, reach * reach - down * down));
-    const glm::vec3 foot = hip - legKick.normal * out - glm::vec3{0.f, 0.f, down};
-    target = target + (foot - target) * w;
-    const glm::vec3 knee = glm::normalize(-legKick.normal * 0.6f + glm::vec3{0.f, 0.f, 0.8f});
+    const float     len   = thigh + shin;
+    const float     down  = za::clamp(vr_walljump_leg_height.value, 0.f, 1.f) * len;
+    const float     reach = za::clamp(vr_walljump_leg_reach.value, 0.5f, 1.5f) * len;
+    const float     out   = za::sqrt(za::max(0.f, reach * reach - down * down));
+    const glm::vec3 foot  = hip - legKick.normal * out - glm::vec3{0.f, 0.f, down};
+    target                = target + (foot - target) * w;
+    const glm::vec3 knee  = glm::normalize(-legKick.normal * 0.6f + glm::vec3{0.f, 0.f, 0.8f});
     const glm::vec3 mixed = kneeDir + (knee - kneeDir) * w;
-    kneeDir = glm::length(mixed) > 1e-4f ? glm::normalize(mixed) : knee;
-    stretch = za::max(stretch, 1.f);
+    kneeDir               = glm::length(mixed) > 1e-4f ? glm::normalize(mixed) : knee;
+    stretch               = za::max(stretch, 1.f);
     return true;
 }
 
 float footToes(int side, glm::vec3& toes)
 {
-    if(side != legKick.side)
+    if (side != legKick.side)
     {
         return 0.f;
     }
@@ -591,19 +640,19 @@ void init()
 
 void testFrame()
 {
-    if(!test.on || !sv.active || cls.signon != SIGNONS)
+    if (!test.on || !sv.active || cls.signon != SIGNONS)
     {
         return;
     }
     progs::ServerVm serverVm;
-    edict_t* p = testPlayer();
-    if(!p)
+    edict_t*        p = testPlayer();
+    if (!p)
     {
         return;
     }
-    if(++test.total > giveUp * 12 || stepTest(p))
+    if (++test.total > giveUp * 12 || stepTest(p))
     {
-        if(test.total > giveUp * 12)
+        if (test.total > giveUp * 12)
         {
             check(false, "timed out (the whole test)");
         }

@@ -45,25 +45,33 @@ void releaseTargets();
 // at vr_flat_upscale_sharpness: dlsssharpen). init: the scale's callback (the window's
 // targets made again when they must grow). sceneTargetFactor: the size over vid's the window's scene targets are made
 // at (1, or the scale above 1). flatViewScale: the scale the window's view is drawn at (within its targets).
-void init();
+void                init();
 [[nodiscard]] float sceneTargetFactor();
 [[nodiscard]] float flatViewScale();
 
-// The window's view's resamples by its upscaler (VR_FlatUpscaleResolve) so far, by splitscreen seat (0 one view), and the
-// last one's sizes: from srcW x srcH into its tile's dstW x dstH (vr_split_upscale_test).
+// The window's view's resamples by its upscaler (VR_FlatUpscaleResolve) so far, by splitscreen seat (0 one view), and
+// the last one's sizes: from srcW x srcH into its tile's dstW x dstH (vr_split_upscale_test).
 struct FlatResolveStats
 {
-    unsigned count = 0;
-    int mode = 0; // upscaling's (0 Bilinear, 1 FSR, 2 NIS)
-    int srcWidth = 0, srcHeight = 0, dstWidth = 0, dstHeight = 0;
+    unsigned count    = 0;
+    int      mode     = 0; // upscaling's (0 Bilinear, 1 FSR, 2 NIS)
+    int      srcWidth = 0, srcHeight = 0, dstWidth = 0, dstHeight = 0;
     unsigned sharpens = 0; // of `count`: DLSS's output sharpened at its own size (dlsssharpen; vr_dlss_test)
 };
 [[nodiscard]] FlatResolveStats flatResolveStats(int seat);
 
 // The eye's post-processed colours, `source` (width x height, its framebuffer `sourceFbo`: the bottom left of a texture
-// allocatedWidth x allocatedHeight, larger under dynamic resolution, whose texels past the part it edges with the part's
-// last ones), into the framebuffer `target` (imageWidth x imageHeight). Leaves `target` bound.
-void resample(int eye, GLuint source, GLuint sourceFbo, int width, int height, int allocatedWidth, int allocatedHeight,
-    GLuint target, int imageWidth, int imageHeight);
+// allocatedWidth x allocatedHeight, larger under dynamic resolution, whose texels past the part it edges with the
+// part's last ones), into the framebuffer `target` (imageWidth x imageHeight). Leaves `target` bound.
+void resample(int    eye,
+              GLuint source,
+              GLuint sourceFbo,
+              int    width,
+              int    height,
+              int    allocatedWidth,
+              int    allocatedHeight,
+              GLuint target,
+              int    imageWidth,
+              int    imageHeight);
 
 } // namespace qvr::upscale

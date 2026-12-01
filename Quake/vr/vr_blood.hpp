@@ -2,9 +2,9 @@
 #pragma once
 namespace qvr::blood
 {
-void clear();
-void registerCommands();
-void onDamage(int armor, int blood, const float* from);
+void               clear();
+void               registerCommands();
+void               onDamage(int armor, int blood, const float* from);
 [[nodiscard]] bool active();
-void bind();
-}
+void               bind();
+} // namespace qvr::blood

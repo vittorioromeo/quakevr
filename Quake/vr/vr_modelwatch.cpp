@@ -53,32 +53,38 @@ namespace qvr::modelwatch
 {
 namespace
 {
-constexpr double cycleSeconds = 0.5; // every watched file looked at once in this, while looking
+constexpr double cycleSeconds = 0.5;   // every watched file looked at once in this, while looking
 constexpr double listSeconds = 0.0002; // a frame's listing of newly loaded models stops after this (a folder's listing,
                                        // once, can take longer: ~1 ms)
 // The files a model's load reads besides itself, beside it: appended to its name (the normal map, the full-colour skin
 // and what glows), or in place of its extension (the body's enhanced replacement).
-constexpr const char* companions[] = {"_0_norm.png", "_0.png", "_0_glow.png", "_0_luma.png"};
+constexpr const char* companions[]   = {"_0_norm.png", "_0.png", "_0_glow.png", "_0_luma.png"};
 constexpr const char* replacements[] = {".md5mesh", ".md5anim"};
 
 struct NameHash
 {
     using is_transparent = void;
-    [[nodiscard]] za::U64 operator()(za::StringView s) const { return ankerl::unordered_dense::hash<za::StringView>{}(s); }
+    [[nodiscard]] za::U64 operator()(za::StringView s) const
+    {
+        return ankerl::unordered_dense::hash<za::StringView>{}(s);
+    }
 };
 struct NameEqual
 {
     using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const { return a == b; }
+    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
+    {
+        return a == b;
+    }
 };
-using Names = ankerl::unordered_dense::set<za::String, NameHash, NameEqual>;   // a folder's files (lower case)
+using Names    = ankerl::unordered_dense::set<za::String, NameHash, NameEqual>;        // a folder's files (lower case)
 using Listings = ankerl::unordered_dense::map<za::String, Names, NameHash, NameEqual>; // by folder
 
 struct File
 {
-    int model{0};     // the known model's index (Mod_KnownModel)
-    za::String path;  // on disk
-    za::I64 stamp{0}; // the last write time last seen
+    int        model{0}; // the known model's index (Mod_KnownModel)
+    za::String path;     // on disk
+    za::I64    stamp{0}; // the last write time last seen
 };
 
 struct Folder
@@ -89,32 +95,32 @@ struct Folder
 
 struct Watch
 {
-    bool on{false};
-    za::String gameDir;            // the files were listed for it (a game change reuses the models' slots)
-    za::Vector<File> files;
-    za::Vector<Folder> folders;    // the files' folders, watched by the system
-    Listings listings;             // the folders listed while models are being listed (dropped after)
-    za::Vector<za::String> listed; // by known model index: the name its files were listed for ("": not yet)
-    za::Vector<char> changed;      // by known model index: a file of it changed, not read again yet
-    int firstUnlisted{0};          // known models before it are listed (or not watched)
-    za::SizeT next{0};             // the next file looked at
-    double owed{0.0};              // files owed a look, carried from frame to frame
-    double lastTime{0.0};
-    double nextAsk{0.0};           // the folders' notifications asked for next
-    int looking{0};                // cycles still to look at the files (a notification: until a quiet one)
-    bool changedThisCycle{false};
-    bool waiting{false};           // a changed model not whole yet (said once)
+    bool                   on{false};
+    za::String             gameDir; // the files were listed for it (a game change reuses the models' slots)
+    za::Vector<File>       files;
+    za::Vector<Folder>     folders;          // the files' folders, watched by the system
+    Listings               listings;         // the folders listed while models are being listed (dropped after)
+    za::Vector<za::String> listed;           // by known model index: the name its files were listed for ("": not yet)
+    za::Vector<char>       changed;          // by known model index: a file of it changed, not read again yet
+    int                    firstUnlisted{0}; // known models before it are listed (or not watched)
+    za::SizeT              next{0};          // the next file looked at
+    double                 owed{0.0};        // files owed a look, carried from frame to frame
+    double                 lastTime{0.0};
+    double                 nextAsk{0.0}; // the folders' notifications asked for next
+    int                    looking{0};   // cycles still to look at the files (a notification: until a quiet one)
+    bool                   changedThisCycle{false};
+    bool                   waiting{false}; // a changed model not whole yet (said once)
     // vr_model_watch_status's counts, since it was turned on
     za::I64 frames{0}, asks{0}, notes{0}, cycles{0}, looks{0}, changes{0}, reloads{0};
-    double seconds{0.0}; // spent here
-    double since{0.0};
+    double  seconds{0.0}; // spent here
+    double  since{0.0};
 };
 
 Watch watch;
 
 void closeFolders()
 {
-    for(Folder& f : watch.folders)
+    for (Folder& f : watch.folders)
     {
         qvr::plat::dirWatchClose(f.note);
     }
@@ -129,12 +135,12 @@ void forget()
     watch.listings.clear();
     watch.listed.clear();
     watch.changed.clear();
-    watch.firstUnlisted = 0;
-    watch.next = 0;
-    watch.owed = 0.0;
-    watch.looking = 0;
+    watch.firstUnlisted    = 0;
+    watch.next             = 0;
+    watch.owed             = 0.0;
+    watch.looking          = 0;
     watch.changedThisCycle = false;
-    watch.waiting = false;
+    watch.waiting          = false;
 }
 
 using strings::lower;
@@ -142,13 +148,15 @@ using strings::lower;
 const Names& listing(const za::String& folder)
 {
     const auto it = watch.listings.find(za::StringView{folder});
-    if(it != watch.listings.end())
+    if (it != watch.listings.end())
     {
         return it->second;
     }
     Names names;
-    files::forEachEntry(folder.cStr(), [&](const char* name, bool isDirectory) {
-        if(!isDirectory)
+    files::forEachEntry(folder.cStr(),
+                        [&](const char* name, bool isDirectory)
+    {
+        if (!isDirectory)
         {
             names.insert(lower(za::StringView{name, ZA_STRLEN(name)}));
         }
@@ -159,27 +167,27 @@ const Names& listing(const za::String& folder)
 // `name`'s path on disk when the first search path that has it is a folder (false: a pak has it first, or none does).
 [[nodiscard]] bool loosePath(const char* name, za::String& out)
 {
-    const char* slash = ZA_STRRCHR(name, '/');
-    const za::StringView sub = slash ? za::StringView{name, static_cast<za::SizeT>(slash - name)} : za::StringView{};
-    const za::String base = lower(za::StringView{slash ? slash + 1 : name});
-    for(const searchpath_t* s = com_searchpaths; s; s = s->next)
+    const char*          slash = ZA_STRRCHR(name, '/');
+    const za::StringView sub   = slash ? za::StringView{name, static_cast<za::SizeT>(slash - name)} : za::StringView{};
+    const za::String     base  = lower(za::StringView{slash ? slash + 1 : name});
+    for (const searchpath_t* s = com_searchpaths; s; s = s->next)
     {
-        if(s->pack)
+        if (s->pack)
         {
-            if(COM_PackHasFile(s->pack, name))
+            if (COM_PackHasFile(s->pack, name))
             {
                 return false;
             }
             continue;
         }
         za::String folder{s->filename};
-        if(!sub.empty())
+        if (!sub.empty())
         {
             folder += "/";
             folder += sub;
         }
         const Names& names = listing(folder);
-        if(names.find(za::StringView{base}) != names.end())
+        if (names.find(za::StringView{base}) != names.end())
         {
             out = folder + "/" + za::String{slash ? slash + 1 : name};
             return true;
@@ -190,9 +198,9 @@ const Names& listing(const za::String& folder)
 
 void watchFolder(const za::String& folder)
 {
-    for(const Folder& f : watch.folders)
+    for (const Folder& f : watch.folders)
     {
-        if(f.path == folder)
+        if (f.path == folder)
         {
             return;
         }
@@ -206,9 +214,9 @@ void watchFolder(const za::String& folder)
 [[nodiscard]] bool systemWatches()
 {
 #ifdef _WIN32
-    for(const Folder& f : watch.folders)
+    for (const Folder& f : watch.folders)
     {
-        if(!f.note)
+        if (!f.note)
         {
             return false;
         }
@@ -229,32 +237,33 @@ void listModel(int i, const qmodel_t* m)
 {
     watch.listed[static_cast<za::SizeT>(i)] = m->name;
     za::String path;
-    // (a limb gore model is made from its monster's file, never read from one of its own: no folder listed for it, which
-    // late in a map was a directory listing in a frame of play for each new limb model)
-    if(ZA_STRSTR(m->name, limbmodel::suffix) || !loosePath(m->name, path))
+    // (a limb gore model is made from its monster's file, never read from one of its own: no folder listed for it,
+    // which late in a map was a directory listing in a frame of play for each new limb model)
+    if (ZA_STRSTR(m->name, limbmodel::suffix) || !loosePath(m->name, path))
     {
         return;
     }
     addFile(i, path);
     // (beside it: the export writes them there; a model's load looks for them elsewhere too, rarely edited)
-    const za::SizeT slash = path.rfind('/');
+    const za::SizeT  slash = path.rfind('/');
     const za::String folder{path.substrByPosLen(0, slash)};
     const za::String file{path.substrByPosLen(slash + 1)};
-    const Names& names = listing(folder);
-    const auto beside = [&](const za::String& other) {
-        if(names.find(za::StringView{lower(za::StringView{other})}) != names.end())
+    const Names&     names  = listing(folder);
+    const auto       beside = [&](const za::String& other)
+    {
+        if (names.find(za::StringView{lower(za::StringView{other})}) != names.end())
         {
             addFile(i, folder + "/" + other);
         }
     };
-    for(const char* c : companions)
+    for (const char* c : companions)
     {
         beside(file + c);
     }
     const za::SizeT dot = file.rfind('.');
-    for(const char* r : replacements)
+    for (const char* r : replacements)
     {
-        if(dot != za::StringView::nPos)
+        if (dot != za::StringView::nPos)
         {
             beside(file.substrByPosLen(0, dot) + r);
         }
@@ -266,34 +275,34 @@ void listModel(int i, const qmodel_t* m)
 void listNew(bool all)
 {
     const double start = Sys_DoubleTime();
-    if(ZA_STRCMP(watch.gameDir.cStr(), com_gamedir) != 0)
+    if (ZA_STRCMP(watch.gameDir.cStr(), com_gamedir) != 0)
     {
         forget();
     }
     const int known = Mod_KnownCount();
-    while(static_cast<int>(watch.listed.size()) < known)
+    while (static_cast<int>(watch.listed.size()) < known)
     {
         watch.listed.emplaceBack();
         watch.changed.pushBack(0);
     }
-    int i = watch.firstUnlisted;
+    int  i         = watch.firstUnlisted;
     bool listedOne = false;
-    for(; i < known && (all || !listedOne || Sys_DoubleTime() - start < listSeconds); i++)
+    for (; i < known && (all || !listedOne || Sys_DoubleTime() - start < listSeconds); i++)
     {
-        const qmodel_t* m = Mod_KnownModel(i);
-        const bool watched = m && m->type == mod_alias && !q_strncasecmp(m->name, "progs/", 6);
-        if(watched && m->needload)
+        const qmodel_t* m       = Mod_KnownModel(i);
+        const bool      watched = m && m->type == mod_alias && !q_strncasecmp(m->name, "progs/", 6);
+        if (watched && m->needload)
         {
             break; // (not loaded yet: listed when it is)
         }
-        if(watched)
+        if (watched)
         {
             listModel(i, m);
             listedOne = true;
         }
     }
     watch.firstUnlisted = i;
-    if(i >= known)
+    if (i >= known)
     {
         watch.listings.clear(); // (all listed: a folder's listing is old by the next model)
     }
@@ -306,35 +315,36 @@ void listNew(bool all)
     za::String path;
     const bool loose = loosePath(name, path);
     watch.listings.clear();
-    if(!loose)
+    if (!loose)
     {
         return true; // (a pak's now: read as vr_model_reload reads it)
     }
     FILE* f = fopen(path.cStr(), "rb");
-    if(!f)
+    if (!f)
     {
         return false;
     }
     unsigned char h[84];
-    const bool headed = fread(h, 1, sizeof(h), f) == sizeof(h);
+    const bool    headed = fread(h, 1, sizeof(h), f) == sizeof(h);
     fseek(f, 0, SEEK_END);
     const za::I64 size = ftell(f);
     fclose(f);
-    if(!headed)
+    if (!headed)
     {
         return false;
     }
-    if(ZA_MEMCMP(h, "IDPO", 4) != 0)
+    if (ZA_MEMCMP(h, "IDPO", 4) != 0)
     {
         return true;
     }
-    const auto at = [&](int ofs) {
+    const auto at = [&](int ofs)
+    {
         int v;
         ZA_MEMCPY(&v, h + ofs, sizeof(v));
         return static_cast<za::I64>(LittleLong(v));
     };
     const za::I64 skins = at(48), w = at(52), hgt = at(56), verts = at(60), tris = at(64), frames = at(68);
-    if(at(4) != ALIAS_VERSION || skins < 0 || w < 0 || hgt < 0 || verts < 0 || tris < 0 || frames < 0)
+    if (at(4) != ALIAS_VERSION || skins < 0 || w < 0 || hgt < 0 || verts < 0 || tris < 0 || frames < 0)
     {
         return false;
     }
@@ -345,21 +355,21 @@ void listNew(bool all)
 void readChanged()
 {
     za::Vector<za::String> names;
-    za::String list;
-    bool partial = false;
-    for(za::SizeT i = 0; i < watch.changed.size(); i++)
+    za::String             list;
+    bool                   partial = false;
+    for (za::SizeT i = 0; i < watch.changed.size(); i++)
     {
-        if(!watch.changed[i])
+        if (!watch.changed[i])
         {
             continue;
         }
         const qmodel_t* m = Mod_KnownModel(static_cast<int>(i));
-        if(!m || ZA_STRCMP(m->name, watch.listed[i].cStr()) != 0)
+        if (!m || ZA_STRCMP(m->name, watch.listed[i].cStr()) != 0)
         {
             watch.changed[i] = 0;
             continue;
         }
-        if(!whole(m->name))
+        if (!whole(m->name))
         {
             partial = true;
             continue;
@@ -368,12 +378,12 @@ void readChanged()
         names.emplaceBack(m->name);
         list += (list.empty() ? "" : ", ") + za::String{m->name};
     }
-    if(partial && !watch.waiting)
+    if (partial && !watch.waiting)
     {
         Con_Printf("vr_model_watch: a changed model isn't whole yet (still being written?): read when it is\n");
     }
     watch.waiting = partial;
-    if(names.empty())
+    if (names.empty())
     {
         return;
     }
@@ -386,20 +396,20 @@ void endCycle()
 {
     watch.cycles++;
     bool any = false;
-    for(const char c : watch.changed)
+    for (const char c : watch.changed)
     {
         any = any || c != 0;
     }
     // (read once a whole cycle saw no new change: the files an export writes one after another read together)
-    if(any && !watch.changedThisCycle)
+    if (any && !watch.changedThisCycle)
     {
         readChanged();
     }
-    if(watch.changedThisCycle || watch.waiting)
+    if (watch.changedThisCycle || watch.waiting)
     {
         watch.looking = 2; // (looking on until a quiet cycle has read it)
     }
-    else if(watch.looking > 0)
+    else if (watch.looking > 0)
     {
         watch.looking--;
     }
@@ -411,12 +421,12 @@ void askFolders()
 {
 #ifdef _WIN32
     watch.asks++;
-    for(Folder& f : watch.folders)
+    for (Folder& f : watch.folders)
     {
-        if(qvr::plat::dirWatchChanged(f.note))
+        if (qvr::plat::dirWatchChanged(f.note))
         {
             watch.notes++;
-            if(watch.looking == 0)
+            if (watch.looking == 0)
             {
                 watch.next = 0; // (a whole cycle from the first file)
                 watch.owed = 0.0;
@@ -429,28 +439,37 @@ void askFolders()
 
 void status_f()
 {
-    if(!watch.on)
+    if (!watch.on)
     {
         Con_Printf("vr_model_watch: off\n");
         return;
     }
     listNew(true);
     int models = 0;
-    int last = -1;
-    for(const File& f : watch.files)
+    int last   = -1;
+    for (const File& f : watch.files)
     {
         models += f.model != last ? 1 : 0; // (a model's files are listed together)
         last = f.model;
     }
     const double secs = Sys_DoubleTime() - watch.since;
-    Con_Printf("vr_model_watch: %d files of %d models in %d folders watched (%s); in %.1f s, %lld frames: %lld asks, "
-               "%lld notifications, %lld cycles, %lld looks, %lld changes, %lld reloads; %.3f ms spent (%.2f us a "
-               "frame)\n",
-        static_cast<int>(watch.files.size()), models, static_cast<int>(watch.folders.size()),
-        systemWatches() ? "by the system" : "looked at all the time", secs, static_cast<long long>(watch.frames),
-        static_cast<long long>(watch.asks), static_cast<long long>(watch.notes), static_cast<long long>(watch.cycles),
-        static_cast<long long>(watch.looks), static_cast<long long>(watch.changes),
-        static_cast<long long>(watch.reloads), watch.seconds * 1000.0,
+    Con_Printf(
+        "vr_model_watch: %d files of %d models in %d folders watched (%s); in %.1f s, %lld frames: %lld asks, "
+        "%lld notifications, %lld cycles, %lld looks, %lld changes, %lld reloads; %.3f ms spent (%.2f us a "
+        "frame)\n",
+        static_cast<int>(watch.files.size()),
+        models,
+        static_cast<int>(watch.folders.size()),
+        systemWatches() ? "by the system" : "looked at all the time",
+        secs,
+        static_cast<long long>(watch.frames),
+        static_cast<long long>(watch.asks),
+        static_cast<long long>(watch.notes),
+        static_cast<long long>(watch.cycles),
+        static_cast<long long>(watch.looks),
+        static_cast<long long>(watch.changes),
+        static_cast<long long>(watch.reloads),
+        watch.seconds * 1000.0,
         watch.frames ? watch.seconds * 1e6 / static_cast<double>(watch.frames) : 0.0);
 }
 
@@ -463,9 +482,9 @@ void registerCommands()
 
 void frame()
 {
-    if(vr_model_watch.value == 0.f)
+    if (vr_model_watch.value == 0.f)
     {
-        if(watch.on)
+        if (watch.on)
         {
             forget();
             watch.on = false;
@@ -473,50 +492,50 @@ void frame()
         return;
     }
     const double now = Sys_DoubleTime();
-    if(!watch.on)
+    if (!watch.on)
     {
         forget();
-        watch = Watch{};
-        watch.gameDir = com_gamedir;
-        watch.on = true;
+        watch          = Watch{};
+        watch.gameDir  = com_gamedir;
+        watch.on       = true;
         watch.lastTime = watch.since = watch.nextAsk = now;
     }
     const double dt = za::clamp(now - watch.lastTime, 0.0, cycleSeconds);
-    watch.lastTime = now;
+    watch.lastTime  = now;
     watch.frames++;
-    if(watch.firstUnlisted < Mod_KnownCount() || ZA_STRCMP(watch.gameDir.cStr(), com_gamedir) != 0)
+    if (watch.firstUnlisted < Mod_KnownCount() || ZA_STRCMP(watch.gameDir.cStr(), com_gamedir) != 0)
     {
         listNew(false);
     }
-    if(watch.files.empty())
+    if (watch.files.empty())
     {
         watch.seconds += Sys_DoubleTime() - now;
         return;
     }
-    if(now >= watch.nextAsk)
+    if (now >= watch.nextAsk)
     {
         watch.nextAsk = now + cycleSeconds;
         askFolders();
     }
-    if(watch.looking > 0 || !systemWatches())
+    if (watch.looking > 0 || !systemWatches())
     {
         watch.owed += static_cast<double>(watch.files.size()) * dt / cycleSeconds;
         za::SizeT n = static_cast<za::SizeT>(watch.owed);
         watch.owed -= static_cast<double>(n);
         n = za::min(n, watch.files.size());
-        for(za::SizeT k = 0; k < n; k++)
+        for (za::SizeT k = 0; k < n; k++)
         {
-            File& f = watch.files[watch.next];
+            File&         f     = watch.files[watch.next];
             const za::I64 stamp = files::lastWriteTime(f.path.cStr());
             watch.looks++;
-            if(stamp != f.stamp)
+            if (stamp != f.stamp)
             {
-                f.stamp = stamp;
+                f.stamp                                        = stamp;
                 watch.changed[static_cast<za::SizeT>(f.model)] = 1;
-                watch.changedThisCycle = true;
+                watch.changedThisCycle                         = true;
                 watch.changes++;
             }
-            if(++watch.next == watch.files.size())
+            if (++watch.next == watch.files.size())
             {
                 watch.next = 0;
                 endCycle(); // (may read models again: the list stays, the slots are the same)

@@ -63,16 +63,16 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/vector_relational.hpp>
-#include "q_stdinc.h" /* (the C library its included pieces call) */
-#include "progdefs.h" // (its .inc files)
-#include "protocol.h" // (its .inc files)
-#include "render.h" // (its .inc files)
+#include "q_stdinc.h"         /* (the C library its included pieces call) */
+#include "progdefs.h"         // (its .inc files)
+#include "protocol.h"         // (its .inc files)
+#include "render.h"           // (its .inc files)
 #include "vr_agpose_shared.h" // (its .inc files)
-#include "vr_backend.hpp" // (its .inc files)
-#include "vr_pmove.hpp" // (its .inc files)
-#include "vr_ragdoll.hpp" // (its .inc files)
-#include "vr_rigpose.hpp" // (its .inc files)
-#include "host.h" // developer, host_framecount (the .inc files)
+#include "vr_backend.hpp"     // (its .inc files)
+#include "vr_pmove.hpp"       // (its .inc files)
+#include "vr_ragdoll.hpp"     // (its .inc files)
+#include "vr_rigpose.hpp"     // (its .inc files)
+#include "host.h"             // developer, host_framecount (the .inc files)
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -165,8 +165,8 @@ extern "C" cvar_t v_iyaw_level, v_iroll_level, v_ipitch_level; // (view.c)
 
 // The game's inline cvar_hget (game_rt.h qbi::cvar_hget): each handle's cvar value when it is no per-player preference
 // (read straight), else null (cvarHGet's per-player read); kept in step with the handles below.
-const float* const* vr_qc_cvar_fast = nullptr; // seat-shared: the server's game code (one per game, as cvarHandles)
-int vr_qc_cvar_count = 0;                      // seat-shared: as vr_qc_cvar_fast
+const float* const* vr_qc_cvar_fast  = nullptr; // seat-shared: the server's game code (one per game, as cvarHandles)
+int                 vr_qc_cvar_count = 0;       // seat-shared: as vr_qc_cvar_fast
 
 namespace qvr::progs
 {
@@ -189,14 +189,14 @@ void PF_makeforward()
 // vector(entity e, float max) modelbounds.
 void PF_modelbounds()
 {
-    edict_t* ent = G_EDICT(OFS_PARM0);
+    edict_t*   ent = G_EDICT(OFS_PARM0);
     const bool max = G_FLOAT(OFS_PARM1) != 0.f;
-    float* out = G_VECTOR(OFS_RETURN);
+    float*     out = G_VECTOR(OFS_RETURN);
     VectorCopy(vec3_origin, out);
 
-    const int index = static_cast<int>(ent->v.modelindex);
+    const int       index = static_cast<int>(ent->v.modelindex);
     const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    if(model)
+    if (model)
     {
         VectorCopy(max ? model->maxs : model->mins, out);
     }
@@ -207,24 +207,24 @@ void PF_modelbounds()
 // vector(entity e, float max) drawnbounds. A weapon model's raw bounds (modelbounds) are not where it is drawn.
 void PF_drawnbounds()
 {
-    edict_t* ent = G_EDICT(OFS_PARM0);
+    edict_t*   ent = G_EDICT(OFS_PARM0);
     const bool max = G_FLOAT(OFS_PARM1) != 0.f;
-    float* out = G_VECTOR(OFS_RETURN);
+    float*     out = G_VECTOR(OFS_RETURN);
     VectorCopy(vec3_origin, out);
 
-    const int index = static_cast<int>(ent->v.modelindex);
+    const int       index = static_cast<int>(ent->v.modelindex);
     const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    if(!model)
+    if (!model)
     {
         return;
     }
     const FieldOffsets& f = fields();
-    glm::vec3 lo, hi;
+    glm::vec3           lo, hi;
     held::modelBox(model, fieldVec(ent, f.model_scale), fieldVec(ent, f.model_scale_origin), fieldVec(ent, f.model_offset), lo, hi);
     const glm::vec3& v = max ? hi : lo;
-    out[0] = v.x;
-    out[1] = v.y;
-    out[2] = v.z;
+    out[0]             = v.x;
+    out[1]             = v.y;
+    out[2]             = v.z;
 }
 
 // The model_offset that puts the middle of an entity's drawn box (drawnbounds, with its model_scale and
@@ -233,25 +233,25 @@ void PF_drawnbounds()
 // own scale), so the drawn shift it gives is measured (it is linear in it).
 void PF_modeloffsetto()
 {
-    edict_t* ent = G_EDICT(OFS_PARM0);
-    const float* a = G_VECTOR(OFS_PARM1);
-    float* out = G_VECTOR(OFS_RETURN);
+    edict_t*     ent = G_EDICT(OFS_PARM0);
+    const float* a   = G_VECTOR(OFS_PARM1);
+    float*       out = G_VECTOR(OFS_RETURN);
     VectorCopy(vec3_origin, out);
 
-    const int index = static_cast<int>(ent->v.modelindex);
+    const int       index = static_cast<int>(ent->v.modelindex);
     const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    if(!model)
+    if (!model)
     {
         return;
     }
-    const FieldOffsets& f = fields();
-    const glm::vec3 scale = fieldVec(ent, f.model_scale), scaleOrigin = fieldVec(ent, f.model_scale_origin);
-    glm::vec3 lo0, hi0, lo1, hi1;
+    const FieldOffsets& f     = fields();
+    const glm::vec3     scale = fieldVec(ent, f.model_scale), scaleOrigin = fieldVec(ent, f.model_scale_origin);
+    glm::vec3           lo0, hi0, lo1, hi1;
     held::modelBox(model, scale, scaleOrigin, glm::vec3{0.f}, lo0, hi0);
     held::modelBox(model, scale, scaleOrigin, glm::vec3{1.f}, lo1, hi1);
-    const glm::vec3 c0 = (lo0 + hi0) * 0.5f;
+    const glm::vec3 c0      = (lo0 + hi0) * 0.5f;
     const glm::vec3 perUnit = (lo1 + hi1) * 0.5f - c0; // the drawn shift of a unit of offset, an axis
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         out[i] = ZA_MATH_FABSF(perUnit[i]) > 1e-6f ? (a[i] - c0[i]) / perUnit[i] : 0.f;
     }
@@ -261,31 +261,31 @@ void PF_modeloffsetto()
 // e) modelcentre. Dropped weapons and backpacks are drawn well off their box's middle.
 void PF_modelcentre()
 {
-    const glm::vec3 c = physics::modelCentre(G_EDICT(OFS_PARM0));
-    float* out = G_VECTOR(OFS_RETURN);
-    out[0] = c.x;
-    out[1] = c.y;
-    out[2] = c.z;
+    const glm::vec3 c   = physics::modelCentre(G_EDICT(OFS_PARM0));
+    float*          out = G_VECTOR(OFS_RETURN);
+    out[0]              = c.x;
+    out[1]              = c.y;
+    out[2]              = c.z;
 }
 
 // float(entity e, float ssgOpen) loadportof: the loading port of the gun lying about as `e` (its model's:
 // view::modelLoadPort, the super shotgun's barrels turned down `ssgOpen` degrees), as it is drawn where it lies (its
-// drawn transform, angles and origin), into its .loadportpos, .loadportaxis, .loadportface; FALSE (and them zero) if its
-// model has none (vr_reload.qc VR_Reload_PropsFrame: a gun lying about loads as a held one).
+// drawn transform, angles and origin), into its .loadportpos, .loadportaxis, .loadportface; FALSE (and them zero) if
+// its model has none (vr_reload.qc VR_Reload_PropsFrame: a gun lying about loads as a held one).
 void PF_loadportof()
 {
-    edict_t* ent = G_EDICT(OFS_PARM0);
-    const float open = G_FLOAT(OFS_PARM1);
-    const FieldOffsets& f = fields();
-    G_FLOAT(OFS_RETURN) = 0.f;
-    if(f.loadportpos < 0 || f.loadportaxis < 0 || f.loadportface < 0)
+    edict_t*            ent  = G_EDICT(OFS_PARM0);
+    const float         open = G_FLOAT(OFS_PARM1);
+    const FieldOffsets& f    = fields();
+    G_FLOAT(OFS_RETURN)      = 0.f;
+    if (f.loadportpos < 0 || f.loadportaxis < 0 || f.loadportface < 0)
     {
         return;
     }
-    const int index = static_cast<int>(ent->v.modelindex);
+    const int       index = static_cast<int>(ent->v.modelindex);
     const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    glm::vec3 at{0.f}, axis{0.f}, face{0.f};
-    if(!view::modelLoadPort(model, open, at, axis, face))
+    glm::vec3       at{0.f}, axis{0.f}, face{0.f};
+    if (!view::modelLoadPort(model, open, at, axis, face))
     {
         setFieldVec(ent, f.loadportpos, glm::vec3{0.f});
         setFieldVec(ent, f.loadportaxis, glm::vec3{0.f});
@@ -294,8 +294,9 @@ void PF_loadportof()
     }
     const glm::mat3 axes = held::axesFromAngles(ent->v.angles, false);
     const glm::vec3 origin{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
-    const glm::vec3 p = held::drawnModelPoint(ent, at);
-    const auto way = [&](const glm::vec3& d) {
+    const glm::vec3 p   = held::drawnModelPoint(ent, at);
+    const auto      way = [&](const glm::vec3& d)
+    {
         const glm::vec3 w = axes * (held::drawnModelPoint(ent, at + d) - p);
         return glm::length(w) > 1e-4f ? glm::normalize(w) : glm::vec3{0.f};
     };
@@ -311,30 +312,30 @@ void PF_loadportof()
 // shotgun's barrels with its surface, not its box).
 void PF_shapenearest()
 {
-    edict_t* ent = G_EDICT(OFS_PARM0);
-    const glm::vec3 a = progs::vecParm(OFS_PARM1);
-    const glm::vec3 b = progs::vecParm(OFS_PARM2);
-    glm::vec3 best{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
-    if(!box3d::shapeNearest(NUM_FOR_EDICT(ent), a, b, best))
+    edict_t*        ent = G_EDICT(OFS_PARM0);
+    const glm::vec3 a   = progs::vecParm(OFS_PARM1);
+    const glm::vec3 b   = progs::vecParm(OFS_PARM2);
+    glm::vec3       best{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
+    if (!box3d::shapeNearest(NUM_FOR_EDICT(ent), a, b, best))
     {
-        const glm::vec3 lo = best + geom::vec(ent->v.mins);
-        const glm::vec3 hi = best + geom::vec(ent->v.maxs);
-        float bestDist = 1e9f;
-        for(int i = 0; i <= 8; i++)
+        const glm::vec3 lo       = best + geom::vec(ent->v.mins);
+        const glm::vec3 hi       = best + geom::vec(ent->v.maxs);
+        float           bestDist = 1e9f;
+        for (int i = 0; i <= 8; i++)
         {
             const glm::vec3 p = a + (b - a) * (static_cast<float>(i) / 8.f);
             const glm::vec3 q = glm::clamp(p, lo, hi);
-            if(glm::distance(p, q) < bestDist)
+            if (glm::distance(p, q) < bestDist)
             {
                 bestDist = glm::distance(p, q);
-                best = q;
+                best     = q;
             }
         }
     }
     float* out = G_VECTOR(OFS_RETURN);
-    out[0] = best.x;
-    out[1] = best.y;
-    out[2] = best.z;
+    out[0]     = best.x;
+    out[1]     = best.y;
+    out[2]     = best.z;
 }
 
 // entity(vector org, float rad, vector dir, float mincos) findcone: findradius's chain (the same entities, in the same
@@ -344,51 +345,51 @@ void PF_shapenearest()
 // a pile of props in reach was hundreds of them through QC).
 void PF_findcone()
 {
-    const float* org = G_VECTOR(OFS_PARM0);
-    const float rad = G_FLOAT(OFS_PARM1) * G_FLOAT(OFS_PARM1);
+    const float*    org = G_VECTOR(OFS_PARM0);
+    const float     rad = G_FLOAT(OFS_PARM1) * G_FLOAT(OFS_PARM1);
     const glm::vec3 from{org[0], org[1], org[2]};
-    const float* d = G_VECTOR(OFS_PARM2);
+    const float*    d = G_VECTOR(OFS_PARM2);
     const glm::vec3 dir{d[0], d[1], d[2]};
-    const float minCos = G_FLOAT(OFS_PARM3) - 1e-4f;
-    edict_t* chain = qcvm->edicts;
-    edict_t* ent = NEXT_EDICT(qcvm->edicts);
-    for(int i = 1; i < qcvm->num_edicts; i++, ent = NEXT_EDICT(ent))
+    const float     minCos = G_FLOAT(OFS_PARM3) - 1e-4f;
+    edict_t*        chain  = qcvm->edicts;
+    edict_t*        ent    = NEXT_EDICT(qcvm->edicts);
+    for (int i = 1; i < qcvm->num_edicts; i++, ent = NEXT_EDICT(ent))
     {
-        if(ent->free || static_cast<int>(ent->v.solid) == SOLID_NOT)
+        if (ent->free || static_cast<int>(ent->v.solid) == SOLID_NOT)
         {
             continue;
         }
         // (findradius's test, in its order and precision)
-        float x = org[0] - (ent->v.origin[0] + (ent->v.mins[0] + ent->v.maxs[0]) * 0.5);
+        float x     = org[0] - (ent->v.origin[0] + (ent->v.mins[0] + ent->v.maxs[0]) * 0.5);
         float lensq = x * x;
-        if(lensq > rad)
+        if (lensq > rad)
         {
             continue;
         }
         x = org[1] - (ent->v.origin[1] + (ent->v.mins[1] + ent->v.maxs[1]) * 0.5);
         lensq += x * x;
-        if(lensq > rad)
+        if (lensq > rad)
         {
             continue;
         }
         x = org[2] - (ent->v.origin[2] + (ent->v.mins[2] + ent->v.maxs[2]) * 0.5);
         lensq += x * x;
-        if(lensq > rad)
+        if (lensq > rad)
         {
             continue;
         }
-        if(!ent->v.model || !*PR_GetString(ent->v.model))
+        if (!ent->v.model || !*PR_GetString(ent->v.model))
         {
             continue;
         }
-        const glm::vec3 to = physics::modelCentre(ent) - from;
-        const float dist = glm::length(to);
-        if(dist < 0.999f || glm::dot(to, dir) < minCos * dist)
+        const glm::vec3 to   = physics::modelCentre(ent) - from;
+        const float     dist = glm::length(to);
+        if (dist < 0.999f || glm::dot(to, dir) < minCos * dist)
         {
             continue;
         }
         ent->v.chain = EDICT_TO_PROG(chain);
-        chain = ent;
+        chain        = ent;
     }
     G_INT(OFS_RETURN) = EDICT_TO_PROG(chain);
 }
@@ -396,8 +397,11 @@ void PF_findcone()
 struct PullSearchScratch
 {
     za::Vector<glm::vec3> origins;
-    za::Vector<edict_t*> found; // the area grid's edicts near the origins
-    auto members() { return mem::list(origins, found); }
+    za::Vector<edict_t*>  found; // the area grid's edicts near the origins
+    auto                  members()
+    {
+        return mem::list(origins, found);
+    }
 };
 mem::Scratch<PullSearchScratch> pullSearch{"force-grab search"};
 
@@ -419,14 +423,23 @@ constexpr float forcegrabGridSlack = 128.f;
 // aperture, occlusion and closest-image selection remain pullImage's responsibility.
 [[nodiscard]] bool nearPullSearch(const glm::vec3& point, float range)
 {
-    if(!(range >= 0.f)) { return true; } // preserve the original comparisons for unusual QC inputs
-    if(!(point.x - point.x == 0.f && point.y - point.y == 0.f && point.z - point.z == 0.f)) { return true; } // (a NaN centre: the original comparisons decide, as before)
-    for(const glm::vec3& origin : pullSearch.origins)
+    if (!(range >= 0.f))
+    {
+        return true;
+    } // preserve the original comparisons for unusual QC inputs
+    if (!(point.x - point.x == 0.f && point.y - point.y == 0.f && point.z - point.z == 0.f))
+    {
+        return true;
+    } // (a NaN centre: the original comparisons decide, as before)
+    for (const glm::vec3& origin : pullSearch.origins)
     {
         // Account for float cancellation and the portal rotation's rounding. The
         // final original distance/cone tests still decide every candidate.
         const float margin = 1e-4f * (1.f + glm::dot(glm::abs(origin) + glm::abs(point), glm::vec3{1.f}));
-        if(glm::all(glm::lessThanEqual(glm::abs(point - origin), glm::vec3{range + margin}))) { return true; }
+        if (glm::all(glm::lessThanEqual(glm::abs(point - origin), glm::vec3{range + margin})))
+        {
+            return true;
+        }
     }
     return false;
 }
@@ -435,11 +448,17 @@ constexpr float forcegrabGridSlack = 128.f;
 // the search's origins (the hand, its images through teleporters).
 [[nodiscard]] bool inPortalCone(edict_t* ent, const glm::vec3& from, float range, const glm::vec3& aim, float minCos)
 {
-    if(ent->free || static_cast<int>(ent->v.solid) == SOLID_NOT || !ent->v.model) { return false; }
+    if (ent->free || static_cast<int>(ent->v.solid) == SOLID_NOT || !ent->v.model)
+    {
+        return false;
+    }
     const glm::vec3 centre = physics::modelCentre(ent);
-    if(!nearPullSearch(centre, range)) { return false; }
-    const glm::vec3 to = portals::pullImage(from, centre) - from;
-    const float distance = glm::length(to);
+    if (!nearPullSearch(centre, range))
+    {
+        return false;
+    }
+    const glm::vec3 to       = portals::pullImage(from, centre) - from;
+    const float     distance = glm::length(to);
     return !(distance < 0.999f || distance > range || glm::dot(to, aim) < minCos * distance);
 }
 
@@ -451,12 +470,12 @@ void gatherPortalConeCandidates(float range)
     za::Vector<edict_t*>& found = pullSearch.found;
     found.clear();
     const int space = qcvm->num_edicts;
-    for(const glm::vec3& origin : pullSearch.origins)
+    for (const glm::vec3& origin : pullSearch.origins)
     {
-        const float margin = 1e-4f * (1.f + 2.f * glm::dot(glm::abs(origin), glm::vec3{1.f})) + 1.f;
-        const float reach = range + margin + forcegrabGridSlack;
-        const float lo[3] = {origin.x - reach, origin.y - reach, origin.z - reach};
-        const float hi[3] = {origin.x + reach, origin.y + reach, origin.z + reach};
+        const float     margin = 1e-4f * (1.f + 2.f * glm::dot(glm::abs(origin), glm::vec3{1.f})) + 1.f;
+        const float     reach  = range + margin + forcegrabGridSlack;
+        const float     lo[3]  = {origin.x - reach, origin.y - reach, origin.z - reach};
+        const float     hi[3]  = {origin.x + reach, origin.y + reach, origin.z + reach};
         const za::SizeT before = found.size();
         found.resize(before + static_cast<za::SizeT>(space));
         int count = 0;
@@ -469,12 +488,12 @@ void gatherPortalConeCandidates(float range)
 
 void PF_findportalcone()
 {
-    const float* p = G_VECTOR(OFS_PARM0);
+    const float*    p = G_VECTOR(OFS_PARM0);
     const glm::vec3 from{p[0], p[1], p[2]};
-    const float range = G_FLOAT(OFS_PARM1);
-    const float* d = G_VECTOR(OFS_PARM2);
+    const float     range = G_FLOAT(OFS_PARM1);
+    const float*    d     = G_VECTOR(OFS_PARM2);
     const glm::vec3 aim{d[0], d[1], d[2]};
-    const float minCos = G_FLOAT(OFS_PARM3) - 1e-4f;
+    const float     minCos = G_FLOAT(OFS_PARM3) - 1e-4f;
     portals::pullSearchOrigins(from, pullSearch.origins, range);
     edict_t* chain = qcvm->edicts;
     // (A range that isn't a number or is below 0: nearPullSearch lets everything through; the walk, as before.)
@@ -482,57 +501,75 @@ void PF_findportalcone()
     // in 14,186 searches (PERF_DECISIONS.md 11); vr_prop_query_verify still compares it with the full scan.
     const bool grid = range >= 0.f && range < 1e6f;
     forcegrabGridStats.searches++;
-    if(grid)
+    if (grid)
     {
         gatherPortalConeCandidates(range);
-        for(edict_t* ent : pullSearch.found)
+        for (edict_t* ent : pullSearch.found)
         {
             forcegrabGridStats.tested++;
-            if(ent == qcvm->edicts || !inPortalCone(ent, from, range, aim, minCos)) { continue; }
+            if (ent == qcvm->edicts || !inPortalCone(ent, from, range, aim, minCos))
+            {
+                continue;
+            }
             ent->v.chain = EDICT_TO_PROG(chain);
-            chain = ent;
+            chain        = ent;
         }
     }
     else
     {
         edict_t* ent = NEXT_EDICT(qcvm->edicts);
-        for(int i = 1; i < qcvm->num_edicts; ++i, ent = NEXT_EDICT(ent))
+        for (int i = 1; i < qcvm->num_edicts; ++i, ent = NEXT_EDICT(ent))
         {
             forcegrabGridStats.walked++;
-            if(!inPortalCone(ent, from, range, aim, minCos)) { continue; }
+            if (!inPortalCone(ent, from, range, aim, minCos))
+            {
+                continue;
+            }
             ent->v.chain = EDICT_TO_PROG(chain);
-            chain = ent;
+            chain        = ent;
         }
     }
-    if(vr_prop_query_verify.value)
+    if (vr_prop_query_verify.value)
     {
         // Re-run the original full scan without the broad phase. Compare the exact
         // chain (including order), without writing chain fields or calling QC.
         edict_t* expected = qcvm->edicts;
-        edict_t* ent = NEXT_EDICT(qcvm->edicts);
-        for(int i = 1; i < qcvm->num_edicts; ++i, ent = NEXT_EDICT(ent))
+        edict_t* ent      = NEXT_EDICT(qcvm->edicts);
+        for (int i = 1; i < qcvm->num_edicts; ++i, ent = NEXT_EDICT(ent))
         {
-            if(ent->free || static_cast<int>(ent->v.solid) == SOLID_NOT || !ent->v.model) { continue; }
-            const glm::vec3 to = portals::pullImage(from, physics::modelCentre(ent)) - from;
-            const float distance = glm::length(to);
-            if(distance < 0.999f || distance > range || glm::dot(to, aim) < minCos * distance) { continue; }
-            if(ent->v.chain != EDICT_TO_PROG(expected)) { Sys_Error("force-grab broad phase changed chain at %d", i); }
+            if (ent->free || static_cast<int>(ent->v.solid) == SOLID_NOT || !ent->v.model)
+            {
+                continue;
+            }
+            const glm::vec3 to       = portals::pullImage(from, physics::modelCentre(ent)) - from;
+            const float     distance = glm::length(to);
+            if (distance < 0.999f || distance > range || glm::dot(to, aim) < minCos * distance)
+            {
+                continue;
+            }
+            if (ent->v.chain != EDICT_TO_PROG(expected))
+            {
+                Sys_Error("force-grab broad phase changed chain at %d", i);
+            }
             expected = ent;
         }
-        if(chain != expected) { Sys_Error("force-grab broad phase changed chain head"); }
+        if (chain != expected)
+        {
+            Sys_Error("force-grab broad phase changed chain head");
+        }
     }
     G_INT(OFS_RETURN) = EDICT_TO_PROG(chain);
 }
 
 void PF_portal_pullimage()
 {
-    const float* a = G_VECTOR(OFS_PARM0), *b = G_VECTOR(OFS_PARM1);
+    const float *   a = G_VECTOR(OFS_PARM0), *b = G_VECTOR(OFS_PARM1);
     const glm::vec3 result = portals::pullImage({a[0], a[1], a[2]}, {b[0], b[1], b[2]});
     progs::returnVec(result);
 }
 
 extern "C" void VR_PortalPullTarget(edict_t* ent, const float hand[3], int begin, float out[3]);
-void PF_portal_pulltarget()
+void            PF_portal_pulltarget()
 {
     VR_PortalPullTarget(G_EDICT(OFS_PARM0), G_VECTOR(OFS_PARM1), G_FLOAT(OFS_PARM2) != 0.f, G_VECTOR(OFS_RETURN));
 }
@@ -541,45 +578,48 @@ void PF_portal_pulltarget()
 // origin (weapons::heldAtOrigin: it arrives in the hand as it is held), anything else by its drawn middle.
 void PF_forcegrabpoint()
 {
-    edict_t* e = G_EDICT(OFS_PARM0);
-    const int index = static_cast<int>(e->v.modelindex);
+    edict_t*        e     = G_EDICT(OFS_PARM0);
+    const int       index = static_cast<int>(e->v.modelindex);
     const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    const glm::vec3 c = weapons::heldAtOrigin(model) ? geom::vec(e->v.origin)
-                                                    : physics::modelCentre(e);
-    float* out = G_VECTOR(OFS_RETURN);
-    out[0] = c.x;
-    out[1] = c.y;
-    out[2] = c.z;
+    const glm::vec3 c     = weapons::heldAtOrigin(model) ? geom::vec(e->v.origin) : physics::modelCentre(e);
+    float*          out   = G_VECTOR(OFS_RETURN);
+    out[0]                = c.x;
+    out[1]                = c.y;
+    out[2]                = c.z;
 }
 
 // void(vector v1, vector mins, vector maxs, vector v2, float nomonsters, entity forent) tracebox:
 // traceline with a box (the engine's own collision, hulls and all); sets the trace_ globals.
 void PF_tracebox()
 {
-    PFC_tracebox(G_VECTOR(OFS_PARM0), G_VECTOR(OFS_PARM1), G_VECTOR(OFS_PARM2), G_VECTOR(OFS_PARM3), G_FLOAT(OFS_PARM4),
-        G_INT(OFS_PARM5));
+    PFC_tracebox(G_VECTOR(OFS_PARM0),
+                 G_VECTOR(OFS_PARM1),
+                 G_VECTOR(OFS_PARM2),
+                 G_VECTOR(OFS_PARM3),
+                 G_FLOAT(OFS_PARM4),
+                 G_INT(OFS_PARM5));
 }
 
 // ----------------------------------------------------------------------------
 // Cvar handles: QC resolves cvar names once per map, then reads them by index.
 
 za::Vector<const cvar_t*> cvarHandles; // (a tuning constant's: its stand-in, tunableFind)
-za::Vector<int> cvarPrefs;             // each handle's per-player preference (clientprefs::indexOf), or -1
-za::Vector<const float*> cvarFast;     // seat-shared: vr_qc_cvar_fast's storage (as cvarHandles)
+za::Vector<int>           cvarPrefs;   // each handle's per-player preference (clientprefs::indexOf), or -1
+za::Vector<const float*>  cvarFast;    // seat-shared: vr_qc_cvar_fast's storage (as cvarHandles)
 
 void cvarHandlesClear()
 {
     cvarHandles.clear();
     cvarPrefs.clear();
     cvarFast.clear();
-    vr_qc_cvar_fast = nullptr;
+    vr_qc_cvar_fast  = nullptr;
     vr_qc_cvar_count = 0;
 }
 
 [[nodiscard]] const cvar_t* cvarFromHandle(float handle)
 {
     const int i = static_cast<int>(handle);
-    if(i < 0 || i >= static_cast<int>(cvarHandles.size()))
+    if (i < 0 || i >= static_cast<int>(cvarHandles.size()))
     {
         Con_DPrintf("VR: invalid cvar handle %d\n", i);
         return nullptr;
@@ -588,18 +628,18 @@ void cvarHandlesClear()
     return cvarHandles[i];
 }
 
-// The client's own cvars the QC reads, which a dedicated server (no renderer, no view) never registers: registered there
-// at their defaults when the QC asks for them, so that its QC reads Quake's defaults (and its tests do not count them as
-// unknown names: MP B11 part 2). Elsewhere: none.
+// The client's own cvars the QC reads, which a dedicated server (no renderer, no view) never registers: registered
+// there at their defaults when the QC asks for them, so that its QC reads Quake's defaults (and its tests do not count
+// them as unknown names: MP B11 part 2). Elsewhere: none.
 [[nodiscard]] const cvar_t* dedicatedClientCvar(const char* name)
 {
-    if(cls.state != ca_dedicated)
+    if (cls.state != ca_dedicated)
     {
         return nullptr;
     }
-    for(cvar_t* v : {&r_wateralpha, &v_iyaw_level, &v_iroll_level, &v_ipitch_level})
+    for (cvar_t* v : {&r_wateralpha, &v_iyaw_level, &v_iroll_level, &v_ipitch_level})
     {
-        if(q_strcasecmp(v->name, name) == 0)
+        if (q_strcasecmp(v->name, name) == 0)
         {
             Cvar_RegisterVariable(v);
             return v;
@@ -610,17 +650,17 @@ void cvarHandlesClear()
 
 void PF_cvar_hmake()
 {
-    const char* name = G_STRING(OFS_PARM0);
-    const cvar_t* var = Cvar_FindVar(name);
-    if(!var)
+    const char*   name = G_STRING(OFS_PARM0);
+    const cvar_t* var  = Cvar_FindVar(name);
+    if (!var)
     {
         var = tunableFind(name); // a tuning constant (vr_tunables.inc)
     }
-    if(!var)
+    if (!var)
     {
         var = dedicatedClientCvar(name);
     }
-    if(!var)
+    if (!var)
     {
         Con_Printf("VR: cvar_hmake: unknown cvar \"%s\"\n", name);
         G_FLOAT(OFS_RETURN) = -1.f;
@@ -631,8 +671,8 @@ void PF_cvar_hmake()
     const int pref = clientprefs::indexOf(var);
     cvarPrefs.pushBack(pref);
     cvarFast.pushBack(pref >= 0 ? nullptr : &var->value);
-    vr_qc_cvar_fast = cvarFast.data();
-    vr_qc_cvar_count = static_cast<int>(cvarFast.size());
+    vr_qc_cvar_fast     = cvarFast.data();
+    vr_qc_cvar_count    = static_cast<int>(cvarFast.size());
     G_FLOAT(OFS_RETURN) = static_cast<float>(cvarHandles.size() - 1);
 }
 
@@ -641,9 +681,9 @@ void PF_cvar_hmake()
 // another's; single player: always the game's own, no slot has any).
 float cvarHGet(float h)
 {
-    const int i = static_cast<int>(h);
+    const int     i   = static_cast<int>(h);
     const cvar_t* var = cvarFromHandle(h);
-    if(var && cvarPrefs[i] >= 0)
+    if (var && cvarPrefs[i] >= 0)
         return clientprefs::forQc(cvarPrefs[i], var);
     return var ? var->value : 0.f;
 }
@@ -657,8 +697,8 @@ void PF_cvar_hget()
 // cvar_hget.
 void PF_clientpref()
 {
-    const int i = static_cast<int>(G_FLOAT(OFS_PARM1));
-    const cvar_t* var = cvarFromHandle(G_FLOAT(OFS_PARM1));
+    const int     i     = static_cast<int>(G_FLOAT(OFS_PARM1));
+    const cvar_t* var   = cvarFromHandle(G_FLOAT(OFS_PARM1));
     G_FLOAT(OFS_RETURN) = var ? clientprefs::value(cvarPrefs[i], var, G_EDICT(OFS_PARM0)) : 0.f;
 }
 
@@ -693,14 +733,15 @@ void PF_worldtext_hsettext()
 
 void PF_worldtext_hgettext()
 {
-    G_INT(OFS_RETURN) = PR_SetEngineString(worldtext::serverTextList()[static_cast<za::SizeT>(worldTextHandle())].text.cStr());
+    G_INT(OFS_RETURN) = PR_SetEngineString(
+        worldtext::serverTextList()[static_cast<za::SizeT>(worldTextHandle())].text.cStr());
 }
 
-// string functionname(float i): the name of the progs' function i ("" past the last): the run mutators' check that every
-// monster spawn function is classified (QC vr_monster_kinds.qc VR_MonsterKinds_Unclassified).
+// string functionname(float i): the name of the progs' function i ("" past the last): the run mutators' check that
+// every monster spawn function is classified (QC vr_monster_kinds.qc VR_MonsterKinds_Unclassified).
 void PF_functionname()
 {
-    const int i = static_cast<int>(G_FLOAT(OFS_PARM0));
+    const int i       = static_cast<int>(G_FLOAT(OFS_PARM0));
     G_INT(OFS_RETURN) = (i > 0 && i < qcvm->progs->numfunctions) ? qcvm->functions[i].s_name : 0;
 }
 
@@ -709,7 +750,7 @@ void PF_functionname()
 void PF_callspawn()
 {
     dfunction_t* const fn = VR_ED_FindFunction(G_STRING(OFS_PARM0));
-    if(!fn || fn->numparms != 0)
+    if (!fn || fn->numparms != 0)
     {
         G_FLOAT(OFS_RETURN) = 0.f;
         return;
@@ -721,8 +762,12 @@ void PF_callspawn()
 // float panelboard_read(string text, float x, float y, float w, float h, float what): gadget::panelBoardRead (the tests').
 void PF_panelboard_read()
 {
-    G_FLOAT(OFS_RETURN) = gadget::panelBoardRead(G_STRING(OFS_PARM0), G_FLOAT(OFS_PARM1), G_FLOAT(OFS_PARM2), G_FLOAT(OFS_PARM3),
-        G_FLOAT(OFS_PARM4), static_cast<int>(G_FLOAT(OFS_PARM5)));
+    G_FLOAT(OFS_RETURN) = gadget::panelBoardRead(G_STRING(OFS_PARM0),
+                                                 G_FLOAT(OFS_PARM1),
+                                                 G_FLOAT(OFS_PARM2),
+                                                 G_FLOAT(OFS_PARM3),
+                                                 G_FLOAT(OFS_PARM4),
+                                                 static_cast<int>(G_FLOAT(OFS_PARM5)));
 }
 
 void PF_worldtext_hsetpos()
@@ -739,10 +784,10 @@ void PF_portal_handles()
     G_FLOAT(OFS_RETURN) = VR_PortalHandles(G_EDICT(OFS_PARM0), G_EDICT(OFS_PARM1));
 }
 
-extern "C" float VR_PortalCrossings(void);                    // vr_portals.cpp
-extern "C" void VR_PortalEntry(int i, float out[3]);
-extern "C" void VR_PortalExit(int i, float out[3]);
-extern "C" void VR_PortalTurn(const float v[3], float out[3]);
+extern "C" float VR_PortalCrossings(void); // vr_portals.cpp
+extern "C" void  VR_PortalEntry(int i, float out[3]);
+extern "C" void  VR_PortalExit(int i, float out[3]);
+extern "C" void  VR_PortalTurn(const float v[3], float out[3]);
 extern "C" float VR_PortalFromImage(void);
 
 // float() portal_crossings: how many teleporters the last MOVE_PORTALS traceline went through (0 none).
@@ -782,8 +827,7 @@ void PF_worldtext_hsetangles()
 
 void PF_worldtext_hsethalign()
 {
-    worldtext::serverSetHAlign(
-        worldTextHandle(), static_cast<worldtext::HAlign>(static_cast<int>(G_FLOAT(OFS_PARM1))));
+    worldtext::serverSetHAlign(worldTextHandle(), static_cast<worldtext::HAlign>(static_cast<int>(G_FLOAT(OFS_PARM1))));
 }
 
 void PF_worldtext_hsetscale()
@@ -795,10 +839,9 @@ void PF_worldtext_hsetscale()
 // whoever looks (a damage number), shown to every client.
 void PF_floattext()
 {
-    const float* org = G_VECTOR(OFS_PARM0);
+    const float* org   = G_VECTOR(OFS_PARM0);
     const float* color = G_VECTOR(OFS_PARM2);
-    worldtext::serverFloatText({org[0], org[1], org[2]}, G_STRING(OFS_PARM1), {color[0], color[1], color[2]},
-        G_FLOAT(OFS_PARM3));
+    worldtext::serverFloatText({org[0], org[1], org[2]}, G_STRING(OFS_PARM1), {color[0], color[1], color[2]}, G_FLOAT(OFS_PARM3));
 }
 
 // ----------------------------------------------------------------------------
@@ -833,7 +876,7 @@ void PF_vr_tip_setpos()
 // fixed point in the map (the client is told -1).
 void PF_vr_tip_setentity()
 {
-    edict_t* ed = G_EDICT(OFS_PARM1);
+    edict_t*  ed  = G_EDICT(OFS_PARM1);
     const int num = NUM_FOR_EDICT(ed);
     tips::serverSetEntity(tipHandle(), num > 0 ? num : -1, PR_GetString(ed->v.classname));
 }
@@ -869,19 +912,19 @@ void PF_fileexists()
     G_FLOAT(OFS_RETURN) = COM_FileExists(G_STRING(OFS_PARM0), nullptr) ? 1.f : 0.f;
 }
 
-// vector(entity p) avatarbody: player p's avatar body as his dead body takes it (QC vr_deathdoll.qc; avatardoll): x his build
-// (0..3: progs/vrdoll_lean, vrdoll, vrdoll_brawny, vrdoll_fem), y its size (model units -> world units), z 1; '-1 0 0' none
-// (not a player, vr_mp_body 0, his body mode none: id's ranger). mpavatar::serverBody.
+// vector(entity p) avatarbody: player p's avatar body as his dead body takes it (QC vr_deathdoll.qc; avatardoll): x his
+// build (0..3: progs/vrdoll_lean, vrdoll, vrdoll_brawny, vrdoll_fem), y its size (model units -> world units), z 1; '-1
+// 0 0' none (not a player, vr_mp_body 0, his body mode none: id's ranger). mpavatar::serverBody.
 void PF_avatarbody()
 {
-    const int num = NUM_FOR_EDICT(G_EDICT(OFS_PARM0));
-    float* out = G_VECTOR(OFS_RETURN);
-    int build = 0;
-    float scale = 1.f;
-    const bool has = num >= 1 && num <= svs.maxclients && mpavatar::serverBody(num - 1, build, scale);
-    out[0] = has ? static_cast<float>(build) : -1.f;
-    out[1] = has ? scale : 0.f;
-    out[2] = has ? 1.f : 0.f;
+    const int  num   = NUM_FOR_EDICT(G_EDICT(OFS_PARM0));
+    float*     out   = G_VECTOR(OFS_RETURN);
+    int        build = 0;
+    float      scale = 1.f;
+    const bool has   = num >= 1 && num <= svs.maxclients && mpavatar::serverBody(num - 1, build, scale);
+    out[0]           = has ? static_cast<float>(build) : -1.f;
+    out[1]           = has ? scale : 0.f;
+    out[2]           = has ? 1.f : 0.f;
 }
 
 // float(string folder, float track) campaignmusic: a campaign's own CD track's number for target_vr_music
@@ -889,7 +932,7 @@ void PF_avatarbody()
 // it (no such campaign or track, no music file in its folders or the owned installs, external music off).
 void PF_campaignmusic()
 {
-    const int track = VR_MusicCampaignTrack(G_STRING(OFS_PARM0), static_cast<int>(G_FLOAT(OFS_PARM1)));
+    const int track     = VR_MusicCampaignTrack(G_STRING(OFS_PARM0), static_cast<int>(G_FLOAT(OFS_PARM1)));
     G_FLOAT(OFS_RETURN) = track && BGM_TrackAvailable(track) ? static_cast<float>(track) : 0.f;
 }
 
@@ -906,12 +949,12 @@ void PF_highlighting()
 // the kind's own; `since` the game time it began (0: now).
 void PF_highlight()
 {
-    if(!highlights::active())
+    if (!highlights::active())
     {
         return;
     }
     const edict_t* subject = G_EDICT(OFS_PARM2);
-    const char* name = subject != qcvm->edicts && !subject->free ? PR_GetString(subject->v.classname) : "";
+    const char*    name    = subject != qcvm->edicts && !subject->free ? PR_GetString(subject->v.classname) : "";
     highlights::event(G_STRING(OFS_PARM0), G_FLOAT(OFS_PARM1), name, G_STRING(OFS_PARM3), G_FLOAT(OFS_PARM4));
 }
 
@@ -925,35 +968,40 @@ void PF_highlight()
     enum
     {
         MSG_BROADCAST = 0,
-        MSG_ONE = 1,
-        MSG_ALL = 2,
-        MSG_INIT = 3
+        MSG_ONE       = 1,
+        MSG_ALL       = 2,
+        MSG_INIT      = 3
     };
 
-    switch(static_cast<int>(G_FLOAT(OFS_PARM0)))
+    switch (static_cast<int>(G_FLOAT(OFS_PARM0)))
     {
-        case MSG_BROADCAST: return VR_BroadcastDest(len); // sv.datagram, or nowhere when full (vr_server.cpp)
+        case MSG_BROADCAST:
+            return VR_BroadcastDest(len); // sv.datagram, or nowhere when full (vr_server.cpp)
         case MSG_ONE:
         {
-            edict_t* ent = PROG_TO_EDICT(pr_global_struct->msg_entity);
+            edict_t*  ent    = PROG_TO_EDICT(pr_global_struct->msg_entity);
             const int entnum = NUM_FOR_EDICT(ent);
-            if(entnum < 1 || entnum > svs.maxclients)
+            if (entnum < 1 || entnum > svs.maxclients)
             {
                 PR_RunError("WriteDest: not a client");
             }
             return &svs.clients[entnum - 1].message;
         }
-        case MSG_ALL: return &sv.reliable_datagram;
-        case MSG_INIT: return sv.signon;
-        default: PR_RunError("WriteDest: bad destination"); return nullptr;
+        case MSG_ALL:
+            return &sv.reliable_datagram;
+        case MSG_INIT:
+            return sv.signon;
+        default:
+            PR_RunError("WriteDest: bad destination");
+            return nullptr;
     }
 }
 
 void PF_WriteVec3()
 {
-    sizebuf_t* dest = writeDest(12);
-    const float* v = G_VECTOR(OFS_PARM1);
-    for(int i = 0; i < 3; i++)
+    sizebuf_t*   dest = writeDest(12);
+    const float* v    = G_VECTOR(OFS_PARM1);
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteCoord(dest, v[i], sv.protocolflags);
     }
@@ -987,7 +1035,7 @@ void PF_localcmdfirst()
 struct VrBuiltin
 {
     const char* name;
-    builtin_t func;
+    builtin_t   func;
 };
 
 constexpr VrBuiltin vrBuiltins[] = {
@@ -1262,7 +1310,7 @@ constexpr VrBuiltin vrBuiltins[] = {
 };
 
 static_assert(firstVrBuiltin + za::getArraySize(vrBuiltins) < MAX_BUILTINS - 200,
-    "VR builtins must not overlap Ironwail's downward-allocated builtins");
+              "VR builtins must not overlap Ironwail's downward-allocated builtins");
 
 } // namespace
 
@@ -1281,26 +1329,31 @@ void forcegrabGridStats_f()
 {
     ForcegrabGridStats& s = forcegrabGridStats;
     Con_Printf("vr_forcegrab_grid: %lld searches, %.1f edicts tested a search by the grid, %.1f by the walk\n",
-        s.searches, s.searches ? static_cast<double>(s.tested) / static_cast<double>(s.searches) : 0.0,
-        s.searches ? static_cast<double>(s.walked) / static_cast<double>(s.searches) : 0.0);
+               s.searches,
+               s.searches ? static_cast<double>(s.tested) / static_cast<double>(s.searches) : 0.0,
+               s.searches ? static_cast<double>(s.walked) / static_cast<double>(s.searches) : 0.0);
     s = ForcegrabGridStats{};
 }
 
 void propQueriesTest_f()
 {
-    if(!sv.active) { Con_Printf("vr_prop_query_test: enter a map first\n"); return; }
+    if (!sv.active)
+    {
+        Con_Printf("vr_prop_query_test: enter a map first\n");
+        return;
+    }
     qcvm_t* oldVm = nullptr;
     PR_PushQCVM(&sv.qcvm, &oldVm);
-    const float verify = vr_prop_query_verify.value;
+    const float verify         = vr_prop_query_verify.value;
     vr_prop_query_verify.value = 1.f;
     physics::testModelQueries();
     float saved[OFS_PARM3 + 3 - OFS_PARM0];
     ZA_MEMCPY(saved, qcvm->globals + OFS_PARM0, sizeof(saved));
     const glm::vec3 player = geom::vec(progs::playerEdict()->v.origin);
-    for(int k = 0; k < 96; k++)
+    for (int k = 0; k < 96; k++)
     {
         const glm::vec3 from = player + glm::vec3{float((k % 8 - 4) * 32), float((k / 8 - 6) * 32), float(k % 3 * 16)};
-        const glm::vec3 aim = glm::normalize(glm::vec3{float(k % 3 - 1), float(k % 5 - 2), .5f});
+        const glm::vec3 aim  = glm::normalize(glm::vec3{float(k % 3 - 1), float(k % 5 - 2), .5f});
         progs::setVecParm(OFS_PARM0, from);
         progs::setVecParm(OFS_PARM2, aim);
         G_FLOAT(OFS_PARM1) = k % 4 == 0 ? 0.f : k % 4 == 1 ? 1.f : k % 4 == 2 ? 200.f : 4096.f;
@@ -1316,20 +1369,20 @@ void propQueriesTest_f()
 void bindBuiltins()
 {
     int number = firstVrBuiltin;
-    for(const VrBuiltin& b : vrBuiltins)
+    for (const VrBuiltin& b : vrBuiltins)
     {
-        if(qcvm->builtins[number] != qcvm->builtins[0])
+        if (qcvm->builtins[number] != qcvm->builtins[0])
         {
             Sys_Error("VR builtin #%d (%s) collides with an engine builtin", number, b.name);
         }
 
-        qcvm->builtins[number] = b.func;
+        qcvm->builtins[number]    = b.func;
         qcvm->builtin_ext[number] = STD_QC;
 
-        if(const func_t f = findFunction(b.name))
+        if (const func_t f = findFunction(b.name))
         {
             dfunction_t& fn = qcvm->functions[f];
-            if(fn.first_statement == 0)
+            if (fn.first_statement == 0)
             {
                 fn.first_statement = -number;
             }
@@ -1341,32 +1394,32 @@ void bindBuiltins()
 
 void onEdictFree(edict_t* ed)
 {
-    // An entity removed: what the server keeps by its number is forgotten (physics::forgetEntity), and for a wounded one
-    // the clients free its mask, else the next entity put in its slot (edicts are reused), with the same model (a
+    // An entity removed: what the server keeps by its number is forgotten (physics::forgetEntity), and for a wounded
+    // one the clients free its mask, else the next entity put in its slot (edicts are reused), with the same model (a
     // monster from the same spawner, a gib), would show its wounds. Reliable: once, at its end.
-    if(qcvm != &sv.qcvm || !sv.active)
+    if (qcvm != &sv.qcvm || !sv.active)
     {
         return;
     }
     // Checked: ED_Free runs for any edict, one a saved game's parse frees among them.
     const int num = NUM_FOR_EDICT_CHECKED(ed);
-    if(num > 0)
+    if (num > 0)
     {
         physics::forgetEntity(num);
         ropesim::forget(num);
-        climbrope::forget(num); // (a climbable rope: the clients told it is gone)
-        box3d::toolForget(num); // (the toolgun's pins and joints on it)
-        toolgun::forget(num);   // (and what its tools hold)
-        permanent::forget(num); // (no longer a permanent entity: its number is another's next)
+        climbrope::forget(num);   // (a climbable rope: the clients told it is gone)
+        box3d::toolForget(num);   // (the toolgun's pins and joints on it)
+        toolgun::forget(num);     // (and what its tools hold)
+        permanent::forget(num);   // (no longer a permanent entity: its number is another's next)
         brushes::edictFreed(num); // (a box made in the game: its brush goes with it)
         ladders::edictFreed(num); // (a ladder: its rails and rungs go with it)
     }
-    if(num <= 0 || num >= static_cast<int>(woundsSent.size()) || !woundsSent[static_cast<za::SizeT>(num)])
+    if (num <= 0 || num >= static_cast<int>(woundsSent.size()) || !woundsSent[static_cast<za::SizeT>(num)])
     {
         return;
     }
     woundsSent[static_cast<za::SizeT>(num)] = 0;
-    if(sv.reliable_datagram.cursize + 4 > sv.reliable_datagram.maxsize)
+    if (sv.reliable_datagram.cursize + 4 > sv.reliable_datagram.maxsize)
     {
         return;
     }
@@ -1417,16 +1470,16 @@ void PFC_tracebox(const float* a, const float* mn, const float* mx, const float*
     VectorCopy(b, v2);
     const trace_t trace = SV_Move(v1, mins, maxs, v2, static_cast<int>(nomonsters), PROG_TO_EDICT(entofs));
 
-    pr_global_struct->trace_allsolid = trace.allsolid;
+    pr_global_struct->trace_allsolid   = trace.allsolid;
     pr_global_struct->trace_startsolid = trace.startsolid;
-    pr_global_struct->trace_fraction = trace.fraction;
-    pr_global_struct->trace_inwater = trace.inwater;
-    pr_global_struct->trace_inopen = trace.inopen;
+    pr_global_struct->trace_fraction   = trace.fraction;
+    pr_global_struct->trace_inwater    = trace.inwater;
+    pr_global_struct->trace_inopen     = trace.inopen;
     VectorCopy(trace.endpos, pr_global_struct->trace_endpos);
     VectorCopy(trace.plane.normal, pr_global_struct->trace_plane_normal);
     pr_global_struct->trace_plane_dist = trace.plane.dist;
-    edict_t* hit = trace.ent ? trace.ent : qcvm->edicts;
-    pr_global_struct->trace_ent = EDICT_TO_PROG(hit);
+    edict_t* hit                       = trace.ent ? trace.ent : qcvm->edicts;
+    pr_global_struct->trace_ent        = EDICT_TO_PROG(hit);
 }
 
 // isragdoll(e): 1 while e is a ragdoll.

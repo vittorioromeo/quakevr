@@ -1,8 +1,8 @@
 #pragma once
 
 // vr_relight_vis.hpp -- see-through liquids for id's maps in the in-game relight (Graphics > Relighting, See-Through
-// Liquids; vr_relight_seethrough): VisPatch's water-vised visibility put into the relit map, as Misc/quakevr/vis_maps.py
-// does for relight_maps.py (a port of its read_vis_file, leaf_shape and vispatch).
+// Liquids; vr_relight_seethrough): VisPatch's water-vised visibility put into the relit map, as
+// Misc/quakevr/vis_maps.py does for relight_maps.py (a port of its read_vis_file, leaf_shape and vispatch).
 //
 // Quake's 1996 maps were vised with liquids as walls: from above the water nothing below it is in the potentially
 // visible set, so engines keep their water opaque (Ironwail's Mod_CheckWaterVis). VisPatch's data files hold a
@@ -24,7 +24,7 @@ struct Patch
 {
     za::Vector<unsigned char> visibility;
     za::Vector<unsigned char> leafs;
-    za::String file; // the data file it came from
+    za::String                file; // the data file it came from
 };
 
 // The folder holding `game`'s data file (<dir>/<game>.vis or <dir>/<game>/vispatch.dat), looked for in:

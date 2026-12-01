@@ -27,39 +27,65 @@ void weightDirections(hands::State& s, float turnYaw);
 // rather than the least way out: the hand's place in the view is the pose's, and a slide along a wall takes it off it.
 // `margin` (units; flatscreen play's vr_flat_wall_margin): a wall (not a floor or a ceiling) must also be this far off
 // each point, the hand's own included, so the weapon and the hand on it stop short of the wall, not on it (0: as above).
-[[nodiscard]] float gunBack(int hand, const glm::vec3& from, const glm::vec3& pos, const glm::vec3& rot, const glm::vec3& muzzle,
-    const glm::vec3& way, float most, float margin);
+[[nodiscard]] float gunBack(
+    int              hand,
+    const glm::vec3& from,
+    const glm::vec3& pos,
+    const glm::vec3& rot,
+    const glm::vec3& muzzle,
+    const glm::vec3& way,
+    float            most,
+    float            margin);
 
 // The same weapon's points, as they stand: how deep the deepest is past the first wall on the line from `from` to it (0:
 // all clear; floors and ceilings not counted). Flatscreen play's muzzle tilt at a wall (vr_flatsight.cpp, pushBack) tries
 // its angles with it. A point counts `margin` deeper (`handMargin` for the hand's own point), so one that short of a wall
 // counts as in it. `normal` (if given): the deepest point's wall's normal, out of it (left as it was when all is clear).
-[[nodiscard]] float gunDepth(int hand, const glm::vec3& from, const glm::vec3& pos, const glm::vec3& rot, const glm::vec3& muzzle,
-    float margin, float handMargin, glm::vec3* normal = nullptr);
+[[nodiscard]] float gunDepth(
+    int              hand,
+    const glm::vec3& from,
+    const glm::vec3& pos,
+    const glm::vec3& rot,
+    const glm::vec3& muzzle,
+    float            margin,
+    float            handMargin,
+    glm::vec3*       normal = nullptr);
 
 // The same weapon's points against floors only (a surface whose normal's up is more than gunDepth's wall limit): how deep
 // the deepest is under the first floor on the line from `from` to it, counted `margin` deeper (0: all `margin` or more
 // over it). Flatscreen play lying down: the gun laid flush on the floor (vr_flatsight.cpp, vr_flat_prone_floor).
 // `deepest` (if given): that point off the hand (world axes; the hand itself is 0, the muzzle `muzzle`), for the status.
-[[nodiscard]] float gunFloorDepth(int hand, const glm::vec3& from, const glm::vec3& pos, const glm::vec3& rot,
-    const glm::vec3& muzzle, float margin, glm::vec3* deepest = nullptr);
+[[nodiscard]] float gunFloorDepth(
+    int              hand,
+    const glm::vec3& from,
+    const glm::vec3& pos,
+    const glm::vec3& rot,
+    const glm::vec3& muzzle,
+    float            margin,
+    glm::vec3*       deepest = nullptr);
 
 // The same weapon's points: the nearest's distance from `eye` (units), and (with `s`) the deepest one's depth in his torso
 // (`torsoDepth`, units, 0 out; flatplay::torsoGap). No traces.
-[[nodiscard]] float gunNearest(int hand, const glm::vec3& eye, const glm::vec3& pos, const glm::vec3& rot, const glm::vec3& muzzle,
-    const hands::State* s = nullptr, float* torsoDepth = nullptr);
+[[nodiscard]] float gunNearest(
+    int                 hand,
+    const glm::vec3&    eye,
+    const glm::vec3&    pos,
+    const glm::vec3&    rot,
+    const glm::vec3&    muzzle,
+    const hands::State* s          = nullptr,
+    float*              torsoDepth = nullptr);
 
 // One point (an empty hand), the same way: how deep it is past the first wall on the line from `from` to it, counted
 // `margin` deeper (0: clear; floors and ceilings not counted). Flatscreen play's free hand at a wall (vr_flatsight.cpp).
 [[nodiscard]] float pointWallDepth(const glm::vec3& from, const glm::vec3& point, float margin);
 
-// And past the first surface of any kind, floors and ceilings too (each `margin` deeper): a flat punch or shove stopping
-// on the floor as on a wall (his words 2026-11-28: crouched, aiming down, the fists went through the floor; vr_flatplay.cpp
-// handOffWall).
+// And past the first surface of any kind, floors and ceilings too (each `margin` deeper): a flat punch or shove
+// stopping on the floor as on a wall (his words 2026-11-28: crouched, aiming down, the fists went through the floor;
+// vr_flatplay.cpp handOffWall).
 [[nodiscard]] float pointSurfaceDepth(const glm::vec3& from, const glm::vec3& point, float margin);
 
-// vr_gun_wall_depth: each hand's weapon as drawn last frame (held or carried), how far into the level it goes (its model's
-// points past the surfaces the lines from the hand to them meet), and how far the walls held the hand out.
+// vr_gun_wall_depth: each hand's weapon as drawn last frame (held or carried), how far into the level it goes (its
+// model's points past the surfaces the lines from the hand to them meet), and how far the walls held the hand out.
 void gunWallDepth_f();
 
 void reset();

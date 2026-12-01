@@ -13,9 +13,10 @@
 //     (XR_LOADER_DEBUG=all), runtimes', drivers';
 //   - crash/: the crash report and dump, if any;
 //   - at a quit or a crash, copies of: gl_startup.log, qvr_openxr.txt, qvr_openxr_loader.txt (Linux: the OpenXR
-//     loader's and the runtime's own output during its last call, xrruntime::captureLoaderOutput), and the runtimes' logs written during the run
-//     (SteamVR: <Steam>/logs/vrserver.txt, vrcompositor.txt, vrmonitor.txt, vrclient_ironwail.txt; Virtual Desktop:
-//     %ProgramData%/Virtual Desktop/OpenXR.log (VDXR's) and StreamerLog.txt). Meta's are not looked for.
+//     loader's and the runtime's own output during its last call, xrruntime::captureLoaderOutput), and the runtimes'
+//     logs written during the run (SteamVR: <Steam>/logs/vrserver.txt, vrcompositor.txt, vrmonitor.txt,
+//     vrclient_ironwail.txt; Virtual Desktop: %ProgramData%/Virtual Desktop/OpenXR.log (VDXR's) and StreamerLog.txt).
+//     Meta's are not looked for.
 // Off (the default), none of it runs: one branch in the GL debug callback, which is only installed with -gldebug.
 
 #include <stdlib.h>
@@ -37,8 +38,8 @@
 #include <ctime>
 
 #ifdef _WIN32
-#include "q_windows.h"
-#include <shellapi.h>
+    #include "q_windows.h"
+    #include <shellapi.h>
 #endif
 
 using namespace qvr;
@@ -49,27 +50,27 @@ extern "C" void Sys_mkdir(const char* path);
 namespace
 {
 
-constexpr int idSlots = 512;
+constexpr int      idSlots    = 512;
 constexpr unsigned firstShown = 10; // each id's first messages logged, then every 100th
 
 struct IdCount
 {
-    unsigned key = 0; // the GL id (0: free)
+    unsigned key   = 0; // the GL id (0: free)
     unsigned count = 0;
-    char what[96]{};  // for the summary
+    char     what[96]{}; // for the summary
 };
 
 struct State
 {
-    bool on = false;
-    bool ended = false;
-    char why[64]{};
-    char dir[1024]{};
-    FILE* gl = nullptr;
-    FILE* debugOut = nullptr; // debug_output.log
-    unsigned glTotal = 0;
-    IdCount glIds[idSlots]{};
-    time_t began = 0;
+    bool     on    = false;
+    bool     ended = false;
+    char     why[64]{};
+    char     dir[1024]{};
+    FILE*    gl       = nullptr;
+    FILE*    debugOut = nullptr; // debug_output.log
+    unsigned glTotal  = 0;
+    IdCount  glIds[idSlots]{};
+    time_t   began = 0;
 #ifdef _WIN32
     SRWLOCK lock = SRWLOCK_INIT; // debug_output.log is written from any thread
 #endif
@@ -77,7 +78,7 @@ struct State
 State diag;
 // The game's own OutputDebugString (Sys_Printf: the console, in console.log already) left out of debug_output.log; a
 // wide message's narrow copy (Windows raises both) too.
-thread_local bool ownOutput = false;
+thread_local bool ownOutput  = false;
 thread_local bool skipNarrow = false;
 
 void lock()
@@ -99,7 +100,7 @@ FILE* openLog(const char* name)
     char path[1200];
     q_snprintf(path, sizeof(path), "%s/%s", diag.dir, name);
     FILE* f = fopen(path, "wb");
-    if(f)
+    if (f)
     {
         setvbuf(f, nullptr, _IONBF, 0); // (in the file at once: a crash loses nothing)
     }
@@ -110,7 +111,7 @@ void writeSummaryLine(const char* text)
 {
     char path[1200];
     q_snprintf(path, sizeof(path), "%s/diagnostics.txt", diag.dir);
-    if(FILE* f = fopen(path, "ab"))
+    if (FILE* f = fopen(path, "ab"))
     {
         fputs(text, f);
         fclose(f);
@@ -121,15 +122,15 @@ void writeSummaryLine(const char* text)
 bool countId(IdCount* ids, unsigned key, const char* what, unsigned& count)
 {
     key = key ? key : 1u;
-    for(int i = 0; i < idSlots; i++)
+    for (int i = 0; i < idSlots; i++)
     {
         IdCount& slot = ids[(key + static_cast<unsigned>(i)) % idSlots];
-        if(slot.key == 0)
+        if (slot.key == 0)
         {
             slot.key = key;
             q_strlcpy(slot.what, what, sizeof(slot.what));
         }
-        if(slot.key == key)
+        if (slot.key == key)
         {
             count = ++slot.count;
             return count <= firstShown || count % 100 == 0;
@@ -147,29 +148,35 @@ bool countId(IdCount* ids, unsigned key, const char* what, unsigned& count)
 LONG CALLBACK debugOutputHandler(EXCEPTION_POINTERS* ep)
 {
     const DWORD code = ep->ExceptionRecord->ExceptionCode;
-    if((code != DBG_PRINTEXCEPTION_C && code != 0x4001000Au /* DBG_PRINTEXCEPTION_WIDE_C */) || !diag.debugOut ||
+    if ((code != DBG_PRINTEXCEPTION_C && code != 0x4001000Au /* DBG_PRINTEXCEPTION_WIDE_C */) || !diag.debugOut ||
         ep->ExceptionRecord->NumberParameters < 2)
     {
         return EXCEPTION_CONTINUE_SEARCH;
     }
-    if(ownOutput || (code == DBG_PRINTEXCEPTION_C && skipNarrow))
+    if (ownOutput || (code == DBG_PRINTEXCEPTION_C && skipNarrow))
     {
         skipNarrow = false;
         return EXCEPTION_CONTINUE_SEARCH;
     }
-    skipNarrow = code != DBG_PRINTEXCEPTION_C;
+    skipNarrow             = code != DBG_PRINTEXCEPTION_C;
     const ULONG_PTR length = ep->ExceptionRecord->ExceptionInformation[0];
-    const ULONG_PTR text = ep->ExceptionRecord->ExceptionInformation[1];
+    const ULONG_PTR text   = ep->ExceptionRecord->ExceptionInformation[1];
     lock();
-    if(code == DBG_PRINTEXCEPTION_C)
+    if (code == DBG_PRINTEXCEPTION_C)
     {
-        fprintf(diag.debugOut, "%9.3f %.*s", Sys_DoubleTime(), static_cast<int>(length > 4000 ? 4000 : length),
-            reinterpret_cast<const char*>(text));
+        fprintf(diag.debugOut,
+                "%9.3f %.*s",
+                Sys_DoubleTime(),
+                static_cast<int>(length > 4000 ? 4000 : length),
+                reinterpret_cast<const char*>(text));
     }
     else
     {
-        fprintf(diag.debugOut, "%9.3f %.*ls", Sys_DoubleTime(), static_cast<int>(length > 4000 ? 4000 : length),
-            reinterpret_cast<const wchar_t*>(text));
+        fprintf(diag.debugOut,
+                "%9.3f %.*ls",
+                Sys_DoubleTime(),
+                static_cast<int>(length > 4000 ? 4000 : length),
+                reinterpret_cast<const wchar_t*>(text));
     }
     unlock();
     return EXCEPTION_CONTINUE_SEARCH; // (OutputDebugString handles its own exception, and a debugger still sees it)
@@ -177,11 +184,12 @@ LONG CALLBACK debugOutputHandler(EXCEPTION_POINTERS* ep)
 
 void catchDebugOutput()
 {
-    diag.debugOut = openLog("debug_output.log");
+    diag.debugOut       = openLog("debug_output.log");
     const PVOID handler = diag.debugOut ? AddVectoredExceptionHandler(0, debugOutputHandler) : nullptr;
-    writeSummaryLine(va("debug_output.log: OutputDebugString (the OpenXR loader with XR_LOADER_DEBUG=all, runtimes, drivers): "
-                        "%s\n",
-        handler ? "caught" : "NOT caught"));
+    writeSummaryLine(
+        va("debug_output.log: OutputDebugString (the OpenXR loader with XR_LOADER_DEBUG=all, runtimes, drivers): "
+           "%s\n",
+           handler ? "caught" : "NOT caught"));
 }
 
 // In the process's environment, the game's CRT's and the shared ucrtbase.dll's (the loader's getenv reads its own copy).
@@ -190,8 +198,8 @@ void setEnv(const char* var, const char* value)
     SetEnvironmentVariableA(var, value);
     _putenv_s(var, value);
     using PutenvFunc = int(__cdecl*)(const char*, const char*);
-    HMODULE ucrt = GetModuleHandleA("ucrtbase.dll");
-    if(const auto put = ucrt ? reinterpret_cast<PutenvFunc>(GetProcAddress(ucrt, "_putenv_s")) : nullptr)
+    HMODULE ucrt     = GetModuleHandleA("ucrtbase.dll");
+    if (const auto put = ucrt ? reinterpret_cast<PutenvFunc>(GetProcAddress(ucrt, "_putenv_s")) : nullptr)
     {
         put(var, value);
     }
@@ -204,39 +212,40 @@ void setEnv(const char* var, const char* value)
 void useValidationLayer()
 {
     char dir[1024]{};
-    for(const searchpath_t* s = com_searchpaths; s && !dir[0]; s = s->next)
+    for (const searchpath_t* s = com_searchpaths; s && !dir[0]; s = s->next)
     {
-        if(!s->pack && (Sys_FileType(va("%s/xr_layers/XrApiLayer_core_validation.json", s->filename)) & FS_ENT_FILE))
+        if (!s->pack && (Sys_FileType(va("%s/xr_layers/XrApiLayer_core_validation.json", s->filename)) & FS_ENT_FILE))
         {
             q_snprintf(dir, sizeof(dir), "%s/xr_layers", s->filename);
         }
     }
-    if(!dir[0])
+    if (!dir[0])
     {
         writeSummaryLine("OpenXR core validation layer: not found (xr_layers/ in a game folder)\n");
         return;
     }
-    for(char* c = dir; *c; ++c)
+    for (char* c = dir; *c; ++c)
     {
         *c = *c == '/' ? '\\' : *c;
     }
     // Ours first; a path the player set already (their own layers) kept after it.
-    char path[4096]{};
+    char        path[4096]{};
     const DWORD had = GetEnvironmentVariableA("XR_API_LAYER_PATH", path, sizeof(path));
-    char joined[4096 + 1024 + 2];
+    char        joined[4096 + 1024 + 2];
     q_snprintf(joined, sizeof(joined), had && had < sizeof(path) ? "%s;%s" : "%s", dir, path);
     setEnv("XR_API_LAYER_PATH", joined);
     char log[1200];
     q_snprintf(log, sizeof(log), "%s/openxr_validation.log", diag.dir);
     setEnv("XR_CORE_VALIDATION_EXPORT_TYPE", "text");
     setEnv("XR_CORE_VALIDATION_FILE_NAME", log);
-    if(FILE* f = fopen(log, "wb")) // (the layer appends: this stays first)
+    if (FILE* f = fopen(log, "wb")) // (the layer appends: this stays first)
     {
-        fputs("# Khronos' OpenXR core validation layer 1.1.63 (quakevr/xr_layers): its findings from each VR start "
-              "(vr_diagnostics_xr_validation 0: not loaded).\n"
-              "# Known false positive, the layer's own bug: VALID_ERROR VUID-xrDestroyDebugUtilsMessengerEXT-messenger-"
-              "parameter right before \"Core Validation Layer will be destroyed\" (the layer destroys again, at "
-              "xrDestroyInstance, the debug messenger the game already destroyed).\n",
+        fputs(
+            "# Khronos' OpenXR core validation layer 1.1.63 (quakevr/xr_layers): its findings from each VR start "
+            "(vr_diagnostics_xr_validation 0: not loaded).\n"
+            "# Known false positive, the layer's own bug: VALID_ERROR VUID-xrDestroyDebugUtilsMessengerEXT-messenger-"
+            "parameter right before \"Core Validation Layer will be destroyed\" (the layer destroys again, at "
+            "xrDestroyInstance, the debug messenger the game already destroyed).\n",
             f);
         fclose(f);
     }
@@ -251,7 +260,7 @@ void useValidationLayer()
 void copyLogs()
 {
     writeSummaryLine("Logs copied:\n");
-    for(const char* name : {"console.log", "openxr_debug.log", "system.txt"})
+    for (const char* name : {"console.log", "openxr_debug.log", "system.txt"})
     {
         runlogs::copyRunFile(name, diag.dir);
         writeSummaryLine(va("  logs/.../%s -> %s\n", name, name));
@@ -261,14 +270,14 @@ void copyLogs()
 
 void writeIdSummary(FILE* f, const IdCount* ids, unsigned total, const char* what)
 {
-    if(!f)
+    if (!f)
     {
         return;
     }
     fprintf(f, "\n== %u %s messages in all; by id:\n", total, what);
-    for(int i = 0; i < idSlots; i++)
+    for (int i = 0; i < idSlots; i++)
     {
-        if(ids[i].key)
+        if (ids[i].key)
         {
             fprintf(f, "  %6u x %s\n", ids[i].count, ids[i].what);
         }
@@ -277,7 +286,7 @@ void writeIdSummary(FILE* f, const IdCount* ids, unsigned total, const char* wha
 
 void status_f()
 {
-    if(!diag.on)
+    if (!diag.on)
     {
         Con_Printf("Diagnostics mode is off: start with -diagnostics (or vr_diagnostics 1, from the next start)\n");
         return;
@@ -291,19 +300,19 @@ void status_f()
 // After the filesystem (Host_Init; -diagnostics) and again at VID_Init (vr_diagnostics, read from the config by then).
 extern "C" void VR_DiagnosticsBegin(void)
 {
-    if(diag.on || !com_gamedir[0])
+    if (diag.on || !com_gamedir[0])
     {
         return;
     }
     const bool param = COM_CheckParm("-diagnostics") != 0;
-    if(!param && vr_diagnostics.value == 0.f)
+    if (!param && vr_diagnostics.value == 0.f)
     {
         return;
     }
-    diag.on = true;
+    diag.on    = true;
     diag.began = time(nullptr);
     q_strlcpy(diag.why, param ? "-diagnostics" : "vr_diagnostics 1", sizeof(diag.why));
-    if(!param)
+    if (!param)
     {
         // One-shot: a forgotten 1 must not slow every start. The config written at exit saves the 0.
         Cvar_Set("vr_diagnostics", "0");
@@ -319,24 +328,26 @@ extern "C" void VR_DiagnosticsBegin(void)
 
     char path[1200];
     q_snprintf(path, sizeof(path), "%s/diagnostics.txt", diag.dir);
-    if(FILE* f = fopen(path, "wb"))
+    if (FILE* f = fopen(path, "wb"))
     {
         fprintf(f, "Quake VR %s diagnostics (%s), started %s\n", VR_BuildVersion(), diag.why, stampText);
 #ifdef _WIN32
         fprintf(f, "Command line: %s\n", GetCommandLineA());
 #endif
-        fprintf(f, "Files: gl_debug.log, openxr_validation.log (once VR starts), debug_output.log, crash/ (if it "
-                   "crashed), and the logs copied at the end (listed below: the run's console.log, openxr_debug.log and "
-                   "system.txt, from %s)\n",
-            runlogs::dir());
+        fprintf(f,
+                "Files: gl_debug.log, openxr_validation.log (once VR starts), debug_output.log, crash/ (if it "
+                "crashed), and the logs copied at the end (listed below: the run's console.log, openxr_debug.log and "
+                "system.txt, from %s)\n",
+                runlogs::dir());
         fclose(f);
     }
     diag.gl = openLog("gl_debug.log");
-    if(diag.gl)
+    if (diag.gl)
     {
-        fprintf(diag.gl, "# GL debug output (a debug context, synchronous): time, source, type, id, severity, message; "
-                         "each id's first %u, then every 100th\n",
-            firstShown);
+        fprintf(diag.gl,
+                "# GL debug output (a debug context, synchronous): time, source, type, id, severity, message; "
+                "each id's first %u, then every 100th\n",
+                firstShown);
     }
     VR_SetCrashDir(diag.dir); // (the reports in <folder>/crash)
 #ifdef _WIN32
@@ -344,7 +355,11 @@ extern "C" void VR_DiagnosticsBegin(void)
     useValidationLayer();
     catchDebugOutput();
 #endif
-    Con_Printf("\x02" "Diagnostics mode (%s): logs go to %s\n", diag.why, diag.dir);
+    Con_Printf(
+        "\x02"
+        "Diagnostics mode (%s): logs go to %s\n",
+        diag.why,
+        diag.dir);
 }
 
 // Sys_Printf, around its OutputDebugString: the game's own (not in debug_output.log).
@@ -365,7 +380,7 @@ extern "C" const char* VR_DiagnosticsDir(void)
 
 extern "C" void VR_DiagnosticsGL(unsigned source, unsigned type, unsigned id, unsigned severity, const char* message)
 {
-    if(!diag.gl)
+    if (!diag.gl)
     {
         return;
     }
@@ -373,10 +388,17 @@ extern "C" void VR_DiagnosticsGL(unsigned source, unsigned type, unsigned id, un
     char what[96];
     q_snprintf(what, sizeof(what), "GL id %u (source 0x%x, type 0x%x, severity 0x%x)", id, source, type, severity);
     unsigned count = 0;
-    if(countId(diag.glIds, id ^ (type << 20), what, count))
+    if (countId(diag.glIds, id ^ (type << 20), what, count))
     {
-        fprintf(diag.gl, "%9.3f source 0x%x type 0x%x id %u severity 0x%x (%u so far): %s\n", Sys_DoubleTime(), source, type,
-            id, severity, count, message ? message : "");
+        fprintf(diag.gl,
+                "%9.3f source 0x%x type 0x%x id %u severity 0x%x (%u so far): %s\n",
+                Sys_DoubleTime(),
+                source,
+                type,
+                id,
+                severity,
+                count,
+                message ? message : "");
     }
 }
 
@@ -385,16 +407,17 @@ extern "C" void VR_DiagnosticsGL(unsigned source, unsigned type, unsigned id, un
 // Host_Shutdown (crashed 0) and the crash handler (1): the summaries, the logs copied, the folder named.
 extern "C" void VR_DiagnosticsEnd(int crashed)
 {
-    if(!diag.on || diag.ended)
+    if (!diag.on || diag.ended)
     {
         return;
     }
     diag.ended = true;
     writeIdSummary(diag.gl, diag.glIds, diag.glTotal, "GL debug");
-    writeSummaryLine(va("Ended: %s, %.0f s after the start\n", crashed ? "a crash (crash/ has the report)" : "a quit or an error",
-        difftime(time(nullptr), diag.began)));
+    writeSummaryLine(va("Ended: %s, %.0f s after the start\n",
+                        crashed ? "a crash (crash/ has the report)" : "a quit or an error",
+                        difftime(time(nullptr), diag.began)));
     copyLogs();
-    if(!crashed)
+    if (!crashed)
     {
         Con_Printf("Diagnostics: everything is in %s\n", diag.dir);
         runlogs::openFolder(diag.dir); // (Explorer, xdg-open; not in a test run)

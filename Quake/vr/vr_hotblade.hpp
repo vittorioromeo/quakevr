@@ -1,10 +1,10 @@
 // vr_hotblade.hpp -- incandescent blades as the client draws them (QC vr_hotblade.qc; docs/vr-port/archive/ROUND22.md,
 // "Incandescent blades" and "Incandescent blades: his tweaks"). The server says how much each glows: the hands' weapons
-// (STAT_QVR_HOTBLADE), the holsters' (STAT_QVR_HOTBLADEHOLSTER) and the weapons lying about or flying (U_QVR_WEAPONUID's
-// top bits). Each glowing weapon, wherever it is drawn:
+// (STAT_QVR_HOTBLADE), the holsters' (STAT_QVR_HOTBLADEHOLSTER) and the weapons lying about or flying
+// (U_QVR_WEAPONUID's top bits). Each glowing weapon, wherever it is drawn:
 // - glows orange-red on its blade only (the alias shader's QVR_ALIAS_FS_GLOW, masked by a plane across the blade:
-//   bladePlane), the heated part the melee strikes with (the QC's layout: an axe's head, a sword's blade past the guard,
-//   the crowbar's bar past the hand, the chainsaw's bar);
+//   bladePlane), the heated part the melee strikes with (the QC's layout: an axe's head, a sword's blade past the
+//   guard, the crowbar's bar past the hand, the chainsaw's bar);
 // - casts an orange-red light from that part (vr_hotblade_light, vr_hotblade_light_radius), following its glow;
 // - sheds embers off that part's surface (vr_hotblade_embers a puff, vr_hotblade_ember_rate puffs a second);
 // - swung (a hand's) or flying (thrown), leaves fire and sparks in the air behind that part (vr_hotblade_trail,
@@ -28,8 +28,8 @@ namespace qvr::hotblade
 // trail.
 void queue(const hands::State& s);
 
-// The glow of `e` if it is a glowing blade (a hand's, a holster's, one lying about), coded for the alias shader (4 + 2 x
-// its colour + its strength 0..2), else 0.
+// The glow of `e` if it is a glowing blade (a hand's, a holster's, one lying about), coded for the alias shader (4 + 2
+// x its colour + its strength 0..2), else 0.
 [[nodiscard]] float entityGlow(const entity_t* e);
 
 // The alias instance's blade mask (vraliasinstance_t's hotblade) of `e` drawn by `matrix` (its pose's space to the

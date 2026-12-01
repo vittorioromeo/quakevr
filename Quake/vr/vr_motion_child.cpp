@@ -21,27 +21,27 @@ int exitCode = 0;
 
 bool start(const za::Vector<za::String>& args, za::String& error)
 {
-    if(process)
+    if (process)
     {
         error = "already running";
         return false;
     }
     za::Vector<const char*> argv;
-    for(const za::String& a : args)
+    for (const za::String& a : args)
     {
         argv.pushBack(a.cStr());
     }
     argv.pushBack(nullptr);
     // This process's environment and the two test switches (only the copy's).
     const char* const env[] = {"QVR_TEST_BACKGROUND=1", "QVR_NO_ERROR_DIALOG=1", nullptr};
-    plat::Spawn s;
-    s.args = argv.data(); // (s.exe nullptr: this executable)
-    s.env = env;
+    plat::Spawn       s;
+    s.args        = argv.data(); // (s.exe nullptr: this executable)
+    s.env         = env;
     s.belowNormal = true;
-    s.noActivate = true;
+    s.noActivate  = true;
     char why[96];
     process = plat::spawn(s, why, sizeof(why));
-    if(!process)
+    if (!process)
     {
         error = why;
         return false;
@@ -52,11 +52,11 @@ bool start(const za::Vector<za::String>& args, za::String& error)
 
 bool running()
 {
-    if(!process)
+    if (!process)
     {
         return false;
     }
-    if(plat::spawnRunning(process, exitCode))
+    if (plat::spawnRunning(process, exitCode))
     {
         return true;
     }
@@ -71,10 +71,10 @@ int lastExitCode()
 
 void stop()
 {
-    if(process)
+    if (process)
     {
         plat::spawnStop(process);
-        process = nullptr;
+        process  = nullptr;
         exitCode = 1;
     }
 }

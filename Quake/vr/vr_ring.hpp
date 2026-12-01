@@ -17,18 +17,44 @@ template <typename T>
 class Ring
 {
 public:
-    explicit Ring(za::SizeT capacity = 0) : slots(capacity) {}
+    explicit Ring(za::SizeT capacity = 0) : slots(capacity)
+    {
+    }
 
-    [[nodiscard]] za::SizeT capacity() const { return slots.size(); }
-    [[nodiscard]] za::SizeT size() const { return count; }
-    [[nodiscard]] bool empty() const { return count == 0; }
-    [[nodiscard]] bool full() const { return count == slots.size(); }
+    [[nodiscard]] za::SizeT capacity() const
+    {
+        return slots.size();
+    }
+    [[nodiscard]] za::SizeT size() const
+    {
+        return count;
+    }
+    [[nodiscard]] bool empty() const
+    {
+        return count == 0;
+    }
+    [[nodiscard]] bool full() const
+    {
+        return count == slots.size();
+    }
 
     // The i-th oldest.
-    [[nodiscard]] T& operator[](za::SizeT i) { return slots[physical(i)]; }
-    [[nodiscard]] const T& operator[](za::SizeT i) const { return slots[physical(i)]; }
-    [[nodiscard]] T& front() { return (*this)[0]; }
-    [[nodiscard]] T& back() { return (*this)[count - 1]; }
+    [[nodiscard]] T& operator[](za::SizeT i)
+    {
+        return slots[physical(i)];
+    }
+    [[nodiscard]] const T& operator[](za::SizeT i) const
+    {
+        return slots[physical(i)];
+    }
+    [[nodiscard]] T& front()
+    {
+        return (*this)[0];
+    }
+    [[nodiscard]] T& back()
+    {
+        return (*this)[count - 1];
+    }
 
     // The slot after the newest, now the newest: what it holds is a popped element's (or a default one), for the
     // caller to assign. Not when full.
@@ -48,7 +74,7 @@ public:
 
     void clear()
     {
-        head = 0;
+        head  = 0;
         count = 0;
     }
 
@@ -56,7 +82,7 @@ public:
     void eraseAt(za::SizeT i)
     {
         ZA_ASSERT(i < count);
-        for(; i > 0; i--)
+        for (; i > 0; i--)
         {
             za::genericSwap((*this)[i], (*this)[i - 1]);
         }
@@ -67,7 +93,7 @@ public:
     template <typename F>
     void forEachSlot(F&& f)
     {
-        for(T& slot : slots)
+        for (T& slot : slots)
         {
             f(slot);
         }
@@ -76,12 +102,12 @@ public:
     // Another capacity; the oldest go first if there are more than that. (Allocates: for a changed setting.)
     void setCapacity(za::SizeT capacity)
     {
-        while(count > capacity)
+        while (count > capacity)
         {
             popFront();
         }
         za::Vector<T> other(capacity);
-        for(za::SizeT i = 0; i < count; i++)
+        for (za::SizeT i = 0; i < count; i++)
         {
             other[i] = ZA_MOVE((*this)[i]);
         }
@@ -98,8 +124,8 @@ private:
     }
 
     za::Vector<T> slots;
-    za::SizeT head{0};
-    za::SizeT count{0};
+    za::SizeT     head{0};
+    za::SizeT     count{0};
 };
 
 } // namespace qvr

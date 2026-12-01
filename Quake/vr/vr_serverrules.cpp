@@ -56,24 +56,25 @@ constexpr const char* rulePages[] = {
 // What the names said before the kinds were written down (the rule list was the pages less these): a player's own, on
 // those pages, has one of them in its name -- what only his senses get (sounds, haptics, colours, what is shown or
 // printed) and how his own hands and weapons are posed and held. Only checkKinds' guess for a setting without a kind.
-constexpr const char* ownParts[] = {"sound", "haptic", "_show", "debug", "_viz", "vignette", "_hud", "_hue", "colour",
-    "color", "_saturation", "_lightness", "_alpha", "_glow", "_text", "_print", "_draw", "vr_wofs_", "vr_climb_hand_",
-    "vr_grip_fit", "_stick_", "anygrip"};
+constexpr const char* ownParts[] = {"sound",          "haptic",      "_show",   "debug",  "_viz",        "vignette",
+                                    "_hud",           "_hue",        "colour",  "color",  "_saturation", "_lightness",
+                                    "_alpha",         "_glow",       "_text",   "_print", "_draw",       "vr_wofs_",
+                                    "vr_climb_hand_", "vr_grip_fit", "_stick_", "anygrip"};
 
 struct State
 {
-    bool built{false};
-    int unset{0};             // settings on a rule page without a kind (checkKinds)
-    za::Vector<cvar_t*> list; // the rules, by address (isRule's search)
+    bool                built{false};
+    int                 unset{0}; // settings on a rule page without a kind (checkKinds)
+    za::Vector<cvar_t*> list;     // the rules, by address (isRule's search)
     // Server: the values the clients were last sent; serverFrame's changed ones (kept: no allocation a frame).
     za::Vector<float> sent;
-    za::Vector<int> changed;
+    za::Vector<int>   changed;
     // Client: playing by a remote server's rules (shadowed), each rule's own value kept meanwhile; the config's write
     // swaps them in (swapped: the cvars' strings while it writes).
-    bool shadowed{false};
-    za::Vector<za::String> own;
+    bool                    shadowed{false};
+    za::Vector<za::String>  own;
     za::Vector<const char*> live;
-    bool swapped{false};
+    bool                    swapped{false};
     // Client: what a remote server's value of each rule may be, lo..hi (gatherRanges; review A7): its menu rows' range
     // with its default and the gameplay presets' values; no row: any finite number.
     za::Vector<float> lo;
@@ -85,10 +86,10 @@ void gatherRanges();
 
 [[nodiscard]] bool pageIsRules(const char* path)
 {
-    for(const char* p : rulePages)
+    for (const char* p : rulePages)
     {
         const za::SizeT n = ZA_STRLEN(p);
-        if(!ZA_STRNCMP(path, p, n) && (path[n] == '\0' || path[n] == ' '))
+        if (!ZA_STRNCMP(path, p, n) && (path[n] == '\0' || path[n] == ' '))
         {
             return true;
         }
@@ -98,9 +99,9 @@ void gatherRanges();
 
 [[nodiscard]] bool ownByName(const char* name)
 {
-    for(const char* part : ownParts)
+    for (const char* part : ownParts)
     {
-        if(ZA_STRSTR(name, part))
+        if (ZA_STRSTR(name, part))
         {
             return true;
         }
@@ -108,18 +109,18 @@ void gatherRanges();
     return false;
 }
 
-// A setting on a rule page or a Gameplay Presets row (archived: the others are no one's choice to keep) whose vr_cvars.inc
-// row has no kind: warned about, with what its name would have made it. It plays as the player's own (not sent) until its
-// row says. Each named once.
+// A setting on a rule page or a Gameplay Presets row (archived: the others are no one's choice to keep) whose
+// vr_cvars.inc row has no kind: warned about, with what its name would have made it. It plays as the player's own (not
+// sent) until its row says. Each named once.
 void checkOne(const cvar_t* var, const char* where, za::Vector<const cvar_t*>& seen)
 {
-    if(!var || !(var->flags & CVAR_ARCHIVE) || cvars::kindOf(var) != cvars::Kind::Unset)
+    if (!var || !(var->flags & CVAR_ARCHIVE) || cvars::kindOf(var) != cvars::Kind::Unset)
     {
         return;
     }
-    for(const cvar_t* v : seen)
+    for (const cvar_t* v : seen)
     {
-        if(v == var)
+        if (v == var)
         {
             return;
         }
@@ -127,20 +128,23 @@ void checkOne(const cvar_t* var, const char* where, za::Vector<const cvar_t*>& s
     seen.pushBack(var);
     state.unset++;
     const char* guess = clientprefs::indexOf(var) >= 0 ? "QVR_PREF" : ownByName(var->name) ? "QVR_OWN" : "QVR_RULE";
-    Con_Warning("vr_serverrules: %s (%s) has no kind in vr_cvars.inc (its name says %s): played as your own\n", var->name,
-        where, guess);
+    Con_Warning("vr_serverrules: %s (%s) has no kind in vr_cvars.inc (its name says %s): played as your own\n",
+                var->name,
+                where,
+                guess);
 }
 
 void checkKinds()
 {
     za::Vector<const cvar_t*> seen;
-    const presetcore::Table& t = gameplaypresets::kind().table();
-    for(int i = 0; i < t.rowCount; i++)
+    const presetcore::Table&  t = gameplaypresets::kind().table();
+    for (int i = 0; i < t.rowCount; i++)
     {
         checkOne(t.rows[i].var, "a Gameplay Presets row", seen);
     }
-    menu::forEachSettingPath([&seen](const cvar_t& var, const char* page, const char*) {
-        if(pageIsRules(page))
+    menu::forEachSettingPath([&seen](const cvar_t& var, const char* page, const char*)
+    {
+        if (pageIsRules(page))
         {
             checkOne(Cvar_FindVar(var.name), page, seen);
         }
@@ -151,22 +155,23 @@ void checkKinds()
 // (the menus' pages built for it: Search's index).
 void build()
 {
-    if(state.built)
+    if (state.built)
     {
         return;
     }
     state.built = true;
-    cvars::forEachWithKind([](cvar_t* var, cvars::Kind kind) {
-        if(kind == cvars::Kind::Rule)
+    cvars::forEachWithKind([](cvar_t* var, cvars::Kind kind)
+    {
+        if (kind == cvars::Kind::Rule)
         {
             state.list.pushBack(var);
         }
     });
-    for(const za::Span<cvar_t> table : standInTables()) // (the data tables' values: their tables' kinds)
+    for (const za::Span<cvar_t> table : standInTables()) // (the data tables' values: their tables' kinds)
     {
-        for(cvar_t& var : table)
+        for (cvar_t& var : table)
         {
-            if(cvars::kindOf(&var) == cvars::Kind::Rule)
+            if (cvars::kindOf(&var) == cvars::Kind::Rule)
             {
                 state.list.pushBack(&var);
             }
@@ -182,19 +187,19 @@ void build()
 
 [[nodiscard]] int indexOf(const cvar_t* var)
 {
-    if(!state.built || !var)
+    if (!state.built || !var)
     {
         return -1;
     }
     za::SizeT lo = 0, hi = state.list.size();
-    while(lo < hi)
+    while (lo < hi)
     {
         const za::SizeT mid = (lo + hi) / 2;
-        if(state.list[mid] == var)
+        if (state.list[mid] == var)
         {
             return static_cast<int>(mid);
         }
-        if(state.list[mid] < var)
+        if (state.list[mid] < var)
         {
             lo = mid + 1;
         }
@@ -213,24 +218,24 @@ void build()
 
 // QVR_SVC_RULES: [byte flags (1: all -- every rule not in these messages is at its default)][byte count]
 // ([string cvar][string value]) x count, a message at most chunkBytes long (the first of several carries the flag).
-constexpr int flagAll = 1;
+constexpr int flagAll    = 1;
 constexpr int chunkBytes = 1000;
-constexpr int chunkMost = 255;
+constexpr int chunkMost  = 255;
 
 void writeRules(sizebuf_t* msg, const int* which, int count, bool all)
 {
-    int k = 0;
+    int  k     = 0;
     bool first = true;
-    while(k < count || first)
+    while (k < count || first)
     {
         // As many as fit in a chunk.
-        int n = 0;
+        int n     = 0;
         int bytes = 4;
-        while(k + n < count && n < chunkMost)
+        while (k + n < count && n < chunkMost)
         {
-            const cvar_t* var = state.list[which[k + n]];
-            const int size = static_cast<int>(ZA_STRLEN(var->name) + ZA_STRLEN(var->string)) + 2;
-            if(n > 0 && bytes + size > chunkBytes)
+            const cvar_t* var  = state.list[which[k + n]];
+            const int     size = static_cast<int>(ZA_STRLEN(var->name) + ZA_STRLEN(var->string)) + 2;
+            if (n > 0 && bytes + size > chunkBytes)
             {
                 break;
             }
@@ -241,7 +246,7 @@ void writeRules(sizebuf_t* msg, const int* which, int count, bool all)
         MSG_WriteByte(msg, protocol::QVR_SVC_RULES);
         MSG_WriteByte(msg, all && first ? flagAll : 0);
         MSG_WriteByte(msg, n);
-        for(int j = 0; j < n; j++)
+        for (int j = 0; j < n; j++)
         {
             const cvar_t* var = state.list[which[k + j]];
             MSG_WriteString(msg, var->name);
@@ -261,21 +266,21 @@ void writeRules(sizebuf_t* msg, const int* which, int count, bool all)
 // Whether `s` is all a number (strtod's, spaces around it allowed).
 [[nodiscard]] bool isNumber(const char* s, double* out = nullptr)
 {
-    if(!s)
+    if (!s)
     {
         return false;
     }
-    char* end = nullptr;
-    const double d = strtod(s, &end);
-    if(end == s)
+    char*        end = nullptr;
+    const double d   = strtod(s, &end);
+    if (end == s)
     {
         return false;
     }
-    while(*end == ' ' || *end == '\t')
+    while (*end == ' ' || *end == '\t')
     {
         end++;
     }
-    if(out)
+    if (out)
     {
         *out = d;
     }
@@ -288,48 +293,49 @@ void widen(za::SizeT i, float v)
     state.hi[i] = q_max(state.hi[i], v);
 }
 
-// Each rule's lo..hi (State::lo): its menu rows' ranges, then (one on a row) its default and the gameplay presets' values
-// too, so that nothing a host can pick from the menus or a preset is ever cut.
+// Each rule's lo..hi (State::lo): its menu rows' ranges, then (one on a row) its default and the gameplay presets'
+// values too, so that nothing a host can pick from the menus or a preset is ever cut.
 void gatherRanges()
 {
     const za::SizeT n = state.list.size();
     state.lo.resize(n);
     state.hi.resize(n);
-    for(za::SizeT i = 0; i < n; i++)
+    for (za::SizeT i = 0; i < n; i++)
     {
         state.lo[i] = ZA_FLOAT_MAX;
         state.hi[i] = -ZA_FLOAT_MAX;
     }
-    menu::forEachSettingRange([](const cvar_t& var, float lo, float hi) {
+    menu::forEachSettingRange([](const cvar_t& var, float lo, float hi)
+    {
         const int i = indexOf(&var);
-        if(i >= 0)
+        if (i >= 0)
         {
             widen(static_cast<za::SizeT>(i), lo);
             widen(static_cast<za::SizeT>(i), hi);
         }
     });
     const presetcore::Table& t = gameplaypresets::kind().table();
-    for(int r = 0; r < t.rowCount; r++)
+    for (int r = 0; r < t.rowCount; r++)
     {
         const int i = indexOf(t.rows[r].var);
-        double d = 0.0;
-        for(int l = 0; i >= 0 && l < t.levelCount; l++)
+        double    d = 0.0;
+        for (int l = 0; i >= 0 && l < t.levelCount; l++)
         {
-            if(state.lo[i] <= state.hi[i] && isNumber(t.rows[r].values[l], &d))
+            if (state.lo[i] <= state.hi[i] && isNumber(t.rows[r].values[l], &d))
             {
                 widen(static_cast<za::SizeT>(i), static_cast<float>(d));
             }
         }
     }
-    for(za::SizeT i = 0; i < n; i++)
+    for (za::SizeT i = 0; i < n; i++)
     {
         double d = 0.0;
-        if(state.lo[i] > state.hi[i]) // (no menu row)
+        if (state.lo[i] > state.hi[i]) // (no menu row)
         {
             state.lo[i] = -ZA_FLOAT_MAX;
             state.hi[i] = ZA_FLOAT_MAX;
         }
-        else if(isNumber(state.list[i]->default_string, &d))
+        else if (isNumber(state.list[i]->default_string, &d))
         {
             widen(i, static_cast<float>(d));
         }
@@ -341,17 +347,17 @@ void gatherRanges()
 [[nodiscard]] const char* checkedValue(za::SizeT i, const char* value, char* buf, za::SizeT size)
 {
     double d = 0.0;
-    if(!isNumber(value, &d))
+    if (!isNumber(value, &d))
     {
         return isNumber(state.list[i]->default_string) ? nullptr : value; // (a text rule takes text)
     }
-    if(!(d >= -ZA_FLOAT_MAX && d <= ZA_FLOAT_MAX)) // (NaN too)
+    if (!(d >= -ZA_FLOAT_MAX && d <= ZA_FLOAT_MAX)) // (NaN too)
     {
         return nullptr;
     }
     const float v = static_cast<float>(d);
     const float c = q_min(q_max(v, state.lo[i]), state.hi[i]);
-    if(c == v)
+    if (c == v)
     {
         return value;
     }
@@ -365,23 +371,24 @@ void selftest_f()
 {
     build();
     testkit::Tally tally;
-    za::SizeT pick = state.list.size();
-    int ranged = 0;
-    for(za::SizeT i = 0; i < state.list.size(); i++)
+    za::SizeT      pick   = state.list.size();
+    int            ranged = 0;
+    for (za::SizeT i = 0; i < state.list.size(); i++)
     {
-        if(state.hi[i] < ZA_FLOAT_MAX && isNumber(state.list[i]->default_string))
+        if (state.hi[i] < ZA_FLOAT_MAX && isNumber(state.list[i]->default_string))
         {
             ranged++;
             pick = pick < state.list.size() ? pick : i;
         }
     }
-    tally.check(ranged > 0 && pick < state.list.size(), "rules with a menu range found", va("%d of %d", ranged,
-        static_cast<int>(state.list.size())));
-    if(pick < state.list.size())
+    tally.check(ranged > 0 && pick < state.list.size(),
+                "rules with a menu range found",
+                va("%d of %d", ranged, static_cast<int>(state.list.size())));
+    if (pick < state.list.size())
     {
-        char buf[64];
+        char          buf[64];
         const cvar_t* var = state.list[pick];
-        const float lo = state.lo[pick], hi = state.hi[pick];
+        const float   lo = state.lo[pick], hi = state.hi[pick];
         Con_Printf("  %s: %g..%g\n", var->name, static_cast<double>(lo), static_cast<double>(hi));
         tally.check(!checkedValue(pick, "nan", buf, sizeof(buf)), "\"nan\" refused");
         tally.check(!checkedValue(pick, "inf", buf, sizeof(buf)), "\"inf\" refused");
@@ -391,16 +398,17 @@ void selftest_f()
         const char* up = checkedValue(pick, "1e30", buf, sizeof(buf));
         tally.check(up && static_cast<float>(atof(up)) == hi, "\"1e30\" clamped to the range's top", up ? up : "refused");
         const char* down = checkedValue(pick, "-1e30", buf, sizeof(buf));
-        tally.check(down && static_cast<float>(atof(down)) == lo, "\"-1e30\" clamped to the range's bottom",
-            down ? down : "refused");
+        tally.check(down && static_cast<float>(atof(down)) == lo,
+                    "\"-1e30\" clamped to the range's bottom",
+                    down ? down : "refused");
         const char* same = var->default_string;
         tally.check(checkedValue(pick, same, buf, sizeof(buf)) == same, "the default kept as sent", same);
     }
     int outside = 0;
-    for(za::SizeT i = 0; i < state.list.size(); i++)
+    for (za::SizeT i = 0; i < state.list.size(); i++)
     {
         double d = 0.0;
-        if(isNumber(state.list[i]->default_string, &d) &&
+        if (isNumber(state.list[i]->default_string, &d) &&
             (static_cast<float>(d) < state.lo[i] || static_cast<float>(d) > state.hi[i]))
         {
             Con_Printf("  outside: %s default %s\n", state.list[i]->name, state.list[i]->default_string);
@@ -408,13 +416,14 @@ void selftest_f()
         }
     }
     const presetcore::Table& t = gameplaypresets::kind().table();
-    for(int r = 0; r < t.rowCount; r++)
+    for (int r = 0; r < t.rowCount; r++)
     {
         const int i = indexOf(t.rows[r].var);
-        double d = 0.0;
-        for(int l = 0; i >= 0 && l < t.levelCount; l++)
+        double    d = 0.0;
+        for (int l = 0; i >= 0 && l < t.levelCount; l++)
         {
-            if(isNumber(t.rows[r].values[l], &d) && (static_cast<float>(d) < state.lo[i] || static_cast<float>(d) > state.hi[i]))
+            if (isNumber(t.rows[r].values[l], &d) &&
+                (static_cast<float>(d) < state.lo[i] || static_cast<float>(d) > state.hi[i]))
             {
                 Con_Printf("  outside: %s preset %s\n", t.rows[r].var->name, t.rows[r].values[l]);
                 outside++;
@@ -428,11 +437,11 @@ void selftest_f()
 // Client: the server's rules govern from now on: each rule's own value kept.
 void shadow()
 {
-    if(state.shadowed)
+    if (state.shadowed)
     {
         return;
     }
-    for(za::SizeT i = 0; i < state.list.size(); i++)
+    for (za::SizeT i = 0; i < state.list.size(); i++)
     {
         state.own[i] = state.list[i]->string;
     }
@@ -446,33 +455,47 @@ void list_f()
 {
     build();
     const bool isRemote = remote();
-    Con_Printf("mp_rules: count=%d unset=%d remote=%d shadowed=%d (%s)\n", static_cast<int>(state.list.size()), state.unset,
-        isRemote ? 1 : 0, state.shadowed ? 1 : 0, state.shadowed ? "the remote server's govern" : sv.active ? "this server's govern" : "your own");
-    if(Cmd_Argc() > 1)
+    Con_Printf("mp_rules: count=%d unset=%d remote=%d shadowed=%d (%s)\n",
+               static_cast<int>(state.list.size()),
+               state.unset,
+               isRemote ? 1 : 0,
+               state.shadowed ? 1 : 0,
+               state.shadowed ? "the remote server's govern"
+               : sv.active    ? "this server's govern"
+                              : "your own");
+    if (Cmd_Argc() > 1)
     {
-        for(int a = 1; a < Cmd_Argc(); a++)
+        for (int a = 1; a < Cmd_Argc(); a++)
         {
             const cvar_t* var = Cvar_FindVar(Cmd_Argv(a));
-            const int i = indexOf(var);
-            if(!var)
+            const int     i   = indexOf(var);
+            if (!var)
             {
                 Con_Printf("mp_rule: name=%s none\n", Cmd_Argv(a));
                 continue;
             }
-            Con_Printf("mp_rule: name=%s rule=%d kind=%s value=%s own=%s locked=%d\n", var->name, i >= 0 ? 1 : 0,
-                cvars::kindName(cvars::kindOf(var)), var->string, i >= 0 && state.shadowed ? state.own[i].cStr() : var->string,
-                locked(var) ? 1 : 0);
+            Con_Printf("mp_rule: name=%s rule=%d kind=%s value=%s own=%s locked=%d\n",
+                       var->name,
+                       i >= 0 ? 1 : 0,
+                       cvars::kindName(cvars::kindOf(var)),
+                       var->string,
+                       i >= 0 && state.shadowed ? state.own[i].cStr() : var->string,
+                       locked(var) ? 1 : 0);
         }
         return;
     }
-    for(za::SizeT i = 0; i < state.list.size(); i++)
+    for (za::SizeT i = 0; i < state.list.size(); i++)
     {
-        const cvar_t* var = state.list[i];
-        const bool mine = state.shadowed && ZA_STRCMP(state.own[i].cStr(), var->string);
-        if(var->value != defaultOf(var) || mine)
+        const cvar_t* var  = state.list[i];
+        const bool    mine = state.shadowed && ZA_STRCMP(state.own[i].cStr(), var->string);
+        if (var->value != defaultOf(var) || mine)
         {
-            Con_Printf("  %-32s %s%s%s%s\n", var->name, var->string, mine ? "  (yours " : "", mine ? state.own[i].cStr() : "",
-                mine ? ")" : "");
+            Con_Printf("  %-32s %s%s%s%s\n",
+                       var->name,
+                       var->string,
+                       mine ? "  (yours " : "",
+                       mine ? state.own[i].cStr() : "",
+                       mine ? ")" : "");
         }
     }
 }
@@ -502,22 +525,23 @@ float own(const cvar_t* var)
 
 const char* lockedBecause()
 {
-    return state.shadowed && remote() ? "The server's rules govern while you play on it (a preset sets them): its host picks "
-                                        "them. Yours come back when you leave."
-                                      : nullptr;
+    return state.shadowed && remote()
+               ? "The server's rules govern while you play on it (a preset sets them): its host picks "
+                 "them. Yours come back when you leave."
+               : nullptr;
 }
 
 void serverWriteAll(sizebuf_t* msg)
 {
-    if(svs.maxclients <= 1)
+    if (svs.maxclients <= 1)
     {
         return; // (single player: its own rules)
     }
     build();
     za::Vector<int> which;
-    for(za::SizeT i = 0; i < state.list.size(); i++)
+    for (za::SizeT i = 0; i < state.list.size(); i++)
     {
-        if(state.list[i]->value != defaultOf(state.list[i]))
+        if (state.list[i]->value != defaultOf(state.list[i]))
         {
             which.pushBack(static_cast<int>(i));
         }
@@ -527,21 +551,21 @@ void serverWriteAll(sizebuf_t* msg)
 
 void serverFrame()
 {
-    if(!state.built || svs.maxclients <= 1)
+    if (!state.built || svs.maxclients <= 1)
     {
         return; // (serverReset builds them with the map)
     }
     za::Vector<int>& which = state.changed;
     which.clear();
-    for(za::SizeT i = 0; i < state.list.size(); i++)
+    for (za::SizeT i = 0; i < state.list.size(); i++)
     {
-        if(state.list[i]->value != state.sent[i])
+        if (state.list[i]->value != state.sent[i])
         {
             state.sent[i] = state.list[i]->value;
             which.pushBack(static_cast<int>(i));
         }
     }
-    if(which.size() > 0)
+    if (which.size() > 0)
     {
         writeRules(&sv.reliable_datagram, which.data(), static_cast<int>(which.size()), false);
     }
@@ -549,12 +573,12 @@ void serverFrame()
 
 void serverReset()
 {
-    if(svs.maxclients <= 1)
+    if (svs.maxclients <= 1)
     {
         return; // (single player: nothing to send, nothing gathered)
     }
     build();
-    for(za::SizeT i = 0; i < state.list.size(); i++)
+    for (za::SizeT i = 0; i < state.list.size(); i++)
     {
         state.sent[i] = state.list[i]->value;
     }
@@ -562,39 +586,42 @@ void serverReset()
 
 void clientParse()
 {
-    const int flags = MSG_ReadByte();
-    const int count = MSG_ReadByte();
+    const int  flags = MSG_ReadByte();
+    const int  count = MSG_ReadByte();
     const bool apply = remote(); // (a demo's, a listen host's own: read past)
-    if(apply)
+    if (apply)
     {
         build();
         shadow();
-        if(flags & flagAll)
+        if (flags & flagAll)
         {
-            for(cvar_t* var : state.list)
+            for (cvar_t* var : state.list)
             {
-                if(var->default_string && ZA_STRCMP(var->string, var->default_string))
+                if (var->default_string && ZA_STRCMP(var->string, var->default_string))
                 {
                     Cvar_SetQuick(var, var->default_string);
                 }
             }
         }
     }
-    for(int k = 0; k < count; k++)
+    for (int k = 0; k < count; k++)
     {
         char name[64];
         q_strlcpy(name, MSG_ReadString(), sizeof(name));
         const char* value = MSG_ReadString();
-        if(cvar_t* var = apply ? ruleNamed(name) : nullptr) // (a rule this build does not know: skipped)
+        if (cvar_t* var = apply ? ruleNamed(name) : nullptr) // (a rule this build does not know: skipped)
         {
-            char buf[64];
+            char        buf[64];
             const char* checked = checkedValue(static_cast<za::SizeT>(indexOf(var)), value, buf, sizeof(buf));
-            if(checked != value)
+            if (checked != value)
             {
-                Con_Warning("vr_serverrules: the server's %s \"%.32s\" %s%s\n", var->name, value, checked ? "clamped to " : "refused",
-                    checked ? checked : "");
+                Con_Warning("vr_serverrules: the server's %s \"%.32s\" %s%s\n",
+                            var->name,
+                            value,
+                            checked ? "clamped to " : "refused",
+                            checked ? checked : "");
             }
-            if(checked && ZA_STRCMP(var->string, checked))
+            if (checked && ZA_STRCMP(var->string, checked))
             {
                 Cvar_SetQuick(var, checked);
             }
@@ -604,14 +631,14 @@ void clientParse()
 
 void clientLeft()
 {
-    if(!state.shadowed)
+    if (!state.shadowed)
     {
         return;
     }
     state.shadowed = false;
-    for(za::SizeT i = 0; i < state.list.size(); i++)
+    for (za::SizeT i = 0; i < state.list.size(); i++)
     {
-        if(ZA_STRCMP(state.list[i]->string, state.own[i].cStr()))
+        if (ZA_STRCMP(state.list[i]->string, state.own[i].cStr()))
         {
             Cvar_SetQuick(state.list[i], state.own[i].cStr());
         }
@@ -631,15 +658,15 @@ void registerCommands()
 extern "C" void VR_ServerRulesConfigWrite(int begin)
 {
     using namespace qvr::serverrules;
-    if((begin != 0) == state.swapped || (begin && !state.shadowed))
+    if ((begin != 0) == state.swapped || (begin && !state.shadowed))
     {
         return;
     }
-    for(za::SizeT i = 0; i < state.list.size(); i++)
+    for (za::SizeT i = 0; i < state.list.size(); i++)
     {
-        if(begin)
+        if (begin)
         {
-            state.live[i] = state.list[i]->string;
+            state.live[i]         = state.list[i]->string;
             state.list[i]->string = state.own[i].cStr();
         }
         else

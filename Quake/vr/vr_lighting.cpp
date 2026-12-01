@@ -98,7 +98,7 @@ namespace
 {
 
 // Must match SHADOW_FUNCTIONS in vr_glsl.h.
-constexpr float shadowNear = 1.f;
+constexpr float shadowNear   = 1.f;
 constexpr float shadowBorder = 4.f;
 
 struct Face
@@ -117,25 +117,25 @@ constexpr Face faces[6] = {
 // ----------------------------------------------------------------------------
 // GL resources
 
-GLuint depthProgram = 0;
+GLuint depthProgram        = 0;
 GLuint depthLayeredProgram = 0; // vr_shadow_layered's (gl_viewport_layer_able)
 
 using DepthTarget = gfx::RenderTarget;
 
-DepthTarget atlas;        // rendered every frame: dynamic lights, and map lights' moving casters
-DepthTarget staticAtlas;  // map lights' world depth, cached
-DepthTarget noAtlas;      // 1 x 1, bound for an atlas not made (shadows off, no map lights): a shadow sampler on a unit
-                          // without a depth texture is undefined behaviour (a GL debug warning every draw)
+DepthTarget atlas;       // rendered every frame: dynamic lights, and map lights' moving casters
+DepthTarget staticAtlas; // map lights' world depth, cached
+DepthTarget noAtlas;     // 1 x 1, bound for an atlas not made (shadows off, no map lights): a shadow sampler on a unit
+                         // without a depth texture is undefined behaviour (a GL debug warning every draw)
 // GPU time of the shadow pass: begin and end timestamps, a few frames in flight.
 constexpr int timerFrames = 4;
-GLuint timers[timerFrames][2]{};
-bool timerPending[timerFrames]{};
-int timerIndex = 0;
-float lastMs = 0.f;
+GLuint        timers[timerFrames][2]{};
+bool          timerPending[timerFrames]{};
+int           timerIndex = 0;
+float         lastMs     = 0.f;
 
 bool ensureProgram()
 {
-    if(depthProgram)
+    if (depthProgram)
     {
         return true;
     }
@@ -149,14 +149,14 @@ void main()
     gl_ClipDistance[0] = dot(ClipPlane, vec4(Pos, 1.0));
 }
 )";
-    depthProgram = gfx::glProgram(vs, nullptr, "vr shadow depth");
+    depthProgram                    = gfx::glProgram(vs, nullptr, "vr shadow depth");
     gfx::ownDeferred(depthProgram, nullptr); // (no flag: asked again at its next use, as a failed make was)
-    if(depthProgram && gl_viewport_layer_able && !depthLayeredProgram)
+    if (depthProgram && gl_viewport_layer_able && !depthLayeredProgram)
     {
-        // The world's and the brush casters' for vr_shadow_layered: a draw's (Entry >> 3) matrices into the face (Entry & 7)
-        // and its viewport, each draw's instances its faces; the same arithmetic as the one above.
-        static constexpr const char* extensions[4] = {"", "GL_ARB_shader_viewport_layer_array",
-            "GL_AMD_vertex_shader_viewport_index", "GL_NV_viewport_array2"};
+        // The world's and the brush casters' for vr_shadow_layered: a draw's (Entry >> 3) matrices into the face (Entry
+        // & 7) and its viewport, each draw's instances its faces; the same arithmetic as the one above.
+        static constexpr const char* extensions[4] =
+            {"", "GL_ARB_shader_viewport_layer_array", "GL_AMD_vertex_shader_viewport_index", "GL_NV_viewport_array2"};
         static constexpr const char* layeredBody = R"(
 struct Draw
 {
@@ -178,9 +178,12 @@ void main()
     gl_ViewportIndex = int(face);
 }
 )";
-        char source[1024];
-        q_snprintf(source, sizeof(source), "#version 430\n#extension %s : require\n%s",
-            extensions[za::clamp(gl_viewport_layer_able, 1, 3)], layeredBody);
+        char                         source[1024];
+        q_snprintf(source,
+                   sizeof(source),
+                   "#version 430\n#extension %s : require\n%s",
+                   extensions[za::clamp(gl_viewport_layer_able, 1, 3)],
+                   layeredBody);
         depthLayeredProgram = gfx::glProgram(source, nullptr, "vr shadow depth layered");
         gfx::ownDeferred(depthLayeredProgram, nullptr);
     }
@@ -195,15 +198,19 @@ void destroy(DepthTarget& t)
 // A reversed-Z D32F depth texture that samples as a shadow map (hardware compare, bilinear).
 bool ensure(DepthTarget& t, int width, int height, const char* name)
 {
-    if(t.tex && t.width == width && t.height == height)
+    if (t.tex && t.width == width && t.height == height)
     {
         return true;
     }
     // (lit where the receiver is as near or nearer: GEQUAL)
-    const bool complete = t.ensure(width, height,
-        gfx::RenderTargetFormat{.internalFormat = GL_DEPTH_COMPONENT32F, .depth = true, .shadowCompare = true}, name);
+    const bool complete = t.ensure(width,
+                                   height,
+                                   gfx::RenderTargetFormat{.internalFormat = GL_DEPTH_COMPONENT32F,
+                                                           .depth          = true,
+                                                           .shadowCompare  = true},
+                                   name);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if(!complete)
+    if (!complete)
     {
         Con_Warning("VR lighting: %s framebuffer incomplete\n", name);
         return false;
@@ -220,18 +227,21 @@ bool ensure(DepthTarget& t, int width, int height, const char* name)
 struct ShadowView
 {
     glm::vec3 fwd, right, up;
-    float spread;
+    float     spread;
     glm::vec2 at; // the tile's corner in the atlas (texels)
 };
 
 // A point light's six faces, 3 x 2 from `origin`.
 int cubeViews(glm::vec2 origin, float size, ShadowView out[6])
 {
-    for(int face = 0; face < 6; face++)
+    for (int face = 0; face < 6; face++)
     {
         const Face& f = faces[face];
-        out[face] = {f.fwd, f.right, f.up, 1.f,
-            origin + glm::vec2{static_cast<float>(face % 3), static_cast<float>(face / 3)} * size};
+        out[face]     = {f.fwd,
+                         f.right,
+                         f.up,
+                         1.f,
+                         origin + glm::vec2{static_cast<float>(face % 3), static_cast<float>(face / 3)} * size};
     }
     return 6;
 }
@@ -248,8 +258,8 @@ void spotFrame(const glm::vec3& dir, glm::vec3& right, glm::vec3& up)
 glm::mat4 viewProj(const glm::vec3& light, const ShadowView& v, float size)
 {
     const float k = 1.f - 2.f * shadowBorder / size;
-    glm::mat4 view{1.f};
-    for(int c = 0; c < 3; c++)
+    glm::mat4   view{1.f};
+    for (int c = 0; c < 3; c++)
     {
         view[c][0] = v.right[c];
         view[c][1] = v.up[c];
@@ -270,18 +280,18 @@ glm::mat4 viewProj(const glm::vec3& light, const ShadowView& v, float size)
 // The view's frustum as Quake planes (inward), for R_CullBox on the alias models.
 void viewFrustum(const glm::vec3& light, const ShadowView& v, float size, mplane_t out[4])
 {
-    const float k = 1.f - 2.f * shadowBorder / size;
-    const glm::vec3 axis = v.fwd * (v.spread / k);
+    const float     k          = 1.f - 2.f * shadowBorder / size;
+    const glm::vec3 axis       = v.fwd * (v.spread / k);
     const glm::vec3 normals[4] = {axis - v.right, axis + v.right, axis - v.up, axis + v.up};
-    for(int i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
         const glm::vec3 n = glm::normalize(normals[i]);
-        out[i].normal[0] = n.x;
-        out[i].normal[1] = n.y;
-        out[i].normal[2] = n.z;
-        out[i].dist = glm::dot(n, light);
-        out[i].type = PLANE_ANYZ;
-        out[i].signbits = static_cast<byte>((n.x < 0.f ? 1 : 0) | (n.y < 0.f ? 2 : 0) | (n.z < 0.f ? 4 : 0));
+        out[i].normal[0]  = n.x;
+        out[i].normal[1]  = n.y;
+        out[i].normal[2]  = n.z;
+        out[i].dist       = glm::dot(n, light);
+        out[i].type       = PLANE_ANYZ;
+        out[i].signbits   = static_cast<byte>((n.x < 0.f ? 1 : 0) | (n.y < 0.f ? 2 : 0) | (n.z < 0.f ? 4 : 0));
     }
 }
 
@@ -290,27 +300,27 @@ void viewFrustum(const glm::vec3& light, const ShadowView& v, float size, mplane
 bool viewVisible(const glm::vec3& light, const ShadowView& v, float radius)
 {
     glm::vec3 pts[5] = {light};
-    int n = 1;
-    for(float sx : {-1.f, 1.f})
+    int       n      = 1;
+    for (float sx : {-1.f, 1.f})
     {
-        for(float sy : {-1.f, 1.f})
+        for (float sy : {-1.f, 1.f})
         {
             pts[n++] = light + (v.fwd + (v.right * sx + v.up * sy) * v.spread) * radius;
         }
     }
-    for(int p = 0; p < 4; p++)
+    for (int p = 0; p < 4; p++)
     {
         const glm::vec3 normal{frustum[p].normal[0], frustum[p].normal[1], frustum[p].normal[2]};
-        bool allOut = true;
-        for(const glm::vec3& pt : pts)
+        bool            allOut = true;
+        for (const glm::vec3& pt : pts)
         {
-            if(glm::dot(normal, pt) - frustum[p].dist > -16.f)
+            if (glm::dot(normal, pt) - frustum[p].dist > -16.f)
             {
                 allOut = false;
                 break;
             }
         }
-        if(allOut)
+        if (allOut)
         {
             return false;
         }
@@ -322,10 +332,10 @@ bool viewVisible(const glm::vec3& light, const ShadowView& v, float radius)
 // match the light clustering in gl_shaders.h.
 void spotBounds(const glm::vec3& light, const glm::vec3& dir, float radius, float c, glm::vec3& center, float& r)
 {
-    c = za::clamp(c, 0.f, 1.f);
+    c                 = za::clamp(c, 0.f, 1.f);
     const float along = c >= 0.7071f ? radius / (2.f * c) : radius * c;
-    r = za::min((c >= 0.7071f ? along : radius * za::sqrt(1.f - c * c)) * 1.01f + 1.f, radius);
-    center = light + dir * along;
+    r                 = za::min((c >= 0.7071f ? along : radius * za::sqrt(1.f - c * c)) * 1.01f + 1.f, radius);
+    center            = light + dir * along;
 }
 
 // ----------------------------------------------------------------------------
@@ -335,14 +345,17 @@ za::Vector<za::U32> indices;
 
 void addSurface(const msurface_t* s)
 {
-    if(s->flags & (SURF_DRAWSKY | SURF_DRAWTURB))
+    if (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB))
     {
         return;
     }
-    if(s->numedges < 3) { return; }
+    if (s->numedges < 3)
+    {
+        return;
+    }
     // One capacity check per polygon, keeping the same triangle fan and surface order.
     za::U32*& out = indices.reserveMore(static_cast<za::SizeT>(s->numedges - 2) * 3);
-    for(int k = 2; k < s->numedges; k++)
+    for (int k = 2; k < s->numedges; k++)
     {
         *out++ = static_cast<za::U32>(s->vbo_firstvert);
         *out++ = static_cast<za::U32>(s->vbo_firstvert + k - 1);
@@ -353,24 +366,24 @@ void addSurface(const msurface_t* s)
 // The world's surfaces within `radius` of `p` (walking the BSP like R_MarkLights).
 void collectWorld(const mnode_t* node, const glm::vec3& p, float radius)
 {
-    while(node->contents >= 0)
+    while (node->contents >= 0)
     {
         const mplane_t* plane = node->plane;
-        const float d = p.x * plane->normal[0] + p.y * plane->normal[1] + p.z * plane->normal[2] - plane->dist;
-        if(d > radius)
+        const float     d     = p.x * plane->normal[0] + p.y * plane->normal[1] + p.z * plane->normal[2] - plane->dist;
+        if (d > radius)
         {
             node = node->children[0];
             continue;
         }
-        if(d < -radius)
+        if (d < -radius)
         {
             node = node->children[1];
             continue;
         }
         const msurface_t* s = cl.worldmodel->surfaces + node->firstsurface;
-        for(unsigned i = 0; i < node->numsurfaces; i++, s++)
+        for (unsigned i = 0; i < node->numsurfaces; i++, s++)
         {
-            if(p.x + radius < s->mins[0] || p.x - radius > s->maxs[0] || p.y + radius < s->mins[1] ||
+            if (p.x + radius < s->mins[0] || p.x - radius > s->maxs[0] || p.y + radius < s->mins[1] ||
                 p.y - radius > s->maxs[1] || p.z + radius < s->mins[2] || p.z - radius > s->maxs[2])
             {
                 continue;
@@ -388,7 +401,7 @@ struct BrushCaster
     za::SizeT first, count; // in `indices`
 };
 za::Vector<BrushCaster> brushCasters;
-za::Vector<entity_t*> aliasCasters;
+za::Vector<entity_t*>   aliasCasters;
 
 // Rebuilt for every shadow-render invocation, including each portal camera. Only the model type is
 // filtered here: msgtime, itemsOnly, scale and origin remain live per-light tests in collectBrushes.
@@ -396,19 +409,22 @@ using BrushCandidates = za::Vector<entity_t*>; // (shadowScratch's: its room kep
 
 void collectBrushCandidates(BrushCandidates& candidates)
 {
-    for(int i = 1; i < cl.num_entities; i++)
+    for (int i = 1; i < cl.num_entities; i++)
     {
         entity_t* e = &cl_entities[i];
-        if(e->model && e->model->type == mod_brush) { candidates.pushBack(e); }
+        if (e->model && e->model->type == mod_brush)
+        {
+            candidates.pushBack(e);
+        }
     }
 }
 
 // A map light's moving casters, collected once a frame (whether it has any), drawn later.
 struct SlotCasters
 {
-    za::Vector<entity_t*> aliases;
+    za::Vector<entity_t*>   aliases;
     za::Vector<BrushCaster> brushes;
-    za::Vector<za::U32> indices;
+    za::Vector<za::U32>     indices;
 };
 za::Vector<SlotCasters> slotCasters; // by map slot
 
@@ -422,7 +438,7 @@ struct LayeredDraw
 static_assert(sizeof(LayeredDraw) == 6 * 64 + 16);
 struct LayeredCaster
 {
-    entity_t* e;
+    entity_t*     e;
     unsigned char bits; // its faces
 };
 
@@ -436,24 +452,27 @@ bool castersInBatchOrder(const entity_t* a, const entity_t* b)
 struct IndirectCommand
 {
     GLuint count, instanceCount, firstIndex;
-    GLint baseVertex;
+    GLint  baseVertex;
     GLuint baseInstance;
 };
 
 // A shadow map's draw's buffers (the main thread).
 struct CasterScratch
 {
-    za::Vector<glm::mat4> brushModels;    // the brush casters' model matrices
-    za::Vector<entity_t*> faceCasters;    // the alias casters drawn in this face (layered: in their faces)
-    za::Vector<unsigned char> posed;      // whether each alias caster is posed by bones
-    za::Vector<unsigned char> faceBits;   // layered: each of faceCasters' faces (bit f: face f)
-    za::Vector<LayeredCaster> layered;    // layered: the casters to sort by model (the alias renderer's batches)
-    za::Vector<entity_t*> holey;          // layered: the holey-skinned casters, drawn a face at a time
-    za::Vector<unsigned char> holeyBits;  // their faces
-    za::Vector<LayeredDraw> draws;        // layered: the world's and the brush casters' draws
-    za::Vector<za::U32> entries;         // their instances: draw << 3 | face
-    za::Vector<IndirectCommand> commands; // and commands
-    auto members() { return qvr::mem::list(brushModels, faceCasters, posed, faceBits, layered, holey, holeyBits, draws, entries, commands); }
+    za::Vector<glm::mat4>       brushModels; // the brush casters' model matrices
+    za::Vector<entity_t*>       faceCasters; // the alias casters drawn in this face (layered: in their faces)
+    za::Vector<unsigned char>   posed;       // whether each alias caster is posed by bones
+    za::Vector<unsigned char>   faceBits;    // layered: each of faceCasters' faces (bit f: face f)
+    za::Vector<LayeredCaster>   layered;     // layered: the casters to sort by model (the alias renderer's batches)
+    za::Vector<entity_t*>       holey;       // layered: the holey-skinned casters, drawn a face at a time
+    za::Vector<unsigned char>   holeyBits;   // their faces
+    za::Vector<LayeredDraw>     draws;       // layered: the world's and the brush casters' draws
+    za::Vector<za::U32>         entries;     // their instances: draw << 3 | face
+    za::Vector<IndirectCommand> commands;    // and commands
+    auto                        members()
+    {
+        return qvr::mem::list(brushModels, faceCasters, posed, faceBits, layered, holey, holeyBits, draws, entries, commands);
+    }
 };
 mem::Scratch<CasterScratch> casterScratch{"shadow casters"};
 
@@ -461,7 +480,7 @@ bool touches(const entity_t* e, const glm::vec3& light, float radius)
 {
     const glm::vec3 lo{e->model->mins[0], e->model->mins[1], e->model->mins[2]};
     const glm::vec3 hi{e->model->maxs[0], e->model->maxs[1], e->model->maxs[2]};
-    const float r = za::max(glm::length(lo), glm::length(hi)) * VR_EntityScale(e);
+    const float     r = za::max(glm::length(lo), glm::length(hi)) * VR_EntityScale(e);
     return glm::distance(geom::vec(e->origin), light) < radius + r;
 }
 
@@ -471,43 +490,44 @@ bool touches(const entity_t* e, const glm::vec3& light, float radius)
 void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, float radius, bool itemsOnly)
 {
     brushCasters.clear();
-    for(entity_t* candidate : candidates)
+    for (entity_t* candidate : candidates)
     {
         entity_t& e = *candidate;
         // (the boxes made in the game are not in the baked light either: vr_brushes.cpp)
-        if(!e.model || e.model->type != mod_brush || e.model == cl.worldmodel || e.msgtime != cl.mtime[0] ||
-            (itemsOnly && qvr::modelmeta::has(e.model, qvr::modelmeta::Trait::Submodel) && !qvr::brushes::isRuntime(e.model)) ||
+        if (!e.model || e.model->type != mod_brush || e.model == cl.worldmodel || e.msgtime != cl.mtime[0] ||
+            (itemsOnly && qvr::modelmeta::has(e.model, qvr::modelmeta::Trait::Submodel) &&
+             !qvr::brushes::isRuntime(e.model)) ||
             !touches(&e, light, radius))
         {
             continue;
         }
-        const za::SizeT first = indices.size();
-        const msurface_t* s = e.model->surfaces + e.model->firstmodelsurface;
-        for(int k = 0; k < e.model->nummodelsurfaces; k++, s++)
+        const za::SizeT   first = indices.size();
+        const msurface_t* s     = e.model->surfaces + e.model->firstmodelsurface;
+        for (int k = 0; k < e.model->nummodelsurfaces; k++, s++)
         {
             addSurface(s);
         }
-        if(indices.size() > first)
+        if (indices.size() > first)
         {
             brushCasters.pushBack({&e, first, indices.size() - first});
         }
     }
     // A box put away, shrinking into its holster (vr_collectfx.cpp): it cast its shadow in the hand a moment ago.
-    for(int c = 0; c < collectfx::maxCopies; c++)
+    for (int c = 0; c < collectfx::maxCopies; c++)
     {
         entity_t* e = collectfx::liveCopy(c);
-        if(!e || e->model->type != mod_brush || qvr::modelmeta::has(e->model, qvr::modelmeta::Trait::Submodel) ||
+        if (!e || e->model->type != mod_brush || qvr::modelmeta::has(e->model, qvr::modelmeta::Trait::Submodel) ||
             !touches(e, light, radius))
         {
             continue;
         }
-        const za::SizeT first = indices.size();
-        const msurface_t* s = e->model->surfaces + e->model->firstmodelsurface;
-        for(int k = 0; k < e->model->nummodelsurfaces; k++, s++)
+        const za::SizeT   first = indices.size();
+        const msurface_t* s     = e->model->surfaces + e->model->firstmodelsurface;
+        for (int k = 0; k < e->model->nummodelsurfaces; k++, s++)
         {
             addSurface(s);
         }
-        if(indices.size() > first)
+        if (indices.size() > first)
         {
             brushCasters.pushBack({e, first, indices.size() - first});
         }
@@ -530,43 +550,45 @@ void collectAliases(const glm::vec3& light, float radius, int ownEntity, bool se
 {
     aliasCasters.clear();
     const int selfCasters = self ? static_cast<int>(vr_shadow_self.value) : 0;
-    for(int i = 0; i < cl_numvisedicts; i++)
+    for (int i = 0; i < cl_numvisedicts; i++)
     {
         entity_t* e = cl_visedicts[i];
-        if(!e->model || e->model->type != mod_alias || (e->model->flags & MOD_NOSHADOW) || e->alpha != ENTALPHA_DEFAULT ||
-            e == &cl_entities[ownEntity])
+        if (!e->model || e->model->type != mod_alias || (e->model->flags & MOD_NOSHADOW) ||
+            e->alpha != ENTALPHA_DEFAULT || e == &cl_entities[ownEntity])
         {
             continue;
         }
-        if(VR_IsViewEntity(e))
+        if (VR_IsViewEntity(e))
         {
-            if(view::cloneSource(e))
+            if (view::cloneSource(e))
             {
                 continue; // the body's mirror image (vr_bodyclone.cpp): drawn only
             }
             const bool body = modelmeta::has(e->model, modelmeta::Trait::ContainsBody);
-            if(selfCasters <= 0 || (selfCasters == 1 && !body) ||
+            if (selfCasters <= 0 || (selfCasters == 1 && !body) ||
                 glm::distance(geom::vec(e->origin), light) > radius + viewEntityReach(e))
             {
                 continue;
             }
         }
-        else if(!touches(e, light, radius))
+        else if (!touches(e, light, radius))
         {
             continue;
         }
         aliasCasters.pushBack(e);
     }
     // The camera's list has been culled to one room. Virtual-light shadows need blockers on both path segments.
-    if(bothRooms)
+    if (bothRooms)
     {
-        for(int i = 1; i < cl.num_entities; i++)
+        for (int i = 1; i < cl.num_entities; i++)
         {
             entity_t* e = &cl_entities[i];
-            if(!e->model || e->model->type != mod_alias || e->msgtime != cl.mtime[0] ||
-               (e->model->flags & MOD_NOSHADOW) || e->alpha != ENTALPHA_DEFAULT || i == ownEntity ||
-               !touches(e, light, radius) || za::anyOf(aliasCasters.begin(), aliasCasters.end(),
-                   [e](const auto* p) { return p == e; })) { continue; }
+            if (!e->model || e->model->type != mod_alias || e->msgtime != cl.mtime[0] || (e->model->flags & MOD_NOSHADOW) ||
+                e->alpha != ENTALPHA_DEFAULT || i == ownEntity || !touches(e, light, radius) ||
+                za::anyOf(aliasCasters.begin(), aliasCasters.end(), [e](const auto* p) { return p == e; }))
+            {
+                continue;
+            }
             aliasCasters.pushBack(e);
         }
     }
@@ -575,9 +597,9 @@ void collectAliases(const glm::vec3& light, float radius, int ownEntity, bool se
 // ----------------------------------------------------------------------------
 // Drawing
 
-int facesDrawn = 0;
-int modelsDrawn = 0; // model draws, over all faces
-float cpuMs = 0.f;
+int   facesDrawn  = 0;
+int   modelsDrawn = 0; // model draws, over all faces
+float cpuMs       = 0.f;
 
 glm::vec4 aliasShadowClip{0.f, 0.f, 0.f, 1.f};
 
@@ -586,29 +608,31 @@ glm::vec4 aliasShadowClip{0.f, 0.f, 0.f, 1.f};
 // program deleted and its name made again holds 0s). r_perf_off 32: sent always.
 struct ShadowClipSent
 {
-    GLuint program = 0;
-    unsigned int serial = 0;
-    glm::vec4 plane{0.f};
+    GLuint       program = 0;
+    unsigned int serial  = 0;
+    glm::vec4    plane{0.f};
 };
 ShadowClipSent shadowClipSent[32]; // seat-shared: the GL context's programs (one context for every seat)
 
 void drawIndices(const glm::mat4& mvp, za::SizeT first, za::SizeT count, const glm::vec4& clip)
 {
-    if(!count)
+    if (!count)
     {
         return;
     }
     GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, &mvp[0][0]);
     GL_Uniform4fvFunc(4, 1, &clip[0]);
-    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(count), GL_UNSIGNED_INT,
-        reinterpret_cast<const void*>(first * sizeof(za::U32)));
+    glDrawElements(GL_TRIANGLES,
+                   static_cast<GLsizei>(count),
+                   GL_UNSIGNED_INT,
+                   reinterpret_cast<const void*>(first * sizeof(za::U32)));
 }
 
 bool sphereInView(const mplane_t planes[4], const float c[3], float r)
 {
-    for(int p = 0; p < 4; p++)
+    for (int p = 0; p < 4; p++)
     {
-        if(DotProduct(planes[p].normal, c) - planes[p].dist < -r)
+        if (DotProduct(planes[p].normal, c) - planes[p].dist < -r)
         {
             return false;
         }
@@ -620,44 +644,48 @@ bool sphereInView(const mplane_t planes[4], const float c[3], float r)
 // per face), or an alias caster whose bounding sphere reaches into the face's (widened) pyramid. The
 // player's own models and skeletal (posed) ones get at least 96 units and twice their bounds: posed
 // limbs, hands and held weapons reach past a model's bounds.
-bool viewHasCasters(const glm::vec3& light, const ShadowView& view, float size, bool brushes, bool aliases,
-    const za::Vector<unsigned char>& posed)
+bool viewHasCasters(const glm::vec3&                 light,
+                    const ShadowView&                view,
+                    float                            size,
+                    bool                             brushes,
+                    bool                             aliases,
+                    const za::Vector<unsigned char>& posed)
 {
-    if(brushes && !brushCasters.empty())
+    if (brushes && !brushCasters.empty())
     {
         return true;
     }
-    if(!aliases)
+    if (!aliases)
     {
         return false;
     }
     mplane_t planes[4];
     viewFrustum(light, view, size, planes);
-    for(za::SizeT i = 0; i < aliasCasters.size(); i++)
+    for (za::SizeT i = 0; i < aliasCasters.size(); i++)
     {
         const entity_t* e = aliasCasters[i];
         const glm::vec3 lo{e->model->mins[0], e->model->mins[1], e->model->mins[2]};
         const glm::vec3 hi{e->model->maxs[0], e->model->maxs[1], e->model->maxs[2]};
-        float r = za::max(glm::length(lo), glm::length(hi)) * VR_EntityScale(e);
-        if(posed.size() > i && posed[i])
+        float           r = za::max(glm::length(lo), glm::length(hi)) * VR_EntityScale(e);
+        if (posed.size() > i && posed[i])
         {
             r = za::max(r * 2.f, 96.f);
         }
-        else if(VR_IsViewEntity(e))
+        else if (VR_IsViewEntity(e))
         {
             r = viewEntityReach(e);
         }
         const glm::vec3 c{e->origin[0], e->origin[1], e->origin[2]};
-        bool inside = true;
-        for(const mplane_t& p : planes)
+        bool            inside = true;
+        for (const mplane_t& p : planes)
         {
-            if(p.normal[0] * c.x + p.normal[1] * c.y + p.normal[2] * c.z - p.dist < -r)
+            if (p.normal[0] * c.x + p.normal[1] * c.y + p.normal[2] * c.z - p.dist < -r)
             {
                 inside = false;
                 break;
             }
         }
-        if(inside)
+        if (inside)
         {
             return true;
         }
@@ -665,8 +693,8 @@ bool viewHasCasters(const glm::vec3& light, const ShadowView& view, float size, 
     return false;
 }
 
-// vr_shadow_layered: a light's casters drawn once into all its faces (each face a viewport, chosen in the vertex shader:
-// gl_viewport_layer_able), instead of once per face. layeredOverride -1 as the cvar says, 0 or 1 forced
+// vr_shadow_layered: a light's casters drawn once into all its faces (each face a viewport, chosen in the vertex
+// shader: gl_viewport_layer_able), instead of once per face. layeredOverride -1 as the cvar says, 0 or 1 forced
 // (vr_shadow_layered_check).
 int layeredOverride = -1;
 
@@ -681,18 +709,28 @@ bool layeredShadows()
 // reaches by the same tests a face at a time makes (R_CullModelForEntity on the face's frustum, the view entities'
 // wider sphere, the posed ones in every face), set up once (lerp, matrices, bones); the holey-skinned ones (their
 // fragment shader's alpha test) a face at a time after.
-void drawLayered(const glm::vec3& light, float radius, const ShadowView* views, int numViews, float size, za::SizeT worldCount,
-    bool brushes, bool aliases, unsigned* faceMask, const glm::vec4& plane, GLuint ibuf, GLbyte* iofs)
+void drawLayered(const glm::vec3&  light,
+                 float             radius,
+                 const ShadowView* views,
+                 int               numViews,
+                 float             size,
+                 za::SizeT         worldCount,
+                 bool              brushes,
+                 bool              aliases,
+                 unsigned*         faceMask,
+                 const glm::vec4&  plane,
+                 GLuint            ibuf,
+                 GLbyte*           iofs)
 {
     CasterScratch& cs = casterScratch;
-    glm::mat4 vps[6]{};
-    mplane_t planes[6][4]{};
-    unsigned visible = 0u;
-    GLuint numVisible = 0;
-    for(int face = 0; face < numViews; face++)
+    glm::mat4      vps[6]{};
+    mplane_t       planes[6][4]{};
+    unsigned       visible    = 0u;
+    GLuint         numVisible = 0;
+    for (int face = 0; face < numViews; face++)
     {
         const ShadowView& view = views[face];
-        if(!viewVisible(light, view, radius))
+        if (!viewVisible(light, view, radius))
         {
             continue;
         }
@@ -701,77 +739,89 @@ void drawLayered(const glm::vec3& light, float radius, const ShadowView* views, 
         vps[face] = viewProj(light, view, size);
         viewFrustum(light, view, size, planes[face]);
         // As glViewport's integers a face at a time.
-        GL_ViewportIndexedfFunc(static_cast<GLuint>(face), static_cast<float>(static_cast<int>(view.at.x)),
-            static_cast<float>(static_cast<int>(view.at.y)), static_cast<float>(static_cast<int>(size)),
-            static_cast<float>(static_cast<int>(size)));
+        GL_ViewportIndexedfFunc(static_cast<GLuint>(face),
+                                static_cast<float>(static_cast<int>(view.at.x)),
+                                static_cast<float>(static_cast<int>(view.at.y)),
+                                static_cast<float>(static_cast<int>(size)),
+                                static_cast<float>(static_cast<int>(size)));
         facesDrawn++;
-        if(faceMask && viewHasCasters(light, view, size, brushes, aliases, cs.posed))
+        if (faceMask && viewHasCasters(light, view, size, brushes, aliases, cs.posed))
         {
             *faceMask |= 1u << face;
         }
     }
-    if(!visible)
+    if (!visible)
     {
         return;
     }
 
-    if(!indices.empty() && (worldCount || (brushes && !brushCasters.empty())))
+    if (!indices.empty() && (worldCount || (brushes && !brushCasters.empty())))
     {
         cs.draws.clear();
         cs.entries.clear();
         cs.commands.clear();
         const za::SizeT base = reinterpret_cast<za::UIntPtrT>(iofs) / sizeof(za::U32);
-        const auto add = [&](za::SizeT first, za::SizeT count, const glm::mat4* model, const glm::vec4& clip)
+        const auto      add  = [&](za::SizeT first, za::SizeT count, const glm::mat4* model, const glm::vec4& clip)
         {
-            if(!count)
+            if (!count)
             {
                 return;
             }
-            const za::U32 draw = static_cast<za::U32>(cs.draws.size());
-            LayeredDraw& d = cs.draws.emplaceBack();
-            const GLuint baseInstance = static_cast<GLuint>(cs.entries.size());
-            for(int face = 0; face < 6; face++)
+            const za::U32 draw         = static_cast<za::U32>(cs.draws.size());
+            LayeredDraw&  d            = cs.draws.emplaceBack();
+            const GLuint  baseInstance = static_cast<GLuint>(cs.entries.size());
+            for (int face = 0; face < 6; face++)
             {
                 d.mvp[face] = glm::mat4{0.f};
-                if(visible & (1u << face))
+                if (visible & (1u << face))
                 {
                     d.mvp[face] = model ? vps[face] * *model : vps[face]; // as drawIndices' a face at a time
                     cs.entries.pushBack(draw << 3 | static_cast<za::U32>(face));
                 }
             }
             d.clip = clip;
-            cs.commands.pushBack({static_cast<GLuint>(count), numVisible, static_cast<GLuint>(base + first), 0, baseInstance});
+            cs.commands.pushBack(
+                {static_cast<GLuint>(count), numVisible, static_cast<GLuint>(base + first), 0, baseInstance});
         };
         add(0, worldCount, nullptr, plane);
-        for(za::SizeT i = 0; brushes && i < cs.brushModels.size(); i++)
+        for (za::SizeT i = 0; brushes && i < cs.brushModels.size(); i++)
         {
             add(brushCasters[i].first, brushCasters[i].count, &cs.brushModels[i], glm::transpose(cs.brushModels[i]) * plane);
         }
-        if(!cs.commands.empty())
+        if (!cs.commands.empty())
         {
-            GLuint drawBuf = 0, entryBuf = 0, commandBuf = 0;
-            GLbyte *drawOfs = nullptr, *entryOfs = nullptr, *commandOfs = nullptr;
+            GLuint          drawBuf = 0, entryBuf = 0, commandBuf = 0;
+            GLbyte *        drawOfs = nullptr, *entryOfs = nullptr, *commandOfs = nullptr;
             const za::SizeT drawBytes = cs.draws.size() * sizeof(LayeredDraw);
             GL_Upload(GL_SHADER_STORAGE_BUFFER, cs.draws.data(), drawBytes, &drawBuf, &drawOfs);
             GL_Upload(GL_ARRAY_BUFFER, cs.entries.data(), cs.entries.size() * sizeof(za::U32), &entryBuf, &entryOfs);
-            GL_Upload(GL_DRAW_INDIRECT_BUFFER, cs.commands.data(), cs.commands.size() * sizeof(IndirectCommand), &commandBuf,
-                &commandOfs);
+            GL_Upload(GL_DRAW_INDIRECT_BUFFER,
+                      cs.commands.data(),
+                      cs.commands.size() * sizeof(IndirectCommand),
+                      &commandBuf,
+                      &commandOfs);
             GL_UseProgram(depthLayeredProgram);
             GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(2) | GLS_INSTANCED_ATTRIBS(1));
-            GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 7, drawBuf, reinterpret_cast<GLintptr>(drawOfs),
-                static_cast<GLsizeiptr>(drawBytes));
+            GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER,
+                               7,
+                               drawBuf,
+                               reinterpret_cast<GLintptr>(drawOfs),
+                               static_cast<GLsizeiptr>(drawBytes));
             GL_BindBuffer(GL_ARRAY_BUFFER, entryBuf);
             GL_VertexAttribIPointerFunc(0, 1, GL_UNSIGNED_INT, 0, entryOfs);
             GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo);
             GL_VertexAttribPointerFunc(1, 3, GL_FLOAT, GL_FALSE, sizeof(glvert_t), nullptr);
             GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibuf);
             GL_BindBuffer(GL_DRAW_INDIRECT_BUFFER, commandBuf);
-            GL_MultiDrawElementsIndirectFunc(GL_TRIANGLES, GL_UNSIGNED_INT, commandOfs, static_cast<GLsizei>(cs.commands.size()),
-                sizeof(IndirectCommand));
+            GL_MultiDrawElementsIndirectFunc(GL_TRIANGLES,
+                                             GL_UNSIGNED_INT,
+                                             commandOfs,
+                                             static_cast<GLsizei>(cs.commands.size()),
+                                             sizeof(IndirectCommand));
         }
     }
 
-    if(aliases && !aliasCasters.empty())
+    if (aliases && !aliasCasters.empty())
     {
         QVR_PROFILE("shadow alias draw");
         mplane_t savedFrustum[4];
@@ -780,40 +830,40 @@ void drawLayered(const glm::vec3& light, float radius, const ShadowView* views, 
         cs.layered.clear();
         cs.holey.clear();
         cs.holeyBits.clear();
-        for(za::SizeT i = 0; i < aliasCasters.size(); i++)
+        for (za::SizeT i = 0; i < aliasCasters.size(); i++)
         {
-            entity_t* e = aliasCasters[i];
-            const bool view = VR_IsViewEntity(e);
+            entity_t*   e     = aliasCasters[i];
+            const bool  view  = VR_IsViewEntity(e);
             const float reach = view ? viewEntityReach(e) : 0.f;
-            unsigned bits = cs.posed[i] ? visible : 0u;
+            unsigned    bits  = cs.posed[i] ? visible : 0u;
             // A face at a time: in the face's casters by the sphere (the view entities) or R_CullModelForEntity, then
             // culled by the alias renderer's own R_CullModelForEntity (its bounds once here, R_CullBox each face).
             vec3_t mins, maxs;
-            if(!cs.posed[i])
+            if (!cs.posed[i])
             {
                 R_GetEntityBounds(e, mins, maxs);
             }
-            for(int face = 0; face < numViews && !cs.posed[i]; face++)
+            for (int face = 0; face < numViews && !cs.posed[i]; face++)
             {
-                if(!(visible & (1u << face)))
+                if (!(visible & (1u << face)))
                 {
                     continue;
                 }
                 ZA_MEMCPY(frustum, planes[face], sizeof(planes[face]));
-                if((!view || sphereInView(frustum, e->origin, reach)) && !R_CullBox(mins, maxs))
+                if ((!view || sphereInView(frustum, e->origin, reach)) && !R_CullBox(mins, maxs))
                 {
                     bits |= 1u << face;
                 }
             }
-            if(!bits)
+            if (!bits)
             {
                 continue;
             }
-            for(unsigned b = bits; b; b &= b - 1u)
+            for (unsigned b = bits; b; b &= b - 1u)
             {
                 modelsDrawn++; // a draw per face, as a face at a time
             }
-            if(e->model->flags & MF_HOLEY)
+            if (e->model->flags & MF_HOLEY)
             {
                 cs.holey.pushBack(e);
                 cs.holeyBits.pushBack(static_cast<unsigned char>(bits));
@@ -826,35 +876,37 @@ void drawLayered(const glm::vec3& light, float radius, const ShadowView* views, 
         ZA_MEMCPY(frustum, savedFrustum, sizeof(savedFrustum));
         // By model and skin: the alias renderer draws a run of the same model and skin as one batch (the depth is the
         // nearest whatever the order).
-        za::quickSort(cs.layered.begin(), cs.layered.end(), [](const LayeredCaster& a, const LayeredCaster& b)
-        {
+        za::quickSort(cs.layered.begin(), cs.layered.end(), [](const LayeredCaster& a, const LayeredCaster& b) {
             return castersInBatchOrder(a.e, b.e);
         });
         cs.faceCasters.clear();
         cs.faceBits.clear();
-        for(const LayeredCaster& c : cs.layered)
+        for (const LayeredCaster& c : cs.layered)
         {
             cs.faceCasters.pushBack(c.e);
             cs.faceBits.pushBack(c.bits);
         }
         profile::end();
-        if(!cs.faceCasters.empty())
+        if (!cs.faceCasters.empty())
         {
-            QVR_TRACY_CALL("shadow alias layered draw", R_DrawAliasModelsDepthLayered(cs.faceCasters.data(),
-                cs.faceBits.data(), static_cast<int>(cs.faceCasters.size()), &vps[0][0][0]));
+            QVR_TRACY_CALL("shadow alias layered draw",
+                           R_DrawAliasModelsDepthLayered(cs.faceCasters.data(),
+                                                         cs.faceBits.data(),
+                                                         static_cast<int>(cs.faceCasters.size()),
+                                                         &vps[0][0][0]));
         }
         // The holey ones a face at a time (glViewport sets every viewport: after the layered draws).
-        for(int face = 0; face < numViews && !cs.holey.empty(); face++)
+        for (int face = 0; face < numViews && !cs.holey.empty(); face++)
         {
             cs.faceCasters.clear();
-            for(za::SizeT i = 0; i < cs.holey.size(); i++)
+            for (za::SizeT i = 0; i < cs.holey.size(); i++)
             {
-                if(cs.holeyBits[i] & (1u << face))
+                if (cs.holeyBits[i] & (1u << face))
                 {
                     cs.faceCasters.pushBack(cs.holey[i]);
                 }
             }
-            if(cs.faceCasters.empty())
+            if (cs.faceCasters.empty())
             {
                 continue;
             }
@@ -875,16 +927,28 @@ void drawLayered(const glm::vec3& light, float radius, const ShadowView* views, 
 // Renders a light's views (tiles of `size` texels) in `target`: `worldCount` indices of the world
 // (from 0), the brush casters, and the alias casters. faceMask: the views drawn with moving casters
 // in them (viewHasCasters), for the world shader to skip the others' lookups (MapLightShadow).
-void renderLight(DepthTarget& target, const glm::vec3& light, float radius, const ShadowView* views, int numViews, float size,
-    za::SizeT worldCount, bool brushes, bool aliases, unsigned* faceMask = nullptr, const glm::vec4* clip = nullptr)
+void renderLight(DepthTarget&      target,
+                 const glm::vec3&  light,
+                 float             radius,
+                 const ShadowView* views,
+                 int               numViews,
+                 float             size,
+                 za::SizeT         worldCount,
+                 bool              brushes,
+                 bool              aliases,
+                 unsigned*         faceMask = nullptr,
+                 const glm::vec4*  clip     = nullptr)
 {
     const glm::vec4 plane = clip ? *clip : glm::vec4{0.f, 0.f, 0.f, 1.f};
-    aliasShadowClip = plane;
-    if(clip) { glEnable(GL_CLIP_DISTANCE0); }
+    aliasShadowClip       = plane;
+    if (clip)
+    {
+        glEnable(GL_CLIP_DISTANCE0);
+    }
     const bool anyGeometry = !indices.empty();
-    GLuint ibuf = 0;
-    GLbyte* iofs = nullptr;
-    if(anyGeometry)
+    GLuint     ibuf        = 0;
+    GLbyte*    iofs        = nullptr;
+    if (anyGeometry)
     {
         GL_Upload(GL_ELEMENT_ARRAY_BUFFER, indices.data(), indices.size() * sizeof(za::U32), &ibuf, &iofs);
     }
@@ -892,9 +956,9 @@ void renderLight(DepthTarget& target, const glm::vec3& light, float radius, cons
     // The brush casters' model matrices, the same for every face.
     za::Vector<glm::mat4>& brushModels = casterScratch.brushModels;
     brushModels.clear();
-    if(brushes)
+    if (brushes)
     {
-        for(const BrushCaster& b : brushCasters)
+        for (const BrushCaster& b : brushCasters)
         {
             float m[16];
             // As R_DrawBrushModels draws it: pitch inverted, then the networked scale and
@@ -908,10 +972,10 @@ void renderLight(DepthTarget& target, const glm::vec3& light, float radius, cons
     }
     // Skeletal (IK-posed) casters: the alias renderer draws them unculled (their limbs reach past the
     // model's bounds); each face gets them all.
-    za::Vector<entity_t*>& faceCasters = casterScratch.faceCasters;
-    za::Vector<unsigned char>& posed = casterScratch.posed;
+    za::Vector<entity_t*>&     faceCasters = casterScratch.faceCasters;
+    za::Vector<unsigned char>& posed       = casterScratch.posed;
     posed.resize(aliasCasters.size());
-    for(za::SizeT i = 0; aliases && i < aliasCasters.size(); i++)
+    for (za::SizeT i = 0; aliases && i < aliasCasters.size(); i++)
     {
         posed[i] = VR_AliasBonePoses(aliasCasters[i], nullptr) != 0;
     }
@@ -919,26 +983,26 @@ void renderLight(DepthTarget& target, const glm::vec3& light, float radius, cons
 
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
     const bool layered = layeredShadows();
-    if(layered)
+    if (layered)
     {
         drawLayered(light, radius, views, numViews, size, worldCount, brushes, aliases, faceMask, plane, ibuf, iofs);
     }
-    for(int face = 0; !layered && face < numViews; face++) // a face at a time (vr_shadow_layered 0, or no extension)
+    for (int face = 0; !layered && face < numViews; face++) // a face at a time (vr_shadow_layered 0, or no extension)
     {
         const ShadowView& view = views[face];
-        if(!viewVisible(light, view, radius))
+        if (!viewVisible(light, view, radius))
         {
             continue;
         }
         glViewport(static_cast<int>(view.at.x), static_cast<int>(view.at.y), static_cast<int>(size), static_cast<int>(size));
         const glm::mat4 vp = viewProj(light, view, size);
         facesDrawn++;
-        if(faceMask && viewHasCasters(light, view, size, brushes, aliases, posed))
+        if (faceMask && viewHasCasters(light, view, size, brushes, aliases, posed))
         {
             *faceMask |= 1u << face;
         }
 
-        if(anyGeometry && (worldCount || (brushes && !brushCasters.empty())))
+        if (anyGeometry && (worldCount || (brushes && !brushCasters.empty())))
         {
             GL_UseProgram(depthProgram);
             GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(1));
@@ -947,14 +1011,16 @@ void renderLight(DepthTarget& target, const glm::vec3& light, float radius, cons
             GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibuf);
             const za::SizeT base = reinterpret_cast<za::UIntPtrT>(iofs) / sizeof(za::U32);
             drawIndices(vp, base, worldCount, plane);
-            for(za::SizeT i = 0; i < brushModels.size(); i++)
+            for (za::SizeT i = 0; i < brushModels.size(); i++)
             {
-                drawIndices(vp * brushModels[i], base + brushCasters[i].first, brushCasters[i].count,
-                    glm::transpose(brushModels[i]) * plane);
+                drawIndices(vp * brushModels[i],
+                            base + brushCasters[i].first,
+                            brushCasters[i].count,
+                            glm::transpose(brushModels[i]) * plane);
             }
         }
 
-        if(aliases && !aliasCasters.empty())
+        if (aliases && !aliasCasters.empty())
         {
             QVR_PROFILE("shadow alias draw");
             // The alias renderer reads the camera's view-projection and frustum: this face's.
@@ -965,15 +1031,16 @@ void renderLight(DepthTarget& target, const glm::vec3& light, float radius, cons
             // it has set the model up) would leave out the rest.
             // The view entities (the hands, the guns) by a wider sphere (viewEntityReach).
             faceCasters.clear();
-            for(za::SizeT i = 0; i < aliasCasters.size(); i++)
+            for (za::SizeT i = 0; i < aliasCasters.size(); i++)
             {
                 entity_t* e = aliasCasters[i];
-                if(posed[i] || (VR_IsViewEntity(e) ? sphereInView(frustum, e->origin, viewEntityReach(e)) : !R_CullModelForEntity(e)))
+                if (posed[i] ||
+                    (VR_IsViewEntity(e) ? sphereInView(frustum, e->origin, viewEntityReach(e)) : !R_CullModelForEntity(e)))
                 {
                     faceCasters.pushBack(e);
                 }
             }
-            if(!faceCasters.empty())
+            if (!faceCasters.empty())
             {
                 // In batch order, as the layered path's: a draw per model and skin, not per change of model (a
                 // pile's 135 casters: 1806 draws and 1.16 ms of GPU for 12 faces, ES's path; QUEST_OPTIMISATIONS.md 6b).
@@ -988,7 +1055,10 @@ void renderLight(DepthTarget& target, const glm::vec3& light, float radius, cons
             ZA_MEMCPY(frustum, savedFrustum, sizeof(savedFrustum));
         }
     }
-    if(clip) { glDisable(GL_CLIP_DISTANCE0); }
+    if (clip)
+    {
+        glDisable(GL_CLIP_DISTANCE0);
+    }
     aliasShadowClip = glm::vec4{0.f, 0.f, 0.f, 1.f};
 }
 
@@ -997,16 +1067,16 @@ void renderLight(DepthTarget& target, const glm::vec3& light, float radius, cons
 
 struct DlightSlot
 {
-    bool selected = false; // has a tile in the atlas this frame (wanted, or fading out)
-    bool wanted = false;   // among the vr_shadow_dlights most important this frame
-    bool spot = false;     // one tile round its cone instead of six faces
-    bool seen = false;     // the same light (key) was alive at the last selection
-    bool fresh = false;    // ... and was not: it has just appeared
-    int key = 0;
-    float held = 0.f;      // seconds it has been wanted (shadowHoldTime)
-    float strength = 0.f;  // its shadow's fade, 0..1 (shadowFadeTime)
-    float distFade = 1.f;  // less over the last shadowDistanceFade of vr_shadow_distance
-    float size = 0.f;
+    bool      selected = false; // has a tile in the atlas this frame (wanted, or fading out)
+    bool      wanted   = false; // among the vr_shadow_dlights most important this frame
+    bool      spot     = false; // one tile round its cone instead of six faces
+    bool      seen     = false; // the same light (key) was alive at the last selection
+    bool      fresh    = false; // ... and was not: it has just appeared
+    int       key      = 0;
+    float     held     = 0.f; // seconds it has been wanted (shadowHoldTime)
+    float     strength = 0.f; // its shadow's fade, 0..1 (shadowFadeTime)
+    float     distFade = 1.f; // less over the last shadowDistanceFade of vr_shadow_distance
+    float     size     = 0.f;
     glm::vec2 origin{0.f};
 };
 
@@ -1016,12 +1086,12 @@ struct DlightSlot
 // they fade out over the last
 // shadowDistanceFade of vr_shadow_distance. A light fading out keeps its tile until faded, past
 // the budget by at most shadowFadeExtra lights.
-constexpr float shadowFadeTime = 0.4f;
-constexpr float shadowHoldTime = 1.f;
+constexpr float shadowFadeTime   = 0.4f;
+constexpr float shadowHoldTime   = 1.f;
 constexpr float shadowHysteresis = 1.3f;
 constexpr float shadowHoldBonus = 2.f; // (on top of the hysteresis, within shadowHoldTime: a far brighter light still wins)
 constexpr float shadowDistanceFade = 0.15f;
-constexpr int shadowFadeExtra = 2;
+constexpr int   shadowFadeExtra    = 2;
 
 [[nodiscard]] float distanceFade(float beyond)
 {
@@ -1039,13 +1109,13 @@ za::Array<DlightSlot, MAX_DLIGHTS> dlightSlots;
 constexpr float worldCasterMargin = 24.f;
 struct WorldCasters
 {
-    const qmodel_t* world = nullptr;
-    int generation = -1;
-    glm::vec3 center{0.f};
-    float reach = -1.f; // collected for: the world's surfaces within `reach` of `center` (-1: none yet)
+    const qmodel_t*     world      = nullptr;
+    int                 generation = -1;
+    glm::vec3           center{0.f};
+    float               reach = -1.f; // collected for: the world's surfaces within `reach` of `center` (-1: none yet)
     za::Vector<za::U32> indices;
 };
-za::Array<WorldCasters, MAX_DLIGHTS> worldCasters; // by cl_dlights slot
+za::Array<WorldCasters, MAX_DLIGHTS> worldCasters;   // by cl_dlights slot
 int worldCastersKept = 0, worldCastersCollected = 0; // since the last vr_shadow_caster_stats
 int casterCacheOverride = -1; // vr_shadow_layered_check casters: the mode it draws with (-1: vr_shadow_caster_cache's)
 
@@ -1054,14 +1124,14 @@ void collectWorldCached(int slot, const glm::vec3& center, float reach)
 {
     WorldCasters& wc = worldCasters[slot];
     const float mode = casterCacheOverride >= 0 ? static_cast<float>(casterCacheOverride) : vr_shadow_caster_cache.value;
-    if(mode <= 0.f)
+    if (mode <= 0.f)
     {
         wc.reach = -1.f;
         collectWorld(cl.worldmodel->nodes, center, reach);
         return;
     }
-    if(mode < 2.f && wc.world == cl.worldmodel && wc.generation == worldGeneration() &&
-        wc.reach >= 0.f && glm::distance(center, wc.center) + reach <= wc.reach)
+    if (mode < 2.f && wc.world == cl.worldmodel && wc.generation == worldGeneration() && wc.reach >= 0.f &&
+        glm::distance(center, wc.center) + reach <= wc.reach)
     {
         indices = wc.indices;
         worldCastersKept++;
@@ -1070,10 +1140,10 @@ void collectWorldCached(int slot, const glm::vec3& center, float reach)
     // Collected before: a light that moves, grows or comes and goes here. (vr_shadow_caster_cache 2: the wider set
     // collected every frame, a check that it draws the same shadows as the exact one.)
     const bool changed = wc.reach >= 0.f || mode >= 2.f;
-    wc.world = cl.worldmodel;
-    wc.generation = worldGeneration();
-    wc.center = center;
-    wc.reach = reach + (changed ? worldCasterMargin : 0.f);
+    wc.world           = cl.worldmodel;
+    wc.generation      = worldGeneration();
+    wc.center          = center;
+    wc.reach           = reach + (changed ? worldCasterMargin : 0.f);
     collectWorld(cl.worldmodel->nodes, wc.center, wc.reach);
     wc.indices = indices;
     worldCastersCollected++;
@@ -1083,16 +1153,16 @@ void collectWorldCached(int slot, const glm::vec3& center, float reach)
 // death time).
 struct Spot
 {
-    int key = 0;
-    float die = -1.f;
+    int       key = 0;
+    float     die = -1.f;
     glm::vec3 dir{1.f, 0.f, 0.f};
-    float cosInner = 1.f, cosOuter = 1.f;
+    float     cosInner = 1.f, cosOuter = 1.f;
 };
 za::Array<Spot, MAX_DLIGHTS> spots;
 
 [[nodiscard]] const Spot* spotOf(int index)
 {
-    if(index < 0 || index >= MAX_DLIGHTS)
+    if (index < 0 || index >= MAX_DLIGHTS)
     {
         return nullptr;
     }
@@ -1112,7 +1182,7 @@ za::Array<Spot, MAX_DLIGHTS> spots;
 // light (its key and death time).
 struct NoShadow
 {
-    int key = 0;
+    int   key = 0;
     float die = -1.f;
 };
 za::Array<NoShadow, MAX_DLIGHTS> noShadows;
@@ -1120,36 +1190,36 @@ za::Array<NoShadow, MAX_DLIGHTS> rigLights; // (lighting::dlightRig: the same ke
 
 struct MapSlot
 {
-    int light = -1;       // index in modellight::mapLights()
-    float fade = 0.f;     // 0..1
-    float distFade = 1.f; // less over the last shadowDistanceFade of vr_shadow_distance
-    float held = 0.f;     // seconds since it was chosen (shadowHoldTime)
-    bool wanted = false;
-    bool cached = false;  // world depth rendered in staticAtlas
-    bool hasCasters = false;
-    unsigned faceMask = 0x3fu; // the faces its moving casters were drawn in this frame (bit 0 +x .. bit 5 -z)
+    int       light      = -1;  // index in modellight::mapLights()
+    float     fade       = 0.f; // 0..1
+    float     distFade   = 1.f; // less over the last shadowDistanceFade of vr_shadow_distance
+    float     held       = 0.f; // seconds since it was chosen (shadowHoldTime)
+    bool      wanted     = false;
+    bool      cached     = false; // world depth rendered in staticAtlas
+    bool      hasCasters = false;
+    unsigned  faceMask   = 0x3fu; // the faces its moving casters were drawn in this frame (bit 0 +x .. bit 5 -z)
     glm::vec2 staticOrigin{0.f};
     glm::vec2 origin{0.f}; // this frame's moving casters, in the atlas
 };
 za::Vector<MapSlot> mapSlots;
-float mapSlotSize = 0.f;
-const qmodel_t* slotsWorld = nullptr;
-int slotsGeneration = -1;
+float               mapSlotSize     = 0.f;
+const qmodel_t*     slotsWorld      = nullptr;
+int                 slotsGeneration = -1;
 
 // A light to shadow, and how much it matters (the greater the more).
 struct Candidate
 {
-    int index;
+    int   index;
     float score;
 };
 
 // A block to pack into the shadow atlas (see pack, "Atlas packing").
 struct Request
 {
-    float size;
+    float      size;
     glm::vec2* origin;
-    float* packedSize; // the face size it was packed at, if wanted
-    float columns = 3.f, rows = 2.f; // in faces: a point light's 3 x 2, a spot light's one tile
+    float*     packedSize;                // the face size it was packed at, if wanted
+    float      columns = 3.f, rows = 2.f; // in faces: a point light's 3 x 2, a spot light's one tile
 };
 
 // The shadowed lights' choice and packing, each frame (the main thread).
@@ -1158,10 +1228,13 @@ struct ShadowScratch
     za::Vector<Candidate> dlightCandidates; // (selectDlights)
     za::Vector<Candidate> dlightFading;     // (selectDlights: their strength as the score)
     za::Vector<Candidate> mapCandidates;    // the map lights near the viewer
-    za::Vector<Request> requests;           // the faces packed into the atlas
-    za::Vector<Request> estimate;           // a map's lights' faces at once (atlasEstimate)
-    BrushCandidates brushCandidates;        // the frame's brush entities (VR_RenderShadowMaps: an AD map has hundreds)
-    auto members() { return qvr::mem::list(dlightCandidates, dlightFading, mapCandidates, requests, estimate, brushCandidates); }
+    za::Vector<Request>   requests;         // the faces packed into the atlas
+    za::Vector<Request>   estimate;         // a map's lights' faces at once (atlasEstimate)
+    BrushCandidates       brushCandidates;  // the frame's brush entities (VR_RenderShadowMaps: an AD map has hundreds)
+    auto                  members()
+    {
+        return qvr::mem::list(dlightCandidates, dlightFading, mapCandidates, requests, estimate, brushCandidates);
+    }
 };
 mem::Scratch<ShadowScratch> shadowScratch{"shadow lights"};
 
@@ -1173,7 +1246,7 @@ mem::Scratch<ShadowScratch> shadowScratch{"shadow lights"};
 // The viewer's PVS, or null for everything visible (Mod_LeafPVS decompresses it on every call).
 [[nodiscard]] const byte* viewPVS()
 {
-    if(!r_viewleaf || r_viewleaf->contents == CONTENTS_SOLID)
+    if (!r_viewleaf || r_viewleaf->contents == CONTENTS_SOLID)
     {
         return nullptr;
     }
@@ -1182,14 +1255,14 @@ mem::Scratch<ShadowScratch> shadowScratch{"shadow lights"};
 
 bool lightVisible(const glm::vec3& p, const byte* vis)
 {
-    if(!vis)
+    if (!vis)
     {
         return true;
     }
-    vec3_t v{p.x, p.y, p.z};
-    const mleaf_t* leaf = Mod_PointInLeaf(v, cl.worldmodel);
-    const int index = static_cast<int>(leaf - cl.worldmodel->leafs) - 1;
-    if(index < 0)
+    vec3_t         v{p.x, p.y, p.z};
+    const mleaf_t* leaf  = Mod_PointInLeaf(v, cl.worldmodel);
+    const int      index = static_cast<int>(leaf - cl.worldmodel->leafs) - 1;
+    if (index < 0)
     {
         return true;
     }
@@ -1198,41 +1271,41 @@ bool lightVisible(const glm::vec3& p, const byte* vis)
 
 void selectDlights(const glm::vec3& eye, float dt)
 {
-    const int maxShadowed = static_cast<int>(vr_shadow_dlights.value);
-    const float maxSize = pow2Floor(za::clamp(vr_shadow_dlight_size.value, 64.f, 2048.f));
-    za::Vector<Candidate>& candidates = shadowScratch.dlightCandidates;
-    za::Vector<Candidate>& fading = shadowScratch.dlightFading;
+    const int              maxShadowed = static_cast<int>(vr_shadow_dlights.value);
+    const float            maxSize     = pow2Floor(za::clamp(vr_shadow_dlight_size.value, 64.f, 2048.f));
+    za::Vector<Candidate>& candidates  = shadowScratch.dlightCandidates;
+    za::Vector<Candidate>& fading      = shadowScratch.dlightFading;
     candidates.clear();
     fading.clear();
-    for(int i = 0; i < MAX_DLIGHTS; i++)
+    for (int i = 0; i < MAX_DLIGHTS; i++)
     {
-        const dlight_t& l = cl_dlights[i];
-        DlightSlot& slot = dlightSlots[i];
-        const bool alive = l.die >= cl.time && l.radius > 0.f && l.spawn <= cl.time;
-        if(!alive || maxShadowed <= 0 || (slot.seen && slot.key != l.key))
+        const dlight_t& l     = cl_dlights[i];
+        DlightSlot&     slot  = dlightSlots[i];
+        const bool      alive = l.die >= cl.time && l.radius > 0.f && l.spawn <= cl.time;
+        if (!alive || maxShadowed <= 0 || (slot.seen && slot.key != l.key))
         {
             // Gone (or another light in its place): its shadow goes with it.
             slot = DlightSlot{};
-            if(!alive || maxShadowed <= 0)
+            if (!alive || maxShadowed <= 0)
             {
                 continue;
             }
         }
         slot.fresh = !slot.seen;
-        slot.seen = true;
-        slot.key = l.key;
+        slot.seen  = true;
+        slot.key   = l.key;
         const glm::vec3 p{l.origin[0], l.origin[1], l.origin[2]};
-        const float dist = glm::distance(p, eye);
-        slot.distFade = distanceFade(dist - l.radius);
+        const float     dist = glm::distance(p, eye);
+        slot.distFade        = distanceFade(dist - l.radius);
         // Muzzle flashes are brief and right by the viewer's gun: last, if at all.
-        const bool muzzle = l.key == cl.viewentity && l.die - cl.time <= 0.11;
+        const bool muzzle   = l.key == cl.viewentity && l.die - cl.time <= 0.11;
         const bool eligible = !(noShadows[i].key == l.key && noShadows[i].die == l.die) && slot.distFade > 0.f &&
                               !(muzzle && !vr_shadow_muzzleflash.value);
-        if(!eligible)
+        if (!eligible)
         {
             slot.wanted = false;
-            slot.held = 0.f;
-            if(slot.selected && slot.strength > 0.f)
+            slot.held   = 0.f;
+            if (slot.selected && slot.strength > 0.f)
             {
                 fading.pushBack({i, slot.strength});
             }
@@ -1246,14 +1319,14 @@ void selectDlights(const glm::vec3& eye, float dt)
         // Importance: the angular size of its light's reach (what it lights, as the viewer sees
         // it), not the distance alone.
         float score = l.radius / za::max(dist, l.radius * 0.25f);
-        if(muzzle)
+        if (muzzle)
         {
             score *= 0.25f;
         }
-        if(slot.wanted)
+        if (slot.wanted)
         {
             score *= shadowHysteresis;
-            if(slot.held < shadowHoldTime)
+            if (slot.held < shadowHoldTime)
             {
                 score *= shadowHoldBonus; // kept a while once chosen (unless far outdone)
             }
@@ -1263,12 +1336,12 @@ void selectDlights(const glm::vec3& eye, float dt)
     za::quickSort(candidates.begin(), candidates.end(), [](auto& a, auto& b) { return a.score > b.score; });
 
     // The rest fade out, the brightest few keeping their tiles until faded.
-    for(za::SizeT c = static_cast<za::SizeT>(za::max(maxShadowed, 0)); c < candidates.size(); c++)
+    for (za::SizeT c = static_cast<za::SizeT>(za::max(maxShadowed, 0)); c < candidates.size(); c++)
     {
         DlightSlot& slot = dlightSlots[candidates[c].index];
-        slot.wanted = false;
-        slot.held = 0.f;
-        if(slot.selected && slot.strength > 0.f)
+        slot.wanted      = false;
+        slot.held        = 0.f;
+        if (slot.selected && slot.strength > 0.f)
         {
             fading.pushBack({candidates[c].index, slot.strength});
         }
@@ -1278,74 +1351,77 @@ void selectDlights(const glm::vec3& eye, float dt)
             slot.strength = 0.f;
         }
     }
-    if(candidates.size() > static_cast<za::SizeT>(za::max(maxShadowed, 0)))
+    if (candidates.size() > static_cast<za::SizeT>(za::max(maxShadowed, 0)))
     {
         candidates.resize(static_cast<za::SizeT>(za::max(maxShadowed, 0)));
     }
     za::quickSort(fading.begin(), fading.end(), [](auto& a, auto& b) { return a.score > b.score; });
     const float step = dt / shadowFadeTime;
-    for(za::SizeT f = 0; f < fading.size(); f++)
+    for (za::SizeT f = 0; f < fading.size(); f++)
     {
         DlightSlot& slot = dlightSlots[fading[f].index];
-        slot.strength = f < static_cast<za::SizeT>(shadowFadeExtra) ? za::max(0.f, slot.strength - step) : 0.f;
-        slot.selected = slot.strength > 0.f;
+        slot.strength    = f < static_cast<za::SizeT>(shadowFadeExtra) ? za::max(0.f, slot.strength - step) : 0.f;
+        slot.selected    = slot.strength > 0.f;
     }
 
-    for(const Candidate& c : candidates)
+    for (const Candidate& c : candidates)
     {
-        const int i = c.index;
+        const int   i    = c.index;
         DlightSlot& slot = dlightSlots[i];
         // A light that has just appeared (an explosion, a muzzle flash) has its shadow at once; one
         // that was there unshadowed fades its in.
         slot.strength = slot.fresh ? 1.f : za::min(1.f, slot.strength + step);
-        slot.held = slot.wanted ? slot.held + dt : 0.f;
-        slot.wanted = true;
+        slot.held     = slot.wanted ? slot.held + dt : 0.f;
+        slot.wanted   = true;
         // DarkPlaces' level of detail: about a texel per unit of radius close by, less farther. A
         // spot light's one tile gets twice a face's size (still a third of a cube's texels, over
         // its narrow cone).
-        const dlight_t& l = cl_dlights[i];
-        const bool spot = spotOf(i) != nullptr && spotSpread(*spotOf(i)) < 2.f;
-        const float tileMax = spot ? za::min(2.f * maxSize, 2048.f) : maxSize;
-        const float dist = glm::distance(geom::vec(l.origin), eye);
-        const float want = l.radius * vr_shadow_precision.value / za::sqrt(za::max(1.f, dist / l.radius)) * (spot ? 2.f : 1.f);
-        float size = za::clamp(pow2Floor(want), 64.f, tileMax);
-        if(slot.selected && slot.spot == spot && slot.size > 0.f && want > slot.size * 0.7f && want < slot.size * 2.8f)
+        const dlight_t& l       = cl_dlights[i];
+        const bool      spot    = spotOf(i) != nullptr && spotSpread(*spotOf(i)) < 2.f;
+        const float     tileMax = spot ? za::min(2.f * maxSize, 2048.f) : maxSize;
+        const float     dist    = glm::distance(geom::vec(l.origin), eye);
+        const float     want    = l.radius * vr_shadow_precision.value / za::sqrt(za::max(1.f, dist / l.radius)) *
+                                  (spot ? 2.f : 1.f);
+        float           size    = za::clamp(pow2Floor(want), 64.f, tileMax);
+        if (slot.selected && slot.spot == spot && slot.size > 0.f && want > slot.size * 0.7f && want < slot.size * 2.8f)
         {
             size = za::min(slot.size, tileMax); // hysteresis: keep the size unless it is well off
         }
         slot.selected = true;
-        slot.spot = spot;
-        slot.size = size;
+        slot.spot     = spot;
+        slot.size     = size;
     }
 }
 
 void selectMapLights(const glm::vec3& eye, float dt)
 {
-    int wanted = static_cast<int>(vr_shadow_maplights.value);
-    const float size = pow2Floor(za::clamp(vr_shadow_maplight_size.value, 64.f, 2048.f));
+    int         wanted = static_cast<int>(vr_shadow_maplights.value);
+    const float size   = pow2Floor(za::clamp(vr_shadow_maplight_size.value, 64.f, 2048.f));
     // The world depth cache: slots of 3 x 2 faces, in at most 8192 x 8192; with vr_shadow_atlas_grow no more than
     // the map has lights (its static atlas no larger than they need).
     const int columns = za::max(1, static_cast<int>(8192.f / (3.f * size)));
-    const int rows = za::max(1, static_cast<int>(8192.f / (2.f * size)));
-    wanted = za::clamp(wanted, 0, columns * rows);
-    if(vr_shadow_atlas_grow.value != 0.f)
+    const int rows    = za::max(1, static_cast<int>(8192.f / (2.f * size)));
+    wanted            = za::clamp(wanted, 0, columns * rows);
+    if (vr_shadow_atlas_grow.value != 0.f)
     {
         wanted = za::min(wanted, static_cast<int>(modellight::mapLights().size()));
     }
 
-    if(cl.worldmodel != slotsWorld || worldGeneration() != slotsGeneration || size != mapSlotSize || static_cast<int>(mapSlots.size()) != wanted)
+    if (cl.worldmodel != slotsWorld || worldGeneration() != slotsGeneration || size != mapSlotSize ||
+        static_cast<int>(mapSlots.size()) != wanted)
     {
         mapSlots.clear();
         mapSlots.resize(static_cast<za::SizeT>(wanted), MapSlot{});
-        mapSlotSize = size;
-        slotsWorld = cl.worldmodel;
+        mapSlotSize     = size;
+        slotsWorld      = cl.worldmodel;
         slotsGeneration = worldGeneration();
-        for(int s = 0; s < wanted; s++)
+        for (int s = 0; s < wanted; s++)
         {
-            mapSlots[s].staticOrigin = {static_cast<float>(s % columns) * 3.f * size, static_cast<float>(s / columns) * 2.f * size};
+            mapSlots[s].staticOrigin = {static_cast<float>(s % columns) * 3.f * size,
+                                        static_cast<float>(s / columns) * 2.f * size};
         }
     }
-    if(mapSlots.empty())
+    if (mapSlots.empty())
     {
         destroy(staticAtlas);
         return;
@@ -1353,28 +1429,28 @@ void selectMapLights(const glm::vec3& eye, float dt)
 
     // The lights whose light reaches near the viewer (and that the viewer's leaf can see), the
     // brightest there first; the ones already shown keep their place unless clearly beaten.
-    const auto& lights = modellight::mapLights();
-    const byte* vis = viewPVS();
+    const auto&            lights     = modellight::mapLights();
+    const byte*            vis        = viewPVS();
     za::Vector<Candidate>& candidates = shadowScratch.mapCandidates;
     candidates.clear();
-    for(int i = 0; i < static_cast<int>(lights.size()); i++)
+    for (int i = 0; i < static_cast<int>(lights.size()); i++)
     {
-        const auto& l = lights[i];
-        const float dist = glm::distance(l.pos, eye);
+        const auto& l     = lights[i];
+        const float dist  = glm::distance(l.pos, eye);
         const float reach = l.value / l.scale;
-        if(dist > reach + 128.f || dist - reach > vr_shadow_distance.value || !lightVisible(l.pos, vis))
+        if (dist > reach + 128.f || dist - reach > vr_shadow_distance.value || !lightVisible(l.pos, vis))
         {
             continue;
         }
         // Its light at the viewer (and a little round): positive, so that the hysteresis's factor
         // favours the ones shown.
         float score = za::max(1.f, l.value + 128.f - dist * l.scale);
-        for(const MapSlot& s : mapSlots)
+        for (const MapSlot& s : mapSlots)
         {
-            if(s.light == i && s.wanted)
+            if (s.light == i && s.wanted)
             {
                 score *= shadowHysteresis;
-                if(s.held < shadowHoldTime)
+                if (s.held < shadowHoldTime)
                 {
                     score *= shadowHoldBonus; // kept a while once chosen (unless far outdone)
                 }
@@ -1383,54 +1459,54 @@ void selectMapLights(const glm::vec3& eye, float dt)
         candidates.pushBack({i, score});
     }
     za::quickSort(candidates.begin(), candidates.end(), [](auto& a, auto& b) { return a.score > b.score; });
-    if(static_cast<int>(candidates.size()) > wanted)
+    if (static_cast<int>(candidates.size()) > wanted)
     {
         candidates.resize(static_cast<za::SizeT>(wanted));
     }
 
-    for(MapSlot& s : mapSlots)
+    for (MapSlot& s : mapSlots)
     {
         s.wanted = za::anyOf(candidates.begin(), candidates.end(), [&](auto& c) { return c.index == s.light; });
     }
-    for(const Candidate& c : candidates)
+    for (const Candidate& c : candidates)
     {
-        if(za::anyOf(mapSlots.begin(), mapSlots.end(), [&](auto& s) { return s.light == c.index; }))
+        if (za::anyOf(mapSlots.begin(), mapSlots.end(), [&](auto& s) { return s.light == c.index; }))
         {
             continue;
         }
-        for(MapSlot& s : mapSlots)
+        for (MapSlot& s : mapSlots)
         {
-            if(s.light < 0)
+            if (s.light < 0)
             {
-                s.light = c.index;
+                s.light  = c.index;
                 s.wanted = true;
                 s.cached = false;
-                s.fade = 0.f;
-                s.held = 0.f;
+                s.fade   = 0.f;
+                s.held   = 0.f;
                 break;
             }
         }
     }
     // Fade in and out (shadowFadeTime); a slot is freed once faded out (a light chosen meanwhile
     // waits for it).
-    for(MapSlot& s : mapSlots)
+    for (MapSlot& s : mapSlots)
     {
-        if(s.light < 0)
+        if (s.light < 0)
         {
             continue;
         }
-        if(s.light >= static_cast<int>(lights.size()))
+        if (s.light >= static_cast<int>(lights.size()))
         {
             s.light = -1;
             continue;
         }
         const auto& l = lights[s.light];
-        s.distFade = distanceFade(glm::distance(l.pos, eye) - l.value / l.scale);
-        s.held = s.wanted ? s.held + dt : 0.f;
-        s.fade = za::clamp(s.fade + (s.wanted ? dt : -dt) / shadowFadeTime, 0.f, 1.f);
-        if(!s.wanted && s.fade <= 0.f)
+        s.distFade    = distanceFade(glm::distance(l.pos, eye) - l.value / l.scale);
+        s.held        = s.wanted ? s.held + dt : 0.f;
+        s.fade        = za::clamp(s.fade + (s.wanted ? dt : -dt) / shadowFadeTime, 0.f, 1.f);
+        if (!s.wanted && s.fade <= 0.f)
         {
-            s.light = -1;
+            s.light  = -1;
             s.cached = false;
         }
     }
@@ -1445,20 +1521,20 @@ void selectMapLights(const glm::vec3& eye, float dt)
 float pack(za::Vector<Request>& requests, int atlasSize, int atlasHeight)
 {
     za::quickSort(requests.begin(), requests.end(), [](auto& a, auto& b) { return a.size * a.rows > b.size * b.rows; });
-    for(float scale = 1.f; scale >= 1.f / 16.f; scale *= 0.5f)
+    for (float scale = 1.f; scale >= 1.f / 16.f; scale *= 0.5f)
     {
         float x = 0.f, y = 0.f, rowHeight = 0.f;
-        bool fits = true;
-        for(Request& r : requests)
+        bool  fits = true;
+        for (Request& r : requests)
         {
             const float s = za::max(32.f, r.size * scale);
-            if(x + r.columns * s > static_cast<float>(atlasSize))
+            if (x + r.columns * s > static_cast<float>(atlasSize))
             {
                 x = 0.f;
                 y += rowHeight;
                 rowHeight = 0.f;
             }
-            if(y + r.rows * s > static_cast<float>(atlasHeight))
+            if (y + r.rows * s > static_cast<float>(atlasHeight))
             {
                 fits = false;
                 break;
@@ -1467,11 +1543,11 @@ float pack(za::Vector<Request>& requests, int atlasSize, int atlasHeight)
             x += r.columns * s;
             rowHeight = za::max(rowHeight, r.rows * s);
         }
-        if(fits)
+        if (fits)
         {
-            for(const Request& r : requests)
+            for (const Request& r : requests)
             {
-                if(r.packedSize)
+                if (r.packedSize)
                 {
                     *r.packedSize = za::max(32.f, r.size * scale);
                 }
@@ -1487,10 +1563,10 @@ float pack(za::Vector<Request>& requests, int atlasSize, int atlasHeight)
 {
     za::quickSort(requests.begin(), requests.end(), [](auto& a, auto& b) { return a.size * a.rows > b.size * b.rows; });
     float x = 0.f, y = 0.f, rowHeight = 0.f;
-    for(const Request& r : requests)
+    for (const Request& r : requests)
     {
         const float s = za::max(32.f, r.size);
-        if(x + r.columns * s > static_cast<float>(atlasSize))
+        if (x + r.columns * s > static_cast<float>(atlasSize))
         {
             x = 0.f;
             y += rowHeight;
@@ -1509,21 +1585,21 @@ float pack(za::Vector<Request>& requests, int atlasSize, int atlasHeight)
 // sized for its lights: as many map light slots as it has lights, the dynamic lights' budget at a typical face, the
 // flashlight's tile. It grows (in 32 MB bands, to what this map's frames have needed) only at moments a frame's hitch
 // goes unfelt: the menu or console up, paused, the intermission, dead. Making a texture that size takes the driver
-// 5-9 ms, a hitch mid-fight (archive/ROUND22.md, "Shadow atlas on demand"). Until then a frame that needs more packs its faces
-// smaller, as an over-full atlas always did. The static atlas has a slot per map light at most (selectMapLights).
-// vr_shadow_atlas_grow 0: as tall as wide, as before.
-constexpr int atlasBandTexels = 8 * 1024 * 1024; // 32 MB of D32F
-constexpr float typicalDlightSize = 256.f;       // a muzzle flash's, a rocket's, an explosion's face near you (selectDlights)
+// 5-9 ms, a hitch mid-fight (archive/ROUND22.md, "Shadow atlas on demand"). Until then a frame that needs more packs
+// its faces smaller, as an over-full atlas always did. The static atlas has a slot per map light at most
+// (selectMapLights). vr_shadow_atlas_grow 0: as tall as wide, as before.
+constexpr int   atlasBandTexels   = 8 * 1024 * 1024; // 32 MB of D32F
+constexpr float typicalDlightSize = 256.f; // a muzzle flash's, a rocket's, an explosion's face near you (selectDlights)
 
 struct AtlasGrowth
 {
-    const qmodel_t* world = nullptr; // the map the atlas was sized for: a new one is sized again
-    int generation = -1;             // (the same model can hold another map: worldGeneration)
-    int grows = 0;                   // this map's growths
-    float lastMs = 0.f;              // the last one's cost (vr_shadow_stats: synced with the GPU, with a clear)
-    float used = 0.f;                // the rows this frame's faces needed (packed into the full square)
-    float peak = 0.f;                // and the most this map
-    int squeezed = 0;                // this map's frames packed smaller for want of rows
+    const qmodel_t* world      = nullptr; // the map the atlas was sized for: a new one is sized again
+    int             generation = -1;      // (the same model can hold another map: worldGeneration)
+    int             grows      = 0;       // this map's growths
+    float           lastMs     = 0.f;     // the last one's cost (vr_shadow_stats: synced with the GPU, with a clear)
+    float           used       = 0.f;     // the rows this frame's faces needed (packed into the full square)
+    float           peak       = 0.f;     // and the most this map
+    int             squeezed   = 0;       // this map's frames packed smaller for want of rows
 };
 AtlasGrowth atlasGrowth;
 
@@ -1539,17 +1615,17 @@ AtlasGrowth atlasGrowth;
 {
     za::Vector<Request>& requests = shadowScratch.estimate;
     requests.clear();
-    for(za::SizeT i = 0; i < mapSlots.size(); i++)
+    for (za::SizeT i = 0; i < mapSlots.size(); i++)
     {
         requests.pushBack({mapSlotSize, nullptr, nullptr});
     }
-    const int dlights = za::clamp(static_cast<int>(vr_shadow_dlights.value), 0, MAX_DLIGHTS);
+    const int   dlights = za::clamp(static_cast<int>(vr_shadow_dlights.value), 0, MAX_DLIGHTS);
     const float maxSize = pow2Floor(za::clamp(vr_shadow_dlight_size.value, 64.f, 2048.f));
-    for(int i = 0; i < dlights; i++)
+    for (int i = 0; i < dlights; i++)
     {
         requests.pushBack({za::min(typicalDlightSize, maxSize), nullptr, nullptr});
     }
-    if(dlights > 0 && vr_flashlight_shadows.value != 0.f)
+    if (dlights > 0 && vr_flashlight_shadows.value != 0.f)
     {
         requests.pushBack({za::min(2.f * maxSize, 2048.f), nullptr, nullptr, 1.f, 1.f});
     }
@@ -1566,30 +1642,30 @@ AtlasGrowth atlasGrowth;
 [[nodiscard]] bool ensureAtlas(int width, float usedRows)
 {
     const bool newMap = atlasGrowth.world != cl.worldmodel || atlasGrowth.generation != worldGeneration();
-    if(newMap)
+    if (newMap)
     {
-        atlasGrowth = AtlasGrowth{};
-        atlasGrowth.world = cl.worldmodel;
+        atlasGrowth            = AtlasGrowth{};
+        atlasGrowth.world      = cl.worldmodel;
         atlasGrowth.generation = worldGeneration();
     }
     atlasGrowth.used = usedRows;
     atlasGrowth.peak = za::max(atlasGrowth.peak, usedRows);
-    int height = width;
-    bool grow = false;
-    if(vr_shadow_atlas_grow.value != 0.f)
+    int  height      = width;
+    bool grow        = false;
+    if (vr_shadow_atlas_grow.value != 0.f)
     {
-        if(newMap || !atlas.tex || atlas.width != width)
+        if (newMap || !atlas.tex || atlas.width != width)
         {
             height = atlasRows(width, za::max(atlasEstimate(width), atlasGrowth.peak));
         }
         else
         {
-            height = atlas.height;
+            height           = atlas.height;
             const int wanted = atlasRows(width, atlasGrowth.peak);
-            if(wanted > height && hitchHidden())
+            if (wanted > height && hitchHidden())
             {
                 height = wanted;
-                grow = true;
+                grow   = true;
             }
         }
     }
@@ -1598,18 +1674,18 @@ AtlasGrowth atlasGrowth;
         grow = atlas.tex && atlas.width == width && atlas.height < width;
     }
     double start = 0.0;
-    if(grow && vr_shadow_stats.value != 0.f)
+    if (grow && vr_shadow_stats.value != 0.f)
     {
         glFinish(); // timed up to the GPU having made and cleared it
     }
     start = Sys_DoubleTime();
-    if(!ensure(atlas, width, height, "shadow atlas"))
+    if (!ensure(atlas, width, height, "shadow atlas"))
     {
         return false;
     }
-    if(grow)
+    if (grow)
     {
-        if(vr_shadow_stats.value != 0.f)
+        if (vr_shadow_stats.value != 0.f)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, atlas.fbo);
             glDisable(GL_SCISSOR_TEST);
@@ -1621,10 +1697,13 @@ AtlasGrowth atlasGrowth;
         }
         atlasGrowth.lastMs = static_cast<float>((Sys_DoubleTime() - start) * 1000.0);
         atlasGrowth.grows++;
-        if(vr_shadow_stats.value != 0.f)
+        if (vr_shadow_stats.value != 0.f)
         {
-            Con_Printf("shadow atlas: grew to %d x %d (%d MB) in %.2f ms\n", atlas.width, atlas.height,
-                atlas.width / 1024 * (atlas.height / 256), atlasGrowth.lastMs);
+            Con_Printf("shadow atlas: grew to %d x %d (%d MB) in %.2f ms\n",
+                       atlas.width,
+                       atlas.height,
+                       atlas.width / 1024 * (atlas.height / 256),
+                       atlasGrowth.lastMs);
         }
     }
     return true;
@@ -1634,56 +1713,80 @@ AtlasGrowth atlasGrowth;
 // Never overwrite a native dlight slot or let a virtual light recurse through another portal.
 struct PortalLight
 {
-    int index = -1;
+    int                index = -1;
     portals::LightGate gate;
-    glm::vec3 pos;
-    glm::vec2 sourceTile{0.f}, exitTile{0.f};
-    float size = 256.f, score = 0.f;
+    glm::vec3          pos;
+    glm::vec2          sourceTile{0.f}, exitTile{0.f};
+    float              size = 256.f, score = 0.f;
 };
 za::Array<PortalLight, 2> portalLights;
-int portalLightCount = 0;
+int                       portalLightCount = 0;
 
 void selectPortalLights(const glm::vec3& eye)
 {
     portalLightCount = 0;
-    if(!r_dynamic.value) { return; }
-    for(int i = 0; i < MAX_DLIGHTS; i++)
+    if (!r_dynamic.value)
+    {
+        return;
+    }
+    for (int i = 0; i < MAX_DLIGHTS; i++)
     {
         const dlight_t& l = cl_dlights[i];
-        if(l.radius <= 0.f || l.die < cl.time || l.spawn > cl.time) { continue; }
-        const glm::vec3 pos{l.origin[0], l.origin[1], l.origin[2]};
-        portals::LightGate gates[16];
-        const int count = portals::lightGates(pos, l.radius, gates, 16);
-        for(int j = 0; j < count; j++)
+        if (l.radius <= 0.f || l.die < cl.time || l.spawn > cl.time)
         {
-            const auto& gate = gates[j];
+            continue;
+        }
+        const glm::vec3    pos{l.origin[0], l.origin[1], l.origin[2]};
+        portals::LightGate gates[16];
+        const int          count = portals::lightGates(pos, l.radius, gates, 16);
+        for (int j = 0; j < count; j++)
+        {
+            const auto&     gate       = gates[j];
             const glm::vec3 virtualPos = gate.turn * (pos - gate.from) + gate.to;
-            bool visible = true;
-            for(const mplane_t& p : frustum)
+            bool            visible    = true;
+            for (const mplane_t& p : frustum)
             {
-                if(glm::dot(geom::vec(p.normal), virtualPos) - p.dist + l.radius < 0.f)
-                    { visible = false; break; }
+                if (glm::dot(geom::vec(p.normal), virtualPos) - p.dist + l.radius < 0.f)
+                {
+                    visible = false;
+                    break;
+                }
             }
-            if(!visible) { continue; }
+            if (!visible)
+            {
+                continue;
+            }
             // A spotlight must reach some of the aperture; shader clipping handles its exact cone.
-            if(const Spot* spot = spotOf(i))
+            if (const Spot* spot = spotOf(i))
             {
                 const glm::vec3 centre = (gate.mins + gate.maxs) * 0.5f;
-                const float reach = glm::length(gate.maxs - gate.mins) * 0.5f;
-                const glm::vec3 d = centre - pos;
-                if(glm::dot(spot->dir, d) + reach <= 0.f) { continue; }
+                const float     reach  = glm::length(gate.maxs - gate.mins) * 0.5f;
+                const glm::vec3 d      = centre - pos;
+                if (glm::dot(spot->dir, d) + reach <= 0.f)
+                {
+                    continue;
+                }
                 const float along = glm::dot(spot->dir, d);
-                if(glm::length(d - spot->dir * along) > reach + za::max(along,0.f) * spotSpread(*spot)) { continue; }
+                if (glm::length(d - spot->dir * along) > reach + za::max(along, 0.f) * spotSpread(*spot))
+                {
+                    continue;
+                }
             }
             const float score = l.radius / za::max(glm::distance(virtualPos, eye), l.radius * 0.25f) *
-                (spotOf(i) ? 2.f : 1.f);
-            int at = portalLightCount;
-            if(at == 2)
+                                (spotOf(i) ? 2.f : 1.f);
+            int         at    = portalLightCount;
+            if (at == 2)
             {
                 at = portalLights[0].score < portalLights[1].score ? 0 : 1;
-                if(score <= portalLights[at].score) { continue; }
+                if (score <= portalLights[at].score)
+                {
+                    continue;
+                }
             }
-            else { portalLightCount++; }
+            else
+            {
+                portalLightCount++;
+            }
             portalLights[at] = {i, gate, virtualPos, {}, {}, 256.f, score};
         }
     }
@@ -1693,20 +1796,22 @@ void renderPortalLight(PortalLight& l, const BrushCandidates& candidates)
 {
     const dlight_t& source = cl_dlights[l.index];
     const glm::vec3 origin{source.origin[0], source.origin[1], source.origin[2]};
-    const int own = source.key > 0 && source.key < cl.num_entities ? source.key : 0;
-    mplane_t saved[4];
+    const int       own = source.key > 0 && source.key < cl.num_entities ? source.key : 0;
+    mplane_t        saved[4];
     ZA_MEMCPY(saved, frustum, sizeof(saved));
     // Source occlusion is evaluated at the entry point, before the source's backing wall.
     // These tiles cannot be culled by the destination camera.
-    for(mplane_t& p : frustum) { p.dist = -1e9f; }
+    for (mplane_t& p : frustum)
+    {
+        p.dist = -1e9f;
+    }
     ShadowView views[6];
     indices.clear();
     collectWorld(cl.worldmodel->nodes, origin, source.radius);
     za::SizeT worldCount = indices.size();
     collectBrushes(candidates, origin, source.radius, false);
     collectAliases(origin, source.radius, own, source.key != cl.viewentity, true);
-    renderLight(atlas, origin, source.radius, views, cubeViews(l.sourceTile, l.size, views), l.size,
-        worldCount, true, true);
+    renderLight(atlas, origin, source.radius, views, cubeViews(l.sourceTile, l.size, views), l.size, worldCount, true, true);
     ZA_MEMCPY(frustum, saved, sizeof(saved));
     const glm::vec3 normal = l.gate.turn * -l.gate.normal;
     const glm::vec4 clip{normal, -glm::dot(normal, l.gate.to)};
@@ -1715,26 +1820,25 @@ void renderPortalLight(PortalLight& l, const BrushCandidates& candidates)
     worldCount = indices.size();
     collectBrushes(candidates, l.pos, source.radius, false);
     collectAliases(l.pos, source.radius, own, source.key != cl.viewentity, true);
-    renderLight(atlas, l.pos, source.radius, views, cubeViews(l.exitTile, l.size, views), l.size,
-        worldCount, true, true, nullptr, &clip);
+    renderLight(atlas, l.pos, source.radius, views, cubeViews(l.exitTile, l.size, views), l.size, worldCount, true, true, nullptr, &clip);
 }
 
-bool frameEnabled = false;
-int renderedFrame = -1;
-// Splitscreen phase 8: each drawn seat's pass renders its own shadow maps (its eye's lights, its client's dlights, casters).
-// seat-shared: the seat the shadow maps were last rendered for
-int renderedSeat = 0;
-bool renderedPortal = false; // shadow selection currently belongs to a portal or the ordinary camera
-double lastTime = 0.0;
-double lastPrint = 0.0;        // vr_shadow_stats's last print (VR_RenderShadowMaps)
-bool clipControlWarned = false; // (shadowsSupported: once)
+bool frameEnabled  = false;
+int  renderedFrame = -1;
+// Splitscreen phase 8: each drawn seat's pass renders its own shadow maps (its eye's lights, its client's dlights,
+// casters). seat-shared: the seat the shadow maps were last rendered for
+int    renderedSeat      = 0;
+bool   renderedPortal    = false; // shadow selection currently belongs to a portal or the ordinary camera
+double lastTime          = 0.0;
+double lastPrint         = 0.0;   // vr_shadow_stats's last print (VR_RenderShadowMaps)
+bool   clipControlWarned = false; // (shadowsSupported: once)
 
 bool shadowsSupported()
 {
     bool& warned = clipControlWarned;
-    if(!gl_clipcontrol_able)
+    if (!gl_clipcontrol_able)
     {
-        if(!warned)
+        if (!warned)
         {
             Con_Warning("VR lighting: shadows need GL_ARB_clip_control\n");
             warned = true;
@@ -1750,20 +1854,20 @@ bool shadowsSupported()
 // "cache": as vr_shadow_layered says both times, the casters set up for each light, then once a pass
 // (R_AliasDepthCacheBegin). "casters": the dynamic lights' world casters collected exactly, then the wider set kept for a
 // moving light (vr_shadow_caster_cache 0, then 2: collectWorldCached).
-int layeredCheckRepeats = 0;
-bool layeredCheckCache = false; // the comparison is the casters' set-up cache off and on
+int  layeredCheckRepeats = 0;
+bool layeredCheckCache   = false; // the comparison is the casters' set-up cache off and on
 bool layeredCheckCasters = false; // ... the world casters exact and wider
-bool setupCacheOn = true;
+bool setupCacheOn        = true;
 
 void layeredCheck_f()
 {
     layeredCheckRepeats = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 1, 500) : 1;
-    layeredCheckCache = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "cache");
+    layeredCheckCache   = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "cache");
     layeredCheckCasters = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "casters");
-    if(!gl_viewport_layer_able || !depthLayeredProgram)
+    if (!gl_viewport_layer_able || !depthLayeredProgram)
     {
         Con_Printf("vr_shadow_layered_check: no layered shadows here (%s), compared with themselves\n",
-            gl_viewport_layer_able ? "no program yet" : "no GL_ARB_shader_viewport_layer_array or AMD/NV one");
+                   gl_viewport_layer_able ? "no program yet" : "no GL_ARB_shader_viewport_layer_array or AMD/NV one");
     }
 }
 
@@ -1775,13 +1879,25 @@ void eyeCacheStats_f()
     int s[10] = {};
     R_AliasEyeCacheStats(s, 10);
     Con_Printf("vr_alias_eye_cache_stats (vr_alias_eye_cache %g): second eye %d found, %d transform only, %d not found\n",
-        static_cast<double>(vr_alias_eye_cache.value), s[0], s[1], s[2]);
-    Con_Printf("  checked %d: differ lerp %d, matrix %d, light %d, counts %d, instance %d, smooth rows %d\n", s[3], s[4],
-        s[5], s[6], s[7], s[8], s[9]);
+               static_cast<double>(vr_alias_eye_cache.value),
+               s[0],
+               s[1],
+               s[2]);
+    Con_Printf("  checked %d: differ lerp %d, matrix %d, light %d, counts %d, instance %d, smooth rows %d\n",
+               s[3],
+               s[4],
+               s[5],
+               s[6],
+               s[7],
+               s[8],
+               s[9]);
     int taken = 0, checked = 0, bad = 0;
     R_AliasDepthShareStats(&taken, &checked, &bad);
     Con_Printf("  first eye (vr_shadow_setup_share %g): %d transforms from the shadow pass, %d checked, %d differ\n",
-        static_cast<double>(vr_shadow_setup_share.value), taken, checked, bad);
+               static_cast<double>(vr_shadow_setup_share.value),
+               taken,
+               checked,
+               bad);
 }
 
 // vr_alias_frame_cache_stats (questperf2): the models' instance data since the last call (r_alias.c
@@ -1791,7 +1907,11 @@ void frameCacheStats_f()
     int s[4] = {};
     R_AliasFrameCacheStats(s, 4);
     Con_Printf("vr_alias_frame_cache_stats (vr_alias_frame_cache %g): %d kept, %d made, %d checked, %d differ\n",
-        static_cast<double>(vr_alias_frame_cache.value), s[0], s[1], s[2], s[3]);
+               static_cast<double>(vr_alias_frame_cache.value),
+               s[0],
+               s[1],
+               s[2],
+               s[3]);
 }
 
 // vr_shadow_caster_stats: since the last call, the dynamic lights' world caster sets kept and collected
@@ -1799,7 +1919,9 @@ void frameCacheStats_f()
 void casterStats_f()
 {
     Con_Printf("vr_shadow_caster_stats (vr_shadow_caster_cache %g): dynamic lights' world casters %d kept, %d collected\n",
-        static_cast<double>(vr_shadow_caster_cache.value), worldCastersKept, worldCastersCollected);
+               static_cast<double>(vr_shadow_caster_cache.value),
+               worldCastersKept,
+               worldCastersCollected);
     worldCastersKept = worldCastersCollected = 0;
 }
 
@@ -1807,7 +1929,7 @@ void casterStats_f()
 void readDepth(const DepthTarget& t, za::Vector<float>& out)
 {
     out.resize(static_cast<za::SizeT>(t.width) * static_cast<za::SizeT>(t.height));
-    if(out.empty())
+    if (out.empty())
     {
         return;
     }
@@ -1820,30 +1942,30 @@ void readDepth(const DepthTarget& t, za::Vector<float>& out)
 // positive floats, so their bits order as they do), and each one's FNV-1a hash.
 struct DepthDiff
 {
-    za::SizeT differ = 0;
-    float most = 0.f;
-    za::U32 mostUlp = 0u;
-    za::U32 hash[2] = {2166136261u, 2166136261u};
+    za::SizeT differ  = 0;
+    float     most    = 0.f;
+    za::U32   mostUlp = 0u;
+    za::U32   hash[2] = {2166136261u, 2166136261u};
 };
 
 DepthDiff compareDepth(const za::Vector<float>& a, const za::Vector<float>& b)
 {
-    DepthDiff r;
-    za::SizeT& differ = r.differ;
-    float& most = r.most;
-    za::U32& mostUlp = r.mostUlp;
-    za::U32* hash = r.hash;
-    for(za::SizeT i = 0; i < a.size() && i < b.size(); i++)
+    DepthDiff  r;
+    za::SizeT& differ  = r.differ;
+    float&     most    = r.most;
+    za::U32&   mostUlp = r.mostUlp;
+    za::U32*   hash    = r.hash;
+    for (za::SizeT i = 0; i < a.size() && i < b.size(); i++)
     {
         za::U32 ua = 0u, ub = 0u;
         ZA_MEMCPY(&ua, &a[i], sizeof(ua));
         ZA_MEMCPY(&ub, &b[i], sizeof(ub));
         hash[0] = (hash[0] ^ ua) * 16777619u;
         hash[1] = (hash[1] ^ ub) * 16777619u;
-        if(ua != ub)
+        if (ua != ub)
         {
             differ++;
-            most = za::max(most, za::abs(a[i] - b[i]));
+            most    = za::max(most, za::abs(a[i] - b[i]));
             mostUlp = za::max(mostUlp, ua > ub ? ua - ub : ub - ua);
         }
     }
@@ -1852,35 +1974,42 @@ DepthDiff compareDepth(const za::Vector<float>& a, const za::Vector<float>& b)
 
 void printDiff(const char* name, const DepthTarget& t, const DepthDiff& d)
 {
-    Con_Printf("  %s %dx%d: %zu texels differ (most %g, %u ulp); hashes %08x %08x\n", name, t.width, t.height, d.differ,
-        d.most, d.mostUlp, d.hash[0], d.hash[1]);
+    Con_Printf("  %s %dx%d: %zu texels differ (most %g, %u ulp); hashes %08x %08x\n",
+               name,
+               t.width,
+               t.height,
+               d.differ,
+               d.most,
+               d.mostUlp,
+               d.hash[0],
+               d.hash[1]);
 }
 
 template <class Render>
 void layeredCheck(const Render& renderAll)
 {
-    const int repeats = layeredCheckRepeats;
+    const int repeats   = layeredCheckRepeats;
     layeredCheckRepeats = 0;
-    GLuint queries[2] = {};
+    GLuint queries[2]   = {};
     GL_GenQueriesFunc(2, queries);
     double cpu[2] = {}, gpu[2] = {};
-    int calls[2] = {}, faces[2] = {}, models[2] = {}, hits[2] = {}, misses[2] = {};
+    int    calls[2] = {}, faces[2] = {}, models[2] = {}, hits[2] = {}, misses[2] = {};
     R_AliasDepthCacheStats(&hits[0], &misses[0]); // (cleared)
     hits[0] = misses[0] = 0;
     za::Vector<float> depth[2];     // a face at a time: the atlas, the static atlas
     za::Vector<float> layeredDepth; // layered: one, then the other (three read-backs at most)
-    DepthDiff diffs[2];
-    for(int r = 0; r <= repeats; r++)
+    DepthDiff         diffs[2];
+    for (int r = 0; r <= repeats; r++)
     {
-        for(int way = 0; way < 2; way++)
+        for (int way = 0; way < 2; way++)
         {
-            layeredOverride = layeredCheckCache || layeredCheckCasters ? -1 : way;
-            setupCacheOn = !layeredCheckCache || way == 1;
+            layeredOverride     = layeredCheckCache || layeredCheckCasters ? -1 : way;
+            setupCacheOn        = !layeredCheckCache || way == 1;
             casterCacheOverride = layeredCheckCasters ? (way ? 2 : 0) : -1;
-            const bool last = r == repeats; // the read-back: every atlas drawn again
-            if(last)
+            const bool last     = r == repeats; // the read-back: every atlas drawn again
+            if (last)
             {
-                for(MapSlot& s : mapSlots)
+                for (MapSlot& s : mapSlots)
                 {
                     s.cached = false;
                 }
@@ -1891,7 +2020,7 @@ void layeredCheck(const Render& renderAll)
             const double t0 = Sys_DoubleTime();
             renderAll();
             const double t1 = Sys_DoubleTime();
-            int h = 0, m = 0;
+            int          h = 0, m = 0;
             R_AliasDepthCacheStats(&h, &m);
             hits[way] += h;
             misses[way] += m;
@@ -1899,16 +2028,16 @@ void layeredCheck(const Render& renderAll)
             GLuint64 begin = 0, end = 0;
             GL_GetQueryObjectui64vFunc(queries[0], GL_QUERY_RESULT, &begin);
             GL_GetQueryObjectui64vFunc(queries[1], GL_QUERY_RESULT, &end);
-            if(!last)
+            if (!last)
             {
                 cpu[way] += (t1 - t0) * 1000.0;
                 gpu[way] += static_cast<double>(end - begin) / 1e6;
-                calls[way] = vr_profcounts.drawcalls - calls0;
-                faces[way] = facesDrawn;
+                calls[way]  = vr_profcounts.drawcalls - calls0;
+                faces[way]  = facesDrawn;
                 models[way] = modelsDrawn;
                 continue;
             }
-            if(way == 0)
+            if (way == 0)
             {
                 readDepth(atlas, depth[0]);
                 readDepth(staticAtlas, depth[1]);
@@ -1920,28 +2049,40 @@ void layeredCheck(const Render& renderAll)
             diffs[1] = compareDepth(depth[1], layeredDepth);
         }
     }
-    layeredOverride = -1;
-    setupCacheOn = true;
+    layeredOverride     = -1;
+    setupCacheOn        = true;
     casterCacheOverride = -1;
     GL_DeleteQueriesFunc(2, queries);
     int dl = 0, spots = 0, ml = 0;
-    for(const DlightSlot& s : dlightSlots)
+    for (const DlightSlot& s : dlightSlots)
     {
         dl += s.selected ? 1 : 0;
         spots += s.selected && s.spot ? 1 : 0;
     }
-    for(const MapSlot& s : mapSlots)
+    for (const MapSlot& s : mapSlots)
     {
         ml += (s.light >= 0 && s.hasCasters) ? 1 : 0;
     }
-    Con_Printf("vr_shadow_layered_check (%d repeats, means; %d dynamic (%d spot), %d portal, %d map lights):\n", repeats, dl,
-        spots, portalLightCount, ml);
-    for(int way = 0; way < 2; way++)
+    Con_Printf("vr_shadow_layered_check (%d repeats, means; %d dynamic (%d spot), %d portal, %d map lights):\n",
+               repeats,
+               dl,
+               spots,
+               portalLightCount,
+               ml);
+    for (int way = 0; way < 2; way++)
     {
         Con_Printf("  %s: %d draw calls, %d faces, %d model draws (%d set up, %d reused); CPU %.3f ms, GPU %.3f ms\n",
-            layeredCheckCasters ? (way ? "wider casters" : "exact casters") :
-            layeredCheckCache ? (way ? "set up once " : "each light  ") : way ? "layered     " : "face at a time", calls[way], faces[way], models[way],
-            misses[way] / (repeats + 1), hits[way] / (repeats + 1), cpu[way] / repeats, gpu[way] / repeats);
+                   layeredCheckCasters ? (way ? "wider casters" : "exact casters")
+                   : layeredCheckCache ? (way ? "set up once " : "each light  ")
+                   : way               ? "layered     "
+                                       : "face at a time",
+                   calls[way],
+                   faces[way],
+                   models[way],
+                   misses[way] / (repeats + 1),
+                   hits[way] / (repeats + 1),
+                   cpu[way] / repeats,
+                   gpu[way] / repeats);
     }
     printDiff("atlas", atlas, diffs[0]);
     printDiff("static atlas", staticAtlas, diffs[1]);
@@ -1951,9 +2092,9 @@ void layeredCheck(const Render& renderAll)
 
 void lighting::readbackTest(int& passed, int& failed)
 {
-    for(const DepthTarget* t : {&atlas, &staticAtlas})
+    for (const DepthTarget* t : {&atlas, &staticAtlas})
     {
-        if(t->tex && t->width > 0)
+        if (t->tex && t->width > 0)
         {
             GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, t->tex);
             const int same = gfx::readTexImageSame(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, GL_FLOAT, "shadow atlas");
@@ -1971,24 +2112,27 @@ extern "C" void VR_RenderShadowMaps(void)
 {
     // Portal and ordinary cameras choose different lights. Rebuild when switching, preserving the existing budgets.
     // The second eye without a portal still shares the first eye's data.
-    const bool portal=portals::viewing();
-    const int seatNow = seat::current().index;
-    if(renderedFrame == host_framecount && renderedSeat == seatNow && !portal && !renderedPortal) { return; }
-    renderedPortal=portal;
-    renderedFrame = host_framecount;
-    renderedSeat = seatNow;
+    const bool portal  = portals::viewing();
+    const int  seatNow = seat::current().index;
+    if (renderedFrame == host_framecount && renderedSeat == seatNow && !portal && !renderedPortal)
+    {
+        return;
+    }
+    renderedPortal = portal;
+    renderedFrame  = host_framecount;
+    renderedSeat   = seatNow;
     QVR_GPU_PROFILE("shadow maps");
     const double cpuStart = Sys_DoubleTime();
-    const float dt = static_cast<float>(za::clamp(vr_gametime - lastTime, 0.0, 0.1));
-    lastTime = vr_gametime;
+    const float  dt       = static_cast<float>(za::clamp(vr_gametime - lastTime, 0.0, 0.1));
+    lastTime              = vr_gametime;
 
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     selectPortalLights(eye);
-    frameEnabled = (vr_shadow_dlights.value > 0.f || vr_shadow_maplights.value > 0.f || portalLightCount > 0) && cl.worldmodel &&
-                   r_drawworld_cheatsafe && shadowsSupported() && ensureProgram();
-    if(!frameEnabled)
+    frameEnabled = (vr_shadow_dlights.value > 0.f || vr_shadow_maplights.value > 0.f || portalLightCount > 0) &&
+                   cl.worldmodel && r_drawworld_cheatsafe && shadowsSupported() && ensureProgram();
+    if (!frameEnabled)
     {
-        for(DlightSlot& s : dlightSlots)
+        for (DlightSlot& s : dlightSlots)
         {
             s.selected = false;
         }
@@ -2006,7 +2150,8 @@ extern "C" void VR_RenderShadowMaps(void)
     profile::begin("shadow brush candidates", false);
     BrushCandidates& candidates = shadowScratch.brushCandidates;
     candidates.clear();
-    if(portalLightCount > 0 || za::anyOf(dlightSlots.begin(), dlightSlots.end(), [](const DlightSlot& s) { return s.selected; }) ||
+    if (portalLightCount > 0 ||
+        za::anyOf(dlightSlots.begin(), dlightSlots.end(), [](const DlightSlot& s) { return s.selected; }) ||
         za::anyOf(mapSlots.begin(), mapSlots.end(), [](const MapSlot& s) { return s.light >= 0; }))
     {
         collectBrushCandidates(candidates);
@@ -2017,17 +2162,17 @@ extern "C" void VR_RenderShadowMaps(void)
     // for their drawing below.
     const auto& lights = modellight::mapLights();
     slotCasters.resize(mapSlots.size());
-    for(za::SizeT i = 0; i < mapSlots.size(); i++)
+    for (za::SizeT i = 0; i < mapSlots.size(); i++)
     {
-        MapSlot& s = mapSlots[i];
+        MapSlot& s   = mapSlots[i];
         s.hasCasters = false;
-        if(s.light >= 0 && s.light < static_cast<int>(lights.size()))
+        if (s.light >= 0 && s.light < static_cast<int>(lights.size()))
         {
             const auto& l = lights[s.light];
             indices.clear();
             collectAliases(l.pos, l.value / l.scale, 0, true);
             collectBrushes(candidates, l.pos, l.value / l.scale, true);
-            s.hasCasters = !aliasCasters.empty() || !brushCasters.empty();
+            s.hasCasters   = !aliasCasters.empty() || !brushCasters.empty();
             SlotCasters& c = slotCasters[i];
             c.aliases.swap(aliasCasters);
             c.brushes.swap(brushCasters);
@@ -2037,25 +2182,27 @@ extern "C" void VR_RenderShadowMaps(void)
 
     // Pack this frame's faces.
     // At most 8192, the driver's largest texture, and 4096 in GL safe mode (vr_glsafe.cpp).
-    const float atlasMax = VR_GLSafeOff(VR_GLSAFE_SHADOW_ATLAS) ? 4096.f : static_cast<float>(za::clamp(gl_max_texture_size, 1024, 8192));
-    const int atlasSize = static_cast<int>(pow2Floor(za::clamp(vr_shadow_atlas.value, 1024.f, atlasMax)));
-    za::Vector<Request>& requests = shadowScratch.requests;
+    const float          atlasMax  = VR_GLSafeOff(VR_GLSAFE_SHADOW_ATLAS)
+                                         ? 4096.f
+                                         : static_cast<float>(za::clamp(gl_max_texture_size, 1024, 8192));
+    const int            atlasSize = static_cast<int>(pow2Floor(za::clamp(vr_shadow_atlas.value, 1024.f, atlasMax)));
+    za::Vector<Request>& requests  = shadowScratch.requests;
     requests.clear();
-    for(DlightSlot& slot : dlightSlots)
+    for (DlightSlot& slot : dlightSlots)
     {
-        if(slot.selected)
+        if (slot.selected)
         {
             requests.pushBack({slot.size, &slot.origin, &slot.size, slot.spot ? 1.f : 3.f, slot.spot ? 1.f : 2.f});
         }
     }
-    for(MapSlot& s : mapSlots)
+    for (MapSlot& s : mapSlots)
     {
-        if(s.light >= 0 && s.hasCasters)
+        if (s.light >= 0 && s.hasCasters)
         {
             requests.pushBack({mapSlotSize, &s.origin, nullptr});
         }
     }
-    for(int i = 0; i < portalLightCount; i++)
+    for (int i = 0; i < portalLightCount; i++)
     {
         PortalLight& l = portalLights[i];
         requests.pushBack({l.size, &l.sourceTile, &l.size});
@@ -2064,42 +2211,45 @@ extern "C" void VR_RenderShadowMaps(void)
     // What does not fit casts no shadow this frame; the map lights' moving casters must also
     // match their cached world faces' size (not scaled down).
     // The atlas first: as tall as it is grown (vr_shadow_atlas_grow), told the rows these faces want.
-    if(!ensureAtlas(atlasSize, packRows(requests, atlasSize)))
+    if (!ensureAtlas(atlasSize, packRows(requests, atlasSize)))
     {
         frameEnabled = false;
         return;
     }
-    if(atlasGrowth.used > static_cast<float>(atlas.height))
+    if (atlasGrowth.used > static_cast<float>(atlas.height))
     {
         atlasGrowth.squeezed++;
     }
     const float packScale = pack(requests, atlasSize, atlas.height);
-    if(packScale <= 0.f) { portalLightCount = 0; }
-    for(DlightSlot& slot : dlightSlots)
+    if (packScale <= 0.f)
+    {
+        portalLightCount = 0;
+    }
+    for (DlightSlot& slot : dlightSlots)
     {
         slot.selected = slot.selected && packScale > 0.f;
     }
-    for(MapSlot& s : mapSlots)
+    for (MapSlot& s : mapSlots)
     {
         s.hasCasters = s.hasCasters && packScale == 1.f;
     }
     profile::end();
-    if(vr_shadow_stats.value >= 2.f)
+    if (vr_shadow_stats.value >= 2.f)
     {
         // vr_shadow_stats 2: each frame, the shadowed lights and their shadows' strength (+ chosen, - fading out).
         Con_Printf("shadowsel %.3f at %.0f %.0f %.0f: dlights", vr_gametime, eye.x, eye.y, eye.z);
-        for(int i = 0; i < MAX_DLIGHTS; i++)
+        for (int i = 0; i < MAX_DLIGHTS; i++)
         {
             const DlightSlot& s = dlightSlots[i];
-            if(s.selected)
+            if (s.selected)
             {
                 Con_Printf(" %d%c%.2f@%.0f%s", s.key, s.wanted ? '+' : '-', s.strength * s.distFade, s.size, s.spot ? "spot" : "");
             }
         }
         Con_Printf("; map lights");
-        for(const MapSlot& s : mapSlots)
+        for (const MapSlot& s : mapSlots)
         {
-            if(s.light >= 0)
+            if (s.light >= 0)
             {
                 Con_Printf(" %d%c%.2f%s", s.light, s.wanted ? '+' : '-', s.fade * s.distFade, s.hasCasters ? "" : "(no casters)");
             }
@@ -2107,20 +2257,20 @@ extern "C" void VR_RenderShadowMaps(void)
         Con_Printf("\n");
     }
 
-    if(!mapSlots.empty())
+    if (!mapSlots.empty())
     {
         const int columns = za::max(1, static_cast<int>(8192.f / (3.f * mapSlotSize)));
-        const int used = static_cast<int>(mapSlots.size());
-        const int w = static_cast<int>(3.f * mapSlotSize) * za::min(columns, used);
-        const int h = static_cast<int>(2.f * mapSlotSize) * ((used + columns - 1) / columns);
-        if(staticAtlas.width != w || staticAtlas.height != h)
+        const int used    = static_cast<int>(mapSlots.size());
+        const int w       = static_cast<int>(3.f * mapSlotSize) * za::min(columns, used);
+        const int h       = static_cast<int>(2.f * mapSlotSize) * ((used + columns - 1) / columns);
+        if (staticAtlas.width != w || staticAtlas.height != h)
         {
-            for(MapSlot& s : mapSlots)
+            for (MapSlot& s : mapSlots)
             {
                 s.cached = false;
             }
         }
-        if(!ensure(staticAtlas, w, h, "shadow static atlas"))
+        if (!ensure(staticAtlas, w, h, "shadow static atlas"))
         {
             mapSlots.clear();
         }
@@ -2128,25 +2278,25 @@ extern "C" void VR_RenderShadowMaps(void)
 
     // Render.
     const bool timing = vr_shadow_stats.value != 0.f;
-    if(timing)
+    if (timing)
     {
-        if(!timers[0][0])
+        if (!timers[0][0])
         {
             GL_GenQueriesFunc(timerFrames * 2, &timers[0][0]);
         }
-        for(int f = 0; f < timerFrames; f++)
+        for (int f = 0; f < timerFrames; f++)
         {
             GLint available = 0;
-            if(timerPending[f] && (GL_GetQueryObjectivFunc(timers[f][1], GL_QUERY_RESULT_AVAILABLE, &available), available))
+            if (timerPending[f] && (GL_GetQueryObjectivFunc(timers[f][1], GL_QUERY_RESULT_AVAILABLE, &available), available))
             {
                 GLuint64 begin = 0, end = 0;
                 GL_GetQueryObjectui64vFunc(timers[f][0], GL_QUERY_RESULT, &begin);
                 GL_GetQueryObjectui64vFunc(timers[f][1], GL_QUERY_RESULT, &end);
-                lastMs = static_cast<float>(end - begin) / 1e6f;
+                lastMs          = static_cast<float>(end - begin) / 1e6f;
                 timerPending[f] = false;
             }
         }
-        if(!timerPending[timerIndex])
+        if (!timerPending[timerIndex])
         {
             GL_QueryCounterFunc(timers[timerIndex][0], GL_TIMESTAMP);
         }
@@ -2156,24 +2306,27 @@ extern "C" void VR_RenderShadowMaps(void)
     // Everything drawn into the atlases (twice by vr_shadow_layered_check).
     const auto renderAll = [&]()
     {
-        R_AliasDepthShare(setupCacheOn ? static_cast<int>(vr_shadow_setup_share.value) : 0); // (the check's off way: as before)
+        R_AliasDepthShare(
+            setupCacheOn ? static_cast<int>(vr_shadow_setup_share.value) : 0); // (the check's off way: as before)
         R_AliasDepthCacheBegin(setupCacheOn); // each caster set up once in this pass (r_alias.c)
-        facesDrawn = 0;
+        facesDrawn  = 0;
         modelsDrawn = 0;
         glEnable(GL_SCISSOR_TEST);
 
         profile::begin("map light world", true);
         // Map lights' world depth, once per light (the world does not move).
-        for(MapSlot& s : mapSlots)
+        for (MapSlot& s : mapSlots)
         {
-            if(s.light < 0 || s.cached || s.light >= static_cast<int>(lights.size()))
+            if (s.light < 0 || s.cached || s.light >= static_cast<int>(lights.size()))
             {
                 continue;
             }
             const auto& l = lights[s.light];
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, staticAtlas.fbo);
-            glScissor(static_cast<int>(s.staticOrigin.x), static_cast<int>(s.staticOrigin.y), static_cast<int>(3.f * mapSlotSize),
-                static_cast<int>(2.f * mapSlotSize));
+            glScissor(static_cast<int>(s.staticOrigin.x),
+                      static_cast<int>(s.staticOrigin.y),
+                      static_cast<int>(3.f * mapSlotSize),
+                      static_cast<int>(2.f * mapSlotSize));
             GL_SetState(glstate & ~GLS_NO_ZWRITE);
             GL_ClearDepthfFunc(0.f);
             glClear(GL_DEPTH_BUFFER_BIT);
@@ -2182,13 +2335,20 @@ extern "C" void VR_RenderShadowMaps(void)
             // All six faces: the cache must not depend on where the viewer looks.
             mplane_t saved[4];
             ZA_MEMCPY(saved, frustum, sizeof(saved));
-            for(mplane_t& p : frustum)
+            for (mplane_t& p : frustum)
             {
                 p.dist = -1e9f;
             }
             ShadowView views[6];
-            renderLight(staticAtlas, l.pos, l.value / l.scale, views, cubeViews(s.staticOrigin, mapSlotSize, views), mapSlotSize,
-                indices.size(), false, false);
+            renderLight(staticAtlas,
+                        l.pos,
+                        l.value / l.scale,
+                        views,
+                        cubeViews(s.staticOrigin, mapSlotSize, views),
+                        mapSlotSize,
+                        indices.size(),
+                        false,
+                        false);
             ZA_MEMCPY(frustum, saved, sizeof(saved));
             s.cached = true;
         }
@@ -2205,28 +2365,28 @@ extern "C" void VR_RenderShadowMaps(void)
 
         profile::begin("dlight shadows", true);
         // Dynamic lights: the world, doors and lifts, and models.
-        for(int i = 0; i < MAX_DLIGHTS; i++)
+        for (int i = 0; i < MAX_DLIGHTS; i++)
         {
-            if(!dlightSlots[i].selected)
+            if (!dlightSlots[i].selected)
             {
                 continue;
             }
-            const dlight_t& l = cl_dlights[i];
+            const dlight_t&   l    = cl_dlights[i];
             const DlightSlot& slot = dlightSlots[i];
-            const glm::vec3 p{l.origin[0], l.origin[1], l.origin[2]};
+            const glm::vec3   p{l.origin[0], l.origin[1], l.origin[2]};
             // A spot light's casters: those round its cone.
-            glm::vec3 center = p;
-            float reach = l.radius;
+            glm::vec3  center = p;
+            float      reach  = l.radius;
             ShadowView views[6];
-            int numViews = 0;
-            if(const Spot* spot = spotOf(i); slot.spot && spot)
+            int        numViews = 0;
+            if (const Spot* spot = spotOf(i); slot.spot && spot)
             {
                 spotBounds(p, spot->dir, l.radius, spot->cosOuter, center, reach);
                 ShadowView& v = views[numViews++];
-                v.fwd = spot->dir;
+                v.fwd         = spot->dir;
                 spotFrame(spot->dir, v.right, v.up);
                 v.spread = spotSpread(*spot);
-                v.at = slot.origin;
+                v.at     = slot.origin;
             }
             else
             {
@@ -2251,27 +2411,38 @@ extern "C" void VR_RenderShadowMaps(void)
         profile::end();
 
         profile::begin("portal light shadows", true);
-        for(int i = 0; i < portalLightCount; i++) { renderPortalLight(portalLights[i], candidates); }
+        for (int i = 0; i < portalLightCount; i++)
+        {
+            renderPortalLight(portalLights[i], candidates);
+        }
         profile::end();
 
         profile::begin("map light shadows", true);
         // Map lights: the moving things only.
-        for(za::SizeT i = 0; i < mapSlots.size(); i++)
+        for (za::SizeT i = 0; i < mapSlots.size(); i++)
         {
             MapSlot& s = mapSlots[i];
-            if(s.light < 0 || !s.hasCasters || s.light >= static_cast<int>(lights.size()))
+            if (s.light < 0 || !s.hasCasters || s.light >= static_cast<int>(lights.size()))
             {
                 continue;
             }
-            const auto& l = lights[s.light];
+            const auto&  l = lights[s.light];
             SlotCasters& c = slotCasters[i]; // collected above
             aliasCasters.swap(c.aliases);
             brushCasters.swap(c.brushes);
             indices.swap(c.indices);
             ShadowView views[6];
             s.faceMask = 0u;
-            renderLight(atlas, l.pos, l.value / l.scale, views, cubeViews(s.origin, mapSlotSize, views), mapSlotSize, 0, true, true,
-                &s.faceMask);
+            renderLight(atlas,
+                        l.pos,
+                        l.value / l.scale,
+                        views,
+                        cubeViews(s.origin, mapSlotSize, views),
+                        mapSlotSize,
+                        0,
+                        true,
+                        true,
+                        &s.faceMask);
             aliasCasters.swap(c.aliases); // back: drawn again by vr_shadow_layered_check
             brushCasters.swap(c.brushes);
             indices.swap(c.indices);
@@ -2280,7 +2451,7 @@ extern "C" void VR_RenderShadowMaps(void)
         profile::end();
         R_AliasDepthCacheEnd();
     };
-    if(layeredCheckRepeats > 0)
+    if (layeredCheckRepeats > 0)
     {
         layeredCheck(renderAll);
     }
@@ -2294,33 +2465,48 @@ extern "C" void VR_RenderShadowMaps(void)
     GL_EndGroup();
 
     cpuMs = cpuMs * 0.9f + static_cast<float>((Sys_DoubleTime() - cpuStart) * 1000.0) * 0.1f;
-    if(timing)
+    if (timing)
     {
-        if(!timerPending[timerIndex])
+        if (!timerPending[timerIndex])
         {
             GL_QueryCounterFunc(timers[timerIndex][1], GL_TIMESTAMP);
             timerPending[timerIndex] = true;
         }
         timerIndex = (timerIndex + 1) % timerFrames;
 
-        if(vr_gametime - lastPrint > 1.0)
+        if (vr_gametime - lastPrint > 1.0)
         {
             lastPrint = vr_gametime;
             int dl = 0, ml = 0;
-            for(const DlightSlot& s : dlightSlots)
+            for (const DlightSlot& s : dlightSlots)
             {
                 dl += s.selected ? 1 : 0;
             }
-            for(const MapSlot& s : mapSlots)
+            for (const MapSlot& s : mapSlots)
             {
                 ml += (s.light >= 0 && s.hasCasters) ? 1 : 0;
             }
-            Con_Printf("shadows: %d dynamic, %d map lights, %d faces, %d models; GPU %.2f ms, CPU %.2f ms; atlas %dx%d, static %dx%d "
-                       "(%d MB), faces want %.0f rows (peak %.0f, %d frames squeezed), %d growths (last %.2f ms)\n",
-                dl, ml, facesDrawn, modelsDrawn, lastMs, cpuMs, atlas.width, atlas.height, staticAtlas.width, staticAtlas.height,
-                static_cast<int>((static_cast<double>(atlas.width) * atlas.height + static_cast<double>(staticAtlas.width) * staticAtlas.height) *
+            Con_Printf(
+                "shadows: %d dynamic, %d map lights, %d faces, %d models; GPU %.2f ms, CPU %.2f ms; atlas %dx%d, static %dx%d "
+                "(%d MB), faces want %.0f rows (peak %.0f, %d frames squeezed), %d growths (last %.2f ms)\n",
+                dl,
+                ml,
+                facesDrawn,
+                modelsDrawn,
+                lastMs,
+                cpuMs,
+                atlas.width,
+                atlas.height,
+                staticAtlas.width,
+                staticAtlas.height,
+                static_cast<int>((static_cast<double>(atlas.width) * atlas.height +
+                                  static_cast<double>(staticAtlas.width) * staticAtlas.height) *
                                  4.0 / (1024.0 * 1024.0)),
-                atlasGrowth.used, atlasGrowth.peak, atlasGrowth.squeezed, atlasGrowth.grows, atlasGrowth.lastMs);
+                atlasGrowth.used,
+                atlasGrowth.peak,
+                atlasGrowth.squeezed,
+                atlasGrowth.grows,
+                atlasGrowth.lastMs);
         }
     }
 }
@@ -2333,10 +2519,10 @@ namespace
 // holds the same light (its key and death time).
 struct DlightLook
 {
-    int key = 0;
-    float die = -1.f;
+    int   key     = 0;
+    float die     = -1.f;
     float ambient = 0.f;
-    float fade = 0.f;
+    float fade    = 0.f;
 };
 DlightLook dlightLooks[MAX_DLIGHTS];
 
@@ -2345,15 +2531,15 @@ DlightLook dlightLooks[MAX_DLIGHTS];
 // glows) get DarkPlaces' brightness for them: 1.5, 3 for the big ones.
 void darkplacesLight(int index, gpulight_t* out)
 {
-    const dlight_t& dl = cl_dlights[index];
+    const dlight_t&   dl   = cl_dlights[index];
     const DlightLook& look = dlightLooks[index];
-    if(look.key == dl.key && look.die == dl.die)
+    if (look.key == dl.key && look.die == dl.die)
     {
         out->minlight = look.ambient;
-        if(look.fade > 0.f)
+        if (look.fade > 0.f)
         {
             const float k = za::clamp(static_cast<float>((dl.die - cl.time) / look.fade), 0.f, 1.f);
-            for(float& c : out->color)
+            for (float& c : out->color)
             {
                 c *= k;
             }
@@ -2362,7 +2548,7 @@ void darkplacesLight(int index, gpulight_t* out)
     }
     out->minlight = 0.f;
     const float k = dl.radius >= 400.f ? 3.f : 1.5f;
-    for(float& c : out->color)
+    for (float& c : out->color)
     {
         c *= k;
     }
@@ -2378,34 +2564,34 @@ extern "C" void VR_DlightShadow(int index, gpulight_t* out)
     ZA_MEMSET(out->spot, 0, sizeof(out->spot));
     ZA_MEMSET(out->gateplane, 0, sizeof(*out) - offsetof(gpulight_t, gateplane));
     const Spot* spot = spotOf(index);
-    if(spot)
+    if (spot)
     {
         // The cone as the shaders read it: 1 - smoothstep(0, 1, w - dot(xyz, the direction to the point)).
         const float s = 1.f / za::max(spot->cosInner - spot->cosOuter, 1e-3f);
-        out->spot[0] = spot->dir.x * s;
-        out->spot[1] = spot->dir.y * s;
-        out->spot[2] = spot->dir.z * s;
-        out->spot[3] = spot->cosInner * s;
+        out->spot[0]  = spot->dir.x * s;
+        out->spot[1]  = spot->dir.y * s;
+        out->spot[2]  = spot->dir.z * s;
+        out->spot[3]  = spot->cosInner * s;
     }
-    if(frameEnabled && index >= 0 && index < MAX_DLIGHTS && dlightSlots[index].selected)
+    if (frameEnabled && index >= 0 && index < MAX_DLIGHTS && dlightSlots[index].selected)
     {
         out->shadow[0] = dlightSlots[index].origin.x;
         out->shadow[1] = dlightSlots[index].origin.y;
         out->shadow[2] = dlightSlots[index].size;
-        if(dlightSlots[index].spot && spot)
+        if (dlightSlots[index].spot && spot)
         {
             out->shadow2[0] = spotSpread(*spot); // one tile round its cone
         }
         // The share its shadow lets through (fading in or out; 0 full shadow).
         out->shadow2[1] = 1.f - za::clamp(dlightSlots[index].strength * dlightSlots[index].distFade, 0.f, 1.f);
     }
-    if(vr_dlight_falloff.value != 0.f && index >= 0 && index < MAX_DLIGHTS)
+    if (vr_dlight_falloff.value != 0.f && index >= 0 && index < MAX_DLIGHTS)
     {
         darkplacesLight(index, out);
     }
     // C4v: a rig light the world's programs skip (vr_rig_lights_world 0: QVR_LITE_RIGNOWORLD; shadow2.w unread for an
     // unshadowed dynamic light); VR_WorldLightsCheck ignores it too
-    if(index >= 0 && index < MAX_DLIGHTS && out->shadow[2] == 0.f && rigLights[index].key == cl_dlights[index].key &&
+    if (index >= 0 && index < MAX_DLIGHTS && out->shadow[2] == 0.f && rigLights[index].key == cl_dlights[index].key &&
         rigLights[index].die == cl_dlights[index].die && GL_WorldRigLightsOff())
     {
         out->shadow2[3] = -1.f;
@@ -2414,55 +2600,80 @@ extern "C" void VR_DlightShadow(int index, gpulight_t* out)
 
 extern "C" void VR_AliasShadowClip(void)
 {
-    const GLuint program = GL_CurrentProgram();
-    ShadowClipSent& sent = shadowClipSent[program % countof(shadowClipSent)];
-    if(program && sent.program == program && sent.serial == gl_frameres_serial + 1u && sent.plane == aliasShadowClip &&
+    const GLuint    program = GL_CurrentProgram();
+    ShadowClipSent& sent    = shadowClipSent[program % countof(shadowClipSent)];
+    if (program && sent.program == program && sent.serial == gl_frameres_serial + 1u && sent.plane == aliasShadowClip &&
         !(static_cast<int>(r_perf_off.value) & 32))
     {
         return;
     }
     GL_Uniform4fvFunc(86, 1, &aliasShadowClip[0]);
     sent.program = program;
-    sent.serial = gl_frameres_serial + 1u; // (+1: 0 is no frame's)
-    sent.plane = aliasShadowClip;
+    sent.serial  = gl_frameres_serial + 1u; // (+1: 0 is no frame's)
+    sent.plane   = aliasShadowClip;
 }
 
 extern "C" void VR_PushPortalLights(void)
 {
-    if(!frameEnabled || !r_dynamic.value) { return; }
-    for(int i = 0; i < portalLightCount && r_framedata.numlights < MAX_DLIGHTS; i++)
+    if (!frameEnabled || !r_dynamic.value)
     {
-        const PortalLight& l = portalLights[i];
-        const dlight_t& source = cl_dlights[l.index];
-        gpulight_t* out = &r_lightbuffer.lights[r_framedata.numlights++];
+        return;
+    }
+    for (int i = 0; i < portalLightCount && r_framedata.numlights < MAX_DLIGHTS; i++)
+    {
+        const PortalLight& l      = portalLights[i];
+        const dlight_t&    source = cl_dlights[l.index];
+        gpulight_t*        out    = &r_lightbuffer.lights[r_framedata.numlights++];
         ZA_MEMSET(out, 0, sizeof(*out));
         VR_DlightShadow(l.index, out);
-        out->radius = source.radius;
+        out->radius   = source.radius;
         out->minlight = source.minlight;
-        for(int c = 0; c < 3; c++) { out->pos[c] = l.pos[c]; out->color[c] = source.color[c]; }
-        if(vr_dlight_falloff.value != 0.f) { darkplacesLight(l.index, out); }
+        for (int c = 0; c < 3; c++)
+        {
+            out->pos[c]   = l.pos[c];
+            out->color[c] = source.color[c];
+        }
+        if (vr_dlight_falloff.value != 0.f)
+        {
+            darkplacesLight(l.index, out);
+        }
         const glm::vec3 spot = l.gate.turn * geom::vec(out->spot);
-        for(int c = 0; c < 3; c++) { out->spot[c] = spot[c]; }
-        out->shadow[0] = l.exitTile.x; out->shadow[1] = l.exitTile.y; out->shadow[2] = l.size;
+        for (int c = 0; c < 3; c++)
+        {
+            out->spot[c] = spot[c];
+        }
+        out->shadow[0] = l.exitTile.x;
+        out->shadow[1] = l.exitTile.y;
+        out->shadow[2] = l.size;
         ZA_MEMSET(out->shadow2, 0, sizeof(out->shadow2)); // cube maps even for a spotlight
         const glm::vec3 normal = l.gate.turn * -l.gate.normal;
-        for(int c = 0; c < 3; c++)
+        for (int c = 0; c < 3; c++)
         {
-            out->gateplane[c] = normal[c]; out->gatelo[c] = l.gate.mins[c]; out->gatehi[c] = l.gate.maxs[c];
-            for(int row = 0; row < 3; row++) { out->gateinverse[row][c] = l.gate.turn[row][c]; }
+            out->gateplane[c] = normal[c];
+            out->gatelo[c]    = l.gate.mins[c];
+            out->gatehi[c]    = l.gate.maxs[c];
+            for (int row = 0; row < 3; row++)
+            {
+                out->gateinverse[row][c] = l.gate.turn[row][c];
+            }
         }
-        out->gateplane[3] = glm::dot(normal, l.gate.to);
-        out->gatelo[3] = 1.f;
+        out->gateplane[3]     = glm::dot(normal, l.gate.to);
+        out->gatelo[3]        = 1.f;
         const glm::vec3 shift = l.gate.from - glm::transpose(l.gate.turn) * l.gate.to;
-        for(int row = 0; row < 3; row++) { out->gateinverse[row][3] = shift[row]; }
-        out->gateshadow[0] = l.sourceTile.x; out->gateshadow[1] = l.sourceTile.y; out->gateshadow[2] = l.size;
+        for (int row = 0; row < 3; row++)
+        {
+            out->gateinverse[row][3] = shift[row];
+        }
+        out->gateshadow[0] = l.sourceTile.x;
+        out->gateshadow[1] = l.sourceTile.y;
+        out->gateshadow[2] = l.size;
     }
 }
 
 void lighting::dlightLook(const dlight_t* dl, float ambient, float fade)
 {
     const za::PtrDiffT index = dl - cl_dlights;
-    if(index < 0 || index >= MAX_DLIGHTS)
+    if (index < 0 || index >= MAX_DLIGHTS)
     {
         return;
     }
@@ -2472,22 +2683,22 @@ void lighting::dlightLook(const dlight_t* dl, float ambient, float fade)
 void lighting::dlightSpot(const dlight_t* dl, const glm::vec3& dir, float innerDegrees, float outerDegrees)
 {
     const za::PtrDiffT index = dl - cl_dlights;
-    const float len = glm::length(dir);
-    if(index < 0 || index >= MAX_DLIGHTS || len < 1e-6f)
+    const float        len   = glm::length(dir);
+    if (index < 0 || index >= MAX_DLIGHTS || len < 1e-6f)
     {
         return;
     }
     const float outer = za::clamp(outerDegrees, 1.f, 179.f);
     const float inner = za::clamp(innerDegrees, 0.f, outer - 0.5f);
-    spots[index] = Spot{dl->key, dl->die, dir / len, za::cos(glm::radians(inner)), za::cos(glm::radians(outer))};
+    spots[index]      = Spot{dl->key, dl->die, dir / len, za::cos(glm::radians(inner)), za::cos(glm::radians(outer))};
 }
 
 extern "C" float VR_SpotCone(const gpulight_t* l, const float point[3])
 {
     const glm::vec3 axis{l->spot[0], l->spot[1], l->spot[2]};
     const glm::vec3 d{point[0] - l->pos[0], point[1] - l->pos[1], point[2] - l->pos[2]};
-    const float len = glm::length(d);
-    if(glm::dot(axis, axis) <= 0.f || len < 1e-3f)
+    const float     len = glm::length(d);
+    if (glm::dot(axis, axis) <= 0.f || len < 1e-3f)
     {
         return 1.f;
     }
@@ -2495,29 +2706,29 @@ extern "C" float VR_SpotCone(const gpulight_t* l, const float point[3])
     return 1.f - t * t * (3.f - 2.f * t);
 }
 
-// C5f (QUEST_OPTIMISATIONS.md 6zq): r_alias.c, your body under vr_gl_alias_body 2: a light's share at a point as the models'
-// per-pixel loop gives it (vr_glsl_alias.h ModelDynamicLights, the plain loop: DarkPlaces' falloff or Quake's, its spot
-// cone), a surface facing it (no angle term), so the flat add is as bright as the per-pixel light it stands in for.
-// overbright: gl_overbright_models (the loop's unit for Quake's falloff, as the shader's Fog.w sign).
+// C5f (QUEST_OPTIMISATIONS.md 6zq): r_alias.c, your body under vr_gl_alias_body 2: a light's share at a point as the
+// models' per-pixel loop gives it (vr_glsl_alias.h ModelDynamicLights, the plain loop: DarkPlaces' falloff or Quake's,
+// its spot cone), a surface facing it (no angle term), so the flat add is as bright as the per-pixel light it stands in
+// for. overbright: gl_overbright_models (the loop's unit for Quake's falloff, as the shader's Fog.w sign).
 extern "C" float VR_DlightFlatLit(const gpulight_t* l, const float point[3], int overbright)
 {
     const glm::vec3 d{point[0] - l->pos[0], point[1] - l->pos[1], point[2] - l->pos[2]};
-    const float dist = glm::length(d);
-    const float radius = l->radius;
-    if(dist >= radius)
+    const float     dist   = glm::length(d);
+    const float     radius = l->radius;
+    if (dist >= radius)
     {
         return 0.f;
     }
     float lit;
-    if(vr_dlight_falloff.value != 0.f)
+    if (vr_dlight_falloff.value != 0.f)
     {
         const float x = dist / za::max(radius, 1.f);
-        lit = za::clamp((1.f - x) * 2.f / (1.f + x * x), 0.f, 1.f);
+        lit           = za::clamp((1.f - x) * 2.f / (1.f + x * x), 0.f, 1.f);
     }
     else
     {
         const float unit = vr_model_light_parity.value != 0.f ? 1.f / 128.f : overbright ? 2.f / 200.f : 1.f / 200.f;
-        lit = (radius - dist) * unit;
+        lit              = (radius - dist) * unit;
     }
     return lit * VR_SpotCone(l, point);
 }
@@ -2525,7 +2736,7 @@ extern "C" float VR_DlightFlatLit(const gpulight_t* l, const float point[3], int
 void lighting::dlightRig(const dlight_t* dl)
 {
     const za::PtrDiffT index = dl - cl_dlights;
-    if(index >= 0 && index < MAX_DLIGHTS)
+    if (index >= 0 && index < MAX_DLIGHTS)
     {
         rigLights[index] = NoShadow{dl->key, dl->die};
     }
@@ -2534,7 +2745,7 @@ void lighting::dlightRig(const dlight_t* dl)
 void lighting::dlightNoShadow(const dlight_t* dl)
 {
     const za::PtrDiffT index = dl - cl_dlights;
-    if(index >= 0 && index < MAX_DLIGHTS)
+    if (index >= 0 && index < MAX_DLIGHTS)
     {
         noShadows[index] = NoShadow{dl->key, dl->die};
     }
@@ -2561,28 +2772,28 @@ float lighting::ambientFloor()
 // "The light grid"); the world shader does the same on total_light, where Quake's full light is 0.5.
 void lighting::lightCurve(float* lightcolor)
 {
-    const float c = lightContrast();
-    const float a = ambientFloor();
+    const float c   = lightContrast();
+    const float a   = ambientFloor();
     const float cap = lightCap();
-    if(c != 1.f || a != 0.f)
+    if (c != 1.f || a != 0.f)
     {
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             lightcolor[i] = 128.f * za::pow(za::max(0.f, lightcolor[i]) / 128.f + a, c);
         }
     }
-    if(cap > 0.f)
+    if (cap > 0.f)
     {
-        // The ceiling (vr_light_cap), as the world shader does: the brightest channel above the knee eased into the cap,
-        // the others scaled with it (the hue stays).
-        const float m = za::max(lightcolor[0], za::max(lightcolor[1], lightcolor[2])) / 128.f;
+        // The ceiling (vr_light_cap), as the world shader does: the brightest channel above the knee eased into the
+        // cap, the others scaled with it (the hue stays).
+        const float m    = za::max(lightcolor[0], za::max(lightcolor[1], lightcolor[2])) / 128.f;
         const float knee = cap * (1.f - lightCapSoft());
-        if(m > knee)
+        if (m > knee)
         {
             const float room = za::max(cap - knee, 1e-4f);
-            const float out = knee + room * (1.f - za::exp(-(m - knee) / room));
-            const float k = out / m;
-            for(int i = 0; i < 3; i++)
+            const float out  = knee + room * (1.f - za::exp(-(m - knee) / room));
+            const float k    = out / m;
+            for (int i = 0; i < 3; i++)
             {
                 lightcolor[i] *= k;
             }
@@ -2616,27 +2827,27 @@ extern "C" void VR_AliasLightCurve(float lightcolor[3])
 extern "C" void VR_PushMapLights(void)
 {
     unsigned flags = static_cast<unsigned>(za::clamp(static_cast<int>(vr_shadow_filter.value), 0, 3));
-    if(vr_dlight_uncapped.value)
+    if (vr_dlight_uncapped.value)
     {
         flags |= 4u;
     }
-    if(vr_dlight_models.value)
+    if (vr_dlight_models.value)
     {
         flags |= 8u;
     }
-    if(vr_dlight_falloff.value)
+    if (vr_dlight_falloff.value)
     {
         flags |= 16u;
     }
-    if(vr_model_light_parity.value)
+    if (vr_model_light_parity.value)
     {
         flags |= 32u;
     }
-    if(VR_AlphaToCoverage())
+    if (VR_AlphaToCoverage())
     {
         flags |= 64u; // alpha-tested surfaces give their coverage as alpha (r_world.c, r_alias.c enable it)
     }
-    if(vr_deluxemap.value != 0.f && lux_texture != nullptr)
+    if (vr_deluxemap.value != 0.f && lux_texture != nullptr)
     {
         flags |= 128u; // the baked light's real directions (the map's .lux, r_brush.c: LuxTex, unit 9) for its bumps
     }
@@ -2657,39 +2868,40 @@ extern "C" void VR_PushMapLights(void)
     r_framedata.ambient[3] = 0.f;
     // Parallax occlusion mapping on the world (the heights are in the normal maps' alpha): how deep, how far it
     // reaches, and the most steps along a ray.
-    const bool parallax = vr_parallax.value != 0.f && vr_normalmaps.value != 0.f;
+    const bool parallax     = vr_parallax.value != 0.f && vr_normalmaps.value != 0.f;
     r_framedata.parallax[0] = parallax ? za::clamp(vr_parallax_depth.value, 0.f, 16.f) : 0.f;
     r_framedata.parallax[1] = za::clamp(vr_parallax_distance.value, 64.f, 4096.f);
     r_framedata.parallax[2] = za::clamp(za::round(vr_parallax_steps.value), 4.f, 64.f);
     // The steps refining the hit after the walk, and the grazing fade: gone at vr_parallax_grazing degrees off the
     // normal, whole 12 degrees before (cosines; 0 0 at 90 or more: no fade).
     r_framedata.parallax2[0] = za::clamp(za::round(vr_parallax_refine.value), 0.f, 8.f);
-    const float grazing = za::clamp(vr_parallax_grazing.value, 30.f, 90.f);
+    const float grazing      = za::clamp(vr_parallax_grazing.value, 30.f, 90.f);
     r_framedata.parallax2[1] = grazing < 90.f ? za::cos(glm::radians(grazing - 12.f)) : 0.f;
     r_framedata.parallax2[2] = grazing < 90.f ? za::cos(glm::radians(grazing)) : 0.f;
     // Pixel depth offset: the hits' depth written, so what meets the relief meets it where it is (r_world.c then
     // bounds it in the world's depth pre-pass: glprogs.world_depth_pdo).
     // 2: and drawn as that depth (vr_parallax_debug).
-    r_framedata.parallax2[3] = parallax && vr_parallax_depth_write.value != 0.f ? (vr_parallax_debug.value != 0.f ? 2.f : 1.f) : 0.f;
+    r_framedata.parallax2[3] = parallax && vr_parallax_depth_write.value != 0.f
+                                   ? (vr_parallax_debug.value != 0.f ? 2.f : 1.f)
+                                   : 0.f;
     // Where the world's polygons sit in the relief: at its bottom (raised over them; never below a texture's average
-    // height: ParallaxUV), so props resting on a polygon over deep relief sit in it, not over it (round 22; its setting,
-    // vr_parallax_plane, 0 at the top as before, retired in round 23 at its default 1).
+    // height: ParallaxUV), so props resting on a polygon over deep relief sit in it, not over it (round 22; its
+    // setting, vr_parallax_plane, 0 at the top as before, retired in round 23 at its default 1).
     r_framedata.parallax3[0] = parallax ? 1.f : 0.f;
     // The depth write's split (r_world.c: R_DrawSolidSplit): how far ahead of the eye (view depth, units) the world's
     // relief writes its depth; beyond, and on textures without relief, the plain programs, which the driver still
     // tests early against the pre-pass's depth. Its most: where the parallax ends (no reach beyond: the same depth).
     // 0: no split (the depth write off, or its debug view).
-    const float pdoReach = vr_parallax_depth_distance.value > 0.f
-                               ? za::min(vr_parallax_depth_distance.value, r_framedata.parallax[1])
-                               : r_framedata.parallax[1];
-    r_framedata.parallax3[1] =
-        r_framedata.parallax2[3] == 1.f ? za::max(pdoReach, 16.f) : 0.f;
+    const float pdoReach     = vr_parallax_depth_distance.value > 0.f
+                                   ? za::min(vr_parallax_depth_distance.value, r_framedata.parallax[1])
+                                   : r_framedata.parallax[1];
+    r_framedata.parallax3[1] = r_framedata.parallax2[3] == 1.f ? za::max(pdoReach, 16.f) : 0.f;
     // Specular anti-aliasing: how much the sheen's lobe widens by the bumps under a pixel (0 off).
     r_framedata.parallax[3] = za::clamp(vr_specular_aa.value, 0.f, 4.f);
-    r_framedata.shadowbias = za::max(0.f, vr_shadow_bias.value);
+    r_framedata.shadowbias  = za::max(0.f, vr_shadow_bias.value);
     r_framedata.dlightangle = za::clamp(vr_dlight_angle.value, 0.f, 1.f);
 
-    if((!atlas.tex || !staticAtlas.tex) && !noAtlas.tex)
+    if ((!atlas.tex || !staticAtlas.tex) && !noAtlas.tex)
     {
         ensure(noAtlas, 1, 1, "shadow atlas placeholder");
     }
@@ -2697,42 +2909,42 @@ extern "C" void VR_PushMapLights(void)
     GL_BindNative(GL_TEXTURE5, GL_TEXTURE_2D, staticAtlas.tex ? staticAtlas.tex : noAtlas.tex);
     ao::upload(); // dynamic ambient occlusion's occluders for this eye (vr_ao.cpp; uniform block 2)
 
-    if(!frameEnabled)
+    if (!frameEnabled)
     {
         return;
     }
-    const auto& lights = modellight::mapLights();
+    const auto& lights   = modellight::mapLights();
     const float strength = za::clamp(vr_shadow_maplight_strength.value, 0.f, 1.f);
-    for(const MapSlot& s : mapSlots)
+    for (const MapSlot& s : mapSlots)
     {
-        if(s.light < 0 || !s.hasCasters || !s.faceMask || s.fade * s.distFade <= 0.f || s.light >= static_cast<int>(lights.size()) ||
-            r_framedata.numlights >= MAX_DLIGHTS)
+        if (s.light < 0 || !s.hasCasters || !s.faceMask || s.fade * s.distFade <= 0.f ||
+            s.light >= static_cast<int>(lights.size()) || r_framedata.numlights >= MAX_DLIGHTS)
         {
             continue;
         }
-        const auto& l = lights[s.light];
-        const float reach = l.value / l.scale;
-        bool culled = false;
-        for(int j = 0; j < 4; j++)
+        const auto& l      = lights[s.light];
+        const float reach  = l.value / l.scale;
+        bool        culled = false;
+        for (int j = 0; j < 4; j++)
         {
             const mplane_t* p = &frustum[j];
-            if(p->normal[0] * l.pos.x + p->normal[1] * l.pos.y + p->normal[2] * l.pos.z - p->dist + reach < 0.f)
+            if (p->normal[0] * l.pos.x + p->normal[1] * l.pos.y + p->normal[2] * l.pos.z - p->dist + reach < 0.f)
             {
                 culled = true;
                 break;
             }
         }
-        if(culled)
+        if (culled)
         {
             continue;
         }
         gpulight_t* out = &r_lightbuffer.lights[r_framedata.numlights++];
         geom::store(l.pos, out->pos);
-        out->radius = reach;
-        out->color[0] = strength * s.fade * s.distFade;
-        out->color[1] = 0.f;
-        out->color[2] = 0.f;
-        out->minlight = 0.f;
+        out->radius    = reach;
+        out->color[0]  = strength * s.fade * s.distFade;
+        out->color[1]  = 0.f;
+        out->color[2]  = 0.f;
+        out->minlight  = 0.f;
         out->shadow[0] = s.origin.x;
         out->shadow[1] = s.origin.y;
         out->shadow[2] = mapSlotSize;
@@ -2746,27 +2958,27 @@ extern "C" void VR_PushMapLights(void)
     }
 }
 
-// C4t (QUEST_OPTIMISATIONS.md 6z): the world's program without the lights' loop for a view no light reaches the world's surfaces
-// in. On the Quest 3 the loop merely compiled in cost ~4 ms of the world's shading at 0.9 (Adreno: registers), run or
-// not, and most of a walk has only the guns' screen lights (28 units, at the hands): the picture is the same, a light
-// adding nothing beyond its radius in either falloff.
+// C4t (QUEST_OPTIMISATIONS.md 6z): the world's program without the lights' loop for a view no light reaches the world's
+// surfaces in. On the Quest 3 the loop merely compiled in cost ~4 ms of the world's shading at 0.9 (Adreno: registers),
+// run or not, and most of a walk has only the guns' screen lights (28 units, at the hands): the picture is the same, a
+// light adding nothing beyond its radius in either falloff.
 namespace
 {
-bool worldUnlit = false;  // the last R_PushDlights' answer (single-pass stereo's eye views keep the pass's)
-int worldUnlitViews = 0;  // views drawn unlit since the perf recorder last took them
-bool worldUnlitDraw = false; // VR_WorldUnlit asked in this view (counted once a view)
+bool worldUnlit      = false; // the last R_PushDlights' answer (single-pass stereo's eye views keep the pass's)
+int  worldUnlitViews = 0;     // views drawn unlit since the perf recorder last took them
+bool worldUnlitDraw  = false; // VR_WorldUnlit asked in this view (counted once a view)
 // C4v (vr_gl_world_unlit 2): the split by surface. The lights reaching the world (centre, radius) for the GPU's cull
 // to send the surfaces they touch to the lit commands, -1: no split (all lit, or worldUnlit); and whether a light
 // touches a brush entity (they are drawn lit then)
-int worldLitCount = -1;
+int   worldLitCount = -1;
 float worldLitSpheres[QVR_WORLD_LIT_SPHERES][4];
-bool worldLitBModels = false;
-int worldSplitViews = 0; // views drawn split since the perf recorder last took them
+bool  worldLitBModels = false;
+int   worldSplitViews = 0; // views drawn split since the perf recorder last took them
 
 bool sphereTouchesBox(const glm::vec3& c, float r, const float* mins, const float* maxs)
 {
     float d2 = 0.f;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         const float e = c[i] < mins[i] ? mins[i] - c[i] : c[i] > maxs[i] ? c[i] - maxs[i] : 0.f;
         d2 += e * e;
@@ -2778,29 +2990,29 @@ bool sphereTouchesBox(const glm::vec3& c, float r, const float* mins, const floa
 // walked as Quake's R_MarkLights, the surfaces on a node whose plane is within r tested by their bounds.
 bool sphereTouchesWorld(const qmodel_t* m, const mnode_t* node, const glm::vec3& c, float r)
 {
-    while(node && node->contents >= 0)
+    while (node && node->contents >= 0)
     {
         const mplane_t* p = node->plane;
         const float d = (p->type < 3 ? c[p->type] : c.x * p->normal[0] + c.y * p->normal[1] + c.z * p->normal[2]) - p->dist;
-        if(d > r)
+        if (d > r)
         {
             node = node->children[0];
             continue;
         }
-        if(d < -r)
+        if (d < -r)
         {
             node = node->children[1];
             continue;
         }
         const msurface_t* s = m->surfaces + node->firstsurface;
-        for(unsigned i = 0; i < node->numsurfaces; i++, s++)
+        for (unsigned i = 0; i < node->numsurfaces; i++, s++)
         {
-            if(!(s->flags & (SURF_DRAWSKY | SURF_DRAWTURB)) && sphereTouchesBox(c, r, s->mins, s->maxs))
+            if (!(s->flags & (SURF_DRAWSKY | SURF_DRAWTURB)) && sphereTouchesBox(c, r, s->mins, s->maxs))
             {
                 return true;
             }
         }
-        if(sphereTouchesWorld(m, node->children[0], c, r))
+        if (sphereTouchesWorld(m, node->children[0], c, r))
         {
             return true;
         }
@@ -2812,27 +3024,27 @@ bool sphereTouchesWorld(const qmodel_t* m, const mnode_t* node, const glm::vec3&
 // Whether the sphere reaches a leaf of the view's PVS (R_ViewVis: a bit per leaf, leaf 0 the solid one left out).
 bool sphereTouchesVisibleLeaf(const qmodel_t* m, const mnode_t* node, const glm::vec3& c, float r, const byte* vis)
 {
-    while(node && node->contents >= 0)
+    while (node && node->contents >= 0)
     {
         const mplane_t* p = node->plane;
         const float d = (p->type < 3 ? c[p->type] : c.x * p->normal[0] + c.y * p->normal[1] + c.z * p->normal[2]) - p->dist;
-        if(d > r)
+        if (d > r)
         {
             node = node->children[0];
             continue;
         }
-        if(d < -r)
+        if (d < -r)
         {
             node = node->children[1];
             continue;
         }
-        if(sphereTouchesVisibleLeaf(m, node->children[0], c, r, vis))
+        if (sphereTouchesVisibleLeaf(m, node->children[0], c, r, vis))
         {
             return true;
         }
         node = node->children[1];
     }
-    if(!node || node->contents == CONTENTS_SOLID)
+    if (!node || node->contents == CONTENTS_SOLID)
     {
         return false;
     }
@@ -2843,33 +3055,33 @@ bool sphereTouchesVisibleLeaf(const qmodel_t* m, const mnode_t* node, const glm:
 // Whether the sphere touches a brush entity's bounds (unturned: its box; turned: the sphere round its origin holding it).
 bool sphereTouchesBrushEntities(const glm::vec3& c, float r)
 {
-    for(int i = 0; i < cl_numvisedicts; i++)
+    for (int i = 0; i < cl_numvisedicts; i++)
     {
         const entity_t* e = cl_visedicts[i];
-        if(!e || !e->model || e->model->type != mod_brush || e->model == cl.worldmodel)
+        if (!e || !e->model || e->model->type != mod_brush || e->model == cl.worldmodel)
         {
             continue;
         }
         const qmodel_t* m = e->model;
-        if(e->angles[0] == 0.f && e->angles[1] == 0.f && e->angles[2] == 0.f)
+        if (e->angles[0] == 0.f && e->angles[1] == 0.f && e->angles[2] == 0.f)
         {
             const float lo[3] = {e->origin[0] + m->mins[0], e->origin[1] + m->mins[1], e->origin[2] + m->mins[2]};
             const float hi[3] = {e->origin[0] + m->maxs[0], e->origin[1] + m->maxs[1], e->origin[2] + m->maxs[2]};
-            if(sphereTouchesBox(c, r, lo, hi))
+            if (sphereTouchesBox(c, r, lo, hi))
             {
                 return true;
             }
             continue;
         }
         float reach2 = 0.f;
-        for(int k = 0; k < 3; k++)
+        for (int k = 0; k < 3; k++)
         {
             const float a = za::max(za::abs(m->mins[k]), za::abs(m->maxs[k]));
             reach2 += a * a;
         }
         const glm::vec3 o{e->origin[0], e->origin[1], e->origin[2]};
-        const float reach = za::sqrt(reach2) + r;
-        if(glm::dot(c - o, c - o) <= reach * reach)
+        const float     reach = za::sqrt(reach2) + r;
+        if (glm::dot(c - o, c - o) <= reach * reach)
         {
             return true;
         }
@@ -2880,18 +3092,19 @@ bool sphereTouchesBrushEntities(const glm::vec3& c, float r)
 
 extern "C" void VR_WorldLightsCheck(void)
 {
-    worldUnlit = false;
-    worldUnlitDraw = false;
-    worldLitCount = -1;
+    worldUnlit      = false;
+    worldUnlitDraw  = false;
+    worldLitCount   = -1;
     worldLitBModels = false;
-    // C5b: the dynamic lights in the lightmap (vr_gl_world_dlmap): the world without the loop, unless a map light or one
-    // through a portal is in the view (none under the Quest preset; the walls then take the dynamic lights twice)
-    if(qvr::dlightmap::frame())
+    // C5b: the dynamic lights in the lightmap (vr_gl_world_dlmap): the world without the loop, unless a map light or
+    // one through a portal is in the view (none under the Quest preset; the walls then take the dynamic lights twice)
+    if (qvr::dlightmap::frame())
     {
-        for(int i = 0; i < r_framedata.numlights; i++)
+        for (int i = 0; i < r_framedata.numlights; i++)
         {
             const gpulight_t& l = r_lightbuffer.lights[i];
-            if(l.shadow[3] != 0.f || l.gateplane[0] != 0.f || l.gateplane[1] != 0.f || l.gateplane[2] != 0.f || l.gateplane[3] != 0.f)
+            if (l.shadow[3] != 0.f || l.gateplane[0] != 0.f || l.gateplane[1] != 0.f || l.gateplane[2] != 0.f ||
+                l.gateplane[3] != 0.f)
             {
                 return;
             }
@@ -2899,50 +3112,51 @@ extern "C" void VR_WorldLightsCheck(void)
         worldUnlit = true;
         return;
     }
-    if(vr_gl_world_unlit.value == 0.f || !glprogs.world_unlit[0][0] || !cl.worldmodel || !cl.worldmodel->nodes)
+    if (vr_gl_world_unlit.value == 0.f || !glprogs.world_unlit[0][0] || !cl.worldmodel || !cl.worldmodel->nodes)
     {
         return;
     }
     // C4v: by surface (vr_gl_world_unlit 2, the lit commands made: r_brush.c): the lights reaching the world kept
     const bool split = vr_gl_world_unlit.value >= 2.f && gl_bmodel_litcmd_first >= 0;
-    int count = 0;
-    for(int i = 0; i < r_framedata.numlights; i++)
+    int        count = 0;
+    for (int i = 0; i < r_framedata.numlights; i++)
     {
         const gpulight_t& l = r_lightbuffer.lights[i];
         // a map light, or one through a portal (its place a virtual one): reaching, whatever its sphere
-        if(l.shadow[3] != 0.f || l.gateplane[0] != 0.f || l.gateplane[1] != 0.f || l.gateplane[2] != 0.f || l.gateplane[3] != 0.f)
+        if (l.shadow[3] != 0.f || l.gateplane[0] != 0.f || l.gateplane[1] != 0.f || l.gateplane[2] != 0.f ||
+            l.gateplane[3] != 0.f)
         {
             return;
         }
-        if(l.shadow2[3] < 0.f) // C4v: a rig light the world's shader skips (vr_rig_lights_world 0: VR_DlightShadow)
+        if (l.shadow2[3] < 0.f) // C4v: a rig light the world's shader skips (vr_rig_lights_world 0: VR_DlightShadow)
         {
             continue;
         }
         const glm::vec3 c{l.pos[0], l.pos[1], l.pos[2]};
-        const float r = l.radius + 4.f;
+        const float     r = l.radius + 4.f;
         // C4u: a light whose sphere reaches no leaf of the view's PVS lights none of its pixels (a torch round a corner)
         const byte* vis = R_ViewVis();
-        if(vis && !sphereTouchesVisibleLeaf(cl.worldmodel, cl.worldmodel->nodes, c, r, vis))
+        if (vis && !sphereTouchesVisibleLeaf(cl.worldmodel, cl.worldmodel->nodes, c, r, vis))
         {
             continue;
         }
         const bool bmodels = sphereTouchesBrushEntities(c, r);
-        const bool world = sphereTouchesWorld(cl.worldmodel, cl.worldmodel->nodes, c, r);
-        if((world || bmodels) && (!split || (world && count == QVR_WORLD_LIT_SPHERES)))
+        const bool world   = sphereTouchesWorld(cl.worldmodel, cl.worldmodel->nodes, c, r);
+        if ((world || bmodels) && (!split || (world && count == QVR_WORLD_LIT_SPHERES)))
         {
             return;
         }
         worldLitBModels = worldLitBModels || bmodels;
-        if(world)
+        if (world)
         {
             float* s = worldLitSpheres[count++];
-            s[0] = c.x;
-            s[1] = c.y;
-            s[2] = c.z;
-            s[3] = r;
+            s[0]     = c.x;
+            s[1]     = c.y;
+            s[2]     = c.z;
+            s[3]     = r;
         }
     }
-    if(count == 0 && !worldLitBModels)
+    if (count == 0 && !worldLitBModels)
     {
         worldUnlit = true;
         return;
@@ -2955,11 +3169,11 @@ extern "C" void VR_WorldLightsCheck(void)
 extern "C" int VR_WorldLitSpheres(float spheres[][4], int* bmodels)
 {
     *bmodels = worldLitBModels ? 1 : 0;
-    if(worldLitCount > 0)
+    if (worldLitCount > 0)
     {
         ZA_MEMCPY(spheres, worldLitSpheres, sizeof(worldLitSpheres[0]) * static_cast<za::SizeT>(worldLitCount));
     }
-    if(worldLitCount >= 0)
+    if (worldLitCount >= 0)
     {
         worldSplitViews++;
     }
@@ -2968,7 +3182,7 @@ extern "C" int VR_WorldLitSpheres(float spheres[][4], int* bmodels)
 
 int qvr::lighting::takeWorldSplitViews()
 {
-    const int n = worldSplitViews;
+    const int n     = worldSplitViews;
     worldSplitViews = 0;
     return n;
 }
@@ -2982,7 +3196,7 @@ extern "C" int VR_WorldUnlitDecalTwin(void)
 
 extern "C" int VR_WorldUnlit(void)
 {
-    if(worldUnlit && !worldUnlitDraw)
+    if (worldUnlit && !worldUnlitDraw)
     {
         worldUnlitDraw = true;
         worldUnlitViews++;
@@ -2992,7 +3206,7 @@ extern "C" int VR_WorldUnlit(void)
 
 int qvr::lighting::takeWorldUnlitViews()
 {
-    const int n = worldUnlitViews;
+    const int n     = worldUnlitViews;
     worldUnlitViews = 0;
     return n;
 }
@@ -3010,11 +3224,11 @@ extern "C" int VR_ModelDlightsPerPixel(void)
 // the desktop's (often raised for a monitor) would brighten the headset.
 extern "C" void VR_PostProcessGamma(float* gamma, float* contrast)
 {
-    if(!stereo::isRenderingEye())
+    if (!stereo::isRenderingEye())
     {
         return;
     }
-    *gamma = za::clamp(vr_gamma.value, 0.25f, 4.f);
+    *gamma    = za::clamp(vr_gamma.value, 0.25f, 4.f);
     *contrast = za::clamp(vr_contrast.value, 0.5f, 2.f);
 }
 
@@ -3052,30 +3266,31 @@ extern "C" float VR_ParallaxDepth(const entity_t* e, const float matrix[16], con
 {
     // bake_normals.py's AUTHORED_DEPTH: model units under the surface an authored map's alpha 0 lies
     constexpr float AUTHORED_HEIGHT_DEPTH = 0.4f;
-    if(vr_parallax.value == 0.f || vr_normalmaps.value == 0.f || heights == 0)
+    if (vr_parallax.value == 0.f || vr_normalmaps.value == 0.f || heights == 0)
     {
         return 0.f;
     }
     const float world = za::clamp(vr_parallax_depth.value, 0.f, 16.f);
-    if(e == &cl_entities[0])
+    if (e == &cl_entities[0])
     {
         return world;
     }
-    const glm::mat3 m{glm::vec3{matrix[0], matrix[1], matrix[2]}, glm::vec3{matrix[4], matrix[5], matrix[6]},
+    const glm::mat3 m{glm::vec3{matrix[0], matrix[1], matrix[2]},
+                      glm::vec3{matrix[4], matrix[5], matrix[6]},
                       glm::vec3{matrix[8], matrix[9], matrix[10]}};
-    float det = za::abs(glm::determinant(m));
-    if(modelscale)
+    float           det = za::abs(glm::determinant(m));
+    if (modelscale)
     {
         det /= za::max(za::abs(modelscale[0] * modelscale[1] * modelscale[2]), 1e-12f);
     }
     const float scale = za::cbrt(det);
-    float depth = world;
-    if(modelscale)
+    float       depth = world;
+    if (modelscale)
     {
         depth = heights == 2 ? AUTHORED_HEIGHT_DEPTH * za::clamp(vr_parallax_authored.value, 0.f, 4.f)
                              : za::clamp(vr_parallax_models.value, 0.f, 4.f);
     }
-    else if(e->model && qvr::modelmeta::has(e->model, qvr::modelmeta::Trait::AmmoBoxInsensitive))
+    else if (e->model && qvr::modelmeta::has(e->model, qvr::modelmeta::Trait::AmmoBoxInsensitive))
     {
         depth = za::clamp(vr_parallax_items.value, 0.f, 8.f);
     }
@@ -3094,7 +3309,7 @@ extern "C" int VR_ModelLightParity(void)
 extern "C" float VR_ModelBumps(const entity_t* e, int authored)
 {
     constexpr float VIEWMODEL_BUMPS = 0.5f;
-    if(vr_normalmaps.value == 0.f)
+    if (vr_normalmaps.value == 0.f)
     {
         return 0.f;
     }
@@ -3107,7 +3322,7 @@ extern "C" float VR_ModelBumps(const entity_t* e, int authored)
 // maps.
 extern "C" float VR_ModelNormalMapScale(int authored)
 {
-    if(vr_normalmaps.value == 0.f)
+    if (vr_normalmaps.value == 0.f)
     {
         return 0.f;
     }
@@ -3132,21 +3347,21 @@ void onAlphaCoverage(cvar_t*)
 // tune) dynamic lights and their shadows.
 void lightTest_f()
 {
-    const float radius = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 300.f;
-    const float seconds = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 5.f;
+    const float radius   = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 300.f;
+    const float seconds  = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 5.f;
     const float distance = Cmd_Argc() > 3 ? static_cast<float>(Q_atof(Cmd_Argv(3))) : 48.f;
-    vec3_t fwd, right, up;
+    vec3_t      fwd, right, up;
     AngleVectors(r_refdef.viewangles, fwd, right, up);
     dlight_t* dl = CL_AllocDlight(0);
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         dl->origin[i] = r_refdef.vieworg[i] + fwd[i] * distance;
     }
-    dl->radius = radius;
+    dl->radius   = radius;
     dl->minlight = 32;
-    dl->die = static_cast<float>(cl.time + seconds);
+    dl->die      = static_cast<float>(cl.time + seconds);
     dl->color[0] = dl->color[1] = dl->color[2] = 1.f;
-    if(Cmd_Argc() > 4)
+    if (Cmd_Argc() > 4)
     {
         const float cone = za::clamp(static_cast<float>(Q_atof(Cmd_Argv(4))), 1.f, 85.f);
         lighting::dlightSpot(dl, geom::vec(fwd), cone * 0.8f, cone);
@@ -3158,7 +3373,7 @@ void lightTest_f()
 // models (VR_AliasLightCurve), so the second column is what a model there has with vr_model_light_grid 0.
 void lightProbe_f()
 {
-    if(cl.worldmodel == nullptr || cl.worldmodel->lightdata == nullptr)
+    if (cl.worldmodel == nullptr || cl.worldmodel->lightdata == nullptr)
     {
         Con_Printf("light probe: no lit world model to read\n");
         return;
@@ -3172,12 +3387,12 @@ void lightProbe_f()
     AngleVectors(r_refdef.viewangles, fwd, right, up);
     const char* names[6] = {"at you", "64 ahead", "128 ahead", "48 up", "48 down", "64 right"};
     const float along[6] = {0.f, 64.f, 128.f, 0.f, 0.f, 64.f};
-    const float side[6] = {0.f, 0.f, 0.f, 0.f, 0.f, 64.f};
-    const float rise[6] = {0.f, 0.f, 0.f, 48.f, -48.f, 0.f};
-    for(int i = 0; i < 6; i++)
+    const float side[6]  = {0.f, 0.f, 0.f, 0.f, 0.f, 64.f};
+    const float rise[6]  = {0.f, 0.f, 0.f, 48.f, -48.f, 0.f};
+    for (int i = 0; i < 6; i++)
     {
         vec3_t p;
-        for(int k = 0; k < 3; k++)
+        for (int k = 0; k < 3; k++)
         {
             p[k] = r_refdef.vieworg[k] + fwd[k] * along[i] + right[k] * side[i] + up[k] * rise[i];
         }
@@ -3185,9 +3400,14 @@ void lightProbe_f()
         R_LightPoint(p, 0.f, &cache);
         float drawn[3] = {lightcolor[0], lightcolor[1], lightcolor[2]};
         lighting::lightCurve(drawn);
-        Con_Printf("  %-9s baked %3d %3d %3d -> drawn %5.0f %5.0f %5.0f\n", names[i],
-                   static_cast<int>(lightcolor[0]), static_cast<int>(lightcolor[1]), static_cast<int>(lightcolor[2]),
-                   drawn[0], drawn[1], drawn[2]);
+        Con_Printf("  %-9s baked %3d %3d %3d -> drawn %5.0f %5.0f %5.0f\n",
+                   names[i],
+                   static_cast<int>(lightcolor[0]),
+                   static_cast<int>(lightcolor[1]),
+                   static_cast<int>(lightcolor[2]),
+                   drawn[0],
+                   drawn[1],
+                   drawn[2]);
     }
 }
 
@@ -3211,12 +3431,12 @@ void lighting::init()
 void lighting::shadowCounts(int& dlights, int& mapLights)
 {
     dlights = frameEnabled ? portalLightCount : 0;
-    for(const DlightSlot& slot : dlightSlots)
+    for (const DlightSlot& slot : dlightSlots)
     {
         dlights += slot.selected ? 1 : 0;
     }
     mapLights = 0;
-    for(const MapSlot& slot : mapSlots)
+    for (const MapSlot& slot : mapSlots)
     {
         mapLights += slot.light >= 0 && slot.fade > 0.f ? 1 : 0;
     }

@@ -12,35 +12,38 @@
 struct RunSetupState
 {
     runsetup::Launch launch{runsetup::Launch::None};
-    za::String sha;
-    za::String map; // "": the package's start map
-    int campaign{-1};
-    bool skillHalls{false};
-    bool arena{false}; // Arena Mode's screen (its own rows: runsetup::arenaShows), kept after its Start
-    int builtKey{-1};
-    int builtHalls{-1};
-    int builtArena{-1};
+    za::String       sha;
+    za::String       map; // "": the package's start map
+    int              campaign{-1};
+    bool             skillHalls{false};
+    bool             arena{false}; // Arena Mode's screen (its own rows: runsetup::arenaShows), kept after its Start
+    int              builtKey{-1};
+    int              builtHalls{-1};
+    int              builtArena{-1};
 };
 RunSetupState runSetup;
 
 // The icon pickers' pictures (vr_menu_icons.inc; vr_menu_icons 0: plain rows), one a choice in the registry's order:
 // the guns and melee weapons the toolgun's thumbnails of their models, Nothing a bare hand, Difficulty's emblems,
 // Enemy Count's grunts. In the screen's order (a row's Mutator::order: the melee weapon's Nothing last).
-constexpr MenuIcon runSetupSkillIcons[] = {{.emblem = MenuIcon::Easy}, {.emblem = MenuIcon::Normal},
-    {.emblem = MenuIcon::Hard}, {.emblem = MenuIcon::Nightmare}};
-constexpr MenuIcon runSetupGunIcons[] = {{.model = "progs/v_shot.mdl", .side = true},
-    {.model = "progs/v_nailpistol.mdl", .side = true}, {.model = "progs/v_revolver.mdl", .side = true},
-    {.emblem = MenuIcon::Hand}};
+constexpr MenuIcon runSetupSkillIcons[] =
+    {{.emblem = MenuIcon::Easy}, {.emblem = MenuIcon::Normal}, {.emblem = MenuIcon::Hard}, {.emblem = MenuIcon::Nightmare}};
+constexpr MenuIcon runSetupGunIcons[]   = {{.model = "progs/v_shot.mdl", .side = true},
+                                           {.model = "progs/v_nailpistol.mdl", .side = true},
+                                           {.model = "progs/v_revolver.mdl", .side = true},
+                                           {.emblem = MenuIcon::Hand}};
 constexpr MenuIcon runSetupMeleeIcons[] = {{.model = "progs/v_axe.mdl", .side = true},
-    {.model = "progs/v_dagger.mdl", .side = true}, {.model = "progs/v_spear.mdl", .side = true},
-    {.emblem = MenuIcon::Hand}};
+                                           {.model = "progs/v_dagger.mdl", .side = true},
+                                           {.model = "progs/v_spear.mdl", .side = true},
+                                           {.emblem = MenuIcon::Hand}};
 constexpr MenuIcon runSetupCountIcons[] = {{.model = "progs/soldier.mdl", .figures = 1},
-    {.model = "progs/soldier.mdl", .figures = 2}, {.model = "progs/soldier.mdl", .figures = 3}};
+                                           {.model = "progs/soldier.mdl", .figures = 2},
+                                           {.model = "progs/soldier.mdl", .figures = 3}};
 struct RunSetupIconRow
 {
-    const char* id;
+    const char*     id;
     const MenuIcon* icons;
-    int count;
+    int             count;
 };
 constexpr RunSetupIconRow runSetupIconRows[] = {
     {"skill", runSetupSkillIcons, 4},
@@ -53,9 +56,9 @@ constexpr RunSetupIconRow runSetupIconRows[] = {
 const MenuIcon* runSetupIcons(int i)
 {
     const runsetup::Mutator& m = runsetup::at(i);
-    for(const RunSetupIconRow& r : runSetupIconRows)
+    for (const RunSetupIconRow& r : runSetupIconRows)
     {
-        if(!strcmp(r.id, m.id) && r.count == m.optionCount())
+        if (!strcmp(r.id, m.id) && r.count == m.optionCount())
         {
             return r.icons;
         }
@@ -83,14 +86,14 @@ void runSetupCloseMenu()
 {
     IN_Activate();
     key_dest = key_game;
-    m_state = m_none;
+    m_state  = m_none;
 }
 
 // Start: the picks made the run's, then what opened the screen starts it.
 void runSetupStart()
 {
     const runsetup::Launch launch = runSetup.launch;
-    if(launch == runsetup::Launch::Arena)
+    if (launch == runsetup::Launch::Arena)
     {
         runsetup::startArena(); // (the arena's fixed choices; the picks untouched)
     }
@@ -100,7 +103,7 @@ void runSetupStart()
         runsetup::start(launch != runsetup::Launch::Hub && launch != runsetup::Launch::None);
     }
     runSetup.launch = runsetup::Launch::None;
-    switch(launch)
+    switch (launch)
     {
         case runsetup::Launch::Arena:
             // Quake's campaign, then the arena (vr_campaign_hub: the game folders rebuilt first when another campaign
@@ -109,8 +112,9 @@ void runSetupStart()
             Cbuf_InsertText("vr_campaign_hub vrarena\n");
             return;
         case runsetup::Launch::Library:
-            if(mapinstall::play(runSetup.sha, runSetup.map.size() ? runSetup.map.cStr() : nullptr,
-                   runSetup.skillHalls ? -1 : runsetup::activeValue(runsetup::find("skill"))))
+            if (mapinstall::play(runSetup.sha,
+                                 runSetup.map.size() ? runSetup.map.cStr() : nullptr,
+                                 runSetup.skillHalls ? -1 : runsetup::activeValue(runsetup::find("skill"))))
             {
                 S_LocalSound("misc/menu3.wav");
                 return;
@@ -118,9 +122,11 @@ void runSetupStart()
             S_LocalSound("misc/menu1.wav");
             goBack(); // (the library shows why: the package's line)
             return;
-        case runsetup::Launch::NewGame: M_NewGameStart(); return;
+        case runsetup::Launch::NewGame:
+            M_NewGameStart();
+            return;
         case runsetup::Launch::Campaign:
-            if(VR_CampaignExperimental(runSetup.campaign))
+            if (VR_CampaignExperimental(runSetup.campaign))
             {
                 // Arcane Dimensions, Dwell (experimental, confirmed before the screen): the developer launch, as the
                 // menu's row did before it went through this screen.
@@ -136,7 +142,9 @@ void runSetupStart()
             Cvar_Set("vr_run_hubgo", "1"); // (the teleporter lets the player through: QC vr_run.qc)
             runSetupCloseMenu();
             return;
-        case runsetup::Launch::None: runSetupCloseMenu(); return;
+        case runsetup::Launch::None:
+            runSetupCloseMenu();
+            return;
     }
 }
 
@@ -148,20 +156,22 @@ struct RunSetupGroup
     const char* ids[8];
 };
 constexpr RunSetupGroup runSetupGroups[] = {
+    // clang-format off
     {"Rules", {"startgun", "startmelee", "meleeonly", "glasscannon", "ironman"}},
     {"Enemies", {"armed", "rangedknights", "wildweapons", "armoredfoes", "allelites", "smartai", "enemycount", "enemyrandom"}},
     {"World", {"pickups"}},
+    // clang-format on
 };
 constexpr int runSetupGroupCount = static_cast<int>(sizeof(runSetupGroups) / sizeof(runSetupGroups[0]));
 
 // Mutator `id`'s group (the last for one in none).
 int runSetupGroupOf(const char* id)
 {
-    for(int g = 0; g < runSetupGroupCount; g++)
+    for (int g = 0; g < runSetupGroupCount; g++)
     {
-        for(const char* listed : runSetupGroups[g].ids)
+        for (const char* listed : runSetupGroups[g].ids)
         {
-            if(listed && !strcmp(listed, id))
+            if (listed && !strcmp(listed, id))
             {
                 return g;
             }
@@ -174,19 +184,19 @@ int runSetupGroupOf(const char* id)
 void runSetupRow(za::Vector<Item>& items, int i)
 {
     const runsetup::Mutator& m = runsetup::at(i);
-    if(runsetup::forcedValue(i) >= 0)
+    if (runsetup::forcedValue(i) >= 0)
     {
         items.pushBack(infoLine(runSetupHeldLine, i));
         return;
     }
     za::Vector<Choice> choices;
-    for(int o = 0; o < m.optionCount(); o++)
+    for (int o = 0; o < m.optionCount(); o++)
     {
         const int v = m.order ? m.order[o] : o; // (the screen's order; the value kept: Mutator::order)
         choices.pushBack(Choice{static_cast<float>(v), m.options[v]});
     }
     Item row = cycle(m.label, *m.pick, ZA_MOVE(choices)).help(m.help);
-    if(const MenuIcon* icons = runSetupIcons(i))
+    if (const MenuIcon* icons = runSetupIcons(i))
     {
         row = row.iconPicker(icons);
     }
@@ -195,31 +205,33 @@ void runSetupRow(za::Vector<Item>& items, int i)
 
 za::Vector<Item> pageRunSetup()
 {
-    runSetup.builtKey = runsetup::pageKey();
+    runSetup.builtKey   = runsetup::pageKey();
     runSetup.builtHalls = runSetup.skillHalls ? 1 : 0;
     runSetup.builtArena = runSetup.arena ? 1 : 0;
     za::Vector<Item> items;
     // Start: a big button of its own, always the page's first row (his call, 2026-11-15); the Difficulty picker (none
     // with skill halls) right after it, the sections below after their own gap.
-    if(runSetup.arena)
+    if (runSetup.arena)
     {
-        // Arena Mode (archive/ROUND25.md, "arenacamp"): Start, Difficulty, Gore, Glass Cannon, Melee Only (no Ironman: the arena never saves), nothing
-        // else (his call 2026-11-15: the rest would disrupt the arena's balance; runsetup::arenaValue fixes them).
-        items.pushBack(action("Start", runSetupStart)
-                           .help("Starts Arena Mode with these choices: Unleashed, armed humanoids and the smarter AI "
-                                 "always, the other mutators off (All Elites as picked); your Run Setup for other runs is left as it is. Back: "
-                                 "not started.")
-                           .button());
-        constexpr const char* order[] = {"skill", "gore", "glasscannon", "meleeonly", "allelites"};
+        // Arena Mode (archive/ROUND25.md, "arenacamp"): Start, Difficulty, Gore, Glass Cannon, Melee Only (no Ironman:
+        // the arena never saves), nothing else (his call 2026-11-15: the rest would disrupt the arena's balance;
+        // runsetup::arenaValue fixes them).
+        items.pushBack(
+            action("Start", runSetupStart)
+                .help("Starts Arena Mode with these choices: Unleashed, armed humanoids and the smarter AI "
+                      "always, the other mutators off (All Elites as picked); your Run Setup for other runs is left as it is. Back: "
+                      "not started.")
+                .button());
+        constexpr const char* order[]  = {"skill", "gore", "glasscannon", "meleeonly", "allelites"};
         constexpr const char* before[] = {nullptr, "Presets", "Rules", nullptr, nullptr};
-        for(int o = 0; o < 5; o++)
+        for (int o = 0; o < 5; o++)
         {
             const int i = runsetup::find(order[o]);
-            if(before[o])
+            if (before[o])
             {
                 items.pushBack(header(before[o]));
             }
-            if(i >= 0 && runsetup::arenaShows(i))
+            if (i >= 0 && runsetup::arenaShows(i))
             {
                 runSetupRow(items, i);
             }
@@ -230,56 +242,57 @@ za::Vector<Item> pageRunSetup()
                        .help("Starts the run with these choices (kept for next time; each saved game keeps its run's "
                              "and sets them back when loaded). Back: not started.")
                        .button());
-    for(int s = 0; s < 3; s++)
+    for (int s = 0; s < 3; s++)
     {
         const bool mutators = s == static_cast<int>(runsetup::Section::Mutators);
-        if(runSetupSections[s] && !mutators)
+        if (runSetupSections[s] && !mutators)
         {
             items.pushBack(header(runSetupSections[s]));
         }
-        const auto shown = [s](int i) {
+        const auto shown = [s](int i)
+        {
             const runsetup::Mutator& m = runsetup::at(i);
             return static_cast<int>(m.section) == s && m.isShown() && m.ownRow &&
                    !(runSetup.skillHalls && i == runsetup::find("skill"));
         };
-        if(mutators)
+        if (mutators)
         {
-            for(int g = 0; g < runSetupGroupCount; g++)
+            for (int g = 0; g < runSetupGroupCount; g++)
             {
                 const za::SizeT before = items.size();
                 items.pushBack(header(runSetupGroups[g].title));
-                for(const char* id : runSetupGroups[g].ids)
+                for (const char* id : runSetupGroups[g].ids)
                 {
-                    if(const int i = id ? runsetup::find(id) : -1; i >= 0 && shown(i))
+                    if (const int i = id ? runsetup::find(id) : -1; i >= 0 && shown(i))
                     {
                         runSetupRow(items, i);
                     }
                 }
-                for(int i = 0; g == runSetupGroupCount - 1 && i < runsetup::count(); i++)
+                for (int i = 0; g == runSetupGroupCount - 1 && i < runsetup::count(); i++)
                 {
-                    if(shown(i) && runSetupGroupOf(runsetup::at(i).id) == g)
+                    if (shown(i) && runSetupGroupOf(runsetup::at(i).id) == g)
                     {
                         bool listed = false;
-                        for(const char* id : runSetupGroups[g].ids)
+                        for (const char* id : runSetupGroups[g].ids)
                         {
                             listed = listed || (id && !strcmp(id, runsetup::at(i).id));
                         }
-                        if(!listed)
+                        if (!listed)
                         {
                             runSetupRow(items, i); // (a mutator in no group: the last's)
                         }
                     }
                 }
-                if(items.size() == before + 1)
+                if (items.size() == before + 1)
                 {
                     items.popBack(); // (a group with nothing shown: no header)
                 }
             }
             continue;
         }
-        for(int i = 0; i < runsetup::count(); i++)
+        for (int i = 0; i < runsetup::count(); i++)
         {
-            if(shown(i))
+            if (shown(i))
             {
                 runSetupRow(items, i);
             }
@@ -292,13 +305,13 @@ za::Vector<Item> pageRunSetup()
 // vr_runsetup_ask 0, the run started at once with them.
 void openRunSetup(runsetup::Launch launch, const za::String& sha, const char* map, int campaign, bool skillHalls)
 {
-    runSetup.launch = launch;
-    runSetup.sha = sha;
-    runSetup.map = map ? za::String{map} : za::String{};
-    runSetup.campaign = campaign;
+    runSetup.launch     = launch;
+    runSetup.sha        = sha;
+    runSetup.map        = map ? za::String{map} : za::String{};
+    runSetup.campaign   = campaign;
     runSetup.skillHalls = skillHalls;
-    runSetup.arena = launch == runsetup::Launch::Arena;
-    if(vr_runsetup_ask.value == 0.f)
+    runSetup.arena      = launch == runsetup::Launch::Arena;
+    if (vr_runsetup_ask.value == 0.f)
     {
         runSetupStart();
         return;
@@ -316,7 +329,7 @@ void openRunSetup(runsetup::Launch launch, const za::String& sha, const char* ma
 
 void openRunSetupCampaign(int index)
 {
-    if(VR_CampaignUnavailable(index) != 0)
+    if (VR_CampaignUnavailable(index) != 0)
     {
         VR_SelectCampaign(index); // (only its reason printed)
         return;
@@ -328,7 +341,7 @@ void openRunSetupCampaign(int index)
 // screen as the other campaigns get, its Start the developer launch (runSetupStart). Not installed: only the reason.
 void openRunSetupExperimental(int index)
 {
-    if(!VR_CampaignInstalled(index))
+    if (!VR_CampaignInstalled(index))
     {
         VR_SelectCampaign(index);
         return;
@@ -340,7 +353,7 @@ void openRunSetupExperimental(int index)
 // (pageRunSetup: its five rows), its Start the arena (runSetupStart). Quake's campaign unavailable: its reason printed.
 void openRunSetupArena()
 {
-    if(VR_CampaignUnavailable(0) != 0)
+    if (VR_CampaignUnavailable(0) != 0)
     {
         VR_SelectCampaign(0); // (only its reason printed)
         return;

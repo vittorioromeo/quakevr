@@ -1,8 +1,8 @@
 #pragma once
 // vr_avatar_internal.hpp -- what vr_avatar.cpp (see vr_avatar.hpp) shares with its legs (vr_avatar_legs.cpp),
-// climbing feet (vr_avatar_climb.cpp) and the body's pitch (vr_avatar_pitch.cpp). Internal: included by those alone. Namespace avatar::detail: the
-// skeleton's types and constants and the legs' and climbing's state (once vr_avatar.cpp's anonymous namespace), and
-// the functions each file calls in another.
+// climbing feet (vr_avatar_climb.cpp) and the body's pitch (vr_avatar_pitch.cpp). Internal: included by those alone.
+// Namespace avatar::detail: the skeleton's types and constants and the legs' and climbing's state (once vr_avatar.cpp's
+// anonymous namespace), and the functions each file calls in another.
 #include "vr_avatar.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_geom_closest.hpp"
@@ -74,16 +74,16 @@ struct Bind
     za::Array<glm::vec3, JointCount> pos;
     za::Array<glm::mat3, JointCount> rot;
     za::Array<glm::vec3, JointCount> offset; // from the parent, in the parent's frame
-    glm::vec3 toe[2];
+    glm::vec3                        toe[2];
 };
 
 struct Bone
 {
     glm::vec3 pos{0.f};
     glm::mat3 rot{1.f};
-    float stretch{1.f}; // along the bone
-    float size{1.f};    // all axes (COLLAPSED: not drawn)
-    glm::mat3 shape{1.f}; // in the bone's own axes, before the rest (the wrist's mitre)
+    float     stretch{1.f}; // along the bone
+    float     size{1.f};    // all axes (COLLAPSED: not drawn)
+    glm::mat3 shape{1.f};   // in the bone's own axes, before the rest (the wrist's mitre)
 };
 
 struct Body
@@ -93,31 +93,37 @@ struct Body
     float floorZ{0.f};
     // The floor the feet stand on (the legs' targets): floorZ, but a flat-screen body's own box's floor (flatfeet: the
     // local one's floorZ rides the view's bob and a step's easing with the drawn body, the feet stay on the floor).
-    float footFloorZ{0.f};
+    float     footFloorZ{0.f};
     glm::vec3 fwd{FWD};
     glm::vec3 left{0.f, 1.f, 0.f};
-    float crouchPose{0.f}; // the crouched pose's share (crouchPoseWeight; solveArm's shoulders and elbows)
-    // crouchads: the turn that takes the crouched trunk's forward lean (solveTorso's `axis` off straight up) back out of the
-    // chest's axes: solveArm's elbow pole is in the chest's axes without it (identity standing straight).
+    float     crouchPose{0.f}; // the crouched pose's share (crouchPoseWeight; solveArm's shoulders and elbows)
+    // crouchads: the turn that takes the crouched trunk's forward lean (solveTorso's `axis` off straight up) back out
+    // of the chest's axes: solveArm's elbow pole is in the chest's axes without it (identity standing straight).
     glm::mat3 unlean{1.f};
-    // proneroll: lying down in a headset, the laid trunk's roll about its length (solveTorso; identity otherwise): solveLeg
-    // rolls the lying legs with it (the feet stacked on a side, the knees towards the belly's side).
+    // proneroll: lying down in a headset, the laid trunk's roll about its length (solveTorso; identity otherwise):
+    // solveLeg rolls the lying legs with it (the feet stacked on a side, the knees towards the belly's side).
     glm::mat3 lieRoll{1.f};
     // adspose: a flat-screen player on his sights seen from outside (solveTorso's seenAds): how far on them (0: not), the
     // sight line's way, its up and right (world), the hand holding the gun; solveArm takes the elbows under the gun.
-    float seenAds{0.f};
-    glm::vec3 seenDir{0.f}, seenUp{0.f}, seenRight{0.f};
-    int seenHand{1}; // (HAND_MAIN)
+    float                       seenAds{0.f};
+    glm::vec3                   seenDir{0.f}, seenUp{0.f}, seenRight{0.f};
+    int                         seenHand{1}; // (HAND_MAIN)
     za::Array<Bone, JointCount> bones{};
 };
 
 // vr_avatar.cpp: the bind pose, its bones, two-bone IK.
 [[nodiscard]] glm::mat3 basis(const glm::vec3& dir, const glm::vec3& hint);
-const Bind& bind();
-[[nodiscard]] float boneLength(int from, int to);
+const Bind&             bind();
+[[nodiscard]] float     boneLength(int from, int to);
 [[nodiscard]] glm::vec3 childPos(const Body& b, int joint);
-[[nodiscard]] glm::vec3 twoBone(const glm::vec3& root, const glm::vec3& target, float a, float b, const glm::vec3& pole,
-    const glm::vec3& fallbackPole, glm::vec3& bend);
+[[nodiscard]] glm::vec3 twoBone(
+    const glm::vec3& root,
+    const glm::vec3& target,
+    float            a,
+    float            b,
+    const glm::vec3& pole,
+    const glm::vec3& fallbackPole,
+    glm::vec3&       bend);
 
 // Climbing's weight (Climbing::weight, 0 .. 1), for solveTorso: the lean taken out while climbing.
 extern float climbHang;
@@ -127,7 +133,7 @@ extern float climbHang;
 // own motion (its feet, gait, arms' easing: Motion and vr_avatar.cpp's Other) swapped in for the frame, and what pose()
 // reads of the local player (his settings, the client's velocity, flat-screen play, body tracking, the blades his hands
 // are on) read from `subject` (vr_avatar.hpp) instead. Null: the local player (every read exactly as before).
-extern const Subject* subject;
+extern const Subject*     subject;
 [[nodiscard]] inline bool posingOther()
 {
     return subject != nullptr;
@@ -145,7 +151,7 @@ extern const Subject* subject;
 }
 // The posed body's velocity (world units a second), and whether it stands on the ground (cl.velocity, cl.onground).
 [[nodiscard]] glm::vec3 velocity();
-[[nodiscard]] bool onGround();
+[[nodiscard]] bool      onGround();
 // The arms posed: yours (bodycal::ownArms) or the other player's (Subject::arms).
 [[nodiscard]] bodycal::Arms arms();
 
@@ -153,62 +159,62 @@ extern const Subject* subject;
 
 struct Gait
 {
-    float phase{0.f};       // radians, a full cycle is two steps
-    float amount{0.f};      // 0 standing .. 1 walking
-    float air{0.f};         // 0 on the ground .. 1 in the air
+    float     phase{0.f};  // radians, a full cycle is two steps
+    float     amount{0.f}; // 0 standing .. 1 walking
+    float     air{0.f};    // 0 on the ground .. 1 in the air
     glm::vec3 dir{1.f, 0.f, 0.f};
-    float stride{0.f};      // metres, one step
-    float lift{0.f};        // metres, the swinging foot at its highest
+    float     stride{0.f}; // metres, one step
+    float     lift{0.f};   // metres, the swinging foot at its highest
     // tpbody: the walk's pace and way (while walking), and lying down the crawl's cycle (avatar::GaitNow).
-    float run{0.f};         // 0 a slow walk .. 1 a full run
-    float forward{1.f};     // the walk's way along the body's facing (-1 .. 1)
-    float crawlPhase{0.f};  // radians, a full cycle is a crawl stroke of each side
-    float crawl{0.f};       // 0 still .. 1 crawling, eased
+    float run{0.f};        // 0 a slow walk .. 1 a full run
+    float forward{1.f};    // the walk's way along the body's facing (-1 .. 1)
+    float crawlPhase{0.f}; // radians, a full cycle is a crawl stroke of each side
+    float crawl{0.f};      // 0 still .. 1 crawling, eased
 };
 
 struct Water
 {
-    float wade{0.f};     // 0 .. 1
-    float swim{0.f};     // 0 .. 1
-    float stick{0.f};    // 0 .. 1, how far the stick pushes, smoothed
-    glm::vec3 dir{0.f};  // where the stick moves the player (world), smoothed: its length fades with the stick
-    float phase{0.f};    // radians, the kicks' cycle
+    float     wade{0.f};  // 0 .. 1
+    float     swim{0.f};  // 0 .. 1
+    float     stick{0.f}; // 0 .. 1, how far the stick pushes, smoothed
+    glm::vec3 dir{0.f};   // where the stick moves the player (world), smoothed: its length fades with the stick
+    float     phase{0.f}; // radians, the kicks' cycle
 };
 
 struct Foot
 {
-    glm::vec2 pos{0.f};     // where it stands, world units
-    float yaw{0.f};         // degrees
-    glm::vec2 from{0.f};    // stepping: where it left from
-    float fromYaw{0.f};
-    float step{-1.f};       // stepping: 0 .. 1 through the step; below 0, planted
-    float lift{0.f};        // metres above the floor
-    glm::vec2 slack{0.f};   // walking: how far from under the body it still is, world units
+    glm::vec2 pos{0.f};  // where it stands, world units
+    float     yaw{0.f};  // degrees
+    glm::vec2 from{0.f}; // stepping: where it left from
+    float     fromYaw{0.f};
+    float     step{-1.f}; // stepping: 0 .. 1 through the step; below 0, planted
+    float     lift{0.f};  // metres above the floor
+    glm::vec2 slack{0.f}; // walking: how far from under the body it still is, world units
 };
 
 struct Stance
 {
-    bool valid{false};
-    bool moving{false};     // walking or in the air
+    bool               valid{false};
+    bool               moving{false}; // walking or in the air
     za::Array<Foot, 2> feet{};
-    int follow{-1}; // the foot that squares up after the other's step
-    float lastYaw{0.f};
-    float yawRate{0.f}; // degrees per second the body turns, smoothed (snap turns left out)
+    int                follow{-1}; // the foot that squares up after the other's step
+    float              lastYaw{0.f};
+    float              yawRate{0.f}; // degrees per second the body turns, smoothed (snap turns left out)
 };
 
-extern Gait gait;
+extern Gait     gait;
 extern unsigned footSteps[2];
-extern Water water;
-extern Stance stance;
+extern Water    water;
+extern Stance   stance;
 
 [[nodiscard]] float legsDeltaTime();
-void updateWater(const Body& b, const hands::State& s, float dt);
-void updateGait(const Body& b, float dt);
-void updateStance(const Body& b, const glm::vec3& stand, float dt);
-void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& still);
-// tpbody: the trunk's motion with the walk (vr_flat_gait_*): the hips turned towards the leg ahead, the chest back the other
-// way, the trunk swayed over the standing foot about the neck's top and bobbed (lowest as a foot lands); `share` of it.
-// solveTorso, before the body's pitch, on bodies vr_flat_gait_trunk picks (`flatBody`: a flat-screen player's).
+void                updateWater(const Body& b, const hands::State& s, float dt);
+void                updateGait(const Body& b, float dt);
+void                updateStance(const Body& b, const glm::vec3& stand, float dt);
+void                solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& still);
+// tpbody: the trunk's motion with the walk (vr_flat_gait_*): the hips turned towards the leg ahead, the chest back the
+// other way, the trunk swayed over the standing foot about the neck's top and bobbed (lowest as a foot lands); `share`
+// of it. solveTorso, before the body's pitch, on bodies vr_flat_gait_trunk picks (`flatBody`: a flat-screen player's).
 void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody);
 // tpbody: the posed body's crawl's share (lying down and moving: Gait::crawl), on bodies vr_flat_crawl picks.
 [[nodiscard]] float crawlShare();
@@ -221,51 +227,51 @@ struct ClimbFoot
     glm::vec3 from{0.f};          // stepping: where the ankle left from
     glm::vec3 now{0.f};           // where the ankle is aimed now
     glm::vec3 fwd{1.f, 0.f, 0.f}; // on a hold: the foot's forward (into the face)
-    float step{-1.f};             // stepping: 0 .. 1; below 0 on its hold or hanging
-    bool held{false};             // on a hold (or stepping to one); false: hanging
-    int kind{0};                  // its hold: 1 the face, 2 a top (a ledge, a rung, the floor)
-    float retry{0.f};             // hanging: seconds before it looks again
-    int serial{0};                // counts its holds (the logs: one hold's slip)
-    float flat{0.f};              // 1 flat on a hold .. 0 pointed, hanging (stepping off a hold: easing)
+    float     step{-1.f};         // stepping: 0 .. 1; below 0 on its hold or hanging
+    bool      held{false};        // on a hold (or stepping to one); false: hanging
+    int       kind{0};            // its hold: 1 the face, 2 a top (a ledge, a rung, the floor)
+    float     retry{0.f};         // hanging: seconds before it looks again
+    int       serial{0};          // counts its holds (the logs: one hold's slip)
+    float     flat{0.f};          // 1 flat on a hold .. 0 pointed, hanging (stepping off a hold: easing)
 };
 
 struct Climbing
 {
-    float weight{0.f};            // 0 .. 1, eased in and out
-    glm::vec3 in{1.f, 0.f, 0.f};  // into the face (horizontal), from the holds
-    glm::vec3 holdMid{0.f};       // the holds' middle
-    float rise{0.f};              // metres a second the hips rise, smoothed
-    glm::vec3 lastHips{0.f};
-    bool hipsValid{false};
-    float sway{0.f};              // radians, the hanging legs' slow swing
-    glm::vec3 lag{0.f};           // the hanging feet's lag behind the body's motion (world)
+    float                   weight{0.f};       // 0 .. 1, eased in and out
+    glm::vec3               in{1.f, 0.f, 0.f}; // into the face (horizontal), from the holds
+    glm::vec3               holdMid{0.f};      // the holds' middle
+    float                   rise{0.f};         // metres a second the hips rise, smoothed
+    glm::vec3               lastHips{0.f};
+    bool                    hipsValid{false};
+    float                   sway{0.f}; // radians, the hanging legs' slow swing
+    glm::vec3               lag{0.f};  // the hanging feet's lag behind the body's motion (world)
     za::Array<ClimbFoot, 2> feet{};
-    int lastStep{-1};             // the foot that took the last hold
-    int traces{0};                // this frame's (the logs)
-    double updateMs{0.0};         // this frame's updateClimbing (vr_debug_climb_feet 2)
-    float ropeWrap{0.f};          // 0 .. 1, eased: the feet round a climbable rope the hands hold (vr_climbrope.cpp)
+    int                     lastStep{-1};  // the foot that took the last hold
+    int                     traces{0};     // this frame's (the logs)
+    double                  updateMs{0.0}; // this frame's updateClimbing (vr_debug_climb_feet 2)
+    float ropeWrap{0.f}; // 0 .. 1, eased: the feet round a climbable rope the hands hold (vr_climbrope.cpp)
     // (ropes14) Each foot's place round the rope (ropeFoot) from its hip, eased (vr_rope_leg_smooth); invalid: taken as is.
     za::Array<glm::vec3, 2> ropeFootRel{};
-    za::Array<bool, 2> ropeFootValid{};
+    za::Array<bool, 2>      ropeFootValid{};
 };
 
 extern Climbing climbing;
 
-[[nodiscard]] float toeLength(int side);
-[[nodiscard]] float ankleHeight(int side);
+[[nodiscard]] float     toeLength(int side);
+[[nodiscard]] float     ankleHeight(int side);
 [[nodiscard]] glm::vec3 climbOutward(int side);
-void updateClimbing(const Body& b, float dt, bool legs);
-// (ropes4) On a climbable rope (Climbing::ropeWrap, last frame's): the way (horizontal, world, eased by ropeWrap and the
-// climb's weight) the hips at `pelvis` come in towards the rope, to a belly's depth this side of it. False: none.
+void                    updateClimbing(const Body& b, float dt, bool legs);
+// (ropes4) On a climbable rope (Climbing::ropeWrap, last frame's): the way (horizontal, world, eased by ropeWrap and
+// the climb's weight) the hips at `pelvis` come in towards the rope, to a belly's depth this side of it. False: none.
 [[nodiscard]] bool ropeHips(const glm::vec3& pelvis, glm::vec3& in);
 // (ropepose) How far the body hangs on a climbable rope (0..1: ropeWrap eased, by the climb's weight; last frame's).
 [[nodiscard]] float ropeHang();
-void logClimbing(const Body& b);
+void                logClimbing(const Body& b);
 
 // ---- The body's pitch (vr_avatar_pitch.cpp) ----
-// One pose state: the trunk (pelvis, spine, chest) turned `angle` degrees forward about the top of the neck, so the head
-// stays where the headset (or the flat-screen eye) is; the arms reach the controllers from where the turned chest puts
-// the shoulders, the legs hang from the turned hips and trail along the trunk by `legs`. A source sets the target
+// One pose state: the trunk (pelvis, spine, chest) turned `angle` degrees forward about the top of the neck, so the
+// head stays where the headset (or the flat-screen eye) is; the arms reach the controllers from where the turned chest
+// puts the shoulders, the legs hang from the turned hips and trail along the trunk by `legs`. A source sets the target
 // (swimming; lying down, vr_prone: its own target, the legs on the floor), the ease is
 // shared. Updated after solveTorso each frame (pose): solveTorso turns by last frame's angle, as with climbHang.
 enum class PitchSource : int
@@ -279,11 +285,11 @@ enum class PitchSource : int
 
 struct BodyPitch
 {
-    float angle{0.f};    // degrees now, the trunk forward (eased)
-    float rate{0.f};     // degrees a second (the ease's: continuous, so no pops either way)
-    float target{0.f};   // degrees, this frame's
-    float easeTime{0.8f}; // seconds the ease takes to cover 95% of a step
-    float legs{1.f};     // how much the legs' rest direction turns with the trunk (swimming: all of it)
+    float       angle{0.f};     // degrees now, the trunk forward (eased)
+    float       rate{0.f};      // degrees a second (the ease's: continuous, so no pops either way)
+    float       target{0.f};    // degrees, this frame's
+    float       easeTime{0.8f}; // seconds the ease takes to cover 95% of a step
+    float       legs{1.f};      // how much the legs' rest direction turns with the trunk (swimming: all of it)
     PitchSource source{PitchSource::None};
     // Lying down's share of the pose now (0 .. 1): the angle's share of lying down's own while it comes from lying down
     // (and while it eases back up from it). solveTorso straightens the crouched trunk by it (lying, the trunk is the
@@ -304,23 +310,23 @@ struct BodyPitch
     float slidingRate{0.f};
     float slidingAngle{45.f};
     // Swimming's inputs, as last seen (vr_body_pitch prints them).
-    int waterlevel{0};
-    bool onGround{false};
-    float ledgeDist{-1.f}; // units to the nearest ledge out of the water within vr_body_swim_tilt_ledge (-1: none)
-    unsigned updates{0};   // frames updated (the body posed) since the last reset
+    int      waterlevel{0};
+    bool     onGround{false};
+    float    ledgeDist{-1.f}; // units to the nearest ledge out of the water within vr_body_swim_tilt_ledge (-1: none)
+    unsigned updates{0};      // frames updated (the body posed) since the last reset
 };
 
 extern BodyPitch bodyPitch;
 // Swimming's target (the self-test feeds it directly).
 struct SwimPitchIn
 {
-    bool on{true};
-    int waterlevel{0};
-    bool onGround{false};
-    float angle{45.f};       // degrees under water
-    float ledgeDist{-1.f};   // units to a ledge out of the water (-1: none)
-    float ledgeRange{64.f};  // units: within it, straightening (upright within a third of it)
-    float climb{0.f};        // Climbing::weight: holding on takes the tilt out
+    bool  on{true};
+    int   waterlevel{0};
+    bool  onGround{false};
+    float angle{45.f};      // degrees under water
+    float ledgeDist{-1.f};  // units to a ledge out of the water (-1: none)
+    float ledgeRange{64.f}; // units: within it, straightening (upright within a third of it)
+    float climb{0.f};       // Climbing::weight: holding on takes the tilt out
 };
 [[nodiscard]] float swimPitchTarget(const SwimPitchIn& in);
 // Lying down's target: the turn (degrees) that puts the pelvis `drop` units under the neck's top (the neck's top over
@@ -331,14 +337,14 @@ struct SwimPitchIn
 // the neck's top (the buttocks on the floor: vr_flat_slide_hip_floor), the same trunk; never past `most`
 // (vr_flat_slide_body_angle). A neck too high for the hips to reach the floor: the lean that takes them lowest.
 [[nodiscard]] float slidePitchTarget(float most, float drop, float torso, float torsoBack);
-void easePitch(float& angle, float& rate, float target, float easeTime, float dt);
+void                easePitch(float& angle, float& rate, float target, float easeTime, float dt);
 
 // The trunk's turn now (about the body's left; identity upright), `share` of it (the legs': BodyPitch::legs).
 [[nodiscard]] glm::mat3 bodyPitchTurn(const Body& b, float share = 1.f);
-// Lying down, the flat-screen lean's roll of the lying trunk in place (flatmove::proneLeanRoll): about the body's forward
-// through the top of the neck, after bodyPitchTurn; identity otherwise. Kept apart from the lying pose itself.
+// Lying down, the flat-screen lean's roll of the lying trunk in place (flatmove::proneLeanRoll): about the body's
+// forward through the top of the neck, after bodyPitchTurn; identity otherwise. Kept apart from the lying pose itself.
 [[nodiscard]] glm::mat3 bodyLeanRollTurn(const Body& b);
-void updateBodyPitch(const hands::State& s, float dt);
+void                    updateBodyPitch(const hands::State& s, float dt);
 
 // The lying body's probe (vr_avatar_lie.cpp): pose() hands it each posed body (kept only while vr_body_lie_report or
 // vr_body_lie_test asks); initLie registers those commands.
@@ -355,13 +361,13 @@ void initGaitTest();
 // being posed): swapMotion (vr_avatar_legs.cpp) exchanges them with another body's (poseOther).
 struct Motion
 {
-    Gait gait;
-    unsigned footSteps[2]{0u, 0u};
-    Water water;
-    Stance stance;
-    double legsPosedAt{-1.0};
-    Climbing climbing;
-    float climbHang{0.f};
+    Gait      gait;
+    unsigned  footSteps[2]{0u, 0u};
+    Water     water;
+    Stance    stance;
+    double    legsPosedAt{-1.0};
+    Climbing  climbing;
+    float     climbHang{0.f};
     BodyPitch bodyPitch;
 };
 void swapMotion(Motion& m);

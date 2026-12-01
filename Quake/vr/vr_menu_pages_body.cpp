@@ -2,11 +2,11 @@
 // speed); what they share is in vr_menu_internal.hpp.
 
 #include "vr_menu_internal.hpp"
-#include "cvar.h" // (its .inc files)
-#include "vr_bodycal.hpp" // (its .inc files)
+#include "cvar.h"           // (its .inc files)
+#include "vr_bodycal.hpp"   // (its .inc files)
 #include "vr_bodytrack.hpp" // (its .inc files)
-#include "vr_menu.hpp" // (its .inc files)
-#include "vr_seated.hpp" // (its .inc files)
+#include "vr_menu.hpp"      // (its .inc files)
+#include "vr_seated.hpp"    // (its .inc files)
 #include "cvars/vr_cvars_ammo.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"

@@ -3,7 +3,8 @@
 
 #pragma once
 
-extern "C" {
+extern "C"
+{
 #include "cvar_type.h"
 #include "q_defs.h"
 #include "cvar.h"
@@ -19,7 +20,7 @@ namespace qvr::cvars
 template <typename F>
 void forEach(F&& fn)
 {
-    for(cvar_t* var = Cvar_FindVarAfter("", 0); var; var = var->next)
+    for (cvar_t* var = Cvar_FindVarAfter("", 0); var; var = var->next)
     {
         fn(var);
     }
@@ -34,7 +35,7 @@ enum class Kind
     Pref,
     Own,
 };
-[[nodiscard]] Kind kindOf(const cvar_t* var);
+[[nodiscard]] Kind        kindOf(const cvar_t* var);
 [[nodiscard]] const char* kindName(Kind kind); // "unset", "rule", "pref", "own"
 
 // fn(cvar_t*, Kind) for every vr_cvars.inc setting whose row says its kind, in the table's order.
@@ -50,7 +51,7 @@ public:
     Override(cvar_t& var, float value);
     Override(cvar_t& var, const char* value);
     ~Override();
-    Override(const Override&) = delete;
+    Override(const Override&)            = delete;
     Override& operator=(const Override&) = delete;
 
     // VR_OnHostError (vr_hosterror.cpp): every Override still alive put back, the newest first, as their scopes' ends
@@ -58,9 +59,9 @@ public:
     static int putBackAll();
 
 private:
-    cvar_t& var;
+    cvar_t&    var;
     za::String was;
-    Override* older{nullptr}; // the Override made before this one and still alive (a list: putBackAll)
+    Override*  older{nullptr}; // the Override made before this one and still alive (a list: putBackAll)
 };
 
 // Cvars' values kept before a run changes them (a playback, a scenario) and put back by restore(): the latest kept
@@ -68,15 +69,21 @@ private:
 class Snapshot
 {
 public:
-    void keep(cvar_t& var);
-    void restore();
-    [[nodiscard]] bool empty() const { return saved.empty(); }
-    [[nodiscard]] int size() const { return static_cast<int>(saved.size()); }
+    void               keep(cvar_t& var);
+    void               restore();
+    [[nodiscard]] bool empty() const
+    {
+        return saved.empty();
+    }
+    [[nodiscard]] int size() const
+    {
+        return static_cast<int>(saved.size());
+    }
 
 private:
     struct Saved
     {
-        cvar_t* var;
+        cvar_t*    var;
         za::String value;
     };
     za::Vector<Saved> saved;
@@ -87,7 +94,7 @@ namespace detail
 struct KindRow
 {
     cvar_t* var;
-    Kind kind;
+    Kind    kind;
 };
 // The vr_cvars.inc rows with a kind (vr_cvars.cpp).
 [[nodiscard]] const KindRow* kindRows(int& count);
@@ -96,9 +103,9 @@ struct KindRow
 template <typename F>
 void forEachWithKind(F&& fn)
 {
-    int count = 0;
-    const detail::KindRow* rows = detail::kindRows(count);
-    for(int i = 0; i < count; i++)
+    int                    count = 0;
+    const detail::KindRow* rows  = detail::kindRows(count);
+    for (int i = 0; i < count; i++)
     {
         fn(rows[i].var, rows[i].kind);
     }

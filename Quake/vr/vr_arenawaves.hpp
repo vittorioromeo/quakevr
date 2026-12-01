@@ -37,28 +37,28 @@
 namespace qvr::arenawaves
 {
 
-constexpr int maxWaves = 200;
-constexpr int maxEntries = 64; // (QC AR_ENTRY_MAX)
-constexpr int maxCount = 40;   // (QC AR_PLAN_MAX: a wave's foes at most)
-constexpr int skillCount = 4;
+constexpr int               maxWaves               = 200;
+constexpr int               maxEntries             = 64; // (QC AR_ENTRY_MAX)
+constexpr int               maxCount               = 40; // (QC AR_PLAN_MAX: a wave's foes at most)
+constexpr int               skillCount             = 4;
 constexpr const char* const skillNames[skillCount] = {"Easy", "Normal", "Hard", "Nightmare"};
 
 struct Entry
 {
-    char kind[32]{"grunt"};
-    char mainHand[40]{"random"};
-    char off[40]{"none"};
-    char armour[12]{"none"};
-    char pieces[48]{"full"};
-    char infected[24]{"none"};
-    int count{1};
+    char  kind[32]{"grunt"};
+    char  mainHand[40]{"random"};
+    char  off[40]{"none"};
+    char  armour[12]{"none"};
+    char  pieces[48]{"full"};
+    char  infected[24]{"none"};
+    int   count{1};
     float delay{0.f};
-    int boss{0};
+    int   boss{0};
 };
 
 struct Wave
 {
-    int pool{0};
+    int               pool{0};
     za::Vector<Entry> entries;
 };
 
@@ -71,13 +71,13 @@ enum class After
 
 struct Preset
 {
-    After after{After::End};
+    After            after{After::End};
     za::Vector<Wave> waves;
 };
 
 // The text <-> the preset. parse: false when it isn't a preset at all (no header, a version from the future); anything
 // odd inside is said in `report` (lines) and skipped.
-[[nodiscard]] bool parse(const char* text, Preset& out, za::String& report);
+[[nodiscard]] bool       parse(const char* text, Preset& out, za::String& report);
 [[nodiscard]] za::String write(const Preset& p);
 
 // Why this game can't take an entry, as far as the engine can tell ("": it can).
@@ -89,26 +89,26 @@ struct Preset
 // The folder's files (com_gamedir/vr_arena_waves_dir). load, save: false on failure, said in `report`.
 [[nodiscard]] bool load(const char* name, Preset& out, za::String& report);
 [[nodiscard]] bool save(const char* name, const Preset& p, za::String& report);
-bool removeFile(const char* name);
+bool               removeFile(const char* name);
 [[nodiscard]] bool removable(const char* name); // whether there is a file of the writer's own to remove (not a shipped one)
 [[nodiscard]] za::Vector<za::String> list();
 
 // assign.cfg: the preset for a map and skill ("": Default), and setting it ("" clears it; the file rewritten sorted).
 [[nodiscard]] za::String assigned(const char* map, int skill);
-void setAssigned(const char* map, int skill, const char* name);
-[[nodiscard]] bool mapListed(const char* map);
+void                     setAssigned(const char* map, int skill, const char* name);
+[[nodiscard]] bool       mapListed(const char* map);
 
 // The arena maps: the one place that names them (QC asks through isarenamap; a map listed in assign.cfg runs the arena
 // too, mapListed). A new arena map is a new line in arenaMaps (vr_arenawaves.cpp), and its info_arena_* entities.
-[[nodiscard]] bool isArenaMap(const char* map);
+[[nodiscard]] bool                        isArenaMap(const char* map);
 [[nodiscard]] za::Span<const char* const> arenaMaps();
 // The arena to go to when none is named (the menu's Survival Arena, the editor's Play): the list's first.
-[[nodiscard]] const char* defaultArenaMap();
+[[nodiscard]] const char*            defaultArenaMap();
 [[nodiscard]] za::Vector<za::String> listedMaps();
 
 // The editor's Play: `p` plays in `map` from wave `wave` (the arena's jump) until another map loads or playOff.
-void play(const char* map, const char* name, const Preset& p, int wave);
-void playOff();
+void               play(const char* map, const char* name, const Preset& p, int wave);
+void               playOff();
 [[nodiscard]] bool playing();
 
 // The lines QC reported while the map started (the editor shows them).

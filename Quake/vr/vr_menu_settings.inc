@@ -78,14 +78,16 @@ za::Vector<Item> pageMain()
 
         header("More"),
         // (The Mods row and Ironwail's Mods screen are gone: optfix, his item 12. The campaigns play through `game`.)
-        classic("OPT_CONSOLE").bothModes()
+        classic("OPT_CONSOLE")
+            .bothModes()
             .help("Quake's console, for commands (in the headset: the corner's Console button, with a keyboard)."),
 
         header("Reset"),
         action(resetAllIsArmed() ? "Press Again to Reset All" : "Reset All to Defaults", resetAll)
             .help("Every Quake VR setting back to as it shipped, but not your calibration (height, floor, body and hands: "
                   "Reset Hand Offsets for those). Press it twice: the second time within 3 seconds."),
-        classic("OPT_DEFAULTS", "Reset Controls and Every Setting").bothModes()
+        classic("OPT_DEFAULTS", "Reset Controls and Every Setting")
+            .bothModes()
             .help("Ironwail's Reset All: every key binding and every saved setting back to the defaults, asked first."),
     };
 }
@@ -111,8 +113,8 @@ za::Vector<Item> pageControlsDesktop()
         header("Mouse"),
         classic("OPT_MOUSESPEED").help("The mouse's look speed (sensitivity)."),
         classic("OPT_INVMOUSE").help("Moving the mouse forward looks down."),
-        // (optfix: Mouse Look, Look Strafe and Look Spring are Advanced Settings' (Movement > Locomotion > Desktop Screen
-        // Play); Angle Limits gave way to flat play's own limits, the one place for them)
+        // (optfix: Mouse Look, Look Strafe and Look Spring are Advanced Settings' (Movement > Locomotion > Desktop
+        // Screen Play); Angle Limits gave way to flat play's own limits, the one place for them)
         row(opt::vr_flat_pitch_up),
         row(opt::vr_flat_pitch_down),
         header("Controller"),
@@ -149,8 +151,9 @@ za::Vector<Item> pageSaves()
 }
 
 // Playing on the desktop screen the Height rows do nothing there: the body has its own height (vr_flat_body_height).
-constexpr const char* flatHeightWhy = "Playing on the desktop screen the body has its own height: Locomotion > Desktop Screen Play > Body "
-                                      "Height (vr_flat_body_height). This Height is the headset's.";
+constexpr const char* flatHeightWhy =
+    "Playing on the desktop screen the body has its own height: Locomotion > Desktop Screen Play > Body "
+    "Height (vr_flat_body_height). This Height is the headset's.";
 
 // VR Settings' sections, merged into the pages linked from it (titled "VR Settings - <section>").
 [[nodiscard]] za::Vector<Item> pageVrsHeight()
@@ -169,8 +172,9 @@ constexpr const char* flatHeightWhy = "Playing on the desktop screen the body ha
 
 [[nodiscard]] za::Vector<Item> pageVrsHands()
 {
-    const char* handHelp = "Both hands, mirrored: moves or turns the drawn hands (and what they hold) on your controllers, "
-                           "so they sit where your real hands are. Show Controller helps; 0 is the shipped calibration.";
+    const char* handHelp =
+        "Both hands, mirrored: moves or turns the drawn hands (and what they hold) on your controllers, "
+        "so they sit where your real hands are. Show Controller helps; 0 is the shipped calibration.";
     return {
         toggle("Show Controller", "vr_show_controller")
             .help("Draws your real controllers, see-through, where the game tracks them: line the hands up with them "
@@ -192,12 +196,14 @@ constexpr const char* flatHeightWhy = "Playing on the desktop screen the body ha
 // Equipment, under VR Settings' Calibration header).
 [[nodiscard]] za::Vector<Item> pageVrsHolsters()
 {
-    const char* holsterHelp = "Both holsters of the pair, mirrored: moves them forward, inward (towards your middle) or up "
-                              "from their shipped place (0), in Quake's units (about 3 cm). Shown on your body while "
-                              "you choose here.";
-    const char* pouchHelp = "The ammo pouch at your belly: moves it forward (round the hips), to the right or up from its "
-                            "shipped place (0), in Quake's units (about 3 cm), as Holster Setup's drag does. Shown on "
-                            "your body while you choose here. Crouched and seated: their own pages.";
+    const char* holsterHelp =
+        "Both holsters of the pair, mirrored: moves them forward, inward (towards your middle) or up "
+        "from their shipped place (0), in Quake's units (about 3 cm). Shown on your body while "
+        "you choose here.";
+    const char* pouchHelp =
+        "The ammo pouch at your belly: moves it forward (round the hips), to the right or up from its "
+        "shipped place (0), in Quake's units (about 3 cm), as Holster Setup's drag does. Shown on "
+        "your body while you choose here. Crouched and seated: their own pages.";
     return {
         action("Holster Setup (drag and drop)", holsterSetupStart)
             .help("Recommended: the game pauses and every holster and pouch shows as a box on your body. Grip one and "
@@ -206,30 +212,18 @@ constexpr const char* flatHeightWhy = "Playing on the desktop screen the body ha
                   "not the torch. Symmetry moves the other one of the pair mirrored. Done keeps it, Cancel puts "
                   "everything back. Seated, it sets the seated places. Single player only."),
         row(opt::vr_gear_anchor),
-        row(opt::vr_menu_holster_hip_x)
-            .help(holsterHelp),
-        row(opt::vr_menu_holster_hip_y)
-            .help(holsterHelp),
-        row(opt::vr_menu_holster_hip_z)
-            .help(holsterHelp),
-        row(opt::vr_menu_holster_chest_x)
-            .help(holsterHelp),
-        row(opt::vr_menu_holster_chest_y)
-            .help(holsterHelp),
-        row(opt::vr_menu_holster_chest_z)
-            .help(holsterHelp),
-        row(opt::vr_menu_holster_back_x)
-            .help(holsterHelp),
-        row(opt::vr_menu_holster_back_y)
-            .help(holsterHelp),
-        row(opt::vr_menu_holster_back_z)
-            .help(holsterHelp),
-        row(opt::vr_menu_holster_pouch_x)
-            .help(pouchHelp),
-        row(opt::vr_menu_holster_pouch_y)
-            .help(pouchHelp),
-        row(opt::vr_menu_holster_pouch_z)
-            .help(pouchHelp),
+        row(opt::vr_menu_holster_hip_x).help(holsterHelp),
+        row(opt::vr_menu_holster_hip_y).help(holsterHelp),
+        row(opt::vr_menu_holster_hip_z).help(holsterHelp),
+        row(opt::vr_menu_holster_chest_x).help(holsterHelp),
+        row(opt::vr_menu_holster_chest_y).help(holsterHelp),
+        row(opt::vr_menu_holster_chest_z).help(holsterHelp),
+        row(opt::vr_menu_holster_back_x).help(holsterHelp),
+        row(opt::vr_menu_holster_back_y).help(holsterHelp),
+        row(opt::vr_menu_holster_back_z).help(holsterHelp),
+        row(opt::vr_menu_holster_pouch_x).help(pouchHelp),
+        row(opt::vr_menu_holster_pouch_y).help(pouchHelp),
+        row(opt::vr_menu_holster_pouch_z).help(pouchHelp),
         open("Seated Holsters", pageIndex(pageSeatedHolsters))
             .help("Playing seated (Height > Seated Play): where the holsters and pouches go then, on top of these."),
         action("Reset Holsters", resetHolsters)
@@ -253,12 +247,14 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
     // (Backpacks Too: the headset's too, as Auto-Collect is: flat play takes a backpack on E or walking over it.)
     Item backpacks = cycle("Backpacks Too", vr_carry_autocollect, {{1.f, "Off"}, {2.f, "On"}})
                          .vrOnly()
-                         .help("Auto-Collect: a backpack you grip or force-grab is taken at once too, as the boxes are. "
-                               "Off: a backpack is carried and put away at a holster.");
-    if(itemCollectionPageMode != 1)
+                         .help(
+                             "Auto-Collect: a backpack you grip or force-grab is taken at once too, as the boxes are. "
+                             "Off: a backpack is carried and put away at a holster.");
+    if (itemCollectionPageMode != 1)
     {
-        backpacks = backpacks.unavailableBecause("Only for the Auto-Collect pickup mode: a backpack you grip or "
-                                                 "force-grab is taken at once too, as the boxes are.");
+        backpacks = backpacks.unavailableBecause(
+            "Only for the Auto-Collect pickup mode: a backpack you grip or "
+            "force-grab is taken at once too, as the boxes are.");
     }
     return {
         row(opt::vr_menu_pickup_mode).vrOnly(), // (flat play: E takes at once, walking over takes: vr_carry.qc, items.qc)
@@ -302,8 +298,8 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
     };
 }
 
-// Options > Gameplay Presets (vr_gameplaypresets.cpp; archive/ROUND25.md, "Gameplay preset"; the rows and their taste calls:
-// docs/vr-port/GAMEPLAY_PRESET.md): as the Graphics Presets page.
+// Options > Gameplay Presets (vr_gameplaypresets.cpp; archive/ROUND25.md, "Gameplay preset"; the rows and their taste
+// calls: docs/vr-port/GAMEPLAY_PRESET.md): as the Graphics Presets page.
 [[nodiscard]] za::Vector<Item> pageGameplayPresets()
 {
     return {
@@ -348,13 +344,13 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
     return {
         row(opt::vr_body_mode),
         byMode(row(opt::vr_hud_mode),
-            cycle("HUD", vr_flat_visor, {{1.f, "Visor"}, {0.f, "Status Bar"}})
-                .help("Visor: the HUD as a helmet's visor, small panels on the screen's edges. Status Bar: Quake's status "
-                      "bar.")),
+               cycle("HUD", vr_flat_visor, {{1.f, "Visor"}, {0.f, "Status Bar"}})
+                   .help("Visor: the HUD as a helmet's visor, small panels on the screen's edges. Status Bar: Quake's status "
+                         "bar.")),
         byMode(row(opt::vr_crosshair),
-            cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
-                .help("Visor: the visor's crosshair, at the place each gun's shot will hit. Classic: Quake's crosshair "
-                      "in the middle of the screen. Off: none.")),
+               cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
+                   .help("Visor: the visor's crosshair, at the place each gun's shot will hit. Classic: Quake's crosshair "
+                         "in the middle of the screen. Off: none.")),
         row(opt::vr_weapon_grip_mode).vrOnly(),
         row(opt::vr_gadget_arm).vrOnly(),
         row(opt::vr_flashlight_side).vrOnly(),
@@ -370,7 +366,8 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
                    .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
                          "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
                          "Disabled: no reloading. Only with the Immersive weapon mode."),
-            row(opt::vr_flat_reload), "Reloading"),
+               row(opt::vr_flat_reload),
+               "Reloading"),
         cycle("Two-Handed Aim", vr_2h_mode, {{0.f, "Off"}, {1.f, "Basic"}, {2.f, "Virtual Stock"}})
             .vrOnly()
             .help("Hold a gun with both hands to steady it. Virtual Stock: a gun brought near your shoulder also aims "
@@ -387,14 +384,18 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
 [[nodiscard]] za::Vector<Item> pageVrsAmmoPouch()
 {
     return {
-        slider("Ammo Pouch Forward", vr_ammo_pouch_x, -10.f, 10.f, 0.25f, "%+.2f").extend(-40.f, 40.f)
+        slider("Ammo Pouch Forward", vr_ammo_pouch_x, -10.f, 10.f, 0.25f, "%+.2f")
+            .extend(-40.f, 40.f)
             .help("Immersive reloading's pouch on the front of your belt, where you take rounds and magazines: forward "
                   "(negative: back, round the hips), in Quake's units (about 3 cm). With the body drawn, 0 is on the belly."),
-        slider("Ammo Pouch Right", vr_ammo_pouch_y, -10.f, 10.f, 0.25f, "%+.2f").extend(-40.f, 40.f)
+        slider("Ammo Pouch Right", vr_ammo_pouch_y, -10.f, 10.f, 0.25f, "%+.2f")
+            .extend(-40.f, 40.f)
             .help("The ammo pouch to your right (negative: left), in Quake's units (about 3 cm)."),
-        slider("Ammo Pouch Up", vr_ammo_pouch_z, -10.f, 10.f, 0.25f, "%+.2f").extend(-40.f, 40.f)
+        slider("Ammo Pouch Up", vr_ammo_pouch_z, -10.f, 10.f, 0.25f, "%+.2f")
+            .extend(-40.f, 40.f)
             .help("The ammo pouch up (negative: down) from the hip holsters' height, in Quake's units (about 3 cm)."),
-        slider("Ammo Pouch Size", vr_ammo_pouch_scale, 0.2f, 3.f, 0.05f, "%.2fx").extend(0.05f, 10.f)
+        slider("Ammo Pouch Size", vr_ammo_pouch_scale, 0.2f, 3.f, 0.05f, "%.2fx")
+            .extend(0.05f, 10.f)
             .help("How big the ammo pouch is drawn (how near a hand must come to reach into it: Advanced Settings > "
                   "Weapons > Reloading > Reach)."),
         toggle("Ammo Counter", vr_ammo_pouch_counter)
@@ -411,25 +412,41 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
 void resetBodyEquipment()
 {
     resetHolsters();
-    for(cvar_t* var : {&vr_body_tweak_shoulders_back, &vr_body_tweak_shoulders_out, &vr_body_tweak_shoulders_up,
-            &vr_body_torso_back, &vr_body_belt_up, &vr_flashlight_forward, &vr_flashlight_armor_forward, &vr_flashlight_out, &vr_flashlight_up,
-            &vr_flashlight_tilt, &vr_flashlight_yaw, &vr_flashlight_roll,
-            &vr_ammo_pouch_x, &vr_ammo_pouch_armor_x, &vr_ammo_pouch_y, &vr_ammo_pouch_z, &vr_body_leg_fit, &vr_body_gear_fit})
+    for (cvar_t* var :
+         {&vr_body_tweak_shoulders_back,
+          &vr_body_tweak_shoulders_out,
+          &vr_body_tweak_shoulders_up,
+          &vr_body_torso_back,
+          &vr_body_belt_up,
+          &vr_flashlight_forward,
+          &vr_flashlight_armor_forward,
+          &vr_flashlight_out,
+          &vr_flashlight_up,
+          &vr_flashlight_tilt,
+          &vr_flashlight_yaw,
+          &vr_flashlight_roll,
+          &vr_ammo_pouch_x,
+          &vr_ammo_pouch_armor_x,
+          &vr_ammo_pouch_y,
+          &vr_ammo_pouch_z,
+          &vr_body_leg_fit,
+          &vr_body_gear_fit})
     {
         Cvar_SetQuick(var, var->default_string);
     }
 }
 
-// Options > Body and Equipment (archive/ROUND22.md, "Body and Equipment"; players: the flashlight too far back, the ammo
-// belt too low, the legs broken by a change of height): the body's fit and the places of what you wear, on one page, the
-// body shown in front of you while it is open (menu::bodyClonePage). The ammo pouch's own rows (its page before) are
-// here as a part; the holsters' are on Options > Holster Calibration (linked from here before 2026-10-23).
+// Options > Body and Equipment (archive/ROUND22.md, "Body and Equipment"; players: the flashlight too far back, the
+// ammo belt too low, the legs broken by a change of height): the body's fit and the places of what you wear, on one
+// page, the body shown in front of you while it is open (menu::bodyClonePage). The ammo pouch's own rows (its page
+// before) are here as a part; the holsters' are on Options > Holster Calibration (linked from here before 2026-10-23).
 [[nodiscard]] za::Vector<Item> pageVrsBodyEquipment()
 {
-    const char* cm = "%+.2f m";
+    const char*      cm = "%+.2f m";
     za::Vector<Item> out{
         header("Fit"),
-        slider("Height", vr_height_calibration, 1.f, 2.2f, 0.01f, "%.2f m").extend(0.5f, 3.f)
+        slider("Height", vr_height_calibration, 1.f, 2.2f, 0.01f, "%.2f m")
+            .extend(0.5f, 3.f)
             .help("Your eyes' height standing (Height and Hand Calibration > Set Height Now measures it). The body is "
                   "sized to it; with Legs Fit Your Height the legs still reach the floor if it is off.")
             .unavailableBecause(flatplay::active() ? flatHeightWhy : nullptr),
@@ -438,27 +455,35 @@ void resetBodyEquipment()
         open("Body Calibration", pageIndex(pageBodyCalibration))
             .help("Measures your arms and shoulders (and your height) from a few poses."),
         header("Shoulders and Torso"),
-        slider("Shoulders Back", vr_body_tweak_shoulders_back, -0.1f, 0.1f, 0.005f, cm).extend(-0.3f, 0.3f)
+        slider("Shoulders Back", vr_body_tweak_shoulders_back, -0.1f, 0.1f, 0.005f, cm)
+            .extend(-0.3f, 0.3f)
             .help("The shoulders further back (negative: forward), on top of Body Calibration's."),
-        slider("Shoulders Out", vr_body_tweak_shoulders_out, -0.1f, 0.1f, 0.005f, cm).extend(-0.3f, 0.3f)
+        slider("Shoulders Out", vr_body_tweak_shoulders_out, -0.1f, 0.1f, 0.005f, cm)
+            .extend(-0.3f, 0.3f)
             .help("The shoulders further out to the sides (negative: in)."),
-        slider("Shoulders Up", vr_body_tweak_shoulders_up, -0.1f, 0.1f, 0.005f, cm).extend(-0.3f, 0.3f)
+        slider("Shoulders Up", vr_body_tweak_shoulders_up, -0.1f, 0.1f, 0.005f, cm)
+            .extend(-0.3f, 0.3f)
             .help("The shoulders higher (negative: lower)."),
-        slider("Torso Back", vr_body_torso_back, -0.1f, 0.25f, 0.01f, "%.2f m").extend(-0.5f, 0.5f)
+        slider("Torso Back", vr_body_torso_back, -0.1f, 0.25f, 0.01f, "%.2f m")
+            .extend(-0.5f, 0.5f)
             .help("How far the torso sits behind your neck (negative: in front): further back, looking down shows more "
                   "of the chest and belt; the chest's gear moves with it."),
         header("Belt"),
-        slider("Belt Height", vr_body_belt_up, -0.15f, 0.15f, 0.01f, cm).extend(-0.4f, 0.4f)
+        slider("Belt Height", vr_body_belt_up, -0.15f, 0.15f, 0.01f, cm)
+            .extend(-0.4f, 0.4f)
             .help("Everything on the belt higher (negative: lower): the hip holsters, the ammo pouch, the grenade pouch "
                   "and the flashlight."),
-        slider("Flashlight Forward", vr_flashlight_forward, -0.1f, 0.15f, 0.005f, cm).extend(-0.3f, 0.3f)
+        slider("Flashlight Forward", vr_flashlight_forward, -0.1f, 0.15f, 0.005f, cm)
+            .extend(-0.3f, 0.3f)
             .help("The flashlight on the belt further forward (negative: back), out of the belt's front."),
-        slider("Flashlight Out", vr_flashlight_out, -0.15f, 0.15f, 0.005f, cm).extend(-0.3f, 0.3f)
+        slider("Flashlight Out", vr_flashlight_out, -0.15f, 0.15f, 0.005f, cm)
+            .extend(-0.3f, 0.3f)
             .help("The flashlight further out towards its side (negative: in, towards the buckle)."),
-        slider("Flashlight Up", vr_flashlight_up, 0.f, 0.5f, 0.01f, cm).extend(-0.3f, 0.8f)
+        slider("Flashlight Up", vr_flashlight_up, 0.f, 0.5f, 0.01f, cm)
+            .extend(-0.3f, 0.8f)
             .help("The flashlight's clip higher on the body (from the pelvis)."),
     };
-    for(Item& it : pageVrsAmmoPouch())
+    for (Item& it : pageVrsAmmoPouch())
     {
         out.pushBack(it);
     }
@@ -471,10 +496,10 @@ void resetBodyEquipment()
 [[nodiscard]] za::Vector<Item> pageVrsControls()
 {
     return {cycle("Menu Button", vr_menu_button, menuButtonChoices()).help(menuButtonHelp),
-        action("Controller Bindings", []() { VR_BindSetup_Open(); }) // (its Back returns here: VR_ScreenOpened)
-            .help("Your controllers drawn with each button labelled by its binding: drag a label onto another to swap "
-                  "them, click one to pick its action from a list; Reset to Defaults for the shipped ones. Also in "
-                  "Options.")};
+            action("Controller Bindings", []() { VR_BindSetup_Open(); }) // (its Back returns here: VR_ScreenOpened)
+                .help("Your controllers drawn with each button labelled by its binding: drag a label onto another to swap "
+                      "them, click one to pick its action from a list; Reset to Defaults for the shipped ones. Also in "
+                      "Options.")};
 }
 
 [[nodiscard]] za::Vector<Item> pageVrsLocomotion()
@@ -496,7 +521,8 @@ void resetBodyEquipment()
         cycle("Swimming", vr_swim, {{1.f, "Immersive"}, {0.f, "Vanilla"}})
             .help("Immersive: in water the stick slows and strokes of your hands move you. Vanilla: the stick swims as in "
                   "Quake."),
-        toggle("Jump Out of Water", "vr_water_jump").bothModes() // (the author: here too, as on Movement > Swimming)
+        toggle("Jump Out of Water", "vr_water_jump")
+            .bothModes() // (the author: here too, as on Movement > Swimming)
             .help("On (Quake's): swimming against an edge with room above it lifts you out. Off: you climb out with your "
                   "hands, grabbing the edge (needs Climbing on; with Climbing off, Quake's jump out stays)."),
     };
@@ -505,7 +531,8 @@ void resetBodyEquipment()
 [[nodiscard]] za::Vector<Item> pageVrsComfort()
 {
     return {
-        open("Blood Feedback", pageIndex(pageBloodFeedback)).help("Independent peripheral feedback for hits and low health, with timing, strength and directional controls."),
+        open("Blood Feedback", pageIndex(pageBloodFeedback))
+            .help("Independent peripheral feedback for hits and low health, with timing, strength and directional controls."),
         row(opt::vr_comfort_vignette),
         row(opt::vr_comfort_vignette_strength),
         row(opt::vr_comfort_teleport_fade).bothModes(),
@@ -536,25 +563,25 @@ void resetBodyEquipment()
 // Built with snap turning (Snap Angle shown) or smooth (Turn Speed shown): built again when that changes (items()).
 [[nodiscard]] za::Vector<Item> pageVrsTurning()
 {
-    const bool off = vr_enable_joystick_turn.value == 0.f;
+    const bool off  = vr_enable_joystick_turn.value == 0.f;
     const bool snap = !off && vr_snap_turn.value > 0.f;
-    mainPageSnap = off ? 2 : snap ? 1 : 0;
+    mainPageSnap    = off ? 2 : snap ? 1 : 0;
     za::Vector<Item> list{
         row(opt::vr_menu_turning),
     };
-    if(off)
+    if (off)
     {
         return list;
     }
-    if(snap)
+    if (snap)
     {
         list.pushBack(cycle("Snap Angle", vr_snap_turn, {{30.f, "30"}, {45.f, "45"}, {90.f, "90"}})
-                .help("How far each snap turns you, in degrees."));
+                          .help("How far each snap turns you, in degrees."));
     }
     else
     {
-        list.pushBack(slider("Turn Speed", vr_turn_speed, 1.f, 8.f, 0.25f, "%.2f").extend()
-                .help("How fast smooth turning turns you."));
+        list.pushBack(
+            slider("Turn Speed", vr_turn_speed, 1.f, 8.f, 0.25f, "%.2f").extend().help("How fast smooth turning turns you."));
     }
     return list;
 }
@@ -570,10 +597,12 @@ void resetBodyEquipment()
 [[nodiscard]] za::Vector<Item> pageVrsLighting()
 {
     return {
-        slider("Ambient Light", "vr_ambient_light", 0.f, 0.4f, 0.01f, "%.2f").extend()
+        slider("Ambient Light", "vr_ambient_light", 0.f, 0.4f, 0.01f, "%.2f")
+            .extend()
             .help("Light in the places no lamp reaches: raise it if the levels are too dark to see without the "
                   "flashlight (0: none)."),
-        slider("Light Contrast", "vr_light_contrast", 1.f, 2.5f, 0.02f, "%.2f").extend()
+        slider("Light Contrast", "vr_light_contrast", 1.f, 2.5f, 0.02f, "%.2f")
+            .extend()
             .help("Darker shadows with lamps as bright: higher is moodier (1: Quake's)."),
     };
 }
@@ -594,7 +623,8 @@ void resetBodyEquipment()
                    .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
                          "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
                          "Disabled: no reloading. Only with the Immersive weapon mode."),
-            row(opt::vr_flat_reload), "Reloading"),
+               row(opt::vr_flat_reload),
+               "Reloading"),
         row(opt::vr_selfshot).vrOnly(), // (its damage: Advanced Settings > Combat > Damage and Knockback)
     };
 }
@@ -607,9 +637,9 @@ void resetBodyEquipment()
                          "Wrist Gadget: tap its screen hard with your other hand (or the butt of its gun). A thumbstick "
                          "press: that press does only this (never its bound key), and the screen tap does nothing. More: "
                          "Advanced Settings > Combat > Bullet Time."),
-            keyRow("Activation", vr_flat_key_bullettime)
-                .help("The key that starts and stops bullet time on the desktop screen (the world slowed while the TIME "
-                      "meter lasts). Enter, then press the key. More: Advanced Settings > Combat > Bullet Time.")),
+               keyRow("Activation", vr_flat_key_bullettime)
+                   .help("The key that starts and stops bullet time on the desktop screen (the world slowed while the TIME "
+                         "meter lasts). Enter, then press the key. More: Advanced Settings > Combat > Bullet Time.")),
         row(opt::vr_bullettime_meter_mode),
         row(opt::vr_bullettime_tap_gesture).vrOnly(),
         row(opt::vr_bullettime_tap_blow_quiet).vrOnly(),
@@ -646,14 +676,14 @@ void resetBodyEquipment()
         // (optfix: one HUD row and one Crosshair row, the active mode's: the headset's wrist gadget or status bar, its dot
         // or laser; the desktop screen's visor or status bar, its visor, classic or no crosshair)
         byMode(row(opt::vr_hud_mode),
-            cycle("HUD", vr_flat_visor, {{1.f, "Visor"}, {0.f, "Status Bar"}})
-                .help("Visor: the HUD as a helmet's visor, small panels on the screen's edges. Status Bar: Quake's status "
-                      "bar (its layout, alpha and detail below). More: Advanced Settings > Movement > Locomotion > Desktop "
-                      "Screen Play.")),
+               cycle("HUD", vr_flat_visor, {{1.f, "Visor"}, {0.f, "Status Bar"}})
+                   .help("Visor: the HUD as a helmet's visor, small panels on the screen's edges. Status Bar: Quake's status "
+                         "bar (its layout, alpha and detail below). More: Advanced Settings > Movement > Locomotion > Desktop "
+                         "Screen Play.")),
         byMode(row(opt::vr_crosshair),
-            cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
-                .help("Visor: the visor's crosshair, at the place each gun's shot will hit. Classic: Quake's crosshair "
-                      "in the middle of the screen. Off: none.")),
+               cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
+                   .help("Visor: the visor's crosshair, at the place each gun's shot will hit. Classic: Quake's crosshair "
+                         "in the middle of the screen. Off: none.")),
         row(opt::vr_coop_markers),
         row(opt::vr_coop_markers_hidden),
         row(opt::vr_player_hue), // (splitmenu2, his item 4: also here, by the markers it colours; the Colours page's)
@@ -668,7 +698,7 @@ void resetBodyEquipment()
 {
     qvr::deskaudio::refreshDevices();
     za::Vector<Choice> out;
-    for(int i = 0; i < qvr::deskaudio::deviceCount(); i++)
+    for (int i = 0; i < qvr::deskaudio::deviceCount(); i++)
     {
         out.pushBack({static_cast<float>(i), qvr::deskaudio::deviceLabel(i)});
     }
@@ -702,14 +732,13 @@ void resetBodyEquipment()
     return {
         // (optfix: one Gamma and one Contrast row, the active mode's: the headset's, or the desktop screen's (Ironwail's
         // Brightness and Contrast, as plain sliders: dragged with the mouse))
-        byMode(slider("Gamma", "vr_gamma", 0.5f, 1.5f, 0.02f, "%.2f").extend()
+        byMode(slider("Gamma", "vr_gamma", 0.5f, 1.5f, 0.02f, "%.2f")
+                   .extend()
                    .help("The headset's brightness: lower is brighter (1: neutral)."),
-            slider("Gamma", "gamma", 0.5f, 1.f, 0.05f, "%.2f")
-                .help("The desktop screen's brightness: lower is brighter (1: neutral).")),
-        byMode(slider("Contrast", "vr_contrast", 0.5f, 2.f, 0.02f, "%.2f").extend()
-                   .help("The headset's contrast (1: neutral)."),
-            slider("Contrast", "contrast", 1.f, 2.f, 0.1f, "%.1f")
-                .help("The desktop screen's contrast (1: neutral).")),
+               slider("Gamma", "gamma", 0.5f, 1.f, 0.05f, "%.2f")
+                   .help("The desktop screen's brightness: lower is brighter (1: neutral).")),
+        byMode(slider("Contrast", "vr_contrast", 0.5f, 2.f, 0.02f, "%.2f").extend().help("The headset's contrast (1: neutral)."),
+               slider("Contrast", "contrast", 1.f, 2.f, 0.1f, "%.1f").help("The desktop screen's contrast (1: neutral).")),
     };
 }
 
@@ -733,7 +762,7 @@ int aaRowsState()
     const bool dlssOn = flatDlssOn();
     return {
         byMode(row(opt::vr_render_scale), // (flatscale: the window's own scale and upscaler)
-            row(opt::vr_flat_render_scale).unavailableBecause(dlssOn ? "Set by DLSS Mode while Upscaling is DLSS." : nullptr)),
+               row(opt::vr_flat_render_scale).unavailableBecause(dlssOn ? "Set by DLSS Mode while Upscaling is DLSS." : nullptr)),
         row(opt::vr_dynres),
         row(opt::vr_dynres_target).advanced(),
         row(opt::vr_dynres_min),
@@ -743,7 +772,8 @@ int aaRowsState()
         byMode(row(opt::vr_upscale_sharpness), row(opt::vr_flat_upscale_sharpness)), // (dlsssharpen: on DLSS's output too)
         row(opt::vr_flat_dlss_mode).flatOnly().unavailableBecause(dlss::unavailableReason()), // (TEMPORAL.md 9a.7)
         row(opt::vr_flat_dlss_fg).flatOnly().unavailableBecause(dlssfg::unavailableReason()), // (TEMPORAL.md 9b)
-        row(opt::vr_foveated).unavailableBecause(VR_Android() ? "NVIDIA graphics cards only: on the Quest, Quest Foveation." : nullptr),
+        row(opt::vr_foveated)
+            .unavailableBecause(VR_Android() ? "NVIDIA graphics cards only: on the Quest, Quest Foveation." : nullptr),
         row(opt::vr_foveated_gaze).advanced(),
         info(foveated::gazeStatus).advanced().vrOnly(), // (the headset's foveation centre)
         // (qfov: the runtime's fixed foveation, the eyes drawn straight into its images; the PC's runtimes have none)
@@ -760,7 +790,8 @@ int aaRowsState()
 [[nodiscard]] za::Vector<Item> pageVrsGraphics()
 {
     // (dlssopts) DLSS does the antialiasing in TAA's place (TEMPORAL.md 9a.8)
-    const char* const dlssTaa = flatDlssOn() ? "Off while Upscaling is DLSS: DLSS does the antialiasing in TAA's place." : nullptr;
+    const char* const dlssTaa = flatDlssOn() ? "Off while Upscaling is DLSS: DLSS does the antialiasing in TAA's place."
+                                             : nullptr;
     return {
         toggle("Retro Textures", vr_retro)
             .help("Detailed textures drawn in Quake's chunky, pixelated look, crisp as you move your head."),
@@ -771,18 +802,21 @@ int aaRowsState()
                   "as your head moves. 4x (as shipped) does most of it; 8x takes nearly twice 4x's GPU time for little more.")
             .unavailableBecause(msaaRowsOff()),
         byMode(row(opt::vr_taa), row(opt::vr_flat_taa).unavailableBecause(dlssTaa), "Temporal Antialiasing (TAA)"),
-        row(opt::vr_taa_sharpen).bothModes() // (flat TAA reads it too: vr_temporal.cpp)
+        row(opt::vr_taa_sharpen)
+            .bothModes() // (flat TAA reads it too: vr_temporal.cpp)
             .unavailableBecause(dlssTaa ? "Unused while Upscaling is DLSS: no TAA to sharpen." : nullptr),
         row(opt::gl_texture_anisotropy),
-        byMode(slider("Bloom", "vr_bloom", 0.f, 1.5f, 0.02f, "%.2f").extend()
+        byMode(slider("Bloom", "vr_bloom", 0.f, 1.5f, 0.02f, "%.2f")
+                   .extend()
                    .help("A glow around lamps, glowing panels, flashes and explosions (0: off)."),
-            row(opt::vr_flat_bloom), "Bloom"),
+               row(opt::vr_flat_bloom),
+               "Bloom"),
         byMode(cycle("Tone Mapping", vr_tonemap, {{0.f, "Off"}, {1.f, "On (64-bit)"}, {2.f, "On"}})
                    .help("Bright lights, lava and explosions keep their colour and detail instead of turning flat yellow "
                          "and white. On (64-bit): a finer float scene, slower, the same picture."),
-            cycle("Tone Mapping", vr_flat_tonemap, {{0.f, "Off"}, {1.f, "On"}})
-                .help("Bright lights, lava and explosions keep their colour and detail instead of turning flat yellow "
-                      "and white (the window's scene in floats). Off: a little faster on a weak graphics card.")),
+               cycle("Tone Mapping", vr_flat_tonemap, {{0.f, "Off"}, {1.f, "On"}})
+                   .help("Bright lights, lava and explosions keep their colour and detail instead of turning flat yellow "
+                         "and white (the window's scene in floats). Off: a little faster on a weak graphics card.")),
         toggle("Bump Mapping", "vr_normalmaps")
             .help("Walls and floors get bumps and grooves that catch the light. From the next map."),
         row(opt::vr_pbr),
@@ -793,12 +827,12 @@ int aaRowsState()
     };
 }
 
-// Sections joined on one page, each under a small header (archive/ROUND22.md, "VR Settings submenus merged"). The parts keep
-// their own builders (and their own rows); the merged page lists them in turn.
+// Sections joined on one page, each under a small header (archive/ROUND22.md, "VR Settings submenus merged"). The parts
+// keep their own builders (and their own rows); the merged page lists them in turn.
 void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
 {
     out.pushBack(header(title));
-    for(Item& it : part)
+    for (Item& it : part)
     {
         out.pushBack(it);
     }
@@ -845,8 +879,8 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
     return out;
 }
 
-// The ranger's head on the body placed live (vr_rangerhead.cpp; archive/ROUND22.md, "The ranger's head: sliders"), the body
-// clone (vr_bodyclone.cpp) shown while the page is.
+// The ranger's head on the body placed live (vr_rangerhead.cpp; archive/ROUND22.md, "The ranger's head: sliders"), the
+// body clone (vr_bodyclone.cpp) shown while the page is.
 [[nodiscard]] za::Vector<Item> pageVrsRangerHead()
 {
     return {
@@ -867,8 +901,8 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         row(opt::vr_menu_body_clone_distance),
         row(opt::vr_menu_body_clone_side),
         command("Reset Head Placement",
-            "vr_body_head_size 1.25; vr_body_head_sink 9; vr_body_head_forward 0; vr_body_head_side 0; vr_body_head_up 0; "
-            "vr_body_head_pitch 0; vr_body_head_yaw 0; vr_body_head_roll 0")
+                "vr_body_head_size 1.25; vr_body_head_sink 9; vr_body_head_forward 0; vr_body_head_side 0; vr_body_head_up 0; "
+                "vr_body_head_pitch 0; vr_body_head_yaw 0; vr_body_head_roll 0")
             .help("Back to the shipped size, sink and place."),
     };
 }
@@ -887,8 +921,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         row(opt::vr_voice),
         row(opt::vr_voice_pitch),
         row(opt::vr_voice_formant),
-        command("Hear Voice", "vr_voice_hear")
-            .help("One of your voice's sounds, as set now (a different one each press)."),
+        command("Hear Voice", "vr_voice_hear").help("One of your voice's sounds, as set now (a different one each press)."),
         header("Gloves"),
         row(opt::vr_gloves),
         row(opt::vr_glove_hue),
@@ -940,26 +973,31 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         // (optfix: Pixels and Show Speed are Advanced Settings' (HUD and Menus > Menu); Desktop Crosshair is the HUD
         // part's Crosshair. The status bar's rows are greyed while the visor HUD is on, Center Text BG while the visor's
         // centre print panel is: menu.c M_Options_Enabled.)
-        classic("OPT_UISCALE", "Menu and HUD Scale").flatOnly()
+        classic("OPT_UISCALE", "Menu and HUD Scale")
+            .flatOnly()
             .help("How big the menus, the console, the status bar and the crosshair are drawn on the screen."),
-        classic("OPT_UIMOUSE", "Menu Mouse").flatOnly()
+        classic("OPT_UIMOUSE", "Menu Mouse")
+            .flatOnly()
             .help("Whether the mouse moves a pointer in the menus, and whether it clicks as it moves over items."),
-        classic("OPT_HUDSTYLE").flatOnly()
+        classic("OPT_HUDSTYLE")
+            .flatOnly()
             .help("The status bar's layout when the visor HUD is off: Classic, Modern or Quake Champions style."),
-        classic("OPT_SBALPHA").flatOnly()
-            .help("How see-through the status bar's backing is (visor HUD off; the scoreboard always)."),
-        classic("OPT_HUDLEVEL").flatOnly()
+        classic("OPT_SBALPHA").flatOnly().help("How see-through the status bar's backing is (visor HUD off; the scoreboard always)."),
+        classic("OPT_HUDLEVEL")
+            .flatOnly()
             .help("How much of the status bar shows (visor HUD off): all of it, the bottom line only, or none."),
         classic("OPT_SHOWTIME").flatOnly().help("The level's clock in a corner."),
         classic("OPT_SHOWFPS").flatOnly().help("Frames per second in a corner."),
         // (menurows, his words 2026-11-30 item 17: Menu Background, its alpha and Quit Prompt are Advanced Settings' (HUD
         // and Menus > Menu; the alpha its Menu Background Opacity row, the same cvar))
-        classic("OPT_CENTERPRINTBG").flatOnly()
+        classic("OPT_CENTERPRINTBG")
+            .flatOnly()
             .help("A box behind messages in the middle of the screen (the visor shows them in its own panel)."),
         classic("OPT_CONALPHA").flatOnly().help("How see-through the console is."),
         classic("OPT_CONBRIGHTNESS").flatOnly().help("How dark the console's background picture is."),
         classic("OPT_PREVIEW").flatOnly().help("Ironwail's screens (Display) fade to show the game while you change a setting."),
-        classic("OPT_LANGUAGE").bothModes()
+        classic("OPT_LANGUAGE")
+            .bothModes()
             .help("The language of the 2021 re-release's text (its levels' messages); Auto follows Steam's."),
     };
 }
@@ -971,8 +1009,8 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
     addVrsPart(out, "Desktop Screen HUD and Menus", pageDesktopInterface());
     addVrsPart(out, "Haptics", pageVrsHaptics());
     addVrsPart(out, "Sound", pageVrsSound());
-    out.pushBack(classic("OPT_MUSICEXT").bothModes()
-                     .help("Play the game's music from music files (mp3, ogg...) instead of the CD tracks."));
+    out.pushBack(
+        classic("OPT_MUSICEXT").bothModes().help("Play the game's music from music files (mp3, ogg...) instead of the CD tracks."));
     out.pushBack(classic("OPT_WATERSNDFX").bothModes().help("Sounds muffled while your head is under water."));
     return out;
 }
@@ -985,9 +1023,10 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
             .flatOnly()
             .help("The window's resolution, fullscreen or windowed, refresh rate, vertical sync and FPS limit (Ironwail's Display screen)."),
         classic("OPT_FOV").flatOnly().help("How wide the desktop screen's view is, in degrees across."),
-        row(opt::vr_flat_reflex).flatOnly().unavailableBecause(dlssfg::wanted()
-                ? "On while DLSS Frame Generation runs (it needs Reflex): Off here only once Frame Generation is."
-                : reflex::unavailableReason()), // (TEMPORAL.md 9a, 9b)
+        row(opt::vr_flat_reflex)
+            .flatOnly()
+            .unavailableBecause(dlssfg::wanted() ? "On while DLSS Frame Generation runs (it needs Reflex): Off here only once Frame Generation is."
+                                                 : reflex::unavailableReason()), // (TEMPORAL.md 9a, 9b)
         // (optfix: Gun Distortion is gone: it moved Quake's gun model, never drawn with Quake VR's hands)
         classic("OPT_VIEWBOB").flatOnly().help("The view bobs as you walk and rolls as you strafe."),
         classic("OPT_RECOIL").flatOnly().help("Firing kicks the view up: off, at once (Quake's) or smoothed."),
@@ -1028,12 +1067,16 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         row(opt::vr_stick_swap),
         row(opt::vr_button_swap),
         cycle("Wrist Gadget Arm", vr_gadget_arm, {{0.f, "Left"}, {1.f, "Right"}}).help("The arm the wrist gadget (the HUD) is on."),
-        cycle("Flashlight Side", vr_flashlight_side, {{0.f, "Left"}, {1.f, "Right"}}).help("The side of your belt the torch hangs on (Chest Flashlight; Always on Head: the temple it is worn at). Its place and turn from Holster Setup are mirrored to the other side."),
+        cycle("Flashlight Side", vr_flashlight_side, {{0.f, "Left"}, {1.f, "Right"}})
+            .help("The side of your belt the torch hangs on (Chest Flashlight; Always on Head: the temple it is worn at). Its place and turn from Holster Setup are mirrored to the other side."),
 
         header("Body"),
-        slider("World Scale", vr_world_scale, 0.5f, 2.f, 0.05f, "%.2f").extend(0.25f, 4.f)
+        slider("World Scale", vr_world_scale, 0.5f, 2.f, 0.05f, "%.2f")
+            .extend(0.25f, 4.f)
             .help("How big the world feels around you (1.25: Quake's sizes as a person sees them)."),
-        slider("Floor Offset", vr_floor_offset, -50.f, 30.f, 1.f, "%.0f").extend(-400.f, 400.f).advanced()
+        slider("Floor Offset", vr_floor_offset, -50.f, 30.f, 1.f, "%.0f")
+            .extend(-400.f, 400.f)
+            .advanced()
             .help("Moves the floor up or down: change it if you feel you are floating or sunk in the floor."),
         cycle("Chest Flashlight", vr_flashlight, {{0.f, "Off"}, {1.f, "Immersive"}, {2.f, "Always on Head"}})
             .help("Immersive: a torch on your belt (Flashlight Side): pull the trigger with an open hand at it to switch it on "
@@ -1072,7 +1115,8 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
     return {
         header("Headset"),
         row(opt::vr_enabled),
-        action("Restart VR", restartVr).help("Starts the headset again: if the picture froze or stayed black, or after changing the runtime."),
+        action("Restart VR", restartVr)
+            .help("Starts the headset again: if the picture froze or stayed black, or after changing the runtime."),
         row(opt::vr_xr_runtime),
         info(xrRuntimeLine),
         command("Create Bug Report", "bugreport")
@@ -1090,7 +1134,8 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         row(opt::vr_xr_exit_quits).advanced(),
         row(opt::vr_xr_vendor_profiles).advanced(),
         row(opt::vr_xr_log_timing).advanced(),
-        slider("Render Scale", vr_render_scale, 0.5f, 1.5f, 0.05f, "%.2f").extend(0.25f, 2.f)
+        slider("Render Scale", vr_render_scale, 0.5f, 1.5f, 0.05f, "%.2f")
+            .extend(0.25f, 2.f)
             .help("Eye rendering resolution, times the headset's (SteamVR's resolution included); resampled to it."), // + the size (renderScaleHelp)
         toggle("Dynamic Resolution", vr_dynres)
             .help("When the graphics card can't keep up with the headset, the eyes are drawn smaller for a while (down to "
@@ -1114,10 +1159,14 @@ za::Vector<Item> pageAdvanced()
 {
     return {
         header("Setup"),
-        open("Body and Display", pageIndex(pageBodyDisplay)).help("Each hand's side, world scale, the body, the holsters and their guns shown, the status bar, the desktop mirror."),
-        open("Headset", pageIndex(pageHeadset)).help("VR on or off, the OpenXR runtime, render scale, upscaling and foveated rendering."),
-        open("Sound", pageIndex(pageSound)).help("Spatial audio: sounds around your head (HRTF), muffled by walls, the room's reverb, underwater, your weapons in your hands, Doppler, sounds at your ear."),
-        open("Tips", pageIndex(pageTips)).help("Tips for new players, shown once near what they are about: floating by it or on the wrist gadget."),
+        open("Body and Display", pageIndex(pageBodyDisplay))
+            .help("Each hand's side, world scale, the body, the holsters and their guns shown, the status bar, the desktop mirror."),
+        open("Headset", pageIndex(pageHeadset))
+            .help("VR on or off, the OpenXR runtime, render scale, upscaling and foveated rendering."),
+        open("Sound", pageIndex(pageSound))
+            .help("Spatial audio: sounds around your head (HRTF), muffled by walls, the room's reverb, underwater, your weapons in your hands, Doppler, sounds at your ear."),
+        open("Tips", pageIndex(pageTips))
+            .help("Tips for new players, shown once near what they are about: floating by it or on the wrist gadget."),
         open("Changed Settings", pageIndex(pageChanged))
             .help("Every setting you changed from its default, from all the pages, on one page (each marked * where it lives)."),
         command("Run VR Calibration Again", "vr_setup")
@@ -1165,10 +1214,13 @@ za::Vector<Item> pageCombat()
         open("Embedded Blades", pageIndex(pageEmbeddedBlades))
             .help("Thrown swords stuck point first in walls and bodies: how fast, how square, how deep; their sag in walls; "
                   "the tug to take a blade out of a dead body."),
-        open("Parry and Bash", pageIndex(pageParryBash)).help("Parrying, bashing and shoving, counter-attacks, the training dummy's blows."),
+        open("Parry and Bash", pageIndex(pageParryBash))
+            .help("Parrying, bashing and shoving, counter-attacks, the training dummy's blows."),
         open("Stamina", pageIndex(pageStamina)).help("What parries, shoves, blows and hanging from a hold cost, and being exhausted."),
-        open("Batting and Catching", pageIndex(pageBatting)).help("Batting projectiles back; catching and returning grenades; hand grenades."),
-        open("Damage and Knockback", pageIndex(pageDamage)).help("Hit detection, damage to monsters and to you, headshots, knockback, hits knocking your hands."),
+        open("Batting and Catching", pageIndex(pageBatting))
+            .help("Batting projectiles back; catching and returning grenades; hand grenades."),
+        open("Damage and Knockback", pageIndex(pageDamage))
+            .help("Hit detection, damage to monsters and to you, headshots, knockback, hits knocking your hands."),
         open("Monster Health", pageIndex(pageMonsterHealth))
             .help("Big monsters (ogres, shamblers, giants, most bosses) appear with less health, by a curve on their "
                   "health pool; small ones keep theirs. The curve, each group's own multiplier, examples."),
@@ -1228,7 +1280,8 @@ za::Vector<Item> pageMovement()
         open("Swimming", pageIndex(pageSwimSettings)),
         open("Grappling Hook", pageIndex(pageGrapple)),
         open("Player Hitbox", pageIndex(pageHitbox)).help("How wide you are against walls, doors, monsters and players."),
-        open("Monster Hitbox", pageIndex(pageMonsterHitbox)).help("How wide monsters are against walls (a prototype, off by default)."),
+        open("Monster Hitbox", pageIndex(pageMonsterHitbox))
+            .help("How wide monsters are against walls (a prototype, off by default)."),
     };
 }
 
@@ -1325,7 +1378,8 @@ za::Vector<Item> pageLightningWater()
     return {
         row(opt::vr_lg_water),
         command("Test the Shock Effect", "vr_shock_test 0").help("Shows the shock's flash and arcs, without the damage."),
-        command("Test the Electrified Water", "vr_shock_test 1").help("Arcs on the water below the point ahead of you, for 3 seconds."),
+        command("Test the Electrified Water", "vr_shock_test 1")
+            .help("Arcs on the water below the point ahead of you, for 3 seconds."),
     };
 }
 
@@ -1344,12 +1398,15 @@ za::Vector<Item> pageWeaponsHub()
         open("Incandescent Blades", pageIndex(pageHotBlades))
             .help("Melee weapons held in a flame or lava glow red-hot for a while: harder blows that set enemies on fire."),
         open("Immersion", pageIndex(pageImmersionSettings)).help("Holsters, reloading, throwing weapons, shell casings, haptics."),
-        open("Reloading", pageIndex(pageReloading)).help("Reloading's mode; the ammo pouch; a page per gun (its load point, its magazine, holding and pulling it)."),
+        open("Reloading", pageIndex(pageReloading))
+            .help("Reloading's mode; the ammo pouch; a page per gun (its load point, its magazine, holding and pulling it)."),
         open("Lightning Gun in Water", pageIndex(pageLightningWater)).help("The shock fired under water, and electrified water."),
-        open("Weapon Effects", pageIndex(pageWeaponEffects)).help("Recoil, muzzle flashes, bullet tracers, your two weapons clashing."),
+        open("Weapon Effects", pageIndex(pageWeaponEffects))
+            .help("Recoil, muzzle flashes, bullet tracers, your two weapons clashing."),
         header("Holsters"),
         open("Hotspots", pageIndex(pageHotspotSettings)).help("The virtual stock, the shoulder and upper holsters."),
-        open("Hip Holsters", pageIndex(pageHipHolsters)).help("The hip holsters and their slots' models; the grenade pouch at your back."),
+        open("Hip Holsters", pageIndex(pageHipHolsters))
+            .help("The hip holsters and their slots' models; the grenade pouch at your back."),
     };
 }
 

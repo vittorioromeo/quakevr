@@ -24,14 +24,20 @@ enum class UiSound
 };
 [[nodiscard]] inline const char* uiSoundPath(const UiSound kind)
 {
-    switch(kind)
+    switch (kind)
     {
-        case UiSound::Move: return "misc/menu1.wav";
-        case UiSound::Select: return "misc/menu2.wav";
-        case UiSound::Adjust: return "misc/menu3.wav";
-        case UiSound::Deny: return "doors/basetry.wav";
-        case UiSound::Talk: return "misc/talk.wav";
-        case UiSound::Pickup: return "weapons/pkup.wav";
+        case UiSound::Move:
+            return "misc/menu1.wav";
+        case UiSound::Select:
+            return "misc/menu2.wav";
+        case UiSound::Adjust:
+            return "misc/menu3.wav";
+        case UiSound::Deny:
+            return "doors/basetry.wav";
+        case UiSound::Talk:
+            return "misc/talk.wav";
+        case UiSound::Pickup:
+            return "weapons/pkup.wav";
     }
     return "misc/menu1.wav";
 }
@@ -44,17 +50,17 @@ inline void uiSound(const UiSound kind)
 void bannerRect(float& x0, float& x1, float& y0, float& y1);
 // And the VR menu style's banner (VR_MenuDrawBannerColumn): its rect, true at the panel's right edge (menulayout;
 // false: under the corner's buttons); whether it was drawn in the last frames.
-bool bannerColumnRect(float& x0, float& x1, float& y0, float& y1);
+bool               bannerColumnRect(float& x0, float& x1, float& y0, float& y1);
 [[nodiscard]] bool bannerColumnShown();
 // menu_vr pos: the version label (vr_menubrand.cpp, VR_MenuDrawVersion) as last drawn: its text, its box (menu x and y)
 // and what the menu draws right to under it, or why it was left out.
 void printVersionLabel();
-// Where the version label is on (vr_menu_version): the menus keep left of x or above y (menu x and y) to stay clear of it
-// (a VR page whose rows or help reach under it ends above it: vr_menu.cpp, layout).
+// Where the version label is on (vr_menu_version): the menus keep left of x or above y (menu x and y) to stay clear of
+// it (a VR page whose rows or help reach under it ends above it: vr_menu.cpp, layout).
 [[nodiscard]] bool versionLabelClearance(float& x, float& y);
-// menulayout: where the corner's zoom buttons go (the VR menu style): their right end (menu x) and bottom edge (menu y),
-// as far above the version box (and the update notice over it) as the box is from the canvas's corner; in that corner
-// with the version box off.
+// menulayout: where the corner's zoom buttons go (the VR menu style): their right end (menu x) and bottom edge (menu
+// y), as far above the version box (and the update notice over it) as the box is from the canvas's corner; in that
+// corner with the version box off.
 void zoomCorner(float& right, float& bottom);
 // The version box as last drawn (menu x and y): false when it is not over this menu now.
 bool versionBoxRect(float& x0, float& y0, float& x1, float& y1);
@@ -62,17 +68,17 @@ bool versionBoxRect(float& x0, float& y0, float& x1, float& y1);
 // Recording after Relighting, the zoom buttons over the version box, the bindings in their box in the bottom left
 // corner, the banner at the right edge, nothing overlapping. Prints "menu_layout: N passed, M failed".
 void layoutTest_f();
-// vr_console_zone_test (vrconsole): the drop-down console, down in the headset, lies inside the menus' central zone and (con_height_vr
-// 1) fills it; its text is of a readable size. Prints "console_zone: N passed, M failed".
-void consoleZoneTest_f();
+// vr_console_zone_test (vrconsole): the drop-down console, down in the headset, lies inside the menus' central zone and
+// (con_height_vr 1) fills it; its text is of a readable size. Prints "console_zone: N passed, M failed".
+void            consoleZoneTest_f();
 constexpr float zoomButtonsHeight = 20.f; // their height and width (true pixels: vr_menuui.cpp's ToolbarLayout)
-constexpr float zoomButtonsWidth = 94.f;
-// The zoom buttons' top edge (menu y; the canvas's bottom without the VR menu style): the right edge's banner keeps above
-// them.
+constexpr float zoomButtonsWidth  = 94.f;
+// The zoom buttons' top edge (menu y; the canvas's bottom without the VR menu style): the right edge's banner keeps
+// above them.
 [[nodiscard]] float zoomButtonsTop();
 // The version box's "Support on Ko-fi" link and the update notice above it (vr_menubrand.cpp): whether a spot of the
-// menu (menu x, y) is on either (over this menu now); the Ko-fi link's middle and the notice's (false: not shown); and a
-// press of the menus' mouse (K_MOUSE1: the laser's trigger, a click) on one: true if it took it (its page opened, at
+// menu (menu x, y) is on either (over this menu now); the Ko-fi link's middle and the notice's (false: not shown); and
+// a press of the menus' mouse (K_MOUSE1: the laser's trigger, a click) on one: true if it took it (its page opened, at
 // most once in a second and a half).
 [[nodiscard]] bool versionLinkAt(float x, float y);
 [[nodiscard]] bool versionLinkSpot(float& x, float& y);
@@ -144,19 +150,19 @@ void panelPlace_f();
 // preview (vr_spectator_preview) under it (not in the camera's own view).
 void drawInEye(const hands::State& s);
 
-// The laser from `start` to `end` (with its spot there when `onPanel`; brighter while `held`), in the eye being rendered:
-// the menus' (`size` 1), and the toolgun's panel's (thinner: vr_toolgun_laser_size).
+// The laser from `start` to `end` (with its spot there when `onPanel`; brighter while `held`), in the eye being
+// rendered: the menus' (`size` 1), and the toolgun's panel's (thinner: vr_toolgun_laser_size).
 void drawLaser(const glm::vec3& start, const glm::vec3& end, bool onPanel, bool held, float size);
 
 // The VR menu style's widgets drawn wherever the 2D pass draws (the toolgun's panel: vr_toolgun_panel.cpp), in its
-// coordinates: a switch (19 wide, round the row y's middle, y + 4), a slider (Quake's: 10 cells from x, the value's text
-// `desc` at x + 96), a button (x0..x1, `half` high each way of yc; lit: the selected one's colours).
+// coordinates: a switch (19 wide, round the row y's middle, y + 4), a slider (Quake's: 10 cells from x, the value's
+// text `desc` at x + 96), a button (x0..x1, `half` high each way of yc; lit: the selected one's colours).
 void paintSwitch(float x, float y, bool on);
 void paintSlider(int x, int y, float range, const char* desc);
 void paintButton(float x0, float x1, float yc, float half, bool lit);
 
-// Menu Look (archive/ROUND25.md, "Menu look"): the selected row's bar x0..x1 round yc, `half` (true pixels) each way (false:
-// none drawn: the classic style, or the corner's buttons have the selection); a section's fold arrow at xc, yc,
+// Menu Look (archive/ROUND25.md, "Menu look"): the selected row's bar x0..x1 round yc, `half` (true pixels) each way
+// (false: none drawn: the classic style, or the corner's buttons have the selection); a section's fold arrow at xc, yc,
 // `size` from its middle to its tip, pointing right folded (open 0) and turning down as it opens (open 1).
 bool rowHighlight(float x0, float x1, float yc, float half);
 void paintFoldArrow(float xc, float yc, float size, float open);
@@ -185,30 +191,30 @@ void backToGame(int hand);
 [[nodiscard]] float toolbarRight(); // the buttons' right edge (menu x; far left when they are not shown)
 [[nodiscard]] float toolbarLeft();  // and their left edge (menu x; far left when they are not shown)
 [[nodiscard]] float toolbarTop();   // and the first one's top edge (menu y; far up when they are not shown)
-[[nodiscard]] bool toolbarFocused();
-// The mouse wheel on a list with a scroll bar: the rows a notch scrolls it (vr_menu_wheel_scroll's part of the `visible`
-// rows, at least 1); 0 with that setting at 0 (the wheel moves the selection a row, as before).
-[[nodiscard]] int wheelRows(int visible);
+[[nodiscard]] bool  toolbarFocused();
+// The mouse wheel on a list with a scroll bar: the rows a notch scrolls it (vr_menu_wheel_scroll's part of the
+// `visible` rows, at least 1); 0 with that setting at 0 (the wheel moves the selection a row, as before).
+[[nodiscard]] int  wheelRows(int visible);
 [[nodiscard]] bool toolbarRow(); // on a flat screen: a row of icons along the canvas's top
 // In the headset: whether the column (its buttons, the banner under them, the spectator switch) stands clear left of
 // what the menu draws, so that the menu's rows start at its top rather than below the buttons; and the nearest the
 // column comes to the menu (menu x: the menu's leftmost text, less a gap).
-[[nodiscard]] bool toolbarBeside();
+[[nodiscard]] bool  toolbarBeside();
 [[nodiscard]] float toolbarLimit();
 // The status box's bottom (menu y) where it is over a menu reaching right to `contentRight` (menu x); far above the
 // menu where it is not (or is off).
 [[nodiscard]] float statusBottom(float contentRight);
 // The VR menu style's content column (menulayout3, his item 20: "a very subtle panel background and border around the
-// area of menu contents"): a vertical slice of the whole panel, vr_menu_column_width wide (menu pixels) round x 160, the
-// same on every page; every page's contents within it, the corner's widgets (sidebar, bindings, status box, banner,
+// area of menu contents"): a vertical slice of the whole panel, vr_menu_column_width wide (menu pixels) round x 160,
+// the same on every page; every page's contents within it, the corner's widgets (sidebar, bindings, status box, banner,
 // version box, zoom buttons, filter panel) beside it, vr_menu_column_gap clear (menu::contentLeft, contentLeftBelow and
 // contentRightBelow report its edges). Its edges (menu x and y); false where it is not shown (not the VR menu style).
 [[nodiscard]] bool contentColumn(float& x0, float& x1, float& y0, float& y1);
 // The breadcrumb trail along its top (menulayout3, his item 18): its bottom (menu y; -1e9 where there is none), the
 // pages' titles and Ironwail's lists under it; and a crumb's middle (vr_mock_mouse / vr_mock_laser crumb<N>).
 [[nodiscard]] float breadcrumbBottom();
-[[nodiscard]] bool crumbSpot(int i, float& x, float& y);
-void focusToolbar(int dir);
+[[nodiscard]] bool  crumbSpot(int i, float& x, float& y);
+void                focusToolbar(int dir);
 // The corner's button of that test name (vr_mock_laser's: "console", "advanced"...): its label, nullptr when it is not
 // shown (Console and New Panel on a flat screen: vr_menu_quick_test).
 [[nodiscard]] const char* toolShownLabel(const char* name);
@@ -216,24 +222,24 @@ void focusToolbar(int dir);
 // (0, 1 hovered, 2 dragged); drawn false before any.
 struct ThumbDrawn
 {
-    bool drawn{false};
+    bool  drawn{false};
     float x0{0.f}, x1{0.f}, top{0.f}, bottom{0.f};
-    int state{0};
+    int   state{0};
 };
 [[nodiscard]] ThumbDrawn lastThumb();
 
 // vr_mock_laser <x> <y> | back | search | console | advanced | levels | maps | obs | recording | checklist | zoomin |
-// spectator | kofi | off (tests): the main hand's laser on a spot of the menu, on one of the sidebar's buttons, the zoom
-// buttons, the spectator camera's switch (bottom left) or the version box's Ko-fi link (bottom right), whatever the
-// hand's pose.
+// spectator | kofi | off (tests): the main hand's laser on a spot of the menu, on one of the sidebar's buttons, the
+// zoom buttons, the spectator camera's switch (bottom left) or the version box's Ko-fi link (bottom right), whatever
+// the hand's pose.
 void mockLaser_f();
 void laserFingerTest_f();
 
 // vr_mock_mouse <x> <y> | <button> [click] (tests, flat screen): the desktop mouse moved to a spot of the menu (menu
 // coordinates) or onto one of the corner's buttons (as vr_mock_laser names them), as the window's mouse motion moves
-// it (M_Mousemove), and with `click` a left click there (K_MOUSE1 pressed and released). The window's own mouse (the flat
-// screen's VR layout: its panel's corners): window <x> <y> | by <dx> <dy> (window pixels; by: from where it is) | corner
-// <tl | tr | bl | br> (in that corner's grab zone) | press | release (the left button) | wheel <up | down>.
+// it (M_Mousemove), and with `click` a left click there (K_MOUSE1 pressed and released). The window's own mouse (the
+// flat screen's VR layout: its panel's corners): window <x> <y> | by <dx> <dy> (window pixels; by: from where it is) |
+// corner <tl | tr | bl | br> (in that corner's grab zone) | press | release (the left button) | wheel <up | down>.
 void mockMouse_f();
 
 // vr_mock_key <key> (tests): that key pressed and released (as Key_Event; its name as bind takes it), then the menu and
@@ -260,14 +266,14 @@ bool drawProgress(int x0, int x1, int y, float fraction);
 
 // An open drop-down list's highlighted choice (vr_menu.cpp): a bar from x0 to x1 on the row at y, in either menu style.
 void drawListHighlight(float x0, float x1, int y);
-// A gamepad's menu cursor (padflat; vr_pad_cursor): where it is (window pixels) and whether it shows; drawn over the flat
-// screen's menus (VR_End2D); vr_menu_pad_report's line.
+// A gamepad's menu cursor (padflat; vr_pad_cursor): where it is (window pixels) and whether it shows; drawn over the
+// flat screen's menus (VR_End2D); vr_menu_pad_report's line.
 [[nodiscard]] bool padCursor(float& x, float& y);
-void drawPadCursor();
-void padCursorReport();
+void               drawPadCursor();
+void               padCursorReport();
 // splitmenu2 (vr_seat_menupad_test): the corner's shortcut button labelled `label`, its middle (menu x, y; in the menus'
 // window: SCR_MenuWindowBegin), false: not shown; the label of the button under the menus' mouse (nullptr: none).
-[[nodiscard]] bool toolPlace(const char* label, float& cx, float& cy);
+[[nodiscard]] bool        toolPlace(const char* label, float& cx, float& cy);
 [[nodiscard]] const char* toolUnderMouse();
 
 } // namespace qvr::menuui
