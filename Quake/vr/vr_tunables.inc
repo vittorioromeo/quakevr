@@ -3402,8 +3402,8 @@ QVR_TUNABLE(vr_armrun_grace, "0.5") // seconds after the last good pump that the
 QVR_TUNABLE(vr_stealth_ambush_hear, "600") // units: a shot of yours in line with a monster placed in ambush (the same room, clear air) and within this turns it to look (Alert at you: it turns, never leaves its post, and wakes only on seeing you, Quake's ambush); within 120 (Quake's near range) and in sight it wakes at once, as in Quake. Round a corner or farther: deaf. 0: ambushers deaf to every noise
 QVR_TUNABLE(vr_stealth_share_fight, "1") // an Idle or Alert monster that sees an ally fighting you (Hostile at a player: hit, shooting, chasing) within vr_stealth_share_view, in front of it and in line, joins it (Hostile at you), not only at the moment the ally turned; ambushers excepted (0: only that moment)
 // Movement > Wall Jumps (vr_walljump; his ask 2026-12-01, words_1201flat3 item 1; vr_walljump.hpp)
-QVR_TUNABLE(vr_walljump_window, "1") // seconds: a jump pressed in the air and a wall met at most this far apart, either way (pressed just before he reaches it, or just after he left it)
-QVR_TUNABLE(vr_walljump_reach, "64") // units: a wall this near his box (along his way, the stick's, or back at the wall just met) counts as met
+QVR_TUNABLE(vr_walljump_window, "0.2") // seconds: a jump pressed in the air and a wall met at most this far apart, either way (pressed just before he reaches it, or just after he left it)
+QVR_TUNABLE(vr_walljump_reach, "10") // units: a wall this near his box (along his way, the stick's, or back at the wall just met) counts as met
 QVR_TUNABLE(vr_walljump_cooldown, "0.3") // seconds after a wall jump before the next can go
 QVR_TUNABLE(vr_walljump_max, "3") // wall jumps in one airtime at most (the ground gives them back)
 QVR_TUNABLE(vr_walljump_same_wall, "30") // degrees: a wall facing within this of the last one jumped off is the same wall, and gives no second jump that airtime (0: no such rule)
