@@ -50,6 +50,14 @@ if (WIN32 AND CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" AND CMAKE_C_COMP
 	if (QVR_CCACHE)
 		set(CMAKE_C_COMPILER_LAUNCHER "${QVR_CCACHE}")
 		set(CMAKE_CXX_COMPILER_LAUNCHER "${QVR_CCACHE}")
+		# Header dependencies by /showIncludes (Ninja deps=msvc), not CMake's clang-cl default of a .d file (-MD -MF): a
+		# ccache hit does not write that file (it does not know the /clang:-prefixed -MF), so every cached object was
+		# recorded with no header dependencies and an edit of a header or a unity member never rebuilt it (a renumbered
+		# tunable kept its old table). ccache replays /showIncludes' output on a hit.
+		foreach(lang C CXX)
+			set(CMAKE_DEPFILE_FLAGS_${lang} "/showIncludes")
+			set(CMAKE_${lang}_DEPFILE_FORMAT msvc)
+		endforeach()
 		add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/Brepro;/clang:-fdebug-compilation-dir=.;/clang:-gno-codeview-command-line>")
 		message(STATUS "Quake VR: compile cache ${QVR_CCACHE}")
 	endif()
