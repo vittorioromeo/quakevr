@@ -25,6 +25,7 @@ qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, defaul
   game_types                     game_fields.h/game_globals.h's Str/Ent/Fn members as the tables type them (Misc/quakevr/game_types.py --check, Python)
   game_bi                        Quake/game/game_bi.h as game_bi.py --gen writes it from game_bi.txt (--check, Python)
   game_gview                     Quake/game/gview/ (each game file's view of qglobals) as game_gview.py writes it (--check, Python)
+  game_unity                     the game unity groups average 4+ files at QvrGameUnity=8 (game_unity.py --check, Python)
   cvar_areas                     Quake/vr/cvars/ matches vr_cvars.inc (Misc/quakevr/includes/gen_cvar_areas.py --check, Python)
   tunable_areas                  Quake/vr/tunables/ matches vr_tunables.inc (Misc/quakevr/includes/gen_tunable_areas.py --check, Python)
   gl_api                         Quake/q_glapi.h matches the GL names used (Misc/quakevr/includes/gen_q_glapi.py --check, Python)

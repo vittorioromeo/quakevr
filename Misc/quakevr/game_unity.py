@@ -116,7 +116,7 @@ RENAMED = {"g", "fld", "qb", "fnum", "qstr"}  # renamed per member by the unity 
 KEYWORDS = {"if", "for", "while", "switch", "return", "sizeof", "decltype", "static_assert", "alignof", "operator"}
 VAR_DEF = re.compile(r"^(?:static\s+|inline\s+|thread_local\s+)*(?:constexpr|const|static)\b")
 TYPE_DEF = re.compile(r"^(?:template\s*<[^>]*>\s*)?(?:struct|class|union|enum(?:\s+class|\s+struct)?)\s+(\w+)\s*(?!;)")
-ALIAS = re.compile(r"^(?:using|namespace)\s+(\w+)\s*=")
+ALIAS = re.compile(r"^(?:using|namespace)\s+(\w+)\s*=\s*([^;]*);?")
 CALL = re.compile(r"\b([A-Za-z_]\w*)\s*\(")
 
 
@@ -124,7 +124,9 @@ def local_names(path):
     """The names a file defines at namespace scope (column 0, as the game code is formatted), with their namespace
     (`qc::spawnCrucified`), except in the renamed namespaces g / fld / qb / fnum: two members defining one would
     clash (a redefinition, or worse an overload set) in a group, so pack() keeps them apart. A function counts when
-    defined (its `{` before any `;`); a prototype or an extern declaration doesn't."""
+    defined (its `{` before any `;`); a prototype or an extern declaration doesn't. An alias (`namespace bi =
+    game::bi;`, `using T = U;`) is `name=target`: C++ allows redeclaring one as what it already denotes, so the same
+    alias in every member (qcidiom8's `namespace bi = game::bi;`, in all 700 files) is no clash (clashes())."""
     txt = open(path, encoding="utf-8", errors="replace").read()
     txt = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), txt, flags=re.S)  # (QUAKED blocks)
     lines = txt.split("\n")
@@ -149,7 +151,7 @@ def local_names(path):
         if t and not line.rstrip().endswith(";"):
             found.append(t.group(1))
         elif a:
-            found.append(a.group(1))
+            found.append(a.group(1) + "=" + re.sub(r"\s+", "", a.group(2).split("//")[0]))
         elif line.startswith(("extern", "using", "template", "typedef", "}")):
             continue
         elif VAR_DEF.match(line) and "(" not in line.split("=")[0]:
@@ -166,18 +168,31 @@ def local_names(path):
     return names
 
 
+def clashes(seen, names):
+    """The names (local_names) a member would redefine in a group whose members define `seen` ({name: alias target,
+    or None for any other definition}): a name defined twice, unless both are aliases to the same target."""
+    out = []
+    for n in names:
+        base, _, target = n.partition("=")
+        if base in seen and (not target or seen[base] != target):
+            out.append(base)
+    return out
+
+
 def pack(weights, limit, cap, names=None):
     """Consecutive groups of at most `cap` files, each `limit` weight at most (a file heavier than that alone); a
-    file defining a name another file of the group defines (names: local_names) starts the next group."""
-    groups, cur, w, seen = [], [], 0, set()
+    file defining a name another file of the group defines (names: local_names, clashes()) starts the next group."""
+    groups, cur, w, seen = [], [], 0, {}
     for i, x in enumerate(weights):
-        if cur and (w + x > limit or len(cur) >= cap or (names and not seen.isdisjoint(names[i]))):
+        if cur and (w + x > limit or len(cur) >= cap or (names and clashes(seen, names[i]))):
             groups.append(cur)
-            cur, w, seen = [], 0, set()
+            cur, w, seen = [], 0, {}
         cur.append(i)
         w += x
         if names:
-            seen |= names[i]
+            for n in names[i]:
+                base, _, target = n.partition("=")
+                seen[base] = target or None
     if cur:
         groups.append(cur)
     return groups
@@ -219,13 +234,9 @@ def write_if_changed(path, text):
     return True
 
 
-def main():
-    n, items_txt, outdir, reps_txt, solo_txt = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
-    tests_o0 = "--tests-o0" in sys.argv[6:]
-    projdir = os.getcwd()  # the project's folder (MSBuild's Exec runs there): the items are relative to it
-    items = [l.strip() for l in open(items_txt, encoding="utf-8") if l.strip()]
-    items.sort(key=lambda s: s.replace("\\", "/").lower())
-    os.makedirs(outdir, exist_ok=True)
+def plan(n, items, projdir):
+    """The groups for the items (relative to projdir): (members, solo, hoists, weights, groups)."""
+    items = sorted(items, key=lambda s: s.replace("\\", "/").lower())
     members, solo, hoists = [], [], {}
     for it in items:
         h = unity_ok(os.path.join(projdir, it))
@@ -240,6 +251,56 @@ def main():
     groups = []
     for part in ([m for m in members if not is_test(m)], [m for m in members if is_test(m)]):
         groups += balanced_groups(part, [wt[m] for m in part], n, [nm[m] for m in part])
+    return members, solo, hoists, wt, groups
+
+
+# --check: the groups at the build's default size must average MIN_AVG files at least (unityfix: qcidiom8's
+# `namespace bi = game::bi;` in every file read as a clash and left 701 groups of one file each, silently)
+CHECK_N = 8
+MIN_AVG = 4
+
+
+def check():
+    root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    projdir = os.path.join(root, "Windows", "VisualStudio")
+    items = []
+    for d, _, files in os.walk(os.path.join(root, "Quake", "game")):
+        items += [os.path.relpath(os.path.join(d, f), projdir) for f in files if f.lower().endswith(".cpp")]
+    members, solo, _, _, groups = plan(CHECK_N, items, projdir)
+    avg = len(members) / max(len(groups), 1)
+    print("game_unity --check: %d files in %d groups at QvrGameUnity=%d (%.1f a group, at least %d wanted), %d on "
+          "their own" % (len(members), len(groups), CHECK_N, avg, MIN_AVG, len(solo)))
+    if avg < MIN_AVG:
+        # the most frequent splitting names: what to rename into the per-member macros, hoist, or teach local_names
+        nm = {m: local_names(os.path.join(projdir, m)) for m in members}
+        why = {}
+        order = [m for m in members if not is_test(m)] + [m for m in members if is_test(m)]  # (plan's order)
+        for grp in groups:
+            seen = {}
+            for m in grp:
+                for n in nm[m]:
+                    base, _, target = n.partition("=")
+                    seen[base] = target or None
+            nxt = order.index(grp[-1]) + 1
+            if nxt < len(order):
+                for c in clashes(seen, nm[order[nxt]]):
+                    why[c] = why.get(c, 0) + 1
+        top = sorted(why.items(), key=lambda kv: -kv[1])[:8]
+        print("game_unity --check: FAILED: groups too small; names splitting them: %s"
+              % (", ".join("%s (%d)" % kv for kv in top) or "(none: the weights or the solo files)"))
+        return 1
+    return 0
+
+
+def main():
+    if sys.argv[1:2] == ["--check"]:
+        sys.exit(check())
+    n, items_txt, outdir, reps_txt, solo_txt = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
+    tests_o0 = "--tests-o0" in sys.argv[6:]
+    projdir = os.getcwd()  # the project's folder (MSBuild's Exec runs there): the items are relative to it
+    items = [l.strip() for l in open(items_txt, encoding="utf-8") if l.strip()]
+    os.makedirs(outdir, exist_ok=True)
+    members, solo, hoists, wt, groups = plan(n, items, projdir)
     reps, names, wanted = [], set(), set()
     gamedir = None
     for grp in groups:
