@@ -1346,7 +1346,10 @@ void leanTestFrame()
                     const glm::vec3 r = levelRight(cl.viewangles[YAW]);
                     const glm::vec3 f = levelFwd(cl.viewangles[YAW]);
                     const glm::vec3 at = o + r * (full + 4.f) + glm::vec3{0.f, 0.f, s.head.z - o.z - 2.f};
-                    const trace_t tr = worldtrace::serverLine(at + f * 64.f, at - f * 64.f, nullptr, MOVE_NORMAL);
+                    // (as a bullet traces, weapons.qc FireBullets: since hitzones/playerhitpose a shot meets his body as
+                    // drawn, leant as he leans (vr_playerhit.cpp), and the lean boxes are only its fallback; the box
+                    // alone, a plain line with the lean boxes off: the hit zones are for shots only)
+                    const trace_t tr = worldtrace::serverLine(at + f * 64.f, at - f * 64.f, nullptr, MOVE_NORMAL | MOVE_HITGIBS | MOVE_HITMODEL);
                     hit = tr.ent == e;
                     leanHitOff = true;
                     const trace_t tr2 = worldtrace::serverLine(at + f * 64.f, at - f * 64.f, nullptr, MOVE_NORMAL);

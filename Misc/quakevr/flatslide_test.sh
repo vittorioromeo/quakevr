@@ -165,10 +165,12 @@ out=$(tb_run_sh "${N[@]}" -Timeout 120 -Filter "^flatmove: lean|^BOUND_|^flatpla
     -Script "$K; vr_mock_key e down; wait30; vr_flatmove_status; vr_mock_key e up; wait30; vr_mock_key q down; wait30; vr_flatmove_status; vr_mock_key q up; wait30; $(KEY 3); echo KEYS_R; $(KEY r); echo KEYS_M4; $(KEY mouse4); echo OWN_OFF; $(KEY e); $(KEY 3); bind e +moveup; bind 3 \"impulse 3\"; toggleconsole; quit" 2>&1)
 check $(echo "$out" | grep -qa "^flatmove: lean 1\.00" && echo 1 || echo 0) "keys: E held leans right"
 check $(echo "$out" | grep -qa "^flatmove: lean -1\.00" && echo 1 || echo 0) "keys: Q held leans left"
-check $(echo "$out" | grep -qa "^flatplay: 3: swap hands" && echo 1 || echo 0) "keys: 3 swaps the hands"
+# (the debug lines name the key cvar's whole value: since padflat (1797edb89a, 2026-11-28) each ends in its gamepad
+# button, "3 YBUTTON_ALT", "r XBUTTON", "mouse4 DPAD_RIGHT")
+check $(echo "$out" | grep -qa "^flatplay: 3[ A-Z_]*: swap hands" && echo 1 || echo 0) "keys: 3 swaps the hands"
 rk=$(echo "$out" | sed -n '/^KEYS_R/,/^KEYS_M4/p'); mk=$(echo "$out" | sed -n '/^KEYS_M4/,/^OWN_OFF/p')
-check $(grep -qa "^flatreload: r: reload" <<<"$rk" && ! grep -qa "force grab" <<<"$rk" && echo 1 || echo 0) "keys: R reloads and does not force-grab"
-check $(grep -qa "^flatplay: mouse4: force grab" <<<"$mk" && ! grep -qa "reload" <<<"$mk" && echo 1 || echo 0) "keys: mouse 4 force-grabs (the only grab key)"
+check $(grep -qa "^flatreload: r[ A-Z_]*: reload" <<<"$rk" && ! grep -qa "force grab" <<<"$rk" && echo 1 || echo 0) "keys: R reloads and does not force-grab"
+check $(grep -qa "^flatplay: mouse4[ A-Z_]*: force grab" <<<"$mk" && ! grep -qa "reload" <<<"$mk" && echo 1 || echo 0) "keys: mouse 4 force-grabs (the only grab key)"
 nb=$(echo "$out" | grep -ac "^BOUND_")
 check $([ "$nb" = 0 ] && echo 1 || echo 0) "keys: E's and 3's own binds never ran ($nb lines, 0 wanted)"
 verdict
