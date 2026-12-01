@@ -168,7 +168,7 @@ struct Memo
     rigpose::Spline spline;
     bool            swung{false};
     int             numRows{0};
-    glm::vec4       rows[rebuildRowsPerBone * ragdoll::maxBones];
+    glm::vec4       rows[rebuildRowsPerBone * ragdoll::maxBones]{};
 };
 struct SmoothMemos
 {

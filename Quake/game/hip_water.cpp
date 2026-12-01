@@ -24,8 +24,8 @@ namespace fnum
 constexpr int bobbingwater_think = 7115;
 constexpr int func_bobbingwater = 7116;
 } // namespace fnum
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -57,7 +57,7 @@ void bobbingwater_think (Ent self)
 	// makevectors(ang);
 	bi::makevectors (ang);
 	// self.origin_z = v_forward_z * self.cnt;
-	QSETF(self, fld::origin_z, 378516, G->v_forward.z * self->cnt);
+	QSETF (self, fld::origin_z, 378516, G->v_forward.z * self->cnt);
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// self.ltime = time;
@@ -80,7 +80,7 @@ void func_bobbingwater (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_bobbingwater);
 	// self.angles = '0 0 0';
-	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.solid = SOLID_NOT;
@@ -94,7 +94,7 @@ void func_bobbingwater (Ent self)
 	// self.cnt = self.size_z / 2;
 	self.set (&qfields::cnt, self->size.z / 2.0f);
 	// if(!self.speed)
-	if (!QI(self->speed))
+	if (!QI (self->speed))
 	{
 		// self.speed = 4;
 		self.set (&qfields::speed, 4.0f);
@@ -114,14 +114,14 @@ namespace qct
 {
 void bobbingwater_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::bobbingwater_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_bobbingwater ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_bobbingwater (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

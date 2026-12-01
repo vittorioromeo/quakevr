@@ -219,7 +219,7 @@ void ragdollContactSplit(int (&out)[contactSplits])
             {
                 continue;
             }
-            za::Array<b3ContactData, most> contacts;
+            za::Array<b3ContactData, most> contacts{};
             const int                      n = b3Body_GetAllContactData(body, contacts.data(), most);
             for (int c = 0; c < n; c++)
             {

@@ -2809,6 +2809,7 @@ glm::vec3       aimArmWay(const State& s, const Parts& p, int arm, const glm::ve
         const float t = static_cast<float>(i) * 2.39996323f;
         consider(glm::vec3{r * za::cos(t), r * za::sin(t), z});
     }
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): a k/16 step: no drift that changes the count
     for (float step = armWayFine; step > armWayFinest; step *= 0.5f)
     {
         const glm::vec3 side  = glm::normalize(za::abs(best.z) < 0.9f ? glm::cross(best, glm::vec3{0.f, 0.f, 1.f})

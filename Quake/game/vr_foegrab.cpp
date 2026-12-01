@@ -50,15 +50,15 @@ float VR_FoeGrab_Size (Ent m)
 	float mass;
 	int c;
 	// string c = m.classname;
-	c = E(m)->classname.id ();
+	c = E (m)->classname.id ();
 	// if(c == "monster_shalrath" || c == "monster_super_wrath")
-	if (QCPP_SEQ(c, qstr::monster_shalrath) || QCPP_SEQ(c, qstr::monster_super_wrath))
+	if (QCPP_SEQ (c, qstr::monster_shalrath) || QCPP_SEQ (c, qstr::monster_super_wrath))
 	{
 		// return 2; // (a vore stands as tall as an ogre, and roots itself)
 		return 2.0f;
 	}
 	// float mass = VR_Grapple_MonsterMass(m);
-	mass = qc::VR_Grapple_MonsterMass(m);
+	mass = qc::VR_Grapple_MonsterMass (m);
 	// if(mass <= 150)
 	if (mass <= 150.0f)
 	{
@@ -92,27 +92,27 @@ float VR_FoeGrab_Strength (Ent m, float, float)
 	}
 	else
 	{
-		t0 = qbi::cvar_hget(G->cvarh_vr_foegrab_by_mass) != 0.0f;
-		if (QI(t0))
+		t0 = qbi::cvar_hget (G->cvarh_vr_foegrab_by_mass) != 0.0f;
+		if (QI (t0))
 		{
 			// float light = cvar_hget(cvarh_vr_foegrab_mass_light);
-			light = qbi::cvar_hget(G->cvarh_vr_foegrab_mass_light);
+			light = qbi::cvar_hget (G->cvarh_vr_foegrab_mass_light);
 			// float heavy = max(light + 1, cvar_hget(cvarh_vr_foegrab_mass_heavy));
 			t0 = light + 1.0f;
-			heavy = qbi::max_(t0, qbi::cvar_hget(G->cvarh_vr_foegrab_mass_heavy));
+			heavy = qbi::max_ (t0, qbi::cvar_hget (G->cvarh_vr_foegrab_mass_heavy));
 			// s = (heavy - VR_Grapple_MonsterMass(m)) / (heavy - light);
-			t0 = heavy - qc::VR_Grapple_MonsterMass(m);
+			t0 = heavy - qc::VR_Grapple_MonsterMass (m);
 			s = t0 / (heavy - light);
 			// else
 			// float size = VR_FoeGrab_Size(m);
 		}
 		else
 		{
-			size = qc::VR_FoeGrab_Size(m);
+			size = qc::VR_FoeGrab_Size (m);
 			// s = size == 0 ? cvar_hget(cvarh_vr_foegrab_strength_small) :
 			if (size == 0.0f)
 			{
-				t0 = qbi::cvar_hget(G->cvarh_vr_foegrab_strength_small);
+				t0 = qbi::cvar_hget (G->cvarh_vr_foegrab_strength_small);
 				ternary = t0;
 				// (size == 1 ? cvar_hget(cvarh_vr_foegrab_strength_medium) : cvar_hget(cvarh_vr_foegrab_strength_large));
 			}
@@ -120,12 +120,12 @@ float VR_FoeGrab_Strength (Ent m, float, float)
 			{
 				if (size == 1.0f)
 				{
-					t0 = qbi::cvar_hget(G->cvarh_vr_foegrab_strength_medium);
+					t0 = qbi::cvar_hget (G->cvarh_vr_foegrab_strength_medium);
 					ternary_77508 = t0;
 				}
 				else
 				{
-					ternary_77508 = qbi::cvar_hget(G->cvarh_vr_foegrab_strength_large);
+					ternary_77508 = qbi::cvar_hget (G->cvarh_vr_foegrab_strength_large);
 				}
 				ternary = ternary_77508;
 			}
@@ -133,7 +133,7 @@ float VR_FoeGrab_Strength (Ent m, float, float)
 			// return min(1, max(0, s));
 		}
 	}
-	return qbi::min_(1.0f, qbi::max_(0.0f, s));
+	return qbi::min_ (1.0f, qbi::max_ (0.0f, s));
 }
 
 // vr_foegrab.qc:59
@@ -141,37 +141,37 @@ float VR_FoeGrab_Taken (Ent m, float xHand, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_Taken);
-	float t1 = F(77503); // (read before written on a path: the VM's slot)
+	float t1 = F (77503); // (read before written on a path: the VM's slot)
 	int t0;
 	// VR_Haptic_GrabFoe(xHand);
-	qc::VR_Haptic_GrabFoe(xHand);
+	qc::VR_Haptic_GrabFoe (xHand);
 	// if(m.enemy == world && !VR_IsDummy(m) && (m.th_run || VR_Stealth_AD(m))) // (AD support: AD's run is its own)
-	t0 = QI(E(m)->enemy == G->world);
+	t0 = QI (E (m)->enemy == G->world);
 	if (t0)
 	{
-		t1 = !qc::VR_IsDummy(m);
+		t1 = !qc::VR_IsDummy (m);
 	}
-	t0 = QI(QF(t0) && t1);
+	t0 = QI (QF (t0) && t1);
 	if (t0)
 	{
-		t1 = E(m)->th_run.bits ();
-		if (!QI(t1))
+		t1 = E (m)->th_run.bits ();
+		if (!QI (t1))
 		{
-			F(OFS_RETURN) = qc::VR_Stealth_AD(m);
+			F (OFS_RETURN) = qc::VR_Stealth_AD (m);
 		}
-		t1 = t1 || F(OFS_RETURN);
+		t1 = t1 || F (OFS_RETURN);
 	}
-	if (QF(t0) && t1)
+	if (QF (t0) && t1)
 	{
 		// if(VR_Stealth_Applies(m))
-		t0 = QI(qc::VR_Stealth_Applies(m) != 0.0f);
+		t0 = QI (qc::VR_Stealth_Applies (m) != 0.0f);
 		if (t0)
 		{
 			// VR_Stealth_Log(m, "touched (held)");
-			qc::VR_Stealth_Log(m, qstr::touched_held);
+			qc::VR_Stealth_Log (m, qstr::touched_held);
 		}
 		// VR_Stealth_Spot(m, self);
-		qc::VR_Stealth_Spot(m, G->self);
+		qc::VR_Stealth_Spot (m, G->self);
 	}
 	// return 0;
 	return 0.0f;
@@ -185,7 +185,7 @@ float VR_FoeGrab_Released (Ent, float xHand, float xWhy)
 	if ((xWhy == 1.0f) || (xWhy == 2.0f))
 	{
 		// VR_Haptic_FoeTorn(xHand); // torn from the hand
-		qc::VR_Haptic_FoeTorn(xHand);
+		qc::VR_Haptic_FoeTorn (xHand);
 		// return 0;
 		return 0.0f;
 	}
@@ -193,7 +193,7 @@ float VR_FoeGrab_Released (Ent, float xHand, float xWhy)
 	if ((xWhy == 4.0f) || (xWhy == 5.0f))
 	{
 		// VR_Haptic_FoeDown(xHand); // thrown down
-		qc::VR_Haptic_FoeDown(xHand);
+		qc::VR_Haptic_FoeDown (xHand);
 	}
 	// return 0;
 	return 0.0f;
@@ -205,22 +205,22 @@ namespace qct
 {
 void VR_FoeGrab_Size ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_Size (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_Size (Ent (I (OFS_PARM0)));
 }
 void VR_FoeGrab_Strength ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_Strength (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_Strength (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 void VR_FoeGrab_Taken ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_Taken (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_Taken (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 void VR_FoeGrab_Released ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_Released (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_Released (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 } // namespace qct

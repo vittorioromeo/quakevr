@@ -236,7 +236,7 @@ void logButton(int h, const ButtonKeys& b, bool now, int key, const char* takenB
 // menus.
 struct StickKey
 {
-    int    key;
+    int    key{};
     bool   down{false};
     double nextRepeat{0.0};
 };
@@ -1076,11 +1076,11 @@ char bindingsRepair[256];
 // cl_movespeedkey 2, sv_maxspeed 320), the head steering, no crouch or stamina slowing; puts them back after.
 struct StickCase
 {
-    float push;  // the stick's raw length
-    float angle; // degrees from straight ahead (clockwise)
-    bool  run;
-    bool  autorun;
-    float curve;
+    float push{};  // the stick's raw length
+    float angle{}; // degrees from straight ahead (clockwise)
+    bool  run{};
+    bool  autorun{};
+    float curve{};
     int   mode{1};  // vr_movement_mode (1 the head steers; 0, 2, 3 a hand; 4 the torso)
     int   where{0}; // 0 on the ground, 1 swimming (the test hall's pool), 2 noclip
 };
@@ -2156,6 +2156,7 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
     }
     if (f < noclipFlyLook)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): start is a vec3 (3 floats)
         VectorCopy(&t.start[0], p->v.origin);
         p->v.velocity[0] = p->v.velocity[1] = p->v.velocity[2] = 0.f;
         progs::ServerVm serverVm; // (the client's move: the client's VM, or none, is in)

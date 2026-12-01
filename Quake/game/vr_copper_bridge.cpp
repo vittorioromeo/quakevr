@@ -43,8 +43,8 @@ constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm target_lock {75925}; // "target_lock"
 constexpr game::StrImm vr_autosave_now_nl {76143}; // "vr_autosave_now\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -57,14 +57,14 @@ float CU_Run (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_Run);
 	float t0;
-	int t1 = I(87872); // (read before written on a path: the VM's slot)
+	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	// return !(e.flags & FL_CLIENT) && (e.cu_th_die || e.cu_th_pain);
-	t0 = !(float)((int)E(e)->flags & (int)G->FL_CLIENT_);
-	if (QI(t0))
+	t0 = !(float)((int)E (e)->flags & (int)G->FL_CLIENT_);
+	if (QI (t0))
 	{
-		t1 = QI(E(e)->cu_th_die.bits () || E(e)->cu_th_pain.bits ());
+		t1 = QI (E (e)->cu_th_die.bits () || E (e)->cu_th_pain.bits ());
 	}
-	return t0 && QF(t1);
+	return t0 && QF (t1);
 }
 
 // vr_copper_bridge.qc:23
@@ -74,18 +74,18 @@ float VR_CU_DamageOurs (Ent targ, Ent inflictor, Ent attacker, float damage)
 	const FnFrame frame (fnum::VR_CU_DamageOurs);
 	float t0;
 	// if(CU_Run(targ))
-	t0 = qc::CU_Run(targ) != 0.0f;
-	if (QI(t0))
+	t0 = qc::CU_Run (targ) != 0.0f;
+	if (QI (t0))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(targ.takedamage && damage > 0)
-	t0 = E(targ)->takedamage;
+	t0 = E (targ)->takedamage;
 	if (t0 && (damage > 0.0f))
 	{
 		// T_Damage(targ, inflictor, attacker, damage);
-		qc::T_Damage(targ, inflictor, attacker, damage);
+		qc::T_Damage (targ, inflictor, attacker, damage);
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -97,13 +97,13 @@ float CU_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_Damage);
 	// if(!targ.takedamage)
-	if (!QI(E(targ)->takedamage))
+	if (!QI (E (targ)->takedamage))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// cu_T_Damage(targ, inflictor, attacker, damage, 0);
-	qc::cu_T_Damage(targ, inflictor, attacker, damage, 0.0f);
+	qc::cu_T_Damage (targ, inflictor, attacker, damage, 0.0f);
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -115,14 +115,14 @@ void CU_WorldSpawn (Ent self)
 	const FnFrame frame (fnum::CU_WorldSpawn);
 	float t0;
 	// if(!CU_Rules())
-	t0 = qc::CU_Rules();
-	if (!QI(t0))
+	t0 = qc::CU_Rules ();
+	if (!QI (t0))
 	{
 		// return;
 		return;
 	}
 	// cu_worldspawn(); // (self is the world)
-	qc::cu_worldspawn(self);
+	qc::cu_worldspawn (self);
 	// };
 }
 
@@ -134,8 +134,8 @@ void CU_Frame ()
 	float t0;
 	int oself, b;
 	// if(!CU_Rules())
-	t0 = qc::CU_Rules();
-	if (!QI(t0))
+	t0 = qc::CU_Rules ();
+	if (!QI (t0))
 	{
 		// return;
 		return;
@@ -159,13 +159,14 @@ void CU_Frame ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!b) break;
+			if (!b)
+				break;
 			// self = b;
 			G->self = Ent (b);
 			// cu_skillbutton_activate();
-			qc::cu_skillbutton_activate();
+			qc::cu_skillbutton_activate ();
 			// b = b.owner;
-			b = E(b)->owner.ofs ();
+			b = E (b)->owner.ofs ();
 		}
 		// }
 		// self = oself;
@@ -183,12 +184,12 @@ void CU_SpawnTargets_Think ()
 	const FnFrame frame (fnum::CU_SpawnTargets_Think);
 	const Ent self = game::self ();
 	// if(self.enemy.classname == "player")
-	if (QCPP_SEQ(E(self->enemy)->classname, qstr::player))
+	if (QCPP_SEQ (E (self->enemy)->classname, qstr::player))
 	{
 		// cu_activator = self.enemy;
 		G->cu_activator = self->enemy;
 		// cu_SUB_UseEntTargets(self.owner);
-		qc::cu_SUB_UseEntTargets(self->owner);
+		qc::cu_SUB_UseEntTargets (self->owner);
 	}
 	// remove(self);
 	bi::remove (G->self);
@@ -203,18 +204,18 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 	float after, ternary, t0, t1;
 	int l, t;
 	// if(!CU_Rules() || xSpot == world || xSpot.target == "" ||
-	t0 = !qc::CU_Rules();
+	t0 = !qc::CU_Rules ();
 	t1 = xSpot == G->world;
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = QCPP_SEQ(E(xSpot)->target, qstr::empty);
+		t1 = QCPP_SEQ (E (xSpot)->target, qstr::empty);
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		// substring(xSpot.classname, 0, 12) != "info_player_")
-		t1 = QCPP_SNE(bi::substring (E(xSpot)->classname, 0.0f, 12.0f).id (), qstr::info_player);
+		t1 = QCPP_SNE (bi::substring (E (xSpot)->classname, 0.0f, 12.0f).id (), qstr::info_player);
 	}
 	if (t0 || t1)
 	{
@@ -230,15 +231,17 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 	{
 		frame.loop ();
 		l = bi::find (Ent (l), fld::classname, qstr::target_lock).ofs ();
-		if (!QI(F(OFS_RETURN))) break;
+		if (!QI (F (OFS_RETURN)))
+			break;
 		// if(l.think == cu_lock_targets && l.nextthink > time) { after = max(after, l.nextthink); }
-		t0 = E(l)->think == G->cu_lock_targets;
-		if (QI(t0))
+		t0 = E (l)->think == G->cu_lock_targets;
+		if (QI (t0))
 		{
-			t1 = E(l)->nextthink > G->time;
+			t1 = E (l)->nextthink > G->time;
 		}
-		if (!(t0 && t1)) continue;
-		after = qbi::max_(after, E(l)->nextthink);
+		if (!(t0 && t1))
+			continue;
+		after = qbi::max_ (after, E (l)->nextthink);
 	}
 	// }
 	// entity t = spawn();
@@ -283,7 +286,7 @@ void VR_CU_ShaftBlocked (Ent xBlocker)
 {
 	const FnFrame frame (fnum::VR_CU_ShaftBlocked);
 	// VR_Shaft_Blocked(xBlocker);
-	qc::VR_Shaft_Blocked(xBlocker);
+	qc::VR_Shaft_Blocked (xBlocker);
 	// };
 }
 } // namespace qc
@@ -293,53 +296,53 @@ namespace qct
 {
 void CU_Run ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::CU_Run (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::CU_Run (Ent (I (OFS_PARM0)));
 }
 void VR_CU_DamageOurs ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_CU_DamageOurs (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_CU_DamageOurs (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), Ent (I (OFS_PARM2)), F (OFS_PARM3));
 }
 void CU_Damage ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::CU_Damage (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::CU_Damage (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), Ent (I (OFS_PARM2)), F (OFS_PARM3));
 }
 void CU_WorldSpawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::CU_WorldSpawn (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void CU_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::CU_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void CU_SpawnTargets_Think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::CU_SpawnTargets_Think ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void CU_PlayerSpawnedAt ()
 {
-	float *const qg = qcvm->globals;
-	qc::CU_PlayerSpawnedAt (game::self (), Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::CU_PlayerSpawnedAt (game::self (), Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void VR_CU_Autosave ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_CU_Autosave ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_CU_ShaftBlocked ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_CU_ShaftBlocked (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_CU_ShaftBlocked (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 } // namespace qct

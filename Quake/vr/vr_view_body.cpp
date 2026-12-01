@@ -930,7 +930,7 @@ struct LitNote
     int       frame{-1};
 };
 constexpr za::SizeT litSlots = sizeof(view_detail::Entities) / sizeof(ViewEntity);
-LitNote             litNotes[litSlots]; // seat-shared: a debug read of the last frame drawn
+LitNote litNotes[litSlots + 1]; // seat-shared: a debug read of the last frame drawn (+ litSlot's none: never lit)
 
 [[nodiscard]] za::SizeT litSlot(const entity_t* e)
 {

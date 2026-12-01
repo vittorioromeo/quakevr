@@ -247,7 +247,7 @@ const Mesh* meshOf(qmodel_t* model)
     {
         const aliasmesh_t& d = desc[indexes[i]];
         const trivertx_t&  t = pose[d.vertindex];
-        gfx::BentVertex    v;
+        gfx::BentVertex    v{};
         v.pos = {hdr->scale[0] * t.v[0] + hdr->scale_origin[0],
                  hdr->scale[1] * t.v[1] + hdr->scale_origin[1],
                  hdr->scale[2] * t.v[2] + hdr->scale_origin[2],
@@ -674,7 +674,7 @@ int addSamples(const za::Vector<glm::vec3>& pts, float& total)
                 up   = glm::normalize(glm::cross(t, side));
             }
         }
-        gfx::CurveSample c;
+        gfx::CurveSample c{};
         c.pos  = {p[i], s};
         c.side = {side, 0.f};
         c.up   = {up, 0.f};
@@ -1096,7 +1096,7 @@ extern "C" int VR_DrawRope(int ent, qmodel_t* model, const float* start, const f
     {
         ropePoints(r, a, b, pts, length, h);
     }
-    Queued q;
+    Queued q{};
     q.mesh        = mesh;
     q.firstSample = static_cast<int>(curve.size());
     float total   = 0.f;

@@ -576,7 +576,7 @@ void takeModel(const qmodel_t* model)
                 rigdata::poseSharers(st.doc.sharedFrom.cStr(), more);
                 for (const za::String& s : more)
                 {
-                    if (ZA_STRCMP(s.cStr(), model->name))
+                    if (ZA_STRCMP(s.cStr(), model->name) != 0)
                     {
                         st.sharers.pushBack(s);
                     }
@@ -826,7 +826,8 @@ void source_f()
     clearLive();
     setFrame(0.f);
     Con_Printf("rigstudio: source %s\n",
-               st.source == Source::Rest   ? "rest"
+               st.source == Source::Rest ? "rest"
+               // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): Anim: group set with it, in range
                : st.source == Source::Anim ? groups.g[st.group].name
                : curSeq()                  ? curSeq()->name.cStr()
                                            : "?");

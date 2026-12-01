@@ -39,8 +39,8 @@ constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm no_target_set_removing_nl {67578}; // ".................. No target set, removing\n"
 constexpr game::StrImm passive_hp_reset_nl {67577}; // "......... Passive HP reset!\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -53,22 +53,22 @@ float ad_check_passivestate_exception (Ent ad_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_passivestate_exception);
 	// if (!(ad_targ.flags & ad_FL_MONSTER)) return ad_TRUE;
-	if (!QI((float)((int)E(ad_targ)->flags & (int)G->FL_MONSTER_)))
+	if (!QI ((float)((int)E (ad_targ)->flags & (int)G->FL_MONSTER_)))
 	{
 		return G->TRUE_;
 	}
 	// if (ad_targ.health < 1) return ad_TRUE;
-	if (E(ad_targ)->health < 1.0f)
+	if (E (ad_targ)->health < 1.0f)
 	{
 		return G->TRUE_;
 	}
 	// if (ad_targ.spawnflags & ad_MON_SPAWN_ANGRY) return ad_TRUE;
-	if ((float)((int)E(ad_targ)->spawnflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)E (ad_targ)->spawnflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 	{
 		return G->TRUE_;
 	}
 	// if (ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_NEVER) return ad_TRUE;
-	if (E(ad_targ)->ad_passive_state == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (E (ad_targ)->ad_passive_state == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return G->TRUE_;
 	}
@@ -82,7 +82,7 @@ void ad_setup_passivestate_boss (Ent ad_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_passivestate_boss);
 	// if (!ad_targ.ad_bossflag) return;
-	if (!QI(E(ad_targ)->ad_bossflag))
+	if (!QI (E (ad_targ)->ad_bossflag))
 	{
 		return;
 	}
@@ -100,16 +100,16 @@ void ad_setup_passivestate (Ent ad_targ)
 	const FnFrame frame (fnum::ad_setup_passivestate);
 	float t0;
 	// if (ad_check_passivestate_exception(ad_targ)) return;
-	t0 = qc::ad_check_passivestate_exception(ad_targ) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_check_passivestate_exception (ad_targ) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// if (ad_map_passivestate || ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_ON) {
 	t0 = G->ad_map_passivestate != 0.0f;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t0 = E(ad_targ)->ad_passive_state == G->TRUE_;
+		t0 = E (ad_targ)->ad_passive_state == G->TRUE_;
 	}
 	if (G->ad_map_passivestate || t0)
 	{
@@ -118,12 +118,12 @@ void ad_setup_passivestate (Ent ad_targ)
 		// ad_targ.ad_passive_state = ad_MON_PASSIVESTATE_ON;
 		ad_targ.set (&qfields::ad_passive_state, G->TRUE_);
 		// if (ad_targ.ad_passive_resettimer < 1) ad_targ.ad_passive_resettimer = ad_LARGE_TIMER;
-		if (E(ad_targ)->ad_passive_resettimer < 1.0f)
+		if (E (ad_targ)->ad_passive_resettimer < 1.0f)
 		{
 			ad_targ.set (&qfields::ad_passive_resettimer, G->ad_LARGE_TIMER);
 		}
 		// if (!ad_targ.ad_passive_resethp) ad_targ.ad_passive_resethp = ad_FALSE;
-		if (!QI(E(ad_targ)->ad_passive_resethp))
+		if (!QI (E (ad_targ)->ad_passive_resethp))
 		{
 			ad_targ.set (&qfields::ad_passive_resethp, 0.0f);
 		}
@@ -136,31 +136,31 @@ void ad_trigger_passivestate_event (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_passivestate_event);
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (ad_targ.ad_passive_eventon != "" && ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_ON)
-	t0 = QI(QCPP_SNE(E(ad_targ)->ad_passive_eventon, qstr::empty));
+	t0 = QI (QCPP_SNE (E (ad_targ)->ad_passive_eventon, qstr::empty));
 	if (t0)
 	{
-		t1 = E(ad_targ)->ad_passive_state == G->TRUE_;
+		t1 = E (ad_targ)->ad_passive_state == G->TRUE_;
 	}
-	if (QF(t0) && t1)
+	if (QF (t0) && t1)
 	{
 		// ad_trigger_strs(ad_targ.ad_passive_eventon, world);
-		qc::ad_trigger_strs(E(ad_targ)->ad_passive_eventon, G->world);
+		qc::ad_trigger_strs (E (ad_targ)->ad_passive_eventon, G->world);
 		// };
 		return;
 	}
 	// else if (ad_targ.ad_passive_eventoff != "" && ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_OFF)
-	t0 = QI(QCPP_SNE(E(ad_targ)->ad_passive_eventoff, qstr::empty));
+	t0 = QI (QCPP_SNE (E (ad_targ)->ad_passive_eventoff, qstr::empty));
 	if (t0)
 	{
-		t1 = E(ad_targ)->ad_passive_state == G->cVR_OffHand;
+		t1 = E (ad_targ)->ad_passive_state == G->cVR_OffHand;
 	}
-	if (QF(t0) && t1)
+	if (QF (t0) && t1)
 	{
 		// ad_trigger_strs(ad_targ.ad_passive_eventoff, world);
-		qc::ad_trigger_strs(E(ad_targ)->ad_passive_eventoff, G->world);
+		qc::ad_trigger_strs (E (ad_targ)->ad_passive_eventoff, G->world);
 	}
 	// };
 }
@@ -171,10 +171,10 @@ float ad_check_passivestate_switch (Ent ad_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_passivestate_switch);
 	// if (ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_ON) {
-	if (E(ad_targ)->ad_passive_state == G->TRUE_)
+	if (E (ad_targ)->ad_passive_state == G->TRUE_)
 	{
 		// if (ad_sight_entity_time >= time - 0.1 && !(ad_targ.spawnflags & ad_MON_AMBUSH) )
-		if (G->ad_sight_entity_time >= (G->time - 0.100000001f) && !(float)((int)E(ad_targ)->spawnflags & (int)G->TRUE_))
+		if (G->ad_sight_entity_time >= (G->time - 0.100000001f) && !(float)((int)E (ad_targ)->spawnflags & (int)G->TRUE_))
 		{
 			// ad_targ.ad_passive_state = ad_MON_PASSIVESTATE_OFF;
 			ad_targ.set (&qfields::ad_passive_state, 0.0f);
@@ -182,7 +182,7 @@ float ad_check_passivestate_switch (Ent ad_targ)
 			return 0.0f;
 		}
 		// if (!ad_targ.enemy) return ad_TRUE;
-		if (!E(ad_targ)->enemy)
+		if (!E (ad_targ)->enemy)
 		{
 			return G->TRUE_;
 		}
@@ -200,67 +200,67 @@ float ad_check_passivestate_system (Ent ad_targ)
 	const FnFrame frame (fnum::ad_check_passivestate_system);
 	float t0;
 	// if (ad_check_passivestate_exception(ad_targ)) return ad_FALSE;
-	t0 = qc::ad_check_passivestate_exception(ad_targ) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_check_passivestate_exception (ad_targ) != 0.0f;
+	if (QI (t0))
 	{
 		return 0.0f;
 	}
 	// if (ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_ON) {
-	if (E(ad_targ)->ad_passive_state == G->TRUE_)
+	if (E (ad_targ)->ad_passive_state == G->TRUE_)
 	{
 		// if (ad_enemy_vis) ad_targ.ad_passive_timer = time + ad_targ.ad_passive_resettimer;
 		if (G->ad_enemy_vis != 0.0f)
 		{
-			ad_targ.set (&qfields::ad_passive_timer, G->time + E(ad_targ)->ad_passive_resettimer);
+			ad_targ.set (&qfields::ad_passive_timer, G->time + E (ad_targ)->ad_passive_resettimer);
 		}
 		// if (time > ad_targ.ad_passive_timer)
-		if (G->time > E(ad_targ)->ad_passive_timer)
+		if (G->time > E (ad_targ)->ad_passive_timer)
 		{
 			// ad_targ.ad_passive_state = ad_MON_PASSIVESTATE_RESET;
 			ad_targ.set (&qfields::ad_passive_state, G->AID_LAVA_NAILS_);
 		}
 		// if (ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_RESET) {
 	}
-	if (E(ad_targ)->ad_passive_state == G->AID_LAVA_NAILS_)
+	if (E (ad_targ)->ad_passive_state == G->AID_LAVA_NAILS_)
 	{
 		// ad_targ.ad_passive_state = ad_MON_PASSIVESTATE_ON;
 		ad_targ.set (&qfields::ad_passive_state, G->TRUE_);
 		// if (ad_targ.ad_passive_resethp) {
-		if (E(ad_targ)->ad_passive_resethp != 0.0f)
+		if (E (ad_targ)->ad_passive_resethp != 0.0f)
 		{
 			// dprint("\b[MONSTER]\b Passive HP reset!\n");
 			bi::dprint (qstr::passive_hp_reset_nl);
 			// ad_targ.health = ad_targ.max_health;
-			ad_targ.set (&qfields::health, E(ad_targ)->max_health);
+			ad_targ.set (&qfields::health, E (ad_targ)->max_health);
 		}
 		// ad_trigger_passivestate_event(ad_targ);
-		qc::ad_trigger_passivestate_event(ad_targ);
+		qc::ad_trigger_passivestate_event (ad_targ);
 		// ad_targ.ad_tetherlock = ad_FALSE;
 		ad_targ.set (&qfields::ad_tetherlock, 0.0f);
 		// ad_SUB_removeEnemyTarget(ad_targ);
-		qc::ad_SUB_removeEnemyTarget(ad_targ);
+		qc::ad_SUB_removeEnemyTarget (ad_targ);
 		// ad_targ.enemy = ad_targ.goalentity = ad_targ.ad_movetarget = world;
 		ad_targ.set (&qfields::ad_movetarget, G->world);
 		ad_targ.set (&qfields::goalentity, G->world);
 		ad_targ.set (&qfields::enemy, G->world);
 		// if (ad_targ.target != "")
-		if (QI(QCPP_SNE(E(ad_targ)->target, qstr::empty)))
+		if (QI (QCPP_SNE (E (ad_targ)->target, qstr::empty)))
 		{
 			// ad_targ.ad_movetarget = find(world, targetname, ad_targ.target);
-			ad_targ.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, E(ad_targ)->target));
+			ad_targ.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, E (ad_targ)->target));
 		}
 		// if (ad_targ.ad_movetarget.ad_classtype == ad_CT_PATHCORNER) {
-		if (E(E(ad_targ)->ad_movetarget)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
+		if (E (E (ad_targ)->ad_movetarget)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
 		{
 			// ad_targ.goalentity = ad_targ.ad_movetarget;
-			ad_targ.set (&qfields::goalentity, E(ad_targ)->ad_movetarget);
+			ad_targ.set (&qfields::goalentity, E (ad_targ)->ad_movetarget);
 			// ad_targ.think = ad_targ.ad_th_walk;
-			ad_targ.set (&qfields::think, E(ad_targ)->ad_th_walk);
+			ad_targ.set (&qfields::think, E (ad_targ)->ad_th_walk);
 			// return ad_TRUE;
 			return G->TRUE_;
 		}
 		// else ad_targ.think = ad_targ.ad_th_stand;
-		ad_targ.set (&qfields::think, E(ad_targ)->ad_th_stand);
+		ad_targ.set (&qfields::think, E (ad_targ)->ad_th_stand);
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -275,13 +275,13 @@ void ad_change_passivestate (Ent ad_targ, float ad_targstate)
 	const FnFrame frame (fnum::ad_change_passivestate);
 	float t0;
 	// if (ad_check_passivestate_exception(ad_targ)) return;
-	t0 = qc::ad_check_passivestate_exception(ad_targ) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_check_passivestate_exception (ad_targ) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// if (ad_targ.enemy)
-	if (E(ad_targ)->enemy)
+	if (E (ad_targ)->enemy)
 	{
 		// ad_targ.ad_passive_state = ad_MON_PASSIVESTATE_RESET;
 		ad_targ.set (&qfields::ad_passive_state, G->AID_LAVA_NAILS_);
@@ -292,7 +292,7 @@ void ad_change_passivestate (Ent ad_targ, float ad_targstate)
 	if (ad_targstate == G->VR_ATT_DAGGER_)
 	{
 		// if (ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_OFF)
-		if (E(ad_targ)->ad_passive_state == G->cVR_OffHand)
+		if (E (ad_targ)->ad_passive_state == G->cVR_OffHand)
 		{
 			// ad_targ.ad_passive_state = ad_MON_PASSIVESTATE_ON;
 			ad_targ.set (&qfields::ad_passive_state, G->TRUE_);
@@ -321,7 +321,7 @@ void ad_change_passivestate (Ent ad_targ, float ad_targstate)
 		return;
 		// ad_trigger_passivestate_event(ad_targ);
 	}
-	qc::ad_trigger_passivestate_event(ad_targ);
+	qc::ad_trigger_passivestate_event (ad_targ);
 	// };
 }
 
@@ -342,9 +342,10 @@ void ad_trigger_monsterpassivestate_use ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!self->enemy) break;
+		if (!self->enemy)
+			break;
 		// ad_change_passivestate(self.enemy, self.state);
-		qc::ad_change_passivestate(self->enemy, self->state);
+		qc::ad_change_passivestate (self->enemy, self->state);
 		// self.enemy = find (self.enemy, targetname, self.target);
 		self.set (&qfields::enemy, bi::find (self->enemy, fld::targetname, self->target));
 	}
@@ -362,12 +363,12 @@ void ad_trigger_monsterpassivestate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterpassivestate);
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGMONATTACK;
 	self.set (&qfields::ad_classtype, G->ad_CT_TRIGMONATTACK);
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, qstr::empty))
+	if (QCPP_SEQ (self->target, qstr::empty))
 	{
 		// dprint("\b[MON_PASSIVESTATE]\b No target set, removing\n");
 		bi::dprint (qstr::no_target_set_removing_nl);
@@ -375,29 +376,29 @@ void ad_trigger_monsterpassivestate (Ent self)
 		bi::remove (self);
 	}
 	// if (self.state < -1 || self.state > 1) self.state = 0;
-	t0 = QI(self->state < -1.0f);
+	t0 = QI (self->state < -1.0f);
 	if (!t0)
 	{
 		t1 = self->state > 1.0f;
 	}
-	if (QF(t0) || t1)
+	if (QF (t0) || t1)
 	{
 		self.set (&qfields::state, 0.0f);
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_nightmare(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_check_nightmare (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_coop(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_check_coop (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -414,53 +415,53 @@ namespace qct
 {
 void ad_check_passivestate_exception ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_check_passivestate_exception (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ad_check_passivestate_exception (Ent (I (OFS_PARM0)));
 }
 void ad_setup_passivestate_boss ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_setup_passivestate_boss (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_setup_passivestate_boss (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void ad_setup_passivestate ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_setup_passivestate (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_setup_passivestate (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void ad_trigger_passivestate_event ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_trigger_passivestate_event (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_trigger_passivestate_event (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void ad_check_passivestate_switch ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_check_passivestate_switch (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ad_check_passivestate_switch (Ent (I (OFS_PARM0)));
 }
 void ad_check_passivestate_system ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_check_passivestate_system (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ad_check_passivestate_system (Ent (I (OFS_PARM0)));
 }
 void ad_change_passivestate ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_change_passivestate (Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_change_passivestate (Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void ad_trigger_monsterpassivestate_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_monsterpassivestate_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_trigger_monsterpassivestate ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_trigger_monsterpassivestate (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

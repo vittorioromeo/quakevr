@@ -456,7 +456,7 @@ BodyJoints bodyJoints;
 [[nodiscard]] const int* bodyJointIndices(const qmodel_t* model, const aliashdr_t* hdr)
 {
     BodyJoints& b = bodyJoints;
-    if (b.model != model || b.hdr != hdr || b.numbones != hdr->numbones || ZA_STRCMP(b.name, model->name))
+    if (b.model != model || b.hdr != hdr || b.numbones != hdr->numbones || ZA_STRCMP(b.name, model->name) != 0)
     {
         b.model    = model;
         b.hdr      = hdr;
@@ -1931,7 +1931,7 @@ namespace
     job->tris.reserve(hdr->numindexes / 3);
     for (int i = 0; i + 2 < hdr->numindexes; i += 3)
     {
-        Tri  t;
+        Tri  t{};
         bool ok = true;
         for (int k = 0; k < 3; k++)
         {
@@ -2357,7 +2357,7 @@ int ao::warmBake(const char*          name,
     job.tris.reserve(static_cast<za::SizeT>(numtris));
     for (int i = 0; i < numtris; i++)
     {
-        Tri t;
+        Tri t{};
         for (int k = 0; k < 3; k++)
         {
             t.v[k] = static_cast<za::U16>(tris[i * 3 + k]);

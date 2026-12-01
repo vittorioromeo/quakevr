@@ -30,8 +30,8 @@ namespace qstr
 constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
 constexpr game::StrImm progs_shambler_mdl {55478}; // "progs/shambler.mdl"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -46,30 +46,30 @@ void shambler_start ()
 	float t0, t1;
 	int n;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)
-	t0 = (float)((int)E(G->self)->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)G->FL_FORCEGRABBABLE_);
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		t1 = E(G->self)->cnt != 0.0f;
+		t1 = E (G->self)->cnt != 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		game::self ().set (&qfields::cnt, E(G->self)->cnt - 1.0f);
+		game::self ().set (&qfields::cnt, E (G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = bi::spawn ().ofs ();
 		// setorigin(n, self.origin);
-		bi::setorigin (Ent (n), E(G->self)->origin);
+		bi::setorigin (Ent (n), E (G->self)->origin);
 		// n.angles = self.angles;
-		Ent (n).set (&qfields::angles, E(G->self)->angles);
+		Ent (n).set (&qfields::angles, E (G->self)->angles);
 		// n.classname = "monster_shambler";
 		Ent (n).set (&qfields::classname, qstr::monster_shambler);
 		// n.spawnflags = self.spawnflags;
-		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
+		Ent (n).set (&qfields::spawnflags, E (G->self)->spawnflags);
 		// n.target = self.target;
-		Ent (n).set (&qfields::target, E(G->self)->target);
+		Ent (n).set (&qfields::target, E (G->self)->target);
 		// n.killtarget = self.killtarget;
-		Ent (n).set (&qfields::killtarget, E(G->self)->killtarget);
+		Ent (n).set (&qfields::killtarget, E (G->self)->killtarget);
 		// n.health = 600;
 		Ent (n).set (&qfields::health, 600.0f);
 		// n.th_stand = sham_stand1;
@@ -87,16 +87,16 @@ void shambler_start ()
 		// n.th_pain = sham_pain;
 		Ent (n).set (&qfields::th_pain, G->sham_pain);
 		// if(self.cnt <= -1){
-		if (E(G->self)->cnt <= -1.0f)
+		if (E (G->self)->cnt <= -1.0f)
 		{
 			// total_monsters = total_monsters + 1;
 			G->total_monsters = G->total_monsters + 1.0f;
 			// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-			qc::WriteByte(G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// WriteByte(MSG_ALL, 12);
-			qc::WriteByte(G->VR_ATT_DAGGER_, 12.0f);
+			qc::WriteByte (G->VR_ATT_DAGGER_, 12.0f);
 			// WriteLong (MSG_ALL, total_monsters);
-			qc::WriteLong(G->VR_ATT_DAGGER_, G->total_monsters);
+			qc::WriteLong (G->VR_ATT_DAGGER_, G->total_monsters);
 		}
 		// }else{
 		// n = self;
@@ -116,9 +116,9 @@ void shambler_start ()
 	// self = n;
 	G->self = Ent (n);
 	// teleport_glitter();
-	qc::teleport_glitter(game::self ());
+	qc::teleport_glitter (game::self ());
 	// walkmonster_start();
-	qc::walkmonster_start(game::self ());
+	qc::walkmonster_start (game::self ());
 	// };
 }
 } // namespace qc
@@ -128,8 +128,8 @@ namespace qct
 {
 void shambler_start ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::shambler_start ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

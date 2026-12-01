@@ -635,6 +635,7 @@ void envelope(const Rig& rig, const Pose& rest)
                                 : axis == 1                ? (sgn > 0.f ? bone.swingY.y : bone.swingY.x)
                                                            : (sgn > 0.f ? bone.twist.y : bone.twist.x);
             float       clean = rest.a[b][axis];
+            // NOLINTNEXTLINE(bugprone-float-loop-counter): sampling by a tuned step: a last-sample drift is harmless
             for (float a = rest.a[b][axis]; sgn > 0.f ? a <= 180.f : a >= -180.f; a += 5.f * sgn)
             {
                 Pose p       = rest;
@@ -860,7 +861,7 @@ void check_f()
     for (int b = 0; b < rig.numBones; b++)
     {
         if ((rig.bones[b].joint != Joint::Ball && rig.bones[b].joint != Joint::Hinge) ||
-            (only && ZA_STRCMP(only, rig.bones[b].name)))
+            (only && ZA_STRCMP(only, rig.bones[b].name) != 0))
         {
             continue;
         }
@@ -897,7 +898,7 @@ void check_f()
         const int b = rig.bones[c].parent;
         if (b < 0 || (rig.bones[c].joint != Joint::Ball && rig.bones[c].joint != Joint::Hinge) ||
             (rig.bones[b].joint != Joint::Ball && rig.bones[b].joint != Joint::Hinge) ||
-            (only && ZA_STRCMP(only, rig.bones[b].name) && ZA_STRCMP(only, rig.bones[c].name)))
+            (only && ZA_STRCMP(only, rig.bones[b].name) != 0 && ZA_STRCMP(only, rig.bones[c].name) != 0))
         {
             continue;
         }

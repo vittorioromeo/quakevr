@@ -95,8 +95,8 @@ constexpr game::StrImm torso {63937}; // "torso"
 constexpr game::StrImm weak {63936}; // "weak"
 constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -106,7 +106,7 @@ namespace qc
 // vr_ragimpact.qc:38
 void ArrayGet_vr_rimp_next (float __indexg)
 {
-	QCPP_ENTERF(24953);
+	QCPP_ENTERF (24953);
 	// .float vr_rimp_next[VR_LIMB_JOINTS + 1]; // until when a strike on each piece does not count again (the torso 0, the head 1, a limb its joint + 1: every rig joi
 	if (!(__indexg < 0.0f))
 	{
@@ -118,56 +118,68 @@ void ArrayGet_vr_rimp_next (float __indexg)
 				{
 					if (__indexg < 1.0f)
 					{
-						QCPP_RETURNG(g::vr_rimp_next); return;
+						QCPP_RETURNG (g::vr_rimp_next);
+						return;
 					}
 					if (__indexg < 2.0f)
 					{
-						QCPP_RETURNG(g::vr_rimp_next + 1); return;
+						QCPP_RETURNG (g::vr_rimp_next + 1);
+						return;
 					}
 					if (__indexg < 3.0f)
 					{
-						QCPP_RETURNG(g::vr_rimp_next + 2); return;
+						QCPP_RETURNG (g::vr_rimp_next + 2);
+						return;
 					}
 				}
 				if (__indexg < 4.0f)
 				{
-					QCPP_RETURNG(g::vr_rimp_next + 3); return;
+					QCPP_RETURNG (g::vr_rimp_next + 3);
+					return;
 				}
 				if (__indexg < 5.0f)
 				{
-					QCPP_RETURNG(g::vr_rimp_next + 4); return;
+					QCPP_RETURNG (g::vr_rimp_next + 4);
+					return;
 				}
 				if (__indexg < 6.0f)
 				{
-					QCPP_RETURNG(g::vr_rimp_next + 5); return;
+					QCPP_RETURNG (g::vr_rimp_next + 5);
+					return;
 				}
 			}
 			if (__indexg < 10.0f)
 			{
 				if (__indexg < 7.0f)
 				{
-					QCPP_RETURNG(g::vr_rimp_next + 6); return;
+					QCPP_RETURNG (g::vr_rimp_next + 6);
+					return;
 				}
 				if (__indexg < 8.0f)
 				{
-					QCPP_RETURNG(g::vr_rimp_next + 7); return;
+					QCPP_RETURNG (g::vr_rimp_next + 7);
+					return;
 				}
 				if (__indexg < 9.0f)
 				{
-					QCPP_RETURNG(g::vr_rimp_next + 8); return;
+					QCPP_RETURNG (g::vr_rimp_next + 8);
+					return;
 				}
 			}
 			if (__indexg < 10.0f)
 			{
-				QCPP_RETURNG(g::vr_rimp_next + 9); return;
+				QCPP_RETURNG (g::vr_rimp_next + 9);
+				return;
 			}
 			if (__indexg < 11.0f)
 			{
-				QCPP_RETURNG(g::vr_rimp_next + 10); return;
+				QCPP_RETURNG (g::vr_rimp_next + 10);
+				return;
 			}
 			if (__indexg < 12.0f)
 			{
-				QCPP_RETURNG(g::vr_rimp_next + 11); return;
+				QCPP_RETURNG (g::vr_rimp_next + 11);
+				return;
 			}
 		}
 		if (__indexg < 19.0f)
@@ -176,64 +188,78 @@ void ArrayGet_vr_rimp_next (float __indexg)
 			{
 				if (__indexg < 13.0f)
 				{
-					QCPP_RETURNG(g::vr_rimp_next + 12); return;
+					QCPP_RETURNG (g::vr_rimp_next + 12);
+					return;
 				}
 				if (__indexg < 14.0f)
 				{
-					QCPP_RETURNG(g::vr_rimp_next + 13); return;
+					QCPP_RETURNG (g::vr_rimp_next + 13);
+					return;
 				}
 				if (__indexg < 15.0f)
 				{
-					QCPP_RETURNG(g::vr_rimp_next + 14); return;
+					QCPP_RETURNG (g::vr_rimp_next + 14);
+					return;
 				}
 			}
 			if (__indexg < 16.0f)
 			{
-				QCPP_RETURNG(g::vr_rimp_next + 15); return;
+				QCPP_RETURNG (g::vr_rimp_next + 15);
+				return;
 			}
 			if (__indexg < 17.0f)
 			{
-				QCPP_RETURNG(g::vr_rimp_next + 16); return;
+				QCPP_RETURNG (g::vr_rimp_next + 16);
+				return;
 			}
 			if (__indexg < 18.0f)
 			{
-				QCPP_RETURNG(g::vr_rimp_next + 17); return;
+				QCPP_RETURNG (g::vr_rimp_next + 17);
+				return;
 			}
 		}
 		if (__indexg < 22.0f)
 		{
 			if (__indexg < 19.0f)
 			{
-				QCPP_RETURNG(g::vr_rimp_next + 18); return;
+				QCPP_RETURNG (g::vr_rimp_next + 18);
+				return;
 			}
 			if (__indexg < 20.0f)
 			{
-				QCPP_RETURNG(g::vr_rimp_next + 19); return;
+				QCPP_RETURNG (g::vr_rimp_next + 19);
+				return;
 			}
 			if (__indexg < 21.0f)
 			{
-				QCPP_RETURNG(g::vr_rimp_next + 20); return;
+				QCPP_RETURNG (g::vr_rimp_next + 20);
+				return;
 			}
 		}
 		if (__indexg < 22.0f)
 		{
-			QCPP_RETURNG(g::vr_rimp_next + 21); return;
+			QCPP_RETURNG (g::vr_rimp_next + 21);
+			return;
 		}
 		if (__indexg < 23.0f)
 		{
-			QCPP_RETURNG(g::vr_rimp_next + 22); return;
+			QCPP_RETURNG (g::vr_rimp_next + 22);
+			return;
 		}
 		if (__indexg < 24.0f)
 		{
-			QCPP_RETURNG(g::vr_rimp_next + 23); return;
+			QCPP_RETURNG (g::vr_rimp_next + 23);
+			return;
 		}
 		if (__indexg < 25.0f)
 		{
-			QCPP_RETURNG(g::vr_rimp_next + 24); return;
+			QCPP_RETURNG (g::vr_rimp_next + 24);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 25.0f));
-	QCPP_RETURNG(g::vr_rimp_next + 24); return;
+	QCPP_RETURNG (g::vr_rimp_next + 24);
+	return;
 }
 
 
@@ -256,30 +282,30 @@ float VR_FoeGrab_Manhandle (Ent m, float xHand, float xHold)
 	int ternary_77511;
 	glm::vec3 was;
 	// if(m.health <= 0 || m.vr_knockdown || !m.vr_kd_chance_h || (m.flags & (FL_FLY | FL_SWIM)) || !(m.flags & FL_MONSTER) ||
-	t1 = E(m)->vr_knockdown;
-	t0 = (E(m)->health <= 0.0f) || t1;
-	if (!QI(t0))
+	t1 = E (m)->vr_knockdown;
+	t0 = (E (m)->health <= 0.0f) || t1;
+	if (!QI (t0))
 	{
-		t1 = !E(m)->vr_kd_chance_h;
+		t1 = !E (m)->vr_kd_chance_h;
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = (float)((int)E(m)->flags & (int)3.0f);
+		t1 = (float)((int)E (m)->flags & (int)3.0f);
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (m)->flags & (int)G->FL_MONSTER_);
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		// VR_IsDummy(m) || !canragdoll(m))
-		F(OFS_RETURN) = qc::VR_IsDummy(m);
+		F (OFS_RETURN) = qc::VR_IsDummy (m);
 	}
-	t0 = t0 || F(OFS_RETURN);
-	if (!QI(t0))
+	t0 = t0 || F (OFS_RETURN);
+	if (!QI (t0))
 	{
 		t1 = !bi::canragdoll (m);
 	}
@@ -289,28 +315,28 @@ float VR_FoeGrab_Manhandle (Ent m, float xHand, float xHold)
 		return 0.0f;
 	}
 	// float full = m.max_health > 0 ? m.max_health : m.health;
-	if (E(m)->max_health > 0.0f)
+	if (E (m)->max_health > 0.0f)
 	{
-		ternary = E(m)->max_health;
+		ternary = E (m)->max_health;
 	}
 	else
 	{
-		ternary = E(m)->health;
+		ternary = E (m)->health;
 	}
 	full = ternary;
 	// float window = cvar_hget(cvarh_vr_foegrab_manhandle_stagger);
-	window = qbi::cvar_hget(G->cvarh_vr_foegrab_manhandle_stagger);
+	window = qbi::cvar_hget (G->cvarh_vr_foegrab_manhandle_stagger);
 	// float weak = cvar_hget(cvarh_vr_foegrab_manhandle_health);
-	weak = qbi::cvar_hget(G->cvarh_vr_foegrab_manhandle_health);
+	weak = qbi::cvar_hget (G->cvarh_vr_foegrab_manhandle_health);
 	// float why = 0;
 	why = 0.0f;
 	// if(window > 0 && m.vr_kd_shaken > 0 && time - m.vr_kd_shaken <= window)
 	t0 = window > 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = E(m)->vr_kd_shaken > 0.0f;
+		t1 = E (m)->vr_kd_shaken > 0.0f;
 	}
-	if ((t0 && t1) && (G->time - E(m)->vr_kd_shaken) <= window)
+	if ((t0 && t1) && (G->time - E (m)->vr_kd_shaken) <= window)
 	{
 		// why = 1;
 		why = 1.0f;
@@ -318,25 +344,25 @@ float VR_FoeGrab_Manhandle (Ent m, float xHand, float xHold)
 	}
 	else
 	{
-		if (weak > 0.0f && E(m)->health <= (full * weak))
+		if (weak > 0.0f && E (m)->health <= (full * weak))
 		{
 			// why = 2;
 			why = 2.0f;
 		}
 		// if(!why || !VR_Knockdown_MakeRoom(m))
 	}
-	if (!why || !qc::VR_Knockdown_MakeRoom(m))
+	if (!why || !qc::VR_Knockdown_MakeRoom (m))
 	{
 		// return 0;
 		return 0.0f;
 	}
 	// vector was = m.velocity;
-	was = E(m)->velocity;
+	was = E (m)->velocity;
 	// m.velocity = '0 0 0';
-	m.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// if(!VR_Knockdown_Start(m))
-	t0 = qc::VR_Knockdown_Start(m);
-	if (!QI(t0))
+	t0 = qc::VR_Knockdown_Start (m);
+	if (!QI (t0))
 	{
 		// m.velocity = was;
 		m.set (&qfields::velocity, was);
@@ -344,18 +370,18 @@ float VR_FoeGrab_Manhandle (Ent m, float xHand, float xHold)
 		return 0.0f;
 	}
 	// m.vr_kd_until = max(m.vr_kd_until, time + xHold * VR_KD_DownScale(m));
-	t0 = xHold * qc::VR_KD_DownScale(m);
-	m.set (&qfields::vr_kd_until, qbi::max_(E(m)->vr_kd_until, G->time + t0));
+	t0 = xHold * qc::VR_KD_DownScale (m);
+	m.set (&qfields::vr_kd_until, qbi::max_ (E (m)->vr_kd_until, G->time + t0));
 	// haptic(xHand, 0, 0.12, 50, 0.7);
 	bi::haptic (xHand, 0.0f, 0.119999997f, 50.0f, 0.699999988f);
 	// if(cvar_hget(cvarh_vr_knockdown_debug))
-	t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f;
-	if (QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f;
+	if (QI (t0))
 	{
 		// full, m.vr_kd_shaken > 0 ? time - m.vr_kd_shaken : -1, why == 1 ? "staggered" : "weak"));
-		if (E(m)->vr_kd_shaken > 0.0f)
+		if (E (m)->vr_kd_shaken > 0.0f)
 		{
-			ternary_77510 = G->time - E(m)->vr_kd_shaken;
+			ternary_77510 = G->time - E (m)->vr_kd_shaken;
 		}
 		else
 		{
@@ -369,7 +395,8 @@ float VR_FoeGrab_Manhandle (Ent m, float xHand, float xHold)
 		{
 			ternary_77511 = qstr::weak.id ();
 		}
-		bi::dprint (bi::sprintf (qstr::manhandle_s_health_g_of_g, E(m)->classname.bits (), E(m)->health, full, ternary_77510, ternary_77511));
+		bi::dprint (
+		    bi::sprintf (qstr::manhandle_s_health_g_of_g, E (m)->classname.bits (), E (m)->health, full, ternary_77510, ternary_77511));
 	}
 	// return why;
 	return why;
@@ -380,7 +407,7 @@ Ent VR_RagImpact_By (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RagImpact_By);
-	float t1 = F(77502); // (read before written on a path: the VM's slot)
+	float t1 = F (77502); // (read before written on a path: the VM's slot)
 	float t0;
 	int p;
 	// for(entity p = VR_Player(); p != world; p = VR_NextPlayer(p))
@@ -388,12 +415,13 @@ Ent VR_RagImpact_By (Ent m)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(p != G->world.ofs ())) break;
+		if (!(p != G->world.ofs ()))
+			break;
 		// if(VR_Carry_Held(p, cVR_MainHand) == m || VR_Carry_Held(p, cVR_OffHand) == m)
-		t0 = qc::VR_Carry_Held(Ent (p), G->TRUE_) == m;
-		if (!QI(t0))
+		t0 = qc::VR_Carry_Held (Ent (p), G->TRUE_) == m;
+		if (!QI (t0))
 		{
-			t1 = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand) == m;
+			t1 = qc::VR_Carry_Held (Ent (p), G->cVR_OffHand) == m;
 		}
 		if (t0 || t1)
 		{
@@ -404,16 +432,16 @@ Ent VR_RagImpact_By (Ent m)
 		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// if(m.vr_rag_letgo != world && time - m.vr_rag_letgo_time <= max(0, cvar_hget(cvarh_vr_ragimpact_time)))
-	t0 = E(m)->vr_rag_letgo != G->world;
-	if (QI(t0))
+	t0 = E (m)->vr_rag_letgo != G->world;
+	if (QI (t0))
 	{
-		t1 = G->time - E(m)->vr_rag_letgo_time;
-		t1 = t1 <= qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_ragimpact_time));
+		t1 = G->time - E (m)->vr_rag_letgo_time;
+		t1 = t1 <= qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_time));
 	}
 	if (t0 && t1)
 	{
 		// return m.vr_rag_letgo;
-		return E(m)->vr_rag_letgo;
+		return E (m)->vr_rag_letgo;
 	}
 	// return world;
 	return G->world;
@@ -424,23 +452,23 @@ float VR_RagImpact_Piece (Ent m, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RagImpact_Piece);
-	float t1 = F(77505); // (read before written on a path: the VM's slot)
+	float t1 = F (77505); // (read before written on a path: the VM's slot)
 	float p, t0;
 	// if(m.health <= 0)
-	if (E(m)->health <= 0.0f)
+	if (E (m)->health <= 0.0f)
 	{
 		// float p = VR_Limb_WearPiece(m, xAt);
-		p = qc::VR_Limb_WearPiece(m, xAt);
+		p = qc::VR_Limb_WearPiece (m, xAt);
 		// if(p > 0 && !(VR_Limb_Allowed(m) && cvar_hget(cvarh_vr_limbs_corpses)))
 		t0 = p > 0.0f;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t1 = qc::VR_Limb_Allowed(m);
+			t1 = qc::VR_Limb_Allowed (m);
 			if (t1 != 0.0f)
 			{
-				F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_limbs_corpses);
+				F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_limbs_corpses);
 			}
-			t1 = !(t1 && F(OFS_RETURN));
+			t1 = !(t1 && F (OFS_RETURN));
 		}
 		if (t0 && t1)
 		{
@@ -451,8 +479,8 @@ float VR_RagImpact_Piece (Ent m, glm::vec3 xAt)
 		return p;
 	}
 	// return VR_Limb_PieceAt(m, xAt, VR_Decap_Allowed(m), VR_Limb_Allowed(m));
-	t0 = qc::VR_Decap_Allowed(m);
-	return qc::VR_Limb_PieceAt(m, xAt, t0, qc::VR_Limb_Allowed(m));
+	t0 = qc::VR_Decap_Allowed (m);
+	return qc::VR_Limb_PieceAt (m, xAt, t0, qc::VR_Limb_Allowed (m));
 }
 
 // vr_ragimpact.qc:131
@@ -468,16 +496,16 @@ float VR_RagImpact_Amount (float xMass, float xExcess)
 		return 0.0f;
 	}
 	// float dmg = max(0, cvar_hget(cvarh_vr_ragimpact_damage)) * max(0, xMass) * xExcess;
-	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_ragimpact_damage));
-	t0 = t0 * qbi::max_(0.0f, xMass);
+	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_damage));
+	t0 = t0 * qbi::max_ (0.0f, xMass);
 	dmg = t0 * xExcess;
 	// float curve = max(0.1, cvar_hget(cvarh_vr_ragimpact_curve));
-	curve = qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_ragimpact_curve));
+	curve = qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ragimpact_curve));
 	// if(curve != 1)
 	if (curve != 1.0f)
 	{
 		// dmg = dmg * pow(xExcess / max(0.1, cvar_hget(cvarh_vr_ragimpact_curve_ref)), curve - 1);
-		t0 = xExcess / qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_ragimpact_curve_ref));
+		t0 = xExcess / qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ragimpact_curve_ref));
 		dmg = dmg * bi::pow (t0, curve - 1.0f);
 	}
 	// return dmg;
@@ -494,20 +522,20 @@ float VR_RagImpact_Scale (float xDamage, float xPiece)
 	if (xPiece == 0.0f)
 	{
 		// xDamage = xDamage * max(0, cvar_hget(cvarh_vr_ragimpact_head));
-		xDamage = xDamage * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_ragimpact_head));
+		xDamage = xDamage * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_head));
 		// else if(xPiece > 0)
 	}
 	else if (xPiece > 0.0f)
 	{
 		// xDamage = xDamage * max(0, cvar_hget(cvarh_vr_ragimpact_limb));
-		xDamage = xDamage * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_ragimpact_limb));
+		xDamage = xDamage * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_limb));
 	}
 	// float most = cvar_hget(cvarh_vr_ragimpact_max);
-	most = qbi::cvar_hget(G->cvarh_vr_ragimpact_max);
+	most = qbi::cvar_hget (G->cvarh_vr_ragimpact_max);
 	// return most > 0 ? min(most, xDamage) : xDamage;
 	if (most > 0.0f)
 	{
-		t0 = qbi::min_(most, xDamage);
+		t0 = qbi::min_ (most, xDamage);
 		ternary = t0;
 		return ternary;
 	}
@@ -524,16 +552,16 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 	int piece, ternary, ternary_77517, pops;
 	glm::vec3 mid, vel;
 	// VR_Corpse_Parts(m);
-	qc::VR_Corpse_Parts(m);
+	qc::VR_Corpse_Parts (m);
 	// float hp = max(1, VR_Corpse_Health() * max(0, cvar_hget(cvarh_vr_ragimpact_piece_hp)));
-	F(OFS_RETURN) = qc::VR_Corpse_Health();
-	t0 = F(OFS_RETURN);
-	t0 = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_ragimpact_piece_hp));
-	hp = qbi::max_(1.0f, t0);
+	F (OFS_RETURN) = qc::VR_Corpse_Health ();
+	t0 = F (OFS_RETURN);
+	t0 = t0 * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_piece_hp));
+	hp = qbi::max_ (1.0f, t0);
 	// vector mid = (m.absmin + m.absmax) * 0.5;
-	mid = (E(m)->absmin + E(m)->absmax) * 0.5f;
+	mid = (E (m)->absmin + E (m)->absmax) * 0.5f;
 	// vector vel = normalize(xAt - mid) * 200; // (a pop's burst: its blood and bits go out from the body)
-	vel = qbi::normalize(xAt - mid) * 200.0f;
+	vel = qbi::normalize (xAt - mid) * 200.0f;
 	// string piece = xPiece == 0 ? "head" : (xPiece > 0 ? sprintf("limb %g", xPiece) : "torso");
 	if (xPiece == 0.0f)
 	{
@@ -544,7 +572,7 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 		if (xPiece > 0.0f)
 		{
 			t0 = bi::sprintf (qstr::limb_g, xPiece).bits ();
-			ternary_77517 = QI(t0);
+			ternary_77517 = QI (t0);
 		}
 		else
 		{
@@ -556,9 +584,9 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 	// float loud = vr_rimp_test || cvar_hget(cvarh_vr_knockdown_debug);
 	if (!(G->vr_rimp_test != 0.0f))
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_knockdown_debug);
+		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_knockdown_debug);
 	}
-	loud = G->vr_rimp_test || F(OFS_RETURN);
+	loud = G->vr_rimp_test || F (OFS_RETURN);
 	// float wear = xShare >= 0 ? xShare * hp : xDamage * max(0, cvar_hget(cvarh_vr_ragimpact_wear)); // (its own health's loss)
 	if (xShare >= 0.0f)
 	{
@@ -566,12 +594,12 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 	}
 	else
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ragimpact_wear);
-		ternary_77520 = xDamage * qbi::max_(0.0f, F(OFS_RETURN));
+		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_ragimpact_wear);
+		ternary_77520 = xDamage * qbi::max_ (0.0f, F (OFS_RETURN));
 	}
 	wear = ternary_77520;
 	// if(m.health <= 0)
-	if (E(m)->health <= 0.0f)
+	if (E (m)->health <= 0.0f)
 	{
 		// if(xPiece < 0)
 		if (xPiece < 0.0f)
@@ -587,14 +615,21 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 		if (loud != 0.0f)
 		{
 			// xBy.classname, xDamage, piece, m.vr_limb_corpse_dmg[xPiece] + wear, hp));
-			t0 = QCPP_LOADF(m, (qc::ArrayGet_vr_limb_corpse_dmg(xPiece), I(OFS_RETURN)));
-			bi::dprint (bi::sprintf (qstr::ragimpact_s_corpse_s_s_1f, E(m)->classname.bits (), xWhat, E(xBy)->classname.bits (), xDamage, piece, t0 + wear, hp));
+			t0 = QCPP_LOADF (m, (qc::ArrayGet_vr_limb_corpse_dmg (xPiece), I (OFS_RETURN)));
+			bi::dprint (bi::sprintf (qstr::ragimpact_s_corpse_s_s_1f,
+			                         E (m)->classname.bits (),
+			                         xWhat,
+			                         E (xBy)->classname.bits (),
+			                         xDamage,
+			                         piece,
+			                         t0 + wear,
+			                         hp));
 		}
 		// if(wear > 0)
 		if (wear > 0.0f)
 		{
 			// VR_Limb_WearInto(m, xBy, xPiece, wear, vel, QVR_DECAP_BLUNT, hp, "impact");
-			qc::VR_Limb_WearInto(m, xBy, xPiece, wear, vel, G->AID_PLASMA_, hp, qstr::impact);
+			qc::VR_Limb_WearInto (m, xBy, xPiece, wear, vel, G->AID_PLASMA_, hp, qstr::impact);
 		}
 		// return;
 		return;
@@ -609,12 +644,12 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 	if (xPiece >= 0.0f)
 	{
 		// m.vr_limb_corpse_dmg[xPiece] = m.vr_limb_corpse_dmg[xPiece] + wear;
-		qc::ArrayGet_vr_limb_corpse_dmg(xPiece);
-		t0 = F(OFS_RETURN);
-		t1 = QCPP_LOADF(m, (qc::ArrayGet_vr_limb_corpse_dmg(xPiece), I(OFS_RETURN)));
-		QSETF(m, QI(t0), 425905, t1 + wear);
+		qc::ArrayGet_vr_limb_corpse_dmg (xPiece);
+		t0 = F (OFS_RETURN);
+		t1 = QCPP_LOADF (m, (qc::ArrayGet_vr_limb_corpse_dmg (xPiece), I (OFS_RETURN)));
+		QSETF (m, QI (t0), 425905, t1 + wear);
 		// worn = m.vr_limb_corpse_dmg[xPiece];
-		worn = QCPP_LOADF(m, (qc::ArrayGet_vr_limb_corpse_dmg(xPiece), I(OFS_RETURN)));
+		worn = QCPP_LOADF (m, (qc::ArrayGet_vr_limb_corpse_dmg (xPiece), I (OFS_RETURN)));
 	}
 	// float dmg = xDamage;
 	dmg = xDamage;
@@ -624,8 +659,8 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 	if ((xPiece == 0.0f) && (worn >= hp))
 	{
 		// if(VR_Decap_Arm(m, xBy, xAt, vel, QVR_DECAP_BLUNT))
-		t0 = qc::VR_Decap_Arm(m, xBy, xAt, vel, G->AID_PLASMA_) != 0.0f;
-		if (QI(t0))
+		t0 = qc::VR_Decap_Arm (m, xBy, xAt, vel, G->AID_PLASMA_) != 0.0f;
+		if (QI (t0))
 		{
 			// vr_decap_chance = 1000; // (sure: past its health, whatever the pop chances)
 			G->vr_decap_chance = 1000.0f;
@@ -635,13 +670,13 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 			pops = qstr::its_head_pops.id ();
 		}
 		// dmg = max(dmg, m.health + 1);
-		dmg = qbi::max_(dmg, E(m)->health + 1.0f);
+		dmg = qbi::max_ (dmg, E (m)->health + 1.0f);
 		// else if(xPiece > 0 && worn >= hp && dmg >= m.health && VR_Limb_Arm(m, xBy, xAt, vel, QVR_DECAP_BLUNT, xPiece))
 	}
 	else
 	{
 		t1 = worn >= hp;
-		if ((((xPiece > 0.0f) && t1) && dmg >= E(m)->health) && qc::VR_Limb_Arm(m, xBy, xAt, vel, G->AID_PLASMA_, xPiece))
+		if ((((xPiece > 0.0f) && t1) && dmg >= E (m)->health) && qc::VR_Limb_Arm (m, xBy, xAt, vel, G->AID_PLASMA_, xPiece))
 		{
 			// vr_decap_chance = 1000;
 			G->vr_decap_chance = 1000.0f;
@@ -655,16 +690,16 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 	if (loud != 0.0f)
 	{
 		// dprint(sprintf("ragimpact: %s (health %g), %s: %.1f damage", m.classname, m.health, xWhat, dmg));
-		bi::dprint (bi::sprintf (qstr::ragimpact_s_health_g_s_1f, E(m)->classname.bits (), E(m)->health, xWhat, dmg));
+		bi::dprint (bi::sprintf (qstr::ragimpact_s_health_g_s_1f, E (m)->classname.bits (), E (m)->health, xWhat, dmg));
 		// dprint(sprintf(" to its %s (worn %.1f of %.1f)%s\n", piece, worn, hp, pops));
 		bi::dprint (bi::sprintf (qstr::to_its_s_worn_1f_of, piece, worn, hp, pops));
 	}
 	// VR_Hit_BeginAs(QVR_HITKIND_NONE, FALSE); // (no kind: the ragdoll's own strike)
-	qc::VR_Hit_BeginAs(G->cVR_OffHand, G->cVR_OffHand);
+	qc::VR_Hit_BeginAs (G->cVR_OffHand, G->cVR_OffHand);
 	// T_Damage(m, world, xBy, dmg);
-	qc::T_Damage(m, G->world, xBy, dmg);
+	qc::T_Damage (m, G->world, xBy, dmg);
 	// VR_Hit_End();
-	qc::VR_Hit_End();
+	qc::VR_Hit_End ();
 	// };
 }
 
@@ -673,19 +708,19 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RagSmash);
-	float t1 = F(77517); // (read before written on a path: the VM's slot)
+	float t1 = F (77517); // (read before written on a path: the VM's slot)
 	float t, vol, size, bleeds, ternary, t0, t2;
 	glm::vec3 n, v0, v1;
 	// if(!cvar_hget(cvarh_vr_ragsmash) || time < m.vr_rsmash_next || xSpeed < cvar_hget(cvarh_vr_ragsmash_min_speed))
-	t0 = !qbi::cvar_hget(G->cvarh_vr_ragsmash);
-	if (!QI(t0))
+	t0 = !qbi::cvar_hget (G->cvarh_vr_ragsmash);
+	if (!QI (t0))
 	{
-		t1 = G->time < E(m)->vr_rsmash_next;
+		t1 = G->time < E (m)->vr_rsmash_next;
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = xSpeed < qbi::cvar_hget(G->cvarh_vr_ragsmash_min_speed);
+		t1 = xSpeed < qbi::cvar_hget (G->cvarh_vr_ragsmash_min_speed);
 	}
 	if (t0 || t1)
 	{
@@ -693,16 +728,16 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 		return;
 	}
 	// m.vr_rsmash_next = time + max(0, cvar_hget(cvarh_vr_ragsmash_cooldown));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ragsmash_cooldown);
-	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-	m.set (&qfields::vr_rsmash_next, G->time + F(OFS_RETURN));
+	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_ragsmash_cooldown);
+	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
+	m.set (&qfields::vr_rsmash_next, G->time + F (OFS_RETURN));
 	// float t = min(1, max(0, xExcess / max(0.1, cvar_hget(cvarh_vr_ragsmash_full_speed))));
-	t0 = xExcess / qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_ragsmash_full_speed));
-	t = qbi::min_(1.0f, qbi::max_(0.0f, t0));
+	t0 = xExcess / qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ragsmash_full_speed));
+	t = qbi::min_ (1.0f, qbi::max_ (0.0f, t0));
 	// float vol = min(4, (0.25 + 0.75 * t) * max(0, cvar_hget(cvarh_vr_ragsmash_volume)));
 	t0 = 0.25f + (0.75f * t);
-	t0 = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_ragsmash_volume));
-	vol = qbi::min_(4.0f, t0);
+	t0 = t0 * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragsmash_volume));
+	vol = qbi::min_ (4.0f, t0);
 	// vr_rsmash_vol = vol;
 	G->vr_rsmash_vol = vol;
 	// vr_rsmash_t = t;
@@ -712,34 +747,34 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 	{
 		// sound_pitch(m, CHAN_AUTO, "zombie/z_hit.wav", vol, ATTN_NORM, 110 - 22 * t + crandom() * 4);
 		t0 = 110.0f - (22.0f * t);
-		t1 = qc::crandom() * 4.0f;
-		qc::sound_pitch(m, G->cVR_OffHand, qstr::zombie_z_hit_wav, vol, G->TRUE_, t0 + t1);
+		t1 = qc::crandom () * 4.0f;
+		qc::sound_pitch (m, G->cVR_OffHand, qstr::zombie_z_hit_wav, vol, G->TRUE_, t0 + t1);
 		// sound_pitch(m, CHAN_AUTO, "demon/dland2.wav", vol * 0.6, ATTN_NORM, 104 - 14 * t + crandom() * 3);
 		t0 = vol * 0.600000024f;
 		t1 = 104.0f - (14.0f * t);
-		t2 = qc::crandom() * 3.0f;
-		qc::sound_pitch(m, G->cVR_OffHand, qstr::demon_dland2_wav, t0, G->TRUE_, t1 + t2);
+		t2 = qc::crandom () * 3.0f;
+		qc::sound_pitch (m, G->cVR_OffHand, qstr::demon_dland2_wav, t0, G->TRUE_, t1 + t2);
 		// vr_rsmash_sounds = vr_rsmash_sounds + 1;
 		G->vr_rsmash_sounds = G->vr_rsmash_sounds + 1.0f;
 	}
 	// float size = rint((18 + 22 * t) * min(3, max(0, cvar_hget(cvarh_vr_ragsmash_decal_size))));
 	t0 = 18.0f + (22.0f * t);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ragsmash_decal_size);
-	size = qbi::rint(t0 * qbi::min_(3.0f, qbi::max_(0.0f, F(OFS_RETURN))));
+	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_ragsmash_decal_size);
+	size = qbi::rint (t0 * qbi::min_ (3.0f, qbi::max_ (0.0f, F (OFS_RETURN))));
 	// float bleeds = size >= 1 && VR_Gore_Bleeds(m);
 	t0 = size >= 1.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		F(OFS_RETURN) = qc::VR_Gore_Bleeds(m);
+		F (OFS_RETURN) = qc::VR_Gore_Bleeds (m);
 	}
-	bleeds = t0 && F(OFS_RETURN);
+	bleeds = t0 && F (OFS_RETURN);
 	// vector n = normalize(xInto);
-	n = qbi::normalize(xInto);
+	n = qbi::normalize (xInto);
 	// if(n == '0 0 0')
-	if (qveq(n, glm::vec3(0.0f, 0.0f, 0.0f)))
+	if (qveq (n, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		// n = '0 0 1';
-		n = glm::vec3(0.0f, 0.0f, 1.0f);
+		n = glm::vec3 (0.0f, 0.0f, 1.0f);
 	}
 	// if(bleeds)
 	if (bleeds != 0.0f)
@@ -747,8 +782,8 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 		// particle2(xAt + n * 4, n * -7, QVR_GORE_SMASH, min(999, size) + 1000 * rint(t * 10));
 		v0 = xAt + (n * 4.0f);
 		v1 = n * -7.0f;
-		t0 = qbi::min_(999.0f, size);
-		t1 = 1000.0f * qbi::rint(t * 10.0f);
+		t0 = qbi::min_ (999.0f, size);
+		t1 = 1000.0f * qbi::rint (t * 10.0f);
 		bi::particle2 (v0, v1, G->QVR_GORE_SMASH_, t0 + t1);
 		// vr_rsmash_bloods = vr_rsmash_bloods + 1;
 		G->vr_rsmash_bloods = G->vr_rsmash_bloods + 1.0f;
@@ -758,9 +793,9 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 	// if(vr_rimp_test || cvar_hget(cvarh_vr_knockdown_debug))
 	if (!(G->vr_rimp_test != 0.0f))
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_knockdown_debug);
+		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_knockdown_debug);
 	}
-	if (G->vr_rimp_test || F(OFS_RETURN))
+	if (G->vr_rimp_test || F (OFS_RETURN))
 	{
 		// xAt, n, xSpeed, xExcess, vol, bleeds ? size : 0));
 		if (bleeds != 0.0f)
@@ -771,7 +806,8 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 		{
 			ternary = 0.0f;
 		}
-		bi::dprint (bi::sprintf (qstr::ragsmash_s_at_v_out_v, E(m)->classname.bits (), xAt, n, xSpeed, xExcess, vol, ternary));
+		bi::dprint (
+		    bi::sprintf (qstr::ragsmash_s_at_v_out_v, E (m)->classname.bits (), xAt, n, xSpeed, xExcess, vol, ternary));
 	}
 	// };
 }
@@ -781,23 +817,23 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RagImpact_Hit);
-	float t1 = F(86398); // (read before written on a path: the VM's slot)
+	float t1 = F (86398); // (read before written on a path: the VM's slot)
 	float piece, slot, least, ternary, dmg, dent, t0;
 	int by, ternary_77517, ternary_77518, ternary_77519;
 	// VR_AG_FallTouch(m, xSpeed, xInto); // (an armed humanoid's body met the level: its impact rule, whatever the damage)
-	qc::VR_AG_FallTouch(m, xSpeed, xInto);
+	qc::VR_AG_FallTouch (m, xSpeed, xInto);
 	// if(cvar_hget(cvarh_vr_ragimpact))
-	t0 = qbi::cvar_hget(G->cvarh_vr_ragimpact) != 0.0f;
-	if (QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_vr_ragimpact) != 0.0f;
+	if (QI (t0))
 	{
 		// VR_WP_Impact(m, xAt, xSpeed); // (a worn backpack torn off by a hard landing: vr_wornpack.qc)
-		qc::VR_WP_Impact(m, xAt, xSpeed);
+		qc::VR_WP_Impact (m, xAt, xSpeed);
 	}
 	// if(!cvar_hget(cvarh_vr_ragimpact) || !(m.flags & FL_MONSTER) || m.vr_gib || !isragdoll(m))
-	t0 = !qbi::cvar_hget(G->cvarh_vr_ragimpact) || !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
-	t1 = E(m)->vr_gib;
+	t0 = !qbi::cvar_hget (G->cvarh_vr_ragimpact) || !(float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+	t1 = E (m)->vr_gib;
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		t1 = !bi::isragdoll (m);
 	}
@@ -807,12 +843,12 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 		return;
 	}
 	// entity by = VR_RagImpact_By(m);
-	by = qc::VR_RagImpact_By(m).ofs ();
+	by = qc::VR_RagImpact_By (m).ofs ();
 	// if(by == world || (m.health > 0 && (m.vr_knockdown != 1 || !m.takedamage)))
 	t0 = by == G->world.ofs ();
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = E(m)->health > 0.0f && (E(m)->vr_knockdown != 1.0f || !E(m)->takedamage);
+		t1 = E (m)->health > 0.0f && (E (m)->vr_knockdown != 1.0f || !E (m)->takedamage);
 	}
 	if (t0 || t1)
 	{
@@ -822,48 +858,48 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 	// vr_rsmash_strikes = vr_rsmash_strikes + 1;
 	G->vr_rsmash_strikes = G->vr_rsmash_strikes + 1.0f;
 	// vr_rsmash_fastest = max(vr_rsmash_fastest, xSpeed);
-	G->vr_rsmash_fastest = qbi::max_(G->vr_rsmash_fastest, xSpeed);
+	G->vr_rsmash_fastest = qbi::max_ (G->vr_rsmash_fastest, xSpeed);
 	// float piece = VR_RagImpact_Piece(m, xAt);
-	piece = qc::VR_RagImpact_Piece(m, xAt);
+	piece = qc::VR_RagImpact_Piece (m, xAt);
 	// float slot = piece + 1; // (the torso 0, the head 1, a limb its joint + 1)
 	slot = piece + 1.0f;
 	// float least = xHeld ? max(0.25, cvar_hget(cvarh_vr_ragimpact_held_speed)) :
 	if (xHeld != 0.0f)
 	{
-		t0 = qbi::max_(0.25f, qbi::cvar_hget(G->cvarh_vr_ragimpact_held_speed));
+		t0 = qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_ragimpact_held_speed));
 		ternary = t0;
 		// max(0.5, cvar_hget(cvarh_vr_ragimpact_min_speed));
 	}
 	else
 	{
-		ternary = qbi::max_(0.5f, qbi::cvar_hget(G->cvarh_vr_ragimpact_min_speed));
+		ternary = qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_ragimpact_min_speed));
 	}
 	least = ternary;
 	// float dmg = VR_RagImpact_Scale(VR_RagImpact_Amount(xMass, xSpeed - least) * max(0, cvar_hget(cvarh_vr_ragimpact_mult)),
-	t0 = qc::VR_RagImpact_Amount(xMass, xSpeed - least);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ragimpact_mult);
+	t0 = qc::VR_RagImpact_Amount (xMass, xSpeed - least);
+	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_ragimpact_mult);
 	// piece);
-	dmg = qc::VR_RagImpact_Scale(t0 * qbi::max_(0.0f, F(OFS_RETURN)), piece);
+	dmg = qc::VR_RagImpact_Scale (t0 * qbi::max_ (0.0f, F (OFS_RETURN)), piece);
 	// vr_rimp_last = dmg;
 	G->vr_rimp_last = dmg;
 	// if(dmg >= 0.5)
 	if (dmg >= 0.5f)
 	{
 		// VR_RagSmash(m, xAt, xSpeed, xSpeed - least, xInto); // (its sound and blood: the body's own cooldown, not the piece's gap)
-		qc::VR_RagSmash(m, xAt, xSpeed, xSpeed - least, xInto);
+		qc::VR_RagSmash (m, xAt, xSpeed, xSpeed - least, xInto);
 	}
 	// if(time < m.vr_rimp_next[slot] || dmg < 0.5)
-	t0 = QCPP_LOADF(m, (qc::ArrayGet_vr_rimp_next(slot), I(OFS_RETURN)));
+	t0 = QCPP_LOADF (m, (qc::ArrayGet_vr_rimp_next (slot), I (OFS_RETURN)));
 	if ((G->time < t0) || (dmg < 0.5f))
 	{
 		// return;
 		return;
 	}
 	// m.vr_rimp_next[slot] = time + VR_RIMP_GAP;
-	qc::ArrayGet_vr_rimp_next(slot);
-	QSETF(m, I(OFS_RETURN), 426235, G->time + G->VR_PARRY_ROCK_);
+	qc::ArrayGet_vr_rimp_next (slot);
+	QSETF (m, I (OFS_RETURN), 426235, G->time + G->VR_PARRY_ROCK_);
 	// float dent = cvar_hget(cvarh_vr_ragimpact_dent);
-	dent = qbi::cvar_hget(G->cvarh_vr_ragimpact_dent);
+	dent = qbi::cvar_hget (G->cvarh_vr_ragimpact_dent);
 	// if(dent > 0 && dmg >= dent)
 	if ((dent > 0.0f) && (dmg >= dent))
 	{
@@ -872,9 +908,9 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 		// if(vr_rimp_test || cvar_hget(cvarh_vr_knockdown_debug))
 		if (!(G->vr_rimp_test != 0.0f))
 		{
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_knockdown_debug);
+			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_knockdown_debug);
 		}
-		if (G->vr_rimp_test || F(OFS_RETURN))
+		if (G->vr_rimp_test || F (OFS_RETURN))
 		{
 			// piece == 0 ? "head" : (piece > 0 ? "limb" : "torso"), dmg, xInto));
 			if (piece == 0.0f)
@@ -893,10 +929,11 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 				}
 				ternary_77517 = ternary_77518;
 			}
-			bi::dprint (bi::sprintf (qstr::ragimpact_s_dented_at_its_s, E(m)->classname.bits (), ternary_77517, dmg, xInto));
+			bi::dprint (
+			    bi::sprintf (qstr::ragimpact_s_dented_at_its_s, E (m)->classname.bits (), ternary_77517, dmg, xInto));
 		}
 		// VR_Wound_Slam(m, xAt, xInto, dmg, xHeld);
-		qc::VR_Wound_Slam(m, xAt, xInto, dmg, xHeld);
+		qc::VR_Wound_Slam (m, xAt, xInto, dmg, xHeld);
 	}
 	// xHeld ? " held" : "", xMass));
 	if (xHeld != 0.0f)
@@ -908,7 +945,7 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 		ternary_77519 = qstr::empty.id ();
 	}
 	bi::sprintf (qstr::struck_at_1f_m_s_1f, xSpeed, xRaw, ternary_77519, xMass);
-	qc::VR_RagImpact_Deal(m, Ent (by), xAt, piece, dmg, -1.0f, game::Str (QI(F(OFS_RETURN))));
+	qc::VR_RagImpact_Deal (m, Ent (by), xAt, piece, dmg, -1.0f, game::Str (QI (F (OFS_RETURN))));
 	// };
 }
 
@@ -922,11 +959,11 @@ glm::vec3 VR_RagImpact_StandingAt (Ent m, glm::vec3 xFeet)
 	// vector top = xFeet;
 	top = xFeet;
 	// top_x = min(m.absmax_x, max(m.absmin_x, top_x));
-	top.x = qbi::min_(E(m)->absmax.x, qbi::max_(E(m)->absmin.x, top.x));
+	top.x = qbi::min_ (E (m)->absmax.x, qbi::max_ (E (m)->absmin.x, top.x));
 	// top_y = min(m.absmax_y, max(m.absmin_y, top_y));
-	top.y = qbi::min_(E(m)->absmax.y, qbi::max_(E(m)->absmin.y, top.y));
+	top.y = qbi::min_ (E (m)->absmax.y, qbi::max_ (E (m)->absmin.y, top.y));
 	// top_z = m.absmax_z;
-	top.z = E(m)->absmax.z;
+	top.z = E (m)->absmax.z;
 	// vector at = top;
 	at = top;
 	// for(float k = 0; k < 2; k++)
@@ -934,7 +971,8 @@ glm::vec3 VR_RagImpact_StandingAt (Ent m, glm::vec3 xFeet)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(k < 2.0f)) break;
+		if (!(k < 2.0f))
+			break;
 		// vector from = k == 0 ? top : (top + m.origin) * 0.5;
 		if (k == 0.0f)
 		{
@@ -942,18 +980,22 @@ glm::vec3 VR_RagImpact_StandingAt (Ent m, glm::vec3 xFeet)
 		}
 		else
 		{
-			ternary = (top + E(m)->origin) * 0.5f;
+			ternary = (top + E (m)->origin) * 0.5f;
 		}
 		from = ternary;
 		// from_z = m.absmax_z + 8;
-		from.z = E(m)->absmax.z + 8.0f;
+		from.z = E (m)->absmax.z + 8.0f;
 		// float f = hitmodel_segment(m, from, from - '0 0 1' * (m.size_z * 0.6 + 8), 2, HITCLASS_MELEE);
-		f = bi::hitmodel_segment (m, from, from - (glm::vec3(0.0f, 0.0f, 1.0f) * ((E(m)->size.z * 0.600000024f) + 8.0f)), 2.0f, G->VR_ATT_DAGGER_);
+		f = bi::hitmodel_segment (m,
+		                          from,
+		                          from - (glm::vec3 (0.0f, 0.0f, 1.0f) * ((E (m)->size.z * 0.600000024f) + 8.0f)),
+		                          2.0f,
+		                          G->VR_ATT_DAGGER_);
 		// if(f >= 0)
 		if (f >= 0.0f)
 		{
 			// at = from - '0 0 1' * (m.size_z * 0.6 + 8) * f;
-			at = from - ((glm::vec3(0.0f, 0.0f, 1.0f) * ((E(m)->size.z * 0.600000024f) + 8.0f)) * f);
+			at = from - ((glm::vec3 (0.0f, 0.0f, 1.0f) * ((E (m)->size.z * 0.600000024f) + 8.0f)) * f);
 			// break;
 			break;
 		}
@@ -963,12 +1005,12 @@ glm::vec3 VR_RagImpact_StandingAt (Ent m, glm::vec3 xFeet)
 	// vr_rimp_piece = -1;
 	G->vr_rimp_piece = -1.0f;
 	// if(VR_Decap_Allowed(m) && VR_Decap_OnHead(m, at, '0 0 -1'))
-	t0 = qc::VR_Decap_Allowed(m);
+	t0 = qc::VR_Decap_Allowed (m);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Decap_OnHead(m, at, glm::vec3(0.0f, 0.0f, -1.0f));
+		F (OFS_RETURN) = qc::VR_Decap_OnHead (m, at, glm::vec3 (0.0f, 0.0f, -1.0f));
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && F (OFS_RETURN))
 	{
 		// vr_rimp_piece = 0;
 		G->vr_rimp_piece = 0.0f;
@@ -976,11 +1018,11 @@ glm::vec3 VR_RagImpact_StandingAt (Ent m, glm::vec3 xFeet)
 		return at;
 	}
 	// else if(VR_Limb_Allowed(m))
-	t0 = qc::VR_Limb_Allowed(m) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_Limb_Allowed (m) != 0.0f;
+	if (QI (t0))
 	{
 		// float bone = VR_Limb_At(m, at);
-		bone = qc::VR_Limb_At(m, at);
+		bone = qc::VR_Limb_At (m, at);
 		// vr_rimp_piece = (bone > 0 && bone < VR_LIMB_JOINTS) ? bone : -1;
 		if ((bone > 0.0f) && (bone < 24.0f))
 		{
@@ -1013,30 +1055,32 @@ float VR_RagImpact_Underfoot (Ent m, glm::vec3 xFeet)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < 9.0f)) break;
+		if (!(i < 9.0f))
+			break;
 		// float row = floor(i / 3);
-		row = qbi::floor(i / 3.0f);
+		row = qbi::floor (i / 3.0f);
 		// vector off = '1 0 0' * (row - 1) * VR_RIMP_FOOT + '0 1 0' * (i - row * 3 - 1) * VR_RIMP_FOOT;
-		v0 = (glm::vec3(1.0f, 0.0f, 0.0f) * (row - 1.0f)) * G->QVR_HS_RIGHT_HIP_HOLSTER_;
-		off = v0 + ((glm::vec3(0.0f, 1.0f, 0.0f) * ((i - (row * 3.0f)) - 1.0f)) * G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		v0 = (glm::vec3 (1.0f, 0.0f, 0.0f) * (row - 1.0f)) * G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		off = v0 + ((glm::vec3 (0.0f, 1.0f, 0.0f) * ((i - (row * 3.0f)) - 1.0f)) * G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// for(float z = -VR_RIMP_FOOT_LOW; z <= VR_RIMP_FOOT_HIGH; z = z + 8)
 		z = -6.0f;
 		for (;;)
 		{
 			frame.loop ();
-			if (!(z <= G->IID_CELLS_)) break;
+			if (!(z <= G->IID_CELLS_))
+				break;
 			// vector at = xFeet + off + '0 0 1' * z;
-			at = (xFeet + off) + (glm::vec3(0.0f, 0.0f, 1.0f) * z);
+			at = (xFeet + off) + (glm::vec3 (0.0f, 0.0f, 1.0f) * z);
 			// if(ragdollbone(m, at, 2) < 0)
 			t0 = bi::ragdollbone (m, at, 2.0f) < 0.0f;
-			if (QI(t0))
+			if (QI (t0))
 			{
 				// continue;
 				// float piece = VR_RagImpact_Piece(m, at);
 			}
 			else
 			{
-				piece = qc::VR_RagImpact_Piece(m, at);
+				piece = qc::VR_RagImpact_Piece (m, at);
 				// float r = ((piece == 0) ? 0 : ((piece > 0) ? 100 : 200)) + vlen(off) + z * 0.1;
 				if (piece == 0.0f)
 				{
@@ -1054,7 +1098,7 @@ float VR_RagImpact_Underfoot (Ent m, glm::vec3 xFeet)
 					}
 					ternary = ternary_77517;
 				}
-				t0 = ternary + qbi::vlen(off);
+				t0 = ternary + qbi::vlen (off);
 				r = t0 + (z * 0.100000001f);
 				// if(r < rank)
 				if (r < rank)
@@ -1081,13 +1125,13 @@ float VR_RagImpact_Underfoot (Ent m, glm::vec3 xFeet)
 		{
 			// sprintf("piece %g at %v", vr_rimp_piece, vr_rimp_at) : "nothing touched"));
 			t0 = bi::sprintf (qstr::piece_g_at_v, G->vr_rimp_piece, G->vr_rimp_at).bits ();
-			ternary_77518 = QI(t0);
+			ternary_77518 = QI (t0);
 		}
 		else
 		{
 			ternary_77518 = qstr::nothing_touched.id ();
 		}
-		bi::dprint (bi::sprintf (qstr::ragimpact_crush_s_under_your_feet, E(m)->classname.bits (), xFeet, ternary_77518));
+		bi::dprint (bi::sprintf (qstr::ragimpact_crush_s_under_your_feet, E (m)->classname.bits (), xFeet, ternary_77518));
 	}
 	// return rank;
 	return rank;
@@ -1098,77 +1142,81 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RagImpact_Stomp);
-	float t1 = F(77511); // (read before written on a path: the VM's slot)
+	float t1 = F (77511); // (read before written on a path: the VM's slot)
 	float need, heavy, mass, loud, bounce, t0;
 	glm::vec3 dir;
 	// if(!cvar_hget(cvarh_vr_ragimpact_stomp) || !cvar_hget(cvarh_vr_knockdown) || m.health <= 0 || m.vr_knockdown ||
-	t0 = !qbi::cvar_hget(G->cvarh_vr_ragimpact_stomp);
-	if (!QI(t0))
+	t0 = !qbi::cvar_hget (G->cvarh_vr_ragimpact_stomp);
+	if (!QI (t0))
 	{
-		t1 = !qbi::cvar_hget(G->cvarh_vr_knockdown);
+		t1 = !qbi::cvar_hget (G->cvarh_vr_knockdown);
 	}
-	t0 = (t0 || t1) || E(m)->health <= 0.0f;
-	t1 = E(m)->vr_knockdown;
+	t0 = (t0 || t1) || E (m)->health <= 0.0f;
+	t1 = E (m)->vr_knockdown;
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		// isragdoll(m) || !m.vr_kd_chance_h || (m.flags & (FL_FLY | FL_SWIM)) || !(m.flags & FL_MONSTER) || !canragdoll(m) ||
 		bi::isragdoll (m);
 	}
-	t0 = t0 || F(OFS_RETURN);
-	if (!QI(t0))
+	t0 = t0 || F (OFS_RETURN);
+	if (!QI (t0))
 	{
-		t1 = !E(m)->vr_kd_chance_h;
+		t1 = !E (m)->vr_kd_chance_h;
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = (float)((int)E(m)->flags & (int)3.0f);
+		t1 = (float)((int)E (m)->flags & (int)3.0f);
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (m)->flags & (int)G->FL_MONSTER_);
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		t1 = !bi::canragdoll (m);
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		// (VR_IsDummy(m) && cvar_hget(cvarh_vr_dummy_anchored)))
-		t1 = qc::VR_IsDummy(m);
+		t1 = qc::VR_IsDummy (m);
 		if (t1 != 0.0f)
 		{
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dummy_anchored);
+			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_dummy_anchored);
 		}
-		t1 = t1 && F(OFS_RETURN);
+		t1 = t1 && F (OFS_RETURN);
 	}
 	if (t0 || t1)
 	{
 		// if(vr_rimp_test || cvar_hget(cvarh_vr_knockdown_debug))
 		if (!(G->vr_rimp_test != 0.0f))
 		{
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_knockdown_debug);
+			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_knockdown_debug);
 		}
-		if (G->vr_rimp_test || F(OFS_RETURN))
+		if (G->vr_rimp_test || F (OFS_RETURN))
 		{
 			// m.classname, m.vr_knockdown, isragdoll(m), canragdoll(m)));
 			t0 = bi::isragdoll (m);
 			bi::canragdoll (m);
-			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_cannot_be_knocked, E(m)->classname.bits (), E(m)->vr_knockdown, t0, F(OFS_RETURN)));
+			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_cannot_be_knocked,
+			                         E (m)->classname.bits (),
+			                         E (m)->vr_knockdown,
+			                         t0,
+			                         F (OFS_RETURN)));
 		}
 		// return FALSE;
 		return 0.0f;
 	}
 	// float need = cvar_hget(cvarh_vr_ragimpact_stomp_speed);
-	need = qbi::cvar_hget(G->cvarh_vr_ragimpact_stomp_speed);
+	need = qbi::cvar_hget (G->cvarh_vr_ragimpact_stomp_speed);
 	// float heavy = cvar_hget(cvarh_vr_ragimpact_stomp_heavy);
-	heavy = qbi::cvar_hget(G->cvarh_vr_ragimpact_stomp_heavy);
+	heavy = qbi::cvar_hget (G->cvarh_vr_ragimpact_stomp_heavy);
 	// float mass = VR_Grapple_MonsterMass(m);
-	mass = qc::VR_Grapple_MonsterMass(m);
+	mass = qc::VR_Grapple_MonsterMass (m);
 	// if(heavy > 0 && mass > heavy)
 	t1 = mass > heavy;
 	if ((heavy > 0.0f) && t1)
@@ -1179,9 +1227,9 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 	// float loud = vr_rimp_test || cvar_hget(cvarh_vr_knockdown_debug);
 	if (!(G->vr_rimp_test != 0.0f))
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_knockdown_debug);
+		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_knockdown_debug);
 	}
-	loud = G->vr_rimp_test || F(OFS_RETURN);
+	loud = G->vr_rimp_test || F (OFS_RETURN);
 	// if(xSpeed < need)
 	if (xSpeed < need)
 	{
@@ -1189,54 +1237,54 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 		if (loud != 0.0f)
 		{
 			// xSpeed, need));
-			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_0f_kg_stands, E(m)->classname.bits (), mass, xSpeed, need));
+			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_0f_kg_stands, E (m)->classname.bits (), mass, xSpeed, need));
 		}
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(!VR_KD_SureRoll(m)) // (a tough monster group's: by its Knockdown Chance)
-	t0 = qc::VR_KD_SureRoll(m);
-	if (!QI(t0))
+	t0 = qc::VR_KD_SureRoll (m);
+	if (!QI (t0))
 	{
 		// if(loud)
 		if (loud != 0.0f)
 		{
 			// dprint(sprintf("ragimpact stomp: %s stands: its group's Knockdown Chance %.2f\n", m.classname, VR_KD_Scale(m)));
-			F(OFS_RETURN) = qc::VR_KD_Scale(m);
-			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_stands_its_group, E(m)->classname.bits (), F(OFS_RETURN)));
+			F (OFS_RETURN) = qc::VR_KD_Scale (m);
+			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_stands_its_group, E (m)->classname.bits (), F (OFS_RETURN)));
 		}
 		// return FALSE;
 		return 0.0f;
 	}
 	// vector dir = p.velocity;
-	dir = E(p)->velocity;
+	dir = E (p)->velocity;
 	// dir_z = 0;
 	dir.z = 0.0f;
 	// if(vlen(dir) < 50)
-	t0 = qbi::vlen(dir) < 50.0f;
-	if (QI(t0))
+	t0 = qbi::vlen (dir) < 50.0f;
+	if (QI (t0))
 	{
 		// dir = m.origin - p.origin;
-		dir = E(m)->origin - E(p)->origin;
+		dir = E (m)->origin - E (p)->origin;
 		// dir_z = 0;
 		dir.z = 0.0f;
 	}
 	// if(vlen(dir) < 1)
-	t0 = qbi::vlen(dir) < 1.0f;
-	if (QI(t0))
+	t0 = qbi::vlen (dir) < 1.0f;
+	if (QI (t0))
 	{
 		// makevectors(m.angles);
-		bi::makevectors (E(m)->angles);
+		bi::makevectors (E (m)->angles);
 		// dir = '0 0 0' - v_forward; // (straight down on it: over backwards)
-		dir = glm::vec3(0.0f, 0.0f, 0.0f) - G->v_forward;
+		dir = glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_forward;
 	}
 	// dir = normalize(dir);
-	dir = qbi::normalize(dir);
+	dir = qbi::normalize (dir);
 	// if(!VR_Knockdown_MakeRoom(m) || !VR_Knockdown_Start(m))
-	t0 = !qc::VR_Knockdown_MakeRoom(m);
-	if (!QI(t0))
+	t0 = !qc::VR_Knockdown_MakeRoom (m);
+	if (!QI (t0))
 	{
-		t1 = !qc::VR_Knockdown_Start(m);
+		t1 = !qc::VR_Knockdown_Start (m);
 	}
 	if (t0 || t1)
 	{
@@ -1244,7 +1292,7 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 		if (loud != 0.0f)
 		{
 			// dprint(sprintf("ragimpact stomp: %s: no ragdoll (no room)\n", m.classname));
-			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_no_ragdoll_no, E(m)->classname.bits ()));
+			bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_no_ragdoll_no, E (m)->classname.bits ()));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -1252,22 +1300,28 @@ float VR_RagImpact_Stomp (Ent m, Ent p, float xSpeed)
 	// ragdollshovetopple(m, dir, 1, FALSE, 24);
 	bi::ragdollshovetopple (m, dir, 1.0f, G->cVR_OffHand, 24.0f);
 	// float bounce = max(0, cvar_hget(cvarh_vr_ragimpact_stomp_bounce));
-	bounce = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_ragimpact_stomp_bounce));
+	bounce = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_stomp_bounce));
 	// if(bounce > 0)
 	if (bounce > 0.0f)
 	{
 		// p.velocity_z = max(p.velocity_z, bounce);
-		F(OFS_RETURN) = qbi::max_(E(p)->velocity.z, bounce);
-		QSETF(p, fld::velocity_z, 426628, F(OFS_RETURN));
+		F (OFS_RETURN) = qbi::max_ (E (p)->velocity.z, bounce);
+		QSETF (p, fld::velocity_z, 426628, F (OFS_RETURN));
 		// p.flags = p.flags - (p.flags & FL_ONGROUND);
-		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->FL_ONGROUND_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->FL_ONGROUND_);
 		p.set (&qfields::flags, t0);
 	}
 	// if(loud)
 	if (loud != 0.0f)
 	{
 		// "at %.0f u/s\n", m.classname, mass, m.health, xSpeed, need, p.velocity_z));
-		bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_0f_kg_knocked, E(m)->classname.bits (), mass, E(m)->health, xSpeed, need, E(p)->velocity.z));
+		bi::dprint (bi::sprintf (qstr::ragimpact_stomp_s_0f_kg_knocked,
+		                         E (m)->classname.bits (),
+		                         mass,
+		                         E (m)->health,
+		                         xSpeed,
+		                         need,
+		                         E (p)->velocity.z));
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -1281,8 +1335,8 @@ void VR_RagImpact_CrushPush (Ent m, Ent p, glm::vec3 xAt, float xSpeed)
 	float v, mass, flung, b, d, f, t0;
 	glm::vec3 mid, out, at, away, v0;
 	// float v = min(VR_RIMP_PUSH_MOST, xSpeed * max(0, cvar_hget(cvarh_vr_ragimpact_crush_push)));
-	t0 = xSpeed * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_ragimpact_crush_push));
-	v = qbi::min_(G->VR_BUZZ_FLING_, t0);
+	t0 = xSpeed * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_push));
+	v = qbi::min_ (G->VR_BUZZ_FLING_, t0);
 	// if(v < 1 || !isragdoll(m))
 	if (v < 1.0f || !bi::isragdoll (m))
 	{
@@ -1290,37 +1344,37 @@ void VR_RagImpact_CrushPush (Ent m, Ent p, glm::vec3 xAt, float xSpeed)
 		return;
 	}
 	// vector mid = (m.absmin + m.absmax) * 0.5;
-	mid = (E(m)->absmin + E(m)->absmax) * 0.5f;
+	mid = (E (m)->absmin + E (m)->absmax) * 0.5f;
 	// vector out = xAt - mid;
 	out = xAt - mid;
 	// out_z = 0;
 	out.z = 0.0f;
 	// if(vlen(out) < 4)
-	t0 = qbi::vlen(out) < 4.0f;
-	if (QI(t0))
+	t0 = qbi::vlen (out) < 4.0f;
+	if (QI (t0))
 	{
 		// out = p.velocity;
-		out = E(p)->velocity;
+		out = E (p)->velocity;
 		// out_z = 0;
 		out.z = 0.0f;
 	}
 	// if(vlen(out) < 1)
-	t0 = qbi::vlen(out) < 1.0f;
-	if (QI(t0))
+	t0 = qbi::vlen (out) < 1.0f;
+	if (QI (t0))
 	{
 		// makevectors(p.angles);
-		bi::makevectors (E(p)->angles);
+		bi::makevectors (E (p)->angles);
 		// out = v_forward;
 		out = G->v_forward;
 		// out_z = 0;
 		out.z = 0.0f;
 	}
 	// out = normalize(out);
-	out = qbi::normalize(out);
+	out = qbi::normalize (out);
 	// float mass = max(1, cvar_hget(cvarh_vr_ragimpact_crush_mass));
-	mass = qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_ragimpact_crush_mass));
+	mass = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_mass));
 	// physicspush(m, xAt, normalize(out - '0 0 0.5') * v, mass);
-	v0 = qbi::normalize(out - glm::vec3(0.0f, 0.0f, 0.5f)) * v;
+	v0 = qbi::normalize (out - glm::vec3 (0.0f, 0.0f, 0.5f)) * v;
 	bi::physicspush (m, xAt, v0, mass);
 	// float flung = 0;
 	flung = 0.0f;
@@ -1329,17 +1383,18 @@ void VR_RagImpact_CrushPush (Ent m, Ent p, glm::vec3 xAt, float xSpeed)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(b < 24.0f)) break;
+		if (!(b < 24.0f))
+			break;
 		// vector at = ragdollpoint(m, b, '0 0 0', 1);
-		at = bi::ragdollpoint (m, b, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
+		at = bi::ragdollpoint (m, b, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 		// vector away = at - xAt;
 		away = at - xAt;
 		// away_z = 0;
 		away.z = 0.0f;
 		// float d = vlen(away);
-		d = qbi::vlen(away);
+		d = qbi::vlen (away);
 		// if(at == '0 0 0' || d < VR_RIMP_PUSH_NEAR || d > VR_RIMP_PUSH_FAR)
-		t0 = qveq(at, glm::vec3(0.0f, 0.0f, 0.0f)) || (d < G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		t0 = qveq (at, glm::vec3 (0.0f, 0.0f, 0.0f)) || (d < G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		if (t0 || (d > G->AR_NAV_NEAR_))
 		{
 			// continue;
@@ -1349,8 +1404,8 @@ void VR_RagImpact_CrushPush (Ent m, Ent p, glm::vec3 xAt, float xSpeed)
 		{
 			f = 1.0f - ((d - G->QVR_HS_RIGHT_HIP_HOLSTER_) / 50.0f);
 			// physicspush(m, at, normalize(normalize(away) * 0.6 + '0 0 1') * v * VR_RIMP_PUSH_BODY * f, mass);
-			v0 = qbi::normalize(away) * 0.600000024f;
-			v0 = qbi::normalize(v0 + glm::vec3(0.0f, 0.0f, 1.0f)) * v;
+			v0 = qbi::normalize (away) * 0.600000024f;
+			v0 = qbi::normalize (v0 + glm::vec3 (0.0f, 0.0f, 1.0f)) * v;
 			bi::physicspush (m, at, (v0 * G->VR_MELEE_POMMEL_SWORD_) * f, mass);
 			// flung = flung + 1;
 			flung = flung + 1.0f;
@@ -1361,12 +1416,13 @@ void VR_RagImpact_CrushPush (Ent m, Ent p, glm::vec3 xAt, float xSpeed)
 	// if(vr_rimp_test || cvar_hget(cvarh_vr_knockdown_debug))
 	if (!(G->vr_rimp_test != 0.0f))
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_knockdown_debug);
+		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_knockdown_debug);
 	}
-	if (G->vr_rimp_test || F(OFS_RETURN))
+	if (G->vr_rimp_test || F (OFS_RETURN))
 	{
 		// "up to %.0f u/s\n", m.classname, xAt, v, flung, v * VR_RIMP_PUSH_BODY));
-		bi::dprint (bi::sprintf (qstr::ragimpact_crush_push_s_s_part, E(m)->classname.bits (), xAt, v, flung, v * G->VR_MELEE_POMMEL_SWORD_));
+		bi::dprint (
+		    bi::sprintf (qstr::ragimpact_crush_push_s_s_part, E (m)->classname.bits (), xAt, v, flung, v * G->VR_MELEE_POMMEL_SWORD_));
 	}
 	// };
 }
@@ -1382,34 +1438,34 @@ void VR_RagImpact_CrushSound (Ent m, float xPopped, float xSpeed, float xDamage,
 	if (xPopped != 0.0f)
 	{
 		// vol = min(1, max(0.7, max(xDamage / 40, xShare)));
-		F(OFS_RETURN) = qbi::max_(xDamage / 40.0f, xShare);
-		vol = qbi::min_(1.0f, qbi::max_(0.699999988f, F(OFS_RETURN)));
+		F (OFS_RETURN) = qbi::max_ (xDamage / 40.0f, xShare);
+		vol = qbi::min_ (1.0f, qbi::max_ (0.699999988f, F (OFS_RETURN)));
 		// sound(m, CHAN_AUTO, "player/udeath.wav", vol, ATTN_NORM);
-		qc::sound(m, G->cVR_OffHand, qstr::player_udeath_wav, vol, G->TRUE_);
+		qc::sound (m, G->cVR_OffHand, qstr::player_udeath_wav, vol, G->TRUE_);
 		// else
 		// float least = cvar_hget(cvarh_vr_ragimpact_crush_speed);
 	}
 	else
 	{
-		least = qbi::cvar_hget(G->cvarh_vr_ragimpact_crush_speed);
+		least = qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_speed);
 		// float t = min(1, max(0, (xSpeed - least) / max(1, cvar_hget(cvarh_vr_ragimpact_crush_pop) - least)));
 		t0 = xSpeed - least;
-		t1 = qbi::cvar_hget(G->cvarh_vr_ragimpact_crush_pop) - least;
-		t0 = t0 / qbi::max_(1.0f, t1);
-		t = qbi::min_(1.0f, qbi::max_(0.0f, t0));
+		t1 = qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_pop) - least;
+		t0 = t0 / qbi::max_ (1.0f, t1);
+		t = qbi::min_ (1.0f, qbi::max_ (0.0f, t0));
 		// vol = 0.45 + 0.4 * t;
 		vol = 0.449999988f + (0.400000006f * t);
 		// VR_SoundVaried(m, CHAN_AUTO, "fisthit.wav", vol, ATTN_NORM);
-		qc::VR_SoundVaried(m, G->cVR_OffHand, qstr::fisthit_wav, vol, G->TRUE_);
+		qc::VR_SoundVaried (m, G->cVR_OffHand, qstr::fisthit_wav, vol, G->TRUE_);
 		// sound(m, CHAN_AUTO, "demon/dland2.wav", vol * 0.6, ATTN_NORM);
-		qc::sound(m, G->cVR_OffHand, qstr::demon_dland2_wav, vol * 0.600000024f, G->TRUE_);
+		qc::sound (m, G->cVR_OffHand, qstr::demon_dland2_wav, vol * 0.600000024f, G->TRUE_);
 		// if(vr_rimp_test || cvar_hget(cvarh_vr_knockdown_debug))
 	}
 	if (!(G->vr_rimp_test != 0.0f))
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_knockdown_debug);
+		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_knockdown_debug);
 	}
-	if (G->vr_rimp_test || F(OFS_RETURN))
+	if (G->vr_rimp_test || F (OFS_RETURN))
 	{
 		// dprint(sprintf("ragimpact crush sound: %s, volume %.2f\n", xPopped ? "gib (something popped)" : "thud (nothing popped)",
 		if (xPopped != 0.0f)
@@ -1431,22 +1487,23 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RagImpact_Crush);
-	float t3 = F(86414); // (read before written on a path: the VM's slot)
-	float k, least, crush, stomp, standingCrush, standing, bestDist, bestPiece, rank, m2u, speed, upright, bigKg, big, dmg, share, most, ternary, per, pop, t, ternary_77534, ternary_77535, hit, came, t0, t1;
+	float t3 = F (86414); // (read before written on a path: the VM's slot)
+	float k, least, crush, stomp, standingCrush, standing, bestDist, bestPiece, rank, m2u, speed, upright, bigKg, big,
+	    dmg, share, most, ternary, per, pop, t, ternary_77534, ternary_77535, hit, came, t0, t1;
 	int best, m, ternary_77538, ternary_77539, ternary_77540;
 	glm::vec3 feet, bestAt, sat;
 	// float k = max(0, cvar_hget(cvarh_vr_ragimpact_crush));
-	k = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_ragimpact_crush));
+	k = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_crush));
 	// float least = cvar_hget(cvarh_vr_ragimpact_crush_speed);
-	least = qbi::cvar_hget(G->cvarh_vr_ragimpact_crush_speed);
+	least = qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_speed);
 	// float crush = k > 0 && xSpeed >= least;
 	crush = (k > 0.0f) && (xSpeed >= least);
 	// float stomp = cvar_hget(cvarh_vr_ragimpact_stomp) && xSpeed >= cvar_hget(cvarh_vr_ragimpact_stomp_speed);
-	t0 = qbi::cvar_hget(G->cvarh_vr_ragimpact_stomp);
+	t0 = qbi::cvar_hget (G->cvarh_vr_ragimpact_stomp);
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		t1 = xSpeed >= qbi::cvar_hget(G->cvarh_vr_ragimpact_stomp_speed);
+		t1 = xSpeed >= qbi::cvar_hget (G->cvarh_vr_ragimpact_stomp_speed);
 	}
 	stomp = t0 && t1;
 	// if(!crush && !stomp)
@@ -1457,15 +1514,15 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 		return 0.0f;
 	}
 	// vector feet = p.origin + '0 0 1' * p.mins_z;
-	feet = E(p)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * E(p)->mins.z);
+	feet = E (p)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * E (p)->mins.z);
 	// float standingCrush = cvar_hget(cvarh_vr_ragimpact_crush_standing);
-	standingCrush = qbi::cvar_hget(G->cvarh_vr_ragimpact_crush_standing);
+	standingCrush = qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_standing);
 	// float standing = standingCrush || stomp;
 	standing = standingCrush || stomp;
 	// entity best = world;
 	best = G->world.ofs ();
 	// vector bestAt = '0 0 0';
-	bestAt = glm::vec3(0.0f, 0.0f, 0.0f);
+	bestAt = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// float bestDist = 1000000;
 	bestDist = 1000000.0f;
 	// float bestPiece = -1;
@@ -1475,21 +1532,22 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(m != G->world.ofs ())) break;
+		if (!(m != G->world.ofs ()))
+			break;
 		// if(!(m.flags & FL_MONSTER) || !m.takedamage || m.vr_gib || m == p || (m.health <= 0 && !isragdoll(m)))
-		t0 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
-		if (!QI(t0))
+		t0 = !(float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+		if (!QI (t0))
 		{
-			t1 = !E(m)->takedamage;
+			t1 = !E (m)->takedamage;
 		}
 		t0 = t0 || t1;
-		t0 = t0 || E(m)->vr_gib;
+		t0 = t0 || E (m)->vr_gib;
 		t1 = m == p.ofs ();
 		t0 = t0 || t1;
-		if (!QI(t0))
+		if (!QI (t0))
 		{
-			t1 = E(m)->health <= 0.0f;
-			if (QI(t1))
+			t1 = E (m)->health <= 0.0f;
+			if (QI (t1))
 			{
 				t3 = !bi::isragdoll (Ent (m));
 			}
@@ -1503,43 +1561,43 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 		else
 		{
 			t0 = bi::isragdoll (Ent (m));
-			if (!QI(t0))
+			if (!QI (t0))
 			{
 				// if(!standing || feet_z < m.absmax_z - 8 || feet_z > m.absmax_z + 16 || p.absmax_x <= m.absmin_x ||
 				t0 = !standing;
-				if (!QI(t0))
+				if (!QI (t0))
 				{
-					t1 = feet.z < (E(m)->absmax.z - 8.0f);
+					t1 = feet.z < (E (m)->absmax.z - 8.0f);
 				}
 				t0 = t0 || t1;
-				if (!QI(t0))
+				if (!QI (t0))
 				{
-					t1 = feet.z > (E(m)->absmax.z + 16.0f);
+					t1 = feet.z > (E (m)->absmax.z + 16.0f);
 				}
 				t0 = t0 || t1;
-				if (!QI(t0))
+				if (!QI (t0))
 				{
-					t3 = E(m)->absmin.x;
-					t1 = E(p)->absmax.x <= t3;
+					t3 = E (m)->absmin.x;
+					t1 = E (p)->absmax.x <= t3;
 				}
 				t0 = t0 || t1;
-				if (!QI(t0))
+				if (!QI (t0))
 				{
 					// p.absmin_x >= m.absmax_x || p.absmax_y <= m.absmin_y || p.absmin_y >= m.absmax_y)
-					t3 = E(m)->absmax.x;
-					t1 = E(p)->absmin.x >= t3;
+					t3 = E (m)->absmax.x;
+					t1 = E (p)->absmin.x >= t3;
 				}
 				t0 = t0 || t1;
-				if (!QI(t0))
+				if (!QI (t0))
 				{
-					t3 = E(m)->absmin.y;
-					t1 = E(p)->absmax.y <= t3;
+					t3 = E (m)->absmin.y;
+					t1 = E (p)->absmax.y <= t3;
 				}
 				t0 = t0 || t1;
-				if (!QI(t0))
+				if (!QI (t0))
 				{
-					t3 = E(m)->absmax.y;
-					t1 = E(p)->absmin.y >= t3;
+					t3 = E (m)->absmax.y;
+					t1 = E (p)->absmin.y >= t3;
 				}
 				if (t0 || t1)
 				{
@@ -1548,13 +1606,13 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 				}
 				else
 				{
-					sat = qc::VR_RagImpact_StandingAt(Ent (m), feet);
+					sat = qc::VR_RagImpact_StandingAt (Ent (m), feet);
 					// if(vlen(sat - feet) < bestDist)
-					t0 = qbi::vlen(sat - feet) < bestDist;
-					if (QI(t0))
+					t0 = qbi::vlen (sat - feet) < bestDist;
+					if (QI (t0))
 					{
 						// bestDist = vlen(sat - feet);
-						bestDist = qbi::vlen(sat - feet);
+						bestDist = qbi::vlen (sat - feet);
 						// best = m;
 						best = m;
 						// bestAt = sat;
@@ -1566,14 +1624,14 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 					// if(!crush)
 				}
 			}
-			else if (!QI(crush))
+			else if (!QI (crush))
 			{
 				// continue; // (a ragdoll is only crushed)
 				// float rank = VR_RagImpact_Underfoot(m, feet);
 			}
 			else
 			{
-				rank = qc::VR_RagImpact_Underfoot(Ent (m), feet);
+				rank = qc::VR_RagImpact_Underfoot (Ent (m), feet);
 				// if(rank < bestDist)
 				if (rank < bestDist)
 				{
@@ -1589,7 +1647,7 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 				// }
 			}
 		}
-		m = E(m)->chain.ofs ();
+		m = E (m)->chain.ofs ();
 	}
 	// if(best == world)
 	if (best == G->world.ofs ())
@@ -1604,18 +1662,18 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 		return 0.0f;
 	}
 	// float m2u = max(1, VRMetersToUnits());
-	m2u = qbi::max_(1.0f, qc::VRMetersToUnits());
+	m2u = qbi::max_ (1.0f, qc::VRMetersToUnits ());
 	// float speed = xSpeed / m2u;
 	speed = xSpeed / m2u;
 	// float upright = !isragdoll(best);
 	upright = !bi::isragdoll (Ent (best));
 	// float bigKg = cvar_hget(cvarh_vr_ragimpact_crush_big);
-	bigKg = qbi::cvar_hget(G->cvarh_vr_ragimpact_crush_big);
+	bigKg = qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_big);
 	// float big = bigKg > 0 && VR_Grapple_MonsterMass(best) > bigKg;
 	t0 = bigKg > 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = qc::VR_Grapple_MonsterMass(Ent (best)) > bigKg;
+		t1 = qc::VR_Grapple_MonsterMass (Ent (best)) > bigKg;
 	}
 	big = t0 && t1;
 	// if(big)
@@ -1630,48 +1688,48 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 	share = 0.0f;
 	// if(crush && (!upright || standingCrush))
 	t0 = crush != 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		t0 = (!upright) || standingCrush;
 	}
 	if (crush && t0)
 	{
 		// dmg = VR_RagImpact_Scale(VR_RagImpact_Amount(cvar_hget(cvarh_vr_ragimpact_crush_mass), speed - least / m2u) * k,
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ragimpact_crush_mass);
+		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_mass);
 		// bestPiece);
-		dmg = qc::VR_RagImpact_Scale(qc::VR_RagImpact_Amount(F(OFS_RETURN), speed - (least / m2u)) * k, bestPiece);
+		dmg = qc::VR_RagImpact_Scale (qc::VR_RagImpact_Amount (F (OFS_RETURN), speed - (least / m2u)) * k, bestPiece);
 		// float most = cvar_hget(cvarh_vr_ragimpact_crush_big_max);
-		most = qbi::cvar_hget(G->cvarh_vr_ragimpact_crush_big_max);
+		most = qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_big_max);
 		// if(big && most > 0 && best.health > 0)
 		t0 = big && (most > 0.0f);
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t1 = E(best)->health > 0.0f;
+			t1 = E (best)->health > 0.0f;
 		}
 		if (t0 && t1)
 		{
 			// dmg = min(dmg, max(1, (best.max_health > 0 ? best.max_health : best.health) * most));
-			if (E(best)->max_health > 0.0f)
+			if (E (best)->max_health > 0.0f)
 			{
-				ternary = E(best)->max_health;
+				ternary = E (best)->max_health;
 			}
 			else
 			{
-				ternary = E(best)->health;
+				ternary = E (best)->health;
 			}
-			dmg = qbi::min_(dmg, qbi::max_(1.0f, ternary * most));
+			dmg = qbi::min_ (dmg, qbi::max_ (1.0f, ternary * most));
 		}
 		// float per = max(0, cvar_hget(cvarh_vr_ragimpact_crush_wear));
-		per = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_ragimpact_crush_wear));
+		per = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_wear));
 		// float pop = cvar_hget(cvarh_vr_ragimpact_crush_pop);
-		pop = qbi::cvar_hget(G->cvarh_vr_ragimpact_crush_pop);
+		pop = qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_pop);
 		// if(bestPiece >= 0 && per > 0)
 		if ((bestPiece >= 0.0f) && (per > 0.0f))
 		{
 			// float t = pop > least ? min(1, max(0, (xSpeed - least) / (pop - least))) : 1;
 			if (pop > least)
 			{
-				t0 = qbi::min_(1.0f, qbi::max_(0.0f, (xSpeed - least) / (pop - least)));
+				t0 = qbi::min_ (1.0f, qbi::max_ (0.0f, (xSpeed - least) / (pop - least)));
 				ternary_77534 = t0;
 			}
 			else
@@ -1686,7 +1744,7 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 			}
 			else
 			{
-				ternary_77535 = qbi::min_(1.0f, per + (((1.0f - per) * t) * t));
+				ternary_77535 = qbi::min_ (1.0f, per + (((1.0f - per) * t) * t));
 			}
 			share = ternary_77535;
 		}
@@ -1698,10 +1756,10 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 	if ((dmg >= 0.5f) || t1)
 	{
 		// if(!upright)
-		if (!QI(upright))
+		if (!QI (upright))
 		{
 			// VR_RagImpact_CrushPush(best, p, bestAt, xSpeed);
-			qc::VR_RagImpact_CrushPush(Ent (best), p, bestAt, xSpeed);
+			qc::VR_RagImpact_CrushPush (Ent (best), p, bestAt, xSpeed);
 		}
 		// float came = vr_decap_count + vr_limb_pops + vr_limb_cuts; // (what comes off: a pop's gib sound)
 		came = (G->vr_decap_count + G->vr_limb_pops) + G->vr_limb_cuts;
@@ -1712,7 +1770,7 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 		}
 		else
 		{
-			if (E(best)->health > 0.0f)
+			if (E (best)->health > 0.0f)
 			{
 				ternary_77539 = qstr::a_ragdoll.id ();
 			}
@@ -1732,21 +1790,21 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 			// share));
 		}
 		bi::sprintf (qstr::crushed_s_s_you_landing_at, ternary_77538, ternary_77540, speed, share);
-		qc::VR_RagImpact_Deal(Ent (best), p, bestAt, bestPiece, dmg, share, game::Str (QI(F(OFS_RETURN))));
+		qc::VR_RagImpact_Deal (Ent (best), p, bestAt, bestPiece, dmg, share, game::Str (QI (F (OFS_RETURN))));
 		// VR_RagImpact_CrushSound(best, best.vr_gib || vr_decap_count + vr_limb_pops + vr_limb_cuts > came, xSpeed, dmg,
-		t0 = E(best)->vr_gib;
+		t0 = E (best)->vr_gib;
 		t1 = t0 != 0.0f;
-		if (!QI(t1))
+		if (!QI (t1))
 		{
 			t1 = ((G->vr_decap_count + G->vr_limb_pops) + G->vr_limb_cuts) > came;
 		}
 		// share);
-		qc::VR_RagImpact_CrushSound(Ent (best), float(t0 || t1), xSpeed, dmg, share);
+		qc::VR_RagImpact_CrushSound (Ent (best), float (t0 || t1), xSpeed, dmg, share);
 		// hit = TRUE;
 		hit = G->TRUE_;
 	}
 	// if(upright && stomp && best.health > 0 && VR_RagImpact_Stomp(best, p, xSpeed))
-	if (((upright && stomp) && E(best)->health > 0.0f) && qc::VR_RagImpact_Stomp(Ent (best), p, xSpeed))
+	if (((upright && stomp) && E (best)->health > 0.0f) && qc::VR_RagImpact_Stomp (Ent (best), p, xSpeed))
 	{
 		// hit = TRUE;
 		hit = G->TRUE_;
@@ -1761,89 +1819,101 @@ namespace qct
 {
 void ArrayGet_vr_rimp_next ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_vr_rimp_next (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_vr_rimp_next (F (OFS_PARM0));
 }
 void VR_Manhandle_Shaken ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Manhandle_Shaken (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Manhandle_Shaken (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void VR_FoeGrab_Manhandle ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_Manhandle (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_Manhandle (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 void VR_RagImpact_By ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_RagImpact_By (Ent (I(OFS_PARM0))).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_RagImpact_By (Ent (I (OFS_PARM0))).ofs ();
 }
 void VR_RagImpact_Piece ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RagImpact_Piece (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_RagImpact_Piece (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
 }
 void VR_RagImpact_Amount ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RagImpact_Amount (F(OFS_PARM0), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_RagImpact_Amount (F (OFS_PARM0), F (OFS_PARM1));
 }
 void VR_RagImpact_Scale ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RagImpact_Scale (F(OFS_PARM0), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_RagImpact_Scale (F (OFS_PARM0), F (OFS_PARM1));
 }
 void VR_RagImpact_Deal ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_RagImpact_Deal (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5), game::Str (I(OFS_PARM6)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_RagImpact_Deal (Ent (I (OFS_PARM0)),
+	                       Ent (I (OFS_PARM1)),
+	                       QV (OFS_PARM2),
+	                       F (OFS_PARM3),
+	                       F (OFS_PARM4),
+	                       F (OFS_PARM5),
+	                       game::Str (I (OFS_PARM6)));
+	QCPP_DONEG ();
 }
 void VR_RagSmash ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_RagSmash (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), QV(OFS_PARM4));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_RagSmash (Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), QV (OFS_PARM4));
+	QCPP_DONEG ();
 }
 void VR_RagImpact_Hit ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_RagImpact_Hit (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5), QV(OFS_PARM6));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_RagImpact_Hit (Ent (I (OFS_PARM0)),
+	                      QV (OFS_PARM1),
+	                      F (OFS_PARM2),
+	                      F (OFS_PARM3),
+	                      F (OFS_PARM4),
+	                      F (OFS_PARM5),
+	                      QV (OFS_PARM6));
+	QCPP_DONEG ();
 }
 void VR_RagImpact_StandingAt ()
 {
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_RagImpact_StandingAt (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
-	QSETV(OFS_RETURN, r);
+	float* const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_RagImpact_StandingAt (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
+	QSETV (OFS_RETURN, r);
 }
 void VR_RagImpact_Underfoot ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RagImpact_Underfoot (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_RagImpact_Underfoot (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
 }
 void VR_RagImpact_Stomp ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RagImpact_Stomp (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_RagImpact_Stomp (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
 }
 void VR_RagImpact_CrushPush ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_RagImpact_CrushPush (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), QV(OFS_PARM2), F(OFS_PARM3));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_RagImpact_CrushPush (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), QV (OFS_PARM2), F (OFS_PARM3));
+	QCPP_DONEG ();
 }
 void VR_RagImpact_CrushSound ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_RagImpact_CrushSound (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_RagImpact_CrushSound (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4));
+	QCPP_DONEG ();
 }
 void VR_RagImpact_Crush ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RagImpact_Crush (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_RagImpact_Crush (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 } // namespace qct

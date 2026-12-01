@@ -602,7 +602,7 @@ edict_t* nearestThrownWeapon(bool armed = false, int side = 0)
     progs::forEachEdict(svs.maxclients + 1,
                         [&](edict_t* e)
     {
-        if (ZA_STRCMP(PR_GetString(e->v.classname), armed ? "vr_ag_weapon" : "thrown_weapon") || !e->v.modelindex)
+        if (ZA_STRCMP(PR_GetString(e->v.classname), armed ? "vr_ag_weapon" : "thrown_weapon") != 0 || !e->v.modelindex)
         {
             return;
         }
@@ -1804,6 +1804,7 @@ void mockTurnTo_f()
     {
         if (nearestMonster(m))
         {
+            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): m: filled by nearestMonster, which returned true
             Con_Printf("vr_mock_turn_to: the nearest monster at %.0f %.0f %.0f\n", m.x, m.y, m.z);
         }
         else
@@ -1832,6 +1833,7 @@ void turnFrame()
         const edict_t* player = EDICT_NUM(1);
         const float    px = player->v.origin[0], py = player->v.origin[1];
         PR_PopQCVM(oldVm);
+        // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): m: filled by nearestMonster, which returned true
         mockTurn.yaw = glm::degrees(glm::atan(m.y - py, m.x - px));
     }
     float diff = mockTurn.yaw - hands::playSpaceYaw();
@@ -1871,6 +1873,7 @@ void walkFrame()
             mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
             return;
         }
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): m: filled by nearestMonster, which returned true
         mockWalk.target = {m.x, m.y};
     }
     if (mockWalk.klass[0])

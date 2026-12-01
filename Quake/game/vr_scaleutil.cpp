@@ -22,8 +22,8 @@ namespace fnum
 constexpr int VR_ScaleUtil_SetScale = 920;
 constexpr int VR_ScaleUtil_GetUniformScaleVector = 921;
 } // namespace fnum
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -34,7 +34,7 @@ void VR_ScaleUtil_SetScale (Ent xEnt, glm::vec3 xScale)
 {
 	const FnFrame frame (fnum::VR_ScaleUtil_SetScale);
 	// xEnt.model_scale = xScale - '1 1 1';
-	xEnt.set (&qfields::model_scale, xScale - glm::vec3(1.0f, 1.0f, 1.0f));
+	xEnt.set (&qfields::model_scale, xScale - glm::vec3 (1.0f, 1.0f, 1.0f));
 	// }
 }
 
@@ -59,14 +59,14 @@ namespace qct
 {
 void VR_ScaleUtil_SetScale ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_ScaleUtil_SetScale (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_ScaleUtil_SetScale (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void VR_ScaleUtil_GetUniformScaleVector ()
 {
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_ScaleUtil_GetUniformScaleVector (F(OFS_PARM0));
-	QSETV(OFS_RETURN, r);
+	float* const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_ScaleUtil_GetUniformScaleVector (F (OFS_PARM0));
+	QSETV (OFS_RETURN, r);
 }
 } // namespace qct

@@ -1212,6 +1212,10 @@ za::Vector<Item> pageDebugReports()
                   "surfacing."),
         row(opt::vr_flatplay_debug),
         row(opt::vr_flat_kick_debug),
+        command("Front Kick Aim Heights", "vr_flat_kick_aim_heights")
+            .help("vr_flat_kick_aim_heights: each live monster near you: its box, its model's height range and where the "
+                  "front kick's torso aim (Front Kick: Aim: Torso Height of its box) lands on its model (0% its feet, 100% "
+                  "its top), now and at other heights; and how far the kick's sweep reaches (the aim's auto range)."),
         command("Flatscreen Reload Report", "vr_flatreload_report")
             .help("vr_flatreload_report: each hand's reload trip as drawn (the server's bit, the share of the way to the hip, "
                   "which hip, the hand's distance from it, its pitch and hotspot) and R's presses."),

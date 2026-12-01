@@ -644,6 +644,7 @@ void parse(const char* text, Reload* into)
                     for (int i = 0; i < n && data; i++)
                     {
                         data = COM_Parse(data);
+                        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): arity is 1..3
                         q_strlcpy(vals[i], data ? com_token : "0", sizeof(vals[i]));
                     }
                     if (!setField(r, &k, field, args, n))
@@ -665,6 +666,7 @@ void parse(const char* text, Reload* into)
             for (int i = 0; i < n && data; i++)
             {
                 data = COM_Parse(data);
+                // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): arity is 1..3
                 q_strlcpy(vals[i], data ? com_token : "0", sizeof(vals[i]));
             }
             if (!setField(r, nullptr, field, args, n))

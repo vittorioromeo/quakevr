@@ -63,8 +63,8 @@ constexpr game::StrImm s_struck_s_2f_of_the {58759}; // "%s (struck%s, %.2f of t
 constexpr game::StrImm vr_dents_test {51884}; // "vr_dents_test"
 constexpr game::StrImm wound_events_d_s_s_0f {58765}; // "wound events +%d (%s), %s %.0f -> %.0f\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -88,16 +88,17 @@ float VR_DentsTest_Find (Ent p)
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// float d = vlen((e.absmin + e.absmax) * 0.5 - p.origin);
-		v0 = (E(e)->absmin + E(e)->absmax) * 0.5f;
-		d = qbi::vlen(v0 - E(p)->origin);
+		v0 = (E (e)->absmin + E (e)->absmax) * 0.5f;
+		d = qbi::vlen (v0 - E (p)->origin);
 		// if(e.takedamage && !e.vr_gib && d < bestD)
-		t0 = E(e)->takedamage;
+		t0 = E (e)->takedamage;
 		t1 = t0 != 0.0f;
-		if (QI(t1))
+		if (QI (t1))
 		{
-			t1 = !E(e)->vr_gib;
+			t1 = !E (e)->vr_gib;
 		}
 		t0 = t0 && t1;
 		if (t0 && (d < bestD))
@@ -117,11 +118,11 @@ float VR_DentsTest_Find (Ent p)
 		return 0.0f;
 	}
 	// vector eye = p.origin + p.view_ofs;
-	eye = E(p)->origin + E(p)->view_ofs;
+	eye = E (p)->origin + E (p)->view_ofs;
 	// vector mid = (best.absmin + best.absmax) * 0.5;
-	mid = (E(best)->absmin + E(best)->absmax) * 0.5f;
+	mid = (E (best)->absmin + E (best)->absmax) * 0.5f;
 	// vr_dtest_dir = normalize(mid - eye);
-	G->vr_dtest_dir = qbi::normalize(mid - eye);
+	G->vr_dtest_dir = qbi::normalize (mid - eye);
 	// traceline(eye, mid + vr_dtest_dir * 64, MOVE_HITMODEL_MELEE, p);
 	bi::traceline (eye, mid + (G->vr_dtest_dir * 64.0f), G->MOVE_HITMODEL_MELEE_, p);
 	// vr_dtest_at = trace_ent == best ? trace_endpos : mid;
@@ -148,7 +149,7 @@ void VR_DentsTest_SwordLine (Ent self, glm::vec3 xFrom, float xByBlade)
 	float len, back;
 	glm::vec3 u, e1, h, t;
 	// vector u = normalize(xFrom - vr_dtest_at);
-	u = qbi::normalize(xFrom - G->vr_dtest_at);
+	u = qbi::normalize (xFrom - G->vr_dtest_at);
 	// traceline(vr_dtest_at + u * 80, vr_dtest_at, MOVE_HITGIBS | MOVE_HITMODEL_MELEE, self);
 	bi::traceline (G->vr_dtest_at + (u * 80.0f), G->vr_dtest_at, 2816.0f, self);
 	// if(trace_ent == vr_dtest_target)
@@ -160,7 +161,7 @@ void VR_DentsTest_SwordLine (Ent self, glm::vec3 xFrom, float xByBlade)
 	// float len = 40;
 	len = 40.0f;
 	// float back = VR_Melee_NearBack(VR_MTHING_SWORD);
-	back = qc::VR_Melee_NearBack(G->TRUE_);
+	back = qc::VR_Melee_NearBack (G->TRUE_);
 	// if(xByBlade)
 	if (xByBlade != 0.0f)
 	{
@@ -203,14 +204,15 @@ void VR_DentsTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DentsTest_Frame);
-	float t1 = F(77532); // (read before written on a path: the VM's slot)
+	float t1 = F (77532); // (read before written on a path: the VM's slot)
 	float n, corpse, sent, hp, ternary, i, k, ternary_77530, t0, t4;
-	int p, m, what, oldSelf, oldOther, b, ternary_77510, ternary_77518, c, ternary_77520, ternary_77521, kn, ternary_77524, ternary_77525, ternary_77526, ternary_77527, ternary_77528, ternary_77529;
+	int p, m, what, oldSelf, oldOther, b, ternary_77510, ternary_77518, c, ternary_77520, ternary_77521, kn,
+	    ternary_77524, ternary_77525, ternary_77526, ternary_77527, ternary_77528, ternary_77529;
 	glm::vec3 side, off, v0;
 	// float n = cvar_hget(cvarh_vr_dents_test);
-	n = qbi::cvar_hget(G->cvarh_vr_dents_test);
+	n = qbi::cvar_hget (G->cvarh_vr_dents_test);
 	// if(!n)
-	if (!QI(n))
+	if (!QI (n))
 	{
 		// return;
 		return;
@@ -221,9 +223,9 @@ void VR_DentsTest_Frame ()
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world || !VR_DentsTest_Find(p))
 	t0 = p == G->world.ofs ();
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = !qc::VR_DentsTest_Find(Ent (p));
+		t1 = !qc::VR_DentsTest_Find (Ent (p));
 	}
 	if (t0 || t1)
 	{
@@ -235,17 +237,17 @@ void VR_DentsTest_Frame ()
 	// entity m = vr_dtest_target;
 	m = G->vr_dtest_target.ofs ();
 	// float corpse = m.vr_corpse == 2 || m.vr_corpse_dying;
-	corpse = (E(m)->vr_corpse == 2.0f) || E(m)->vr_corpse_dying;
+	corpse = (E (m)->vr_corpse == 2.0f) || E (m)->vr_corpse_dying;
 	// float sent = vr_wound_sent;
 	sent = G->vr_wound_sent;
 	// float hp = corpse ? m.vr_corpse_hp : m.health;
 	if (corpse != 0.0f)
 	{
-		ternary = E(m)->vr_corpse_hp;
+		ternary = E (m)->vr_corpse_hp;
 	}
 	else
 	{
-		ternary = E(m)->health;
+		ternary = E (m)->health;
 	}
 	hp = ternary;
 	// vr_wound_lastkind = 0;
@@ -268,19 +270,19 @@ void VR_DentsTest_Frame ()
 		// setmodel(b, "progs/vr_brick1.mdl");
 		bi::setmodel (Ent (b), qstr::progs_vr_brick1_mdl);
 		// setsize(b, '-3 -3 -2', '3 3 2');
-		bi::setsize (Ent (b), glm::vec3(-3.0f, -3.0f, -2.0f), glm::vec3(3.0f, 3.0f, 2.0f));
+		bi::setsize (Ent (b), glm::vec3 (-3.0f, -3.0f, -2.0f), glm::vec3 (3.0f, 3.0f, 2.0f));
 		// setorigin(b, vr_dtest_at - vr_dtest_dir * 4);
 		bi::setorigin (Ent (b), G->vr_dtest_at - (G->vr_dtest_dir * 4.0f));
 		// VR_Debris_Setup(b, 2);
-		qc::VR_Debris_Setup(Ent (b), 2.0f);
+		qc::VR_Debris_Setup (Ent (b), 2.0f);
 		// VR_Carry_Throw(b, vr_dtest_dir * 700);
-		qc::VR_Carry_Throw(game::self (), Ent (b), G->vr_dtest_dir * 700.0f);
+		qc::VR_Carry_Throw (game::self (), Ent (b), G->vr_dtest_dir * 700.0f);
 		// self = b;
 		G->self = Ent (b);
 		// other = m;
 		G->other = Ent (m);
 		// forcegrabbable_touch();
-		qc::forcegrabbable_touch();
+		qc::forcegrabbable_touch ();
 		// else if(n == 2 || n == 3)
 	}
 	else if ((n == 2.0f) || (n == 3.0f))
@@ -296,25 +298,25 @@ void VR_DentsTest_Frame ()
 		}
 		what = ternary_77510;
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, vr_dtest_at, vr_dtest_dir);
-		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, G->vr_dtest_at, G->vr_dtest_dir);
+		qc::VR_Hit_Begin (G->TRUE_, G->TRUE_, G->vr_dtest_at, G->vr_dtest_dir);
 		// vr_melee_blunt = n == 3;
 		G->vr_melee_blunt = n == 3.0f;
 		// if(corpse)
 		if (corpse != 0.0f)
 		{
 			// T_Damage(m, p, p, 25); // (VR_Corpse_Struck's)
-			qc::T_Damage(Ent (m), Ent (p), Ent (p), 25.0f);
+			qc::T_Damage (Ent (m), Ent (p), Ent (p), 25.0f);
 			// else
 			// T_Damage_VRMelee(m, p, p, 25);
 		}
 		else
 		{
-			qc::T_Damage_VRMelee(Ent (m), Ent (p), Ent (p), 25.0f);
+			qc::T_Damage_VRMelee (Ent (m), Ent (p), Ent (p), 25.0f);
 			// vr_melee_blunt = FALSE;
 		}
 		G->vr_melee_blunt = G->cVR_OffHand;
 		// VR_Hit_End();
-		qc::VR_Hit_End();
+		qc::VR_Hit_End ();
 		// else if(n == 6)
 	}
 	else
@@ -324,24 +326,25 @@ void VR_DentsTest_Frame ()
 			// what = "five shotgun pellets";
 			what = qstr::five_shotgun_pellets.id ();
 			// vector side = '0 0 0';
-			side = glm::vec3(0.0f, 0.0f, 0.0f);
+			side = glm::vec3 (0.0f, 0.0f, 0.0f);
 			// side_x = vr_dtest_dir_y;
 			side.x = G->vr_dtest_dir.y;
 			// side_y = -vr_dtest_dir_x;
 			side.y = 0.0f - G->vr_dtest_dir.x;
 			// side = normalize(side);
-			side = qbi::normalize(side);
+			side = qbi::normalize (side);
 			// for(float i = 0; i < 5; i++)
 			i = 0.0f;
 			for (;;)
 			{
 				frame.loop ();
-				if (!(i < 5.0f)) goto s273294;
+				if (!(i < 5.0f))
+					goto s273294;
 				// vector off = side * ((i - 2) * 3) + '0 0 1' * (i * 1.5 - 3);
 				v0 = side * ((i - 2.0f) * 3.0f);
-				off = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * ((i * 1.5f) - 3.0f));
+				off = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * ((i * 1.5f) - 3.0f));
 				// VR_Wound_Pellet(m, vr_dtest_at + off, vr_dtest_dir, 4);
-				qc::VR_Wound_Pellet(Ent (m), G->vr_dtest_at + off, G->vr_dtest_dir, 4.0f);
+				qc::VR_Wound_Pellet (Ent (m), G->vr_dtest_at + off, G->vr_dtest_dir, 4.0f);
 				// }
 				i = i + 1.0f;
 			}
@@ -360,9 +363,9 @@ void VR_DentsTest_Frame ()
 			}
 			what = ternary_77518;
 			// VR_DentsTest_SwordLine(p.origin + p.view_ofs, n == 4);
-			qc::VR_DentsTest_SwordLine(game::self (), E(p)->origin + E(p)->view_ofs, float(n == 4.0f));
+			qc::VR_DentsTest_SwordLine (game::self (), E (p)->origin + E (p)->view_ofs, float (n == 4.0f));
 			// entity c = VR_Corpse_StrikeAlong(p, VR_MTHING_SWORD, vr_dtest_dir);
-			c = qc::VR_Corpse_StrikeAlong(Ent (p), G->TRUE_, G->vr_dtest_dir).ofs ();
+			c = qc::VR_Corpse_StrikeAlong (Ent (p), G->TRUE_, G->vr_dtest_dir).ofs ();
 			// if(c == world)
 			if (c == G->world.ofs ())
 			{
@@ -375,7 +378,7 @@ void VR_DentsTest_Frame ()
 				{
 					ternary_77520 = qstr::it_lives_the_living_s_melee.id ();
 				}
-				bi::bprint (bi::sprintf (qstr::dentstest_d_s_on_s_the, n, what, E(m)->classname.bits (), ternary_77520));
+				bi::bprint (bi::sprintf (qstr::dentstest_d_s_on_s_the, n, what, E (m)->classname.bits (), ternary_77520));
 				// else
 				// m.vr_corpse_struck = 0;
 			}
@@ -383,7 +386,7 @@ void VR_DentsTest_Frame ()
 			{
 				Ent (m).set (&qfields::vr_corpse_struck, 0.0f);
 				// VR_Corpse_Struck(cVR_MainHand, c, vr_cstrike_at, vr_dtest_dir, 400, vr_cstrike_blunt);
-				qc::VR_Corpse_Struck(G->TRUE_, Ent (c), G->vr_cstrike_at, G->vr_dtest_dir, 400.0f, G->vr_cstrike_blunt);
+				qc::VR_Corpse_Struck (G->TRUE_, Ent (c), G->vr_cstrike_at, G->vr_dtest_dir, 400.0f, G->vr_cstrike_blunt);
 				// what = sprintf("%s (struck%s, %.2f of the way from its handle to its tip)", what, vr_cstrike_blunt ? " blunt" : "",
 				if (G->vr_cstrike_blunt != 0.0f)
 				{
@@ -412,10 +415,10 @@ s273294:
 	}
 	else
 	{
-		if (qbi::floor(k) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		if (qbi::floor (k) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
-			t0 = k != qbi::floor(k);
-			if (QI(t0))
+			t0 = k != qbi::floor (k);
+			if (QI (t0))
 			{
 				ternary_77525 = qstr::melee_blunt.id ();
 			}
@@ -428,7 +431,7 @@ s273294:
 		}
 		else
 		{
-			if (qbi::floor(k) == G->VR_ATT_DAGGER_)
+			if (qbi::floor (k) == G->VR_ATT_DAGGER_)
 			{
 				ternary_77527 = qstr::nail.id ();
 			}
@@ -451,8 +454,9 @@ s273294:
 		ternary_77528 = qstr::alive.id ();
 		// VRGetEntWeapon(p, cVR_MainHand)));
 	}
-	t0 = E(p)->weapon;
-	bi::bprint (bi::sprintf (qstr::dentstest_d_s_on_s_s, n, what, E(m)->classname.bits (), ternary_77528, t0 + (E(p)->weapon2 * 0.0f)));
+	t0 = E (p)->weapon;
+	bi::bprint (
+	    bi::sprintf (qstr::dentstest_d_s_on_s_s, n, what, E (m)->classname.bits (), ternary_77528, t0 + (E (p)->weapon2 * 0.0f)));
 	// bprint(sprintf("wound events +%d (%s), %s %.0f -> %.0f\n", vr_wound_sent - sent, kn, corpse ? "corpse hp" : "health",
 	t4 = G->vr_wound_sent - sent;
 	if (corpse != 0.0f)
@@ -466,11 +470,11 @@ s273294:
 	}
 	if (corpse != 0.0f)
 	{
-		ternary_77530 = E(m)->vr_corpse_hp;
+		ternary_77530 = E (m)->vr_corpse_hp;
 	}
 	else
 	{
-		ternary_77530 = E(m)->health;
+		ternary_77530 = E (m)->health;
 	}
 	bi::bprint (bi::sprintf (qstr::wound_events_d_s_s_0f, t4, kn, ternary_77529, hp, ternary_77530));
 	// };
@@ -482,20 +486,20 @@ namespace qct
 {
 void VR_DentsTest_Find ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_DentsTest_Find (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_DentsTest_Find (Ent (I (OFS_PARM0)));
 }
 void VR_DentsTest_SwordLine ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_DentsTest_SwordLine (game::self (), QV(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_DentsTest_SwordLine (game::self (), QV (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void VR_DentsTest_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_DentsTest_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

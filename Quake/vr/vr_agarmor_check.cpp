@@ -627,7 +627,7 @@ namespace
 // the spine leaning: a body at work. Any wearer or body build, by its bones' names; each bone about its pivot under its parent.
 struct LookPose
 {
-    glm::mat4 m[rig2::maxBones];
+    glm::mat4 m[rig2::maxBones]{};
     bool      done[rig2::maxBones]{};
 };
 
@@ -869,8 +869,9 @@ struct LookFit
                 // Ring r: the skin's slice through it (the piece's triangles' edges crossing its plane), against the plates' feet on it.
                 const float h   = g.hAt(r);
                 float       bLo = 1e9f, bHi = -1e9f, pLo = 1e9f, pHi = -1e9f;
-                // (where the region's slice is a sliver, the skin weighing on it less: an enforcer's forearm half way down weighs on
-                // the upper arm and the hand too, its slice there one edge 0.2 units long against an arm 7.6 across)
+                // (where the region's slice is a sliver, the skin weighing on it less: an enforcer's forearm half way
+                // down weighs on the upper arm and the hand too, its slice there one edge 0.2 units long against an
+                // arm 7.6 across) NOLINTNEXTLINE(bugprone-float-loop-counter): no bound near a step: the count is fixed
                 for (float cut = 0.5f; cut > 0.2f && bHi - bLo < 1.f; cut -= 0.2f)
                 {
                     bLo = 1e9f;
@@ -1854,7 +1855,7 @@ QVR_DEBUG_CMD void popCheck_f()
     };
     for (const char* m : all)
     {
-        if (Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), m))
+        if (Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), m) != 0)
         {
             continue;
         }
@@ -1998,7 +1999,7 @@ void popSample_f()
             continue;
         }
         int slot = 0;
-        while (slot < popLiveCount && ZA_STRCMP(popLive[slot].model.cStr(), s->model.cStr()))
+        while (slot < popLiveCount && ZA_STRCMP(popLive[slot].model.cStr(), s->model.cStr()) != 0)
         {
             slot++;
         }

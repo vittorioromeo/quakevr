@@ -597,6 +597,7 @@ namespace
 {
     for (int i = 0; i < 3; i++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): from is a vec3 (3 floats)
         if (!ZA_ISFINITE(p[i]) || za::abs(p[i]) > 1e6f)
         {
             return false;

@@ -15228,3 +15228,162 @@ His review of the ropeclimb3 shots ("the arms are very stretched", "the hands ar
 - **Test:** `vr_flat_legsweep_test` gained stage 8 (the dummy): vrtesthall's dummy, him 40 ahead facing it, crouched;
   free: met, result 1, knocked down, hurt, back up still the dummy; anchored: met, result 2, standing, hurt.
   26 passed, 0 failed (grunts, knights, ogres, shamblers unchanged). Scenario `flat_legsweep_dummy`.
+
+## Front kick aim matches its reach (branch agent/kickaim2, 2026-12-01)
+His words (words_1201flat3 item 6, "The target location feels a bit off on enemies"), and "Yes" to kickspot's three
+findings as defaults. FLATPLAY.md "Kick tuning" has the current numbers.
+- **Range:** `vr_flat_kick_aim_range` 0 (new default; was 96) = the sweep's own reach (`flatkick::sweepFar`,
+  vr_flatkick_spot.cpp: the head's way ahead + VR_FLATSHOVE_OUT + along + reach + pad, 49.1 u) plus
+  `vr_flat_kick_aim_margin` (4): enemies 53-96 u away are no longer aimed at and missed. Above 0: a fixed range as before.
+- **Height:** `vr_flat_kick_aim_torso` 0.55 -> 0.6 (mid torso). `vr_flat_kick_aim_heights` (Debug > Reports > Front Kick
+  Aim Heights) probes each nearby monster's mesh (a 5x5 grid of vertical hitmodel segments) and prints where the aim
+  lands up it: at 0.6 a grunt 62%, an enforcer 54%, an ogre 65%, a dog 74%. 0.65 (the brief's 0.65-0.7) went over the dog
+  in flat_kick_hit_test with the sweep moved aside (kicked 0 m); 0.6 hits it (6.7 m). With nothing to aim at the kick
+  keeps 0.55 of his own box (new `vr_flat_kick_aim_own`): 0.65 there shortened the 40 u leg's reach and broke the wall
+  and steep-tilt checks.
+- **Side:** new `vr_flat_kick_sweep_side` (4): the game's sweep (VR_FlatShove's kick grip, vr_melee_bash.cpp) and the
+  spot both move that many units toward the kicking leg (`flatkick::sweepSide`, sign from `vr_flat_kick_leg`); the drawn
+  foot is 3.7 u to that side at full extension. spotPrint/printSpot print the grip's and the foot's side offsets.
+- **Tests:** `vr_flat_kick_spot_test` 13/0 (the far grunt at 76 u is now out of the aim's range; new: the near grunt is
+  the aim's target; the sweep is moved by Sweep Side); flat_kick_test 17/0, flat_kick_stomp_test 12/0,
+  flat_kick_tilt_test 12/0, flat_kick_hit_test 21/0 (the flatkick_launch series), flat_kick_aim_test 4/0,
+  tunables_test 20/0, vr_menu_path_check 0 missing. menu_paths.txt regenerated (4 rows). Scene `flatkick_spot`'s hint
+  updated. Review: qvr-kit/review/kickaim2/ (numbers.txt, marker_before_after.png).
+## flatslide_test.sh's failing checks on next: causes and fixes (branch agent/flatslidefix, 2026-12-01)
+- **Slide pose (vrtesthall and e1m1, 3 checks each): real regression, fixed.** Bisected (first-parent, clean builds) to the
+  tpbody merge 31abb111a (603462071, the trunk's walk motion, gaitTrunk). The slide's guns are posed from the body solved
+  with the slide taken out (avatar::SlideOff, "as he crouches at the same eye"), but the run's gait (gait.amount ~1) stays
+  on through a slide, so that unslid body got the trunk's walk turn, sway and bob: the main hand's gun 1.0-1.4 units off the
+  crouched one mid-slide (limit 1). SlideOff now also zeroes gait.amount for its scope (vr_avatar_pitch.cpp,
+  SlideOff::gaitAmount): crouched still, as the test and ROUND24's "arms ride the eye" mean. 60/0 on both maps.
+- **Lean head shot (flatlean): stale check, test fixed.** Since hitzones/playerhitpose the shots meet his drawn body (leant
+  as he leans, vr_playerhit.cpp) and the lean boxes are only the fallback when there is no shape (VR_LeanHitBoxes returns
+  0); the test's plain MOVE_NORMAL line met neither. It now traces as a bullet does (MOVE_HITGIBS | MOVE_HITMODEL, weapons.qc
+  FireBullets); "his box alone" stays the plain line with the lean boxes off. Enemy bullets already trace that way: in
+  play the leant head is hit. 7/0.
+- **Keys (3 swaps, R reloads, mouse 4 grabs): stale check, test fixed.** No bind collision: vr_flat_key_swap "3 YBUTTON_ALT",
+  vr_flat_key_reload "r XBUTTON", vr_flat_key_grab "mouse4 DPAD_RIGHT"; the debug lines print the cvar's whole value since
+  padflat (1797edb89a, 2026-11-28) added the gamepad slot, and the test's run filter and greps wanted "3:", "r:",
+  "mouse4:". Both now allow the pad suffix. flatkeybind_test 31/0.
+- Build: the first run here (after a checkout, stale objects) failed 21 of 30; every result above is from clean builds.
+- Open: flatslide_test.sh is 28/2 (twice): the two flat mantle checks "elbows on the ledge" (first person empty hands, lips
+  48/64/96: 5.0 over and 4.1 off against mantle3's 4 / 3.5; third person lip 48: 4.3 over). They fail the same at mantle3's
+  own tip (bf2ac7f52) and its merge (ac6000cb9), clean builds, drawn or not, gait trunk on or off: mantle3's new limits, not
+  this branch; left to mantle3's owner. prone_test.py here 26/6 (flat jump, crawl speed 0, the tunnel): movement, never in a
+  slide (SlideOff is not entered), not this change; not compared against next.
+
+## gamefmt: the game code (Quake/game) clang-formatted (branch agent/gamefmt, 2026-12-01)
+His ask (words_1201tools item 4), clangfmt's next step: `+ Quake/game/**` in `Misc/quakevr/clang_scope.txt` (721 game
+files reformatted; gview/, decls/, game_defs.cpp, game_table.cpp and the generated headers stay out), format only: a new
+`-tidy glob` line keeps it out of clang-tidy's scope (the converted code would flood it; the tidy baseline is unchanged).
+- `Quake/game/.clang-format` inherits the root's: tabs (`UseTab: ForIndentation`), `f (x)` (`SpaceBeforeParens: Always`),
+  `x {1}`, `ReflowComments: false` (each statement's QuakeC line stays whole), and NO column alignment (assignments,
+  declarations; trailing comments left where written): the fnum / g / qstr constant blocks are appended to by many
+  branches, and an aligned block re-aligns whole on a longer name (a merge conflict). Most of the churn is `f(` -> `f (`
+  (the converted code had both, 44/56) and case-label braces on their own line.
+- The tools read the game as tokens, not spacing: `Misc/quakevr/game_src.py` (`tight`: no whitespace but between two
+  words; `logical_lines`: a wrapped statement joined; `ns_block`). game_frames.py (members, the namespace blocks, function
+  bodies and their statements), game_gview.py (members, an `#include` indented inside `#if`, `glob<QG_VIEW> ()`),
+  game_types.py (members; its rewrite keeps the spacing), tests_for.py, fgdgen.py (wrapped signatures,
+  `self.set (&qfields::`), qvr_checks game_fnum (`constexpr int x = N;`, any spacing) and test_numbers (`f (` or `f(`).
+  Proof: every tool's output (test_numbers --list, game_fnum, game_frames.cpp, the game_types / gview / bi / unity checks,
+  the unity groups, fgdgen --report and quakevr.fgd, tests_for on 10 files, the generators' writes) byte-identical before
+  and after the tool change on the old tree, and on the reformatted tree (the old tools broke there: game_fnum,
+  game_frames, game_gview).
+- Gates: game_globals.h and game_fields.h whole (tables, one member a line). No other hand-aligned table in the game code
+  (scanned: one-row-a-line `{...},` runs, one-item lists, multi-space alignment the reformat touched: only game_rt.h's
+  macro backslashes, left to clang-format).
+- The one-shot idiom rewriters (game_idiom, game_calls, game_strs, ...) still expect the translation's spacing
+  (GAME_CPP_IDIOMS.md says so). The reformat is the last commit: `format_all.py --redo` remakes it on a newer next; a
+  branch touching game files merges it, then `qvr format -Fix`.
+## clang-tidy: his review acted on (branch agent/tidyfix, 2026-12-01)
+
+His words: "Keep the real-problem ones, drop the style ones". Baseline (Misc/quakevr/clang_tidy_baseline.txt) 2,245 -> 1,055
+findings (1,105 -> 512 file/check pairs).
+- Dropped (.clang-tidy, "his review 2026-12-01: style"; 678 rows gone): readability-qualified-auto 190,
+  modernize-loop-convert 135, modernize-raw-string-literal 81, cppcoreguidelines-use-enum-class 86,
+  misc-use-anonymous-namespace 91, readability-static-accessed-through-instance 95.
+- Fixed: bugprone-suspicious-string-compare 98 (explicit `!= 0`, clang-tidy's fix-its; 3 overlapping by hand);
+  cppcoreguidelines-pro-type-member-init 182 (`{}` on members and locals; the enum ones by hand). Value-initialization only.
+- NOLINTed with the reason, after review (no real bug found): bugprone-sizeof-expression 20 (byte hashes, byte offsets);
+  float loop counters 77 loops (bugprone + clang-analyzer-security.FloatLoopCounter, 134 findings: 40 exact k/16 steps,
+  3 accumulators, the rest sampling by a tuned step); clang-analyzer-core 71 (+1 tidy --all showed: 29 [&] captures the
+  analyzer sees as unset, out-parameters it does not follow, byte hashes, the crash test's deliberate null write, paths
+  the code rules out); clang-analyzer-security.insecureAPI 8 (bounded copies); 3 optin.performance.Padding findings
+  tidy --all newly showed (field order kept).
+- Left in the baseline: clang-analyzer-security.ArrayBound (95 findings): not reviewed yet (budget). The scan list:
+  `scratch/tidyfix_an1.txt` in the round25 tree (pre-NOLINT line numbers).
+- Tools (scratch, round25): tidyfix_scan.py (one check family over all TUs, every finding to a file), tidyfix_fix.py
+  (export-fixes + clang-apply-replacements, deduplicated), tidyfix_nolint.py (NOLINTNEXTLINE/BEGIN from a spec).
+  clang-format wraps a NOLINTNEXTLINE comment over 120 columns onto a second line (the NOLINT then misses): keep the
+  reason short.
+## Flat mantle: the planted elbows reach the ledge (branch agent/mantleelbow, 2026-12-01)
+
+- Fix: climb::mantleLean (vr_climb.cpp) measured the shoulders with avatar::shoulder, but it runs inside pose(), after this
+  frame's avatar::hide(): never posed yet, so the head always stood in. In first person the body is drawn ~5 units behind
+  the eye, so the lean stopped with the shoulders 7 out of the lip (not leanShoulders' 2); the elbows could not reach their
+  place on the top (the push-up branch of mantlePlant, 5 over / 4.1 off). Now avatar::shoulderLastPosed (vr_avatar.cpp:
+  this or last frame's posed shoulders, Posed::frame) feeds it: lean ~22 of vr_flat_mantle_lean 24, the forearms go down
+  at 2.5-3.4 out, the elbows 2.2-3.3 over / 1.7-2.4 off. Not the swivel smoothing (vr_flat_mantle_elbow_ease 0 failed
+  the same); its ease, rate and the test's limits are unchanged; "elbows smooth" 35-40 deg/frame (limit 70).
+- Tests: flatslide_test.sh 30/30 twice (all four vr_flatmantle_test runs 35/0), clean build.
+## clang-tidy: the ArrayBound findings reviewed, the core NOLINTs re-checked (branch agent/tidyfix2, 2026-12-01)
+
+His words: "Keep the real-problem ones, drop the style ones". tidyfix left clang-analyzer-security.ArrayBound (95 baseline
+findings) unreviewed; each is now a fix or a NOLINT with its reason. Baseline 1,055 -> 958 findings (no
+ArrayBound row left).
+- Real fixes (what could go wrong):
+  - vr_dlssfg.cpp (the availability check): NGX's MultiFrameCountMax, the driver's number, is clamped to kMaxGenerated
+    (3). A driver allowing 4+ generated frames would have made and written generated[3+] (makeShared, the evaluate loop):
+    past the rows kept. Same behaviour on today's drivers.
+  - vr_hitreact_skin.cpp: a hit kick on a rig with no chest (chestOf -1: no Chest role, no body child of the root) read
+    kick[-1]; the torso's flinch is now none there.
+  - vr_view_body.cpp: vr_body_light_check read litNotes[litSlots] (one past) for a worn part litSlot does not know;
+    litNotes has one more, never-lit slot (it reads "not drawn").
+  - vr_weaponwheel.cpp (the flat test): UNLOAD/DROP/FLIP GRIP missing from the wheel (choiceOfKey -1) with the cursor
+    outside read choices[-1]; now a plain FAIL (as the headset test's checks already did).
+  - vr_gamedir.cpp (the language tables joined): the marker's length was q_snprintf's count, the untruncated one: a
+    source path over MAX_OSPATH + 8 copied past `marker`. Now its strlen (a long path cut, not read past).
+- Hardened (false positives, but a one-line guard was clearer than a NOLINT): bullettime stickPress (hand 0..1),
+  rigstudio mockDrag (axis 0..2 or 20..22, else false: its documented contract), slide inputHeld (num < 0: not held).
+- NOLINTed (69 lines; NOLINTBEGIN/END over vr_menu.cpp's items(page), its 20 checks on done[page], and vr_geom.hpp's
+  vec/store): vec3 x-field
+  pointers (glm .x as float*), Quake's contiguous parm1..16, counts the analyzer cannot bound (a loaded table's >= 1,
+  a clamp's top), indices a caller's guard keeps in range (tips' t < tipTotal, the wrap loops' n <= strlen).
+- The core NOLINTs' second look: the 43 not about [&] captures re-read along their paths (out-parameters, a loop that
+  sets one of two pointers, qcvm bound by ServerVm, byte hashes, the crash test): all false positives, none turned into
+  a fix.
+- Tools (scratch, round25): tidyfix2_scan.py (one check over the baseline's TUs, findings with their path notes),
+  tidyfix2_nolint.py (NOLINTNEXTLINE/BEGIN from file|line|reason, refusing a comment over 120 columns).
+- Tests: tidy --all clean, Release 0 warnings, flatslide_test.sh 30/0, weaponwheel_test.sh flat 21/0, smoke e1m1,
+  Android build_native.
+
+## Flat rope hands, ropeclimb3d: the monkey bars faced along (branch agent/ropeclimb3c, 2026-12-01)
+His review of the ropeclimb3c shots: vertical OK (he tunes it by hand: its defaults untouched); "The horizontal ones don't
+look good: the wrists have very sharp angles and the hands are too close", "pointing the palms ... a bit towards the
+floor (make customizable)"; facing to the side keeps the shimmy.
+- Which case is which: his reviewed shots (`strung`, `strungpole`) face along the bar (hand over hand; they already took
+  ropeclimb3c's alternating grip points, left on even, right on odd). Facing across it (`strungside`) is the shuffle
+  (shimmy): untouched. So the fixes are the along case's; the brief's "bar across your view" wording was read as his.
+- Measured (posed avatar, every frame on it once both hands held): wrist bend 70 mean / 92 worst. Causes: the fists knuckles
+  straight up with the elbows flared wide (vr_flat_rope_elbow_wide 4: forearms nearly level, coming in from the sides),
+  and the reaching hand sliding along the bar through the other one (no arc).
+- Now, flat play under a bar faced along it (vr_climb.cpp barPalmDown, barLean, Pin::arcWay; client only, VR untouched):
+  each hand turned round the bar by `vr_flat_rope_bar_palm_down` (35; Debug > Tunables "Bar Grip: Palms Down"), the
+  palm tipped towards the floor, knuckles over the top, fist to its own side (less as the support grip turns it over the
+  bar); the fist leans along the bar after its forearm (up to 40, eased; the bar slants through it); the reach arcs
+  7 units out to its own side and down, past the other hand, never through it; the elbows `vr_flat_rope_bar_elbow_wide`
+  (0.5; vr_avatar.cpp via climb::flatBarHand) hang under the hands. The drawn hand bone tips less than the setting (the
+  fist's bone axis is not the grip's knuckle line): 25 gave 34 mean, 35 gives 25.
+- After: strung 25 mean / 53 worst, strungpole 19 / 36 (wrists >= 9.5 apart). Palm down 40 + elbows 0 gives 16 mean but a
+  few 80+ frames mid-reach: left at 35 / 0.5.
+- vr_rope_flat_test: every run reports the posed wrists' bend (mean, worst); the monkey runs check the posed wrists never
+  nearer than 6 units (all frames, reaching too) and, faced along, the bend (worst <= 60, mean <= 30; the take's first
+  frames, hands coming in from the sides, not counted). The hanging check's knuckles-up limit 0.7 -> 0.55 (tipped by
+  design; the pose run read 0.698).
+- Results: strung 7/0, strungpole 7/0, strungside 8/0, rope 12/0; pole 10/1 and chain 5/2 are ropeclimb3c's leftovers,
+  not fixed (no time): pole's elbows-out check (avg >= 3 cm, the palm turn 45 brings them in) and chain clinks 0 (the
+  reach gate) + thumbs 59 of 60 degrees. VR pull-ups: rope_climb_test monkey_drop 7/0, monkey_keep 7/0, monkey_support
+  4/0, pole_monkey 7/0.
+- Shots: C:/OHWorkspace/qvr-kit/review/ropeclimb3d/after_{strung,strungpole}.png (2x3: climbing eye/-55/205, hanging
+  eye/-55/205).

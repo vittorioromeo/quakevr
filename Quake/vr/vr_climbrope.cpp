@@ -2435,6 +2435,7 @@ void climbCheck_f()
     const int             hands = climb::ropeHands(player);
     const auto            check = [&](bool ok, const char* line)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         if (t.tally.check(ok, climbTestName, line))
         {
             Con_Printf("%s: PASS %s\n", climbTestName, line);
@@ -5942,7 +5943,7 @@ void idleTestFrame()
 void idleTest_f()
 {
     if (!sv.active || svs.maxclients > 1 || !progs::bindings().isVrProgs || progs::fields().rope_length < 0 ||
-        !firstPlayer() || ZA_STRCMP(sv.name, "vrropes"))
+        !firstPlayer() || ZA_STRCMP(sv.name, "vrropes") != 0)
     {
         Con_Printf("%s: FAIL usage: vr_rope_idle_test in single player on vrropes with Quake VR's progs\n", idleTestName);
         testkit::verdict(idleTestName, 0, 1);
@@ -6492,7 +6493,7 @@ bool solidBox(int num, glm::vec3& lo, glm::vec3& hi)
 {
     const edict_t* s = num > svs.maxclients && num < sv.qcvm.num_edicts ? EDICT_NUM(num) : nullptr;
     if (!s || s->free || s->v.modelindex != 0.f || static_cast<int>(s->v.solid) != SOLID_BBOX ||
-        ZA_STRCMP(PR_GetString(s->v.classname), solidClass))
+        ZA_STRCMP(PR_GetString(s->v.classname), solidClass) != 0)
     {
         return false;
     }

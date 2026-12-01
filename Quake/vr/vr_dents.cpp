@@ -522,6 +522,7 @@ void add(Body& b, const Dent& d)
             merge(b.dents[nearest], old);
         }
     }
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): cap >= 1: count < cap here
     b.dents[b.count++] = d;
 }
 

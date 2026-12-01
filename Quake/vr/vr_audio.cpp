@@ -1620,6 +1620,7 @@ glm::vec3 outOfSolid(const glm::vec3& at, const glm::vec3& head)
         return at;
     }
     const glm::vec3 dir = d / len;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
     for (float step = 2.f; step <= za::min(32.f, len); step += 2.f)
     {
         const glm::vec3 p = at + dir * step;

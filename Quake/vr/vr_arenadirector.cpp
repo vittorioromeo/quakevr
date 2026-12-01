@@ -1104,6 +1104,7 @@ float upgrades(Rng& rng, float budget, int w, float total)
 
 [[nodiscard]] const Block& themeBlock(int t)
 {
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): nThemes >= 1 (load refuses none)
     return blk(data.themes[za::clamp(t, 0, data.nThemes - 1)]);
 }
 
@@ -1328,6 +1329,7 @@ void planOne(int w)
         {
             for (int j = nMain; j < run.nFoes; j++)
             {
+                // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): j >= nMain = nFoes >= 0
                 if (run.foes[j].surge == k)
                 {
                     withSurges[ns++] = run.foes[j];
@@ -1614,6 +1616,7 @@ void test_f()
                 planOne(w);
                 hashes[w]       = planHash();
                 const Block& th = themeBlock(run.theme);
+                // NOLINTNEXTLINE(clang-analyzer-core.BitwiseShift): themes are 0..count-1 (themeBlock's index)
                 themes |= 1 << run.theme;
                 if (w > 1 && run.theme != 0 && run.theme == run.themeOf[w - 1])
                 {

@@ -3,6 +3,7 @@
 # docs/vr-port/IRONWAIL_ISOLATION.md, "First-party code that is not in Quake/vr/vr_*".
 #
 # One glob a line: "+ glob" puts the matching tracked files in, "- glob" takes them out; the LAST matching line wins.
+# "-tidy glob" takes them out of clang-tidy's scope only (clang-format still checks them).
 # A glob is a path from the repository root: * and ? stay within one folder, ** spans folders. Only .c .cpp .h .hpp .inc
 # files count. Out by design: Ironwail's own files and the hooks in them, Quake/vr/iw/*.c (Ironwail-style C, included
 # into Ironwail's files), Quake/vr/external, Quake/thirdparty, and the generated files (their generator's output is the
@@ -11,14 +12,13 @@
 # The VR module.
 + Quake/vr/vr_*
 
-# The game code (QuakeC turned C++): NOT YET. Its text is a format tools read with whitespace-exact regexes (Tools/qvr_checks
-# test_numbers' dispatchers `name (args)`, statics/game_fnum's `constexpr int x = N;`, Misc/quakevr/game_frames.py's
-# QCPP_ENTERF(N) / QCPP_STATE( / `\tint x;` members, game_types.py, Misc/trenchbroom/fgdgen.py's spawn functions): a
-# trial reformat broke four of them. Make those tolerant of clang-format's spacing and alignment first, then turn the +
-# line on (with Quake/game/.clang-format: UseTab ForIndentation, SpaceBeforeParens Always, its own conventions) and
-# gate game_globals.h / game_fields.h (one tab-indented member a line, read by game_types.py and game_frames.py).
-# Its generated views, declarations and tables stay out either way.
-# + Quake/game/**
+# The game code (QuakeC turned C++), with its own Quake/game/.clang-format (tabs, `f (x)`, no column alignment, comments
+# kept whole). The tools that read it parse tokens, not spacing (Misc/quakevr/game_src.py; game_frames.py, game_gview.py,
+# game_types.py, tests_for.py, Misc/trenchbroom/fgdgen.py, qvr_checks game_fnum / test_numbers); game_globals.h and
+# game_fields.h are gated whole (tables: one member a line). Not in clang-tidy's scope (the converted code would flood
+# it; its baseline is the VR module's). Its generated views, declarations and tables stay out.
++ Quake/game/**
+-tidy Quake/game/**
 - Quake/game/gview/**
 - Quake/game/decls/**
 - Quake/game/game_bi.h

@@ -318,7 +318,7 @@ void build()
     for (int i = 1; i < qcvm->num_edicts; i++)
     {
         edict_t* e = EDICT_NUM(i);
-        if (e->free || ZA_STRCMP(PR_GetString(e->v.classname), "trigger_teleport"))
+        if (e->free || ZA_STRCMP(PR_GetString(e->v.classname), "trigger_teleport") != 0)
         {
             continue;
         }
@@ -2640,7 +2640,7 @@ void selfViewTest_f()
         return;
     }
     const bool sidesOnly = !ZA_STRCMP(step, "sides");
-    if (ZA_STRCMP(step, "end") && !sidesOnly)
+    if (ZA_STRCMP(step, "end") != 0 && !sidesOnly)
     {
         Con_Printf("%s start | end | sides\n", name);
         return;

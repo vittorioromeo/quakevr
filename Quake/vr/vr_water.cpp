@@ -1570,6 +1570,7 @@ void uploadMesh(const MeshBuild& b)
         {
             for (za::SizeT i = 0; i < bytes; i++)
             {
+                // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): hashes bytes the caller filled
                 hash = (hash ^ static_cast<const byte*>(data)[i]) * 16777619u;
             }
         };
@@ -2249,6 +2250,7 @@ bool addBlood(const glm::vec3& at, float amount, float above, float* surfaceZ)
         // Up to the surface, at most 192 units (deeper, or under a ceiling: none on it).
         glm::vec3 wet   = at;
         bool      found = false;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
         for (float d = 16.f; d <= 192.f && !found; d += 16.f)
         {
             const glm::vec3 q = at + glm::vec3{0.f, 0.f, d};
@@ -2307,6 +2309,7 @@ void bloodTest_f()
     const float     amount = Cmd_Argc() > 2 ? static_cast<float>(atof(Cmd_Argv(2))) : 1.f;
     // Down from that far ahead (at the eye's height) to the first liquid, 512 units at most.
     const glm::vec3 ahead = eye + glm::vec3{fwd[0], fwd[1], 0.f} * dist;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
     for (float d = 0.f; d <= 512.f; d += 8.f)
     {
         const glm::vec3 p = ahead - glm::vec3{0.f, 0.f, d};

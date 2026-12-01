@@ -4036,11 +4036,13 @@ void setupSawHandle()
         }
         // Kept sorted, nearest first.
         int at = count < most ? count++ : most - 1;
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): most >= 1, count <= most
         while (at > 0 && nearest[at - 1].dist > d)
         {
             nearest[at] = nearest[at - 1];
             at--;
         }
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): most >= 1, count <= most
         nearest[at] = {e, d};
     }
 
@@ -5312,6 +5314,7 @@ const ViewEntity* find(const entity_t* e)
         const auto* clone = reinterpret_cast<const unsigned char*>(clones);
         if (p >= clone && p < clone + sizeof(clones))
         {
+            // NOLINTNEXTLINE(bugprone-sizeof-expression): a byte offset into ViewEntity units
             const ViewEntity* c = clones + (p - clone) / sizeof(ViewEntity);
             return &c->ent == e ? c : nullptr;
         }
@@ -5320,6 +5323,7 @@ const ViewEntity* find(const entity_t* e)
 
     // The view entities are one run of ViewEntity (Entities holds nothing else): the one it falls in.
     static_assert(sizeof(Entities) % sizeof(ViewEntity) == 0 && alignof(Entities) == alignof(ViewEntity));
+    // NOLINTNEXTLINE(bugprone-sizeof-expression): a byte offset into ViewEntity units
     const auto* ve = reinterpret_cast<const ViewEntity*>(&entities()) + (p - first) / sizeof(ViewEntity);
     return &ve->ent == e ? ve : nullptr;
 }
@@ -5342,6 +5346,7 @@ int drawGroup(const entity_t* e)
     {                                                                                                         \
         offsetof(Entities, member) / sizeof(ViewEntity), sizeof(Entities::member) / sizeof(ViewEntity), group \
     }
+    // NOLINTBEGIN(bugprone-sizeof-expression): members' offsets and sizes in ViewEntity units
     static constexpr Range ranges[] =
         {QVR_DRAW_RANGE(weapon, VR_DRAW_HELD),
          QVR_DRAW_RANGE(weaponMorph, VR_DRAW_HELD),
@@ -5365,6 +5370,7 @@ int drawGroup(const entity_t* e)
         QVR_DRAW_RANGE(holsterAttach, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldAttach, VR_DRAW_LYING),
         QVR_DRAW_RANGE(rail, VR_DRAW_HELD), QVR_DRAW_RANGE(holsterRail, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldRail, VR_DRAW_LYING)};
     // clang-format on
+    // NOLINTEND(bugprone-sizeof-expression)
 #undef QVR_DRAW_RANGE
     // Every member in a range (the heavy revolver's parts were not: drawn as OTHER, flatscreen play's model FOV missed them).
     static_assert(

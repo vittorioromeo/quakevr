@@ -681,6 +681,7 @@ static void TexMgr_SkinToNormals(
             }
             // forms: the slopes of broader blurs (a blurred step's slope falls as 1 / sigma: made up for by its square root)
             const int fs = (int)step - 1;
+            // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): step is 1..SKIN_FORMS here
             int r = radius[fs] * q_max(1, (int)(texelsperunit + 0.5f)); // an image finer than the skin: as wide on the model
             float k = formweight[fs] * ZA_MATH_SQRTF(ZA_MATH_SQRTF(r * (r + 1.f)));
             TexMgr_BlurIslands(blur, col, wgt, width, height, r, scratch);
@@ -1311,7 +1312,7 @@ extern "C" int VR_MakeNormalMap(gltexture_t* glt, byte* data, int kind, int worl
                 ZA_MEMCPY(data, cached, n);
             else
             {
-                SkinNormalStats st;
+                SkinNormalStats st{};
                 TexMgr_EnsureHeightMask();
                 TexMgr_SkinToNormals(TexMgr_CurrentMask(),
                                      data,

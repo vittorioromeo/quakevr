@@ -151,12 +151,12 @@ using geom::smooth01;
 struct Rings
 {
     int       n{0};
-    glm::vec3 centre[bridgeMostRings];
-    glm::quat turn[bridgeMostRings];
-    glm::vec3 along[bridgeMostRings];              // the curve's direction there
-    glm::vec3 inside[bridgeMostRings];             // towards the inside of the bend, square to `along` (none: zero)
-    glm::vec2 corner[bridgeMostRings][bridgeCols]; // local xy (the ring's frame), folds and pushes on
-    float     z[bridgeMostRings][bridgeCols];
+    glm::vec3 centre[bridgeMostRings]{};
+    glm::quat turn[bridgeMostRings]{};
+    glm::vec3 along[bridgeMostRings]{};              // the curve's direction there
+    glm::vec3 inside[bridgeMostRings]{};             // towards the inside of the bend, square to `along` (none: zero)
+    glm::vec2 corner[bridgeMostRings][bridgeCols]{}; // local xy (the ring's frame), folds and pushes on
+    float     z[bridgeMostRings][bridgeCols]{};
 };
 
 } // namespace
@@ -929,8 +929,8 @@ struct TraceBody
 {
     int       ent{-1}, frame{-1};
     bool      had[NumJoints]{};
-    glm::vec3 P[NumJoints][bridgeMostRings * ringVerts];
-    glm::vec3 X[NumJoints][bridgeMostRings], Z[NumJoints][bridgeMostRings];
+    glm::vec3 P[NumJoints][bridgeMostRings * ringVerts]{};
+    glm::vec3 X[NumJoints][bridgeMostRings]{}, Z[NumJoints][bridgeMostRings]{};
 };
 TraceBody traced[traceBodies];
 } // namespace
@@ -1789,7 +1789,7 @@ QVR_DEBUG_CMD void bridgeCheck_f()
     char what[320];
     for (const char* model : bridgeCheckModels)
     {
-        if (only && ZA_STRCMP(only, model))
+        if (only && ZA_STRCMP(only, model) != 0)
         {
             continue;
         }

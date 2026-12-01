@@ -56,8 +56,8 @@ constexpr game::StrImm parrybash {54569}; // "parrybash"
 constexpr game::StrImm shove {54550}; // "shove"
 constexpr game::StrImm yes {58128}; // "yes"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -118,7 +118,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 	int ternary, sub, point, b, ternary_77515;
 	glm::vec3 at;
 	// if(!(xAttacker.flags & FL_CLIENT) || xTarg == xAttacker)
-	if ((!(float)((int)E(xAttacker)->flags & (int)G->FL_CLIENT_)) || (xTarg == xAttacker))
+	if ((!(float)((int)E (xAttacker)->flags & (int)G->FL_CLIENT_)) || (xTarg == xAttacker))
 	{
 		// return;
 		return;
@@ -135,9 +135,9 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 		{
 			ternary = qstr::bash.id ();
 		}
-		I(OFS_RETURN) = qc::VR_Motion_HandSub(G->hit_hand).id ();
+		I (OFS_RETURN) = qc::VR_Motion_HandSub (G->hit_hand).id ();
 		// hit_pos, xTarg, "");
-		qc::VR_Motion_Event(Str (ternary), Str (QI(F(OFS_RETURN))), G->hit_hand, xDamage, G->hit_pos, xTarg, qstr::empty);
+		qc::VR_Motion_Event (Str (ternary), Str (QI (F (OFS_RETURN))), G->hit_hand, xDamage, G->hit_pos, xTarg, qstr::empty);
 		// return;
 		return;
 	}
@@ -145,8 +145,8 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 	if (G->hit_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// VR_Motion_Event("shove", VR_Motion_HandSub(hit_hand), hit_hand, xDamage, hit_pos, xTarg, "");
-		I(OFS_RETURN) = qc::VR_Motion_HandSub(G->hit_hand).id ();
-		qc::VR_Motion_Event(qstr::shove, Str (QI(F(OFS_RETURN))), G->hit_hand, xDamage, G->hit_pos, xTarg, qstr::empty);
+		I (OFS_RETURN) = qc::VR_Motion_HandSub (G->hit_hand).id ();
+		qc::VR_Motion_Event (qstr::shove, Str (QI (F (OFS_RETURN))), G->hit_hand, xDamage, G->hit_pos, xTarg, qstr::empty);
 		// return;
 		return;
 	}
@@ -154,7 +154,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 	if (G->hit_kind == G->VR_ATT_DAGGER_)
 	{
 		// VR_Motion_Event("headbutt", "", -1, xDamage, hit_pos, xTarg, "");
-		qc::VR_Motion_Event(qstr::headbutt, qstr::empty, -1.0f, xDamage, G->hit_pos, xTarg, qstr::empty);
+		qc::VR_Motion_Event (qstr::headbutt, qstr::empty, -1.0f, xDamage, G->hit_pos, xTarg, qstr::empty);
 		// return;
 		return;
 	}
@@ -181,38 +181,38 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 	// vector at = hit_pos;
 	at = G->hit_pos;
 	// if(hand >= 0 && xAttacker.ishuman)
-	if ((hand >= 0.0f) && E(xAttacker)->ishuman)
+	if ((hand >= 0.0f) && E (xAttacker)->ishuman)
 	{
 		// entity oldSelf = self;
 		// self = xAttacker;
 		{
 			const SelfScope selfScope (xAttacker);
 			// entity b = VR_Blow(hand);
-			b = qc::VR_Blow(game::self (), hand).ofs ();
+			b = qc::VR_Blow (game::self (), hand).ofs ();
 			// self = oldSelf;
 		}
 		// sub = VR_Melee_Category(b.mh_kind, b.mh_thing);
-		sub = qc::VR_Melee_Category(E(b)->mh_kind, E(b)->mh_thing).id ();
+		sub = qc::VR_Melee_Category (E (b)->mh_kind, E (b)->mh_thing).id ();
 		// point = b.mh_part;
-		point = E(b)->mh_part.id ();
+		point = E (b)->mh_part.id ();
 		// if(at == '0 0 0')
-		if (qveq(at, glm::vec3(0.0f, 0.0f, 0.0f)))
+		if (qveq (at, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
 			// at = b.mh_c_pos;
-			at = E(b)->mh_c_pos;
+			at = E (b)->mh_c_pos;
 		}
 		// VR_Motion_Event("melee", sub, hand, xDamage, at, xTarg, point);
 	}
-	qc::VR_Motion_Event(qstr::melee, Str (sub), hand, xDamage, at, xTarg, Str (point));
+	qc::VR_Motion_Event (qstr::melee, Str (sub), hand, xDamage, at, xTarg, Str (point));
 	// if(hand >= 0 && xAttacker.ishuman)
-	if ((hand >= 0.0f) && E(xAttacker)->ishuman)
+	if ((hand >= 0.0f) && E (xAttacker)->ishuman)
 	{
 		// entity oldSelf2 = self;
 		// self = xAttacker;
 		{
 			const SelfScope selfScope2 (xAttacker);
 			// float decap = VR_Decap_Judge(xTarg, hand);
-			decap = qc::VR_Decap_Judge(game::self (), xTarg, hand);
+			decap = qc::VR_Decap_Judge (game::self (), xTarg, hand);
 			// self = oldSelf2;
 		}
 		// if(decap >= 0)
@@ -227,7 +227,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 			{
 				ternary_77515 = qstr::no.id ();
 			}
-			qc::VR_Motion_Event(qstr::decap, Str (ternary_77515), hand, 0.0f, at, xTarg, G->vr_decap_judge_why);
+			qc::VR_Motion_Event (qstr::decap, Str (ternary_77515), hand, 0.0f, at, xTarg, G->vr_decap_judge_why);
 		}
 		// };
 	}
@@ -246,116 +246,117 @@ void VR_Motion_Sample (Ent self, Ent xTarget)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(hand < 2.0f)) break;
+		if (!(hand < 2.0f))
+			break;
 		// entity pb = VR_Blow(hand);
-		pb = qc::VR_Blow(self, hand).ofs ();
+		pb = qc::VR_Blow (self, hand).ofs ();
 		// VR_Melee_LayoutOf(pb);
-		qc::VR_Melee_LayoutOf(Ent (pb));
+		qc::VR_Melee_LayoutOf (Ent (pb));
 		// if(pb.mh_thing == VR_MTHING_SWORD)
-		if (E(pb)->mh_thing == G->TRUE_)
+		if (E (pb)->mh_thing == G->TRUE_)
 		{
 			// VR_MOTION_POINT(0)
-			if (0.0f < E(pb)->mh_n)
+			if (0.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, E(pb)->mh_cp_0_, Str (G->vr_mpt_name[0]));
+				bi::motionpoint (hand, E (pb)->mh_cp_0_, Str (G->vr_mpt_name[0]));
 			}
 			// VR_MOTION_POINT(1)
-			if (1.0f < E(pb)->mh_n)
+			if (1.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 3)), Str (G->vr_mpt_name[1]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 3)), Str (G->vr_mpt_name[1]));
 			}
 			// VR_MOTION_POINT(3)
-			if (3.0f < E(pb)->mh_n)
+			if (3.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 9)), Str (G->vr_mpt_name[3]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 9)), Str (G->vr_mpt_name[3]));
 			}
 			// VR_MOTION_POINT(5)
-			if (5.0f < E(pb)->mh_n)
+			if (5.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 15)), Str (G->vr_mpt_name[5]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 15)), Str (G->vr_mpt_name[5]));
 			}
 			// VR_MOTION_POINT(6)
-			if (6.0f < E(pb)->mh_n)
+			if (6.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 18)), Str (G->vr_mpt_name[6]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 18)), Str (G->vr_mpt_name[6]));
 			}
 			// VR_MOTION_POINT(8)
-			if (8.0f < E(pb)->mh_n)
+			if (8.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 24)), Str (G->vr_mpt_name[8]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 24)), Str (G->vr_mpt_name[8]));
 			}
 			// else if(pb.mh_thing == VR_MTHING_CROWBAR)
 		}
-		else if (E(pb)->mh_thing == G->AID_PLASMA_)
+		else if (E (pb)->mh_thing == G->AID_PLASMA_)
 		{
 			// VR_MOTION_POINT(0) // the chisel end, the grip, the bar, the hook
-			if (0.0f < E(pb)->mh_n)
+			if (0.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, E(pb)->mh_cp_0_, Str (G->vr_mpt_name[0]));
+				bi::motionpoint (hand, E (pb)->mh_cp_0_, Str (G->vr_mpt_name[0]));
 			}
 			// VR_MOTION_POINT(1)
-			if (1.0f < E(pb)->mh_n)
+			if (1.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 3)), Str (G->vr_mpt_name[1]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 3)), Str (G->vr_mpt_name[1]));
 			}
 			// VR_MOTION_POINT(2)
-			if (2.0f < E(pb)->mh_n)
+			if (2.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 6)), Str (G->vr_mpt_name[2]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 6)), Str (G->vr_mpt_name[2]));
 			}
 			// VR_MOTION_POINT(4)
-			if (4.0f < E(pb)->mh_n)
+			if (4.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 12)), Str (G->vr_mpt_name[4]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 12)), Str (G->vr_mpt_name[4]));
 			}
 			// VR_MOTION_POINT(6)
-			if (6.0f < E(pb)->mh_n)
+			if (6.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 18)), Str (G->vr_mpt_name[6]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 18)), Str (G->vr_mpt_name[6]));
 			}
 			// VR_MOTION_POINT(7)
-			if (7.0f < E(pb)->mh_n)
+			if (7.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 21)), Str (G->vr_mpt_name[7]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 21)), Str (G->vr_mpt_name[7]));
 			}
 			// else
 			// VR_MOTION_POINT(0)
 		}
 		else
 		{
-			if (0.0f < E(pb)->mh_n)
+			if (0.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, E(pb)->mh_cp_0_, Str (G->vr_mpt_name[0]));
+				bi::motionpoint (hand, E (pb)->mh_cp_0_, Str (G->vr_mpt_name[0]));
 			}
 			// VR_MOTION_POINT(1)
-			if (1.0f < E(pb)->mh_n)
+			if (1.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 3)), Str (G->vr_mpt_name[1]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 3)), Str (G->vr_mpt_name[1]));
 			}
 			// VR_MOTION_POINT(2)
-			if (2.0f < E(pb)->mh_n)
+			if (2.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 6)), Str (G->vr_mpt_name[2]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 6)), Str (G->vr_mpt_name[2]));
 			}
 			// VR_MOTION_POINT(3)
-			if (3.0f < E(pb)->mh_n)
+			if (3.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 9)), Str (G->vr_mpt_name[3]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 9)), Str (G->vr_mpt_name[3]));
 			}
 			// VR_MOTION_POINT(4)
-			if (4.0f < E(pb)->mh_n)
+			if (4.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 12)), Str (G->vr_mpt_name[4]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 12)), Str (G->vr_mpt_name[4]));
 			}
 			// VR_MOTION_POINT(5)
-			if (5.0f < E(pb)->mh_n)
+			if (5.0f < E (pb)->mh_n)
 			{
-				bi::motionpoint (hand, QCPP_LOADV3(pb, I(g::mh_cp + 15)), Str (G->vr_mpt_name[5]));
+				bi::motionpoint (hand, QCPP_LOADV3 (pb, I (g::mh_cp + 15)), Str (G->vr_mpt_name[5]));
 			}
 			// if(VR_Parry_WeaponLine(self, hand))
 		}
-		t0 = qc::VR_Parry_WeaponLine(self, hand) != 0.0f;
-		if (QI(t0))
+		t0 = qc::VR_Parry_WeaponLine (self, hand) != 0.0f;
+		if (QI (t0))
 		{
 			// motionvalue(hand == cVR_MainHand ? "m_butt" : "o_butt", vr_parry_butt);
 			if (hand == G->TRUE_)
@@ -382,21 +383,21 @@ void VR_Motion_Sample (Ent self, Ent xTarget)
 		hand = hand + 1.0f;
 	}
 	// vector to = VRForwardOf('0 1 0' * self.v_viewangle_y);
-	to = qc::VRForwardOf(glm::vec3(0.0f, 1.0f, 0.0f) * self->v_viewangle.y);
+	to = qc::VRForwardOf (glm::vec3 (0.0f, 1.0f, 0.0f) * self->v_viewangle.y);
 	// if(xTarget != world)
 	if (xTarget != G->world)
 	{
 		// vector d = xTarget.origin + (xTarget.mins + xTarget.maxs) * 0.5 - self.origin;
-		v0 = E(xTarget)->origin + ((E(xTarget)->mins + E(xTarget)->maxs) * 0.5f);
+		v0 = E (xTarget)->origin + ((E (xTarget)->mins + E (xTarget)->maxs) * 0.5f);
 		d = v0 - self->origin;
 		// d_z = 0;
 		d.z = 0.0f;
 		// if(vlen(d) > 0.1)
-		t0 = qbi::vlen(d) > 0.100000001f;
-		if (QI(t0))
+		t0 = qbi::vlen (d) > 0.100000001f;
+		if (QI (t0))
 		{
 			// to = normalize(d);
-			to = qbi::normalize(d);
+			to = qbi::normalize (d);
 		}
 		// vector oldForward = v_forward;
 	}
@@ -406,44 +407,44 @@ void VR_Motion_Sample (Ent self, Ent xTarget)
 	// vector oldUp = v_up;
 	oldUp = G->v_up;
 	// vector parry = '0 0 0';
-	parry = glm::vec3(0.0f, 0.0f, 0.0f);
+	parry = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// parry_z = VR_Parry_ArmsCrossed(self, to);
-	parry.z = qc::VR_Parry_ArmsCrossed(self, to);
+	parry.z = qc::VR_Parry_ArmsCrossed (self, to);
 	// motionvalue("parry", parry);
 	bi::motionvalue (qstr::parry, parry);
 	// entity bm = VR_Blow(cVR_MainHand);
-	bm = qc::VR_Blow(self, G->TRUE_).ofs ();
+	bm = qc::VR_Blow (self, G->TRUE_).ofs ();
 	// entity bo = VR_Blow(cVR_OffHand);
-	bo = qc::VR_Blow(self, G->cVR_OffHand).ofs ();
+	bo = qc::VR_Blow (self, G->cVR_OffHand).ofs ();
 	// vector guard = '-1 -1 0';
-	guard = glm::vec3(-1.0f, -1.0f, 0.0f);
+	guard = glm::vec3 (-1.0f, -1.0f, 0.0f);
 	// if(bm.mh_stance == 1)
-	if (E(bm)->mh_stance == 1.0f)
+	if (E (bm)->mh_stance == 1.0f)
 	{
 		// guard_x = cVR_MainHand;
 		guard.x = G->TRUE_;
 		// else if(bo.mh_stance == 1)
 	}
-	else if (E(bo)->mh_stance == 1.0f)
+	else if (E (bo)->mh_stance == 1.0f)
 	{
 		// guard_x = cVR_OffHand;
 		guard.x = G->cVR_OffHand;
 	}
 	// if(bm.mh_pushing)
-	if (E(bm)->mh_pushing != 0.0f)
+	if (E (bm)->mh_pushing != 0.0f)
 	{
 		// guard_y = cVR_MainHand;
 		guard.y = G->TRUE_;
 		// guard_z = bm.mh_push_dist;
-		guard.z = E(bm)->mh_push_dist;
+		guard.z = E (bm)->mh_push_dist;
 		// else if(bo.mh_pushing)
 	}
-	else if (E(bo)->mh_pushing != 0.0f)
+	else if (E (bo)->mh_pushing != 0.0f)
 	{
 		// guard_y = cVR_OffHand;
 		guard.y = G->cVR_OffHand;
 		// guard_z = bo.mh_push_dist;
-		guard.z = E(bo)->mh_push_dist;
+		guard.z = E (bo)->mh_push_dist;
 	}
 	// motionvalue("guard", guard);
 	bi::motionvalue (qstr::guard, guard);
@@ -454,23 +455,23 @@ void VR_Motion_Sample (Ent self, Ent xTarget)
 	// v_up = oldUp;
 	G->v_up = oldUp;
 	// motionvalue("m_blow", [vlen(bm.mh_vfar), vlen(bm.mh_vgrip), meleerun(bm, FALSE)]);
-	t0 = qbi::vlen(E(bm)->mh_vfar);
-	t1 = qbi::vlen(E(bm)->mh_vgrip);
+	t0 = qbi::vlen (E (bm)->mh_vfar);
+	t1 = qbi::vlen (E (bm)->mh_vgrip);
 	bi::meleerun (Ent (bm), G->cVR_OffHand);
 	v0.x = t0;
 	v0.y = t1;
-	v0.z = F(OFS_RETURN);
+	v0.z = F (OFS_RETURN);
 	bi::motionvalue (qstr::m_blow, v0);
 	// motionvalue("o_blow", [vlen(bo.mh_vfar), vlen(bo.mh_vgrip), meleerun(bo, FALSE)]);
-	t0 = qbi::vlen(E(bo)->mh_vfar);
-	t1 = qbi::vlen(E(bo)->mh_vgrip);
+	t0 = qbi::vlen (E (bo)->mh_vfar);
+	t1 = qbi::vlen (E (bo)->mh_vgrip);
 	bi::meleerun (Ent (bo), G->cVR_OffHand);
 	v0.x = t0;
 	v0.y = t1;
-	v0.z = F(OFS_RETURN);
+	v0.z = F (OFS_RETURN);
 	bi::motionvalue (qstr::o_blow, v0);
 	// VR_KdTrig_ChargeSample(); // (the shoulder charge's pose: `charge`, `charge_ok`)
-	qc::VR_KdTrig_ChargeSample(self);
+	qc::VR_KdTrig_ChargeSample (self);
 	// };
 }
 
@@ -490,14 +491,14 @@ void VR_Motion_Equip (Ent self, float xHand, float xWid, float xFlags)
 	if (xWid != 0.0f)
 	{
 		// VR_WeaponUtil_EntAddWeapon(self, xWid);
-		qc::VR_WeaponUtil_EntAddWeapon(self, xWid);
+		qc::VR_WeaponUtil_EntAddWeapon (self, xWid);
 	}
 	// VRGiveEntWeapon(self, xHand, xWid, xFlags & QVR_WPNFLAG_USE_SECONDARY_AMMO, WeaponIdToBaseClipSize(xWid));
 	t0 = (float)((int)xFlags & (int)G->TRUE_);
-	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(xWid);
-	qc::VRGiveEntWeapon(self, xHand, xWid, t0, F(OFS_RETURN));
+	F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (xWid);
+	qc::VRGiveEntWeapon (self, xHand, xWid, t0, F (OFS_RETURN));
 	// W_SetCurrentAmmoFor(xHand);
-	qc::W_SetCurrentAmmoFor(self, xHand);
+	qc::W_SetCurrentAmmoFor (self, xHand);
 	// };
 }
 } // namespace qc
@@ -507,37 +508,43 @@ namespace qct
 {
 void VR_Motion_Event ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Motion_Event (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3), QV(OFS_PARM4), Ent (I(OFS_PARM5)), Str (I(OFS_PARM6)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Motion_Event (Str (I (OFS_PARM0)),
+	                     Str (I (OFS_PARM1)),
+	                     F (OFS_PARM2),
+	                     F (OFS_PARM3),
+	                     QV (OFS_PARM4),
+	                     Ent (I (OFS_PARM5)),
+	                     Str (I (OFS_PARM6)));
+	QCPP_DONEG ();
 }
 void VR_Anim_Event ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Anim_Event (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)), F(OFS_PARM2), Str (I(OFS_PARM3)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Anim_Event (Ent (I (OFS_PARM0)), Str (I (OFS_PARM1)), F (OFS_PARM2), Str (I (OFS_PARM3)));
+	QCPP_DONEG ();
 }
 void VR_Motion_HandSub ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Motion_HandSub (F(OFS_PARM0)).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_Motion_HandSub (F (OFS_PARM0)).id ();
 }
 void VR_Motion_Hit ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Motion_Hit (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Motion_Hit (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), F (OFS_PARM3));
+	QCPP_DONEG ();
 }
 void VR_Motion_Sample ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Motion_Sample (game::self (), Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Motion_Sample (game::self (), Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void VR_Motion_Equip ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Motion_Equip (game::self (), F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Motion_Equip (game::self (), F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 } // namespace qct

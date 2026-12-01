@@ -22,7 +22,8 @@ GAME = os.path.join(TREE, 'Quake', 'game')
 
 TYPES = {1: 'game::Str', 4: 'game::Ent', 6: 'game::Fn'}
 EVNUM = {'ev_string': 1, 'ev_entity': 4, 'ev_function': 6}
-MEMBER = re.compile(r'^(\t)(int|game::Str|game::Ent|game::Fn) (\w+);( // \d+.*)?$')
+# (any spacing: game_fields.h / game_globals.h are in the clang-format scope, gated whole: one member a line)
+MEMBER = re.compile(r'^([ \t]+)(int|game::Str|game::Ent|game::Fn)([ \t]+)(\w+)([ \t]*;)([ \t]*//[ \t]*\d+.*)?$')
 
 
 def read(path):
@@ -64,11 +65,11 @@ def retype(path, types):
         m = MEMBER.match(line.rstrip('\r'))
         if not m:
             continue
-        want = TYPES.get(types.get(m.group(3), 0), 'int')
+        want = TYPES.get(types.get(m.group(4), 0), 'int')
         if want != m.group(2):
             cr = '\r' if line.endswith('\r') else ''
-            lines[i] = '%s%s %s;%s%s' % (m.group(1), want, m.group(3), m.group(4) or '', cr)
-            changed.append(m.group(3))
+            lines[i] = '%s%s%s%s%s%s%s' % (m.group(1), want, m.group(3), m.group(4), m.group(5), m.group(6) or '', cr)
+            changed.append(m.group(4))
     return '\n'.join(lines), changed
 
 

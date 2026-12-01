@@ -40,8 +40,8 @@ constexpr game::StrImm progs_vrdoll_fem_mdl {56493}; // "progs/vrdoll_fem.mdl"
 constexpr game::StrImm progs_vrdoll_lean_mdl {56490}; // "progs/vrdoll_lean.mdl"
 constexpr game::StrImm progs_vrdoll_mdl {56491}; // "progs/vrdoll.mdl"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -60,18 +60,18 @@ void VR_DeathDoll_Precache ()
 	{
 		bi::fileexists (qstr::progs_vrdoll_mdl);
 	}
-	t0 = t0 && F(OFS_RETURN);
-	if (QI(t0))
+	t0 = t0 && F (OFS_RETURN);
+	if (QI (t0))
 	{
 		bi::fileexists (qstr::progs_vrdoll_brawny_mdl);
 	}
-	t0 = t0 && F(OFS_RETURN);
-	if (QI(t0))
+	t0 = t0 && F (OFS_RETURN);
+	if (QI (t0))
 	{
 		// fileexists("progs/vrdoll_fem.mdl"))
 		bi::fileexists (qstr::progs_vrdoll_fem_mdl);
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && F (OFS_RETURN))
 	{
 		// precache_model("progs/vrdoll_lean.mdl");
 		bi::precache_model (qstr::progs_vrdoll_lean_mdl);
@@ -94,7 +94,7 @@ float VR_DeathDoll_Avatar (Ent b, Ent p)
 	const FnFrame frame (fnum::VR_DeathDoll_Avatar);
 	glm::vec3 ab, v0;
 	// if(!vr_deathdoll_models)
-	if (!QI(G->vr_deathdoll_models))
+	if (!QI (G->vr_deathdoll_models))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -130,7 +130,7 @@ float VR_DeathDoll_Avatar (Ent b, Ent p)
 	}
 	bi::setsize (b, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// b.model_scale = '1 1 1' * (ab_y - 1); // (an offset from 1: the engine's ragdoll and drawing scale)
-	v0 = glm::vec3(1.0f, 1.0f, 1.0f) * (ab.y - 1.0f);
+	v0 = glm::vec3 (1.0f, 1.0f, 1.0f) * (ab.y - 1.0f);
 	b.set (&qfields::model_scale, v0);
 	// b.frame = 0;
 	b.set (&qfields::frame, 0.0f);
@@ -138,7 +138,7 @@ float VR_DeathDoll_Avatar (Ent b, Ent p)
 	if (ab.y > 1.0f)
 	{
 		// setorigin(b, b.origin + '0 0 24' * (ab_y - 1)); // (the feet, at -24 * size, on the floor)
-		bi::setorigin (b, E(b)->origin + (glm::vec3(0.0f, 0.0f, 24.0f) * (ab.y - 1.0f)));
+		bi::setorigin (b, E (b)->origin + (glm::vec3 (0.0f, 0.0f, 24.0f) * (ab.y - 1.0f)));
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -149,15 +149,15 @@ float VR_DeathDoll_Has (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeathDoll_Has);
-	int t1 = I(80717); // (read before written on a path: the VM's slot)
+	int t1 = I (80717); // (read before written on a path: the VM's slot)
 	int t0;
 	// return p.vr_deathdoll_body != world && p.vr_deathdoll_body.vr_deathdoll == p;
-	t0 = QI(E(p)->vr_deathdoll_body != G->world);
+	t0 = QI (E (p)->vr_deathdoll_body != G->world);
 	if (t0)
 	{
-		t1 = QI(E(E(p)->vr_deathdoll_body)->vr_deathdoll == p);
+		t1 = QI (E (E (p)->vr_deathdoll_body)->vr_deathdoll == p);
 	}
-	return QF(t0) && QF(t1);
+	return QF (t0) && QF (t1);
 }
 
 // vr_deathdoll.qc:69
@@ -165,20 +165,20 @@ float VR_DeathDoll_InUse (Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeathDoll_InUse);
-	int t1 = I(80717); // (read before written on a path: the VM's slot)
+	int t1 = I (80717); // (read before written on a path: the VM's slot)
 	int t0;
 	// return b.vr_deathdoll != world && b.vr_deathdoll.health <= 0 && b.vr_deathdoll.vr_deathdoll_body == b;
-	t0 = QI(E(b)->vr_deathdoll != G->world);
+	t0 = QI (E (b)->vr_deathdoll != G->world);
 	if (t0)
 	{
-		t1 = QI(E(E(b)->vr_deathdoll)->health <= 0.0f);
+		t1 = QI (E (E (b)->vr_deathdoll)->health <= 0.0f);
 	}
-	t0 = QI(QF(t0) && QF(t1));
+	t0 = QI (QF (t0) && QF (t1));
 	if (t0)
 	{
-		t1 = QI(E(E(b)->vr_deathdoll)->vr_deathdoll_body == b);
+		t1 = QI (E (E (b)->vr_deathdoll)->vr_deathdoll_body == b);
 	}
-	return QF(t0) && QF(t1);
+	return QF (t0) && QF (t1);
 }
 
 // vr_deathdoll.qc:75
@@ -208,12 +208,12 @@ float VR_DeathDoll_Make (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeathDoll_Make);
-	float t1 = F(80717); // (read before written on a path: the VM's slot)
+	float t1 = F (80717); // (read before written on a path: the VM's slot)
 	float first, last, i, t0;
 	int b;
 	glm::vec3 v0, v1;
 	// if(cvar_hget(cvarh_vr_death_view) < 1 || p.health < -40)
-	if (qbi::cvar_hget(G->cvarh_vr_death_view) < 1.0f || E(p)->health < -40.0f)
+	if (qbi::cvar_hget (G->cvarh_vr_death_view) < 1.0f || E (p)->health < -40.0f)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -227,19 +227,19 @@ float VR_DeathDoll_Make (Ent p)
 	// setsize(b, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (Ent (b), G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// setorigin(b, p.origin);
-	bi::setorigin (Ent (b), E(p)->origin);
+	bi::setorigin (Ent (b), E (p)->origin);
 	// b.angles = '0 0 0';
-	Ent (b).set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (b).set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// b.angles_y = p.angles_y;
-	QSETF(b, fld::angles_y, 179013, E(p)->angles.y);
+	QSETF (b, fld::angles_y, 179013, E (p)->angles.y);
 	// b.frame = p.frame;
-	Ent (b).set (&qfields::frame, E(p)->frame);
+	Ent (b).set (&qfields::frame, E (p)->frame);
 	// if(p.modelindex != b.modelindex || b.frame > 142)
-	t1 = E(b)->modelindex;
-	t0 = E(p)->modelindex != t1;
-	if (!QI(t0))
+	t1 = E (b)->modelindex;
+	t0 = E (p)->modelindex != t1;
+	if (!QI (t0))
 	{
-		t1 = E(b)->frame > 142.0f;
+		t1 = E (b)->frame > 142.0f;
 	}
 	if (t0 || t1)
 	{
@@ -247,9 +247,9 @@ float VR_DeathDoll_Make (Ent p)
 		Ent (b).set (&qfields::frame, 12.0f);
 	}
 	// b.skin = p.skin;
-	Ent (b).set (&qfields::skin, E(p)->skin);
+	Ent (b).set (&qfields::skin, E (p)->skin);
 	// b.colormap = p.colormap;
-	Ent (b).set (&qfields::colormap, E(p)->colormap);
+	Ent (b).set (&qfields::colormap, E (p)->colormap);
 	// b.movetype = MOVETYPE_TOSS;
 	Ent (b).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// b.flags = FL_MONSTER; // (a dead monster's body to the engine: its ragdoll, its corpse)
@@ -257,40 +257,40 @@ float VR_DeathDoll_Make (Ent p)
 	// b.health = -1;
 	Ent (b).set (&qfields::health, -1.0f);
 	// b.velocity = p.velocity;
-	Ent (b).set (&qfields::velocity, E(p)->velocity);
+	Ent (b).set (&qfields::velocity, E (p)->velocity);
 	// if(p.vr_deathdoll_pushtime == time)
-	if (E(p)->vr_deathdoll_pushtime == G->time)
+	if (E (p)->vr_deathdoll_pushtime == G->time)
 	{
 		// b.velocity = b.velocity + p.vr_deathdoll_push * (cvar_hget(cvarh_vr_death_ragdoll_push) - 1);
-		v0 = E(b)->velocity;
-		v1 = E(p)->vr_deathdoll_push;
-		t0 = qbi::cvar_hget(G->cvarh_vr_death_ragdoll_push) - 1.0f;
+		v0 = E (b)->velocity;
+		v1 = E (p)->vr_deathdoll_push;
+		t0 = qbi::cvar_hget (G->cvarh_vr_death_ragdoll_push) - 1.0f;
 		v0 = v0 + (v1 * t0);
 		Ent (b).set (&qfields::velocity, v0);
 	}
 	// if(vlen(b.velocity) > VR_DEATHDOLL_MAXSPEED)
-	if (qbi::vlen(E(b)->velocity) > G->GH_HOLD_SPEED_)
+	if (qbi::vlen (E (b)->velocity) > G->GH_HOLD_SPEED_)
 	{
 		// b.velocity = normalize(b.velocity) * VR_DEATHDOLL_MAXSPEED;
-		Ent (b).set (&qfields::velocity, qbi::normalize(E(b)->velocity) * G->GH_HOLD_SPEED_);
+		Ent (b).set (&qfields::velocity, qbi::normalize (E (b)->velocity) * G->GH_HOLD_SPEED_);
 	}
 	// b.vr_deathdoll = p;
 	Ent (b).set (&qfields::vr_deathdoll, p);
 	// b.vr_corpse_since = time;
 	Ent (b).set (&qfields::vr_corpse_since, G->time);
 	// b.vr_pp_type = p.vr_pp_type;
-	Ent (b).set (&qfields::vr_pp_type, E(p)->vr_pp_type);
+	Ent (b).set (&qfields::vr_pp_type, E (p)->vr_pp_type);
 	// b.vr_pp_mask = p.vr_pp_mask;
-	Ent (b).set (&qfields::vr_pp_mask, E(p)->vr_pp_mask);
+	Ent (b).set (&qfields::vr_pp_mask, E (p)->vr_pp_mask);
 	// float first = 41;
 	first = 41.0f;
 	// float last = 49;
 	last = 49.0f;
 	// if(p.weapon != WID_AXE)
-	if (E(p)->weapon != 2.0f)
+	if (E (p)->weapon != 2.0f)
 	{
 		// float i = floor(random() * 5);
-		i = qbi::floor(qbi::random() * 5.0f);
+		i = qbi::floor (qbi::random () * 5.0f);
 		// if(i < 1)      { first = 50; last = 60; }
 		if (i < 1.0f)
 		{
@@ -331,8 +331,8 @@ float VR_DeathDoll_Make (Ent p)
 	// b.nextthink = time + 0.1;
 	Ent (b).set (&qfields::nextthink, G->time + 0.100000001f);
 	// if(VR_DeathDoll_Avatar(b, p))
-	t0 = qc::VR_DeathDoll_Avatar(Ent (b), p) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_DeathDoll_Avatar (Ent (b), p) != 0.0f;
+	if (QI (t0))
 	{
 		// b.think = SUB_Null; // (one frame, no death animation: a client drawing no ragdoll draws it standing)
 		Ent (b).set (&qfields::think, G->SUB_Null);
@@ -340,15 +340,15 @@ float VR_DeathDoll_Make (Ent p)
 		Ent (b).set (&qfields::nextthink, 0.0f);
 	}
 	// VR_Corpse_Arm(b); // (a corpse lying still: the engine's ragdoll at once, gibbed by enough damage)
-	qc::VR_Corpse_Arm(Ent (b));
+	qc::VR_Corpse_Arm (Ent (b));
 	// b.solid = SOLID_NOT_BUT_TOUCHABLE;
 	Ent (b).set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// setorigin(b, b.origin);
-	bi::setorigin (Ent (b), E(b)->origin);
+	bi::setorigin (Ent (b), E (b)->origin);
 	// p.vr_deathdoll_body = b;
 	p.set (&qfields::vr_deathdoll_body, Ent (b));
 	// dprint(sprintf("deathdoll: %s's body made, moving %v\n", p.netname, b.velocity));
-	bi::dprint (bi::sprintf (qstr::deathdoll_s_s_body_made_moving, E(p)->netname.bits (), E(b)->velocity));
+	bi::dprint (bi::sprintf (qstr::deathdoll_s_s_body_made_moving, E (p)->netname.bits (), E (b)->velocity));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -359,34 +359,34 @@ namespace qct
 {
 void VR_DeathDoll_Precache ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_DeathDoll_Precache ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_DeathDoll_Avatar ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_DeathDoll_Avatar (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_DeathDoll_Avatar (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
 }
 void VR_DeathDoll_Has ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_DeathDoll_Has (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_DeathDoll_Has (Ent (I (OFS_PARM0)));
 }
 void VR_DeathDoll_InUse ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_DeathDoll_InUse (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_DeathDoll_InUse (Ent (I (OFS_PARM0)));
 }
 void VR_DeathDoll_Anim ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_DeathDoll_Anim (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_DeathDoll_Make ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_DeathDoll_Make (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_DeathDoll_Make (Ent (I (OFS_PARM0)));
 }
 } // namespace qct

@@ -50,8 +50,8 @@ constexpr game::StrImm s_megahealth_nl {75728}; // "'s Megahealth\n"
 constexpr game::StrImm you_got_armor_nl {53899}; // "You got armor\n"
 constexpr game::StrImm you_were_restored_by {75727}; // "You were restored by "
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -64,59 +64,60 @@ void cu_health_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_health_touch);
 	const Ent self = game::self ();
-	float t1 = F(87872); // (read before written on a path: the VM's slot)
+	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
 	int cu_pl;
 	// if (!cu_CheckValidTouch()) return;
-	t0 = qc::cu_CheckValidTouch();
-	if (!QI(t0))
+	t0 = qc::cu_CheckValidTouch ();
+	if (!QI (t0))
 	{
 		return;
 	}
 	// if (!cu_T_Heal(other, self.healamount, (self.spawnflags & cu_ITEM_HEALTH_MEGA)))
-	t0 = qc::cu_T_Heal(G->other, self->healamount, (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_));
-	if (!QI(t0))
+	t0 = qc::cu_T_Heal (G->other, self->healamount, (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_));
+	if (!QI (t0))
 	{
 		// return;
 		return;
 	}
 	// if (coop == 1 && self.spawnflags & cu_ITEM_HEALTH_MEGA)
 	t0 = G->coop == 1.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		t1 = (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
 	}
 	if (t0 && t1)
 	{
 		// cu_pl = cu_get_next_client(other);
-		cu_pl = qc::cu_get_next_client(G->other).ofs ();
+		cu_pl = qc::cu_get_next_client (G->other).ofs ();
 		// while (cu_pl != other)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(cu_pl != G->other.ofs ())) break;
+			if (!(cu_pl != G->other.ofs ()))
+				break;
 			// if (cu_T_Heal(cu_pl, 100, cu_FALSE))
-			t0 = qc::cu_T_Heal(Ent (cu_pl), 100.0f, G->cVR_OffHand) != 0.0f;
-			if (QI(t0))
+			t0 = qc::cu_T_Heal (Ent (cu_pl), 100.0f, G->cVR_OffHand) != 0.0f;
+			if (QI (t0))
 			{
 				// sprint(cu_pl, "You were restored by ");
-				qc::sprint(Ent (cu_pl), qstr::you_were_restored_by);
+				qc::sprint (Ent (cu_pl), qstr::you_were_restored_by);
 				// sprint(cu_pl, other.netname);
-				qc::sprint(Ent (cu_pl), game::Str (QI(E(G->other)->netname.bits ())));
+				qc::sprint (Ent (cu_pl), game::Str (QI (E (G->other)->netname.bits ())));
 				// sprint(cu_pl, "'s Megahealth\n");
-				qc::sprint(Ent (cu_pl), qstr::s_megahealth_nl);
+				qc::sprint (Ent (cu_pl), qstr::s_megahealth_nl);
 				// sound(cu_pl, cu_CHAN_ITEM, self.noise, 1, cu_ATTN_NORM);
-				qc::sound(Ent (cu_pl), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
+				qc::sound (Ent (cu_pl), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
 			}
 			// cu_pl = cu_get_next_client(cu_pl);
-			cu_pl = qc::cu_get_next_client(Ent (cu_pl)).ofs ();
+			cu_pl = qc::cu_get_next_client (Ent (cu_pl)).ofs ();
 		}
 		// }
 	}
 	// sound(other, cu_CHAN_ITEM, self.noise, 1, cu_ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
 	// cu_ItemTouched();
-	qc::cu_ItemTouched();
+	qc::cu_ItemTouched ();
 	// }
 }
 
@@ -160,7 +161,7 @@ void cu_item_health_go (Ent self)
 		self.set (&qfields::healamount, 25.0f);
 		// setsize (self, '0 0 0', '32 32 56');
 	}
-	bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 56.0f));
+	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (32.0f, 32.0f, 56.0f));
 	// if (deathmatch == 1 || deathmatch == 3)
 	if ((G->deathmatch == 1.0f) || (G->deathmatch == 3.0f))
 	{
@@ -178,7 +179,7 @@ void cu_item_health_go (Ent self)
 			// cu_StartItem ();
 		}
 	}
-	qc::cu_StartItem(self);
+	qc::cu_StartItem (self);
 	// }
 }
 
@@ -202,8 +203,8 @@ void cu_item_health (Ent self)
 	const FnFrame frame (fnum::cu_item_health);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn(self);
-	if (!QI(t0))
+	t0 = qc::cu_SUB_ShouldSpawn (self);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -211,28 +212,28 @@ void cu_item_health (Ent self)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// cu_precache_model_safe("progs/m_h100.mdl");
-		qc::cu_precache_model_safe(self, qstr::progs_m_h100_mdl);
+		qc::cu_precache_model_safe (self, qstr::progs_m_h100_mdl);
 		// cu_precache_sound_safe("items/r_item2.wav");
-		qc::cu_precache_sound_safe(qstr::items_r_item2_wav);
+		qc::cu_precache_sound_safe (qstr::items_r_item2_wav);
 		// else if (self.spawnflags & cu_ITEM_HEALTH_ROTTEN)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// cu_precache_model_safe("progs/m_h15.mdl");
-		qc::cu_precache_model_safe(self, qstr::progs_m_h15_mdl);
+		qc::cu_precache_model_safe (self, qstr::progs_m_h15_mdl);
 		// cu_precache_sound_safe("items/r_item1.wav");
-		qc::cu_precache_sound_safe(qstr::items_r_item1_wav);
+		qc::cu_precache_sound_safe (qstr::items_r_item1_wav);
 		// else
 		// cu_precache_model_safe("progs/m_h25.mdl");
 	}
 	else
 	{
-		qc::cu_precache_model_safe(self, qstr::progs_m_h25_mdl);
+		qc::cu_precache_model_safe (self, qstr::progs_m_h25_mdl);
 		// cu_precache_sound_safe("items/health1.wav");
-		qc::cu_precache_sound_safe(qstr::items_health1_wav);
+		qc::cu_precache_sound_safe (qstr::items_health1_wav);
 		// cu_item_health_go();
 	}
-	qc::cu_item_health_go(self);
+	qc::cu_item_health_go (self);
 	// }
 }
 
@@ -242,15 +243,15 @@ void cu_armor_set_type (Ent cu_e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_armor_set_type);
 	// if (cu_e.classname != "player")
-	if (QI(QCPP_SNE(E(cu_e)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (cu_e)->classname, qstr::player)))
 	{
 		// return;
 		return;
 	}
 	// cu_e.items = cu_not(cu_e.items, (cu_IT_ARMOR1 | cu_IT_ARMOR2 | cu_IT_ARMOR3));
-	cu_e.set (&qfields::items, qc::cu_not(E(cu_e)->items, 57344.0f));
+	cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, 57344.0f));
 	// if (!cu_e.armorvalue)
-	if (!QI(E(cu_e)->armorvalue))
+	if (!QI (E (cu_e)->armorvalue))
 	{
 		// cu_e.armortype = 0.0;
 		cu_e.set (&qfields::armortype, 0.0f);
@@ -258,25 +259,25 @@ void cu_armor_set_type (Ent cu_e)
 		return;
 	}
 	// if (cu_e.armortype < cu_ARMORTYPE_YELLOW)
-	if (E(cu_e)->armortype < G->cVR_Forcegrab_AfterFoe)
+	if (E (cu_e)->armortype < G->cVR_Forcegrab_AfterFoe)
 	{
 		// cu_e.items |= cu_IT_ARMOR1;
-		cu_e.set (&qfields::items, (float)((int)E(cu_e)->items | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+		cu_e.set (&qfields::items, (float)((int)E (cu_e)->items | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
 		// else if (cu_e.armortype < cu_ARMORTYPE_RED)
 	}
-	else if (E(cu_e)->armortype < G->VR_SLAP_RADIAL_)
+	else if (E (cu_e)->armortype < G->VR_SLAP_RADIAL_)
 	{
 		// cu_e.items |= cu_IT_ARMOR2;
-		cu_e.set (&qfields::items, (float)((int)E(cu_e)->items | (int)G->QVR_VRBITS0_HANDSTRACKED_));
+		cu_e.set (&qfields::items, (float)((int)E (cu_e)->items | (int)G->QVR_VRBITS0_HANDSTRACKED_));
 		// else
 		// cu_e.items |= cu_IT_ARMOR3;
 	}
 	else
 	{
-		cu_e.set (&qfields::items, (float)((int)E(cu_e)->items | (int)G->FL_FORCEGRABBABLE_));
+		cu_e.set (&qfields::items, (float)((int)E (cu_e)->items | (int)G->FL_FORCEGRABBABLE_));
 		// cu_e.armorvalue = cu_min(cu_e.armorvalue, 500);
 	}
-	cu_e.set (&qfields::armorvalue, qc::cu_min(E(cu_e)->armorvalue, 500.0f));
+	cu_e.set (&qfields::armorvalue, qc::cu_min (E (cu_e)->armorvalue, 500.0f));
 	// }
 }
 
@@ -285,10 +286,10 @@ float cu_armor_give (Ent cu_e, float cu_amt, float cu_absorb, float cu_replace)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_armor_give);
-	float t1 = F(87872); // (read before written on a path: the VM's slot)
+	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!cu_amt)
-	if (!QI(cu_amt))
+	if (!QI (cu_amt))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -297,18 +298,18 @@ float cu_armor_give (Ent cu_e, float cu_amt, float cu_absorb, float cu_replace)
 	if (cu_replace != 0.0f)
 	{
 		// if (cu_absorb < cu_e.armortype)
-		if (cu_absorb < E(cu_e)->armortype)
+		if (cu_absorb < E (cu_e)->armortype)
 		{
 			// if (cu_absorb == cu_ARMORTYPE_GREEN && cu_e.armortype == cu_ARMORTYPE_RED && cu_e.armorvalue > 40)
 			t0 = cu_absorb == G->VR_BLADE_FROM_CLUB_;
-			if (QI(t0))
+			if (QI (t0))
 			{
-				t1 = E(cu_e)->armortype == G->VR_SLAP_RADIAL_;
+				t1 = E (cu_e)->armortype == G->VR_SLAP_RADIAL_;
 			}
 			t0 = t0 && t1;
-			if (QI(t0))
+			if (QI (t0))
 			{
-				t1 = E(cu_e)->armorvalue > 40.0f;
+				t1 = E (cu_e)->armorvalue > 40.0f;
 			}
 			if (t0 && t1)
 			{
@@ -317,14 +318,14 @@ float cu_armor_give (Ent cu_e, float cu_amt, float cu_absorb, float cu_replace)
 			}
 			// if (cu_absorb == cu_ARMORTYPE_GREEN && cu_e.armortype == cu_ARMORTYPE_YELLOW && cu_e.armorvalue > 60)
 			t0 = cu_absorb == G->VR_BLADE_FROM_CLUB_;
-			if (QI(t0))
+			if (QI (t0))
 			{
-				t1 = E(cu_e)->armortype == G->cVR_Forcegrab_AfterFoe;
+				t1 = E (cu_e)->armortype == G->cVR_Forcegrab_AfterFoe;
 			}
 			t0 = t0 && t1;
-			if (QI(t0))
+			if (QI (t0))
 			{
-				t1 = E(cu_e)->armorvalue > 60.0f;
+				t1 = E (cu_e)->armorvalue > 60.0f;
 			}
 			if (t0 && t1)
 			{
@@ -333,50 +334,52 @@ float cu_armor_give (Ent cu_e, float cu_amt, float cu_absorb, float cu_replace)
 			}
 			// if (cu_absorb == cu_ARMORTYPE_YELLOW && cu_e.armortype == cu_ARMORTYPE_RED && cu_e.armorvalue > 100)
 			t0 = cu_absorb == G->cVR_Forcegrab_AfterFoe;
-			if (QI(t0))
+			if (QI (t0))
 			{
-				t1 = E(cu_e)->armortype == G->VR_SLAP_RADIAL_;
+				t1 = E (cu_e)->armortype == G->VR_SLAP_RADIAL_;
 			}
 			t0 = t0 && t1;
-			if (QI(t0))
+			if (QI (t0))
 			{
-				t1 = E(cu_e)->armorvalue > 100.0f;
+				t1 = E (cu_e)->armorvalue > 100.0f;
 			}
-			if (!(t0 && t1)) goto s789657;
+			if (!(t0 && t1))
+				goto s789657;
 			// return cu_FALSE;
 			return 0.0f;
 		}
 		// else if (cu_absorb == cu_e.armortype)
-		if (cu_absorb == E(cu_e)->armortype)
+		if (cu_absorb == E (cu_e)->armortype)
 		{
 			// if (cu_amt <= cu_e.armorvalue)
-			if (!(cu_amt <= E(cu_e)->armorvalue)) goto s789657;
+			if (!(cu_amt <= E (cu_e)->armorvalue))
+				goto s789657;
 			// return cu_FALSE;
 			return 0.0f;
 		}
 		// if (cu_amt < cu_e.armorvalue)
-		if (cu_amt < E(cu_e)->armorvalue)
+		if (cu_amt < E (cu_e)->armorvalue)
 		{
 			// if (cu_absorb == cu_ARMORTYPE_RED && cu_e.armortype == cu_ARMORTYPE_GREEN)
 			t0 = cu_absorb == G->VR_SLAP_RADIAL_;
-			if (QI(t0))
+			if (QI (t0))
 			{
-				t1 = E(cu_e)->armortype == G->VR_BLADE_FROM_CLUB_;
+				t1 = E (cu_e)->armortype == G->VR_BLADE_FROM_CLUB_;
 			}
 			if (t0 && t1)
 			{
 				// cu_amt = floor((cu_amt * 3 + cu_e.armorvalue) / 4); // keep 1/4 of the excess
-				cu_amt = qbi::floor(((cu_amt * 3.0f) + E(cu_e)->armorvalue) / 4.0f);
+				cu_amt = qbi::floor (((cu_amt * 3.0f) + E (cu_e)->armorvalue) / 4.0f);
 				// else
 				// cu_amt = floor((cu_amt + cu_e.armorvalue) / 2);  // keep 1/2 if it
 			}
 			else
 			{
-				cu_amt = qbi::floor((cu_amt + E(cu_e)->armorvalue) / 2.0f);
+				cu_amt = qbi::floor ((cu_amt + E (cu_e)->armorvalue) / 2.0f);
 				// cu_e.armorvalue = cu_amt;
 			}
 		}
-s789657:
+	s789657:
 		cu_e.set (&qfields::armorvalue, cu_amt);
 		// cu_e.armortype = cu_absorb;
 		cu_e.set (&qfields::armortype, cu_absorb);
@@ -385,22 +388,22 @@ s789657:
 	}
 	else
 	{
-		if (cu_absorb > E(cu_e)->armortype)
+		if (cu_absorb > E (cu_e)->armortype)
 		{
 			// cu_e.armortype = cu_absorb;
 			cu_e.set (&qfields::armortype, cu_absorb);
 			// else if (cu_e.armortype == 0)
 		}
-		else if (E(cu_e)->armortype == 0.0f)
+		else if (E (cu_e)->armortype == 0.0f)
 		{
 			// cu_e.armortype = cu_ARMORTYPE_GREEN;
 			cu_e.set (&qfields::armortype, G->VR_BLADE_FROM_CLUB_);
 		}
 		// cu_e.armorvalue += cu_amt;
-		cu_e.set (&qfields::armorvalue, E(cu_e)->armorvalue + cu_amt);
+		cu_e.set (&qfields::armorvalue, E (cu_e)->armorvalue + cu_amt);
 		// cu_armor_set_type(cu_e);
 	}
-	qc::cu_armor_set_type(cu_e);
+	qc::cu_armor_set_type (cu_e);
 	// return cu_TRUE;
 	return G->TRUE_;
 }
@@ -413,26 +416,26 @@ void cu_armor_touch ()
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_CheckValidTouch()) return;
-	t0 = qc::cu_CheckValidTouch();
-	if (!QI(t0))
+	t0 = qc::cu_CheckValidTouch ();
+	if (!QI (t0))
 	{
 		return;
 	}
 	// if (!cu_armor_give(other, self.armorvalue, self.armortype, cu_TRUE))
-	t0 = qc::cu_armor_give(G->other, self->armorvalue, self->armortype, G->TRUE_);
-	if (!QI(t0))
+	t0 = qc::cu_armor_give (G->other, self->armorvalue, self->armortype, G->TRUE_);
+	if (!QI (t0))
 	{
 		// return;
 		return;
 	}
 	// sound(other, cu_CHAN_ITEM, "items/armor1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_armor1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_armor1_wav, 1.0f, G->TRUE_);
 	// sprint(other, "You got armor\n");
-	qc::sprint(G->other, qstr::you_got_armor_nl);
+	qc::sprint (G->other, qstr::you_got_armor_nl);
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// cu_ItemTouched();
-	qc::cu_ItemTouched();
+	qc::cu_ItemTouched ();
 	// }
 }
 
@@ -443,8 +446,8 @@ void cu_StartArmor (Ent self, float cu_skn, float cu_amt)
 	const FnFrame frame (fnum::cu_StartArmor);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn(self);
-	if (!QI(t0))
+	t0 = qc::cu_SUB_ShouldSpawn (self);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -475,7 +478,7 @@ void cu_StartArmor (Ent self, float cu_skn, float cu_amt)
 	// self.cu_type = "armor";
 	self.set (&qfields::cu_type, qstr::armor);
 	// cu_precache_model_safe ("progs/armor.mdl");
-	qc::cu_precache_model_safe(self, qstr::progs_armor_mdl);
+	qc::cu_precache_model_safe (self, qstr::progs_armor_mdl);
 	// setmodel (self, "progs/armor.mdl");
 	bi::setmodel (self, qstr::progs_armor_mdl);
 	// if (deathmatch == 1 || deathmatch == 3)
@@ -485,9 +488,9 @@ void cu_StartArmor (Ent self, float cu_skn, float cu_amt)
 		self.set (&qfields::wait, 20.0f);
 	}
 	// setsize (self, '-16 -16 0', '16 16 56');
-	bi::setsize (self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
 	// cu_StartItem ();
-	qc::cu_StartItem(self);
+	qc::cu_StartItem (self);
 	// }
 }
 
@@ -543,55 +546,55 @@ namespace qct
 {
 void cu_health_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_health_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_item_health_go ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_item_health_go (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_item_health ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_item_health (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_armor_set_type ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_armor_set_type (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_armor_set_type (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void cu_armor_give ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_armor_give (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_armor_give (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
 }
 void cu_armor_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_armor_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_StartArmor ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_StartArmor (game::self (), F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_StartArmor (game::self (), F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void cu_item_armor1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_item_armor1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_item_armor2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_item_armor2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

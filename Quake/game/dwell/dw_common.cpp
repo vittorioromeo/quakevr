@@ -54,8 +54,8 @@ constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm progs_e2_h_brute_mdl {76148}; // "progs/e2/h_brute.mdl"
 constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -70,7 +70,7 @@ float DW_Data ()
 	const FnFrame frame (fnum::DW_Data);
 	float t0;
 	// return cvar_hget(cvarh_vr_dwell_status) == 1;
-	t0 = qbi::cvar_hget(G->cvarh_vr_dwell_status) == 1.0f;
+	t0 = qbi::cvar_hget (G->cvarh_vr_dwell_status) == 1.0f;
 	return t0;
 }
 
@@ -80,7 +80,7 @@ float DW_SpawnOk (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_SpawnOk);
 	// if(!DW_Data() || VR_SF_SpawnInhibited())
-	if (!qc::DW_Data() || qc::VR_SF_SpawnInhibited(self))
+	if (!qc::DW_Data () || qc::VR_SF_SpawnInhibited (self))
 	{
 		// remove(self);
 		bi::remove (self);
@@ -98,25 +98,25 @@ void DW_Tick ()
 	const FnFrame frame (fnum::DW_Tick);
 	float f, id;
 	// float f = self.frame + 1;
-	f = E(G->self)->frame + 1.0f;
+	f = E (G->self)->frame + 1.0f;
 	// if(f > self.dw_f1)
-	if (f > E(G->self)->dw_f1)
+	if (f > E (G->self)->dw_f1)
 	{
 		// if(self.dw_after)
-		if (E(G->self)->dw_after)
+		if (E (G->self)->dw_after)
 		{
 			// self.dw_after();
-			QCALLD(E(G->self)->dw_after);
+			QCALLD (E (G->self)->dw_after);
 			// return;
 			return;
 		}
 		// f = self.dw_f0;
-		f = E(G->self)->dw_f0;
+		f = E (G->self)->dw_f0;
 	}
 	// if(f < self.dw_f0) { f = self.dw_f0; }
-	if (f < E(G->self)->dw_f0)
+	if (f < E (G->self)->dw_f0)
 	{
-		f = E(G->self)->dw_f0;
+		f = E (G->self)->dw_f0;
 	}
 	// self.frame = f;
 	game::self ().set (&qfields::frame, f);
@@ -125,37 +125,37 @@ void DW_Tick ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// float id = self.dw_seqid;
-	id = E(G->self)->dw_seqid;
+	id = E (G->self)->dw_seqid;
 	// if(self.dw_ai == DW_AI_STAND)       { ai_stand(); }
-	if (E(G->self)->dw_ai == G->TRUE_)
+	if (E (G->self)->dw_ai == G->TRUE_)
 	{
-		qc::ai_stand();
+		qc::ai_stand ();
 		// else if(self.dw_ai == DW_AI_WALK)   { ai_walk(self.dw_dist); }
 	}
-	else if (E(G->self)->dw_ai == G->VR_ATT_DAGGER_)
+	else if (E (G->self)->dw_ai == G->VR_ATT_DAGGER_)
 	{
-		qc::ai_walk(E(G->self)->dw_dist);
+		qc::ai_walk (E (G->self)->dw_dist);
 		// else if(self.dw_ai == DW_AI_RUN)    { ai_run(self.dw_dist); }
 	}
-	else if (E(G->self)->dw_ai == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	else if (E (G->self)->dw_ai == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		qc::ai_run(E(G->self)->dw_dist);
+		qc::ai_run (E (G->self)->dw_dist);
 		// else if(self.dw_ai == DW_AI_CHARGE) { ai_charge(self.dw_dist); }
 	}
-	else if (E(G->self)->dw_ai == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (E (G->self)->dw_ai == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		qc::ai_charge(game::self (), E(G->self)->dw_dist);
+		qc::ai_charge (game::self (), E (G->self)->dw_dist);
 		// else if(self.dw_ai == DW_AI_FACE)   { ai_face(); }
 	}
-	else if (E(G->self)->dw_ai == G->AID_LAVA_NAILS_)
+	else if (E (G->self)->dw_ai == G->AID_LAVA_NAILS_)
 	{
-		qc::ai_face(game::self ());
+		qc::ai_face (game::self ());
 	}
 	// if(self.dw_seqid == id && self.dw_ev) // (not when its AI started another sequence: an attack, a pain)
-	if ((E(G->self)->dw_seqid == id) && E(G->self)->dw_ev.bits ())
+	if ((E (G->self)->dw_seqid == id) && E (G->self)->dw_ev.bits ())
 	{
 		// self.dw_ev();
-		QCALLD(E(G->self)->dw_ev);
+		QCALLD (E (G->self)->dw_ev);
 	}
 	// };
 }
@@ -166,7 +166,7 @@ void DW_Seq (float f0, float f1, float kind, float dist, game::Fn ev, game::Fn a
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Seq);
 	// self.dw_seqid = self.dw_seqid + 1;
-	game::self ().set (&qfields::dw_seqid, E(G->self)->dw_seqid + 1.0f);
+	game::self ().set (&qfields::dw_seqid, E (G->self)->dw_seqid + 1.0f);
 	// self.dw_f0 = f0;
 	game::self ().set (&qfields::dw_f0, f0);
 	// self.dw_f1 = f1;
@@ -182,7 +182,7 @@ void DW_Seq (float f0, float f1, float kind, float dist, game::Fn ev, game::Fn a
 	// self.frame = f0 - 1;
 	game::self ().set (&qfields::frame, f0 - 1.0f);
 	// DW_Tick();
-	qc::DW_Tick();
+	qc::DW_Tick ();
 	// };
 }
 
@@ -201,7 +201,7 @@ void DW_Run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Run);
 	// self.th_run();
-	QCALLD(E(G->self)->th_run);
+	QCALLD (E (G->self)->th_run);
 	// };
 }
 
@@ -214,7 +214,7 @@ void DW_UseNamed (Str t)
 	float keepDelay;
 	int keep, kill, ternary;
 	// if(t == "") { return; }
-	if (QCPP_SEQ(t, qstr::empty))
+	if (QCPP_SEQ (t, qstr::empty))
 	{
 		return;
 	}
@@ -231,7 +231,7 @@ void DW_UseNamed (Str t)
 	// self.delay = 0;
 	self.set (&qfields::delay, 0.0f);
 	// activator = self.enemy.classname == "player" ? self.enemy : activator;
-	if (QCPP_SEQ(E(self->enemy)->classname, qstr::player))
+	if (QCPP_SEQ (E (self->enemy)->classname, qstr::player))
 	{
 		ternary = self->enemy.ofs ();
 	}
@@ -241,7 +241,7 @@ void DW_UseNamed (Str t)
 	}
 	G->activator = Ent (ternary);
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// self.target = keep;
 	self.set (&qfields::target, game::Str (keep));
 	// self.killtarget = kill;
@@ -257,17 +257,17 @@ void DW_Boom (glm::vec3 org)
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Boom);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// dw_boom_count = dw_boom_count + 1;
 	G->dw_boom_count = G->dw_boom_count + 1.0f;
 	// WriteCoord(MSG_BROADCAST, org_x);
-	qc::WriteCoord(G->cVR_OffHand, org.x);
+	qc::WriteCoord (G->cVR_OffHand, org.x);
 	// WriteCoord(MSG_BROADCAST, org_y);
-	qc::WriteCoord(G->cVR_OffHand, org.y);
+	qc::WriteCoord (G->cVR_OffHand, org.y);
 	// WriteCoord(MSG_BROADCAST, org_z);
-	qc::WriteCoord(G->cVR_OffHand, org.z);
+	qc::WriteCoord (G->cVR_OffHand, org.z);
 	// };
 }
 
@@ -276,26 +276,26 @@ void DW_MissileTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_MissileTouch);
-	int t1 = I(87872); // (read before written on a path: the VM's slot)
+	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	int t0, t2;
 	// if(other == self.owner || (other.owner == self.owner && other.classname == self.classname)) { return; }
-	t0 = QI(G->other == E(G->self)->owner);
+	t0 = QI (G->other == E (G->self)->owner);
 	if (!t0)
 	{
-		t2 = E(G->self)->owner.ofs ();
-		t1 = QI(E(G->other)->owner.ofs () == t2);
+		t2 = E (G->self)->owner.ofs ();
+		t1 = QI (E (G->other)->owner.ofs () == t2);
 		if (t1)
 		{
-			t2 = QI(QCPP_SEQ(E(G->other)->classname, E(G->self)->classname));
+			t2 = QI (QCPP_SEQ (E (G->other)->classname, E (G->self)->classname));
 		}
-		t1 = QI(QF(t1) && QF(t2));
+		t1 = QI (QF (t1) && QF (t2));
 	}
-	if (QF(t0) || QF(t1))
+	if (QF (t0) || QF (t1))
 	{
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E (G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -303,25 +303,25 @@ void DW_MissileTouch ()
 		return;
 	}
 	// if(other.takedamage && self.dmg > 0) { T_Damage(other, self, self.owner, self.dmg); }
-	t0 = QI(E(G->other)->takedamage);
-	t1 = QI(QF(t0) != 0.0f);
+	t0 = QI (E (G->other)->takedamage);
+	t1 = QI (QF (t0) != 0.0f);
 	if (t1)
 	{
-		t1 = QI(E(G->self)->dmg > 0.0f);
+		t1 = QI (E (G->self)->dmg > 0.0f);
 	}
-	if (QF(t0) && QF(t1))
+	if (QF (t0) && QF (t1))
 	{
-		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg);
+		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg);
 	}
 	// if(self.cnt > 0) { T_RadiusDamage(self, self.owner, self.cnt, other); }
-	if (E(G->self)->cnt > 0.0f)
+	if (E (G->self)->cnt > 0.0f)
 	{
-		qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->cnt, G->other);
+		qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->cnt, G->other);
 	}
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
 	// DW_Boom(self.origin);
-	qc::DW_Boom(E(G->self)->origin);
+	qc::DW_Boom (E (G->self)->origin);
 	// remove(self);
 	bi::remove (G->self);
 	// };
@@ -360,7 +360,7 @@ Ent DW_Missile (Ent self, glm::vec3 org, glm::vec3 vel, Str mdl, float direct, f
 	// setmodel(m, mdl);
 	bi::setmodel (Ent (m), mdl);
 	// setsize(m, '0 0 0', '0 0 0');
-	bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (m), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin(m, org);
 	bi::setorigin (Ent (m), org);
 	// m.velocity = vel;
@@ -380,7 +380,7 @@ Ent DW_Missile (Ent self, glm::vec3 org, glm::vec3 vel, Str mdl, float direct, f
 	// m.attack_finished = time + life;
 	Ent (m).set (&qfields::attack_finished, G->time + life);
 	// VR_AI_Tag(m);
-	qc::VR_AI_Tag(self, Ent (m));
+	qc::VR_AI_Tag (self, Ent (m));
 	// return m;
 	return Ent (m);
 }
@@ -394,46 +394,46 @@ void DW_MissileHome ()
 	int t1;
 	glm::vec3 want, have, v0;
 	// if(time >= self.attack_finished)
-	if (G->time >= E(G->self)->attack_finished)
+	if (G->time >= E (G->self)->attack_finished)
 	{
 		// DW_MissileBurst();
-		qc::DW_MissileBurst();
+		qc::DW_MissileBurst ();
 		// return;
 		return;
 	}
 	// self.think = DW_MissileHome;
 	game::self ().set (&qfields::think, G->DW_MissileHome);
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 827529);
-	QCPP_STOREP(t1, QI(G->time + 0.100000001f));
+	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 827529);
+	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// if(time > self.pain_finished || !self.enemy || self.enemy.health <= 0) { return; }
-	t0 = G->time > E(G->self)->pain_finished;
-	if (!QI(t0))
+	t0 = G->time > E (G->self)->pain_finished;
+	if (!QI (t0))
 	{
-		t1 = QI(QCPP_ENOT(E(G->self)->enemy));
+		t1 = QI (QCPP_ENOT (E (G->self)->enemy));
 	}
-	t0 = t0 || QF(t1);
-	if (!QI(t0))
+	t0 = t0 || QF (t1);
+	if (!QI (t0))
 	{
-		t1 = QI(E(E(G->self)->enemy)->health <= 0.0f);
+		t1 = QI (E (E (G->self)->enemy)->health <= 0.0f);
 	}
-	if (t0 || QF(t1))
+	if (t0 || QF (t1))
 	{
 		return;
 	}
 	// vector want = normalize(VR_AI_Origin(self.enemy) + '0 0 10' - self.origin);
-	v0 = qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))) + glm::vec3(0.0f, 0.0f, 10.0f);
-	want = qbi::normalize(v0 - E(G->self)->origin);
+	v0 = qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) + glm::vec3 (0.0f, 0.0f, 10.0f);
+	want = qbi::normalize (v0 - E (G->self)->origin);
 	// vector have = normalize(self.velocity);
-	have = qbi::normalize(E(G->self)->velocity);
+	have = qbi::normalize (E (G->self)->velocity);
 	// float turn = 0.25 + 0.35 * (1 - have * want);
-	turn = 0.25f + (0.349999994f * (1.0f - qdot(have, want)));
+	turn = 0.25f + (0.349999994f * (1.0f - qdot (have, want)));
 	// self.velocity = normalize(have + want * turn) * self.lip;
-	v0 = qbi::normalize(have + (want * turn)) * E(G->self)->lip;
+	v0 = qbi::normalize (have + (want * turn)) * E (G->self)->lip;
 	game::self ().set (&qfields::velocity, v0);
 	// self.angles = vectoangles(self.velocity);
-	bi::vectoangles (E(G->self)->velocity);
-	QSETV3(G->self, fld::angles, 827567, QV(OFS_RETURN));
+	bi::vectoangles (E (G->self)->velocity);
+	QSETV3 (G->self, fld::angles, 827567, QV (OFS_RETURN));
 	// };
 }
 
@@ -445,41 +445,42 @@ void DW_Blast (Ent inflictor, Ent attacker, float dmg, float radius)
 	float d, f, take, t0;
 	int e;
 	// entity e = findradius(inflictor.origin, radius);
-	e = bi::findradius (E(inflictor)->origin, radius).ofs ();
+	e = bi::findradius (E (inflictor)->origin, radius).ofs ();
 	// while(e)
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// if(e.takedamage && e != inflictor && CanDamage(e, inflictor))
-		t0 = E(e)->takedamage;
+		t0 = E (e)->takedamage;
 		t0 = t0 && (e != inflictor.ofs ());
-		if (QI(t0))
+		if (QI (t0))
 		{
-			F(OFS_RETURN) = qc::CanDamage(game::self (), Ent (e), inflictor);
+			F (OFS_RETURN) = qc::CanDamage (game::self (), Ent (e), inflictor);
 		}
-		if (t0 && F(OFS_RETURN))
+		if (t0 && F (OFS_RETURN))
 		{
 			// float d = vlen(inflictor.origin - (e.origin + (e.mins + e.maxs) * 0.5));
-			d = qbi::vlen(E(inflictor)->origin - (E(e)->origin + ((E(e)->mins + E(e)->maxs) * 0.5f)));
+			d = qbi::vlen (E (inflictor)->origin - (E (e)->origin + ((E (e)->mins + E (e)->maxs) * 0.5f)));
 			// float f = 1;
 			f = 1.0f;
 			// if(d > 32) { f = (sin(0.02 * d + 0.93) * 50 + 50) / 100; } // (radians: 1 at 32 units, 0 at 190)
 			if (d > 32.0f)
 			{
-				t0 = qbi::sin((0.0199999996f * d) + 0.930000007f) * 50.0f;
+				t0 = qbi::sin ((0.0199999996f * d) + 0.930000007f) * 50.0f;
 				f = (t0 + 50.0f) / 100.0f;
 			}
 			// float take = rint(f * dmg);
-			take = qbi::rint(f * dmg);
+			take = qbi::rint (f * dmg);
 			// if(take > 0) { T_Damage(e, inflictor, attacker, take); }
 			if (take > 0.0f)
 			{
-				qc::T_Damage(Ent (e), inflictor, attacker, take);
+				qc::T_Damage (Ent (e), inflictor, attacker, take);
 			}
 			// e = e.chain;
 		}
-		e = E(e)->chain.ofs ();
+		e = E (e)->chain.ofs ();
 	}
 	// }
 	// };
@@ -492,7 +493,7 @@ float DW_BruteCheckAttack (Ent self)
 	const FnFrame frame (fnum::DW_BruteCheckAttack);
 	float t0;
 	// if(enemy_range == RANGE_MELEE && CanDamage(self.enemy, self))
-	if (G->enemy_range == G->cVR_OffHand && qc::CanDamage(self, self->enemy, self))
+	if (G->enemy_range == G->cVR_OffHand && qc::CanDamage (self, self->enemy, self))
 	{
 		// self.attack_state = AS_MELEE;
 		self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -510,8 +511,8 @@ float DW_BruteCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if(!VR_AI_ShotReady(self.origin + '0 0 40')) { return FALSE; }
-	t0 = qc::VR_AI_ShotReady(self, self->origin + glm::vec3(0.0f, 0.0f, 40.0f));
-	if (!QI(t0))
+	t0 = qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 40.0f));
+	if (!QI (t0))
 	{
 		return 0.0f;
 	}
@@ -541,8 +542,8 @@ float DW_ConstructCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if(!VR_AI_ShotReady(self.origin + '0 0 35')) { return FALSE; }
-	t0 = qc::VR_AI_ShotReady(self, self->origin + glm::vec3(0.0f, 0.0f, 35.0f));
-	if (!QI(t0))
+	t0 = qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 35.0f));
+	if (!QI (t0))
 	{
 		return 0.0f;
 	}
@@ -560,18 +561,18 @@ float DW_DamageScale (Ent targ, Ent attacker, float damage, float isVRMelee)
 	float t0;
 	// if(isVRMelee && attacker.dw_berserk_finished > time) { damage = damage * 11; }
 	t0 = isVRMelee != 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t0 = E(attacker)->dw_berserk_finished > G->time;
+		t0 = E (attacker)->dw_berserk_finished > G->time;
 	}
 	if (isVRMelee && t0)
 	{
 		damage = damage * 11.0f;
 	}
 	// if(targ.dw_berserk_finished > time) { damage = ceil(damage * 0.5); }
-	if (E(targ)->dw_berserk_finished > G->time)
+	if (E (targ)->dw_berserk_finished > G->time)
 	{
-		damage = qbi::ceil(damage * 0.5f);
+		damage = qbi::ceil (damage * 0.5f);
 	}
 	// return damage;
 	return damage;
@@ -590,7 +591,7 @@ void DW_MonsterRow ()
 	if (m == G->TRUE_)
 	{
 		// VR_AD_Mon(VR_ADM_OURS | VR_ADM_NOHEAD, 0, 19, 6, 0);
-		qc::VR_AD_Mon(self, 48.0f, 0.0f, 19.0f, 6.0f, 0.0f);
+		qc::VR_AD_Mon (self, 48.0f, 0.0f, 19.0f, 6.0f, 0.0f);
 		// };
 		return;
 	}
@@ -598,9 +599,17 @@ void DW_MonsterRow ()
 	if (m == G->VR_ATT_DAGGER_)
 	{
 		// cvarh_vr_knockdown_chance_shambler, 211, 199, 233, 221);
-		F(54559) = 233.0f;
-		F(54562) = 221.0f;
-		QCALL(qc::VR_AD_MonKd, 34.0f, 5.0f, 61.0f, 10.0f, G->cvarh_vr_corpse_health_shambler, G->cvarh_vr_knockdown_chance_shambler, 211.0f, 199.0f);
+		F (54559) = 233.0f;
+		F (54562) = 221.0f;
+		QCALL (qc::VR_AD_MonKd,
+		       34.0f,
+		       5.0f,
+		       61.0f,
+		       10.0f,
+		       G->cvarh_vr_corpse_health_shambler,
+		       G->cvarh_vr_knockdown_chance_shambler,
+		       211.0f,
+		       199.0f);
 		// self.ad_headmdl = "progs/e2/h_brute.mdl";
 		self.set (&qfields::ad_headmdl, qstr::progs_e2_h_brute_mdl);
 		// };
@@ -610,7 +619,7 @@ void DW_MonsterRow ()
 	if (m == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// VR_AD_Mon(VR_ADM_OURS | VR_ADM_ARMOUR, 0, 0, 0, 0);
-		qc::VR_AD_Mon(self, 36.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+		qc::VR_AD_Mon (self, 36.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 		// };
 		return;
 	}
@@ -618,7 +627,7 @@ void DW_MonsterRow ()
 	if (m == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// VR_AD_Mon(VR_ADM_OURS | VR_ADM_NOHEAD, 0, 125, 16, 0);
-		qc::VR_AD_Mon(self, 48.0f, 0.0f, 125.0f, 16.0f, 0.0f);
+		qc::VR_AD_Mon (self, 48.0f, 0.0f, 125.0f, 16.0f, 0.0f);
 	}
 	// };
 }
@@ -629,98 +638,105 @@ namespace qct
 {
 void DW_Data ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::DW_Data ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::DW_Data ();
 }
 void DW_SpawnOk ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::DW_SpawnOk (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::DW_SpawnOk (game::self ());
 }
 void DW_Tick ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::DW_Tick ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void DW_Seq ()
 {
-	float *const qg = qcvm->globals;
-	qc::DW_Seq (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), game::Fn (I(OFS_PARM4)), game::Fn (I(OFS_PARM5)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::DW_Seq (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), game::Fn (I (OFS_PARM4)), game::Fn (I (OFS_PARM5)));
+	QCPP_DONEG ();
 }
 void DW_Lie ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::DW_Lie (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void DW_Run ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::DW_Run ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void DW_UseNamed ()
 {
-	float *const qg = qcvm->globals;
-	qc::DW_UseNamed (Str (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::DW_UseNamed (Str (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void DW_Boom ()
 {
-	float *const qg = qcvm->globals;
-	qc::DW_Boom (QV(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::DW_Boom (QV (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void DW_MissileTouch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::DW_MissileTouch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void DW_MissileBurst ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::DW_MissileBurst ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void DW_Missile ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_Missile (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), Str (I(OFS_PARM2)), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::DW_Missile (game::self (),
+	                                 QV (OFS_PARM0),
+	                                 QV (OFS_PARM1),
+	                                 Str (I (OFS_PARM2)),
+	                                 F (OFS_PARM3),
+	                                 F (OFS_PARM4),
+	                                 F (OFS_PARM5))
+	                     .ofs ();
 }
 void DW_MissileHome ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::DW_MissileHome ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void DW_Blast ()
 {
-	float *const qg = qcvm->globals;
-	qc::DW_Blast (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::DW_Blast (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), F (OFS_PARM3));
+	QCPP_DONEG ();
 }
 void DW_BruteCheckAttack ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::DW_BruteCheckAttack (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::DW_BruteCheckAttack (game::self ());
 }
 void DW_ConstructCheckAttack ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::DW_ConstructCheckAttack (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::DW_ConstructCheckAttack (game::self ());
 }
 void DW_DamageScale ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::DW_DamageScale (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::DW_DamageScale (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), F (OFS_PARM3));
 }
 void DW_MonsterRow ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::DW_MonsterRow ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

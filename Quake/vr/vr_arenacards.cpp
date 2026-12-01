@@ -349,6 +349,7 @@ void paragraphCentred(float cx, float y, float width, float dim, const char* s, 
         if (n > perLine)
         {
             n = perLine;
+            // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): n < strlen(s) here: within the text
             while (n > 0 && s[n] != ' ')
             {
                 n--;
@@ -364,6 +365,7 @@ void paragraphCentred(float cx, float y, float width, float dim, const char* s, 
         text(cx - len * dim * 0.5f, y + lines * (dim + 2.f), dim, line, false);
         lines++;
         s += n;
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): s += n stays within the text (n <= strlen)
         while (*s == ' ')
         {
             s++;

@@ -392,6 +392,7 @@ int spawnEntry(const Entry& en)
     {
         char* copy     = nullptr;
         e->v.classname = PR_AllocString(static_cast<int>(ZA_STRLEN(classname)) + 1, &copy);
+        // NOLINTNEXTLINE(clang-analyzer-security.insecureAPI.strcpy): copy: allocated strlen + 1
         ZA_STRCPY(copy, classname);
     }
     if (!box3d::runLiveSpawn(e, fn))
@@ -407,6 +408,7 @@ int spawnEntry(const Entry& en)
 [[nodiscard]] za::String formatVec(const float* v)
 {
     za::String s;
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): v is a vec3 (3 floats)
     s = va("%g %g %g", static_cast<double>(v[0]), static_cast<double>(v[1]), static_cast<double>(v[2]));
     return s;
 }

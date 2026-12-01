@@ -48,11 +48,12 @@ constexpr game::StrImm maps_e4m7_bsp {56514}; // "maps/e4m7.bsp"
 constexpr game::StrImm nl {62831}; // ")\n"
 constexpr game::StrImm now_you_have_all_four_runes {56525}; // "Now, you have all four Runes. You sense\ntremendous invis..."
 constexpr game::StrImm registered {51097}; // "registered"
-constexpr game::StrImm the_charred_viscera_of_diabolic_horrors {56513}; // "The charred viscera of diabolic horrors\nbubble viscously..."
+constexpr game::StrImm the_charred_viscera_of_diabolic_horrors {
+    56513}; // "The charred viscera of diabolic horrors\nbubble viscously..."
 constexpr game::StrImm the_rune_of_black_magic_throbs {56511}; // "The Rune of Black Magic throbs evilly in\nyour hand and w..."
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -82,7 +83,8 @@ void ad_SetupIntermissionCamera ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!ad_intercam) break;
+			if (!ad_intercam)
+				break;
 			// if (!ad_prevcam) { ad_camera_ent = ad_intercam; ad_camera_ent.count = 0;}
 			if (!ad_prevcam)
 			{
@@ -97,7 +99,7 @@ void ad_SetupIntermissionCamera ()
 			}
 			ad_prevcam = ad_intercam;
 			// ad_camera_ent.count = ad_camera_ent.count + 1;
-			G->ad_camera_ent.set (&qfields::count, E(G->ad_camera_ent)->count + 1.0f);
+			G->ad_camera_ent.set (&qfields::count, E (G->ad_camera_ent)->count + 1.0f);
 			// ad_intercam = find(ad_intercam, classname, "info_intermission");
 			ad_intercam = bi::find (Ent (ad_intercam), fld::classname, qstr::info_intermission).ofs ();
 		}
@@ -106,7 +108,7 @@ void ad_SetupIntermissionCamera ()
 		Ent (ad_prevcam).set (&qfields::owner, G->ad_camera_ent);
 		// dprint("\b[CAMERA]\b Intermissions found (");
 		// dprint(ftos(ad_camera_ent.count)); dprint(")\n");
-		game::dprint (qstr::intermissions_found, E(G->ad_camera_ent)->count, qstr::nl);
+		game::dprint (qstr::intermissions_found, E (G->ad_camera_ent)->count, qstr::nl);
 		// };
 		return;
 	}
@@ -138,11 +140,11 @@ void ad_SetupIntermissionCamera ()
 	// ad_camera_ent.solid = ad_SOLID_NOT;
 	G->ad_camera_ent.set (&qfields::solid, 0.0f);
 	// setorigin(ad_camera_ent, ad_intercam.origin);
-	bi::setorigin (G->ad_camera_ent, E(ad_intercam)->origin);
+	bi::setorigin (G->ad_camera_ent, E (ad_intercam)->origin);
 	// setmodel(ad_camera_ent, ad_MODEL_EMPTY);
 	bi::setmodel (G->ad_camera_ent, Str (G->ad_MODEL_EMPTY));
 	// ad_camera_ent.mangle = ad_intercam.angles;
-	G->ad_camera_ent.set (&qfields::mangle, E(ad_intercam)->angles);
+	G->ad_camera_ent.set (&qfields::mangle, E (ad_intercam)->angles);
 	// ad_camera_ent.count = 1;
 	G->ad_camera_ent.set (&qfields::count, 1.0f);
 	// ad_camera_ent.owner = ad_camera_ent;
@@ -159,7 +161,7 @@ void ad_FinishIntermissionCamera ()
 	// if (deathmatch) { ad_GotoNextMap (); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		qc::ad_GotoNextMap();
+		qc::ad_GotoNextMap ();
 		return;
 	}
 	// ad_intermission_exittime = time + 1;
@@ -170,82 +172,82 @@ void ad_FinishIntermissionCamera ()
 	if (G->ad_intermission_running == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// if (world.model == "maps/e1m7.bsp") {
-		if (QCPP_SEQ(E(G->world)->model, qstr::maps_e1m7_bsp))
+		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e1m7_bsp))
 		{
 			// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
-			qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+			qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
 			// WriteByte (ad_MSG_ALL, 2);
-			qc::WriteByte(G->VR_ATT_DAGGER_, 2.0f);
+			qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
 			// WriteByte (ad_MSG_ALL, 3);
-			qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
+			qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
 			// if (!cvar("registered")) {
 			t0 = bi::cvar (qstr::registered);
-			if (!QI(t0))
+			if (!QI (t0))
 			{
 				// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
-				qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+				qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 				// WriteString (ad_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-				qc::WriteString(G->VR_ATT_DAGGER_, qstr::as_the_corpse_of_the_monstrous);
+				qc::WriteString (G->VR_ATT_DAGGER_, qstr::as_the_corpse_of_the_monstrous);
 				// return;
 				return;
 			}
 			// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
-			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (ad_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-			qc::WriteString(G->VR_ATT_DAGGER_, qstr::as_the_corpse_of_the_monstrous_2);
+			qc::WriteString (G->VR_ATT_DAGGER_, qstr::as_the_corpse_of_the_monstrous_2);
 			// return;
 			return;
 		}
 		// else if (world.model == "maps/e2m6.bsp") {
-		if (QCPP_SEQ(E(G->world)->model, qstr::maps_e2m6_bsp))
+		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e2m6_bsp))
 		{
 			// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
-			qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+			qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
 			// WriteByte (ad_MSG_ALL, 2);
-			qc::WriteByte(G->VR_ATT_DAGGER_, 2.0f);
+			qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
 			// WriteByte (ad_MSG_ALL, 3);
-			qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
+			qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
 			// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
-			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (ad_MSG_ALL, "The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hel
-			qc::WriteString(G->VR_ATT_DAGGER_, qstr::the_rune_of_black_magic_throbs);
+			qc::WriteString (G->VR_ATT_DAGGER_, qstr::the_rune_of_black_magic_throbs);
 			// return;
 			return;
 		}
 		// else if (world.model == "maps/e3m6.bsp") {
-		if (QCPP_SEQ(E(G->world)->model, qstr::maps_e3m6_bsp))
+		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e3m6_bsp))
 		{
 			// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
-			qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+			qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
 			// WriteByte (ad_MSG_ALL, 2);
-			qc::WriteByte(G->VR_ATT_DAGGER_, 2.0f);
+			qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
 			// WriteByte (ad_MSG_ALL, 3);
-			qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
+			qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
 			// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
-			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
-			// WriteString (ad_MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its 
-			qc::WriteString(G->VR_ATT_DAGGER_, qstr::the_charred_viscera_of_diabolic_horrors);
+			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			// WriteString (ad_MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its
+			qc::WriteString (G->VR_ATT_DAGGER_, qstr::the_charred_viscera_of_diabolic_horrors);
 			// return;
 			return;
 		}
 		// else if (world.model == "maps/e4m7.bsp") {
-		if (QCPP_SEQ(E(G->world)->model, qstr::maps_e4m7_bsp))
+		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e4m7_bsp))
 		{
 			// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
-			qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+			qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
 			// WriteByte (ad_MSG_ALL, 2);
-			qc::WriteByte(G->VR_ATT_DAGGER_, 2.0f);
+			qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
 			// WriteByte (ad_MSG_ALL, 3);
-			qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
+			qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
 			// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
-			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (ad_MSG_ALL, "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyo
-			qc::WriteString(G->VR_ATT_DAGGER_, qstr::despite_the_awful_might_of_the);
+			qc::WriteString (G->VR_ATT_DAGGER_, qstr::despite_the_awful_might_of_the);
 			// return;
 			return;
 		}
 		// ad_GotoNextMap();
-		qc::ad_GotoNextMap();
+		qc::ad_GotoNextMap ();
 		// };
 		return;
 	}
@@ -254,10 +256,10 @@ void ad_FinishIntermissionCamera ()
 	{
 		// if (!cvar("registered")) {
 		t0 = bi::cvar (qstr::registered);
-		if (!QI(t0))
+		if (!QI (t0))
 		{
 			// WriteByte (ad_MSG_ALL, ad_SVC_SELLSCREEN);
-			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_MULTI_ROCKET_);
+			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_MULTI_ROCKET_);
 			// return;
 			return;
 		}
@@ -267,14 +269,14 @@ void ad_FinishIntermissionCamera ()
 			return;
 		}
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
-		qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
-		// WriteString (ad_MSG_ALL, "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to 
-		qc::WriteString(G->VR_ATT_DAGGER_, qstr::now_you_have_all_four_runes);
+		qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+		// WriteString (ad_MSG_ALL, "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to
+		qc::WriteString (G->VR_ATT_DAGGER_, qstr::now_you_have_all_four_runes);
 		// return;
 		return;
 	}
 	// else ad_GotoNextMap();
-	qc::ad_GotoNextMap();
+	qc::ad_GotoNextMap ();
 	// };
 }
 
@@ -287,7 +289,7 @@ void ad_NextIntermissionCamera ()
 	float t0;
 	glm::vec3 v0;
 	// if (ad_camera_ent.count > 1 && ad_intermission_running > 0
-	t0 = (E(G->ad_camera_ent)->count > 1.0f) && (G->ad_intermission_running > 0.0f);
+	t0 = (E (G->ad_camera_ent)->count > 1.0f) && (G->ad_intermission_running > 0.0f);
 	// && ad_intermission_running < ad_INTERMISSION_CAMERA) {
 	if (t0 && (G->ad_intermission_running < G->MOVETYPE_BOUNCE_))
 	{
@@ -295,24 +297,25 @@ void ad_NextIntermissionCamera ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!((float)((int)E(self->goalentity)->spawnflags & (int)G->TRUE_) != 0.0f)) break;
+			if (!((float)((int)E (self->goalentity)->spawnflags & (int)G->TRUE_) != 0.0f))
+				break;
 			// self.goalentity = self.goalentity.owner;
-			self.set (&qfields::goalentity, E(self->goalentity)->owner);
+			self.set (&qfields::goalentity, E (self->goalentity)->owner);
 		}
 		// }
 	}
 	// self.view_ofs = '0 0 0';
-	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin(self, self.goalentity.origin);
-	bi::setorigin (G->self, E(self->goalentity)->origin);
+	bi::setorigin (G->self, E (self->goalentity)->origin);
 	// self.angles = self.v_angle = self.goalentity.mangle;
-	v0 = E(self->goalentity)->mangle;
+	v0 = E (self->goalentity)->mangle;
 	self.set (&qfields::v_angle, v0);
 	self.set (&qfields::angles, v0);
 	// self.fixangle = ad_TRUE;
 	self.set (&qfields::fixangle, G->TRUE_);
 	// if (self.goalentity.spawnflags & ad_CAMERA_SOLID) {
-	if ((float)((int)E(self->goalentity)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (self->goalentity)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.solid = ad_SOLID_TRIGGER;
 		self.set (&qfields::solid, G->TRUE_);
@@ -328,42 +331,42 @@ void ad_NextIntermissionCamera ()
 		bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// if (self.goalentity.target != "") {
 	}
-	if (QI(QCPP_SNE(E(self->goalentity)->target, qstr::empty)))
+	if (QI (QCPP_SNE (E (self->goalentity)->target, qstr::empty)))
 	{
 		// ad_trigger_strs(self.goalentity.target, self);
-		qc::ad_trigger_strs(Str (QI(E(self->goalentity)->target.bits ())), G->self);
+		qc::ad_trigger_strs (Str (QI (E (self->goalentity)->target.bits ())), G->self);
 		// self.goalentity.target = "";
 		self->goalentity.set (&qfields::target, qstr::empty);
 	}
 	// if (ad_fog_active && self.goalentity.fog_density > 0) {
 	t0 = G->ad_fog_active != 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t0 = E(self->goalentity)->fog_density > 0.0f;
+		t0 = E (self->goalentity)->fog_density > 0.0f;
 	}
 	if (G->ad_fog_active && t0)
 	{
 		// ad_fade_fog(self.goalentity.fog_density, self.goalentity.ad_fog_colour, self.goalentity.speed);
-		qc::ad_fade_fog(E(self->goalentity)->fog_density, E(self->goalentity)->ad_fog_colour, E(self->goalentity)->speed);
+		qc::ad_fade_fog (E (self->goalentity)->fog_density, E (self->goalentity)->ad_fog_colour, E (self->goalentity)->speed);
 	}
 	// if (ad_fog_active && self.goalentity.ad_skyfog_density > 0) {
 	t0 = G->ad_fog_active != 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t0 = E(self->goalentity)->ad_skyfog_density > 0.0f;
+		t0 = E (self->goalentity)->ad_skyfog_density > 0.0f;
 	}
 	if (G->ad_fog_active && t0)
 	{
 		// ad_fade_skyfog(self.goalentity.ad_skyfog_density, self.goalentity.speed);
-		qc::ad_fade_skyfog(E(self->goalentity)->ad_skyfog_density, E(self->goalentity)->speed);
+		qc::ad_fade_skyfog (E (self->goalentity)->ad_skyfog_density, E (self->goalentity)->speed);
 	}
 	// if (self.goalentity.ad_skybox != "") {
-	if (QI(QCPP_SNE(E(self->goalentity)->ad_skybox, qstr::empty)))
+	if (QI (QCPP_SNE (E (self->goalentity)->ad_skybox, qstr::empty)))
 	{
 		// ad_trig_skybox = self.goalentity.ad_skybox;
-		G->ad_trig_skybox = E(self->goalentity)->ad_skybox;
+		G->ad_trig_skybox = E (self->goalentity)->ad_skybox;
 		// ad_trigger_skybox_change(self);
-		qc::ad_trigger_skybox_change(G->self);
+		qc::ad_trigger_skybox_change (G->self);
 	}
 	// };
 }
@@ -389,13 +392,13 @@ void ad_CycleIntermissionCamera ()
 	t0 = self->button1;
 	t1 = self->button2;
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		t1 = self->button0;
 		t2 = t1 != 0.0f;
-		if (QI(t2))
+		if (QI (t2))
 		{
-			t2 = E(G->ad_camera_ent)->count == 1.0f;
+			t2 = E (G->ad_camera_ent)->count == 1.0f;
 		}
 		t1 = t1 && t2;
 	}
@@ -417,7 +420,7 @@ void ad_CycleIntermissionCamera ()
 		{
 			return;
 		}
-		qc::ad_FinishIntermissionCamera();
+		qc::ad_FinishIntermissionCamera ();
 		// };
 		return;
 	}
@@ -431,9 +434,9 @@ void ad_CycleIntermissionCamera ()
 		// self.waitmin = time + 0.5;
 		self.set (&qfields::waitmin, G->time + 0.5f);
 		// self.goalentity = self.goalentity.owner;
-		self.set (&qfields::goalentity, E(self->goalentity)->owner);
+		self.set (&qfields::goalentity, E (self->goalentity)->owner);
 		// ad_NextIntermissionCamera();
-		qc::ad_NextIntermissionCamera();
+		qc::ad_NextIntermissionCamera ();
 	}
 	// };
 }
@@ -450,14 +453,14 @@ void ad_StartIntermissionCamera ()
 		// self = ad_client_ent;
 		G->self = G->ad_client_ent;
 		// self.flags = self.flags + (ad_FL_NOTARGET || ad_FL_GODMODE);
-		game::self ().set (&qfields::flags, E(G->self)->flags + 1.0f);
+		game::self ().set (&qfields::flags, E (G->self)->flags + 1.0f);
 		// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-		t0 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
+		t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_);
 		game::self ().set (&qfields::flags, t0);
 		// self.view_ofs = self.velocity = self.avelocity = '0 0 0';
-		game::self ().set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
-		game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
-		game::self ().set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
+		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
+		game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.solid = ad_SOLID_NOT;
 		game::self ().set (&qfields::solid, 0.0f);
 		// self.movetype = ad_MOVETYPE_NONE;  // no more movement
@@ -478,30 +481,31 @@ void ad_StartIntermissionCamera ()
 		// self.think = ad_SUB_Null;    // Stop player.qc
 		game::self ().set (&qfields::think, G->ad_SUB_Null);
 		// ad_ResetPowerSystem(self,0,ad_FALSE);
-		qc::ad_ResetPowerSystem(G->self, 0.0f, G->cVR_OffHand);
+		qc::ad_ResetPowerSystem (G->self, 0.0f, G->cVR_OffHand);
 		// self.goalentity = ad_camera_ent;
 		game::self ().set (&qfields::goalentity, G->ad_camera_ent);
 		// if (ad_camera_ent.count > 1 && ad_intermission_running > 0) {
-		if ((E(G->ad_camera_ent)->count > 1.0f) && (G->ad_intermission_running > 0.0f))
+		if ((E (G->ad_camera_ent)->count > 1.0f) && (G->ad_intermission_running > 0.0f))
 		{
 			// self.lip = rint(random() * ad_camera_ent.count);
-			F(OFS_RETURN) = qbi::random();
-			F(OFS_RETURN) = qbi::rint(F(OFS_RETURN) * E(G->ad_camera_ent)->count);
-			game::self ().set (&qfields::lip, F(OFS_RETURN));
+			F (OFS_RETURN) = qbi::random ();
+			F (OFS_RETURN) = qbi::rint (F (OFS_RETURN) * E (G->ad_camera_ent)->count);
+			game::self ().set (&qfields::lip, F (OFS_RETURN));
 			// while (self.lip > 0) {
 			for (;;)
 			{
 				frame.loop ();
-				if (!(E(G->self)->lip > 0.0f)) break;
+				if (!(E (G->self)->lip > 0.0f))
+					break;
 				// self.goalentity = self.goalentity.owner;// Cycle through list
-				game::self ().set (&qfields::goalentity, E(E(G->self)->goalentity)->owner);
+				game::self ().set (&qfields::goalentity, E (E (G->self)->goalentity)->owner);
 				// self.lip = self.lip - 1;    // Keep looping
-				game::self ().set (&qfields::lip, E(G->self)->lip - 1.0f);
+				game::self ().set (&qfields::lip, E (G->self)->lip - 1.0f);
 			}
 			// }
 		}
 		// ad_NextIntermissionCamera();
-		qc::ad_NextIntermissionCamera();
+		qc::ad_NextIntermissionCamera ();
 		// if (ad_intermission_running == 0) ad_intermission_running = ad_INTERMISSION_CAMERA;
 		if (G->ad_intermission_running == 0.0f)
 		{
@@ -514,7 +518,7 @@ void ad_StartIntermissionCamera ()
 		return;
 	}
 	// else ad_FinishIntermissionCamera ();
-	qc::ad_FinishIntermissionCamera();
+	qc::ad_FinishIntermissionCamera ();
 	// };
 }
 } // namespace qc
@@ -524,32 +528,32 @@ namespace qct
 {
 void ad_SetupIntermissionCamera ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_SetupIntermissionCamera ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_FinishIntermissionCamera ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_FinishIntermissionCamera ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_NextIntermissionCamera ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_NextIntermissionCamera ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_CycleIntermissionCamera ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_CycleIntermissionCamera ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_StartIntermissionCamera ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_StartIntermissionCamera ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

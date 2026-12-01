@@ -28,8 +28,8 @@ constexpr int trigger_buttonenabler_disable = 8299;
 constexpr int trigger_buttonenabler_toggle = 8300;
 constexpr int trigger_buttontoggle = 8301;
 } // namespace fnum
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -50,11 +50,11 @@ void button_disable (Ent but)
 	// but.frame = 1;   // use alternate textures
 	but.set (&qfields::frame, 1.0f);
 	// but.velocity = '0 0 0';
-	but.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	but.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// but.takedamage = DAMAGE_NO;
 	but.set (&qfields::takedamage, 0.0f);
 	// setorigin(but, but.pos2);
-	bi::setorigin (but, E(but)->pos2);
+	bi::setorigin (but, E (but)->pos2);
 	// };
 }
 
@@ -72,17 +72,17 @@ void button_enable (Ent but)
 	// but.frame = 0;   // use normal textures
 	but.set (&qfields::frame, 0.0f);
 	// but.velocity = '0 0 0';
-	but.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	but.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// if(but.max_health){
-	if (E(but)->max_health != 0.0f)
+	if (E (but)->max_health != 0.0f)
 	{
 		// but.takedamage = DAMAGE_YES;
 		but.set (&qfields::takedamage, G->TRUE_);
 		// but.health = but.max_health;
-		but.set (&qfields::health, E(but)->max_health);
+		but.set (&qfields::health, E (but)->max_health);
 	}
 	// setorigin(but, but.pos1);
-	bi::setorigin (but, E(but)->pos1);
+	bi::setorigin (but, E (but)->pos1);
 	// };
 }
 
@@ -103,9 +103,10 @@ void trigger_buttonenabler_enable (Ent self)
 		for (;;)
 		{
 			frame.loop ();
-			if (!butt) break;
+			if (!butt)
+				break;
 			// button_enable(butt);
-			qc::button_enable(Ent (butt));
+			qc::button_enable (Ent (butt));
 			// butt = find(butt, targetname, self.target);
 			butt = bi::find (Ent (butt), fld::targetname, self->target).ofs ();
 		}
@@ -131,9 +132,10 @@ void trigger_buttonenabler_disable (Ent self)
 		for (;;)
 		{
 			frame.loop ();
-			if (!butt) break;
+			if (!butt)
+				break;
 			// button_disable(butt);
-			qc::button_disable(Ent (butt));
+			qc::button_disable (Ent (butt));
 			// butt = find(butt, targetname, self.target);
 			butt = bi::find (Ent (butt), fld::targetname, self->target).ofs ();
 		}
@@ -151,12 +153,12 @@ void trigger_buttonenabler_toggle (Ent self)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// trigger_buttonenabler_enable();
-		qc::trigger_buttonenabler_enable(self);
+		qc::trigger_buttonenabler_enable (self);
 		// }
 		return;
 	}
 	// trigger_buttonenabler_disable();
-	qc::trigger_buttonenabler_disable(self);
+	qc::trigger_buttonenabler_disable (self);
 	// }
 }
 
@@ -176,38 +178,38 @@ namespace qct
 {
 void button_disable ()
 {
-	float *const qg = qcvm->globals;
-	qc::button_disable (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::button_disable (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void button_enable ()
 {
-	float *const qg = qcvm->globals;
-	qc::button_enable (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::button_enable (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void trigger_buttonenabler_enable ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_buttonenabler_enable (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_buttonenabler_disable ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_buttonenabler_disable (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_buttonenabler_toggle ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_buttonenabler_toggle (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_buttontoggle ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_buttontoggle (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

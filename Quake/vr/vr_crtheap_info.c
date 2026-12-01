@@ -38,6 +38,7 @@ static void qvrHeapOutput(const char* message, void* arg)
     if (at + 1 < sizeof(qvrHeapMessages)) // (what fits: the last byte stays the terminating zero)
     {
         const unsigned room = (unsigned)sizeof(qvrHeapMessages) - 1 - at;
+        // NOLINTNEXTLINE(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling): bounded by room
         memcpy(qvrHeapMessages + at, message, length < room ? length : room);
     }
 }
@@ -74,10 +75,12 @@ const char* VR_CrtHeapName(void)
     if (VR_CrtHeapIsMimalloc())
     {
         const int v = mi_version();
+        // NOLINTNEXTLINE(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling): bounded (Annex K's _s: not portable)
         snprintf(qvrHeapName, sizeof(qvrHeapName), "mimalloc %d.%d.%d", v / 10000, v / 100 % 100, v % 100);
     }
     else
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling): bounded (Annex K's _s: not portable)
         snprintf(qvrHeapName, sizeof(qvrHeapName), "the C runtime's (%s)", VR_CrtHeapOffReason());
     }
     return qvrHeapName;
@@ -86,6 +89,7 @@ const char* VR_CrtHeapName(void)
 VR_CrtHeapStats_t VR_CrtHeapStats(void)
 {
     VR_CrtHeapStats_t s;
+    // NOLINTNEXTLINE(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling): sizeof the object (Annex K's _s: not portable)
     memset(&s, 0, sizeof(s));
     const double mb = 1.0 / (1024.0 * 1024.0);
     size_t       elapsed, user, sys, rss, peakRss, commit, peakCommit, faults;
@@ -264,6 +268,7 @@ static bool qvrLivePage(const mi_heap_t* heap, const mi_heap_area_t* area, void*
         }
         else
         {
+            // NOLINTNEXTLINE(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling): sizeof the object (Annex K's _s: not portable)
             memset(&v->rows[i], 0, sizeof(v->rows[i]));
             v->rows[i].blockSize = blockSize;
             ++v->used;

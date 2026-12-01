@@ -1,0 +1,18 @@
+# The game code's clang-format (Quake/game: QuakeC turned C++): the root .clang-format with the game's own conventions
+# (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy"; Misc/quakevr/clang_scope.txt says which files).
+---
+BasedOnStyle: InheritParentConfig
+# QVR: the game code indents with tabs and writes `f (x)` and `x {1}` (the QuakeC translation's shape, kept since the
+# source switch).
+UseTab: ForIndentation
+SpaceBeforeParens: Always
+SpaceBeforeCpp11BracedList: true
+# QVR: each statement's QuakeC line above it stays whole (a comment the translation kept; tools and people grep it).
+ReflowComments: false
+# QVR: no column alignment (trailing comments stay where they are written): the constant blocks (namespace fnum / g /
+# qstr) and locals are appended to by many branches at once, and an aligned block re-aligns whole on a longer name (a
+# merge conflict).
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+AlignTrailingComments:
+    Kind: Leave

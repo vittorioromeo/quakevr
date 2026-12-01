@@ -155,7 +155,7 @@ void traceGibContacts()
         return;
     }
     const int                    idField = fields().vr_sgib_id;
-    za::Array<b3ContactData, 16> contacts;
+    za::Array<b3ContactData, 16> contacts{};
     for (int num = svs.maxclients + 1; num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts; num++)
     {
         const Slot& s = world->slots[num];
@@ -862,10 +862,10 @@ HandModel handModels[MAX_SCOREBOARD + 1][2]; // by edict number (1..maxclients) 
 void ignoreInside(World::HandBody& hb, za::U64 category, int letGo)
 {
     hb.ignore.clear();
-    za::Array<b3ShapeId, maxBodyShapes> shapes;
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
     const int              count = b3Body_GetShapes(hb.reach, shapes.data(), static_cast<int>(shapes.size()));
     const b3WorldTransform xf    = b3Body_GetTransform(hb.reach);
-    za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS> points;
+    za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS> points{};
     for (int i = 0; i < count; i++)
     {
         int   n      = 0;
@@ -1219,14 +1219,14 @@ mem::Scratch<SweepScratch> sweepScratch{"sweepReach"};
 void sweepReach(const World::HandBody& hb, int player, const ReachPose& from, const ReachPose& to, float dt)
 {
     constexpr float                     piece = 0.015f; // m
-    za::Array<b3ShapeId, maxBodyShapes> shapes;
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
     const int shapeCount = b3Body_GetShapes(hb.reach, shapes.data(), static_cast<int>(shapes.size()));
     if (shapeCount < 1)
     {
         return;
     }
     // The shape's points (its frame, m) and radius (a weapon in convex pieces: their hull's).
-    za::Array<b3Vec3, 64> local;
+    za::Array<b3Vec3, 64> local{};
     int                   count  = 0;
     float                 radius = 0.f;
     if (!hb.outline.empty())
@@ -1274,7 +1274,7 @@ void sweepReach(const World::HandBody& hb, int player, const ReachPose& from, co
     const za::U64    category = b3Shape_GetFilter(shapes[0]).categoryBits;
     const auto       meets    = [&](const ReachPose& a, const ReachPose& b)
     {
-        za::Array<b3Vec3, 128> points;
+        za::Array<b3Vec3, 128> points{};
         const glm::vec3        origin = glmv(world->toM(b.pos)), shift = glmv(world->toM(a.pos)) - origin;
         for (int i = 0; i < count; i++)
         {
@@ -1333,7 +1333,7 @@ void sweepReach(const World::HandBody& hb, int player, const ReachPose& from, co
             }
             struck.pushBack(num);
             const b3BodyId          prop = world->slots[num].body;
-            za::Array<b3ShapeId, 1> propShape;
+            za::Array<b3ShapeId, 1> propShape{};
             if (b3Body_GetShapes(prop, propShape.data(), 1) < 1)
             {
                 continue;
@@ -1568,7 +1568,7 @@ void supportsOf(b3BodyId prop, za::Array<glm::vec3, 4>& out, int& count, int dep
         b3BodyId  body;
         glm::vec3 into;
     };
-    za::Array<Under, 8> under; // (asked after the loop: the contacts' buffer is theirs then)
+    za::Array<Under, 8> under{}; // (asked after the loop: the contacts' buffer is theirs then)
     int                 unders = 0;
     for (int c = 0; c < n; c++)
     {
@@ -1812,7 +1812,7 @@ void notePress(float dt)
                 glm::vec3 n;     // from the hand to the prop
                 float     depth; // m
             };
-            za::Array<Plane, 32> planes;
+            za::Array<Plane, 32> planes{};
             int                  count     = 0;
             bool                 touching  = false;
             int                  deepest   = 0;

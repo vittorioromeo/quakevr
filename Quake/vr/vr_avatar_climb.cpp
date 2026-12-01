@@ -368,6 +368,7 @@ namespace
     // rope higher up, the knees more bent: the first height within the leg's reach, rising a tenth of the leg at a time.
     glm::vec3 first{0.f};
     bool      found = false;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): no bound near a step: the count is fixed
     for (float down = side == 0 ? 0.75f : 0.85f; down >= 0.3f; down -= 0.1f)
     {
         glm::vec3 at{0.f};
@@ -506,7 +507,7 @@ void updateClimbing(const Body& b, float dt, bool legs)
     const float             reach = CLAMP(0.5f, vr_body_climb_feet_reach.value, 1.2f);
     const float             speed = CLAMP(0.3f, vr_body_climb_feet_speed.value, 3.f);
     za::Array<bool, 2>      want{false, false};
-    za::Array<glm::vec3, 2> hip;
+    za::Array<glm::vec3, 2> hip{};
     for (int side = 0; side < 2; side++)
     {
         ClimbFoot& f    = c.feet[side];

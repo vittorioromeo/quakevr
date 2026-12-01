@@ -202,8 +202,8 @@ constexpr game::StrImm was_pineappled_by_a_grenader_nl {68849}; // " was pineapp
 constexpr game::StrImm was_shot_by_a_grunt_nl {56595}; // " was shot by a Grunt\n"
 constexpr game::StrImm weapons_plasma_fire_wav {66913}; // "weapons/plasma_fire.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -707,40 +707,40 @@ void ad_army_fire ()
 	const FnFrame frame (fnum::ad_army_fire);
 	float t0;
 	// if (VR_AimCone_Wait(ad_army_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(game::self (), G->ad_army_fire, G->TRUE_) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_AimCone_Wait (game::self (), G->ad_army_fire, G->TRUE_) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// if (!self.enemy) return;
-	if (!E(G->self)->enemy)
+	if (!E (G->self)->enemy)
 	{
 		return;
 	}
 	// if (self.health < 1) return;
-	if (E(G->self)->health < 1.0f)
+	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
 	// ad_ai_face();
-	qc::ad_ai_face(game::self ());
+	qc::ad_ai_face (game::self ());
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "soldier/sattck1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, qstr::soldier_sattck1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, qstr::soldier_sattck1_wav, 1.0f, G->TRUE_);
 	// if (ad_query_configflag(ad_SVR_SHOTGPROJ))
-	t0 = qc::ad_query_configflag(G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_query_configflag (G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
+	if (QI (t0))
 	{
 		// ad_FireBullets (ad_QUANTITY_GRUNT, ad_SPREAD_GRUNT);
-		qc::ad_FireBullets(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SPREAD_GRUNT);
+		qc::ad_FireBullets (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SPREAD_GRUNT);
 		// };
 		return;
 	}
 	// ad_Launch_Shells(ad_QUANTITY_GRUNT, ad_SPREAD_GRUNT, ad_CT_PROJ_SG);
-	qc::ad_Launch_Shells(game::self (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SPREAD_GRUNT, G->ad_CT_PROJ_SG);
+	qc::ad_Launch_Shells (game::self (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SPREAD_GRUNT, G->ad_CT_PROJ_SG);
 	// ad_Launch_ShellCasing(1);
-	qc::ad_Launch_ShellCasing(game::self (), 1.0f);
+	qc::ad_Launch_ShellCasing (game::self (), 1.0f);
 	// };
 }
 
@@ -842,8 +842,8 @@ void ad_army_fire_rocket (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_army_fire_rocket, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(self, G->ad_army_fire_rocket, G->TRUE_) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_AimCone_Wait (self, G->ad_army_fire_rocket, G->TRUE_) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -860,22 +860,22 @@ void ad_army_fire_rocket (Ent self)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "soldier/rocket_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::soldier_rocket_fire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::soldier_rocket_fire_wav, 1.0f, G->TRUE_);
 	// weaponfired(self, QVR_FIRED_ROCKET); // AD support: its tube's flash, smoke and backblast (vr_weaponfx.cpp, vr_gunfx.cpp)
 	bi::weaponfired (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.ad_attack_speed = ad_SPEED_ARMYROCKPROJ + (ad_skill * ad_SPEED_ARMYROCKPROJSKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_SPEED_ARMYROCKPROJ + (G->ad_skill * G->VR_PROP_BREAK_HEALTH_));
 	// ad_ai_trackenemy();
-	qc::ad_ai_trackenemy(self);
+	qc::ad_ai_trackenemy (self);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
+	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_dir = normalize(self.ad_attack_track - ad_org);
-	ad_dir = qbi::normalize(self->ad_attack_track - ad_org);
+	ad_dir = qbi::normalize (self->ad_attack_track - ad_org);
 	// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_ARMY, self.ad_attack_speed);
-	qc::ad_Launch_Missile(self, ad_org, ad_dir, glm::vec3(0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_ARMY, self->ad_attack_speed);
+	qc::ad_Launch_Missile (self, ad_org, ad_dir, glm::vec3 (0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_ARMY, self->ad_attack_speed);
 	// };
 }
 
@@ -887,14 +887,14 @@ void ad_army_rocket_atk1 (Ent self)
 	glm::vec3 v0;
 	// void() ad_army_rocket_atk1 =[ $load2, ad_army_rocket_atk2 ] {ad_ai_face();
 	self.state (30.0f, G->ad_army_rocket_atk2);
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	// self.ad_pain_finished = time + 1;
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// self.ad_attack_track = self.enemy.origin;
-	v0 = E(self->enemy)->origin;
+	v0 = E (self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
 	// sound (self, ad_CHAN_WEAPON, "soldier/rocket_load.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::soldier_rocket_load_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::soldier_rocket_load_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1014,13 +1014,13 @@ void ad_army_grenade_atk1 (Ent self)
 	const FnFrame frame (fnum::ad_army_grenade_atk1);
 	// void() ad_army_grenade_atk1 =[ $shoot1, ad_army_grenade_atk2 ] {ad_ai_face();
 	self.state (81.0f, G->ad_army_grenade_atk2);
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	// self.ad_pain_finished = time + 1;
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// if (self.enemy.ad_bouncegrenade) ad_army_atk1();
-	if (E(self->enemy)->ad_bouncegrenade != 0.0f)
+	if (E (self->enemy)->ad_bouncegrenade != 0.0f)
 	{
-		qc::ad_army_atk1(self);
+		qc::ad_army_atk1 (self);
 	}
 	// };
 }
@@ -1032,12 +1032,13 @@ void ad_army_grenade_atk2 (Ent self)
 	const FnFrame frame (fnum::ad_army_grenade_atk2);
 	// void() ad_army_grenade_atk2 =[ $shoot2, ad_army_grenade_atk3 ] {ad_ai_face();
 	self.state (82.0f, G->ad_army_grenade_atk3);
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	// ad_MonsterGrenadeSound(); self.ad_attack_speed = ad_MonsterGrenadeSpeed();
-	qc::ad_MonsterGrenadeSound(self);
-	self.set (&qfields::ad_attack_speed, qc::ad_MonsterGrenadeSpeed());
+	qc::ad_MonsterGrenadeSound (self);
+	self.set (&qfields::ad_attack_speed, qc::ad_MonsterGrenadeSpeed ());
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, self.ad_attack_speed);};
-	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self, G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, self->ad_attack_speed));
+	self.set (&qfields::ad_attack_elev,
+	          qc::ad_SUB_Elevation (self, G->IID_LAVA_NAILGUN_, self->origin, E (self->enemy)->origin, self->ad_attack_speed));
 }
 
 // ad/ad_mon_soldier.qc:184
@@ -1047,9 +1048,10 @@ void ad_army_grenade_atk3 (Ent self)
 	const FnFrame frame (fnum::ad_army_grenade_atk3);
 	// void() ad_army_grenade_atk3 =[ $shoot3, ad_army_grenade_atk4 ] {ad_ai_face();
 	self.state (83.0f, G->ad_army_grenade_atk4);
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, self.ad_attack_speed);};
-	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self, self->ad_attack_elev, self->origin, E(self->enemy)->origin, self->ad_attack_speed));
+	self.set (&qfields::ad_attack_elev,
+	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, self->ad_attack_speed));
 }
 
 // ad/ad_mon_soldier.qc:186
@@ -1059,9 +1061,10 @@ void ad_army_grenade_atk4 (Ent self)
 	const FnFrame frame (fnum::ad_army_grenade_atk4);
 	// void() ad_army_grenade_atk4 =[ $shoot4, ad_army_grenade_atk5 ] {ad_ai_face();
 	self.state (84.0f, G->ad_army_grenade_atk5);
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, self.ad_attack_speed);};
-	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self, self->ad_attack_elev, self->origin, E(self->enemy)->origin, self->ad_attack_speed));
+	self.set (&qfields::ad_attack_elev,
+	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, self->ad_attack_speed));
 }
 
 // ad/ad_mon_soldier.qc:188
@@ -1074,21 +1077,21 @@ void ad_army_grenade_atk5 (Ent self)
 	// void() ad_army_grenade_atk5 =[ $shoot5, ad_army_grenade_atk6 ] {
 	self.state (85.0f, G->ad_army_grenade_atk6);
 	// if (VR_AimCone_Wait(ad_army_grenade_atk5, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(self, G->ad_army_grenade_atk5, G->VR_ATT_DAGGER_) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_AimCone_Wait (self, G->ad_army_grenade_atk5, G->VR_ATT_DAGGER_) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// ad_ai_face();
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
-	v0 = v0 + qc::ad_attack_vector(self->ad_attack_offset);
+	v0 = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	self.set (&qfields::pos1, v0);
 	// ad_MonsterFireGrenade(self.pos1, self.enemy.origin);
-	qc::ad_MonsterFireGrenade(self, self->pos1, E(self->enemy)->origin);
+	qc::ad_MonsterFireGrenade (self, self->pos1, E (self->enemy)->origin);
 	// };
 }
 
@@ -1139,8 +1142,8 @@ void ad_army_plasma_fire (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_army_plasma_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(self, G->ad_army_plasma_fire, G->TRUE_) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_AimCone_Wait (self, G->ad_army_plasma_fire, G->TRUE_) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -1157,16 +1160,16 @@ void ad_army_plasma_fire (Ent self)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "weapons/plasma_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::weapons_plasma_fire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::weapons_plasma_fire_wav, 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
+	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_vec = normalize(self.enemy.origin - self.origin);
-	ad_vec = qbi::normalize(E(self->enemy)->origin - self->origin);
+	ad_vec = qbi::normalize (E (self->enemy)->origin - self->origin);
 	// ad_launch_plasma(ad_org, ad_vec, ad_CT_MONARMYPLASMA, ad_SPEED_PLASMA);
-	qc::ad_launch_plasma(self, ad_org, ad_vec, G->ad_CT_MONARMYPLASMA, G->VR_TRAILER_CLEAN_RADIUS_);
+	qc::ad_launch_plasma (self, ad_org, ad_vec, G->ad_CT_MONARMYPLASMA, G->VR_TRAILER_CLEAN_RADIUS_);
 	// };
 }
 
@@ -1177,11 +1180,11 @@ void ad_army_plasma_atk1 (Ent self)
 	const FnFrame frame (fnum::ad_army_plasma_atk1);
 	// void() ad_army_plasma_atk1 =[ $shoot1, ad_army_plasma_atk2 ] {ad_ai_face();
 	self.state (81.0f, G->ad_army_plasma_atk2);
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	// self.ad_pain_finished = time + 1;
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// sound (self, ad_CHAN_WEAPON, "enforcer/elim_pg_load.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::enforcer_elim_pg_load_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::enforcer_elim_pg_load_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1583,7 +1586,7 @@ void ad_army_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	const FnFrame frame (fnum::ad_army_pain);
 	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(self, ad_attacker, ad_damage);
+	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -1591,16 +1594,16 @@ void ad_army_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		if (self->ad_pain_check == 1.0f)
 		{
 			// self.lip = random();
-			self.set (&qfields::lip, qbi::random());
+			self.set (&qfields::lip, qbi::random ());
 			// if (self.lip < 0.2) {
 			if (self->lip < 0.200000003f)
 			{
 				// self.ad_pain_finished = time + 0.6;
 				self.set (&qfields::ad_pain_finished, G->time + 0.600000024f);
 				// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-				qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+				qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 				// ad_army_pain1();
-				qc::ad_army_pain1();
+				qc::ad_army_pain1 ();
 				// else if (self.lip < 0.6) {
 				return;
 			}
@@ -1609,18 +1612,18 @@ void ad_army_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 				// self.ad_pain_finished = time + 1.1;
 				self.set (&qfields::ad_pain_finished, G->time + 1.10000002f);
 				// sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
-				qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
+				qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 				// ad_army_painb1();
-				qc::ad_army_painb1();
+				qc::ad_army_painb1 ();
 				// else {
 				return;
 			}
 			// self.ad_pain_finished = time + 1.1;
 			self.set (&qfields::ad_pain_finished, G->time + 1.10000002f);
 			// sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
-			qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
+			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 			// ad_army_painc1();
-			qc::ad_army_painc1();
+			qc::ad_army_painc1 ();
 			// };
 			return;
 		}
@@ -1632,26 +1635,26 @@ void ad_army_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-			t0 = qbi::random() < 0.5f;
-			if (QI(t0))
+			t0 = qbi::random () < 0.5f;
+			if (QI (t0))
 			{
-				qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+				qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
+				qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 				// if (random() < 0.5) ad_army_painb1();
 			}
-			t0 = qbi::random() < 0.5f;
-			if (QI(t0))
+			t0 = qbi::random () < 0.5f;
+			if (QI (t0))
 			{
-				qc::ad_army_painb1();
+				qc::ad_army_painb1 ();
 				// };
 				return;
 			}
 			// else ad_army_painc1();
-			qc::ad_army_painc1();
+			qc::ad_army_painc1 ();
 		}
 		// };
 	}
@@ -1683,12 +1686,12 @@ void ad_army_die3 ()
 	const FnFrame frame (fnum::ad_army_die3);
 	// void() ad_army_die3 =[ $death3, ad_army_die4 ] {ad_monster_check_gib();
 	game::self ().state (10.0f, G->ad_army_die4);
-	qc::ad_monster_check_gib();
+	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack();};
 	game::self ().set (&qfields::solid, 0.0f);
-	if (!QI(E(G->self)->ad_gibbed))
+	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::ad_DropBackpack();
+		qc::ad_DropBackpack ();
 	}
 }
 
@@ -1784,14 +1787,14 @@ void ad_army_cdie3 ()
 	const FnFrame frame (fnum::ad_army_cdie3);
 	// void() ad_army_cdie3 =[ $deathc3, ad_army_cdie4 ] {ad_monster_check_gib();
 	game::self ().state (20.0f, G->ad_army_cdie4);
-	qc::ad_monster_check_gib();
+	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack(); ad_ai_back(4);};
 	game::self ().set (&qfields::solid, 0.0f);
-	if (!QI(E(G->self)->ad_gibbed))
+	if (!QI (E (G->self)->ad_gibbed))
 	{
-		qc::ad_DropBackpack();
+		qc::ad_DropBackpack ();
 	}
-	qc::ad_ai_back(game::self (), 4.0f);
+	qc::ad_ai_back (game::self (), 4.0f);
 }
 
 // ad/ad_mon_soldier.qc:332
@@ -1878,22 +1881,22 @@ void ad_army_die ()
 	const FnFrame frame (fnum::ad_army_die);
 	float t0;
 	// ad_monster_death_precheck();
-	qc::ad_monster_death_precheck();
+	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
-	if (!QI(E(G->self)->ad_gibbed))
+	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "soldier/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::soldier_death1_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::soldier_death1_wav, 1.0f, G->TRUE_);
 		// if (random() < 0.5) ad_army_die1 ();  // Forward
-		t0 = qbi::random() < 0.5f;
-		if (QI(t0))
+		t0 = qbi::random () < 0.5f;
+		if (QI (t0))
 		{
-			qc::ad_army_die1();
+			qc::ad_army_die1 ();
 			// };
 			return;
 		}
 		// else ad_army_cdie1 ();         // Backward/side
-		qc::ad_army_cdie1();
+		qc::ad_army_cdie1 ();
 	}
 	// };
 }
@@ -1905,14 +1908,14 @@ void ad_monster_army ()
 	const FnFrame frame (fnum::ad_monster_army);
 	float t0;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkrandomizer();
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn(game::self ());
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -1927,39 +1930,39 @@ void ad_monster_army ()
 	// self.ad_gib3mdl = "progs/gib_soldfoot2.mdl"; // Fallen down foot
 	game::self ().set (&qfields::ad_gib3mdl, qstr::progs_gib_soldfoot2_mdl);
 	// precache_model (self.mdl);
-	bi::precache_model (E(G->self)->mdl);
+	bi::precache_model (E (G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	bi::precache_model (E(G->self)->ad_headmdl);
+	bi::precache_model (E (G->self)->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	bi::precache_model (E(G->self)->ad_gib1mdl);
+	bi::precache_model (E (G->self)->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	bi::precache_model (E(G->self)->ad_gib2mdl);
+	bi::precache_model (E (G->self)->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	bi::precache_model (E(G->self)->ad_gib3mdl);
+	bi::precache_model (E (G->self)->ad_gib3mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
 	game::self ().set (&qfields::ad_gib1sound, G->VR_MELEE_JUMP_);
 	// if (random() < 0.5) self.ad_gib1skin = 1;  // Bloody weapon
-	t0 = qbi::random() < 0.5f;
-	if (QI(t0))
+	t0 = qbi::random () < 0.5f;
+	if (QI (t0))
 	{
 		game::self ().set (&qfields::ad_gib1skin, 1.0f);
 	}
 	// if (random() < 0.5) self.ad_gib2mdl = ad_string_null;
-	t0 = qbi::random() < 0.5f;
-	if (QI(t0))
+	t0 = qbi::random () < 0.5f;
+	if (QI (t0))
 	{
 		game::self ().set (&qfields::ad_gib2mdl, G->ad_string_null);
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = ad_string_null;
-	t0 = qbi::random() < 0.5f;
-	if (QI(t0))
+	t0 = qbi::random () < 0.5f;
+	if (QI (t0))
 	{
 		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
 	}
 	// self.ad_idle_sound = "soldier/idle.wav";
 	game::self ().set (&qfields::ad_idle_sound, qstr::soldier_idle_wav);
 	// precache_sound (self.ad_idle_sound);
-	bi::precache_sound (E(G->self)->ad_idle_sound);
+	bi::precache_sound (E (G->self)->ad_idle_sound);
 	// precache_sound ("soldier/death1.wav");
 	bi::precache_sound (qstr::soldier_death1_wav);
 	// self.ad_pain_sound = "soldier/pain1.wav";
@@ -1967,9 +1970,9 @@ void ad_monster_army ()
 	// self.ad_pain_sound2 = "soldier/pain2.wav";
 	game::self ().set (&qfields::ad_pain_sound2, qstr::soldier_pain2_wav);
 	// precache_sound (self.ad_pain_sound);
-	bi::precache_sound (E(G->self)->ad_pain_sound);
+	bi::precache_sound (E (G->self)->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	bi::precache_sound (E(G->self)->ad_pain_sound2);
+	bi::precache_sound (E (G->self)->ad_pain_sound2);
 	// precache_sound ("player/udeath.wav"); // gib death
 	bi::precache_sound (qstr::player_udeath_wav);
 	// precache_sound ("soldier/sattck1.wav"); // Shotgun sound
@@ -1977,12 +1980,12 @@ void ad_monster_army ()
 	// self.ad_sight_sound = "soldier/sight1.wav";
 	game::self ().set (&qfields::ad_sight_sound, qstr::soldier_sight1_wav);
 	// precache_sound (self.ad_sight_sound);
-	bi::precache_sound (E(G->self)->ad_sight_sound);
+	bi::precache_sound (E (G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
-	if (E(G->self)->ad_poisonous != 0.0f)
+	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		// ad_precache_poisongibs();   // precache gibs
-		qc::ad_precache_poisongibs();
+		qc::ad_precache_poisongibs ();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 	}
@@ -1991,12 +1994,12 @@ void ad_monster_army ()
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
 	game::self ().set (&qfields::movetype, 0.0f);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
-	if (E(G->self)->ad_bboxtype < 1.0f)
+	if (E (G->self)->ad_bboxtype < 1.0f)
 	{
 		game::self ().set (&qfields::ad_bboxtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	// if (self.health < 1) self.health = ad_HP_MONARMY;
-	if (E(G->self)->health < 1.0f)
+	if (E (G->self)->health < 1.0f)
 	{
 		game::self ().set (&qfields::health, G->IID_LAVA_NAILGUN_);
 	}
@@ -2011,9 +2014,9 @@ void ad_monster_army ()
 	// self.ad_steptype = ad_FS_TYPEMEDIUM;  // Average feet
 	game::self ().set (&qfields::ad_steptype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.ad_attack_offset = '12 8 12';  // End of Gun
-	game::self ().set (&qfields::ad_attack_offset, glm::vec3(12.0f, 8.0f, 12.0f));
+	game::self ().set (&qfields::ad_attack_offset, glm::vec3 (12.0f, 8.0f, 12.0f));
 	// if (self.ad_deathstring == "")
-	if (QCPP_SEQ(E(G->self)->ad_deathstring, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->ad_deathstring, qstr::empty))
 	{
 		// self.ad_deathstring = " was shot by a Grunt\n";
 		game::self ().set (&qfields::ad_deathstring, qstr::was_shot_by_a_grunt_nl);
@@ -2033,7 +2036,7 @@ void ad_monster_army ()
 	// self.ad_th_run = ad_army_run1;
 	game::self ().set (&qfields::ad_th_run, G->ad_army_run1);
 	// if (!self.ad_th_missile) self.ad_th_missile = ad_army_atk1;
-	if (!E(G->self)->ad_th_missile)
+	if (!E (G->self)->ad_th_missile)
 	{
 		game::self ().set (&qfields::ad_th_missile, G->ad_army_atk1);
 	}
@@ -2042,22 +2045,22 @@ void ad_monster_army ()
 	// self.ad_th_die = ad_army_die;
 	game::self ().set (&qfields::ad_th_die, G->ad_army_die);
 	// if (!self.ad_classtype) {
-	if (!QI(E(G->self)->ad_classtype))
+	if (!QI (E (G->self)->ad_classtype))
 	{
 		// self.ad_classtype = ad_CT_MONARMY;
 		game::self ().set (&qfields::ad_classtype, G->VR_DUMMY_HEALTH_);
 		// if (self.ammo_shells < 0) self.ammo_shells = 0;
-		if (E(G->self)->ammo_shells < 0.0f)
+		if (E (G->self)->ammo_shells < 0.0f)
 		{
 			game::self ().set (&qfields::ammo_shells, 0.0f);
 			// else if (self.ammo_shells == 0) self.ammo_shells = 5;
 		}
-		else if (E(G->self)->ammo_shells == 0.0f)
+		else if (E (G->self)->ammo_shells == 0.0f)
 		{
 			game::self ().set (&qfields::ammo_shells, 5.0f);
 		}
 		// if (!self.ad_exactskin) self.ad_randomskin = 4;
-		if (!QI(E(G->self)->ad_exactskin))
+		if (!QI (E (G->self)->ad_exactskin))
 		{
 			game::self ().set (&qfields::ad_randomskin, 4.0f);
 		}
@@ -2067,7 +2070,7 @@ void ad_monster_army ()
 	// self.ad_classmove = ad_MON_MOVEWALK;
 	game::self ().set (&qfields::ad_classmove, G->TRUE_);
 	// ad_monster_start();
-	qc::ad_monster_start();
+	qc::ad_monster_start ();
 	// };
 }
 
@@ -2078,14 +2081,14 @@ void ad_monster_army_rocket ()
 	const FnFrame frame (fnum::ad_monster_army_rocket);
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn(game::self ());
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_ROCKET)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace(G->TRUE_) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_HUM_Replace (G->TRUE_) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -2094,18 +2097,18 @@ void ad_monster_army_rocket ()
 	// precache_model (ad_MODEL_PROJ_ROCKET);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKET));
 	// if (self.ad_poisonous) precache_model (ad_MODEL_PROJ_ROCKETGRN);
-	if (E(G->self)->ad_poisonous != 0.0f)
+	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKETGRN));
 	}
 	// if (self.health < 1) self.health = 45;
-	if (E(G->self)->health < 1.0f)
+	if (E (G->self)->health < 1.0f)
 	{
 		game::self ().set (&qfields::health, 45.0f);
 	}
 	// if (random() < 0.5) self.ad_exactskin = 4;
-	t0 = qbi::random() < 0.5f;
-	if (QI(t0))
+	t0 = qbi::random () < 0.5f;
+	if (QI (t0))
 	{
 		game::self ().set (&qfields::ad_exactskin, 4.0f);
 		// else self.ad_exactskin = 5;
@@ -2115,12 +2118,12 @@ void ad_monster_army_rocket ()
 		game::self ().set (&qfields::ad_exactskin, 5.0f);
 		// if (self.ammo_rockets < 0) self.ammo_rockets = 0;
 	}
-	if (E(G->self)->ammo_rockets < 0.0f)
+	if (E (G->self)->ammo_rockets < 0.0f)
 	{
 		game::self ().set (&qfields::ammo_rockets, 0.0f);
 		// else if (self.ammo_rockets == 0) self.ammo_rockets = 1;
 	}
-	else if (E(G->self)->ammo_rockets == 0.0f)
+	else if (E (G->self)->ammo_rockets == 0.0f)
 	{
 		game::self ().set (&qfields::ammo_rockets, 1.0f);
 	}
@@ -2139,7 +2142,7 @@ void ad_monster_army_rocket ()
 	// self.ad_deathstring = " was blown up by a Rocketeer\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_blown_up_by_a_rocketeer);
 	// ad_monster_army();
-	qc::ad_monster_army();
+	qc::ad_monster_army ();
 	// };
 }
 
@@ -2150,14 +2153,14 @@ void ad_monster_army_grenade ()
 	const FnFrame frame (fnum::ad_monster_army_grenade);
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn(game::self ());
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_GRENADE)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace(G->VR_ATT_DAGGER_) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_HUM_Replace (G->VR_ATT_DAGGER_) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -2166,18 +2169,18 @@ void ad_monster_army_grenade ()
 	// precache_model (ad_MODEL_PROJ_GRENADE);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
 	// if (self.ad_poisonous) precache_model (ad_MODEL_PROJ_GRENADEGRN);
-	if (E(G->self)->ad_poisonous != 0.0f)
+	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADEGRN));
 	}
 	// if (self.health < 1) self.health = 60;
-	if (E(G->self)->health < 1.0f)
+	if (E (G->self)->health < 1.0f)
 	{
 		game::self ().set (&qfields::health, 60.0f);
 	}
 	// if (random() < 0.5) self.ad_exactskin = 6;
-	t0 = qbi::random() < 0.5f;
-	if (QI(t0))
+	t0 = qbi::random () < 0.5f;
+	if (QI (t0))
 	{
 		game::self ().set (&qfields::ad_exactskin, 6.0f);
 		// else self.ad_exactskin = 7;
@@ -2187,12 +2190,12 @@ void ad_monster_army_grenade ()
 		game::self ().set (&qfields::ad_exactskin, 7.0f);
 		// if (self.ammo_rockets < 0) self.ammo_rockets = 0;
 	}
-	if (E(G->self)->ammo_rockets < 0.0f)
+	if (E (G->self)->ammo_rockets < 0.0f)
 	{
 		game::self ().set (&qfields::ammo_rockets, 0.0f);
 		// else if (self.ammo_rockets == 0) self.ammo_rockets = 1;
 	}
-	else if (E(G->self)->ammo_rockets == 0.0f)
+	else if (E (G->self)->ammo_rockets == 0.0f)
 	{
 		game::self ().set (&qfields::ammo_rockets, 1.0f);
 	}
@@ -2207,7 +2210,7 @@ void ad_monster_army_grenade ()
 	// self.ad_deathstring = " was pineappled by a Grenader\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_pineappled_by_a_grenader_nl);
 	// ad_monster_army();
-	qc::ad_monster_army();
+	qc::ad_monster_army ();
 	// };
 }
 
@@ -2218,14 +2221,14 @@ void ad_monster_army_plasma ()
 	const FnFrame frame (fnum::ad_monster_army_plasma);
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn(game::self ());
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_PLASMA)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace(G->QVR_HS_LEFT_SHOULDER_HOLSTER_) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_HUM_Replace (G->QVR_HS_LEFT_SHOULDER_HOLSTER_) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -2234,18 +2237,18 @@ void ad_monster_army_plasma ()
 	// precache_model (ad_MODEL_PROJ_PLASMA);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
 	// if (self.ad_poisonous) precache_model (ad_MODEL_PROJ_PLASMAGRN);
-	if (E(G->self)->ad_poisonous != 0.0f)
+	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMAGRN));
 	}
 	// if (self.health < 1) self.health = 75;
-	if (E(G->self)->health < 1.0f)
+	if (E (G->self)->health < 1.0f)
 	{
 		game::self ().set (&qfields::health, 75.0f);
 	}
 	// if (random() < 0.5) self.ad_exactskin = 8;
-	t0 = qbi::random() < 0.5f;
-	if (QI(t0))
+	t0 = qbi::random () < 0.5f;
+	if (QI (t0))
 	{
 		game::self ().set (&qfields::ad_exactskin, 8.0f);
 		// else self.ad_exactskin = 9;
@@ -2255,12 +2258,12 @@ void ad_monster_army_plasma ()
 		game::self ().set (&qfields::ad_exactskin, 9.0f);
 		// if (self.ammo_cells < 0) self.ammo_cells = 0;
 	}
-	if (E(G->self)->ammo_cells < 0.0f)
+	if (E (G->self)->ammo_cells < 0.0f)
 	{
 		game::self ().set (&qfields::ammo_cells, 0.0f);
 		// else if (self.ammo_cells == 0) self.ammo_cells = 2;
 	}
-	else if (E(G->self)->ammo_cells == 0.0f)
+	else if (E (G->self)->ammo_cells == 0.0f)
 	{
 		game::self ().set (&qfields::ammo_cells, 2.0f);
 	}
@@ -2275,7 +2278,7 @@ void ad_monster_army_plasma ()
 	// self.ad_deathstring = " was fried by an Electrocutioner\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_fried_by_an_electrocutioner_nl);
 	// ad_monster_army();
-	qc::ad_monster_army();
+	qc::ad_monster_army ();
 	// };
 }
 } // namespace qc
@@ -2285,902 +2288,902 @@ namespace qct
 {
 void ad_army_stand1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_stand1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_stand2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_stand2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_stand3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_stand3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_stand4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_stand4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_stand5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_stand5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_stand6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_stand6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_stand7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_stand7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_stand8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_stand8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk21 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk22 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk23 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk23 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_walk24 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_walk24 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_run1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_run1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_run2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_run2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_run3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_run3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_run4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_run4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_run5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_run5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_run6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_run6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_run7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_run7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_run8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_run8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_runback1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_runback1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_runback2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_runback2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_runback3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_runback3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_runback4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_runback4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_runback5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_runback5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_runback6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_runback6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_runback7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_runback7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_runback8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_runback8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_fire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_fire ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_atk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_atk1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_atk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_atk2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_atk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_atk3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_atk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_atk4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_atk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_atk5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_atk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_atk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_atk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_atk7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_atk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_atk8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_atk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_atk9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_fire_rocket ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_fire_rocket (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_rocket_atk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_rocket_atk1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_rocket_atk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_rocket_atk2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_rocket_atk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_rocket_atk3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_rocket_atk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_rocket_atk4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_rocket_atk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_rocket_atk5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_rocket_atk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_rocket_atk6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_rocket_atk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_rocket_atk7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_rocket_atk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_rocket_atk8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_rocket_atk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_rocket_atk9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_rocket_atk10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_rocket_atk10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_rocket_atk11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_rocket_atk11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_rocket_atk12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_rocket_atk12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_grenade_atk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_grenade_atk1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_grenade_atk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_grenade_atk2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_grenade_atk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_grenade_atk3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_grenade_atk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_grenade_atk4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_grenade_atk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_grenade_atk5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_grenade_atk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_grenade_atk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_grenade_atk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_grenade_atk7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_grenade_atk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_grenade_atk8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_grenade_atk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_grenade_atk9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_plasma_fire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_plasma_fire (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_plasma_atk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_plasma_atk1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_plasma_atk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_plasma_atk2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_plasma_atk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_plasma_atk3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_plasma_atk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_plasma_atk4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_plasma_atk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_plasma_atk5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_plasma_atk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_plasma_atk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_plasma_atk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_plasma_atk7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_plasma_atk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_plasma_atk8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_plasma_atk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_plasma_atk9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_pain1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_pain1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_pain2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_pain2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_pain3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_pain3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_pain4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_pain4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_pain5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_pain5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_pain6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_pain6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painb14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painb14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_painc13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_painc13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_army_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_army_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 void ad_army_die1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_die1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_die2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_die2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_die3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_die3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_die4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_die4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_die5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_die5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_die6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_die6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_die7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_die7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_die8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_die8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_die9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_die9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_die10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_die10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_cdie1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_cdie1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_cdie2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_cdie2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_cdie3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_cdie3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_cdie4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_cdie4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_cdie5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_cdie5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_cdie6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_cdie6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_cdie7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_cdie7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_cdie8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_cdie8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_cdie9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_cdie9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_cdie10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_cdie10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_cdie11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_cdie11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_army_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_army_die ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_monster_army ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_monster_army ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_monster_army_rocket ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_monster_army_rocket ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_monster_army_grenade ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_monster_army_grenade ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_monster_army_plasma ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_monster_army_plasma ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

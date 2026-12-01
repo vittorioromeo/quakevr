@@ -54,6 +54,7 @@ void draw(float yaw)
     int       n = 0;
     points[n++] = at;
     float edge  = -1.f;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter): sampling by a tuned step: a last-sample drift is harmless
     for (float d = kStep; d <= kLength && drop > 0.f; d += kStep)
     {
         const glm::vec3 from{at.x, at.y, at.z + kRise};

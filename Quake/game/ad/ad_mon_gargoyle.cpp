@@ -154,8 +154,8 @@ constexpr game::StrImm statue_idle1_wav {68719}; // "statue/idle1.wav"
 constexpr game::StrImm statue_idle2_wav {68720}; // "statue/idle2.wav"
 constexpr game::StrImm was_burned_by_a_gargoyle_nl {69186}; // " was burned by a Gargoyle\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -382,36 +382,36 @@ void ad_garg_run1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_garg_run1);
 	float t2;
-	int t1 = I(86474); // (read before written on a path: the VM's slot)
+	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// void() ad_garg_run1 =[ $fly1, ad_garg_run2 ] {ad_monster_idle_sound();
 	game::self ().state (35.0f, G->ad_garg_run2);
-	qc::ad_monster_idle_sound(game::self ());
+	qc::ad_monster_idle_sound (game::self ());
 	// if (self.ad_attachment && self.ad_attachment.state == ad_STATE_ON) ad_garg_fbfinish();
-	t0 = E(G->self)->ad_attachment.ofs ();
+	t0 = E (G->self)->ad_attachment.ofs ();
 	if (t0)
 	{
-		t1 = QI(E(E(G->self)->ad_attachment)->state == G->TRUE_);
+		t1 = QI (E (E (G->self)->ad_attachment)->state == G->TRUE_);
 	}
-	if (QF(t0) && QF(t1))
+	if (QF (t0) && QF (t1))
 	{
-		qc::ad_garg_fbfinish(game::self ());
+		qc::ad_garg_fbfinish (game::self ());
 	}
 	// if (self.ad_meleeattack < time) {
-	if (E(G->self)->ad_meleeattack < G->time)
+	if (E (G->self)->ad_meleeattack < G->time)
 	{
 		// self.ad_meleeattack = time + 4 + (random() + random() + random() * 4);
-		t0 = QI(G->time + 4.0f);
-		t1 = QI(qbi::random());
-		t1 = QI(QF(t1) + qbi::random());
-		t2 = qbi::random() * 4.0f;
-		t0 = QI(QF(t0) + (QF(t1) + t2));
-		game::self ().set (&qfields::ad_meleeattack, QF(t0));
+		t0 = QI (G->time + 4.0f);
+		t1 = QI (qbi::random ());
+		t1 = QI (QF (t1) + qbi::random ());
+		t2 = qbi::random () * 4.0f;
+		t0 = QI (QF (t0) + (QF (t1) + t2));
+		game::self ().set (&qfields::ad_meleeattack, QF (t0));
 		// self.lefty = rint(1 - self.lefty);
-		game::self ().set (&qfields::lefty, qbi::rint(1.0f - E(G->self)->lefty));
+		game::self ().set (&qfields::lefty, qbi::rint (1.0f - E (G->self)->lefty));
 	}
 	// ad_ai_run(4);
-	qc::ad_ai_run(4.0f);
+	qc::ad_ai_run (4.0f);
 	// };
 }
 
@@ -514,8 +514,8 @@ void ad_garg_fbthrow (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_garg_fbthrow, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(self, G->ad_garg_fbthrow, G->TRUE_) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_AimCone_Wait (self, G->ad_garg_fbthrow, G->TRUE_) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -523,13 +523,13 @@ void ad_garg_fbthrow (Ent self)
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
+	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_dir = normalize(ad_SUB_orgEnemyTarget() - ad_org);
-	ad_dir = qbi::normalize(qc::ad_SUB_orgEnemyTarget(self) - ad_org);
+	ad_dir = qbi::normalize (qc::ad_SUB_orgEnemyTarget (self) - ad_org);
 	// self.ad_attack_speed = ad_SPEED_GARGMISSILE + (ad_skill * ad_SPEED_GARGSKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
 	// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_GARG, self.ad_attack_speed);
-	qc::ad_Launch_Missile(self, ad_org, ad_dir, glm::vec3(0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_GARG, self->ad_attack_speed);
+	qc::ad_Launch_Missile (self, ad_org, ad_dir, glm::vec3 (0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_GARG, self->ad_attack_speed);
 	// };
 }
 
@@ -588,7 +588,7 @@ void ad_garg_fbupdate (Ent self, float ad_fbframe, glm::vec3 ad_fbofs)
 		// setorigin(self.ad_attachment, self.origin);
 		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
-		bi::setmodel (self->ad_attachment, E(self->ad_attachment)->mdl);
+		bi::setmodel (self->ad_attachment, E (self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
@@ -596,19 +596,19 @@ void ad_garg_fbupdate (Ent self, float ad_fbframe, glm::vec3 ad_fbofs)
 		// self.ad_attachment.solid = ad_SOLID_NOT;
 		self->ad_attachment.set (&qfields::solid, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, "gargoyle/attack1.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, qstr::gargoyle_attack1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->TRUE_, qstr::gargoyle_attack1_wav, 1.0f, G->TRUE_);
 	}
 	// ad_ai_face();     // Turn towards enemy
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.ad_attachment.origin = self.origin + v_forward*ad_fbofs_x + v_right*ad_fbofs_y;
 	v0 = self->origin + (G->v_forward * ad_fbofs.x);
 	self->ad_attachment.set (&qfields::origin, v0 + (G->v_right * ad_fbofs.y));
 	// self.ad_attachment.origin_z = self.ad_attachment.origin_z + ad_fbofs_z;
-	QSETF(self->ad_attachment, fld::origin_z, 567392, E(self->ad_attachment)->origin.z + ad_fbofs.z);
+	QSETF (self->ad_attachment, fld::origin_z, 567392, E (self->ad_attachment)->origin.z + ad_fbofs.z);
 	// setorigin(self.ad_attachment, self.ad_attachment.origin);
-	bi::setorigin (self->ad_attachment, E(self->ad_attachment)->origin);
+	bi::setorigin (self->ad_attachment, E (self->ad_attachment)->origin);
 	// self.ad_attachment.angles = self.angles;
 	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = ad_fbframe;
@@ -623,7 +623,7 @@ void ad_garg_fire1 (Ent self)
 	const FnFrame frame (fnum::ad_garg_fire1);
 	// void() ad_garg_fire1 =[ $attack2, ad_garg_fire2 ] {ad_garg_fbupdate(0,'10 16 -2');};
 	self.state (15.0f, G->ad_garg_fire2);
-	qc::ad_garg_fbupdate (self, 0.0f, glm::vec3(10.0f, 16.0f, -2.0f));
+	qc::ad_garg_fbupdate (self, 0.0f, glm::vec3 (10.0f, 16.0f, -2.0f));
 }
 
 // ad/ad_mon_gargoyle.qc:164
@@ -633,7 +633,7 @@ void ad_garg_fire2 (Ent self)
 	const FnFrame frame (fnum::ad_garg_fire2);
 	// void() ad_garg_fire2 =[ $attack4, ad_garg_fire3 ] {ad_garg_fbupdate(2,'0 20 -2');};
 	self.state (17.0f, G->ad_garg_fire3);
-	qc::ad_garg_fbupdate (self, 2.0f, glm::vec3(0.0f, 20.0f, -2.0f));
+	qc::ad_garg_fbupdate (self, 2.0f, glm::vec3 (0.0f, 20.0f, -2.0f));
 }
 
 // ad/ad_mon_gargoyle.qc:165
@@ -643,7 +643,7 @@ void ad_garg_fire3 (Ent self)
 	const FnFrame frame (fnum::ad_garg_fire3);
 	// void() ad_garg_fire3 =[ $attack6, ad_garg_fire4 ] {ad_garg_fbupdate(3,'-6 23 6');ad_gargoylewings();};
 	self.state (19.0f, G->ad_garg_fire4);
-	qc::ad_garg_fbupdate (self, 3.0f, glm::vec3(-6.0f, 23.0f, 6.0f));
+	qc::ad_garg_fbupdate (self, 3.0f, glm::vec3 (-6.0f, 23.0f, 6.0f));
 	qc::ad_gargoylewings (self);
 }
 
@@ -654,7 +654,7 @@ void ad_garg_fire4 (Ent self)
 	const FnFrame frame (fnum::ad_garg_fire4);
 	// void() ad_garg_fire4 =[ $attack8, ad_garg_fire5 ] {ad_garg_fbupdate(4,'-16 26 18');};
 	self.state (21.0f, G->ad_garg_fire5);
-	qc::ad_garg_fbupdate (self, 4.0f, glm::vec3(-16.0f, 26.0f, 18.0f));
+	qc::ad_garg_fbupdate (self, 4.0f, glm::vec3 (-16.0f, 26.0f, 18.0f));
 }
 
 // ad/ad_mon_gargoyle.qc:167
@@ -664,7 +664,7 @@ void ad_garg_fire5 (Ent self)
 	const FnFrame frame (fnum::ad_garg_fire5);
 	// void() ad_garg_fire5 =[ $attack10, ad_garg_fire6 ] {ad_garg_fbupdate(5,'-29 18 38');};
 	self.state (23.0f, G->ad_garg_fire6);
-	qc::ad_garg_fbupdate (self, 5.0f, glm::vec3(-29.0f, 18.0f, 38.0f));
+	qc::ad_garg_fbupdate (self, 5.0f, glm::vec3 (-29.0f, 18.0f, 38.0f));
 }
 
 // ad/ad_mon_gargoyle.qc:168
@@ -674,7 +674,7 @@ void ad_garg_fire6 (Ent self)
 	const FnFrame frame (fnum::ad_garg_fire6);
 	// void() ad_garg_fire6 =[ $attack12, ad_garg_fire7 ] {ad_garg_fbupdate(4,'-34 9 45');};
 	self.state (25.0f, G->ad_garg_fire7);
-	qc::ad_garg_fbupdate (self, 4.0f, glm::vec3(-34.0f, 9.0f, 45.0f));
+	qc::ad_garg_fbupdate (self, 4.0f, glm::vec3 (-34.0f, 9.0f, 45.0f));
 }
 
 // ad/ad_mon_gargoyle.qc:169
@@ -684,7 +684,7 @@ void ad_garg_fire7 (Ent self)
 	const FnFrame frame (fnum::ad_garg_fire7);
 	// void() ad_garg_fire7 =[ $attack14, ad_garg_fire8 ] {ad_garg_fbupdate(3,'-32 22 38');};
 	self.state (27.0f, G->ad_garg_fire8);
-	qc::ad_garg_fbupdate (self, 3.0f, glm::vec3(-32.0f, 22.0f, 38.0f));
+	qc::ad_garg_fbupdate (self, 3.0f, glm::vec3 (-32.0f, 22.0f, 38.0f));
 }
 
 // ad/ad_mon_gargoyle.qc:170
@@ -714,23 +714,23 @@ void ad_garg_fire10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_garg_fire10);
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// void() ad_garg_fire10 =[ $attack20, ad_garg_run1 ] {ad_ai_face();
 	game::self ().state (33.0f, G->ad_garg_run1);
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
-	F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget(self).bits ();
-	F(OFS_PARM1) = G->cVR_OffHand;
-	QCPP_CALL(567455, 2, qct::ad_range_distance);
-	self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+	F (OFS_PARM0) = qc::ad_SUB_entEnemyTarget (self).bits ();
+	F (OFS_PARM1) = G->cVR_OffHand;
+	QCPP_CALL (567455, 2, qct::ad_range_distance);
+	self.set (&qfields::ad_enemydist, F (OFS_RETURN));
 	// if (ad_SUB_healthEnemyTarget() > 0 && self.ad_enemydist < ad_MON_RANGE_CLOSE) self.think = ad_garg_fire1;
-	t0 = QI(qc::ad_SUB_healthEnemyTarget(self) > 0.0f);
+	t0 = QI (qc::ad_SUB_healthEnemyTarget (self) > 0.0f);
 	if (t0)
 	{
 		t1 = self->ad_enemydist < G->QVR_WPNFLAG_SSG_SPENT_;
 	}
-	if (QF(t0) && t1)
+	if (QF (t0) && t1)
 	{
 		self.set (&qfields::think, G->ad_garg_fire1);
 		// };
@@ -921,7 +921,7 @@ void ad_garg_wakeup6 (Ent self)
 	// void() ad_garg_wakeup6 =[ $flyup20, ad_garg_run1 ] {
 	self.state (84.0f, G->ad_garg_run1);
 	// ad_monster_targets();   // Find target (angry/path_corner)
-	qc::ad_monster_targets(self);
+	qc::ad_monster_targets (self);
 	// self.nextthink = time + 0.1;// Next frame
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -965,10 +965,10 @@ void ad_gargoyle_wakeup (Ent self)
 	// self.ad_pain_finished = time + 1.5;  // No pain
 	self.set (&qfields::ad_pain_finished, G->time + 1.5f);
 	// self.ad_attack_finished = 1.5 + random(); // No skill adjustment
-	t0 = 1.5f + qbi::random();
+	t0 = 1.5f + qbi::random ();
 	self.set (&qfields::ad_attack_finished, t0);
 	// ad_garg_wakeup1();
-	qc::ad_garg_wakeup1(self);
+	qc::ad_garg_wakeup1 (self);
 	// };
 }
 
@@ -979,16 +979,16 @@ void ad_gargoyle_statue (Ent self)
 	const FnFrame frame (fnum::ad_gargoyle_statue);
 	float t0, t1;
 	// if (random() < ad_MON_IDLE_SOUND) sound (self, ad_CHAN_VOICE, self.ad_idle_sound, 1, ad_ATTN_NORM);
-	F(OFS_RETURN) = qbi::random();
-	if (F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_)
+	F (OFS_RETURN) = qbi::random ();
+	if (F (OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_)
 	{
-		qc::sound(self, G->VR_ATT_DAGGER_, self->ad_idle_sound, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_idle_sound, 1.0f, G->TRUE_);
 	}
 	// self.think = ad_gargoyle_statue;
 	self.set (&qfields::think, G->ad_gargoyle_statue);
 	// self.nextthink = time + 5 + random()*5;
 	t0 = G->time + 5.0f;
-	t1 = qbi::random() * 5.0f;
+	t1 = qbi::random () * 5.0f;
 	t0 = t0 + t1;
 	self.set (&qfields::nextthink, t0);
 	// };
@@ -1002,7 +1002,7 @@ void ad_gargoyle_growangle (Ent self)
 	float t0;
 	// void() ad_gargoyle_growangle = {self.angles_y = self.angles_y + self.lefty;};
 	t0 = self->angles.y + self->lefty;
-	QSETF(self, fld::angles_y, 567601, t0);
+	QSETF (self, fld::angles_y, 567601, t0);
 }
 
 // ad/ad_mon_gargoyle.qc:248
@@ -1109,15 +1109,15 @@ void ad_gargoyle_grow10 ()
 		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
 		// ad_Killed(self, self);
-		qc::ad_Killed(G->self, G->self);
+		qc::ad_Killed (G->self, G->self);
 		// };
 		return;
 	}
 	// self.angles_y = self.angles_y + self.lefty;
 	t0 = self->angles.y + self->lefty;
-	QSETF(G->self, fld::angles_y, 567645, t0);
+	QSETF (G->self, fld::angles_y, 567645, t0);
 	// ad_FoundHuntTarget(ad_TRUE);
-	qc::ad_FoundHuntTarget(self, G->TRUE_);
+	qc::ad_FoundHuntTarget (self, G->TRUE_);
 	// self.ad_th_stand = ad_garg_idle1;
 	self.set (&qfields::ad_th_stand, G->ad_garg_idle1);
 	// self.ad_th_walk = ad_garg_walk1;
@@ -1140,7 +1140,7 @@ void ad_gargoyle_grow (Ent self)
 	self.set (&qfields::ad_th_walk, G->ad_SUB_Null);
 	self.set (&qfields::ad_th_stand, G->ad_SUB_Null);
 	// if (random() < 0.5) self.lefty = 36;
-	t0 = QI(qbi::random() < 0.5f);
+	t0 = QI (qbi::random () < 0.5f);
 	if (t0)
 	{
 		self.set (&qfields::lefty, 36.0f);
@@ -1151,9 +1151,9 @@ void ad_gargoyle_grow (Ent self)
 		self.set (&qfields::lefty, -36.0f);
 		// ad_monster_sightsound();
 	}
-	qc::ad_monster_sightsound(self);
+	qc::ad_monster_sightsound (self);
 	// ad_gargoyle_grow1();
-	qc::ad_gargoyle_grow1();
+	qc::ad_gargoyle_grow1 ();
 	// };
 }
 
@@ -1211,7 +1211,7 @@ void ad_garg_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	// if (self.spawnflags & ad_MON_GARGOYLE_PERCH) ad_gargoyle_wakeup();
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
-		qc::ad_gargoyle_wakeup(self);
+		qc::ad_gargoyle_wakeup (self);
 		// };
 		return;
 	}
@@ -1221,31 +1221,31 @@ void ad_garg_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		return;
 	}
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(self, ad_attacker, ad_damage);
+	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_attachment) ad_garg_fbfinish();
 	if (self->ad_attachment)
 	{
-		qc::ad_garg_fbfinish(self);
+		qc::ad_garg_fbfinish (self);
 	}
 	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
 		// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		t0 = qbi::random() < 0.5f;
-		if (QI(t0))
+		t0 = qbi::random () < 0.5f;
+		if (QI (t0))
 		{
-			qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
+			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 			// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		}
 		if (self->ad_pain_check == 1.0f || self->ad_pain_check == 2.0f)
 		{
 			// ad_garg_pain1 ();
-			qc::ad_garg_pain1();
+			qc::ad_garg_pain1 ();
 		}
 		// };
 	}
@@ -1277,7 +1277,7 @@ void ad_garg_death3 ()
 	const FnFrame frame (fnum::ad_garg_death3);
 	// void() ad_garg_death3 =[ $death5, ad_garg_death4 ] {ad_monster_check_gib();
 	game::self ().state (4.0f, G->ad_garg_death4);
-	qc::ad_monster_check_gib();
+	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT;};
 	game::self ().set (&qfields::solid, 0.0f);
 }
@@ -1337,31 +1337,31 @@ void ad_garg_die ()
 	float t0;
 	glm::vec3 v0;
 	// if (self.spawnflags & ad_MON_STATUE) return;
-	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		return;
 	}
 	// sound (self, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// if (self.spawnflags & ad_MON_GARGOYLE_PERCH) self.ad_gibondeath = ad_TRUE;
-	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_gibondeath, G->TRUE_);
 	}
 	// if (self.ad_attachment) {
-	if (E(G->self)->ad_attachment)
+	if (E (G->self)->ad_attachment)
 	{
 		// if (self.ad_attachment.state == ad_STATE_ON) {
-		if (E(E(G->self)->ad_attachment)->state == G->TRUE_)
+		if (E (E (G->self)->ad_attachment)->state == G->TRUE_)
 		{
 			// self.ad_gibondeath = ad_TRUE;
 			game::self ().set (&qfields::ad_gibondeath, G->TRUE_);
 			// ad_SpawnProjectileSmoke(self.origin, 200, 50, 150);
-			qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 200.0f, 50.0f, 150.0f);
+			qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 200.0f, 50.0f, 150.0f);
 			// ad_SpawnProjectileSmoke(self.origin, 200, 50, 150);
-			qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 200.0f, 50.0f, 150.0f);
+			qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 200.0f, 50.0f, 150.0f);
 			// if (self.ad_poisonous) self.lip = ad_PARTICLE_BURST_GREEN;
-			if (E(G->self)->ad_poisonous != 0.0f)
+			if (E (G->self)->ad_poisonous != 0.0f)
 			{
 				game::self ().set (&qfields::lip, G->VR_ATT_DAGGER_);
 				// else self.lip = ad_PARTICLE_BURST_FIRE;
@@ -1371,15 +1371,15 @@ void ad_garg_die ()
 				game::self ().set (&qfields::lip, G->FL_MONSTER_);
 				// ad_particle_explode(self.origin-'0 0 16', 50+random()*50, 2, self.lip, ad_PARTICLE_BURST_UPWARD);
 			}
-			v0 = E(G->self)->origin - glm::vec3(0.0f, 0.0f, 16.0f);
-			t0 = qbi::random() * 50.0f;
-			qc::ad_particle_explode(game::self (), v0, 50.0f + t0, 2.0f, E(G->self)->lip, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+			v0 = E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 16.0f);
+			t0 = qbi::random () * 50.0f;
+			qc::ad_particle_explode (game::self (), v0, 50.0f + t0, 2.0f, E (G->self)->lip, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 			// makevectors(self.angles);
-			bi::makevectors (E(G->self)->angles);
+			bi::makevectors (E (G->self)->angles);
 			// self.oldorigin = self.origin + v_forward*8;
-			game::self ().set (&qfields::oldorigin, E(G->self)->origin + (G->v_forward * 8.0f));
+			game::self ().set (&qfields::oldorigin, E (G->self)->origin + (G->v_forward * 8.0f));
 			// if (self.ad_poisonous) self.lip = ad_EXPLODE_POISON_BIG;
-			if (E(G->self)->ad_poisonous != 0.0f)
+			if (E (G->self)->ad_poisonous != 0.0f)
 			{
 				game::self ().set (&qfields::lip, G->SVC_TEMPENTITY_);
 				// else self.lip = ad_EXPLODE_BIG;
@@ -1389,33 +1389,33 @@ void ad_garg_die ()
 				game::self ().set (&qfields::lip, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// ad_SpawnExplosion(self.lip, self.oldorigin, ad_SOUND_REXP3);
 			}
-			qc::ad_SpawnExplosion(E(G->self)->lip, E(G->self)->oldorigin, Str (G->ad_SOUND_REXP3));
+			qc::ad_SpawnExplosion (E (G->self)->lip, E (G->self)->oldorigin, Str (G->ad_SOUND_REXP3));
 		}
 		// ad_garg_fbfinish();
-		qc::ad_garg_fbfinish(game::self ());
+		qc::ad_garg_fbfinish (game::self ());
 	}
 	// ad_monster_death_precheck();
-	qc::ad_monster_death_precheck();
+	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
-	if (!QI(E(G->self)->ad_gibbed))
+	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "gargoyle/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::gargoyle_death1_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::gargoyle_death1_wav, 1.0f, G->TRUE_);
 		// self.flags = ad_FL_MONSTER;    // reset all flag conditions
 		game::self ().set (&qfields::flags, G->FL_MONSTER_);
 		// self.movetype = ad_MOVETYPE_TOSS;   // Affected by gravity
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// self.velocity_x = -200 + 400*random();
-		t0 = 400.0f * qbi::random();
-		QSETF(G->self, fld::velocity_x, 567842, -200.0f + t0);
+		t0 = 400.0f * qbi::random ();
+		QSETF (G->self, fld::velocity_x, 567842, -200.0f + t0);
 		// self.velocity_y = -200 + 400*random();
-		t0 = 400.0f * qbi::random();
-		QSETF(G->self, fld::velocity_y, 567847, -200.0f + t0);
+		t0 = 400.0f * qbi::random ();
+		QSETF (G->self, fld::velocity_y, 567847, -200.0f + t0);
 		// self.velocity_z = 100 + 100*random();
-		t0 = 100.0f * qbi::random();
-		QSETF(G->self, fld::velocity_z, 567852, 100.0f + t0);
+		t0 = 100.0f * qbi::random ();
+		QSETF (G->self, fld::velocity_z, 567852, 100.0f + t0);
 		// ad_garg_death1 ();
-		qc::ad_garg_death1();
+		qc::ad_garg_death1 ();
 	}
 	// };
 }
@@ -1427,8 +1427,8 @@ void ad_monster_gargoyle ()
 	const FnFrame frame (fnum::ad_monster_gargoyle);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -1492,7 +1492,7 @@ void ad_monster_gargoyle ()
 	if (self->ad_poisonous != 0.0f)
 	{
 		// ad_precache_poisongibs();   // precache gibs
-		qc::ad_precache_poisongibs();
+		qc::ad_precache_poisongibs ();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_GARGBALLGRN); // Ball growing 8 frames
@@ -1503,7 +1503,7 @@ void ad_monster_gargoyle ()
 	// if (self.ad_classtype != ad_CT_CACHEGARGOYLE) ad_setup_gargoyle();
 	if (self->ad_classtype != G->ad_CT_CACHEGARGOYLE)
 	{
-		qc::ad_setup_gargoyle();
+		qc::ad_setup_gargoyle ();
 	}
 	// };
 }
@@ -1519,7 +1519,7 @@ void ad_monster_minotaurminion ()
 	// self.ad_poisonous = ad_TRUE; // Cache poison stuff for minotaur spawns
 	self.set (&qfields::ad_poisonous, G->TRUE_);
 	// ad_monster_gargoyle();
-	qc::ad_monster_gargoyle();
+	qc::ad_monster_gargoyle ();
 	// };
 }
 
@@ -1531,16 +1531,16 @@ void ad_setup_gargoyle ()
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (random() < 0.5) self.ad_gib1mdl = ad_string_null;
-	t0 = qbi::random() < 0.5f;
-	if (QI(t0))
+	t0 = qbi::random () < 0.5f;
+	if (QI (t0))
 	{
 		self.set (&qfields::ad_gib1mdl, G->ad_string_null);
 		// else if (random() < 0.5) self.ad_gib2mdl = ad_string_null;
 	}
 	else
 	{
-		t0 = qbi::random() < 0.5f;
-		if (QI(t0))
+		t0 = qbi::random () < 0.5f;
+		if (QI (t0))
 		{
 			self.set (&qfields::ad_gib2mdl, G->ad_string_null);
 		}
@@ -1575,7 +1575,7 @@ void ad_setup_gargoyle ()
 		self.set (&qfields::height, G->VR_HANDGUARD_MAIN_);
 	}
 	// self.ad_attack_offset = '16 28 22'; // fireball start location
-	self.set (&qfields::ad_attack_offset, glm::vec3(16.0f, 28.0f, 22.0f));
+	self.set (&qfields::ad_attack_offset, glm::vec3 (16.0f, 28.0f, 22.0f));
 	// self.ad_deathstring = " was burned by a Gargoyle\n";
 	self.set (&qfields::ad_deathstring, qstr::was_burned_by_a_gargoyle_nl);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
@@ -1591,12 +1591,12 @@ void ad_setup_gargoyle ()
 	// self.ad_th_die = ad_garg_die;
 	self.set (&qfields::ad_th_die, G->ad_garg_die);
 	// if(!self.ad_classtype) self.ad_classtype = ad_CT_MONGARGOYLE;
-	if (!QI(self->ad_classtype))
+	if (!QI (self->ad_classtype))
 	{
 		self.set (&qfields::ad_classtype, G->ad_CT_MONGARGOYLE);
 	}
 	// if (!self.ad_classgroup) self.ad_classgroup = ad_CG_WIZARD;
-	if (!QI(self->ad_classgroup))
+	if (!QI (self->ad_classgroup))
 	{
 		self.set (&qfields::ad_classgroup, G->ad_CG_WIZARD);
 	}
@@ -1605,7 +1605,7 @@ void ad_setup_gargoyle ()
 	// if (self.spawnflags & ad_MON_STATUE && self.spawnflags & ad_MON_GARGOYLE_PERCH) {
 	t0 = (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
 		t1 = (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
@@ -1651,17 +1651,17 @@ void ad_setup_gargoyle ()
 		self.set (&qfields::ad_gib2skin, 1.0f);
 		self.set (&qfields::ad_gib1skin, 1.0f);
 		// self.pos1_x = $perch1;
-		QSETF(G->self, fld::pos1_x, 568058, 88.0f);
+		QSETF (G->self, fld::pos1_x, 568058, 88.0f);
 		// self.pos1_y = $perch24;
-		QSETF(G->self, fld::pos1_y, 568060, 111.0f);
+		QSETF (G->self, fld::pos1_y, 568060, 111.0f);
 		// self.pos1_z = fabs(self.pos1_y - self.pos1_x);
-		F(OFS_RETURN) = qbi::fabs(self->pos1.y - self->pos1.x);
-		QSETF(G->self, fld::pos1_z, 568066, F(OFS_RETURN));
+		F (OFS_RETURN) = qbi::fabs (self->pos1.y - self->pos1.x);
+		QSETF (G->self, fld::pos1_z, 568066, F (OFS_RETURN));
 		// self.frame = rint(self.pos1_x + random() * self.pos1_z);
 		t0 = self->pos1.x;
-		F(OFS_RETURN) = qbi::random();
-		F(OFS_RETURN) = qbi::rint(t0 + (F(OFS_RETURN) * self->pos1.z));
-		self.set (&qfields::frame, F(OFS_RETURN));
+		F (OFS_RETURN) = qbi::random ();
+		F (OFS_RETURN) = qbi::rint (t0 + (F (OFS_RETURN) * self->pos1.z));
+		self.set (&qfields::frame, F (OFS_RETURN));
 		// else if (self.ad_classtype == ad_CT_MINIONGARGOYLE) {
 	}
 	else if (self->ad_classtype == G->ad_CT_MINIONGARGOYLE)
@@ -1686,7 +1686,7 @@ void ad_setup_gargoyle ()
 		self.set (&qfields::ad_th_missile, G->ad_garg_fire1);
 		// ad_monster_start();
 	}
-	qc::ad_monster_start();
+	qc::ad_monster_start ();
 	// };
 }
 
@@ -1699,13 +1699,13 @@ void ad_minion_gargoyle (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	float t0;
 	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
-	t0 = qc::ad_entity_pcontent(self, ad_minion_org) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// ad_update_minioncount(self, 1);   // Update spawn counters
-	qc::ad_update_minioncount(G->self, 1.0f);
+	qc::ad_update_minioncount (G->self, 1.0f);
 	// ad_minion = spawn();
 	ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_gargoyle"; // For function searching
@@ -1733,7 +1733,7 @@ void ad_minion_gargoyle (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	Ent (ad_minion).set (&qfields::ad_bodyfadeaway, G->TRUE_);
 	// if (ad_gibpoison && self.ad_poisonous == ad_TRUE) {
 	t0 = G->ad_gibpoison != 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		t0 = self->ad_poisonous == G->TRUE_;
 	}
@@ -1779,572 +1779,572 @@ namespace qct
 {
 void ad_gargoylewings ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoylewings (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_idle1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_idle1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_idle2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_idle2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_idle3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_idle3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_idle4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_idle4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_idle5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_idle5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_idle6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_idle6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_idle7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_idle7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_idle8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_idle8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_idle9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_idle9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_idle10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_idle10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_walk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_walk1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_walk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_walk2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_walk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_walk3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_walk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_walk4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_walk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_walk5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_walk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_walk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_walk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_walk7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_walk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_walk8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_walk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_walk9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_walk10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_walk10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_run1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_run1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_run2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_run2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_run3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_run3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_run4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_run4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_run5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_run5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_run6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_run6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_run7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_run7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_run8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_run8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_run9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_run9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_run10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_run10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_fbthrow ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_fbthrow (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_fbfinish ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_fbfinish (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_fbupdate ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_garg_fbupdate (game::self (), F(OFS_PARM0), QV(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_garg_fbupdate (game::self (), F (OFS_PARM0), QV (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void ad_garg_fire1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_fire1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_fire2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_fire2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_fire3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_fire3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_fire4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_fire4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_fire5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_fire5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_fire6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_fire6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_fire7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_fire7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_fire8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_fire8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_fire9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_fire9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_fire10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_fire10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_perch1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_perch1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_perch2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_perch2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_perch3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_perch3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_perch4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_perch4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_perch5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_perch5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_perch6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_perch6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_perch7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_perch7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_perch8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_perch8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_perch9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_perch9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_perch10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_perch10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_perch11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_perch11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_perch12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_perch12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_wakeup1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_wakeup1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_wakeup2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_wakeup2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_wakeup3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_wakeup3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_wakeup4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_wakeup4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_wakeup5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_wakeup5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_wakeup6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_wakeup6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_wakeup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_wakeup (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_statue ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_statue (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_growangle ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_growangle (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_grow1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_grow1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_grow2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_grow2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_grow3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_grow3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_grow4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_grow4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_grow5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_grow5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_grow6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_grow6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_grow7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_grow7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_grow8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_grow8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_grow9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_grow9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_grow10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_grow10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_gargoyle_grow ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_gargoyle_grow (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_pain1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_pain1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_pain2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_pain2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_pain3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_pain3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_pain4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_pain4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_pain5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_pain5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_garg_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_garg_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 void ad_garg_death1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_death1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_death2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_death2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_death3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_death3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_death4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_death4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_death5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_death5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_death6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_death6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_death7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_death7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_death8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_death8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_garg_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_garg_die ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_monster_gargoyle ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_monster_gargoyle ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_monster_minotaurminion ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_monster_minotaurminion ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_setup_gargoyle ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_setup_gargoyle ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_minion_gargoyle ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_minion_gargoyle (QV(OFS_PARM0), Ent (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_minion_gargoyle (QV (OFS_PARM0), Ent (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 } // namespace qct

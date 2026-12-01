@@ -515,7 +515,7 @@ void solveFinger(const Context& ctx, int finger, bool settle, const FingerStop* 
     out = FingerStop{};
     float c[3]{0.f, 0.f, 0.f};
     int   firstActive = 0; // joints from this one on still close
-    Probe p;
+    Probe p{};
     bool  started = false;
     if (warm && warm->met && !warm->startsInside)
     {
@@ -561,6 +561,7 @@ void solveFinger(const Context& ctx, int finger, bool settle, const FingerStop* 
         // fist: the fingers open round it), and from there joint by joint as below.
         constexpr float step = 0.5f;
         float           free = -1.f;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
         for (float t = maxCurl; t > 0.f; t -= step)
         {
             const float cs[3]{t, t, t};
@@ -644,7 +645,8 @@ void solveFinger(const Context& ctx, int finger, bool settle, const FingerStop* 
     {
         float           s[3]{out.stop[0], out.stop[1], out.stop[2]};
         constexpr float weight[3] = {1.2f, 1.f, 0.8f};
-        const auto      value = [&](const float* v) { return weight[0] * v[0] + weight[1] * v[1] + weight[2] * v[2]; };
+        // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): v: one of the three filled arrays
+        const auto value = [&](const float* v) { return weight[0] * v[0] + weight[1] * v[1] + weight[2] * v[2]; };
         for (const float delta : {0.3f, 0.15f})
         {
             for (int pass = 0; pass < 2; pass++)
@@ -693,7 +695,7 @@ void lieAlong(const Context& ctx, float sink, FingerStop& st)
         return; // closed onto it from open: it wraps it already
     }
     const float open[handrig::jointsPerFinger]{0.f, 0.f, 0.f};
-    Probe       p;
+    Probe       p{};
     probe(ctx, handrig::Thumb, open, 0, p);
     float least = 1e9f;
     for (int b = 1; b <= handrig::jointsPerFinger; b++)
@@ -739,7 +741,7 @@ void lieAlong(const Context& ctx, float sink, FingerStop& st)
 // by a thumb lifted over its near side, its bend then round the bar's axis.
 struct ThumbTurn
 {
-    float opposition, swing, lift{0.f};
+    float opposition{}, swing{}, lift{0.f};
 };
 // (Round 21, second pass: no longer 60 degrees across nor 30 up: the skin round the thumb's base stretched thin.)
 // From wideTurns on, the wide ones (Settings::thumbWide): swung far up and away from the index, the thumb opened wide
@@ -1090,6 +1092,7 @@ glm::vec3 placeInside(const handrig::Pose& pose, const Target& target, const Set
         const float reach    = za::sqrt(za::fmax(settings.palmLimit * settings.palmLimit - dx * dx - dz * dz, 0.f));
         bool        wasClear = false;
         float       clearY   = 0.f;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): a k/16 step: no drift that changes the count
         for (float dy = -reach; dy <= reach + 1e-4f; dy += 0.25f)
         {
             t.place(glm::quat{1.f, 0.f, 0.f, 0.f}, glm::vec3{dx, dy, dz});
@@ -1291,7 +1294,7 @@ bool buildShape(const entity_t& e, int frame, Shape& out)
         mdldequant::prepare(model); // the vertices as drawn (dequantised), not the stored bytes
         for (int i = 0; i + 2 < hdr->numindexes; i += 3)
         {
-            Triangle t;
+            Triangle t{};
             for (int k = 0; k < 3; k++)
             {
                 t.p[k] = mdldequant::poseVertex(hdr, pose, mesh[indexes[i + k]].vertindex);
@@ -1312,7 +1315,7 @@ bool buildShape(const entity_t& e, int frame, Shape& out)
     }
     for (const Triangle& t : out.tris)
     {
-        Shape::Space::Tri r;
+        Shape::Space::Tri r{};
         r.a                 = glm::vec3{out.space->rawToReal * glm::vec4{t.p[0], 1.f}};
         r.b                 = glm::vec3{out.space->rawToReal * glm::vec4{t.p[1], 1.f}};
         r.c                 = glm::vec3{out.space->rawToReal * glm::vec4{t.p[2], 1.f}};
@@ -1360,7 +1363,7 @@ void makeShape(const za::Vector<Triangle>& tris, Shape& out)
     space.cell = 0.f; // its grid made for the next solve
     for (const Triangle& t : out.tris)
     {
-        Shape::Space::Tri r;
+        Shape::Space::Tri r{};
         r.a                 = t.p[0];
         r.b                 = t.p[1];
         r.c                 = t.p[2];

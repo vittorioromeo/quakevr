@@ -302,8 +302,8 @@ constexpr game::StrImm weapons_sword1b_wav {68694}; // "weapons/sword1b.wav"
 constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
 constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -389,9 +389,9 @@ void ad_dfury_standB8 ()
 	float t0, t1;
 	// void() ad_dfury_standB8 =[ $standB8, ad_dfury_standB9 ] {ad_ai_stand();self.nextthink = self.nextthink + random()*0.2;};
 	game::self ().state (45.0f, G->ad_dfury_standB9);
-	qc::ad_ai_stand();
-	t0 = E(G->self)->nextthink;
-	t1 = qbi::random() * 0.200000003f;
+	qc::ad_ai_stand ();
+	t0 = E (G->self)->nextthink;
+	t1 = qbi::random () * 0.200000003f;
 	t0 = t0 + t1;
 	game::self ().set (&qfields::nextthink, t0);
 }
@@ -404,9 +404,9 @@ void ad_dfury_standB9 ()
 	float t0, t1;
 	// void() ad_dfury_standB9 =[ $standB9, ad_dfury_standB10 ] {ad_ai_stand();self.nextthink = self.nextthink + random()*0.2;};
 	game::self ().state (46.0f, G->ad_dfury_standB10);
-	qc::ad_ai_stand();
-	t0 = E(G->self)->nextthink;
-	t1 = qbi::random() * 0.200000003f;
+	qc::ad_ai_stand ();
+	t0 = E (G->self)->nextthink;
+	t1 = qbi::random () * 0.200000003f;
 	t0 = t0 + t1;
 	game::self ().set (&qfields::nextthink, t0);
 }
@@ -419,9 +419,9 @@ void ad_dfury_standB10 ()
 	float t0, t1;
 	// void() ad_dfury_standB10 =[ $standB10, ad_dfury_standB11 ] {ad_ai_stand();self.nextthink = self.nextthink + random()*0.2;};
 	game::self ().state (47.0f, G->ad_dfury_standB11);
-	qc::ad_ai_stand();
-	t0 = E(G->self)->nextthink;
-	t1 = qbi::random() * 0.200000003f;
+	qc::ad_ai_stand ();
+	t0 = E (G->self)->nextthink;
+	t1 = qbi::random () * 0.200000003f;
 	t0 = t0 + t1;
 	game::self ().set (&qfields::nextthink, t0);
 }
@@ -723,16 +723,16 @@ void ad_dfury_standR1 ()
 	const FnFrame frame (fnum::ad_dfury_standR1);
 	// void() ad_dfury_standR1 =[ $standR1, ad_dfury_standR2 ] {ad_monster_idle_sound();
 	game::self ().state (19.0f, G->ad_dfury_standR2);
-	qc::ad_monster_idle_sound(game::self ());
+	qc::ad_monster_idle_sound (game::self ());
 	// if (random() < ad_MON_IDLE_ANIMATION && self.ad_weaponswitch < time)
-	F(OFS_RETURN) = qbi::random();
-	if (F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_ && E(G->self)->ad_weaponswitch < G->time)
+	F (OFS_RETURN) = qbi::random ();
+	if (F (OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_ && E (G->self)->ad_weaponswitch < G->time)
 	{
 		// self.think = ad_dfury_standRL1; // Switch weapon stance
 		game::self ().set (&qfields::think, G->ad_dfury_standRL1);
 	}
 	// ad_ai_stand();
-	qc::ad_ai_stand();
+	qc::ad_ai_stand ();
 	// };
 }
 
@@ -922,48 +922,49 @@ void ad_dfury_standL1 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_standL1);
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// void() ad_dfury_standL1 =[ $standL1, ad_dfury_standL2 ] {ad_monster_idle_sound();
 	game::self ().state (0.0f, G->ad_dfury_standL2);
-	qc::ad_monster_idle_sound(game::self ());
+	qc::ad_monster_idle_sound (game::self ());
 	// self.ad_idlebusy = ad_FALSE;
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION && self.ad_weaponswitch < time) {
-	F(OFS_RETURN) = qbi::random();
-	t0 = QI(F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_);
+	F (OFS_RETURN) = qbi::random ();
+	t0 = QI (F (OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_);
 	if (t0)
 	{
-		t1 = E(G->self)->ad_weaponswitch < G->time;
+		t1 = E (G->self)->ad_weaponswitch < G->time;
 	}
-	if (QF(t0) && t1)
+	if (QF (t0) && t1)
 	{
 		// self.ad_weaponswitch = time + 1 + random()*3;
-		t0 = QI(G->time + 1.0f);
-		t1 = qbi::random() * 3.0f;
-		t0 = QI(QF(t0) + t1);
-		game::self ().set (&qfields::ad_weaponswitch, QF(t0));
+		t0 = QI (G->time + 1.0f);
+		t1 = qbi::random () * 3.0f;
+		t0 = QI (QF (t0) + t1);
+		game::self ().set (&qfields::ad_weaponswitch, QF (t0));
 		// self.ad_idlebusy = ad_TRUE;
 		game::self ().set (&qfields::ad_idlebusy, G->TRUE_);
 		// self.lefty = self.lip;
-		game::self ().set (&qfields::lefty, E(G->self)->lip);
+		game::self ().set (&qfields::lefty, E (G->self)->lip);
 		// while (self.lefty == self.lip) { self.lefty = rint(random()*4);}
 		for (;;)
 		{
 			frame.loop ();
-			if (!(E(G->self)->lefty == E(G->self)->lip)) break;
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 4.0f);
-			game::self ().set (&qfields::lefty, F(OFS_RETURN));
+			if (!(E (G->self)->lefty == E (G->self)->lip))
+				break;
+			F (OFS_RETURN) = qbi::rint (qbi::random () * 4.0f);
+			game::self ().set (&qfields::lefty, F (OFS_RETURN));
 		}
 		// self.lip = self.lefty;
-		game::self ().set (&qfields::lip, E(G->self)->lefty);
+		game::self ().set (&qfields::lip, E (G->self)->lefty);
 		// if (self.lip < 2) self.think = ad_dfury_standC1;  // Look at weapon
-		if (E(G->self)->lip < 2.0f)
+		if (E (G->self)->lip < 2.0f)
 		{
 			game::self ().set (&qfields::think, G->ad_dfury_standC1);
 			// else if (self.lip == 2) self.think = ad_dfury_standB1; // Look around
 		}
-		else if (E(G->self)->lip == 2.0f)
+		else if (E (G->self)->lip == 2.0f)
 		{
 			game::self ().set (&qfields::think, G->ad_dfury_standB1);
 			// else self.think = ad_dfury_standLR1;     // Switch weapon stance
@@ -974,7 +975,7 @@ void ad_dfury_standL1 ()
 			// ad_ai_stand();
 		}
 	}
-	qc::ad_ai_stand();
+	qc::ad_ai_stand ();
 	// };
 }
 
@@ -1095,10 +1096,10 @@ void ad_dfury_walk1 ()
 	const FnFrame frame (fnum::ad_dfury_walk1);
 	// void() ad_dfury_walk1 =[ $walk1,  ad_dfury_walk2 ] { ad_monster_idle_sound();
 	game::self ().state (70.0f, G->ad_dfury_walk2);
-	qc::ad_monster_idle_sound(game::self ());
+	qc::ad_monster_idle_sound (game::self ());
 	// self.ad_idlebusy = ad_FALSE; ad_ai_walk(2);};
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
-	qc::ad_ai_walk(2.0f);
+	qc::ad_ai_walk (2.0f);
 }
 
 // ad/ad_mon_dfury.qc:208
@@ -1240,10 +1241,10 @@ void ad_dfury_run1 ()
 	const FnFrame frame (fnum::ad_dfury_run1);
 	// void() ad_dfury_run1 =[ $run1, ad_dfury_run2 ] {ad_monster_idle_sound();
 	game::self ().state (84.0f, G->ad_dfury_run2);
-	qc::ad_monster_idle_sound(game::self ());
+	qc::ad_monster_idle_sound (game::self ());
 	// self.ad_idlebusy = ad_FALSE;ad_ai_run (22); };
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
-	qc::ad_ai_run(22.0f);
+	qc::ad_ai_run (22.0f);
 }
 
 // ad/ad_mon_dfury.qc:226
@@ -1499,9 +1500,9 @@ void ad_dfury_smash8 ()
 	const FnFrame frame (fnum::ad_dfury_smash8);
 	// void() ad_dfury_smash8 =[ $smash9, ad_dfury_smash9 ] {ad_ai_charge(2);self.ad_meleecontact = ad_TRUE; ad_ai_meleesmash(40);};
 	game::self ().state (188.0f, G->ad_dfury_smash9);
-	qc::ad_ai_charge(game::self (), 2.0f);
+	qc::ad_ai_charge (game::self (), 2.0f);
 	game::self ().set (&qfields::ad_meleecontact, G->TRUE_);
-	qc::ad_ai_meleesmash(40.0f);
+	qc::ad_ai_meleesmash (40.0f);
 }
 
 // ad/ad_mon_dfury.qc:256
@@ -1511,8 +1512,8 @@ void ad_dfury_smash9 ()
 	const FnFrame frame (fnum::ad_dfury_smash9);
 	// void() ad_dfury_smash9 =[ $smash10, ad_dfury_smash10 ] {ad_ai_charge(3); ad_ai_melee();self.ad_meleecontact = ad_FALSE;};
 	game::self ().state (189.0f, G->ad_dfury_smash10);
-	qc::ad_ai_charge(game::self (), 3.0f);
-	qc::ad_ai_melee();
+	qc::ad_ai_charge (game::self (), 3.0f);
+	qc::ad_ai_melee ();
 	game::self ().set (&qfields::ad_meleecontact, 0.0f);
 }
 
@@ -1611,13 +1612,13 @@ void ad_dfury_rswing8 (Ent self)
 	float t0, t1;
 	// void() ad_dfury_rswing8 =[ $rswing8, ad_dfury_run1 ] {ad_ai_charge(1);
 	self.state (171.0f, G->ad_dfury_run1);
-	qc::ad_ai_charge(self, 1.0f);
+	qc::ad_ai_charge (self, 1.0f);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE) && self.enemy.health > 0) self.think = ad_dfury_lswing3;
-	t0 = qc::ad_ai_checkmelee(self, G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand);
+	t0 = qc::ad_ai_checkmelee (self, G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand);
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		t1 = E(self->enemy)->health > 0.0f;
+		t1 = E (self->enemy)->health > 0.0f;
 	}
 	if (t0 && t1)
 	{
@@ -1701,13 +1702,13 @@ void ad_dfury_lswing8 (Ent self)
 	float t0, t1;
 	// void() ad_dfury_lswing8 =[ $lswing8, ad_dfury_run1 ] {ad_ai_charge(1);
 	self.state (179.0f, G->ad_dfury_run1);
-	qc::ad_ai_charge(self, 1.0f);
+	qc::ad_ai_charge (self, 1.0f);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE) && self.enemy.health > 0) self.think = ad_dfury_rswing3;
-	t0 = qc::ad_ai_checkmelee(self, G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand);
+	t0 = qc::ad_ai_checkmelee (self, G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand);
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		t1 = E(self->enemy)->health > 0.0f;
+		t1 = E (self->enemy)->health > 0.0f;
 	}
 	if (t0 && t1)
 	{
@@ -1723,51 +1724,51 @@ void ad_dfury_JumpTouch ()
 	const FnFrame frame (fnum::ad_dfury_JumpTouch);
 	float ad_ldmg, t0;
 	// if (self.health < 1) return;
-	if (E(G->self)->health < 1.0f)
+	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
 	// ad_ai_jumpbreakable(30);   // Damage any breakables
-	qc::ad_ai_jumpbreakable(30.0f);
+	qc::ad_ai_jumpbreakable (30.0f);
 	// self.touch = ad_SUB_Null;   // No more touching
 	game::self ().set (&qfields::touch, G->ad_SUB_Null);
 	// self.think = self.ad_th_jumpexit; // Exit frame
-	game::self ().set (&qfields::think, E(G->self)->ad_th_jumpexit);
+	game::self ().set (&qfields::think, E (G->self)->ad_th_jumpexit);
 	// self.ad_jumptouch = other;   // Keep track of touch target
 	game::self ().set (&qfields::ad_jumptouch, G->other);
 	// if ( ad_CanDamage(other, self) ) {
-	t0 = qc::ad_CanDamage(G->other, G->self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_CanDamage (G->other, G->self) != 0.0f;
+	if (QI (t0))
 	{
 		// if ( vlen(self.velocity) > 300 ) {
-		t0 = qbi::vlen(E(G->self)->velocity) > 300.0f;
-		if (QI(t0))
+		t0 = qbi::vlen (E (G->self)->velocity) > 300.0f;
+		if (QI (t0))
 		{
 			// ad_ldmg = 20 + 10*random();
-			t0 = 10.0f * qbi::random();
+			t0 = 10.0f * qbi::random ();
 			ad_ldmg = 20.0f + t0;
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
-			qc::ad_T_Damage(G->other, G->self, G->self, ad_ldmg, G->TRUE_);
+			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, G->TRUE_);
 			// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-			qc::ad_spawn_touchblood(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_ldmg * 3.0f);
+			qc::ad_spawn_touchblood (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 		}
 		// if (self.health < 1) return; // QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
 	}
-	if (E(G->self)->health < 1.0f)
+	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
 	// if (!checkbottom(self)) {
 	t0 = bi::checkbottom (G->self);
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
-		if ((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 		{
 			// if (self.count < 2)  self.think = self.ad_th_jump;
-			if (E(G->self)->count < 2.0f)
+			if (E (G->self)->count < 2.0f)
 			{
-				game::self ().set (&qfields::think, E(G->self)->ad_th_jump);
+				game::self ().set (&qfields::think, E (G->self)->ad_th_jump);
 			}
 			// self.nextthink = time + 0.1;
 		}
@@ -1783,11 +1784,11 @@ void ad_dfury_lunge1 (Ent self)
 	const FnFrame frame (fnum::ad_dfury_lunge1);
 	// void() ad_dfury_lunge1 =[ $lunge1, ad_dfury_lunge2 ] {ad_ai_face();
 	self.state (125.0f, G->ad_dfury_lunge2);
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	// self.jump_flag = time + ad_MONAI_JUMPFURYTIME;
 	self.set (&qfields::jump_flag, G->time + G->VR_ATT_DAGGER_);
 	// ad_dfury_grunt_sound(ad_DFURY_SOUND_JUMP);
-	qc::ad_dfury_grunt_sound(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::ad_dfury_grunt_sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -1821,7 +1822,7 @@ void ad_dfury_lunge4 (Ent self)
 	// void() ad_dfury_lunge4 =[ $lunge4, ad_dfury_lunge5 ] {
 	self.state (128.0f, G->ad_dfury_lunge5);
 	// ad_ai_face();
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	// self.jump_flag = time + ad_MONAI_JUMPFURYTIME;
 	self.set (&qfields::jump_flag, G->time + G->VR_ATT_DAGGER_);
 	// self.touch = ad_dfury_JumpTouch;
@@ -1830,7 +1831,7 @@ void ad_dfury_lunge4 (Ent self)
 	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
 	v0 = G->v_forward * self->ad_jumpdist.x;
-	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
+	v0 = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
 	self.set (&qfields::velocity, v0);
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
@@ -1876,16 +1877,16 @@ void ad_dfury_lunge8 (Ent self)
 	// void() ad_dfury_lunge8 =[ $lunge8, ad_dfury_lunge8 ] {
 	self.state (132.0f, G->ad_dfury_lunge8);
 	// if (ad_CheckZeroVector(self.velocity) || self.oldorigin == self.origin) {
-	t0 = qc::ad_CheckZeroVector(self->velocity);
+	t0 = qc::ad_CheckZeroVector (self->velocity);
 	t1 = t0 != 0.0f;
-	if (!QI(t1))
+	if (!QI (t1))
 	{
-		t1 = qveq(self->oldorigin, self->origin);
+		t1 = qveq (self->oldorigin, self->origin);
 	}
 	if (t0 || t1)
 	{
 		// self.ideal_yaw = random() * 360;  //random jump angle
-		t0 = qbi::random() * 360.0f;
+		t0 = qbi::random () * 360.0f;
 		self.set (&qfields::ideal_yaw, t0);
 		// self.think = ad_dfury_lunge4;   // Keep jumping
 		self.set (&qfields::think, G->ad_dfury_lunge4);
@@ -1969,13 +1970,13 @@ void ad_dfury_lunge15 (Ent self)
 	float t0, t1;
 	// void() ad_dfury_lunge15 =[ $lunge15, ad_dfury_run1 ] {ad_ai_resetangles();
 	self.state (139.0f, G->ad_dfury_run1);
-	qc::ad_ai_resetangles(self);
+	qc::ad_ai_resetangles (self);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE) && self.enemy.health > 0) self.think = ad_dfury_rswing3;
-	t0 = qc::ad_ai_checkmelee(self, G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand);
+	t0 = qc::ad_ai_checkmelee (self, G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand);
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		t1 = E(self->enemy)->health > 0.0f;
+		t1 = E (self->enemy)->health > 0.0f;
 	}
 	if (t0 && t1)
 	{
@@ -2205,12 +2206,12 @@ void ad_dfury_watk22 (Ent self)
 	int t0;
 	// void() ad_dfury_watk22=[ $w_attack22,ad_dfury_run1 ] {ad_ai_charge(21);
 	self.state (161.0f, G->ad_dfury_run1);
-	qc::ad_ai_charge(self, 21.0f);
+	qc::ad_ai_charge (self, 21.0f);
 	// if (self.enemy.health > 0) {
-	if (E(self->enemy)->health > 0.0f)
+	if (E (self->enemy)->health > 0.0f)
 	{
 		// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE)) self.think = ad_dfury_rswing3;
-		t0 = QI(qc::ad_ai_checkmelee(self, G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand) != 0.0f);
+		t0 = QI (qc::ad_ai_checkmelee (self, G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand) != 0.0f);
 		if (t0)
 		{
 			self.set (&qfields::think, G->ad_dfury_rswing3);
@@ -2218,7 +2219,7 @@ void ad_dfury_watk22 (Ent self)
 			return;
 		}
 		// else if (ad_ai_checkmelee(ad_MONAI_JUMPFURYNEAR,ad_FALSE)) self.think = ad_dfury_slice1;
-		t0 = QI(qc::ad_ai_checkmelee(self, G->MIN_CHARMER_DISTANCE_, G->cVR_OffHand) != 0.0f);
+		t0 = QI (qc::ad_ai_checkmelee (self, G->MIN_CHARMER_DISTANCE_, G->cVR_OffHand) != 0.0f);
 		if (t0)
 		{
 			self.set (&qfields::think, G->ad_dfury_slice1);
@@ -2226,7 +2227,7 @@ void ad_dfury_watk22 (Ent self)
 			return;
 		}
 		// else if (random() < 0.3) self.think = ad_dfury_magic;
-		t0 = QI(qbi::random() < 0.300000012f);
+		t0 = QI (qbi::random () < 0.300000012f);
 		if (t0)
 		{
 			self.set (&qfields::think, G->ad_dfury_magic);
@@ -2241,9 +2242,9 @@ void ad_dfury_melee (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_melee);
 	// if (self.enemy.flags & ad_FL_MONSTER) ad_dfury_smash1();
-	if ((float)((int)E(self->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (self->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
-		qc::ad_dfury_smash1(self);
+		qc::ad_dfury_smash1 (self);
 		// };
 		return;
 	}
@@ -2253,27 +2254,28 @@ void ad_dfury_melee (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(self->lip == self->ad_meleeattack)) break;
-		self.set (&qfields::lip, qbi::rint(qbi::random() * 2.0f));
+		if (!(self->lip == self->ad_meleeattack))
+			break;
+		self.set (&qfields::lip, qbi::rint (qbi::random () * 2.0f));
 	}
 	// self.ad_meleeattack = self.lip;
 	self.set (&qfields::ad_meleeattack, self->lip);
 	// if (self.ad_meleeattack == 0) ad_dfury_lswing1();   // Quick left
 	if (self->ad_meleeattack == 0.0f)
 	{
-		qc::ad_dfury_lswing1(self);
+		qc::ad_dfury_lswing1 (self);
 		// };
 		return;
 	}
 	// else if (self.ad_meleeattack == 1) ad_dfury_rswing1(); // Quick right
 	if (self->ad_meleeattack == 1.0f)
 	{
-		qc::ad_dfury_rswing1(self);
+		qc::ad_dfury_rswing1 (self);
 		// };
 		return;
 	}
 	// else ad_dfury_smash1();        // Overhead smash
-	qc::ad_dfury_smash1(self);
+	qc::ad_dfury_smash1 (self);
 	// };
 }
 
@@ -2296,9 +2298,9 @@ void ad_dfury_magica_shot (Ent self, float ad_offset)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "hknight/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::hknight_attack1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::hknight_attack1_wav, 1.0f, G->TRUE_);
 	// if (random() < 0.5) ad_shotcount = 2;
-	t2 = QI(qbi::random() < 0.5f);
+	t2 = QI (qbi::random () < 0.5f);
 	if (t2)
 	{
 		ad_shotcount = 2.0f;
@@ -2309,7 +2311,7 @@ void ad_dfury_magica_shot (Ent self, float ad_offset)
 		ad_shotcount = 3.0f;
 		// ad_offang = vectoangles (self.enemy.origin - self.origin);
 	}
-	ad_offang = bi::vectoangles (E(self->enemy)->origin - self->origin);
+	ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
 	// ad_offang_y = ad_offang_y + ad_offset * 6;  // Arc offset
 	ad_offang.y = ad_offang.y + (ad_offset * 6.0f);
 	// makevectors (ad_offang);
@@ -2318,32 +2320,33 @@ void ad_dfury_magica_shot (Ent self, float ad_offset)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_shotcount > 0.0f)) break;
+		if (!(ad_shotcount > 0.0f))
+			break;
 		// ad_soffset = v_forward * 20 + v_up * random() * 20;
 		v0 = G->v_forward * 20.0f;
-		F(OFS_RETURN) = qbi::random();
-		ad_soffset = v0 + ((G->v_up * F(OFS_RETURN)) * 20.0f);
+		F (OFS_RETURN) = qbi::random ();
+		ad_soffset = v0 + ((G->v_up * F (OFS_RETURN)) * 20.0f);
 		// if (!ad_visxray(self.enemy, ad_soffset, '0 0 0', ad_TRUE)) ad_soffset = ad_soffset + '0 0 24';
-		t2 = QI(qc::ad_visxray(self, self->enemy, ad_soffset, glm::vec3(0.0f, 0.0f, 0.0f), G->TRUE_));
+		t2 = QI (qc::ad_visxray (self, self->enemy, ad_soffset, glm::vec3 (0.0f, 0.0f, 0.0f), G->TRUE_));
 		if (!t2)
 		{
-			ad_soffset = ad_soffset + glm::vec3(0.0f, 0.0f, 24.0f);
+			ad_soffset = ad_soffset + glm::vec3 (0.0f, 0.0f, 24.0f);
 		}
 		// ad_soffset = self.origin + ad_soffset;
 		ad_soffset = self->origin + ad_soffset;
 		// ad_dir = normalize (v_forward);
-		ad_dir = qbi::normalize(G->v_forward);
+		ad_dir = qbi::normalize (G->v_forward);
 		// ad_dir_z = 0 - ad_dir_z + (random() - 0.5)*0.1; // Slight wiggle up/down
-		t2 = QI(0.0f - ad_dir.z);
-		t3 = qbi::random() - 0.5f;
-		ad_dir.z = QF(t2) + (t3 * 0.100000001f);
+		t2 = QI (0.0f - ad_dir.z);
+		t3 = qbi::random () - 0.5f;
+		ad_dir.z = QF (t2) + (t3 * 0.100000001f);
 		// self.ad_attack_speed = ad_SPEED_DFURYSPIKE + (ad_skill * ad_SPEED_DFURYSKILL) + random()*10;
-		t2 = QI(G->GH_HOLD_SPEED_ + (G->ad_skill * G->ad_CG_PROJGRENADES));
-		t3 = qbi::random() * 10.0f;
-		t2 = QI(QF(t2) + t3);
-		self.set (&qfields::ad_attack_speed, QF(t2));
+		t2 = QI (G->GH_HOLD_SPEED_ + (G->ad_skill * G->ad_CG_PROJGRENADES));
+		t3 = qbi::random () * 10.0f;
+		t2 = QI (QF (t2) + t3);
+		self.set (&qfields::ad_attack_speed, QF (t2));
 		// ad_launch_projectile (ad_soffset, ad_dir, ad_CT_PROJ_FURY2, self.ad_attack_speed);
-		qc::ad_launch_projectile(self, ad_soffset, ad_dir, G->ad_CT_PROJ_FURY2, self->ad_attack_speed);
+		qc::ad_launch_projectile (self, ad_soffset, ad_dir, G->ad_CT_PROJ_FURY2, self->ad_attack_speed);
 		// ad_shotcount = ad_shotcount - 1;
 		ad_shotcount = ad_shotcount - 1.0f;
 	}
@@ -2370,7 +2373,7 @@ void ad_dfury_magicb_shot (Ent self)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "hknight/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::hknight_attack1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::hknight_attack1_wav, 1.0f, G->TRUE_);
 	// ad_offset = -4; ad_shotcount = 3;
 	ad_offset = -4.0f;
 	ad_shotcount = 3.0f;
@@ -2378,40 +2381,41 @@ void ad_dfury_magicb_shot (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_shotcount > 0.0f)) break;
+		if (!(ad_shotcount > 0.0f))
+			break;
 		// ad_offang = vectoangles (self.enemy.origin - self.origin);
-		ad_offang = bi::vectoangles (E(self->enemy)->origin - self->origin);
+		ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
 		// ad_offang_y = ad_offang_y + ad_offset;
 		ad_offang.y = ad_offang.y + ad_offset;
 		// makevectors (ad_offang);
 		bi::makevectors (ad_offang);
 		// ad_soffset = v_forward * 20 + v_up * (5 + random() * 10);
 		v0 = G->v_forward * 20.0f;
-		t2 = QI(qbi::random() * 10.0f);
-		ad_soffset = v0 + (G->v_up * (5.0f + QF(t2)));
+		t2 = QI (qbi::random () * 10.0f);
+		ad_soffset = v0 + (G->v_up * (5.0f + QF (t2)));
 		// if (!ad_visxray(self.enemy, ad_soffset, '0 0 0', ad_TRUE)) ad_soffset = ad_soffset + '0 0 24';
-		t2 = QI(qc::ad_visxray(self, self->enemy, ad_soffset, glm::vec3(0.0f, 0.0f, 0.0f), G->TRUE_));
+		t2 = QI (qc::ad_visxray (self, self->enemy, ad_soffset, glm::vec3 (0.0f, 0.0f, 0.0f), G->TRUE_));
 		if (!t2)
 		{
-			ad_soffset = ad_soffset + glm::vec3(0.0f, 0.0f, 24.0f);
+			ad_soffset = ad_soffset + glm::vec3 (0.0f, 0.0f, 24.0f);
 		}
 		// ad_soffset = self.origin + ad_soffset;
 		ad_soffset = self->origin + ad_soffset;
 		// ad_dir = normalize (v_forward);
-		ad_dir = qbi::normalize(G->v_forward);
+		ad_dir = qbi::normalize (G->v_forward);
 		// ad_dir_z = 0 - ad_dir_z + (random() - 0.5)*0.1; // Slight wiggle up/down
-		t2 = QI(0.0f - ad_dir.z);
-		t3 = qbi::random() - 0.5f;
-		ad_dir.z = QF(t2) + (t3 * 0.100000001f);
+		t2 = QI (0.0f - ad_dir.z);
+		t3 = qbi::random () - 0.5f;
+		ad_dir.z = QF (t2) + (t3 * 0.100000001f);
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
-		ad_avel = qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand);
+		ad_avel = qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand);
 		// self.ad_attack_speed = ad_SPEED_DFURYSPIKE + (ad_skill * ad_SPEED_DFURYSKILL) + random()*10;
-		t2 = QI(G->GH_HOLD_SPEED_ + (G->ad_skill * G->ad_CG_PROJGRENADES));
-		t3 = qbi::random() * 10.0f;
-		t2 = QI(QF(t2) + t3);
-		self.set (&qfields::ad_attack_speed, QF(t2));
+		t2 = QI (G->GH_HOLD_SPEED_ + (G->ad_skill * G->ad_CG_PROJGRENADES));
+		t3 = qbi::random () * 10.0f;
+		t2 = QI (QF (t2) + t3);
+		self.set (&qfields::ad_attack_speed, QF (t2));
 		// ad_Launch_Missile (ad_soffset, ad_dir, ad_avel, ad_CT_PROJ_FURY1, self.ad_attack_speed );
-		qc::ad_Launch_Missile(self, ad_soffset, ad_dir, ad_avel, G->ad_CT_PROJ_FURY1, self->ad_attack_speed);
+		qc::ad_Launch_Missile (self, ad_soffset, ad_dir, ad_avel, G->ad_CT_PROJ_FURY1, self->ad_attack_speed);
 		// ad_offset = ad_offset + 4;
 		ad_offset = ad_offset + 4.0f;
 		// ad_shotcount = ad_shotcount - 1;
@@ -2444,15 +2448,15 @@ void ad_dfury_attachment_setup (Ent self, float ad_skincolor)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_attachment_setup);
-	int t1 = I(86474); // (read before written on a path: the VM's slot)
+	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.ad_attachment && !self.ad_attachment.state) {
 	t0 = self->ad_attachment.ofs ();
 	if (t0)
 	{
-		t1 = QI(!E(self->ad_attachment)->state);
+		t1 = QI (!E (self->ad_attachment)->state);
 	}
-	if (QF(t0) && QF(t1))
+	if (QF (t0) && QF (t1))
 	{
 		// self.ad_attachment.state = ad_TRUE;
 		self->ad_attachment.set (&qfields::state, G->TRUE_);
@@ -2479,15 +2483,15 @@ void ad_dfury_attachment_update (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_attachment_update);
-	int t1 = I(86474); // (read before written on a path: the VM's slot)
+	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.ad_attachment && self.ad_attachment.state) {
 	t0 = self->ad_attachment.ofs ();
 	if (t0)
 	{
-		t1 = QI(E(self->ad_attachment)->state);
+		t1 = QI (E (self->ad_attachment)->state);
 	}
-	if (QF(t0) && QF(t1))
+	if (QF (t0) && QF (t1))
 	{
 		// setorigin(self.ad_attachment, self.origin);
 		bi::setorigin (self->ad_attachment, self->origin);
@@ -2497,8 +2501,8 @@ void ad_dfury_attachment_update (Ent self)
 		self->ad_attachment.set (&qfields::frame, self->frame);
 		// self.ad_attachment.alpha = 0.3 + random()*0.7;
 		t0 = self->ad_attachment.ofs ();
-		t1 = QI(qbi::random() * 0.699999988f);
-		Ent (t0).set (&qfields::alpha, 0.300000012f + QF(t1));
+		t1 = QI (qbi::random () * 0.699999988f);
+		Ent (t0).set (&qfields::alpha, 0.300000012f + QF (t1));
 		// self.ad_attachment.nextthink = time + 0.15;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.150000006f);
 		// self.ad_attachment.think = ad_dfury_attachment_finish;
@@ -2514,7 +2518,7 @@ void ad_dfury_magica1 (Ent self)
 	const FnFrame frame (fnum::ad_dfury_magica1);
 	// void() ad_dfury_magica1 =[ $magica2, ad_dfury_magica2 ] {ad_ai_face();self.ad_pain_finished = time + 2;};
 	self.state (196.0f, G->ad_dfury_magica2);
-	qc::ad_ai_face(self);
+	qc::ad_ai_face (self);
 	self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 }
 
@@ -2810,26 +2814,26 @@ void ad_dfury_magic (Ent self)
 	const FnFrame frame (fnum::ad_dfury_magic);
 	int t0;
 	// ad_SUB_AttackFinished (2 + random());
-	qc::ad_SUB_AttackFinished(self, 2.0f + qbi::random());
+	qc::ad_SUB_AttackFinished (self, 2.0f + qbi::random ());
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	self.set (&qfields::ad_enemydist, qc::ad_range_distance(self, self->enemy, G->cVR_OffHand));
+	self.set (&qfields::ad_enemydist, qc::ad_range_distance (self, self->enemy, G->cVR_OffHand));
 	// if (self.ad_enemydist < ad_MONAI_JUMPFURYNEAR) ad_dfury_magica1();
 	if (self->ad_enemydist < G->MIN_CHARMER_DISTANCE_)
 	{
-		qc::ad_dfury_magica1(self);
+		qc::ad_dfury_magica1 (self);
 		// };
 		return;
 	}
 	// if (random() < 0.2) ad_dfury_magica1();
-	t0 = QI(qbi::random() < 0.200000003f);
+	t0 = QI (qbi::random () < 0.200000003f);
 	if (t0)
 	{
-		qc::ad_dfury_magica1(self);
+		qc::ad_dfury_magica1 (self);
 		// };
 		return;
 	}
 	// else ad_dfury_magicb1();
-	qc::ad_dfury_magicb1(self);
+	qc::ad_dfury_magicb1 (self);
 	// };
 }
 
@@ -2986,25 +2990,25 @@ void ad_dfury_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	const FnFrame frame (fnum::ad_dfury_pain);
 	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(self, ad_attacker, ad_damage);
+	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1) {
 		if (self->ad_pain_check == 1.0f)
 		{
 			// if (random() < 0.9) ad_dfury_painA1 ();  // classic, body recoil
-			t0 = qbi::random() < 0.899999976f;
-			if (QI(t0))
+			t0 = qbi::random () < 0.899999976f;
+			if (QI (t0))
 			{
-				qc::ad_dfury_painA1();
+				qc::ad_dfury_painA1 ();
 				// else {
 				return;
 			}
 			// ad_dfury_painD1 ();      // Cool stumble
-			qc::ad_dfury_painD1();
+			qc::ad_dfury_painD1 ();
 			// self.ad_pain_finished = time + 2;   // long animation
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 			// };
@@ -3018,7 +3022,7 @@ void ad_dfury_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_dfury_painD1 ();
-			qc::ad_dfury_painD1();
+			qc::ad_dfury_painD1 ();
 		}
 		// };
 	}
@@ -3052,10 +3056,10 @@ void ad_dfury_die3 ()
 	const FnFrame frame (fnum::ad_dfury_die3);
 	// void() ad_dfury_die3 =[ $death4, ad_dfury_die4 ] {ad_monster_check_gib();
 	game::self ().state (227.0f, G->ad_dfury_die4);
-	qc::ad_monster_check_gib();
+	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; ad_ai_forward(7);};
 	game::self ().set (&qfields::solid, 0.0f);
-	qc::ad_ai_forward(game::self (), 7.0f);
+	qc::ad_ai_forward (game::self (), 7.0f);
 }
 
 // ad/ad_mon_dfury.qc:638
@@ -3209,7 +3213,7 @@ void ad_dfury_dieb3 ()
 	const FnFrame frame (fnum::ad_dfury_dieb3);
 	// void() ad_dfury_dieb3 =[ $deathb3, ad_dfury_dieb4 ] {ad_monster_check_gib();
 	game::self ().state (243.0f, G->ad_dfury_dieb4);
-	qc::ad_monster_check_gib();
+	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT;};
 	game::self ().set (&qfields::solid, 0.0f);
 }
@@ -3324,22 +3328,22 @@ void ad_dfury_die ()
 	const FnFrame frame (fnum::ad_dfury_die);
 	float t0;
 	// ad_monster_death_precheck();
-	qc::ad_monster_death_precheck();
+	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
-	if (!QI(E(G->self)->ad_gibbed))
+	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "hknight/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::hknight_death1_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::hknight_death1_wav, 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_dfury_die1 ();
-		t0 = qbi::random() > 0.5f;
-		if (QI(t0))
+		t0 = qbi::random () > 0.5f;
+		if (QI (t0))
 		{
-			qc::ad_dfury_die1(game::self ());
+			qc::ad_dfury_die1 (game::self ());
 			// };
 			return;
 		}
 		// else ad_dfury_dieb1 ();
-		qc::ad_dfury_dieb1();
+		qc::ad_dfury_dieb1 ();
 	}
 	// };
 }
@@ -3350,30 +3354,30 @@ void ad_dfury_sword_sound (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_sword_sound);
 	// self.ad_weaponstate = random();
-	self.set (&qfields::ad_weaponstate, qbi::random());
+	self.set (&qfields::ad_weaponstate, qbi::random ());
 	// if (self.ad_weaponstate < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->ad_weaponstate < 0.25f)
 	{
-		qc::sound(self, G->TRUE_, qstr::weapons_sword1a_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->TRUE_, qstr::weapons_sword1a_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.ad_weaponstate < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword2a.wav", 1, ad_ATTN_NORM);
 	if (self->ad_weaponstate < 0.5f)
 	{
-		qc::sound(self, G->TRUE_, qstr::weapons_sword2a_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->TRUE_, qstr::weapons_sword2a_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.ad_weaponstate < 0.75) sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 	if (self->ad_weaponstate < 0.75f)
 	{
-		qc::sound(self, G->TRUE_, qstr::weapons_sword1b_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->TRUE_, qstr::weapons_sword1b_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "weapons/sword2b.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::weapons_sword2b_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::weapons_sword2b_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -3387,7 +3391,7 @@ void ad_dfury_grunt_sound (Ent self, float ad_soundtype)
 	if (ad_soundtype == G->TRUE_)
 	{
 		// sound (self, ad_CHAN_WEAPON, "dknight/dfury_grunt3.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, qstr::dknight_dfury_grunt3_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->TRUE_, qstr::dknight_dfury_grunt3_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -3395,7 +3399,7 @@ void ad_dfury_grunt_sound (Ent self, float ad_soundtype)
 	if (ad_soundtype == G->VR_ATT_DAGGER_)
 	{
 		// sound (self, ad_CHAN_WEAPON, "dknight/dfury_grunt4.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, qstr::dknight_dfury_grunt4_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->TRUE_, qstr::dknight_dfury_grunt4_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -3403,43 +3407,43 @@ void ad_dfury_grunt_sound (Ent self, float ad_soundtype)
 	if (ad_soundtype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// sound (self, ad_CHAN_WEAPON, "dknight/dfury_leap.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, qstr::dknight_dfury_leap_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->TRUE_, qstr::dknight_dfury_leap_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// if (ad_soundtype == ad_DFURY_SOUND_OPTIONAL && random() < 0.8) return;
-	if (ad_soundtype == G->QVR_HS_RIGHT_HIP_HOLSTER_ && qbi::random() < 0.800000012f)
+	if (ad_soundtype == G->QVR_HS_RIGHT_HIP_HOLSTER_ && qbi::random () < 0.800000012f)
 	{
 		return;
 	}
 	// self.ad_weaponstate = random();
-	self.set (&qfields::ad_weaponstate, qbi::random());
+	self.set (&qfields::ad_weaponstate, qbi::random ());
 	// self.ad_weaponswitch = 0.6 + random()*0.4;
-	t0 = qbi::random() * 0.400000006f;
+	t0 = qbi::random () * 0.400000006f;
 	self.set (&qfields::ad_weaponswitch, 0.600000024f + t0);
 	// if (self.ad_weaponstate < 0.25) sound (self, ad_CHAN_WEAPON, "dknight/dfury_grunt1.wav", self.ad_weaponswitch, ad_ATTN_NORM);
 	if (self->ad_weaponstate < 0.25f)
 	{
-		qc::sound(self, G->TRUE_, qstr::dknight_dfury_grunt1_wav, self->ad_weaponswitch, G->TRUE_);
+		qc::sound (self, G->TRUE_, qstr::dknight_dfury_grunt1_wav, self->ad_weaponswitch, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.ad_weaponstate < 0.5) sound (self, ad_CHAN_WEAPON, "dknight/dfury_grunt2.wav", self.ad_weaponswitch, ad_ATTN_NORM);
 	if (self->ad_weaponstate < 0.5f)
 	{
-		qc::sound(self, G->TRUE_, qstr::dknight_dfury_grunt2_wav, self->ad_weaponswitch, G->TRUE_);
+		qc::sound (self, G->TRUE_, qstr::dknight_dfury_grunt2_wav, self->ad_weaponswitch, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.ad_weaponstate < 0.75) sound (self, ad_CHAN_WEAPON, "dknight/dfury_grunt3.wav", self.ad_weaponswitch, ad_ATTN_NORM);
 	if (self->ad_weaponstate < 0.75f)
 	{
-		qc::sound(self, G->TRUE_, qstr::dknight_dfury_grunt3_wav, self->ad_weaponswitch, G->TRUE_);
+		qc::sound (self, G->TRUE_, qstr::dknight_dfury_grunt3_wav, self->ad_weaponswitch, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "dknight/dfury_grunt4.wav", self.ad_weaponswitch, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::dknight_dfury_grunt4_wav, self->ad_weaponswitch, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::dknight_dfury_grunt4_wav, self->ad_weaponswitch, G->TRUE_);
 	// };
 }
 
@@ -3451,8 +3455,8 @@ void ad_monster_dfury ()
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -3533,7 +3537,7 @@ void ad_monster_dfury ()
 	if (self->ad_poisonous != 0.0f)
 	{
 		// ad_precache_poisongibs();   // precache gibs
-		qc::ad_precache_poisongibs();
+		qc::ad_precache_poisongibs ();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_SHALGRN); // Green voreball
@@ -3575,26 +3579,26 @@ void ad_monster_dfury ()
 	// self.ad_meleerange = ad_MONAI_MELEEFRONT; // Smash attack
 	self.set (&qfields::ad_meleerange, G->ad_PARTICLE_STYLE_FLAMES);
 	// self.ad_meleeoffset = '24 0 16';  // Jump attack offset
-	self.set (&qfields::ad_meleeoffset, glm::vec3(24.0f, 0.0f, 16.0f));
+	self.set (&qfields::ad_meleeoffset, glm::vec3 (24.0f, 0.0f, 16.0f));
 	// self.ad_attack_offset = '20 0 10';  // Average of both attacks
-	self.set (&qfields::ad_attack_offset, glm::vec3(20.0f, 0.0f, 10.0f));
+	self.set (&qfields::ad_attack_offset, glm::vec3 (20.0f, 0.0f, 10.0f));
 	// self.ad_deathstring = " was sliced by a Fury Knight\n";
 	self.set (&qfields::ad_deathstring, qstr::was_sliced_by_a_fury_knight);
 	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '500 0 250';
-	t0 = qc::ad_CheckZeroVector(self->ad_jumpdist) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f;
+	if (QI (t0))
 	{
-		self.set (&qfields::ad_jumpdist, glm::vec3(500.0f, 0.0f, 250.0f));
+		self.set (&qfields::ad_jumpdist, glm::vec3 (500.0f, 0.0f, 250.0f));
 	}
 	// if (self.ad_jumprange_x <= 0) self.ad_jumprange_x = ad_MONAI_JUMPFURYNEAR;
 	if (self->ad_jumprange.x <= 0.0f)
 	{
-		QSETF(G->self, fld::ad_jumprange_x, 556301, G->MIN_CHARMER_DISTANCE_);
+		QSETF (G->self, fld::ad_jumprange_x, 556301, G->MIN_CHARMER_DISTANCE_);
 	}
 	// if (self.ad_jumprange_y <= self.ad_jumprange_x) self.ad_jumprange_y = ad_MONAI_JUMPFURYFAR;
 	if (self->ad_jumprange.y <= self->ad_jumprange.x)
 	{
-		QSETF(G->self, fld::ad_jumprange_y, 556307, G->VR_BUZZ_FLING_);
+		QSETF (G->self, fld::ad_jumprange_y, 556307, G->VR_BUZZ_FLING_);
 	}
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
@@ -3627,7 +3631,7 @@ void ad_monster_dfury ()
 	// self.ad_th_slide = ad_dfury_slice1;
 	self.set (&qfields::ad_th_slide, G->ad_dfury_slice1);
 	// self.ad_meleeattack = rint(random()*5);
-	self.set (&qfields::ad_meleeattack, qbi::rint(qbi::random() * 5.0f));
+	self.set (&qfields::ad_meleeattack, qbi::rint (qbi::random () * 5.0f));
 	// self.ad_weaponswitch = time + 5;
 	self.set (&qfields::ad_weaponswitch, G->time + 5.0f);
 	// self.ad_classtype = ad_CT_MONDFURY;
@@ -3651,7 +3655,7 @@ void ad_monster_dfury ()
 	// setorigin(self.ad_attachment, self.origin);
 	bi::setorigin (self->ad_attachment, self->origin);
 	// ad_monster_start();
-	qc::ad_monster_start();
+	qc::ad_monster_start ();
 	// };
 }
 } // namespace qc
@@ -3661,1496 +3665,1496 @@ namespace qct
 {
 void ad_dfury_standB1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standB1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standB2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standB2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standB3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standB3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standB4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standB4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standB5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standB5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standB6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standB6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standB7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standB7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standB8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standB8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standB9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standB9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standB10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standB10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standB11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standB11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standB12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standB12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standC20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standC20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standRL1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standRL1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standRL2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standRL2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standRL3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standRL3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standRL4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standRL4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standRL5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standRL5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standRL6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standRL6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standRL7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standRL7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standR1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standR1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standR2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standR2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standR3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standR3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standR4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standR4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standR5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standR5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standR6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standR6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standR7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standR7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standR8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standR8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standR9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standR9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standR10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standR10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standR11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standR11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standR12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standR12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standLR1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standLR1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standLR2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standLR2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standLR3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standLR3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standLR4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standLR4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standLR5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standLR5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standLR6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standLR6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standLR7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standLR7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standL1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standL1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standL2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standL2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standL3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standL3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standL4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standL4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standL5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standL5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standL6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standL6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standL7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standL7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standL8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standL8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standL9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standL9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standL10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standL10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standL11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standL11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_standL12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_standL12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_walk14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_walk14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_run1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_run1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_run2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_run2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_run3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_run3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_run4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_run4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_run5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_run5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_run6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_run6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_slice1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_slice1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_slice2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_slice2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_slice3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_slice3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_slice4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_slice4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_slice5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_slice5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_slice6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_slice6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_slice7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_slice7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_slice8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_slice8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_slice9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_slice9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_slice10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_slice10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_slice11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_slice11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_smash1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_smash1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_smash2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_smash2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_smash3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_smash3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_smash4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_smash4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_smash5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_smash5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_smash6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_smash6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_smash7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_smash7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_smash8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_smash8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_smash9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_smash9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_smash10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_smash10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_smash11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_smash11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_rswing1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_rswing1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_rswing3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_rswing3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_rswing4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_rswing4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_rswing5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_rswing5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_rswing6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_rswing6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_rswing7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_rswing7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_rswing8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_rswing8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lswing1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lswing1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lswing3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lswing3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lswing4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lswing4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lswing5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lswing5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lswing6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lswing6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lswing7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lswing7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lswing8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lswing8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_JumpTouch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_JumpTouch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_lunge15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_lunge15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk19 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk20 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk21 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_watk22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_watk22 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_melee ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_melee (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica_shot ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_dfury_magica_shot (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_dfury_magica_shot (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb_shot ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb_shot (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_attachment_finish ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_attachment_finish (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_attachment_setup ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_dfury_attachment_setup (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_dfury_attachment_setup (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_dfury_attachment_update ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_attachment_update (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magica15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magica15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magicb13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magicb13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_magic ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_magic (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painA1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painA1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painA2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painA2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painA3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painA3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painA4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painA4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painA5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painA5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painD1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painD1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painD2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painD2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painD3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painD3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painD4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painD4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painD5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painD5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painD6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painD6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painD7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painD7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painD8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painD8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painD9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painD9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painD10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painD10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_painD11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_painD11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_dfury_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_dfury_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 void ad_dfury_die1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die16 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_dieb14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_dieb14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_die ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_sword_sound ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_dfury_sword_sound (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_dfury_grunt_sound ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_dfury_grunt_sound (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_dfury_grunt_sound (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_monster_dfury ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_monster_dfury ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

@@ -32,15 +32,15 @@ using game::Fn;
 using game::Str;
 
 constexpr int spawnCrucified = 1; // monster_zombie's SPAWN_CRUCIFIED
-constexpr int flMonster = 32;     // FL_MONSTER
-constexpr int flClient = 8;       // FL_CLIENT
+constexpr int flMonster = 32; // FL_MONSTER
+constexpr int flClient = 8; // FL_CLIENT
 constexpr float movetypeNone = 0.0f, movetypeStep = 4.0f;
 constexpr float solidSlidebox = 3.0f;
 constexpr float damageYes = 1.0f, damageAim = 2.0f;
 constexpr float zombieHealth = 60.0f;
 constexpr float chanVoice = 2.0f, attnNorm = 1.0f;
 constexpr float moanGap = 1.0f; // s between its moans at hits that leave it on the wall
-constexpr float stepOut = 32.0f;  // the farthest it is stepped out of its wall (its box is 12 units into it)
+constexpr float stepOut = 32.0f; // the farthest it is stepped out of its wall (its box is 12 units into it)
 
 // Out of its wall: the map hangs its box 12 units into the wall (the QUAKED note); the first spot along its facing,
 // 4 units at a time, where its box is clear of the level (else where it is).
@@ -83,7 +83,7 @@ bool VR_Cruc_OnWall (int e)
 		return false;
 	const Ent z (e);
 	return ((int)z->spawnflags & spawnCrucified) && z->movetype == movetypeNone && !((int)z->flags & flMonster) &&
-		   game::truthy (z->takedamage) && z->health > 0.0f && z->th_pain == game::glob<QG_VIEW> ().zombie_pain;
+	       game::truthy (z->takedamage) && z->health > 0.0f && z->th_pain == game::glob<QG_VIEW> ().zombie_pain;
 }
 
 // monster_zombie's crucified branch, after zombie_cruc1 (self the zombie): it takes damage (not aimed at: DAMAGE_YES),
@@ -102,7 +102,7 @@ void VR_Cruc_Setup (Ent self)
 // zombie's own fall, from which it gets up.
 void VR_Cruc_TearOff (int e, int xBy, bool xFall)
 {
-	QG_VIEW &g = game::glob<QG_VIEW> ();
+	QG_VIEW& g = game::glob<QG_VIEW> ();
 	const Ent z (e), by (xBy);
 	stepOutOfWall (z);
 	z.set (&qfields::spawnflags, (float)((int)z->spawnflags & ~spawnCrucified));
@@ -129,8 +129,10 @@ void VR_Cruc_TearOff (int e, int xBy, bool xFall)
 		z.set (&qfields::enemy, by);
 		z.set (&qfields::goalentity, by);
 	}
-	Con_DPrintf ("crucified: zombie %d torn off its wall by %s%s\n", NUM_FOR_EDICT (z.ed ()),
-				 by ? by.str (&qfields::classname).c_str () : "the world", xFall ? "" : " (the hit kills it)");
+	Con_DPrintf ("crucified: zombie %d torn off its wall by %s%s\n",
+	             NUM_FOR_EDICT (z.ed ()),
+	             by ? by.str (&qfields::classname).c_str () : "the world",
+	             xFall ? "" : " (the hit kills it)");
 	if (!xFall)
 		return;
 	const Ent self0 = g.self;
@@ -144,7 +146,7 @@ void VR_Cruc_TearOff (int e, int xBy, bool xFall)
 // an active zombie: one of its whole health gibs it, as a zombie's).
 bool VR_Cruc_Damage (int targ, int inflictor, int attacker, float damage)
 {
-	QG_VIEW &g = game::glob<QG_VIEW> ();
+	QG_VIEW& g = game::glob<QG_VIEW> ();
 	const Ent z (targ);
 	if (damage <= 0.0f)
 		return false;
@@ -176,10 +178,14 @@ void VR_Cruc_PropHit (float xSpeed, float xOwnSpeed, float xTouch)
 	if (need <= 0.0f || prop == z || prop->carry_player)
 		return;
 	const float speed = game::truthy (xTouch) ? qc::VR_Prop_Approach (prop, z, prop->velocity - z->velocity)
-											  : qbi::min_ (xSpeed, xOwnSpeed);
+	                                          : qbi::min_ (xSpeed, xOwnSpeed);
 	const float momentum = qc::VR_Thrown_Mass (prop) * qbi::max_ (speed, 0.0f) / qc::VRMetersToUnits ();
 	Con_DPrintf ("crucified: %s met zombie %d at %.1f u/s: %.1f kg m/s (tears at %.1f)\n",
-				 prop.str (&qfields::classname).c_str (), NUM_FOR_EDICT (z.ed ()), speed, momentum, need);
+	             prop.str (&qfields::classname).c_str (),
+	             NUM_FOR_EDICT (z.ed ()),
+	             speed,
+	             momentum,
+	             need);
 	if (momentum < need)
 		return;
 	VR_Cruc_TearOff (z.ofs (), qc::VR_Throw_Thrower (prop).ofs (), true);

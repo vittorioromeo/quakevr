@@ -79,8 +79,8 @@ constexpr game::StrImm sweeper_pain2_wav {69789}; // "sweeper/pain2.wav"
 constexpr game::StrImm sweeper_sight1_wav {69791}; // "sweeper/sight1.wav"
 constexpr game::StrImm was_mined_by_a_sweeper_nl {69792}; // " was mined by a Sweeper\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -146,7 +146,7 @@ void ad_sweeper_setup_attachment (Ent self)
 	// if (!self.ad_attachment) ad_sweeper_create_attachment();
 	if (!self->ad_attachment)
 	{
-		qc::ad_sweeper_create_attachment(self);
+		qc::ad_sweeper_create_attachment (self);
 	}
 	// self.ad_attachment.state = ad_STATE_ON;
 	self->ad_attachment.set (&qfields::state, G->TRUE_);
@@ -171,8 +171,8 @@ void ad_sweeper_update_attachment (Ent self)
 	self->ad_attachment.set (&qfields::frame, self->frame);
 	// self.ad_attachment.alpha = 0.3 + random()*0.7;
 	t0 = self->ad_attachment.ofs ();
-	t1 = QI(qbi::random() * 0.699999988f);
-	Ent (t0).set (&qfields::alpha, 0.300000012f + QF(t1));
+	t1 = QI (qbi::random () * 0.699999988f);
+	Ent (t0).set (&qfields::alpha, 0.300000012f + QF (t1));
 	// };
 }
 
@@ -185,126 +185,126 @@ void ad_sweeper_frame ()
 	int t1;
 	glm::vec3 v0;
 	// if (self.health < 1) return;
-	if (E(G->self)->health < 1.0f)
+	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
 	// if (self.state == ad_SW_DEATH) return;
-	if (E(G->self)->state == G->IID_LAVA_SUPER_NAILGUN_)
+	if (E (G->self)->state == G->IID_LAVA_SUPER_NAILGUN_)
 	{
 		return;
 	}
 	// if (self.t_width < time) {
-	if (E(G->self)->t_width < G->time)
+	if (E (G->self)->t_width < G->time)
 	{
 		// self.t_width = time + 0.9;
 		game::self ().set (&qfields::t_width, G->time + 0.899999976f);
 		// sound (self, ad_CHAN_AUTO, "sweeper/idledrone1.wav", 0.5, ad_ATTN_WEAPON);
-		qc::sound(G->self, G->cVR_OffHand, qstr::sweeper_idledrone1_wav, 0.5f, G->VR_MELEE_WRIST_SWING_);
+		qc::sound (G->self, G->cVR_OffHand, qstr::sweeper_idledrone1_wav, 0.5f, G->VR_MELEE_WRIST_SWING_);
 	}
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 594039);
-	QCPP_STOREP(t1, QI(G->time + 0.100000001f));
+	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 594039);
+	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// self.think = ad_sweeper_frame;
 	game::self ().set (&qfields::think, G->ad_sweeper_frame);
 	// if (self.ad_walkframe == 0 && !self.enemy) ad_monster_idle_sound();
-	t0 = E(G->self)->ad_walkframe == 0.0f;
-	if (QI(t0))
+	t0 = E (G->self)->ad_walkframe == 0.0f;
+	if (QI (t0))
 	{
-		t1 = QI(QCPP_ENOT(E(G->self)->enemy));
+		t1 = QI (QCPP_ENOT (E (G->self)->enemy));
 	}
-	if (t0 && QF(t1))
+	if (t0 && QF (t1))
 	{
-		qc::ad_monster_idle_sound(game::self ());
+		qc::ad_monster_idle_sound (game::self ());
 	}
 	// if (self.state == ad_SW_WALK2STAND) {
-	if (E(G->self)->state == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (E (G->self)->state == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.ad_walkframe = self.ad_walkframe + 2;
-		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 2.0f);
+		game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 2.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLEND) {
-		if (E(G->self)->ad_walkframe >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+		if (E (G->self)->ad_walkframe >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 		{
 			// self.ad_idlebusy = time + 0.5;
-			t1 = QCPP_ADDRESS(G->self, fld::ad_idlebusy, 594066);
-			QCPP_STOREP(t1, QI(G->time + 0.5f));
+			t1 = QCPP_ADDRESS (G->self, fld::ad_idlebusy, 594066);
+			QCPP_STOREP (t1, QI (G->time + 0.5f));
 			// self.ad_walkframe = 0;
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
 			// self.velocity = '0 0 0';
-			game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+			game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// self.state = ad_SW_STAND;
 			game::self ().set (&qfields::state, 0.0f);
 			// else self.frame = $wakeup1 + (ad_SW_ANIMBLEND - self.ad_walkframe);
 		}
 		else
 		{
-			t1 = QCPP_ADDRESS(G->self, fld::frame, 594078);
-			QCPP_STOREP(t1, QI(11.0f + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ - E(G->self)->ad_walkframe)));
+			t1 = QCPP_ADDRESS (G->self, fld::frame, 594078);
+			QCPP_STOREP (t1, QI (11.0f + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ - E (G->self)->ad_walkframe)));
 			// else if (self.state == ad_SW_RUN2STAND) {
 		}
 	}
-	else if (E(G->self)->state == G->IID_WETSUIT_)
+	else if (E (G->self)->state == G->IID_WETSUIT_)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.ad_walkframe = self.ad_walkframe + 2;
-		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 2.0f);
+		game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 2.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLEND) {
-		if (E(G->self)->ad_walkframe >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+		if (E (G->self)->ad_walkframe >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 		{
 			// self.ad_idlebusy = time + 0.5;
-			t1 = QCPP_ADDRESS(G->self, fld::ad_idlebusy, 594096);
-			QCPP_STOREP(t1, QI(G->time + 0.5f));
+			t1 = QCPP_ADDRESS (G->self, fld::ad_idlebusy, 594096);
+			QCPP_STOREP (t1, QI (G->time + 0.5f));
 			// self.ad_walkframe = 0;
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
 			// self.velocity = '0 0 0';
-			game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+			game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// self.state = ad_SW_STAND;
 			game::self ().set (&qfields::state, 0.0f);
 			// else self.frame = $open1 + (ad_SW_ANIMBLEND - self.ad_walkframe);
 		}
 		else
 		{
-			t1 = QCPP_ADDRESS(G->self, fld::frame, 594108);
-			QCPP_STOREP(t1, QI(31.0f + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ - E(G->self)->ad_walkframe)));
+			t1 = QCPP_ADDRESS (G->self, fld::frame, 594108);
+			QCPP_STOREP (t1, QI (31.0f + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ - E (G->self)->ad_walkframe)));
 			// if (self.state == ad_SW_STAND) {
 		}
 	}
-	if (E(G->self)->state == G->cVR_OffHand)
+	if (E (G->self)->state == G->cVR_OffHand)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_FLY;
 		game::self ().set (&qfields::movetype, G->AID_LAVA_NAILS_);
 		// if (self.ad_walkframe == 0 && !(self.spawnflags & ad_MON_SWEEPER_SHIELD)) {
-		t0 = E(G->self)->ad_walkframe == 0.0f;
-		if (QI(t0))
+		t0 = E (G->self)->ad_walkframe == 0.0f;
+		if (QI (t0))
 		{
-			t1 = QI(!(float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+			t1 = QI (!(float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		}
-		if (t0 && QF(t1))
+		if (t0 && QF (t1))
 		{
 			// self.ad_idleframe = $stand1;
 			game::self ().set (&qfields::ad_idleframe, 1.0f);
 			// if (random() < ad_MON_IDLE_ANIMATION && self.ad_idlebusy < time) {
-			F(OFS_RETURN) = qbi::random();
-			t0 = F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_;
-			if (QI(t0))
+			F (OFS_RETURN) = qbi::random ();
+			t0 = F (OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_;
+			if (QI (t0))
 			{
-				t1 = QI(E(G->self)->ad_idlebusy < G->time);
+				t1 = QI (E (G->self)->ad_idlebusy < G->time);
 			}
-			if (t0 && QF(t1))
+			if (t0 && QF (t1))
 			{
 				// self.ad_idlebusy = time + 0.5;
 				game::self ().set (&qfields::ad_idlebusy, G->time + 0.5f);
 				// if (self.lefty) self.ad_idleframe = $idleA1;
-				if (E(G->self)->lefty != 0.0f)
+				if (E (G->self)->lefty != 0.0f)
 				{
 					game::self ().set (&qfields::ad_idleframe, 71.0f);
 					// else self.ad_idleframe = $idleB1;
@@ -314,35 +314,35 @@ void ad_sweeper_frame ()
 					game::self ().set (&qfields::ad_idleframe, 81.0f);
 					// self.lefty = 1 - self.lefty;
 				}
-				game::self ().set (&qfields::lefty, 1.0f - E(G->self)->lefty);
+				game::self ().set (&qfields::lefty, 1.0f - E (G->self)->lefty);
 			}
 			// self.frame = self.ad_idleframe + self.ad_walkframe;
 		}
-		t0 = E(G->self)->ad_idleframe + E(G->self)->ad_walkframe;
+		t0 = E (G->self)->ad_idleframe + E (G->self)->ad_walkframe;
 		game::self ().set (&qfields::frame, t0);
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		t1 = QCPP_ADDRESS(G->self, fld::ad_walkframe, 594156);
-		QCPP_STOREP(t1, QI(E(G->self)->ad_walkframe + 1.0f));
+		t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 594156);
+		QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
 		// if (self.ad_walkframe >= ad_SW_ANIMBLOCK) self.ad_walkframe = 0;
-		if (E(G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_)
+		if (E (G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_)
 		{
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
 		}
 		// if (self.velocity_x == 0 && self.velocity_y == 0) {
-		t0 = E(G->self)->velocity.x == 0.0f;
-		if (QI(t0))
+		t0 = E (G->self)->velocity.x == 0.0f;
+		if (QI (t0))
 		{
-			t1 = QI(E(G->self)->velocity.y == 0.0f);
+			t1 = QI (E (G->self)->velocity.y == 0.0f);
 		}
-		if (t0 && QF(t1))
+		if (t0 && QF (t1))
 		{
 			// if (self.ad_attack_timer < time) {
-			if (E(G->self)->ad_attack_timer < G->time)
+			if (E (G->self)->ad_attack_timer < G->time)
 			{
 				// self.ad_attack_timer = time + 1;
 				game::self ().set (&qfields::ad_attack_timer, G->time + 1.0f);
 				// if (self.lip < 1) self.lip = 1;
-				if (E(G->self)->lip < 1.0f)
+				if (E (G->self)->lip < 1.0f)
 				{
 					game::self ().set (&qfields::lip, 1.0f);
 					// else self.lip = -1;
@@ -352,70 +352,70 @@ void ad_sweeper_frame ()
 					game::self ().set (&qfields::lip, -1.0f);
 					// self.velocity_z = 4 * self.lip;
 				}
-				QSETF(G->self, fld::velocity_z, 594186, 4.0f * E(G->self)->lip);
+				QSETF (G->self, fld::velocity_z, 594186, 4.0f * E (G->self)->lip);
 			}
 			// else {
 			// self.velocity = self.velocity * self.ad_velocityfriction;
 		}
 		else
 		{
-			v0 = E(G->self)->velocity * E(G->self)->ad_velocityfriction;
+			v0 = E (G->self)->velocity * E (G->self)->ad_velocityfriction;
 			game::self ().set (&qfields::velocity, v0);
 			// if (self.velocity_x > -5 && self.velocity_x < 5) self.velocity_x = 0;
-			t0 = E(G->self)->velocity.x > -5.0f;
-			if (QI(t0))
+			t0 = E (G->self)->velocity.x > -5.0f;
+			if (QI (t0))
 			{
-				t1 = QI(E(G->self)->velocity.x < 5.0f);
+				t1 = QI (E (G->self)->velocity.x < 5.0f);
 			}
-			if (t0 && QF(t1))
+			if (t0 && QF (t1))
 			{
-				QSETF(G->self, fld::velocity, 594201, 0.0f);
+				QSETF (G->self, fld::velocity, 594201, 0.0f);
 			}
 			// if (self.velocity_y > -5 && self.velocity_y < 5) self.velocity_y = 0;
-			t0 = E(G->self)->velocity.y > -5.0f;
-			if (QI(t0))
+			t0 = E (G->self)->velocity.y > -5.0f;
+			if (QI (t0))
 			{
-				t1 = QI(E(G->self)->velocity.y < 5.0f);
+				t1 = QI (E (G->self)->velocity.y < 5.0f);
 			}
-			if (t0 && QF(t1))
+			if (t0 && QF (t1))
 			{
-				QSETF(G->self, fld::velocity_y, 594210, 0.0f);
+				QSETF (G->self, fld::velocity_y, 594210, 0.0f);
 			}
 			// if (self.velocity_z > -5 && self.velocity_z < 5) self.velocity_z = 0;
-			t0 = E(G->self)->velocity.z > -5.0f;
-			if (QI(t0))
+			t0 = E (G->self)->velocity.z > -5.0f;
+			if (QI (t0))
 			{
-				t1 = QI(E(G->self)->velocity.z < 5.0f);
+				t1 = QI (E (G->self)->velocity.z < 5.0f);
 			}
-			if (t0 && QF(t1))
+			if (t0 && QF (t1))
 			{
-				QSETF(G->self, fld::velocity_z, 594219, 0.0f);
+				QSETF (G->self, fld::velocity_z, 594219, 0.0f);
 			}
 			// self.ad_attack_finished = time + 0.5;
 			game::self ().set (&qfields::ad_attack_finished, G->time + 0.5f);
 			// if (self.spawnflags & ad_MON_SWEEPER_SHIELD) ad_sweeper_update_attachment();
 		}
-		if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
-			qc::ad_sweeper_update_attachment(game::self ());
+			qc::ad_sweeper_update_attachment (game::self ());
 			// else ad_ai_stand();
 		}
 		else
 		{
-			qc::ad_ai_stand();
+			qc::ad_ai_stand ();
 			// if (self.state == ad_SW_STAND2WALK) {
 		}
 	}
-	if (E(G->self)->state == G->TRUE_)
+	if (E (G->self)->state == G->TRUE_)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.ad_walkframe = self.ad_walkframe + 2;
-		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 2.0f);
+		game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 2.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLEND) {
-		if (E(G->self)->ad_walkframe >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+		if (E (G->self)->ad_walkframe >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 		{
 			// self.ad_walkframe = 0;
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
@@ -425,20 +425,20 @@ void ad_sweeper_frame ()
 		}
 		else
 		{
-			game::self ().set (&qfields::frame, 11.0f + E(G->self)->ad_walkframe);
+			game::self ().set (&qfields::frame, 11.0f + E (G->self)->ad_walkframe);
 			// else if (self.state == ad_SW_RUN2WALK) {
 		}
 	}
-	else if (E(G->self)->state == G->IID_EMPATHY_SHIELDS_)
+	else if (E (G->self)->state == G->IID_EMPATHY_SHIELDS_)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.ad_walkframe = self.ad_walkframe + 2;
-		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 2.0f);
+		game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 2.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLEND) {
-		if (E(G->self)->ad_walkframe >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+		if (E (G->self)->ad_walkframe >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 		{
 			// self.ad_walkframe = 0;
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
@@ -448,41 +448,41 @@ void ad_sweeper_frame ()
 		}
 		else
 		{
-			game::self ().set (&qfields::frame, 31.0f + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ - E(G->self)->ad_walkframe));
+			game::self ().set (&qfields::frame, 31.0f + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ - E (G->self)->ad_walkframe));
 			// if (self.state == ad_SW_WALK) {
 		}
 	}
-	if (E(G->self)->state == G->AID_LAVA_NAILS_)
+	if (E (G->self)->state == G->AID_LAVA_NAILS_)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.velocity = '0 0 0';
-		game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.frame = $walk1 + self.ad_walkframe;
-		game::self ().set (&qfields::frame, 21.0f + E(G->self)->ad_walkframe);
+		game::self ().set (&qfields::frame, 21.0f + E (G->self)->ad_walkframe);
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 1.0f);
+		game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLOCK) self.ad_walkframe = 0;
-		if (E(G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_)
+		if (E (G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_)
 		{
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
 		}
 		// ad_ai_walk(6);
-		qc::ad_ai_walk(6.0f);
+		qc::ad_ai_walk (6.0f);
 	}
 	// if (self.state == ad_SW_STAND2RUN) {
-	if (E(G->self)->state == G->VR_ATT_DAGGER_)
+	if (E (G->self)->state == G->VR_ATT_DAGGER_)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.ad_walkframe = self.ad_walkframe + 2;
-		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 2.0f);
+		game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 2.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLEND) {
-		if (E(G->self)->ad_walkframe >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+		if (E (G->self)->ad_walkframe >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 		{
 			// self.ad_walkframe = 0;
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
@@ -492,20 +492,20 @@ void ad_sweeper_frame ()
 		}
 		else
 		{
-			game::self ().set (&qfields::frame, 31.0f + E(G->self)->ad_walkframe);
+			game::self ().set (&qfields::frame, 31.0f + E (G->self)->ad_walkframe);
 			// else if (self.state == ad_SW_WALK2RUN) {
 		}
 	}
-	else if (E(G->self)->state == G->AID_PLASMA_)
+	else if (E (G->self)->state == G->AID_PLASMA_)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.ad_walkframe = self.ad_walkframe + 2;
-		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 2.0f);
+		game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 2.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLEND) {
-		if (E(G->self)->ad_walkframe >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+		if (E (G->self)->ad_walkframe >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 		{
 			// self.ad_walkframe = 0;
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
@@ -515,60 +515,60 @@ void ad_sweeper_frame ()
 		}
 		else
 		{
-			game::self ().set (&qfields::frame, 31.0f + E(G->self)->ad_walkframe);
+			game::self ().set (&qfields::frame, 31.0f + E (G->self)->ad_walkframe);
 			// if (self.state == ad_SW_RUN) {
 		}
 	}
-	if (E(G->self)->state == G->MOVETYPE_BOUNCE_)
+	if (E (G->self)->state == G->MOVETYPE_BOUNCE_)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.velocity = '0 0 0';
-		game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.frame = $run1 + self.ad_walkframe;
-		game::self ().set (&qfields::frame, 41.0f + E(G->self)->ad_walkframe);
+		game::self ().set (&qfields::frame, 41.0f + E (G->self)->ad_walkframe);
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 1.0f);
+		game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLOCK) self.ad_walkframe = 0;
-		if (E(G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_)
+		if (E (G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_)
 		{
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
 		}
 		// ad_enemy_vis = ad_visible(ad_SUB_entEnemyTarget());
-		G->ad_enemy_vis = qc::ad_visible(game::self (), Ent (QI(qc::ad_SUB_entEnemyTarget(game::self ()).bits ())));
+		G->ad_enemy_vis = qc::ad_visible (game::self (), Ent (QI (qc::ad_SUB_entEnemyTarget (game::self ()).bits ())));
 		// if (ad_enemy_vis) ad_ai_run(12);
 		if (G->ad_enemy_vis != 0.0f)
 		{
-			qc::ad_ai_run(12.0f);
+			qc::ad_ai_run (12.0f);
 			// else ad_ai_run(0);
 		}
 		else
 		{
-			qc::ad_ai_run(0.0f);
+			qc::ad_ai_run (0.0f);
 			// if (self.ad_movespeed != 0) ad_ai_face();
 		}
-		if (E(G->self)->ad_movespeed != 0.0f)
+		if (E (G->self)->ad_movespeed != 0.0f)
 		{
-			qc::ad_ai_face(game::self ());
+			qc::ad_ai_face (game::self ());
 		}
 		// if (self.state == ad_SW_PAIN) {
 	}
-	if (E(G->self)->state == G->IID_LAVA_NAILGUN_)
+	if (E (G->self)->state == G->IID_LAVA_NAILGUN_)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.ad_walkframe = self.ad_walkframe + 2;
-		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 2.0f);
+		game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 2.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLOCK) {
-		if (E(G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_)
+		if (E (G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_)
 		{
 			// self.angles_x = self.angles_z = 0; // reset pitch/roll
-			QSETF(G->self, fld::angles_z, 594401, 0.0f);
-			QSETF(G->self, fld::angles, 594403, 0.0f);
+			QSETF (G->self, fld::angles_z, 594401, 0.0f);
+			QSETF (G->self, fld::angles, 594403, 0.0f);
 			// self.ad_walkframe = 0;     // reset animation
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
 			// self.state = ad_SW_RUN;    // Back to running
@@ -577,42 +577,42 @@ void ad_sweeper_frame ()
 			return;
 		}
 		// self.angles = self.angles + (self.pos1 * 0.25);
-		game::self ().set (&qfields::angles, E(G->self)->angles + (E(G->self)->pos1 * 0.25f));
+		game::self ().set (&qfields::angles, E (G->self)->angles + (E (G->self)->pos1 * 0.25f));
 		// self.frame = $spin1 + self.ad_walkframe;
-		game::self ().set (&qfields::frame, 51.0f + E(G->self)->ad_walkframe);
+		game::self ().set (&qfields::frame, 51.0f + E (G->self)->ad_walkframe);
 		// };
 		return;
 	}
 	// else if (self.state == ad_SW_ATTACKSPIN) {
-	if (E(G->self)->state == G->VR_GRAB_AMMO_POUCH_)
+	if (E (G->self)->state == G->VR_GRAB_AMMO_POUCH_)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.frame = $spin1 + self.ad_walkframe;
-		t1 = QCPP_ADDRESS(G->self, fld::frame, 594430);
-		QCPP_STOREP(t1, QI(51.0f + E(G->self)->ad_walkframe));
+		t1 = QCPP_ADDRESS (G->self, fld::frame, 594430);
+		QCPP_STOREP (t1, QI (51.0f + E (G->self)->ad_walkframe));
 		// if (self.ad_walkframe < 2) ad_ai_trackenemy();
-		if (E(G->self)->ad_walkframe < 2.0f)
+		if (E (G->self)->ad_walkframe < 2.0f)
 		{
-			qc::ad_ai_trackenemy(game::self ());
+			qc::ad_ai_trackenemy (game::self ());
 		}
 		// if (self.ad_walkframe > 0 && self.ad_walkframe < 8) {
-		t0 = E(G->self)->ad_walkframe > 0.0f;
-		if (QI(t0))
+		t0 = E (G->self)->ad_walkframe > 0.0f;
+		if (QI (t0))
 		{
-			t1 = QI(E(G->self)->ad_walkframe < 8.0f);
+			t1 = QI (E (G->self)->ad_walkframe < 8.0f);
 		}
-		if (t0 && QF(t1))
+		if (t0 && QF (t1))
 		{
 			// ad_sweeper_fire_hazard(self.ad_walkframe - 4);
-			qc::ad_sweeper_fire_hazard(game::self (), E(G->self)->ad_walkframe - 4.0f);
+			qc::ad_sweeper_fire_hazard (game::self (), E (G->self)->ad_walkframe - 4.0f);
 		}
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 1.0f);
+		game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLOCK) {
-		if (!(E(G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_))
+		if (!(E (G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_))
 		{
 			return;
 		}
@@ -624,43 +624,43 @@ void ad_sweeper_frame ()
 		return;
 	}
 	// else if (self.state == ad_SW_ATTACKMINE) {
-	if (E(G->self)->state == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
+	if (E (G->self)->state == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.frame = $mine1 + self.ad_walkframe;
-		t1 = QCPP_ADDRESS(G->self, fld::frame, 594467);
-		QCPP_STOREP(t1, QI(61.0f + E(G->self)->ad_walkframe));
+		t1 = QCPP_ADDRESS (G->self, fld::frame, 594467);
+		QCPP_STOREP (t1, QI (61.0f + E (G->self)->ad_walkframe));
 		// if (self.ad_walkframe == 0) self.ad_attack_track = self.enemy.origin;
-		if (E(G->self)->ad_walkframe == 0.0f)
+		if (E (G->self)->ad_walkframe == 0.0f)
 		{
-			v0 = E(E(G->self)->enemy)->origin;
+			v0 = E (E (G->self)->enemy)->origin;
 			game::self ().set (&qfields::ad_attack_track, v0);
 			// else if (self.ad_walkframe > 0 && self.ad_walkframe < 3) ad_ai_trackenemy();
 		}
 		else
 		{
-			t0 = E(G->self)->ad_walkframe > 0.0f;
-			if (QI(t0))
+			t0 = E (G->self)->ad_walkframe > 0.0f;
+			if (QI (t0))
 			{
-				t1 = QI(E(G->self)->ad_walkframe < 3.0f);
+				t1 = QI (E (G->self)->ad_walkframe < 3.0f);
 			}
-			if (t0 && QF(t1))
+			if (t0 && QF (t1))
 			{
-				qc::ad_ai_trackenemy(game::self ());
+				qc::ad_ai_trackenemy (game::self ());
 			}
 			// if (self.ad_walkframe == 3) ad_sweeper_fire_mine();
 		}
-		if (E(G->self)->ad_walkframe == 3.0f)
+		if (E (G->self)->ad_walkframe == 3.0f)
 		{
-			qc::ad_sweeper_fire_mine(game::self ());
+			qc::ad_sweeper_fire_mine (game::self ());
 		}
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 1.0f);
+		game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLOCK) {
-		if (!(E(G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_))
+		if (!(E (G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_))
 		{
 			return;
 		}
@@ -672,35 +672,35 @@ void ad_sweeper_frame ()
 		return;
 	}
 	// else if (self.state == ad_SW_ATTACKLASER) {
-	if (E(G->self)->state == G->MGP_POISE_)
+	if (E (G->self)->state == G->MGP_POISE_)
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.frame = $laser1 + self.ad_walkframe;
-		game::self ().set (&qfields::frame, 91.0f + E(G->self)->ad_walkframe);
+		game::self ().set (&qfields::frame, 91.0f + E (G->self)->ad_walkframe);
 		// ad_ai_trackenemy();
-		qc::ad_ai_trackenemy(game::self ());
+		qc::ad_ai_trackenemy (game::self ());
 		// if (self.ad_walkframe == 3) ad_sweeper_fire_laser(0);
-		if (E(G->self)->ad_walkframe == 3.0f)
+		if (E (G->self)->ad_walkframe == 3.0f)
 		{
-			qc::ad_sweeper_fire_laser(game::self (), 0.0f);
+			qc::ad_sweeper_fire_laser (game::self (), 0.0f);
 			// else if (self.ad_walkframe == 5 && ad_skill > ad_SKILL_EASY) ad_sweeper_fire_laser(-2);
 		}
-		else if ((E(G->self)->ad_walkframe == 5.0f) && (G->ad_skill > G->cVR_OffHand))
+		else if ((E (G->self)->ad_walkframe == 5.0f) && (G->ad_skill > G->cVR_OffHand))
 		{
-			qc::ad_sweeper_fire_laser(game::self (), -2.0f);
+			qc::ad_sweeper_fire_laser (game::self (), -2.0f);
 			// else if (self.ad_walkframe == 7 && ad_skill > ad_SKILL_NORMAL) ad_sweeper_fire_laser(2);
 		}
-		else if ((E(G->self)->ad_walkframe == 7.0f) && (G->ad_skill > G->TRUE_))
+		else if ((E (G->self)->ad_walkframe == 7.0f) && (G->ad_skill > G->TRUE_))
 		{
-			qc::ad_sweeper_fire_laser(game::self (), 2.0f);
+			qc::ad_sweeper_fire_laser (game::self (), 2.0f);
 		}
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 1.0f);
+		game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLOCK) {
-		if (E(G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_)
+		if (E (G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_)
 		{
 			// self.ad_walkframe = 0;     // reset animation
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
@@ -723,12 +723,12 @@ void ad_sweeper_stand ()
 	// self.ad_idleframe = $stand1;
 	game::self ().set (&qfields::ad_idleframe, 1.0f);
 	// if (self.state == ad_SW_WALK) self.state = ad_SW_WALK2STAND;
-	if (E(G->self)->state == G->AID_LAVA_NAILS_)
+	if (E (G->self)->state == G->AID_LAVA_NAILS_)
 	{
 		game::self ().set (&qfields::state, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// else if (self.state == ad_SW_RUN) self.state = ad_SW_RUN2STAND;
 	}
-	else if (E(G->self)->state == G->MOVETYPE_BOUNCE_)
+	else if (E (G->self)->state == G->MOVETYPE_BOUNCE_)
 	{
 		game::self ().set (&qfields::state, G->IID_WETSUIT_);
 		// else self.state = ad_SW_STAND;
@@ -738,12 +738,12 @@ void ad_sweeper_stand ()
 		game::self ().set (&qfields::state, 0.0f);
 		// if (self.spawnflags & ad_MON_SEEK_SHIELD) ad_sweeper_setup_attachment();
 	}
-	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
-		qc::ad_sweeper_setup_attachment(game::self ());
+		qc::ad_sweeper_setup_attachment (game::self ());
 	}
 	// ad_sweeper_frame();
-	qc::ad_sweeper_frame();
+	qc::ad_sweeper_frame ();
 	// };
 }
 
@@ -755,12 +755,12 @@ void ad_sweeper_walk ()
 	// self.ad_walkframe = 0;
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// if (self.state == ad_SW_STAND) self.state = ad_SW_STAND2WALK;
-	if (E(G->self)->state == G->cVR_OffHand)
+	if (E (G->self)->state == G->cVR_OffHand)
 	{
 		game::self ().set (&qfields::state, G->TRUE_);
 		// else if (self.state == ad_SW_RUN) self.state = ad_SW_RUN2WALK;
 	}
-	else if (E(G->self)->state == G->MOVETYPE_BOUNCE_)
+	else if (E (G->self)->state == G->MOVETYPE_BOUNCE_)
 	{
 		game::self ().set (&qfields::state, G->IID_EMPATHY_SHIELDS_);
 		// else self.state = ad_SW_WALK;
@@ -770,7 +770,7 @@ void ad_sweeper_walk ()
 		game::self ().set (&qfields::state, G->AID_LAVA_NAILS_);
 		// ad_sweeper_frame();
 	}
-	qc::ad_sweeper_frame();
+	qc::ad_sweeper_frame ();
 	// };
 }
 
@@ -782,7 +782,7 @@ void ad_sweeper_run ()
 	// self.ad_walkframe = 0;
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// if (self.ad_attack_chance) {
-	if (E(G->self)->ad_attack_chance != 0.0f)
+	if (E (G->self)->ad_attack_chance != 0.0f)
 	{
 		// self.ad_attack_chance = ad_FALSE;
 		game::self ().set (&qfields::ad_attack_chance, 0.0f);
@@ -792,12 +792,12 @@ void ad_sweeper_run ()
 		game::self ().set (&qfields::ad_weaponstate, G->TRUE_);
 	}
 	// if (self.state == ad_SW_STAND) self.state = ad_SW_STAND2RUN;
-	if (E(G->self)->state == G->cVR_OffHand)
+	if (E (G->self)->state == G->cVR_OffHand)
 	{
 		game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
 		// else if (self.state == ad_SW_WALK) self.state = ad_SW_WALK2RUN;
 	}
-	else if (E(G->self)->state == G->AID_LAVA_NAILS_)
+	else if (E (G->self)->state == G->AID_LAVA_NAILS_)
 	{
 		game::self ().set (&qfields::state, G->AID_PLASMA_);
 		// else self.state = ad_SW_RUN;
@@ -807,7 +807,7 @@ void ad_sweeper_run ()
 		game::self ().set (&qfields::state, G->MOVETYPE_BOUNCE_);
 		// ad_sweeper_frame();
 	}
-	qc::ad_sweeper_frame();
+	qc::ad_sweeper_frame ();
 	// };
 }
 
@@ -821,10 +821,10 @@ void ad_sweeper_fire ()
 	// self.ad_pain_finished = time + 1;
 	game::self ().set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// if (self.ad_weaponstate) {
-	if (E(G->self)->ad_weaponstate != 0.0f)
+	if (E (G->self)->ad_weaponstate != 0.0f)
 	{
 		// if (self.spawnflags & ad_MON_SWEEPER_LASER) self.state = ad_SW_ATTACKLASER;
-		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			game::self ().set (&qfields::state, G->MGP_POISE_);
 			// else self.state = ad_SW_ATTACKMINE;
@@ -840,7 +840,7 @@ void ad_sweeper_fire ()
 		game::self ().set (&qfields::state, G->VR_GRAB_AMMO_POUCH_);
 		// ad_sweeper_frame();
 	}
-	qc::ad_sweeper_frame();
+	qc::ad_sweeper_frame ();
 	// };
 }
 
@@ -863,12 +863,12 @@ void ad_sweeper_fire_hazard (Ent self, float ad_offset)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "sweeper/hazard_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::sweeper_hazard_fire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::sweeper_hazard_fire_wav, 1.0f, G->TRUE_);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_meleeoffset);
 	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector(self->ad_meleeoffset);
+	ad_org = v0 + qc::ad_attack_vector (self->ad_meleeoffset);
 	// if (ad_skill < ad_SKILL_HARD) ad_haz_loop = 1;
 	if (G->ad_skill < G->VR_ATT_DAGGER_)
 	{
@@ -883,19 +883,20 @@ void ad_sweeper_fire_hazard (Ent self, float ad_offset)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_haz_loop > 0.0f)) break;
+		if (!(ad_haz_loop > 0.0f))
+			break;
 		// ad_haz_loop = ad_haz_loop - 1;
 		ad_haz_loop = ad_haz_loop - 1.0f;
 		// ad_torg = ad_SUB_orgEnemyTarget();
-		ad_torg = qc::ad_SUB_orgEnemyTarget(self);
+		ad_torg = qc::ad_SUB_orgEnemyTarget (self);
 		// ad_torg_x = ad_torg_x + (ad_crandom() * 64);
-		t3 = QI(qc::ad_crandom() * 64.0f);
-		ad_torg.x = ad_torg.x + QF(t3);
+		t3 = QI (qc::ad_crandom () * 64.0f);
+		ad_torg.x = ad_torg.x + QF (t3);
 		// ad_torg_y = ad_torg_y + (ad_crandom() * 64);
-		t3 = QI(qc::ad_crandom() * 64.0f);
-		ad_torg.y = ad_torg.y + QF(t3);
+		t3 = QI (qc::ad_crandom () * 64.0f);
+		ad_torg.y = ad_torg.y + QF (t3);
 		// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, ad_SPEED_SWEEPER);
-		ad_targetang = qc::ad_SUB_Elevation(self, G->IID_LAVA_NAILGUN_, self->origin, ad_torg, G->VR_TRAILER_CLEAN_RADIUS_);
+		ad_targetang = qc::ad_SUB_Elevation (self, G->IID_LAVA_NAILGUN_, self->origin, ad_torg, G->VR_TRAILER_CLEAN_RADIUS_);
 		// ad_ang = vectoangles(ad_torg - ad_org);
 		ad_ang = bi::vectoangles (ad_torg - ad_org);
 		// ad_ang_x = -ad_targetang; // Negative = upwards angle
@@ -903,13 +904,13 @@ void ad_sweeper_fire_hazard (Ent self, float ad_offset)
 		// makevectors (ad_ang);
 		bi::makevectors (ad_ang);
 		// ad_dir = ( (v_forward * (1 + random()*0.5)) + (v_right * (ad_offset*0.1)) ) * ad_SPEED_SWEEPER;
-		t3 = QI(qbi::random() * 0.5f);
-		v0 = G->v_forward * (1.0f + QF(t3));
+		t3 = QI (qbi::random () * 0.5f);
+		v0 = G->v_forward * (1.0f + QF (t3));
 		ad_dir = (v0 + (G->v_right * (ad_offset * 0.100000001f))) * G->VR_TRAILER_CLEAN_RADIUS_;
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
-		ad_avel = qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand);
+		ad_avel = qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand);
 		// ad_Launch_Hazard(ad_org, ad_dir, ad_avel, ad_CT_PROJ_SWEEPER2);
-		qc::ad_Launch_Hazard(self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_SWEEPER2);
+		qc::ad_Launch_Hazard (self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_SWEEPER2);
 	}
 	// }
 	// };
@@ -932,31 +933,31 @@ void ad_sweeper_fire_laser (Ent self, float ad_offset)
 		return;
 	}
 	// if ( !ad_visxray(ad_SUB_entEnemyTarget(), '0 0 0', '0 0 12', ad_FALSE) ) return;
-	F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget(self).bits ();
-	QSETV(OFS_PARM1, glm::vec3(0.0f, 0.0f, 0.0f));
-	QSETV(OFS_PARM2, glm::vec3(0.0f, 0.0f, 12.0f));
-	F(OFS_PARM3) = G->cVR_OffHand;
-	QCPP_CALL(594721, 4, qct::ad_visxray);
-	if (!QI(F(OFS_RETURN)))
+	F (OFS_PARM0) = qc::ad_SUB_entEnemyTarget (self).bits ();
+	QSETV (OFS_PARM1, glm::vec3 (0.0f, 0.0f, 0.0f));
+	QSETV (OFS_PARM2, glm::vec3 (0.0f, 0.0f, 12.0f));
+	F (OFS_PARM3) = G->cVR_OffHand;
+	QCPP_CALL (594721, 4, qct::ad_visxray);
+	if (!QI (F (OFS_RETURN)))
 	{
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + (v_right * ad_offset);
 	ad_org = self->origin + (G->v_right * ad_offset);
 	// ad_dir = ad_SUB_orgEnemyTarget() + '0 0 12';
-	ad_dir = qc::ad_SUB_orgEnemyTarget(self) + glm::vec3(0.0f, 0.0f, 12.0f);
+	ad_dir = qc::ad_SUB_orgEnemyTarget (self) + glm::vec3 (0.0f, 0.0f, 12.0f);
 	// ad_vec = normalize(ad_dir - ad_org);
-	ad_vec = qbi::normalize(ad_dir - ad_org);
+	ad_vec = qbi::normalize (ad_dir - ad_org);
 	// self.ad_attack_speed = ad_SPEED_SWEEPERPROJ + (ad_skill * ad_SPEED_SWEEPERPROJSKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_SPEED_ARMYROCKPROJ + (G->ad_skill * G->VR_PROP_BREAK_HEALTH_));
 	// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_LASER, self.ad_attack_speed);
-	qc::ad_launch_projectile(self, ad_org, ad_vec, G->ad_CT_PROJ_LASER, self->ad_attack_speed);
+	qc::ad_launch_projectile (self, ad_org, ad_vec, G->ad_CT_PROJ_LASER, self->ad_attack_speed);
 	// };
 }
 
@@ -981,36 +982,36 @@ void ad_sweeper_fire_mine (Ent self)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "sweeper/mine_launch.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::sweeper_mine_launch_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::sweeper_mine_launch_wav, 1.0f, G->TRUE_);
 	// self.ad_attack_speed = ad_SPEED_SWEEPERPROJ + (ad_skill * ad_SPEED_SWEEPERPROJSKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_SPEED_ARMYROCKPROJ + (G->ad_skill * G->VR_PROP_BREAK_HEALTH_));
 	// ad_ai_trackenemy();
-	qc::ad_ai_trackenemy(self);
+	qc::ad_ai_trackenemy (self);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
+	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// traceline(self.origin, self.origin-'0 0 1024', ad_TRUE, self);
-	bi::traceline (self->origin, self->origin - glm::vec3(0.0f, 0.0f, 1024.0f), G->TRUE_, self);
+	bi::traceline (self->origin, self->origin - glm::vec3 (0.0f, 0.0f, 1024.0f), G->TRUE_, self);
 	// ad_veclen = vlen(self.origin - trace_endpos);
-	ad_veclen = qbi::vlen(self->origin - G->trace_endpos);
+	ad_veclen = qbi::vlen (self->origin - G->trace_endpos);
 	// if (ad_veclen > 100) ad_veclen = 100;
 	if (ad_veclen > 100.0f)
 	{
 		ad_veclen = 100.0f;
 	}
 	// ad_vecdown = (ad_veclen*0.004) + (random() * (ad_veclen*0.005));
-	t0 = QI(ad_veclen * 0.00400000019f);
-	ad_vecdown = QF(t0) + (qbi::random() * (ad_veclen * 0.00499999989f));
+	t0 = QI (ad_veclen * 0.00400000019f);
+	ad_vecdown = QF (t0) + (qbi::random () * (ad_veclen * 0.00499999989f));
 	// ad_dir = normalize(self.ad_attack_track - ad_org) + (-v_up * ad_vecdown);
-	ad_dir = qbi::normalize(self->ad_attack_track - ad_org) + ((glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up) * ad_vecdown);
+	ad_dir = qbi::normalize (self->ad_attack_track - ad_org) + ((glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_up) * ad_vecdown);
 	// ad_Launch_Missile (ad_org, ad_dir, '400 0 0', ad_CT_PROJ_SWEEP1, self.ad_attack_speed);
-	qc::ad_Launch_Missile(self, ad_org, ad_dir, glm::vec3(400.0f, 0.0f, 0.0f), G->ad_CT_PROJ_SWEEP1, self->ad_attack_speed);
+	qc::ad_Launch_Missile (self, ad_org, ad_dir, glm::vec3 (400.0f, 0.0f, 0.0f), G->ad_CT_PROJ_SWEEP1, self->ad_attack_speed);
 	// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.origin+'0 0 -24', "");
-	qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, self->origin + glm::vec3(0.0f, 0.0f, -24.0f), qstr::empty);
+	qc::ad_SpawnExplosion (G->IID_EARTHQUAKE_, self->origin + glm::vec3 (0.0f, 0.0f, -24.0f), qstr::empty);
 	// ad_SpawnProjectileSmoke(self.origin, 50, -25, -25);
-	qc::ad_SpawnProjectileSmoke(self->origin, 50.0f, -25.0f, -25.0f);
+	qc::ad_SpawnProjectileSmoke (self->origin, 50.0f, -25.0f, -25.0f);
 	// };
 }
 
@@ -1021,37 +1022,37 @@ void ad_sweeper_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	const FnFrame frame (fnum::ad_sweeper_pain);
 	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(self, ad_attacker, ad_damage);
+	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-	t0 = qbi::random() < 0.5f;
-	if (QI(t0))
+	t0 = qbi::random () < 0.5f;
+	if (QI (t0))
 	{
-		qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 		// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 	}
-	t0 = qbi::random() * 10.0f;
-	qc::ad_particle_dust(self, self->origin, 10.0f + t0, 16.0f, G->TRUE_);
+	t0 = qbi::random () * 10.0f;
+	qc::ad_particle_dust (self, self->origin, 10.0f + t0, 16.0f, G->TRUE_);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
-	qc::ad_SpawnProjectileSmoke(self->origin, 150.0f, 50.0f, 150.0f);
+	qc::ad_SpawnProjectileSmoke (self->origin, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
-	qc::ad_SpawnProjectileSmoke(self->origin, 150.0f, 50.0f, 150.0f);
+	qc::ad_SpawnProjectileSmoke (self->origin, 150.0f, 50.0f, 150.0f);
 	// self.pos2 = self.origin - ad_attacker.origin;
-	self.set (&qfields::pos2, self->origin - E(ad_attacker)->origin);
+	self.set (&qfields::pos2, self->origin - E (ad_attacker)->origin);
 	// self.pos1 = vectoangles(self.pos2);
 	self.set (&qfields::pos1, bi::vectoangles (self->pos2));
 	// self.pos1_y = 0;
-	QSETF(self, fld::pos1_y, 594872, 0.0f);
+	QSETF (self, fld::pos1_y, 594872, 0.0f);
 	// self.state = ad_SW_PAIN;
 	self.set (&qfields::state, G->IID_LAVA_NAILGUN_);
 	// self.ad_walkframe = 0;
 	self.set (&qfields::ad_walkframe, 0.0f);
 	// self.velocity = '0 0 0';
-	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// };
 }
 
@@ -1062,22 +1063,24 @@ void ad_sweeper_die ()
 	const FnFrame frame (fnum::ad_sweeper_die);
 	float t0;
 	// ad_monster_death_precheck();
-	qc::ad_monster_death_precheck();
+	qc::ad_monster_death_precheck ();
 	// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
-	t0 = qbi::random() * 10.0f;
-	qc::ad_particle_dust(game::self (), E(G->self)->origin, 10.0f + t0, 16.0f, G->TRUE_);
+	t0 = qbi::random () * 10.0f;
+	qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + t0, 16.0f, G->TRUE_);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
-	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 150.0f, 50.0f, 150.0f);
+	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
-	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 150.0f, 50.0f, 150.0f);
+	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound);
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, Str (QI(E(G->self)->ad_death_sound.bits ())));
+	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
+	                       E (G->self)->origin,
+	                       Str (QI (E (G->self)->ad_death_sound.bits ())));
 	// ad_entity_hide (self);
-	qc::ad_entity_hide(G->self);
+	qc::ad_entity_hide (G->self);
 	// self.state = ad_SW_DEATH;
 	game::self ().set (&qfields::state, G->IID_LAVA_SUPER_NAILGUN_);
 	// ad_sweeper_remove_attachment();
-	qc::ad_sweeper_remove_attachment(game::self ());
+	qc::ad_sweeper_remove_attachment (game::self ());
 	// self.max_health = ad_MON_GIBFOUNTAIN;
 	game::self ().set (&qfields::max_health, G->CONTENT_WATER_);
 	// self.health = -100;
@@ -1085,19 +1088,19 @@ void ad_sweeper_die ()
 	// self.ad_gibtype = ad_GIBTYPE_METAL;
 	game::self ().set (&qfields::ad_gibtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_ThrowGib(11, 1);      // middle piece with light
-	qc::ad_ThrowGib(game::self (), 11.0f, 1.0f);
+	qc::ad_ThrowGib (game::self (), 11.0f, 1.0f);
 	// ad_ThrowGib(12, 1 + rint(random()*2));  // top rotating part with spikes
-	t0 = 1.0f + qbi::rint(qbi::random() * 2.0f);
-	qc::ad_ThrowGib(game::self (), 12.0f, t0);
+	t0 = 1.0f + qbi::rint (qbi::random () * 2.0f);
+	qc::ad_ThrowGib (game::self (), 12.0f, t0);
 	// ad_ThrowGib(13, 2 + rint(random()*2));  // bottom rotating part
-	t0 = 2.0f + qbi::rint(qbi::random() * 2.0f);
-	qc::ad_ThrowGib(game::self (), 13.0f, t0);
+	t0 = 2.0f + qbi::rint (qbi::random () * 2.0f);
+	qc::ad_ThrowGib (game::self (), 13.0f, t0);
 	// ad_ThrowGib(14, 1 + rint(random()*2));  // spike from top
-	t0 = 1.0f + qbi::rint(qbi::random() * 2.0f);
-	qc::ad_ThrowGib(game::self (), 14.0f, t0);
+	t0 = 1.0f + qbi::rint (qbi::random () * 2.0f);
+	qc::ad_ThrowGib (game::self (), 14.0f, t0);
 	// ad_ThrowGib(15, 2 + rint(random()*3));  // Generic metal
-	t0 = 2.0f + qbi::rint(qbi::random() * 3.0f);
-	qc::ad_ThrowGib(game::self (), 15.0f, t0);
+	t0 = 2.0f + qbi::rint (qbi::random () * 3.0f);
+	qc::ad_ThrowGib (game::self (), 15.0f, t0);
 	// };
 }
 
@@ -1164,20 +1167,20 @@ void ad_sweeper_shield ()
 	// self.ad_spr_frame = ad_PARTICLE_BURST_BLUE;
 	game::self ().set (&qfields::ad_spr_frame, G->FL_CLIENT_);
 	// self.ad_part_vol = '12 12 24';  // Bounding box volume
-	game::self ().set (&qfields::ad_part_vol, glm::vec3(12.0f, 12.0f, 24.0f));
+	game::self ().set (&qfields::ad_part_vol, glm::vec3 (12.0f, 12.0f, 24.0f));
 	// self.ad_part_limit = 50;   // Medium amount of particles
 	game::self ().set (&qfields::ad_part_limit, 50.0f);
 	// self.ad_part_life = 4;    // Longer lifetime
 	game::self ().set (&qfields::ad_part_life, 4.0f);
 	// self.ad_part_ofs = '0 0 0';  // Move up from monster origin
-	game::self ().set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.ad_part_vel = '0 0 4';  // Move up from monster origin
-	game::self ().set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 4.0f));
+	game::self ().set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 4.0f));
 	// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
-	I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, G->VR_ATT_DAGGER_).ofs ();
-	game::self ().set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
+	I (OFS_RETURN) = qc::ad_spawn_pemitter (G->self, G->self, E (G->self)->ad_part_active, G->VR_ATT_DAGGER_).ofs ();
+	game::self ().set (&qfields::ad_part_emitter, Ent (I (OFS_RETURN)));
 	// ad_sweeper_stand();
-	qc::ad_sweeper_stand();
+	qc::ad_sweeper_stand ();
 	// };
 }
 
@@ -1196,21 +1199,21 @@ void ad_sweeper_wakeup ()
 	// self.use = ad_SUB_Null;    // no re-trigger
 	self.set (&qfields::use, G->ad_SUB_Null);
 	// ad_sweeper_finish_attachment();  // Remove shield + spawnflag
-	qc::ad_sweeper_finish_attachment(self);
+	qc::ad_sweeper_finish_attachment (self);
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_SWEEPER_SHIELD);
 	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	self.set (&qfields::spawnflags, t0);
 	// sound (self, ad_CHAN_WEAPON, "ambience/power_off.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, qstr::ambience_power_off_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, qstr::ambience_power_off_wav, 1.0f, G->TRUE_);
 	// if (self.ad_part_emitter) ad_misc_particle_off(self.ad_part_emitter);
 	if (self->ad_part_emitter)
 	{
-		qc::ad_misc_particle_off(self, self->ad_part_emitter);
+		qc::ad_misc_particle_off (self, self->ad_part_emitter);
 	}
 	// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, self);
-	if (QI(QCPP_SNE(self->ad_target2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
 	{
-		qc::ad_trigger_strs(self->ad_target2, G->self);
+		qc::ad_trigger_strs (self->ad_target2, G->self);
 	}
 	// self.ad_target2 = "";
 	self.set (&qfields::ad_target2, qstr::empty);
@@ -1227,9 +1230,9 @@ void ad_sweeper_wakeup ()
 	// self.ad_th_die = ad_sweeper_die;
 	self.set (&qfields::ad_th_die, G->ad_sweeper_die);
 	// ad_sweeper_shieldoff();   // Ammo resist + reflection
-	qc::ad_sweeper_shieldoff(self);
+	qc::ad_sweeper_shieldoff (self);
 	// ad_monster_targets();    // Check for targets
-	qc::ad_monster_targets(self);
+	qc::ad_monster_targets (self);
 	// };
 }
 
@@ -1241,8 +1244,8 @@ void ad_monster_sweeper ()
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -1375,15 +1378,15 @@ void ad_monster_sweeper ()
 	// self.ad_no_liquiddmg = ad_TRUE;   // Immune to slime/lava
 	self.set (&qfields::ad_no_liquiddmg, G->TRUE_);
 	// self.ad_meleeoffset = '0 0 16';  // Top of body
-	self.set (&qfields::ad_meleeoffset, glm::vec3(0.0f, 0.0f, 16.0f));
+	self.set (&qfields::ad_meleeoffset, glm::vec3 (0.0f, 0.0f, 16.0f));
 	// self.ad_attack_offset = '0 0 -16';  // Bottom of body
-	self.set (&qfields::ad_attack_offset, glm::vec3(0.0f, 0.0f, -16.0f));
+	self.set (&qfields::ad_attack_offset, glm::vec3 (0.0f, 0.0f, -16.0f));
 	// self.yaw_speed = 45;    // Super fast turning
 	self.set (&qfields::yaw_speed, 45.0f);
 	// if (self.ad_velocityfriction <= 0) self.ad_velocityfriction = 0.8 + (random() * 0.1);
 	if (self->ad_velocityfriction <= 0.0f)
 	{
-		t0 = qbi::random() * 0.100000001f;
+		t0 = qbi::random () * 0.100000001f;
 		self.set (&qfields::ad_velocityfriction, 0.800000012f + t0);
 	}
 	// self.ad_sight_nofront = ad_TRUE;   // Has no front facing
@@ -1396,7 +1399,7 @@ void ad_monster_sweeper ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// ad_sweeper_shieldon();    // Ammo resist + reflection
-		qc::ad_sweeper_shieldon(self);
+		qc::ad_sweeper_shieldon (self);
 		// self.ad_th_stand = ad_sweeper_shield; // Setup Shield
 		self.set (&qfields::ad_th_stand, G->ad_sweeper_shield);
 		// self.ad_think1 = ad_sweeper_wakeup; // Wakeup function when triggered
@@ -1406,7 +1409,7 @@ void ad_monster_sweeper ()
 	}
 	else
 	{
-		qc::ad_sweeper_shieldoff(self);
+		qc::ad_sweeper_shieldoff (self);
 		// self.ad_th_stand = ad_sweeper_stand;
 		self.set (&qfields::ad_th_stand, G->ad_sweeper_stand);
 		// self.ad_th_walk = ad_sweeper_walk;
@@ -1429,7 +1432,7 @@ void ad_monster_sweeper ()
 	// self.ad_classmove = ad_MON_MOVEFLY;
 	self.set (&qfields::ad_classmove, G->VR_ATT_DAGGER_);
 	// ad_monster_start();
-	qc::ad_monster_start();
+	qc::ad_monster_start ();
 	// };
 }
 } // namespace qc
@@ -1439,122 +1442,122 @@ namespace qct
 {
 void ad_sweeper_create_attachment ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_create_attachment (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_finish_attachment ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_finish_attachment (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_remove_attachment ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_remove_attachment (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_setup_attachment ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_setup_attachment (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_update_attachment ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_update_attachment (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_stand ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_stand ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_walk ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_walk ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_run ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_run ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_fire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_fire ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_fire_hazard ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_sweeper_fire_hazard (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_sweeper_fire_hazard (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_sweeper_fire_laser ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_sweeper_fire_laser (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_sweeper_fire_laser (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_sweeper_fire_mine ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_fire_mine (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_sweeper_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_sweeper_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 void ad_sweeper_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_die ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_shieldon ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_shieldon (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_shieldoff ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_shieldoff (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_shield ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_shield ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_sweeper_wakeup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_sweeper_wakeup ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_monster_sweeper ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_monster_sweeper ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

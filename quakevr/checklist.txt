@@ -26,6 +26,7 @@ VR: Lie down and crawl forward, looking down at your body: the legs draw up in t
 Flat-screen: climb a rope, a pole and a chain in vrropes looking up: the hands change one over the other at a readable pace (Rope Climb: Speed and Hand Gap in Tunables), the wrists not bent sharply; say whether 64 u/s reads better than 100. {tags:flatscreen} {test:vr_rope_flat_test}
 Flat-screen: turn on Debug > Reports > Show Front Kick Spot and walk up to a grunt: a ball shows where the kick key would land (green on the grunt, red out of reach, yellow on a wall, cyan on a downed body when looking straight down), and kicking lands where it showed {tags:flatscreen,enemies} {test:flatkick_spot}
 Flat-screen or VR: crouch and leg-sweep the training dummy in vrtesthall: it is knocked down like a grunt (its board shows the hit) and gets back up into its pose; with Advanced Settings > Gore > Dummy Stays Put on it stays standing, shows "swept" and flinches {tags:flatscreen,vr,enemies} {test:flat_legsweep_dummy}
+Flat-screen: front kick: with Debug > Reports > Show Front Kick Spot on, the white aim cross only shows on an enemy the kick can reach (step back past about 1.5 m: it goes away), the ball lands mid torso (chest/stomach, not the belt) on grunts, enforcers, ogres and dogs, and the hit lands under the drawn kicking foot {tags:flatscreen,enemies} {test:flatkick_spot}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

@@ -83,7 +83,7 @@ float VR_Mat_Is (float m, float xBit)
 	const FnFrame frame (fnum::VR_Mat_Is);
 	float t0;
 	// float(float m, float xBit) VR_Mat_Is = { return (VR_Mat_Row(m) & xBit) != 0; };
-	t0 = (float)((int)qc::VR_Mat_Row(m) & (int)xBit);
+	t0 = (float)((int)qc::VR_Mat_Row (m) & (int)xBit);
 	return t0 != 0.0f;
 }
 
@@ -92,7 +92,7 @@ float VR_Mat_Has (game::Ent e, float xBit)
 {
 	const FnFrame frame (fnum::VR_Mat_Has);
 	// float(entity e, float xBit) VR_Mat_Has = { return VR_Mat_Is(VR_MaterialOf(e), xBit); };
-	return qc::VR_Mat_Is(qc::VR_MaterialOf(e), xBit);
+	return qc::VR_Mat_Is (qc::VR_MaterialOf (e), xBit);
 }
 
 } // namespace qc
@@ -102,17 +102,17 @@ namespace qct
 {
 void VR_Mat_Row ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Mat_Row (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Mat_Row (F (OFS_PARM0));
 }
 void VR_Mat_Is ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Mat_Is (F(OFS_PARM0), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Mat_Is (F (OFS_PARM0), F (OFS_PARM1));
 }
 void VR_Mat_Has ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Mat_Has (game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Mat_Has (game::Ent (I (OFS_PARM0)), F (OFS_PARM1));
 }
 } // namespace qct

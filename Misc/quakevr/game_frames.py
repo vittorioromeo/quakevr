@@ -17,6 +17,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_src  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 GAME = os.path.join(ROOT, 'Quake', 'game')
 OUT = os.path.join(GAME, 'game_frames.cpp')
@@ -52,7 +55,8 @@ def members():
     body = text[text.index('struct qglobals'):]
     body = body[:body.index('\n};')]
     at = 0
-    for g in re.finditer(r'^\t(float|int|glm::vec3|game::Str|game::Ent|game::Fn) (\w+)((?:\[\d+\])*);(?: // (\d+))?', body, re.M):
+    for g in re.finditer(r'^[ \t]+(float|int|glm::vec3|game::Str|game::Ent|game::Fn)\s+(\w+)\s*((?:\[\s*\d+\s*\])*)\s*;(?:[ \t]*//[ \t]*(\d+))?',
+                         body, re.M):
         if g.group(4) is not None and int(g.group(4)) != at:
             raise SystemExit('game_globals.h: %s at %d, its comment says %s' % (g.group(2), at, g.group(4)))
         m[g.group(2)] = at
@@ -114,36 +118,39 @@ def derive():
         lines = text.split('\n')
         where = os.path.relpath(p, ROOT)
         gconst[where] = {}
-        k = text.find('namespace g\n{')
-        if k >= 0:  # the file's offsets of globals (namespace g: arrays, a global without a qglobals member)
-            for g in re.finditer(r'constexpr int (\w+) = (\d+);', text[k:text.find('} // namespace g', k)]):
+        # (the text read as tokens, whatever its spacing and line breaks: game_src.py, the files are clang-formatted)
+        k = game_src.ns_block(text, 'g')
+        if k:  # the file's offsets of globals (namespace g: arrays, a global without a qglobals member)
+            for g in re.finditer(r'constexpr\s+int\s+(\w+)\s*=\s*(\d+)\s*;', k):
                 gconst[where][g.group(1)] = int(g.group(2))
         qstr = qstrs[where] = {}
-        k = text.find('namespace qstr\n{')
-        if k >= 0:  # the file's named string immediates (game_strs.py: GAME_CPP_IDIOMS.md step 8)
-            for g in re.finditer(r'constexpr game::StrImm (\w+) \{(\d+)\};', text[k:text.find('} // namespace qstr', k)]):
+        k = game_src.ns_block(text, 'qstr')
+        if k:  # the file's named string immediates (game_strs.py: GAME_CPP_IDIOMS.md step 8)
+            for g in re.finditer(r'constexpr\s+game::StrImm\s+(\w+)\s*\{\s*(\d+)\s*\}\s*;', k):
                 qstr[g.group(1)] = int(g.group(2))
         fnum = {}
-        k = text.find('namespace fnum\n{')
-        if k >= 0:  # a rewritten file's function numbers (game_ent.h's FnFrame (fnum::x): GAME_CPP_IDIOMS.md)
-            for g in re.finditer(r'constexpr int (\w+) = (\d+);', text[k:text.find('} // namespace fnum', k)]):
+        k = game_src.ns_block(text, 'fnum')
+        if k:  # a rewritten file's function numbers (game_ent.h's FnFrame (fnum::x): GAME_CPP_IDIOMS.md)
+            for g in re.finditer(r'constexpr\s+int\s+(\w+)\s*=\s*(\d+)\s*;', k):
                 fnum[g.group(1)] = int(g.group(2))
         i = 0
         while i < len(lines):
-            if lines[i] != '{' or i == 0 or not re.match(r'^[A-Za-z].*\w \(.*\)$', lines[i - 1]):
+            # a function body: `{` alone at a line's start after its signature's `)` (a wrapped signature's last line)
+            if lines[i].rstrip() != '{' or i == 0 or not re.search(r'\)\s*(?:const\s*)?$', game_src.code_part(lines[i - 1])) \
+                    or lines[i - 1].lstrip().startswith('#'):
                 i += 1
                 continue
             j = i + 1
-            while j < len(lines) and lines[j] != '}':
+            while j < len(lines) and lines[j].rstrip() != '}':
                 j += 1
-            code = [l for l in lines[i + 1:j] if not l.lstrip().startswith('//')]
+            code = [game_src.tight(l) for l in game_src.logical_lines([l for l in lines[i + 1:j] if not l.lstrip().startswith('//')])]
             num = None
             for l in code[:40]:
-                g = re.search(r'QCPP_ENTERF\((\d+)\)|QCCpp_EnterFn \(vm, (\d+)\)', l)
+                g = re.search(r'QCPP_ENTERF\((\d+)\)|QCCpp_EnterFn\(vm,(\d+)\)', l)
                 if g:
                     num = int(g.group(1) or g.group(2))
                     break
-                g = re.search(r'FnFrame frame \(fnum::(\w+)\);', l)
+                g = re.search(r'FnFrame frame\(fnum::(\w+)\);', l)
                 if g and g.group(1) in fnum:
                     num = fnum[g.group(1)]
                     break
@@ -154,12 +161,12 @@ def derive():
     for num, code, where in bodies:
         for l in code:
             s = l.strip()
-            if not s or s.startswith('QCPP_ENTERF(') or s.startswith('QCCpp_EnterFn') or s == 'QCPP_VM ();' or re.match(
-                    r'^const (?:game::)?(?:FnFrame frame \(fnum::\w+\)|Ent self = game::self \(\));$', s) or re.match(
-                    r'^(?:\[\[maybe_unused\]\] )?[\w:]+ \w+(?: = [FIV]\(\d+\))?(?:, \w+(?: = [FIV]\(\d+\))?)*;(?: //.*)?$', s) or re.match(
-                    r'^(?:\[\[maybe_unused\]\] )?(?:float|int|glm::vec3) ret[FIV] = (?:F|I|QV)\(OFS_RETURN\);$', s):  # (game_rettemp.py)
+            if not s or s.startswith('QCPP_ENTERF(') or s.startswith('QCCpp_EnterFn') or s == 'QCPP_VM();' or re.match(
+                    r'^const (?:game::)?(?:FnFrame frame\(fnum::\w+\)|Ent self=game::self\(\));$', s) or re.match(
+                    r'^(?:\[\[maybe_unused\]\])?[\w:]+ \w+(?:=[FIV]\(\d+\))?(?:,\w+(?:=[FIV]\(\d+\))?)*;(?://.*)?$', s) or re.match(
+                    r'^(?:\[\[maybe_unused\]\])?(?:float|int|glm::vec3) ret[FIV]=(?:F|I|QV)\(OFS_RETURN\);$', s):  # (game_rettemp.py)
                 continue
-            g = re.match(r'(?:QCPP_STATE\(|(?:self|game::self \(\))\.state \()([-\d.e]+)f?, G->(\w+)\);$', s)
+            g = re.match(r'(?:QCPP_STATE\(|(?:self|game::self\(\))\.state\()([-\d.e]+)f?,G->(\w+)\);$', s)
             if g:
                 f = float(g.group(1))
                 if 0 <= f < 65536 and float(int(f)) == f:
@@ -169,14 +176,14 @@ def derive():
     for num, code, where in sorted(bodies, key=lambda b: b[0]):
         models, refs = [], []
         for l in code:
-            imms = [int(g.group(1)) for g in re.finditer(r'QSTRS?\((\d+), ', l)]  # (QSTRS: a bi:: call's Str argument)
+            imms = [int(g.group(1)) for g in re.finditer(r'QSTRS?\((\d+),', l)]  # (QSTRS: a bi:: call's Str argument)
             imms += [qstrs[where][g.group(1)] for g in re.finditer(r'\bqstr::(\w+)', l) if g.group(1) in qstrs[where]]
             for o in imms:
                 s = strs.get(o, '')
                 if 5 <= len(s) < 64 and s.lower().endswith('.mdl') and s.lower() not in models:
                     models.append(s.lower())
             named = [mem.get(g.group(1)) for g in re.finditer(r'G->(\w+)', l)]
-            named += [gconst[where][g.group(1)] + int(g.group(2) or 0) for g in re.finditer(r'\bg::(\w+)(?: \+ (\d+))?', l)
+            named += [gconst[where][g.group(1)] + int(g.group(2) or 0) for g in re.finditer(r'\bg::(\w+)(?:\+(\d+))?', l)
                       if g.group(1) in gconst[where]]
             for o in named:
                 if o is not None and o not in alldefs and o in strs:

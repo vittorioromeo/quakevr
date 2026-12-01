@@ -114,6 +114,7 @@ glm::vec3 toRc(const glm::vec3& q)
 
 glm::vec3 fromRc(const float* r)
 {
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): r is a Recast vec3 (3 floats)
     return {r[0], -r[2], r[1]};
 }
 
@@ -211,7 +212,7 @@ struct Settings
 constexpr int maxObstacleVerts = 16;
 struct Obstacle
 {
-    float     xy[maxObstacleVerts * 2];
+    float     xy[maxObstacleVerts * 2]{};
     int       count = 0;
     float     zlo = 0.f, zhi = 0.f;
     glm::vec2 lo{0.f}, hi{0.f}; // its outline's bounds
@@ -4036,6 +4037,7 @@ int stepMeets(edict_t* e, float yaw)
     const glm::vec3 at = geom::vec(e->v.origin);
     const glm::vec3 to = at + glm::vec3{glm::cos(r), glm::sin(r), 0.f} * 16.f;
     vec3_t          s, t;
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): at is a vec3 (3 floats)
     VectorCopy(&at.x, s);
     VectorCopy(&to.x, t);
     const trace_t tr = SV_Move(s, e->v.mins, e->v.maxs, t, MOVE_NORMAL, e);
@@ -4839,6 +4841,7 @@ float slideYaw(edict_t* ent, float yaw)
     const glm::vec3 start = geom::vec(ent->v.origin) + glm::vec3{0.f, 0.f, za::max(vr_nav_climb.value, 0.f)};
     const glm::vec3 end   = start + dir * 16.f;
     vec3_t          s, t;
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): start is a vec3 (3 floats)
     VectorCopy(&start.x, s);
     VectorCopy(&end.x, t);
     const trace_t tr = SV_Move(s, ent->v.mins, ent->v.maxs, t, MOVE_NOMONSTERS, ent);
@@ -5737,6 +5740,7 @@ void placePastGate(edict_t* p, const NavClass& c, const Gate& gate, const float*
         const glm::vec3 q = fromRc(near);
         vec3_t          o;
         const glm::vec3 org = q + glm::vec3{0.f, 0.f, 1.f - p->v.mins[2]};
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): org is a vec3 (3 floats)
         VectorCopy(&org.x, o);
         const trace_t fit = SV_Move(o, p->v.mins, p->v.maxs, o, MOVE_NOMONSTERS, p);
         bool          ok  = flatDist(q, end + fwd * d) < 24.f && !fit.startsolid && !fit.allsolid;
@@ -5833,6 +5837,7 @@ bool teleTrialStart()
         const glm::vec3 q = fromRc(near);
         org               = q + glm::vec3{0.f, 0.f, 1.f - e->v.mins[2]};
         vec3_t o, eye, to;
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): org is a vec3 (3 floats)
         VectorCopy(&org.x, o);
         const trace_t   fit  = SV_Move(o, e->v.mins, e->v.maxs, o, MOVE_NOMONSTERS, e);
         const glm::vec3 from = q + glm::vec3{0.f, 0.f, 24.f}, at = entry + glm::vec3{0.f, 0.f, 24.f};

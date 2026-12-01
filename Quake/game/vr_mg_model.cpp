@@ -38,8 +38,8 @@ constexpr game::StrImm misc_model_with_invalid_frame_range {55456}; // "misc_mod
 constexpr game::StrImm misc_model_with_no_model_specified {55455}; // "misc_model with no model specified"
 constexpr game::StrImm misc_model_with_no_targetname {55457}; // "misc_model with no targetname"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -80,7 +80,7 @@ void MG_misc_model_use_loop (Ent self)
 		// self.think = MG_misc_model_think_loop;
 		self.set (&qfields::think, G->MG_misc_model_think_loop);
 		// MG_misc_model_think_loop();
-		qc::MG_misc_model_think_loop(self);
+		qc::MG_misc_model_think_loop (self);
 		// }
 		return;
 	}
@@ -126,70 +126,74 @@ void MG_misc_model_use_once (Ent self)
 // vr_mg_model.qc:74
 void misc_model (Ent self)
 {
-	QCPP_ENTERF(1770);
+	QCPP_ENTERF (1770);
 	float t0, t1;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard(self);
-	if (!QI(t0))
+	t0 = qc::MG_WorldGuard (self);
+	if (!QI (t0))
 	{
-		QCPP_LEAVE(); return;
+		QCPP_LEAVE ();
+		return;
 	}
 	// if(self.model == "") { objerror("misc_model with no model specified"); }
-	if (QCPP_SEQ(E(self)->model, qstr::empty))
+	if (QCPP_SEQ (E (self)->model, qstr::empty))
 	{
 		bi::objerror (qstr::misc_model_with_no_model_specified);
 	}
 	// precache_model(self.model);
-	bi::precache_model (E(self)->model);
+	bi::precache_model (E (self)->model);
 	// setmodel(self, self.model);
-	bi::setmodel (self, E(self)->model);
+	bi::setmodel (self, E (self)->model);
 	// setorigin(self, self.origin);
-	bi::setorigin (self, E(self)->origin);
+	bi::setorigin (self, E (self)->origin);
 	// self.solid = SOLID_NOT;
-	QSETF(self, fld::solid, 149869, 0.0f);
+	QSETF (self, fld::solid, 149869, 0.0f);
 	// if(self.spawnflags == 0)
-	if (E(self)->spawnflags == 0.0f)
+	if (E (self)->spawnflags == 0.0f)
 	{
 		// makestatic(self);
 		bi::makestatic (self);
 		// return;
-		QCPP_LEAVE(); return;
+		QCPP_LEAVE ();
+		return;
 	}
 	// if(self.cnt < self.frame) { objerror("misc_model with invalid frame range (cnt < frame)"); }
-	if (E(self)->cnt < E(self)->frame)
+	if (E (self)->cnt < E (self)->frame)
 	{
 		bi::objerror (qstr::misc_model_with_invalid_frame_range);
 	}
 	// if(self.targetname == "") { objerror("misc_model with no targetname"); }
-	if (QCPP_SEQ(E(self)->targetname, qstr::empty))
+	if (QCPP_SEQ (E (self)->targetname, qstr::empty))
 	{
 		bi::objerror (qstr::misc_model_with_no_targetname);
 	}
 	// self.count = self.frame;
-	QSETF(self, fld::count, 149889, E(self)->frame);
+	QSETF (self, fld::count, 149889, E (self)->frame);
 	// if(self.spawnflags & MISC_MODEL_ANIMATED_ONCE)
-	if ((float)((int)E(self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.use = MG_misc_model_use_once;
-		QSETI(self, fld::use, 149895, G->MG_misc_model_use_once);
+		QSETI (self, fld::use, 149895, G->MG_misc_model_use_once);
 		// }
-		QCPP_LEAVE(); return;
+		QCPP_LEAVE ();
+		return;
 	}
 	// else if(self.spawnflags & (MISC_MODEL_ANIMATED | MISC_MODEL_ANIMATED_START_OFF))
-	if ((float)((int)E(self)->spawnflags & (int)5.0f) != 0.0f)
+	if ((float)((int)E (self)->spawnflags & (int)5.0f) != 0.0f)
 	{
 		// self.use = MG_misc_model_use_loop;
-		QSETI(self, fld::use, 149902, G->MG_misc_model_use_loop);
+		QSETI (self, fld::use, 149902, G->MG_misc_model_use_loop);
 		// self.spawnflags ^= MISC_MODEL_ANIMATED_START_OFF;
-		t0 = E(self)->spawnflags;
+		t0 = E (self)->spawnflags;
 		t1 = (float)((int)t0 & (int)-5.0f);
 		t0 = (float)((int)t1 | (int)(float)((int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ & (int)(-1.0f - t0)));
-		QSETF(self, fld::spawnflags, 149909, t0);
+		QSETF (self, fld::spawnflags, 149909, t0);
 		// MG_misc_model_use_loop();
-		qc::MG_misc_model_use_loop(self);
+		qc::MG_misc_model_use_loop (self);
 	}
 	// }
-	QCPP_LEAVE(); return;
+	QCPP_LEAVE ();
+	return;
 }
 } // namespace qc
 
@@ -198,32 +202,32 @@ namespace qct
 {
 void MG_misc_model_think_loop ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_misc_model_think_loop (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_misc_model_use_loop ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_misc_model_use_loop (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_misc_model_think_once ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_misc_model_think_once (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_misc_model_use_once ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_misc_model_use_once (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void misc_model ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::misc_model (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

@@ -59,8 +59,8 @@ constexpr int numBits = 24; // a flag field's bits indexed (findflags() asking f
 
 struct WatchedFloat
 {
-    const char* name;
-    int         mask; // the bits indexed: those only QuakeC writes
+    const char* name{};
+    int         mask{}; // the bits indexed: those only QuakeC writes
     // Indexed as one bit, "not 0" (the engine's own loops: nextNonzero), instead of its bits; findflags() on it walks.
     bool nonzero{false};
     // A string field (nonzero only): "not 0" is its string_t's (an int: read as a float, a small one is a denormal that

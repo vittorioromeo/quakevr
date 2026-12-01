@@ -47,8 +47,8 @@ constexpr double pumpBudget  = 0.008; // seconds of submits a frame (one program
 
 struct LoadState
 {
-    unsigned char pixels[imageWidth * imageHeight * 4]; // RGBA, bottom row first (GL's)
-    GLuint        windowTexture = 0, windowFbo = 0;     // the window's copy (a blit)
+    unsigned char pixels[imageWidth * imageHeight * 4]{}; // RGBA, bottom row first (GL's)
+    GLuint        windowTexture = 0, windowFbo = 0;       // the window's copy (a blit)
     GLuint   backdropTexture = 0, backdropFbo = 0; // the window's last frame before the panel, dimmed (flatloadbar2)
     int      backdropW = 0, backdropH = 0;         // its size (0: none, black)
     unsigned backdropFrame  = 0;                   // the frame it was taken from (VID_LoadingLastFrame; 0: none)

@@ -50,9 +50,9 @@ struct Snapshot
 struct History
 {
     const void* owner{nullptr};
-    Snapshot    undo[undoDepth];
+    Snapshot    undo[undoDepth]{};
     int         undoCount{0};
-    Snapshot    redo[undoDepth];
+    Snapshot    redo[undoDepth]{};
     int         redoCount{0};
     EditKind    lastKind{EditKind::Other};
     int         lastCaret{-1};
@@ -777,6 +777,7 @@ void draw(const textedit_t& te, Box& box, float x, float y, float size, float wi
     TextEdit_DrawSelection(&te, first, visible, x, y - size * 0.125f, size, size * 1.25f, 0.6f);
     for (int i = first; i < len && i < first + visible; i++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): first is 0..len (caret >= 0)
         Draw_CharacterEx(x + size * static_cast<float>(i - first), y, size, size, static_cast<unsigned char>(te.text[i]));
     }
     if (caret && static_cast<int>((realtime - key_blinktime) * 2.0) % 2 == 0)

@@ -118,8 +118,8 @@ constexpr game::StrImm wetsuit {62110}; // "Wetsuit"
 constexpr game::StrImm you_got_the {53930}; // "You got the "
 constexpr game::StrImm you_got_the_horn_of_conjuring {62111}; // "You got the Horn of Conjuring\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -132,13 +132,13 @@ void HIP_powerup_touch (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::HIP_powerup_touch);
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
 	}
 	// if(other.health <= 0)
-	if (E(G->other)->health <= 0.0f)
+	if (E (G->other)->health <= 0.0f)
 	{
 		// return;
 		return;
@@ -146,11 +146,11 @@ void HIP_powerup_touch (Ent self)
 	// item_taken = TRUE; // (itemTouch fires its targets: Hipnotic's own call here fired them a second time)
 	G->item_taken = G->TRUE_;
 	// sprint(other, "You got the ");
-	qc::sprint(G->other, qstr::you_got_the);
+	qc::sprint (G->other, qstr::you_got_the);
 	// sprint(other, self.netname);
-	qc::sprint(G->other, self->netname);
+	qc::sprint (G->other, self->netname);
 	// sprint(other,"\n");
-	qc::sprint(G->other, qstr::nl);
+	qc::sprint (G->other, qstr::nl);
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -162,17 +162,17 @@ void HIP_powerup_touch (Ent self)
 		self.set (&qfields::think, G->SUB_regen);
 	}
 	// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->other, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (G->other, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// VR_ItemUtil_EntAddItem(other, self.vr_itemId);
-	qc::VR_ItemUtil_EntAddItem(G->other, self->vr_itemId);
+	qc::VR_ItemUtil_EntAddItem (G->other, self->vr_itemId);
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
 	// if(self.classname == "item_artifact_wetsuit")
-	if (QCPP_SEQ(self->classname, qstr::item_artifact_wetsuit))
+	if (QCPP_SEQ (self->classname, qstr::item_artifact_wetsuit))
 	{
 		// other.wetsuit_time = 1;
 		G->other.set (&qfields::wetsuit_time, 1.0f);
@@ -180,7 +180,7 @@ void HIP_powerup_touch (Ent self)
 		G->other.set (&qfields::wetsuit_finished, G->time + 30.0f);
 	}
 	// if(self.classname == "item_artifact_empathy_shields")
-	if (QCPP_SEQ(self->classname, qstr::item_artifact_empathy_shields))
+	if (QCPP_SEQ (self->classname, qstr::item_artifact_empathy_shields))
 	{
 		// other.empathy_time = 1;
 		G->other.set (&qfields::empathy_time, 1.0f);
@@ -200,8 +200,10 @@ void item_artifact_wetsuit (Ent self)
 	const FnFrame frame (fnum::item_artifact_wetsuit);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/wetsuit.mdl", "sound/items/suit2.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_wetsuit_mdl, qstr::sound_items_suit2_wav, qstr::empty, qstr::empty), qstr::hipnotic);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self,
+	                               qc::VR_Has4 (qstr::progs_wetsuit_mdl, qstr::sound_items_suit2_wav, qstr::empty, qstr::empty),
+	                               qstr::hipnotic);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -224,11 +226,11 @@ void item_artifact_wetsuit (Ent self)
 	// self.vr_itemId = IID_WETSUIT;
 	self.set (&qfields::vr_itemId, G->IID_WETSUIT_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER); // VR: an object, taken at a holster (items.qc)
-	qc::VR_PickupObj_Mark(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -239,7 +241,7 @@ void horn_touch ()
 	const FnFrame frame (fnum::horn_touch);
 	const Ent self = game::self ();
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -261,11 +263,11 @@ void horn_touch ()
 	// item_taken = ITEM_TAKEN_FIRED; // (taken; its targets fired here, charmed: itemTouch doesn't fire them again uncharmed)
 	G->item_taken = G->VR_ATT_DAGGER_;
 	// sprint(other, "You got the Horn of Conjuring\n");
-	qc::sprint(G->other, qstr::you_got_the_horn_of_conjuring);
+	qc::sprint (G->other, qstr::you_got_the_horn_of_conjuring);
 	// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NONE);
-	qc::sound(G->other, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->cVR_OffHand);
+	qc::sound (G->other, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->cVR_OffHand);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// activator = other;
 	G->activator = G->other;
 	// horn_active = 1;
@@ -273,7 +275,7 @@ void horn_touch ()
 	// horn_charmer = other;
 	G->horn_charmer = G->other;
 	// SUB_UseTargets();                // fire all targets / killtargets
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// horn_active = 0;
 	G->horn_active = 0.0f;
 	// };
@@ -291,8 +293,10 @@ void item_hornofconjuring (Ent self)
 	const FnFrame frame (fnum::item_hornofconjuring);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/horn.mdl", "sound/hipitems/horn.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_horn_mdl, qstr::sound_hipitems_horn_wav, qstr::empty, qstr::empty), qstr::hipnotic);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self,
+	                               qc::VR_Has4 (qstr::progs_horn_mdl, qstr::sound_hipitems_horn_wav, qstr::empty, qstr::empty),
+	                               qstr::hipnotic);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -309,11 +313,11 @@ void item_hornofconjuring (Ent self)
 	// self.netname = "Horn of Conjuring";
 	self.set (&qfields::netname, qstr::horn_of_conjuring);
 	// setsize(self, '-16 -16 0', '16 16 32');
-	bi::setsize (self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER); // VR: an object, taken at a holster (items.qc)
-	qc::VR_PickupObj_Mark(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -327,8 +331,13 @@ void item_artifact_empathy_shields (Ent self)
 	const FnFrame frame (fnum::item_artifact_empathy_shields);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/empathy.mdl", "sound/hipitems/empathy.wav", "sound/hipitems/empathy2.wav", "sound/items/suit2.wav"), "Hipnotic")) { retu
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_empathy_mdl, qstr::sound_hipitems_empathy_wav, qstr::sound_hipitems_empathy2_wav, qstr::sound_items_suit2_wav), qstr::hipnotic);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self,
+	                               qc::VR_Has4 (qstr::progs_empathy_mdl,
+	                                            qstr::sound_hipitems_empathy_wav,
+	                                            qstr::sound_hipitems_empathy2_wav,
+	                                            qstr::sound_items_suit2_wav),
+	                               qstr::hipnotic);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -351,9 +360,9 @@ void item_artifact_empathy_shields (Ent self)
 	// self.vr_itemId = IID_EMPATHY_SHIELDS;
 	self.set (&qfields::vr_itemId, G->IID_EMPATHY_SHIELDS_);
 	// setsize(self, '-16 -16 0', '16 16 32');
-	bi::setsize (self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// };
 }
 
@@ -366,16 +375,16 @@ void weapon_mjolnir (Ent self)
 	const FnFrame frame (fnum::weapon_mjolnir);
 	bool t0;
 	// if(MG3_Campaign())
-	t0 = qc::MG3_Campaign() != 0.0f;
+	t0 = qc::MG3_Campaign () != 0.0f;
 	if (t0)
 	{
 		// weapon_superaxe(); // Dawn of the Machine's weapon_mjolnir is its Super Axe (vr_mg3_weapons.qc)
-		qc::weapon_superaxe(self);
+		qc::weapon_superaxe (self);
 		// return;
 		return;
 	}
 	// impl_weapon_item("progs/g_hammer.mdl", WID_MJOLNIR);
-	qc::impl_weapon_item(self, qstr::progs_g_hammer_mdl, 3.0f);
+	qc::impl_weapon_item (self, qstr::progs_g_hammer_mdl, 3.0f);
 	// }
 }
 
@@ -419,8 +428,8 @@ void spikemine_Home (Ent self)
 		self.set (&qfields::frame, 0.0f);
 	}
 	// self.nextthink = time + 0.2;
-	t1 = QCPP_ADDRESS(self, fld::nextthink, 367448);
-	QCPP_STOREP(t1, QI(G->time + 0.200000003f));
+	t1 = QCPP_ADDRESS (self, fld::nextthink, 367448);
+	QCPP_STOREP (t1, QI (G->time + 0.200000003f));
 	// self.think = spikemine_Home;
 	self.set (&qfields::think, G->spikemine_Home);
 	// if(self.search_time < time)
@@ -436,26 +445,27 @@ void spikemine_Home (Ent self)
 		for (;;)
 		{
 			frame.loop ();
-			if (!head) break;
+			if (!head)
+				break;
 			// if(!(head.flags & FL_NOTARGET) && (head.flags & FL_CLIENT))
-			t0 = !(float)((int)E(head)->flags & (int)G->VR_HANDGUARD_MAIN_);
-			if (QI(t0))
+			t0 = !(float)((int)E (head)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			if (QI (t0))
 			{
-				t1 = QI((float)((int)E(head)->flags & (int)G->FL_CLIENT_));
+				t1 = QI ((float)((int)E (head)->flags & (int)G->FL_CLIENT_));
 			}
-			if (t0 && QF(t1))
+			if (t0 && QF (t1))
 			{
 				// if(visible(head) && (head.health > 0))
-				t0 = qc::visible(self, Ent (head));
-				t1 = QI(t0 != 0.0f);
+				t0 = qc::visible (self, Ent (head));
+				t1 = QI (t0 != 0.0f);
 				if (t1)
 				{
-					t1 = QI(E(head)->health > 0.0f);
+					t1 = QI (E (head)->health > 0.0f);
 				}
-				if (t0 && QF(t1))
+				if (t0 && QF (t1))
 				{
 					// head_dist = vlen(head.origin-self.origin);
-					head_dist = qbi::vlen(E(head)->origin - self->origin);
+					head_dist = qbi::vlen (E (head)->origin - self->origin);
 					// if(head_dist < cur_dist)
 					if (head_dist < cur_dist)
 					{
@@ -467,14 +477,14 @@ void spikemine_Home (Ent self)
 					// head = head.chain;
 				}
 			}
-			head = E(head)->chain.ofs ();
+			head = E (head)->chain.ofs ();
 		}
 		// }
 		// if(selected != world)
 		if (selected != G->world.ofs ())
 		{
 			// sound(self, CHAN_VOICE, "hipitems/spikmine.wav", 1, ATTN_NORM);
-			qc::sound(self, G->VR_ATT_DAGGER_, qstr::hipitems_spikmine_wav, 1.0f, G->TRUE_);
+			qc::sound (self, G->VR_ATT_DAGGER_, qstr::hipitems_spikmine_wav, 1.0f, G->TRUE_);
 		}
 		// self.enemy = selected;
 		self.set (&qfields::enemy, Ent (selected));
@@ -485,19 +495,19 @@ void spikemine_Home (Ent self)
 	if (self->enemy == G->world)
 	{
 		// sound(self, CHAN_VOICE, "misc/null.wav", 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, qstr::misc_null_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, qstr::misc_null_wav, 1.0f, G->TRUE_);
 		// self.velocity = '0 0 0';
-		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// return;
 		return;
 	}
 	// vtemp = self.enemy.origin + '0 0 10';
-	vtemp = E(self->enemy)->origin + glm::vec3(0.0f, 0.0f, 10.0f);
+	vtemp = E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, 10.0f);
 	// dir = normalize(vtemp - self.origin);
-	dir = qbi::normalize(vtemp - self->origin);
+	dir = qbi::normalize (vtemp - self->origin);
 	// if(infront(self.enemy))
-	t0 = qc::infront(self, self->enemy) != 0.0f;
-	if (QI(t0))
+	t0 = qc::infront (self, self->enemy) != 0.0f;
+	if (QI (t0))
 	{
 		// self.velocity = dir * ((skill*50) + 50);
 		v0 = dir * ((G->skill * 50.0f) + 50.0f);
@@ -517,55 +527,55 @@ void spikemine_Touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::spikemine_Touch);
 	// if(self.health>0)
-	if (E(G->self)->health > 0.0f)
+	if (E (G->self)->health > 0.0f)
 	{
 		// if(other.classname == "trap_spike_mine")
-		if (QCPP_SEQ(E(G->other)->classname, qstr::trap_spike_mine))
+		if (QCPP_SEQ (E (G->other)->classname, qstr::trap_spike_mine))
 		{
 			// return;
 			return;
 		}
 		// if(other.classname == "missile")
-		if (QCPP_SEQ(E(G->other)->classname, qstr::missile))
+		if (QCPP_SEQ (E (G->other)->classname, qstr::missile))
 		{
 			// return;
 			return;
 		}
 		// if(other.classname == "grenade")
-		if (QCPP_SEQ(E(G->other)->classname, qstr::grenade))
+		if (QCPP_SEQ (E (G->other)->classname, qstr::grenade))
 		{
 			// return;
 			return;
 		}
 		// if(other.classname == "hiplaser")
-		if (QCPP_SEQ(E(G->other)->classname, qstr::hiplaser))
+		if (QCPP_SEQ (E (G->other)->classname, qstr::hiplaser))
 		{
 			// return;
 			return;
 		}
 		// if(other.classname == "proximity_grenade")
-		if (QCPP_SEQ(E(G->other)->classname, qstr::proximity_grenade))
+		if (QCPP_SEQ (E (G->other)->classname, qstr::proximity_grenade))
 		{
 			// return;
 			return;
 		}
 		// T_Damage(self,self,self,self.health+10);
-		qc::T_Damage(G->self, G->self, G->self, E(G->self)->health + 10.0f);
+		qc::T_Damage (G->self, G->self, G->self, E (G->self)->health + 10.0f);
 	}
 	// T_RadiusDamage(self, self, 110, world);
-	qc::T_RadiusDamage(G->self, G->self, 110.0f, G->world);
+	qc::T_RadiusDamage (G->self, G->self, 110.0f, G->world);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
 	// sound(self, CHAN_VOICE, "misc/null.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::misc_null_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::misc_null_wav, 1.0f, G->TRUE_);
 	// self.velocity = '0 0 0';
-	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
 	game::self ().set (&qfields::touch, G->SUB_Null);
 	// setmodel(self, "progs/s_explod.spr");
@@ -573,7 +583,7 @@ void spikemine_Touch ()
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
-	qc::s_explode1();
+	qc::s_explode1 ();
 	// };
 }
 
@@ -604,8 +614,13 @@ void trap_spike_mine (Ent self)
 	const FnFrame frame (fnum::trap_spike_mine);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/spikmine.mdl", "sound/hipitems/spikmine.wav", "sound/misc/null.wav", "sound/weapons/r_exp3.wav"), "Hipnotic")) { return;
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_spikmine_mdl, qstr::sound_hipitems_spikmine_wav, qstr::sound_misc_null_wav, qstr::sound_weapons_r_exp3_wav), qstr::hipnotic);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self,
+	                               qc::VR_Has4 (qstr::progs_spikmine_mdl,
+	                                            qstr::sound_hipitems_spikmine_wav,
+	                                            qstr::sound_misc_null_wav,
+	                                            qstr::sound_weapons_r_exp3_wav),
+	                               qstr::hipnotic);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -636,10 +651,10 @@ void trap_spike_mine (Ent self)
 	// self.movetype = MOVETYPE_FLYMISSILE;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// self.avelocity = '-50 100 150';
-	self.set (&qfields::avelocity, glm::vec3(-50.0f, 100.0f, 150.0f));
+	self.set (&qfields::avelocity, glm::vec3 (-50.0f, 100.0f, 150.0f));
 	// if(cvar_hget(cvarh_skill) <= 1)
-	t0 = qbi::cvar_hget(G->cvarh_skill) <= 1.0f;
-	if (QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_skill) <= 1.0f;
+	if (QI (t0))
 	{
 		// self.health = 200;
 		self.set (&qfields::health, 200.0f);
@@ -686,7 +701,7 @@ void SpawnLightningThink ()
 	const FnFrame frame (fnum::SpawnLightningThink);
 	float t0;
 	// if(time > self.delay)
-	if (G->time > E(G->self)->delay)
+	if (G->time > E (G->self)->delay)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -697,23 +712,26 @@ void SpawnLightningThink ()
 	game::self ().set (&qfields::think, G->SpawnLightningThink);
 	// if(checkclient())
 	t0 = bi::checkclient ().bits ();
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity(MSG_BROADCAST, self);
-		qc::WriteEntity(G->cVR_OffHand, G->self);
+		qc::WriteEntity (G->cVR_OffHand, G->self);
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-		qc::WriteByte(G->cVR_OffHand, 0.0f);
+		qc::WriteByte (G->cVR_OffHand, 0.0f);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
+		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
 		// WriteVec3(MSG_BROADCAST, self.oldorigin);
-		bi::WriteVec3 (G->cVR_OffHand, E(G->self)->oldorigin);
+		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->oldorigin);
 	}
 	// LightningDamage(self.origin, self.oldorigin, self.lastvictim, self.dmg);
-	qc::LightningDamage(E(G->self)->origin, E(G->self)->oldorigin, Ent (QI(E(G->self)->lastvictim.bits ())), E(G->self)->dmg);
+	qc::LightningDamage (E (G->self)->origin,
+	                     E (G->self)->oldorigin,
+	                     Ent (QI (E (G->self)->lastvictim.bits ())),
+	                     E (G->self)->dmg);
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -728,57 +746,57 @@ void trap_lightning_use ()
 	int t0;
 	glm::vec3 p1, p2, dir;
 	// if(time >= self.pausetime)
-	if (G->time >= E(G->self)->pausetime)
+	if (G->time >= E (G->self)->pausetime)
 	{
 		// if(self.spawnflags & LIGHTNING_BOOM)
-		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// sound(self, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, qstr::weapons_lstart_wav, 1.0f, G->TRUE_);
+			qc::sound (G->self, G->cVR_OffHand, qstr::weapons_lstart_wav, 1.0f, G->TRUE_);
 			// else
 			// sound(self, CHAN_AUTO, "weapons/lhit.wav", 1, ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self, G->cVR_OffHand, qstr::weapons_lhit_wav, 1.0f, G->TRUE_);
+			qc::sound (G->self, G->cVR_OffHand, qstr::weapons_lhit_wav, 1.0f, G->TRUE_);
 			// if(self.classname == "trap_lightning_triggered")
 		}
-		if (QCPP_SEQ(E(G->self)->classname, qstr::trap_lightning_triggered))
+		if (QCPP_SEQ (E (G->self)->classname, qstr::trap_lightning_triggered))
 		{
 			// self.pausetime = time + 0.1;
 			game::self ().set (&qfields::pausetime, G->time + 0.100000001f);
 		}
 		// if(self.target != NULLSTR)
 	}
-	if (QI(QCPP_SNE(E(G->self)->target, I(616))))
+	if (QI (QCPP_SNE (E (G->self)->target, I (616))))
 	{
 		// p1 = self.origin;
-		p1 = E(G->self)->origin;
+		p1 = E (G->self)->origin;
 		// p2 = self.enemy.origin;
-		p2 = E(E(G->self)->enemy)->origin;
+		p2 = E (E (G->self)->enemy)->origin;
 		// else
 		// makevectors(self.angles);
 	}
 	else
 	{
-		bi::makevectors (E(G->self)->angles);
+		bi::makevectors (E (G->self)->angles);
 		// self.movedir = v_forward;
 		game::self ().set (&qfields::movedir, G->v_forward);
 		// traceline(self.origin, self.origin + self.movedir*600, TRUE, self);
-		bi::traceline (E(G->self)->origin, E(G->self)->origin + (E(G->self)->movedir * 600.0f), G->TRUE_, G->self);
+		bi::traceline (E (G->self)->origin, E (G->self)->origin + (E (G->self)->movedir * 600.0f), G->TRUE_, G->self);
 		// p1 = self.origin;
-		p1 = E(G->self)->origin;
+		p1 = E (G->self)->origin;
 		// p2 = trace_endpos;
 		p2 = G->trace_endpos;
 		// dir = normalize(p2-p1);
 	}
-	dir = qbi::normalize(p2 - p1);
+	dir = qbi::normalize (p2 - p1);
 	// dst = vlen(p2-p1);
-	dst = qbi::vlen(p2 - p1);
+	dst = qbi::vlen (p2 - p1);
 	// dst = dst / 30.0;
 	dst = dst / 30.0f;
 	// remainder = dst - floor(dst);
-	remainder = dst - qbi::floor(dst);
+	remainder = dst - qbi::floor (dst);
 	// if(remainder > 0)
 	if (remainder > 0.0f)
 	{
@@ -792,7 +810,7 @@ void trap_lightning_use ()
 		p2 = p2 - (remainder * dir);
 	}
 	// if(self.duration > 0.1)
-	if (E(G->self)->duration > 0.100000001f)
+	if (E (G->self)->duration > 0.100000001f)
 	{
 		// temp = self;
 		t0 = G->self.ofs ();
@@ -805,11 +823,11 @@ void trap_lightning_use ()
 		// self.lastvictim = temp;
 		game::self ().set (&qfields::lastvictim, Ent (t0));
 		// self.dmg = temp.dmg;
-		game::self ().set (&qfields::dmg, E(t0)->dmg);
+		game::self ().set (&qfields::dmg, E (t0)->dmg);
 		// self.delay = time + temp.duration;
-		game::self ().set (&qfields::delay, G->time + E(t0)->duration);
+		game::self ().set (&qfields::delay, G->time + E (t0)->duration);
 		// SpawnLightningThink();
-		qc::SpawnLightningThink();
+		qc::SpawnLightningThink ();
 		// self = temp;
 		G->self = Ent (t0);
 		// };
@@ -817,27 +835,27 @@ void trap_lightning_use ()
 	}
 	// else if(checkclient())
 	t1 = bi::checkclient ().bits ();
-	if (QI(t1))
+	if (QI (t1))
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity(MSG_BROADCAST, self);
-		qc::WriteEntity(G->cVR_OffHand, G->self);
+		qc::WriteEntity (G->cVR_OffHand, G->self);
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-		qc::WriteByte(G->cVR_OffHand, 0.0f);
+		qc::WriteByte (G->cVR_OffHand, 0.0f);
 		// WriteVec3(MSG_BROADCAST, p1);
 		bi::WriteVec3 (G->cVR_OffHand, p1);
 		// WriteVec3(MSG_BROADCAST, p2);
 		bi::WriteVec3 (G->cVR_OffHand, p2);
 		// LightningDamage(p1, p2, self, self.dmg);
-		qc::LightningDamage(p1, p2, G->self, E(G->self)->dmg);
+		qc::LightningDamage (p1, p2, G->self, E (G->self)->dmg);
 		// };
 		return;
 	}
 	// LightningDamage(p1, p2, self, self.dmg);
-	qc::LightningDamage(p1, p2, G->self, E(G->self)->dmg);
+	qc::LightningDamage (p1, p2, G->self, E (G->self)->dmg);
 	// };
 }
 
@@ -848,55 +866,55 @@ void lightning_think ()
 	const FnFrame frame (fnum::lightning_think);
 	float timedelay, t0;
 	// if(self.state)
-	if (E(G->self)->state != 0.0f)
+	if (E (G->self)->state != 0.0f)
 	{
 		// trap_lightning_use();
-		qc::trap_lightning_use();
+		qc::trap_lightning_use ();
 	}
 	// if(self.cnt == 0)
-	if (E(G->self)->cnt == 0.0f)
+	if (E (G->self)->cnt == 0.0f)
 	{
 		// if(self.spawnflags & LIGHTNING_RANDOM)
-		if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			// timedelay = self.wait*random();
-			t0 = E(G->self)->wait;
-			timedelay = t0 * qbi::random();
+			t0 = E (G->self)->wait;
+			timedelay = t0 * qbi::random ();
 			// else
 			// timedelay = self.wait;
 		}
 		else
 		{
-			timedelay = E(G->self)->wait;
+			timedelay = E (G->self)->wait;
 			// self.cnt = 1;
 		}
 		game::self ().set (&qfields::cnt, 1.0f);
 		// self.t_length = time + self.duration - 0.1;
-		game::self ().set (&qfields::t_length, (G->time + E(G->self)->duration) - 0.100000001f);
+		game::self ().set (&qfields::t_length, (G->time + E (G->self)->duration) - 0.100000001f);
 		// self.pausetime = time + self.duration - 0.1;
-		game::self ().set (&qfields::pausetime, (G->time + E(G->self)->duration) - 0.100000001f);
+		game::self ().set (&qfields::pausetime, (G->time + E (G->self)->duration) - 0.100000001f);
 		// if(self.pausetime  < time + 0.3)
-		if (E(G->self)->pausetime < (G->time + 0.300000012f))
+		if (E (G->self)->pausetime < (G->time + 0.300000012f))
 		{
 			// self.pausetime = time + 0.3;
 			game::self ().set (&qfields::pausetime, G->time + 0.300000012f);
 		}
 		// if(timedelay < self.duration)
-		if (timedelay < E(G->self)->duration)
+		if (timedelay < E (G->self)->duration)
 		{
 			// timedelay = self.duration;
-			timedelay = E(G->self)->duration;
+			timedelay = E (G->self)->duration;
 		}
 		// self.t_width = time + timedelay;
 		game::self ().set (&qfields::t_width, G->time + timedelay);
 	}
 	// if(time >= self.t_length)
-	if (G->time >= E(G->self)->t_length)
+	if (G->time >= E (G->self)->t_length)
 	{
 		// self.cnt = 0;
 		game::self ().set (&qfields::cnt, 0.0f);
 		// self.nextthink = self.t_width;
-		game::self ().set (&qfields::nextthink, E(G->self)->t_width);
+		game::self ().set (&qfields::nextthink, E (G->self)->t_width);
 		// };
 		return;
 	}
@@ -912,12 +930,12 @@ void lightning_firstthink (Ent self)
 	const FnFrame frame (fnum::lightning_firstthink);
 	int targ, t0;
 	// if(self.target != NULLSTR)
-	if (QI(QCPP_SNE(self->target, I(616))))
+	if (QI (QCPP_SNE (self->target, I (616))))
 	{
 		// targ = find(world,targetname,self.target);
 		targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// self.dest = targ.origin;
-		self.set (&qfields::dest, E(targ)->origin);
+		self.set (&qfields::dest, E (targ)->origin);
 		// self.enemy = targ;
 		self.set (&qfields::enemy, Ent (targ));
 	}
@@ -926,12 +944,12 @@ void lightning_firstthink (Ent self)
 	// self.nextthink = 0;
 	self.set (&qfields::nextthink, 0.0f);
 	// if(self.classname != "trap_lightning_triggered")
-	if (QI(QCPP_SNE(self->classname, qstr::trap_lightning_triggered)))
+	if (QI (QCPP_SNE (self->classname, qstr::trap_lightning_triggered)))
 	{
 		// self.nextthink = self.huntingcharmer + self.wait + self.ltime;
-		t0 = QI(self->huntingcharmer + self->wait);
-		t0 = QI(QF(t0) + self->ltime);
-		self.set (&qfields::nextthink, QF(t0));
+		t0 = QI (self->huntingcharmer + self->wait);
+		t0 = QI (QF (t0) + self->ltime);
+		self.set (&qfields::nextthink, QF (t0));
 		// self.think = lightning_think;
 		self.set (&qfields::think, G->lightning_think);
 	}
@@ -952,8 +970,10 @@ void trap_lightning_triggered (Ent self)
 	const FnFrame frame (fnum::trap_lightning_triggered);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "sound/weapons/lstart.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty), qstr::hipnotic);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self,
+	                               qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty),
+	                               qstr::hipnotic);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -1009,13 +1029,15 @@ void trap_lightning (Ent self)
 	const FnFrame frame (fnum::trap_lightning);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "sound/weapons/lstart.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty), qstr::hipnotic);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self,
+	                               qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty),
+	                               qstr::hipnotic);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// trap_lightning_triggered();
-	qc::trap_lightning_triggered(self);
+	qc::trap_lightning_triggered (self);
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// };
@@ -1052,13 +1074,15 @@ void trap_lightning_switched (Ent self)
 	const FnFrame frame (fnum::trap_lightning_switched);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "sound/weapons/lstart.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty), qstr::hipnotic);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self,
+	                               qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty),
+	                               qstr::hipnotic);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// trap_lightning_triggered();
-	qc::trap_lightning_triggered(self);
+	qc::trap_lightning_triggered (self);
 	// self.use = trap_lightning_switched_use;
 	self.set (&qfields::use, G->trap_lightning_switched_use);
 	// };
@@ -1069,7 +1093,7 @@ void trap_tesla_scan (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_tesla_scan);
-	float t1 = F(86279); // (read before written on a path: the VM's slot)
+	float t1 = F (86279); // (read before written on a path: the VM's slot)
 	float t0;
 	int prev, head;
 	// entity prev = world;
@@ -1082,27 +1106,28 @@ void trap_tesla_scan (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!head) break;
+		if (!head)
+			break;
 		// if(!(head.flags & FL_NOTARGET) && (head.flags & self.cnt))
-		t0 = !(float)((int)E(head)->flags & (int)G->VR_HANDGUARD_MAIN_);
-		if (QI(t0))
+		t0 = !(float)((int)E (head)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		if (QI (t0))
 		{
-			t1 = (float)((int)E(head)->flags & (int)self->cnt);
+			t1 = (float)((int)E (head)->flags & (int)self->cnt);
 		}
 		if (t0 && t1)
 		{
 			// if(visible(head) && (head.health > 0) &&
-			t0 = qc::visible(self, Ent (head));
+			t0 = qc::visible (self, Ent (head));
 			t1 = t0 != 0.0f;
-			if (QI(t1))
+			if (QI (t1))
 			{
-				t1 = E(head)->health > 0.0f;
+				t1 = E (head)->health > 0.0f;
 			}
 			t0 = t0 && t1;
-			if (QI(t0))
+			if (QI (t0))
 			{
 				// (head.struck_by_mjolnir == 0))
-				t1 = E(head)->struck_by_mjolnir == 0.0f;
+				t1 = E (head)->struck_by_mjolnir == 0.0f;
 			}
 			if (t0 && t1)
 			{
@@ -1135,7 +1160,7 @@ void trap_tesla_scan (Ent self)
 				// head = head.chain;
 			}
 		}
-		head = E(head)->chain.ofs ();
+		head = E (head)->chain.ofs ();
 	}
 	// }
 	// };
@@ -1148,54 +1173,54 @@ void TeslaLightningThink ()
 	const FnFrame frame (fnum::TeslaLightningThink);
 	int t0, t1;
 	// self.owner.attack_state = 2;
-	t1 = QCPP_ADDRESS(E(G->self)->owner, fld::attack_state, 368073);
-	QCPP_STOREP(t1, I(618));
+	t1 = QCPP_ADDRESS (E (G->self)->owner, fld::attack_state, 368073);
+	QCPP_STOREP (t1, I (618));
 	// if(time > self.delay)
-	if (G->time > E(G->self)->delay)
+	if (G->time > E (G->self)->delay)
 	{
 		// self.enemy.struck_by_mjolnir = 0;
-		Ent (E(G->self)->enemy).set (&qfields::struck_by_mjolnir, 0.0f);
+		Ent (E (G->self)->enemy).set (&qfields::struck_by_mjolnir, 0.0f);
 		// remove(self);
 		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// traceline(self.origin, self.enemy.origin, TRUE, self);
-	bi::traceline (E(G->self)->origin, E(E(G->self)->enemy)->origin, G->TRUE_, G->self);
+	bi::traceline (E (G->self)->origin, E (E (G->self)->enemy)->origin, G->TRUE_, G->self);
 	// if(trace_fraction != 1.0 || self.enemy.health<=0 || vlen(self.origin-self.enemy.origin) > (self.distance+10))
-	t0 = QI(G->trace_fraction != 1.0f);
+	t0 = QI (G->trace_fraction != 1.0f);
 	if (!t0)
 	{
-		t1 = QI(E(E(G->self)->enemy)->health <= 0.0f);
+		t1 = QI (E (E (G->self)->enemy)->health <= 0.0f);
 	}
-	t0 = QI(QF(t0) || QF(t1));
+	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
-		t1 = QI(qbi::vlen(E(G->self)->origin - E(E(G->self)->enemy)->origin) > (E(G->self)->distance + 10.0f));
+		t1 = QI (qbi::vlen (E (G->self)->origin - E (E (G->self)->enemy)->origin) > (E (G->self)->distance + 10.0f));
 	}
-	if (QF(t0) || QF(t1))
+	if (QF (t0) || QF (t1))
 	{
 		// self.enemy.struck_by_mjolnir = 0;
-		Ent (E(G->self)->enemy).set (&qfields::struck_by_mjolnir, 0.0f);
+		Ent (E (G->self)->enemy).set (&qfields::struck_by_mjolnir, 0.0f);
 		// remove(self);
 		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity(G->cVR_OffHand, G->self);
+	qc::WriteEntity (G->cVR_OffHand, G->self);
 	// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-	qc::WriteByte(G->cVR_OffHand, 0.0f);
+	qc::WriteByte (G->cVR_OffHand, 0.0f);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
 	// WriteVec3(MSG_BROADCAST, trace_endpos);
 	bi::WriteVec3 (G->cVR_OffHand, G->trace_endpos);
 	// LightningDamage(self.origin, trace_endpos, self.lastvictim, self.dmg);
-	qc::LightningDamage(E(G->self)->origin, G->trace_endpos, Ent (QI(E(G->self)->lastvictim.bits ())), E(G->self)->dmg);
+	qc::LightningDamage (E (G->self)->origin, G->trace_endpos, Ent (QI (E (G->self)->lastvictim.bits ())), E (G->self)->dmg);
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1263,7 +1288,7 @@ void trap_tesla_think (Ent self)
 		// self.think = trap_tesla_think;
 		self.set (&qfields::think, G->trap_tesla_think);
 		// trap_tesla_scan();
-		qc::trap_tesla_scan(self);
+		qc::trap_tesla_scan (self);
 		// if(tesla_numtargets > 0)
 		if (G->tesla_numtargets > 0.0f)
 		{
@@ -1271,7 +1296,7 @@ void trap_tesla_think (Ent self)
 			if (self->wait > 0.0f)
 			{
 				// sound(self, CHAN_AUTO, "misc/tesla.wav", 1, ATTN_NORM);
-				qc::sound(self, G->cVR_OffHand, qstr::misc_tesla_wav, 1.0f, G->TRUE_);
+				qc::sound (self, G->cVR_OffHand, qstr::misc_tesla_wav, 1.0f, G->TRUE_);
 			}
 			// self.attack_state = 1;
 			self.set (&qfields::attack_state, 1.0f);
@@ -1301,18 +1326,19 @@ void trap_tesla_think (Ent self)
 	if (self->attack_state == 1.0f)
 	{
 		// trap_tesla_scan();
-		qc::trap_tesla_scan(self);
+		qc::trap_tesla_scan (self);
 		// while(tesla_numtargets > 0)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(G->tesla_numtargets > 0.0f)) break;
+			if (!(G->tesla_numtargets > 0.0f))
+				break;
 			// sound(self, CHAN_AUTO, "hipweap/mjolhit.wav", 1, ATTN_NORM);
-			qc::sound(self, G->cVR_OffHand, qstr::hipweap_mjolhit_wav, 1.0f, G->TRUE_);
+			qc::sound (self, G->cVR_OffHand, qstr::hipweap_mjolhit_wav, 1.0f, G->TRUE_);
 			// SpawnTeslaLightning (tesla_target);
-			qc::SpawnTeslaLightning(self, G->tesla_target);
+			qc::SpawnTeslaLightning (self, G->tesla_target);
 			// tesla_target = tesla_target.next_ent;
-			G->tesla_target = E(G->tesla_target)->next_ent;
+			G->tesla_target = E (G->tesla_target)->next_ent;
 			// tesla_numtargets = tesla_numtargets - 1;
 			G->tesla_numtargets = G->tesla_numtargets - 1.0f;
 		}
@@ -1342,7 +1368,7 @@ void trap_tesla_think (Ent self)
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// if(self.classname == "trap_gods_wrath")
-		if (QCPP_SEQ(self->classname, qstr::trap_gods_wrath))
+		if (QCPP_SEQ (self->classname, qstr::trap_gods_wrath))
 		{
 			// self.nextthink = -1;
 			self.set (&qfields::nextthink, -1.0f);
@@ -1380,7 +1406,7 @@ void trap_tesla_coil (Ent self)
 	if (self->dmg == 0.0f)
 	{
 		// self.dmg = 2 + (5*cvar_hget(cvarh_skill));
-		t0 = 5.0f * qbi::cvar_hget(G->cvarh_skill);
+		t0 = 5.0f * qbi::cvar_hget (G->cvarh_skill);
 		self.set (&qfields::dmg, 2.0f + t0);
 	}
 	// if(self.duration == 0)
@@ -1416,8 +1442,8 @@ void trap_tesla_coil (Ent self)
 		self.set (&qfields::delay, -1.0f);
 	}
 	// self.nextthink = time + random();
-	F(OFS_RETURN) = qbi::random();
-	self.set (&qfields::nextthink, G->time + F(OFS_RETURN));
+	F (OFS_RETURN) = qbi::random ();
+	self.set (&qfields::nextthink, G->time + F (OFS_RETURN));
 	// self.think = trap_tesla_think;
 	self.set (&qfields::think, G->trap_tesla_think);
 	// self.lastvictim = world;
@@ -1444,7 +1470,7 @@ void trap_gods_wrath_use (Ent self)
 		// self.lastvictim = activator;
 		self.set (&qfields::lastvictim, G->activator);
 		// trap_tesla_think();
-		qc::trap_tesla_think(self);
+		qc::trap_tesla_think (self);
 	}
 	// };
 }
@@ -1470,7 +1496,7 @@ void trap_gods_wrath (Ent self)
 		self.set (&qfields::delay, 5.0f);
 	}
 	// trap_tesla_coil();
-	qc::trap_tesla_coil(self);
+	qc::trap_tesla_coil (self);
 	// self.wait = 0;
 	self.set (&qfields::wait, 0.0f);
 	// self.state = 1;
@@ -1490,16 +1516,16 @@ void trap_gravity_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_gravity_touch);
 	// if(self.attack_finished > time)
-	if (E(G->self)->attack_finished > G->time)
+	if (E (G->self)->attack_finished > G->time)
 	{
 		// return;
 		return;
 	}
 	// if(other.takedamage)
-	if (E(G->other)->takedamage != 0.0f)
+	if (E (G->other)->takedamage != 0.0f)
 	{
 		// T_Damage(other, self, self, self.dmg);
-		qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
+		qc::T_Damage (G->other, G->self, G->self, E (G->self)->dmg);
 		// self.attack_finished = time + 0.2;
 		game::self ().set (&qfields::attack_finished, G->time + 0.200000003f);
 	}
@@ -1511,40 +1537,41 @@ void trap_gravity_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_gravity_think);
-	float t1 = F(86279); // (read before written on a path: the VM's slot)
+	float t1 = F (86279); // (read before written on a path: the VM's slot)
 	int t0;
 	glm::vec3 vel, dir, delta;
 	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
 	// trap_tesla_scan();
-	qc::trap_tesla_scan(self);
+	qc::trap_tesla_scan (self);
 	// while(tesla_numtargets > 0)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(G->tesla_numtargets > 0.0f)) break;
+		if (!(G->tesla_numtargets > 0.0f))
+			break;
 		// delta = self.origin - tesla_target.origin;
-		delta = self->origin - E(G->tesla_target)->origin;
+		delta = self->origin - E (G->tesla_target)->origin;
 		// dir = normalize(delta);
-		dir = qbi::normalize(delta);
+		dir = qbi::normalize (delta);
 		// vel = dir * self.speed;
 		vel = dir * self->speed;
 		// if((tesla_target.wetsuit_finished > time) &&
-		t0 = QI(E(G->tesla_target)->wetsuit_finished > G->time);
+		t0 = QI (E (G->tesla_target)->wetsuit_finished > G->time);
 		if (t0)
 		{
 			// (self.spawnflags & UNDERWATER))
 			t1 = (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
 		}
-		if (QF(t0) && t1)
+		if (QF (t0) && t1)
 		{
 			// vel = vel * 0.6;
 			vel = vel * 0.600000024f;
 		}
 		// tesla_target.velocity = tesla_target.velocity + vel;
-		G->tesla_target.set (&qfields::velocity, E(G->tesla_target)->velocity + vel);
+		G->tesla_target.set (&qfields::velocity, E (G->tesla_target)->velocity + vel);
 		// tesla_target = tesla_target.next_ent;
-		G->tesla_target = E(G->tesla_target)->next_ent;
+		G->tesla_target = E (G->tesla_target)->next_ent;
 		// tesla_numtargets = tesla_numtargets - 1;
 		G->tesla_numtargets = G->tesla_numtargets - 1.0f;
 	}
@@ -1574,7 +1601,7 @@ void trap_gravity_well (Ent self)
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setsize(self, '-16 -16 -16','16 16 16');
-	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
+	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
 	// if(self.dmg == 0)
 	if (self->dmg == 0.0f)
 	{
@@ -1628,182 +1655,182 @@ namespace qct
 {
 void HIP_powerup_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::HIP_powerup_touch (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_artifact_wetsuit ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_artifact_wetsuit (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void horn_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::horn_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_hornofconjuring ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_hornofconjuring (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_artifact_empathy_shields ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_artifact_empathy_shields (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void weapon_mjolnir ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::weapon_mjolnir (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void weapon_laser_gun ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::weapon_laser_gun (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void weapon_proximity_gun ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::weapon_proximity_gun (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void spikemine_Home ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::spikemine_Home (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void spikemine_Touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::spikemine_Touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void spike_mine_first_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::spike_mine_first_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_spike_mine ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_spike_mine (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void SpawnLightningThink ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::SpawnLightningThink ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_lightning_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_lightning_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void lightning_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::lightning_think ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void lightning_firstthink ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::lightning_firstthink (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_lightning_triggered ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_lightning_triggered (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_lightning ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_lightning (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_lightning_switched_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_lightning_switched_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_lightning_switched ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_lightning_switched (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_tesla_scan ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_tesla_scan (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void TeslaLightningThink ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::TeslaLightningThink ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void SpawnTeslaLightning ()
 {
-	float *const qg = qcvm->globals;
-	qc::SpawnTeslaLightning (game::self (), Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::SpawnTeslaLightning (game::self (), Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void trap_tesla_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_tesla_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_tesla_coil ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_tesla_coil (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_gods_wrath_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_gods_wrath_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_gods_wrath ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_gods_wrath (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_gravity_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_gravity_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_gravity_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_gravity_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trap_gravity_well ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trap_gravity_well (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

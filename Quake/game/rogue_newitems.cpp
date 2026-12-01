@@ -56,8 +56,8 @@ constexpr game::StrImm sound_shield_hit_wav {53441}; // "sound/shield/hit.wav"
 constexpr game::StrImm sound_shield_pickup_wav {53442}; // "sound/shield/pickup.wav"
 constexpr game::StrImm you_got_the {53930}; // "You got the "
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -71,22 +71,22 @@ void newitems_touch (Ent self)
 	const FnFrame frame (fnum::newitems_touch);
 	int t0;
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
 	}
 	// if(other.health <= 0)
-	if (E(G->other)->health <= 0.0f)
+	if (E (G->other)->health <= 0.0f)
 	{
 		// return;
 		return;
 	}
 	// if(self.classname == "item_sphere")
-	if (QCPP_SEQ(self->classname, qstr::item_sphere))
+	if (QCPP_SEQ (self->classname, qstr::item_sphere))
 	{
 		// if(VR_ItemUtil_EntHasItem(other, IID_V_SPHERE))
-		t0 = QI(qc::VR_ItemUtil_EntHasItem(G->other, G->IID_V_SPHERE_) != 0.0f);
+		t0 = QI (qc::VR_ItemUtil_EntHasItem (G->other, G->IID_V_SPHERE_) != 0.0f);
 		if (t0)
 		{
 			// return;
@@ -96,16 +96,16 @@ void newitems_touch (Ent self)
 	}
 	G->item_taken = G->TRUE_;
 	// sprint(other, "You got the ");
-	qc::sprint(G->other, qstr::you_got_the);
+	qc::sprint (G->other, qstr::you_got_the);
 	// sprint(other, self.netname);
-	qc::sprint(G->other, self->netname);
+	qc::sprint (G->other, self->netname);
 	// sprint(other,"\n");
-	qc::sprint(G->other, qstr::nl);
+	qc::sprint (G->other, qstr::nl);
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
 		// if(self.classname == "item_random_powerup")
-		if (QCPP_SEQ(self->classname, qstr::item_random_powerup))
+		if (QCPP_SEQ (self->classname, qstr::item_random_powerup))
 		{
 			// self.nextthink = time + 60;
 			self.set (&qfields::nextthink, G->time + 60.0f);
@@ -113,7 +113,7 @@ void newitems_touch (Ent self)
 			self.set (&qfields::think, G->random_regen);
 			// else if(self.classname == "item_sphere")
 		}
-		else if (QCPP_SEQ(self->classname, qstr::item_sphere))
+		else if (QCPP_SEQ (self->classname, qstr::item_sphere))
 		{
 			// self.mdl = self.model;
 			self.set (&qfields::mdl, self->model);
@@ -134,21 +134,21 @@ void newitems_touch (Ent self)
 			// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		}
 	}
-	qc::sound(G->other, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (G->other, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, qstr::bf_nl);
+	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(self.classname != "item_sphere")
-	if (QI(QCPP_SNE(self->classname, qstr::item_sphere)))
+	if (QI (QCPP_SNE (self->classname, qstr::item_sphere)))
 	{
 		// VR_ItemUtil_EntAddItem(other, self.vr_itemId);
-		qc::VR_ItemUtil_EntAddItem(G->other, self->vr_itemId);
+		qc::VR_ItemUtil_EntAddItem (G->other, self->vr_itemId);
 	}
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
 	// if(self.netname == "Power Shield")
-	if (QCPP_SEQ(self->netname, qstr::power_shield))
+	if (QCPP_SEQ (self->netname, qstr::power_shield))
 	{
 		// other.shield_time = 1;
 		G->other.set (&qfields::shield_time, 1.0f);
@@ -158,7 +158,7 @@ void newitems_touch (Ent self)
 		return;
 	}
 	// else if(self.netname == "Anti-Grav Belt")
-	if (QCPP_SEQ(self->netname, qstr::anti_grav_belt))
+	if (QCPP_SEQ (self->netname, qstr::anti_grav_belt))
 	{
 		// other.antigrav_time = 1;
 		G->other.set (&qfields::antigrav_time, 1.0f);
@@ -170,12 +170,12 @@ void newitems_touch (Ent self)
 		return;
 	}
 	// else if(self.classname == "item_sphere")
-	if (QCPP_SEQ(self->classname, qstr::item_sphere))
+	if (QCPP_SEQ (self->classname, qstr::item_sphere))
 	{
 		// VR_ItemUtil_EntAddItem(other, IID_V_SPHERE);
-		qc::VR_ItemUtil_EntAddItem(G->other, G->IID_V_SPHERE_);
+		qc::VR_ItemUtil_EntAddItem (G->other, G->IID_V_SPHERE_);
 		// sphere_spawn();
-		qc::sphere_spawn(self);
+		qc::sphere_spawn (self);
 	}
 	// };
 }
@@ -190,13 +190,13 @@ void item_powerup_shield (Ent self)
 	const FnFrame frame (fnum::item_powerup_shield);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/p_shield.mdl", "progs/shield.mdl", "sound/shield/fadeout.wav", "sound/shield/hit.wav") && VR_Has4("sound/shield/pickup.w
-	t0 = qc::VR_Has4(qstr::progs_p_shield_mdl, qstr::progs_shield_mdl, qstr::sound_shield_fadeout_wav, qstr::sound_shield_hit_wav);
+	t0 = qc::VR_Has4 (qstr::progs_p_shield_mdl, qstr::progs_shield_mdl, qstr::sound_shield_fadeout_wav, qstr::sound_shield_hit_wav);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_shield_pickup_wav, qstr::empty, qstr::empty, qstr::empty);
+		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_shield_pickup_wav, qstr::empty, qstr::empty, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), qstr::rogue);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -221,9 +221,9 @@ void item_powerup_shield (Ent self)
 	// self.vr_itemId = IID_SHIELD;
 	self.set (&qfields::vr_itemId, G->IID_SHIELD_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// };
 }
 
@@ -237,8 +237,13 @@ void item_powerup_belt (Ent self)
 	const FnFrame frame (fnum::item_powerup_belt);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "sound/belt/fadeout.wav", "sound/belt/pickup.wav", "sound/belt/use.wav"), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_beltup_mdl, qstr::sound_belt_fadeout_wav, qstr::sound_belt_pickup_wav, qstr::sound_belt_use_wav), qstr::rogue);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self,
+	                               qc::VR_Has4 (qstr::progs_beltup_mdl,
+	                                            qstr::sound_belt_fadeout_wav,
+	                                            qstr::sound_belt_pickup_wav,
+	                                            qstr::sound_belt_use_wav),
+	                               qstr::rogue);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -261,9 +266,9 @@ void item_powerup_belt (Ent self)
 	// self.vr_itemId = IID_ANTIGRAV;
 	self.set (&qfields::vr_itemId, G->IID_ANTIGRAV_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// };
 }
 } // namespace qc
@@ -273,20 +278,20 @@ namespace qct
 {
 void newitems_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::newitems_touch (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_powerup_shield ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_powerup_shield (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void item_powerup_belt ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::item_powerup_belt (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

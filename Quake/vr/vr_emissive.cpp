@@ -266,6 +266,7 @@ void lavaNailLight(int ent, const entity_t& e, float scale)
     NailLight* slot = nullptr;
     if (nailLightCount < cap)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): nailLightCount is 0..cap
         slot = &nailLights[nailLightCount++];
     }
     else if (cap > 0)

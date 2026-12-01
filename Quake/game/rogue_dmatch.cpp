@@ -51,8 +51,8 @@ constexpr game::StrImm runes_end1_wav {62325}; // "runes/end1.wav"
 constexpr game::StrImm sound_runes_end1_wav {62327}; // "sound/runes/end1.wav"
 constexpr game::StrImm you_got_the_quad_damage_nl {62328}; // "You got the Quad Damage\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -74,9 +74,9 @@ void tag_token_respawn (Ent self)
 		return;
 	}
 	// spawnPoint = SelectSpawnPoint();
-	spawnPoint = qc::SelectSpawnPoint(self).ofs ();
+	spawnPoint = qc::SelectSpawnPoint (self).ofs ();
 	// setorigin(tagToken, spawnPoint.origin);
-	bi::setorigin (Ent (tagToken), E(spawnPoint)->origin);
+	bi::setorigin (Ent (tagToken), E (spawnPoint)->origin);
 	// tag_token_owner = world;
 	G->tag_token_owner = G->world;
 	// tagToken.solid = SOLID_TRIGGER;
@@ -126,7 +126,7 @@ void tag_token_drop ()
 	}
 	// bprint(tagToken.owner.netname);
 	// bprint(" lost the tag token!\n");
-	game::bprint (E(E(tagToken)->owner)->netname, qstr::lost_the_tag_token_nl);
+	game::bprint (E (E (tagToken)->owner)->netname, qstr::lost_the_tag_token_nl);
 	// tagToken.tag_frags = 0;
 	Ent (tagToken).set (&qfields::tag_frags, 0.0f);
 	// tagToken.solid = SOLID_TRIGGER;
@@ -148,19 +148,19 @@ void tag_token_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::tag_token_think);
 	// if(self.owner.health > 0)
-	if (E(self->owner)->health > 0.0f)
+	if (E (self->owner)->health > 0.0f)
 	{
 		// if(self.tag_message_time < time)
 		if (self->tag_message_time < G->time)
 		{
 			// bprint(self.owner.netname);
 			// bprint(" has the tag token!\n");
-			game::bprint (E(self->owner)->netname, qstr::has_the_tag_token_nl);
+			game::bprint (E (self->owner)->netname, qstr::has_the_tag_token_nl);
 			// self.tag_message_time = time + 30;
 			self.set (&qfields::tag_message_time, G->time + 30.0f);
 		}
 		// setorigin(self, self.owner.origin + '0 0 48');
-		bi::setorigin (self, E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 48.0f));
+		bi::setorigin (self, E (self->owner)->origin + glm::vec3 (0.0f, 0.0f, 48.0f));
 		// self.think = tag_token_think;
 		self.set (&qfields::think, G->tag_token_think);
 		// self.nextthink = time + 0.1;
@@ -169,7 +169,7 @@ void tag_token_think (Ent self)
 		return;
 	}
 	// tag_token_drop();
-	qc::tag_token_drop();
+	qc::tag_token_drop ();
 	// };
 }
 
@@ -179,7 +179,7 @@ void tag_token_touch (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::tag_token_touch);
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -189,10 +189,10 @@ void tag_token_touch (Ent self)
 	// self.tag_frags = 0;
 	self.set (&qfields::tag_frags, 0.0f);
 	// sound(self, CHAN_AUTO, "runes/end1.wav", 1, ATTN_NORM);
-	qc::sound(self, G->cVR_OffHand, qstr::runes_end1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->cVR_OffHand, qstr::runes_end1_wav, 1.0f, G->TRUE_);
 	// bprint(other.netname);
 	// bprint(" got the tag token!\n");
-	game::bprint (E(G->other)->netname, qstr::got_the_tag_token_nl);
+	game::bprint (E (G->other)->netname, qstr::got_the_tag_token_nl);
 	// self.tag_message_time = time + 30;
 	self.set (&qfields::tag_message_time, G->time + 30.0f);
 	// self.owner = other;
@@ -218,13 +218,15 @@ void dmatch_tag_token (Ent self)
 	const FnFrame frame (fnum::dmatch_tag_token);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sphere.mdl", "sound/runes/end1.wav", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_sphere_mdl, qstr::sound_runes_end1_wav, qstr::empty, qstr::empty), qstr::rogue);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self,
+	                               qc::VR_Has4 (qstr::progs_sphere_mdl, qstr::sound_runes_end1_wav, qstr::empty, qstr::empty),
+	                               qstr::rogue);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// if(cvar_hget(cvarh_teamplay) != TEAM_DMATCH_TAG)
-	if (qbi::cvar_hget(G->cvarh_teamplay) != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (qbi::cvar_hget (G->cvarh_teamplay) != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// remove(self);
 		bi::remove (self);
@@ -240,13 +242,13 @@ void dmatch_tag_token (Ent self)
 	// self.skin = 1;
 	self.set (&qfields::skin, 1.0f);
 	// setsize(self, '-16 -16 -16', '16 16 16');
-	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
+	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
 	// self.touch = tag_token_touch;
 	self.set (&qfields::touch, G->tag_token_touch);
 	// self.effects = self.effects | EF_DIMLIGHT;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->FL_CLIENT_));
 	// StartItem();
-	qc::StartItem(self);
+	qc::StartItem (self);
 	// };
 }
 
@@ -265,7 +267,7 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 		if (tagToken == G->world.ofs ())
 		{
 			// attacker.frags = attacker.frags + 1;
-			attacker.set (&qfields::frags, E(attacker)->frags + 1.0f);
+			attacker.set (&qfields::frags, E (attacker)->frags + 1.0f);
 			// return;
 			return;
 		}
@@ -273,20 +275,20 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 		if (attacker == G->tag_token_owner)
 		{
 			// tagToken.tag_frags = tagToken.tag_frags + 1;
-			Ent (tagToken).set (&qfields::tag_frags, E(tagToken)->tag_frags + 1.0f);
+			Ent (tagToken).set (&qfields::tag_frags, E (tagToken)->tag_frags + 1.0f);
 			// attacker.frags = attacker.frags + 3;
-			attacker.set (&qfields::frags, E(attacker)->frags + 3.0f);
+			attacker.set (&qfields::frags, E (attacker)->frags + 3.0f);
 			// if(tagToken.tag_frags == 5)
-			if (E(tagToken)->tag_frags == 5.0f)
+			if (E (tagToken)->tag_frags == 5.0f)
 			{
 				// sprint(attacker, "You got the Quad Damage\n");
-				qc::sprint(attacker, qstr::you_got_the_quad_damage_nl);
+				qc::sprint (attacker, qstr::you_got_the_quad_damage_nl);
 				// VR_ItemUtil_EntAddItem(attacker, IID_QUAD);
-				qc::VR_ItemUtil_EntAddItem(attacker, G->MOVETYPE_BOUNCE_);
+				qc::VR_ItemUtil_EntAddItem (attacker, G->MOVETYPE_BOUNCE_);
 				// stuffcmd (attacker, "bf\n");
-				qc::stuffcmd(attacker, qstr::bf_nl);
+				qc::stuffcmd (attacker, qstr::bf_nl);
 				// sound(attacker,CHAN_VOICE,"items/damage.wav", 1, ATTN_NORM);
-				qc::sound(attacker, G->VR_ATT_DAGGER_, qstr::items_damage_wav, 1.0f, G->TRUE_);
+				qc::sound (attacker, G->VR_ATT_DAGGER_, qstr::items_damage_wav, 1.0f, G->TRUE_);
 				// attacker.super_time = 1;
 				attacker.set (&qfields::super_time, 1.0f);
 				// attacker.super_damage_finished = time + 30;
@@ -294,13 +296,13 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 				// else if(tagToken.tag_frags == 10)
 				return;
 			}
-			if (!(E(tagToken)->tag_frags == 10.0f))
+			if (!(E (tagToken)->tag_frags == 10.0f))
 			{
 				return;
 			}
 			// bprint(attacker.netname);
 			// bprint(" lost the tag token\n");
-			game::bprint (E(attacker)->netname, qstr::lost_the_tag_token_nl_2);
+			game::bprint (E (attacker)->netname, qstr::lost_the_tag_token_nl_2);
 			// tagToken.solid = SOLID_TRIGGER;
 			Ent (tagToken).set (&qfields::solid, G->TRUE_);
 			// tagToken.tag_frags = 0;
@@ -308,7 +310,7 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 			// tagToken.touch = tag_token_touch;
 			Ent (tagToken).set (&qfields::touch, G->tag_token_touch);
 			// tag_token_respawn();
-			qc::tag_token_respawn(self);
+			qc::tag_token_respawn (self);
 			// };
 			return;
 		}
@@ -316,11 +318,11 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 		if (targ == G->tag_token_owner)
 		{
 			// attacker.frags = attacker.frags + 5;
-			attacker.set (&qfields::frags, E(attacker)->frags + 5.0f);
+			attacker.set (&qfields::frags, E (attacker)->frags + 5.0f);
 			// sound(self, CHAN_AUTO, "runes/end1.wav", 1, ATTN_NORM);
-			qc::sound(self, G->cVR_OffHand, qstr::runes_end1_wav, 1.0f, G->TRUE_);
+			qc::sound (self, G->cVR_OffHand, qstr::runes_end1_wav, 1.0f, G->TRUE_);
 			// if(attacker.classname == "player")
-			if (!QCPP_SEQ(E(attacker)->classname, qstr::player))
+			if (!QCPP_SEQ (E (attacker)->classname, qstr::player))
 			{
 				return;
 			}
@@ -344,7 +346,7 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 			return;
 		}
 		// attacker.frags = attacker.frags + 1;
-		attacker.set (&qfields::frags, E(attacker)->frags + 1.0f);
+		attacker.set (&qfields::frags, E (attacker)->frags + 1.0f);
 	}
 	// };
 }
@@ -355,44 +357,44 @@ namespace qct
 {
 void tag_token_respawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::tag_token_respawn (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void tag_token_fall ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::tag_token_fall (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void tag_token_drop ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::tag_token_drop ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void tag_token_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::tag_token_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void tag_token_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::tag_token_touch (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void dmatch_tag_token ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::dmatch_tag_token (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void dmatch_score ()
 {
-	float *const qg = qcvm->globals;
-	qc::dmatch_score (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::dmatch_score (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 } // namespace qct

@@ -155,6 +155,7 @@ bool validResource(FILE* file, long offset, long length, const char* name)
     const auto integer = [&](za::SizeT pos) -> za::I32
     {
         za::I32 value = 0;
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         if (pos <= bytes.size() && bytes.size() - pos >= 4)
         {
             ZA_MEMCPY(&value, bytes.data() + pos, 4);
@@ -173,7 +174,7 @@ bool validResource(FILE* file, long offset, long length, const char* name)
     };
     if (!q_strcasecmp(ext, "mdl"))
     {
-        if (length < 84 || ZA_MEMCMP(bytes.data(), "IDPO", 4) || integer(4) != 6)
+        if (length < 84 || ZA_MEMCMP(bytes.data(), "IDPO", 4) != 0 || integer(4) != 6)
         {
             return false;
         }
@@ -245,7 +246,7 @@ bool validResource(FILE* file, long offset, long length, const char* name)
     }
     if (!q_strcasecmp(ext, "spr"))
     {
-        if (length < 36 || ZA_MEMCMP(bytes.data(), "IDSP", 4) || integer(4) != 1 || integer(24) <= 0)
+        if (length < 36 || ZA_MEMCMP(bytes.data(), "IDSP", 4) != 0 || integer(4) != 1 || integer(24) <= 0)
         {
             return false;
         }
@@ -283,7 +284,7 @@ bool validResource(FILE* file, long offset, long length, const char* name)
     }
     if (!q_strcasecmp(ext, "wav"))
     {
-        if (length < 44 || ZA_MEMCMP(bytes.data(), "RIFF", 4) || ZA_MEMCMP(bytes.data() + 8, "WAVE", 4) ||
+        if (length < 44 || ZA_MEMCMP(bytes.data(), "RIFF", 4) != 0 || ZA_MEMCMP(bytes.data() + 8, "WAVE", 4) != 0 ||
             integer(4) < 36 || za::I64(integer(4)) + 8 > length)
         {
             return false;
@@ -323,8 +324,8 @@ bool validResource(FILE* file, long offset, long length, const char* name)
         }
         return format && samples;
     }
-    if (length < 124 ||
-        (integer(0) != 29 && integer(0) != 30 && ZA_MEMCMP(bytes.data(), "BSP2", 4) && ZA_MEMCMP(bytes.data(), "2PSB", 4)))
+    if (length < 124 || (integer(0) != 29 && integer(0) != 30 && ZA_MEMCMP(bytes.data(), "BSP2", 4) != 0 &&
+                         ZA_MEMCMP(bytes.data(), "2PSB", 4) != 0))
     {
         return false;
     }
@@ -526,27 +527,27 @@ constexpr const char* quothResources[] = {
 // A third-party campaign's own checks (AD's, Dwell's, Quoth's): which release it is, the files its folder must not supply.
 struct CampaignChecks
 {
-    const char* alias;                      // a second folder name it is found under ("dwellv2p2": the zip's), or null
-    int (*version)(const char* folder);     // 1: the release played; 3: another version (refused, said once)
-    bool (*skipInFolder)(const char* file); // its folder does not supply this file (its progs, quake.rc, id's files)
-    bool experimental;                      // played from Select Campaign after a notice (its own developer launch)
-    bool (*skipOutside)(const char* file);  // its content in every campaign while installed: what its folder does not
-                                           // supply in another (its models, sounds only); null: mounted as the campaign only
+    const char* alias{};                  // a second folder name it is found under ("dwellv2p2": the zip's), or null
+    int (*version)(const char* folder){}; // 1: the release played; 3: another version (refused, said once)
+    bool (*skipInFolder)(const char* file){}; // its folder does not supply this file (its progs, quake.rc, id's files)
+    bool experimental{};                      // played from Select Campaign after a notice (its own developer launch)
+    bool (*skipOutside)(const char* file){};  // its content in every campaign while installed: what its folder does not
+                                             // supply in another (its models, sounds only); null: mounted as the campaign only
     const char* release = nullptr; // the release played, for "another version" ("v2.2")
 };
 struct Campaign
 {
-    const char*        folder;
-    const char*        title;
-    const char*        start;
-    int                schema;
-    bool               nativeReady;
-    const char* const* resources;
-    za::SizeT          resourceCount;
-    int                status;
-    char               root[MAX_OSPATH];
+    const char*        folder{};
+    const char*        title{};
+    const char*        start{};
+    int                schema{};
+    bool               nativeReady{};
+    const char* const* resources{};
+    za::SizeT          resourceCount{};
+    int                status{};
+    char               root[MAX_OSPATH]{};
     CampaignChecks     checks;
-    char               dir[16]; // the folder it was found under (folder, or checks.alias): its search path's name
+    char               dir[16]{}; // the folder it was found under (folder, or checks.alias): its search path's name
 };
 // The installer mirrors nativeReady and soloOnly() (Installer/.../ExpansionDetector.cs, its "ready" labels); its
 // self-test "expansions: readiness matches the engine" fails until both agree.
@@ -990,7 +991,7 @@ static bool                   ownedLocalizationRootsKnown = false;
 // changes com_basedirs (and therefore cannot redirect saves/configs to a store).
 extern "C" char* VR_LoadOwnedLocalization(const char* name)
 {
-    if (ZA_STRNCMP(name, "localization/loc_", 17) || ZA_STRCHR(name, ':') || ZA_STRSTR(name, ".."))
+    if (ZA_STRNCMP(name, "localization/loc_", 17) != 0 || ZA_STRCHR(name, ':') || ZA_STRSTR(name, ".."))
     {
         return nullptr;
     }
@@ -1030,13 +1031,15 @@ extern "C" char* VR_LoadOwnedLocalization(const char* name)
             return;
         }
         // A separate line between tables preserves the final entry of files without a newline.
-        char            marker[MAX_OSPATH + 32];
-        const za::SizeT markerLength = q_snprintf(marker, sizeof(marker), "// vr-language-source %s\n", source);
+        char marker[MAX_OSPATH + 32];
+        q_snprintf(marker, sizeof(marker), "// vr-language-source %s\n", source);
+        const za::SizeT markerLength = ZA_STRLEN(marker); // (not snprintf's count: a long path cut, not read past)
         result = static_cast<char*>(VR_HeapRealloc(result, used + markerLength + static_cast<za::SizeT>(length) + 2));
         ZA_MEMCPY(result + used, marker, markerLength);
         used += markerLength;
         ZA_MEMCPY(result + used, buffer, static_cast<za::SizeT>(length));
         used += static_cast<za::SizeT>(length);
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): result was grown by the marker, the file and 2
         result[used++] = '\n';
         result[used]   = 0;
         VR_HeapFree(buffer);
@@ -1090,7 +1093,7 @@ extern "C" char* VR_LoadOwnedLocalization(const char* name)
                         {
                             break;
                         }
-                        if (!ZA_MEMCHR(item.name, 0, sizeof(item.name)) || ZA_STRCMP(item.name, name))
+                        if (!ZA_MEMCHR(item.name, 0, sizeof(item.name)) || ZA_STRCMP(item.name, name) != 0)
                         {
                             continue;
                         }
@@ -1786,7 +1789,7 @@ extern "C" int VR_SkipSearchPath(const char* filename, const char* path)
         const Campaign& c = campaigns[activeCampaign];
         for (za::SizeT r = 0; r < c.resourceCount; ++r)
         {
-            if (ZA_STRNCMP(c.resources[r], "maps/", 5))
+            if (ZA_STRNCMP(c.resources[r], "maps/", 5) != 0)
             {
                 continue;
             }

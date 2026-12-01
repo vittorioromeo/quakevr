@@ -741,7 +741,7 @@ void flatTestStep()
             {
                 test.clip = cl.stats[protocol::STAT_QVR_WEAPONCLIP2];
                 test.ammo = cl.stats[STAT_NAILS];
-                result(ws().choices[want].usable && test.clip > 0,
+                result(want >= 0 && ws().choices[want].usable && test.clip > 0,
                        va("UNLOAD lit (%d rounds in the nailgun, %d nails)", test.clip, test.ammo));
                 const int flip = choiceOfKey(keyFlip);
                 result(flip >= 0 && !ws().choices[flip].usable, "FLIP GRIP greyed: the nailgun's grip does not flip");
@@ -765,7 +765,7 @@ void flatTestStep()
             const int want = choiceOfKey(keyDrop);
             if (flatPointed(want, "the cursor onto DROP"))
             {
-                result(ws().choices[want].usable, "DROP lit: the right hand holds a weapon");
+                result(want >= 0 && ws().choices[want].usable, "DROP lit: the right hand holds a weapon");
                 flatKey(main, false);
             }
             break;
@@ -811,7 +811,7 @@ void flatTestStep()
             const int want = choiceOfKey(keyFlip);
             if (flatPointed(want, "the cursor onto FLIP GRIP"))
             {
-                result(ws().choices[want].usable, "FLIP GRIP lit: the right hand holds the dagger");
+                result(want >= 0 && ws().choices[want].usable, "FLIP GRIP lit: the right hand holds the dagger");
             }
             break;
         }
@@ -1497,7 +1497,7 @@ void testStep()
             {
                 test.clip = cl.stats[protocol::STAT_QVR_WEAPONCLIP];
                 test.ammo = cl.stats[STAT_SHELLS];
-                result(ws().choices[want].usable && test.clip > 0,
+                result(want >= 0 && ws().choices[want].usable && test.clip > 0,
                        va("UNLOAD lit for the right hand's shotgun (%d shells in it, %d in the reserve)",
                           test.clip,
                           test.ammo));
@@ -1638,7 +1638,7 @@ void testStep()
             {
                 result(un >= 0 && !ws().choices[un].usable && cl.stats[protocol::STAT_QVR_WEAPONCLIP2] == 0,
                        "UNLOAD greyed: nothing in the left hand's nailgun");
-                result(ws().choices[want].usable, "DROP lit: the left hand holds the nailgun");
+                result(want >= 0 && ws().choices[want].usable, "DROP lit: the left hand holds the nailgun");
                 press(off, false);
             }
             break;
@@ -1671,7 +1671,7 @@ void testStep()
             aimAt(main, want);
             if (waitFor(want >= 0 && ws().hovered == want, "the right hand onto FLIP GRIP"))
             {
-                result(ws().choices[want].usable, "FLIP GRIP lit: the right hand holds the dagger");
+                result(want >= 0 && ws().choices[want].usable, "FLIP GRIP lit: the right hand holds the dagger");
                 press(main, false);
             }
             break;

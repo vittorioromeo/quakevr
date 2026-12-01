@@ -30,8 +30,8 @@ constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm missing_targetname_nl {66948}; // ") - Missing targetname!\n"
 constexpr game::StrImm random_monster_not_supported_nl {66949}; // ") - Random monster not supported!\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -51,7 +51,7 @@ void ad_func_spawn ()
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, qstr::empty))
+	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
 		// dprint(") - Missing targetname!\n");
@@ -83,7 +83,7 @@ void ad_func_spawn ()
 	// self.classname = self.ad_spawnclassname;
 	self.set (&qfields::classname, self->ad_spawnclassname);
 	// self.ad_spawnfunction();
-	QCALLD(self->ad_spawnfunction);
+	QCALLD (self->ad_spawnfunction);
 	// }
 }
 } // namespace qc
@@ -93,8 +93,8 @@ namespace qct
 {
 void ad_func_spawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_func_spawn ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

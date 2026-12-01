@@ -2096,6 +2096,7 @@ struct Posed
     glm::mat3                         thighNow[2]{glm::mat3{1.f}, glm::mat3{1.f}};
     glm::mat3                         thighStill[2]{glm::mat3{1.f}, glm::mat3{1.f}};
     float climb{0.f}; // (ropes8b) the climbing pose's weight as posed (climbHang): Follower::thigh's gear on the hips
+    int   frame{-1};  // (mantleelbow) host_framecount when posed (shoulderLastPosed: kept by hide())
 };
 
 Posed    posed;
@@ -2692,7 +2693,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             k.steps[side]    = footSteps[side];
         }
         // Body tracking's debug skeleton and error log (vr_bodytrack.cpp).
-        bodytrack::Posed bt;
+        bodytrack::Posed bt{};
         bt.pelvis  = b.bones[Pelvis].pos;
         bt.top     = b.bones[Head].pos;
         bt.neutral = safeNormalize(UP * (glm::distance(bind().pos[Pelvis], bind().pos[Head]) * b.m2w) +
@@ -2792,7 +2793,8 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
                       : flatplay::eyeNudge(s.headAngles)); // (the flatscreen eye, nudged: its inside is hidden from there too)
     posed.m2w = b.m2w;
 
-    posed.ent = ent;
+    posed.ent   = ent;
+    posed.frame = host_framecount;
     if (!posingOther())
     {
         playersteps::frame(posedSkeleton); // the player's steps on the feet just posed
@@ -3277,6 +3279,16 @@ void solveArms(const hands::State& s, const HandPose handPoses[2])
 bool shoulder(int side, Shoulder& out)
 {
     if (!posed.ent || side < 0 || side > 1)
+    {
+        return false;
+    }
+    out = posed.shoulders[side];
+    return true;
+}
+
+bool shoulderLastPosed(int side, Shoulder& out)
+{
+    if (posed.frame < 0 || host_framecount - posed.frame > 1 || side < 0 || side > 1)
     {
         return false;
     }

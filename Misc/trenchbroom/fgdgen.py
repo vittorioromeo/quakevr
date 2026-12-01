@@ -404,12 +404,13 @@ def game_code_files():
 
 
 # A game function in the C++: its `// <file>.qc:<line>` line, then its definition line.
-CPP_FUNC_RE = re.compile(r"^// \S+\.qc:\d+\n([^\n]*?)\b([A-Za-z_]\w*) \(([^()\n]*)\)\n\{\n(.*?)\n\}$", re.S | re.M)
+# (Any spacing: the game files are clang-formatted; a long parameter list wrapped onto several lines.)
+CPP_FUNC_RE = re.compile(r"^// \S+\.qc:\d+\n([^\n]*?)\b([A-Za-z_]\w*)[ \t]*\(([^()]*)\)[ \t]*\n\{\n(.*?)\n\}$", re.S | re.M)
 
 
 # A rewritten function's field reads and stores (game_ent.h, docs/vr-port/GAME_CPP_IDIOMS.md): self->field,
 # self.set (&qfields::field, ...), self.str/ent/fn (&qfields::field).
-CPP_SELF_FIELD_RE = re.compile(r"\bself(?:->(\w+)|\.(set|str|ent|fn) \(&qfields::(\w+))")
+CPP_SELF_FIELD_RE = re.compile(r"\bself(?:\s*->\s*(\w+)|\s*\.\s*(set|str|ent|fn)\s*\(\s*&\s*qfields::(\w+))")
 
 
 def quakec_view(body):
@@ -481,8 +482,8 @@ def load_qc():
                 assigned.add(a.group(1))      # passed as a function value (SUB_CalcMove's callback...)
             if name not in funcs:
                 # (self as a parameter, GAME_CPP_IDIOMS step 7: still the table's void() function)
-                params = re.sub(r"^Ent self(?:,\s*|$)", "", m.group(3).strip())
-                funcs[name] = (f, params, "{\n" + view + "\n}", re.search(r"QCPP_STATE\(|\.state \(", cbody) is not None)
+                params = re.sub(r"^Ent\s+self(?:\s*,\s*|$)", "", " ".join(m.group(3).split()))
+                funcs[name] = (f, params, "{\n" + view + "\n}", re.search(r"QCPP_STATE\s*\(|\.state\s*\(", cbody) is not None)
     # Copper's own classnames (no Quake VR spawn function of that name): its cu_<classname>'s entry, as <classname>.
     COPPER_NAMES.clear()
     for name, (f, q) in copper_quaked.items():

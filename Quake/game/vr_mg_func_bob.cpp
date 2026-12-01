@@ -29,8 +29,8 @@ constexpr int MG_func_bob_think = 1731;
 constexpr int MG_func_bob_use = 1732;
 constexpr int func_bob = 1733;
 } // namespace fnum
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -47,16 +47,16 @@ glm::vec3 MG_func_bob_GetPositionForAngle (Ent self, float an)
 	// self.count += (an);
 	self.set (&qfields::count, self->count + an);
 	// self.count = MG_mod(self.count, 360);
-	self.set (&qfields::count, qc::MG_mod(self->count, 360.0f));
+	self.set (&qfields::count, qc::MG_mod (self->count, 360.0f));
 	// float dd = MG_sin(self.count);
-	dd = qc::MG_sin(self->count);
+	dd = qc::MG_sin (self->count);
 	// vector offs = self.dest * dd;
 	offs = self->dest * dd;
 	// if(self.dest2)
-	if (!qvnot(self->dest2))
+	if (!qvnot (self->dest2))
 	{
 		// float ddc = MG_cos(self.count);
-		ddc = qc::MG_cos(self->count);
+		ddc = qc::MG_cos (self->count);
 		// offs+= (self.dest2 * ddc);
 		offs = offs + (self->dest2 * ddc);
 	}
@@ -70,12 +70,12 @@ void MG_func_bob_blocked ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_bob_blocked);
 	// if(self.attack_finished > time) return;
-	if (E(G->self)->attack_finished > G->time)
+	if (E (G->self)->attack_finished > G->time)
 	{
 		return;
 	}
 	// T_Damage(other, self, self, self.dmg);
-	qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
+	qc::T_Damage (G->other, G->self, G->self, E (G->self)->dmg);
 	// self.attack_finished = time + 0.5;
 	game::self ().set (&qfields::attack_finished, G->time + 0.5f);
 	// }
@@ -88,7 +88,7 @@ void MG_func_bob_tick (Ent self, float dt)
 	const FnFrame frame (fnum::MG_func_bob_tick);
 	glm::vec3 offs;
 	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * dt);
-	offs = qc::MG_func_bob_GetPositionForAngle(self, self->avelocity.x * dt);
+	offs = qc::MG_func_bob_GetPositionForAngle (self, self->avelocity.x * dt);
 	// setorigin(self, offs);
 	bi::setorigin (self, offs);
 	// }
@@ -101,7 +101,7 @@ void MG_func_bob_think (Ent self)
 	const FnFrame frame (fnum::MG_func_bob_think);
 	glm::vec3 offs, diff;
 	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * FUNC_BOB_THINKINTERVAL);
-	offs = qc::MG_func_bob_GetPositionForAngle(self, self->avelocity.x * G->VR_MELEE_FREE_GRIP_);
+	offs = qc::MG_func_bob_GetPositionForAngle (self, self->avelocity.x * G->VR_MELEE_FREE_GRIP_);
 	// vector diff = offs - self.origin;
 	diff = offs - self->origin;
 	// self.velocity = diff * (1/FUNC_BOB_THINKINTERVAL);
@@ -123,7 +123,7 @@ void MG_func_bob_use (Ent self)
 		if (self->solid != 0.0f)
 		{
 			// self.velocity = '0 0 0';
-			self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+			self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// self.nextthink = -1;
 			self.set (&qfields::nextthink, -1.0f);
 			// else
@@ -131,7 +131,7 @@ void MG_func_bob_use (Ent self)
 		}
 		else
 		{
-			qc::MG_RemoveFrameTickEntity(self);
+			qc::MG_RemoveFrameTickEntity (self);
 			// else
 			// if(self.solid)
 		}
@@ -139,13 +139,13 @@ void MG_func_bob_use (Ent self)
 	else if (self->solid != 0.0f)
 	{
 		// MG_func_bob_think();
-		qc::MG_func_bob_think(self);
+		qc::MG_func_bob_think (self);
 		// else
 		// MG_RegisterFrameTickEntity(self);
 	}
 	else
 	{
-		qc::MG_RegisterFrameTickEntity(self);
+		qc::MG_RegisterFrameTickEntity (self);
 		// self.state = 1 - self.state;
 	}
 	self.set (&qfields::state, 1.0f - self->state);
@@ -159,8 +159,8 @@ void func_bob (Ent self)
 	const FnFrame frame (fnum::func_bob);
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard(self);
-	if (!QI(t0))
+	t0 = qc::MG_WorldGuard (self);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -169,22 +169,22 @@ void func_bob (Ent self)
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// if(!self.dest) self.dest = '0 0 64';
-	if (qvnot(self->dest))
+	if (qvnot (self->dest))
 	{
-		self.set (&qfields::dest, glm::vec3(0.0f, 0.0f, 64.0f));
+		self.set (&qfields::dest, glm::vec3 (0.0f, 0.0f, 64.0f));
 	}
 	// if(!self.wait) self.wait = 10;
-	if (!QI(self->wait))
+	if (!QI (self->wait))
 	{
 		self.set (&qfields::wait, 10.0f);
 	}
 	// if(!self.dmg) self.dmg = 1;
-	if (!QI(self->dmg))
+	if (!QI (self->dmg))
 	{
 		self.set (&qfields::dmg, 1.0f);
 	}
 	// self.avelocity_x = 360 / self.wait;
-	QSETF(self, fld::avelocity_x, 148777, 360.0f / self->wait);
+	QSETF (self, fld::avelocity_x, 148777, 360.0f / self->wait);
 	// self.count = 360 * self.delay;
 	self.set (&qfields::count, 360.0f * self->delay);
 	// self.use = MG_func_bob_use;
@@ -217,7 +217,7 @@ void func_bob (Ent self)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// MG_func_bob_use();
-		qc::MG_func_bob_use(self);
+		qc::MG_func_bob_use (self);
 	}
 	// }
 }
@@ -228,38 +228,38 @@ namespace qct
 {
 void MG_func_bob_GetPositionForAngle ()
 {
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::MG_func_bob_GetPositionForAngle (game::self (), F(OFS_PARM0));
-	QSETV(OFS_RETURN, r);
+	float* const qg = qcvm->globals;
+	const glm::vec3 r = qc::MG_func_bob_GetPositionForAngle (game::self (), F (OFS_PARM0));
+	QSETV (OFS_RETURN, r);
 }
 void MG_func_bob_blocked ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_func_bob_blocked ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_func_bob_tick ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG_func_bob_tick (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG_func_bob_tick (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void MG_func_bob_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_func_bob_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_func_bob_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_func_bob_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_bob ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_bob (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

@@ -43,8 +43,8 @@ constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
 constexpr game::StrImm vr_debug_disarm {51810}; // "vr_debug_disarm"
 constexpr game::StrImm vr_eyeshot {72741}; // "vr_eyeshot"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -67,13 +67,15 @@ void VR_DHV_Frame ()
 	// float t = time - vr_dhv_t0;
 	t = G->time - G->vr_dhv_t0;
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
-	t1 = QCPP_ADDRESS(pl, fld::flags, 742774);
-	QCPP_STOREP(t1, QI((float)((int)(float)((int)E(pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_)));
+	t1 = QCPP_ADDRESS (pl, fld::flags, 742774);
+	QCPP_STOREP (t1,
+	             QI ((float)((int)(float)((int)E (pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) |
+	                         (int)G->VR_HANDGUARD_MAIN_)));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
 		// vr_dhv_was = cvar_hget(cvarh_vr_debug_disarm);
-		G->vr_dhv_was = qbi::cvar_hget(G->cvarh_vr_debug_disarm);
+		G->vr_dhv_was = qbi::cvar_hget (G->cvarh_vr_debug_disarm);
 		// cvar_set("vr_debug_disarm", "1");
 		bi::cvar_set (qstr::vr_debug_disarm, qstr::n1);
 		// vr_dhv_w = 0;
@@ -99,13 +101,13 @@ void VR_DHV_Frame ()
 		{
 			ternary = 2.0f;
 		}
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary, 48.0f).ofs ();
-		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = Ent (I(OFS_RETURN));
+		I (OFS_RETURN) = qc::VR_AGT_Spawn (ternary, 48.0f).ofs ();
+		g_ = I (OFS_RETURN);
+		G->vr_agt_grunt = Ent (I (OFS_RETURN));
 		// vr_dhv_still = 0;
 		G->vr_dhv_still = 0.0f;
 		// vr_dhv_last = '0 0 0';
-		G->vr_dhv_last = glm::vec3(0.0f, 0.0f, 0.0f);
+		G->vr_dhv_last = glm::vec3 (0.0f, 0.0f, 0.0f);
 		// vr_dhv_t0 = time;
 		G->vr_dhv_t0 = G->time;
 		// vr_agt_step = 2;
@@ -127,7 +129,7 @@ void VR_DHV_Frame ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		// entity p = g.vr_ag_prop;
-		p = E(g_)->vr_ag_prop.ofs ();
+		p = E (g_)->vr_ag_prop.ofs ();
 		// vector o = p ? weapondrawnpose(p, 0, 30) : '0 0 0';
 		if (p)
 		{
@@ -136,16 +138,16 @@ void VR_DHV_Frame ()
 		}
 		else
 		{
-			ternary_77509 = glm::vec3(0.0f, 0.0f, 0.0f);
+			ternary_77509 = glm::vec3 (0.0f, 0.0f, 0.0f);
 		}
 		o = ternary_77509;
 		// vr_dhv_still = (o != '0 0 0' && vlen(o - vr_dhv_last) < 0.05) ? vr_dhv_still + 1 : 0;
-		t0 = qvne(o, glm::vec3(0.0f, 0.0f, 0.0f));
-		if (QI(t0))
+		t0 = qvne (o, glm::vec3 (0.0f, 0.0f, 0.0f));
+		if (QI (t0))
 		{
-			t1 = QI(qbi::vlen(o - G->vr_dhv_last) < 0.0500000007f);
+			t1 = QI (qbi::vlen (o - G->vr_dhv_last) < 0.0500000007f);
 		}
-		if (t0 && QF(t1))
+		if (t0 && QF (t1))
 		{
 			ternary_77512 = G->vr_dhv_still + 1.0f;
 		}
@@ -163,9 +165,9 @@ void VR_DHV_Frame ()
 			if (t > 10.0f)
 			{
 				// VR_AGT_Check(sprintf("disarmhullview %s: timed out (its weapon never drawn and still)", wn), FALSE);
-				F(OFS_PARM0) = bi::sprintf (qstr::disarmhullview_s_timed_out_its_weapon, wn).bits ();
-				F(OFS_PARM1) = G->cVR_OffHand;
-				QCPP_CALL(742848, 2, qct::VR_AGT_Check);
+				F (OFS_PARM0) = bi::sprintf (qstr::disarmhullview_s_timed_out_its_weapon, wn).bits ();
+				F (OFS_PARM1) = G->cVR_OffHand;
+				QCPP_CALL (742848, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 4;
 				G->vr_agt_step = 4.0f;
 			}
@@ -177,7 +179,7 @@ void VR_DHV_Frame ()
 		// localcmd("screenshot\n");
 		bi::localcmd (qstr::screenshot_nl);
 		// VR_AGT_Print(sprintf("disarmhullview: %s", wn));
-		qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::disarmhullview_s, wn).bits ())));
+		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::disarmhullview_s, wn).bits ())));
 		// vr_dhv_t0 = time;
 		G->vr_dhv_t0 = G->time;
 		// vr_agt_step = 3;
@@ -207,7 +209,7 @@ void VR_DHV_Frame ()
 		// vr_agk_test_hold = 0;
 		G->vr_agk_test_hold = 0.0f;
 		// VR_AGT_Remove(g);
-		qc::VR_AGT_Remove(Ent (g_));
+		qc::VR_AGT_Remove (Ent (g_));
 		// vr_agt_grunt = world;
 		G->vr_agt_grunt = G->world;
 		// vr_dhv_w = vr_dhv_w + 1;
@@ -228,7 +230,7 @@ void VR_DHV_Frame ()
 	// cvar_set("vr_debug_disarm", ftos(vr_dhv_was));
 	bi::cvar_set (qstr::vr_debug_disarm, Str (QI (bi::ftos (G->vr_dhv_was).bits ())));
 	// pl.flags = pl.flags - (pl.flags & (FL_GODMODE | FL_NOTARGET));
-	t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)192.0f);
+	t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)192.0f);
 	Ent (pl).set (&qfields::flags, t0);
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;
@@ -243,9 +245,9 @@ namespace qct
 {
 void VR_DHV_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_DHV_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

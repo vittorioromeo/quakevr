@@ -1492,6 +1492,7 @@ void testFrame()
             click("Load");
             break;
         case 22:
+            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): w0: the first wave, there when waves.size() == 2
             check(!ZA_STRCMP(ed.name, testName) && ed.preset.waves.size() == 2 && !ZA_STRCMP(w0->entries[1].kind, "grunt"),
                   "Load: it's back");
             click("Normal");

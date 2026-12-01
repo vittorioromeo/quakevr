@@ -68,7 +68,8 @@ constexpr game::StrImm enforcer_rule_1_10_on_the {59038}; // "enforcer: rule 1: 
 constexpr game::StrImm enforcer_s_a_shot_at_each {59036}; // "enforcer (%s): a shot at each plate strikes that plate (w..."
 constexpr game::StrImm enforcer_the_client_s_word_type {59067}; // "enforcer: the client's word: type %g, pieces %g, wear %g ..."
 constexpr game::StrImm enforcer_the_power_pack_no_plate {59037}; // "enforcer: the power pack no plate (piece %g), 10 there ta..."
-constexpr game::StrImm enforcer_the_right_pauldron_broken_its {59039}; // "enforcer: the right pauldron broken, its debris %s (skin ..."
+constexpr game::StrImm enforcer_the_right_pauldron_broken_its {
+    59039}; // "enforcer: the right pauldron broken, its debris %s (skin ..."
 constexpr game::StrImm enforcer_the_skill_s_roll_dresses {59041}; // "enforcer: the skill's roll dresses it (type %g, pieces %g)"
 constexpr game::StrImm enforcer_wear_on_the_server_g {59043}; // "enforcer: wear on the server %g (4099: the cuirass batter..."
 constexpr game::StrImm every_piece_broke_into_debris_g {59063}; // "every piece broke into debris (%g of %g; %g half models p..."
@@ -120,8 +121,8 @@ constexpr game::StrImm vr_ar_debris {57979}; // "vr_ar_debris"
 constexpr game::StrImm vr_ragdoll_speeds_nl_vr_ragdoll {59055}; // "vr_ragdoll_speeds\nvr_ragdoll_list\necho agarmor deaths o..."
 constexpr game::StrImm wear_the_cuirass_at_20_of {59034}; // "wear: the cuirass at 20 of 31 dented (wear %g), at 10 bat..."
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -138,16 +139,16 @@ void VR_ART_Check (float ok, Str what)
 	if (ok != 0.0f)
 	{
 		// VR_Test_Count(TRUE);
-		qc::VR_Test_Count(G->TRUE_);
+		qc::VR_Test_Count (G->TRUE_);
 		// VR_Test_Print(sprintf("agarmor test: PASS %s\n", what));
-		qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::agarmor_test_pass_s_nl, what).bits ())));
+		qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::agarmor_test_pass_s_nl, what).bits ())));
 		// };
 		return;
 	}
 	// VR_Test_Count(FALSE);
-	qc::VR_Test_Count(G->cVR_OffHand);
+	qc::VR_Test_Count (G->cVR_OffHand);
 	// VR_Test_Print(sprintf("agarmor test: FAIL %s\n", what));
-	qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::agarmor_test_fail_s_nl, what).bits ())));
+	qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::agarmor_test_fail_s_nl, what).bits ())));
 	// };
 }
 
@@ -156,11 +157,11 @@ float VR_ART_PieceDebris (Str base, float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ART_PieceDebris);
-	float t1 = F(77508); // (read before written on a path: the VM's slot)
+	float t1 = F (77508); // (read before written on a path: the VM's slot)
 	float n, mine, t0;
 	int whole, h, ternary, ternary_77506;
 	// string whole = VR_AgArmor_ModelOf(base, i);
-	whole = qc::VR_AgArmor_ModelOf(base, i).id ();
+	whole = qc::VR_AgArmor_ModelOf (base, i).id ();
 	// float n = 0;
 	n = 0.0f;
 	// vr_art_deb = world;
@@ -176,28 +177,29 @@ float VR_ART_PieceDebris (Str base, float i)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(h != G->world.ofs ())) break;
+		if (!(h != G->world.ofs ()))
+			break;
 		// float mine = h.model == whole || substring(h.model, 0, strlen(whole) + 1) == strcat(whole, "h");
-		t0 = QCPP_SEQ(E(h)->model, whole);
-		if (!QI(t0))
+		t0 = QCPP_SEQ (E (h)->model, whole);
+		if (!QI (t0))
 		{
 			t1 = bi::strlen (Str (whole)) + 1.0f;
-			t1 = bi::substring (E(h)->model, 0.0f, t1).bits ();
-			t1 = QCPP_SEQ(QI(t1), bi::strcat (Str (whole), qstr::h).id ());
+			t1 = bi::substring (E (h)->model, 0.0f, t1).bits ();
+			t1 = QCPP_SEQ (QI (t1), bi::strcat (Str (whole), qstr::h).id ());
 		}
 		mine = t0 || t1;
 		// if(!mine || h.nextthink < time + VR_AgArmor_DebrisTime() - 0.01 || h.cnt == -77)
 		t0 = !mine;
-		if (!QI(t0))
+		if (!QI (t0))
 		{
-			t1 = E(h)->nextthink;
-			F(OFS_RETURN) = qc::VR_AgArmor_DebrisTime();
-			t1 = t1 < ((G->time + F(OFS_RETURN)) - 0.00999999978f);
+			t1 = E (h)->nextthink;
+			F (OFS_RETURN) = qc::VR_AgArmor_DebrisTime ();
+			t1 = t1 < ((G->time + F (OFS_RETURN)) - 0.00999999978f);
 		}
 		t0 = t0 || t1;
-		if (!QI(t0))
+		if (!QI (t0))
 		{
-			t1 = E(h)->cnt == -77.0f;
+			t1 = E (h)->cnt == -77.0f;
 		}
 		if (t0 || t1)
 		{
@@ -228,17 +230,17 @@ float VR_ART_PieceDebris (Str base, float i)
 			}
 			G->vr_art_deb = Ent (ternary_77506);
 			// vr_art_deb_mass = vr_art_deb_mass + h.vr_prop_mass;
-			G->vr_art_deb_mass = G->vr_art_deb_mass + E(h)->vr_prop_mass;
+			G->vr_art_deb_mass = G->vr_art_deb_mass + E (h)->vr_prop_mass;
 			// vr_art_deb_bad = vr_art_deb_bad + (h.vr_rigid != 1 || (h.flags & FL_FORCEGRABBABLE) || vlen(h.maxs - h.mins) < 1);
-			t0 = E(h)->vr_rigid != 1.0f;
-			if (!QI(t0))
+			t0 = E (h)->vr_rigid != 1.0f;
+			if (!QI (t0))
 			{
-				t1 = (float)((int)E(h)->flags & (int)G->FL_FORCEGRABBABLE_);
+				t1 = (float)((int)E (h)->flags & (int)G->FL_FORCEGRABBABLE_);
 			}
 			t0 = t0 || t1;
-			if (!QI(t0))
+			if (!QI (t0))
 			{
-				t1 = qbi::vlen(E(h)->maxs - E(h)->mins) < 1.0f;
+				t1 = qbi::vlen (E (h)->maxs - E (h)->mins) < 1.0f;
 			}
 			G->vr_art_deb_bad = G->vr_art_deb_bad + (t0 || t1);
 			// }
@@ -254,7 +256,7 @@ float VR_ART_Wear (Ent e)
 {
 	const FnFrame frame (fnum::VR_ART_Wear);
 	// float(entity e) VR_ART_Wear = { return e.vr_ar_wear + e.vr_ar_wear2 * 4096; };
-	return E(e)->vr_ar_wear + (E(e)->vr_ar_wear2 * 4096.0f);
+	return E (e)->vr_ar_wear + (E (e)->vr_ar_wear2 * 4096.0f);
 }
 
 // vr_agarmor_test.qc:82
@@ -264,14 +266,14 @@ float VR_ART_ClientWear (Ent c)
 	const FnFrame frame (fnum::VR_ART_ClientWear);
 	float w66, ternary, t0;
 	// float w66 = ragdollbone(c, '2 0 0', QVR_ARMOR_CLIENT);
-	w66 = bi::ragdollbone (c, glm::vec3(2.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
+	w66 = bi::ragdollbone (c, glm::vec3 (2.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
 	// return w66 < 0 ? -1 : w66 + ragdollbone(c, '3 0 0', QVR_ARMOR_CLIENT) * 4096;
 	if (w66 < 0.0f)
 	{
 		ternary = -1.0f;
 		return ternary;
 	}
-	t0 = bi::ragdollbone (c, glm::vec3(3.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_) * 4096.0f;
+	t0 = bi::ragdollbone (c, glm::vec3 (3.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_) * 4096.0f;
 	ternary = w66 + t0;
 	return ternary;
 }
@@ -283,7 +285,7 @@ void VR_ART_SplitCheckBy (game::Fn check, Str who, Str base, float i)
 	const FnFrame frame (fnum::VR_ART_SplitCheckBy);
 	float n, whole, ternary, apart, ternary_77507, t0, t1;
 	// float n = VR_ART_PieceDebris(base, i);
-	n = qc::VR_ART_PieceDebris(base, i);
+	n = qc::VR_ART_PieceDebris (base, i);
 	// float whole = i == 0 ? 4 : 1.5;
 	if (i == 0.0f)
 	{
@@ -307,30 +309,30 @@ void VR_ART_SplitCheckBy (game::Fn check, Str who, Str base, float i)
 		G->vr_art_deb2.set (&qfields::cnt, -77.0f);
 	}
 	// if(!cvar_hget(cvarh_vr_agarmor_split) || i == VR_AR_HELMET)
-	t0 = !qbi::cvar_hget(G->cvarh_vr_agarmor_split);
+	t0 = !qbi::cvar_hget (G->cvarh_vr_agarmor_split);
 	t1 = i == G->TRUE_;
 	if (t0 || t1)
 	{
 		// check(n == 1 && vr_art_deb.model == VR_AgArmor_ModelOf(base, i) && vr_art_deb_bad == 0 && vr_art_deb_mass == whole,
 		t0 = n == 1.0f;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t1 = E(G->vr_art_deb)->model.bits ();
-			t1 = QCPP_SEQ(QI(t1), qc::VR_AgArmor_ModelOf(base, i));
+			t1 = E (G->vr_art_deb)->model.bits ();
+			t1 = QCPP_SEQ (QI (t1), qc::VR_AgArmor_ModelOf (base, i));
 		}
 		t0 = t0 && t1;
 		t0 = t0 && (G->vr_art_deb_bad == 0.0f);
 		t0 = t0 && (G->vr_art_deb_mass == whole);
 		// sprintf("%s: piece %g broke off whole (%g piece: %s, mass %g of %g)", who, i, n, vr_art_deb.model, vr_art_deb_mass, whole));
-		bi::sprintf (qstr::s_piece_g_broke_off_whole, who, i, n, E(G->vr_art_deb)->model.bits (), G->vr_art_deb_mass, whole);
-		QCALLD(check, t0, F(OFS_RETURN));
+		bi::sprintf (qstr::s_piece_g_broke_off_whole, who, i, n, E (G->vr_art_deb)->model.bits (), G->vr_art_deb_mass, whole);
+		QCALLD (check, t0, F (OFS_RETURN));
 		// return;
 		return;
 	}
 	// float apart = vr_art_deb2 != world ? vlen(vr_art_deb2.origin - vr_art_deb.origin) : 0;
 	if (G->vr_art_deb2 != G->world)
 	{
-		t0 = qbi::vlen(E(G->vr_art_deb2)->origin - E(G->vr_art_deb)->origin);
+		t0 = qbi::vlen (E (G->vr_art_deb2)->origin - E (G->vr_art_deb)->origin);
 		ternary_77507 = t0;
 	}
 	else
@@ -339,19 +341,26 @@ void VR_ART_SplitCheckBy (game::Fn check, Str who, Str base, float i)
 	}
 	apart = ternary_77507;
 	// check(n == 2 && vr_art_deb.model != vr_art_deb2.model && vr_art_deb_bad == 0 && apart > 1 &&
-	t0 = n == 2.0f && QCPP_SNE(E(G->vr_art_deb)->model, E(G->vr_art_deb2)->model);
+	t0 = n == 2.0f && QCPP_SNE (E (G->vr_art_deb)->model, E (G->vr_art_deb2)->model);
 	t0 = t0 && (G->vr_art_deb_bad == 0.0f);
 	t1 = apart > 1.0f;
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// fabs(vr_art_deb_mass - whole) < 0.001 && vr_art_deb.vr_prop_mass == vr_art_deb2.vr_prop_mass,
-		t1 = qbi::fabs(G->vr_art_deb_mass - whole) < 0.00100000005f;
+		t1 = qbi::fabs (G->vr_art_deb_mass - whole) < 0.00100000005f;
 	}
-	t0 = (t0 && t1) && E(G->vr_art_deb)->vr_prop_mass == E(G->vr_art_deb2)->vr_prop_mass;
+	t0 = (t0 && t1) && E (G->vr_art_deb)->vr_prop_mass == E (G->vr_art_deb2)->vr_prop_mass;
 	// who, i, n, vr_art_deb.model, vr_art_deb2.model, apart, vr_art_deb_mass));
-	bi::sprintf (qstr::s_piece_g_broke_into_g, who, i, n, E(G->vr_art_deb)->model.bits (), E(G->vr_art_deb2)->model.bits (), apart, G->vr_art_deb_mass);
-	QCALLD(check, t0, F(OFS_RETURN));
+	bi::sprintf (qstr::s_piece_g_broke_into_g,
+	             who,
+	             i,
+	             n,
+	             E (G->vr_art_deb)->model.bits (),
+	             E (G->vr_art_deb2)->model.bits (),
+	             apart,
+	             G->vr_art_deb_mass);
+	QCALLD (check, t0, F (OFS_RETURN));
 	// };
 }
 
@@ -363,27 +372,27 @@ Ent VR_ART_SpawnKind (Ent p, float side, float kind, float ahead)
 	int oldself, g_;
 	glm::vec3 fw, v0;
 	// makevectors(p.angles);
-	bi::makevectors (E(p)->angles);
+	bi::makevectors (E (p)->angles);
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// fw_z = 0;
 	fw.z = 0.0f;
 	// fw = normalize(fw);
-	fw = qbi::normalize(fw);
+	fw = qbi::normalize (fw);
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, p.origin + fw * ahead + v_right * side);
-	v0 = E(p)->origin + (fw * ahead);
+	v0 = E (p)->origin + (fw * ahead);
 	bi::setorigin (G->self, v0 + (G->v_right * side));
 	// self.angles_y = vectoyaw(p.origin - self.origin);
-	bi::vectoyaw (E(p)->origin - E(G->self)->origin);
-	QSETF(G->self, fld::angles_y, 281160, F(OFS_RETURN));
+	bi::vectoyaw (E (p)->origin - E (G->self)->origin);
+	QSETF (G->self, fld::angles_y, 281160, F (OFS_RETURN));
 	// self.weapon = -1; // (its fists)
 	game::self ().set (&qfields::weapon, -1.0f);
 	// VR_AM_Spawn(kind);
-	qc::VR_AM_Spawn(kind);
+	qc::VR_AM_Spawn (kind);
 	// entity g = self;
 	g_ = G->self.ofs ();
 	// self = oldself;
@@ -403,7 +412,7 @@ Ent VR_ART_Spawn (Ent p, float side)
 {
 	const FnFrame frame (fnum::VR_ART_Spawn);
 	// entity(entity p, float side) VR_ART_Spawn = { return VR_ART_SpawnKind(p, side, 0, 128); };
-	return qc::VR_ART_SpawnKind(p, side, 0.0f, 128.0f);
+	return qc::VR_ART_SpawnKind (p, side, 0.0f, 128.0f);
 }
 
 // vr_agarmor_test.qc:141
@@ -413,13 +422,13 @@ float VR_ART_Hit (Ent g_, glm::vec3 p, float part, float d)
 	const FnFrame frame (fnum::VR_ART_Hit);
 	float h0;
 	// float h0 = g.health;
-	h0 = E(g_)->health;
+	h0 = E (g_)->health;
 	// VR_Hit_SetZone(g, part, p);
-	qc::VR_Hit_SetZone(g_, part, p);
+	qc::VR_Hit_SetZone (g_, part, p);
 	// T_Damage(g, world, world, d);
-	qc::T_Damage(g_, G->world, G->world, d);
+	qc::T_Damage (g_, G->world, G->world, d);
 	// return h0 - g.health;
-	return h0 - E(g_)->health;
+	return h0 - E (g_)->health;
 }
 
 // vr_agarmor_test.qc:149
@@ -435,9 +444,10 @@ float VR_ART_Count (float m)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->MOVETYPE_BOUNCE_)) break;
+		if (!(i < G->MOVETYPE_BOUNCE_))
+			break;
 		// n = n + ((m & VR_AgArmor_Bit(i)) != 0);
-		t0 = (float)((int)m & (int)qc::VR_AgArmor_Bit(i));
+		t0 = (float)((int)m & (int)qc::VR_AgArmor_Bit (i));
 		n = n + (t0 != 0.0f);
 		// }
 		i = i + 1.0f;
@@ -451,13 +461,14 @@ void VR_ART_Run ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ART_Run);
-	float i, d, hp, n, f0, c0, c1, c2, made, pieces, split0, sp, m, halve, dm, ternary, h0, h2, hb, d2, sk, chance, best, want, got, bad, w1, t0, t1;
+	float i, d, hp, n, f0, c0, c1, c2, made, pieces, split0, sp, m, halve, dm, ternary, h0, h2, hb, d2, sk, chance,
+	    best, want, got, bad, w1, t0, t1;
 	int a, deb;
 	glm::vec3 pc, ph, pp, ternary_77528, v1;
 	// entity a = vr_art_a;
 	a = G->vr_art_a.ofs ();
 	// float f0 = a.frame; // (its pain frames move its arms: the places found in this one, so put back before each hit)
-	f0 = E(a)->frame;
+	f0 = E (a)->frame;
 	// vector pc = limbpiece(a, 0, 10);
 	pc = bi::limbpiece (Ent (a), 0.0f, 10.0f);
 	// vector ph = limbpiece(a, 1, 10);
@@ -475,128 +486,129 @@ void VR_ART_Run ()
 	t1 = c2 == 2.0f;
 	t0 = t0 && t1;
 	bi::sprintf (qstr::the_pieces_found_at_their_places, c0, c1, c2);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// cvar_set("vr_agarmor_rule", "0");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
 	// VR_AgArmor_Give(a, 1, 1023);
-	qc::VR_AgArmor_Give(Ent (a), 1.0f, 1023.0f);
+	qc::VR_AgArmor_Give (Ent (a), 1.0f, 1023.0f);
 	// hp = a.vr_ar_hp[0];
-	hp = E(a)->vr_ar_hp_0_;
+	hp = E (a)->vr_ar_hp_0_;
 	// d = VR_ART_Hit(a, pc, 0, 10);
-	d = qc::VR_ART_Hit(Ent (a), pc, 0.0f, 10.0f);
+	d = qc::VR_ART_Hit (Ent (a), pc, 0.0f, 10.0f);
 	// VR_ART_Check(d == 7 && a.vr_ar_hp[0] == hp - 3, sprintf("rule 0: 10 on green cuirass takes %g (7), pool %g -> %g", d, hp, a.vr_ar_hp[0]));
 	t0 = d == 7.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = E(a)->vr_ar_hp_0_ == (hp - 3.0f);
+		t1 = E (a)->vr_ar_hp_0_ == (hp - 3.0f);
 	}
 	t0 = t0 && t1;
-	bi::sprintf (qstr::rule_0_10_on_green_cuirass, d, hp, E(a)->vr_ar_hp_0_);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	bi::sprintf (qstr::rule_0_10_on_green_cuirass, d, hp, E (a)->vr_ar_hp_0_);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_AgArmor_Give(a, 3, 1023);
-	qc::VR_AgArmor_Give(Ent (a), 3.0f, 1023.0f);
+	qc::VR_AgArmor_Give (Ent (a), 3.0f, 1023.0f);
 	// d = VR_ART_Hit(a, pc, 0, 10);
-	d = qc::VR_ART_Hit(Ent (a), pc, 0.0f, 10.0f);
+	d = qc::VR_ART_Hit (Ent (a), pc, 0.0f, 10.0f);
 	// VR_ART_Check(d == 2, sprintf("rule 0: 10 on red takes %g (2)", d));
 	t0 = d == 2.0f;
 	bi::sprintf (qstr::rule_0_10_on_red_takes, d);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// cvar_set("vr_agarmor_rule", "1");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n1);
 	// VR_AgArmor_Give(a, 1, 1023);
-	qc::VR_AgArmor_Give(Ent (a), 1.0f, 1023.0f);
+	qc::VR_AgArmor_Give (Ent (a), 1.0f, 1023.0f);
 	// hp = a.vr_ar_hp[0];
-	hp = E(a)->vr_ar_hp_0_;
+	hp = E (a)->vr_ar_hp_0_;
 	// d = VR_ART_Hit(a, pc, 0, 10);
-	d = qc::VR_ART_Hit(Ent (a), pc, 0.0f, 10.0f);
+	d = qc::VR_ART_Hit (Ent (a), pc, 0.0f, 10.0f);
 	// VR_ART_Check(d == 0 && a.vr_ar_hp[0] == hp - 10, sprintf("rule 1: 10 on the cuirass takes %g (0), pool %g", d, a.vr_ar_hp[0]));
 	t0 = d == 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = E(a)->vr_ar_hp_0_ == (hp - 10.0f);
+		t1 = E (a)->vr_ar_hp_0_ == (hp - 10.0f);
 	}
 	t0 = t0 && t1;
-	bi::sprintf (qstr::rule_1_10_on_the_cuirass, d, E(a)->vr_ar_hp_0_);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	bi::sprintf (qstr::rule_1_10_on_the_cuirass, d, E (a)->vr_ar_hp_0_);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// float made = vr_ar_debris_made;
 	made = G->vr_ar_debris_made;
 	// hp = a.vr_ar_hp[0];
-	hp = E(a)->vr_ar_hp_0_;
+	hp = E (a)->vr_ar_hp_0_;
 	// d = VR_ART_Hit(a, pc, 0, 60);
-	d = qc::VR_ART_Hit(Ent (a), pc, 0.0f, 60.0f);
+	d = qc::VR_ART_Hit (Ent (a), pc, 0.0f, 60.0f);
 	// VR_ART_Check(d == 0 && !VR_AgArmor_On(a, 0) && a.vr_ar_mask == 1022,
 	t0 = d == 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = !qc::VR_AgArmor_On(Ent (a), 0.0f);
+		t1 = !qc::VR_AgArmor_On (Ent (a), 0.0f);
 	}
-	t0 = (t0 && t1) && E(a)->vr_ar_mask == 1022.0f;
+	t0 = (t0 && t1) && E (a)->vr_ar_mask == 1022.0f;
 	// sprintf("rule 1: 60 past a pool of %g takes %g (0), the cuirass broken (mask %g)", hp, d, a.vr_ar_mask));
-	bi::sprintf (qstr::rule_1_60_past_a_pool, hp, d, E(a)->vr_ar_mask);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	bi::sprintf (qstr::rule_1_60_past_a_pool, hp, d, E (a)->vr_ar_mask);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// float pieces = VR_ART_PieceDebris("progs/vrgrunt.mdl", 0);
-	pieces = qc::VR_ART_PieceDebris(qstr::progs_vrgrunt_mdl, 0.0f);
+	pieces = qc::VR_ART_PieceDebris (qstr::progs_vrgrunt_mdl, 0.0f);
 	// entity deb = vr_art_deb;
 	deb = G->vr_art_deb.ofs ();
 	// VR_ART_Check(vr_ar_debris_made == made + pieces && deb != world && deb.vr_rigid == 1 &&
 	t1 = deb != G->world.ofs ();
 	t0 = (G->vr_ar_debris_made == (made + pieces)) && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = E(deb)->vr_rigid == 1.0f;
+		t1 = E (deb)->vr_rigid == 1.0f;
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// deb.movetype == MOVETYPE_BOUNCE && !(deb.flags & FL_FORCEGRABBABLE),
-		t1 = E(deb)->movetype == G->MOVETYPE_BOUNCE_;
+		t1 = E (deb)->movetype == G->MOVETYPE_BOUNCE_;
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = !(float)((int)E(deb)->flags & (int)G->FL_FORCEGRABBABLE_);
+		t1 = !(float)((int)E (deb)->flags & (int)G->FL_FORCEGRABBABLE_);
 	}
 	t0 = t0 && t1;
 	// sprintf("the broken cuirass falls as a physics prop (%s, rigid %g), not force-grabbable", deb.model, deb.vr_rigid));
-	bi::sprintf (qstr::the_broken_cuirass_falls_as_a, E(deb)->model.bits (), E(deb)->vr_rigid);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	bi::sprintf (qstr::the_broken_cuirass_falls_as_a, E (deb)->model.bits (), E (deb)->vr_rigid);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_ART_SplitCheckBy(VR_ART_Check, "grunt", "progs/vrgrunt.mdl", 0);
-	qc::VR_ART_SplitCheckBy(G->VR_ART_Check, qstr::grunt, qstr::progs_vrgrunt_mdl, 0.0f);
+	qc::VR_ART_SplitCheckBy (G->VR_ART_Check, qstr::grunt, qstr::progs_vrgrunt_mdl, 0.0f);
 	// cvar_set("vr_agarmor_rule", "0");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
 	// float split0 = cvar_hget(cvarh_vr_agarmor_split);
-	split0 = qbi::cvar_hget(G->cvarh_vr_agarmor_split);
+	split0 = qbi::cvar_hget (G->cvarh_vr_agarmor_split);
 	// cvar_set("vr_agarmor_split", "1");
 	bi::cvar_set (qstr::vr_agarmor_split, qstr::n1);
 	// VR_AgArmor_Give(a, 2, 1023);
-	qc::VR_AgArmor_Give(Ent (a), 2.0f, 1023.0f);
+	qc::VR_AgArmor_Give (Ent (a), 2.0f, 1023.0f);
 	// for(float sp = 1; sp < VR_AR_PIECES; sp++)
 	sp = 1.0f;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(sp < G->MOVETYPE_BOUNCE_)) break;
+		if (!(sp < G->MOVETYPE_BOUNCE_))
+			break;
 		// VR_AgArmor_Break(a, sp);
-		qc::VR_AgArmor_Break(Ent (a), sp);
+		qc::VR_AgArmor_Break (Ent (a), sp);
 		// VR_ART_SplitCheckBy(VR_ART_Check, "grunt", "progs/vrgrunt.mdl", sp);
-		qc::VR_ART_SplitCheckBy(G->VR_ART_Check, qstr::grunt, qstr::progs_vrgrunt_mdl, sp);
+		qc::VR_ART_SplitCheckBy (G->VR_ART_Check, qstr::grunt, qstr::progs_vrgrunt_mdl, sp);
 		// }
 		sp = sp + 1.0f;
 	}
 	// cvar_set("vr_agarmor_split", "0");
 	bi::cvar_set (qstr::vr_agarmor_split, qstr::n0);
 	// VR_AgArmor_Give(a, 2, 1023);
-	qc::VR_AgArmor_Give(Ent (a), 2.0f, 1023.0f);
+	qc::VR_AgArmor_Give (Ent (a), 2.0f, 1023.0f);
 	// VR_AgArmor_Break(a, 4);
-	qc::VR_AgArmor_Break(Ent (a), 4.0f);
+	qc::VR_AgArmor_Break (Ent (a), 4.0f);
 	// VR_ART_SplitCheckBy(VR_ART_Check, "grunt, vr_agarmor_split 0", "progs/vrgrunt.mdl", 4);
-	qc::VR_ART_SplitCheckBy(G->VR_ART_Check, qstr::grunt_vr_agarmor_split_0, qstr::progs_vrgrunt_mdl, 4.0f);
+	qc::VR_ART_SplitCheckBy (G->VR_ART_Check, qstr::grunt_vr_agarmor_split_0, qstr::progs_vrgrunt_mdl, 4.0f);
 	// cvar_set("vr_agarmor_split", ftos(split0));
 	bi::cvar_set (qstr::vr_agarmor_split, Str (QI (bi::ftos (split0).bits ())));
 	// float m = cvar_hget(cvarh_vr_headshot_mult);
-	m = qbi::cvar_hget(G->cvarh_vr_headshot_mult);
+	m = qbi::cvar_hget (G->cvarh_vr_headshot_mult);
 	// float halve = cvar_hget(cvarh_vr_positional_damage) && m > 1;
-	t0 = qbi::cvar_hget(G->cvarh_vr_positional_damage);
+	t0 = qbi::cvar_hget (G->cvarh_vr_positional_damage);
 	halve = t0 && (m > 1.0f);
 	// float dm = halve ? 10 * (1 + (m - 1) * 0.5) : 10 * m;
 	if (halve != 0.0f)
@@ -609,7 +621,7 @@ void VR_ART_Run ()
 	}
 	dm = ternary;
 	// VR_AgArmor_Give(a, 1, 1023);
-	qc::VR_AgArmor_Give(Ent (a), 1.0f, 1023.0f);
+	qc::VR_AgArmor_Give (Ent (a), 1.0f, 1023.0f);
 	// vr_decap_ent = a;
 	G->vr_decap_ent = Ent (a);
 	// vr_decap_time = time;
@@ -617,17 +629,17 @@ void VR_ART_Run ()
 	// vr_decap_limb = -1;
 	G->vr_decap_limb = -1.0f;
 	// d = VR_ART_Hit(a, ph, 1, 10 * m);
-	d = qc::VR_ART_Hit(Ent (a), ph, 1.0f, 10.0f * m);
+	d = qc::VR_ART_Hit (Ent (a), ph, 1.0f, 10.0f * m);
 	// VR_ART_Check(d == ceil(dm - ceil(0.3 * dm)) && vr_decap_ent == world,
-	t0 = d == qbi::ceil(dm - qbi::ceil(0.300000012f * dm));
+	t0 = d == qbi::ceil (dm - qbi::ceil (0.300000012f * dm));
 	t0 = t0 && (G->vr_decap_ent == G->world);
 	// sprintf("headshot of %g on a helmet takes %g (%g), the pop stopped", 10 * m, d, ceil(dm - ceil(0.3 * dm))));
 	t1 = 10.0f * m;
-	F(OFS_RETURN) = qbi::ceil(dm - qbi::ceil(0.300000012f * dm));
-	bi::sprintf (qstr::headshot_of_g_on_a_helmet, t1, d, F(OFS_RETURN));
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	F (OFS_RETURN) = qbi::ceil (dm - qbi::ceil (0.300000012f * dm));
+	bi::sprintf (qstr::headshot_of_g_on_a_helmet, t1, d, F (OFS_RETURN));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_AgArmor_Give(a, 1, 1023 - 2);
-	qc::VR_AgArmor_Give(Ent (a), 1.0f, 1021.0f);
+	qc::VR_AgArmor_Give (Ent (a), 1.0f, 1021.0f);
 	// vr_decap_ent = a;
 	G->vr_decap_ent = Ent (a);
 	// vr_decap_time = time;
@@ -635,30 +647,31 @@ void VR_ART_Run ()
 	// vr_decap_limb = -1;
 	G->vr_decap_limb = -1.0f;
 	// d = VR_ART_Hit(a, ph, 1, 10 * m);
-	d = qc::VR_ART_Hit(Ent (a), ph, 1.0f, 10.0f * m);
+	d = qc::VR_ART_Hit (Ent (a), ph, 1.0f, 10.0f * m);
 	// VR_ART_Check(d == ceil(10 * m) && vr_decap_ent == a, sprintf("headshot of %g with no helmet takes %g, the pop stands", 10 * m, d));
-	t0 = d == qbi::ceil(10.0f * m);
+	t0 = d == qbi::ceil (10.0f * m);
 	t0 = t0 && (G->vr_decap_ent.ofs () == a);
 	bi::sprintf (qstr::headshot_of_g_with_no_helmet, 10.0f * m, d);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// vr_decap_ent = world;
 	G->vr_decap_ent = G->world;
 	// VR_AgArmor_Give(a, 1, 1023);
-	qc::VR_AgArmor_Give(Ent (a), 1.0f, 1023.0f);
+	qc::VR_AgArmor_Give (Ent (a), 1.0f, 1023.0f);
 	// float h0 = a.vr_ar_hp[0];
-	h0 = E(a)->vr_ar_hp_0_;
+	h0 = E (a)->vr_ar_hp_0_;
 	// float h2 = a.vr_ar_hp[2];
-	h2 = QCPP_LOADF(a, I(g::vr_ar_hp + 2));
+	h2 = QCPP_LOADF (a, I (g::vr_ar_hp + 2));
 	// a.frame = f0;
 	Ent (a).set (&qfields::frame, f0);
 	// ClearMultiDamage();
-	qc::ClearMultiDamage();
+	qc::ClearMultiDamage ();
 	// for(i = 0; i < 6; i++)
 	i = 0.0f;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < 6.0f)) break;
+		if (!(i < 6.0f))
+			break;
 		// VR_Hit_SetZone(a, 0, (i < 3) ? pc : pp);
 		if (i < 3.0f)
 		{
@@ -668,29 +681,34 @@ void VR_ART_Run ()
 		{
 			ternary_77528 = pp;
 		}
-		qc::VR_Hit_SetZone(Ent (a), 0.0f, ternary_77528);
+		qc::VR_Hit_SetZone (Ent (a), 0.0f, ternary_77528);
 		// AddMultiDamage(a, 4);
-		qc::AddMultiDamage(Ent (a), 4.0f);
+		qc::AddMultiDamage (Ent (a), 4.0f);
 		// }
 		i = i + 1.0f;
 	}
 	// float hb = a.health;
-	hb = E(a)->health;
+	hb = E (a)->health;
 	// ApplyMultiDamage();
-	qc::ApplyMultiDamage();
+	qc::ApplyMultiDamage ();
 	// VR_ART_Check(a.vr_ar_hp[0] == h0 - 4 && a.vr_ar_hp[2] == h2 - 4 && hb - a.health == 16,
 	t1 = h0 - 4.0f;
-	t0 = E(a)->vr_ar_hp_0_ == t1;
-	if (QI(t0))
+	t0 = E (a)->vr_ar_hp_0_ == t1;
+	if (QI (t0))
 	{
-		t1 = QCPP_LOADF(a, I(g::vr_ar_hp + 2)) == (h2 - 4.0f);
+		t1 = QCPP_LOADF (a, I (g::vr_ar_hp + 2)) == (h2 - 4.0f);
 	}
-	t0 = (t0 && t1) && (hb - E(a)->health) == 16.0f;
+	t0 = (t0 && t1) && (hb - E (a)->health) == 16.0f;
 	// sprintf("pellets: cuirass %g -> %g, pauldron %g -> %g, health took %g (16)", h0, a.vr_ar_hp[0], h2, a.vr_ar_hp[2], hb - a.health));
-	bi::sprintf (qstr::pellets_cuirass_g_g_pauldron_g, h0, E(a)->vr_ar_hp_0_, h2, QCPP_LOADF(a, I(g::vr_ar_hp + 2)), hb - E(a)->health);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	bi::sprintf (qstr::pellets_cuirass_g_g_pauldron_g,
+	             h0,
+	             E (a)->vr_ar_hp_0_,
+	             h2,
+	             QCPP_LOADF (a, I (g::vr_ar_hp + 2)),
+	             hb - E (a)->health);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_AgArmor_Give(a, 1, 1023);
-	qc::VR_AgArmor_Give(Ent (a), 1.0f, 1023.0f);
+	qc::VR_AgArmor_Give (Ent (a), 1.0f, 1023.0f);
 	// vr_decap_ent = a;
 	G->vr_decap_ent = Ent (a);
 	// vr_decap_time = time;
@@ -702,15 +720,15 @@ void VR_ART_Run ()
 	// a.frame = f0;
 	Ent (a).set (&qfields::frame, f0);
 	// VR_ART_Hit(a, pp, 2, 1);
-	qc::VR_ART_Hit(Ent (a), pp, 2.0f, 1.0f);
+	qc::VR_ART_Hit (Ent (a), pp, 2.0f, 1.0f);
 	// VR_ART_Check(vr_decap_ent == world, "a cut under the unbroken pauldron stopped");
-	qc::VR_ART_Check(float(G->vr_decap_ent == G->world), qstr::a_cut_under_the_unbroken_pauldron);
+	qc::VR_ART_Check (float (G->vr_decap_ent == G->world), qstr::a_cut_under_the_unbroken_pauldron);
 	// a.vr_ar_hp[2] = 1;
-	QSETF(a, I(g::vr_ar_hp + 2), 281581, 1.0f);
+	QSETF (a, I (g::vr_ar_hp + 2), 281581, 1.0f);
 	// a.frame = f0;
 	Ent (a).set (&qfields::frame, f0);
 	// VR_ART_Hit(a, pp, 2, 10);
-	qc::VR_ART_Hit(Ent (a), pp, 2.0f, 10.0f);
+	qc::VR_ART_Hit (Ent (a), pp, 2.0f, 10.0f);
 	// vr_decap_ent = a;
 	G->vr_decap_ent = Ent (a);
 	// vr_decap_time = time;
@@ -722,45 +740,46 @@ void VR_ART_Run ()
 	// a.frame = f0;
 	Ent (a).set (&qfields::frame, f0);
 	// VR_ART_Hit(a, pp, 2, 1);
-	qc::VR_ART_Hit(Ent (a), pp, 2.0f, 1.0f);
+	qc::VR_ART_Hit (Ent (a), pp, 2.0f, 1.0f);
 	// VR_ART_Check(!VR_AgArmor_On(a, 2) && vr_decap_ent == a, "a cut once the pauldron broke let through");
-	t0 = !qc::VR_AgArmor_On(Ent (a), 2.0f);
-	qc::VR_ART_Check(float(t0 && float(G->vr_decap_ent.ofs () == a)), qstr::a_cut_once_the_pauldron_broke);
+	t0 = !qc::VR_AgArmor_On (Ent (a), 2.0f);
+	qc::VR_ART_Check (float (t0 && float (G->vr_decap_ent.ofs () == a)), qstr::a_cut_once_the_pauldron_broke);
 	// vr_decap_ent = world;
 	G->vr_decap_ent = G->world;
 	// d = VR_ART_Hit(vr_art_b, limbpiece(a, 0, 10) - a.origin + vr_art_b.origin, 0, 10);
 	bi::limbpiece (Ent (a), 0.0f, 10.0f);
-	d = qc::VR_ART_Hit(G->vr_art_b, (QV(OFS_RETURN) - E(a)->origin) + E(G->vr_art_b)->origin, 0.0f, 10.0f);
+	d = qc::VR_ART_Hit (G->vr_art_b, (QV (OFS_RETURN) - E (a)->origin) + E (G->vr_art_b)->origin, 0.0f, 10.0f);
 	// float d2 = VR_ART_Hit(vr_art_b, vr_art_b.origin, 1, 13);
-	d2 = qc::VR_ART_Hit(G->vr_art_b, E(G->vr_art_b)->origin, 1.0f, 13.0f);
+	d2 = qc::VR_ART_Hit (G->vr_art_b, E (G->vr_art_b)->origin, 1.0f, 13.0f);
 	// VR_ART_Check(d == 10 && d2 == 13 && vr_art_b.vr_ar_type == 0, sprintf("an unarmoured grunt takes all of it (%g of 10, %g of 13)", d, d2));
 	t1 = d2 == 13.0f;
-	t0 = ((d == 10.0f) && t1) && E(G->vr_art_b)->vr_ar_type == 0.0f;
+	t0 = ((d == 10.0f) && t1) && E (G->vr_art_b)->vr_ar_type == 0.0f;
 	bi::sprintf (qstr::an_unarmoured_grunt_takes_all_of, d, d2);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_AgArmor_Give(a, 2, 1023 - 1 - 16);
-	qc::VR_AgArmor_Give(Ent (a), 2.0f, 1006.0f);
+	qc::VR_AgArmor_Give (Ent (a), 2.0f, 1006.0f);
 	// made = vr_ar_debris_made;
 	made = G->vr_ar_debris_made;
 	// VR_AgArmor_Shed(a, -40);
-	qc::VR_AgArmor_Shed(game::self (), Ent (a), -40.0f);
+	qc::VR_AgArmor_Shed (game::self (), Ent (a), -40.0f);
 	// VR_ART_Check(vr_ar_debris_made == made + 8 && a.vr_ar_mask == 0, sprintf("gibbed: %g plates shed (8)", vr_ar_debris_made - made));
-	t0 = G->vr_ar_debris_made == (made + 8.0f) && E(a)->vr_ar_mask == 0.0f;
+	t0 = G->vr_ar_debris_made == (made + 8.0f) && E (a)->vr_ar_mask == 0.0f;
 	t1 = G->vr_ar_debris_made - made;
 	bi::sprintf (qstr::gibbed_g_plates_shed_8, t1);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// for(sk = 0; sk < 4; sk++)
 	sk = 0.0f;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(sk < 4.0f)) break;
+		if (!(sk < 4.0f))
+			break;
 		// float chance = VR_AgArmor_SkillValue(sk, 0);
-		chance = qc::VR_AgArmor_SkillValue(sk, 0.0f);
+		chance = qc::VR_AgArmor_SkillValue (sk, 0.0f);
 		// float best = VR_AgArmor_SkillValue(sk, 1);
-		best = qc::VR_AgArmor_SkillValue(sk, 1.0f);
+		best = qc::VR_AgArmor_SkillValue (sk, 1.0f);
 		// float want = VR_AgArmor_SkillValue(sk, 2);
-		want = qc::VR_AgArmor_SkillValue(sk, 2.0f);
+		want = qc::VR_AgArmor_SkillValue (sk, 2.0f);
 		// float got = 0;
 		got = 0.0f;
 		// float bad = 0;
@@ -770,23 +789,24 @@ void VR_ART_Run ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(i < 200.0f)) break;
+			if (!(i < 200.0f))
+				break;
 			// VR_AgArmor_Roll(sk, a.origin + [i * 37, i * 11, 0]);
 			v1.x = i * 37.0f;
 			v1.y = i * 11.0f;
 			v1.z = 0.0f;
-			qc::VR_AgArmor_Roll(sk, E(a)->origin + v1);
+			qc::VR_AgArmor_Roll (sk, E (a)->origin + v1);
 			// if(vr_ar_roll_type > 0)
 			if (G->vr_ar_roll_type > 0.0f)
 			{
 				// got = got + 1;
 				got = got + 1.0f;
 				// n = VR_ART_Count(vr_ar_roll_mask);
-				n = qc::VR_ART_Count(G->vr_ar_roll_mask);
+				n = qc::VR_ART_Count (G->vr_ar_roll_mask);
 				// bad = bad + (vr_ar_roll_type > best || n != want || !(vr_ar_roll_mask & 1));
 				t1 = n != want;
 				t0 = (G->vr_ar_roll_type > best) || t1;
-				if (!QI(t0))
+				if (!QI (t0))
 				{
 					t1 = !(float)((int)G->vr_ar_roll_mask & (int)1.0f);
 				}
@@ -796,40 +816,40 @@ void VR_ART_Run ()
 			i = i + 1.0f;
 		}
 		// VR_ART_Check(fabs(got / 200 - chance) <= 0.05 && bad == 0,
-		t0 = qbi::fabs((got / 200.0f) - chance) <= 0.0500000007f;
+		t0 = qbi::fabs ((got / 200.0f) - chance) <= 0.0500000007f;
 		t1 = bad == 0.0f;
 		t0 = t0 && t1;
 		// sprintf("skill %g: %g of 200 armoured (chance %g), %g of them off the cap or the count", sk, got, chance, bad));
 		bi::sprintf (qstr::skill_g_g_of_200_armoured, sk, got, chance, bad);
-		qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+		qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 		// }
 		sk = sk + 1.0f;
 	}
 	// cvar_set("vr_agarmor_rule", "1");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n1);
 	// VR_AgArmor_Give(a, 1, 1023);
-	qc::VR_AgArmor_Give(Ent (a), 1.0f, 1023.0f);
+	qc::VR_AgArmor_Give (Ent (a), 1.0f, 1023.0f);
 	// a.frame = f0;
 	Ent (a).set (&qfields::frame, f0);
 	// VR_ART_Hit(a, pc, 0, 11);
-	qc::VR_ART_Hit(Ent (a), pc, 0.0f, 11.0f);
+	qc::VR_ART_Hit (Ent (a), pc, 0.0f, 11.0f);
 	// float w1 = VR_ART_Wear(a);
-	w1 = qc::VR_ART_Wear(Ent (a));
+	w1 = qc::VR_ART_Wear (Ent (a));
 	// a.frame = f0;
 	Ent (a).set (&qfields::frame, f0);
 	// VR_ART_Hit(a, pc, 0, 10);
-	qc::VR_ART_Hit(Ent (a), pc, 0.0f, 10.0f);
+	qc::VR_ART_Hit (Ent (a), pc, 0.0f, 10.0f);
 	// VR_ART_Check(w1 == 1 && VR_ART_Wear(a) == 1 + 4096 && a.vr_ar_hp[0] == 10,
 	t0 = w1 == 1.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = qc::VR_ART_Wear(Ent (a)) == 4097.0f;
+		t1 = qc::VR_ART_Wear (Ent (a)) == 4097.0f;
 	}
-	t0 = (t0 && t1) && E(a)->vr_ar_hp_0_ == 10.0f;
+	t0 = (t0 && t1) && E (a)->vr_ar_hp_0_ == 10.0f;
 	// sprintf("wear: the cuirass at 20 of 31 dented (wear %g), at 10 battered (%g)", w1, VR_ART_Wear(a)));
-	F(OFS_RETURN) = qc::VR_ART_Wear(Ent (a));
-	bi::sprintf (qstr::wear_the_cuirass_at_20_of, w1, F(OFS_RETURN));
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	F (OFS_RETURN) = qc::VR_ART_Wear (Ent (a));
+	bi::sprintf (qstr::wear_the_cuirass_at_20_of, w1, F (OFS_RETURN));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// cvar_set("vr_agarmor_rule", "0");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
 	// };
@@ -852,11 +872,11 @@ float VR_ART_PlateShot (Ent c, float piece)
 		return bi::ragdollbone (c, mid, G->QVR_ARMOR_PIECE_AT_);
 	}
 	// makevectors([0, c.angles_y, 0]);
-	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(c)->angles.y);
+	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (c)->angles.y);
 	// vector fwd = v_forward;
 	fwd = G->v_forward;
 	// vector side = v_right * (((mid - c.origin) * v_right) < 0 ? -1 : 1);
-	if (qdot(mid - E(c)->origin, G->v_right) < 0.0f)
+	if (qdot (mid - E (c)->origin, G->v_right) < 0.0f)
 	{
 		ternary = -1.0f;
 	}
@@ -874,7 +894,8 @@ float VR_ART_PlateShot (Ent c, float piece)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(k < 4.0f)) break;
+		if (!(k < 4.0f))
+			break;
 		// vector out = k == 0 ? fwd : k == 1 ? side : k == 2 ? -side : -fwd;
 		if (k == 0.0f)
 		{
@@ -890,11 +911,11 @@ float VR_ART_PlateShot (Ent c, float piece)
 			{
 				if (k == 2.0f)
 				{
-					ternary_77524 = glm::vec3(0.0f, 0.0f, 0.0f) - side;
+					ternary_77524 = glm::vec3 (0.0f, 0.0f, 0.0f) - side;
 				}
 				else
 				{
-					ternary_77524 = glm::vec3(0.0f, 0.0f, 0.0f) - fwd;
+					ternary_77524 = glm::vec3 (0.0f, 0.0f, 0.0f) - fwd;
 				}
 				ternary_77521 = ternary_77524;
 			}
@@ -942,14 +963,14 @@ void VR_ART_RunEnforcer ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ART_RunEnforcer);
-	float t2 = F(84052); // (read before written on a path: the VM's slot)
+	float t2 = F (84052); // (read before written on a path: the VM's slot)
 	float d, hp, f0, i, found, bad, cp, made, pieces, chance, rolled, t0, t1;
 	int c, miss, ternary, deb, base;
 	glm::vec3 pc, ph, pp, pack, v0;
 	// entity c = vr_art_c;
 	c = G->vr_art_c.ofs ();
 	// float f0 = c.frame;
-	f0 = E(c)->frame;
+	f0 = E (c)->frame;
 	// vector pc = limbpiece(c, 0, 10);
 	pc = bi::limbpiece (Ent (c), 0.0f, 10.0f);
 	// vector ph = limbpiece(c, 1, 10);
@@ -965,17 +986,18 @@ void VR_ART_RunEnforcer ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->MOVETYPE_BOUNCE_)) break;
+		if (!(i < G->MOVETYPE_BOUNCE_))
+			break;
 		// found = VR_ART_PlateShot(c, i);
-		found = qc::VR_ART_PlateShot(Ent (c), i);
+		found = qc::VR_ART_PlateShot (Ent (c), i);
 		// bad = bad + (found != i);
 		bad = bad + (found != i);
 		// miss = found != i ? strcat(miss, sprintf(" %g:%g", i, found)) : miss;
 		if (found != i)
 		{
 			bi::sprintf (qstr::g_g, i, found);
-			t0 = bi::strcat (Str (miss), Str (QI (F(OFS_RETURN)))).bits ();
-			ternary = QI(t0);
+			t0 = bi::strcat (Str (miss), Str (QI (F (OFS_RETURN)))).bits ();
+			ternary = QI (t0);
 		}
 		else
 		{
@@ -986,88 +1008,88 @@ void VR_ART_RunEnforcer ()
 		i = i + 1.0f;
 	}
 	// VR_ART_Check(c.model == "progs/vrenforcer.mdl" && bad == 0,
-	t0 = QCPP_SEQ(E(c)->model, qstr::progs_vrenforcer_mdl) && (bad == 0.0f);
+	t0 = QCPP_SEQ (E (c)->model, qstr::progs_vrenforcer_mdl) && (bad == 0.0f);
 	// sprintf("enforcer (%s): a shot at each plate strikes that plate (wrong: %g%s)", c.model, bad, miss));
-	bi::sprintf (qstr::enforcer_s_a_shot_at_each, E(c)->model.bits (), bad, miss);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	bi::sprintf (qstr::enforcer_s_a_shot_at_each, E (c)->model.bits (), bad, miss);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// makevectors(c.angles);
-	bi::makevectors (E(c)->angles);
+	bi::makevectors (E (c)->angles);
 	// vector pack = c.origin - v_forward * 20 + v_up * 15;
-	v0 = E(c)->origin - (G->v_forward * 20.0f);
+	v0 = E (c)->origin - (G->v_forward * 20.0f);
 	pack = v0 + (G->v_up * 15.0f);
 	// float cp = ragdollbone(c, pack, QVR_ARMOR_PIECE_AT);
 	cp = bi::ragdollbone (Ent (c), pack, G->QVR_ARMOR_PIECE_AT_);
 	// cvar_set("vr_agarmor_rule", "1");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n1);
 	// VR_AgArmor_Give(c, 2, 1023);
-	qc::VR_AgArmor_Give(Ent (c), 2.0f, 1023.0f);
+	qc::VR_AgArmor_Give (Ent (c), 2.0f, 1023.0f);
 	// hp = c.vr_ar_hp[0];
-	hp = E(c)->vr_ar_hp_0_;
+	hp = E (c)->vr_ar_hp_0_;
 	// c.frame = f0;
 	Ent (c).set (&qfields::frame, f0);
 	// d = VR_ART_Hit(c, pack, 0, 10);
-	d = qc::VR_ART_Hit(Ent (c), pack, 0.0f, 10.0f);
+	d = qc::VR_ART_Hit (Ent (c), pack, 0.0f, 10.0f);
 	// VR_ART_Check(cp == -1 && d == 10 && c.vr_ar_hp[0] == hp, sprintf("enforcer: the power pack no plate (piece %g), 10 there takes %g", cp, d));
 	t1 = d == 10.0f;
 	t0 = (cp == -1.0f) && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = E(c)->vr_ar_hp_0_ == hp;
+		t1 = E (c)->vr_ar_hp_0_ == hp;
 	}
 	t0 = t0 && t1;
 	bi::sprintf (qstr::enforcer_the_power_pack_no_plate, cp, d);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// c.frame = f0;
 	Ent (c).set (&qfields::frame, f0);
 	// d = VR_ART_Hit(c, pc, 0, 10);
-	d = qc::VR_ART_Hit(Ent (c), pc, 0.0f, 10.0f);
+	d = qc::VR_ART_Hit (Ent (c), pc, 0.0f, 10.0f);
 	// VR_ART_Check(d == 0 && c.vr_ar_hp[0] == hp - 10, sprintf("enforcer: rule 1: 10 on the cuirass takes %g (0), pool %g", d, c.vr_ar_hp[0]));
 	t0 = d == 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		t2 = hp - 10.0f;
-		t1 = E(c)->vr_ar_hp_0_ == t2;
+		t1 = E (c)->vr_ar_hp_0_ == t2;
 	}
 	t0 = t0 && t1;
-	bi::sprintf (qstr::enforcer_rule_1_10_on_the, d, E(c)->vr_ar_hp_0_);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	bi::sprintf (qstr::enforcer_rule_1_10_on_the, d, E (c)->vr_ar_hp_0_);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// float made = vr_ar_debris_made;
 	made = G->vr_ar_debris_made;
 	// c.frame = f0;
 	Ent (c).set (&qfields::frame, f0);
 	// d = VR_ART_Hit(c, pp, 2, 60);
-	d = qc::VR_ART_Hit(Ent (c), pp, 2.0f, 60.0f);
+	d = qc::VR_ART_Hit (Ent (c), pp, 2.0f, 60.0f);
 	// float pieces = VR_ART_PieceDebris("progs/vrenforcer.mdl", 3);
-	pieces = qc::VR_ART_PieceDebris(qstr::progs_vrenforcer_mdl, 3.0f);
+	pieces = qc::VR_ART_PieceDebris (qstr::progs_vrenforcer_mdl, 3.0f);
 	// entity deb = vr_art_deb;
 	deb = G->vr_art_deb.ofs ();
 	// VR_ART_Check(!VR_AgArmor_On(c, 3) && vr_ar_debris_made == made + pieces && deb != world && deb.skin == 1 + 6 &&
-	t0 = !qc::VR_AgArmor_On(Ent (c), 3.0f) && G->vr_ar_debris_made == (made + pieces);
+	t0 = !qc::VR_AgArmor_On (Ent (c), 3.0f) && G->vr_ar_debris_made == (made + pieces);
 	t1 = deb != G->world.ofs ();
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = E(deb)->skin == 7.0f;
+		t1 = E (deb)->skin == 7.0f;
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// (vr_art_deb2 == world || vr_art_deb2.skin == deb.skin),
-		t1 = G->vr_art_deb2 == G->world || E(G->vr_art_deb2)->skin == E(deb)->skin;
+		t1 = G->vr_art_deb2 == G->world || E (G->vr_art_deb2)->skin == E (deb)->skin;
 	}
 	t0 = t0 && t1;
 	// sprintf("enforcer: the right pauldron broken, its debris %s (skin %g: the battered yellow)", deb.model, deb.skin));
-	bi::sprintf (qstr::enforcer_the_right_pauldron_broken_its, E(deb)->model.bits (), E(deb)->skin);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	bi::sprintf (qstr::enforcer_the_right_pauldron_broken_its, E (deb)->model.bits (), E (deb)->skin);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_ART_SplitCheckBy(VR_ART_Check, "enforcer", "progs/vrenforcer.mdl", 3);
-	qc::VR_ART_SplitCheckBy(G->VR_ART_Check, qstr::enforcer, qstr::progs_vrenforcer_mdl, 3.0f);
+	qc::VR_ART_SplitCheckBy (G->VR_ART_Check, qstr::enforcer, qstr::progs_vrenforcer_mdl, 3.0f);
 	// cvar_set("vr_agarmor_rule", "0");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
 	// string base = strcat("vr_agarmor_skill", ftos(max(0, min(3, floor(skill)))));
-	F(OFS_RETURN) = qbi::floor(G->skill);
-	F(OFS_RETURN) = qbi::min_(3.0f, F(OFS_RETURN));
-	bi::ftos (qbi::max_(0.0f, F(OFS_RETURN)));
-	base = bi::strcat (qstr::vr_agarmor_skill, Str (QI (F(OFS_RETURN)))).id ();
+	F (OFS_RETURN) = qbi::floor (G->skill);
+	F (OFS_RETURN) = qbi::min_ (3.0f, F (OFS_RETURN));
+	bi::ftos (qbi::max_ (0.0f, F (OFS_RETURN)));
+	base = bi::strcat (qstr::vr_agarmor_skill, Str (QI (F (OFS_RETURN)))).id ();
 	// float chance = cvar(base);
 	chance = bi::cvar (Str (base));
 	// cvar_set(base, "1");
@@ -1077,35 +1099,35 @@ void VR_ART_RunEnforcer ()
 	// c.vr_ar_mask = 0;
 	Ent (c).set (&qfields::vr_ar_mask, 0.0f);
 	// VR_AgArmor_Spawn(c);
-	qc::VR_AgArmor_Spawn(Ent (c));
+	qc::VR_AgArmor_Spawn (Ent (c));
 	// float rolled = c.vr_ar_type;
-	rolled = E(c)->vr_ar_type;
+	rolled = E (c)->vr_ar_type;
 	// cvar_set(base, ftos(chance));
 	bi::cvar_set (Str (base), Str (QI (bi::ftos (chance).bits ())));
 	// VR_ART_Check(rolled > 0 && (c.vr_ar_mask & 1), sprintf("enforcer: the skill's roll dresses it (type %g, pieces %g)", rolled, c.vr_ar_mask));
-	t0 = rolled > 0.0f && (float)((int)E(c)->vr_ar_mask & (int)1.0f);
-	bi::sprintf (qstr::enforcer_the_skill_s_roll_dresses, rolled, E(c)->vr_ar_mask);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	t0 = rolled > 0.0f && (float)((int)E (c)->vr_ar_mask & (int)1.0f);
+	bi::sprintf (qstr::enforcer_the_skill_s_roll_dresses, rolled, E (c)->vr_ar_mask);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_AgArmor_Give(c, 2, 1023);
-	qc::VR_AgArmor_Give(Ent (c), 2.0f, 1023.0f);
+	qc::VR_AgArmor_Give (Ent (c), 2.0f, 1023.0f);
 	// cvar_set("vr_agarmor_rule", "1");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n1);
 	// c.frame = f0;
 	Ent (c).set (&qfields::frame, f0);
 	// VR_ART_Hit(c, pc, 0, 32);
-	qc::VR_ART_Hit(Ent (c), pc, 0.0f, 32.0f);
+	qc::VR_ART_Hit (Ent (c), pc, 0.0f, 32.0f);
 	// c.frame = f0;
 	Ent (c).set (&qfields::frame, f0);
 	// VR_ART_Hit(c, ph, 0, 7); // (no headshot's multiplier: the piece is the point's)
-	qc::VR_ART_Hit(Ent (c), ph, 0.0f, 7.0f);
+	qc::VR_ART_Hit (Ent (c), ph, 0.0f, 7.0f);
 	// cvar_set("vr_agarmor_rule", "0");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
 	// vr_art_cwear = VR_ART_Wear(c);
-	G->vr_art_cwear = qc::VR_ART_Wear(Ent (c));
+	G->vr_art_cwear = qc::VR_ART_Wear (Ent (c));
 	// VR_ART_Check(vr_art_cwear == 1 + 2 + 4096, sprintf("enforcer: wear on the server %g (4099: the cuirass battered, the helmet dented)", vr_art_cwear));
 	t0 = G->vr_art_cwear == 4099.0f;
 	bi::sprintf (qstr::enforcer_wear_on_the_server_g, G->vr_art_cwear);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// };
 }
 
@@ -1118,7 +1140,7 @@ float VR_ART_RunKnight (Ent c, Str mdl, Str who)
 	int miss, ternary, deb, base;
 	glm::vec3 pc, ph, pp;
 	// float f0 = c.frame;
-	f0 = E(c)->frame;
+	f0 = E (c)->frame;
 	// vector pc = limbpiece(c, 0, 10);
 	pc = bi::limbpiece (c, 0.0f, 10.0f);
 	// vector ph = limbpiece(c, 1, 10);
@@ -1134,17 +1156,18 @@ float VR_ART_RunKnight (Ent c, Str mdl, Str who)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->MOVETYPE_BOUNCE_)) break;
+		if (!(i < G->MOVETYPE_BOUNCE_))
+			break;
 		// found = VR_ART_PlateShot(c, i);
-		found = qc::VR_ART_PlateShot(c, i);
+		found = qc::VR_ART_PlateShot (c, i);
 		// bad = bad + (found != i);
 		bad = bad + (found != i);
 		// miss = found != i ? strcat(miss, sprintf(" %g:%g", i, found)) : miss;
 		if (found != i)
 		{
 			bi::sprintf (qstr::g_g, i, found);
-			t0 = bi::strcat (Str (miss), Str (QI (F(OFS_RETURN)))).bits ();
-			ternary = QI(t0);
+			t0 = bi::strcat (Str (miss), Str (QI (F (OFS_RETURN)))).bits ();
+			ternary = QI (t0);
 		}
 		else
 		{
@@ -1156,65 +1179,65 @@ float VR_ART_RunKnight (Ent c, Str mdl, Str who)
 	}
 	// VR_ART_Check(c.model == mdl && bad == 0,
 	t1 = bad == 0.0f;
-	t0 = QCPP_SEQ(E(c)->model, mdl) && t1;
+	t0 = QCPP_SEQ (E (c)->model, mdl) && t1;
 	// sprintf("%s (%s): a shot at each plate strikes that plate (wrong: %g%s)", who, c.model, bad, miss));
-	bi::sprintf (qstr::s_s_a_shot_at_each, who, E(c)->model.bits (), bad, miss);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	bi::sprintf (qstr::s_s_a_shot_at_each, who, E (c)->model.bits (), bad, miss);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// cvar_set("vr_agarmor_rule", "1");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n1);
 	// VR_AgArmor_Give(c, 2, 1023);
-	qc::VR_AgArmor_Give(c, 2.0f, 1023.0f);
+	qc::VR_AgArmor_Give (c, 2.0f, 1023.0f);
 	// hp = c.vr_ar_hp[0];
-	hp = E(c)->vr_ar_hp_0_;
+	hp = E (c)->vr_ar_hp_0_;
 	// c.frame = f0;
 	c.set (&qfields::frame, f0);
 	// d = VR_ART_Hit(c, pc, 0, 10);
-	d = qc::VR_ART_Hit(c, pc, 0.0f, 10.0f);
+	d = qc::VR_ART_Hit (c, pc, 0.0f, 10.0f);
 	// VR_ART_Check(d == 0 && c.vr_ar_hp[0] == hp - 10, sprintf("%s: rule 1: 10 on the cuirass takes %g (0), pool %g", who, d, c.vr_ar_hp[0]));
-	t0 = d == 0.0f && E(c)->vr_ar_hp_0_ == (hp - 10.0f);
-	bi::sprintf (qstr::s_rule_1_10_on_the, who, d, E(c)->vr_ar_hp_0_);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	t0 = d == 0.0f && E (c)->vr_ar_hp_0_ == (hp - 10.0f);
+	bi::sprintf (qstr::s_rule_1_10_on_the, who, d, E (c)->vr_ar_hp_0_);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// float made = vr_ar_debris_made;
 	made = G->vr_ar_debris_made;
 	// c.frame = f0;
 	c.set (&qfields::frame, f0);
 	// d = VR_ART_Hit(c, pp, 2, 60);
-	d = qc::VR_ART_Hit(c, pp, 2.0f, 60.0f);
+	d = qc::VR_ART_Hit (c, pp, 2.0f, 60.0f);
 	// float pieces = VR_ART_PieceDebris(mdl, 3);
-	pieces = qc::VR_ART_PieceDebris(mdl, 3.0f);
+	pieces = qc::VR_ART_PieceDebris (mdl, 3.0f);
 	// entity deb = vr_art_deb;
 	deb = G->vr_art_deb.ofs ();
 	// VR_ART_Check(!VR_AgArmor_On(c, 3) && vr_ar_debris_made == made + pieces && deb != world && deb.skin == 1 + 6,
-	t0 = !qc::VR_AgArmor_On(c, 3.0f) && G->vr_ar_debris_made == (made + pieces);
+	t0 = !qc::VR_AgArmor_On (c, 3.0f) && G->vr_ar_debris_made == (made + pieces);
 	t1 = deb != G->world.ofs ();
-	t0 = (t0 && t1) && E(deb)->skin == 7.0f;
+	t0 = (t0 && t1) && E (deb)->skin == 7.0f;
 	// sprintf("%s: the right pauldron broken, its debris %s (skin %g: the battered yellow)", who, deb.model, deb.skin));
-	bi::sprintf (qstr::s_the_right_pauldron_broken_its, who, E(deb)->model.bits (), E(deb)->skin);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	bi::sprintf (qstr::s_the_right_pauldron_broken_its, who, E (deb)->model.bits (), E (deb)->skin);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_ART_SplitCheckBy(VR_ART_Check, who, mdl, 3);
-	qc::VR_ART_SplitCheckBy(G->VR_ART_Check, who, mdl, 3.0f);
+	qc::VR_ART_SplitCheckBy (G->VR_ART_Check, who, mdl, 3.0f);
 	// VR_AgArmor_Give(c, 3, 1023);
-	qc::VR_AgArmor_Give(c, 3.0f, 1023.0f);
+	qc::VR_AgArmor_Give (c, 3.0f, 1023.0f);
 	// makevectors(c.angles);
-	bi::makevectors (E(c)->angles);
+	bi::makevectors (E (c)->angles);
 	// s0 = vr_ar_fx_sparks;
 	s0 = G->vr_ar_fx_sparks;
 	// b0 = vr_blood_sent;
 	b0 = G->vr_blood_sent;
 	// VR_HitBlood(c, pc, v_forward * 200, 4);
-	qc::VR_HitBlood(c, pc, G->v_forward * 200.0f, 4.0f);
+	qc::VR_HitBlood (c, pc, G->v_forward * 200.0f, 4.0f);
 	// VR_ART_Check(vr_ar_fx_sparks == s0 + 1 && vr_blood_sent == b0,
 	t0 = (G->vr_ar_fx_sparks == (s0 + 1.0f)) && (G->vr_blood_sent == b0);
 	// sprintf("%s: a blow of 4 on a red cuirass: sparks (%g), no blood (%g)", who, vr_ar_fx_sparks - s0, vr_blood_sent - b0));
 	bi::sprintf (qstr::s_a_blow_of_4_on, who, G->vr_ar_fx_sparks - s0, G->vr_blood_sent - b0);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// cvar_set("vr_agarmor_rule", "0");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
 	// string base = strcat("vr_agarmor_skill", ftos(max(0, min(3, floor(skill)))));
-	F(OFS_RETURN) = qbi::floor(G->skill);
-	F(OFS_RETURN) = qbi::min_(3.0f, F(OFS_RETURN));
-	bi::ftos (qbi::max_(0.0f, F(OFS_RETURN)));
-	base = bi::strcat (qstr::vr_agarmor_skill, Str (QI (F(OFS_RETURN)))).id ();
+	F (OFS_RETURN) = qbi::floor (G->skill);
+	F (OFS_RETURN) = qbi::min_ (3.0f, F (OFS_RETURN));
+	bi::ftos (qbi::max_ (0.0f, F (OFS_RETURN)));
+	base = bi::strcat (qstr::vr_agarmor_skill, Str (QI (F (OFS_RETURN)))).id ();
 	// float chance = cvar(base);
 	chance = bi::cvar (Str (base));
 	// cvar_set(base, "1");
@@ -1224,38 +1247,38 @@ float VR_ART_RunKnight (Ent c, Str mdl, Str who)
 	// c.vr_ar_mask = 0;
 	c.set (&qfields::vr_ar_mask, 0.0f);
 	// VR_AgArmor_Spawn(c);
-	qc::VR_AgArmor_Spawn(c);
+	qc::VR_AgArmor_Spawn (c);
 	// float rolled = c.vr_ar_type;
-	rolled = E(c)->vr_ar_type;
+	rolled = E (c)->vr_ar_type;
 	// float rmask = c.vr_ar_mask;
-	rmask = E(c)->vr_ar_mask;
+	rmask = E (c)->vr_ar_mask;
 	// cvar_set(base, ftos(chance));
 	bi::cvar_set (Str (base), Str (QI (bi::ftos (chance).bits ())));
 	// VR_ART_Check(rolled > 0 && (rmask & 1), sprintf("%s: the skill's roll dresses it (type %g, pieces %g)", who, rolled, rmask));
 	t0 = (rolled > 0.0f) && (float)((int)rmask & (int)1.0f);
 	bi::sprintf (qstr::s_the_skill_s_roll_dresses, who, rolled, rmask);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_AgArmor_Give(c, 2, 1023);
-	qc::VR_AgArmor_Give(c, 2.0f, 1023.0f);
+	qc::VR_AgArmor_Give (c, 2.0f, 1023.0f);
 	// cvar_set("vr_agarmor_rule", "1");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n1);
 	// c.frame = f0;
 	c.set (&qfields::frame, f0);
 	// VR_ART_Hit(c, pc, 0, 32);
-	qc::VR_ART_Hit(c, pc, 0.0f, 32.0f);
+	qc::VR_ART_Hit (c, pc, 0.0f, 32.0f);
 	// c.frame = f0;
 	c.set (&qfields::frame, f0);
 	// VR_ART_Hit(c, ph, 0, 7);
-	qc::VR_ART_Hit(c, ph, 0.0f, 7.0f);
+	qc::VR_ART_Hit (c, ph, 0.0f, 7.0f);
 	// cvar_set("vr_agarmor_rule", "0");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
 	// VR_ART_Check(VR_ART_Wear(c) == 1 + 2 + 4096, sprintf("%s: wear on the server %g (4099: the cuirass battered, the helmet dented)", who, VR_ART_Wear(c)));
-	t0 = qc::VR_ART_Wear(c) == 4099.0f;
-	F(OFS_RETURN) = qc::VR_ART_Wear(c);
-	bi::sprintf (qstr::s_wear_on_the_server_g, who, F(OFS_RETURN));
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	t0 = qc::VR_ART_Wear (c) == 4099.0f;
+	F (OFS_RETURN) = qc::VR_ART_Wear (c);
+	bi::sprintf (qstr::s_wear_on_the_server_g, who, F (OFS_RETURN));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// return VR_ART_Wear(c);
-	return qc::VR_ART_Wear(c);
+	return qc::VR_ART_Wear (c);
 }
 
 // vr_agarmor_test.qc:494
@@ -1263,21 +1286,21 @@ float VR_ART_Heard (Ent c, float wear)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ART_Heard);
-	float t1 = F(84051); // (read before written on a path: the VM's slot)
+	float t1 = F (84051); // (read before written on a path: the VM's slot)
 	float t0;
 	// return VR_ART_ClientWear(c) == wear && ragdollbone(c, '0 0 0', QVR_ARMOR_CLIENT) == c.vr_ar_type &&
-	t0 = qc::VR_ART_ClientWear(c) == wear;
-	if (QI(t0))
+	t0 = qc::VR_ART_ClientWear (c) == wear;
+	if (QI (t0))
 	{
-		bi::ragdollbone (c, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
-		t1 = F(OFS_RETURN) == E(c)->vr_ar_type;
+		bi::ragdollbone (c, glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
+		t1 = F (OFS_RETURN) == E (c)->vr_ar_type;
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// ragdollbone(c, '1 0 0', QVR_ARMOR_CLIENT) == c.vr_ar_mask;
-		bi::ragdollbone (c, glm::vec3(1.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
-		t1 = F(OFS_RETURN) == E(c)->vr_ar_mask;
+		bi::ragdollbone (c, glm::vec3 (1.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
+		t1 = F (OFS_RETURN) == E (c)->vr_ar_mask;
 	}
 	return t0 && t1;
 }
@@ -1287,7 +1310,7 @@ void VR_ART_Kill (Ent e, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ART_Kill);
-	float t1 = F(84051); // (read before written on a path: the VM's slot)
+	float t1 = F (84051); // (read before written on a path: the VM's slot)
 	float n;
 	int t0;
 	// e.health = 1;
@@ -1297,14 +1320,15 @@ void VR_ART_Kill (Ent e, Ent p)
 	for (;;)
 	{
 		frame.loop ();
-		t0 = QI(n < 40.0f);
+		t0 = QI (n < 40.0f);
 		if (t0)
 		{
-			t1 = E(e)->health > 0.0f;
+			t1 = E (e)->health > 0.0f;
 		}
-		if (!(QF(t0) && t1)) break;
+		if (!(QF (t0) && t1))
+			break;
 		// T_Damage(e, p, p, 4); // (small blows: no gibbing; the cuirass may take some)
-		qc::T_Damage(e, p, p, 4.0f);
+		qc::T_Damage (e, p, p, 4.0f);
 		// }
 		n = n + 1.0f;
 	}
@@ -1318,21 +1342,21 @@ void VR_ART_CheckDead (Ent e, glm::vec3 died, Str what)
 	const FnFrame frame (fnum::VR_ART_CheckDead);
 	float moved, t0;
 	// VR_ART_Check(VR_AgArmor_On(e, 2) && VR_AgArmor_On(e, 3),
-	t0 = qc::VR_AgArmor_On(e, 2.0f);
+	t0 = qc::VR_AgArmor_On (e, 2.0f);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_AgArmor_On(e, 3.0f);
+		F (OFS_RETURN) = qc::VR_AgArmor_On (e, 3.0f);
 	}
-	t0 = t0 && F(OFS_RETURN);
+	t0 = t0 && F (OFS_RETURN);
 	// sprintf("%s's corpse wears both pauldrons (pieces %g)", what, e.vr_ar_mask));
-	bi::sprintf (qstr::s_s_corpse_wears_both_pauldrons, what, E(e)->vr_ar_mask);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	bi::sprintf (qstr::s_s_corpse_wears_both_pauldrons, what, E (e)->vr_ar_mask);
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// float moved = vlen(e.origin - died);
-	moved = qbi::vlen(E(e)->origin - died);
+	moved = qbi::vlen (E (e)->origin - died);
 	// VR_ART_Check(moved < 48, sprintf("%s's ragdoll where it fell: %.1f units from its death's place (under 48)", what, moved));
 	t0 = moved < 48.0f;
 	bi::sprintf (qstr::s_s_ragdoll_where_it_fell, what, moved);
-	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// };
 }
 
@@ -1341,7 +1365,7 @@ void VR_ART_Deaths ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ART_Deaths);
-	float t1 = F(84051); // (read before written on a path: the VM's slot)
+	float t1 = F (84051); // (read before written on a path: the VM's slot)
 	float ready, t0;
 	int p;
 	// entity p = VR_Player();
@@ -1350,23 +1374,23 @@ void VR_ART_Deaths ()
 	if (G->vr_art_state == 1.0f)
 	{
 		// VR_ART_Kill(vr_art_k, p);
-		qc::VR_ART_Kill(G->vr_art_k, Ent (p));
+		qc::VR_ART_Kill (G->vr_art_k, Ent (p));
 		// VR_ART_Kill(vr_art_dk, p);
-		qc::VR_ART_Kill(G->vr_art_dk, Ent (p));
+		qc::VR_ART_Kill (G->vr_art_dk, Ent (p));
 		// VR_ART_Check(vr_art_k.health <= 0 && vr_art_dk.health <= 0, sprintf("both killed (health %g, %g)", vr_art_k.health,
-		t0 = E(G->vr_art_k)->health <= 0.0f;
-		if (QI(t0))
+		t0 = E (G->vr_art_k)->health <= 0.0f;
+		if (QI (t0))
 		{
-			t1 = E(G->vr_art_dk)->health <= 0.0f;
+			t1 = E (G->vr_art_dk)->health <= 0.0f;
 		}
 		t0 = t0 && t1;
 		// vr_art_dk.health));
-		bi::sprintf (qstr::both_killed_health_g_g, E(G->vr_art_k)->health, E(G->vr_art_dk)->health);
-		qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+		bi::sprintf (qstr::both_killed_health_g_g, E (G->vr_art_k)->health, E (G->vr_art_dk)->health);
+		qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 		// vr_art_kdied = vr_art_k.origin;
-		G->vr_art_kdied = E(G->vr_art_k)->origin;
+		G->vr_art_kdied = E (G->vr_art_k)->origin;
 		// vr_art_dkdied = vr_art_dk.origin;
-		G->vr_art_dkdied = E(G->vr_art_dk)->origin;
+		G->vr_art_dkdied = E (G->vr_art_dk)->origin;
 		// vr_art_state = 2;
 		G->vr_art_state = 2.0f;
 		// vr_art_until = time + 15;
@@ -1380,20 +1404,20 @@ void VR_ART_Deaths ()
 		// float ready = isragdoll(vr_art_k) && (vr_art_k.vr_corpse == 2 || vr_art_k.vr_corpse_dying) && isragdoll(vr_art_dk) &&
 		t0 = bi::isragdoll (G->vr_art_k);
 		t1 = t0 != 0.0f;
-		if (QI(t1))
+		if (QI (t1))
 		{
-			t1 = (E(G->vr_art_k)->vr_corpse == 2.0f) || E(G->vr_art_k)->vr_corpse_dying;
+			t1 = (E (G->vr_art_k)->vr_corpse == 2.0f) || E (G->vr_art_k)->vr_corpse_dying;
 		}
 		t0 = t0 && t1;
-		if (QI(t0))
+		if (QI (t0))
 		{
 			bi::isragdoll (G->vr_art_dk);
 		}
-		t0 = t0 && F(OFS_RETURN);
-		if (QI(t0))
+		t0 = t0 && F (OFS_RETURN);
+		if (QI (t0))
 		{
 			// (vr_art_dk.vr_corpse == 2 || vr_art_dk.vr_corpse_dying);
-			t1 = (E(G->vr_art_dk)->vr_corpse == 2.0f) || E(G->vr_art_dk)->vr_corpse_dying;
+			t1 = (E (G->vr_art_dk)->vr_corpse == 2.0f) || E (G->vr_art_dk)->vr_corpse_dying;
 		}
 		ready = t0 && t1;
 		// if(!ready && time < vr_art_until)
@@ -1405,8 +1429,8 @@ void VR_ART_Deaths ()
 		// VR_ART_Check(ready, sprintf("both ragdolls (knight %g, death knight %g; else timed out)", isragdoll(vr_art_k), isragdoll(vr_art_dk)));
 		t0 = bi::isragdoll (G->vr_art_k);
 		bi::isragdoll (G->vr_art_dk);
-		bi::sprintf (qstr::both_ragdolls_knight_g_death_knight, t0, F(OFS_RETURN));
-		qc::VR_ART_Check(ready, Str (QI(F(OFS_RETURN))));
+		bi::sprintf (qstr::both_ragdolls_knight_g_death_knight, t0, F (OFS_RETURN));
+		qc::VR_ART_Check (ready, Str (QI (F (OFS_RETURN))));
 		// vr_art_state = 3;
 		G->vr_art_state = 3.0f;
 		// vr_art_until = time + 3;
@@ -1421,15 +1445,15 @@ void VR_ART_Deaths ()
 		return;
 	}
 	// VR_ART_CheckDead(vr_art_k, vr_art_kdied, "knight");
-	qc::VR_ART_CheckDead(G->vr_art_k, G->vr_art_kdied, qstr::knight);
+	qc::VR_ART_CheckDead (G->vr_art_k, G->vr_art_kdied, qstr::knight);
 	// VR_ART_CheckDead(vr_art_dk, vr_art_dkdied, "death knight");
-	qc::VR_ART_CheckDead(G->vr_art_dk, G->vr_art_dkdied, qstr::death_knight);
+	qc::VR_ART_CheckDead (G->vr_art_dk, G->vr_art_dkdied, qstr::death_knight);
 	// vr_art_mode = 0;
 	G->vr_art_mode = 0.0f;
 	// vr_art_state = 0;
 	G->vr_art_state = 0.0f;
 	// VR_Test_Verdict();
-	qc::VR_Test_Verdict();
+	qc::VR_Test_Verdict ();
 	// localcmd("vr_ragdoll_speeds\nvr_ragdoll_list\necho agarmor deaths over\n");
 	bi::localcmd (qstr::vr_ragdoll_speeds_nl_vr_ragdoll);
 	// };
@@ -1446,7 +1470,7 @@ void VR_AgArmor_TestFrame ()
 	if (G->vr_aft_busy != 0.0f)
 	{
 		// VR_AgArmor_FxTestFrame(0);
-		qc::VR_AgArmor_FxTestFrame(0.0f);
+		qc::VR_AgArmor_FxTestFrame (0.0f);
 		// return;
 		return;
 	}
@@ -1454,7 +1478,7 @@ void VR_AgArmor_TestFrame ()
 	if (G->vr_ars_busy != 0.0f)
 	{
 		// VR_ARS_Frame(0); // (10-12: vr_agarmor_shot_test.qc)
-		qc::VR_ARS_Frame(0.0f);
+		qc::VR_ARS_Frame (0.0f);
 		// return;
 		return;
 	}
@@ -1462,7 +1486,7 @@ void VR_AgArmor_TestFrame ()
 	if (G->vr_bat_busy != 0.0f)
 	{
 		// VR_BAT_Frame(0); // (15: the beasts' armour, vr_beastarmour_test.qc)
-		qc::VR_BAT_Frame(0.0f);
+		qc::VR_BAT_Frame (0.0f);
 		// return;
 		return;
 	}
@@ -1470,7 +1494,7 @@ void VR_AgArmor_TestFrame ()
 	if (G->vr_dlt_busy != 0.0f)
 	{
 		// VR_DLT_Frame(0); // (21: the drawn body smooth, the armour in step; vr_beastarmour_test.qc)
-		qc::VR_DLT_Frame(0.0f);
+		qc::VR_DLT_Frame (0.0f);
 		// return;
 		return;
 	}
@@ -1478,7 +1502,7 @@ void VR_AgArmor_TestFrame ()
 	if (G->vr_ttk_busy != 0.0f)
 	{
 		// VR_TTK_Frame(0); // (22: time to kill, armoured and bare; vr_beastarmour_test.qc)
-		qc::VR_TTK_Frame(0.0f);
+		qc::VR_TTK_Frame (0.0f);
 		// return;
 		return;
 	}
@@ -1486,7 +1510,7 @@ void VR_AgArmor_TestFrame ()
 	if (G->vr_arc_busy != 0.0f)
 	{
 		// VR_ARC_Frame(0); // (23: the cost of the armour on the drawn body, ten ogres; vr_beastarmour_test.qc)
-		qc::VR_ARC_Frame(0.0f);
+		qc::VR_ARC_Frame (0.0f);
 		// return;
 		return;
 	}
@@ -1494,8 +1518,8 @@ void VR_AgArmor_TestFrame ()
 	if (G->vr_art_state == 0.0f)
 	{
 		// if(cvar_hget(cvarh_vr_agarmor_test) == 0)
-		t0 = qbi::cvar_hget(G->cvarh_vr_agarmor_test) == 0.0f;
-		if (QI(t0))
+		t0 = qbi::cvar_hget (G->cvarh_vr_agarmor_test) == 0.0f;
+		if (QI (t0))
 		{
 			// return;
 			return;
@@ -1509,14 +1533,14 @@ void VR_AgArmor_TestFrame ()
 			return;
 		}
 		// float request = cvar_hget(cvarh_vr_agarmor_test);
-		request = qbi::cvar_hget(G->cvarh_vr_agarmor_test);
+		request = qbi::cvar_hget (G->cvarh_vr_agarmor_test);
 		// cvar_set("vr_agarmor_test", "0");
 		bi::cvar_set (qstr::vr_agarmor_test, qstr::n0);
 		// if(request == 5)
 		if (request == 5.0f)
 		{
 			// VR_AgArmor_FxTestFrame(1); // (ragdolls, cuts, debris, sparks: vr_agarmor_fx_test.qc)
-			qc::VR_AgArmor_FxTestFrame(1.0f);
+			qc::VR_AgArmor_FxTestFrame (1.0f);
 			// return;
 			return;
 		}
@@ -1524,7 +1548,7 @@ void VR_AgArmor_TestFrame ()
 		if ((request >= 10.0f) && (request <= 12.0f))
 		{
 			// VR_ARS_Frame(request); // (real shots at every plate, an absorbed shot's push, a thrown plate)
-			qc::VR_ARS_Frame(request);
+			qc::VR_ARS_Frame (request);
 			// return;
 			return;
 		}
@@ -1532,7 +1556,7 @@ void VR_AgArmor_TestFrame ()
 		if ((request >= 15.0f) && (request <= 20.0f))
 		{
 			// VR_BAT_Frame(request); // (the beasts' armour: the test, the scene, the renders; vr_beastarmour_test.qc)
-			qc::VR_BAT_Frame(request);
+			qc::VR_BAT_Frame (request);
 			// return;
 			return;
 		}
@@ -1540,7 +1564,7 @@ void VR_AgArmor_TestFrame ()
 		if (request == 21.0f)
 		{
 			// VR_DLT_Frame(request); // (doglerp: the drawn body smooth, the armour in step; vr_beastarmour_test.qc)
-			qc::VR_DLT_Frame(request);
+			qc::VR_DLT_Frame (request);
 			// return;
 			return;
 		}
@@ -1548,7 +1572,7 @@ void VR_AgArmor_TestFrame ()
 		if (request == 22.0f)
 		{
 			// VR_TTK_Frame(request); // (armourhits: time to kill, armoured and bare; vr_beastarmour_test.qc)
-			qc::VR_TTK_Frame(request);
+			qc::VR_TTK_Frame (request);
 			// return;
 			return;
 		}
@@ -1556,7 +1580,7 @@ void VR_AgArmor_TestFrame ()
 		if (request == 23.0f)
 		{
 			// VR_ARC_Frame(request); // (armourrebuild: the armour on the drawn body's cost, ten ogres; vr_beastarmour_test.qc)
-			qc::VR_ARC_Frame(request);
+			qc::VR_ARC_Frame (request);
 			// return;
 			return;
 		}
@@ -1564,7 +1588,7 @@ void VR_AgArmor_TestFrame ()
 		if ((request >= 25.0f) && (request <= 27.0f))
 		{
 			// VR_BMP_Frame(request); // (beastmp: an armoured ogre and scrag for the MP test, a part broken, killed; vr_beastarmour_test.qc)
-			qc::VR_BMP_Frame(request);
+			qc::VR_BMP_Frame (request);
 			// return;
 			return;
 		}
@@ -1572,11 +1596,11 @@ void VR_AgArmor_TestFrame ()
 		if (request == 2.0f)
 		{
 			// VR_AgArmor_Give(VR_ART_Spawn(p, -44), 1, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_Spawn(Ent (p), -44.0f).bits ())), 1.0f, 1023.0f);
+			qc::VR_AgArmor_Give (Ent (QI (qc::VR_ART_Spawn (Ent (p), -44.0f).bits ())), 1.0f, 1023.0f);
 			// VR_AgArmor_Give(VR_ART_Spawn(p, 0), 2, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_Spawn(Ent (p), 0.0f).bits ())), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give (Ent (QI (qc::VR_ART_Spawn (Ent (p), 0.0f).bits ())), 2.0f, 1023.0f);
 			// VR_AgArmor_Give(VR_ART_Spawn(p, 44), 3, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_Spawn(Ent (p), 44.0f).bits ())), 3.0f, 1023.0f);
+			qc::VR_AgArmor_Give (Ent (QI (qc::VR_ART_Spawn (Ent (p), 44.0f).bits ())), 3.0f, 1023.0f);
 			// return;
 			return;
 		}
@@ -1584,22 +1608,23 @@ void VR_AgArmor_TestFrame ()
 		if (request == 24.0f)
 		{
 			// float k24 = cvar_hget(cvarh_temp1);
-			k24 = qbi::cvar_hget(G->cvarh_temp1);
+			k24 = qbi::cvar_hget (G->cvarh_temp1);
 			// for(i24 = 0; i24 < 4; i24++)
 			i24 = 0.0f;
 			for (;;)
 			{
 				frame.loop ();
-				if (!(i24 < 4.0f)) break;
+				if (!(i24 < 4.0f))
+					break;
 				// entity e24 = VR_ART_SpawnKind(p, -57 + 38 * i24, k24, 370);
-				e24 = qc::VR_ART_SpawnKind(Ent (p), -57.0f + (38.0f * i24), k24, 370.0f).ofs ();
+				e24 = qc::VR_ART_SpawnKind (Ent (p), -57.0f + (38.0f * i24), k24, 370.0f).ofs ();
 				// e24.angles_y = e24.angles_y - 35;
-				QSETF(e24, fld::angles_y, 282637, E(e24)->angles.y - 35.0f);
+				QSETF (e24, fld::angles_y, 282637, E (e24)->angles.y - 35.0f);
 				// if(i24 > 0)
 				if (i24 > 0.0f)
 				{
 					// VR_AgArmor_Give(e24, i24, 1023);
-					qc::VR_AgArmor_Give(Ent (e24), i24, 1023.0f);
+					qc::VR_AgArmor_Give (Ent (e24), i24, 1023.0f);
 				}
 				// }
 				i24 = i24 + 1.0f;
@@ -1611,21 +1636,21 @@ void VR_AgArmor_TestFrame ()
 		if (request == 3.0f)
 		{
 			// entity e3 = VR_ART_SpawnKind(p, -44, 1, 128);
-			e3 = qc::VR_ART_SpawnKind(Ent (p), -44.0f, 1.0f, 128.0f).ofs ();
+			e3 = qc::VR_ART_SpawnKind (Ent (p), -44.0f, 1.0f, 128.0f).ofs ();
 			// VR_AgArmor_Give(e3, 1, 1023);
-			qc::VR_AgArmor_Give(Ent (e3), 1.0f, 1023.0f);
+			qc::VR_AgArmor_Give (Ent (e3), 1.0f, 1023.0f);
 			// e3 = VR_ART_SpawnKind(p, 0, 1, 128);
-			e3 = qc::VR_ART_SpawnKind(Ent (p), 0.0f, 1.0f, 128.0f).ofs ();
+			e3 = qc::VR_ART_SpawnKind (Ent (p), 0.0f, 1.0f, 128.0f).ofs ();
 			// e3.angles_y = e3.angles_y + 90;
-			QSETF(e3, fld::angles_y, 282668, E(e3)->angles.y + 90.0f);
+			QSETF (e3, fld::angles_y, 282668, E (e3)->angles.y + 90.0f);
 			// VR_AgArmor_Give(e3, 2, 1023);
-			qc::VR_AgArmor_Give(Ent (e3), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give (Ent (e3), 2.0f, 1023.0f);
 			// e3 = VR_ART_SpawnKind(p, 44, 1, 128);
-			e3 = qc::VR_ART_SpawnKind(Ent (p), 44.0f, 1.0f, 128.0f).ofs ();
+			e3 = qc::VR_ART_SpawnKind (Ent (p), 44.0f, 1.0f, 128.0f).ofs ();
 			// e3.angles_y = e3.angles_y + 180;
-			QSETF(e3, fld::angles_y, 282682, E(e3)->angles.y + 180.0f);
+			QSETF (e3, fld::angles_y, 282682, E (e3)->angles.y + 180.0f);
 			// VR_AgArmor_Give(e3, 3, 1023);
-			qc::VR_AgArmor_Give(Ent (e3), 3.0f, 1023.0f);
+			qc::VR_AgArmor_Give (Ent (e3), 3.0f, 1023.0f);
 			// return;
 			return;
 		}
@@ -1633,9 +1658,9 @@ void VR_AgArmor_TestFrame ()
 		if (request == 6.0f)
 		{
 			// VR_AgArmor_Give(VR_ART_SpawnKind(p, -40, 0, 80), 2, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_SpawnKind(Ent (p), -40.0f, 0.0f, 80.0f).bits ())), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give (Ent (QI (qc::VR_ART_SpawnKind (Ent (p), -40.0f, 0.0f, 80.0f).bits ())), 2.0f, 1023.0f);
 			// VR_AgArmor_Give(VR_ART_SpawnKind(p, 40, 1, 80), 2, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_SpawnKind(Ent (p), 40.0f, 1.0f, 80.0f).bits ())), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give (Ent (QI (qc::VR_ART_SpawnKind (Ent (p), 40.0f, 1.0f, 80.0f).bits ())), 2.0f, 1023.0f);
 			// return;
 			return;
 		}
@@ -1643,9 +1668,9 @@ void VR_AgArmor_TestFrame ()
 		if (request == 8.0f)
 		{
 			// VR_AgArmor_Give(VR_ART_SpawnKind(p, -44, 2, 110), 2, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_SpawnKind(Ent (p), -44.0f, 2.0f, 110.0f).bits ())), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give (Ent (QI (qc::VR_ART_SpawnKind (Ent (p), -44.0f, 2.0f, 110.0f).bits ())), 2.0f, 1023.0f);
 			// VR_AgArmor_Give(VR_ART_SpawnKind(p, 44, 3, 130), 2, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_SpawnKind(Ent (p), 44.0f, 3.0f, 130.0f).bits ())), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give (Ent (QI (qc::VR_ART_SpawnKind (Ent (p), 44.0f, 3.0f, 130.0f).bits ())), 2.0f, 1023.0f);
 			// return;
 			return;
 		}
@@ -1653,9 +1678,9 @@ void VR_AgArmor_TestFrame ()
 		if (request == 14.0f)
 		{
 			// VR_AgArmor_Give(VR_ART_SpawnKind(p, -44, 2, 110), 2, 2);
-			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_SpawnKind(Ent (p), -44.0f, 2.0f, 110.0f).bits ())), 2.0f, 2.0f);
+			qc::VR_AgArmor_Give (Ent (QI (qc::VR_ART_SpawnKind (Ent (p), -44.0f, 2.0f, 110.0f).bits ())), 2.0f, 2.0f);
 			// VR_AgArmor_Give(VR_ART_SpawnKind(p, 44, 3, 130), 2, 2);
-			qc::VR_AgArmor_Give(Ent (QI(qc::VR_ART_SpawnKind(Ent (p), 44.0f, 3.0f, 130.0f).bits ())), 2.0f, 2.0f);
+			qc::VR_AgArmor_Give (Ent (QI (qc::VR_ART_SpawnKind (Ent (p), 44.0f, 3.0f, 130.0f).bits ())), 2.0f, 2.0f);
 			// return;
 			return;
 		}
@@ -1663,15 +1688,15 @@ void VR_AgArmor_TestFrame ()
 		if (request == 9.0f)
 		{
 			// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD); // (its lines printed without developer 1)
-			qc::VR_Test_BeginFlags(qstr::agarmor_test, G->TRUE_);
+			qc::VR_Test_BeginFlags (qstr::agarmor_test, G->TRUE_);
 			// vr_art_k = VR_ART_SpawnKind(p, -48, 2, 128);
-			G->vr_art_k = qc::VR_ART_SpawnKind(Ent (p), -48.0f, 2.0f, 128.0f);
+			G->vr_art_k = qc::VR_ART_SpawnKind (Ent (p), -48.0f, 2.0f, 128.0f);
 			// vr_art_dk = VR_ART_SpawnKind(p, 48, 3, 160);
-			G->vr_art_dk = qc::VR_ART_SpawnKind(Ent (p), 48.0f, 3.0f, 160.0f);
+			G->vr_art_dk = qc::VR_ART_SpawnKind (Ent (p), 48.0f, 3.0f, 160.0f);
 			// VR_AgArmor_Give(vr_art_k, 2, 1023);
-			qc::VR_AgArmor_Give(G->vr_art_k, 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give (G->vr_art_k, 2.0f, 1023.0f);
 			// VR_AgArmor_Give(vr_art_dk, 2, 1023);
-			qc::VR_AgArmor_Give(G->vr_art_dk, 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give (G->vr_art_dk, 2.0f, 1023.0f);
 			// vr_art_mode = 9;
 			G->vr_art_mode = 9.0f;
 			// vr_art_state = 1;
@@ -1683,15 +1708,15 @@ void VR_AgArmor_TestFrame ()
 		if (request == 13.0f)
 		{
 			// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD);
-			qc::VR_Test_BeginFlags(qstr::agarmor_test, G->TRUE_);
+			qc::VR_Test_BeginFlags (qstr::agarmor_test, G->TRUE_);
 			// vr_art_pre0 = vr_ar_precached;
 			G->vr_art_pre0 = G->vr_ar_precached;
 			// vr_art_made0 = vr_ar_debris_made;
 			G->vr_art_made0 = G->vr_ar_debris_made;
 			// vr_art_a = VR_ART_Spawn(p, 0);
-			G->vr_art_a = qc::VR_ART_Spawn(Ent (p), 0.0f);
+			G->vr_art_a = qc::VR_ART_Spawn (Ent (p), 0.0f);
 			// VR_AgArmor_Give(vr_art_a, 1, 1023);
-			qc::VR_AgArmor_Give(G->vr_art_a, 1.0f, 1023.0f);
+			qc::VR_AgArmor_Give (G->vr_art_a, 1.0f, 1023.0f);
 			// vr_art_frames = 0;
 			G->vr_art_frames = 0.0f;
 			// vr_art_mode = 13;
@@ -1705,15 +1730,15 @@ void VR_AgArmor_TestFrame ()
 		if (request == 7.0f)
 		{
 			// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD); // (its lines printed without developer 1)
-			qc::VR_Test_BeginFlags(qstr::agarmor_test, G->TRUE_);
+			qc::VR_Test_BeginFlags (qstr::agarmor_test, G->TRUE_);
 			// vr_art_rule = cvar_hget(cvarh_vr_agarmor_rule);
-			G->vr_art_rule = qbi::cvar_hget(G->cvarh_vr_agarmor_rule);
+			G->vr_art_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
 			// vr_art_helm = cvar_hget(cvarh_vr_agarmor_helmet_head);
-			G->vr_art_helm = qbi::cvar_hget(G->cvarh_vr_agarmor_helmet_head);
+			G->vr_art_helm = qbi::cvar_hget (G->cvarh_vr_agarmor_helmet_head);
 			// vr_art_cuts = cvar_hget(cvarh_vr_agarmor_block_cuts);
-			G->vr_art_cuts = qbi::cvar_hget(G->cvarh_vr_agarmor_block_cuts);
+			G->vr_art_cuts = qbi::cvar_hget (G->cvarh_vr_agarmor_block_cuts);
 			// vr_art_dtime = cvar_hget(cvarh_vr_agarmor_debris_time);
-			G->vr_art_dtime = qbi::cvar_hget(G->cvarh_vr_agarmor_debris_time);
+			G->vr_art_dtime = qbi::cvar_hget (G->cvarh_vr_agarmor_debris_time);
 			// cvar_set("vr_agarmor_helmet_head", "1");
 			bi::cvar_set (qstr::vr_agarmor_helmet_head, qstr::n1);
 			// cvar_set("vr_agarmor_block_cuts", "1");
@@ -1721,9 +1746,9 @@ void VR_AgArmor_TestFrame ()
 			// cvar_set("vr_agarmor_debris_time", "0.5");
 			bi::cvar_set (qstr::vr_agarmor_debris_time, qstr::n0_5);
 			// vr_art_k = VR_ART_SpawnKind(p, -48, 2, 128);
-			G->vr_art_k = qc::VR_ART_SpawnKind(Ent (p), -48.0f, 2.0f, 128.0f);
+			G->vr_art_k = qc::VR_ART_SpawnKind (Ent (p), -48.0f, 2.0f, 128.0f);
 			// vr_art_dk = VR_ART_SpawnKind(p, 48, 3, 160);
-			G->vr_art_dk = qc::VR_ART_SpawnKind(Ent (p), 48.0f, 3.0f, 160.0f);
+			G->vr_art_dk = qc::VR_ART_SpawnKind (Ent (p), 48.0f, 3.0f, 160.0f);
 			// vr_art_mode = 7;
 			G->vr_art_mode = 7.0f;
 			// vr_art_state = 1;
@@ -1739,25 +1764,27 @@ void VR_AgArmor_TestFrame ()
 			for (;;)
 			{
 				frame.loop ();
-				if (!(k < 3.0f)) break;
+				if (!(k < 3.0f))
+					break;
 				// entity g = VR_ART_SpawnKind(p, -36 + 36 * k, 0, 96);
-				g_ = qc::VR_ART_SpawnKind(Ent (p), -36.0f + (36.0f * k), 0.0f, 96.0f).ofs ();
+				g_ = qc::VR_ART_SpawnKind (Ent (p), -36.0f + (36.0f * k), 0.0f, 96.0f).ofs ();
 				// VR_AgArmor_Give(g, 2, 1023);
-				qc::VR_AgArmor_Give(Ent (g_), 2.0f, 1023.0f);
+				qc::VR_AgArmor_Give (Ent (g_), 2.0f, 1023.0f);
 				// for(i = 0; i < VR_AR_PIECES; i++)
 				i = 0.0f;
 				for (;;)
 				{
 					frame.loop ();
-					if (!(i < G->MOVETYPE_BOUNCE_)) break;
+					if (!(i < G->MOVETYPE_BOUNCE_))
+						break;
 					// g.vr_ar_hp[i] = floor(VR_AgArmor_Full(2, i) * (1 - k / 3));
-					qc::ArrayGet_vr_ar_hp(i);
-					t0 = F(OFS_RETURN);
-					F(OFS_RETURN) = qc::VR_AgArmor_Full(2.0f, i);
-					F(OFS_RETURN) = qbi::floor(F(OFS_RETURN) * (1.0f - (k / 3.0f)));
-					QSETF(g_, QI(t0), 282870, F(OFS_RETURN));
+					qc::ArrayGet_vr_ar_hp (i);
+					t0 = F (OFS_RETURN);
+					F (OFS_RETURN) = qc::VR_AgArmor_Full (2.0f, i);
+					F (OFS_RETURN) = qbi::floor (F (OFS_RETURN) * (1.0f - (k / 3.0f)));
+					QSETF (g_, QI (t0), 282870, F (OFS_RETURN));
 					// VR_AgArmor_Wear(g, i);
-					qc::VR_AgArmor_Wear(Ent (g_), i);
+					qc::VR_AgArmor_Wear (Ent (g_), i);
 					// }
 					i = i + 1.0f;
 				}
@@ -1768,15 +1795,15 @@ void VR_AgArmor_TestFrame ()
 			return;
 		}
 		// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD); // (its lines printed without developer 1)
-		qc::VR_Test_BeginFlags(qstr::agarmor_test, G->TRUE_);
+		qc::VR_Test_BeginFlags (qstr::agarmor_test, G->TRUE_);
 		// vr_art_rule = cvar_hget(cvarh_vr_agarmor_rule);
-		G->vr_art_rule = qbi::cvar_hget(G->cvarh_vr_agarmor_rule);
+		G->vr_art_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
 		// vr_art_helm = cvar_hget(cvarh_vr_agarmor_helmet_head);
-		G->vr_art_helm = qbi::cvar_hget(G->cvarh_vr_agarmor_helmet_head);
+		G->vr_art_helm = qbi::cvar_hget (G->cvarh_vr_agarmor_helmet_head);
 		// vr_art_cuts = cvar_hget(cvarh_vr_agarmor_block_cuts);
-		G->vr_art_cuts = qbi::cvar_hget(G->cvarh_vr_agarmor_block_cuts);
+		G->vr_art_cuts = qbi::cvar_hget (G->cvarh_vr_agarmor_block_cuts);
 		// vr_art_dtime = cvar_hget(cvarh_vr_agarmor_debris_time);
-		G->vr_art_dtime = qbi::cvar_hget(G->cvarh_vr_agarmor_debris_time);
+		G->vr_art_dtime = qbi::cvar_hget (G->cvarh_vr_agarmor_debris_time);
 		// cvar_set("vr_agarmor_helmet_head", "1");
 		bi::cvar_set (qstr::vr_agarmor_helmet_head, qstr::n1);
 		// cvar_set("vr_agarmor_block_cuts", "1");
@@ -1784,11 +1811,11 @@ void VR_AgArmor_TestFrame ()
 		// cvar_set("vr_agarmor_debris_time", "0.5");
 		bi::cvar_set (qstr::vr_agarmor_debris_time, qstr::n0_5);
 		// vr_art_a = VR_ART_Spawn(p, -40);
-		G->vr_art_a = qc::VR_ART_Spawn(Ent (p), -40.0f);
+		G->vr_art_a = qc::VR_ART_Spawn (Ent (p), -40.0f);
 		// vr_art_b = VR_ART_Spawn(p, 40);
-		G->vr_art_b = qc::VR_ART_Spawn(Ent (p), 40.0f);
+		G->vr_art_b = qc::VR_ART_Spawn (Ent (p), 40.0f);
 		// vr_art_c = VR_ART_SpawnKind(p, 0, 1, 200);
-		G->vr_art_c = qc::VR_ART_SpawnKind(Ent (p), 0.0f, 1.0f, 200.0f);
+		G->vr_art_c = qc::VR_ART_SpawnKind (Ent (p), 0.0f, 1.0f, 200.0f);
 		// vr_art_state = 1;
 		G->vr_art_state = 1.0f;
 		// return; // (their poses first drawn)
@@ -1798,7 +1825,7 @@ void VR_AgArmor_TestFrame ()
 	if (G->vr_art_mode == 9.0f)
 	{
 		// VR_ART_Deaths();
-		qc::VR_ART_Deaths();
+		qc::VR_ART_Deaths ();
 		// return;
 		return;
 	}
@@ -1815,7 +1842,7 @@ void VR_AgArmor_TestFrame ()
 			// dprint(sprintf("agarmor test: 13 break %g\n", bi));
 			bi::dprint (bi::sprintf (qstr::agarmor_test_13_break_g_nl, bi));
 			// VR_AgArmor_Break(vr_art_a, bi);
-			qc::VR_AgArmor_Break(G->vr_art_a, bi);
+			qc::VR_AgArmor_Break (G->vr_art_a, bi);
 			// return;
 			return;
 		}
@@ -1826,8 +1853,8 @@ void VR_AgArmor_TestFrame ()
 			return;
 		}
 		// float want = cvar_hget(cvarh_vr_agarmor_split) ? VR_AR_PIECES * 2 - 1 : VR_AR_PIECES;
-		t0 = qbi::cvar_hget(G->cvarh_vr_agarmor_split) != 0.0f;
-		if (QI(t0))
+		t0 = qbi::cvar_hget (G->cvarh_vr_agarmor_split) != 0.0f;
+		if (QI (t0))
 		{
 			ternary = 19.0f;
 		}
@@ -1840,12 +1867,12 @@ void VR_AgArmor_TestFrame ()
 		t0 = G->vr_ar_debris_made == (G->vr_art_made0 + want);
 		// vr_ar_debris_made - vr_art_made0, want, vr_ar_half_precached));
 		bi::sprintf (qstr::every_piece_broke_into_debris_g, G->vr_ar_debris_made - G->vr_art_made0, want, G->vr_ar_half_precached);
-		qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+		qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_ART_Check(vr_art_pre0 >= VR_AR_PIECES * 4, sprintf("the level's load precached the armed kinds' plates (%g)",
 		t0 = G->vr_art_pre0 >= 40.0f;
 		// vr_art_pre0));
 		bi::sprintf (qstr::the_level_s_load_precached_the, G->vr_art_pre0);
-		qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
+		qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 		// remove(vr_art_a);
 		bi::remove (G->vr_art_a);
 		// vr_art_mode = 0;
@@ -1853,7 +1880,7 @@ void VR_AgArmor_TestFrame ()
 		// vr_art_state = 0;
 		G->vr_art_state = 0.0f;
 		// VR_Test_Verdict();
-		qc::VR_Test_Verdict();
+		qc::VR_Test_Verdict ();
 		// return;
 		return;
 	}
@@ -1862,9 +1889,9 @@ void VR_AgArmor_TestFrame ()
 	if ((G->vr_art_state == 1.0f) && t1)
 	{
 		// vr_art_kwear = VR_ART_RunKnight(vr_art_k, "progs/vrknight.mdl", "knight");
-		G->vr_art_kwear = qc::VR_ART_RunKnight(G->vr_art_k, qstr::progs_vrknight_mdl, qstr::knight);
+		G->vr_art_kwear = qc::VR_ART_RunKnight (G->vr_art_k, qstr::progs_vrknight_mdl, qstr::knight);
 		// vr_art_dkwear = VR_ART_RunKnight(vr_art_dk, "progs/vrhknight.mdl", "death knight");
-		G->vr_art_dkwear = qc::VR_ART_RunKnight(G->vr_art_dk, qstr::progs_vrhknight_mdl, qstr::death_knight);
+		G->vr_art_dkwear = qc::VR_ART_RunKnight (G->vr_art_dk, qstr::progs_vrhknight_mdl, qstr::death_knight);
 		// vr_art_state = 2;
 		G->vr_art_state = 2.0f;
 		// vr_art_until = time + 5;
@@ -1876,12 +1903,12 @@ void VR_AgArmor_TestFrame ()
 	if (G->vr_art_mode == 7.0f)
 	{
 		// float kh = VR_ART_Heard(vr_art_k, vr_art_kwear) && VR_ART_Heard(vr_art_dk, vr_art_dkwear);
-		t0 = qc::VR_ART_Heard(G->vr_art_k, G->vr_art_kwear);
+		t0 = qc::VR_ART_Heard (G->vr_art_k, G->vr_art_kwear);
 		if (t0 != 0.0f)
 		{
-			F(OFS_RETURN) = qc::VR_ART_Heard(G->vr_art_dk, G->vr_art_dkwear);
+			F (OFS_RETURN) = qc::VR_ART_Heard (G->vr_art_dk, G->vr_art_dkwear);
 		}
-		kh = t0 && F(OFS_RETURN);
+		kh = t0 && F (OFS_RETURN);
 		// if((find(world, classname, "vr_ar_debris") != world || !kh) && time < vr_art_until)
 		t0 = (bi::find (G->world, fld::classname, qstr::vr_ar_debris).ofs () != G->world.ofs ()) || (!kh);
 		if (t0 && (G->time < G->vr_art_until))
@@ -1890,15 +1917,15 @@ void VR_AgArmor_TestFrame ()
 			return;
 		}
 		// VR_ART_Check(kh, sprintf("knights: the client's word (wear %g, %g; the server's %g, %g)", VR_ART_ClientWear(vr_art_k),
-		F(OFS_RETURN) = qc::VR_ART_ClientWear(G->vr_art_k);
+		F (OFS_RETURN) = qc::VR_ART_ClientWear (G->vr_art_k);
 		// VR_ART_ClientWear(vr_art_dk), vr_art_kwear, vr_art_dkwear));
-		t0 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_ART_ClientWear(G->vr_art_dk);
-		bi::sprintf (qstr::knights_the_client_s_word_wear, t0, F(OFS_RETURN), G->vr_art_kwear, G->vr_art_dkwear);
-		qc::VR_ART_Check(kh, Str (QI(F(OFS_RETURN))));
+		t0 = F (OFS_RETURN);
+		F (OFS_RETURN) = qc::VR_ART_ClientWear (G->vr_art_dk);
+		bi::sprintf (qstr::knights_the_client_s_word_wear, t0, F (OFS_RETURN), G->vr_art_kwear, G->vr_art_dkwear);
+		qc::VR_ART_Check (kh, Str (QI (F (OFS_RETURN))));
 		// VR_ART_Check(find(world, classname, "vr_ar_debris") == world, "the debris gone after its fade (else timed out)");
 		bi::find (G->world, fld::classname, qstr::vr_ar_debris);
-		qc::VR_ART_Check(float(I(OFS_RETURN) == G->world.ofs ()), qstr::the_debris_gone_after_its_fade);
+		qc::VR_ART_Check (float (I (OFS_RETURN) == G->world.ofs ()), qstr::the_debris_gone_after_its_fade);
 		// remove(vr_art_k);
 		bi::remove (G->vr_art_k);
 		// remove(vr_art_dk);
@@ -1916,7 +1943,7 @@ void VR_AgArmor_TestFrame ()
 		// vr_art_state = 0;
 		G->vr_art_state = 0.0f;
 		// VR_Test_Verdict();
-		qc::VR_Test_Verdict();
+		qc::VR_Test_Verdict ();
 		// return;
 		return;
 	}
@@ -1924,9 +1951,9 @@ void VR_AgArmor_TestFrame ()
 	if (G->vr_art_state == 1.0f)
 	{
 		// VR_ART_Run();
-		qc::VR_ART_Run();
+		qc::VR_ART_Run ();
 		// VR_ART_RunEnforcer();
-		qc::VR_ART_RunEnforcer();
+		qc::VR_ART_RunEnforcer ();
 		// vr_art_state = 2;
 		G->vr_art_state = 2.0f;
 		// vr_art_until = time + 5;
@@ -1937,19 +1964,19 @@ void VR_AgArmor_TestFrame ()
 	// entity c = vr_art_c;
 	c = G->vr_art_c.ofs ();
 	// float heard = VR_ART_ClientWear(c) == vr_art_cwear && ragdollbone(c, '0 0 0', QVR_ARMOR_CLIENT) == c.vr_ar_type &&
-	F(OFS_RETURN) = qc::VR_ART_ClientWear(Ent (c));
-	t0 = F(OFS_RETURN) == G->vr_art_cwear;
-	if (QI(t0))
+	F (OFS_RETURN) = qc::VR_ART_ClientWear (Ent (c));
+	t0 = F (OFS_RETURN) == G->vr_art_cwear;
+	if (QI (t0))
 	{
-		bi::ragdollbone (Ent (c), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
-		t1 = F(OFS_RETURN) == E(c)->vr_ar_type;
+		bi::ragdollbone (Ent (c), glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
+		t1 = F (OFS_RETURN) == E (c)->vr_ar_type;
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// ragdollbone(c, '1 0 0', QVR_ARMOR_CLIENT) == c.vr_ar_mask;
-		bi::ragdollbone (Ent (c), glm::vec3(1.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
-		t1 = F(OFS_RETURN) == E(c)->vr_ar_mask;
+		bi::ragdollbone (Ent (c), glm::vec3 (1.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
+		t1 = F (OFS_RETURN) == E (c)->vr_ar_mask;
 	}
 	heard = t0 && t1;
 	// if((find(world, classname, "vr_ar_debris") != world || !heard) && time < vr_art_until)
@@ -1960,15 +1987,15 @@ void VR_AgArmor_TestFrame ()
 		return;
 	}
 	// ragdollbone(c, '0 0 0', QVR_ARMOR_CLIENT), ragdollbone(c, '1 0 0', QVR_ARMOR_CLIENT), VR_ART_ClientWear(c),
-	t0 = bi::ragdollbone (Ent (c), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
-	t1 = bi::ragdollbone (Ent (c), glm::vec3(1.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
-	F(OFS_RETURN) = qc::VR_ART_ClientWear(Ent (c));
+	t0 = bi::ragdollbone (Ent (c), glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
+	t1 = bi::ragdollbone (Ent (c), glm::vec3 (1.0f, 0.0f, 0.0f), G->QVR_ARMOR_CLIENT_);
+	F (OFS_RETURN) = qc::VR_ART_ClientWear (Ent (c));
 	// c.vr_ar_type, c.vr_ar_mask, vr_art_cwear));
-	bi::sprintf (qstr::enforcer_the_client_s_word_type, t0, t1, F(OFS_RETURN), E(c)->vr_ar_type, E(c)->vr_ar_mask, G->vr_art_cwear);
-	qc::VR_ART_Check(heard, Str (QI(F(OFS_RETURN))));
+	bi::sprintf (qstr::enforcer_the_client_s_word_type, t0, t1, F (OFS_RETURN), E (c)->vr_ar_type, E (c)->vr_ar_mask, G->vr_art_cwear);
+	qc::VR_ART_Check (heard, Str (QI (F (OFS_RETURN))));
 	// VR_ART_Check(find(world, classname, "vr_ar_debris") == world, "the debris gone after its fade (else timed out)");
 	bi::find (G->world, fld::classname, qstr::vr_ar_debris);
-	qc::VR_ART_Check(float(I(OFS_RETURN) == G->world.ofs ()), qstr::the_debris_gone_after_its_fade);
+	qc::VR_ART_Check (float (I (OFS_RETURN) == G->world.ofs ()), qstr::the_debris_gone_after_its_fade);
 	// remove(vr_art_a);
 	bi::remove (G->vr_art_a);
 	// remove(vr_art_b);
@@ -1986,7 +2013,7 @@ void VR_AgArmor_TestFrame ()
 	// vr_art_state = 0;
 	G->vr_art_state = 0.0f;
 	// VR_Test_Verdict();
-	qc::VR_Test_Verdict();
+	qc::VR_Test_Verdict ();
 	// };
 }
 } // namespace qc
@@ -1996,101 +2023,101 @@ namespace qct
 {
 void VR_ART_Check ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_ART_Check (F(OFS_PARM0), Str (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_ART_Check (F (OFS_PARM0), Str (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 void VR_ART_PieceDebris ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ART_PieceDebris (Str (I(OFS_PARM0)), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ART_PieceDebris (Str (I (OFS_PARM0)), F (OFS_PARM1));
 }
 void VR_ART_Wear ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ART_Wear (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ART_Wear (Ent (I (OFS_PARM0)));
 }
 void VR_ART_ClientWear ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ART_ClientWear (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ART_ClientWear (Ent (I (OFS_PARM0)));
 }
 void VR_ART_SplitCheckBy ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_ART_SplitCheckBy (game::Fn (I(OFS_PARM0)), Str (I(OFS_PARM1)), Str (I(OFS_PARM2)), F(OFS_PARM3));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_ART_SplitCheckBy (game::Fn (I (OFS_PARM0)), Str (I (OFS_PARM1)), Str (I (OFS_PARM2)), F (OFS_PARM3));
+	QCPP_DONEG ();
 }
 void VR_ART_SpawnKind ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ART_SpawnKind (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_ART_SpawnKind (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3)).ofs ();
 }
 void VR_ART_Spawn ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ART_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_ART_Spawn (Ent (I (OFS_PARM0)), F (OFS_PARM1)).ofs ();
 }
 void VR_ART_Hit ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ART_Hit (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ART_Hit (Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
 }
 void VR_ART_Count ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ART_Count (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ART_Count (F (OFS_PARM0));
 }
 void VR_ART_Run ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_ART_Run ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_ART_PlateShot ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ART_PlateShot (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ART_PlateShot (Ent (I (OFS_PARM0)), F (OFS_PARM1));
 }
 void VR_ART_RunEnforcer ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_ART_RunEnforcer ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_ART_RunKnight ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ART_RunKnight (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)), Str (I(OFS_PARM2)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ART_RunKnight (Ent (I (OFS_PARM0)), Str (I (OFS_PARM1)), Str (I (OFS_PARM2)));
 }
 void VR_ART_Heard ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ART_Heard (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ART_Heard (Ent (I (OFS_PARM0)), F (OFS_PARM1));
 }
 void VR_ART_Kill ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_ART_Kill (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_ART_Kill (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 void VR_ART_CheckDead ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_ART_CheckDead (Ent (I(OFS_PARM0)), QV(OFS_PARM1), Str (I(OFS_PARM2)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_ART_CheckDead (Ent (I (OFS_PARM0)), QV (OFS_PARM1), Str (I (OFS_PARM2)));
+	QCPP_DONEG ();
 }
 void VR_ART_Deaths ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_ART_Deaths ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_AgArmor_TestFrame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_AgArmor_TestFrame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

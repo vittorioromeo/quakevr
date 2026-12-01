@@ -276,8 +276,8 @@ constexpr game::StrImm weapons_pkup_wav {53931}; // "weapons/pkup.wav"
 constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
 constexpr game::StrImm zombie_z_miss_wav {55197}; // "zombie/z_miss.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -504,12 +504,12 @@ void worldspawn ()
 	const FnFrame frame (fnum::worldspawn);
 	float t0, t1;
 	// VR_Pack_Refresh(); // (what the files on disk make available: the precaches below and every spawn function read it)
-	qc::VR_Pack_Refresh();
+	qc::VR_Pack_Refresh ();
 	// vr_save_campaign = cvar_hget(cvarh_vr_campaign);
-	G->vr_save_campaign = qbi::cvar_hget(G->cvarh_vr_campaign);
+	G->vr_save_campaign = qbi::cvar_hget (G->cvarh_vr_campaign);
 	// vr_save_packmask = 1 + VR_Pack_Hipnotic() + 2 * VR_Pack_Rogue();
-	t0 = 1.0f + qc::VR_Pack_Hipnotic();
-	t1 = 2.0f * qc::VR_Pack_Rogue();
+	t0 = 1.0f + qc::VR_Pack_Hipnotic ();
+	t1 = 2.0f * qc::VR_Pack_Rogue ();
 	G->vr_save_packmask = t0 + t1;
 	// lastspawn = world;
 	G->lastspawn = G->world;
@@ -520,19 +520,19 @@ void worldspawn ()
 	// cvar_set("vr_recording_clean_map", "0"); // QVR: recording mode is the map's own (info_vr_trailer sets it: vr_trailer.qc)
 	bi::cvar_set (qstr::vr_recording_clean_map, qstr::n0);
 	// if(mapname == "vrtutorial")
-	if (QCPP_SEQ(G->mapname, qstr::vrtutorial))
+	if (QCPP_SEQ (G->mapname, qstr::vrtutorial))
 	{
 		// cvar_set("vr_tutorial_started", "1"); // QVR: the tutorial started once: VR starts in the hub from now on
 		bi::cvar_set (qstr::vr_tutorial_started, qstr::n1);
 	}
 	// BotInit();
-	qc::BotInit();
+	qc::BotInit ();
 	// InitBodyQue();
-	qc::InitBodyQue();
+	qc::InitBodyQue ();
 	// InitBulletHoles();
-	qc::InitBulletHoles();
+	qc::InitBulletHoles ();
 	// if(self.model == "maps/e1m8.bsp")
-	if (QCPP_SEQ(E(G->self)->model, qstr::maps_e1m8_bsp))
+	if (QCPP_SEQ (E (G->self)->model, qstr::maps_e1m8_bsp))
 	{
 		// cvar_set("sv_gravity", "100");
 		bi::cvar_set (qstr::sv_gravity, qstr::n100);
@@ -544,13 +544,13 @@ void worldspawn ()
 		bi::cvar_set (qstr::sv_gravity, qstr::n800);
 		// fog_global_density = world.ideal_yaw;
 	}
-	G->fog_global_density = E(G->world)->ideal_yaw;
+	G->fog_global_density = E (G->world)->ideal_yaw;
 	// fog_global_color  = world.view_ofs;
-	G->fog_global_color = E(G->world)->view_ofs;
+	G->fog_global_color = E (G->world)->view_ofs;
 	// W_Precache();   // get weapon precaches
-	qc::W_Precache();
+	qc::W_Precache ();
 	// RunePrecache(); // precache the runes
-	qc::RunePrecache();
+	qc::RunePrecache ();
 	// precache_sound("demon/dland2.wav");        // landing thud
 	bi::precache_sound (qstr::demon_dland2_wav);
 	// precache_sound("zombie/z_hit.wav");        // QVR: a ragdoll smashed into a wall or the floor (VR_RagSmash)
@@ -558,7 +558,7 @@ void worldspawn ()
 	// precache_sound("misc/h2ohit1.wav");        // landing splash
 	bi::precache_sound (qstr::misc_h2ohit1_wav);
 	// VR_World_Precache(); // VR: Quake VR's own sounds and models every map has (below)
-	qc::VR_World_Precache();
+	qc::VR_World_Precache ();
 	// precache_sound("items/itembk2.wav");        // item respawn sound
 	bi::precache_sound (qstr::items_itembk2_wav);
 	// precache_sound("player/plyrjmp8.wav");        // player jump
@@ -606,8 +606,8 @@ void worldspawn ()
 	// precache_sound("misc/secret.wav");
 	bi::precache_sound (qstr::misc_secret_wav);
 	// if(VR_GameUtil_EnableHoneyExtensions())
-	t0 = qc::VR_GameUtil_EnableHoneyExtensions() != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f;
+	if (QI (t0))
 	{
 		// precache_sound("honey/ting1.wav");
 		bi::precache_sound (qstr::honey_ting1_wav);
@@ -707,7 +707,7 @@ void worldspawn ()
 	// precache_model("progs/player.mdl");
 	bi::precache_model (qstr::progs_player_mdl);
 	// VR_DeathDoll_Precache(); // (the avatar's own ragdolls, each build's: vr_deathdoll.qc)
-	qc::VR_DeathDoll_Precache();
+	qc::VR_DeathDoll_Precache ();
 	// precache_model("progs/eyes.mdl");
 	bi::precache_model (qstr::progs_eyes_mdl);
 	// precache_model("progs/h_player.mdl");
@@ -867,15 +867,15 @@ void worldspawn ()
 	// lightstyle(63, "a");
 	bi::lightstyle (63.0f, qstr::a);
 	// StopEarthQuake();
-	qc::StopEarthQuake();
+	qc::StopEarthQuake ();
 	// footsteps = 1;
 	G->footsteps = 1.0f;
 	// AD_WorldSpawn(); // AD support: AD's world setup in an AD map (vr_ad_bridge.qc)
-	qc::AD_WorldSpawn(game::self ());
+	qc::AD_WorldSpawn (game::self ());
 	// CU_WorldSpawn(); // Copper's world setup in a Copper map (vr_copper_bridge.qc)
-	qc::CU_WorldSpawn(game::self ());
+	qc::CU_WorldSpawn (game::self ());
 	// VR_ARENA_WorldSpawn(); // QVR: Survival Arena's wave director (vr_arena.qc; nothing runs unless the map is an arena map or vr_arena is set)
-	qc::VR_ARENA_WorldSpawn();
+	qc::VR_ARENA_WorldSpawn ();
 	// };
 }
 
@@ -888,13 +888,13 @@ void StartFrame ()
 	// BotFrame();
 	qc::BotFrame ();
 	// teamplay = cvar_hget(cvarh_teamplay);
-	F(OFS_PARM0) = G->cvarh_teamplay;
-	QCPP_BUILTIN(339919, 1, 241); // cvar_hget
-	G->teamplay = F(OFS_RETURN);
+	F (OFS_PARM0) = G->cvarh_teamplay;
+	QCPP_BUILTIN (339919, 1, 241); // cvar_hget
+	G->teamplay = F (OFS_RETURN);
 	// skill = cvar_hget(cvarh_skill);
-	F(OFS_PARM0) = G->cvarh_skill;
-	QCPP_BUILTIN(339922, 1, 241); // cvar_hget
-	G->skill = F(OFS_RETURN);
+	F (OFS_PARM0) = G->cvarh_skill;
+	QCPP_BUILTIN (339922, 1, 241); // cvar_hget
+	G->skill = F (OFS_RETURN);
 	// VR_CVars_Frame();
 	qc::VR_CVars_Frame ();
 	// VR_Stealth_Frame(); // QVR: the stealth AI switched off: the monsters back to Quake's AI (vr_stealth.qc)
@@ -999,21 +999,21 @@ void InitBodyQue ()
 	G->bodyque_head.set (&qfields::classname, qstr::bodyque);
 	// bodyque_head.owner = spawn();
 	bi::spawn ();
-	G->bodyque_head.set (&qfields::owner, Ent (I(OFS_RETURN)));
+	G->bodyque_head.set (&qfields::owner, Ent (I (OFS_RETURN)));
 	// bodyque_head.owner.classname = "bodyque";
-	Ent (E(G->bodyque_head)->owner).set (&qfields::classname, qstr::bodyque);
+	Ent (E (G->bodyque_head)->owner).set (&qfields::classname, qstr::bodyque);
 	// bodyque_head.owner.owner = spawn();
-	t0 = E(G->bodyque_head)->owner.ofs ();
+	t0 = E (G->bodyque_head)->owner.ofs ();
 	Ent (t0).set (&qfields::owner, bi::spawn ());
 	// bodyque_head.owner.owner.classname = "bodyque";
-	Ent (E(E(G->bodyque_head)->owner)->owner).set (&qfields::classname, qstr::bodyque);
+	Ent (E (E (G->bodyque_head)->owner)->owner).set (&qfields::classname, qstr::bodyque);
 	// bodyque_head.owner.owner.owner = spawn();
-	t0 = E(E(G->bodyque_head)->owner)->owner.ofs ();
+	t0 = E (E (G->bodyque_head)->owner)->owner.ofs ();
 	Ent (t0).set (&qfields::owner, bi::spawn ());
 	// bodyque_head.owner.owner.owner.classname = "bodyque";
-	Ent (E(E(E(G->bodyque_head)->owner)->owner)->owner).set (&qfields::classname, qstr::bodyque);
+	Ent (E (E (E (G->bodyque_head)->owner)->owner)->owner).set (&qfields::classname, qstr::bodyque);
 	// bodyque_head.owner.owner.owner.owner = bodyque_head;
-	Ent (E(E(E(G->bodyque_head)->owner)->owner)->owner).set (&qfields::owner, G->bodyque_head);
+	Ent (E (E (E (G->bodyque_head)->owner)->owner)->owner).set (&qfields::owner, G->bodyque_head);
 	// };
 }
 
@@ -1023,33 +1023,33 @@ void CopyToBodyQue (Ent ent)
 	QCPP_VM ();
 	const FnFrame frame (fnum::CopyToBodyQue);
 	// bodyque_head.skin = ent.skin;
-	G->bodyque_head.set (&qfields::skin, E(ent)->skin);
+	G->bodyque_head.set (&qfields::skin, E (ent)->skin);
 	// bodyque_head.angles = ent.angles;
-	G->bodyque_head.set (&qfields::angles, E(ent)->angles);
+	G->bodyque_head.set (&qfields::angles, E (ent)->angles);
 	// bodyque_head.model = ent.model;
-	G->bodyque_head.set (&qfields::model, E(ent)->model);
+	G->bodyque_head.set (&qfields::model, E (ent)->model);
 	// bodyque_head.modelindex = ent.modelindex;
-	G->bodyque_head.set (&qfields::modelindex, E(ent)->modelindex);
+	G->bodyque_head.set (&qfields::modelindex, E (ent)->modelindex);
 	// bodyque_head.frame = ent.frame;
-	G->bodyque_head.set (&qfields::frame, E(ent)->frame);
+	G->bodyque_head.set (&qfields::frame, E (ent)->frame);
 	// bodyque_head.colormap = ent.colormap;
-	G->bodyque_head.set (&qfields::colormap, E(ent)->colormap);
+	G->bodyque_head.set (&qfields::colormap, E (ent)->colormap);
 	// bodyque_head.movetype = ent.movetype;
-	G->bodyque_head.set (&qfields::movetype, E(ent)->movetype);
+	G->bodyque_head.set (&qfields::movetype, E (ent)->movetype);
 	// bodyque_head.velocity = ent.velocity;
-	G->bodyque_head.set (&qfields::velocity, E(ent)->velocity);
+	G->bodyque_head.set (&qfields::velocity, E (ent)->velocity);
 	// bodyque_head.flags = 0;
 	G->bodyque_head.set (&qfields::flags, 0.0f);
 	// bodyque_head.vr_pp_type = ent.vr_pp_type; // VR: his plates as he lay dead, the body's own (vr_deathdoll.qc's too)
-	G->bodyque_head.set (&qfields::vr_pp_type, E(ent)->vr_pp_type);
+	G->bodyque_head.set (&qfields::vr_pp_type, E (ent)->vr_pp_type);
 	// bodyque_head.vr_pp_mask = ent.vr_pp_mask;
-	G->bodyque_head.set (&qfields::vr_pp_mask, E(ent)->vr_pp_mask);
+	G->bodyque_head.set (&qfields::vr_pp_mask, E (ent)->vr_pp_mask);
 	// setorigin(bodyque_head, ent.origin);
-	bi::setorigin (G->bodyque_head, E(ent)->origin);
+	bi::setorigin (G->bodyque_head, E (ent)->origin);
 	// setsize(bodyque_head, ent.mins, ent.maxs);
-	bi::setsize (G->bodyque_head, E(ent)->mins, E(ent)->maxs);
+	bi::setsize (G->bodyque_head, E (ent)->mins, E (ent)->maxs);
 	// bodyque_head = bodyque_head.owner;
-	G->bodyque_head = E(G->bodyque_head)->owner;
+	G->bodyque_head = E (G->bodyque_head)->owner;
 	// };
 }
 } // namespace qc
@@ -1059,44 +1059,44 @@ namespace qct
 {
 void main_ ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::main_ ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_World_Precache ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_World_Precache ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void worldspawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::worldspawn ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void StartFrame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::StartFrame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void bodyque ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::bodyque ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void InitBodyQue ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::InitBodyQue ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void CopyToBodyQue ()
 {
-	float *const qg = qcvm->globals;
-	qc::CopyToBodyQue (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::CopyToBodyQue (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 } // namespace qct

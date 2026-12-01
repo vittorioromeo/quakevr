@@ -3526,6 +3526,7 @@ float qvr::foegrab::packPalmGap(edict_t* player, int hand, edict_t* m)
     {
         return -1.f;
     }
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): packStretch >= 0: hand is 0..1
     const glm::vec3 local = glm::abs(glm::transpose(axes) * (holderOf(player)->holds[hand].palmAt - mid)) - half;
     return glm::length(glm::max(local, glm::vec3{0.f})) / cm();
 }

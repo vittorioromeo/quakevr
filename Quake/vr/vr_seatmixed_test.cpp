@@ -280,6 +280,7 @@ void finish()
 
 [[nodiscard]] float flatDistance(const vec3_t a, const vec3_t b)
 {
+    // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): callers pass vec3_ts
     return glm::distance(glm::vec2{a[0], a[1]}, glm::vec2{b[0], b[1]});
 }
 

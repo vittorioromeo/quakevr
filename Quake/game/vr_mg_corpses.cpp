@@ -54,8 +54,8 @@ constexpr game::StrImm progs_shambler_mdl {55478}; // "progs/shambler.mdl"
 constexpr game::StrImm progs_soldier_mdl {55480}; // "progs/soldier.mdl"
 constexpr game::StrImm progs_wizard_mdl {55481}; // "progs/wizard.mdl"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -66,7 +66,7 @@ namespace qc
 // vr_mg_corpses.qc:34
 void ArrayGet_MG_poses (float __indexg)
 {
-	QCPP_ENTERF(24836);
+	QCPP_ENTERF (24836);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -80,43 +80,52 @@ void ArrayGet_MG_poses (float __indexg)
 					{
 						if (__indexg < 1.0f)
 						{
-							QCPP_RETURNG(g::MG_poses); return;
+							QCPP_RETURNG (g::MG_poses);
+							return;
 						}
 						if (__indexg < 2.0f)
 						{
-							QCPP_RETURNG(g::MG_poses + 1); return;
+							QCPP_RETURNG (g::MG_poses + 1);
+							return;
 						}
 						if (__indexg < 3.0f)
 						{
-							QCPP_RETURNG(g::MG_poses + 2); return;
+							QCPP_RETURNG (g::MG_poses + 2);
+							return;
 						}
 						if (__indexg < 4.0f)
 						{
-							QCPP_RETURNG(g::MG_poses + 3); return;
+							QCPP_RETURNG (g::MG_poses + 3);
+							return;
 						}
 					}
 					if (__indexg < 7.0f)
 					{
 						if (__indexg < 5.0f)
 						{
-							QCPP_RETURNG(g::MG_poses + 4); return;
+							QCPP_RETURNG (g::MG_poses + 4);
+							return;
 						}
 						if (__indexg < 6.0f)
 						{
-							QCPP_RETURNG(g::MG_poses + 5); return;
+							QCPP_RETURNG (g::MG_poses + 5);
+							return;
 						}
 					}
 					if (__indexg < 7.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 6); return;
+						QCPP_RETURNG (g::MG_poses + 6);
+						return;
 					}
 					if (__indexg < 8.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 7); return;
+						QCPP_RETURNG (g::MG_poses + 7);
+						return;
 					}
 					if (__indexg < 9.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 8); return;
+						QCPP_RETURNG (g::MG_poses + 8);
+						return;
 					}
 				}
 				if (__indexg < 15.0f)
@@ -125,48 +134,58 @@ void ArrayGet_MG_poses (float __indexg)
 					{
 						if (__indexg < 10.0f)
 						{
-							QCPP_RETURNG(g::MG_poses + 9); return;
+							QCPP_RETURNG (g::MG_poses + 9);
+							return;
 						}
 						if (__indexg < 11.0f)
 						{
-							QCPP_RETURNG(g::MG_poses + 10); return;
+							QCPP_RETURNG (g::MG_poses + 10);
+							return;
 						}
 					}
 					if (__indexg < 12.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 11); return;
+						QCPP_RETURNG (g::MG_poses + 11);
+						return;
 					}
 					if (__indexg < 13.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 12); return;
+						QCPP_RETURNG (g::MG_poses + 12);
+						return;
 					}
 					if (__indexg < 14.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 13); return;
+						QCPP_RETURNG (g::MG_poses + 13);
+						return;
 					}
 				}
 				if (__indexg < 17.0f)
 				{
 					if (__indexg < 15.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 14); return;
+						QCPP_RETURNG (g::MG_poses + 14);
+						return;
 					}
 					if (__indexg < 16.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 15); return;
+						QCPP_RETURNG (g::MG_poses + 15);
+						return;
 					}
 				}
 				if (__indexg < 17.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 16); return;
+					QCPP_RETURNG (g::MG_poses + 16);
+					return;
 				}
 				if (__indexg < 18.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 17); return;
+					QCPP_RETURNG (g::MG_poses + 17);
+					return;
 				}
 				if (__indexg < 19.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 18); return;
+					QCPP_RETURNG (g::MG_poses + 18);
+					return;
 				}
 			}
 			if (__indexg < 29.0f)
@@ -175,43 +194,52 @@ void ArrayGet_MG_poses (float __indexg)
 				{
 					if (__indexg < 20.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 19); return;
+						QCPP_RETURNG (g::MG_poses + 19);
+						return;
 					}
 					if (__indexg < 21.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 20); return;
+						QCPP_RETURNG (g::MG_poses + 20);
+						return;
 					}
 					if (__indexg < 22.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 21); return;
+						QCPP_RETURNG (g::MG_poses + 21);
+						return;
 					}
 					if (__indexg < 23.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 22); return;
+						QCPP_RETURNG (g::MG_poses + 22);
+						return;
 					}
 				}
 				if (__indexg < 26.0f)
 				{
 					if (__indexg < 24.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 23); return;
+						QCPP_RETURNG (g::MG_poses + 23);
+						return;
 					}
 					if (__indexg < 25.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 24); return;
+						QCPP_RETURNG (g::MG_poses + 24);
+						return;
 					}
 				}
 				if (__indexg < 26.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 25); return;
+					QCPP_RETURNG (g::MG_poses + 25);
+					return;
 				}
 				if (__indexg < 27.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 26); return;
+					QCPP_RETURNG (g::MG_poses + 26);
+					return;
 				}
 				if (__indexg < 28.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 27); return;
+					QCPP_RETURNG (g::MG_poses + 27);
+					return;
 				}
 			}
 			if (__indexg < 34.0f)
@@ -220,48 +248,58 @@ void ArrayGet_MG_poses (float __indexg)
 				{
 					if (__indexg < 29.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 28); return;
+						QCPP_RETURNG (g::MG_poses + 28);
+						return;
 					}
 					if (__indexg < 30.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 29); return;
+						QCPP_RETURNG (g::MG_poses + 29);
+						return;
 					}
 				}
 				if (__indexg < 31.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 30); return;
+					QCPP_RETURNG (g::MG_poses + 30);
+					return;
 				}
 				if (__indexg < 32.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 31); return;
+					QCPP_RETURNG (g::MG_poses + 31);
+					return;
 				}
 				if (__indexg < 33.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 32); return;
+					QCPP_RETURNG (g::MG_poses + 32);
+					return;
 				}
 			}
 			if (__indexg < 36.0f)
 			{
 				if (__indexg < 34.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 33); return;
+					QCPP_RETURNG (g::MG_poses + 33);
+					return;
 				}
 				if (__indexg < 35.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 34); return;
+					QCPP_RETURNG (g::MG_poses + 34);
+					return;
 				}
 			}
 			if (__indexg < 36.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 35); return;
+				QCPP_RETURNG (g::MG_poses + 35);
+				return;
 			}
 			if (__indexg < 37.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 36); return;
+				QCPP_RETURNG (g::MG_poses + 36);
+				return;
 			}
 			if (__indexg < 38.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 37); return;
+				QCPP_RETURNG (g::MG_poses + 37);
+				return;
 			}
 		}
 		if (__indexg < 58.0f)
@@ -272,43 +310,52 @@ void ArrayGet_MG_poses (float __indexg)
 				{
 					if (__indexg < 39.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 38); return;
+						QCPP_RETURNG (g::MG_poses + 38);
+						return;
 					}
 					if (__indexg < 40.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 39); return;
+						QCPP_RETURNG (g::MG_poses + 39);
+						return;
 					}
 					if (__indexg < 41.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 40); return;
+						QCPP_RETURNG (g::MG_poses + 40);
+						return;
 					}
 					if (__indexg < 42.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 41); return;
+						QCPP_RETURNG (g::MG_poses + 41);
+						return;
 					}
 				}
 				if (__indexg < 45.0f)
 				{
 					if (__indexg < 43.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 42); return;
+						QCPP_RETURNG (g::MG_poses + 42);
+						return;
 					}
 					if (__indexg < 44.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 43); return;
+						QCPP_RETURNG (g::MG_poses + 43);
+						return;
 					}
 				}
 				if (__indexg < 45.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 44); return;
+					QCPP_RETURNG (g::MG_poses + 44);
+					return;
 				}
 				if (__indexg < 46.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 45); return;
+					QCPP_RETURNG (g::MG_poses + 45);
+					return;
 				}
 				if (__indexg < 47.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 46); return;
+					QCPP_RETURNG (g::MG_poses + 46);
+					return;
 				}
 			}
 			if (__indexg < 53.0f)
@@ -317,48 +364,58 @@ void ArrayGet_MG_poses (float __indexg)
 				{
 					if (__indexg < 48.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 47); return;
+						QCPP_RETURNG (g::MG_poses + 47);
+						return;
 					}
 					if (__indexg < 49.0f)
 					{
-						QCPP_RETURNG(g::MG_poses + 48); return;
+						QCPP_RETURNG (g::MG_poses + 48);
+						return;
 					}
 				}
 				if (__indexg < 50.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 49); return;
+					QCPP_RETURNG (g::MG_poses + 49);
+					return;
 				}
 				if (__indexg < 51.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 50); return;
+					QCPP_RETURNG (g::MG_poses + 50);
+					return;
 				}
 				if (__indexg < 52.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 51); return;
+					QCPP_RETURNG (g::MG_poses + 51);
+					return;
 				}
 			}
 			if (__indexg < 55.0f)
 			{
 				if (__indexg < 53.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 52); return;
+					QCPP_RETURNG (g::MG_poses + 52);
+					return;
 				}
 				if (__indexg < 54.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 53); return;
+					QCPP_RETURNG (g::MG_poses + 53);
+					return;
 				}
 			}
 			if (__indexg < 55.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 54); return;
+				QCPP_RETURNG (g::MG_poses + 54);
+				return;
 			}
 			if (__indexg < 56.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 55); return;
+				QCPP_RETURNG (g::MG_poses + 55);
+				return;
 			}
 			if (__indexg < 57.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 56); return;
+				QCPP_RETURNG (g::MG_poses + 56);
+				return;
 			}
 		}
 		if (__indexg < 67.0f)
@@ -367,43 +424,52 @@ void ArrayGet_MG_poses (float __indexg)
 			{
 				if (__indexg < 58.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 57); return;
+					QCPP_RETURNG (g::MG_poses + 57);
+					return;
 				}
 				if (__indexg < 59.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 58); return;
+					QCPP_RETURNG (g::MG_poses + 58);
+					return;
 				}
 				if (__indexg < 60.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 59); return;
+					QCPP_RETURNG (g::MG_poses + 59);
+					return;
 				}
 				if (__indexg < 61.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 60); return;
+					QCPP_RETURNG (g::MG_poses + 60);
+					return;
 				}
 			}
 			if (__indexg < 64.0f)
 			{
 				if (__indexg < 62.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 61); return;
+					QCPP_RETURNG (g::MG_poses + 61);
+					return;
 				}
 				if (__indexg < 63.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 62); return;
+					QCPP_RETURNG (g::MG_poses + 62);
+					return;
 				}
 			}
 			if (__indexg < 64.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 63); return;
+				QCPP_RETURNG (g::MG_poses + 63);
+				return;
 			}
 			if (__indexg < 65.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 64); return;
+				QCPP_RETURNG (g::MG_poses + 64);
+				return;
 			}
 			if (__indexg < 66.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 65); return;
+				QCPP_RETURNG (g::MG_poses + 65);
+				return;
 			}
 		}
 		if (__indexg < 72.0f)
@@ -412,52 +478,63 @@ void ArrayGet_MG_poses (float __indexg)
 			{
 				if (__indexg < 67.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 66); return;
+					QCPP_RETURNG (g::MG_poses + 66);
+					return;
 				}
 				if (__indexg < 68.0f)
 				{
-					QCPP_RETURNG(g::MG_poses + 67); return;
+					QCPP_RETURNG (g::MG_poses + 67);
+					return;
 				}
 			}
 			if (__indexg < 69.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 68); return;
+				QCPP_RETURNG (g::MG_poses + 68);
+				return;
 			}
 			if (__indexg < 70.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 69); return;
+				QCPP_RETURNG (g::MG_poses + 69);
+				return;
 			}
 			if (__indexg < 71.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 70); return;
+				QCPP_RETURNG (g::MG_poses + 70);
+				return;
 			}
 		}
 		if (__indexg < 74.0f)
 		{
 			if (__indexg < 72.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 71); return;
+				QCPP_RETURNG (g::MG_poses + 71);
+				return;
 			}
 			if (__indexg < 73.0f)
 			{
-				QCPP_RETURNG(g::MG_poses + 72); return;
+				QCPP_RETURNG (g::MG_poses + 72);
+				return;
 			}
 		}
 		if (__indexg < 74.0f)
 		{
-			QCPP_RETURNG(g::MG_poses + 73); return;
+			QCPP_RETURNG (g::MG_poses + 73);
+			return;
 		}
 		if (__indexg < 75.0f)
 		{
-			QCPP_RETURNG(g::MG_poses + 74); return;
+			QCPP_RETURNG (g::MG_poses + 74);
+			return;
 		}
 		if (__indexg < 76.0f)
 		{
-			QCPP_RETURNG(g::MG_poses + 75); return;
+			QCPP_RETURNG (g::MG_poses + 75);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 76.0f));
-	QCPP_RETURNG(g::MG_poses + 75); return;
+	QCPP_RETURNG (g::MG_poses + 75);
+	return;
 }
 
 
@@ -469,13 +546,13 @@ void misc_corpse (Ent self)
 	float pose_frame, t0, t1, t2;
 	int pose;
 	// if(!vr_spawn_live && !MG_WorldGuard()) return;
-	if (!G->vr_spawn_live && !qc::MG_WorldGuard(self))
+	if (!G->vr_spawn_live && !qc::MG_WorldGuard (self))
 	{
 		return;
 	}
 	// if(MG3_RuneRemoved()) return; // Dawn of the Machine: not with this many runes
-	t0 = qc::MG3_RuneRemoved(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::MG3_RuneRemoved (self) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -489,9 +566,9 @@ void misc_corpse (Ent self)
 	}
 	// MG_poseInfo pose = MG_poses[self.style];
 	t0 = self->style * 2.0f;
-	t1 = (qc::ArrayGet_MG_poses(t0), F(OFS_RETURN));
-	t2 = (qc::ArrayGet_MG_poses(t0 + 1.0f), F(OFS_RETURN));
-	pose = QI(t1);
+	t1 = (qc::ArrayGet_MG_poses (t0), F (OFS_RETURN));
+	t2 = (qc::ArrayGet_MG_poses (t0 + 1.0f), F (OFS_RETURN));
+	pose = QI (t1);
 	pose_frame = t2;
 	// precache_model(pose.mdl);
 	bi::precache_model (Str (pose));
@@ -504,7 +581,7 @@ void misc_corpse (Ent self)
 	// setmodel (self, pose.mdl);
 	bi::setmodel (self, Str (pose));
 	// VR_MG_PlacedBody();
-	qc::VR_MG_PlacedBody(self);
+	qc::VR_MG_PlacedBody (self);
 	// }
 }
 
@@ -516,8 +593,8 @@ void VR_MG_PlacedBody (Ent self)
 	float t0;
 	int m;
 	// if(!cvar_hget(cvarh_vr_corpse_placed))
-	t0 = qbi::cvar_hget(G->cvarh_vr_corpse_placed);
-	if (!QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_vr_corpse_placed);
+	if (!QI (t0))
 	{
 		// return;
 		return;
@@ -525,67 +602,67 @@ void VR_MG_PlacedBody (Ent self)
 	// string m = self.model;
 	m = self->model.id ();
 	// if(m == "progs/soldier.mdl")       { self.classname = "monster_army";        self.th_die = army_die; }
-	if (QCPP_SEQ(m, qstr::progs_soldier_mdl))
+	if (QCPP_SEQ (m, qstr::progs_soldier_mdl))
 	{
 		self.set (&qfields::classname, qstr::monster_army);
 		self.set (&qfields::th_die, G->army_die);
 		// else if(m == "progs/ogre.mdl")     { self.classname = "monster_ogre";        self.th_die = ogre_die; }
 	}
-	else if (QCPP_SEQ(m, qstr::progs_ogre_mdl))
+	else if (QCPP_SEQ (m, qstr::progs_ogre_mdl))
 	{
 		self.set (&qfields::classname, qstr::monster_ogre);
 		self.set (&qfields::th_die, G->ogre_die);
 		// else if(m == "progs/knight.mdl")   { self.classname = "monster_knight";      self.th_die = knight_die; }
 	}
-	else if (QCPP_SEQ(m, qstr::progs_knight_mdl))
+	else if (QCPP_SEQ (m, qstr::progs_knight_mdl))
 	{
 		self.set (&qfields::classname, qstr::monster_knight);
 		self.set (&qfields::th_die, G->knight_die);
 		// else if(m == "progs/hknight.mdl")  { self.classname = "monster_hell_knight"; self.th_die = hknight_die; }
 	}
-	else if (QCPP_SEQ(m, qstr::progs_hknight_mdl))
+	else if (QCPP_SEQ (m, qstr::progs_hknight_mdl))
 	{
 		self.set (&qfields::classname, qstr::monster_hell_knight);
 		self.set (&qfields::th_die, G->hknight_die);
 		// else if(m == "progs/enforcer.mdl") { self.classname = "monster_enforcer";    self.th_die = enf_die; }
 	}
-	else if (QCPP_SEQ(m, qstr::progs_enforcer_mdl))
+	else if (QCPP_SEQ (m, qstr::progs_enforcer_mdl))
 	{
 		self.set (&qfields::classname, qstr::monster_enforcer);
 		self.set (&qfields::th_die, G->enf_die);
 		// else if(m == "progs/dog.mdl")      { self.classname = "monster_dog";         self.th_die = dog_die; }
 	}
-	else if (QCPP_SEQ(m, qstr::progs_dog_mdl))
+	else if (QCPP_SEQ (m, qstr::progs_dog_mdl))
 	{
 		self.set (&qfields::classname, qstr::monster_dog);
 		self.set (&qfields::th_die, G->dog_die);
 		// else if(m == "progs/demon.mdl")    { self.classname = "monster_demon1";      self.th_die = demon_die; }
 	}
-	else if (QCPP_SEQ(m, qstr::progs_demon_mdl))
+	else if (QCPP_SEQ (m, qstr::progs_demon_mdl))
 	{
 		self.set (&qfields::classname, qstr::monster_demon1);
 		self.set (&qfields::th_die, G->demon_die);
 		// else if(m == "progs/shambler.mdl") { self.classname = "monster_shambler";    self.th_die = sham_die; }
 	}
-	else if (QCPP_SEQ(m, qstr::progs_shambler_mdl))
+	else if (QCPP_SEQ (m, qstr::progs_shambler_mdl))
 	{
 		self.set (&qfields::classname, qstr::monster_shambler);
 		self.set (&qfields::th_die, G->sham_die);
 		// else if(m == "progs/shalrath.mdl") { self.classname = "monster_shalrath";    self.th_die = shalrath_die; }
 	}
-	else if (QCPP_SEQ(m, qstr::progs_shalrath_mdl))
+	else if (QCPP_SEQ (m, qstr::progs_shalrath_mdl))
 	{
 		self.set (&qfields::classname, qstr::monster_shalrath);
 		self.set (&qfields::th_die, G->shalrath_die);
 		// else if(m == "progs/wizard.mdl")   { self.classname = "monster_wizard";      self.th_die = wiz_die; }
 	}
-	else if (QCPP_SEQ(m, qstr::progs_wizard_mdl))
+	else if (QCPP_SEQ (m, qstr::progs_wizard_mdl))
 	{
 		self.set (&qfields::classname, qstr::monster_wizard);
 		self.set (&qfields::th_die, G->wiz_die);
 		// else if(m != "progs/player.mdl")   { return; } // (a player's body keeps misc_corpse: the global ragdoll settings)
 	}
-	else if (QI(QCPP_SNE(m, qstr::progs_player_mdl)))
+	else if (QI (QCPP_SNE (m, qstr::progs_player_mdl)))
 	{
 		return;
 	}
@@ -598,9 +675,9 @@ void VR_MG_PlacedBody (Ent self)
 	// self.vr_corpse_since = time;
 	self.set (&qfields::vr_corpse_since, G->time);
 	// VR_Corpse_Arm(self); // (lying still: its low box, its corpse health, not solid but touchable, takes damage)
-	qc::VR_Corpse_Arm(self);
+	qc::VR_Corpse_Arm (self);
 	// if(vr_corpse_head != "")
-	if (QI(QCPP_SNE(G->vr_corpse_head, qstr::empty)))
+	if (QI (QCPP_SNE (G->vr_corpse_head, qstr::empty)))
 	{
 		// precache_model(vr_corpse_head);
 		bi::precache_model (G->vr_corpse_head);
@@ -620,19 +697,19 @@ namespace qct
 {
 void ArrayGet_MG_poses ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_MG_poses (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_MG_poses (F (OFS_PARM0));
 }
 void misc_corpse ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::misc_corpse (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_MG_PlacedBody ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_MG_PlacedBody (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

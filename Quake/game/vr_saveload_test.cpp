@@ -88,25 +88,26 @@ float VR_SLTest_Grunts ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!e) break;
+		if (!e)
+			break;
 		// if(e.vr_ag && e.health > 0)
-		t0 = E(e)->vr_ag;
+		t0 = E (e)->vr_ag;
 		t1 = t0 != 0.0f;
-		if (QI(t1))
+		if (QI (t1))
 		{
-			t1 = E(e)->health > 0.0f;
+			t1 = E (e)->health > 0.0f;
 		}
 		if (t0 && t1)
 		{
 			// n++;
 			n = n + 1.0f;
 			// entity q = e.vr_ag_prop;
-			q = E(e)->vr_ag_prop.ofs ();
+			q = E (e)->vr_ag_prop.ofs ();
 			// float d = q ? vlen(q.origin - VR_AM_Hand(e)) : 0;
 			if (q)
 			{
-				v0 = E(q)->origin;
-				t0 = qbi::vlen(v0 - qc::VR_AM_Hand(Ent (e)));
+				v0 = E (q)->origin;
+				t0 = qbi::vlen (v0 - qc::VR_AM_Hand (Ent (e)));
 				ternary = t0;
 			}
 			else
@@ -117,15 +118,15 @@ float VR_SLTest_Grunts ()
 			// VR_Test_Check(d < VR_SLT_HAND_NEAR, sprintf("armed kind %g at %v: its gun %.1f from its hand", e.vr_ag_kind,
 			t0 = d < G->QVR_PARTICLE_PRESET_BATTERYSMOKE_;
 			// e.origin, d));
-			bi::sprintf (qstr::armed_kind_g_at_v_its, E(e)->vr_ag_kind, E(e)->origin, d);
-			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
+			bi::sprintf (qstr::armed_kind_g_at_v_its, E (e)->vr_ag_kind, E (e)->origin, d);
+			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 			// if(e.vr_ag_kind == 0)
-			if (E(e)->vr_ag_kind == 0.0f)
+			if (E (e)->vr_ag_kind == 0.0f)
 			{
 				// VR_Test_Check(!VR_AM_HasSpell(e), sprintf("the grunt at %v: no spell", e.origin));
-				t0 = !qc::VR_AM_HasSpell(Ent (e));
-				bi::sprintf (qstr::the_grunt_at_v_no_spell, E(e)->origin);
-				qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
+				t0 = !qc::VR_AM_HasSpell (Ent (e));
+				bi::sprintf (qstr::the_grunt_at_v_no_spell, E (e)->origin);
+				qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 			}
 			// e = nextent(e);
 		}
@@ -144,19 +145,19 @@ void VR_SLTest_Hands (Ent p, game::Str when)
 	float t0, t2, t3, t6, t10;
 	int t7;
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_MainHand) == WID_SHOTGUN, sprintf("%s: the main hand holds the shotgun (%g)", when,
-	t0 = E(p)->weapon;
-	t2 = (t0 + (E(p)->weapon2 * 0.0f)) == 4.0f;
+	t0 = E (p)->weapon;
+	t2 = (t0 + (E (p)->weapon2 * 0.0f)) == 4.0f;
 	// VRGetEntWeapon(p, cVR_MainHand)));
-	t3 = E(p)->weapon;
-	bi::sprintf (qstr::s_the_main_hand_holds_the, when, t3 + (E(p)->weapon2 * 0.0f));
-	qc::VR_Test_Check(t2, game::Str (QI(F(OFS_RETURN))));
+	t3 = E (p)->weapon;
+	bi::sprintf (qstr::s_the_main_hand_holds_the, when, t3 + (E (p)->weapon2 * 0.0f));
+	qc::VR_Test_Check (t2, game::Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_OffHand) == WID_FIST, sprintf("%s: the off hand empty (%g, %s)", when,
-	t6 = E(p)->weapon2;
-	t7 = QI(((E(p)->weapon * 0.0f) + t6) == 0.0f);
+	t6 = E (p)->weapon2;
+	t7 = QI (((E (p)->weapon * 0.0f) + t6) == 0.0f);
 	// VRGetEntWeapon(p, cVR_OffHand), p.weaponmodel2));
-	t10 = E(p)->weapon2;
-	bi::sprintf (qstr::s_the_off_hand_empty_g, when, (E(p)->weapon * 0.0f) + t10, E(p)->weaponmodel2.bits ());
-	qc::VR_Test_Check(QF(t7), game::Str (QI(F(OFS_RETURN))));
+	t10 = E (p)->weapon2;
+	bi::sprintf (qstr::s_the_off_hand_empty_g, when, (E (p)->weapon * 0.0f) + t10, E (p)->weaponmodel2.bits ());
+	qc::VR_Test_Check (QF (t7), game::Str (QI (F (OFS_RETURN))));
 	// };
 }
 
@@ -194,13 +195,14 @@ void VR_SLTest_Frame ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!e) break;
+			if (!e)
+				break;
 			// grunts = grunts + (e.vr_ag && e.health > 0);
-			t0 = E(e)->vr_ag;
+			t0 = E (e)->vr_ag;
 			t1 = t0 != 0.0f;
-			if (QI(t1))
+			if (QI (t1))
 			{
-				t1 = E(e)->health > 0.0f;
+				t1 = E (e)->health > 0.0f;
 			}
 			grunts = grunts + (t0 && t1);
 			// e = nextent(e);
@@ -208,27 +210,27 @@ void VR_SLTest_Frame ()
 		}
 		// }
 		// if(VRGetEntWeapon(p, cVR_MainHand) != WID_SHOTGUN || grunts < 2)
-		t0 = E(p)->weapon;
-		t2 = (t0 + (E(p)->weapon2 * 0.0f)) != 4.0f;
+		t0 = E (p)->weapon;
+		t2 = (t0 + (E (p)->weapon2 * 0.0f)) != 4.0f;
 		if (t2 || (grunts < 2.0f))
 		{
 			// if(time > vr_slt_until)
 			if (G->time > G->vr_slt_until)
 			{
 				// VR_Test_Check(FALSE, "timed out: the waterdrips scene not placed (run vr_scenario waterdrips first)");
-				qc::VR_Test_Check(G->cVR_OffHand, qstr::timed_out_the_waterdrips_scene_not);
+				qc::VR_Test_Check (G->cVR_OffHand, qstr::timed_out_the_waterdrips_scene_not);
 				// vr_slt_phase = 0;
 				G->vr_slt_phase = 0.0f;
 				// VR_Test_Verdict();
-				qc::VR_Test_Verdict();
+				qc::VR_Test_Verdict ();
 			}
 			// return;
 			return;
 		}
 		// VR_SLTest_Hands(p, "before");
-		qc::VR_SLTest_Hands(Ent (p), qstr::before);
+		qc::VR_SLTest_Hands (Ent (p), qstr::before);
 		// VR_SLTest_Grunts();
-		qc::VR_SLTest_Grunts();
+		qc::VR_SLTest_Grunts ();
 		// localcmd("vr_drips_soak\n");
 		bi::localcmd (qstr::vr_drips_soak_nl);
 		// vr_slt_phase = 2;
@@ -257,15 +259,15 @@ void VR_SLTest_Frame ()
 		return;
 	}
 	// VR_SLTest_Hands(p, "after the load");
-	qc::VR_SLTest_Hands(Ent (p), qstr::after_the_load);
+	qc::VR_SLTest_Hands (Ent (p), qstr::after_the_load);
 	// VR_Test_Check(VR_SLTest_Grunts() >= 2, "after the load: two armed grunts");
-	qc::VR_Test_Check(float(qc::VR_SLTest_Grunts() >= 2.0f), qstr::after_the_load_two_armed_grunts);
+	qc::VR_Test_Check (float (qc::VR_SLTest_Grunts () >= 2.0f), qstr::after_the_load_two_armed_grunts);
 	// vr_slt_phase = 0;
 	G->vr_slt_phase = 0.0f;
 	// localcmd("echo \"sltest: wet after\"\nvr_drips_info\nvr_wounds_info\n");
 	bi::localcmd (qstr::echo_sltest_wet_after_nl_vr);
 	// VR_Test_Verdict(); // (echoed: after the drips' lines)
-	qc::VR_Test_Verdict();
+	qc::VR_Test_Verdict ();
 	// };
 }
 } // namespace qc
@@ -275,26 +277,26 @@ namespace qct
 {
 void VR_SLTest_Start ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_SLTest_Start ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_SLTest_Grunts ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SLTest_Grunts ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_SLTest_Grunts ();
 }
 void VR_SLTest_Hands ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_SLTest_Hands (Ent (I(OFS_PARM0)), game::Str (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_SLTest_Hands (Ent (I (OFS_PARM0)), game::Str (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 void VR_SLTest_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_SLTest_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

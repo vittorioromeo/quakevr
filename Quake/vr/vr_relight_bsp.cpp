@@ -58,7 +58,7 @@ namespace detail
         end = za::max(end, static_cast<za::SizeT>(b.lumpOffset(i)) + static_cast<za::SizeT>(b.lumpLength(i)));
     }
     end = (end + 3) & ~static_cast<za::SizeT>(3);
-    if (end + 8 > b.size || ZA_MEMCMP(b.data + end, "BSPX", 4))
+    if (end + 8 > b.size || ZA_MEMCMP(b.data + end, "BSPX", 4) != 0)
     {
         return out;
     }

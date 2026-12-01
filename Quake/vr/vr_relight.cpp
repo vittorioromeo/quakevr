@@ -560,7 +560,7 @@ struct Fnv
 // The map now in play ("e1m1"), or false.
 [[nodiscard]] bool currentMap(char* out, za::SizeT size)
 {
-    if (!cl.worldmodel || ZA_STRNCMP(cl.worldmodel->name, "maps/", 5))
+    if (!cl.worldmodel || ZA_STRNCMP(cl.worldmodel->name, "maps/", 5) != 0)
     {
         return false;
     }
@@ -942,7 +942,7 @@ void readProgress(Slot& slot)
         if (end != za::StringView::nPos && end - stage - 5 < sizeof(slot.stage))
         {
             const za::StringView s = text.substrByPosLen(stage + 5, end - stage - 5);
-            if (ZA_STRNCMP(slot.stage, s.data(), s.size()) || slot.stage[s.size()])
+            if (ZA_STRNCMP(slot.stage, s.data(), s.size()) != 0 || slot.stage[s.size()])
             {
                 ZA_MEMCPY(slot.stage, s.data(), s.size());
                 slot.stage[s.size()] = 0;

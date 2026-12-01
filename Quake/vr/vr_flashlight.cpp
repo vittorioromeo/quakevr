@@ -1136,7 +1136,7 @@ struct HeadZone
     const float m2w     = bodyUnits();
     const float forward = vr_flashlight_head_zone_forward.value, lift = vr_flashlight_head_zone_up.value,
                 out = vr_flashlight_head_zone_out.value;
-    HeadZone    z;
+    HeadZone    z{};
     for (int i = 0; i < 2; i++)
     {
         const float side = i == 0 ? -1.f : 1.f;
@@ -1181,7 +1181,7 @@ struct GunZone
     const glm::vec3 shift = (fwd * vr_flashlight_gun_zone_forward.value + up * vr_flashlight_gun_zone_up.value +
                              right * (out * vr_flashlight_gun_zone_out.value)) *
                             units::metresToUnits();
-    GunZone         z;
+    GunZone         z{};
     z.a = z.b = modelPointAt(gunPose(m, spot), glm::vec3{0.f}) + shift;
     z.radius  = za::fmax(vr_flashlight_gun_zone_radius.value, 0.f) *
                 za::clamp(vr_flashlight_gun_range.value, 0.25f, 4.f) * units::metresToUnits();

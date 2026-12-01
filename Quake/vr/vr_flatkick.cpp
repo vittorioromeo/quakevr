@@ -140,6 +140,7 @@ struct Phase
 };
 
 // A seat's kick (seat::Part::FlatKick).
+// NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): fields kept in their reading order (a few per game)
 struct Kick
 {
     bool   running{false};
@@ -640,7 +641,7 @@ void testEnd()
 void checkEmpty(const edict_t* p)
 {
     const GameReport& r = report;
-    const float own = p->v.absmin[2] + (p->v.absmax[2] - p->v.absmin[2]) * za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
+    const float own = p->v.absmin[2] + (p->v.absmax[2] - p->v.absmin[2]) * za::clamp(vr_flat_kick_aim_own.value, 0.f, 1.f);
     Con_Printf("flat_kick_test: nothing ahead: aim z %.1f, his torso %.1f, target %d\n", r.aimZ, own, r.target);
     testCheck(r.target == 0 &&
                   za::abs(r.aimZ - za::clamp(own, p->v.absmin[2] + aimLowest, p->v.absmin[2] + aimHighest)) < 0.5f,
@@ -2243,14 +2244,18 @@ Aim torsoAim(const edict_s* player, float yaw, float pitch)
     const float bottom    = player->v.absmin[2];
     const auto  reachable = [bottom](float z) { return za::clamp(z, bottom + aimLowest, bottom + aimHighest); };
     // (Looking down: as low as the tilt brings the foot, a body on the floor in reach.)
-    const float lowest  = tilt.pitch > 0.f ? za::max(aimFloor, aimLowest - pathReach * za::sin(tiltRad)) : aimLowest;
-    a.z                 = reachable(bottom + (player->v.absmax[2] - bottom) * torso);
+    const float lowest = tilt.pitch > 0.f ? za::max(aimFloor, aimLowest - pathReach * za::sin(tiltRad)) : aimLowest;
+    // (Nothing there: his own box's vr_flat_kick_aim_own share; kickaim2 raised the targets' share alone.)
+    a.z = reachable(bottom + (player->v.absmax[2] - bottom) * za::clamp(vr_flat_kick_aim_own.value, 0.f, 1.f));
     const glm::vec3 org = geom::vec(player->v.origin);
     // (The cone's axis: the level look (kickdisarm2: narrowed to vr_flat_kick_aim_cone 25), turned by the tilt's yaw.)
-    const glm::vec3 fwd     = levelFwdOf(yaw + tilt.yaw);
-    const float     range   = za::clamp(vr_flat_kick_aim_range.value, 0.f, 400.f);
-    const float     cosCone = za::cos(glm::radians(za::clamp(vr_flat_kick_aim_cone.value, 0.f, 90.f)));
-    float           best    = 1e9f;
+    const glm::vec3 fwd = levelFwdOf(yaw + tilt.yaw);
+    // (kickaim2: range 0 is the sweep's own reach plus the margin: nothing aimed at that the kick cannot meet.)
+    const float range   = vr_flat_kick_aim_range.value > 0.f
+                              ? za::clamp(vr_flat_kick_aim_range.value, 0.f, 400.f)
+                              : sweepFar(player, yaw) + za::clamp(vr_flat_kick_aim_margin.value, 0.f, 64.f);
+    const float cosCone = za::cos(glm::radians(za::clamp(vr_flat_kick_aim_cone.value, 0.f, 90.f)));
+    float       best    = 1e9f;
     for (int i = 1; i < qcvm->num_edicts; i++)
     {
         const edict_t* e = EDICT_NUM(i);

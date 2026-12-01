@@ -67,8 +67,8 @@ constexpr game::StrImm normal_skill_selected {75937}; // "NORMAL skill selected"
 constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm skill_selected {75936}; // "......... skill selected"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -85,8 +85,8 @@ void cu_button_wait ()
 	// self.state = cu_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// self.nextthink = self.ltime + self.wait;
-	t0 = QI(self->ltime + self->wait);
-	self.set (&qfields::nextthink, QF(t0));
+	t0 = QI (self->ltime + self->wait);
+	self.set (&qfields::nextthink, QF (t0));
 	// self.think = cu_button_return;
 	self.set (&qfields::think, G->cu_button_return);
 	// cu_activator = self.enemy;
@@ -99,11 +99,11 @@ void cu_button_wait ()
 		return;
 	}
 	// if (!cu_SUB_UseTargetsAlt(cu_target2))
-	t0 = QI(qc::cu_SUB_UseTargetsAlt(fld::cu_target2));
+	t0 = QI (qc::cu_SUB_UseTargetsAlt (fld::cu_target2));
 	if (!t0)
 	{
 		// cu_SUB_UseTargets();
-		qc::cu_SUB_UseTargets();
+		qc::cu_SUB_UseTargets ();
 	}
 	// }
 }
@@ -124,7 +124,7 @@ void cu_button_done ()
 		return;
 	}
 	// cu_SUB_UseTargetsAlt(cu_target4);
-	qc::cu_SUB_UseTargetsAlt(fld::cu_target4);
+	qc::cu_SUB_UseTargetsAlt (fld::cu_target4);
 	// }
 }
 
@@ -142,7 +142,7 @@ void cu_button_return ()
 	// self.state = cu_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_SUB_CalcMove (self.pos1, self.speed, cu_button_done);
-	qc::cu_SUB_CalcMove(self, self->pos1, self->speed, G->cu_button_done);
+	qc::cu_SUB_CalcMove (self, self->pos1, self->speed, G->cu_button_done);
 	// self.frame = 0;   // use normal textures
 	self.set (&qfields::frame, 0.0f);
 	// if (self.health)
@@ -152,7 +152,7 @@ void cu_button_return ()
 		self.set (&qfields::takedamage, G->TRUE_);
 	}
 	// cu_SUB_UseTargetsAlt(cu_target3);
-	qc::cu_SUB_UseTargetsAlt(fld::cu_target3);
+	qc::cu_SUB_UseTargetsAlt (fld::cu_target3);
 	// }
 }
 
@@ -181,17 +181,17 @@ void cu_button_fire ()
 		return;
 	}
 	// if (self.noise != cu_string_null)
-	if (QI(QCPP_SNE(self->noise, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
 	{
 		// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// self.state = cu_STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// cu_SUB_UseTargetsAlt(target);
-	qc::cu_SUB_UseTargetsAlt(fld::target);
+	qc::cu_SUB_UseTargetsAlt (fld::target);
 	// cu_SUB_CalcMove (self.pos2, self.speed, cu_button_wait);
-	qc::cu_SUB_CalcMove(self, self->pos2, self->speed, G->cu_button_wait);
+	qc::cu_SUB_CalcMove (self, self->pos2, self->speed, G->cu_button_wait);
 	// }
 }
 
@@ -215,7 +215,7 @@ void cu_button_use ()
 		return;
 	}
 	// cu_button_fire ();
-	qc::cu_button_fire();
+	qc::cu_button_fire ();
 	// }
 }
 
@@ -225,7 +225,7 @@ void cu_button_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_button_touch);
 	const Ent self = game::self ();
-	float t1 = F(87872); // (read before written on a path: the VM's slot)
+	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.cu_customflags & cu_CFL_LOCKED) return;
 	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
@@ -233,10 +233,10 @@ void cu_button_touch ()
 		return;
 	}
 	// if (other.classname != "player" || other.health <= 0)
-	t0 = QCPP_SNE(E(G->other)->classname, qstr::player);
-	if (!QI(t0))
+	t0 = QCPP_SNE (E (G->other)->classname, qstr::player);
+	if (!QI (t0))
 	{
-		t1 = E(G->other)->health <= 0.0f;
+		t1 = E (G->other)->health <= 0.0f;
 	}
 	if (t0 || t1)
 	{
@@ -246,7 +246,7 @@ void cu_button_touch ()
 	// self.enemy = other;
 	self.set (&qfields::enemy, G->other);
 	// cu_button_fire ();
-	qc::cu_button_fire();
+	qc::cu_button_fire ();
 	// }
 }
 
@@ -257,9 +257,9 @@ void cu_button_done_unlock ()
 	const FnFrame frame (fnum::cu_button_done_unlock);
 	const Ent self = game::self ();
 	// cu_button_done();
-	qc::cu_button_done();
+	qc::cu_button_done ();
 	// self.cu_customflags = cu_not(self.cu_customflags,cu_CFL_LOCKED);
-	self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	// }
 }
 
@@ -284,7 +284,7 @@ void cu_button_lock (Ent self, float cu_unlock)
 		// self.state = cu_STATE_DOWN;
 		self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// cu_SUB_CalcMove (self.pos1, self.speed, cu_button_done_unlock);
-		qc::cu_SUB_CalcMove(self, self->pos1, self->speed, G->cu_button_done_unlock);
+		qc::cu_SUB_CalcMove (self, self->pos1, self->speed, G->cu_button_done_unlock);
 		// }
 		return;
 	}
@@ -299,7 +299,7 @@ void cu_button_lock (Ent self, float cu_unlock)
 	// self.state = cu_STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// cu_SUB_CalcMove (self.pos2, self.speed, cu_button_wait);
-	qc::cu_SUB_CalcMove(self, self->pos2, self->speed, G->cu_button_wait);
+	qc::cu_SUB_CalcMove (self, self->pos2, self->speed, G->cu_button_wait);
 	// }
 }
 
@@ -321,7 +321,7 @@ void cu_button_killed ()
 	// self.takedamage = cu_DAMAGE_NO; // wil be reset upon return
 	self.set (&qfields::takedamage, 0.0f);
 	// cu_button_fire();
-	qc::cu_button_fire();
+	qc::cu_button_fire ();
 	// }
 }
 
@@ -333,7 +333,7 @@ void cu_button_force (Ent cu_b)
 	// cu_b.enemy = self;
 	cu_b.set (&qfields::enemy, G->self);
 	// cu_SUB_CallAsSelf(cu_button_fire, cu_b);
-	qc::cu_SUB_CallAsSelf(G->cu_button_fire, cu_b);
+	qc::cu_SUB_CallAsSelf (G->cu_button_fire, cu_b);
 	// }
 }
 
@@ -343,35 +343,35 @@ void cu_button_sounds (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_button_sounds);
 	// if (self.sounds == 0)
-	switch (qcpp_case(self->sounds))
+	switch (qcpp_case (self->sounds))
 	{
-	case 0:
-		// self.noise = "buttons/airbut1.wav";
-		self.set (&qfields::noise, qstr::buttons_airbut1_wav);
-		// else if (self.sounds == 1)
-		break;
-	case 1:
-		// self.noise = "buttons/switch21.wav";
-		self.set (&qfields::noise, qstr::buttons_switch21_wav);
-		// else if (self.sounds == 2)
-		break;
-	case 2:
-		// self.noise = "buttons/switch02.wav";
-		self.set (&qfields::noise, qstr::buttons_switch02_wav);
-		// else if (self.sounds == 3)
-		break;
-	case 3:
-		// self.noise = "buttons/switch04.wav";
-		self.set (&qfields::noise, qstr::buttons_switch04_wav);
-		// else if (self.sounds == 4)
-		break;
-	case 4:
-		// self.noise = "misc/trigger1.wav";
-		self.set (&qfields::noise, qstr::misc_trigger1_wav);
-		break;
+		case 0:
+			// self.noise = "buttons/airbut1.wav";
+			self.set (&qfields::noise, qstr::buttons_airbut1_wav);
+			// else if (self.sounds == 1)
+			break;
+		case 1:
+			// self.noise = "buttons/switch21.wav";
+			self.set (&qfields::noise, qstr::buttons_switch21_wav);
+			// else if (self.sounds == 2)
+			break;
+		case 2:
+			// self.noise = "buttons/switch02.wav";
+			self.set (&qfields::noise, qstr::buttons_switch02_wav);
+			// else if (self.sounds == 3)
+			break;
+		case 3:
+			// self.noise = "buttons/switch04.wav";
+			self.set (&qfields::noise, qstr::buttons_switch04_wav);
+			// else if (self.sounds == 4)
+			break;
+		case 4:
+			// self.noise = "misc/trigger1.wav";
+			self.set (&qfields::noise, qstr::misc_trigger1_wav);
+			break;
 	}
 	// cu_precache_sound_safe (self.noise);
-	qc::cu_precache_sound_safe(self->noise);
+	qc::cu_precache_sound_safe (self->noise);
 	// }
 }
 
@@ -401,29 +401,29 @@ void cu_func_button (Ent self)
 	const FnFrame frame (fnum::cu_func_button);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn(self);
-	if (!QI(t0))
+	t0 = qc::cu_SUB_ShouldSpawn (self);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// cu_button_sounds();
-	qc::cu_button_sounds(self);
+	qc::cu_button_sounds (self);
 	// cu_SetMovedir ();
-	qc::cu_SetMovedir(self);
+	qc::cu_SetMovedir (self);
 	// if (!self.speed)
-	if (!QI(self->speed))
+	if (!QI (self->speed))
 	{
 		// self.speed = 40;
 		self.set (&qfields::speed, 40.0f);
 	}
 	// if (!self.wait)
-	if (!QI(self->wait))
+	if (!QI (self->wait))
 	{
 		// self.wait = 1;
 		self.set (&qfields::wait, 1.0f);
 	}
 	// if (!self.lip)
-	if (!QI(self->lip))
+	if (!QI (self->lip))
 	{
 		// self.lip = 4;
 		self.set (&qfields::lip, 4.0f);
@@ -439,7 +439,7 @@ void cu_func_button (Ent self)
 		return;
 	}
 	// cu_func_button_spawn();
-	qc::cu_func_button_spawn(self);
+	qc::cu_func_button_spawn (self);
 	// }
 }
 
@@ -456,9 +456,9 @@ void cu_func_button_spawn (Ent self)
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// fabs(self.movedir*self.size) - self.lip);
-	F(OFS_RETURN) = qbi::fabs(qdot(self->movedir, self->size));
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->distance, F(OFS_RETURN) - self->lip);
-	self.set (&qfields::distance, F(OFS_RETURN));
+	F (OFS_RETURN) = qbi::fabs (qdot (self->movedir, self->size));
+	F (OFS_RETURN) = qc::cu_zeroconvertdefault (self->distance, F (OFS_RETURN) - self->lip);
+	self.set (&qfields::distance, F (OFS_RETURN));
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.pos2 = self.pos1 + self.movedir * self.distance;
@@ -490,7 +490,7 @@ void cu_func_button_spawn (Ent self)
 	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// cu_button_lock(cu_FALSE);
-		qc::cu_button_lock(self, G->cVR_OffHand);
+		qc::cu_button_lock (self, G->cVR_OffHand);
 	}
 	// }
 }
@@ -527,18 +527,18 @@ void cu_skillbutton_go_up ()
 	}
 	else
 	{
-		if (QI(QCPP_SNE(self->noise, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
 		{
 			// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+			qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		}
 		// cu_spd = self.speed;
 		cu_spd = self->speed;
 		// cu_SUB_CalcMoveLight(self.pos1, self.pos2, cu_spd, cu_skillbutton_hit_top, cu_FALSE);
 	}
-	qc::cu_SUB_CalcMoveLight(self, self->pos1, self->pos2, cu_spd, G->cu_skillbutton_hit_top, G->cVR_OffHand);
+	qc::cu_SUB_CalcMoveLight (self, self->pos1, self->pos2, cu_spd, G->cu_skillbutton_hit_top, G->cVR_OffHand);
 	// cu_SUB_UseTargetsAlt(target);
-	qc::cu_SUB_UseTargetsAlt(fld::target);
+	qc::cu_SUB_UseTargetsAlt (fld::target);
 	// }
 }
 
@@ -548,29 +548,29 @@ void cu_skillbutton_hit_top ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_skillbutton_hit_top);
 	const Ent self = game::self ();
-	int t1 = I(87872); // (read before written on a path: the VM's slot)
+	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.state = cu_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// if (!cu_SUB_UseTargetsAlt(cu_target2))
-	t0 = QI(qc::cu_SUB_UseTargetsAlt(fld::cu_target2));
+	t0 = QI (qc::cu_SUB_UseTargetsAlt (fld::cu_target2));
 	if (!t0)
 	{
 		// cu_SUB_UseTargetsSilent();
-		qc::cu_SUB_UseTargetsSilent();
+		qc::cu_SUB_UseTargetsSilent ();
 	}
 	// cu_bmodel_lightstyle(self, 0);
-	qc::cu_bmodel_lightstyle(G->self, 0.0f);
+	qc::cu_bmodel_lightstyle (G->self, 0.0f);
 	// if (self.enemy && self.enemy.classname == "player")
 	t0 = self->enemy.ofs ();
 	if (t0)
 	{
-		t1 = QI(QCPP_SEQ(E(self->enemy)->classname, qstr::player));
+		t1 = QI (QCPP_SEQ (E (self->enemy)->classname, qstr::player));
 	}
-	if (QF(t0) && QF(t1))
+	if (QF (t0) && QF (t1))
 	{
 		// cu_centerprintall(self.message);
-		qc::cu_centerprintall(self->message);
+		qc::cu_centerprintall (self->message);
 		// self.enemy = world;
 		self.set (&qfields::enemy, G->world);
 	}
@@ -606,9 +606,9 @@ void cu_skillbutton_go_down ()
 		cu_spd = self->speed2;
 		// cu_SUB_CalcMoveLight(self.pos2, self.pos1, cu_spd, cu_skillbutton_hit_bottom, cu_TRUE);
 	}
-	qc::cu_SUB_CalcMoveLight(self, self->pos2, self->pos1, cu_spd, G->cu_skillbutton_hit_bottom, G->TRUE_);
+	qc::cu_SUB_CalcMoveLight (self, self->pos2, self->pos1, cu_spd, G->cu_skillbutton_hit_bottom, G->TRUE_);
 	// cu_SUB_UseTargetsAlt(cu_target3);
-	qc::cu_SUB_UseTargetsAlt(fld::cu_target3);
+	qc::cu_SUB_UseTargetsAlt (fld::cu_target3);
 	// }
 }
 
@@ -623,7 +623,7 @@ void cu_skillbutton_hit_bottom ()
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// cu_bmodel_lightstyle(self, 1);
-	qc::cu_bmodel_lightstyle(G->self, 1.0f);
+	qc::cu_bmodel_lightstyle (G->self, 1.0f);
 	// if (self.max_health)
 	if (self->max_health != 0.0f)
 	{
@@ -633,7 +633,7 @@ void cu_skillbutton_hit_bottom ()
 		self.set (&qfields::health, self->max_health);
 	}
 	// cu_SUB_UseTargetsAlt(cu_target4);
-	qc::cu_SUB_UseTargetsAlt(fld::cu_target4);
+	qc::cu_SUB_UseTargetsAlt (fld::cu_target4);
 	// }
 }
 
@@ -643,12 +643,12 @@ void cu_skillbutton_activate ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_skillbutton_activate);
 	const Ent self = game::self ();
-	float t1 = F(87872); // (read before written on a path: the VM's slot)
+	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float cu_match;
-	int t2 = I(87873); // (read before written on a path: the VM's slot)
+	int t2 = I (87873); // (read before written on a path: the VM's slot)
 	bool t0;
 	// cu_match = ((cu_skill_str == cu_string_null && cu_skill == self.cu_strength) ||
-	t0 = QCPP_SEQ(G->cu_skill_str, G->cu_string_null);
+	t0 = QCPP_SEQ (G->cu_skill_str, G->cu_string_null);
 	if (t0)
 	{
 		t1 = G->cu_skill == self->cu_strength;
@@ -657,24 +657,24 @@ void cu_skillbutton_activate ()
 	if (!t0)
 	{
 		// (cu_skill_str != cu_string_null && cu_skill_str == self.netname));
-		t1 = QCPP_SNE(G->cu_skill_str, G->cu_string_null);
-		if (QI(t1))
+		t1 = QCPP_SNE (G->cu_skill_str, G->cu_string_null);
+		if (QI (t1))
 		{
-			t2 = QI(QCPP_SEQ(G->cu_skill_str, self->netname));
+			t2 = QI (QCPP_SEQ (G->cu_skill_str, self->netname));
 		}
-		t1 = t1 && QF(t2);
+		t1 = t1 && QF (t2);
 	}
 	cu_match = t0 || t1;
 	// if (cu_match)
 	if (cu_match != 0.0f)
 	{
 		// cu_skillbutton_go_up();
-		qc::cu_skillbutton_go_up();
+		qc::cu_skillbutton_go_up ();
 		// }
 		return;
 	}
 	// cu_skillbutton_go_down();
-	qc::cu_skillbutton_go_down();
+	qc::cu_skillbutton_go_down ();
 	// }
 }
 
@@ -685,8 +685,8 @@ void cu_skillbutton_touch (Ent self)
 	const FnFrame frame (fnum::cu_skillbutton_touch);
 	float t0;
 	// if (!cu_CheckValidTouch()) return;
-	t0 = qc::cu_CheckValidTouch();
-	if (!QI(t0))
+	t0 = qc::cu_CheckValidTouch ();
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -698,7 +698,7 @@ void cu_skillbutton_touch (Ent self)
 	// self.enemy = other;
 	self.set (&qfields::enemy, G->other);
 	// cu_skill_set(self.netname);
-	qc::cu_skill_set(self->netname);
+	qc::cu_skill_set (self->netname);
 	// }
 }
 
@@ -710,7 +710,7 @@ void cu_skillbutton_use (Ent self)
 	// self.enemy = cu_activator;
 	self.set (&qfields::enemy, G->cu_activator);
 	// cu_skill_set(self.netname);
-	qc::cu_skill_set(self->netname);
+	qc::cu_skill_set (self->netname);
 	// }
 }
 
@@ -722,7 +722,7 @@ void cu_skillbutton_die (Ent self)
 	// self.enemy = cu_damage_attacker;
 	self.set (&qfields::enemy, G->cu_damage_attacker);
 	// cu_skill_set(self.netname);
-	qc::cu_skill_set(self->netname);
+	qc::cu_skill_set (self->netname);
 	// }
 }
 
@@ -753,29 +753,29 @@ void cu_func_button_skill (Ent self)
 	float t0;
 	glm::vec3 v0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn(self);
-	if (!QI(t0))
+	t0 = qc::cu_SUB_ShouldSpawn (self);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// cu_button_sounds();
-	qc::cu_button_sounds(self);
+	qc::cu_button_sounds (self);
 	// cu_SetMovedir ();
-	qc::cu_SetMovedir(self);
+	qc::cu_SetMovedir (self);
 	// if (!self.speed)
-	if (!QI(self->speed))
+	if (!QI (self->speed))
 	{
 		// self.speed = 40;
 		self.set (&qfields::speed, 40.0f);
 	}
 	// if (!self.speed2)
-	if (!QI(self->speed2))
+	if (!QI (self->speed2))
 	{
 		// self.speed2 = self.speed;
 		self.set (&qfields::speed2, self->speed);
 	}
 	// if (!self.lip)
-	if (!QI(self->lip))
+	if (!QI (self->lip))
 	{
 		// self.lip = 4;
 		self.set (&qfields::lip, 4.0f);
@@ -801,7 +801,7 @@ void cu_func_button_skill (Ent self)
 			self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)G->TRUE_));
 		}
 		// cu_bmodel_lightstyle(self, 1);
-		qc::cu_bmodel_lightstyle(self, 1.0f);
+		qc::cu_bmodel_lightstyle (self, 1.0f);
 	}
 	// self.state = cu_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
@@ -812,9 +812,9 @@ void cu_func_button_skill (Ent self)
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// fabs(self.movedir*self.size) - self.lip);
-	F(OFS_RETURN) = qbi::fabs(qdot(self->movedir, self->size));
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->distance, F(OFS_RETURN) - self->lip);
-	self.set (&qfields::distance, F(OFS_RETURN));
+	F (OFS_RETURN) = qbi::fabs (qdot (self->movedir, self->size));
+	F (OFS_RETURN) = qc::cu_zeroconvertdefault (self->distance, F (OFS_RETURN) - self->lip);
+	self.set (&qfields::distance, F (OFS_RETURN));
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.pos2 = self.pos1 + self.movedir * self.distance;
@@ -879,7 +879,7 @@ void cu_func_button_skill (Ent self)
 		self.set (&qfields::message, G->cu_string_null);
 		// else if (self.message == cu_string_null)
 	}
-	else if (QCPP_SEQ(self->message, G->cu_string_null))
+	else if (QCPP_SEQ (self->message, G->cu_string_null))
 	{
 		// if (self.spawnflags & 1)
 		if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
@@ -919,140 +919,140 @@ namespace qct
 {
 void cu_button_wait ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_button_wait ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_button_done ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_button_done ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_button_return ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_button_return ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_button_blocked ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_button_blocked ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_button_fire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_button_fire ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_button_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_button_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_button_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_button_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_button_done_unlock ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_button_done_unlock ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_button_lock ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_button_lock (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_button_lock (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void cu_button_killed ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_button_killed ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_button_force ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_button_force (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_button_force (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void cu_button_sounds ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_button_sounds (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_func_button ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_func_button (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_func_button_spawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_func_button_spawn (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_skillbutton_go_up ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_skillbutton_go_up ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_skillbutton_hit_top ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_skillbutton_hit_top ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_skillbutton_go_down ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_skillbutton_go_down ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_skillbutton_hit_bottom ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_skillbutton_hit_bottom ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_skillbutton_activate ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_skillbutton_activate ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_skillbutton_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_skillbutton_touch (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_skillbutton_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_skillbutton_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_skillbutton_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_skillbutton_die (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_func_button_skill ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_func_button_skill (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

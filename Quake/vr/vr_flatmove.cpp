@@ -594,6 +594,7 @@ void slideTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
     };
@@ -838,6 +839,7 @@ void slideHitTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frames  = 0;
@@ -990,6 +992,7 @@ void roughTestFrame()
     const double    inPhase = now - t.phaseAt;
     const auto      next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frames  = 0;
@@ -1238,6 +1241,7 @@ void rampTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frames  = 0;
@@ -1250,6 +1254,7 @@ void rampTestFrame()
     {
         Cbuf_InsertText("-forward\n-flatcrouch\n");
         flatplay::traceBody(false);
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.run++;
         t.n = t.air = 0;
         next(t.run < rampRunCount ? 1 : 99);
@@ -1486,6 +1491,7 @@ void leanTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
     };
@@ -1534,12 +1540,18 @@ void leanTestFrame()
                     const glm::vec3 r  = levelRight(cl.viewangles[YAW]);
                     const glm::vec3 f  = levelFwd(cl.viewangles[YAW]);
                     const glm::vec3 at = o + r * (full + 4.f) + glm::vec3{0.f, 0.f, s.head.z - o.z - 2.f};
-                    const trace_t   tr = worldtrace::serverLine(at + f * 64.f, at - f * 64.f, nullptr, MOVE_NORMAL);
-                    hit                = tr.ent == e;
-                    leanHitOff         = true;
-                    const trace_t tr2  = worldtrace::serverLine(at + f * 64.f, at - f * 64.f, nullptr, MOVE_NORMAL);
-                    leanHitOff         = false;
-                    missStraight       = tr2.ent != e;
+                    // (as a bullet traces, weapons.qc FireBullets: since hitzones/playerhitpose a shot meets his body
+                    // as drawn, leant as he leans (vr_playerhit.cpp), and the lean boxes are only its fallback; the box
+                    // alone, a plain line with the lean boxes off: the hit zones are for shots only)
+                    const trace_t tr  = worldtrace::serverLine(at + f * 64.f,
+                                                               at - f * 64.f,
+                                                               nullptr,
+                                                               MOVE_NORMAL | MOVE_HITGIBS | MOVE_HITMODEL);
+                    hit               = tr.ent == e;
+                    leanHitOff        = true;
+                    const trace_t tr2 = worldtrace::serverLine(at + f * 64.f, at - f * 64.f, nullptr, MOVE_NORMAL);
+                    leanHitOff        = false;
+                    missStraight      = tr2.ent != e;
                 }
                 q_snprintf(line,
                            sizeof(line),
@@ -1720,6 +1732,7 @@ void leanMouseTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
     };
@@ -1853,6 +1866,7 @@ void proneTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
     };
@@ -2087,6 +2101,7 @@ void proneDualTestFrame()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
     };
@@ -2316,6 +2331,7 @@ void mantleTestFrame()
     const double now  = qcvm->time;
     const auto   next = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frames  = 0;
@@ -2724,14 +2740,14 @@ enum class LadderKind : za::U8
 };
 struct LadderCase
 {
-    const char* name;
-    LadderKind  kind;
-    float       x, y, z, yaw;
-    float       riseTo;    // None: the feet must come this high (stairs); -1e9 none
-    float       ground;    // the feet at the ladder's foot
-    float       top;       // and on its top
-    float       line;      // the rungs' line: how far along the look (yaw) from the origin 0 0 0 (Up ends 9 past it)
-    bool        free;      // the ladder stands free (non-solid): climbed down, he ends anywhere within 36 of its line
+    const char* name{};
+    LadderKind  kind{};
+    float       x{}, y{}, z{}, yaw{};
+    float       riseTo{};  // None: the feet must come this high (stairs); -1e9 none
+    float       ground{};  // the feet at the ladder's foot
+    float       top{};     // and on its top
+    float       line{};    // the rungs' line: how far along the look (yaw) from the origin 0 0 0 (Up ends 9 past it)
+    bool        free{};    // the ladder stands free (non-solid): climbed down, he ends anywhere within 36 of its line
     float       mid{0.f};  // Side: the ladder's middle across its width (along the look's right: sin, -cos of yaw)
     float       face{0.f}; // and its bars' near face along the look (as `line`): his box's front no further
 };
@@ -2896,6 +2912,7 @@ void ladderTestFrame()
     const double now  = qcvm->time;
     const auto   next = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frames  = 0;
@@ -3275,6 +3292,7 @@ void rungTestFrame()
     const double now  = qcvm->time;
     const auto   next = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frames  = 0;
@@ -3282,6 +3300,7 @@ void rungTestFrame()
     const auto end = [&]()
     {
         Cbuf_InsertText("-forward\nvr_climb_rung_grip 1\n");
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
         t.tally.verdict(rungTestName);
         t = RungTest{};
     };

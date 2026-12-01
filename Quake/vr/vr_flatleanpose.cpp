@@ -317,6 +317,7 @@ void frameTest()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
     };
@@ -735,6 +736,7 @@ void slideFrameTest()
     const double inPhase = now - t.phaseAt;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.still   = 0;

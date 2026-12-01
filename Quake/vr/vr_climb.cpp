@@ -911,9 +911,11 @@ constexpr float ladderRungDepth = 32.f;
 {
     constexpr float step = 8.f;
     const glm::vec3 up{0.f, 0.f, 1.f};
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: constexpr k/16 step and bounds, no drift
     for (float depth = 0.f; depth <= ladderRungDepth; depth += step)
     {
         const glm::vec3 column = at - out * depth;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: constexpr k/16 step and bounds, no drift
         for (float dz = ladderRungReach; dz > -ladderRungReach; dz -= step)
         {
             const trace_t tr = traceLine(column + up * (dz + 0.5f), column + up * (dz - step), player);
@@ -4038,6 +4040,7 @@ void flatMantle(edict_t* ent, Climber& c, const VrMove* move, double time)
     const glm::vec3     column  = origin + fwd * (ent->v.maxs[0] + reach * 0.5f);
     const float         propLow = propLowest(ent, false);
     za::Optional<Ledge> best;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float z = highest; z > lowest - radius; z -= radius)
     {
         bool lenient = false;
@@ -4150,6 +4153,7 @@ void findRungs(edict_t*         ent,
         const float from = under ? low - drawnBelow : low, to = under ? low - 0.5f * step : high + radius;
         const float bottom = under ? low - drawnBelow : low;
         const float lower  = za::max(0.f, feetLowest - bottom);
+        // NOLINTNEXTLINE(bugprone-float-loop-counter): sampling by a tuned step: a last-sample drift is harmless
         for (float z = from; z <= to && out.count < maxRungs; z += step)
         {
             bool      lenient = false;
@@ -4163,6 +4167,7 @@ void findRungs(edict_t*         ent,
                 const glm::vec3 back = fwd * (behind ? 1.f : -1.f);
                 glm::vec3       p    = probe;
                 vec3_t          pt{p.x, p.y, p.z};
+                // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
                 for (float d = 0.f; d < radius && SV_PointContents(pt) == CONTENTS_SOLID; d += 1.f)
                 {
                     p += back;
@@ -4442,6 +4447,7 @@ bool flatLadderMount(edict_t* ent, Climber& c, const VrMove& move, const glm::ve
         // Rungs standing out of the wall under the lip (vrtesthall's, flush on its face, 8 deep; his note 2026-11-25):
         // the box hangs off the rung under the lip's front (its hold holdInset in from it), not off the lip's.
         const float rungFront = za::max(0.f, glm::dot(below.hold - lip.hold, lip.out)) + ledges::holdInset;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter): a k/16 step: no drift that changes the count
         for (float o = ent->v.maxs[0] + 1.f + rungFront; !ok && o <= ent->v.maxs[0] + 1.f + rungFront + 8.f; o += 4.f)
         {
             to = glm::vec3{line.x + lip.out.x * o, line.y + lip.out.y * o, hangZ};
@@ -7421,9 +7427,12 @@ glm::vec3 qvr::climb::mantleLean(const glm::vec3& head)
         // (the shoulders, as last posed less the lean they had, out from the lip: to leanShoulders out of it, near
         // enough for the elbows to go down on the top, the trunk bent forward over it (vr_flat_mantle_pitch) and the
         // hips back off the face; going over, less and less. The head's place before the body was first posed.)
+        // (mantleelbow: last frame's shoulders -- called from pose(), after this frame's hide(), avatar::shoulder had
+        // none and the head stood in for them always: in first person the body is drawn 5 units behind the eye, the
+        // shoulders stayed 7 out of the lip and the planted elbows 4 over their place on the top, out of reach)
         constexpr float leanShoulders = 2.f;
         glm::vec3       from          = head;
-        if (avatar::Shoulder s0, s1; avatar::shoulder(0, s0) && avatar::shoulder(1, s1))
+        if (avatar::Shoulder s0, s1; avatar::shoulderLastPosed(0, s0) && avatar::shoulderLastPosed(1, s1))
         {
             from = (s0.joint + s1.joint) * 0.5f - all.lean;
         }

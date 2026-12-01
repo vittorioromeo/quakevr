@@ -237,7 +237,7 @@ void ragdollList_f()
             {
                 edict_t*        fl = EDICT_NUM(e);
                 const glm::vec3 at = vec(fl->v.origin);
-                if (fl->free || ZA_STRCMP(PR_GetString(fl->v.classname), "vr_burn_flame") ||
+                if (fl->free || ZA_STRCMP(PR_GetString(fl->v.classname), "vr_burn_flame") != 0 ||
                     glm::any(glm::lessThan(at, lo - glm::vec3{16.f})) ||
                     glm::any(glm::greaterThan(at, hi + glm::vec3{16.f})))
                 {

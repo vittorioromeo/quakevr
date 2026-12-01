@@ -655,7 +655,7 @@ float startDistance(const glm::vec3& org)
             continue;
         }
         const char* kind = PR_GetString(ed->v.classname);
-        if (ZA_STRCMP(kind, "info_player_start") && ZA_STRCMP(kind, "info_player_coop"))
+        if (ZA_STRCMP(kind, "info_player_start") != 0 && ZA_STRCMP(kind, "info_player_coop") != 0)
         {
             continue;
         }

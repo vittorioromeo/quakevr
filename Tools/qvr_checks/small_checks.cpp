@@ -476,7 +476,9 @@ int checkGameFnum(const Ctx& ctx, const Args&, Out& out)
             names.pushBack(e == npos ? za::StringView() : l.substrByPosLen(q + 1, e - q - 1));
         }
     }
-    const std::regex constRe(R"re(constexpr int (\w+) = (\d+);)re");
+    // (any spacing: the game files are clang-formatted, a block of constants aligned at its `=`; clang-format keeps the
+    // `namespace fnum` / `{` lines and writes the `} // namespace fnum` comment itself)
+    const std::regex constRe(R"re(constexpr\s+int\s+(\w+)\s*=\s*(\d+)\s*;)re");
     int              files = 0, constants = 0, bad = 0;
     for (const fs::path& p : listFiles(ctx.tree / "Quake/game", {".cpp"}, true))
     {

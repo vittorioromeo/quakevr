@@ -27,10 +27,10 @@ namespace bi = game::bi;
 using game::Ent;
 using game::Str;
 
-constexpr float giveUp = 4.0f;     // s of game time a magazine may take to land
+constexpr float giveUp = 4.0f; // s of game time a magazine may take to land
 constexpr float runSpeed = 320.0f; // u/s: running (sv_maxspeed)
-constexpr float tol = 2.0f;        // u/s: the velocity's match
-constexpr float aheadMin = 24.0f;  // units: how much further ahead the running one must land, at least
+constexpr float tol = 2.0f; // u/s: the velocity's match
+constexpr float aheadMin = 24.0f; // units: how much further ahead the running one must land, at least
 constexpr float widNailgun = 6.0f;
 constexpr float handMain = 1.0f;
 constexpr int flOnGround = 512;
@@ -39,7 +39,7 @@ enum class Step
 {
 	Idle,
 	Waiting, // asked: until your client is in the game (its verdict lines are broadcast)
-	Flying,  // a magazine out: until it lands
+	Flying, // a magazine out: until it lands
 };
 
 // the case running (not saved: a test's own). Cases: 0 flat still, 1 flat running, 2 VR still, 3 VR running.
@@ -49,12 +49,12 @@ struct MagMomTest
 	float started = 0.0f, since = 0.0f;
 	int player = 0, mag = 0, which = 0;
 	float flat0 = 0.0f;
-	glm::vec3 fwd{0.0f}, from{0.0f}, vel[4]{};
-	float ahead[4]{};
+	glm::vec3 fwd {0.0f}, from {0.0f}, vel[4] {};
+	float ahead[4] {};
 };
 MagMomTest mt;
 
-void check (bool ok, const char *what)
+void check (bool ok, const char* what)
 {
 	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
 }
@@ -67,7 +67,7 @@ void finish ()
 		p.set (&qfields::vr_flatscreen, mt.flat0);
 		p.set (&qfields::velocity, glm::vec3 (0.0f));
 	}
-	mt = MagMomTest{};
+	mt = MagMomTest {};
 	qc::VR_Test_Verdict ();
 }
 
@@ -76,7 +76,7 @@ int newMag (int p, int after)
 {
 	for (int i = qcvm->num_edicts - 1; i > after; --i)
 	{
-		edict_t *ed = EDICT_NUM (i);
+		edict_t* ed = EDICT_NUM (i);
 		if (ed->free)
 			continue;
 		const Ent e (EDICT_TO_PROG (ed));
@@ -98,11 +98,13 @@ void eject (int which)
 	mt.fwd = G->v_forward;
 	p.set (&qfields::velocity, running ? mt.fwd * runSpeed : glm::vec3 (0.0f));
 	check (qbi::vlen (qc::VR_Reload_CarrierVel (p.ofs ()) - p->velocity) < 0.01f,
-		   running ? "running: the motion he carries is his velocity" : "still: he carries no motion");
+	       running ? "running: the motion he carries is his velocity" : "still: he carries no motion");
 	const int before = qcvm->num_edicts - 1;
 	const int lastBefore = newMag (p.ofs (), 0);
-	qc::VR_Reload_EjectOut (p, handMain, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_mag_eject_speed)),
-							Str::engine ("magmomtest"));
+	qc::VR_Reload_EjectOut (p,
+	                        handMain,
+	                        qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_mag_eject_speed)),
+	                        Str::engine ("magmomtest"));
 	p.set (&qfields::velocity, glm::vec3 (0.0f)); // (his own running stops: only the magazine's flight is watched)
 	int r = newMag (p.ofs (), before);
 	if (!r)
@@ -120,17 +122,29 @@ void eject (int which)
 	mt.mag = r;
 	mt.from = m->origin;
 	mt.vel[which] = m->velocity;
-	Con_Printf ("magmomtest: case %d (%s, %s): out at %.0f %.0f %.0f, velocity %.1f %.1f %.1f\n", which,
-				flat ? "flat" : "VR", running ? "running" : "still", mt.from.x, mt.from.y, mt.from.z, m->velocity.x,
-				m->velocity.y, m->velocity.z);
+	Con_Printf ("magmomtest: case %d (%s, %s): out at %.0f %.0f %.0f, velocity %.1f %.1f %.1f\n",
+	            which,
+	            flat ? "flat" : "VR",
+	            running ? "running" : "still",
+	            mt.from.x,
+	            mt.from.y,
+	            mt.from.z,
+	            m->velocity.x,
+	            m->velocity.y,
+	            m->velocity.z);
 	if (running)
 	{
 		const glm::vec3 d = mt.vel[which] - mt.vel[which - 1];
-		Con_Printf ("magmomtest: running minus still %.1f %.1f %.1f (his %.1f %.1f %.1f)\n", d.x, d.y, d.z,
-					mt.fwd.x * runSpeed, mt.fwd.y * runSpeed, 0.0f);
+		Con_Printf ("magmomtest: running minus still %.1f %.1f %.1f (his %.1f %.1f %.1f)\n",
+		            d.x,
+		            d.y,
+		            d.z,
+		            mt.fwd.x * runSpeed,
+		            mt.fwd.y * runSpeed,
+		            0.0f);
 		check (qbi::vlen (d - mt.fwd * runSpeed) < tol,
-			   flat ? "flat: the running magazine's velocity is the still one's plus his"
-					: "VR: the running magazine's velocity is the still one's plus his");
+		       flat ? "flat: the running magazine's velocity is the still one's plus his"
+		            : "VR: the running magazine's velocity is the still one's plus his");
 	}
 	mt.which = which;
 	mt.step = Step::Flying;
@@ -151,7 +165,7 @@ void moverChecks ()
 	p.set (&qfields::groundentity, lift);
 	p.set (&qfields::flags, (float)((int)flags0 | flOnGround));
 	check (qbi::vlen (qc::VR_Reload_CarrierVel (p.ofs ()) - (own + lift->velocity)) < 0.01f,
-		   "on a lift: the motion he carries is his plus the lift's");
+	       "on a lift: the motion he carries is his plus the lift's");
 	p.set (&qfields::flags, (float)((int)flags0 & ~flOnGround));
 	check (qbi::vlen (qc::VR_Reload_CarrierVel (p.ofs ()) - own) < 0.01f, "in the air: only his own");
 	lift.set (&qfields::movetype, 0.0f);
@@ -177,7 +191,7 @@ namespace qc
 {
 void VR_MagMomTest_Start ()
 {
-	mt = MagMomTest{};
+	mt = MagMomTest {};
 	mt.started = game::glob<QG_VIEW> ().time;
 	mt.step = Step::Waiting;
 }
@@ -186,14 +200,14 @@ void VR_MagMomTest_Frame ()
 {
 	if (mt.step == Step::Idle)
 		return;
-	QG_VIEW &g = game::glob<QG_VIEW> ();
+	QG_VIEW& g = game::glob<QG_VIEW> ();
 	if (mt.step == Step::Waiting)
 	{
 		if (svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned)
 			begin ();
 		else if (g.time > mt.started + giveUp)
 		{
-			mt = MagMomTest{};
+			mt = MagMomTest {};
 			Con_Printf ("magmomtest: 0 passed, 1 failed (timed out: no player in the game)\n");
 		}
 		return;
@@ -211,12 +225,15 @@ void VR_MagMomTest_Frame ()
 	}
 	const int w = mt.which;
 	mt.ahead[w] = qdot (m->origin - mt.from, mt.fwd);
-	Con_Printf ("magmomtest: case %d landed after %.2f s, %.0f units ahead along his facing\n", w, g.time - mt.since,
-				mt.ahead[w]);
+	Con_Printf ("magmomtest: case %d landed after %.2f s, %.0f units ahead along his facing\n",
+	            w,
+	            g.time - mt.since,
+	            mt.ahead[w]);
 	game::bi::remove (m);
 	if (w & 1)
-		check (mt.ahead[w] > mt.ahead[w - 1] + aheadMin, w < 2 ? "flat: running, it lands further ahead than still"
-															 : "VR: running, it lands further ahead than still");
+		check (mt.ahead[w] > mt.ahead[w - 1] + aheadMin,
+		       w < 2 ? "flat: running, it lands further ahead than still"
+		             : "VR: running, it lands further ahead than still");
 	if (w == 3)
 	{
 		finish ();

@@ -35,8 +35,8 @@ constexpr game::StrImm earthquake {62265}; // "earthquake"
 constexpr game::StrImm misc_quake_wav {55496}; // "misc/quake.wav"
 constexpr game::StrImm misc_quakeend_wav {55497}; // "misc/quakeend.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -89,7 +89,7 @@ void earthquake_postthink (Ent self)
 		if (G->quakeactive == 0.0f)
 		{
 			// sound(self, CHAN_VOICE, "misc/quake.wav", 1, ATTN_NONE);
-			qc::sound(self, G->VR_ATT_DAGGER_, qstr::misc_quake_wav, 1.0f, G->cVR_OffHand);
+			qc::sound (self, G->VR_ATT_DAGGER_, qstr::misc_quake_wav, 1.0f, G->cVR_OffHand);
 			// quakeactive = 1;
 			G->quakeactive = 1.0f;
 		}
@@ -100,7 +100,7 @@ void earthquake_postthink (Ent self)
 		}
 		// self.velocity = self.velocity + (random() * '0 0 150');
 		v0 = self->velocity;
-		v1 = qbi::random() * glm::vec3(0.0f, 0.0f, 150.0f);
+		v1 = qbi::random () * glm::vec3 (0.0f, 0.0f, 150.0f);
 		self.set (&qfields::velocity, v0 + v1);
 		// };
 		return;
@@ -109,7 +109,7 @@ void earthquake_postthink (Ent self)
 	if (G->quakeactive == 1.0f)
 	{
 		// sound(self, CHAN_VOICE, "misc/quakeend.wav", 1, ATTN_NONE);
-		qc::sound(self, G->VR_ATT_DAGGER_, qstr::misc_quakeend_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (self, G->VR_ATT_DAGGER_, qstr::misc_quakeend_wav, 1.0f, G->cVR_OffHand);
 		// quakeactive = 0;
 		G->quakeactive = 0.0f;
 	}
@@ -149,7 +149,7 @@ void func_earthquake (Ent self)
 	// self.think = SUB_Null;
 	self.set (&qfields::think, G->SUB_Null);
 	// if(!self.dmg)
-	if (!QI(self->dmg))
+	if (!QI (self->dmg))
 	{
 		// self.dmg = 0.8;
 		self.set (&qfields::dmg, 0.800000012f);
@@ -163,38 +163,38 @@ namespace qct
 {
 void StopEarthQuake ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::StopEarthQuake ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void EarthQuakeTime ()
 {
-	float *const qg = qcvm->globals;
-	qc::EarthQuakeTime (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::EarthQuakeTime (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void earthquake_prethink ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::earthquake_prethink ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void earthquake_postthink ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::earthquake_postthink (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void hip_earthquake_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::hip_earthquake_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_earthquake ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_earthquake (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

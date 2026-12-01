@@ -388,6 +388,12 @@ for the tree; 7-10 another 4-6 weeks, by reach.
 
 ### Tools to update as files are rewritten
 
+(Since gamefmt the game files are clang-formatted: the tools that still run (game_frames, game_gview, game_types,
+game_unity, tests_for, fgdgen, qvr_checks) read them whatever the spacing (Misc/quakevr/game_src.py). The one-shot
+rewriters of the steps above (game_idiom, game_calls, game_consts, game_flow, game_params, game_prints, game_rettemp,
+game_returns, game_self, game_strs, game_types_explicit) still expect the translation's spacing: one rerun on
+formatted files needs its regexes loosened the same way first.)
+
 - `game_frames.py` finds a function by `QCPP_ENTERF(<num>,` and its `QCPP_STATE` lines: it must also read
   `FnFrame frame (fnum::<name>, n)` with the file's `namespace fnum` and the new state form (needed before the first
   monster is rewritten; hip_clock has no frames).

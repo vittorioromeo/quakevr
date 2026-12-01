@@ -119,7 +119,7 @@ float VR_ADGun_Available ()
 	const FnFrame frame (fnum::VR_ADGun_Available);
 	float t0;
 	// return cvar_hget(cvarh_vr_ad_mounted) != 0;
-	t0 = qbi::cvar_hget(G->cvarh_vr_ad_mounted) != 0.0f;
+	t0 = qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f;
 	return t0;
 }
 
@@ -173,7 +173,7 @@ float VR_ADGun_Value (float wid, game::Str what)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Value);
 	// return cvar(sprintf("vr_adgun_%s_%s", VR_ADGun_Key(wid), what));
-	return bi::cvar (bi::sprintf (qstr::vr_adgun_s_s, qc::VR_ADGun_Key(wid).bits (), what));
+	return bi::cvar (bi::sprintf (qstr::vr_adgun_s_s, qc::VR_ADGun_Key (wid).bits (), what));
 }
 
 // vr_ad_guns_defs.qc:46
@@ -273,10 +273,10 @@ float VR_ADGun_ClipSize (float wid)
 	if ((wid == 26.0f) || (wid == 27.0f))
 	{
 		// return max(1, rint(VR_ADGun_Value(wid, "fuel")));
-		return qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(wid, qstr::fuel)));
+		return qbi::max_ (1.0f, qbi::rint (qc::VR_ADGun_Value (wid, qstr::fuel)));
 	}
 	// return max(1, rint(VR_ADGun_Value(wid, "ammo")));
-	return qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(wid, qstr::ammo)));
+	return qbi::max_ (1.0f, qbi::rint (qc::VR_ADGun_Value (wid, qstr::ammo)));
 }
 
 // vr_ad_guns_defs.qc:120
@@ -286,10 +286,10 @@ float VR_SwordKind_DamageMult (float xFlags)
 	const FnFrame frame (fnum::VR_SwordKind_DamageMult);
 	float ternary, t0;
 	// return VR_ADMelee_Kind(xFlags) == VR_SWORDKIND_DAGGER ? cvar_hget(cvarh_vr_dagger_damage) : 1;
-	F(OFS_RETURN) = qc::VR_ADMelee_Kind(xFlags);
-	if (F(OFS_RETURN) == G->IID_EMPATHY_SHIELDS_)
+	F (OFS_RETURN) = qc::VR_ADMelee_Kind (xFlags);
+	if (F (OFS_RETURN) == G->IID_EMPATHY_SHIELDS_)
 	{
-		t0 = qbi::cvar_hget(G->cvarh_vr_dagger_damage);
+		t0 = qbi::cvar_hget (G->cvarh_vr_dagger_damage);
 		ternary = t0;
 		return ternary;
 	}
@@ -303,7 +303,7 @@ float VR_ADMelee_Kind (float xFlags)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Kind);
 	// return floor((xFlags & QVR_WPNFLAG_SWORD_KIND) / QVR_WPNFLAG_SWORD_KIND_UNIT);
-	return qbi::floor((float)((int)xFlags & (int)G->QVR_WPNFLAG_SWORD_KIND_) / G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	return qbi::floor ((float)((int)xFlags & (int)G->QVR_WPNFLAG_SWORD_KIND_) / G->QVR_VRBITS0_MAINHAND_RELOADING_);
 }
 
 // vr_ad_guns_defs.qc:133
@@ -381,8 +381,8 @@ game::Str VR_ADMelee_Model (float xKind)
 	if (xKind == G->AID_PLASMA_)
 	{
 		// return VR_Has("progs/sword.mdl") ? "progs/sword.mdl#melee" : "progs/v_ksword.mdl";
-		t0 = qc::VR_Has(qstr::progs_sword_mdl) != 0.0f;
-		if (QI(t0))
+		t0 = qc::VR_Has (qstr::progs_sword_mdl) != 0.0f;
+		if (QI (t0))
 		{
 			ternary = qstr::progs_sword_mdl_melee.id ();
 			return game::Str (ternary);
@@ -391,8 +391,8 @@ game::Str VR_ADMelee_Model (float xKind)
 		return game::Str (ternary);
 	}
 	// if(!cvar_hget(cvarh_vr_ad_mounted))
-	t0 = qbi::cvar_hget(G->cvarh_vr_ad_mounted);
-	if (!QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_vr_ad_mounted);
+	if (!QI (t0))
 	{
 		// return "progs/v_ksword.mdl";
 		return qstr::progs_v_ksword_mdl;
@@ -521,82 +521,82 @@ namespace qct
 {
 void VR_IsADGun ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_IsADGun (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_IsADGun (F (OFS_PARM0));
 }
 void VR_ADGun_Available ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ADGun_Available ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ADGun_Available ();
 }
 void VR_ADGun_Key ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ADGun_Key (F(OFS_PARM0)).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_ADGun_Key (F (OFS_PARM0)).id ();
 }
 void VR_ADGun_Value ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ADGun_Value (F(OFS_PARM0), game::Str (I(OFS_PARM1)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ADGun_Value (F (OFS_PARM0), game::Str (I (OFS_PARM1)));
 }
 void VR_ADGun_Name ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ADGun_Name (F(OFS_PARM0)).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_ADGun_Name (F (OFS_PARM0)).id ();
 }
 void VR_ADGun_Model ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ADGun_Model (F(OFS_PARM0)).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_ADGun_Model (F (OFS_PARM0)).id ();
 }
 void VR_ADGun_ClipSize ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ADGun_ClipSize (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ADGun_ClipSize (F (OFS_PARM0));
 }
 void VR_SwordKind_DamageMult ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SwordKind_DamageMult (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_SwordKind_DamageMult (F (OFS_PARM0));
 }
 void VR_ADMelee_Kind ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ADMelee_Kind (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ADMelee_Kind (F (OFS_PARM0));
 }
 void VR_ADMelee_Flags ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ADMelee_Flags (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ADMelee_Flags (F (OFS_PARM0));
 }
 void VR_ADMelee_Flail ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ADMelee_Flail (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ADMelee_Flail (F (OFS_PARM0));
 }
 void VR_ADMelee_Heavy ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ADMelee_Heavy (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ADMelee_Heavy (F (OFS_PARM0));
 }
 void VR_ADMelee_Blunt ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ADMelee_Blunt (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ADMelee_Blunt (F (OFS_PARM0));
 }
 void VR_ADMelee_Holsterable ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ADMelee_Holsterable (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ADMelee_Holsterable (F (OFS_PARM0));
 }
 void VR_ADMelee_Model ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ADMelee_Model (F(OFS_PARM0)).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_ADMelee_Model (F (OFS_PARM0)).id ();
 }
 void VR_ADMelee_Name ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ADMelee_Name (F(OFS_PARM0)).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_ADMelee_Name (F (OFS_PARM0)).id ();
 }
 } // namespace qct

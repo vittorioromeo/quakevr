@@ -119,8 +119,8 @@ constexpr game::StrImm wizard_wpain_wav {55614}; // "wizard/wpain.wav"
 constexpr game::StrImm wizard_wsight_wav {53634}; // "wizard/wsight.wav"
 constexpr game::StrImm wizspike {55223}; // "wizspike"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -136,13 +136,13 @@ float WizardCheckAttack ()
 	int targ;
 	glm::vec3 spot1, spot2;
 	// if(time < self.attack_finished)
-	if (G->time < E(G->self)->attack_finished)
+	if (G->time < E (G->self)->attack_finished)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(!enemy_vis)
-	if (!QI(G->enemy_vis))
+	if (!QI (G->enemy_vis))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -151,25 +151,25 @@ float WizardCheckAttack ()
 	if (G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// if(self.attack_state != AS_STRAIGHT)
-		if (E(G->self)->attack_state != G->TRUE_)
+		if (E (G->self)->attack_state != G->TRUE_)
 		{
 			// self.attack_state = AS_STRAIGHT;
 			game::self ().set (&qfields::attack_state, G->TRUE_);
 			// wiz_run1();
-			qc::wiz_run1();
+			qc::wiz_run1 ();
 		}
 		// return FALSE;
 		return 0.0f;
 	}
 	// targ = self.enemy;
-	targ = E(G->self)->enemy.ofs ();
+	targ = E (G->self)->enemy.ofs ();
 	// spot1 = self.origin + self.view_ofs;
-	spot1 = E(G->self)->origin + E(G->self)->view_ofs;
+	spot1 = E (G->self)->origin + E (G->self)->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (targ)));
-	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
+	QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (targ)));
+	spot2 = QV (OFS_RETURN) + E (targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
-	if (E(G->self)->vr_ai_gate > 0.0f)
+	if (E (G->self)->vr_ai_gate > 0.0f)
 	{
 		ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
 	}
@@ -179,15 +179,15 @@ float WizardCheckAttack ()
 	}
 	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
-	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(game::self (), Ent (targ)))
+	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear (game::self (), Ent (targ)))
 	{
 		// if(self.attack_state != AS_STRAIGHT)
-		if (E(G->self)->attack_state != G->TRUE_)
+		if (E (G->self)->attack_state != G->TRUE_)
 		{
 			// self.attack_state = AS_STRAIGHT;
 			game::self ().set (&qfields::attack_state, G->TRUE_);
 			// wiz_run1();
-			qc::wiz_run1();
+			qc::wiz_run1 ();
 		}
 		// return FALSE;
 		return 0.0f;
@@ -217,8 +217,8 @@ float WizardCheckAttack ()
 		chance = 0.0f;
 		// if(random () < chance)
 	}
-	t0 = qbi::random() < chance;
-	if (QI(t0))
+	t0 = qbi::random () < chance;
+	if (QI (t0))
 	{
 		// self.attack_state = AS_MISSILE;
 		game::self ().set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -229,24 +229,24 @@ float WizardCheckAttack ()
 	if (G->enemy_range == G->VR_ATT_DAGGER_)
 	{
 		// if(self.attack_state != AS_STRAIGHT)
-		if (!(E(G->self)->attack_state != G->TRUE_))
+		if (!(E (G->self)->attack_state != G->TRUE_))
 		{
 			return 0.0f;
 		}
 		// self.attack_state = AS_STRAIGHT;
 		game::self ().set (&qfields::attack_state, G->TRUE_);
 		// wiz_run1();
-		qc::wiz_run1();
+		qc::wiz_run1 ();
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(self.attack_state != AS_SLIDING)
-	if (E(G->self)->attack_state != G->VR_ATT_DAGGER_)
+	if (E (G->self)->attack_state != G->VR_ATT_DAGGER_)
 	{
 		// self.attack_state = AS_SLIDING;
 		game::self ().set (&qfields::attack_state, G->VR_ATT_DAGGER_);
 		// wiz_side1();
-		qc::wiz_side1();
+		qc::wiz_side1 ();
 	}
 	// return FALSE;
 	return 0.0f;
@@ -284,36 +284,36 @@ void Wiz_FastFire ()
 	int newmis;
 	glm::vec3 vec, dst, v0;
 	// if(VR_AimCone_Wait(Wiz_FastFire, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(self, G->Wiz_FastFire, G->VR_ATT_DAGGER_) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_AimCone_Wait (self, G->Wiz_FastFire, G->VR_ATT_DAGGER_) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// if(!VR_AI_ShotReady(self.origin)) { remove(self); return; }
-	t0 = qc::VR_AI_ShotReady(self, self->origin);
-	if (!QI(t0))
+	t0 = qc::VR_AI_ShotReady (self, self->origin);
+	if (!QI (t0))
 	{
 		bi::remove (G->self);
 		return;
 	}
 	// if(self.owner.health > 0)
-	if (E(self->owner)->health > 0.0f)
+	if (E (self->owner)->health > 0.0f)
 	{
 		// self.owner.effects = self.owner.effects | EF_MUZZLEFLASH;
-		self->owner.set (&qfields::effects, (float)((int)E(self->owner)->effects | (int)G->VR_ATT_DAGGER_));
+		self->owner.set (&qfields::effects, (float)((int)E (self->owner)->effects | (int)G->VR_ATT_DAGGER_));
 		// makevectors(self.enemy.angles);
-		bi::makevectors (E(self->enemy)->angles);
+		bi::makevectors (E (self->enemy)->angles);
 		// dst = VR_AI_Origin(self.enemy) - 13*self.movedir;
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
-		dst = QV(OFS_RETURN) - (13.0f * self->movedir);
+		QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
+		dst = QV (OFS_RETURN) - (13.0f * self->movedir);
 		// vec = VR_AimCone_Bend(normalize(dst - self.origin), VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-		vec = qc::VR_AimCone_Bend (self, qbi::normalize(dst - self->origin), G->VR_ATT_DAGGER_);
+		vec = qc::VR_AimCone_Bend (self, qbi::normalize (dst - self->origin), G->VR_ATT_DAGGER_);
 		// sound(self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, qstr::wizard_wattack_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->TRUE_, qstr::wizard_wattack_wav, 1.0f, G->TRUE_);
 		// newmis = launch_spike (self.origin, vec);
-		newmis = qc::launch_spike(self->origin, vec).ofs ();
+		newmis = qc::launch_spike (self->origin, vec).ofs ();
 		// newmis.velocity = vec*AD_MonsterSpeed(600, AD_PROJ_WIZARD); // AD support: AD's speed for the skill by the Projectile Rules (vr_ad_bridge.qc)
-		v0 = vec * qc::AD_MonsterSpeed(600.0f, G->VR_ATT_DAGGER_);
+		v0 = vec * qc::AD_MonsterSpeed (600.0f, G->VR_ATT_DAGGER_);
 		Ent (newmis).set (&qfields::velocity, v0);
 		// newmis.owner = self.owner;
 		Ent (newmis).set (&qfields::owner, self->owner);
@@ -324,7 +324,7 @@ void Wiz_FastFire ()
 		// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
 		bi::setsize (Ent (newmis), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// MG3_WizardExtraSpikes(vec); // QVR: Dawn of the Machine's Bloody Nightmare (vr_mg3_bn.qc)
-		qc::MG3_WizardExtraSpikes(vec);
+		qc::MG3_WizardExtraSpikes (vec);
 	}
 	// remove(self);
 	bi::remove (G->self);
@@ -339,7 +339,7 @@ void Wiz_StartFast (Ent self)
 	int missile;
 	glm::vec3 v0;
 	// sound(self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::wizard_wattack_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::wizard_wattack_wav, 1.0f, G->TRUE_);
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// makevectors(self.angles);
@@ -351,9 +351,9 @@ void Wiz_StartFast (Ent self)
 	// missile.nextthink = time + 0.6;
 	Ent (missile).set (&qfields::nextthink, G->time + 0.600000024f);
 	// setsize(missile, '0 0 0', '0 0 0');
-	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin + '0 0 30' + v_forward*14 + v_right*14);
-	v0 = (self->origin + glm::vec3(0.0f, 0.0f, 30.0f)) + (G->v_forward * 14.0f);
+	v0 = (self->origin + glm::vec3 (0.0f, 0.0f, 30.0f)) + (G->v_forward * 14.0f);
 	bi::setorigin (Ent (missile), v0 + (G->v_right * 14.0f));
 	// missile.enemy = self.enemy;
 	Ent (missile).set (&qfields::enemy, self->enemy);
@@ -374,9 +374,9 @@ void Wiz_StartFast (Ent self)
 	// missile.nextthink = time + 1;
 	Ent (missile).set (&qfields::nextthink, G->time + 1.0f);
 	// setsize(missile, '0 0 0', '0 0 0');
-	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin + '0 0 30' + v_forward*14 + v_right* -14);
-	v0 = (self->origin + glm::vec3(0.0f, 0.0f, 30.0f)) + (G->v_forward * 14.0f);
+	v0 = (self->origin + glm::vec3 (0.0f, 0.0f, 30.0f)) + (G->v_forward * 14.0f);
 	bi::setorigin (Ent (missile), v0 + (G->v_right * -14.0f));
 	// missile.enemy = self.enemy;
 	Ent (missile).set (&qfields::enemy, self->enemy);
@@ -400,7 +400,7 @@ void Wiz_idlesound (Ent self)
 	const FnFrame frame (fnum::Wiz_idlesound);
 	float wr;
 	// wr = random() * 5;
-	wr = qbi::random() * 5.0f;
+	wr = qbi::random () * 5.0f;
 	// if(self.waitmin < time)
 	if (self->waitmin < G->time)
 	{
@@ -410,13 +410,13 @@ void Wiz_idlesound (Ent self)
 		if (wr > 4.5f)
 		{
 			// sound(self, CHAN_VOICE, "wizard/widle1.wav", 1,  ATTN_IDLE);
-			qc::sound(self, G->VR_ATT_DAGGER_, qstr::wizard_widle1_wav, 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_widle1_wav, 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// if(wr < 1.5)
 		if (wr < 1.5f)
 		{
 			// sound(self, CHAN_VOICE, "wizard/widle2.wav", 1, ATTN_IDLE);
-			qc::sound(self, G->VR_ATT_DAGGER_, qstr::wizard_widle2_wav, 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_widle2_wav, 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// return;
 	}
@@ -957,19 +957,19 @@ void wiz_death1 (Ent self)
 	// void()    wiz_death1    =[    $death1,        wiz_death2    ] {
 	self.state (46.0f, G->wiz_death2);
 	// self.velocity_x = -200 + 400*random();
-	t0 = 400.0f * qbi::random();
-	QSETF(self, fld::velocity, 364540, -200.0f + t0);
+	t0 = 400.0f * qbi::random ();
+	QSETF (self, fld::velocity, 364540, -200.0f + t0);
 	// self.velocity_y = -200 + 400*random();
-	t0 = 400.0f * qbi::random();
-	QSETF(self, fld::velocity_y, 364545, -200.0f + t0);
+	t0 = 400.0f * qbi::random ();
+	QSETF (self, fld::velocity_y, 364545, -200.0f + t0);
 	// self.velocity_z = 100 + 100*random();
-	t0 = 100.0f * qbi::random();
-	QSETF(self, fld::velocity_z, 364550, 100.0f + t0);
+	t0 = 100.0f * qbi::random ();
+	QSETF (self, fld::velocity_z, 364550, 100.0f + t0);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
 	self.set (&qfields::flags, t0);
 	// sound(self, CHAN_VOICE, "wizard/wdeath.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, qstr::wizard_wdeath_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_wdeath_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1047,20 +1047,20 @@ void wiz_die (Ent self)
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_wizard.mdl", self.health);
-		qc::ThrowHead(self, qstr::progs_h_wizard_mdl, self->health);
+		qc::ThrowHead (self, qstr::progs_h_wizard_mdl, self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(self, qstr::progs_gib2_mdl, self->health);
+		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(self, qstr::progs_gib2_mdl, self->health);
+		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(self, qstr::progs_gib2_mdl, self->health);
+		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
 		// return;
 		return;
 	}
 	// wiz_death1();
-	qc::wiz_death1(self);
+	qc::wiz_death1 (self);
 	// };
 }
 
@@ -1071,16 +1071,16 @@ void Wiz_Pain (Ent self, Ent, float damage)
 	const FnFrame frame (fnum::Wiz_Pain);
 	float t0;
 	// sound(self, CHAN_VOICE, "wizard/wpain.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, qstr::wizard_wpain_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_wpain_wav, 1.0f, G->TRUE_);
 	// if(random()*70 > damage)
-	t0 = qbi::random() * 70.0f;
+	t0 = qbi::random () * 70.0f;
 	if (t0 > damage)
 	{
 		// return;        // didn't flinch
 		return;
 	}
 	// wiz_pain1();
-	qc::wiz_pain1();
+	qc::wiz_pain1 ();
 	// };
 }
 
@@ -1131,11 +1131,11 @@ void monster_wizard (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_wizard);
-	float t1 = F(86279); // (read before written on a path: the VM's slot)
+	float t1 = F (86279); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -1148,10 +1148,10 @@ void monster_wizard (Ent self)
 		return;
 	}
 	// monster_wizard_precache();
-	qc::monster_wizard_precache();
+	qc::monster_wizard_precache ();
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
-	t0 = !qc::VR_OtherFlags();
-	if (QI(t0))
+	t0 = !qc::VR_OtherFlags ();
+	if (QI (t0))
 	{
 		t1 = (float)((int)self->spawnflags & (int)G->FL_FORCEGRABBABLE_);
 	}
@@ -1175,9 +1175,9 @@ void monster_wizard (Ent self)
 	// self.th_die = wiz_die;
 	self.set (&qfields::th_die, G->wiz_die);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter(self);
+	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
-	if (!qc::VR_OtherFlags() && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
+	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
 	{
 		// self.use = scrag_start;
 		self.set (&qfields::use, G->scrag_start);
@@ -1191,9 +1191,9 @@ void monster_wizard (Ent self)
 	// setmodel(self, "progs/wizard.mdl");
 	bi::setmodel (self, qstr::progs_wizard_mdl);
 	// setsize(self, '-12 -12 -24', '12 12 42');
-	bi::setsize (self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 42.0f));
+	bi::setsize (self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 42.0f));
 	// flymonster_start();
-	qc::flymonster_start(self);
+	qc::flymonster_start (self);
 	// };
 }
 } // namespace qc
@@ -1203,421 +1203,421 @@ namespace qct
 {
 void WizardCheckAttack ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::WizardCheckAttack ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::WizardCheckAttack ();
 }
 void WizardAttackFinished ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::WizardAttackFinished (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void Wiz_FastFire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::Wiz_FastFire ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void Wiz_StartFast ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::Wiz_StartFast (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void Wiz_idlesound ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::Wiz_idlesound (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_stand1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_stand1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_stand2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_stand2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_stand3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_stand3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_stand4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_stand4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_stand5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_stand5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_stand6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_stand6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_stand7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_stand7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_stand8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_stand8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_walk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_walk1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_walk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_walk2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_walk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_walk3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_walk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_walk4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_walk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_walk5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_walk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_walk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_walk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_walk7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_walk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_walk8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_side1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_side1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_side2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_side2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_side3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_side3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_side4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_side4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_side5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_side5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_side6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_side6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_side7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_side7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_side8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_side8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_run14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_run14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_fast1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_fast1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_fast2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_fast2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_fast3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_fast3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_fast4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_fast4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_fast5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_fast5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_fast6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_fast6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_fast7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_fast7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_fast8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_fast8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_fast9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_fast9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_fast10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_fast10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_pain1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_pain1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_pain2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_pain2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_pain3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_pain3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_pain4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_pain4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_death1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_death1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_death2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_death2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_death3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_death3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_death4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_death4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_death5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_death5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_death6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_death6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_death7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_death7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_death8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_death8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void wiz_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::wiz_die (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void Wiz_Pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::Wiz_Pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::Wiz_Pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void Wiz_Missile ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::Wiz_Missile ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void monster_wizard_precache ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_wizard_precache ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void monster_wizard ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_wizard (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

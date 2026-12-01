@@ -100,8 +100,8 @@ constexpr game::StrImm target_entity_not_valid_nl {67571}; // "............ targ
 constexpr game::StrImm tr_rocket {67569}; // "TR_ROCKET"
 constexpr game::StrImm type_and_colour_missing_nl {67572}; // "............ type and colour missing!\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -117,9 +117,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 	int t1;
 	glm::vec3 v0;
 	// ad_pe_ent.ad_start_delay = 1 + (random()*2); // Particle emitter start delay (default)
-	t0 = qbi::random() * 2.0f;
-	t1 = QCPP_ADDRESS(ad_pe_ent, fld::ad_start_delay, 462025);
-	QCPP_STOREP(t1, QI(1.0f + t0));
+	t0 = qbi::random () * 2.0f;
+	t1 = QCPP_ADDRESS (ad_pe_ent, fld::ad_start_delay, 462025);
+	QCPP_STOREP (t1, QI (1.0f + t0));
 	// ad_pe_ent.ad_spr_frame = 1;     // Use all sprite frames (Light/Dark)
 	ad_pe_ent.set (&qfields::ad_spr_frame, 1.0f);
 	// ad_pe_ent.ad_dpp_name = "";     // DP particle effect name
@@ -129,11 +129,11 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 	// ad_pe_ent.ad_dpp_rnd = 1;      // Random time multiplier
 	ad_pe_ent.set (&qfields::ad_dpp_rnd, 1.0f);
 	// ad_pe_ent.ad_dpp_vel = '0 0 0';    // Velocity direction of particles
-	ad_pe_ent.set (&qfields::ad_dpp_vel, glm::vec3(0.0f, 0.0f, 0.0f));
+	ad_pe_ent.set (&qfields::ad_dpp_vel, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// ad_pe_ent.ad_part_movetype = ad_MOVETYPE_NOCLIP;
 	ad_pe_ent.set (&qfields::ad_part_movetype, G->FL_CLIENT_);
 	// if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_PORTAL) {
-	if (E(ad_pe_ent)->ad_part_style == G->MOVETYPE_BOUNCE_)
+	if (E (ad_pe_ent)->ad_part_style == G->MOVETYPE_BOUNCE_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_GREY;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_GREY));
@@ -148,22 +148,22 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 3;     // Long life time
 		ad_pe_ent.set (&qfields::ad_part_life, 3.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 0';    // No change
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL;
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// if (ad_pe_ent.angles_y == -1) {
-		if (E(ad_pe_ent)->angles.y == -1.0f)
+		if (E (ad_pe_ent)->angles.y == -1.0f)
 		{
 			// ad_pe_ent.ad_part_vel = '0 0 20';   // UP direction
-			ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 20.0f));
+			ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 20.0f));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_PORTALUP;  // particles flying up
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PORTALUP));
 			// else if (ad_pe_ent.angles_y == -2) {
 		}
-		else if (E(ad_pe_ent)->angles.y == -2.0f)
+		else if (E (ad_pe_ent)->angles.y == -2.0f)
 		{
 			// ad_pe_ent.ad_part_vel = '0 0 -20';  // DOWN direction
-			ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, -20.0f));
+			ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, -20.0f));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_PORTALDOWN; // smoke falling down
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PORTALDOWN));
 			// else {
@@ -171,17 +171,17 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		}
 		else
 		{
-			t0 = E(ad_pe_ent)->angles.y == 90.0f;
-			if (!QI(t0))
+			t0 = E (ad_pe_ent)->angles.y == 90.0f;
+			if (!QI (t0))
 			{
-				t1 = QI(E(ad_pe_ent)->angles.y == 270.0f);
+				t1 = QI (E (ad_pe_ent)->angles.y == 270.0f);
 			}
-			if (t0 || QF(t1))
+			if (t0 || QF (t1))
 			{
 				// if (!ad_pe_ent.ad_part_vol) ad_pe_ent.ad_part_vol = '32 0 48'; // Volume (X/Y/Z)
-				if (qvnot(E(ad_pe_ent)->ad_part_vol))
+				if (qvnot (E (ad_pe_ent)->ad_part_vol))
 				{
-					ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(32.0f, 0.0f, 48.0f));
+					ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (32.0f, 0.0f, 48.0f));
 				}
 				// ad_pe_ent.ad_dpp_name = ad_DPP_PORTALSIDE;
 				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PORTALSIDE));
@@ -190,45 +190,45 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 			}
 			else
 			{
-				if (qvnot(E(ad_pe_ent)->ad_part_vol))
+				if (qvnot (E (ad_pe_ent)->ad_part_vol))
 				{
-					ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(0.0f, 32.0f, 48.0f));
+					ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (0.0f, 32.0f, 48.0f));
 				}
 				// ad_pe_ent.ad_dpp_name = ad_DPP_PORTALFRONT;  // default direction
 				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PORTALFRONT));
 				// makevectors(ad_pe_ent.angles);
 			}
-			bi::makevectors (E(ad_pe_ent)->angles);
+			bi::makevectors (E (ad_pe_ent)->angles);
 			// ad_pe_ent.ad_part_vel = v_forward * 20;   // Slow speed away from portal
 			ad_pe_ent.set (&qfields::ad_part_vel, G->v_forward * 20.0f);
 			// if (!ad_pe_ent.ad_part_velrand) ad_pe_ent.ad_part_velrand = '10 10 4'; // More X/Y wobble
 		}
-		if (qvnot(E(ad_pe_ent)->ad_part_velrand))
+		if (qvnot (E (ad_pe_ent)->ad_part_velrand))
 		{
-			ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(10.0f, 10.0f, 4.0f));
+			ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (10.0f, 10.0f, 4.0f));
 		}
 		// if (!ad_pe_ent.ad_wakeup_dist) ad_pe_ent.ad_wakeup_dist = 768; // Mid range distance
-		if (!QI(E(ad_pe_ent)->ad_wakeup_dist))
+		if (!QI (E (ad_pe_ent)->ad_wakeup_dist))
 		{
 			ad_pe_ent.set (&qfields::ad_wakeup_dist, 768.0f);
 		}
 		// ad_pe_ent.ad_wakeup_timer = 4;       // High timer (runs all the time)
 		ad_pe_ent.set (&qfields::ad_wakeup_timer, 4.0f);
 		// if (!ad_pe_ent.ad_spawn_base) ad_pe_ent.ad_spawn_base = 0.1; // Fast Spawn rate
-		if (!QI(E(ad_pe_ent)->ad_spawn_base))
+		if (!QI (E (ad_pe_ent)->ad_spawn_base))
 		{
 			ad_pe_ent.set (&qfields::ad_spawn_base, 0.100000001f);
 		}
 		// if (!ad_pe_ent.ad_spawn_rand) ad_pe_ent.ad_spawn_rand = 0.1; // Spawn rate randomness
-		if (!QI(E(ad_pe_ent)->ad_spawn_rand))
+		if (!QI (E (ad_pe_ent)->ad_spawn_rand))
 		{
 			ad_pe_ent.set (&qfields::ad_spawn_rand, 0.100000001f);
 		}
 		// ad_pe_ent.ad_dpp_vel = normalize(ad_pe_ent.ad_part_vel);  // Particle direction
-		ad_pe_ent.set (&qfields::ad_dpp_vel, qbi::normalize(E(ad_pe_ent)->ad_part_vel));
+		ad_pe_ent.set (&qfields::ad_dpp_vel, qbi::normalize (E (ad_pe_ent)->ad_part_vel));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_JUMPPAD) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->VR_GRAB_AMMO_POUCH_)
+	else if (E (ad_pe_ent)->ad_part_style == G->VR_GRAB_AMMO_POUCH_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_GREY;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_GREY));
@@ -241,15 +241,15 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 3;    // Long life time
 		ad_pe_ent.set (&qfields::ad_part_life, 3.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 0';   // Start below emitter origin
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// ad_pe_ent.ad_part_velbase = '0 0 12';  // Always go upwards
-		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3(0.0f, 0.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3 (0.0f, 0.0f, 12.0f));
 		// ad_pe_ent.ad_part_vel = '0 0 32';   // UP direction
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 32.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 32.0f));
 		// ad_pe_ent.ad_part_velrand = '8 8 0';  // Slight wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(8.0f, 8.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (8.0f, 8.0f, 0.0f));
 		// ad_pe_ent.ad_part_vol = '24 24 0';  // Volume around circle pad
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(24.0f, 24.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (24.0f, 24.0f, 0.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // inside circle volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// ad_pe_ent.ad_wakeup_dist = 1024;   // Long range distance
@@ -264,10 +264,10 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_JUMPPAD));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_FCIRCLE) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->VR_MELEE_JUMP_)
+	else if (E (ad_pe_ent)->ad_part_style == G->VR_MELEE_JUMP_)
 	{
 		// if (ad_pe_ent.ad_pemit_source.ad_spr_color == 2) {
-		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_color == 2.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->ad_spr_color == 2.0f)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_BLUE;
 			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_BLUE));
@@ -295,16 +295,16 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 5;    // Long life time
 		ad_pe_ent.set (&qfields::ad_part_life, 5.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 1';   // Slightly off floor
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 1.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 1.0f));
 		// ad_pe_ent.ad_part_vel = '0 0 12';   // Slowly move upwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 12.0f));
 		// ad_pe_ent.ad_part_velrand = '4 4 0';  // Slight wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 0.0f));
 		// if (ad_CheckZeroVector(ad_pe_ent.ad_pemit_source.ad_part_vol)) ad_pe_ent.ad_part_vol = '56 17 0';
-		t0 = qc::ad_CheckZeroVector(E(E(ad_pe_ent)->ad_pemit_source)->ad_part_vol) != 0.0f;
-		if (QI(t0))
+		t0 = qc::ad_CheckZeroVector (E (E (ad_pe_ent)->ad_pemit_source)->ad_part_vol) != 0.0f;
+		if (QI (t0))
 		{
-			ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(56.0f, 17.0f, 0.0f));
+			ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (56.0f, 17.0f, 0.0f));
 		}
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_RANDCIRCLE;
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->VR_ATT_DAGGER_);
@@ -313,12 +313,12 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_wakeup_timer = 0.5;   // 4x timer
 		ad_pe_ent.set (&qfields::ad_wakeup_timer, 0.5f);
 		// if (!ad_pe_ent.ad_pemit_source.ad_spawn_base) ad_pe_ent.ad_spawn_base = 0.1;   // Fast Spawn rate
-		if (!QI(E(E(ad_pe_ent)->ad_pemit_source)->ad_spawn_base))
+		if (!QI (E (E (ad_pe_ent)->ad_pemit_source)->ad_spawn_base))
 		{
 			ad_pe_ent.set (&qfields::ad_spawn_base, 0.100000001f);
 		}
 		// if (!ad_pe_ent.ad_pemit_source.ad_spawn_rand) ad_pe_ent.ad_spawn_rand = 0.2;   // Spawn rate randomness
-		if (!QI(E(E(ad_pe_ent)->ad_pemit_source)->ad_spawn_rand))
+		if (!QI (E (E (ad_pe_ent)->ad_pemit_source)->ad_spawn_rand))
 		{
 			ad_pe_ent.set (&qfields::ad_spawn_rand, 0.200000003f);
 		}
@@ -326,10 +326,10 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_rnd, 0.200000003f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_FFIELD) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->IID_ROCKETS_)
+	else if (E (ad_pe_ent)->ad_part_style == G->IID_ROCKETS_)
 	{
 		// if (ad_pe_ent.ad_pemit_source.ad_spr_frame == ad_PARTICLE_BURST_YELLOW) {
-		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->TRUE_)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->TRUE_)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GOLD;
 			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GOLD));
@@ -341,7 +341,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FFIELDPARTY));
 			// else if (ad_pe_ent.ad_pemit_source.ad_spr_frame == ad_PARTICLE_BURST_GREEN) {
 		}
-		else if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->VR_ATT_DAGGER_)
+		else if (E (E (ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->VR_ATT_DAGGER_)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_LGREEN;
 			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_LGREEN));
@@ -353,7 +353,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FFIELDPARTG));
 			// else if (ad_pe_ent.ad_pemit_source.ad_spr_frame == ad_PARTICLE_BURST_RED) {
 		}
-		else if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		else if (E (E (ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREY;
 			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREY));
@@ -365,7 +365,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FFIELDPARTR));
 			// else if (ad_pe_ent.ad_pemit_source.ad_spr_frame == ad_PARTICLE_BURST_BLUE) {
 		}
-		else if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->FL_CLIENT_)
+		else if (E (E (ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->FL_CLIENT_)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_BLUE;
 			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_BLUE));
@@ -377,7 +377,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FFIELDPARTB));
 			// else if (ad_pe_ent.ad_pemit_source.ad_spr_frame == ad_PARTICLE_BURST_PURPLE) {
 		}
-		else if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
+		else if (E (E (ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_PURP;
 			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_PURP));
@@ -389,7 +389,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FFIELDPARTP));
 			// else if (ad_pe_ent.ad_pemit_source.ad_spr_frame == ad_PARTICLE_BURST_FIRE) {
 		}
-		else if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->FL_MONSTER_)
+		else if (E (E (ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->FL_MONSTER_)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_TORCH1;
 			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_TORCH1));
@@ -415,106 +415,106 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		}
 		ad_pe_ent.set (&qfields::ad_spr_frame, 0.0f);
 		// if (!ad_pe_ent.ad_pemit_source.ad_part_limit) ad_pe_ent.ad_part_limit = 25;
-		if (!QI(E(E(ad_pe_ent)->ad_pemit_source)->ad_part_limit))
+		if (!QI (E (E (ad_pe_ent)->ad_pemit_source)->ad_part_limit))
 		{
 			ad_pe_ent.set (&qfields::ad_part_limit, 25.0f);
 			// else ad_pe_ent.ad_part_limit = ad_pe_ent.ad_pemit_source.ad_part_limit;
 		}
 		else
 		{
-			ad_pe_ent.set (&qfields::ad_part_limit, E(E(ad_pe_ent)->ad_pemit_source)->ad_part_limit);
+			ad_pe_ent.set (&qfields::ad_part_limit, E (E (ad_pe_ent)->ad_pemit_source)->ad_part_limit);
 			// if (!ad_pe_ent.ad_pemit_source.ad_part_life) ad_pe_ent.ad_part_life = 2;
 		}
-		if (!QI(E(E(ad_pe_ent)->ad_pemit_source)->ad_part_life))
+		if (!QI (E (E (ad_pe_ent)->ad_pemit_source)->ad_part_life))
 		{
 			ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 			// else ad_pe_ent.ad_part_life = ad_pe_ent.ad_pemit_source.ad_part_life;
 		}
 		else
 		{
-			ad_pe_ent.set (&qfields::ad_part_life, E(E(ad_pe_ent)->ad_pemit_source)->ad_part_life);
+			ad_pe_ent.set (&qfields::ad_part_life, E (E (ad_pe_ent)->ad_pemit_source)->ad_part_life);
 			// if (!ad_pe_ent.ad_pemit_source.ad_part_ofs) ad_pe_ent.ad_part_ofs = '0 0 0';
 		}
-		if (qvnot(E(E(ad_pe_ent)->ad_pemit_source)->ad_part_ofs))
+		if (qvnot (E (E (ad_pe_ent)->ad_pemit_source)->ad_part_ofs))
 		{
-			ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+			ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// else ad_pe_ent.ad_part_ofs = ad_pe_ent.ad_pemit_source.ad_part_ofs;
 		}
 		else
 		{
-			v0 = E(E(ad_pe_ent)->ad_pemit_source)->ad_part_ofs;
+			v0 = E (E (ad_pe_ent)->ad_pemit_source)->ad_part_ofs;
 			ad_pe_ent.set (&qfields::ad_part_ofs, v0);
 			// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL;
 		}
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// if (!ad_pe_ent.ad_part_velrand) ad_pe_ent.ad_part_velrand = '4 4 4';
-		if (qvnot(E(ad_pe_ent)->ad_part_velrand))
+		if (qvnot (E (ad_pe_ent)->ad_part_velrand))
 		{
-			ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 4.0f));
+			ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 4.0f));
 		}
 		// if (ad_CheckZeroVector(ad_pe_ent.ad_pemit_source.ad_part_vol)) ad_pe_ent.ad_part_vol = '8 8 8';
-		t0 = qc::ad_CheckZeroVector(E(E(ad_pe_ent)->ad_pemit_source)->ad_part_vol) != 0.0f;
-		if (QI(t0))
+		t0 = qc::ad_CheckZeroVector (E (E (ad_pe_ent)->ad_pemit_source)->ad_part_vol) != 0.0f;
+		if (QI (t0))
 		{
-			ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(8.0f, 8.0f, 8.0f));
+			ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (8.0f, 8.0f, 8.0f));
 			// else ad_pe_ent.ad_part_vol = ad_pe_ent.ad_pemit_source.ad_part_vol;
 		}
 		else
 		{
-			v0 = E(E(ad_pe_ent)->ad_pemit_source)->ad_part_vol;
+			v0 = E (E (ad_pe_ent)->ad_pemit_source)->ad_part_vol;
 			ad_pe_ent.set (&qfields::ad_part_vol, v0);
 			// if (ad_CheckZeroVector(ad_pe_ent.ad_pemit_source.ad_part_vel)) ad_pe_ent.ad_part_vel = '0 0 4';
 		}
-		t0 = qc::ad_CheckZeroVector(E(E(ad_pe_ent)->ad_pemit_source)->ad_part_vel) != 0.0f;
-		if (QI(t0))
+		t0 = qc::ad_CheckZeroVector (E (E (ad_pe_ent)->ad_pemit_source)->ad_part_vel) != 0.0f;
+		if (QI (t0))
 		{
-			ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 4.0f));
+			ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 4.0f));
 			// else ad_pe_ent.ad_part_vel = ad_pe_ent.ad_pemit_source.ad_part_vel;
 		}
 		else
 		{
-			v0 = E(E(ad_pe_ent)->ad_pemit_source)->ad_part_vel;
+			v0 = E (E (ad_pe_ent)->ad_pemit_source)->ad_part_vel;
 			ad_pe_ent.set (&qfields::ad_part_vel, v0);
 			// if (!ad_pe_ent.ad_pemit_source.ad_wakeup_dist) ad_pe_ent.ad_wakeup_dist = 768; // Mid range distance
 		}
-		if (!QI(E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist))
+		if (!QI (E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist))
 		{
 			ad_pe_ent.set (&qfields::ad_wakeup_dist, 768.0f);
 		}
 		// ad_pe_ent.ad_wakeup_timer = 4;       // High timer (runs all the time)
 		ad_pe_ent.set (&qfields::ad_wakeup_timer, 4.0f);
 		// if (!ad_pe_ent.ad_pemit_source.ad_spawn_base) ad_pe_ent.ad_spawn_base = 0.05; // Fast Spawn rate
-		if (!QI(E(E(ad_pe_ent)->ad_pemit_source)->ad_spawn_base))
+		if (!QI (E (E (ad_pe_ent)->ad_pemit_source)->ad_spawn_base))
 		{
 			ad_pe_ent.set (&qfields::ad_spawn_base, 0.0500000007f);
 		}
 		// if (ad_pe_ent.ad_spawn_base < 0.01) ad_pe_ent.ad_spawn_base = 0.01;   // Need minimum
-		if (E(ad_pe_ent)->ad_spawn_base < 0.00999999978f)
+		if (E (ad_pe_ent)->ad_spawn_base < 0.00999999978f)
 		{
 			ad_pe_ent.set (&qfields::ad_spawn_base, 0.00999999978f);
 		}
 		// if (!ad_pe_ent.ad_pemit_source.ad_spawn_rand) ad_pe_ent.ad_spawn_rand = 0.1; // Spawn rate randomness
-		if (!QI(E(E(ad_pe_ent)->ad_pemit_source)->ad_spawn_rand))
+		if (!QI (E (E (ad_pe_ent)->ad_pemit_source)->ad_spawn_rand))
 		{
 			ad_pe_ent.set (&qfields::ad_spawn_rand, 0.100000001f);
 		}
 		// ad_pe_ent.ad_dpp_vel = ad_pe_ent.ad_part_vel;
-		ad_pe_ent.set (&qfields::ad_dpp_vel, E(ad_pe_ent)->ad_part_vel);
+		ad_pe_ent.set (&qfields::ad_dpp_vel, E (ad_pe_ent)->ad_part_vel);
 		// ad_pe_ent.ad_dpp_wait = 0.01;
 		ad_pe_ent.set (&qfields::ad_dpp_wait, 0.00999999978f);
 		// ad_pe_ent.ad_dpp_rnd = 0.1;
 		ad_pe_ent.set (&qfields::ad_dpp_rnd, 0.100000001f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_BOOK) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->MG3_BASE_HEALTH_)
+	else if (E (ad_pe_ent)->ad_part_style == G->MG3_BASE_HEALTH_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_BOOKRUNE1;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_BOOKRUNE1));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_BOOKRUNE2;
 		ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_BOOKRUNE2));
 		// if (random()<0.5) ad_pe_ent.ad_spr_name3 = ad_PART_BOOKRUNE1;
-		t0 = qbi::random() < 0.5f;
-		if (QI(t0))
+		t0 = qbi::random () < 0.5f;
+		if (QI (t0))
 		{
 			ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_BOOKRUNE1));
 			// else ad_pe_ent.ad_spr_name3 = ad_PART_BOOKRUNE2;
@@ -528,15 +528,15 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 7;    // Long Life
 		ad_pe_ent.set (&qfields::ad_part_life, 7.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 10';   // Top of Book
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 10.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 10.0f));
 		// ad_pe_ent.ad_part_vel = '0 0 10';   // Fly up
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 10.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 10.0f));
 		// ad_pe_ent.ad_part_velrand = '4 4 0';  // Slight wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 0.0f));
 		// ad_pe_ent.ad_part_velrot = 45;   // Velocity rotation - y + random(y)
 		ad_pe_ent.set (&qfields::ad_part_velrot, 45.0f);
 		// ad_pe_ent.ad_part_vol = '1 1 0';   // Volume (X/Y/Z)
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(1.0f, 1.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (1.0f, 1.0f, 0.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Inside volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Close range distance
@@ -548,12 +548,12 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 1;    // Spawn rate randomness
 		ad_pe_ent.set (&qfields::ad_spawn_rand, 1.0f);
 		// if (ad_pe_ent.ad_pemit_source.style == ad_MISCBOOK_BLUE) ad_pe_ent.ad_dpp_name = ad_DPP_BOOKBLUE;
-		if (E(E(ad_pe_ent)->ad_pemit_source)->style == G->VR_ATT_DAGGER_)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->style == G->VR_ATT_DAGGER_)
 		{
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BOOKBLUE));
 			// else if (ad_pe_ent.ad_pemit_source.style == ad_MISCBOOK_RED) ad_pe_ent.ad_dpp_name = ad_DPP_BOOKRED;
 		}
-		else if (E(E(ad_pe_ent)->ad_pemit_source)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (E (E (ad_pe_ent)->ad_pemit_source)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BOOKRED));
 			// else ad_pe_ent.ad_dpp_name = ad_DPP_BOOKGOLD;
@@ -568,11 +568,11 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_rnd, 2.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_OPENBOOK) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_BMODTYPE_BRICK6)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_BMODTYPE_BRICK6)
 	{
 		// if (random()<0.5) ad_pe_ent.ad_spr_name1 = ad_PART_BOOKRUNE1;
-		t0 = qbi::random() < 0.5f;
-		if (QI(t0))
+		t0 = qbi::random () < 0.5f;
+		if (QI (t0))
 		{
 			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_BOOKRUNE1));
 			// else ad_pe_ent.ad_spr_name1 = ad_PART_BOOKRUNE2;
@@ -582,11 +582,11 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_BOOKRUNE2));
 			// if (ad_pe_ent.ad_pemit_source.style == ad_MISCBOOK_BLUE) {
 		}
-		if (E(E(ad_pe_ent)->ad_pemit_source)->style == G->VR_ATT_DAGGER_)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->style == G->VR_ATT_DAGGER_)
 		{
 			// if (random() < 0.5) ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_BLUE;
-			t0 = qbi::random() < 0.5f;
-			if (QI(t0))
+			t0 = qbi::random () < 0.5f;
+			if (QI (t0))
 			{
 				ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_BLUE));
 				// else ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_BLUE;
@@ -601,11 +601,11 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_OPENBOOKBLUE));
 			// else if (ad_pe_ent.ad_pemit_source.style == ad_MISCBOOK_RED) {
 		}
-		else if (E(E(ad_pe_ent)->ad_pemit_source)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		else if (E (E (ad_pe_ent)->ad_pemit_source)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
 			// if (random() < 0.5) ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_RED;
-			t0 = qbi::random() < 0.5f;
-			if (QI(t0))
+			t0 = qbi::random () < 0.5f;
+			if (QI (t0))
 			{
 				ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_RED));
 				// else ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_RED;
@@ -623,8 +623,8 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		}
 		else
 		{
-			t0 = qbi::random() < 0.5f;
-			if (QI(t0))
+			t0 = qbi::random () < 0.5f;
+			if (QI (t0))
 			{
 				ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_YELLOW));
 				// else ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_YELLOW;
@@ -643,15 +643,15 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 7;    // Long Life
 		ad_pe_ent.set (&qfields::ad_part_life, 7.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 4';   // Pages of Book
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 4.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 4.0f));
 		// ad_pe_ent.ad_part_vel = '0 0 10';   // Fly up
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 10.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 10.0f));
 		// ad_pe_ent.ad_part_velrand = '4 4 0';  // Slight wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 0.0f));
 		// ad_pe_ent.ad_part_velrot = 45;   // Velocity rotation - y + random(y)
 		ad_pe_ent.set (&qfields::ad_part_velrot, 45.0f);
 		// ad_pe_ent.ad_part_vol = '8 8 0';   // Volume (X/Y/Z)
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(8.0f, 8.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (8.0f, 8.0f, 0.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Inside volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Close range distance
@@ -668,7 +668,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_rnd, 2.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_ELECTRIC) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_ELECTRIC)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_ELECTRIC)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_BLUE;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_BLUE));
@@ -681,13 +681,13 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 1;    // Short Lifetime
 		ad_pe_ent.set (&qfields::ad_part_life, 1.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 0';   // center of target object
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// ad_pe_ent.ad_part_vel = '50 0 0';   // Speed of particles
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(50.0f, 0.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (50.0f, 0.0f, 0.0f));
 		// ad_pe_ent.ad_part_velrand = '0 0 16';  // Vertical wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(0.0f, 0.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (0.0f, 0.0f, 16.0f));
 		// ad_pe_ent.ad_part_vol = '8 8 8';   // Volume (X/Y/Z)
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(8.0f, 8.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (8.0f, 8.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Inside volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Long range distance
@@ -704,10 +704,10 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_rnd, 0.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_FLAMET) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->VR_ARC_SETTLE_)
+	else if (E (ad_pe_ent)->ad_part_style == G->VR_ARC_SETTLE_)
 	{
 		// ad_pe_ent.ad_start_delay = 3 + (random()*8);
-		t0 = qbi::random() * 8.0f;
+		t0 = qbi::random () * 8.0f;
 		ad_pe_ent.set (&qfields::ad_start_delay, 3.0f + t0);
 		// ad_pe_ent.ad_spr_name1 = ad_PART_TORCH1;  // Embers - Red/Yellow
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_TORCH1));
@@ -720,34 +720,34 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Short Life
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 12';   // Top of wood
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 12.0f));
 		// ad_pe_ent.ad_part_vel = '0 0 10';   // Fly up
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 10.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 10.0f));
 		// ad_pe_ent.ad_part_velrand = '4 4 0';  // Slight wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 0.0f));
 		// ad_pe_ent.ad_part_vol = '1 1 0';   // Volume (X/Y/Z)
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(1.0f, 1.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (1.0f, 1.0f, 0.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Inside volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// if (ad_pe_ent.ad_pemit_source.ad_wakeup_dist < 1) ad_pe_ent.ad_wakeup_dist = 384;
-		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist < 1.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist < 1.0f)
 		{
 			ad_pe_ent.set (&qfields::ad_wakeup_dist, 384.0f);
 			// else ad_pe_ent.ad_wakeup_dist = ad_pe_ent.ad_pemit_source.ad_wakeup_dist;
 		}
 		else
 		{
-			ad_pe_ent.set (&qfields::ad_wakeup_dist, E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist);
+			ad_pe_ent.set (&qfields::ad_wakeup_dist, E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist);
 			// if (ad_pe_ent.ad_pemit_source.ad_wakeup_timer < 1) ad_pe_ent.ad_wakeup_timer = 8;
 		}
-		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer < 1.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer < 1.0f)
 		{
 			ad_pe_ent.set (&qfields::ad_wakeup_timer, 8.0f);
 			// else ad_pe_ent.ad_wakeup_timer = ad_pe_ent.ad_pemit_source.ad_wakeup_timer;
 		}
 		else
 		{
-			ad_pe_ent.set (&qfields::ad_wakeup_timer, E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer);
+			ad_pe_ent.set (&qfields::ad_wakeup_timer, E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer);
 			// ad_pe_ent.ad_spawn_base = 0.25;   // Spawn rate base (runs all the time)
 		}
 		ad_pe_ent.set (&qfields::ad_spawn_base, 0.25f);
@@ -759,10 +759,10 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_wait, 1.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_FLAMES) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_FLAMES)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_FLAMES)
 	{
 		// ad_pe_ent.ad_start_delay = 3 + (random()*8);
-		t0 = qbi::random() * 8.0f;
+		t0 = qbi::random () * 8.0f;
 		ad_pe_ent.set (&qfields::ad_start_delay, 3.0f + t0);
 		// ad_pe_ent.ad_spr_name1 = ad_PART_TORCH1;  // Embers - Red/Yellow
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_TORCH1));
@@ -775,34 +775,34 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Short Life
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 0';   // Bottom of flame
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// ad_pe_ent.ad_part_vel = '0 0 10';   // Fly up
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 10.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 10.0f));
 		// ad_pe_ent.ad_part_velrand = '4 4 0';  // Slight wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 0.0f));
 		// ad_pe_ent.ad_part_vol = '1 1 0';   // Volume (X/Y/Z)
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(1.0f, 1.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (1.0f, 1.0f, 0.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Inside volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// if (ad_pe_ent.ad_pemit_source.ad_wakeup_dist < 1) ad_pe_ent.ad_wakeup_dist = 384;
-		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist < 1.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist < 1.0f)
 		{
 			ad_pe_ent.set (&qfields::ad_wakeup_dist, 384.0f);
 			// else ad_pe_ent.ad_wakeup_dist = ad_pe_ent.ad_pemit_source.ad_wakeup_dist;
 		}
 		else
 		{
-			ad_pe_ent.set (&qfields::ad_wakeup_dist, E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist);
+			ad_pe_ent.set (&qfields::ad_wakeup_dist, E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist);
 			// if (ad_pe_ent.ad_pemit_source.ad_wakeup_timer < 1) ad_pe_ent.ad_wakeup_timer = 6;
 		}
-		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer < 1.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer < 1.0f)
 		{
 			ad_pe_ent.set (&qfields::ad_wakeup_timer, 6.0f);
 			// else ad_pe_ent.ad_wakeup_timer = ad_pe_ent.ad_pemit_source.ad_wakeup_timer;
 		}
 		else
 		{
-			ad_pe_ent.set (&qfields::ad_wakeup_timer, E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer);
+			ad_pe_ent.set (&qfields::ad_wakeup_timer, E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer);
 			// ad_pe_ent.ad_spawn_base = 0.25;   // Spawn rate base (runs all the time)
 		}
 		ad_pe_ent.set (&qfields::ad_spawn_base, 0.25f);
@@ -814,7 +814,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_wait, 1.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_FLAMEL) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->VR_PROP_BREAK_HEALTH_)
+	else if (E (ad_pe_ent)->ad_part_style == G->VR_PROP_BREAK_HEALTH_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_TORCH1;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_TORCH1));
@@ -825,44 +825,44 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_limit = 100;   // Large amount of active particles
 		ad_pe_ent.set (&qfields::ad_part_limit, 100.0f);
 		// if (ad_pe_ent.ad_pemit_source.ad_part_life < 1) ad_pe_ent.ad_part_life = 8;
-		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_part_life < 1.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->ad_part_life < 1.0f)
 		{
 			ad_pe_ent.set (&qfields::ad_part_life, 8.0f);
 			// else ad_pe_ent.ad_part_life = ad_pe_ent.ad_pemit_source.ad_part_life;
 		}
 		else
 		{
-			ad_pe_ent.set (&qfields::ad_part_life, E(E(ad_pe_ent)->ad_pemit_source)->ad_part_life);
+			ad_pe_ent.set (&qfields::ad_part_life, E (E (ad_pe_ent)->ad_pemit_source)->ad_part_life);
 			// ad_pe_ent.ad_part_ofs = '0 0 0';   // Bottom of flame
 		}
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// ad_pe_ent.ad_part_vel = '0 0 12';   // Fly up
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 12.0f));
 		// ad_pe_ent.ad_part_velrand = '4 4 0';  // Slight wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 0.0f));
 		// ad_pe_ent.ad_part_vol = '4 4 0';   // Volume (X/Y/Z)
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(4.0f, 4.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (4.0f, 4.0f, 0.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Inside volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// if (ad_pe_ent.ad_pemit_source.ad_wakeup_dist < 1) ad_pe_ent.ad_wakeup_dist = 768;
-		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist < 1.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist < 1.0f)
 		{
 			ad_pe_ent.set (&qfields::ad_wakeup_dist, 768.0f);
 			// else ad_pe_ent.ad_wakeup_dist = ad_pe_ent.ad_pemit_source.ad_wakeup_dist;
 		}
 		else
 		{
-			ad_pe_ent.set (&qfields::ad_wakeup_dist, E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist);
+			ad_pe_ent.set (&qfields::ad_wakeup_dist, E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist);
 			// if (ad_pe_ent.ad_pemit_source.ad_wakeup_timer < 1) ad_pe_ent.ad_wakeup_timer = 1;
 		}
-		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer < 1.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer < 1.0f)
 		{
 			ad_pe_ent.set (&qfields::ad_wakeup_timer, 1.0f);
 			// else ad_pe_ent.ad_wakeup_timer = ad_pe_ent.ad_pemit_source.ad_wakeup_timer;
 		}
 		else
 		{
-			ad_pe_ent.set (&qfields::ad_wakeup_timer, E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer);
+			ad_pe_ent.set (&qfields::ad_wakeup_timer, E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer);
 			// ad_pe_ent.ad_spawn_base = 0.05;   // Frequent (runs all the time)
 		}
 		ad_pe_ent.set (&qfields::ad_spawn_base, 0.0500000007f);
@@ -872,7 +872,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FLAMEL));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_SKILL) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->MIN_CHARMER_DISTANCE_)
+	else if (E (ad_pe_ent)->ad_part_style == G->MIN_CHARMER_DISTANCE_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_RED;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_RED));
@@ -885,15 +885,15 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Long life
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 0';   // center of target object
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// makevectors(ad_pe_ent.ad_pemit_source.angles);
-		bi::makevectors (E(E(ad_pe_ent)->ad_pemit_source)->angles);
+		bi::makevectors (E (E (ad_pe_ent)->ad_pemit_source)->angles);
 		// ad_pe_ent.ad_part_vel = v_forward * 10; // Slow speed away from skill column
 		ad_pe_ent.set (&qfields::ad_part_vel, G->v_forward * 10.0f);
 		// ad_pe_ent.ad_part_vol = '4 4 4';   // Volume (X/Y/Z)
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(4.0f, 4.0f, 4.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (4.0f, 4.0f, 4.0f));
 		// ad_pe_ent.ad_part_velrand = '4 4 8';  // Volume wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Inside volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Long range distance
@@ -909,10 +909,10 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		ad_pe_ent.set (&qfields::ad_dpp_rnd, 0.0f);
 		// ad_pe_ent.ad_dpp_vel = normalize(v_forward); // Particle direction
-		ad_pe_ent.set (&qfields::ad_dpp_vel, qbi::normalize(G->v_forward));
+		ad_pe_ent.set (&qfields::ad_dpp_vel, qbi::normalize (G->v_forward));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_BSKILL) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BSKILL)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BSKILL)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_BLUE;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_BLUE));
@@ -925,15 +925,15 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Long life
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 0';   // center of target object
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// makevectors(ad_pe_ent.ad_pemit_source.angles);
-		bi::makevectors (E(E(ad_pe_ent)->ad_pemit_source)->angles);
+		bi::makevectors (E (E (ad_pe_ent)->ad_pemit_source)->angles);
 		// ad_pe_ent.ad_part_vel = v_forward * 10; // Slow speed away from skill column
 		ad_pe_ent.set (&qfields::ad_part_vel, G->v_forward * 10.0f);
 		// ad_pe_ent.ad_part_vol = '4 4 4';   // Volume (X/Y/Z)
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(4.0f, 4.0f, 4.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (4.0f, 4.0f, 4.0f));
 		// ad_pe_ent.ad_part_velrand = '4 4 8';  // Volume wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Inside volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Long range distance
@@ -949,10 +949,10 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		ad_pe_ent.set (&qfields::ad_dpp_rnd, 0.0f);
 		// ad_pe_ent.ad_dpp_vel = normalize(v_forward); // Particle direction
-		ad_pe_ent.set (&qfields::ad_dpp_vel, qbi::normalize(G->v_forward));
+		ad_pe_ent.set (&qfields::ad_dpp_vel, qbi::normalize (G->v_forward));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_GSKILL) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_GSKILL)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_GSKILL)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
@@ -965,15 +965,15 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Long life
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 0';   // center of target object
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// makevectors(ad_pe_ent.ad_pemit_source.angles);
-		bi::makevectors (E(E(ad_pe_ent)->ad_pemit_source)->angles);
+		bi::makevectors (E (E (ad_pe_ent)->ad_pemit_source)->angles);
 		// ad_pe_ent.ad_part_vel = v_forward * 10; // Slow speed away from skill column
 		ad_pe_ent.set (&qfields::ad_part_vel, G->v_forward * 10.0f);
 		// ad_pe_ent.ad_part_vol = '4 4 4';   // Volume (X/Y/Z)
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(4.0f, 4.0f, 4.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (4.0f, 4.0f, 4.0f));
 		// ad_pe_ent.ad_part_velrand = '4 4 8';  // Volume wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Inside volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Long range distance
@@ -989,10 +989,10 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		ad_pe_ent.set (&qfields::ad_dpp_rnd, 0.0f);
 		// ad_pe_ent.ad_dpp_vel = normalize(v_forward); // Particle direction
-		ad_pe_ent.set (&qfields::ad_dpp_vel, qbi::normalize(G->v_forward));
+		ad_pe_ent.set (&qfields::ad_dpp_vel, qbi::normalize (G->v_forward));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_PSKILL) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_PSKILL)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_PSKILL)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_PURP;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_PURP));
@@ -1005,15 +1005,15 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Long life
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 0';   // center of target object
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// makevectors(ad_pe_ent.ad_pemit_source.angles);
-		bi::makevectors (E(E(ad_pe_ent)->ad_pemit_source)->angles);
+		bi::makevectors (E (E (ad_pe_ent)->ad_pemit_source)->angles);
 		// ad_pe_ent.ad_part_vel = v_forward * 10; // Slow speed away from skill column
 		ad_pe_ent.set (&qfields::ad_part_vel, G->v_forward * 10.0f);
 		// ad_pe_ent.ad_part_vol = '4 4 4';   // Volume (X/Y/Z)
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(4.0f, 4.0f, 4.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (4.0f, 4.0f, 4.0f));
 		// ad_pe_ent.ad_part_velrand = '4 4 8';  // Volume wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Inside volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Long range distance
@@ -1029,13 +1029,13 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		ad_pe_ent.set (&qfields::ad_dpp_rnd, 0.0f);
 		// ad_pe_ent.ad_dpp_vel = normalize(v_forward); // Particle direction
-		ad_pe_ent.set (&qfields::ad_dpp_vel, qbi::normalize(G->v_forward));
+		ad_pe_ent.set (&qfields::ad_dpp_vel, qbi::normalize (G->v_forward));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_ALTAR) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_ALTAR)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_ALTAR)
 	{
 		// if (ad_pe_ent.ad_pemit_source.cnt == 1) {
-		if (E(E(ad_pe_ent)->ad_pemit_source)->cnt == 1.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->cnt == 1.0f)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_GREY;
 			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_GREY));
@@ -1063,28 +1063,28 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 5;    // Long life
 		ad_pe_ent.set (&qfields::ad_part_life, 5.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 0';   // center of target object
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// if (ad_CheckZeroVector(ad_pe_ent.ad_pemit_source.ad_part_vel)) ad_pe_ent.ad_part_vel = '0 0 12';
-		t0 = qc::ad_CheckZeroVector(E(E(ad_pe_ent)->ad_pemit_source)->ad_part_vel) != 0.0f;
-		if (QI(t0))
+		t0 = qc::ad_CheckZeroVector (E (E (ad_pe_ent)->ad_pemit_source)->ad_part_vel) != 0.0f;
+		if (QI (t0))
 		{
-			ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 12.0f));
+			ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 12.0f));
 		}
 		// ad_pe_ent.ad_part_velrand = '4 4 12';  // Slight wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 12.0f));
 		// ad_pe_ent.ad_part_vol = '64 64 0';  // Volume (X/Y/Z)
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(64.0f, 64.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (64.0f, 64.0f, 0.0f));
 		// if (ad_pe_ent.ad_pemit_source.t_length > 0)
-		if (E(E(ad_pe_ent)->ad_pemit_source)->t_length > 0.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->t_length > 0.0f)
 		{
 			// ad_pe_ent.ad_part_vol_x = ad_pe_ent.ad_pemit_source.t_length;
-			QSETF(ad_pe_ent, fld::ad_part_vol, 462988, E(E(ad_pe_ent)->ad_pemit_source)->t_length);
+			QSETF (ad_pe_ent, fld::ad_part_vol, 462988, E (E (ad_pe_ent)->ad_pemit_source)->t_length);
 		}
 		// if (ad_pe_ent.ad_pemit_source.t_width > 0)
-		if (E(E(ad_pe_ent)->ad_pemit_source)->t_width > 0.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->t_width > 0.0f)
 		{
 			// ad_pe_ent.ad_part_vol_y = ad_pe_ent.ad_pemit_source.t_width;
-			QSETF(ad_pe_ent, fld::ad_part_vol_y, 462996, E(E(ad_pe_ent)->ad_pemit_source)->t_width);
+			QSETF (ad_pe_ent, fld::ad_part_vol_y, 462996, E (E (ad_pe_ent)->ad_pemit_source)->t_width);
 		}
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Inside volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
@@ -1098,56 +1098,56 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_spawn_rand, 0.100000001f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_SMOKE) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->VR_TD_FROM_)
+	else if (E (ad_pe_ent)->ad_part_style == G->VR_TD_FROM_)
 	{
 		// ad_pe_ent.ad_dpp_only = ad_TRUE;
 		ad_pe_ent.set (&qfields::ad_dpp_only, G->TRUE_);
 		// if (ad_pe_ent.ad_pemit_source.ad_exactskin == 0) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEGREY1;
-		switch (qcpp_case(E(E(ad_pe_ent)->ad_pemit_source)->ad_exactskin))
+		switch (qcpp_case (E (E (ad_pe_ent)->ad_pemit_source)->ad_exactskin))
 		{
-		case 0:
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEGREY1));
-			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 1) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEGREY2;
-			break;
-		case 1:
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEGREY2));
-			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 2) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEWHITE;
-			break;
-		case 2:
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEWHITE));
-			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 3) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKETOXIC;
-			break;
-		case 3:
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKETOXIC));
-			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 4) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEGREEN;
-			break;
-		case 4:
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEGREEN));
-			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 5) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEPURPLE;
-			break;
-		case 5:
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEPURPLE));
-			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 6) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKERED;
-			break;
-		case 6:
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKERED));
-			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 7) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEFIRE;
-			break;
-		case 7:
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEFIRE));
-			break;
+			case 0:
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEGREY1));
+				// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 1) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEGREY2;
+				break;
+			case 1:
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEGREY2));
+				// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 2) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEWHITE;
+				break;
+			case 2:
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEWHITE));
+				// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 3) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKETOXIC;
+				break;
+			case 3:
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKETOXIC));
+				// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 4) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEGREEN;
+				break;
+			case 4:
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEGREEN));
+				// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 5) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEPURPLE;
+				break;
+			case 5:
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEPURPLE));
+				// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 6) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKERED;
+				break;
+			case 6:
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKERED));
+				// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 7) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEFIRE;
+				break;
+			case 7:
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEFIRE));
+				break;
 		}
 		// ad_pe_ent.ad_dpp_rnd = ad_pe_ent.ad_pemit_source.delay;
-		ad_pe_ent.set (&qfields::ad_dpp_rnd, E(E(ad_pe_ent)->ad_pemit_source)->delay);
+		ad_pe_ent.set (&qfields::ad_dpp_rnd, E (E (ad_pe_ent)->ad_pemit_source)->delay);
 		// ad_pe_ent.ad_dpp_wait = ad_pe_ent.ad_pemit_source.wait;
-		ad_pe_ent.set (&qfields::ad_dpp_wait, E(E(ad_pe_ent)->ad_pemit_source)->wait);
+		ad_pe_ent.set (&qfields::ad_dpp_wait, E (E (ad_pe_ent)->ad_pemit_source)->wait);
 		// ad_pe_ent.ad_dpp_vel = ad_pe_ent.ad_pemit_source.movedir * ad_pe_ent.ad_pemit_source.height;
-		v0 = E(E(ad_pe_ent)->ad_pemit_source)->movedir;
-		v0 = v0 * E(E(ad_pe_ent)->ad_pemit_source)->height;
+		v0 = E (E (ad_pe_ent)->ad_pemit_source)->movedir;
+		v0 = v0 * E (E (ad_pe_ent)->ad_pemit_source)->height;
 		ad_pe_ent.set (&qfields::ad_dpp_vel, v0);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_RESPAWN) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->VR_SHOVE_MINSPEED_)
+	else if (E (ad_pe_ent)->ad_part_style == G->VR_SHOVE_MINSPEED_)
 	{
 		// ad_pe_ent.ad_start_delay = 0.1;   // Particle emitter start delay
 		ad_pe_ent.set (&qfields::ad_start_delay, 0.100000001f);
@@ -1162,23 +1162,23 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 1;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 1.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 1';   // Custom for each item
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 1.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 1.0f));
 		// ad_pe_ent.ad_part_vel = '0 0 10';   // Slowly move upwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 10.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 10.0f));
 		// ad_pe_ent.ad_part_vol = '16 16 0';  // Flat base of model
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(16.0f, 16.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (16.0f, 16.0f, 0.0f));
 		// if (ad_pe_ent.ad_pemit_source.ad_bbmaxs_x > 0) ad_pe_ent.ad_part_vol_x = ad_pe_ent.ad_pemit_source.ad_bbmaxs_x;
-		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_bbmaxs.x > 0.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->ad_bbmaxs.x > 0.0f)
 		{
-			QSETF(ad_pe_ent, fld::ad_part_vol, 463112, E(E(ad_pe_ent)->ad_pemit_source)->ad_bbmaxs.x);
+			QSETF (ad_pe_ent, fld::ad_part_vol, 463112, E (E (ad_pe_ent)->ad_pemit_source)->ad_bbmaxs.x);
 		}
 		// if (ad_pe_ent.ad_pemit_source.ad_bbmaxs_y > 0) ad_pe_ent.ad_part_vol_y = ad_pe_ent.ad_pemit_source.ad_bbmaxs_y;
-		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_bbmaxs.y > 0.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->ad_bbmaxs.y > 0.0f)
 		{
-			QSETF(ad_pe_ent, fld::ad_part_vol_y, 463120, E(E(ad_pe_ent)->ad_pemit_source)->ad_bbmaxs.y);
+			QSETF (ad_pe_ent, fld::ad_part_vol_y, 463120, E (E (ad_pe_ent)->ad_pemit_source)->ad_bbmaxs.y);
 		}
 		// ad_pe_ent.ad_part_velrand = '4 4 6';  // Slight wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 6.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 6.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Inside volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1195,7 +1195,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_rnd, 0.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_MEGAH) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_MEGAH)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_MEGAH)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_WHITE;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_WHITE));
@@ -1208,11 +1208,11 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 3.5;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 3.5f);
 		// ad_pe_ent.ad_part_ofs = '0 0 16';   // Move up to the top of the key
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 16.0f));
 		// ad_pe_ent.ad_part_vel = '12 12 4';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(12.0f, 12.0f, 4.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (12.0f, 12.0f, 4.0f));
 		// ad_pe_ent.ad_part_velrand = '0 0 8';  // Slight wobble
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(0.0f, 0.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (0.0f, 0.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1227,10 +1227,10 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_MEGAH));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_ARMOR) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->BOT_PARRY_NEAR_)
+	else if (E (ad_pe_ent)->ad_part_style == G->BOT_PARRY_NEAR_)
 	{
 		// if (ad_pe_ent.ad_pemit_source.items & ad_IT_ARMOR1) {
-		if ((float)((int)E(E(ad_pe_ent)->ad_pemit_source)->items & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
+		if ((float)((int)E (E (ad_pe_ent)->ad_pemit_source)->items & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_LGREEN;
 			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_LGREEN));
@@ -1242,10 +1242,10 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_ARMOR1));
 			// else if (ad_pe_ent.ad_pemit_source.items & ad_IT_ARMOR2) {
 		}
-		else if ((float)((int)E(E(ad_pe_ent)->ad_pemit_source)->items & (int)G->QVR_VRBITS0_HANDSTRACKED_) != 0.0f)
+		else if ((float)((int)E (E (ad_pe_ent)->ad_pemit_source)->items & (int)G->QVR_VRBITS0_HANDSTRACKED_) != 0.0f)
 		{
 			// if (ad_pe_ent.ad_pemit_source.spawnflags & ad_ARMOR_BLUE) {
-			if ((float)((int)E(E(ad_pe_ent)->ad_pemit_source)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+			if ((float)((int)E (E (ad_pe_ent)->ad_pemit_source)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
 				// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_BLUE;
 				ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_BLUE));
@@ -1286,11 +1286,11 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2.75;   // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.75f);
 		// ad_pe_ent.ad_part_ofs = '0 0 24';   // Move up to middle of Suit
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 24.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 24.0f));
 		// ad_pe_ent.ad_part_vel = '6 6 4';   // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(6.0f, 6.0f, 4.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (6.0f, 6.0f, 4.0f));
 		// ad_pe_ent.ad_part_velbase = '0 0 12';  // Move upwards
-		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3(0.0f, 0.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3 (0.0f, 0.0f, 12.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1303,7 +1303,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_spawn_rand, 0.200000003f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_KEYSILVER) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->TOOCLOSE_CHARMER_DISTANCE_)
+	else if (E (ad_pe_ent)->ad_part_style == G->TOOCLOSE_CHARMER_DISTANCE_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_BLUE;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_BLUE));
@@ -1316,9 +1316,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 20';   // Move up to the top of the key
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 20.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 20.0f));
 		// ad_pe_ent.ad_part_vel = '16 16 8';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(16.0f, 16.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (16.0f, 16.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1333,7 +1333,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_KEYSILVER));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_KEYGOLD) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_KEYGOLD)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_KEYGOLD)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GOLD;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GOLD));
@@ -1346,9 +1346,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 20';   // Move up to the top of the key
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 20.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 20.0f));
 		// ad_pe_ent.ad_part_vel = '16 16 8';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(16.0f, 16.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (16.0f, 16.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1363,7 +1363,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_KEYGOLD));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_KEYRED) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_KEYRED)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_KEYRED)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_RED;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_RED));
@@ -1376,9 +1376,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 20';   // Move up to the top of the key
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 20.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 20.0f));
 		// ad_pe_ent.ad_part_vel = '16 16 8';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(16.0f, 16.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (16.0f, 16.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1393,7 +1393,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_KEYRED));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_KEYGREEN) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_KEYGREEN)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_KEYGREEN)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
@@ -1406,9 +1406,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 20';   // Move up to the top of the key
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 20.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 20.0f));
 		// ad_pe_ent.ad_part_vel = '16 16 8';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(16.0f, 16.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (16.0f, 16.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1423,7 +1423,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_KEYGREEN));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_KEYPURPLE) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->VR_HANDGUARD_MAIN_)
+	else if (E (ad_pe_ent)->ad_part_style == G->VR_HANDGUARD_MAIN_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_PURP;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_PURP));
@@ -1436,9 +1436,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 20';   // Move up to the top of the key
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 20.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 20.0f));
 		// ad_pe_ent.ad_part_vel = '16 16 8';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(16.0f, 16.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (16.0f, 16.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1453,7 +1453,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_KEYPURPLE));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_KEYWHITE) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_KEYWHITE)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_KEYWHITE)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREY;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREY));
@@ -1466,9 +1466,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 20';   // Move up to the top of the key
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 20.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 20.0f));
 		// ad_pe_ent.ad_part_vel = '16 16 8';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(16.0f, 16.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (16.0f, 16.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1483,7 +1483,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_KEYWHITE));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_SIGIL) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->VR_SA_BEHIND_)
+	else if (E (ad_pe_ent)->ad_part_style == G->VR_SA_BEHIND_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_PURP;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_PURP));
@@ -1496,9 +1496,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 1.5;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 1.5f);
 		// ad_pe_ent.ad_part_ofs = '0 0 16';   // Move up to center of sigil
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 16.0f));
 		// ad_pe_ent.ad_part_vel = '8 8 16';   // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(8.0f, 8.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (8.0f, 8.0f, 16.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1513,85 +1513,85 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_SIGIL));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_BACKPACK) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BACKPACK)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BACKPACK)
 	{
 		// if (ad_pe_ent.ad_pemit_source.ad_exactskin == 1) {
-		switch (qcpp_case(E(E(ad_pe_ent)->ad_pemit_source)->ad_exactskin))
+		switch (qcpp_case (E (E (ad_pe_ent)->ad_pemit_source)->ad_exactskin))
 		{
-		case 1:
-			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
-			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
-			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_GREEN;
-			ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_GREEN));
-			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREEN;
-			ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREEN));
-			// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKG; // Green
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKG));
-			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 2) {
-			break;
-		case 2:
-			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_BLUE;
-			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_BLUE));
-			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_BLUE;
-			ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_BLUE));
-			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-			ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
-			// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKB; // Blue
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKB));
-			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 3) {
-			break;
-		case 3:
-			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_RED;
-			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_RED));
-			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_RED;
-			ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_RED));
-			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-			ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
-			// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKR; // Red
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKR));
-			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 4) {
-			break;
-		case 4:
-			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GOLD;
-			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GOLD));
-			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GOLD;
-			ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GOLD));
-			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_YELLOW;
-			ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_YELLOW));
-			// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKY; // Yellow
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKY));
-			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 5) {
-			break;
-		case 5:
-			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
-			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
-			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_GREEN;
-			ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_GREEN));
-			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_YELLOW;
-			ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_YELLOW));
-			// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKG; // Green
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKG));
-			// else {
-			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_GREY;
-			break;
-		default:
-			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_GREY));
-			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_WHITE;
-			ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_WHITE));
-			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-			ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
-			// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACK;  // Default Grey/White
-			ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACK));
-			// ad_pe_ent.ad_part_limit = 50;    // High Amount of particles
-			break;
+			case 1:
+				// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
+				ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
+				// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_GREEN;
+				ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_GREEN));
+				// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREEN;
+				ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREEN));
+				// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKG; // Green
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKG));
+				// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 2) {
+				break;
+			case 2:
+				// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_BLUE;
+				ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_BLUE));
+				// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_BLUE;
+				ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_BLUE));
+				// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
+				ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
+				// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKB; // Blue
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKB));
+				// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 3) {
+				break;
+			case 3:
+				// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_RED;
+				ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_RED));
+				// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_RED;
+				ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_RED));
+				// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
+				ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
+				// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKR; // Red
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKR));
+				// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 4) {
+				break;
+			case 4:
+				// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GOLD;
+				ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GOLD));
+				// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GOLD;
+				ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GOLD));
+				// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_YELLOW;
+				ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_YELLOW));
+				// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKY; // Yellow
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKY));
+				// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 5) {
+				break;
+			case 5:
+				// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
+				ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
+				// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_GREEN;
+				ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_GREEN));
+				// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_YELLOW;
+				ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_YELLOW));
+				// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKG; // Green
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKG));
+				// else {
+				// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_GREY;
+				break;
+			default:
+				ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_GREY));
+				// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_WHITE;
+				ad_pe_ent.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_WHITE));
+				// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
+				ad_pe_ent.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
+				// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACK;  // Default Grey/White
+				ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACK));
+				// ad_pe_ent.ad_part_limit = 50;    // High Amount of particles
+				break;
 		}
 		ad_pe_ent.set (&qfields::ad_part_limit, 50.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 12';   // Middle of pack
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 12.0f));
 		// ad_pe_ent.ad_part_vel = '16 16 8';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(16.0f, 16.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (16.0f, 16.0f, 8.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1604,7 +1604,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_spawn_rand, 0.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_SUIT) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->MAX_CHARMER_DISTANCE_)
+	else if (E (ad_pe_ent)->ad_part_style == G->MAX_CHARMER_DISTANCE_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
@@ -1617,11 +1617,11 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2.75;   // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.75f);
 		// ad_pe_ent.ad_part_ofs = '0 0 28';   // Move up to belt of Suit (chest=32)
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 28.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 28.0f));
 		// ad_pe_ent.ad_part_vel = '8 8 3';   // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(8.0f, 8.0f, 3.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (8.0f, 8.0f, 3.0f));
 		// ad_pe_ent.ad_part_velbase = '0 0 12';  // Move upwards
-		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3(0.0f, 0.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3 (0.0f, 0.0f, 12.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1638,7 +1638,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_wait, 0.5f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_PENT) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_PENT)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_PENT)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_RED;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_RED));
@@ -1651,9 +1651,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2.5;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.5f);
 		// ad_pe_ent.ad_part_ofs = '0 0 16';   // Move up to center of Pent
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 16.0f));
 		// ad_pe_ent.ad_part_vel = '12 12 12';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(12.0f, 12.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (12.0f, 12.0f, 12.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1670,7 +1670,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_wait, 1.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_SRING) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_SRING)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_SRING)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_YELLOW;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_YELLOW));
@@ -1683,11 +1683,11 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 6';   // Move up to the top of the amulet
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 6.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 6.0f));
 		// ad_pe_ent.ad_part_vel = '8 8 3';   // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(8.0f, 8.0f, 3.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (8.0f, 8.0f, 3.0f));
 		// ad_pe_ent.ad_part_velbase = '0 0 -12'; // Move downwards
-		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3(0.0f, 0.0f, -12.0f));
+		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3 (0.0f, 0.0f, -12.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1702,7 +1702,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_SRING));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_QUAD) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_QUAD)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_QUAD)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_BLUE;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_BLUE));
@@ -1715,9 +1715,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 1.5;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 1.5f);
 		// ad_pe_ent.ad_part_ofs = '0 0 16';   // Move up to center of quad
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 16.0f));
 		// ad_pe_ent.ad_part_vel = '10 10 16';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(10.0f, 10.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (10.0f, 10.0f, 16.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1732,7 +1732,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_QUAD));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_TOMEOFP) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->VR_GRENSHOT_KNOCK_MIN_)
+	else if (E (ad_pe_ent)->ad_part_style == G->VR_GRENSHOT_KNOCK_MIN_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GOLD;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GOLD));
@@ -1745,11 +1745,11 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 16';   // Lower part of book
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 16.0f));
 		// ad_pe_ent.ad_part_vel = '16 16 8';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(16.0f, 16.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (16.0f, 16.0f, 8.0f));
 		// ad_pe_ent.ad_part_velbase = '0 0 -4';  // Move downward
-		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3(0.0f, 0.0f, -4.0f));
+		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3 (0.0f, 0.0f, -4.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1766,10 +1766,10 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_wait, 0.5f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_SHARP) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->QVR_CFX_INTO_GUN_)
+	else if (E (ad_pe_ent)->ad_part_style == G->QVR_CFX_INTO_GUN_)
 	{
 		// if (ad_pe_ent.ad_pemit_source.ad_exactskin == 1) {
-		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_exactskin == 1.0f)
+		if (E (E (ad_pe_ent)->ad_pemit_source)->ad_exactskin == 1.0f)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
 			ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
@@ -1797,9 +1797,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 1.5;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 1.5f);
 		// ad_pe_ent.ad_part_ofs = '0 0 16';   // Move up to center
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 16.0f));
 		// ad_pe_ent.ad_part_vel = '10 10 16';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(10.0f, 10.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (10.0f, 10.0f, 16.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1812,7 +1812,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_spawn_rand, 0.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_PIERCE) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->VR_THROW_MISSILE_SPEED_)
+	else if (E (ad_pe_ent)->ad_part_style == G->VR_THROW_MISSILE_SPEED_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_PURP;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_PURP));
@@ -1825,11 +1825,11 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 1.5;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 1.5f);
 		// ad_pe_ent.ad_part_ofs = '0 0 16';   // Move up to center
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 16.0f));
 		// ad_pe_ent.ad_part_vel = '8 8 4';   // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(8.0f, 8.0f, 4.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (8.0f, 8.0f, 4.0f));
 		// ad_pe_ent.ad_part_velbase = '0 0 12';  // Move upwards
-		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3(0.0f, 0.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3 (0.0f, 0.0f, 12.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1844,7 +1844,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PIERCE));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_LAVASHIELD) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->VR_WALLTORCH_KNOCK_SPEED_)
+	else if (E (ad_pe_ent)->ad_part_style == G->VR_WALLTORCH_KNOCK_SPEED_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREY;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREY));
@@ -1857,13 +1857,13 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 3;    // Medium life time
 		ad_pe_ent.set (&qfields::ad_part_life, 3.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 16';   // Move up to middle of shield
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 16.0f));
 		// ad_pe_ent.ad_part_velbase = '0 0 12';  // Move upwards
-		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3(0.0f, 0.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3 (0.0f, 0.0f, 12.0f));
 		// ad_pe_ent.ad_part_velrand = '4 4 8';  // Slight wobble as moving up
-		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3(4.0f, 4.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_velrand, glm::vec3 (4.0f, 4.0f, 8.0f));
 		// ad_pe_ent.ad_part_vol = '8 8 16';   // Tall volume
-		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3(8.0f, 8.0f, 16.0f));
+		ad_pe_ent.set (&qfields::ad_part_vol, glm::vec3 (8.0f, 8.0f, 16.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_VOL; // Volume
 		ad_pe_ent.set (&qfields::ad_part_veltype, 0.0f);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1878,7 +1878,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_LAVASHIELD));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_AIRTANK) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_DEF_JUMPHEIGHT)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_DEF_JUMPHEIGHT)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_BLUE;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_BLUE));
@@ -1891,11 +1891,11 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2.75;   // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.75f);
 		// ad_pe_ent.ad_part_ofs = '0 0 20';   // Move up to mouth piece
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 20.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 20.0f));
 		// ad_pe_ent.ad_part_vel = '8 8 3';   // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(8.0f, 8.0f, 3.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (8.0f, 8.0f, 3.0f));
 		// ad_pe_ent.ad_part_velbase = '0 0 12';  // Move upwards
-		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3(0.0f, 0.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3 (0.0f, 0.0f, 12.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1912,7 +1912,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_wait, 0.5f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_BLASTBELT) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BLASTBELT)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BLASTBELT)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREY;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREY));
@@ -1925,9 +1925,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2.5;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.5f);
 		// ad_pe_ent.ad_part_ofs = '0 0 8';   // Move up to center of Belt
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 8.0f));
 		// ad_pe_ent.ad_part_vel = '12 12 12';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(12.0f, 12.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (12.0f, 12.0f, 12.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1944,7 +1944,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_wait, 1.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_BLASTBELT2) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BLASTBELT2)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BLASTBELT2)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREY;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREY));
@@ -1957,9 +1957,9 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2.5;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.5f);
 		// ad_pe_ent.ad_part_ofs = '0 0 8';   // Move up to center of Belt
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 8.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 8.0f));
 		// ad_pe_ent.ad_part_vel = '12 12 12';  // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(12.0f, 12.0f, 12.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (12.0f, 12.0f, 12.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -1976,7 +1976,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_wait, 1.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_JUMPBOOTS) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_JUMPBOOTS)
+	else if (E (ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_JUMPBOOTS)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_YELLOW;
 		ad_pe_ent.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_YELLOW));
@@ -1989,11 +1989,11 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
 		ad_pe_ent.set (&qfields::ad_part_life, 2.0f);
 		// ad_pe_ent.ad_part_ofs = '0 0 6';   // Move up to the top of the boots
-		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 6.0f));
+		ad_pe_ent.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 6.0f));
 		// ad_pe_ent.ad_part_vel = '8 8 3';   // Speed of particles outwards
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(8.0f, 8.0f, 3.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (8.0f, 8.0f, 3.0f));
 		// ad_pe_ent.ad_part_velbase = '0 0 -12'; // Move downwards
-		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3(0.0f, 0.0f, -12.0f));
+		ad_pe_ent.set (&qfields::ad_part_velbase, glm::vec3 (0.0f, 0.0f, -12.0f));
 		// ad_pe_ent.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER; // Explosion
 		ad_pe_ent.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// ad_pe_ent.ad_wakeup_dist = 768;   // Mid range distance
@@ -2008,21 +2008,21 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_JBOOTS));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_WEATHER) {
 	}
-	else if (E(ad_pe_ent)->ad_part_style == G->AID_LAVA_NAILS_)
+	else if (E (ad_pe_ent)->ad_part_style == G->AID_LAVA_NAILS_)
 	{
 		// ad_pe_ent.ad_part_limit = ad_pe_ent.ad_pemit_source.count;
-		ad_pe_ent.set (&qfields::ad_part_limit, E(E(ad_pe_ent)->ad_pemit_source)->count);
+		ad_pe_ent.set (&qfields::ad_part_limit, E (E (ad_pe_ent)->ad_pemit_source)->count);
 		// ad_pe_ent.ad_part_vel = '0 0 0';
-		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 0.0f));
+		ad_pe_ent.set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// ad_pe_ent.ad_part_vel_z = ad_pe_ent.ad_pemit_source.speed;
-		QSETF(ad_pe_ent, fld::ad_part_vel_z, 463962, E(E(ad_pe_ent)->ad_pemit_source)->speed);
+		QSETF (ad_pe_ent, fld::ad_part_vel_z, 463962, E (E (ad_pe_ent)->ad_pemit_source)->speed);
 		// ad_pe_ent.ad_part_velrand = ad_pe_ent.ad_pemit_source.v_angle;
-		v0 = E(E(ad_pe_ent)->ad_pemit_source)->v_angle;
+		v0 = E (E (ad_pe_ent)->ad_pemit_source)->v_angle;
 		ad_pe_ent.set (&qfields::ad_part_velrand, v0);
 		// ad_pe_ent.ad_wakeup_dist = ad_pe_ent.ad_pemit_source.ad_wakeup_dist;
-		ad_pe_ent.set (&qfields::ad_wakeup_dist, E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist);
+		ad_pe_ent.set (&qfields::ad_wakeup_dist, E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_dist);
 		// ad_pe_ent.ad_wakeup_timer = ad_pe_ent.ad_pemit_source.ad_wakeup_timer;
-		ad_pe_ent.set (&qfields::ad_wakeup_timer, E(E(ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer);
+		ad_pe_ent.set (&qfields::ad_wakeup_timer, E (E (ad_pe_ent)->ad_pemit_source)->ad_wakeup_timer);
 		// ad_pe_ent.ad_spawn_base = 0.1;   // Default timer
 		ad_pe_ent.set (&qfields::ad_spawn_base, 0.100000001f);
 		// ad_pe_ent.ad_spawn_rand = 0;    // No spawn rate randomness
@@ -2033,14 +2033,14 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 	else
 	{
 		// dprint(") not valid!\n");
-		game::dprint (qstr::style_no, E(ad_pe_ent)->ad_part_style, qstr::not_valid_nl);
+		game::dprint (qstr::style_no, E (ad_pe_ent)->ad_part_style, qstr::not_valid_nl);
 		// ad_pe_ent.ad_part_style = ad_PARTICLE_STYLE_EMPTY; // empty definition
 		ad_pe_ent.set (&qfields::ad_part_style, 0.0f);
 		// ad_spawn_marker(ad_pe_ent.origin, ad_SPNMARK_YELLOW);// Visual problem
-		qc::ad_spawn_marker(E(ad_pe_ent)->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (ad_pe_ent)->origin, G->cVR_OffHand);
 		// return ad_pe_ent.ad_part_style;
 	}
-	return E(ad_pe_ent)->ad_part_style;
+	return E (ad_pe_ent)->ad_part_style;
 }
 
 // ad/ad_part_emitter.qc:1025
@@ -2049,17 +2049,17 @@ void ad_misc_particle_off (Ent self, Ent ad_pe_ent)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_off);
 	// if (ad_pe_ent.ad_classtype != ad_CT_PARTICLEEMIT) return;
-	if (E(ad_pe_ent)->ad_classtype != G->ad_CT_PARTICLEEMIT)
+	if (E (ad_pe_ent)->ad_classtype != G->ad_CT_PARTICLEEMIT)
 	{
 		return;
 	}
 	// if (ad_pe_ent.state == ad_STATE_OFF) return;
-	if (E(ad_pe_ent)->state == G->VR_ATT_DAGGER_)
+	if (E (ad_pe_ent)->state == G->VR_ATT_DAGGER_)
 	{
 		return;
 	}
 	// if (ad_pe_ent.state == ad_STATE_SETUP) {
-	if (E(ad_pe_ent)->state == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (E (ad_pe_ent)->state == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		// ad_pe_ent.spawnflags = ad_PARTICLE_START_OFF;
 		ad_pe_ent.set (&qfields::spawnflags, G->TRUE_);
@@ -2071,12 +2071,26 @@ void ad_misc_particle_off (Ent self, Ent ad_pe_ent)
 	// ad_pe_ent.ad_estate = ad_ESTATE_OFF;
 	ad_pe_ent.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_FCIRCLE) {
-	if (E(ad_pe_ent)->ad_part_style == G->VR_MELEE_JUMP_)
+	if (E (ad_pe_ent)->ad_part_style == G->VR_MELEE_JUMP_)
 	{
 		// ad_particle_ring(ad_pe_ent.origin, '0 0 4', '4 4 16', ad_pe_ent.ad_part_vol_x+8, ad_pe_ent.ad_part_limit, ad_pe_ent.ad_part_life, 4 );
-		qc::ad_particle_ring(self, E(ad_pe_ent)->origin, glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(4.0f, 4.0f, 16.0f), E(ad_pe_ent)->ad_part_vol.x + 8.0f, E(ad_pe_ent)->ad_part_limit, E(ad_pe_ent)->ad_part_life, 4.0f);
+		qc::ad_particle_ring (self,
+		                      E (ad_pe_ent)->origin,
+		                      glm::vec3 (0.0f, 0.0f, 4.0f),
+		                      glm::vec3 (4.0f, 4.0f, 16.0f),
+		                      E (ad_pe_ent)->ad_part_vol.x + 8.0f,
+		                      E (ad_pe_ent)->ad_part_limit,
+		                      E (ad_pe_ent)->ad_part_life,
+		                      4.0f);
 		// ad_particle_ring(ad_pe_ent.origin, '0 0 4', '0 0 12', ad_pe_ent.ad_part_vol_x-4, ad_pe_ent.ad_part_limit, ad_pe_ent.ad_part_life, 1 );
-		qc::ad_particle_ring(self, E(ad_pe_ent)->origin, glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(0.0f, 0.0f, 12.0f), E(ad_pe_ent)->ad_part_vol.x + -4.0f, E(ad_pe_ent)->ad_part_limit, E(ad_pe_ent)->ad_part_life, 1.0f);
+		qc::ad_particle_ring (self,
+		                      E (ad_pe_ent)->origin,
+		                      glm::vec3 (0.0f, 0.0f, 4.0f),
+		                      glm::vec3 (0.0f, 0.0f, 12.0f),
+		                      E (ad_pe_ent)->ad_part_vol.x + -4.0f,
+		                      E (ad_pe_ent)->ad_part_limit,
+		                      E (ad_pe_ent)->ad_part_life,
+		                      1.0f);
 	}
 	// };
 }
@@ -2086,11 +2100,11 @@ void ad_misc_particle_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_use);
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_query_configflag(ad_SVR_PARTICLES) != ad_SVR_PARTICLES) return;
-	F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (F(OFS_RETURN) != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F (OFS_RETURN) = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	if (F (OFS_RETURN) != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
 	{
 		return;
 	}
@@ -2123,23 +2137,23 @@ void ad_misc_particle_use (Ent self)
 		self.set (&qfields::ad_estate, G->TRUE_);
 		// if ((ad_ext_dppart || self.ad_dpp_only) && ad_query_configflag(ad_SVR_SPRPARTON) == ad_FALSE
 		t0 = G->ad_ext_dppart || self->ad_dpp_only;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			F(OFS_RETURN) = qc::ad_query_configflag(G->FL_ONGROUND_);
-			t1 = F(OFS_RETURN) == G->cVR_OffHand;
+			F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
+			t1 = F (OFS_RETURN) == G->cVR_OffHand;
 		}
 		t0 = t0 && t1;
 		// && world.ad_sprite_particles == ad_FALSE) {
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t1 = E(G->world)->ad_sprite_particles == G->cVR_OffHand;
+			t1 = E (G->world)->ad_sprite_particles == G->cVR_OffHand;
 		}
 		if (t0 && t1)
 		{
 			// if (self.ad_part_style == ad_PARTICLE_STYLE_FCIRCLE) ad_emitdpp_fcircle();
 			if (self->ad_part_style == G->VR_MELEE_JUMP_)
 			{
-				qc::ad_emitdpp_fcircle(self);
+				qc::ad_emitdpp_fcircle (self);
 				// else if (self.ad_part_style == ad_PARTICLE_STYLE_WEATHER) {
 				return;
 			}
@@ -2151,11 +2165,11 @@ void ad_misc_particle_use (Ent self)
 					return;
 				}
 				// ad_emitepp_weather();
-				qc::ad_emitepp_weather(self);
+				qc::ad_emitepp_weather (self);
 				// else ad_emitdpp_particle();
 				return;
 			}
-			qc::ad_emitdpp_particle(self);
+			qc::ad_emitdpp_particle (self);
 			// else {
 			return;
 		}
@@ -2165,14 +2179,14 @@ void ad_misc_particle_use (Ent self)
 			return;
 		}
 		// else ad_emit_particle();
-		qc::ad_emit_particle(self);
+		qc::ad_emit_particle (self);
 		// };
 		return;
 	}
 	// ad_spawn_arrow(self.origin,'-90 0 0',0);
-	qc::ad_spawn_arrow(self->origin, glm::vec3(-90.0f, 0.0f, 0.0f), 0.0f);
+	qc::ad_spawn_arrow (self->origin, glm::vec3 (-90.0f, 0.0f, 0.0f), 0.0f);
 	// ad_misc_particle_off(self);
-	qc::ad_misc_particle_off(self, self);
+	qc::ad_misc_particle_off (self, self);
 	// };
 }
 
@@ -2182,17 +2196,17 @@ void ad_misc_particle_on (Ent ad_pe_ent)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_on);
 	// if (ad_pe_ent.ad_classtype != ad_CT_PARTICLEEMIT) return;
-	if (E(ad_pe_ent)->ad_classtype != G->ad_CT_PARTICLEEMIT)
+	if (E (ad_pe_ent)->ad_classtype != G->ad_CT_PARTICLEEMIT)
 	{
 		return;
 	}
 	// if (ad_pe_ent.state == ad_STATE_ON) return;
-	if (E(ad_pe_ent)->state == G->TRUE_)
+	if (E (ad_pe_ent)->state == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_pe_ent.state == ad_STATE_SETUP) {
-	if (E(ad_pe_ent)->state == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (E (ad_pe_ent)->state == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		// ad_pe_ent.spawnflags = ad_PARTICLE_START_ON;
 		ad_pe_ent.set (&qfields::spawnflags, G->VR_ATT_DAGGER_);
@@ -2214,25 +2228,25 @@ void ad_misc_particle_update (Ent ad_pe_ent, float ad_partemit_style)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_update);
 	// if (ad_pe_ent.ad_classtype != ad_CT_PARTICLEEMIT) return;
-	if (E(ad_pe_ent)->ad_classtype != G->ad_CT_PARTICLEEMIT)
+	if (E (ad_pe_ent)->ad_classtype != G->ad_CT_PARTICLEEMIT)
 	{
 		return;
 	}
 	// if (ad_pe_ent.state == ad_STATE_SETUP) return;
-	if (E(ad_pe_ent)->state == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (E (ad_pe_ent)->state == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return;
 	}
 	// if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_EMPTY) return;
-	if (E(ad_pe_ent)->ad_part_style == G->cVR_OffHand)
+	if (E (ad_pe_ent)->ad_part_style == G->cVR_OffHand)
 	{
 		return;
 	}
 	// ad_pe_ent.ad_part_style = ad_partemit_style;
 	ad_pe_ent.set (&qfields::ad_part_style, ad_partemit_style);
 	// if (ad_misc_particle_style(ad_pe_ent) == ad_FALSE)
-	F(OFS_RETURN) = qc::ad_misc_particle_style(ad_pe_ent);
-	if (F(OFS_RETURN) == G->cVR_OffHand)
+	F (OFS_RETURN) = qc::ad_misc_particle_style (ad_pe_ent);
+	if (F (OFS_RETURN) == G->cVR_OffHand)
 	{
 		// dprint("\b[MISC_PARTICLE]\b Error updating emitter!");
 		bi::dprint (qstr::error_updating_emitter);
@@ -2282,7 +2296,7 @@ void ad_misc_particle_finishsetup (Ent self)
 		// self.ad_estate = ad_ESTATE_OFF;
 		self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 		// if (self.targetname != "") self.use = ad_entity_state_use;
-		if (QI(QCPP_SNE(self->targetname, qstr::empty)))
+		if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 		{
 			self.set (&qfields::use, G->ad_entity_state_use);
 			// else self.use = ad_misc_particle_use;
@@ -2302,7 +2316,7 @@ void ad_misc_particle_finishsetup (Ent self)
 		// if (self.spawnflags & ad_PARTICLE_START_ON) ad_misc_particle_use();
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			qc::ad_misc_particle_use(self);
+			qc::ad_misc_particle_use (self);
 		}
 		// };
 	}
@@ -2315,7 +2329,7 @@ void ad_misc_particle_delay (Ent self)
 	const FnFrame frame (fnum::ad_misc_particle_delay);
 	int t0;
 	// if (self.target != "") self.ad_pemit_target = find(world, targetname, self.target);
-	if (QI(QCPP_SNE(self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, qstr::empty)))
 	{
 		self.set (&qfields::ad_pemit_target, bi::find (G->world, fld::targetname, self->target));
 	}
@@ -2325,10 +2339,10 @@ void ad_misc_particle_delay (Ent self)
 		self.set (&qfields::target, qstr::empty);
 	}
 	// if (!self.ad_start_delay) self.ad_start_delay = 1 + (random()*2);
-	if (!QI(self->ad_start_delay))
+	if (!QI (self->ad_start_delay))
 	{
-		t0 = QI(qbi::random() * 2.0f);
-		self.set (&qfields::ad_start_delay, 1.0f + QF(t0));
+		t0 = QI (qbi::random () * 2.0f);
+		self.set (&qfields::ad_start_delay, 1.0f + QF (t0));
 	}
 	// self.nextthink = time + self.ad_start_delay;
 	self.set (&qfields::nextthink, G->time + self->ad_start_delay);
@@ -2345,17 +2359,17 @@ void ad_misc_particletemplate (Ent self)
 	// self.ad_classtype = ad_CT_PARTICLETEMP;
 	self.set (&qfields::ad_classtype, G->VR_BAT_MIN_SPEED_);
 	// if (self.ad_spr_name1 != "") precache_model(self.ad_spr_name1);
-	if (QI(QCPP_SNE(self->ad_spr_name1, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_spr_name1, qstr::empty)))
 	{
 		bi::precache_model (self->ad_spr_name1);
 	}
 	// if (self.ad_spr_name2 != "") precache_model(self.ad_spr_name2);
-	if (QI(QCPP_SNE(self->ad_spr_name2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_spr_name2, qstr::empty)))
 	{
 		bi::precache_model (self->ad_spr_name2);
 	}
 	// if (self.ad_spr_name3 != "") precache_model(self.ad_spr_name3);
-	if (QI(QCPP_SNE(self->ad_spr_name3, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_spr_name3, qstr::empty)))
 	{
 		bi::precache_model (self->ad_spr_name3);
 	}
@@ -2375,9 +2389,10 @@ void ad_misc_particle_copytemplate (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!ad_fdest) break;
+		if (!ad_fdest)
+			break;
 		// if (ad_fdest.ad_classtype == ad_CT_PARTICLETEMP) {
-		if (E(ad_fdest)->ad_classtype == G->VR_BAT_MIN_SPEED_)
+		if (E (ad_fdest)->ad_classtype == G->VR_BAT_MIN_SPEED_)
 		{
 			// self.owner = ad_fdest;
 			self.set (&qfields::owner, Ent (ad_fdest));
@@ -2395,16 +2410,16 @@ void ad_misc_particle_copytemplate (Ent self)
 		// dprint("\b[MISC_PARTICLE]\b Missing target template!\n");
 		bi::dprint (qstr::missing_target_template_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
 		// return;
 		return;
 	}
 	// self.ad_part_style = ad_PARTICLE_STYLE_CUSTOM;
 	self.set (&qfields::ad_part_style, G->TRUE_);
 	// if (self.owner.ad_spr_name1) self.ad_spr_name1 = self.owner.ad_spr_name1;
-	if (E(self->owner)->ad_spr_name1.id ())
+	if (E (self->owner)->ad_spr_name1.id ())
 	{
-		self.set (&qfields::ad_spr_name1, E(self->owner)->ad_spr_name1);
+		self.set (&qfields::ad_spr_name1, E (self->owner)->ad_spr_name1);
 		// else self.ad_spr_name1 = ad_PART_DOTMED_BLUE;
 	}
 	else
@@ -2412,9 +2427,9 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_BLUE));
 		// if (self.owner.ad_spr_name2) self.ad_spr_name2 = self.owner.ad_spr_name2;
 	}
-	if (E(self->owner)->ad_spr_name2.id ())
+	if (E (self->owner)->ad_spr_name2.id ())
 	{
-		self.set (&qfields::ad_spr_name2, E(self->owner)->ad_spr_name2);
+		self.set (&qfields::ad_spr_name2, E (self->owner)->ad_spr_name2);
 		// else self.ad_spr_name2 = ad_PART_DOTSML_WHITE;
 	}
 	else
@@ -2422,9 +2437,9 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_WHITE));
 		// if (self.owner.ad_spr_name3) self.ad_spr_name3 = self.owner.ad_spr_name3;
 	}
-	if (E(self->owner)->ad_spr_name3.id ())
+	if (E (self->owner)->ad_spr_name3.id ())
 	{
-		self.set (&qfields::ad_spr_name3, E(self->owner)->ad_spr_name3);
+		self.set (&qfields::ad_spr_name3, E (self->owner)->ad_spr_name3);
 		// else self.ad_spr_name3 = ad_PART_DOTSML_BLUE;
 	}
 	else
@@ -2432,9 +2447,9 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_BLUE));
 		// if (self.owner.ad_part_movetype) self.ad_part_movetype = self.owner.ad_part_movetype;
 	}
-	if (E(self->owner)->ad_part_movetype != 0.0f)
+	if (E (self->owner)->ad_part_movetype != 0.0f)
 	{
-		self.set (&qfields::ad_part_movetype, E(self->owner)->ad_part_movetype);
+		self.set (&qfields::ad_part_movetype, E (self->owner)->ad_part_movetype);
 		// else self.ad_part_movetype = ad_MOVETYPE_NOCLIP;
 	}
 	else
@@ -2442,9 +2457,9 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_part_movetype, G->FL_CLIENT_);
 		// if (self.owner.ad_part_limit) self.ad_part_limit = self.owner.ad_part_limit;
 	}
-	if (E(self->owner)->ad_part_limit != 0.0f)
+	if (E (self->owner)->ad_part_limit != 0.0f)
 	{
-		self.set (&qfields::ad_part_limit, E(self->owner)->ad_part_limit);
+		self.set (&qfields::ad_part_limit, E (self->owner)->ad_part_limit);
 		// else self.ad_part_limit = 25;
 	}
 	else
@@ -2452,9 +2467,9 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_part_limit, 25.0f);
 		// if (self.owner.ad_part_life) self.ad_part_life = self.owner.ad_part_life;
 	}
-	if (E(self->owner)->ad_part_life != 0.0f)
+	if (E (self->owner)->ad_part_life != 0.0f)
 	{
-		self.set (&qfields::ad_part_life, E(self->owner)->ad_part_life);
+		self.set (&qfields::ad_part_life, E (self->owner)->ad_part_life);
 		// else self.ad_part_life = 1;
 	}
 	else
@@ -2462,20 +2477,20 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_part_life, 1.0f);
 		// if (self.owner.ad_part_ofs) self.ad_part_ofs = self.owner.ad_part_ofs;
 	}
-	if (!qvnot(E(self->owner)->ad_part_ofs))
+	if (!qvnot (E (self->owner)->ad_part_ofs))
 	{
-		v0 = E(self->owner)->ad_part_ofs;
+		v0 = E (self->owner)->ad_part_ofs;
 		self.set (&qfields::ad_part_ofs, v0);
 		// else self.ad_part_ofs = '0 0 0';
 	}
 	else
 	{
-		self.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// if (self.owner.ad_part_veltype) self.ad_part_veltype = self.owner.ad_part_veltype;
 	}
-	if (E(self->owner)->ad_part_veltype != 0.0f)
+	if (E (self->owner)->ad_part_veltype != 0.0f)
 	{
-		self.set (&qfields::ad_part_veltype, E(self->owner)->ad_part_veltype);
+		self.set (&qfields::ad_part_veltype, E (self->owner)->ad_part_veltype);
 		// else self.ad_part_veltype = ad_PARTICLE_ORIGIN_CENTER;
 	}
 	else
@@ -2483,38 +2498,38 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_part_veltype, G->AID_LAVA_NAILS_);
 		// if (self.owner.ad_part_vel) self.ad_part_vel = self.owner.ad_part_vel;
 	}
-	if (!qvnot(E(self->owner)->ad_part_vel))
+	if (!qvnot (E (self->owner)->ad_part_vel))
 	{
-		v0 = E(self->owner)->ad_part_vel;
+		v0 = E (self->owner)->ad_part_vel;
 		self.set (&qfields::ad_part_vel, v0);
 	}
 	// if (self.owner.ad_part_velbase) self.ad_part_velbase = self.owner.ad_part_velbase;
-	if (!qvnot(E(self->owner)->ad_part_velbase))
+	if (!qvnot (E (self->owner)->ad_part_velbase))
 	{
-		v0 = E(self->owner)->ad_part_velbase;
+		v0 = E (self->owner)->ad_part_velbase;
 		self.set (&qfields::ad_part_velbase, v0);
 	}
 	// if (self.owner.ad_part_velrand) self.ad_part_velrand = self.owner.ad_part_velrand;
-	if (!qvnot(E(self->owner)->ad_part_velrand))
+	if (!qvnot (E (self->owner)->ad_part_velrand))
 	{
-		v0 = E(self->owner)->ad_part_velrand;
+		v0 = E (self->owner)->ad_part_velrand;
 		self.set (&qfields::ad_part_velrand, v0);
 	}
 	// if (self.owner.ad_part_velrot) self.ad_part_velrot = self.owner.ad_part_velrot;
-	if (E(self->owner)->ad_part_velrot != 0.0f)
+	if (E (self->owner)->ad_part_velrot != 0.0f)
 	{
-		self.set (&qfields::ad_part_velrot, E(self->owner)->ad_part_velrot);
+		self.set (&qfields::ad_part_velrot, E (self->owner)->ad_part_velrot);
 	}
 	// if (self.owner.ad_part_vol) self.ad_part_vol = self.owner.ad_part_vol;
-	if (!qvnot(E(self->owner)->ad_part_vol))
+	if (!qvnot (E (self->owner)->ad_part_vol))
 	{
-		v0 = E(self->owner)->ad_part_vol;
+		v0 = E (self->owner)->ad_part_vol;
 		self.set (&qfields::ad_part_vol, v0);
 	}
 	// if (self.owner.ad_wakeup_dist) self.ad_wakeup_dist = self.owner.ad_wakeup_dist;
-	if (E(self->owner)->ad_wakeup_dist != 0.0f)
+	if (E (self->owner)->ad_wakeup_dist != 0.0f)
 	{
-		self.set (&qfields::ad_wakeup_dist, E(self->owner)->ad_wakeup_dist);
+		self.set (&qfields::ad_wakeup_dist, E (self->owner)->ad_wakeup_dist);
 		// else self.ad_wakeup_dist = 1024;
 	}
 	else
@@ -2522,9 +2537,9 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_wakeup_dist, 1024.0f);
 		// if (self.owner.ad_wakeup_timer) self.ad_wakeup_timer = self.owner.ad_wakeup_timer;
 	}
-	if (E(self->owner)->ad_wakeup_timer != 0.0f)
+	if (E (self->owner)->ad_wakeup_timer != 0.0f)
 	{
-		self.set (&qfields::ad_wakeup_timer, E(self->owner)->ad_wakeup_timer);
+		self.set (&qfields::ad_wakeup_timer, E (self->owner)->ad_wakeup_timer);
 		// else self.ad_wakeup_timer = 1;
 	}
 	else
@@ -2537,9 +2552,9 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_wakeup_timer, G->ad_FADEMODEL_TIME);
 	}
 	// if (self.owner.ad_spawn_base) self.ad_spawn_base = self.owner.ad_spawn_base;
-	if (E(self->owner)->ad_spawn_base != 0.0f)
+	if (E (self->owner)->ad_spawn_base != 0.0f)
 	{
-		self.set (&qfields::ad_spawn_base, E(self->owner)->ad_spawn_base);
+		self.set (&qfields::ad_spawn_base, E (self->owner)->ad_spawn_base);
 		// else self.ad_spawn_base = 0.1;
 	}
 	else
@@ -2552,9 +2567,9 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_spawn_base, G->ad_FADEMODEL_TIME);
 	}
 	// if (self.owner.ad_spawn_rand) self.ad_spawn_rand = self.owner.ad_spawn_rand;
-	if (E(self->owner)->ad_spawn_rand != 0.0f)
+	if (E (self->owner)->ad_spawn_rand != 0.0f)
 	{
-		self.set (&qfields::ad_spawn_rand, E(self->owner)->ad_spawn_rand);
+		self.set (&qfields::ad_spawn_rand, E (self->owner)->ad_spawn_rand);
 		// else self.ad_spawn_rand = 0;
 	}
 	else
@@ -2562,9 +2577,9 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_spawn_rand, 0.0f);
 		// if (self.owner.ad_dpp_name) self.ad_dpp_name = self.owner.ad_dpp_name;
 	}
-	if (E(self->owner)->ad_dpp_name.id ())
+	if (E (self->owner)->ad_dpp_name.id ())
 	{
-		self.set (&qfields::ad_dpp_name, E(self->owner)->ad_dpp_name);
+		self.set (&qfields::ad_dpp_name, E (self->owner)->ad_dpp_name);
 		// else self.ad_dpp_name = "";
 	}
 	else
@@ -2572,9 +2587,9 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_dpp_name, qstr::empty);
 		// if (self.owner.ad_dpp_wait) self.ad_dpp_wait = self.owner.ad_dpp_wait;
 	}
-	if (E(self->owner)->ad_dpp_wait != 0.0f)
+	if (E (self->owner)->ad_dpp_wait != 0.0f)
 	{
-		self.set (&qfields::ad_dpp_wait, E(self->owner)->ad_dpp_wait);
+		self.set (&qfields::ad_dpp_wait, E (self->owner)->ad_dpp_wait);
 		// else self.ad_dpp_wait = 0.1;
 	}
 	else
@@ -2587,9 +2602,9 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_dpp_wait, G->ad_FADEMODEL_TIME);
 	}
 	// if (self.owner.ad_dpp_rnd) self.ad_dpp_rnd = self.owner.ad_dpp_rnd;
-	if (E(self->owner)->ad_dpp_rnd != 0.0f)
+	if (E (self->owner)->ad_dpp_rnd != 0.0f)
 	{
-		self.set (&qfields::ad_dpp_rnd, E(self->owner)->ad_dpp_rnd);
+		self.set (&qfields::ad_dpp_rnd, E (self->owner)->ad_dpp_rnd);
 		// else self.ad_dpp_rnd = 0;
 	}
 	else
@@ -2597,18 +2612,18 @@ void ad_misc_particle_copytemplate (Ent self)
 		self.set (&qfields::ad_dpp_rnd, 0.0f);
 		// if (self.owner.ad_dpp_vel) self.ad_dpp_vel = self.owner.ad_dpp_vel;
 	}
-	if (!qvnot(E(self->owner)->ad_dpp_vel))
+	if (!qvnot (E (self->owner)->ad_dpp_vel))
 	{
-		v0 = E(self->owner)->ad_dpp_vel;
+		v0 = E (self->owner)->ad_dpp_vel;
 		self.set (&qfields::ad_dpp_vel, v0);
 		// else self.ad_dpp_vel = '0 0 0';
 	}
 	else
 	{
-		self.set (&qfields::ad_dpp_vel, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::ad_dpp_vel, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// ad_misc_particle_delay();
 	}
-	qc::ad_misc_particle_delay(self);
+	qc::ad_misc_particle_delay (self);
 	// };
 }
 
@@ -2618,11 +2633,11 @@ void ad_misc_particle_setup (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_setup);
 	// if (ad_misc_particle_style(self) != ad_PARTICLE_STYLE_EMPTY)
-	F(OFS_RETURN) = qc::ad_misc_particle_style(self);
-	if (F(OFS_RETURN) != G->cVR_OffHand)
+	F (OFS_RETURN) = qc::ad_misc_particle_style (self);
+	if (F (OFS_RETURN) != G->cVR_OffHand)
 	{
 		// ad_misc_particle_delay();
-		qc::ad_misc_particle_delay(self);
+		qc::ad_misc_particle_delay (self);
 	}
 	// };
 }
@@ -2647,43 +2662,43 @@ Ent ad_spawn_pemitter (Ent ad_pe_source, Ent ad_pe_target, float ad_pe_style, fl
 		Ent (ad_new_pe).set (&qfields::ad_pemit_target, ad_pe_target);
 	}
 	// ad_gen_unique_no(ad_pe_source);
-	qc::ad_gen_unique_no(ad_pe_source);
+	qc::ad_gen_unique_no (ad_pe_source);
 	// ad_new_pe.ad_entno_unique = ad_pe_source.ad_entno_unique;
-	Ent (ad_new_pe).set (&qfields::ad_entno_unique, E(ad_pe_source)->ad_entno_unique);
+	Ent (ad_new_pe).set (&qfields::ad_entno_unique, E (ad_pe_source)->ad_entno_unique);
 	// if (ad_pe_source.ad_bsporigin) ad_new_pe.origin = ad_bmodel_origin(ad_pe_source);
-	if (E(ad_pe_source)->ad_bsporigin != 0.0f)
+	if (E (ad_pe_source)->ad_bsporigin != 0.0f)
 	{
-		Ent (ad_new_pe).set (&qfields::origin, qc::ad_bmodel_origin(ad_pe_source));
+		Ent (ad_new_pe).set (&qfields::origin, qc::ad_bmodel_origin (ad_pe_source));
 		// else ad_new_pe.origin = ad_pe_source.origin;
 	}
 	else
 	{
-		Ent (ad_new_pe).set (&qfields::origin, E(ad_pe_source)->origin);
+		Ent (ad_new_pe).set (&qfields::origin, E (ad_pe_source)->origin);
 		// if (ad_pe_source.ad_part_static == ad_TRUE) {
 	}
-	if (E(ad_pe_source)->ad_part_static == G->TRUE_)
+	if (E (ad_pe_source)->ad_part_static == G->TRUE_)
 	{
 		// ad_new_pe.ad_part_static = ad_pe_source.ad_part_static;
-		Ent (ad_new_pe).set (&qfields::ad_part_static, E(ad_pe_source)->ad_part_static);
+		Ent (ad_new_pe).set (&qfields::ad_part_static, E (ad_pe_source)->ad_part_static);
 		// ad_new_pe.ad_pemit_source = ad_new_pe;
 		Ent (ad_new_pe).set (&qfields::ad_pemit_source, Ent (ad_new_pe));
 		// ad_new_pe.ad_pemit_target = world;
 		Ent (ad_new_pe).set (&qfields::ad_pemit_target, G->world);
 	}
 	// setorigin(ad_new_pe, ad_new_pe.origin);
-	bi::setorigin (Ent (ad_new_pe), E(ad_new_pe)->origin);
+	bi::setorigin (Ent (ad_new_pe), E (ad_new_pe)->origin);
 	// ad_new_pe.ad_part_style = ad_pe_style;  // must use global defs
 	Ent (ad_new_pe).set (&qfields::ad_part_style, ad_pe_style);
 	// ad_new_pe.spawnflags = ad_pe_spawnf;  // spawnflags are parameters
 	Ent (ad_new_pe).set (&qfields::spawnflags, ad_pe_spawnf);
 	// ad_new_pe.angles = ad_pe_source.angles; // Copy over any angle params
-	Ent (ad_new_pe).set (&qfields::angles, E(ad_pe_source)->angles);
+	Ent (ad_new_pe).set (&qfields::angles, E (ad_pe_source)->angles);
 	// ad_new_pe.think = ad_misc_particle_setup;
 	Ent (ad_new_pe).set (&qfields::think, G->ad_misc_particle_setup);
 	// ad_new_pe.nextthink = time + 0.1 + random();
-	t0 = QI(G->time + 0.100000001f);
-	t0 = QI(QF(t0) + qbi::random());
-	Ent (ad_new_pe).set (&qfields::nextthink, QF(t0));
+	t0 = QI (G->time + 0.100000001f);
+	t0 = QI (QF (t0) + qbi::random ());
+	Ent (ad_new_pe).set (&qfields::nextthink, QF (t0));
 	// return ad_new_pe;
 	return Ent (ad_new_pe);
 }
@@ -2709,20 +2724,20 @@ void ad_misc_particle (Ent self)
 	// self.ad_pemit_source = self;
 	self.set (&qfields::ad_pemit_source, self);
 	// ad_gen_unique_no(self);
-	qc::ad_gen_unique_no(self);
+	qc::ad_gen_unique_no (self);
 	// self.state = ad_STATE_SETUP;
 	self.set (&qfields::state, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// if (self.targetname != "") self.use = ad_misc_particle_use;
-	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_misc_particle_use);
 	}
 	// if (self.ad_target2 != "") {
-	if (QI(QCPP_SNE(self->ad_target2, qstr::empty)))
+	if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
 	{
 		// self.nextthink = time + 0.1 + random();
 		t0 = G->time + 0.100000001f;
-		t0 = t0 + qbi::random();
+		t0 = t0 + qbi::random ();
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_misc_particle_copytemplate;
 		self.set (&qfields::think, G->ad_misc_particle_copytemplate);
@@ -2730,140 +2745,140 @@ void ad_misc_particle (Ent self)
 		return;
 	}
 	// if (self.message == "ARMOR1") { self.ad_part_style = ad_PARTICLE_STYLE_ARMOR; self.items = ad_IT_ARMOR1; }
-	if (QCPP_SEQ(self->message, qstr::armor1))
+	if (QCPP_SEQ (self->message, qstr::armor1))
 	{
 		self.set (&qfields::ad_part_style, G->BOT_PARRY_NEAR_);
 		self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 		// else if (self.message == "ARMOR2") { self.ad_part_style = ad_PARTICLE_STYLE_ARMOR; self.items = ad_IT_ARMOR2; }
 	}
-	else if (QCPP_SEQ(self->message, qstr::armor2))
+	else if (QCPP_SEQ (self->message, qstr::armor2))
 	{
 		self.set (&qfields::ad_part_style, G->BOT_PARRY_NEAR_);
 		self.set (&qfields::items, G->QVR_VRBITS0_HANDSTRACKED_);
 		// else if (self.message == "ARMOR3") { self.ad_part_style = ad_PARTICLE_STYLE_ARMOR; self.items = ad_IT_ARMOR3; }
 	}
-	else if (QCPP_SEQ(self->message, qstr::armor3))
+	else if (QCPP_SEQ (self->message, qstr::armor3))
 	{
 		self.set (&qfields::ad_part_style, G->BOT_PARRY_NEAR_);
 		self.set (&qfields::items, G->FL_FORCEGRABBABLE_);
 		// else if (self.message == "BOOK") self.ad_part_style = ad_PARTICLE_STYLE_BOOK;
 	}
-	else if (QCPP_SEQ(self->message, qstr::book))
+	else if (QCPP_SEQ (self->message, qstr::book))
 	{
 		self.set (&qfields::ad_part_style, G->MG3_BASE_HEALTH_);
 		// else if (self.message == "ELECTRIC") self.ad_part_style = ad_PARTICLE_STYLE_ELECTRIC;
 	}
-	else if (QCPP_SEQ(self->message, qstr::electric))
+	else if (QCPP_SEQ (self->message, qstr::electric))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_ELECTRIC);
 		// else if (self.message == "FCIRCLE") self.ad_part_style = ad_PARTICLE_STYLE_FCIRCLE;
 	}
-	else if (QCPP_SEQ(self->message, qstr::fcircle))
+	else if (QCPP_SEQ (self->message, qstr::fcircle))
 	{
 		self.set (&qfields::ad_part_style, G->VR_MELEE_JUMP_);
 		// else if (self.message == "FLAMES") self.ad_part_style = ad_PARTICLE_STYLE_FLAMES;
 	}
-	else if (QCPP_SEQ(self->message, qstr::flames))
+	else if (QCPP_SEQ (self->message, qstr::flames))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_FLAMES);
 		// else if (self.message == "FLAMEL") self.ad_part_style = ad_PARTICLE_STYLE_FLAMEL;
 	}
-	else if (QCPP_SEQ(self->message, qstr::flamel))
+	else if (QCPP_SEQ (self->message, qstr::flamel))
 	{
 		self.set (&qfields::ad_part_style, G->VR_PROP_BREAK_HEALTH_);
 		// else if (self.message == "KEYGOLD") self.ad_part_style = ad_PARTICLE_STYLE_KEYGOLD;
 	}
-	else if (QCPP_SEQ(self->message, qstr::keygold))
+	else if (QCPP_SEQ (self->message, qstr::keygold))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_KEYGOLD);
 		// else if (self.message == "KEYSILVER") self.ad_part_style = ad_PARTICLE_STYLE_KEYSILVER;
 	}
-	else if (QCPP_SEQ(self->message, qstr::keysilver))
+	else if (QCPP_SEQ (self->message, qstr::keysilver))
 	{
 		self.set (&qfields::ad_part_style, G->TOOCLOSE_CHARMER_DISTANCE_);
 		// else if (self.message == "KEYRED") self.ad_part_style = ad_PARTICLE_STYLE_KEYRED;
 	}
-	else if (QCPP_SEQ(self->message, qstr::keyred))
+	else if (QCPP_SEQ (self->message, qstr::keyred))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_KEYRED);
 		// else if (self.message == "KEYGREEN") self.ad_part_style = ad_PARTICLE_STYLE_KEYGREEN;
 	}
-	else if (QCPP_SEQ(self->message, qstr::keygreen))
+	else if (QCPP_SEQ (self->message, qstr::keygreen))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_KEYGREEN);
 		// else if (self.message == "KEYPURPLE") self.ad_part_style = ad_PARTICLE_STYLE_KEYPURPLE;
 	}
-	else if (QCPP_SEQ(self->message, qstr::keypurple))
+	else if (QCPP_SEQ (self->message, qstr::keypurple))
 	{
 		self.set (&qfields::ad_part_style, G->VR_HANDGUARD_MAIN_);
 		// else if (self.message == "KEYWHITE") self.ad_part_style = ad_PARTICLE_STYLE_KEYWHITE;
 	}
-	else if (QCPP_SEQ(self->message, qstr::keywhite))
+	else if (QCPP_SEQ (self->message, qstr::keywhite))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_KEYWHITE);
 		// else if (self.message == "MEGAH") self.ad_part_style = ad_PARTICLE_STYLE_MEGAH;
 	}
-	else if (QCPP_SEQ(self->message, qstr::megah))
+	else if (QCPP_SEQ (self->message, qstr::megah))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_MEGAH);
 		// else if (self.message == "PENT") self.ad_part_style = ad_PARTICLE_STYLE_PENT;
 	}
-	else if (QCPP_SEQ(self->message, qstr::pent))
+	else if (QCPP_SEQ (self->message, qstr::pent))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_PENT);
 		// else if (self.message == "PORTAL") self.ad_part_style = ad_PARTICLE_STYLE_PORTAL;
 	}
-	else if (QCPP_SEQ(self->message, qstr::portal))
+	else if (QCPP_SEQ (self->message, qstr::portal))
 	{
 		self.set (&qfields::ad_part_style, G->MOVETYPE_BOUNCE_);
 		// else if (self.message == "JUMPPAD") self.ad_part_style = ad_PARTICLE_STYLE_JUMPPAD;
 	}
-	else if (QCPP_SEQ(self->message, qstr::jumppad))
+	else if (QCPP_SEQ (self->message, qstr::jumppad))
 	{
 		self.set (&qfields::ad_part_style, G->VR_GRAB_AMMO_POUCH_);
 		// else if (self.message == "QUAD") self.ad_part_style = ad_PARTICLE_STYLE_QUAD;
 	}
-	else if (QCPP_SEQ(self->message, qstr::quad))
+	else if (QCPP_SEQ (self->message, qstr::quad))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_QUAD);
 		// else if (self.message == "SIGIL") self.ad_part_style = ad_PARTICLE_STYLE_SIGIL;
 	}
-	else if (QCPP_SEQ(self->message, qstr::sigil))
+	else if (QCPP_SEQ (self->message, qstr::sigil))
 	{
 		self.set (&qfields::ad_part_style, G->VR_SA_BEHIND_);
 		// else if (self.message == "ALTAR") self.ad_part_style = ad_PARTICLE_STYLE_ALTAR;
 	}
-	else if (QCPP_SEQ(self->message, qstr::altar))
+	else if (QCPP_SEQ (self->message, qstr::altar))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_ALTAR);
 		// else if (self.message == "SKILL") self.ad_part_style = ad_PARTICLE_STYLE_SKILL;
 	}
-	else if (QCPP_SEQ(self->message, qstr::skill))
+	else if (QCPP_SEQ (self->message, qstr::skill))
 	{
 		self.set (&qfields::ad_part_style, G->MIN_CHARMER_DISTANCE_);
 		// else if (self.message == "BSKILL") self.ad_part_style = ad_PARTICLE_STYLE_BSKILL;
 	}
-	else if (QCPP_SEQ(self->message, qstr::bskill))
+	else if (QCPP_SEQ (self->message, qstr::bskill))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_BSKILL);
 		// else if (self.message == "GSKILL") self.ad_part_style = ad_PARTICLE_STYLE_GSKILL;
 	}
-	else if (QCPP_SEQ(self->message, qstr::gskill))
+	else if (QCPP_SEQ (self->message, qstr::gskill))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_GSKILL);
 		// else if (self.message == "PSKILL") self.ad_part_style = ad_PARTICLE_STYLE_PSKILL;
 	}
-	else if (QCPP_SEQ(self->message, qstr::pskill))
+	else if (QCPP_SEQ (self->message, qstr::pskill))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_PSKILL);
 		// else if (self.message == "SRING") self.ad_part_style = ad_PARTICLE_STYLE_SRING;
 	}
-	else if (QCPP_SEQ(self->message, qstr::sring))
+	else if (QCPP_SEQ (self->message, qstr::sring))
 	{
 		self.set (&qfields::ad_part_style, G->ad_PARTICLE_STYLE_SRING);
 		// else if (self.message == "SUIT") self.ad_part_style = ad_PARTICLE_STYLE_SUIT;
 	}
-	else if (QCPP_SEQ(self->message, qstr::suit))
+	else if (QCPP_SEQ (self->message, qstr::suit))
 	{
 		self.set (&qfields::ad_part_style, G->MAX_CHARMER_DISTANCE_);
 		// else {
@@ -2873,13 +2888,13 @@ void ad_misc_particle (Ent self)
 	{
 		bi::dprint (qstr::missing_particle_style_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
 		// return;
 		return;
 		// self.nextthink = time + 0.1 + random();
 	}
 	t0 = G->time + 0.100000001f;
-	t0 = t0 + qbi::random();
+	t0 = t0 + qbi::random ();
 	self.set (&qfields::nextthink, t0);
 	// self.think = ad_misc_particle_setup;
 	self.set (&qfields::think, G->ad_misc_particle_setup);
@@ -2892,7 +2907,12 @@ void ad_misc_particle_burst_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_burst_use);
 	// ad_particle_explode(self.origin+self.ad_part_ofs, self.count, self.ad_part_life, self.ad_part_style, self.ad_part_movetype);
-	qc::ad_particle_explode(self, self->origin + self->ad_part_ofs, self->count, self->ad_part_life, self->ad_part_style, self->ad_part_movetype);
+	qc::ad_particle_explode (self,
+	                         self->origin + self->ad_part_ofs,
+	                         self->count,
+	                         self->ad_part_life,
+	                         self->ad_part_style,
+	                         self->ad_part_movetype);
 	// if (self.waitmin > 0) {
 	if (self->waitmin > 0.0f)
 	{
@@ -2900,7 +2920,7 @@ void ad_misc_particle_burst_use (Ent self)
 		if (self->ad_pausetime == 0.0f)
 		{
 			// if (!self.ad_waitmin2) self.ad_waitmin2 = 0.1;
-			if (!QI(self->ad_waitmin2))
+			if (!QI (self->ad_waitmin2))
 			{
 				self.set (&qfields::ad_waitmin2, 0.100000001f);
 			}
@@ -2930,52 +2950,52 @@ void ad_misc_particle_burst_setup (Ent self)
 	const FnFrame frame (fnum::ad_misc_particle_burst_setup);
 	float t0;
 	// if (!self.ad_pemit_tcount) self.count = 20;
-	if (!QI(self->ad_pemit_tcount))
+	if (!QI (self->ad_pemit_tcount))
 	{
 		self.set (&qfields::count, 20.0f);
 	}
 	// if (!self.ad_part_life) self.ad_part_life = 2;
-	if (!QI(self->ad_part_life))
+	if (!QI (self->ad_part_life))
 	{
 		self.set (&qfields::ad_part_life, 2.0f);
 	}
 	// if (ad_CheckZeroVector(self.ad_part_ofs)) self.ad_part_ofs = '0 0 0';
-	t0 = qc::ad_CheckZeroVector(self->ad_part_ofs) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_CheckZeroVector (self->ad_part_ofs) != 0.0f;
+	if (QI (t0))
 	{
-		self.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	// if (self.ad_part_style == 1) self.ad_part_style = ad_PARTICLE_BURST_YELLOW;
-	switch (qcpp_case(self->ad_part_style))
+	switch (qcpp_case (self->ad_part_style))
 	{
-	case 1:
-		self.set (&qfields::ad_part_style, G->TRUE_);
-		// else if (self.ad_part_style == 2) self.ad_part_style = ad_PARTICLE_BURST_GREEN;
-		break;
-	case 2:
-		self.set (&qfields::ad_part_style, G->VR_ATT_DAGGER_);
-		// else if (self.ad_part_style == 3) self.ad_part_style = ad_PARTICLE_BURST_RED;
-		break;
-	case 3:
-		self.set (&qfields::ad_part_style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		// else if (self.ad_part_style == 4) self.ad_part_style = ad_PARTICLE_BURST_BLUE;
-		break;
-	case 4:
-		self.set (&qfields::ad_part_style, G->FL_CLIENT_);
-		// else if (self.ad_part_style == 5) self.ad_part_style = ad_PARTICLE_BURST_PURPLE;
-		break;
-	case 5:
-		self.set (&qfields::ad_part_style, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-		// else if (self.ad_part_style == 6) self.ad_part_style = ad_PARTICLE_BURST_FIRE;
-		break;
-	case 6:
-		self.set (&qfields::ad_part_style, G->FL_MONSTER_);
-		// else self.ad_part_style = ad_PARTICLE_BURST_WHITE;
-		break;
-	default:
-		self.set (&qfields::ad_part_style, G->QVR_VRBITS0_OFFHAND_RELOADING_);
-		// if (self.ad_part_movetype == 3) self.ad_part_movetype = ad_PARTICLE_BURST_UPWARD;
-		break;
+		case 1:
+			self.set (&qfields::ad_part_style, G->TRUE_);
+			// else if (self.ad_part_style == 2) self.ad_part_style = ad_PARTICLE_BURST_GREEN;
+			break;
+		case 2:
+			self.set (&qfields::ad_part_style, G->VR_ATT_DAGGER_);
+			// else if (self.ad_part_style == 3) self.ad_part_style = ad_PARTICLE_BURST_RED;
+			break;
+		case 3:
+			self.set (&qfields::ad_part_style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			// else if (self.ad_part_style == 4) self.ad_part_style = ad_PARTICLE_BURST_BLUE;
+			break;
+		case 4:
+			self.set (&qfields::ad_part_style, G->FL_CLIENT_);
+			// else if (self.ad_part_style == 5) self.ad_part_style = ad_PARTICLE_BURST_PURPLE;
+			break;
+		case 5:
+			self.set (&qfields::ad_part_style, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+			// else if (self.ad_part_style == 6) self.ad_part_style = ad_PARTICLE_BURST_FIRE;
+			break;
+		case 6:
+			self.set (&qfields::ad_part_style, G->FL_MONSTER_);
+			// else self.ad_part_style = ad_PARTICLE_BURST_WHITE;
+			break;
+		default:
+			self.set (&qfields::ad_part_style, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+			// if (self.ad_part_movetype == 3) self.ad_part_movetype = ad_PARTICLE_BURST_UPWARD;
+			break;
 	}
 	if (self->ad_part_movetype == 3.0f)
 	{
@@ -3028,7 +3048,7 @@ void ad_misc_particle_burst (Ent self)
 	// self.health = ad_LARGE_TIMER;
 	self.set (&qfields::health, G->ad_LARGE_TIMER);
 	// ad_misc_particle_burst_setup();
-	qc::ad_misc_particle_burst_setup(self);
+	qc::ad_misc_particle_burst_setup (self);
 	// self.use = ad_misc_particle_burst_use;
 	self.set (&qfields::use, G->ad_misc_particle_burst_use);
 	// };
@@ -3058,98 +3078,98 @@ void ad_misc_weather (Ent self)
 	// self.ad_pemit_source = self;
 	self.set (&qfields::ad_pemit_source, self);
 	// ad_gen_unique_no(self);
-	qc::ad_gen_unique_no(self);
+	qc::ad_gen_unique_no (self);
 	// self.state = ad_STATE_SETUP;
 	self.set (&qfields::state, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// ad_InitTrigger();
-	qc::ad_InitTrigger(self);
+	qc::ad_InitTrigger (self);
 	// self.ad_bbmins = self.mins;
 	self.set (&qfields::ad_bbmins, self->mins);
 	// self.ad_bbmaxs = self.maxs;
 	self.set (&qfields::ad_bbmaxs, self->maxs);
 	// self.oldorigin = ad_bmodel_origin(self);
-	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(self));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin (self));
 	// ad_spawn_marker(self.oldorigin,0);
-	qc::ad_spawn_marker(self->oldorigin, 0.0f);
+	qc::ad_spawn_marker (self->oldorigin, 0.0f);
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if (!self.count)
-	if (!QI(self->count))
+	if (!QI (self->count))
 	{
 		// self.count = rint((vlen(self.ad_bbmaxs - self.ad_bbmins)*0.1));
-		self.set (&qfields::count, qbi::rint(qbi::vlen(self->ad_bbmaxs - self->ad_bbmins) * 0.100000001f));
+		self.set (&qfields::count, qbi::rint (qbi::vlen (self->ad_bbmaxs - self->ad_bbmins) * 0.100000001f));
 	}
 	// if (!self.speed) self.speed = 30;
-	if (!QI(self->speed))
+	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 30.0f);
 	}
 	// self.ad_attack_speed = time + self.speed + (random()*self.speed);
 	t0 = G->time + self->speed;
-	F(OFS_RETURN) = qbi::random();
-	t0 = t0 + (F(OFS_RETURN) * self->speed);
+	F (OFS_RETURN) = qbi::random ();
+	t0 = t0 + (F (OFS_RETURN) * self->speed);
 	self.set (&qfields::ad_attack_speed, t0);
 	// if (self.spawnflags & ad_PARTICLE_WEATHER_SNOW) {
 	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// if (ad_CheckZeroVector(self.pos1)) self.pos1 = '8 15 0'; // Mostly white
-		t0 = qc::ad_CheckZeroVector(self->pos1) != 0.0f;
-		if (QI(t0))
+		t0 = qc::ad_CheckZeroVector (self->pos1) != 0.0f;
+		if (QI (t0))
 		{
-			self.set (&qfields::pos1, glm::vec3(8.0f, 15.0f, 0.0f));
+			self.set (&qfields::pos1, glm::vec3 (8.0f, 15.0f, 0.0f));
 		}
 		// if (ad_CheckZeroVector(self.pos2)) self.pos2 = '100 100 -100';
-		t0 = qc::ad_CheckZeroVector(self->pos2) != 0.0f;
-		if (QI(t0))
+		t0 = qc::ad_CheckZeroVector (self->pos2) != 0.0f;
+		if (QI (t0))
 		{
-			self.set (&qfields::pos2, glm::vec3(100.0f, 100.0f, -100.0f));
+			self.set (&qfields::pos2, glm::vec3 (100.0f, 100.0f, -100.0f));
 		}
 		// else {
 		// if (ad_CheckZeroVector(self.pos1)) self.pos1 = '1 15 0'; // grey->white
 	}
 	else
 	{
-		t0 = qc::ad_CheckZeroVector(self->pos1) != 0.0f;
-		if (QI(t0))
+		t0 = qc::ad_CheckZeroVector (self->pos1) != 0.0f;
+		if (QI (t0))
 		{
-			self.set (&qfields::pos1, glm::vec3(1.0f, 15.0f, 0.0f));
+			self.set (&qfields::pos1, glm::vec3 (1.0f, 15.0f, 0.0f));
 		}
 		// if (ad_CheckZeroVector(self.pos2)) self.pos2 = '100 100 -500';
-		t0 = qc::ad_CheckZeroVector(self->pos2) != 0.0f;
-		if (QI(t0))
+		t0 = qc::ad_CheckZeroVector (self->pos2) != 0.0f;
+		if (QI (t0))
 		{
-			self.set (&qfields::pos2, glm::vec3(100.0f, 100.0f, -500.0f));
+			self.set (&qfields::pos2, glm::vec3 (100.0f, 100.0f, -500.0f));
 		}
 		// if (self.pos1_x > self.pos1_y) {
 	}
 	if (self->pos1.x > self->pos1.y)
 	{
 		// self.pos1_z = self.pos1_x;
-		QSETF(self, fld::pos1_z, 464999, self->pos1.x);
+		QSETF (self, fld::pos1_z, 464999, self->pos1.x);
 		// self.pos1_x = self.pos1_y;
-		QSETF(self, fld::pos1, 465002, self->pos1.y);
+		QSETF (self, fld::pos1, 465002, self->pos1.y);
 		// self.pos1_y = self.pos1_z;
-		QSETF(self, fld::pos1_y, 465005, self->pos1.z);
+		QSETF (self, fld::pos1_y, 465005, self->pos1.z);
 	}
 	// self.pos1_z = rint(self.pos1_y - self.pos1_x);
-	F(OFS_RETURN) = qbi::rint(self->pos1.y - self->pos1.x);
-	QSETF(self, fld::pos1_z, 465011, F(OFS_RETURN));
+	F (OFS_RETURN) = qbi::rint (self->pos1.y - self->pos1.x);
+	QSETF (self, fld::pos1_z, 465011, F (OFS_RETURN));
 	// if (self.pos1_z < 1) self.pos1_z = 1;
 	if (self->pos1.z < 1.0f)
 	{
-		QSETF(self, fld::pos1_z, 465016, 1.0f);
+		QSETF (self, fld::pos1_z, 465016, 1.0f);
 	}
 	// self.ad_pos3_x = ad_crandom() * self.pos2_x;
-	F(OFS_RETURN) = qc::ad_crandom();
-	QSETF(self, fld::ad_pos3_x, 465021, F(OFS_RETURN) * self->pos2.x);
+	F (OFS_RETURN) = qc::ad_crandom ();
+	QSETF (self, fld::ad_pos3_x, 465021, F (OFS_RETURN) * self->pos2.x);
 	// self.ad_pos3_y = ad_crandom() * self.pos2_y;
-	F(OFS_RETURN) = qc::ad_crandom();
-	QSETF(self, fld::ad_pos3_y, 465026, F(OFS_RETURN) * self->pos2.y);
+	F (OFS_RETURN) = qc::ad_crandom ();
+	QSETF (self, fld::ad_pos3_y, 465026, F (OFS_RETURN) * self->pos2.y);
 	// self.ad_pos3_z = self.pos2_z;
-	QSETF(self, fld::ad_pos3_z, 465029, self->pos2.z);
+	QSETF (self, fld::ad_pos3_z, 465029, self->pos2.z);
 	// self.nextthink = time + 0.1 + random();
 	t0 = G->time + 0.100000001f;
-	t0 = t0 + qbi::random();
+	t0 = t0 + qbi::random ();
 	self.set (&qfields::nextthink, t0);
 	// self.think = ad_misc_particle_setup;
 	self.set (&qfields::think, G->ad_misc_particle_setup);
@@ -3163,43 +3183,43 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 	const FnFrame frame (fnum::ad_Default_ParticleTrail);
 	float t0;
 	// if (ad_targ.ad_part_chance <= 0) ad_targ.ad_part_chance = 0.2;
-	if (E(ad_targ)->ad_part_chance <= 0.0f)
+	if (E (ad_targ)->ad_part_chance <= 0.0f)
 	{
 		ad_targ.set (&qfields::ad_part_chance, 0.200000003f);
 	}
 	// if (ad_CheckZeroVector(ad_targ.ad_part_ofs)) ad_targ.ad_part_ofs = '0 0 2';
-	t0 = qc::ad_CheckZeroVector(E(ad_targ)->ad_part_ofs) != 0.0f;
-	if (QI(t0))
+	t0 = qc::ad_CheckZeroVector (E (ad_targ)->ad_part_ofs) != 0.0f;
+	if (QI (t0))
 	{
-		ad_targ.set (&qfields::ad_part_ofs, glm::vec3(0.0f, 0.0f, 2.0f));
+		ad_targ.set (&qfields::ad_part_ofs, glm::vec3 (0.0f, 0.0f, 2.0f));
 	}
 	// if (ad_targ.ad_part_base <= 0) ad_targ.ad_part_base = 1;
-	if (E(ad_targ)->ad_part_base <= 0.0f)
+	if (E (ad_targ)->ad_part_base <= 0.0f)
 	{
 		ad_targ.set (&qfields::ad_part_base, 1.0f);
 	}
 	// if (ad_targ.ad_part_rand <= 0) ad_targ.ad_part_rand = 1;
-	if (E(ad_targ)->ad_part_rand <= 0.0f)
+	if (E (ad_targ)->ad_part_rand <= 0.0f)
 	{
 		ad_targ.set (&qfields::ad_part_rand, 1.0f);
 	}
 	// if (ad_targ.ad_part_life <= 0) ad_targ.ad_part_life = 2;
-	if (E(ad_targ)->ad_part_life <= 0.0f)
+	if (E (ad_targ)->ad_part_life <= 0.0f)
 	{
 		ad_targ.set (&qfields::ad_part_life, 2.0f);
 	}
 	// if (ad_targ.ad_part_trstyle <= 0) ad_targ.ad_part_trstyle = ad_PARTICLE_TRAIL_YELLOW;
-	if (E(ad_targ)->ad_part_trstyle <= 0.0f)
+	if (E (ad_targ)->ad_part_trstyle <= 0.0f)
 	{
 		ad_targ.set (&qfields::ad_part_trstyle, G->TRUE_);
 		// else if (ad_targ.ad_poisonous) ad_targ.ad_part_trstyle = ad_PARTICLE_TRAIL_POISON;
 	}
-	else if (E(ad_targ)->ad_poisonous != 0.0f)
+	else if (E (ad_targ)->ad_poisonous != 0.0f)
 	{
 		ad_targ.set (&qfields::ad_part_trstyle, G->IID_WETSUIT_);
 	}
 	// if (ad_targ.ad_part_trstyle == ad_PARTICLE_TRAIL_YELLOW) {
-	if (E(ad_targ)->ad_part_trstyle == G->TRUE_)
+	if (E (ad_targ)->ad_part_trstyle == G->TRUE_)
 	{
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_YELLOW;
 		ad_targ.set (&qfields::ad_part_style, G->TRUE_);
@@ -3213,7 +3233,7 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 		return;
 	}
 	// else if (ad_targ.ad_part_trstyle == ad_PARTICLE_TRAIL_GREEN) {
-	if (E(ad_targ)->ad_part_trstyle == G->VR_ATT_DAGGER_)
+	if (E (ad_targ)->ad_part_trstyle == G->VR_ATT_DAGGER_)
 	{
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_GREEN;
 		ad_targ.set (&qfields::ad_part_style, G->VR_ATT_DAGGER_);
@@ -3227,7 +3247,7 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 		return;
 	}
 	// else if (ad_targ.ad_part_trstyle == ad_PARTICLE_TRAIL_RED) {
-	if (E(ad_targ)->ad_part_trstyle == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	if (E (ad_targ)->ad_part_trstyle == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_RED;
 		ad_targ.set (&qfields::ad_part_style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -3241,7 +3261,7 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 		return;
 	}
 	// else if (ad_targ.ad_part_trstyle == ad_PARTICLE_TRAIL_BLUE) {
-	if (E(ad_targ)->ad_part_trstyle == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (E (ad_targ)->ad_part_trstyle == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_BLUE;
 		ad_targ.set (&qfields::ad_part_style, G->FL_CLIENT_);
@@ -3255,7 +3275,7 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 		return;
 	}
 	// else if (ad_targ.ad_part_trstyle == ad_PARTICLE_TRAIL_PURPLE) {
-	if (E(ad_targ)->ad_part_trstyle == G->AID_LAVA_NAILS_)
+	if (E (ad_targ)->ad_part_trstyle == G->AID_LAVA_NAILS_)
 	{
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_PURPLE;
 		ad_targ.set (&qfields::ad_part_style, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
@@ -3269,7 +3289,7 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 		return;
 	}
 	// else if (ad_targ.ad_part_trstyle == ad_PARTICLE_TRAIL_FIRE) {
-	if (E(ad_targ)->ad_part_trstyle == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (E (ad_targ)->ad_part_trstyle == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_RED;
 		ad_targ.set (&qfields::ad_part_style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -3283,7 +3303,7 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 		return;
 	}
 	// else if (ad_targ.ad_part_trstyle == ad_PARTICLE_TRAIL_WHITE) {
-	if (E(ad_targ)->ad_part_trstyle == G->AID_PLASMA_)
+	if (E (ad_targ)->ad_part_trstyle == G->AID_PLASMA_)
 	{
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_WHITE;
 		ad_targ.set (&qfields::ad_part_style, G->QVR_VRBITS0_OFFHAND_RELOADING_);
@@ -3297,7 +3317,7 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 		return;
 	}
 	// else if (ad_targ.ad_part_trstyle == ad_PARTICLE_TRAIL_PLASMA) {
-	if (E(ad_targ)->ad_part_trstyle == G->MOVETYPE_BOUNCE_)
+	if (E (ad_targ)->ad_part_trstyle == G->MOVETYPE_BOUNCE_)
 	{
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_BLUE;
 		ad_targ.set (&qfields::ad_part_style, G->FL_CLIENT_);
@@ -3311,7 +3331,7 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 		return;
 	}
 	// else if (ad_targ.ad_part_trstyle == ad_PARTICLE_TRAIL_POISON) {
-	if (E(ad_targ)->ad_part_trstyle == G->IID_WETSUIT_)
+	if (E (ad_targ)->ad_part_trstyle == G->IID_WETSUIT_)
 	{
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_GREEN;
 		ad_targ.set (&qfields::ad_part_style, G->VR_ATT_DAGGER_);
@@ -3331,7 +3351,7 @@ void ad_Custom_ParticleTrail ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Custom_ParticleTrail);
 	const Ent self = game::self ();
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float ad_part_col, t0;
 	glm::vec3 v0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -3342,7 +3362,7 @@ void ad_Custom_ParticleTrail ()
 	// if (self.ad_attack_finished < time) { ad_HazardProjectile_Finished(self); return; }
 	if (self->ad_attack_finished < G->time)
 	{
-		qc::ad_HazardProjectile_Finished(G->self);
+		qc::ad_HazardProjectile_Finished (G->self);
 		return;
 	}
 	// if (self.ad_part_qctrail == ad_TRUE) {
@@ -3360,9 +3380,9 @@ void ad_Custom_ParticleTrail ()
 		}
 		// if (!ad_ext_dppart && random() < 0.5) {
 		t0 = !G->ad_ext_dppart;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t1 = qbi::random() < 0.5f;
+			t1 = qbi::random () < 0.5f;
 		}
 		if (t0 && t1)
 		{
@@ -3374,33 +3394,33 @@ void ad_Custom_ParticleTrail ()
 			}
 			else
 			{
-				v0 = E(self->ad_part_qctarget)->origin;
+				v0 = E (self->ad_part_qctarget)->origin;
 				self.set (&qfields::ad_part_qcorigin, v0);
 				// if (self.ad_part_qcorigin != self.oldorigin) {
 			}
-			if (qvne(self->ad_part_qcorigin, self->oldorigin))
+			if (qvne (self->ad_part_qcorigin, self->oldorigin))
 			{
 				// self.ad_part_qcdir = ad_crandom() * '1 1 1';
-				v0 = qc::ad_crandom() * glm::vec3(1.0f, 1.0f, 1.0f);
+				v0 = qc::ad_crandom () * glm::vec3 (1.0f, 1.0f, 1.0f);
 				self.set (&qfields::ad_part_qcdir, v0);
 				// ad_part_col = self.ad_part_qccol1 + rint(random()*8);
 				t0 = self->ad_part_qccol1;
-				ad_part_col = t0 + qbi::rint(qbi::random() * 8.0f);
+				ad_part_col = t0 + qbi::rint (qbi::random () * 8.0f);
 				// particle (self.ad_part_qcorigin, self.ad_part_qcdir, ad_part_col, 4 + rint(random()*4) );
-				t0 = 4.0f + qbi::rint(qbi::random() * 4.0f);
+				t0 = 4.0f + qbi::rint (qbi::random () * 4.0f);
 				bi::particle (self->ad_part_qcorigin, self->ad_part_qcdir, ad_part_col, t0);
 				// ad_part_col = self.ad_part_qccol2 + rint(random()*4);
 				t0 = self->ad_part_qccol2;
-				ad_part_col = t0 + qbi::rint(qbi::random() * 4.0f);
+				ad_part_col = t0 + qbi::rint (qbi::random () * 4.0f);
 				// particle (self.ad_part_qcorigin, self.ad_part_qcdir, ad_part_col, 2 + rint(random()*2) );
-				t0 = 2.0f + qbi::rint(qbi::random() * 2.0f);
+				t0 = 2.0f + qbi::rint (qbi::random () * 2.0f);
 				bi::particle (self->ad_part_qcorigin, self->ad_part_qcdir, ad_part_col, t0);
 			}
 			// if (self.ad_part_qcgrow && self.ad_part_qcgrowtimer < time) {
 		}
 		t0 = self->ad_part_qcgrow;
 		t1 = t0 != 0.0f;
-		if (QI(t1))
+		if (QI (t1))
 		{
 			t1 = self->ad_part_qcgrowtimer < G->time;
 		}
@@ -3427,7 +3447,7 @@ void ad_Custom_ParticleTrail ()
 			// if (self.ad_part_secfunc) self.ad_part_secfunc();
 			if (self->ad_part_secfunc)
 			{
-				QCALLD(self->ad_part_secfunc);
+				QCALLD (self->ad_part_secfunc);
 			}
 			// self.oldorigin = self.ad_part_qcorigin;
 		}
@@ -3440,17 +3460,17 @@ void ad_Custom_ParticleTrail ()
 		return;
 	}
 	// if (random() < self.ad_part_chance)
-	F(OFS_RETURN) = qbi::random();
-	if (F(OFS_RETURN) < self->ad_part_chance)
+	F (OFS_RETURN) = qbi::random ();
+	if (F (OFS_RETURN) < self->ad_part_chance)
 	{
 		// ad_particle_explode(self.origin+self.ad_part_ofs, self.ad_part_base+random()*self.ad_part_rand, self.ad_part_life+random(), self.ad_part_style, 0);
 		v0 = self->origin + self->ad_part_ofs;
 		t0 = self->ad_part_base;
-		F(OFS_RETURN) = qbi::random();
-		t0 = t0 + (F(OFS_RETURN) * self->ad_part_rand);
+		F (OFS_RETURN) = qbi::random ();
+		t0 = t0 + (F (OFS_RETURN) * self->ad_part_rand);
 		t1 = self->ad_part_life;
-		t1 = t1 + qbi::random();
-		qc::ad_particle_explode(self, v0, t0, t1, self->ad_part_style, 0.0f);
+		t1 = t1 + qbi::random ();
+		qc::ad_particle_explode (self, v0, t0, t1, self->ad_part_style, 0.0f);
 	}
 	// self.think = ad_Custom_ParticleTrail;
 	self.set (&qfields::think, G->ad_Custom_ParticleTrail);
@@ -3473,20 +3493,20 @@ void ad_misc_particle_trail_on (Ent self)
 	// if (self.ad_part_style == 0) ad_Default_ParticleTrail(self);
 	if (self->ad_part_style == 0.0f)
 	{
-		qc::ad_Default_ParticleTrail(self);
+		qc::ad_Default_ParticleTrail (self);
 	}
 	// if (!self.ad_part_qctarget) {
 	if (!self->ad_part_qctarget)
 	{
 		// if (self.target == "") {
-		if (QCPP_SEQ(self->target, qstr::empty))
+		if (QCPP_SEQ (self->target, qstr::empty))
 		{
 			// dprint("\b[PART_TRAIL]\b target entity is missing!\n");
 			bi::dprint (qstr::target_entity_is_missing_nl);
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-			qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
+			qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
 			// ad_entity_hide(self);
-			qc::ad_entity_hide(self);
+			qc::ad_entity_hide (self);
 			// return;
 			return;
 		}
@@ -3503,9 +3523,9 @@ void ad_misc_particle_trail_on (Ent self)
 		{
 			bi::dprint (qstr::target_entity_not_valid_nl);
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-			qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
+			qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
 			// ad_entity_hide(self);
-			qc::ad_entity_hide(self);
+			qc::ad_entity_hide (self);
 			// return;
 			return;
 			// self.ad_estate = ad_ESTATE_ON;
@@ -3514,16 +3534,16 @@ void ad_misc_particle_trail_on (Ent self)
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// if (ad_ext_dppart && self.ad_dpp_name != "") {
 	t0 = G->ad_ext_dppart != 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t0 = QCPP_SNE(self->ad_dpp_name, qstr::empty);
+		t0 = QCPP_SNE (self->ad_dpp_name, qstr::empty);
 	}
 	if (G->ad_ext_dppart && t0)
 	{
 		// self.ad_part_qctarget.ad_traileffectnum = particleeffectnum(self.ad_dpp_name);
 		t0 = self->ad_part_qctarget.bits ();
 		bi::particleeffectnum (self->ad_dpp_name);
-		Ent (QI(t0)).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+		Ent (QI (t0)).set (&qfields::ad_traileffectnum, F (OFS_RETURN));
 		// self.ad_part_qctarget.effects = 0;
 		self->ad_part_qctarget.set (&qfields::effects, 0.0f);
 		// };
@@ -3560,7 +3580,7 @@ void ad_misc_particle_trail_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// ad_misc_particle_trail_reset();
-	qc::ad_misc_particle_trail_reset(self);
+	qc::ad_misc_particle_trail_reset (self);
 	// };
 }
 
@@ -3572,7 +3592,7 @@ void ad_misc_particle_trail_disable (Ent self)
 	// self.ad_estate = ad_ESTATE_DISABLE;
 	self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_misc_particle_trail_reset();
-	qc::ad_misc_particle_trail_reset(self);
+	qc::ad_misc_particle_trail_reset (self);
 	// };
 }
 
@@ -3582,27 +3602,27 @@ void ad_misc_particle_trail ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_trail);
 	const Ent self = game::self ();
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_classtype = ad_CT_PARTICLEEMIT;
 	self.set (&qfields::ad_classtype, G->ad_CT_PARTICLEEMIT);
 	// self.ad_pemit_source = self;
 	self.set (&qfields::ad_pemit_source, G->self);
 	// if (self.ad_part_style < ad_PARTICLE_TRAIL_YELLOW ||
-	t0 = QI(self->ad_part_style < G->TRUE_);
+	t0 = QI (self->ad_part_style < G->TRUE_);
 	if (!t0)
 	{
 		// self.ad_part_style > ad_PARTICLE_TRAIL_WHITE) {
 		t1 = self->ad_part_style > G->AID_PLASMA_;
 	}
-	if (QF(t0) || t1)
+	if (QF (t0) || t1)
 	{
 		// dprint("\b[PART_TRAIL]\b type and colour missing!\n");
 		bi::dprint (qstr::type_and_colour_missing_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide (G->self);
 		// return;
 		return;
 	}
@@ -3619,7 +3639,7 @@ void ad_misc_particle_trail ()
 	// self.ad_attack_finished = ad_LARGE_TIMER;
 	self.set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -3634,7 +3654,7 @@ void ad_misc_particle_trail ()
 	// if (self.spawnflags & ad_ENT_STARTOFF) ad_entity_state_off();
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
-		qc::ad_entity_state_off();
+		qc::ad_entity_state_off ();
 		// };
 		return;
 	}
@@ -3651,156 +3671,156 @@ namespace qct
 {
 void ad_misc_particle_style ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_misc_particle_style (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::ad_misc_particle_style (Ent (I (OFS_PARM0)));
 }
 void ad_misc_particle_off ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_off (game::self (), Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_misc_particle_off (game::self (), Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void ad_misc_particle_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_on ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_on (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_misc_particle_on (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void ad_misc_particle_update ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_update (Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_misc_particle_update (Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void ad_misc_particle_switch_on ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_switch_on (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_switch_off ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_switch_off (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_switch_disable ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_switch_disable (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_finishsetup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_finishsetup (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_delay ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_delay (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particletemplate ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particletemplate (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_copytemplate ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_copytemplate (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_setup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_setup (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_spawn_pemitter ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_spawn_pemitter (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::ad_spawn_pemitter (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), F (OFS_PARM3)).ofs ();
 }
 void ad_misc_particle ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_burst_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_burst_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_burst_setup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_burst_setup (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_burst ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_burst (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_weather ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_weather (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_Default_ParticleTrail ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_Default_ParticleTrail (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_Default_ParticleTrail (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void ad_Custom_ParticleTrail ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_Custom_ParticleTrail ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_trail_on ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_trail_on (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_trail_reset ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_trail_reset (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_trail_off ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_trail_off (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_trail_disable ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_trail_disable (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_particle_trail ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_particle_trail ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

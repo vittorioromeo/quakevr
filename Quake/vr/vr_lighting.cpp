@@ -1521,6 +1521,7 @@ void selectMapLights(const glm::vec3& eye, float dt)
 float pack(za::Vector<Request>& requests, int atlasSize, int atlasHeight)
 {
     za::quickSort(requests.begin(), requests.end(), [](auto& a, auto& b) { return a.size * a.rows > b.size * b.rows; });
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
     for (float scale = 1.f; scale >= 1.f / 16.f; scale *= 0.5f)
     {
         float x = 0.f, y = 0.f, rowHeight = 0.f;
@@ -1714,8 +1715,8 @@ AtlasGrowth atlasGrowth;
 struct PortalLight
 {
     int                index = -1;
-    portals::LightGate gate;
-    glm::vec3          pos;
+    portals::LightGate gate{};
+    glm::vec3          pos{};
     glm::vec2          sourceTile{0.f}, exitTile{0.f};
     float              size = 256.f, score = 0.f;
 };
@@ -2399,6 +2400,7 @@ extern "C" void VR_RenderShadowMaps(void)
             profile::end();
             const za::SizeT worldCount = indices.size();
             profile::begin("dlight brush casters", false);
+            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: an out-parameter the code fills (it does not follow it)
             collectBrushes(candidates, center, reach, false);
             profile::end();
             profile::begin("dlight alias casters", false);

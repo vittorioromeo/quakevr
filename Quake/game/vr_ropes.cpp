@@ -26,8 +26,8 @@ constexpr int vr_chain = 3571;
 constexpr int vr_pole = 3572;
 constexpr int vr_pole_solid = 3573;
 } // namespace fnum
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -139,32 +139,32 @@ namespace qct
 {
 void VR_Rope_Setup ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Rope_Setup (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Rope_Setup (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void vr_rope ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::vr_rope (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void vr_chain ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::vr_chain (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void vr_pole ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::vr_pole (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void vr_pole_solid ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::vr_pole_solid (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

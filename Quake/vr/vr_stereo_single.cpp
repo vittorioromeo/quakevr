@@ -795,7 +795,7 @@ extern "C" unsigned VR_StereoSingleBeginScene()
         R_Clear();
     }
 
-    stereosingle::ViewsBlock block;
+    stereosingle::ViewsBlock block{};
     for (int eye = 0; eye < 2; eye++)
     {
         ZA_MEMCPY(block.viewProj[eye], s.eyes[eye].viewProj, sizeof(block.viewProj[eye]));

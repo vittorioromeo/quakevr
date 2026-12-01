@@ -2348,6 +2348,7 @@ void navPush(int place)
 {
     for (int i = ui().nav.count - 1; i >= 0; i--)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): nav.count is 0..capacity
         if (ui().nav.places[i] == place)
         {
             ui().nav.count = i + 1;
@@ -2809,6 +2810,7 @@ void applyFolds(int page, za::Vector<Item>& list)
     return -1;
 }
 
+// NOLINTBEGIN(clang-analyzer-security.ArrayBound): items(page): page is a page index (callers')
 [[nodiscard]] const za::Vector<Item>& items(int page)
 {
     za::Vector<Item>(&built)[pageCount] = menuPages.built;
@@ -3087,6 +3089,7 @@ void applyFolds(int page, za::Vector<Item>& list)
     }
     return built[page];
 }
+// NOLINTEND(clang-analyzer-security.ArrayBound)
 
 
 // Where things go, in the menu's height (menuui::menuHeight: Quake's 200 on the desktop, more in
@@ -3119,6 +3122,7 @@ int wrapHelp(const char* text, int columns, int* starts = nullptr, int* lengths 
 {
     int         line = 0;
     const char* p    = text;
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): columns is 38..50 (helpColumns)
     while (*p && line < helpMaxWrapped)
     {
         while (*p == ' ')
@@ -3738,6 +3742,7 @@ void showPage(int target)
         ui().refusedPage = target;
         ui().refusedTime = realtime;
         ui().refusedBy   = by;
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): pageTakenBy >= 0: target is a page
         Con_Printf("%s: open in panel %d (one panel at a time)\n", pages[target].title, by + 1);
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
         return;
@@ -7102,11 +7107,11 @@ void attachHierarchyChecks(const Check& check)
     using weapons::Key;
     struct Old
     {
-        const char* gun;
-        glm::vec3   bayonet;
-        float       scale;
-        glm::vec3   dagger;
-        float       daggerPitch;
+        const char* gun{};
+        glm::vec3   bayonet{};
+        float       scale{};
+        glm::vec3   dagger{};
+        float       daggerPitch{};
         glm::vec2   own{0.f}; // (bayofix: the gun's own dagger offset since, att2_x / att2_z in its mount's units)
     };
     const Old olds[] =

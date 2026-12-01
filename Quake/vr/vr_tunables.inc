@@ -2184,9 +2184,12 @@ QVR_TUNABLE(vr_flat_kick_quad_damage, "1.5") // With Quad Damage on: the kick's 
 QVR_TUNABLE(vr_flat_kick_quad_push, "1.5") // With Quad Damage on: how hard the kick throws what it reaches back, times this (his words: 1.5x).
 QVR_TUNABLE(vr_flat_kick_sweep_reach, "1.3") // How far the kick reaches, times the headset shove's (the flat shove's is Shove Reach).
 QVR_TUNABLE(vr_flat_kick_sweep_width, "1.15") // How wide the kick's sweep is round its line, times the headset shove's.
+QVR_TUNABLE(vr_flat_kick_sweep_side, "4") // Units the kick's sweep is moved toward the kicking leg (kickaim2: where the drawn foot lands; 0: his middle).
 QVR_TUNABLE(vr_flat_kick_aim_cone, "25") // The torso aim's cone: what is within this many degrees of the look (level) is aimed at.
-QVR_TUNABLE(vr_flat_kick_aim_range, "96") // The torso aim's range in units (to the target's box).
-QVR_TUNABLE(vr_flat_kick_aim_torso, "0.55") // The height the kick goes for: this share of the target's box up from its bottom (nothing there: his own).
+QVR_TUNABLE(vr_flat_kick_aim_range, "0") // The torso aim's range in units (to the target's box); 0: the sweep's reach plus Aim: Margin (kickaim2).
+QVR_TUNABLE(vr_flat_kick_aim_margin, "4") // With Aim: Range 0: units past the sweep's reach the torso aim still locks on.
+QVR_TUNABLE(vr_flat_kick_aim_torso, "0.6") // The height the kick goes for: this share of the target's box up from its bottom (kickaim2: 0.6 is a grunt's and an ogre's mid torso, a dog's back; 0.65 went over a dog).
+QVR_TUNABLE(vr_flat_kick_aim_own, "0.55") // Nothing there to aim at: the height the kick goes for, this share of his own box up from its bottom.
 QVR_TUNABLE(vr_flat_kick_tilt_share, "0.4") // The camera's share of the kick's way (kickaim): its pitch off level times this tilts the kick down or up, each capped (0: always level).
 QVR_TUNABLE(vr_flat_kick_tilt_down, "20") // Degrees: the most the camera tilts the kick down (looking down at a body on the floor).
 QVR_TUNABLE(vr_flat_kick_tilt_up, "8") // Degrees: the most the camera tilts the kick up.

@@ -137,8 +137,9 @@ ShownText shownText;
 
 [[nodiscard]] const char* tipText(int t)
 {
-    const MapTip* mt  = mapTipOf(t);
-    const char*   raw = mt ? mt->text.cStr() : tips[t].text;
+    const MapTip* mt = mapTipOf(t);
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): t < tipTotal: built-in when not a map tip
+    const char* raw = mt ? mt->text.cStr() : tips[t].text;
     if (!msgtokens::has(raw))
     {
         return raw;
@@ -157,6 +158,7 @@ ShownText shownText;
 [[nodiscard]] const char* tipName(int t)
 {
     const MapTip* mt = mapTipOf(t);
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): t < tipTotal: built-in when not a map tip
     return mt ? (mt->name.empty() ? "<unnamed>" : mt->name.cStr()) : tips[t].name;
 }
 
@@ -167,6 +169,7 @@ ShownText shownText;
     const MapTip* mt = mapTipOf(t);
     if (!mt)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): t < tipTotal: built-in when not a map tip
         return tips[t].name;
     }
     za::String& key = scratch.seenKey;
@@ -460,6 +463,7 @@ struct Subject
     glm::vec3 bestPoint{0.f};
     for (int i = 1; i < cl.num_entities; i++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): t < tipTotal: built-in when not a map tip
         if (const entity_t* e = entityFor(tips[tip], i))
         {
             const glm::vec3 at = targetPoint(*e);
@@ -1176,6 +1180,7 @@ void test_f()
     {
         for (int i = 1; i < cl.num_entities; i++)
         {
+            // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): t < tipTotal: built-in when not a map tip
             if (const entity_t* e = entityFor(tips[t], i))
             {
                 nearby.pushBack({i, glm::distance(targetPoint(*e), head.head), targetPoint(*e)});

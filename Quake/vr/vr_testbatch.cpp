@@ -99,6 +99,7 @@ void CvarSnapshot::takeAll()
     // the cases after it in the same game.
     for (const za::Span<cvar_t> table : standInTables())
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): a span over a static table
         for (cvar_t& var : table)
         {
             take(&var);
@@ -247,7 +248,7 @@ struct Regex
 struct ReParser
 {
     Regex&      re;
-    const char* p;
+    const char* p{};
     bool        bad{false};
 
     int node(ReNode::Kind k, int a = -1, int b = -1, unsigned char c = 0)

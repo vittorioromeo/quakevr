@@ -96,7 +96,7 @@ constexpr double riseGrace = 0.5;
 // The input `ent` slides by: a flatscreen player's crouch key, a headset player's stick gesture.
 [[nodiscard]] bool inputHeld(const edict_t* ent, int num)
 {
-    return hull::isFlat(ent) ? hull::flatCrouchHeld(ent) : server.headsetHeld[num];
+    return hull::isFlat(ent) ? hull::flatCrouchHeld(ent) : num >= 0 && server.headsetHeld[num];
 }
 
 // Whether `ent`'s way of playing slides at all: flatscreen, vr_flat_slide; a headset, its move's bit (sent only with
@@ -266,14 +266,14 @@ int slideMove(edict_t* ent, Slide& s, const Tuning& t, double now, int onground,
 // flat slide's, a crouched box, no +movedown; up again after it); and let go mid-slide (it ends).
 struct Case
 {
-    const char* name;
-    int         slide;    // vr_slide
-    int         snap;     // vr_snap_turn: -1 as it is
-    bool        slides;   // a slide expected
-    bool        sweep;    // the stick swept round the rim from straight right to `stick`
-    float       x, y;     // the turning stick held
-    bool        letGo;    // let go 0.15 s into the slide
-    int         camera;   // vr_slide_camera (the view's drop: checked in the full slides)
+    const char* name{};
+    int         slide{};  // vr_slide
+    int         snap{};   // vr_snap_turn: -1 as it is
+    bool        slides{}; // a slide expected
+    bool        sweep{};  // the stick swept round the rim from straight right to `stick`
+    float       x{}, y{}; // the turning stick held
+    bool        letGo{};  // let go 0.15 s into the slide
+    int         camera{}; // vr_slide_camera (the view's drop: checked in the full slides)
     int         legs{-1}; // vr_slide_legs, the legs' way checked 0.5 s in (-1: 1, not checked)
     float look{0.f}; // the head turned this far left as the slide starts (the moving stick let go; no steering by it:
                      // vr_flat_slide_steer 0 for the case, as vr_move_hold keeps the stick 0.4 s, forward the new view's)
@@ -457,6 +457,7 @@ void testFrame()
     const bool   ground  = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
     const auto   next    = [&](int phase)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.phase   = phase;
         t.phaseAt = now;
         t.frame   = 0;
@@ -708,7 +709,8 @@ void testFrame()
                 break;
             }
             {
-                char        cmd[96];
+                char cmd[96];
+                // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): index is 0..caseCount-1
                 const Case& n = cases[t.index];
                 q_snprintf(cmd,
                            sizeof(cmd),

@@ -725,7 +725,7 @@ struct Tri
 {
     Reader               r{file.data(), file.size()};
     const unsigned char* ident = r.take(4);
-    if (!ident || ZA_MEMCMP(ident, "IDPO", 4) || r.i32() != ALIAS_VERSION)
+    if (!ident || ZA_MEMCMP(ident, "IDPO", 4) != 0 || r.i32() != ALIAS_VERSION)
     {
         return false;
     }
@@ -1166,7 +1166,7 @@ void onPoseChanged(cvar_t*)
     const Pose q = pose();
     for (const Placed& p : placed)
     {
-        if (!p.mod || p.mod->type != mod_alias || ZA_STRCMP(p.mod->name, p.name))
+        if (!p.mod || p.mod->type != mod_alias || ZA_STRCMP(p.mod->name, p.name) != 0)
         {
             continue;
         }
