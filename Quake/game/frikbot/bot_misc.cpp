@@ -384,53 +384,50 @@ void bot_chat (Ent self)
 			if (G->b_originator == self)
 			{
 				// if(r == 1)
-				if (r == 1.0f)
+				switch (qcpp_case (r))
 				{
+				case 1:
 					// BotSay(": lo all\n");
 					qc::BotSay(self, qstr::lo_all_nl);
 					// bot_start_topic(8);
 					qc::bot_start_topic(self, 8.0f);
 					// else if(r == 2)
-				}
-				else if (r == 2.0f)
-				{
+					break;
+				case 2:
 					// BotSay(": hey everyone\n");
 					qc::BotSay(self, qstr::hey_everyone_nl);
 					// bot_start_topic(8);
 					qc::bot_start_topic(self, 8.0f);
 					// else if(r == 3)
-				}
-				else if (r == 3.0f)
-				{
+					break;
+				case 3:
 					// BotSay(": prepare to be fragged!\n");
 					qc::BotSay(self, qstr::prepare_to_be_fragged_nl);
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(r == 4)
-				}
-				else if (r == 4.0f)
-				{
+					break;
+				case 4:
 					// BotSay(": boy this is laggy\n");
 					qc::BotSay(self, qstr::boy_this_is_laggy_nl);
 					// bot_start_topic(11);
 					qc::bot_start_topic(self, 11.0f);
 					// else if(r == 5)
-				}
-				else if (r == 5.0f)
-				{
+					break;
+				case 5:
 					// BotSay(": #mm getting some lag here\n");
 					qc::BotSay(self, qstr::mm_getting_some_lag_here_nl);
 					// bot_start_topic(11);
 					qc::bot_start_topic(self, 11.0f);
 					// else
 					// BotSay(": hi everyone\n");
-				}
-				else
-				{
+					break;
+				default:
 					qc::BotSay(self, qstr::hi_everyone_nl);
 					// bot_start_topic(8);
 					qc::bot_start_topic(self, 8.0f);
 					// else if(b_topic == 2)
+					break;
 				}
 			}
 			break;
@@ -439,41 +436,38 @@ void bot_chat (Ent self)
 			if (G->b_originator == self)
 			{
 				// if(r == 1)
-				if (r == 1.0f)
+				switch (qcpp_case (r))
 				{
+				case 1:
 					// BotSay(": take that\n");
 					qc::BotSay(self, qstr::take_that_nl);
 					// else if(r == 2)
-				}
-				else if (r == 2.0f)
-				{
+					break;
+				case 2:
 					// BotSay(": yehaww!\n");
 					qc::BotSay(self, qstr::yehaww_nl);
 					// else if(r == 3)
-				}
-				else if (r == 3.0f)
-				{
+					break;
+				case 3:
 					// BotSay(": wh00p\n");
 					qc::BotSay(self, qstr::wh00p_nl);
 					// else if(r == 4)
-				}
-				else if (r == 4.0f)
-				{
+					break;
+				case 4:
 					// BotSay(": j00_sawk();\n");
 					qc::BotSay(self, qstr::j00_sawk_nl);
 					// else if(r == 5)
-				}
-				else if (r == 5.0f)
-				{
+					break;
+				case 5:
 					// BotSay(": i rule\n");
 					qc::BotSay(self, qstr::i_rule_nl);
 					// else
 					// BotSay(": eat that\n");
-				}
-				else
-				{
+					break;
+				default:
 					qc::BotSay(self, qstr::eat_that_nl);
 					// bot_start_topic(0);
+					break;
 				}
 				qc::bot_start_topic(self, 0.0f);
 			}
@@ -547,93 +541,87 @@ void bot_chat (Ent self)
 			if (G->b_originator == self)
 			{
 				// if(r == 1)
-				if (r == 1.0f)
+				switch (qcpp_case (r))
 				{
+				case 1:
 					// BotSay(": sun got in my eyes\n");
 					qc::BotSay(self, qstr::sun_got_in_my_eyes_nl);
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(r == 2)
-				}
-				else if (r == 2.0f)
-				{
+					break;
+				case 2:
 					// BotSay(": mouse needs cleaning\n");
 					qc::BotSay(self, qstr::mouse_needs_cleaning_nl);
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(r == 3)
-				}
-				else if (r == 3.0f)
-				{
+					break;
+				case 3:
 					// BotSay(": i meant to do that\n");
 					qc::BotSay(self, qstr::i_meant_to_do_that_nl);
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(r == 4)
-				}
-				else if (r == 4.0f)
-				{
+					break;
+				case 4:
 					// BotSay(": lag\n");
 					qc::BotSay(self, qstr::lag_nl);
 					// bot_start_topic(11);
 					qc::bot_start_topic(self, 11.0f);
 					// else if(r == 5)
-				}
-				else if (r == 5.0f)
-				{
+					break;
+				case 5:
 					// BotSay(": killer lag\n");
 					qc::BotSay(self, qstr::killer_lag_nl);
 					// bot_start_topic(11);
 					qc::bot_start_topic(self, 11.0f);
 					// else
 					// BotSay(": 100% lag\n");
-				}
-				else
-				{
+					break;
+				default:
 					qc::BotSay(self, qstr::n100_lag_nl);
 					// bot_start_topic(11);
 					qc::bot_start_topic(self, 11.0f);
 					// else if(b_topic == 7)
+					break;
 				}
 			}
 			break;
 		case 7:
 			// if(r == 1)
-			if (r == 1.0f)
+			switch (qcpp_case (r))
 			{
+			case 1:
 				// BotSay(": gg\n");
 				qc::BotSay(self, qstr::gg_nl);
 				// else if(r == 2)
-			}
-			else if (r == 2.0f)
-			{
+				break;
+			case 2:
 				// BotSay(": gg all\n");
 				qc::BotSay(self, qstr::gg_all_nl);
 				// else if(r == 3)
-			}
-			else if (r == 3.0f)
-			{
+				break;
+			case 3:
 				// BotSay(": that was fun\n");
 				qc::BotSay(self, qstr::that_was_fun_nl);
 				// else if(r == 4)
-			}
-			else if (r == 4.0f)
-			{
+				break;
+			case 4:
 				// BotSay(": good game\n");
 				qc::BotSay(self, qstr::good_game_nl);
 				// else if(r == 5)
-			}
-			else if (r == 5.0f)
-			{
+				break;
+			case 5:
 				// BotSay(": pah\n");
 				qc::BotSay(self, qstr::pah_nl);
 				// else
 				// BotSay(": hrm\n");
-			}
-			else
-			{
+				break;
+			default:
 				qc::BotSay(self, qstr::hrm_nl);
 				// bot_start_topic(0);
+				break;
 			}
 			qc::bot_start_topic(self, 0.0f);
 			// else if(b_topic == 8)
@@ -643,24 +631,23 @@ void bot_chat (Ent self)
 			if (G->b_originator != self)
 			{
 				// if(r == 1)
-				if (r == 1.0f)
+				switch (qcpp_case (r))
 				{
+				case 1:
 					// BotSay(": heya\n");
 					qc::BotSay(self, qstr::heya_nl);
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(r == 2)
-				}
-				else if (r == 2.0f)
-				{
+					break;
+				case 2:
 					// BotSay(": welcome\n");
 					qc::BotSay(self, qstr::welcome_nl);
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(r == 3)
-				}
-				else if (r == 3.0f)
-				{
+					break;
+				case 3:
 					// BotSayInit();
 					qc::BotSayInit(self);
 					// BotSay2(": hi ");
@@ -672,9 +659,8 @@ void bot_chat (Ent self)
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(r == 4)
-				}
-				else if (r == 4.0f)
-				{
+					break;
+				case 4:
 					// BotSayInit();
 					qc::BotSayInit(self);
 					// BotSay2(": hey ");
@@ -686,22 +672,21 @@ void bot_chat (Ent self)
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(r == 5)
-				}
-				else if (r == 5.0f)
-				{
+					break;
+				case 5:
 					// BotSay(": howdy\n");
 					qc::BotSay(self, qstr::howdy_nl);
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else
 					// BotSay(": lo\n");
-				}
-				else
-				{
+					break;
+				default:
 					qc::BotSay(self, qstr::lo_nl);
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(b_topic == 9)
+					break;
 				}
 			}
 			break;
@@ -710,20 +695,19 @@ void bot_chat (Ent self)
 			if (G->b_originator != self)
 			{
 				// if(r == 1)
-				if (r == 1.0f)
+				switch (qcpp_case (r))
 				{
+				case 1:
 					// BotSay(": hah\n");
 					qc::BotSay(self, qstr::hah_nl);
 					// else if(r == 2)
-				}
-				else if (r == 2.0f)
-				{
+					break;
+				case 2:
 					// BotSay(": heheh\n");
 					qc::BotSay(self, qstr::heheh_nl);
 					// else if(r == 3)
-				}
-				else if (r == 3.0f)
-				{
+					break;
+				case 3:
 					// BotSayInit();
 					qc::BotSayInit(self);
 					// BotSay2(": good work ");
@@ -733,9 +717,8 @@ void bot_chat (Ent self)
 					// BotSay2("\n");
 					qc::BotSay2(qstr::nl);
 					// else if(r == 4)
-				}
-				else if (r == 4.0f)
-				{
+					break;
+				case 4:
 					// BotSayInit();
 					qc::BotSayInit(self);
 					// BotSay2(": nice1 ");
@@ -745,18 +728,17 @@ void bot_chat (Ent self)
 					// BotSay2("\n");
 					qc::BotSay2(qstr::nl);
 					// else if(r == 5)
-				}
-				else if (r == 5.0f)
-				{
+					break;
+				case 5:
 					// BotSay(": lol\n");
 					qc::BotSay(self, qstr::lol_nl);
 					// else
 					// BotSay(": :)\n");
-				}
-				else
-				{
+					break;
+				default:
 					qc::BotSay(self, qstr::nl_2);
 					// b_topic = 6;
+					break;
 				}
 				G->b_topic = 6.0f;
 			}
@@ -767,20 +749,19 @@ void bot_chat (Ent self)
 			if (G->b_originator != self)
 			{
 				// if(r == 1)
-				if (r == 1.0f)
+				switch (qcpp_case (r))
 				{
+				case 1:
 					// BotSay(": have a nice dip?\n");
 					qc::BotSay(self, qstr::have_a_nice_dip_nl);
 					// else if(r == 2)
-				}
-				else if (r == 2.0f)
-				{
+					break;
+				case 2:
 					// BotSay(": bah I hate levels with lava\n");
 					qc::BotSay(self, qstr::bah_i_hate_levels_with_lava);
 					// else if(r == 3)
-				}
-				else if (r == 3.0f)
-				{
+					break;
+				case 3:
 					// BotSayInit();
 					qc::BotSayInit(self);
 					// BotSay2(": good job ");
@@ -790,9 +771,8 @@ void bot_chat (Ent self)
 					// BotSay2("\n");
 					qc::BotSay2(qstr::nl);
 					// else if(r == 4)
-				}
-				else if (r == 4.0f)
-				{
+					break;
+				case 4:
 					// BotSayInit();
 					qc::BotSayInit(self);
 					// BotSay2(": nice backflip ");
@@ -802,18 +782,17 @@ void bot_chat (Ent self)
 					// BotSay2("\n");
 					qc::BotSay2(qstr::nl);
 					// else if(r == 5)
-				}
-				else if (r == 5.0f)
-				{
+					break;
+				case 5:
 					// BotSay(": watch your step\n");
 					qc::BotSay(self, qstr::watch_your_step_nl);
 					// else
 					// BotSay(": hehe\n");
-				}
-				else
-				{
+					break;
+				default:
 					qc::BotSay(self, qstr::hehe_nl);
 					// b_topic = 6;
+					break;
 				}
 				G->b_topic = 6.0f;
 			}
@@ -824,8 +803,9 @@ void bot_chat (Ent self)
 			if (G->b_originator != self)
 			{
 				// if(r == 1)
-				if (r == 1.0f)
+				switch (qcpp_case (r))
 				{
+				case 1:
 					// BotSayInit();
 					qc::BotSayInit(self);
 					// BotSay2(": yeah right ");
@@ -837,46 +817,42 @@ void bot_chat (Ent self)
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(r == 2)
-				}
-				else if (r == 2.0f)
-				{
+					break;
+				case 2:
 					// BotSay(": ping\n");
 					qc::BotSay(self, qstr::ping_nl);
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(r == 3)
-				}
-				else if (r == 3.0f)
-				{
+					break;
+				case 3:
 					// BotSay(": shuddup, you're an lpb\n");
 					qc::BotSay(self, qstr::shuddup_you_re_an_lpb_nl);
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(r == 4)
-				}
-				else if (r == 4.0f)
-				{
+					break;
+				case 4:
 					// BotSay(": lag my eye\n");
 					qc::BotSay(self, qstr::lag_my_eye_nl);
 					// bot_start_topic(0);
 					qc::bot_start_topic(self, 0.0f);
 					// else if(r == 5)
-				}
-				else if (r == 5.0f)
-				{
+					break;
+				case 5:
 					// BotSay(": yeah\n");
 					qc::BotSay(self, qstr::yeah_nl);
 					// bot_start_topic(11);
 					qc::bot_start_topic(self, 11.0f);
 					// else
 					// BotSay(": totally\n");
-				}
-				else
-				{
+					break;
+				default:
 					qc::BotSay(self, qstr::totally_nl);
 					// bot_start_topic(11);
 					qc::bot_start_topic(self, 11.0f);
 					// self.b_chattime = 0;
+					break;
 				}
 			}
 			break;

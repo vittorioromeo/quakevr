@@ -1832,43 +1832,44 @@ void MG3_ShubTestFrame ()
 			bi::dprint (qstr::mg3shubtest_the_dawn_of_the_machine);
 			// else if(request == 2) { mg3st_step = 1; mg3st_next = time; }
 		}
-		else if (request == 2.0f)
-		{
-			G->mg3st_step = 1.0f;
-			G->mg3st_next = G->time;
-			// else if(request == 4) { mg3st_step = 20; mg3st_next = time; }
-		}
-		else if (request == 4.0f)
-		{
-			G->mg3st_step = 20.0f;
-			G->mg3st_next = G->time;
-			// else if(request == 3)
-		}
-		else if (request == 3.0f)
-		{
-			// if(mapname != "boss2") dprint("mg3shubtest: Dawn of the Machine's boss2 needed\n");
-			if (QI(QCPP_SNE(G->mapname, qstr::boss2)))
-			{
-				bi::dprint (qstr::mg3shubtest_dawn_of_the_machine_s);
-				// else { mg3st_step = 50; mg3st_next = time; }
-			}
-			else
-			{
-				G->mg3st_step = 50.0f;
-				G->mg3st_next = G->time;
-				// else if(request == 5) { mg3st_step = 30; mg3st_next = time; }
-			}
-		}
-		else if (request == 5.0f)
-		{
-			G->mg3st_step = 30.0f;
-			G->mg3st_next = G->time;
-			// else dprint(sprintf("mg3shubtest: unknown request %g\n", request));
-		}
 		else
 		{
-			bi::dprint (bi::sprintf (qstr::mg3shubtest_unknown_request_g_nl, request));
-			// self = oldself; other = oldother; activator = oldact;
+			switch (qcpp_case (request))
+			{
+			case 2:
+				G->mg3st_step = 1.0f;
+				G->mg3st_next = G->time;
+				// else if(request == 4) { mg3st_step = 20; mg3st_next = time; }
+				break;
+			case 4:
+				G->mg3st_step = 20.0f;
+				G->mg3st_next = G->time;
+				// else if(request == 3)
+				break;
+			case 3:
+				// if(mapname != "boss2") dprint("mg3shubtest: Dawn of the Machine's boss2 needed\n");
+				if (QI(QCPP_SNE(G->mapname, qstr::boss2)))
+				{
+					bi::dprint (qstr::mg3shubtest_dawn_of_the_machine_s);
+					// else { mg3st_step = 50; mg3st_next = time; }
+				}
+				else
+				{
+					G->mg3st_step = 50.0f;
+					G->mg3st_next = G->time;
+					// else if(request == 5) { mg3st_step = 30; mg3st_next = time; }
+				}
+				break;
+			case 5:
+				G->mg3st_step = 30.0f;
+				G->mg3st_next = G->time;
+				// else dprint(sprintf("mg3shubtest: unknown request %g\n", request));
+				break;
+			default:
+				bi::dprint (bi::sprintf (qstr::mg3shubtest_unknown_request_g_nl, request));
+				// self = oldself; other = oldother; activator = oldact;
+				break;
+			}
 		}
 	}
 	G->self = Ent (oldself);

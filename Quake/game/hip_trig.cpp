@@ -130,22 +130,25 @@ void keytrigger_use ()
 			// else
 			// if(world.worldtype == 2)
 		}
-		else if (E(G->world)->worldtype == 2.0f)
+		else
 		{
-			// centerprint(activator, "You need the gold keycard");
-			qc::centerprint(G->activator, qstr::you_need_the_gold_keycard);
-			// else if(world.worldtype == 1)
-		}
-		else if (E(G->world)->worldtype == 1.0f)
-		{
-			// centerprint(activator, "You need the gold runekey");
-			qc::centerprint(G->activator, qstr::you_need_the_gold_runekey);
-			// else if(world.worldtype == 0)
-		}
-		else if (E(G->world)->worldtype == 0.0f)
-		{
-			// centerprint(activator, "You need the gold key");
-			qc::centerprint(G->activator, qstr::you_need_the_gold_key);
+			switch (qcpp_case (E(G->world)->worldtype))
+			{
+			case 2:
+				// centerprint(activator, "You need the gold keycard");
+				qc::centerprint(G->activator, qstr::you_need_the_gold_keycard);
+				// else if(world.worldtype == 1)
+				break;
+			case 1:
+				// centerprint(activator, "You need the gold runekey");
+				qc::centerprint(G->activator, qstr::you_need_the_gold_runekey);
+				// else if(world.worldtype == 0)
+				break;
+			case 0:
+				// centerprint(activator, "You need the gold key");
+				qc::centerprint(G->activator, qstr::you_need_the_gold_key);
+				break;
+			}
 		}
 		// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);

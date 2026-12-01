@@ -12500,218 +12500,207 @@ void VR_Embed_TestFrame ()
 			qc::VR_AT_AnimFrame();
 			// else if(vr_et_on == 42)
 		}
-		else if (G->vr_et_on == 42.0f)
-		{
-			// VR_RG_Frame(); // (the reverse grip: vr_revgrip_test.qc)
-			qc::VR_RG_Frame();
-			// else if(vr_et_on == 44)
-		}
-		else if (G->vr_et_on == 44.0f)
-		{
-			// VR_FG_Frame(); // (the flip grip: vr_flipgrip_test.qc)
-			qc::VR_FG_Frame();
-			// else if(vr_et_on == 45)
-		}
-		else if (G->vr_et_on == 45.0f)
-		{
-			// VR_FGT_Frame(); // (the flip grip's gate: vr_flipgate_test.qc)
-			qc::VR_FGT_Frame(game::self ());
-			// else if(vr_et_on == 7)
-		}
-		else if (G->vr_et_on == 7.0f)
-		{
-			// if(time - vr_et_t0 > VR_ET_GIVEUP)
-			if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
-			{
-				// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
-				bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
-				// cvar_set("vr_embed", "1");
-				bi::cvar_set (qstr::vr_embed, qstr::n1);
-				// VR_EH_NextCase();
-				qc::VR_EH_NextCase(game::self ());
-			}
-			// VR_EH_Step();
-			qc::VR_EH_Step();
-			// else if(vr_et_on == 24)
-		}
-		else if (G->vr_et_on == 24.0f)
-		{
-			// if(time - vr_et_t0 > VR_ET_GIVEUP)
-			if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
-			{
-				// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
-				bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
-				// cvar_set("vr_embed", "1");
-				bi::cvar_set (qstr::vr_embed, qstr::n1);
-				// VR_EH_NextCase();
-				qc::VR_EH_NextCase(game::self ());
-			}
-			// VR_EF_Step();
-			qc::VR_EF_Step();
-			// else if(vr_et_on == 25)
-		}
-		else if (G->vr_et_on == 25.0f)
-		{
-			// if(time - vr_et_t0 > VR_ET_GIVEUP)
-			if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
-			{
-				// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
-				bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
-				// cvar_set("vr_embed", "1");
-				bi::cvar_set (qstr::vr_embed, qstr::n1);
-				// VR_EH_NextCase();
-				qc::VR_EH_NextCase(game::self ());
-			}
-			// VR_EC_Step();
-			qc::VR_EC_Step();
-			// else if(vr_et_on == 26)
-		}
-		else if (G->vr_et_on == 26.0f)
-		{
-			// if(time - vr_et_t0 > VR_ET_GIVEUP)
-			if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
-			{
-				// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
-				bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
-				// VR_LA_Next();
-				qc::VR_LA_Next(game::self ());
-			}
-			// VR_LA_Step();
-			qc::VR_LA_Step();
-			// else if(vr_et_on == 28)
-		}
-		else if (G->vr_et_on == 28.0f)
-		{
-			// if(time - vr_et_t0 > VR_ET_GIVEUP)
-			if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
-			{
-				// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
-				bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
-				// VR_EH_NextCase();
-				qc::VR_EH_NextCase(game::self ());
-			}
-			// VR_E8_Step();
-			qc::VR_E8_Step();
-			// else if(vr_et_on == 49)
-		}
-		else if (G->vr_et_on == 49.0f)
-		{
-			// if(time - vr_et_t0 > VR_ET_GIVEUP)
-			if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
-			{
-				// VR_Test_Check(FALSE, sprintf("timed out: state %g", vr_et_s));
-				bi::sprintf (qstr::timed_out_state_g, G->vr_et_s);
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
-				// VR_SKL_End();
-				qc::VR_SKL_End();
-				// else
-				// VR_SKL_Step();
-			}
-			else
-			{
-				qc::VR_SKL_Step();
-				// else if(vr_et_on == 29)
-			}
-		}
-		else if (G->vr_et_on == 29.0f)
-		{
-			// if(time - vr_et_t0 > VR_ET_GIVEUP)
-			if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
-			{
-				// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
-				bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
-				// VR_E9_Next();
-				qc::VR_E9_Next(game::self ());
-			}
-			// VR_E9_Step();
-			qc::VR_E9_Step();
-			// else if(vr_et_on == 34)
-		}
-		else if (G->vr_et_on == 34.0f)
-		{
-			// if(time - vr_et_t0 > VR_ET_GIVEUP)
-			if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
-			{
-				// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
-				bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
-				// VR_EP_Next();
-				qc::VR_EP_Next(game::self ());
-			}
-			// VR_EQ_Step();
-			qc::VR_EQ_Step();
-			// else if(vr_et_on == 52)
-		}
-		else if (G->vr_et_on == 52.0f)
-		{
-			// if(time - vr_et_t0 > VR_ET_GIVEUP)
-			if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
-			{
-				// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
-				bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
-				// VR_ED_Next();
-				qc::VR_ED_Next();
-			}
-			// VR_ED_Step();
-			qc::VR_ED_Step();
-			// else if(vr_et_on == 30)
-		}
-		else if (G->vr_et_on == 30.0f)
-		{
-			// if(time - vr_et_t0 > VR_ET_GIVEUP)
-			if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
-			{
-				// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
-				bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
-				// VR_EP_Next();
-				qc::VR_EP_Next(game::self ());
-			}
-			// VR_EP_Step();
-			qc::VR_EP_Step();
-			// else if(vr_et_on == 8)
-		}
-		else if (G->vr_et_on == 8.0f)
-		{
-			// VR_EH_Scene();
-			qc::VR_EH_Scene();
-			// else if(vr_et_on == 11)
-		}
-		else if (G->vr_et_on == 11.0f)
-		{
-			// if(time - vr_et_t0 > VR_ET_GIVEUP)
-			if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
-			{
-				// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
-				bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
-				// cvar_set("vr_embed", "1");
-				bi::cvar_set (qstr::vr_embed, qstr::n1);
-				// VR_EM_NextCase();
-				qc::VR_EM_NextCase(game::self ());
-			}
-			// VR_EM_Step();
-			qc::VR_EM_Step();
-			// else if(vr_et_on == 12)
-		}
-		else if (G->vr_et_on == 12.0f)
-		{
-			// VR_EM_Scene();
-			qc::VR_EM_Scene();
-			// else
-			// VR_ET_Scene();
-		}
 		else
 		{
-			qc::VR_ET_Scene();
-			// self = oself;
+			switch (qcpp_case (G->vr_et_on))
+			{
+			case 42:
+				// VR_RG_Frame(); // (the reverse grip: vr_revgrip_test.qc)
+				qc::VR_RG_Frame();
+				// else if(vr_et_on == 44)
+				break;
+			case 44:
+				// VR_FG_Frame(); // (the flip grip: vr_flipgrip_test.qc)
+				qc::VR_FG_Frame();
+				// else if(vr_et_on == 45)
+				break;
+			case 45:
+				// VR_FGT_Frame(); // (the flip grip's gate: vr_flipgate_test.qc)
+				qc::VR_FGT_Frame(game::self ());
+				// else if(vr_et_on == 7)
+				break;
+			case 7:
+				// if(time - vr_et_t0 > VR_ET_GIVEUP)
+				if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
+				{
+					// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
+					bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
+					qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
+					// cvar_set("vr_embed", "1");
+					bi::cvar_set (qstr::vr_embed, qstr::n1);
+					// VR_EH_NextCase();
+					qc::VR_EH_NextCase(game::self ());
+				}
+				// VR_EH_Step();
+				qc::VR_EH_Step();
+				// else if(vr_et_on == 24)
+				break;
+			case 24:
+				// if(time - vr_et_t0 > VR_ET_GIVEUP)
+				if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
+				{
+					// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
+					bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
+					qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
+					// cvar_set("vr_embed", "1");
+					bi::cvar_set (qstr::vr_embed, qstr::n1);
+					// VR_EH_NextCase();
+					qc::VR_EH_NextCase(game::self ());
+				}
+				// VR_EF_Step();
+				qc::VR_EF_Step();
+				// else if(vr_et_on == 25)
+				break;
+			case 25:
+				// if(time - vr_et_t0 > VR_ET_GIVEUP)
+				if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
+				{
+					// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
+					bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
+					qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
+					// cvar_set("vr_embed", "1");
+					bi::cvar_set (qstr::vr_embed, qstr::n1);
+					// VR_EH_NextCase();
+					qc::VR_EH_NextCase(game::self ());
+				}
+				// VR_EC_Step();
+				qc::VR_EC_Step();
+				// else if(vr_et_on == 26)
+				break;
+			case 26:
+				// if(time - vr_et_t0 > VR_ET_GIVEUP)
+				if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
+				{
+					// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
+					bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
+					qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
+					// VR_LA_Next();
+					qc::VR_LA_Next(game::self ());
+				}
+				// VR_LA_Step();
+				qc::VR_LA_Step();
+				// else if(vr_et_on == 28)
+				break;
+			case 28:
+				// if(time - vr_et_t0 > VR_ET_GIVEUP)
+				if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
+				{
+					// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
+					bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
+					qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
+					// VR_EH_NextCase();
+					qc::VR_EH_NextCase(game::self ());
+				}
+				// VR_E8_Step();
+				qc::VR_E8_Step();
+				// else if(vr_et_on == 49)
+				break;
+			case 49:
+				// if(time - vr_et_t0 > VR_ET_GIVEUP)
+				if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
+				{
+					// VR_Test_Check(FALSE, sprintf("timed out: state %g", vr_et_s));
+					bi::sprintf (qstr::timed_out_state_g, G->vr_et_s);
+					qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
+					// VR_SKL_End();
+					qc::VR_SKL_End();
+					// else
+					// VR_SKL_Step();
+				}
+				else
+				{
+					qc::VR_SKL_Step();
+					// else if(vr_et_on == 29)
+				}
+				break;
+			case 29:
+				// if(time - vr_et_t0 > VR_ET_GIVEUP)
+				if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
+				{
+					// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
+					bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
+					qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
+					// VR_E9_Next();
+					qc::VR_E9_Next(game::self ());
+				}
+				// VR_E9_Step();
+				qc::VR_E9_Step();
+				// else if(vr_et_on == 34)
+				break;
+			case 34:
+				// if(time - vr_et_t0 > VR_ET_GIVEUP)
+				if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
+				{
+					// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
+					bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
+					qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
+					// VR_EP_Next();
+					qc::VR_EP_Next(game::self ());
+				}
+				// VR_EQ_Step();
+				qc::VR_EQ_Step();
+				// else if(vr_et_on == 52)
+				break;
+			case 52:
+				// if(time - vr_et_t0 > VR_ET_GIVEUP)
+				if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
+				{
+					// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
+					bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
+					qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
+					// VR_ED_Next();
+					qc::VR_ED_Next();
+				}
+				// VR_ED_Step();
+				qc::VR_ED_Step();
+				// else if(vr_et_on == 30)
+				break;
+			case 30:
+				// if(time - vr_et_t0 > VR_ET_GIVEUP)
+				if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
+				{
+					// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
+					bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
+					qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
+					// VR_EP_Next();
+					qc::VR_EP_Next(game::self ());
+				}
+				// VR_EP_Step();
+				qc::VR_EP_Step();
+				// else if(vr_et_on == 8)
+				break;
+			case 8:
+				// VR_EH_Scene();
+				qc::VR_EH_Scene();
+				// else if(vr_et_on == 11)
+				break;
+			case 11:
+				// if(time - vr_et_t0 > VR_ET_GIVEUP)
+				if ((G->time - G->vr_et_t0) > G->MOVETYPE_BOUNCE_)
+				{
+					// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
+					bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
+					qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
+					// cvar_set("vr_embed", "1");
+					bi::cvar_set (qstr::vr_embed, qstr::n1);
+					// VR_EM_NextCase();
+					qc::VR_EM_NextCase(game::self ());
+				}
+				// VR_EM_Step();
+				qc::VR_EM_Step();
+				// else if(vr_et_on == 12)
+				break;
+			case 12:
+				// VR_EM_Scene();
+				qc::VR_EM_Scene();
+				// else
+				// VR_ET_Scene();
+				break;
+			default:
+				qc::VR_ET_Scene();
+				// self = oself;
+				break;
+			}
 		}
 		break;
 	}

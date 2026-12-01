@@ -5129,109 +5129,105 @@ void VR_AG_ShootProp (Ent p)
 							qc::W_FireSpikes(h, ternary_77519);
 							// else if(wid == WID_NAILPISTOL)      { W_FireNailPistol(h); VR_NailPistol_PropShot(p); } // (vr_nailpistol.qc: its slide)
 						}
-						else if (wid == 29.0f)
+						else
 						{
-							qc::W_FireNailPistol(h);
-							qc::VR_NailPistol_PropShot(p);
-							// else if(wid == WID_FLAREGUN)        { W_FireFlareGun(h); } // (vr_flaregun.qc: the clip below)
-						}
-						else if (wid == 30.0f)
-						{
-							qc::W_FireFlareGun(game::self (), h);
-							// else if(wid == WID_REVOLVER)        { W_FireRevolver(h); } // (vr_revolver.qc: a slug a shot)
-						}
-						else if (wid == 31.0f)
-						{
-							qc::W_FireRevolver(h);
-							// else if(wid == WID_GRENADE_LAUNCHER)
-						}
-						else if (wid == 8.0f)
-						{
-							// if(p.weaponflags & QVR_WPNFLAG_USE_SECONDARY_AMMO) { W_FireMultiGrenade(h); } else { W_FireGrenade(h); }
-							if ((float)((int)E(p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
+							switch (qcpp_case (wid))
 							{
-								qc::W_FireMultiGrenade(game::self (), h);
+							case 29:
+								qc::W_FireNailPistol(h);
+								qc::VR_NailPistol_PropShot(p);
+								// else if(wid == WID_FLAREGUN)        { W_FireFlareGun(h); } // (vr_flaregun.qc: the clip below)
+								break;
+							case 30:
+								qc::W_FireFlareGun(game::self (), h);
+								// else if(wid == WID_REVOLVER)        { W_FireRevolver(h); } // (vr_revolver.qc: a slug a shot)
+								break;
+							case 31:
+								qc::W_FireRevolver(h);
+								// else if(wid == WID_GRENADE_LAUNCHER)
+								break;
+							case 8:
+								// if(p.weaponflags & QVR_WPNFLAG_USE_SECONDARY_AMMO) { W_FireMultiGrenade(h); } else { W_FireGrenade(h); }
+								if ((float)((int)E(p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
+								{
+									qc::W_FireMultiGrenade(game::self (), h);
+								}
+								else
+								{
+									qc::W_FireGrenade(h);
+									// else if(wid == WID_ROCKET_LAUNCHER)
+								}
+								break;
+							case 10:
+								// if(p.weaponflags & QVR_WPNFLAG_USE_SECONDARY_AMMO) { W_FireMultiRocket(h); } else { W_FireRocket(h); }
+								if ((float)((int)E(p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
+								{
+									qc::W_FireMultiRocket(game::self (), h);
+								}
+								else
+								{
+									qc::W_FireRocket(h);
+									// else if(wid == WID_PROXIMITY_GUN)   { W_FireProximityGrenade(h); }
+								}
+								break;
+							case 9:
+								qc::W_FireProximityGrenade(h);
+								// else if(wid == WID_LASER_CANNON)    { HIP_FireLaser(h, self.vr_ag_shots & 1); }
+								break;
+							case 12:
+								qc::HIP_FireLaser(game::self (), h, (float)((int)E(G->self)->vr_ag_shots & (int)1.0f));
+								// else if(wid == WID_LIGHTNING)
+								break;
+							case 11:
+								// if(self.waterlevel > 1)
+								if (E(G->self)->waterlevel > 1.0f)
+								{
+									// self.button0 = 0;
+									game::self ().set (&qfields::button0, 0.0f);
+									// self.weaponinst = world;
+									game::self ().set (&qfields::weaponinst, G->world);
+									// vr_fire_spread_extra = 0;
+									G->vr_fire_spread_extra = 0.0f;
+									// VR_AmmoUtil_SetAmmoCountByAmmoId(self, aid, pocket); // (its pocket's cells back)
+									qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->self, aid, pocket);
+									// return; // (it would discharge: never under water)
+									return;
+								}
+								// W_FireLightning(h);
+								qc::W_FireLightning(h);
+								// traceline(self.muzzlepos, self.muzzlepos + dir * 600, TRUE, self);
+								bi::traceline (E(G->self)->muzzlepos, E(G->self)->muzzlepos + (dir * 600.0f), G->TRUE_, G->self);
+								// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
+								qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+								// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
+								qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+								// WriteEntity(MSG_BROADCAST, p);
+								qc::WriteEntity(G->cVR_OffHand, p);
+								// WriteByte(MSG_BROADCAST, 0); // (the disambiguator: no hand's)
+								qc::WriteByte(G->cVR_OffHand, 0.0f);
+								// WriteVec3(MSG_BROADCAST, self.muzzlepos);
+								bi::WriteVec3 (G->cVR_OffHand, E(G->self)->muzzlepos);
+								// WriteVec3(MSG_BROADCAST, trace_endpos);
+								bi::WriteVec3 (G->cVR_OffHand, G->trace_endpos);
+								// else if(wid == WID_GRUNTGUN)
+								break;
+							case 15:
+								// if(cvar_hget(cvarh_vr_grunt_burst)) { VR_FireBurstRound(h); } else { VR_FireGruntGun(h); }
+								t0 = qbi::cvar_hget(G->cvarh_vr_grunt_burst) != 0.0f;
+								if (QI(t0))
+								{
+									qc::VR_FireBurstRound(h);
+								}
+								else
+								{
+									qc::VR_FireGruntGun(h);
+									// else if(wid == WID_ENFRIFLE)        { VR_FireEnforcerRifle(h); }
+								}
+								break;
+							case 16:
+								qc::VR_FireEnforcerRifle(game::self (), h);
+								break;
 							}
-							else
-							{
-								qc::W_FireGrenade(h);
-								// else if(wid == WID_ROCKET_LAUNCHER)
-							}
-						}
-						else if (wid == 10.0f)
-						{
-							// if(p.weaponflags & QVR_WPNFLAG_USE_SECONDARY_AMMO) { W_FireMultiRocket(h); } else { W_FireRocket(h); }
-							if ((float)((int)E(p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
-							{
-								qc::W_FireMultiRocket(game::self (), h);
-							}
-							else
-							{
-								qc::W_FireRocket(h);
-								// else if(wid == WID_PROXIMITY_GUN)   { W_FireProximityGrenade(h); }
-							}
-						}
-						else if (wid == 9.0f)
-						{
-							qc::W_FireProximityGrenade(h);
-							// else if(wid == WID_LASER_CANNON)    { HIP_FireLaser(h, self.vr_ag_shots & 1); }
-						}
-						else if (wid == 12.0f)
-						{
-							qc::HIP_FireLaser(game::self (), h, (float)((int)E(G->self)->vr_ag_shots & (int)1.0f));
-							// else if(wid == WID_LIGHTNING)
-						}
-						else if (wid == 11.0f)
-						{
-							// if(self.waterlevel > 1)
-							if (E(G->self)->waterlevel > 1.0f)
-							{
-								// self.button0 = 0;
-								game::self ().set (&qfields::button0, 0.0f);
-								// self.weaponinst = world;
-								game::self ().set (&qfields::weaponinst, G->world);
-								// vr_fire_spread_extra = 0;
-								G->vr_fire_spread_extra = 0.0f;
-								// VR_AmmoUtil_SetAmmoCountByAmmoId(self, aid, pocket); // (its pocket's cells back)
-								qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->self, aid, pocket);
-								// return; // (it would discharge: never under water)
-								return;
-							}
-							// W_FireLightning(h);
-							qc::W_FireLightning(h);
-							// traceline(self.muzzlepos, self.muzzlepos + dir * 600, TRUE, self);
-							bi::traceline (E(G->self)->muzzlepos, E(G->self)->muzzlepos + (dir * 600.0f), G->TRUE_, G->self);
-							// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-							qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
-							// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-							qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
-							// WriteEntity(MSG_BROADCAST, p);
-							qc::WriteEntity(G->cVR_OffHand, p);
-							// WriteByte(MSG_BROADCAST, 0); // (the disambiguator: no hand's)
-							qc::WriteByte(G->cVR_OffHand, 0.0f);
-							// WriteVec3(MSG_BROADCAST, self.muzzlepos);
-							bi::WriteVec3 (G->cVR_OffHand, E(G->self)->muzzlepos);
-							// WriteVec3(MSG_BROADCAST, trace_endpos);
-							bi::WriteVec3 (G->cVR_OffHand, G->trace_endpos);
-							// else if(wid == WID_GRUNTGUN)
-						}
-						else if (wid == 15.0f)
-						{
-							// if(cvar_hget(cvarh_vr_grunt_burst)) { VR_FireBurstRound(h); } else { VR_FireGruntGun(h); }
-							t0 = qbi::cvar_hget(G->cvarh_vr_grunt_burst) != 0.0f;
-							if (QI(t0))
-							{
-								qc::VR_FireBurstRound(h);
-							}
-							else
-							{
-								qc::VR_FireGruntGun(h);
-								// else if(wid == WID_ENFRIFLE)        { VR_FireEnforcerRifle(h); }
-							}
-						}
-						else if (wid == 16.0f)
-						{
-							qc::VR_FireEnforcerRifle(game::self (), h);
 						}
 						// self.button0 = 0;
 					}

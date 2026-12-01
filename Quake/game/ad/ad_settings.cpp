@@ -809,314 +809,258 @@ void ad_ImpulseCommands ()
 		qc::ad_W_ChangeWeapon(G->self);
 		// else if (self.impulse == 10) ad_CycleWeaponCommand();
 	}
-	else if (E(G->self)->impulse == 10.0f)
+	else
 	{
-		qc::ad_CycleWeaponCommand();
-		// else if (self.impulse == 12) ad_CycleWeaponReverseCommand();
-	}
-	else if (E(G->self)->impulse == 12.0f)
-	{
-		qc::ad_CycleWeaponReverseCommand();
-		// else if (self.impulse == 100) ad_toggleautoaim();  // Toggle auto aim
-	}
-	else if (E(G->self)->impulse == 100.0f)
-	{
-		qc::ad_toggleautoaim(game::self ());
-		// else if (self.impulse == 105) ad_toggleprojsize();  // Toggle player proj size
-	}
-	else if (E(G->self)->impulse == 105.0f)
-	{
-		qc::ad_toggleprojsize(game::self ());
-		// else if (self.impulse == 110) ad_togglezaware();  // Toggle Z aware monsters
-	}
-	else if (E(G->self)->impulse == 110.0f)
-	{
-		qc::ad_togglezaware(game::self ());
-		// else if (self.impulse == 115) ad_togglepixels();  // Toggle texture modes
-	}
-	else if (E(G->self)->impulse == 115.0f)
-	{
-		qc::ad_togglepixels(game::self ());
-		// else if (self.impulse == 120) ad_togglefootstep();  // Toggle footstep sound
-	}
-	else if (E(G->self)->impulse == 120.0f)
-	{
-		qc::ad_togglefootstep(game::self ());
-		// else if (self.impulse == 125) ad_toggleliquiddmg(); // Toggle liquid damage
-	}
-	else if (E(G->self)->impulse == 125.0f)
-	{
-		qc::ad_toggleliquiddmg(game::self ());
-		// else if (self.impulse == 130) ad_toggleshotgunproj(); // Toggle SG Projectile
-	}
-	else if (E(G->self)->impulse == 130.0f)
-	{
-		qc::ad_toggleshotgunproj(game::self ());
-		// else if (self.impulse == 135) ad_toggleshotguncase(); // Toggle SG Casing
-	}
-	else if (E(G->self)->impulse == 135.0f)
-	{
-		qc::ad_toggleshotguncase(game::self ());
-		// else if (self.impulse == 137) ad_toggletrackmissile(); // Toggle tracking missiles on death
-	}
-	else if (E(G->self)->impulse == 137.0f)
-	{
-		qc::ad_toggletrackmissile(game::self ());
-		// else if (self.impulse == 140) ad_display_version(); // Display MOD config flag
-	}
-	else if (E(G->self)->impulse == 140.0f)
-	{
-		qc::ad_display_version(game::self ());
-		// else if (self.impulse == 142) ad_display_playinfo(); // Display Player information
-	}
-	else if (E(G->self)->impulse == 142.0f)
-	{
-		qc::ad_display_playinfo(game::self ());
-		// else if (self.impulse == 145) ad_StartIntermissionCamera();
-	}
-	else if (E(G->self)->impulse == 145.0f)
-	{
-		qc::ad_StartIntermissionCamera();
-		// else if (self.impulse == 150) ad_togglecoopartifacts();// Toggle COOP can drop artifacts
-	}
-	else if (E(G->self)->impulse == 150.0f)
-	{
-		qc::ad_togglecoopartifacts(game::self ());
-		// else if (self.impulse == 152) ad_togglecoopweapons(); // Toggle COOP weapons to respawn
-	}
-	else if (E(G->self)->impulse == 152.0f)
-	{
-		qc::ad_togglecoopweapons(game::self ());
-		// else if (self.impulse == 154) ad_togglecoophealth(); // Toggle COOP health to respawn
-	}
-	else if (E(G->self)->impulse == 154.0f)
-	{
-		qc::ad_togglecoophealth(game::self ());
-		// else if (self.impulse == 156) ad_togglecoopammoboxes();// Toggle COOP ammo boxes to respawn
-	}
-	else if (E(G->self)->impulse == 156.0f)
-	{
-		qc::ad_togglecoopammoboxes(game::self ());
-		// else if (self.impulse == 158) ad_togglecooppowerups(); // Toggle COOP powerups to respawn
-	}
-	else if (E(G->self)->impulse == 158.0f)
-	{
-		qc::ad_togglecooppowerups(game::self ());
-		// else if (self.impulse == 160) ad_toggleweather();  // Toggle Weather Systems
-	}
-	else if (E(G->self)->impulse == 160.0f)
-	{
-		qc::ad_toggleweather(game::self ());
-		// else if (self.impulse == 162) ad_togglehpmax(0.25); // Toggle HP Max 0.25/0.5/0.75/1.0
-	}
-	else if (E(G->self)->impulse == 162.0f)
-	{
-		qc::ad_togglehpmax(0.25f);
-		// else if (self.impulse == 164) ad_togglehpmax(0.50); // Toggle HP Max between 0.5/1.0
-	}
-	else if (E(G->self)->impulse == 164.0f)
-	{
-		qc::ad_togglehpmax(0.5f);
-		// else if (self.impulse == 166) ad_togglenotargetblock();// Toggle notarget block on items
-	}
-	else if (E(G->self)->impulse == 166.0f)
-	{
-		qc::ad_togglenotargetblock(game::self ());
-		// else if (self.impulse == 168) ad_togglenomwheelskip(); // Toggle no mouse wheel skip
-	}
-	else if (E(G->self)->impulse == 168.0f)
-	{
-		qc::ad_togglenomwheelskip(game::self ());
-		// else if (self.impulse == 170) ad_togglebodyremoval(); // Toggle monster body fade/removal
-	}
-	else if (E(G->self)->impulse == 170.0f)
-	{
-		qc::ad_togglebodyremoval(game::self ());
-		// else if (self.impulse == 175) ad_display_customkeys(); // Display Custom Key inventory
-	}
-	else if (E(G->self)->impulse == 175.0f)
-	{
-		qc::ad_display_customkeys(game::self ());
-		// else if (self.impulse == 178) ad_CycleThroughHuds(); // Cycle through different custom HUDS
-	}
-	else if (E(G->self)->impulse == 178.0f)
-	{
-		qc::ad_CycleThroughHuds(game::self ());
-		// else if (self.impulse == 180) ad_display_secrets(); // Display a list of secret locations
-	}
-	else if (E(G->self)->impulse == 180.0f)
-	{
-		qc::ad_display_secrets(game::self ());
-		// else if (self.impulse == 182) ad_display_secretlocs(); // Display secret locations
-	}
-	else if (E(G->self)->impulse == 182.0f)
-	{
-		qc::ad_display_secretlocs(game::self ());
-		// else if (self.impulse == 184) ad_display_monsleft(); // Display a list of monsters left
-	}
-	else if (E(G->self)->impulse == 184.0f)
-	{
-		qc::ad_display_monsleft(game::self ());
-		// else if (self.impulse == 185) ad_display_monsqty(); // Display a table of monster type/qty
-	}
-	else if (E(G->self)->impulse == 185.0f)
-	{
-		qc::ad_display_monsqty();
-		// else if (self.impulse == 186) ad_display_ammostats(); // Display a list of Ammo Stats
-	}
-	else if (E(G->self)->impulse == 186.0f)
-	{
-		qc::ad_display_ammostats(game::self ());
-		// else if (self.impulse == 190) ad_display_randomizer(); // Display current random seed
-	}
-	else if (E(G->self)->impulse == 190.0f)
-	{
-		qc::ad_display_randomizer(game::self ());
-		// else if (self.impulse == 192) ad_display_randflags(); // Display current settings
-	}
-	else if (E(G->self)->impulse == 192.0f)
-	{
-		qc::ad_display_randflags(game::self ());
-		// else if (self.impulse == 194) ad_display_randupgrade();// Display weapon upgrades
-	}
-	else if (E(G->self)->impulse == 194.0f)
-	{
-		qc::ad_display_randupgrade(game::self ());
-		// else if (self.impulse == 196) ad_reset_randomizer(); // Reset seed for Chaos system
-	}
-	else if (E(G->self)->impulse == 196.0f)
-	{
-		qc::ad_reset_randomizer(game::self ());
-		// else if (self.impulse == 200) ad_toggleupgradeaxe(); // Toggle Axe Upgrade
-	}
-	else if (E(G->self)->impulse == 200.0f)
-	{
-		qc::ad_toggleupgradeaxe();
-		// else if (self.impulse == 202) ad_toggleupgradehook(); // Toggle GrappleHook Upgrade
-	}
-	else if (E(G->self)->impulse == 202.0f)
-	{
-		qc::ad_toggleupgradehook();
-		// else if (self.impulse == 205) ad_toggleupgradessg(); // Toggle Shotgun Upgrade
-	}
-	else if (E(G->self)->impulse == 205.0f)
-	{
-		qc::ad_toggleupgradessg();
-		// else if (self.impulse == 210) ad_toggleupgradelg(); // Toggle Lightning Upgrade
-	}
-	else if (E(G->self)->impulse == 210.0f)
-	{
-		qc::ad_toggleupgradelg();
-		// else if (self.impulse == 220) ad_display_configflag(); // Display MOD config flag
-	}
-	else if (E(G->self)->impulse == 220.0f)
-	{
-		qc::ad_display_configflag(game::self ());
-		// else if (self.impulse == 222) ad_showbits_configflag();// Show exact values of flag
-	}
-	else if (E(G->self)->impulse == 222.0f)
-	{
-		qc::ad_showbits_configflag(game::self ());
-		// else if (self.impulse == 225) ad_display_mapvar();  // Display all map variables
-	}
-	else if (E(G->self)->impulse == 225.0f)
-	{
-		qc::ad_display_mapvar(game::self ());
-		// else if (self.impulse == 230) ad_toggledevhelpers(); // Toggle Dev Helpers (mark/arrow)
-	}
-	else if (E(G->self)->impulse == 230.0f)
-	{
-		qc::ad_toggledevhelpers(game::self ());
-		// else if (self.impulse == 235) ad_CycleParticleDebug(); // Cycle particle debug
-	}
-	else if (E(G->self)->impulse == 235.0f)
-	{
-		qc::ad_CycleParticleDebug(game::self ());
-		// else if (self.impulse == 240) ad_givesigil(ad_SVR_RUNE_ALL); // Give all sigils to player
-	}
-	else if (E(G->self)->impulse == 240.0f)
-	{
-		qc::ad_givesigil(game::self (), G->VR_GRAB_AMMO_POUCH_);
-		// else if (self.impulse == 241) ad_givesigil(ad_SVR_RUNE_KEY1); // Give various sigil to player
-	}
-	else if (E(G->self)->impulse == 241.0f)
-	{
-		qc::ad_givesigil(game::self (), G->TRUE_);
-		// else if (self.impulse == 242) ad_givesigil(ad_SVR_RUNE_KEY2); // Will be reset on map load
-	}
-	else if (E(G->self)->impulse == 242.0f)
-	{
-		qc::ad_givesigil(game::self (), G->VR_ATT_DAGGER_);
-		// else if (self.impulse == 243) ad_givesigil(ad_SVR_RUNE_KEY3); // Mainly used for testing
-	}
-	else if (E(G->self)->impulse == 243.0f)
-	{
-		qc::ad_givesigil(game::self (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		// else if (self.impulse == 244) ad_givesigil(ad_SVR_RUNE_KEY4);
-	}
-	else if (E(G->self)->impulse == 244.0f)
-	{
-		qc::ad_givesigil(game::self (), G->FL_CLIENT_);
-		// else if (self.impulse == 245) ad_givekey(ad_IT_KEY1 + ad_IT_KEY2); // Both
-	}
-	else if (E(G->self)->impulse == 245.0f)
-	{
-		qc::ad_givekey(game::self (), 393216.0f);
-		// else if (self.impulse == 9) ad_CheatCommand();
-	}
-	else if (E(G->self)->impulse == 9.0f)
-	{
-		qc::ad_CheatCommand();
-		// else if (self.impulse == 246) ad_LavaShieldCheat();
-	}
-	else if (E(G->self)->impulse == 246.0f)
-	{
-		qc::ad_LavaShieldCheat(game::self ());
-		// else if (self.impulse == 247) ad_AirTankCheat();
-	}
-	else if (E(G->self)->impulse == 247.0f)
-	{
-		qc::ad_AirTankCheat(game::self ());
-		// else if (self.impulse == 248) ad_BlastBeltCheat();
-	}
-	else if (E(G->self)->impulse == 248.0f)
-	{
-		qc::ad_BlastBeltCheat(game::self ());
-		// else if (self.impulse == 249) ad_JumpBootsCheat();
-	}
-	else if (E(G->self)->impulse == 249.0f)
-	{
-		qc::ad_JumpBootsCheat(game::self ());
-		// else if (self.impulse == 250) ad_SharpshooterCheat();
-	}
-	else if (E(G->self)->impulse == 250.0f)
-	{
-		qc::ad_SharpshooterCheat(game::self ());
-		// else if (self.impulse == 251) ad_NailPiercerCheat();
-	}
-	else if (E(G->self)->impulse == 251.0f)
-	{
-		qc::ad_NailPiercerCheat(game::self ());
-		// else if (self.impulse == 252) ad_EnvSuitCheat();
-	}
-	else if (E(G->self)->impulse == 252.0f)
-	{
-		qc::ad_EnvSuitCheat(game::self ());
-		// else if (self.impulse == 253) ad_PentagramCheat();
-	}
-	else if (E(G->self)->impulse == 253.0f)
-	{
-		qc::ad_PentagramCheat(game::self ());
-		// else if (self.impulse == 254) ad_InvisibleCheat();
-	}
-	else if (E(G->self)->impulse == 254.0f)
-	{
-		qc::ad_InvisibleCheat(game::self ());
-		// else if (self.impulse == 255) ad_QuadDamageCheat();
-	}
-	else if (E(G->self)->impulse == 255.0f)
-	{
-		qc::ad_QuadDamageCheat(game::self ());
+		switch (qcpp_case (E(G->self)->impulse))
+		{
+		case 10:
+			qc::ad_CycleWeaponCommand();
+			// else if (self.impulse == 12) ad_CycleWeaponReverseCommand();
+			break;
+		case 12:
+			qc::ad_CycleWeaponReverseCommand();
+			// else if (self.impulse == 100) ad_toggleautoaim();  // Toggle auto aim
+			break;
+		case 100:
+			qc::ad_toggleautoaim(game::self ());
+			// else if (self.impulse == 105) ad_toggleprojsize();  // Toggle player proj size
+			break;
+		case 105:
+			qc::ad_toggleprojsize(game::self ());
+			// else if (self.impulse == 110) ad_togglezaware();  // Toggle Z aware monsters
+			break;
+		case 110:
+			qc::ad_togglezaware(game::self ());
+			// else if (self.impulse == 115) ad_togglepixels();  // Toggle texture modes
+			break;
+		case 115:
+			qc::ad_togglepixels(game::self ());
+			// else if (self.impulse == 120) ad_togglefootstep();  // Toggle footstep sound
+			break;
+		case 120:
+			qc::ad_togglefootstep(game::self ());
+			// else if (self.impulse == 125) ad_toggleliquiddmg(); // Toggle liquid damage
+			break;
+		case 125:
+			qc::ad_toggleliquiddmg(game::self ());
+			// else if (self.impulse == 130) ad_toggleshotgunproj(); // Toggle SG Projectile
+			break;
+		case 130:
+			qc::ad_toggleshotgunproj(game::self ());
+			// else if (self.impulse == 135) ad_toggleshotguncase(); // Toggle SG Casing
+			break;
+		case 135:
+			qc::ad_toggleshotguncase(game::self ());
+			// else if (self.impulse == 137) ad_toggletrackmissile(); // Toggle tracking missiles on death
+			break;
+		case 137:
+			qc::ad_toggletrackmissile(game::self ());
+			// else if (self.impulse == 140) ad_display_version(); // Display MOD config flag
+			break;
+		case 140:
+			qc::ad_display_version(game::self ());
+			// else if (self.impulse == 142) ad_display_playinfo(); // Display Player information
+			break;
+		case 142:
+			qc::ad_display_playinfo(game::self ());
+			// else if (self.impulse == 145) ad_StartIntermissionCamera();
+			break;
+		case 145:
+			qc::ad_StartIntermissionCamera();
+			// else if (self.impulse == 150) ad_togglecoopartifacts();// Toggle COOP can drop artifacts
+			break;
+		case 150:
+			qc::ad_togglecoopartifacts(game::self ());
+			// else if (self.impulse == 152) ad_togglecoopweapons(); // Toggle COOP weapons to respawn
+			break;
+		case 152:
+			qc::ad_togglecoopweapons(game::self ());
+			// else if (self.impulse == 154) ad_togglecoophealth(); // Toggle COOP health to respawn
+			break;
+		case 154:
+			qc::ad_togglecoophealth(game::self ());
+			// else if (self.impulse == 156) ad_togglecoopammoboxes();// Toggle COOP ammo boxes to respawn
+			break;
+		case 156:
+			qc::ad_togglecoopammoboxes(game::self ());
+			// else if (self.impulse == 158) ad_togglecooppowerups(); // Toggle COOP powerups to respawn
+			break;
+		case 158:
+			qc::ad_togglecooppowerups(game::self ());
+			// else if (self.impulse == 160) ad_toggleweather();  // Toggle Weather Systems
+			break;
+		case 160:
+			qc::ad_toggleweather(game::self ());
+			// else if (self.impulse == 162) ad_togglehpmax(0.25); // Toggle HP Max 0.25/0.5/0.75/1.0
+			break;
+		case 162:
+			qc::ad_togglehpmax(0.25f);
+			// else if (self.impulse == 164) ad_togglehpmax(0.50); // Toggle HP Max between 0.5/1.0
+			break;
+		case 164:
+			qc::ad_togglehpmax(0.5f);
+			// else if (self.impulse == 166) ad_togglenotargetblock();// Toggle notarget block on items
+			break;
+		case 166:
+			qc::ad_togglenotargetblock(game::self ());
+			// else if (self.impulse == 168) ad_togglenomwheelskip(); // Toggle no mouse wheel skip
+			break;
+		case 168:
+			qc::ad_togglenomwheelskip(game::self ());
+			// else if (self.impulse == 170) ad_togglebodyremoval(); // Toggle monster body fade/removal
+			break;
+		case 170:
+			qc::ad_togglebodyremoval(game::self ());
+			// else if (self.impulse == 175) ad_display_customkeys(); // Display Custom Key inventory
+			break;
+		case 175:
+			qc::ad_display_customkeys(game::self ());
+			// else if (self.impulse == 178) ad_CycleThroughHuds(); // Cycle through different custom HUDS
+			break;
+		case 178:
+			qc::ad_CycleThroughHuds(game::self ());
+			// else if (self.impulse == 180) ad_display_secrets(); // Display a list of secret locations
+			break;
+		case 180:
+			qc::ad_display_secrets(game::self ());
+			// else if (self.impulse == 182) ad_display_secretlocs(); // Display secret locations
+			break;
+		case 182:
+			qc::ad_display_secretlocs(game::self ());
+			// else if (self.impulse == 184) ad_display_monsleft(); // Display a list of monsters left
+			break;
+		case 184:
+			qc::ad_display_monsleft(game::self ());
+			// else if (self.impulse == 185) ad_display_monsqty(); // Display a table of monster type/qty
+			break;
+		case 185:
+			qc::ad_display_monsqty();
+			// else if (self.impulse == 186) ad_display_ammostats(); // Display a list of Ammo Stats
+			break;
+		case 186:
+			qc::ad_display_ammostats(game::self ());
+			// else if (self.impulse == 190) ad_display_randomizer(); // Display current random seed
+			break;
+		case 190:
+			qc::ad_display_randomizer(game::self ());
+			// else if (self.impulse == 192) ad_display_randflags(); // Display current settings
+			break;
+		case 192:
+			qc::ad_display_randflags(game::self ());
+			// else if (self.impulse == 194) ad_display_randupgrade();// Display weapon upgrades
+			break;
+		case 194:
+			qc::ad_display_randupgrade(game::self ());
+			// else if (self.impulse == 196) ad_reset_randomizer(); // Reset seed for Chaos system
+			break;
+		case 196:
+			qc::ad_reset_randomizer(game::self ());
+			// else if (self.impulse == 200) ad_toggleupgradeaxe(); // Toggle Axe Upgrade
+			break;
+		case 200:
+			qc::ad_toggleupgradeaxe();
+			// else if (self.impulse == 202) ad_toggleupgradehook(); // Toggle GrappleHook Upgrade
+			break;
+		case 202:
+			qc::ad_toggleupgradehook();
+			// else if (self.impulse == 205) ad_toggleupgradessg(); // Toggle Shotgun Upgrade
+			break;
+		case 205:
+			qc::ad_toggleupgradessg();
+			// else if (self.impulse == 210) ad_toggleupgradelg(); // Toggle Lightning Upgrade
+			break;
+		case 210:
+			qc::ad_toggleupgradelg();
+			// else if (self.impulse == 220) ad_display_configflag(); // Display MOD config flag
+			break;
+		case 220:
+			qc::ad_display_configflag(game::self ());
+			// else if (self.impulse == 222) ad_showbits_configflag();// Show exact values of flag
+			break;
+		case 222:
+			qc::ad_showbits_configflag(game::self ());
+			// else if (self.impulse == 225) ad_display_mapvar();  // Display all map variables
+			break;
+		case 225:
+			qc::ad_display_mapvar(game::self ());
+			// else if (self.impulse == 230) ad_toggledevhelpers(); // Toggle Dev Helpers (mark/arrow)
+			break;
+		case 230:
+			qc::ad_toggledevhelpers(game::self ());
+			// else if (self.impulse == 235) ad_CycleParticleDebug(); // Cycle particle debug
+			break;
+		case 235:
+			qc::ad_CycleParticleDebug(game::self ());
+			// else if (self.impulse == 240) ad_givesigil(ad_SVR_RUNE_ALL); // Give all sigils to player
+			break;
+		case 240:
+			qc::ad_givesigil(game::self (), G->VR_GRAB_AMMO_POUCH_);
+			// else if (self.impulse == 241) ad_givesigil(ad_SVR_RUNE_KEY1); // Give various sigil to player
+			break;
+		case 241:
+			qc::ad_givesigil(game::self (), G->TRUE_);
+			// else if (self.impulse == 242) ad_givesigil(ad_SVR_RUNE_KEY2); // Will be reset on map load
+			break;
+		case 242:
+			qc::ad_givesigil(game::self (), G->VR_ATT_DAGGER_);
+			// else if (self.impulse == 243) ad_givesigil(ad_SVR_RUNE_KEY3); // Mainly used for testing
+			break;
+		case 243:
+			qc::ad_givesigil(game::self (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			// else if (self.impulse == 244) ad_givesigil(ad_SVR_RUNE_KEY4);
+			break;
+		case 244:
+			qc::ad_givesigil(game::self (), G->FL_CLIENT_);
+			// else if (self.impulse == 245) ad_givekey(ad_IT_KEY1 + ad_IT_KEY2); // Both
+			break;
+		case 245:
+			qc::ad_givekey(game::self (), 393216.0f);
+			// else if (self.impulse == 9) ad_CheatCommand();
+			break;
+		case 9:
+			qc::ad_CheatCommand();
+			// else if (self.impulse == 246) ad_LavaShieldCheat();
+			break;
+		case 246:
+			qc::ad_LavaShieldCheat(game::self ());
+			// else if (self.impulse == 247) ad_AirTankCheat();
+			break;
+		case 247:
+			qc::ad_AirTankCheat(game::self ());
+			// else if (self.impulse == 248) ad_BlastBeltCheat();
+			break;
+		case 248:
+			qc::ad_BlastBeltCheat(game::self ());
+			// else if (self.impulse == 249) ad_JumpBootsCheat();
+			break;
+		case 249:
+			qc::ad_JumpBootsCheat(game::self ());
+			// else if (self.impulse == 250) ad_SharpshooterCheat();
+			break;
+		case 250:
+			qc::ad_SharpshooterCheat(game::self ());
+			// else if (self.impulse == 251) ad_NailPiercerCheat();
+			break;
+		case 251:
+			qc::ad_NailPiercerCheat(game::self ());
+			// else if (self.impulse == 252) ad_EnvSuitCheat();
+			break;
+		case 252:
+			qc::ad_EnvSuitCheat(game::self ());
+			// else if (self.impulse == 253) ad_PentagramCheat();
+			break;
+		case 253:
+			qc::ad_PentagramCheat(game::self ());
+			// else if (self.impulse == 254) ad_InvisibleCheat();
+			break;
+		case 254:
+			qc::ad_InvisibleCheat(game::self ());
+			// else if (self.impulse == 255) ad_QuadDamageCheat();
+			break;
+		case 255:
+			qc::ad_QuadDamageCheat(game::self ());
+			break;
+		}
 	}
 	// self.impulse = 0;
 	game::self ().set (&qfields::impulse, 0.0f);

@@ -918,25 +918,27 @@ float VR_Corpse_BlowDamage (Ent self, float xHand, float xSpeed, float xThing)
 		base = qbi::cvar_hget(G->cvarh_vr_walltorch_damage);
 		// else if(wid == WID_AXE) { base = cvar_hget(cvarh_vr_dmg_axe) * AD_AxeScale(xHand); }
 	}
-	else if (wid == 2.0f)
+	else
 	{
-		t4 = qbi::cvar_hget(G->cvarh_vr_dmg_axe);
-		base = t4 * qc::AD_AxeScale(xHand);
-		// else if(wid == WID_SUPERAXE) { base = cvar_hget(cvarh_vr_dmg_superaxe); }
-	}
-	else if (wid == 18.0f)
-	{
-		base = qbi::cvar_hget(G->cvarh_vr_dmg_superaxe);
-		// else if(wid == WID_MJOLNIR) { base = cvar_hget(cvarh_vr_dmg_mjolnir); }
-	}
-	else if (wid == 3.0f)
-	{
-		base = qbi::cvar_hget(G->cvarh_vr_dmg_mjolnir);
-		// else if(wid == WID_CHAINSAW) { base = cvar_hget(cvarh_vr_dmg_chainsaw_swing); }
-	}
-	else if (wid == 14.0f)
-	{
-		base = qbi::cvar_hget(G->cvarh_vr_dmg_chainsaw_swing);
+		switch (qcpp_case (wid))
+		{
+		case 2:
+			t4 = qbi::cvar_hget(G->cvarh_vr_dmg_axe);
+			base = t4 * qc::AD_AxeScale(xHand);
+			// else if(wid == WID_SUPERAXE) { base = cvar_hget(cvarh_vr_dmg_superaxe); }
+			break;
+		case 18:
+			base = qbi::cvar_hget(G->cvarh_vr_dmg_superaxe);
+			// else if(wid == WID_MJOLNIR) { base = cvar_hget(cvarh_vr_dmg_mjolnir); }
+			break;
+		case 3:
+			base = qbi::cvar_hget(G->cvarh_vr_dmg_mjolnir);
+			// else if(wid == WID_CHAINSAW) { base = cvar_hget(cvarh_vr_dmg_chainsaw_swing); }
+			break;
+		case 14:
+			base = qbi::cvar_hget(G->cvarh_vr_dmg_chainsaw_swing);
+			break;
+		}
 	}
 	// base = base + VR_HotBlade_Extra(self, xHand);
 	base = base + qc::VR_HotBlade_Extra(self, xHand);

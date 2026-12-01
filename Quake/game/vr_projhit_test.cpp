@@ -116,32 +116,35 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 			}
 			// else if(xKind == 7)
 		}
-		else if (xKind == 7.0f)
+		else
 		{
-			// ad_launch_plasma(from, dir, ad_CT_MONARMYPLASMA, speed); // (the plasma soldier's dropped rifle's: VR_ADGun_FirePlasma)
-			qc::ad_launch_plasma(self, from, dir, G->ad_CT_MONARMYPLASMA, speed);
-			// m = ad_newmis;
-			m = G->ad_newmis.ofs ();
-			// m.touch = VR_ADGun_PlasmaTouch;
-			Ent (m).set (&qfields::touch, G->VR_ADGun_PlasmaTouch);
-			// m.vr_adgun_wid = WID_ADPLASMA;
-			Ent (m).set (&qfields::vr_adgun_wid, 22.0f);
-			// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADPLASMA, "damage");
-			Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(22.0f, qstr::damage));
-			// m.vr_adgun_splash = 0;
-			Ent (m).set (&qfields::vr_adgun_splash, 0.0f);
-			// else if(xKind == 9)
-		}
-		else if (xKind == 9.0f)
-		{
-			// m = launch_lava_spike(from, dir);
-			m = qc::launch_lava_spike(self, from, dir).ofs ();
-			// else if(xKind == 12)
-		}
-		else if (xKind == 12.0f)
-		{
-			// m = launch_plasma(from, dir);
-			m = qc::launch_plasma(self, from, dir).ofs ();
+			switch (qcpp_case (xKind))
+			{
+			case 7:
+				// ad_launch_plasma(from, dir, ad_CT_MONARMYPLASMA, speed); // (the plasma soldier's dropped rifle's: VR_ADGun_FirePlasma)
+				qc::ad_launch_plasma(self, from, dir, G->ad_CT_MONARMYPLASMA, speed);
+				// m = ad_newmis;
+				m = G->ad_newmis.ofs ();
+				// m.touch = VR_ADGun_PlasmaTouch;
+				Ent (m).set (&qfields::touch, G->VR_ADGun_PlasmaTouch);
+				// m.vr_adgun_wid = WID_ADPLASMA;
+				Ent (m).set (&qfields::vr_adgun_wid, 22.0f);
+				// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADPLASMA, "damage");
+				Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(22.0f, qstr::damage));
+				// m.vr_adgun_splash = 0;
+				Ent (m).set (&qfields::vr_adgun_splash, 0.0f);
+				// else if(xKind == 9)
+				break;
+			case 9:
+				// m = launch_lava_spike(from, dir);
+				m = qc::launch_lava_spike(self, from, dir).ofs ();
+				// else if(xKind == 12)
+				break;
+			case 12:
+				// m = launch_plasma(from, dir);
+				m = qc::launch_plasma(self, from, dir).ofs ();
+				break;
+			}
 		}
 		// if(m == world)
 	}

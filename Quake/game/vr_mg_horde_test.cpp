@@ -1102,27 +1102,30 @@ void MGH_TestFrame ()
 								// } else if(request==16) {
 							}
 						}
-						else if (request == 16.0f)
+						else
 						{
-							// localcmd("exec mghorde_after.cfg\n");
-							bi::localcmd (qstr::exec_mghorde_after_cfg_nl);
-							// } else if(request==14) {
-						}
-						else if (request == 14.0f)
-						{
-							// MGH_test_monitor=FALSE; dprint("mghordetest: wave monitor off\n");
-							G->MGH_test_monitor = G->cVR_OffHand;
-							bi::dprint (qstr::mghordetest_wave_monitor_off_nl);
-							// } else if(request==7) {
-						}
-						else if (request == 7.0f)
-						{
-							// entity p=VR_Player(); self=p; MGH_powerup_chance=1; MGH_horde_spawn_powerup(); dprint("mghordetest: forced production powerup drop\n");
-							p_77533 = bi::find (G->world, fld::classname, qstr::player).ofs ();
-							G->self = Ent (p_77533);
-							G->MGH_powerup_chance = 1.0f;
-							qc::MGH_horde_spawn_powerup();
-							bi::dprint (qstr::mghordetest_forced_production_powerup);
+							switch (qcpp_case (request))
+							{
+							case 16:
+								// localcmd("exec mghorde_after.cfg\n");
+								bi::localcmd (qstr::exec_mghorde_after_cfg_nl);
+								// } else if(request==14) {
+								break;
+							case 14:
+								// MGH_test_monitor=FALSE; dprint("mghordetest: wave monitor off\n");
+								G->MGH_test_monitor = G->cVR_OffHand;
+								bi::dprint (qstr::mghordetest_wave_monitor_off_nl);
+								// } else if(request==7) {
+								break;
+							case 7:
+								// entity p=VR_Player(); self=p; MGH_powerup_chance=1; MGH_horde_spawn_powerup(); dprint("mghordetest: forced production powerup drop\n");
+								p_77533 = bi::find (G->world, fld::classname, qstr::player).ofs ();
+								G->self = Ent (p_77533);
+								G->MGH_powerup_chance = 1.0f;
+								qc::MGH_horde_spawn_powerup();
+								bi::dprint (qstr::mghordetest_forced_production_powerup);
+								break;
+							}
 						}
 						// self=caller; other=prevother; activator=prevact;
 					}

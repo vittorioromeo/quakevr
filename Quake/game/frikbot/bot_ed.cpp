@@ -1199,265 +1199,261 @@ void bot_menu_display ()
 			}
 			// else if(self.b_menu == 8)
 		}
-		else if (E(G->self)->b_menu == 8.0f)
+		else
 		{
-			// if(self.impulse == 1)
-			if (E(G->self)->impulse == 1.0f)
+			switch (qcpp_case (E(G->self)->b_menu))
 			{
-				// if(self.current_way)
-				if (E(G->self)->current_way)
+			case 8:
+				// if(self.impulse == 1)
+				if (E(G->self)->impulse == 1.0f)
 				{
-					// if(!LinkWays(self.last_way, self.current_way))
-					t0 = qc::LinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
-					if (!QI(t0))
+					// if(self.current_way)
+					if (E(G->self)->current_way)
 					{
-						// sprint(self, "Unable to link them\n");
-						qc::sprint(G->self, qstr::unable_to_link_them_nl);
+						// if(!LinkWays(self.last_way, self.current_way))
+						t0 = qc::LinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
+						if (!QI(t0))
+						{
+							// sprint(self, "Unable to link them\n");
+							qc::sprint(G->self, qstr::unable_to_link_them_nl);
+						}
+						// self.b_menu = MENU_LINKS;
+						game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+						// self.b_menu_time = time;
+						game::self ().set (&qfields::b_menu_time, G->time);
+					}
+					// else if(self.impulse == 2)
+				}
+				else if (E(G->self)->impulse == 2.0f)
+				{
+					// self.b_menu = MENU_LINKS;
+					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					// self.b_menu_time = time;
+					game::self ().set (&qfields::b_menu_time, G->time);
+				}
+				// else if(self.b_menu == 9)
+				break;
+			case 9:
+				// if(self.impulse == 1)
+				if (E(G->self)->impulse == 1.0f)
+				{
+					// if(self.current_way)
+					if (E(G->self)->current_way)
+					{
+						// if(!TeleLinkWays(self.last_way, self.current_way))
+						t0 = qc::TeleLinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
+						if (!QI(t0))
+						{
+							// sprint(self, "Unable to link them\n");
+							qc::sprint(G->self, qstr::unable_to_link_them_nl);
+						}
+						// self.b_menu = MENU_LINKS;
+						game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+						// self.b_menu_time = time;
+						game::self ().set (&qfields::b_menu_time, G->time);
+					}
+					// else if(self.impulse == 2)
+				}
+				else if (E(G->self)->impulse == 2.0f)
+				{
+					// self.b_menu = MENU_LINKS;
+					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					// self.b_menu_time = time;
+					game::self ().set (&qfields::b_menu_time, G->time);
+				}
+				// else if(self.b_menu == 10)
+				break;
+			case 10:
+				// if(self.impulse == 1)
+				if (E(G->self)->impulse == 1.0f)
+				{
+					// if(self.current_way)
+					if (E(G->self)->current_way)
+					{
+						// UnlinkWays(self.last_way, self.current_way);
+						qc::UnlinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
+						// self.b_menu = MENU_LINKS;
+						game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+						// self.b_menu_time = time;
+						game::self ().set (&qfields::b_menu_time, G->time);
+					}
+					// else if(self.impulse == 2)
+				}
+				else if (E(G->self)->impulse == 2.0f)
+				{
+					// self.b_menu = MENU_LINKS;
+					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					// self.b_menu_time = time;
+					game::self ().set (&qfields::b_menu_time, G->time);
+				}
+				// else if(self.b_menu == 11)
+				break;
+			case 11:
+				// if(self.impulse == 1)
+				if (E(G->self)->impulse == 1.0f)
+				{
+					// if(self.current_way)
+					if (E(G->self)->current_way)
+					{
+						// if(!LinkWays(self.last_way, self.current_way))
+						t0 = qc::LinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
+						if (!QI(t0))
+						{
+							// sprint(self, "Unable to link 1 to 2\n");
+							qc::sprint(G->self, qstr::unable_to_link_1_to_2);
+						}
+						// if(!LinkWays(self.current_way, self.last_way))
+						t0 = qc::LinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (QI(E(G->self)->last_way.bits ())));
+						if (!QI(t0))
+						{
+							// sprint(self, "Unable to link 2 to 1\n");
+							qc::sprint(G->self, qstr::unable_to_link_2_to_1);
+						}
+						// self.b_menu = MENU_LINKS;
+						game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+						// self.b_menu_time = time;
+						game::self ().set (&qfields::b_menu_time, G->time);
+					}
+					// else if(self.impulse == 2)
+				}
+				else if (E(G->self)->impulse == 2.0f)
+				{
+					// self.b_menu = MENU_LINKS;
+					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					// self.b_menu_time = time;
+					game::self ().set (&qfields::b_menu_time, G->time);
+				}
+				// else if(self.b_menu == 12)
+				break;
+			case 12:
+				// if(self.impulse == 1)
+				if (E(G->self)->impulse == 1.0f)
+				{
+					// if(self.current_way)
+					if (E(G->self)->current_way)
+					{
+						// UnlinkWays(self.last_way, self.current_way);
+						qc::UnlinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
+						// UnlinkWays(self.current_way, self.last_way);
+						qc::UnlinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (QI(E(G->self)->last_way.bits ())));
+						// self.b_menu = MENU_LINKS;
+						game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+						// self.b_menu_time = time;
+						game::self ().set (&qfields::b_menu_time, G->time);
+					}
+					// else if(self.impulse == 2)
+				}
+				else if (E(G->self)->impulse == 2.0f)
+				{
+					// self.b_menu = MENU_LINKS;
+					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					// self.b_menu_time = time;
+					game::self ().set (&qfields::b_menu_time, G->time);
+				}
+				// else if(self.b_menu == 13)
+				break;
+			case 13:
+				// if(self.impulse == 1)
+				if (E(G->self)->impulse == 1.0f)
+				{
+					// ClearAllWays();
+					qc::ClearAllWays();
+					// self.b_menu = MENU_WAYLIST;
+					game::self ().set (&qfields::b_menu, G->AID_PLASMA_);
+					// self.b_menu_time = time;
+					game::self ().set (&qfields::b_menu_time, G->time);
+					// else if(self.impulse == 2)
+				}
+				else if (E(G->self)->impulse == 2.0f)
+				{
+					// self.b_menu = MENU_WAYLIST;
+					game::self ().set (&qfields::b_menu, G->AID_PLASMA_);
+					// self.b_menu_time = time;
+					game::self ().set (&qfields::b_menu_time, G->time);
+				}
+				// else if(self.b_menu == 14)
+				break;
+			case 14:
+				// if(self.impulse == 10)
+				if (E(G->self)->impulse == 10.0f)
+				{
+					// self.impulse = 0;
+					game::self ().set (&qfields::impulse, 0.0f);
+				}
+				// self.b_menu_value = self.b_menu_value * 10 + self.impulse;
+				t0 = (E(G->self)->b_menu_value * 10.0f) + E(G->self)->impulse;
+				game::self ().set (&qfields::b_menu_value, t0);
+				// self.b_menu_time = 0;
+				game::self ().set (&qfields::b_menu_time, 0.0f);
+				// else if(self.b_menu == 15)
+				break;
+			case 15:
+				// if(self.impulse == 1)
+				if (E(G->self)->impulse == 1.0f)
+				{
+					// delete_waypoint(self.last_way);
+					qc::delete_waypoint(game::self (), Ent (QI(E(G->self)->last_way.bits ())));
+					// self.b_menu = MENU_WAYPOINTS;
+					game::self ().set (&qfields::b_menu, G->VR_ATT_DAGGER_);
+					// self.b_menu_time = time;
+					game::self ().set (&qfields::b_menu_time, G->time);
+					// else if(self.impulse == 2)
+				}
+				else if (E(G->self)->impulse == 2.0f)
+				{
+					// self.b_menu = MENU_WAYPOINTS;
+					game::self ().set (&qfields::b_menu, G->VR_ATT_DAGGER_);
+					// self.b_menu_time = time;
+					game::self ().set (&qfields::b_menu_time, G->time);
+				}
+				// else if(self.b_menu == 16)
+				break;
+			case 16:
+				// if(self.impulse == 1)
+				if (E(G->self)->impulse == 1.0f)
+				{
+					// if(self.last_way)
+					if (E(G->self)->last_way)
+					{
+						// self.last_way.target1 = self.last_way.target2 = self.last_way.target3 = self.last_way.target4 = world;
+						t0 = E(G->self)->last_way.bits ();
+						t1 = E(G->self)->last_way.bits ();
+						t2 = E(G->self)->last_way.ofs ();
+						Ent (E(G->self)->last_way).set (&qfields::target4, G->world);
+						Ent (t2).set (&qfields::target3, G->world);
+						Ent (QI(t1)).set (&qfields::target2, G->world);
+						Ent (QI(t0)).set (&qfields::target1, G->world);
+						// self.last_way.b_aiflags = self.last_way.b_aiflags - (self.last_way.b_aiflags & 15);
+						t1 = E(E(G->self)->last_way)->b_aiflags - (float)((int)E(E(G->self)->last_way)->b_aiflags & (int)15.0f);
+						Ent (E(G->self)->last_way).set (&qfields::b_aiflags, t1);
 					}
 					// self.b_menu = MENU_LINKS;
 					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 					// self.b_menu_time = time;
 					game::self ().set (&qfields::b_menu_time, G->time);
+					// else if(self.impulse == 2)
 				}
-				// else if(self.impulse == 2)
-			}
-			else if (E(G->self)->impulse == 2.0f)
-			{
-				// self.b_menu = MENU_LINKS;
-				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-				// self.b_menu_time = time;
-				game::self ().set (&qfields::b_menu_time, G->time);
-			}
-			// else if(self.b_menu == 9)
-		}
-		else if (E(G->self)->b_menu == 9.0f)
-		{
-			// if(self.impulse == 1)
-			if (E(G->self)->impulse == 1.0f)
-			{
-				// if(self.current_way)
-				if (E(G->self)->current_way)
+				else if (E(G->self)->impulse == 2.0f)
 				{
-					// if(!TeleLinkWays(self.last_way, self.current_way))
-					t0 = qc::TeleLinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
-					if (!QI(t0))
-					{
-						// sprint(self, "Unable to link them\n");
-						qc::sprint(G->self, qstr::unable_to_link_them_nl);
-					}
 					// self.b_menu = MENU_LINKS;
 					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 					// self.b_menu_time = time;
 					game::self ().set (&qfields::b_menu_time, G->time);
 				}
-				// else if(self.impulse == 2)
-			}
-			else if (E(G->self)->impulse == 2.0f)
-			{
-				// self.b_menu = MENU_LINKS;
-				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-				// self.b_menu_time = time;
-				game::self ().set (&qfields::b_menu_time, G->time);
-			}
-			// else if(self.b_menu == 10)
-		}
-		else if (E(G->self)->b_menu == 10.0f)
-		{
-			// if(self.impulse == 1)
-			if (E(G->self)->impulse == 1.0f)
-			{
-				// if(self.current_way)
-				if (E(G->self)->current_way)
+				// else if(self.b_menu == 17)
+				break;
+			case 17:
+				// if(self.impulse < 3)
+				if (E(G->self)->impulse < 3.0f)
 				{
-					// UnlinkWays(self.last_way, self.current_way);
-					qc::UnlinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
-					// self.b_menu = MENU_LINKS;
-					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					// self.b_menu = MENU_WAYLIST;
+					game::self ().set (&qfields::b_menu, G->AID_PLASMA_);
 					// self.b_menu_time = time;
 					game::self ().set (&qfields::b_menu_time, G->time);
 				}
-				// else if(self.impulse == 2)
-			}
-			else if (E(G->self)->impulse == 2.0f)
-			{
-				// self.b_menu = MENU_LINKS;
-				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-				// self.b_menu_time = time;
-				game::self ().set (&qfields::b_menu_time, G->time);
-			}
-			// else if(self.b_menu == 11)
-		}
-		else if (E(G->self)->b_menu == 11.0f)
-		{
-			// if(self.impulse == 1)
-			if (E(G->self)->impulse == 1.0f)
-			{
-				// if(self.current_way)
-				if (E(G->self)->current_way)
-				{
-					// if(!LinkWays(self.last_way, self.current_way))
-					t0 = qc::LinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
-					if (!QI(t0))
-					{
-						// sprint(self, "Unable to link 1 to 2\n");
-						qc::sprint(G->self, qstr::unable_to_link_1_to_2);
-					}
-					// if(!LinkWays(self.current_way, self.last_way))
-					t0 = qc::LinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (QI(E(G->self)->last_way.bits ())));
-					if (!QI(t0))
-					{
-						// sprint(self, "Unable to link 2 to 1\n");
-						qc::sprint(G->self, qstr::unable_to_link_2_to_1);
-					}
-					// self.b_menu = MENU_LINKS;
-					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-					// self.b_menu_time = time;
-					game::self ().set (&qfields::b_menu_time, G->time);
-				}
-				// else if(self.impulse == 2)
-			}
-			else if (E(G->self)->impulse == 2.0f)
-			{
-				// self.b_menu = MENU_LINKS;
-				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-				// self.b_menu_time = time;
-				game::self ().set (&qfields::b_menu_time, G->time);
-			}
-			// else if(self.b_menu == 12)
-		}
-		else if (E(G->self)->b_menu == 12.0f)
-		{
-			// if(self.impulse == 1)
-			if (E(G->self)->impulse == 1.0f)
-			{
-				// if(self.current_way)
-				if (E(G->self)->current_way)
-				{
-					// UnlinkWays(self.last_way, self.current_way);
-					qc::UnlinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
-					// UnlinkWays(self.current_way, self.last_way);
-					qc::UnlinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (QI(E(G->self)->last_way.bits ())));
-					// self.b_menu = MENU_LINKS;
-					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-					// self.b_menu_time = time;
-					game::self ().set (&qfields::b_menu_time, G->time);
-				}
-				// else if(self.impulse == 2)
-			}
-			else if (E(G->self)->impulse == 2.0f)
-			{
-				// self.b_menu = MENU_LINKS;
-				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-				// self.b_menu_time = time;
-				game::self ().set (&qfields::b_menu_time, G->time);
-			}
-			// else if(self.b_menu == 13)
-		}
-		else if (E(G->self)->b_menu == 13.0f)
-		{
-			// if(self.impulse == 1)
-			if (E(G->self)->impulse == 1.0f)
-			{
-				// ClearAllWays();
-				qc::ClearAllWays();
-				// self.b_menu = MENU_WAYLIST;
-				game::self ().set (&qfields::b_menu, G->AID_PLASMA_);
-				// self.b_menu_time = time;
-				game::self ().set (&qfields::b_menu_time, G->time);
-				// else if(self.impulse == 2)
-			}
-			else if (E(G->self)->impulse == 2.0f)
-			{
-				// self.b_menu = MENU_WAYLIST;
-				game::self ().set (&qfields::b_menu, G->AID_PLASMA_);
-				// self.b_menu_time = time;
-				game::self ().set (&qfields::b_menu_time, G->time);
-			}
-			// else if(self.b_menu == 14)
-		}
-		else if (E(G->self)->b_menu == 14.0f)
-		{
-			// if(self.impulse == 10)
-			if (E(G->self)->impulse == 10.0f)
-			{
 				// self.impulse = 0;
-				game::self ().set (&qfields::impulse, 0.0f);
+				break;
 			}
-			// self.b_menu_value = self.b_menu_value * 10 + self.impulse;
-			t0 = (E(G->self)->b_menu_value * 10.0f) + E(G->self)->impulse;
-			game::self ().set (&qfields::b_menu_value, t0);
-			// self.b_menu_time = 0;
-			game::self ().set (&qfields::b_menu_time, 0.0f);
-			// else if(self.b_menu == 15)
-		}
-		else if (E(G->self)->b_menu == 15.0f)
-		{
-			// if(self.impulse == 1)
-			if (E(G->self)->impulse == 1.0f)
-			{
-				// delete_waypoint(self.last_way);
-				qc::delete_waypoint(game::self (), Ent (QI(E(G->self)->last_way.bits ())));
-				// self.b_menu = MENU_WAYPOINTS;
-				game::self ().set (&qfields::b_menu, G->VR_ATT_DAGGER_);
-				// self.b_menu_time = time;
-				game::self ().set (&qfields::b_menu_time, G->time);
-				// else if(self.impulse == 2)
-			}
-			else if (E(G->self)->impulse == 2.0f)
-			{
-				// self.b_menu = MENU_WAYPOINTS;
-				game::self ().set (&qfields::b_menu, G->VR_ATT_DAGGER_);
-				// self.b_menu_time = time;
-				game::self ().set (&qfields::b_menu_time, G->time);
-			}
-			// else if(self.b_menu == 16)
-		}
-		else if (E(G->self)->b_menu == 16.0f)
-		{
-			// if(self.impulse == 1)
-			if (E(G->self)->impulse == 1.0f)
-			{
-				// if(self.last_way)
-				if (E(G->self)->last_way)
-				{
-					// self.last_way.target1 = self.last_way.target2 = self.last_way.target3 = self.last_way.target4 = world;
-					t0 = E(G->self)->last_way.bits ();
-					t1 = E(G->self)->last_way.bits ();
-					t2 = E(G->self)->last_way.ofs ();
-					Ent (E(G->self)->last_way).set (&qfields::target4, G->world);
-					Ent (t2).set (&qfields::target3, G->world);
-					Ent (QI(t1)).set (&qfields::target2, G->world);
-					Ent (QI(t0)).set (&qfields::target1, G->world);
-					// self.last_way.b_aiflags = self.last_way.b_aiflags - (self.last_way.b_aiflags & 15);
-					t1 = E(E(G->self)->last_way)->b_aiflags - (float)((int)E(E(G->self)->last_way)->b_aiflags & (int)15.0f);
-					Ent (E(G->self)->last_way).set (&qfields::b_aiflags, t1);
-				}
-				// self.b_menu = MENU_LINKS;
-				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-				// self.b_menu_time = time;
-				game::self ().set (&qfields::b_menu_time, G->time);
-				// else if(self.impulse == 2)
-			}
-			else if (E(G->self)->impulse == 2.0f)
-			{
-				// self.b_menu = MENU_LINKS;
-				game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-				// self.b_menu_time = time;
-				game::self ().set (&qfields::b_menu_time, G->time);
-			}
-			// else if(self.b_menu == 17)
-		}
-		else if (E(G->self)->b_menu == 17.0f)
-		{
-			// if(self.impulse < 3)
-			if (E(G->self)->impulse < 3.0f)
-			{
-				// self.b_menu = MENU_WAYLIST;
-				game::self ().set (&qfields::b_menu, G->AID_PLASMA_);
-				// self.b_menu_time = time;
-				game::self ().set (&qfields::b_menu_time, G->time);
-			}
-			// self.impulse = 0;
 		}
 		game::self ().set (&qfields::impulse, 0.0f);
 	}
@@ -1759,66 +1755,62 @@ void bot_menu_display ()
 			}
 			// else if(self.b_menu == 8)
 		}
-		else if (E(G->self)->b_menu == 8.0f)
+		else
 		{
-			// s1 = "|-- Link Ways --|\n\nSelect another way and push 1\nor press 2 to cancel";
-			s1 = qstr::link_ways_nl_nl_select_another.id ();
-			// else if(self.b_menu == 9)
-		}
-		else if (E(G->self)->b_menu == 9.0f)
-		{
-			// s1 = "|-- Telelink Ways --|\n\nSelect another way and push 1\nor press 2 to cancel";
-			s1 = qstr::telelink_ways_nl_nl_select_another.id ();
-			// else if(self.b_menu == 10)
-		}
-		else if (E(G->self)->b_menu == 10.0f)
-		{
-			// s1 = "|-- Delete Link --|\n\nSelect another way and push 1\nor press 2 to cancel";
-			s1 = qstr::delete_link_nl_nl_select_another.id ();
-			// else if(self.b_menu == 11)
-		}
-		else if (E(G->self)->b_menu == 11.0f)
-		{
-			// s1 = "|-- Create Link X2 --|\n\nSelect another way and push 1\nor press 2 to cancel";
-			s1 = qstr::create_link_x2_nl_nl_select.id ();
-			// else if(self.b_menu == 12)
-		}
-		else if (E(G->self)->b_menu == 12.0f)
-		{
-			// s1 = "|-- Delete Link X2 --|\n\nSelect another way and push 1\nor press 2 to cancel";
-			s1 = qstr::delete_link_x2_nl_nl_select.id ();
-			// else if(self.b_menu == 13)
-		}
-		else if (E(G->self)->b_menu == 13.0f)
-		{
-			// s1 = "|-- Delete ALL Ways --|\n\nAre you sure? Push 1 to go\nthrough with it, 2 to cancel";
-			s1 = qstr::delete_all_ways_nl_nl_are.id ();
-			// else if(self.b_menu == 14)
-		}
-		else if (E(G->self)->b_menu == 14.0f)
-		{
-			// s1 = "|-- Teleport to Way # --|\n\nEnter way number and press\nimpulse 104 to warp\n\nWaypoint #";
-			s1 = qstr::teleport_to_way_nl_nl_enter.id ();
-			// s2 = ftos(self.b_menu_value);
-			s2 = bi::ftos (E(G->self)->b_menu_value).id ();
-			// else if(self.b_menu == 15)
-		}
-		else if (E(G->self)->b_menu == 15.0f)
-		{
-			// s1 = "|-- Delete Waypoint --|\n\nAre you sure? Push 1 to go\nthrough with it, 2 to cancel";
-			s1 = qstr::delete_waypoint_nl_nl_are_you.id ();
-			// else if(self.b_menu == 16)
-		}
-		else if (E(G->self)->b_menu == 16.0f)
-		{
-			// s1 = "|-- Unlink Waypoint --|\n\nAre you sure? Push 1 to go\nthrough with it, 2 to cancel";
-			s1 = qstr::unlink_waypoint_nl_nl_are_you.id ();
-			// else if(self.b_menu == 17)
-		}
-		else if (E(G->self)->b_menu == 17.0f)
-		{
-			// s1 = "|-- Save Waypoints --|\n\nSave Waypoints requires\nFRIK_FILE support from\nwww.quakesrc.org to be present\n in the engine code.\n Push 1 to return to prev
-			s1 = qstr::save_waypoints_nl_nl_save_waypoints.id ();
+			switch (qcpp_case (E(G->self)->b_menu))
+			{
+			case 8:
+				// s1 = "|-- Link Ways --|\n\nSelect another way and push 1\nor press 2 to cancel";
+				s1 = qstr::link_ways_nl_nl_select_another.id ();
+				// else if(self.b_menu == 9)
+				break;
+			case 9:
+				// s1 = "|-- Telelink Ways --|\n\nSelect another way and push 1\nor press 2 to cancel";
+				s1 = qstr::telelink_ways_nl_nl_select_another.id ();
+				// else if(self.b_menu == 10)
+				break;
+			case 10:
+				// s1 = "|-- Delete Link --|\n\nSelect another way and push 1\nor press 2 to cancel";
+				s1 = qstr::delete_link_nl_nl_select_another.id ();
+				// else if(self.b_menu == 11)
+				break;
+			case 11:
+				// s1 = "|-- Create Link X2 --|\n\nSelect another way and push 1\nor press 2 to cancel";
+				s1 = qstr::create_link_x2_nl_nl_select.id ();
+				// else if(self.b_menu == 12)
+				break;
+			case 12:
+				// s1 = "|-- Delete Link X2 --|\n\nSelect another way and push 1\nor press 2 to cancel";
+				s1 = qstr::delete_link_x2_nl_nl_select.id ();
+				// else if(self.b_menu == 13)
+				break;
+			case 13:
+				// s1 = "|-- Delete ALL Ways --|\n\nAre you sure? Push 1 to go\nthrough with it, 2 to cancel";
+				s1 = qstr::delete_all_ways_nl_nl_are.id ();
+				// else if(self.b_menu == 14)
+				break;
+			case 14:
+				// s1 = "|-- Teleport to Way # --|\n\nEnter way number and press\nimpulse 104 to warp\n\nWaypoint #";
+				s1 = qstr::teleport_to_way_nl_nl_enter.id ();
+				// s2 = ftos(self.b_menu_value);
+				s2 = bi::ftos (E(G->self)->b_menu_value).id ();
+				// else if(self.b_menu == 15)
+				break;
+			case 15:
+				// s1 = "|-- Delete Waypoint --|\n\nAre you sure? Push 1 to go\nthrough with it, 2 to cancel";
+				s1 = qstr::delete_waypoint_nl_nl_are_you.id ();
+				// else if(self.b_menu == 16)
+				break;
+			case 16:
+				// s1 = "|-- Unlink Waypoint --|\n\nAre you sure? Push 1 to go\nthrough with it, 2 to cancel";
+				s1 = qstr::unlink_waypoint_nl_nl_are_you.id ();
+				// else if(self.b_menu == 17)
+				break;
+			case 17:
+				// s1 = "|-- Save Waypoints --|\n\nSave Waypoints requires\nFRIK_FILE support from\nwww.quakesrc.org to be present\n in the engine code.\n Push 1 to return to prev
+				s1 = qstr::save_waypoints_nl_nl_save_waypoints.id ();
+				break;
+			}
 		}
 		// frik_big_centerprint(self, s1, s2, s3, s4, s5, s6, s7);
 		bi::frik_big_centerprint (G->self, s1, s2, s3, s4, s5, s6, s7);

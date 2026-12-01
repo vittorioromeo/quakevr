@@ -485,10 +485,17 @@ CHAIN_IF = re.compile(r'^(\s*)(?:else )?if \((?:(.+) == (-?\d+\.0f)|!\((.+) != (
 def step_switch(b, refused):
     for k, c in enumerate(b.code):
         m = CHAIN_IF.match(c)
-        if not m or c.lstrip().startswith('else'):
+        if not m:
             continue
         ind = m.group(1)
         x = (m.group(2) or m.group(4)).strip()
+        is_else = c.lstrip().startswith('else')  # the chain's tail after other tests: `else { switch ... }`
+        if is_else:
+            p = b.prev_code(k)
+            o, head = b.opener(p) if p >= 0 and b.code[p] == ind + '}' else (None, None)
+            m0 = CHAIN_IF.match(b.code[head]) if head is not None and head >= 0 else None
+            if o is None or (m0 and (m0.group(2) or m0.group(4)).strip() == x):
+                continue  # (not after an if's block, or inside a run of the same tests: its start is the run's)
         arms, q = [], k
         default = None
         while True:
@@ -526,6 +533,12 @@ def step_switch(b, refused):
         if not PLAIN.match(x):
             refused['switch: value not plain'] += 1
             continue
+        if default and (re.match(r'^//\s*(?:\}\s*)?else\s+if\b', b.lines[arms[-1][2] - 1].strip()) or
+                        re.match(r'^\s*t\d+ = ', b.code[b.next_code(default[0])])):
+            # the final else is QuakeC's `else if (<another test>)` (its temporaries): qvr_checks test_numbers reads
+            # the dispatch from that comment and the if after it
+            refused['switch: chain ends in another test'] += 1
+            continue
         vals = [a[0] for a in arms]
         if len(set(vals)) != len(vals) or any(abs(v) > 16777216 for v in vals):
             refused['switch: duplicate or large case'] += 1
@@ -557,6 +570,9 @@ def step_switch(b, refused):
                 if not leaves:
                     out.append(ind + '\tbreak;')
         out.append(ind + '}')
+        if is_else:
+            out = [ind + 'else', ind + '{'] + [('\t' + l) if l.strip() else l for l in out] + [ind + '}']
+            stats['switch: (chain tails)'] += 1
         b.lines[k:q] = out
         b.refresh()
         stats['switch: chains'] += 1

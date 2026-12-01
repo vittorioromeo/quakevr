@@ -2717,33 +2717,35 @@ void VR_SmallGib_TestSpeedLaunch (Ent m, float xStep)
 					// else if(xStep == 3)
 				}
 			}
-			else if (xStep == 3.0f)
-			{
-				// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, mid, -side);
-				qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, G->TRUE_, mid, glm::vec3(0.0f, 0.0f, 0.0f) - side);
-				// VR_SmallGib_Hit(m, self, self, 42);
-				qc::VR_SmallGib_Hit(m, G->self, G->self, 42.0f);
-				// else if(xStep == 4)
-			}
-			else if (xStep == 4.0f)
-			{
-				// VR_Hit_Begin(QVR_HITKIND_SPLASH, -1, '0 0 0', -side);
-				qc::VR_Hit_Begin(G->QVR_HS_RIGHT_HIP_HOLSTER_, -1.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f) - side);
-				// VR_SmallGib_Hit(m, e, self, 60);
-				qc::VR_SmallGib_Hit(m, Ent (e), G->self, 60.0f);
-				// else if(xStep == 5)
-			}
-			else if (xStep == 5.0f)
-			{
-				// VR_SmallGib_Hit(m, e, self, 40);
-				qc::VR_SmallGib_Hit(m, Ent (e), G->self, 40.0f);
-				// else
-				// VR_SmallGib_Hit(m, e, e, 20);
-			}
 			else
 			{
-				qc::VR_SmallGib_Hit(m, Ent (e), Ent (e), 20.0f);
-				// VR_Hit_End();
+				switch (qcpp_case (xStep))
+				{
+				case 3:
+					// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, mid, -side);
+					qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, G->TRUE_, mid, glm::vec3(0.0f, 0.0f, 0.0f) - side);
+					// VR_SmallGib_Hit(m, self, self, 42);
+					qc::VR_SmallGib_Hit(m, G->self, G->self, 42.0f);
+					// else if(xStep == 4)
+					break;
+				case 4:
+					// VR_Hit_Begin(QVR_HITKIND_SPLASH, -1, '0 0 0', -side);
+					qc::VR_Hit_Begin(G->QVR_HS_RIGHT_HIP_HOLSTER_, -1.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f) - side);
+					// VR_SmallGib_Hit(m, e, self, 60);
+					qc::VR_SmallGib_Hit(m, Ent (e), G->self, 60.0f);
+					// else if(xStep == 5)
+					break;
+				case 5:
+					// VR_SmallGib_Hit(m, e, self, 40);
+					qc::VR_SmallGib_Hit(m, Ent (e), G->self, 40.0f);
+					// else
+					// VR_SmallGib_Hit(m, e, e, 20);
+					break;
+				default:
+					qc::VR_SmallGib_Hit(m, Ent (e), Ent (e), 20.0f);
+					// VR_Hit_End();
+					break;
+				}
 			}
 			qc::VR_Hit_End();
 			// }

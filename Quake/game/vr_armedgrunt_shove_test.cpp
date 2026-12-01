@@ -213,33 +213,35 @@ void VR_AGSH_CheckKeys (Ent g_, float c)
 		ok = t0 && (own.x > 4.0f);
 		// else if(c == 1)
 	}
-	else if (c == 1.0f)
-	{
-		// ok = ((vr_agk_mode == VR_AGK_OFF_FREE) && (vr_agk_lp_x > 10) && (vr_agk_lp_z > 10) && (own_x < 0));
-		t0 = (G->vr_agk_mode == 2.0f) && (G->vr_agk_lp.x > 10.0f);
-		t0 = t0 && (G->vr_agk_lp.z > 10.0f);
-		ok = t0 && (own.x < 0.0f);
-		// else if(c == 2)
-	}
-	else if (c == 2.0f)
-	{
-		// ok = ((vlen(vr_agk_rr) > 90) && (vlen(vr_agk_lr) > 90) && (vr_agk_rp_x > 4) && (vr_agk_lp_x > 4));
-		t0 = qbi::vlen(G->vr_agk_rr) > 90.0f && qbi::vlen(G->vr_agk_lr) > 90.0f;
-		t0 = t0 && (G->vr_agk_rp.x > 4.0f);
-		ok = t0 && (G->vr_agk_lp.x > 4.0f);
-		// else if(c == 3)
-	}
-	else if (c == 3.0f)
-	{
-		// ok = ((vr_agk_lp_x > 8) && (own_x < 0));
-		ok = (G->vr_agk_lp.x > 8.0f) && (own.x < 0.0f);
-		// else
-		// ok = TRUE; // (the other classes, scratch2 1: the eyeshots, and the torso's lean below)
-	}
 	else
 	{
-		ok = G->TRUE_;
-		// VR_AGT_Check(sprintf("shove %s: push keys as specified:", VR_AGSH_Name(c)), ok && (vr_agk_t_y > 5));
+		switch (qcpp_case (c))
+		{
+		case 1:
+			// ok = ((vr_agk_mode == VR_AGK_OFF_FREE) && (vr_agk_lp_x > 10) && (vr_agk_lp_z > 10) && (own_x < 0));
+			t0 = (G->vr_agk_mode == 2.0f) && (G->vr_agk_lp.x > 10.0f);
+			t0 = t0 && (G->vr_agk_lp.z > 10.0f);
+			ok = t0 && (own.x < 0.0f);
+			// else if(c == 2)
+			break;
+		case 2:
+			// ok = ((vlen(vr_agk_rr) > 90) && (vlen(vr_agk_lr) > 90) && (vr_agk_rp_x > 4) && (vr_agk_lp_x > 4));
+			t0 = qbi::vlen(G->vr_agk_rr) > 90.0f && qbi::vlen(G->vr_agk_lr) > 90.0f;
+			t0 = t0 && (G->vr_agk_rp.x > 4.0f);
+			ok = t0 && (G->vr_agk_lp.x > 4.0f);
+			// else if(c == 3)
+			break;
+		case 3:
+			// ok = ((vr_agk_lp_x > 8) && (own_x < 0));
+			ok = (G->vr_agk_lp.x > 8.0f) && (own.x < 0.0f);
+			// else
+			// ok = TRUE; // (the other classes, scratch2 1: the eyeshots, and the torso's lean below)
+			break;
+		default:
+			ok = G->TRUE_;
+			// VR_AGT_Check(sprintf("shove %s: push keys as specified:", VR_AGSH_Name(c)), ok && (vr_agk_t_y > 5));
+			break;
+		}
 	}
 	I(OFS_RETURN) = qc::VR_AGSH_Name(c).id ();
 	t0 = bi::sprintf (qstr::shove_s_push_keys_as_specified, F(OFS_RETURN)).bits ();

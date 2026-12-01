@@ -104,19 +104,22 @@ void cu_sound_setup (Ent self, float cu_vol)
 		self.set (&qfields::distance, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// else if (self.distance == 1) self.distance = cu_ATTN_IDLE;
 	}
-	else if (self->distance == 1.0f)
+	else
 	{
-		self.set (&qfields::distance, G->VR_ATT_DAGGER_);
-		// else if (self.distance == 2) self.distance = cu_ATTN_NORM;
-	}
-	else if (self->distance == 2.0f)
-	{
-		self.set (&qfields::distance, G->TRUE_);
-		// else if (self.distance == 3) self.distance = cu_ATTN_NONE;
-	}
-	else if (self->distance == 3.0f)
-	{
-		self.set (&qfields::distance, 0.0f);
+		switch (qcpp_case (self->distance))
+		{
+		case 1:
+			self.set (&qfields::distance, G->VR_ATT_DAGGER_);
+			// else if (self.distance == 2) self.distance = cu_ATTN_NORM;
+			break;
+		case 2:
+			self.set (&qfields::distance, G->TRUE_);
+			// else if (self.distance == 3) self.distance = cu_ATTN_NONE;
+			break;
+		case 3:
+			self.set (&qfields::distance, 0.0f);
+			break;
+		}
 	}
 	// self.cu_width = 0;
 	self.set (&qfields::cu_width, 0.0f);

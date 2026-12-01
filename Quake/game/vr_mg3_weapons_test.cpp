@@ -759,25 +759,27 @@ void MG3_WT_HitButton (Ent p, Ent b, float k)
 		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// else if(k == 4) VR_Hit_Begin(QVR_HITKIND_HEADBUTT, -1, '0 0 0', '0 0 0');
 	}
-	else if (k == 4.0f)
-	{
-		qc::VR_Hit_Begin(G->VR_ATT_DAGGER_, -1.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-		// else if(k == 5) VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', '0 0 0');
-	}
-	else if (k == 5.0f)
-	{
-		qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-		// else if(k == 6) VR_Hit_Begin(QVR_HITKIND_SPLASH, -1, '0 0 0', '0 0 0');
-	}
-	else if (k == 6.0f)
-	{
-		qc::VR_Hit_Begin(G->QVR_HS_RIGHT_HIP_HOLSTER_, -1.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-		// else VR_Hit_End();
-	}
 	else
 	{
-		qc::VR_Hit_End();
-		// if(k == 0 || k == 1) T_Damage_VRMelee(b, p, p, 20);
+		switch (qcpp_case (k))
+		{
+		case 4:
+			qc::VR_Hit_Begin(G->VR_ATT_DAGGER_, -1.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+			// else if(k == 5) VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', '0 0 0');
+			break;
+		case 5:
+			qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+			// else if(k == 6) VR_Hit_Begin(QVR_HITKIND_SPLASH, -1, '0 0 0', '0 0 0');
+			break;
+		case 6:
+			qc::VR_Hit_Begin(G->QVR_HS_RIGHT_HIP_HOLSTER_, -1.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+			// else VR_Hit_End();
+			break;
+		default:
+			qc::VR_Hit_End();
+			// if(k == 0 || k == 1) T_Damage_VRMelee(b, p, p, 20);
+			break;
+		}
 	}
 	if ((k == 0.0f) || (k == 1.0f))
 	{

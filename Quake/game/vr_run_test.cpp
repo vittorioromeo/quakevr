@@ -800,76 +800,79 @@ void VR_RT_Pickups ()
 					// else if(step == 17)
 				}
 			}
-			else if (step == 17.0f)
+			else
 			{
-				// VR_Test_Check(cvar_hget(cvarh_vr_run_seed) != cvar_hget(cvarh_vr_run_test_b),
-				t0 = qbi::cvar_hget(G->cvarh_vr_run_seed);
-				t0 = t0 != qbi::cvar_hget(G->cvarh_vr_run_test_b);
-				// sprintf("a third new run: another seed (%g)", cvar_hget(cvarh_vr_run_seed)));
-				F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_run_seed);
-				bi::sprintf (qstr::a_third_new_run_another_seed, F(OFS_RETURN));
-				qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
-				// localcmd("load mp_rpk_seed\n");
-				bi::localcmd (qstr::load_mp_rpk_seed_nl);
-				// VR_RT_To(18, TRUE);
-				qc::VR_RT_To(18.0f, G->TRUE_);
-				// else if(step == 50)
-			}
-			else if (step == 50.0f)
-			{
-				// float mode = cvar_hget(cvarh_vr_run_pickups);
-				mode = qbi::cvar_hget(G->cvarh_vr_run_pickups);
-				// VR_Test_Check(mode > 0, sprintf("%s: Randomized Pickups on (%g)", mapname, mode));
-				t0 = mode > 0.0f;
-				bi::sprintf (qstr::s_randomized_pickups_on_g, G->mapname, mode);
-				qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
-				// VR_RT_CheckLayout(mode == 1, sprintf("%s %s", mapname, mode == 1 ? "balanced" : "anything goes"));
-				t0 = mode == 1.0f;
-				if (mode == 1.0f)
+				switch (qcpp_case (step))
 				{
-					ternary_77504 = qstr::balanced.id ();
+				case 17:
+					// VR_Test_Check(cvar_hget(cvarh_vr_run_seed) != cvar_hget(cvarh_vr_run_test_b),
+					t0 = qbi::cvar_hget(G->cvarh_vr_run_seed);
+					t0 = t0 != qbi::cvar_hget(G->cvarh_vr_run_test_b);
+					// sprintf("a third new run: another seed (%g)", cvar_hget(cvarh_vr_run_seed)));
+					F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_run_seed);
+					bi::sprintf (qstr::a_third_new_run_another_seed, F(OFS_RETURN));
+					qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
+					// localcmd("load mp_rpk_seed\n");
+					bi::localcmd (qstr::load_mp_rpk_seed_nl);
+					// VR_RT_To(18, TRUE);
+					qc::VR_RT_To(18.0f, G->TRUE_);
+					// else if(step == 50)
+					break;
+				case 50:
+					// float mode = cvar_hget(cvarh_vr_run_pickups);
+					mode = qbi::cvar_hget(G->cvarh_vr_run_pickups);
+					// VR_Test_Check(mode > 0, sprintf("%s: Randomized Pickups on (%g)", mapname, mode));
+					t0 = mode > 0.0f;
+					bi::sprintf (qstr::s_randomized_pickups_on_g, G->mapname, mode);
+					qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
+					// VR_RT_CheckLayout(mode == 1, sprintf("%s %s", mapname, mode == 1 ? "balanced" : "anything goes"));
+					t0 = mode == 1.0f;
+					if (mode == 1.0f)
+					{
+						ternary_77504 = qstr::balanced.id ();
+					}
+					else
+					{
+						ternary_77504 = qstr::anything_goes.id ();
+					}
+					bi::sprintf (qstr::s_s, G->mapname, ternary_77504);
+					qc::VR_RT_CheckLayout(t0, Str (QI(F(OFS_RETURN))));
+					// cvar_set("vr_run_test_a", ftos(mode));
+					bi::cvar_set (qstr::vr_run_test_a, Str (QI (bi::ftos (mode).bits ())));
+					// cvar_set("vr_run_test_b", ftos(VR_RT_Links()));
+					bi::cvar_set (qstr::vr_run_test_b, Str (QI (bi::ftos (qc::VR_RT_Links()).bits ())));
+					// cvar_set("vr_run_test_c", ftos(total_monsters));
+					bi::cvar_set (qstr::vr_run_test_c, Str (QI (bi::ftos (G->total_monsters).bits ())));
+					// localcmd(sprintf("vr_run pickups 0\nmap %s\n", mapname));
+					bi::localcmd (bi::sprintf (qstr::vr_run_pickups_0_nl_map, G->mapname));
+					// VR_RT_To(51, TRUE);
+					qc::VR_RT_To(51.0f, G->TRUE_);
+					// else if(step == 51)
+					break;
+				case 51:
+					// VR_Test_Check(!vr_rpk_seen, sprintf("%s without it: nothing swapped", mapname));
+					t0 = !G->vr_rpk_seen;
+					bi::sprintf (qstr::s_without_it_nothing_swapped, G->mapname);
+					qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
+					// VR_Test_Check(VR_RT_Links() == cvar_hget(cvarh_vr_run_test_b) && total_monsters == cvar_hget(cvarh_vr_run_test_c),
+					F(OFS_RETURN) = qc::VR_RT_Links();
+					t0 = F(OFS_RETURN);
+					t0 = t0 == qbi::cvar_hget(G->cvarh_vr_run_test_b) && G->total_monsters == qbi::cvar_hget(G->cvarh_vr_run_test_c);
+					// sprintf("%s: its links (%g, with it %g) and monsters (%g, with it %g) as with it on", mapname, VR_RT_Links(),
+					F(OFS_RETURN) = qc::VR_RT_Links();
+					// cvar_hget(cvarh_vr_run_test_b), total_monsters, cvar_hget(cvarh_vr_run_test_c)));
+					t1 = F(OFS_RETURN);
+					t2 = qbi::cvar_hget(G->cvarh_vr_run_test_b);
+					F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_run_test_c);
+					bi::sprintf (qstr::s_its_links_g_with_it, G->mapname, t1, t2, G->total_monsters, F(OFS_RETURN));
+					qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
+					// localcmd(sprintf("vr_run pickups %g\n", cvar_hget(cvarh_vr_run_test_a)));
+					F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_run_test_a);
+					bi::localcmd (bi::sprintf (qstr::vr_run_pickups_g_nl, F(OFS_RETURN)));
+					// VR_RT_End();
+					qc::VR_RT_End();
+					break;
 				}
-				else
-				{
-					ternary_77504 = qstr::anything_goes.id ();
-				}
-				bi::sprintf (qstr::s_s, G->mapname, ternary_77504);
-				qc::VR_RT_CheckLayout(t0, Str (QI(F(OFS_RETURN))));
-				// cvar_set("vr_run_test_a", ftos(mode));
-				bi::cvar_set (qstr::vr_run_test_a, Str (QI (bi::ftos (mode).bits ())));
-				// cvar_set("vr_run_test_b", ftos(VR_RT_Links()));
-				bi::cvar_set (qstr::vr_run_test_b, Str (QI (bi::ftos (qc::VR_RT_Links()).bits ())));
-				// cvar_set("vr_run_test_c", ftos(total_monsters));
-				bi::cvar_set (qstr::vr_run_test_c, Str (QI (bi::ftos (G->total_monsters).bits ())));
-				// localcmd(sprintf("vr_run pickups 0\nmap %s\n", mapname));
-				bi::localcmd (bi::sprintf (qstr::vr_run_pickups_0_nl_map, G->mapname));
-				// VR_RT_To(51, TRUE);
-				qc::VR_RT_To(51.0f, G->TRUE_);
-				// else if(step == 51)
-			}
-			else if (step == 51.0f)
-			{
-				// VR_Test_Check(!vr_rpk_seen, sprintf("%s without it: nothing swapped", mapname));
-				t0 = !G->vr_rpk_seen;
-				bi::sprintf (qstr::s_without_it_nothing_swapped, G->mapname);
-				qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
-				// VR_Test_Check(VR_RT_Links() == cvar_hget(cvarh_vr_run_test_b) && total_monsters == cvar_hget(cvarh_vr_run_test_c),
-				F(OFS_RETURN) = qc::VR_RT_Links();
-				t0 = F(OFS_RETURN);
-				t0 = t0 == qbi::cvar_hget(G->cvarh_vr_run_test_b) && G->total_monsters == qbi::cvar_hget(G->cvarh_vr_run_test_c);
-				// sprintf("%s: its links (%g, with it %g) and monsters (%g, with it %g) as with it on", mapname, VR_RT_Links(),
-				F(OFS_RETURN) = qc::VR_RT_Links();
-				// cvar_hget(cvarh_vr_run_test_b), total_monsters, cvar_hget(cvarh_vr_run_test_c)));
-				t1 = F(OFS_RETURN);
-				t2 = qbi::cvar_hget(G->cvarh_vr_run_test_b);
-				F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_run_test_c);
-				bi::sprintf (qstr::s_its_links_g_with_it, G->mapname, t1, t2, G->total_monsters, F(OFS_RETURN));
-				qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
-				// localcmd(sprintf("vr_run pickups %g\n", cvar_hget(cvarh_vr_run_test_a)));
-				F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_run_test_a);
-				bi::localcmd (bi::sprintf (qstr::vr_run_pickups_g_nl, F(OFS_RETURN)));
-				// VR_RT_End();
-				qc::VR_RT_End();
 			}
 			// VR_RT_Store();
 		}
