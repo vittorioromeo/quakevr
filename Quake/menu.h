@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_MENU_H
 #define _QUAKE_MENU_H
 
+// QVR BEGIN: includes and extern "C" (the split headers it uses; the vr/*.cpp callers)
 #include "q_defs.h"
 #include "wad.h"
 #include "keys.h"
@@ -30,6 +31,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 enum m_state_e {
 	m_none,
@@ -41,6 +43,7 @@ enum m_state_e {
 	m_skill,
 	m_multiplayer,
 	m_setup,
+	// QVR: was m_net (the Net menu is cut)
 	m_options,
 	m_video,
 	m_graphics,
@@ -49,20 +52,24 @@ enum m_state_e {
 	m_keys,
 	m_calibration,
 	m_gamepad,
+	// QVR: was m_mods, m_modinfo (the Mods menus are cut)
 	m_help,
 	m_quit,
 	m_lanconfig,
 	m_gameoptions,
 	m_search,
 	m_slist,
+	// QVR BEGIN: Quake VR's screens
 	m_vr, // QVR: vr/vr_menu.cpp
 	m_credits, // QVR: native official campaign ending
 	m_confirm, // QVR: a question over the menu it came from, with two buttons (M_Confirm)
 	m_autosaves, // QVR: Load Autosave, and the death menu (M_Menu_Autosaves_f, M_CheckDeathMenu)
 	m_splitscreen, // QVR: Multiplayer > Splitscreen, the join screen (vr/vr_splitjoin.cpp)
 	m_bindsetup // QVR: the Controller Bindings screen (vr/vr_bindsetup.cpp)
+	// QVR END
 };
 
+// QVR BEGIN: Quake VR's menu entry points (splitscreen, the bounds, the Controls' actions)
 // QVR: splitscreen phase 10 (docs/vr-port/SPLITSCREEN.md): the join screen (vr/vr_splitjoin.cpp)
 void M_Menu_MultiPlayer_f (void);
 void M_Menu_Splitscreen_f (void);
@@ -82,16 +89,18 @@ void M_GetBounds (int *left, int *top, int *width, int *height);
 // QVR: every action Options > Controls lists for either device (bindlist.lst's too; not the flat keys), in its order:
 // `add` called with each one's command and name (the strings last until the Controls menu opens again).
 void M_Keys_EachAction (void (*add) (const char *command, const char *name));
+// QVR END
 
 extern enum m_state_e m_state;
 extern enum m_state_e m_return_state;
 
-// QVR: asks `text` over the current menu (or the game), with a button for the action (`yes`: it calls `action`) and one
+// QVR BEGIN: asks `text` over the current menu (or the game), with a button for the action (`yes`: it calls `action`) and one
 // against (`no`); answered no by itself after `timeout` seconds (0: never). menu.c, the confirmation dialog.
 void M_Confirm (const char *text, const char *yes, const char *no, float timeout, void (*action) (void));
 int M_Confirm_PrevState (void); // the menu under it
 qboolean M_Confirm_ButtonSpot (int which, float *x, float *y); // a button's middle (0 the action's, 1 Cancel), while it is up
 qboolean M_DialogBox (float *x0, float *y0, float *x1, float *y1, float *unit); // the dialog shown (M_Confirm's, Quit's): its box as last drawn, in the 2D pass's pixels, and its pixels per menu unit (menu_vr pos)
+// QVR END
 
 extern qboolean m_entersound;
 
@@ -102,10 +111,12 @@ void M_Init (void);
 void M_Keydown (int key, qboolean repeat);
 void M_Charinput (int key);
 void M_Mousemove (int x, int y);
+// QVR BEGIN: the VR menu's panels and the menus' look
 void M_DrawPanel (void);		// QVR: the current menu drawn as M_Draw does, into a menu panel's own canvas (MULTI_MENU.md)
 qboolean M_BeginMenuLook (void);	// QVR: the menus' look (the red, the text's outline) on: every menu, seat 1's and splitscreen's seat menus
 void M_EndMenuLook (qboolean was);	// QVR: ... off again (Begin's return)
 void M_RefreshBounds (void);	// QVR: the current menu's bounds laid out again (after another panel's menu was drawn)
+// QVR END
 enum textmode_t M_TextEntry (void);
 qboolean M_WaitingForKeyBinding (void);
 void M_VRKeyCapture (qboolean on);	// QVR: a VR page's key row waits for a key (Voice Chat's Push-to-Talk): VR_Menu_Key takes it
@@ -115,6 +126,7 @@ qboolean M_ForcedUnderwater (void);
 void M_ServerLost (const char *reason);	// QVR: (B16) the server browser opened with why the game ended (a vanished server: cl_main.c)
 void M_ToggleMenu_f (void);
 
+// QVR: was M_RefreshMods, M_OnModInstall (the Mods menu is cut)
 
 void M_Menu_Main_f (void);
 void M_Menu_Autosaves_f (void);	// QVR: Load Autosave (menu_autosaves; "menu_autosaves death": the death menu)
@@ -137,7 +149,7 @@ void M_DrawPlaque (int x, int y); // QVR: the Quake VR banner where Quake's plaq
 void M_DrawCheckbox (int x, int y, float value);
 void M_DrawTextBox (int x, int y, int width, int lines);
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: (extern "C" for vr/*.cpp)
 }
 #endif
 #endif	/* _QUAKE_MENU_H */
