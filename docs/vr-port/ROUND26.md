@@ -15864,6 +15864,25 @@ flatfeet raised its floor and shortened its legs 2.8 units to hide it).
   weaponwheel_test 26/0, flatmove_test 10/0, mp_flatbody 7/0. Before/after: qvr-kit/review/deskcam/before_after_e1m1.png
   (left 0, right 1).
 
+## The headset player's iron sights in his own colour in the VR + desk game (branch agent/sightmixed, 2026-12-01)
+
+His words: "when I was doing the coop flatscreen + VR test the VR ironsight color was wrong". Cause: splitprof gives each
+seat its sight colour by swapping the sighted skins' images in at each seat's pass (VR_SightsApply in SCR_DrawSeatPass);
+in the mixed game (vr_coop_flatseat 1) only the desk seat has a seat pass (SCR_DrawDeskSeat, after the eyes), and the
+headset's eyes had none: from the desk pass on every frame's eyes bound the desk seat's image (the seat swap back to
+seat 1 runs no callback: onSightColorChanged skips while the preferences exchange). Fix: SCR_UpdateScreen calls
+VR_SightsApply for the one current seat whenever the views aren't tiles (`!split`): the headset seat's colour before the
+eyes. It costs nothing when the colour already matches (three numbers compared); in the mixed game it is one swap of kept
+images each way per frame, no uploads (splitprof's cost kept). The same call also fixes a splitscreen game dropping to one
+seat with the last tile's colour left on.
+
+Test: seat_mixed_test's new Sights step (after View): seat 1's vr_sight_hue 120, seat 2's 240 (saturation 1, front
+shift 0; each put back after), 12 frames to settle, then a 12-frame probe: r_alias.c reports the sighted skins' images
+each view binds (vr_sightprobe, VR_SightProbeBound: per seat, the gltexture and its texnum); the images both views bound
+of one skin are read back (TexMgr_VariantRead: the texture's current image or one kept aside for it) and the texels
+where they differ measured for hue in each. Before the fix: one image in both views (0 texels differ, 2 FAIL); after:
+130 texels differ, hue 114 in the eyes, 234 in the window, 0 uploads over the probe. seat_mixed_test 100/0 (was 98/2
+before the fix), seat_opts_test 13/0, 15/0, 17/0 (2-4 seats), vr_sight_front_test 10/0 (single-player VR, a hue change).
 ## crawlarm: a weapon held in one hand joins the lying-down crawl (branch agent/crawlarm, 2026-12-02)
 
 - His words (2026-12-01, item 9): "An hand holding a weapon 1H should also participate to the laying down crawling

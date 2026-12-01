@@ -1009,6 +1009,8 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		GL_BindTextures (6, 1, &textures[3]); // QVR: skin mask, separate from retro LUT on unit 3
 		GL_BindTextures (7, 3, glovepaint); // (GloveTex, GloveHeightTex, NailTex)
 		}
+		if (vr_sightprobe) // QVR (sightmixed): the test's probe of the sights' images each view binds
+			VR_SightProbeBound (textures[0], textures[1]);
 		R_AliasDrawSurf (hdr, drawcount); // QVR: drawcount
 		rs_aliaspasses += hdr->numtris * drawcount;
 		if (dbglrz & 64) // QVR (questspikes5, vr_debug_armour 64): drawn again, every pixel failing the depth test: its geometry's cost again, unshaded

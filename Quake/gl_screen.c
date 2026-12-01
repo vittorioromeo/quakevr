@@ -2367,6 +2367,8 @@ void SCR_UpdateScreen (void)
 
 	// QVR BEGIN: the views drawn: splitscreen's seats, or the headset's eyes and mirror; frame generation's HUD-less copy
 	VR_ProfileBeginGPU ("3D"); // QVR: profile
+	if (!split) // QVR (sightmixed): the one seat's iron sights in its colour: the headset's eyes the headset seat's, not the
+		VR_SightsApply (); // desk seat's left by its pass (SCR_DrawDeskSeat), nor the last tile's after a seat left
 	if (split) // QVR: splitscreen: each seat's view and HUD in its tile (flatscreen play)
 		SCR_DrawSeats ();
 	else if (!VR_RenderView ()) // QVR: renders both eyes and mirrors one
