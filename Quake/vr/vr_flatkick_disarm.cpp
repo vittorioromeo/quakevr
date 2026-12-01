@@ -604,8 +604,10 @@ void watched(DisarmTest& t, edict_t* g)
     {
         // kickdisarm2: a kick on the torso is a body hit: no disarm, the shove and the melee hit as before.
         // (Its weapon may still fall from its hands when the blow knocks it down: not the kick's strike on it.)
-        check(r.disarms == t.disarmsWas,
-              va("%s kick %d on its torso does not strike its weapon off (vr_flat_kick_disarm_exact)",
+        // (kickdisarm3: unless its spot is seen on its gun held across its front there: vr_flat_kick_disarm_spot.)
+        check(r.disarms == t.disarmsWas || r.spotStrikes > t.spotWas,
+              va("%s kick %d on its torso does not strike its weapon off unless its spot is on its gun "
+                 "(vr_flat_kick_disarm_exact, _spot)",
                  jump ? "a jumping" : "a ground",
                  t.kick));
     }
@@ -671,6 +673,11 @@ void watched(DisarmTest& t, edict_t* g)
                     // (The jumping kicks aim at his own torso height (no target in the cone): the same path with the
                     // grunt held up at it as without, so the learnt path holds.)
                     Cbuf_AddText("vr_flat_kick_aim_cone 0\n");
+                }
+                else if (spotKick(planned(t)))
+                {
+                    // (kickdisarm3: the spot kicks as he kicks: the torso aim's own cone, the spot at its height.)
+                    Cbuf_AddText(va("vr_flat_kick_aim_cone %g\n", t.aimConeWas));
                 }
                 t.spawned = false;
                 return false;
