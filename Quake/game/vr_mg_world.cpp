@@ -5,6 +5,7 @@
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
+#include "decls/vr_carry.h"
 #include "decls/weapons.h"
 #include "gview/vr_mg_world.h"
 #include "game_fields.h"
@@ -47,6 +48,11 @@ constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
+constexpr float movetypePush = 7.0f; // MOVETYPE_PUSH
+constexpr float solidBbox = 2.0f;    // SOLID_BBOX
+// id1's explosive box (maps/b_explob.bsp, quakevr/data/props.txt prop 0): its mass (kg) and volume (32 x 32 x 64)
+constexpr float exploboxMass = 80.5f;
+constexpr float exploboxVolume = 32.0f * 32.0f * 64.0f;
 } // namespace
 
 namespace qc
@@ -59,7 +65,10 @@ void MG_func_explode_detonate ()
 	const FnFrame frame (fnum::MG_func_explode_detonate);
 	glm::vec3 pos;
 	// vector pos = self.mins + (self.size * 0.5);
-	pos = E(G->self)->mins + (E(G->self)->size * 0.5f);
+	// VR: + its origin: a loose prop's (vr_explobox_physics: its box round its origin, which moves; fixed: 0).
+	pos = E(G->self)->origin + E(G->self)->mins + (E(G->self)->size * 0.5f);
+	qc::VR_Carry_Forget (G->self); // (blown up in a hand, as id1's barrel_explode)
+	game::self ().set (&qfields::model_offset, glm::vec3 (0.0f)); // (the explosion's sprite drawn at its origin)
 	// pos_z -= 32;
 	pos.z = pos.z - 32.0f;
 	// setmodel(self, string_null);
@@ -99,7 +108,9 @@ void MG_func_explode_die (Ent self)
 	// self.think = MG_func_explode_detonate;
 	self.set (&qfields::think, G->MG_func_explode_detonate);
 	// self.nextthink = self.ltime + 0.15;
-	self.set (&qfields::nextthink, self->ltime + 0.150000006f);
+	// VR: a loose prop (MOVETYPE_TOSS: vr_explobox_physics) thinks on the level's clock; only a pusher has an ltime.
+	const float clock = self->movetype == movetypePush ? self->ltime : game::glob<QG_VIEW> ().time;
+	self.set (&qfields::nextthink, clock + 0.150000006f);
 	// }
 }
 
@@ -136,6 +147,24 @@ void func_explode (Ent self)
 	self.set (&qfields::classname, qstr::func_explode);
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	// VR: a loose prop as id1's explosive boxes (misc.cpp VR_Explobox_Setup: pushed, carried, thrown, blown up by a hard
+	// hit), its submodel and box kept, when vr_explobox_physics is on.
+	if (qbi::cvar_hget (G->cvarh_vr_explobox_physics) != 0.0f)
+	{
+		// Its origin moved to its middle, the submodel drawn round it (model_offset): it turns, is held and thrown about
+		// its middle as every prop (a submodel's origin is the map's 0 0 0: a degree's turn swung it many units).
+		const glm::vec3 lo = self->mins, hi = self->maxs; // (setmodel's: the submodel's box in the map)
+		const glm::vec3 middle = (lo + hi) * 0.5f;
+		self.set (&qfields::model_offset, -middle);
+		self.set (&qfields::solid, solidBbox);
+		bi::setorigin (self, middle);
+		bi::setsize (self, lo - middle, hi - middle); // (relinked as a box)
+		self.set (&qfields::vr_blocksight, 1.0f); // monsters don't see through it (as id1's)
+		// as heavy as id1's box per its volume (a submodel has no Held Object Offsets: a solid block's weight, 10 times it)
+		const glm::vec3 size = self->size;
+		self.set (&qfields::vr_prop_mass, exploboxMass * (size.x * size.y * size.z) / exploboxVolume);
+		qc::VR_Explobox_Setup (self);
+	}
 	// };
 }
 

@@ -6,6 +6,8 @@
 #include "decls/ad_ai.h"
 #include "decls/ad_triggers.h"
 #include "decls/frikbot.h"
+#include "decls/base.h"
+#include "decls/vr_carry.h"
 #include "gview/ad/ad_misc.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -374,6 +376,15 @@ void ad_misc_explobox_on (Ent self)
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_misc_ebox_0;
 	self.set (&qfields::think, G->ad_misc_ebox_0);
+	// VR: a model box (not a floating one) is a loose prop as id1's (misc.cpp VR_Explobox_Setup: pushed, carried, thrown,
+	// blown up by a hard hit; vr_explobox_physics). A brush box (ad_func_explobox) stays: its estate toggles swap its model.
+	if (self->ad_bsporigin == 0.0f && !((int)self->spawnflags & (int)G->FL_MONSTER_)) // (ad_ITEM_FLOATING)
+	{
+		// as heavy as id1's box per its volume (id1's maps/b_explob.bsp, 32 x 32 x 64: quakevr/data/props.txt's 80.5 kg)
+		const glm::vec3 size = self->ad_bbmaxs - self->ad_bbmins;
+		self.set (&qfields::vr_prop_mass, 80.5f * (size.x * size.y * size.z) / (32.0f * 32.0f * 64.0f));
+		qc::VR_Explobox_Setup (self);
+	}
 	// };
 }
 
@@ -384,6 +395,14 @@ void ad_misc_explobox_off (Ent self)
 	const FnFrame frame (fnum::ad_misc_explobox_off);
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	// VR: a loose prop (ad_misc_explobox_on) hidden or blown up: out of the hands, still (as id1's barrel_explode)
+	if (self->vr_rigid != 0.0f)
+	{
+		qc::VR_Carry_Forget (self);
+		self.set (&qfields::movetype, 0.0f); // MOVETYPE_NONE
+		self.set (&qfields::velocity, glm::vec3 (0.0f));
+		self.set (&qfields::vr_rigid, 0.0f); // (no body: VR_Explobox_Setup makes it again when it comes back on)
+	}
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.modelindex = 0;   // Make sure no model

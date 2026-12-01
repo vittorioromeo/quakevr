@@ -260,6 +260,8 @@ struct qgv_vr_carry
 	game::Fn MGH_horde_health_touch; // 10728
 	int _10729[9418];
 	game::Ent damage_inflictor; // 20147
+	int _20148[5150];
+	float ad_CT_EXPLO_BOX; // 25298
 };
 
 #endif
