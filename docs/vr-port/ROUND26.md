@@ -15183,3 +15183,21 @@ target location feels a bit off on enemies, I would like to see it and be able t
   after PNGs: scratch/ropeclimb3_shots/after_{rope,pole,chain,strung,strungpole}.png. The pose mode's own runs fail one
   check each on rope and chain (its pitch override), the plain modes are green.
 - Not done: monkey bars (horizontal) pose untouched; menu_paths.txt regenerated.
+
+## sweepdummy: the leg sweep knocks the training dummy down (branch agent/sweepdummy, 2026-12-01)
+
+- His words (words_1201flat3.md item 4): "Leg sweep (crouch+kick) doesn't seem to work on the training dummy."
+- **Cause:** the game's `VR_LegSweep_Down` (Quake/game/vr_legsweep.cpp; shared by the flat crouched sweep and the headset
+  sweep) returned 2 for any training dummy before anything else: a green "swept" for 0.6 s and nothing more (no
+  knockdown, no damage, no flinch or hit sound, nothing on its board). The engine side met it fine (FL_MONSTER, a grunt's
+  box); only the game refused it. That early-out dated from the first sweep (Oct 16), before the dummy could be knocked
+  down at all; shoves have knocked it down since (it gets up into its training pose) unless `vr_dummy_anchored`.
+- **Now:** the dummy goes down like any target of its enemy type (a grunt by default: tier normal) and takes the sweep's
+  damage (its board shows it; with the fall, 11 in the test), then gets up into its pose. Anchored (`vr_dummy_anchored 1`,
+  Advanced Settings > Gore > Dummy Stays Put: for recording takes) it stands, "swept", and takes the sweep's damage
+  (its flinch, its hit sound; it took none before). The flat sweep's report no longer counts the anchored dummy as a
+  "down" (`meet`, vr_flatlegsweep.cpp). The headset sweep's recorder event stays "standing" for an anchored dummy;
+  old takes without `vr_dummy_anchored` play back with it 0 (as for shoves), so their sweeps now knock it down.
+- **Test:** `vr_flat_legsweep_test` gained stage 8 (the dummy): vrtesthall's dummy, him 40 ahead facing it, crouched;
+  free: met, result 1, knocked down, hurt, back up still the dummy; anchored: met, result 2, standing, hurt.
+  26 passed, 0 failed (grunts, knights, ogres, shamblers unchanged). Scenario `flat_legsweep_dummy`.
