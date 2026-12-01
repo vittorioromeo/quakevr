@@ -193,7 +193,7 @@ enum class Mode
 
 struct Ui
 {
-    Mode mode;
+    Mode mode{};
     int  counter{0};
     int  hovered{-1};
     bool modal{false}; // a dropdown's list is open: only its own widgets wake (listOverlay)
@@ -902,7 +902,7 @@ constexpr int armedEntry = -2; // the grid's Armed Humanoid tile (Monsters, afte
 [[nodiscard]] bool legacyHumanoid(int i)
 {
     const char* c = toolgun::spawnableClass(i);
-    if (ZA_STRCMP(toolgun::spawnableSection(i), "Monsters"))
+    if (ZA_STRCMP(toolgun::spawnableSection(i), "Monsters") != 0)
     {
         return false;
     }
@@ -981,7 +981,7 @@ const SpawnGrid& spawnGrid(int perPage)
         bool first = true;
         for (int i = 0; i < toolgun::spawnableCount() && entries.size() < entries.capacity(); i++)
         {
-            if (!inSection(i) || ZA_STRCMP(toolgun::spawnablePack(i), packs[k]))
+            if (!inSection(i) || ZA_STRCMP(toolgun::spawnablePack(i), packs[k]) != 0)
             {
                 continue;
             }

@@ -221,6 +221,7 @@ edict_t* spawnClass(const char*      classname,
     {
         char*     copy = nullptr;
         const int str  = PR_AllocString(static_cast<int>(ZA_STRLEN(text)) + 1, &copy);
+        // NOLINTNEXTLINE(clang-analyzer-security.insecureAPI.strcpy): copy: allocated strlen + 1
         ZA_STRCPY(copy, text);
         return str;
     };
@@ -634,7 +635,7 @@ int sightRay(const glm::vec3& start, const glm::vec3& end, int ignoreA, int igno
     struct Context
     {
         int num{0};
-        int blockField, ignoreA, ignoreB;
+        int blockField{}, ignoreA{}, ignoreB{};
     } ctx{0, blockField, ignoreA, ignoreB};
     b3QueryFilter filter = b3DefaultQueryFilter();
     filter.maskBits      = catSolid;
@@ -675,7 +676,7 @@ float heldRay(int num, const glm::vec3& start, const glm::vec3& end)
     {
         return 1.f;
     }
-    za::Array<b3ShapeId, maxBodyShapes> shapes;
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
     const int                           n = b3Body_GetShapes(s.body, shapes.data(), static_cast<int>(shapes.size()));
     float                               nearest = 1.f;
     for (int i = 0; i < n; i++)
@@ -709,7 +710,7 @@ int heldBox(int num, const glm::vec3& lo, const glm::vec3& hi, float reach)
         corners[k] = b3InvRotateVector(xf.q, b3Sub(world->toM(c), xf.p));
     }
     const b3ShapeProxy                  proxy{corners, 8, za::max(reach, 0.f) / world->m2u};
-    za::Array<b3ShapeId, maxBodyShapes> shapes;
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
     const int                           n = b3Body_GetShapes(s.body, shapes.data(), static_cast<int>(shapes.size()));
     for (int i = 0; i < n; i++)
     {
@@ -765,7 +766,7 @@ bool shapeNearest(int num, const glm::vec3& a, const glm::vec3& b, glm::vec3& ou
     const glm::vec3 at = world->toU(xf.p);
     const b3Vec3 segment[2]{b3InvRotateVector(xf.q, world->toM(a - at)), b3InvRotateVector(xf.q, world->toM(b - at))};
     const b3ShapeProxy                  proxyB{segment, glm::distance(a, b) > 1e-4f ? 2 : 1, 0.f};
-    za::Array<b3ShapeId, maxBodyShapes> shapes;
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
     const int                           n    = b3Body_GetShapes(s.body, shapes.data(), static_cast<int>(shapes.size()));
     float                               best = 1e9f;
     b3Vec3                              nearest{0.f, 0.f, 0.f};
@@ -826,7 +827,7 @@ int hullPlanes(int num, glm::vec4* planes, int maxPlanes, int* hullEnds, int max
     {
         return 0;
     }
-    za::Array<b3ShapeId, maxBodyShapes> shapes;
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
     const int                           n = b3Body_GetShapes(s.body, shapes.data(), static_cast<int>(shapes.size()));
     int                                 count = 0;
     for (int i = 0; i < n && hulls < maxHulls; i++)
@@ -869,7 +870,7 @@ bool contactPoint(int num, glm::vec3& point)
     {
         return false;
     }
-    za::Array<b3ContactData, 8> contacts;
+    za::Array<b3ContactData, 8> contacts{};
     const int    count  = b3Body_GetContactData(s.body, contacts.data(), static_cast<int>(contacts.size()));
     const b3Vec3 centre = b3Body_GetWorldCenter(s.body);
     float        best   = -1.f;
@@ -1161,7 +1162,7 @@ bool restsOnHand(int num, int player, int hand, float minUp)
     {
         return false;
     }
-    za::Array<b3ContactData, 16> contacts;
+    za::Array<b3ContactData, 16> contacts{};
     const int count = b3Body_GetContactData(s.body, contacts.data(), static_cast<int>(contacts.size()));
     for (int i = 0; i < count; i++)
     {
@@ -1200,7 +1201,7 @@ namespace
 
 [[nodiscard]] za::Array<b3Vec3, 8> boxCorners(const glm::vec3& lo, const glm::vec3& hi, const glm::quat& rot, float in)
 {
-    za::Array<b3Vec3, 8> out;
+    za::Array<b3Vec3, 8> out{};
     const glm::vec3 a = glm::min(lo + glm::vec3{in}, 0.5f * (lo + hi)), b = glm::max(hi - glm::vec3{in}, 0.5f * (lo + hi));
     for (int k = 0; k < 8; k++)
     {
@@ -1237,7 +1238,7 @@ void ownBox(const Slot& s, glm::vec3& lo, glm::vec3& hi)
         boundsLo  = glm::min(boundsLo, points[i]);
         boundsHi  = glm::max(boundsHi, points[i]);
     }
-    portals::LightGate gate;
+    portals::LightGate gate{};
     const bool         split = portals::splitBounds(boundsLo, boundsHi, gate);
     bool               any   = false;
     const auto         query = [&](const b3Vec3* vertices, int count, const glm::vec3& centre)

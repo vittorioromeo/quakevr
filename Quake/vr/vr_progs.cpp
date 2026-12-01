@@ -1001,7 +1001,7 @@ void qvr::progs::modelCheck_f()
         checked++;
         const char* has = index > 0 && index < MAX_MODELS && sv.model_precache[index] ? sv.model_precache[index] : "(none)";
         // (the ring of shadows' eyes on the player's model: deliberate)
-        if (ZA_STRCMP(has, name) && !(num <= svs.maxclients && !ZA_STRCMP(has, "progs/eyes.mdl")))
+        if (ZA_STRCMP(has, name) != 0 && !(num <= svs.maxclients && !ZA_STRCMP(has, "progs/eyes.mdl")))
         {
             wrong++;
             if (verbose)
@@ -1017,7 +1017,7 @@ void qvr::progs::modelCheck_f()
         for (int i = 1; i <= models; i++)
         {
             const qmodel_t* m = cl.model_precache[i];
-            if (!m || ZA_STRCMP(m->name, sv.model_precache[i]))
+            if (!m || ZA_STRCMP(m->name, sv.model_precache[i]) != 0)
             {
                 clientWrong++;
                 if (verbose)

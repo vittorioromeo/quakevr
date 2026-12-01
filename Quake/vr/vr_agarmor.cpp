@@ -3639,7 +3639,7 @@ namespace
 {
     for (Kind& k : kinds)
     {
-        if (k.skinned != skinned || ZA_STRCMP(k.name, skinned->name) || !armorLive(k))
+        if (k.skinned != skinned || ZA_STRCMP(k.name, skinned->name) != 0 || !armorLive(k))
         {
             continue;
         }
@@ -4136,7 +4136,7 @@ bool makeModel(qmodel_t* mod)
         return s && s->bridgeVerts > 0 && makeBridgeModel(mod, *s, kh);
     }
     const za::SizeT len = ZA_STRLEN(mod->name), suffix = ZA_STRLEN(armorSuffix);
-    if (len <= suffix || ZA_STRCMP(mod->name + len - suffix, armorSuffix))
+    if (len <= suffix || ZA_STRCMP(mod->name + len - suffix, armorSuffix) != 0)
     {
         return false;
     }
@@ -4351,7 +4351,7 @@ void relink()
                           vr_agarmor_details.value,
                           vr_agarmor_emblem.value,
                           vr_agarmor_hero.value};
-    if (!bridgeKeyed || ZA_MEMCMP(key, bridgeKey, sizeof(key)))
+    if (!bridgeKeyed || ZA_MEMCMP(key, bridgeKey, sizeof(key)) != 0)
     {
         const bool first = !bridgeKeyed;
         bridgeKeyed      = true;

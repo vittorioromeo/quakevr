@@ -313,7 +313,7 @@ struct Shapes
     const avatar::BuildShape& build = avatar::buildShape(avatar::bodyBuild());
     const avatar::Torso       t     = avatar::torso(s);
     const float               k     = units::metresToUnits() * units::bodyScale();
-    Shapes                    out;
+    Shapes                    out{};
     int                       n = 0;
     for (const float side : {-1.f, 1.f})
     {
@@ -681,10 +681,13 @@ void nextStep()
         return a.fraction < 1.f && b.fraction < 1.f;
     };
     constexpr float cell = 16.f;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float x = world->mins[0]; x < world->maxs[0]; x += cell)
     {
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
         for (float y = world->mins[1]; y < world->maxs[1]; y += cell)
         {
+            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): a k/16 step: no drift that changes the count
             for (float z = world->mins[2]; z < world->maxs[2]; z += 16.f)
             {
                 float f = 0.f, c = 0.f;
@@ -830,7 +833,7 @@ struct Walk
                           glm::quat{1.f, 0.f, 0.f, 0.f}}; // each drawn hand's turn in the camera's
     float     turnMost[2]{0.f, 0.f};                      // frame at rest, and its most off it (deg)
     float     lookLo{1.f};                                // the free hand's least share on the hotspot
-    glm::vec3 handLo[2], handHi[2], shLo[2], shHi[2];
+    glm::vec3 handLo[2]{}, handHi[2]{}, shLo[2]{}, shHi[2]{};
     float yawLo{0.f}, yawHi{0.f}; // the main hand's way off the view's forward, to its right (deg; a turn's lag or lead)
     float speedSum{0.f};
     int   measured{0};

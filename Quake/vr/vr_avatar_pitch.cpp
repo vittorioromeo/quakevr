@@ -173,6 +173,7 @@ constexpr float LEDGE_WATER_BELOW = 40.f; // units under the lip the water may s
         }
         const glm::vec3 drop  = lip + e.out * (sm.dropOut + 4.f);
         bool            water = false;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
         for (float below = 8.f; below <= LEDGE_WATER_BELOW && !water; below += 16.f)
         {
             water = liquidAt(drop - UP * below);

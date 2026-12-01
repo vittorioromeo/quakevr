@@ -86,14 +86,17 @@ const za::Vector<glm::vec3> spotOffsets = []
     add(1, 1, -1), add(1, -1, -1), add(-1, 1, -1), add(-1, -1, -1);
 
     za::Vector<float> dists{0.125f, 0.25f, 0.5f, 0.75f};
+    // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
     for (float d = 1.f; d <= 4.f; d += 0.5f)
     {
         dists.pushBack(d);
     }
+    // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
     for (float d = 5.f; d <= 16.f; d += 1.f)
     {
         dists.pushBack(d);
     }
+    // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
     for (float d = 18.f; d <= 48.f; d += 2.f)
     {
         dists.pushBack(d);

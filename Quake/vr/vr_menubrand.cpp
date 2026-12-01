@@ -91,7 +91,7 @@ constexpr float flatGap         = 8.f;  // a flat screen's banner: at least this
 // An image drawn in the menus: the banner, and Ko-fi's logo (the version box's link).
 struct Banner
 {
-    const char* path;             // png, tga or jpg
+    const char* path{};           // png, tga or jpg
     alignas(16) za::U8 pic[64]{}; // its qpic_t (Draw_LoadImagePic: Draw_PicBytes () bytes)
     int bounds[4]{};              // the image's opaque rectangle (texels): left, top, right, bottom
     int state{0};                 // 0: not loaded yet, 1: loaded, -1: no image
@@ -507,7 +507,7 @@ void buildInfoRows(char* first, char* second, za::SizeT size)
     Draw_GetTransformBounds(&t, &left, &top, &right, &bottom);
     // The status box's size: nearer the corner buttons' 8 in the headset, small on a flat screen.
     const bool headset = qvr::menuui::active();
-    VersionBox b;
+    VersionBox b{};
     b.right             = right;
     b.bottom            = bottom;
     b.size              = headset ? 7.f : 5.f;
@@ -572,7 +572,7 @@ struct NoticeBox
     const za::SizeT chars  = lines == 1 ? prefix + name : (prefix - 1 > name ? prefix - 1 : name);
     const float width = b.size *
                         za::fmax(static_cast<float>(chars), static_cast<float>(ZA_STRLEN("Opened on your desktop")));
-    NoticeBox   n;
+    NoticeBox   n{};
     n.lines          = lines;
     n.x1             = b.x1;
     n.textRight      = b.textRight;

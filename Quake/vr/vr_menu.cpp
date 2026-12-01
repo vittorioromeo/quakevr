@@ -7102,11 +7102,11 @@ void attachHierarchyChecks(const Check& check)
     using weapons::Key;
     struct Old
     {
-        const char* gun;
-        glm::vec3   bayonet;
-        float       scale;
-        glm::vec3   dagger;
-        float       daggerPitch;
+        const char* gun{};
+        glm::vec3   bayonet{};
+        float       scale{};
+        glm::vec3   dagger{};
+        float       daggerPitch{};
         glm::vec2   own{0.f}; // (bayofix: the gun's own dagger offset since, att2_x / att2_z in its mount's units)
     };
     const Old olds[] =

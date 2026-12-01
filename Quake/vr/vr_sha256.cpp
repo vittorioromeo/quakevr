@@ -382,7 +382,7 @@ Digest Hasher::finish()
         tail[tailBytes - 1 - i] = static_cast<za::U8>(bits >> (i * 8));
     }
     compressBlocks(h, tail, tailBytes / 64);
-    Digest d;
+    Digest d{};
     for (int i = 0; i < 8; i++)
     {
         d.bytes[i * 4]     = static_cast<za::U8>(h[i] >> 24);
@@ -471,7 +471,7 @@ void selfTest_f()
     {
         total++;
         const za::SizeT len = ZA_STRLEN(v.text);
-        Digest          d;
+        Digest          d{};
         if (v.repeat == 1)
         {
             d = of(v.text, len);

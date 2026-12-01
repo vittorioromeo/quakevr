@@ -118,10 +118,13 @@ constexpr int boxGridPoints = 17 * 17 * 29;
 int           hull0PointsInBox(const hull_t& hull0, const glm::vec3& p)
 {
     int solid = 0;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
     for (float x = -16.f; x <= 16.f; x += 2.f)
     {
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
         for (float y = -16.f; y <= 16.f; y += 2.f)
         {
+            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
             for (float z = -24.f; z <= 32.f; z += 2.f)
             {
                 vec3_t    q{p.x + x, p.y + y, p.z + z};
@@ -141,6 +144,7 @@ struct Hash
     void add(const T& v)
     {
         const auto* p = reinterpret_cast<const unsigned char*>(&v);
+        // NOLINTNEXTLINE(bugprone-sizeof-expression): hashes the value's bytes
         for (za::SizeT i = 0; i < sizeof(T); ++i)
         {
             h = (h ^ p[i]) * 16777619u;
@@ -1533,6 +1537,7 @@ void approachRun()
         const float     a = static_cast<float>(k) * 0.785398163f;
         const glm::vec3 dir{-za::cos(a), -za::sin(a), 0.f}; // towards the entity
         bool            done = false;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
         for (float up = 1.f; up <= 25.f && !done; up += 8.f)
         {
             const glm::vec3 start{c.x - dir.x * reach, c.y - dir.y * reach, lo.z + 24.f + up};

@@ -164,6 +164,7 @@ void inLevel_f()
         const glm::vec3 at    = vec(e->v.origin);
         const float     most  = 0.5f * za::min(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z);
         float           depth = 0.f;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
         for (float in = 0.5f; in < most; in += 0.5f)
         {
             if (!qvr::box3d::boxInLevel(lo, hi, at, rot, in))
@@ -381,6 +382,7 @@ void fire_f()
     dfunction_t*          fn     = nullptr;
     for (int i = 1; i < qcvm->progs->numfunctions && !fn; i++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): qcvm is bound here (the test runs on the server's VM)
         fn = !ZA_STRCMP(PR_GetString(qcvm->functions[i].s_name), "VR_Test_Fire") ? &qcvm->functions[i] : nullptr;
     }
     if (!fn || player->free)
@@ -609,6 +611,7 @@ void knockdownTest_f()
     }
     for (int i = 1; i < qcvm->progs->numfunctions && !fn; i++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): qcvm is bound here (the test runs on the server's VM)
         fn = !ZA_STRCMP(PR_GetString(qcvm->functions[i].s_name), "VR_Knockdown_Test") ? &qcvm->functions[i] : nullptr;
     }
     if (!fn || player->free)

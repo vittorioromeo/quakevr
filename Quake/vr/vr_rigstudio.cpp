@@ -576,7 +576,7 @@ void takeModel(const qmodel_t* model)
                 rigdata::poseSharers(st.doc.sharedFrom.cStr(), more);
                 for (const za::String& s : more)
                 {
-                    if (ZA_STRCMP(s.cStr(), model->name))
+                    if (ZA_STRCMP(s.cStr(), model->name) != 0)
                     {
                         st.sharers.pushBack(s);
                     }

@@ -179,6 +179,7 @@ namespace
     const float dir   = clear ? 1.f : -1.f;
     float       lo = 0.f, hi = 0.f;
     bool        found = false;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter): sampling by a tuned step: a last-sample drift is harmless
     for (float s = step; s <= reach + step * 0.5f && !found; s += step)
     {
         if ((deepestAt(shape, probes, e, dir * s) < 0.f) != clear)

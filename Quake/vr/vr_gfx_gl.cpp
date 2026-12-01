@@ -1574,6 +1574,7 @@ void drawVertices(GLuint buffer, const GLbyte* offset, za::SizeT count, const St
 {
     GL_BindBuffer(GL_ARRAY_BUFFER, buffer);
     GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset + offsetof(Vertex, pos));
+    // NOLINTNEXTLINE(clang-analyzer-core.NullPointerArithm): a buffer offset (GL's pointer-typed offsets into the bound VBO)
     GL_VertexAttribPointerFunc(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset + offsetof(Vertex, uv));
     GL_VertexAttribPointerFunc(2, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset + offsetof(Vertex, color));
     GL_VertexAttribPointerFunc(3, 1, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset + offsetof(Vertex, soft));
@@ -2737,6 +2738,7 @@ void pic(float x, float y, const char* wadName, float scale)
         {
             const float all[4] = {2.f, x, y, scale};
             sign(all, sizeof(all));
+            // NOLINTNEXTLINE(bugprone-sizeof-expression): signs the pointer's value
             sign(&p, sizeof(p));
             return;
         }
@@ -2750,6 +2752,7 @@ void text(float x, float y, float size, const char* str)
     {
         const float all[4] = {3.f, x, y, size};
         sign(all, sizeof(all));
+        // NOLINTNEXTLINE(bugprone-sizeof-expression): signs the pointer's value
         sign(&char_texture, sizeof(char_texture)); // (the font: useBrightFont's, Menu > Fonts)
         sign(str, ZA_STRLEN(str) + 1);
         return;

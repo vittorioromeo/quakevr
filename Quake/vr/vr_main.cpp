@@ -1359,7 +1359,8 @@ volatile int crashTestNothing = 0; // (volatile: the compiler can't see what the
 void crashTestAccessViolation()
 {
     int* volatile nowhere = nullptr;
-    *nowhere              = 1;
+    // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): the crash test's deliberate access violation
+    *nowhere = 1;
 }
 
 // Each call keeps 4 KB of its own: 1 MB of main thread stack is gone after ~250 calls.

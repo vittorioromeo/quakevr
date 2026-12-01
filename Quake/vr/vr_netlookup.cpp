@@ -138,6 +138,7 @@ Entry& slotFor(const char* name, double now)
             pick = &e;
         }
     }
+    // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): pick: set on the first entry (the table is never empty)
     Entry& e = *pick;
     e        = Entry{}; // (every slot's lookup under way, 32 names at once: this waits for one; never in practice)
     q_strlcpy(e.name, name, nameLength);

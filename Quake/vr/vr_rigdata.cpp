@@ -209,7 +209,7 @@ struct Words
 struct KeyAxes
 {
     bool      on{false};
-    glm::mat3 m[rigdata::maxBones];
+    glm::mat3 m[rigdata::maxBones]{};
 
     [[nodiscard]] glm::vec3 toFile(int b, const glm::vec3& v) const
     {
@@ -921,7 +921,7 @@ void poseSharers(const char* model, za::Vector<za::String>& out)
                             [&](const char* name, bool isDir)
         {
             const za::SizeT n = ZA_STRLEN(name);
-            if (isDir || n <= sn || ZA_STRCMP(name + n - sn, suffix))
+            if (isDir || n <= sn || ZA_STRCMP(name + n - sn, suffix) != 0)
             {
                 return;
             }
@@ -949,12 +949,12 @@ void poseSharers(const char* model, za::Vector<za::String>& out)
                 return;
             }
             baseName(word, b, sizeof(b));
-            if (ZA_STRCMP(b, mine))
+            if (ZA_STRCMP(b, mine) != 0)
             {
                 return;
             }
             filesBase(other, b, sizeof(b)); // (the same bones: shared indeed)
-            if (ZA_STRCMP(b, mine))
+            if (ZA_STRCMP(b, mine) != 0)
             {
                 return;
             }
@@ -2157,6 +2157,7 @@ void shareTest_f()
     {
         writeRig(*x, *rx, tx2);
     }
+    // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): hasPose is false for a null model
     check(readB && hasPose(x, "sharetest") && x->overrides.empty() && tg == tx2 &&
               x->sharedFrom == za::String{"progs/vrdguard.mdl"},
           "the death guard's edit on the crossbow knight at once");

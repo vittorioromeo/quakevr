@@ -430,7 +430,7 @@ struct Palette
     const float   back      = CLAMP(0.f, vr_gadget_screen_background.value, 4.f);
     const float   whiteness = CLAMP(0.f, vr_gadget_screen_text_white.value, 1.f);
     const auto    cap       = [](const glm::vec3& c) { return glm::min(c, glm::vec3{1.f}); };
-    Palette       p;
+    Palette       p{};
     p.background = hue::color(own, 0.6f, 0.045f * back);
     p.scanline   = hue::color(own, 0.6f, 0.032f * back);
     p.line       = cap(hue::color(own, 0.58f, 0.55f * bright));
@@ -498,6 +498,7 @@ void drawPicSized(float x, float y, int id, float w, float h, float natural, con
     {
         const float all[9] = {x, y, w, h, rgb.r, rgb.g, rgb.b, pal.shadow.r, pal.shadow.g + pal.shadow.b * 7.f};
         gfx::draw2D::sign(all, sizeof(all));
+        // NOLINTNEXTLINE(bugprone-sizeof-expression): signs the pointer's value
         gfx::draw2D::sign(&p, sizeof(p));
         return;
     }

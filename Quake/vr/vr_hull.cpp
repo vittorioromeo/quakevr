@@ -117,8 +117,8 @@ using Winding                     = za::SmallVector<glm::dvec3, windingInline>;
 
 struct Face
 {
-    glm::dvec3 normal; // outward
-    double     dist;
+    glm::dvec3 normal{}; // outward
+    double     dist{};
     Winding    w; // empty: the plane bounds the piece but its face was lost to the epsilon (the plane is kept)
     int tag = -1; // method A's build (Tree): the face's plane in the tree's table while not yet split on, else -1
     ZA_ENABLE_TRIVIAL_RELOCATION_IF(za::isTriviallyRelocatable<Winding>); // (Poly's growth: a copy of its bytes)
@@ -1898,7 +1898,7 @@ bool takeKept(const qmodel_t* world, za::U64 key)
 struct Frag
 {
     Poly         poly;
-    glm::dvec3   lo, hi;
+    glm::dvec3   lo{}, hi{};
     int          live = 0; // its faces (a winding left) on planes not yet split on: none, and it fills its node's space
     const Brush* brush = nullptr; // the brush it is a piece of
     ZA_ENABLE_TRIVIAL_RELOCATION_IF(za::isTriviallyRelocatable<Poly>);
@@ -1979,6 +1979,7 @@ public:
         {
             return (*root_->planes_)[u]; // (the tree's own: straight there, not down the chain of bases)
         }
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): base_ is set whenever baseCount_ > 0
         return u < baseCount_ ? base_->planeAt(i) : (*planes_)[u - baseCount_];
     }
 
@@ -4411,8 +4412,8 @@ struct BrushesWriter
 
 struct BrushesReader
 {
-    const char* p;
-    const char* end;
+    const char* p{};
+    const char* end{};
     bool        ok = true;
     void        raw(void* to, za::SizeT bytes)
     {

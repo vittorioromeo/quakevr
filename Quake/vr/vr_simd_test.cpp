@@ -81,7 +81,7 @@ template <class V>
 void applyOp(int op, const float* a, const float* b, float* out)
 {
     const typename V::F4 x = V::loadu(a), y = V::loadu(b);
-    typename V::F4       r;
+    typename V::F4       r{};
     switch (op)
     {
         case 0:
@@ -204,7 +204,7 @@ float tapsKernel(const short* s, const float* row, int taps)
     typename V::F4 acc0 = V::zero(), acc1 = V::zero();
     for (int j = 0; j < taps; j += 8)
     {
-        typename V::F4 lo, hi;
+        typename V::F4 lo{}, hi{};
         V::widenS16(s + j, lo, hi);
         acc0 = V::add(acc0, V::mul(V::loadu(row + j), lo));
         acc1 = V::add(acc1, V::mul(V::loadu(row + j + 4), hi));

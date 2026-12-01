@@ -1,6 +1,6 @@
 ---
 # Quake VR's clang-tidy checks: Zancle's .clang-tidy (Vittorio's SFML/Zancle checkout) minus the checks that flood on
-# code we can't reasonably change (the last 14 lines of the list). The files: Misc/quakevr/clang_scope.txt
+# code we can't reasonably change (the last 20 lines of the list). The files: Misc/quakevr/clang_scope.txt
 # (clang_checks.py passes the header filters from it); the run and the baseline: docs/vr-port/CODE_STYLE.md,
 # "Formatting and clang-tidy".
 #
@@ -20,7 +20,11 @@
 #     342 modernize-deprecated-headers            (<math.h>, <string.h> shared with the C engine)
 #     206 modernize-use-std-print, 13 readability-use-std-min-max  (std, not Zancle: docs/vr-port/ZANCLE.md)
 #     203 bugprone-incorrect-roundings            (the engine's (int)(x + 0.5f), kept for identical results)
-#   The other 2,245 findings (1,105 file/check pairs) are the baseline (Misc/quakevr/clang_tidy_baseline.txt): fix or NOLINT as
+#   # his review 2026-12-01: style ("keep the real-problem ones, drop the style ones"): the list's last 6 lines,
+#     190 readability-qualified-auto, 135 modernize-loop-convert, 81 modernize-raw-string-literal,
+#      86 cppcoreguidelines-use-enum-class, 91 misc-use-anonymous-namespace,
+#      95 readability-static-accessed-through-instance
+#   The other 1,055 findings (512 file/check pairs; 2,245 before his review) are the baseline (Misc/quakevr/clang_tidy_baseline.txt): fix or NOLINT as
 #   files are touched; a new one fails `qvr tidy`.
 Checks: >
   bugprone-*,
@@ -117,6 +121,12 @@ Checks: >
   -modernize-use-std-print,
   -bugprone-incorrect-roundings,
   -readability-use-std-min-max,
+  -readability-qualified-auto,
+  -modernize-loop-convert,
+  -modernize-raw-string-literal,
+  -cppcoreguidelines-use-enum-class,
+  -misc-use-anonymous-namespace,
+  -readability-static-accessed-through-instance,
 WarningsAsErrors: '*'
 UseColor: false
 ...

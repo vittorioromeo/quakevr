@@ -722,8 +722,10 @@ void testFrame()
             {
                 // (his step-off spot above: the nearest floor beside the lift's top, found once per trial)
                 bool found = false;
+                // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
                 for (float d = 8.f; d <= 160.f && !found; d += 24.f)
                 {
+                    // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
                     for (float yaw = 0.f; yaw < 360.f && !found; yaw += 45.f)
                     {
                         found = spotBy(s, yaw, margin() + 24.f + d, s.ztop + liftH, 0.f, pmins, pmaxs, false, crush.off);

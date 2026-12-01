@@ -264,9 +264,9 @@ namespace
 // VR_SightPalette's state (the main thread: textures load there).
 struct SightPalette
 {
-    bool             callbacks = false; // the cvars' callbacks set
-    unsigned int     recolored[256]; // the palette handed back (TexMgr_LoadImage8 converts the texture with it at once)
-    unsigned int     front[256];     // the front post's (VR_SightFront, straight after)
+    bool         callbacks = false;  // the cvars' callbacks set
+    unsigned int recolored[256]{};   // the palette handed back (TexMgr_LoadImage8 converts the texture with it at once)
+    unsigned int front[256]{};       // the front post's (VR_SightFront, straight after)
     const FrontPost* post = nullptr; // the texture's front post, while VR_SightFront has it to set apart
 };
 SightPalette sightPalette;

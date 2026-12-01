@@ -231,7 +231,7 @@ void readClipBrushes(const qmodel_t* w)
     {
         return nullptr;
     }
-    if (ZA_STRCMP(worldClips.world, w->name) || worldClips.vertexes != w->numvertexes ||
+    if (ZA_STRCMP(worldClips.world, w->name) != 0 || worldClips.vertexes != w->numvertexes ||
         worldClips.surfaces != w->numsurfaces)
     {
         readClipBrushes(w);
@@ -377,6 +377,7 @@ struct Test
     {
         h.spans(glm::vec3{near0.x, near0.y, rowZ[k]}, glm::vec3{far0.x, far0.y, rowZ[k]}, rows[k]);
     }
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float u = 0.5f; u <= edgeReach + 1e-3f; u = u < 1.f ? 1.f : u + 1.f)
     {
         const float f       = (u - 0.5f) / (edgeReach - 0.5f);
@@ -428,6 +429,7 @@ struct Test
     const auto inSpans = [](const za::Vector<glm::vec2>& spans, float f)
     { return za::anyOf(spans.begin(), spans.end(), [&](const glm::vec2& sp) { return f > sp.x && f < sp.y; }); };
     float depth = 0.f;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
     for (float d = 0.5f; d <= maxDepth; d += 1.f)
     {
         const float f = (d - 0.5f) / maxDepth; // along from..to
@@ -557,7 +559,7 @@ void joinPieces(const za::Vector<Piece>& pieces, za::Vector<Line>& lines)
     keyed.reserve(pieces.size());
     for (const Piece& p : pieces)
     {
-        Line l;
+        Line l{};
         l.out    = p.out;
         l.normal = p.normal;
         l.along  = glm::vec3{-p.out.y, p.out.x, 0.f};
@@ -998,7 +1000,7 @@ void propLedges(int                      num,
                 za::Vector<int>&         nums)
 {
     constexpr int                    maxCorners = 64;
-    za::Array<glm::vec3, maxCorners> p;
+    za::Array<glm::vec3, maxCorners> p{};
     for (const box3d::ClimbShape::Face& face : shape.faces)
     {
         const glm::vec3 n = body.turn * face.normal;
@@ -1345,6 +1347,7 @@ void debugDraw()
             lines::glow(a, b, 0.8f, glm::vec4{base, 1.f}, glm::vec4{base, 1.f});
             // Every 8 units: the way out (a tick, yellow where the drop starts further out than 2 units: a trim, a rung
             // below), and the top's depth in (grey; a short stub for a top deeper than maxDepth).
+            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
             for (float t = 0.f; t <= e.len + 1e-3f; t += 8.f)
             {
                 const float     at   = za::min(t, e.len);
@@ -1401,6 +1404,7 @@ void debugDraw()
         {
             const Sample& s = props.sampleAt(e, 0.f);
             lines::glow(e.a, e.point(e.len), 0.8f, glm::vec4{propColour, 1.f}, glm::vec4{propColour, 1.f});
+            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
             for (float t = 0.f; t <= e.len + 1e-3f; t += 8.f)
             {
                 const glm::vec3 q    = e.point(za::min(t, e.len));

@@ -943,6 +943,7 @@ int encode(const Snapshot* base,
         netmove::writeVarint(body, head);
         if (e.op == opDelta)
         {
+            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): c: the current record, set for every delta/whole op
             bytesDelta(body, base->data(*b), cur.data(*c), c->len);
         }
         else if (e.op == opFields)
@@ -951,6 +952,7 @@ int encode(const Snapshot* base,
         }
         else if (e.op == opWhole)
         {
+            // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): c: the current record, set for every delta/whole op
             netmove::writeVarint(body, static_cast<za::U32>(c->len));
             SZ_Write(body, cur.data(*c), c->len);
         }
@@ -1235,7 +1237,7 @@ struct Building
     client_t*             client{nullptr};
     int                   rate{0};
     Snapshot              cur;
-    za::U8                body[MAX_DATAGRAM];
+    za::U8                body[MAX_DATAGRAM]{};
     za::Vector<float>     prio;           // each record's priority (cur's order)
     za::Vector<za::U8>    unsent;         // each record that waited
     za::Vector<za::U8>    cosmetic;       // each record a cosmetic fragment's (B12c)
@@ -2299,6 +2301,7 @@ bool interpEntity(int num, float origin[3], float angles[3])
     h.way              = !older ? 1 : !newer ? 2 : 0;
     if (!only)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): both set when only is null
         const float cut = teleportCut(newer->t - older->t);
         for (int j = 0; j < 3; j++)
         {
@@ -2394,7 +2397,7 @@ namespace
 struct SelftestScratch
 {
     Snapshot base, cur, sent, read;
-    byte     data[4096];
+    byte     data[4096]{};
 };
 // seat-shared: the self-test's scratch
 SelftestScratch    selftestScratch;

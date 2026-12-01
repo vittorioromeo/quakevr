@@ -131,15 +131,15 @@ constexpr float crucifiedWallOff = 0.f;
 
 struct Spawnable
 {
-    const char* section;
-    const char* label;
-    const char* classname;
-    const char* model;
-    float       lift;
-    const char* key;
-    float       value;
-    int         skin;
-    bool        setModel;         // the model is given to its spawn function (a rock's, a brick's)
+    const char* section{};
+    const char* label{};
+    const char* classname{};
+    const char* model{};
+    float       lift{};
+    const char* key{};
+    float       value{};
+    int         skin{};
+    bool        setModel{};       // the model is given to its spawn function (a rock's, a brick's)
     bool        adOnly{false};    // AD support
     bool        rulesOnly{false}; // AD support
     int         debugChoice{-1};  // AD support

@@ -55,8 +55,8 @@ struct ShowFrame
     glm::vec3 headFar{0.f};
     glm::vec3 headY{0.f};
     int       ribs = 0;
-    glm::vec3 ribFrom[ribMost];
-    glm::vec3 ribTo[ribMost];
+    glm::vec3 ribFrom[ribMost]{};
+    glm::vec3 ribTo[ribMost]{};
 };
 
 struct ShowHit

@@ -76,14 +76,14 @@ using Began = bool (*)(const Run& run, const ragactive::State* s, const char*& d
 
 struct Action
 {
-    const char* command; // "vr_ragdoll_act <name>": the menu row's command
-    const char* group;
-    const char* label;
-    const char* help;
-    const char* needs; // the settings it needs on (cvar names, space-separated)
-    Fire        fire;
-    Began       began;
-    float       within;        // s: it should have begun by then
+    const char* command{}; // "vr_ragdoll_act <name>": the menu row's command
+    const char* group{};
+    const char* label{};
+    const char* help{};
+    const char* needs{}; // the settings it needs on (cvar names, space-separated)
+    Fire        fire{};
+    Began       began{};
+    float       within{};      // s: it should have begun by then
     bool        zombie{false}; // a zombie can (it dies only beheaded and never crawls: its deaths' tests pass it by)
 };
 
@@ -280,6 +280,7 @@ bool toLedge(edict_t* ent)
         const float     a = twoPi * static_cast<float>(i) / 16.f;
         const glm::vec3 dir{za::cos(a), za::sin(a), 0.f};
         float           ground = -1.f;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
         for (float s = 8.f; s <= ledgeSearch; s += 8.f)
         {
             const glm::vec3 q = o + dir * s;
@@ -1167,7 +1168,8 @@ constexpr int actionCount = static_cast<int>(za::getArraySize(actions));
 [[nodiscard]] bool takes(const Action& a, edict_t* e)
 {
     return !e->free && (static_cast<int>(e->v.flags) & FL_MONSTER) && e->v.health > 0.f && box3d::activeKind(e) &&
-           !box3d::isRagdoll(NUM_FOR_EDICT(e)) && (a.zombie || ZA_STRCMP(PR_GetString(e->v.classname), "monster_zombie"));
+           !box3d::isRagdoll(NUM_FOR_EDICT(e)) &&
+           (a.zombie || ZA_STRCMP(PR_GetString(e->v.classname), "monster_zombie") != 0);
 }
 
 // The nearest monster `a` takes to the first player; its distance.
@@ -1201,7 +1203,7 @@ void list()
     const char* group = "";
     for (const Action& a : actions)
     {
-        if (ZA_STRCMP(group, a.group))
+        if (ZA_STRCMP(group, a.group) != 0)
         {
             group = a.group;
             Con_Printf("  %s:\n", group);

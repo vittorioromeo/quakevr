@@ -219,8 +219,8 @@ bool fits(const unsigned char* bsp, za::SizeT size, const Patch& patch)
     for (za::SizeT at = 0; at < length; at += leafSize)
     {
         const za::SizeT n = za::SizeT{24} <= length - at ? za::SizeT{24} : length - at;
-        if (ZA_MEMCMP(bsp + offset + at, patch.leafs.data() + at, n < 4 ? n : 4) ||
-            (n > 8 && ZA_MEMCMP(bsp + offset + at + 8, patch.leafs.data() + at + 8, n - 8)))
+        if (ZA_MEMCMP(bsp + offset + at, patch.leafs.data() + at, n < 4 ? n : 4) != 0 ||
+            (n > 8 && ZA_MEMCMP(bsp + offset + at + 8, patch.leafs.data() + at + 8, n - 8) != 0))
         {
             return false;
         }

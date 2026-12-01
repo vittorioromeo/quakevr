@@ -256,6 +256,7 @@ struct Bracket
         const double half = (q - p) * 0.5, mid = (p + q) * 0.5;
         for (int g = 0; g < 3; g++)
         {
+            // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): gaussX: a constexpr table of 3
             const double     t  = mid + half * gaussX[g];
             const double     w  = half * gaussW[g];
             const glm::dvec3 v  = valueNear(t, end);

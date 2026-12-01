@@ -1532,7 +1532,7 @@ bool parseDetails(const char* html, const char* pageUrl, Details& out)
                 {
                     src = attribute(img, "src");
                 }
-                if (src.size() && ZA_STRNCMP(src.cStr(), "data:", 5))
+                if (src.size() && ZA_STRNCMP(src.cStr(), "data:", 5) != 0)
                 {
                     out.screenshot = absoluteUrl(pageUrl, src);
                 }

@@ -280,12 +280,12 @@ namespace
     for (int b = 0; b < r.count && !q.found; b++)
     {
         const b3BodyId                      body = r.body[static_cast<za::SizeT>(b)];
-        za::Array<b3ShapeId, maxBodyShapes> shapes;
+        za::Array<b3ShapeId, maxBodyShapes> shapes{};
         const int              count = b3Body_GetShapes(body, shapes.data(), static_cast<int>(shapes.size()));
         const b3WorldTransform xf    = b3Body_GetTransform(body);
         for (int k = 0; k < count && !q.found; k++)
         {
-            za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS> points;
+            za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS> points{};
             int                                         n      = 0;
             float                                       radius = 0.f;
             if (b3Shape_GetType(shapes[k]) == b3_hullShape)
@@ -666,7 +666,7 @@ bool makeRagdollRoom(edict_t* ent)
 [[nodiscard]] b3HullData* boneHull(const ragdoll::Bone& bone, float k, float& volume)
 {
     QVR_TRACY_SCOPE(tracyScope, "ragdoll bone hull");
-    za::Array<b3Vec3, 128> pts;
+    za::Array<b3Vec3, 128> pts{};
     const int              n = za::min(static_cast<int>(bone.points.size()), static_cast<int>(pts.size()));
     glm::vec3              lo{1e30f}, hi{-1e30f};
     for (int i = 0; i < n; i++)
@@ -688,7 +688,7 @@ bool makeRagdollRoom(edict_t* ent)
     if (!hull && n > 0)
     {
         const glm::vec3      c = (lo + hi) * 0.5f, h = glm::max((hi - lo) * 0.5f, glm::vec3{0.01f});
-        za::Array<b3Vec3, 8> box;
+        za::Array<b3Vec3, 8> box{};
         for (int i = 0; i < 8; i++)
         {
             box[static_cast<za::SizeT>(i)] = b3Vec3{c.x + (i & 1 ? h.x : -h.x),
@@ -1538,7 +1538,7 @@ namespace
 [[nodiscard]] float levelPushOn(b3BodyId body, const glm::vec3& dir, float dt)
 {
     float                       force = 0.f;
-    za::Array<b3ContactData, 8> contacts;
+    za::Array<b3ContactData, 8> contacts{};
     const int count = dt > 0.f ? b3Body_GetContactData(body, contacts.data(), static_cast<int>(contacts.size())) : 0;
     for (int i = 0; i < count; i++)
     {
@@ -1806,7 +1806,7 @@ void traceWallGlue(edict_t* ent, const RagdollBodies& r, float dt)
         parts++;
         awake += b3Body_IsAwake(body) ? 1 : 0;
         nonDynamic += b3Body_GetType(body) != b3_dynamicBody ? 1 : 0;
-        za::Array<b3JointId, 16> joints;
+        za::Array<b3JointId, 16> joints{};
         const int                nj = b3Body_GetJoints(body, joints.data(), static_cast<int>(joints.size()));
         for (int j = 0; j < nj; j++)
         {
@@ -1823,7 +1823,7 @@ void traceWallGlue(edict_t* ent, const RagdollBodies& r, float dt)
         const float m = b3Body_GetMass(body);
         mass += m;
         vcom += glmv(b3Body_GetLinearVelocity(body)) * m;
-        za::Array<b3ContactData, 8> contacts;
+        za::Array<b3ContactData, 8> contacts{};
         const int count = b3Body_GetContactData(body, contacts.data(), static_cast<int>(contacts.size()));
         for (int i = 0; i < count; i++)
         {
@@ -2072,6 +2072,7 @@ namespace
     over(rel, a0, c0);
     constexpr float step = 0.034906585f; // 2 deg
     float           got  = 0.f;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float t = step; t <= want + 1e-4f; t += step)
     {
         glm::quat q = glm::normalize(rel * glm::angleAxis(way * t, axis));
@@ -2644,7 +2645,7 @@ float activeFloorBelow(const glm::vec3& at, float depth)
 // degrees of up), whatever its shape's height over it (a bulky part, a pack, lies on it with its middle high).
 bool activeOnFloor(b3BodyId body)
 {
-    za::Array<b3ContactData, 8> contacts;
+    za::Array<b3ContactData, 8> contacts{};
     const int                   count = b3Body_GetContactData(body, contacts.data(), static_cast<int>(contacts.size()));
     for (int i = 0; i < count; i++)
     {

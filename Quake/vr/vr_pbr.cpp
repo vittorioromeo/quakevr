@@ -116,7 +116,7 @@ template <class F>
 bool parseLines(const char* data, const char* header, F&& record)
 {
     const za::SizeT headerLength = ZA_STRLEN(header);
-    if (!data || ZA_STRNCMP(data, header, headerLength))
+    if (!data || ZA_STRNCMP(data, header, headerLength) != 0)
         return false;
     const char* line = data + headerLength;
     if (*line == '\r')
@@ -384,7 +384,7 @@ void stats_f()
     int queried{}, found{}, normal{}, height{};
     for (const Use& u : uses)
     {
-        if (!u.base || (u.base->owner != cl.worldmodel && (Cmd_Argc() < 2 || ZA_STRCMP(Cmd_Argv(1), "models"))))
+        if (!u.base || (u.base->owner != cl.worldmodel && (Cmd_Argc() < 2 || ZA_STRCMP(Cmd_Argv(1), "models") != 0)))
             continue;
         ++queried;
         found += u.found;
@@ -729,8 +729,8 @@ void test_f()
             gltexture_t* nm = TexMgr_NormalMap(u.base);
             float        ns{}, hs{};
             VR_PBRStrength(nm, &ns, &hs);
-            check(!u.attached && ZA_STRNCMP(nm->source_file, "textures/pbr/", 13) &&
-                      ZA_STRNCMP(nm->source_file, "pbrmix/", 7) && ns == 1.f && hs == 1.f &&
+            check(!u.attached && ZA_STRNCMP(nm->source_file, "textures/pbr/", 13) != 0 &&
+                      ZA_STRNCMP(nm->source_file, "pbrmix/", 7) != 0 && ns == 1.f && hs == 1.f &&
                       TexMgr_NormalMapParallax(u.base) != 0,
                   "box retains original material relief");
         }

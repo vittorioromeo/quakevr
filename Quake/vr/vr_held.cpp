@@ -383,6 +383,7 @@ void buildMeshNodes(DrawnMesh& m, int first, int count)
             h = (h ^ static_cast<const unsigned char*>(p)[i]) * 1099511628211ull;
         }
     };
+    // NOLINTNEXTLINE(bugprone-sizeof-expression): hashes the pointer's value
     mix(&model, sizeof(model));
     mix(&pose, sizeof(pose));
     // The whole transform, the weapon model transform (vr_wofs, Weapon Studio) included: tuning it mid-map makes
@@ -996,6 +997,7 @@ bool drawnCentre(edict_t* ent, glm::vec3& out)
             h = (h ^ static_cast<const unsigned char*>(p)[i]) * 1099511628211ull;
         }
     };
+    // NOLINTNEXTLINE(bugprone-sizeof-expression): hashes the pointer's value
     mix(&key.model, sizeof(key.model));
     mix(&key.pose, sizeof(key.pose));
     mix(key.xf, sizeof(key.xf));
@@ -2818,7 +2820,7 @@ void wallFrame(const hands::State& s)
         glm::vec3 want{0.f};
         float     deepest    = 0.f;
         int       deepestEnt = 0; // the client entity met deepest (0: the world)
-        Box       box;
+        Box       box{};
         if (vr_held_collide_walls.value && most > 0.f && hd.drawn && hd.ent != hs().both.ent && s.valid && propBox(hd, box))
         {
             glm::vec3 points[14];
@@ -2926,7 +2928,7 @@ void wallFrame(const hands::State& s)
         {
             // Its drawn box's lowest corner over the surface under it (below: into it; a floor, a table top).
             float lowest = 1e9f;
-            if (Box drawnBox; propBox(hd, drawnBox))
+            if (Box drawnBox{}; propBox(hd, drawnBox))
             {
                 for (int i = 0; i < 8; i++)
                 {

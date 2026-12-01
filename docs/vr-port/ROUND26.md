@@ -15269,3 +15269,34 @@ files reformatted; gview/, decls/, game_defs.cpp, game_table.cpp and the generat
 - The one-shot idiom rewriters (game_idiom, game_calls, game_strs, ...) still expect the translation's spacing
   (GAME_CPP_IDIOMS.md says so). The reformat is the last commit: `format_all.py --redo` remakes it on a newer next; a
   branch touching game files merges it, then `qvr format -Fix`.
+## clang-tidy: his review acted on (branch agent/tidyfix, 2026-12-01)
+
+His words: "Keep the real-problem ones, drop the style ones". Baseline (Misc/quakevr/clang_tidy_baseline.txt) 2,245 -> 1,055
+findings (1,105 -> 512 file/check pairs).
+- Dropped (.clang-tidy, "his review 2026-12-01: style"; 678 rows gone): readability-qualified-auto 190,
+  modernize-loop-convert 135, modernize-raw-string-literal 81, cppcoreguidelines-use-enum-class 86,
+  misc-use-anonymous-namespace 91, readability-static-accessed-through-instance 95.
+- Fixed: bugprone-suspicious-string-compare 98 (explicit `!= 0`, clang-tidy's fix-its; 3 overlapping by hand);
+  cppcoreguidelines-pro-type-member-init 182 (`{}` on members and locals; the enum ones by hand). Value-initialization only.
+- NOLINTed with the reason, after review (no real bug found): bugprone-sizeof-expression 20 (byte hashes, byte offsets);
+  float loop counters 77 loops (bugprone + clang-analyzer-security.FloatLoopCounter, 134 findings: 40 exact k/16 steps,
+  3 accumulators, the rest sampling by a tuned step); clang-analyzer-core 71 (+1 tidy --all showed: 29 [&] captures the
+  analyzer sees as unset, out-parameters it does not follow, byte hashes, the crash test's deliberate null write, paths
+  the code rules out); clang-analyzer-security.insecureAPI 8 (bounded copies); 3 optin.performance.Padding findings
+  tidy --all newly showed (field order kept).
+- Left in the baseline: clang-analyzer-security.ArrayBound (95 findings): not reviewed yet (budget). The scan list:
+  `scratch/tidyfix_an1.txt` in the round25 tree (pre-NOLINT line numbers).
+- Tools (scratch, round25): tidyfix_scan.py (one check family over all TUs, every finding to a file), tidyfix_fix.py
+  (export-fixes + clang-apply-replacements, deduplicated), tidyfix_nolint.py (NOLINTNEXTLINE/BEGIN from a spec).
+  clang-format wraps a NOLINTNEXTLINE comment over 120 columns onto a second line (the NOLINT then misses): keep the
+  reason short.
+## Flat mantle: the planted elbows reach the ledge (branch agent/mantleelbow, 2026-12-01)
+
+- Fix: climb::mantleLean (vr_climb.cpp) measured the shoulders with avatar::shoulder, but it runs inside pose(), after this
+  frame's avatar::hide(): never posed yet, so the head always stood in. In first person the body is drawn ~5 units behind
+  the eye, so the lean stopped with the shoulders 7 out of the lip (not leanShoulders' 2); the elbows could not reach their
+  place on the top (the push-up branch of mantlePlant, 5 over / 4.1 off). Now avatar::shoulderLastPosed (vr_avatar.cpp:
+  this or last frame's posed shoulders, Posed::frame) feeds it: lean ~22 of vr_flat_mantle_lean 24, the forearms go down
+  at 2.5-3.4 out, the elbows 2.2-3.3 over / 1.7-2.4 off. Not the swivel smoothing (vr_flat_mantle_elbow_ease 0 failed
+  the same); its ease, rate and the test's limits are unchanged; "elbows smooth" 35-40 deg/frame (limit 70).
+- Tests: flatslide_test.sh 30/30 twice (all four vr_flatmantle_test runs 35/0), clean build.

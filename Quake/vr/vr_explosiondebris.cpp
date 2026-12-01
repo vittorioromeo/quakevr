@@ -108,7 +108,7 @@ struct Server
 {
     Live      live[capacity]; // the oldest first
     int       count{0};
-    glm::vec3 pending[maxPending];
+    glm::vec3 pending[maxPending]{};
     int       pendingCount{0};
     bool      rescan{true}; // a new map or a loaded game: its chunks (a save's) found again at the next frame
     float     serial{0.f};

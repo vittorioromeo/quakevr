@@ -1168,6 +1168,7 @@ void test_f()
     {
         // Down to the liquid below the point ahead: its surface (to a unit).
         bool found = false;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
         for (float down = 0.f; down < 1024.f; down += 4.f)
         {
             vec3_t    p{at.x, at.y, at.z - down};
@@ -1178,6 +1179,7 @@ void test_f()
             }
             if (worldtrace::isLiquid(c))
             {
+                // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
                 for (float fine = 0.f; fine < 4.f; fine += 1.f)
                 {
                     vec3_t    q{at.x, at.y, at.z - down + 4.f - fine};

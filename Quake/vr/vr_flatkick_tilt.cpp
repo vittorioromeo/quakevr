@@ -211,6 +211,7 @@ void check(bool ok, const char* what)
 {
     const glm::vec2 d    = wayTo(p, g);
     float           best = -1.f;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float up = lowStep; up <= lowMost; up += lowStep)
     {
         const glm::vec3 a{p->v.origin[0], p->v.origin[1], p->v.absmin[2] + up};

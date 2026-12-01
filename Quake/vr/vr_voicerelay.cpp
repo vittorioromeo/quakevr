@@ -437,6 +437,7 @@ void relayRun(RelayRun& run, int talkers, double rate, double seconds, int datag
     for (int d = 0; d * (1.0 / 72.0) < seconds; d++)
     {
         const double now = t0 + d * (1.0 / 72.0);
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): an accumulator (a phase/a schedule), not a count
         for (; nextFrame <= now; nextFrame += 0.02) // (a frame is 20 ms)
         {
             for (int s = 1; s <= talkers; s++)

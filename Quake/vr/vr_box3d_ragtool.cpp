@@ -254,7 +254,7 @@ void drawLimits(const ragactive::Parts& p, const RagdollBodies& r)
 void drawContacts(const RagdollBodies& r, float floor, bool show)
 {
     supportScratch.count = 0;
-    za::Array<b3ContactData, 16> contacts;
+    za::Array<b3ContactData, 16> contacts{};
     for (int b = 0; b < r.count; b++)
     {
         if (partCut(r, b))

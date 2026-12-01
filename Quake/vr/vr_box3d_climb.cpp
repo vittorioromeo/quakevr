@@ -158,7 +158,7 @@ const ClimbShape* climbShape(int num, ClimbBody& body)
         e.shape.corner.clear();
         e.shape.across.clear();
         e.shape.faces.clear();
-        za::Array<b3ShapeId, 16> shapes;
+        za::Array<b3ShapeId, 16> shapes{};
         const int                count = b3Body_GetShapes(id, shapes.data(), static_cast<int>(shapes.size()));
         for (int i = 0; i < count; i++)
         {

@@ -953,6 +953,7 @@ void hitpose_f()
     const auto again  = [] { Cbuf_AddText("wait;vr_hitpose_test step\n"); };
     const auto finish = [&]
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         if (t.bot && sv.active)
         {
             const progs::ServerVm vm;

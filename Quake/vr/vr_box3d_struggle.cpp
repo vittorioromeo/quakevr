@@ -169,7 +169,7 @@ int voicesOf(edict_t* ent, za::Array<const char*, mostVoices>& out, int& idleFro
         }
         for (const VoiceSet& set : voiceSets)
         {
-            if (ZA_STRCMP(set.classname, name))
+            if (ZA_STRCMP(set.classname, name) != 0)
             {
                 continue;
             }
@@ -455,8 +455,10 @@ void struggleStatus_f()
             const b3Vec3 p     = b3Body_GetPosition(r.body[static_cast<za::SizeT>(b)]);
             const float  v[3]  = {p.x, p.y, p.z};
             const auto*  bytes = reinterpret_cast<const unsigned char*>(v);
+            // NOLINTNEXTLINE(bugprone-sizeof-expression): hashes the array's bytes
             for (za::SizeT i = 0; i < sizeof(v); i++)
             {
+                // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): hashes bytes the caller filled
                 h = (h ^ bytes[i]) * 1099511628211ull;
             }
         }

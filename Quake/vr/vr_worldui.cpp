@@ -2633,6 +2633,7 @@ void idleTestFrame()
     t.total++;
     const auto next = [&](int stage)
     {
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): analyzer: a [&] capture/reference seen as unset
         t.stage   = stage;
         t.frames  = 0;
         t.redrawn = t.traces = t.queued = t.culled = 0;
@@ -3215,7 +3216,7 @@ void mapTestFrame()
             const char* row     = pm().hit.valid && pm().hit.panel == t.panel ? menu::worldRow(t.panel, setting) : "";
             // (The click goes a step inside its row's top: below the last row, the margin keeps it selected but a
             // click there hits nothing.)
-            const bool newRow = row[0] && ZA_STRCMP(row, t.lastRow.cStr());
+            const bool newRow = row[0] && ZA_STRCMP(row, t.lastRow.cStr()) != 0;
             if (newRow)
             {
                 t.rowStart = t.scanV;

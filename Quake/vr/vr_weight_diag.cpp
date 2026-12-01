@@ -55,12 +55,12 @@ namespace
 // length); with "csv", every frame of each run into weight_test.csv (the game folder) for plotting.
 struct TestCase
 {
-    const char* name;
-    float  mass, balance, length; // a rod (kg, m, m); length 0: a box, its middle `balance` metres out from the grip
-    float  twoHanded;             // (a rod: its foregrip 35 cm ahead; a box: the other hand on its far side)
-    float  stamina;               // left, 0..1
-    Tuning tune;                  // its own multipliers (Weapon Weights, Held Object Weights)
-    bool   empty{false};          // an empty hand: its mass is the stamina's (vr_weight_stamina_empty)
+    const char* name{};
+    float mass{}, balance{}, length{}; // a rod (kg, m, m); length 0: a box, its middle `balance` metres out from the grip
+    float  twoHanded{};                // (a rod: its foregrip 35 cm ahead; a box: the other hand on its far side)
+    float  stamina{};                  // left, 0..1
+    Tuning tune;                       // its own multipliers (Weapon Weights, Held Object Weights)
+    bool   empty{false};               // an empty hand: its mass is the stamina's (vr_weight_stamina_empty)
 };
 
 void test_f()
@@ -639,7 +639,7 @@ void throwTable_f()
     for (int slot = 0; slot < weapons::numSlots; slot++)
     {
         const char* id = weapons::cvar(slot, weapons::Key::ID)->string;
-        if (id[0] && ZA_STRCMP(id, "-1") && weapons::value(slot, weapons::Key::Mass) > 0.f)
+        if (id[0] && ZA_STRCMP(id, "-1") != 0 && weapons::value(slot, weapons::Key::Mass) > 0.f)
         {
             row(va("w%d", slot + 1), id, weapons::value(slot, weapons::Key::Mass));
         }
@@ -647,7 +647,7 @@ void throwTable_f()
     for (int slot = 0; slot < props::numSlots; slot++)
     {
         const char* id = props::cvar(slot, props::Key::ID)->string;
-        if (id[0] && ZA_STRCMP(id, "-1") && props::value(slot, props::Key::Mass) > 0.f)
+        if (id[0] && ZA_STRCMP(id, "-1") != 0 && props::value(slot, props::Key::Mass) > 0.f)
         {
             row(va("p%d", slot + 1), id, props::value(slot, props::Key::Mass));
         }
@@ -694,6 +694,7 @@ void heavyTest_f()
     const auto fastest = [&](float deg, float dur)
     {
         float most = 0.f;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): a diagnostic's sampling: a last-sample drift is harmless
         for (float t = 0.06f; t <= dur + 0.06f; t += 0.002f)
         {
             most = za::max(most, (snapAt(t, deg, dur) - snapAt(t - 0.06f, deg, dur)) / 0.06f);
@@ -863,9 +864,9 @@ void heavyWiggle_f()
     constexpr float fps = 90.f, dt = 1.f / fps;
     struct Motion
     {
-        const char* name;
-        int         kind; // 0 wiggle, 1 flick, 2 blow
-        float       amp, hz;
+        const char* name{};
+        int         kind{}; // 0 wiggle, 1 flick, 2 blow
+        float       amp{}, hz{};
         int         about = 2; // the hand's axis: 0 its roll (the forearm's twist), 1 pitch, 2 yaw
     };
     constexpr Motion motions[] =

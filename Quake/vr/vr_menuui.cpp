@@ -4490,6 +4490,7 @@ void qvr::menuui::paintFoldArrow(float xc, float yc, float size, float open)
     }
     const float top    = za::fmin(vy[0], za::fmin(vy[1], vy[2]));
     const float bottom = za::fmax(vy[0], za::fmax(vy[1], vy[2]));
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float t = top; t < bottom; t += p.step)
     {
         const float t1 = za::fmin(t + p.step, bottom);
