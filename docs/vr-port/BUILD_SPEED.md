@@ -1834,7 +1834,7 @@ What the CMake build does as the projects do (CMakeLists.txt, Quake/vr/vr.cmake,
   (C, /MT, warnings off, qvr_doom_force.h; mus2mid.c left out as in its project).
 - The run-time DLLs (codecs, SDL2, curl, zlib, Steam Audio, OpenXR's loader) copied beside the exe when it links.
 
-The sync check: Misc/quakevr/build_sync_check.py compares what each build compiles, per binary (ironwail.exe with its
+(Retired with the projects by agent/msbuildout, below.) The sync check: Misc/quakevr/build_sync_check.py compared what each build compiled, per binary (ironwail.exe with its
 static libraries, qvr_dlss.dll, qvr_doom.dll), the projects' items (less those excluded from x64 Release and the
 Tracy-only ones) against the list a configure writes (build/win-*/qvr_sources.txt). Every Windows configure runs it
 and stops on a difference (QVR_SYNC_CHECK=OFF to go on); `--selftest` checks the checker (5 cases).

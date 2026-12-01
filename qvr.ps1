@@ -237,7 +237,7 @@ function Invoke-Configure([string]$cfg, [bool]$fresh) {
         $out | Out-Host
         Stop-Qvr "CONFIGURE FAILED ($cfg)" 1
     }
-    $out | Where-Object { $_ -match 'warning|QVR|build_sync_check' } | Out-Host
+    $out | Where-Object { $_ -match 'warning|QVR' } | Out-Host
 }
 
 function Invoke-Build([string]$cfg, [bool]$cleanFirst) {

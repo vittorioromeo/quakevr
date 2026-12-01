@@ -126,8 +126,8 @@ endif()
 option(QVR_PCH "Quake VR: the VR module's precompiled header (Quake/vr/vr_pch.hpp)" ON)
 if (QVR_PCH AND NOT CMAKE_VERSION VERSION_LESS 3.16)
 	target_precompile_headers(ironwail PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_LIST_DIR}/vr_pch.hpp>")
-	# Windows: the engine's C files too, quakedef.h's (quakevr.props, QvrEnginePch: forced in before a file's own
-	# includes), except those ironwail.vcxproj builds without it.
+	# Windows: the engine's C files too, quakedef.h's (forced in before a file's own includes), except miniz, strlcat
+	# and strlcpy.
 	if (QVR_WINCLANG)
 		target_precompile_headers(ironwail PRIVATE "$<$<COMPILE_LANGUAGE:C>:${CMAKE_CURRENT_LIST_DIR}/../quakedef.h>")
 		foreach(f miniz.c strlcat.c strlcpy.c)
@@ -137,11 +137,11 @@ if (QVR_PCH AND NOT CMAKE_VERSION VERSION_LESS 3.16)
 endif()
 # The menu (vr_menu.cpp and its page groups, vr_menu_pages_*.cpp): only what is marked inline is inlined (clang-cl /Ob1,
 # clang -finline-hint-functions, gcc -fno-inline-functions). Its thousands of page builders and helpers were the
-# inliner's work and the build's long pole; it is UI code (quakevr.props, the same).
+# inliner's work and the build's long pole; it is UI code.
 file(GLOB QVR_MENU_SRC CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/vr_menu.cpp" "${CMAKE_CURRENT_LIST_DIR}/vr_menu_pages_*.cpp")
 if (CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
 	set_property(SOURCE ${QVR_MENU_SRC} APPEND PROPERTY COMPILE_OPTIONS "/Ob1")
-	if (QVR_WINCLANG) # (outside Debug also at -O1, as quakevr.props: its backend 4.1 -> 3.3 s alone, bs3engine)
+	if (QVR_WINCLANG) # (outside Debug also at -O1: its backend 4.1 -> 3.3 s alone, bs3engine)
 		set_property(SOURCE ${QVR_MENU_SRC} APPEND PROPERTY COMPILE_OPTIONS "$<$<NOT:$<CONFIG:Debug>>:/clang:-O1>")
 	endif()
 elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -251,7 +251,7 @@ endif()
 # clang assumed an int store could not change a float field: the melee history index read stale after its increment,
 # ArrayGet*mh_hfar out of bounds on the Quest, qcconv2.) No floating-point contraction (FMA): the floats the QuakeC VM
 # computed (Android adds it to every file: android.cmake).
-# Windows (quakevr.props, the Game items): C++23 itself, no exceptions, and line tables only for the debug information
+# Windows: C++23 itself, no exceptions, and line tables only for the debug information
 # (stack traces, breakpoints by line; ~20% faster compiles: BUILD_SPEED.md, "Line tables only for the game code").
 if (QVR_WINCLANG)
 	set_source_files_properties(${QVR_GAME_COMPILED} PROPERTIES COMPILE_OPTIONS
@@ -270,9 +270,9 @@ add_library(qvr_imgui STATIC ${QVR_IMGUI_SRC})
 target_include_directories(qvr_imgui PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../thirdparty/imgui")
 target_link_libraries(qvr_imgui PRIVATE SDL2::SDL2 ${CMAKE_DL_LIBS})
 set_target_properties(qvr_imgui PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
-if(QVR_WINCLANG) # (ironwail.vcxproj's: warnings off, /clang:-O1 /Ob1 outside Debug)
+if(QVR_WINCLANG) # (warnings off, /clang:-O1 /Ob1 outside Debug)
 	target_compile_options(qvr_imgui PRIVATE /w "$<$<NOT:$<CONFIG:Debug>>:/clang:-O1;/Ob1>")
-elseif(NOT MSVC) # (tools-only UI: -O1 outside Debug halves its compile time, as ironwail.vcxproj's /clang:-O1 /Ob1)
+elseif(NOT MSVC) # (tools-only UI: -O1 outside Debug halves its compile time, as clang-cl's /clang:-O1 /Ob1)
 	target_compile_options(qvr_imgui PRIVATE $<$<NOT:$<CONFIG:Debug>>:-O1>)
 endif()
 target_link_libraries(ironwail PRIVATE qvr_imgui)
@@ -446,7 +446,7 @@ if (QVR_MIMALLOC)
 endif()
 
 if (QVR_WINCLANG)
-	# qvr_dlss.dll (qvr_dlss.vcxproj): the optional DLSS module (dlss/qvr_dlss_module.cpp; docs/vr-port/TEMPORAL.md 3.3,
+	# qvr_dlss.dll: the optional DLSS module (dlss/qvr_dlss_module.cpp; docs/vr-port/TEMPORAL.md 3.3,
 	# 9a.7), beside the exe. Only our code (no NVIDIA header, library or object: Misc/quakevr/dlss_module_check.py checks
 	# the DLL after every link). Always optimised with the release C runtime, Debug too.
 	add_library(qvr_dlss SHARED "${CMAKE_CURRENT_LIST_DIR}/dlss/qvr_dlss_module.cpp")
@@ -461,11 +461,11 @@ if (QVR_WINCLANG)
 			VERBATIM)
 	endif()
 
-	# qvr_doom.dll (qvr_doom.vcxproj): Doom on the wrist gadget (docs/vr-port/DOOM.md), the vendored doomgeneric
+	# qvr_doom.dll: Doom on the wrist gadget (docs/vr-port/DOOM.md), the vendored doomgeneric
 	# (external/doomgeneric, GPL-2) and its glue (doom/qvr_doom_dll.c), a DLL of its own loaded by vr_doom.cpp on first
 	# use. C, the static C runtime, always optimised, Doom's own warnings off (upstream's code).
 	file(GLOB QVR_DOOM_SRC CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/external/doomgeneric/*.c")
-	list(REMOVE_ITEM QVR_DOOM_SRC "${CMAKE_CURRENT_LIST_DIR}/external/doomgeneric/mus2mid.c") # (not in qvr_doom.vcxproj)
+	list(REMOVE_ITEM QVR_DOOM_SRC "${CMAKE_CURRENT_LIST_DIR}/external/doomgeneric/mus2mid.c") # (not built: unused)
 	add_library(qvr_doom SHARED ${QVR_DOOM_SRC} "${CMAKE_CURRENT_LIST_DIR}/doom/qvr_doom_dll.c")
 	set_target_properties(qvr_doom PROPERTIES MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 	target_include_directories(qvr_doom PRIVATE "${CMAKE_CURRENT_LIST_DIR}/external/doomgeneric" "${CMAKE_CURRENT_LIST_DIR}/doom")
@@ -473,13 +473,12 @@ if (QVR_WINCLANG)
 		DOOMGENERIC_RESY=200 _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_DEPRECATE NDEBUG)
 	target_compile_options(qvr_doom PRIVATE /O2 /Oi /Gy /w /FIqvr_doom_force.h)
 
-	# The Tracy builds (CMakePresets.json: release-tracy, release-tracyfull), as ironwail.vcxproj's Release-Tracy and
-	# Release-TracyFull (quakevr.props, QvrTracy): the Tracy client (external/tracy/TracyClient.cpp: a library of its own,
-	# C++17, upstream's warnings off, no precompiled header) and Tracy's defines in what ironwail.vcxproj compiles (the
+	# The Tracy builds (CMakePresets.json: release-tracy, release-tracyfull): the Tracy client (external/tracy/TracyClient.cpp: a library of its own,
+	# C++17, upstream's warnings off, no precompiled header) and Tracy's defines in what the engine compiles (the
 	# engine, the game, ImGui, Box3D with BOX3D_PROFILE, stb_vorbis), dbghelp linked; on demand, localhost only.
 	# Release-Tracy is ThinLTO (the preset inherits release-lto), Release-TracyFull is not and adds call stacks (8) and
 	# system tracing. TracyClient.cpp is left out of qvr_sources.txt: the sync check leaves the projects' Tracy items out.
-	option(QVR_TRACY "Windows: the Tracy profiler's client (the Visual Studio projects' Release-Tracy)" OFF)
+	option(QVR_TRACY "Windows: the Tracy profiler's client (presets release-tracy, release-tracyfull)" OFF)
 	set(QVR_TRACY_CALLSTACK 0 CACHE STRING "Tracy: the zones' call stack depth (Release-TracyFull: 8; 0: none)")
 	option(QVR_TRACY_SYSTEM_TRACING "Tracy: sampling, context switches and system tracing (Release-TracyFull)" OFF)
 	if (QVR_TRACY)
@@ -497,38 +496,5 @@ if (QVR_WINCLANG)
 			target_include_directories(${t} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/external/tracy")
 		endforeach()
 		target_link_libraries(ironwail PRIVATE qvr_tracy dbghelp)
-	endif()
-
-	# The sync check (Misc/quakevr/build_sync_check.py): every file compiled here is compiled by the Visual Studio
-	# projects and the other way round, so the two builds cannot drift (a file added on disk: gen_vcxproj_items.py
-	# writes the projects' generated lists; ironwail.vcxproj's engine files and the libraries' projects are by hand).
-	# Written at every configure (qvr_sources.txt: the target and file of each compiled source), checked there.
-	option(QVR_SYNC_CHECK "Windows: stop the configure when the CMake and Visual Studio builds compile different files" ON)
-	set(QVR_SYNC_LINES "")
-	foreach(t ironwail qvr_imgui qvr_box3d qvr_recast qvr_opus qvr_rnnoise qvr_stb_vorbis qvr_zancle qvr_mimalloc qvr_dlss qvr_doom)
-		if (TARGET ${t})
-			get_target_property(srcs ${t} SOURCES)
-			foreach(f ${srcs})
-				if (f MATCHES "\\.(c|cpp|rc)$" AND NOT f MATCHES "^\\$<")
-					get_filename_component(f "${f}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
-					string(FIND "${f}" "${CMAKE_BINARY_DIR}/" gen)
-					if (gen EQUAL 0)
-						continue()
-					endif()
-					string(APPEND QVR_SYNC_LINES "${t}\t${f}\n")
-				endif()
-			endforeach()
-		endif()
-	endforeach()
-	file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/qvr_sources.txt" CONTENT "${QVR_SYNC_LINES}" @ONLY)
-	if (QVR_SYNC_CHECK)
-		find_package(Python3 REQUIRED COMPONENTS Interpreter)
-		execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/build_sync_check.py"
-			"${CMAKE_BINARY_DIR}/qvr_sources.txt" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE out)
-		string(STRIP "${out}" out)
-		if (NOT rc EQUAL 0)
-			message(FATAL_ERROR "${out}\n(QVR_SYNC_CHECK=OFF configures anyway)")
-		endif()
-		message(STATUS "${out}")
 	endif()
 endif()

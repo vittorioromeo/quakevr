@@ -29,7 +29,7 @@ if (WIN32 AND CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" AND CMAKE_C_COMP
 	endforeach()
 	# (QuakeVR.rc is Windows-1252: its copyright sign; rc.exe's default, llvm-rc's by /C)
 	set(CMAKE_RC_FLAGS "${CMAKE_RC_FLAGS} /C 1252")
-	# (quakevr.props, every file: SDL_cpuinfo.h's <mm3dnow.h> left out; VS2026's clang has _m_prefetch built in, so
+	# (every file: SDL_cpuinfo.h's <mm3dnow.h> left out; VS2026's clang has _m_prefetch built in, so
 	# SDL_endian.h's own definition of it is skipped by its guard macro)
 	add_compile_definitions(SDL_DISABLE_MM3DNOW_H)
 	if (CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 20)
@@ -85,7 +85,7 @@ endif()
 
 if (WIN32)
 	find_package(BundledCODECS)
-	if (QVR_WINCLANG) # QVR: the codecs ironwail.vcxproj builds with (mpg123, not libmad; libxmp, not MikMod or ModPlug)
+	if (QVR_WINCLANG) # QVR: the codecs the Windows build uses (mpg123, not libmad; libxmp, not MikMod or ModPlug)
 		foreach(qvr_codec MAD MIKMOD MODPLUG)
 			set(PC_${qvr_codec}_FOUND FALSE)
 		endforeach()
@@ -164,12 +164,12 @@ target_compile_definitions(ironwail PRIVATE $<$<CONFIG:Debug>:DEBUG=1> $<$<NOT:$
 if (MSVC)
 	target_compile_definitions(ironwail PRIVATE _CRT_SECURE_NO_WARNINGS _WIN32)
 endif()
-if (QVR_WINCLANG) # QVR: ironwail.vcxproj's own (its warnings as errors, C17)
+if (QVR_WINCLANG) # QVR: the engine's own (its warnings as errors, C17)
 	target_compile_definitions(ironwail PRIVATE _USE_WINSOCK2 _CRT_NONSTDC_NO_DEPRECATE _WINSOCK_DEPRECATED_NO_WARNINGS)
 	target_compile_options(ironwail PRIVATE /W3 /WX)
 	set_target_properties(ironwail PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON WIN32_EXECUTABLE ON)
-	# (the debugger's views of the engine's types, as the Visual Studio project's ironwail.natvis: kept in the .pdb)
-	target_link_options(ironwail PRIVATE "/NATVIS:${CMAKE_CURRENT_SOURCE_DIR}/Windows/VisualStudio/ironwail.natvis")
+	# (the debugger's views of the engine's types, Windows/ironwail.natvis: kept in the .pdb)
+	target_link_options(ironwail PRIVATE "/NATVIS:${CMAKE_CURRENT_SOURCE_DIR}/Windows/ironwail.natvis")
 endif()
 
 if (ENABLE_USERDIRS)
