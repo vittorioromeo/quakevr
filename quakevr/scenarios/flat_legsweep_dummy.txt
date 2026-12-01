@@ -1,0 +1,9 @@
+# flat_legsweep_dummy: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen: the crouched
+# leg sweep on vrtesthall's training dummy (ROUND26.md "sweepdummy"; vr_flat_legsweep_test's dummy stage).
+title Flat-screen: the leg sweep on the training dummy
+map vrtesthall
+god
+notarget
+cvar vr_dummy_anchored 0
+cmd setpos -492 485 24 0 120 0
+hint Crouch and press the middle mouse button: the sweep knocks the training dummy down like a grunt (its board shows the hit), and it gets back up into its pose a moment later. With Advanced Settings > Gore > Dummy Stays Put on it stays standing, shows "swept" and flinches with the hit instead.

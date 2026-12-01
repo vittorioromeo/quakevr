@@ -15183,3 +15183,64 @@ target location feels a bit off on enemies, I would like to see it and be able t
   after PNGs: scratch/ropeclimb3_shots/after_{rope,pole,chain,strung,strungpole}.png. The pose mode's own runs fail one
   check each on rope and chain (its pitch override), the plain modes are green.
 - Not done: monkey bars (horizontal) pose untouched; menu_paths.txt regenerated.
+
+## sweepdummy: the leg sweep knocks the training dummy down (branch agent/sweepdummy, 2026-12-01)
+
+- His words (words_1201flat3.md item 4): "Leg sweep (crouch+kick) doesn't seem to work on the training dummy."
+- **Cause:** the game's `VR_LegSweep_Down` (Quake/game/vr_legsweep.cpp; shared by the flat crouched sweep and the headset
+  sweep) returned 2 for any training dummy before anything else: a green "swept" for 0.6 s and nothing more (no
+  knockdown, no damage, no flinch or hit sound, nothing on its board). The engine side met it fine (FL_MONSTER, a grunt's
+  box); only the game refused it. That early-out dated from the first sweep (Oct 16), before the dummy could be knocked
+  down at all; shoves have knocked it down since (it gets up into its training pose) unless `vr_dummy_anchored`.
+- **Now:** the dummy goes down like any target of its enemy type (a grunt by default: tier normal) and takes the sweep's
+  damage (its board shows it; with the fall, 11 in the test), then gets up into its pose. Anchored (`vr_dummy_anchored 1`,
+  Advanced Settings > Gore > Dummy Stays Put: for recording takes) it stands, "swept", and takes the sweep's damage
+  (its flinch, its hit sound; it took none before). The flat sweep's report no longer counts the anchored dummy as a
+  "down" (`meet`, vr_flatlegsweep.cpp). The headset sweep's recorder event stays "standing" for an anchored dummy;
+  old takes without `vr_dummy_anchored` play back with it 0 (as for shoves), so their sweeps now knock it down.
+- **Test:** `vr_flat_legsweep_test` gained stage 8 (the dummy): vrtesthall's dummy, him 40 ahead facing it, crouched;
+  free: met, result 1, knocked down, hurt, back up still the dummy; anchored: met, result 2, standing, hurt.
+  26 passed, 0 failed (grunts, knights, ogres, shamblers unchanged). Scenario `flat_legsweep_dummy`.
+
+## Front kick aim matches its reach (branch agent/kickaim2, 2026-12-01)
+His words (words_1201flat3 item 6, "The target location feels a bit off on enemies"), and "Yes" to kickspot's three
+findings as defaults. FLATPLAY.md "Kick tuning" has the current numbers.
+- **Range:** `vr_flat_kick_aim_range` 0 (new default; was 96) = the sweep's own reach (`flatkick::sweepFar`,
+  vr_flatkick_spot.cpp: the head's way ahead + VR_FLATSHOVE_OUT + along + reach + pad, 49.1 u) plus
+  `vr_flat_kick_aim_margin` (4): enemies 53-96 u away are no longer aimed at and missed. Above 0: a fixed range as before.
+- **Height:** `vr_flat_kick_aim_torso` 0.55 -> 0.6 (mid torso). `vr_flat_kick_aim_heights` (Debug > Reports > Front Kick
+  Aim Heights) probes each nearby monster's mesh (a 5x5 grid of vertical hitmodel segments) and prints where the aim
+  lands up it: at 0.6 a grunt 62%, an enforcer 54%, an ogre 65%, a dog 74%. 0.65 (the brief's 0.65-0.7) went over the dog
+  in flat_kick_hit_test with the sweep moved aside (kicked 0 m); 0.6 hits it (6.7 m). With nothing to aim at the kick
+  keeps 0.55 of his own box (new `vr_flat_kick_aim_own`): 0.65 there shortened the 40 u leg's reach and broke the wall
+  and steep-tilt checks.
+- **Side:** new `vr_flat_kick_sweep_side` (4): the game's sweep (VR_FlatShove's kick grip, vr_melee_bash.cpp) and the
+  spot both move that many units toward the kicking leg (`flatkick::sweepSide`, sign from `vr_flat_kick_leg`); the drawn
+  foot is 3.7 u to that side at full extension. spotPrint/printSpot print the grip's and the foot's side offsets.
+- **Tests:** `vr_flat_kick_spot_test` 13/0 (the far grunt at 76 u is now out of the aim's range; new: the near grunt is
+  the aim's target; the sweep is moved by Sweep Side); flat_kick_test 17/0, flat_kick_stomp_test 12/0,
+  flat_kick_tilt_test 12/0, flat_kick_hit_test 21/0 (the flatkick_launch series), flat_kick_aim_test 4/0,
+  tunables_test 20/0, vr_menu_path_check 0 missing. menu_paths.txt regenerated (4 rows). Scene `flatkick_spot`'s hint
+  updated. Review: qvr-kit/review/kickaim2/ (numbers.txt, marker_before_after.png).
+## flatslide_test.sh's failing checks on next: causes and fixes (branch agent/flatslidefix, 2026-12-01)
+- **Slide pose (vrtesthall and e1m1, 3 checks each): real regression, fixed.** Bisected (first-parent, clean builds) to the
+  tpbody merge 31abb111a (603462071, the trunk's walk motion, gaitTrunk). The slide's guns are posed from the body solved
+  with the slide taken out (avatar::SlideOff, "as he crouches at the same eye"), but the run's gait (gait.amount ~1) stays
+  on through a slide, so that unslid body got the trunk's walk turn, sway and bob: the main hand's gun 1.0-1.4 units off the
+  crouched one mid-slide (limit 1). SlideOff now also zeroes gait.amount for its scope (vr_avatar_pitch.cpp,
+  SlideOff::gaitAmount): crouched still, as the test and ROUND24's "arms ride the eye" mean. 60/0 on both maps.
+- **Lean head shot (flatlean): stale check, test fixed.** Since hitzones/playerhitpose the shots meet his drawn body (leant
+  as he leans, vr_playerhit.cpp) and the lean boxes are only the fallback when there is no shape (VR_LeanHitBoxes returns
+  0); the test's plain MOVE_NORMAL line met neither. It now traces as a bullet does (MOVE_HITGIBS | MOVE_HITMODEL, weapons.qc
+  FireBullets); "his box alone" stays the plain line with the lean boxes off. Enemy bullets already trace that way: in
+  play the leant head is hit. 7/0.
+- **Keys (3 swaps, R reloads, mouse 4 grabs): stale check, test fixed.** No bind collision: vr_flat_key_swap "3 YBUTTON_ALT",
+  vr_flat_key_reload "r XBUTTON", vr_flat_key_grab "mouse4 DPAD_RIGHT"; the debug lines print the cvar's whole value since
+  padflat (1797edb89a, 2026-11-28) added the gamepad slot, and the test's run filter and greps wanted "3:", "r:",
+  "mouse4:". Both now allow the pad suffix. flatkeybind_test 31/0.
+- Build: the first run here (after a checkout, stale objects) failed 21 of 30; every result above is from clean builds.
+- Open: flatslide_test.sh is 28/2 (twice): the two flat mantle checks "elbows on the ledge" (first person empty hands, lips
+  48/64/96: 5.0 over and 4.1 off against mantle3's 4 / 3.5; third person lip 48: 4.3 over). They fail the same at mantle3's
+  own tip (bf2ac7f52) and its merge (ac6000cb9), clean builds, drawn or not, gait trunk on or off: mantle3's new limits, not
+  this branch; left to mantle3's owner. prone_test.py here 26/6 (flat jump, crawl speed 0, the tunnel): movement, never in a
+  slide (SlideOff is not entered), not this change; not compared against next.

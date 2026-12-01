@@ -69,6 +69,7 @@ struct SlideOff
     bool  on{false};
     float sliding{0.f};
     float angle{0.f};
+    float gaitAmount{0.f}; // (the walk's share: the trunk still, as crouched still)
 };
 // Any of the slide in the body's pose now (sliding, or easing out of it).
 [[nodiscard]] bool slideIn();

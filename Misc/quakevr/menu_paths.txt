@@ -4678,9 +4678,12 @@ vr_flat_kick_quad_damage|2|Tunables|Front Kick: Game: Quad Damage|Advanced Setti
 vr_flat_kick_quad_push|2|Tunables|Front Kick: Game: Quad Push|Advanced Settings > Debug > Tunables > Front Kick: Game: Quad Push
 vr_flat_kick_sweep_reach|2|Tunables|Front Kick: Game: Reach|Advanced Settings > Debug > Tunables > Front Kick: Game: Reach
 vr_flat_kick_sweep_width|2|Tunables|Front Kick: Game: Width|Advanced Settings > Debug > Tunables > Front Kick: Game: Width
+vr_flat_kick_sweep_side|2|Tunables|Front Kick: Game: Side|Advanced Settings > Debug > Tunables > Front Kick: Game: Side
 vr_flat_kick_aim_cone|2|Tunables|Front Kick: Aim: Cone|Advanced Settings > Debug > Tunables > Front Kick: Aim: Cone
 vr_flat_kick_aim_range|2|Tunables|Front Kick: Aim: Range|Advanced Settings > Debug > Tunables > Front Kick: Aim: Range
+vr_flat_kick_aim_margin|2|Tunables|Front Kick: Aim: Margin|Advanced Settings > Debug > Tunables > Front Kick: Aim: Margin
 vr_flat_kick_aim_torso|2|Tunables|Front Kick: Aim: Torso Height|Advanced Settings > Debug > Tunables > Front Kick: Aim: Torso Height
+vr_flat_kick_aim_own|2|Tunables|Front Kick: Aim: Own Height|Advanced Settings > Debug > Tunables > Front Kick: Aim: Own Height
 vr_flat_kick_tilt_share|2|Tunables|Front Kick: Aim: Camera Share|Advanced Settings > Debug > Tunables > Front Kick: Aim: Camera Share
 vr_flat_kick_tilt_down|2|Tunables|Front Kick: Aim: Camera Down Cap|Advanced Settings > Debug > Tunables > Front Kick: Aim: Camera Down Cap
 vr_flat_kick_tilt_up|2|Tunables|Front Kick: Aim: Camera Up Cap|Advanced Settings > Debug > Tunables > Front Kick: Aim: Camera Up Cap
@@ -6286,6 +6289,7 @@ vr_xr_debug|2|Debug - Profiling and Memory|OpenXR Loader Log|Advanced Settings >
 |2|Debug - Reports|Visor: Fog Up|Advanced Settings > Debug > Reports > Visor: Fog Up
 vr_flatplay_debug|2|Debug - Reports|Flatscreen Play Print|Advanced Settings > Debug > Reports > Flatscreen Play Print
 vr_flat_kick_debug|2|Debug - Reports|Show Front Kick Spot|Advanced Settings > Debug > Reports > Show Front Kick Spot
+|2|Debug - Reports|Front Kick Aim Heights|Advanced Settings > Debug > Reports > Front Kick Aim Heights
 |2|Debug - Reports|Flatscreen Reload Report|Advanced Settings > Debug > Reports > Flatscreen Reload Report
 |2|Debug - Reports|Flatscreen Attach Report|Advanced Settings > Debug > Reports > Flatscreen Attach Report
 |2|Debug - Reports|Flatscreen Procedural Reload Report|Advanced Settings > Debug > Reports > Flatscreen Procedural Reload Report

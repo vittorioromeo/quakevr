@@ -7,6 +7,7 @@
 #include "vr_api_host.h"
 #include "q_limits.h"
 #include "cvar_type.h"
+#include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
@@ -302,7 +303,11 @@ void meet(edict_t* player, edict_t* m, float yaw, float theta, float sign, float
             za::clamp(vr_legsweep_topple.value * za::clamp(vr_flat_legsweep_topple.value, 0.f, 4.f) * strength, 0.f, 2000.f));
         result = foegrab::sweepDown(player, m, along, topple, feet, damage);
     }
-    if (result >= 1.f)
+    if (result >= 2.f)
+    {
+        // (An anchored training dummy: it stands, "swept", and the game gave it the sweep's damage itself.)
+    }
+    else if (result >= 1.f)
     {
         r.downs++;
     }
@@ -438,6 +443,7 @@ enum class Stage
     Sweep,
     Watch,
     Miss,
+    Dummy,
     Gate,
     Done
 };
@@ -477,10 +483,18 @@ struct SweepTest
     float rollMost{0.f};               // ... the roll, the most with it (negative: the way the foot sweeps)
     float afterAngle{1e9f};            // the view's angles once it is over (all 0)
     Sweep drawn;
-    int   gate{0};
-    bool  gateKick{false}, gateSweep{false};
-    int   shot{0};
-    float knockdownWas{1.f};
+    // The training dummy (Stage::Dummy): swept free, then anchored.
+    int            dummyStep{0};
+    int            dummy{0};
+    float          anchoredWas{0.f};
+    glm::vec3      dummyAt{0.f};
+    float          dummyHpWas{0.f};
+    bool           dummyMet[2]{}, dummyDown[2]{}, dummyUp{false};
+    float          dummyResult[2]{0.f, 0.f}, dummyLost[2]{-1.f, -1.f};
+    int            gate{0};
+    bool           gateKick{false}, gateSweep{false};
+    int            shot{0};
+    float          knockdownWas{1.f};
     SeriesResult   results[seriesCount];
     testkit::Tally tally;
 };
@@ -574,6 +588,23 @@ void testEnd()
     const SeriesResult& s = t.results[4];
     testCheck(s.contacts == series[4].tries && s.downs == 0 && s.tierOk == series[4].tries,
               "shamblers are met and never swept down");
+    Con_Printf(
+        "flat_legsweep_test: the training dummy: free: %s, %s (result %.0f), lost %.1f, %s; anchored: %s, %s (result %.0f), "
+        "lost %.1f\n",
+        t.dummyMet[0] ? "met" : "MISSED",
+        t.dummyDown[0] ? "knocked down" : "standing",
+        t.dummyResult[0],
+        t.dummyLost[0],
+        t.dummyUp ? "got back up" : "NOT back up",
+        t.dummyMet[1] ? "met" : "MISSED",
+        t.dummyDown[1] ? "knocked down" : "standing",
+        t.dummyResult[1],
+        t.dummyLost[1]);
+    testCheck(t.dummyMet[0] && t.dummyDown[0] && t.dummyResult[0] == 1.f && t.dummyLost[0] > 0.f,
+              "the training dummy is swept down and hurt like a grunt (vr_dummy_anchored 0)");
+    testCheck(t.dummyUp, "the swept dummy gets back up, still the training dummy");
+    testCheck(t.dummyMet[1] && !t.dummyDown[1] && t.dummyResult[1] == 2.f && t.dummyLost[1] > 0.f,
+              "anchored (vr_dummy_anchored 1), the dummy stands, \"swept\", and takes the sweep's damage (its flinch)");
     testCheck(!t.frontKicked, "crouched, the kick key never starts the front kick");
     testCheck(t.gateKick && !t.gateSweep, "standing, the kick key kicks (the front kick, no sweep)");
     // The first sweep as drawn (his own view).
@@ -831,9 +862,9 @@ void missStep(SweepTest& t, const edict_t* p)
                               (t.yawLead > 1.f && (vr_flat_legsweep_cam_roll.value <= 0.f || t.rollMost < -0.5f)),
                           "the view turns and rolls the sweep's way (to his left for the right leg) through it");
                 testCheck(t.afterAngle < 0.01f, "the view settles back to rest once the sweep is over");
-                t.stage  = Stage::Gate;
-                t.gate   = 0;
-                t.frames = 0;
+                t.stage     = Stage::Dummy;
+                t.dummyStep = 0;
+                t.frames    = 0;
             }
             else if (t.frames > testGiveUp)
             {
@@ -844,6 +875,135 @@ void missStep(SweepTest& t, const edict_t* p)
         }
         default:
             break;
+    }
+}
+
+[[nodiscard]] float edictField(const edict_t* m, const char* name, float none)
+{
+    const eval_t* v = m && !m->free ? GetEdictFieldValueByName(const_cast<edict_t*>(m), name) : nullptr;
+    return v ? v->_float : none;
+}
+
+// 8) The training dummy (sweepdummy, his words 2026-12-01: "Leg sweep (crouch+kick) doesn't seem to work on the training
+// dummy"): vrtesthall's dummy, him put 40 ahead of it and facing it, crouched. Free (vr_dummy_anchored 0) it is met, swept
+// down (the game's 1) and hurt (its board's health), and gets back up still the training dummy; anchored (1) it is met and
+// stands ("swept", the game's 2), hurt all the same (its flinch, its hit sound). vr_dummy_anchored is put back after.
+void dummyStep(SweepTest& t, const edict_t* p)
+{
+    const edict_t* m    = t.dummy > 0 && t.dummy < qcvm->num_edicts ? EDICT_NUM(t.dummy) : nullptr;
+    const int      pass = t.dummyStep >= 5 ? 1 : 0;
+    const auto     next = [&t](int step)
+    {
+        t.dummyStep = step;
+        t.frames    = 0;
+    };
+    const auto place = [&t, p](const edict_t* d, float anchored)
+    {
+        const float     yaw = d->v.angles[1];
+        const glm::vec3 fwd = levelDir(yaw);
+        t.dummyAt           = geom::vec(d->v.origin) + fwd * 40.f;
+        t.dummyAt.z         = p->v.origin[2];
+        Cbuf_AddText(va("vr_dummy_anchored %g; vr_stamina_set 1; vr_flat_legsweep_leg 1; setpos %g %g %g 0 %g 0\n",
+                        anchored,
+                        t.dummyAt.x,
+                        t.dummyAt.y,
+                        t.dummyAt.z,
+                        yaw + 180.f));
+    };
+    const auto end = [&t](const char* failed)
+    {
+        if (failed)
+        {
+            testCheck(false, failed);
+        }
+        Cbuf_AddText(va("vr_dummy_anchored %g\n", t.anchoredWas));
+        t.stage  = Stage::Gate;
+        t.gate   = 0;
+        t.frames = 0;
+    };
+    switch (t.dummyStep)
+    {
+        case 0:
+            for (int i = 1; i < qcvm->num_edicts && !t.dummy; i++)
+            {
+                if (const edict_t* e = liveMonster(i); e && edictField(e, "vr_dummy_kind", 0.f) > 0.f)
+                {
+                    t.dummy = i;
+                }
+            }
+            if (!t.dummy)
+            {
+                end("the map has a training dummy (vrtesthall's)");
+                return;
+            }
+            t.anchoredWas = vr_dummy_anchored.value;
+            place(EDICT_NUM(t.dummy), 0.f);
+            next(1);
+            return;
+        case 1:
+        case 5:
+        {
+            const glm::vec3 d = geom::vec(p->v.origin) - t.dummyAt;
+            if (m && t.frames >= settleFrames && glm::length(glm::vec2{d.x, d.y}) < 2.f &&
+                flatplay::crouchRatio() > 0.5f && !busy() && !flatkick::busy())
+            {
+                t.dummyHpWas  = edictField(m, "vr_dummy_hp", m->v.health);
+                t.sweepsWas   = report.sweeps;
+                t.contactsWas = report.contacts;
+                next(t.dummyStep + 1);
+                return;
+            }
+            break;
+        }
+        case 2:
+        case 6:
+            if (report.sweeps != t.sweepsWas)
+            {
+                next(t.dummyStep + 1);
+                return;
+            }
+            Cbuf_AddText("vr_flat_kick_now\n"); // (asked again each frame until it takes)
+            break;
+        case 3:
+        case 7:
+            t.dummyDown[pass] = t.dummyDown[pass] || edictField(m, "vr_knockdown", 0.f) == 1.f;
+            if (t.frames >= watchFrames && !busy())
+            {
+                t.dummyMet[pass]    = report.contacts > t.contactsWas && report.last == t.dummy;
+                t.dummyResult[pass] = report.result;
+                t.dummyLost[pass]   = m && !m->free ? t.dummyHpWas - edictField(m, "vr_dummy_hp", m->v.health) : -1.f;
+                if (pass == 0)
+                {
+                    next(4);
+                }
+                else
+                {
+                    end(nullptr);
+                }
+                return;
+            }
+            break;
+        case 4:
+            // (Its get-up: back on its feet, still the training dummy; then anchored, him put before it again.)
+            if (m && !m->free && edictField(m, "vr_knockdown", 1.f) == 0.f && edictField(m, "vr_dummy_kind", 0.f) > 0.f)
+            {
+                t.dummyUp = true;
+                place(m, 1.f);
+                next(5);
+                return;
+            }
+            if (t.frames > 2 * testGiveUp)
+            {
+                end("timed out (the swept dummy never got up)");
+            }
+            return;
+        default:
+            end(nullptr);
+            return;
+    }
+    if (t.frames > testGiveUp)
+    {
+        end(va("timed out (the training dummy's step %d)", t.dummyStep));
     }
 }
 
@@ -1021,6 +1181,9 @@ void missStep(SweepTest& t, const edict_t* p)
         }
         case Stage::Miss:
             missStep(t, p);
+            break;
+        case Stage::Dummy:
+            dummyStep(t, p);
             break;
         case Stage::Gate:
             gateStep(t);
