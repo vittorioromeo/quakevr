@@ -2138,23 +2138,25 @@ void TexMgr_SwapImagesNamed (const char *const *prefixes, int numprefixes, unsig
 	{
 		gltexture_t *glt = texmgr_swaplist[i];
 		unsigned int was = texmgr_variantkey[glt - gltextures_base];
+		texvariant_t got;
 		if (was == key)
 			continue;
-		TexMgr_VariantStash (glt);
-		if (TexMgr_VariantTake (glt, key))
+		if (TexMgr_VariantPop (glt, key, &got)) // (taken out before the one it leaves goes in: see TexMgr_VariantPop)
 		{
+			TexMgr_VariantStash (glt);
+			TexMgr_VariantApply (glt, &got);
 			texmgr_variantswaps++;
 			continue;
 		}
-		Con_DPrintf ("variants: %s uploaded for %08x (had %08x)\n", glt->name, key, was);
+		TexMgr_VariantStash (glt);
 		texmgr_variantreload = true;
 		TexMgr_ReloadImage (glt, -1, -1);
 		texmgr_variantreload = false;
 		texmgr_variantuploads++;
 		if (glt->texnum)
 			texmgr_variantkey[glt - gltextures_base] = key;
-		else if (!TexMgr_VariantTake (glt, was)) // (its source unreadable: it keeps the image it had, as a reload does)
-			Con_DPrintf ("TexMgr_SwapImagesNamed: %s has no image\n", glt->name);
+		else if (TexMgr_VariantPop (glt, was, &got)) // (its source unreadable: it keeps the image it had, as a reload does)
+			TexMgr_VariantApply (glt, &got);
 	}
 	in_reload_images = false;
 }

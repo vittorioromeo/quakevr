@@ -58,10 +58,7 @@ static void TexMgr_VariantsDrop (gltexture_t *glt)
 	int i;
 	for (i = 0; i < TEXVARIANTS && texmgr_variantcount > 0; i++)
 		if (texmgr_variants[i].glt == glt)
-		{
-			Con_DPrintf ("variants: %s dropped\n", glt->name);
 			TexMgr_VariantDelete (&texmgr_variants[i]);
-		}
 }
 
 // All of them dropped, no image's key known (the GL objects deleted: vid_restart).
@@ -126,8 +123,9 @@ static void TexMgr_VariantStash (gltexture_t *glt)
 	texmgr_variantkey[glt - gltextures_base] = 0;
 }
 
-// glt's image for `key` taken back if one was kept aside.
-static qboolean TexMgr_VariantTake (gltexture_t *glt, unsigned int key)
+// glt's image for `key` taken out of the pool into `out` if one was kept aside (before the image glt leaves is kept
+// aside: with 4 seats its 3 others fill its share, and the one wanted would go first).
+static qboolean TexMgr_VariantPop (gltexture_t *glt, unsigned int key, texvariant_t *out)
 {
 	int i;
 	for (i = 0; i < TEXVARIANTS; i++)
@@ -135,18 +133,24 @@ static qboolean TexMgr_VariantTake (gltexture_t *glt, unsigned int key)
 		texvariant_t *v = &texmgr_variants[i];
 		if (v->glt != glt || v->key != key)
 			continue;
-		glt->texnum = v->texnum;
-		glt->bindless_handle = v->bindless_handle;
-		glt->width = v->width;
-		glt->height = v->height;
-		glt->flags = v->flags;
-		normalmap_kind[glt - gltextures_base] = v->normalmap_kind;
-		texmgr_variantkey[glt - gltextures_base] = key;
+		*out = *v;
 		memset (v, 0, sizeof (*v));
 		texmgr_variantcount--;
 		return true;
 	}
 	return false;
+}
+
+// That image glt's (it has none: TexMgr_VariantStash took it).
+static void TexMgr_VariantApply (gltexture_t *glt, const texvariant_t *v)
+{
+	glt->texnum = v->texnum;
+	glt->bindless_handle = v->bindless_handle;
+	glt->width = v->width;
+	glt->height = v->height;
+	glt->flags = v->flags;
+	normalmap_kind[glt - gltextures_base] = v->normalmap_kind;
+	texmgr_variantkey[glt - gltextures_base] = v->key;
 }
 
 // (vr_seat_opts_test) the uploads TexMgr_SwapImagesNamed made and the images it swapped back in so far; the images kept
