@@ -11,10 +11,10 @@ project(ironwail VERSION ${IRONWAIL_VERSION})
 
 cmake_policy(SET CMP0072 NEW)   #OpenGL_GL_PREFERENCE to GLVND
 
-# QVR: the Windows build without MSBuild (CMake + Ninja + clang-cl, Windows/cmake/clangcl-toolchain.cmake; docs/vr-port/
-# BUILD_SPEED.md, "Building with CMake on Windows"): the Visual Studio projects' settings (ironwail.vcxproj, quakevr.props,
-# the libraries' .vcxproj): Release optimised for speed (/O2 /Ob3 /Gw, string pooling, no security checks; no ThinLTO,
-# QVR_LTO=ON for it), the DLL C runtime, debug information in the objects (/Z7) gathered into a .pdb by lld-link.
+# QVR: the Windows build (CMake + Ninja + clang-cl, Windows/cmake/clangcl-toolchain.cmake; docs/vr-port/BUILD_SPEED.md,
+# "Building with CMake on Windows"; the presets in CMakePresets.json, their folders in Misc/quakevr/qvr_paths.py): Release
+# optimised for speed (/O2 /Ob3 /Gw, string pooling, no security checks; no ThinLTO, QVR_LTO=ON for it), the DLL C
+# runtime, debug information in the objects (/Z7) gathered into a .pdb by lld-link.
 if (WIN32 AND CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" AND CMAKE_C_COMPILER_ID STREQUAL "Clang")
 	set(QVR_WINCLANG ON)
 	set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
@@ -35,10 +35,23 @@ if (WIN32 AND CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" AND CMAKE_C_COMP
 	if (CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 20)
 		add_compile_definitions(__PRFCHWINTRIN_H)
 	endif()
-	option(QVR_LTO "Windows: ThinLTO (the Visual Studio projects' ReleaseLTO: releases and timings)" OFF)
+	option(QVR_LTO "Windows: ThinLTO (presets release-lto, release-dist: releases and timings)" OFF)
 	if (QVR_LTO)
 		add_compile_options(-flto=thin)
 		add_link_options("/lldltocache:${CMAKE_BINARY_DIR}/lto.cache" "/lldltocachepolicy:cache_size_bytes=1g")
+	endif()
+	# A compile cache (docs/vr-port/BUILD_SPEED.md, "ccache"): -DQVR_CCACHE=<ccache.exe> (the kit's build.sh) runs every
+	# compile through it (CMake's compiler launcher). The objects then don't name the tree they were built in (the
+	# compile folder "." in the debug information, no command line in the CodeView records, no time stamp: /Brepro), so
+	# another worktree gets a byte-identical object from the cache (ccache's base_dir: the tree, CCACHE_BASEDIR). Off for
+	# a Visual Studio build (the debugger then finds sources relative to the tree). Precompiled headers are not cached:
+	# configure QVR_PCH=OFF with it.
+	set(QVR_CCACHE "" CACHE FILEPATH "Windows: a compile cache's exe (ccache.exe) in front of clang-cl; empty: none")
+	if (QVR_CCACHE)
+		set(CMAKE_C_COMPILER_LAUNCHER "${QVR_CCACHE}")
+		set(CMAKE_CXX_COMPILER_LAUNCHER "${QVR_CCACHE}")
+		add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/Brepro;/clang:-fdebug-compilation-dir=.;/clang:-gno-codeview-command-line>")
+		message(STATUS "Quake VR: compile cache ${QVR_CCACHE}")
 	endif()
 else()
 	set(QVR_WINCLANG OFF)
