@@ -312,6 +312,20 @@ void PF_weapondrawnpose()
         progs::returnVec(what == 57 ? sh : what == 58 ? el : hd);
         return;
     }
+    if(what == 61)
+    {
+        // weapondrawnpose(g, 0, 61): armed humanoid `g`'s head's middle as its arms were last solved (world; this listen
+        // server's own view: hitreact::drawnHead); '0 0 0' not drawn lately. QC test 232: the shield's hand not over its
+        // head in a crouch (dazzleup).
+        glm::vec3 head{0.f};
+        const bool local = sv.active && cls.state == ca_connected;
+        if(!local || !hitreact::drawnHead(NUM_FOR_EDICT(player), head))
+        {
+            head = glm::vec3{0.f};
+        }
+        progs::returnVec(head);
+        return;
+    }
     if(what == 60)
     {
         // weapondrawnpose(p, hand, 60) (embedghost): the local player's `hand` as this listen server's own view drew it: '<its

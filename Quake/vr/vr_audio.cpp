@@ -2128,6 +2128,16 @@ extern "C" void VR_SndListener(float* origin, float* forward, float* right, floa
         ss.duration = q.duration;
         ss.order = q.order;
         ss.reverbInterval = za::clamp(static_cast<double>(vr_snd_reverb_interval.value), 0.05, 5.0);
+        // questopt6c: the simulation's share of a worker (-1: 0.25 on the standalone headset, none on a PC) and its
+        // rate while the listener stands still (vr_snd_reverb_still in Quake units)
+#ifdef __ANDROID__
+        constexpr double autoDuty = 0.25;
+#else
+        constexpr double autoDuty = 0.0;
+#endif
+        ss.reverbDuty = vr_snd_reverb_duty.value < 0.f ? autoDuty : za::min(static_cast<double>(vr_snd_reverb_duty.value), 1.0);
+        ss.reverbStill = za::max(vr_snd_reverb_still.value, 0.f) / f.unitsPerMetre;
+        ss.reverbStillTime = za::clamp(static_cast<double>(vr_snd_reverb_still_time.value), 0.05, 10.0);
         ss.second = ss.reverb && (L.shadow.running || vr_timescale_wav.value != 0.f);
         const bench::Timed timed{bench::SimUpdate};
         L.sim.update(coordinates(L.listener.pos, L.listener.fwd, L.listener.right, L.listener.up, f.unitsPerMetre),

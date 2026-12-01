@@ -14101,7 +14101,96 @@ His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly
   480x270 per tile at 4 seats, 640x180 -> 960x270 at 2; FSR 360x202 -> 480x270). Shots for review:
   `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
 - Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").
+## Quest round 3: the world's GPU split, the room's simulation capped, co-op measured (branch agent/questopt6c, 2026-12-01)
 
+Tables and readings: QUEST_OPTIMISATIONS.md "The world's GPU is its geometry; the room's simulation capped; co-op measured".
+
+- **The room's simulation (Steam Audio's reflections, a pool task: ~300 ms a run on the Quest 3 in ad_tears, every
+  0.25 s: a worker always busy, the mix's reverb waiting for workers).** vr_audiosim.cpp `Simulation::update`: the next
+  run waits at least its last run's time over `vr_snd_reverb_duty` (-1: 0.25 on the headset (`__ANDROID__`), 0 = no cap
+  on a PC), and while the listener stays within `vr_snd_reverb_still` (16 units) of the last run's place, every
+  `vr_snd_reverb_still_time` (2 s); the response is in the world's frame, so turning needs no new one. Not archived
+  (vr_cvars.inc). Quest, ad_tears, 4 launches: reflection runs 13-14 -> 1-3 a 4-s block, the spatial mix 3.8-4.1 ->
+  2.3-2.5 ms a paint call, its reverb wall 2.9-3.3 -> 1.0-1.1 ms; frames' p90 15.1 -> 13.8 ms (medians), busy level
+  (72 Hz held). PC: 32 runs -> 4 in 8 s with both. Cost: a new room's reverb up to ~1.2 s late on the headset while
+  walking, 2 s standing still. Files: vr_audiosim.cpp/.hpp, vr_audio.cpp, vr_cvars.inc, cvars/vr_cvars_snd.hpp.
+- **The world's GPU (brief item 1) is geometry, not shading:** with the Quest preset's light texture (vr_gl_world_dlmap 1)
+  there is no per-pixel light loop; every fragment shader made a constant (QVR_PROBE_FSCONST) saves 0.2 ms of ad_magna's
+  11.4-ms world at 0.7 (1 of the hub's 5.6), and the world's cost barely follows the pixels (hub 5.6 -> 5.1 ms from 0.7
+  to 0.5). Single-pass stereo is not available on the ES path (`vr_stereo_single 1`: "no GL_OVR_multiview2"): the world
+  is drawn per eye. Next: multiview on the Quest, fewer world vertex outputs / triangles a bin. No code changed for it.
+- **Co-op measurable (item 6):** a launch cfg's `coop 1; maxplayers 2` must come after the VR start's own `maxplayers 1;
+  coop 0; map vrstart` (vr_main.cpp, when no map runs at the first frame), i.e. right before its `map`; then
+  `seat_mockpad 1 1; seat_join 1` joins seat 2. e1m1, 2 players, every monster woken: busy 8.07 / period 13.93 ms, GPU
+  8.12, 2.2% late. No code change.
+- **Cold start (item 4):** an APK update whose shaders don't change keeps the program cache (first launch 7.4 s, 0
+  compiled); the 29-35 s compile comes with new shader sources only. Not worked on.
+- Not done (budget): items 2 (alias submission CPU) and 3 (ad_sepulcher's QuakeC and Box3D), item 4's fix.
+- Tests: `vr_snd_test all` 45/1: "distance: in sight, as loud as Quake's mix" fails with the old scheduling too
+  (`vr_snd_reverb_duty 0; vr_snd_reverb_still 0`: the same FAIL): not from this change.
+- Scripts: scratch/q6c/ (mk.py, runall.sh, snd.py, pre.sh, post.sh; not committed).
+
+## Rope, pole and chain hands: turned round it by their side, pitched up (branch agent/ropewrist, 2026-12-01)
+
+His words (words_1201t item 15): "the wrist is bent at very extreme angles because the hand angles holding the rope are
+completely fixed and overly strict. The hands always point exactly forward, but they should actually be rotated a bit
+depending on what side of the rope/pole/chain they sit to relax the wrist angle. The pitch of the hands is also completely
+straight, the hands should also point a bit upwards as that's more natural. Please make these tweakable and see if VR also
+needs these tweaks."
+
+- Measured first (new: the hands sampler, `vr_climbrope.cpp` handSamplerFrame, takes each drawn hand's wrist bend: the
+  hand bone's way to the fingers off the forearm's, avatar::forearmFrame): flat hanging 104-107 degrees mean, 118-120 at
+  most; VR (mock) 74-79, at most 86-108. Nearly all of it about the rope's axis: the forearms come in from the sides (the
+  elbows out, vr_rope_elbow_out) while the knuckles pointed straight ahead. His "a bit" took a lot: 25 degrees left 80.
+- The turn (vr_climb.cpp ropeSideOut, in drawnHand's upright-rope hold): each hand's hold goes round the rope towards the
+  side its shoulder is on (avatar::restShoulders: from the head alone, no loop through the arm), the knuckles across towards
+  the other side; a shoulder within 3 units of the rope's line turns it less (no flip). `vr_rope_hand_yaw` 60 (VR),
+  `vr_flat_rope_hand_yaw` 80 (flat: its arms come in wider). Monkey traverses and round rungs keep their grips.
+- The pitch: vr_rope_hand_pitch (10) was there since ropes10, but ropeGrip (vr_view_hands.cpp) lays the fist along the rope
+  by the least turn afterwards, which undid it exactly. It is now turned up again about the fist's middle on the rope
+  (climb::ropePitch, the same ropePitchTurn as the hold's). Flat has its own `vr_flat_rope_hand_pitch` (10: 20 bent the
+  wrists a little less, 22 against 26, but made the wrist shake, its bend's second difference 1.0 a frame against 0.2).
+  The ropes10 knuckles check (rope_flat_test pole) reads climb::ropeHandPitch. Tunables > Rope Grip Turn by Side (VR),
+  Rope Grip: Turn by Side / Knuckles Up (flat).
+- After: flat hanging 25-27 mean, 28-29 at most (rope, chain, heavy chain); pumped 39-49 mean (moments of the swing 90,
+  reported). VR rope/chain pumped 32 / 59; pole hanging 29 / 42.
+- Jitter (the sampler, before -> after): palm/arm/elbow unchanged (flat hanging palm 0.064/0.25, VR 0.11/0.57). The wrist
+  bend's own jitter, flat hanging 0.36/1.47 -> 0.23/1.05 degrees a frame; pumped 0.68/3.72 -> 0.90/6.14 (a little more);
+  VR 0.42/3.15 -> 0.44/2.82.
+- Tests: `vr_rope_hands_test` checks the wrists (hanging mean <= 45, most <= 60; pumped mean <= 60): 12 passed (was 6
+  checks). rope_climb_test.sh: `wrist <mean> <most>` in rope_hands / chain_hands (45 75), new `pole_hands` (up a wooden pole,
+  both hands on it 2 s; 45 60); rope_climb's `grip` check allows the turn (the back of each hand cos(yaw) to its side).
+  rope_hands 8/0, chain_hands 8/0, pole_hands 7/0, rope_climb 12/0, pole_wood 13/0, monkey_drop 7/0; rope_flat_test pole
+  9/0, slide 9/0.
+- Open: the swing's moments still bend the wrist to ~90 (the body swings under the held hands); other players' copies (vr_mpavatar,
+  mp_test.py ropeclimb) not checked.
+## dazzleup: the dazzle shield only while the body is upright (branch agent/dazzle, 2026-12-01)
+
+His words (2026-12-01, item 18): "The dazzle poses look fine when the humanoids are standing upright, but they also seem to
+be applied when they are crouching, recovering, or in other poses where they are not upright. In those situations, the
+dazzle pose looks completely wrong and makes the humanoid raise the arm way above their head. Either make the pose
+correctly work in those situations, or only enable the dazzle pose when the humanoid is in upright poses."
+
+- Chosen: gated to upright poses (not adapted). The shield's hand goes before its *standing* eyes (VR_AGP_ShieldAt, the
+  row's vr_am_eye, sent unanchored since dazzle4), so in a pain crouch, a fall or a knockdown get-up it stayed at standing
+  eye height while the drawn head dropped: the arm far over the head. Now VR_AGP_Shield's target is times
+  `VR_AG_DazzleUpright` (vr_armedgrunt_dazzle.cpp): the head's height in the current frame of its model, a share of
+  standing (`dazzledata::headHeightShare`, vr_dazzledata.cpp: the standing frame's MDL vertices within 9 grunt units of
+  vr_am_eye, followed into the frame, over the standing frame's feet), smoothstepped between `vr_agrunt_dazzle_upright_lo`
+  0.7 (none) and `_hi` 0.85 (all); none while knocked down (`vr_knockdown` 1 or 2). The existing ease (VR_AGP_Ease, 4/s,
+  then VR_Smooth) gives the blend out and back in (about 0.25 s). Measured shares (id1 MDLs): stand/walk/run/attack
+  0.86-1.15; grunt painb 0.5, painc7 0.74; enforcer paind (its knockdown get-up) 0.33; deaths under 0.4. A head-based
+  measure, not the frame's bounding box: the boxes rise with a raised sword or gun (knight kneel 1.35).
+- Settings: Tunables > Armed Humanoids > Flashlight Dazzle: Shield Only Upright (`vr_agrunt_dazzle_upright` 1; 0 the old
+  behaviour), Upright: None Below (`_lo` 0.7), Upright: Full From (`_hi` 0.85).
+- Test aid: `weapondrawnpose(g, 0, 61)`, an armed humanoid's drawn head (hitreact::drawnHead; vr_builtins_held.inc).
+- Tests: `vr_agrunt_test 232` (flashblind) now shows each kind lit (grunt, enforcer, knight, death knight, AD's guard and
+  crossbow knight) in five pose classes, 0.6 s each: crouching (its frame whose head is lowest between 0.4 and 0.8 of
+  standing), running, lying (lowest head), getting up (vr_knockdown 2), standing: its shield as the gate says, its drawn
+  shielding hand at most 8 (grunt units) over its drawn head, and the shield eased (at most 0.056 a frame). 73 passed,
+  0 failed; with `tune vr_agrunt_dazzle_upright 0` (the old behaviour) every kind's crouching, lying and getting-up
+  checks fail (its hand 22-26 units over its head). Also rigstudio_dazzle 38/0, tunables_test 13/0, an e1m1 smoke.
+- Open: a fixed per-frame measure: a hit reaction's procedural bend on the client (vr_hitreact) is not seen by it.
 ## Coop on a single-start map: a joining player beside the start, not on the host (branch agent/coopspawn, 2026-12-01)
 
 - Found (beta7): on vrtesthall (one `info_player_start` at z 24 on a floor at 0, no coop start) a local seat joining coop
