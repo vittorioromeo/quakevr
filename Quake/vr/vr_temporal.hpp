@@ -22,6 +22,19 @@ namespace qvr::temporal
 [[nodiscard]] bool flatWanted();
 [[nodiscard]] int windowSamples(int samples);
 
+// The window's views can collect: one view, or splitscreen's tiles (each seat's its own history: splitdlss); not
+// mixedseats' desk view beside the eyes (flat TAA and DLSS: flatWanted, dlss::active).
+[[nodiscard]] bool flatViewsCollect();
+
+// A flat view's TAA or DLSS resolves so far, those with no history (a cut, a jump, the first), and its drawn size
+// (vr_split_upscale_test: each splitscreen seat's at its tile's size, never another seat's).
+struct FlatViewStats
+{
+    unsigned resolves = 0, resets = 0;
+    int width = 0, height = 0;
+};
+[[nodiscard]] FlatViewStats flatViewStats(int seat);
+
 // Why Antialiasing (MSAA, vid_fsaa) does nothing on the views shown, or null: `vr` the eyes' (TAA replaces it: eyeFsaa),
 // else the flat window's (DLSS or flat TAA replace it: windowSamples). The menu's Antialiasing rows: dimmed with it.
 [[nodiscard]] const char* msaaOffReason(bool vr);
@@ -55,3 +68,10 @@ void mul4(const float* a, const float* b, float* out);
 [[nodiscard]] bool invert4(const float* m, float* out);
 
 } // namespace qvr::temporal
+
+// splitdlss (vr_splitupscale_test.cpp): vr_split_upscale_test, DLSS and FSR in splitscreen's tiles; its per-frame step.
+namespace qvr::splitupscale
+{
+void registerCommands();
+void testFrame();
+} // namespace qvr::splitupscale
