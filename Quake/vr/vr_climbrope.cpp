@@ -3014,12 +3014,24 @@ void flatTestFrame()
             {
                 avatar::Skeleton k;
                 const bool posed = avatar::skeleton(k) && k.m2w > 0.f;
-                Con_Printf("%s: hands %.2f s: palms off %.1f main %.1f, wrists %.1f %.1f (over the feet)\n", flatTestName,
-                    static_cast<float>(t.frames) / 72.f, p0.z - feet, p1.z - feet, posed ? k.wrist[0].z - feet : 0.f,
-                    posed ? k.wrist[1].z - feet : 0.f);
+                // (the wrists' bend as posed: the hand's way to the fingers off the forearm's; and the hand bone's z axis
+                // tipped up from level, degrees: its roll, vr_flat_rope_hand_roll's)
+                float bend[2]{0.f, 0.f}, tip[2]{0.f, 0.f};
+                for(int h = 0; h < 2; h++)
+                {
+                    if(avatar::ForearmFrame ff; avatar::forearmFrame(h, 1.f, ff))
+                    {
+                        const float c = glm::dot(glm::normalize(ff.axes[0]), glm::normalize(ff.hand[0]));
+                        bend[h] = glm::degrees(za::acos(za::clamp(c, -1.f, 1.f)));
+                        tip[h] = glm::degrees(za::asin(za::clamp(glm::normalize(ff.hand[2]).z, -1.f, 1.f)));
+                    }
+                }
+                Con_Printf("%s: hands %.2f s: palms off %.1f main %.1f, wrists %.1f %.1f (over the feet), bent %.0f %.0f, tip %.0f %.0f\n",
+                    flatTestName, static_cast<float>(t.frames) / 72.f, p0.z - feet, p1.z - feet, posed ? k.wrist[0].z - feet : 0.f,
+                    posed ? k.wrist[1].z - feet : 0.f, bend[0], bend[1], tip[0], tip[1]);
             }
         }
-        if(climbing && t.frames == 24 && t.shots && t.elbows)
+        if(climbing && t.frames == 24 && t.shots && (t.elbows || t.climb3))
         {
             // (climbfix) climbing: the elbows seen from his front left and from behind
             Cbuf_AddText("vr_flat_orbit 0 50 0\nwait\nwait\nscreenshot\nvr_flat_orbit 180 50 0\nwait\nwait\nscreenshot\nvr_flat_orbit\n");
