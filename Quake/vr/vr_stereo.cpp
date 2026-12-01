@@ -153,12 +153,16 @@ struct DirectImage
     int eye{0};
     GLuint fbo{0};   // the image and its eye's depth: the scene's
     GLuint uiFbo{0}; // the image alone: the UI's, the eyeshots'
+    // vr_xr_eye_array (questopt6e): the image is both eyes' layers (GL_TEXTURE_2D_ARRAY); fbo and uiFbo are the eye's
+    // layer, and multiFbo both layers with the depth array's (multiview: single-pass stereo's pass drawn there)
+    GLuint multiFbo{0};
 };
 struct DirectDepth
 {
     GLuint depth{0}; // shared by the eye's images (drawn one after another; invalidated after the scene)
     int width{0};
     int height{0};
+    bool array{false}; // depth: a two-layer depth/stencil texture, both eyes' (depths[0]: vr_xr_eye_array), not a renderbuffer
 };
 constexpr int directImageSlots = 8; // (the Quest's swapchains have 3 images an eye)
 struct DirectTargets
@@ -180,11 +184,19 @@ void deleteDirectTargets()
             GL_DeleteFramebuffersFunc(1, &d.fbo);
             GL_DeleteFramebuffersFunc(1, &d.uiFbo);
         }
+        if(d.multiFbo)
+        {
+            GL_DeleteFramebuffersFunc(1, &d.multiFbo);
+        }
         d = DirectImage{};
     }
     for(DirectDepth& d : directTargets.depths)
     {
-        if(d.depth)
+        if(d.depth && d.array)
+        {
+            GL_DeleteNativeTexture(d.depth);
+        }
+        else if(d.depth)
         {
             reinterpret_cast<DeleteFn>(SDL_GL_GetProcAddress("glDeleteRenderbuffers"))(1, &d.depth);
         }
@@ -193,15 +205,32 @@ void deleteDirectTargets()
     directTargets.made = false;
 }
 
+// The eye's image (layered: its layer of the two-layer image) on the bound framebuffer's colour attachment.
+void attachEyeImage(GLuint image, int eye, bool layered)
+{
+    if(layered)
+    {
+        GL_FramebufferTextureLayerFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, image, 0, eye);
+    }
+    else
+    {
+        GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, image, 0);
+    }
+}
+
 // The eye image's own framebuffers (made the first time the image is acquired), or null when there is no free slot.
-const DirectImage* directImage(int eye, GLuint image, int width, int height, unsigned serial)
+// layered (vr_xr_eye_array): the image is both eyes' two-layer one; the depth then a two-layer texture (multiview takes
+// no renderbuffer), the eye's layers attached, and the multiview framebuffer of both (none without the multiview extension).
+const DirectImage* directImage(int eye, GLuint image, int width, int height, unsigned serial, bool layered = false)
 {
     using GenFn = void(APIENTRY*)(GLsizei, GLuint*);
     using BindFn = void(APIENTRY*)(GLenum, GLuint);
     using StorageFn = void(APIENTRY*)(GLenum, GLenum, GLsizei, GLsizei);
     using AttachFn = void(APIENTRY*)(GLenum, GLenum, GLenum, GLuint);
-    DirectDepth& depth = directTargets.depths[eye];
-    if(directTargets.made && (directTargets.serial != serial || (depth.depth && (depth.width != width || depth.height != height))))
+    using MultiviewFn = void(APIENTRY*)(GLenum, GLenum, GLuint, GLint, GLint, GLsizei);
+    DirectDepth& depth = directTargets.depths[layered ? 0 : eye];
+    if(directTargets.made && (directTargets.serial != serial ||
+                                 (depth.depth && (depth.width != width || depth.height != height || depth.array != layered))))
     {
         deleteDirectTargets(); // (new swapchains, or the images' size: everything made again)
     }
@@ -230,10 +259,22 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
     {
         depth.width = width;
         depth.height = height;
-        reinterpret_cast<GenFn>(SDL_GL_GetProcAddress("glGenRenderbuffers"))(1, &depth.depth);
-        reinterpret_cast<BindFn>(SDL_GL_GetProcAddress("glBindRenderbuffer"))(GL_RENDERBUFFER, depth.depth);
-        reinterpret_cast<StorageFn>(SDL_GL_GetProcAddress("glRenderbufferStorage"))(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
-        reinterpret_cast<BindFn>(SDL_GL_GetProcAddress("glBindRenderbuffer"))(GL_RENDERBUFFER, 0);
+        depth.array = layered;
+        if(layered)
+        {
+            glGenTextures(1, &depth.depth);
+            GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, depth.depth);
+            GL_TexStorage3DFunc(GL_TEXTURE_2D_ARRAY, 1, GL_DEPTH24_STENCIL8, width, height, 2);
+            GL_ObjectLabelFunc(GL_TEXTURE, depth.depth, -1, "eyes' depth/stencil (two layers)");
+            GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, 0);
+        }
+        else
+        {
+            reinterpret_cast<GenFn>(SDL_GL_GetProcAddress("glGenRenderbuffers"))(1, &depth.depth);
+            reinterpret_cast<BindFn>(SDL_GL_GetProcAddress("glBindRenderbuffer"))(GL_RENDERBUFFER, depth.depth);
+            reinterpret_cast<StorageFn>(SDL_GL_GetProcAddress("glRenderbufferStorage"))(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+            reinterpret_cast<BindFn>(SDL_GL_GetProcAddress("glBindRenderbuffer"))(GL_RENDERBUFFER, 0);
+        }
     }
     DirectImage& d = *free;
     d.image = image;
@@ -241,26 +282,52 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
     GL_GenFramebuffersFunc(1, &d.fbo);
     GL_GenFramebuffersFunc(1, &d.uiFbo);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, d.uiFbo);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, image, 0);
+    attachEyeImage(image, eye, layered);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, d.fbo);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, image, 0);
-    reinterpret_cast<AttachFn>(SDL_GL_GetProcAddress("glFramebufferRenderbuffer"))(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
-        GL_RENDERBUFFER, depth.depth);
+    attachEyeImage(image, eye, layered);
+    if(layered)
+    {
+        GL_FramebufferTextureLayerFunc(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, depth.depth, 0, eye);
+    }
+    else
+    {
+        reinterpret_cast<AttachFn>(SDL_GL_GetProcAddress("glFramebufferRenderbuffer"))(GL_FRAMEBUFFER,
+            GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depth.depth);
+    }
+    const GLenum status = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
+    GLenum multiStatus = 0;
+    const auto multiview = layered ? reinterpret_cast<MultiviewFn>(SDL_GL_GetProcAddress("glFramebufferTextureMultiviewOVR")) : nullptr;
+    if(multiview)
+    {
+        GL_GenFramebuffersFunc(1, &d.multiFbo);
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER, d.multiFbo);
+        GL_ObjectLabelFunc(GL_FRAMEBUFFER, d.multiFbo, -1, "eyes' image, multiview");
+        multiview(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, image, 0, 0, 2);
+        multiview(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, depth.depth, 0, 0, 2);
+        multiStatus = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
+        if(multiStatus != GL_FRAMEBUFFER_COMPLETE)
+        {
+            GL_DeleteFramebuffersFunc(1, &d.multiFbo);
+            d.multiFbo = 0;
+        }
+    }
     // What the driver has on the image (the runtime's XR_FB_foveation sets its QCOM_texture_foveated bits): once an image
     GLint bits = -1, points = 0;
     GLfloat minDensity = -1.f;
     if(SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated"))
     {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, image);
-        glGetTexParameteriv(GL_TEXTURE_2D, 0x8BFB, &bits);       // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
-        glGetTexParameterfv(GL_TEXTURE_2D, 0x8BFC, &minDensity); // GL_TEXTURE_FOVEATED_MIN_PIXEL_DENSITY_QCOM
-        glGetTexParameteriv(GL_TEXTURE_2D, 0x8BFE, &points);     // GL_TEXTURE_FOVEATED_NUM_FOCAL_POINTS_QUERY_QCOM
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
+        const GLenum target = layered ? GL_TEXTURE_2D_ARRAY : GL_TEXTURE_2D;
+        GL_BindNative(GL_TEXTURE0, target, image);
+        glGetTexParameteriv(target, 0x8BFB, &bits);       // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
+        glGetTexParameterfv(target, 0x8BFC, &minDensity); // GL_TEXTURE_FOVEATED_MIN_PIXEL_DENSITY_QCOM
+        glGetTexParameteriv(target, 0x8BFE, &points);     // GL_TEXTURE_FOVEATED_NUM_FOCAL_POINTS_QUERY_QCOM
+        GL_BindNative(GL_TEXTURE0, target, 0);
     }
-    const GLenum status = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
-    Con_Printf("VR: eye %d image %u: its own framebuffer %u (%d x %d, depth renderbuffer %u): status 0x%x, foveation bits %d, "
-               "min density %g, focal points %d, GL error 0x%x (pending before 0x%x)\n", eye, image, d.fbo, width, height,
-        depth.depth, status, bits, static_cast<double>(minDensity), points, glGetError(), pending);
+    Con_Printf("VR: eye %d image %u%s: its own framebuffer %u (%d x %d, depth %s %u): status 0x%x%s, foveation bits %d, "
+               "min density %g, focal points %d, GL error 0x%x (pending before 0x%x)\n", eye, image,
+        layered ? va(" (layer %d)", eye) : "", d.fbo, width, height, layered ? "array" : "renderbuffer", depth.depth, status,
+        layered ? va(", multiview %u: 0x%x", d.multiFbo, multiStatus) : "", bits, static_cast<double>(minDensity), points,
+        glGetError(), pending);
     return &d;
 }
 
@@ -1724,9 +1791,11 @@ extern "C" int VR_RenderView()
     // The eye's image from the runtime, attached to the target framebuffer (the post-processing's, the UI's). The
     // runtime's calls are GPU scopes too: the GPU time between the eyes' own scopes (the runtime's work on this context,
     // and the GPU idle while the CPU waits in them).
-    const auto acquire = [be](int eye, bool keepBinding, bool attach = true)
+    // vr_xr_eye_array (questopt6e): both eyes one two-layer image, each eye its layer
+    const bool layered = be->eyeImageLayers() == 2;
+    const auto acquire = [be, layered](int eye, bool keepBinding, bool attach = true)
     {
-        profile::begin("xr acquire", true); // xrWaitSwapchainImage
+        profile::begin("xr acquire", true); // xrWaitSwapchainImage (layered: the first eye's; the second's has it)
         const unsigned image = be->acquireEyeImage(eye);
         profile::end();
         if(image && attach) // (not for an image with framebuffers of its own: form 2)
@@ -1739,7 +1808,7 @@ extern "C" int VR_RenderView()
             }
             const GLuint bound = keepBinding ? GL_BoundDrawFramebuffer() : 0;
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, stereo::targetFbo);
-            GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, image, 0);
+            stereo::attachEyeImage(image, eye, layered);
             if(keepBinding)
             {
                 GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
@@ -1784,8 +1853,9 @@ extern "C" int VR_RenderView()
     const char* const notDirect = directWanted <= 0                       ? ""
                                   : !VR_GLESForm(VR_GLES_FORM_GLSL)       ? "not OpenGL ES"
                                   : vr_eye_direct.value == 0.f            ? "vr_eye_direct 0"
-                                  : singlePass                            ? "single-pass stereo"
-                                  : spacewarp::frameOn()                  ? "SpaceWarp (its motion target needs the scene's targets)"
+                                  : singlePass && !layered                ? "single-pass stereo with an image an eye (vr_xr_eye_array 0)"
+                                  : singlePass && GL_NeedsSceneEffects()  ? "single-pass stereo with a scene effect"
+                                  : spacewarp::frameOn()                 ? "SpaceWarp (its motion target needs the scene's targets)"
                                   : splitTargets                          ? "split eye targets"
                                   : stereo::resampling                    ? "resampled into the image"
                                   : drawnWidth > imageWidth || drawnHeight > imageHeight ? "larger than the image"
@@ -1810,7 +1880,7 @@ extern "C" int VR_RenderView()
     // stayed full at every level (qfov4). The scene's viewport (glx, gly: R_SetupGL, R_WarpScaleView), the in-tile pass,
     // the UI, the eyeshots and the rect submitted all take the corner. Measured (qeye): the middle is slower (the full
     // bins round the rect's centre then straddle the grid's middle lines: 4 an eye at 0.65 instead of 2), so 0 stays.
-    const float place = subImage && direct && directWanted >= 2 ? za::clamp(vr_eye_rect_place.value, 0.f, 2.f) * 0.5f : 0.f;
+    const float place = subImage && direct && directWanted >= 2 && !singlePass ? za::clamp(vr_eye_rect_place.value, 0.f, 2.f) * 0.5f : 0.f;
     const int partX = static_cast<int>(place * static_cast<float>(imageWidth - drawnWidth) + 0.5f);
     const int partY = static_cast<int>(place * static_cast<float>(imageHeight - drawnHeight) + 0.5f);
     if(const int noted = place > 0.f ? partX * 65536 + partY : -1; noted != stereo::partNoted)
@@ -1827,7 +1897,23 @@ extern "C" int VR_RenderView()
     {
         stereo::deleteDirectTargets();
     }
-    if(singlePass)
+    // questopt6e: single-pass straight into the eyes' two-layer image (vr_xr_eye_array; direct with single-pass is only
+    // layered): the image acquired before the pass, its framebuffers (both eyes' layers, multiview) made; the pass draws
+    // into the multiview one, each eye then on into its layer as two-pass direct does. Not possible (no image, no slot,
+    // no multiview framebuffer): two-pass direct this frame.
+    bool singleRun = singlePass;
+    if(singlePass && direct && directWanted >= 2)
+    {
+        const unsigned image = acquire(0, false, false);
+        const unsigned serial = be->eyeImagesSerial();
+        const stereo::DirectImage* const left =
+            image ? stereo::directImage(0, image, imageWidth, imageHeight, serial, true) : nullptr;
+        const stereo::DirectImage* const right =
+            left ? stereo::directImage(1, image, imageWidth, imageHeight, serial, true) : nullptr;
+        singleRun = right && left->multiFbo;
+        stereosingle::setDirect(singleRun ? left->multiFbo : 0, singleRun ? left->fbo : 0, singleRun ? right->fbo : 0);
+    }
+    if(singleRun)
     {
         stereo::useView(stereo::eyeTargets, drawnWidth, drawnHeight);
         for(int eye = 0; eye < 2; eye++)
@@ -1860,11 +1946,11 @@ extern "C" int VR_RenderView()
         }
         // Form 2: the image's own framebuffers (the scene's with the eye's depth; the UI's), for the eye
         const stereo::DirectImage* const own =
-            ownWanted ? stereo::directImage(eye, eyeImage, imageWidth, imageHeight, be->eyeImagesSerial()) : nullptr;
+            ownWanted ? stereo::directImage(eye, eyeImage, imageWidth, imageHeight, be->eyeImagesSerial(), layered) : nullptr;
         if(ownWanted && !own) // (no free slot: the shared framebuffers, form 1)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, stereo::targetFbo);
-            GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, eyeImage, 0);
+            stereo::attachEyeImage(eyeImage, eye, layered);
         }
         const GLuint sharedTargetFbo = stereo::targetFbo;
 
@@ -1887,7 +1973,7 @@ extern "C" int VR_RenderView()
         else if(direct && eyeImage)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebufs.composite.fbo);
-            GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, eyeImage, 0);
+            stereo::attachEyeImage(eyeImage, eye, layered);
         }
 
         stereo::renderingEye = true;

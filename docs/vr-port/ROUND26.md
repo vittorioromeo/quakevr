@@ -14331,6 +14331,18 @@ punches, but with the added effect of shoving enemies as they do now." (kickmele
   fix: a downed tug whose body is dragged (stretch ~0, the joint well over its still pull) should count the drag, and the
   forearm's blow-up under a tug hold wants a speed cap; or judge case 6 drawn only.
 
+## Quest single-pass stereo straight into a two-layer swapchain (branch agent/questopt6e, 2026-12-01)
+
+`vr_xr_eye_array` (default 1; Debug > Profiling and Memory > Single-Pass Into One Swapchain): on the Quest with
+`vr_stereo_single 1` both eyes are one swapchain of two-layer images, and the multiview pass draws straight into it
+(foveated, no post-process); each eye then draws on into its layer as two-pass direct does. The pass clears both layers at
+once in the multiview framebuffer (`vr_stereo_single_passes` +4: questopt6d's per-layer clears). Files:
+`vr_backend_openxr_frame.cpp` (array swapchain, `imageArrayIndex`, one acquire/release a frame), `vr_backend.hpp`
+(`eyeImageLayers`), `vr_stereo.cpp` (`directImage` layered: layer framebuffers, a two-layer depth texture, the multiview
+framebuffer; the image acquired before the pass), `vr_stereo_single.cpp` (`setDirect`). Measured and decided in
+QUEST_OPTIMISATIONS.md "Single-pass stereo straight into a two-layer swapchain": wins in ad_magna/ad_tears (-0.7/-1.0 ms
+GPU, -1.4/-1.3 ms CPU), loses in the hub; the Adreno's left-eye silhouettes remain (narrowed to the pass's world/brush
+draws), so `vr_stereo_single` stays off. Tests: stereo_single_es_test 5/0, stereo_targets 12/0, selfchecks 5/0 (PC).
 ## kickmelee3: kick loose ends: the wall kick's dent check, the disarm test's two-weapon grunts, a 0-damage jump-kick hit (branch agent/kickmelee3, 2026-12-01)
 
 Follow-up to kickmelee and kickmelee2 (their Open lists). Game behaviour unchanged; tests and the kick's report.
@@ -14387,3 +14399,24 @@ Follow-up to kickmelee and kickmelee2 (their Open lists). Game behaviour unchang
   vr_box3d_internal.hpp, Quake/game/vr_armedgrunt_play.cpp (VR_AG_TugPull).
 - **agrunt batch** (run_baseline `--groups agrunt`): 229 PASS, 5 FAIL: 231 (its usual adpose reach rows), 82 / 202 / 237
   (pass rerun; known batch flakes), 239 (ragfire revolver on its back, 0 shots: drawn, fails ~3 in 4 without this change too).
+
+## A downed grunt's arm swings its gun onto you, within its shoulder's range (branch agent/agrunt239, 2026-12-01)
+
+- **239 ("ragfire, revolver, on its back, 0 shots"): the game, not the test.** Under `sv_random_seed 1` the overlap round's
+  back case failed every run, drawn and undrawn alike (the drawn pose is not the cause: same numbers both ways). The
+  gun goal (`vr_debug_ragdoll 2`'s `raggoal: gun`) sat BLOCKED at ~1 rad off for its whole 6 s; the QC's cone (37.5) let
+  through only the odd frame (median 44 deg). Two faults in agrunt3fix2's `detail::aimArmWay` (vr_ragactive.cpp):
+  - It turned the limb by the gun's turn onto the target (`between(gun, want) * limb`), but the arm's reach swings the
+    upper bone the least way from where it is (`reachTargets`), which carries the gun elsewhere: on its back the way
+    pointed into the floor (z -0.96) and, reached, would still have left the gun ~55 deg off. Now the way is solved so
+    that the least swing carries the gun (at the wrist's middle) onto the target (a few fixed-point steps).
+  - That way was often past the shoulder's range (ragaim2: cone limit 90, target pinned at 86-89, motor at its cap): the
+    arm stuck at the limit, 100 deg from its goal. Now each candidate way's swing is kept within the shoulder
+    (`withinJoint`, as driveJoints clamps it) and the way whose clamped swing brings the gun nearest the target wins
+    (the unranged solution, the target's way, the arm as it is, 48 ways all round, then a finer look about the best;
+    a little cost for the swing: of two as good, the nearer). The way returned is the one the arm can take.
+  The wrist's half cone (keep) and the goal / aimFrame callers are unchanged. Constants: `armWay*` beside it.
+- **Results (239, 6 cases, seeds 1-5 each, drawn and undrawn):** 10/10 runs 6/0; the back cases 2-4 shots, gun median
+  4-34 deg (was 38-50, 0-2 shots); the sides improved too (left 2-26 deg mostly; right side still 56-62 in some runs: the
+  gun arm under the body, no shots required there). 237 (every gun, every pose): 33/0, on the back revolver 4 / 2,
+  enforcer nail pistol 3 / 3, grunt nail pistol 2 / 1 shots. 246 2/0, 92 22/0.
