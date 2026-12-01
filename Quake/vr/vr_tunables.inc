@@ -2194,7 +2194,7 @@ QVR_TUNABLE(vr_flat_kick_disarm_exact, "1") // kickdisarm2: 1 the kick disarms o
 QVR_TUNABLE(vr_flat_kick_disarm_margin, "2") // kickdisarm2: units: the kicking foot (a ball of vr_flat_kick_foot_radius) disarms only this close to the weapon's own shape (vr_flat_kick_disarm_exact).
 QVR_TUNABLE(vr_flat_kick_disarm_torso, "8") // kickdisarm2: units: the kicking foot's centre meeting the weapon under this far sideways from the enemy's middle (and under vr_flat_kick_disarm_front in front of it) is on its torso: a gun held against its chest is pressed into it, a body hit.
 QVR_TUNABLE(vr_flat_kick_disarm_front, "22") // kickdisarm2: units: ... and under this far in front of its middle (a held gun's barrel sticking out farther is knocked away).
-QVR_TUNABLE(vr_flat_blow_prop_speed, "160") // Units a second: a kick or a flat shove meets a loose prop at this speed times the blow's push (the kick's x1.5).
+QVR_TUNABLE(vr_flat_blow_prop_speed, "267") // Units a second: a kick or a flat shove meets a loose prop at this speed times the blow's push (the kick's x1.5; 267: 160 before vr_flat_shove_push went 1 -> 0.6, the props' push kept).
 QVR_TUNABLE(vr_flat_blow_prop_mass, "40") // Kg behind a kick or a flat shove on a prop: a prop that much heavier takes that much less of the blow's speed (0: all of it).
 QVR_TUNABLE(vr_flat_blow_prop_least, "40") // Units a second: vr_flat_kick_hit_test's least speed for a kicked or shoved prop (a crate, a barrel).
 QVR_TUNABLE(vr_flat_blow_miss_stamina, "0.2") // A kick or a flat shove that meets nothing (no enemy, prop or wall) costs this share of its stamina.

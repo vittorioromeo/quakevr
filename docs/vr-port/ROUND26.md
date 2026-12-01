@@ -14762,3 +14762,25 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
 - Tests: con_view test 31/0, targeted baseline (settings_page, changelevel_signon, xr_runtime) green, smoke e1m1.
   vr_seat_test 68/2 ("seat 3 has none of flat play's / the hands' parts made"): the code is identical to origin/next,
   so not this branch's; ROUND26 last recorded 70/0.
+
+## Flat kick and shove throw 60% as hard (branch agent/kickpush3, 2026-12-01)
+
+His words 2026-12-01: kicked dogs fly 7-8 m; "I remember you added a cvar for this (that also includes the shove) ... tweak it
+so that pushes are 60% strong as what they are now."
+- The setting: `vr_flat_shove_push` (Advanced Settings > Movement > Locomotion > Shove Strength), 1 -> 0.6. A flat blow's
+  push is VR_Shove_HandsPush x vr_flat_shove_push, the kick's times `vr_flat_kick_push` (1.5, Debug > Tunables > Front Kick:
+  Game: Push) on top (VR_FlatShove, vr_melee_bash.cpp), so this one scales both. `vr_flat_kick_ragdoll_speed` (1.25) is
+  only the kick's extra speed on an active ragdoll's stagger; the headset's shoves (vr_shove_push_onehand/twohand) untouched.
+- Props kept: `vr_flat_blow_prop_speed` 160 -> 267 (it multiplies the same push): crate kicked/shoved 83.9/68.7 u/s,
+  barrel 95.8/71.4, as before.
+- Measured (vr_flat_kick_hit_test's new launch series, vrtesthall, a standing dog/grunt 44 units ahead, the game's
+  knockdown chance, seeded; farthest level travel over 3 s, game metres): at 1 -> 0.6: dog kicked 17.97 -> 7.96 m, dog
+  shoved 7.83 -> 4.00, grunt kicked 2.24 -> 2.47, grunt shoved 2.53 -> 3.13 (grunts topple from a stagger whose carry is
+  held at its limit: no real change; the dog is light and slides). The travel goes about by the push's square. With
+  vr_flat_kick_push 1 as well the dog kicked goes 3.55 m (not shipped: his ask was the 60%).
+- The exhausted grunt check (series 1) was "as far as rested": at 0.6 its stagger's carry is 69.4 against the rested one's
+  197.5 (held at the limit; 193 vs 197.5 at 1), so it is now "no farther than rested" (the bug it guarded was the whole
+  Quake slide out of stamina).
+- Test `vr_flat_kick_hit_test` 21/0 (4 new launch checks: under 9 m each, the farthest and a path every 0.25 s printed);
+  vr_flat_kick_test 14/0, flatmelee_test 12/0, tunables_test 13/0. Scene flatkick_launch (two dogs, a grunt).
+- His config (quakevr/ironwail.cfg, flat.cfg, *_my_settings.cfg) saves none of these, so the new default reaches him.

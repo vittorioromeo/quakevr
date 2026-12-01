@@ -1,0 +1,9 @@
+# flatkick_launch: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen: how far the front
+# kick and the shove throw a dog and a grunt (ROUND26.md "kickpush3"; vr_flat_kick_hit_test's launch series).
+title Flat-screen: how far kicks and shoves throw dogs and grunts
+map vrtesthall
+god
+spawn "Rottweiler" 200 -40
+spawn "Rottweiler" 200 40
+spawn "Grunt" 260 0
+hint Let the dogs come to you and kick them (middle mouse button), then shove them: a kicked dog should land a few metres away, not fly across the room; a shove throws it less far. Do the same to the grunt. Too strong or too weak: Advanced Settings > Movement > Locomotion > Shove Strength (vr_flat_shove_push, both the shove and the kick).

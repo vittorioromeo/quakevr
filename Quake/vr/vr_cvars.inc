@@ -4895,7 +4895,7 @@ QVR_CVAR(vr_flat_key_swap, "3 YBUTTON_ALT", CVAR_ARCHIVE)           // the key t
 QVR_CVAR(vr_flat_key_shove, "mouse5 YBUTTON", CVAR_ARCHIVE)   // the key that shoves (an open hand pushed out in front of you: the headset's one-hand shove, QC vr_melee_bash.qc VR_FlatShove), by its bind name; "" none
 QVR_CVAR(vr_flat_shove, "1", CVAR_ARCHIVE)            // flatscreen play: 1 the shove key shoves; 0 it does nothing
 QVR_CVAR(vr_flat_shove_cooldown, "0.8", CVAR_ARCHIVE) // seconds after a shove before the key shoves again (a press meanwhile does nothing)
-QVR_CVAR(vr_flat_shove_push, "1", CVAR_ARCHIVE)       // how hard it throws what it reaches back, times the headset's one-hand shove (vr_shove_push_onehand)
+QVR_CVAR(vr_flat_shove_push, "0.6", CVAR_ARCHIVE)     // how hard it throws what it reaches back, times the headset's one-hand shove (vr_shove_push_onehand); the front kick's push is this times vr_flat_kick_push too (0.6: his words 2026-12-01, kicked dogs flew 7-8 m; 1 before)
 QVR_CVAR(vr_flat_shove_damage, "1", CVAR_ARCHIVE)     // its damage, times the headset's one-hand shove's
 QVR_CVAR(vr_flat_shove_reach, "1.15", CVAR_ARCHIVE)   // how far ahead of the hand it reaches, times the headset shove's (VR_BASH_REACH; 1.15: his notes 2026-11-08, 15% more lenient)
 QVR_CVAR(vr_flat_shove_wind_time, "0.14", CVAR_ARCHIVE) // seconds the shove's windup takes: the hands drawn back, the palms turning to the target (0..1; until 2026-11-10 a share of vr_flat_shove_time 0.4)
