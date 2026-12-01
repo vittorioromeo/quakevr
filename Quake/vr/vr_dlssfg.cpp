@@ -229,6 +229,8 @@ Fg fg; // seat-shared: the one window's frame generation
         }
         else
         {
+            // (NGX's MultiFrameCountMax, the driver's: a later driver may allow more than the rows kept here)
+            fg.maxCount = za::clamp(fg.maxCount, 1, kMaxGenerated);
             Con_DPrintf("dlssfg: available, up to %d generated frames\n", fg.maxCount);
         }
     }
@@ -526,7 +528,8 @@ bool present(int interval)
     char why[192] = {};
     for (int i = 1; i <= count && ok; i++)
     {
-        e.index  = i;
+        e.index = i;
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): count < maxCount <= kMaxGenerated
         e.output = s.generated[i - 1].d3d;
         ok       = api->fgEvaluate(&e, why, sizeof(why)) == 0;
     }

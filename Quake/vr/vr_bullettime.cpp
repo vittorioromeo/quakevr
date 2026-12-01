@@ -811,6 +811,10 @@ void keyPress(const char* what)
 
 bool stickPress(int hand, bool now)
 {
+    if (hand < 0 || hand >= HAND_COUNT)
+    {
+        return false;
+    }
     if (!now)
     {
         const bool taken       = state.stickTaken[hand];

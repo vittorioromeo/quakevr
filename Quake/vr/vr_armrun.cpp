@@ -665,6 +665,7 @@ void testTick()
             q_snprintf(what,
                        sizeof(what),
                        "%s: at most %.1f u/s (%s %.1f; the last pump: %s)",
+                       // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): phase < testPhases (testStartPhase's)
                        testPhaseNames[t.phase],
                        static_cast<double>(t.most),
                        t.phase == 8 ? "the walk" : "the base",

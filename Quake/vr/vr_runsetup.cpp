@@ -1251,6 +1251,7 @@ const char* summaryOf(const int* values)
             const int             sm       = q_max(value(find("startmelee")), 0);
             if (sg != 0 || sm != 0)
             {
+                // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): sg >= 0 (value < 0 skipped), sm 0..3
                 appendPart(va("%s and %s start", guns[sg], melees[sm]));
             }
             continue;

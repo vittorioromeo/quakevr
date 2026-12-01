@@ -429,6 +429,7 @@ void carryWeight(const State& s, const Parts& p, const Context& c, const za::Arr
     }
     for (int b = p.count - 1; b > 0; b--)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): b < count <= maxBones
         const int parent = p.rig->bones[b].parent;
         if (cut(p, b) || parent < 0)
         {

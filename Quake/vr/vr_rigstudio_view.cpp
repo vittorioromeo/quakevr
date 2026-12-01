@@ -1627,6 +1627,10 @@ bool posePart(int part, rigpose::Rigid& out)
 
 bool mockDrag(int owner, int part, int axis, float amount)
 {
+    if ((axis < 0 || axis > 2) && (axis < 20 || axis > 22))
+    {
+        return false; // (no such handle: 0..2 an arrow, 20..22 a ring)
+    }
     if (owner == 1)
     {
         st.aim.selected = true;

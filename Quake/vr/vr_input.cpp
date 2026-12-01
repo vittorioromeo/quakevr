@@ -2156,6 +2156,7 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
     }
     if (f < noclipFlyLook)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): start is a vec3 (3 floats)
         VectorCopy(&t.start[0], p->v.origin);
         p->v.velocity[0] = p->v.velocity[1] = p->v.velocity[2] = 0.f;
         progs::ServerVm serverVm; // (the client's move: the client's VM, or none, is in)

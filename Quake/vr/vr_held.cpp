@@ -594,6 +594,7 @@ namespace qvr::held
 
 glm::mat3 axesFromAngles(const float* angles, bool brush)
 {
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): angles is a vec3 (3 floats)
     vec3_t a{brush ? angles[0] : -angles[0], angles[1], angles[2]}, f, r, u;
     AngleVectors(a, f, r, u);
     return glm::mat3{geom::vec(f), -geom::vec(r), geom::vec(u)};

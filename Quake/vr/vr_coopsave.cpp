@@ -500,6 +500,7 @@ extern "C" void VR_CoopNoteLeave(int slot)
     pr_global_struct->self = self;
     for (int j = 0; j < NUM_SPAWN_PARMS; j++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): parm1..parm16 are contiguous (Quake's parms)
         l.nowParms[j] = (&pr_global_struct->parm1)[j];
     }
     // A return is not a level change: no floors (B17). A level change carries at least 25 shells and half the health
@@ -559,6 +560,7 @@ extern "C" void VR_CoopRejoinSpawn(int slot)
     }
     for (int j = 0; j < NUM_SPAWN_PARMS; j++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): parm1..parm16 are contiguous (Quake's parms)
         (&pr_global_struct->parm1)[j] = l.nowParms[j];
     }
     float* ext = qvr::progs::clientExtParms(slot);
@@ -627,6 +629,7 @@ extern "C" void VR_CoopNoteBots(void)
         pr_global_struct->self = self;
         for (int j = 0; j < NUM_SPAWN_PARMS; j++)
         {
+            // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): parm1..parm16 are contiguous (Quake's parms)
             l.nowParms[j] = l.startParms[j] = (&pr_global_struct->parm1)[j];
         }
         float* ext = qvr::progs::clientExtParms(slot);
@@ -653,6 +656,7 @@ extern "C" int VR_CoopBotParms(int slot, const char* name)
     Leaver& l = leavers[k];
     for (int j = 0; j < NUM_SPAWN_PARMS; j++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): parm1..parm16 are contiguous (Quake's parms)
         (&pr_global_struct->parm1)[j] = l.nowParms[j];
     }
     float* ext = qvr::progs::clientExtParms(slot);

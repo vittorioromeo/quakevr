@@ -680,6 +680,7 @@ void keyListRows()
         const int at = keyValid() ? win.key + 1 : r.keyCount;
         for (int i = r.keyCount; i > at; i--)
         {
+            // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): at >= 0: i - 1 >= 0
             r.keys[i] = r.keys[i - 1];
         }
         r.keys[at] = keyValid() ? r.keys[win.key] : Key{};

@@ -826,7 +826,8 @@ void source_f()
     clearLive();
     setFrame(0.f);
     Con_Printf("rigstudio: source %s\n",
-               st.source == Source::Rest   ? "rest"
+               st.source == Source::Rest ? "rest"
+               // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): Anim: group set with it, in range
                : st.source == Source::Anim ? groups.g[st.group].name
                : curSeq()                  ? curSeq()->name.cStr()
                                            : "?");

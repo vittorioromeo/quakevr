@@ -1532,8 +1532,9 @@ void placeHotspots(const WeaponFrame& wf, const glm::mat4& hsFrame, float ssgOpe
     const glm::mat3 handTurn  = anglesBasis(held.rot);
     const glm::vec3 handPoint = held.pos - reverseShift(slot, wf.mirrored, flip, held.rot);
     const glm::vec3 tweak     = reverseTweak(slot, wf.mirrored, flip);
-    FlipHold&       fh        = flipHolds()[hand];
-    fh                        = FlipHold{};
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): hand is 0..1
+    FlipHold& fh = flipHolds()[hand];
+    fh           = FlipHold{};
     for (int i = 0; i < weapons::maxHotspots; i++)
     {
         const weapons::Hotspot h = model && slot >= 0 ? weapons::hotspot(slot, i) : weapons::Hotspot{};
