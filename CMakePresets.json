@@ -22,10 +22,39 @@
       "inherits": "linux-release",
       "binaryDir": "${sourceDir}/build-debug",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "release",
+      "displayName": "Windows x64, Release (clang-cl, Ninja)",
+      "description": "The game without MSBuild: Visual Studio's clang-cl, lld-link and Ninja (docs/vr-port/BUILD_SPEED.md, \"Building with CMake on Windows\"). As the Visual Studio projects' Release (no ThinLTO). Output: build/win-release/ironwail.exe, qvr_dlss.dll, qvr_doom.dll and the DLLs.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/win-${presetName}",
+      "toolchainFile": "${sourceDir}/Windows/cmake/clangcl-toolchain.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" },
+      "architecture": { "value": "x64", "strategy": "external" },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "vendor": { "microsoft.com/VisualStudioSettings/CMake/1.0": { "hostOS": [ "Windows" ], "intelliSenseMode": "windows-clang-x64" } }
+    },
+    {
+      "name": "debug",
+      "displayName": "Windows x64, Debug (clang-cl, Ninja)",
+      "description": "As release, unoptimised with the asserts on (the Visual Studio projects' Debug). Output: build/win-debug.",
+      "inherits": "release",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "release-lto",
+      "displayName": "Windows x64, ReleaseLTO (clang-cl, Ninja, ThinLTO)",
+      "description": "As release with ThinLTO (the Visual Studio projects' ReleaseLTO: releases and timings). Output: build/win-release-lto.",
+      "inherits": "release",
+      "cacheVariables": { "QVR_LTO": "ON" }
     }
   ],
   "buildPresets": [
     { "name": "linux-release", "configurePreset": "linux-release" },
-    { "name": "linux-debug", "configurePreset": "linux-debug" }
+    { "name": "linux-debug", "configurePreset": "linux-debug" },
+    { "name": "release", "configurePreset": "release" },
+    { "name": "debug", "configurePreset": "debug" },
+    { "name": "release-lto", "configurePreset": "release-lto" }
   ]
 }

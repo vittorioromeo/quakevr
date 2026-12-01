@@ -1,8 +1,48 @@
 cmake_minimum_required(VERSION 3.7)
 include(${CMAKE_CURRENT_SOURCE_DIR}/Misc/cmake/ExtractVersion.cmake)
+# QVR: Windows with clang-cl (CMakePresets.json: release, debug): the C runtime by CMAKE_MSVC_RUNTIME_LIBRARY, the debug
+# information format by CMAKE_MSVC_DEBUG_INFORMATION_FORMAT (set below), not by the default flags.
+foreach(qvr_policy CMP0091 CMP0141)
+	if (POLICY ${qvr_policy})
+		cmake_policy(SET ${qvr_policy} NEW)
+	endif()
+endforeach()
 project(ironwail VERSION ${IRONWAIL_VERSION})
 
 cmake_policy(SET CMP0072 NEW)   #OpenGL_GL_PREFERENCE to GLVND
+
+# QVR: the Windows build without MSBuild (CMake + Ninja + clang-cl, Windows/cmake/clangcl-toolchain.cmake; docs/vr-port/
+# BUILD_SPEED.md, "Building with CMake on Windows"): the Visual Studio projects' settings (ironwail.vcxproj, quakevr.props,
+# the libraries' .vcxproj): Release optimised for speed (/O2 /Ob3 /Gw, string pooling, no security checks; no ThinLTO,
+# QVR_LTO=ON for it), the DLL C runtime, debug information in the objects (/Z7) gathered into a .pdb by lld-link.
+if (WIN32 AND CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" AND CMAKE_C_COMPILER_ID STREQUAL "Clang")
+	set(QVR_WINCLANG ON)
+	set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+	set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT Embedded)
+	foreach(lang C CXX)
+		set(CMAKE_${lang}_FLAGS_RELEASE "/O2 /Oi /Gy /GF /GS- /Ob3 /Gw /DNDEBUG")
+		set(CMAKE_${lang}_FLAGS_DEBUG "/Od /Ob0 /RTC1")
+	endforeach()
+	foreach(kind EXE SHARED)
+		set(CMAKE_${kind}_LINKER_FLAGS_RELEASE "/DEBUG /OPT:REF /OPT:ICF")
+		set(CMAKE_${kind}_LINKER_FLAGS_DEBUG "/DEBUG")
+	endforeach()
+	# (QuakeVR.rc is Windows-1252: its copyright sign; rc.exe's default, llvm-rc's by /C)
+	set(CMAKE_RC_FLAGS "${CMAKE_RC_FLAGS} /C 1252")
+	# (quakevr.props, every file: SDL_cpuinfo.h's <mm3dnow.h> left out; VS2026's clang has _m_prefetch built in, so
+	# SDL_endian.h's own definition of it is skipped by its guard macro)
+	add_compile_definitions(SDL_DISABLE_MM3DNOW_H)
+	if (CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 20)
+		add_compile_definitions(__PRFCHWINTRIN_H)
+	endif()
+	option(QVR_LTO "Windows: ThinLTO (the Visual Studio projects' ReleaseLTO: releases and timings)" OFF)
+	if (QVR_LTO)
+		add_compile_options(-flto=thin)
+		add_link_options("/lldltocache:${CMAKE_BINARY_DIR}/lto.cache" "/lldltocachepolicy:cache_size_bytes=1g")
+	endif()
+else()
+	set(QVR_WINCLANG OFF)
+endif()
 
 if (WIN32)
 	list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/Windows/cmake-modules)
@@ -32,6 +72,11 @@ endif()
 
 if (WIN32)
 	find_package(BundledCODECS)
+	if (QVR_WINCLANG) # QVR: the codecs ironwail.vcxproj builds with (mpg123, not libmad; libxmp, not MikMod or ModPlug)
+		foreach(qvr_codec MAD MIKMOD MODPLUG)
+			set(PC_${qvr_codec}_FOUND FALSE)
+		endforeach()
+	endif()
 endif()
 
 file(GLOB IWAIL_SRC CONFIGURE_DEPENDS "Quake/*.c" "Quake/*.h")
@@ -106,6 +151,11 @@ target_compile_definitions(ironwail PRIVATE $<$<CONFIG:Debug>:DEBUG=1> $<$<NOT:$
 if (MSVC)
 	target_compile_definitions(ironwail PRIVATE _CRT_SECURE_NO_WARNINGS _WIN32)
 endif()
+if (QVR_WINCLANG) # QVR: ironwail.vcxproj's own (its warnings as errors, C17)
+	target_compile_definitions(ironwail PRIVATE _USE_WINSOCK2 _CRT_NONSTDC_NO_DEPRECATE _WINSOCK_DEPRECATED_NO_WARNINGS)
+	target_compile_options(ironwail PRIVATE /W3 /WX)
+	set_target_properties(ironwail PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON WIN32_EXECUTABLE ON)
+endif()
 
 if (ENABLE_USERDIRS)
 	target_compile_definitions(ironwail PRIVATE DO_USERDIRS=1)
@@ -158,7 +208,16 @@ if (PC_MIKMOD_FOUND OR PC_MODPLUG_FOUND OR PC_XMP_FOUND)
     target_compile_definitions(ironwail PRIVATE USE_CODEC_UMX)
 endif()
 
-if (WIN32)
+if (QVR_WINCLANG)
+	# QVR: the run-time DLLs next to the exe, as quakevr.props's QvrCopyRuntimeDlls (codecs, SDL2, curl, zlib, Steam
+	# Audio; OpenXR's loader: vr.cmake): only those that changed, when the exe is linked.
+	file(GLOB QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Windows/codecs/x64/*.dll" "${CMAKE_CURRENT_SOURCE_DIR}/Windows/SDL2/lib64/*.dll"
+		"${CMAKE_CURRENT_SOURCE_DIR}/Windows/curl/lib/x64/*.dll" "${CMAKE_CURRENT_SOURCE_DIR}/Windows/zlib/x64/*.dll"
+		"${CMAKE_CURRENT_SOURCE_DIR}/Quake/vr/external/steamaudio/lib/windows-x64/phonon.dll")
+	add_custom_command(TARGET ironwail POST_BUILD
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${QVR_RUNTIME_DLLS} $<TARGET_FILE_DIR:ironwail>
+		VERBATIM)
+elseif (WIN32)
 	#Copy DLL dependencies to output folder
 	add_custom_command(TARGET ironwail POST_BUILD
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:ironwail> $<TARGET_FILE_DIR:ironwail>
