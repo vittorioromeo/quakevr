@@ -15477,3 +15477,20 @@ His start-up log (12.7 s to vrstart, flat, DLSS chosen) traced with his saves co
 - pole elbows: stale limit, not a pose fault: the approved ropeclimb3c pose reads 1.6 cm out of the shoulders on average (one frame 1.9 inside the line); limit now average >= 1 cm and least > -3 (was 3 and > 0). Look untouched.
 - chain clinks: the grip sound pushed the next clink 0.15 s off, and a climbed chain is knocked by the very regrabs (every 0.16 s), so none ever played. The push is gone; a ridden chain counts its hands-taking-holds knock as its speed (vr_physsound_chain_speed 60 kept). Held still stays quiet.
 - thumbs 59 vs 60: a limit question: flatThumbLeast 60 -> 45 (chain reads 59, ropejump 1.5 rope 50). Modes green: rope 12/0, pole 11/0, chain 7/0, climb3, strung, strungpole, wall, ropejump, polejump. slantjump fails 6/1 (jumped off the pole: -200 away from the pole, needs 170), not touched here, unexplained.
+## Flat monkey bars: the arms in front of the head (branch agent/barshoulders, 2026-12-01)
+- His flat note 10: along a level rope/pole the arms went far past the head. Measured (`vr_rope_flat_test strung`, the posed
+  wrists along the view from the head): going forward both hands were 1-15 units behind the head (each hand over hand change
+  came as the body passed the leading hand, the drawn reach lagging 0.2 s), back 3-19 in front.
+- Now (flatMonkeyFrame, faced along it, both hands on): forward, the trailing hand's hold stays `vr_flat_rope_bar_lead_fwd`
+  (2) in front of the head: the body goes no nearer, and the change comes as the head gets that near (the body allowed a step
+  further behind the hands' middle so it isn't dragged on). Back, the hands stay `vr_flat_rope_bar_lead_back` (0: level at
+  most) in front: the front hand changes once its new hold is no further back than the head will be as the drawn hand lands
+  (half the body's way over the reach, flatBarLand). Faced across (the shuffle) unchanged. Debug > Tunables: "Bar Grip: Hands
+  Ahead Forward / Backward". `vr_climb_debug 1` logs `climb: flat bar:` (head and holds) each frame.
+- Result: forward the wrists 3.1..17.7 in front of the head, back 5.1..19.0; shoulders always ~3 behind the eyes (anatomy).
+  Stopping right after a backward change can leave the landing hand up to ~10 units behind the head (it was placed ahead of
+  the body's way); going forward from hanging still, the first change's hand reaches from behind for ~0.25 s.
+- Test: `vr_rope_flat_test strung|strungpole|strungcrouch|strung toolgun|strungpole toolgun` check every frame from each
+  stage's 18th (forward and back): the wrists at least the tunable less 2 in front and at most 24 (9/0 each; strungside 8/0).
+  mp_monkey_flat 9/0, tunables_test 13/0. `rope` 11/1: wrists off the axis 7.0 (8 frames past 7) at the climb's start: his
+  promoted vr_flat_rope_palm_turn -15 (with 45 it passes that check), not this branch.
