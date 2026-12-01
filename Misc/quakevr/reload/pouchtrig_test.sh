@@ -7,7 +7,8 @@
 #      Either) held while the trigger is, back in the pouch when let go of there; the grip takes (Grip, Either) or not
 #      (Trigger); away, or held on the way in: nothing;
 #   2. Trigger mode: the shotgun reloaded twice, shells taken by the trigger and loaded at its port; the nailgun's
-#      magazine dropped (B/Y), a fresh one taken by the trigger and seated, the gun firing again.
+#      magazine dropped (B/Y), a fresh one taken by the trigger and seated, the gun firing again; a grenade from the
+#      grenade pouch by the trigger, kept by the grip as the trigger lets go, its pin then pulled by the trigger.
 # Prints PASS/FAIL per check and `pouchtrig: N passed, M failed`; exits 1 on a failure.
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 export TB_NODRAW=${TB_NODRAW-1} # (batched frames not drawn: no check here reads the drawing; testbatch.sh)
@@ -66,6 +67,12 @@ fired=$(holds "$log" 4 | sed -E 's/.*weapon 6 clip ([0-9]+) .*/\1/')
 check $(holds "$log" 1 | grep -q "weapon 6 clip 0 mag 0" && echo "$log" | grep -q "a magazine of 24 taken from the pouch by hand 1: 76 left" && holds "$log" 2 | grep -q "holds a round of 24" && echo 1 || echo 0) "Trigger: the nailgun's magazine dropped, a fresh one (24) taken by the trigger"
 check $(echo "$log" | grep -q "a magazine of 24 seated (hand 0): the gun holds 24" && holds "$log" 3 | grep -q "clip 24 mag 1 holds nothing | main hand weapon 0 clip 0 holds nothing" && echo 1 || echo 0) "Trigger: seated at the well (24), the hand empty"
 check $([ -n "$fired" ] && [ "$fired" -lt 24 ] 2>/dev/null && echo 1 || echo 0) "Trigger: the reloaded nailgun fires (24 -> $fired)"
+# The grenade pouch (the grenade launcher in the off hand): a grenade taken by the trigger; the grip squeezed, the trigger
+# let go of: still held (the grip now); the trigger again pulls its pin.
+GPRE="map e1m1;wait60;developer 1;god;vr_reload_debug 1;vr_weapon_grip_mode 1;impulse 9;wait2;impulse 158;wait3;vr_test_weaponinst 7;impulse 120;wait3;give r 30;vr_mock_hand main 0.25 1.1 -0.3 0 0 0;vr_mock_hand off -0.15 1.0 -0.40 140 0 0;wait10"
+BACK="vr_mock_hand_to main grenadepouch;wait5;vr_mock_hand_to main grenadepouch;wait5"
+log=$(tb_run_sh -Script "vr_pouch_grab_button 1;$GPRE;$BACK;$TRIG;$GRIP;$UNTRIG;$AWAY;$TRIG;$UNTRIG;$LETGO;toggleconsole;quit" -Filter "^grenade: (hand|grenade)" 2>&1)
+check $(echo "$log" | grep -q "^grenade: hand grenade taken from the pouch" && echo "$log" | grep -q "hand grenade armed (the pin pulled)" && echo 1 || echo 0) "Trigger: a grenade from the grenade pouch by the trigger, kept by the grip, its pin pulled by the trigger"
 verdict
 exit $fail
 }

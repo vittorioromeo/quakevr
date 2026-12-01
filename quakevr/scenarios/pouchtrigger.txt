@@ -1,0 +1,13 @@
+# pouchtrigger: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The Pouch Grab Button set to
+# Trigger (vr_pouch_grab_button 1; ROUND26.md "pouchtrigger", GitHub #85 item 2): the shotgun in the off hand, the main
+# hand empty, immersive reloading, shells and rockets for the ammo and grenade pouches.
+title Pouch Grab Button on Trigger: an empty hand's trigger takes ammo from the pouches
+map vrtesthall
+god
+notarget
+cvar vr_reload_mode 3
+cvar vr_pouch_grab_button 1
+give "Shotgun" off
+cmd give s 50
+cmd give r 10
+hint Pouch Grab Button is on Trigger (Reloading page). Reach the ammo pouch with the empty hand and pull its trigger: a shell, held while the trigger is; load it at the shotgun's port, or let go at the pouch to put it back. The grip there takes nothing; the shotgun's own trigger still fires. Set it to Either and both work.
