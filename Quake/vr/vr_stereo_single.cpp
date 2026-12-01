@@ -684,6 +684,15 @@ extern "C" int VR_StereoSingleViewReady()
 extern "C" void VR_StereoSingleFrustum(mplane_t* frustum)
 {
     ZA_MEMCPY(frustum, stereosingle::state.frustum, sizeof(stereosingle::state.frustum));
+    if(static_cast<int>(vr_stereo_single_passes.value) & 8) // (debug: the pass's frustum culls nothing)
+    {
+        for(int i = 0; i < 4; i++)
+        {
+            frustum[i].normal[0] = frustum[i].normal[1] = frustum[i].normal[2] = 0.f;
+            frustum[i].dist = -1.f;
+            frustum[i].signbits = 0;
+        }
+    }
 }
 
 extern "C" void VR_StereoSingleEyeOrigin(int eye, float out[3])

@@ -755,6 +755,8 @@ void R_PreMergeBModelCalls (void)
 	for (k = 0; k < QVR_PREMERGE_FLUSHES; k++)
 	{
 		bmodel_premerge_t *p = &bmodel_premerge[bmodel_premerge_scene][k];
+		if (p->ready) // dispatched for this scene last frame and not drawn from (its flush gone: single-pass stereo's eyes
+			p->numitems = 0; // draw no world): not dispatched again until a flush plans it anew (questopt6f)
 		p->ready = false;
 		if (p->numitems <= 0 || p->serial != gl_bmodel_buildserial || gl_bindless_able || !VR_GLOnePass () ||
 			!gl_bmodel_indirect_buffer || !GL_WorldArraysMergeProgram ())
