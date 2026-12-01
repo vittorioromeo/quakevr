@@ -12,17 +12,18 @@ Base = `1eabd0df` ("Change version to 0.8.2", `git merge-base HEAD ironwail/mast
 subfolder there) at the base are the set, minus `thirdparty/`, `vr/`, `game/`. We deleted three (`Makefile.w32`,
 `build_cross_win32*.sh`) and renamed none.
 
-## Totals (2026-12-01, origin/next `8c594f4d`)
+## Totals (2026-12-01, after iwmove9: B8 still pending)
 
 | | |
 |---|---:|
 | Ironwail files touched | 151 of 179 (3 of them deleted) |
-| Lines added / removed | +28277 / -7107 |
-| Hunks | 4235 |
-| Hunks carrying a `QVR` marker | 2475 (58%); 70% of the changed lines |
-| Unmarked hunks | 1757 (123 are `#include`-only) |
-| Blocks of 4+ lines with a one-line marker only | 1013 |
-| Class a hook / b block / c logic / d tidy | 1617 / 1132 / 285 / 1201 |
+| Lines added / removed | +21098 / -7272 |
+| Hunks | 4110 |
+| Hunks carrying a `QVR` marker | 3986 (97%); 98% of the changed lines |
+| Unmarked hunks | 124 (33 are `#include`-only), all in B8's files |
+| Blocks of 4+ lines with a one-line marker only | 101 (B8 only) |
+| Class a hook / b block / c logic / d tidy | 2420 / 1151 / 464 / 75 |
+(The audit's first numbers were +28277/-7107, 58% marked, 1201 class d.)
 
 Why it grew from `IRONWAIL_DIFF.md`'s 73 files: (1) the includes rounds (`includes-6`..`includes14`, 2026-11-30/12-01)
 replaced `#include "quakedef.h"` in 54 files by explicit lists, with `quakedef.h` (-370) and `q_stdinc.h` (-235) split
@@ -103,15 +104,19 @@ brief per batch, in this order (biggest win first; B1-B3 carry the most unmarked
 
 | Batch | Files (n) | +/- | Marked now | b / c+d hunks |
 |---|---|---|---:|---:|
-| B1 menu | menu.c, menu.h (2) | +2066/-1438 | 46% | 77 / 180 |
-| B2 console/input/view | console, keys, in_sdl, input.h, sbar, view, cl_input, chase (12) | +3353/-927 | 35% | 103 / 371 |
-| B6 core + includes | zone, common, cmd, cvar, quakedef.h, q_stdinc.h, sys, mathlib, wad, json... (24) | +2176/-1566 | 43% | 88 / 213 |
-| B7 server/QuakeC | world, sv_*, pr_*, progs.h (13) | +3111/-1018 | 61% | 134 / 194 |
-| B3 net/client | net_*, host_cmd, cl_*, client.h, protocol.h (23) | +3770/-524 | 64% | 150 / 155 |
-| B5 GL glue | gl_shaders, glquake.h, gl_rmain/rmisc/screen/draw/vidsdl/texmgr, image (15) | +5445/-447 | 76% | 253 / 145 |
-| B4 model/world drawing | r_alias, r_world, r_brush, r_sprite, r_part, gl_mesh, gl_model, gl_rlight... (14) | +5186/-390 | 69% | 184 / 101 |
-| B8 host + audio | host.c, snd_*, bgmusic (27) | +2771/-347 | 66% | 116 / 96 |
-| B9 platform/build/rest | main_sdl, sys_sdl_*, pl_*, steam, Makefile*, build scripts, tiny headers (21) | +399/-450 | 50% | 27 / 31 |
+| B1 menu | menu.c, menu.h (2) | +1204/-1499 | 100% | 66 / 37 |
+| B2 console/input/view | console, keys, in_sdl, input.h, sbar, view, cl_input, chase (12) | +2275/-929 | 100% | 114 / 72 |
+| B6 core + includes | zone, common, cmd, cvar, quakedef.h, q_stdinc.h, sys, mathlib, wad, json... (24) | +1531/-1642 | 100% | 87 / 110 |
+| B7 server/QuakeC | world, sv_*, pr_*, progs.h (13) | +2727/-1034 | 100% | 148 / 101 |
+| B3 net/client | net_*, host_cmd, cl_*, client.h, protocol.h (23) | +2630/-534 | 100% | 151 / 94 |
+| B5 GL glue | gl_shaders, glquake.h, gl_rmain/rmisc/screen/draw/vidsdl/texmgr, image (15) | +4091/-450 | 100% | 250 / 9 |
+| B4 model/world drawing | r_alias, r_world, r_brush, r_sprite, r_part, gl_mesh, gl_model, gl_rlight... (14) | +3375/-388 | 100% | 180 / 15 |
+| B8 host + audio | host.c, snd_*, bgmusic (27) | +2771/-347 | 66% (iwmove8 pending) | 116 / 96 |
+| B9 platform/build/rest | main_sdl, sys_sdl_*, pl_*, steam, Makefile*, build scripts, tiny headers (21) | +494/-449 | 100% | 39 / 5 |
+
+(Status after iwmove9, 2026-12-01: B1-B7 and B9 are done. B9 had 50% marked: its include rewrites got `QVR BEGIN/END:
+includes` pairs and the one-line hooks `// QVR: ...`; `Makefile.w64`'s cosmetic win32 -> win64 comment edit was reverted.
+`iw_diff.py` now counts a deleted file's removal as marked: there is nothing to mark in it.)
 
 (The table is in the order of the work, not the B-numbers; B4 and B5 are hot-path files: render paths stay inline per
 `IRONWAIL_DIFF.md` "What stays inline", only whole definitions move to `vr/iw/`.)
@@ -130,7 +135,7 @@ Acceptance per batch: its files 100% marked in `iw_diff.py`, `--check --strict` 
 the `tests_for.py` list green. Time: B1, B2, B6, B7 about 2-3 h each (split B1/B2 in two if a worker hits 3 h: `menu.c`
 alone is +2010/-1432), the others 1-2 h; B8 and B9 are mostly marking.
 
-Last, after B9: `Tools/qvr_checks` gets `iw_markers` (runs `iw_diff.py --check --strict`; it needs
+Last, after B9 (done: `iw_markers` is in `qvr_checks`, fatal since B8 (iwmove8, 2026-12-01): every batch 100% marked; remaining text kept as the plan): `Tools/qvr_checks` gets `iw_markers` (runs `iw_diff.py --check --strict`; it needs
     `ironwail`'s base commit in the clone: use the committed base sha `1eabd0df2`, available since the repo history
     contains it), and `IRONWAIL_DIFF.md`'s totals are regenerated from this tool.
 

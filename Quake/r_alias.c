@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 //r_alias.c -- alias model rendering
 
+// QVR BEGIN: includes (includes rounds: quakedef.h split)
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdlib.h>
 #include <string.h>
@@ -48,6 +49,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_proto.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 extern cvar_t gl_overbright_models, gl_fullbrights, r_lerpmodels, r_lerpmove; //johnfitz
 extern cvar_t scr_fov, cl_gun_fovscale, cl_gun_x, cl_gun_y, cl_gun_z;
@@ -65,6 +67,7 @@ typedef enum { ALIAS_STANDARD, ALIAS_SHOWTRIS, ALIAS_SHOWSKEL, ALIAS_DEPTH, ALIA
 extern vec3_t	lightcolor; //johnfitz -- replaces "float shadelight" for lit support
 
 static float	entalpha; //johnfitz
+// QVR BEGIN: the depth, outline and clip passes' state (aliasdepth, aliasxray, aliasclipon)
 static qboolean	aliasdepth; // QVR: drawing the shadow maps' casters (R_DrawAliasModelsDepth)
 static qboolean	aliasxray; // QVR: drawing models' outlines through walls (R_DrawAliasModels_Xray)
 // QVR (questopt5-8): GL_CLIP_DISTANCE1 (the teleporter's half, the shadow clip) on; left on between R_DrawAliasModels'
@@ -87,6 +90,7 @@ static const unsigned char	*aliasfaces;
 #ifndef GL_DEPTH_CLAMP
 #define GL_DEPTH_CLAMP 0x864F
 #endif
+// QVR END
 
 //johnfitz -- struct for passing lerp information to drawing functions
 typedef struct {
@@ -122,21 +126,24 @@ struct ibuf_s {
 		float	dlightsflat; // QVR (C5h): the shader's BatchDlightsFlat: 1 the batch's dynamic lights added flat on the CPU (your body, vr_gl_alias_body 2)
 		vec4_t	fog;
 		float	dither;
+		// QVR BEGIN: the shader's flat FOV numbers; the mesh pools' base vertex and bases (questopt5-12)
 		float	flatfov[3]; // QVR: the shader's FlatFovScale, FlatFovNear, FlatFovFar (VR_FlatModelFovNumbers)
 		int		basevertex; // QVR (questopt5-12): the shader's BatchBaseVertex (the draws' base vertex: gl_mesh.c's pools)
 		unsigned	posebase, fracbase; // QVR (questopt5-12): BatchPoseBase, BatchFracBase (the whole pool bound)
 		int		_basepad;
+		// QVR END
 	} global;
 	aliasinstance_t inst[MAX_ALIAS_INSTANCES];
 } ibuf;
 
-// QVR: a render step: a Tracy zone (vr_tracy_render_detail) and, under vr_profile_detail 3, a profile scope (questopt5-7)
+// QVR BEGIN: a render step: a Tracy zone (vr_tracy_render_detail) and, under vr_profile_detail 3, a profile scope (questopt5-7)
 #define R_ALIAS_STEP(name, call) do { if (vr_profile_render) { VR_ProfileBegin (name); VR_TRACY_DETAIL (vr_tracy_render_zones, name, call); VR_ProfileEnd (); } else VR_TRACY_DETAIL (vr_tracy_render_zones, name, call); } while (0)
 // QVR (questopt5-8, vr_profile_detail 4): R_FlushAliasInstances' next step timed apart (set-up, uploads and binds, draws)
 #define R_FLUSH_STEP(name) do { if (vr_profile_render == 2) { VR_ProfileEnd (); VR_ProfileBegin (name); } } while (0)
 // QVR (questopt5-9, vr_profile_detail 4): a part of a step (the cull's, the light point's) timed apart
 #define R_ALIAS_SUB(name, call) do { if (vr_profile_render == 2) { VR_ProfileBegin (name); call; VR_ProfileEnd (); } else { call; } } while (0)
 #include "vr/iw/r_alias_caches.c" // QVR: the alias models' depth, eye and frame caches, frame lerp finish and pose history (moved out as it was)
+// QVR END
 /*
 =================
 R_SetupAliasFrame -- johnfitz -- rewritten to support lerping
@@ -215,6 +222,7 @@ void R_SetupAliasFrame (entity_t *e, aliashdr_t *paliashdr, lerpdata_t *lerpdata
 		lerpdata->pose1 = posenum;
 		lerpdata->pose2 = posenum;
 	}
+	// QVR BEGIN: the VR pose overrides; VR_AliasLerpNow; the moves' lerp (R_MoveLerpBlend, R_MoveLerpStart)
 	VR_AnimSmoothPinned (e, paliashdr, &lerpdata->pose1, &lerpdata->pose2, &lerpdata->blend); // QVR: vr_anim_smooth_pin
 	VR_AliasPoseOverride (e, paliashdr, &lerpdata->pose1, &lerpdata->pose2, &lerpdata->blend); // QVR: the AD crossbow's string (vr_adcrossbow.cpp)
 	VR_NailSlidePose (e, paliashdr, &lerpdata->pose1, &lerpdata->pose2, &lerpdata->blend); // QVR: the nail pistol's slide (vr_nailslide.cpp)
@@ -275,6 +283,7 @@ void R_MoveLerpStart (const entity_t *e, vec3_t origin, vec3_t angles)
 		origin[i] = e->previousorigin[i] + (e->currentorigin[i] - e->previousorigin[i]) * blend;
 		angles[i] = e->previousangles[i] + d * blend;
 	}
+	// QVR END
 }
 
 /*
@@ -301,18 +310,22 @@ void R_SetupEntityTransform (entity_t *e, lerpdata_t *lerpdata)
 	}
 	else if (!VectorCompare (e->origin, e->currentorigin) || !VectorCompare (e->angles, e->currentangles)) // origin/angles changed, start new lerp
 	{
+		// QVR BEGIN: the drawn moves' log; from where it is drawn (R_MoveLerpStart)
 		if (VR_DebugDrawnOn ()) // QVR: the drawn moves' log: what started this lerp
 			VR_DebugDrawnRestart (e, !VectorCompare (e->origin, e->currentorigin));
 		vec3_t startorigin, startangles; // QVR: from where it is drawn (R_MoveLerpStart)
 		R_MoveLerpStart (e, startorigin, startangles);
+		// QVR END
 		e->movelerpstart = cl.time;
+		// QVR BEGIN: moved every server frame (in the air): over the time to the next message
 		if (e->lerpflags & LERP_MOVEFRAME) // QVR: moved every server frame (in the air): over the time to the next message
 			e->movelerpfinish = cl.time + CLAMP (0.001, cl.mtime[0] - cl.mtime[1], 0.1);
 		else
 			e->movelerpfinish = (e->lerpflags & LERP_FINISH) ? e->lerpfinish : 0.f; // QVR: this move's (R_MoveLerpBlend)
 		VectorCopy (startorigin, e->previousorigin);
+		// QVR END
 		VectorCopy (e->origin,  e->currentorigin);
-		VectorCopy (startangles, e->previousangles);
+		VectorCopy (startangles, e->previousangles); // QVR: was e->currentangles: from where it is drawn (R_MoveLerpStart)
 		VectorCopy (e->angles,  e->currentangles);
 	}
 
@@ -348,10 +361,12 @@ void R_SetupEntityTransform (entity_t *e, lerpdata_t *lerpdata)
 	if (chase_active.value && e == &cl_entities[cl.viewentity])
 		lerpdata->angles[PITCH] *= 0.3f;
 
+	// QVR BEGIN: a stepping monster's drawn place jumping between frames, logged; riders on lifts
 	if (VR_DebugDrawnOn ()) // QVR: a stepping monster's drawn place jumping between frames, logged
 		VR_DebugDrawnMove (e, lerpdata->origin);
 	if (VR_DebugLiftOn ()) // QVR: riders sinking into a moving lift, measured (vr_debug_lift)
 		VR_DebugLiftDrawn (e, lerpdata->origin);
+	// QVR END
 }
 
 /*
@@ -362,9 +377,11 @@ R_SetupAliasLighting -- johnfitz -- broken out from R_DrawAliasModel and rewritt
 // QVR: R_SetupAliasLighting in two: the light at its origin (the same for both eyes: R_AliasEyeSlot), then the rest
 static void R_AliasLightPoint (entity_t *e)
 {
+	// QVR: was dist, add, i: R_AliasLightFinish's now (R_SetupAliasLighting in two)
 	// if the initial trace is completely black, try again from above
 	// this helps with models whose origin is slightly below ground level
 	// (e.g. some of the candles in the DOTM start map)
+	// QVR BEGIN: the baked light from every side (vr_model_light_grid), not the floor's
 	vec3_t		lightorg;
 	int			grid;
 	R_ALIAS_SUB ("light grid", grid = VR_ModelLightGrid (e, lightcolor)); // QVR: the baked light from every side (vr_model_light_grid), not the floor's
@@ -381,8 +398,10 @@ static void R_AliasLightFinish (entity_t *e)
 	float		add;
 	int			i;
 	qboolean	parity = VR_ModelLightParity (); // QVR: on a par with the world: the shader shades 0.6 .. 1.4 by the normal
+	// QVR END
 
 	//add dlights
+	// QVR BEGIN: C5f: your body's form's lights added flat; or the shader's per pixel
 	vec3_t		flatdyn = {0.f, 0.f, 0.f}; // QVR (C5f)
 
 	for (i=0; i<r_framedata.numlights && aliaslightflat; i++) // QVR (C5f): your body's form under vr_gl_alias_body 2: each light as its per-pixel form gives a point at its origin facing it (VR_DlightFlatLit), after the light's curve and scale
@@ -390,6 +409,7 @@ static void R_AliasLightFinish (entity_t *e)
 			VectorMA (flatdyn, VR_DlightFlatLit (&r_lightbuffer.lights[i], e->origin, gl_overbright_models.value != 0.f), r_lightbuffer.lights[i].color, flatdyn);
 
 	for (i=0; i<r_framedata.numlights && !VR_ModelDlightsPerPixel (); i++) // QVR: or the shader does, per pixel
+	// QVR END
 	{
 		gpulight_t *l = &r_lightbuffer.lights[i];
 		if (l->shadow[3] != 0.f) // QVR: a map light's shadow entry, not a light
@@ -447,6 +467,7 @@ static void R_AliasLightFinish (entity_t *e)
 		VectorScale (lightcolor, gl_overbright_models.value ? 1.0f / 256.0f : 1.0f / 128.0f, lightcolor);
 	else
 	VectorScale (lightcolor, 1.0f / 200.0f, lightcolor);
+	// QVR BEGIN: the light's VR modifiers (C5f); R_AliasLightFinishBody; R_AliasShaderMode
 	VR_AliasLightModifier (e, lightcolor); // QVR
 	VectorMA (lightcolor, gl_overbright_models.value ? 0.5f : 1.f, flatdyn, lightcolor); // QVR (C5f): (the vertex shader doubles overbright models' light)
 }
@@ -507,6 +528,7 @@ int R_AliasShaderMode (void)
 	default:
 		return r_softemu_mdl_warp.value > 0.f ? ALIASSHADER_NOPERSP : ALIASSHADER_STANDARD;
 	}
+	// QVR END
 }
 
 /*
@@ -514,70 +536,12 @@ int R_AliasShaderMode (void)
 R_FlushAliasInstances
 =================
 */
-// QVR (questopt5-12): the alias mesh pools' draws (gl_mesh.c, r_alias_pool): the batch's base vertex (0: drawn by the
-// attributes at its offsets, as before), and the attributes last set at a pool's start (its buffer, IQM's or the others'
-// format, gl_attribserial after), kept while nothing else sets any. r_perf_off 1048576: every batch by its offsets (A/B).
-static GLint aliasbasevertex; // seat-shared: the batch being drawn
-// QVR (questopt5-13, r_perf_off 4194304: a measure, the pictures wrong): the view (r_framecount) whose first batch bound
-// its textures; the later batches of that view bind none (what the binds cost the batches, the most texture arrays
-// could take off)
-static int aliastexmeasureview = -1; // seat-shared
-static struct
-{
-	GLuint		buffer;
-	int			iqm;
-	unsigned	serial;
-} aliaspoolattribs; // seat-shared: the GL context's attributes
-
-static void R_AliasDrawSurf (const aliashdr_t *hdr, int count)
-{
-	if (aliasbasevertex)
-		GL_DrawElementsInstancedBaseVertexFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, count, aliasbasevertex);
-	else
-		GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, count);
-}
-
-// the batch's base vertex (aliasbasevertex; its first vertex's offset: 0 when drawn by its own offsets)
-static intptr_t R_AliasMeshBase (const qmodel_t *model, const aliashdr_t *mainhdr, int poseverttype)
-{
-	const qboolean iqm = poseverttype == PV_IQM;
-	const intptr_t first = iqm ? mainhdr->vbovertofs : mainhdr->vbostofs;
-	const intptr_t stride = iqm ? (intptr_t) sizeof (iqmvert_t) : (intptr_t) sizeof (meshst_t);
-	const intptr_t base = model->meshpool && GL_DrawElementsInstancedBaseVertexFunc && !((int) r_perf_off.value & 1048576) &&
-		first % stride == 0 ? first : 0;
-
-	aliasbasevertex = (GLint) (base / stride);
-	return base;
-}
-
-// the model's vertex attributes: at the pool's start (drawn by base vertex: base its first vertex's offset), set only
-// when they are not already, or at its own offsets (base 0)
-static void R_AliasMeshAttribs (const qmodel_t *model, const aliashdr_t *mainhdr, int poseverttype, intptr_t base)
-{
-	const qboolean iqm = poseverttype == PV_IQM;
-	const intptr_t first = iqm ? mainhdr->vbovertofs : mainhdr->vbostofs;
-
-	if (base &&aliaspoolattribs.buffer == model->meshvbo && aliaspoolattribs.iqm == iqm && aliaspoolattribs.serial == gl_attribserial)
-		return;
-	GL_BindBuffer (GL_ARRAY_BUFFER, model->meshvbo);
-	if (iqm)
-	{
-		GL_VertexAttribPointerFunc (0, 3, GL_FLOAT, GL_FALSE, sizeof (iqmvert_t), (void*)(first - base + offsetof (iqmvert_t, xyz)));
-		GL_VertexAttribPointerFunc (1, 4, GL_BYTE, GL_TRUE, sizeof (iqmvert_t), (void*)(first - base + offsetof (iqmvert_t, norm)));
-		GL_VertexAttribPointerFunc (2, 2, GL_FLOAT, GL_FALSE, sizeof (iqmvert_t), (void*)(first - base + offsetof (iqmvert_t, st)));
-		GL_VertexAttribPointerFunc (3, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof (iqmvert_t), (void*)(first - base + offsetof (iqmvert_t, weight)));
-		GL_VertexAttribIPointerFunc (4, 4, GL_UNSIGNED_BYTE, sizeof (iqmvert_t), (void*)(first - base + offsetof (iqmvert_t, idx)));
-	}
-	else // PV_QUAKE1 || PV_MD3
-		GL_VertexAttribPointerFunc (0, 2, GL_FLOAT, GL_FALSE, sizeof (meshst_t), (void*)(first - base));
-	aliaspoolattribs.buffer = base ? model->meshvbo : 0;
-	aliaspoolattribs.iqm = iqm;
-	aliaspoolattribs.serial = gl_attribserial;
-}
+#include "vr/iw/r_alias_meshpool.c" // QVR: questopt5-12: the alias mesh pools' draws (base vertex, attributes; R_AliasDrawSurf, R_AliasMeshBase, R_AliasMeshAttribs) (moved out as it was)
 
 static void R_FlushAliasInstancesNow (qboolean showtris);
 void R_FlushAliasInstances (qboolean showtris)
 {
+	// QVR BEGIN: the flush timed (vr_profile_detail 3), Tracy
 	if (vr_profile_render) // QVR: (vr_profile_detail 3)
 	{
 		VR_ProfileBegin ("alias flush");
@@ -590,14 +554,17 @@ void R_FlushAliasInstances (qboolean showtris)
 static void R_FlushAliasInstancesNow (qboolean showtris)
 {
 	VR_TRACY_SCOPE ("alias flush"); // QVR: the batch's upload and draw (profiling builds)
+	// QVR END
 	qmodel_t* model;
 	aliashdr_t* mainhdr, *hdr;
 	qboolean	alphatest, translucent, oit;
+	// QVR BEGIN: layered shadow casters; depth-only casters; the instances drawn
 	qboolean	a2c; // QVR
 	qboolean	layered; // QVR: into all their faces at once (aliasfaces)
 	qboolean	depthonly, notex; // QVR: a caster without a fragment shader; and so no textures bound for it
 	int			drawcount; // QVR: instances drawn (layered: an instance once per face)
 	int			i, f; // QVR
+	// QVR END
 	int			totalverts;
 	int			poseverttype;
 	int			skinnum, anim, mode;
@@ -608,6 +575,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	GLuint		buffers[2];
 	GLintptr	offsets[2];
 	GLsizeiptr	sizes[2];
+	// QVR BEGIN: the normal map; the gloves' paint; the IK bones; the mesh pools
 	gltexture_t* textures[4];	// QVR: and the normal map
 	gltexture_t* glovepaint[3];	// QVR: a glove's painted leather (vr_glove_paint), painted nails' mask (vr_nails)
 	const float	*vrbones;	// QVR: bone matrices of an IK-posed body
@@ -623,6 +591,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	intptr_t	meshbase;	// QVR (questopt5-12): its first vertex's offset in its pool when drawn by base vertex (0: not)
 	GLsizeiptr	poolbind;	// QVR (questopt5-12): its poses read through its whole pool bound, the pool's size (0: its own range)
 	qboolean	texmeasure;	// QVR (questopt5-13, r_perf_off 4194304): no texture bound (aliastexmeasureview)
+	// QVR END
 
 	if (!ibuf.count)
 		return;
@@ -632,7 +601,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	model = ibuf.ent->model;
 	mainhdr = (aliashdr_t*)Mod_Extradata (model);
 
-	// QVR: layered shadow casters: a draw per instance and face it reaches (the faces in aliasinstfaces)
+	// QVR BEGIN: layered shadow casters: a draw per instance and face it reaches (the faces in aliasinstfaces)
 	layered = aliasdepth && aliasfaces && glprogs.alias_depth_layered[mainhdr->poseverttype];
 	drawcount = ibuf.count;
 	if (layered)
@@ -648,8 +617,10 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			return;
 		}
 	}
+	// QVR END
 	anim = (int)(cl.time * 10) & 3;
 
+	// QVR BEGIN: questperf2's bisect of the opaque pass's batches (vr_debug_alias_first/_count/_probe_at, vr_debug_alias_lrz)
 	dbglrz = 0; // QVR: questperf2's bisect of the opaque pass's batches (vr_debug_alias_first/_count/_probe_at, vr_debug_alias_lrz)
 	probeafter = 0;
 	if (r_alias_opaque_pass && !aliasdepth && !aliasxray && !showtris && ENTALPHA_OPAQUE (ibuf.ent->alpha))
@@ -670,6 +641,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		}
 		dbglrz |= i;
 	}
+	// QVR END
 
 	GL_BeginGroup (model->name);
 	if (vr_profile_render == 2) // QVR (questopt5-8, vr_profile_detail 4): the batch's steps (R_FLUSH_STEP)
@@ -679,6 +651,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	alphatest = model->flags & MF_HOLEY ? 1 : 0;
 	translucent = !aliasxray && !ENTALPHA_OPAQUE (ibuf.ent->alpha); // QVR: (an outline through walls is its own blend)
 	oit = translucent && R_GetEffectiveAlphaMode () == ALPHAMODE_OIT;
+	// QVR BEGIN: the OIT targets cleared at their first draw; the shader's mode; the depth-only and opaque forms
 	if (oit) // QVR: the OIT targets cleared at their first draw
 		R_PrepareOITDraw (1);
 	mode = R_AliasShaderMode ();
@@ -699,7 +672,9 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	formid = 1;
 	if (!translucent && !alphatest && !aliasdepth && !aliasxray && !showtris && GL_AliasFormAvailable (ALIASFORM_OPAQUE) && VR_AliasOpaqueForm (ibuf.ent)
 		&& !((int) r_perf_off.value & 128)) // QVR (questopt5-8, r_perf_off 128: the forms off, every batch the full program: the programs' switches' CPU cost)
+	// QVR END
 	{
+		// QVR BEGIN: no discard: hidden pixels rejected before shading on a tiler (vr_gl_alias_opaque); the forms' variants
 		// qtune: the forms' variant: no fullbright read when none of the batch's skins has fullbrights (each pixel read
 		// the 1x1 black texture: -1.05 ms of the Quest 3's posed head, C5h), no lights' loop when they are all added flat
 		int variant = dlightsflat ? ALIASVAR_FLAT : 0;
@@ -774,6 +749,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		glEnable (GL_CLIP_DISTANCE1); // QVR: each instance keeps its half of the teleporter
 	aliasclipon = true;
 	VR_AliasShadowClip (); // QVR: clipped virtual-light shadow, or a disabled plane
+		// QVR END
 	}
 	else
 		R_AliasClipOff (); // QVR
@@ -782,6 +758,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		state = GLS_CULL_BACK | GLS_ATTRIBS (5);
 	else
 		state = GLS_CULL_BACK | GLS_ATTRIBS (1);
+	// QVR BEGIN: mirroring flips the winding; two-sided leather; qlrz2's trace
 	if (VR_AliasMirrored (ibuf.ent)) // QVR: mirroring flips the winding
 		state = (state & ~GLS_MASK_CULL) | GLS_CULL_FRONT;
 	if (VR_AliasTwoSided (ibuf.ent)) // QVR: the joints' leather, a sheet: its lap where the plates' rows cross seen from behind
@@ -793,6 +770,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	if (vr_glpass_trace) // QVR (qlrz2)
 		lrzflags |= ((aliasnear & 1) ? VR_LRZ_CLAMP : 0) | ((state & GLS_MASK_CULL) == GLS_CULL_NONE ? VR_LRZ_TWOSIDED : 0)
 			| (!depthonly && (formid == 1 || alphatest) ? VR_LRZ_DISCARD : 0);
+	// QVR END
 
 	opaque_state = (state | GLS_BLEND_OPAQUE) & ~(GLS_BLEND_ALPHA_OIT | GLS_NO_ZWRITE);
 	transparent_state = (state | GLS_BLEND_ALPHA) & ~(GLS_BLEND_OPAQUE | GLS_CULL_BACK);
@@ -814,6 +792,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	if (aliasxray) // QVR: an outline through walls fades into black fog, not into the fog's colour (it is added on)
 		ibuf.global.fog[0] = ibuf.global.fog[1] = ibuf.global.fog[2] = 0.f;
 	ibuf.global.dither = r_framedata.screendither;
+	// QVR BEGIN: C5h: flat lights; the mesh pools' base vertex and bound pool; the IK bones
 	ibuf.global.dlightsflat = dlightsflat ? 1.f : 0.f; // QVR (C5h)
 	meshbase = R_AliasMeshBase (model, mainhdr, poseverttype); // QVR (questopt5-12): drawn by base vertex in its pool
 	ibuf.global.basevertex = aliasbasevertex;
@@ -849,12 +828,15 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		vrbones = (const float *) aliasbatchbones;
 		numvrbones *= ibuf.count;
 	}
+	// QVR END
 	ibuf_size = sizeof (ibuf.global) + sizeof (ibuf.inst[0]) * ibuf.count;
 	GL_Upload (GL_SHADER_STORAGE_BUFFER, &ibuf.global, ibuf_size, &buf, &ofs);
+	// QVR BEGIN: profile (a model drawn into a view: layered, once per face)
 	vr_profcounts.aliasdrawn += drawcount; // QVR: profile (a model drawn into a view: layered, once per face)
 
 	if (numvrbones) // QVR
 		GL_Upload (GL_SHADER_STORAGE_BUFFER, vrbones, sizeof (bonepose_t) * numvrbones, &vrbonebuf, &vrboneofs);
+	// QVR END
 
 	for (hdr = mainhdr, totalverts = 0; hdr; hdr = Mod_NextSurface (hdr))
 		totalverts += hdr->numverts_vbo;
@@ -865,11 +847,13 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	switch (poseverttype)
 	{
 	case PV_IQM:
+		// QVR BEGIN: the entity's own bone matrices instead of the model's poses
 		if (numvrbones) // QVR: the entity's own bone matrices instead of the model's poses
 		{
 			buffers[1] = vrbonebuf; offsets[1] = (GLintptr)vrboneofs; sizes[1] = sizeof (bonepose_t) * numvrbones; // QVR
 			break; // QVR
 		} // QVR
+		// QVR END
 		buffers[1] = model->meshvbo; offsets[1] = mainhdr->vboposeofs; sizes[1] = sizeof (bonepose_t) * mainhdr->numbones * mainhdr->numposes;
 		break;
 	case PV_MD3:
@@ -886,6 +870,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 
 	GL_BindBuffer (GL_ARRAY_BUFFER, model->meshvbo);
 	GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, model->meshindexesvbo);
+	// QVR BEGIN: the whole pool, each binding by itself (GL_BindBufferRange keeps one that holds it)
 	if (poolbind) // QVR (questopt5-12): the whole pool, each binding by itself (GL_BindBufferRange keeps one that holds it)
 	{
 		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, buffers[0], offsets[0], sizes[0]);
@@ -895,12 +880,15 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	}
 	else
 	{
+	// QVR END
 	GL_BindBuffersRange (GL_SHADER_STORAGE_BUFFER, 1, 2, buffers, offsets, sizes);
+	// QVR BEGIN: the dequantised offsets (PoseFrac: vr/vr_mdldequant.cpp); r_lerpmodels 3's swings
 	if (poseverttype == PV_QUAKE1) // QVR: the dequantised offsets (PoseFrac: vr/vr_mdldequant.cpp)
 		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 11, model->meshvbo, mainhdr->vbofracofs, sizeof (unsigned) * totalverts * mainhdr->numposes);
 	}
 	VR_AnimSmoothBind (ibuf.ent, 0); // QVR: r_lerpmodels 3's swings (the model's rig: its rest pose, the instances' bones)
 	if (!(dbglrz & 8)) // QVR (questperf2)
+	// QVR END
 	{
 	VR_DentBind (); // QVR: the flesh dents (Dents: vr/vr_dents.cpp)
 	VR_BarrelMaskBind (); // QVR: hot barrels' masks (BarrelMasks: vr/vr_barrelmask.cpp)
@@ -908,10 +896,12 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	}
 	if (!notex && !(dbglrz & 8) && !texmeasure) // QVR: (the fragment shader's only)
 	{
+		// QVR BEGIN: the reflections' cube map (EnvCube) and the wound masks
 		GL_BindNative (GL_TEXTURE14, GL_TEXTURE_CUBE_MAP, VR_EnvCubeTexture ()); // QVR: the reflections' cube map (EnvCube)
 		GL_BindNative (GL_TEXTURE13, GL_TEXTURE_2D_ARRAY, VR_WoundTexture ()); // QVR: the wound masks (WoundMasks)
 		GL_BindNative (GL_TEXTURE15, GL_TEXTURE_2D_ARRAY, VR_WoundFineTexture ()); // QVR: your own finer ones (WoundMasksFine)
 		GL_BindNative (GL_TEXTURE10, GL_TEXTURE_2D_ARRAY, VR_WoundBloodTexture ()); // QVR: the blood on them not yours (WoundBloodFine)
+		// QVR END
 	}
 
 	R_AliasMeshAttribs (model, mainhdr, poseverttype, meshbase); // QVR (questopt5-12): a pool's kept, or its own
@@ -919,6 +909,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	R_FLUSH_STEP ("flush draw"); // QVR
 	if (!translucent)
 		GL_SetState (opaque_state);
+	// QVR BEGIN: an outline through walls (R_DrawAliasModels_Xray); alpha to coverage
 	if (aliasxray) // QVR: an outline through walls (R_DrawAliasModels_Xray): added onto the scene's colour (not its alpha),
 	{			   // only where something stands in front of it, writing no depth
 		GL_SetState (state | GLS_BLEND_ALPHA | GLS_NO_ZWRITE);
@@ -978,6 +969,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		glEnable (GL_SAMPLE_ALPHA_TO_COVERAGE);
 		glEnable (GL_SAMPLE_ALPHA_TO_ONE);
 	}
+	// QVR END
 
 	for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr)) // QVR: a glove's shell first
 	{
@@ -990,12 +982,14 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		{
 			continue;
 		}
+		// QVR BEGIN: no textures for a depth-only caster (no fragment shader to read them)
 		if (notex) // QVR: (no fragment shader to read them)
 		{
 			R_AliasDrawSurf (hdr, drawcount);
 			rs_aliaspasses += hdr->numtris * drawcount;
 			continue;
 		}
+		// QVR END
 		textures[1] = hdr->fbtextures[skinnum][anim];
 		if (hdr == mainhdr && ibuf.ent->colormap != vid.colormap && !gl_nocolors.value)
 			if (CL_IsPlayerEnt (ibuf.ent)) textures[0] = playertextures[ibuf.ent - cl_entities - 1];
@@ -1006,6 +1000,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		if (aliasxray) { textures[0] = blacktexture; textures[1] = blacktexture; } // QVR: its glow only (the rest black: adds nothing)
 		textures[2] = TexMgr_NormalMap (showtris || aliasxray || r_lightmap_cheatsafe ? NULL : hdr->gltextures[skinnum][anim]); // QVR
 
+		// QVR BEGIN: a glove's painted leather (GloveTex, GloveHeightTex)
 		textures[3] = showtris || aliasxray || r_lightmap_cheatsafe ? blacktexture : VR_AliasSkinMask (ibuf.ent);
 		VR_AliasGlovePaint (ibuf.ent, glovepaint); // QVR: a glove's painted leather (GloveTex, GloveHeightTex)
 		if (!texmeasure) // QVR (questopt5-13)
@@ -1022,8 +1017,10 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			R_AliasDrawSurf (hdr, drawcount);
 			glDepthFunc (gl_clipcontrol_able ? GL_GEQUAL : GL_LEQUAL);
 		}
+		// QVR END
 	}
 
+	// QVR BEGIN: the scene's own state back (what GLS_BLEND_ALPHA and the depth test expect)
 	if (aliasxray) // QVR: the scene's own state back (what GLS_BLEND_ALPHA and the depth test expect)
 	{
 		glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -1038,6 +1035,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	}
 
 	if (!translucent && !aliasxray) // QVR: (an outline through walls: the opaque skins' only)
+	// QVR END
 	{
 		GL_SetState (transparent_state);
 
@@ -1049,6 +1047,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			if (!textures[0]) continue;
 
 			if (!(textures[0]->flags & TEXPREF_ALPHAPIXELS))
+			// QVR BEGIN: temporal AA's motion writes (not blended into the motion target)
 			{
 				continue;
 			}
@@ -1058,6 +1057,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			{
 				R_AliasDrawSurf (hdr, drawcount);
 				rs_aliaspasses += hdr->numtris * drawcount;
+			// QVR END
 				continue;
 			}
 
@@ -1068,6 +1068,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			if (r_lightmap_cheatsafe) { textures[0] = greytexture; textures[1] = blacktexture; }
 			if (!textures[1]) textures[1] = blacktexture;
 			if (showtris) { textures[0] = blacktexture; textures[1] = whitetexture; }
+			// QVR BEGIN: a glove's painted leather (GloveTex, GloveHeightTex)
 			textures[2] = TexMgr_NormalMap (showtris || r_lightmap_cheatsafe ? NULL : hdr->gltextures[skinnum][anim]); // QVR
 
 			textures[3] = showtris || r_lightmap_cheatsafe ? blacktexture : VR_AliasSkinMask (ibuf.ent);
@@ -1080,10 +1081,12 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			}
 			R_AliasDrawSurf (hdr, drawcount); // QVR: drawcount
 			rs_aliaspasses += hdr->numtris * drawcount;
+			// QVR END
 		}
 
 	}
 
+	// QVR BEGIN: questopt5-8: the clip kept on; the batch's state reset
 	if (aliasnear & 1) // QVR
 		glDisable (GL_DEPTH_CLAMP);
 
@@ -1099,6 +1102,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		VR_GLAliasBatch (model->name, ibuf.count, draws0, aliasdepth, ibuf.ent >= cl_entities && ibuf.ent < cl_entities + cl_max_edicts ? (int)(ibuf.ent - cl_entities) : -1, ibuf.ent->skinnum,
 			depthonly ? 0 : formid, aliasneeds, tris, lrzflags);
 	}
+	// QVR END
 	ibuf.count = 0;
 	GL_EndGroup ();
 	if (probeafter) // QVR (questperf2)
@@ -1110,6 +1114,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 R_Alias_CanAddToBatch
 =================
 */
+// QVR BEGIN: a posed batch joined (R_AliasPosedJoin)
 /*
 =================
 R_AliasPosedJoin -- QVR
@@ -1134,6 +1139,7 @@ static qboolean R_AliasPosedJoin (const entity_t *e)
 		return false;
 	return VR_AliasSkinMask (e) == VR_AliasSkinMask (ibuf.ent);
 }
+// QVR END
 
 static qboolean R_Alias_CanAddToBatch (const entity_t *e)
 {
@@ -1153,6 +1159,7 @@ static qboolean R_Alias_CanAddToBatch (const entity_t *e)
 	if (!gl_nocolors.value && CL_IsPlayerEnt (ibuf.ent))
 		return false;
 
+	// QVR BEGIN: bone matrices are per entity (a posed batch: R_AliasPosedJoin)
 	if (VR_AliasMirrored (ibuf.ent) != VR_AliasMirrored (e)) // QVR
 		return false;
 	if ((VR_AliasBonePoses (ibuf.ent, NULL) || VR_AliasBonePoses (e, NULL)) && !R_AliasPosedJoin (e)) // QVR: bone matrices are per entity (a posed batch: R_AliasPosedJoin)
@@ -1161,6 +1168,7 @@ static qboolean R_Alias_CanAddToBatch (const entity_t *e)
 		return false;
 	if (!aliasdepth && VR_AliasOpaqueForm (ibuf.ent) != VR_AliasOpaqueForm (e)) // QVR: so is its program without discard (a morph needs its discard)
 		return false;
+	// QVR END
 
 	return true;
 }
@@ -1228,9 +1236,10 @@ static void R_DrawSkeleton (const aliashdr_t *paliashdr, const float model_matri
 		R_EmitLine (positions[parent], positions[i], 0xFFFF00FFu);
 	}
 
-	Temp_FreeToMark (mark);
+	Temp_FreeToMark (mark); // QVR: was Hunk_FreeToLowMark (the temp allocator)
 }
 
+// QVR BEGIN: r_lerpmodels 3's instance (R_AliasSmoothInstance); the transform split out of R_DrawAliasModel_Real (R_AliasTransform, R_AliasDepthFind, R_AliasTransformShared)
 /*
 =================
 R_AliasSmoothInstance -- QVR
@@ -1355,537 +1364,8 @@ static void R_AliasTransformShared (entity_t *e, aliashdr_t *paliashdr, lerpdata
 	}
 }
 
-/*
-=================
-R_AliasPosedBox -- QVR
-
-The IK-posed skeletal models (VR_AliasBonePoses: your body, its mirror image, the jointed hands, the ragdolls) were
-never culled: their bones place them, past the model's bounds (a ragdoll's model says +-64). Their box: each bone's
-box round the vertices it moves (in the bind pose, kept by model: R_AliasBoneBoxes) through the bone's matrix, all
-together, then through the model's. A vertex is a blend of its bones' places with weights that sum to one, each of
-them inside its bone's box so moved: inside their union. The cull (R_AliasCullPosed) is the eyes' (R_CullBox) and the
-layered shadow faces' (R_AliasFacesOf); vr_alias_cull_posed 0 culls none, as before.
-=================
-*/
-#define ALIASBONEBOX_CACHE		16
-#define ALIASBONEBOX_SAMPLES	16	// vertices a surface for the signature
-typedef struct {
-	const aliashdr_t	*hdr;	// NULL: free
-	int			numbones;
-	int			numverts;
-	unsigned	sig;		// a sample of the vertices (a ragdoll's model made again where another one was)
-	int			frame;		// host_framecount when the signature last matched (checked once a frame)
-	float		*box;		// numbones x 6: mins, maxs (mins above maxs: no vertex on it)
-	unsigned	gen;		// questopt5-10: aliasboneboxgen when made (a kept posed box's key: R_AliasPosedKept)
-} aliasbonebox_t;
-static aliasbonebox_t	aliasboneboxes[ALIASBONEBOX_CACHE];
-static int				aliasboneboxnext;
-static unsigned			aliasboneboxgen;	// seat-shared: bone boxes made, all time (a model's)
-
-/*
-questopt5-10: a posed model's box in its own space (before its model matrix: the bones' boxes through their matrices),
-kept across frames by the matrices' pose serial (VR_AliasBonePosesSerial: a ragdoll's, its armour's; the same serial,
-the same matrices) and the bone boxes' (their model's, as made: gen). A still ragdoll or its armour's box is then a
-lookup and one box through its model matrix, not every bone's (an armour piece's 128, its joints' leather's hundreds).
-r_perf_off 8192: made anew each time; 32768: kept and also made anew, compared (r_alias_posed_box_info prints them).
-*/
-#define ALIASPOSEDKEPT	1024	// (a power of two)
-typedef struct {
-	const aliashdr_t	*hdr;	// NULL: free
-	unsigned	gen;
-	unsigned	serial;
-	int			numbones;
-	vec3_t		lo, hi;
-} aliasposedkept_t;
-static aliasposedkept_t	aliasposedkept[ALIASPOSEDKEPT]; // seat-shared: by what the box is of (any seat's the same)
-#define ALIASPOSEDNAMES	12
-static struct {
-	int kept, made, unkeyed, checked, differ;
-	const qmodel_t *model[ALIASPOSEDNAMES];	// by model (the first few): kept, made, of those with no serial
-	int nkept[ALIASPOSEDNAMES], nmade[ALIASPOSEDNAMES], nunkeyed[ALIASPOSEDNAMES], bones[ALIASPOSEDNAMES];
-} aliasposedstats; // seat-shared: a debug tally, since the last r_alias_posed_box_info
-
-// how: 0 kept, 1 made, 2 made with no serial
-static void R_AliasPosedTally (const qmodel_t *m, int numbones, int how)
-{
-	int i;
-	aliasposedstats.kept += how == 0;
-	aliasposedstats.made += how != 0;
-	aliasposedstats.unkeyed += how == 2;
-	for (i = 0; i < ALIASPOSEDNAMES; i++)
-		if (!aliasposedstats.model[i] || aliasposedstats.model[i] == m)
-		{
-			aliasposedstats.model[i] = m;
-			aliasposedstats.nkept[i] += how == 0;
-			aliasposedstats.nmade[i] += how != 0;
-			aliasposedstats.nunkeyed[i] += how == 2;
-			aliasposedstats.bones[i] = numbones;
-			return;
-		}
-}
-
-static unsigned R_AliasBoneBoxSig (const aliashdr_t *hdr, int *numverts)
-{
-	unsigned h = 2166136261u;
-	*numverts = 0;
-	for (; hdr; hdr = Mod_NextSurface ((aliashdr_t *) hdr))
-	{
-		const iqmvert_t *verts = (const iqmvert_t *) ((const byte *) hdr + hdr->vertexes);
-		int step = hdr->numverts_vbo / ALIASBONEBOX_SAMPLES + 1, v;
-		size_t i;
-		for (v = 0; v < hdr->numverts_vbo; v += step)
-		{
-			const byte *p = (const byte *) &verts[v];
-			for (i = 0; i < sizeof (iqmvert_t); i++)
-				h = (h ^ p[i]) * 16777619u;
-		}
-		*numverts += hdr->numverts_vbo;
-	}
-	return h;
-}
-
-static const float *R_AliasBoneBoxes (const aliashdr_t *mainhdr, unsigned *gen)
-{
-	const aliashdr_t *hdr;
-	aliasbonebox_t *c;
-	float *box;
-	int numverts, i, v, k;
-	unsigned sig;
-	for (i = 0; i < ALIASBONEBOX_CACHE; i++)
-	{
-		c = &aliasboneboxes[i];
-		if (c->hdr == mainhdr && c->numbones == mainhdr->numbones && c->frame == host_framecount)
-		{
-			*gen = c->gen;
-			return c->box;
-		}
-	}
-	sig = R_AliasBoneBoxSig (mainhdr, &numverts);
-	for (i = 0; i < ALIASBONEBOX_CACHE; i++)
-	{
-		c = &aliasboneboxes[i];
-		if (c->hdr == mainhdr && c->numbones == mainhdr->numbones && c->numverts == numverts && c->sig == sig)
-		{
-			c->frame = host_framecount;
-			*gen = c->gen;
-			return c->box;
-		}
-	}
-	if (mainhdr->numbones <= 0)
-		return NULL;
-	c = &aliasboneboxes[aliasboneboxnext];
-	aliasboneboxnext = (aliasboneboxnext + 1) % ALIASBONEBOX_CACHE;
-	c->hdr = NULL;
-	box = (float *) realloc (c->box, sizeof (float) * 6 * mainhdr->numbones);
-	if (!box)
-		return NULL;
-	c->box = box;
-	for (i = 0; i < mainhdr->numbones; i++)
-	{
-		box[6 * i + 0] = box[6 * i + 1] = box[6 * i + 2] = 1e30f;
-		box[6 * i + 3] = box[6 * i + 4] = box[6 * i + 5] = -1e30f;
-	}
-	for (hdr = mainhdr; hdr; hdr = Mod_NextSurface ((aliashdr_t *) hdr))
-	{
-		const iqmvert_t *verts = (const iqmvert_t *) ((const byte *) hdr + hdr->vertexes);
-		for (v = 0; v < hdr->numverts_vbo; v++)
-			for (k = 0; k < 4; k++)
-			{
-				float *b;
-				if (!verts[v].weight[k])
-					continue;
-				if (verts[v].idx[k] >= mainhdr->numbones)
-					return NULL; // (left free)
-				b = box + 6 * verts[v].idx[k];
-				for (i = 0; i < 3; i++)
-				{
-					b[i] = q_min (b[i], verts[v].xyz[i]);
-					b[3 + i] = q_max (b[3 + i], verts[v].xyz[i]);
-				}
-			}
-	}
-	c->hdr = mainhdr;
-	c->numbones = mainhdr->numbones;
-	c->numverts = numverts;
-	c->sig = sig;
-	c->frame = host_framecount;
-	c->gen = ++aliasboneboxgen;
-	*gen = c->gen;
-	return box;
-}
-
-// questopt5-10: the bones' boxes (box, numbones of them) through their matrices (3x4, by rows), together: lo..hi (false: none)
-static qboolean R_AliasBonesBox (const float *box, const float *bones, int numbones, vec3_t lo, vec3_t hi)
-{
-	int b, i;
-	lo[0] = lo[1] = lo[2] = 1e30f;
-	hi[0] = hi[1] = hi[2] = -1e30f;
-	for (b = 0; b < numbones; b++)
-	{
-		const float *bb = box + 6 * b, *m = bones + 12 * b; // (3x4, by rows)
-		vec3_t c, ext;
-		if (bb[0] > bb[3])
-			continue;
-		for (i = 0; i < 3; i++)
-		{
-			c[i] = (bb[i] + bb[3 + i]) * 0.5f;
-			ext[i] = (bb[3 + i] - bb[i]) * 0.5f;
-		}
-		for (i = 0; i < 3; i++)
-		{
-			const float *r = m + 4 * i;
-			float pc = r[0] * c[0] + r[1] * c[1] + r[2] * c[2] + r[3];
-			float pe = fabs (r[0]) * ext[0] + fabs (r[1]) * ext[1] + fabs (r[2]) * ext[2];
-			lo[i] = q_min (lo[i], pc - pe);
-			hi[i] = q_max (hi[i], pc + pe);
-		}
-	}
-	return lo[0] <= hi[0];
-}
-
-static aliasposedkept_t *R_AliasPosedKeptSlot (const aliashdr_t *hdr, unsigned serial)
-{
-	unsigned h = serial * 2654435761u ^ (unsigned) ((uintptr_t) hdr >> 4) * 40503u;
-	return &aliasposedkept[(h ^ (h >> 15)) & (ALIASPOSEDKEPT - 1)];
-}
-
-/*
-=================
-R_AliasPosedBoxInfo_f -- QVR (questopt5-10)
-
-r_alias_posed_box_info: the posed boxes since the last time: kept (by pose serial), made, made with no serial, and with
-r_perf_off 32768 the kept ones made again and compared (those that differ should be 0).
-=================
-*/
-void R_AliasPosedBoxInfo_f (void)
-{
-	int i;
-	Con_Printf ("posed boxes: %d kept, %d made (%d with no pose serial); %d kept ones checked, %d differ\n",
-		aliasposedstats.kept, aliasposedstats.made, aliasposedstats.unkeyed, aliasposedstats.checked, aliasposedstats.differ);
-	for (i = 0; i < ALIASPOSEDNAMES && aliasposedstats.model[i]; i++)
-		Con_Printf ("  %s (%d bones): %d kept, %d made (%d with no serial)\n", aliasposedstats.model[i]->name,
-			aliasposedstats.bones[i], aliasposedstats.nkept[i], aliasposedstats.nmade[i], aliasposedstats.nunkeyed[i]);
-	memset (&aliasposedstats, 0, sizeof (aliasposedstats));
-}
-
-// the box lo..hi through a 4x4 matrix (columns: m[0..3] the first)
-static void R_AliasBoxThrough4 (const float m[16], const vec3_t lo, const vec3_t hi, vec3_t mins, vec3_t maxs)
-{
-	int i;
-	vec3_t c, ext;
-	for (i = 0; i < 3; i++)
-	{
-		c[i] = (lo[i] + hi[i]) * 0.5f;
-		ext[i] = (hi[i] - lo[i]) * 0.5f;
-	}
-	for (i = 0; i < 3; i++)
-	{
-		float wc = m[i] * c[0] + m[4 + i] * c[1] + m[8 + i] * c[2] + m[12 + i];
-		float we = fabs (m[i]) * ext[0] + fabs (m[4 + i]) * ext[1] + fabs (m[8 + i]) * ext[2];
-		mins[i] = wc - we;
-		maxs[i] = wc + we;
-	}
-}
-
-// e's world box as posed (model_matrix: its vertices' to the world); false: none (not posed, or not known)
-// (cached: the shadow pass's entry for e, set up by an earlier light: its box taken while of the same bone matrices)
-// (questopt5-9: eyestate 1 the first eye's, kept in `eye` for the second, or taken from the frame's shadow pass when it
-// was of the same bones and transform; 2 the second eye's, taken from the first's when of the same bones; r_perf_off
-// 512: made anew in each eye)
-static qboolean R_AliasPosedBox (entity_t *e, aliashdr_t *hdr, const float model_matrix[16], vec3_t mins, vec3_t maxs,
-	aliasdepthentry_t *cached, qboolean cachehit, aliaseyeentry_t *eye, int eyestate)
-{
-	const float *bones = NULL, *box;
-	vec3_t lo, hi;
-	int numbones, i, perf = (int) r_perf_off.value;
-	unsigned serial = 0, gen = 0;
-	aliasposedkept_t *kept = NULL;
-	const aliasdepthentry_t *shadow;
-	if (cached)
-		cached->boxbones = cachehit ? cached->boxbones : NULL;
-	if (hdr->poseverttype != PV_IQM)
-		return false;
-	if (!(perf & 8192)) // questopt5-10: kept by its pose serial (R_AliasPosedKeptSlot)
-	{
-		R_ALIAS_SUB ("box serial", numbones = aliasdepth ? VR_AliasShadowBonePosesSerial (e, NULL, &serial) : VR_AliasBonePosesSerial (e, NULL, &serial));
-		if (serial && numbones >= hdr->numbones && (box = R_AliasBoneBoxes (hdr, &gen)))
-		{
-			kept = R_AliasPosedKeptSlot (hdr, serial);
-			if (kept->hdr == hdr && kept->gen == gen && kept->serial == serial && kept->numbones == numbones)
-			{
-				R_AliasPosedTally (e->model, hdr->numbones, 0);
-				if (perf & 32768)
-				{
-					numbones = aliasdepth ? VR_AliasShadowBonePoses (e, &bones) : VR_AliasBonePoses (e, &bones);
-					aliasposedstats.checked++;
-					if (!bones || !R_AliasBonesBox (box, bones, hdr->numbones, lo, hi) || !VectorCompare (lo, kept->lo) || !VectorCompare (hi, kept->hi))
-						aliasposedstats.differ++;
-				}
-				VectorCopy (kept->lo, lo);
-				VectorCopy (kept->hi, hi);
-				goto through;
-			}
-		}
-	}
-	R_ALIAS_SUB ("box bones", numbones = aliasdepth ? VR_AliasShadowBonePoses (e, &bones) : VR_AliasBonePoses (e, &bones));
-	if (cached && cachehit && bones && cached->boxbones == bones)
-	{
-		VectorCopy (cached->boxmins, mins);
-		VectorCopy (cached->boxmaxs, maxs);
-		return true;
-	}
-	if ((int) r_perf_off.value & 512)
-		eyestate = 0;
-	if (eyestate == 2 && bones && eye->boxbones == bones)
-	{
-		VectorCopy (eye->boxmins, mins);
-		VectorCopy (eye->boxmaxs, maxs);
-		return true;
-	}
-	if (eyestate == 1 && bones && (shadow = R_AliasDepthFind (e)) && shadow->boxbones == bones
-		&& !memcmp (shadow->model_matrix, model_matrix, sizeof (shadow->model_matrix)))
-	{
-		VectorCopy (shadow->boxmins, mins);
-		VectorCopy (shadow->boxmaxs, maxs);
-		eye->boxbones = bones;
-		VectorCopy (mins, eye->boxmins);
-		VectorCopy (maxs, eye->boxmaxs);
-		return true;
-	}
-	box = NULL;
-	if (bones && numbones >= hdr->numbones)
-		R_ALIAS_SUB ("box boxes", box = R_AliasBoneBoxes (hdr, &gen));
-	if (!box)
-		return false;
-	R_ALIAS_SUB ("box loop", i = R_AliasBonesBox (box, bones, hdr->numbones, lo, hi));
-	if (!i)
-		return false;
-	R_AliasPosedTally (e->model, hdr->numbones, serial ? 1 : 2);
-	if (kept)
-	{
-		kept->hdr = hdr;
-		kept->gen = gen;
-		kept->serial = serial;
-		kept->numbones = numbones;
-		VectorCopy (lo, kept->lo);
-		VectorCopy (hi, kept->hi);
-	}
-through:
-	R_AliasBoxThrough4 (model_matrix, lo, hi, mins, maxs);
-	for (i = 0; i < 3; i++) // (the weights' bytes need not sum to exactly one)
-	{
-		mins[i] -= 1.f;
-		maxs[i] += 1.f;
-	}
-	if (cached)
-	{
-		cached->boxbones = bones;
-		VectorCopy (mins, cached->boxmins);
-		VectorCopy (maxs, cached->boxmaxs);
-	}
-	if (eyestate == 1)
-	{
-		eye->boxbones = bones;
-		VectorCopy (mins, eye->boxmins);
-		VectorCopy (maxs, eye->boxmaxs);
-	}
-	return true;
-}
-
-// R_AliasPosedBox under vr_profile_detail 4's "cull box" scope (questopt5-9)
-static qboolean R_AliasPosedBoxTimed (entity_t *e, aliashdr_t *hdr, const float model_matrix[16], vec3_t mins, vec3_t maxs,
-	aliasdepthentry_t *cached, qboolean cachehit, aliaseyeentry_t *eye, int eyestate)
-{
-	qboolean ok;
-	R_ALIAS_SUB ("cull box", ok = R_AliasPosedBox (e, hdr, model_matrix, mins, maxs, cached, cachehit, eye, eyestate));
-	return ok;
-}
-
-// which of `faces` (the layered shadow faces, aliasfacebuf.viewproj) the box reaches: outside none of a face's four sides
-static unsigned char R_AliasFacesOf (unsigned char faces, const vec3_t mins, const vec3_t maxs)
-{
-	unsigned char out = 0;
-	int f, k;
-	for (f = 0; f < 6; f++)
-	{
-		const float *m = aliasfacebuf.viewproj[f];
-		int outside[4] = {0, 0, 0, 0};
-		if (!(faces & (1u << f)))
-			continue;
-		for (k = 0; k < 8; k++)
-		{
-			float p[3], x, y, w;
-			p[0] = (k & 1) ? maxs[0] : mins[0];
-			p[1] = (k & 2) ? maxs[1] : mins[1];
-			p[2] = (k & 4) ? maxs[2] : mins[2];
-			x = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12];
-			y = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13];
-			w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
-			outside[0] += x < -w;
-			outside[1] += x > w;
-			outside[2] += y < -w;
-			outside[3] += y > w;
-		}
-		if (outside[0] < 8 && outside[1] < 8 && outside[2] < 8 && outside[3] < 8)
-			out |= (unsigned char) (1u << f);
-	}
-	return out;
-}
-
-// vr_alias_cull_posed 2: e culled (from the eye's frustum, or from the layered faces `faces`) skinned again as the shader
-// does it, its vertices through model_matrix: whether any lies where its box said none does (on the inner side of every
-// side of the frustum or of a culled face: the box was wholly outside one of them, so all its vertices should be)
-static qboolean R_AliasPosedWrong (entity_t *e, aliashdr_t *mainhdr, const float model_matrix[16], unsigned char faces)
-{
-	const float *bones = NULL;
-	const aliashdr_t *hdr;
-	unsigned char inside[7][4];
-	int numbones = aliasdepth ? VR_AliasShadowBonePoses (e, &bones) : VR_AliasBonePoses (e, &bones);
-	int f, v, k, i;
-	if (!bones || numbones < mainhdr->numbones)
-		return false;
-	memset (inside, 0, sizeof (inside));
-	for (hdr = mainhdr; hdr; hdr = Mod_NextSurface ((aliashdr_t *) hdr))
-	{
-		const iqmvert_t *verts = (const iqmvert_t *) ((const byte *) hdr + hdr->vertexes);
-		for (v = 0; v < hdr->numverts_vbo; v++)
-		{
-			float m[12], pos[3], world[3];
-			memset (m, 0, sizeof (m));
-			for (k = 0; k < 4; k++)
-				if (verts[v].weight[k] && verts[v].idx[k] < numbones)
-					for (i = 0; i < 12; i++)
-						m[i] += bones[12 * verts[v].idx[k] + i] * (verts[v].weight[k] / 255.f);
-			for (i = 0; i < 3; i++)
-				pos[i] = m[4 * i] * verts[v].xyz[0] + m[4 * i + 1] * verts[v].xyz[1] + m[4 * i + 2] * verts[v].xyz[2] + m[4 * i + 3];
-			for (i = 0; i < 3; i++)
-				world[i] = model_matrix[i] * pos[0] + model_matrix[4 + i] * pos[1] + model_matrix[8 + i] * pos[2] + model_matrix[12 + i];
-			if (!aliasfaces)
-			{
-				for (i = 0; i < 4; i++)
-					inside[6][i] |= DotProduct (frustum[i].normal, world) >= frustum[i].dist;
-				continue;
-			}
-			for (f = 0; f < 6; f++)
-			{
-				const float *c = aliasfacebuf.viewproj[f];
-				float x, y, w;
-				if (!(faces & (1u << f)))
-					continue;
-				x = c[0] * world[0] + c[4] * world[1] + c[8] * world[2] + c[12];
-				y = c[1] * world[0] + c[5] * world[1] + c[9] * world[2] + c[13];
-				w = c[3] * world[0] + c[7] * world[1] + c[11] * world[2] + c[15];
-				inside[f][0] |= x >= -w;
-				inside[f][1] |= x <= w;
-				inside[f][2] |= y >= -w;
-				inside[f][3] |= y <= w;
-			}
-		}
-	}
-	for (f = 0; f < 7; f++)
-		if (inside[f][0] && inside[f][1] && inside[f][2] && inside[f][3])
-			return true;
-	return false;
-}
-
-// vr_alias_cull_stats: the alias draws' culls since the last call, by model (R_AliasCullStats)
-#define ALIASCULL_MODELS 48
-typedef struct {
-	const qmodel_t	*model;
-	int		drawn[2];		// eyes, shadow faces: tested (a face each, layered)
-	int		culled[2];		// ... culled
-	int		posed;			// posed draws (eyes and faces)
-	int		repeats;		// the same entity again in one eye's view (R_RenderView)
-	int		wrong;			// vr_alias_cull_posed 2: culled with a vertex inside (none expected)
-	double	tris[2];		// triangles submitted (eyes, shadow faces)
-} aliascullstat_t;
-static aliascullstat_t	aliascullstats[ALIASCULL_MODELS];
-static int				aliascullframe0, aliascullview0;
-static struct { const entity_t *ent; int frame; } aliascullseen[256];
-// questopt5-7: counted only once vr_alias_cull_stats has been asked for (its first call starts the count): the count's
-// model lookup (a walk of up to 48) and triangle sums ran for every model in every view (r_perf_off 4: always counted)
-static qboolean			aliascullcounting; // seat-shared: a debug command's switch
-
-static aliascullstat_t *R_AliasCullStat (const qmodel_t *model)
-{
-	int i;
-	for (i = 0; i < ALIASCULL_MODELS; i++)
-	{
-		if (aliascullstats[i].model == model)
-			return &aliascullstats[i];
-		if (!aliascullstats[i].model)
-		{
-			aliascullstats[i].model = model;
-			return &aliascullstats[i];
-		}
-	}
-	return NULL;
-}
-
-static int R_AliasFaceCount (unsigned faces)
-{
-	int n = 0;
-	for (; faces; faces &= faces - 1u)
-		n++;
-	return n;
-}
-
-static void R_AliasCullCount (const entity_t *e, aliashdr_t *hdr, int depth, int tested, int culled, qboolean posed, qboolean wrong)
-{
-	aliascullstat_t *s;
-	if (!aliascullcounting && !((int) r_perf_off.value & 4))
-		return;
-	s = R_AliasCullStat (e->model);
-	if (!s)
-		return;
-	for (; hdr && tested > culled; hdr = Mod_NextSurface (hdr))
-		s->tris[depth] += (double) hdr->numtris * (tested - culled);
-	s->wrong += wrong;
-	s->drawn[depth] += tested;
-	s->culled[depth] += culled;
-	s->posed += posed ? tested : 0;
-	if (!depth && tested > culled)
-	{
-		int slot = (int) (((uintptr_t) e >> 4) & 255);
-		if (aliascullseen[slot].ent == e && aliascullseen[slot].frame == r_framecount)
-			s->repeats++;
-		aliascullseen[slot].ent = e;
-		aliascullseen[slot].frame = r_framecount;
-	}
-}
-
-void R_AliasCullStats (void)
-{
-	int i, frames = q_max (host_framecount - aliascullframe0, 1), views = r_framecount - aliascullview0;
-	int sum[6] = {0, 0, 0, 0, 0, 0};
-	double tris[2] = {0, 0};
-	if (!aliascullcounting && !((int) r_perf_off.value & 4))
-	{
-		Con_Printf ("vr_alias_cull_stats: counting from now; ask again for the counts\n");
-		aliascullcounting = true;
-		memset (aliascullstats, 0, sizeof (aliascullstats));
-		aliascullframe0 = host_framecount;
-		aliascullview0 = r_framecount;
-		return;
-	}
-	aliascullcounting = true;
-	Con_Printf ("vr_alias_cull_stats over %d frames, %d views (vr_alias_cull_posed %d), a frame: eyes drawn/culled, shadow faces drawn/culled, posed, repeats; wrongly culled in all\n",
-		frames, views, VR_AliasCullPosedOn (NULL, 0));
-	for (i = 0; i < ALIASCULL_MODELS && aliascullstats[i].model; i++)
-	{
-		const aliascullstat_t *s = &aliascullstats[i];
-		Con_Printf ("  %-28s %6.1f %6.1f  %6.1f %6.1f  %5.1f %4.1f\n", s->model->name, s->drawn[0] / (float) frames,
-			s->culled[0] / (float) frames, s->drawn[1] / (float) frames, s->culled[1] / (float) frames, s->posed / (float) frames,
-			s->repeats / (float) frames);
-		sum[0] += s->drawn[0]; sum[1] += s->culled[0]; sum[2] += s->drawn[1]; sum[3] += s->culled[1]; sum[4] += s->repeats; sum[5] += s->wrong; tris[0] += s->tris[0]; tris[1] += s->tris[1];
-	}
-	Con_Printf ("  %-28s %6.1f %6.1f  %6.1f %6.1f        %4.1f; wrong %d\n", "all", sum[0] / (float) frames, sum[1] / (float) frames,
-		sum[2] / (float) frames, sum[3] / (float) frames, sum[4] / (float) frames, sum[5]);
-	Con_Printf ("  triangles a frame: eyes %.0f, shadow faces %.0f\n", tris[0] / frames, tris[1] / frames);
-	memset (aliascullstats, 0, sizeof (aliascullstats));
-	aliascullframe0 = host_framecount;
-	aliascullview0 = r_framecount;
-}
+#include "vr/iw/r_alias_posedbox.c" // QVR: questopt5-10: the IK-posed models' boxes and cull (R_AliasPosedBox), the cull's counts (R_AliasCullStats) (moved out as it was)
+// QVR END
 
 static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode)
 {
@@ -1906,8 +1386,9 @@ static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode)
 	unsigned char	facemask; // QVR: layered: the faces it is drawn into
 
 	//
-	// setup pose/lerp data -- do it first so we don't miss updates due to culling
+	// setup pose/lerp data -- do it first so we don't miss updates due to culling // QVR: the cull and the transform below and in R_AliasTransform (the diff's alignment)
 	//
+	// QVR BEGIN: the VR set-up: the depth and eye caches, the posed boxes, the shared transform, Tracy
 	paliashdr = (aliashdr_t *)Mod_Extradata (e->model);
 
 	eye = mode == ALIAS_STANDARD && !aliasfaces ? R_AliasEyeSlot (e, &eyefound) : NULL;
@@ -2006,6 +1487,7 @@ cull:
 	}
 	if (vr_profile_render)
 		VR_ProfileEnd ();
+	// QVR END
 
 	//
 	// set up for alpha blending
@@ -2028,6 +1510,7 @@ cull:
 	// set up lighting
 	//
 	rs_aliaspolys += paliashdr->numtris;
+	// QVR BEGIN: profile (the Tracy plot: rs_aliaspolys is cleared only under r_speeds)
 	vr_profcounts.aliastris += paliashdr->numtris; // QVR: profile (the Tracy plot: rs_aliaspolys is cleared only under r_speeds)
 	aliasbodyflat = false; // QVR: (R_AliasLightFinishBody)
 	if (mode == ALIAS_DEPTH || mode == ALIAS_XRAY) // QVR: a shadow map's caster: its depth only (none of the light it gets); an outline: its glow only
@@ -2046,6 +1529,7 @@ cull:
 			R_AliasEyeCompare (lightcolor, eye->light, sizeof (vec3_t), AEYE_BAD_LIGHT);
 		R_ALIAS_STEP ("alias light finish", R_AliasLightFinishBody (e));
 	}
+	// QVR END
 
 	//
 	// draw it
@@ -2062,19 +1546,24 @@ cull:
 		R_FlushAliasInstances (mode == ALIAS_SHOWTRIS);
 
 	if (!ibuf.count)
+	// QVR BEGIN: a new batch's near flags and needs
 	{
 		ibuf.ent = e;
 		aliasnear = nearflags; // QVR
 		aliasneeds = 0; // QVR: (each instance's added at its end)
 	}
+	// QVR END
 
+	// QVR BEGIN: layered shadow casters: its faces (a posed one's: those its box reaches)
 	aliasinstfaces[ibuf.count] = facemask; // QVR: layered shadow casters: its faces (a posed one's: those its box reaches)
 	aliasinstents[ibuf.count] = e; // QVR: (a posed batch's bones: R_AliasPosedJoin)
 	aliasinstflat[ibuf.count] = aliasbodyflat; // QVR (C5f)
 	if (aliasbodyflat)
 		VectorCopy (aliasbodyperpixel, aliasinstperpixel[ibuf.count]);
+	// QVR END
 	instance = &ibuf.inst[ibuf.count++];
 
+	// QVR BEGIN: the pass's first set-up of it (vr_shadow_setup_share), its swing rows added to this batch
 	if (cached && cachehit && cached->instok) // QVR: the pass's first set-up of it (vr_shadow_setup_share), its swing rows added to this batch
 	{
 		int at, shift;
@@ -2089,6 +1578,7 @@ cull:
 			instance->vr.smooth[3] += shift;
 		return; // (a caster: no gates, no pose check)
 	}
+	// QVR END
 
 	MatrixTranspose4x3 (model_matrix, instance->worldmatrix);
 
@@ -2100,6 +1590,7 @@ cull:
 	instance->pose2 = lerpdata.pose2;
 	instance->blend = lerpdata.blend;
 
+	// QVR BEGIN: the total vertices from the caches (the shadow pass's, the first eye's)
 	if (cached && cachehit)
 		totalverts = cached->totalverts;
 	else if (eyeuse && eye->lit)
@@ -2107,6 +1598,7 @@ cull:
 	else
 		for (hdr = paliashdr, totalverts = 0; hdr; hdr = Mod_NextSurface (hdr))
 			totalverts += hdr->numverts_vbo;
+	// QVR END
 
 	if (paliashdr->poseverttype == PV_QUAKE1 || paliashdr->poseverttype == PV_MD3)
 	{
@@ -2119,6 +1611,7 @@ cull:
 		instance->pose2 *= paliashdr->numbones;
 	}
 
+	// QVR BEGIN: the rest of the first eye's set-up, its swing rows added to this batch
 	if (eyeuse && eye->lit && eye->vrok) // QVR: the rest of the first eye's set-up, its swing rows added to this batch
 	{
 		int at, shift;
@@ -2227,152 +1720,10 @@ instanced:
 		memcpy (copy->vr.portalclip, destination_clip, sizeof(destination_clip));
 		MatrixTranspose4x3 (mapped_matrix, copy->worldmatrix);
 	}
+	// QVR END
 }
 
-/*
-=================
-R_PaintAliasWounds -- QVR
-
-Wounds painted on models (vr/vr_wounds.cpp): `e` as it is drawn this frame (its pose, its lerp, its place; a posed
-skeleton's bones), drawn into the bound framebuffer (its wound mask's layer; the viewport: its region) laid out by its
-skin's coordinates, with `numsplats` splats (five vec4 each: gl_shaders.h's wound_paint_fragment_shader). The caller
-sets the blending (the most of what is there and what is painted). Its first surface only (the one its mask is for),
-and a body's detailed head's mesh (VR_RangerHeadPaints: his texels in the body's head block). Your body as seen from
-outside, with its head (VR_AliasWoundBonePoses: the eye views collapse it).
-`side` 0 or 1: only that side of a mask kept per side (your body's: its left and middle, its right), -1 all of it.
-Its triangles, then their edges as lines: a texel a triangle's edge crosses without covering its middle is painted too
-(the skin is read there at the edges of its islands).
-=================
-*/
-qboolean R_PaintAliasWounds (entity_t *e, int numsplats, const float *splats, int side)
-{
-	aliashdr_t	*hdr, *surf;
-	lerpdata_t	lerpdata;
-	float		model_matrix[16];
-	int			totalverts, numbones;
-	const float	*bones;
-	GLuint		buf, bonebuf;
-	GLbyte		*ofs, *boneofs;
-	GLuint		buffers[2];
-	GLintptr	offsets[2];
-	GLsizeiptr	sizes[2];
-	struct
-	{
-		float	matviewproj[16];
-		vec3_t	eyepos;
-		float	_pad;
-		vec4_t	fog;
-		float	dither;
-		float	_padding[3];
-		int		basevertex; // QVR (questopt5-12): BatchBaseVertex (0: drawn by its pool offsets, as before)
-		unsigned	posebase, fracbase; // QVR (questopt5-12): BatchPoseBase, BatchFracBase (the whole pool bound)
-		int		_basepad;
-		aliasinstance_t inst;
-	} data;
-
-	if (!e->model || e->model->type != mod_alias || numsplats <= 0)
-		return false;
-	hdr = (aliashdr_t *) Mod_Extradata (e->model);
-	if (!hdr || hdr->poseverttype > PV_MD3)
-		return false;
-
-	R_SetupAliasFrame (e, hdr, &lerpdata);
-	R_SetupEntityTransform (e, &lerpdata);
-	if (lerpdata.pose1 == lerpdata.pose2)
-		lerpdata.blend = 0.f;
-	R_EntityMatrix (model_matrix, lerpdata.origin, lerpdata.angles, e->scale);
-	VR_AliasPreTransform (e, model_matrix);
-	ApplyTranslation (model_matrix, hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2]);
-	ApplyScale (model_matrix, hdr->scale[0], hdr->scale[1], hdr->scale[2]);
-	VR_AliasPostTransform (e, model_matrix);
-
-	for (surf = hdr, totalverts = 0; surf; surf = Mod_NextSurface (surf))
-		totalverts += surf->numverts_vbo;
-
-	memset (&data, 0, sizeof (data));
-	data.matviewproj[0] = data.matviewproj[5] = data.matviewproj[10] = data.matviewproj[15] = 1.f; // unused: the skin's layout
-	MatrixTranspose4x3 (model_matrix, data.inst.worldmatrix);
-	data.inst.alpha = 1.f;
-	data.inst.pose1 = lerpdata.pose1;
-	data.inst.pose2 = lerpdata.pose2;
-	data.inst.blend = lerpdata.blend;
-	if (hdr->poseverttype == PV_IQM)
-	{
-		data.inst.pose1 *= hdr->numbones;
-		data.inst.pose2 *= hdr->numbones;
-	}
-	else
-	{
-		data.inst.pose1 *= totalverts;
-		data.inst.pose2 *= totalverts;
-	}
-	data.inst.padding = VR_AliasZeroBlend (e, hdr, totalverts);
-	data.inst.motion[0] = data.inst.motion[1] = -1; // QVR: (no temporal AA slots)
-	VR_AliasWoundPaintSide (e, side, data.inst.vr.woundside);
-	R_AliasSmoothInstance (e, hdr, &lerpdata, totalverts, &data.inst, 0, 1); // QVR: r_lerpmodels 3, as it is drawn
-
-	GL_UseProgram (glprogs.woundpaint[hdr->poseverttype]);
-	GL_SetState (GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS (hdr->poseverttype == PV_IQM ? 5 : 1));
-	GL_Upload (GL_SHADER_STORAGE_BUFFER, &data, sizeof (data), &buf, &ofs);
-
-	buffers[0] = buf;
-	offsets[0] = (GLintptr) ofs;
-	sizes[0] = sizeof (data);
-	numbones = hdr->poseverttype == PV_IQM ? VR_AliasWoundBonePoses (e, &bones) : 0; // QVR: your body with its head
-	if (numbones)
-	{
-		GL_Upload (GL_SHADER_STORAGE_BUFFER, bones, sizeof (bonepose_t) * numbones, &bonebuf, &boneofs);
-		buffers[1] = bonebuf; offsets[1] = (GLintptr) boneofs; sizes[1] = sizeof (bonepose_t) * numbones;
-	}
-	else if (hdr->poseverttype == PV_IQM)
-	{
-		buffers[1] = e->model->meshvbo; offsets[1] = hdr->vboposeofs; sizes[1] = sizeof (bonepose_t) * hdr->numbones * hdr->numposes;
-	}
-	else if (hdr->poseverttype == PV_MD3)
-	{
-		buffers[1] = e->model->meshvbo; offsets[1] = hdr->vbovertofs; sizes[1] = sizeof (md3pose_t) * totalverts * hdr->numposes;
-	}
-	else
-	{
-		buffers[1] = e->model->meshvbo; offsets[1] = hdr->vbovertofs; sizes[1] = sizeof (meshxyz_t) * totalverts * hdr->numposes;
-	}
-
-	GL_BindBuffer (GL_ARRAY_BUFFER, e->model->meshvbo);
-	GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, e->model->meshindexesvbo);
-	GL_BindBuffersRange (GL_SHADER_STORAGE_BUFFER, 1, 2, buffers, offsets, sizes);
-	if (hdr->poseverttype == PV_QUAKE1) // QVR: the dequantised offsets (PoseFrac: vr/vr_mdldequant.cpp)
-		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 11, e->model->meshvbo, hdr->vbofracofs, sizeof (unsigned) * totalverts * hdr->numposes);
-	VR_AnimSmoothBind (e, 1); // QVR: r_lerpmodels 3's swings (its rig: the rest pose, the bones)
-	VR_DentBind (); // QVR: the flesh dents (Dents: vr/vr_dents.cpp)
-	VR_BarrelMaskBind (); // QVR: hot barrels' masks (BarrelMasks: vr/vr_barrelmask.cpp)
-	VR_HumlookBind (); // QVR: the armed humanoids' recolour masks (HumMasks: vr/vr_humlook.cpp)
-	if (hdr->poseverttype == PV_IQM)
-	{
-		GL_VertexAttribPointerFunc (0, 3, GL_FLOAT, GL_FALSE, sizeof (iqmvert_t), (void*)(hdr->vbovertofs + offsetof (iqmvert_t, xyz)));
-		GL_VertexAttribPointerFunc (1, 4, GL_BYTE, GL_TRUE, sizeof (iqmvert_t), (void*)(hdr->vbovertofs + offsetof (iqmvert_t, norm)));
-		GL_VertexAttribPointerFunc (2, 2, GL_FLOAT, GL_FALSE, sizeof (iqmvert_t), (void*)(hdr->vbovertofs + offsetof (iqmvert_t, st)));
-		GL_VertexAttribPointerFunc (3, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof (iqmvert_t), (void*)(hdr->vbovertofs + offsetof (iqmvert_t, weight)));
-		GL_VertexAttribIPointerFunc (4, 4, GL_UNSIGNED_BYTE, sizeof (iqmvert_t), (void*)(hdr->vbovertofs + offsetof (iqmvert_t, idx)));
-	}
-	else
-	{
-		GL_VertexAttribPointerFunc (0, 2, GL_FLOAT, GL_FALSE, sizeof (meshst_t), (void*)hdr->vbostofs);
-	}
-
-	GL_Uniform1iFunc (0, numsplats);
-	GL_Uniform4fvFunc (1, numsplats * 5, splats);
-
-	for (surf = hdr; surf; surf = Mod_NextSurface (surf)) // QVR: and the body's detailed head's mesh (its texels the body's head block's)
-	{
-		if (surf != hdr && !VR_RangerHeadPaints (surf))
-			continue;
-		GL_DrawElementsInstancedFunc (GL_TRIANGLES, surf->numindexes, GL_UNSIGNED_SHORT, (void*)surf->eboofs, 1);
-		VR_GLPolygonMode (GL_LINE); // QVR: ES: none (filled)
-		GL_DrawElementsInstancedFunc (GL_TRIANGLES, surf->numindexes, GL_UNSIGNED_SHORT, (void*)surf->eboofs, 1);
-		VR_GLPolygonMode (GL_FILL);
-	}
-	return true;
-}
+#include "vr/iw/r_alias_wounds.c" // QVR: wounds painted on models (R_PaintAliasWounds: vr/vr_wounds.cpp) (moved out as it was)
 
 /*
 =================
@@ -2392,119 +1743,7 @@ void R_DrawAliasModels (entity_t **ents, int count)
 	VR_TemporalMotionWrites (0); // QVR: on through the models' batches (switching the draw buffers a batch cost GPU time)
 }
 
-/*
-=================
-R_AliasSortByProgram -- QVR (questopt5-8)
-
-The opaque pass's world models (gl_rmain.c, after the world) put in order of the program their last batch was shaded by
-(model->vrdrawprog: the model's own; a model's entities stay together, in their order): each batch's switch of program
-was most of its cost on the Quest (its driver checks the changed state at the draw: ~15 us a batch, ~2 us without the
-switches). Any order of opaque, depth-tested draws gives the same picture (R_AliasDrawsFirst); the list was in the order
-of the models' names' hashes. Returns ents itself when off (r_perf_off 256) or in use (R_AliasSortDone after the draw).
-=================
-*/
-static entity_t	*aliassorted[MAX_VISEDICTS]; // seat-shared: one pass at a time
-static int		aliassortbins[256]; // seat-shared
-static qboolean	aliassortbusy; // seat-shared
-entity_t **R_AliasSortByProgram (entity_t **ents, int count)
-{
-	int i, sum;
-	if (count < 3 || count > MAX_VISEDICTS || aliassortbusy || ((int) r_perf_off.value & 256))
-		return ents;
-	memset (aliassortbins, 0, sizeof (aliassortbins));
-	for (i = 0; i < count; i++)
-		aliassortbins[ents[i]->model->vrdrawprog & 255]++;
-	for (i = 0, sum = 0; i < 256; i++)
-	{
-		int n = aliassortbins[i];
-		aliassortbins[i] = sum;
-		sum += n;
-	}
-	for (i = 0; i < count; i++)
-		aliassorted[aliassortbins[ents[i]->model->vrdrawprog & 255]++] = ents[i];
-	aliassortbusy = true;
-	return aliassorted;
-}
-
-void R_AliasSortDone (entity_t **list)
-{
-	if (list == aliassorted) // (not a nested call's unsorted list)
-		aliassortbusy = false;
-}
-
-/*
-=================
-R_AliasDrawsFirst -- QVR
-
-e is drawn before the world in the opaque pass (gl_rmain.c R_DrawEntitiesOnList, vr_alias_player_first): your own
-models (VR_AliasPlayerFirst), opaque and drawn opaque throughout. Any order of opaque, depth-tested draws gives the same
-picture; a skin with blended texels (TEXPREF_ALPHAPIXELS: R_FlushAliasInstances' transparent_state) would blend over the
-world not drawn yet, so such models (and the holey ones, to be safe) stay after it. Discarded pixels (a morph, the
-gates) leave the depth as it was: the world drawn after fills them.
-=================
-*/
-int R_AliasDrawsFirst (entity_t *e) // (0 after the world; 1 before it; 2 before the 1s: questspikes4's armour shells)
-{
-	aliashdr_t *mainhdr, *hdr;
-	int skinnum, anim, level;
-	if (!e->model || e->model->type != mod_alias || !(level = VR_AliasPlayerFirst (e)))
-		return false;
-	if (!ENTALPHA_OPAQUE (e->alpha) || (e->model->flags & MF_HOLEY) || VR_AliasSolidGhost (e))
-		return false;
-	mainhdr = (aliashdr_t *)Mod_Extradata (e->model);
-	for (hdr = VR_AliasSurfaceFirst (e, mainhdr); hdr; hdr = VR_AliasSurfaceNext (e, mainhdr, hdr))
-	{
-		skinnum = e->skinnum;
-		if ((skinnum >= hdr->numskins) || (skinnum < 0)) skinnum = 0;
-		for (anim = 0; anim < 4; anim++)
-			if (hdr->gltextures[skinnum][anim] && (hdr->gltextures[skinnum][anim]->flags & TEXPREF_ALPHAPIXELS))
-				return false;
-	}
-	return level;
-}
-
-/*
-=================
-R_DrawAliasModelsDepth -- QVR
-
-The shadow maps' casters (vr/vr_lighting.cpp): their depth only, so none of the per-instance lighting (the light
-under them, its direction, the ambient cube, glows, rim and reflections) is worked out for each face they are drawn in.
-=================
-*/
-void R_DrawAliasModelsDepth (entity_t **ents, int count)
-{
-	int i;
-	aliasdepth = true;
-	for (i = 0; i < count; i++)
-		R_ALIAS_STEP ("alias shadow model", R_DrawAliasModel_Real (ents[i], ALIAS_DEPTH)); // QVR: (vr_tracy_render_detail)
-	R_FlushAliasInstances (false);
-	aliasdepth = false;
-}
-
-/*
-=================
-R_DrawAliasModelsDepthLayered -- QVR
-
-The shadow maps' casters drawn once into all of a light's faces they reach (vr/vr_lighting.cpp, vr_shadow_layered):
-faces[i] the faces of ents[i] (bit f: face f, drawn into viewport f through faceviewproj[f], 16 floats each; the
-caller has culled them by face), their lerp, transforms and bones set up once instead of once per face. Needs
-glprogs.alias_depth_layered (gl_viewport_layer_able) and opaque skins (not MF_HOLEY: those keep their fragment shader).
-=================
-*/
-void R_DrawAliasModelsDepthLayered (entity_t **ents, const unsigned char *faces, int count, const float *faceviewproj)
-{
-	int i;
-	memcpy (aliasfacebuf.viewproj, faceviewproj, sizeof (aliasfacebuf.viewproj));
-	aliasdepth = true;
-	for (i = 0; i < count; i++)
-	{
-		aliasfaces = &faces[i];
-		R_ALIAS_STEP ("alias shadow model", R_DrawAliasModel_Real (ents[i], ALIAS_DEPTH)); // QVR: (vr_tracy_render_detail)
-	}
-	R_FlushAliasInstances (false);
-	aliasfaces = NULL;
-	aliasdepth = false;
-}
+#include "vr/iw/r_alias_sortdepth.c" // QVR: the opaque pass's order (R_AliasSortByProgram, R_AliasDrawsFirst); the shadow maps' casters (R_DrawAliasModelsDepth, R_DrawAliasModelsDepthLayered) (moved out as it was)
 
 /*
 =================
@@ -2519,6 +1758,7 @@ void R_DrawAliasModels_ShowTris (entity_t **ents, int count)
 	R_FlushAliasInstances (true);
 }
 
+// QVR BEGIN: the models drawn again as a glowing outline where something stands in front of them
 /*
 =================
 R_DrawAliasModels_Xray -- QVR: the models drawn again as a glowing outline where something stands in front of them
@@ -2537,6 +1777,7 @@ void R_DrawAliasModels_Xray (entity_t **ents, int count)
 	R_FlushAliasInstances (false);
 	aliasxray = false;
 }
+// QVR END
 
 /*
 =================

@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "q_defs.h"
 #include <string.h>
 #include "strl_fn.h"
@@ -31,6 +32,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vid.h"
 #include "keys.h"
 #include "vr/vr_api_runtime.h"
+// QVR END: includes
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #if defined(USE_SDL2)
 #include <SDL2/SDL.h>
@@ -102,6 +104,7 @@ static char error_text[2048]; // QVR: the message with its crash report's path
 
 void PL_ErrorDialog (const char *errorMsg)
 {
+	// QVR BEGIN: the crash report's path in the error dialog
 	if (VR_ErrorDialogSuppressed (errorMsg)) // QVR: automated test runs quit on an error instead of waiting on a dialog
 		return;
 	if (VR_LastCrashReport ()[0]) // QVR: where its report is (Sys_ReportError, VR_ErrorReport)
@@ -112,5 +115,6 @@ void PL_ErrorDialog (const char *errorMsg)
 		errorMsg = error_text;
 	}
 	SDL_ShowSimpleMessageBox (SDL_MESSAGEBOX_ERROR, "Quake VR: UNLEASHED - Error", errorMsg, NULL);
+	// QVR END
 }
 

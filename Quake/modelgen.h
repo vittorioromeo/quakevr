@@ -22,8 +22,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _MODELGEN_H
 #define _MODELGEN_H
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "q_defs.h"
 
+// QVR END: includes
 //
 // modelgen.h: header file for model generation program
 //
@@ -53,10 +55,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define ALIAS_ONSEAM				0x0020
 
+// QVR BEGIN: C linkage for the VR module
+// QVR: C linkage for the VR module's C++
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+// QVR END
 // must match definition in spritegn.h
 #ifndef SYNCTYPE_T
 #define SYNCTYPE_T
@@ -143,8 +148,11 @@ typedef struct {
 #define IDPOLYHEADER	(('O'<<24)+('P'<<16)+('D'<<8)+'I')
 														// little-endian "IDPO"
 
+// QVR BEGIN: C linkage for the VR module
+// QVR: end of the C linkage
 #ifdef __cplusplus
 }
 #endif
+// QVR END
 #endif	/* _MODELGEN_H */
 

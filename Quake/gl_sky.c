@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 //gl_sky.c
 
+// QVR BEGIN: includes (includes rounds: quakedef.h split)
 #include "q_defs.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,6 +48,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "SDL_stdinc.h"
 #include "vr/vr_api_progs.h"
 #include "cvar_type.h"
+// QVR END
 
 extern	int	rs_skypolys; //for r_speeds readout
 extern	int rs_skypasses; //for r_speeds readout
@@ -271,7 +273,7 @@ static void Skywind_Load_f (void)
 		skybox->wind_pitch = fmod (atof (com_token) + 90.0, 180.0) - 90.0;
 
 done:
-	VR_HeapFree (buf);
+	VR_HeapFree (buf); // QVR: the engine's counted heap (vr/vr_alloccount.h)
 }
 
 /*
@@ -497,7 +499,7 @@ void Sky_LoadSkyBox (const char *name)
 		size_t numfacebytes = samesize * samesize * 4;
 		size_t aligneddatasize = (numfacebytes * 6 + sizeof (void *) - 1) & ~(sizeof (void *) - 1);
 
-		newsky.cubemap_pixels = (byte *) VR_HeapMalloc (aligneddatasize + sizeof (void *) * 6);
+		newsky.cubemap_pixels = (byte *) VR_HeapMalloc (aligneddatasize + sizeof (void *) * 6); // QVR: the engine's counted heap
 		if (!newsky.cubemap_pixels)
 		{
 			Con_Warning ("Sky_LoadSkyBox: out of memory on %" SDL_PRIu64 " bytes\n", (uint64_t) numfacebytes);
@@ -549,7 +551,7 @@ Sky_FreeSkyBox
 */
 static void Sky_FreeSkyBox (skybox_t *sky)
 {
-	VR_HeapFree (sky->cubemap_pixels);
+	VR_HeapFree (sky->cubemap_pixels); // QVR: the engine's counted heap
 	// Note: textures are freed by Mod_ClearAll / Mod_ResetAll
 	memset (sky, 0, sizeof (*sky));
 }
@@ -622,7 +624,7 @@ void Sky_NewMap (void)
 		if (!strcmp("skyfog", key) || !strcmp("fog_sky_factor", key)) // QVR: also the KEX key (Dawn of the Machine)
 		{
 			skyfog = atof(value);
-			Con_DPrintf ("sky fog %g (worldspawn %s)\n", skyfog, key);
+			Con_DPrintf ("sky fog %g (worldspawn %s)\n", skyfog, key); // QVR: the sky fog key read, in developer prints
 		}
 
 #if 1 //also accept non-standard keys

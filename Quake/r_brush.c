@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // r_brush.c: brush model rendering. renamed from r_surf.c
 
+// QVR BEGIN: includes (includes rounds: quakedef.h split)
 #include "q_defs.h"
 #include <stdlib.h>
 #include <string.h>
@@ -43,6 +44,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_gl.h"
 #include "SDL_stdinc.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 extern cvar_t gl_fullbrights, gl_overbright; //johnfitz
 
@@ -67,11 +69,13 @@ unsigned		*lightmap_data;
 gltexture_t		*lightmap_texture;
 int				lightmap_width;
 int				lightmap_height;
+// QVR BEGIN: the deluxemaps; the runtime brushes' lightmap slots (vr/vr_brushes.cpp)
 gltexture_t		*lux_texture;	// QVR: the light's directions (deluxemaps), laid out as lightmap_texture; NULL without
 static unsigned	*lux_data;		// QVR
 static qvr_brush_reserve_t	brush_reserve;	// QVR: the runtime brushes' slots (vr/vr_brushes.cpp), made at each map's load
 static short	*brush_reserve_lmblock;	// QVR: ... each slot's lightmap rectangle: its block, x and y in it (3 a slot)
 static int		*brush_reserve_lmxy;	// QVR: ... and its texel in lightmap_texture (2 a slot: brush_reserve.lmxy)
+// QVR END
 
 
 /*
@@ -93,6 +97,7 @@ texture_t *R_TextureAnimation (texture_t *base, int frame)
 	if (!base->anim_total)
 		return base;
 
+	// QVR BEGIN: mp_fuzz: a damaged svc_time draws frame 0
 	{
 		// QVR: a damaged server message's time (svc_time: negative, huge or NaN; mp_fuzz) made `relative` negative, no
 		// frame of the cycle matched it and the game ended in Sys_Error ("infinite cycle"): such a time draws frame 0
@@ -101,6 +106,7 @@ texture_t *R_TextureAnimation (texture_t *base, int frame)
 			tenths = 0.0;
 		relative = (int)tenths % base->anim_total;
 	}
+	// QVR END
 
 	count = 0;
 	while (base->anim_min > relative || base->anim_max <= relative)
@@ -132,7 +138,7 @@ static void Chart_Init (chart_t *chart, int width, int height)
 {
 	if (chart->width != width)
 	{
-		chart->allocated = (int *)VR_HeapRealloc (chart->allocated, sizeof (chart->allocated[0]) * width);
+		chart->allocated = (int *)VR_HeapRealloc (chart->allocated, sizeof (chart->allocated[0]) * width); // QVR: the engine's counted heap (vr/vr_alloccount.h)
 		if (!chart->allocated)
 			Sys_Error ("Chart_Init: could not allocate %" SDL_PRIu64 " bytes", (uint64_t) (sizeof (chart->allocated[0]) * width));
 	}
@@ -216,7 +222,7 @@ static int AllocBlock (int w, int h, short *x, short *y)
 		if (texnum == lightmap_count)
 		{
 			lightmap_count++;
-			lightmaps = (lightmap_t *) VR_HeapRealloc(lightmaps, sizeof(*lightmaps)*lightmap_count);
+			lightmaps = (lightmap_t *) VR_HeapRealloc(lightmaps, sizeof(*lightmaps)*lightmap_count); // QVR: the engine's counted heap
 			memset(&lightmaps[texnum], 0, sizeof(lightmaps[texnum]));
 			// as we're only tracking one texture, we don't need multiple copies any more.
 			Chart_Init (&lightmap_chart, LMBLOCK_WIDTH, LMBLOCK_HEIGHT);
@@ -329,12 +335,12 @@ static void GL_FreeLightmapData (void)
 {
 	if (lightmap_data)
 	{
-		VR_HeapFree (lightmap_data);
+		VR_HeapFree (lightmap_data); // QVR: the engine's counted heap
 		lightmap_data = NULL;
 	}
 	if (lightmaps)
 	{
-		VR_HeapFree (lightmaps);
+		VR_HeapFree (lightmaps); // QVR: the engine's counted heap
 		lightmaps = NULL;
 	}
 
@@ -363,11 +369,12 @@ static void GL_PackLitSurfaces (void)
 	short		blackofs[2];
 	int			blacklm;
 	msurface_t *surf;
-	// QVR (questrender): the faces the light tool left without a lightmap (no light reached them: a dark room's) get
+	// QVR BEGIN (questrender): the faces the light tool left without a lightmap (no light reached them: a dark room's) get
 	// blocks of their own, black, not one shared block, in a lit map: the dynamic lights summed into the lightmap
 	// (vr_gl_world_dlmap, the Standalone preset) light each face at its own texels; sharing, those faces stayed black
 	// under the flashlight (vrtutorial's dark course: 83% of its faces)
 	qboolean	own_black = cl.worldmodel && cl.worldmodel->lightdata;
+	// QVR END
 
 	// generate surface list
 	for (j=1 ; j<MAX_MODELS ; j++)
@@ -385,7 +392,7 @@ static void GL_PackLitSurfaces (void)
 
 			w = (surf->extents[0]>>4)+1;
 			h = (surf->extents[1]>>4)+1;
-			if (!surf->samples && !own_black)
+			if (!surf->samples && !own_black) // QVR: questrender: the unlit faces' own black blocks in a lit map (own_black)
 			{
 				maxblack[0] = q_max (maxblack[0], w);
 				maxblack[1] = q_max (maxblack[1], h);
@@ -404,8 +411,8 @@ static void GL_PackLitSurfaces (void)
 	if (VEC_SIZE (lit_surfs) == 0)
 		return;
 
-	lit_surf_order[0] = (int *) VR_HeapRealloc (lit_surf_order[0], sizeof (lit_surf_order[0][0]) * VEC_SIZE (lit_surfs));
-	lit_surf_order[1] = (int *) VR_HeapRealloc (lit_surf_order[1], sizeof (lit_surf_order[1][0]) * VEC_SIZE (lit_surfs));
+	lit_surf_order[0] = (int *) VR_HeapRealloc (lit_surf_order[0], sizeof (lit_surf_order[0][0]) * VEC_SIZE (lit_surfs)); // QVR: the engine's counted heap
+	lit_surf_order[1] = (int *) VR_HeapRealloc (lit_surf_order[1], sizeof (lit_surf_order[1][0]) * VEC_SIZE (lit_surfs)); // QVR: the engine's counted heap
 
 	if (!lit_surf_order[0] || !lit_surf_order[1])
 		Sys_Error ("GL_PackLitSurfaces: out of memory (%" SDL_PRIu64 " surfs)", (uint64_t) VEC_SIZE (lit_surfs));
@@ -457,7 +464,7 @@ static void GL_PackLitSurfaces (void)
 		smax *= GL_NumLightmapTaps (surf);
 		num_lightmap_samples += smax * tmax;
 
-		if (surf->samples || own_black)
+		if (surf->samples || own_black) // QVR: questrender: the unlit faces' own black blocks in a lit map (own_black)
 		{
 			surf->lightmaptexturenum = AllocBlock (smax, tmax, &surf->light_s, &surf->light_t);
 		}
@@ -504,7 +511,7 @@ void GL_BuildLightmaps (void)
 
 	// allocate lightmap blocks
 	GL_PackLitSurfaces ();
-	// QVR: the runtime brushes' lightmap rectangles (vr/vr_brushes.cpp), one a slot, after the map's own
+	// QVR BEGIN: the runtime brushes' lightmap rectangles (vr/vr_brushes.cpp), one a slot, after the map's own
 	memset (&brush_reserve, 0, sizeof (brush_reserve));
 	VR_HeapFree (brush_reserve_lmblock);
 	VR_HeapFree (brush_reserve_lmxy);
@@ -521,6 +528,7 @@ void GL_BuildLightmaps (void)
 			brush_reserve_lmblock[i * 3] = (short) AllocBlock (QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH,
 				&brush_reserve_lmblock[i * 3 + 1], &brush_reserve_lmblock[i * 3 + 2]);
 	}
+	// QVR END
 
 	// determine combined texture size and allocate memory for it
 	xblocks = (int) ceil (sqrt (lightmap_count));
@@ -544,7 +552,7 @@ void GL_BuildLightmaps (void)
 		(lightmap_bytes * lmsize) / (float)0x100000, 100.0 * num_lightmap_samples / lmsize
 	);
 
-	lightmap_data = (unsigned *) VR_HeapCalloc (lmsize, sizeof (*lightmap_data));
+	lightmap_data = (unsigned *) VR_HeapCalloc (lmsize, sizeof (*lightmap_data)); // QVR: the engine's counted heap
 	if (!lightmap_data)
 		Sys_Error ("GL_BuildLightmaps: out of memory on %" SDL_PRIu64 " bytes", (uint64_t)(lmsize * sizeof (*lightmap_data)));
 
@@ -568,7 +576,7 @@ void GL_BuildLightmaps (void)
 	for (i = 0, j = VEC_SIZE (lit_surfs); i < j; i++)
 		GL_FillSurfaceLightmap (lit_surfs[i]);
 
-	// QVR: the runtime brushes' rectangles, grey until a brush's light is written there
+	// QVR BEGIN: the runtime brushes' rectangles, grey until a brush's light is written there
 	if (brush_reserve.slots > 0)
 	{
 		int s, x, y;
@@ -606,6 +614,7 @@ void GL_BuildLightmaps (void)
 			SRC_LIGHTMAP, (byte *)lux_data, "", (src_offset_t)lux_data,
 			TEXPREF_ALPHA | TEXPREF_LINEAR | TEXPREF_NOPICMIP);
 	}
+	// QVR END
 
 	lightmap_texture =
 		TexMgr_LoadImage (cl.worldmodel, "lightmap", lightmap_width, lightmap_height,
@@ -640,7 +649,7 @@ size_t gl_bmodel_indirect_buffer_size = 0;
 GLuint gl_bmodel_surf_buffer = 0;
 GLuint gl_bmodel_marksurf_buffer = 0;
 GLuint gl_bmodel_marksurf_buffer_size = 0;
-// QVR: the bound path's world textures in arrays (vr/vr_worldarrays.cpp, r_world.c): each vertex's command (its
+// QVR BEGIN: the bound path's world textures in arrays (vr/vr_worldarrays.cpp, r_world.c): each vertex's command (its
 // model's texture: firstcmd + its index), and each command's indices at most (0: a runtime brush's slot, not merged)
 GLuint gl_bmodel_vertcmd_buffer = 0;
 int *gl_bmodel_cmdcap = NULL;
@@ -656,6 +665,7 @@ int gl_bmodel_buildserial = 0; // QVR: counts the commands' builds and deletes (
 // every other index) the GPU's cull fills with the surfaces a dynamic light touches; the first command (-1: none)
 int gl_bmodel_litcmd_first = -1;
 int gl_bmodel_litcmd_count = 0;
+// QVR END
 
 /*
 ==================
@@ -669,6 +679,7 @@ void GL_DeleteBModelBuffers (void)
 	GL_DeleteBuffer (gl_bmodel_indirect_buffer);
 	GL_DeleteBuffer (gl_bmodel_surf_buffer);
 	GL_DeleteBuffer (gl_bmodel_marksurf_buffer);
+	// QVR BEGIN: the bound path's arrays and the lit commands cleared
 	GL_DeleteBuffer (gl_bmodel_vertcmd_buffer); // QVR
 	VR_WorldArraysClear ();
 	gl_bmodel_vertcmd_buffer = 0;
@@ -681,6 +692,7 @@ void GL_DeleteBModelBuffers (void)
 	gl_bmodel_buildserial++;
 	gl_bmodel_litcmd_first = -1; // QVR
 	gl_bmodel_litcmd_count = 0;
+	// QVR END
 	gl_bmodel_vbo = 0;
 	gl_bmodel_vbo_size = 0;
 	gl_bmodel_ibo = 0;
@@ -726,7 +738,7 @@ void GL_BuildBModelVertexBuffer (void)
 
 // build vertex array
 	varray_bytes = sizeof (glvert_t) * numverts;
-	varray = (glvert_t *) VR_HeapMalloc (varray_bytes);
+	varray = (glvert_t *) VR_HeapMalloc (varray_bytes); // QVR: the engine's counted heap
 	if (!varray)
 		Sys_Error ("GL_BuildBModelVertexBuffer: out of memory on %u bytes", varray_bytes);
 	memset (varray + brush_reserve.firstvert, 0, sizeof (glvert_t) * (numverts - brush_reserve.firstvert)); // QVR
@@ -805,10 +817,12 @@ void GL_BuildBModelVertexBuffer (void)
 				t *= texscaley;
 
 				VectorCopy (vec, vert->pos);
+				// QVR BEGIN: the vertex's swell pin, its face's centre and its permanent decals' texel
 				vert->swellpin = 0.f;
 				VectorAdd (fa->mins, fa->maxs, vert->centre);
 				VectorScale (vert->centre, 0.5f, vert->centre);
 				VR_PermDecalsVertex (m, i, vec, vert->grime); // QVR: its texel in the permanent decals' layer
+				// QVR END
 				vert->st[0] = s;
 				vert->st[1] = t;
 
@@ -858,7 +872,7 @@ void GL_BuildBModelVertexBuffer (void)
 // upload to GPU
 	gl_bmodel_vbo_size = varray_bytes;
 	gl_bmodel_vbo = GL_CreateBuffer (GL_ARRAY_BUFFER, GL_STATIC_DRAW, "brushverts", varray_bytes, varray);
-	VR_HeapFree (varray);
+	VR_HeapFree (varray); // QVR: the engine's counted heap
 }
 
 /*
@@ -905,7 +919,7 @@ void GL_BuildBModelMarkBuffers (void)
 		for (i = 0; i < m->nummodelsurfaces; i++)
 			numtris += q_max (m->surfaces[i + m->firstmodelsurface].numedges, 2) - 2;
 	}
-	// QVR: the runtime brushes' slots after the map's commands and indices (vr/vr_brushes.cpp)
+	// QVR BEGIN: the runtime brushes' slots after the map's commands and indices (vr/vr_brushes.cpp)
 	brush_reserve.firstcmd = numtex;
 	brush_reserve.firstindex = numtris * 3;
 	numtex += brush_reserve.slots * QVR_BRUSH_SLOT_CMDS;
@@ -923,6 +937,7 @@ void GL_BuildBModelMarkBuffers (void)
 			numtris += q_max (cl.worldmodel->surfaces[i + cl.worldmodel->firstmodelsurface].numedges, 2) - 2;
 	}
 	R_WorldLitLeavesBuild (); // QVR: which lit commands a view's lights can fill (C4w)
+	// QVR END
 
 	// count marksurfaces used by worldmodel leafs
 	for (i = 0; i < cl.worldmodel->numleafs; i++)
@@ -932,19 +947,19 @@ void GL_BuildBModelMarkBuffers (void)
 	gl_bmodel_ibo_size = numtris * 3 * sizeof(idx[0]);
 	gl_bmodel_indirect_buffer_size = numtex * sizeof(cmds[0]);
 	gl_bmodel_marksurf_buffer_size = nummark * sizeof(mark[0]);
-	cmds = (bmodel_draw_indirect_t *) VR_HeapCalloc (numtex, sizeof(cmds[0]));
+	cmds = (bmodel_draw_indirect_t *) VR_HeapCalloc (numtex, sizeof(cmds[0])); // QVR: the engine's counted heap
 	if (!cmds)
 		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d cmds)", numtex);
-	idx = (GLuint *) VR_HeapCalloc (numtris * 3, sizeof(idx[0]));
+	idx = (GLuint *) VR_HeapCalloc (numtris * 3, sizeof(idx[0])); // QVR: the engine's counted heap
 	if (!idx)
 		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d indices)", numtris * 3);
-	mark = (bmodel_gpu_marksurf_t *) VR_HeapCalloc (nummark, sizeof (mark[0]));
+	mark = (bmodel_gpu_marksurf_t *) VR_HeapCalloc (nummark, sizeof (mark[0])); // QVR: the engine's counted heap
 	if (!mark)
 		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d marksurfs)", nummark);
-	surfs = (bmodel_gpu_surf_t *) VR_HeapCalloc (cl.worldmodel->numsurfaces, sizeof(surfs[0]));
+	surfs = (bmodel_gpu_surf_t *) VR_HeapCalloc (cl.worldmodel->numsurfaces, sizeof(surfs[0])); // QVR: the engine's counted heap
 	if (!surfs)
 		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d surfs)", cl.worldmodel->numsurfaces);
-	texidx = (int *) VR_HeapCalloc (maxnumtex, sizeof(texidx[0]));
+	texidx = (int *) VR_HeapCalloc (maxnumtex, sizeof(texidx[0])); // QVR: the engine's counted heap
 	if (!texidx)
 		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d tex indices)", maxnumtex);
 
@@ -1001,6 +1016,7 @@ void GL_BuildBModelMarkBuffers (void)
 		for (i = 0, s = m->surfaces + m->firstmodelsurface; i < m->nummodelsurfaces; i++, s++)
 			cmds[m->firstcmd + texidx[s->texinfo->texnum]].count += (q_max (s->numedges, 2) - 2) * 3;
 	}
+	// QVR BEGIN: C4v: the lit commands' capacities; the bound path's arrays (vr/vr_worldarrays.cpp)
 	for (i = 0; i < gl_bmodel_litcmd_count; i++) // QVR: a lit command's indices at most: its texture's (C4v)
 		cmds[gl_bmodel_litcmd_first + i].count = cmds[cl.worldmodel->firstcmd + i].count;
 
@@ -1016,6 +1032,7 @@ void GL_BuildBModelMarkBuffers (void)
 		for (i = 0; i < gl_bmodel_litcmd_count; i++) // QVR: the lit commands (C4v)
 			gl_bmodel_cmdcap[gl_bmodel_litcmd_first + i] = cmds[gl_bmodel_litcmd_first + i].count;
 	}
+	// QVR END
 
 	// compute per-drawcall index buffer offsets
 	sum = 0;
@@ -1060,6 +1077,7 @@ void GL_BuildBModelMarkBuffers (void)
 		cmds[i].firstIndex = sum;
 		sum += cmds[i].count;
 	}
+	// QVR BEGIN: C4v: the lit commands' indices, past the runtime brushes' slots
 	for (i = 0, sum = brush_reserve.firstindex + brush_reserve.slots * QVR_BRUSH_SLOT_INDEXES; i < gl_bmodel_litcmd_count; i++)
 	{ // QVR: past the runtime brushes' slots (their commands are empty here), empty until the cull fills them (C4v)
 		cmds[gl_bmodel_litcmd_first + i].firstIndex = sum;
@@ -1067,6 +1085,7 @@ void GL_BuildBModelMarkBuffers (void)
 		cmds[gl_bmodel_litcmd_first + i].count = 0;
 	}
 	SDL_assert (gl_bmodel_litcmd_count == 0 || sum <= numtris * 3);
+	// QVR END
 
 	// create gpu buffers
 	gl_bmodel_indirect_buffer = GL_CreateBuffer (GL_SHADER_STORAGE_BUFFER, GL_DYNAMIC_DRAW, "bmodel indirect cmds",
@@ -1082,6 +1101,7 @@ void GL_BuildBModelMarkBuffers (void)
 		sizeof(mark[0]) * nummark, mark
 	);
 
+	// QVR BEGIN: the bound path's vertex commands (vr/vr_worldarrays.cpp)
 	if (vertcmd) // QVR
 	{
 		gl_bmodel_vertcmd_buffer = GL_CreateBuffer (GL_SHADER_STORAGE_BUFFER, GL_STATIC_DRAW, "bmodel vertex commands",
@@ -1090,8 +1110,10 @@ void GL_BuildBModelMarkBuffers (void)
 		VR_HeapFree (vertcmd);
 		VR_WorldArraysNewMap ();
 	}
+	// QVR END
 
 	// free cpu-side arrays
+	// QVR BEGIN: the engine's counted heap; qfov3: the bound path keeps its commands
 	VR_HeapFree (texidx);
 	VR_HeapFree (surfs);
 	VR_HeapFree (mark);
@@ -1105,79 +1127,7 @@ void GL_BuildBModelMarkBuffers (void)
 	}
 	else
 		VR_HeapFree (cmds);
+	// QVR END
 }
 
-/*
-===============
-R_RuntimeBrushReserve, R_RuntimeBrushUpload, R_RuntimeBrushLightmap -- QVR
-
-The runtime brushes' slots (vr/vr_brushes.cpp; vr_api_render.h): written when a brush is made, changed or removed.
-===============
-*/
-int R_RuntimeBrushSlotsFor (int wanted)
-{
-	return q_max (0, q_min (wanted, QVR_BRUSH_MAX_SLOTS));
-}
-
-const qvr_brush_reserve_t *R_RuntimeBrushReserve (void)
-{
-	return &brush_reserve;
-}
-
-void R_RuntimeBrushUpload (int slot, const void *verts, int numverts, const unsigned *indexes, int numindexes,
-	const void *cmds, int numcmds)
-{
-	bmodel_draw_indirect_t	all[QVR_BRUSH_SLOT_CMDS];
-
-	if (slot < 0 || slot >= brush_reserve.slots || !gl_bmodel_vbo || !gl_bmodel_ibo || !gl_bmodel_indirect_buffer)
-		return;
-	numverts = q_min (numverts, QVR_BRUSH_SLOT_VERTS);
-	numindexes = q_min (numindexes, QVR_BRUSH_SLOT_INDEXES);
-	numcmds = q_min (numcmds, QVR_BRUSH_SLOT_CMDS);
-	if (numverts > 0)
-	{
-		GL_BindBuffer (GL_ARRAY_BUFFER, gl_bmodel_vbo);
-		GL_BufferSubDataFunc (GL_ARRAY_BUFFER, (GLintptr) ((brush_reserve.firstvert + slot * QVR_BRUSH_SLOT_VERTS) * sizeof (glvert_t)),
-			numverts * sizeof (glvert_t), verts);
-	}
-	if (numindexes > 0)
-	{
-		GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, gl_bmodel_ibo);
-		GL_BufferSubDataFunc (GL_ELEMENT_ARRAY_BUFFER, (GLintptr) ((brush_reserve.firstindex + slot * QVR_BRUSH_SLOT_INDEXES) * sizeof (GLuint)),
-			numindexes * sizeof (GLuint), indexes);
-	}
-	memset (all, 0, sizeof (all));
-	if (numcmds > 0)
-		memcpy (all, cmds, numcmds * sizeof (all[0]));
-	if (gl_bmodel_cmds && brush_reserve.firstcmd + (slot + 1) * QVR_BRUSH_SLOT_CMDS <= gl_bmodel_cmds_count) // QVR: the copy too (qfov3)
-		memcpy (gl_bmodel_cmds + brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS, all, sizeof (all));
-	GL_BindBuffer (GL_SHADER_STORAGE_BUFFER, gl_bmodel_indirect_buffer);
-	GL_BufferSubDataFunc (GL_SHADER_STORAGE_BUFFER, (GLintptr) ((brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS) * sizeof (all[0])),
-		sizeof (all), all);
-}
-
-void R_RuntimeBrushLightmap (int slot, const unsigned *texels, const unsigned *lux)
-{
-	int x, y, r;
-
-	if (slot < 0 || slot >= brush_reserve.slots || !lightmap_texture || !lightmap_data || !brush_reserve_lmxy || !texels)
-		return;
-	x = brush_reserve_lmxy[slot * 2];
-	y = brush_reserve_lmxy[slot * 2 + 1];
-	for (r = 0; r < QVR_BRUSH_SLOT_LMH; r++)
-		memcpy (lightmap_data + (y + r) * lightmap_width + x, texels + r * QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMW * sizeof (unsigned));
-	// (GL_Bind skips a texture already bound there, unit and all: the null texture first makes it select unit 0)
-	GL_Bind (GL_TEXTURE0, NULL);
-	GL_Bind (GL_TEXTURE0, lightmap_texture);
-	glTexSubImage2D (GL_TEXTURE_2D, 0, x, y, QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH, GL_RGBA, GL_UNSIGNED_BYTE, texels);
-	if (lux && lux_texture && lux_data)
-	{
-		for (r = 0; r < QVR_BRUSH_SLOT_LMH; r++)
-			memcpy (lux_data + (y + r) * lightmap_width + x, lux + r * QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMW * sizeof (unsigned));
-		GL_Bind (GL_TEXTURE0, NULL);
-		GL_Bind (GL_TEXTURE0, lux_texture);
-		glTexSubImage2D (GL_TEXTURE_2D, 0, x, y, QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH, GL_RGBA, GL_UNSIGNED_BYTE, lux);
-	}
-	if (vr_perf_recording) // QVR: the perf recorder (its time is the driver's, later: a count)
-		VR_PerfEvent (VR_PERF_LIGHTMAP, 0.0, "runtime brush");
-}
+#include "vr/iw/r_brush_runtime.c" // QVR: the runtime brushes' slots, upload and lightmaps (vr/vr_brushes.cpp) (moved out as it was)
