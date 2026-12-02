@@ -1,0 +1,13 @@
+# posestudio_pages: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (posepar; docs/vr-port/POSE_PARITY.md)
+title Pose Studio pages: a frozen shotgun grunt and a two-handed enforcer close by, the Pose Studio on
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+cvar vr_agrunt_dual_chance 0
+# Shotgun (a single gun: its off hand on the fore-end)
+spawnarmed monster_vr_grunt 4 0 48 0
+# Nail pistol x2 (the off hand's own grip: Hand: Off)
+spawnarmed monster_vr_enforcer 6 6 48 -112
+cmd vr_posestudio
+hint Pose Studio pages: the panel's Page button (bottom left) steps Pose, Grips, Keys, View. Grips: Hand, Every Weapon / This Weapon, Reset Grip, then Place X/Y/Z and Pitch/Yaw/Roll with [-] and [+] (touch a value for its step). Keys: < Part >, X/Y/Z, IK Stretch, Off Hand, Reset Part, Key >, < Pose >, Make Override. View: the game's layers. Redo and Print on every page. The same numbers as the flat Rig Studio's Pose Studio Data window.

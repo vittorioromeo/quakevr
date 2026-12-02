@@ -48,6 +48,10 @@
 #include "vr_weapons.hpp"
 
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/PtrDiffT.hpp"
+#include "Zancle/Base/Strstr.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "vr_testkit.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -63,6 +67,11 @@
 
 #include <stdio.h>
 #include <time.h>
+
+namespace qvr::rigstudio::detail
+{
+void snapshotsChanged(); // (vr_rigstudio_qol.cpp: its Snapshots window reads the file again)
+}
 
 namespace qvr::posestudio
 {
@@ -128,15 +137,68 @@ enum ButtonId : int
     BtnRecentre,
     // In the Pickup pose (agent/sharedpickup): the class's own Pickup or the shared one (its own row under the rest)
     BtnPickupOverride,
-    BtnCount
+    // The panel's pages (posepar: the flat Rig Studio's Pose Studio Data, Layers and Edit menu in VR; parity table
+    // docs/vr-port/POSE_PARITY.md). The bottom row on every page: Page (cycles), Print, Redo.
+    BtnPage,
+    BtnPrint,
+    BtnRedo,
+    // Grips (the Pose Studio Data window's Grips tab): the hand, the scope, Reset; six rows of [-] [value] [+]
+    BtnGripHand,
+    BtnGripScope,
+    BtnGripReset,
+    BtnGripMinus, // 6 each: Place x y z, Angles x y z (a value's press: its step)
+    BtnGripValue = BtnGripMinus + 6,
+    BtnGripPlus  = BtnGripValue + 6,
+    // Keys (its Pose Keys tab): the part, three rows of [-] [value] [+], IK Stretch, Off Hand, Reset Part, Key >,
+    // < Pose, Make Override, Pose >
+    BtnKeyPartPrev = BtnGripPlus + 6,
+    BtnKeyPart,
+    BtnKeyPartNext,
+    BtnKeyMinus, // 3 each: x y z
+    BtnKeyValue     = BtnKeyMinus + 3,
+    BtnKeyPlus      = BtnKeyValue + 3,
+    BtnStretchMinus = BtnKeyPlus + 3,
+    BtnStretch,
+    BtnStretchPlus,
+    BtnOffHand,
+    BtnKeyPartReset,
+    BtnKeyPhase,
+    BtnKeyPosePrev,
+    BtnKeyOverride,
+    BtnKeyPoseNext,
+    // View (the Tools window's Layers: the game's procedural layers on the drawn model; put back on leaving)
+    BtnLayer, // 5: Arms on Weapons, Legs, Upper Body Held, Smoothing, Hit Reactions
+    BtnViewFrozen = BtnLayer + 5,
+    // Snapshots (the Rig Studio's Snapshots window: every pose key, grip and IK stretch under a name, its file
+    // quakevr/rigstudio_snapshots.txt): Save New, < Newer, Older >; six rows of [name] [Restore] [Forget], the newest first
+    BtnSnapSave,
+    BtnSnapNewer,
+    BtnSnapOlder,
+    BtnSnapName,
+    BtnSnapRestore = BtnSnapName + 6,
+    BtnSnapForget  = BtnSnapRestore + 6,
+    BtnCount       = BtnSnapForget + 6
 };
+
+// The panel's pages (the legacy buttons above BtnPage are the Pose page's; the handle bar and the bottom row every page's)
+enum PageId : int
+{
+    PagePose,
+    PageGrips,
+    PageKeys,
+    PageView,
+    PageSnaps,
+    PageCount
+};
+constexpr const char* pageNames[PageCount] = {"Pose", "Grips", "Keys", "View", "Snapshots"};
+constexpr int         LAYER_COUNT          = 5;
 
 // Each button's place on the panel: column (-1, 0, 1), row (0 the top: the handle bar)
 struct Place
 {
     int col, row;
 };
-constexpr Place buttonPlace[BtnCount] = {
+constexpr Place buttonPlace[BtnPickupOverride + 1] = {
     {0, 3},  // Scope
     {0, 4},  // Undo
     {1, 3},  // Reset Grips
@@ -166,7 +228,70 @@ constexpr Place buttonPlace[BtnCount] = {
     {1, 0},  // Recentre
     {0, 7},  // (Pickup) Make Override / Use Shared
 };
-constexpr int PANEL_ROWS = 8;
+constexpr int PANEL_ROWS = 9; // (row 8: Page, Print, Redo)
+
+// A button's place: the table's, else the pages' (their rows 1..7; row 8 the bottom row)
+[[nodiscard]] Place placeOf(int b)
+{
+    if (b <= BtnPickupOverride)
+    {
+        return buttonPlace[b];
+    }
+    if (b >= BtnPage && b <= BtnRedo)
+    {
+        return Place{b - BtnPage - 1, 8};
+    }
+    if (b >= BtnGripHand && b <= BtnGripReset)
+    {
+        return Place{b - BtnGripHand - 1, 1};
+    }
+    if (b >= BtnGripMinus && b < BtnKeyPartPrev)
+    {
+        return Place{(b - BtnGripMinus) / 6 - 1, 2 + (b - BtnGripMinus) % 6};
+    }
+    if (b >= BtnKeyPartPrev && b <= BtnKeyPartNext)
+    {
+        return Place{b - BtnKeyPartPrev - 1, 1};
+    }
+    if (b >= BtnKeyMinus && b < BtnStretchMinus)
+    {
+        return Place{(b - BtnKeyMinus) / 3 - 1, 2 + (b - BtnKeyMinus) % 3};
+    }
+    if (b >= BtnStretchMinus && b <= BtnKeyPoseNext)
+    {
+        return Place{(b - BtnStretchMinus) % 3 - 1, 5 + (b - BtnStretchMinus) / 3};
+    }
+    if (b >= BtnLayer && b <= BtnViewFrozen)
+    {
+        return Place{(b - BtnLayer) % 3 - 1, 1 + (b - BtnLayer) / 3};
+    }
+    if (b >= BtnSnapSave && b <= BtnSnapOlder)
+    {
+        return Place{b - BtnSnapSave - 1, 1};
+    }
+    if (b >= BtnSnapName && b < BtnCount)
+    {
+        return Place{(b - BtnSnapName) / 6 - 1, 2 + (b - BtnSnapName) % 6};
+    }
+    return Place{0, 0};
+}
+
+// The page a button is on (-1: every page)
+[[nodiscard]] int pageOf(int b)
+{
+    return b >= BtnFold && b <= BtnRecentre             ? -1
+           : b <= BtnPickupOverride                     ? PagePose
+           : b >= BtnPage && b <= BtnRedo               ? -1
+           : b >= BtnGripHand && b < BtnKeyPartPrev     ? PageGrips
+           : b >= BtnKeyPartPrev && b <= BtnKeyPoseNext ? PageKeys
+           : b >= BtnLayer && b <= BtnViewFrozen        ? PageView
+                                                        : PageSnaps;
+}
+
+// The steps a value's [-] [+] take (a value's press: the next): places (units), turns (degrees)
+constexpr float placeSteps[4] = {0.05f, 0.25f, 1.f, 5.f};
+constexpr float turnSteps[4]  = {0.25f, 1.f, 5.f, 15.f};
+constexpr float STRETCH_STEP  = 0.05f;
 
 constexpr int   grabStartPart  = 99;    // partPoint's: the controller where the grab began
 constexpr float PANEL_DISTANCE = 0.55f; // metres from the eyes...
@@ -251,15 +376,38 @@ struct ClassNote
 };
 constexpr int CLASS_NOTES = 32;
 
+// Everything the studio edits, as one undo step (and Cancel's): the grips, the pose keys, the IK stretch, the take's
+// chest bends.
+struct Snap
+{
+    za::String grips, poses, stretch;
+    float      bend{0.f}, bendKneel{0.f};
+
+    [[nodiscard]] bool operator==(const Snap& o) const
+    {
+        return grips == o.grips && poses == o.poses && stretch == o.stretch && bend == o.bend && bendKneel == o.bendKneel;
+    }
+};
+
 struct Session
 {
-    bool                   active{false};
-    int                    world{0};
-    int                    returnPage{-1};
-    float                  freezeWas{0.f};
-    za::String             entry;           // vr_agrunt_grips on entering (Cancel)
-    za::String             entryPoses;      // vr_agrunt_poses
-    za::Vector<za::String> undo, undoPoses; // (snapshots of both, together)
+    bool             active{false};
+    int              world{0};
+    int              returnPage{-1};
+    float            freezeWas{0.f};
+    Snap             entry;      // on entering (Cancel)
+    za::Vector<Snap> undo, redo; // (Redo: what Undo took back, until the next edit)
+    // the pages (posepar): the one shown; Grips: the hand, a value's step; Keys: the part, its step; a run of presses
+    // on one value made one undo step; View: the layers as they were on entering (put back on leaving if changed)
+    int    page{PagePose};
+    int    gripHand{0};
+    int    gripStep[2]{2, 2}; // (placeSteps, turnSteps)
+    int    keyPart{0};
+    int    keyStep{2};
+    int    lastStep{-1};
+    double lastStepAt{-1.0};
+    bool   layersTouched{false};
+    float  layerWas[LAYER_COUNT]{};
     // the pose shown and edited (stage 2): the pose (agpose::Pose), a strike's phase, Play's count; a weapon's drag
     // moves its pose's place (else, Weapon: Grip, turns it in its hand: stage 1)
     int  pose{agpose::Carry};
@@ -786,20 +934,36 @@ void posestudioSay(const za::String& text)
     toolpanel::say(ses.feedback, ses.feedbackUntil, "Pose Studio", text, 3.0);
 }
 
+[[nodiscard]] Snap snapNow()
+{
+    return Snap{za::String{vr_agrunt_grips.string},
+                za::String{vr_agrunt_poses.string},
+                za::String{vr_agrunt_ik_stretch.string},
+                vr_agrunt_take_bend.value,
+                vr_agrunt_take_bend_kneel.value};
+}
+
+void applySnap(const Snap& s)
+{
+    Cvar_SetQuick(&vr_agrunt_grips, s.grips.cStr());
+    Cvar_SetQuick(&vr_agrunt_poses, s.poses.cStr());
+    Cvar_SetQuick(&vr_agrunt_ik_stretch, s.stretch.cStr());
+    Cvar_SetValueQuick(&vr_agrunt_take_bend, s.bend);
+    Cvar_SetValueQuick(&vr_agrunt_take_bend_kneel, s.bendKneel);
+}
+
 void pushUndo()
 {
-    toolpanel::pushUndo(ses.undo, UNDO_MAX, za::String{vr_agrunt_grips.string});
-    toolpanel::pushUndo(ses.undoPoses, UNDO_MAX, za::String{vr_agrunt_poses.string}); // (the two stacks the same size)
+    toolpanel::pushUndo(ses.undo, UNDO_MAX, snapNow());
+    ses.redo.clear();
 }
 
 // The last snapshot dropped if nothing changed since.
 void dropUnchangedUndo()
 {
-    if (!ses.undo.empty() && ses.undo.back() == za::String{vr_agrunt_grips.string} &&
-        ses.undoPoses.back() == za::String{vr_agrunt_poses.string})
+    if (!ses.undo.empty() && ses.undo.back() == snapNow())
     {
         ses.undo.popBack();
-        ses.undoPoses.popBack();
     }
 }
 
@@ -1401,11 +1565,30 @@ void undo()
         posestudioSay("nothing to undo");
         return;
     }
-    Cvar_SetQuick(&vr_agrunt_grips, ses.undo.back().cStr());
-    Cvar_SetQuick(&vr_agrunt_poses, ses.undoPoses.back().cStr());
+    toolpanel::pushUndo(ses.redo, UNDO_MAX, snapNow());
+    applySnap(ses.undo.back());
     ses.undo.popBack();
-    ses.undoPoses.popBack();
+    ses.lastStep = -1;
     posestudioSay("undone");
+}
+
+// Redo (the Rig Studio's Edit > Redo): what Undo took back, again.
+void redo()
+{
+    if (ses.grab.part >= 0)
+    {
+        return;
+    }
+    if (ses.redo.empty())
+    {
+        posestudioSay("nothing to redo");
+        return;
+    }
+    toolpanel::pushUndo(ses.undo, UNDO_MAX, snapNow());
+    applySnap(ses.redo.back());
+    ses.redo.popBack();
+    ses.lastStep = -1;
+    posestudioSay("redone");
 }
 
 // The subject's pose's keys back to the shipped ones (every phase of a strike).
@@ -1611,8 +1794,791 @@ void toggleLive()
     (void)poselive::start(n->ent);
 }
 
+// --- the pages (posepar: the flat Rig Studio's Pose Studio Data, Layers and Redo on the VR panel) ----------------------
+
+void                      press(int b);
+[[nodiscard]] const char* buttonLabel(int b);
+
+// The View page's layers (the Rig Studio's Tools > Layers): the game's procedural layers on the drawn model.
+constexpr const char* layerNames[LAYER_COUNT] = {"Arms on Weapons", "Legs (kneel)", "Upper Body Held", "Smoothing", "Hit Reactions"};
+
+[[nodiscard]] float layerValue(int i)
+{
+    switch (i)
+    {
+        case 0:
+            return vr_agrunt_ik.value;
+        case 1:
+            return vr_aglegs.value;
+        case 2:
+            return vr_agrunt_upper.value;
+        case 3:
+            return Cvar_VariableValue("r_lerpmodels");
+        default:
+            return vr_hit_react.value;
+    }
+}
+
+void setLayer(int i, float v)
+{
+    switch (i)
+    {
+        case 0:
+            Cvar_SetValueQuick(&vr_agrunt_ik, v);
+            break;
+        case 1:
+            Cvar_SetValueQuick(&vr_aglegs, v);
+            break;
+        case 2:
+            Cvar_SetValueQuick(&vr_agrunt_upper, v);
+            break;
+        case 3:
+            Cvar_SetValue("r_lerpmodels", v);
+            break;
+        default:
+            Cvar_SetValueQuick(&vr_hit_react, v);
+            break;
+    }
+}
+
+[[nodiscard]] bool layerOn(int i)
+{
+    return i == 3 ? layerValue(i) >= 3.f : layerValue(i) != 0.f;
+}
+
+void toggleLayer(int i)
+{
+    const bool on     = !layerOn(i);
+    ses.layersTouched = true;
+    setLayer(i, i == 3 ? (on ? 3.f : 1.f) : (on ? 1.f : 0.f)); // (smoothing: r_lerpmodels 3 or 1, as the Rig Studio's)
+    posestudioSay(va("%s: %s (put back when you leave)", layerNames[i], on ? "on" : "off"));
+}
+
+// A run of presses on one value is one undo step (a press within 2 s of the last on the same button).
+void stepUndo(int b)
+{
+    const bool fresh = ses.lastStep != b || realtime - ses.lastStepAt > 2.0 || ses.undo.empty();
+    if (fresh)
+    {
+        pushUndo();
+    }
+    else
+    {
+        ses.redo.clear();
+    }
+    ses.lastStep   = b;
+    ses.lastStepAt = realtime;
+}
+
+constexpr const char* gripHandNames[aggrip::NumHands] = {"Main", "Off (dual)", "Second"};
+constexpr const char* gripAxisNames[6]                = {"Place X", "Place Y", "Place Z", "Pitch", "Yaw", "Roll"};
+
+// The Grips page's entry (the Pose Studio Data window's Grips tab): the subject's kind, the slot its scope and hand
+// edit (aggrip::allWeapons: Every Weapon, the kind's global) and the offset there. False: no subject, or (This Weapon)
+// no weapon in that hand.
+[[nodiscard]] bool gripEntry(const Note*& n, int& slot, aggrip::Offset& o)
+{
+    n = current();
+    if (!n)
+    {
+        return false;
+    }
+    slot = scopeAll() ? aggrip::allWeapons : (ses.gripHand == aggrip::Off ? n->slotL : n->slot);
+    if (slot == -1)
+    {
+        return false;
+    }
+    o = slot == aggrip::allWeapons ? aggrip::global(n->kind, ses.gripHand) : aggrip::offset(n->kind, slot, ses.gripHand);
+    return true;
+}
+
+[[nodiscard]] float& gripField(aggrip::Offset& o, int axis)
+{
+    return axis < 3 ? o.pos[axis] : o.angles[axis - 3];
+}
+
+[[nodiscard]] float gripStepOf(int axis)
+{
+    return axis < 3 ? placeSteps[ses.gripStep[0]] : turnSteps[ses.gripStep[1]];
+}
+
+void gripRefused(const Note* n)
+{
+    posestudioSay(n ? "the subject holds no weapon in that hand (or pick Every Weapon)"
+                    : "no armed humanoid near: walk up to one");
+}
+
+void stepGrip(int axis, float sign, int b)
+{
+    const Note*    n    = nullptr;
+    int            slot = -1;
+    aggrip::Offset o;
+    if (!gripEntry(n, slot, o))
+    {
+        gripRefused(n);
+        return;
+    }
+    const bool turn = axis >= 3;
+    float&     f    = gripField(o, axis);
+    f               = za::clamp(f + sign * gripStepOf(axis), turn ? -180.f : -40.f, turn ? 180.f : 40.f);
+    stepUndo(b);
+    aggrip::set(n->kind, slot, ses.gripHand, o);
+    dropUnchangedUndo();
+    posestudioSay(va("%s grip (%s): %s %.2f",
+                     gripHandNames[ses.gripHand],
+                     slot == aggrip::allWeapons ? "every weapon" : slotLabel(slot),
+                     gripAxisNames[axis],
+                     static_cast<double>(f)));
+}
+
+void resetGripEntry()
+{
+    const Note*    n    = nullptr;
+    int            slot = -1;
+    aggrip::Offset o;
+    if (!gripEntry(n, slot, o))
+    {
+        gripRefused(n);
+        return;
+    }
+    pushUndo();
+    aggrip::resetEntries(n->kind, slot);
+    dropUnchangedUndo();
+    posestudioSay(va("%s: %s grips back to the defaults",
+                     agpose::kindsName(n->kind),
+                     slot == aggrip::allWeapons ? "every weapon's" : slotLabel(slot)));
+}
+
+// The Keys page's fields (the Pose Studio Data window's Pose Keys tab): the subject's pose key's parts (the off hand's
+// grip on a gun; the Dazzle Shield's extra), in Pickup the legs' key and the take's chest bends.
+struct KeyField
+{
+    int what{0}; // 0 the pose key's part, 1 the legs' key's (Pickup), 2 the chest bends (x standing, y kneeling)
+    int part{0};
+    const char* name{""};
+    bool        turn{false};
+};
+constexpr const char* keyPartNames[agpose::numOldParts] =
+    {"Right Place", "Right Turn", "Left Place", "Left Turn", "R Elbow Pole", "L Elbow Pole", "Torso Turn"};
+constexpr const char* legPartNames[6] =
+    {"Pelvis Place", "Pelvis Turn", "Planted Foot", "Kneel Knee Pole", "Kneeling Foot", "Planted Knee Pole"};
+constexpr int         KEY_FIELDS_MOST                   = 20;
+constexpr const char* offHandShort[agpose::NumOffModes] = {"Off Hand: Auto", "Off Hand: On Gun", "Off Hand: Free"};
+
+[[nodiscard]] int keyFields(int klass, KeyField* out)
+{
+    int        c      = 0;
+    const bool dazzle = ses.pose == agpose::Dazzle;
+    for (int p = 0; p < agpose::numOldParts; p++)
+    {
+        out[c++] = KeyField{0, p, keyPartNames[p], p == agpose::RTurn || p == agpose::LTurn || p == agpose::Torso};
+    }
+    if (dazzle)
+    {
+        out[c++] = KeyField{0, agpose::DazzleExtra, "Shield Extra", false};
+    }
+    else if (agpose::isGunCategory(klass))
+    {
+        out[c++] = KeyField{0, agpose::GripPos, "Left Grip Place", false};
+        out[c++] = KeyField{0, agpose::GripTurn, "Left Grip Turn", true};
+    }
+    if (ses.pose == agpose::Pickup)
+    {
+        for (int p = 0; p < 6; p++)
+        {
+            out[c++] = KeyField{1, p, legPartNames[p], p == agpose::LegPelvisTurn};
+        }
+        out[c++] = KeyField{2, 0, "Chest Bend", true};
+    }
+    return c;
+}
+
+// The subject, its class and the Keys page's field now. False: no subject.
+[[nodiscard]] bool keyField(const Note*& n, int& klass, KeyField& f)
+{
+    n     = current();
+    klass = n ? classOf(n->ent) : -1;
+    if (!n || klass < 0)
+    {
+        return false;
+    }
+    KeyField  all[KEY_FIELDS_MOST];
+    const int count = keyFields(klass, all);
+    ses.keyPart     = ((ses.keyPart % count) + count) % count;
+    f               = all[ses.keyPart];
+    return true;
+}
+
+[[nodiscard]] int keyCodeOf(const Note& n, int klass, const KeyField& f)
+{
+    return f.what == 1 ? agpose::legCode(n.kind, agpose::Pickup)
+                       : agpose::code(n.kind, klass, ses.pose, agpose::isStrike(ses.pose) ? ses.phase : 0);
+}
+
+[[nodiscard]] glm::vec3 keyFieldValue(const Note& n, int klass, const KeyField& f)
+{
+    return f.what == 2 ? glm::vec3{vr_agrunt_take_bend.value, vr_agrunt_take_bend_kneel.value, 0.f}
+                       : agpose::value(keyCodeOf(n, klass, f)).v[f.part];
+}
+
+void stepKeyField(int axis, float sign, int b)
+{
+    const Note* n     = nullptr;
+    int         klass = -1;
+    KeyField    f;
+    if (!keyField(n, klass, f))
+    {
+        posestudioSay("no armed humanoid near: walk up to one");
+        return;
+    }
+    if (f.what == 2 && axis == 2)
+    {
+        posestudioSay("Chest Bend: X standing, Y kneeling (degrees at the take's lowest)");
+        return;
+    }
+    const float step = f.turn ? turnSteps[ses.keyStep] : placeSteps[ses.keyStep];
+    stepUndo(b);
+    float v = 0.f;
+    if (f.what == 2)
+    {
+        cvar_t& cv = axis == 0 ? vr_agrunt_take_bend : vr_agrunt_take_bend_kneel;
+        v          = za::clamp(cv.value + sign * step, 0.f, 90.f);
+        Cvar_SetValueQuick(&cv, v);
+    }
+    else
+    {
+        const int   code = keyCodeOf(*n, klass, f);
+        agpose::Key k    = agpose::value(code);
+        k.v[f.part][axis] += sign * step;
+        v = k.v[f.part][axis];
+        agpose::set(code, k);
+    }
+    dropUnchangedUndo();
+    posestudioSay(
+        va("%s %c: %.2f (%s)", f.name, 'X' + axis, static_cast<double>(v), agpose::poseTitle(n->kind, klass, ses.pose)));
+}
+
+void resetKeyField()
+{
+    const Note* n     = nullptr;
+    int         klass = -1;
+    KeyField    f;
+    if (!keyField(n, klass, f))
+    {
+        posestudioSay("no armed humanoid near: walk up to one");
+        return;
+    }
+    pushUndo();
+    if (f.what == 2)
+    {
+        Cvar_SetQuick(&vr_agrunt_take_bend, vr_agrunt_take_bend.default_string);
+        Cvar_SetQuick(&vr_agrunt_take_bend_kneel, vr_agrunt_take_bend_kneel.default_string);
+    }
+    else
+    {
+        const int   code = keyCodeOf(*n, klass, f);
+        agpose::Key k    = agpose::value(code);
+        k.v[f.part]      = agpose::shippedValue(code).v[f.part];
+        agpose::set(code, k);
+    }
+    dropUnchangedUndo();
+    posestudioSay(va("%s back to the shipped value", f.name));
+}
+
+void stepStretch(float sign, int b)
+{
+    const Note* n     = current();
+    const int   klass = n ? classOf(n->ent) : -1;
+    if (!n || klass < 0)
+    {
+        posestudioSay("no armed humanoid near: walk up to one");
+        return;
+    }
+    stepUndo(b);
+    const float by = za::clamp(agpose::stretch(n->kind, klass) + sign * STRETCH_STEP, 1.f, agpose::stretchMost);
+    agpose::setStretch(n->kind, klass, by);
+    dropUnchangedUndo();
+    posestudioSay(va("IK stretch (%s, %s): %.2f; used now %.2f (R) %.2f (L)",
+                     agpose::kindsName(n->kind),
+                     agpose::className(klass),
+                     static_cast<double>(agpose::stretch(n->kind, klass)),
+                     static_cast<double>(n->placed.stretch[0]),
+                     static_cast<double>(n->placed.stretch[1])));
+}
+
+void cycleOffHand()
+{
+    const Note* n     = current();
+    const int   klass = n ? classOf(n->ent) : -1;
+    if (!n || klass < 0 || !agpose::isGunCategory(klass) || ses.pose == agpose::Dazzle)
+    {
+        posestudioSay("Off Hand: a single gun's poses only");
+        return;
+    }
+    const int   code = agpose::code(n->kind, klass, ses.pose, agpose::isStrike(ses.pose) ? ses.phase : 0);
+    agpose::Key k    = agpose::value(code);
+    const int   mode = (agpose::offModeOf(k.v[agpose::OffHand]) + 1) % agpose::NumOffModes;
+    pushUndo();
+    k.v[agpose::OffHand] = glm::vec3{static_cast<float>(mode), 0.f, 0.f};
+    agpose::set(code, k);
+    dropUnchangedUndo();
+    posestudioSay(va("off hand in %s: %s", agpose::poseTitle(n->kind, klass, ses.pose), agpose::offModeName(mode)));
+}
+
+[[nodiscard]] bool keyOffHandShown()
+{
+    const Note* n = current();
+    return n && agpose::isGunCategory(classOf(n->ent)) && ses.pose != agpose::Dazzle;
+}
+
+void printAll()
+{
+    Cbuf_AddText("vr_agrunt_pose_dump\nvr_agrunt_grip_dump\n");
+    posestudioSay("the pose keys and grips printed as code (the console)");
+}
+
+void readSnaps();
+
+void setPage(int p)
+{
+    ses.page     = ((p % PageCount) + PageCount) % PageCount;
+    ses.lastStep = -1;
+    constexpr const char* hints[PageCount] =
+        {"Pose: grip a box and move it; step the poses and keys",
+         "Grips: the hand's grip offset on its weapon ([-] [+]; touch a value: its step)",
+         "Keys: the pose key's numbers, part by part ([-] [+]; touch a value: its step)",
+         "View: the game's layers on the drawn model (put back when you leave)",
+         "Snapshots: every pose key, grip and IK stretch saved, put back at once (the Rig Studio's too)"};
+    if (ses.page == PageSnaps)
+    {
+        readSnaps();
+    }
+    posestudioSay(hints[ses.page]);
+}
+
+// The Snapshots page: the Rig Studio's named snapshots (quakevr/rigstudio_snapshots.txt, a line each: name, poses,
+// grips, stretch, tab-separated), read on each change; a VR save is named by its time.
+struct NamedSnap
+{
+    za::String name, poses, grips, stretch;
+};
+struct SnapList
+{
+    za::Vector<NamedSnap> list;
+    int                   first{0}; // the page's first row (0: the newest)
+};
+SnapList snapList; // seat-shared: the file's lines
+
+[[nodiscard]] const char* snapsPath()
+{
+    return va("%s/rigstudio_snapshots.txt", com_gamedir);
+}
+
+void readSnaps()
+{
+    snapList.first = 0;
+    snapList.list.clear();
+    za::String text;
+    if (!files::readText(snapsPath(), text))
+    {
+        return;
+    }
+    files::forLines(za::StringView{text.cStr()},
+                    [](za::StringView line)
+    {
+        NamedSnap s;
+        int       field = 0;
+        files::forPieces(line,
+                         '\t',
+                         [&](za::StringView piece)
+        {
+            (field == 0 ? s.name : field == 1 ? s.poses : field == 2 ? s.grips : s.stretch) = za::String{piece};
+            field++;
+        });
+        if (field >= 1 && !s.name.empty())
+        {
+            snapList.list.pushBack(s);
+        }
+    });
+}
+
+void writeSnaps()
+{
+    za::String text;
+    for (const NamedSnap& s : snapList.list)
+    {
+        text += s.name + "\t" + s.poses + "\t" + s.grips + "\t" + s.stretch + "\n";
+    }
+    if (!files::writeText(snapsPath(), za::StringView{text.cStr()}))
+    {
+        posestudioSay("snapshots: could not write the file");
+    }
+    rigstudio::detail::snapshotsChanged(); // (the Rig Studio reads them again)
+}
+
+// Row `r`'s snapshot (the newest first), else -1.
+[[nodiscard]] int snapAt(int r)
+{
+    const int i = static_cast<int>(snapList.list.size()) - 1 - (snapList.first + r);
+    return i >= 0 ? i : -1;
+}
+
+void saveSnap()
+{
+    readSnaps();
+    const za::String stamp = files::timestamp(time(nullptr), "VR %m-%d %H:%M:%S");
+    za::String       name  = stamp;
+    for (int n = 2;; n++)
+    {
+        bool taken = false;
+        for (const NamedSnap& s : snapList.list)
+        {
+            taken = taken || s.name == name;
+        }
+        if (!taken)
+        {
+            break;
+        }
+        name = va("%s (%d)", stamp.cStr(), n);
+    }
+    snapList.list.pushBack(NamedSnap{name,
+                                     za::String{vr_agrunt_poses.string},
+                                     za::String{vr_agrunt_grips.string},
+                                     za::String{vr_agrunt_ik_stretch.string}});
+    snapList.first = 0;
+    writeSnaps();
+    posestudioSay(va("snapshot \"%s\" saved", name.cStr()));
+}
+
+void restoreSnap(int r)
+{
+    const int i = snapAt(r);
+    if (i < 0)
+    {
+        return;
+    }
+    const NamedSnap s = snapList.list[static_cast<za::SizeT>(i)];
+    pushUndo();
+    Cvar_SetQuick(&vr_agrunt_poses, s.poses.cStr());
+    Cvar_SetQuick(&vr_agrunt_grips, s.grips.cStr());
+    Cvar_SetQuick(&vr_agrunt_ik_stretch, s.stretch.cStr());
+    dropUnchangedUndo();
+    posestudioSay(va("snapshot \"%s\" restored (Undo: back)", s.name.cStr()));
+}
+
+void forgetSnap(int r)
+{
+    const int i = snapAt(r);
+    if (i < 0)
+    {
+        return;
+    }
+    const za::String name = snapList.list[static_cast<za::SizeT>(i)].name;
+    snapList.list.erase(snapList.list.begin() + static_cast<za::PtrDiffT>(i));
+    writeSnaps();
+    posestudioSay(va("snapshot \"%s\" forgotten", name.cStr()));
+}
+
+void pressPage(int b)
+{
+    if (b >= BtnSnapName && b < BtnSnapRestore)
+    {
+        const int i = snapAt(b - BtnSnapName);
+        posestudioSay(i >= 0 ? va("%s: Restore puts it back", snapList.list[static_cast<za::SizeT>(i)].name.cStr()) : "");
+    }
+    else if (b >= BtnSnapRestore && b < BtnSnapForget)
+    {
+        restoreSnap(b - BtnSnapRestore);
+    }
+    else if (b >= BtnSnapForget && b < BtnCount)
+    {
+        forgetSnap(b - BtnSnapForget);
+    }
+    else if (b == BtnSnapSave)
+    {
+        saveSnap();
+    }
+    else if (b == BtnSnapNewer || b == BtnSnapOlder)
+    {
+        const int most = za::max(0, static_cast<int>(snapList.list.size()) - 6);
+        snapList.first = za::clamp(snapList.first + (b == BtnSnapOlder ? 6 : -6), 0, most);
+    }
+    if (b >= BtnGripMinus && b < BtnGripValue)
+    {
+        stepGrip(b - BtnGripMinus, -1.f, b);
+    }
+    else if (b >= BtnGripValue && b < BtnGripPlus)
+    {
+        const int axis = b - BtnGripValue, t = axis < 3 ? 0 : 1;
+        ses.gripStep[t] = (ses.gripStep[t] + 1) % 4;
+        posestudioSay(va("%s step: %g", t ? "turn" : "place", static_cast<double>(gripStepOf(axis))));
+    }
+    else if (b >= BtnGripPlus && b < BtnKeyPartPrev)
+    {
+        stepGrip(b - BtnGripPlus, 1.f, b);
+    }
+    else if (b >= BtnKeyMinus && b < BtnKeyValue)
+    {
+        stepKeyField(b - BtnKeyMinus, -1.f, b);
+    }
+    else if (b >= BtnKeyValue && b < BtnKeyPlus)
+    {
+        ses.keyStep = (ses.keyStep + 1) % 4;
+        posestudioSay(va("step: %g units, %g degrees",
+                         static_cast<double>(placeSteps[ses.keyStep]),
+                         static_cast<double>(turnSteps[ses.keyStep])));
+    }
+    else if (b >= BtnKeyPlus && b < BtnStretchMinus)
+    {
+        stepKeyField(b - BtnKeyPlus, 1.f, b);
+    }
+    else if (b >= BtnLayer && b < BtnLayer + LAYER_COUNT)
+    {
+        toggleLayer(b - BtnLayer);
+    }
+    switch (b)
+    {
+        case BtnPage:
+            setPage(ses.page + 1);
+            break;
+        case BtnPrint:
+            printAll();
+            break;
+        case BtnRedo:
+            redo();
+            break;
+        case BtnGripHand:
+            ses.gripHand = (ses.gripHand + 1) % aggrip::NumHands;
+            posestudioSay(va("grips: the %s hand's", gripHandNames[ses.gripHand]));
+            break;
+        case BtnGripScope:
+            press(BtnScope);
+            break;
+        case BtnGripReset:
+            resetGripEntry();
+            break;
+        case BtnKeyPartPrev:
+        case BtnKeyPartNext:
+        case BtnKeyPart:
+        {
+            ses.keyPart += b == BtnKeyPartPrev ? -1 : 1;
+            ses.lastStep      = -1;
+            const Note* n     = nullptr;
+            int         klass = -1;
+            KeyField    f;
+            if (keyField(n, klass, f))
+            {
+                posestudioSay(va("part: %s", f.name));
+            }
+            break;
+        }
+        case BtnStretchMinus:
+            stepStretch(-1.f, b);
+            break;
+        case BtnStretchPlus:
+            stepStretch(1.f, b);
+            break;
+        case BtnStretch:
+            stepStretch(0.f, b); // (says the stretch and what the arms use now)
+            break;
+        case BtnOffHand:
+            cycleOffHand();
+            break;
+        case BtnKeyPartReset:
+            resetKeyField();
+            break;
+        case BtnKeyPhase:
+            stepKey(1);
+            break;
+        case BtnKeyPosePrev:
+            stepPose(-1);
+            break;
+        case BtnKeyOverride:
+            togglePickupOverride();
+            break;
+        case BtnKeyPoseNext:
+            stepPose(1);
+            break;
+        case BtnViewFrozen:
+            press(BtnFrozen);
+            break;
+        default:
+            break;
+    }
+}
+
+[[nodiscard]] const char* pageLabel(int b)
+{
+    if (b >= BtnSnapName && b < BtnSnapRestore)
+    {
+        const int i = snapAt(b - BtnSnapName);
+        return i >= 0 ? snapList.list[static_cast<za::SizeT>(i)].name.cStr() : "-";
+    }
+    if (b >= BtnSnapRestore && b < BtnCount)
+    {
+        return b < BtnSnapForget ? "Restore" : "Forget";
+    }
+    if (b >= BtnGripMinus && b < BtnGripValue)
+    {
+        return va("- %g", static_cast<double>(gripStepOf(b - BtnGripMinus)));
+    }
+    if (b >= BtnGripPlus && b < BtnKeyPartPrev)
+    {
+        return va("+ %g", static_cast<double>(gripStepOf(b - BtnGripPlus)));
+    }
+    if (b >= BtnGripValue && b < BtnGripPlus)
+    {
+        const Note*    n    = nullptr;
+        int            slot = -1;
+        aggrip::Offset o;
+        const int      axis = b - BtnGripValue;
+        return gripEntry(n, slot, o) ? va("%s %.2f", gripAxisNames[axis], static_cast<double>(gripField(o, axis)))
+                                     : gripAxisNames[axis];
+    }
+    if ((b >= BtnKeyMinus && b < BtnKeyValue) || (b >= BtnKeyPlus && b < BtnStretchMinus))
+    {
+        const Note* n     = nullptr;
+        int         klass = -1;
+        KeyField    f;
+        const bool  turn = keyField(n, klass, f) && f.turn;
+        return va("%c %g",
+                  b < BtnKeyValue ? '-' : '+',
+                  static_cast<double>(turn ? turnSteps[ses.keyStep] : placeSteps[ses.keyStep]));
+    }
+    if (b >= BtnKeyValue && b < BtnKeyPlus)
+    {
+        const Note* n     = nullptr;
+        int         klass = -1;
+        KeyField    f;
+        const int   axis = b - BtnKeyValue;
+        if (!keyField(n, klass, f))
+        {
+            return va("%c", 'X' + axis);
+        }
+        return va("%c %.2f", 'X' + axis, static_cast<double>(keyFieldValue(*n, klass, f)[axis]));
+    }
+    if (b >= BtnLayer && b < BtnLayer + LAYER_COUNT)
+    {
+        return va("%s: %s", layerNames[b - BtnLayer], layerOn(b - BtnLayer) ? "On" : "Off");
+    }
+    const Note* n = current();
+    switch (b)
+    {
+        case BtnPage:
+            return va("Page: %s", pageNames[ses.page]);
+        case BtnSnapSave:
+            return "Save New";
+        case BtnSnapNewer:
+            return "< Newer";
+        case BtnSnapOlder:
+            return "Older >";
+        case BtnPrint:
+            return "Print";
+        case BtnRedo:
+            return "Redo";
+        case BtnGripHand:
+            return va("Hand: %s", gripHandNames[ses.gripHand]);
+        case BtnGripScope:
+            return scopeAll() ? "Every Weapon" : "This Weapon";
+        case BtnGripReset:
+            return "Reset Grip";
+        case BtnKeyPartPrev:
+            return "< Part";
+        case BtnKeyPartNext:
+            return "Part >";
+        case BtnKeyPart:
+        {
+            int      klass = -1;
+            KeyField f;
+            return keyField(n, klass, f) ? f.name : "(walk up)";
+        }
+        case BtnStretchMinus:
+            return va("- %g", static_cast<double>(STRETCH_STEP));
+        case BtnStretchPlus:
+            return va("+ %g", static_cast<double>(STRETCH_STEP));
+        case BtnStretch:
+        {
+            const int klass = n ? classOf(n->ent) : -1;
+            return n && klass >= 0 ? va("IK Stretch %.2f", static_cast<double>(agpose::stretch(n->kind, klass)))
+                                   : "IK Stretch";
+        }
+        case BtnOffHand:
+        {
+            const int klass = n ? classOf(n->ent) : -1;
+            if (!keyOffHandShown() || klass < 0)
+            {
+                return "Off Hand";
+            }
+            const int code = agpose::code(n->kind, klass, ses.pose, agpose::isStrike(ses.pose) ? ses.phase : 0);
+            return offHandShort[agpose::offModeOf(agpose::value(code).v[agpose::OffHand])];
+        }
+        case BtnKeyPartReset:
+            return "Reset Part";
+        case BtnKeyPhase:
+            return "Key >";
+        case BtnKeyPosePrev:
+            return "< Pose";
+        case BtnKeyPoseNext:
+            return "Pose >";
+        case BtnKeyOverride:
+            return buttonLabel(BtnPickupOverride);
+        case BtnViewFrozen:
+            return buttonLabel(BtnFrozen);
+        default:
+            return "";
+    }
+}
+
+[[nodiscard]] bool pageLive(int b)
+{
+    if (b >= BtnSnapName && b < BtnCount)
+    {
+        return snapAt((b - BtnSnapName) % 6) >= 0;
+    }
+    if (b >= BtnSnapSave && b <= BtnSnapOlder)
+    {
+        return b == BtnSnapSave || (b == BtnSnapNewer ? snapList.first > 0 : snapAt(6) >= 0);
+    }
+    switch (b)
+    {
+        case BtnPage:
+        case BtnPrint:
+        case BtnGripHand:
+        case BtnGripScope:
+        case BtnViewFrozen:
+            return true;
+        case BtnRedo:
+            return !ses.redo.empty();
+        case BtnOffHand:
+            return keyOffHandShown();
+        case BtnKeyPhase:
+            return agpose::isStrike(ses.pose);
+        case BtnKeyOverride:
+            return current() != nullptr && agpose::isSharedPose(ses.pose);
+        default:
+            break;
+    }
+    if (b >= BtnLayer && b < BtnLayer + LAYER_COUNT)
+    {
+        return true;
+    }
+    if (b >= BtnGripReset && b < BtnKeyPartPrev)
+    {
+        const Note*    n    = nullptr;
+        int            slot = -1;
+        aggrip::Offset o;
+        return gripEntry(n, slot, o);
+    }
+    return current() != nullptr;
+}
+
 void press(int b)
 {
+    if (b >= BtnPage)
+    {
+        pressPage(b);
+        return;
+    }
     switch (b)
     {
         case BtnScope:
@@ -1715,6 +2681,10 @@ void press(int b)
 
 [[nodiscard]] const char* buttonLabel(int b)
 {
+    if (b >= BtnPage)
+    {
+        return pageLabel(b);
+    }
     const Note* n = current();
     switch (b)
     {
@@ -1787,6 +2757,10 @@ void press(int b)
 // Whether button `b` does anything now (else drawn dim).
 [[nodiscard]] bool buttonLive(int b)
 {
+    if (b >= BtnPage)
+    {
+        return pageLive(b);
+    }
     switch (b)
     {
         case BtnKeyPrev:
@@ -1819,11 +2793,7 @@ void press(int b)
 {
     const bool tapeRow = b >= BtnBack && b <= BtnFrameNext;
     const bool poseRow = b >= BtnPosePrev && b <= BtnKeyNext;
-    if (b == BtnPickupOverride)
-    {
-        return !folded() && !poselive::on() && agpose::isSharedPose(ses.pose);
-    }
-    if (b >= BtnFold)
+    if (b >= BtnFold && b <= BtnRecentre)
     {
         return true; // (the handle bar: folded too)
     }
@@ -1831,7 +2801,20 @@ void press(int b)
     {
         return false;
     }
-    return poselive::on() ? !poseRow : !tapeRow;
+    const int page = pageOf(b);
+    if (page >= 0 && page != ses.page)
+    {
+        return false;
+    }
+    if (b == BtnPickupOverride)
+    {
+        return !poselive::on() && agpose::isSharedPose(ses.pose);
+    }
+    if (b == BtnPrint || b == BtnRedo || b >= BtnGripHand)
+    {
+        return true;
+    }
+    return b == BtnPage || (poselive::on() ? !poseRow : !tapeRow);
 }
 
 // --- the panel -----------------------------------------------------------------------------------------------------
@@ -1846,7 +2829,8 @@ constexpr toolpanel::Grid buttonGrid{BUTTON_WIDTH, BUTTON_HEIGHT, BUTTON_GAP, BU
 
 [[nodiscard]] glm::vec3 buttonAt(int b)
 {
-    const float col = static_cast<float>(buttonPlace[b].col), row = static_cast<float>(buttonPlace[b].row);
+    const Place at  = placeOf(b);
+    const float col = static_cast<float>(at.col), row = static_cast<float>(at.row);
     return toolpanel::buttonCentre(buttonFrame(), buttonGrid, col, static_cast<float>(PANEL_ROWS - 1) * 0.5f - row);
 }
 
@@ -1942,8 +2926,9 @@ void drawPanel()
                                   : b >= BtnFold ? glm::vec4{0.85f, 0.85f, 0.9f, 0.8f} // (the handle bar: white)
                                   : live ? ((b >= BtnPosePrev && b <= BtnKeyNext) || (b >= BtnBack && b <= BtnFrameNext)
                                                 ? glm::vec4{0.45f, 1.f, 0.6f, 0.85f}
-                                            : b >= BtnLive && b <= BtnSpeed ? glm::vec4{1.f, 0.55f, 0.35f, 0.85f}
-                                                                            : glm::vec4{0.5f, 0.7f, 1.f, 0.8f})
+                                            : (b >= BtnLive && b <= BtnSpeed) || b == BtnPage
+                                                ? glm::vec4{1.f, 0.55f, 0.35f, 0.85f}
+                                                : glm::vec4{0.5f, 0.7f, 1.f, 0.8f})
                                          : glm::vec4{0.4f, 0.4f, 0.45f, 0.45f};
         const glm::vec3 r = ses.panelRight * (BUTTON_WIDTH * 0.5f * m2u), u = ses.panelUp * (BUTTON_HEIGHT * 0.5f * m2u);
         const glm::vec3 back = at - ses.panelNormal * 0.15f;
@@ -2021,22 +3006,78 @@ void drawPanel()
         {
             text += "\nunfrozen: live (pose edits need Frozen: On)";
         }
-        text += ses.weaponGrip
-                    ? (scopeAll() ? va("\nweapon: its grip, every weapon a %s holds", n->kind == 0 ? "grunt" : "enforcer")
-                                  : va("\nweapon: its grip, %s's own only", slotLabel(n->slot)))
-                    : "\nweapon: where it is in this pose";
+        if (ses.page == PageGrips)
+        {
+            const Note*    gn   = nullptr;
+            int            slot = -1;
+            aggrip::Offset o;
+            text += gripEntry(gn, slot, o)
+                        ? va("\ngrips: the %s hand's, %s",
+                             gripHandNames[ses.gripHand],
+                             slot == aggrip::allWeapons ? va("every weapon a %s holds", agpose::kindName(n->kind))
+                                                        : va("%s's own (on the kind's)", slotLabel(slot)))
+                        : va("\ngrips: the %s hand holds no weapon (Every Weapon edits the kind's)",
+                             gripHandNames[ses.gripHand]);
+        }
+        else if (ses.page == PageKeys && klass >= 0)
+        {
+            const Note* kn = nullptr;
+            int         kc = -1;
+            KeyField    f;
+            KeyField    all[KEY_FIELDS_MOST];
+            if (keyField(kn, kc, f))
+            {
+                text += va("\nkey part %d of %d: %s%s",
+                           ses.keyPart + 1,
+                           keyFields(kc, all),
+                           f.name,
+                           f.what == 1   ? " (the legs' key)"
+                           : f.what == 2 ? " (x standing, y kneeling)"
+                                         : "");
+            }
+            text += va("\nstretch used: %.2f (R) %.2f (L)",
+                       static_cast<double>(n->placed.stretch[0]),
+                       static_cast<double>(n->placed.stretch[1]));
+        }
+        else if (ses.page == PagePose)
+        {
+            text += ses.weaponGrip
+                        ? (scopeAll() ? va("\nweapon: its grip, every weapon a %s holds", n->kind == 0 ? "grunt" : "enforcer")
+                                      : va("\nweapon: its grip, %s's own only", slotLabel(n->slot)))
+                        : "\nweapon: where it is in this pose";
+        }
     }
     else
     {
         text += "\nwalk up to an armed grunt or enforcer";
     }
-    text += "\ngrip a box, move and turn it, let go:";
-    text += "\n  weapon, fist, elbow, chest: this pose";
-    text += "\n  a hand on a weapon: how it holds it";
-    text += va("\nstick click: grab %s",
-               ses.grabSet == 1   ? "weapons only"
-               : ses.grabSet == 2 ? "limbs only"
-                                  : "everything");
+    if (ses.page == PageGrips || ses.page == PageKeys)
+    {
+        text += "\n[-] [+]: step a value; touch the value: its step";
+        text += "\nundo: B/Y (Redo below); Print: as code";
+    }
+    else if (ses.page == PageSnaps)
+    {
+        text += "\nsnapshots: the newest first (the Rig Studio's too)";
+        text += "\nSave New: every key, grip and stretch now";
+    }
+    else if (ses.page == PageView)
+    {
+        text += "\nthe game's layers on the drawn model";
+        text += "\n(each put back as it was when you leave)";
+    }
+    text += ses.page != PagePose ? "\nPage (bottom left): the next page" : "";
+    text += ses.page != PagePose ? "" : "\ngrip a box, move and turn it, let go:";
+    if (ses.page == PagePose)
+    {
+        text += "\n  weapon, fist, elbow, chest: this pose";
+        text += "\n  a hand on a weapon: how it holds it";
+        text += va("\nstick click: grab %s",
+                   ses.grabSet == 1   ? "weapons only"
+                   : ses.grabSet == 2 ? "limbs only"
+                                      : "everything");
+        text += "\nPage (bottom left): grips, key numbers, layers";
+    }
     text += poselive::on() ? "\nLive: Pause, then grip a part: the key shown" : "";
     if (poselive::paused())
     {
@@ -2331,6 +3372,187 @@ void press_f()
 }
 
 // vr_posestudio_live: Live On / Off (the panel's button) on the subject shown.
+// vr_posestudio_page [pose|grips|keys|view|<n>]: the panel's page (none: the next), as its Page button.
+void page_f()
+{
+    if (!ses.active)
+    {
+        return;
+    }
+    int p = ses.page + 1;
+    for (int i = 0; Cmd_Argc() > 1 && i < PageCount; i++)
+    {
+        p = !q_strcasecmp(Cmd_Argv(1), pageNames[i]) ? i : p;
+    }
+    if (Cmd_Argc() > 1 && Cmd_Argv(1)[0] >= '0' && Cmd_Argv(1)[0] <= '9')
+    {
+        p = Q_atoi(Cmd_Argv(1));
+    }
+    setPage(p);
+}
+
+// The pages' self-test (posepar): vr_posestudio_test_pages (the studio on, an armed humanoid with a single gun within
+// reach: quakevr/scenarios/posestudio_pages.txt). Waits for the subject (a frame at a time, at most 600: a FAIL then),
+// presses the pages' buttons as a hand's trigger would and checks the data they edit (the same grips, pose keys, IK
+// stretch and chest bends the Rig Studio's Pose Studio Data window edits), then Cancel: everything back. Ends on
+// "posestudio pages: N passed, M failed".
+struct PagesTest
+{
+    int waited{0};
+};
+PagesTest pagesTest; // seat-shared: the self-test's
+
+void testPages_f()
+{
+    constexpr const char* name = "posestudio pages";
+    const Note*           cur  = active() ? current() : nullptr;
+    if (!cur || classOf(cur->ent) < 0 || cur->slot < 0)
+    {
+        if (++pagesTest.waited > 600)
+        {
+            pagesTest.waited = 0;
+            Con_Printf("%s: FAIL timed out (no Pose Studio, or no armed humanoid with a gun near)\n", name);
+            testkit::verdict(name, 0, 1);
+            return;
+        }
+        Cbuf_AddText("wait\nvr_posestudio_test_pages\n");
+        return;
+    }
+    pagesTest.waited = 0;
+    testkit::Tally t;
+    const auto     check = [&](bool ok, const char* what)
+    {
+        (void)t.check(ok, name, what);
+        if (ok)
+        {
+            Con_Printf("%s: PASS %s\n", name, what);
+        }
+    };
+    const auto near = [](float a, float b) { return za::fabs(a - b) < 0.02f; };
+    const auto same = [&](const aggrip::Offset& a, const aggrip::Offset& b)
+    { return glm::distance(a.pos, b.pos) < 0.02f && glm::distance(a.angles, b.angles) < 0.02f; };
+    const Note  n     = *cur;
+    const int   klass = classOf(n.ent);
+    const Snap  entry = snapNow();
+    const float ikWas = vr_agrunt_ik.value;
+
+    // The pages: each shows its own buttons, the handle bar and the bottom row
+    setPage(PagePose);
+    check(buttonShown(BtnScope) && buttonShown(BtnPage) && !buttonShown(BtnGripValue), "the Pose page: its own buttons");
+    press(BtnPage);
+    check(ses.page == PageGrips && buttonShown(BtnGripValue) && buttonShown(BtnRedo) && !buttonShown(BtnScope),
+          "Page: the Grips page");
+
+    // Grips: This Weapon, the main hand (1 unit, 5 degrees a press)
+    Cvar_SetValueQuick(&vr_agrunt_grip_scope, 1.f);
+    ses.gripHand            = aggrip::Main;
+    ses.gripStep[0]         = 2;
+    ses.gripStep[1]         = 2;
+    const aggrip::Offset o0 = aggrip::offset(n.kind, n.slot, aggrip::Main);
+    const aggrip::Offset g0 = aggrip::global(n.kind, aggrip::Main);
+    press(BtnGripPlus + 0);
+    press(BtnGripPlus + 0);
+    const aggrip::Offset o1 = aggrip::offset(n.kind, n.slot, aggrip::Main);
+    check(near(o1.pos.x, o0.pos.x + 2.f) && near(o1.pos.y, o0.pos.y), "+ Place X twice: this weapon's grip 2 units on");
+    press(BtnGripMinus + 5);
+    const aggrip::Offset o2 = aggrip::offset(n.kind, n.slot, aggrip::Main);
+    check(near(o2.angles.z, o0.angles.z - 5.f) && near(o2.pos.x, o1.pos.x), "- Roll: 5 degrees");
+    check(same(aggrip::global(n.kind, aggrip::Main), g0), "This Weapon: the kind's every-weapon grip untouched");
+    check(ZA_STRSTR(buttonLabel(BtnGripValue + 0), va("%.2f", static_cast<double>(o2.pos.x))) != nullptr,
+          "the value's button shows it");
+    undo();
+    check(same(aggrip::offset(n.kind, n.slot, aggrip::Main), o1), "Undo: the roll back");
+    undo();
+    check(same(aggrip::offset(n.kind, n.slot, aggrip::Main), o0), "Undo: the two presses one step");
+    redo();
+    check(same(aggrip::offset(n.kind, n.slot, aggrip::Main), o1), "Redo: the presses again");
+    press(BtnGripValue + 0);
+    check(ses.gripStep[0] == 3 && ZA_STRSTR(buttonLabel(BtnGripPlus + 0), "5") != nullptr, "a value's press: its step (5)");
+    press(BtnGripReset);
+    check(same(aggrip::offset(n.kind, n.slot, aggrip::Main), aggrip::shipped(n.kind, n.slot, aggrip::Main)),
+          "Reset Grip: the shipped grip");
+    press(BtnGripScope);
+    press(BtnGripPlus + 2);
+    check(scopeAll() && near(aggrip::global(n.kind, aggrip::Main).pos.z, g0.pos.z + 5.f),
+          "Every Weapon: + Place Z moves the kind's grip 5 units");
+    press(BtnGripHand);
+    check(ses.gripHand == aggrip::Off && ZA_STRSTR(buttonLabel(BtnGripHand), "Off") != nullptr, "Hand: the off hand next");
+    ses.gripHand = aggrip::Main;
+
+    // Keys: the Carry key's parts, the IK stretch, the off hand
+    press(BtnPage);
+    check(ses.page == PageKeys && buttonShown(BtnStretch), "Page: the Keys page");
+    ses.pose               = agpose::Carry;
+    ses.keyPart            = 0;
+    ses.keyStep            = 2;
+    const int         code = agpose::code(n.kind, klass, agpose::Carry, 0);
+    const agpose::Key k0   = agpose::value(code);
+    press(BtnKeyPlus + 1);
+    check(near(agpose::value(code).v[agpose::RPos].y, k0.v[agpose::RPos].y + 1.f), "+ Y: the right weapon's place 1 left");
+    press(BtnKeyPartNext);
+    press(BtnKeyMinus + 2);
+    check(ses.keyPart == 1 && near(agpose::value(code).v[agpose::RTurn].z, k0.v[agpose::RTurn].z - 5.f),
+          "Part >, - Z: the right turn 5 degrees");
+    press(BtnKeyPartReset);
+    check(glm::distance(agpose::value(code).v[agpose::RTurn], agpose::shippedValue(code).v[agpose::RTurn]) < 0.02f,
+          "Reset Part: the shipped turn");
+    const float s0 = agpose::stretch(n.kind, klass);
+    press(BtnStretchPlus);
+    check(near(agpose::stretch(n.kind, klass), za::min(s0 + STRETCH_STEP, agpose::stretchMost)), "+ IK Stretch: 0.05 more");
+    if (agpose::isGunCategory(klass))
+    {
+        const int m0 = agpose::offModeOf(agpose::value(code).v[agpose::OffHand]);
+        press(BtnOffHand);
+        check(agpose::offModeOf(agpose::value(code).v[agpose::OffHand]) == (m0 + 1) % agpose::NumOffModes,
+              "Off Hand: the next hold");
+    }
+    // ... in Pickup: the legs' key and the chest bends
+    ses.pose = agpose::Pickup;
+    KeyField  all[KEY_FIELDS_MOST];
+    const int count = keyFields(klass, all);
+    check(count >= agpose::numOldParts + 7 && all[count - 1].what == 2,
+          "Pickup: the legs' parts and the chest bends listed");
+    ses.keyPart      = count - 1;
+    const float bend = vr_agrunt_take_bend_kneel.value;
+    press(BtnKeyPlus + 1);
+    check(near(vr_agrunt_take_bend_kneel.value, za::min(bend + 5.f, 90.f)), "Chest Bend + Y: kneeling 5 degrees more");
+    ses.keyPart          = agpose::numOldParts + (agpose::isGunCategory(klass) ? 2 : 0); // (the pelvis's place)
+    const int         lc = agpose::legCode(n.kind, agpose::Pickup);
+    const agpose::Key l0 = agpose::value(lc);
+    press(BtnKeyMinus + 2);
+    check(near(agpose::value(lc).v[agpose::LegPelvis].z, l0.v[agpose::LegPelvis].z - 1.f), "Pelvis Place - Z: 1 down");
+    ses.pose = agpose::Carry;
+
+    // View: a layer toggled
+    press(BtnPage);
+    press(BtnLayer + 0);
+    check(ses.page == PageView && (vr_agrunt_ik.value != 0.f) != (ikWas != 0.f), "View: Arms on Weapons toggled");
+    // Snapshots: saved, a grip moved, restored, forgotten (the Rig Studio's file)
+    press(BtnPage);
+    const za::SizeT before = snapList.list.size();
+    press(BtnSnapSave);
+    check(ses.page == PageSnaps && snapList.list.size() == before + 1 && snapAt(0) == static_cast<int>(before),
+          "Snapshots: Save New, the newest first");
+    const aggrip::Offset sv    = aggrip::global(n.kind, aggrip::Main);
+    aggrip::Offset       moved = sv;
+    moved.pos.x += 3.f;
+    aggrip::set(n.kind, aggrip::allWeapons, aggrip::Main, moved);
+    press(BtnSnapRestore + 0);
+    check(same(aggrip::global(n.kind, aggrip::Main), sv), "Snapshots: Restore, the grips as saved");
+    press(BtnSnapForget + 0);
+    readSnaps();
+    check(snapList.list.size() == before, "Snapshots: Forget, the file as before");
+    press(BtnPage);
+    check(ses.page == PagePose, "Page: round to the Pose page");
+    press(BtnPrint);
+
+    // Cancel: every edit and layer back
+    finish(false);
+    check(snapNow() == entry, "Cancel: the grips, keys, stretch and bends as on entering");
+    check(vr_agrunt_ik.value == ikWas, "Cancel: the layer put back");
+    t.verdict(name);
+}
+
 void live_f()
 {
     if (active())
@@ -2608,6 +3830,8 @@ void init()
     Cmd_AddCommand("vr_posestudio_press", press_f);
     Cmd_AddCommand("vr_posestudio_report", posestudioReport_f);
     Cmd_AddCommand("vr_posestudio_live", live_f);
+    Cmd_AddCommand("vr_posestudio_page", page_f);
+    Cmd_AddCommand("vr_posestudio_test_pages", testPages_f);
     agpose::registerCommands();
     poselive::init();
 }
@@ -2705,9 +3929,12 @@ bool start(int returnPage)
     ses.active     = true;
     ses.world      = worldGeneration();
     ses.returnPage = returnPage;
-    ses.entry      = za::String{vr_agrunt_grips.string};
-    ses.entryPoses = za::String{vr_agrunt_poses.string};
+    ses.entry      = snapNow();
     ses.freezeWas  = vr_agrunt_freeze.value;
+    for (int i = 0; i < LAYER_COUNT; i++)
+    {
+        ses.layerWas[i] = layerValue(i);
+    }
     Cvar_SetValueQuick(&vr_agrunt_freeze, 1.f);
     placePanel(hands::current());
     posestudioSay("walk up to an armed grunt or enforcer; grip a box to move it");
@@ -2736,15 +3963,20 @@ void finish(bool keep)
     }
     if (!keep)
     {
-        Cvar_SetQuick(&vr_agrunt_grips, ses.entry.cStr());
-        Cvar_SetQuick(&vr_agrunt_poses, ses.entryPoses.cStr());
+        applySnap(ses.entry);
     }
-    const bool changed = ses.entry != za::String{vr_agrunt_grips.string} ||
-                         ses.entryPoses != za::String{vr_agrunt_poses.string};
+    if (ses.layersTouched)
+    {
+        for (int i = 0; i < LAYER_COUNT; i++)
+        {
+            setLayer(i, ses.layerWas[i]); // (the View page's layers back as they were, as the Rig Studio's)
+        }
+    }
+    const bool changed = !(ses.entry == snapNow());
     const int  page    = ses.returnPage;
     ses.active         = false;
     ses.undo.clear();
-    ses.undoPoses.clear();
+    ses.redo.clear();
     // (only while still frozen: a scene that set it and put it back, or a map change that ended the scene, unfroze them
     // first: putting the studio's value back then froze the next scene's humanoids; his note of 2026-11-23 23:03:39)
     if (vr_agrunt_freeze.value != 0.f)
