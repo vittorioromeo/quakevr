@@ -6754,6 +6754,351 @@ void solidTest_f()
     solidTest.stage = 1;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_rope_wall_test [x y z yaw length] (chaincollide, his flat note 2026-12-03 item 11: a permanent chain at the start
+// of e4m1 "very often goes through the solid geometry as I am climbing it up and down"; flat-screen play, map e4m1):
+// his chain (the permanent one's keys: 608 long, 2.5 thick, stiffness 0.95, damping 0.5, metal) hung at his spot (or
+// the arguments'), walked into, climbed up, swung (the strafe keys' pump into the wall and back), climbed down, twice.
+// Every frame, each piece's line through the world (a trace each way, the part between inside a brush) and each point
+// in solid: the most inside a frame and the frames with any. Ends on `vr_rope_wall_test: N passed, M failed`; the limit
+// per stage a safety net (FAIL timed out).
+constexpr const char* wallTestName   = "vr_rope_wall_test";
+constexpr glm::vec3   wallTestTop    = {1315.07f, 751.973f, 862.969f}; // (his e4m1.ent's _permanent 2)
+constexpr float       wallTestYaw    = 206.448f;
+constexpr float       wallTestLength = 608.f;
+constexpr float wallTestInside = 0.5f; // units: the most of a piece's line allowed inside the world (a trace's epsilon)
+constexpr int   wallTestGiveUp = 72 * 20; // frames a stage may take
+
+struct WallTest
+{
+    int            stage{0}; // 0 off
+    int            frames{0};
+    int            rope{0};
+    glm::vec3      top{wallTestTop};
+    float          ropeYaw{wallTestYaw};
+    float          length{wallTestLength};
+    float          pitch{0.f}, yaw{0.f};
+    float          feet0{0.f}, highest{0.f}, lowest{0.f}, phaseFeet{0.f}, rose{0.f}, fell{0.f};
+    int            measured{0}, badFrames{0}, solidPoints{0};
+    float          insideMost{0.f};
+    glm::vec3      insideAt{0.f};
+    int            insideStage{0};
+    testkit::Tally tally;
+};
+WallTest wallTest; // seat-shared: a test's state
+
+// The run once taken: down into the hole, the swing pumped (sideways each way, along the view each way), up, down, a
+// pump sideways, up.
+struct WallPhase
+{
+    float pitch; // the view's (past 30 degrees up or down forward climbs up, back down; level the keys pump the swing)
+    const char* keys;
+    int         frames;
+};
+constexpr WallPhase wallPhases[] = {
+    {50.f, "+back", 216},
+    {0.f, "+moveleft", 144},
+    {0.f, "+moveright", 144},
+    {0.f, "+forward", 144},
+    {0.f, "+back", 144},
+    {-50.f, "+forward", 144},
+    {50.f, "+back", 144},
+    {0.f, "+moveright", 144},
+    {-50.f, "+forward", 216},
+};
+
+
+// How much of rope `r`'s pieces' lines lies inside the world (the most of one piece, units) and the points in solid.
+float ropeInside(const Rope& r, int& solidPoints, glm::vec3& at)
+{
+    float most  = 0.f;
+    solidPoints = 0;
+    for (za::SizeT i = 0; i + 1 < r.p.size(); i++)
+    {
+        const glm::vec3 a = r.p[i], b = r.p[i + 1];
+        if (i > 0 && worldtrace::serverLine(a, a, nullptr).startsolid)
+        {
+            solidPoints++;
+        }
+        const float len = glm::distance(a, b);
+        if (len < 1e-3f)
+        {
+            continue;
+        }
+        const trace_t ab = worldtrace::serverLine(a, b, nullptr);
+        if (ab.fraction >= 1.f && !ab.startsolid)
+        {
+            continue;
+        }
+        const trace_t ba     = worldtrace::serverLine(b, a, nullptr);
+        const float   fa     = ab.startsolid ? 0.f : ab.fraction;
+        const float   fb     = ba.startsolid ? 0.f : ba.fraction;
+        const float   inside = za::max(0.f, len * (1.f - fa - fb));
+        if (inside > most)
+        {
+            most = inside;
+            at   = glm::mix(a, b, fa + 0.5f * za::max(0.f, 1.f - fa - fb));
+        }
+    }
+    if (!r.p.empty() && worldtrace::serverLine(r.p.back(), r.p.back(), nullptr).startsolid)
+    {
+        solidPoints++;
+    }
+    return most;
+}
+
+void wallTestNext(WallTest& t, int stage)
+{
+    t.stage  = stage;
+    t.frames = 0;
+}
+
+void wallTestEnd(WallTest& t, const char* timedOut)
+{
+    Cbuf_AddText("-forward\n-moveleft\n-moveright\n");
+    if (timedOut)
+    {
+        t.tally.check(false, wallTestName, va("timed out: %s", timedOut));
+    }
+    const bool  ok   = t.measured > 0 && t.badFrames == 0 && t.solidPoints == 0;
+    const char* what = va(
+        "the chain out of the world over %d frames climbed and swung: %d frames with a piece inside it, the "
+        "most %.2f units (at most %.1f) at %.0f %.0f %.0f (stage %d), %d points in solid",
+        t.measured,
+        t.badFrames,
+        t.insideMost,
+        wallTestInside,
+        t.insideAt.x,
+        t.insideAt.y,
+        t.insideAt.z,
+        t.insideStage,
+        t.solidPoints);
+    t.tally.check(ok, wallTestName, what);
+    if (ok)
+    {
+        Con_Printf("%s: PASS %s\n", wallTestName, what);
+    }
+    t.tally.verdict(wallTestName);
+    t.stage = 0;
+}
+
+void wallTestFrame()
+{
+    WallTest& t = wallTest;
+    t.frames++;
+    edict_t* player = firstPlayer();
+    if (!player)
+    {
+        return;
+    }
+    cl.viewangles[PITCH] = t.pitch;
+    cl.viewangles[YAW]   = t.yaw;
+    bool climbing        = false;
+    (void)climb::flatRopes(player, climbing);
+    const float feet = player->v.origin[2] + player->v.mins[2];
+    if (const Rope* r = ropeOf(t.rope); r && t.stage >= 3)
+    {
+        int         solid = 0;
+        glm::vec3   at{0.f};
+        const float in = ropeInside(*r, solid, at);
+        t.measured++;
+        t.badFrames += in > wallTestInside || solid > 0 ? 1 : 0;
+        t.solidPoints += solid;
+        if (in > t.insideMost)
+        {
+            t.insideMost  = in;
+            t.insideAt    = at;
+            t.insideStage = t.stage;
+        }
+    }
+    if (t.frames > wallTestGiveUp)
+    {
+        wallTestEnd(t, va("stage %d", t.stage));
+        return;
+    }
+    switch (t.stage)
+    {
+        case 1: // his chain hung (its top where he placed it: the permanent entity's origin)
+        {
+            edict_t* e = box3d::spawnClass("vr_chain", t.top, glm::vec3{0.f, t.ropeYaw, 0.f});
+            if (!e)
+            {
+                t.tally.check(false, wallTestName, "the chain made");
+                wallTestEnd(t, nullptr);
+                return;
+            }
+            const progs::FieldOffsets& f   = progs::fields();
+            const auto                 set = [e](int ofs, float v)
+            {
+                if (ofs >= 0)
+                {
+                    progs::fieldFloat(e, ofs) = v;
+                }
+            };
+            set(f.rope_length, t.length);
+            set(f.rope_thickness, 2.5f);
+            set(f.rope_stiffness, 0.95f);
+            set(f.rope_damping, 0.5f);
+            set(f.rope_style, 1.f);
+            for (int k = 0; k < 3; k++)
+            {
+                e->v.origin[k] = t.top[k];
+            }
+            SV_LinkEdict(e, false);
+            ropes.erase(NUM_FOR_EDICT(e));
+            t.rope = NUM_FOR_EDICT(e);
+            wallTestNext(t, 2);
+            return;
+        }
+        case 2: // settled (2 s): him set on the nearest ledge round it, facing it, forward
+        {
+            if (t.frames < 144)
+            {
+                return;
+            }
+            const Rope* r = ropeOf(t.rope);
+            if (!r || r->p.size() < 3)
+            {
+                t.tally.check(false, wallTestName, "the chain stepped");
+                wallTestEnd(t, nullptr);
+                return;
+            }
+            // Where he stands: the nearest floor round it (of 8 ways, 80 to 160 units out) over its end, the chain in
+            // reach at his shoulders (his e4m1 chain hangs down a hole in a floor: he takes it at the hole's edge).
+            const float low   = r->p.back().z;
+            float       floor = 0.f;
+            glm::vec3   from{0.f};
+            bool        found = false;
+            for (float rr = 80.f; rr <= 160.f && !found; rr += 16.f)
+            {
+                for (int k = 0; k < 8 && !found; k++)
+                {
+                    const float     yaw = glm::radians(t.ropeYaw + 180.f + 45.f * static_cast<float>(k));
+                    const glm::vec3 out{za::cos(yaw), za::sin(yaw), 0.f};
+                    const glm::vec3 spot = glm::vec3{t.top.x, t.top.y, t.top.z - 20.f} + out * rr;
+                    const trace_t   down = worldtrace::serverLine(spot, spot - glm::vec3{0.f, 0.f, 2048.f}, nullptr);
+                    const float     z    = worldtrace::endPos(down).z;
+                    const glm::vec3 shoulder{spot.x, spot.y, z + 48.f};
+                    if (down.startsolid || down.fraction >= 1.f || z < low + 16.f || z > t.top.z - 96.f ||
+                        worldtrace::serverLine(shoulder, glm::vec3{t.top.x, t.top.y, shoulder.z}, nullptr).fraction < 1.f)
+                    {
+                        continue;
+                    }
+                    found = true;
+                    floor = z;
+                    from  = spot;
+                    t.yaw = glm::degrees(yaw) + 180.f;
+                }
+            }
+            if (!found)
+            {
+                t.tally.check(false, wallTestName, "a floor round the chain to take it from");
+                wallTestEnd(t, nullptr);
+                return;
+            }
+            // Set in the hole by it, a body under the ledge (24 units out from it): met in the air as he drops, taken.
+            // (Walked into from the ledge he stands on its floor: climbing down goes nowhere.)
+            const glm::vec3 axis{t.top.x, t.top.y, 0.f};
+            from = axis + (glm::vec3{from.x, from.y, 0.f} - axis) *
+                              (24.f / glm::distance(glm::vec3{from.x, from.y, 0.f}, axis));
+            floor -= 40.f;
+            flatTestPlace(player, glm::vec3{from.x, from.y, floor - player->v.mins[2] + 1.f}, 0.f);
+            t.pitch = 0.f;
+            Con_Printf("%s: chain %d hung from %.0f %.0f %.0f (%d points, its end at %.0f), him at %.0f %.0f on the floor at %.0f\n",
+                       wallTestName,
+                       t.rope,
+                       t.top.x,
+                       t.top.y,
+                       t.top.z,
+                       static_cast<int>(r->p.size()),
+                       low,
+                       from.x,
+                       from.y,
+                       floor);
+            wallTestNext(t, 3);
+            return;
+        }
+        case 3: // met in the air: taken
+            if (climbing)
+            {
+                t.tally.check(true, wallTestName, "the chain taken in the air");
+                Con_Printf("%s: PASS the chain taken in the air (feet at %.1f)\n", wallTestName, feet);
+                t.feet0 = t.highest = t.lowest = feet;
+                wallTestNext(t, 4);
+            }
+            return;
+        default: // (4 on) the phases, each its keys and pitch for its frames, holding on throughout
+        {
+            const int phase = t.stage - 4;
+            if (phase >= static_cast<int>(sizeof(wallPhases) / sizeof(wallPhases[0])))
+            {
+                const bool  ok   = t.rose >= 60.f && t.fell >= 60.f;
+                const char* what = va("climbed down %.0f and up %.0f units (at least 60 each), held on throughout",
+                                      t.fell,
+                                      t.rose);
+                t.tally.check(ok, wallTestName, what);
+                if (ok)
+                {
+                    Con_Printf("%s: PASS %s\n", wallTestName, what);
+                }
+                wallTestEnd(t, nullptr);
+                return;
+            }
+            const WallPhase& ph = wallPhases[phase];
+            if (t.frames == 1)
+            {
+                t.pitch = ph.pitch;
+                Cbuf_AddText(va("%s\n", ph.keys));
+                t.phaseFeet = feet;
+            }
+            if (!climbing)
+            {
+                t.tally.check(false, wallTestName, va("let go in phase %d (%s)", phase, ph.keys));
+                wallTestEnd(t, nullptr);
+                return;
+            }
+            t.lowest  = za::min(t.lowest, feet);
+            t.highest = za::max(t.highest, feet);
+            if (t.frames >= ph.frames)
+            {
+                Cbuf_AddText("-forward\n-back\n-moveleft\n-moveright\n");
+                if (ph.pitch > 0.f)
+                {
+                    t.fell = za::max(t.fell, t.phaseFeet - feet);
+                }
+                else if (ph.pitch < 0.f)
+                {
+                    t.rose = za::max(t.rose, feet - t.phaseFeet);
+                }
+                wallTestNext(t, t.stage + 1);
+            }
+            return;
+        }
+    }
+}
+
+void wallTest_f()
+{
+    if (!sv.active || !progs::bindings().isVrProgs || progs::fields().rope_length < 0)
+    {
+        Con_Printf("%s: FAIL usage: vr_rope_wall_test [x y z yaw length] in flat-screen play (-flatscreenmode), map e4m1\n",
+                   wallTestName);
+        testkit::verdict(wallTestName, 0, 1);
+        return;
+    }
+    wallTest = WallTest{};
+    if (Cmd_Argc() >= 5)
+    {
+        wallTest.top     = glm::vec3{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
+        wallTest.ropeYaw = static_cast<float>(Q_atof(Cmd_Argv(4)));
+    }
+    if (Cmd_Argc() >= 6 && Q_atof(Cmd_Argv(5)) > 0.0)
+    {
+        wallTest.length = za::clamp(static_cast<float>(Q_atof(Cmd_Argv(5))), 32.f, 2048.f);
+    }
+    wallTest.stage = 1;
+}
+
 void serverReset()
 {
     hopTest.worlds++; // (ropefix5: vr_rope_hop_test waits for a new world)
@@ -6892,6 +7237,7 @@ void init()
     Cmd_AddCommand("vr_pole_solid_test", solidTest_f);
     Cmd_AddCommand("vr_pole_fall_test", fallTest_f);
     Cmd_AddCommand("vr_rope_idle_test", idleTest_f);
+    Cmd_AddCommand("vr_rope_wall_test", wallTest_f);
 }
 
 void clientFrame()
@@ -7068,6 +7414,10 @@ void serverFrame(bool worldRan)
     if (solidTest.stage && worldRan)
     {
         solidTestFrame();
+    }
+    if (wallTest.stage && worldRan)
+    {
+        wallTestFrame();
     }
     if (idleTest.stage && worldRan)
     {
