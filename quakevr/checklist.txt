@@ -35,6 +35,8 @@ Flat-screen or VR: in third person, wall jump: the kicking foot plants flat on t
 Flat-screen: third person on an upright rope, pole or chain (F10), climb and hang: both hands stay on the rope and on the wrists, also while looking around {tags:flatscreen} {test:ropes}
 Flat-screen: splitscreen coop with one player under water and the other dry (swim one in, or type vr_water_seat_test 1 hold in the console; -1 ends it): only the swimmer's tile wobbles and blurs, the dry player's tile stays sharp, and with both under water each tile wobbles on its own without bleeding into the other. {tags:flatscreen,splitscreen} {test:split_coop}
 Flat-screen: mantle onto a block, then grab a rope and a pole: both hands go on it, attached to the wrists (also as seat 1 in flat splitscreen) {tags:flatscreen,splitscreen} {test:ropes}
+VR: sliding (stick straight down at a run), look down at your body: the feet stay on the floor, not sunk into it {tags:vr} {test:vr_slide}
+Flat-screen: climb a slanted pole (Toolgun: two-point pole, leaning away from you) and jump off it: you are pushed off down its slope, clear of it, never up under it {tags:flatscreen} {test:toolgun_tworope}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

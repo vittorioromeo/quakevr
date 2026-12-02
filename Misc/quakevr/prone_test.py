@@ -80,7 +80,9 @@ VR = ";".join(START + [
     "vr_mock_stick off 0 1", "wait140", "vr_mock_stick off 0 0", "vr_mock_hand head", "wait5", "echo prone step ventout", ST,
     "echo prone done", "toggleconsole", "quit"])
 
-FLAT = ";".join(START + [
+# (Flat: vr_flat_prone_jump_stands 0, so the jump key lying down is the server's no-jump check as before: since 1e130db51c
+# that key stands him up by default, tested by vr_flatmove.cpp's flat prone test, its step 10.)
+FLAT = ";".join(START + ["vr_flat_prone_jump_stands 0",
     "echo prone step stand", ST,
     "vr_prone_toggle", "wait5", "echo prone step down0", ST,
     "wait80", "echo prone step down", ST, SHOTS % ("centerview;+lookdown;wait20;-lookdown", "centerview"),
