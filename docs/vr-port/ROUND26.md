@@ -16746,3 +16746,12 @@ vr_flat_crouch_gun_fwd / vr_flat_crouch_gun_up (default 0, -10..10, rows "Crouch
 Since clang-format wrapped Quake/vr/vr_agpose.cpp's shipped[] rows over two lines, pose_defaults.py's line parser missed them and the ship's pose promotion appended his ~139 Rig Studio keys again on every ship (671 dead duplicate rows; agpose's lookup takes a code's first row, the newest, so the game already used his values). Fixed: the table is deduplicated (each code once, the first row's numbers in the code's original place: every key in effect unchanged, all 139 of his cfg keys equal), one row per line, and shipped[] and shippedStretch[] sit between clang-format off/on.
 pose_defaults.py reads rows however they wrap (table_rows: the initializer's rows, comments cut), updates them in place, never adds a code that exists; a promotion on a broken table fixes it first (fix_table). New modes: --check (one row per code, one line per row, the clang-format gate; qvr_checks pose_table runs it, fatal in all) and --fix-table.
 Tests: the kit's pose_promote.py run twice on his ironwail.cfg: 0 promoted, the second run changes nothing; on copies a cfg with a key changed and one new: 2 then 0, file unchanged; the old duplicate-laden table: cleaned, then unchanged. posepromote_test.sh 143/0; agrunt_1/40/83/100/230 pass.
+## flipgrip3 (N while dual wielding)
+Flat-screen N (vr_flat_key_ammo) with a weapon in each hand now always goes to the right (main) hand, whichever hand attacked
+last (the "last attacked" rule is gone, `ReloadState::lastHand` with it); the left hand only when it alone holds a weapon.
+What that hand holds decides (QC VR_Impulse_WeaponButton): a gun with another ammo type switches ammo, a weapon without one
+whose grip may flip flips its grip. The "weapon picked up" sound was ToggleSecondaryAmmo's refusal click (weapons/lock4.wav,
+Quake's ammo pickup sound) from `vr_ammo_switch_empty_hand` (default 1: the other hand must be empty); flat-screen play now
+skips that rule (Quake/game/weapons.cpp; no other hand to reach for ammo with). The headset's per-hand button keeps it
+(a setting he can turn off). Test: flat_ammo_key_test.sh 19/0 (new: left attacked last still the main hand; nailgun right
+with a left dagger switches ammo, no refusal; a dagger in each hand flips the right one).

@@ -24,6 +24,7 @@ Flat-screen or VR: in e1m1's lower hall, one shotgun shot still wakes the grunts
 Flat-screen or VR: take a rope or chain, face where you want to go and jump: you leave it with a normal jump's height and clearly moving the way you face (even from a still rope or one swinging back at you); from a fast swing that way you fly as before; a pole still pushes you away from it. {tags:vr,flatscreen} {test:ropes}
 Flat-screen: with the toolgun make a rope whose bottom end hangs about head height (Rope Settings: Length), jump at its very end and take it, then hold forward looking up: the hands go hand over hand and you climb it (before, the hands stuck at one height and you stopped). {tags:flatscreen} {test:ropes}
 Flat-screen: swim to the ladder in the pool, at the surface or swimming up along it under water, holding forward: the hands take its rungs as you reach the surface every time, and forward climbs you out onto the floor (before, you often popped out of the water past it without taking it). {tags:flatscreen} {test:pool_ladder}
+Flat-screen: dual wield a dagger in the left hand and a nailgun or rocket launcher in the right, press N: the right gun switches ammo with no pickup-like click; swap the right gun for a dagger, press N: the right dagger flips its grip, the left one never does. {tags:flatscreen,weapons} {test:flat_ammo_key}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
