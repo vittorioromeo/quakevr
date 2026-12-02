@@ -151,6 +151,11 @@ bool woundTargets(int ent, entity_t* out[3], bool& doll);
 // barrel's glow: vr_hotblade.cpp).
 [[nodiscard]] int weaponOwner(const entity_t* e, int& side);
 
+// (aoseat2) The body of the copy `e` is part of (his hands, weapons, holsters, worn gear, the body itself), while that
+// body is posed and drawn (last frame or this one), else nullptr; `floorZ` (optional): his hull's floor (his player
+// entity's origin less 24; a dead body's: -1e9, none). The ambient occlusion's: his copy one group, his body's shapes.
+[[nodiscard]] const entity_t* copyBody(const entity_t* e, float* floorZ = nullptr);
+
 // A new connection: no avatars.
 void clear();
 
