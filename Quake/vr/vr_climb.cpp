@@ -5050,6 +5050,11 @@ constexpr float     flatRopeReachUp = 0.95f;
 // found crossed (taken facing along it, then turned) change holds.
 constexpr float flatMonkeyAcrossCos = 0.8f;
 
+// (ropeslide) A rope hold is under a monkey traverse's rope (not on an upright one) with the palm's way out from the
+// rope's line pointing down past this (z; the line 30 degrees off upright), as the hand comes onto it; once on it, the
+// hold keeps that (a swaying rope's kinks at the hold, sliding, flipped it frame to frame).
+constexpr float ropeUnderBelow = -0.5f;
+
 [[nodiscard]] bool flatMonkeyAcross(const glm::vec3& fwd, glm::vec3 along)
 {
     along.z = 0.f;
@@ -5966,6 +5971,7 @@ struct Pin
     glm::vec3 arcWay{0.f};
     float barLean{0.f}; // (ropeclimb3d) and the fist's lean along the bar after its forearm (degrees, eased: barLean)
     bool  bar{false};   // (ropeclimb3d) this frame: on a bar faced along it in flat-screen play (climb::flatBarHand)
+    bool  under{false}; // (ropeslide) this frame: its rope hold taken as under a monkey traverse's (ropeUnderBelow)
     // (mantleanim) A flatscreen mantle's hand (mantlePlant): its hold's serial, whether it is armed (a weapon in it),
     // the forearm laid on the ledge (planted: the elbow's and the palm's places), the plant's and the push off's shares
     // (0..1, eased), and what this frame made of them (the place's weight, the elbow's pull).
@@ -7165,7 +7171,16 @@ float qvr::climb::drawnHandStep(const hands::State& s,
         const bool keptOnRope = pin.weight > 0.f && holdSerial == pin.serial && pin.thickness > 0.f && !pin.toRung;
         if (ropePalm(at, out, hold, &ropeUp, &axis, &thick, &palmOut, keptOnRope))
         {
-            if (palmOut.z < -0.5f)
+            // (ropeslide) Under a monkey traverse's rope or on an upright one: by the palm's way out from the rope
+            // here (ropeUnderBelow), which follows the rope's line at the hold. Sliding down a swaying rope that line
+            // kinks up to ~70 degrees for a frame or two as the hold passes a bend, and the hand was taken as under a
+            // bar a frame in six (the elbow's pole flipped from the rope's wide flare to the bar's: a 3-unit pop, the
+            // hand regripped). A hold the hand has come onto keeps the way it was taken with.
+            if (!keptOnRope || pin.along < 1.f)
+            {
+                pin.under = palmOut.z < ropeUnderBelow;
+            }
+            if (pin.under)
             {
                 // (ropes8b: under a monkey traverse's rope) (ropes14: VR keeps the grip it took; the support grip over it)
                 const bool fresh = pin.weight <= 0.f || holdSerial != pin.serial;
