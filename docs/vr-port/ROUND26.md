@@ -16211,3 +16211,7 @@ Each confirmed on a clean origin/next build (fb9442162, `ninja -t clean`) first.
 - **mp_rules 15/1 -> 16/0 (real gap):** `vr_knockdown_gun_collide` (Gun Collides With Owner, on Advanced Settings >
   Combat > Knockdowns) had no kind in vr_cvars.inc; now `QVR_RULE` like its neighbours (the server's ragdolls: a client
   plays by the host's value, the row locked while joined).
+
+## cltidy7 (2026-12-02)
+
+Checklist tidy: 19 ticked lines retired, [New] sorted into sections (two rope lines merged, the flat-seat co-op line folded into its VR twin), stale cmake_sync line replaced by the VS2026 open-folder/qvr run line ({test:hub_start}), sub-headings ordered Flat-screen, Flat-screen or VR, VR. 286 lines down to 265. No builds or runs.
