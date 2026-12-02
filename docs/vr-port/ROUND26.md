@@ -16397,3 +16397,13 @@ vr_agarmor_test 12 2/0. Red but not from tune_set: vr_agarmor_test 10 (a clear l
 1's line meets no plate: push scale 1, the thigh plate takes the slug): geometry, before any push; vr_embed_test 40
 (dagger stab reach 9.2 of 20.3), 34 (hand 29 cm off the gib), 26 (2: limb cut-on): their tunables are set to their
 defaults (skewer_most 3, cuton 1), so nothing changed with tune_set; run on vrtesthall, which may not be their map.
+## Red suite cases a: shaders link again (branch agent/redsuite-a, 2026-12-02)
+Night baseline 2026-12-02 (1911aa5d8): collectfx, dead_gear, fist_alert, melee_phase, pickup_mag, stats_levelchange,
+swim_sound, weapon_catch red from one regression: unitygrow f0f739372 renamed `main` per file inside 30 GLSL sources (17
+Quake/vr files: `void lightingMain()` etc.), so the shadow depth, envmap, permanent decals bake, tonemap, upscale... programs
+failed to link ("no program defined"); the tests' "no error" checks saw the link warnings, melee_phase's hits went missing.
+Fixed: every shader entry point back to `void main()` (string literals only; engine_unity --check still 156 groups). Every
+string literal of the commit compared old vs new per file: `main` was the only rename inside one.
+slider_step: a stale filter, not the menu: startupfast 6f6ed16c75's start-up trace notes "slow (N ms): vr_menu_slider_step
+...", which the test read as a value; it now reads only the command's own `vr_menu_slider_step: ... shown` lines.
+Tests: the 9 cases 9/0 alone on a clean build.
