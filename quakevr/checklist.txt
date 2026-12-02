@@ -58,19 +58,12 @@ Quest standalone, Standalone graphics preset: hack a grunt with the axe a few ti
 
 [3. Menus and interface]
 ## Main menu and Options
-Finish a level in VR: the level-end stats screen in front of you is twice its old size (Advanced Settings > HUD and Menus > Menu > Level End Screen Size). {tags:vr,menus} {test:hub_start}
-Point at the VR menu and squeeze the trigger slowly: the laser starts at the index fingertip as if the finger were straight and does not move as the finger curls. {tags:vr,menus} {test:hub_start}
-The VR main menu shows a bindings reminder bottom left (your controllers' buttons, their glyphs and actions); its Setup Bindings button, pressed with the laser, opens Controller Bindings. {tags:vr,menus} {test:hub_start}
 ## Console and keyboards
 VR: open the console (the menu's Console button or ~): it shows in the menus' colours with the prompt row, the scroll bar and the bar of buttons along its bottom, inside the middle zone the menus use (clear of the shortcut bar), filling that zone's height and width, its text as large as the menus' and the floating keyboard under it; the laser still presses its buttons and drags its bottom edge (the height is kept for the headset apart from the flat screen's). {tags:vr,menus} {test:vrconsole}
 ## Checklist
-VR: in the hub, turn left on the teleporter's step: the tall Next Run panel shows every Run Setup choice; change a few with the laser and trigger, check the summary lines at its top follow, then walk into the teleporter: the run starts at once with those choices (no Run Setup screen) and they show again on the menu's Run Setup page. {tags:vr} {test:vrstart_runpanel}
-Flat-screen: in the hub there is no Next Run panel by the teleporter, and walking into it opens the Run Setup screen as before. {tags:flatscreen} {test:vrstart_runpanel}
 
 [4. VR body, locomotion and climbing]
 ## Kicks
-VR: click the right stick with your head level, then in a jump, then looking well down: a front kick, a jumping kick and a stomp, your body's leg kicking each time; clicking both sticks together opens the menu without a kick. {tags:vr,body} {test:vr_kick}
-VR: turn Immersive Reloading off, fire a few shots with the gun in your main hand, then hold the turning stick straight up while standing: the gun reloads; let go and it stops. The bindings reminder panel in the VR menu lists "Kick" on the right stick and "Reload (main hand)" on STICK UP. {tags:vr,body,weapons} {test:vr_kick}
 ## Arm-Swing Sprint
 VR: Options > Locomotion, turn on Arm-Swing Sprint: the stick moves you at a middle speed between the walk and the run; swing your arms in turn as in running and you speed up to a sprint while you keep swinging, easing back when you stop. Aiming, a one-handed swing, reloading or climbing must never speed you up; the readout below your eyes shows what it sees, and Debug > Tunables, Locomotion > Arm-Swing Sprint tunes the speeds, ramps and thresholds. {tags:vr,body} {test:vr_armrun}
 VR: with Arm-Swing Sprint on and a gun in each hand, swing your arms in turn at your sides, then in front, then pumping by the chest, then low by the legs: each ramps you up to the sprint within about two seconds. {tags:vr,body} {test:vr_armrun}
