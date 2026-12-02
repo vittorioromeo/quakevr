@@ -17269,6 +17269,70 @@ shift"); no per-pose exceptions.
 - **Checklist**: the stale "grips stay shared by both" reworded (each kind's grips its own), the "Knight's Grips move
   the AD knights" line retired (they no longer follow the knight: unsharead/unsharead2), the adunshare line's test id
   (no such scene) now ad_knights_armed.
+## Arm-swing sprint: any alternating swing counts (branch agent/armsprint2, 2026-12-03)
+
+His note (vrtesthall_2026-12-02_17-31-29): "As long as I'm swinging them in an alternate fashion, then he should register
+it as a valid pump. At the moment, I'm not able to register anything, so it's way too strict." (Follows "armrun" above.)
+
+- **Why nothing registered**: the detector paused on the grip (`client::grabbing`), and in a headset a held weapon is a
+  held grip, so it was paused whenever he held a gun. The pause is now "holding a prop" (`held::heldEntity`); climbing,
+  reloading, firing, a held foe and two-handed aiming still pause it.
+- **New detector** (Quake/vr/vr_armrun.cpp): the hands' velocities against the head in the body's frame. In the
+  forward-up plane their motion splits into the opposite part (half the difference) and the common part (half the sum).
+  The swing's line is the opposite part's leading axis: forward-back at the sides, slanted or up-down by the chest,
+  wherever the hands are (one power iteration a frame on its 0.6 s covariance). A pump is a half swing of both hands
+  along that line, judged on its top speed, travel, time, its own alternation (the opposite part's share of both over
+  the pump: 1 in turn, 0.5 one hand alone, about 0 together) and its share along the line. Pumps chain while each comes
+  within max(grace, the slowest pump's time): the old 0.5 s grace was shorter than a 0.8 Hz half swing, so slow
+  swings could never chain.
+- **New defaults** (Debug > Tunables, Locomotion > Arm-Swing Sprint): Least Pump Speed `vr_armrun_minspeed` 0.6 -> 0.3
+  m/s, Least Pump Travel `vr_armrun_minamp` 0.1 -> 0.05 m, Slowest `vr_armrun_minhz` 0.8 -> 0.6 Hz, Fastest
+  `vr_armrun_maxhz` 4 -> 5 Hz, Alternation `vr_armrun_alt` 0.6 (now the opposite share; was a correlation of 0.4),
+  "Swing Line Share" (was Forward-Back Share) `vr_armrun_axis` 0.6 -> 0.5, Pumps to Start `vr_armrun_swings` 3 -> 2
+  (now pumps of both hands). Grace 0.5 s, ramps 0.6/0.8 s unchanged. The live readout (Debug > Reports) shows the
+  alternation, the line's tilt and each rejected pump's reason.
+- **Mock**: `vr_mock_armpump_tilt` (degrees up from forward-back) and `vr_mock_armpump_one` (the main hand alone).
+- **Test** `vr_armrun_test` (run.sh <tree> -Script "map vrtesthall; vr_armrun_test" -QuitOn "armrun test: [0-9]+
+  passed"; `developer 1` logs each judged pump): 17 cases. Reach the sprint (s): in front 1.18, at the sides (15 deg
+  arcs) 1.40, by the chest (65 deg, mostly up-down) 1.21, by the legs 1.78, slow small (1.4 s, 9 cm) 1.90, fast (0.4 s)
+  1.04, both grips held 1.33. Never lift it: one hand pumping alone (alternation 0.50), a chop, two hands on one weapon,
+  both bobbing together, both swinging together at the sides, slow sweeps, pumping while reloading; still hands give
+  the base, vr_armrun 0 the walk. 18 passed, 0 failed.
+- menu_paths.txt regenerated (the renamed row, and rows other branches had added without regenerating).
+- Not judged: real swings in a headset. One hand alone sits at exactly 0.5 against the 0.6 threshold: if a
+  one-handed gesture ever sprints, raise Alternation.
+## vrmenu3: four VR menu items: the level-end screen x2, the Console page centred, the laser from the straight fingertip, a VR bindings reminder (branch agent/vrmenu3, 2026-12-02)
+
+His notes: e1m2_2026-12-02_17-21-55 "it's a bit too small. It should be twice as big in VR"; vrfiringrange_2026-12-02_17-05-19
+"It should be placed in the center area that we reserved for all the other screens and panels ... it overlaps the shortcut
+bar"; vrragtriggers_2026-12-02_17-16-34 "the origin should always be as if the finger was fully extended. Do not move the
+laser origin if the finger curls"; vrtesthall_2026-12-02_17-33-11 "a bindings reminder panel in the VR menu with the controller
+bindings ... a setup binding button ... brings the player to the right menu to rebind the controls".
+- **Level end screen:** while cl.intermission (the stats, an episode's end text), shown for the game, the first panel is
+  `vr_intermission_panel_scale` (new, archived, default 2; Advanced Settings > HUD and Menus > Menu, "Level End Screen Size") times
+  the HUD panel's 200 x vr_menu_scale units, grown about its middle (vr_panel.cpp intermissionScale; the canvas's resolution
+  follows). vr_intermission_test checks the height (7/0).
+- **Console page** (the corner's Console button, vr_menu_console.inc): its edges are the VR style's content column's (as
+  Search and the Map Library: columnEdges), no longer "right of the shortcut bar". The drop-down console was already in
+  the central zone (vrconsole). Test `menu_vr consolepagetest` (Debug > Tests > Console Page Test): inside the column,
+  its full width, centred, clear of the bar: 5/0 (mock: page -156..476, column -160..480, bar to -243).
+- **Laser origin:** view::drawnIndexTipStraight (vr_view_hands.cpp noteIndexTip also poses the index with its curls 0);
+  menuui::pointerFrame uses it, so the menus', world panels' and keyboard's laser leaves where the tip is with the finger
+  straight. The gadget button (vr_gearlights.cpp) still uses the drawn (curled) tip. vr_laser_finger_test now squeezes
+  both triggers (vr_mock_fingers) until the drawn tips curl 1 cm, and checks the origins unmoved: 6/0 in game (on the
+  mock with the menu open the drawn finger does not curl, so it runs in play; Debug > Tests > Laser Fingertip Test).
+- **VR bindings reminder:** the flat menus' bindings box (drawBindPanel) now draws in the headset's menus too, its rows
+  bindpanel::headsetRows (the detected VR controllers' bound buttons, glyph and action, as the Controller Bindings screen
+  and the weapon wheel's panel list them), its Setup Bindings (lit under the laser, a haptic tick) opening
+  bindpanel::setupHeadsetBindings (bindsetup::open for that model, else VR_BindSetup_Open). New archived
+  `vr_menu_bindpanel_headset` (default 1; "Bindings Reminder" on the same page). `vr_mock_laser bindings` points at the
+  button. Test `vr_menu_bindpanel_vr_test` (Debug > Tests): drawn on the main menu, its rows the Touch model's 12 bound
+  buttons, left of the content column, nothing else under the button, the laser's press opens Controller Bindings: 6/0.
+- Nearby tests: vr_intermission_test 7/0, vr_menu_layout_test 37/0, vr_keyboard_test 54/0, vr_worldui_test (vrtutorial)
+  10/0, bindpanel_test.sh 38/0. Shots: qvr-kit/review/vrmenu3/ (intermission x1 then x2, the Console page then the main
+  menu with the reminder; the mock eye crops the panel's left edge).
+- **Open:** the reminder shows in every headset menu page where it fits bottom left (as flat's); the level-end scale also
+  grows the episode's end text.
 
 ## lieback: lying on the back, head raised, stays lying; the hips' gear at the hips (branch agent/lieback, 2026-12-03)
 

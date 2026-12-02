@@ -3440,14 +3440,14 @@ QVR_TUNABLE(vr_armrun_base, "0.5") // the moving stick's top speed without swing
 QVR_TUNABLE(vr_armrun_sprint, "1") // the top speed swinging (the sprint): 0 the walk, 1 the run (cl_forwardspeed times cl_movespeedkey, at most sv_maxspeed)
 QVR_TUNABLE(vr_armrun_rampup, "0.6") // seconds from the base speed to the sprint once the swinging is seen
 QVR_TUNABLE(vr_armrun_rampdown, "0.8") // seconds from the sprint back to the base speed once it stops
-QVR_TUNABLE(vr_armrun_minspeed, "0.6") // a pump's least top speed (m/s, the hand forward or back against the head) to count
-QVR_TUNABLE(vr_armrun_minamp, "0.1") // a pump's least travel forward or back (m) to count
-QVR_TUNABLE(vr_armrun_minhz, "0.8") // the slowest swinging that counts (whole swings, forward and back, a second)
-QVR_TUNABLE(vr_armrun_maxhz, "4") // the fastest
-QVR_TUNABLE(vr_armrun_alt, "0.4") // how opposite the hands must move (0..1: 1 exactly in turn; the hands' velocities' correlation at most minus this)
-QVR_TUNABLE(vr_armrun_axis, "0.6") // the least share of a pump's motion that is forward or back (not up, down or across: a slash)
-QVR_TUNABLE(vr_armrun_swings, "3") // the pumps (half swings, either hand) in a row before it counts as running
-QVR_TUNABLE(vr_armrun_grace, "0.5") // seconds after the last good pump that the swinging still counts (then it eases back)
+QVR_TUNABLE(vr_armrun_minspeed, "0.3") // a pump's least top speed (m/s, the hands against each other along the swing's line, a hand's share) to count
+QVR_TUNABLE(vr_armrun_minamp, "0.05") // a pump's least travel along the swing's line (m) to count
+QVR_TUNABLE(vr_armrun_minhz, "0.6") // the slowest swinging that counts (whole swings, there and back, a second)
+QVR_TUNABLE(vr_armrun_maxhz, "5") // the fastest
+QVR_TUNABLE(vr_armrun_alt, "0.6") // how much in turn the hands must move (0..1: the opposite motion's share of both hands' motion; 1 exactly in turn, 0.5 one hand alone, 0 together)
+QVR_TUNABLE(vr_armrun_axis, "0.5") // the least share of a pump's motion along the swing's line (forward-back, up-down or slanted between; not circling or across)
+QVR_TUNABLE(vr_armrun_swings, "2") // the pumps (half swings of both hands in turn) in a row before it counts as running
+QVR_TUNABLE(vr_armrun_grace, "0.5") // seconds after the last good pump that the swinging still counts, never less than the slowest pump's (half a swing at vr_armrun_minhz); then it eases back
 // aihear (his VR notes 2026-11-30: enemies not reacting to gunfire in their room, nor to allies seen hit or alerted; STEALTH.md).
 QVR_TUNABLE(vr_stealth_ambush_hear, "600") // units: a shot of yours in line with a monster placed in ambush (the same room, clear air) and within this turns it to look (Alert at you: it turns, never leaves its post, and wakes only on seeing you, Quake's ambush); within 120 (Quake's near range) and in sight it wakes at once, as in Quake. Round a corner or farther: deaf. 0: ambushers deaf to every noise
 // hearing (his words 2026-12-03, words_1203flat item 4: gunfire at e1m1's bridge alerted most of the map; STEALTH.md "Noise")

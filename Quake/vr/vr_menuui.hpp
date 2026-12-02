@@ -234,6 +234,9 @@ struct ThumbDrawn
 // the hand's pose.
 void mockLaser_f();
 void laserFingerTest_f();
+// vr_menu_bindpanel_vr_test (vrmenu3): the headset's main menu shows the VR controllers' bindings reminder, its rows
+// the Controller Bindings screen's bound buttons; its Setup Bindings pressed with the laser opens that screen.
+void bindPanelVrTest_f();
 
 // vr_mock_mouse <x> <y> | <button> [click] (tests, flat screen): the desktop mouse moved to a spot of the menu (menu
 // coordinates) or onto one of the corner's buttons (as vr_mock_laser names them), as the window's mouse motion moves

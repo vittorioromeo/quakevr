@@ -2010,19 +2010,29 @@ void swing(Pose& hand, double time, float period)
 
 // vr_mock_armpump: both hands pump forward and back from where they are (-z forward) as in running, `period` seconds a
 // swing, `amp` metres either side, in turn (sync: together), rising a little at each end of the swing (as a forearm
-// swung from the elbow), with exact velocities.
-void armPump(Pose* hands, double time, float period, float amp, bool sync)
+// swung from the elbow), with exact velocities. `tilt` degrees turn the line up from forward-back
+// (vr_mock_armpump_tilt); `one`: the main hand alone (the off hand still).
+void armPump(Pose* hands, double time, float period, float amp, bool sync, float tilt, bool one)
 {
-    const float w    = 2.f * 3.14159265f / period;
-    const float base = static_cast<float>(za::fmod(time, static_cast<double>(period))) * w;
+    const float     w    = 2.f * 3.14159265f / period;
+    const float     base = static_cast<float>(za::fmod(time, static_cast<double>(period))) * w;
+    const float     t    = glm::radians(tilt);
+    const glm::vec3 line{0.f, za::sin(t), -za::cos(t)};
     for (int h = 0; h < HAND_COUNT; h++)
     {
+        Pose& hand = hands[h];
+        if (one && h == HAND_OFF)
+        {
+            hand.linearVelocity  = glm::vec3{0.f};
+            hand.angularVelocity = glm::vec3{0.f};
+            hand.velocityValid   = true;
+            continue;
+        }
         const float phase = base + (h == HAND_OFF && !sync ? 3.14159265f : 0.f);
         const float s     = za::sin(phase);
         const float c     = za::cos(phase);
-        Pose&       hand  = hands[h];
-        hand.position += glm::vec3{0.f, 0.25f * amp * s * s, -amp * s};
-        hand.linearVelocity  = glm::vec3{0.f, 0.5f * amp * w * s * c, -amp * w * c};
+        hand.position += line * (amp * s) + glm::vec3{0.f, 0.25f * amp * s * s, 0.f};
+        hand.linearVelocity  = line * (amp * w * c) + glm::vec3{0.f, 0.5f * amp * w * s * c, 0.f};
         hand.angularVelocity = glm::vec3{0.f};
         hand.velocityValid   = true;
     }
@@ -2234,7 +2244,13 @@ public:
         const bool pumping = vr_mock_armpump.value > 0.f;
         if (pumping)
         {
-            armPump(tracking.hands, realtime, vr_mock_armpump.value, vr_mock_armpump_amp.value, vr_mock_armpump_sync.value != 0.f);
+            armPump(tracking.hands,
+                    realtime,
+                    vr_mock_armpump.value,
+                    vr_mock_armpump_amp.value,
+                    vr_mock_armpump_sync.value != 0.f,
+                    vr_mock_armpump_tilt.value,
+                    vr_mock_armpump_one.value != 0.f);
         }
 
         // Hands moved by vr_mock_hand report the velocity of the motion, as a runtime would.
