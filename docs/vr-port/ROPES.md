@@ -94,7 +94,12 @@ grip, pulled down), down (a lower grip, pushed up); stamina drains as on any hol
   radius; the laid point nearest the pivot sits on it (the pieces either side don't cut the edge). Found each step (the
   line clear again: straight from the top), the last pivot kept while it still sees the top and the bob. The bob itself
   stops at the world (its speed into it gone). The holds, their motion and a body's blocks follow the bent line
-  (`riderAt`, `riderLever`). One edge only: a second one between the pivot and him is left to the world collision.
+  (`riderAt`, `riderLever`). (ropebridge) The pivot is looked for from the top's side, else from the bob's (`wrapPivot`:
+  a rope by a slab's side with him swung in under it meets the slab's top first, along which the bob is never in
+  sight; from the bob's side its underside leads to the lower edge). His weight never moves into the world on any
+  move (`bobStopped`: the swing's step, a hand over hand down, a body's block), and a point laid past it (the end
+  of the piece his lowest hand holds) stops at the world. One edge only: a second one between the pivot and him is
+  left to the world collision.
   0: the old straight line through it. Debug > Tests > Climbable Ropes > Chains Bend Round Edges.
 - **Pumping the swing** (P3, VR and flat alike): the stick or WASD while riding a rope pushes the swing its way (the
   view's yaw), `vr_rope_pump` (300) units/s/s at full move, only while it swings that way (not back: held, each swing
@@ -330,6 +335,10 @@ His copy's pelvis now hangs within half a unit of where his own game has his (`m
   each point in solid. `-ExtraArgs -flatscreenmode -Script "vr_climb_stamina 0;map e4m1;wait10;vr_rope_wall_test"
   -QuitOn "vr_rope_wall_test: [0-9]+ passed"`. Before the fix: 1129 of 1441 frames with a piece inside,
   up to 109 units, thousands of points in solid, a let-go; after: 3 passed, 0 failed (0 frames, 0 points).
+  (ropebridge) `vr_rope_wall_test e1m1` (map e1m1; Debug > Tests > Climbable Ropes > Test a Rope by the Bridge): his
+  permanent rope by the bridge (304 long, stiffness 0.8), walked into from the bridge, up, swung, down under the
+  bridge, swung, up. The test climbs his permanent rope or chain itself when the map has one at the spot. Before:
+  53 of 1679 frames with a piece inside, up to 16 units, 84 points in solid; after: 3 passed, 0 failed.
 - `vr_rope_test` (Debug > Tests > Climbable Ropes > Test the Climbable Ropes; best in vrropes:
   `map vrropes; wait60; vr_rope_test`, `-QuitOn "vr_rope_test: [0-9]+ passed"`): a rope from map keys (10 pieces) and a
   chain placed as the toolgun places one (6 pieces, pinned, 2 thick) made 128 units ahead; vrropes' own counted (ropes7:
