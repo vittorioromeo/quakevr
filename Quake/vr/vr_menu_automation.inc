@@ -997,7 +997,7 @@ za::Vector<Item> pageDebugAutomation()
         command("Allies Seen Hit or Alerted", "vr_systems_test 32")
             .help("vr_systems_test 32, any open floor ahead: two grunts, V and B facing it, you dark: V hit, seeing you, turned Alert, hit again while fighting (B turned to it after), B in ambush: B joins (or stays Idle in ambush) (the console: aihear_allies' verdict)."),
         command("A Fight Here: Who Hears It", "vr_systems_test 33")
-            .help("vr_systems_test 33, where you stand on a map with monsters (scenario aihear_bridge: e1m1's bridge): 12 shotgun shots, each hurting the nearest monster in sight, you in god mode: which of the map's monsters react, by where they are (same room, round a corner, far or through walls); the near ones must, at most a quarter of the far ones may (the console: aihear_fight's lines and verdict)."),
+            .help("vr_systems_test 33, where you stand on a map with monsters (scenario aihear_bridge: e1m1's bridge): 12 shotgun shots, each hurting the nearest monster in sight, you in god mode: which of the map's monsters react, by where they are (same room, round a corner, far or through walls); the near ones must, at most about a third of the far ones may (the console: aihear_fight's lines and verdict)."),
         command("Bayonet Guns Held Anywhere: Stab, No Fire", "vr_systems_test 23")
             .help("vr_systems_test 23, any open floor ahead, VR: the shotgun and the nailgun with a bayonet on, held by the grip and taken off the floor by either end: each stabbed into a grunt sticks and hurts it; stuck, the trigger fires it only when it was held by its grip (the console: propbayonet's verdict)."),
         command("Magazine Out While Running", "vr_systems_test 21")

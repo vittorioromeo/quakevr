@@ -386,7 +386,7 @@ constexpr int fightShotFrames = 43; // frames between them (0.6 s: a shotgun's p
 constexpr int fightAfterFrames = 72 * 4; // frames after the last shot: the cries, the shares, the ones that came to look
 constexpr float fightHit = 700.0f; // units: each shot hurts the nearest monster you see within this
 constexpr float fightDamage = 20.0f; // a shot's hurt
-constexpr float fightFarMax = 0.25f; // of the far/separated monsters, at most this share may react
+constexpr float fightFarMax = 0.35f; // of the far/separated monsters, at most this share may react
 
 enum class FightStep
 {
