@@ -88,6 +88,16 @@ int checkPoseTable(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/pose_defaults.py", Args{"--check"}, out);
 }
 
+// pose_golden: the shipped pose keys and IK stretch in effect (each code's FIRST row, as agpose's shippedRowOf and
+// shippedStretchOf take it) match vr_agpose.cpp's `// pose_golden` fingerprint line, which a promotion records
+// (Misc/quakevr/pose_defaults.py --check-golden; posecheck, 2026-12-02: a table rewrite must never move a value in
+// effect unseen). Skipped without Python.
+int checkPoseGolden(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/pose_defaults.py", Args{"--check-golden"}, out);
+}
+
 // game_unity: the game unity groups at the build's default size (QVR_GAME_UNITY=8) average 4 files or more
 // (Misc/quakevr/game_unity.py --check; unityfix: a name every file defines had left 701 groups of one file each, which
 // only showed as a slow build). Skipped without Python.

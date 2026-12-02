@@ -410,6 +410,141 @@ def row(key, v, weapon):
 
 
 SHIPPED_START = r"^constexpr ShippedRow shipped\[\] = \{"
+STRETCH_START = r"^constexpr StretchRow shippedStretch\[\] = \{"
+
+# The golden fingerprint of the shipped keys and IK stretch in effect (posecheck, 2026-12-02): one comment line above
+# shipped[], `// pose_golden <hash>: <n> keys, <m> IK stretch rows`. qvr_checks pose_golden recomputes it from the
+# tables with agpose's own precedence (a code's FIRST row: shippedRowOf; a kind and class's first stretch row:
+# shippedStretchOf) and fails when they differ: a table edit that changes a value in effect without recording it (a
+# reformat or dedupe that picked another row, a promotion by another tool) is caught. A promotion here (--write)
+# checks that what it wrote reads back as the keys it meant, then records the new fingerprint; a deliberate hand edit
+# records it with --golden; --golden-diff <rev> lists the keys in effect that differ from a git revision's.
+GOLDEN = re.compile(r"^// pose_golden ([0-9a-f]{16}): (\d+) keys, (\d+) IK stretch rows")
+
+
+def effective_keys(rows_lines):
+    """shipped[]'s keys in effect (its rows' lines): each code's first row (agpose shippedRowOf), padded."""
+    keys = {}
+    for code, tokens, _, _ in table_rows(rows_lines):
+        if code >= 0 and code not in keys:
+            keys[code] = padded(floats(", ".join(tokens)))
+    return keys
+
+
+def effective_stretch(rows_lines):
+    """shippedStretch[]'s factors in effect: each kind and class's first row (agpose shippedStretchOf)."""
+    out = {}
+    for line in rows_lines:
+        m = STRETCH_ROW.match(line)
+        if m:
+            out.setdefault((int(m.group(1)), int(m.group(2))), float(m.group(3)))
+    return out
+
+
+def effective_of(text):
+    lines, a, b = block(text, SHIPPED_START)
+    keys = effective_keys(lines[a:b])
+    lines, a, b = block(text, STRETCH_START)
+    return keys, effective_stretch(lines[a:b])
+
+
+def norm(x, places):
+    v = round(x, places)
+    return 0.0 if v == 0 else v  # (no -0)
+
+
+def fingerprint(keys, stretch):
+    import hashlib
+    h = hashlib.sha1()
+    for c in sorted(keys):
+        h.update(("%d %s\n" % (c, " ".join("%.4f" % norm(x, 4) for x in keys[c]))).encode())
+    for k in sorted(stretch):
+        h.update(("s %d %d %.2f\n" % (k[0], k[1], norm(stretch[k], 2))).encode())
+    return h.hexdigest()[:16]
+
+
+def golden_line(keys, stretch):
+    return "// pose_golden %s: %d keys, %d IK stretch rows" % (fingerprint(keys, stretch), len(keys), len(stretch))
+
+
+def with_golden(text):
+    """`text` (vr_agpose.cpp) with its pose_golden line recorded from its tables (put above shipped[]'s clang-format
+    off line when it has none)."""
+    keys, stretch = effective_of(text)
+    line = golden_line(keys, stretch)
+    lines = text.split("\n")
+    for i, l in enumerate(lines):
+        if GOLDEN.match(l):
+            lines[i] = line
+            return "\n".join(lines)
+    _, a, _ = block(text, SHIPPED_START)
+    at = a - 1  # (the shipped[] line; above its clang-format off line when it has one)
+    if lines[at - 1].strip() == "// clang-format off":
+        at -= 1
+    lines[at:at] = [line]
+    return "\n".join(lines)
+
+
+def key_diff(old, new, namer):
+    """The codes whose values differ between two {code: numbers} maps, one line each."""
+    out = []
+    for c in sorted(set(old) | set(new)):
+        a, b = old.get(c), new.get(c)
+        if a is None or b is None:
+            out.append("%s: %s" % (namer(c), "added" if a is None else "dropped"))
+        elif isinstance(a, float):
+            if abs(a - b) > 0.004:
+                out.append("%s: %.2f -> %.2f" % (namer(c), a, b))
+        elif not close(a, b):
+            parts = ["%d: %g -> %g" % (i, a[i], b[i]) for i in range(len(a)) if abs(a[i] - b[i]) >= 0.006]
+            out.append("%s: %s" % (namer(c), ", ".join(parts)))
+    return out
+
+
+def stretch_name(k):
+    return "IK stretch %s, %s" % (KIND_NAMES[k[0]] if 0 <= k[0] < len(KIND_NAMES) else k[0], CLASSES.get(k[1], k[1]))
+
+
+def check_golden(pose_path):
+    """--check-golden (qvr_checks pose_golden): the tables' values in effect match the pose_golden line."""
+    with open(pose_path, encoding="utf-8", newline="") as f:
+        text = f.read()
+    keys, stretch = effective_of(text)
+    want = golden_line(keys, stretch)
+    have = next((l for l in text.split("\n") if GOLDEN.match(l)), None)
+    if have is None:
+        print("pose_golden: no `// pose_golden` line above shipped[] (record it: python Misc/quakevr/pose_defaults.py --golden)")
+        return 1
+    if GOLDEN.match(have).group(1) != GOLDEN.match(want).group(1):
+        print("pose_golden: the shipped pose keys / IK stretch in effect changed without being recorded")
+        print("pose_golden:   recorded %s" % have[len("// pose_golden "):])
+        print("pose_golden:   now      %s" % want[len("// pose_golden "):])
+        print("pose_golden: which keys: python Misc/quakevr/pose_defaults.py --golden-diff HEAD (agpose's lookup takes a"
+              " code's FIRST row); meant: --golden records it; a promotion (--write) records it itself")
+        return 1
+    print("pose_golden: %d keys, %d IK stretch rows in effect, as recorded" % (len(keys), len(stretch)))
+    return 0
+
+
+def golden_diff(pose_path, rev):
+    """--golden-diff <rev>: the keys and IK stretch in effect that differ between git revision `rev` and the file."""
+    import subprocess
+    root = os.path.normpath(os.path.join(os.path.dirname(pose_path), "..", ".."))
+    p = subprocess.run(["git", "-C", root, "show", "%s:Quake/vr/vr_agpose.cpp" % rev], capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    if p.returncode != 0:
+        print("pose_golden: git show %s failed: %s" % (rev, p.stderr.strip()[:200]))
+        return 1
+    with open(pose_path, encoding="utf-8", newline="") as f:
+        text = f.read()
+    ok, os_ = effective_of(p.stdout)
+    nk, ns = effective_of(text)
+    out = key_diff(ok, nk, lambda c: "%d (%s)" % (c, pose_name(c))) + key_diff(os_, ns, stretch_name)
+    for line in out:
+        print("pose_golden: " + line)
+    print("pose_golden: %d keys and IK stretch rows in effect differ from %s (%d keys there, %d here)"
+          % (len(out), rev, len(ok), len(nk)))
+    return 0
 
 
 def check_table(pose_path, fix):
@@ -419,6 +554,13 @@ def check_table(pose_path, fix):
     lines, a, b = block(text, SHIPPED_START)
     if fix:
         rows, dups = fix_table(lines[a:b])
+        lost = key_diff(effective_keys(lines[a:b]), effective_keys(rows), lambda c: "%d (%s)" % (c, pose_name(c)))
+        if lost:
+            # (a dedupe or reflow must keep every value in effect: the lookup's first row of each code)
+            for line in lost[:20]:
+                print("pose_table: --fix-table would change " + line)
+            print("pose_table: --fix-table not written: %d keys in effect would change" % len(lost))
+            return 1
         with open(pose_path, "w", encoding="utf-8", newline="") as f:
             f.write("\n".join(lines[:a] + rows + lines[b:]))
         print("pose_table: %d codes deduplicated, %d lines -> %d" % (len(dups), b - a, len(rows)))
@@ -458,9 +600,28 @@ def main():
     ap.add_argument("--fix-table", action="store_true",
                     help="make shipped[] one row per code (the first row's numbers, agpose's lookup's, in the last"
                          " row's place) and one line per row, and write it")
+    ap.add_argument("--check-golden", action="store_true",
+                    help="only check that the pose keys and IK stretch in effect match the `// pose_golden` line"
+                         " (qvr_checks pose_golden); exit 1 if not")
+    ap.add_argument("--golden", action="store_true",
+                    help="record the `// pose_golden` line from the tables as they are (after a deliberate hand edit)")
+    ap.add_argument("--golden-diff", metavar="REV",
+                    help="list the pose keys and IK stretch in effect that differ from git revision REV's")
     args = ap.parse_args()
+    pose_path = os.path.join(args.src, "vr_agpose.cpp")
     if args.check or args.fix_table:
-        return check_table(os.path.join(args.src, "vr_agpose.cpp"), args.fix_table)
+        return check_table(pose_path, args.fix_table)
+    if args.check_golden:
+        return check_golden(pose_path)
+    if args.golden_diff:
+        return golden_diff(pose_path, args.golden_diff)
+    if args.golden:
+        with open(pose_path, encoding="utf-8", newline="") as f:
+            text = with_golden(f.read())
+        with open(pose_path, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        print(next(l for l in text.split("\n") if GOLDEN.match(l)))
+        return 0
     if not args.cfg and not args.done:
         ap.error("give --cfg and/or --done")
 
@@ -479,7 +640,6 @@ def main():
     if args.poses_only:
         grips, stretch = {}, {}  # (the shipped grips and IK stretch kept as they are)
 
-    pose_path = os.path.join(args.src, "vr_agpose.cpp")
     grip_path = os.path.join(args.src, "vr_aggrip.cpp")
     with open(pose_path, encoding="utf-8", newline="") as f:
         pose_text = f.read()
@@ -505,6 +665,16 @@ def main():
         lines, a, b = block(grip_text, r"^constexpr Row defaults\[\] = \{")
         wrows, wchanged = grip_rows(lines, a, b, weap, True)
         grip_text = "\n".join(lines[:a] + wrows + lines[b:])
+
+    # (what is written must read back, with agpose's precedence, as the keys meant: his where he set them, the rest as
+    # they were in effect; then its golden fingerprint recorded)
+    wrong = key_diff(shipped, effective_of(pose_text)[0], lambda c: "%d (%s)" % (c, pose_name(c)))
+    if wrong:
+        for line in wrong[:20]:
+            print("// promotion would ship, instead of the key meant: " + line, file=sys.stderr)
+        print("// not written: %d keys would read back otherwise than meant" % len(wrong), file=sys.stderr)
+        return 1
+    pose_text = with_golden(pose_text)
 
     counts = {}
     for c in changed:
