@@ -412,6 +412,7 @@ void GL_PostProcess (void)
 
 	// QVR END
 	GL_BeginGroup ("Postprocess");
+	VR_ProfileBeginGPU ("post-process"); // QVR: profile (uwseat: splitscreen's tile draws)
 
 	palidx =  GLPalette_Postprocess ();
 	dither = (softemu == SOFTEMU_FINE) ? NOISESCALE * r_dither.value * r_softemu_dither_screen.value : 0.f;
@@ -442,6 +443,7 @@ void GL_PostProcess (void)
 	}
 	if (tiles)
 		glDisable (GL_SCISSOR_TEST);
+	VR_ProfileEnd (); // QVR: profile
 	// QVR END
 
 	GL_EndGroup ();
