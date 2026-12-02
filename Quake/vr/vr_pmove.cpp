@@ -181,6 +181,7 @@ void airMove(Body& b, const Input& in, const Rules& r, bool onground)
         wishspeed = r.maxspeed;
     }
     b.closeQuarters(wishvel);
+    walljump::keepOff(b.wallJump, wishvel); // (walljump3: just after a wall jump, no steering back into the wall)
     VectorCopy(wishvel, wishdir);
     wishspeed = VectorNormalize(wishdir);
 

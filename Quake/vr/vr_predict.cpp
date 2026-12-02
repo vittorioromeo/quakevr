@@ -2027,6 +2027,17 @@ extern "C" int VR_PredictThink(edict_t* ent)
     return s->plain ? 1 : 0;
 }
 
+// SV_AirMove's wish (the walk sv_phys.c runs): just after a wall jump, none back into the wall (walljump::keepOff; his
+// moves' airMove does the same).
+extern "C" void VR_WallJumpWish(edict_t* ent, float* wishvel)
+{
+    const ServerSlot* s = slotOfEdict(ent);
+    if (s && !s->plain)
+    {
+        walljump::keepOff(s->wallJump, wishvel);
+    }
+}
+
 // The walk sv_phys.c runs (a flatscreen player: hull::isFlat; vr_pmove_own 0; not his moves one by one): the wall
 // jump's step once a frame, after SV_AirMove (walljump2: his moves were the only ones that ran it, so a flatscreen
 // player never wall jumped). His jump key the frame's (.button2, his clc_move's: +jump), the stick and the steer

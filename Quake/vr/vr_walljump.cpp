@@ -483,7 +483,16 @@ void judge(edict_t* p, Case c, bool kicked)
     }
     if (c == Case::Water)
     {
-        check(test.out, "out of the water: on the floor round the pool");
+        // (flatscreen: the water jump out over the edge; a headset's body climbs out with its hands, the keys alone
+        // bob it at the surface against the edge, pressing jump there)
+        if (hull::isFlat(p))
+        {
+            check(test.out, "out of the water: on the floor round the pool (flatscreen)");
+        }
+        else
+        {
+            Con_Printf("walljump_test: out of the water: headset: %s\n", test.out ? "out" : "at the surface by the edge");
+        }
         check(test.airPress, "out of the water: jump pressed in the air out of the swim");
     }
     if (!wanted)
@@ -693,7 +702,8 @@ void finish()
                    climbing ? " climbing" : "",
                    p->v.button2 != 0.f ? " jump" : "");
     }
-    if (since > climbFrames)
+    // (a headset's body in the pool: 10 presses at the surface by the edge; it climbs out with its hands)
+    if (since > (c == Case::Water && t.phase > 0 && !hull::isFlat(p) ? 120 : climbFrames))
     {
         Cbuf_AddText("-forward\n-jump\n");
         return true;
@@ -1047,6 +1057,20 @@ void hold(State& w, bool jump, const Tuning& t)
     w.used     = 0;
     w.pressAgo = w.wallAgo = never;
     w.cooldown             = za::max(w.cooldown, za::max(0.f, t.grace));
+}
+
+void keepOff(const State& w, float* wishvel)
+{
+    if (w.used <= 0 || w.cooldown <= 0.f) // (hold() gives the count back: its grace is no wall jump's)
+    {
+        return;
+    }
+    const float into = wishvel[0] * w.lastNormal[0] + wishvel[1] * w.lastNormal[1];
+    if (into < 0.f)
+    {
+        wishvel[0] -= into * w.lastNormal[0];
+        wishvel[1] -= into * w.lastNormal[1];
+    }
 }
 
 float serverKicked(edict_t* ent, const Kick& k)

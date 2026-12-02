@@ -400,6 +400,7 @@ void SV_AirMove (void)
 	if (sv_player->v.movetype == MOVETYPE_WALK) // straight at a live enemy near it, slower (vr_closequarters)
 	{
 		VR_CloseQuartersMove (sv_player, wishvel);
+		VR_WallJumpWish (sv_player, wishvel); // just after a wall jump: no steering back into the wall (walljump3)
 		VectorCopy (wishvel, wishdir);
 		wishspeed = VectorNormalize (wishdir);
 	}

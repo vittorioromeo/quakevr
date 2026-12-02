@@ -101,6 +101,11 @@ struct Kick
 // no wall jump for t.grace seconds after (the cooldown held up: a press mashed climbing out kicks off nothing).
 void hold(State& w, bool jump, const Tuning& t);
 
+// The air move's wish (x, y, z units/s; the walk's and sv_user.c's SV_AirMove's): within vr_walljump_cooldown of a wall
+// jump, its part back into that wall dropped (walljump3: Quake's air control, the key held into the wall, undid the
+// push off it within 4 frames: "a walljump can be completely upright").
+void keepOff(const State& w, float* wishvel);
+
 // The way out (x, y units/s) for his way in `inVel` (x, y) off a wall facing `n` (x, y, unit), the stick's `wish` and
 // the camera's `look` (unit or 0) by `t`. The vertical is the caller's (Tuning::up).
 void bankShot(const Tuning& t, const float* inVel, const float* n, const float* wish, const float* look, float* out);
