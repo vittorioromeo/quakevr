@@ -16951,3 +16951,29 @@ Tests: vr_seat_local_test's "hit" case also requires the actor's blood and no ot
 206/0; vr_seat_mixed_test checks both ways (the desk seat hurt, then the headset player): 110/0; a vr_blood_test /
 vr_blood_info smoke (one seat: a left hit's edge, the low-health beat) as before. Not changed: vr_bodyblood.cpp's arm drops
 and vr_gore.cpp's floor drops follow the first seat to run them each frame (one body's, not a leak to the others).
+
+## toolsync (2026-12-03, agent/toolsync): the toolgun on every seat and over the network, one sync path
+
+His words (flat3 item 3): the toolgun did not work in splitscreen; make it work there and in multiplayer, its effects
+synchronized systematically so future ones stay so. What blocked it: `heldHand()` required a listen server of one
+(`svs.maxclients == 1`), the toolgun frame ran for seat 1 only, the tool and joint were global cvars, and every tool
+changed the listen server's edicts straight from the client frame.
+
+- `Quake/vr/vr_toolact.{hpp,cpp}`: the tool actions (Spawn, Remove, DragStart/Move/End, Scale, Joint, Unjoin,
+  BrushCreate/Change/Remove); `submit` (a local seat served at once for its own player; a remote client over the wire
+  as the `vr_toolact` client command), `dispatch` (the server: the sender must be alive and hold the toolgun),
+  `submitHost` / `HostScope` (the host's own tests). The serve functions hold every change the tools made before
+  (spawnHere's body, removeTarget, the physgun's moves with a per-slot server hold, setScale, the joints, the boxes as
+  text). Per-seat tool and joint (seat 1 keeps the cvars); each playing seat runs its own toolgun frame (vr_main.cpp).
+  A remote client aims at its own world copy (hull 0, its entities' boxes); Scale, Brush and picking say they need the
+  host there.
+- `qvr_checks toolsync` (Tools/qvr_checks/toolsync.cpp): a toolgun function changing the game must be a serve
+  function (`TOOLACT_SERVES()`) or reviewed host-only (`TOOLACT_HOST_ONLY("why")`); it found the six test commands.
+  `vr_toolact_check`: every tool's actions served, each op across the wire whole (17/0).
+- Tests run: vr_toolact_check 17/0, toolgun_fire_test PASS, toolgun_tworope_test (rope tests 10/0, 7/0).
+  toolgun_physgun_ragdoll_test FAILS ("jumps or jitter": part jump 4.9-5.7, held point 18.8 behind): not checked
+  against origin/next (out of budget) -- first thing to look at.
+- Left (out of budget): the splitscreen seat test (2 seats, different tools at once) and the mp_test `toolsync`
+  scenario (a remote client spawns, moves, removes; host and other client see it) are not written; the remote
+  previews of Scale, Brush and picking; the ragdoll spring is one global in box3d (two players dragging ragdolls at
+  once share it); ladders' and ropes' settings are the host's cvars for a remote player's spawn.

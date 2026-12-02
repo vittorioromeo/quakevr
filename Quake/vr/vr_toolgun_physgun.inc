@@ -165,8 +165,8 @@ void dragFrame(float dt)
     const auto move = [&point](const glm::vec3& to, const glm::vec3& angles)
     {
         constexpr float still = 0.01f;
-        if (glm::length(to - tg().sentTo) < still && glm::length(angles - tg().sentAngles) < still &&
-            glm::length(point - tg().sentPoint) < still)
+        if (!toolact::hosting() && glm::length(to - tg().sentTo) < still &&
+            glm::length(angles - tg().sentAngles) < still && glm::length(point - tg().sentPoint) < still)
         {
             return true;
         }
