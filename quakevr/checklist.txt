@@ -66,6 +66,8 @@ The VR main menu shows a bindings reminder bottom left (your controllers' button
 ## Console and keyboards
 VR: open the console (the menu's Console button or ~): it shows in the menus' colours with the prompt row, the scroll bar and the bar of buttons along its bottom, inside the middle zone the menus use (clear of the shortcut bar), filling that zone's height and width, its text as large as the menus' and the floating keyboard under it; the laser still presses its buttons and drags its bottom edge (the height is kept for the headset apart from the flat screen's). {tags:vr,menus} {test:vrconsole}
 ## Checklist
+VR: in the hub, turn left on the teleporter's step: the tall Next Run panel shows every Run Setup choice; change a few with the laser and trigger, check the summary lines at its top follow, then walk into the teleporter: the run starts at once with those choices (no Run Setup screen) and they show again on the menu's Run Setup page. {tags:vr} {test:vrstart_runpanel}
+Flat-screen: in the hub there is no Next Run panel by the teleporter, and walking into it opens the Run Setup screen as before. {tags:flatscreen} {test:vrstart_runpanel}
 
 [4. VR body, locomotion and climbing]
 ## Kicks
