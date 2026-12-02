@@ -1,0 +1,13 @@
+# flame_thrower: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The pyro's flamethrower as its
+# own model (Misc/quakevr/make_fuelguns.py, from his mockup, review/flamemodel): a grunt and AD's pyro holding it
+# before you, the flamethrower in your hand (vr_ad_test 79), its back tank's hose into the fitting at its back.
+# Needs Arcane Dimensions mounted (-game ad) for the AD soldier and the gun.
+title The flamethrower: the pyro's new gun, held by a grunt, a pyro and you
+map vrtesthall
+start 0 300 25 90
+god
+notarget
+spawn "Armed Grunt: Flamethrower" 110 30 0 200
+spawn "AD Pyro" 130 -45 0 160
+cmd vr_ad_test 79
+hint The pyro's flamethrower, its own model now: a scorched flared bell nozzle glowing inside with a small blue pilot flame behind it, a long barrel in a heat shield with rows of holes cut through, a carry handle, a hazard-striped receiver with a brass gauge and a red valve wheel (open between its spokes) on top, a fuel canister with red bands slung under it and a front grip under the barrel. A grunt and a pyro hold it before you, its hose from the back tank into the fitting at its back; it's in your hand too. Fire it: the flames come out of the bell.
