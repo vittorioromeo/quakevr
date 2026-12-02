@@ -7,6 +7,8 @@
 // pack's hall: the campaigns, New Game, the hub, such a package): its halls choose the difficulty, so the page has no
 // Difficulty at all (Start, then the presets and mutators); elsewhere the Difficulty picker comes right after Start.
 // Difficulty, the Starting gun and melee weapon and Enemy Count are icon pickers (vr_menu_icons.inc).
+// In a headset, vrstart's Next Run panel (a world panel left of the hub's teleporter: pageRunSetupHub) shows the same
+// rows, and the teleporter then starts the run as it says instead of opening this screen (runSetupHubStart).
 
 // What opened it, and what the page was built for (rebuilt when that or a held row changes: runSetupStale).
 struct RunSetupState
@@ -20,6 +22,7 @@ struct RunSetupState
     int              builtKey{-1};
     int              builtHalls{-1};
     int              builtArena{-1};
+    int              hubBuiltKey{-1}; // (vrstart's Next Run panel's page: pageRunSetupHub)
 };
 RunSetupState runSetup;
 
@@ -203,6 +206,8 @@ void runSetupRow(za::Vector<Item>& items, int i)
     items.pushBack(i == runsetup::find("skill") ? row.big() : row);
 }
 
+void runSetupRegistryRows(za::Vector<Item>& items, bool skillHalls);
+
 za::Vector<Item> pageRunSetup()
 {
     runSetup.builtKey   = runsetup::pageKey();
@@ -242,6 +247,108 @@ za::Vector<Item> pageRunSetup()
                        .help("Starts the run with these choices (kept for next time; each saved game keeps its run's "
                              "and sets them back when loaded). Back: not started.")
                        .button());
+    runSetupRegistryRows(items, runSetup.skillHalls);
+    return items;
+}
+
+// vrstart's Next Run panel's lines over its rows: what starts it, then the run as picked (runsetup::summary, the
+// difficulty left out: the start map's halls choose it), wrapped at a part's " / " into runSetupHubLines lines of
+// runSetupHubColumns at most (always that many: the panel's size the same whatever is picked; the last one "..." when
+// the summary is longer still).
+constexpr int runSetupHubLines   = 3;
+constexpr int runSetupHubColumns = 28;
+
+const char* runSetupHubLine(int line)
+{
+    if (line == 0)
+    {
+        return "Walk into the portal to start:";
+    }
+    const char* all = runsetup::summary(true, false);
+    if (!all[0])
+    {
+        return line == 1 ? "The standard run" : "";
+    }
+    // Line `line`'s part of the summary: whole parts, as many as fit.
+    const char* p = all;
+    for (int l = 1; l <= runSetupHubLines; l++)
+    {
+        while (*p == ' ' || *p == '/')
+        {
+            p++;
+        }
+        int len = static_cast<int>(strlen(p));
+        if (len > runSetupHubColumns - 4)
+        {
+            int cut = runSetupHubColumns - 4; // (room for " /" or " ...")
+            while (cut > 0 && strncmp(p + cut, " / ", 3) != 0)
+            {
+                cut--;
+            }
+            len = cut > 0 ? cut : runSetupHubColumns - 4;
+        }
+        if (l == line)
+        {
+            const bool more = p[len] != 0 && l == runSetupHubLines;
+            return va("%.*s%s", len, p, more ? " ..." : (p[len] ? " /" : ""));
+        }
+        p += len;
+    }
+    return "";
+}
+
+// The page vrstart's Next Run panel shows (func_vr_worldui "Next Run" left of the hub's teleporter; his words
+// 2026-12-03: the run setup immersive in VR): the Run Setup screen's own rows (runSetupRegistryRows: a choice added to
+// the registry is on both) as the hub's teleporter's screen has them (no Difficulty: the start map's halls), its lines
+// (runSetupHubLine) in place of Start: walking into the portal starts the run (runSetupHubStart). The headset's only
+// (every row vrOnly): on a flat screen no panel, and the portal opens the flat screen as before.
+za::Vector<Item> pageRunSetupHub()
+{
+    runSetup.hubBuiltKey = runsetup::pageKey();
+    za::Vector<Item> items;
+    for (int l = 0; l <= runSetupHubLines; l++)
+    {
+        items.pushBack(infoLine(runSetupHubLine, l));
+    }
+    runSetupRegistryRows(items, true);
+    for (Item& it : items)
+    {
+        it.mode = Item::VrOnly;
+    }
+    return items;
+}
+
+bool runSetupHubStale()
+{
+    return runSetup.hubBuiltKey != runsetup::pageKey();
+}
+
+// The hub's teleporter (`vr_runsetup hub`) in a headset with the Next Run panel in the map: the run starts at once as
+// the panel says (the screen's Start for the hub: the picks made the run's, vr_run_hubgo set, the teleporter letting
+// the player through). False: no panel here (a flat screen, vr_worldui 0, another map): the screen opens as before.
+bool runSetupHubStart()
+{
+    if (!vrActive() || !worldui::showsPage(pageIndex(pageRunSetupHub)))
+    {
+        return false;
+    }
+    runSetup.launch     = runsetup::Launch::Hub;
+    runSetup.sha        = za::String{};
+    runSetup.map        = za::String{};
+    runSetup.campaign   = -1;
+    runSetup.skillHalls = true;
+    runSetup.arena      = false;
+    const char* chosen  = runsetup::summary(true, false);
+    Con_Printf("Run Setup: the portal starts the run as the Next Run panel says (%s)\n",
+               chosen[0] ? chosen : "the standard run");
+    runSetupStart();
+    return true;
+}
+
+// The registry's rows as the screen lists them (Difficulty unless `skillHalls`, then the presets, then the mutators in
+// their groups): the Run Setup screen's and vrstart's Next Run panel's alike.
+void runSetupRegistryRows(za::Vector<Item>& items, bool skillHalls)
+{
     for (int s = 0; s < 3; s++)
     {
         const bool mutators = s == static_cast<int>(runsetup::Section::Mutators);
@@ -249,11 +356,11 @@ za::Vector<Item> pageRunSetup()
         {
             items.pushBack(header(runSetupSections[s]));
         }
-        const auto shown = [s](int i)
+        const auto shown = [s, skillHalls](int i)
         {
             const runsetup::Mutator& m = runsetup::at(i);
             return static_cast<int>(m.section) == s && m.isShown() && m.ownRow &&
-                   !(runSetup.skillHalls && i == runsetup::find("skill"));
+                   !(skillHalls && i == runsetup::find("skill"));
         };
         if (mutators)
         {
@@ -298,7 +405,6 @@ za::Vector<Item> pageRunSetup()
             }
         }
     }
-    return items;
 }
 
 // The screen opened for `launch` (its cursor on Start: the last choices are one press away), or, with

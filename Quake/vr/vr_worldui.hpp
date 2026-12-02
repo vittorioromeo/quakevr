@@ -9,8 +9,12 @@
 // A panel is a map entity, func_vr_worldui (point; read by the client from the map's entities, no game code: the
 // server frees it, pr_edict.c VR_ClientOnlyClass): `page` the page's title (as {menu:...}), `clip` "x0 y0 x1 y1" the
 // part shown (menu coordinates: 320 across the page's column, its rows 8 apart; default "0 0 320 200"), `width` its
-// width in units (its height from the clip's shape), `angle` the way it faces, its origin its middle. Tests:
-// vr_worldui_dump, vr_worldui_point (a mock pointer), vr_worldui_add (one in front of you), vr_worldui_test.
+// width in units (its height from the clip's shape), `angle` the way it faces, its origin its middle, `reach` (optional)
+// how near in units it is used from (a big panel's: the larger of it and vr_worldui_reach), `menuheight` (optional) its
+// page's height in menu pixels (a tall panel's: more rows; its rows less spaced, its letters as sharp: menuui::
+// setWorldHeight). A page whose rows are all
+// one mode's (vrOnly) has no panel in the other (vrstart's Next Run: the headset's only). Tests: vr_worldui_dump,
+// vr_worldui_point (a mock pointer), vr_worldui_add (one in front of you), vr_worldui_test, vr_runpanel_test.
 
 #pragma once
 
@@ -48,6 +52,10 @@ void drawInEye(const hands::State& s);
 
 // A panel is pointed at now (either hand).
 [[nodiscard]] bool pointing();
+
+// A panel of this map shows menu page `page` now (the panels on, its page with a row of this mode's): vrstart's Next
+// Run panel, the hub's teleporter then starting the run as it says (vr_menu_runsetup.inc runSetupHubStart).
+[[nodiscard]] bool showsPage(int page);
 
 // Flat-screen play (his words 2026-12-01): pointing at a panel with both hands empty, the main hand points its index
 // finger at the cursor and the other rests at his side (vr_flat_wuipoint_*), eased in and out. After flatplay's other

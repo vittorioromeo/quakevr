@@ -114,6 +114,7 @@
 #include "vr_attach.hpp" // (menu_vr attachtest: the mount the system reads)
 #include "vr_random.hpp"
 #include "vr_runsetup.hpp"
+#include "vr_worldui.hpp" // (vrstart's Next Run panel: worldui::showsPage)
 #include "vr_files.hpp"
 #include "vr_menu_internal.hpp"
 #include "glm/ext/matrix_float3x3.hpp"
@@ -1791,6 +1792,7 @@ struct WorldView
     float box[4]{};
 };
 WorldView worldViews[menu::worldInstances]; // seat-shared: the map's panels (vr_worldui.cpp)
+int worldHeights[menu::worldInstances]{}; // seat-shared: each world panel's own menu height (menu::worldHeight), 0: the menu's
 
 [[nodiscard]] bool worldPanelShown()
 {
@@ -2870,6 +2872,10 @@ void applyFolds(int page, za::Vector<Item>& list)
     if (page == pageIndex(pageGraphicsRelighting) && relightToolState >= 0 && relightToolState != relight::toolPageState())
     {
         done[page] = false; // light.exe found or not, a download started or ended: Download ericw-tools shown or not
+    }
+    if (page == pageIndex(pageRunSetupHub) && runSetupHubStale())
+    {
+        done[page] = false; // vrstart's Next Run panel: a row held or let go, or shown or hidden
     }
     if (page == pageIndex(pageRunSetup) && runSetupStale())
     {
