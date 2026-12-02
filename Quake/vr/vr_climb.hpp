@@ -75,6 +75,9 @@ bool serverHold(edict_t* ent, int hand, glm::vec3& at, glm::vec3& out);
 // Server: the flatscreen mantles `ent` started since the map loaded (vr_flat_mantle: after a jump, the jump key held,
 // looking up at a ledge in reach; vr_climb.cpp flatMantle), and whether it mantles now (any mantle).
 [[nodiscard]] int flatMantles(edict_t* ent, bool& mantling);
+// Server: `ent` climbs now: hangs (a ledge, a ladder, a rope, a prop or a brush model, still or moving), slips or
+// mantles (walljump3: no wall jump then).
+[[nodiscard]] bool climbing(edict_t* ent);
 
 // Server: the flatscreen ladder climbs `ent` started since the map loaded (vr_flat_ladder: walking into a stack of
 // rungs; vr_climb.cpp flatLadder), and whether it is on one now.

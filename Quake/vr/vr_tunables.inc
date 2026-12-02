@@ -3436,6 +3436,9 @@ QVR_TUNABLE(vr_walljump_bank, "1") // the bounce's weight in the way out (the st
 QVR_TUNABLE(vr_walljump_wish, "0.35") // the stick's way's weight in the way out
 QVR_TUNABLE(vr_walljump_look, "0.1") // the camera yaw's weight in the way out (a very little)
 QVR_TUNABLE(vr_walljump_min_out, "0.35") // the way out's share off the wall at least (0: may run along it, 1: straight out)
+QVR_TUNABLE(vr_walljump_out_speed, "150") // units/s straight off the wall a wall jump gives at least (walljump3, his words 2026-12-02: "jumping upright into a wall without horizontal momentum should still push the player away from it"; 0: no such rule)
+QVR_TUNABLE(vr_walljump_ledge, "16") // units: a wall counts only where it rises at least this far over his box's top; a lower one is a ledge to climb, not a wall to jump off (walljump3: no wall jump as he mantles or climbs out of water; 0: any wall)
+QVR_TUNABLE(vr_walljump_grace, "0.5") // seconds: no wall jump this soon after swimming, a water jump out, a mantle or a hold (a ledge, a ladder, a rope) (walljump3)
 QVR_TUNABLE(vr_walljump_up, "280") // units/s up a wall jump gives (or what he rises at already, if faster); a jump off the ground is 270
 QVR_TUNABLE(vr_walljump_stamina, "15") // stamina a wall jump costs (the melee's pool; a one-handed shove's 15); short of it, no wall jump
 QVR_TUNABLE(vr_walljump_grunt, "1") // the jump's grunt again, this loud (0: none)
@@ -3444,3 +3447,4 @@ QVR_TUNABLE(vr_walljump_leg_time, "0.4") // seconds: the drawn foot's kick off t
 QVR_TUNABLE(vr_walljump_leg_out, "0.3") // the share of that time the foot takes out to the wall (the rest: back down)
 QVR_TUNABLE(vr_walljump_leg_height, "0.45") // where the foot meets the wall: this share of the leg's length under the hip
 QVR_TUNABLE(vr_walljump_leg_reach, "0.95") // the leg's reach to the wall at most, a share of its length (the foot stops short of a farther wall)
+QVR_TUNABLE(vr_walljump_leg_gap, "1.5") // units: the kicking foot's sole stays this far off the wall (a line from the hip to the wall: the foot plants on it, never through it; walljump3)
