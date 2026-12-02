@@ -1271,6 +1271,24 @@ void rom_f()
             st.cam.dist  = Cmd_Argc() > 5 ? static_cast<float>(atof(Cmd_Argv(5))) : 40.f;
         }
     }
+    else if (!ZA_STRCMP(sub, "reach"))
+    {
+        // the arms posed to bring a two-handed weapon (or `pistol`: the right hand's) closest to the chest within
+        // their limits (vr_rig2_reach's search)
+        const bool two = !(Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "pistol"));
+        rig2::Pose p;
+        if (rig2::reachPose(*rig, two, p))
+        {
+            pushRomUndoNow(*rig, "reach pose");
+            rom.pose       = p;
+            rom.sweepJoint = -1;
+            Con_Printf("rigstudio rom: posed for a %s held to the chest\n", two ? "two-handed weapon" : "pistol");
+        }
+        else
+        {
+            Con_Printf("rigstudio rom: no reach pose for this rig\n");
+        }
+    }
     else if (!ZA_STRCMP(sub, "status"))
     {
         rig2::forward(*rig, rom.pose, rom.F);
@@ -1291,7 +1309,7 @@ void rom_f()
     {
         Con_Printf(
             "vr_rigstudio_rom [on|off] | joint <j> | set <j> <x> [y] [z] | reset | random [seed] | sweep <j> | "
-            "limit <j> swingx|swingy|twist|range <min> <max> | pivot <j> <x y z> | save | camera <j> [yaw] [pitch] [dist] | status | test [weapon]\n");
+            "limit <j> swingx|swingy|twist|range <min> <max> | pivot <j> <x y z> | save | camera <j> [yaw] [pitch] [dist] | reach [pistol] | status | test [weapon]\n");
     }
 }
 

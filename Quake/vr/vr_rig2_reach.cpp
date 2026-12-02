@@ -81,6 +81,7 @@ struct Reach
 {
     Reading pistol, twoHand;
     float   fold[2]{}; // each wrist's least distance from its shoulder (the elbow most bent: the in-game limit)
+    Pose    pistolPose, twoPose; // (the poses found)
     float   elbow{0.f}, forward{0.f}, in{0.f};
 };
 
@@ -128,6 +129,7 @@ struct Solver
     rigpose::Rigid F[maxBones];
     glm::vec3      gripLocal[2]{};
     za::U32        seed{0x9e3779b9u};
+    Pose           bestPistol, bestTwo; // (the poses of the readings returned)
 
     [[nodiscard]] glm::vec3 grip(const Pose& p, int s)
     {
@@ -235,7 +237,8 @@ struct Solver
             const Reading r = place(chest, grip(best[i], 0));
             if (r.ok && r.fwd < out.fwd)
             {
-                out = r;
+                out        = r;
+                bestPistol = best[i];
             }
         }
         return out;
@@ -325,7 +328,8 @@ struct Solver
             m.ok              = m.ok && spacingOk(m.spacing);
             if (m.ok && m.fwd < out.fwd)
             {
-                out = m;
+                out     = m;
+                bestTwo = p;
             }
         }
         return out;
@@ -353,14 +357,9 @@ void overrideLimits(Rig& rig, const Limits& lim)
     }
 }
 
-// The reach of `model`'s rig (its file), `lim` over its arms: false no rig or no arms.
-[[nodiscard]] bool measure(const char* model, const Limits& lim, Reach& out)
+// The reach of `rig`, `lim` over its arms: false no chest or no arms.
+[[nodiscard]] bool measureRig(Rig& rig, const Limits& lim, Reach& out)
 {
-    Rig rig;
-    if (!peek(model, rig))
-    {
-        return false;
-    }
     overrideLimits(rig, lim);
     Solver sv;
     sv.rig       = &rig;
@@ -390,8 +389,11 @@ void overrideLimits(Rig& rig, const Limits& lim)
     sv.chest.up    = (c.end - c.pivot) / sv.chest.len;
     sv.chest.fwd   = glm::normalize(glm::vec3{1.f, 0.f, 0.f} - sv.chest.up * sv.chest.up.x);
     sv.chest.side  = glm::cross(sv.chest.up, sv.chest.fwd);
-    out.pistol     = sv.pistol();
-    out.twoHand    = sv.twoHand();
+    sv.bestPistol = sv.bestTwo = restPose(rig);
+    out.pistol                 = sv.pistol();
+    out.twoHand                = sv.twoHand();
+    out.pistolPose             = sv.bestPistol;
+    out.twoPose                = sv.bestTwo;
     for (int s = 0; s < 2; s++)
     {
         // the elbow at its most bent (its hinge bends in one plane: the wrist nearest the shoulder there)
@@ -408,6 +410,13 @@ void overrideLimits(Rig& rig, const Limits& lim)
     out.forward  = rig.bones[up].swingX.y;
     out.in       = rig.bones[up].swingY.x;
     return true;
+}
+
+// The same of `model`'s rig (its file).
+[[nodiscard]] bool measure(const char* model, const Limits& lim, Reach& out)
+{
+    Rig rig;
+    return peek(model, rig) && measureRig(rig, lim, out);
 }
 
 void print(const char* model, const Reach& r)
@@ -536,6 +545,18 @@ void reach_f()
 }
 
 } // namespace
+
+bool reachPose(const Rig& rig, bool twoHand, Pose& out)
+{
+    Rig   copy = rig;
+    Reach r;
+    if (!measureRig(copy, Limits{}, r) || !(twoHand ? r.twoHand.ok : r.pistol.ok))
+    {
+        return false;
+    }
+    out = twoHand ? r.twoPose : r.pistolPose;
+    return true;
+}
 
 void reachInit()
 {

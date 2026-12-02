@@ -161,6 +161,10 @@ struct ArmStats
     float held{0.f}, heldMost{0.f};         // the limits' hold on its joints (degrees, summed)
     float part[4]{}, partMost[4]{};         // ... each joint's (clavicle, shoulder, elbow, wrist)
     float elbowOff{0.f}, elbowOffMost{0.f}; // the elbow from the solve's (units)
+    // each entity's most hand off (vr_rig2_arms lists them: which pose moved; adikrelax2, 2026-12-03)
+    static constexpr int entMax = 512;
+    int                  curEnt{-1}; // (the entity being laid: liveArmed)
+    float                entOff[entMax]{}, entElbow[entMax]{};
 };
 ArmStats armStats;
 int liveSplined = 0, liveBlended = 0; // (posedSmooth: drawn along the spline, between two poses; vr_rig2_live_check)
@@ -346,6 +350,11 @@ void armsOnRig(const Rig& a, const agarms::Placed& placed, rigpose::Rigid* F, ri
         }
         t.elbowOff += elbowOff;
         t.elbowOffMost = za::max(t.elbowOffMost, elbowOff);
+        if (t.curEnt >= 0 && t.curEnt < ArmStats::entMax)
+        {
+            t.entOff[t.curEnt]   = za::max(t.entOff[t.curEnt], off);
+            t.entElbow[t.curEnt] = za::max(t.entElbow[t.curEnt], hp[2]);
+        }
     }
 }
 
@@ -736,7 +745,9 @@ void liveArmed(const entity_t*       e,
     }
     else
     {
+        armStats.curEnt = num;
         armsOnRig(*a, placed, F, corr, &stretches);
+        armStats.curEnt = -1;
     }
     for (int s = 0; s < 2; s++)
     {
@@ -1084,6 +1095,21 @@ void armsReport_f()
         t.partMost[2],
         t.part[3] / n,
         t.partMost[3]);
+    for (int i = 0; i < ArmStats::entMax; i++)
+    {
+        if (t.entOff[i] > 0.f && cl_entities && i < cl.num_entities)
+        {
+            const entity_t& e = cl_entities[i];
+            Con_Printf("rig2 arms: entity %d (%s at %.0f %.0f %.0f): hand off its solve %.2f most, elbow held %.1f deg\n",
+                       i,
+                       e.model ? e.model->name : "-",
+                       e.origin[0],
+                       e.origin[1],
+                       e.origin[2],
+                       t.entOff[i],
+                       t.entElbow[i]);
+        }
+    }
     armStats = ArmStats{};
 }
 

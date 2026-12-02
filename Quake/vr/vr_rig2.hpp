@@ -119,6 +119,10 @@ void               reload();
 // A random pose within the limits (a ragdoll's: each angle uniform over its range, a swing uniform over its ellipse).
 [[nodiscard]] Pose randomPose(const Rig& rig, za::U32& seed);
 
+// The pose (the torso at rest) bringing a pistol (the right hand) or a two-handed weapon (both hands) closest in front of
+// the upper chest within the arms' limits (vr_rig2_reach.cpp; vr_rigstudio_rom reach): false no chest, no arms or none.
+[[nodiscard]] bool reachPose(const Rig& rig, bool twoHand, Pose& out);
+
 // The bones' motions (rest -> pose, model space) for `pose`: out[numBones].
 void forward(const Rig& rig, const Pose& pose, rigpose::Rigid* out);
 // The angles that turn bone b's rest direction toward model-space direction `dir` (its parent as posed by `Fparent`),
