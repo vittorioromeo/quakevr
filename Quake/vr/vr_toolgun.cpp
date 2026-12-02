@@ -495,6 +495,7 @@ struct Drag
     int       part{-1};
     double    since{0.0};    // (tests) when it was taken (vr_toolgun_status: its time)
     float     distance{0.f}; // along the beam to the grab point
+    float     along{0.f};    // a ragdoll's: its spring's target this far past the grab point (DragStart's result)
     glm::vec3 offset{0.f};   // the entity's origin from the grab point, as taken
     glm::vec3 angles{0.f};   // its angles as taken
     glm::vec3 slide{0.f};    // the sticks' moves since (right, up) and the turn (pitch, yaw, roll)
@@ -3506,7 +3507,11 @@ void toolgunStatus_f()
             const glm::vec3  root = box3d::ragdollPoint(tg().drag.num, 0, glm::vec3{0.f}, true);
             const glm::vec3& to   = tg().drag.last;
             glm::vec3        grip{0.f}, r0{0.f};
-            const float lag = tg().drag.ragdoll && box3d::physgunRagdollPoints(grip, r0) ? glm::distance(grip, to) : -1.f;
+            edict_t* const   seat   = progs::seatPlayer();
+            const int        holder = seat ? NUM_FOR_EDICT(seat) - 1 : -1;
+            const float      lag    = tg().drag.ragdoll && box3d::physgunRagdollPoints(holder, grip, r0)
+                                          ? glm::distance(grip, to)
+                                          : -1.f;
             Con_Printf("toolgun: rag %s %.3f %d %.2f %.2f %.2f r %.2f %.2f %.2f g %.2f %.2f %.2f e %.1f\n",
                        tg().drag.ragdoll ? "spring" : "origin",
                        qcvm->time - tg().drag.since,

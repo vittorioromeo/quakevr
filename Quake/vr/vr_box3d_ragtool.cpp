@@ -440,7 +440,7 @@ bool takeHold(int num, Hold h, glm::vec3& grip)
     const glm::vec3 from     = centre + glm::vec3{0.f, 0.f, 24.f};
     int             got      = -1;
     float           distance = 0.f;
-    if (!box3d::physgunRagdollGrab(num, from, glm::vec3{0.f, 0.f, -1.f}, 48.f, centre, got, distance))
+    if (!box3d::physgunRagdollGrab(0, num, from, glm::vec3{0.f, 0.f, -1.f}, 48.f, centre, got, distance))
     {
         return false;
     }

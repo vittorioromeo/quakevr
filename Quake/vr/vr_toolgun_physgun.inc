@@ -52,11 +52,18 @@ struct ServerDrag
 // seat-shared: the server's, by client slot
 ServerDrag serverDrags[MAX_SCOREBOARD];
 
-[[nodiscard]] ServerDrag* actorDrag()
+// The actor's client slot (0 the first; -1 none): its hold here, its ragdoll spring in box3d (one each).
+[[nodiscard]] int actorSlot()
 {
     edict_t* const p    = toolact::actor();
     const int      slot = p ? NUM_FOR_EDICT(p) - 1 : -1;
-    return slot >= 0 && slot < MAX_SCOREBOARD ? &serverDrags[slot] : nullptr;
+    return slot >= 0 && slot < MAX_SCOREBOARD ? slot : -1;
+}
+
+[[nodiscard]] ServerDrag* actorDrag()
+{
+    const int slot = actorSlot();
+    return slot >= 0 ? &serverDrags[slot] : nullptr;
 }
 
 void dragStart(int num)
@@ -113,7 +120,11 @@ void dragStart(int num)
     if (!res.ok && !res.sent)
     {
         d = {}; // (served here and refused: nothing held)
+        return;
     }
+    // Served here: where the spring pulls (its part's point, past the beam's), for the throw's swing and the status.
+    d.along = res.ok ? res.value : 0.f;
+    d.last += tg().aim.dir * d.along;
 }
 
 void dragEnd(bool freeze)
@@ -192,7 +203,7 @@ void dragFrame(float dt)
             d = {};
             return;
         }
-        follow(point);
+        follow(point + tg().aim.dir * d.along);
         return;
     }
     // X/A held: its angles snap to whole steps of vr_toolgun_snap degrees; let go, the snap is kept (baked into the turn).
@@ -291,7 +302,7 @@ qvr::toolact::Result qvr::toolact::serve::dragStart(const Action& a)
         const glm::vec3 grab  = a.a + a.b * a.distance;
         int             part  = box3d::ragdollBone(a.num, grab);
         float           along = 0.f;
-        if (box3d::physgunRagdollGrab(a.num, a.a, a.b, a.range, grab, part, along))
+        if (box3d::physgunRagdollGrab(actorSlot(), a.num, a.a, a.b, a.range, grab, part, along))
         {
             sd->ragdoll = true;
             sd->along   = za::max(along, 16.f) - za::max(a.distance, 16.f);
@@ -302,7 +313,7 @@ qvr::toolact::Result qvr::toolact::serve::dragStart(const Action& a)
                    part,
                    sd->ragdoll ? "on a spring" : "by its origin",
                    sd->ragdoll ? za::max(along, 16.f) : a.distance);
-        return {true, a.num};
+        return {true, a.num, false, sd->along};
     }
     Con_Printf("toolgun: physgun holds %d %s at %.0f units\n", a.num, PR_GetString(e->v.classname), a.distance);
     return {true, a.num};
@@ -319,7 +330,7 @@ qvr::toolact::Result qvr::toolact::serve::dragMove(const Action& a)
     }
     if (sd->ragdoll)
     {
-        if (!box3d::physgunRagdollMove(a.d + a.b * sd->along))
+        if (!box3d::physgunRagdollMove(actorSlot(), a.d + a.b * sd->along))
         {
             Con_Printf("toolgun: physgun lost %d (its ragdoll gone)\n", a.num);
             *sd = {};
@@ -361,7 +372,7 @@ qvr::toolact::Result qvr::toolact::serve::dragEnd(const Action& a)
     if (held.ragdoll)
     {
         // Let go: the spring gone, the held part keeps the beam's swing (its entity was never moved).
-        box3d::physgunRagdollRelease(a.a);
+        box3d::physgunRagdollRelease(actorSlot(), a.a);
         Con_Printf("toolgun: physgun let go of %d %s's ragdoll at %.0f u/s\n",
                    a.num,
                    PR_GetString(e->v.classname),

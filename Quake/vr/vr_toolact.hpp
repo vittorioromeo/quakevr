@@ -82,9 +82,10 @@ struct Action
 // A dispatch's result: whether it was served, and what it made (Spawn: the entity; BrushCreate: the box's id).
 struct Result
 {
-    bool ok{false};
-    int  num{0};
-    bool sent{false}; // sent to the server (served later: its result unknown here)
+    bool  ok{false};
+    int   num{0};
+    bool  sent{false}; // sent to the server (served later: its result unknown here)
+    float value{0.f};  // DragStart on a ragdoll: its spring's target past the beam's point (units along the aim)
 };
 
 // The client: the current seat's action. Served at once for the seat's own player on this machine's server (the result
