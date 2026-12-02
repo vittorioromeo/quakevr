@@ -16390,8 +16390,9 @@ Stale checks: reload_pouchgren wants 1429293b6's pouch (one kind carried fills t
 multi-rockets is 6/5/1, not the halves' 6/2/1); secret_hits_test.py skips the save's `//` comment lines (the placed
 brushes' `// qvrb { ... }` blocks came before the globals' block: KeyError vr_blood_sent); drawnpose (vr_agrunt_test
 99) lets the falling check's grip be under 3 units (the drawn pose trails a ragdoll's moving weapon: the rocket
-launcher 1.65 on Dec 1, 2.05 since ragfire2/3; standing/lying still under 2). reload_worldparts was a load flake (6/0
-alone, as in most older runs).
+launcher 1.65 on Dec 1, 2.05 since ragfire2/3; standing/lying still under 2). reload_worldparts stays flaky (6/0 in
+one run of three; 5/1 in two, a different check each: "above: 34 screens and 0 magazines" at the defaults, the night's
+"spawn at 320: 1 screen"): TB_NODRAW=0 and a longer print window did not fix it (tried, reverted); open.
 Tunesweep's tests rerun alone: vr_rv_test 1 49/0 (prints its verdict headless), 6 7/0, vr_agrunt_test 228 16/0,
 vr_agarmor_test 12 2/0. Red but not from tune_set: vr_agarmor_test 10 (a clear line to 36 of 40 plates) and 11 (shot
 1's line meets no plate: push scale 1, the thigh plate takes the slug): geometry, before any push; vr_embed_test 40
