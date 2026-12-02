@@ -1818,6 +1818,10 @@ za::Vector<Item> pageDebugTests()
                   "hand over hand up or down; let go or jump off mid-swing to keep its speed."),
         command("Hang a Chain Ahead", "vr_rope_spawn 1")
             .help("vr_rope_spawn 1: the same, a chain (drawn as links, climbed the same)."),
+        command("Test Climbing Hands and Weapons", "vr_climbhands_test")
+            .help("vr_climbhands_test (flat-screen play, on vrropes or vrtesthall): a weapon held in both hands, walked into a rope "
+                  "(vrtesthall: its ladder): the helping hand eases off the grip onto it and back after the jump off "
+                  "(vr_climb_2h_release_time); a weapon in each hand: no climb (Climbing Needs A Free Hand). Prints PASS/FAIL lines."),
         command("Test the Climbable Ropes", "vr_rope_test")
             .help("vr_rope_test: a rope and a chain made 128 units ahead, settled, thrown by an explosion, shot, pushed by a crate and a dog; "
                   "the client's copy compared (best in vrropes: its own ropes counted too). Prints PASS/FAIL lines."),
@@ -1837,6 +1841,13 @@ za::Vector<Item> pageDebugTests()
                   "scenarios, other maps, a mantle in vrmantle and a disconnect in one game, then vrropes and the climb again "
                   "(a mantle's hand plant once stayed on and drew the next rope's hands off it). `- 2`: two flat seats in "
                   "coop, the second on a rope of its own. Ends on a `vr_rope_hop_test: N passed, M failed` line."),
+        command("Test a Chain Down a Hole (e4m1)", "vr_climb_stamina 0; vr_rope_wall_test")
+            .help("vr_rope_wall_test [x y z yaw length] (flat-screen play, map e4m1): his permanent chain (down the hole at the "
+                  "start) taken in the air, climbed down, swung each way, up and down again; every frame no piece of it "
+                  "inside the world (it bends round the hole's rim). Ends on a `vr_rope_wall_test: N passed, M failed` line."),
+        toggle("Chains Bend Round Edges", vr_rope_wrap)
+            .help("vr_rope_wrap: a climber's rope or chain bends round the world's edge between its top and him (a hole's rim, "
+                  "a ledge's lip) and he swings round it. Off: it hangs straight from its top to his hands, through the edge."),
         command("Test the Poles' Solidity", "vr_pole_solid_test")
             .help("vr_pole_solid_test (map vrropes): each pole's collision boxes on it, a player's box and a shot stopped by them, "
                   "their material (wood, metal), walking under the level pole, the navmesh's obstacles; the chains stopping "

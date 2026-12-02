@@ -1,0 +1,9 @@
+# climb_two_hands: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". climbhands (his flat note
+# 2026-12-03, items 1-2): a long gun held in both hands climbing the ropes of vrropes (vr_climb_2h_release_time), and
+# Climbing Needs A Free Hand (vr_climb_free_hand) with a gun in each hand. vr_climbhands_test checks both headless.
+title Climbing with weapons: a two-handed gun's helping hand on a rope, and no climb with a gun in each hand
+map vrropes
+god
+notarget
+give "Super Shotgun" main
+hint Hold the super shotgun in both hands and walk into a rope (flat-screen) or grip one with your off hand (VR): the off hand eases off the gun onto the rope; jump off and it eases back onto the gun. Then take a shotgun in the off hand too (a gun in each hand) and walk into a rope: no climb, a hint says you need a free hand. Settings > Climbing > Climbing Needs A Free Hand off: you climb anyway.

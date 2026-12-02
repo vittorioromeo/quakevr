@@ -86,11 +86,23 @@ grip, pulled down), down (a lower grip, pushed up); stamina drains as on any hol
   hold, shared with the rope's by their weights); explosions and shots that reach the pieces he hangs on push his swing
   too (shared with his 80 kg). A body that can't follow the swing (a wall) stops it that way. The swing dies down at
   `vr_rope_swing_drag` (0.15) a second. A pinned rope (both ends held) doesn't swing: it is climbed as a fixed line.
+- **Round the world's edges** (chaincollide, his flat note 2026-12-03: his permanent chain down the hole at e4m1's start
+  went through the floor as he climbed and swung it; `vr_rope_wrap` 1, rule): his line from the top to his bob, met by
+  the world (a hole's rim, a ledge's lip), bends round its edge (`wrapPivot`: the line's hit, out by its half thickness
+  and a unit, then along the face, straight down it or level, until the bob is in sight, a half thickness past): the
+  part above runs straight to that pivot, the rest on to the bob, which swings round the pivot within the rest of its
+  radius; the laid point nearest the pivot sits on it (the pieces either side don't cut the edge). Found each step (the
+  line clear again: straight from the top), the last pivot kept while it still sees the top and the bob. The bob itself
+  stops at the world (its speed into it gone). The holds, their motion and a body's blocks follow the bent line
+  (`riderAt`, `riderLever`). One edge only: a second one between the pivot and him is left to the world collision.
+  0: the old straight line through it. Debug > Tests > Climbable Ropes > Chains Bend Round Edges.
 - **Pumping the swing** (P3, VR and flat alike): the stick or WASD while riding a rope pushes the swing its way (the
   view's yaw), `vr_rope_pump` (300) units/s/s at full move, only while it swings that way (not back: held, each swing
   out builds on the last, as a swing pumped), up to `vr_rope_swing_cap` (350) units/s at the hands: rope to rope.
 - **Letting go** of everything keeps the rope's speed at the hands, plus the hands' fling (`vr_climb_fling`); up to 1000
-  units/s. **A jump** (the jump button) while holding one lets go and adds `vr_rope_jump` (200) up. (ropes10) Off a
+  units/s. **A jump** (the jump button) while holding one lets go and adds `vr_rope_jump` (270; ropemove, was 200) up,
+  and sends him the view's way at least `vr_rope_jump_push` (220, a tunable: its swing topped up to that, a swing back
+  cancelled, a faster one that way kept). (ropes10) Off a
   **pole** a jump is a normal jump: `vr_pole_jump` (270) up and `vr_pole_jump_push` (200) level away from it (square out
   from its axis to the body; under a level pole the view's way across it), VR and flat alike (`poleJumpPush`).
 - **The legs:** the feet go round the rope under the hands (the left instep 0.75 of the leg under its hip, the right a
@@ -304,13 +316,20 @@ His copy's pelvis now hangs within half a unit of where his own game has his (`m
 - `vr_rope_push <x> <y> <z>`: every rope's free points given that speed (units/s).
 - `vr_rope_climb_test <play>` / `vr_rope_climb_check <what> [<n>]`: the climbing test (below). Debug > Tests > Climbable
   Ropes > Hang a Rope Ahead / Hang a Chain Ahead (`vr_rope_spawn`): one to climb anywhere.
-- `vr_rope_climb` 1, `vr_rope_swing_drag` 0.15, `vr_rope_jump` 200, (ropes10) `vr_pole_jump` 270, `vr_pole_jump_push`
+- `vr_rope_climb` 1, (chaincollide) `vr_rope_wrap` 1, `vr_rope_swing_drag` 0.15, `vr_rope_jump` 200, (ropes10) `vr_pole_jump` 270, `vr_pole_jump_push`
   200 (rules); tunables `vr_rope_hand_pitch` 10, `vr_rope_elbow_out` 1 (Tunables > Movement > Other).
 - `vr_rope_iterations` 16 (rule), `vr_rope_hands` 1 (rule), `vr_rope_debug` 0 (prints each rope made),
   `vr_rope_spawn_length` 256, `_thickness` 1.5, `_segments` 0, `_mass` 0, `_stiffness` 1, `_damping` 0.5, `_pinned` 0.
 
 ## Tests
 
+- `vr_rope_wall_test [x y z yaw length]` (chaincollide; flat-screen play, map e4m1; Debug > Tests > Climbable Ropes >
+  Test a Chain Down a Hole): his permanent chain's keys (608 long, 2.5 thick, metal) at his spot down the hole at the
+  start (or the arguments'), taken in the air in the hole, climbed down 3 s, the swing pumped each way, up, down, a pump,
+  up (the keys a phase table, counted frames); every frame each piece's line through the world (traced both ways) and
+  each point in solid. `-ExtraArgs -flatscreenmode -Script "vr_climb_stamina 0;map e4m1;wait10;vr_rope_wall_test"
+  -QuitOn "vr_rope_wall_test: [0-9]+ passed"`. Before the fix: 1129 of 1441 frames with a piece inside,
+  up to 109 units, thousands of points in solid, a let-go; after: 3 passed, 0 failed (0 frames, 0 points).
 - `vr_rope_test` (Debug > Tests > Climbable Ropes > Test the Climbable Ropes; best in vrropes:
   `map vrropes; wait60; vr_rope_test`, `-QuitOn "vr_rope_test: [0-9]+ passed"`): a rope from map keys (10 pieces) and a
   chain placed as the toolgun places one (6 pieces, pinned, 2 thick) made 128 units ahead; vrropes' own counted (ropes7:
