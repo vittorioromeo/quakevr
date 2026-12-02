@@ -20,6 +20,8 @@ Flat-screen: Hold a dagger or sword in the LEFT hand only, press N (next ammo ty
 Flat-screen: Crouch the held gun with Debug > Tunables > Crouch: Gun Forward / Gun Up set (e.g. 3 and 2): the gun moves forward and up by that as deep as you crouch; 0 leaves it as before. {tags:flatscreen,weapons} {test:flat_crouch_gun}
 Flat-screen: in the test hall, stand between the tallest mantle block and the high platform behind it, jump, then while looking up at the block press jump again by the platform's face and keep it held: you kick off the platform and mantle onto the block. {tags:flatscreen} {test:walljump}
 Flat-screen or VR: with the toolgun's Spawn tool on a Rope, Chain or Pole (and the Two-Point tiles), the ghost is now the rope itself, see-through, as long and as thick as the one you will make (hung from the ceiling, a long one lying along the floor, a strung one sagging); change Rope Settings' Length, Thickness, Span or Slack and check the spawned rope matches the ghost. {tags:vr,flatscreen} {test:toolgun_ropeghost}
+Flat-screen or VR: fight from e1m1's bridge over the water with the shotgun: the grunts and dogs of the water room come, the ones just round its corners come to look, but the far rooms (up north, the halls east and south) stay quiet until you go there. {tags:vr,flatscreen,enemies} {test:aihear_bridge}
+Flat-screen or VR: in e1m1's lower hall, one shotgun shot still wakes the grunts and dogs in the hall and round its corners (ambushers turn to look). {tags:vr,flatscreen,enemies} {test:aihear_room}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

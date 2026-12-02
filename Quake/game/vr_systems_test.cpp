@@ -1168,6 +1168,11 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_AiHearTest_Start (32.0f);
 	}
+	// if(ask == 33) // a fight where you stand (e1m1's bridge): who of the map's monsters reacts (vr_aihear_test.cpp)
+	if (ask == 33.0f)
+	{
+		qc::VR_AiHearTest_Start (33.0f);
+	}
 	// if(ask == 23) // propbayonet: a bayonet gun held off its grip stabs in and sticks, never fires stuck (vr_propbayonet_test.cpp)
 	if (ask == 23.0f)
 	{

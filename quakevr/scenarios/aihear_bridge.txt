@@ -1,0 +1,8 @@
+title A fight at e1m1's bridge: only the near ones hear it
+# hearing (his words 2026-12-03, words_1203flat item 4): "in E1M1 most of the enemies in the map get alerted when I fight
+# at the bridge". On the bridge over the water (544 2048), god: fight from here. vr_systems_test 33 measures it (12 shots).
+map e1m1
+start 544 2048 -100 0
+god
+give "Shotgun" main
+hint Fight from the bridge with the shotgun, standing here: the grunts and dogs of this water room come, and the ones round its corners come to look; the far rooms (up the stairs north, the halls east and south) stay quiet until you go to them.
