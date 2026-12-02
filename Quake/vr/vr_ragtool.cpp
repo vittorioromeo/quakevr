@@ -430,6 +430,7 @@ struct Tool
     za::Array<int, mostModels> models{};
     int                        modelCount{0};
     bool                       listed{false};
+    int                        listings{0}; // the lists made (the menu's Ragdoll Tool page built again: modelsListed)
     char                       status[256]{};
 };
 Tool tool;
@@ -477,6 +478,7 @@ void listModels()
     }
     tool.listed     = true;
     tool.modelCount = 0;
+    tool.listings++;
     for (int i = 0; i < toolgun::spawnableCount() && tool.modelCount < mostModels; i++)
     {
         if (ZA_STRCMP(toolgun::spawnableSection(i), "Monsters") != 0 || !toolgun::spawnableAvailable(i))
@@ -1248,8 +1250,12 @@ void draw()
 
 int modelCount()
 {
-    listModels();
-    return tool.modelCount;
+    return tool.listed ? tool.modelCount : 0;
+}
+
+int modelsListed()
+{
+    return tool.listings;
 }
 
 const char* modelLabel(int i)

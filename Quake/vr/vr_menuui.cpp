@@ -788,14 +788,30 @@ constexpr double    obsBlinkLit = 0.6;
 // (vr_propose_defaults.hpp); then it says "Saved N" for saveDefaultsShown seconds.
 constexpr double saveDefaultsConfirm = 3.0;
 constexpr double saveDefaultsShown   = 5.0;
+constexpr double saveDefaultsWarm = 0.001; // seconds a frame of the menu pages built ahead while armed (warmSaveDefaults)
 struct SaveDefaultsButton
 {
-    double armedAt{-1e9}; // realtime of the first press
-    double savedAt{-1e9}; // of the save
-    int    saved{0};      // settings written (-1: the file could not be written)
-    char   label[16]{};   // "Saved 123", "Not saved"
+    double armedAt{-1e9};  // realtime of the first press
+    double warmedAt{-1e9}; // of the last frame that built pages ahead (once a frame)
+    bool   warmed{false};  // every page the save's menu paths need built (since the first press)
+    double savedAt{-1e9};  // of the save
+    int    saved{0};       // settings written (-1: the file could not be written)
+    char   label[16]{};    // "Saved 123", "Not saved"
 };
 SaveDefaultsButton saveDefaultsButton;
+
+// While Save Default is armed, the menu pages its menu paths walk are built a little each frame (about a millisecond:
+// menu::warmSettingPaths), so the second press finds them built (savelag, 2026-12-03: 40 ms of pages the first time).
+void warmSaveDefaults()
+{
+    SaveDefaultsButton& s = saveDefaultsButton;
+    if (s.warmed || s.warmedAt == realtime || realtime - s.armedAt > saveDefaultsConfirm)
+    {
+        return;
+    }
+    s.warmedAt = realtime;
+    s.warmed   = menu::warmSettingPaths(saveDefaultsWarm);
+}
 
 // The buttons shown: the Checklist (the last) only at Menu Detail: Developer (the playtest checklist is the author's).
 [[nodiscard]] int toolsShown()
@@ -3915,6 +3931,7 @@ void useTool(int tool, int hand)
             {
                 s.armedAt = realtime;
                 s.savedAt = -1e9;
+                s.warmed  = false; // (the pages built ahead from now: warmSaveDefaults)
                 Con_Printf(
                     "Save Default: press again within %.0f seconds to save your settings to disk and write the "
                     "changed ones for review.\n",
@@ -5201,6 +5218,7 @@ extern "C" void VR_MenuDrawStatus()
 // (vr_menu_flat_shortcuts), where the desktop mouse lights them up.
 extern "C" void VR_MenuDrawOverlay()
 {
+    warmSaveDefaults(); // (Save Default armed: the pages its second press walks)
     tb().menu             = m_none;
     flatRecording.leftOut = menuui::active() ? "the headset's row instead" : "the corner's buttons not drawn";
     if (!menuui::inHeadset() && key_dest == key_menu)

@@ -452,6 +452,74 @@ void searchNoteRecent(int entry)
     return total;
 }
 
+// Every page reached from the VR Settings or the Advanced Settings (menuRoots) through the pages' links, breadth first
+// (as menu paths, resolvePath), at Developer: each with the page whose link opens it, that link's label, the Menu
+// Detail the way there needs, and the way there ("Advanced Settings > Combat"). Search's index and Save Default's menu
+// paths (forEachSettingPath).
+struct PageTree
+{
+    int         from[pageCount];
+    const char* link[pageCount]{};
+    int         needs[pageCount]{};
+    int         queue[pageCount];
+    int         queued{0};
+    za::String  paths[pageCount]; // to each page, itself included
+};
+
+// The tree walked (levelOverride and tunablesPageUnfiltered set by the caller: every page and row). With `until`
+// (Sys_DoubleTime), the walk stops once a page's build ends after it: false (the pages built so far stay built).
+bool walkPageTree(PageTree& t, double until = 0.0)
+{
+    for (int& f : t.from)
+    {
+        f = -1;
+    }
+    for (const int root : menuRoots)
+    {
+        t.from[root]        = root;
+        t.link[root]        = pages[root].title;
+        t.needs[root]       = pages[root].level;
+        t.queue[t.queued++] = root;
+    }
+    for (int q = 0; q < t.queued; q++)
+    {
+        const int p = t.queue[q];
+        if (p == pageIndex(pageSearch) || p == pageIndex(pageChanged))
+        {
+            continue;
+        }
+        for (const Item& item : items(p))
+        {
+            const bool isLink = item.kind == Item::Action && item.page >= 0 && item.page < pageCount && !item.actionArg;
+            if (isLink && item.label && t.from[item.page] < 0)
+            {
+                t.from[item.page]   = p;
+                t.link[item.page]   = item.label;
+                t.needs[item.page]  = q_max(q_max(t.needs[p], item.level), pages[item.page].level);
+                t.queue[t.queued++] = item.page;
+            }
+        }
+        if (until > 0.0 && Sys_DoubleTime() > until)
+        {
+            return false;
+        }
+    }
+    for (int q = 0; q < t.queued; q++)
+    {
+        const int p = t.queue[q];
+        t.paths[p]  = isMenuRoot(p) ? za::String{pages[p].title} : t.paths[t.from[p]] + " > " + t.link[p];
+    }
+    return true;
+}
+
+// A row Search lists (and Save Default's menu paths name): a setting, a button, a key; not a link (its page is listed),
+// a heading, a list's row or Menu Detail.
+[[nodiscard]] bool indexedRow(const Item& item)
+{
+    const bool isLink = item.kind == Item::Action && item.page >= 0 && !item.actionArg;
+    return !isLink && item.label && item.label[0] && selectable(item) && !item.wide && item.cvar != &vr_menu_level;
+}
+
 // Every page reached from the VR Settings or the Advanced Settings (menuRoots) and every row on it, at Developer (the
 // pages built for it again as they are next shown), with the way there: the links' labels, breadth first (as menu
 // paths, resolvePath).
@@ -463,41 +531,14 @@ void buildSearchIndex()
 #ifndef QVR_RELEASE
     tunablesPageUnfiltered = true; // the Tunables page's every row, whatever it shows (vr_menu_tunables.inc)
 #endif
-    int         from[pageCount];
-    const char* link[pageCount]{};
-    int         needs[pageCount]{};
-    for (int& f : from)
-    {
-        f = -1;
-    }
-    int queue[pageCount];
-    int queued = 0;
-    for (const int root : menuRoots)
-    {
-        from[root]      = root;
-        link[root]      = pages[root].title;
-        needs[root]     = pages[root].level;
-        queue[queued++] = root;
-    }
-    for (int q = 0; q < queued; q++)
-    {
-        const int p = queue[q];
-        if (p == pageIndex(pageSearch) || p == pageIndex(pageChanged))
-        {
-            continue;
-        }
-        for (const Item& item : items(p))
-        {
-            const bool isLink = item.kind == Item::Action && item.page >= 0 && item.page < pageCount && !item.actionArg;
-            if (isLink && item.label && from[item.page] < 0)
-            {
-                from[item.page]  = p;
-                link[item.page]  = item.label;
-                needs[item.page] = q_max(q_max(needs[p], item.level), pages[item.page].level);
-                queue[queued++]  = item.page;
-            }
-        }
-    }
+    PageTree tree;
+    (void)walkPageTree(tree);
+    const auto& from   = tree.from;
+    const auto& link   = tree.link;
+    const auto& needs  = tree.needs;
+    const auto& queue  = tree.queue;
+    const int   queued = tree.queued;
+    const auto& paths  = tree.paths;
     // The Tunables pages (Search's filter row: SearchTunables).
     const auto onTunables = [](int p)
     {
@@ -508,12 +549,6 @@ void buildSearchIndex()
         return false;
 #endif
     };
-    za::String paths[pageCount]; // to each page, itself included: "Advanced Settings > Combat"
-    for (int q = 0; q < queued; q++)
-    {
-        const int p = queue[q];
-        paths[p]    = isMenuRoot(p) ? za::String{pages[p].title} : paths[from[p]] + " > " + link[p];
-    }
     for (int q = 0; q < queued; q++)
     {
         const int p = queue[q];
@@ -537,8 +572,7 @@ void buildSearchIndex()
         }
         for (const Item& item : items(p))
         {
-            const bool isLink = item.kind == Item::Action && item.page >= 0 && !item.actionArg;
-            if (isLink || !item.label || !item.label[0] || !selectable(item) || item.wide || item.cvar == &vr_menu_level)
+            if (!indexedRow(item))
             {
                 continue; // (links: their pages; the lists' rows: their own)
             }
