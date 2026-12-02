@@ -55,7 +55,6 @@ constexpr float swungOut = 45.0f; // degrees: the revolver's crane drawn at leas
 constexpr int landFrames = 144; // frames the dropped gun may take to lie still
 constexpr int takeFrames = 72; // frames the hand may take to take it
 constexpr float thrustCheck = 3.0f; // m/s: the hand's speed for the point-first checks (a thrust's)
-constexpr float setDown = 3.5f; // m/s: the hand's speed ahead as it lets go (the off-grip cases' drop; and 1 m/s down)
 constexpr float dropNear = 24.0f; // units: a weapon dropped from a still hand starts this near it (its drawn place)
 constexpr int drawnFrames = 8; // frames for the view to draw what the server has (a frame or two in a listen game)
 constexpr int pressFrames = 6; // frames the eject button is held
@@ -63,9 +62,16 @@ constexpr int swingFrames = 72; // frames the crane may take to swing out
 constexpr int letGoFrames = 72; // frames the hand may take to let go
 constexpr float stabReach = 10.0f; // units past the chest the blade's tip is driven (VR_EH_Blow's)
 constexpr float stabRun = 36.0f; // units the hand runs up (VR_EH_Blow's)
+constexpr float stickLevel = 1.0f; // QC AXESTICK_LEVEL: a blade stuck in the level
+constexpr float standsOnBlade = 32.0f; // units over the feet a gun stuck upright in the floor by its bayonet may stand
+constexpr int holsterSlot = 2; // the holster the revolver is put in (QC's holster index: a hip)
+constexpr int holsterChambers = 1 | (1 << 2) | (2 << 4); // .wi_rv: chambers 0 and 1 live, 2 spent, from the hammer
 
 // the cases: the weapon and where the hand holds it (-1 its grip, else the fraction along its drawn length vr_mock_hand_to
-// weaponpalm takes it by)
+// weaponpalmfwd takes it by: 0 its back end, 1 its model's forward end). (wpnstate3: until then the ends were whichever
+// weaponpalm found first; the sword's 0.85 was taken mid-blade. The sword now 0.4: on the blade, its point the far end the
+// stab's run-up drives in. The nailgun, dropped from a still hand, is taken ~10 units from its handle at 0.1, 0.25, 0.9
+// or 0.92 alike, 0.9 of its melee line to its tip: its stab leads with ~1 unit and does not stick, ROUND26 "wpnstate3")
 struct Case
 {
 	float wid;
@@ -76,7 +82,7 @@ constexpr Case cases[] = {{widShotgun, -1.0f},
                           {widSword, -1.0f},
                           {widShotgun, 0.25f},
                           {widNailgun, 0.92f},
-                          {widSword, 0.85f},
+                          {widSword, 0.4f},
                           {widNailgun, -1.0f}}; // (last: its magazine ejected lies where the others fall)
 constexpr int caseCount = sizeof (cases) / sizeof (cases[0]);
 
@@ -94,6 +100,8 @@ enum class Step
 	Settle, // let up: until the server and the view have it
 	Load, // the revolver: a shell at its port
 	LetGo, // the grip let go: until the hand is off it and the view draws it lying stuck
+	HolsterOpen, // wpnstate3: a revolver holstered with its cylinder out: until the view draws it swung out there
+	HolsterShut, // and shut: until the view draws it whole
 };
 
 // the case running (not saved: a test's own)
@@ -104,6 +112,9 @@ struct WpnStateTest
 	int player = 0, index = 0, rec = 0, lying = 0, held = 0, frames = 0, presses = 0;
 	int wflags0 = 0; // the stuck gun's flags before its eject button
 	float clip0 = 0.0f, flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f;
+	// the holster case: the holster's weapon, flags and record before it (put back after)
+	float hsWid0 = 0.0f, hsFlags0 = 0.0f;
+	int hsInst0 = 0, hsRec = 0;
 };
 WpnStateTest ws;
 
@@ -182,6 +193,67 @@ void give ()
 	ws.rec = rec.ofs ();
 }
 
+// wpnstate3: a heavy revolver holstered with its cylinder swung out (its record's), two live shells and a spent one in:
+// drawn swung out where it is holstered, its three shells in (setupHolsterRevolvers); its record shut, drawn whole.
+void startHolster ()
+{
+	QCPP_VM ();
+	const Ent p (ws.player);
+	const float hs = qc::VR_FlatHolster_Hotspot (holsterSlot);
+	ws.hsWid0 = qc::getHolsterWeapon (p, hs);
+	ws.hsFlags0 = qc::getHolsterWeaponFlags (p, hs);
+	ws.hsInst0 = qc::VRGetEntHolsterWeaponInst (p, hs).ofs ();
+	const Ent rec (qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (widRevolver)));
+	rec.set (&qfields::wi_rv, (float)holsterChambers);
+	rec.set (&qfields::wi_rv_at, 0.0f);
+	rec.set (&qfields::wi_rv_open, 1.0f);
+	rec.set (&qfields::wi_clip, 2.0f);
+	ws.hsRec = rec.ofs ();
+	qc::VR_FlatHolster_Set (p, hs, widRevolver, 0.0f, rec);
+	ws.frames = 0;
+	ws.caseStart = G->time;
+	ws.step = Step::HolsterOpen;
+}
+
+// the holster as it was, the test's record gone; the verdict
+void endHolster ()
+{
+	QCPP_VM ();
+	const Ent p (ws.player);
+	qc::VR_FlatHolster_Set (p, qc::VR_FlatHolster_Hotspot (holsterSlot), ws.hsWid0, ws.hsFlags0, Ent (ws.hsInst0));
+	if (ws.hsRec && !Ent (ws.hsRec).ed ()->free)
+		game::bi::remove (Ent (ws.hsRec));
+	finish ();
+}
+
+void holsterFrame ()
+{
+	QCPP_VM ();
+	const Ent p (ws.player);
+	const glm::vec3 drawn = bi::weapondrawnpose (p, (float)holsterSlot, 64.0f);
+	const bool open = ws.step == Step::HolsterOpen;
+	const bool done = open ? drawn.z == 1.0f && drawn.x >= swungOut : drawn == glm::vec3 (0.0f);
+	if (ws.frames < drawnFrames || (!done && ws.frames < swingFrames))
+		return;
+	Con_Printf ("wpnstate: a revolver holstered, its record %s: drawn swing %.0f, %g shells drawn, in parts %g\n",
+	            open ? "open" : "shut",
+	            drawn.x,
+	            drawn.y,
+	            drawn.z);
+	const Ent rec (ws.hsRec);
+	if (open)
+	{
+		check (drawn.z == 1.0f && drawn.x >= swungOut && drawn.y == 3.0f,
+		       "holstered, its record open: drawn swung out in the holster, its 3 shells in (its record's state)");
+		rec.set (&qfields::wi_rv_open, 0.0f);
+		ws.frames = 0;
+		ws.step = Step::HolsterShut;
+		return;
+	}
+	check (drawn == glm::vec3 (0.0f), "holstered, its record shut: drawn whole (not in parts)");
+	endHolster ();
+}
+
 void startCase (int i)
 {
 	QCPP_VM ();
@@ -191,7 +263,7 @@ void startCase (int i)
 		game::bi::remove (Ent (ws.held));
 	if (i >= caseCount)
 	{
-		finish ();
+		startHolster ();
 		return;
 	}
 	ws.index = i;
@@ -231,16 +303,15 @@ void dropFrame ()
 		return;
 	give ();
 	const float age = p->handthrowage;
-	// (the hand setting it down ahead as it lets go: let go of still at the mock's hand, a gun stays caught on the
-	// player's own colliders by his knees. Written for this call only: the move rewrites it every frame)
-	const float yaw = p->angles.y * 0.0174532924f;
-	p.set (&qfields::handvel, glm::vec3 (qbi::cos (yaw) * setDown, qbi::sin (yaw) * setDown, -1.0f));
+	// (wpnstate3: let go of from a perfectly still hand, as the mock holds it. Written for this call only: the move
+	// rewrites it every frame)
+	p.set (&qfields::handvel, glm::vec3 (0.0f));
 	qc::DropWeaponInHand (game::self (), p, handMain, wid (), 0.0f);
 	const int g = lyingGun ();
 	const float off = g ? qbi::vlen (E (g)->origin - p->handpos) : -1.0f;
 	Con_Printf ("wpnstate: %s let go of (its throw estimate %.2f s old): %.1f units from the hand\n", gunName (), age, off);
-	say ("let go of (not thrown): it starts at the hand, as the hand moves",
-	     g && off < dropNear && E (g)->velocity.z < 0.0f);
+	say ("let go of from a still hand (not thrown): it starts at the hand, at rest",
+	     g && off < dropNear && qbi::vlen (E (g)->velocity) < 1.0f);
 	ws.frames = 0;
 	ws.step = Step::Land;
 }
@@ -261,17 +332,39 @@ void landFrame ()
 	QCPP_VM ();
 	const int g = lyingGun ();
 	const Ent p (ws.player);
-	const bool still = g && qbi::vlen (E (g)->velocity) < 1.0f && E (g)->origin.z < p->absmin.z + 12.0f;
+	// (wpnstate3: a gun carried off its grip hangs muzzle down from the hand; let go of, its bayonet falls point first
+	// faster than vr_embed's least speed and sticks in the floor (QC AXESTICK_LEVEL), the gun standing on it. Not the
+	// player's colliders: test 41's "~19 units up" of wpnstate2. Either way it is at rest on the floor.)
+	const bool inFloor = g && E (g)->vr_stick_kind == stickLevel && E (g)->origin.z < p->absmin.z + standsOnBlade;
+	const bool still = g && qbi::vlen (E (g)->velocity) < 1.0f && (E (g)->origin.z < p->absmin.z + 12.0f || inFloor);
 	if (!still && ws.frames < landFrames)
 		return;
-	say ("let go of, it lies on the floor", still);
+	Con_Printf ("wpnstate: %s let go of: at rest %d, %.1f units over the feet, %s\n",
+	            gunName (),
+	            still ? 1 : 0,
+	            g ? E (g)->origin.z - p->absmin.z : 0.0f,
+	            inFloor ? "stuck point first in the floor by its blade" : "lying");
+	say ("let go of, it comes to rest on the floor (lying, or stuck in it point first)", still);
 	if (!still)
 	{
-		Con_Printf ("wpnstate: %s let go of: %s, speed %.1f, %.1f units over the feet\n",
-		            gunName (),
-		            g ? "lying" : "not found",
-		            g ? qbi::vlen (E (g)->velocity) : 0.0f,
-		            g ? E (g)->origin.z - p->absmin.z : 0.0f);
+		Con_Printf (
+		    "wpnstate: %s let go of: %s, speed %.1f, %.1f units over the feet (the hand %.1f), %.1f units "
+		    "from the body's middle\n",
+		    gunName (),
+		    g ? "lying" : "not found",
+		    g ? qbi::vlen (E (g)->velocity) : 0.0f,
+		    g ? E (g)->origin.z - p->absmin.z : 0.0f,
+		    p->handpos.z - p->absmin.z,
+		    g ? qbi::vlen (glm::vec3 (E (g)->origin.x - p->origin.x, E (g)->origin.y - p->origin.y, 0.0f)) : 0.0f);
+		if (g)
+			Con_Printf ("wpnstate: %s let go of: stuck kind %g (by %d), movetype %g, its pitch %.0f\n",
+			            gunName (),
+			            E (g)->vr_stick_kind,
+			            E (g)->vr_stick_by.ofs (),
+			            E (g)->movetype,
+			            E (g)->angles.x);
+		// (what holds it up: its contacts, vr_physics_list's)
+		Cbuf_AddText ("vr_debug_box3d 1\nvr_physics_list thrown_weapon\nvr_debug_box3d 0\n");
 		startCase (ws.index + 1);
 		return;
 	}
@@ -289,7 +382,9 @@ void reachFrame ()
 	if (ws.frames == 1 || ws.frames == 7 || ws.frames == 13 || ws.frames == 19)
 	{
 		char cmd[96];
-		q_snprintf (cmd, sizeof (cmd), "vr_mock_hand_to main weaponpalm %g\n", cases[ws.index].at);
+		// (wpnstate3: its fraction from the end behind to its muzzle or point however it lies: dropped from a still hand,
+		// it lies another way round than set down, and weaponpalm's ends are whichever its drawn points find first)
+		q_snprintf (cmd, sizeof (cmd), "vr_mock_hand_to main weaponpalmfwd %g\n", cases[ws.index].at);
 		Cbuf_AddText (cmd);
 		return;
 	}
@@ -638,6 +733,12 @@ void VR_WpnStateTest_Frame ()
 	{
 		Con_Printf ("wpnstate: %s %s timed out at step %d\n", gunName (), caseName (), (int)ws.step);
 		check (false, "timed out");
+		if (ws.step == Step::HolsterOpen || ws.step == Step::HolsterShut)
+		{
+			endHolster ();
+			G->self = was;
+			return;
+		}
 		const int lying = lyingGun ();
 		if (lying)
 			game::bi::remove (Ent (lying));
@@ -663,6 +764,8 @@ void VR_WpnStateTest_Frame ()
 		loadFrame ();
 	else if (ws.step == Step::LetGo)
 		letGoFrame ();
+	else if (ws.step == Step::HolsterOpen || ws.step == Step::HolsterShut)
+		holsterFrame ();
 	G->self = was;
 }
 } // namespace qc

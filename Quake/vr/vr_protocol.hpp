@@ -335,7 +335,11 @@ enum Stat : int
     // and how many of that ammo are left (.vr_pouch_count2); the right half STAT_QVR_POUCHKIND's.
     STAT_QVR_POUCHKIND2,
     STAT_QVR_POUCHCOUNT2,
-    STAT_QVR_END
+    // wpnstate3: each holster's heavy revolver with its cylinder swung out (its record's .wi_rv_open, vr_server.cpp
+    // revolverRecordByte): 0x80 | its chambers with a shell in, from the one under the hammer; 0 shut or no revolver.
+    // Drawn swung out where it is holstered (vr_view.cpp setupHolsterRevolvers), the live ones its clip.
+    STAT_QVR_HOLSTERRV0,
+    STAT_QVR_END = STAT_QVR_HOLSTERRV0 + 6
 };
 
 inline constexpr int numHolsters = 6;

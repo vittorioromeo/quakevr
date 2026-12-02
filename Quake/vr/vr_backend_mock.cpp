@@ -691,7 +691,8 @@ bool weaponSpot(int index, float height, glm::vec3& out)
 
 // `armed` (agweapon): an armed monster's held weapon, `fraction` from the end behind its grip (0, a gun's stock) to the
 // end ahead (1, its muzzle), at the middle of its slice there (in it, not on its top); `side` as nearestThrownWeapon's.
-bool weaponPoint(float fraction, float height, glm::vec3& out, bool armed = false, int side = 0)
+// `ordered` (weaponpalmfwd): a lying weapon's fraction ordered so too (0 behind, 1 its model's forward end).
+bool weaponPoint(float fraction, float height, glm::vec3& out, bool armed = false, int side = 0, bool ordered = false)
 {
     if (!sv.active || svs.maxclients < 1)
     {
@@ -747,7 +748,7 @@ bool weaponPoint(float fraction, float height, glm::vec3& out, bool armed = fals
     };
     glm::vec3 a = farthest(centre);
     glm::vec3 b = farthest(a);
-    if (armed && glm::dot(b - a, ahead) < 0.f)
+    if ((armed || ordered) && glm::dot(b - a, ahead) < 0.f)
     {
         const glm::vec3 t = a; // (0 behind, 1 ahead)
         a                 = b;
@@ -1362,10 +1363,13 @@ void handToRagdollOrBy(int hand, bool by)
 
 void mockHandTo_f()
 {
-    const int  hand       = Cmd_Argc() >= 2 ? mockHand(Cmd_Argv(1)) : -1;
-    const bool agPalm     = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "agweaponpalm");
-    const bool agWeapon   = (Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "agweapon")) || agPalm;
-    const bool weaponPalm = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "weaponpalm");
+    const int  hand     = Cmd_Argc() >= 2 ? mockHand(Cmd_Argv(1)) : -1;
+    const bool agPalm   = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "agweaponpalm");
+    const bool agWeapon = (Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "agweapon")) || agPalm;
+    // ("weaponpalmfwd": weaponpalm with its fraction from the end behind (0) to the end ahead (1, a gun's muzzle, a
+    // blade's point), as agweapon's, however it lies: weaponpalm's ends are whichever its drawn points find first.)
+    const bool weaponFwd  = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "weaponpalmfwd");
+    const bool weaponPalm = (Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "weaponpalm")) || weaponFwd;
     const bool weapon     = (Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "weapon")) || agWeapon || weaponPalm;
     const bool spot       = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "spot");
     const bool carried    = Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(2), "carried");
@@ -1498,7 +1502,7 @@ void mockHandTo_f()
         Con_Printf(
             "usage: vr_mock_hand_to <main|off> <x> <y> <z>\n"
             "       vr_mock_hand_to <main|off> touch <x> <y> [<cm in front>]\n"
-            "       vr_mock_hand_to <main|off> weapon|weaponpalm <fraction> [<height cm>]\n"
+            "       vr_mock_hand_to <main|off> weapon|weaponpalm|weaponpalmfwd <fraction> [<height cm>]\n"
             "       vr_mock_hand_to <main|off> spot <hotspot index> [<height cm>]\n"
             "       vr_mock_hand_to <main|off> carried\n"
             "       vr_mock_hand_to <main|off> held <fraction> [<cm>]\n"
@@ -1569,7 +1573,7 @@ void mockHandTo_f()
                             : !q_strcasecmp(Cmd_Argv(5), "right") ? 2
                                                                   : 0)
                          : 0;
-    if (weapon && !weaponPoint(Q_atof(Cmd_Argv(3)), height, target, agWeapon, side))
+    if (weapon && !weaponPoint(Q_atof(Cmd_Argv(3)), height, target, agWeapon, side, weaponFwd))
     {
         Con_Printf("vr_mock_hand_to: no weapon lying about\n");
         return;

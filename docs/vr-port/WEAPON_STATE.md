@@ -50,7 +50,13 @@ it's a prop or if it's embedded so that there is no possibility of the state bei
 
 ## Open
 
-- Holstered revolvers are drawn shut whatever their record (the holster draws no revolver parts).
+- (wpnstate3, done) A holstered revolver is drawn from its record: its cylinder out (and its shells) as the record has
+  it (`STAT_QVR_HOLSTERRV0`, vr_server.cpp `revolverRecordByte`; vr_view.cpp `setupHolsterRevolvers`). A holstered super
+  shotgun's break and a magazine gun's missing magazine were already drawn from the holster's flags.
+- Another player's holsters (vr_mpavatar.cpp) still draw a revolver shut.
+- (wpnstate3) A gun with a bayonet let go of from a still hand, hanging muzzle down, falls point first and sticks in the
+  floor (QC AXESTICK_LEVEL, ~3.5 m/s against vr_embed_sword_speed's 2.5): the "~19 units up" of wpnstate2, not the
+  player's colliders (his capsule, hands; no holster colliders) holding it.
 - (wpnstate2, done) A pointed blade held nearer its point strikes with the end that leads the blow
   (`VR_Melee_ThrustsPointFirst` in `VR_Melee_FreeLine`): a thrust along it point first stabs; any other swing, the pommel.
   The test rig's take by the blade lands mid-blade (hs ~0.4), so test 41 checks the rule directly, not a blade-held stab.

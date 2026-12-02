@@ -17504,3 +17504,28 @@ reloading, ejecting, embedding and so on regardless of the state they are in").
   (22) 93/0.
 - Open: holstered revolvers are still drawn shut whatever their record (not done: out of budget). The rig's take of the
   sword "by the blade" lands mid-blade (hs ~0.4), so no scene test of a blade-held stab; the rule is checked directly.
+
+## wpnstate3: holstered revolvers drawn from their record; a still-hand drop sticks its bayonet in the floor (branch agent/wpnstate3, 2026-12-03)
+
+Follows "wpnstate2" above (its Open lines).
+- **Holstered revolver**: was drawn shut whatever its record. Now each holster's revolver whose record has its cylinder out
+  is sent as `STAT_QVR_HOLSTERRV0 + slot` (6 new stats; vr_server.cpp `revolverRecordByte`, the byte the world's
+  revolvers use, `revolverOpenByte` now calls it) and drawn swung out in its parts where it is holstered, its shells in
+  their chambers, the live ones its clip (vr_view.cpp `setupHolsterRevolvers`; entities `rvHolster*`, HOLSTERED draw range,
+  hidden with the body). Shut: drawn whole as before. The holster's super shotgun break and missing magazine were already
+  drawn from its flags. Another player's holsters (mpavatar) still draw a revolver shut. Probe: `weapondrawnpose(p, slot, 64)`.
+- **"~19 units up" (wpnstate2)**: not the player's colliders. A gun with a bayonet carried off its grip hangs muzzle down;
+  let go of from a still hand it falls point first at ~3.5 m/s (over vr_embed_sword_speed's 2.5) and sticks in the floor
+  (QC AXESTICK_LEVEL, movetype NONE, no Box3D body), standing on its bayonet. In Box3D the player is one capsule plus his
+  hands' bodies (a slow release rests on the palm by design); no holster or body-proxy colliders. Nothing changed there.
+- **Test 41** (vr_wpnstate_test.cpp) drops from a still hand again: starts at the hand at rest; comes to rest on the floor,
+  lying or stuck in it point first. Takes use the mock's new `vr_mock_hand_to <hand> weaponpalmfwd <f>` (0 the back end,
+  1 the model's forward end, however it lies; `weaponpalm`'s ends were whichever its drawn points found first, so the
+  same fraction took a gun at either end depending on how it lay). Sword off its grip now 0.4 (on the blade). New: a
+  revolver holstered with its record open, 2 live + 1 spent: drawn swung out (95 deg), 3 shells; shut: drawn whole.
+  On a landing failure it prints the gun's stick kind and `vr_physics_list`'s contacts (new with vr_debug_box3d: what each
+  prop touches, vr_box3d_diag.cpp `listContacts`).
+- Results: test 41 62/1, embedghost (22) 93/0, propbayonet (23) 36/0, attach_holster_test 2/0, holstersetup_test 13/0.
+- **Open**: test 41's nailgun off its grip fails its stab: dropped from a still hand it is taken ~10 units from its handle
+  whatever the fraction (0.1, 0.25, 0.9, 0.92 tried), 0.9 of its melee line to its tip, so the run-up leads with ~1 unit
+  and it does not stick. Whether a gentle drop should stick a bayonet in a stone floor at all is a design call (his).
