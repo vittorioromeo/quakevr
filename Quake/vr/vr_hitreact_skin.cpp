@@ -968,6 +968,11 @@ unsigned long long poseSig(const ArmPose& s, const entity_t* e, int pose1, int p
     add(models, static_cast<int>(sizeof(models)));
     add(e->origin, static_cast<int>(sizeof(vec3_t)));
     add(e->angles, static_cast<int>(sizeof(vec3_t)));
+    // (its place and turn as drawn, render::drawnPlace: the move's lerp, each seat's own; its weapons placed from it)
+    float           yaw   = 0.f;
+    const glm::vec3 drawn = drawnOrigin(e, &yaw);
+    add(&drawn, static_cast<int>(sizeof(drawn)));
+    add(&yaw, static_cast<int>(sizeof(yaw)));
     add(ints, static_cast<int>(sizeof(ints)));
     add(&blend, static_cast<int>(sizeof(blend)));
     add(times, static_cast<int>(sizeof(times)));
