@@ -28,6 +28,8 @@ VR: with Arm-Swing Sprint on, wave or pump one hand alone, or bob both hands tog
 VR: lie down flat on your back (face up), then raise your head and shoulders to look down at your legs and the ammo pouch and hold it: you stay lying down (never a crouch), the drawn body stays on its back with the hips on the floor towards your feet, and your hands find the hip holsters and the pouch at your hips. Sit up fully or stand up: you get up as before. Then lie on your belly and get up onto all fours: you get up at the usual height. If raising your head still gets you up, tell me your Body > Lying on the Back > Get Up Height (now 26). {tags:vr,weapons} {test:vr_prone_roll}
 VR: hold a bayonet shotgun by its pump only, stab a dummy so it sticks: the hand stays on the pump, not on the grip; pull it out: it comes back held by the pump {tags:vr,weapons} {test:vr_systems_test 41}
 VR: stab the heavy revolver with a bayonet into a dummy, press eject (opens), eject again, load a shell into the open cylinder with the other hand, let go: the cylinder stays open and shows the shell {tags:vr,weapons} {test:vr_systems_test 41}
+VR: flick the turning stick straight up with your head level or looking up: your body's leg kicks out at the grunt and shoves it like the flat-screen kick; in a jump it is a jumping kick, looking well down a stomp. {tags:vr} {test:vr_kick}
+VR: set VR Settings > Locomotion and Controls > Kick Button to Right Thumbstick Press: the right stick's click kicks and no longer reloads; set it back to Turning Stick Up and the click reloads again. {tags:vr} {test:vr_kick}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
