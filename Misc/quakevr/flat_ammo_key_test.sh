@@ -25,6 +25,19 @@ check "$(grep -aq '^ammo:' <<<"$D" && echo 0 || echo 1)" "the dagger: no ammo ch
 G=$(awk '/^flatammo: shotgun/{on=1;next} /^flatammo: done/{on=0} on' "$L")
 check "$(grep -aq 'flatreload: n: next ammo type' <<<"$G" && ! grep -aq 'revgrip: hand\|^ammo:' <<<"$G" && echo 1 || echo 0)" "the shotgun (no other ammo, no flip): N sent, nothing changed"
 
+# The left hand (his words 2026-12-03): the dagger alone in the OFF hand (given, then swapped over: impulse 48): N flips
+# ITS grip (impulse 42: hand 0), again back; the main hand's shotgun added (both hold: the last-attacked hand, the main
+# first): N does not flip the dagger.
+LDAG="vr_test_give_wid 13; vr_test_give_flags 3072; impulse 149; wait10; impulse 48; wait10; echo flatammo: left"
+bash $KIT/run.sh $AGENT -ExtraArgs -flatscreenmode -Script "map vrtesthall; god; notarget; developer 1; vr_flat_reload_debug 1; vr_flat_holsters 0; wait20; $LDAG; $(KEY n); wait5; $(KEY n); wait5; impulse 154; wait10; echo flatammo: both; $(KEY n); wait5; echo flatammo: lend; toggleconsole; quit" \
+  -QuitOn "^flatammo: lend" -Timeout 180 -Filter "^ammo|flatreload: n|flatammo|revgrip: hand|SCNERR" > "$S/flatammo_left.log" 2>&1
+LL="$S/flatammo_left.log"
+LD=$(awk '/^flatammo: left/{on=1;next} /^flatammo: both/{on=0} on' "$LL")
+check "$(grep -a 'revgrip: hand' <<<"$LD" | head -1 | grep -q 'hand 0 flips its grip: reversed' && echo 1 || echo 0)" "the dagger in the left hand alone: N flips ITS grip (reversed)"
+check "$(grep -a 'revgrip: hand' <<<"$LD" | sed -n 2p | grep -q 'hand 0 flips its grip: upright' && echo 1 || echo 0)" "the left dagger: N again flips it back (upright)"
+LB=$(awk '/^flatammo: both/{on=1;next} /^flatammo: lend/{on=0} on' "$LL")
+check "$(grep -aq 'revgrip: hand' <<<"$LB" && echo 0 || echo 1)" "both hands hold: N goes to the main hand (the shotgun), the left dagger untouched"
+
 # Magazine weapons loaded with normal ammo and 0 alternate ammo: pressing N must eject the OLD magazine without
 # transforming the attached magazine to the new ammo type first (nailgun, super nailgun, thunderbolt).
 GIVE_NG="vr_test_give_wid 6; impulse 149; wait10; give n 50; impulse 55; wait60; echo flatammo: mag_ng"
