@@ -92,7 +92,7 @@ constexpr const char* loadFs = R"(#version 430
 layout(location = 0) uniform float Work;
 layout(location = 1) uniform float Zero;
 out vec4 out_color;
-void dynresMain()
+void main()
 {
     float a = gl_FragCoord.x * 0.001, b = gl_FragCoord.y * 0.001;
     for (float i = 0.0; i < Work; i += 1.0)

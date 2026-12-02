@@ -75,7 +75,7 @@ layout(binding = 0) uniform sampler2D Generated;
 layout(binding = 1) uniform sampler2D Backbuffer;
 layout(binding = 2) uniform sampler2D Hudless;
 layout(binding = 0, rgba8) uniform writeonly image2D Upright;
-void dlssfgMain()
+void main()
 {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
     ivec2 size = imageSize(Upright);

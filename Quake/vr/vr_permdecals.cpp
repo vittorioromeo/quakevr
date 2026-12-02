@@ -741,7 +741,7 @@ layout(location=0) in vec4 in_posst;
 layout(location=1) in vec4 in_cell;
 layout(location=0) out vec2 out_st;
 layout(location=1) flat out vec2 out_cell;
-void permdecalsMain()
+void main()
 {
 	gl_Position = vec4(in_posst.xy, 0.0, 1.0);
 	out_st = in_posst.zw;
@@ -754,7 +754,7 @@ layout(binding=0) uniform sampler2D DecalAtlas;
 layout(location=0) in vec2 in_st;
 layout(location=1) flat in vec2 in_cell;
 layout(location=0) out vec4 out_color;
-void permdecalsMain()
+void main()
 {
 	if (in_cell.x < -0.5) // (a slot emptied: drawn without blending)
 	{
