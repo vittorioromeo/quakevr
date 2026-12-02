@@ -16951,3 +16951,26 @@ Tests: vr_seat_local_test's "hit" case also requires the actor's blood and no ot
 206/0; vr_seat_mixed_test checks both ways (the desk seat hurt, then the headset player): 110/0; a vr_blood_test /
 vr_blood_info smoke (one seat: a left hit's edge, the low-health beat) as before. Not changed: vr_bodyblood.cpp's arm drops
 and vr_gore.cpp's floor drops follow the first seat to run them each frame (one body's, not a leak to the others).
+
+## stompside: the stomp's sideways weapon rows mirrored for a left-hand weapon (branch agent/stompside, 2026-12-03)
+
+His ask (flat3 item 2): the "stomp_gun_side" rows mirrored for the left hand when dual wielding; one weapon in both
+hands moves both hands one way, left when the main hand is the left one.
+
+- **What changed:** `flatkick::stompSide(hand)`: +1 as set, -1 mirrored. A hand with its own weapon goes its own side
+  (flat play's main hand is the right one; the swap moves weapons, not hands, so a left-hand weapon is the off hand's);
+  an empty hand goes with the other hand's weapon (2H: the holder's side, left when the super shotgun was swapped to the
+  left hand); no weapon at all: +1 (as before). `handsShift`'s stomp branch multiplies Weapon Right by it;
+  `handsTurn(hand)` (now per hand) multiplies Weapon Yaw Left and Roll by it; pitch, up and forward are unchanged.
+  With his promoted rows (Right 4 raise / 2 stamp) the left gun of a pair now goes 4 u left, not right.
+- **Test** `vr_flat_kick_stomp_gun_test` 30/0 (was 20): a fifth case, the super shotgun swapped to the left hand by
+  `impulse 48` (stance in, the right hand on its grip); each case's hold checks every hand's shift and turn against its
+  expected side, and a line per case: dual -> off -2 / main +2, left 2H -> both -2, right 2H and one gun -> both +2. The
+  rows at 0 are read at test values (Right 2, Yaw 6, Roll 6) for that check alone and put straight back, so the drawn
+  pose and the knee clearance are his rows' (stomping at Right 2 for real brings the right knee within 2.6 u of the
+  helping right hand in the left-hand 2H case: a side value he sets is his call). vr_flat_kick_stomp_test 30/0.
+- **Open:** 30/0 before the merge of origin/next; after it 25/5: his promoted stomp rows (Forward -4 raise and stamp,
+  Right 4 / 2, Up (Stamp) 4) bring the knee within 2.4-3.3 u of a gun or hand in every case, the right-hand ones too
+  (their shift is unchanged by this branch), so the 4 u knee check fails on origin/next as well. Left as is: either the
+  check's 4 u goes down to what he accepts in VR/flat, or a row changes; his call. New scene `flat_stomp_side`.
+- **Files:** vr_flatkick.cpp/.hpp (stompSide, handsShift, handsTurn, apply), vr_flatkick_stompgun.cpp.
