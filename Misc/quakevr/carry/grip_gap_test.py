@@ -1,7 +1,7 @@
 """grip_gap_test.py -- held props stay in the hand, drawn where they are (archive/ROUND21.md, "Held props: no gap after two
 hands").
 
-Two tests in the mock headset (the firing range), each step ending with `vr_carry_check`: for every hand holding
+Three tests in the mock headset (the firing range; bayonet: the tutorial map, which has one), each step ending with `vr_carry_check`: for every hand holding
 something, how far the prop is drawn in the hand from where the server has it in its hand (the physical body: what
 the hands and shots meet), and the gap between the drawn fist and the drawn prop. The hands move in real time (one
 step a frame: the server runs at 72 Hz, the frames faster), as in the headset.
@@ -9,8 +9,11 @@ step a frame: the server runs at 72 Hz, the frames faster), as in the headset.
 - cycle: a health box in the main hand, then in both; one hand pulled away till it comes off; back and grip again;
   the other pulled off; a hand let go of it with the other a few cm off its grip; many times.
 - forcegrab: a floating health box force grabbed and caught with the hand still moving and the player walking.
+- bayonet: the same with a loose bayonet (vr_bayonet, In the Palm; bayograb, his VR note vrtesthall_2026-12-02_17-34-59:
+  a caught bayonet hung off the fist): caught by its handle, its handle within TOL_HANDLE cm of the fist's grip
+  channel (the server's "grip: caught N's handle X cm from the grip channel's point" line) and in the fist.
 
-    python grip_gap_test.py <agent> [cycle|forcegrab|both] [cycles]
+    python grip_gap_test.py <agent> [cycle|forcegrab|bayonet|both|all] [cycles]   (both: cycle and forcegrab)
 
 Fails (exit 1) if a prop is drawn more than TOL_IN_HAND cm / TOL_TURN degrees off its place in the hand, or its fist
 gap is more than TOL_GAP cm (negative: pressed in, as a Where Taken grip sits).
@@ -25,10 +28,13 @@ BASH = os.environ.get("QVR_BASH", "C:/Program Files/Git/bin/bash.exe")  # (not W
 TOL_IN_HAND = 0.5  # cm
 TOL_TURN = 2.0  # degrees
 TOL_GAP = 1.0  # cm
+TOL_HANDLE = 1.0  # cm (bayonet: its handle off the fist's grip channel)
 
 OFF_AWAY = "vr_mock_hand off -0.35 1.1 -0.2 70 0 0"
 FG_RATE = 250  # forcegrab: frames a second of its fixed clock
 EXTRA = os.environ.get("GRIPGAP_EXTRA", "")  # console commands before each test
+# The force-grab tests: what is pulled (its classname: the map's last one, placed ahead of the hand) and the map
+FG_TESTS = {"gripgap_forcegrab": ("item_health", "vrfiringrange"), "gripgap_bayonet": ("vr_bayonet", "vrtutorial")}
 NO_SHAKE = ["vr_fatigue_shake 0", "vr_fatigue_shake_angle 0"]  # (tired arms shake the drawn hand and what it holds)
 
 
@@ -86,7 +92,7 @@ def cycle_cfg(cycles):
     return c
 
 
-def forcegrab_play(tries):
+def forcegrab_play(tries, thing):
     """A vr_mock_play take (it gives the hands their velocities, which the force grab's flick needs; bare vr_mock_hand
     steps have none). Each try: a floating health box ahead of the main hand, pointed at and flicked; the player then
     walks and the hand swings side to side at 2 m/s through the catch (the grip pressed a little later each try,
@@ -96,7 +102,7 @@ def forcegrab_play(tries):
         t0 = 4.0 * i + 0.5
         side = "+moveleft" if i % 2 == 0 else "+moveright"
         p += ["%.3f main 0.100 1.300 -0.450 70 0 0" % t0, "%.3f cmd sv_gravity 0" % t0,
-              "%.3f cmd vr_rigid_place item_health main 60 0 0" % (t0 + 0.2), "%.3f cmd +attack" % (t0 + 0.6),
+              "%.3f cmd vr_rigid_place %s main 60 0 0" % (t0 + 0.2, thing), "%.3f cmd +attack" % (t0 + 0.6),
               "%.3f main 0.100 1.300 -0.450 70 0 0" % (t0 + 1.2), "%.3f main 0.100 1.600 -0.450 70 0 0" % (t0 + 1.3),
               "%.3f cmd %s" % (t0 + 1.3, side)]
         t, x = t0 + 1.3, 0.1
@@ -117,10 +123,10 @@ def forcegrab_play(tries):
     return p
 
 
-def forcegrab_cfg(tries, agent):
-    path = os.path.join(KIT, "bases", agent, ("qbase" + (".lane" + os.environ["QVR_LANE"] if os.environ.get("QVR_LANE") else "")), "id1", "gripgap_forcegrab.txt")
+def forcegrab_cfg(tries, agent, name="gripgap_forcegrab"):
+    path = os.path.join(KIT, "bases", agent, ("qbase" + (".lane" + os.environ["QVR_LANE"] if os.environ.get("QVR_LANE") else "")), "id1", name + ".txt")
     with open(path, "w", newline="\n") as f:
-        f.write("\n".join(forcegrab_play(tries)) + "\n")
+        f.write("\n".join(forcegrab_play(tries, FG_TESTS[name][0])) + "\n")
     # On a fixed clock (vr_fixed_frames, 4 ms a frame; the server's 72 Hz ticks under it, the hands drawn between them):
     # the take's clock is the frames', so the take and the server stay in step. On the wall clock a loaded machine's
     # frame over 0.1 s (Host_FilterTime's clamp) put the server behind the take for good: a grip pressed for a catch
@@ -135,20 +141,24 @@ def run(agent, name, cfg):
     game = os.path.join(KIT, "bases", agent, ("qbase" + (".lane" + os.environ["QVR_LANE"] if os.environ.get("QVR_LANE") else "")), "id1")
     with open(os.path.join(game, name + ".cfg"), "w", newline="\n") as f:
         f.write("\n".join(cfg) + "\n")
-    script = "map vrfiringrange;wait60;god;notarget;exec %s.cfg;toggleconsole;quit" % name
+    script = "map %s;wait60;" % (FG_TESTS[name][1] if name in FG_TESTS else "vrfiringrange") + "god;notarget;exec %s.cfg;toggleconsole;quit" % name
     out = subprocess.run([BASH, KIT + "/run.sh", agent, "-Timeout", "600", "-Script", script, "-Filter",
-                          "STEP|carry check|carry: (one|both|taken)|force grab: caught|rror"],
+                          "STEP|carry check|carry: (one|both|taken)|force grab: caught|grip: caught|rror"],
                          capture_output=True, text=True).stdout
     return out
 
 
 def verdict(out):
     # (Console lines are wrapped: join each check's lines first.)
-    text = re.sub(r"\n(?!STEP|carry|force|exit)", "", out)
-    fails, steps, label = [], 0, "?"
+    text = re.sub(r"\n(?!STEP|carry|force|grip|exit)", "", out)
+    fails, steps, label, handle = [], 0, "?", None
     for line in text.splitlines():
         if line.startswith("STEP"):
             label = line[5:].strip()
+            continue
+        m = re.match(r"grip: caught \d+'s handle ([-\d.]+) cm from the grip channel's point, along it ([-\d.]+)", line)
+        if m:
+            handle = float(m.group(1))
             continue
         m = re.match(r"carry check: (\w+) hand holds \d+ .*?in the hand, drawn ([-\d.]+) cm ([-\d.]+) deg off the "
                      r"physical; fist gap drawn ([-\d.]+) cm", line)
@@ -156,8 +166,12 @@ def verdict(out):
             steps += 1
             apart, turn, gap = float(m.group(2)), float(m.group(3)), float(m.group(4))
             ok = apart <= TOL_IN_HAND and turn <= TOL_TURN and gap <= TOL_GAP
-            print("%-4s %-34s %-4s hand: in the hand %5.2f cm %4.1f deg, fist gap %6.2f cm" %
-                  ("ok" if ok else "FAIL", label, m.group(1), apart, turn, gap))
+            if handle is not None:
+                ok = ok and handle <= TOL_HANDLE
+            print("%-4s %-34s %-4s hand: in the hand %5.2f cm %4.1f deg, fist gap %6.2f cm%s" %
+                  ("ok" if ok else "FAIL", label, m.group(1), apart, turn, gap,
+                   "" if handle is None else ", handle %.2f cm off the grip channel" % handle))
+            handle = None
             if not ok:
                 fails.append(label)
     return steps, fails
@@ -168,15 +182,17 @@ def main():
     which = sys.argv[2] if len(sys.argv) > 2 else "both"
     count = int(sys.argv[3]) if len(sys.argv) > 3 else 6
     total_fails = 0
-    for name, cfg in (("gripgap_cycle", cycle_cfg(count)), ("gripgap_forcegrab", forcegrab_cfg(count, agent))):
-        if which not in ("both", name.split("_")[1]):
+    for name in ("gripgap_cycle", "gripgap_forcegrab", "gripgap_bayonet"):
+        mode = name.split("_")[1]
+        if not (which == mode or which == "all" or (which == "both" and mode != "bayonet")):
             continue
+        cfg = cycle_cfg(count) if mode == "cycle" else forcegrab_cfg(count, agent, name)
         out = run(agent, name, cfg)
         if "rror" in out and "ENGINE ERROR" in out:
             print(out[-2000:])
         steps, fails = verdict(out)
         # (Each force grab is a check: one that caught nothing printed none, and passed unseen until 2026-10-09.)
-        missing = max(0, count - steps) if name == "gripgap_forcegrab" else 0
+        missing = max(0, count - steps) if name in FG_TESTS else 0
         print("%s: %d checks, %d failed%s%s\n" % (name, steps, len(fails), "" if steps else " (no checks: did it run?)",
                                                  ", %d force grabs caught nothing (FAIL)" % missing if missing else ""))
         total_fails += len(fails) + (0 if steps else 1) + missing

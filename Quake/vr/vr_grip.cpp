@@ -27,6 +27,7 @@
 #include "vr_physics.hpp"
 #include "vr_props.hpp"
 #include "vr_geom.hpp"
+#include "vr_units.hpp"
 
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Swap.hpp"
@@ -170,38 +171,86 @@ float reach(const Prop& prop, const glm::mat3& rot, const glm::vec3& centre, con
     return most;
 }
 
-// Along the Handle (vr_grip.hpp): the handle through the fist's grip channel.
-Place handlePlace(const Prop& prop, const Settings& s, const HandFrame& frame, const Place& taken)
+// A handled thing's handle (Along the Handle; a force grab's catch): its long axis, its head and the handle along it.
+struct Handle
 {
+    int   k{0};      // its long axis
+    float head{1.f}; // the way its head is along it
+    float from{0.f}, to{0.f};
+};
+
+Handle handleOf(const Prop& prop, const Settings& s)
+{
+    Handle          hd;
     const glm::vec3 size = prop.hi - prop.lo;
-    const int       k    = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2; // its long axis
+    hd.k                 = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
+    const int       k    = hd.k;
     const glm::vec3 mid  = middleOf(prop);
     // Its head, the end out of the fist on the index finger's side: its melee tip's (a knife's blade, whatever its
     // weight: the bayonet's is towards its socket, and its blade hung below the fist, his flat note 2026-11-27), else
     // the end its weight is towards, else +. (A torch's tip and weight agree: its burning end.)
-    float head = 1.f;
     if (s.tip != glm::vec3{0.f} && za::fabs(s.tip[k] - mid[k]) > 1e-3f)
     {
-        head = s.tip[k] > mid[k] ? 1.f : -1.f;
+        hd.head = s.tip[k] > mid[k] ? 1.f : -1.f;
     }
     else if (za::fabs(s.com[k]) > 1e-3f)
     {
-        head = s.com[k] > 0.f ? 1.f : -1.f;
+        hd.head = s.com[k] > 0.f ? 1.f : -1.f;
     }
     // The handle: Handle From .. To along the long axis (its model's units from its origin); both 0: the butt's half,
     // short of its end (12% to 45% of its length from the butt).
-    float from = za::min(s.handleFrom, s.handleTo), to = za::max(s.handleFrom, s.handleTo);
+    hd.from = za::min(s.handleFrom, s.handleTo);
+    hd.to   = za::max(s.handleFrom, s.handleTo);
     if (s.handleFrom == 0.f && s.handleTo == 0.f)
     {
         const float len  = size[k];
-        const float butt = head > 0.f ? prop.lo[k] : prop.hi[k];
-        from             = butt + head * 0.12f * len;
-        to               = butt + head * 0.45f * len;
-        if (from > to)
+        const float butt = hd.head > 0.f ? prop.lo[k] : prop.hi[k];
+        hd.from          = butt + hd.head * 0.12f * len;
+        hd.to            = butt + hd.head * 0.45f * len;
+        if (hd.from > hd.to)
         {
-            za::genericSwap(from, to);
+            za::genericSwap(hd.from, hd.to);
         }
     }
+    return hd;
+}
+
+// A force grab's catch of a thing with a handle (Handle From .. To set: the bayonet, the torch; serverTake `caught`):
+// taken as a hand closing on its handle takes it, whatever way it flew in (his VR note vrtesthall_2026-12-02_17-34-59:
+// a caught bayonet hung off the fist): its long axis along the grip channel, its head towards the index finger, its
+// thinnest side on the palm, the handle's middle at the channel's point. Its grip mode places it from there as from a
+// grab (In the Palm keeps that turn about the palm's normal; Along the Handle holds the handle there).
+Place caughtPlace(const Prop& prop, const Settings& s, const HandFrame& frame, const Place& taken)
+{
+    const Handle hd = handleOf(prop, s);
+    glm::vec3    axis{0.f};
+    axis[hd.k]         = hd.head;
+    const glm::vec3 cd = glm::normalize(frame.channelDir);
+    glm::mat3       r  = orthonormal(turnBetween(glm::normalize(taken.rot * axis), cd) * taken.rot);
+    // About the long axis: the thinner of its other two sides onto the palm (a knife's flat, its edge to the fingers).
+    const glm::vec3 size = prop.hi - prop.lo;
+    const int       a1 = (hd.k + 1) % 3, a2 = (hd.k + 2) % 3;
+    const int       thin  = size[a1] <= size[a2] ? a1 : a2;
+    const glm::vec3 n     = glm::normalize(frame.palmNormal);
+    const glm::vec3 flatN = n - cd * glm::dot(n, cd); // (the palm's normal across the channel)
+    if (glm::length(flatN) > 1e-3f)
+    {
+        const glm::vec3 a = glm::normalize(r[thin]);
+        const glm::vec3 u = glm::normalize(flatN);
+        r                 = orthonormal(turnBetween(a, glm::dot(a, u) >= 0.f ? u : -u) * r);
+    }
+    glm::vec3 grip = middleOf(prop);
+    grip[hd.k]     = (hd.from + hd.to) * 0.5f;
+    return {frame.channelPoint - r * grip, r};
+}
+
+// Along the Handle (vr_grip.hpp): the handle through the fist's grip channel.
+Place handlePlace(const Prop& prop, const Settings& s, const HandFrame& frame, const Place& taken)
+{
+    const Handle    hd   = handleOf(prop, s);
+    const int       k    = hd.k;
+    const float     head = hd.head, from = hd.from, to = hd.to;
+    const glm::vec3 mid = middleOf(prop);
 
     // The point of the handle the fist is at: where the grip channel's point is along the long axis as taken, kept on
     // the handle.
@@ -517,7 +566,7 @@ void logPlace(const char* what, int num, const Held& h)
 
 } // namespace
 
-glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const float* handAngles, const glm::vec3& offset, bool fit)
+glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const float* handAngles, const glm::vec3& offset, bool fit, bool caught)
 {
     const qmodel_t* model = modelOf(e);
     const int       num   = NUM_FOR_EDICT(e);
@@ -547,10 +596,33 @@ glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const flo
     const glm::mat3 handAxes = held::axesFromAngles(handAngles, true);
     h.taken.pos              = {offset.x, -offset.y, offset.z};
     h.taken.rot              = glm::transpose(handAxes) * held::axesFromAngles(e->v.angles, h.prop.brush);
+    bool byHandle            = false;
+    if (caught && h.prop.slot >= 0)
+    {
+        const Settings s = settingsOf(h.prop.slot, left);
+        if (s.handleFrom != s.handleTo)
+        {
+            h.taken  = caughtPlace(h.prop, s, h.frame, h.taken); // (a force grab's catch: by its handle)
+            byHandle = true;
+        }
+    }
     placeNow(h);
+    const bool fits = fitsMode(static_cast<int>(za::lround(props::value(h.prop.slot, props::Key::GripMode))));
+    if (byHandle && fits)
+    {
+        // Caught by its handle and placed by its grip (In the Palm: its middle on the palm's skin, its offsets; its
+        // turn kept): moved so that its handle's middle is in the fist's grip channel, as a hand closed on it holds it,
+        // and kept so (with the grip fit's move, if the fingers still sink in too deep: placeNow adds it again).
+        const Settings s    = settingsOf(h.prop.slot, left);
+        const Handle   hd   = handleOf(h.prop, s);
+        glm::vec3      grip = middleOf(h.prop);
+        grip[hd.k]          = (hd.from + hd.to) * 0.5f;
+        h.fit               = h.frame.channelPoint - (h.now.pos + h.now.rot * grip);
+        h.now.pos += h.fit;
+    }
     // The grip fit (vr_gripfit.hpp): the hand's spheres into the prop's frame where it is now placed in the hand; moved
     // out of the hand if they sink in too deep, and kept so (placeNow adds it again when its settings change).
-    if (fit && fitsMode(static_cast<int>(za::lround(props::value(h.prop.slot, props::Key::GripMode)))))
+    if (fit && fits)
     {
         const glm::mat3 toProp = glm::transpose(h.now.rot);
         glm::vec3       move{0.f};
@@ -565,13 +637,35 @@ glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const flo
                          &h.prop.vertices,
                          move))
         {
-            h.fit = -(h.now.rot * move);
-            h.now.pos += h.fit;
+            h.fit += -(h.now.rot * move);
+            h.now.pos += -(h.now.rot * move);
         }
     }
     physics::setCarryTurn(e, handAngles, h.now.rot);
     h.lastOffset = toFRU(h.now.pos);
     logPlace("taken", num, h);
+    if ((developer.value || vr_debug_carry.value) && h.prop.slot >= 0)
+    {
+        // A thing with a handle: how far its handle is from the fist's grip channel (bayograb's measure: ~0 in the hand).
+        const Settings s = settingsOf(h.prop.slot, left);
+        if (s.handleFrom != s.handleTo)
+        {
+            const Handle hd = handleOf(h.prop, s);
+            glm::vec3    a = middleOf(h.prop), b = a;
+            a[hd.k]            = hd.from;
+            b[hd.k]            = hd.to;
+            const glm::vec3 p0 = h.now.pos + h.now.rot * a;
+            const glm::vec3 p1 = h.now.pos + h.now.rot * b;
+            const glm::vec3 cp = h.frame.channelPoint;
+            const float t = za::clamp(glm::dot(cp - p0, p1 - p0) / za::max(glm::dot(p1 - p0, p1 - p0), 1e-6f), 0.f, 1.f);
+            const float across = glm::dot(glm::normalize(p1 - p0), glm::normalize(h.frame.channelDir));
+            Con_Printf("grip: %s %d's handle %.2f cm from the grip channel's point, along it %.2f\n",
+                       caught ? "caught" : "taken",
+                       num,
+                       glm::distance(cp, p0 + (p1 - p0) * t) / units::metresToUnits() * 100.f,
+                       across);
+        }
+    }
     const glm::vec3 out = h.lastOffset;
     heldProps[num]      = ZA_MOVE(h);
     return out;
