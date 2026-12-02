@@ -76,6 +76,7 @@
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
+#include "vr_blood.hpp"
 #include "vr_painknock.hpp"
 #include "vr_playerscheme.hpp"
 #include "vr_progs.hpp"
@@ -1279,10 +1280,12 @@ void testFrame()
             int      shown = 0;
             float    flash = 0.f;
             bool     flinch[2]{false, false}; // hitflinch: each seat's hands knocked by a hit (painknock::knocked)
+            bool     blood[2]{false, false};  // bloodseat: a hit's blood on each seat's screen (blood::hitShown)
             for (int s = 0; s < 2; s++)
             {
                 const Scope in(at(s));
                 flinch[s] = painknock::knocked();
+                blood[s]  = blood::hitShown();
                 if (s == 1)
                 {
                     shown = cl.stats[STAT_HEALTH];
@@ -1300,6 +1303,10 @@ void testFrame()
                   va("seat 2's hands flinch, seat 1's in the headset don't (flinch %d %d)",
                      flinch[0] ? 1 : 0,
                      flinch[1] ? 1 : 0));
+            check(blood[1] && !blood[0],
+                  va("seat 2's screen bleeds, seat 1's in the headset doesn't (blood %d %d)",
+                     blood[0] ? 1 : 0,
+                     blood[1] ? 1 : 0));
             check(playerOf(0)->v.health == t.health0, va("seat 1's health kept (%.0f)", playerOf(0)->v.health));
             // (phase 4) the headset player's turn: he fires with the mock controller's trigger
             t.shells0 = playerOf(0)->v.ammo_shells;
@@ -1355,10 +1362,12 @@ void testFrame()
             // (hitflinch: its client told of the hit too -- its health shown lower -- before the hands are judged)
             int  shown = 0;
             bool flinch[2]{false, false};
+            bool blood[2]{false, false};
             for (int s = 0; s < 2; s++)
             {
                 const Scope in(at(s));
                 flinch[s] = painknock::knocked();
+                blood[s]  = blood::hitShown();
                 if (s == 0)
                 {
                     shown = cl.stats[STAT_HEALTH];
@@ -1374,6 +1383,10 @@ void testFrame()
                   va("seat 1's hands flinch in the headset, seat 2's don't (flinch %d %d)",
                      flinch[0] ? 1 : 0,
                      flinch[1] ? 1 : 0));
+            check(blood[0] && !blood[1],
+                  va("seat 1's eyes bleed in the headset, seat 2's screen doesn't (blood %d %d)",
+                     blood[0] ? 1 : 0,
+                     blood[1] ? 1 : 0));
             go(Step::Tools);
             return;
         }

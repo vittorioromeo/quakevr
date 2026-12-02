@@ -5,6 +5,7 @@
 #include "vr_geom.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "vr_mem.hpp"
+#include "vr_seat.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -42,10 +43,20 @@ struct Hit
     double    at{-100.0};
     float     strength{0.f};
 };
-Hit    hits[8]; // Separate directions survive overlapping hits; bounded storage and alpha.
-double clock{0.0}, lastTime{-1.0}, phase{0.0};
-int    frame{-1}, nextHit{0};
-bool   alive{false};
+// bloodseat: the seat's own (seat::Part::Blood): the hits on its own player and its low-health beat. V_ParseDamage runs
+// with the hit player's seat current, each seat's view pass with its own; one set for all seats bled every seat's
+// screen at one player's hit.
+struct BloodState
+{
+    Hit    hits[8]; // Separate directions survive overlapping hits; bounded storage and alpha.
+    double clock{0.0}, lastTime{-1.0}, phase{0.0};
+    int    frame{-1}, nextHit{0};
+    bool   alive{false};
+};
+[[nodiscard]] BloodState& st()
+{
+    return seat::part<BloodState>(seat::current(), seat::Part::Blood);
+}
 
 float setting(const cvar_t& v, float lo, float hi)
 {
@@ -109,33 +120,34 @@ bool playable()
 }
 void advance()
 {
-    if (frame == host_framecount)
+    BloodState& b = st();
+    if (b.frame == host_framecount)
         return;
-    frame = host_framecount;
+    b.frame = host_framecount;
     if (!playable())
     {
         clear();
-        frame    = host_framecount;
-        lastTime = cl.time;
+        b.frame    = host_framecount;
+        b.lastTime = cl.time;
         return;
     }
-    if (!alive || cl.time < lastTime - 0.1 || (cls.demoplayback && cls.demospeed < 0.f))
+    if (!b.alive || cl.time < b.lastTime - 0.1 || (cls.demoplayback && cls.demospeed < 0.f))
     {
         clear();
-        frame    = host_framecount;
-        lastTime = cl.time;
-        alive    = true;
+        b.frame    = host_framecount;
+        b.lastTime = cl.time;
+        b.alive    = true;
     }
-    const double dt = cl.paused ? 0.0 : za::clamp(cl.time - lastTime, 0.0, 0.25);
-    lastTime        = cl.time;
-    clock += dt;
-    const Health h = healthLook(cl.stats[STAT_HEALTH], phase);
+    const double dt = cl.paused ? 0.0 : za::clamp(cl.time - b.lastTime, 0.0, 0.25);
+    b.lastTime      = cl.time;
+    b.clock += dt;
+    const Health h = healthLook(cl.stats[STAT_HEALTH], b.phase);
     if (h.severity == 0.f)
-        phase = 0.0;
+        b.phase = 0.0;
     else
-        phase += dt * h.rate;
-    phase -= static_cast<int>(phase); // bounded clock, identical in both eyes
-    for (Hit& hit : hits)
+        b.phase += dt * h.rate;
+    b.phase -= static_cast<int>(b.phase); // bounded clock, identical in both eyes
+    for (Hit& hit : b.hits)
         if (vr_blood_hit.value == 0.f)
             hit = {};
 }
@@ -178,14 +190,15 @@ glm::vec4 projection(const float* angles)
     vec3_t f, r, u;
     vec3_t viewAngles{angles[0], angles[1], angles[2]};
     AngleVectors(viewAngles, f, r, u);
-    float       neutral = 0.f;
-    glm::vec3   directional{0.f};
-    const float bias = setting(vr_blood_hit_bias, 0.f, 1.f);
+    float             neutral = 0.f;
+    glm::vec3         directional{0.f};
+    const float       bias = setting(vr_blood_hit_bias, 0.f, 1.f);
+    const BloodState& b    = st();
     // Linear directional lobes with a uniform floor; compose the sum within 0.8.
     // Front hits favour the upper edge, rear the lower edge; vertical hits use up.
-    for (const Hit& h : hits)
+    for (const Hit& h : b.hits)
     {
-        const float     strength = playable() && !portals::viewing() ? hitLook(h, clock - h.at) : 0.f;
+        const float     strength = playable() && !portals::viewing() ? hitLook(h, b.clock - h.at) : 0.f;
         const float     x        = h.direction.x * r[0] + h.direction.y * r[1] + h.direction.z * r[2];
         const float     y        = h.direction.x * u[0] + h.direction.y * u[1] + h.direction.z * u[2];
         const float     z        = h.direction.x * f[0] + h.direction.y * f[1] + h.direction.z * f[2];
@@ -199,17 +212,18 @@ glm::vec4 projection(const float* angles)
             directional.y += strength * b * 0.5f * projected.y / length;
         }
     }
-    const Health h = healthLook(playable() && !portals::viewing() ? cl.stats[STAT_HEALTH] : 0, phase);
+    const Health h = healthLook(playable() && !portals::viewing() ? cl.stats[STAT_HEALTH] : 0, b.phase);
     return {neutral, directional.x, directional.y, h.peak * h.pulse};
 }
 
 void info_f()
 {
     advance();
-    const Health h   = healthLook(cl.stats[STAT_HEALTH], phase);
-    float        hit = 0.f;
-    for (const Hit& e : hits)
-        hit = 1.f - (1.f - hit) * (1.f - hitLook(e, clock - e.at));
+    const BloodState& b   = st();
+    const Health      h   = healthLook(cl.stats[STAT_HEALTH], b.phase);
+    float             hit = 0.f;
+    for (const Hit& e : b.hits)
+        hit = 1.f - (1.f - hit) * (1.f - hitLook(e, b.clock - e.at));
     Con_Printf("blood size: hit %.3f health %.3f\n", setting(vr_blood_hit_size, 0.f, 1.f), healthSize());
     const glm::vec4 p    = projection(r_refdef.viewangles);
     const auto      edge = [&p](float x, float y)
@@ -230,8 +244,8 @@ void info_f()
                h.rate,
                h.pulse,
                hit,
-               clock,
-               phase,
+               b.clock,
+               b.phase,
                cl.paused);
 }
 void bloodTest_f()
@@ -312,18 +326,12 @@ void bloodTest_f()
 } // namespace
 void clear()
 {
-    for (Hit& h : hits)
-        h = {};
-    clock = phase = 0.0;
-    lastTime      = -1.0;
-    nextHit       = 0;
-    frame         = -1;
-    alive         = false;
+    st() = BloodState{};
 }
 
 namespace
 {
-// Forgotten when the client's state is cleared (vr_mem.hpp's resets): the hits' blood.
+// Forgotten when the client's state is cleared (vr_mem.hpp's resets): the hits' blood (the current seat's).
 mem::Reset bloodClientStateReset{"blood", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 void onDamage(int armor, int blood, const float* from)
@@ -339,18 +347,29 @@ void onDamage(int armor, int blood, const float* from)
         d = {0.f, 0.f, 0.f};
     else
         d = glm::normalize(d);
-    hits[nextHit] = {d, clock, za::clamp((armor + blood) / 20.f, 0.25f, 1.f)};
-    nextHit       = (nextHit + 1) % 8;
+    BloodState& b     = st();
+    b.hits[b.nextHit] = {d, b.clock, za::clamp((armor + blood) / 20.f, 0.25f, 1.f)};
+    b.nextHit         = (b.nextHit + 1) % 8;
 }
 bool active()
 {
     advance();
     if (!playable() || portals::viewing())
         return false;
-    if (healthSize() > 0.f && healthLook(cl.stats[STAT_HEALTH], phase).peak > 0.f)
+    const BloodState& b = st();
+    if (healthSize() > 0.f && healthLook(cl.stats[STAT_HEALTH], b.phase).peak > 0.f)
         return true;
-    for (const Hit& h : hits)
-        if (setting(vr_blood_hit_size, 0.f, 1.f) > 0.f && hitLook(h, clock - h.at) > 0.f)
+    for (const Hit& h : b.hits)
+        if (setting(vr_blood_hit_size, 0.f, 1.f) > 0.f && hitLook(h, b.clock - h.at) > 0.f)
+            return true;
+    return false;
+}
+bool hitShown()
+{
+    advance();
+    const BloodState& b = st();
+    for (const Hit& h : b.hits)
+        if (hitLook(h, b.clock - h.at) > 0.f)
             return true;
     return false;
 }
