@@ -20,7 +20,11 @@ check $([ "$(grep -c . <<<"$q")" -ge 5 ] && echo 1 || echo 0) "Quake's start: it
 check $(grep -qi -e dwell -e quoth <<<"$q" && echo 0 || echo 1) "Quake's start: no track from Dwell's or Quoth's folder"
 check $(grep -qi -e dwell -e quoth <<<"$h" && echo 0 || echo 1) "hip1m1: its track not Dwell's or Quoth's"
 check $(grep -q "hipnotic" <<<"$h" && echo 1 || echo 0) "hip1m1: Scourge of Armagon's own track"
-if [ -d "$KIT/bases/$AGENT/qbase/dwellv2p2" ]; then
+# (redmenu 2026-12-02: a base whose Dwell install has an empty music/ folder -- menuvis's had -- resolved 254 to none
+# and 3 to id1's: the test folder's gap, not the engine's; skipped and said so, as without Dwell.)
+if ! ls "$KIT/bases/$AGENT/qbase/dwellv2p2/music/" 2>/dev/null | grep -qiE '^track0?3\.'; then
+    echo "music: Dwell's checks skipped (no Dwell v2.2 music in $KIT/bases/$AGENT/qbase/dwellv2p2/music)"
+elif [ -d "$KIT/bases/$AGENT/qbase/dwellv2p2" ]; then
     check $(grep -q "track 254 -> .*dwellv2p2" <<<"$d" && echo 1 || echo 0) "Dwell's start: its track 254 from Dwell's folder"
     check $(grep -q "track 3 -> .*dwellv2p2" <<<"$d" && echo 1 || echo 0) "Dwell's campaign: its track 3 its own"
 fi
