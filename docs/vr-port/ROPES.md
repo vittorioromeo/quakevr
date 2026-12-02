@@ -326,7 +326,7 @@ His copy's pelvis now hangs within half a unit of where his own game has his (`m
   start (or the arguments'), taken in the air in the hole, climbed down 3 s, the swing pumped each way, up, down, a pump,
   up (the keys a phase table, counted frames); every frame each piece's line through the world (traced both ways) and
   each point in solid. `-ExtraArgs -flatscreenmode -Script "vr_climb_stamina 0;map e4m1;wait10;vr_rope_wall_test"
-  -QuitOn "vr_rope_wall_test: [0-9]+ passed"`. Before (or `vr_rope_wrap 0`): 1129 of 1441 frames with a piece inside,
+  -QuitOn "vr_rope_wall_test: [0-9]+ passed"`. Before the fix: 1129 of 1441 frames with a piece inside,
   up to 109 units, thousands of points in solid, a let-go; after: 3 passed, 0 failed (0 frames, 0 points).
 - `vr_rope_test` (Debug > Tests > Climbable Ropes > Test the Climbable Ropes; best in vrropes:
   `map vrropes; wait60; vr_rope_test`, `-QuitOn "vr_rope_test: [0-9]+ passed"`): a rope from map keys (10 pieces) and a

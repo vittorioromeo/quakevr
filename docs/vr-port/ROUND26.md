@@ -16602,7 +16602,7 @@ below snagged on them; once a let-go).
   body's blocks follow the bent line. One edge only. Details: ROPES.md, "Climbing (VR)", "Round the world's edges".
 - Test: `vr_rope_wall_test` (flat, map e4m1; Debug > Tests > Climbable Ropes > Test a Chain Down a Hole): his chain's
   keys at his spot, taken in the hole, climbed down, swung each way, up and down; no piece inside the world on any
-  frame. With `vr_rope_wrap 0`: 1129 of 1443 frames with a piece inside, the most 109 units; with it: 3 passed, 0 failed.
+  frame. Before the fix: 1129 of 1443 frames with a piece inside, the most 109 units; with it: 3 passed, 0 failed.
 - Checklist scenario `e4m1_chain` (his permanent chain, or one hung with the toolgun).
 - Open: two edges between the top and him (a chain over a lip and then a hole) bend only round the first; the rest is the
   plain world collision. The drawn curve (Catmull-Rom) can round the bend a little inside the edge.

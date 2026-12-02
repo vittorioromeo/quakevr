@@ -7053,8 +7053,14 @@ void wallTestFrame()
     edict_t* player = firstPlayer();
     if (!player)
     {
+        if (t.frames > wallTestGiveUp)
+        {
+            wallTestEnd(t, "no living player");
+        }
         return;
     }
+    // (e4m1's monsters: an enforcer shot him dead mid-run once) Not hurt nor seen while it runs.
+    player->v.flags      = static_cast<float>(static_cast<int>(player->v.flags) | FL_GODMODE | FL_NOTARGET);
     cl.viewangles[PITCH] = t.pitch;
     cl.viewangles[YAW]   = t.yaw;
     bool climbing        = false;
