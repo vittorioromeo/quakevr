@@ -114,6 +114,7 @@ void addBloodAt(const glm::vec3& surface, float amount);
 // vr_water_blood_info: the clouds now.
 void bloodTest_f();
 void uiTest_f();   // vr_water_ui_test: the menu and HUD unwarped under water (flat, splitscreen)
+void seatTest_f(); // vr_water_seat_test <wet seats>: splitscreen, each seat's tile warped by its own view only
 void viewTest_f(); // vr_water_view_test: the underwater view on with the view in a liquid (a flat screen's too: tutfix3)
 void bloodInfo_f();
 

@@ -91,6 +91,7 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
 			VR_ProfileEnd ();
 			VR_WindowViewBegin ();
 			VR_FlatRenderView ();
+			VR_WaterSeatDrawn (s); // (uwseat: its view's underwater warp, for the post-process over its tile)
 			VR_WindowViewEnd ();
 			VR_FlatFeetSeatDrawn (s); // (flatfeet: its bodies as just posed, for vr_flat_feet_test)
 			VectorCopy (r_refdef.vieworg, sv->drawnorg);
