@@ -16588,6 +16588,53 @@ without the bracers); vrbody.blend rebuilt from the shipped files (blend_build.p
 - Debug > Views: Print Neck Bend (`vr_body_neck_report`): the neck's bend off the chest now (forward, left).
 - Review: `qvr-kit/review/neckgap/` (before/after, flat third person from behind and below).
 
+## hearing: gunfire at e1m1's bridge no longer wakes most of the map (branch agent/hearing, 2026-12-03)
+
+His words (words_1203flat item 4): "Sound propagation to alert enemies seems to work a bit too well -- in E1M1 most of
+the enemies in the map get alerted when I fight at the bridge. Should tone it down a bit while still making enemies in a
+same room or around a corner wake up to gunfire."
+
+**Measured (vr_systems_test 33, aihear_fight, new; e1m1 skill 2, on the bridge over the water at 544 2048, god):** 12
+shotgun shots 0.6 s apart, each hurting the nearest monster in sight, then 4 s; every monster idle at the start classed
+by where it is from you (in line / round a corner, near or far / behind a shut door / through solid walls) and its first
+reaction (Hostile, Alert or killed) noted. Before: **25 of 42** reacted, 21 of the 31 far or separated ones (19 of 36
+"through solid walls", up to 1226 units off: the rooms north up the stairs and the halls at y 2700-2900). The debug log
+(vr_stealth_debug 2) showed why: only a handful heard the shots; the rest were a chain of hand-ons, each monster told of
+him telling the next (the Hostile share within vr_stealth_share_view 1000, "an ally seen fighting", and Quake's own
+sight relay through sight_entity in FindTarget), five or six hands deep across the map.
+
+**Fix 1: the news passes one hand on** (`vr_stealth_share_hops`, tunable, 1; 0: no limit, as before). New field
+`stl_relay` (the hands the news came through; 0: its own senses). A monster told of him (the share, an ally seen
+fighting, Quake's sight relay) tells no one more, is no "fighting ally" to others and is not set as Quake's
+sight_entity, until it sees him itself (VR_Stealth_LoseNow with him visible). Its own senses set 0: spotted
+(VR_Stealth_Spot), hurt or killed by him, FindTarget's direct sight.
+
+**Fix 2: sound goes round corners, not through the map's sight lists** (`vr_stealth_noise_corners` 1,
+`vr_stealth_noise_rooms` 0.3; tunables). Before, any blocked line inside the PVS was heard at vr_stealth_noise_wall
+(0.6: a shotgun 990 units, a dog 1584), and Quake's PVS spans several rooms. Now (VR_Stealth_NoiseLine, `cornerWay`)
+the places in clear air about the noise (16 level rays, steps of 48-768 units to their walls, once per noise) are tried
+shortest way first (40 line tests at most) for one that sees the ear: the reach times vr_stealth_noise_wall must then
+cover the way round (noise to place to ear); no such way (two corners or more, a shut door): times
+vr_stealth_noise_rooms of the straight distance. Out of the PVS: vr_stealth_noise_solid as before. The ambushers' rule,
+gates, cries and blasts go through the same line rule.
+
+After: **10 of 42** react at the bridge, 6 of the 31 far or separated ones (the water room's 2 in line and 2 near round
+a corner, 2 farther round its corners, the 3 of the room south heard round its corner, 2 seeing a fighting ally); the
+hall walkway spot (1244 2042 -216) 6/0. The survey (vr_systems_test 31, now with a "behind a shut door" class: the line,
+or one a door's width beside it, first meets a door or other moving brush): in line near 64/64, round a corner near
+23/23, round a corner far 21/33 (64%; was 36/42, 86%), behind a shut door 16/60, through solid walls 19/297 (6%; was
+51/333, 15%), ambushers in line 11/12: `aihear_survey: 98 passed, 0 failed`. (Without the door class one grunt 498
+units off "round a corner" stayed Idle: its line clips the frame of e1m1's shut door at 1096 990.)
+
+- Test: vr_systems_test 33 (vr_aihear_test.cpp; Debug > Systems Tests "A Fight Here: Who Hears It"; scenario
+  `aihear_bridge`): `run.sh <tree> -Script "skill 2;map e1m1;wait10;setpos 544 2048 -100;wait2;vr_systems_test 33"
+  -QuitOn "aihear_fight: [0-9]+ passed"`: the room and near-corner ones must react; at most fightFarMax (35%) of the
+  far or separated ones may. Before 4/1, after 5/0.
+- Also run: aihear_allies (32) 16/0; stealth_tests.sh gun, blast, noises, alarm, gates, seethrough: 0 failed.
+- Cost: per noise 16 rays once; per monster blocked yet in the PVS at most 40 line tests (shots 5 a second at most).
+- Open: the 2 grunts that join by seeing an ally fighting (seesFight) at 1000+ units are allowed by vr_stealth_share_view
+  1000; lower that if he still finds the bridge fight too loud. The other knobs: vr_stealth_noise_rooms, the per-weapon
+  reach (vr_stealth_noise_guns 1.5).
 ## Toolgun: rope ghosts as made (branch agent/toolpreview, 2026-12-03)
 
 His ask (flat7 item 7): the toolgun preview for ropes, chains and poles should show their real length and thickness.
