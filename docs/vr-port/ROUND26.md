@@ -17223,3 +17223,19 @@ His words (unsharead's ask): "completely make the two humanoid rigs/poses separa
   is the scrag's back half (moved 2.352, wants 2 +- 0.25), the same with the AD part's save/load left out: not this
   change (beast plates untouched; not looked into). `vr_adgrip_test` (scene ad_knights_armed) 36/0; `vr_armour_test`
   23/0; posepromote_test.sh 146/0; qvr_checks pose_golden / pose_table green.
+
+## adikrelax (WIP, branch agent/adikrelax, 2026-12-03): AD knights' arm limits relaxed; not ship-ready
+
+His words: "relax them a little bit for both AD humanoids without going overboards" (shoulder/elbow; weapons close to the
+chest). Done so far: make_rig2.py's DGUARD/DCROSSBOW tables and the two rig files' limit fields (the rest of the files
+untouched: a full rebuild needs AD's mesh dump and puts back hand-set elbows): forearms' range 0..125 -> 0..140 (the
+enforcer's right elbow's; every other armed humanoid's is 125), upper arms' swing y (in across the body) -15 -> -30, swing
+x (forward) 46 -> 60. AD's limits were already the knight's, the loosest of the armed humanoids but the enforcer's elbow.
+- **What applies in game**: armsOnRig lays agarms' solve on the authored rig unclamped except the forearm's hinge
+  (aimAngles clamps it): the elbow range is the one limit his poses feel in game; the shoulder's rig limits act in the
+  Rig Studio's own posing (agarms' shoulder cone is global, vr_agarms_shoulder_cone).
+- **His poses move**: scene ad_knights_armed (frozen Carry; the knight among them), `vr_rig2_arms`: hand off its solve
+  0.84 mean / 5.54 most -> 0.28 / 2.62 units; elbow held 4.2 / 28.0 -> 1.3 / 13.0 deg. So poses pinned at 125 move up
+  to ~3 units (towards where his keys put the hands). Left: list which keys (per kind, class, pose) are pinned and by
+  how much, decide (keep 125 for them, or accept), the Rig Studio reach measure (pistol and 2H closest to the chest),
+  a reachability test and the before/after screenshots.
