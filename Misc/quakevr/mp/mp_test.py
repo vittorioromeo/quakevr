@@ -200,7 +200,8 @@ Tests:
              in the suite's real runs; --load-duty the share of time each spins).
 
 The base folder is a Quake folder with id1 (and hipnotic, rogue, quakevr: -game as the kit's runs). Its
-id1/autoexec.cfg runs in every game: --reset-autoexec empties it first (the kit's test bases: a run's script).
+id1/autoexec.cfg runs in none of the games (-noautoexec; mp_dedicated's server only), and --reset-autoexec empties
+it first (the kit's test bases: a run's script).
 The last line is the verdict, "mp_<test>: N passed, M failed".
 """
 
@@ -1257,6 +1258,7 @@ def dedicated(s):
         f.write("// mp_test.py dedicated (B18)\nhostname \"qvr servercfg test\"\nvr_sv_status 97\n"
                 "echo mp_servercfg: read\n")
     srv = s.server(dedicated=True, extra=["-basedir", user, "+vr_sv_status", str(STATUS_EVERY_S)])
+    srv.autoexec = True  # (netsafefix: the one harness game that reads autoexec.cfg: the order checked below)
     srv.start()
     srv.wait(r"mp_servercfg: read", 60, what="the server's server.cfg read")
     execs = [l.strip() for l in srv.lines if l.startswith("execing ")]
