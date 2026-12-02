@@ -12,7 +12,7 @@ once and both print the same code (`vr_agrunt_pose_dump`, `vr_agrunt_grip_dump`)
 
 ## The VR panel's pages
 
-The bottom row on every page: **Page** (Pose, Grips, Keys, View in turn; `vr_posestudio_page <name>`), **Print** (the
+The bottom row on every page: **Page** (Pose, Grips, Keys, View, Snapshots in turn; `vr_posestudio_page <name>`), **Print** (the
 pose keys and grips as code, the console), **Redo**. Undo (B/Y, the Pose page) and Redo cover every edit below,
 Cancel puts all of it back. A run of presses on one value is one undo step.
 
@@ -26,6 +26,8 @@ Cancel puts all of it back. A run of presses on one value is one undo step.
   Bend: X standing, Y kneeling), X / Y / Z `[-] value [+]`, `[-] IK Stretch [+]` (the stretch used now in the hint),
   Off Hand (Auto, On Gun, Free), Reset Part (the shipped value), Key >, < Pose, Make / Remove Override, Pose >. The key
   is the subject's own: its kind, class, the pose shown and (a strike) the key shown.
+- **Snapshots** (the Snapshots window): Save New (named by its time), < Newer / Older >, six rows of the name,
+  Restore (one undo step), Forget; the same file as the Rig Studio's (`quakevr/rigstudio_snapshots.txt`).
 - **View** (the Tools window's Layers): Arms on Weapons, Legs (kneel), Upper Body Held, Smoothing, Hit Reactions (each
   put back as it was when you leave), Frozen.
 
@@ -46,7 +48,7 @@ fields; the first string literal of its label, up to `##`) and this table. It fa
 Status: **VR** it has a VR counterpart; **n/a** it has no meaning in VR (the desk camera, ImGui itself); **gap** not in
 VR yet. A label several widgets share has one row (Where lists them; the text says which part is a gap).
 
-Gap ceiling: 138
+Gap ceiling: 135
 
 ## The table
 
@@ -113,7 +115,7 @@ Gap ceiling: 138
 | Fists | menu bar | gap | the subject's weapons, bayonet and armour (in VR: walk to another humanoid; Debug > Pose Line-up) |
 | Fly Speed | Preferences | n/a | the desk camera: in VR your head and feet are the camera |
 | Follow the Subject | Pose Studio Data | VR | `walk up to an armed grunt` always: the pages edit the subject's own kind, class and pose |
-| Forget | Snapshots | gap | the posing helpers' windows (rigqol) |
+| Forget | Snapshots | VR | `Forget` the Snapshots page |
 | FPS | Sequence | gap | sequence authoring (bones keyed over time) |
 | Frame Selection | menu bar | n/a | the desk camera: in VR your head and feet are the camera |
 | Frame the Picked Part | View menu | n/a | the desk camera: in VR your head and feet are the camera |
@@ -156,7 +158,7 @@ Gap ceiling: 138
 | Mirror | Tools | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Mirror (left/right) | Tools | gap | weight painting |
 | Mirror Pose | menu bar | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
-| Name | Snapshots; Sequence | gap | a sequence's or a snapshot's name |
+| Name | Snapshots; Sequence | gap | a sequence's name (a gap with Sequence); a snapshot's: VR names it by its time (no typing in VR) |
 | Names | Tools | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Neutral dir | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
 | New Sequence | Sequence | gap | sequence authoring (bones keyed over time) |
@@ -205,12 +207,12 @@ Gap ceiling: 138
 | Reset to Computed | Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Respawn | menu bar | gap | the subject's weapons, bayonet and armour (in VR: walk to another humanoid; Debug > Pose Line-up) |
 | Rest Pose | Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
-| Restore | Snapshots | gap | the posing helpers' windows (rigqol) |
+| Restore | Snapshots | VR | `Restore` the Snapshots page (one undo step) |
 | Revert to Files | menu bar | n/a | the rig files (bones, sequences) are not edited in VR; Cancel puts the pose data back |
 | Right | menu bar | n/a | the desk camera: in VR your head and feet are the camera |
 | Right Hand | menu bar | gap | the subject's weapons, bayonet and armour (in VR: walk to another humanoid; Debug > Pose Line-up) |
 | S* | Tools | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
-| Save | Snapshots; menu bar | VR | `Done` the edits are kept at once (vr_agrunt_grips, _poses, _ik_stretch, archived); Done. (Snapshots > Save: a gap, see Snapshots) |
+| Save | Snapshots; menu bar | VR | `Done` the edits are kept at once (vr_agrunt_grips, _poses, _ik_stretch, archived); Done. Snapshots > Save: the Snapshots page's Save New |
 | Save * | Range of Motion | VR | `Done` the edits are kept at once; Done |
 | Save Pose | Tools | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Scan All | Problems | gap | the posing helpers' windows (rigqol) |
@@ -227,7 +229,7 @@ Gap ceiling: 138
 | Shrink | Tools | gap | weight painting |
 | Smoothing (r_lerpmodels 3) | Tools | VR | `Smoothing` the View page |
 | Snap (Ctrl) | Tools | VR | `placeSteps` the Grips and Keys pages step exact amounts (0.05, 0.25, 1, 5 units; 0.25, 1, 5, 15 degrees) |
-| Snapshots | Snapshots; View menu | gap | the posing helpers' windows (rigqol) |
+| Snapshots | Snapshots; View menu | VR | `Save New` the Snapshots page (the same file: quakevr/rigstudio_snapshots.txt) |
 | Source | Ghost | gap | the posing helpers' windows (rigqol) |
 | Spacing | Pose Studio Data (a strike: keys, timeline, ghosts) | gap | a strike's key times and in-between keys, its onion skin and IK ghosts |
 | Speed | Pose Studio Data (a strike: keys, timeline, ghosts); Timeline | VR | `Speed: ` the Live tape's Speed |

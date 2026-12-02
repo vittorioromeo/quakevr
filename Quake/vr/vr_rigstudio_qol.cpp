@@ -2390,6 +2390,12 @@ void qol_f()
 namespace qvr::rigstudio::detail
 {
 
+// The VR Pose Studio's Snapshots page wrote the file: read it again when the window shows it.
+void snapshotsChanged()
+{
+    q.setsRead = false;
+}
+
 bool weaponsForClass(int kind, int klass, int& code, int& code2)
 {
     return weaponsFor(kind, klass, code, code2);

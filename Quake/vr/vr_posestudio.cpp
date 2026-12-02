@@ -48,6 +48,7 @@
 #include "vr_weapons.hpp"
 
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_testkit.hpp"
@@ -66,6 +67,11 @@
 
 #include <stdio.h>
 #include <time.h>
+
+namespace qvr::rigstudio::detail
+{
+void snapshotsChanged(); // (vr_rigstudio_qol.cpp: its Snapshots window reads the file again)
+}
 
 namespace qvr::posestudio
 {
@@ -163,7 +169,15 @@ enum ButtonId : int
     // View (the Tools window's Layers: the game's procedural layers on the drawn model; put back on leaving)
     BtnLayer, // 5: Arms on Weapons, Legs, Upper Body Held, Smoothing, Hit Reactions
     BtnViewFrozen = BtnLayer + 5,
-    BtnCount
+    // Snapshots (the Rig Studio's Snapshots window: every pose key, grip and IK stretch under a name, its file
+    // quakevr/rigstudio_snapshots.txt): Save New, < Newer, Older >; six rows of [name] [Restore] [Forget], the newest first
+    BtnSnapSave,
+    BtnSnapNewer,
+    BtnSnapOlder,
+    BtnSnapName,
+    BtnSnapRestore = BtnSnapName + 6,
+    BtnSnapForget  = BtnSnapRestore + 6,
+    BtnCount       = BtnSnapForget + 6
 };
 
 // The panel's pages (the legacy buttons above BtnPage are the Pose page's; the handle bar and the bottom row every page's)
@@ -173,9 +187,10 @@ enum PageId : int
     PageGrips,
     PageKeys,
     PageView,
+    PageSnaps,
     PageCount
 };
-constexpr const char* pageNames[PageCount] = {"Pose", "Grips", "Keys", "View"};
+constexpr const char* pageNames[PageCount] = {"Pose", "Grips", "Keys", "View", "Snapshots"};
 constexpr int         LAYER_COUNT          = 5;
 
 // Each button's place on the panel: column (-1, 0, 1), row (0 the top: the handle bar)
@@ -250,19 +265,27 @@ constexpr int PANEL_ROWS = 9; // (row 8: Page, Print, Redo)
     {
         return Place{(b - BtnLayer) % 3 - 1, 1 + (b - BtnLayer) / 3};
     }
+    if (b >= BtnSnapSave && b <= BtnSnapOlder)
+    {
+        return Place{b - BtnSnapSave - 1, 1};
+    }
+    if (b >= BtnSnapName && b < BtnCount)
+    {
+        return Place{(b - BtnSnapName) / 6 - 1, 2 + (b - BtnSnapName) % 6};
+    }
     return Place{0, 0};
 }
 
 // The page a button is on (-1: every page)
 [[nodiscard]] int pageOf(int b)
 {
-    return b >= BtnFold && b <= BtnRecentre         ? -1
-           : b <= BtnPickupOverride                 ? PagePose
-           : b >= BtnPage && b <= BtnRedo           ? -1
-           : b >= BtnGripHand && b < BtnKeyPartPrev ? PageGrips
-           : b >= BtnKeyPartPrev && b <= BtnKeyPoseNext
-               ? PageKeys
-               : PageView;
+    return b >= BtnFold && b <= BtnRecentre             ? -1
+           : b <= BtnPickupOverride                     ? PagePose
+           : b >= BtnPage && b <= BtnRedo               ? -1
+           : b >= BtnGripHand && b < BtnKeyPartPrev     ? PageGrips
+           : b >= BtnKeyPartPrev && b <= BtnKeyPoseNext ? PageKeys
+           : b >= BtnLayer && b <= BtnViewFrozen        ? PageView
+                                                        : PageSnaps;
 }
 
 // The steps a value's [-] [+] take (a value's press: the next): places (units), turns (degrees)
@@ -2114,6 +2137,8 @@ void printAll()
     posestudioSay("the pose keys and grips printed as code (the console)");
 }
 
+void readSnaps();
+
 void setPage(int p)
 {
     ses.page     = ((p % PageCount) + PageCount) % PageCount;
@@ -2122,12 +2147,162 @@ void setPage(int p)
         {"Pose: grip a box and move it; step the poses and keys",
          "Grips: the hand's grip offset on its weapon ([-] [+]; touch a value: its step)",
          "Keys: the pose key's numbers, part by part ([-] [+]; touch a value: its step)",
-         "View: the game's layers on the drawn model (put back when you leave)"};
+         "View: the game's layers on the drawn model (put back when you leave)",
+         "Snapshots: every pose key, grip and IK stretch saved, put back at once (the Rig Studio's too)"};
+    if (ses.page == PageSnaps)
+    {
+        readSnaps();
+    }
     posestudioSay(hints[ses.page]);
+}
+
+// The Snapshots page: the Rig Studio's named snapshots (quakevr/rigstudio_snapshots.txt, a line each: name, poses,
+// grips, stretch, tab-separated), read on each change; a VR save is named by its time.
+struct NamedSnap
+{
+    za::String name, poses, grips, stretch;
+};
+struct SnapList
+{
+    za::Vector<NamedSnap> list;
+    int                   first{0}; // the page's first row (0: the newest)
+};
+SnapList snapList; // seat-shared: the file's lines
+
+[[nodiscard]] const char* snapsPath()
+{
+    return va("%s/rigstudio_snapshots.txt", com_gamedir);
+}
+
+void readSnaps()
+{
+    snapList.first = 0;
+    snapList.list.clear();
+    za::String text;
+    if (!files::readText(snapsPath(), text))
+    {
+        return;
+    }
+    files::forLines(za::StringView{text.cStr()},
+                    [](za::StringView line)
+    {
+        NamedSnap s;
+        int       field = 0;
+        files::forPieces(line,
+                         '\t',
+                         [&](za::StringView piece)
+        {
+            (field == 0 ? s.name : field == 1 ? s.poses : field == 2 ? s.grips : s.stretch) = za::String{piece};
+            field++;
+        });
+        if (field >= 1 && !s.name.empty())
+        {
+            snapList.list.pushBack(s);
+        }
+    });
+}
+
+void writeSnaps()
+{
+    za::String text;
+    for (const NamedSnap& s : snapList.list)
+    {
+        text += s.name + "\t" + s.poses + "\t" + s.grips + "\t" + s.stretch + "\n";
+    }
+    if (!files::writeText(snapsPath(), za::StringView{text.cStr()}))
+    {
+        posestudioSay("snapshots: could not write the file");
+    }
+    rigstudio::detail::snapshotsChanged(); // (the Rig Studio reads them again)
+}
+
+// Row `r`'s snapshot (the newest first), else -1.
+[[nodiscard]] int snapAt(int r)
+{
+    const int i = static_cast<int>(snapList.list.size()) - 1 - (snapList.first + r);
+    return i >= 0 ? i : -1;
+}
+
+void saveSnap()
+{
+    readSnaps();
+    const za::String stamp = files::timestamp(time(nullptr), "VR %m-%d %H:%M:%S");
+    za::String       name  = stamp;
+    for (int n = 2;; n++)
+    {
+        bool taken = false;
+        for (const NamedSnap& s : snapList.list)
+        {
+            taken = taken || s.name == name;
+        }
+        if (!taken)
+        {
+            break;
+        }
+        name = va("%s (%d)", stamp.cStr(), n);
+    }
+    snapList.list.pushBack(NamedSnap{name,
+                                     za::String{vr_agrunt_poses.string},
+                                     za::String{vr_agrunt_grips.string},
+                                     za::String{vr_agrunt_ik_stretch.string}});
+    snapList.first = 0;
+    writeSnaps();
+    posestudioSay(va("snapshot \"%s\" saved", name.cStr()));
+}
+
+void restoreSnap(int r)
+{
+    const int i = snapAt(r);
+    if (i < 0)
+    {
+        return;
+    }
+    const NamedSnap s = snapList.list[static_cast<za::SizeT>(i)];
+    pushUndo();
+    Cvar_SetQuick(&vr_agrunt_poses, s.poses.cStr());
+    Cvar_SetQuick(&vr_agrunt_grips, s.grips.cStr());
+    Cvar_SetQuick(&vr_agrunt_ik_stretch, s.stretch.cStr());
+    dropUnchangedUndo();
+    posestudioSay(va("snapshot \"%s\" restored (Undo: back)", s.name.cStr()));
+}
+
+void forgetSnap(int r)
+{
+    const int i = snapAt(r);
+    if (i < 0)
+    {
+        return;
+    }
+    const za::String name = snapList.list[static_cast<za::SizeT>(i)].name;
+    snapList.list.erase(snapList.list.begin() + static_cast<za::PtrDiffT>(i));
+    writeSnaps();
+    posestudioSay(va("snapshot \"%s\" forgotten", name.cStr()));
 }
 
 void pressPage(int b)
 {
+    if (b >= BtnSnapName && b < BtnSnapRestore)
+    {
+        const int i = snapAt(b - BtnSnapName);
+        posestudioSay(i >= 0 ? va("%s: Restore puts it back", snapList.list[static_cast<za::SizeT>(i)].name.cStr()) : "");
+    }
+    else if (b >= BtnSnapRestore && b < BtnSnapForget)
+    {
+        restoreSnap(b - BtnSnapRestore);
+    }
+    else if (b >= BtnSnapForget && b < BtnCount)
+    {
+        forgetSnap(b - BtnSnapForget);
+    }
+    else if (b == BtnSnapSave)
+    {
+        saveSnap();
+    }
+    else if (b == BtnSnapNewer || b == BtnSnapOlder)
+    {
+        const int most = za::max(0, static_cast<int>(snapList.list.size()) - 6);
+        snapList.first = za::clamp(snapList.first + (b == BtnSnapOlder ? 6 : -6), 0, most);
+    }
     if (b >= BtnGripMinus && b < BtnGripValue)
     {
         stepGrip(b - BtnGripMinus, -1.f, b);
@@ -2234,6 +2409,15 @@ void pressPage(int b)
 
 [[nodiscard]] const char* pageLabel(int b)
 {
+    if (b >= BtnSnapName && b < BtnSnapRestore)
+    {
+        const int i = snapAt(b - BtnSnapName);
+        return i >= 0 ? snapList.list[static_cast<za::SizeT>(i)].name.cStr() : "-";
+    }
+    if (b >= BtnSnapRestore && b < BtnCount)
+    {
+        return b < BtnSnapForget ? "Restore" : "Forget";
+    }
     if (b >= BtnGripMinus && b < BtnGripValue)
     {
         return va("- %g", static_cast<double>(gripStepOf(b - BtnGripMinus)));
@@ -2282,6 +2466,12 @@ void pressPage(int b)
     {
         case BtnPage:
             return va("Page: %s", pageNames[ses.page]);
+        case BtnSnapSave:
+            return "Save New";
+        case BtnSnapNewer:
+            return "< Newer";
+        case BtnSnapOlder:
+            return "Older >";
         case BtnPrint:
             return "Print";
         case BtnRedo:
@@ -2341,6 +2531,14 @@ void pressPage(int b)
 
 [[nodiscard]] bool pageLive(int b)
 {
+    if (b >= BtnSnapName && b < BtnCount)
+    {
+        return snapAt((b - BtnSnapName) % 6) >= 0;
+    }
+    if (b >= BtnSnapSave && b <= BtnSnapOlder)
+    {
+        return b == BtnSnapSave || (b == BtnSnapNewer ? snapList.first > 0 : snapAt(6) >= 0);
+    }
     switch (b)
     {
         case BtnPage:
@@ -2858,6 +3056,11 @@ void drawPanel()
         text += "\n[-] [+]: step a value; touch the value: its step";
         text += "\nundo: B/Y (Redo below); Print: as code";
     }
+    else if (ses.page == PageSnaps)
+    {
+        text += "\nsnapshots: the newest first (the Rig Studio's too)";
+        text += "\nSave New: every key, grip and stretch now";
+    }
     else if (ses.page == PageView)
     {
         text += "\nthe game's layers on the drawn model";
@@ -3324,6 +3527,21 @@ void testPages_f()
     press(BtnPage);
     press(BtnLayer + 0);
     check(ses.page == PageView && (vr_agrunt_ik.value != 0.f) != (ikWas != 0.f), "View: Arms on Weapons toggled");
+    // Snapshots: saved, a grip moved, restored, forgotten (the Rig Studio's file)
+    press(BtnPage);
+    const za::SizeT before = snapList.list.size();
+    press(BtnSnapSave);
+    check(ses.page == PageSnaps && snapList.list.size() == before + 1 && snapAt(0) == static_cast<int>(before),
+          "Snapshots: Save New, the newest first");
+    const aggrip::Offset sv    = aggrip::global(n.kind, aggrip::Main);
+    aggrip::Offset       moved = sv;
+    moved.pos.x += 3.f;
+    aggrip::set(n.kind, aggrip::allWeapons, aggrip::Main, moved);
+    press(BtnSnapRestore + 0);
+    check(same(aggrip::global(n.kind, aggrip::Main), sv), "Snapshots: Restore, the grips as saved");
+    press(BtnSnapForget + 0);
+    readSnaps();
+    check(snapList.list.size() == before, "Snapshots: Forget, the file as before");
     press(BtnPage);
     check(ses.page == PagePose, "Page: round to the Pose page");
     press(BtnPrint);
