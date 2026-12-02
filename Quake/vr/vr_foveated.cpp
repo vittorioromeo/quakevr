@@ -275,15 +275,15 @@ struct LayeredRates
 LayeredRates layered;
 using CopyImageFn = void(
     APIENTRY*)(GLuint, GLenum, GLint, GLint, GLint, GLint, GLuint, GLenum, GLint, GLint, GLint, GLint, GLsizei, GLsizei, GLsizei);
-CopyImageFn copyImage = nullptr;
-bool        active    = false; // between beginScene and endScene
-bool        enabled   = false; // GL_SHADING_RATE_IMAGE_NV
+CopyImageFn copyImage       = nullptr;
+bool        active          = false; // between beginScene and endScene
+bool        foveatedEnabled = false; // GL_SHADING_RATE_IMAGE_NV
 
 void setEnabled(bool on)
 {
-    if (on != enabled)
+    if (on != foveatedEnabled)
     {
-        enabled = on;
+        foveatedEnabled = on;
         if (on)
         {
             glEnable(GL_SHADING_RATE_IMAGE_NV);
@@ -318,7 +318,7 @@ layout(location = 3) uniform int HasRates;
 layout(location = 4) uniform vec4 Quest;     // the Quest's density zones: the focal point (the drawn part's -1..1), gain (0: none), area
 layout(location = 5) uniform vec2 SceneSize; // the drawn part's pixels
 layout(location = 0) out vec4 Out;
-void main()
+void foveatedMain()
 {
     vec4 c = vec4(0.0);
     if(HasRates != 0)

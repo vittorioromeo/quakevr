@@ -580,7 +580,7 @@ void cost(int n)
     measure("the map (until 2026-11-19)", [] { return configChangedCountByMap(); });
 }
 
-void test_f()
+void configDiagTest_f()
 {
     const char* step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     const char* arg  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
@@ -654,7 +654,7 @@ void test_f()
 
 void registerConfigDiag()
 {
-    Cmd_AddCommand("vr_config_test", test_f);
+    Cmd_AddCommand("vr_config_test", configDiagTest_f);
 }
 
 } // namespace qvr

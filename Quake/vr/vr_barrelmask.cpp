@@ -170,7 +170,7 @@ constexpr char sextets[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
 }
 
 // Mask text -> bits (false: none, or for another model: its triangle count differs).
-[[nodiscard]] bool parse(const char* text, int numtris, Bits& bits)
+[[nodiscard]] bool barrelmaskParse(const char* text, int numtris, Bits& bits)
 {
     const char* colon = text ? ZA_STRCHR(text, ':') : nullptr;
     if (!colon || numtris <= 0 || Q_atoi(text) != numtris)
@@ -232,7 +232,7 @@ void setBit(Bits& bits, int t, bool on)
 {
     const Geometry* g   = geometryOf(gun);
     const cvar_t*   var = maskVar(slot);
-    return g && var && parse(var->string, static_cast<int>(g->tris.size()), bits);
+    return g && var && barrelmaskParse(var->string, static_cast<int>(g->tris.size()), bits);
 }
 
 // Each of `part`'s triangles' counterpart on `gun` (the gun's triangle whose middle is nearest its middle, within a unit).
@@ -328,7 +328,7 @@ Session ses;
     return ses.hand == HAND_MAIN ? HAND_OFF : HAND_MAIN;
 }
 
-void say(const za::String& text)
+void barrelmaskSay(const za::String& text)
 {
     toolpanel::say(ses.feedback, ses.feedbackUntil, "Paint Barrel Mask", text, 3.0);
 }
@@ -448,13 +448,13 @@ void undo()
 {
     if (ses.undo.empty())
     {
-        say("nothing to undo");
+        barrelmaskSay("nothing to undo");
         return;
     }
     ses.bits = ses.undo.back();
     ses.undo.popBack();
     store();
-    say("undone");
+    barrelmaskSay("undone");
 }
 
 void clearMask()
@@ -465,7 +465,7 @@ void clearMask()
         w = 0u;
     }
     store();
-    say("cleared: paint the barrel");
+    barrelmaskSay("cleared: paint the barrel");
 }
 
 // The shipped mask (weapons.txt's: the key's default).
@@ -474,10 +474,10 @@ void premarked()
     pushUndo();
     const cvar_t* var = maskVar(ses.slot);
     Bits          shipped;
-    if (var && parse(var->default_string, ses.numtris, shipped))
+    if (var && barrelmaskParse(var->default_string, ses.numtris, shipped))
     {
         ses.bits = shipped;
-        say("the pre-marked barrel");
+        barrelmaskSay("the pre-marked barrel");
     }
     else
     {
@@ -485,7 +485,7 @@ void premarked()
         {
             w = 0u;
         }
-        say("no pre-marked barrel for this gun: cleared");
+        barrelmaskSay("no pre-marked barrel for this gun: cleared");
     }
     store();
 }
@@ -700,7 +700,7 @@ void brush_f()
 // vr_barrelmask_report <slot (1..)> [x0 y0 z0 x1 y1 z1 [part <model>]]: the slot's mask on its gun model (its marked
 // triangles, their box in the model's units) and of those whose middle is in the box given, how many are marked; and
 // likewise of a part drawn in the gun's place, its triangles marked through the gun's.
-void report_f()
+void barrelmaskReport_f()
 {
     const int     slot = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) - 1 : weapons::heldSlot(HAND_MAIN);
     const cvar_t* id   = slot >= 0 ? weapons::cvar(slot, Key::ID) : nullptr;
@@ -790,7 +790,7 @@ void init()
     Cmd_AddCommand("vr_barrelpaint_cancel", cancel_f);
     Cmd_AddCommand("vr_barrelpaint_press", press_f);
     Cmd_AddCommand("vr_barrelpaint_brush", brush_f);
-    Cmd_AddCommand("vr_barrelmask_report", report_f);
+    Cmd_AddCommand("vr_barrelmask_report", barrelmaskReport_f);
 }
 
 float gpuMask(const qmodel_t* drawn, const qmodel_t* gun, int slot)
@@ -936,7 +936,7 @@ bool start(int hand, int returnPage)
     }
     placePanel(hands::current());
     const cvar_t* id = weapons::cvar(slot, Key::ID);
-    say(va("started on %s (slot %d): %d triangles marked", id ? id->string : "?", slot + 1, countBits(ses.bits)));
+    barrelmaskSay(va("started on %s (slot %d): %d triangles marked", id ? id->string : "?", slot + 1, countBits(ses.bits)));
     Con_Printf("Paint Barrel Mask: started on slot %d, %d of %d triangles marked\n", slot + 1, countBits(ses.bits), ses.numtris);
     menuui::uiSound(menuui::UiSound::Adjust);
     return true;

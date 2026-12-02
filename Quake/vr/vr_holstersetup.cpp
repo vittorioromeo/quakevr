@@ -274,7 +274,7 @@ void pushUndo()
     toolpanel::pushUndo(ses.undo, UNDO_MAX, take());
 }
 
-void say(const za::String& text)
+void holstersetupSay(const za::String& text)
 {
     toolpanel::say(ses.feedback, ses.feedbackUntil, "Holster Setup", text, 2.5);
 }
@@ -771,7 +771,7 @@ void resetZone(int zone)
 {
     if (zone < 0)
     {
-        say("hold or point at a holster first");
+        holstersetupSay("hold or point at a holster first");
         return;
     }
     pushUndo();
@@ -779,13 +779,13 @@ void resetZone(int zone)
     if (zone == ZoneTorch)
     {
         resetTorch();
-        say("Flashlight: back to its shipped place, turn and grab zone");
+        holstersetupSay("Flashlight: back to its shipped place, turn and grab zone");
     }
     else if (!isHolster(zone))
     {
         toDefaults(pouchParams(zone, seated));
         setIfChanged(&zones::sizeCvar(zone), 1.f);
-        say(za::String{label(zone)} + ": back to its shipped place");
+        holstersetupSay(za::String{label(zone)} + ": back to its shipped place");
     }
     else if (symmetry())
     {
@@ -795,13 +795,13 @@ void resetZone(int zone)
             toDefaults(trimParams(z));
             setIfChanged(&zones::sizeCvar(z), 1.f);
         }
-        say(za::String{label(zone)} + " and its pair: back to their shipped place");
+        holstersetupSay(za::String{label(zone)} + " and its pair: back to their shipped place");
     }
     else
     {
         toDefaults(trimParams(zone));
         setIfChanged(&zones::sizeCvar(zone), 1.f);
-        say(za::String{label(zone)} + ": back with its pair (mirrored)");
+        holstersetupSay(za::String{label(zone)} + ": back with its pair (mirrored)");
     }
 }
 
@@ -819,8 +819,8 @@ void resetAll()
         setIfChanged(&zones::sizeCvar(z), 1.f);
     }
     resetTorch();
-    say(seated ? "every holster and pouch back to its shipped place (seated)"
-               : "every holster and pouch back to its shipped place");
+    holstersetupSay(seated ? "every holster and pouch back to its shipped place (seated)"
+                           : "every holster and pouch back to its shipped place");
 }
 
 void undo()
@@ -831,12 +831,12 @@ void undo()
     }
     if (ses.undo.empty())
     {
-        say("nothing to undo");
+        holstersetupSay("nothing to undo");
         return;
     }
     restore(ses.undo.back());
     ses.undo.popBack();
-    say("undone");
+    holstersetupSay("undone");
 }
 
 void press(int b)
@@ -845,7 +845,8 @@ void press(int b)
     {
         case BtnSymmetry:
             Cvar_SetValueQuick(&vr_holstersetup_symmetry, symmetry() ? 0.f : 1.f);
-            say(symmetry() ? "Symmetry on: a holster moves its pair mirrored" : "Symmetry off: each holster on its own");
+            holstersetupSay(
+                symmetry() ? "Symmetry on: a holster moves its pair mirrored" : "Symmetry off: each holster on its own");
             break;
         case BtnUndo:
             undo();
@@ -1142,7 +1143,7 @@ void reset_f()
 
 // vr_holstersetup_report: whether it runs, what is held, and each zone's reach point (units from the eyes in the body's
 // frame: forward, right, up) and size.
-void report_f()
+void holstersetupReport_f()
 {
     const hands::State& s = hands::current();
     Con_Printf("setup active %d paused %d symmetry %d seated %d held %s hands %d undo %d\n",
@@ -1203,7 +1204,7 @@ void init()
     Cmd_AddCommand("vr_holstersetup_cancel", cancel_f);
     Cmd_AddCommand("vr_holstersetup_undo", undo_f);
     Cmd_AddCommand("vr_holstersetup_reset", reset_f);
-    Cmd_AddCommand("vr_holstersetup_report", report_f);
+    Cmd_AddCommand("vr_holstersetup_report", holstersetupReport_f);
     Cmd_AddCommand("vr_holstersetup_press", press_f);
 }
 
@@ -1269,7 +1270,7 @@ bool start(int returnPage)
     }
     ZA_MEMSET(ses.eaten, 0, sizeof(ses.eaten));
     placePanel(hands::current());
-    say(seated::active() ? "started (seated: the seated layout is edited)" : "started");
+    holstersetupSay(seated::active() ? "started (seated: the seated layout is edited)" : "started");
     qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
     return true;
 }

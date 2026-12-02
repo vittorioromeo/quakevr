@@ -486,7 +486,7 @@ struct DebrisScratch
         return qvr::mem::list(verts);
     }
 };
-mem::Scratch<DebrisScratch> scratch{"debris"};
+mem::Scratch<DebrisScratch> debrisScratch{"debris"};
 
 // A texture's average colour (OKLab), from its pixels (the BSP's own: QRP's replacements keep their hue).
 [[nodiscard]] glm::vec3 textureLab(const texture_t* t)
@@ -1574,7 +1574,7 @@ namespace
 void restOn(edict_t* e, const glm::vec3& floor, const glm::vec3& n, const ModelInfo& m, const glm::vec3& scale)
 {
     const glm::mat3        drawn = held::axesFromAngles(e->v.angles, false);
-    za::Vector<glm::vec3>& verts = scratch.verts;
+    za::Vector<glm::vec3>& verts = debrisScratch.verts;
     glm::vec3              lo{1e9f}, hi{-1e9f};
     float                  lowest = 0.f;
     if (held::drawnVertices(e, verts) && !verts.empty())

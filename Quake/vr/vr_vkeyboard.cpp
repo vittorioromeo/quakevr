@@ -161,7 +161,7 @@ constexpr int elemGrip    = 1001;
 constexpr int elemMin     = 1002;
 constexpr int elemHistory = 2000;
 
-enum Kind
+enum VkeyboardKind
 {
     KindSearch,
     KindConsole,
@@ -1755,7 +1755,7 @@ void minimizeStep()
     }
 }
 
-void test_f()
+void vkeyboardTest_f()
 {
     test         = Test{};
     test.running = true;
@@ -1856,7 +1856,7 @@ void open_f()
 void registerCommands()
 {
     Cmd_AddCommand("vr_keyboard_open", open_f);
-    Cmd_AddCommand("vr_keyboard_test", test_f);
+    Cmd_AddCommand("vr_keyboard_test", vkeyboardTest_f);
     Cmd_AddCommand("vr_keyboard_reset", reset_f);
     Cmd_AddCommand("vr_keyboard_info", info_f);
 }

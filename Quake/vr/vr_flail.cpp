@@ -44,13 +44,13 @@ struct Hand
     bool           shown{false};
 };
 
-struct State
+struct FlailState
 {
     Hand                      hands[2];
     za::Vector<gfx::TubeRing> rings;
     int                       builtFrame{-1};
 };
-State state;
+FlailState flailState;
 
 } // namespace
 
@@ -94,7 +94,7 @@ void frame(const hands::State& s)
     QVR_PROFILE("flail");
     for (int h = 0; h < 2; h++)
     {
-        Hand&      hand = state.hands[h];
+        Hand&      hand = flailState.hands[h];
         glm::vec3  pos, anchor;
         glm::quat  rot;
         const bool held = sv.active && box3d::flailHead(cl.viewentity, h, pos, rot, anchor);
@@ -179,9 +179,9 @@ void frame(const hands::State& s)
 
 void drawOpaque()
 {
-    const bool build = state.builtFrame != host_framecount;
-    state.builtFrame = host_framecount;
-    for (Hand& hand : state.hands)
+    const bool build      = flailState.builtFrame != host_framecount;
+    flailState.builtFrame = host_framecount;
+    for (Hand& hand : flailState.hands)
     {
         if (!hand.shown || !hand.chain.visible())
         {
@@ -191,8 +191,8 @@ void drawOpaque()
         {
             QVR_PROFILE("flail chain build");
             const hands::State& s = hands::current();
-            const bool built      = hand.chain.build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), state.rings, hand.sides);
-            hand.batch            = built ? gfx::uploadTube(state.rings) : gfx::TubeBatch{};
+            const bool built = hand.chain.build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), flailState.rings, hand.sides);
+            hand.batch       = built ? gfx::uploadTube(flailState.rings) : gfx::TubeBatch{};
         }
         if (hand.batch.count)
         {

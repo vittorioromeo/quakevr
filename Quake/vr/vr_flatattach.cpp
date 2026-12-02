@@ -253,7 +253,7 @@ constexpr float approachUnits = 3.f; // the reach's aim ahead of its place, earl
 
 // The trip's places measured from the drawn hands and gun as J is pressed: the mount and its blade's way in the gun
 // hand's frame, and what the free hand holds in its own.
-[[nodiscard]] bool measure(Trip& t)
+[[nodiscard]] bool flatattachMeasure(Trip& t)
 {
     glm::vec3 gp, mW, tW;
     glm::mat3 ga;
@@ -328,7 +328,7 @@ void cancel(const char* why)
     }
 }
 
-void report_f()
+void flatattachReport_f()
 {
     const Trip& t = as().trip;
     Con_Printf(
@@ -355,7 +355,7 @@ void report_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_flatattach_report", report_f);
+    Cmd_AddCommand("vr_flatattach_report", flatattachReport_f);
 }
 
 void press(const char* what)
@@ -371,7 +371,7 @@ void press(const char* what)
         return;
     }
     Trip       n;
-    const bool known = reachTime() > 0.f && foresee(n.action, n.gun, n.free, n.kind) && measure(n);
+    const bool known = reachTime() > 0.f && foresee(n.action, n.gun, n.free, n.kind) && flatattachMeasure(n);
     if (!known)
     {
         as().instant++;

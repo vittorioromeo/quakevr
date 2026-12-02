@@ -185,7 +185,7 @@ void startBack(int h, const char* why)
     }
 }
 
-void report_f()
+void flatfgrabReport_f()
 {
     for (int h : {HAND_OFF, HAND_MAIN})
     {
@@ -713,7 +713,7 @@ void torchNailTest_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_flat_fg_report", report_f);
+    Cmd_AddCommand("vr_flat_fg_report", flatfgrabReport_f);
     Cmd_AddCommand("vr_flat_fg_press", press_f);
     Cmd_AddCommand("vr_flat_torchnail_test", torchNailTest_f);
 }

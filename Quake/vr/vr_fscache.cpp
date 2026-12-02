@@ -52,7 +52,7 @@
 namespace
 {
 
-za::Atomic<bool> enabled{false};
+za::Atomic<bool> fscacheEnabled{false};
 za::Atomic<bool> forgetAsked{false}; // VR_FileCacheForget from another thread
 za::ThreadId     owner; // the main thread: VR_FileCacheEnable's first caller (VR_TimeStart, before any other thread)
 // By name; looked up by a view of a stack buffer (a transparent hash): no za::String made a lookup (48 K a big map's load).
@@ -412,7 +412,7 @@ void takePendingRun();
 // What other threads asked (the main thread's, before a lookup); outside a window, of the kept ones.
 void takePending()
 {
-    const bool onKept = !enabled.loadSeqCst() && kept.valid;
+    const bool onKept = !fscacheEnabled.loadSeqCst() && kept.valid;
     if (onKept)
     {
         swapKept();
@@ -436,7 +436,7 @@ void takePendingRun()
         dirs.clear();
         clearMisses();
         window++;
-        if (!enabled.loadSeqCst() || derivedOn)
+        if (!fscacheEnabled.loadSeqCst() || derivedOn)
         {
             dropKept(); // (swapped back empty)
         }
@@ -513,8 +513,8 @@ extern "C" void VR_FileCacheEnable(int on)
     {
         addRoots();
     }
-    const bool was = enabled.loadSeqCst();
-    enabled.storeSeqCst(on != 0);
+    const bool was = fscacheEnabled.loadSeqCst();
+    fscacheEnabled.storeSeqCst(on != 0);
     if (on)
     {
         dropKept(); // (the new window's are kept when it closes)
@@ -540,7 +540,7 @@ extern "C" void VR_FileCacheDerived(int on)
     }
     if (on)
     {
-        if (derivedOn || enabled.loadSeqCst())
+        if (derivedOn || fscacheEnabled.loadSeqCst())
         {
             return; // (a window open: a map's load)
         }
@@ -550,13 +550,13 @@ extern "C" void VR_FileCacheDerived(int on)
             return;
         }
         swapKept();
-        enabled.storeSeqCst(true);
+        fscacheEnabled.storeSeqCst(true);
         derivedOn = true;
     }
     else if (derivedOn)
     {
         takePending();
-        enabled.storeSeqCst(false);
+        fscacheEnabled.storeSeqCst(false);
         derivedOn = false;
         swapKept(); // (dropped meanwhile, every listing forgotten: kept.valid false, the window's emptied)
         dirs.clear();
@@ -566,7 +566,7 @@ extern "C" void VR_FileCacheDerived(int on)
 
 extern "C" unsigned long long VR_FileCacheWindow()
 {
-    if (!enabled.loadSeqCst() || za::ThisThread::getId() != owner)
+    if (!fscacheEnabled.loadSeqCst() || za::ThisThread::getId() != owner)
     {
         return 0;
     }
@@ -576,7 +576,7 @@ extern "C" unsigned long long VR_FileCacheWindow()
 
 extern "C" int VR_FileCacheEnabled()
 {
-    return enabled.loadSeqCst() ? 1 : 0;
+    return fscacheEnabled.loadSeqCst() ? 1 : 0;
 }
 
 extern "C" void VR_FileCacheForget()
@@ -590,7 +590,7 @@ extern "C" void VR_FileCacheForget()
     dirs.clear();
     clearMisses();
     window++;
-    if (!enabled.loadSeqCst() || derivedOn)
+    if (!fscacheEnabled.loadSeqCst() || derivedOn)
     {
         dropKept();
     }
@@ -610,7 +610,7 @@ extern "C" void VR_FileCacheSearchChanged()
 
 extern "C" int VR_FileCacheMissKnown(const char* name)
 {
-    if (!enabled.loadSeqCst() || za::ThisThread::getId() != owner)
+    if (!fscacheEnabled.loadSeqCst() || za::ThisThread::getId() != owner)
     {
         return 0;
     }
@@ -621,7 +621,7 @@ extern "C" int VR_FileCacheMissKnown(const char* name)
 
 extern "C" void VR_FileCacheMissNote(const char* name)
 {
-    if (!enabled.loadSeqCst() || za::ThisThread::getId() != owner)
+    if (!fscacheEnabled.loadSeqCst() || za::ThisThread::getId() != owner)
     {
         return;
     }
@@ -634,7 +634,7 @@ extern "C" void VR_FileCacheMissNote(const char* name)
 
 extern "C" void VR_FileCacheForgetFile(const char* path)
 {
-    if (!enabled.loadSeqCst() && !keptValid.loadSeqCst())
+    if (!fscacheEnabled.loadSeqCst() && !keptValid.loadSeqCst())
     {
         return; // (none listed: VR_FileCacheEnable starts afresh, after this file's change)
     }
@@ -661,7 +661,7 @@ extern "C" void VR_FileCacheForgetFile(const char* path)
         pending.paths.pushBack(ZA_MOVE(folded));
         return;
     }
-    const bool onKept = !enabled.loadSeqCst() && kept.valid; // (the kept ones', outside a window)
+    const bool onKept = !fscacheEnabled.loadSeqCst() && kept.valid; // (the kept ones', outside a window)
     if (onKept)
     {
         swapKept();
@@ -675,7 +675,7 @@ extern "C" void VR_FileCacheForgetFile(const char* path)
 
 extern "C" void VR_FileCacheForgetMoved(const char* from, const char* to)
 {
-    if (!enabled.loadSeqCst() && !keptValid.loadSeqCst())
+    if (!fscacheEnabled.loadSeqCst() && !keptValid.loadSeqCst())
     {
         return;
     }
@@ -696,7 +696,7 @@ namespace
 // VR_FileCacheHas (`stem` false) and VR_FileCacheHasStem (true).
 [[nodiscard]] int hasName(const char* path, bool stem)
 {
-    if (!enabled.loadSeqCst() || za::ThisThread::getId() != owner)
+    if (!fscacheEnabled.loadSeqCst() || za::ThisThread::getId() != owner)
     {
         return -1;
     }
@@ -760,7 +760,7 @@ void testCommand()
             Con_Printf("fscache test FAILED: %s\n", what);
         }
     };
-    const bool       wasEnabled = enabled.loadSeqCst();
+    const bool       wasEnabled = fscacheEnabled.loadSeqCst();
     const za::String root       = za::String{com_gamedir} + "/fscache_test";
     const za::String other      = root + "/other";
     qvr::files::removeAll(root.cStr());

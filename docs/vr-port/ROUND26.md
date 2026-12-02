@@ -16330,6 +16330,13 @@ Each confirmed red on a clean origin/next build (8351d5034, `ninja -t clean`) fi
   deskcam (eye_from_body 0: same); vr_rope_elbow_out 0 halves it (5.43). Needs the arm IK's elbow swivel on a held rope
   traced (vr_debug_arm 2): a follow-up.
 
+## unitygrow: file-local names renamed so the engine unity groups grow (branch agent/unitygrow, 2026-12-02)
+
+- Mechanical rename (no behaviour change) of about 370 file-local names that recurred across Quake/vr files (State, scratch, update, put, check, test_f, Kind...) to file-specific ones (State in vr_flail.cpp -> FlailState), by scripts reading engine_unity.py's own facts: first the names a header declares in a namespace the file uses (the "fragile" files), then the names that cut groups, 5 rounds. 273 files. Skipped: his list (ragfire, ragactive, raggoals, armedgrunt tests, climb, avatar), vr_main, vr_jobs, vr_gfx_gl and Ironwail's .c files (QVR markers).
+- Left alone on purpose: names that are also member names (.state, .undo), used qualified, pasted by macros or used in an .inc. Link errors showed that pointLine, shippedStretch, transition, handSlot, standIns, update, turnedTest_f and openFolder are exported definitions (reverted); grasp heldBytes, toolgun toolColor, view powerupGlow, vkeyboard Test reverted too.
+- Allowlists keyed by variable name followed the renames: seat_state_allowlist.txt (--accept then --tighten: 90 renamed), seat_local_reviewed.txt (6 verdict lines).
+- Result: engine_unity --check 591 files, 177 -> 156 groups (3.3 -> 3.8 files a group). The ~95 groups left are started by "fragile" files (a name like detail, prepare, update that two header namespaces declare): renaming doesn't reach them, a smarter rule in engine_unity.py would (next step).
+- Clean build (ccache, best of 2): cold 41.0 -> 39.4 s, warm 10.0 -> 9.8 s, TUs 627 -> 606 (small: the cost is the headers, not the TU count). Windows Release 0 warnings, linux (WSL) 0 errors (mimalloc's one old warning), smoke e1m1 OK.
 ## Rope slide: the main elbow's pop (branch agent/ropeslide, 2026-12-02)
 
 vr_rope_flat_test slide 8/1 -> 9/0 (the elbows' shake 9.68 -> under 1 every frame; the redmantle note above). Not the arm IK: the

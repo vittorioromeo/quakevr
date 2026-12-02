@@ -108,7 +108,7 @@ constexpr const char* mouseStageNames[StageCount] =
 constexpr int    timeoutFrames  = 2000;
 constexpr double timeoutSeconds = 3.0;
 
-struct Test
+struct InputlagTest
 {
     Phase  phase                  = Phase::Off;
     bool   mouse                  = false;
@@ -131,7 +131,7 @@ struct Test
     char   then[256] = {};  // the commands run when it is done (the test's own script: none waits in the buffer)
 };
 
-Test test;
+InputlagTest test;
 
 [[nodiscard]] edict_t* serverPlayer()
 {
@@ -181,7 +181,7 @@ void hookStatus_f()
     keyHookStatus();
 }
 
-void start()
+void inputlagStart()
 {
     edict_t* p = serverPlayer();
     VectorCopy(r_refdef.vieworg, test.view0);
@@ -292,7 +292,7 @@ void finish(bool timedOut)
     }
 }
 
-void measure()
+void inputlagMeasure()
 {
     edict_t* p = serverPlayer();
     if (test.mouse)
@@ -372,14 +372,14 @@ void measure()
     }
 }
 
-void test_f()
+void inputlagTest_f()
 {
     if (cls.state != ca_connected || cls.signon != SIGNONS)
     {
         Con_Printf("vr_inputlag_test: load a map first\n");
         return;
     }
-    test        = Test{};
+    test        = InputlagTest{};
     test.mouse  = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "mouse");
     test.turn   = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "turn");
     test.settle = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 30;
@@ -396,7 +396,7 @@ void test_f()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_inputlag_test", test_f);
+    Cmd_AddCommand("vr_inputlag_test", inputlagTest_f);
     Cmd_AddCommand("vr_keyhook_status", hookStatus_f);
 }
 
@@ -410,11 +410,11 @@ void frameEnd()
             // (The command ran from the console: the game's keys only once it is down, key_game.)
             if (key_dest == key_game && test.settle-- <= 0)
             {
-                start();
+                inputlagStart();
             }
             return;
         case Phase::Measure:
-            measure();
+            inputlagMeasure();
             return;
     }
 }

@@ -591,7 +591,7 @@ bool setField(Reload& r, Key* k, const char* field, const char* const* args, int
 }
 
 // `text` read into `into` (gunCount reloads; an entry for a gun replaces what it held). Problems said, the rest read.
-void parse(const char* text, Reload* into)
+void reloadsysParse(const char* text, Reload* into)
 {
     const char* data = text;
     while ((data = COM_Parse(data)) != nullptr)
@@ -957,7 +957,7 @@ bool load()
     za::String text;
     if (files::readText(defaultsPath, text))
     {
-        parse(text.cStr(), table.defaults);
+        reloadsysParse(text.cStr(), table.defaults);
     }
     table.defaultsRead = true;
     for (int i = 0; i < gunCount; i++)
@@ -967,7 +967,7 @@ bool load()
     const bool found = files::readText(path, text);
     if (found)
     {
-        parse(text.cStr(), table.reloads);
+        reloadsysParse(text.cStr(), table.reloads);
     }
     table.revision++;
     table.saved = table.revision;

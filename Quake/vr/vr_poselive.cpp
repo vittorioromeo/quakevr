@@ -92,7 +92,7 @@ struct Live
 };
 Live live;
 
-void say(const char* text)
+void poseliveSay(const char* text)
 {
     Con_Printf("Pose Studio Live: %s\n", text);
     live.feedback      = za::String{text};
@@ -305,7 +305,7 @@ void speed_f()
 }
 
 // vr_posestudio_live_report: the mode, the tape, the playhead's frame: its key weighing most, its measures.
-void report_f()
+void poseliveReport_f()
 {
     Con_Printf("poselive: on %d paused %d ent %d loop %s speed %.2f tape %d frames",
                live.on ? 1 : 0,
@@ -367,7 +367,7 @@ void init()
     Cmd_AddCommand("vr_posestudio_live_glitch", glitch_f);
     Cmd_AddCommand("vr_posestudio_live_loop_next", loop_f);
     Cmd_AddCommand("vr_posestudio_live_speed_next", speed_f);
-    Cmd_AddCommand("vr_posestudio_live_report", report_f);
+    Cmd_AddCommand("vr_posestudio_live_report", poseliveReport_f);
 }
 
 bool on()
@@ -404,7 +404,7 @@ bool start(int ent)
 {
     if (ent <= 0)
     {
-        say("walk up to an armed grunt or enforcer first");
+        poseliveSay("walk up to an armed grunt or enforcer first");
         return false;
     }
     const int restartsWas = live.restarts;
@@ -417,9 +417,9 @@ bool start(int ent)
     live.lastReal     = realtime;
     tape.next         = 0;
     tape.count        = 0;
-    say(va("on: Loop %s at %gx; Pause to stop it there, then scrub and drag",
-           loopNames[loopNow()],
-           static_cast<double>(speedNow())));
+    poseliveSay(va("on: Loop %s at %gx; Pause to stop it there, then scrub and drag",
+                   loopNames[loopNow()],
+                   static_cast<double>(speedNow())));
     return true;
 }
 
@@ -450,16 +450,16 @@ void togglePause()
         live.paused = false;
         live.head   = -1;
         live.glitch = -1;
-        say("playing");
+        poseliveSay("playing");
         return;
     }
     if (tape.count <= 0)
     {
-        say("nothing recorded yet: let it play a moment");
+        poseliveSay("nothing recorded yet: let it play a moment");
         return;
     }
     pauseAt(newest());
-    say("paused: scrub with a stick (left/right) or < 0.5 s >; grip a part to edit the key shown");
+    poseliveSay("paused: scrub with a stick (left/right) or < 0.5 s >; grip a part to edit the key shown");
 }
 
 void cycleLoop()
@@ -470,7 +470,7 @@ void cycleLoop()
     {
         togglePause();
     }
-    say(va("Loop: %s (from its start)", loopNames[loopNow()]));
+    poseliveSay(va("Loop: %s (from its start)", loopNames[loopNow()]));
 }
 
 void cycleSpeed()
@@ -481,7 +481,7 @@ void cycleSpeed()
         i = za::fabs(speeds[k] - speedNow()) < 0.01f ? k : i;
     }
     Cvar_SetValueQuick(&vr_posestudio_live_speed, speeds[(i + 1) % numSpeeds]);
-    say(va("Speed: %gx", static_cast<double>(speedNow())));
+    poseliveSay(va("Speed: %gx", static_cast<double>(speedNow())));
 }
 
 void scrub(float seconds)
@@ -532,8 +532,8 @@ void nextGlitch()
     findMoments();
     if (live.nMoments <= 0)
     {
-        say(va("no glitch on the tape (%.1f s): let it play on (Loop: All)",
-               tape.count > 0 ? tape.frames[newest()].time - tape.frames[oldest()].time : 0.0));
+        poseliveSay(va("no glitch on the tape (%.1f s): let it play on (Loop: All)",
+                       tape.count > 0 ? tape.frames[newest()].time - tape.frames[oldest()].time : 0.0));
         return;
     }
     if (!live.paused)
@@ -548,16 +548,16 @@ void nextGlitch()
     float        w      = 0.f;
     bool         mirror = false;
     const int    code   = dominant(w, mirror);
-    say(va("glitch %d of %d: %s %.2f %s (%s), %.1f s before the pause; drag %s (%.2f)",
-           live.glitch + 1,
-           live.nMoments,
-           agglitch::metricName(f.worst),
-           static_cast<double>(f.m[f.worst]),
-           agglitch::metricUnit(f.worst),
-           f.side[f.worst] == 0 ? "right" : "left",
-           tape.frames[newest()].time - f.time,
-           code >= 0 ? keyName(code) : "no key",
-           static_cast<double>(w)));
+    poseliveSay(va("glitch %d of %d: %s %.2f %s (%s), %.1f s before the pause; drag %s (%.2f)",
+                   live.glitch + 1,
+                   live.nMoments,
+                   agglitch::metricName(f.worst),
+                   static_cast<double>(f.m[f.worst]),
+                   agglitch::metricUnit(f.worst),
+                   f.side[f.worst] == 0 ? "right" : "left",
+                   tape.frames[newest()].time - f.time,
+                   code >= 0 ? keyName(code) : "no key",
+                   static_cast<double>(w)));
 }
 
 void describe(za::String& out, int& measureLine)
@@ -702,7 +702,7 @@ void frame()
     // The subject gone (dead, removed): Live off.
     if (live.ent <= 0 || live.ent >= cl.num_entities || !cl_entities[live.ent].model)
     {
-        say("its subject is gone: Live off");
+        poseliveSay("its subject is gone: Live off");
         stop();
         return;
     }

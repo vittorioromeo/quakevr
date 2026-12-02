@@ -45,7 +45,7 @@ constexpr int    ringSize        = 32;   // frames remembered with the scale the
 constexpr double settleGap       = 0.1;  // seconds between two frames' eyes that make the next ones settle (a load),
 constexpr int    settleFrames    = 30;   // ... for this many frames
 
-struct State
+struct DynresState
 {
     int                bucket = 0; // 0: the ceiling
     float              drawnScale[ringSize]{};
@@ -67,7 +67,7 @@ struct State
     bool fight       = false; // the fight floor open (vr_dynres_min_fight): the scale may go below vr_dynres_min
     int  overAtFloor = 0;     // frames over the budget at vr_dynres_min (leaky: one under takes overLeak back)
 };
-State st;
+DynresState st;
 
 constexpr int overLeak = 4; // a frame under the budget at the floor takes this many off the fight count
 
@@ -92,7 +92,7 @@ constexpr const char* loadFs = R"(#version 430
 layout(location = 0) uniform float Work;
 layout(location = 1) uniform float Zero;
 out vec4 out_color;
-void main()
+void dynresMain()
 {
     float a = gl_FragCoord.x * 0.001, b = gl_FragCoord.y * 0.001;
     for (float i = 0.0; i < Work; i += 1.0)
@@ -104,7 +104,7 @@ void main()
 }
 )";
 
-[[nodiscard]] bool enabled()
+[[nodiscard]] bool dynresEnabled()
 {
     if (vr_dynres.value < 1.f)
     {
@@ -225,12 +225,12 @@ int eyeSize(int image, int max, float scale)
 
 float allocationScale()
 {
-    return enabled() ? ceilingScale() : za::clamp(vr_render_scale.value, 0.25f, 2.f);
+    return dynresEnabled() ? ceilingScale() : za::clamp(vr_render_scale.value, 0.25f, 2.f);
 }
 
 float scale()
 {
-    if (!enabled())
+    if (!dynresEnabled())
     {
         return za::max(za::clamp(vr_render_scale.value, 0.25f, 2.f), menuFloor());
     }
@@ -239,12 +239,12 @@ float scale()
 
 void beginFrame()
 {
-    const bool on = enabled();
+    const bool on = dynresEnabled();
     if (!on)
     {
         if (st.on)
         {
-            st = State{};
+            st = DynresState{};
         }
         return;
     }

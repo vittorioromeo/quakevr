@@ -133,7 +133,7 @@ struct Pellets
     int       offCount{0};
 };
 
-struct State
+struct FlatxhairState
 {
     ShotLine  shot[HAND_COUNT];
     Aim       aim[HAND_COUNT];
@@ -158,9 +158,9 @@ struct State
     za::Vector<gfx::Vertex> glows;
 };
 // splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::FlatXhair)
-[[nodiscard]] State& st()
+[[nodiscard]] FlatxhairState& st()
 {
-    return seat::part<State>(seat::current(), seat::Part::FlatXhair);
+    return seat::part<FlatxhairState>(seat::current(), seat::Part::FlatXhair);
 }
 
 // vr_flat_xhair_turntest: the mouse turns the view back and forth, and each frame the crosshairs are measured (pixels
@@ -268,7 +268,7 @@ template <typename T>
 }
 
 // Hand `h` winds up a throw now (noteThrowAim, fresh): its crosshair is on where it would land.
-[[nodiscard]] bool throwing(int h)
+[[nodiscard]] bool flatxhairThrowing(int h)
 {
     return h == st().throwHand && st().throwWhen >= 0.0 && vr_gametime - st().throwWhen <= throwFresh &&
            vr_gametime >= st().throwWhen && vr_flat_xhair_throw_aim.value != 0.f;
@@ -398,7 +398,7 @@ void turnReport()
 }
 
 // Once a frame: each hand's hit, its place on the view, snapped and smoothed.
-void update(int w, int h)
+void flatxhairUpdate(int w, int h)
 {
     if (st().frame == host_framecount)
     {
@@ -446,7 +446,7 @@ void update(int w, int h)
         // a hand winding up a throw, whatever it holds: on where the throw would land, noteThrowAim.)
         const bool fixed  = vr_flat_xhair_static.value !=
                             0.f; // (always on the centre: no throw landing, wall or reload reaction)
-        const bool throws = !fixed && throwing(k);
+        const bool throws = !fixed && flatxhairThrowing(k);
         a.shown           = st().shot[k].valid && (gunIn(k) || st().shot[k].path || throws);
         if (!a.shown)
         {
@@ -731,7 +731,7 @@ void one(const glm::vec2& c, int side, float dim, float spread)
 
 void draw(unsigned framebuffer, int x, int y, int w, int h)
 {
-    update(w, h);
+    flatxhairUpdate(w, h);
     st().drawnAny = false;
     const Aim& l  = st().aim[HAND_OFF];
     const Aim& r  = st().aim[HAND_MAIN];
@@ -809,7 +809,7 @@ void probe_f()
                    a.melee,
                    a.strikeCount,
                    st().shot[k].path ? 1 : 0);
-        if (throwing(k))
+        if (flatxhairThrowing(k))
         {
             Con_Printf("flatxhair: %s throw aim %.1f %.1f %.1f\n", name, st().throwAt.x, st().throwAt.y, st().throwAt.z);
         }

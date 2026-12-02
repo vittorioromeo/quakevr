@@ -49,7 +49,7 @@ struct Sample
     double       corrSum{0.0};
 };
 
-struct State
+struct NethudState
 {
     struct qsocket_s* sock{nullptr};     // the connection the samples are of
     Sample            last;              // the window's start
@@ -66,9 +66,9 @@ struct State
     char   reason[128]{};
 };
 // splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::NetHud)
-[[nodiscard]] State& state()
+[[nodiscard]] NethudState& state()
 {
-    return seat::part<State>(seat::current(), seat::Part::NetHud);
+    return seat::part<NethudState>(seat::current(), seat::Part::NetHud);
 }
 
 constexpr double noticeSeconds = 3.0; // (B16) the server silent this long: "not responding" (a game in play hears it every frame)
@@ -95,7 +95,7 @@ void take(Sample& s)
     s.time = realtime;
 }
 
-void update()
+void nethudUpdate()
 {
     if (!remote())
     {
@@ -162,7 +162,7 @@ void update()
 
 // vr_net_hud_report [<n>]: the values now; with n, after n whole windows from now (the harness's: its wait is on the
 // line). (A window ends in the 2D pass's update, every frame the screen is drawn.)
-void report_f()
+void nethudReport_f()
 {
     if (Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) > 0 && remote())
     {
@@ -172,7 +172,7 @@ void report_f()
         state().reportAfter = Q_atoi(Cmd_Argv(1));
         return;
     }
-    update();
+    nethudUpdate();
     printReport();
 }
 
@@ -254,7 +254,7 @@ int silenceCheck()
 
 void init()
 {
-    Cmd_AddCommand("vr_net_hud_report", report_f);
+    Cmd_AddCommand("vr_net_hud_report", nethudReport_f);
 }
 
 } // namespace qvr::nethud
@@ -265,7 +265,7 @@ extern "C" const char* VR_NetHudLine(int line)
 {
     if (line == 0)
     {
-        nethud::update();
+        nethud::nethudUpdate();
     }
     // (the port check) a host's one line: whether players behind any router can reach his game port
     if (nethud::hosting())

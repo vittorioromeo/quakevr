@@ -212,7 +212,7 @@ struct Mesh
 // ----------------------------------------------------------------------------
 // Anchor text: "x y z" (separated by spaces, tabs, commas or '_', a motion take header's: vr_motion.cpp).
 
-[[nodiscard]] bool parse(const char* text, glm::vec3& point)
+[[nodiscard]] bool anchorParse(const char* text, glm::vec3& point)
 {
     float       n[3]{};
     int         count = 0;
@@ -458,7 +458,7 @@ mem::Cache<AnchorCache> anchorCache{"anchors", mem::GameDirChange | mem::ModelRe
         m.bindings.clear(); // (settings being tried: a few anchors are in use at once)
     }
     glm::vec3  p;
-    const bool ok = parse(t, p);
+    const bool ok = anchorParse(t, p);
     if (!ok && *t)
     {
         // (once per model and text: the binding is kept; an old config's vertex index, a hand-typed value)
@@ -658,7 +658,7 @@ bool posedVertices(const entity_t& ent, float zeroBlend, za::Vector<glm::vec3>& 
 bool isAnchor(const char* text)
 {
     glm::vec3 p;
-    return parse(text, p);
+    return anchorParse(text, p);
 }
 
 namespace
@@ -736,7 +736,7 @@ void anchorInfo_f()
         text += (i > 2 ? " " : "") + za::String{Cmd_Argv(i)};
     }
     glm::vec3 p;
-    if (!parse(text.cStr(), p))
+    if (!anchorParse(text.cStr(), p))
     {
         Con_Printf("%s: \"%s\" is not an anchor (x y z)\n", model->name, text.cStr());
         return;

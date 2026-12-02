@@ -61,3 +61,9 @@ Quake/vr/vr_wounds_internal.hpp|lastPaintMs  a profile number
 Quake/vr/vr_wounds_internal.hpp|paintsTotal  a debug tally
 Quake/vr/vr_wounds_internal.hpp|playerWounds  seat 1's only: your own wounds' log for healing and re-opening (the same)
 Quake/vr/iw/zone_heap.c|mem_guard  the allocator's
+Quake/vr/vr_flashlight.cpp|flashlightScratch  a scratch buffer (no player state; renamed from scratch for the unity groups)
+Quake/vr/vr_foveated.cpp|foveatedEnabled  the foveation switch (a setting's cache, every seat's; renamed from enabled)
+Quake/vr/vr_kickcancel.cpp|kickcancelScratch  a scratch buffer (no player state; renamed from scratch)
+Quake/vr/vr_painknock.cpp|painknockClientStateReset  the client-state reset hook (no state of its own; renamed from clientStateReset)
+Quake/vr/vr_wounds.cpp|woundsClientStateReset  the client-state reset hook (no state of its own; renamed from clientStateReset)
+Quake/vr/vr_wounds.cpp|woundsScratch  a scratch buffer (no player state; renamed from scratch)

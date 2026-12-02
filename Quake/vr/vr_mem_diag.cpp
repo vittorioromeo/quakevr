@@ -45,7 +45,7 @@ void check(const bool ok, const char* what)
     Con_Printf("vr_resets: %s %s\n", ok ? "PASS" : "FAIL", what);
 }
 
-void list()
+void memDiagList()
 {
     for (int e = 0; e < static_cast<int>(ResetEvent::Count); e++)
     {
@@ -180,7 +180,7 @@ void resets_f()
     const char* what = argc > 1 ? Cmd_Argv(1) : "";
     if (!what[0])
     {
-        list();
+        memDiagList();
     }
     else if (!ZA_STRCMP(what, "trace") && argc > 2)
     {

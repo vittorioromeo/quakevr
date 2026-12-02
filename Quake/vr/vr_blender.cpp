@@ -628,7 +628,7 @@ int poll()
 // vr_blender_test: the model picking and sources (a weapon, a hand-made gun, a derived model, a part, a prop, the
 // jointed hand, a body build, the bare-forearm body imported), Blender found, and the request file (a show, a reload,
 // a line refused), with a verdict line.
-void test_f()
+void blenderTest_f()
 {
     constexpr const char* name = "vr_blender_test";
     testkit::Tally        t;
@@ -712,7 +712,7 @@ void registerCommands()
     Cmd_AddCommand("vr_edit_in_blender", editInBlender_f);
     Cmd_AddCommand("vr_edit_skin", editSkin_f);
     Cmd_AddCommand("vr_model_show", modelShow_f);
-    Cmd_AddCommand("vr_blender_test", test_f);
+    Cmd_AddCommand("vr_blender_test", blenderTest_f);
 }
 
 void frame()

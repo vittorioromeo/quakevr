@@ -219,7 +219,7 @@ void tighten(Rope& r, const glm::vec3& a, const glm::vec3& b, int skipA, int ski
 }
 
 // This frame's corners for the rope from `a` (the gun) to `b` (the hook).
-void update(Rope& r, const glm::vec3& a, const glm::vec3& b, int skipA, int skipB)
+void ropesimUpdate(Rope& r, const glm::vec3& a, const glm::vec3& b, int skipA, int skipB)
 {
     za::Vector<glm::vec3>& c = r.corners;
     // Corners something moved into.
@@ -453,7 +453,7 @@ Shape step(edict_t* hook, const glm::vec3& gun, const glm::vec3& game, const glm
     }
     r.frame = frame;
     r.time  = sv.qcvm.time;
-    update(r, gun, end, skipA, skipB);
+    ropesimUpdate(r, gun, end, skipA, skipB);
     r.lastA = gun;
     r.lastB = end;
     r.shape = shapeOf(r, game, end);

@@ -75,7 +75,7 @@ layout(binding = 0) uniform sampler2D Generated;
 layout(binding = 1) uniform sampler2D Backbuffer;
 layout(binding = 2) uniform sampler2D Hudless;
 layout(binding = 0, rgba8) uniform writeonly image2D Upright;
-void main()
+void dlssfgMain()
 {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
     ivec2 size = imageSize(Upright);
@@ -96,7 +96,7 @@ struct Set
     unsigned          job = 0;                  // the present thread's job that last presented them
 };
 
-struct Test
+struct DlssfgTest
 {
     int      left            = 0;     // frames to go (0: no test)
     bool     armed           = false; // waiting for the first generated frame (forced: starts at once)
@@ -154,7 +154,7 @@ struct Fg
     char              failure[224]  = {};
     bool              shotWanted    = false;
     char              status[192]   = {};
-    Test              test;
+    DlssfgTest        test;
     Bench             bench;
 };
 Fg fg; // seat-shared: the one window's frame generation
@@ -812,7 +812,7 @@ void registerCommands()
     Cmd_AddCommand("vr_dlssfg_test",
                    []
     {
-        fg.test                 = Test{};
+        fg.test                 = DlssfgTest{};
         fg.test.total           = Cmd_Argc() > 1 ? q_max(16, atoi(Cmd_Argv(1))) : 120;
         fg.test.armed           = true;
         fg.test.fgFramesAtStart = fg.fgFrames;

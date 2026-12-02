@@ -200,7 +200,7 @@ void frameValues(const grip::HandFrame& f, float out[frameValueCount])
     return sum;
 }
 
-struct State
+struct ClientprefsState
 {
     const cvar_t* vars[prefCount]{}; // (found by name on first use: cvars and tuning constants)
     bool          resolved{false};
@@ -224,7 +224,7 @@ struct State
 };
 struct SeatClientPrefs // the seat's (seat::Part::ClientPrefs; splitscreen phase 5)
 {
-    State state;
+    ClientprefsState state;
 };
 SeatClientPrefs& seatPrefs()
 {
@@ -799,7 +799,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): ours go up to the new server again.
 // seat-shared: the reset hook (it clears the current seat's)
-mem::Reset clientStateReset{"clientprefs", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
+mem::Reset clientprefsClientStateReset{"clientprefs", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
 } // namespace
 
 void serverReset(int slot)

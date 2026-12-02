@@ -164,7 +164,7 @@ struct MagScratch
         return qvr::mem::list(rings, tail, from, resampled, pinned, held, rests);
     }
 };
-mem::Scratch<MagScratch> scratch{"magholster"};
+mem::Scratch<MagScratch> magholsterScratch{"magholster"};
 
 // The QC's QVR_HS_* holster hotspots as body::Holster slots (the holsterweapon<slot> fields' order), -1 not one.
 [[nodiscard]] int slotOfHotspot(int hs)
@@ -373,7 +373,7 @@ void logSway(Slot& c, const hands::State& s)
         t.loggedSteps = 0;
     }
     float                  move = 0.f, jerk = 0.f;
-    za::Vector<glm::vec3>& local = scratch.resampled;
+    za::Vector<glm::vec3>& local = magholsterScratch.resampled;
     local.clear();
     for (za::SizeT i = 0; i < n; i++)
     {
@@ -448,7 +448,7 @@ void hangAfresh(za::Vector<glm::vec3>& out, const Slot& c, float length, int pie
     sag                 = glm::length(sag) > 1e-3f ? glm::normalize(sag) : glm::vec3{1.f, 0.f, 0.f};
     // (Its depth: 3 d s / 8 is the parabola's for a little slack s, s / 2 a line folded in half.)
     const float            depth = za::sqrt(0.375f * d * slack + 0.25f * slack * slack);
-    za::Vector<glm::vec3>& curve = scratch.resampled;
+    za::Vector<glm::vec3>& curve = magholsterScratch.resampled;
     curve.clear();
     const int steps = pieces * 4;
     for (int i = 0; i <= steps; i++)
@@ -499,17 +499,17 @@ void stepTether(Slot& c, float length, const hands::State& s)
     {
         for (za::Vector<glm::vec3>* v : {&t.p, &t.prev})
         {
-            za::Vector<glm::vec3>& out = scratch.resampled;
+            za::Vector<glm::vec3>& out = magholsterScratch.resampled;
             out.clear();
             verlet::resample(v->data(), static_cast<int>(v->size()), pieces, out);
             *v = out;
         }
     }
-    za::Vector<char>& pinned = scratch.pinned;
+    za::Vector<char>& pinned = magholsterScratch.pinned;
     pinned.clear();
     pinned.resize(n, 0);
     pinned[0] = pinned[n - 1]   = 1;
-    za::Vector<glm::vec3>& from = scratch.from;
+    za::Vector<glm::vec3>& from = magholsterScratch.from;
     from.assignRange(t.p.data(), t.p.data() + n);
     t.p[0] = t.prev[0] = c.home;
     t.p[n - 1] = t.prev[n - 1] = c.gun;
@@ -564,7 +564,7 @@ void stepTether(Slot& c, float length, const hands::State& s)
                  t.lastDt,
                  za::clamp(vr_magholster_chain_drag.value, 0.f, 20.f),
                  9.81f * m2u);
-    za::Vector<float>& rests = scratch.rests;
+    za::Vector<float>& rests = magholsterScratch.rests;
     rests.clear();
     rests.resize(n, length / static_cast<float>(pieces));
     verlet::holdLengths(t.p.data(),
@@ -577,7 +577,7 @@ void stepTether(Slot& c, float length, const hands::State& s)
     {
         // (Not the points on the world: wrapped round a corner, longer than its length, the limit would pull the free ones
         // on while the collision stops the others, and one piece at the corner takes up the lot: 122 % instead of 43 %.)
-        za::Vector<char>& held = scratch.held;
+        za::Vector<char>& held = magholsterScratch.held;
         held.clear();
         held.resize(n, 0);
         for (za::SizeT i = 0; i < n; i++)
@@ -1015,14 +1015,14 @@ void drawOpaque()
                 const bool  tether = k == Tether;
                 const float upTo   = za::max(0.f, vr_magholster_chain_lod.value) * units::metresToUnits();
                 const bool  built  = cord.build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]),
-                                                scratch.rings,
+                                                magholsterScratch.rings,
                                                 c.sides[k],
                                                 tether ? upTo : -1.f,
-                                                tether ? &scratch.tail : nullptr);
-                c.batch[k]         = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
+                                                tether ? &magholsterScratch.tail : nullptr);
+                c.batch[k]         = built ? gfx::uploadTube(magholsterScratch.rings) : gfx::TubeBatch{};
                 if (tether)
                 {
-                    c.tail = built ? gfx::uploadTube(scratch.tail) : gfx::TubeBatch{};
+                    c.tail = built ? gfx::uploadTube(magholsterScratch.tail) : gfx::TubeBatch{};
                 }
             }
             if (c.batch[k].count)

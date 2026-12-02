@@ -64,7 +64,7 @@ namespace
 using weapons::Key;
 
 // What a weapon's shots look like (the brief's table, archive/ROUND23.md "Punchier gunfire").
-enum class Kind : int
+enum class GunfxKind : int
 {
     None,
     Shotgun,      // the shotgun, the grunts' gun, AD's defender: sparks, smoke, the port's puff
@@ -111,39 +111,39 @@ constexpr Look looks[] = {
 };
 static_assert(za::getArraySize(looks) == za::getArraySize(kindNames));
 
-[[nodiscard]] Kind kindOf(int wid)
+[[nodiscard]] GunfxKind kindOf(int wid)
 {
     switch (wid)
     {
         case WID_SHOTGUN:
         case WID_GRUNTGUN:
         case WID_ADDEFENDER:
-            return Kind::Shotgun;
+            return GunfxKind::Shotgun;
         case WID_SUPER_SHOTGUN:
-            return Kind::SuperShotgun;
+            return GunfxKind::SuperShotgun;
         case WID_REVOLVER:
-            return Kind::Revolver;
+            return GunfxKind::Revolver;
         case WID_NAILPISTOL:
         case WID_NAILGUN:
         case WID_SUPER_NAILGUN:
-            return Kind::Nail;
+            return GunfxKind::Nail;
         case WID_GRENADE_LAUNCHER:
         case WID_PROXIMITY_GUN:
         case WID_ADGRENADE:
-            return Kind::Launcher;
+            return GunfxKind::Launcher;
         case WID_ROCKET_LAUNCHER:
         case WID_ADROCKET:
-            return Kind::Rocket;
+            return GunfxKind::Rocket;
         case WID_FLAREGUN:
-            return Kind::Flare;
+            return GunfxKind::Flare;
         case WID_LIGHTNING:
         case WID_LASER_CANNON:
         case WID_ENFRIFLE:
         case WID_ADPLASMA:
         case WID_ADCENTURION:
-            return Kind::Energy;
+            return GunfxKind::Energy;
         default:
-            return Kind::None; // the flamethrowers, the crossbow, melee, the grapple, the toolgun, Mjolnir
+            return GunfxKind::None; // the flamethrowers, the crossbow, melee, the grapple, the toolgun, Mjolnir
     }
 }
 
@@ -221,11 +221,11 @@ struct GunFxSeat
 // The other players' barrels (syncfix5): heated by their shots (QVR_SVC_FIRED), cooling as yours (otherBarrelHeat).
 struct OtherHeat
 {
-    int    slot{-1};
-    Kind   kind{Kind::None};
-    float  heat{0.f};
-    double lastShot{-1.0};
-    double lastCool{-1.0}; // cl.time it was cooled to
+    int       slot{-1};
+    GunfxKind kind{GunfxKind::None};
+    float     heat{0.f};
+    double    lastShot{-1.0};
+    double    lastCool{-1.0}; // cl.time it was cooled to
 };
 OtherHeat otherHeats[MAX_SCOREBOARD + 1][2]; // seat-shared: other players' copies, by player (the effects: phase 7)
 
@@ -345,7 +345,7 @@ lightcache_t placeCache; // (placeLight's)
     return za::clamp(static_cast<float>(ambient::lightPoint(at, placeCache)) / 128.f, 0.f, 1.6f);
 }
 
-int put(const particles::GunParticle& g)
+int gunfxPut(const particles::GunParticle& g)
 {
     return particles::gunParticle(g) ? 1 : 0;
 }
@@ -373,7 +373,7 @@ void sparksAt(const glm::vec3& at,
         g.drag    = 2.4f;
         g.gravity = 0.5f;
         g.streak  = 0.035f;
-        c.sparks += put(g);
+        c.sparks += gunfxPut(g);
     }
 }
 
@@ -447,7 +447,7 @@ void smokeCone(const glm::vec3&  at,
         g.gravity        = -(t < 0.25f ? za::max(motion.rise, 0.04f) : motion.rise);
         g.turb           = turb * vrand::range(rng, 0.7f, 1.3f);
         g.fadeIn         = motion.fadeIn * vrand::range(rng, 0.7f, 1.3f);
-        count += put(g);
+        count += gunfxPut(g);
     }
 }
 
@@ -534,7 +534,7 @@ int ventSmoke(const GunFrame& f, const glm::vec3& drift, int n, float strength)
         g.gravity        = -0.05f;
         g.turb           = turb;
         g.fadeIn         = 0.06f;
-        made += put(g);
+        made += gunfxPut(g);
     }
     return made;
 }
@@ -623,7 +623,7 @@ int exhaustSmoke(const glm::vec3& where, const glm::vec3& dir, const glm::vec3& 
         g.gravity        = -0.06f;
         g.turb           = turb;
         g.fadeIn         = staggered ? vrand::range(rng, 0.05f, 0.5f) : 0.05f;
-        made += put(g);
+        made += gunfxPut(g);
     }
     return made;
 }
@@ -687,7 +687,7 @@ int rocketVentSmoke(const GunFrame& f, const ModelVents& v, const glm::vec3& dri
         g.gravity        = -0.05f;
         g.turb           = turb;
         g.fadeIn         = 0.05f;
-        made += put(g);
+        made += gunfxPut(g);
     }
     return made;
 }
@@ -704,7 +704,7 @@ void flashGlow(const Muzzle& m, const Look& look, Counts& c)
     g.grow  = 30.f * look.smokeSize;
     g.life  = 0.07f;
     g.drag  = 6.f;
-    c.glow += put(g);
+    c.glow += gunfxPut(g);
 }
 
 // The backblast: a swirling cone out of the exhaust, the exhaust smoking (a monster's: here; your hand's: handFrame),
@@ -762,7 +762,7 @@ void backblast(const Muzzle& m, const glm::vec3& right, const glm::vec3& up, flo
         g.life              = vrand::range(rng, 0.8f, 1.3f);
         g.drag              = 3.f;
         g.gravity           = -0.01f;
-        c.dust += put(g);
+        c.dust += gunfxPut(g);
     }
 }
 
@@ -772,7 +772,7 @@ void backblast(const Muzzle& m, const glm::vec3& right, const glm::vec3& up, flo
 }
 
 // The shot itself (shot() and the test): returns what it made.
-void report(int wid, Kind kind, int shooter, float budget, const Counts& c)
+void report(int wid, GunfxKind kind, int shooter, float budget, const Counts& c)
 {
     if (vr_debug_gunfx.value)
     {
@@ -867,13 +867,13 @@ Counts emit(int wid, const Muzzle& gunMuzzle, int shooter, bool adBurst, bool po
                    glm::dot(d, m.up),
                    glm::dot(d, m.fwd));
     }
-    const Kind  kind   = kindOf(wid);
-    const Tune  tune   = tuneFor(slot >= 0 ? slot : slotOf(wid, nullptr));
-    const Look& look   = looks[static_cast<int>(kind)];
-    const float budget = rateScale(shooter) * za::clamp(vr_gunfx_intensity.value, 0.f, 3.f);
-    c.sparkSize        = tune.sparkSize;
-    c.smokeSize        = tune.smokeSize;
-    if (kind == Kind::None || budget <= 0.f || !particles::enabled())
+    const GunfxKind kind   = kindOf(wid);
+    const Tune      tune   = tuneFor(slot >= 0 ? slot : slotOf(wid, nullptr));
+    const Look&     look   = looks[static_cast<int>(kind)];
+    const float     budget = rateScale(shooter) * za::clamp(vr_gunfx_intensity.value, 0.f, 3.f);
+    c.sparkSize            = tune.sparkSize;
+    c.smokeSize            = tune.smokeSize;
+    if (kind == GunfxKind::None || budget <= 0.f || !particles::enabled())
     {
         report(wid, kind, shooter, budget, c);
         return c;
@@ -963,7 +963,7 @@ constexpr float kHeatShotMax   = 0.35f;
 constexpr float kHeatGlowFrom  = 0.15f;
 constexpr float kHeatWispsFrom = 0.3f;
 
-[[nodiscard]] float heatShot(Kind kind, int slot)
+[[nodiscard]] float heatShot(GunfxKind kind, int slot)
 {
     const float interval = looks[static_cast<int>(kind)].interval;
     return za::min(interval / za::clamp(vr_gunfx_heat_time.value, 0.1f, 10.f), kHeatShotMax) *
@@ -971,7 +971,7 @@ constexpr float kHeatWispsFrom = 0.3f;
 }
 
 // `heat` after a frame of `dt` seconds ending `sinceShot` seconds after the gun's last shot.
-[[nodiscard]] float heatCool(float heat, Kind kind, int slot, float sinceShot, float dt)
+[[nodiscard]] float heatCool(float heat, GunfxKind kind, int slot, float sinceShot, float dt)
 {
     const float cooling = za::clamp(sinceShot - 1.5f * looks[static_cast<int>(kind)].interval, 0.f, dt);
     if (heat <= 0.f || cooling <= 0.f)
@@ -1006,7 +1006,7 @@ void coolOther(OtherHeat& o)
 // The barrel's heat (`dt` seconds since the last frame): it cools; a hot barrel smokes in thin wisps (not an energy
 // gun: no smoke). Its glow is the metal's own, drawn with the gun (barrelGlow: vr_hotblade.cpp, the incandescent
 // blades' glow on the barrel's part of the model, and its light).
-void heatEffects(HandState& h, const Muzzle& m, Kind kind, int slot, int hand, int wid, float dt)
+void heatEffects(HandState& h, const Muzzle& m, GunfxKind kind, int slot, int hand, int wid, float dt)
 {
     const bool wasHot = h.heat > 0.f;
     h.heat            = heatCool(h.heat, kind, slot, static_cast<float>(cl.time - h.lastShot), dt);
@@ -1071,7 +1071,7 @@ void afterSmoke(HandState& h, const Muzzle& m, int wid, float dt)
             }
         }
     }
-    else if (h.exhaust > 0.f && on(vr_gunfx_backblast) && kindOf(wid) == Kind::Rocket)
+    else if (h.exhaust > 0.f && on(vr_gunfx_backblast) && kindOf(wid) == GunfxKind::Rocket)
     {
         h.ventOwed += 18.f * dt * za::min(h.exhaust * 1.5f, 1.f) * intensity;
         if (h.ventOwed >= 1.f)
@@ -1114,7 +1114,7 @@ struct WispLook
     WispLook w{za::max(weapons::value(slot, Key::GunfxWispCharge), 0.f),
                za::max(weapons::value(slot, Key::GunfxWispAlpha), 0.f),
                za::clamp(static_cast<int>(weapons::value(slot, Key::GunfxWispBarrels)), 1, muzzlewisps::maxBarrels)};
-    if (kindOf(wid) == Kind::Energy)
+    if (kindOf(wid) == GunfxKind::Energy)
     {
         w.tint = glm::vec3{0.82f, 0.9f, 1.f};
     }
@@ -1369,7 +1369,7 @@ void looseFrames()
 }
 
 // vr_gunfx_test <wid> [count]: that weapon's shot effects `count` times (1), 48 units ahead of the view, pointing away.
-void test_f()
+void gunfxTest_f()
 {
     if (Cmd_Argc() < 2)
     {
@@ -1527,9 +1527,9 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
     {
         return;
     }
-    const int  wid  = weaponIdOf(w.ent.model);
-    const Kind kind = kindOf(wid);
-    if (kind == Kind::None)
+    const int       wid  = weaponIdOf(w.ent.model);
+    const GunfxKind kind = kindOf(wid);
+    if (kind == GunfxKind::None)
     {
         h.heat = 0.f;
         if (due)
@@ -1570,7 +1570,7 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
         {
             h.vent = za::min(h.vent + 0.45f, 1.5f); // (a string of shots: its vents smoke on longer)
         }
-        if (kind == Kind::Rocket)
+        if (kind == GunfxKind::Rocket)
         {
             h.exhaust = 0.9f;
         }
@@ -1610,7 +1610,7 @@ void otherFired(int ent, const view::ViewEntity& w, int slot, int hand)
     }
     const int wid = weaponIdOf(w.ent.model);
     Muzzle    m;
-    if (kindOf(wid) == Kind::None || !muzzleOf(w, slot, m))
+    if (kindOf(wid) == GunfxKind::None || !muzzleOf(w, slot, m))
     {
         return;
     }
@@ -1690,7 +1690,7 @@ void clear()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_gunfx_test", test_f);
+    Cmd_AddCommand("vr_gunfx_test", gunfxTest_f);
     impacts::registerCommands();
 }
 

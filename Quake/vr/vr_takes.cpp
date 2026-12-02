@@ -1326,7 +1326,7 @@ void retakeFrame()
 // vr_takes_test <folder>: takes, marks, ratings, a clip and the numbering against the OBS mock (vr_obs_mock), its files
 // in a new folder under <folder>; one step a frame (or on a condition), at the fixed clock's 1/72 s a frame. Ends with
 // "vr_takes_test: N passed, M failed" (a give-up after 2000 frames: FAIL timed out).
-struct Test
+struct TakesTest
 {
     bool           on{false};
     int            step{0};
@@ -1336,7 +1336,7 @@ struct Test
     testkit::Tally tally;
     za::String     dir;
 };
-Test test;
+TakesTest test;
 
 bool check(bool ok, const char* what)
 {
@@ -1587,7 +1587,7 @@ void testStep()
     }
 }
 
-void test_f()
+void takesTest_f()
 {
     if (Cmd_Argc() < 2)
     {
@@ -1595,7 +1595,7 @@ void test_f()
         return;
     }
     closeSession();
-    test     = Test{};
+    test     = TakesTest{};
     test.on  = true;
     test.dir = files::join(files::generic(Cmd_Argv(1)).toStringView(), files::timestamp(time(nullptr)).toStringView());
     chaptersAsked = 0;
@@ -1619,7 +1619,7 @@ void registerCommands()
     Cmd_AddCommand("vr_take_list", list_f);
     Cmd_AddCommand("vr_takes_session", session_f);
     Cmd_AddCommand("vr_takes_page_hide", hide_f);
-    Cmd_AddCommand("vr_takes_test", test_f);
+    Cmd_AddCommand("vr_takes_test", takesTest_f);
     Cmd_AddCommand("vr_take_setup", setup_f);
     Cmd_AddCommand("vr_take_retake", retake_f);
 }

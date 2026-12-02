@@ -171,7 +171,7 @@ constexpr int buttonCount = holsterCount * 3 + 8 + 4;
     return weaponwheel::pouchKind(HAND_OFF, false).on;
 }
 
-struct State
+struct FlatholsterState
 {
     bool      open{false};       // open this frame (vr_flat_holster_menu_mode 0: the key held; 1: toggled on)
     float     fade{0.f};         // 0 closed .. 1 open
@@ -193,9 +193,9 @@ struct State
     bool fakeLmb{false}; // vr_flatholster_test's left button held (a drag's)
 };
 // splitscreen (SPLITSCREEN.md, phase 4a): the current seat's (seat::Part::FlatHolster)
-[[nodiscard]] State& st()
+[[nodiscard]] FlatholsterState& st()
 {
-    return seat::part<State>(seat::current(), seat::Part::FlatHolster);
+    return seat::part<FlatholsterState>(seat::current(), seat::Part::FlatHolster);
 }
 
 // The slots a weapon is dragged between (his words 2026-11-13: "drag and drop as well as the existing buttons"): the
@@ -845,7 +845,8 @@ void endDrag()
     int        impulse = 0;
     if (isPouchSlot(from))
     {
-        weaponwheel::pickPouch(to == handSlot(0) ? HAND_OFF : HAND_MAIN, from != pouchSlot(0)); // (the pouch's L or R)
+        weaponwheel::pickPouch(to == handSlot(0) ? HAND_OFF : HAND_MAIN,
+                               from != pouchSlot(0)); // (the pouch's L or R)
     }
     else if (isPouchSlot(to))
     {
@@ -1546,7 +1547,7 @@ namespace
 // with a holster; SWAP; the weapon keys doing nothing; a hand's DROP; UNLOAD (greyed with that ammo full up, partial
 // with room for some, then whole); the menu let go and time back at 1. Each step waits on the stats it changes (at most
 // `giveUp` frames: a FAIL "timed out"). Ends "flatholster_test: N passed, M failed".
-struct Test
+struct FlatholsterTest
 {
     int            step{-1}; // -1 not running
     int            frames{0};
@@ -1565,8 +1566,8 @@ struct Test
     int            dropsWas{0};       // st().drops before a drag
     int            propHand{0};       // (flatmenu4) the hand the health box was in before SWAP
 };
-Test          test; // seat-shared: a test's own (one at a time)
-constexpr int giveUp = 400;
+FlatholsterTest test; // seat-shared: a test's own (one at a time)
+constexpr int   giveUp = 400;
 
 void result(bool ok, const char* what)
 {
@@ -2624,9 +2625,9 @@ void testStep()
     }
 }
 
-void test_f()
+void flatholsterTest_f()
 {
-    test      = Test{};
+    test      = FlatholsterTest{};
     test.step = 0;
     test.mode = vr_flat_holster_menu_mode.value;
     Cvar_SetValueQuick(&vr_flat_holster_menu_mode, 0.f);
@@ -2704,7 +2705,7 @@ void init()
     Cmd_AddCommand("+flatholsters", hold_f); // the wheel's button held, the console's way (a bind or a script)
     Cmd_AddCommand("-flatholsters", release_f);
     Cmd_AddCommand("vr_flat_holster_menu_dump", dump_f);
-    Cmd_AddCommand("vr_flatholster_test", test_f);
+    Cmd_AddCommand("vr_flatholster_test", flatholsterTest_f);
 }
 
 } // namespace qvr::flatholster

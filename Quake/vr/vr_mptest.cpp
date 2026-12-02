@@ -555,7 +555,7 @@ void legTraceFrame()
                static_cast<double>(at[1].z));
 }
 
-void status_f()
+void mptestStatus_f()
 {
     // (intermission, health: this client's view, cl.intermission and its health stat: the coop exit and death, B4b)
     Con_Printf(
@@ -1143,7 +1143,7 @@ extern "C" void VR_MpTestInit(void)
     Cmd_AddCommand("vr_mp_mark", mark_f);
     Cmd_AddCommand("vr_mp_after", after_f);   // (B13)
     Cmd_AddCommand("vr_mp_edicts", edicts_f); // (B13)
-    Cmd_AddCommand("vr_mp_status", status_f);
+    Cmd_AddCommand("vr_mp_status", mptestStatus_f);
     Cmd_AddCommand("vr_mp_world", world_f); // (B15)
     Cmd_AddCommand("vr_mp_trace", trace_f);
     Cmd_AddCommand("vr_mp_legtrace", legTrace_f); // (mpbodysync)

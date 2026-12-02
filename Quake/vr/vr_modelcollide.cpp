@@ -465,7 +465,7 @@ const za::Vector<glm::vec3>& vertsOf(Posed& p)
 // that is drawn with a model and lies still (items and their boxes, gibs, heads, backpacks, weapons lying round), not
 // what flies (missiles, thrown things) nor the level's own brush entities (doors, lifts: the walls' collision).
 
-enum class Kind
+enum class ModelcollideKind
 {
     None,
     Monster,
@@ -503,46 +503,46 @@ za::Vector<double> restSeen; // by entity: vr_gametime it last lay on a hand
 }
 
 // While hosting (the server's entities: its flags say what a thing is); else by the model.
-[[nodiscard]] Kind kindOf(int num, const entity_t& e, bool hosting)
+[[nodiscard]] ModelcollideKind kindOf(int num, const entity_t& e, bool hosting)
 {
     if (hosting && num < qcvm->num_edicts)
     {
         edict_t* ed = EDICT_NUM(num);
         if (ed->free)
         {
-            return Kind::None;
+            return ModelcollideKind::None;
         }
         // On a blade (QC vr_skewer.qc): it rides it, in nothing's way, its own blade's least of all.
         if (const int on = progs::fields().vr_skewer_p; on >= 0 && progs::fieldInt(ed, on) != 0)
         {
-            return Kind::None;
+            return ModelcollideKind::None;
         }
         const int flags = static_cast<int>(ed->v.flags);
         if (flags & (FL_MONSTER | FL_CLIENT))
         {
-            return Kind::Monster;
+            return ModelcollideKind::Monster;
         }
         const int movetype = static_cast<int>(ed->v.movetype);
         if (movetype == MOVETYPE_FLYMISSILE || movetype == MOVETYPE_NOCLIP || VectorLength(ed->v.velocity) > fastObject)
         {
-            return Kind::None;
+            return ModelcollideKind::None;
         }
         if (e.model->type == mod_brush && (static_cast<int>(ed->v.solid) == SOLID_BSP || !smallBrush(e.model)))
         {
-            return Kind::None;
+            return ModelcollideKind::None;
         }
-        return Kind::Object;
+        return ModelcollideKind::Object;
     }
     if (e.model->type == mod_brush)
     {
-        return smallBrush(e.model) ? Kind::Object : Kind::None;
+        return smallBrush(e.model) ? ModelcollideKind::Object : ModelcollideKind::None;
     }
     const int f = e.model->flags;
     if (f & (EF_ROCKET | EF_GRENADE | EF_TRACER | EF_TRACER2 | EF_TRACER3 | EF_ZOMGIB))
     {
-        return Kind::None;
+        return ModelcollideKind::None;
     }
-    return (f & (EF_GIB | EF_ROTATE)) ? Kind::Object : Kind::Monster;
+    return (f & (EF_GIB | EF_ROTATE)) ? ModelcollideKind::Object : ModelcollideKind::Monster;
 }
 
 // ----------------------------------------------------------------------------
@@ -1108,13 +1108,13 @@ Result test(const hands::State& s, int hand, bool phase)
         {
             continue;
         }
-        const Kind kind = kindOf(num, e, hosting);
-        if (kind == Kind::None || (kind == Kind::Object && (mode < 2 || prop)) ||
-            (kind == Kind::Monster && phase)) // (a held prop pushes things lying there)
+        const ModelcollideKind kind = kindOf(num, e, hosting);
+        if (kind == ModelcollideKind::None || (kind == ModelcollideKind::Object && (mode < 2 || prop)) ||
+            (kind == ModelcollideKind::Monster && phase)) // (a held prop pushes things lying there)
         {
             continue;
         }
-        if (kind == Kind::Object && hosting && vr_model_collide_rest.value && restsOn(num, hand))
+        if (kind == ModelcollideKind::Object && hosting && vr_model_collide_rest.value && restsOn(num, hand))
         {
             continue;
         }
@@ -1124,7 +1124,7 @@ Result test(const hands::State& s, int hand, bool phase)
                    p->lo.y > reachHi.y || p->lo.z > reachHi.z))
         {
             nearby.pushBack(num);
-            if (kind == Kind::Monster)
+            if (kind == ModelcollideKind::Monster)
             {
                 monsters.pushBack(num);
             }
@@ -1450,7 +1450,7 @@ int strikeTarget(int hand, const glm::vec3& lo, const glm::vec3& hi)
             elo[i] = e.origin[i] + e.model->rmins[i] * grow;
             ehi[i] = e.origin[i] + e.model->rmaxs[i] * grow;
         }
-        if (apart(elo, ehi) || kindOf(num, e, hosting) != Kind::Monster)
+        if (apart(elo, ehi) || kindOf(num, e, hosting) != ModelcollideKind::Monster)
         {
             continue;
         }
@@ -1732,7 +1732,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the hands against models, and the models'
 // triangles (a slot may be another model's).
-mem::Reset clientStateReset{"modelcollide", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+mem::Reset modelcollideClientStateReset{"modelcollide", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
 } // namespace
 
 void bench_f()

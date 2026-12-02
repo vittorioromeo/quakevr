@@ -503,7 +503,7 @@ void throwTest_f()
 }
 
 // vr_foegrab_status: each player's holds.
-void status_f()
+void foegrabDiagStatus_f()
 {
     if (!sv.active)
     {
@@ -1040,7 +1040,7 @@ za::String qvr::foegrab::noteHand(int hand)
 
 void qvr::foegrab::init()
 {
-    Cmd_AddCommand("vr_foegrab_status", status_f);
+    Cmd_AddCommand("vr_foegrab_status", foegrabDiagStatus_f);
     Cmd_AddCommand("vr_foegrab_walk_test", walkTest_f);
     Cmd_AddCommand("vr_foegrab_hurt", hurt_f);
     Cmd_AddCommand("vr_foegrab_throw_test", throwTest_f);

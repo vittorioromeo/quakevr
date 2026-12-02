@@ -144,7 +144,7 @@ struct MockPointer
 };
 
 // The world UI test (vr_worldui_test): its steps, a frame at a time.
-struct Test
+struct WorlduiTest
 {
     int            step{-1}; // -1: not running
     int            frames{0};
@@ -184,7 +184,7 @@ struct Pointer
     double        stickNext{0.0}; // (a stick held on a tall panel: the next row's time)
 };
 
-struct State
+struct WorlduiState
 {
     za::Vector<Panel> panels;
     const qmodel_t*   readFor{nullptr}; // the world its panels were read from
@@ -194,10 +194,10 @@ struct State
     gfx::RenderTarget canvas;
     Pointer           ptrs[2]; // by hand (HAND_OFF, HAND_MAIN); the flat screen's view and the mock's: HAND_MAIN's
     MockPointer       mock[2];
-    Test              test;
+    WorlduiTest       test;
     int               clicks{0};
 };
-State st; // seat-shared: the map's panels and seat 1's pointers (the keyboard and mouse's, the headset's)
+WorlduiState st; // seat-shared: the map's panels and seat 1's pointers (the keyboard and mouse's, the headset's)
 
 // The main pointer (the flat screen's, the mock's, a headset's main hand).
 [[nodiscard]] Pointer& pm()
@@ -215,7 +215,7 @@ State st; // seat-shared: the map's panels and seat 1's pointers (the keyboard a
     return v;
 }
 
-void place(Panel& p, float yaw)
+void worlduiPlace(Panel& p, float yaw)
 {
     const float a = glm::radians(yaw);
     p.normal      = glm::vec3{za::cos(a), za::sin(a), 0.f};
@@ -365,7 +365,7 @@ void readMap()
         }
         if (ours && static_cast<int>(st.panels.size()) < maxPanels)
         {
-            place(p, yaw);
+            worlduiPlace(p, yaw);
             resolve(p);
             st.panels.pushBack(static_cast<Panel&&>(p));
         }
@@ -1310,7 +1310,7 @@ void add_f()
     d.z      = 0.f;
     d        = glm::length(d) > 1e-3f ? glm::normalize(d) : glm::vec3{1.f, 0.f, 0.f};
     p.origin = o + d * 48.f;
-    place(p, glm::degrees(za::atan2(-d.y, -d.x)));
+    worlduiPlace(p, glm::degrees(za::atan2(-d.y, -d.x)));
     resolve(p);
     st.panels.pushBack(static_cast<Panel&&>(p));
     Con_Printf("vr_worldui_add: panel %d, page \"%s\"\n",
@@ -1341,7 +1341,7 @@ void testPanel()
     p.width         = 96.f;
     p.added         = true;
     p.origin        = glm::vec3{1776.f, 385.f, 60.f};
-    place(p, 90.f);
+    worlduiPlace(p, 90.f);
     resolve(p);
     st.panels.insert(st.panels.begin(), static_cast<Panel&&>(p));
 }
@@ -1350,10 +1350,10 @@ void testPanel()
 // +attack there is the menu's click (the row's setting changed, the attack not pressed in the game) and -attack its
 // end; off the panel +attack is the game's. On a flat screen, the view's middle on it from in front (setpos) points at
 // it. Ends "worldui_test: N passed, M failed" (a step waits at most 200 frames: FAIL "timed out").
-void test_f()
+void worlduiTest_f()
 {
     testPanel();
-    st.test             = Test{};
+    st.test             = WorlduiTest{};
     st.test.step        = 0;
     st.test.wasDropdown = vr_menu_dropdown.value;
     Cvar_SetValueQuick(&vr_menu_dropdown, 0.f); // (a click steps a choice: vr_worldui_panels_test tries the drop-downs)
@@ -1385,7 +1385,7 @@ void aimView(float across, float down)
 
 void testEnd()
 {
-    Test& t               = st.test;
+    WorlduiTest& t        = st.test;
     st.mock[HAND_MAIN].on = false;
     if (t.setting)
     {
@@ -1398,7 +1398,7 @@ void testEnd()
 
 void testFrame()
 {
-    Test& t = st.test;
+    WorlduiTest& t = st.test;
     if (t.step < 0)
     {
         return;
@@ -2619,7 +2619,7 @@ void idlePut(float distance)
     Panel& p               = st.panels[0];
     p.origin               = eye + fwd * distance;
     const glm::vec3 facing = glm::normalize(eye - p.origin);
-    place(p, glm::degrees(za::atan2(facing.y, facing.x)));
+    worlduiPlace(p, glm::degrees(za::atan2(facing.y, facing.x)));
 }
 
 void idleTestFrame()
@@ -3329,7 +3329,7 @@ void registerCommands()
     Cmd_AddCommand("vr_worldui_dump", dump_f);
     Cmd_AddCommand("vr_worldui_point", point_f);
     Cmd_AddCommand("vr_worldui_add", add_f);
-    Cmd_AddCommand("vr_worldui_test", test_f);
+    Cmd_AddCommand("vr_worldui_test", worlduiTest_f);
     Cmd_AddCommand("vr_worldui_panels_test", panelsTest_f);
     Cmd_AddCommand("vr_worldui_head_test", headTest_f);
     Cmd_AddCommand("vr_worldui_idle_test", idleTest_f);

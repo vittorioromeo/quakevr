@@ -75,7 +75,7 @@ struct Probe
     float punchRaw{0.f};                              // and before the ironsight's share
 };
 
-struct State
+struct FlathitState
 {
     Hit       hits[maxHits];
     int       next{0};
@@ -87,9 +87,9 @@ struct State
 };
 
 // splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::FlatHit)
-[[nodiscard]] State& st()
+[[nodiscard]] FlathitState& st()
 {
-    return seat::part<State>(seat::current(), seat::Part::FlatHit);
+    return seat::part<FlathitState>(seat::current(), seat::Part::FlatHit);
 }
 
 [[nodiscard]] float tune(const Tunable& v, float lo, float hi)
@@ -201,7 +201,7 @@ void probe_f()
     p = {};
 }
 
-void test_f()
+void flathitTest_f()
 {
     if (Cmd_Argc() < 2)
     {
@@ -251,7 +251,7 @@ void test_f()
 void init()
 {
     Cmd_AddCommand("vr_flat_hit_probe", probe_f);
-    Cmd_AddCommand("vr_flat_hit_test", test_f);
+    Cmd_AddCommand("vr_flat_hit_test", flathitTest_f);
 }
 
 void onDamage(int armor, int blood, const float* from)

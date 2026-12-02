@@ -53,7 +53,7 @@ struct Unwound
 Unwound unwound;
 
 // vr_hosterror_test's state between its steps (arm, check, pair): the main thread's.
-struct Test
+struct HosterrorTest
 {
     testkit::Tally tally;
     int            errorsBefore{0};
@@ -62,7 +62,7 @@ struct Test
     char           overridden[64]{}; // the overridden cvar's value before
     char           map[64]{};
 };
-Test test;
+HosterrorTest test;
 
 constexpr const char* testName   = "vr_hosterror_test";
 constexpr double      probeFrame = 12345.0; // (VR_ThinkFrame gives it back unless a pair is open)
@@ -75,7 +75,7 @@ void check(bool ok, const char* what)
 
 void arm()
 {
-    test = Test{};
+    test = HosterrorTest{};
     if (cls.state == ca_dedicated || !sv.active || svs.maxclients != 1)
     {
         check(false, "needs a single-player game with a client (a dedicated server exits on a Host_Error)");
@@ -162,7 +162,7 @@ void checkPair()
 // its own time, with a profile scope and a cvars::Override open; the error queues `check` (the next frame: what
 // VR_OnHostError found and put back), which loads the map again and queues `pair` (slow motion's pairs whole again).
 // Ends on "vr_hosterror_test: N passed, M failed".
-void test_f()
+void hosterrorTest_f()
 {
     const char* step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if (!q_strcasecmp(step, "check"))
@@ -183,7 +183,7 @@ void test_f()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_hosterror_test", test_f);
+    Cmd_AddCommand("vr_hosterror_test", hosterrorTest_f);
 }
 
 } // namespace qvr::hosterror

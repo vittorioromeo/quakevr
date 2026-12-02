@@ -237,7 +237,7 @@ int tokenize(const char* s, Token* tokens)
     return n;
 }
 
-void say(za::String& report, int line, const char* what, const char* detail)
+void arenawavesSay(za::String& report, int line, const char* what, const char* detail)
 {
     report += va("arena preset: line %d: %s%s%s\n", line, what, detail[0] ? ": " : "", detail);
 }
@@ -598,7 +598,7 @@ void fixture_f()
 }
 
 // vr_arena_waves_test: the format, in the engine alone. Ends on "arena waves test: N passed, M failed".
-void test_f()
+void arenawavesTest_f()
 {
     int        passed = 0, failed = 0;
     const auto verdict = [&](bool ok, const char* what)
@@ -739,12 +739,12 @@ bool parse(const char* text, Preset& out, za::String& report)
         {
             if (ZA_STRCMP(word, "arena_waves") != 0 || n < 2)
             {
-                say(report, lineNo, "not an arena preset (it starts with arena_waves <version>)", "");
+                arenawavesSay(report, lineNo, "not an arena preset (it starts with arena_waves <version>)", "");
                 return false;
             }
             if (Q_atoi(t[1].key) < 1 || Q_atoi(t[1].key) > fileVersion)
             {
-                say(report, lineNo, "a version this game doesn't know", t[1].key);
+                arenawavesSay(report, lineNo, "a version this game doesn't know", t[1].key);
                 return false;
             }
             header = true;
@@ -765,14 +765,14 @@ bool parse(const char* text, Preset& out, za::String& report)
             }
             else
             {
-                say(report, lineNo, "an unknown after", t[1].key);
+                arenawavesSay(report, lineNo, "an unknown after", t[1].key);
             }
         }
         else if (!ZA_STRCMP(word, "wave"))
         {
             if (static_cast<int>(out.waves.size()) >= maxWaves)
             {
-                say(report, lineNo, "too many waves", "");
+                arenawavesSay(report, lineNo, "too many waves", "");
                 continue;
             }
             Wave w;
@@ -784,7 +784,7 @@ bool parse(const char* text, Preset& out, za::String& report)
                 }
                 else
                 {
-                    say(report, lineNo, "an unknown word on a wave", t[i].key);
+                    arenawavesSay(report, lineNo, "an unknown word on a wave", t[i].key);
                 }
             }
             out.waves.pushBack(static_cast<Wave&&>(w));
@@ -793,13 +793,13 @@ bool parse(const char* text, Preset& out, za::String& report)
         {
             if (out.waves.empty())
             {
-                say(report, lineNo, "an entry before any wave", "");
+                arenawavesSay(report, lineNo, "an entry before any wave", "");
                 continue;
             }
             Wave& w = out.waves.back();
             if (static_cast<int>(w.entries.size()) >= maxEntries)
             {
-                say(report, lineNo, "too many entries in this wave", "");
+                arenawavesSay(report, lineNo, "too many entries in this wave", "");
                 continue;
             }
             Entry e;
@@ -845,19 +845,19 @@ bool parse(const char* text, Preset& out, za::String& report)
                 }
                 else
                 {
-                    say(report, lineNo, "an unknown word on an entry", k);
+                    arenawavesSay(report, lineNo, "an unknown word on an entry", k);
                 }
             }
             w.entries.pushBack(e);
         }
         else
         {
-            say(report, lineNo, "a line this game doesn't understand", word);
+            arenawavesSay(report, lineNo, "a line this game doesn't understand", word);
         }
     }
     if (!header)
     {
-        say(report, lineNo, "not an arena preset (it's empty)", "");
+        arenawavesSay(report, lineNo, "not an arena preset (it's empty)", "");
         return false;
     }
     return true;
@@ -1155,7 +1155,7 @@ void registerCommands()
     Cmd_AddCommand("vr_arena_assign", assign_f);
     Cmd_AddCommand("vr_arena_preset_list", list_f);
     Cmd_AddCommand("vr_arena_waves_fixture", fixture_f);
-    Cmd_AddCommand("vr_arena_waves_test", test_f);
+    Cmd_AddCommand("vr_arena_waves_test", arenawavesTest_f);
 }
 
 // ---- QC's ----------------------------------------------------------------------------------------------------------

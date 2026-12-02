@@ -168,7 +168,7 @@ constexpr float turnSpeed     = 120.f; // degrees a second, the stick all the wa
     return hand == HAND_MAIN ? "B" : "Y";
 }
 
-void say(const za::String& text, double seconds = 4.0)
+void posingSay(const za::String& text, double seconds = 4.0)
 {
     feedback      = text;
     feedbackUntil = realtime + seconds;
@@ -246,7 +246,7 @@ void confirm()
     const Candidate& c = latest;
     if (!c.valid)
     {
-        say("nothing to set yet: put the hand on the weapon");
+        posingSay("nothing to set yet: put the hand on the weapon");
         return;
     }
     Step       step;
@@ -391,17 +391,17 @@ void confirm()
                    c.inHolsterFwd,
                    c.inHolsterUp};
     solvedUntil = realtime + solvedShowSeconds; // the grip it gives, for a moment
-    say(buf);
+    posingSay(buf);
     qvr::menuui::uiSound(qvr::menuui::UiSound::Pickup);
     haptics::pulse(posingHand(), 0.05f, 0.7f);
     haptics::pulse(confirmHand(), 0.05f, 0.7f);
 }
 
-void undo()
+void posingUndo()
 {
     if (undoSteps.empty())
     {
-        say("nothing to undo");
+        posingSay("nothing to undo");
         return;
     }
     const Step step = ZA_MOVE(undoSteps.back());
@@ -416,7 +416,7 @@ void undo()
         current.holster.fromSettings = true; // the weapon back where the settings now put it
         current.holster.grabHand     = -1;
     }
-    say("undone: " + step.what);
+    posingSay("undone: " + step.what);
     qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
     if (current.active)
     {
@@ -602,7 +602,7 @@ void confirm_f()
 
 void undo_f()
 {
-    undo();
+    posingUndo();
 }
 
 void next_f()
@@ -875,7 +875,7 @@ bool button(int hand, Button b, bool down)
                 confirm();
                 break;
             case Button::Secondary:
-                undo();
+                posingUndo();
                 break;
             case Button::Trigger:
                 next();
@@ -898,7 +898,7 @@ bool button(int hand, Button b, bool down)
             confirm();
             break;
         case Button::Secondary:
-            undo();
+            posingUndo();
             break;
         case Button::Trigger:
             next();

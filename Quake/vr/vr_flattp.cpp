@@ -77,7 +77,7 @@ constexpr float swapBelow = 0.5f; // the near shoulder's arm clear for less than
 constexpr float swapBetter = 0.25f; // by this much
 constexpr float swapBack   = 0.9f;  // and back once the near shoulder's arm is clear this far again
 
-struct State
+struct FlattpState
 {
     float     share{1.f};     // how far out along the arm (0..1)
     float     side{1.f};      // -1 the left shoulder .. 1 the right, eased through a swap
@@ -109,8 +109,8 @@ struct Memo
 // A seat's third-person camera (SPLITSCREEN.md, phase 4a): the seat owns it (seat::Part::FlatTp).
 struct SeatTp
 {
-    State st;
-    Memo  memo;
+    FlattpState st;
+    Memo        memo;
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4a): the current seat's (seat::Part::FlatTp)
@@ -118,7 +118,7 @@ struct SeatTp
 {
     return seat::part<SeatTp>(seat::current(), seat::Part::FlatTp);
 }
-[[nodiscard]] State& st()
+[[nodiscard]] FlattpState& st()
 {
     return seatTp().st;
 }
@@ -273,7 +273,7 @@ struct Arm
     return solidAt(cam) ? eye : cam;
 }
 
-[[nodiscard]] glm::vec3 place(const glm::vec3& eye, const glm::vec3& aim, float share, float side)
+[[nodiscard]] glm::vec3 flattpPlace(const glm::vec3& eye, const glm::vec3& aim, float share, float side)
 {
     const Arm arm = armFor(aim, side);
     return keepOut(eye, eye + arm.at(za::min(share, allowedShare(eye, arm))));
@@ -363,7 +363,7 @@ constexpr int    walkStrafeEvery = 72;
 constexpr float  walkTurn        = 0.75f; // degrees a frame
 constexpr int    dirCount        = 16;
 
-struct Test
+struct FlattpTest
 {
     int            phase{0};
     double         phaseAt{0.0};
@@ -382,7 +382,7 @@ struct Test
     glm::vec3      startOrigin{0.f};
     glm::vec3      point0{0.f}; // the aim's point before the camera turned
 };
-Test            test;                       // seat-shared: a test's own (one at a time)
+FlattpTest      test;                       // seat-shared: a test's own (one at a time)
 const glm::vec3 testTurn{20.f, 15.f, 10.f}; // the camera's turn the test asks for (pitch, yaw, roll)
 
 void check(bool ok, const char* what)
@@ -562,7 +562,7 @@ void checkAim(const char* when)
 
 void testFrame()
 {
-    Test& t = test;
+    FlattpTest& t = test;
     if (t.phase == 0)
     {
         return;
@@ -881,14 +881,14 @@ void testFrame()
     }
 }
 
-void test_f()
+void flattpTest_f()
 {
     if (!flatplay::active())
     {
         Con_Printf("flattp: flatscreen play only (start the game with -flatscreenmode)\n");
         return;
     }
-    test           = Test{};
+    test           = FlattpTest{};
     test.shots     = Cmd_Argc() > 1 && q_strcasecmp(Cmd_Argv(1), "shots") == 0;
     const float* o = cl_entities[cl.viewentity].origin;
     q_snprintf(test.startPos, sizeof(test.startPos), "setpos %.1f %.1f %.1f\n", o[0], o[1], o[2]);
@@ -909,7 +909,7 @@ void toggle_f()
     Con_Printf("Third-person camera %s.\n", vr_flat_tp.value != 0.f ? "on" : "off");
 }
 
-void status_f()
+void flattpStatus_f()
 {
     Con_Printf("third-person camera: %s (vr_flat_tp %g; up: %d, away from the eyes: %d)\n",
                vr_flat_tp.value != 0.f ? "on" : "off",
@@ -1006,7 +1006,7 @@ glm::vec3 camera(const glm::vec3& eye, const glm::vec3& aim)
     m.side  = st().side;
     m.eye   = eye;
     m.aim   = aim;
-    m.cam   = place(eye, aim, st().share, st().side);
+    m.cam   = flattpPlace(eye, aim, st().share, st().side);
     return m.cam;
 }
 
@@ -1130,8 +1130,8 @@ void frame(bool modeOn)
 void init()
 {
     Cmd_AddCommand("vr_flat_tp_toggle", toggle_f);
-    Cmd_AddCommand("vr_flat_tp_status", status_f);
-    Cmd_AddCommand("vr_flat_tp_test", test_f);
+    Cmd_AddCommand("vr_flat_tp_status", flattpStatus_f);
+    Cmd_AddCommand("vr_flat_tp_test", flattpTest_f);
 }
 
 } // namespace qvr::flattp

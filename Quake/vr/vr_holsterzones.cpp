@@ -90,7 +90,7 @@ struct Drag
     glm::vec3 sizeStart{1.f};
 };
 
-struct State
+struct HolsterzonesState
 {
     Drawn    drawn[ZoneCount];
     HandPick hands[HAND_COUNT];
@@ -99,15 +99,15 @@ struct State
     bool      cloned{false};
     glm::mat4 mirror{1.f};
 };
-State zoneState;
+HolsterzonesState zoneState;
 
 // A kind's settings: hip, upper, shoulder, ammo pouch, grenade pouch.
-struct Kind
+struct HolsterzonesKind
 {
     cvar_t *x, *y, *z, *depth, *width, *height, *reach, *drag;
 };
 
-[[nodiscard]] Kind kindOf(int zone)
+[[nodiscard]] HolsterzonesKind kindOf(int zone)
 {
     switch (zone)
     {
@@ -249,9 +249,9 @@ void frameOf(const hands::State& s, int zone, const glm::vec3& pivot, glm::vec3&
 {
     glm::vec3 out, side, up, at;
     frameOf(s, zone, pivot, out, side, up, at);
-    const Kind  k     = kindOf(zone);
-    const float reach = za::max(0.f, k.reach->value) * za::max(0.05f, vr_holster_zone_scale.value);
-    Box         b;
+    const HolsterzonesKind k     = kindOf(zone);
+    const float            reach = za::max(0.f, k.reach->value) * za::max(0.05f, vr_holster_zone_scale.value);
+    Box                    b;
     b.axis[0] = out;
     b.axis[1] = side;
     b.axis[2] = up;
@@ -723,14 +723,14 @@ bool dragGrip(int hand, bool down)
     {
         return false;
     }
-    const Kind  k     = kindOf(best);
-    const Drag& other = zoneState.drag[1 - hand];
-    d.zone            = best;
-    d.resize          = other.zone >= 0 && !other.resize && kindIndex(other.zone) == kindIndex(best);
-    d.handStart       = bodyLocal(s, best, bestPivot, s.pos[hand]);
-    d.offsetStart     = {k.x->value, k.y->value, k.z->value};
-    d.spreadStart     = za::max(0.5f, glm::distance(s.pos[HAND_OFF], s.pos[HAND_MAIN]));
-    d.sizeStart       = {k.depth->value, k.width->value, k.height->value};
+    const HolsterzonesKind k     = kindOf(best);
+    const Drag&            other = zoneState.drag[1 - hand];
+    d.zone                       = best;
+    d.resize                     = other.zone >= 0 && !other.resize && kindIndex(other.zone) == kindIndex(best);
+    d.handStart                  = bodyLocal(s, best, bestPivot, s.pos[hand]);
+    d.offsetStart                = {k.x->value, k.y->value, k.z->value};
+    d.spreadStart                = za::max(0.5f, glm::distance(s.pos[HAND_OFF], s.pos[HAND_MAIN]));
+    d.sizeStart                  = {k.depth->value, k.width->value, k.height->value};
     dragHaptic(hand);
     return true;
 }
@@ -746,7 +746,7 @@ void dragFrame()
         {
             continue; // (switched off while held: kept still until the grip lets go)
         }
-        const Kind k = kindOf(d.zone);
+        const HolsterzonesKind k = kindOf(d.zone);
         if (d.resize)
         {
             const Drag& other = zoneState.drag[1 - hand];

@@ -157,7 +157,7 @@ struct Junction
     float along{0.f};
 };
 
-struct Kind
+struct BeastarmourKind
 {
     char                  model[MAX_QPATH]{};
     int                   group{0};
@@ -192,7 +192,8 @@ struct Placed
     glm::vec3 restT{0.f};
 };
 
-za::Vector<Kind> kinds; // seat-shared: the data file's (reserved once, when read: the models' names handed to QC stay where they are)
+za::Vector<BeastarmourKind>
+    kinds; // seat-shared: the data file's (reserved once, when read: the models' names handed to QC stay where they are)
 // The shaped pieces' debris models' names handed to QC (pieceModel): each kept for good, never rewritten.
 constexpr int maxDebrisNames = 128;
 struct DebrisNames
@@ -242,7 +243,7 @@ int studioAloneSel = -1; // (... worn alone: its subject draws that part's piece
 }
 
 // Whether piece or part `i` of `k` is armour.txt's `part` (or its junction the part's sleeve): its own part, else its slot's.
-[[nodiscard]] bool isPart(const Kind& k, int i, int part)
+[[nodiscard]] bool isPart(const BeastarmourKind& k, int i, int part)
 {
     const Slot& s = k.slot[i];
     if (s.tweakPart >= 0)
@@ -258,7 +259,7 @@ int studioAloneSel = -1; // (... worn alone: its subject draws that part's piece
 // Each piece's and part's worn-mask bit: its slot's; a part with its own armour.txt part (tweakPart) the next bit past the
 // ten slots, each piece of it its own (the scrag's tail1-4 four bits, each segment breaking alone: ROUND26.md,
 // "scragtail"); none left: its slot's.
-void assignBits(Kind& k)
+void assignBits(BeastarmourKind& k)
 {
     int next = agarmor::NumPieces;
     for (int i = 0; i < k.numParts; i++)
@@ -286,7 +287,7 @@ void assignBits(Kind& k)
 
 // How many ways bit `bit`'s slot's share is split for it (bitSplit): its slot and each armour.txt part of the slot
 // alike, then a part's share among its bits.
-[[nodiscard]] int splitOf(const Kind& k, int bit)
+[[nodiscard]] int splitOf(const BeastarmourKind& k, int bit)
 {
     const Slot* self = nullptr;
     for (int i = 0; i < k.numParts && !self; i++)
@@ -328,7 +329,7 @@ void assignBits(Kind& k)
 }
 
 // The `n`th piece or part of `k` on worn-mask bit `bit` (QC's piece codes: bit + entryStride x n); nullptr none.
-[[nodiscard]] const Slot* entryOf(const Kind& k, int bit, int n)
+[[nodiscard]] const Slot* entryOf(const BeastarmourKind& k, int bit, int n)
 {
     for (int i = 0; i < k.numParts; i++)
     {
@@ -350,9 +351,9 @@ void load()
         Con_DPrintf("beastarmour: no data/beastarmour.txt\n");
         return;
     }
-    za::Vector<Kind> fresh;
-    int              last = -1; // (the last piece line's slot of fresh.back(): an `anchors` line is its)
-    const char*      p    = text;
+    za::Vector<BeastarmourKind> fresh;
+    int                         last = -1; // (the last piece line's slot of fresh.back(): an `anchors` line is its)
+    const char*                 p    = text;
     while (p && *p)
     {
         char line[512];
@@ -373,7 +374,7 @@ void load()
         float lo = 0.f, hi = 0.f;
         if (!ZA_STRCMP(word, "kind") && sscanf(line, "%*s %63s %d", model, &a) == 2)
         {
-            Kind k;
+            BeastarmourKind k;
             q_strlcpy(k.model, model, sizeof(k.model));
             k.group = a;
             fresh.pushBack(k);
@@ -391,11 +392,11 @@ void load()
                  (!fresh.back().slot[a].on || fresh.back().numParts < maxParts))
         {
             // (a slot's second line: a part of it on another bone)
-            Kind& f = fresh.back();
-            last    = f.slot[a].on ? f.numParts : a;
-            Slot& s = f.slot[f.slot[a].on ? f.numParts++ : a];
-            s.on    = true;
-            s.owner = a;
+            BeastarmourKind& f = fresh.back();
+            last               = f.slot[a].on ? f.numParts : a;
+            Slot& s            = f.slot[f.slot[a].on ? f.numParts++ : a];
+            s.on               = true;
+            s.owner            = a;
             q_strlcpy(s.bone, bone, sizeof(s.bone));
             q_strlcpy(s.model, piece, sizeof(s.model));
             q_strlcpy(s.drawn, piece, sizeof(s.drawn));
@@ -409,7 +410,7 @@ void load()
     }
     free(text);
     kinds.reserve(fresh.size());
-    for (Kind& k : fresh)
+    for (BeastarmourKind& k : fresh)
     {
         assignBits(k);
         kinds.pushBack(k);
@@ -417,7 +418,7 @@ void load()
 }
 
 // The kind of model `name` (a suffix "#..." of a rig's copy ignored); nullptr none.
-Kind* kindOf(const char* name)
+BeastarmourKind* kindOf(const char* name)
 {
     if (!loaded)
     {
@@ -429,7 +430,7 @@ Kind* kindOf(const char* name)
     }
     const char*     hash = ZA_STRCHR(name, '#');
     const za::SizeT len  = hash ? static_cast<za::SizeT>(hash - name) : ZA_STRLEN(name);
-    for (Kind& k : kinds)
+    for (BeastarmourKind& k : kinds)
     {
         if (ZA_STRLEN(k.model) == len && !ZA_STRNCMP(k.model, name, len))
         {
@@ -439,7 +440,7 @@ Kind* kindOf(const char* name)
     return nullptr;
 }
 
-Kind* kindOf(edict_t* ent)
+BeastarmourKind* kindOf(edict_t* ent)
 {
     return ent && !ent->free && ent->v.model ? kindOf(PR_GetString(ent->v.model)) : nullptr;
 }
@@ -543,7 +544,7 @@ void shapeTris(Slot& s)
 // fiend's breastplate to his back plate), else to the nearest piece on the first bone up its rig that has one (the
 // chanfron to the collar, a bracer to its pauldron, a pauldron to the cuirass). The first piece of the rig's root bone
 // joins none.
-void joinsOf(Kind& k, const ragdoll::Rig& rig)
+void joinsOf(BeastarmourKind& k, const ragdoll::Rig& rig)
 {
     for (int i = 0; i < k.numParts; i++)
     {
@@ -722,7 +723,7 @@ void sleeveEnds(const Override& o, const glm::vec3& dir, glm::vec3* rimA, glm::v
 }
 
 // The junctions in the rest pose (each piece worn's to the piece it joins, both tweaked), their leather's vertices.
-void buildJunctions(Kind& k)
+void buildJunctions(BeastarmourKind& k)
 {
     k.numJunctions = 0;
     k.lp.clear();
@@ -881,7 +882,7 @@ void buildJunctions(Kind& k)
 }
 
 // The models made from these tweaks given back (made again when next drawn).
-void forget(Kind& k)
+void forget(BeastarmourKind& k)
 {
     for (Slot& s : k.slot)
     {
@@ -900,7 +901,7 @@ void forget(Kind& k)
 
 // armour.txt's tweaks for the kind taken again when they changed: each piece's, its shape (its triangles, its model),
 // its junction's; the junctions made again.
-void refresh(Kind& k)
+void refresh(BeastarmourKind& k)
 {
     if (!k.ok || k.gen == armourdata::generation())
     {
@@ -946,7 +947,7 @@ void refresh(Kind& k)
 
 // The monster's rig and rest pose: each piece's bone and the vertices it is fitted by, each piece model's triangles,
 // the junctions.
-bool resolve(Kind& k)
+bool resolve(BeastarmourKind& k)
 {
     if (k.resolved)
     {
@@ -1055,9 +1056,9 @@ bool resolve(Kind& k)
     return true;
 }
 
-Kind* ready(edict_t* ent)
+BeastarmourKind* ready(edict_t* ent)
 {
-    Kind* k = kindOf(ent);
+    BeastarmourKind* k = kindOf(ent);
     return k && resolve(*k) ? k : nullptr;
 }
 
@@ -1266,7 +1267,7 @@ float crossing(const Slot& s, const Placed& pl, const glm::vec3& a, const glm::v
 // there; neither worn, or the junctions off, collapsed (not drawn). Returns the junctions drawn.
 // `placeFn(slot, placed)`: where a piece is now (place's; placeClient's on a remote client).
 template <class PlaceFn>
-int junctionBonesBy(const Kind& k, int pieces, const glm::vec3& base, float* out, PlaceFn&& placeFn)
+int junctionBonesBy(const BeastarmourKind& k, int pieces, const glm::vec3& base, float* out, PlaceFn&& placeFn)
 {
     ZA_MEMSET(out, 0, sizeof(float) * 12u * static_cast<za::SizeT>(2 * k.numJunctions));
     int drawn = 0;
@@ -1300,13 +1301,18 @@ int junctionBonesBy(const Kind& k, int pieces, const glm::vec3& base, float* out
     return drawn;
 }
 
-int junctionBones(edict_t* ent, const Kind& k, int pieces, const glm::vec3& base, float* out, const hitmodel::DrawnLerp* lerp = nullptr)
+int junctionBones(edict_t*                   ent,
+                  const BeastarmourKind&     k,
+                  int                        pieces,
+                  const glm::vec3&           base,
+                  float*                     out,
+                  const hitmodel::DrawnLerp* lerp = nullptr)
 {
     return junctionBonesBy(k, pieces, base, out, [&](const Slot& s, Placed& pl) { return place(ent, s, pl, lerp); });
 }
 
 // A junction vertex posed by `bones` (as the skinned path blends them).
-[[nodiscard]] glm::vec3 posedLeather(const Kind& k, int v, const float* bones)
+[[nodiscard]] glm::vec3 posedLeather(const BeastarmourKind& k, int v, const float* bones)
 {
     const int        j = k.lj[static_cast<za::SizeT>(v)];
     const float      w = k.lw[static_cast<za::SizeT>(v)];
@@ -1427,7 +1433,7 @@ bool makeTweaked(qmodel_t* mod, const char* base)
         load();
     }
     const Slot* s = nullptr;
-    for (Kind& k : kinds)
+    for (BeastarmourKind& k : kinds)
     {
         bool mine = false;
         for (const Slot& x : k.slot)
@@ -1509,7 +1515,7 @@ bool makeTweaked(qmodel_t* mod, const char* base)
 
 // "<beast model>#bridge": its junctions' leather, each vertex on its junction's two bones (its piece's end, the joined
 // piece's: blended along it), mapped on the humanoids' leather block as their joints' (vr_agarmor_bridge.cpp).
-bool makeLeather(qmodel_t* mod, Kind& k)
+bool makeLeather(qmodel_t* mod, BeastarmourKind& k)
 {
     qmodel_t*   skins = Mod_ForName(leatherSkins, false);
     const auto* kh = skins && skins->type == mod_alias ? static_cast<const aliashdr_t*>(Mod_Extradata(skins)) : nullptr;
@@ -1552,7 +1558,7 @@ bool makeLeather(qmodel_t* mod, Kind& k)
 }
 
 // (FNV-1a over the junctions' leather as made: its vertices, normals, weights and triangles)
-[[nodiscard]] za::U32 hashLeather(const Kind& k)
+[[nodiscard]] za::U32 hashLeather(const BeastarmourKind& k)
 {
     za::U32    h   = 2166136261u;
     const auto mix = [&h](const void* p, za::SizeT n)
@@ -1583,7 +1589,7 @@ void info_f()
         load();
     }
     const bool labels = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "labels");
-    for (Kind& k : kinds)
+    for (BeastarmourKind& k : kinds)
     {
         resolve(k);
         if (labels)
@@ -1681,46 +1687,46 @@ bool kindNamed(const char* model)
 
 int slots(edict_t* ent)
 {
-    const Kind* k = ready(ent);
+    const BeastarmourKind* k = ready(ent);
     return k ? k->mask : 0;
 }
 
 int cuirassGroup(edict_t* ent)
 {
-    const Kind* k = ready(ent);
+    const BeastarmourKind* k = ready(ent);
     return k ? k->group & k->mask : 0;
 }
 
 namespace
 {
-const char* debrisModel(Kind& k, int code);
+const char* debrisModel(BeastarmourKind& k, int code);
 } // namespace
 
 const char* pieceModel(edict_t* ent, int code)
 {
     // (the one it is drawn with: shaped by armour.txt, "<model>#tweak", made as it loads; the debris keeps the worn
     // size and shape: his note 2026-11-27, plates "bigger after they have been detached")
-    Kind* k = kindOf(ent);
+    BeastarmourKind* k = kindOf(ent);
     return k ? debrisModel(*k, code) : "";
 }
 
 int bitOwner(edict_t* ent, int bit)
 {
-    const Kind* k = kindOf(ent);
-    const Slot* s = k ? entryOf(*k, bit, 0) : nullptr;
+    const BeastarmourKind* k = kindOf(ent);
+    const Slot*            s = k ? entryOf(*k, bit, 0) : nullptr;
     return s ? s->owner : -1;
 }
 
 int bitSplit(edict_t* ent, int bit)
 {
-    const Kind* k = kindOf(ent);
+    const BeastarmourKind* k = kindOf(ent);
     return k ? splitOf(*k, bit) : 1;
 }
 
 int bitEntries(edict_t* ent, int bit)
 {
-    const Kind* k = kindOf(ent);
-    int         n = 0;
+    const BeastarmourKind* k = kindOf(ent);
+    int                    n = 0;
     while (k && entryOf(*k, bit, n))
     {
         n++;
@@ -1731,7 +1737,7 @@ int bitEntries(edict_t* ent, int bit)
 namespace
 {
 // (code: a worn-mask bit + entryStride x n, the bit's nth piece: the scrag's tail's segments)
-const char* debrisModel(Kind& k, int code)
+const char* debrisModel(BeastarmourKind& k, int code)
 {
     if (code < 0 || !entryOf(k, code % entryStride, code / entryStride))
     {
@@ -1781,8 +1787,8 @@ namespace
 {
 int shotPieceOn(edict_t* ent, const float* at, const float* dir, int mask, const hitmodel::DrawnLerp* lerp)
 {
-    const Kind*     k = ready(ent);
-    const glm::vec3 d = geom::safeNormalize(geom::vec(dir), glm::vec3{0.f}, 1e-6f);
+    const BeastarmourKind* k = ready(ent);
+    const glm::vec3        d = geom::safeNormalize(geom::vec(dir), glm::vec3{0.f}, 1e-6f);
     if (!k)
     {
         return -2;
@@ -1817,7 +1823,7 @@ int shotPieceOn(edict_t* ent, const float* at, const float* dir, int mask, const
 
 int pieceAt(edict_t* ent, const float* at)
 {
-    const Kind* k = ready(ent);
+    const BeastarmourKind* k = ready(ent);
     if (!k)
     {
         return -2;
@@ -1845,8 +1851,8 @@ int pieceAt(edict_t* ent, const float* at)
 
 za::U32 pieceBones(edict_t* ent, int slot)
 {
-    const Kind* k     = ready(ent);
-    za::U32     bones = 0u;
+    const BeastarmourKind* k     = ready(ent);
+    za::U32                bones = 0u;
     for (int i = 0; k && slot >= 0 && slot < agarmor::NumMaskBits && i < k->numParts; i++)
     {
         const Slot& s = k->slot[i];
@@ -1860,7 +1866,7 @@ za::U32 pieceBones(edict_t* ent, int slot)
 void plateWhere(edict_t* ent, int code, int what, float* out)
 {
     out[0] = out[1] = out[2] = 0.f;
-    const Kind* k            = ready(ent);
+    const BeastarmourKind* k = ready(ent);
     // (code: a worn-mask bit, + entryStride x n its nth piece: the scrag's tail's segments; QC's debris)
     const Slot* s = k && code >= 0 ? entryOf(*k, code % entryStride, code / entryStride) : nullptr;
     Placed      pl;
@@ -1916,7 +1922,7 @@ constexpr float hitCheckReach = 64.f; // units: the shot from this far out, to a
 // behind the server's; a lerp begun out of turn); the stored frames 85-96% (ROUND26.md "drawnhits")
 constexpr float hitCheckLeast = 0.965f;
 
-void hitSample(edict_t* ent, const Kind& k, const Slot& s, const Placed& drawn, int pieces, const hitmodel::DrawnLerp* lerp)
+void hitSample(edict_t* ent, const BeastarmourKind& k, const Slot& s, const Placed& drawn, int pieces, const hitmodel::DrawnLerp* lerp)
 {
     HitCheck&       c      = hitCheck;
     const glm::vec3 centre = drawn.origin + drawn.axes * ((s.lo + s.hi) * 0.5f) * drawn.scale;
@@ -2146,8 +2152,8 @@ namespace
 void relinkBody(entity_t* e, int num, int type, int pieces, int wear, edict_t* ent)
 {
     QVR_PROFILE("beast armour");
-    const bool local = ent != nullptr;
-    Kind*      k     = local ? ready(ent) : kindOf(e->model->name);
+    const bool       local = ent != nullptr;
+    BeastarmourKind* k     = local ? ready(ent) : kindOf(e->model->name);
     if (!k || kindOf(e->model->name) != k || (!local && !resolve(*k)))
     {
         return;
@@ -2369,7 +2375,7 @@ bool makeModel(qmodel_t* mod)
     if (strings::endsWith(mod->name, leatherSuffix))
     {
         q_strlcpy(base, mod->name, za::min(sizeof(base), len - ZA_STRLEN(leatherSuffix) + 1));
-        Kind* k = kindOf(base);
+        BeastarmourKind* k = kindOf(base);
         return k && resolve(*k) && makeLeather(mod, *k);
     }
     return false;
@@ -2393,8 +2399,8 @@ int partPieces(int i, int part, int side)
     {
         return 0;
     }
-    Kind& k    = kinds[static_cast<za::SizeT>(i)];
-    int   bits = 0;
+    BeastarmourKind& k    = kinds[static_cast<za::SizeT>(i)];
+    int              bits = 0;
     for (int s = 0; resolve(k) && s < k.numParts; s++)
     {
         const bool left   = (k.slot[s].owner - agarmor::PauldronL) % 2 == 0;
@@ -2407,7 +2413,7 @@ int partPieces(int i, int part, int side)
 
 bool partFrame(edict_t* ent, int pieces, glm::vec3& centre, glm::mat3& parent)
 {
-    const Kind* k = ready(ent);
+    const BeastarmourKind* k = ready(ent);
     for (int i = 0; k && i < k->numParts; i++)
     {
         const Slot& s = k->slot[i];
@@ -2431,7 +2437,7 @@ bool partFrame(edict_t* ent, int pieces, glm::vec3& centre, glm::mat3& parent)
 
 void outline(edict_t* ent, int pieces, bool sleeve)
 {
-    const Kind* k = ready(ent);
+    const BeastarmourKind* k = ready(ent);
     if (!k)
     {
         return;
@@ -2500,7 +2506,7 @@ const char* kindModel(int i)
 
 int kindIndex(const char* model)
 {
-    const Kind* k = kindOf(model);
+    const BeastarmourKind* k = kindOf(model);
     return k ? static_cast<int>(k - kinds.data()) : -1;
 }
 
@@ -2510,7 +2516,7 @@ int kindSlots(int i)
     {
         return 0;
     }
-    Kind& k = kinds[static_cast<za::SizeT>(i)];
+    BeastarmourKind& k = kinds[static_cast<za::SizeT>(i)];
     return resolve(k) ? k.mask : 0;
 }
 
@@ -2521,7 +2527,7 @@ int joins(int i, int slot)
     {
         return -1;
     }
-    Kind& k = kinds[static_cast<za::SizeT>(i)];
+    BeastarmourKind& k = kinds[static_cast<za::SizeT>(i)];
     return resolve(k) && slot < k.numParts && k.slot[slot].on ? k.slot[slot].joins : -1;
 }
 
@@ -2531,7 +2537,7 @@ bool junctionMade(int i, int slot)
     {
         return false;
     }
-    Kind& k = kinds[static_cast<za::SizeT>(i)];
+    BeastarmourKind& k = kinds[static_cast<za::SizeT>(i)];
     for (int j = 0; resolve(k) && j < k.numJunctions; j++)
     {
         if (k.junction[j].child == slot)
@@ -2558,7 +2564,7 @@ bool pieceExtent(int i, int slot, float* lo, float* hi)
     {
         return false;
     }
-    Kind& k = kinds[static_cast<za::SizeT>(i)];
+    BeastarmourKind& k = kinds[static_cast<za::SizeT>(i)];
     if (!resolve(k) || !k.slot[slot].on)
     {
         return false;
@@ -2577,15 +2583,15 @@ za::U32 leatherHash(int i)
     {
         return 0u;
     }
-    Kind& k = kinds[static_cast<za::SizeT>(i)];
+    BeastarmourKind& k = kinds[static_cast<za::SizeT>(i)];
     return resolve(k) ? hashLeather(k) : 0u;
 }
 
 JunctionCheck checkJunction(edict_t* ent, int slot, int pieces)
 {
-    JunctionCheck out;
-    Kind*         k = ready(ent);
-    float         bones[maxLeatherBones * 12];
+    JunctionCheck    out;
+    BeastarmourKind* k = ready(ent);
+    float            bones[maxLeatherBones * 12];
     if (!k || junctionBones(ent, *k, pieces, glm::vec3{0.f}, bones) <= 0)
     {
         return out;
@@ -2777,7 +2783,7 @@ void lookCheck_f()
     int            shaped = 0;
     for (za::SizeT k = 0; k < kinds.size(); k++)
     {
-        Kind& kd = kinds[k];
+        BeastarmourKind& kd = kinds[k];
         if (!resolve(kd))
         {
             continue;
@@ -2920,7 +2926,7 @@ void poseOf(const aliashdr_t* hdr, int pose, za::Vector<glm::vec3>& p, za::Vecto
 }
 
 // The armour's triangles placed on pose `p` (each piece by its anchors' rigid fit), the piece of each.
-void armourOn(const Kind& k, const za::Vector<glm::vec3>& p, za::Vector<glm::vec3>& tri, za::Vector<int>& owner)
+void armourOn(const BeastarmourKind& k, const za::Vector<glm::vec3>& p, za::Vector<glm::vec3>& tri, za::Vector<int>& owner)
 {
     tri.clear();
     owner.clear();
@@ -3014,7 +3020,7 @@ void test_f()
         tally.check(ok);
         Con_Printf("beastfit: %s %s: %.3f (limit %.3f)\n", ok ? "PASS" : "FAIL", what, value, limit);
     };
-    for (Kind& k : kinds)
+    for (BeastarmourKind& k : kinds)
     {
         const Target* tg = nullptr;
         for (const Target& t : targets)
@@ -3031,7 +3037,7 @@ void test_f()
         const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(m));
         const bool mirrored = ZA_STRCMP(k.model, "progs/dog.mdl") != 0; // (the rottweiler as he likes it: each side its own)
         // (pass 0: the kind as made, every tweak off; pass 1: armour.txt's tweaks on, the information line)
-        Kind untweaked = k;
+        BeastarmourKind untweaked = k;
         for (int i = 0; i < untweaked.numParts; i++)
         {
             untweaked.slot[i].tw = Override{};
@@ -3039,12 +3045,12 @@ void test_f()
         }
         for (int pass = 0; pass < 2; pass++)
         {
-            judge                    = pass == 0;
-            info                     = Info{};
-            const Kind&           kk = judge ? untweaked : k;
-            za::Vector<glm::vec3> p, n, tri;
-            za::Vector<int>       owner;
-            const int             nv = hdr->numverts;
+            judge                     = pass == 0;
+            info                      = Info{};
+            const BeastarmourKind& kk = judge ? untweaked : k;
+            za::Vector<glm::vec3>  p, n, tri;
+            za::Vector<int>        owner;
+            const int              nv = hdr->numverts;
             // The rest pose: coverage, gap, size, the face.
             poseOf(hdr, 0, p, n);
             armourOn(kk, p, tri, owner);

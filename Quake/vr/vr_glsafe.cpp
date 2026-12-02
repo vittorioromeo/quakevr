@@ -89,7 +89,7 @@ struct Step
     char   text[stepLength];
 };
 
-struct State
+struct GlsafeState
 {
     Step     steps[stepCount]{};
     long     total = 0; // steps recorded (steps[total % stepCount] is the next)
@@ -118,7 +118,7 @@ struct State
     bool       liteFirstTaken    = false; // VR_GLESWorldLiteFirst gave the first set's form
     bool       keptBuffersLogged = false;
 };
-State glsafe;
+GlsafeState glsafe;
 
 constexpr double aliveEveryMs = 5000.0; // "== alive at" in gl_startup.log while the start runs (how long a stopped start lived)
 // A start that never reached its first map counts against the full renderer (automatic safe mode next time) only when
@@ -1652,7 +1652,7 @@ void retry_f()
     Con_Printf("The next start tries the full renderer (automatic safe mode off; vr_glsafe is %s)\n", vr_glsafe.string);
 }
 
-void status_f()
+void glsafeStatus_f()
 {
     Con_Printf("GL safe mode: %s\n", VR_GLSafeDescribe());
     for (int bit = 1; bit <= VR_GLSAFE_VERTEX_ONLY; bit <<= 1)
@@ -1821,7 +1821,7 @@ void judgeTest_f()
 extern "C" void VR_GLSafeInit(void)
 {
     Cmd_AddCommand("vr_glsafe_retry", retry_f);
-    Cmd_AddCommand("vr_glsafe_status", status_f);
+    Cmd_AddCommand("vr_glsafe_status", glsafeStatus_f);
     Cmd_AddCommand("vr_gles_report", glesReport_f);
     Cmd_AddCommand("vr_gles_readback_test", readbackTest_f);
     Cmd_AddCommand("vr_glsafe_judge_test", judgeTest_f);

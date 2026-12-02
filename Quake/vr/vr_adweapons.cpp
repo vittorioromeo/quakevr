@@ -62,10 +62,10 @@ namespace qvr::adweapons
 namespace
 {
 
-constexpr za::SizeT headerSize = 84;
-constexpr int       frameCount = 9; // the Quake VR weapons' (their animations' frame numbers stay in range)
-constexpr byte      capColour  = 2; // the holes' fans: Quake's palette's dark grey (as the guns' dark metal)
-constexpr int       capRows    = 4; // its texels, under everything else in the skin
+constexpr za::SizeT adweaponsHeaderSize = 84;
+constexpr int       frameCount          = 9; // the Quake VR weapons' (their animations' frame numbers stay in range)
+constexpr byte      capColour           = 2; // the holes' fans: Quake's palette's dark grey (as the guns' dark metal)
+constexpr int       capRows             = 4; // its texels, under everything else in the skin
 constexpr float capWeld = 0.05f; // the holes found on the surface welded this close (the rounding's hairline cracks closed)
 constexpr int noteBins = 8;      // vr_adweapon_models: a made part's top in this many slices along x (Parts::note)
 // The Widowmaker's turning barrels (his third notes, 2026-10-19: a Gatling auto shotgun): their axis (y 0, z spinZ,
@@ -405,13 +405,13 @@ constexpr glm::vec3 lightSeat{11.6f, 0.f, 3.f}; // the lightning gun's (vr_view.
 // so that it shows a little more; vr_view.cpp magMounts, vr_view_internal.hpp loadPorts.)
 constexpr glm::vec3 plasmaSeat{11.6f, 2.1f, 4.5f};
 
-void put(za::Vector<byte>& out, int v)
+void adweaponsPut(za::Vector<byte>& out, int v)
 {
     const int le = LittleLong(v);
     out.emplaceBackRange(reinterpret_cast<const byte*>(&le), 4);
 }
 
-void putf(za::Vector<byte>& out, float v)
+void adweaponsPutf(za::Vector<byte>& out, float v)
 {
     const float le = LittleFloat(v);
     out.emplaceBackRange(reinterpret_cast<const byte*>(&le), 4);
@@ -428,12 +428,12 @@ struct Mesh
 };
 
 // `bytes` as `src` measures it; the pose named `frame` (null: the first).
-[[nodiscard]] bool parse(const za::Vector<byte>& bytes, const Source& src, const char* frame, Mesh& m)
+[[nodiscard]] bool adweaponsParse(const za::Vector<byte>& bytes, const Source& src, const char* frame, Mesh& m)
 {
     const byte*     b    = bytes.data();
     const za::SizeT size = bytes.size();
-    if (size < headerSize || qvr::bytes::le32(b, 0) != IDPOLYHEADER || qvr::bytes::le32(b, 4) != ALIAS_VERSION ||
-        qvr::bytes::le32(b, 48) < 1)
+    if (size < adweaponsHeaderSize || qvr::bytes::le32(b, 0) != IDPOLYHEADER ||
+        qvr::bytes::le32(b, 4) != ALIAS_VERSION || qvr::bytes::le32(b, 48) < 1)
     {
         return false;
     }
@@ -454,7 +454,7 @@ struct Mesh
     const glm::vec3 scale{qvr::bytes::lef32(b, 8), qvr::bytes::lef32(b, 12), qvr::bytes::lef32(b, 16)},
         origin{qvr::bytes::lef32(b, 20), qvr::bytes::lef32(b, 24), qvr::bytes::lef32(b, 28)};
     const za::SizeT skinBytes = static_cast<za::SizeT>(skinW) * static_cast<za::SizeT>(skinH);
-    za::SizeT       at        = headerSize;
+    za::SizeT       at        = adweaponsHeaderSize;
     m.skin.clear();
     for (int s = 0; s < numSkins; s++)
     {
@@ -579,7 +579,7 @@ struct Mesh
         bytes.resize(static_cast<za::SizeT>(com_filesize > 0 ? com_filesize : 0));
         ZA_MEMCPY(bytes.data(), f, bytes.size());
         VR_HeapFree(f);
-        if (!parse(bytes, src, frame, m))
+        if (!adweaponsParse(bytes, src, frame, m))
         {
             return false;
         }
@@ -621,7 +621,7 @@ struct Mesh
                 fclose(f);
             }
         }
-        if (read && parse(bytes, src, frame, m))
+        if (read && adweaponsParse(bytes, src, frame, m))
         {
             if (pathId)
             {
@@ -2423,41 +2423,41 @@ void lanceParts(Parts& p)
 
     za::Vector<byte>& f = out.file;
     f.clear();
-    put(f, IDPOLYHEADER);
-    put(f, ALIAS_VERSION);
-    putf(f, pack.x);
-    putf(f, pack.y);
-    putf(f, pack.z);
-    putf(f, lo.x);
-    putf(f, lo.y);
-    putf(f, lo.z);
-    putf(f, radius);
-    putf(f, 0.f);
-    putf(f, 0.f);
-    putf(f, 0.f);
-    put(f, 1);
-    put(f, skinW);
-    put(f, skinH);
-    put(f, static_cast<int>(c.pos.size()));
-    put(f, static_cast<int>(c.tris.size() / 3));
-    put(f, poses);
-    put(f, 0); // synctype
-    put(f, 0); // flags
-    putf(f, 1.f);
-    put(f, 0); // a single skin
+    adweaponsPut(f, IDPOLYHEADER);
+    adweaponsPut(f, ALIAS_VERSION);
+    adweaponsPutf(f, pack.x);
+    adweaponsPutf(f, pack.y);
+    adweaponsPutf(f, pack.z);
+    adweaponsPutf(f, lo.x);
+    adweaponsPutf(f, lo.y);
+    adweaponsPutf(f, lo.z);
+    adweaponsPutf(f, radius);
+    adweaponsPutf(f, 0.f);
+    adweaponsPutf(f, 0.f);
+    adweaponsPutf(f, 0.f);
+    adweaponsPut(f, 1);
+    adweaponsPut(f, skinW);
+    adweaponsPut(f, skinH);
+    adweaponsPut(f, static_cast<int>(c.pos.size()));
+    adweaponsPut(f, static_cast<int>(c.tris.size() / 3));
+    adweaponsPut(f, poses);
+    adweaponsPut(f, 0); // synctype
+    adweaponsPut(f, 0); // flags
+    adweaponsPutf(f, 1.f);
+    adweaponsPut(f, 0); // a single skin
     f.emplaceBackRange(skin.data(), skin.size());
     for (za::SizeT i = 0; i < c.pos.size(); i++)
     {
-        put(f, 0);
-        put(f, c.s[i]);
-        put(f, c.t[i]);
+        adweaponsPut(f, 0);
+        adweaponsPut(f, c.s[i]);
+        adweaponsPut(f, c.t[i]);
     }
     for (za::SizeT i = 0; i + 2 < c.tris.size(); i += 3)
     {
-        put(f, 1);
-        put(f, c.tris[i]);
-        put(f, c.tris[i + 1]);
-        put(f, c.tris[i + 2]);
+        adweaponsPut(f, 1);
+        adweaponsPut(f, c.tris[i]);
+        adweaponsPut(f, c.tris[i + 1]);
+        adweaponsPut(f, c.tris[i + 2]);
     }
     za::Vector<byte> packed;
     byte             bmin[4], bmax[4];
@@ -2488,7 +2488,7 @@ void lanceParts(Parts& p)
                 packed.emplaceBackRange(b, 4);
             }
         }
-        put(f, 0); // a single frame
+        adweaponsPut(f, 0); // a single frame
         f.emplaceBackRange(bmin, 4);
         f.emplaceBackRange(bmax, 4);
         char name[16] = {};
@@ -2527,7 +2527,7 @@ void setf(byte* f, za::SizeT at, float v)
         return nullptr;
     }
     const za::SizeT size = static_cast<za::SizeT>(com_filesize);
-    if (size < headerSize || qvr::bytes::le32(f, 0) != IDPOLYHEADER || qvr::bytes::le32(f, 4) != ALIAS_VERSION)
+    if (size < adweaponsHeaderSize || qvr::bytes::le32(f, 0) != IDPOLYHEADER || qvr::bytes::le32(f, 4) != ALIAS_VERSION)
     {
         VR_HeapFree(f);
         return nullptr;
@@ -2549,7 +2549,7 @@ void setf(byte* f, za::SizeT at, float v)
     setf(f, 40, s.y - (eye.z - p.z));
     setf(f, 44, s.z + (eye.y - p.y));
     const za::SizeT skinBytes = static_cast<za::SizeT>(za::max(skinW, 0)) * static_cast<za::SizeT>(za::max(skinH, 0));
-    za::SizeT       at        = headerSize;
+    za::SizeT       at        = adweaponsHeaderSize;
     for (int k = 0; k < numSkins && at + 8 <= size; k++)
     {
         at += qvr::bytes::le32(f, at) == 0
@@ -2998,7 +2998,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the spins and the motors (AD support).
-mem::Reset clientStateReset{"adweapons", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset adweaponsClientStateReset{"adweapons", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 // dwslots: Dwell's Rotary Shotgun and Crystal Lance read their own weapon records (weapons.txt slots 52 and 53), never the
 // super shotgun's (2) or the lightning gun's (7) that their first-fit values were copied from. For each pair, each
 // numeric key: one record's value changed leaves the other's as it was (what the game reads: weapons::value), both ways.

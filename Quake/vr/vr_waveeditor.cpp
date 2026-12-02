@@ -188,7 +188,7 @@ void setText(char (&dst)[N], const char* src)
     q_strlcpy(dst, src, N);
 }
 
-void say(const char* s)
+void waveeditorSay(const char* s)
 {
     setText(ed.status, s);
     Con_Printf("waveeditor: %s\n", s);
@@ -442,11 +442,11 @@ void loadPick()
         ed.dirty = false;
         ed.wave  = 0;
         ed.entry = 0;
-        say(why.empty() ? va("loaded %s", ed.name) : va("loaded %s: %s", ed.name, why.cStr()));
+        waveeditorSay(why.empty() ? va("loaded %s", ed.name) : va("loaded %s: %s", ed.name, why.cStr()));
     }
     else
     {
-        say(why.cStr());
+        waveeditorSay(why.cStr());
     }
 }
 
@@ -458,11 +458,11 @@ void saveTo(const char* name)
         setText(ed.name, name);
         ed.dirty      = false;
         ed.filesStale = true;
-        say(va("saved %s", name));
+        waveeditorSay(va("saved %s", name));
     }
     else
     {
-        say(why.cStr());
+        waveeditorSay(why.cStr());
     }
 }
 
@@ -482,7 +482,7 @@ void swapItems(za::Vector<T>& v, int a, int b)
     return za::clamp(vr_waveeditor_width.value, 16.f, 200.f);
 }
 
-void place(const hands::State& s)
+void waveeditorPlace(const hands::State& s)
 {
     const float     yaw = glm::radians(s.headAngles.y);
     const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
@@ -1040,7 +1040,7 @@ void assignBar()
             {
                 aw::setAssigned(ed.map, skill, "");
                 ed.assignMaps = aw::listedMaps();
-                say(va("%s %s: Default", ed.map, aw::skillNames[skill]));
+                waveeditorSay(va("%s %s: Default", ed.map, aw::skillNames[skill]));
             }
             for (const za::String& f : ed.files)
             {
@@ -1048,7 +1048,7 @@ void assignBar()
                 {
                     aw::setAssigned(ed.map, skill, f.cStr());
                     ed.assignMaps = aw::listedMaps();
-                    say(va("%s %s: %s", ed.map, aw::skillNames[skill], f.cStr()));
+                    waveeditorSay(va("%s %s: %s", ed.map, aw::skillNames[skill], f.cStr()));
                 }
             }
             ImGui::EndCombo();
@@ -1143,7 +1143,7 @@ void popups()
         if (btn("Yes, Delete"))
         {
             const bool gone = aw::removeFile(ed.name);
-            say(va("%s %s", gone ? "deleted" : "couldn't delete", ed.name));
+            waveeditorSay(va("%s %s", gone ? "deleted" : "couldn't delete", ed.name));
             if (!ZA_STRCMP(ed.pick, ed.name))
             {
                 ed.pick[0] = '\0';
@@ -1355,7 +1355,7 @@ void feedMock()
 // How long the test waits for Play's arena to begin its first wave (frames; a stuck run's net, not its end).
 static constexpr int testPlayGiveUp = 72 * 30;
 
-void check(bool ok, const char* what)
+void waveeditorCheck(bool ok, const char* what)
 {
     (ok ? ed.testPassed : ed.testFailed)++;
     Con_Printf("waveeditor test: %s: %s\n", ok ? "PASS" : "FAIL", what);
@@ -1404,35 +1404,35 @@ void testFrame()
             click("Add Wave");
             break;
         case 1:
-            check(ed.preset.waves.size() == 2 && ed.wave == 1, "Add Wave: two waves, the new one chosen");
+            waveeditorCheck(ed.preset.waves.size() == 2 && ed.wave == 1, "Add Wave: two waves, the new one chosen");
             click("Duplicate Wave");
             break;
         case 2:
-            check(ed.preset.waves.size() == 3 && ed.wave == 2, "Duplicate Wave: three");
+            waveeditorCheck(ed.preset.waves.size() == 3 && ed.wave == 2, "Duplicate Wave: three");
             click("Remove Wave");
             break;
         case 3:
-            check(ed.preset.waves.size() == 2 && ed.wave == 1, "Remove Wave: two");
+            waveeditorCheck(ed.preset.waves.size() == 2 && ed.wave == 1, "Remove Wave: two");
             click("Add Entry");
             break;
         case 4:
-            check(ed.preset.waves[1].entries.size() == 2 && ed.entry == 1, "Add Entry: the wave holds two");
+            waveeditorCheck(ed.preset.waves[1].entries.size() == 2 && ed.entry == 1, "Add Entry: the wave holds two");
             click("Kind");
             break;
         case 5:
             click("Kind:ogre");
             break;
         case 6:
-            check(!ZA_STRCMP(ed.preset.waves[1].entries[1].kind, "ogre") &&
-                      !ZA_STRCMP(ed.preset.waves[1].entries[1].mainHand, "none"),
-                  "Kind: an ogre, no weapon");
+            waveeditorCheck(!ZA_STRCMP(ed.preset.waves[1].entries[1].kind, "ogre") &&
+                                !ZA_STRCMP(ed.preset.waves[1].entries[1].mainHand, "none"),
+                            "Kind: an ogre, no weapon");
             click("Infected With");
             break;
         case 7:
             click("Infected With:shambler");
             break;
         case 8:
-            check(!ZA_STRCMP(ed.preset.waves[1].entries[1].infected, "shambler"), "Infected With: a shambler");
+            waveeditorCheck(!ZA_STRCMP(ed.preset.waves[1].entries[1].infected, "shambler"), "Infected With: a shambler");
             click("entry1");
             break;
         case 9:
@@ -1442,23 +1442,23 @@ void testFrame()
             click("Main Hand:Axe");
             break;
         case 11:
-            check(!ZA_STRCMP(ed.preset.waves[1].entries[0].mainHand, "Axe"),
-                  va("Main Hand: the axe (%s, entry %d)", ed.preset.waves[1].entries[0].mainHand, ed.entry));
+            waveeditorCheck(!ZA_STRCMP(ed.preset.waves[1].entries[0].mainHand, "Axe"),
+                            va("Main Hand: the axe (%s, entry %d)", ed.preset.waves[1].entries[0].mainHand, ed.entry));
             click("Armour");
             break;
         case 12:
             click("Armour:red");
             break;
         case 13:
-            check(!ZA_STRCMP(ed.preset.waves[1].entries[0].armour, "red"), "Armour: red");
+            waveeditorCheck(!ZA_STRCMP(ed.preset.waves[1].entries[0].armour, "red"), "Armour: red");
             click("Wave Up");
             break;
         case 14:
-            check(ed.wave == 0 && ed.preset.waves[0].entries.size() == 2, "Wave Up: it's first now");
+            waveeditorCheck(ed.wave == 0 && ed.preset.waves[0].entries.size() == 2, "Wave Up: it's first now");
             click("Entry Down");
             break;
         case 15:
-            check(!ZA_STRCMP(ed.preset.waves[0].entries[1].kind, "grunt") && ed.entry == 1, "Entry Down");
+            waveeditorCheck(!ZA_STRCMP(ed.preset.waves[0].entries[1].kind, "grunt") && ed.entry == 1, "Entry Down");
             click("Save As");
             break;
         case 16:
@@ -1474,48 +1474,49 @@ void testFrame()
         case 18:
             if (ed.panelUp)
             {
-                check(!ZA_STRCMP(ed.saveName, "fixture_uix"), "the panel's keys type");
+                waveeditorCheck(!ZA_STRCMP(ed.saveName, "fixture_uix"), "the panel's keys type");
                 click("Backspace");
             }
             break;
         case 19:
-            check(!ZA_STRCMP(ed.saveName, testName), "the name to save under");
+            waveeditorCheck(!ZA_STRCMP(ed.saveName, testName), "the name to save under");
             click("Save It");
             break;
         case 20:
-            check(!ZA_STRCMP(ed.name, testName) && !ed.dirty, "Save As: saved, nothing unsaved");
+            waveeditorCheck(!ZA_STRCMP(ed.name, testName) && !ed.dirty, "Save As: saved, nothing unsaved");
             click("New");
             break;
         case 21:
-            check(ed.preset.waves.size() == 1 && !ed.name[0], "New: one wave, no name");
+            waveeditorCheck(ed.preset.waves.size() == 1 && !ed.name[0], "New: one wave, no name");
             setText(ed.pick, testName);
             click("Load");
             break;
         case 22:
             // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): w0: the first wave, there when waves.size() == 2
-            check(!ZA_STRCMP(ed.name, testName) && ed.preset.waves.size() == 2 && !ZA_STRCMP(w0->entries[1].kind, "grunt"),
-                  "Load: it's back");
+            waveeditorCheck(!ZA_STRCMP(ed.name, testName) && ed.preset.waves.size() == 2 &&
+                                !ZA_STRCMP(w0->entries[1].kind, "grunt"),
+                            "Load: it's back");
             click("Normal");
             break;
         case 23:
             click(va("Normal:%s", testName));
             break;
         case 24:
-            check(!ZA_STRCMP(aw::assigned(ed.map, 1).cStr(), testName), "Normal's preset for this map");
+            waveeditorCheck(!ZA_STRCMP(aw::assigned(ed.map, 1).cStr(), testName), "Normal's preset for this map");
             click("Normal");
             break;
         case 25:
             click("Normal:Default");
             break;
         case 26:
-            check(aw::assigned(ed.map, 1).empty(), "Normal back to Default");
+            waveeditorCheck(aw::assigned(ed.map, 1).empty(), "Normal back to Default");
             click("Delete");
             break;
         case 27:
             click("Keep It");
             break;
         case 28:
-            check(!ZA_STRCMP(ed.name, testName), "Delete asks: Keep It keeps it");
+            waveeditorCheck(!ZA_STRCMP(ed.name, testName), "Delete asks: Keep It keeps it");
             click("Delete");
             break;
         case 29:
@@ -1530,13 +1531,13 @@ void testFrame()
             {
                 left = left || !ZA_STRCMP(f.cStr(), testName);
             }
-            check(!left, "Yes, Delete: its file is gone");
+            waveeditorCheck(!left, "Yes, Delete: its file is gone");
             clickToClose("Close", 0, 32);
             break;
         }
         // (31, 35, 38: the click before should have shut the editor; a step only an editor still open comes to)
         case 31:
-            check(false, "Close: the editor stayed open");
+            waveeditorCheck(false, "Close: the editor stayed open");
             testVerdict();
             break;
         case 32:
@@ -1546,24 +1547,24 @@ void testFrame()
             click("Add Wave");
             break;
         case 34:
-            check(ed.preset.waves.size() == 3, "three waves to play");
+            waveeditorCheck(ed.preset.waves.size() == 3, "three waves to play");
             setText(ed.map, aw::defaultArenaMap());
             ed.playWave = 1;
             clickToClose("Play", 1, 36);
             break;
         case 35:
-            check(false, "Play from wave 1: the editor stayed open");
+            waveeditorCheck(false, "Play from wave 1: the editor stayed open");
             testVerdict();
             break;
         case 36:
             click("Play from wave");
             break;
         case 37:
-            check(ed.playWave > 1, va("the slider, clicked: wave %d", ed.playWave));
+            waveeditorCheck(ed.playWave > 1, va("the slider, clicked: wave %d", ed.playWave));
             clickToClose("Play", ed.playWave, 0);
             break;
         case 38:
-            check(false, "Play from a later wave: the editor stayed open");
+            waveeditorCheck(false, "Play from a later wave: the editor stayed open");
             testVerdict();
             break;
         default:
@@ -1580,8 +1581,8 @@ void testClosedFrame()
     }
     if (ed.testPlayed == 0)
     {
-        check(!imgui::wanted() && !imgui::frameOpen() && !ed.panelUp && !ed.target.fbo,
-              "Close: the editor's shut, its frame and panel gone");
+        waveeditorCheck(!imgui::wanted() && !imgui::frameOpen() && !ed.panelUp && !ed.target.fbo,
+                        "Close: the editor's shut, its frame and panel gone");
     }
     else
     {
@@ -1594,11 +1595,15 @@ void testClosedFrame()
         }
         const int wave  = began > 0.f ? static_cast<int>(*b.arenaWave) : 0;
         const int waves = b.arenaPresetWaves ? static_cast<int>(*b.arenaPresetWaves) : 0;
-        check(!imgui::wanted() && !ed.panelUp, "Play: the editor's shut");
-        check(wave == ed.testPlayed,
-              va("Play from wave %d: the arena began at wave %d (%s, %d frames)", ed.testPlayed, wave, sv.name, ed.testPlayFrames));
-        check(waves == static_cast<int>(ed.preset.waves.size()) && aw::playing(),
-              va("its preset is the one playing (%d waves)", waves));
+        waveeditorCheck(!imgui::wanted() && !ed.panelUp, "Play: the editor's shut");
+        waveeditorCheck(wave == ed.testPlayed,
+                        va("Play from wave %d: the arena began at wave %d (%s, %d frames)",
+                           ed.testPlayed,
+                           wave,
+                           sv.name,
+                           ed.testPlayFrames));
+        waveeditorCheck(waves == static_cast<int>(ed.preset.waves.size()) && aw::playing(),
+                        va("its preset is the one playing (%d waves)", waves));
     }
     ed.testClosing = false;
     if (ed.testResume == 0)
@@ -1666,7 +1671,7 @@ void close_f()
 
 // vr_waveeditor_test: every button, list and popup clicked by the tests' mouse. Open it first. Ends on "waveeditor
 // test: N passed, M failed".
-void test_f()
+void waveeditorTest_f()
 {
     if (!ed.open)
     {
@@ -1698,7 +1703,7 @@ void init()
 {
     Cmd_AddCommand("vr_waveeditor", open_f);
     Cmd_AddCommand("vr_waveeditor_close", close_f);
-    Cmd_AddCommand("vr_waveeditor_test", test_f);
+    Cmd_AddCommand("vr_waveeditor_test", waveeditorTest_f);
     Cmd_AddCommand("vr_waveeditor_load", load_f);
     arenawaves::registerCommands();
 }
@@ -1800,7 +1805,7 @@ void frame(const hands::State& s)
     }
     if (!ed.placed)
     {
-        place(s);
+        waveeditorPlace(s);
     }
     for (int h = 0; h < 2; h++)
     {

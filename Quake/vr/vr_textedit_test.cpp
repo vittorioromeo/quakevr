@@ -327,7 +327,7 @@ void searchField()
     qvr::menu::setFieldText(TextField::Search, "");
 }
 
-void test_f()
+void texteditTestTest_f()
 {
     tally.reset();
     coreRules();
@@ -360,6 +360,6 @@ void show_f()
 
 extern "C" void TextEdit_Init(void)
 {
-    Cmd_AddCommand("vr_textedit_test", test_f);
+    Cmd_AddCommand("vr_textedit_test", texteditTestTest_f);
     Cmd_AddCommand("vr_textedit_show", show_f);
 }

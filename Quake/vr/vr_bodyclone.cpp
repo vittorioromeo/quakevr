@@ -50,12 +50,12 @@ struct Mirror
     glm::vec3 bodyOrigin{0.f};
 };
 
-Mirror state;
+Mirror bodycloneState;
 
 void update()
 {
-    state.frame           = host_framecount;
-    state.shown           = false;
+    bodycloneState.frame  = host_framecount;
+    bodycloneState.shown  = false;
     const hands::State& s = hands::current();
     glm::vec3           corner, xAxis, yAxis;
     // Holster Setup (the author, 2026-10-22: "the holsters being set up on the clone as well"): beside its panel.
@@ -65,7 +65,7 @@ void update()
     if (vr_menu_body_clone.value == 0.f || !s.valid ||
         (!setup && !studio && (!menu::bodyClonePage() || !panel::menuQuad(s, corner, xAxis, yAxis))))
     {
-        state.placed = false;
+        bodycloneState.placed = false;
         return;
     }
     const float m2u = units::metresToUnits();
@@ -113,49 +113,49 @@ void update()
 
     // Kept while you stand about where it was put and the panel stays (it moves with your head, and is turned again
     // when the menu is opened again).
-    const glm::vec2 moved{s.head.x - state.head.x, s.head.y - state.head.y};
-    if (!state.placed || glm::length(moved) > 0.6f * m2u || za::fabs(geom::wrap180(yaw - state.yaw)) > 2.f)
+    const glm::vec2 moved{s.head.x - bodycloneState.head.x, s.head.y - bodycloneState.head.y};
+    if (!bodycloneState.placed || glm::length(moved) > 0.6f * m2u || za::fabs(geom::wrap180(yaw - bodycloneState.yaw)) > 2.f)
     {
-        state.placed = true;
-        state.head   = s.head;
-        state.yaw    = yaw;
+        bodycloneState.placed = true;
+        bodycloneState.head   = s.head;
+        bodycloneState.yaw    = yaw;
     }
 
     // The plane half way, facing you: p' = p - 2 ((p - P) . n) n.
-    const glm::vec3 n     = hands::forward({0.f, state.yaw, 0.f});
-    const glm::vec3 plane = state.head + n * (0.5f * distance);
+    const glm::vec3 n     = hands::forward({0.f, bodycloneState.yaw, 0.f});
+    const glm::vec3 plane = bodycloneState.head + n * (0.5f * distance);
     glm::mat4       m{glm::mat3{1.f} - 2.f * glm::outerProduct(n, n)};
-    m[3]        = glm::vec4{2.f * glm::dot(plane, n) * n, 1.f};
-    state.world = m;
-    state.shown = true;
+    m[3]                 = glm::vec4{2.f * glm::dot(plane, n) * n, 1.f};
+    bodycloneState.world = m;
+    bodycloneState.shown = true;
 }
 
 } // namespace
 
 bool mirror(glm::mat4& out)
 {
-    if (state.frame != host_framecount)
+    if (bodycloneState.frame != host_framecount)
     {
         update();
     }
-    if (!state.shown)
+    if (!bodycloneState.shown)
     {
         return false;
     }
-    out = state.world;
+    out = bodycloneState.world;
     return true;
 }
 
 void noteDrawn(int entities, bool body, const glm::vec3& bodyOrigin)
 {
-    state.drawn      = entities;
-    state.body       = body;
-    state.bodyOrigin = bodyOrigin;
+    bodycloneState.drawn      = entities;
+    bodycloneState.body       = body;
+    bodycloneState.bodyOrigin = bodyOrigin;
 }
 
 bool bodyShown()
 {
-    return state.shown && state.body;
+    return bodycloneState.shown && bodycloneState.body;
 }
 
 void info_f()
@@ -174,17 +174,17 @@ void info_f()
     Con_Printf(
         "bodyclone: on, yaw %.1f (view %.1f), its eyes %.2f m off at %.1f %.1f %.1f; drawn %d entities, body %d at "
         "%.1f %.1f %.1f\n",
-        state.yaw,
+        bodycloneState.yaw,
         s.headAngles.y,
         glm::distance(eyes, s.head) / m2u,
         eyes.x,
         eyes.y,
         eyes.z,
-        state.drawn,
-        state.body ? 1 : 0,
-        state.bodyOrigin.x,
-        state.bodyOrigin.y,
-        state.bodyOrigin.z);
+        bodycloneState.drawn,
+        bodycloneState.body ? 1 : 0,
+        bodycloneState.bodyOrigin.x,
+        bodycloneState.bodyOrigin.y,
+        bodycloneState.bodyOrigin.z);
 }
 
 } // namespace qvr::bodyclone

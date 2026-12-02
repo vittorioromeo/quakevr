@@ -129,7 +129,7 @@ struct FitScratch
         return mem::list(rest, posed, a, b, err, weight, keep, drawnRest, drawnNow);
     }
 };
-mem::Scratch<FitScratch> scratch{"kick cancel fit"};
+mem::Scratch<FitScratch> kickcancelScratch{"kick cancel fit"};
 
 [[nodiscard]] bool listedSlot(int slot)
 {
@@ -143,7 +143,7 @@ mem::Scratch<FitScratch> scratch{"kick cancel fit"};
     return false;
 }
 
-[[nodiscard]] const aliashdr_t* quakeHeader(const qmodel_t* model)
+[[nodiscard]] const aliashdr_t* kickcancelQuakeHeader(const qmodel_t* model)
 {
     if (!model || model->type != mod_alias)
     {
@@ -179,8 +179,8 @@ void poseVertices(const aliashdr_t* hdr, int pose, za::Vector<glm::vec3>& out, c
                                      const za::Vector<glm::vec3>&     rest,
                                      const za::Vector<unsigned char>& use)
 {
-    za::Vector<glm::vec3>& a = scratch.a;
-    za::Vector<glm::vec3>& b = scratch.b;
+    za::Vector<glm::vec3>& a = kickcancelScratch.a;
+    za::Vector<glm::vec3>& b = kickcancelScratch.b;
     a.clear();
     b.clear();
     for (za::SizeT i = 0; i < posed.size(); i++)
@@ -197,7 +197,7 @@ void poseVertices(const aliashdr_t* hdr, int pose, za::Vector<glm::vec3>& out, c
 // Each vertex's distance from rest after `r` (into scratch.err).
 void residuals(const rigpose::Rigid& r, const za::Vector<glm::vec3>& posed, const za::Vector<glm::vec3>& rest)
 {
-    za::Vector<float>& err = scratch.err;
+    za::Vector<float>& err = kickcancelScratch.err;
     err.resize(posed.size());
     for (za::SizeT i = 0; i < posed.size(); i++)
     {
@@ -226,7 +226,7 @@ void residuals(const rigpose::Rigid& r, const za::Vector<glm::vec3>& posed, cons
     for (za::SizeT i = 0; i < posed.size(); i += stride)
     {
         const glm::vec3 d = rigpose::apply(r, posed[i]) - rest[i];
-        n += glm::dot(d, d) <= tol2 ? scratch.weight[i] : 0.f;
+        n += glm::dot(d, d) <= tol2 ? kickcancelScratch.weight[i] : 0.f;
     }
     return n;
 }
@@ -240,7 +240,7 @@ void robustBody(const za::Vector<glm::vec3>& posed, const za::Vector<glm::vec3>&
 {
     const za::SizeT            n      = posed.size();
     const za::SizeT            stride = za::max<za::SizeT>(1, n / maxSample);
-    za::Vector<unsigned char>& keep   = scratch.keep;
+    za::Vector<unsigned char>& keep   = kickcancelScratch.keep;
     keep.clear();
     keep.resize(n, 1);
     rigpose::Rigid best;
@@ -278,14 +278,14 @@ void robustBody(const za::Vector<glm::vec3>& posed, const za::Vector<glm::vec3>&
         residuals(best, posed, rest);
         for (za::SizeT i = 0; i < n; i++)
         {
-            keep[i] = scratch.err[i] <= tol ? 1 : 0;
+            keep[i] = kickcancelScratch.err[i] <= tol ? 1 : 0;
         }
         best = fitOver(posed, rest, keep);
     }
     residuals(best, posed, rest);
     for (za::SizeT i = 0; i < n; i++)
     {
-        keep[i] = scratch.err[i] <= tol ? 1 : 0;
+        keep[i] = kickcancelScratch.err[i] <= tol ? 1 : 0;
     }
 }
 
@@ -310,12 +310,12 @@ void fit(const qmodel_t* model, const aliashdr_t* hdr, ModelKick& m)
 {
     m.numverts                   = hdr->numverts;
     m.step                       = za::max(hdr->scale[0], za::max(hdr->scale[1], hdr->scale[2]));
-    za::Vector<glm::vec3>& rest  = scratch.rest;
-    za::Vector<glm::vec3>& posed = scratch.posed;
+    za::Vector<glm::vec3>& rest  = kickcancelScratch.rest;
+    za::Vector<glm::vec3>& posed = kickcancelScratch.posed;
     poseVertices(hdr, hdr->frames[0].firstpose, rest);
     // Each vertex's say in which motion is the gun's: the nearer the hand, the more (the body is what the hand holds:
     // a launcher's barrel moving on it is a part); all alike out of a game.
-    za::Vector<float>& weight = scratch.weight;
+    za::Vector<float>& weight = kickcancelScratch.weight;
     weight.clear();
     weight.resize(hdr->numverts, 1.f);
     if (glm::vec3 grip; gripPoint(model, hdr, grip))
@@ -339,10 +339,10 @@ void fit(const qmodel_t* model, const aliashdr_t* hdr, ModelKick& m)
     {
         poseVertices(hdr, p, posed);
         robustBody(posed, rest, floorSteps * m.step, previous);
-        previous = fitOver(posed, rest, scratch.keep);
+        previous = fitOver(posed, rest, kickcancelScratch.keep);
         for (int i = 0; i < hdr->numverts; i++)
         {
-            m.body[i] = m.body[i] && scratch.keep[i] ? 1 : 0;
+            m.body[i] = m.body[i] && kickcancelScratch.keep[i] ? 1 : 0;
         }
     }
     m.bodyCount = 0;
@@ -391,8 +391,8 @@ void fit(const qmodel_t* model, const aliashdr_t* hdr, ModelKick& m)
         {
             if (m.body[i])
             {
-                worst = za::max(worst, scratch.err[i]);
-                sum += scratch.err[i] * scratch.err[i];
+                worst = za::max(worst, kickcancelScratch.err[i]);
+                sum += kickcancelScratch.err[i] * kickcancelScratch.err[i];
             }
         }
         f.maxErr         = worst;
@@ -599,7 +599,7 @@ struct Motion
 // A model's rest centre of its body (model units).
 [[nodiscard]] glm::vec3 bodyCentre(const aliashdr_t* hdr, const ModelKick& m)
 {
-    za::Vector<glm::vec3>& rest = scratch.rest;
+    za::Vector<glm::vec3>& rest = kickcancelScratch.rest;
     poseVertices(hdr, hdr->frames[0].firstpose, rest);
     glm::vec3 c{0.f};
     for (int i = 0; i < hdr->numverts; i++)
@@ -634,10 +634,10 @@ struct Motion
 // parts (none of a model drawn whole at rest).
 [[nodiscard]] int movingParts(const aliashdr_t* hdr, const ModelKick& m)
 {
-    za::Vector<glm::vec3>& rest  = scratch.rest;
-    za::Vector<glm::vec3>& posed = scratch.posed;
+    za::Vector<glm::vec3>& rest  = kickcancelScratch.rest;
+    za::Vector<glm::vec3>& posed = kickcancelScratch.posed;
     poseVertices(hdr, hdr->frames[0].firstpose, rest, m.cancelled.data());
-    za::Vector<unsigned char>& moved = scratch.keep;
+    za::Vector<unsigned char>& moved = kickcancelScratch.keep;
     moved.clear();
     moved.resize(hdr->numverts, 0);
     for (int p = 0; p < hdr->numposes; p++)
@@ -661,7 +661,7 @@ struct Motion
 
 void printFit(const qmodel_t* model)
 {
-    const aliashdr_t* hdr = quakeHeader(model);
+    const aliashdr_t* hdr = kickcancelQuakeHeader(model);
     const ModelKick*  m   = hdr ? kickOf(model, hdr) : nullptr;
     if (!m)
     {
@@ -691,7 +691,7 @@ void printFit(const qmodel_t* model)
         grip.z);
     {
         // Where the body and the rest are at rest (model units), to see which is which.
-        za::Vector<glm::vec3>& rest = scratch.rest;
+        za::Vector<glm::vec3>& rest = kickcancelScratch.rest;
         poseVertices(hdr, hdr->frames[0].firstpose, rest);
         glm::vec3 lo[2]{glm::vec3{1e9f}, glm::vec3{1e9f}}, hi[2]{glm::vec3{-1e9f}, glm::vec3{-1e9f}};
         for (int i = 0; i < hdr->numverts; i++)
@@ -716,7 +716,7 @@ void printFit(const qmodel_t* model)
     }
     {
         // The moving parts' vertices (the muzzle flash among them), by number and rest place.
-        za::Vector<glm::vec3>& rest = scratch.rest;
+        za::Vector<glm::vec3>& rest = kickcancelScratch.rest;
         poseVertices(hdr, hdr->frames[0].firstpose, rest);
         for (int i = 0; i < hdr->numverts; i++)
         {
@@ -763,7 +763,7 @@ void info_f()
 }
 
 // vr_kickcancel_test: kickcancel::check's verdict alone.
-void test_f()
+void kickcancelTest_f()
 {
     testkit::Tally t;
     check(t);
@@ -774,10 +774,10 @@ void test_f()
 
 bool drawnBody(const entity_t& e, glm::vec3& now, glm::vec3& rest, float& worst)
 {
-    const aliashdr_t*      hdr = quakeHeader(e.model);
+    const aliashdr_t*      hdr = kickcancelQuakeHeader(e.model);
     const ModelKick*       m   = hdr ? kickOf(e.model, hdr) : nullptr;
-    za::Vector<glm::vec3>& r   = scratch.drawnRest;
-    za::Vector<glm::vec3>& n   = scratch.drawnNow;
+    za::Vector<glm::vec3>& r   = kickcancelScratch.drawnRest;
+    za::Vector<glm::vec3>& n   = kickcancelScratch.drawnNow;
     if (!m || !anchor::posedVertices(e, 0.f, r, n))
     {
         return false;
@@ -807,7 +807,7 @@ bool drawnBody(const entity_t& e, glm::vec3& now, glm::vec3& rest, float& worst)
 
 void prepare(const qmodel_t* model)
 {
-    if (const aliashdr_t* hdr = quakeHeader(model))
+    if (const aliashdr_t* hdr = kickcancelQuakeHeader(model))
     {
         ensure(const_cast<qmodel_t*>(model), const_cast<aliashdr_t*>(hdr));
     }
@@ -815,7 +815,7 @@ void prepare(const qmodel_t* model)
 
 void preparePart(const qmodel_t* part, const qmodel_t* gun)
 {
-    const aliashdr_t* hdr  = quakeHeader(part);
+    const aliashdr_t* hdr  = kickcancelQuakeHeader(part);
     const int         slot = gun ? weapons::slotForModel(gun) : -1;
     if (!hdr || !listedSlot(slot))
     {
@@ -937,7 +937,7 @@ void check(testkit::Tally& t)
     {
         const char*       modelName = weapons::cvar(slot, Key::ID)->string;
         const qmodel_t*   model     = Mod_ForName(modelName, false);
-        const aliashdr_t* hdr       = quakeHeader(model);
+        const aliashdr_t* hdr       = kickcancelQuakeHeader(model);
         if (!hdr)
         {
             Con_Printf("%s: slot %d's %s not here (skipped)\n", name, slot, modelName);
@@ -955,7 +955,7 @@ void check(testkit::Tally& t)
     int pieces = 0;
     for (const auto& [model, entry] : kickCache.models)
     {
-        const aliashdr_t* hdr = entry.part && entry.name == model->name ? quakeHeader(model) : nullptr;
+        const aliashdr_t* hdr = entry.part && entry.name == model->name ? kickcancelQuakeHeader(model) : nullptr;
         if (const ModelKick* m = hdr ? kickOf(model, hdr) : nullptr)
         {
             pieces++;
@@ -969,7 +969,7 @@ void check(testkit::Tally& t)
 void registerCommands()
 {
     Cmd_AddCommand("vr_kickcancel_info", info_f);
-    Cmd_AddCommand("vr_kickcancel_test", test_f);
+    Cmd_AddCommand("vr_kickcancel_test", kickcancelTest_f);
 }
 
 } // namespace qvr::kickcancel

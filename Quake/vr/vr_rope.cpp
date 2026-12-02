@@ -185,7 +185,7 @@ struct RopeScratch
         return qvr::mem::list(onLine, lies, samples, points, data, packed, packedFirst, path, from, resampled, lengths, counts, pinned, rests);
     }
 };
-mem::Scratch<RopeScratch> scratch{"rope"};
+mem::Scratch<RopeScratch> ropeScratch{"rope"};
 
 // The frame's ropes as uploaded (drawOpaque's first view), drawn from it in every view.
 struct RopeDraw
@@ -332,8 +332,8 @@ void ropePoints(const RopeSlack& r, const glm::vec3& a, const glm::vec3& b, za::
     // rope's points are traced maxTraces at most, evenly (every k-th); between two traced ones that both lie on the
     // floor, the points lie on the line between them (a flat floor: on it); where one lies and the other hangs (where
     // the rope leaves the floor), every point between is traced.
-    za::Vector<glm::vec3>& onLine = scratch.onLine;
-    za::Vector<char>&      lies   = scratch.lies; // on the floor (traced points)
+    za::Vector<glm::vec3>& onLine = ropeScratch.onLine;
+    za::Vector<char>&      lies   = ropeScratch.lies; // on the floor (traced points)
     onLine.clear();
     onLine.resize(n + 1, a);
     lies.clear();
@@ -400,7 +400,7 @@ void simPoints(const glm::vec3*       sim,
                za::Vector<glm::vec3>& out,
                float&                 length)
 {
-    za::Vector<glm::vec3>& p = scratch.onLine;
+    za::Vector<glm::vec3>& p = ropeScratch.onLine;
     p.assignRange(sim, sim + simCount);
     const int n = static_cast<int>(p.size());
     // The ends as drawn: the gun where the hand is now, not where the server last had it; its difference eased out over
@@ -453,8 +453,8 @@ void stepChain(Chain& ch, const za::Vector<glm::vec3>& path, float slack)
 {
     const int          pieces        = static_cast<int>(path.size()) - 1;
     const int          straightPiece = ch.tail ? pieces - 1 : -1;
-    za::Vector<float>& lengths       = scratch.lengths;
-    za::Vector<int>&   counts        = scratch.counts;
+    za::Vector<float>& lengths       = ropeScratch.lengths;
+    za::Vector<int>&   counts        = ropeScratch.counts;
     lengths.clear();
     lengths.resize(static_cast<za::SizeT>(pieces), 0.f);
     counts.clear();
@@ -523,7 +523,7 @@ void stepChain(Chain& ch, const za::Vector<glm::vec3>& path, float slack)
         {
             for (ChainPoints* v : {&ch.p, &ch.prev})
             {
-                za::Vector<glm::vec3>& out = scratch.resampled;
+                za::Vector<glm::vec3>& out = ropeScratch.resampled;
                 out.clear();
                 for (int i = 0; i < pieces; i++)
                 {
@@ -543,7 +543,7 @@ void stepChain(Chain& ch, const za::Vector<glm::vec3>& path, float slack)
             ch.pins.back() = at;
         }
     }
-    za::Vector<char>& pinned = scratch.pinned;
+    za::Vector<char>& pinned = ropeScratch.pinned;
     pinned.clear();
     pinned.resize(ch.p.size(), 0);
     for (za::SizeT k = 0; k < ch.pins.size(); k++)
@@ -554,12 +554,12 @@ void stepChain(Chain& ch, const za::Vector<glm::vec3>& path, float slack)
     }
 
     // Verlet: the free points fall, a little slowed by the air (vr_verlet.cpp, shared with the magnetic holsters' tether).
-    za::Vector<glm::vec3>& from = scratch.from;
+    za::Vector<glm::vec3>& from = ropeScratch.from;
     from.assignRange(ch.p.data(), ch.p.data() + ch.p.size());
     verlet::fall(ch.p.data(), ch.prev.data(), pinned.data(), ch.p.size(), dt, ch.lastDt, chainDrag, chainGravity);
 
     // The pieces' lengths (the pins fixed).
-    za::Vector<float>& rests = scratch.rests;
+    za::Vector<float>& rests = ropeScratch.rests;
     rests.clear();
     rests.resize(ch.p.size(), 0.f);
     for (int i = 0; i < pieces; i++)
@@ -632,7 +632,7 @@ void startFrame(const glm::vec3& forward, glm::vec3& side, glm::vec3& up)
 // the start's), appended to `curve`. The number of samples (points closer than a hundredth of a unit merged).
 int addSamples(const za::Vector<glm::vec3>& pts, float& total)
 {
-    za::Vector<glm::vec3>& p = scratch.samples;
+    za::Vector<glm::vec3>& p = ropeScratch.samples;
     p.clear();
     for (const glm::vec3& q : pts)
     {
@@ -839,7 +839,7 @@ void forget()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the ropes drawn.
-mem::Reset clientStateReset{"rope", mem::ResetEvent::ClientState, mem::ResetPhase::State, &forget};
+mem::Reset ropeClientStateReset{"rope", mem::ResetEvent::ClientState, mem::ResetPhase::State, &forget};
 } // namespace
 
 void drawOpaque()
@@ -854,9 +854,9 @@ void drawOpaque()
     {
         builtFrame = host_framecount;
         QVR_PROFILE("grapple rope upload");
-        za::Vector<glm::vec4>&   data        = scratch.data;
-        za::Vector<const Mesh*>& packed      = scratch.packed;
-        za::Vector<int>&         packedFirst = scratch.packedFirst;
+        za::Vector<glm::vec4>&   data        = ropeScratch.data;
+        za::Vector<const Mesh*>& packed      = ropeScratch.packed;
+        za::Vector<int>&         packedFirst = ropeScratch.packedFirst;
         data.clear();
         packed.clear();
         packedFirst.clear();
@@ -1015,14 +1015,14 @@ extern "C" int VR_DrawRope(int ent, qmodel_t* model, const float* start, const f
     RopeSlack&             r  = it->second;
     const glm::vec3        a{start[0], start[1], start[2]};
     const glm::vec3        b{end[0], end[1], end[2]};
-    za::Vector<glm::vec3>& pts    = scratch.points;
+    za::Vector<glm::vec3>& pts    = ropeScratch.points;
     float                  length = 0.f, h = 0.f;
     easeSlack(r);
     if (vr_grapple_rope_sim.value)
     {
         // The server's rope (vr_ropesim.cpp): straight between the corners it wraps round; its slack hanging between
         // them (the chain), or straight (vr_grapple_sag 0).
-        za::Vector<glm::vec3>& path = scratch.path;
+        za::Vector<glm::vec3>& path = ropeScratch.path;
         path.clear();
         path.pushBack(a);
         const auto c = cornerSets.find(ent);

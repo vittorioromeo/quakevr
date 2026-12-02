@@ -404,7 +404,7 @@ struct Crowd
     int       num;
 };
 
-struct State
+struct NavState
 {
     Geometry              geo;
     za::Vector<NavClass>  classes;
@@ -422,7 +422,7 @@ struct State
     ObstacleStats         obs;
 };
 
-State state;
+NavState navState;
 
 // The pool jobs' landing frames (vr_nav_job_frames, vr_nav_build_frames): a job's result goes in on a fixed server
 // frame after its start, never sooner, waited for when not done by then, so the paths are the same whatever the CPU's
@@ -2007,16 +2007,16 @@ void releaseClass(NavClass& c)
 
 void resetAll()
 {
-    for (NavClass& c : state.classes)
+    for (NavClass& c : navState.classes)
     {
         releaseClass(c);
     }
-    state.classes.clear();
-    state.movers.clear();
-    state.agents.clear();
-    state.props.clear();
-    state.obs   = ObstacleStats{};
-    state.ready = false;
+    navState.classes.clear();
+    navState.movers.clear();
+    navState.agents.clear();
+    navState.props.clear();
+    navState.obs   = ObstacleStats{};
+    navState.ready = false;
 }
 
 void printClass(const NavClass& c);
@@ -2068,14 +2068,14 @@ void printClass(const NavClass& c)
 // read or built alike, so the game is the same with or without the file.
 void startClass(za::SizeT index, bool async)
 {
-    NavClass& c            = state.classes[index];
-    c.due                  = async ? dueIn(buildFrames(state.geo)) : 0;
+    NavClass& c            = navState.classes[index];
+    c.due                  = async ? dueIn(buildFrames(navState.geo)) : 0;
     const Settings s       = settingsNow();
     c.settings             = s;
-    const Grid grid        = gridFor(state.geo, s);
+    const Grid grid        = gridFor(navState.geo, s);
     c.tilesX               = grid.tilesX;
     c.tilesY               = grid.tilesY;
-    c.key                  = keyOf(state.geo, s, c);
+    c.key                  = keyOf(navState.geo, s, c);
     const int        mode  = diskcache::modeOf(diskcache::Product::NavMesh);
     const za::String build = buildName();
     if (mode == 1)
@@ -2100,8 +2100,8 @@ void startClass(za::SizeT index, bool async)
     const za::SizeT i   = index;
     const auto      run = [i, s]()
     {
-        NavClass& k = state.classes[i];
-        buildClass(state.geo, s, k);
+        NavClass& k = navState.classes[i];
+        buildClass(navState.geo, s, k);
     };
     c.fromDisk = false;
     c.pending  = true;
@@ -2172,22 +2172,22 @@ int classFor(const edict_t* ent, bool make)
     hull::moveSize(ent, width, height);
     const float step   = za::max(vr_nav_radius_step.value, 1.f);
     const float radius = za::ceil(width * 0.5f / step) * step;
-    for (za::SizeT i = 0; i < state.classes.size(); ++i)
+    for (za::SizeT i = 0; i < navState.classes.size(); ++i)
     {
-        if (state.classes[i].radius == radius && state.classes[i].height == height)
+        if (navState.classes[i].radius == radius && navState.classes[i].height == height)
         {
             return static_cast<int>(i);
         }
     }
     // (Capacity reserved at the load: a job holds its class by index while others are added.)
-    if (!make || !state.ready || state.classes.size() >= maxClasses)
+    if (!make || !navState.ready || navState.classes.size() >= maxClasses)
     {
         return -1;
     }
-    const za::SizeT index = state.classes.size();
-    state.classes.emplaceBack();
-    state.classes[index].radius = radius;
-    state.classes[index].height = height;
+    const za::SizeT index = navState.classes.size();
+    navState.classes.emplaceBack();
+    navState.classes[index].radius = radius;
+    navState.classes[index].height = height;
     startClass(index, vr_nav_async.value != 0.f);
     return static_cast<int>(index);
 }
@@ -2201,11 +2201,11 @@ bool walker(const edict_t* e)
 // A class ready to answer (its build joined on its frame: landsNow).
 NavClass* readyClass(int index)
 {
-    if (index < 0 || static_cast<za::SizeT>(index) >= state.classes.size())
+    if (index < 0 || static_cast<za::SizeT>(index) >= navState.classes.size())
     {
         return nullptr;
     }
-    NavClass& c = state.classes[static_cast<za::SizeT>(index)];
+    NavClass& c = navState.classes[static_cast<za::SizeT>(index)];
     if (c.pending && landsNow(c.job, c.due, "its build", c))
     {
         joinClass(c);
@@ -2230,13 +2230,13 @@ MoverStats moverStats; // seat-shared: the server's navigation (vr_nav_sharestat
 void refreshMovers()
 {
     const double now = sv.qcvm.time;
-    if (now < state.moversAt)
+    if (now < navState.moversAt)
     {
         return;
     }
     const double t0 = Sys_DoubleTime();
     ++moverStats.runs;
-    state.moversAt = now + static_cast<double>(za::max(vr_nav_movers.value, 0.02f));
+    navState.moversAt = now + static_cast<double>(za::max(vr_nav_movers.value, 0.02f));
     // (Meanwhile the classes of walkers spawned in play, built on the pool before they first chase.)
     progs::forEachEdict(1,
                         [](edict_t* e)
@@ -2247,7 +2247,7 @@ void refreshMovers()
         }
     });
     refreshProps(now); // (and the props come to rest or moved on: props as obstacles)
-    for (NavClass& c : state.classes)
+    for (NavClass& c : navState.classes)
     {
         if (c.pending || !c.mesh)
         {
@@ -2287,12 +2287,12 @@ void refreshMovers()
             }
         }
         const za::Vector<dtPolyRef>& boarding = c.boarding;
-        c.moverHits.resize(state.movers.size());
+        c.moverHits.resize(navState.movers.size());
         c.moverRefsNext.clear();
         dtQueryFilter all;
-        for (za::SizeT mi = 0; mi < state.movers.size(); ++mi)
+        for (za::SizeT mi = 0; mi < navState.movers.size(); ++mi)
         {
-            const int      num = state.movers[mi];
+            const int      num = navState.movers[mi];
             const edict_t* e   = progs::edictAt(num);
             if (!e || static_cast<int>(e->v.solid) != SOLID_BSP)
             {
@@ -2368,10 +2368,10 @@ void refreshMovers()
         c.moverRefs.emplaceBackRange(c.moverRefsNext.data(), c.moverRefsNext.size());
         // The lifts' shafts (vr_navshaft.hpp): their floor's polygons costed (areaShaftLive, vr_shaft_cost) while the
         // lift is up over them, so paths go round them, or in only for a goal there or a lift link.
-        for (const navshaft::Shaft& sh : state.geo.shafts)
+        for (const navshaft::Shaft& sh : navState.geo.shafts)
         {
             const float     top    = vr_shaft.value != 0.f ? navshaft::liveTop(sh) : -1e30f;
-            const float     grow   = za::max(state.geo.shaftMargin, 0.f) + c.radius + 16.f;
+            const float     grow   = za::max(navState.geo.shaftMargin, 0.f) + c.radius + 16.f;
             const glm::vec3 mid    = toRc(glm::vec3{(sh.lo + sh.hi) * 0.5f, (sh.zlo + sh.ztop) * 0.5f});
             const float     ext[3] = {(sh.hi.x - sh.lo.x) * 0.5f + grow,
                                       (sh.ztop - sh.zlo) * 0.5f + c.height,
@@ -2416,7 +2416,7 @@ void refreshMovers()
                     continue;
                 }
                 const za::SizeT gi = static_cast<za::SizeT>(con.userId) - 1;
-                const edict_t* trig = gi < state.geo.gates.size() ? progs::edictAt(state.geo.gates[gi].trigger) : nullptr;
+                const edict_t* trig = gi < navState.geo.gates.size() ? progs::edictAt(navState.geo.gates[gi].trigger) : nullptr;
                 const bool open = trig && portals::teleporterOpen(trig);
                 sum             = diskcache::fnv(sum, &open, sizeof(open));
                 (void)c.mesh->setPolyFlags(cm.getPolyRefBase(tile) | static_cast<dtPolyRef>(con.poly),
@@ -2557,7 +2557,7 @@ void obstacleTiles(const NavClass& c, const Obstacle& o, F&& fn)
 
 void dirtyFor(const Obstacle& o)
 {
-    for (NavClass& c : state.classes)
+    for (NavClass& c : navState.classes)
     {
         if (c.obsInit)
         {
@@ -2572,7 +2572,7 @@ void unmark(PropTrack& t)
     {
         t.marked = false;
         dirtyFor(t.mark);
-        ++state.obs.unmarks;
+        ++navState.obs.unmarks;
     }
 }
 
@@ -2583,15 +2583,15 @@ void refreshProps(double now)
 {
     const bool on    = vr_nav_props.value != 0.f;
     const int  count = sv.qcvm.num_edicts;
-    if (state.props.size() < static_cast<za::SizeT>(count))
+    if (navState.props.size() < static_cast<za::SizeT>(count))
     {
-        state.props.resize(static_cast<za::SizeT>(count));
+        navState.props.resize(static_cast<za::SizeT>(count));
     }
     const float     moveOn    = za::max(vr_nav_prop_move.value, 0.f);
     constexpr float cosTurned = 0.9848f; // (10 degrees)
-    for (za::SizeT n = 1; n < state.props.size(); ++n)
+    for (za::SizeT n = 1; n < navState.props.size(); ++n)
     {
-        PropTrack& t   = state.props[n];
+        PropTrack& t   = navState.props[n];
         const int  num = static_cast<int>(n);
         // (ropes8a) A climbing pole's box (vr_climbrope.cpp): an obstacle where it stands, at once, whatever its size
         // (a thin pole grown to at least poleObstacle across: a cell or two, eroded round by each class's clearance).
@@ -2620,7 +2620,7 @@ void refreshProps(double now)
                 t.mark       = o;
                 t.markOrigin = mid;
                 dirtyFor(o);
-                ++state.obs.marks;
+                ++navState.obs.marks;
             }
             t.live = true;
             continue;
@@ -2674,14 +2674,14 @@ void refreshProps(double now)
         t.markOrigin = body.origin;
         t.markTurn   = body.turn;
         dirtyFor(o);
-        ++state.obs.marks;
+        ++navState.obs.marks;
     }
 }
 
 // After tiles of class `ci` changed: walkers whose path crossed one find theirs again, the movers' flags are set again.
 void afterTilesChanged(const NavClass& c, int ci)
 {
-    for (Agent& a : state.agents)
+    for (Agent& a : navState.agents)
     {
         if (a.klass != ci)
         {
@@ -2697,7 +2697,7 @@ void afterTilesChanged(const NavClass& c, int ci)
             }
         }
     }
-    state.moversAt = 0.0;
+    navState.moversAt = 0.0;
 }
 
 // The class's tile `ti` back as the mesh had it before any obstacle.
@@ -2721,7 +2721,7 @@ void restoreTile(NavClass& c, za::SizeT ti)
         }
     }
     orig = za::Vector<unsigned char>{};
-    ++state.obs.restored;
+    ++navState.obs.restored;
 }
 
 // A tile's links as the mesh has them (a tile rebuilt keeps its drops and rides).
@@ -2746,7 +2746,7 @@ void linksOf(const dtMeshTile& tile, za::Vector<Link>& out)
 void runObstacleBatch(NavClass& c)
 {
     const auto                t0           = za::Clock::nowNanoseconds();
-    const Geometry&           g            = state.geo;
+    const Geometry&           g            = navState.geo;
     const Settings&           s            = c.settings;
     const Grid                grid         = gridFor(g, s);
     int                       narrowRadius = 0;
@@ -2821,7 +2821,7 @@ void applyObstacleBatch(NavClass& c, int ci)
     }
     afterTilesChanged(c, ci);
     const double   apply = msSince(t0);
-    ObstacleStats& st    = state.obs;
+    ObstacleStats& st    = navState.obs;
     ++st.batches;
     st.tiles += static_cast<int>(c.obsTiles.size());
     st.jobMs += c.obsJobMs;
@@ -2853,7 +2853,7 @@ void startObstacleBatch(NavClass& c, int ci, double now)
         ObstacleTile t;
         t.x = x;
         t.y = y;
-        for (const PropTrack& p : state.props)
+        for (const PropTrack& p : navState.props)
         {
             if (p.marked)
             {
@@ -2905,16 +2905,16 @@ void startObstacleBatch(NavClass& c, int ci, double now)
     c.obsDue     = dueIn(batchFrames(c.obsBatches == 0));
     ++c.obsBatches;
     const auto i = static_cast<za::SizeT>(ci);
-    c.obsJob     = jobs::async([i]() { runObstacleBatch(state.classes[i]); });
+    c.obsJob     = jobs::async([i]() { runObstacleBatch(navState.classes[i]); });
 }
 
 // Each class's batch joined on its frame (landsNow), the next started when due (main thread; each steer, the debug
 // view, navobstacles).
 void pollObstacles(double now)
 {
-    for (za::SizeT i = 0; i < state.classes.size(); ++i)
+    for (za::SizeT i = 0; i < navState.classes.size(); ++i)
     {
-        NavClass& c = state.classes[i];
+        NavClass& c = navState.classes[i];
         if (c.pending || !c.mesh || c.failed || jobClock.frame < c.due) // (a class read from the disk: from its frame too)
         {
             continue;
@@ -2930,7 +2930,7 @@ void pollObstacles(double now)
             c.obsBrushBins.resize(tiles);
             c.binned.resize(tiles, 0);
             c.obsInit = true;
-            for (const PropTrack& p : state.props)
+            for (const PropTrack& p : navState.props)
             {
                 if (p.marked)
                 {
@@ -2959,11 +2959,11 @@ void pollObstacles(double now)
 int obstaclesPending()
 {
     int n = 0;
-    for (const PropTrack& p : state.props)
+    for (const PropTrack& p : navState.props)
     {
         n += p.live && !p.marked && !p.small ? 1 : 0;
     }
-    for (const NavClass& c : state.classes)
+    for (const NavClass& c : navState.classes)
     {
         n += c.obsPending ? 1 : 0;
         for (const unsigned char d : c.dirty)
@@ -3012,14 +3012,14 @@ glm::vec3 feet(const edict_t* e)
 // determinism tests (two runs of the same script print the same; from agent/mp).
 void hash_f()
 {
-    if (!state.ready)
+    if (!navState.ready)
     {
         Con_Printf("vr_nav_hash: no map\n");
         return;
     }
     za::U64 mesh  = diskcache::fnvStart;
     int     tiles = 0;
-    for (const NavClass& c : state.classes)
+    for (const NavClass& c : navState.classes)
     {
         if (!c.mesh)
         {
@@ -3040,9 +3040,9 @@ void hash_f()
     }
     za::U64 paths  = diskcache::fnvStart;
     int     agents = 0;
-    for (za::SizeT n = 0; n < state.agents.size(); n++)
+    for (za::SizeT n = 0; n < navState.agents.size(); n++)
     {
-        const Agent& a = state.agents[n];
+        const Agent& a = navState.agents[n];
         if (a.klass < 0)
         {
             continue;
@@ -3058,33 +3058,33 @@ void hash_f()
         paths = diskcache::fnv(paths, &a.phase, sizeof(a.phase));
     }
     Con_Printf("vr_nav_hash: %d classes, %d tiles, mesh %016llx; %d agents, paths %016llx (%d found)\n",
-               static_cast<int>(state.classes.size()),
+               static_cast<int>(navState.classes.size()),
                tiles,
                static_cast<unsigned long long>(mesh),
                agents,
                static_cast<unsigned long long>(paths),
-               state.paths);
+               navState.paths);
 }
 
 void info_f()
 {
-    if (!state.ready)
+    if (!navState.ready)
     {
         Con_Printf("nav: no map\n");
         return;
     }
-    for (NavClass& c : state.classes)
+    for (NavClass& c : navState.classes)
     {
         joinClass(c); // (a diagnostic: waits for the builds under way)
     }
-    const Geometry& g = state.geo;
+    const Geometry& g = navState.geo;
     Con_Printf("nav: %d brushes (%d clip, %d of still brush entities), %d triangles, gathered in %.1f ms; %d movers\n",
                g.brushes,
                g.clipBrushes,
                g.entityBrushes,
                static_cast<int>(g.walkable.size()),
                g.ms,
-               static_cast<int>(state.movers.size()));
+               static_cast<int>(navState.movers.size()));
     {
         const glm::vec3 lo = fromRc(&g.bmin.x), hi = fromRc(&g.bmax.x); // (y swaps ends: Recast's z is Quake's -y)
         const Grid      grid = gridFor(g, settingsNow());
@@ -3100,9 +3100,9 @@ void info_f()
                    grid.tile,
                    g.cutBrushes);
     }
-    for (za::SizeT i = 0; i < state.classes.size(); ++i)
+    for (za::SizeT i = 0; i < navState.classes.size(); ++i)
     {
-        const NavClass& c      = state.classes[i];
+        const NavClass& c      = navState.classes[i];
         int             narrow = 0; // (the narrow band's polygons: vr_nav_narrow)
         if (c.mesh && !c.pending)
         {
@@ -3190,8 +3190,8 @@ void info_f()
     // The walkers now on the map by class (a class's first one named), and any without a class (none expected).
     za::Vector<int>         counts;
     za::Vector<const char*> names;
-    counts.resize(state.classes.size() + 1, 0);
-    names.resize(state.classes.size() + 1, "");
+    counts.resize(navState.classes.size() + 1, 0);
+    names.resize(navState.classes.size() + 1, "");
     {
         const progs::ServerVm vm;
         progs::forEachEdict(1,
@@ -3200,7 +3200,7 @@ void info_f()
             if (walker(e) && e->v.health > 0.f)
             {
                 const int       k    = classFor(e, false);
-                const za::SizeT slot = k < 0 ? state.classes.size() : static_cast<za::SizeT>(k);
+                const za::SizeT slot = k < 0 ? navState.classes.size() : static_cast<za::SizeT>(k);
                 names[slot] = counts[slot]++ == 0 && e->v.classname ? PR_GetString(e->v.classname) : names[slot];
             }
         });
@@ -3211,26 +3211,26 @@ void info_f()
         {
             Con_Printf("nav: %d walkers of class %s (%s...)\n",
                        counts[i],
-                       i < state.classes.size() ? va("%d", static_cast<int>(i)) : "NONE",
+                       i < navState.classes.size() ? va("%d", static_cast<int>(i)) : "NONE",
                        names[i]);
         }
     }
     Con_Printf(
         "nav: %d steers, %d paths found, %d left to Quake's chase; %d drops and %d rides taken, %d links given up; %d rides "
         "on the map\n",
-        state.steers,
-        state.paths,
-        state.fallbacks,
-        state.drops,
-        state.rides,
-        state.linkFails,
+        navState.steers,
+        navState.paths,
+        navState.fallbacks,
+        navState.drops,
+        navState.rides,
+        navState.linkFails,
         static_cast<int>(g.rides.size()));
     int marked = 0;
-    for (const PropTrack& p : state.props)
+    for (const PropTrack& p : navState.props)
     {
         marked += p.marked ? 1 : 0;
     }
-    const ObstacleStats& st = state.obs;
+    const ObstacleStats& st = navState.obs;
     Con_Printf(
         "nav: props: %d blocking now (%d marked, %d unmarked); %d batches, %d tiles rebuilt, %d restored; pool %.1f ms "
         "(worst batch %.1f), main thread %.2f ms (worst %.2f); %d pending\n",
@@ -3254,14 +3254,14 @@ void info_f()
         jobClock.worstWaitMs,
         static_cast<double>(batchFrames(false)),
         static_cast<double>(batchFrames(true)),
-        static_cast<double>(buildFrames(state.geo)),
-        static_cast<int>(state.geo.walkable.size()));
+        static_cast<double>(buildFrames(navState.geo)),
+        static_cast<int>(navState.geo.walkable.size()));
 }
 
 // Builtin navobstacles (vr_nav.hpp).
 float obstacleInfo(int what)
 {
-    if (!sv.active || !state.ready)
+    if (!sv.active || !navState.ready)
     {
         return 0.f;
     }
@@ -3273,13 +3273,13 @@ float obstacleInfo(int what)
     if (what == 1)
     {
         int marked = 0;
-        for (const PropTrack& p : state.props)
+        for (const PropTrack& p : navState.props)
         {
             marked += p.marked ? 1 : 0;
         }
         return static_cast<float>(marked);
     }
-    const ObstacleStats& st = state.obs;
+    const ObstacleStats& st = navState.obs;
     return what == 2   ? static_cast<float>(st.batches)
            : what == 3 ? static_cast<float>(st.tiles + st.restored)
            : what == 4 ? static_cast<float>(st.jobMs)
@@ -3292,14 +3292,14 @@ float obstacleInfo(int what)
 void cliptest_f()
 {
     BrushSet set;
-    if (!state.ready || !hull::navSolids(0, true, set.planes, set.brushes))
+    if (!navState.ready || !hull::navSolids(0, true, set.planes, set.brushes))
     {
         Con_Printf("nav cliptest: no map\n");
         testkit::verdict("nav cliptest", 0, 1);
         return;
     }
     int clips = 0, inside = 0, polysChecked = 0;
-    for (za::SizeT ci = 0; ci < state.classes.size(); ++ci)
+    for (za::SizeT ci = 0; ci < navState.classes.size(); ++ci)
     {
         NavClass* c = readyClass(static_cast<int>(ci));
         if (!c)
@@ -3358,7 +3358,7 @@ void cliptest_f()
     if (polysChecked == 0)
     {
         Con_Printf("nav cliptest: no class ready (%d classes): a walker on the map, its build landed (vr_nav_async 0: at once)\n",
-                   static_cast<int>(state.classes.size()));
+                   static_cast<int>(navState.classes.size()));
     }
     const bool pass = inside == 0 && polysChecked > 0;
     testkit::verdict("nav cliptest", pass ? 1 : 0, pass ? 0 : 1);
@@ -3368,7 +3368,7 @@ void cliptest_f()
 // higher than a point does, or on a brush entity) stands within the climb of where the box stands. Ends on its verdict.
 void toptest_f()
 {
-    if (!state.ready)
+    if (!navState.ready)
     {
         Con_Printf("nav toptest: no map\n");
         testkit::verdict("nav toptest", 0, 1);
@@ -3378,7 +3378,7 @@ void toptest_f()
     int                   tops = 0, off = 0, polysChecked = 0;
     float                 worst = 0.f;
     vec3_t                boxMins{-16.f, -16.f, -24.f}, boxMaxs{16.f, 16.f, 32.f}, zero{0.f, 0.f, 0.f};
-    for (za::SizeT ci = 0; ci < state.classes.size(); ++ci)
+    for (za::SizeT ci = 0; ci < navState.classes.size(); ++ci)
     {
         NavClass* c = readyClass(static_cast<int>(ci));
         if (!c)
@@ -3448,7 +3448,7 @@ void toptest_f()
     }
     // The input itself: each clip brush's top (its most upward face at its middle) against where Quake's box stands there.
     int             clipTops = 0, clipOff = 0;
-    const Geometry& g = state.geo;
+    const Geometry& g = navState.geo;
     for (za::SizeT bi = 0; bi < g.solids.size(); ++bi)
     {
         const hull::NavBrush& b   = g.solids[bi];
@@ -3506,7 +3506,7 @@ void toptest_f()
     if (polysChecked == 0)
     {
         Con_Printf("nav toptest: no class ready (%d classes): a walker on the map, its build landed (vr_nav_async 0: at once)\n",
-                   static_cast<int>(state.classes.size()));
+                   static_cast<int>(navState.classes.size()));
     }
     const bool pass = off == 0 && polysChecked > 0;
     testkit::verdict("nav toptest", pass ? 1 : 0, pass ? 0 : 1);
@@ -3516,7 +3516,7 @@ void toptest_f()
 void links_f()
 {
     const progs::ServerVm vm; // (the triggers' targetnames)
-    NavClass*             c = state.ready ? readyClass(Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0) : nullptr;
+    NavClass*             c = navState.ready ? readyClass(Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0) : nullptr;
     if (c && c->pending)
     {
         joinClass(*c);
@@ -3526,9 +3526,9 @@ void links_f()
         Con_Printf("nav links: no such class\n");
         return;
     }
-    for (za::SizeT i = 0; i < state.geo.rides.size(); ++i)
+    for (za::SizeT i = 0; i < navState.geo.rides.size(); ++i)
     {
-        const Ride& r = state.geo.rides[i];
+        const Ride& r = navState.geo.rides[i];
         Con_Printf("nav ride %d: edict %d, %s, from %.0f %.0f %.0f to %.0f %.0f %.0f, bounds %.0f %.0f %.0f .. %.0f %.0f %.0f\n",
                    static_cast<int>(i) + 1,
                    r.mover,
@@ -3546,9 +3546,9 @@ void links_f()
                    r.maxs.y,
                    r.maxs.z);
     }
-    for (za::SizeT i = 0; i < state.geo.gates.size(); ++i)
+    for (za::SizeT i = 0; i < navState.geo.gates.size(); ++i)
     {
-        const Gate&                  t    = state.geo.gates[i];
+        const Gate&                  t    = navState.geo.gates[i];
         const edict_t*               trig = progs::edictAt(t.trigger);
         float                        in[3], out[3];
         static constexpr const char* whys[] = {"linked",
@@ -3669,8 +3669,8 @@ void reachtest_f()
                                                       : 0;
     reachTest.only     = Cmd_Argc() > 5 ? Cmd_Argv(5) : "";
     reachTest.armed    = true;
-    state.drops = state.rides = state.linkFails = state.teles = state.telesBegun = 0;
-    reachTest.wakePending                                                        = reachTest.only[0] != '\0';
+    navState.drops = navState.rides = navState.linkFails = navState.teles = navState.telesBegun = 0;
+    reachTest.wakePending = reachTest.only[0] != '\0';
     wakeNamed(); // (those already started now, the rest as each finishes its start-up)
 }
 
@@ -3694,14 +3694,14 @@ void reachCheck(const edict_t* ent)
     bool            pass    = false;
     if (reachTest.need == 4) // notele: no teleporter link begun till the time is up
     {
-        pass    = state.telesBegun == 0;
+        pass    = navState.telesBegun == 0;
         outcome = !pass ? "went for a teleporter" : timedOut ? "kept off the teleporters" : nullptr;
     }
     else
     {
-        const bool linkDone = reachTest.need == 0 || (reachTest.need == 1   ? state.drops > 0
-                                                      : reachTest.need == 2 ? state.rides > 0
-                                                                            : state.teles > 0);
+        const bool linkDone = reachTest.need == 0 || (reachTest.need == 1   ? navState.drops > 0
+                                                      : reachTest.need == 2 ? navState.rides > 0
+                                                                            : navState.teles > 0);
         const bool near     = counts && p && glm::length(geom::vec(p->v.origin) - at) < reachTest.distance;
         pass                = near && linkDone;
         outcome             = pass ? "reached" : timedOut ? "timed out" : nullptr;
@@ -3717,11 +3717,11 @@ void reachCheck(const edict_t* ent)
         reachTest.name.cStr(),
         outcome,
         sv.qcvm.time - reachTest.since,
-        state.drops,
-        state.rides,
-        state.teles,
-        state.telesBegun,
-        state.linkFails,
+        navState.drops,
+        navState.rides,
+        navState.teles,
+        navState.telesBegun,
+        navState.linkFails,
         at.x,
         at.y,
         at.z,
@@ -3764,13 +3764,13 @@ void disarmTests(); // (below, with the tests)
 void finishLoads()
 {
     resetAll(); // (every class's build and props' batch joined, their results freed)
-    state.geo = Geometry{};
+    navState.geo = Geometry{};
     disarmTests();
 }
 
 void finishBuilds()
 {
-    for (NavClass& c : state.classes)
+    for (NavClass& c : navState.classes)
     {
         joinClass(c); // (its file written: the first use's join, now)
     }
@@ -3786,12 +3786,12 @@ void afterLoad()
     const progs::ServerVm vm; // (vr_nav_rebuild runs from the console)
     navshaft::afterLoad();    // (the lifts' shafts: carved into the mesh, and kept clear with vr_nav 0 too)
     const auto t0 = za::Clock::nowNanoseconds();
-    Geometry&  g  = state.geo;
+    Geometry&  g  = navState.geo;
     g             = Geometry{};
     g.world       = sv.worldmodel;
     BrushSet set;
-    gatherSolids(set, state.movers, g);
-    gatherRides(state.movers, g);
+    gatherSolids(set, navState.movers, g);
+    gatherRides(navState.movers, g);
     gatherGates(g);
     g.shafts      = navshaft::shafts();
     g.shaftMargin = settingsNow().shaftMargin;
@@ -3804,13 +3804,13 @@ void afterLoad()
                    static_cast<double>(g.bmax.y - g.bmin.y),
                    static_cast<double>(spanReach));
     }
-    g.planes       = static_cast<za::Vector<glm::vec4>&&>(set.planes);
-    g.solids       = static_cast<za::Vector<hull::NavBrush>&&>(set.brushes);
-    g.ms           = msSince(t0);
-    state.ready    = !g.walkable.empty();
-    state.moversAt = 0.0;
-    state.classes.reserve(maxClasses);
-    if (!state.ready)
+    g.planes          = static_cast<za::Vector<glm::vec4>&&>(set.planes);
+    g.solids          = static_cast<za::Vector<hull::NavBrush>&&>(set.brushes);
+    g.ms              = msSince(t0);
+    navState.ready    = !g.walkable.empty();
+    navState.moversAt = 0.0;
+    navState.classes.reserve(maxClasses);
+    if (!navState.ready)
     {
         return;
     }
@@ -3828,7 +3828,7 @@ void afterLoad()
                 static_cast<int>(g.walkable.size()),
                 g.brushes,
                 g.ms,
-                static_cast<int>(state.classes.size()));
+                static_cast<int>(navState.classes.size()));
 }
 
 float yawTo(const glm::vec3& from, const glm::vec3& to)
@@ -3855,11 +3855,11 @@ bool moverAt(const edict_t* m, const glm::vec3& org)
 
 const edict_t* rideMover(int ride)
 {
-    if (ride < 0 || static_cast<za::SizeT>(ride) >= state.geo.rides.size())
+    if (ride < 0 || static_cast<za::SizeT>(ride) >= navState.geo.rides.size())
     {
         return nullptr;
     }
-    const edict_t* m = progs::edictAt(state.geo.rides[static_cast<za::SizeT>(ride)].mover);
+    const edict_t* m = progs::edictAt(navState.geo.rides[static_cast<za::SizeT>(ride)].mover);
     return m && !m->free && static_cast<int>(m->v.solid) == SOLID_BSP ? m : nullptr;
 }
 
@@ -4346,7 +4346,7 @@ void crowdCheck()
                 ++crowdTest.samples;
                 if (glm::length(glm::vec3{l} - at) < 8.f)
                 {
-                    const Agent* a = n < state.agents.size() ? &state.agents[n] : nullptr;
+                    const Agent* a = n < navState.agents.size() ? &navState.agents[n] : nullptr;
                     const Cause  c = stallCause(e, a, w, p);
                     ++t.stalls;
                     ++t.causes[c];
@@ -4405,7 +4405,7 @@ float endLink(Agent& a)
 // A link given up: the monster plans without links for vr_nav_link_retry.
 float giveUp(Agent& a, double now)
 {
-    ++state.linkFails;
+    ++navState.linkFails;
     a.noLinksUntil = now + static_cast<double>(za::max(vr_nav_link_retry.value, 0.f));
     return endLink(a);
 }
@@ -4431,7 +4431,7 @@ glm::vec3 teleTarget(Agent& a, const NavClass& c, const glm::vec3& pos, double n
         a.teleBackUntil  = now + 0.4;
         a.teleStillSince = now;
         a.phase          = 0;
-        ++state.teleBackoffs;
+        ++navState.teleBackoffs;
         note("backing off the teleporter", pos);
     }
     a.teleSteerAt = now;
@@ -4475,7 +4475,7 @@ float followLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos
         if (glm::length(pos - a.linkTo) < c.radius + 64.f || glm::length(pos - a.teleLast) > 96.f)
         {
             note("through the teleporter", pos);
-            ++state.teles;
+            ++navState.teles;
             return endLink(a);
         }
         a.teleLast = pos;
@@ -4502,7 +4502,7 @@ float followLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos
         {
             note("landed", pos);
             ent->v.velocity[0] = ent->v.velocity[1] = 0.f;
-            ++state.drops;
+            ++navState.drops;
             return endLink(a);
         }
         if (now - a.linkSince > static_cast<double>(vr_nav_drop_time.value) ||
@@ -4561,7 +4561,7 @@ float followLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos
     if (flatDist(pos, a.linkTo) <= za::max(vr_nav_corner_reached.value, 8.f) * 2.f || now - a.phaseSince > 3.0)
     {
         note("ride done", pos);
-        ++state.rides;
+        ++navState.rides;
         return endLink(a);
     }
     return yawTo(pos, a.linkTo);
@@ -4593,12 +4593,12 @@ float beginLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos,
     if (a.linkArea == areaTele)
     {
         const za::SizeT gi = static_cast<za::SizeT>(con->userId) - 1;
-        if (gi >= state.geo.gates.size())
+        if (gi >= navState.geo.gates.size())
         {
             return giveUp(a, now);
         }
         // Into the trigger: on through its middle (its box touching it teleports it; a paired gate is walked through).
-        const Gate&     gate = state.geo.gates[gi];
+        const Gate&     gate = navState.geo.gates[gi];
         const glm::vec3 mid{(gate.lo.x + gate.hi.x) * 0.5f, (gate.lo.y + gate.hi.y) * 0.5f, pos.z};
         glm::vec2       dir{mid.x - pos.x, mid.y - pos.y};
         if (glm::length(dir) < 16.f)
@@ -4621,7 +4621,7 @@ float beginLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos,
         a.teleBackUntil                  = 0.0;
         a.link                           = ref;
         a.linkSince                      = now;
-        ++state.telesBegun;
+        ++navState.telesBegun;
         note("into the teleporter", pos);
         return followLink(ent, a, c, pos, now);
     }
@@ -4632,7 +4632,7 @@ float beginLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos,
         return giveUp(a, now);
     }
     // Which stop is this one: the one whose standing place (its top's middle) is nearer.
-    const Ride&     ride = state.geo.rides[static_cast<za::SizeT>(a.ride)];
+    const Ride&     ride = navState.geo.rides[static_cast<za::SizeT>(a.ride)];
     const glm::vec3 lift{(ride.mins.x + ride.maxs.x) * 0.5f, (ride.mins.y + ride.maxs.y) * 0.5f, ride.maxs.z};
     const bool      atA = glm::length(ride.a + lift - a.linkFrom) <= glm::length(ride.b + lift - a.linkFrom);
     a.board             = atA ? ride.a : ride.b;
@@ -4655,7 +4655,7 @@ float beginLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos,
     // (Quake's plats rise only for one standing on them below).
     // Not while another walker waits at its bottom or is boarding there: it goes up with that one soon enough.
     bool below = false;
-    for (const Agent& o : state.agents)
+    for (const Agent& o : navState.agents)
     {
         below = below || (&o != &a && o.ride == a.ride && (o.link || o.waitLink) && o.board == a.leave);
     }
@@ -4688,20 +4688,20 @@ float beginLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos,
 // The live walkers (their feet, half widths, numbers), gathered once a frame.
 const za::Vector<Crowd>& crowdNow()
 {
-    if (state.crowdAt != sv.qcvm.time)
+    if (navState.crowdAt != sv.qcvm.time)
     {
-        state.crowdAt = sv.qcvm.time;
-        state.crowd.clear();
+        navState.crowdAt = sv.qcvm.time;
+        navState.crowd.clear();
         progs::forEachEdict(1,
                             [](edict_t* e)
         {
             if (walker(e) && e->v.health > 0.f)
             {
-                state.crowd.pushBack(Crowd{feet(e), e->v.size[0] * 0.5f, NUM_FOR_EDICT(e)});
+                navState.crowd.pushBack(Crowd{feet(e), e->v.size[0] * 0.5f, NUM_FOR_EDICT(e)});
             }
         });
     }
-    return state.crowd;
+    return navState.crowd;
 }
 
 // Where a walker heads for its foe: a melee one (the QC's vr_nav_melee: no missile attack, a dog's leap, an armed one
@@ -4720,9 +4720,9 @@ glm::vec3 approach(edict_t* ent, const NavClass& c, Agent& a, int num, int goalN
         return goalPos;
     }
     unsigned taken = 0;
-    for (za::SizeT i = 0; i < state.agents.size(); ++i)
+    for (za::SizeT i = 0; i < navState.agents.size(); ++i)
     {
-        const Agent& o = state.agents[i];
+        const Agent& o = navState.agents[i];
         if (static_cast<int>(i) != num && o.slot >= 0 && o.slot < k && o.slotGoal == goalNum && now - o.slotAt < 0.5)
         {
             taken |= 1u << static_cast<unsigned>(o.slot);
@@ -5144,7 +5144,7 @@ void sharestats_f()
                m.queried,
                m.kept);
     Con_Printf("vr_nav_sharestats: classes' gen:");
-    for (const NavClass& c : state.classes)
+    for (const NavClass& c : navState.classes)
     {
         Con_Printf(" %u", c.gen);
     }
@@ -5163,7 +5163,7 @@ void sharestats_f()
 // with no game noise).
 void pathbench_f()
 {
-    if (!state.ready || pathBench.count == 0)
+    if (!navState.ready || pathBench.count == 0)
     {
         Con_Printf("vr_nav_pathbench: no searches yet (a map with chasing walkers)\n");
         return;
@@ -5219,26 +5219,26 @@ void pathbench_f()
 
 float steer(edict_t* ent, edict_t* goal)
 {
-    if (vr_nav.value == 0.f || !sv.active || !state.ready || !ent || !goal || !walker(ent))
+    if (vr_nav.value == 0.f || !sv.active || !navState.ready || !ent || !goal || !walker(ent))
     {
         return -1.f;
     }
-    ++state.steers;
+    ++navState.steers;
     NavClass* c = readyClass(classFor(ent, true));
     if (!c)
     {
-        ++state.fallbacks;
+        ++navState.fallbacks;
         return -1.f;
     }
     tickWorld();
     setCosts();
     const int num = NUM_FOR_EDICT(ent);
-    if (state.agents.size() <= static_cast<za::SizeT>(num))
+    if (navState.agents.size() <= static_cast<za::SizeT>(num))
     {
-        state.agents.resize(static_cast<za::SizeT>(num) + 1);
+        navState.agents.resize(static_cast<za::SizeT>(num) + 1);
     }
-    Agent&          a     = state.agents[static_cast<za::SizeT>(num)];
-    const int       klass = static_cast<int>(c - state.classes.data());
+    Agent&          a     = navState.agents[static_cast<za::SizeT>(num)];
+    const int       klass = static_cast<int>(c - navState.classes.data());
     const glm::vec3 pos = feet(ent), goalPos = feet(goal);
     const double    now = sv.qcvm.time;
     a.action            = 0;
@@ -5268,7 +5268,7 @@ float steer(edict_t* ent, edict_t* goal)
     {
         a.why = whyOffMesh;
         a.path.clear();
-        ++state.fallbacks;
+        ++navState.fallbacks;
         return -1.f;
     }
     int why = a.klass != klass || a.goal != goalNum || a.path.empty() || a.slot != slotBefore ? repathNew
@@ -5333,7 +5333,7 @@ float steer(edict_t* ent, edict_t* goal)
         {
             a.why = whyNoPath;
             a.path.clear();
-            ++state.fallbacks;
+            ++navState.fallbacks;
             return -1.f;
         }
         dtPolyRef buf[maxPath];
@@ -5375,12 +5375,12 @@ float steer(edict_t* ent, edict_t* goal)
             a.unreachEnd    = 0;
         }
         from = 0;
-        ++state.paths;
+        ++navState.paths;
     }
     if (a.path.empty())
     {
         a.why = whyNoPath;
-        ++state.fallbacks;
+        ++navState.fallbacks;
         return -1.f;
     }
     unsigned char flags[maxCorners];
@@ -5453,7 +5453,7 @@ float steer(edict_t* ent, edict_t* goal)
     if (next < 0 || pastEnd || ((flags[next] & DT_STRAIGHTPATH_END) && a.slot < 0))
     {
         a.why = whyEnd;
-        ++state.fallbacks;
+        ++navState.fallbacks;
         return -1.f;
     }
     a.why     = whySteered;
@@ -5472,19 +5472,19 @@ float steer(edict_t* ent, edict_t* goal)
 int action(const edict_t* ent)
 {
     const int num = ent ? NUM_FOR_EDICT(const_cast<edict_t*>(ent)) : 0;
-    return num > 0 && static_cast<za::SizeT>(num) < state.agents.size()
-               ? state.agents[static_cast<za::SizeT>(num)].action
+    return num > 0 && static_cast<za::SizeT>(num) < navState.agents.size()
+               ? navState.agents[static_cast<za::SizeT>(num)].action
                : 0;
 }
 
 bool wantsRide(const edict_t* ent, const edict_t* mover)
 {
     const int num = ent ? NUM_FOR_EDICT(const_cast<edict_t*>(ent)) : 0;
-    if (num <= 0 || static_cast<za::SizeT>(num) >= state.agents.size() || !mover)
+    if (num <= 0 || static_cast<za::SizeT>(num) >= navState.agents.size() || !mover)
     {
         return false;
     }
-    const Agent& a = state.agents[static_cast<za::SizeT>(num)];
+    const Agent& a = navState.agents[static_cast<za::SizeT>(num)];
     return (a.link || a.waitLink) && a.linkArea == areaLift && a.phase < 2 && a.ride >= 0 &&
            rideMover(a.ride) == mover && moverAt(mover, a.board);
 }
@@ -5496,7 +5496,7 @@ float obstacles(int what)
 
 float reach(edict_t* ent, edict_t* goal)
 {
-    if (vr_nav.value == 0.f || !sv.active || !state.ready || !ent || !goal || !walker(ent) ||
+    if (vr_nav.value == 0.f || !sv.active || !navState.ready || !ent || !goal || !walker(ent) ||
         !readyClass(classFor(ent, true)))
     {
         return -1.f;
@@ -5510,7 +5510,7 @@ float reach(edict_t* ent, edict_t* goal)
 int followPath(const edict_t* self, const glm::vec3& from, const glm::vec3& to, PathCorner* out, int max, bool& partial)
 {
     partial = false;
-    if (vr_nav.value == 0.f || !sv.active || !state.ready || !self || max < 2)
+    if (vr_nav.value == 0.f || !sv.active || !navState.ready || !self || max < 2)
     {
         return -1;
     }
@@ -5571,9 +5571,9 @@ int followPath(const edict_t* self, const glm::vec3& from, const glm::vec3& to, 
         const unsigned char area = poly->getArea();
         pc.link           = area == areaTele ? LinkKind::tele : area == areaLift ? LinkKind::ride : LinkKind::drop;
         const za::SizeT k = static_cast<za::SizeT>(con->userId) - 1;
-        if (count < max && pc.link == LinkKind::tele && k < state.geo.gates.size())
+        if (count < max && pc.link == LinkKind::tele && k < navState.geo.gates.size())
         {
-            const Gate& g = state.geo.gates[k];
+            const Gate& g = navState.geo.gates[k];
             out[count++]  = {{(g.lo.x + g.hi.x) * 0.5f, (g.lo.y + g.hi.y) * 0.5f, pc.at.z}, LinkKind::tele};
         }
         else if (count < max && pc.link == LinkKind::ride)
@@ -5637,7 +5637,7 @@ void holdMonster(edict_t* e)
 
 void teletest_f()
 {
-    if (Cmd_Argc() < 4 || !sv.active || !state.ready)
+    if (Cmd_Argc() < 4 || !sv.active || !navState.ready)
     {
         Con_Printf(
             "vr_nav_teletest <name> <classname[,classname...]> <gate[,gate...]|all> [angles 5] [distance 192] [seconds 8] [notes 0] [spread 140] [past 0]\n");
@@ -5681,7 +5681,7 @@ void teletest_f()
     }
     if (!ZA_STRCMP(Cmd_Argv(3), "all"))
     {
-        for (za::SizeT i = 0; i < state.geo.gates.size(); ++i)
+        for (za::SizeT i = 0; i < navState.geo.gates.size(); ++i)
         {
             teleTest.gates.pushBack(static_cast<int>(i));
         }
@@ -5692,7 +5692,7 @@ void teletest_f()
         for (char* s = list; s && *s;)
         {
             const int g = atoi(s) - 1;
-            if (g >= 0 && static_cast<za::SizeT>(g) < state.geo.gates.size())
+            if (g >= 0 && static_cast<za::SizeT>(g) < navState.geo.gates.size())
             {
                 teleTest.gates.pushBack(g);
             }
@@ -5702,7 +5702,7 @@ void teletest_f()
     }
     teleTest.startAt       = sv.qcvm.time + 1.0;
     teleTest.armed         = true;
-    teleTest.backoffsStart = state.teleBackoffs;
+    teleTest.backoffsStart = navState.teleBackoffs;
     teleTestNotes          = Cmd_Argc() > 7 && atoi(Cmd_Argv(7)) != 0;
     teleTest.spread        = Cmd_Argc() > 8 ? static_cast<float>(atof(Cmd_Argv(8))) : 140.f;
     teleTest.past          = Cmd_Argc() > 9 ? atoi(Cmd_Argv(9)) : 0;
@@ -5744,7 +5744,7 @@ void placePastGate(edict_t* p, const NavClass& c, const Gate& gate, const float*
         VectorCopy(&org.x, o);
         const trace_t fit = SV_Move(o, p->v.mins, p->v.maxs, o, MOVE_NOMONSTERS, p);
         bool          ok  = flatDist(q, end + fwd * d) < 24.f && !fit.startsolid && !fit.allsolid;
-        for (const Gate& other : state.geo.gates)
+        for (const Gate& other : navState.geo.gates)
         {
             const glm::vec3 lo = org + geom::vec(p->v.mins) - 8.f, hi = org + geom::vec(p->v.maxs) + 8.f;
             ok = ok && !(lo.x < other.hi.x && hi.x > other.lo.x && lo.y < other.hi.y && hi.y > other.lo.y &&
@@ -5779,7 +5779,7 @@ bool teleTrialStart()
     TeleTest&   t         = teleTest;
     const int   perWalker = static_cast<int>(t.gates.size()) * t.angles;
     edict_t*    e         = EDICT_NUM(t.walkers[static_cast<za::SizeT>(t.trial / perWalker)]);
-    const Gate& gate      = state.geo.gates[static_cast<za::SizeT>(
+    const Gate& gate      = navState.geo.gates[static_cast<za::SizeT>(
         t.gates[static_cast<za::SizeT>((t.trial / t.angles) % static_cast<int>(t.gates.size()))])];
     const int   k         = t.trial % t.angles;
     const char* klass     = PR_GetString(e->v.classname);
@@ -5802,7 +5802,7 @@ bool teleTrialStart()
     {
         Con_Printf("navtt|%s|gate %d|skipped (%s %d)\n",
                    klass,
-                   static_cast<int>(&gate - state.geo.gates.data()) + 1,
+                   static_cast<int>(&gate - navState.geo.gates.data()) + 1,
                    why == 9   ? "no mesh"
                    : why != 0 ? "no link for it: vr_nav_links reason"
                               : "dead",
@@ -5845,7 +5845,7 @@ bool teleTrialStart()
         VectorCopy(&at.x, to);
         const trace_t sight = SV_Move(eye, vec3_origin, vec3_origin, to, MOVE_NOMONSTERS, e);
         placed              = flatDist(q, want) < 24.f && !fit.startsolid && !fit.allsolid && sight.fraction >= 1.f;
-        for (const Gate& other : state.geo.gates) // (not in a teleporter's trigger: it would go at once)
+        for (const Gate& other : navState.geo.gates) // (not in a teleporter's trigger: it would go at once)
         {
             const glm::vec3 lo = org + geom::vec(e->v.mins) - 8.f, hi = org + geom::vec(e->v.maxs) + 8.f;
             placed = placed && !(lo.x < other.hi.x && hi.x > other.lo.x && lo.y < other.hi.y && hi.y > other.lo.y &&
@@ -5856,15 +5856,15 @@ bool teleTrialStart()
     {
         Con_Printf("navtt|%s|gate %d|angle %.0f|skipped (no floor in sight of the entry)\n",
                    klass,
-                   static_cast<int>(&gate - state.geo.gates.data()) + 1,
+                   static_cast<int>(&gate - navState.geo.gates.data()) + 1,
                    t.angle);
         ++t.skipped;
         return false;
     }
     const int num = NUM_FOR_EDICT(e);
-    if (static_cast<za::SizeT>(num) < state.agents.size())
+    if (static_cast<za::SizeT>(num) < navState.agents.size())
     {
-        state.agents[static_cast<za::SizeT>(num)] = Agent{};
+        navState.agents[static_cast<za::SizeT>(num)] = Agent{};
     }
     VectorCopy(&org.x, e->v.origin);
     VectorCopy(vec3_origin, e->v.velocity);
@@ -5893,9 +5893,9 @@ bool teleTrialStart()
     t.sampleAt = t.lastPos = feet(e);
     t.stuck                = 0.f;
     t.seen                 = 0;
-    t.telesAt              = state.teles;
-    t.begunAt              = state.telesBegun;
-    t.backoffsAt           = state.teleBackoffs;
+    t.telesAt              = navState.teles;
+    t.begunAt              = navState.telesBegun;
+    t.backoffsAt           = navState.teleBackoffs;
     portals::monsterCrossings(t.walkedAt, t.teleportedAt);
     return true;
 }
@@ -5969,7 +5969,7 @@ void teleTestTick()
                 t.timedOut,
                 t.stuckTrials,
                 t.stuckSum,
-                state.teleBackoffs - t.backoffsStart,
+                navState.teleBackoffs - t.backoffsStart,
                 t.walked,
                 t.teleported,
                 t.seenTrials);
@@ -5982,7 +5982,7 @@ void teleTestTick()
     edict_t*        e    = EDICT_NUM(t.active);
     const NavClass* c    = readyClass(classFor(e, false));
     const glm::vec3 pos  = feet(e);
-    const Gate&     gate = state.geo.gates[static_cast<za::SizeT>(
+    const Gate&     gate = navState.geo.gates[static_cast<za::SizeT>(
         t.gates[static_cast<za::SizeT>((t.trial / t.angles) % static_cast<int>(t.gates.size()))])];
     const double    now  = sv.qcvm.time;
     if (now - t.sampleTime >= 0.25)
@@ -6002,8 +6002,8 @@ void teleTestTick()
             // (why 0 / no agent: not steering by the navmesh: Quake's own chase, or a goal other than its enemy, such
             // as the stealth AI's trail marker.)
             const Agent    none{};
-            const Agent&   a    = static_cast<za::SizeT>(t.active) < state.agents.size()
-                                      ? state.agents[static_cast<za::SizeT>(t.active)]
+            const Agent&   a    = static_cast<za::SizeT>(t.active) < navState.agents.size()
+                                      ? navState.agents[static_cast<za::SizeT>(t.active)]
                                       : none;
             const edict_t* goal = PROG_TO_EDICT(e->v.goalentity);
             Con_Printf("navtt-step|%.2f|%.0f %.0f %.0f|why %d|link %d|phase %d|yaw %.0f|next %d of %d|think %.2f|goal %s %.0f %.0f %.0f\n",
@@ -6030,12 +6030,12 @@ void teleTestTick()
     // took it before it began the link, or after it gave it up).
     const bool jumped  = flatDist(pos, t.lastPos) > 64.f;
     t.lastPos          = pos;
-    const bool through = state.teles > t.telesAt || jumped;
+    const bool through = navState.teles > t.telesAt || jumped;
     if (!through && now - t.since < static_cast<double>(t.seconds) && e->v.health > 0.f)
     {
         return;
     }
-    if (jumped && state.telesBegun == t.begunAt)
+    if (jumped && navState.telesBegun == t.begunAt)
     {
         ++t.untracked;
     }
@@ -6057,14 +6057,14 @@ void teleTestTick()
     // (sight: the quarter-second samples it saw him through a gate, vr_portal_ai.qc's .vr_ai_gate)
     Con_Printf("navtt|%s|gate %d|angle %.0f|dist %.0f|%s %.2f s|%s|stuck %.2f s|back-offs %d|sight %d|at %.0f %.0f %.0f\n",
                PR_GetString(e->v.classname),
-               static_cast<int>(&gate - state.geo.gates.data()) + 1,
+               static_cast<int>(&gate - navState.geo.gates.data()) + 1,
                t.angle,
                t.dist,
                through ? "through" : "NOT through",
                took,
                how,
                t.stuck,
-               state.teleBackoffs - t.backoffsAt,
+               navState.teleBackoffs - t.backoffsAt,
                t.seen,
                pos.x,
                pos.y,
@@ -6081,7 +6081,7 @@ void countFrame()
 void serverFrame()
 {
     navshaft::testFrame(); // (vr_shaft_crushtest under way: with vr_nav 0 too)
-    if (vr_nav.value != 0.f && sv.active && state.ready)
+    if (vr_nav.value != 0.f && sv.active && navState.ready)
     {
         tickWorld();
         // (The reach test each frame too: a walker biting or shooting him doesn't steer.)
@@ -6104,7 +6104,7 @@ void serverFrame()
 
 void debugDraw(const glm::vec3& view)
 {
-    if (vr_nav_debug.value == 0.f || !sv.active || !state.ready || state.classes.empty())
+    if (vr_nav_debug.value == 0.f || !sv.active || !navState.ready || navState.classes.empty())
     {
         return;
     }
@@ -6140,7 +6140,7 @@ void debugDraw(const glm::vec3& view)
     const glm::vec3 lift{0.f, 0.f, 2.f};
     // The props cut out of the mesh: each one's outline at its foot and its top, joined at the corners (purple).
     const glm::vec4 purple{0.75f, 0.3f, 1.f, 1.f};
-    for (const PropTrack& p : state.props)
+    for (const PropTrack& p : navState.props)
     {
         if (!p.marked || glm::length(p.markOrigin - view) > range)
         {
@@ -6244,7 +6244,7 @@ void debugDraw(const glm::vec3& view)
         return;
     }
     const glm::vec4 yellow{1.f, 0.9f, 0.1f, 1.f}, white{1.f, 1.f, 1.f, 1.f}, cyan{0.1f, 0.9f, 0.95f, 1.f};
-    for (const Agent& a : state.agents)
+    for (const Agent& a : navState.agents)
     {
         if (a.drawUntil < sv.qcvm.time || a.cornerCount < 2)
         {
@@ -6257,12 +6257,12 @@ void debugDraw(const glm::vec3& view)
         {
             const glm::vec3 p = glm::vec3{a.drawPts[i]} + up, q = glm::vec3{a.drawPts[i + 1]} + up;
             const int       gi = static_cast<int>(a.drawPts[i].w) - 1;
-            if (gi < 0 || static_cast<za::SizeT>(gi) >= state.geo.gates.size())
+            if (gi < 0 || static_cast<za::SizeT>(gi) >= navState.geo.gates.size())
             {
                 lines::sceneLine(p, q, 2.f, yellow, yellow);
                 continue;
             }
-            const Gate&     g = state.geo.gates[static_cast<za::SizeT>(gi)];
+            const Gate&     g = navState.geo.gates[static_cast<za::SizeT>(gi)];
             const glm::vec3 mid{(g.lo.x + g.hi.x) * 0.5f, (g.lo.y + g.hi.y) * 0.5f, p.z};
             lines::sceneLine(p, mid, 2.f, yellow, yellow);
             const glm::vec3 jump   = q - mid;

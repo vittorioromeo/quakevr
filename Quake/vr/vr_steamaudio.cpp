@@ -33,7 +33,7 @@ constexpr const char* libraryName = "libphonon.dylib";
 constexpr const char* libraryName = "libphonon.so";
 #endif
 
-struct State
+struct SteamaudioState
 {
     bool       tried{false};
     void*      library{nullptr};
@@ -42,7 +42,7 @@ struct State
     IPLContext context{nullptr};
     za::String status{"not tried"};
 };
-State state;
+SteamaudioState steamaudioState;
 
 // Steam Audio's log (any thread): kept here, printed by flushLog on the main thread.
 struct Log
@@ -72,43 +72,44 @@ void IPLCALL logMessage(IPLLogLevel level, const char* message)
 
 void unload()
 {
-    if (state.context && state.table.iplContextRelease)
+    if (steamaudioState.context && steamaudioState.table.iplContextRelease)
     {
-        state.table.iplContextRelease(&state.context);
+        steamaudioState.table.iplContextRelease(&steamaudioState.context);
     }
-    state.context = nullptr;
-    if (state.library)
+    steamaudioState.context = nullptr;
+    if (steamaudioState.library)
     {
-        SDL_UnloadObject(state.library);
+        SDL_UnloadObject(steamaudioState.library);
     }
-    state.library = nullptr;
-    state.table   = Api{};
-    state.ok      = false;
+    steamaudioState.library = nullptr;
+    steamaudioState.table   = Api{};
+    steamaudioState.ok      = false;
 }
 
 void load()
 {
-    state.tried   = true;
-    state.library = SDL_LoadObject(libraryName);
-    if (!state.library)
+    steamaudioState.tried   = true;
+    steamaudioState.library = SDL_LoadObject(libraryName);
+    if (!steamaudioState.library)
     {
-        state.status = za::String{libraryName} + " not found: Quake's own panning";
+        steamaudioState.status = za::String{libraryName} + " not found: Quake's own panning";
         return;
     }
     bool       missing = false;
     za::String missingName;
-#define QVR_IPL_LOAD(name)                                                                                   \
-    state.table.name = reinterpret_cast<decltype(state.table.name)>(SDL_LoadFunction(state.library, #name)); \
-    if (!state.table.name && !missing)                                                                       \
-    {                                                                                                        \
-        missing     = true;                                                                                  \
-        missingName = #name;                                                                                 \
+#define QVR_IPL_LOAD(name)                                                               \
+    steamaudioState.table.name = reinterpret_cast<decltype(steamaudioState.table.name)>( \
+        SDL_LoadFunction(steamaudioState.library, #name));                               \
+    if (!steamaudioState.table.name && !missing)                                         \
+    {                                                                                    \
+        missing     = true;                                                              \
+        missingName = #name;                                                             \
     }
     QVR_IPL_FUNCTIONS(QVR_IPL_LOAD)
 #undef QVR_IPL_LOAD
     if (missing)
     {
-        state.status = za::String{libraryName} + " has no " + missingName + ": Quake's own panning";
+        steamaudioState.status = za::String{libraryName} + " has no " + missingName + ": Quake's own panning";
         unload();
         return;
     }
@@ -117,40 +118,42 @@ void load()
     settings.version     = STEAMAUDIO_VERSION;
     settings.logCallback = logMessage;
     settings.simdLevel   = IPL_SIMDLEVEL_AVX2; // (AVX-512 can throttle the clock: Steam Audio's own advice)
-    if (state.table.iplContextCreate(&settings, &state.context) != IPL_STATUS_SUCCESS || !state.context)
+    if (steamaudioState.table.iplContextCreate(&settings, &steamaudioState.context) != IPL_STATUS_SUCCESS ||
+        !steamaudioState.context)
     {
-        state.status  = za::String{libraryName} + " refused the context (another version than " +
-                        za::toString(STEAMAUDIO_VERSION_MAJOR) + "." + za::toString(STEAMAUDIO_VERSION_MINOR) +
-                        "?): Quake's own panning";
-        state.context = nullptr;
+        steamaudioState.status = za::String{libraryName} + " refused the context (another version than " +
+                                 za::toString(STEAMAUDIO_VERSION_MAJOR) + "." + za::toString(STEAMAUDIO_VERSION_MINOR) +
+                                 "?): Quake's own panning";
+        steamaudioState.context = nullptr;
         unload();
         return;
     }
-    state.ok     = true;
-    state.status = za::String{"loaded "} + libraryName + " (Steam Audio " + za::toString(STEAMAUDIO_VERSION_MAJOR) +
-                   "." + za::toString(STEAMAUDIO_VERSION_MINOR) + "." + za::toString(STEAMAUDIO_VERSION_PATCH) + ")";
+    steamaudioState.ok     = true;
+    steamaudioState.status = za::String{"loaded "} + libraryName + " (Steam Audio " +
+                             za::toString(STEAMAUDIO_VERSION_MAJOR) + "." + za::toString(STEAMAUDIO_VERSION_MINOR) +
+                             "." + za::toString(STEAMAUDIO_VERSION_PATCH) + ")";
 }
 
 } // namespace
 
 const Api* api()
 {
-    if (!state.tried)
+    if (!steamaudioState.tried)
     {
         load();
-        Con_DPrintf("Steam Audio: %s\n", state.status.cStr());
+        Con_DPrintf("Steam Audio: %s\n", steamaudioState.status.cStr());
     }
-    return state.ok ? &state.table : nullptr;
+    return steamaudioState.ok ? &steamaudioState.table : nullptr;
 }
 
 IPLContext context()
 {
-    return api() ? state.context : nullptr;
+    return api() ? steamaudioState.context : nullptr;
 }
 
 const char* status()
 {
-    return state.status.cStr();
+    return steamaudioState.status.cStr();
 }
 
 void flushLog()
@@ -172,13 +175,13 @@ void shutdown()
     flushLog();
     // The context released; the library stays loaded until the process ends (nothing needs it gone, and a library
     // with threads of its own is safest left to the process's exit).
-    if (state.context && state.table.iplContextRelease)
+    if (steamaudioState.context && steamaudioState.table.iplContextRelease)
     {
-        state.table.iplContextRelease(&state.context);
+        steamaudioState.table.iplContextRelease(&steamaudioState.context);
     }
-    state.context = nullptr;
-    state.ok      = false;
-    state.status  = "shut down";
+    steamaudioState.context = nullptr;
+    steamaudioState.ok      = false;
+    steamaudioState.status  = "shut down";
 }
 
 } // namespace qvr::steamaudio

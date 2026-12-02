@@ -63,7 +63,7 @@ struct TestCase
     bool   empty{false};               // an empty hand: its mass is the stamina's (vr_weight_stamina_empty)
 };
 
-void test_f()
+void weightDiagTest_f()
 {
     const bool csv = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "csv");
     FILE*      out = csv ? fopen(va("%s/weight_test.csv", com_gamedir), "w") : nullptr;
@@ -1027,7 +1027,7 @@ void registerDiagCommands()
     Cmd_AddCommand("vr_heavy_test", heavyTest_f);
     Cmd_AddCommand("vr_heavy_wiggle", heavyWiggle_f);
     Cmd_AddCommand("vr_throw_table", throwTable_f);
-    Cmd_AddCommand("vr_weight_test", test_f);
+    Cmd_AddCommand("vr_weight_test", weightDiagTest_f);
     Cmd_AddCommand("vr_weight_table", table_f);
 }
 

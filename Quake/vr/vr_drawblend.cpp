@@ -53,26 +53,26 @@ namespace
 // reach the frame it takes the gun.
 constexpr double pairing = 0.25;
 
-struct Pose
+struct DrawblendPose
 {
     glm::vec3 pos{0.f};
     glm::quat rot{1.f, 0.f, 0.f, 0.f};
 };
 
 // An alias entity's pose, from its origin and angles (their pitch is the other way).
-[[nodiscard]] Pose poseOf(const float origin[3], const float angles[3])
+[[nodiscard]] DrawblendPose poseOf(const float origin[3], const float angles[3])
 {
     glm::vec3 f, r, u;
     hands::angleVectors({-angles[0], angles[1], angles[2]}, f, r, u);
     return {{origin[0], origin[1], origin[2]}, glm::normalize(glm::quat_cast(glm::mat3{f, -r, u}))};
 }
 
-[[nodiscard]] Pose poseOf(const entity_t& e)
+[[nodiscard]] DrawblendPose poseOf(const entity_t& e)
 {
     return poseOf(e.origin, e.angles);
 }
 
-void setPose(entity_t& e, const Pose& p)
+void setPose(entity_t& e, const DrawblendPose& p)
 {
     const glm::mat3 m = glm::mat3_cast(p.rot);
     const glm::vec3 a = hands::anglesFromVectors(glm::normalize(m[0]), glm::normalize(m[2]));
@@ -86,22 +86,22 @@ void setPose(entity_t& e, const Pose& p)
 
 struct Blend
 {
-    bool   on{false};
-    double start{0.0};
-    float  time{0.f};
-    Pose   offset; // where it started, in the frame of where it is going
+    bool          on{false};
+    double        start{0.0};
+    float         time{0.f};
+    DrawblendPose offset; // where it started, in the frame of where it is going
 };
 
 // A force grab's catch (QVR_SVC_CATCHBLEND), until the hand shows the gun (at most `pairing` apart).
 struct Catch
 {
-    bool   on{false};
-    Pose   from; // where the weapon was drawn, flying
-    double at{-1e9};
+    bool          on{false};
+    DrawblendPose from; // where the weapon was drawn, flying
+    double        at{-1e9};
 };
 
 // Starts `b`: from `from` (a world pose) to `to` (this frame's), over `time` seconds.
-void start(Blend& b, const Pose& from, const Pose& to, float time)
+void start(Blend& b, const DrawblendPose& from, const DrawblendPose& to, float time)
 {
     const glm::quat inv = glm::inverse(to.rot);
     b.offset.pos        = inv * (from.pos - to.pos);
@@ -134,7 +134,7 @@ void start(Blend& b, const Pose& from, const Pose& to, float time)
 }
 
 // `to` moved and turned by the share `k` of the offset (the turn from the identity, the short way).
-[[nodiscard]] Pose blended(const Pose& to, const Blend& b, float k)
+[[nodiscard]] DrawblendPose blended(const DrawblendPose& to, const Blend& b, float k)
 {
     const glm::quat identity{1.f, 0.f, 0.f, 0.f};
     return {to.pos + to.rot * (b.offset.pos * k), glm::normalize(to.rot * glm::slerp(identity, b.offset.rot, k))};
@@ -144,11 +144,11 @@ struct HandState
 {
     const qmodel_t* model{nullptr}; // the gun it held last frame (null: none)
     double          gainedAt{-1e9}; // when it last took one
-    Pose            drawn;          // where it was drawn
+    DrawblendPose   drawn;          // where it was drawn
     int             hovered{-1};    // the holster it was last at, and when
     double          hoveredAt{-1e9};
     const qmodel_t* lost{nullptr}; // the gun it last let go of: where, when, at which holster
-    Pose            lostPose;
+    DrawblendPose   lostPose;
     double          lostAt{-1e9};
     int             lostHolster{-1};
     Blend           blend;
@@ -157,7 +157,7 @@ struct HandState
 struct HolsterState
 {
     const qmodel_t* model{nullptr}; // the gun it showed last frame
-    Pose            drawn;          // where it was drawn, and when last with a gun
+    DrawblendPose   drawn;          // where it was drawn, and when last with a gun
     double          shownAt{-1e9};
     double          changedAt{-1e9}; // when its gun last changed (put in, taken out)
     Blend           blend;
@@ -200,7 +200,7 @@ struct SeatBlends
 // so it was passed across (the hand switch, QC VRSwitchWeaponHands); null otherwise. Both stats change in one update,
 // but the view places the main hand first: the other hand may have let go already this frame, or be about to (its stat
 // says, its state not yet). Two guns of one kind, one in each hand, stay apart: the other must have lost its own.
-[[nodiscard]] const Pose* passedFrom(int hand, const qmodel_t* model)
+[[nodiscard]] const DrawblendPose* passedFrom(int hand, const qmodel_t* model)
 {
     const int        other = hand == HAND_MAIN ? HAND_OFF : HAND_MAIN;
     const HandState& o     = blends().handStates[other];
@@ -244,8 +244,8 @@ void hand(const hands::State& s, int hand, entity_t& e, bool gun)
         // (Before 2026-11-12 the holster came first: flat play's swap key passes a melee weapon held alone with the
         // free hand at its guard, by the hip holster, and the axe was eased in from the holster, turned 177 degrees,
         // 25 units off, out of sight under the view for 9 frames; vr_flatswap_test 3.)
-        const float       passTime = vr_weapon_pass_blend.value;
-        const Pose* const passed   = model ? passedFrom(hand, model) : nullptr;
+        const float                passTime = vr_weapon_pass_blend.value;
+        const DrawblendPose* const passed   = model ? passedFrom(hand, model) : nullptr;
         if (passed && passTime > 0.f)
         {
             start(st.blend, *passed, poseOf(e), passTime);
@@ -281,8 +281,8 @@ void hand(const hands::State& s, int hand, entity_t& e, bool gun)
 
     if (const float k = remaining(st.blend); k > 0.f && model)
     {
-        const Pose to    = poseOf(e);
-        const Pose drawn = blended(to, st.blend, k);
+        const DrawblendPose to    = poseOf(e);
+        const DrawblendPose drawn = blended(to, st.blend, k);
         setPose(e, drawn);
         if (vr_debug_draw_blend.value != 0.f)
         {
@@ -336,8 +336,8 @@ void holster(const hands::State& s, int holster, entity_t* e, bool live)
 
     if (const float k = remaining(st.blend); k > 0.f && model)
     {
-        const Pose to    = poseOf(*e);
-        const Pose drawn = blended(to, st.blend, k);
+        const DrawblendPose to    = poseOf(*e);
+        const DrawblendPose drawn = blended(to, st.blend, k);
         setPose(*e, drawn);
     }
     if (model)

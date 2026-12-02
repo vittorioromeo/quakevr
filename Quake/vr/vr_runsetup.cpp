@@ -269,7 +269,7 @@ const Mutator registry[] = {
 constexpr int registryCount = static_cast<int>(sizeof(registry) / sizeof(registry[0]));
 
 // The loading save's line (readSaveLines -> onLoadGame), the line written (saveLine), the summary's text.
-struct State
+struct RunsetupState
 {
     int  pending[registryCount]{};
     bool pendingHave[registryCount]{};
@@ -287,7 +287,7 @@ struct State
     int                    spawns{0};   // maps begun (beforeMapLoad), a new game's or a save's
     int spawnedWith[registryCount]{};   // the run's values the last one spawned with (vr_runlaunch_test)
 };
-State state;
+RunsetupState runsetupState;
 
 // The tutorial's game (newGame): the skill to put back when it is left.
 struct Tutorial
@@ -336,11 +336,11 @@ void applyActive(int i, Phase phase)
 
 void appendPart(const char* part)
 {
-    if (state.summary[0])
+    if (runsetupState.summary[0])
     {
-        q_strlcat(state.summary, " / ", sizeof(state.summary));
+        q_strlcat(runsetupState.summary, " / ", sizeof(runsetupState.summary));
     }
-    q_strlcat(state.summary, part, sizeof(state.summary));
+    q_strlcat(runsetupState.summary, part, sizeof(runsetupState.summary));
 }
 
 // vr_run: the run's choices; vr_run <id> <value>: one set (and applied, as a run's start would); vr_run start: the
@@ -363,7 +363,7 @@ void runCmd()
         }
         setActive(i, atoi(Cmd_Argv(2)));
         applyActive(i, Phase::Start);
-        state.runSet = true; // (the next `map` keeps it: newGame)
+        runsetupState.runSet = true; // (the next `map` keeps it: newGame)
     }
     for (int i = 0; i < registryCount; i++)
     {
@@ -676,11 +676,11 @@ void testCmd()
         {
             longest += ZA_STRLEN(registry[i].id) + 4; // " id=vv"
         }
-        t.check(longest < sizeof(state.line) && ZA_STRSTR(saved, " seed=") && saved[ZA_STRLEN(saved) - 1] == '\n',
+        t.check(longest < sizeof(runsetupState.line) && ZA_STRSTR(saved, " seed=") && saved[ZA_STRLEN(saved) - 1] == '\n',
                 name,
                 va("the save line fits (%d of %d characters at the longest)",
                    static_cast<int>(longest),
-                   static_cast<int>(sizeof(state.line))));
+                   static_cast<int>(sizeof(runsetupState.line))));
     }
     t.check(ZA_STRSTR(saved, "style=1") && ZA_STRSTR(saved, "gore=2") && ZA_STRSTR(saved, "startgun=2") &&
                 ZA_STRSTR(saved, "startmelee=1") && ZA_STRSTR(saved, "glasscannon=1") &&
@@ -1015,8 +1015,8 @@ void forEachPresetVar(F&& f)
 // a Start left them, the map it begins spawns with exactly those (beforeMapLoad: whatever ran in between, set again).
 void keepStartValues()
 {
-    state.startValues.clear();
-    forEachPresetVar([](cvar_t* v) { state.startValues.pushBack(za::String{v->string}); });
+    runsetupState.startValues.clear();
+    forEachPresetVar([](cvar_t* v) { runsetupState.startValues.pushBack(za::String{v->string}); });
 }
 
 // The presets' settings changed since the Start set back (each printed); how many.
@@ -1024,17 +1024,17 @@ int restoreStartValues()
 {
     int       i    = 0;
     int       n    = 0;
-    const int kept = static_cast<int>(state.startValues.size());
+    const int kept = static_cast<int>(runsetupState.startValues.size());
     forEachPresetVar([&](cvar_t* v)
     {
-        if (i < kept && ZA_STRCMP(v->string, state.startValues[i].cStr()) != 0)
+        if (i < kept && ZA_STRCMP(v->string, runsetupState.startValues[i].cStr()) != 0)
         {
             Con_Printf("Run setup: %s is \"%s\", the run's Start set \"%s\": set again before %s spawns\n",
                        v->name,
                        v->string,
-                       state.startValues[i].cStr(),
+                       runsetupState.startValues[i].cStr(),
                        sv.name);
-            Cvar_SetQuick(v, state.startValues[i].cStr());
+            Cvar_SetQuick(v, runsetupState.startValues[i].cStr());
             n++;
         }
         i++;
@@ -1069,9 +1069,9 @@ void startWith(int (*value)(int), bool mapNow)
     // one every run even with the same choices. In the saved games (`seed=`): a loaded run's next maps roll as its did.
     Cvar_SetValueQuick(&vr_run_seed, static_cast<float>(newSeed()));
     Cvar_Set("vr_run_hubgo", "0");
-    state.runSet   = true;
-    state.started  = mapNow;
-    state.startMap = false;
+    runsetupState.runSet   = true;
+    runsetupState.started  = mapNow;
+    runsetupState.startMap = false;
     keepStartValues();
     Con_Printf("Run setup: %s\n", summary(false));
 }
@@ -1126,17 +1126,17 @@ void newGame(const char* map)
         // A `map` out of the tutorial: his skill back before the server reads it (the mutators: set below; a
         // changelevel out of it: beforeMapLoad).
         tutorial.on = false;
-        if (!state.runSet)
+        if (!runsetupState.runSet)
         {
             Cvar_SetValueQuick(&skill, static_cast<float>(tutorial.skill));
         }
         Con_Printf("Run setup: left the tutorial: skill %d, the Run Setup's picks back\n", tutorial.skill);
     }
     // Begun by the Run Setup's Start (or the hub's end of a run, `vr_run <id> <value>`): as set.
-    if (state.runSet)
+    if (runsetupState.runSet)
     {
-        state.startMap = state.started; // (a Start's own `map`: its map spawns with the Start's presets)
-        state.started  = false;
+        runsetupState.startMap = runsetupState.started; // (a Start's own `map`: its map spawns with the Start's presets)
+        runsetupState.started = false;
         return;
     }
     // (A mutator's vr_run_<id> set by hand since the last map began, a scenario's `cvar vr_run_meleeonly 1`, a test's:
@@ -1167,11 +1167,11 @@ void beforeMapLoad(bool loadingSave)
     {
         // Left the tutorial: the picks' mutators and the skill as they were (a loaded save has its own skill).
         tutorial.on = false;
-        if (!state.runSet)
+        if (!runsetupState.runSet)
         {
             setMutatorsTo(false); // (a Start's own values, set since, stay)
         }
-        if (!loadingSave && !state.runSet)
+        if (!loadingSave && !runsetupState.runSet)
         {
             Cvar_SetValueQuick(&skill, static_cast<float>(tutorial.skill));
         }
@@ -1181,14 +1181,14 @@ void beforeMapLoad(bool loadingSave)
     {
         Cvar_SetValueQuick(&vr_run_seed, static_cast<float>(newSeed()));
     }
-    state.presetSets = !loadingSave && state.startMap ? restoreStartValues() : 0;
-    state.started    = false;
-    state.startMap   = false;
-    state.runSet     = false;
-    state.spawns++;
+    runsetupState.presetSets = !loadingSave && runsetupState.startMap ? restoreStartValues() : 0;
+    runsetupState.started    = false;
+    runsetupState.startMap   = false;
+    runsetupState.runSet     = false;
+    runsetupState.spawns++;
     for (int i = 0; i < registryCount; i++)
     {
-        state.spawnedWith[i] = activeValue(i);
+        runsetupState.spawnedWith[i] = activeValue(i);
     }
     Con_DPrintf("Run setup: %s spawns with: %s\n", sv.name, summary(false));
 }
@@ -1200,17 +1200,17 @@ bool qcTest(const char* name, float a, float b, float c)
 
 int mapSpawns()
 {
-    return state.spawns;
+    return runsetupState.spawns;
 }
 
 int spawnedWith(int i)
 {
-    return i >= 0 && i < registryCount ? state.spawnedWith[i] : -1;
+    return i >= 0 && i < registryCount ? runsetupState.spawnedWith[i] : -1;
 }
 
 int spawnPresetSets()
 {
-    return state.presetSets;
+    return runsetupState.presetSets;
 }
 
 void endRun()
@@ -1223,14 +1223,14 @@ void endRun()
             setActive(i, m.def);
         }
     }
-    state.runSet = true; // (the hub's map: no run, not the screen's mutators)
+    runsetupState.runSet = true; // (the hub's map: no run, not the screen's mutators)
 }
 
 // The summary of these values (one a row, the registry's order; -1: not known, left out).
 const char* summaryOf(const int* values)
 {
-    state.summary[0] = 0;
-    auto value       = [values](int i) { return values[i] < 0 ? -1 : clampValue(registry[i], values[i]); };
+    runsetupState.summary[0] = 0;
+    auto value               = [values](int i) { return values[i] < 0 ? -1 : clampValue(registry[i], values[i]); };
     // Each shown row's tag in the registry's order; two exceptions: Bloody Nightmare stands in the difficulty's place,
     // and the starting gun and melee weapon are one part ("Revolver and dagger start").
     const int  bn       = find("bn");
@@ -1262,7 +1262,7 @@ const char* summaryOf(const int* values)
             appendPart(tag);
         }
     }
-    return state.summary;
+    return runsetupState.summary;
 }
 
 const char* summary(bool picks)
@@ -1277,19 +1277,19 @@ const char* summary(bool picks)
 
 const char* saveLine()
 {
-    q_strlcpy(state.line, "// qvr_run", sizeof(state.line));
+    q_strlcpy(runsetupState.line, "// qvr_run", sizeof(runsetupState.line));
     for (int i = 0; i < registryCount; i++)
     {
-        q_strlcat(state.line, va(" %s=%d", registry[i].id, activeValue(i)), sizeof(state.line));
+        q_strlcat(runsetupState.line, va(" %s=%d", registry[i].id, activeValue(i)), sizeof(runsetupState.line));
     }
-    q_strlcat(state.line, va(" seed=%d", static_cast<int>(vr_run_seed.value)), sizeof(state.line));
-    if (q_strlcat(state.line, "\n", sizeof(state.line)) >= sizeof(state.line))
+    q_strlcat(runsetupState.line, va(" seed=%d", static_cast<int>(vr_run_seed.value)), sizeof(runsetupState.line));
+    if (q_strlcat(runsetupState.line, "\n", sizeof(runsetupState.line)) >= sizeof(runsetupState.line))
     {
         // (never cut short: a cut line loses the last choices and the seed; vr_runsetup_test checks it fits)
         Con_Printf("Run setup: the save line is longer than %d characters: State::line needs more room\n",
-                   static_cast<int>(sizeof(state.line)));
+                   static_cast<int>(sizeof(runsetupState.line)));
     }
-    return state.line;
+    return runsetupState.line;
 }
 
 // A save's `// qvr_run` line read into `values` and `have` (one a row), its seed into `seed` and `haveSeed`; false when
@@ -1350,8 +1350,12 @@ bool parseRunLine(const char* text, int* values, bool* have, int& seed, bool& ha
 
 void readSaveLines(const char* text)
 {
-    state.reading  = true;
-    state.haveLine = parseRunLine(text, state.pending, state.pendingHave, state.pendingSeed, state.pendingHaveSeed);
+    runsetupState.reading  = true;
+    runsetupState.haveLine = parseRunLine(text,
+                                          runsetupState.pending,
+                                          runsetupState.pendingHave,
+                                          runsetupState.pendingSeed,
+                                          runsetupState.pendingHaveSeed);
 }
 
 const char* saveSummary(const char* text, int saveSkill)
@@ -1376,13 +1380,13 @@ const char* saveSummary(const char* text, int saveSkill)
 
 void onLoadGame()
 {
-    if (!state.reading)
+    if (!runsetupState.reading)
     {
         return;
     }
-    state.reading = false;
+    runsetupState.reading = false;
     scenario::endBeforeRun(); // (a test scene running: its settings put back before the save's run is set)
-    if (!state.haveLine)
+    if (!runsetupState.haveLine)
     {
         Con_Printf(
             "Run setup: this saved game has no run choices (saved before they were): the mutators at their "
@@ -1390,13 +1394,14 @@ void onLoadGame()
     }
     // The saved run's seed: its next maps' pickups, crates and barrels, enemy swaps as that run's, not the run played
     // before the load. A save from before the seed was saved: a new one (sv_random_seed's when a test fixes it).
-    Cvar_SetValueQuick(&vr_run_seed, static_cast<float>(state.pendingHaveSeed ? state.pendingSeed : newSeed()));
+    Cvar_SetValueQuick(&vr_run_seed,
+                       static_cast<float>(runsetupState.pendingHaveSeed ? runsetupState.pendingSeed : newSeed()));
     for (int i = 0; i < registryCount; i++)
     {
         const Mutator& m = registry[i];
-        if (state.pendingHave[i])
+        if (runsetupState.pendingHave[i])
         {
-            setActive(i, state.pending[i]);
+            setActive(i, runsetupState.pending[i]);
             applyActive(i, Phase::Load);
         }
         else if (m.oldSave >= 0)
@@ -1442,7 +1447,7 @@ void init()
     {
         if (!registry[i].apply)
         {
-            Cvar_SetCallback(registry[i].active, [](cvar_t*) { state.runSet = true; });
+            Cvar_SetCallback(registry[i].active, [](cvar_t*) { runsetupState.runSet = true; });
         }
     }
     Cvar_SetCallback(&vr_runpick_bn, oldBloodyPick);

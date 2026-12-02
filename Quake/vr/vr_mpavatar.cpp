@@ -3504,7 +3504,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the other players' avatars: the new server's
 // come. seat-shared: the reset hook (it clears the current seat's)
-mem::Reset clientStateReset{"mpavatar", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset mpavatarClientStateReset{"mpavatar", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 void init()

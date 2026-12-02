@@ -36,7 +36,7 @@ namespace
 constexpr float backShare = 1.f / 3.f; // the cycle's share going back (QC VR_NailPistol_SlideBack)
 constexpr float maxTravel = 3.f;       // vr_nailpistol_slide_travel's most (the model's frame 1 is this far back)
 
-struct Hand
+struct NailslideHand
 {
     float           pos{0.f};     // 0 home .. 1 back by the travel
     bool            kick{false};  // sent back (an edge of the server's frame to 1): until it is all the way back
@@ -56,7 +56,7 @@ struct ModelTravel
 // the other seat's gun in the same hand, and a seat with no nail pistol in a hand reset the other's every frame
 struct SlideHands
 {
-    Hand hand[2];
+    NailslideHand hand[2];
 };
 [[nodiscard]] SlideHands& slides()
 {
@@ -207,11 +207,11 @@ void probe()
 
 void step(int hand, const qmodel_s* gun, int frame)
 {
-    Hand&       h    = slides().hand[hand];
-    const bool  np   = isNailPistol(gun);
-    const bool  back = np && frame == 1;
-    const float dt   = h.time >= 0.0 ? static_cast<float>(za::clamp(vr_gametime - h.time, 0.0, 0.1)) : 0.f;
-    h.time           = vr_gametime;
+    NailslideHand& h    = slides().hand[hand];
+    const bool     np   = isNailPistol(gun);
+    const bool     back = np && frame == 1;
+    const float    dt   = h.time >= 0.0 ? static_cast<float>(za::clamp(vr_gametime - h.time, 0.0, 0.1)) : 0.f;
+    h.time              = vr_gametime;
     if (gun != h.gun)
     {
         h.gun  = gun;

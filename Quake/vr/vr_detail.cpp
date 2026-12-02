@@ -54,7 +54,7 @@ constexpr za::SizeT   maxKinds = 16;
 // The fine octave: this many times smaller, off the coarse one's grid (DetailFactor).
 constexpr float fineScale = 3.7f;
 
-struct Kind
+struct DetailKind
 {
     za::String name;
     float      size{64.f};     // world units a tile of the image covers
@@ -63,12 +63,12 @@ struct Kind
 };
 
 // The kinds without a detail.cfg (or with no kind lines in it), in make_detail.py's order.
-const Kind defaultKinds[] = {{"stone", 64.f, 0.8f, false},
-                             {"metal", 48.f, 0.6f, true},
-                             {"wood", 64.f, 0.8f, true},
-                             {"dirt", 48.f, 0.75f, false},
-                             {"organic", 48.f, 0.75f, false},
-                             {"plaster", 32.f, 0.6f, false}};
+const DetailKind defaultKinds[] = {{"stone", 64.f, 0.8f, false},
+                                   {"metal", 48.f, 0.6f, true},
+                                   {"wood", 64.f, 0.8f, true},
+                                   {"dirt", 48.f, 0.75f, false},
+                                   {"organic", 48.f, 0.75f, false},
+                                   {"plaster", 32.f, 0.6f, false}};
 
 constexpr int kindUnset = -3, kindAuto = -2, kindNone = -1;
 enum Grain
@@ -90,9 +90,9 @@ struct Rule
     int        line{0};
 };
 
-za::Vector<Kind> kinds;
-za::Vector<Rule> rules;
-bool             cfgLoaded = false;
+za::Vector<DetailKind> kinds;
+za::Vector<Rule>       detailRules;
+bool                   cfgLoaded = false;
 
 GLuint array      = 0;
 bool   arrayTried = false;
@@ -157,7 +157,7 @@ void loadCfg()
 {
     cfgLoaded = true;
     kinds.clear();
-    rules.clear();
+    detailRules.clear();
     byte* data = COM_LoadMallocFile(cfgPath, nullptr);
     if (!data)
     {
@@ -228,7 +228,7 @@ void loadCfg()
             Con_Warning("%s:%d: a kind needs a name (at most %d kinds)\n", cfgPath, lineNumbers[l], static_cast<int>(maxKinds));
             continue;
         }
-        Kind k;
+        DetailKind k;
         k.name = t[1];
         for (za::SizeT i = 2; i < t.size(); i++)
         {
@@ -305,7 +305,7 @@ void loadCfg()
                 Con_Warning("%s:%d: unknown setting %s\n", cfgPath, r.line, t[i].cStr());
             }
         }
-        rules.pushBack(ZA_MOVE(r));
+        detailRules.pushBack(ZA_MOVE(r));
     }
 }
 
@@ -524,7 +524,7 @@ Entry resolve(const texture_t* t)
     const za::String map  = mapName();
     int              kind = kindUnset, grain = GrainUnset;
     float            scale = 1.f, strength = 1.f;
-    for (const Rule& r : rules)
+    for (const Rule& r : detailRules)
     {
         if ((!r.map.empty() && !match(r.map.cStr(), map.cStr())) ||
             (!match(r.pattern.cStr(), name.cStr()) && !match(r.pattern.cStr(), bare.cStr())))
@@ -551,7 +551,7 @@ Entry resolve(const texture_t* t)
     {
         return e;
     }
-    const Kind& k = kinds[kind];
+    const DetailKind& k = kinds[kind];
     // A grain (wood, brushed metal) runs along the image's x: turned to run along t where the texture's own brightness
     // changes much more across s than along t (id's planks are mostly upright).
     bool swap = grain == GrainT;
@@ -586,7 +586,7 @@ void checkWorld()
     cache.clear();
     const za::SizeT        before = kinds.size();
     za::Vector<za::String> names;
-    for (const Kind& k : kinds)
+    for (const DetailKind& k : kinds)
     {
         names.pushBack(k.name);
     }
@@ -622,7 +622,7 @@ void onGameDirChanged()
     deleteArray();
     cfgLoaded = false;
     kinds.clear();
-    rules.clear();
+    detailRules.clear();
     cache.clear();
     cacheWorld        = nullptr;
     cacheGeneration   = -1;
@@ -638,7 +638,7 @@ void reload_f()
     cfgLoaded = false;
     loadCfg();
     cache.clear();
-    Con_Printf("detail textures: %d kinds, %d rules\n", static_cast<int>(kinds.size()), static_cast<int>(rules.size()));
+    Con_Printf("detail textures: %d kinds, %d rules\n", static_cast<int>(kinds.size()), static_cast<int>(detailRules.size()));
 }
 
 // vr_detail_list [pattern]: the map's textures, the detail each gets and why.

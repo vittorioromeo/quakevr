@@ -163,7 +163,7 @@ struct LeanStats
     float chestYaw[leanBins]{}; // ... of its chest's yaw as solved (signed the same way: the upper body kept aimed)
 };
 
-struct State
+struct AglegsState
 {
     Model     models[maxModels];
     Ent       ents[maxEnts];
@@ -171,7 +171,7 @@ struct State
     Lean      leans[maxEnts];
     LeanStats leanStats;
 };
-State state;
+AglegsState aglegsState;
 
 [[nodiscard]] glm::vec3 norm(const glm::vec3& v, const glm::vec3& fallback)
 {
@@ -284,7 +284,7 @@ void weigh(const LegRest& L, int side, const glm::vec3& r, glm::vec4& row)
 const Model* modelOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::Rig& rig)
 {
     Model* slot = nullptr;
-    for (Model& m : state.models)
+    for (Model& m : aglegsState.models)
     {
         if (m.model == model)
         {
@@ -404,7 +404,7 @@ const Model* modelOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll
 
 [[nodiscard]] const Model* modelFor(const qmodel_t* model)
 {
-    for (const Model& m : state.models)
+    for (const Model& m : aglegsState.models)
     {
         if (m.model == model && m.ok)
         {
@@ -417,7 +417,7 @@ const Model* modelOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll
 Ent* entOf(int ent, bool make)
 {
     Ent* free = nullptr;
-    for (Ent& s : state.ents)
+    for (Ent& s : aglegsState.ents)
     {
         if (s.ent == ent)
         {
@@ -677,7 +677,7 @@ void pose(const Model& m, Ent& st, const aglegs::Take& take, float dt, const glm
             // (its drift once down: world)
             const float     c = za::cos(yawDeg * d2r), sn = za::sin(yawDeg * d2r);
             const glm::vec3 wa = origin + glm::vec3{c * A.x - sn * A.y, sn * A.x + c * A.y, A.z} * scale;
-            Stats&          t  = state.stats[za::clamp(st.kind, 0, agpose::numKinds - 1)];
+            Stats&          t  = aglegsState.stats[za::clamp(st.kind, 0, agpose::numKinds - 1)];
             if (sp >= 0.999f)
             {
                 if (!st.planted)
@@ -694,7 +694,7 @@ void pose(const Model& m, Ent& st, const aglegs::Take& take, float dt, const glm
         }
         else if (sp >= 0.999f)
         {
-            Stats& t   = state.stats[za::clamp(st.kind, 0, agpose::numKinds - 1)];
+            Stats& t   = aglegsState.stats[za::clamp(st.kind, 0, agpose::numKinds - 1)];
             t.kneeOver = za::min(t.kneeOver, K.z - floor1);
         }
     }
@@ -781,7 +781,7 @@ bool solve(const entity_t*       e,
     st->drawnPelvis = compose(carryOut[m->pelvis], posed[m->pelvis]);
     st->frame       = host_framecount;
     // (the numbers: vr_aglegs_info)
-    Stats& t = state.stats[za::clamp(kind, 0, agpose::numKinds - 1)];
+    Stats& t = aglegsState.stats[za::clamp(kind, 0, agpose::numKinds - 1)];
     t.frames++;
     t.drop = za::max(t.drop, m->P0.z - rigpose::apply(st->pelvis, m->P0).z);
     if (st->on >= 0.999f)
@@ -909,7 +909,7 @@ void loadState(int ent, const unsigned char* in, int len)
 
 void resetModels()
 {
-    state = State{};
+    aglegsState = AglegsState{};
 }
 
 bool lean(const entity_t* e, const ragdoll::Rig& rig, const glm::vec3& origin, float yawDeg, bool hold, rigpose::Rigid& out)
@@ -922,7 +922,7 @@ bool lean(const entity_t* e, const ragdoll::Rig& rig, const glm::vec3& origin, f
     }
     Lean* free = nullptr;
     Lean* st   = nullptr;
-    for (Lean& l : state.leans)
+    for (Lean& l : aglegsState.leans)
     {
         if (l.ent == num)
         {
@@ -1001,7 +1001,7 @@ bool lean(const entity_t* e, const ragdoll::Rig& rig, const glm::vec3& origin, f
 glm::quat twistNow(const entity_t* e)
 {
     const int num = client::entityNumber(e);
-    for (const Lean& l : state.leans)
+    for (const Lean& l : aglegsState.leans)
     {
         if (num > 0 && l.ent == num && l.frame == host_framecount)
         {
@@ -1014,7 +1014,7 @@ glm::quat twistNow(const entity_t* e)
 bool leanNow(const entity_t* e, rigpose::Rigid& out)
 {
     const int num = client::entityNumber(e);
-    for (const Lean& l : state.leans)
+    for (const Lean& l : aglegsState.leans)
     {
         if (num > 0 && l.ent == num && l.frame == host_framecount && (l.deg != 0.f || l.twist != 0.f))
         {
@@ -1029,13 +1029,13 @@ bool leanNow(const entity_t* e, rigpose::Rigid& out)
 void leanMeasured(const entity_t* e, float pelvisRoll, float chestRoll, float pelvisYaw, float chestYaw)
 {
     const int num = client::entityNumber(e);
-    for (const Lean& l : state.leans)
+    for (const Lean& l : aglegsState.leans)
     {
         if (num > 0 && l.ent == num && l.frame == host_framecount)
         {
             const int   bin    = za::clamp(static_cast<int>(za::abs(l.lat) / 20.f), 0, leanBins - 1);
             const float toward = l.lat < 0.f ? -1.f : 1.f;
-            LeanStats&  s      = state.leanStats;
+            LeanStats&  s      = aglegsState.leanStats;
             s.n[bin]++;
             s.lean[bin] += za::abs(l.deg);
             s.pelvis[bin] += za::abs(pelvisRoll);
@@ -1057,14 +1057,14 @@ void info_f()
 {
     if (Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "clear") == 0)
     {
-        for (Stats& s : state.stats)
+        for (Stats& s : aglegsState.stats)
         {
             s = Stats{};
         }
         Con_Printf("vr_aglegs_info: cleared\n");
         return;
     }
-    for (const Model& m : state.models)
+    for (const Model& m : aglegsState.models)
     {
         if (!m.model)
         {
@@ -1131,7 +1131,7 @@ void info_f()
             }
         }
     }
-    for (const Ent& st : state.ents)
+    for (const Ent& st : aglegsState.ents)
     {
         const Model* m = st.ent > 0 ? modelFor(st.model) : nullptr;
         if (m)
@@ -1154,7 +1154,7 @@ void info_f()
     }
     for (int k = 0; k < agpose::numKinds; k++)
     {
-        const Stats& s = state.stats[k];
+        const Stats& s = aglegsState.stats[k];
         Con_Printf(
             "aglegs %s: %d frames posed, planted foot drift %.3f, legs under the floor %.2f, pelvis drop %.1f, "
             "kneeling knee over the floor %.1f, a vertex off its leg %.1f (%d)\n",
@@ -1176,11 +1176,11 @@ void leanInfo_f()
 {
     if (Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "clear") == 0)
     {
-        state.leanStats = LeanStats{};
+        aglegsState.leanStats = LeanStats{};
         Con_Printf("vr_agrunt_lean_info: cleared\n");
         return;
     }
-    const LeanStats& s = state.leanStats;
+    const LeanStats& s = aglegsState.leanStats;
     for (int b = 0; b < leanBins; b++)
     {
         const float n = static_cast<float>(za::max(s.n[b], 1));
@@ -1214,7 +1214,7 @@ void leanInfo_f()
                    static_cast<double>(chestMost),
                    ok ? "PASS" : "FAIL");
     }
-    for (const Lean& l : state.leans)
+    for (const Lean& l : aglegsState.leans)
     {
         if (l.ent > 0 && l.frame >= host_framecount - 2)
         {

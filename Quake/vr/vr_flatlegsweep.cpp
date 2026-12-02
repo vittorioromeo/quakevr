@@ -1235,7 +1235,7 @@ void testFrame()
     }
 }
 
-void test_f()
+void flatlegsweepTest_f()
 {
     test              = SweepTest{};
     test.on           = true;
@@ -1251,7 +1251,7 @@ void now_f()
     press("vr_flat_legsweep_now");
 }
 
-void report_f()
+void flatlegsweepReport_f()
 {
     const Sweep& s = st();
     const Phase  p = phase();
@@ -1298,9 +1298,9 @@ void report_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_flat_legsweep_now", now_f);       // a sweep, the console's way (crouched or not)
-    Cmd_AddCommand("vr_flat_legsweep_report", report_f); // Debug > Reports
-    Cmd_AddCommand("vr_flat_legsweep_test", test_f);     // Debug > Tests
+    Cmd_AddCommand("vr_flat_legsweep_now", now_f);                   // a sweep, the console's way (crouched or not)
+    Cmd_AddCommand("vr_flat_legsweep_report", flatlegsweepReport_f); // Debug > Reports
+    Cmd_AddCommand("vr_flat_legsweep_test", flatlegsweepTest_f);     // Debug > Tests
 }
 
 bool wanted()

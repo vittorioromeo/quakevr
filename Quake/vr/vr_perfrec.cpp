@@ -404,7 +404,7 @@ void drain(za::U64 forceUpTo)
     }
 }
 
-void start()
+void perfrecStart()
 {
     char dir[MAX_OSPATH];
 #ifdef __ANDROID__
@@ -573,7 +573,7 @@ void frame(za::U64 serial,
     const bool want = vr_perf_record.value != 0.f && cls.state != ca_dedicated;
     if (want && !on)
     {
-        start();
+        perfrecStart();
     }
     else if (!want && on)
     {

@@ -429,7 +429,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the crossbow's hands (AD support).
-mem::Reset clientStateReset{"adcrossbow", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset adcrossbowClientStateReset{"adcrossbow", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()

@@ -641,8 +641,8 @@ bool testHandContact[2]{false, false};
 // an item's pickup bonus: his note, the pack taken with the hand visibly off it).
 [[nodiscard]] bool claimsWornPack(edict_t* target, edict_t*)
 {
-    const float state = fieldFloatOr(target, f().vr_wp_state, 0.f);
-    return state == 1.f || state == 2.f;
+    const float physicsState = fieldFloatOr(target, f().vr_wp_state, 0.f);
+    return physicsState == 1.f || physicsState == 2.f;
 }
 
 [[nodiscard]] TouchAnswer onWornPack(edict_t* target, edict_t* player, int which, grab::Candidate& out)
@@ -1192,7 +1192,7 @@ struct FrameRow
     int deferred{0};
     int otherThinks{0};
 };
-struct State
+struct PhysicsState
 {
     double    frameTime{-1.0}; // the server frame being counted (qcvm->time)
     FrameRow  cur;
@@ -1204,11 +1204,11 @@ struct State
     int       longestWait{0};
 };
 // seat-shared: the server's think spread (one server, its monsters' thinks), not a player's
-State state;
+PhysicsState physicsState;
 
 void closeFrame()
 {
-    State& s = state;
+    PhysicsState& s = physicsState;
     if (s.frameTime >= 0.0)
     {
         s.ring[s.ringNext] = s.cur;
@@ -1220,7 +1220,7 @@ void closeFrame()
 
 void touchFrame()
 {
-    State& s = state;
+    PhysicsState& s = physicsState;
     if (qcvm->time != s.frameTime)
     {
         closeFrame();
@@ -1245,8 +1245,8 @@ extern "C" int VR_ThinkSpreadDefer(edict_t* ent)
         return 0;
     }
     touchFrame();
-    State&    s    = state;
-    const int most = za::clamp(static_cast<int>(vr_think_spread_frames.value), 0, 60);
+    PhysicsState& s    = physicsState;
+    const int     most = za::clamp(static_cast<int>(vr_think_spread_frames.value), 0, 60);
     if (s.cur.monsterThinks >= cap && ent->thinkdefer < most)
     {
         ent->thinkdefer++;
@@ -1273,11 +1273,11 @@ extern "C" void VR_ThinkSpreadRan(edict_t* ent)
     touchFrame();
     if (isMonster(ent))
     {
-        state.cur.monsterThinks++;
+        physicsState.cur.monsterThinks++;
     }
     else
     {
-        state.cur.otherThinks++;
+        physicsState.cur.otherThinks++;
     }
 }
 
@@ -1287,10 +1287,10 @@ extern "C" void VR_ThinkSpreadRan(edict_t* ent)
 extern "C" void VR_ThinkSpreadStats(void)
 {
     using namespace thinkspread;
-    State& s = state;
+    PhysicsState& s = physicsState;
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "reset"))
     {
-        s = State{};
+        s = PhysicsState{};
         Con_Printf("vr_think_spread_stats: reset\n");
         return;
     }

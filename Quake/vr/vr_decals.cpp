@@ -95,7 +95,7 @@ unsigned stressSerial = 0;
 unsigned  carveTestSerial = 0;
 glm::vec3 carveTestCentre{0.f}, carveTestNormal{0.f}, carveTestAcross{0.f};
 
-enum Kind : int
+enum DecalsKind : int
 {
     Blood,
     BloodDrop,
@@ -170,7 +170,7 @@ struct DecalScratch
         return qvr::mem::list(poly, clipped, tris);
     }
 };
-mem::Scratch<DecalScratch> scratch{"decals"};
+mem::Scratch<DecalScratch> decalsScratch{"decals"};
 
 struct Decal
 {
@@ -382,7 +382,7 @@ struct ChipShape
 
 // Coverage of a cell texel at `p` (-1..1): what `kind` variant `seed` covers, and its colour (what
 // the surface is multiplied by).
-void cellTexel(Kind kind, int seed, const za::Vector<Blob>& blobs, glm::vec2 p, float& alpha, glm::vec3& color)
+void cellTexel(DecalsKind kind, int seed, const za::Vector<Blob>& blobs, glm::vec2 p, float& alpha, glm::vec3& color)
 {
     const float r = glm::length(p);
     const float a = za::atan2(p.y, p.x) / 6.2831853f + 0.5f;
@@ -512,7 +512,7 @@ struct GoreShape
 }
 
 // A gore cell's shape, variant `seed` (frand seeded by it).
-[[nodiscard]] GoreShape goreShape(Kind kind)
+[[nodiscard]] GoreShape goreShape(DecalsKind kind)
 {
     GoreShape s;
     switch (kind)
@@ -637,7 +637,7 @@ struct GoreShape
 
 // What the surface is multiplied by at `p` (-1..1) for a gore cell: blood, darker where it is thick
 // (deep inside the shape), a pool darker still.
-[[nodiscard]] glm::vec3 goreTexel(Kind kind, int seed, const GoreShape& s, glm::vec2 p)
+[[nodiscard]] glm::vec3 goreTexel(DecalsKind kind, int seed, const GoreShape& s, glm::vec2 p)
 {
     const float d = goreDistance(s, seed, p);
     if (d > 0.02f)
@@ -655,7 +655,7 @@ struct GoreShape
 
 // A print's texel (Footprint, Handprint), variant `variant` (0 the strongest; the later ones more worn): the gore's
 // blood over its shape, a boot's tread across it, blotchy where it printed less, the worn ones in patches and lighter.
-[[nodiscard]] glm::vec3 printTexel(Kind kind, int variant, int seed, const GoreShape& s, glm::vec2 p)
+[[nodiscard]] glm::vec3 printTexel(DecalsKind kind, int variant, int seed, const GoreShape& s, glm::vec2 p)
 {
     const float d = goreDistance(s, seed, p);
     if (d > 0.02f)
@@ -775,7 +775,7 @@ jobs::Site atlasSite{"decal atlas"}; // (its parallelFor: vr_jobs_sites)
             }
 
             // The gore's shapes.
-            const GoreShape gore = goreKind(kind) ? goreShape(static_cast<Kind>(kind)) : GoreShape{};
+            const GoreShape gore = goreKind(kind) ? goreShape(static_cast<DecalsKind>(kind)) : GoreShape{};
 
             const int ox = (cell % cellsPerRow) * cellSize, oy = (cell / cellsPerRow) * cellSize;
             for (int y = 0; y < cellSize; y++)
@@ -790,11 +790,11 @@ jobs::Site atlasSite{"decal atlas"}; // (its parallelFor: vr_jobs_sites)
                     }
                     else if (kind == Footprint || kind == Handprint)
                     {
-                        f = printTexel(static_cast<Kind>(kind), cell - firstCell[kind], seed, gore, p);
+                        f = printTexel(static_cast<DecalsKind>(kind), cell - firstCell[kind], seed, gore, p);
                     }
                     else if (goreKind(kind))
                     {
-                        f = goreTexel(static_cast<Kind>(kind), seed, gore, p);
+                        f = goreTexel(static_cast<DecalsKind>(kind), seed, gore, p);
                     }
                     else if (kind == Scuff)
                     {
@@ -804,7 +804,7 @@ jobs::Site atlasSite{"decal atlas"}; // (its parallelFor: vr_jobs_sites)
                     {
                         float     alpha = 0.f;
                         glm::vec3 color{1.f};
-                        cellTexel(static_cast<Kind>(kind), seed, blobs, p, alpha, color);
+                        cellTexel(static_cast<DecalsKind>(kind), seed, blobs, p, alpha, color);
                         f = glm::mix(glm::vec3{1.f}, color, za::clamp(alpha, 0.f, 1.f));
                     }
                     // Faded out to nothing at the cell's border: filtering (and the smaller
@@ -948,8 +948,8 @@ void layOnFace(const Decal& d, const glm::vec3& sn, za::Vector<Corner>& tris)
                                             glm::dot(d.centre, V) + hv,
                                             glm::dot(d.centre, -V) + hv};
     const glm::vec3        sideNormal[4] = {U, -U, V, -V};
-    za::Vector<glm::vec3>& poly          = scratch.poly;
-    za::Vector<glm::vec3>& clipped       = scratch.clipped;
+    za::Vector<glm::vec3>& poly          = decalsScratch.poly;
+    za::Vector<glm::vec3>& clipped       = decalsScratch.clipped;
     for (int k = 0; k < 4 && poly.size() >= 3; k++)
     {
         clipPolygon(poly, sideNormal[k], sideDist[k], clipped);
@@ -991,7 +991,7 @@ void clipToWorld(const Decal& d, const glm::vec3& n, float depth, za::Vector<Cor
     }
     const glm::vec3        extent = glm::abs(d.u) + glm::abs(d.v) + glm::abs(n) * depth;
     const glm::vec3        lo = d.centre - extent, hi = d.centre + extent;
-    za::Vector<glm::vec3>& poly  = scratch.poly;
+    za::Vector<glm::vec3>& poly  = decalsScratch.poly;
     const auto             layOn = [&](const glm::vec3& sn) { layOnFace(d, sn, tris); };
     const mnode_t*         stack[256];
     int                    top = 0;
@@ -1143,7 +1143,7 @@ void clipToModel(const Decal& d, const qmodel_t* m, za::Vector<Corner>& tris)
         {
             continue;
         }
-        facePolygon(m, s, scratch.poly);
+        facePolygon(m, s, decalsScratch.poly);
         layOnFace(d, sn, tris);
     }
 }
@@ -1161,8 +1161,8 @@ bool addOnEntity(int ent, const Decal& d)
     local.u               = turn * d.u;
     local.v               = turn * d.v;
     local.normal          = glm::normalize(turn * d.normal);
-    clipToModel(local, e.model, scratch.tris);
-    if (scratch.tris.empty())
+    clipToModel(local, e.model, decalsScratch.tris);
+    if (decalsScratch.tris.empty())
     {
         return false;
     }
@@ -1175,7 +1175,7 @@ bool addOnEntity(int ent, const Decal& d)
     slot.model        = e.model;
     slot.d            = local;
     slot.d.tris.clear();
-    for (const Corner& c : scratch.tris)
+    for (const Corner& c : decalsScratch.tris)
     {
         slot.d.tris.pushBack(c);
     }
@@ -1291,7 +1291,7 @@ void pushDecal(Decal&& d, const za::Vector<Corner>& tris, int max)
 
 // `carve`: carved (vr_decal_carve) as {its crater's depth in units (0 flat), radius over the mark's half size, rim's
 // height over its depth, core + 2 x shape} (Decal::carve).
-bool add(Kind               kind,
+bool add(DecalsKind         kind,
          const glm::vec3&   where,
          const glm::vec3&   normal,
          float              size,
@@ -1369,7 +1369,7 @@ bool add(Kind               kind,
     {
         return addOnEntity(ent, d);
     }
-    za::Vector<Corner>& tris = scratch.tris;
+    za::Vector<Corner>& tris = decalsScratch.tris;
     clipToWorld(d, n, d.depth, tris, d.brush);
     // With the permanent layer on, its part on the brush models (doors, lifts) baked when it shows (at once,
     // or after its delay), in their own space: the live marks are the static world's.
@@ -1444,7 +1444,7 @@ enum class Impact
 // cvar it grows with (as its square root, from that cvar's shipped value; none: nullptr).
 struct ImpactShape
 {
-    Kind          kind;
+    DecalsKind    kind;
     float         size, jitter;
     float         depth, radius, rim, core, shape;
     const cvar_t* damage;
@@ -1715,7 +1715,7 @@ void drop(const glm::vec3& org, float size)
 
 bool place(Mark mark, const glm::vec3& where, const glm::vec3& normal, float size, const MarkOptions& o)
 {
-    constexpr Kind kinds[] = {Blood, BloodDrop, Splatter, Streak, Pool, Splotch, Footprint, Handprint};
+    constexpr DecalsKind kinds[] = {Blood, BloodDrop, Splatter, Streak, Pool, Splotch, Footprint, Handprint};
     const bool placed = vr_decals.value && cl.worldmodel && add(kinds[static_cast<int>(mark)], where, normal, size, o);
     if (placed && mark == Mark::Pool)
     {
@@ -1726,7 +1726,7 @@ bool place(Mark mark, const glm::vec3& where, const glm::vec3& normal, float siz
 
 int variants(Mark mark)
 {
-    constexpr Kind kinds[] = {Blood, BloodDrop, Splatter, Streak, Pool, Splotch, Footprint, Handprint};
+    constexpr DecalsKind kinds[] = {Blood, BloodDrop, Splatter, Streak, Pool, Splotch, Footprint, Handprint};
     return cellCount[kinds[static_cast<int>(mark)]];
 }
 
@@ -2979,16 +2979,16 @@ void at_f()
             "(shown `delay` seconds later, as the gore's flying blood)\n");
         return;
     }
-    const glm::vec3 from{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
-    const glm::vec3 dir{Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6))};
-    const char*     name = Cmd_Argc() > 7 ? Cmd_Argv(7) : "blood";
-    const Kind      kind = !q_strcasecmp(name, "hole")     ? Hole
-                           : !q_strcasecmp(name, "scorch") ? Scorch
-                           : !q_strcasecmp(name, "pool")   ? Pool
-                                                           : Blood;
-    const float     size = Cmd_Argc() > 8 ? Q_atof(Cmd_Argv(8)) : 24.f;
-    glm::vec3       where, normal;
-    float           f;
+    const glm::vec3  from{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
+    const glm::vec3  dir{Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6))};
+    const char*      name = Cmd_Argc() > 7 ? Cmd_Argv(7) : "blood";
+    const DecalsKind kind = !q_strcasecmp(name, "hole")     ? Hole
+                            : !q_strcasecmp(name, "scorch") ? Scorch
+                            : !q_strcasecmp(name, "pool")   ? Pool
+                                                            : Blood;
+    const float      size = Cmd_Argc() > 8 ? Q_atof(Cmd_Argv(8)) : 24.f;
+    glm::vec3        where, normal;
+    float            f;
     if (glm::dot(dir, dir) < 1e-6f || !hitWorld(from, from + glm::normalize(dir) * 512.f, where, normal, f))
     {
         Con_Printf("vr_decal_at: nothing there\n");
@@ -3233,7 +3233,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the decals, gore and baked marks.
-mem::Reset clientStateReset{"decals", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset decalsClientStateReset{"decals", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 // A mark laid on brush `id` (one on several brushes: if its middle is in lo..hi).

@@ -640,7 +640,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the pickups' effects.
-mem::Reset clientStateReset{"collectfx", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset collectfxClientStateReset{"collectfx", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 const client::EntityVr* entityVr(const entity_t* e)

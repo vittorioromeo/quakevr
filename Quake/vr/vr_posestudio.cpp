@@ -638,7 +638,7 @@ constexpr glm::vec3 PELVIS_HI{3.f, 5.f, 2.5f};
     return p == PHandL ? aggrip::Second : aggrip::Main;
 }
 
-[[nodiscard]] int slotOf(const Note& n, int gripHand)
+[[nodiscard]] int posestudioSlotOf(const Note& n, int gripHand)
 {
     return gripHand == aggrip::Off ? n.slotL : n.slot;
 }
@@ -781,7 +781,7 @@ void weaponBox(const Note& n, int p, glm::vec3& lo, glm::vec3& hi)
 
 // --- edits ---------------------------------------------------------------------------------------------------------
 
-void say(const za::String& text)
+void posestudioSay(const za::String& text)
 {
     toolpanel::say(ses.feedback, ses.feedbackUntil, "Pose Studio", text, 3.0);
 }
@@ -869,12 +869,12 @@ void grab(int hand, int p)
             // (Live: the key weighing most at the paused frame)
             if (!poselive::paused())
             {
-                say("Live: Pause first, then grip a part at that frame");
+                posestudioSay("Live: Pause first, then grip a part at that frame");
                 return;
             }
             if (isLeg(p))
             {
-                say("the legs' key: in Frozen mode (Live: Off)");
+                posestudioSay("the legs' key: in Frozen mode (Live: Off)");
                 return;
             }
             float w      = 0.f;
@@ -882,7 +882,7 @@ void grab(int hand, int p)
             g.code       = poselive::dominant(w, mirror);
             if (g.code < 0)
             {
-                say("no pose key weighs at this frame: step to another");
+                posestudioSay("no pose key weighs at this frame: step to another");
                 return;
             }
             g.live       = true;
@@ -892,7 +892,7 @@ void grab(int hand, int p)
         }
         else if (g.code < 0 || vr_agrunt_freeze.value == 0.f)
         {
-            say(g.code < 0 ? "its pose isn't known yet: wait a moment" : "a pose is edited held: Frozen On first");
+            posestudioSay(g.code < 0 ? "its pose isn't known yet: wait a moment" : "a pose is edited held: Frozen On first");
             return;
         }
         const Rigid c = controller(s, hand);
@@ -908,10 +908,10 @@ void grab(int hand, int p)
         return;
     }
     g.gripHand     = gripHandOf(n, p);
-    const int slot = slotOf(n, g.gripHand);
+    const int slot = posestudioSlotOf(n, g.gripHand);
     if (slot < 0)
     {
-        say("its weapon has no Weapon Offsets slot: nothing to set");
+        posestudioSay("its weapon has no Weapon Offsets slot: nothing to set");
         return;
     }
     g.slotKey     = scopeAll() ? aggrip::allWeapons : slot;
@@ -1323,7 +1323,8 @@ void release()
             const int       lp = legKeyPart(g.part);
             const glm::vec3 v = g.keyNow.v[lp], m = g.keyNow.v[lp] - g.key0.v[lp];
             const glm::vec3 t = g.keyNow.v[agpose::LegPelvisTurn];
-            say(g.part == PPelvis
+            posestudioSay(
+                g.part == PPelvis
                     ? va("pelvis: moved %.2f units, its key %.2f %.2f %.2f, turned %.1f %.1f %.1f (the pickup's legs, %s)",
                          static_cast<double>(glm::length(m)),
                          static_cast<double>(v.x),
@@ -1344,28 +1345,28 @@ void release()
         else if (g.part == PChest)
         {
             const glm::vec3 t = g.keyNow.v[agpose::Torso];
-            say(va("chest turned: yaw %.1f pitch %.1f roll %.1f (%s)",
-                   static_cast<double>(t.x),
-                   static_cast<double>(t.y),
-                   static_cast<double>(t.z),
-                   text.cStr()));
+            posestudioSay(va("chest turned: yaw %.1f pitch %.1f roll %.1f (%s)",
+                             static_cast<double>(t.x),
+                             static_cast<double>(t.y),
+                             static_cast<double>(t.z),
+                             text.cStr()));
         }
         else if (g.part == PElbowR || g.part == PElbowL)
         {
             const glm::vec3 e = g.keyNow.v[g.part == PElbowR ? agpose::ElbowR : agpose::ElbowL];
-            say(va("elbow's pole %.2f %.2f %.2f (%s)",
-                   static_cast<double>(e.x),
-                   static_cast<double>(e.y),
-                   static_cast<double>(e.z),
-                   text.cStr()));
+            posestudioSay(va("elbow's pole %.2f %.2f %.2f (%s)",
+                             static_cast<double>(e.x),
+                             static_cast<double>(e.y),
+                             static_cast<double>(e.z),
+                             text.cStr()));
         }
         else
         {
-            say(va("%s: moved %.2f units, turned %.1f deg (%s)",
-                   g.part == PWeaponR || g.part == PWeaponL ? "weapon" : "hand",
-                   static_cast<double>(glm::length(d)),
-                   static_cast<double>(turn),
-                   text.cStr()));
+            posestudioSay(va("%s: moved %.2f units, turned %.1f deg (%s)",
+                             g.part == PWeaponR || g.part == PWeaponL ? "weapon" : "hand",
+                             static_cast<double>(glm::length(d)),
+                             static_cast<double>(turn),
+                             text.cStr()));
         }
         haptics::pulse(g.hand, 0.02f, 0.3f);
         g = Grab{};
@@ -1376,14 +1377,14 @@ void release()
     aggrip::clearPreview();
     aggrip::set(g.kind, g.slotKey, g.gripHand, aggrip::fromRigid(entry));
     const glm::vec3 d = g.total.pos - g.total0.pos;
-    say(va("%s: moved %.2f units, turned %.1f deg in the hand (%s, %s)",
-           g.part == PWeaponR || g.part == PWeaponL ? "weapon" : "hand",
-           static_cast<double>(glm::length(d)),
-           static_cast<double>(angleDeg(g.total.rot, g.total0.rot)),
-           g.slotKey == aggrip::allWeapons ? "every weapon" : slotLabel(g.slotKey),
-           g.gripHand == aggrip::Main  ? "main hand"
-           : g.gripHand == aggrip::Off ? "off hand"
-                                       : "second grip"));
+    posestudioSay(va("%s: moved %.2f units, turned %.1f deg in the hand (%s, %s)",
+                     g.part == PWeaponR || g.part == PWeaponL ? "weapon" : "hand",
+                     static_cast<double>(glm::length(d)),
+                     static_cast<double>(angleDeg(g.total.rot, g.total0.rot)),
+                     g.slotKey == aggrip::allWeapons ? "every weapon" : slotLabel(g.slotKey),
+                     g.gripHand == aggrip::Main  ? "main hand"
+                     : g.gripHand == aggrip::Off ? "off hand"
+                                                 : "second grip"));
     haptics::pulse(g.hand, 0.02f, 0.3f);
     g = Grab{};
     dropUnchangedUndo(); // (nothing changed)
@@ -1397,14 +1398,14 @@ void undo()
     }
     if (ses.undo.empty())
     {
-        say("nothing to undo");
+        posestudioSay("nothing to undo");
         return;
     }
     Cvar_SetQuick(&vr_agrunt_grips, ses.undo.back().cStr());
     Cvar_SetQuick(&vr_agrunt_poses, ses.undoPoses.back().cStr());
     ses.undo.popBack();
     ses.undoPoses.popBack();
-    say("undone");
+    posestudioSay("undone");
 }
 
 // The subject's pose's keys back to the shipped ones (every phase of a strike).
@@ -1414,7 +1415,7 @@ void resetPose()
     const int   klass = n ? classOf(n->ent) : -1;
     if (!n || klass < 0)
     {
-        say("no armed humanoid near: walk up to one");
+        posestudioSay("no armed humanoid near: walk up to one");
         return;
     }
     pushUndo();
@@ -1424,10 +1425,10 @@ void resetPose()
         agpose::resetLegs(n->kind); // (its legs' key too)
     }
     dropUnchangedUndo();
-    say(va("%s: %s back to the shipped pose (%s)",
-           agpose::kindsName(n->kind),
-           agpose::poseName(klass, ses.pose),
-           agpose::className(klass)));
+    posestudioSay(va("%s: %s back to the shipped pose (%s)",
+                     agpose::kindsName(n->kind),
+                     agpose::poseName(klass, ses.pose),
+                     agpose::className(klass)));
 }
 
 // The Pickup's Make Override / Remove Override: the subject's class's own Pickup (starting as the shared key), or back
@@ -1438,7 +1439,7 @@ void togglePickupOverride()
     const int   klass = n ? classOf(n->ent) : -1;
     if (!n || klass < 0)
     {
-        say("no armed humanoid near: walk up to one");
+        posestudioSay("no armed humanoid near: walk up to one");
         return;
     }
     pushUndo();
@@ -1453,11 +1454,11 @@ void togglePickupOverride()
     }
     dropUnchangedUndo();
     const char* pn = agpose::poseName(klass, ses.pose);
-    say(had ? va("%s with %s: the shared %s again", agpose::kindsName(n->kind), agpose::className(klass), pn)
-            : va("%s with %s: a %s of its own (an override; edits stay on this class)",
-                 agpose::kindsName(n->kind),
-                 agpose::className(klass),
-                 pn));
+    posestudioSay(had ? va("%s with %s: the shared %s again", agpose::kindsName(n->kind), agpose::className(klass), pn)
+                      : va("%s with %s: a %s of its own (an override; edits stay on this class)",
+                           agpose::kindsName(n->kind),
+                           agpose::className(klass),
+                           pn));
 }
 
 // The subject's kind's pose keys and grips laid on the other kind (scaled by their fits).
@@ -1466,7 +1467,7 @@ void copyKind()
     const Note* n = current();
     if (!n)
     {
-        say("no armed humanoid near: walk up to one");
+        posestudioSay("no armed humanoid near: walk up to one");
         return;
     }
     const int to = (n->kind + 1) % agpose::numKinds; // (the next kind)
@@ -1474,11 +1475,11 @@ void copyKind()
     const int keys  = agpose::copyKind(n->kind, to);
     const int grips = aggrip::copyKind(n->kind, to);
     dropUnchangedUndo();
-    say(va("the %s' edits copied to the %s: %d pose keys, %d grips (Undo puts theirs back)",
-           agpose::kindsName(n->kind),
-           agpose::kindsName(to),
-           keys,
-           grips));
+    posestudioSay(va("the %s' edits copied to the %s: %d pose keys, %d grips (Undo puts theirs back)",
+                     agpose::kindsName(n->kind),
+                     agpose::kindsName(to),
+                     keys,
+                     grips));
 }
 
 // < Pose >, < Key >: the pose the subject is held in.
@@ -1494,39 +1495,39 @@ void stepPose(int by)
     {
         Cvar_SetValueQuick(&vr_agrunt_freeze, 1.f); // (a pose is shown held)
     }
-    say(va("pose: %s%s",
-           n ? agpose::poseTitle(n->kind, za::max(0, classOf(n->ent)), ses.pose) : agpose::poseName(0, ses.pose),
-           ses.pose == agpose::Pickup && aglegs::enabled() ? " (its legs too: pelvis, feet, knees)" : ""));
+    posestudioSay(va("pose: %s%s",
+                     n ? agpose::poseTitle(n->kind, za::max(0, classOf(n->ent)), ses.pose) : agpose::poseName(0, ses.pose),
+                     ses.pose == agpose::Pickup && aglegs::enabled() ? " (its legs too: pelvis, feet, knees)" : ""));
 }
 
 void stepKey(int by)
 {
     if (!agpose::isStrike(ses.pose))
     {
-        say("a stance has one key: pick a strike to step through its wind-up, blow and follow-through");
+        posestudioSay("a stance has one key: pick a strike to step through its wind-up, blow and follow-through");
         return;
     }
     ses.phase = ((ses.phase + by) % agpose::numPhases + agpose::numPhases) % agpose::numPhases;
-    say(va("key: %s", agpose::phaseName(ses.pose, ses.phase)));
+    posestudioSay(va("key: %s", agpose::phaseName(ses.pose, ses.phase)));
 }
 
 void cycleGrabSet()
 {
     ses.grabSet = (ses.grabSet + 1) % 3;
-    say(ses.grabSet == 1   ? "grab: the weapons only"
-        : ses.grabSet == 2 ? "grab: the limbs only (hands, elbows, chest, legs)"
-                           : "grab: everything (a hand inside a weapon's box first)");
+    posestudioSay(ses.grabSet == 1   ? "grab: the weapons only"
+                  : ses.grabSet == 2 ? "grab: the limbs only (hands, elbows, chest, legs)"
+                                     : "grab: everything (a hand inside a weapon's box first)");
 }
 
 void play()
 {
     if (!agpose::isStrike(ses.pose))
     {
-        say("Play: pick a strike first (< Pose >)");
+        posestudioSay("Play: pick a strike first (< Pose >)");
         return;
     }
     ses.playCount++;
-    say("playing the strike in place (no blow dealt)");
+    posestudioSay("playing the strike in place (no blow dealt)");
 }
 
 void resetGrips()
@@ -1534,14 +1535,14 @@ void resetGrips()
     const Note* n = current();
     if (!n)
     {
-        say("no armed humanoid near: walk up to one");
+        posestudioSay("no armed humanoid near: walk up to one");
         return;
     }
     pushUndo();
     if (scopeAll())
     {
         aggrip::resetEntries(n->kind, aggrip::allWeapons);
-        say(va("%s: every weapon's grips back to the defaults", agpose::kindsName(n->kind)));
+        posestudioSay(va("%s: every weapon's grips back to the defaults", agpose::kindsName(n->kind)));
     }
     else
     {
@@ -1552,7 +1553,7 @@ void resetGrips()
                 aggrip::resetEntries(n->kind, slot);
             }
         }
-        say(va("%s: %s's own grips back to the defaults", agpose::kindsName(n->kind), slotLabel(n->slot)));
+        posestudioSay(va("%s: %s's own grips back to the defaults", agpose::kindsName(n->kind), slotLabel(n->slot)));
     }
 }
 
@@ -1593,13 +1594,13 @@ void toggleLive()
     if (poselive::on())
     {
         poselive::stop();
-        say("Live off: frozen again, held in the pose picked");
+        posestudioSay("Live off: frozen again, held in the pose picked");
         return;
     }
     const Note* n = current();
     if (!n)
     {
-        say("walk up to an armed grunt or enforcer first");
+        posestudioSay("walk up to an armed grunt or enforcer first");
         return;
     }
     if (ses.grab.part >= 0)
@@ -1616,8 +1617,8 @@ void press(int b)
     {
         case BtnScope:
             Cvar_SetValueQuick(&vr_agrunt_grip_scope, scopeAll() ? 1.f : 0.f);
-            say(scopeAll() ? "edits move the grip for every weapon of this kind"
-                           : "edits nudge this weapon's own grip only");
+            posestudioSay(scopeAll() ? "edits move the grip for every weapon of this kind"
+                                     : "edits nudge this weapon's own grip only");
             break;
         case BtnUndo:
             undo();
@@ -1627,7 +1628,8 @@ void press(int b)
             break;
         case BtnFrozen:
             Cvar_SetValueQuick(&vr_agrunt_freeze, vr_agrunt_freeze.value != 0.f ? 0.f : 1.f);
-            say(vr_agrunt_freeze.value != 0.f ? "frozen: they hold still" : "unfrozen: watch them move (they may attack)");
+            posestudioSay(vr_agrunt_freeze.value != 0.f ? "frozen: they hold still"
+                                                        : "unfrozen: watch them move (they may attack)");
             break;
         case BtnCancel:
             finish(false);
@@ -1655,8 +1657,8 @@ void press(int b)
             break;
         case BtnWeaponMode:
             ses.weaponGrip = !ses.weaponGrip;
-            say(ses.weaponGrip ? "a weapon's drag turns it in its hand (its grip)"
-                               : "a weapon's drag moves it in this pose (the hand follows)");
+            posestudioSay(ses.weaponGrip ? "a weapon's drag turns it in its hand (its grip)"
+                                         : "a weapon's drag moves it in this pose (the hand follows)");
             break;
         case BtnCopy:
             copyKind();
@@ -1693,15 +1695,15 @@ void press(int b)
             break;
         case BtnFold:
             Cvar_SetValueQuick(&vr_posestudio_panel_folded, folded() ? 0.f : 1.f);
-            say(folded() ? "folded: Unfold for the panel" : "unfolded");
+            posestudioSay(folded() ? "folded: Unfold for the panel" : "unfolded");
             break;
         case BtnHandle:
-            say("grip the handle (hold the grip) and move the panel; let go where you want it");
+            posestudioSay("grip the handle (hold the grip) and move the panel; let go where you want it");
             break;
         case BtnRecentre:
             Cvar_SetQuick(&vr_posestudio_panel, "");
             placePanel(hands::current());
-            say("the panel back at its place: ahead, low, to your off hand's side");
+            posestudioSay("the panel back at its place: ahead, low, to your off hand's side");
             break;
         case BtnPickupOverride:
             togglePickupOverride();
@@ -2343,7 +2345,7 @@ void live_f()
 }
 
 // vr_posestudio_report: whether it runs, the subject, each part's place (world) and the grips it holds now.
-void report_f()
+void posestudioReport_f()
 {
     const Note* n = current();
     Con_Printf("posestudio active %d subject %d grab %d hover %d %d undo %d scope %s grabset %d\n",
@@ -2487,7 +2489,7 @@ void report_f()
     // (each hand's total grip now: the weapon's frame in the hand's grip frame, as drawn; and as the offsets have it)
     for (const int gh : {static_cast<int>(aggrip::Main), static_cast<int>(aggrip::Off), static_cast<int>(aggrip::Second)})
     {
-        const int slot = slotOf(*n, gh);
+        const int slot = posestudioSlotOf(*n, gh);
         if (slot < 0 || (gh == aggrip::Off && !heldL(*n)) || (gh == aggrip::Second && !n->placed.held2))
         {
             continue;
@@ -2604,7 +2606,7 @@ void init()
     Cmd_AddCommand("vr_posestudio_cancel", cancel_f);
     Cmd_AddCommand("vr_posestudio_undo", undo_f);
     Cmd_AddCommand("vr_posestudio_press", press_f);
-    Cmd_AddCommand("vr_posestudio_report", report_f);
+    Cmd_AddCommand("vr_posestudio_report", posestudioReport_f);
     Cmd_AddCommand("vr_posestudio_live", live_f);
     agpose::registerCommands();
     poselive::init();
@@ -2708,7 +2710,7 @@ bool start(int returnPage)
     ses.freezeWas  = vr_agrunt_freeze.value;
     Cvar_SetValueQuick(&vr_agrunt_freeze, 1.f);
     placePanel(hands::current());
-    say("walk up to an armed grunt or enforcer; grip a box to move it");
+    posestudioSay("walk up to an armed grunt or enforcer; grip a box to move it");
     qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
     return true;
 }

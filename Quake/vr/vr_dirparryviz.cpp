@@ -44,7 +44,7 @@ namespace
 {
 
 // The QC's kinds of line (vr_dirparry.qc VR_DRP_Debug: keep in step).
-enum Kind : int
+enum DirparryvizKind : int
 {
     Blade     = 1, // its blade's line then (where it met yours best)
     SpanStart = 2, // ... where the span its way is followed over begins (last frame)

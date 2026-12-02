@@ -225,7 +225,7 @@ void captureLine(const char* line)
 }
 
 // vr_android_test: the layer's checks (an Android build, or the PC's fake-Android mode).
-void test_f()
+void androidTest_f()
 {
     qvr::testkit::Tally   t;
     constexpr const char* name = "vr_android_test";
@@ -693,7 +693,7 @@ extern "C" int VR_ChildProcesses(void)
 
 extern "C" void VR_AndroidInit(void)
 {
-    Cmd_AddCommand("vr_android_test", test_f);
+    Cmd_AddCommand("vr_android_test", androidTest_f);
     Cmd_AddCommand("vr_android_export", export_f);
     Cmd_AddCommand("vr_android_share", share_f);
 }

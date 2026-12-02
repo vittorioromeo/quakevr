@@ -147,7 +147,7 @@ struct WoundScratch
         return mem::list(splats, blown);
     }
 };
-mem::Scratch<WoundScratch> scratch{"wounds"};
+mem::Scratch<WoundScratch> woundsScratch{"wounds"};
 
 // Blood thrown about near things lying round (vr_gore_gear_nearby): a bleeding hit's, a gibbing's, a gib's burst. For a
 // while (a gibbed monster's gun and backpack come a moment after its burst) what lies within its reach takes it, once.
@@ -1440,7 +1440,7 @@ void wound(const Target& t, const Event& ev)
         return;
     }
     Mask&              m      = masks[static_cast<za::SizeT>(layer)];
-    za::Vector<Splat>& splats = scratch.splats;
+    za::Vector<Splat>& splats = woundsScratch.splats;
     splats.clear();
     const glm::vec3 dir = glm::length(ev.dir) > 0.1f ? glm::normalize(ev.dir) : glm::vec3{0.f, 0.f, -1.f};
 
@@ -2034,7 +2034,7 @@ void bloodyHead(entity_t& e, int num)
     {
         return;
     }
-    za::Vector<Splat>& splats = scratch.splats;
+    za::Vector<Splat>& splats = woundsScratch.splats;
     splats.clear();
     const float lowZ = surf.lo.z + (surf.hi.z - surf.lo.z) * 0.3f;
     for (int tries = 0; tries < 60 && splats.size() < 6; tries++)
@@ -2257,7 +2257,7 @@ void smearHand(int hand, int blots, float amount, bool theirs)
     {
         return;
     }
-    za::Vector<Splat>& splats = scratch.splats;
+    za::Vector<Splat>& splats = woundsScratch.splats;
     splats.clear();
     const float k = za::clamp(amount, 0.f, 3.f);
     for (int i = 0; i < blots; i++)
@@ -2949,9 +2949,9 @@ void paintOnYou(const za::Vector<Splat>& splats, const glm::vec3& at, float reac
         }
         if (blow)
         {
-            facingBlow(splats, *g, *blow, scratch.blown);
+            facingBlow(splats, *g, *blow, woundsScratch.blown);
         }
-        paint(layer, g, blow ? scratch.blown : splats);
+        paint(layer, g, blow ? woundsScratch.blown : splats);
     }
     if (!vr_gore_gear_holstered.value)
     {
@@ -3060,7 +3060,7 @@ bool splashOnto(int num, const Splash& s)
     {
         bindWeapon(layer, weapon); // (its blood goes with the weapon)
     }
-    za::Vector<Splat>& splats = scratch.splats;
+    za::Vector<Splat>& splats = woundsScratch.splats;
     splats.clear();
     const bool soaked = s.soak > 0.f && d < s.core + r * 0.5f;
     if (soaked)
@@ -4029,7 +4029,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the wounds, with the dents.
-mem::Reset clientStateReset{"wounds", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset woundsClientStateReset{"wounds", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 int liveCount()

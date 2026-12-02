@@ -437,7 +437,7 @@ void askFolders()
 #endif
 }
 
-void status_f()
+void modelwatchStatus_f()
 {
     if (!watch.on)
     {
@@ -477,7 +477,7 @@ void status_f()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_model_watch_status", status_f);
+    Cmd_AddCommand("vr_model_watch_status", modelwatchStatus_f);
 }
 
 void frame()

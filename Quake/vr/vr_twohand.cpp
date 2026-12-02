@@ -1896,7 +1896,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the two-handed grips.
 // seat-shared: the reset hook (it resets the current seat's)
-mem::Reset clientStateReset{"twohand", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+mem::Reset twohandClientStateReset{"twohand", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
 } // namespace
 
 bool carrying(int hand)

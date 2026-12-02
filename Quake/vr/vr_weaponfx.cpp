@@ -183,7 +183,7 @@ struct WeaponFxScratch
         return mem::list(ribbons);
     }
 };
-mem::Scratch<WeaponFxScratch> scratch{"weaponfx"};
+mem::Scratch<WeaponFxScratch> weaponfxScratch{"weaponfx"};
 
 // The monsters' guns (Quake VR's models: each gun a separate piece of its model, vr_monstermods.cpp), rigid: the middle
 // of the muzzle's ring or face and of its rear on the barrel's line give its muzzle and which way it points in any frame,
@@ -736,7 +736,7 @@ void addTracer(const glm::vec3& from, const glm::vec3& to, int slot)
 
 // vr_weaponfx_test [hand] [tracers]: the held weapon's effects as if it fired (no shot), and `tracers` tracers (its
 // settings' chance aside) from its drawn muzzle straight ahead, 1000 units.
-void test_f()
+void weaponfxTest_f()
 {
     const int hand  = Cmd_Argc() > 1 ? (atoi(Cmd_Argv(1)) == 0 ? HAND_OFF : HAND_MAIN) : HAND_MAIN;
     const int count = Cmd_Argc() > 2 ? za::clamp(atoi(Cmd_Argv(2)), 0, 32) : 1;
@@ -1359,7 +1359,7 @@ void drawTranslucent()
     QVR_PROFILE("tracers");
     glm::vec3 eye, right, up;
     gfx::sceneCamera(eye, right, up);
-    za::Vector<gfx::Vertex>& out = scratch.ribbons;
+    za::Vector<gfx::Vertex>& out = weaponfxScratch.ribbons;
     out.clear();
     for (const Tracer& t : tracers)
     {
@@ -1435,7 +1435,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the weapons' effects and tracers.
-mem::Reset clientStateReset{"weaponfx", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset weaponfxClientStateReset{"weaponfx", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 namespace
@@ -2244,7 +2244,7 @@ void recoil2hPrint_f()
 void registerCommands()
 {
     Cmd_AddCommand("vr_recoil_2h_print", recoil2hPrint_f);
-    Cmd_AddCommand("vr_weaponfx_test", test_f);
+    Cmd_AddCommand("vr_weaponfx_test", weaponfxTest_f);
     Cmd_AddCommand("vr_gunfx_monster_test", monsterTest_f);
     Cmd_AddCommand("vr_recoil_test", recoilTest_f);
     gunfx::registerCommands();

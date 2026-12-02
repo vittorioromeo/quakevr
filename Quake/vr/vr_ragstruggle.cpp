@@ -944,7 +944,7 @@ void stayUp(State& s, const Parts& p, const Context& c)
 }
 
 // The traces' measures (each frame: cheap).
-void measure(State& s, const Parts& p, const StruggleInput& in, za::U32 heldLimbsBits, float dt)
+void ragstruggleMeasure(State& s, const Parts& p, const StruggleInput& in, za::U32 heldLimbsBits, float dt)
 {
     Struggle& g     = s.struggle;
     const int chest = chestPart(p), head = headPart(p);
@@ -1229,7 +1229,7 @@ bool struggleFrame(State& s, const Parts& p, const Context& c, float t)
     rollOver(s, p, c);
     crunchPull(s, p, c, heldLimbsBits);
     stayUp(s, p, c);
-    measure(s, p, *in, heldLimbsBits, c.dt);
+    ragstruggleMeasure(s, p, *in, heldLimbsBits, c.dt);
     if (vr_struggle_debug.value >= 2.f && g.frame % traceEvery == 1)
     {
         Con_Printf(

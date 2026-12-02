@@ -33,7 +33,7 @@ namespace
 {
 
 // The list as read, and the ticks (the main thread's; the menu's pages point at none of it: they ask by index).
-struct State
+struct ChecklistState
 {
     za::Vector<za::String>         sections;
     za::Vector<za::String>         texts; // each item's text as in the file, its tag left out (its key in the ticks)
@@ -85,7 +85,7 @@ struct State
                               pickedTags);
     }
 };
-mem::Cache<State> state{"checklist", mem::Never};
+mem::Cache<ChecklistState> checklistState{"checklist", mem::Never};
 
 constexpr const char* failPrefix       = "[fail] "; // a failed item's line in the ticks file
 constexpr za::SizeT   failPrefixLength = 7;
@@ -153,19 +153,19 @@ void splitNames(const char* s, za::Vector<za::String>& out)
 // A tag's index, added to the list if it is new (-1: the list full).
 [[nodiscard]] int tagIndex(const za::String& name)
 {
-    for (za::SizeT t = 0; t < state.tagNames.size(); t++)
+    for (za::SizeT t = 0; t < checklistState.tagNames.size(); t++)
     {
-        if (state.tagNames[t] == name)
+        if (checklistState.tagNames[t] == name)
         {
             return static_cast<int>(t);
         }
     }
-    if (static_cast<int>(state.tagNames.size()) >= maxTags)
+    if (static_cast<int>(checklistState.tagNames.size()) >= maxTags)
     {
         return -1;
     }
-    state.tagNames.pushBack(name);
-    return static_cast<int>(state.tagNames.size()) - 1;
+    checklistState.tagNames.pushBack(name);
+    return static_cast<int>(checklistState.tagNames.size()) - 1;
 }
 
 // The file's lines, trimmed (false: no file).
@@ -266,34 +266,35 @@ void countOpen()
 {
     open   = 0;
     failed = 0;
-    state.sectionOpens.clear();
-    state.sectionTotals.clear();
-    state.sectionOpens.resize(state.sections.size(), 0);
-    state.sectionTotals.resize(state.sections.size(), 0);
-    state.tagOpens.clear();
-    state.tagTotals.clear();
-    state.tagOpens.resize(state.tagNames.size(), 0);
-    state.tagTotals.resize(state.tagNames.size(), 0);
+    checklistState.sectionOpens.clear();
+    checklistState.sectionTotals.clear();
+    checklistState.sectionOpens.resize(checklistState.sections.size(), 0);
+    checklistState.sectionTotals.resize(checklistState.sections.size(), 0);
+    checklistState.tagOpens.clear();
+    checklistState.tagTotals.clear();
+    checklistState.tagOpens.resize(checklistState.tagNames.size(), 0);
+    checklistState.tagTotals.resize(checklistState.tagNames.size(), 0);
     const za::U64 picked = pickedMask();
-    for (za::SizeT i = 0; i < state.texts.size(); i++)
+    for (za::SizeT i = 0; i < checklistState.texts.size(); i++)
     {
-        const za::String& t      = state.texts[i];
-        const int         isOpen = state.tickedTexts.count(t) ? 0 : 1;
+        const za::String& t      = checklistState.texts[i];
+        const int         isOpen = checklistState.tickedTexts.count(t) ? 0 : 1;
         open += isOpen;
-        failed += state.failedTexts.count(t) ? 1 : 0;
-        for (za::SizeT g = 0; g < state.tagNames.size(); g++)
+        failed += checklistState.failedTexts.count(t) ? 1 : 0;
+        for (za::SizeT g = 0; g < checklistState.tagNames.size(); g++)
         {
-            if (state.itemTags[i] & (za::U64{1} << g))
+            if (checklistState.itemTags[i] & (za::U64{1} << g))
             {
-                state.tagOpens[g] += isOpen;
-                state.tagTotals[g]++;
+                checklistState.tagOpens[g] += isOpen;
+                checklistState.tagTotals[g]++;
             }
         }
-        const int s = state.section[i];
-        if (s >= 0 && (picked == 0 || (state.itemTags[i] & picked) != 0)) // (a section's counts: the items the filter shows)
+        const int s = checklistState.section[i];
+        if (s >= 0 && (picked == 0 ||
+                       (checklistState.itemTags[i] & picked) != 0)) // (a section's counts: the items the filter shows)
         {
-            state.sectionOpens[s] += isOpen;
-            state.sectionTotals[s]++;
+            checklistState.sectionOpens[s] += isOpen;
+            checklistState.sectionTotals[s]++;
         }
     }
 }
@@ -301,18 +302,18 @@ void countOpen()
 za::U64 pickedMask()
 {
     za::U64 m = 0;
-    for (za::SizeT g = 0; g < state.tagNames.size(); g++)
+    for (za::SizeT g = 0; g < checklistState.tagNames.size(); g++)
     {
-        m |= state.pickedTags.count(state.tagNames[g]) ? za::U64{1} << g : 0;
+        m |= checklistState.pickedTags.count(checklistState.tagNames[g]) ? za::U64{1} << g : 0;
     }
     return m;
 }
 
 void readFolds()
 {
-    state.collapsedNames.clear();
-    state.expandedNames.clear();
-    state.pickedTags.clear();
+    checklistState.collapsedNames.clear();
+    checklistState.expandedNames.clear();
+    checklistState.pickedTags.clear();
     za::Vector<za::String> lines;
     if (!readLines(foldsPath(), lines))
     {
@@ -326,16 +327,16 @@ void readFolds()
             splitNames(l.cStr() + tagsPrefixLength, names);
             for (za::String& n : names)
             {
-                state.pickedTags.insert(ZA_MOVE(n));
+                checklistState.pickedTags.insert(ZA_MOVE(n));
             }
         }
         else if (l.size() > collapsedPrefixLength && !ZA_STRNCMP(l.cStr(), collapsedPrefix, collapsedPrefixLength))
         {
-            state.collapsedNames.insert(za::String{l.cStr() + collapsedPrefixLength});
+            checklistState.collapsedNames.insert(za::String{l.cStr() + collapsedPrefixLength});
         }
         else if (l.size() > expandedPrefixLength && !ZA_STRNCMP(l.cStr(), expandedPrefix, expandedPrefixLength))
         {
-            state.expandedNames.insert(za::String{l.cStr() + expandedPrefixLength});
+            checklistState.expandedNames.insert(za::String{l.cStr() + expandedPrefixLength});
         }
     }
 }
@@ -351,21 +352,21 @@ void writeFolds()
     }
     // The tag filter (in the tags' order, then those no longer named), then the folds: in the list's order, then those
     // no longer listed (as the ticks).
-    if (!state.pickedTags.empty())
+    if (!checklistState.pickedTags.empty())
     {
         za::String picked;
-        for (const za::String& t : state.tagNames)
+        for (const za::String& t : checklistState.tagNames)
         {
-            if (state.pickedTags.count(t))
+            if (checklistState.pickedTags.count(t))
             {
                 picked += picked.empty() ? "" : ",";
                 picked += t;
             }
         }
-        for (const za::String& t : state.pickedTags)
+        for (const za::String& t : checklistState.pickedTags)
         {
             bool named = false;
-            for (const za::String& n : state.tagNames)
+            for (const za::String& n : checklistState.tagNames)
             {
                 named = named || n == t;
             }
@@ -378,28 +379,28 @@ void writeFolds()
         fprintf(f, "%s%s\n", tagsPrefix, picked.cStr());
     }
     ankerl::unordered_dense::set<za::String> written;
-    for (const za::String& s : state.sections)
+    for (const za::String& s : checklistState.sections)
     {
         if (written.insert(s).second)
         {
-            if (state.collapsedNames.count(s))
+            if (checklistState.collapsedNames.count(s))
             {
                 fprintf(f, "%s%s\n", collapsedPrefix, s.cStr());
             }
-            else if (state.expandedNames.count(s))
+            else if (checklistState.expandedNames.count(s))
             {
                 fprintf(f, "%s%s\n", expandedPrefix, s.cStr());
             }
         }
     }
-    for (const za::String& s : state.collapsedNames)
+    for (const za::String& s : checklistState.collapsedNames)
     {
         if (!written.count(s))
         {
             fprintf(f, "%s%s\n", collapsedPrefix, s.cStr());
         }
     }
-    for (const za::String& s : state.expandedNames)
+    for (const za::String& s : checklistState.expandedNames)
     {
         if (!written.count(s))
         {
@@ -411,28 +412,28 @@ void writeFolds()
 
 [[nodiscard]] int markOf(const za::String& t)
 {
-    return state.tickedTexts.count(t) ? Passed : state.failedTexts.count(t) ? Failed : Untested;
+    return checklistState.tickedTexts.count(t) ? Passed : checklistState.failedTexts.count(t) ? Failed : Untested;
 }
 
 void setMarkOf(const za::String& t, int m)
 {
-    state.tickedTexts.erase(t);
-    state.failedTexts.erase(t);
+    checklistState.tickedTexts.erase(t);
+    checklistState.failedTexts.erase(t);
     if (m == Passed)
     {
-        state.tickedTexts.insert(t);
+        checklistState.tickedTexts.insert(t);
     }
     else if (m == Failed)
     {
-        state.failedTexts.insert(t);
+        checklistState.failedTexts.insert(t);
     }
 }
 
 void readTicks()
 {
     ticksRead = true;
-    state.tickedTexts.clear();
-    state.failedTexts.clear();
+    checklistState.tickedTexts.clear();
+    checklistState.failedTexts.clear();
     za::Vector<za::String> lines;
     if (readLines(ticksPath(), lines))
     {
@@ -440,11 +441,11 @@ void readTicks()
         {
             if (l.size() > failPrefixLength && !ZA_STRNCMP(l.cStr(), failPrefix, failPrefixLength))
             {
-                state.failedTexts.insert(za::String{l.cStr() + failPrefixLength});
+                checklistState.failedTexts.insert(za::String{l.cStr() + failPrefixLength});
             }
             else if (!l.empty())
             {
-                state.tickedTexts.insert(ZA_MOVE(l)); // (an older file's: every line a tick)
+                checklistState.tickedTexts.insert(ZA_MOVE(l)); // (an older file's: every line a tick)
             }
         }
     }
@@ -461,14 +462,14 @@ void writeTicks()
     }
     // In the list's order, then those no longer listed: a stable file to look at.
     ankerl::unordered_dense::set<za::String> written;
-    for (const za::String& t : state.texts)
+    for (const za::String& t : checklistState.texts)
     {
-        if (state.tickedTexts.count(t) && written.insert(t).second)
+        if (checklistState.tickedTexts.count(t) && written.insert(t).second)
         {
             fprintf(f, "%s\n", t.cStr());
         }
     }
-    for (const za::String& t : state.tickedTexts)
+    for (const za::String& t : checklistState.tickedTexts)
     {
         if (!written.count(t))
         {
@@ -476,14 +477,14 @@ void writeTicks()
         }
     }
     written.clear();
-    for (const za::String& t : state.texts)
+    for (const za::String& t : checklistState.texts)
     {
-        if (state.failedTexts.count(t) && written.insert(t).second)
+        if (checklistState.failedTexts.count(t) && written.insert(t).second)
         {
             fprintf(f, "%s%s\n", failPrefix, t.cStr());
         }
     }
-    for (const za::String& t : state.failedTexts)
+    for (const za::String& t : checklistState.failedTexts)
     {
         if (!written.count(t))
         {
@@ -520,17 +521,17 @@ void writeTicks()
 
 void readList()
 {
-    state.sections.clear();
-    state.texts.clear();
-    state.scenarios.clear();
-    state.shown.clear();
-    state.section.clear();
-    state.subs.clear();
-    state.firstLine.clear();
-    state.lines.clear();
-    state.tagNames.clear();
-    state.itemTags.clear();
-    state.itemTagTexts.clear();
+    checklistState.sections.clear();
+    checklistState.texts.clear();
+    checklistState.scenarios.clear();
+    checklistState.shown.clear();
+    checklistState.section.clear();
+    checklistState.subs.clear();
+    checklistState.firstLine.clear();
+    checklistState.lines.clear();
+    checklistState.tagNames.clear();
+    checklistState.itemTags.clear();
+    checklistState.itemTagTexts.clear();
 
     za::Vector<za::String> lines;
     fileFound          = readLines(listPath(), lines);
@@ -560,8 +561,8 @@ void readList()
         }
         if (l.size() >= 2 && l.front() == '[' && l.back() == ']')
         {
-            state.sections.pushBack(drawable(qvr::strings::trim(l.substrByPosLen(1, l.size() - 2))));
-            current = static_cast<int>(state.sections.size()) - 1;
+            checklistState.sections.pushBack(drawable(qvr::strings::trim(l.substrByPosLen(1, l.size() - 2))));
+            current = static_cast<int>(checklistState.sections.size()) - 1;
             sub.clear();
             continue;
         }
@@ -576,22 +577,23 @@ void readList()
             const int g = tagIndex(n);
             mask |= g >= 0 ? za::U64{1} << g : 0;
         }
-        state.itemTags.pushBack(mask);
-        state.itemTagTexts.pushBack(ZA_MOVE(tags));
-        state.shown.pushBack(drawable(text));
-        state.texts.pushBack(ZA_MOVE(text));
-        state.scenarios.pushBack(ZA_MOVE(id));
-        state.section.pushBack(current);
-        state.subs.pushBack(sub);
-        state.firstLine.pushBack(static_cast<int>(state.lines.size()));
-        wrap(state.shown.back(), state.lines);
+        checklistState.itemTags.pushBack(mask);
+        checklistState.itemTagTexts.pushBack(ZA_MOVE(tags));
+        checklistState.shown.pushBack(drawable(text));
+        checklistState.texts.pushBack(ZA_MOVE(text));
+        checklistState.scenarios.pushBack(ZA_MOVE(id));
+        checklistState.section.pushBack(current);
+        checklistState.subs.pushBack(sub);
+        checklistState.firstLine.pushBack(static_cast<int>(checklistState.lines.size()));
+        wrap(checklistState.shown.back(), checklistState.lines);
     }
-    state.firstLine.pushBack(static_cast<int>(state.lines.size())); // (the end of the last item's)
+    checklistState.firstLine.pushBack(static_cast<int>(checklistState.lines.size())); // (the end of the last item's)
     countOpen();
-    state.sectionDefaults.clear();
-    for (za::SizeT s = 0; s < state.sections.size(); s++)
+    checklistState.sectionDefaults.clear();
+    for (za::SizeT s = 0; s < checklistState.sections.size(); s++)
     {
-        state.sectionDefaults.pushBack(state.sectionTotals[s] > 0 && state.sectionOpens[s] == 0 ? 1 : 0);
+        checklistState.sectionDefaults.pushBack(
+            checklistState.sectionTotals[s] > 0 && checklistState.sectionOpens[s] == 0 ? 1 : 0);
     }
     gen++;
 }
@@ -628,7 +630,7 @@ int generation()
 
 int itemCount()
 {
-    return static_cast<int>(state.texts.size());
+    return static_cast<int>(checklistState.texts.size());
 }
 
 int openCount()
@@ -643,27 +645,29 @@ bool loaded()
 
 int sectionOf(int item)
 {
-    return item >= 0 && item < itemCount() ? state.section[item] : -1;
+    return item >= 0 && item < itemCount() ? checklistState.section[item] : -1;
 }
 
 const char* sectionName(int section)
 {
-    return section >= 0 && section < static_cast<int>(state.sections.size()) ? state.sections[section].cStr() : "";
+    return section >= 0 && section < static_cast<int>(checklistState.sections.size())
+               ? checklistState.sections[section].cStr()
+               : "";
 }
 
 int sectionCount()
 {
-    return static_cast<int>(state.sections.size());
+    return static_cast<int>(checklistState.sections.size());
 }
 
 int sectionOpen(int section)
 {
-    return section >= 0 && section < sectionCount() ? state.sectionOpens[section] : 0;
+    return section >= 0 && section < sectionCount() ? checklistState.sectionOpens[section] : 0;
 }
 
 int sectionTotal(int section)
 {
-    return section >= 0 && section < sectionCount() ? state.sectionTotals[section] : 0;
+    return section >= 0 && section < sectionCount() ? checklistState.sectionTotals[section] : 0;
 }
 
 bool collapsed(int section)
@@ -672,10 +676,11 @@ bool collapsed(int section)
     {
         return false;
     }
-    const za::String& name = state.sections[section];
-    return state.collapsedNames.count(name)  ? true
-           : state.expandedNames.count(name) ? false
-                                             : state.sectionDefaults[section] != 0;
+    const za::String& name = checklistState.sections[section];
+    return checklistState.collapsedNames.count(name) ? true
+           : checklistState.expandedNames.count(name)
+               ? false
+               : checklistState.sectionDefaults[section] != 0;
 }
 
 void setCollapsed(int section, bool on)
@@ -686,10 +691,10 @@ void setCollapsed(int section, bool on)
     }
     for (int s = section < 0 ? 0 : section; s < (section < 0 ? sectionCount() : section + 1); s++)
     {
-        const za::String& name = state.sections[s];
-        state.collapsedNames.erase(name);
-        state.expandedNames.erase(name);
-        (on ? state.collapsedNames : state.expandedNames).insert(name);
+        const za::String& name = checklistState.sections[s];
+        checklistState.collapsedNames.erase(name);
+        checklistState.expandedNames.erase(name);
+        (on ? checklistState.collapsedNames : checklistState.expandedNames).insert(name);
     }
     writeFolds();
     gen++;
@@ -697,15 +702,15 @@ void setCollapsed(int section, bool on)
 
 void clearCollapseChoices()
 {
-    state.collapsedNames.clear();
-    state.expandedNames.clear();
+    checklistState.collapsedNames.clear();
+    checklistState.expandedNames.clear();
     writeFolds();
     gen++;
 }
 
 int mark(int item)
 {
-    return item >= 0 && item < itemCount() ? markOf(state.texts[item]) : Untested;
+    return item >= 0 && item < itemCount() ? markOf(checklistState.texts[item]) : Untested;
 }
 
 bool ticked(int item)
@@ -720,47 +725,47 @@ int failedCount()
 
 const char* scenario(int item)
 {
-    return item >= 0 && item < itemCount() ? state.scenarios[item].cStr() : "";
+    return item >= 0 && item < itemCount() ? checklistState.scenarios[item].cStr() : "";
 }
 
 const char* subheading(int item)
 {
-    return item >= 0 && item < itemCount() ? state.subs[item].cStr() : "";
+    return item >= 0 && item < itemCount() ? checklistState.subs[item].cStr() : "";
 }
 
 const char* text(int item)
 {
-    return item >= 0 && item < itemCount() ? state.texts[item].cStr() : "";
+    return item >= 0 && item < itemCount() ? checklistState.texts[item].cStr() : "";
 }
 
 const char* tags(int item)
 {
-    return item >= 0 && item < itemCount() ? state.itemTagTexts[item].cStr() : "";
+    return item >= 0 && item < itemCount() ? checklistState.itemTagTexts[item].cStr() : "";
 }
 
 int tagCount()
 {
-    return static_cast<int>(state.tagNames.size());
+    return static_cast<int>(checklistState.tagNames.size());
 }
 
 const char* tagName(int tag)
 {
-    return tag >= 0 && tag < tagCount() ? state.tagNames[tag].cStr() : "";
+    return tag >= 0 && tag < tagCount() ? checklistState.tagNames[tag].cStr() : "";
 }
 
 int tagOpen(int tag)
 {
-    return tag >= 0 && tag < tagCount() ? state.tagOpens[tag] : 0;
+    return tag >= 0 && tag < tagCount() ? checklistState.tagOpens[tag] : 0;
 }
 
 int tagTotal(int tag)
 {
-    return tag >= 0 && tag < tagCount() ? state.tagTotals[tag] : 0;
+    return tag >= 0 && tag < tagCount() ? checklistState.tagTotals[tag] : 0;
 }
 
 bool tagPicked(int tag)
 {
-    return tag >= 0 && tag < tagCount() && state.pickedTags.count(state.tagNames[tag]) != 0;
+    return tag >= 0 && tag < tagCount() && checklistState.pickedTags.count(checklistState.tagNames[tag]) != 0;
 }
 
 void setTagPicked(int tag, bool on)
@@ -771,22 +776,22 @@ void setTagPicked(int tag, bool on)
     }
     if (tag < 0)
     {
-        state.pickedTags.clear();
+        checklistState.pickedTags.clear();
         if (on)
         {
-            for (const za::String& t : state.tagNames)
+            for (const za::String& t : checklistState.tagNames)
             {
-                state.pickedTags.insert(t);
+                checklistState.pickedTags.insert(t);
             }
         }
     }
     else if (on)
     {
-        state.pickedTags.insert(state.tagNames[tag]);
+        checklistState.pickedTags.insert(checklistState.tagNames[tag]);
     }
     else
     {
-        state.pickedTags.erase(state.tagNames[tag]);
+        checklistState.pickedTags.erase(checklistState.tagNames[tag]);
     }
     writeFolds();
     countOpen();
@@ -805,7 +810,7 @@ bool passesFilter(int item)
         return false;
     }
     const za::U64 m = pickedMask();
-    return m == 0 || (state.itemTags[item] & m) != 0;
+    return m == 0 || (checklistState.itemTags[item] & m) != 0;
 }
 
 int filteredCount()
@@ -824,16 +829,16 @@ void press(int item, int m)
     {
         return;
     }
-    const za::String& t   = state.texts[item];
+    const za::String& t   = checklistState.texts[item];
     const int         was = markOf(t);
     setMarkOf(t, was == m ? Untested : m);
-    if (static_cast<int>(state.undoTexts.size()) >= undoDepth)
+    if (static_cast<int>(checklistState.undoTexts.size()) >= undoDepth)
     {
-        state.undoTexts.erase(state.undoTexts.begin());
-        state.undoWasTicked.erase(state.undoWasTicked.begin());
+        checklistState.undoTexts.erase(checklistState.undoTexts.begin());
+        checklistState.undoWasTicked.erase(checklistState.undoWasTicked.begin());
     }
-    state.undoTexts.pushBack(t);
-    state.undoWasTicked.pushBack(was);
+    checklistState.undoTexts.pushBack(t);
+    checklistState.undoWasTicked.pushBack(was);
     writeTicks();
     countOpen();
     gen++;
@@ -846,36 +851,36 @@ void toggle(int item)
 
 int undoCount()
 {
-    return static_cast<int>(state.undoTexts.size());
+    return static_cast<int>(checklistState.undoTexts.size());
 }
 
 const char* undoText()
 {
-    return state.undoTexts.empty() ? "" : state.undoTexts.back().cStr();
+    return checklistState.undoTexts.empty() ? "" : checklistState.undoTexts.back().cStr();
 }
 
 int undoRestores()
 {
-    return state.undoWasTicked.empty() ? Untested : state.undoWasTicked.back();
+    return checklistState.undoWasTicked.empty() ? Untested : checklistState.undoWasTicked.back();
 }
 
 int undo()
 {
-    if (state.undoTexts.empty())
+    if (checklistState.undoTexts.empty())
     {
         return -1;
     }
-    const za::String t   = state.undoTexts.back();
-    const int        was = state.undoWasTicked.back();
-    state.undoTexts.popBack();
-    state.undoWasTicked.popBack();
+    const za::String t   = checklistState.undoTexts.back();
+    const int        was = checklistState.undoWasTicked.back();
+    checklistState.undoTexts.popBack();
+    checklistState.undoWasTicked.popBack();
     setMarkOf(t, was);
     writeTicks();
     countOpen();
     gen++;
     for (int i = 0; i < itemCount(); i++)
     {
-        if (state.texts[i] == t)
+        if (checklistState.texts[i] == t)
         {
             return i;
         }
@@ -885,7 +890,7 @@ int undo()
 
 int lineCount(int item)
 {
-    return item >= 0 && item < itemCount() ? state.firstLine[item + 1] - state.firstLine[item] : 0;
+    return item >= 0 && item < itemCount() ? checklistState.firstLine[item + 1] - checklistState.firstLine[item] : 0;
 }
 
 const char* line(int item, int l)
@@ -894,10 +899,10 @@ const char* line(int item, int l)
     {
         return "";
     }
-    const auto [start, len] = state.lines[state.firstLine[item] + l];
+    const auto [start, len] = checklistState.lines[checklistState.firstLine[item] + l];
     const int   m           = mark(item);
     const char* prefix      = l > 0 ? "    " : m == Passed ? "[x] " : m == Failed ? "[!] " : "[ ] ";
-    q_snprintf(lineText, sizeof(lineText), "%s%.*s", prefix, len, state.shown[item].cStr() + start);
+    q_snprintf(lineText, sizeof(lineText), "%s%.*s", prefix, len, checklistState.shown[item].cStr() + start);
     return lineText;
 }
 
@@ -961,12 +966,12 @@ void command_f()
         {
             for (int g = 0; g < tagCount(); g++)
             {
-                if (n == state.tagNames[g])
+                if (n == checklistState.tagNames[g])
                 {
-                    state.pickedTags.insert(n);
+                    checklistState.pickedTags.insert(n);
                 }
             }
-            if (n != "none" && !state.pickedTags.count(n))
+            if (n != "none" && !checklistState.pickedTags.count(n))
             {
                 Con_Printf("vr_checklist: no tag \"%s\"\n", n.cStr());
             }
@@ -993,7 +998,7 @@ void command_f()
                fileFound ? "found" : "missing",
                open,
                itemCount(),
-               static_cast<int>(state.sections.size()),
+               static_cast<int>(checklistState.sections.size()),
                failed);
     Con_Printf("CLFILTER|%d shown|%s\n", filteredCount(), filterActive() ? "" : "none");
     for (int g = 0; g < tagCount(); g++)
@@ -1018,9 +1023,9 @@ void command_f()
                    : m == Failed ? "!"
                                  : " ",
                    sectionName(sectionOf(i)),
-                   state.shown[i].cStr(),
-                   state.scenarios[i].cStr(),
-                   state.itemTagTexts[i].cStr());
+                   checklistState.shown[i].cStr(),
+                   checklistState.scenarios[i].cStr(),
+                   checklistState.itemTagTexts[i].cStr());
     }
 }
 
@@ -1037,9 +1042,9 @@ void hovered(int item)
         return;
     }
     hoveredItemAt = realtime;
-    if (hoveredItemText != state.texts[item])
+    if (hoveredItemText != checklistState.texts[item])
     {
-        hoveredItemText    = state.texts[item];
+        hoveredItemText    = checklistState.texts[item];
         hoveredItemSection = sectionName(sectionOf(item));
     }
 }
@@ -1056,7 +1061,7 @@ bool lastHovered(za::String& text, za::String& section, int& item, double& when)
     item    = -1;
     for (int i = 0; i < itemCount(); i++)
     {
-        if (state.texts[i] == hoveredItemText)
+        if (checklistState.texts[i] == hoveredItemText)
         {
             item = i;
             break;

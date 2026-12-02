@@ -42,7 +42,7 @@ Slot slots[MAX_SCOREBOARD];
 
 // Place `p` (world) within `most` of `base`; a place at the world's origin is none (a hand the client had no pose for,
 // a lamp unlit, a magazine absent: kept as it is).
-void place(glm::vec3& p, const glm::vec3& base, float most, int& held)
+void moveguardPlace(glm::vec3& p, const glm::vec3& base, float most, int& held)
 {
     if (p != glm::vec3{0.f})
     {
@@ -127,7 +127,7 @@ Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
     {
         const int   before = h.places;
         const float size   = p == glm::vec3{0.f} ? 0.f : glm::length(p - base);
-        place(p, base, reach, h.places);
+        moveguardPlace(p, base, reach, h.places);
         told(what, i, before, h.places, size, reach);
     };
     const auto fast = [&](auto& v, float most, const char* what, int i)
@@ -153,7 +153,7 @@ Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
         // from the hand's history, which an honest player's spawn or teleport leaves far behind him for a moment.
         const float age       = ZA_ISFINITE(hand.throwAge) ? za::clamp(hand.throwAge, 0.f, 0.3f) : 0.3f;
         int         uncounted = 0;
-        place(hand.throwPos, base, reach + age * za::max(sv_maxvelocity.value, 0.f), uncounted);
+        moveguardPlace(hand.throwPos, base, reach + age * za::max(sv_maxvelocity.value, 0.f), uncounted);
     }
     fast(m.headVel, speedMost, "headVel", 0);
     spot(m.headPos, "headPos", 0);
@@ -165,7 +165,7 @@ Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
         m.launchOfs[i] = within(m.launchOfs[i], launchMetres * upm, h.places);
         if (m.magBox[i][1] != glm::vec3{0.f}) // (none: all zero)
         {
-            place(m.magBox[i][0], base, reach, h.places);
+            moveguardPlace(m.magBox[i][0], base, reach, h.places);
             for (int k = 1; k < 4; k++)
             {
                 m.magBox[i][k] = within(m.magBox[i][k], boxMetres * upm, h.places);

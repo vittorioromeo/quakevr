@@ -210,7 +210,7 @@ CheckData cd;
     }
 }
 
-[[gnu::noinline]] void measure(const Shell& s, const rig2::Rig& rig, const rig2::Pose& pose, Tally& t)
+[[gnu::noinline]] void agarmorCheckMeasure(const Shell& s, const rig2::Rig& rig, const rig2::Pose& pose, Tally& t)
 {
     rigpose::Rigid F[rig2::maxBones];
     rig2::forward(rig, pose, F);
@@ -484,7 +484,7 @@ QVR_DEBUG_CMD void checkModel(const char* modelName, int randoms, int& passed, i
     cd.restPlateIn.clear();
     cd.restPlateIn.resize(s.verts.size(), za::U8{0});
     cd.baseline = true;
-    measure(s, *rig, rig2::restPose(*rig), rest);
+    agarmorCheckMeasure(s, *rig, rig2::restPose(*rig), rest);
     cd.baseline = false;
     printTally("rest pose (the body's own overlaps; the poses below count only what their motion adds)", rest);
     int outer = 0;
@@ -549,7 +549,7 @@ QVR_DEBUG_CMD void checkModel(const char* modelName, int randoms, int& passed, i
             rig2::Pose p = restPose;
             p.a[bone]    = rig2::clampAngles(*rig, bone, tries[k]);
             Tally pt;
-            measure(s, *rig, p, pt);
+            agarmorCheckMeasure(s, *rig, p, pt);
             if (pt.total() > one.worstCount)
             {
                 one.worstCount = pt.total();
@@ -581,7 +581,7 @@ QVR_DEBUG_CMD void checkModel(const char* modelName, int randoms, int& passed, i
     {
         const rig2::Pose p = rig2::randomPose(*rig, seed);
         Tally            pt;
-        measure(s, *rig, p, pt);
+        agarmorCheckMeasure(s, *rig, p, pt);
         if (pt.total() > random.worstCount)
         {
             random.worstCount = pt.total();

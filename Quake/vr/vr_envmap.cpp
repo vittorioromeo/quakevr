@@ -157,7 +157,7 @@ float Style(int i)
 {
     return i < NSTYLES ? Styles[i] : 1.0;
 }
-void main()
+void envmapMain()
 {
     gl_Position = ViewProj * vec4(in_pos, 1.0);
     out_lmuv = in_uv.zw;
@@ -197,7 +197,7 @@ layout(location = 4) flat in float in_lmofs;
 layout(location = 5) in vec3 in_pos;
 layout(location = 6) in vec2 in_uv;
 layout(location = 0) out vec4 Out;
-void main()
+void envmapMain()
 {
     vec4 tex = vec4(1.0);
     bool textured = Textured > 0 && in_albedo.a > 0.25;

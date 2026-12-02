@@ -1034,7 +1034,11 @@ struct Luma
 
 // What `box` (the gate's box on the eye's screen, in NDC: x,y its lower corner, z,w its upper) of a read-back scene
 // shows. `rgb` is RGBA floats as GL reads them, `depth` the same in its units.
-[[nodiscard]] Luma measure(const za::Vector<float>& rgb, const za::Vector<float>& depth, int width, int height, const glm::vec4& box)
+[[nodiscard]] Luma portalsMeasure(const za::Vector<float>& rgb,
+                                  const za::Vector<float>& depth,
+                                  int                      width,
+                                  int                      height,
+                                  const glm::vec4&         box)
 {
     Luma      r;
     const int x0 = za::max(0, static_cast<int>((box.x + 1.f) * 0.5f * width));
@@ -1125,8 +1129,8 @@ void takeShot(unsigned sceneFbo, int width, int height)
                eyeRect.w,
                eyeRectAll ? " (the whole screen)" : "");
     const glm::vec4 all{-1.f, -1.f, 1.f, 1.f};
-    printLuma("whole", measure(rgb, depth, width, height, all));
-    printLuma(eyeRectAll ? "whole box" : "gate box", measure(rgb, depth, width, height, eyeRect));
+    printLuma("whole", portalsMeasure(rgb, depth, width, height, all));
+    printLuma(eyeRectAll ? "whole box" : "gate box", portalsMeasure(rgb, depth, width, height, eyeRect));
 
     za::Vector<byte> png(n * 3);
     for (za::SizeT i = 0; i < n; i++)
