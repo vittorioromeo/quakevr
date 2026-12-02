@@ -16378,3 +16378,14 @@ Details: RAGFIRE.md 4g. Not this area, unchanged: 258 (launcher depth, leave), 3
 
 ## Tuning constants set by cvar_set: swept, guarded (branch agent/tunesweep, 2026-12-02)
 ragfire4 found test 237 setting a tuning constant with cvar_set (never applied). Sweep of every Quake C++ file, Misc/quakevr scripts and scenarios: only the game-code tests did it (16 sites: vr_agarmor_shot_test 909/1061 vr_shot_push_speed; vr_armedgrunt_lod_test 611/629 vr_agrunt_pose_lod_near; vr_dagger_test, vr_embed_prop_test, vr_embed_test vr_embed_skewer_most; vr_embed_test vr_embed_cuton; vr_flatswap_test vr_flat_melee_2h x2; vr_revolver_test flick_hand_weight/cap x4, vr_revolver_dmg_random x2). Console scripts (a bare "name value" or "tune") reach tunables and were fine. Fix: new bi::tune_set(qstr::name, value) (game_bicore.h, PFC_tune_set, VR_TunableSetByName; nothing in a release). Guards: Cvar_Set of a tuning constant prints "is a TUNING CONSTANT ... NOT SET"; new qvr_checks rule tune_set (Misc/quakevr/tune_set_check.py) fails the build on any cvar_set of one. Checked: vr_agrunt_test 228 16/0 (its pose_lod_near setter), no TUNING line.
+
+## Red suite cases a: shaders link again (branch agent/redsuite-a, 2026-12-02)
+Night baseline 2026-12-02 (1911aa5d8): collectfx, dead_gear, fist_alert, melee_phase, pickup_mag, stats_levelchange,
+swim_sound, weapon_catch red from one regression: unitygrow f0f739372 renamed `main` per file inside 30 GLSL sources (17
+Quake/vr files: `void lightingMain()` etc.), so the shadow depth, envmap, permanent decals bake, tonemap, upscale... programs
+failed to link ("no program defined"); the tests' "no error" checks saw the link warnings, melee_phase's hits went missing.
+Fixed: every shader entry point back to `void main()` (string literals only; engine_unity --check still 156 groups). Every
+string literal of the commit compared old vs new per file: `main` was the only rename inside one.
+slider_step: a stale filter, not the menu: startupfast 6f6ed16c75's start-up trace notes "slow (N ms): vr_menu_slider_step
+...", which the test read as a value; it now reads only the command's own `vr_menu_slider_step: ... shown` lines.
+Tests: the 9 cases 9/0 alone on a clean build.
