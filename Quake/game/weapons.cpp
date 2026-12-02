@@ -9084,7 +9084,7 @@ void ImpulseCommands ()
 		return;
 	}
 	// flatkick: impulse 19, the front kick (vr_melee_bash.cpp VR_FlatKick; sent by vr_flatkick.cpp as the leg reaches out)
-	if (E (G->self)->impulse == 19.0f && qc::VR_FlatPlay (G->self))
+	if (E (G->self)->impulse == 19.0f) // (vrkick: a headset player's too)
 	{
 		qc::VR_FlatReload_ProcCancelAll (qstr::a_quick_melee_a_shove);
 		qc::VR_FlatKick ();
@@ -9093,7 +9093,7 @@ void ImpulseCommands ()
 	}
 	// kickstomp: impulse 114, the kick looking almost straight down: a stomp (vr_melee_bash.cpp VR_FlatStomp; sent by
 	// vr_flatkick.cpp as the foot comes down)
-	if (E (G->self)->impulse == 114.0f && qc::VR_FlatPlay (G->self))
+	if (E (G->self)->impulse == 114.0f) // (vrkick: a headset player's too)
 	{
 		qc::VR_FlatReload_ProcCancelAll (qstr::a_quick_melee_a_shove);
 		qc::VR_FlatStomp ();
