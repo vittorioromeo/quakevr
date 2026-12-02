@@ -995,9 +995,15 @@ void poleGripNote(int hand, const entity_t& pole, bool mirrored, const glm::vec3
 {
     const glm::mat4 m = grasp::shapeToWorld(pole, mirrored);
     glm::mat3       r;
-    if (!frameTurn(glm::mat3{m}, r))
+    glm::mat3       l{m};
+    if (mirrored)
     {
-        poleGrips()[hand] = PoleGripLast{}; // (a pole held mirrored, in the off hand: not kept)
+        l[1] = -l[1]; // (wpnstate: held mirrored, in the off hand: the same point of the model, the turn as near as an
+                      // unmirrored one comes: the weapon stuck in a body is drawn unmirrored)
+    }
+    if (!frameTurn(l, r))
+    {
+        poleGrips()[hand] = PoleGripLast{};
         return;
     }
     poleGrips()[hand] = {vr_gametime,
@@ -3998,8 +4004,11 @@ void embedPinStep(const hands::State& s, int hand)
             // the shaft there, as held.
             glm::vec3 wasPos;
             glm::mat3 wasTurn;
-            if (const int poleSlot = weapons::slotForModel(e.model);
-                !pin.byHandle && poleSlot >= 0 && twohand::poleWeapon(poleSlot) && poleGripWas(hand, e, wasPos, wasTurn))
+            // wpnstate (his VR note vrtesthall_2026-12-02_17-36-33: "this should work systematically for all weapons,
+            // also the melee weapons"): any weapon the hand held a moment ago off its handle (the server's
+            // vr_embed_handle leaves a hand that stabbed it in off its grip, vr_hold_offgrip, off the handle bit), as
+            // the pole's shaft (the hand's own weapon's pose: setupHand's note).
+            if (!pin.byHandle && poleGripWas(hand, e, wasPos, wasTurn))
             {
                 pin.local     = turn * (wasPos - glm::vec3{e.origin[0], e.origin[1], e.origin[2]});
                 pin.localTurn = turn * wasTurn;
@@ -6003,6 +6012,20 @@ void setupHand(const hands::State& s, int hand)
         hide = false;
     }
 
+    // wpnstate (his VR note vrtesthall_2026-12-02_17-36-33: "if I was holding ... the shotgun from its pump, and I use
+    // it to stab the enemy while holding it only from the pump, then I should still be holding onto the pump when the
+    // shotgun has been embedded"; "a sword ... from the blade ... I should still be holding it at the same place"): the
+    // hand's drawn pose on the weapon it holds itself, kept as the pole grip's is (poleGripNote), so that a stab that
+    // sticks puts the hand on the stuck weapon where it held it (embedPinStep), whatever part it held.
+    if (own && !flatplay::active() && !freeHelp && slot >= 0 && slot != fist && entities().weapon[hand].visible &&
+        entities().weapon[hand].ent.model)
+    {
+        if (view::WeaponMount m; view::weaponMount(hand, m))
+        {
+            poleGripNote(hand, entities().weapon[hand].ent, m.mirrored, pos, handRot);
+        }
+    }
+
     // Flatscreen play's spear pose (flatmelee3; his item 14, 2026-11-23): each hand's own drawn turn on the pole, the
     // last word on its pose (the grip's turn, the free hand's look share and pinned pose all came before): the hand on
     // the other's pole by vr_flat_pole_off_pitch / _yaw (as it takes it), the holding hand by vr_flat_pole_hand_pitch /
@@ -6442,6 +6465,19 @@ void holdFloating(hands::State& s, const posing::Session& ps)
 float view::holdPulled(int hand)
 {
     return hand == 0 || hand == 1 ? view_detail::holdPull.past[hand] : 0.f;
+}
+
+bool view::embedPinProbe(int hand, bool& on, bool& byHandle, int& spot)
+{
+    if (hand < 0 || hand > 1)
+    {
+        return false;
+    }
+    const auto& pin = view_detail::vh().embedPins[hand];
+    on              = pin.on;
+    byHandle        = pin.byHandle;
+    spot            = pin.spot;
+    return true;
 }
 
 bool view::heldHandPoint(int hand, glm::vec3& out)

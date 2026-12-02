@@ -975,6 +975,9 @@ void VR_Embed_Free (Ent e, Str xWhy)
 		t1 = E (e)->vr_stick_slide;
 		bi::embedsay (bi::sprintf (qstr::came_out_s_1f_units_in, xWhy, E (e)->vr_stick_depth + t1));
 	}
+	// wpnstate (his VR note vrtesthall_2026-12-02_17-36-33): a hand that held it off its grip when it went in takes it
+	// back where it holds it (weapongrabspot: carried), not by its handle (propbayonet's open item).
+	const bool offGrip = ((int)E (e)->vr_hold_offgrip & (int)qc::VR_Embed_Bit (hand)) != 0;
 	// VR_Embed_DropHands(e, xWhy);
 	qc::VR_Embed_DropHands (e, xWhy);
 	// if(p.classname != "player" || p.health <= 0 || !VR_Hand_Free(p, hand, VR_HANDFREE_LOCKED))
@@ -993,7 +996,7 @@ void VR_Embed_Free (Ent e, Str xWhy)
 		return;
 	}
 	// e.vr_grab_by_handle = TRUE;
-	e.set (&qfields::vr_grab_by_handle, G->TRUE_);
+	e.set (&qfields::vr_grab_by_handle, offGrip ? 0.0f : G->TRUE_);
 	// entity was = self;
 	was = G->self.ofs ();
 	// revgripKeep = TRUE; // (the grip it was held by: upright or reversed, vr_revgrip.qc)
@@ -3839,8 +3842,12 @@ void VR_Embed_Derive (Ent p)
 	}
 	p.set (&qfields::vr_embed_main, Ent (ternary_77505));
 	// p.vr_embed_handle = (p.vr_embed_off.vr_hold_handle & 1) + (p.vr_embed_main.vr_hold_handle & 2);
-	t0 = (float)((int)E (E (p)->vr_embed_off)->vr_hold_handle & (int)1.0f) +
-	     (float)((int)E (E (p)->vr_embed_main)->vr_hold_handle & (int)2.0f);
+	// wpnstate (his VR note vrtesthall_2026-12-02_17-36-33: "if I was holding ... the shotgun from its pump, and I use it
+	// to stab the enemy while holding it only from the pump, then I should still be holding onto the pump"): a hand that
+	// stabbed it in holding it off its grip (vr_hold_offgrip) is drawn where it held it, not on its handle (the view's
+	// embedPinStep keeps the hand's place on the model).
+	t0 = (float)((int)E (E (p)->vr_embed_off)->vr_hold_handle & ~(int)E (E (p)->vr_embed_off)->vr_hold_offgrip & 1) +
+	     (float)((int)E (E (p)->vr_embed_main)->vr_hold_handle & ~(int)E (E (p)->vr_embed_main)->vr_hold_offgrip & 2);
 	p.set (&qfields::vr_embed_handle, t0);
 	// };
 }

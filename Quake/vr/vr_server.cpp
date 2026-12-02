@@ -2608,6 +2608,39 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
 constexpr int weaponFlagNoMag = 16;
 // QC's QVR_WPNFLAG_SSG_OPEN (vr_defs.qc): a super shotgun broken open (vr_reload.qc).
 constexpr int weaponFlagSsgOpen = 32;
+constexpr int widRevolver       = 31; // QC's WID_REVOLVER
+
+// wpnstate (his VR note vrtesthall_2026-12-02_17-38-46: an embedded revolver opened, let go: "the cylinder will
+// automatically and suddenly reset to this closed position"): a heavy revolver prop (lying about, stuck in a body, in
+// flight) whose record has its cylinder swung out, as U_QVR_SSGOPEN's byte: 0x80 | the chambers with a shell in (bit k:
+// the k-th from the one under the hammer, as the hands' revolver draws them turned home), live or spent (its clip, sent
+// with U_QVR_WEAPONUID, counts the live ones: the next to fire). 0: not a revolver, or shut. A super shotgun's byte is
+// 0-2, so the two never meet (vr_view.cpp setupWorldRevolvers).
+[[nodiscard]] int revolverOpenByte(edict_t* ent)
+{
+    const FieldOffsets& f = fields();
+    if (ent->v.weapon != widRevolver || f.wi_rv_open < 0 || f.wi_rv < 0 || f.wi_rv_at < 0)
+    {
+        return 0;
+    }
+    edict_t* const inst = weaponInst(ent, f.weaponinst);
+    if (!inst || fieldFloatOr(inst, f.wi_rv_open, 0.f) == 0.f)
+    {
+        return 0;
+    }
+    const int chambers = static_cast<int>(fieldFloatOr(inst, f.wi_rv, 0.f));
+    const int at       = static_cast<int>(fieldFloatOr(inst, f.wi_rv_at, 0.f));
+    int       mask     = 0;
+    for (int k = 0; k < 6; k++)
+    {
+        const int i = ((at + k) % 6 + 6) % 6;
+        if ((chambers >> (2 * i)) & 3)
+        {
+            mask |= 1 << k;
+        }
+    }
+    return 0x80 | mask;
+}
 
 // A stepping monster in the air (a dog's leap, a fall off a ledge, a shove: not on the ground, not a flyer or a
 // swimmer; SV_Physics_Step's free fall) moves every server frame, not at its thinks: its move is drawn over the frame
@@ -2705,9 +2738,10 @@ extern "C" int VR_EntityUpdateBits(edict_t* ent)
         {
             bits |= U_QVR_NOMAG; // its magazine out (immersive reloading: the client draws none on it)
         }
-        if (static_cast<int>(fieldFloatOr(ent, f.weaponflags, 0.f)) & weaponFlagSsgOpen)
+        if ((static_cast<int>(fieldFloatOr(ent, f.weaponflags, 0.f)) & weaponFlagSsgOpen) || revolverOpenByte(ent) != 0)
         {
-            bits |= U_QVR_SSGOPEN; // a super shotgun broken open (the client draws it open, its chambers loaded)
+            bits |= U_QVR_SSGOPEN; // a super shotgun broken open (the client draws it open, its chambers loaded), or a
+                                   // heavy revolver swung out (revolverOpenByte)
         }
     }
     else if (NUM_FOR_EDICT(ent) > svs.maxclients && lootByte(ent) >= 0)
@@ -2778,7 +2812,8 @@ extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
     {
         edict_t* const inst = weaponInst(ent, f.weaponinst);
         const float    clip = inst ? fieldFloatOr(inst, f.wi_clip, 0.f) : 0.f;
-        MSG_WriteByte(msg, CLAMP(0, static_cast<int>(clip), 2)); // its chambers loaded
+        const int      rv   = revolverOpenByte(ent);
+        MSG_WriteByte(msg, rv != 0 ? rv : CLAMP(0, static_cast<int>(clip), 2)); // a revolver's cylinder, or its chambers loaded
     }
 }
 
