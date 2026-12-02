@@ -2515,10 +2515,17 @@ void climbCheck_f()
     }
     else if (!ZA_STRCMP(what, "jumped"))
     {
-        check(hands == 0 && v.z >= t.handVel.z + 0.6f * vr_rope_jump.value && glm::dot(hv, hh) >= 0.f,
-              va("jumped off at %.0f up, %.0f level (the rope's %.0f up, %.0f level)",
+        // (ropemove) and the view's way at least vr_rope_jump_push (its swing that way topped up to it)
+        const float     yaw  = glm::radians(player->v.v_angle[YAW]);
+        const glm::vec2 fwd2 = glm::vec2{za::cos(yaw), za::sin(yaw)};
+        const float     push = glm::dot(hv, fwd2);
+        check(hands == 0 && v.z >= t.handVel.z + 0.6f * vr_rope_jump.value && glm::dot(hv, hh) >= 0.f &&
+                  push >= 0.85f * vr_rope_jump_push.value,
+              va("jumped off at %.0f up, %.0f level, %.0f the view's way (at least %.0f; the rope's %.0f up, %.0f level)",
                  v.z,
                  glm::length(hv),
+                 push,
+                 0.85f * vr_rope_jump_push.value,
                  t.handVel.z,
                  glm::length(hh)));
     }
@@ -4033,7 +4040,10 @@ void flatTestFrame()
                            vr_rope_swing_cap.value,
                            t.frames / 72.f,
                            player->v.origin[0] - flatTestRow[0].x);
-                Cbuf_AddText("-moveright\n+jump\n");
+                // (ropemove: the jump pushes the view's way: turned to face the next rope, the jump two frames on, the
+                // view's turn sent first)
+                Cbuf_AddText("-moveright\n");
+                t.yaw = 0.f;
                 flatTestNext(t, 9);
             }
             else if (t.frames > 72 * 40)
@@ -4044,13 +4054,17 @@ void flatTestFrame()
         }
         case 9: // in the air: the second caught
         {
-            if (t.frames == 6)
+            if (t.frames == 2)
+            {
+                Cbuf_AddText("+jump\n");
+            }
+            if (t.frames == 8)
             {
                 Cbuf_AddText("-jump\n");
             }
             int       ent = 0;
             glm::vec3 v{0.f};
-            if (climbing && climbrope::riding(client, ent, v))
+            if (t.frames > 4 && climbing && climbrope::riding(client, ent, v)) // (on the first until the jump)
             {
                 const bool ok = ent == t.second;
                 t.tally.check(ok,
@@ -4308,20 +4322,26 @@ void flatTestFrame()
                 const glm::vec2 away{player->v.origin[0] - near.x, player->v.origin[1] - near.y};
                 const float     level = glm::length(glm::vec2{v.x, v.y});
                 const float out = glm::length(away) > 1e-3f ? glm::dot(glm::vec2{v.x, v.y}, glm::normalize(away)) : 0.f;
-                // (ropes13) Off a rope: its jump up only (vr_rope_jump; no push).
+                // (ropes13) Off a rope: its jump up (vr_rope_jump); (ropemove) and pushed the view's way (vr_rope_jump_push).
+                const float yawR  = glm::radians(player->v.v_angle[YAW]);
+                const float ahead = glm::dot(glm::vec2{v.x, v.y}, glm::vec2{za::cos(yawR), za::sin(yawR)});
                 const bool ok = t.pole ? v.z >= 0.85f * vr_pole_jump.value && out >= 0.85f * vr_pole_jump_push.value
-                                       : v.z >= 0.6f * vr_rope_jump.value; // (its swing from the walk in adds or takes some)
-                const char* what = t.pole
-                                       ? va("jumped off the pole: %.0f up (at least %.0f), %.0f level, %.0f of it away from the pole (at least %.0f)",
-                                            v.z,
-                                            0.85f * vr_pole_jump.value,
-                                            level,
-                                            out,
-                                            0.85f * vr_pole_jump_push.value)
-                                       : va("jumped off the rope: %.0f up (at least %.0f), %.0f level",
-                                            v.z,
-                                            0.6f * vr_rope_jump.value,
-                                            level);
+                                       : v.z >= 0.6f * vr_rope_jump.value && // (its swing from the walk in adds or takes some)
+                                             ahead >= 0.85f * vr_rope_jump_push.value; // (a swing back cancelled)
+                const char*
+                    what = t.pole
+                               ? va("jumped off the pole: %.0f up (at least %.0f), %.0f level, %.0f of it away from the pole (at least %.0f)",
+                                    v.z,
+                                    0.85f * vr_pole_jump.value,
+                                    level,
+                                    out,
+                                    0.85f * vr_pole_jump_push.value)
+                               : va("jumped off the rope: %.0f up (at least %.0f), %.0f level, %.0f the view's way (at least %.0f)",
+                                    v.z,
+                                    0.6f * vr_rope_jump.value,
+                                    level,
+                                    ahead,
+                                    0.85f * vr_rope_jump_push.value);
                 t.tally.check(ok, flatTestName, what);
                 if (ok)
                 {
@@ -4374,6 +4394,9 @@ void flatTestFrame()
                 {
                     // (ropes13) Landed: the same rope walked into again is taken (the retake time past, on the ground once).
                     t.ropesBefore = taken;
+                    // (ropemove: the jump pushed him the view's way, past the rope: turned back to it)
+                    const glm::vec2 back{flatTestRope.x - player->v.origin[0], flatTestRope.y - player->v.origin[1]};
+                    t.yaw = glm::degrees(za::atan2(back.y, back.x));
                     Cbuf_AddText("+forward\n");
                     flatTestNext(t, 52);
                     return;
@@ -5703,6 +5726,210 @@ void handsTest_f()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// vr_rope_tip_test (ropemove, his flat note 2026-12-03: "When the player grabs a rope at its very end, they are
+// sometimes unable to climb up"; flat-screen play, -flatscreenmode, in vrropes, single player, climbing stamina off): a
+// rope hung with its free end tipTestEndZ over the floor; each case takes it at that end, either set in the air with
+// the end tipTestCases' `over` units over the eyes (`over` > -1e8), or jumped at from the floor `from` units short of
+// it with forward held; then looking up, forward held tipTestClimbFrames frames: up at least tipTestRise; a jump lets
+// go, back on the floor. Each case's take, climb and landing waited for (a give-up a safety net: FAIL timed out); the
+// verdict `vr_rope_tip_test: N passed, M failed`.
+struct TipCase
+{
+    float over{-1e9f}; // the free end this far over the eyes, set in the air by it (-1e9: jumped at instead)
+    float from{0.f};   // jumped at: the feet this far short of the rope (level), forward and jump held
+};
+constexpr TipCase tipTestCases[] = {
+    {-20.f, 0.f},
+    {-6.f, 0.f},
+    {6.f, 0.f},
+    {14.f, 0.f}, // (the end 22 over the eyes is out of reach: not taken)
+    {-1e9f, 24.f},
+    {-1e9f, 40.f},
+    {-1e9f, 48.f}, // (from 56 the jump passes it with the end under vr_climb_min_height over the feet: not taken)
+};
+constexpr int         tipTestCount       = static_cast<int>(sizeof(tipTestCases) / sizeof(tipTestCases[0]));
+constexpr const char* tipTestName        = "vr_rope_tip_test";
+constexpr float       tipTestEndZ        = 96.f; // units: the rope's free end over the floor (a jump reaches it)
+constexpr glm::vec3   tipTestAt          = {200.f, -400.f, 0.f}; // (vrropes: flatTestRope's open floor)
+constexpr int         tipTestClimbFrames = 72 * 2; // 2 s of climbing (vr_flat_rope_climb_speed 70: 140 units free)
+constexpr float       tipTestRise        = 48.f;   // units up at least in that time
+constexpr int         tipTestGiveUp      = 72 * 4; // frames a step may take
+
+struct TipTest
+{
+    int            stage{0}; // 0 off
+    int            frames{0};
+    int            kase{0};
+    testkit::Tally tally;
+    int            rope{0};
+    float          floorZ{0.f};
+    float          pitch{0.f};
+    float          z0{0.f};
+    int            done{0}; // cases run
+};
+TipTest tipTest; // seat-shared: a test's state
+
+void tipTestNext(TipTest& t, int stage)
+{
+    t.stage  = stage;
+    t.frames = 0;
+}
+
+void tipTestEnd(TipTest& t)
+{
+    Cbuf_AddText("-forward\n-jump\n");
+    t.tally.verdict(tipTestName);
+    t.stage = 0;
+}
+
+[[nodiscard]] const char* tipTestWhat(const TipCase& k)
+{
+    return k.over > -1e8f ? va("set in the air, the end %.0f over the eyes", k.over)
+                          : va("jumped at from %.0f short", k.from);
+}
+
+void tipTestFrame()
+{
+    TipTest& t = tipTest;
+    t.frames++;
+    edict_t* player = firstPlayer();
+    if (!player)
+    {
+        return;
+    }
+    cl.viewangles[PITCH] = t.pitch;
+    cl.viewangles[YAW]   = 0.f;
+    bool climbing        = false;
+    (void)climb::flatRopes(player, climbing);
+    const bool     ground = (static_cast<int>(player->v.flags) & FL_ONGROUND) != 0;
+    const TipCase& k      = tipTestCases[za::min(t.kase, tipTestCount - 1)];
+    const Rope*    r      = ropeOf(t.rope);
+    switch (t.stage)
+    {
+        case 1: // the rope hung: its free end tipTestEndZ over the floor (its length to the ceiling over it)
+        {
+            const trace_t down = worldtrace::serverLine(tipTestAt + glm::vec3{0.f, 0.f, 64.f},
+                                                        tipTestAt - glm::vec3{0.f, 0.f, 256.f},
+                                                        player);
+            t.floorZ           = down.endpos[2];
+            const glm::vec3 at{tipTestAt.x, tipTestAt.y, t.floorZ + tipTestEndZ};
+            const trace_t   up = worldtrace::serverLine(at, at + glm::vec3{0.f, 0.f, 2048.f}, player);
+            edict_t*        e  = box3d::spawnClass("vr_rope", at, glm::vec3{0.f});
+            if (!e || up.fraction >= 1.f)
+            {
+                t.tally.check(false, tipTestName, "the rope made under a ceiling");
+                tipTestEnd(t);
+                return;
+            }
+            placeWith(e, at, up.endpos[2] - 2.f - at.z, 1.5f, 0, 0.f, 1.f, 0.5f, false);
+            t.rope = NUM_FOR_EDICT(e);
+            flatTestPlace(player, glm::vec3{at.x - 120.f, at.y, t.floorZ - player->v.mins[2] + 1.f}, 0.f);
+            tipTestNext(t, 2);
+            return;
+        }
+        case 2: // settled (the rope at rest, him on the floor): the case set up
+            if (t.frames < (t.done == 0 ? 108 : 36) || !r || r->p.empty())
+            {
+                return;
+            }
+            t.pitch = 0.f;
+            if (k.over > -1e8f)
+            {
+                const glm::vec3 end = r->p.back();
+                flatTestPlace(player, glm::vec3{end.x - 12.f, end.y, end.z - k.over - player->v.view_ofs[2]}, 0.f);
+            }
+            else
+            {
+                flatTestPlace(player, glm::vec3{tipTestAt.x - k.from, tipTestAt.y, t.floorZ - player->v.mins[2] + 1.f}, 0.f);
+                Cbuf_AddText("+forward\n+jump\n");
+            }
+            tipTestNext(t, 3);
+            return;
+        case 3: // taken
+            if (climbing)
+            {
+                Cbuf_AddText("-jump\n+forward\n");
+                t.pitch = -60.f; // (looking up: forward climbs, vr_flat_rope_climb_pitch)
+                t.z0    = player->v.origin[2];
+                Con_Printf("%s: case %d (%s): taken, the end at %.1f, the eyes at %.1f\n",
+                           tipTestName,
+                           t.kase,
+                           tipTestWhat(k),
+                           r && !r->p.empty() ? r->p.back().z : 0.f,
+                           player->v.origin[2] + player->v.view_ofs[2]);
+                tipTestNext(t, 4);
+            }
+            else if (t.frames > (k.over > -1e8f ? 36 : 108))
+            {
+                t.tally.check(false, tipTestName, va("case %d (%s): taken", t.kase, tipTestWhat(k)));
+                Cbuf_AddText("-forward\n-jump\n");
+                tipTestNext(t, 5);
+            }
+            return;
+        case 4: // climbing up from its end
+            if (!climbing)
+            {
+                t.tally.check(false, tipTestName, va("case %d (%s): fell off climbing", t.kase, tipTestWhat(k)));
+                Cbuf_AddText("-forward\n");
+                tipTestNext(t, 5);
+            }
+            else if (t.frames >= tipTestClimbFrames)
+            {
+                const float rose = player->v.origin[2] - t.z0;
+                const char* line = va("case %d (%s): climbed up %.1f from its end (at least %.0f)",
+                                      t.kase,
+                                      tipTestWhat(k),
+                                      rose,
+                                      tipTestRise);
+                if (t.tally.check(rose >= tipTestRise, tipTestName, line))
+                {
+                    Con_Printf("%s: PASS %s\n", tipTestName, line);
+                }
+                Cbuf_AddText("-forward\n+jump\n");
+                t.pitch = 0.f;
+                tipTestNext(t, 5);
+            }
+            return;
+        case 5: // let go: back on the floor, then the next case
+            if (t.frames == 6)
+            {
+                Cbuf_AddText("-jump\n");
+            }
+            if (t.frames > 6 && ground && !climbing)
+            {
+                t.done++;
+                if (++t.kase >= tipTestCount)
+                {
+                    tipTestEnd(t);
+                    return;
+                }
+                tipTestNext(t, 2);
+            }
+            else if (t.frames > tipTestGiveUp)
+            {
+                t.tally.check(false, tipTestName, va("case %d: timed out back to the floor", t.kase));
+                tipTestEnd(t);
+            }
+            return;
+        default:
+            return;
+    }
+}
+
+void tipTest_f()
+{
+    if (!sv.active || !progs::bindings().isVrProgs || progs::fields().rope_length < 0)
+    {
+        Con_Printf("%s: FAIL usage: vr_rope_tip_test in flat-screen play (-flatscreenmode), map vrropes\n", tipTestName);
+        testkit::verdict(tipTestName, 0, 1);
+        return;
+    }
+    tipTest       = TipTest{};
+    tipTest.stage = 1;
+    tipTest.kase = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, tipTestCount - 1) : 0; // (`vr_rope_tip_test <first>`)
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // vr_rope_pause_test (ropes5, ROPES.md "Tests"; flat-screen play, -flatscreenmode, in vrropes, single player): the
 // map's ropes pushed swinging; paused (`pause`, F8's), their points (the server's and as the client draws them) stand
 // still over a second; unpaused, they swing on; the menu open (single player's pause), still again. Counted drawn
@@ -6763,6 +6990,7 @@ void serverReset()
     climbTest   = ClimbTest{};
     flatTest    = FlatTest{};
     handsTest   = HandsTest{};
+    tipTest     = TipTest{};
     handSampler = HandSampler{};
     pauseTest   = PauseTest{};
     for (auto& client : handsSeen)
@@ -6887,6 +7115,7 @@ void init()
     Cmd_AddCommand("vr_rope_flat_test", flatTest_f);
     Cmd_AddCommand("vr_rope_hop_test", hopTest_f);
     Cmd_AddCommand("vr_rope_hands_test", handsTest_f);
+    Cmd_AddCommand("vr_rope_tip_test", tipTest_f);
     Cmd_AddCommand("vr_rope_pause_test", pauseTest_f);
     Cmd_AddCommand("vr_rope_sound_test", soundTest_f);
     Cmd_AddCommand("vr_pole_solid_test", solidTest_f);
@@ -7060,6 +7289,10 @@ void serverFrame(bool worldRan)
     if (handsTest.stage)
     {
         handsTestFrame();
+    }
+    if (tipTest.stage)
+    {
+        tipTestFrame();
     }
     if (soundTest.stage && worldRan)
     {

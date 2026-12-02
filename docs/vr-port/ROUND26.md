@@ -16588,6 +16588,35 @@ without the bracers); vrbody.blend rebuilt from the shipped files (blend_build.p
 - Debug > Views: Print Neck Bend (`vr_body_neck_report`): the neck's bend off the chest now (forward, left).
 - Review: `qvr-kit/review/neckgap/` (before/after, flat third person from behind and below).
 
+## Rope jumps, rope ends, ladders out of water (branch agent/ropemove, 2026-12-03)
+
+His flat notes 2026-12-03 items 6, 8, 9.
+
+- **Jumping off a rope or chain** (VR and flat, one path: vr_climb.cpp `fallFlung`): a normal jump's speed up
+  (`vr_rope_jump` 270, was 200) and the view's way, level, at least `vr_rope_jump_push` (a tunable, 220): the rope's
+  swing at the hands is topped up to that along the view (a swing back towards him, the rope's return after a walk into
+  it, cancelled: it cut the push to 100; a swing already faster that way kept, so rope to rope's let-go at the peak
+  does not overshoot the next rope). Poles keep `vr_pole_jump` 270 and `vr_pole_jump_push` 200 away from the pole.
+  Wall-jump gating is unchanged (no wall jump while climbing, nor for `vr_walljump_grace` after).
+- **A rope taken at its very end** (flat `flatRope`): met with its free end over the shoulders (a jump at it, a fall by
+  it), both holds were clamped to the end, the hands at one height; the lower hand's next grip point was then two gaps
+  over it, out of `flatRopeReachUp`'s reach, so forward + looking up climbed 17-31 units and stopped. Now the lower hand
+  takes the end and the upper one a gap over it. `vr_rope_tip_test [first]` (flat, vrropes, stamina off): a rope with
+  its end 96 over the floor, taken set in the air with the end -20..14 over the eyes and jumped at from 24/40/48 short,
+  then 2 s of climbing: at least 48 up each (139). Before the fix 2 passed, 6 failed; after 7/0.
+- **Flat ladders in water** (`flatLadder`, `flatLadderWater`; tunable `vr_flat_ladder_water` 1): taken wading or swimming
+  at the surface (waterlevel 2, the eyes over the water) and through a water jump out (taking it clears `FL_WATERJUMP`,
+  or SV_WaterJump kept setting his level speed); 2 also under water; 0 the old dry-only rule (waterlevel 2 never took
+  one: at a pool's ladder the automatic water jump popped him out past it, the ladder never taken).
+  `vr_flatladder_water_test [first]` (flat, vrtesthall): a toolgun ladder on the pool's east wall; swimming at the
+  surface (two distances) and under water swimming up: taken, then climbed out onto the floor: 6/0 (with
+  `tune vr_flat_ladder_water 0`: 0/3, popped out without it). Scenario `pool_ladder`.
+- Tests also run: `vr_rope_climb_test` rope_jump 6/0, monkey_jump 7/0, pole_jump 6/0 (the jump check now wants the
+  view's way at least 0.85 of the push); `vr_rope_flat_test` 13/0 (rope to rope turns to face the next rope two frames
+  before its jump), ropejump 7/0 (220 the view's way; walking back into it turns to the rope first), polejump 8/0,
+  slideend 2/0; flatladder_test 4/0; tunables_test 13/0.
+- Open: the headset's own ladder catch in water is the hands' (no water gate there); flat ropes and mantles still never
+  start at waterlevel 2 (`flatRope`, `flatMantle`).
 ## hearing: gunfire at e1m1's bridge no longer wakes most of the map (branch agent/hearing, 2026-12-03)
 
 His words (words_1203flat item 4): "Sound propagation to alert enemies seems to work a bit too well -- in E1M1 most of

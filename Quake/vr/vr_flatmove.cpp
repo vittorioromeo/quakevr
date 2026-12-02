@@ -17,6 +17,7 @@
 #include "cvars/vr_cvars_climb.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -3572,6 +3573,183 @@ void rungTest_f()
     Cbuf_InsertText("vr_climb_rung_grip 1\n");
 }
 
+// vr_flatladder_water_test (ropemove, his flat note 2026-12-03: "Grabbing a ladder when jumping out of water or swimming
+// in shallow water seems a bit hard/inconsistent"; maps/vrtesthall.bsp, flat-screen play): a toolgun ladder (120 long,
+// vr_ladder_spawn) on the pool's east wall (x 544, from its floor at -128 up to the hall's at 0; the water's top -8),
+// then each case set in the water short of it, facing it: `surface` swimming at the surface (waterlevel 2), forward
+// held; `under` under water (waterlevel 3), forward and jump (swim up) held. Each: the ladder taken (vr_flat_ladder_water
+// 1: at the surface; the under-water case as he comes up to it), then forward held climbs it and over its top onto the
+// hall's floor. Each step waited for (its give-up a safety net: FAIL timed out); the verdict
+// `vr_flatladder_water_test: N passed, M failed`.
+struct WaterLadderCase
+{
+    const char* name;
+    float       x, z; // where he is set (y -256, facing east)
+    bool        swimUp;
+};
+constexpr WaterLadderCase waterLadderCases[] = {
+    {"swimming at the surface", 492.f, -18.f, false},
+    {"under water, swimming up", 500.f, -80.f, true},
+    {"swimming at the surface, from further off", 440.f, -18.f, false},
+};
+constexpr int         waterLadderCount      = static_cast<int>(sizeof(waterLadderCases) / sizeof(waterLadderCases[0]));
+constexpr const char* waterLadderName       = "vr_flatladder_water_test";
+constexpr int         waterLadderTakeFrames = 72 * 3; // frames to take it at most
+constexpr int         waterLadderOutFrames  = 72 * 8; // and to climb out onto the floor
+
+struct WaterLadderTest
+{
+    int            stage{0}; // 0 off
+    int            frames{0};
+    int            kase{0};
+    int            laddersBefore{0};
+    float          lengthWas{0.f};
+    testkit::Tally tally;
+};
+WaterLadderTest waterLadderTest; // seat-shared: a test's state
+
+void waterLadderSet(edict_t* pl, float x, float z)
+{
+    const float at[3] = {x, -256.f, z};
+    for (int k = 0; k < 3; k++)
+    {
+        pl->v.origin[k] = pl->v.oldorigin[k] = at[k];
+        pl->v.velocity[k]                    = 0.f;
+    }
+    pl->v.angles[1] = 0.f;
+    pl->v.flags     = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_WATERJUMP);
+    SV_LinkEdict(pl, false);
+}
+
+void waterLadderEnd(WaterLadderTest& t)
+{
+    Cbuf_InsertText(va("-forward\n-jump\nvr_ladder_spawn_length %g\n", t.lengthWas));
+    t.tally.verdict(waterLadderName);
+    t.stage = 0;
+}
+
+void waterLadderTestFrame()
+{
+    WaterLadderTest& t = waterLadderTest;
+    if (t.stage == 0)
+    {
+        return;
+    }
+    progs::ServerVm vm;
+    edict_t*        pl = progs::localPlayer();
+    if (!pl)
+    {
+        return;
+    }
+    t.frames++;
+    cl.viewangles[PITCH]            = 0.f;
+    cl.viewangles[YAW]              = 0.f;
+    bool                   climbing = false;
+    const int              ladders  = climb::flatLadders(pl, climbing);
+    const bool             ground   = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
+    const float            feet     = pl->v.origin[2] + pl->v.mins[2];
+    const WaterLadderCase& k        = waterLadderCases[za::min(t.kase, waterLadderCount - 1)];
+    const auto             next     = [&](int stage)
+    {
+        t.stage  = stage;
+        t.frames = 0;
+    };
+    switch (t.stage)
+    {
+        case 1: // on the pool's floor facing its east wall: the ladder made there
+            waterLadderSet(pl, 460.f, -128.f - pl->v.mins[2] + 1.f);
+            Cbuf_InsertText("vr_ladder_spawn_length 120\nvr_ladder_spawn wood\n");
+            next(2);
+            return;
+        case 2: // its brushes settled: the case set
+            if (t.frames < (t.kase == 0 ? 72 : 24))
+            {
+                return;
+            }
+            waterLadderSet(pl, k.x, k.z);
+            t.laddersBefore = ladders;
+            Cbuf_InsertText(k.swimUp ? "+forward\n+jump\n" : "+forward\n");
+            next(3);
+            return;
+        case 3: // taken
+            if (climbing && ladders > t.laddersBefore)
+            {
+                const char* line = va("%s: taken (waterlevel %.0f, feet at %.1f)", k.name, pl->v.waterlevel, feet);
+                if (t.tally.check(true, waterLadderName, line))
+                {
+                    Con_Printf("%s: PASS %s\n", waterLadderName, line);
+                }
+                Cbuf_InsertText("-jump\n");
+                next(4);
+            }
+            else if (t.frames > waterLadderTakeFrames)
+            {
+                t.tally.check(false,
+                              waterLadderName,
+                              va("%s: timed out taking it (waterlevel %.0f, at %.1f %.1f)",
+                                 k.name,
+                                 pl->v.waterlevel,
+                                 pl->v.origin[0],
+                                 feet));
+                Cbuf_InsertText("-forward\n-jump\n");
+                next(5);
+            }
+            return;
+        case 4: // forward: up it and over its top onto the hall's floor
+            if (!climbing && ground && feet > -2.f)
+            {
+                const char* line = va("%s: climbed out onto the floor (feet at %.1f, %.0f past the wall)",
+                                      k.name,
+                                      feet,
+                                      pl->v.origin[0] - 544.f);
+                if (t.tally.check(true, waterLadderName, line))
+                {
+                    Con_Printf("%s: PASS %s\n", waterLadderName, line);
+                }
+                Cbuf_InsertText("-forward\n");
+                next(5);
+            }
+            else if (t.frames > waterLadderOutFrames)
+            {
+                t.tally.check(false,
+                              waterLadderName,
+                              va("%s: timed out climbing out (on it %d, feet at %.1f)", k.name, climbing ? 1 : 0, feet));
+                Cbuf_InsertText("-forward\n");
+                next(5);
+            }
+            return;
+        case 5: // the next case
+            if (t.frames < 12)
+            {
+                return;
+            }
+            if (++t.kase >= waterLadderCount)
+            {
+                waterLadderEnd(t);
+                return;
+            }
+            next(2);
+            return;
+        default:
+            return;
+    }
+}
+
+void waterLadderTest_f()
+{
+    if (!flatplay::active() || !sv.active || q_strcasecmp(sv.name, "vrtesthall"))
+    {
+        Con_Printf("%s: FAIL usage: flat-screen play (-flatscreenmode) in a game you host, map vrtesthall\n",
+                   waterLadderName);
+        testkit::verdict(waterLadderName, 0, 1);
+        return;
+    }
+    waterLadderTest           = WaterLadderTest{};
+    waterLadderTest.lengthWas = vr_ladder_spawn_length.value;
+    waterLadderTest.kase  = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, waterLadderCount - 1) : 0; // (<first>)
+    waterLadderTest.stage = 1;
+}
+
 void slideSelftest_f()
 {
     testkit::Tally tally;
@@ -3822,6 +4000,7 @@ void init()
     Cmd_AddCommand("vr_flatmantle_test", mantleTest_f);
     Cmd_AddCommand("vr_flatladder_test", ladderTest_f);
     Cmd_AddCommand("vr_rung_grip_test", rungTest_f);
+    Cmd_AddCommand("vr_flatladder_water_test", waterLadderTest_f);
     Cmd_AddCommand("vr_flatmove_status", flatmoveStatus_f);
 }
 
@@ -3846,6 +4025,7 @@ void frame(bool on)
         mantleTestFrame();
         ladderTestFrame();
         rungTestFrame();
+        waterLadderTestFrame();
         slide::poseTestFrame();
     }
 }
