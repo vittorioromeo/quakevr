@@ -599,6 +599,9 @@ struct ToolgunState
     int joint{-1};
     // (toolsync) The physgun's last move sent (DragMove only when it moved).
     glm::vec3 sentTo{0.f}, sentAngles{0.f}, sentPoint{0.f};
+    // (toolsync2) vr_toolgun_test_aim: the seat's beam turned to this point (the sync tests'; a hand's aim otherwise).
+    bool      testAim{false};
+    glm::vec3 testAimAt{0.f};
 };
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Toolgun)
 [[nodiscard]] ToolgunState& tg()
@@ -1242,6 +1245,10 @@ void updateAim(const hands::State& s)
     a.from  = s.muzzleValid[tg().hand] ? s.muzzle[tg().hand] : s.pos[tg().hand];
     a.dir   = fwd;
     twoPointTestAim(a); // (vr_toolgun_tworope_test's aim)
+    if (tg().testAim && glm::length(tg().testAimAt - a.from) > 1.f)
+    {
+        a.dir = glm::normalize(tg().testAimAt - a.from); // (vr_toolgun_test_aim: the sync tests')
+    }
     const float range = za::max(vr_toolgun_range.value, 64.f);
     vec3_t      start, end;
     for (int k = 0; k < 3; k++)
@@ -1726,7 +1733,8 @@ void frame(const hands::State& s)
             }
             if (tg().drag.num && freeze)
             {
-                if (tg().drag.prop)
+                // (toolsync2: a remote client's copy has no prop flag: it asks, the server freezes a prop, lets go else)
+                if (tg().drag.prop || !toolact::hosting())
                 {
                     dragEnd(true);
                 }
@@ -2091,6 +2099,26 @@ const char* jointName(int joint)
 int currentToolIndex()
 {
     return static_cast<int>(currentTool());
+}
+
+void testAim(bool on, const glm::vec3& at)
+{
+    tg().testAim   = on;
+    tg().testAimAt = at;
+}
+
+void testTrigger(bool down)
+{
+    const int gun = heldHand();
+    if (gun >= 0)
+    {
+        (void)toolgun::button(gun, posing::Button::Trigger, down);
+    }
+}
+
+int physgunHeld()
+{
+    return tg().drag.num;
 }
 
 int jointChoice()
@@ -2829,6 +2857,24 @@ void pick_f()
     Con_Printf("toolgun: %s\n", tg().picking ? "the next shot picks what to spawn" : "picking off");
 }
 
+// vr_toolgun_test_aim <x y z | off>: the current seat's beam turned to a point (toolsync2: the sync tests aim each seat's
+// toolgun as a hand would, its actions built and sent the seat's own way). Debug > Tests' sync scenes use it too.
+void testAim_f()
+{
+    if (Cmd_Argc() == 4)
+    {
+        toolgun::testAim(true, glm::vec3{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))});
+        return;
+    }
+    toolgun::testAim(false, glm::vec3{0.f});
+}
+
+// vr_toolgun_test_trigger <1|0>: the current seat's toolgun trigger pressed or let go (as its hand's button).
+void testTrigger_f()
+{
+    toolgun::testTrigger(Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0);
+}
+
 void reset_f()
 {
     tg().offset = tg().turn = glm::vec3{0.f};
@@ -3564,6 +3610,8 @@ void qvr::toolgun::registerCommands()
     Cmd_AddCommand("vr_toolgun_armed_icons_test", armedIconsTest_f);
     Cmd_AddCommand("vr_toolgun_pick", pick_f);
     Cmd_AddCommand("vr_toolgun_reset", reset_f);
+    Cmd_AddCommand("vr_toolgun_test_aim", testAim_f);
+    Cmd_AddCommand("vr_toolgun_test_trigger", testTrigger_f);
     Cmd_AddCommand("vr_toolgun_armed_reset", armedReset_f);
     Cmd_AddCommand("vr_toolgun_armed_clear", armedClear_f);
     Cmd_AddCommand("vr_toolgun_armed_armor_test", armedArmourTest_f);

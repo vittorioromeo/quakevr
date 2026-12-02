@@ -1,0 +1,11 @@
+# toolsync_mp: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". toolsync2 (TOOLGUN.md, "Sync:
+# tool actions"): a joined player's toolgun. A local scene cannot take a second client (no `listen`): this is the host's
+# half, the toolgun in hand; the remote half is mp_test.py toolsync (a remote client spawns, moves, freezes and removes
+# a crate; the host and another client see each step) or a real listen game (Multiplayer > Host).
+title Toolgun in multiplayer: a joined player's spawns, physgun moves and removals seen by everyone
+mp coop
+map e1m1
+god
+notarget
+cmd impulse 169
+hint Host a listen game and have a friend join with the toolgun (impulse 169): his crate spawned, moved with the physgun (frozen with the other trigger) and removed shows for you as for him.
