@@ -90,6 +90,7 @@
 #include "vr_flycam.hpp"       // (the flatscreen fly camera has his move keys too: VR_AdjustMove below)
 #include "vr_geom.hpp"
 #include "vr_slide.hpp"
+#include "vr_flatkick.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_mem.hpp"
 
@@ -2689,6 +2690,12 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
         logButton(h, b, now, b.key[h], "bullet time");
         return;
     }
+    // vrkick: the right stick's press chosen for the kick (vr_kick_button 2) does only that; its key is never sent.
+    if (b.button == &HandInput::stickClick && flatkick::vrStickPress(h, now))
+    {
+        logButton(h, b, now, b.key[h], "the kick");
+        return;
+    }
     // A grip in a holster zone switched to dragging takes hold of it (vr_holster_zone_<kind>_drag): never the
     // game's (no gun drawn or put away there).
     if (b.button == &HandInput::grip && zones::dragGrip(h, now))
@@ -2961,7 +2968,12 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
         const edict_t* p      = progs::localPlayer();
         const bool     onFoot = !p || (static_cast<int>(p->v.movetype) == MOVETYPE_WALK && p->v.waterlevel < 2.f);
         const bool slides = slide::stickGesture(turning, !aims && vr_slide.value != 0.f && onFoot && !flatplay::active());
-        stickKey(stickKeys[0], aims ? 0.f : turning.y, false);
+        // (vrkick, vr_kick_button 1: the turning stick flicked straight up on foot kicks, and is then no +moveup: on
+        // foot out of the water it does nothing -- swimming or flying it is +moveup as ever.)
+        const bool kicks = flatkick::vrStickUp(turning.x,
+                                               turning.y,
+                                               !aims && onFoot && !flatplay::active() && key_dest == key_game);
+        stickKey(stickKeys[0], aims || kicks ? 0.f : turning.y, false);
         stickKey(stickKeys[1], aims || slides ? 0.f : -turning.y, false);
         stickKey(stickKeys[2], 0.f, false);
         stickKey(stickKeys[3], 0.f, false);

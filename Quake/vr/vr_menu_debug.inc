@@ -1324,6 +1324,11 @@ za::Vector<Item> pageDebugReports()
                   "(off its hip) the same through both, and the jumping kick's stamina, push and damage its Jumping multipliers "
                   "(1.2) times the ground one's. \"shots\": the jumping kick from your side and in your eyes. Ends "
                   "\"flat_kick_jump_test: N passed, M failed\"."),
+        command("VR Kick Test", "map vrtesthall; god; notarget; vr_kick_test")
+            .help("vr_kick_test (headset): vr_kick_button ships as the turning stick flicked up and vr_kick exists; then "
+                  "from that flick a front kick with the head level and looking up, a stomp looking down and a jumping kick "
+                  "in a jump: each its kind, the body's leg kicking, the game's blow sent once. Ends \"vr_kick_test: N "
+                  "passed, M failed\"."),
         command("Wall Jump Test", "map vrtesthall; god; notarget; vr_walljump_test")
             .help("vr_walljump_test: runs at a wall at 45 and 80 degrees in the air and jumps near it: the way out the bank "
                   "shot's, a little lift, stamina paid, the grunt and the foot's knock sent; then a jump just after leaving "

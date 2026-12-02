@@ -2314,6 +2314,7 @@ QVR_CVAR(vr_seated_reach, "1", CVAR_ARCHIVE)         // seated, a hand reaching 
 QVR_CVAR(vr_seated_reach_start, "0.55", CVAR_ARCHIVE) // ... real metres over your floor the hand starts going down faster (under the seat's edge: the thighs and the hip holsters stay as they are)
 QVR_CVAR(vr_seated_reach_floor, "0.1", CVAR_ARCHIVE)  // ... real metres over your floor the hand is as low in the game as it is in the room (the floor in reach)
 QVR_CVAR(vr_seated_crouch_depth, "0.5", CVAR_ARCHIVE) // seated, metres vr_crouch_toggle lowers you (eased in and out)
+QVR_CVAR(vr_kick_button, "1", CVAR_ARCHIVE)  // vrkick: the VR kick's input (flat play's kick rules: front, jumping, a stomp looking down; vr_kick binds it anywhere): 0 off, 1 the turning stick flicked straight up (on foot, out of the water: its +moveup does nothing there), 2 the right stick's press (instead of its bound key, +reloadmain by default)
 QVR_CVAR(vr_seated_crouch_button, "0", CVAR_ARCHIVE)  // seated, a stick press that runs vr_crouch_toggle (the press then does only that and, if bullet time is not on the same stick, never its bound key); 0 off, 1 the left stick, 2 the right stick
 // The seated layout: each pair of holsters and the ammo pouch moved by these seated (units forward, outwards (the pouch:
 // to the right), up, in the body's facing; degrees as their Hotspots turn), on top of the standing (and crouched)

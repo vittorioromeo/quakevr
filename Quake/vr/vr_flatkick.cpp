@@ -40,6 +40,7 @@
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
 #include "vr_geom.hpp"
+#include "vr_main.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"
@@ -202,6 +203,7 @@ struct Kick
     // kept off the drawn origin (the leg's way holds to the body as it rises and falls, not to the world's height at the press).
     bool  jump{false};
     float aimRel{0.f};
+    bool  vr{false};    // vrkick: pressed with a headset on (vr_kick_button, vr_kick): the view's angles the head's
     bool  stomp{false}; // kickstomp: looking down past vr_flat_kick_stomp_pitch at the press: the foot down, not out
                         // (aimRel then the stomp's height off his origin: his floor, or the body stomped)
     // Each leg's pose on the ground (off the hip, on the view's level frame: forward, left, up; the knee's way
@@ -250,11 +252,25 @@ Kick seenKick; // seat-shared: filled afresh from each other body's action as it
     return k;
 }
 
+// vrkick: his own view's angles (pitch down +, yaw): the headset's head in VR (cl.viewangles is the main hand's aim
+// there, vr_hands.cpp; the server's .v_viewangle is the head's too), the camera's on the desktop screen.
+[[nodiscard]] glm::vec3 ownView()
+{
+    if (vrActive())
+    {
+        if (const hands::State& hs = hands::current(); hs.valid)
+        {
+            return hs.headAngles;
+        }
+    }
+    return {cl.viewangles[PITCH], cl.viewangles[YAW], cl.viewangles[ROLL]};
+}
+
 // What the kick reads of the body posed: its view's yaw, on the ground or not (another player's from his avatar).
 [[nodiscard]] float viewYaw()
 {
     const bodyaction::Actor* o = bodyaction::posingOther();
-    return o ? o->viewYaw : cl.viewangles[YAW];
+    return o ? o->viewYaw : ownView().y;
 }
 [[nodiscard]] bool onGround()
 {
@@ -379,8 +395,8 @@ void aimAtPress(Kick& k)
     if (const edict_t* p = progs::localPlayer(); p && k.stomp)
     {
         // (kickstomp: the foot comes down on the body stomped, else on his floor.)
-        const Stomp s = stompAim(p, viewYaw(), cl.viewangles[PITCH]);
-        k.foot.ahead0 = stompAhead(p, cl.viewangles[PITCH]); // (stomp3: the crosshair's share in)
+        const Stomp s = stompAim(p, viewYaw(), ownView().x);
+        k.foot.ahead0 = stompAhead(p, ownView().x); // (stomp3: the crosshair's share in)
         k.foot.body   = s.found;
         k.aimFound    = s.found;
         k.aimZ        = s.at.z;
@@ -396,7 +412,7 @@ void aimAtPress(Kick& k)
     }
     else if (p)
     {
-        const Aim a = torsoAim(p, viewYaw(), cl.viewangles[PITCH]);
+        const Aim a = torsoAim(p, viewYaw(), ownView().x);
         k.aimFound  = true;
         k.aimZ      = a.z;
         k.aimRel = a.z -
@@ -2021,16 +2037,19 @@ void init()
     stompGunTestInit();                                      // vr_flat_kick_stomp_gun_test (Debug > Tests; stomphold)
     spotTestInit();                                          // vr_flat_kick_spot_test (Debug > Tests; kickspot)
     restaggerTestInit();                                     // vr_flat_restagger_test (Debug > Tests; stagger2)
+    vrInit();                                                // vr_kick, vr_kick_test (vr_vrkick.cpp; vrkick)
 }
 
 void press(const char* from)
 {
     Kick& k = st();
-    if (vr_flat_kick.value == 0.f || !flatplay::active())
+    const bool vr = vrActive(); // (vrkick: the headset's kick, vr_kick_button or vr_kick: the same kick, its body and blow)
+    if (vr_flat_kick.value == 0.f || !(flatplay::active() || vr))
     {
         return;
     }
-    if (flatlegsweep::wanted()) // (sweepkick: crouched, the kick key sweeps instead; the front kick refused: vr_flatlegsweep.cpp)
+    if (!vr &&
+        flatlegsweep::wanted()) // (sweepkick: crouched, the kick key sweeps instead; the front kick refused: vr_flatlegsweep.cpp)
     {
         k.blocked++;
         flatlegsweep::press(from);
@@ -2070,8 +2089,9 @@ void press(const char* from)
     k.extended   = false;
     k.posedSeen  = false;
     k.foot       = StompFoot{};
-    k.jump       = !onGround(); // (jumpkick: pressed in the air; the whole kick a jumping one)
-    k.stomp      = !k.jump && stompWanted(cl.viewangles[PITCH]); // (kickstomp: looking almost straight down)
+    k.jump       = !onGround();                         // (jumpkick: pressed in the air; the whole kick a jumping one)
+    k.stomp      = !k.jump && stompWanted(ownView().x); // (kickstomp: looking almost straight down; vrkick: the head)
+    k.vr         = vr;
     aimAtPress(k);
     k.foot.ground = k.groundN;
     spotPrint(from); // (kickspot: vr_flat_kick_debug)
@@ -2100,6 +2120,7 @@ void frame(bool on)
     stompGunTestFrame();
     spotTestFrame();
     restaggerTestFrame();
+    vrTestFrame();
     Kick& k = st();
     if (!on)
     {
