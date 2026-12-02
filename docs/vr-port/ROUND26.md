@@ -16053,3 +16053,28 @@ autosaves, sound on; scratch/sf3_measure.sh). Here the whole start is 3.5-3.9 s:
 - Tools (scratch, not committed): sf3_measure.sh / sf3_multi.sh / sf3_table.py (his config as the game's), the
   instrumentation patch sf3_instrumentation.patch (SF3PROF=1: per-model SFPROF lines, every VR_TimeAdd as SFT, per-sound
   SFSND, the swap's and glFinish's time; SF3SLEEP=n sleeps before the first present).
+## walljump3: no wall jump mantling or out of water; a real push off; the foot on the wall; a solid kick (branch agent/walljump3, 2026-12-02)
+- His flat note 1 (words_1202flat.md): wall jumps fired as he mantled or climbed out of water; an upright jump into a
+  wall could be a plain double jump; the drawn leg went into the wall; a "bouncing ball or trampoline" sound.
+- Why it fired: (1) sv_user.c ran VR_ClassicWallJump only on the walk branch, so swimming and the water jump out never
+  followed the jump key: the swim's held jump came back as a "new press" the frame he rose to waterlevel 1 by the pool's
+  edge, and the edge (a wall within reach) took it. (2) Flat ladders, ropes and holds on brush models/props are not
+  hangPath (moving holds), so a press there (a rope's jump off, a ladder's push off) ran the step. (3) A ledge's face
+  (a mantle block, the pool's edge) is a wall to the step: a press re-tried at a ledge kicked off it.
+- Fixes: walljump::hold (vr_walljump.hpp): in water or a water jump out (any waterlevel in the air), any climb phase
+  (climb::climbing: hanging, slipping, mantling, still or moving holds; pmove's hang and mantle moves too), not walking:
+  the key followed, the count given back, and no wall jump for vr_walljump_grace (0.5 s; the cooldown held up, so no new
+  state). sv_user.c calls the step on the swim and water-jump branches too. A wall counts only where a line
+  vr_walljump_ledge (16) over his box's top meets it (lower: a ledge, the mantle's reach is eyes + 24).
+- Push off: bankShot adds at least vr_walljump_out_speed (150 u/s) straight off the wall (the along part cut to stay
+  within the top speed). Measured: that push alone did not survive: Quake's air control with forward held into the wall
+  cancelled 150 u/s in 4 frames. walljump::keepOff drops the wish's part back into the wall within
+  vr_walljump_cooldown of a wall jump (SV_AirMove's VR_WallJumpWish and pmove's airMove alike).
+- Foot: walljump::leg traces from the hip out past the foot (worldtrace::world, the client's): the foot plants
+  vr_walljump_leg_gap (1.5) off the face. The sound: wallKick played Material::Soft heavy (soft_h*, Kenney's
+  impactSoft_heavy) on stone, plus a hand's grab. Now a boot's heavy step (vr/step_boot*) and the material's heavy knock
+  (wood_h, metal_h, stone: vr/step_thud*); stomp's floor case shares it.
+- Test: vr_walljump_test cases 8-10 + the sound table: upright (>= out speed off the wall; the foot 1.6 off the wall,
+  never behind), mantling (vrtesthall's 72 block, re-press in the air; flat mantles onto it), out of the water (pool,
+  jump mashed; flat gets out). Flat 64/0, headset 62/0. With ledge/grace off the water case wall-jumps (the test bites).
+  New tunables (Tunables > Movement > Wall Jumps): vr_walljump_out_speed, _ledge, _grace, _leg_gap.
