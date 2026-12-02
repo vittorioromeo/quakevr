@@ -17302,3 +17302,157 @@ available on the VR pose studio". The inventory, the pages and the check: docs/v
   Remove Key, Default Time), its onion skin and IK ghosts, the Subject menu (the subject's weapons, bayonet, armour,
   Respawn: in VR walk to another humanoid, Debug > Pose Line-up), the Dazzle Shield's Live and Subject Aims, the rigqol
   windows Problems, Compare, Ghost and Undo History.
+## wpnstate: a weapon's state is its record's in every mode; stuck guns load, keep their cylinder out, the hand stays where it held (branch agent/wpnstate, 2026-12-02)
+
+His VR notes (vrtesthall_2026-12-02_17-36-33): "if I was holding, for example, the shotgun from its pump, and I use it to
+stab the enemy while holding it only from the pump, then I should still be holding onto the pump"; (17-38-07) "If I try
+to put shells into the embedded revolver's open cylinder, even if there are empty spots, it just doesn't work";
+(17-38-46) "if I release my grip from the revolver, the cylinder will automatically and suddenly reset to this closed
+position ... the state of the weapon should be defined in a single place".
+
+- The model: docs/vr-port/WEAPON_STATE.md (the record `.weaponinst`/`wi_*` is the weapon's state in every mode; the
+  entity's flags and frame move with it; a stuck gun's interactions run through VR_PropFire's bracket).
+- Cylinder snapped shut: VR_Revolver_HandFrame closed the record its hand had last when the hand's weapon changed (let
+  go of a stuck revolver: closed). Removed: the record keeps its cylinder. A revolver not in a hand with its cylinder out
+  is sent as U_QVR_SSGOPEN's byte (0x80 | the chambers with a shell, from the hammer; vr_server.cpp revolverOpenByte;
+  vr_fields.inc wi_rv, wi_rv_open, wi_rv_at) and drawn swung out in its parts (vr_view.cpp setupWorldRevolvers, 2 at once).
+- Loading a stuck gun: VR_Reload_HeldFrame and VR_Reload_PouchKind (vr_reload.cpp) run with the other hand's stuck gun
+  bracketed (VR_PropFire_Begin/End), as the revolver's own frame does; the view gives that hand the stuck gun's loading
+  port (vr_view.cpp embeddedLoadPorts: the revolver's swung with its crane, an open super shotgun's).
+- The hold point: VR_Embed_Derive's vr_embed_handle leaves a hand marked off its grip (vr_hold_offgrip) off the handle
+  bit; the view notes each hand's drawn pose on its own weapon (setupHand, the pole grip's note generalised, mirrored off
+  hand included) and embedPinStep keeps the hand there on the stuck weapon (any weapon, not only poles). VR_Embed_Free:
+  a hand off its grip takes it back carried where it holds it (vr_grab_by_handle only for the grip).
+- Check `weapon_state` (Tools/qvr_checks; Misc/quakevr/weapon_state_check.py, baseline weapon_state_writers.txt): no record
+  written through another entity's remembered record (the old bug's shape), no new writer of records' state unreviewed.
+- Test vr_systems_test 41 (vr_wpnstate_test.cpp; Debug > Systems Tests > Weapon State Everywhere; vrtesthall): 39/2.
+  Passing: shotgun, revolver and sword by the grip, shotgun off its grip: stuck weapon = the hand's record; the view's hold
+  by its handle / kept where held (pin on, not by handle, spot -1); the stuck revolver: eject opens, second press empties,
+  a shell at its port goes in, let go it stays open and is drawn swung out (95 degrees, its shell). Probes:
+  weapondrawnpose(e, 0, 62) (a world revolver's drawn swing and shells), (p, hand, 63) (the view's pin).
+  Failing (harness/feature, not the fix): the nailgun's take at 0.92 after the other cases (the hand ~240 units off;
+  propbayonet takes it fine first); the sword held by its blade (0.85) is a pommel blow, not a stab (VR_Melee_FreeLine
+  strikes with the far end of a free-held melee weapon).
+- Open: holstered revolvers drawn shut whatever their record; a sword held by the blade should stab with its tip; the
+  magazine guns' eject while stuck.
+## Arm-swing sprint: any alternating swing counts (branch agent/armsprint2, 2026-12-03)
+
+His note (vrtesthall_2026-12-02_17-31-29): "As long as I'm swinging them in an alternate fashion, then he should register
+it as a valid pump. At the moment, I'm not able to register anything, so it's way too strict." (Follows "armrun" above.)
+
+- **Why nothing registered**: the detector paused on the grip (`client::grabbing`), and in a headset a held weapon is a
+  held grip, so it was paused whenever he held a gun. The pause is now "holding a prop" (`held::heldEntity`); climbing,
+  reloading, firing, a held foe and two-handed aiming still pause it.
+- **New detector** (Quake/vr/vr_armrun.cpp): the hands' velocities against the head in the body's frame. In the
+  forward-up plane their motion splits into the opposite part (half the difference) and the common part (half the sum).
+  The swing's line is the opposite part's leading axis: forward-back at the sides, slanted or up-down by the chest,
+  wherever the hands are (one power iteration a frame on its 0.6 s covariance). A pump is a half swing of both hands
+  along that line, judged on its top speed, travel, time, its own alternation (the opposite part's share of both over
+  the pump: 1 in turn, 0.5 one hand alone, about 0 together) and its share along the line. Pumps chain while each comes
+  within max(grace, the slowest pump's time): the old 0.5 s grace was shorter than a 0.8 Hz half swing, so slow
+  swings could never chain.
+- **New defaults** (Debug > Tunables, Locomotion > Arm-Swing Sprint): Least Pump Speed `vr_armrun_minspeed` 0.6 -> 0.3
+  m/s, Least Pump Travel `vr_armrun_minamp` 0.1 -> 0.05 m, Slowest `vr_armrun_minhz` 0.8 -> 0.6 Hz, Fastest
+  `vr_armrun_maxhz` 4 -> 5 Hz, Alternation `vr_armrun_alt` 0.6 (now the opposite share; was a correlation of 0.4),
+  "Swing Line Share" (was Forward-Back Share) `vr_armrun_axis` 0.6 -> 0.5, Pumps to Start `vr_armrun_swings` 3 -> 2
+  (now pumps of both hands). Grace 0.5 s, ramps 0.6/0.8 s unchanged. The live readout (Debug > Reports) shows the
+  alternation, the line's tilt and each rejected pump's reason.
+- **Mock**: `vr_mock_armpump_tilt` (degrees up from forward-back) and `vr_mock_armpump_one` (the main hand alone).
+- **Test** `vr_armrun_test` (run.sh <tree> -Script "map vrtesthall; vr_armrun_test" -QuitOn "armrun test: [0-9]+
+  passed"; `developer 1` logs each judged pump): 17 cases. Reach the sprint (s): in front 1.18, at the sides (15 deg
+  arcs) 1.40, by the chest (65 deg, mostly up-down) 1.21, by the legs 1.78, slow small (1.4 s, 9 cm) 1.90, fast (0.4 s)
+  1.04, both grips held 1.33. Never lift it: one hand pumping alone (alternation 0.50), a chop, two hands on one weapon,
+  both bobbing together, both swinging together at the sides, slow sweeps, pumping while reloading; still hands give
+  the base, vr_armrun 0 the walk. 18 passed, 0 failed.
+- menu_paths.txt regenerated (the renamed row, and rows other branches had added without regenerating).
+- Not judged: real swings in a headset. One hand alone sits at exactly 0.5 against the 0.6 threshold: if a
+  one-handed gesture ever sprints, raise Alternation.
+## vrmenu3: four VR menu items: the level-end screen x2, the Console page centred, the laser from the straight fingertip, a VR bindings reminder (branch agent/vrmenu3, 2026-12-02)
+
+His notes: e1m2_2026-12-02_17-21-55 "it's a bit too small. It should be twice as big in VR"; vrfiringrange_2026-12-02_17-05-19
+"It should be placed in the center area that we reserved for all the other screens and panels ... it overlaps the shortcut
+bar"; vrragtriggers_2026-12-02_17-16-34 "the origin should always be as if the finger was fully extended. Do not move the
+laser origin if the finger curls"; vrtesthall_2026-12-02_17-33-11 "a bindings reminder panel in the VR menu with the controller
+bindings ... a setup binding button ... brings the player to the right menu to rebind the controls".
+- **Level end screen:** while cl.intermission (the stats, an episode's end text), shown for the game, the first panel is
+  `vr_intermission_panel_scale` (new, archived, default 2; Advanced Settings > HUD and Menus > Menu, "Level End Screen Size") times
+  the HUD panel's 200 x vr_menu_scale units, grown about its middle (vr_panel.cpp intermissionScale; the canvas's resolution
+  follows). vr_intermission_test checks the height (7/0).
+- **Console page** (the corner's Console button, vr_menu_console.inc): its edges are the VR style's content column's (as
+  Search and the Map Library: columnEdges), no longer "right of the shortcut bar". The drop-down console was already in
+  the central zone (vrconsole). Test `menu_vr consolepagetest` (Debug > Tests > Console Page Test): inside the column,
+  its full width, centred, clear of the bar: 5/0 (mock: page -156..476, column -160..480, bar to -243).
+- **Laser origin:** view::drawnIndexTipStraight (vr_view_hands.cpp noteIndexTip also poses the index with its curls 0);
+  menuui::pointerFrame uses it, so the menus', world panels' and keyboard's laser leaves where the tip is with the finger
+  straight. The gadget button (vr_gearlights.cpp) still uses the drawn (curled) tip. vr_laser_finger_test now squeezes
+  both triggers (vr_mock_fingers) until the drawn tips curl 1 cm, and checks the origins unmoved: 6/0 in game (on the
+  mock with the menu open the drawn finger does not curl, so it runs in play; Debug > Tests > Laser Fingertip Test).
+- **VR bindings reminder:** the flat menus' bindings box (drawBindPanel) now draws in the headset's menus too, its rows
+  bindpanel::headsetRows (the detected VR controllers' bound buttons, glyph and action, as the Controller Bindings screen
+  and the weapon wheel's panel list them), its Setup Bindings (lit under the laser, a haptic tick) opening
+  bindpanel::setupHeadsetBindings (bindsetup::open for that model, else VR_BindSetup_Open). New archived
+  `vr_menu_bindpanel_headset` (default 1; "Bindings Reminder" on the same page). `vr_mock_laser bindings` points at the
+  button. Test `vr_menu_bindpanel_vr_test` (Debug > Tests): drawn on the main menu, its rows the Touch model's 12 bound
+  buttons, left of the content column, nothing else under the button, the laser's press opens Controller Bindings: 6/0.
+- Nearby tests: vr_intermission_test 7/0, vr_menu_layout_test 37/0, vr_keyboard_test 54/0, vr_worldui_test (vrtutorial)
+  10/0, bindpanel_test.sh 38/0. Shots: qvr-kit/review/vrmenu3/ (intermission x1 then x2, the Console page then the main
+  menu with the reminder; the mock eye crops the panel's left edge).
+- **Open:** the reminder shows in every headset menu page where it fits bottom left (as flat's); the level-end scale also
+  grows the episode's end text.
+
+## lieback: lying on the back, head raised, stays lying; the hips' gear at the hips (branch agent/lieback, 2026-12-03)
+
+His note (vrtesthall_2026-12-02_17-27-29): "If I'm laying down and I raise my head up a little bit and my torso up a
+little bit so that I can see my legs and my pouch, the system thinks I am crouching ... I also found it difficult to
+reach my holsters in that position ... they should stay near my hips so that I can grab the weapons also if I'm laying
+down with my belly up."
+
+- **Two causes.** (1) The server got him up from lying once his eyes passed vr_prone_eye + vr_prone_rise_margin
+  (18 + 2 units): a raised head and shoulders on the back passes that. (2) The drawn body's line (vr_proneroll.cpp
+  read) was signed by the neck's bend for a flat body: raised on the back, looking down along it at the legs, the
+  neck's bend read as "on the belly looking ahead", the body flipped round, the pelvis (and the hips' holsters, the
+  ammo pouch, which ride it) laid behind the head, under the floor -- out of reach.
+- **The fix.** A latch, per client on the server (vr_hull.cpp proneBackUpdate) and its twin on the headset's client
+  (proneroll::onBack): lying down, the head looking up past vr_prone_back_pitch (55 deg: at the ceiling, face up) says
+  on the back; looking down past vr_prone_back_clear_pitch (70: face to the floor, rolled onto the belly) or getting up
+  lets go. On the back and lain vr_prone_back_settle (0.5 s), he gets up only once his eyes pass
+  vr_prone_back_rise_eye (26 units, about sitting up straight; never under the usual rise, never over the tallest
+  crouched box less 4; 0: off). On the back, the drawn body's line keeps its way (which end is the head) from the
+  filter's, whatever the neck's bend (proneroll::read keepWay): the pelvis stays on the floor towards the feet, and
+  the hips' holsters and the ammo pouch with it (they are body-anchored already: the Carrier, the thighs). Standing
+  up, sitting up straight, and the belly's rise are as before. Flat-screen play: unchanged (its prone key decides).
+- **Tunables**: Body > Lying on the Back (vr_prone_back_rise_eye, _pitch, _clear_pitch, _settle). vr_prone_status
+  prints a "proneback:" line (latched, time lain, the rise height, the head's pitch).
+- **Test**: vr_prone_back_test (vr_avatar_lieback.cpp; a headset mock game, e1m1): standing, crouched looking down
+  (still a crouch), flat on the back (lying, on the back on both sides, drawn roll Back), the head raised a little
+  (0.42 m, looking along the body) and to the pouch (0.60 m, looking down 30) -- never got up, the drawn pelvis
+  0.30-0.49 m along the body towards the feet and on the floor, the hips' holsters and the pouch along the body, low
+  and as far off the pelvis as standing -- then standing up, the belly, onto all fours (the usual rise). 16/0; with
+  vr_prone_back_rise_eye 0 (the old rise) 9/7.
+- **Open**: the mock's raised poses are made up (no recording of his); if a real raise still gets him up, his Get Up
+  Height value tells. A belly-down player looking up past 55 deg (propped on the elbows) would latch "on the back" and
+  get up from the belly at 26 instead of 20 until he looks down past 70.
+## bayograb: a force-grabbed bayonet is caught in the fist, by its handle (branch agent/bayograb, 2026-12-03)
+
+His VR note vrtesthall_2026-12-02_17-34-59: "Grabbing the bayonet in me there after a force grab still results in the
+hand grabbing it, not touching the model so it looks like it's floating ... It should always be grabbed inside the hand
+of the player."
+
+- **Why it floated**: the loose bayonet (vr_bayonet, prop slot 71) is held In the Palm: its turn about the palm's normal
+  kept as it was taken. A floor grab takes it across the palm; a catch takes it however it flew in, often along the
+  fingers, and the grip fit then pushed it out of the curled fingers: measured in the mock, the fist 2.9 to 3.4 cm
+  off it after every catch.
+- **Now**: a force grab's catch of a thing with a handle (Handle From .. To set: the bayonet, the torch) takes it as a
+  hand closing on its handle would (`grip::serverTake` `caught`, vr_grip.cpp `caughtPlace`): its long axis along the
+  fist's grip channel, its head (the blade) out past the index finger, its thinnest side on the palm; then its grip mode
+  places it as before (In the Palm keeps that turn; its offsets' turn applies), and an In the Palm / Where Taken thing
+  is then moved so that its handle's middle is in the grip channel (kept with the grip fit's move). QC: VR_Carry_FitToHand
+  passes carrygrip's asheld as 2 while `forcegrabCatching` (PF_carrygrip: 2 = caught, grip fit on). A floor grab and
+  things without a handle are unchanged; the grip offsets' move (the bayonet's Grip Z 2.5) does not apply to a catch.
+- **Measure**: with `developer 1`, every take of a handled thing prints "grip: caught|taken N's handle X cm from the
+  grip channel's point, along it D".
+- **Test**: `python Misc/quakevr/carry/grip_gap_test.py <tree> bayonet 4` (vrtutorial's bayonet pulled ahead of the
+  hand and caught with the hand swinging and the player walking, as the forcegrab mode): handle 0.00 cm off the grip
+  channel and fist gap -1.5 to -1.7 cm (wrapped) on all 4 (before: 1.25 cm and +2.9 to +3.4 cm, 4/4 failed). `both`
+  (cycle, health-box forcegrab) 7/0 and 3/0; mp_grab 14/0. Seen in a screenshot: the bayonet upright in the fist, the
+  blade past the thumb.

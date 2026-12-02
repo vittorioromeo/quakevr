@@ -366,6 +366,37 @@ void PF_weapondrawnpose()
         progs::returnVec(glm::vec3{swing, static_cast<float>(ent), gun ? 1.f : 0.f});
         return;
     }
+    if (what == 62 || what == 63)
+    {
+        // wpnstate (QC vr_wpnstate_test), the local player's view of this listen server, '-1 -1 -1' not drawn here.
+        // weapondrawnpose(e, 0, 62): the heavy revolver `e` drawn swung out not in a hand (setupWorldRevolvers): '<its
+        // crane's swing, degrees> <the shells drawn in it> 1', '0 0 0' not drawn so.
+        // weapondrawnpose(p, hand, 63): `hand`'s hold on a blade in a body as drawn (embedPinStep): '<on it> <by its
+        // handle> <its grip hotspot; -1 by its handle or where the hand held it>'.
+        const bool local = sv.active && cls.state == ca_connected;
+        if (!local)
+        {
+            progs::returnVec(glm::vec3{-1.f});
+            return;
+        }
+        if (what == 62)
+        {
+            float      swing  = 0.f;
+            int        shells = 0;
+            const bool drawn  = view::worldRevolverProbe(NUM_FOR_EDICT(player), swing, shells);
+            progs::returnVec(drawn ? glm::vec3{swing, static_cast<float>(shells), 1.f} : glm::vec3{0.f});
+            return;
+        }
+        bool on = false, byHandle = false;
+        int  spot = -1;
+        if (!view::embedPinProbe(hand, on, byHandle, spot))
+        {
+            progs::returnVec(glm::vec3{-1.f});
+            return;
+        }
+        progs::returnVec(glm::vec3{on ? 1.f : 0.f, byHandle ? 1.f : 0.f, static_cast<float>(spot)});
+        return;
+    }
     if (what == 36)
     {
         // weapondrawnpose(g, side, 36): armed humanoid `g`'s ragdoll's hand bone holding its weapon on `side` (0 the

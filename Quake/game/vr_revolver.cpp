@@ -2559,21 +2559,10 @@ void VR_Revolver_HandFrame (float xHand)
 		ternary_77504 = G->world.ofs ();
 	}
 	r = ternary_77504;
-	// if(h && h.rvh_inst && h.rvh_inst != r && h.rvh_inst.wi_rv_open)
-	t4 = QF (h) && E (h)->rvh_inst.bits ();
-	if (QI (t4))
-	{
-		t5 = E (h)->rvh_inst.ofs () != r;
-	}
-	if ((t4 && t5) && E (E (h)->rvh_inst)->wi_rv_open)
-	{
-		// h.rvh_inst.wi_rv_open = 0;
-		E (h)->rvh_inst.set (&qfields::wi_rv_open, 0.0f);
-		// h.rvh_inst.wi_rv_spin = 0;
-		E (h)->rvh_inst.set (&qfields::wi_rv_spin, 0.0f);
-		// h.rvh_inst.wi_rv_ofs = 0;
-		E (h)->rvh_inst.set (&qfields::wi_rv_ofs, 0.0f);
-	}
+	// wpnstate (his VR note vrtesthall_2026-12-02_17-38-46: an embedded revolver opened, let go: "the cylinder will
+	// automatically and suddenly reset to this closed position so it doesn't retain its state"): a revolver that leaves
+	// the hand (let go where it is stuck, dropped, holstered, thrown) keeps its cylinder as it is. Its state is its
+	// record's (.wi_rv*, docs/vr-port/WEAPON_STATE.md), never the hand's: this used to swing it home here.
 	// if(h)
 	if (h)
 	{

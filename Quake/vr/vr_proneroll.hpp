@@ -36,9 +36,12 @@ enum class Side : int
 
 [[nodiscard]] const char* sideName(Side s);
 
-// One frame's reading (pure): the head's axes (world, Quake's: forward, right, up), the hands' mean offset from the head
-// (world units) and how much they count (0: not at all), `armUnits` the arm's reach (beyond it the hands say nothing);
-// `knownYaw` the body's line known so far (the filter's), the roll read about it as much as the head's own is unsure.
+// One frame's reading (pure): the head's axes (world, Quake's: forward, right, up), the hands' mean offset from the
+// head (world units) and how much they count (0: not at all), `armUnits` the arm's reach (beyond it the hands say
+// nothing); `knownYaw` the body's line known so far (the filter's), the roll read about it as much as the head's own is
+// unsure. `keepWay` (lieback: lying on the back, onBack): the line's way (which end is the head) taken from `knownYaw`,
+// not from the neck's bend -- the head and shoulders raised off the floor to look down at the legs bend the neck past
+// its range for a flat body, which read the body as lying on its belly the other way (the hips behind the head).
 struct Cue
 {
     float roll{0.f};     // degrees, the reading (+ left side up)
@@ -55,7 +58,11 @@ struct Cue
                        const glm::vec3& handOffset,
                        float            handsCount,
                        float            armUnits,
-                       const float*     knownYaw = nullptr);
+                       const float*     knownYaw = nullptr,
+                       bool             keepWay  = false);
+// lieback: lying down in a headset, on the back as the head has said (it looked up past vr_prone_back_pitch while
+// lying; it lets go looking down past vr_prone_back_clear_pitch, or getting up), as the server's own (vr_hull.cpp).
+[[nodiscard]] bool onBack();
 
 // The eased state (pure: step() moves it a frame).
 struct Filter

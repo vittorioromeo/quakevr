@@ -93,6 +93,7 @@
 #include "vr_menupaint.hpp"
 #include "vr_testkit.hpp"
 #include "vr_bindpanel.hpp"
+#include "vr_bindsetup.hpp"
 
 extern "C" void     M_Main_RowsExtent(float* left, float* right);    // menu.c: the main menu's rows' ends as last drawn
 extern "C" qboolean M_Main_ContinueRows(float* top, float* nextTop); // menu_main.c: Continue's row's top and the next's
@@ -279,10 +280,12 @@ Highlight drawnHighlight[menu::instanceSlots], seenHighlight[menu::instanceSlots
     const glm::vec3 up  = glm::normalize(hands::rotateYaw(quakeFromTracking(aim * glm::vec3{0.f, 1.f, 0.f}), turn));
     basis               = glm::mat3{fwd, glm::cross(up, fwd), up};
     // The laser leaves the drawn hand's index fingertip (the gadget button's: forward, outward, up from the hand),
-    // along the same aim; before the hand is drawn, the button's reach ahead of the hand.
+    // along the same aim; before the hand is drawn, the button's reach ahead of the hand. vrmenu3 (his note
+    // vrragtriggers_2026-12-02_17-16-34: "the origin should always be as if the finger was fully extended"): where the
+    // tip is with the finger straight, never moved by its curl (the trigger's).
     const float cm = 0.01f * units::metresToUnits();
     glm::vec3   tip{vr_gadget_button_reach.value * cm, 0.f, 0.f};
-    if (glm::vec3 drawn; vr_gadget_fingertip_drawn.value != 0.f && view::drawnIndexTip(hand, drawn))
+    if (glm::vec3 drawn; vr_gadget_fingertip_drawn.value != 0.f && view::drawnIndexTipStraight(hand, drawn))
     {
         tip = drawn;
     }
@@ -1697,12 +1700,15 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
 {
     BindPanelMenu& b = bindPanelMenu;
     b.leftOut        = "off";
-    if (menuui::inHeadset() || m_state == m_none || m_state == m_bindsetup || !bindpanel::inMainMenu())
+    // vrmenu3 (his note vrtesthall_2026-12-02_17-33-11): in the headset too, the VR controllers' bound buttons
+    // (bindpanel::headsetRows), its Setup Bindings their binding screen.
+    const bool headset = menuui::inHeadset();
+    if (m_state == m_none || m_state == m_bindsetup || !(headset ? bindpanel::inHeadsetMenus() : bindpanel::inMainMenu()))
     {
         return; // (the Controller Bindings screen is the bindings themselves)
     }
     gadget::BindPanelRow rows[bindpanel::maxRows];
-    const int            n = bindpanel::rows(rows, bindpanel::maxRows);
+    const int n = headset ? bindpanel::headsetRows(rows, bindpanel::maxRows) : bindpanel::rows(rows, bindpanel::maxRows);
     if (n <= 0)
     {
         b.leftOut = "no rows";
@@ -1903,7 +1909,8 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
     b.x1            = x0 + bw;
     b.y0            = by;
     b.y1            = by + (s + buttonH) / K;
-    const bool  hot = flatMouse.moved && ui_mouse.value && bindPanelButtonAt(m_mousex, m_mousey);
+    const bool  hot = (headset ? menuui::pointerOn(true) : flatMouse.moved && ui_mouse.value) &&
+                      bindPanelButtonAt(m_mousex, m_mousey);            // (the headset's: under the laser)
     const float yc = (b.y0 + b.y1) * 0.5f, half = (s + buttonH) * 0.5f; // (half: true pixels, as Painter takes it)
     p.rounded(b.x0, b.x1, yc, half, 3.f, hot ? colors::thumb : colors::highlightEdge);
     p.rounded(b.x0 + 1.f,
@@ -3042,36 +3049,171 @@ void update(const hands::State& s)
     }
 }
 
-// vr_laser_finger_test: each hand's laser starts within 1.5 cm of its drawn index fingertip (view::drawnIndexTip, in
-// the hand's own frame), along the hand's aim.
+// vr_laser_finger_test: each hand's laser starts within 1.5 cm of its drawn index fingertip fully extended
+// (view::drawnIndexTipStraight, in the hand's own frame), along the hand's aim; vrmenu3 (his note
+// vrragtriggers_2026-12-02_17-16-34): then both triggers squeezed (vr_mock_fingers), each frame until the drawn tips
+// have curled 1 cm or more (60 frames at most), and the lasers' origins checked unmoved in the hand's frame. Ends
+// "laser_finger_test: N passed, M failed".
+struct LaserFingerTest
+{
+    testkit::Tally tally;
+    glm::vec3      origin[HAND_COUNT]{}; // the open hand's laser origins and drawn tips (the hand's frame)
+    glm::vec3      tip[HAND_COUNT]{};
+    int            waits{0};
+};
+LaserFingerTest laserFingerTest; // seat-shared: a console test's state (the headset's hands)
+
+// `p` in hand `h`'s frame (forward, right, up from its tracked place).
+[[nodiscard]] glm::vec3 inHandFrame(const hands::State& s, int h, const glm::vec3& p)
+{
+    glm::vec3 fwd, right, up;
+    hands::angleVectors(s.rot[h], fwd, right, up);
+    const glm::vec3 d = p - s.pos[h];
+    return {glm::dot(d, fwd), glm::dot(d, right), glm::dot(d, up)};
+}
+
 void laserFingerTest_f()
 {
-    testkit::Tally      tally;
-    const hands::State& s  = hands::current();
-    const float         cm = 0.01f * units::metresToUnits();
+    LaserFingerTest&    t    = laserFingerTest;
+    const hands::State& s    = hands::current();
+    const float         cm   = 0.01f * units::metresToUnits();
+    const bool          curl = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "curl");
+    const char*         name = "laser_finger_test";
+    if (!curl)
+    {
+        t = LaserFingerTest{};
+        for (int h = 0; h < HAND_COUNT; h++)
+        {
+            glm::vec3 o, d, tip;
+            if (!laserRay(s, h, o, d) || !view::drawnIndexTipStraight(h, tip))
+            {
+                t.tally.check(false, name, va("hand %d: no laser or no drawn hand", h));
+                continue;
+            }
+            glm::vec3 fwd, right, up;
+            hands::angleVectors(s.rot[h], fwd, right, up);
+            const float     out    = h == HAND_OFF ? -1.f : 1.f;
+            const glm::vec3 want   = s.pos[h] + fwd * tip.x + right * (tip.y * out) + up * tip.z;
+            const float     dist   = glm::length(o - want) / cm;
+            const float     aimDot = glm::dot(d, fwd);
+            const bool      ok     = dist <= 1.5f && aimDot > 0.99f;
+            Con_Printf("%s: hand %d: %.2f cm from the extended fingertip, aim dot %.4f: %s\n",
+                       name,
+                       h,
+                       dist,
+                       aimDot,
+                       ok ? "ok" : "FAIL");
+            t.tally.check(ok);
+            t.origin[h] = inHandFrame(s, h, o);
+            (void)view::drawnIndexTip(h, t.tip[h]);
+        }
+        Cbuf_InsertText("vr_mock_fingers main 1 0\nvr_mock_fingers off 1 0\nwait\nvr_laser_finger_test curl\n");
+        return;
+    }
+    // The triggers squeezed: until both drawn tips have curled 1 cm (or 60 frames).
+    float curled[HAND_COUNT]{};
     for (int h = 0; h < HAND_COUNT; h++)
     {
-        glm::vec3 o, d, tip;
-        if (!laserRay(s, h, o, d) || !view::drawnIndexTip(h, tip))
-        {
-            tally.check(false, "laser_finger_test", va("hand %d: no laser or no drawn hand", h));
-            continue;
-        }
-        glm::vec3 fwd, right, up;
-        hands::angleVectors(s.rot[h], fwd, right, up);
-        const float     out    = h == HAND_OFF ? -1.f : 1.f;
-        const glm::vec3 want   = s.pos[h] + fwd * tip.x + right * (tip.y * out) + up * tip.z;
-        const float     dist   = glm::length(o - want) / cm;
-        const float     aimDot = glm::dot(d, fwd);
-        const bool      ok     = dist <= 1.5f && aimDot > 0.99f;
-        Con_Printf("laser_finger_test: hand %d: %.2f cm from the fingertip, aim dot %.4f: %s\n",
-                   h,
-                   dist,
-                   aimDot,
-                   ok ? "ok" : "FAIL");
-        tally.check(ok);
+        glm::vec3 tip;
+        curled[h] = view::drawnIndexTip(h, tip) ? glm::length(tip - t.tip[h]) / cm : 0.f;
     }
-    tally.verdict("laser_finger_test");
+    if ((curled[0] < 1.f || curled[1] < 1.f) && ++t.waits < 60)
+    {
+        Cbuf_InsertText("wait\nvr_laser_finger_test curl\n");
+        return;
+    }
+    for (int h = 0; h < HAND_COUNT; h++)
+    {
+        glm::vec3   o, d;
+        const bool  ray   = laserRay(s, h, o, d);
+        const float moved = ray ? glm::length(inHandFrame(s, h, o) - t.origin[h]) / cm : 1e9f;
+        Con_Printf("%s: hand %d: the drawn tip curled %.2f cm (%d frames), the laser's origin moved %.3f cm\n",
+                   name,
+                   h,
+                   curled[h],
+                   t.waits,
+                   moved);
+        t.tally.check(curled[h] >= 1.f, name, va("hand %d: the trigger curled the drawn finger", h));
+        t.tally.check(moved < 0.05f, name, va("hand %d: the laser's origin unmoved by the curl", h));
+    }
+    Cbuf_InsertText("vr_mock_fingers main 0 0\nvr_mock_fingers off 0 0\n");
+    t.tally.verdict(name);
+}
+
+struct BindPanelVrTest
+{
+    testkit::Tally tally;
+    int            waits{0};
+};
+BindPanelVrTest bindPanelVrTest; // seat-shared: a console test's state (the headset's menu)
+
+void bindPanelVrTest_f()
+{
+    BindPanelVrTest&     t     = bindPanelVrTest;
+    const BindPanelMenu& b     = bindPanelMenu;
+    const char*          name  = "bindpanel_vr_test";
+    const char*          stage = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "";
+    if (!stage[0])
+    {
+        t = BindPanelVrTest{};
+        if (!vrActive())
+        {
+            t.tally.check(false, name, "a headset (VR on)");
+            t.tally.verdict(name);
+            return;
+        }
+        Cbuf_InsertText("menu_main\nwait\nvr_menu_bindpanel_vr_test drawn\n");
+        return;
+    }
+    if (!q_strcasecmp(stage, "drawn"))
+    {
+        // Until the main menu has drawn it (100 frames at most).
+        const bool drawn = !b.leftOut && b.frame >= host_framecount - 1 && b.menu == m_state && m_state == m_main;
+        if (!drawn && ++t.waits < 100)
+        {
+            Cbuf_InsertText("wait\nvr_menu_bindpanel_vr_test drawn\n");
+            return;
+        }
+        t.tally.check(inHeadset(), name, "the headset's menu");
+        t.tally.check(drawn, name, va("the bindings reminder drawn on the main menu (%s)", b.leftOut ? b.leftOut : "drawn"));
+        // The rows: the Controller Bindings screen's bound buttons (the menu button left out), as bound now.
+        bindsetup::PanelPictures pics;
+        bindsetup::PanelButton   buttons[32];
+        const int                count = bindsetup::panelButtons(bindsetup::detect(), pics, buttons, 32);
+        int                      bound = 0;
+        for (int i = 0; i < count; i++)
+        {
+            if (!buttons[i].fixed && buttons[i].action[0])
+            {
+                Con_Printf("%s: %s: %s\n", name, buttons[i].name, buttons[i].action);
+                bound++;
+            }
+        }
+        const int want = q_min(bound, bindpanel::maxRows);
+        t.tally.check(b.rows == want && want > 0,
+                      name,
+                      va("its rows the %s's %d bound buttons (%d drawn, letters %.1f)",
+                         bindsetup::modelName(bindsetup::detect()),
+                         want,
+                         b.rows,
+                         b.size));
+        t.tally.check(b.box.z <= menu::contentLeft() + 0.5f,
+                      name,
+                      va("its box left of the content column (x %.1f .. %.1f, column from %.1f)",
+                         b.box.x,
+                         b.box.z,
+                         menu::contentLeft()));
+        t.tally.check(b.cornerHits == 0, name, "nothing else under Setup Bindings");
+        Cbuf_InsertText(
+            "vr_mock_laser bindings\nwait\nwait\nwait\nvr_mock_button main trigger 1\nwait\nwait\nwait\n"
+            "vr_mock_button main trigger 0\nwait\nwait\nwait\nvr_mock_laser off\n"
+            "vr_menu_bindpanel_vr_test opened\n");
+        return;
+    }
+    t.tally.check(m_state == m_bindsetup,
+                  name,
+                  va("Setup Bindings pressed with the laser opens Controller Bindings (menu %d)", m_state));
+    t.tally.verdict(name);
 }
 
 void mockLaser_f()
@@ -3132,6 +3274,18 @@ void mockLaser_f()
                 Con_Printf("vr_mock_laser %s: no such breadcrumb shown\n", Cmd_Argv(1));
             }
             m            = {true, {x, y}};
+            m.menu       = target;
+            pointingHand = hand;
+            return;
+        }
+        if (argc == 2 && !q_strcasecmp(Cmd_Argv(1), "bindings")) // (the bindings panel's Setup Bindings: vrmenu3)
+        {
+            const BindPanelMenu& b = bindPanelMenu;
+            if (b.leftOut || b.x1 <= b.x0)
+            {
+                Con_Printf("vr_mock_laser bindings: the bindings panel is not shown\n");
+            }
+            m            = {true, {(b.x0 + b.x1) * 0.5f, (b.y0 + b.y1) * 0.5f}};
             m.menu       = target;
             pointingHand = hand;
             return;
@@ -5330,6 +5484,12 @@ extern "C" int VR_MenuKey(int key, int repeat)
     if (key == K_MOUSE1 && !repeat && bindPanelButtonAt(m_mousex, m_mousey))
     {
         tb().focused = -1;
+        if (menuui::inHeadset())
+        {
+            haptics::pulse(pointingHand, 0.02f, 0.3f, 200.f);
+            bindpanel::setupHeadsetBindings(); // (the VR controllers' binding screen: vrmenu3)
+            return 1;
+        }
         bindpanel::setupBindings(); // (the bindings panel's Setup Bindings: wheelui)
         return 1;
     }

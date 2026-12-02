@@ -3488,6 +3488,19 @@ float VR_Reload_PouchKind (float xHand)
 	float other, f, aid, ternary, t6, t7;
 	// float other = VRGetOtherHand(xHand);
 	other = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
+	// wpnstate: the pouch serves the gun the other hand holds stuck in a body by its handle as the gun in that hand
+	// (VR_Reload_HeldFrame's bracket; docs/vr-port/WEAPON_STATE.md)
+	if (G->vr_fire_prop == G->world && ((int)E (self)->flags & (int)G->FL_CLIENT_))
+	{
+		const Ent stuck = qc::VR_PropFire_Held (self, other);
+		if (stuck != G->world)
+		{
+			qc::VR_PropFire_Begin (self, stuck, other);
+			const float kind = qc::VR_Reload_PouchKind (xHand);
+			qc::VR_PropFire_End (self, stuck, other);
+			return kind;
+		}
+	}
 	// float f = VRGetEntWeaponFlags(self, other);
 	f = (self->weaponflags * (other != G->cVR_OffHand)) + (self->weaponflags2 * (other == G->cVR_OffHand));
 	// if(VR_Reload_AmmoByMag(self, other))
@@ -5904,6 +5917,22 @@ float VR_Reload_HeldFrame (float xHand, Ent r)
 	}
 	// float gunHand = VRGetOtherHand(xHand);
 	gunHand = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
+	// wpnstate (his VR note vrtesthall_2026-12-02_17-38-07: an embedded revolver's open cylinder: "If I try to put shells
+	// into the embedded revolver's open cylinder, even if there are empty spots, it just doesn't work"): the other hand
+	// holding a gun stuck in a body by its handle loads it as the gun in that hand (VR_PropFire's bracket: the gun's
+	// weapon, flags, record and frame on that hand for the call, its load port the view's for the stuck gun,
+	// vr_view.cpp embeddedLoadPort). One state, whatever holds the gun (docs/vr-port/WEAPON_STATE.md).
+	if (G->vr_fire_prop == G->world && ((int)E (self)->flags & (int)G->FL_CLIENT_))
+	{
+		const Ent stuck = qc::VR_PropFire_Held (self, gunHand);
+		if (stuck != G->world)
+		{
+			qc::VR_PropFire_Begin (self, stuck, gunHand);
+			const float gone = qc::VR_Reload_HeldFrame (xHand, r);
+			qc::VR_PropFire_End (self, stuck, gunHand);
+			return gone;
+		}
+	}
 	// float mixed = FALSE; // (ammomags: the other kind at a launcher with rounds in: a dull tap at its muzzle, below)
 	mixed = 0.0f;
 	// if(!VR_Reload_GunTakesAid(self, gunHand, r.vr_ammo_aid))

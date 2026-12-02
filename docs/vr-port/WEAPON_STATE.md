@@ -1,0 +1,56 @@
+# A weapon's state: one copy, the record's
+
+His request (vrtesthall_2026-12-02_17-38-46): "the state of the weapon should be defined in a single place and it should
+be shared regardless of where or whether I'm using the weapon in my hand or holding it from any arbitrary part of it or if
+it's a prop or if it's embedded so that there is no possibility of the state being inconsistent between all these states".
+
+## The model
+
+- **The record** (`.weaponinst`, Quake/game/vr_weaponinst.cpp; fields `wi_*`) is the weapon. Its clip (`wi_clip`), its
+  attachment (`wi_attach`), the heavy revolver's chambers, cylinder and turn (`wi_rv`, `wi_rv_open`, `wi_rv_at`,
+  `wi_rv_ofs`, `wi_rv_spin`) live there and nowhere else. Every mode points to the same record:
+  - in the hand: the player's `weaponinst` / `weaponinst2` (by its grip, or carried anywhere: `QVR_WPNFLAG_FOREGRIP_CARRIED`);
+  - holstered: `holsterweaponinst0..5`;
+  - a prop lying about, thrown, in flight, stuck in a body: the `thrown_weapon` entity's own `weaponinst`.
+- **The entity's flags and frame** (`weaponflags`, `frame`) are the other half: a super shotgun broken open
+  (`QVR_WPNFLAG_SSG_OPEN`), a magazine out (`QVR_WPNFLAG_NOMAG`). They move with the weapon (CreateThrownWeapon copies
+  them off the hand once; the pickup copies them back) and are never kept per hand. The hand-only bits
+  (`FOREGRIP_CARRIED`, the saw's state) stay off a prop.
+- **Interactions act on the weapon wherever it is.** A gun stuck in a body by its bayonet and held by its handle has its
+  frame run on the empty hand that holds it (Quake/game/vr_propfire.cpp: `VR_PropFire_Begin` puts the gun's weapon, flags,
+  record and frame on the hand, `End` takes them back): fire, eject, the revolver's cylinder, the super shotgun's break,
+  and (wpnstate) a round brought to it by the other hand (`VR_Reload_HeldFrame`) and the pouch's kind for it
+  (`VR_Reload_PouchKind`). The view gives that hand the stuck gun's loading port (vr_view.cpp `embeddedLoadPorts`).
+- **What the hand holds it by is part of the hold, not the gun.** A hand that stabbed a weapon in holding it off its grip
+  is marked on the stuck weapon (`vr_hold_offgrip`); the server's `vr_embed_handle` leaves it off the handle bit, the view
+  keeps the hand where it held the weapon a moment before (vr_view_hands.cpp: setupHand's note, `embedPinStep`), and
+  pulled out it comes back carried there (`VR_Embed_Free`: `vr_grab_by_handle` only for a hand on the grip).
+- **Drawn from the record, wherever it is.** The hands draw their revolver from `STAT_QVR_REVOLVER*` (the record's, via
+  `.vr_rv_hud`); a revolver not in a hand whose record has its cylinder out is sent as `U_QVR_SSGOPEN`'s byte
+  (vr_server.cpp `revolverOpenByte`) and drawn swung out (vr_view.cpp `setupWorldRevolvers`); a super shotgun lying open
+  likewise (`setupWorldSsgs`).
+
+## Rules
+
+- Never reset or change a record's state because it left a hand, a holster or a mode. (The bug this replaced:
+  `VR_Revolver_HandFrame` closed the record its hand had last when the hand's weapon changed: letting go of a stuck
+  revolver swung its cylinder home.)
+- A new per-hand field that mirrors a record's state for drawing is a derived value, written each frame from the record
+  the hand holds; it never decides the record's state.
+- The check `weapon_state` (Tools/qvr_checks, Misc/quakevr/weapon_state_check.py) fails on a record written through
+  another entity's remembered record (`E (h)->rvh_inst.set (&qfields::wi_...)`), and on a new file (or more writes) writing
+  records' state fields past the reviewed baseline (Misc/quakevr/weapon_state_writers.txt; `--accept` once reviewed).
+
+## Tests
+
+- `vr_systems_test 41` (Quake/game/vr_wpnstate_test.cpp; Debug > Systems Tests > Weapon State Everywhere): guns and a
+  sword by the grip or taken off the floor by a point along them, stabbed into a grunt: the stuck weapon is the hand's
+  record, the hand drawn where it held it; the stuck revolver opens, empties, takes a shell at its port, and let go stays
+  open, drawn open. Also `vr_systems_test 22` (embedghost) and `23` (propbayonet).
+
+## Open
+
+- Holstered revolvers are drawn shut whatever their record (the holster draws no revolver parts).
+- A melee weapon held by its blade strikes with its far end (`VR_Melee_FreeLine`): a sword held by the blade near its tip
+  gives a pommel blow, not a stab that sticks.
+- The magazine guns' eject does nothing while stuck (embedghost's note).

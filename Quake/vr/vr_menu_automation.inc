@@ -1017,6 +1017,8 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_systems_test 33, where you stand on a map with monsters (scenario aihear_bridge: e1m1's bridge): 12 shotgun shots, each hurting the nearest monster in sight, you in god mode: which of the map's monsters react, by where they are (same room, round a corner, far or through walls); the near ones must, at most about a third of the far ones may (the console: aihear_fight's lines and verdict)."),
         command("Bayonet Guns Held Anywhere: Stab, No Fire", "vr_systems_test 23")
             .help("vr_systems_test 23, any open floor ahead, VR: the shotgun and the nailgun with a bayonet on, held by the grip and taken off the floor by either end: each stabbed into a grunt sticks and hurts it; stuck, the trigger fires it only when it was held by its grip (the console: propbayonet's verdict)."),
+        command("Weapon State Everywhere: Stuck, Held Anywhere", "vr_systems_test 41")
+            .help("vr_systems_test 41, any open floor ahead, VR: guns and a sword held by the grip or taken off the floor by a point along them, stabbed into a grunt: the stuck weapon keeps its own state and the hand stays where it held it; the stuck revolver opens, empties, takes a shell at its port, and stays open when let go (the console: wpnstate's verdict)."),
         command("Magazine Out While Running", "vr_systems_test 21")
             .help("vr_systems_test 21, any open floor ahead: the nailgun's magazine let out with you still, then running, flat-screen then VR: the running one flies on with your motion and lands further ahead (the console: magmomtest's verdict)."),
         header("Burning Tests (developer 1: burning: ...)"),

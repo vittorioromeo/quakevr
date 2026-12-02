@@ -7745,6 +7745,11 @@ void qvr::menu::command_f()
         anchorTest();
         return;
     }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "consolepagetest"))
+    {
+        consolePageTestRun(Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "check"));
+        return;
+    }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "backlooptest"))
     {
         backLoopTest();

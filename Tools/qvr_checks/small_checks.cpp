@@ -88,6 +88,16 @@ int checkPoseTable(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/pose_defaults.py", Args{"--check"}, out);
 }
 
+// weapon_state (wpnstate, his VR notes vrtesthall_2026-12-02_17-36-33 .. 17-38-46): a weapon's state is its record's,
+// one copy wherever the weapon is (docs/vr-port/WEAPON_STATE.md): no record's state written through another entity's
+// remembered record (a per-hand copy deciding it), and the files writing records' state as the reviewed baseline
+// (Misc/quakevr/weapon_state_check.py; Python).
+int checkWeaponState(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/weapon_state_check.py", Args{"--check"}, out);
+}
+
 // pose_golden: the shipped pose keys and IK stretch in effect (each code's FIRST row, as agpose's shippedRowOf and
 // shippedStretchOf take it) match vr_agpose.cpp's `// pose_golden` fingerprint line, which a promotion records
 // (Misc/quakevr/pose_defaults.py --check-golden; posecheck, 2026-12-02: a table rewrite must never move a value in

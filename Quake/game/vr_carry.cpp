@@ -2229,7 +2229,10 @@ void VR_Carry_FitToHand (Ent xPlayer, float xHand, Ent xBox)
 	// xBox.carry_offset_z = d * v_up;
 	QSETF (xBox, fld::carry_offset_z, 105882, qdot (d, G->v_up));
 	// xBox.carry_offset = carrygrip(xBox, xPlayer, xHand, !rightHand, handRot, xBox.carry_offset, vr_carry_asheld);
-	bi::carrygrip (xBox, xPlayer, xHand, float (!rightHand), handRot, E (xBox)->carry_offset, G->vr_carry_asheld);
+	// (a force grab's catch: 2, a thing with a handle taken by it however it flew in; his VR note
+	// vrtesthall_2026-12-02_17-34-59, a caught bayonet hung off the fist)
+	const float how = G->vr_carry_asheld != 0.0f ? G->vr_carry_asheld : G->forcegrabCatching != 0.0f ? 2.0f : 0.0f;
+	bi::carrygrip (xBox, xPlayer, xHand, float (!rightHand), handRot, E (xBox)->carry_offset, how);
 	QSETV3 (xBox, fld::carry_offset_x, 105893, QV (OFS_RETURN));
 	// xBox.carry_trigger = VRGetEntFireButtonPressed(xPlayer, xHand);
 	t8 = (E (xPlayer)->button0 * (xHand != G->cVR_OffHand)) + (E (xPlayer)->button3 * (xHand == G->cVR_OffHand));

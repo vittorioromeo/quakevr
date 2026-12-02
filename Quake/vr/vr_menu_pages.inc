@@ -12,6 +12,8 @@
         command("Reset Menu Zoom", "vr_menu_zoom reset vr")
             .help("Menu Scale back to its default (the - and + buttons under the corner's buttons step it in the headset)."),
         row(opt::vr_menu_distance),
+        row(opt::vr_intermission_panel_scale),
+        row(opt::vr_menu_bindpanel_headset),
         row(opt::vr_menu_grab),
         row(opt::vr_menu_resolution),
         row(opt::vr_menu_sharpen),

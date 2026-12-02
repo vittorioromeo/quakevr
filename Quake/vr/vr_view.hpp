@@ -297,6 +297,12 @@ void bareShade(const entity_t* e, float lightdir[4], float ambient[6][4]);
 // entity it is drawn for (0 none), and whether the hand itself draws a gun (its view weapon a gun's model: the ghost it
 // must never be while it holds a stuck gun). False for no hand. (QC weapondrawnpose(p, hand, 60).)
 bool embeddedRevolverProbe(int hand, float& swing, int& ent, bool& gunInHand);
+// wpnstate: the heavy revolver entity `ent` as drawn this frame not in a hand (setupWorldRevolvers): its crane's swing
+// (degrees) and the shells drawn in it; false if it is not drawn so.
+bool worldRevolverProbe(int ent, float& swing, int& shells);
+// wpnstate: `hand`'s hold on a blade in a body as drawn this frame (embedPinStep): on it, by its handle, and its spot
+// (a grip hotspot it went to; -1 by its handle or kept where the hand held the weapon a moment before).
+bool embedPinProbe(int hand, bool& on, bool& byHandle, int& spot);
 // Chamber `chamber` (0..5) of the heavy revolver in `hand` as drawn now (setupRevolverParts: its crane's swing, its
 // cylinder's own turn): the point on its axis `back` units along the bore from the cylinder's back face (its model's
 // space). The way from the bore's axis out to the cylinder's, the crane swung `swing` degrees (a unit vector, across
@@ -688,6 +694,9 @@ struct DrawnWeapon
 // tracked place (hands::State::pos) along its tracked turn's forward, right and up (units): the gadget's side button
 // (vr_gearlights.cpp). False without the jointed hand drawn in the last two frames.
 [[nodiscard]] bool drawnIndexTip(int hand, glm::vec3& local);
+// vrmenu3: as drawnIndexTip, with the index finger fully extended whatever its curl (the menus' laser's origin: his
+// note vrragtriggers_2026-12-02_17-16-34, "do not move the laser origin if the finger curls").
+[[nodiscard]] bool drawnIndexTipStraight(int hand, glm::vec3& local);
 // (ropes12) The jointed hand `hand` as drawn: finger `finger`'s (handrig::Finger) joints, the knuckle first, and its
 // tip's end (world), and the middle of its palm's side (`palm`). False when it isn't drawn.
 [[nodiscard]] bool drawnFingerPoints(int hand, int finger, glm::vec3 out[4], glm::vec3& palm);

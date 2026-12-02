@@ -1341,6 +1341,16 @@ bool drawnIndexTip(int hand, glm::vec3& local)
     return true;
 }
 
+bool drawnIndexTipStraight(int hand, glm::vec3& local)
+{
+    if (!drawnIndexTip(hand, local))
+    {
+        return false;
+    }
+    local = indexTips()[hand].straight;
+    return true;
+}
+
 bool drawnFingerPoints(int hand, int finger, glm::vec3 out[4], glm::vec3& palm)
 {
     if ((hand != 0 && hand != 1) || finger < 0 || finger >= handrig::FingerCount || !rigHands()[hand].drawn)
