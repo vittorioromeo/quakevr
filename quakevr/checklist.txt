@@ -60,8 +60,8 @@ VR: move the menu's panel behind you with a grip on its frame (or open a New Pan
 ## Back and Escape
 ## Keyboards
 ## Flat-screen play
-Flat-screen: mantle hands sit a bit further back toward the ledge edge (vr_flat_mantle_hand_back, default 1 unit; Mantle Hands Back in the tunables menu): watch a third-person mantle, hands on the lip near its edge {tags:flatscreen}
-Flat-screen: under water, open the menu or console: the text and boxes stay crisp, not wobbling with the water (the HUD too) {tags:flatscreen}
+Flat-screen: mantle hands sit a bit further back toward the ledge edge (vr_flat_mantle_hand_back, default 1 unit; Mantle Hands Back in the tunables menu): watch a third-person mantle, hands on the lip near its edge {tags:flatscreen} {test:flat_mantle_arms}
+Flat-screen: under water, open the menu or console: the text and boxes stay crisp, not wobbling with the water (the HUD too) {tags:flatscreen} {test:waterdrips}
 ## Filter panel and search
 ## Keyboards and text editing
 Flat-screen or VR: open Search, Console and Download Maps: in VR one floating keyboard under the panel types into each (Shift, Caps, Backspace, Recent row; the drop-down console's buttons and bottom edge work with the laser); on a flat screen with a gamepad as the last input the on-screen keyboard shows and the pad cursor's A types. {tags:vr,flatscreen,menus} {test:vrkeyboard}
