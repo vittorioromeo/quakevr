@@ -1,0 +1,5 @@
+# qvr_ps1: a tools line; see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title qvr.ps1 launcher: run it from PowerShell, not in the game
+map start
+god
+hint Not an in-game test: from a plain PowerShell in the repo run .\qvr.ps1 br release -Flat (Ninja build, flat game starts) and .\qvr.ps1 br release -VR (starts in VR).
