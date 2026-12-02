@@ -15,6 +15,8 @@ Flat-screen or VR: Knock down a rocket launcher grunt: it fires from the floor o
 VR: walk past another player online: his hands stay on his body with no jitter along his walk (Network: Player Hands Filter, vr_mp_avatar_smooth) {tags:vr,multiplayer} {test:coop_spawn}
 Flat-screen: in vrropes, walk into the slanted pole facing up its slope and hang on it: your body hangs under the pole (the pole over your head, not through your chest) and the fingers wrap round it; jump off and you push away cleanly. {tags:flatscreen} {test:ropes}
 Flat-screen: mantle onto each vrmantle block in first person: the hands stay on the wrists the whole climb (no gap between hand and forearm), the look as before. {tags:flatscreen} {test:flat_mantle_arms}
+Flat-screen or VR: Knock down armed grunts and enforcers (a shotgun, a rocket launcher, AD's or Quoth's defender) and stand at their feet, at either side and behind their head: lying, each points its gun at you (not up into the air) and fires within about a second; on its back with you on its off-hand side it rolls smoothly onto its side to face you, without shaking or flipping past {tags:vr,flatscreen,enemies,weapons} {test:agrunt_ragfire}
+Flat-screen or VR: stand behind a downed armed grunt's head: it swivels round on the floor and fires at you (Ragfire Goals: Swivel To Aim) {tags:enemies,ragdoll} {test:agrunt_ragfire}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
