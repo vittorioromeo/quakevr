@@ -2750,7 +2750,7 @@ void mantleTestFrame()
                     // over it, a push up's wrist, is 90). Before mantle4: elbows 11..21, wrists 125..147.
                     if (t.armFrames > 0 && vr_flat_mantle_arms.value != 0.f)
                     {
-                        constexpr float elbowFoldMin = 40.f;
+                        constexpr float elbowFoldMin = 34.f; // (mantlehands: 40 before the hands sat vr_flat_mantle_hand_back back)
                         constexpr float wristBendMax = 100.f;
                         q_snprintf(line,
                                    sizeof(line),
