@@ -27,6 +27,7 @@
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
 #include "tunables/vr_tunables_agrunt.hpp"
+#include "tunables/vr_tunables_misc_r.hpp"
 #include "tunables/vr_tunables_knockdown.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
 #include "vr_lines.hpp"
@@ -394,7 +395,13 @@ namespace
 // A frame of rolling over: the whole body turned as one at rollRate (`sign`) about level `axis` (along its spine)
 // through the edge it rolls over (on the floor, on the side going down: the floor holds that side up and takes the
 // turn), eased: its parts' spin about it and their motion round it.
-void rollOver(const Parts& p, const Context& c, const glm::vec3& axis, float sign, const glm::vec3& pelvis, float floor)
+void rollOver(const Parts&     p,
+              const Context&   c,
+              const glm::vec3& axis,
+              float            sign,
+              const glm::vec3& pelvis,
+              float            floor,
+              float            rate = rollRate)
 {
     const glm::vec3 up{0.f, 0.f, 1.f};
     b3Body_SetAwake(p.body[0], true);
@@ -425,11 +432,73 @@ void rollOver(const Parts& p, const Context& c, const glm::vec3& axis, float sig
             continue;
         }
         const glm::vec3 w   = glmv(b3Body_GetAngularVelocity(p.body[b]));
-        const float     add = (sign * rollRate - glm::dot(w, axis)) * g;
+        const float     add = (sign * rate - glm::dot(w, axis)) * g;
         glm::vec3       arm = glmv(b3Body_GetWorldCenter(p.body[b])) - pivot;
         arm -= axis * glm::dot(arm, axis);
         b3Body_SetAngularVelocity(p.body[b], b3v(w + axis * add));
         b3Body_SetLinearVelocity(p.body[b], b3v(glmv(b3Body_GetLinearVelocity(p.body[b])) + glm::cross(axis * add, arm)));
+    }
+}
+
+// ragfire2 (night): lying, firing at you on its off-hand side (its gun arm would cross its chest, or lies under it),
+// it rolls onto its side to face you, its gun arm on top (his "they struggle too much to aim at the player"). Its
+// chest's front turned about its spine (level) towards you, never the way that takes its gun shoulder down while that
+// shoulder is not well up (on its back with you on its gun side the arm reaches out sideways: no roll), at a speed
+// proportional to what is left (vr_raggoals_roll_gain), at most vr_raggoals_roll rad/s, eased with the aim; within
+// 12 degrees, or you along its spine (at its feet or head), it holds still. Not held by its pelvis or chest, still
+// lying near the floor (not tumbling), not in a struggle.
+void aimRoll(State& s, const Parts& p, const Context& c)
+{
+    const Aim&  a    = s.aim;
+    const float most = za::clamp(vr_raggoals_roll.value, 0.f, 6.f);
+    if (most <= 0.f || !a.on || a.arm < 0 || a.arm > 1 || !p.rig || s.struggle.on ||
+        (s.mode != Mode::Limp && s.mode != Mode::Falling))
+    {
+        return;
+    }
+    const int chest = chestOf(p);
+    if ((heldLimbs(*p.rig, p.count, c.held) & (1u | (1u << chest))) != 0u)
+    {
+        return;
+    }
+    const glm::vec3 up{0.f, 0.f, 1.f};
+    const glm::vec3 pelvis = glmv(b3Body_GetWorldCenter(p.body[0]));
+    const glm::vec3 mid    = glmv(b3Body_GetWorldCenter(p.body[chest]));
+    const glm::vec2 level{mid - pelvis};
+    const float     floor = floorAt(c, pelvis, 0.6f, pelvis.z - 0.2f);
+    if (glm::length(level) < 0.1f || pelvis.z - floor > 0.45f ||
+        glm::length(glmv(b3Body_GetLinearVelocity(p.body[0]))) > 1.5f)
+    {
+        return; // (upright, off the floor, or still tumbling)
+    }
+    const glm::vec3 axis{glm::normalize(level), 0.f};
+    const auto      across = [&](const glm::vec3& v) { return v - axis * glm::dot(v, axis); };
+    const glm::vec3 to     = across(a.target - mid);
+    const glm::vec3 front  = across(bodyRot(p, chest) * glm::vec3{1.f, 0.f, 0.f}); // (the rig's x: forward)
+    if (glm::length(to) < 0.25f * glm::length(a.target - mid) || glm::length(front) < 0.2f)
+    {
+        return; // (you along its spine: at its feet or behind its head)
+    }
+    const glm::vec3 tu = glm::normalize(to), fu = glm::normalize(front);
+    const float     e    = za::atan2(glm::dot(axis, glm::cross(fu, tu)), glm::dot(fu, tu)); // (signed, about axis)
+    const int       u    = s.chain[static_cast<za::SizeT>(a.arm)][0];
+    const glm::vec3 lat  = across(worldPoint(p, u, p.rig->bones[u].pivot) - mid);
+    const float     lz   = glm::length(lat) > 1e-3f ? glm::normalize(lat).z : 0.f;
+    const float     rise = (e > 0.f ? 1.f : -1.f) * glm::dot(glm::cross(axis, lat), up); // (its gun shoulder's lift)
+    const bool      ok   = za::abs(e) > glm::radians(12.f) && (rise >= 0.f || lz > 0.5f);
+    const float     rate = ok ? za::clamp(za::max(vr_raggoals_roll_gain.value, 0.f) * e, -most, most) * a.weight : 0.f;
+    if (vr_debug_ragdoll.value >= 2.f)
+    {
+        Con_Printf("ragroll: %d off %.0f deg, gun shoulder up %.2f (%s), roll %.2f rad/s\n",
+                   c.num,
+                   glm::degrees(e),
+                   lz,
+                   rise >= 0.f ? "rises" : "sinks",
+                   rate);
+    }
+    if (za::abs(rate) > 0.01f)
+    {
+        rollOver(p, c, axis, rate > 0.f ? 1.f : -1.f, pelvis, floor, za::abs(rate));
     }
 }
 
@@ -4506,6 +4575,7 @@ void driveFrames(DriveWork& w, State& s, const Parts& p, const Context& c)
         {
             aimGoals(s, p, c); // (... as goals: raggoals, vr_raggoals 1)
         }
+        aimRoll(s, p, c); // (lying, you on its off-hand side: it rolls to face you)
         w.aimSeconds += Sys_DoubleTime() - a0;
     }
     if (s.guard.on && s.mode != Mode::Swimming)

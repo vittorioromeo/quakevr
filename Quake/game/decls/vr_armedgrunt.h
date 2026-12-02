@@ -283,6 +283,17 @@ float VR_AG_ThinkLodKeep (game::Ent);
 float VR_AG_RagFireGun (game::Ent);
 float VR_AG_RagFireInterval (int, int, float);
 void VR_AGRR_Frame (); // (vr_armedgrunt_ragrate_test.cpp: hand-written)
+void VR_AGRA_Frame (); // (vr_armedgrunt_ragaim_test.cpp: hand-written)
+// Firing while down's measures (vr_armedgrunt_ragfire.cpp, read by test 248): the last shot's and the holds' counts.
+struct RagFireStats
+{
+	float shotErr; // the last shot's line off the way to its target (deg)
+	float shotGun; // ... its drawn gun's (deg)
+	int offCone; // due shots held: its gun pointing away (past vr_agrunt_ragfire_cone)
+	int blocked; // due shots held: its line into the world or another monster
+	int reloads; // reloads lying
+};
+extern RagFireStats ragfireStats;
 void VR_AGGB_Frame (); // (vr_armedgrunt_gunbody_test.cpp: hand-written)
 void VR_BulletOrigin_Frame (); // (vr_bulletorigin_test.cpp: hand-written)
 void VR_AG_RagFire (game::Ent, game::Ent);
