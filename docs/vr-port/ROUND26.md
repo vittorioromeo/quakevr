@@ -17301,3 +17301,28 @@ it as a valid pump. At the moment, I'm not able to register anything, so it's wa
 - menu_paths.txt regenerated (the renamed row, and rows other branches had added without regenerating).
 - Not judged: real swings in a headset. One hand alone sits at exactly 0.5 against the 0.6 threshold: if a
   one-handed gesture ever sprints, raise Alternation.
+
+## bayograb: a force-grabbed bayonet is caught in the fist, by its handle (branch agent/bayograb, 2026-12-03)
+
+His VR note vrtesthall_2026-12-02_17-34-59: "Grabbing the bayonet in me there after a force grab still results in the
+hand grabbing it, not touching the model so it looks like it's floating ... It should always be grabbed inside the hand
+of the player."
+
+- **Why it floated**: the loose bayonet (vr_bayonet, prop slot 71) is held In the Palm: its turn about the palm's normal
+  kept as it was taken. A floor grab takes it across the palm; a catch takes it however it flew in, often along the
+  fingers, and the grip fit then pushed it out of the curled fingers: measured in the mock, the fist 2.9 to 3.4 cm
+  off it after every catch.
+- **Now**: a force grab's catch of a thing with a handle (Handle From .. To set: the bayonet, the torch) takes it as a
+  hand closing on its handle would (`grip::serverTake` `caught`, vr_grip.cpp `caughtPlace`): its long axis along the
+  fist's grip channel, its head (the blade) out past the index finger, its thinnest side on the palm; then its grip mode
+  places it as before (In the Palm keeps that turn; its offsets' turn applies), and an In the Palm / Where Taken thing
+  is then moved so that its handle's middle is in the grip channel (kept with the grip fit's move). QC: VR_Carry_FitToHand
+  passes carrygrip's asheld as 2 while `forcegrabCatching` (PF_carrygrip: 2 = caught, grip fit on). A floor grab and
+  things without a handle are unchanged; the grip offsets' move (the bayonet's Grip Z 2.5) does not apply to a catch.
+- **Measure**: with `developer 1`, every take of a handled thing prints "grip: caught|taken N's handle X cm from the
+  grip channel's point, along it D".
+- **Test**: `python Misc/quakevr/carry/grip_gap_test.py <tree> bayonet 4` (vrtutorial's bayonet pulled ahead of the
+  hand and caught with the hand swinging and the player walking, as the forcegrab mode): handle 0.00 cm off the grip
+  channel and fist gap -1.5 to -1.7 cm (wrapped) on all 4 (before: 1.25 cm and +2.9 to +3.4 cm, 4/4 failed). `both`
+  (cycle, health-box forcegrab) 7/0 and 3/0; mp_grab 14/0. Seen in a screenshot: the bayonet upright in the fist, the
+  blade past the thumb.
