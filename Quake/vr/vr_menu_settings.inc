@@ -496,7 +496,7 @@ void resetBodyEquipment()
 [[nodiscard]] za::Vector<Item> pageVrsControls()
 {
     return {cycle("Menu Button", vr_menu_button, menuButtonChoices()).help(menuButtonHelp),
-            row(opt::vr_kick_button), // (vrkick: the kick's input; also on Locomotion's long page)
+            row(opt::vr_stick_up), // (vrkick2: the main hand's reload by default; also on Locomotion's long page)
             action("Controller Bindings", []() { VR_BindSetup_Open(); }) // (its Back returns here: VR_ScreenOpened)
                 .help("Your controllers drawn with each button labelled by its binding: drag a label onto another to swap "
                       "them, click one to pick its action from a list; Reset to Defaults for the shipped ones. Also in "

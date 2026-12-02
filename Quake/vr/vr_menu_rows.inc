@@ -500,14 +500,12 @@ QVR_SLIDER(vr_seated_crouch_depth,
            ext(0.f, 1.5f),
            "Seated, how far vr_crouch_toggle (bind it to a button) crouches you. Ducking in the chair crouches "
            "too, as far as your head goes down.")
-QVR_CYCLE(vr_kick_button,
-          "Kick Button",
-          "The kick, as on the desktop screen: a front kick, a jumping kick in the air, a stomp looking down (Debug > "
-          "Tunables > Front Kick). Turning Stick Up: the turning stick flicked straight up from the middle, on foot. Right "
-          "Thumbstick Press: instead of its bound key (the main hand's reload by default). Bind vr_kick to any button too.",
-          {0.f, "Off"},
-          {1.f, "Turning Stick Up"},
-          {2.f, "Right Thumbstick Press"})
+QVR_CYCLE(vr_stick_up,
+          "Turning Stick Up",
+          "On foot, the turning stick pushed straight up from the middle (a turn never does it; swimming it still rises). Reload Main Hand: the main hand's reload while it is held up (the right stick's click kicks by default; Controller Bindings rebinds it). Kick: a flick up kicks, as the right stick's click does.",
+          {0.f, "Nothing"},
+          {1.f, "Kick"},
+          {2.f, "Reload Main Hand"})
 QVR_CYCLE(vr_seated_crouch_button,
           "Crouch Button",
           "Seated, a thumbstick press that crouches and stands you up (vr_crouch_toggle). It does only this in "
@@ -12285,7 +12283,7 @@ QVR_TOGGLE(vr_motion_armed,
            "it (quakevr/motions). A beep and a buzz each time; REC in view.")
 QVR_CYCLE(vr_motion_button,
           "Record Button",
-          "Pressed to start and to end a take, while armed. Its own action (stick clicks: run, reload; A: jump; "
+          "Pressed to start and to end a take, while armed. Its own action (stick clicks: run, kick; A: jump; "
           "B, Y: weapons; X: reload; grips: grab) rests until you disarm. Hold B or Y + trigger: the trigger "
           "fires as usual without it.",
           // clang-format off

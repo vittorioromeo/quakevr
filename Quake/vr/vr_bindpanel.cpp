@@ -8,6 +8,7 @@
 #include "vr_bindsetup.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_menu.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include <glm/vec2.hpp>
 #include "strl_fn.h"
@@ -447,7 +448,27 @@ bool inHeadsetMenus()
 
 int headsetRows(gadget::BindPanelRow* out, int max)
 {
-    return controllerRows(headsetDevice(), out, max);
+    int n = controllerRows(headsetDevice(), out, max);
+    // vrkick2: the turning stick held up (vr_stick_up), no key's: the main hand's reload since the right stick's click
+    // kicks by default (or the kick).
+    const int up = static_cast<int>(vr_stick_up.value);
+    if ((up == 1 || up == 2) && n < max && n < maxRows)
+    {
+        Texts& texts = panelSeat().texts;
+        fitInto(up == 2 ? "Reload (main hand)" : "Kick", texts.actions[n]);
+        q_strlcpy(texts.keys[n][0], "STICK UP", sizeof(texts.keys[n][0]));
+        texts.keys[n][1][0]     = 0;
+        texts.glyphNames[n]     = nullptr;
+        gadget::BindPanelRow& r = out[n++];
+        r.action                = texts.actions[n - 1];
+        r.keys[0]               = texts.keys[n - 1][0];
+        r.keys[1]               = "";
+        r.glyphs[0]             = nullptr;
+        r.glyphs[1]             = nullptr;
+        r.minor                 = false;
+        r.header                = "";
+    }
+    return n;
 }
 
 void setupHeadsetBindings()

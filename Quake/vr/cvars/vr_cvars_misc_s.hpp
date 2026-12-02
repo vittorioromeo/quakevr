@@ -70,6 +70,7 @@ extern cvar_t vr_seated_reach;
 extern cvar_t vr_seated_reach_start;
 extern cvar_t vr_seated_reach_floor;
 extern cvar_t vr_seated_crouch_depth;
+extern cvar_t vr_stick_up;
 extern cvar_t vr_seated_crouch_button;
 extern cvar_t vr_shoulder_holster_seated_x;
 extern cvar_t vr_shoulder_holster_seated_y;

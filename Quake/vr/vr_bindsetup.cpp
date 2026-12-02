@@ -1616,7 +1616,7 @@ void bindTest_f()
     // Reset to Defaults: vr_bindings.cfg's
     resetSlots();
     check(!ZA_STRCMP(bindingOf(K_RTRIGGER), "+attack") && !ZA_STRCMP(bindingOf(K_ABUTTON), "+jump") &&
-              !ZA_STRCMP(bindingOf(K_RTHUMB), "+reloadmain") && !ZA_STRCMP(bindingOf(K_LSHOULDER), "+graboff"),
+              !ZA_STRCMP(bindingOf(K_RTHUMB), "vr_kick") && !ZA_STRCMP(bindingOf(K_LSHOULDER), "+graboff"),
           "reset: the shipped VR bindings");
     // Swap Face Buttons: A sends XBUTTON
     Cvar_SetValueQuick(&vr_button_swap, 1.f);
@@ -1902,6 +1902,11 @@ void registerCommands()
     Cmd_AddCommand("vr_flat_pad_test", padTest_f);
     Cmd_AddCommand("vr_menu_pad_test", menuPadTest_f);
     Cmd_AddCommand("vr_menu_pad_report", menuui::padCursorReport);
+}
+
+bool shippedBindingIs(int key, const char* command)
+{
+    return command && !q_strcasecmp(defaultBinding(key).cStr(), command);
 }
 
 } // namespace qvr::bindsetup

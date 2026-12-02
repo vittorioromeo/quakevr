@@ -56,6 +56,8 @@ enum class Model : unsigned char
 // vr_bindpanel.cpp): `model` shown instead of the detected one when not Count. False when it did not open (keyboard and
 // mouse: no controller in use): the caller opens the keyboard's page instead (VR_BindSetup_Open: Options > Controls).
 [[nodiscard]] bool open(Model model = Model::Count);
+// vrkick2 (vr_kick_test): whether `key`'s shipped binding (vr_bindings.cfg's) is `command`.
+[[nodiscard]] bool shippedBindingIs(int key, const char* command);
 
 [[nodiscard]] int cursorKey(); // the current seat's screen: the selected button's key (-1: none; vr_seat_bind_test)
 
