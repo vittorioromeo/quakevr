@@ -1322,6 +1322,11 @@ za::Vector<Item> pageDebugReports()
                   "downed grunt stomped for a punch's damage and less stamina than a kick; a standing grunt in front not "
                   "stomped; a corpse stomped; just under the threshold a front kick. Ends \"flat_kick_stomp_test: N passed, M "
                   "failed\"."),
+        command("Front Kick Stomp Weapon Test", "map vrtesthall; god; notarget; vr_flat_kick_stomp_gun_test")
+            .help("vr_flat_kick_stomp_gun_test: flat-screen, a stomp with a pistol, a shotgun, the two-handed super shotgun "
+                  "and two shotguns: the raised knee stays clear of every held gun (Front Kick: Stomp: Weapon rows) and the "
+                  "weapons' lift and turn blend in and out with no jump. Ends \"flat_kick_stomp_gun_test: N passed, M "
+                  "failed\"."),
         command("Front Kick Spot Test", "map vrtesthall; god; notarget; vr_flat_kick_spot_test")
             .help("vr_flat_kick_spot_test: flat-screen, Show Front Kick Spot's prediction against the game's kicks: a grunt in "
                   "the torso aim's range but past the sweep's reach (missed, as foretold), one close (hit, as foretold, at the "

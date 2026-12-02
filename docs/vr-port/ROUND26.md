@@ -16750,3 +16750,29 @@ Quake's ammo pickup sound) from `vr_ammo_switch_empty_hand` (default 1: the othe
 skips that rule (Quake/game/weapons.cpp; no other hand to reach for ammo with). The headset's per-hand button keeps it
 (a setting he can turn off). Test: flat_ammo_key_test.sh 19/0 (new: left attacked last still the main hand; nailgun right
 with a left dagger switches ammo, no refusal; a dagger in each hand flips the right one).
+
+## stomphold: the held weapons lift clear of the stomp's knee (branch agent/stomphold, 2026-12-03)
+
+His words (words_1203flat2 item 6): "Stomping should raise the held weapon up a bit (smoothly and quickly), otherwise the
+knee can intersect with the gun. Please add cvars to tweak weapon position offset/rotations during both phases of the
+stomp animations, and blend everything nicely."
+- **What:** during a flat stomp both hands (whatever they hold) take the stomp's own offsets instead of the front kick's
+  Hands rows (which pulled them down into the raised knee): a Raise set (up with the knee, held at the top) blended into a
+  Stamp set as the foot comes down, eased back to none with the recovery, all on the stomp's body curves
+  (`Phase::body(raise, stamp)`: no snap in or out). Position: up, forward, right; turn: pitch up (about the hand's left),
+  yaw left (about the world's up), roll (clockwise seen from behind), applied to the pose's hand angles
+  (`flatkick::handsTurn`, `turnedAngles`; the drawn gun and its muzzle follow, the two-handed stance's free hand stays
+  on the grip).
+- **Tunables** (Debug > Tunables > Front Kick: Stomp: Weapon ... (Raise)/(Stamp)): `vr_flat_kick_stomp_gun_{up,fwd,side,
+  pitch,yaw,roll}_{raise,stamp}`; defaults up 10 / 7, forward 6 / 4, pitch 30 / 15, the rest 0. Measured looking 75 deg
+  down (the guns then point ~65 deg down at the crosshair, the hand at the raised knee's height): with all 0 the knee
+  passes within 0.1-0.7 u of every gun; 6 up + 8 deg was not enough (0.2-0.7 u); the defaults keep it 4.3-6.6 u off.
+- **Files:** vr_flatkick.cpp (handsShift's stomp branch, handsTurn, turnedAngles, apply; Posed::kneeAt), vr_flatkick.hpp,
+  vr_flatkick_stompgun.cpp (the test), vr_tunables.inc / _rows.inc, vr_menu_debug.inc, scenario flatkick_stomp hint.
+- **Test** `vr_flat_kick_stomp_gun_test` 20/0 (Debug > Reports > Front Kick Stomp Weapon Test; flat-screen): a nail
+  pistol, a shotgun, two shotguns, the super shotgun's stance, each stomping at nothing 75 deg down once the hands are
+  still: the knee >= 4 u from every gun's line (hand to drawn muzzle: `flatsight::muzzleInHand` on the pose; `s.muzzle`
+  is the shot's, on the crosshair line) and every hand; the hold exactly the Raise rows; the muzzle line tilting up by
+  at least half of Pitch Up (Raise) (30 gives ~26); the shift and turn in and out with no jump (first frame and the frame
+  after under a quarter of the peak, no step over half). vr_flat_kick_stomp_test 30/0, vr_flat_kick_test 17/0.
+- **Open:** only the 75-deg look is measured; a shallower stomp look (50-60) holds the guns higher already.
