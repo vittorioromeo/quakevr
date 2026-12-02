@@ -894,7 +894,8 @@ void adUnshareTweak(testkit::Tally& t, int a, int b)
 }
 
 // vr_adunshare_test (unsharead, 2026-12-03; no map needed): AD's death guard and crossbow knight are two pose kinds
-// with nothing shared: distinct kinds and names, neither following the other's shipped keys; every shipped key, IK
+// with nothing shared: distinct kinds and names, neither following the other's shipped keys nor the knight's (each
+// value its own row: unsharead2); every shipped key, IK
 // stretch and grip of the crossbow knight equal to the death guard's (his copied rows: both start out equal); a
 // tweak of either's key, stretch or grip leaves the other's as it is (both ways); an old vr_agrunt_grips text (no
 // adsplit mark) has its death guard entries copied to the crossbow knight once. Puts the three cvars back; ends on
@@ -914,6 +915,24 @@ QVR_DEBUG_CMD void adUnshareTest_f()
                agpose::shippedKind(dg),
                xb,
                agpose::shippedKind(xb)));
+    // (unsharead2: neither follows the knight (kind 2); every key and stretch of each its own row, so a change of the
+    // knight's rows moves neither; the knight still follows the grunt's)
+    constexpr int knight = 2;
+    t.check(agpose::shippedKind(dg) == dg && agpose::shippedKind(xb) == xb,
+            "adunshare",
+            va("each AD knight its own shipped kind (%d follows %d, %d follows %d)",
+               dg,
+               agpose::shippedKind(dg),
+               xb,
+               agpose::shippedKind(xb)));
+    const int bdg = agpose::shippedBorrowed(dg), bxb = agpose::shippedBorrowed(xb), bkn = agpose::shippedBorrowed(knight);
+    Con_Printf("adunshare: shipped values from no row of their own: death guard %d, crossbow knight %d, knight %d\n",
+               bdg,
+               bxb,
+               bkn);
+    t.check(bdg == 0 && bxb == 0 && bkn > 0,
+            "adunshare",
+            va("an AD knight's shipped value from another's rows (death guard %d, crossbow knight %d; knight %d)", bdg, bxb, bkn));
     // (both start out equal: every code's shipped key)
     int codes = 0, keyed = 0, differ = 0;
     for (int klass = 0; klass < agpose::NumClasses; klass++)

@@ -17,7 +17,7 @@ void frame(); // the sliders against the table, the subject kept, the test's ste
 // The page's status line: what is edited, how many parts are set, whether saved.
 [[nodiscard]] const char* status();
 // The subjects (vr_armourstudio_kind): 0-4 the humanoids' kinds (grunt .. the player), 5 and 6 AD's death guard and
-// crossbow knight (one set of tweaks while their rigs' bones match: armourdata::adShared), then the beasts
+// crossbow knight (each its own tweaks: armourdata KindAdDeathGuard, KindAdCrossbow), then the beasts
 // (vr_beastarmour.hpp); each one's label, the table's entry the current one edits, whether a part is on a subject (a
 // beast: its slots, a junction made), and whether a value row applies to a part.
 [[nodiscard]] int         subjectCount();

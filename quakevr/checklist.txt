@@ -19,6 +19,8 @@ Flat-screen: Rig Studio on an AD death guard, then an AD crossbow knight (Pose S
 Flat-screen or VR: the fumigator's poison sprayer is its own model now, like his mockup: a pistol grip under a rear block, a green-yellow glass tank in a riveted cage, a brass gauge and a red valve wheel on its top rail, a ribbed collar and a flared bell nozzle with holes; a grunt and a fumigator hold it, its back tank's hose goes into the fitting at its back, and its poison sprays out of the bell (in your hand too) {tags:vr,flatscreen,enemies,weapons} {test:poison_sprayer}
 Flat-screen: splitscreen (seat_join 1): give both seats the toolgun (impulse 169 each); seat 1 on Spawn, seat 2 on the Physgun at once (each its own tool); seat 2 spawns a crate, seat 1 picks it up with the physgun and drops it, seat 2 removes it: each change shows in both views {tags:flatscreen,splitscreen} {test:toolsync_split}
 Flat-screen or VR: multiplayer: a joined (remote) player with the toolgun spawns a crate, moves it with the physgun and removes it; the host and another client see each step {tags:vr,flatscreen,multiplayer} {test:toolsync_mp}
+Flat-screen or VR: In the Armour Studio, pick the Death Guard and then the Crossbow Knight (AD mounted): the status line says each has its own tweaks, and a tweak on one does not show on the other. {tags:vr,flatscreen,enemies,mods} {test:beaststudio}
+Flat-screen or VR: In the Pose Studio, the AD Death Guard and AD Crossbow Knight hold their weapons exactly as before; an edit of a knight pose changes neither of them. {tags:vr,flatscreen,enemies,mods} {test:adunshare}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

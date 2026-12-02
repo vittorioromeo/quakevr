@@ -17107,3 +17107,44 @@ completely make the two humanoid rigs/poses separate."
   shotgun 2.38, two shotguns 2.80, super shotgun (right) 1.91, super shotgun (left) 3.62. (The 2.4 worst first reported
   for stompside left out the right-hand super shotgun case: its line wrapped in the filtered output.) The check stays,
   so a change that pushes the knee into a gun still fails. vr_flat_kick_stomp_gun_test 30/0.
+
+## unsharead2: AD's death guard and crossbow knight follow nothing of the knight's; the Armour Studio's tweaks split (branch agent/unsharead2, 2026-12-03)
+
+His words (unsharead's ask): "completely make the two humanoid rigs/poses separate". Two things were still shared.
+- **Pose keys and IK stretch**: both AD kinds followed the knight (shippedFrom 4, 5 -> 2) where they had no row: 87 codes
+  each and 10 classes' stretch came from the knight's rows (or the grunt's through his), so promoting a knight key moved
+  both. Now every value in effect is a row of their own: 174 key rows and 20 stretch rows added to vr_agpose.cpp's tables,
+  written from the game's own resolved floats (new `vr_agrunt_pose_dump shipped <kind>`: every code that ships a key, exact
+  `%.9g`, own row or not, and the stretch per class; the rows' literals are the shortest text that reads back as the same
+  float, e.g. `-3.6566038f` for a fitted place), then `shippedFrom` 4 -> 4, 5 -> 5 (pose_defaults.py SHIPPED_FROM too).
+  Proof: the dump of kinds 4 and 5 (archived keys cleared) before and after is byte-identical (167 keys each, 80 -> 167
+  own rows; stretch the same); `pose_defaults.py --golden-diff HEAD`: 194 entries, all "added" (no value changed);
+  pose_golden re-recorded (759 keys, 70 stretch rows). New `agpose::shippedBorrowed(kind)`: values in effect from no row
+  of the kind's own (death guard 0, crossbow knight 0, knight 90).
+- **Armour Studio**: `KindAdKnight` ("ad_knight", one set while the rigs' bones matched, else each by its model path) is
+  now `KindAdDeathGuard` ("ad_death_guard") and `KindAdCrossbow` ("ad_crossbow_knight"); `adShared` gone. A file's old
+  `kind "ad_knight"` entry is read as both kinds' at load (`migrateAdKnight`: each field the kind's own entry doesn't set),
+  dropped from the table, and the next Save writes the two kinds (one way). His armour.txt has no AD entry (identical to
+  next's), so nothing of his moves; the crossbow knight starts as the death guard does (both empty, or both the old set).
+- **Tests**: `vr_adunshare_test` 22/0 (new: each AD kind its own shipped kind, shippedBorrowed 0 for both and > 0 for
+  the knight); `vr_beaststudio_test` 46/1: its AD part rewritten (an old ad_knight entry saved, read back as both at 0.7,
+  ad_knight gone and the two kinds written; a death guard tweak not on the crossbow knight and the reverse); its 1 failure
+  is the scrag's back half (moved 2.352, wants 2 +- 0.25), the same with the AD part's save/load left out: not this
+  change (beast plates untouched; not looked into). `vr_adgrip_test` (scene ad_knights_armed) 36/0; `vr_armour_test`
+  23/0; posepromote_test.sh 146/0; qvr_checks pose_golden / pose_table green.
+
+## adikrelax (WIP, branch agent/adikrelax, 2026-12-03): AD knights' arm limits relaxed; not ship-ready
+
+His words: "relax them a little bit for both AD humanoids without going overboards" (shoulder/elbow; weapons close to the
+chest). Done so far: make_rig2.py's DGUARD/DCROSSBOW tables and the two rig files' limit fields (the rest of the files
+untouched: a full rebuild needs AD's mesh dump and puts back hand-set elbows): forearms' range 0..125 -> 0..140 (the
+enforcer's right elbow's; every other armed humanoid's is 125), upper arms' swing y (in across the body) -15 -> -30, swing
+x (forward) 46 -> 60. AD's limits were already the knight's, the loosest of the armed humanoids but the enforcer's elbow.
+- **What applies in game**: armsOnRig lays agarms' solve on the authored rig unclamped except the forearm's hinge
+  (aimAngles clamps it): the elbow range is the one limit his poses feel in game; the shoulder's rig limits act in the
+  Rig Studio's own posing (agarms' shoulder cone is global, vr_agarms_shoulder_cone).
+- **His poses move**: scene ad_knights_armed (frozen Carry; the knight among them), `vr_rig2_arms`: hand off its solve
+  0.84 mean / 5.54 most -> 0.28 / 2.62 units; elbow held 4.2 / 28.0 -> 1.3 / 13.0 deg. So poses pinned at 125 move up
+  to ~3 units (towards where his keys put the hands). Left: list which keys (per kind, class, pose) are pinned and by
+  how much, decide (keep 125 for them, or accept), the Rig Studio reach measure (pistol and 2H closest to the chest),
+  a reachability test and the before/after screenshots.
