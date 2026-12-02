@@ -16,13 +16,13 @@ inline constexpr Tunable vr_walljump_max{"vr_walljump_max", "3", tunableValue("3
 inline constexpr Tunable vr_walljump_same_wall{"vr_walljump_same_wall", "30", tunableValue("30")};
 inline constexpr Tunable vr_walljump_restitution{"vr_walljump_restitution", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_walljump_keep{"vr_walljump_keep", "0.9", tunableValue("0.9")};
-inline constexpr Tunable vr_walljump_min_speed{"vr_walljump_min_speed", "220", tunableValue("220")};
-inline constexpr Tunable vr_walljump_max_speed{"vr_walljump_max_speed", "450", tunableValue("450")};
+inline constexpr Tunable vr_walljump_min_speed{"vr_walljump_min_speed", "125", tunableValue("125")};
+inline constexpr Tunable vr_walljump_max_speed{"vr_walljump_max_speed", "400", tunableValue("400")};
 inline constexpr Tunable vr_walljump_bank{"vr_walljump_bank", "1", tunableValue("1")};
 inline constexpr Tunable vr_walljump_wish{"vr_walljump_wish", "0.35", tunableValue("0.35")};
 inline constexpr Tunable vr_walljump_look{"vr_walljump_look", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_walljump_min_out{"vr_walljump_min_out", "0.35", tunableValue("0.35")};
-inline constexpr Tunable vr_walljump_up{"vr_walljump_up", "240", tunableValue("240")};
+inline constexpr Tunable vr_walljump_up{"vr_walljump_up", "280", tunableValue("280")};
 inline constexpr Tunable vr_walljump_stamina{"vr_walljump_stamina", "15", tunableValue("15")};
 inline constexpr Tunable vr_walljump_grunt{"vr_walljump_grunt", "1", tunableValue("1")};
 inline constexpr Tunable vr_walljump_volume{"vr_walljump_volume", "0.8", tunableValue("0.8")};
