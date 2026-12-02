@@ -77,7 +77,7 @@ constexpr GlobalRow globalDefaults[] = {
     // (AD's crossbow knight: his own since unsharead (2026-12-03), the death guard's as they were, shared until then)
     {5, aggrip::Main, -0.30f, 2.45f, -2.25f, 77.0f, -7.8f, -114.2f},
     {5, aggrip::Off, 0.50f, -0.15f, 2.75f, 0.0f, -32.8f, 0.0f},
-    {5, aggrip::Second, -2.40f, -2.40f, -1.20f, 0.0f, 0.0f, 0.0f},
+    {5, aggrip::Second, -2.40f, -2.40f, -1.20f, -2.2f, -0.5f, -40.2f},
 };
 
 // A kind with no Main or Off row of its own above ships the hand's row of the kind it ships its poses from

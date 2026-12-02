@@ -54,7 +54,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 8507e0c4aae0b713: 759 keys, 70 IK stretch rows
+// pose_golden 22fe4a6193034555: 759 keys, 70 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -212,7 +212,7 @@ constexpr ShippedRow shipped[] = {
     // AD Death Guard, a one-handed melee weapon, Dazzle Shield
     {402050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.32f, -3.f, 1.39f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Death Guard, a one-handed melee weapon, Overhead, wind-up (unsharead2: the knight's as it shipped, fitted)
-    {402140, {5.95f, -3.6566038f, 0.04f, -7.f, 16.3f, -3.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.33f, -0.34f, -0.02f, 0.f, 0.f, 0.f, -0.9f, -12.3f, 3.3f}},
+    {402140, {5.95f, -3.66f, 0.04f, -7.f, 16.3f, -3.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.38f, -0.38f, -0.12f, 0.f, 0.f, 0.f, -0.9f, -12.3f, 3.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.01f, 1.f, 0.f}},
     // AD Death Guard, two guns, Idle / Carry
     {406000, {4.26f, 5.71f, -4.07f, 5.4f, 3.9f, 13.8f, 4.47f, -4.99f, -3.47f, -7.1f, 20.5f, -13.6f, -0.45f, -0.75f, -0.22f, -0.45f, 0.89f, 0.f, 0.f, 0.f, 0.f}},
     // AD Death Guard, two guns, Aim
@@ -450,7 +450,7 @@ constexpr ShippedRow shipped[] = {
     // grunt, a pole weapon, Shove, recover
     {22202, {5.71f, 4.42f, 7.22f, 41.7f, 31.6f, 74.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, fists, Idle
-    {100000, {6.47f, 3.7f, 1.68f, 0.f, 0.f, 0.f, 3.59f, -7.08f, 0.05f, 0.f, 0.f, 0.f, -0.76f, -0.4f, -0.68f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {100000, {5.48f, 3.86f, 1.68f, 0.f, 0.f, 0.f, 3.59f, -7.08f, 0.05f, 0.f, 0.f, 0.f, -0.76f, -0.4f, -0.68f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, fists, Guard
     {100010, {7.76f, 3.09f, 5.26f, 0.f, 0.f, 0.f, 5.81f, -3.61f, 3.82f, 0.f, 0.f, 0.f, -0.14f, 0.2f, -0.12f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, fists, Run
@@ -698,7 +698,7 @@ constexpr ShippedRow shipped[] = {
     // enforcer, the Widowmaker, Shove, recover
     {121202, {-4.92f, 7.25f, -0.23f, 0.f, 0.f, 70.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f, -12.4f, -9.76f, -0.69f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a pole weapon, Idle / Carry
-    {122000, {1.21f, 0.f, 0.f, 0.f, 0.f, 3.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {122000, {1.51f, -0.88f, -0.18f, 0.f, 0.f, 3.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a pole weapon, Ready
     {122010, {-0.61f, -0.31f, -2.62f, 0.f, 0.f, 0.f, 3.42f, -4.88f, -2.58f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a pole weapon, Overhead, wind-up
@@ -1284,7 +1284,7 @@ constexpr ShippedRow shipped[] = {
     // AD Crossbow Knight, fists, Shove, recover (unsharead2: the knight's as it shipped, fitted)
     {500202, {4.f, 0.95f, 2.f, 0.f, 0.f, 0.f, 4.f, -0.95f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.f, 0.f}},
     // AD Crossbow Knight, a rifle, Idle / Carry
-    {501000, {14.18f, 3.56f, 10.26f, -53.3f, 18.f, 86.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.66f, -0.62f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {501000, {17.99f, -1.24f, 4.4f, -53.5f, 18.2f, 86.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.66f, -0.62f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, 0.01f, -0.05f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a rifle, Aim
     {501010, {14.55f, 6.55f, 12.75f, -7.f, 3.3f, -1.6f, 1.98f, -1.3f, 1.23f, 0.f, 0.f, 0.f, -0.08f, -0.44f, -0.67f, -0.59f, 0.66f, -0.63f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a rifle, Run
@@ -2062,7 +2062,7 @@ constexpr StretchRow shippedStretch[] = {
     {4, 21, 1.25f}, // AD Death Guard, the Widowmaker
     {4, 22, 1.30f}, // AD Death Guard, a pole weapon
     {5, 0, 1.20f}, // AD Crossbow Knight, fists
-    {5, 1, 1.25f}, // AD Crossbow Knight, a rifle
+    {5, 1, 1.30f}, // AD Crossbow Knight, a rifle
     {5, 2, 1.25f}, // AD Crossbow Knight, a one-handed melee weapon
     {5, 3, 1.20f}, // AD Crossbow Knight, a two-handed melee weapon
     {5, 4, 1.14f}, // AD Crossbow Knight, a chainsaw
