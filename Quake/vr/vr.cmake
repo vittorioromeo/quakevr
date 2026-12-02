@@ -110,11 +110,13 @@ set_target_properties(ironwail PROPERTIES
 # clang-cl: C++23 itself (CMake asks for it with /std:c++latest, C++26 in clang-cl), on the C++ files alone (Visual
 # Studio's generators give a target's $<COMPILE_LANGUAGE:CXX> options to its C files too).
 if (CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-	set(QVR_CPP_SRC ${QVR_SRC})
-	list(FILTER QVR_CPP_SRC INCLUDE REGEX "\\.cpp$")
-	set_source_files_properties(${QVR_CPP_SRC} PROPERTIES COMPILE_OPTIONS "/clang:-std=c++23;/EHs-c-")
-	# (and the target's own C++ options: the precompiled header's compile, cmake_pch.cxx, must agree with its users)
-	if (NOT CMAKE_GENERATOR MATCHES "Visual Studio")
+	# (Ninja: the target's own C++ options, which the precompiled header's compile, cmake_pch.cxx, shares; Visual
+	# Studio's generators: on each file, as source options, which also keep the files out of the unity groups)
+	if (CMAKE_GENERATOR MATCHES "Visual Studio")
+		set(QVR_CPP_SRC ${QVR_SRC})
+		list(FILTER QVR_CPP_SRC INCLUDE REGEX "\\.cpp$")
+		set_source_files_properties(${QVR_CPP_SRC} PROPERTIES COMPILE_OPTIONS "/clang:-std=c++23;/EHs-c-")
+	else()
 		target_compile_options(ironwail PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/clang:-std=c++23;/EHs-c->")
 	endif()
 else()
@@ -497,4 +499,85 @@ if (QVR_WINCLANG)
 		endforeach()
 		target_link_libraries(ironwail PRIVATE qvr_tracy dbghelp)
 	endif()
+endif()
+
+# Unity builds for the engine (docs/vr-port/BUILD_SPEED.md, "Unity builds for the whole engine"): CMake's own
+# (UNITY_BUILD, GROUP mode) over the VR module's .cpp files and the engine's .c files, C and C++ apart, in the groups
+# Misc/quakevr/engine_unity.py picks: up to 2 x QVR_UNITY_BATCH consecutive files balanced by compile weight, cut where a
+# file would see another member's file-local names (a clash CMake's BATCH mode can't see). Files with source options
+# of their own (the menu's, the game's, vr_qccpp.cpp, the allocator's) and those the script keeps alone compile on
+# their own; the game code has its own groups (QVR_GAME_UNITY, game_unity.py: its per-file namespaces need renaming
+# macros). QVR_UNITY=OFF: one file a compile (the compdb preset, for clangd). Before every build that changed an
+# engine source the groups are worked out again (cached: one changed file is read); when they change, the build stops
+# once ("QVR-GAMEUNITY: ... build again", the marker build.sh and qvr.ps1 retry on) and the next configures anew.
+# Zancle's library: CMake's BATCH mode (its files are clash-free).
+option(QVR_UNITY "Quake VR: unity builds for the engine (CMake's UNITY_BUILD; OFF: one file a compile)" ON)
+set(QVR_UNITY_BATCH 8 CACHE STRING "Quake VR: the engine's unity groups, about N files a group (up to 2N)")
+if (QVR_UNITY AND QVR_UNITY_BATCH GREATER 0 AND NOT CMAKE_VERSION VERSION_LESS 3.18)
+	find_package(Python3 COMPONENTS Interpreter)
+endif()
+if (QVR_UNITY AND QVR_UNITY_BATCH GREATER 0 AND Python3_Interpreter_FOUND)
+	set(QVR_EU_DIR "${CMAKE_BINARY_DIR}/engineunity")
+	get_filename_component(QVR_EU_BASE "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+	set(QVR_EU_CANDIDATES ${QVR_SRC} ${IWAIL_SRC})
+	list(FILTER QVR_EU_CANDIDATES INCLUDE REGEX "\\.(c|cpp)$")
+	set(QVR_EU_ITEMS "")
+	set(QVR_EU_FILES "")
+	foreach(f ${QVR_EU_CANDIDATES})
+		set(own "")
+		foreach(p COMPILE_OPTIONS COMPILE_DEFINITIONS COMPILE_FLAGS INCLUDE_DIRECTORIES SKIP_PRECOMPILE_HEADERS SKIP_UNITY_BUILD_INCLUSION)
+			get_source_file_property(v "${f}" ${p})
+			if (v)
+				set(own "${p}")
+			endif()
+		endforeach()
+		if (own STREQUAL "")
+			file(RELATIVE_PATH r "${QVR_EU_BASE}" "${f}")
+			string(APPEND QVR_EU_ITEMS "${r}\n")
+			list(APPEND QVR_EU_FILES "${f}")
+		endif()
+	endforeach()
+	file(MAKE_DIRECTORY "${QVR_EU_DIR}")
+	file(CONFIGURE OUTPUT "${QVR_EU_DIR}/items.txt" CONTENT "${QVR_EU_ITEMS}" @ONLY)
+	set(QVR_EU_SCRIPT "${QVR_EU_BASE}/Misc/quakevr/engine_unity.py")
+	set(QVR_EU_ARGS "${QVR_UNITY_BATCH}" "${QVR_EU_DIR}/items.txt" "${QVR_EU_DIR}")
+	execute_process(COMMAND "${Python3_EXECUTABLE}" "${QVR_EU_SCRIPT}" ${QVR_EU_ARGS} WORKING_DIRECTORY "${QVR_EU_BASE}"
+		RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE out)
+	if (NOT rc EQUAL 0)
+		message(FATAL_ERROR "engine_unity.py failed: ${out}")
+	endif()
+	string(STRIP "${out}" out)
+	message(STATUS "Quake VR: ${out}")
+	file(READ "${QVR_EU_DIR}/groups.txt" QVR_EU_GROUPS_TEXT)
+	file(CONFIGURE OUTPUT "${QVR_EU_DIR}/configured.txt" CONTENT "${QVR_EU_GROUPS_TEXT}" @ONLY)
+	file(STRINGS "${QVR_EU_DIR}/groups.txt" QVR_EU_LINES)
+	foreach(l ${QVR_EU_LINES})
+		string(REPLACE "\t" ";" l "${l}")
+		list(GET l 0 grp)
+		list(GET l 1 it)
+		set_property(SOURCE "${QVR_EU_BASE}/${it}" PROPERTY UNITY_GROUP "${grp}")
+	endforeach()
+	# (the unity files include the sources by paths relative to the repository's root, CMake 4.0 and later: the same
+	# text in every worktree, so ccache shares their compiles)
+	set_target_properties(ironwail PROPERTIES UNITY_BUILD ON UNITY_BUILD_MODE GROUP UNITY_BUILD_RELOCATABLE ON)
+	# A changed set of groups makes the next build configure again (this file is one of the configuration's inputs).
+	set(QVR_EU_RECONF "${QVR_EU_DIR}/reconfigure.stamp")
+	if (NOT EXISTS "${QVR_EU_RECONF}")
+		file(WRITE "${QVR_EU_RECONF}" "")
+	endif()
+	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${QVR_EU_RECONF}" "${QVR_EU_SCRIPT}")
+	add_custom_command(OUTPUT "${QVR_EU_DIR}/groups.stamp"
+		COMMAND "${CMAKE_COMMAND}" "-DPYTHON=${Python3_EXECUTABLE}" "-DSCRIPT=${QVR_EU_SCRIPT}" "-DBASE=${QVR_EU_BASE}"
+			"-DDIR=${QVR_EU_DIR}" "-DARGS=${QVR_EU_ARGS}" -P "${CMAKE_CURRENT_LIST_DIR}/qvr_engine_unity.cmake"
+		DEPENDS ${QVR_EU_FILES} "${QVR_EU_SCRIPT}" "${QVR_EU_DIR}/items.txt" "${CMAKE_CURRENT_LIST_DIR}/qvr_engine_unity.cmake"
+		COMMENT "Quake VR engine unity groups"
+		VERBATIM)
+	add_custom_target(qvr_engine_unity DEPENDS "${QVR_EU_DIR}/groups.stamp")
+	add_dependencies(ironwail qvr_engine_unity)
+elseif (QVR_UNITY AND QVR_UNITY_BATCH GREATER 0)
+	message(STATUS "Quake VR: no unity groups for the engine (no Python 3, or CMake older than 3.18): one file a compile")
+endif()
+if (QVR_UNITY AND QVR_UNITY_BATCH GREATER 0 AND NOT CMAKE_VERSION VERSION_LESS 3.16)
+	set_target_properties(qvr_zancle PROPERTIES UNITY_BUILD ON UNITY_BUILD_MODE BATCH UNITY_BUILD_BATCH_SIZE 16
+		UNITY_BUILD_RELOCATABLE ON)
 endif()
