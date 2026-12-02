@@ -17,8 +17,11 @@
 #include "vr_aggrip.hpp"
 #include "vr_animsmooth.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
+#include "vr_seat.hpp" // (vr_agarms_seat_share: the seat posing, the seats compared by its test)
+#include "Zancle/Math/Remainder.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
@@ -1522,6 +1525,187 @@ constexpr int maxSkinWorks = 64;
 SkinWork      skinWorks[maxSkinWorks];
 int           skinWorkN = 0;
 
+// vr_agarms_seat_test [frames] (armedarms; splitscreen, flat; Misc/quakevr/agarms_seat_test.sh): the armed humanoids'
+// arms posed once a frame for both seats (vr_agarms_seat_share). Waits for seat 2 in play and some armed humanoids
+// drawn in both seats with their weapons (a give-up: FAIL timed out), lets them settle, then for `frames` frames
+// (default 120), after the last seat's relink, compares each one's weapons as the two seats place them (place and
+// turn), counts the poses shared and those posed again; prints the drawn arms' and weapons' hash (seat 1's: runs
+// compared, the setting on and off), and "agarms_seat_test: N passed, M failed".
+struct SeatTest
+{
+    bool               on{false}, joined{false}, shot{false};
+    int                waited{0}, settled{0}, measured{0}, frames{120};
+    int                both{0}; // weapons seen drawn in both seats (summed over the frames)
+    float              placeMost{0.f}, turnMost{0.f};
+    ArmShareCount      start; // (the counts when the measure began)
+    unsigned long long hash{14695981039346656037ull};
+};
+SeatTest      seatTest;                // seat-shared: a test's state
+constexpr int seatTestGiveUp   = 3000; // frames: seat 2 and the armed humanoids never seen
+constexpr int seatTestSettle   = 30;   // frames drawn in both before the measure
+constexpr int seatTestMinArmed = 4;    // armed humanoids drawn in both seats with a weapon
+
+void seatTestHash(unsigned long long& h, const void* p, int n)
+{
+    const auto* b = static_cast<const unsigned char*>(p);
+    for (int i = 0; i < n; i++)
+    {
+        h = (h ^ b[i]) * 1099511628211ull;
+    }
+}
+
+// The armed humanoids' weapons drawn in seat 0 (`a`) and in the current seat (`b`) now: how many, the most they differ
+// (units, degrees); `hash` (non-null) takes their drawn arms and seat 0's weapons.
+int seatTestCompare(const clientseat_t& a, const clientseat_t& b, float& place, float& turn, unsigned long long* hash)
+{
+    int n = 0;
+    for (const ArmPose& s : armPoses.slots)
+    {
+        const int num = s.ent;
+        if (num <= 0 || num >= a.cstate.num_entities || num >= b.cstate.num_entities || !heldProp(s.prop) ||
+            s.prop >= b.cstate.num_entities)
+        {
+            continue;
+        }
+        const entity_t& ea = a.entities[num];
+        const entity_t& eb = b.entities[num];
+        // (seat 0's drawn on the authored rig by now, VR_Rig2Swap: its model "#rig2" until drawn; the current seat's
+        // not yet)
+        if (!ea.model || !eb.model || ea.msgtime != a.cstate.mtime[0] || eb.msgtime != b.cstate.mtime[0] ||
+            !armedRigOf(eb.model) || ragdoll::sourceModel(&eb))
+        {
+            continue;
+        }
+        const entity_t& pa = a.entities[s.prop];
+        const entity_t& pb = b.entities[s.prop];
+        for (int i = 0; i < 3; i++)
+        {
+            place = za::max(place, za::abs(pa.origin[i] - pb.origin[i]));
+            turn  = za::max(turn, za::abs(za::remainder(pa.angles[i] - pb.angles[i], 360.f)));
+        }
+        if (hash && eb.model->type == mod_alias)
+        {
+            // (its drawn arms are kept by its number, the seats' alike: read through `b`, the current seat's table)
+            glm::vec4 rows[agarms::blockRows];
+            if (agarms::rows(&eb, static_cast<const aliashdr_t*>(Mod_Extradata(eb.model)), rows))
+            {
+                seatTestHash(*hash, rows, static_cast<int>(sizeof(rows)));
+            }
+            seatTestHash(*hash, &num, static_cast<int>(sizeof(num)));
+            seatTestHash(*hash, pa.origin, static_cast<int>(sizeof(vec3_t)));
+            seatTestHash(*hash, pa.angles, static_cast<int>(sizeof(vec3_t)));
+        }
+        n++;
+    }
+    return n;
+}
+
+void seatTestTick()
+{
+    SeatTest& st   = seatTest;
+    int       last = 0; // (the last seat in play: its relink ends the frame's)
+    for (int i = 1; i < seat::maxSeats; i++)
+    {
+        last = seat::plays(i) ? i : last;
+    }
+    if (!st.on || seat::current().index != last)
+    {
+        return;
+    }
+    if (last == 0 && !st.joined)
+    {
+        Cbuf_AddText("seat_join 1\n"); // (seat 2 in, by pad 1, once seat 1 plays: a local coop game is needed)
+        st.joined = true;
+    }
+    testkit::Tally t;
+    clientseat_t*  other = last > 0 ? seat::netIfMade(last) : nullptr;
+    float          place = 0.f, turn = 0.f;
+    const int      n = other ? seatTestCompare(*seat::netIfMade(0), *other, place, turn, nullptr) : 0;
+    if (st.settled < seatTestSettle)
+    {
+        st.settled = n >= seatTestMinArmed ? st.settled + 1 : 0;
+        if (++st.waited > seatTestGiveUp)
+        {
+            int slots = 0;
+            for (const ArmPose& s : armPoses.slots)
+            {
+                slots += s.ent > 0 ? 1 : 0;
+            }
+            t.check(false,
+                    "agarms_seat_test",
+                    va("timed out: %d armed humanoids drawn in both seats (want %d; seat %d last, %d arm poses, noted "
+                       "%d, shared %d, posed again %d)",
+                       n,
+                       seatTestMinArmed,
+                       last + 1,
+                       slots,
+                       armShareCount.noted,
+                       armShareCount.shared,
+                       armShareCount.unlike));
+            t.verdict("agarms_seat_test");
+            st.on = false;
+        }
+        if (st.settled == seatTestSettle)
+        {
+            st.start = armShareCount;
+            Con_Printf("agarms_seat_test: %d armed humanoids drawn in both seats; measuring %d frames (vr_agarms_seat_share %g)\n",
+                       n,
+                       st.frames,
+                       vr_agarms_seat_share.value);
+        }
+        return;
+    }
+    st.both += seatTestCompare(*seat::netIfMade(0), *other, st.placeMost, st.turnMost, &st.hash);
+    if (++st.measured < st.frames)
+    {
+        return;
+    }
+    const int  noted  = armShareCount.noted - st.start.noted;
+    const int  shared = armShareCount.shared - st.start.shared;
+    const int  unlike = armShareCount.unlike - st.start.unlike;
+    const bool share  = vr_agarms_seat_share.value != 0.f;
+    Con_Printf(
+        "agarms_seat_test: %d frames: weapons drawn in both seats %d; poses noted %d, shared %d, posed again %d; "
+        "the seats' weapons apart at most %.4f units, %.4f degrees; drawn hash %016llx\n",
+        st.measured,
+        st.both,
+        noted,
+        shared,
+        unlike,
+        st.placeMost,
+        st.turnMost,
+        st.hash);
+    t.check(st.both >= seatTestMinArmed * st.frames, "agarms_seat_test", va("weapons drawn in both seats %d", st.both));
+    if (share)
+    {
+        // (the inputs the seats see alike: every one drawn in both shared, none posed twice)
+        t.check(shared >= st.both, "agarms_seat_test", va("shared %d of %d drawn in both seats", shared, st.both));
+        t.check(unlike == 0, "agarms_seat_test", va("%d posed again (the seats' inputs not alike)", unlike));
+        t.check(st.placeMost == 0.f && st.turnMost == 0.f,
+                "agarms_seat_test",
+                va("the seats' weapons apart %.4f units, %.4f degrees (want the same)", st.placeMost, st.turnMost));
+    }
+    else
+    {
+        t.check(shared == 0, "agarms_seat_test", va("vr_agarms_seat_share 0 shared %d", shared));
+    }
+    if (st.shot)
+    {
+        Cbuf_AddText("screenshot\n"); // (both tiles, for a pixdiff: run.sh -Out with -QuitOn on its "Wrote")
+    }
+    t.verdict("agarms_seat_test");
+    st.on = false;
+}
+
+void seatTest_f()
+{
+    seatTest        = SeatTest{};
+    seatTest.on     = true;
+    seatTest.frames = Cmd_Argc() > 1 ? za::max(1, Q_atoi(Cmd_Argv(1))) : 120;
+    seatTest.shot   = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shot");
+    Con_Printf("agarms_seat_test: waiting for seat 2 and %d armed humanoids drawn in both seats\n", seatTestMinArmed);
+}
+
 void relinkArms()
 {
     if (!vr_agrunt_ik.value)
@@ -1583,6 +1767,13 @@ void relinkArms()
         int         pose1 = 0, pose2 = 0;
         float       blend = 0.f;
         drawnPoses(e, hdr, pose1, pose2, blend);
+        // (splitscreen, vr_agarms_seat_share: posed once a frame, by the first seat drawing it; its drawn arms are
+        // kept by its number, the seats' alike: a later seat seeing it alike places its weapons from that pose)
+        const unsigned long long sig = poseSig(s, e, pose1, pose2, blend);
+        if (relinkShared(s, e, sig))
+        {
+            continue;
+        }
         {
             QVR_TRACY_SCOPE(tracyPlace, "armed arms: place pose");
             if (!placeArmPose(e, hdr, pose1, pose2, blend, s))
@@ -1600,6 +1791,8 @@ void relinkArms()
         {
             // (vr_agarms_jobs: the rest after the frame's solves, below, in this order)
             SkinWork& w = skinWorks[skinWorkN];
+            w.sig       = sig;
+            w.share     = true;
             if (relinkSkinnedBegin(s, e, hdr, pose1, pose2, blend, w, true))
             {
                 if (w.ticket >= 0)
@@ -1632,6 +1825,7 @@ void relinkArms()
     }
     agarms::batchEnd();
     aggrip::frame();
+    seatTestTick(); // (vr_agarms_seat_test)
 }
 } // namespace qvr::hitreact
 
@@ -2713,6 +2907,7 @@ void registerCommands()
     Cmd_AddCommand("vr_adrigs_test", adRigsTest_f);
     Cmd_AddCommand("vr_agholds_pose", holdPose_f);
     Cmd_AddCommand("vr_adgrip_test", adGripTest_f);
+    Cmd_AddCommand("vr_agarms_seat_test", seatTest_f);
     aggrip::registerCommands();
     agarms::registerCommands();
     aglegs::registerCommands();

@@ -60,6 +60,7 @@
 #include "Zancle/Trait/IsTriviallyCopyable.hpp"
 
 #include "vr_jobs.hpp"
+#include "vr_seat.hpp" // (vr_agarms_lod: the other seats' views)
 
 using namespace qvr;
 
@@ -1101,12 +1102,15 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
            (t.fk[1] ? 1024 : 0);
 }
 
-// vr_agarms_lod: the view the armed humanoids are seen from this frame (the last drawn: r_refdef), made once a frame.
+// vr_agarms_lod: the views the armed humanoids are seen from this frame (the current seat's: r_refdef, the last drawn;
+// in splitscreen each other seat's as it left it: its arms are posed once for every seat, vr_agarms_seat_share, so the
+// nearest seat's view decides how often, and any seat's view whether it is in view), made once a frame.
 struct LodView
 {
     int       frame{-1};
-    glm::vec3 org{0.f};
-    glm::vec3 fw{1.f, 0.f, 0.f};
+    int       n{1};
+    glm::vec3 org[seat::maxSeats]{};
+    glm::vec3 fw[seat::maxSeats]{};
     float half{pi}; // in view within this angle of its forward (radians: the eyes' widest corner, their cant, the margin)
     bool all{true}; // every one counts as in view (views through teleporters drawn, or no view yet)
 };
@@ -1120,14 +1124,31 @@ void lodViewNow()
         return;
     }
     v.frame = host_framecount;
-    v.org   = geom::vec(r_refdef.vieworg);
-    vec3_t f, r, u;
-    AngleVectors(r_refdef.viewangles, f, r, u);
-    v.fw = geom::vec(f);
-    // (each eye's widest corner off its own forward, the eyes' turn apart (a canted headset's), the flat view's)
-    const auto        corner = [](float x, float y) { return za::atan2(za::sqrt(x * x + y * y), 1.f); };
-    float             widest = corner(za::tan(r_refdef.fov_x * (pi / 360.f)), za::tan(r_refdef.fov_y * (pi / 360.f)));
-    const FrameState& fs     = frameState();
+    v.n     = 0;
+    // (each eye's widest corner off its own forward, the eyes' turn apart (a canted headset's), the flat views')
+    const auto corner  = [](float x, float y) { return za::atan2(za::sqrt(x * x + y * y), 1.f); };
+    float      widest  = 0.f;
+    bool       none    = false;
+    const auto addView = [&](const refdef_t& rd)
+    {
+        vec3_t f, r, u, angles{rd.viewangles[0], rd.viewangles[1], rd.viewangles[2]};
+        AngleVectors(angles, f, r, u);
+        v.org[v.n] = geom::vec(rd.vieworg);
+        v.fw[v.n]  = geom::vec(f);
+        none       = none || glm::length(v.org[v.n]) <= 0.f;
+        widest     = za::max(widest, corner(za::tan(rd.fov_x * (pi / 360.f)), za::tan(rd.fov_y * (pi / 360.f))));
+        v.n++;
+    };
+    addView(r_refdef);
+    const int cur = seat::current().index;
+    for (int i = 0; i < seat::maxSeats; i++)
+    {
+        if (i != cur && seat::plays(i) && seat::at(i).refdefSet)
+        {
+            addView(seat::at(i).refdef);
+        }
+    }
+    const FrameState& fs = frameState();
     for (const EyeView& eye : fs.eyes)
     {
         const float x = za::max(za::abs(za::tan(eye.fov.left)), za::abs(za::tan(eye.fov.right)));
@@ -1138,29 +1159,38 @@ void lodViewNow()
     const float cant = za::acos(
         za::min(1.f, dq)); // (half the eyes' angle apart: a quaternion's dot is its half angle's cosine)
     v.half = za::min(pi, widest + cant + za::max(vr_agarms_lod_margin.value, 0.f) * (pi / 180.f));
-    v.all  = portals::viewCount(0) > 0 || glm::length(v.org) <= 0.f;
+    v.all  = portals::viewCount(0) > 0 || none;
 }
 
-// vr_agarms_lod: whether one `to` (`dist`) from the view is in it (its middle within the eyes' views and the margin,
-// lodRadius round it).
-[[nodiscard]] bool lodSeen(const glm::vec3& to, float dist)
+// vr_agarms_lod: one at `at` as the views see it: `dist` from the nearest, and whether it is in any of them (its middle
+// within the eyes' views and the margin, lodRadius round it).
+void lodSight(const glm::vec3& at, float& dist, bool& seen)
 {
-    if (lodView.all)
+    lodViewNow();
+    dist = 1e30f;
+    seen = lodView.all;
+    for (int i = 0; i < lodView.n; i++)
     {
-        return true;
+        const glm::vec3 to = at - lodView.org[i];
+        const float     d  = glm::length(to);
+        dist               = za::min(dist, d);
+        if (!seen)
+        {
+            const float off   = za::acos(za::clamp(glm::dot(to / za::max(d, 1e-3f), lodView.fw[i]), -1.f, 1.f));
+            const float round = za::atan2(lodRadius, za::max(d, 1e-3f));
+            seen              = off - round <= lodView.half;
+        }
     }
-    const float off   = za::acos(za::clamp(glm::dot(to / za::max(dist, 1e-3f), lodView.fw), -1.f, 1.f));
-    const float round = za::atan2(lodRadius, za::max(dist, 1e-3f));
-    return off - round <= lodView.half;
 }
 
 // vr_agarms_cost's jerk: `e`'s drawn right hand (`out`) noted when it is far off (past vr_agarms_lod_near): the change
 // of its step from the last frame's (model space, units), with vr_agarms_lod on or off alike (a reused solve's pop shows).
 void noteJerk(Lod& lod, const entity_t* e, const agarms::Placed& out)
 {
-    lodViewNow();
-    const glm::vec3 to = geom::vec(e->origin) - lodView.org;
-    if (glm::length(to) <= za::max(vr_agarms_lod_near.value, 0.f) || !lodSeen(to, glm::length(to)))
+    float dist = 0.f;
+    bool  seen = false;
+    lodSight(geom::vec(e->origin), dist, seen);
+    if (dist <= za::max(vr_agarms_lod_near.value, 0.f) || !seen)
     {
         lod.jerkN = 0; // (near, or out of view: not measured)
         return;
@@ -3165,16 +3195,15 @@ bool lodReuse(const entity_t*       e,
     {
         return false; // (never solved, its targets' shape changed, or measured: solved every frame)
     }
-    lodViewNow();
-    const glm::vec3 to   = geom::vec(e->origin) - lodView.org;
-    const float     dist = glm::length(to);
+    // (the nearest view's distance; in view: its middle within any view's eyes and the margin, its size, lodRadius, round it)
+    float dist = 0.f;
+    bool  seen = false;
+    lodSight(geom::vec(e->origin), dist, seen);
     if (dist <= za::max(vr_agarms_lod_near.value, 0.f))
     {
         state.nearN++;
         return false; // (near: every frame; within reach of the hands and weapons, a parry, a tug, a grab)
     }
-    // In view: its middle within the eyes' views and the margin, its size (lodRadius) round it.
-    const bool seen = lodSeen(to, dist);
     int every = za::clamp(static_cast<int>(seen ? vr_agarms_lod_far.value : vr_agarms_lod_unseen.value), 1, lodEveryMost);
     if (seen && vr_agarms_lod_distant_at.value > 0.f && dist > vr_agarms_lod_distant_at.value)
     {

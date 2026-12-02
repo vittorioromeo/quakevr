@@ -43,6 +43,8 @@ namespace hitreact_detail
 
 ArmPoses armPoses;
 ArmSeen  armSeen[maxArmPoses]; // seat-shared: a report's record by arm pose slot, like armPoses
+ArmShared armShared[maxArmPoses]; // seat-shared: the frame's pose shared by the seats (vr_agarms_seat_share), like armPoses
+ArmShareCount armShareCount;      // seat-shared: ... its counts (vr_agarms_seat_test)
 
 } // namespace hitreact_detail
 

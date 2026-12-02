@@ -386,6 +386,26 @@ struct ArmPoses
 extern ArmPoses armPoses;             // (vr_hitreact_arms.cpp)
 extern ArmSeen  armSeen[maxArmPoses]; // (vr_hitreact_arms.cpp; armPoses.slots' by index)
 
+// vr_agarms_seat_share (splitscreen): per arm pose slot, its arms as the first seat to draw it this frame posed them
+// (relinkSkinnedEnd): the host frame, that seat, its inputs' signature (relinkArms' poseSig), each weapon's place on its
+// hands (model space, as placeProp took it). A later seat drawing it from the same inputs places its weapons from these.
+struct ArmShared
+{
+    int                frame{-1};
+    int                seat{-1};
+    unsigned long long sig{0};
+    bool               on[2]{false, false};
+    rigpose::Rigid     weapon[2];
+};
+extern ArmShared armShared[maxArmPoses]; // (vr_hitreact_arms.cpp; armPoses.slots' by index)
+// ... how many were posed and noted for the other seats, how many seats' passes took a pose shared (relinkShared), and
+// how many found one noted this frame by another seat but not alike (posed again): vr_agarms_seat_test's counts.
+struct ArmShareCount
+{
+    int noted{0}, shared{0}, unlike{0};
+};
+extern ArmShareCount armShareCount; // (vr_hitreact_arms.cpp)
+
 // vr_agrunt_ik_err's ragdoll numbers (ragdollProps): the server's placing of a ragdoll's weapons against its drawn hand.
 struct RagErr
 {
@@ -431,8 +451,10 @@ struct SkinWork
     glm::vec3           secondPoint{0.f};
     agarms::Targets     t;
     agarms::Placed      placed;
-    int                 ticket{-1}; // (agarms::batchQueue's; -1 solved already)
-    bool                rec{false}; // (the Pose Studio's Live tape recording it: poselive::recorded after End)
+    int                 ticket{-1};   // (agarms::batchQueue's; -1 solved already)
+    bool                rec{false};   // (the Pose Studio's Live tape recording it: poselive::recorded after End)
+    unsigned long long  sig{0};       // (vr_agarms_seat_share: relinkArms' poseSig, noted in armShared by End)
+    bool                share{false}; // ... noted (relinkArms' main path only)
 };
 bool relinkSkinnedBegin(const ArmPose&    s,
                         const entity_t*   e,
@@ -443,6 +465,13 @@ bool relinkSkinnedBegin(const ArmPose&    s,
                         SkinWork&         w,
                         bool              batch);
 void relinkSkinnedEnd(SkinWork& w);
+// vr_agarms_seat_share: the inputs `e`'s arms are posed from in this seat (its model, place, turn, scale, drawn frames,
+// the client time, its pose message's time, flags and weapons), hashed: the seats' alike when they see it alike.
+[[nodiscard]] unsigned long long poseSig(const ArmPose& s, const entity_t* e, int pose1, int pose2, float blend);
+// ... `e`'s weapons placed in this seat from its arms as another seat posed them this frame from the same inputs
+// (`sig`): true (nothing else to do: its drawn arms are the frame's, by its number), false (pose it here: none shared,
+// the setting off, inputs not alike, or measured: the studios, the Live tape, the IK debug).
+[[nodiscard]] bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig);
 
 } // namespace hitreact_detail
 
