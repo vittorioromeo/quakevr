@@ -53,6 +53,7 @@ constexpr float widShotgun = 4.0f, widNailgun = 6.0f, widSword = 13.0f, widRevol
 constexpr float swungOut = 45.0f; // degrees: the revolver's crane drawn at least this far out (embedghost's)
 constexpr int landFrames = 144; // frames the dropped gun may take to lie still
 constexpr int takeFrames = 72; // frames the hand may take to take it
+constexpr float thrustCheck = 3.0f; // m/s: the hand's speed for the point-first checks (a thrust's)
 constexpr float setDown = 3.5f; // m/s: the hand's speed ahead as it lets go (the off-grip cases' drop; and 1 m/s down)
 constexpr float dropNear = 24.0f; // units: a weapon dropped from a still hand starts this near it (its drawn place)
 constexpr int drawnFrames = 8; // frames for the view to draw what the server has (a frame or two in a listen game)
@@ -264,21 +265,6 @@ void landFrame ()
 		            g ? "lying" : "not found",
 		            g ? qbi::vlen (E (g)->velocity) : 0.0f,
 		            g ? E (g)->origin.z - p->absmin.z : 0.0f);
-		if (g)
-		{
-			bi::traceline (E (g)->origin, E (g)->origin - glm::vec3 (0.0f, 0.0f, 64.0f), 0.0f, Ent (g));
-			Con_Printf ("wpnstate: DBG flags %g movetype %g rigid %g groundentity %d\n",
-			            E (g)->flags,
-			            E (g)->movetype,
-			            E (g)->vr_rigid,
-			            E (g)->groundentity.ofs ());
-			Con_Printf ("wpnstate: DBG under it: %s at %.1f (mins %.0f maxs %.0f, the floor under the feet %.1f)\n",
-			            G->trace_ent.ofs () ? E (G->trace_ent.ofs ())->classname.c_str () : "world",
-			            G->trace_endpos.z,
-			            E (g)->mins.z,
-			            E (g)->maxs.z,
-			            p->absmin.z);
-		}
 		startCase (ws.index + 1);
 		return;
 	}
@@ -308,6 +294,36 @@ void reachFrame ()
 	}
 }
 
+// The sword carried off its grip: which end leads a blow by the hand's way (VR_Melee_ThrustsPointFirst, VR_Melee_FreeLine):
+// driven along its blade point first, its point; across it or pommel first, not (the hand's velocity set for the calls
+// only, put back after).
+void pointFirstChecks ()
+{
+	QCPP_VM ();
+	const Ent p (ws.player);
+	const glm::vec3 vel0 = p->handvel;
+	p.set (&qfields::handvel, glm::vec3 (0.0f));
+	qc::VR_Melee_Line (p, handMain, qc::VR_Melee_Thing (p, handMain));
+	const float hs = G->vr_mline_hs;
+	const glm::vec3 along = G->vr_mline_tip != 0.0f ? G->vr_mline_far - G->vr_mline_near : G->vr_mline_near - G->vr_mline_far;
+	const glm::vec3 a = qbi::normalize (along);
+	const glm::vec3 across = qbi::normalize (glm::vec3 (-a.y, a.x, 0.0f));
+	p.set (&qfields::handvel, a * thrustCheck);
+	const float point = qc::VR_Melee_ThrustsPointFirst (p, handMain, along);
+	p.set (&qfields::handvel, across * thrustCheck);
+	const float swung = qc::VR_Melee_ThrustsPointFirst (p, handMain, along);
+	p.set (&qfields::handvel, a * -thrustCheck);
+	const float pommel = qc::VR_Melee_ThrustsPointFirst (p, handMain, along);
+	p.set (&qfields::handvel, vel0);
+	Con_Printf ("wpnstate: the sword held %.2f of the way to its point: point first %g, swung across %g, pommel first %g\n",
+	            hs,
+	            point,
+	            swung,
+	            pommel);
+	say ("a thrust along its blade, point first, strikes with its point", point != 0.0f);
+	say ("swung across it or pommel first, its point does not lead", swung == 0.0f && pommel == 0.0f);
+}
+
 void takeFrame ()
 {
 	QCPP_VM ();
@@ -330,6 +346,8 @@ void takeFrame ()
 		startCase (ws.index + 1);
 		return;
 	}
+	if (wid () == widSword)
+		pointFirstChecks ();
 	qc::VR_ET_To (0.0f);
 	ws.step = Step::Stab;
 }
