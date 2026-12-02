@@ -16741,3 +16741,12 @@ hands grab ledges as before (no wall-jump gate there).
   case leaves is over.
 ## crouchgun (flat7)
 vr_flat_crouch_gun_fwd / vr_flat_crouch_gun_up (default 0, -10..10, rows "Crouch: Gun Forward/Up" in Debug > Tunables): the held weapon crouched moves that far forward/up, scaled by the crouch ratio (flatplay targetOffset, beside vr_flat_crouch_gun_out). Test: vr_flat_crouchgun_test (5 checks, in flatslide_test.sh), scenario flat_crouch_gun.
+## flipgrip3 (N while dual wielding)
+Flat-screen N (vr_flat_key_ammo) with a weapon in each hand now always goes to the right (main) hand, whichever hand attacked
+last (the "last attacked" rule is gone, `ReloadState::lastHand` with it); the left hand only when it alone holds a weapon.
+What that hand holds decides (QC VR_Impulse_WeaponButton): a gun with another ammo type switches ammo, a weapon without one
+whose grip may flip flips its grip. The "weapon picked up" sound was ToggleSecondaryAmmo's refusal click (weapons/lock4.wav,
+Quake's ammo pickup sound) from `vr_ammo_switch_empty_hand` (default 1: the other hand must be empty); flat-screen play now
+skips that rule (Quake/game/weapons.cpp; no other hand to reach for ammo with). The headset's per-hand button keeps it
+(a setting he can turn off). Test: flat_ammo_key_test.sh 19/0 (new: left attacked last still the main hand; nailgun right
+with a left dagger switches ammo, no refusal; a dagger in each hand flips the right one).
