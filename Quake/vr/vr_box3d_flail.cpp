@@ -62,8 +62,8 @@ constexpr za::U64 flailMask  = catWorld | catMover | catActor | catProp | catFix
 constexpr int     userBase   = -1000; // its head's shape's user number: userBase - (client * 2 + hand), no entity's
 constexpr float   headRadius = 4.4f; // units: its ball and its spikes' bases (vr_admelee.cpp's head, drawn at its size)
 constexpr float   ringReach = qvr::admelee::flailRingReach; // units: from the ball's middle to the ring its chain holds
-constexpr float   hitCooldown = 0.2f;                       // s (game): the same thing struck again by the same head
-constexpr float   teleport    = 1.5f; // m: the anchor further than this from where it was: carried there
+constexpr float   hitCooldown        = 0.2f;                // s (game): the same thing struck again by the same head
+constexpr float   box3dFlailTeleport = 1.5f; // m: the anchor further than this from where it was: carried there
 constexpr float   handJump = 25.f; // m/s (real): the handle's end moving faster than this jumped (carried, not swung)
 constexpr float jumpLeast = 0.5f; // m: and never a move shorter than this (the hand's place arrives in bursts in slow motion)
 // The head never faster than vr_flail_max_speed m/s (real; the author's note vrfiringrange_2026-10-23_17-33-56: a
@@ -350,7 +350,7 @@ void carryWithPlayer(Head& head, edict_t* player, float dt)
     }
     const glm::vec3 shift = origin - head.frameOrigin;
     glm::vec3       vel{0.f};
-    if (head.frameKnown && dt > 0.f && glm::length(shift) / world->m2u <= teleport)
+    if (head.frameKnown && dt > 0.f && glm::length(shift) / world->m2u <= box3dFlailTeleport)
     {
         const float turn = za::remainder(yaw - head.frameYaw, 360.f);
         // (His speed this frame, units/s; a step up a stair, faster than a hand, kept out of it: the last one stands.)
@@ -452,7 +452,7 @@ void syncFlails(float dt)
             // weapon's; carried too, not whipping the head at it.)
             const float realDt = dt / handTime();
             const float moved  = glm::distance(now, at) / world->m2u;
-            if (moved > teleport || moved > za::max(jumpLeast, handJump * realDt))
+            if (moved > box3dFlailTeleport || moved > za::max(jumpLeast, handJump * realDt))
             {
                 // (A teleport, a load: the head carried along, as it hung from the anchor.)
                 // (Not into the level: short of what lies between the anchor and there, by its radius.)

@@ -27,7 +27,7 @@ constexpr int chunkMax = 2048;           // snd_mix.c's PAINTBUFFER_SIZE: the mo
 constexpr float queueMaxSeconds = 0.25f; // his device's queue past this (its clock ahead of the mix's): cleared, caught up
 
 // seat-shared: the desk player's output (one desk seat, one device)
-struct State
+struct DeskaudioState
 {
     Mode                   mode     = None;
     bool                   testSink = false;
@@ -240,7 +240,7 @@ extern "C" float VR_DeskAudioLevel()
 
 extern "C" void VR_DeskAudioOut(const portable_samplepair_t* buffer, const int count)
 {
-    deskaudio::State& s = deskaudio::state;
+    deskaudio::DeskaudioState& s = deskaudio::state;
     if (!s.device || count <= 0)
     {
         return; // (the test's sink: painted and measured, nowhere to go)

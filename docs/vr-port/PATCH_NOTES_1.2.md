@@ -2,7 +2,7 @@
 
 **1.2 — draft.** Version 1.2, compared with 1.1.0 (whose notes, archive/PATCH_NOTES_1.1.md, are final). Drafted 2026-11-28 from
 `git log v1.1.0..origin/next`, archive/PATCH_NOTES_1.1.1.md (the running notes of the betas, which this file replaces at the
-release), RELEASE_NOTES_1.2.md (the six betas), the ROUND docs up to ROUND26 and quakevr/checklist.txt; splitscreen
+release), RELEASE_NOTES_1.2.md (the betas), the ROUND docs up to ROUND26 and quakevr/checklist.txt; splitscreen
 from agent/split's SPLITSCREEN.md (it merges into next soon). Defaults are the shipped ones on `next`; personal
 settings never count. Lines I could not confirm as player-visible or default-on are listed in archive/DEVLOG_1_2.md, "Verify".
 
@@ -11,7 +11,7 @@ back**, rebuilt for VR (co-op and deathmatch, room codes, voice chat, bots with 
 four players to one PC, and Quake VR now runs **standalone on a Meta Quest**. Enemies grow too: the beasts wear
 armour, **elites** hunt harder, armed humanoids shield their eyes from your flashlight and keep shooting from the floor.
 On the flat screen, reloads, melee, throwing, grabbing and gamepads are all rebuilt. Dwell and Quoth join Arcane
-Dimensions as playable campaigns. Everything from the six 1.2 betas is included.
+Dimensions as playable campaigns. Everything from the eight 1.2 betas is included.
 
 Your settings carry over: configs from 1.0.x, 1.1 and the 1.2 betas are migrated on first start. Settings you left at an
 old default move to the new one and values you changed stay yours.
@@ -58,6 +58,11 @@ old default move to the new one and values you changed stay yours.
 - Everyone's features work as one: monsters chase whoever they are after, an elite shows its dye on every tile, armour on
   the beasts, dazzle, dual reloads, ropes. Up to four seats, the server keeping room for a later drop-in.
 - Known: flat screen only, controllers for players 2 to 4 (the keyboard and mouse belong to player 1).
+- **Splitscreen runs about five times faster** with two flat seats (about 54 to 275 frames a second on our test PC):
+  each player's own underwater view, his kicks, stomps, leg sweeps and wall jumps seen by the others (online too), and
+  an icon of each player's controls (headset, keyboard and mouse, gamepad) beside his floating name.
+- **VR + desk seat**: the headset's controllers drive the VR player only, tools act for the player who used them, the
+  VR player's iron sights keep his colour, a player joining a single-start map appears beside the start.
 
 ## Multiplayer and bots (beta)
 
@@ -66,7 +71,7 @@ bodies and voices. It is a **beta**: tested on every build, but with little play
 The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - **Coop and deathmatch, up to 16 players**, from Multiplayer > Host Game; everyone needs this version (network
-  version 52).
+  version 55).
 - **Join by room code**: the host's Host Game page shows a 6-letter code; the others type it at Join Game > Join by room
   code (or `connect @CODE`). The room service only introduces the two games (UDP hole punching): no port forwarding
   through most home routers. Behind a router that doesn't allow it you are told so, and the host forwards UDP 26000.
@@ -90,7 +95,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Proximity voice chat** (Opus, RNNoise noise suppression): push-to-talk or voice activation, heard at the talker's
   head; per-player mute and volume (Options > Voice Chat).
 - **Server Browser** with favourites, recent and LAN servers (maps, players, pings); a server whose version differs shows
-  "v52" instead of a ping and refuses cleanly, naming the release to install. Map Library maps you lack install on
+  "v55" instead of a ping and refuses cleanly, naming the release to install. Map Library maps you lack install on
   joining; a joining player switches to the server's campaign (or is told why not), and his map file (with its
   permanent entities) is checked against the server's.
 - **Coming and going**: friends join a coop game in progress; a player who leaves or crashes and comes back by the same
@@ -139,6 +144,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   bayonet gun stabs in and sticks wherever you hold it, and leaves no ghost gun in your hand.
 - **Steam Frame controllers** are supported (thanks to Kasper Olesen).
 - **Taking the headset off pauses** a single player game.
+- **Equipment Anchor: Headset** (Holster Calibration): holsters and pouches keep their place from your head; **Pouch
+  Grab Button** (Grip, Trigger or Either) for taking ammo; lying-down crawling moves the legs as on a flat screen.
 
 ## Flat-screen play
 
@@ -175,6 +182,15 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Third-person camera and fly camera** behave with weapons lying around; `-window` makes a normal window, `-windowpos`
   places it; no attract-mode demos.
 - **A flat player aiming down the sights looks the part** to others and in the third-person camera.
+- **Wall jumps** (also in the headset): jump again in the air beside a wall to push off it, up to three an airtime, for
+  stamina. **Stomp**: a kick looking almost straight down raises the knee and stamps, with a sound for the material.
+- **Kicks**: aimed a little by the camera, a kick on a gun disarms, Quad Damage kicks harder, kicks and shoves throw 60%
+  as far with less of your run in it, a second blow on a staggering enemy topples it; the leg sweep swooshes on a miss,
+  moves the camera and fells the training dummy; Debug > Show Front Kick Spot.
+- **Mantling** with the forearms on the ledge, weapons in the hands, also in first person (on); **rope, pole and chain
+  climbing redone** (hand over hand, relaxed wrists, arms in front on monkey bars); a slower crawl that slides, with a
+  one-handed weapon joining it; the camera at the body's eye height; the third-person camera follows your ragdoll, has
+  angle offsets and F10 toggles it; the underwater view as in VR, without warping the menu; a calmer flashlight bob.
 
 ## Weapons and reloads
 
@@ -233,6 +249,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   Dimensions' and Quoth's soldiers are armed humanoids in their own looks; Dwell's monsters fight in its maps.
 - **Armour on you** keeps its plates; armour dye and the armour skins are muted and grittier, tiers still told apart.
 - **Climbing monsters**: a knight or ogre knocked off a ledge catches the lip softly and pulls itself up.
+- **Downed gunmen fire every gun**, sooner, reload lying, roll and swivel to aim, aim the gun (not the forearm); **Gun
+  Collides With Owner** (on); the expansions' explosive boxes are loose props; lifts wait for a monster under them; the
+  dazzle pose only while upright.
 
 ## Movement and physics
 
@@ -294,6 +313,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   app no longer leaves the next launch loading; the app is named Quake VR: UNLEASHED and signed with Quake VR's own
   release key (a Quest cannot update from a differently signed build: beta 1 and 2 players uninstall once, saves backed up).
 - The Quest cannot relight maps: Setup copies the maps your PC relit.
+- The room's reverb at half the mix's rate: about 1 ms a frame less in big open maps.
 
 ## Graphics
 
@@ -305,6 +325,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   only after a real failed start.
 - Standalone and the other presets (Graphics Presets page) put back what they changed when you pick another.
 - Gear lights dim (9 flat, the wrist's side button in the headset); the elite's rim glow lights dark rooms.
+- **NVIDIA DLSS** (DLAA to Ultra Performance), **DLSS Frame Generation** (2x to 4x) and **NVIDIA Reflex** (On, On +
+  Boost) on a flat screen with an RTX card, Sharpening on top of DLSS, DLSS in every splitscreen tile.
 
 ## Menus, controls and quality of life
 
@@ -340,6 +362,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Linux**: a plain tarball beside the Flatpak (`./quakevr.sh`, `--flat`).
 - **Installer**: Quest page, Dwell, Quoth, reliefs, collision prepared at install time, never installs an older
   QuakeVR.zip beside it.
+- **Linux**: the Flatpak and tarball build again. The Windows build is CMake + Ninja (`qvr.ps1`), no Visual Studio
+  solution; a faster start (DLSS starts in the background, the hub's first frame sooner).
 
 ## Fixes
 

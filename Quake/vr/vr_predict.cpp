@@ -1782,7 +1782,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): no state from the server: his own walk drawn as
 // it comes until one, B8. seat-shared: the reset hook (it clears the current seat's)
-mem::Reset clientStateReset{"predict", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
+mem::Reset predictClientStateReset{"predict", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
 } // namespace
 
 void correctionTotals(za::U64& n, double& sum)

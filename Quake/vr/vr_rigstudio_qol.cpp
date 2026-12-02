@@ -156,7 +156,7 @@ struct NamedSet
     za::String name, poses, grips, stretch;
 };
 
-struct Test
+struct RigstudioQolTest
 {
     int            phase{-1};
     int            wait{0};
@@ -197,10 +197,10 @@ struct Qol
     int  fixRound{-1}, fixWait{0};
     char fixReport[200]{};
     // The views
-    bool  ortho{false}, isolate{false};
-    bool  keptWorld{false};
-    float keepWorld{1.f};
-    Test  t;
+    bool             ortho{false}, isolate{false};
+    bool             keptWorld{false};
+    float            keepWorld{1.f};
+    RigstudioQolTest t;
 };
 Qol q; // seat-shared: the Rig Studio is one flat-screen window (closed under a headset, never per seat)
 
@@ -476,7 +476,7 @@ void spawnGrid(int klass)
 }
 
 // What a note's arms say is wrong (each issue's measure in `worst`), the subject's aim too when `aimed`.
-unsigned measure(const posestudio::Note& n, float* worst, bool subject)
+unsigned rigstudioQolMeasure(const posestudio::Note& n, float* worst, bool subject)
 {
     for (int i = 0; i < numIssues; i++)
     {
@@ -600,7 +600,7 @@ void liveProblems()
     if (subjectHoldsKey() && !st.dragging && host_framecount - q.holdSince > settleFrames && q.ghost.capture == 0 &&
         !q.ghost.ab)
     {
-        record(st.subjKind, st.subjClass, st.pdPose, keyPhase(), measure(st.note, worst, true), worst, true);
+        record(st.subjKind, st.subjClass, st.pdPose, keyPhase(), rigstudioQolMeasure(st.note, worst, true), worst, true);
     }
     if (q.scanning || st.tool != Tool::PoseKeys || host_framecount - q.holdSince <= settleFrames)
     {
@@ -613,7 +613,7 @@ void liveProblems()
         {
             continue;
         }
-        record(g.kind, g.klass, q.holdPose, q.holdPhase, measure(g.note, worst, false), worst, true);
+        record(g.kind, g.klass, q.holdPose, q.holdPhase, rigstudioQolMeasure(g.note, worst, false), worst, true);
     }
 }
 
@@ -695,7 +695,7 @@ void scanTick()
             const GridEnt& g = q.g[i];
             if (g.noteFrame >= 0 && host_framecount - g.noteFrame <= 5 && g.klass == klass && g.kind >= 0)
             {
-                record(g.kind, klass, q.holdPose, q.holdPhase, measure(g.note, worst, false), worst, false);
+                record(g.kind, klass, q.holdPose, q.holdPhase, rigstudioQolMeasure(g.note, worst, false), worst, false);
                 q.scanCount++;
             }
         }
@@ -1198,7 +1198,7 @@ void fixTick()
     }
     q.fixWait = 0;
     float          worst[numIssues];
-    const unsigned flags = measure(st.note, worst, true);
+    const unsigned flags = rigstudioQolMeasure(st.note, worst, true);
     if (q.fixRound >= fixRounds || !(flags & (IssueReach | IssuePushed)) || !fixStep())
     {
         q_snprintf(q.fixReport,
@@ -1847,7 +1847,7 @@ void checkOverlay(char* text, int size, bool& ok)
 
 void testTick()
 {
-    Test& t = q.t;
+    RigstudioQolTest& t = q.t;
     if (t.phase < 0)
     {
         return;
@@ -2196,14 +2196,14 @@ void testTick()
     }
 }
 
-void test_f()
+void rigstudioQolTest_f()
 {
     if (!st.open)
     {
         Con_Printf("rigstudio_qol: the studio is not open (vr_rigstudio monster_vr_grunt 4)\n");
         return;
     }
-    q.t       = Test{};
+    q.t       = RigstudioQolTest{};
     q.t.phase = 0;
 }
 
@@ -2569,7 +2569,7 @@ void qolDraw(ImDrawList* dl)
         {
             float worst[numIssues];
             Row   r;
-            r.flags = measure(g.note, worst, false);
+            r.flags = rigstudioQolMeasure(g.note, worst, false);
             for (int k = 0; k < numIssues; k++)
             {
                 r.worst[k] = worst[k];
@@ -2815,7 +2815,7 @@ void qolBeforeLoad()
 void qolInit()
 {
     Cmd_AddCommand("vr_rigstudio_qol", qol_f);
-    Cmd_AddCommand("vr_rigstudio_test_qol", test_f);
+    Cmd_AddCommand("vr_rigstudio_test_qol", rigstudioQolTest_f);
     Cmd_AddCommand("vr_rigstudio_test_classes", classTest_f);
 }
 

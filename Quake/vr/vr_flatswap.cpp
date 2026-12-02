@@ -290,7 +290,7 @@ struct Frame
     return v;
 }
 
-void report_f()
+void flatswapReport_f()
 {
     Con_Printf("flatswap: running %d, %s, holder %s, sent %d, seen %d, share %.2f; presses %d, swaps %d (anim %g)\n",
                sw().running ? 1 : 0,
@@ -387,7 +387,7 @@ void judgeDips()
 
 void init()
 {
-    Cmd_AddCommand("vr_flatswap_report", report_f);
+    Cmd_AddCommand("vr_flatswap_report", flatswapReport_f);
     Cmd_AddCommand("vr_flatswap_vis_report", visReport_f); // the watch through the last swap (vr_flatswap_test 3)
 }
 

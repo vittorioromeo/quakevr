@@ -422,7 +422,7 @@ void syncMark(const char* why)
     add(ZA_MOVE(e));
 }
 
-void start()
+void highlightsStart()
 {
     if (session.active)
     {
@@ -487,7 +487,7 @@ void onCvar(cvar_t* var)
 {
     if (var->value != 0.f)
     {
-        start();
+        highlightsStart();
     }
     else
     {

@@ -171,7 +171,7 @@ struct PermScratch
         return qvr::mem::list(poly, clipped);
     }
 };
-mem::Scratch<PermScratch> scratch{"permdecals"};
+mem::Scratch<PermScratch> permdecalsScratch{"permdecals"};
 
 // A mark's frame, worked out once for every face it is tried on.
 struct Frame
@@ -494,8 +494,8 @@ bool bakeFace(const qmodel_t* m, int index, const Stamp& s, const Frame& f, bool
     {
         return false;
     }
-    za::Vector<glm::vec3>& poly    = scratch.poly;
-    za::Vector<glm::vec3>& clipped = scratch.clipped;
+    za::Vector<glm::vec3>& poly    = permdecalsScratch.poly;
+    za::Vector<glm::vec3>& clipped = permdecalsScratch.clipped;
     poly.clear();
     for (int e = 0; e < surf.numedges; e++)
     {

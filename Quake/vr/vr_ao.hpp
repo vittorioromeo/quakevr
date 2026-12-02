@@ -39,6 +39,20 @@ void shutdown();
 // bound as the shaders' uniform block (binding 2). Always binds one (empty when off).
 void upload();
 
+// vr_ao_seat_test (aoseat; vr_ao_seat_test.cpp): seat `s`'s occluders as last chosen (each seat's own, round its own
+// view): up to `max` of their owners and groups (playerGroup: the seat's own body's shapes) into `out`, the view they
+// were chosen round into `eye`, the frame they were chosen in into `frame` (-1: never); their count.
+inline constexpr float playerGroup = 1.f;
+struct SeatOccluder
+{
+    const struct entity_s* owner;
+    float                  group;
+    float                  low; // its lowest point's height (aoseat2: a body's standing shape on its own floor)
+};
+[[nodiscard]] int seatOccluders(int s, SeatOccluder* out, int max, float eye[3], int& frame);
+void              registerSeatTest(); // vr_ao_seat_test (vr_main.cpp's commands)
+void              seatTestFrame();    // its step, once a host frame (the seats' test frame, vr_seatplay.cpp)
+
 // The load's last frame behind the loading screen (VR_SignonPrewarm): the bakes finished so far taken in, their models'
 // vertex buffers built again now, not in the first frame drawn (upload's: 17-35 ms after a cold load).
 void integrateFinished();

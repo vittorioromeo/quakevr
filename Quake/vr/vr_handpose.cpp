@@ -175,12 +175,12 @@ struct HandposeScratch
         return qvr::mem::list(model, planes, fist);
     }
 };
-mem::Scratch<HandposeScratch> scratch{"handpose"};
+mem::Scratch<HandposeScratch> handposeScratch{"handpose"};
 
 void makeShape(int h, const glm::vec3& rot, const glm::vec3& muzzle)
 {
     za::Vector<glm::vec3>& out   = shape[h];
-    za::Vector<glm::vec3>& model = scratch.model;
+    za::Vector<glm::vec3>& model = handposeScratch.model;
     out.clear();
     out.pushBack(glm::vec3{0.f});
     out.pushBack(muzzle);
@@ -224,7 +224,7 @@ float gunPlanes(const glm::vec3& hand, const za::Vector<glm::vec3>& pts, const g
 // from there (three rounds at most: a corner, a curved wall).
 void gunDepenetrate(glm::vec3& hand, const za::Vector<glm::vec3>& pts)
 {
-    za::Vector<Plane>& planes = scratch.planes;
+    za::Vector<Plane>& planes = handposeScratch.planes;
     planes.clear();
     glm::vec3 p{0.f};
     for (int round = 0; round < 3; round++)
@@ -789,10 +789,10 @@ void fistLine(int h, float gunOff, float eye)
 {
     const float cm      = 100.f / units::metresToUnits();
     float       fistOff = -1.f;
-    if (view::drawnHandSurface(h, scratch.fist, nullptr) && !scratch.fist.empty())
+    if (view::drawnHandSurface(h, handposeScratch.fist, nullptr) && !handposeScratch.fist.empty())
     {
         fistOff = offMost;
-        for (const glm::vec4& p : scratch.fist)
+        for (const glm::vec4& p : handposeScratch.fist)
         {
             fistOff = za::min(fistOff, wallOff(glm::vec3{p}));
         }
@@ -805,7 +805,7 @@ void fistLine(int h, float gunOff, float eye)
 
 void gunWallDepth_f()
 {
-    za::Vector<glm::vec3>& pts = scratch.model;
+    za::Vector<glm::vec3>& pts = handposeScratch.model;
     const float            cm  = 100.f / units::metresToUnits();
     for (int h = 0; h < HAND_COUNT; h++)
     {
@@ -872,7 +872,7 @@ void gunWallDepth_f()
         fistLine(h, gunOff * cm, eye * cm);
     }
     pts.clear();
-    scratch.fist.clear();
+    handposeScratch.fist.clear();
 }
 
 void reset()
@@ -887,7 +887,7 @@ void reset()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the hands' memory, with the weights'.
-mem::Reset clientStateReset{"handpose", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+mem::Reset handposeClientStateReset{"handpose", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
 } // namespace
 
 } // namespace qvr::handpose

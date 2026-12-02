@@ -166,7 +166,7 @@ extern "C" void M_Splitscreen_StartNow()
     startNow();
 }
 
-void start()
+void splitjoinStart()
 {
     if (sv.active)
     {
@@ -218,7 +218,7 @@ void activate()
     {
         case RowStart:
             sound("misc/menu2.wav");
-            start();
+            splitjoinStart();
             return;
         case RowBack:
             sound("misc/menu2.wav");
@@ -254,7 +254,7 @@ void padPress(const int k, const int key)
             }
             if (key == PadStart)
             {
-                localMpGame() ? backToGame() : start();
+                localMpGame() ? backToGame() : splitjoinStart();
             }
             return;
         case PadB:
@@ -658,11 +658,11 @@ void jstage()
             {
                 return;
             }
-            const bool start = t.stage == 17;
+            const bool splitjoinStart = t.stage == 17;
             jcheck(seatOfPad(lastPad) == lastPad + 1 && slotOfSeat(lastPad + 1) > 0 && !M_Splitscreen_Open() &&
                        key_dest == key_game,
                    va("its %s joins the running game directly (seat %d, slot %d, no screen)",
-                      start ? "Start" : "A",
+                      splitjoinStart ? "Start" : "A",
                       lastPad + 2,
                       slotOfSeat(lastPad + 1)));
             t.wait = 8; // (let go meanwhile: the press that joined is no press in the seat)

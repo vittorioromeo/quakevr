@@ -128,7 +128,7 @@ void finish()
     return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
 }
 
-[[nodiscard]] int slotOf(const int s)
+[[nodiscard]] int seatsyncSlotOf(const int s)
 {
     for (int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)
     {
@@ -142,7 +142,7 @@ void finish()
 
 [[nodiscard]] edict_t* playerOf(const int s)
 {
-    const int slot = slotOf(s);
+    const int slot = seatsyncSlotOf(s);
     return slot >= 0 ? svs.clients[slot].edict : nullptr;
 }
 

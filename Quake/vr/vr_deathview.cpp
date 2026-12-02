@@ -58,7 +58,7 @@ namespace
 
 constexpr float eyeAlong = 0.7f; // the eyes: this share of the way from the head bone's pivot (the neck) to its end
 
-struct State
+struct DeathviewState
 {
     int       frame{-1};                   // host_framecount of the last update
     bool      active{false};               // the Immersive view holds
@@ -83,9 +83,9 @@ struct State
     float vomitYawRef{0.f};
 };
 // splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::DeathView)
-[[nodiscard]] State& state()
+[[nodiscard]] DeathviewState& state()
 {
-    return seat::part<State>(seat::current(), seat::Part::DeathView);
+    return seat::part<DeathviewState>(seat::current(), seat::Part::DeathView);
 }
 
 // The ragdoll body of player `player` (a listen server's edicts; QC vr_deathdoll.qc): its edict, 0 none.
@@ -266,7 +266,7 @@ void update(const hands::State& s)
     ragdoll::hideHeadOf(state().headValid && weight() > 0.5f ? state().doll : 0);
 }
 
-void status_f()
+void deathviewStatus_f()
 {
     const progs::FieldOffsets& f = progs::fields();
     edict_t*                   p = progs::edictAt(cl.viewentity);
@@ -408,19 +408,19 @@ bool bodyEyes(glm::vec3& eyes)
 
 void clear()
 {
-    state() = State{};
+    state() = DeathviewState{};
     ragdoll::hideHeadOf(0);
 }
 
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the death view.
-mem::Reset clientStateReset{"deathview", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset deathviewClientStateReset{"deathview", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_death_view_status", status_f);
+    Cmd_AddCommand("vr_death_view_status", deathviewStatus_f);
 }
 
 } // namespace qvr::deathview

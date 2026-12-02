@@ -8627,7 +8627,7 @@ void VR_ETS_Step ()
 		// cvar_set("vr_embed", "1");
 		bi::cvar_set (qstr::vr_embed, qstr::n1);
 		// cvar_set("vr_embed_skewer_most", "3");
-		bi::cvar_set (qstr::vr_embed_skewer_most, qstr::n3);
+		bi::tune_set (qstr::vr_embed_skewer_most, qstr::n3);
 		// localcmd("+grabmain\n");
 		bi::localcmd (qstr::grabmain_nl);
 		// VR_ET_To(10);
@@ -11571,7 +11571,9 @@ void VR_LA_Step ()
 		// float sp = 8; // (past Fling Speed, 4 m/s since 2026-11-08: a hard swing, a hard shake)
 		sp = 8.0f;
 		// float go = 40;
-		go = 40.0f;
+		// (12 cm per m/s of Fling Speed, at least 40: his 6 m/s since a49166efac, 2026-11-11 (it was 4), and the 40 cm move's
+		// ease brought the part to 4.9 m/s at most, under 6: it stayed on. A faster move doesn't: 12 m/s read 4.3)
+		go = qbi::max_ (40.0f, 12.0f * qbi::cvar_hget (G->cvarh_vr_embed_cuton_fling));
 		// VR_EH_HandTo(vr_la_h0 + normalize(vr_la_side + '0 0 1') * go * cm, go * cm / VRMetersToUnits() / sp);
 		v9 = qbi::normalize (G->vr_la_side + glm::vec3 (0.0f, 0.0f, 1.0f)) * go;
 		v9 = G->vr_la_h0 + (v9 * cm);
@@ -12511,7 +12513,7 @@ void VR_Embed_TestFrame ()
 			// cvar_set("vr_decap_pop_roll", "0"); // (a cut's chance always wins)
 			bi::cvar_set (qstr::vr_decap_pop_roll, qstr::n0);
 			// cvar_set("vr_embed_cuton", "1");
-			bi::cvar_set (qstr::vr_embed_cuton, qstr::n1);
+			bi::tune_set (qstr::vr_embed_cuton, qstr::n1);
 			// vr_eh_home = VR_Player().origin;
 			G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 			// vr_la_home = vr_eh_home;

@@ -656,7 +656,7 @@ struct Row
     return out;
 }
 
-void report_f()
+void profileSystemsReport_f()
 {
     if (!active)
     {
@@ -1243,7 +1243,7 @@ void stop()
 
 void init()
 {
-    Cmd_AddCommand("vr_profile_report", report_f);
+    Cmd_AddCommand("vr_profile_report", profileSystemsReport_f);
     Cmd_AddCommand("vr_profile_csv_toggle", csvToggle_f);
     Cmd_AddCommand("vr_frame_log", frameLog_f);
 }

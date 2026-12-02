@@ -199,7 +199,7 @@ void hit(float damage, const glm::vec3& from, bool directed, const char* what)
     }
 }
 
-void test_f()
+void painknockTest_f()
 {
     if (Cmd_Argc() < 2)
     {
@@ -377,12 +377,12 @@ void reset()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the knocks.
-mem::Reset clientStateReset{"painknock", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+mem::Reset painknockClientStateReset{"painknock", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
 } // namespace
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_pain_test", test_f);
+    Cmd_AddCommand("vr_pain_test", painknockTest_f);
 }
 
 } // namespace qvr::painknock

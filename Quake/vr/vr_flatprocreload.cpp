@@ -385,15 +385,15 @@ Lock& lk()
     return seatState().lk;
 }
 
-constexpr int procBitBase  = 16; // STAT_QVR_FLATRELOAD: 16 the off hand's gun, 32 the main's (QC VR_FlatReload_ProcBit)
-constexpr int procOnBit    = 64; // the procedural reload on: the pouch shown (QC VR_FLATRL_PROC_ON)
-constexpr int ssgOpenFlag  = 32; // STAT_QVR_WEAPONFLAGS: QC QVR_WPNFLAG_SSG_OPEN
-constexpr int noMagFlag    = 16; // and QVR_WPNFLAG_NOMAG (a magazine gun with none in)
-constexpr int rvOpenBit    = 4096; // STAT_QVR_REVOLVER(2): its cylinder swung out (QC VR_Revolver_HandFrame's hud)
-constexpr int rvChambers   = 6;
-constexpr float pi         = 3.14159265f;
-constexpr float attachTime = 0.12f; // (s: the drawn free hand onto the drawn gun and off it, attachDrawn)
-constexpr float gripTime   = 0.08f; // (s: the free hand's fingers onto the item and off it, gripShare)
+constexpr int procBitBase = 16; // STAT_QVR_FLATRELOAD: 16 the off hand's gun, 32 the main's (QC VR_FlatReload_ProcBit)
+constexpr int procOnBit   = 64; // the procedural reload on: the pouch shown (QC VR_FLATRL_PROC_ON)
+constexpr int ssgOpenFlag = 32; // STAT_QVR_WEAPONFLAGS: QC QVR_WPNFLAG_SSG_OPEN
+constexpr int noMagFlag   = 16; // and QVR_WPNFLAG_NOMAG (a magazine gun with none in)
+constexpr int rvOpenBit   = 4096; // STAT_QVR_REVOLVER(2): its cylinder swung out (QC VR_Revolver_HandFrame's hud)
+constexpr int rvChambers  = 6;
+constexpr float flatprocreloadPi = 3.14159265f;
+constexpr float attachTime       = 0.12f; // (s: the drawn free hand onto the drawn gun and off it, attachDrawn)
+constexpr float gripTime         = 0.08f; // (s: the free hand's fingers onto the item and off it, gripShare)
 
 [[nodiscard]] float timeOf(const Tunable& c, float least)
 {
@@ -998,7 +998,7 @@ void tracePath()
     }
 }
 
-void report_f()
+void flatprocreloadReport_f()
 {
     const Trip&   t    = ps().trip;
     const Reload* r    = reloadOf(t.on ? t.weapon : lk().weapon);
@@ -1194,7 +1194,7 @@ void lockPrev_f()
     {
         const glm::vec3 p = glm::normalize(
             glm::cross(from, za::abs(from.x) < 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f}));
-        return turnAbout(p, pi);
+        return turnAbout(p, flatprocreloadPi);
     }
     const glm::mat3 k = skew(glm::cross(from, to));
     return glm::mat3{1.f} + k + k * k * (1.f / (1.f + c));
@@ -1219,8 +1219,9 @@ void lockPrev_f()
     {
         const glm::vec3 h = glm::normalize(have), w = glm::normalize(want);
         float           angle = za::atan2(glm::dot(glm::cross(h, w), way), glm::dot(h, w));
-        angle                 = angle > 0.5f * pi ? angle - pi : (angle < -0.5f * pi ? angle + pi : angle);
-        a                     = turnAbout(way, angle) * a;
+        angle = angle > 0.5f * flatprocreloadPi ? angle - flatprocreloadPi
+                                                : (angle < -0.5f * flatprocreloadPi ? angle + flatprocreloadPi : angle);
+        a     = turnAbout(way, angle) * a;
     }
     return a;
 }
@@ -1352,7 +1353,8 @@ void playKey(hands::State& s, int f, int g, const Reload& r, int k, const Offset
     if (key.arc > 0.f)
     {
         // Bowed up and out (away from the body's middle) on the way, most at its middle.
-        pos += (glm::vec3{0.f, 0.f, 1.f} + right * (sideOf(f) * 0.5f)) * (key.arc * za::sin(pi * za::clamp(t, 0.f, 1.f)));
+        pos += (glm::vec3{0.f, 0.f, 1.f} + right * (sideOf(f) * 0.5f)) *
+               (key.arc * za::sin(flatprocreloadPi * za::clamp(t, 0.f, 1.f)));
     }
     const glm::vec3 rot = flatplay::blendHandAngles(fromRot, toRot, e);
     offsetsOf(s, f, pos, rot, out);
@@ -1534,7 +1536,7 @@ void applyLock(hands::State& s)
 
 void init()
 {
-    Cmd_AddCommand("vr_flatprocreload_report", report_f);
+    Cmd_AddCommand("vr_flatprocreload_report", flatprocreloadReport_f);
     Cmd_AddCommand("vr_flatprocreload_pose", pose_f);
     Cmd_AddCommand("vr_flat_prl_lock_next", lockNext_f);
     Cmd_AddCommand("vr_flat_prl_lock_prev", lockPrev_f);

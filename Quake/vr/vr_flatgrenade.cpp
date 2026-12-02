@@ -159,7 +159,7 @@ void step(float& v, bool want, float up, float down, float dt)
     v = want ? za::min(1.f, v + dt / up) : za::max(0.f, v - dt / down);
 }
 
-void report_f()
+void flatgrenadeReport_f()
 {
     Con_Printf(
         "flatgren: phase %d, hand %s; off: away %.2f hold %.2f wind %.2f follow %.2f; main: away %.2f hold %.2f wind %.2f "
@@ -366,7 +366,7 @@ void pullKey(int stat)
 
 // A place off the shoulder `sh`: `fwd` along `f`, `out` along the hand's own side of `r`, `up` along `u`, in shares of
 // the arm's reach `span`.
-[[nodiscard]] glm::vec3 place(
+[[nodiscard]] glm::vec3 flatgrenadePlace(
     const glm::vec3& sh,
     const glm::vec3& f,
     const glm::vec3& r,
@@ -396,7 +396,7 @@ void blend(hands::State& s, int h, const glm::vec3& pos, const glm::vec3& rot, f
 
 void init()
 {
-    Cmd_AddCommand("vr_flatgrenade_report", report_f);
+    Cmd_AddCommand("vr_flatgrenade_report", flatgrenadeReport_f);
 }
 
 void frame(bool on)
@@ -561,75 +561,75 @@ void apply(hands::State& s)
         hands::angleVectors({0.f, look.y, 0.f}, lf, lr, lu);
         const float side = glm::dot(sh - s.head, lr) >= 0.f ? 1.f : -1.f; // (the hand's own side, whichever is main)
 
-        const glm::vec3 holdAt = place(sh,
-                                       vf,
-                                       vr,
-                                       vu,
-                                       side,
-                                       span,
-                                       vr_flat_grenade_hold_fwd.value,
-                                       vr_flat_grenade_hold_out.value,
-                                       -vr_flat_grenade_hold_down.value);
+        const glm::vec3 holdAt = flatgrenadePlace(sh,
+                                                  vf,
+                                                  vr,
+                                                  vu,
+                                                  side,
+                                                  span,
+                                                  vr_flat_grenade_hold_fwd.value,
+                                                  vr_flat_grenade_hold_out.value,
+                                                  -vr_flat_grenade_hold_down.value);
         // The throw's motion (the grenade's and the throw key's): wound up above and beside the shoulder along the
         // look, so that it stays at the screen's upper corner (his words 2026-11-23: it went too far back), further
         // back as it charges, then out along the look in the follow-through.
         const float     back     = za::clamp(vr_flat_throw_charge_back.value, -1.f, 1.f) * geom::smooth01(a.charge);
-        const glm::vec3 windAt   = place(sh,
-                                         vf,
-                                         vr,
-                                         vu,
-                                         side,
-                                         span,
-                                         vr_flat_throw_wind_fwd.value - back,
-                                         vr_flat_throw_wind_out.value,
-                                         vr_flat_throw_wind_up.value);
-        const glm::vec3 followAt = place(sh,
-                                         vf,
-                                         vr,
-                                         vu,
-                                         side,
-                                         span,
-                                         vr_flat_throw_follow_fwd.value,
-                                         vr_flat_throw_follow_out.value,
-                                         -vr_flat_throw_follow_down.value);
-        const glm::vec3 fetchAt  = place(sh,
-                                         lf,
-                                         lr,
-                                         lu,
-                                         side,
-                                         span,
-                                         vr_flat_grenade_fetch_fwd.value,
-                                         vr_flat_grenade_fetch_out.value,
-                                         -vr_flat_grenade_fetch_down.value);
+        const glm::vec3 windAt   = flatgrenadePlace(sh,
+                                                    vf,
+                                                    vr,
+                                                    vu,
+                                                    side,
+                                                    span,
+                                                    vr_flat_throw_wind_fwd.value - back,
+                                                    vr_flat_throw_wind_out.value,
+                                                    vr_flat_throw_wind_up.value);
+        const glm::vec3 followAt = flatgrenadePlace(sh,
+                                                    vf,
+                                                    vr,
+                                                    vu,
+                                                    side,
+                                                    span,
+                                                    vr_flat_throw_follow_fwd.value,
+                                                    vr_flat_throw_follow_out.value,
+                                                    -vr_flat_throw_follow_down.value);
+        const glm::vec3 fetchAt  = flatgrenadePlace(sh,
+                                                    lf,
+                                                    lr,
+                                                    lu,
+                                                    side,
+                                                    span,
+                                                    vr_flat_grenade_fetch_fwd.value,
+                                                    vr_flat_grenade_fetch_out.value,
+                                                    -vr_flat_grenade_fetch_down.value);
         const auto      pitch    = [](const Tunable& t) { return za::clamp(t.value, -90.f, 90.f); };
 
         // Grab / Pull (H): hold-out pose for 2H props/ragdolls, and subtle forward reach-out animation when grabbing.
         // Applied before throw wind/follow so winding up B smoothly overrides from a held grab pose.
         if (a.grabHold > 0.f)
         {
-            const glm::vec3 grabHoldAt = place(sh,
-                                               vf,
-                                               vr,
-                                               vu,
-                                               side,
-                                               span,
-                                               vr_flat_grab_hold_fwd.value,
-                                               vr_flat_grab_hold_out.value,
-                                               -vr_flat_grab_hold_down.value);
+            const glm::vec3 grabHoldAt = flatgrenadePlace(sh,
+                                                          vf,
+                                                          vr,
+                                                          vu,
+                                                          side,
+                                                          span,
+                                                          vr_flat_grab_hold_fwd.value,
+                                                          vr_flat_grab_hold_out.value,
+                                                          -vr_flat_grab_hold_down.value);
             const glm::vec3 palmIn     = glm::normalize(-vr * (side * 0.85f) - vu * 0.5f);
             blend(s, h, grabHoldAt, flatplay::handFacing(h, vf, palmIn), geom::smooth01(a.grabHold));
         }
         if (a.grabReach > 0.f)
         {
-            const glm::vec3 grabReachAt = place(sh,
-                                                vf,
-                                                vr,
-                                                vu,
-                                                side,
-                                                span,
-                                                vr_flat_grab_reach_fwd.value,
-                                                vr_flat_grab_reach_out.value,
-                                                -vr_flat_grab_reach_down.value);
+            const glm::vec3 grabReachAt = flatgrenadePlace(sh,
+                                                           vf,
+                                                           vr,
+                                                           vu,
+                                                           side,
+                                                           span,
+                                                           vr_flat_grab_reach_fwd.value,
+                                                           vr_flat_grab_reach_out.value,
+                                                           -vr_flat_grab_reach_down.value);
             const glm::vec3 palmReach   = glm::normalize(-vr * (side * 0.6f) - vu * 0.8f);
             blend(s, h, grabReachAt, flatplay::handFacing(h, vf, palmReach), geom::smooth01(a.grabReach));
         }
@@ -692,15 +692,15 @@ void apply(hands::State& s)
             // The guiding hand: forward off its shoulder along the look, the fingers raised vr_flat_throw_guide_pitch
             // and turned in vr_flat_throw_guide_yaw, the palm away from him (down at pitch 0, turned forward as they
             // rise), turned about the fingers vr_flat_throw_guide_roll (out positive).
-            const glm::vec3 guideAt = place(sh,
-                                            vf,
-                                            vr,
-                                            vu,
-                                            side,
-                                            span,
-                                            vr_flat_throw_guide_fwd.value,
-                                            vr_flat_throw_guide_out.value,
-                                            vr_flat_throw_guide_up.value);
+            const glm::vec3 guideAt = flatgrenadePlace(sh,
+                                                       vf,
+                                                       vr,
+                                                       vu,
+                                                       side,
+                                                       span,
+                                                       vr_flat_throw_guide_fwd.value,
+                                                       vr_flat_throw_guide_out.value,
+                                                       vr_flat_throw_guide_up.value);
             const float     gp      = glm::radians(pitch(vr_flat_throw_guide_pitch));
             const float     gy      = glm::radians(za::clamp(vr_flat_throw_guide_yaw.value, -90.f, 90.f));
             const float     gr      = glm::radians(za::clamp(vr_flat_throw_guide_roll.value, -180.f, 180.f)) * side;

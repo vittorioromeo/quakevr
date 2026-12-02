@@ -82,7 +82,20 @@ constexpr game::StrImm vr_mock_hand_to_absolute_0 {59786}; // "vr_mock_hand_to_a
 constexpr game::StrImm vr_mock_hand_to_absolute_0_2 {59219}; // "vr_mock_hand_to_absolute 0\n"
 constexpr game::StrImm vr_mock_hand_to_absolute_1 {59510}; // "vr_mock_hand_to_absolute 1\n"
 constexpr game::StrImm vr_mock_hand_turn_main_0 {59781}; // "vr_mock_hand_turn main 0 1 0\n"
+constexpr game::StrImm vr_mock_hand_glide_0_nl {59381}; // "vr_mock_hand_glide 0\nvr_mock_hand_to off %v\n"
 } // namespace qstr
+
+// The gib's pull off the blade (states 30-31): the other hand's path, along the blade's line as it was when the pull
+// began. Not along its line each frame: the hand on the gib turns the sword in the main hand as it pulls (5 units at the
+// tip), and a hand chasing the line it moves swung wider each frame until it tore the gib off (10-12 m/s, 15-18 cm),
+// burst on the blade (14/1 "29.31 cm off" in every tree back to flipgrip2, 540efb37f3; ROUND26 propblade).
+struct PropbladePull
+{
+	glm::vec3 from {0.f}; // the hand where the pull began
+	glm::vec3 way {0.f}; // the blade's way then (to its tip)
+	float back = 0.f; // vr_ets_hb then
+};
+PropbladePull propbladePull;
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -411,7 +424,7 @@ void VR_EQ_Gib ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// cvar_set("vr_embed_skewer_most", "3");
-		bi::cvar_set (qstr::vr_embed_skewer_most, qstr::n3);
+		bi::tune_set (qstr::vr_embed_skewer_most, qstr::n3);
 		// cvar_set("vr_embed_probe", "reset");
 		bi::cvar_set (qstr::vr_embed_probe, qstr::reset);
 		// cvar_set("vr_embed_probe_gibsnap", "-1");
@@ -674,6 +687,10 @@ void VR_EQ_Gib ()
 		                            G->vr_skewer_way);
 		// vr_ets_ho = -vr_eq_off;
 		G->vr_ets_ho = 0.0f - G->vr_eq_off;
+		propbladePull.from = (E (G->self)->handpos * float (h != G->cVR_OffHand)) +
+		                     (E (G->self)->offhandpos * float (h == G->cVR_OffHand));
+		propbladePull.way = G->vr_skewer_way;
+		propbladePull.back = G->vr_ets_hb;
 		// VR_ET_To(31);
 		qc::VR_ET_To (31.0f);
 		// };
@@ -710,9 +727,11 @@ void VR_EQ_Gib ()
 			// else
 			return;
 		}
-		// VR_ETS_OffHandStep(g, -(VR_Skewer_Radius(g) + 12), vr_ets_ho);
+		// (was VR_ETS_OffHandStep(g, -(VR_Skewer_Radius(g) + 12), vr_ets_ho); now on the blade's line as the pull began, propbladePull: VR_ETS_OffHandStep's half a unit a frame along it)
 		t8 = qc::VR_Skewer_Radius (Ent (g_)) + 12.0f;
-		qc::VR_ETS_OffHandStep (Ent (g_), 0.0f - t8, G->vr_ets_ho);
+		G->vr_ets_hb = G->vr_ets_hb + qbi::max_ (-0.5f, qbi::min_ (0.5f, (0.0f - t8) - G->vr_ets_hb));
+		G->vr_et_at = propbladePull.from - propbladePull.way * (G->vr_ets_hb - propbladePull.back);
+		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_0_nl, G->vr_et_at));
 		// };
 		return;
 	}

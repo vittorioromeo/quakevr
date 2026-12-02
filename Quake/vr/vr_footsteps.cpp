@@ -87,7 +87,7 @@ constexpr const char* soleFiles[soleCount][soleTakes] = {
     {"vr/step_thud1.wav", "vr/step_thud2.wav", "vr/step_thud3.wav", "vr/step_thud4.wav", "vr/step_thud5.wav"},
 };
 
-struct Kind
+struct FootstepsKind
 {
     modelmeta::Id id;
     Sole          sole;
@@ -95,7 +95,7 @@ struct Kind
     float         gain;  // and heavier
 };
 
-constexpr Kind kinds[] = {
+constexpr FootstepsKind kinds[] = {
     {modelmeta::Id::Soldier, Sole::Boot, 1.f, 1.f},
     {modelmeta::Id::VrGrunt, Sole::Boot, 1.f, 1.f},
     {modelmeta::Id::Enforcer, Sole::Boot, 0.9f, 1.1f},
@@ -131,13 +131,13 @@ constexpr float airShare = 0.75f; // ... but never higher than this over the sol
 constexpr int    minRun       = 4;   // poses: shorter runs (a flinch) don't step
 constexpr int    nearestMost  = 16;  // vr_footstep_nearest's cap
 constexpr float  soleLift     = 6.f; // units: the sound this far over the floor (so that it isn't in it, for occlusion)
-constexpr float  minFrameTime = 0.05f; // s: a frame's pace over at least this (an animation cut short mid-think)
-constexpr float  paceEase     = 0.4f;  // a frame's share of the pace (monsters move in a frame's jumps)
-constexpr float  teleport     = 96.f;  // units in a frame: more is no walking
-constexpr float  defaultFrame = 0.1f;
-constexpr double stepsBurst   = 3.0;  // vr_footstep_rate's bucket
-constexpr float  errGoodMs    = 40.f; // vr_footstep_report's limits: sound vs the drawn contact
-constexpr float  liftGood     = 5.f;  // ... the drawn foot's mean height over its sole then
+constexpr float  minFrameTime = 0.05f;     // s: a frame's pace over at least this (an animation cut short mid-think)
+constexpr float  paceEase     = 0.4f;      // a frame's share of the pace (monsters move in a frame's jumps)
+constexpr float  footstepsTeleport = 96.f; // units in a frame: more is no walking
+constexpr float  defaultFrame      = 0.1f;
+constexpr double stepsBurst        = 3.0;  // vr_footstep_rate's bucket
+constexpr float  errGoodMs         = 40.f; // vr_footstep_report's limits: sound vs the drawn contact
+constexpr float  liftGood          = 5.f;  // ... the drawn foot's mean height over its sole then
 
 constexpr int kindCount = static_cast<int>(sizeof(kinds) / sizeof(kinds[0]));
 
@@ -163,15 +163,15 @@ struct Stats
 
 struct ModelSteps
 {
-    const qmodel_t*     model{nullptr};
-    const Kind*         kind{nullptr};
-    bool                ok{false};
-    int                 numFrames{0};
-    za::Vector<Contact> contact; // [frame * 2 + side]
-    za::Vector<int>     pose;    // each frame's
-    za::Vector<float>   footZ;   // [pose * 2 + side]: the foot's lowest
-    za::Vector<float>   footX;   // [pose * 2 + side]: its middle along the body
-    Stats               stats;
+    const qmodel_t*      model{nullptr};
+    const FootstepsKind* kind{nullptr};
+    bool                 ok{false};
+    int                  numFrames{0};
+    za::Vector<Contact>  contact; // [frame * 2 + side]
+    za::Vector<int>      pose;    // each frame's
+    za::Vector<float>    footZ;   // [pose * 2 + side]: the foot's lowest
+    za::Vector<float>    footX;   // [pose * 2 + side]: its middle along the body
+    Stats                stats;
 };
 
 struct EntSteps
@@ -189,7 +189,7 @@ struct EntSteps
     int         footFrame[2]{0, 0};
 };
 
-struct State
+struct FootstepsState
 {
     bool                 ready{false};
     int                  indices[soleCount][soleTakes]{};
@@ -207,7 +207,7 @@ struct State
     int                  droppedBudget{0};
 };
 
-State state;
+FootstepsState state;
 
 [[nodiscard]] int boneNamed(const ragdoll::Rig& rig, const char* name)
 {
@@ -476,8 +476,8 @@ bool analyse(ModelSteps& m, qmodel_t* model)
     {
         return nullptr;
     }
-    const Kind* kind = nullptr;
-    for (const Kind& k : kinds)
+    const FootstepsKind* kind = nullptr;
+    for (const FootstepsKind& k : kinds)
     {
         kind = modelmeta::is(model, k.id) ? &k : kind;
     }
@@ -499,7 +499,7 @@ bool analyse(ModelSteps& m, qmodel_t* model)
 }
 
 // How far a kind's step counts its distance (the falloff, the range, the nearest): the heavy ones as if nearer.
-[[nodiscard]] float carryOf(const Kind& kind)
+[[nodiscard]] float carryOf(const FootstepsKind& kind)
 {
     return kind.sole == Sole::Thud ? za::max(vr_footstep_heavy_carry.value, 0.05f) : 1.f;
 }
@@ -514,12 +514,12 @@ bool analyse(ModelSteps& m, qmodel_t* model)
 // The sound's way from the server: a take of its kind's sole, never the last one, at the foot.
 void play(const edict_t* e, int num, EntSteps& st, int side, float pace, float distSq, double now)
 {
-    ModelSteps& m    = *st.steps;
-    const Kind& kind = *m.kind;
-    const int   sole = static_cast<int>(kind.sole);
-    const int   pick = static_cast<int>(vrand::xorshift32(state.pickState) % (soleTakes - 1));
-    const int   take = pick >= state.last[sole] ? pick + 1 : pick;
-    state.last[sole] = take;
+    ModelSteps&          m    = *st.steps;
+    const FootstepsKind& kind = *m.kind;
+    const int            sole = static_cast<int>(kind.sole);
+    const int            pick = static_cast<int>(vrand::xorshift32(state.pickState) % (soleTakes - 1));
+    const int            take = pick >= state.last[sole] ? pick + 1 : pick;
+    state.last[sole]          = take;
 
     const float ramp = za::clamp((pace - vr_footstep_walk_speed.value) /
                                      za::max(vr_footstep_run_speed.value - vr_footstep_walk_speed.value, 1.f),
@@ -678,7 +678,7 @@ void info_f()
 // vr_footstep_report: each model's steps heard: walking and running, how loud, and how far the sound is from the drawn
 // contact; `footstep_test: N passed, M failed` on what a test expects (walking softer than running, the sounds on the
 // contacts). `vr_footstep_report quiet` without that line.
-void report_f()
+void footstepsReport_f()
 {
     int passed = 0, failed = 0;
     for (int i = 0; i < state.numModels; i++)
@@ -757,7 +757,7 @@ void qvr::footsteps::precache()
 void qvr::footsteps::registerCommands()
 {
     Cmd_AddCommand("vr_footstep_info", info_f);
-    Cmd_AddCommand("vr_footstep_report", report_f);
+    Cmd_AddCommand("vr_footstep_report", footstepsReport_f);
 }
 
 extern "C" void VR_Footsteps_Frame(void)
@@ -833,7 +833,7 @@ extern "C" void VR_Footsteps_Frame(void)
             const glm::vec2 here{e->v.origin[0], e->v.origin[1]};
             const float     moved = glm::length(here - st.at);
             const float     since = static_cast<float>(now - st.frameAt);
-            if (st.frame >= 0 && since > 0.f && moved <= teleport)
+            if (st.frame >= 0 && since > 0.f && moved <= footstepsTeleport)
             {
                 st.pace += (moved / za::max(since, minFrameTime) - st.pace) * paceEase;
             }

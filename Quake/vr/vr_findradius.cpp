@@ -90,7 +90,7 @@ struct Tracking
         return mem::list(state, listed);
     }
 };
-mem::Cache<Tracking> tracking{"findradius", mem::Never};
+mem::Cache<Tracking> findradiusTracking{"findradius", mem::Never};
 
 // One search's lists (the main thread).
 struct Lists
@@ -113,7 +113,7 @@ struct Stats
 };
 Stats stats;
 
-[[nodiscard]] edict_t* edictAt(int e)
+[[nodiscard]] edict_t* findradiusEdictAt(int e)
 {
     return reinterpret_cast<edict_t*>(
         reinterpret_cast<byte*>(sv.qcvm.edicts) + static_cast<za::SizeT>(e) * sv.qcvm.edict_size);
@@ -156,7 +156,7 @@ void resetAll(Tracking& t)
     {
         return nullptr;
     }
-    Tracking& t = tracking;
+    Tracking& t = findradiusTracking;
     if (static_cast<int>(t.state.size()) != sv.qcvm.max_edicts)
     {
         resetAll(t);
@@ -302,7 +302,7 @@ void mayMoveAdd(int e)
         m.list.clear();
         for (int e = 1; e < sv.qcvm.num_edicts; e++)
         {
-            if (isMover(edictAt(e)))
+            if (isMover(findradiusEdictAt(e)))
             {
                 m.listed[static_cast<za::SizeT>(e)] = 1;
                 m.list.pushBack(e);
@@ -412,7 +412,7 @@ void gridSearch(Tracking& t, const float* org, float rad, za::Vector<edict_t*>& 
             s = 0; // (not in use: taken again through ED_Alloc, which marks it)
             continue;
         }
-        const edict_t* ent = edictAt(e);
+        const edict_t* ent = findradiusEdictAt(e);
         if (ent->free || ent->v.solid == solidNot)
         {
             s = 0; // (skipped as it is; made solid again, or taken again, it is marked)
@@ -421,7 +421,7 @@ void gridSearch(Tracking& t, const float* org, float rad, za::Vector<edict_t*>& 
         listed[kept++] = e;
         if (wanted(ent, org, rad))
         {
-            out.pushBack(edictAt(e));
+            out.pushBack(findradiusEdictAt(e));
         }
     }
     stats.listed += static_cast<long long>(kept);
@@ -471,7 +471,7 @@ void moverSearch(MayMove& m, const float* org, float rad, za::Vector<edict_t*>& 
     for (za::SizeT i = 0; i < m.list.size(); i++)
     {
         const int e   = m.list[i];
-        edict_t*  ent = edictAt(e);
+        edict_t*  ent = findradiusEdictAt(e);
         if (e >= numEdicts || !isMover(ent))
         {
             m.listed[static_cast<za::SizeT>(e)] = 0; // (taken again, or made a mover: listed then)
@@ -642,7 +642,7 @@ extern "C" int VR_FindRadius_MoverNear(const float* org, float rad)
     {
         for (int e : *list)
         {
-            if (e < sv.qcvm.num_edicts && wanted(edictAt(e), org, r2))
+            if (e < sv.qcvm.num_edicts && wanted(findradiusEdictAt(e), org, r2))
             {
                 near = true;
                 break;
@@ -702,7 +702,7 @@ extern "C" void VR_FindRadius_Reset()
 {
     if (sv.qcvm.edicts && sv.qcvm.max_edicts > 0)
     {
-        resetAll(tracking);
+        resetAll(findradiusTracking);
         Movers& m = movers;
         m.at.clear(); // (the movers' lists begin again: movernear can't tell for two frames)
         MayMove& mm = mayMove;
@@ -720,7 +720,7 @@ namespace qvr::findradius
 
 void moverStored(int e, bool velocity)
 {
-    if (e > 0 && e < sv.qcvm.max_edicts && (velocity || isMover(edictAt(e))))
+    if (e > 0 && e < sv.qcvm.max_edicts && (velocity || isMover(findradiusEdictAt(e))))
     {
         mayMoveAdd(e);
     }
@@ -745,7 +745,7 @@ void markDirty(int e)
     if (t && e < static_cast<int>(t->state.size()))
     {
         dirty(*t, e);
-        moverNote(e, edictAt(e));
+        moverNote(e, findradiusEdictAt(e));
     }
 }
 

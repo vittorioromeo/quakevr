@@ -95,7 +95,7 @@ struct Hand
     double    gripped = -1.0; // when its blood was last put where it grips what it holds
 };
 
-struct State
+struct BloodprintsState
 {
     Foot     feet[2]{};
     int      feetLeft = 0;   // prints still to leave
@@ -121,7 +121,7 @@ struct State
     double    seconds = 0.0, worst = 0.0;           // their time in all, the worst frame's (vr_bloodprints_info)
     double    searchWorst = 0.0, placeWorst = 0.0;  // the worst bloody body search, footprint laid
 };
-State st;
+BloodprintsState st;
 
 [[nodiscard]] float metres()
 {
@@ -597,7 +597,7 @@ void handFrame(int hand, const avatar::HandPose& hp)
 
 // vr_bloodprints_test feet [n] | hands [amount] | pool [size]: your feet bloodied for `n` prints (vr_footprint_count),
 // both hands soaked (1: full), a pool of blood laid under you (a size in units: 48).
-void test_f()
+void bloodprintsTest_f()
 {
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if (!ZA_STRCMP(what, "feet"))
@@ -822,18 +822,18 @@ void frame(const hands::State& s, const avatar::HandPose* const drawnHands[2])
 
 void clear()
 {
-    st = State{};
+    st = BloodprintsState{};
 }
 
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the blood prints.
-mem::Reset clientStateReset{"bloodprints", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset bloodprintsClientStateReset{"bloodprints", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_bloodprints_test", test_f);
+    Cmd_AddCommand("vr_bloodprints_test", bloodprintsTest_f);
     Cmd_AddCommand("vr_bloodprints_info", info_f);
 }
 

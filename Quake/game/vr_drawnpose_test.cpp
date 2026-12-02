@@ -144,7 +144,12 @@ void VR_DPT_Measure (Ent g_, game::Str what)
 	F (OFS_RETURN) = qbi::vlen (E (p)->origin - dat);
 	bi::sprintf (qstr::s_volume_grip_2f_units_off, wn, grip, ang, F (OFS_RETURN));
 	t6 = ang < 3.0f;
-	qc::VR_AGT_Check (game::Str (QI (F (OFS_RETURN))), float ((grip < 2.0f) && t6));
+	// (2 units; 3 while it falls: the falling check is 0.15 s into a topple, the ragdoll's weapon moving, and the drawn
+	// pose trails the server's by that motion (the grip is exactly the server's weapon's distance from it; lying still,
+	// 0.3): the rocket launcher's 1.65 on Dec 1, 2.05 since the livelier ragdoll arms (ragfire2/3); redsuite-b
+	// 2026-12-02.)
+	qc::VR_AGT_Check (game::Str (QI (F (OFS_RETURN))),
+	                  float ((grip < (what.id () == qstr::falling.id () ? 3.0f : 2.0f)) && t6));
 	// VR_AGT_Check(sprintf("%s: volume %.1f long x %.1f radius, the model %.1f long", wn, len, vr_ag_wr, size_y),
 	bi::sprintf (qstr::s_volume_1f_long_x_1f, wn, len, G->vr_ag_wr, size.y);
 	// size_y > 1 && fabs(len - size_y) <= 0.1 * size_y);

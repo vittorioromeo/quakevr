@@ -562,7 +562,7 @@ void audit_f()
     }
 }
 
-void test_f()
+void pbrTest_f()
 {
     int  passed{}, total{};
     auto check = [&](bool ok, const char* label)
@@ -743,7 +743,7 @@ void test_f()
 void init()
 {
     Cmd_AddCommand("vr_pbr_stats", stats_f);
-    Cmd_AddCommand("vr_pbr_test", test_f);
+    Cmd_AddCommand("vr_pbr_test", pbrTest_f);
     Cmd_AddCommand("vr_pbr_audit", audit_f);
 }
 

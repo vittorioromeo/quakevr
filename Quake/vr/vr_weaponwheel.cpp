@@ -435,7 +435,7 @@ void close(bool picked)
 // the wheel, let go: nothing changes; the left hand (its grip not held) takes the nailgun: still held a while later;
 // the right hand's EMPTY HAND: the shotgun back in its shoulder; time back at 1. "mp": only the first pick (the MP
 // test's other player checks what he sees). Ends "weaponwheel_test: N passed, M failed".
-struct Test
+struct WeaponwheelTest
 {
     bool      on{false};
     bool      mp{false};
@@ -461,9 +461,9 @@ struct Test
     float     wheelWas{-1.f}; // vr_weaponwheel before the test (set on for it: off by default; back at the end)
     testkit::Tally t;
 };
-Test          test;               // seat-shared: the test's own
-constexpr int walkFrames  = 36;   // the walk's length (counted frames: about 0.5 s of slowed time)
-constexpr int revGripFlag = 8192; // QC QVR_WPNFLAG_REVGRIP: the weapon held reversed (STAT_QVR_WEAPONFLAGS)
+WeaponwheelTest test;               // seat-shared: the test's own
+constexpr int   walkFrames  = 36;   // the walk's length (counted frames: about 0.5 s of slowed time)
+constexpr int   revGripFlag = 8192; // QC QVR_WPNFLAG_REVGRIP: the weapon held reversed (STAT_QVR_WEAPONFLAGS)
 // The dagger into the right hand (the tests' impulse 149: id 13 with its kind's flags).
 constexpr const char* giveDagger = "vr_test_give_wid 13; vr_test_give_flags 3072; impulse 149\n";
 
@@ -1768,9 +1768,9 @@ void dump_f()
     }
 }
 
-void test_f()
+void weaponwheelTest_f()
 {
-    test      = Test{};
+    test      = WeaponwheelTest{};
     test.on   = true;
     test.mp   = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "mp");
     test.gren = Cmd_Argc() > 1 && (!q_strcasecmp(Cmd_Argv(1), "grenade") || !q_strcasecmp(Cmd_Argv(1), "flatgrenade"));
@@ -2171,7 +2171,7 @@ void registerCommands()
 {
     Cmd_AddCommand_ClientCommand("vr_wheel_pick", serverPick_f);
     Cmd_AddCommand("vr_weaponwheel_dump", dump_f);
-    Cmd_AddCommand("vr_weaponwheel_test", test_f);
+    Cmd_AddCommand("vr_weaponwheel_test", weaponwheelTest_f);
 }
 
 } // namespace qvr::weaponwheel

@@ -42,6 +42,7 @@
 #include "vr_flatplay.hpp"
 #include "vr_main.hpp"
 #include "vr_progs.hpp"
+#include "vr_ao.hpp"
 #include "vr_testkit.hpp"
 #include "vr_weapon_ids.h"
 
@@ -68,7 +69,7 @@ struct Joins
 }
 
 // The server slot seat s's loopback has (-1: none).
-[[nodiscard]] int slotOf(const int s)
+[[nodiscard]] int seatplaySlotOf(const int s)
 {
     if (!sv.active || !svs.clients)
     {
@@ -233,7 +234,7 @@ void mockPad_f()
 }
 
 // seat_status: the seats in play, each one's pad, connection and server slot.
-void status_f()
+void seatplayStatus_f()
 {
     for (int s = 0; s < maxSeats; s++)
     {
@@ -249,7 +250,7 @@ void status_f()
                    padOf(s),
                    n && n->cstatic.state == ca_connected ? "connected" : "not connected",
                    n ? n->cstatic.signon : 0,
-                   slotOf(s),
+                   seatplaySlotOf(s),
                    name);
     }
 }
@@ -339,11 +340,11 @@ void go(const Step s)
 // The checks once seat 2 is in (first join and rejoin): its own slot (not the host's), its name, its client's player.
 void checkJoined(const char* when)
 {
-    const int slot = slotOf(1);
+    const int slot = seatplaySlotOf(1);
     char      name[64];
     CL_SeatName(1, name, sizeof(name));
-    check(slot > 0 && slotOf(0) == 0,
-          va("%s: seat 2 in a slot of its own (%d), seat 1 in slot 0 (%d)", when, slot, slotOf(0)));
+    check(slot > 0 && seatplaySlotOf(0) == 0,
+          va("%s: seat 2 in a slot of its own (%d), seat 1 in slot 0 (%d)", when, slot, seatplaySlotOf(0)));
     check(slot >= 0 && !ZA_STRCMP(svs.clients[slot].name, name),
           va("%s: under its own name (\"%s\")", when, slot >= 0 ? svs.clients[slot].name : ""));
     const clientseat_t* n1 = CL_SeatNetIfMade(1);
@@ -393,7 +394,7 @@ void testFrame()
                 return;
             }
             checkJoined("joined");
-            t.slot      = slotOf(1);
+            t.slot      = seatplaySlotOf(1);
             edict_t* p0 = playerOf(0);
             edict_t* p1 = playerOf(t.slot);
             if (!check(p0 && p1 && p1->v.health > 0.f, "seat 2's player spawned"))
@@ -504,10 +505,10 @@ void testFrame()
                 return;
             }
             checkJoined("back");
-            edict_t* p1 = playerOf(slotOf(1));
+            edict_t* p1 = playerOf(seatplaySlotOf(1));
             if (!t.dm)
             {
-                check(slotOf(1) == t.slot, va("back in his old slot (%d)", slotOf(1)));
+                check(seatplaySlotOf(1) == t.slot, va("back in his old slot (%d)", seatplaySlotOf(1)));
                 check(p1 && p1->v.health == 70.f && p1->v.ammo_nails == 50.f,
                       va("back with his things (health %.0f, nails %.0f)",
                          p1 ? static_cast<double>(p1->v.health) : -1.0,
@@ -623,9 +624,9 @@ void testFrame()
                 return;
             }
             edict_t* p0 = playerOf(0);
-            edict_t* p1 = playerOf(slotOf(1));
-            check(p0 && p1 && p0->v.health > 0.f && p1->v.health > 0.f && slotOf(1) > 0,
-                  va("both play the new map (seat 2 in slot %d)", slotOf(1)));
+            edict_t* p1 = playerOf(seatplaySlotOf(1));
+            check(p0 && p1 && p0->v.health > 0.f && p1->v.health > 0.f && seatplaySlotOf(1) > 0,
+                  va("both play the new map (seat 2 in slot %d)", seatplaySlotOf(1)));
             check(t.staleWorld == 0,
                   va("no seat's client on the old (freed) world after the exit (%d frames, seat %d)",
                      t.staleWorld,
@@ -737,7 +738,7 @@ static void deskJoinLeave()
 
 int serverSlot(const int s)
 {
-    return slotOf(s);
+    return seatplaySlotOf(s);
 }
 
 int joinPad(const int pad)
@@ -768,7 +769,7 @@ void registerPlayCommands()
     Cmd_AddCommand("seat_join", join_f);
     Cmd_AddCommand("seat_leave", leave_f);
     Cmd_AddCommand("seat_mockpad", mockPad_f);
-    Cmd_AddCommand("seat_status", status_f);
+    Cmd_AddCommand("seat_status", seatplayStatus_f);
     Cmd_AddCommand("vr_seat_play_test", playTest_f);
     deskaudio::init();
 }
@@ -837,6 +838,7 @@ extern "C" void CL_SeatFrame()
     }
     renderTestFrame();
     viewTestFrame();              // splitview
+    ::qvr::ao::seatTestFrame();   // aoseat
     ::qvr::flatfeet::testFrame(); // flatfeet
     VR_MenuSeatNote(); // splitopts: a menu the frame's code opened is seat 1's (keys and commands note their own)
     menuTestFrame();

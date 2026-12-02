@@ -115,7 +115,7 @@ void report()
     }
 }
 
-void test_f()
+void allocsitesTest_f()
 {
     const auto before = alloccount::statsThisThread();
     auto*      p      = static_cast<unsigned char*>(VR_HeapMalloc(19));
@@ -619,7 +619,7 @@ void command_f()
 void registerCommands()
 {
     Cmd_AddCommand("vr_alloc_sites", command_f);
-    Cmd_AddCommand("vr_alloc_test", test_f);
+    Cmd_AddCommand("vr_alloc_test", allocsitesTest_f);
     Cmd_AddCommand("vr_heap", heap_f);
     Cmd_AddCommand("vr_heap_sites", heapSites_f);
     VR_CrtHeapHooks(); // (again: on Windows the first allocation installed them; elsewhere this does)

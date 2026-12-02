@@ -958,7 +958,7 @@ void logBodyDrift()
     }
 }
 
-void update()
+void handsUpdate()
 {
     QVR_PROFILE("hands");
     rig().state.valid = false;
@@ -1203,7 +1203,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): what follows the client's time.
 // seat-shared: the reset hook (it resets the current seat's)
-mem::Reset clientStateReset{"hands", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetClientState};
+mem::Reset handsClientStateReset{"hands", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetClientState};
 } // namespace
 
 void resetForPlayback()
@@ -1258,7 +1258,7 @@ State& current()
     if (rig().stateFrame != host_framecount)
     {
         rig().stateFrame = host_framecount;
-        update();
+        handsUpdate();
     }
 
     return rig().state;

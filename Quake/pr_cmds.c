@@ -35,6 +35,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "zone.h"
 #include "mathlib.h"
 #include "pr_bicore.h" /* QVR (qcidiom8): the PFC_* value cores below */
+#include "vr/vr_api_client.h" /* QVR: VR_TunableSetByName */
 #include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
@@ -1101,6 +1102,10 @@ float cvar (string)
 void PFC_cvar_set (int var, int val)
 {
 	Cvar_Set (PR_GetString(var), PR_GetString(val));
+}
+void PFC_tune_set (int name, int val)
+{
+	VR_TunableSetByName (PR_GetString(name), PR_GetString(val));
 }
 static void PF_cvar_set (void)
 {

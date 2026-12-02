@@ -210,7 +210,7 @@ struct Snap
     double    gameTime{0.0};
 };
 
-struct Test
+struct FlycamTest
 {
     Phase     phase{Phase::Idle};
     int       frames{0};
@@ -226,7 +226,7 @@ struct Test
     bool      near{false}; // flown back in for the portrait
 };
 
-Test test;
+FlycamTest test;
 
 constexpr int   settleFrames = 144;     // after the level is up: his spawn's pose settled
 constexpr int   shotFrames   = 3;       // the screenshot taken from the frame drawn after it is asked for
@@ -257,7 +257,7 @@ constexpr float nearPitch    = 22.f;    // and its look down at his chest (degre
     return s;
 }
 
-void check(bool ok, const char* what)
+void flycamCheck(bool ok, const char* what)
 {
     (ok ? test.passed : test.failed)++;
     Con_Printf("flycam_test: %s %s\n", ok ? "PASS" : "FAIL", what);
@@ -297,10 +297,11 @@ void checkStill(const char* when)
                hands,
                handTurn,
                test.leaks);
-    check(org < 0.01f, va("%s: his origin unchanged (%.3f)", when, org));
-    check(ang < 0.01f, va("%s: his angles unchanged (%.3f deg)", when, ang));
-    check(hands < 0.05f && handTurn < 0.05f, va("%s: his hands unchanged (%.3f units, %.3f deg)", when, hands, handTurn));
-    check(test.leaks == 0, va("%s: no button or impulse reached him (%d frames with one)", when, test.leaks));
+    flycamCheck(org < 0.01f, va("%s: his origin unchanged (%.3f)", when, org));
+    flycamCheck(ang < 0.01f, va("%s: his angles unchanged (%.3f deg)", when, ang));
+    flycamCheck(hands < 0.05f && handTurn < 0.05f,
+                va("%s: his hands unchanged (%.3f units, %.3f deg)", when, hands, handTurn));
+    flycamCheck(test.leaks == 0, va("%s: no button or impulse reached him (%d frames with one)", when, test.leaks));
 }
 
 void verdict()
@@ -332,7 +333,7 @@ void testFrame()
     test.frames++;
     if (test.frames > phaseMost)
     {
-        check(false, va("timed out in phase %d", static_cast<int>(test.phase)));
+        flycamCheck(false, va("timed out in phase %d", static_cast<int>(test.phase)));
         verdict();
         return;
     }
@@ -369,8 +370,8 @@ void testFrame()
                 test.before = snap();
                 test.turned = 0.f;
                 test.yawWas = cam.turn.y;
-                check(cam.on, "on (vr_flat_flycam 1)");
-                check(holds(), "the game held (vr_flat_flycam_pause 1, single player)");
+                flycamCheck(cam.on, "on (vr_flat_flycam 1)");
+                flycamCheck(holds(), "the game held (vr_flat_flycam_pause 1, single player)");
             }
             test.turned += za::remainder(cam.turn.y - test.yawWas, 360.f);
             test.yawWas = cam.turn.y;
@@ -435,8 +436,8 @@ void testFrame()
             if (test.near)
             {
                 const double t = sv.active ? sv.qcvm.time : cl.time;
-                check(t == test.before.gameTime,
-                      va("paused: the game's time stood still (%.4f s)", t - test.before.gameTime));
+                flycamCheck(t == test.before.gameTime,
+                            va("paused: the game's time stood still (%.4f s)", t - test.before.gameTime));
                 checkStill("paused, flown back in");
                 Cvar_SetValueQuick(&vr_flat_flycam_pause, 0.f);
                 test.liveFrom = t;
@@ -457,8 +458,8 @@ void testFrame()
                 r_refdef.vieworg[0],
                 r_refdef.vieworg[1],
                 r_refdef.vieworg[2]);
-            check(flown >= 200.f, va("the view flown 200 units off (%.1f)", flown));
-            check(turned > 170.f, va("the view turned round to face him (%.1f deg)", turned));
+            flycamCheck(flown >= 200.f, va("the view flown 200 units off (%.1f)", flown));
+            flycamCheck(turned > 170.f, va("the view turned round to face him (%.1f deg)", turned));
             checkStill("paused, flown");
             next(Phase::Near);
             break;
@@ -470,7 +471,7 @@ void testFrame()
             seat::current().input.attack.state |= 1;
             if (test.frames == 1)
             {
-                check(!holds(), "not held with vr_flat_flycam_pause 0");
+                flycamCheck(!holds(), "not held with vr_flat_flycam_pause 0");
             }
             if (test.frames < liveFrames)
             {
@@ -481,7 +482,7 @@ void testFrame()
             seat::current().input.attack.state &= ~1;
             {
                 const double t = sv.active ? sv.qcvm.time : cl.time;
-                check(t - test.liveFrom > 0.9, va("pause 0: the game's time ran on (%.3f s)", t - test.liveFrom));
+                flycamCheck(t - test.liveFrom > 0.9, va("pause 0: the game's time ran on (%.3f s)", t - test.liveFrom));
             }
             checkStill("running on, his keys held");
             setCvar(false);
@@ -495,15 +496,16 @@ void testFrame()
             }
             const float org = apart(geom::vec(r_refdef.vieworg), test.before.eye);
             const float ang = anglesApart(geom::vec(r_refdef.viewangles), test.before.eyeAng);
-            check(!cam.on, "off (vr_flat_flycam 0)");
-            check(org < 0.01f && ang < 0.01f, va("the view back in his eye exactly (%.4f units, %.4f deg)", org, ang));
+            flycamCheck(!cam.on, "off (vr_flat_flycam 0)");
+            flycamCheck(org < 0.01f && ang < 0.01f,
+                        va("the view back in his eye exactly (%.4f units, %.4f deg)", org, ang));
             verdict();
             break;
         }
     }
 }
 
-void test_f()
+void flycamTest_f()
 {
     if (!flatplay::active())
     {
@@ -511,7 +513,7 @@ void test_f()
         testkit::verdict("vr_flat_flycam_test", 0, 1);
         return;
     }
-    test          = Test{};
+    test          = FlycamTest{};
     test.pauseWas = vr_flat_flycam_pause.value;
     Con_Printf("flycam_test: started\n");
     next(Phase::Settle);
@@ -522,7 +524,7 @@ void test_f()
 void init()
 {
     Cmd_AddCommand("vr_flat_flycam_toggle", toggle_f);
-    Cmd_AddCommand("vr_flat_flycam_test", test_f);
+    Cmd_AddCommand("vr_flat_flycam_test", flycamTest_f);
     Cmd_AddCommand("vr_flat_flycam_place", place_f);
 }
 

@@ -98,7 +98,7 @@ struct Report
     float  slideLate{0.f};        // ... degrees: the most a slide came past its phase
 };
 
-struct State
+struct PlayerstepsState
 {
     unsigned heard[2]{0u, 0u};
     za::U32  pick{0x51ed2701u};
@@ -119,7 +119,7 @@ struct State
     testkit::Tally tally;
 };
 
-State state;
+PlayerstepsState state;
 
 // Player underwater (waterlevel >= 2: waist-deep swimming or fully submerged): never play dry-land footsteps, even when
 // touching the bottom (FL_ONGROUND).
@@ -213,7 +213,7 @@ void crawlSlides(const avatar::Skeleton& k)
 // What the report wants of each pose: the time, the ground covered, and when each drawn foot actually comes down (the
 // forward end of its swing, seen from where it is drawn against its hip: as vr_footsteps.cpp reads an enemy's), against
 // its sound; and how far a foot that should be planted stands off the floor (the stride's ends past the leg's reach).
-void measure(const avatar::Skeleton& k, const avatar::WalkState& walk, double now)
+void playerstepsMeasure(const avatar::Skeleton& k, const avatar::WalkState& walk, double now)
 {
     Report&      r  = state.report;
     const double dt = state.lastFrame >= 0.0 ? now - state.lastFrame : 0.0;
@@ -261,7 +261,7 @@ void measure(const avatar::Skeleton& k, const avatar::WalkState& walk, double no
 // louder: that, at over twice the last phase's mean volume. quiet: adjustments, none heard. spaced: adjustments heard,
 // no closer than their gap. old: the old trigger's alone. `reset`: forgets them, unprinted. `done`: the verdict line,
 // `playersteps_test: N passed, M failed`.
-void report_f()
+void playerstepsReport_f()
 {
     state.armed       = true;
     const char* label = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
@@ -399,7 +399,7 @@ void frame(const avatar::Skeleton& k)
     crawlSlides(k);
     if (state.armed)
     {
-        measure(k, walk, now);
+        playerstepsMeasure(k, walk, now);
     }
 }
 
@@ -440,7 +440,7 @@ bool oldStepSilent(int ent)
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_body_step_report", report_f);
+    Cmd_AddCommand("vr_body_step_report", playerstepsReport_f);
 }
 
 } // namespace qvr::playersteps

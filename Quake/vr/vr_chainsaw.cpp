@@ -110,7 +110,7 @@ struct Handle
 };
 Handle handle;
 
-struct State
+struct ChainsawState
 {
     int       holder{-1};        // the hand holding a cord (the chainsaw is in the other), -1 none
     bool      armed{true};       // a pull may come (the hand came back since the last)
@@ -136,7 +136,7 @@ struct State
     double pullKickAt[2]{-1.0, -1.0}; // each hand's chainsaw's last pull's kick (vr_gametime; -1 none): it shakes after it
     float pullKick[2]{0.f, 0.f};      // how hard (1 a good pull, weakPullShare a weak one)
 };
-State st;
+ChainsawState st;
 
 // The cord's hint (vr_chainsaw_cord_hint; Vittorio, 2026-10-19: a player never found that the chainsaw starts by its
 // cord): the seated handle of a chainsaw in a hand dangles about its seat, drawn on its own (the saw without it), a
@@ -181,7 +181,7 @@ struct Scratch
         return qvr::mem::list(rings, handleRings);
     }
 };
-mem::Scratch<Scratch> scratch{"chainsaw"};
+mem::Scratch<Scratch> chainsawScratch{"chainsaw"};
 
 [[nodiscard]] bool isChainsaw(const qmodel_t* m)
 {
@@ -669,7 +669,7 @@ void init()
 
 void reset()
 {
-    st     = State{};
+    st     = ChainsawState{};
     dangle = Dangle{};
     handle = Handle{}; // (keyed by a model: a new map may load it elsewhere)
     cord.hide();
@@ -679,7 +679,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the chainsaw (its handle keyed by a model a new
 // map may load elsewhere).
-mem::Reset clientStateReset{"chainsaw", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+mem::Reset chainsawClientStateReset{"chainsaw", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
 } // namespace
 
 bool holds(int hand)
@@ -1018,11 +1018,11 @@ void drawOpaque()
         d.builtFrame = host_framecount;
         QVR_PROFILE("chainsaw cord");
         const hands::State& s = hands::current();
-        d.cord                = cord.build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), scratch.rings, d.sides)
-                                    ? gfx::uploadTube(scratch.rings)
+        d.cord                = cord.build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), chainsawScratch.rings, d.sides)
+                                    ? gfx::uploadTube(chainsawScratch.rings)
                                     : gfx::TubeBatch{};
         // The T-handle across the fist: a short thick tube, closed at its ends.
-        za::Vector<gfx::TubeRing>& rings = scratch.handleRings;
+        za::Vector<gfx::TubeRing>& rings = chainsawScratch.handleRings;
         rings.clear();
         const glm::vec3 axis   = glm::normalize(st.handleAxis);
         const glm::vec3 ref    = za::fabs(axis.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};

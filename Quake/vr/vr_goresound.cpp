@@ -170,7 +170,7 @@ struct Sounds
 Sounds sounds;
 
 // The client's state (cleared each map).
-struct State
+struct GoresoundState
 {
     int                   last[kindCount]{};
     Voice                 voices[kindCount][maxCap]{};
@@ -195,7 +195,7 @@ struct State
     double                lastWaterDrip = -1e9; // realtime of the last water drip heard (waterDrip: vr_drips_sound_gap)
     float dripShare = 0.f; // the drops' share heard (vr_gore_sound_drips), gathered: one heard each time it reaches 1
 };
-State st;
+GoresoundState st;
 
 void playNow(Kind kind, int ent, const glm::vec3& at, float strength); // (below)
 
@@ -297,7 +297,7 @@ void log(int k, const char* what, int ent, const glm::vec3& at, float dist, floa
     return geom::vec(r_refdef.vieworg);
 }
 
-void start(int k, int ent, int channel, const glm::vec3& at, float vol, float pitch, int v)
+void goresoundStart(int k, int ent, int channel, const glm::vec3& at, float vol, float pitch, int v)
 {
     if (sfx_t* s = sounds.sfx[k][v])
     {
@@ -451,7 +451,7 @@ void stats_f()
 // vr_gore_sound_test <kind> [n] [interval] [spread]: `n` of `kind` (1) every `interval` real s (0: all at once) round
 // you, at random from 48 to `spread` units (600) away: the caps and the rate limits at work (vr_gore_sound_debug 1,
 // vr_gore_sound_stats).
-void test_f()
+void goresoundTest_f()
 {
     const int k = Cmd_Argc() > 1 ? kindByName(Cmd_Argv(1)) : -1;
     if (k < 0)
@@ -658,11 +658,11 @@ void playNow(Kind kind, int ent, const glm::vec3& at, float strength)
     if (kind == Kind::Choke)
     {
         // On its voice channel (its cry, if one plays, cut): never dropped here (the server muted its cry for it).
-        start(k, ent, chanVoice, at, vol, pitch, v);
+        goresoundStart(k, ent, chanVoice, at, vol, pitch, v);
     }
     else if (kind == Kind::Pour)
     {
-        start(k, 0, 0, at, vol, pitch, v); // (the streams' own cap: pourFrame)
+        goresoundStart(k, 0, 0, at, vol, pitch, v); // (the streams' own cap: pourFrame)
     }
     else
     {
@@ -696,7 +696,7 @@ void playNow(Kind kind, int ent, const glm::vec3& at, float strength)
             s.stolen++;
         }
         st.voices[k][slot] = Voice{end, dist};
-        start(k, 0, channelBase + k * maxCap + slot, at, vol, pitch, v);
+        goresoundStart(k, 0, channelBase + k * maxCap + slot, at, vol, pitch, v);
     }
     st.lastPlayed[k] = realtime;
     st.lastDist[k]   = dist;
@@ -819,7 +819,7 @@ void frame()
 
 void clear()
 {
-    st = State{};
+    st = GoresoundState{};
     serverEnts.clear();
     lastChokeAny = -1.0;
 }
@@ -827,13 +827,13 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the gore's sounds.
-mem::Reset clientStateReset{"goresound", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset goresoundClientStateReset{"goresound", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()
 {
     Cmd_AddCommand("vr_gore_sound_stats", stats_f);
-    Cmd_AddCommand("vr_gore_sound_test", test_f);
+    Cmd_AddCommand("vr_gore_sound_test", goresoundTest_f);
 }
 
 } // namespace qvr::goresound

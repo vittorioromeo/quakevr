@@ -973,7 +973,13 @@ bool siblingNormal(extmaps::Pending& p, const char* anim, Signatures& sigs, floa
     return false;
 }
 
-int prepare(const qmodel_t* mod, const char* texname, const byte* data, enum srcformat fmt, int width, int height, bool* noPicture = nullptr)
+int extmapsPrepare(const qmodel_t* mod,
+                   const char*     texname,
+                   const byte*     data,
+                   enum srcformat  fmt,
+                   int             width,
+                   int             height,
+                   bool*           noPicture = nullptr)
 {
     extmaps::pending = extmaps::Pending{};
     if (noPicture)
@@ -1056,7 +1062,7 @@ extern "C" int VR_ExtMapsPrepare(const qmodel_t* mod, const char* texname, const
     int          ok = 0;
     if (isDedicated || !data || width <= 0 || height <= 0 || (fmt != SRC_RGBA && fmt != SRC_INDEXED))
     {
-        ok = prepare(mod, texname, data, fmt, width, height);
+        ok = extmapsPrepare(mod, texname, data, fmt, width, height);
     }
     else
     {
@@ -1084,7 +1090,7 @@ extern "C" int VR_ExtMapsPrepare(const qmodel_t* mod, const char* texname, const
         else
         {
             Prepared made;
-            ok                    = prepare(mod, texname, data, fmt, width, height, &made.missing);
+            ok                    = extmapsPrepare(mod, texname, data, fmt, width, height, &made.missing);
             made.p                = extmaps::pending;
             made.match            = made.p.match;
             made.skipped          = !made.p.ok;

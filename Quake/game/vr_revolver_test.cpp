@@ -924,9 +924,9 @@ void VR_RVT_Flicks ()
 	// float hc0 = cvar_hget(cvarh_vr_revolver_flick_hand_cap);
 	hc0 = qbi::cvar_hget (G->cvarh_vr_revolver_flick_hand_cap);
 	// cvar_set("vr_revolver_flick_hand_weight", "150");
-	bi::cvar_set (qstr::vr_revolver_flick_hand_weight, qstr::n150);
+	bi::tune_set (qstr::vr_revolver_flick_hand_weight, qstr::n150);
 	// cvar_set("vr_revolver_flick_hand_cap", "1");
-	bi::cvar_set (qstr::vr_revolver_flick_hand_cap, qstr::n1_2);
+	bi::tune_set (qstr::vr_revolver_flick_hand_cap, qstr::n1_2);
 	// VR_Test_Check(VR_Revolver_FlickForce(0, 3) == 0 && VR_Revolver_FlickForce(5, 3) == 10 && VR_Revolver_FlickForce(250, 1) == 400 &&
 	t0 = qc::VR_Revolver_FlickForce (0.0f, 3.0f) == 0.0f;
 	if (QI (t0))
@@ -958,9 +958,9 @@ void VR_RVT_Flicks ()
 	bi::sprintf (qstr::the_flick_s_force_hand_alone, t1, t2, F (OFS_RETURN));
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// cvar_set("vr_revolver_flick_hand_weight", ftos(hw0));
-	bi::cvar_set (qstr::vr_revolver_flick_hand_weight, Str (QI (bi::ftos (hw0).bits ())));
+	bi::tune_set (qstr::vr_revolver_flick_hand_weight, Str (QI (bi::ftos (hw0).bits ())));
 	// cvar_set("vr_revolver_flick_hand_cap", ftos(hc0));
-	bi::cvar_set (qstr::vr_revolver_flick_hand_cap, Str (QI (bi::ftos (hc0).bits ())));
+	bi::tune_set (qstr::vr_revolver_flick_hand_cap, Str (QI (bi::ftos (hc0).bits ())));
 	// float gs0 = cvar_hget(cvarh_vr_revolver_open_flick_arm_share);
 	gs0 = qbi::cvar_hget (G->cvarh_vr_revolver_open_flick_arm_share);
 	// float gh0 = cvar_hget(cvarh_vr_revolver_open_swing_hold);
@@ -1450,7 +1450,7 @@ void VR_RVP_Frame ()
 	// cvar_set("vr_ad_pellet_spread", ftos(vr_rvp_spread0));
 	bi::cvar_set (qstr::vr_ad_pellet_spread, Str (QI (bi::ftos (G->vr_rvp_spread0).bits ())));
 	// cvar_set("vr_revolver_dmg_random", ftos(vr_rvp_random0));
-	bi::cvar_set (qstr::vr_revolver_dmg_random, Str (QI (bi::ftos (G->vr_rvp_random0).bits ())));
+	bi::tune_set (qstr::vr_revolver_dmg_random, Str (QI (bi::ftos (G->vr_rvp_random0).bits ())));
 	// cvar_set("vr_positional_damage", ftos(vr_rvp_posdmg0));
 	bi::cvar_set (qstr::vr_positional_damage, Str (QI (bi::ftos (G->vr_rvp_posdmg0).bits ())));
 	// if(!vr_rvt_notarget) vr_rvt_player.flags = vr_rvt_player.flags - (vr_rvt_player.flags & FL_NOTARGET);
@@ -2300,7 +2300,7 @@ void VR_Revolver_TestFrame ()
 			// vr_rvp_posdmg0 = cvar_hget(cvarh_vr_positional_damage);
 			G->vr_rvp_posdmg0 = qbi::cvar_hget (G->cvarh_vr_positional_damage);
 			// cvar_set("vr_revolver_dmg_random", "0");
-			bi::cvar_set (qstr::vr_revolver_dmg_random, qstr::n0);
+			bi::tune_set (qstr::vr_revolver_dmg_random, qstr::n0);
 			// vr_rvt_notarget = (vr_rvt_player.flags & FL_NOTARGET) != 0;
 			G->vr_rvt_notarget = (float)((int)E (G->vr_rvt_player)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f;
 			// vr_rvt_player.flags = vr_rvt_player.flags | FL_NOTARGET;

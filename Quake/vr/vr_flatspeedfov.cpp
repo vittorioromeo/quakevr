@@ -54,7 +54,7 @@ constexpr float testPhaseSeconds = 12.f; // a test step longer than this has fai
 constexpr int   steadyFrames     = 36;   // half a second of fixed frames at one speed: walking or running steadily
 constexpr int   bhopHops         = 8;    // the bunny hop chain's jumps
 
-struct State
+struct FlatspeedfovState
 {
     float  mult{1.f};   // eased
     float  target{1.f}; // the speed's own
@@ -66,13 +66,13 @@ struct State
 };
 
 // splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::SpeedFov)
-[[nodiscard]] State& st()
+[[nodiscard]] FlatspeedfovState& st()
 {
-    return seat::part<State>(seat::current(), seat::Part::SpeedFov);
+    return seat::part<FlatspeedfovState>(seat::current(), seat::Part::SpeedFov);
 }
 
 // vr_flat_speed_fov_test's steps (0: not running).
-struct Test
+struct FlatspeedfovTest
 {
     int            phase{0};
     double         phaseAt{0.0};
@@ -99,7 +99,7 @@ struct Test
 };
 
 // seat-shared: a test's own (one at a time)
-Test test;
+FlatspeedfovTest test;
 
 [[nodiscard]] float targetFor(float speed)
 {
@@ -135,7 +135,7 @@ void shot()
 
 void testFrame(float dt)
 {
-    Test& t = test;
+    FlatspeedfovTest& t = test;
     if (t.phase == 0)
     {
         return;
@@ -347,19 +347,19 @@ void testFrame(float dt)
             break;
         default:
             t.tally.verdict("flatspeedfov");
-            t = Test{};
+            t = FlatspeedfovTest{};
             break;
     }
 }
 
-void test_f()
+void flatspeedfovTest_f()
 {
     if (!flatplay::active())
     {
         Con_Printf("vr_flat_speed_fov_test: flat-screen play (-flatscreenmode) only, open level ground ahead\n");
         return;
     }
-    test         = Test{};
+    test         = FlatspeedfovTest{};
     test.phase   = 1;
     test.phaseAt = vr_gametime;
     test.shots   = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shots");
@@ -367,7 +367,7 @@ void test_f()
     Cbuf_InsertText("cl_alwaysrun 0\n+forward\n");
 }
 
-void status_f()
+void flatspeedfovStatus_f()
 {
     Con_Printf("speed fov: %s, speed %.0f u/s, x%.3f (the speed's x%.3f), fov %.2f of %.2f (vr_flat_speed_fov_max %g from %g to %g u/s, ease %g s in, %g s out)\n",
                vr_flat_speed_fov.value != 0.f ? "on" : "off",
@@ -387,8 +387,8 @@ void status_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_flat_speed_fov_test", test_f);
-    Cmd_AddCommand("vr_flat_speed_fov_status", status_f);
+    Cmd_AddCommand("vr_flat_speed_fov_test", flatspeedfovTest_f);
+    Cmd_AddCommand("vr_flat_speed_fov_status", flatspeedfovStatus_f);
 }
 
 void frame(bool on)
@@ -399,8 +399,8 @@ void frame(bool on)
         {
             vid.recalc_refdef = 1;
         }
-        st() = State{};
-        test = Test{};
+        st() = FlatspeedfovState{};
+        test = FlatspeedfovTest{};
         return;
     }
     const double now = vr_gametime;

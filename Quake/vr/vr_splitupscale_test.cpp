@@ -56,7 +56,7 @@ enum class Step
 constexpr int settleFrames = 20;   // each seat's first frames (DLSS's features made, the histories begun) not judged
 constexpr int stepFrames   = 1200; // a step's give-up (host frames)
 
-struct Test
+struct SplitupscaleTestTest
 {
     Step                      step                    = Step::Off;
     int                       seats                   = 2;
@@ -69,7 +69,7 @@ struct Test
     upscale::FlatResolveStats upAt[seat::maxSeats];
     testkit::Tally            tally;
 };
-Test test; // seat-shared: the one test's (it drives every seat)
+SplitupscaleTestTest test; // seat-shared: the one test's (it drives every seat)
 
 [[nodiscard]] bool signedOn(const int s)
 {
@@ -278,9 +278,9 @@ void testFrame_()
     }
 }
 
-void test_f()
+void splitupscaleTestTest_f()
 {
-    test        = Test{};
+    test        = SplitupscaleTestTest{};
     test.seats  = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 2;
     test.seats  = test.seats < 2 ? 2 : test.seats > seat::maxSeats ? seat::maxSeats : test.seats;
     test.dlss   = Cmd_Argc() <= 2 || strcmp(Cmd_Argv(2), "fsr") != 0;
@@ -304,7 +304,7 @@ void testFrame()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_split_upscale_test", test_f);
+    Cmd_AddCommand("vr_split_upscale_test", splitupscaleTestTest_f);
 }
 
 } // namespace qvr::splitupscale

@@ -1376,7 +1376,7 @@ void holdPlayers(const Snapshot* base, za::U32 seq)
     }
 }
 
-[[nodiscard]] ServerSlot* slotOf(int slot, bool make)
+[[nodiscard]] ServerSlot* netsnapSlotOf(int slot, bool make)
 {
     if (slot < 0 || slot >= MAX_SCOREBOARD)
     {
@@ -1405,7 +1405,7 @@ bool serverSendsNow(client_t* client)
         return true;
     }
     const int   slot = static_cast<int>(client - svs.clients);
-    ServerSlot* s    = netmove::serverSends(slot) ? slotOf(slot, true) : nullptr;
+    ServerSlot* s    = netmove::serverSends(slot) ? netsnapSlotOf(slot, true) : nullptr;
     if (!s)
     {
         return true; // (NetQuake's datagrams: each frame, as before)
@@ -1441,7 +1441,7 @@ bool serverBegin(client_t* client)
         return false;
     }
     const int slot = static_cast<int>(client - svs.clients);
-    if (!netmove::serverSends(slot) || !slotOf(slot, true))
+    if (!netmove::serverSends(slot) || !netsnapSlotOf(slot, true))
     {
         return false; // (not a client of QVR_CLC_MOVES yet: NetQuake's datagram, as its moves are)
     }
@@ -1451,7 +1451,7 @@ bool serverBegin(client_t* client)
     b.cur.clear();
     // (his rate: his own preference under the server's ceiling; the bucket filled by the game's time since his last datagram)
     b.rate           = clientRate(client);
-    ServerSlot&  s   = *slotOf(slot, true);
+    ServerSlot&  s   = *netsnapSlotOf(slot, true);
     const double now = qcvm->time;
     if (b.rate > 0)
     {
@@ -1466,7 +1466,7 @@ bool serverBegin(client_t* client)
 void serverCharge(int bytes)
 {
     Building&   b = building;
-    ServerSlot* s = slotOf(b.chargeSlot, false);
+    ServerSlot* s = netsnapSlotOf(b.chargeSlot, false);
     b.chargeSlot  = -1;
     if (s && b.rate > 0)
     {
@@ -1505,7 +1505,7 @@ void serverEnd(sizebuf_t* msg)
         return;
     }
     bl.on            = false;
-    ServerSlot* s    = slotOf(bl.slot, true);
+    ServerSlot* s    = netsnapSlotOf(bl.slot, true);
     const int   room = msg->maxsize - msg->cursize - 1 - headerMost;
     if (!s || room <= 0)
     {
@@ -1665,7 +1665,7 @@ void serverEnd(sizebuf_t* msg)
 
 void serverAck(int slotNum, za::U32 seq)
 {
-    ServerSlot* s = slotOf(slotNum, false);
+    ServerSlot* s = netsnapSlotOf(slotNum, false);
     if (s && seq == 0)
     {
         s->acked = 0; // (it has none: a new connection or map, or a demo begun; the next whole)
@@ -1678,7 +1678,7 @@ void serverAck(int slotNum, za::U32 seq)
 
 void serverReset(int slotNum, bool keepCounts)
 {
-    if (ServerSlot* s = slotOf(slotNum, false))
+    if (ServerSlot* s = netsnapSlotOf(slotNum, false))
     {
         s->acked = 0;
         for (Snapshot& sn : s->snaps)
@@ -1705,7 +1705,7 @@ int serverSentTimes(int slotNum, int key, double upTo, double* out, int most, do
 {
     oldest              = -1.0;
     sightBegan          = false;
-    const ServerSlot* s = slotOf(slotNum, false);
+    const ServerSlot* s = netsnapSlotOf(slotNum, false);
     if (!s)
     {
         return 0;
@@ -1741,7 +1741,7 @@ int serverSentTimes(int slotNum, int key, double upTo, double* out, int most, do
 
 ServerCounts serverCounts(int slotNum)
 {
-    const ServerSlot* s = slotOf(slotNum, false);
+    const ServerSlot* s = netsnapSlotOf(slotNum, false);
     return s ? s->counts : ServerCounts{};
 }
 
@@ -2066,7 +2066,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): no snapshot read: the server's next whole, B7b;
 // the interpolation buffer empty. seat-shared: the reset hook (it clears the current seat's)
-mem::Reset clientStateReset{"netsnap", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
+mem::Reset netsnapClientStateReset{"netsnap", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
 } // namespace
 
 ClientCounts clientCounts()

@@ -3517,7 +3517,10 @@ void setupWorldRails()
                     holsterStat(h, protocol::STAT_QVR_HOLSTERWEAPONCLIP0));
         setMagazine(entities().holsterWell[h], entities().holster[h], on, true);
     }
-    const bool printMags = vr_reload_debug.value >= 1 && developer.value && cl.time >= worldMagPrinted + 1.0;
+    // (and at once when cl.time went back, a new map: the last map's later time held the print off for that long, so a
+    // batched run of worldparts_test.sh read "34 screens and 0 magazines"; the screens' print already did this)
+    const bool printMags = vr_reload_debug.value >= 1 && developer.value &&
+                           (cl.time >= worldMagPrinted + 1.0 || cl.time < worldMagPrinted);
     if (printMags)
     {
         worldMagPrinted = cl.time;
@@ -4410,7 +4413,7 @@ void quadArcs(const hands::State& s)
 
 namespace
 {
-qvr::view::PowerupLook lookOf(int items); // (below)
+qvr::view::PowerupLook viewLookOf(int items); // (below)
 } // namespace
 
 void showPlayerState(view::ViewEntity& ve, const hands::State& s)
@@ -4445,7 +4448,7 @@ void showPlayerState(view::ViewEntity& ve, const hands::State& s)
         ve.lightMultiply = true;
         ve.lightMod      = glm::vec3{0.8f, 1.25f, 0.8f};
     }
-    const qvr::view::PowerupLook look = lookOf(cl.items & (IT_INVISIBILITY | IT_QUAD)); // (the ring's fade, Quad's arcs)
+    const qvr::view::PowerupLook look = viewLookOf(cl.items & (IT_INVISIBILITY | IT_QUAD)); // (the ring's fade, Quad's arcs)
     if (look.alpha < 1.f)
     {
         ve.ent.alpha = ENTALPHA_ENCODE(look.alpha);
@@ -4507,7 +4510,7 @@ float powerupGlowLight(int kind)
 }
 
 // The look of power-ups `items` (view::powerupLookOf: yours and another player's copy alike).
-qvr::view::PowerupLook lookOf(int items)
+qvr::view::PowerupLook viewLookOf(int items)
 {
     qvr::view::PowerupLook g;
     if (vr_body_powerups.value == 0.f)
@@ -4558,7 +4561,7 @@ void powerupGlow(const hands::State& s)
 {
     const bool              can = cl.stats[STAT_HEALTH] > 0 && !cl.intermission && s.valid && !deathview::immersive();
     qvr::view::PowerupLook& g   = powerupGlowState();
-    g                           = can ? lookOf(cl.items) : qvr::view::PowerupLook{};
+    g                           = can ? viewLookOf(cl.items) : qvr::view::PowerupLook{};
     for (int hand = 0; hand < 2; hand++) // (the body's own: Quake's blue quad and red pentagram lights round you, cl_main.c)
     {
         // (inside the hand: lights the world, not it)
@@ -5444,7 +5447,7 @@ float powerupGlowCode(const PowerupLook& look, bool body)
 
 PowerupLook powerupLookOf(int items)
 {
-    return view_detail::lookOf(items);
+    return view_detail::viewLookOf(items);
 }
 
 void otherQuadArcs(int player, const glm::vec3 wrist[2], const glm::vec3 along[2])
@@ -5582,7 +5585,7 @@ SkinLook ownLook()
     return l;
 }
 
-int lookOf(const entity_t* e, SkinLook& look)
+int viewLookOf(const entity_t* e, SkinLook& look)
 {
     int kind = 0;
     if (e == &entities().body.ent || cloneSource(e) == &entities().body.ent)
@@ -5608,7 +5611,7 @@ int lookOf(const entity_t* e, SkinLook& look)
 int skinTone(const entity_t* e, float tone[4])
 {
     SkinLook        look;
-    const int       kind   = lookOf(e, look);
+    const int       kind   = viewLookOf(e, look);
     const float     amount = CLAMP(-1.f, look.tone, 1.f);
     const glm::vec3 colour = amount < 0.f ? glm::mix(glm::vec3{1.f}, glm::vec3{0.22f, 0.15f, 0.12f}, -amount)
                                           : glm::mix(glm::vec3{1.f}, glm::vec3{1.4f, 1.35f, 1.3f}, amount);
@@ -5640,7 +5643,7 @@ namespace
 int gloveLook(const entity_t* e, float glove[4], float cuff[4])
 {
     SkinLook  look;
-    const int kind = lookOf(e, look);
+    const int kind = viewLookOf(e, look);
     const int mode = za::clamp(look.gloves, 0, 2);
     glove[0] = glove[1] = glove[2] = glove[3] = 0.f;
     cuff[0] = cuff[1] = cuff[2] = cuff[3] = 0.f;
@@ -5682,7 +5685,7 @@ bool nailLook(const entity_t* e, float nails[4])
 {
     nails[0] = nails[1] = nails[2] = nails[3] = 0.f;
     SkinLook look;
-    if (lookOf(e, look) != 1 || !look.nails)
+    if (viewLookOf(e, look) != 1 || !look.nails)
     {
         return false;
     }
@@ -6580,7 +6583,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the view's per-hand states and the view entities'
 // (a pointer into cl_entities).
-mem::Reset clientStateReset{"view", mem::ResetEvent::ClientState, mem::ResetPhase::State, &view::resetClientState};
+mem::Reset viewClientStateReset{"view", mem::ResetEvent::ClientState, mem::ResetPhase::State, &view::resetClientState};
 } // namespace
 
 namespace view_detail
@@ -7027,8 +7030,11 @@ extern "C" void VR_SetupViewEntities()
         s.muzzleValid[HAND_OFF] = s.muzzleValid[HAND_MAIN] = false;
         s.loadPortValid[HAND_OFF] = s.loadPortValid[HAND_MAIN] = false;
         bodyblood::clear();
+        seatView().drawnFromValid = false;
         return;
     }
+    seatView().drawnFrom      = s.playerOrigin; // (mpsmooth: netDrawnShift)
+    seatView().drawnFromValid = true;
 
     // (The steps' zones, "view ...": docs/vr-port/archive/ROUND22.md, "View entities: zones and trims".)
     {

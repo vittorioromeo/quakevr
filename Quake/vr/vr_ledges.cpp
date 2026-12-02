@@ -347,15 +347,15 @@ struct Line
 }
 
 // The tests at a point of lip (see the top of the file).
-struct Test
+struct LedgesTest
 {
     bool   ok{false};
     Sample sample;
 };
 
-[[nodiscard]] Test test(const Hull& h, const Line& line, float s, LedgeScratch& scratch)
+[[nodiscard]] LedgesTest test(const Hull& h, const Line& line, float s, LedgeScratch& scratch)
 {
-    Test             r;
+    LedgesTest       r;
     const glm::vec3  lip = line.at(s);
     const glm::vec3& o   = line.out;
     const glm::vec3  up{0.f, 0.f, 1.f};
@@ -611,16 +611,16 @@ void lineLedges(const Hull& h, const Line& line, za::Vector<Edge>& edges, za::Ve
     {
         return;
     }
-    constexpr float   endInset = 0.125f; // the tests just inside the lip's ends (not on a corner's planes)
-    const auto        sAt      = [&](float t) { return line.s0 + za::clamp(t, endInset, length - endInset); };
-    const int         count    = static_cast<int>(za::ceil(length / sampleStep - 1e-4f)) + 1;
-    za::Vector<Test>  tests(static_cast<za::SizeT>(count));
-    za::Vector<float> ts(static_cast<za::SizeT>(count));
+    constexpr float        endInset = 0.125f; // the tests just inside the lip's ends (not on a corner's planes)
+    const auto             sAt      = [&](float t) { return line.s0 + za::clamp(t, endInset, length - endInset); };
+    const int              count    = static_cast<int>(za::ceil(length / sampleStep - 1e-4f)) + 1;
+    za::Vector<LedgesTest> tests(static_cast<za::SizeT>(count));
+    za::Vector<float>      ts(static_cast<za::SizeT>(count));
     // Every fourth sample first, then those between: one between two that agree (the ledge or not, how far out the drop
     // starts, how deep the top is) is the same, else it is tested too. (A feature narrower than a few units along a
     // lip, between two samples that agree, is left out: a gap in a railing too narrow for a hand; the checks when a
     // hold is taken see what is there.)
-    const auto same = [](const Test& x, const Test& y)
+    const auto same = [](const LedgesTest& x, const LedgesTest& y)
     { return x.ok == y.ok && (!x.ok || (x.sample.dropOut == y.sample.dropOut && x.sample.depth == y.sample.depth)); };
     for (int i = 0; i < count; i++)
     {

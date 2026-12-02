@@ -3362,8 +3362,11 @@ QVR_TUNABLE(vr_elite_arena_chance, "0.2") // ... each armed humanoid in them an 
 QVR_TUNABLE(vr_elite_pulse, "0.5") // the elite dye's pulse: its dark gold glows this far towards bright gold and back, brighter by as much (0: steady)
 QVR_TUNABLE(vr_elite_pulse_hz, "3") // ... this many times a second
 // Armed ones firing as ragdolls (vr_agrunt_ragfire, a prototype; QC vr_armedgrunt_ragfire.qc; docs/vr-port/RAGFIRE.md).
-QVR_TUNABLE(vr_agrunt_ragfire_cone, "37.5") // degrees: it fires only while its gun points within this of its target (from the muzzle)
-QVR_TUNABLE(vr_agrunt_ragfire_steer, "10") // degrees: its shot turned from the gun's drawn line towards its target by at most this (the gun itself is aimed by its arm and wrist: vr_agrunt_ragfire_wrist)
+QVR_TUNABLE(vr_agrunt_ragfire_guns, "2") // which guns fire while down: 0 the light one-handed ones (shotgun, nailgun, nail pistol, revolver, the grunt's and enforcer's), 1 every ranged gun but the launchers, 2 every ranged gun (ragfire2 night: his "super shotgun, super nailgun, thunderbolt never fired"); never a melee weapon
+QVR_TUNABLE(vr_agrunt_ragfire_first, "0.5") // s: its first shot after its knockdown at the soonest: this, plus up to as much again at random (ragfire2 night; was one standing pause, 1-2 s)
+QVR_TUNABLE(vr_agrunt_ragfire_reload, "1") // x: an empty gun reloads lying in its standing reload time times this (ragfire2 night: the super shotgun's and launchers' one or two rounds); 0 never while down
+QVR_TUNABLE(vr_agrunt_ragfire_cone, "35") // degrees: it fires only while its gun points within this of its target (from the muzzle)
+QVR_TUNABLE(vr_agrunt_ragfire_steer, "12") // degrees (ragfire3: 20 -> 12: the drawn gun is aimed better, test 248 its median at the shots 13.5 -> 7-9 deg): its shot turned from the gun's drawn line towards its target by at most this (the gun itself is aimed by its arm and wrist: vr_agrunt_ragfire_wrist)
 QVR_TUNABLE(vr_agrunt_ragfire_rate, "1") // x: its gun fires at its standing rate (the weapon's own: shots, bursts, pauses) times this while it lies (ragrate; 0.75: a bit slower than standing)
 QVR_TUNABLE(vr_agrunt_ragfire_error, "5") // degrees: each shot's aim off at random by up to this, on top of its gun's spread
 QVR_TUNABLE(vr_agrunt_ragfire_aim, "0.8") // its gun arm's reach towards its target (0..1, the active ragdoll's arm strength; 0: no reach, it fires only when its gun happens to point near)
@@ -3372,7 +3375,7 @@ QVR_TUNABLE(vr_agrunt_ragfire_wrist, "1") // 1: its gun hand's wrist turns the g
 QVR_TUNABLE(vr_agrunt_ragfire_torso, "0.7") // its torso's strength turning it towards its target while it aims lying (0..1; ragfire3: on its back a crunch, its chest off the floor; on its side a twist; on its front an arch); 0 none
 QVR_TUNABLE(vr_agrunt_ragfire_lift, "40") // degrees: ... its torso bends or twists towards its target by at most this (shared over its spine's bones; their ranges clamp it)
 QVR_TUNABLE(vr_raggoals_gun_time, "0.55") // s: the gun goal's time (its hand and line on their min-jerk path to you)
-QVR_TUNABLE(vr_raggoals_gun_lift, "0.15") // m: the gun goal's hand this far above its shoulder's line to you (his "a bit above shoulder length")
+QVR_TUNABLE(vr_raggoals_gun_lift, "0") // m: the gun goal's hand this far above its shoulder's line to you (his "a bit above shoulder length"; ragfire3: 0.15 -> 0: the lift tilts the arm, and so the gun, up past what the wrist takes back; test 248 gun aim median/90% 23/87 -> 10/53 deg)
 QVR_TUNABLE(vr_raggoals_torso_time, "0.8") // s: the torso goal's time
 QVR_TUNABLE(vr_raggoals_torso_angle, "50") // degrees: the torso goal's most bend and twist towards you (lying; its joints' ranges clamp it)
 QVR_TUNABLE(vr_raggoals_head_time, "0.1") // s: the head goal's time (continuous: it follows you)
@@ -3380,6 +3383,10 @@ QVR_TUNABLE(vr_raggoals_gravity, "0.85") // 0..1: the torso's and head's goals' 
 QVR_TUNABLE(vr_raggoals_drive, "2.5") // the aim's goals' springs' rate and motor caps times this (ragfire2's aimed arm's 2)
 QVR_TUNABLE(vr_raggoals_gun_gravity, "0.35") // 0..1: the gun goal's share of the weight below its joints carried (vr_raggoals_gravity is the torso's and head's; measured: carried, the arm overshot its aim on its back)
 QVR_TUNABLE(vr_raggoals_gun_motor, "0.6") // 0..1: the gun goal's joints' motors driven along its path and towards their targets at this share; 0 they brake (speed 0, the springs alone pull: the old drives' arm). The torso's and head's are driven fully
+QVR_TUNABLE(vr_raggoals_roll, "2.5") // rad/s: lying, aiming at you on its off-hand side, it rolls onto its side to face you (its gun arm on top) at most this fast (ragfire2 night, vr_ragactive.cpp aimRoll); 0 never
+QVR_TUNABLE(vr_raggoals_roll_gain, "3") // per s: ... its roll speed this times the angle left (rad), up to vr_raggoals_roll
+QVR_TUNABLE(vr_raggoals_pivot, "1.5") // rad/s: lying with you over its head (its gun arm cannot come round), it swivels on the floor to put you out to its side at most this fast (ragfire4, vr_ragactive.cpp aimPivot); 0 never
+QVR_TUNABLE(vr_raggoals_gun_cone, "10") // degrees: the gun goal's arm kept this far inside its shoulder's cone (ragfire2 night: asked past it the arm fought the limit, short and shaking; its wrist and the shot's turn take the rest)
 QVR_TUNABLE(vr_raggoals_overlap, "0") // test aid (test 239): 1 adds overlapping goals (a lower-priority head goal looking away, an equal-priority torso goal turned away); they must not drive
 QVR_TUNABLE(vr_agrunt_ragfire_head, "0.8") // its neck's and head's strength turning to look at its target while it aims lying (0..1, within their ranges; ragfire3); 0 none
 QVR_TUNABLE(vr_elite_glow, "0.45") // the elite marker: a soft gold glow round an elite's outline and on its armour, unlit (seen in the dark); its strength (0: none). It pulses with the dye (vr_elite_pulse)

@@ -30,7 +30,7 @@ namespace qvr::touch
 namespace
 {
 
-struct State
+struct TouchState
 {
     Request req;
     int     requestedAt{-1}; // host_framecount of the last request
@@ -40,7 +40,7 @@ struct State
     bool    armed{true}; // the fingertip has been in front of the face since the last touch (a touch may begin)
     double  upAt{-1.0};  // realtime the last touch ended
 };
-State state;
+TouchState touchState;
 
 [[nodiscard]] float cm()
 {
@@ -50,13 +50,13 @@ State state;
 // The screen asked for, now: the gadget's (as placed this frame) or the app's panel.
 [[nodiscard]] bool surfaceNow(Surface& out)
 {
-    if (state.requestedAt < host_framecount - 1)
+    if (touchState.requestedAt < host_framecount - 1)
     {
         return false;
     }
-    if (!state.req.gadget)
+    if (!touchState.req.gadget)
     {
-        out = state.req.panel;
+        out = touchState.req.panel;
         return out.halfSize.x > 0.f && out.halfSize.y > 0.f;
     }
     bullettime::Screen z;
@@ -84,54 +84,54 @@ void buzz(int hand, float amplitude)
 
 void request(const Request& r)
 {
-    state.req         = r;
-    state.requestedAt = host_framecount;
+    touchState.req         = r;
+    touchState.requestedAt = host_framecount;
 }
 
 bool takesGadgetScreen()
 {
-    return state.requestedAt >= host_framecount - 1 && state.req.gadget;
+    return touchState.requestedAt >= host_framecount - 1 && touchState.req.gadget;
 }
 
 const Contact& contact()
 {
-    return state.contact;
+    return touchState.contact;
 }
 
 bool lastSurface(Surface& out)
 {
-    out = state.surface;
-    return state.tested;
+    out = touchState.surface;
+    return touchState.tested;
 }
 
 void viewFrame(const hands::State& s)
 {
-    Contact& c = state.contact;
+    Contact& c = touchState.contact;
     c.pressed = c.released = false;
     Surface   z;
-    const int hand = 1 - hands::gadgetHand();
-    state.tested   = s.valid && surfaceNow(z);
+    const int hand    = 1 - hands::gadgetHand();
+    touchState.tested = s.valid && surfaceNow(z);
     // Both hands on one thing (vr_gadgetlock.hpp): the gadget's screen takes no touch (one under way ends); the
     // fingertip must come back in front of it before the next.
-    const bool locked = state.tested && state.req.gadget && gadgetlock::locked();
+    const bool locked = touchState.tested && touchState.req.gadget && gadgetlock::locked();
     if (locked)
     {
-        state.surface = z; // (still where it is: lastSurface)
+        touchState.surface = z; // (still where it is: lastSurface)
     }
-    if (!state.tested || locked)
+    if (!touchState.tested || locked)
     {
         if (c.down)
         {
-            c.released = true; // (the screen went: the touch ends)
-            c.down     = false;
-            state.upAt = realtime;
+            c.released      = true; // (the screen went: the touch ends)
+            c.down          = false;
+            touchState.upAt = realtime;
         }
         c.valid = c.hover = c.hard = false;
-        state.armed                = !locked;
+        touchState.armed           = !locked;
         c.serial++;
         return;
     }
-    state.surface = z;
+    touchState.surface = z;
 
     const float     unit     = cm();
     const glm::vec3 tip      = gearlights::pressingFingertip(s, hand);
@@ -149,18 +149,18 @@ void viewFrame(const hands::State& s)
 
     c.valid  = true;
     c.height = h;
-    c.pos    = {za::clamp((u * 0.5f + 0.5f) * state.req.pixels.x, 0.f, state.req.pixels.x - 0.01f),
-                za::clamp((0.5f - w * 0.5f) * state.req.pixels.y, 0.f, state.req.pixels.y - 0.01f)};
+    c.pos    = {za::clamp((u * 0.5f + 0.5f) * touchState.req.pixels.x, 0.f, touchState.req.pixels.x - 0.01f),
+                za::clamp((0.5f - w * 0.5f) * touchState.req.pixels.y, 0.f, touchState.req.pixels.y - 0.01f)};
 
     if (c.down)
     {
         if (h > release || h < -depth - 1.f || !overWide)
         {
-            c.down      = false;
-            c.released  = true;
-            c.hard      = false;
-            state.upAt  = realtime;
-            state.armed = h > press; // (pulled back out: in front again; through or off the side: wait till it is)
+            c.down           = false;
+            c.released       = true;
+            c.hard           = false;
+            touchState.upAt  = realtime;
+            touchState.armed = h > press; // (pulled back out: in front again; through or off the side: wait till it is)
         }
         else
         {
@@ -171,17 +171,17 @@ void viewFrame(const hands::State& s)
     {
         if (h > press)
         {
-            state.armed = true; // in front of the face: the next touch may come (not from behind, nor from the side)
+            touchState.armed = true; // in front of the face: the next touch may come (not from behind, nor from the side)
         }
-        const bool soon = state.upAt >= 0.0 && realtime - state.upAt < za::max(0.f, vr_touch_debounce.value);
-        if (state.armed && over && h <= press && h >= -depth && !soon)
+        const bool soon = touchState.upAt >= 0.0 && realtime - touchState.upAt < za::max(0.f, vr_touch_debounce.value);
+        if (touchState.armed && over && h <= press && h >= -depth && !soon)
         {
-            c.down      = true;
-            c.pressed   = true;
-            c.hard      = false;
-            c.downPos   = c.pos;
-            c.downAt    = realtime;
-            state.armed = false;
+            c.down           = true;
+            c.pressed        = true;
+            c.hard           = false;
+            c.downPos        = c.pos;
+            c.downAt         = realtime;
+            touchState.armed = false;
             buzz(hand, za::clamp(vr_touch_haptic.value, 0.f, 1.f));
         }
     }
@@ -211,8 +211,8 @@ bool handTarget(int hand, float x, float y, float cmOver, glm::vec3& out)
     {
         return false;
     }
-    const float u = (x / state.req.pixels.x - 0.5f) * 2.f;
-    const float w = (0.5f - y / state.req.pixels.y) * 2.f;
+    const float u = (x / touchState.req.pixels.x - 0.5f) * 2.f;
+    const float w = (0.5f - y / touchState.req.pixels.y) * 2.f;
     const glm::vec3 at = z.centre + z.right * (u * z.halfSize.x) + z.up * (w * z.halfSize.y) + z.normal * (cmOver * cm());
     // (The fingertip from where the hand was as last drawn: the hand moved on since with the player.)
     out = at - (gearlights::pressingFingertip(s, hand) - bullettime::movedSinceView(s, hand) - s.pos[hand]);

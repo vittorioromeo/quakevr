@@ -129,7 +129,7 @@ za::String context(const char* state, double periodMs)
     return text;
 }
 
-void say(const char* line)
+void xrStallSay(const char* line)
 {
     note(line);
     Con_DPrintf("VR: %s", line);
@@ -206,7 +206,7 @@ void frame(double waitMs, double endMs, double periodMs, const char* state)
             line += va(", %d more episodes since the last logged", w.unlogged);
         }
         line += "; " + context(state, periodMs) + "\n";
-        say(line.cStr());
+        xrStallSay(line.cStr());
         w.unlogged = 0;
         return;
     }
@@ -231,7 +231,7 @@ void frame(double waitMs, double endMs, double periodMs, const char* state)
                    w.maxWaitMs,
                    w.maxEndMs);
         line += "; " + context(state, periodMs) + "\n";
-        say(line.cStr());
+        xrStallSay(line.cStr());
     }
 }
 

@@ -2325,8 +2325,8 @@ constexpr const char* skinnedSuffix = "#rag";
 // ----------------------------------------------------------------------------
 // What the server publishes (its ragdolls' bones in the world) and what the client swapped for a frame. The main thread.
 
-constexpr float teleport     = 100.f; // units a part moves in a step: a jump, not lerped (CL_RelinkEntities')
-constexpr float heldLeadMost = 24.f;  // units: the most a held ragdoll is drawn ahead of its step towards the hand
+constexpr float ragdollTeleport = 100.f; // units a part moves in a step: a jump, not lerped (CL_RelinkEntities')
+constexpr float heldLeadMost    = 24.f;  // units: the most a held ragdoll is drawn ahead of its step towards the hand
 
 // The death view's (Immersive: hideHeadOf): the ragdoll drawn headless, the camera in its head (0 none).
 int hiddenHeadNum = 0;
@@ -3307,7 +3307,7 @@ void publish(int              num,
     for (int b = 0; keep && b < bodies; b++)
     {
         keep = glm::distance(pos[b], p.pos[static_cast<za::SizeT>(b)]) <
-               teleport; // (as CL_RelinkEntities: a jump not lerped)
+               ragdollTeleport; // (as CL_RelinkEntities: a jump not lerped)
     }
     if (p.rig != rig)
     {

@@ -49,7 +49,7 @@ AnimTest animTest;
 
 constexpr int animTestGiveUp = 72 * 60; // frames waiting for the subject (a safety net)
 
-void check(const char* what, bool ok)
+void rigstudioAnimtestCheck(const char* what, bool ok)
 {
     Con_Printf("rigstudio rig2anim: %s: %s\n", ok ? "ok" : "FAIL", what);
     (ok ? animTest.passed : animTest.failed)++;
@@ -95,20 +95,20 @@ void runTest()
 {
     const rig2::Rig* a = st.rig->authored ? rig2::rigFor(st.model) : nullptr;
     Con_Printf("rigstudio rig2anim: the subject on the %s rig, %d bones\n", a ? "authored" : "derived", st.numBones);
-    check(va("the dope sheet's bones the authored rig's (%d of %d; clavicle_r %d, spine %d, hand_l %d)",
-             st.numBones,
-             a ? a->numBones : -1,
-             boneByName("clavicle_r"),
-             boneByName("spine"),
-             boneByName("hand_l")),
-          a && st.numBones == a->numBones && boneByName("clavicle_r") >= 0 && boneByName("spine") >= 0 &&
-              boneByName("hand_l") >= 0);
+    rigstudioAnimtestCheck(va("the dope sheet's bones the authored rig's (%d of %d; clavicle_r %d, spine %d, hand_l %d)",
+                              st.numBones,
+                              a ? a->numBones : -1,
+                              boneByName("clavicle_r"),
+                              boneByName("spine"),
+                              boneByName("hand_l")),
+                           a && st.numBones == a->numBones && boneByName("clavicle_r") >= 0 &&
+                               boneByName("spine") >= 0 && boneByName("hand_l") >= 0);
     if (!a)
     {
         return;
     }
     run("vr_rigstudio_source anim load");
-    check("the load animation picked", st.source == Source::Anim);
+    rigstudioAnimtestCheck("the load animation picked", st.source == Source::Anim);
     if (rigdata::AnimOverride* o = curOverride(false))
     {
         o->tracks.clear(); // (the test's own keys only)
@@ -126,11 +126,11 @@ void runTest()
     run("vr_rigstudio_rotate 0 20 0");
     const rigdata::Track* chest = trackNamed("chest");
     const rigdata::Track* arm   = trackNamed("upperarm_r");
-    check(va("chest and upperarm_r keyed at frames 3 and 7 (%d, %d keys)",
-             chest ? static_cast<int>(chest->keys.size()) : 0,
-             arm ? static_cast<int>(arm->keys.size()) : 0),
-          chest && arm && chest->keys.size() == 2 && arm->keys.size() == 2 && chest->keys[0].frame == 3.f &&
-              chest->keys[1].frame == 7.f && arm->keys[0].frame == 3.f && arm->keys[1].frame == 7.f);
+    rigstudioAnimtestCheck(va("chest and upperarm_r keyed at frames 3 and 7 (%d, %d keys)",
+                              chest ? static_cast<int>(chest->keys.size()) : 0,
+                              arm ? static_cast<int>(arm->keys.size()) : 0),
+                           chest && arm && chest->keys.size() == 2 && arm->keys.size() == 2 && chest->keys[0].frame == 3.f &&
+                               chest->keys[1].frame == 7.f && arm->keys[0].frame == 3.f && arm->keys[1].frame == 7.f);
     if (!chest || !arm || chest->keys.size() != 2 || arm->keys.size() != 2)
     {
         return;
@@ -151,11 +151,11 @@ void runTest()
                 worst  = za::max(worst, turnDeg(fl.rot, kl.rot));
             }
         }
-        check(va("the keys drawn at their frames: turned %.1f..%.1f degrees off the frames, within the joints' limits (%s)",
-                 turned,
-                 worst,
-                 "authored"),
-              turned > 5.f && within);
+        rigstudioAnimtestCheck(va("the keys drawn at their frames: turned %.1f..%.1f degrees off the frames, within the joints' limits (%s)",
+                                  turned,
+                                  worst,
+                                  "authored"),
+                               turned > 5.f && within);
     }
     // A bend past the forearm's hinge: held within it (the authored rig); undone.
     {
@@ -171,10 +171,10 @@ void runTest()
             localsAt(b, 5.f, fl, kl);
             held = rig2::withinLimits(*a, b, rig2::anglesOf(*a, b, kl.rot), 0.05f);
         }
-        check("forearm_r bent 170 degrees: keyed, held within its hinge", fore && held);
+        rigstudioAnimtestCheck("forearm_r bent 170 degrees: keyed, held within its hinge", fore && held);
         run("vr_rigstudio_undo");
-        check("undone: its track gone, the others kept",
-              !trackNamed("forearm_r") && trackNamed("chest") && trackNamed("upperarm_r"));
+        rigstudioAnimtestCheck("undone: its track gone, the others kept",
+                               !trackNamed("forearm_r") && trackNamed("chest") && trackNamed("upperarm_r"));
     }
     // Mirror pose at frame 3: the left upper arm as the right mirrored (absolute locals); undone.
     {
@@ -189,10 +189,10 @@ void runTest()
         glm::quat       mirrored = rigdata::toQuat(glm::vec3{-rv.x, rv.y, -rv.z});
         (void)rig2::clampLocal(*a, l, mirrored); // (held within the left's own limits)
         const float off = turnDeg(mirrored, klL.rot);
-        check(va("mirrored: upperarm_l keyed as upperarm_r mirrored (%.2f degrees off)", off),
-              trackNamed("upperarm_l") && off < 3.f);
+        rigstudioAnimtestCheck(va("mirrored: upperarm_l keyed as upperarm_r mirrored (%.2f degrees off)", off),
+                               trackNamed("upperarm_l") && off < 3.f);
         run("vr_rigstudio_undo");
-        check("the mirror undone", !trackNamed("upperarm_l") && trackNamed("upperarm_r"));
+        rigstudioAnimtestCheck("the mirror undone", !trackNamed("upperarm_l") && trackNamed("upperarm_r"));
     }
     // Saved and read back.
     rigdata::Track keep[2] = {*trackNamed("chest"), *trackNamed("upperarm_r")};
@@ -201,9 +201,9 @@ void runTest()
     rigdata::rigPath(st.doc.base.cStr(), path, sizeof(path), true);
     za::String text;
     const bool read = files::readText(path, text);
-    check(va("saved to %s (qvrrig2anim)", path),
-          read && ZA_STRSTR(text.cStr(), "qvrrig2anim 1") && ZA_STRSTR(text.cStr(), "track upperarm_r") &&
-              ZA_STRSTR(text.cStr(), "override load"));
+    rigstudioAnimtestCheck(va("saved to %s (qvrrig2anim)", path),
+                           read && ZA_STRSTR(text.cStr(), "qvrrig2anim 1") &&
+                               ZA_STRSTR(text.cStr(), "track upperarm_r") && ZA_STRSTR(text.cStr(), "override load"));
     revert();
     run("vr_rigstudio_source anim load");
     float worst = 0.f;
@@ -219,7 +219,7 @@ void runTest()
             worst = za::max(worst, glm::length(t->keys[k].value.off - keep[i].keys[k].value.off));
         }
     }
-    check(va("read back from the file: the same keys (%.4f most off)", worst), same && worst < 0.01f);
+    rigstudioAnimtestCheck(va("read back from the file: the same keys (%.4f most off)", worst), same && worst < 0.01f);
     publish(); // (the game draws them: vr_agrunt_test 82)
 }
 

@@ -2371,7 +2371,8 @@ constexpr PrewarmStep prewarmSteps[] = {
 extern "C" void VR_NewMap()
 {
     ++qvr::worldGen;
-    rigdata::newMap(); // (the Rig Studio's files read again as each model is next drawn)
+    qvr::gfx::reportFailures(); // (a shader program that failed at start-up: ENGINE ERROR, where the harnesses read)
+    rigdata::newMap();          // (the Rig Studio's files read again as each model is next drawn)
 
     // The prewarm (prewarmSteps).
     QVR_PROFILE("vr prewarm");
@@ -2769,6 +2770,7 @@ extern "C" void VR_Init()
     seat::registerPlayCommands();   // seat_join, seat_leave, vr_seat_play_test (seats joining the local game)
     seat::registerRenderCommands(); // vr_seat_render_test (each seat drawn in its tile)
     seat::registerViewCommands();   // vr_seat_view_test (splitview: what each seat draws of the others)
+    ao::registerSeatTest();         // vr_ao_seat_test (aoseat: each seat's occluders round its own view)
     flatfeet::init();               // vr_feet_floor, vr_flat_feet_test (flatfeet: the drawn feet on the floor)
     seat::registerMenuCommands();   // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
     seat::registerSyncCommands();   // vr_seat_sync_test (splitsync)
@@ -2776,6 +2778,7 @@ extern "C" void VR_Init()
     seat::registerMixedCommands();  // vr_seat_mixed_test (mixedseats: the headset's seat and the desk seat)
     seat::registerJoinCommands();   // menu_splitscreen (the join screen), vr_split_join_test
     Cmd_AddCommand("vr_body_crouch_report", body::crouchReport_f);
+    Cmd_AddCommand("vr_body_neck_report", avatar::neckReport_f);
     Cmd_AddCommand("vr_flat_holster_bob_report", body::flatHolsterBobReport_f);
     Cmd_AddCommand("vr_gear_anchor_test", body::gearAnchorTest_f);
     Cmd_AddCommand("vr_holster_zones_report", zones::report_f);

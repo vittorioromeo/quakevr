@@ -1001,6 +1001,48 @@ Averages and p99s unchanged in every row (within +-0.05 ms CPU, +-0.3 GPU betwee
 Rerun: `bash scratch/pf_ab.sh <label> 3 "<toggle> 0" "<toggle> 1" <scenarios>`, then `python scratch/p3_tab.py <label> -
 <scenarios>` (`p3_loads.py <label> load_ad_restarts` for the loads); the scripts are in `qvr-kit/scratch/perf3/`.
 
+### Flat profile 2026-12-03
+
+His ask (night of 2026-12-02): benchmark and profile the flat-screen version, optimize what stands out. Branch
+agent/flatprof. The real flat game (`-flatscreenmode`, `vr_enabled 0`) in his 3440x1440 window (`vid_unlock; vid_width
+3440; vid_height 1440; vid_restart` before the map: run.sh's `-width 960` wins otherwise), release-lto, the test baseline's
+settings (not his config), RTX 4090, paced at 90 Hz, 600 frames, exclusive, machine load 1-20%, best of 3. Two seats:
+`coop 1; maxplayers 4` before the map (after a `disconnect`: `vr_campaign_native ad` starts a server, and maxplayers
+can't change under one), `seat_join 1` once in, `seat 2 god 1`. The driver: `scratch/flatprof_bench.py` in the round25 tree
+(bench scripts from qvrbench.py, patched; `--profile` adds a `vr_profile` call tree, `--shot` a pixdiff screenshot).
+
+CPU busy / GPU 3D, ms a frame, before -> after:
+
+| scenario | 1 seat CPU | 1 seat GPU | 2 seats CPU | 2 seats GPU |
+|---|---|---|---|---|
+| `play_e1m1_fight` | 2.28 -> 2.31 | 1.84 -> 1.84 | 3.21 -> 3.18 | **2.39 -> 2.06** |
+| `play_e1m1_lights` | 2.84 -> 2.80 | 2.16 -> 2.16 | | |
+| `play_ad_tfuma_fight` | 6.56 -> 6.68 | 2.13 -> 2.12 | 9.90 -> 9.98 | **3.51 -> 3.22** |
+| `play_props_fire` | 2.17 -> 2.14 | 1.81 -> 1.80 | | |
+| `gore_blast_crowd_32` | 4.58 -> 4.55 | 2.35 -> 2.33 | | |
+| `armed_16` | 4.10 -> 4.14 | 2.77 -> 2.78 | 5.50 -> 5.97 (*) | 3.25 -> 3.15 |
+| `water_range_surface` | 0.98 -> 1.04 | 1.22 -> 1.22 | | |
+
+(*) armed_16 with two seats is not the same fight from run to run (seat 2 in the crowd: its vr particles 0.21 to 0.37 ms
+between runs of one build); the 1-seat CPU numbers moved within 1-3% (machine drift: no change touches them).
+
+Where the time goes (1 seat, `vr_profile` call trees): the GPU is not the limit at 3440x1440 on a 4090 (1.2-2.8 ms);
+the CPU is: QuakeC (`SV_Physics/quakec`: 1.35 ms in ad_tfuma), alias models (1.0 ms for 440 drawn, ~2.5 us each spread
+over cull, transform, lighting, instance: nothing dominant), the armed humanoids' arms (`relink: armed arms` 0.6 ms in
+ad_tfuma, 55 of them: legs, lean and pose 0.34 on the main thread, the IK solves 0.19 waited for), AO occluders (0.46 ms:
+0.31 of it the armour pieces, gathered on the main thread; their skin matrices are made there once a frame and
+reused by the drawing, so not a saving to skip), the hands (`view entities` 0.3-0.6 ms).
+
+Fixed: **the visor's panels per seat** (vr_gadget_visor.inc: one set shared by the seats, so the seats' different
+panels missed each other's "same as last time" signature and all seven were drawn again for each seat every frame):
+splitscreen GPU -0.3 ms (e1m1 -14%), nothing in one seat. Tried and taken back: a several-model memo of the AO body
+joints (`bodyJointIndices`, missed by every armour piece): no measurable gain (0.46 -> 0.44 ms, within noise).
+
+Left (leads, not done): splitscreen relinks the armed arms once per seat (`relink: armed arms` 1.16 ms for two seats in
+ad_tfuma, the same server state solved twice); AO's occluders are chosen once a frame round seat 1's view, so seat 2
+gets seat 1's (a look issue as much as a cost); `client read` doubles with two seats (each seat parses its own
+messages: by design).
+
 ## Profiling in the game
 
 The in-game profiling tools (moved from TESTING.md on 2026-10-09).

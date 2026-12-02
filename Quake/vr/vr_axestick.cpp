@@ -135,7 +135,7 @@ struct Blade
 };
 
 // The kinds of thing it is in (.vr_stick_kind).
-enum Kind : int
+enum AxestickKind : int
 {
     Out        = -1, // it came out: it never sticks again
     None       = 0,
@@ -287,7 +287,7 @@ struct StickScratch
         return qvr::mem::list(drawn, bodies);
     }
 };
-mem::Scratch<StickScratch> scratch{"axe stick"};
+mem::Scratch<StickScratch> axestickScratch{"axe stick"};
 
 constexpr int       edgePoints    = 7;    // along each edge
 constexpr float     vertexSpacing = 1.5f; // units (the model's own)
@@ -762,7 +762,7 @@ void reason(edict_t* ent, const char* fmt, ...)
     }
 
     // A body lying down (touchable, not solid: SV_Move passed it).
-    for (const int num : scratch.bodies)
+    for (const int num : axestickScratch.bodies)
     {
         edict_t*      h = EDICT_NUM(num);
         hitmodel::Hit hit;
@@ -809,7 +809,7 @@ void reason(edict_t* ent, const char* fmt, ...)
 // a corpse, a knocked down monster: touchable, a move passes them.
 void findBodies(edict_t* ent, const glm::vec3& com, float reach)
 {
-    za::Vector<int>& out = scratch.bodies;
+    za::Vector<int>& out = axestickScratch.bodies;
     out.clear();
     if (!vr_embed.value)
     {
@@ -1039,7 +1039,7 @@ void stepSag(edict_t* ent, const Blade& blade, const glm::vec3& origin, const gl
 // The blade in what it is in: its pose there (the frame's), the blade's edge (or where its point went in) and facing in
 // the world. Its holder's leeway (.vr_stick_lean, eased: serverFrame) and a tug's shake (.vr_stick_shake, QC's) turn it
 // about where it went in, the hand on its handle with it; .vr_stick_base keeps its angles without them (easeOnBody's).
-void place(edict_t* ent, const Blade& blade, const glm::vec3& origin, const glm::mat3& axes)
+void axestickPlace(edict_t* ent, const Blade& blade, const glm::vec3& origin, const glm::mat3& axes)
 {
     const FieldOffsets& f = fields();
     glm::vec3           o = origin;
@@ -1275,7 +1275,7 @@ void freeHandle(edict_t*         ent,
     setFieldFloat(ent, f.vr_stick_freed, 0.f);
     store(pointVel, ent->v.velocity); // (the throw's, for QC's blow)
     VR_FindRadius_MayMove(ent);       // (findradiusmoving's movers)
-    place(ent, blade, stuckOrigin, stuckAxes);
+    axestickPlace(ent, blade, stuckOrigin, stuckAxes);
 
     // A prop takes the blow.
     if (best.kind == Prop && pushProp)
@@ -1702,7 +1702,7 @@ bool beforeStep(edict_t* ent, const glm::vec3& com, const glm::vec3& vel, const 
 
     // The axe's points as drawn now, and how far they reach from its centre.
     const SampleRange      samples = samplesOf(ent, *blade);
-    za::Vector<glm::vec3>& drawn   = scratch.drawn;
+    za::Vector<glm::vec3>& drawn   = axestickScratch.drawn;
     drawn.clear();
     float radius = 0.f;
     for (const Sample& s : samples)
@@ -1712,7 +1712,7 @@ bool beforeStep(edict_t* ent, const glm::vec3& com, const glm::vec3& vel, const 
     }
     const float nearSize = radius * (1.f + glm::length(spin) * dt) + sweepBack + 1.f;
     findBodies(ent, com, nearSize + glm::length(move) + za::max(lookAhead, ahead));
-    if (scratch.bodies.empty() && !anythingNear(ent, com, move, nearSize, za::max(lookAhead, ahead)))
+    if (axestickScratch.bodies.empty() && !anythingNear(ent, com, move, nearSize, za::max(lookAhead, ahead)))
     {
         return false;
     }
@@ -2432,7 +2432,7 @@ void serverFrame(bool worldRan)
             lean += (want - lean) * (1.f - za::exp(-za::min(dt, 0.1f) * leanEase));
             setFieldVec(ent, f.vr_stick_lean, glm::length(lean) < 1e-3f ? glm::vec3{0.f} : lean);
         }
-        place(ent, *blade, stuckAt, stuckAxes);
+        axestickPlace(ent, *blade, stuckAt, stuckAxes);
     };
     if (static_cast<int>(sv_perf_off.value) & 4096)
     {

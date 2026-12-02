@@ -275,15 +275,15 @@ struct LayeredRates
 LayeredRates layered;
 using CopyImageFn = void(
     APIENTRY*)(GLuint, GLenum, GLint, GLint, GLint, GLint, GLuint, GLenum, GLint, GLint, GLint, GLint, GLsizei, GLsizei, GLsizei);
-CopyImageFn copyImage = nullptr;
-bool        active    = false; // between beginScene and endScene
-bool        enabled   = false; // GL_SHADING_RATE_IMAGE_NV
+CopyImageFn copyImage       = nullptr;
+bool        active          = false; // between beginScene and endScene
+bool        foveatedEnabled = false; // GL_SHADING_RATE_IMAGE_NV
 
 void setEnabled(bool on)
 {
-    if (on != enabled)
+    if (on != foveatedEnabled)
     {
-        enabled = on;
+        foveatedEnabled = on;
         if (on)
         {
             glEnable(GL_SHADING_RATE_IMAGE_NV);

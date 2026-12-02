@@ -108,7 +108,7 @@ struct Track
     int              nToggles{0};
 };
 
-struct State
+struct AgglitchState
 {
     bool                   on{false};
     za::Vector<za::String> subjects, states;
@@ -121,7 +121,7 @@ struct State
     bool                   cams{false};
     za::Vector<float>      scratch;
 };
-State state;
+AgglitchState state;
 
 [[nodiscard]] int intern(za::Vector<za::String>& names, const char* s)
 {
@@ -245,7 +245,7 @@ void noteMoment(const Row& r, float sev, int metric)
 
 void start_f()
 {
-    state    = State{};
+    state    = AgglitchState{};
     state.on = true;
     Con_Printf("agglitch: recording\n");
 }
@@ -290,7 +290,7 @@ void stats(int subject, int st, float* worst, float* p95, int* n)
     }
 }
 
-void report_f()
+void agglitchReport_f()
 {
     const bool was = state.on;
     stop();
@@ -612,7 +612,7 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_agglitch_start", start_f);
     Cmd_AddCommand("vr_agglitch_stop", stop_f);
-    Cmd_AddCommand("vr_agglitch_report", report_f);
+    Cmd_AddCommand("vr_agglitch_report", agglitchReport_f);
 }
 
 } // namespace qvr::agglitch

@@ -10,6 +10,7 @@
 #include "vr_ao_internal.hpp"
 #include "vr_portals.hpp"
 #include "vr_ragdoll.hpp"
+#include "vr_seat.hpp"
 #include "vr_render.hpp"
 #include "vr_view.hpp"
 #include <glm/vec3.hpp>
@@ -47,6 +48,7 @@
 #include "vr_weapons.hpp"
 #include "vr_main.hpp"
 #include "vr_jobs.hpp"
+#include "vr_mpavatar.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_files.hpp"
@@ -126,7 +128,7 @@ struct GpuBlock
 };
 static_assert(sizeof(GpuBlock) == 16 + MAX_OCCLUDERS * VECS * 16 + TILES * 8 + LIGHT_TILES_Z * 8);
 
-constexpr float PLAYER_GROUP = 1.f;
+constexpr float PLAYER_GROUP = ao::playerGroup;
 constexpr float MAX_DISTANCE = 2048.f; // occluders farther than this from the eye are left out
 
 struct Occluder
@@ -143,8 +145,7 @@ struct Occluder
     const entity_t* owner{nullptr};
 };
 
-za::Vector<Occluder> candidates;
-za::Vector<Occluder> chosen;
+za::Vector<Occluder> candidates; // seat-shared: the build's (of the seat being drawn: AoSeat), remade each build
 
 // What a model gave the frame's candidates: nothing, one occluder (a gather worker's slot), or "on the main thread
 // after" (vr_ao_jobs: its hooks write as they go, or it is your body's many shapes).
@@ -174,14 +175,9 @@ struct AoScratch
         return qvr::mem::list(owners, order, gathered);
     }
 };
-mem::Scratch<AoScratch> scratch{"ao"};
-jobs::Site gatherSite{"ao occluders' gather"}; // seat-shared: a parallelFor site's counters (vr_jobs_sites)
-// host_framecount: the gather all on the main thread to then, from a new map (the seat's parts its hooks make on first
-// use made by the frames drawn meanwhile)
-int gatherSerialUntil = -1; // seat-shared: the occluders are built once a frame, for both eyes and every seat
-int gatherGeneration  = -1; // seat-shared: the map's (worldGeneration)
-za::U64 occluderHash = 1469598103934665603ull; // seat-shared: vr_ao_hash, FNV-1a over the chosen occluders' rows of each build
-long long occluderHashBuilds = 0;              // seat-shared: vr_ao_hash's builds
+mem::Scratch<AoScratch> aoScratch{"ao"};
+jobs::Site        gatherSite{"ao occluders' gather"};  // seat-shared: a parallelFor site's counters (vr_jobs_sites)
+constexpr za::U64 HASH_START = 1469598103934665603ull; // FNV-1a's offset basis
 // The chosen occluders' models and their groups (a model's shapes share one: they don't darken the model itself), at
 // most MAX_OCCLUDERS, filled each frame: a flat array searched in order (build, and each model drawn in each eye).
 struct Group
@@ -189,24 +185,49 @@ struct Group
     const entity_t* entity;
     float           group;
 };
-za::Array<Group, MAX_OCCLUDERS> groups;
-int                             groupCount = 0;
 
-[[nodiscard]] float groupOf(const entity_t* e)
+// aoseat: each seat's occluders, chosen once a frame round its own view for both its eyes (the desk seat's one view
+// too). They were the frame's, chosen round the first seat drawn: seat 2's tile darkened by what stood round seat 1,
+// and its models (its own entity tables', in none of seat 1's groups) by their own shapes.
+struct AoSeat
 {
-    for (int i = 0; i < groupCount; i++)
+    za::Vector<Occluder>            chosen;
+    za::Array<Group, MAX_OCCLUDERS> groups{};
+    int                             groupCount = 0;
+    GpuBlock                        block{};
+    int                             builtFrame     = -1;
+    int                             candidateCount = 0;     // vr_ao_show
+    glm::vec3                       eye{0.f};               // the view the choice was made round (vr_ao_seat_test)
+    int                             gatherSerialUntil = -1; // host_framecount: the gather all on the main thread to
+                                                            // then, from a new map or the seat's first frames (the
+                                                            // seat's parts its hooks make on first use made meanwhile)
+    int       gatherGeneration = -1;                        // the map's (worldGeneration)
+    za::U64   hash             = HASH_START; // vr_ao_hash: FNV-1a over the chosen occluders' rows of each build
+    long long hashBuilds       = 0;
+};
+
+[[nodiscard]] AoSeat& aoSeat(seat::Seat& s)
+{
+    return seat::part<AoSeat>(s, seat::Part::AoOccluders);
+}
+[[nodiscard]] AoSeat& aoSeat()
+{
+    return aoSeat(seat::current());
+}
+
+[[nodiscard]] float groupOf(const AoSeat& s, const entity_t* e)
+{
+    for (int i = 0; i < s.groupCount; i++)
     {
-        if (groups[i].entity == e)
+        if (s.groups[i].entity == e)
         {
-            return groups[i].group;
+            return s.groups[i].group;
         }
     }
     return 0.f;
 }
-GpuBlock  block{};
-int       builtFrame   = -1;
-double    buildSeconds = 0.0; // vr_ao_show
-long long buildCount   = 0;
+double    buildSeconds = 0.0; // seat-shared: vr_ao_show's average over every seat's builds
+long long buildCount   = 0;   // seat-shared: (its builds)
 
 // Brush models the map's lighting saw ("_shadow"): only their movement adds occlusion. Keyed by submodel number.
 za::Vector<bool>                                    bakedSubmodels;
@@ -388,7 +409,7 @@ Got addEllipsoid(Occluder o, float strength, float reach, float group, Occluder*
 }
 
 // An ellipsoid round the segment a..b, `radius` across, `extra` beyond each end.
-void addLimb(const glm::vec3& a, const glm::vec3& b, float radius, float extra, float strength, float reach)
+void addLimb(const glm::vec3& a, const glm::vec3& b, float radius, float extra, float strength, float reach, float group)
 {
     const glm::vec3 d   = b - a;
     const float     len = glm::length(d);
@@ -403,7 +424,7 @@ void addLimb(const glm::vec3& a, const glm::vec3& b, float radius, float extra, 
     o.axes[1]           = glm::normalize(glm::cross(ref, o.axes[0]));
     o.axes[2]           = glm::cross(o.axes[0], o.axes[1]);
     o.size              = {len * 0.5f + extra, radius, radius};
-    addEllipsoid(o, strength, reach, PLAYER_GROUP);
+    addEllipsoid(o, strength, reach, group);
 }
 
 // The body's joints addBody reads, and their bone indices in the model last drawn as your body (found by name once per
@@ -472,8 +493,12 @@ BodyJoints bodyJoints;
 
 // Your body (vr_avatar.cpp): the posed joints from the skinning matrices (the joint's bind position, posed, through
 // the entity's matrix), one ellipsoid for the torso and one for each drawn limb; the hands from the forearms.
-void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float reach)
+// aoseat2: or another player's posed copy (`own` false: vr_mpavatar.cpp, a splitscreen seat's, the desk seat's, a
+// network player's): its own group (-1: given by the choice, as a monster's), its standing shape down to his hull's
+// floor (`floorZ`; below -1e8: none, a dead body), no forearms of yours. They went in your group with your floor.
+void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float reach, bool own, float floorZ)
 {
+    const float  group = own ? PLAYER_GROUP : -1.f;
     const float* skin  = nullptr;
     const int    count = VR_AliasBonePoses(e, &skin);
     if (!skin || count != hdr->numbones)
@@ -530,15 +555,13 @@ void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float rea
             o.axes[1] = glm::length(side) > 1e-3f ? glm::normalize(side) : glm::vec3{0.f, 1.f, 0.f};
             o.axes[0] = glm::cross(o.axes[1], o.axes[2]);
             o.size    = {shoulders * 0.3f, shoulders * 0.48f, len * 0.6f};
-            addEllipsoid(o, strength, reach, PLAYER_GROUP);
+            addEllipsoid(o, strength, reach, group);
         }
     }
     // The whole standing body, neck to floor (the player's hull's bottom), fainter: the parts alone are too thin to
     // darken the floor round your feet (legs drawn or not), as a monster's one ellipsoid does round its.
     {
-        const entity_t* player = &cl_entities[cl.viewentity];
-        const float     floorZ = player->origin[2] - 24.f;
-        const float     top    = neck.z;
+        const float top = neck.z;
         if (top > floorZ + 8.f)
         {
             Occluder o;
@@ -549,7 +572,7 @@ void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float rea
             o.axes[2]      = {0.f, 0.f, 1.f};
             o.axes[0]      = glm::cross(o.axes[1], o.axes[2]);
             o.size         = {shoulders * 0.6f, shoulders * 0.75f, (top - floorZ) * 0.5f};
-            addEllipsoid(o, strength * 0.8f, reach, PLAYER_GROUP);
+            addEllipsoid(o, strength * 0.8f, reach, group);
         }
     }
     // Limbs, when drawn (the legs only in the full body, vr_body_mode 3).
@@ -575,7 +598,7 @@ void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float rea
             continue;
         }
         const float len = glm::distance(a, b);
-        addLimb(a, b, len * l.radius, len * 0.05f, strength, reach);
+        addLimb(a, b, len * l.radius, len * 0.05f, strength, reach, group);
         if (l.from == CalfL || l.from == CalfR)
         {
             calf = len;
@@ -588,29 +611,45 @@ void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float rea
             o.axes[2] = glm::vec3{0.f, 0.f, 1.f};
             o.axes[1] = glm::cross(o.axes[2], o.axes[0]);
             o.size    = {0.34f * calf, 0.14f * calf, 0.22f * calf};
-            addEllipsoid(o, strength, reach, PLAYER_GROUP);
+            addEllipsoid(o, strength, reach, group);
         }
     }
     // The hands (drawn as their own models): from each wrist along the forearm.
-    for (int hand = 0; hand < 2; hand++)
+    for (int hand = 0; hand < 2 && own; hand++)
     {
         glm::vec3 wrist, dir;
         if (avatar::forearm(hand, wrist, dir) && glm::length(dir) > 1e-3f)
         {
             dir = glm::normalize(dir);
-            addLimb(wrist, wrist + dir * (shoulders * 0.45f), shoulders * 0.12f, 0.f, strength, reach);
+            addLimb(wrist, wrist + dir * (shoulders * 0.45f), shoulders * 0.12f, 0.f, strength, reach, PLAYER_GROUP);
         }
     }
 }
 
 // `slot` (a gather worker, vr_ao_jobs): its occluder there, or Got::Serial for what must run on the main thread after
-// (VR_AliasPreTransform's hooks that write as they go: an armour's body, a reacting model's kicks, a brain's spring, a
-// swinging flame; a model not loaded yet; your body's shapes). Everything else here only reads.
+// (VR_AliasPreTransform's hooks that write as they go: a reacting model's kicks, a brain's spring, a swinging flame; a
+// model not loaded yet; your body's shapes). Everything else here only reads.
 Got addAlias(const entity_t* e, float strength, float reach, Occluder* slot = nullptr)
 {
+    // aoseat: an armed humanoid's armour plates and joints' leather (vr_agarmor.cpp): its body's occluder stands for
+    // them (their wearer's group: VR_AliasAO). They are bone-posed on its bones, so they went to addBody below as if
+    // your body: up to 15 more shapes of your group round each armoured grunt (with your hull's floor for its legs),
+    // taking slots from the nearest 64 and darkening the grunt that wears them.
+    if (agarmor::sourceOf(e))
+    {
+        return Got::None;
+    }
+    // aoseat2: another player's copy (vr_mpavatar.cpp) with its body posed: the body's shapes stand for his hands,
+    // weapons, holsters and gear (as yours for yours), all drawn in his body's group (VR_AliasAO).
+    float      copyFloor = -1e9f;
+    const auto copy      = mpavatar::copyBody(e, &copyFloor);
+    if (copy && copy != e)
+    {
+        return Got::None;
+    }
     // A skeletal copy drawn in its .mdl's place (a ragdoll's "#rag", the Rig Studio's subject on the authored rig: not
     // your body, though bone-posed): a monster's occluder, its own group, as its .mdl had alive.
-    if (slot && (agarmor::sourceOf(e) || hitreact::reacting(e) || brainjiggle::brainChunk(e) || flamewobble::wobbling(e)))
+    if (slot && (hitreact::reacting(e) || brainjiggle::brainChunk(e) || flamewobble::wobbling(e)))
     {
         return Got::Serial;
     }
@@ -635,7 +674,7 @@ Got addAlias(const entity_t* e, float strength, float reach, Occluder* slot = nu
         if (!view::handBonePoses(e, nullptr) &&
             !view::plateBonePoses(e, nullptr, view::PlatePass::View)) // the jointed hands, the armour's plates: the body's shapes stand for them
         {
-            addBody(e, hdr, strength, reach);
+            addBody(e, hdr, strength, reach, copy == nullptr, copy ? copyFloor : cl_entities[cl.viewentity].origin[2] - 24.f);
         }
         return Got::None;
     }
@@ -718,13 +757,17 @@ void addBrush(const entity_t* e, float strength)
     candidates.pushBack(o);
 }
 
-// Chooses the frame's occluders (once, for both eyes): the nearest MAX_OCCLUDERS that can reach the view.
-void build()
+// Chooses the seat's occluders (once a frame, for both its eyes): the nearest MAX_OCCLUDERS that can reach its view.
+void build(AoSeat& as)
 {
-    const auto t0 = za::Clock::nowNanoseconds();
+    const auto            t0         = za::Clock::nowNanoseconds();
+    za::Vector<Occluder>& chosen     = as.chosen;
+    GpuBlock&             block      = as.block;
+    int&                  groupCount = as.groupCount;
     candidates.clear();
     chosen.clear();
     groupCount          = 0;
+    as.candidateCount   = 0;
     const float dynamic = za::clamp(vr_ao_dynamic.value, 0.f, 2.f);
     const float brush   = za::clamp(vr_ao_brush.value, 0.f, 2.f);
     const float reach   = za::clamp(vr_ao_dynamic_range.value, 1.25f, 5.f);
@@ -732,20 +775,20 @@ void build()
     {
         return;
     }
-    za::Vector<const entity_t*>& owners = scratch.owners;
+    za::Vector<const entity_t*>& owners = aoScratch.owners;
     owners.clear();
     // vr_ao_jobs: each alias model's shape on the job threads, into its own slot; then, on the main thread in the
     // visible list's order, the slots and the rest (brushes, the first alias model, those addAlias gave back): the
     // candidates the same, in the same order, as all on the main thread. Not in a new map's first frames, and the first
     // alias model never: the seat's parts its hooks' lookups make on first use (seat::part) made on the main thread.
     const int count = cl_numvisedicts;
-    if (gatherGeneration != worldGeneration())
+    if (as.gatherGeneration != worldGeneration())
     {
-        gatherGeneration  = worldGeneration();
-        gatherSerialUntil = host_framecount + 2;
+        as.gatherGeneration  = worldGeneration();
+        as.gatherSerialUntil = host_framecount + 2;
     }
-    za::Vector<Gathered>& gathered = scratch.gathered;
-    const bool            pooling  = vr_ao_jobs.value != 0.f && dynamic > 0.f && host_framecount > gatherSerialUntil;
+    za::Vector<Gathered>& gathered = aoScratch.gathered;
+    const bool            pooling  = vr_ao_jobs.value != 0.f && dynamic > 0.f && host_framecount > as.gatherSerialUntil;
     if (pooling)
     {
         gathered.resize(static_cast<za::SizeT>(count));
@@ -808,10 +851,12 @@ void build()
 
     // Not behind the view (with room for the other eye), not too far.
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    vec3_t          fwdv, rightv, upv;
+    as.eye            = eye;
+    as.candidateCount = static_cast<int>(candidates.size());
+    vec3_t fwdv, rightv, upv;
     AngleVectors(r_refdef.viewangles, fwdv, rightv, upv);
     const glm::vec3  fwd{fwdv[0], fwdv[1], fwdv[2]};
-    za::Vector<int>& order = scratch.order;
+    za::Vector<int>& order = aoScratch.order;
     order.clear();
     for (int i = 0; i < static_cast<int>(candidates.size()); i++)
     {
@@ -837,11 +882,11 @@ void build()
         o.owner           = e;
         if (o.group < 0.f)
         {
-            o.group = groupOf(e);
+            o.group = groupOf(as, e);
             if (o.group == 0.f) // (a chosen occluder's own group is never 0: they start at PLAYER_GROUP + 1)
             {
-                o.group                                      = nextGroup++;
-                groups[static_cast<za::SizeT>(groupCount++)] = {e, o.group};
+                o.group                                         = nextGroup++;
+                as.groups[static_cast<za::SizeT>(groupCount++)] = {e, o.group};
             }
         }
         chosen.pushBack(o);
@@ -885,35 +930,37 @@ void build()
     const za::SizeT n     = chosen.size() * VECS * 4 * sizeof(float);
     for (za::SizeT i = 0; i < n; i++)
     {
-        occluderHash = (occluderHash ^ bytes[i]) * 1099511628211ull;
+        as.hash = (as.hash ^ bytes[i]) * 1099511628211ull;
     }
-    occluderHash = (occluderHash ^ static_cast<za::U64>(chosen.size())) * 1099511628211ull;
-    occluderHashBuilds++;
+    as.hash = (as.hash ^ static_cast<za::U64>(chosen.size())) * 1099511628211ull;
+    as.hashBuilds++;
 }
 
 // This eye's tiles: each occluder's reach projected with the eye's view-projection (a box round it; the whole view
 // when it reaches behind the eye).
 // Single-pass stereo's multiview pass (vr_stereo_single.cpp): both eyes' tiles OR'd (each view reads them at its own
 // pixels: an occluder is in a tile if either eye sees it there).
-void binTiles(const float* m);
-void binTiles()
+void binTiles(AoSeat& as, const float* m);
+void binTiles(AoSeat& as)
 {
-    ZA_MEMSET(block.tiles, 0, sizeof(block.tiles));
-    ZA_MEMSET(block.slices, 0, sizeof(block.slices));
-    binTiles(r_matviewproj);
+    ZA_MEMSET(as.block.tiles, 0, sizeof(as.block.tiles));
+    ZA_MEMSET(as.block.slices, 0, sizeof(as.block.slices));
+    binTiles(as, r_matviewproj);
     if (VR_StereoSinglePhase() == 1)
     {
         float proj[16], view[16], viewProj[16];
         VR_StereoSingleEyeMatrices(1, proj, view);
         ZA_MEMCPY(viewProj, proj, sizeof(viewProj));
         MatrixMultiply(viewProj, view);
-        binTiles(viewProj);
+        binTiles(as, viewProj);
     }
 }
 
-void binTiles(const float* m)
+void binTiles(AoSeat& as, const float* m)
 {
-    const float depthScale = za::sqrt(m_sq(m[3], m[7], m[11])); // w per unit along the view
+    const za::Vector<Occluder>& chosen     = as.chosen;
+    GpuBlock&                   block      = as.block;
+    const float                 depthScale = za::sqrt(m_sq(m[3], m[7], m[11])); // w per unit along the view
     for (za::SizeT i = 0; i < chosen.size(); i++)
     {
         const Occluder& o      = chosen[i];
@@ -2017,38 +2064,66 @@ extern "C" void VR_AliasAO(const entity_t* e, float out[4])
     {
         return;
     }
+    const AoSeat& as = aoSeat();
+    // aoseat: an armour's plates and leather in their wearer's group (its occluder doesn't darken what it wears; they
+    // were your body's, darkened by the grunt's shape under them)
+    if (const entity_t* body = mpavatar::copyBody(e)) // aoseat2: another player's copy, all in his body's group
+    {
+        out[0] = groupOf(as, body);
+        return;
+    }
+    if (const entity_t* wearer = agarmor::sourceOf(e))
+    {
+        out[0] = groupOf(as, wearer);
+        return;
+    }
     if (VR_IsViewEntity(e) || (VR_AliasBonePoses(e, nullptr) && !qvr::render::sourceModel(e)) || e == &cl.viewent)
     {
         out[0] = PLAYER_GROUP;
         return;
     }
-    out[0] = groupOf(e);
+    out[0] = groupOf(as, e);
 }
 
 extern "C" float VR_BrushAOSelf(const entity_t* e)
 {
-    return groupOf(e);
+    return groupOf(aoSeat(), e);
 }
 
 namespace
 {
 
 // vr_ao_hash: the chosen occluders' hash over the builds since the last (vr_ao_jobs on and off: the same); then reset.
+// Each seat's own (aoseat): the current seat's on the first line, the other seats in play after.
 void hash_f()
 {
-    Con_Printf("vr_ao_hash: %016llx over %lld builds (vr_ao_jobs %g)\n",
-               static_cast<unsigned long long>(occluderHash),
-               occluderHashBuilds,
-               vr_ao_jobs.value);
-    occluderHash       = 1469598103934665603ull;
-    occluderHashBuilds = 0;
+    const int cur = seat::current().index;
+    for (int i = -1; i < seat::maxSeats; i++)
+    {
+        const int s = i < 0 ? cur : i;
+        if (i >= 0 && (i == cur || !seat::plays(i)))
+        {
+            continue;
+        }
+        AoSeat& as = aoSeat(seat::at(s));
+        Con_Printf("%svr_ao_hash: %016llx over %lld builds (vr_ao_jobs %g)%s\n",
+                   i < 0 ? "" : "  ",
+                   static_cast<unsigned long long>(as.hash),
+                   as.hashBuilds,
+                   vr_ao_jobs.value,
+                   va(seat::inPlay() > 1 ? " seat %d" : "", s + 1));
+        as.hash       = HASH_START;
+        as.hashBuilds = 0;
+    }
 }
 
 void show_f()
 {
+    const AoSeat&               as     = aoSeat();
+    const za::Vector<Occluder>& chosen = as.chosen;
     Con_Printf("vr_ao: %d occluders this frame (of %d candidates), choosing them %.3f ms a frame on average\n",
                static_cast<int>(chosen.size()),
-               static_cast<int>(candidates.size()),
+               as.candidateCount,
                buildCount ? buildSeconds * 1000.0 / static_cast<double>(buildCount) : 0.0);
     Con_Printf(
         "vr_ao: models' own occlusion: %d baked in %.1f ms on the worker (slowest %s, %.1f ms), %d read from the "
@@ -2116,9 +2191,13 @@ void ao::onGameDirChanged()
     bakedSubmodels.clear();
     bakedGeneration = -1;
     candidates.clear();
-    chosen.clear();
-    groupCount = 0;
-    builtFrame = -1;
+    for (int i = 0; i < seat::maxSeats; i++) // (every seat's)
+    {
+        AoSeat& as = aoSeat(seat::at(i));
+        as.chosen.clear();
+        as.groupCount = 0;
+        as.builtFrame = -1;
+    }
 }
 
 // vr_ao_finish: waits here for the models' occlusion bakes under way (the map's models, a spawn's), then takes them in:
@@ -2303,28 +2382,52 @@ void ao::integrateFinished()
     integrateBakes();
 }
 
+int ao::seatOccluders(const int s, SeatOccluder* out, const int max, float eye[3], int& frame)
+{
+    const AoSeat& as = aoSeat(seat::at(s));
+    eye[0]           = as.eye.x;
+    eye[1]           = as.eye.y;
+    eye[2]           = as.eye.z;
+    frame            = as.builtFrame;
+    const int n      = static_cast<int>(as.chosen.size());
+    for (int i = 0; i < n && i < max; i++)
+    {
+        const Occluder& o    = as.chosen[static_cast<za::SizeT>(i)];
+        float           down = 0.f; // (its half extent along z: an ellipsoid's, a box's)
+        for (int r = 0; r < 3; r++)
+        {
+            const float z = o.axes[r].z * o.size[r];
+            down += o.box ? za::abs(z) : z * z;
+        }
+        out[i] = {o.owner, o.group, o.centre.z - (o.box ? down : za::sqrt(down))};
+    }
+    return n;
+}
+
 void ao::upload()
 {
     // (through a teleporter, vr_portals.cpp: the last frame's occluders, chosen round the eyes, not there)
-    if (builtFrame != host_framecount && !portals::viewing())
+    // aoseat: the seat's own, chosen round its view (each seat's first eye drawn this frame)
+    AoSeat& as = aoSeat();
+    if (as.builtFrame != host_framecount && !portals::viewing())
     {
-        builtFrame = host_framecount;
+        as.builtFrame = host_framecount;
         integrateBakes();
         QVR_PROFILE("ao occluders");
-        build();
+        build(as);
     }
-    if (chosen.empty())
+    if (as.chosen.empty())
     {
-        block.params[0] = 0.f;
+        as.block.params[0] = 0.f;
     }
     else
     {
-        binTiles();
+        binTiles(as);
     }
     GLuint  buf;
     GLbyte* ofs;
-    GL_Upload(GL_UNIFORM_BUFFER, &block, sizeof(block), &buf, &ofs);
-    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, buf, reinterpret_cast<GLintptr>(ofs), static_cast<GLsizeiptr>(sizeof(block)));
+    GL_Upload(GL_UNIFORM_BUFFER, &as.block, sizeof(as.block), &buf, &ofs);
+    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, buf, reinterpret_cast<GLintptr>(ofs), static_cast<GLsizeiptr>(sizeof(as.block)));
 }
 
 int ao::bakeVersion()

@@ -46,7 +46,7 @@ namespace
 {
 
 // The QC's kinds (vr_disarmviz.qc VR_DV_*: keep in step).
-enum Kind : int
+enum DisarmvizKind : int
 {
     // (The volumes: hulls of what is drawn, vr_disarmhull.hpp; radius: the units each is grown by. A hand's: num the
     // humanoid, a.x its side.)

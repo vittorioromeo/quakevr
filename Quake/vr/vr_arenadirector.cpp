@@ -1582,7 +1582,7 @@ void reload_f()
 }
 
 // The director's own checks (vr_arena_director_test): plans for many seeds at every skill, waves 1-30.
-void test_f()
+void arenadirectorTest_f()
 {
     testkit::Tally t;
     const char*    name = "arena director test";
@@ -1786,7 +1786,8 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_arena_director_print", print_f);   // <seed> <skill> <waves>: the plans, as the log prints them
     Cmd_AddCommand("vr_arena_director_reload", reload_f); // data/arena_director.txt read again
-    Cmd_AddCommand("vr_arena_director_test", test_f); // the planner's own checks: "arena director test: N passed, M failed"
+    Cmd_AddCommand("vr_arena_director_test",
+                   arenadirectorTest_f); // the planner's own checks: "arena director test: N passed, M failed"
 }
 
 void pfStart()

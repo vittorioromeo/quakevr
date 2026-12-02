@@ -198,7 +198,7 @@ struct OpenTune
             vr_flat_ssg_open_out_time.value};
 }
 
-void report_f()
+void flatreloadReport_f()
 {
     const int bits = cl.stats[protocol::STAT_QVR_FLATRELOAD];
     for (int h : {HAND_OFF, HAND_MAIN})
@@ -294,7 +294,7 @@ void planCheck(int bits)
 
 void init()
 {
-    Cmd_AddCommand("vr_flatreload_report", report_f);
+    Cmd_AddCommand("vr_flatreload_report", flatreloadReport_f);
 }
 
 void openFrame(float dt); // (below)

@@ -5924,7 +5924,8 @@ void plateWhere(edict_t* ent, int piece, int what, float* out)
         const glm::vec3 restA = at(s->body.mdlRest, pf.anchor[0]);
         // (2, 3, 4: a point on its outer face 15% / 85% / 50% of its length along its frame's first axis: its ends, its
         // middle; 5: the outer face's outward normal there, a direction)
-        glm::vec3 restP = pf.mid;
+        glm::vec3 restP     = pf.mid;
+        int       faceFirst = -1; // (the face quad restP lies on, its first vertex: -1 restP a vertex)
         if (what != 0)
         {
             const glm::vec3 axis = pf.rest[0];
@@ -5976,13 +5977,22 @@ void plateWhere(edict_t* ent, int piece, int what, float* out)
                 }
                 restP = (at(s->verts, plateFirst).p + at(s->verts, plateFirst + 1).p + at(s->verts, plateFirst + 2).p) /
                         3.f; // (exactly on one of its face's triangles)
+                faceFirst = plateFirst;
             }
         }
         if (what == 5)
         {
-            // (the outer triangles at that vertex, their normals summed; turned away from the plate's inner face)
+            // (the outer triangles at that vertex, their normals summed; turned away from the plate's inner face. On a
+            // face quad's middle (faceFirst): that quad's normal, its diagonals crossed. Before, the triangles at restP
+            // as if it were a vertex: none, since eb134dfd6a's face middles, so every plate but the helmet had no
+            // normal and test 10 no line to 36 of 40 plates)
             glm::vec3 nrm{0.f};
-            for (int k = 0; k + 2 < count(s->tris); k += 3)
+            if (faceFirst >= 0)
+            {
+                nrm = glm::cross(at(s->verts, faceFirst + 2).p - at(s->verts, faceFirst).p,
+                                 at(s->verts, faceFirst + 3).p - at(s->verts, faceFirst + 1).p);
+            }
+            for (int k = 0; faceFirst < 0 && k + 2 < count(s->tris); k += 3)
             {
                 const Vert& v0      = at(s->verts, at(s->tris, k));
                 const Vert& v1      = at(s->verts, at(s->tris, k + 1));

@@ -672,6 +672,22 @@ void poseMove(VrMove& move)
         view::netHolsters(move.holsters); // (and his holsters: B6b)
         flashlight::netLamp(move.lamp);   // (and his torch: wpnsync)
         view::netGear(move.gear);         // (and his worn gear: syncfix)
+        // (mpsmooth) All drawn last frame, from last frame's origin: moved onto this move's (view::netDrawnShift)
+        const glm::vec3 shift = view::netDrawnShift(move.origin);
+        for (VrDrawnHand& h : move.drawn)
+        {
+            h.handOrigin += h.flags ? shift : glm::vec3{0.f};
+            h.weaponOrigin += h.flags ? shift : glm::vec3{0.f};
+        }
+        for (int i = 0; i < VrDrawnHolsters::count; i++)
+        {
+            move.holsters.origin[i] += move.holsters.valid && (move.holsters.weapons & (1 << i)) ? shift : glm::vec3{0.f};
+        }
+        move.lamp.origin += (move.lamp.flags & VrDrawnLamp::placedBit) ? shift : glm::vec3{0.f};
+        for (int i = 0; i < VrDrawnGear::count; i++)
+        {
+            move.gear.origin[i] += (move.gear.shown & (1 << i)) ? shift : glm::vec3{0.f};
+        }
     }
 
     move.headVel = hs.headVel;
@@ -724,7 +740,7 @@ void forgetClientState()
     seatThrown().thrownValid[0] = seatThrown().thrownValid[1] = false;
 }
 // seat-shared: the reset hook (it clears the current seat's)
-mem::Reset clientStateReset{"client", mem::ResetEvent::ClientState, mem::ResetPhase::State, &forgetClientState};
+mem::Reset clientClientStateReset{"client", mem::ResetEvent::ClientState, mem::ResetPhase::State, &forgetClientState};
 
 [[nodiscard]] bool vrProtocol()
 {

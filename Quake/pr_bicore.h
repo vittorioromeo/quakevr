@@ -33,6 +33,7 @@ extern "C"
        the VR builtins tracebox (the trace_* globals), makeforward (v_forward), isragdoll in vr/vr_builtins.cpp */
     void PFC_setmodel(int ent, int model);
     void PFC_cvar_set(int var, int val);
+    void PFC_tune_set(int name, int val); /* a tuning constant (cvar_set never reaches one; a release: nothing) */
     int  PFC_ftos(float v);
     int  PFC_vtos(const float* v);
     void PFC_tracebox(const float* v1, const float* mins, const float* maxs, const float* v2, float nomonsters, int ent);

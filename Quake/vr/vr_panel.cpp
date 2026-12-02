@@ -114,7 +114,7 @@ struct PanelScratch
         return qvr::mem::list(vertices);
     }
 };
-mem::Scratch<PanelScratch> scratch{"panel"};
+mem::Scratch<PanelScratch> panelScratch{"panel"};
 bool                       stereoThisFrame = false;
 
 bool panelWasVisible = false;
@@ -194,7 +194,7 @@ void drawCanvas(const glm::mat4&         mvp,
         return;
     }
 
-    za::Vector<gfx::Vertex>& vertices = scratch.vertices;
+    za::Vector<gfx::Vertex>& vertices = panelScratch.vertices;
     vertices.clear();
 
     const glm::vec2 uv0{uvRect.x, uvRect.y};

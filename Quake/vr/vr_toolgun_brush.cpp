@@ -821,7 +821,7 @@ void pickFrame(const Input& in, int hand)
 }
 
 // vr_toolgun_brush_status (tests): the mode, what is held, the ghost.
-void status_f()
+void toolgunBrushStatus_f()
 {
     Con_Printf("toolgun brush: mode %s, grid %.0f, texture %s, create phase %d, held %d, face %d, copy %s, picking %d\n",
                modeNames[static_cast<int>(currentMode())],
@@ -1024,7 +1024,7 @@ const char* stateLine()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_toolgun_brush_status", status_f);
+    Cmd_AddCommand("vr_toolgun_brush_status", toolgunBrushStatus_f);
     Cmd_AddCommand("vr_toolgun_brush_mode_set", modeSet_f);
 }
 

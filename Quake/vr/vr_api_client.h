@@ -249,6 +249,8 @@ extern "C"
                                 // development build); 0 when a write failed
     int VR_TunableCommand(
         void); // Cmd_ExecuteString, an unknown name: a tuning constant typed bare ("vr_x 0.2" sets, "vr_x" shows); nonzero if it was one
+    int  VR_IsTunable(const char* name); // Cvar_Set's miss: nonzero if name is a tuning constant (a development build)
+    int  VR_TunableSetByName(const char* name, const char* value); // the game code's tune_set: nonzero if set
     void VR_TunableTabList(const char* partial); // BuildTabList: the tuning constants matching partial
     int  VR_RetiredCvar(const char* name); // Cmd_ExecuteString, an unknown name: nonzero if it is a removed Quake VR
                                            // setting (a config's stale line, ignored quietly)

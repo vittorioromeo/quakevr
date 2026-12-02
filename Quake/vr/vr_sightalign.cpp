@@ -624,7 +624,7 @@ struct Result
     float twoHandDegrees{0.f}; // how far holding the foregrip turned the aim before (with the aim offsets as they were)
 };
 
-struct State
+struct SightalignState
 {
     Phase            phase{Phase::Idle};
     Step             step{Step::Countdown};
@@ -655,11 +655,11 @@ struct State
     bool                refSet{false};
     za::String          message; // why it stopped
 };
-State  st;
-Result result;
-bool   hasResult      = false; // a result shown (pending or applied)
-bool   applied        = false;
-int    versionCounter = 0;
+SightalignState st;
+Result          result;
+bool            hasResult      = false; // a result shown (pending or applied)
+bool            applied        = false;
+int             versionCounter = 0;
 
 // Undo: the cvars written by the last Apply, and their strings before.
 struct Written
@@ -1364,7 +1364,7 @@ bool start(int hand, int returnPage)
         menuui::backToGame(hand);
     }
     Cbuf_AddText("-attack\n-offhandattack\n");
-    st            = State{};
+    st            = SightalignState{};
     st.phase      = Phase::Capturing;
     st.step       = Step::Countdown;
     st.hand       = hand;

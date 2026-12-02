@@ -276,7 +276,7 @@ void queueReset()
     tt.waited = 0;
 }
 
-void check(bool ok, const char* what)
+void rigstudioTypetestCheck(bool ok, const char* what)
 {
     Con_Printf("rigstudio typing %d: %s: %s\n", tt.step + 1, what, ok ? "PASS" : "FAIL");
     (ok ? tt.passed : tt.failed)++;
@@ -352,7 +352,7 @@ void typingTestTick()
     pushFrame();
     if (tt.waited > giveUp)
     {
-        check(false, "timed out");
+        rigstudioTypetestCheck(false, "timed out");
         nextStep();
         if (tt.step > 5)
         {
@@ -392,8 +392,9 @@ void typingTestTick()
                 ImGui::SetWindowCollapsed("Outliner", false, ImGuiCond_Always);
                 return;
             }
-            check(SDL_IsTextInputActive() == SDL_TRUE,
-                  va("SDL's text input on while the studio is open (%s)", SDL_IsTextInputActive() ? "on" : "off"));
+            rigstudioTypetestCheck(SDL_IsTextInputActive() == SDL_TRUE,
+                                   va("SDL's text input on while the studio is open (%s)",
+                                      SDL_IsTextInputActive() ? "on" : "off"));
             nextStep();
             return;
         case 1: // FPS: Ctrl+click, "12.5r", Enter
@@ -420,10 +421,10 @@ void typingTestTick()
             {
                 return;
             }
-            check(s && za::abs(s->fps - 12.5f) < 1e-4f && tt.fps0 == 10.f,
-                  va("FPS typed \"12.5r\" + Enter: %.3f (was %.3f, want 12.5)", s ? s->fps : -1.f, tt.fps0));
-            check(st.tool == Tool::Select,
-                  va("the R typed into the field: the tool %d (want Select 0)", static_cast<int>(st.tool)));
+            rigstudioTypetestCheck(s && za::abs(s->fps - 12.5f) < 1e-4f && tt.fps0 == 10.f,
+                                   va("FPS typed \"12.5r\" + Enter: %.3f (was %.3f, want 12.5)", s ? s->fps : -1.f, tt.fps0));
+            rigstudioTypetestCheck(st.tool == Tool::Select,
+                                   va("the R typed into the field: the tool %d (want Select 0)", static_cast<int>(st.tool)));
             nextStep();
             return;
         case 2: // Ctrl+Z after the field's edit: the value back
@@ -438,7 +439,7 @@ void typingTestTick()
                 return;
             }
             s = curSeq();
-            check(s && za::abs(s->fps - 10.f) < 1e-4f, va("Ctrl+Z: FPS %.3f (want 10)", s ? s->fps : -1.f));
+            rigstudioTypetestCheck(s && za::abs(s->fps - 10.f) < 1e-4f, va("Ctrl+Z: FPS %.3f (want 10)", s ? s->fps : -1.f));
             nextStep();
             return;
         case 3: // Ctrl+click again, "77", Escape: cancelled
@@ -464,10 +465,10 @@ void typingTestTick()
             {
                 return;
             }
-            check(s && za::abs(s->fps - 10.f) < 1e-4f && key_dest == key_game,
-                  va("FPS \"77\" + Escape: %.3f (want 10, cancelled), key_dest %d (want the game's 0)",
-                     s ? s->fps : -1.f,
-                     static_cast<int>(key_dest)));
+            rigstudioTypetestCheck(s && za::abs(s->fps - 10.f) < 1e-4f && key_dest == key_game,
+                                   va("FPS \"77\" + Escape: %.3f (want 10, cancelled), key_dest %d (want the game's 0)",
+                                      s ? s->fps : -1.f,
+                                      static_cast<int>(key_dest)));
             nextStep();
             return;
         case 4: // the Outliner's search: click, "armx", Backspace, Enter
@@ -496,17 +497,18 @@ void typingTestTick()
                     return;
                 }
                 // (still in the field: the game's keys not down, the tool as it was though R and A were typed)
-                check(!ZA_STRCMP(st.search, "arm"),
-                      va("the search typed \"armx\" + Backspace: \"%s\" (want \"arm\")", st.search));
+                rigstudioTypetestCheck(!ZA_STRCMP(st.search, "arm"),
+                                       va("the search typed \"armx\" + Backspace: \"%s\" (want \"arm\")", st.search));
                 const int n = filteredBones();
-                check(n > 0 && n < st.numBones, va("the Outliner filtered: %d of %d bones", n, st.numBones));
-                check(st.tool == Tool::Select && !Key_Seat()->down[static_cast<int>('r')] &&
-                          !Key_Seat()->down[static_cast<int>('a')] && key_dest == key_game,
-                      va("while typing: the tool %d (want Select 0), the game's keys r %d a %d, key_dest %d",
-                         static_cast<int>(st.tool),
-                         static_cast<int>(Key_Seat()->down[static_cast<int>('r')]),
-                         static_cast<int>(Key_Seat()->down[static_cast<int>('a')]),
-                         static_cast<int>(key_dest)));
+                rigstudioTypetestCheck(n > 0 && n < st.numBones,
+                                       va("the Outliner filtered: %d of %d bones", n, st.numBones));
+                rigstudioTypetestCheck(st.tool == Tool::Select && !Key_Seat()->down[static_cast<int>('r')] &&
+                                           !Key_Seat()->down[static_cast<int>('a')] && key_dest == key_game,
+                                       va("while typing: the tool %d (want Select 0), the game's keys r %d a %d, key_dest %d",
+                                          static_cast<int>(st.tool),
+                                          static_cast<int>(Key_Seat()->down[static_cast<int>('r')]),
+                                          static_cast<int>(Key_Seat()->down[static_cast<int>('a')]),
+                                          static_cast<int>(key_dest)));
                 queueReset();
                 tap(SDL_SCANCODE_RETURN, SDLK_RETURN);
                 tt.phase = 3;
@@ -516,7 +518,8 @@ void typingTestTick()
             {
                 return;
             }
-            check(!ZA_STRCMP(st.search, "arm"), va("Enter: the field let go, the search kept: \"%s\"", st.search));
+            rigstudioTypetestCheck(!ZA_STRCMP(st.search, "arm"),
+                                   va("Enter: the field let go, the search kept: \"%s\"", st.search));
             nextStep();
             return;
         case 5: // the console's key (no field typed in): the console opens; again: it closes
@@ -532,8 +535,9 @@ void typingTestTick()
                 {
                     return;
                 }
-                check(key_dest == key_console,
-                      va("the console's key: key_dest %d (want the console's 1)", static_cast<int>(key_dest)));
+                rigstudioTypetestCheck(key_dest == key_console,
+                                       va("the console's key: key_dest %d (want the console's 1)",
+                                          static_cast<int>(key_dest)));
                 queueReset();
                 tap(SDL_SCANCODE_GRAVE, SDLK_BACKQUOTE);
                 tt.phase = 2;
@@ -543,8 +547,9 @@ void typingTestTick()
             {
                 return;
             }
-            check(key_dest == key_game,
-                  va("the console's key again: key_dest %d (want the game's 0)", static_cast<int>(key_dest)));
+            rigstudioTypetestCheck(key_dest == key_game,
+                                   va("the console's key again: key_dest %d (want the game's 0)",
+                                      static_cast<int>(key_dest)));
             finish();
             return;
         default:

@@ -361,7 +361,7 @@ void reset()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the flicks and pries.
-mem::Reset clientStateReset{"flick", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+mem::Reset flickClientStateReset{"flick", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
 } // namespace
 
 } // namespace qvr::flick

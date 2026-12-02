@@ -142,12 +142,12 @@ struct Scratch
     za::Vector<float> alpha, cover, shadow,
         blurTmp; // a cell's alpha; the outline's coverage (or the grown shadow); the shadow's alpha
 };
-Scratch scratch;
+Scratch fontstyleScratch;
 
 void scale4x(const Image& in, Image& out)
 {
-    scale2x(in, scratch.half);
-    scale2x(scratch.half, out);
+    scale2x(in, fontstyleScratch.half);
+    scale2x(fontstyleScratch.half, out);
 }
 
 [[nodiscard]] float xbrDiff(const glm::vec4& p, const glm::vec4& q)
@@ -158,7 +158,7 @@ void scale4x(const Image& in, Image& out)
 
 void xbr4(const Image& in, Image& out)
 {
-    Image& yuva = scratch.yuva;
+    Image& yuva = fontstyleScratch.yuva;
     yuva.reset(in.w, in.h);
     for (za::SizeT i = 0; i < in.px.size(); i++)
     {
@@ -327,7 +327,7 @@ struct Neighbours
 
 void upscalePadded(int mode, const Image& src, int x0, int y0, int w, int h, const Neighbours& n, Image& out)
 {
-    Image& p = scratch.padded;
+    Image& p = fontstyleScratch.padded;
     p.reset(w + 2 * pad, h + 2 * pad);
     for (int y = 0; y < h; y++)
     {
@@ -468,7 +468,7 @@ void dilate(const za::Vector<float>& alpha, int w, int h, float R, za::Vector<fl
 void applyEffects(const Style& st, Image& img)
 {
     const int          n       = img.w * img.h;
-    za::Vector<float>& alpha   = scratch.alpha;
+    za::Vector<float>& alpha   = fontstyleScratch.alpha;
     const auto         alphaOf = [&]
     {
         alpha.clear();
@@ -481,7 +481,7 @@ void applyEffects(const Style& st, Image& img)
     if (st.outline > 0.f)
     {
         alphaOf();
-        za::Vector<float>& cover = scratch.cover;
+        za::Vector<float>& cover = fontstyleScratch.cover;
         dilate(alpha, img.w, img.h, st.outline * 4.f, cover);
         const glm::vec3 rgb = st.outlineColour * 255.f;
         for (int i = 0; i < n; i++)
@@ -495,7 +495,7 @@ void applyEffects(const Style& st, Image& img)
     {
         // Cast by the letter and its outline: grown (a disc), moved by the offset, then blurred (the spread).
         alphaOf();
-        za::Vector<float>& grown = scratch.cover;
+        za::Vector<float>& grown = fontstyleScratch.cover;
         if (st.shadowGrow > 0.f)
         {
             dilate(alpha, img.w, img.h, st.shadowGrow * 4.f, grown);
@@ -506,8 +506,8 @@ void applyEffects(const Style& st, Image& img)
         }
         const int          ox = static_cast<int>(ZA_MATH_LROUNDF(st.shadowOffset.x * 4.f)),
                            oy = static_cast<int>(ZA_MATH_LROUNDF(st.shadowOffset.y * 4.f));
-        za::Vector<float>& s  = scratch.shadow;
-        za::Vector<float>& t  = scratch.blurTmp;
+        za::Vector<float>& s  = fontstyleScratch.shadow;
+        za::Vector<float>& t  = fontstyleScratch.blurTmp;
         s.clear();
         s.resize(static_cast<za::SizeT>(n), 0.f);
         t.clear();
@@ -706,7 +706,7 @@ struct SurfaceState
     za::Array<Atlas, 2> atlas{};       // [0] as conchars, [1] brightened
 };
 
-struct State
+struct FontstyleState
 {
     bool                                  ready{false};    // conchars loaded (Draw_LoadPics): textures can be made
     Image                                 chars;           // conchars as 16 x 16 cells of 8 x 8 (premultiplied)
@@ -715,7 +715,7 @@ struct State
     fontstyle::Surface                    current{fontstyle::Surface::Menu}; // the text being drawn (fontstyle::Use)
     za::Array<BoxPic, boxCount>           box{};
 };
-State state;
+FontstyleState fontstyleState;
 
 // consoleGreyTop: the lightest of the palette's greys (1..15) in conchars' white half, as gl_draw.c keeps it.
 [[nodiscard]] int consoleGreyTopOf()
@@ -807,7 +807,7 @@ void buildAtlas(const Style& st, const Layout& L, bool bright, za::Vector<za::U3
         {
             for (int x = 0; x < 8; x++)
             {
-                out.at(x, y) = state.chars.at((c & 15) * 8 + x, (c >> 4) * 8 + y);
+                out.at(x, y) = fontstyleState.chars.at((c & 15) * 8 + x, (c >> 4) * 8 + y);
             }
         }
     };
@@ -828,16 +828,16 @@ void buildAtlas(const Style& st, const Layout& L, bool bright, za::Vector<za::U3
             n.right = mid(tileRight(c));
         }
         const int mode = kind == CellKind::Texture || st.upscale == Classic ? NearestSmooth : st.upscale;
-        upscalePadded(mode, state.chars, (c & 15) * 8, (c >> 4) * 8, 8, 8, n, scratch.scaled);
+        upscalePadded(mode, fontstyleState.chars, (c & 15) * 8, (c >> 4) * 8, 8, 8, n, fontstyleScratch.scaled);
         // Into the cell: the glyph at the margin; a tile's padding too (its neighbours' texels, for smooth sampling).
-        Image& cell = scratch.cell;
+        Image& cell = fontstyleScratch.cell;
         cell.reset(L.cell, L.cell);
         const int keep = kind == CellKind::Tile ? pad * 4 : 0;
         for (int y = -keep; y < 32 + keep; y++)
         {
             for (int x = -keep; x < 32 + keep; x++)
             {
-                cell.at(L.margin * 4 + x, L.margin * 4 + y) = scratch.scaled.at(pad * 4 + x, pad * 4 + y);
+                cell.at(L.margin * 4 + x, L.margin * 4 + y) = fontstyleScratch.scaled.at(pad * 4 + x, pad * 4 + y);
             }
         }
         if (c < 128 && top > 0)
@@ -857,7 +857,7 @@ void loadBoxSources()
 {
     for (int i = 0; i < boxCount; i++)
     {
-        BoxPic& b = state.box[static_cast<za::SizeT>(i)];
+        BoxPic& b = fontstyleState.box[static_cast<za::SizeT>(i)];
         b.src.reset(0, 0);
         byte* const file = COM_LoadMallocFile(boxPieces[i].name, nullptr);
         if (!file)
@@ -885,7 +885,7 @@ void buildBox(const Style& st)
 {
     for (int i = 0; i < boxCount; i++)
     {
-        BoxPic& b = state.box[static_cast<za::SizeT>(i)];
+        BoxPic& b = fontstyleState.box[static_cast<za::SizeT>(i)];
         if (!b.src.w)
         {
             b.made = false;
@@ -893,18 +893,27 @@ void buildBox(const Style& st)
         }
         const auto piece = [](int j) -> const Image*
         {
-            return j >= 0 && state.box[static_cast<za::SizeT>(j)].src.w ? &state.box[static_cast<za::SizeT>(j)].src : nullptr;
+            return j >= 0 && fontstyleState.box[static_cast<za::SizeT>(j)].src.w
+                       ? &fontstyleState.box[static_cast<za::SizeT>(j)].src
+                       : nullptr;
         };
         const BoxPiece&  p = boxPieces[i];
         const Neighbours n{piece(p.left), piece(p.right), piece(p.up), piece(p.down)};
-        upscalePadded(st.upscale == Classic ? NearestSmooth : st.upscale, b.src, 0, 0, b.src.w, b.src.h, n, scratch.scaled);
-        Image& core = scratch.cell;
+        upscalePadded(st.upscale == Classic ? NearestSmooth : st.upscale,
+                      b.src,
+                      0,
+                      0,
+                      b.src.w,
+                      b.src.h,
+                      n,
+                      fontstyleScratch.scaled);
+        Image& core = fontstyleScratch.cell;
         core.reset(b.src.w * 4, b.src.h * 4);
         for (int y = 0; y < core.h; y++)
         {
             for (int x = 0; x < core.w; x++)
             {
-                core.at(x, y) = scratch.scaled.at(pad * 4 + x, pad * 4 + y);
+                core.at(x, y) = fontstyleScratch.scaled.at(pad * 4 + x, pad * 4 + y);
             }
         }
         b.rgba.clear();
@@ -929,7 +938,7 @@ void buildBox(const Style& st)
 
 [[nodiscard]] SurfaceState& surface(fontstyle::Surface s)
 {
-    return state.surfaces[static_cast<za::SizeT>(s)];
+    return fontstyleState.surfaces[static_cast<za::SizeT>(s)];
 }
 
 // The surface's atlas (`bright`: brightened), made if its style changed since (or freed: Classic without effects).
@@ -937,7 +946,7 @@ gltexture_t* ensureAtlas(fontstyle::Surface s, bool bright)
 {
     SurfaceState& ss = surface(s);
     Atlas&        a  = ss.atlas[bright ? 1 : 0];
-    if (!state.ready || !ss.style.active())
+    if (!fontstyleState.ready || !ss.style.active())
     {
         freeTexture(a.texture);
         a.rgba       = {};
@@ -977,7 +986,7 @@ void rebuild(fontstyle::Surface s)
             (void)ensureAtlas(s, bright != 0);
         }
     }
-    if (s == fontstyle::Surface::Menu && state.ready && ss.style.active())
+    if (s == fontstyle::Surface::Menu && fontstyleState.ready && ss.style.active())
     {
         buildBox(ss.style);
     }
@@ -1020,7 +1029,7 @@ void testCommand()
 {
     testkit::Tally tally;
     const auto     check = [&](bool ok, const char* what) { tally.check(ok, "fontstyle test", what); };
-    if (!state.ready)
+    if (!fontstyleState.ready)
     {
         check(false, "conchars not loaded");
         tally.verdict("fontstyle test");
@@ -1109,7 +1118,8 @@ void testCommand()
                         {
                             for (int x = 0; x < 8; x++)
                             {
-                                strip.at(i * 8 + x, y) = state.chars.at((row[i] & 15) * 8 + x, (row[i] >> 4) * 8 + y);
+                                strip.at(i * 8 + x,
+                                         y) = fontstyleState.chars.at((row[i] & 15) * 8 + x, (row[i] >> 4) * 8 + y);
                             }
                         }
                     }
@@ -1233,14 +1243,14 @@ void init()
     Cmd_AddCommand("vr_fontstyle_sample", sampleCommand);
 }
 
-Use::Use(Surface s) : previous{state.current}
+Use::Use(Surface s) : previous{fontstyleState.current}
 {
-    state.current = s;
+    fontstyleState.current = s;
 }
 
 Use::~Use()
 {
-    state.current = previous;
+    fontstyleState.current = previous;
 }
 
 int generation(Surface s)
@@ -1250,7 +1260,7 @@ int generation(Surface s)
 
 bool active()
 {
-    return state.ready && surface(Surface::Menu).style.active();
+    return fontstyleState.ready && surface(Surface::Menu).style.active();
 }
 
 int consoleGreyTop()
@@ -1260,7 +1270,7 @@ int consoleGreyTop()
 
 gltexture_s* brightChars()
 {
-    return ensureAtlas(state.current, true);
+    return ensureAtlas(fontstyleState.current, true);
 }
 
 void restyleStrip(const za::U8* data, int width, int height, const int* x, const int* w, int count, const char* name, Strip& out)
@@ -1294,14 +1304,21 @@ void restyleStrip(const za::U8* data, int width, int height, const int* x, const
         {
             continue;
         }
-        upscalePadded(st.upscale == Classic ? NearestSmooth : st.upscale, src, x[i], 0, w[i], height, {}, scratch.scaled);
-        Image& cell = scratch.cell;
+        upscalePadded(st.upscale == Classic ? NearestSmooth : st.upscale,
+                      src,
+                      x[i],
+                      0,
+                      w[i],
+                      height,
+                      {},
+                      fontstyleScratch.scaled);
+        Image& cell = fontstyleScratch.cell;
         cell.reset((w[i] + 2 * out.margin) * 4, out.height * 4);
         for (int y = 0; y < height * 4; y++)
         {
             for (int c = 0; c < w[i] * 4; c++)
             {
-                cell.at(out.margin * 4 + c, out.margin * 4 + y) = scratch.scaled.at(pad * 4 + c, pad * 4 + y);
+                cell.at(out.margin * 4 + c, out.margin * 4 + y) = fontstyleScratch.scaled.at(pad * 4 + c, pad * 4 + y);
             }
         }
         if (st.effects())
@@ -1405,7 +1422,7 @@ extern "C" int VR_FontStyle_CleanGlyph(int num, byte* cell)
 extern "C" void VR_FontStyle_Rebuild(void)
 {
     // conchars as 16 x 16 cells of 8 x 8, from gl_draw.c's padded copy (the console's palette: 0 transparent)
-    state.chars.reset(128, 128);
+    fontstyleState.chars.reset(128, 128);
     for (int c = 0; c < 256; c++)
     {
         for (int y = 0; y < 8; y++)
@@ -1413,12 +1430,12 @@ extern "C" void VR_FontStyle_Rebuild(void)
             for (int x = 0; x < 8; x++)
             {
                 const byte v = char_texture_data[((c >> 4) * 10 + 1 + y) * 160 + (c & 15) * 10 + 1 + x];
-                state.chars.at((c & 15) * 8 + x, (c >> 4) * 8 + y) = fromPalette(d_8to24table_conchars, v);
+                fontstyleState.chars.at((c & 15) * 8 + x, (c >> 4) * 8 + y) = fromPalette(d_8to24table_conchars, v);
             }
         }
     }
-    state.source = char_texture;
-    state.ready  = true;
+    fontstyleState.source = char_texture;
+    fontstyleState.ready  = true;
     loadBoxSources();
     for (int i = 0; i < surfaceCount; i++)
     {
@@ -1431,7 +1448,7 @@ namespace
 // The atlas whose texture `t` is, or null.
 [[nodiscard]] const Atlas* atlasOf(const gltexture_t* t)
 {
-    for (const SurfaceState& ss : state.surfaces)
+    for (const SurfaceState& ss : fontstyleState.surfaces)
     {
         for (const Atlas& a : ss.atlas)
         {
@@ -1455,7 +1472,7 @@ extern "C" gltexture_t* VR_FontStyle_Chars(gltexture_t* conchars)
     {
         return conchars; // (already a restyled one: the gadget's brightened, swapped in by useBrightFont)
     }
-    return conchars == state.source ? ensureAtlas(state.current, false) : nullptr;
+    return conchars == fontstyleState.source ? ensureAtlas(fontstyleState.current, false) : nullptr;
 }
 
 extern "C" int VR_FontStyle_CharCell(gltexture_t* font, int num, float* s, float* t, float* size, float* grow)
@@ -1463,7 +1480,7 @@ extern "C" int VR_FontStyle_CharCell(gltexture_t* font, int num, float* s, float
     const Atlas* a  = atlasOf(font);
     const Layout L  = a ? a->layout : Layout{};
     const Style* st = nullptr;
-    for (const SurfaceState& ss : state.surfaces)
+    for (const SurfaceState& ss : fontstyleState.surfaces)
     {
         st = a && (a == &ss.atlas[0] || a == &ss.atlas[1]) ? &ss.style : st;
     }
@@ -1486,9 +1503,9 @@ extern "C" qpic_t* VR_FontStyle_Pic(const char* name, qpic_t* pic)
     }
     for (int i = 0; i < boxCount; i++)
     {
-        if (state.box[static_cast<za::SizeT>(i)].made && !ZA_STRCMP(name, boxPieces[i].name))
+        if (fontstyleState.box[static_cast<za::SizeT>(i)].made && !ZA_STRCMP(name, boxPieces[i].name))
         {
-            return reinterpret_cast<qpic_t*>(state.box[static_cast<za::SizeT>(i)].pic.data());
+            return reinterpret_cast<qpic_t*>(fontstyleState.box[static_cast<za::SizeT>(i)].pic.data());
         }
     }
     return pic;

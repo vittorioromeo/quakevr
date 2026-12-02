@@ -681,7 +681,7 @@ bool waitTurn(double gapMs, int host)
     return !q_strncasecmp(url.cStr(), quaddictedRoot, ZA_STRLEN(quaddictedRoot));
 }
 
-enum class Kind
+enum class SlipseerKind
 {
     Page,   // a page a person opens (seconds apart)
     Asset,  // what a page shows (its screenshot): fetched just after it, as a browser would
@@ -689,7 +689,7 @@ enum class Kind
 };
 
 bool fetch(const za::String& url,
-           Kind              kind,
+           SlipseerKind      kind,
            za::I64           ttl,
            const char*       referer,
            bool              network,
@@ -763,7 +763,13 @@ void readRobots(bool network, int host)
     }
     za::Vector<char> body;
     za::String       error;
-    if (!fetch(za::String{host ? quaddictedRoot : siteRoot} + "/robots.txt", Kind::Robots, robotsSeconds, nullptr, network, body, error))
+    if (!fetch(za::String{host ? quaddictedRoot : siteRoot} + "/robots.txt",
+               SlipseerKind::Robots,
+               robotsSeconds,
+               nullptr,
+               network,
+               body,
+               error))
     {
         r.known = network; // (none: nothing disallowed; not known yet when only the cache was read)
         return;
@@ -793,7 +799,7 @@ void readRobots(bool network, int host)
 // `url`'s body: the cached copy while it is fresh; else (when `network`) fetched, conditionally when a copy is there
 // (a 304 keeps it); else the cached copy however old. False: none (`error` says why).
 bool fetch(const za::String& url,
-           Kind              kind,
+           SlipseerKind      kind,
            za::I64           ttl,
            const char*       referer,
            bool              network,
@@ -802,7 +808,7 @@ bool fetch(const za::String& url,
            bool*             fresh)
 {
     body.clear();
-    const bool       asset = kind == Kind::Asset;
+    const bool       asset = kind == SlipseerKind::Asset;
     const za::String path  = cachePath(url, asset);
     Meta             meta;
     const bool       known = readMeta(path, meta) && meta.url == url;
@@ -841,7 +847,7 @@ bool fetch(const za::String& url,
         const za::String why = hostName + " asked us to wait (backing off); not in the cache meanwhile";
         return fromCache(why.cStr());
     }
-    if (!sameSite(url) && kind != Kind::Asset)
+    if (!sameSite(url) && kind != SlipseerKind::Asset)
     {
         error = za::String{"not a Slipseer page: "} + url;
         return false;
@@ -851,7 +857,7 @@ bool fetch(const za::String& url,
         error = za::String{"a local address, not fetched: "} + url;
         return false;
     }
-    if (kind != Kind::Robots)
+    if (kind != SlipseerKind::Robots)
     {
         readRobots(network, quad ? 1 : 0);
         if ((quad || sameSite(url)) && !robotsAllow(url, quad ? 1 : 0))
@@ -870,9 +876,9 @@ bool fetch(const za::String& url,
     {
         seedRng();
         const double delay = za::max(static_cast<double>(vr_maps_slipseer_delay.value), 1.0) * 1000.0;
-        gap = kind == Kind::Asset  ? static_cast<double>(vrand::xorshiftRange(rngState, 300.f, 1200.f))
-              : pace == Pace::Auto ? static_cast<double>(vrand::xorshiftRange(rngState, 1000.f, 3000.f))
-                                   : delay * static_cast<double>(vrand::xorshiftRange(rngState, 1.f, 2.f));
+        gap = kind == SlipseerKind::Asset ? static_cast<double>(vrand::xorshiftRange(rngState, 300.f, 1200.f))
+              : pace == Pace::Auto        ? static_cast<double>(vrand::xorshiftRange(rngState, 1000.f, 3000.f))
+                                          : delay * static_cast<double>(vrand::xorshiftRange(rngState, 1.f, 2.f));
         gap = za::max(gap, robotsOf[host].crawlDelay * 1000.0);
     }
     if (!waitTurn(gap, host))
@@ -1734,7 +1740,7 @@ bool readDetails(const za::String& page, bool network, const char* referer, bool
         za::LockGuard lock{handoff};
         workingOn = page;
     }
-    const bool got = fetch(page, Kind::Page, detailSeconds, referer, network, body, error, fresh);
+    const bool got = fetch(page, SlipseerKind::Page, detailSeconds, referer, network, body, error, fresh);
     {
         za::LockGuard lock{handoff};
         workingOn = za::String{};
@@ -1788,7 +1794,7 @@ void listingPass(bool network)
                    static_cast<int>(found.size()));
         const ActivityScope activity{za::String{doing}};
         const bool          got = fetch(url,
-                                        Kind::Page,
+                                        SlipseerKind::Page,
                                         pages == 0 ? firstPageSeconds : listingSeconds,
                                         referer.cStr(),
                                         network,
@@ -1879,7 +1885,7 @@ int readPicture(const za::String& key, const za::String& url, const char* refere
     const za::String& page = key;
     za::Vector<char>  body;
     za::String        error;
-    if (!fetch(url, Kind::Asset, assetSeconds, referer, network, body, error, fresh) || body.empty() ||
+    if (!fetch(url, SlipseerKind::Asset, assetSeconds, referer, network, body, error, fresh) || body.empty() ||
         body.size() > static_cast<za::SizeT>(maxScreenshotBytes))
     {
         if (network && error.size())
@@ -2079,7 +2085,7 @@ void run() noexcept
             za::String          error;
             bool                fresh = false;
             const bool          ok    = fetch(get,
-                                              asset ? Kind::Asset : Kind::Page,
+                                              asset ? SlipseerKind::Asset : SlipseerKind::Page,
                                               asset ? assetSeconds : detailSeconds,
                                               nullptr,
                                               true,
@@ -2710,7 +2716,7 @@ void testLocalAddresses()
     const int        requestsBefore = requests.loadSeqCst();
     za::Vector<char> body;
     za::String       error;
-    const bool got = fetch(za::String{"http://127.0.0.1:9/qvr_local.png"}, Kind::Asset, assetSeconds, nullptr, true, body, error);
+    const bool got = fetch(za::String{"http://127.0.0.1:9/qvr_local.png"}, SlipseerKind::Asset, assetSeconds, nullptr, true, body, error);
     expect(!got && ZA_STRSTR(error.cStr(), "local address") && requests.loadSeqCst() == requestsBefore,
            "local address: a page's screenshot there is not fetched (no request made)",
            error);
@@ -2719,7 +2725,7 @@ void testLocalAddresses()
     Cvar_SetQuick(&vr_maps_allow_local, before.cStr());
 }
 
-void test_f()
+void slipseerTest_f()
 {
     if (Cmd_Argc() < 2)
     {
@@ -3059,7 +3065,7 @@ void testStep()
 
 void registerCommands()
 {
-    Cmd_AddCommand("maps_slipseer_test", test_f);
+    Cmd_AddCommand("maps_slipseer_test", slipseerTest_f);
     Cmd_AddCommand("maps_slipseer", slipseer_f);
     Cmd_AddCommand("maps_slipseer_get", get_f);
     Cmd_AddCommand("maps_slipseer_time", time_f);

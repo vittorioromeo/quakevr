@@ -346,7 +346,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the pump strokes.
-mem::Reset clientStateReset{"autopump", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset autopumpClientStateReset{"autopump", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 } // namespace qvr::autopump

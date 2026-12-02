@@ -46,7 +46,7 @@ namespace qvr::fgfx
 namespace
 {
 
-enum State : int
+enum FgfxState : int
 {
     None,
     Aimed,

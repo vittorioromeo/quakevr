@@ -16128,6 +16128,17 @@ vr_flat_mantle_hand_back (default 1, 0..8 units) shifts the mantle palm/elbow to
 ## MP harness games skip autoexec.cfg (branch agent/netsafefix, 2026-12-02)
 mp_netsafe (the MP suite's mandatory first case) failed on next for walljump3: fence/httpfence "exited (code 0)" before their refusals. No engine regression (clean origin/next passes 14/0): the kit base's id1/autoexec.cfg is the last run.sh script, rewritten by every run; a run.sh test in the same tree (tunables_test, ending in quit) wrote it after mp_test emptied it, and the next harness game ran it and quit. Every harness game now starts with -noautoexec (mp_harness.py Instance.autoexec, default False; mp_dedicated's server sets it True, as it checks server.cfg runs after autoexec.cfg). Repro: scratch-style race (rewrite autoexec.cfg with quit mid-run): old harness mp_netsafe 6/1, fixed 14/0.
 (uwseat, uwmenu follow-up; branch agent/uwseat, 2026-12-02) Splitscreen's underwater warp is per seat: each tile is warped by its own view only (one seat in water, the other dry: only the first tile wobbles and blurs; before, the last seat's state warped the whole window or nothing). SCR_DrawSeatPass records each seat's warp after its view (VR_WaterSeatDrawn: wobble, blur, projection, axes, its tile); GL_PostProcess draws the post once per tile, scissored, with that seat's uniforms and the new WaterTile (location 15, vr_glsl.h: the wobble's directions, aspect and clamp in the tile; the taps kept in it). The window is still drawn once in all (a gap no tile covers, scr_splitlayout 4 with 3 seats, gets one unwarped draw first). The post-process is on or off for the whole frame in splitscreen (every view's target the same), from the seats' last frame: a seat going under warps a frame late. Single view and VR: the same math (WaterTile 0: the whole view). New profiler GPU scope "post-process". Test aid: vr_water_seat_test <wet seats mask> (Debug > Tests: Underwater Warp per Seat Test, Hold Seat 1 Under Water, Release), `hold` keeps the seats so (-1 ends it). Tests: Misc/quakevr/water_ui_test.sh 16/0 (flat 2/0, split 2/0, seat 1 wet 3/0: tile 1.60% of pixels changed by the warp, the dry tile 11 px; seat 2 wet 3/0; both wet 3/0; both dry 3/0). Cost (2 seats, e1m1, 960x540 mock, busy machine, Release): post-process GPU 0.114-0.117 ms before (one whole-window draw) vs 0.089-0.113 after (two tile draws); frame times swung 5.5-17.8 ms from the machine's load, so no frame-ms claim.
+
+## Firing while down: every gun, sooner, roll to aim (branch agent/ragfire2, 2026-12-02)
+His words (night 12-02, item 3): downed armed humanoids struggle to aim and fire; the SSG, SNG, Thunderbolt never fired.
+Every ranged gun now fires while down (`vr_agrunt_ragfire_guns` 2; 1 no launchers, 0 the old light guns), an empty gun
+reloads lying (`vr_agrunt_ragfire_reload`), the first shot comes 0.5-1 s after the knockdown (`vr_agrunt_ragfire_first`),
+Shot Turn 10 -> 20 and Cone 37.5 -> 35; lying with you on its off-hand side it rolls to face you (`aimRoll`,
+`vr_raggoals_roll`/`_roll_gain`); the gun goal stays inside its shoulder's cone (`vr_raggoals_gun_cone`). Gun Collides
+With Owner unchanged. Test 248 (vr_armedgrunt_ragaim_test.cpp; 22 guns x 5 places): before 84 of 110 cases never fired,
+after 16 (launchers held by their blast check); first shot median 0.92 s, 4.5 shots per 5 s, shots off you 4.4/10.3 deg.
+Details and the table: RAGFIRE.md 4e. 237 runs with guns 0; 246 checks the new first shot. Open: long two-handed guns
+point up past the wrist; a lying grenade launcher mostly holds.
 ## Rope hands off the rope after a mantle, ropefix5 (branch agent/ropefix5, 2026-12-02)
 His flat notes 2026-12-02 ("working fine in my first test in vrropes, then I entered some test scenarios, then vrropes
 again, and it broke"; in flat splitscreen "player 1 is bugged while player 2 poses are perfect"; rope_broken_1202.webp).
@@ -16211,6 +16222,40 @@ Each confirmed on a clean origin/next build (fb9442162, `ninja -t clean`) first.
 - **mp_rules 15/1 -> 16/0 (real gap):** `vr_knockdown_gun_collide` (Gun Collides With Owner, on Advanced Settings >
   Combat > Knockdowns) had no kind in vr_cvars.inc; now `QVR_RULE` like its neighbours (the server's ragdolls: a client
   plays by the host's value, the row locked while joined).
+## The other players' hands smooth at any frame rate (branch agent/mpsmooth, 2026-12-02)
+
+redseat's open item: in multiplayer the other player's hands got rougher on his body as the viewer's frame rate fell
+(mp_loss's time-based offset roughness: 0.46 at B's 60 frames a second, 0.38 at 90, 0.25 at 144, 0.20 at 250). Two causes:
+- **Sender side, the body and hands a frame apart (the main one):** the move sends the hands, held weapons, holsters,
+  torch and worn gear as last frame's view drew them (world places) but from this frame's origin (`hs.playerOrigin`,
+  the hands made at the frame's start), so the others drew his hands a frame's walk behind his body, jittering by his
+  frame time along his walk (0.8-1 unit at 250 frames a second, more at a headset's 90). The view now keeps the origin
+  its entities were set up from (`SeatView::drawnFrom`, VR_SetupViewEntities) and the move shifts those places onto its
+  own origin (`view::netDrawnShift`, vr_client.cpp buildMove). Multiplayer moves only.
+- **Receiver side, the eighths:** the places come in eighths of a unit, a step or two of them a message while the hands
+  move slowly; lerped message to message they kink at each one, and at 90 frames a second (1.25 frames a message) a kink
+  lands nearly every frame. `smoothedOf` (vr_mpavatar.cpp) follows blendedOf's avatar from what was drawn last frame with
+  time constant `vr_mp_avatar_smooth` (default 0.015 s, Debug menu "Network: Player Hands Filter"; 0 off), timed by
+  the interpolation buffer's clock (cl.time steps unevenly there: timed by it, the follow made 90 rougher, 0.45). It goes
+  through blend(), so the head, hands, weapons, holsters, torch, curls and body pose follow alike. Not followed: lerp off,
+  a copy not drawn the frame before, a frame over 0.1 s, the head or a hand 32 units off (a respawn).
+
+| B's frames a second | 60 | 90 | 144 | 250 |
+|---|---|---|---|---|
+| before | 0.46 | 0.38 | 0.25 | 0.20 |
+| the shift alone (smooth 0) | 0.26 | 0.30 | | |
+| both (smooth 0.01) | 0.20 | 0.17 | | |
+| both (smooth 0.015, shipped) | 0.19 | 0.16 | 0.15 | 0.15 |
+| both (smooth 0.02) | 0.15 | 0.14 | | |
+
+- Checked as asked: flatanimsync's bodyaction lerp (`bodyaction::blend`, its `since` lerped by time) is per render frame,
+  fine. The legs' velocity (setupBody) is from his entity's newest two messages, not the drawn time: a step a message,
+  ~a buffer delay ahead of the drawn body, the same at any frame rate; left as is.
+- mp_loss's body/hand jump checks failed now and then at 60 and 90 in either build: A's circle reaching a stair step
+  (z +16 in a frame) or a wall; path-dependent, not this change.
+- Tests: `mp_test.py loss --b-maxfps N` (B's host_maxfps while tracing) and `--b-set "cmds"` (B's commands) for the
+  table; mp_loss 16/0 at 60/90/144/250, mp_bodysync 30/0, mp_predict 31/0, mp_holstersync 16/0, mp_wpnsync 19/0.
+  SMOOTH_MOST stays 0.5 (the suite's busy machine).
 ## Tools act for the seat that used them (branch agent/deskseattools, 2026-12-02)
 flatseatleak left "tools that use progs::playerEdict() (client 0) stay the headset player's" unaudited. Every client-0
 use (`playerEdict()`, `EDICT_NUM(1)`, `svs.clients[0]`, `sv_player`) in Quake/vr outside the *_test / *_diag / mock
@@ -16256,3 +16301,289 @@ Checklist tidy: 19 ticked lines retired, [New] sorted into sections (two rope li
 ## studiotest (2026-12-02)
 
 vr_weaponstudio_test (flat, e1m1) was 25/3 on clean builds of 4ea566627 too, so not deskseattools: stale test, not a code regression. (1) A fresh map holds nothing: the test now gives the main hand a weapon first (vr_test_give_wid 1; impulse 149, then restarts itself 12 frames later) -- the "main hand measured" and align checks. (2) "none of them left ungrouped": 45 newer weapon keys (att1_/att2_/mnt_, skewer_/throw_point, rev_*, fsight_*, pickup_tier) fell in the Other page; rules added so each sits on its proper page. Now 28/0.
+
+## Firing while down: the gun aimed lying, Shot Turn 12, the roll as a drive (branch agent/ragfire3, 2026-12-02)
+His words (night 12-02, item 3), ragfire2's leftovers. The gun goal's hand lift (`vr_raggoals_gun_lift`) 0.15 -> 0: it
+tilted the arm and the gun up past the wrist (long guns 30-50 deg up). Shot Turn 20 -> 12. The roll to face you is a
+damped torque drive on the pelvis and torso (was: every part's spin set each frame), judged lying by its spine (enforcers
+never rolled: the floor probe read them 0.66 m up). Test 248 adds Quoth's variants (enforcer + defender's shotgun,
+centurion's plasma gun, pyro's flamethrower) and the gun's aim lying (all guns: median 23 -> 7, 90% 87 -> 34 deg; the gun
+at its shots 13.5 -> 8.6). Debug lines `ragwrist:`/`ragdbg:`/`ragroll: ... none:` (vr_debug_ragdoll 2). Details,
+table and what is left (a gun or two a run whose arm never comes round): RAGFIRE.md 4f.
+Reds: 258 (rocket launcher 2.55 u deep falling) and 39 (tughand index curl 1.23 < 1.35; "agrunt 231 tug hand finger
+curl" is this check) unchanged, not this area; 231 (adpose) 245/2: AD rows' reach (Rocket Launcher left 3.90, Chainsaw),
+not ragfire. ragdoll_stagger not run (budget).
+## Mantle and rope red tests: verdicts (branch agent/redmantle, 2026-12-02)
+
+Each confirmed red on a clean origin/next build (8351d5034, `ninja -t clean`) first; bisected with `git bisect run`
+(scratch/redmantle_bisect*.sh).
+- **vr_flatmantle_test 39/4 -> 43/0 (real regression, ropefix4 0ed3d8124):** "arms within the IK limit": both arms at
+  their x1.04 stretch, the wrists 1.9..2.5 off the arms at every lip. ropefix4 took keepOnArm's shoulders
+  (avatar::embedReachNow) from the posed head (state head + bodyRide) instead of the drawn view; bodyRide leaves out the
+  first-person mantle's view lean (climb::mantleViewShifted), which grows every frame of the mantle, so the shoulders
+  lagged it a frame and the hands on the ledge were let ~2 units past the arms. Both sides (avatar.cpp armEase.reachHead,
+  view_hands.cpp reachHead()) now add this frame's mantleViewShifted (0 in third person and off a mantle: ropefix4's
+  third-person rope fix unchanged; rope 13/0, pole 12/0). The approved look is unchanged (the joints' numbers are).
+- **Third person (flatslide_test's second run) 37/2 -> 39/0 (stale expectation, mantlehands ff9bba4bf):** "joints natural"
+  wrist bend 106..108 at lips 80..96 against 100; with vr_flat_mantle_hand_back 0 it is 99. mantlehands (his ask) lowered
+  the elbow floor for the hands-back but ran only first person; the wrist limit is now 110 (first person 99).
+- **vr_rope_flat_test slantjump 6/1 -> 7/0 (real, long-standing):** flat play hung the body flatRopeGap behind the low hold
+  the view's way; facing up a slanted pole (the test's 27 degrees) that put its middle on the pole's line (redmove's
+  finding), the pole through the chest and the fingertips 0.58 into it. vr_climb.cpp flatRopeFrame: on a pole slanted
+  past 0.3 (axis z), a place on its upper side's line is mirrored to the slope's other side: the body hangs under the
+  pole (fingertips 0.37; the jump still pushes 200 away). Upright and level poles, ropes and chains unchanged
+  (pole 12/0, polejump 8/0, poleslide 10/0, strungpole 10/0).
+- **vr_rope_flat_test slide 8/1: still red (real, not fixed).** The failing number is the elbows' shake (9.68, bound 3 on
+  a rope): the main hand's elbow flips ~2.5 units every other frame for the whole slide (palms still: not the rope's sway,
+  as polewall thought), with peaks 5..10 in the slide's first 15 frames. History: ropeclimb3 0aea27662 first failed the
+  check (another number), ropeclimb3c 8970b336e shake 3.85, his promoted rope values (promote1201: slide speed 200, climb
+  speed 70, palm turn -15) 9.7 (4.19 with the old three). Not vr_flat_mantle_elbow_ease, vr_flat_rope_wrist_slant or
+  deskcam (eye_from_body 0: same); vr_rope_elbow_out 0 halves it (5.43). Needs the arm IK's elbow swivel on a held rope
+  traced (vr_debug_arm 2): a follow-up.
+
+## unitygrow: file-local names renamed so the engine unity groups grow (branch agent/unitygrow, 2026-12-02)
+
+- Mechanical rename (no behaviour change) of about 370 file-local names that recurred across Quake/vr files (State, scratch, update, put, check, test_f, Kind...) to file-specific ones (State in vr_flail.cpp -> FlailState), by scripts reading engine_unity.py's own facts: first the names a header declares in a namespace the file uses (the "fragile" files), then the names that cut groups, 5 rounds. 273 files. Skipped: his list (ragfire, ragactive, raggoals, armedgrunt tests, climb, avatar), vr_main, vr_jobs, vr_gfx_gl and Ironwail's .c files (QVR markers).
+- Left alone on purpose: names that are also member names (.state, .undo), used qualified, pasted by macros or used in an .inc. Link errors showed that pointLine, shippedStretch, transition, handSlot, standIns, update, turnedTest_f and openFolder are exported definitions (reverted); grasp heldBytes, toolgun toolColor, view powerupGlow, vkeyboard Test reverted too.
+- Allowlists keyed by variable name followed the renames: seat_state_allowlist.txt (--accept then --tighten: 90 renamed), seat_local_reviewed.txt (6 verdict lines).
+- Result: engine_unity --check 591 files, 177 -> 156 groups (3.3 -> 3.8 files a group). The ~95 groups left are started by "fragile" files (a name like detail, prepare, update that two header namespaces declare): renaming doesn't reach them, a smarter rule in engine_unity.py would (next step).
+- Clean build (ccache, best of 2): cold 41.0 -> 39.4 s, warm 10.0 -> 9.8 s, TUs 627 -> 606 (small: the cost is the headers, not the TU count). Windows Release 0 warnings, linux (WSL) 0 errors (mimalloc's one old warning), smoke e1m1 OK.
+## Rope slide: the main elbow's pop (branch agent/ropeslide, 2026-12-02)
+
+vr_rope_flat_test slide 8/1 -> 9/0 (the elbows' shake 9.68 -> under 1 every frame; the redmantle note above). Not the arm IK: the
+drawn hand's grip (vr_climb.cpp drawnHand) took a rope hold as under a monkey traverse's whenever the palm's way out from the
+rope pointed down past -0.5, and that way follows the rope's line at the hold (clientRopeNearest's smoothed piece). Sliding
+down the swaying rope that line kinks 40..70 degrees for a frame or two as the hold passes a bend (about every 6 frames at
+slide speed 200), so the main hand flipped to the bar's grip (barPalmDown, monkeyGrip) and its elbow's pole from
+vr_flat_rope_elbow_wide 4 to vr_flat_rope_bar_elbow_wide 0.5: a 3-unit pop and back (vr_debug_arm 2 traces showed the
+pole's elbow itself jumping, no swivel). Now a hold the hand has come onto (same serial, Pin::along 1) keeps the way it was
+taken with (Pin::under); while reaching onto it, the -0.5 test as before (ropeUnderBelow). His promoted values kept (slide
+200, climb 70, palm turn -15). Green: flat rope modes plain 13, pole 12, poleslide 10, slantjump 7, polejump 8, ropejump 7,
+climb3 12, strung 10, strungpole 10, strungside 9, strungcrouch 10, chain 8, wall 1; vr_flatmantle_test 43/0; VR
+rope_climb_test rope_climb 12, rope_hands 8, pole_monkey 7, monkey_keep 7, monkey_support 4, monkey_drop 7 (all 0 failed).
+Open: the rope's line at a sliding hold still kinks (the palm moves ~0.5 a frame then, within its bound); a smoother line
+there (clientRopeNearest over a longer stretch) would steady the hand too.
+
+## Firing while down: a swivel when you are over its head; test 248's places fixed (branch agent/ragfire3, ragfire4, 2026-12-02)
+His words (night 12-02, item 3), ragfire3's leftovers. Lying with you within 70 deg of its head's end, an armed humanoid
+swivels on the floor to put you out to its side (`aimPivot`, vr_ragactive.cpp; `vr_raggoals_pivot` 1.5 rad/s, Debug >
+Tunables "Ragfire Goals: Swivel To Aim"; `ragpivot:` lines at vr_debug_ragdoll 2): its gun arm cannot come round over its
+head. Test 237's red was the test: `vr_agrunt_ragfire_guns` is a tuning constant, its `cvar_set` never applied ("never
+fires" rocket launcher ran every gun's rule); now set through `qvr::settingByName` (any other test that cvar_sets a tuning
+constant fails silently the same way). Test 248 started each case from where the last left you, so you drifted against
+the hall's walls (50 of 125 places short, the laser cannon's "100 deg off" was you on top of it); now every case from one
+open spot, short places counted, and each gun's aim where it fired is checked (at most 15 deg; all guns' 90% 75 -> 30).
+Test 248: never firing 29 -> 0 of 125, gun lying off you 7/34 -> 3/14 deg, worst place 139 -> 19, every gun within 9.5.
+Details: RAGFIRE.md 4g. Not this area, unchanged: 258 (launcher depth, leave), 39 (tug finger curl), 231 (adpose reach).
+
+## Tuning constants set by cvar_set: swept, guarded (branch agent/tunesweep, 2026-12-02)
+ragfire4 found test 237 setting a tuning constant with cvar_set (never applied). Sweep of every Quake C++ file, Misc/quakevr scripts and scenarios: only the game-code tests did it (16 sites: vr_agarmor_shot_test 909/1061 vr_shot_push_speed; vr_armedgrunt_lod_test 611/629 vr_agrunt_pose_lod_near; vr_dagger_test, vr_embed_prop_test, vr_embed_test vr_embed_skewer_most; vr_embed_test vr_embed_cuton; vr_flatswap_test vr_flat_melee_2h x2; vr_revolver_test flick_hand_weight/cap x4, vr_revolver_dmg_random x2). Console scripts (a bare "name value" or "tune") reach tunables and were fine. Fix: new bi::tune_set(qstr::name, value) (game_bicore.h, PFC_tune_set, VR_TunableSetByName; nothing in a release). Guards: Cvar_Set of a tuning constant prints "is a TUNING CONSTANT ... NOT SET"; new qvr_checks rule tune_set (Misc/quakevr/tune_set_check.py) fails the build on any cvar_set of one. Checked: vr_agrunt_test 228 16/0 (its pose_lod_near setter), no TUNING line.
+
+## redragdoll: ragdoll_stagger, ragdoll_grab, ragdoll_climb, agrunt_231 triaged (branch agent/redragdoll, 2026-12-02)
+On a clean build of origin/next 5aa145f58 each case alone gave the night baseline's numbers (deterministic).
+- **Shader link errors (cause of most reds):** unitygrow (f0f739372) renamed GLSL `void main()` in 30 shader strings
+  (`lightingMain`, `envmapMain`, `permdecalsMain`...); every game printed "error C3001: no program defined", which the
+  ragdoll scripts' `rror` filter counts as an error. Fixed by redsuite-b's 52edd44c09 (cherry-picked here, identical).
+  With it: ragdoll_climb 28/0 (all 8 FAILs were these lines), stagger's 8 `rates` FAILs gone, grab's death cases pass.
+- **ragdoll_grab rag enforcer** (flaky, chaotic fall): missed B at 170 and the retry at 180 in the batch; alone it
+  misses at 150-170 and reaches at 180 (2.1 m/s), 190 (4.1) and 200. grab_test.sh retries at 180, then 190; fails only
+  when all three miss. Now death 5/5, rag 5/5 (enforcer at 190), off 5/5.
+- **ragdoll_stagger "monster 0: all 8 recovered (7)"** (flaky by batch position): the grunt goes over 1 steady shove of 8
+  in the full batch (balance 0.56), 8/8 alone, the same exe. One spared for every monster (was the ogre only); two falls
+  still fail.
+- **ragdoll_stagger "monster 0: beaten ones backpedal 3+ steps and give way"** (real, old, NOT fixed): the beaten grunt
+  sags to 54% of its pelvis height (staggerSag 0.55) at its 2nd step, 0.43 s, `F 0.43 2 46`; failing already at box3dup3's
+  base (11-26). Not armed grunts or Gun Collides With Owner (the same numbers with `vr_agrunt_repl 0` and
+  `vr_knockdown_gun_collide 0`). Tried letting a beaten one sag to 45% before its steps are taken: its legs truly fold
+  (44% by 0.47 s), so reverted. Needs the beaten grunt's pin/legs tuned (vr_ragactive.cpp stagger), a task of its own.
+- **agrunt_231** 245/2 (pose data, NOT fixed): row 5 (AD's crossbow knight's own pose kind) Rocket Launcher pose 0 left
+  3.90 short (red since at least testfix2 11-30) and Ogre's Chainsaw pose 2 right 2.66 / left 2.20 (new since testfix2's
+  run; likely the 11-30 pose promote 985374ebe, not bisected). His Rig Studio keys (they auto-promote), as testfix2 said.
+## Red suite B: the VR shaders' main() restored; three stale checks (branch agent/redsuite-b, 2026-12-02)
+unitygrow (f0f739372) renamed the GLSL `void main()` in 30 raw-string shader sources (vr_lighting's shadow depth,
+tonemap, stereo, upscale, visor, water, haze, envmap, temporal, permdecals, bttrails, dlss/dlssfg, dynres, flatlook,
+foveated, spacewarp) to `<file>Main()`: every one failed to link ("VR: vr shadow depth shader failed to link: (0) :
+error C3001: no program defined" each frame). Restored; engine_unity.py now blanks raw string literals before it scans
+(`blank_raw`, cache version 18), so a shader's names are never read as shared C++ names again. The link errors' "rror"
+lines also failed foegrab judo (8/8 on a clean build; 16/0 after).
+Stale checks: reload_pouchgren wants 1429293b6's pouch (one kind carried fills the whole pouch: 0 rockets with 100
+multi-rockets is 6/5/1, not the halves' 6/2/1); secret_hits_test.py skips the save's `//` comment lines (the placed
+brushes' `// qvrb { ... }` blocks came before the globals' block: KeyError vr_blood_sent); drawnpose (vr_agrunt_test
+99) lets the falling check's grip be under 3 units (the drawn pose trails a ragdoll's moving weapon: the rocket
+launcher 1.65 on Dec 1, 2.05 since ragfire2/3; standing/lying still under 2). reload_worldparts stays flaky (6/0 in
+one run of three; 5/1 in two, a different check each: "above: 34 screens and 0 magazines" at the defaults, the night's
+"spawn at 320: 1 screen"): TB_NODRAW=0 and a longer print window did not fix it (tried, reverted); open.
+Tunesweep's tests rerun alone: vr_rv_test 1 49/0 (prints its verdict headless), 6 7/0, vr_agrunt_test 228 16/0,
+vr_agarmor_test 12 2/0. Red but not from tune_set: vr_agarmor_test 10 (a clear line to 36 of 40 plates) and 11 (shot
+1's line meets no plate: push scale 1, the thigh plate takes the slug): geometry, before any push; vr_embed_test 40
+(dagger stab reach 9.2 of 20.3), 34 (hand 29 cm off the gib), 26 (2: limb cut-on): their tunables are set to their
+defaults (skewer_most 3, cuton 1), so nothing changed with tune_set; run on vrtesthall, which may not be their map.
+## Red suite cases a: shaders link again (branch agent/redsuite-a, 2026-12-02)
+Night baseline 2026-12-02 (1911aa5d8): collectfx, dead_gear, fist_alert, melee_phase, pickup_mag, stats_levelchange,
+swim_sound, weapon_catch red from one regression: unitygrow f0f739372 renamed `main` per file inside 30 GLSL sources (17
+Quake/vr files: `void lightingMain()` etc.), so the shadow depth, envmap, permanent decals bake, tonemap, upscale... programs
+failed to link ("no program defined"); the tests' "no error" checks saw the link warnings, melee_phase's hits went missing.
+Fixed: every shader entry point back to `void main()` (string literals only; engine_unity --check still 156 groups). Every
+string literal of the commit compared old vs new per file: `main` was the only rename inside one.
+slider_step: a stale filter, not the menu: startupfast 6f6ed16c75's start-up trace notes "slow (N ms): vr_menu_slider_step
+...", which the test read as a value; it now reads only the command's own `vr_menu_slider_step: ... shown` lines.
+Tests: the 9 cases 9/0 alone on a clean build.
+
+## glslguard
+
+qvr_checks `glsl_main` (part of `all`): every raw-string shader stage with `#version` (pieces joined by macros count as one; a `...Prelude` string is a shared head and exempt) and every .glsl file must define `void main(`, and none may declare `void <name>Main(`. Shader compile/link failures now print `ENGINE ERROR: ...` (what the ship smoke in ship_next.sh greps), and `gfx::reportFailures` repeats them once at VR_NewMap, because the start-up ones print before the autoexec line that run.ps1 trims its log to. Proven by re-breaking vr_bloom (check: 4 stages named) and vr_gfx_gl (run: 31 programs reported); both reverted.
+
+## flatprof: flat-screen benchmark and profile, the visor's panels per seat (branch agent/flatprof, 2026-12-02)
+
+His ask: profile the flat-screen version and optimize what stands out. Numbers, method and leads: BENCHMARKS.md "Flat
+profile 2026-12-03" (3440x1440, 1 and 2 seats, 7 scenes). At that size on a 4090 the GPU is 1.2-2.8 ms a frame; the CPU
+(QuakeC, alias models, the armed humanoids' arms, AO occluders) is the cost.
+- Fixed: splitscreen drew all seven flat visor panels again for each seat every frame (one panel cache shared by the
+  seats: each seat's different panels missed the other's signature). Now one set a seat (`visorSeats[seat::maxSeats]`,
+  vr_gadget_visor.inc, as vr_visor.cpp's layerPasses). Two seats: GPU 3D -0.3 ms (e1m1 2.39 -> 2.06); one seat unchanged.
+- Pixdiff: combat scenes differ run to run on one build (not usable); a still scene (idle_e1m1_flat, idle_start_flat,
+  2 seats) is exact on one build (1-2 pixels), and before/after differs only inside the visor panels' glyphs (~36k
+  pixels): the same difference one seat shows between vr_flat_visor_cache 1 and 0 (21.7k): splitscreen now looks as one
+  seat always did (cached panels). AO occluder hashes equal before/after.
+- Tests: visor_test 37/0, seat_render_test.sh 371/0, visorboot_test 37/5 (the same 5 glitch-peak failures with origin/next's exe).
+- Leads left: the armed arms relinked once per seat in splitscreen (1.16 ms for two seats in ad_tfuma); AO occluders
+  chosen round seat 1's view only (seat 2 uses seat 1's); armour pieces go through AO's addBody (PLAYER_GROUP shapes).
+## Red cases: armour plates' face normal, embed checks on their map, worldparts deterministic (branch agent/redarmor, 2026-12-02)
+- **vr_agarmor_test 10** (21/1 since 2026-11-05): `limbpiece(e, i, 15)` (a plate's outer face normal, vr_agarmor.cpp
+  plateWhere what 5) was 0 for every plate but the helmet: eb134dfd6a moved the face middle (what 2-4) onto a face quad's
+  triangle centroid, and the normal summed the triangles touching that point as if it were a vertex: none. Now the quad's
+  own normal (its diagonals crossed). Only the tests read it. 182/0 (4 of 40 plates without a clear line, under 4 allowed).
+- **vr_agarmor_test 11** (2/2): a MOVE_HITMODEL trace passes a ragdoll by, so VR_ARS_Line found no line to a lying grunt's
+  plate and the level fallback met none (the left thigh plate lies face down at sv_random_seed 1). Test 11's armoured shot
+  now takes `VR_ARS_RagLine`: the plate query alone (VR_ARS_Meets) on the normal and its tilts, no wall on the line; the
+  left thigh, else the next plate with one. 4/0 (gain 0.46 at vr_agarmor_impulse 0.5).
+- **vr_embed_test 40/34/26** run on their map (the tests' headers: vrtesthall, god, notarget); red there too.
+  40 (23/1 since bladeone 2da0836853, 2026-11-22): a stab's blade counts from the weapon's bl_from, his dagger blade shape
+  (f05a5ab42d) starts at 0.05, the sword's at 0.27: 9.2 units of 20.3 (0.45; 6.9 of 21.0 before). The check: under half
+  (was under 0.45). 24/0. 26 (29/3 since his Fling Speed 6, a49166efac 2026-11-11): the 40 cm "8 m/s" move brought the part
+  to 4.9 m/s (12 m/s: 4.3); the move is now 12 cm per m/s of Fling Speed (72 cm). 32/0.
+  34 propblade (14/1, not fixed): pulled off the blade, the carried gib's hold is 29.31 cm from the hold it had on the blade
+  (fit 0, turn 0; the same every run). VR_Skewer_Take's C++ reads as its QuakeC; not bisected (budget). Open.
+- **reload_worldparts** flaky: (1) setupMagazines' once-a-second print kept the last map's later cl.time, so a batched case
+  (the batch's maps restart cl.time) printed no magazine: "34 screens and 0 magazines"; it now restarts when cl.time goes
+  back, as the screens' print did. (2) the spear lies 322-336 units from the spawn: "the old 320 units" caught it in some
+  runs ("1 screen"); that check is at 300 now. 3 of 3 runs 6/0.
+
+## propblade: the gib's pull off the blade along the line it began on (branch agent/propblade, 2026-12-02)
+- **vr_embed_test 34** (propblade) 14/1 "29.31 cm off": not a regression. The same 14/1, the same 29.31 cm, on clean builds
+  of next 59355498a, 83df8d777 (before qcswitch), 39cc600025 (11-24) and 540efb37f3 (the flipgrip2 merge, 11-15, where
+  ROUND25 had 15/0) in today's harness (test_baseline.cfg's shipped defaults since baselinecfg 6d47923dec, 11-22; the
+  11-15 runs had the tree's own config). The cause (traced): the other hand on the skewered gib turns the sword in the
+  main hand as it pulls (the tip moves 5 units), and state 31 stepped the hand along the blade's line measured each frame,
+  so the hand chased the line it was moving: the first step jumped 5 units across (vr_ets_ho = -vr_eq_off, the side it
+  had been put at before the blade moved), then each step swung wider, until the gib was "tugged off: 10-12 m/s, 15-18 cm",
+  struck by the sword hand (6-12 m/s) and burst: the carried thing measured was no longer the gib on the hand. Now the pull
+  follows the blade's line as it was when the pull began (vr_embed_prop_test.cpp propbladePull, half a unit a frame as
+  before): "slid off the tip", the hand 0.34 cm from its hold (under 0.5), fit 0.06, turned 0.1 degrees. 15/0. Whether the
+  sword should turn that much when the other hand pulls a gib along it is a feel question for VR.
+
+## beta8: 1.2.0-beta8 published (branch agent/beta8, 2026-12-02)
+
+His words (night 2026-12-02): "... Also cut a new beta and release on Github".
+- **Published:** https://github.com/vittorioromeo/quakevr/releases/tag/v1.2.0-beta8, tag v1.2.0-beta8 on 62799f28d
+  (2026-12-02 06:11Z), "Quake VR: UNLEASHED 1.2.0-beta8", pre-release (Latest stays v1.1.0; master untouched, the branch not
+  pushed: -NoBranchPush). Assets: QuakeVR.zip 448 MB (qvr_dlss.dll shipped for the first time, no nvngx_*), QuakeVR-Setup.exe
+  68 MB, QuakeVR.apk 37 MB, latest.json, SHA256SUMS.txt. latest.json read back from the release (feed check), -SkipOnlineInstall.
+- **VERSION** 1.2.0-beta8. **Release APK** (release_apk.sh build on ecae97f1f, the version commit): 1.2.0-beta8, version code
+  1020008, check_apk 31/0 (signer = Android/release-cert.sha256, 504ff939...9119c0). Network version 55 (52 at beta7).
+- **Notes:** RELEASE_NOTES_1.2.md "New in beta 8" (beta 7's section now "Beta 7 (2026-12-01)"): flat play (wall jumps, stomp,
+  kicks, sweep, mantle in first person, ropes, crawl, camera height, third-person camera, F10), DLSS / Frame Generation / Reflex
+  (new in the download), splitscreen (54 -> 275 fps two seats, per-seat underwater, body actions synced, scheme icons, VR + desk
+  fixes), VR (Equipment Anchor, Pouch Grab Button), enemies (downed gunmen fire every gun, Gun Collides With Owner, explosive
+  boxes, lifts), Quest reverb, faster start, Linux builds, CMake + Ninja. PATCH_NOTES_1.2.md: the same by area, v52 -> v55.
+- **Release blockers fixed on the way:**
+  - The beta test profile's build: `'QVR_VERSION' macro redefined` (vr_crash.cpp): CMake's command-line QVR_VERSION is read
+    from VERSION at configure time, qvr_buildver.h is regenerated every build, and a configured tree did not reconfigure on
+    a VERSION change. vr.cmake now adds VERSION to CMAKE_CONFIGURE_DEPENDS (b8e739ccc); every version bump would have hit it.
+  - Installer self-test "packs" (expected 99 hipnotic names, got 22): clang-format (0dab545c3) packed the vr_pack_*.inc lists
+    several names a line and PackLists read only a line's first: the installer checked 22 of hipnotic's 99 required files (and
+    as few of rogue's, mg1's, mg3's). It reads every quoted name now (62799f28d); self-test 66/66.
+  - C: was full (739 MB free; the Dwell self-test needs 762 MB): my earlier runs' out\release folders and the Android
+    release build parked on F:\QVR-Parked\beta8_round25 (the APK was published from there: check_apk wants the unstripped
+    libquakevr.so beside it).
+- **Beta profile:** 12/0 on 62799f28d (scenario_check 331 run, 0 failed); one run before had mp_dm_hostile's known flake
+  ("a given weapon left its hand"), rerun once clean. ThinLTO release build, installer self-tests 66/66, shipped cache, zip
+  allowlist (4595 files), smoke launch of the packaged game: all passed.
+- Open: his tunables.cfg is not in his checkout (C:\OHWorkspace\quakevr-iw\quakevr\tunables.cfg), so the unpromoted-tuning
+  check was skipped (warning). The APK was built on the version commit; the two fixes after it touch no Quest code.
+
+## armedarms: splitscreen poses the armed humanoids' arms once a frame (branch agent/armedarms, 2026-12-02)
+Lead from flatprof: each seat's relink posed every armed humanoid again (legs, lean, upper body, IK solve) from the same
+server state; the drawn arms are kept by entity number (agarms `State::ents`), so both tiles drew the last seat's pose anyway.
+- `vr_agarms_seat_share` (1; 0 = before): the first seat to draw one poses it and notes, per arm pose slot (`armShared`,
+  vr_hitreact_arms.cpp), its weapons' places on its hands and a signature of its inputs (`poseSig`: model, origin, angles,
+  drawn place and yaw (render::drawnPlace: each seat's own move lerp), scale, frames and blend, cl.time, its pose message's
+  time, flags and weapons). A later seat with the same signature only places the weapons in its own entity table
+  (`relinkShared`, vr_hitreact_skin.cpp); a different one poses it itself, as before. Studios, the Live tape and IK debug
+  never share. Body actions untouched (players are not armed humanoids).
+- LOD (`vr_agarms_lod`): the pose is one for all seats, so its distance is the nearest seat's view and "in view" any
+  seat's (`lodSight`, vr_agarms.cpp: r_refdef plus the other playing seats' `Seat::refdef`); one seat as before.
+- Test `vr_agarms_seat_test [frames] [shot] [solo]` / Misc/quakevr/agarms_seat_test.sh (scene bench_armed16, coop, flat;
+  joins seat 2 itself once the scene is drawn): 6/0. Share 1: 1920 of 1920 shared, the seats' weapons exactly alike;
+  share 0 (before): each seat's own pose, weapons up to 0.0007 units apart. In a 600-frame fight 0.3-2.3% are posed again
+  (the seats' drawn lerp places differ by up to 0.16 units); the shared ones stay exact. agrunt 1/2/100/201 pass.
+- Pixdiff (still scene, vr_agrunt_freeze 1, both tiles 960x270): share 1 vs 0 171 pixels (3 by 16+), share 1 vs 1 again
+  62 (same-build noise).
+- Timing (release-lto, --exclusive, bench_armed16 fight, 600 frames, the relink's own time a frame, best of 3; his game
+  closed): two seats 0.416 -> 0.258 ms (runs 0.42-0.45 -> 0.26-0.29); one seat 0.213 -> 0.189 (noise: 0.19-0.26 both).
+  Measured before the signature took the drawn place (a few more posed again in fights: within the spread). Not
+  re-measured in ad_tfuma (the AD scene's 1.16 ms) or with the full flat 3440x1440 driver (flatprof_bench.py is gone
+  from the round25 tree).
+- Seen once in 12 two-seat runs (before the test joined after the scene drew): `Host_Error: Illegible server message 50`
+  (svc_servervars) as seat 2 joined during the scene's load: a join/signon race, not this change.
+## Ambient occlusion per seat; armour out of the occluders (branch agent/aoseat, 2026-12-03)
+
+- **Look bug fixed (a):** the dynamic AO occluders (vr_ao.cpp: the nearest 64 ellipsoids/boxes, their groups, the shaders'
+  uniform block) were chosen once a frame round the first seat drawn: seat 2's tile was darkened by what stood round
+  seat 1, and seat 2's models (its own client's entity tables, in none of seat 1's groups) by their own shapes. Now each
+  seat has its own (`seat::Part::AoOccluders`, struct AoSeat: chosen, groups, block, built frame, the gather's serial
+  frames, its vr_ao_hash), chosen once a frame round its own view for both its eyes (the desk seat's one view too).
+  `vr_ao_hash` prints each seat in play; `vr_ao_show` the current seat's.
+- **Armour (b):** an armed grunt's plates and joints' leather (agarmor::sourceOf) are bone-posed on its bones, so addAlias
+  sent them to addBody as if your body: up to 15 more shapes in your group round each armoured grunt (the standing-body
+  shape with your hull's floor), taking slots from the 64, darkening the grunt under them, and the joint-index cache
+  thrashing between models. Now armour is no occluder (its wearer's shape stands for it) and is drawn in its wearer's
+  group (VR_AliasAO), so the grunt's occluder never darkens what it wears.
+- **Cost:** one occluder build per seat per frame: vr_ao_show 0.026-0.052 ms a build (release, e1m1 start, mock), so a
+  second seat adds ~0.03-0.05 ms a frame; one seat unchanged. No ThinLTO bench run (the cost is below its noise).
+- **Test:** `bash Misc/quakevr/ao_seat_test.sh <tree> [desk]` (vr_ao_seat_test, vr_ao_seat_test.cpp; coop e1m1 skill 2):
+  seat 2 before the start's grunt, seat 1 far north; each seat's occluders chosen lately round its own eye, owned by its
+  own visible entities, its body shapes round its own player, no armour among them, armour in its wearer's group, the
+  grunt in seat 2's and not seat 1's; then seat 1 alone on seat 2's spot chooses seat 2's still world occluders. 27/0;
+  `desk` (mock headset seat 1 + desk seat 2) 17/0.
+- **Other players' copies (agent/aoseat2):** another player's posed body copy (vr_mpavatar.cpp: a splitscreen seat's,
+  the desk seat's, a network player's) went through addBody as your body: your group, your hull's floor for its standing
+  shape, ~15 shapes, and his hands, weapons, holsters and gear each an occluder of its own. Now (`mpavatar::copyBody`)
+  his body's shapes are one group of their own (chosen as a monster's), standing on his own hull's floor (a dead body's:
+  no standing shape), without your forearms; his hands, weapons, holsters and gear are no occluders (his body's shapes
+  stand for them) and are drawn in his body's group (VR_AliasAO). Only while his body is posed and drawn; without it
+  (vr_mp_body off) his parts keep their own ellipsoids. Test: ao_seat_test's Together step (seat 1 beside seat 2: each
+  seat's copy of the other: body shapes, not in its own group, one group, his floor, no gear occluders, his parts drawn in
+  his group, its own body one entity's): 43/0, desk 33/0.
+- **Open:** (2) e1m1's secret door *23 was taken by seat 2's build and never by
+  seat 1's on the same spot with the same entity state (origin, angles, scale, alpha): likely its networked VR data
+  (VR_BrushTransform) differs per client; the test compares only seat 2's still non-submodel occluders.
+
+## The body's neck stays closed onto the torso (branch agent/neckgap, 2026-12-02)
+
+His note (2026-12-03): "Player neck geometry seems to have some gaps in some positions" (flat third person, climbing a
+pole, seen from behind and below: the wall showed between the neck and the collar). Cause: the neck's bottom ring
+(make_vrbody.py) was weighted wholly to the neck and ended on the torso's capped top ring (half chest, half neck). The
+posed neck sits about 35 degrees forward of the chest (vr_body_neck_report), so its back edge stood off the collar, and
+since the cap and the inside of the neck face away from a view from below, the background showed through the slit (wider
+the further the neck bends: climbing, leaning). Fix: the neck's skirt, a loft from the neck's bottom ring (the same
+vertices, neck 1.0) 8 cm down into the torso to a ring held by the chest: a bend stretches it instead of opening a slit.
+Hidden with the neck straight and in the eye views (the collapsed neck makes it a cone under the torso's top). Last in the
+mesh (every other vertex keeps its index), textured with the neck's bottom row. All eight meshes (four builds, with and
+without the bracers); vrbody.blend rebuilt from the shipped files (blend_build.py; its export writes them byte for byte).
+
+- Test: `python Misc/quakevr/vrbody_neck_test.py` (no game run, ~20 s): every mesh skinned over a sweep of neck bends
+  (pitch, yaw, roll up to 75/75/45 degrees, past any pose); the neck's open edge stays inside the torso and no triangle
+  seen outside it turns inside out. Before 16/8 (the edge up to 4.8 cm out), after 24/0. rangerhead_check 3/0, skinmask_test 3/0.
+- Debug > Views: Print Neck Bend (`vr_body_neck_report`): the neck's bend off the chest now (forward, left).
+- Review: `qvr-kit/review/neckgap/` (before/after, flat third person from behind and below).

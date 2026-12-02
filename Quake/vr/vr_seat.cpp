@@ -623,7 +623,7 @@ void testNet()
 
 // vr_seat_test [2]: phase 1's buttons, phase 2's bindings and devices; then (2, queued by the first) the queued binds'
 // seats and the verdict "seat_test: N passed, M failed". No map needed.
-void test_f()
+void seatTest_f()
 {
     if (Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) == 2)
     {
@@ -812,7 +812,7 @@ Scope::~Scope()
 void registerCommands()
 {
     Cmd_AddCommand("seat", seat_f);
-    Cmd_AddCommand("vr_seat_test", test_f);
+    Cmd_AddCommand("vr_seat_test", seatTest_f);
     Cmd_AddCommand("+seattest", seattestDown_f);
     Cmd_AddCommand("-seattest", seattestUp_f);
     registerBindCommands();

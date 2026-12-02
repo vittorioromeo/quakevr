@@ -28,6 +28,9 @@ target_compile_definitions(ironwail PRIVATE ZA_STATIC)
 # The version (vr_crash.cpp, VR_Version): the repository's VERSION file; a dev build (docs/vr-port/RELEASING.md).
 file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/../../VERSION" QVR_VERSION LIMIT_COUNT 1)
 string(STRIP "${QVR_VERSION}" QVR_VERSION)
+# A changed VERSION reconfigures: the command line's QVR_VERSION must match qvr_buildver.h's (regenerated every build),
+# or every includer of both fails with -Wmacro-redefined (beta8: a configured tree's first build after the bump).
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../../VERSION")
 target_compile_definitions(ironwail PRIVATE "QVR_VERSION=\"${QVR_VERSION}\"")
 # A release build's code (the PC's make_release.ps1 /p:QvrReleaseVersion; the Quest's release APK, Android/build_native.sh
 # with QVR_ANDROID_RELEASE=1): QVR_RELEASE (the tuning constants folded in, no live tuning, no checked sound reads), and

@@ -54,14 +54,14 @@ struct Upper
     bool           have{false};
 };
 
-struct State
+struct AgbodyState
 {
     agbody::Proxies   models[maxModels];
     int               next{0};
     za::Vector<float> scratch[6]; // (the fit's distances, per axis and side)
     Upper             uppers[maxUppers];
 };
-State state;
+AgbodyState agbodyState;
 
 [[nodiscard]] rigpose::Rigid composeR(const rigpose::Rigid& a, const rigpose::Rigid& b)
 {
@@ -82,7 +82,7 @@ State state;
 [[nodiscard]] Upper* upperOf(int ent, bool make)
 {
     Upper* free = nullptr;
-    for (Upper& u : state.uppers)
+    for (Upper& u : agbodyState.uppers)
     {
         if (u.ent == ent)
         {
@@ -120,7 +120,7 @@ bool fit(const ragdoll::Rig& rig, int bone, agbody::Proxy& out, float sides = 1.
     out.bone               = bone;
     out.a                  = b.pivot;
     out.b                  = b.end;
-    for (za::Vector<float>& s : state.scratch)
+    for (za::Vector<float>& s : agbodyState.scratch)
     {
         s.clear();
     }
@@ -135,7 +135,7 @@ bool fit(const ragdoll::Rig& rig, int bone, agbody::Proxy& out, float sides = 1.
             // (each side its own: a chest, a backpack; the sides and back from the lower part only when `sides` < 1)
             if (low || (i == 0 && q[i] >= 0.f) || i == 2)
             {
-                state.scratch[q[i] >= 0.f ? i : 3 + i].pushBack(za::abs(q[i]));
+                agbodyState.scratch[q[i] >= 0.f ? i : 3 + i].pushBack(za::abs(q[i]));
             }
         }
     }
@@ -150,7 +150,7 @@ bool fit(const ragdoll::Rig& rig, int bone, agbody::Proxy& out, float sides = 1.
     };
     for (int i = 0; i < 3; i++)
     {
-        const float pos = radius(state.scratch[i]), neg = radius(state.scratch[3 + i]);
+        const float pos = radius(agbodyState.scratch[i]), neg = radius(agbodyState.scratch[3 + i]);
         out.radii[i] = pos > 0.f ? pos : za::max(neg, 0.5f);
         out.back[i]  = neg > 0.f ? neg : out.radii[i];
     }
@@ -178,7 +178,7 @@ const Proxies* of(const qmodel_t* model, const ragdoll::Rig& rig, int chest, flo
 {
     sides          = za::clamp(sides, 0.2f, 1.f);
     Proxies* again = nullptr;
-    for (Proxies& m : state.models)
+    for (Proxies& m : agbodyState.models)
     {
         if (m.model == model)
         {
@@ -190,10 +190,10 @@ const Proxies* of(const qmodel_t* model, const ragdoll::Rig& rig, int chest, flo
             break;
         }
     }
-    Proxies& m = again ? *again : state.models[state.next];
+    Proxies& m = again ? *again : agbodyState.models[agbodyState.next];
     if (!again)
     {
-        state.next = (state.next + 1) % maxModels;
+        agbodyState.next = (agbodyState.next + 1) % maxModels;
     }
     m       = Proxies{};
     m.model = model;
@@ -404,7 +404,7 @@ bool upperNow(int ent, rigpose::Rigid& corr)
 
 void print()
 {
-    for (const Proxies& m : state.models)
+    for (const Proxies& m : agbodyState.models)
     {
         if (!m.model || !m.ok)
         {
@@ -477,7 +477,7 @@ void loadState(int ent, const unsigned char* in, int len)
 
 void resetModels()
 {
-    state = State{};
+    agbodyState = AgbodyState{};
 }
 
 } // namespace qvr::agbody

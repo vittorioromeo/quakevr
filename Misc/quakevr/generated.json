@@ -1668,7 +1668,7 @@
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_bare.md5mesh": {
-  "sha256": "98c5e9e9c70ec10a0546c1d975570604ae7fdd498018ceb5acd4e4d214d48cc9",
+  "sha256": "e2511abcc77cc27d6bd0a079f0179919fb6dca645077bf49cfd905c561921a29",
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_bare.mdl": {
@@ -1692,7 +1692,7 @@
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_brawny_bare.md5mesh": {
-  "sha256": "81bd41b068df02737f8a3ccc0d42d0aefed33ac72a3d4bac4e59dd8cc5a6e8bf",
+  "sha256": "83819c3ef991c24da07258564cce49a2c4e1c9d3a96215975f00a8a37887ffc7",
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_brawny_bare.mdl": {
@@ -1724,7 +1724,7 @@
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_fem_bare.md5mesh": {
-  "sha256": "4007faed148d14a60b72e080953e702a19a4630d5d1f70f22fbb561620d95d06",
+  "sha256": "8d7a9d1a5b84dee53eb32bbd0adf6893cda60e21a6f28c22af0dbe40e6471839",
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_fem_bare.mdl": {
@@ -1748,7 +1748,7 @@
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_lean_bare.md5mesh": {
-  "sha256": "a378c13f9c90be957011c61a19858118b2219513953ace68bcff255412e0da7f",
+  "sha256": "cffc70da1a23a2ea9ca2d5ec91b92075c32bde73643e5e043dd048a04d309946",
   "by": "make_vrbody.py"
  },
  "quakevr/progs/vrbody_lean_bare.mdl": {

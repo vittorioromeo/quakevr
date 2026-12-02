@@ -58,7 +58,7 @@ constexpr float lowStep     = 4.f;  // bodyAhead's lines: every this many units 
 constexpr float lowMost     = 12.f; // ... to this over the floor
 constexpr float probeLength = 240.f; // ... this long
 
-enum class Kind
+enum class FlatkickTiltKind
 {
     Before,   // the downed grunt, share 0 (the kick as it was)
     Tilted,   // the downed grunt, as tuned
@@ -113,9 +113,14 @@ struct TiltTest
 
 TiltTest tt; // seat-shared: a test's own (one at a time)
 
-constexpr Kind kinds[] = {Kind::Before, Kind::Tilted, Kind::Steep, Kind::Jump, Kind::ShotSide, Kind::ShotEyes};
+constexpr FlatkickTiltKind kinds[] = {FlatkickTiltKind::Before,
+                                      FlatkickTiltKind::Tilted,
+                                      FlatkickTiltKind::Steep,
+                                      FlatkickTiltKind::Jump,
+                                      FlatkickTiltKind::ShotSide,
+                                      FlatkickTiltKind::ShotEyes};
 
-[[nodiscard]] Kind kindOf(const TiltTest& t)
+[[nodiscard]] FlatkickTiltKind kindOf(const TiltTest& t)
 {
     return kinds[t.kick];
 }
@@ -125,9 +130,9 @@ constexpr Kind kinds[] = {Kind::Before, Kind::Tilted, Kind::Steep, Kind::Jump, K
     return t.shots ? 6 : 4;
 }
 
-[[nodiscard]] bool wantsGrunt(Kind k)
+[[nodiscard]] bool wantsGrunt(FlatkickTiltKind k)
 {
-    return k != Kind::Steep;
+    return k != FlatkickTiltKind::Steep;
 }
 
 // The steep kick's camera pitch: 80 down, or just under the stomp's threshold (kickstomp: past it the kick key stomps).
@@ -319,7 +324,7 @@ void finish()
     const progs::ServerVm vm;
     edict_t*              p = progs::localPlayer();
     t.frames++;
-    const Kind kind = kindOf(t);
+    const FlatkickTiltKind kind = kindOf(t);
     // The camera held from the settle to the kick's end (the client sends it; the game reads it at the blow).
     if (t.stage == Stage::Settle || t.stage == Stage::Rise || t.stage == Stage::Kick || t.stage == Stage::Run)
     {
@@ -358,7 +363,7 @@ void finish()
                     Cbuf_AddText(va("vr_test_remove %d\n", t.grunt));
                     t.grunt = 0;
                 }
-                Cbuf_AddText(va("vr_flat_kick_tilt_share %g\n", kind == Kind::Before ? 0.f : t.shareWas));
+                Cbuf_AddText(va("vr_flat_kick_tilt_share %g\n", kind == FlatkickTiltKind::Before ? 0.f : t.shareWas));
                 Cbuf_AddText(
                     "vr_flat_orbit\n"); // (his own eyes till the kick: the body's pose as drawn is what the game's test meets)
             }
@@ -431,7 +436,7 @@ void finish()
             if (t.frames == 1)
             {
                 Cbuf_AddText("-jump\nvr_stamina_set 1\n");
-                if (kind == Kind::ShotSide)
+                if (kind == FlatkickTiltKind::ShotSide)
                 {
                     Cbuf_AddText("vr_flat_orbit 90 80 6\n");
                 }
@@ -444,9 +449,9 @@ void finish()
             {
                 t.kicksWas = gameReport().kicks;
                 t.shot     = 0;
-                t.stage    = kind == Kind::Jump ? Stage::Rise : Stage::Kick;
+                t.stage    = kind == FlatkickTiltKind::Jump ? Stage::Rise : Stage::Kick;
                 t.frames   = 0;
-                if (kind == Kind::Jump)
+                if (kind == FlatkickTiltKind::Jump)
                 {
                     Cbuf_AddText("+jump\n");
                 }
@@ -478,7 +483,8 @@ void finish()
         case Stage::Run:
         {
             Posed ps;
-            if ((kind == Kind::ShotSide || kind == Kind::ShotEyes) && t.shot == 0 && posed(ps) && ps.since >= shotTime(3))
+            if ((kind == FlatkickTiltKind::ShotSide || kind == FlatkickTiltKind::ShotEyes) && t.shot == 0 &&
+                posed(ps) && ps.since >= shotTime(3))
             {
                 Cbuf_AddText("screenshot\n");
                 t.shot = 1;

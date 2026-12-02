@@ -81,7 +81,7 @@ enum Gate : int
 constexpr const char* gateNames[GateCount] = {"on", "stale", "inactive", "confidence", "debug", "joints"};
 
 // The source's last frame, and the joints smoothed (the tracking space) and placed (the world).
-struct State
+struct BodytrackState
 {
     Raw       raw{};
     double    submitted{-1.0}; // Sys_DoubleTime of the last submit (< 0: never)
@@ -104,7 +104,7 @@ struct State
     bool      havePosedWrist{false};
     ArmFit    fit[2]{}; // solveArm's last fit of each arm (armFitted)
 };
-State st;
+BodytrackState st;
 
 // Restart Body Tracking (requestRestart): asked by the Body Tracking page's button (vr_bodytrack_restart) or by the
 // start-up watch, taken by the source at its next frame (takeRestart). archive/ROUND23.md, "Body tracking at start-up".
@@ -390,7 +390,7 @@ void drawSkeleton(const glm::vec3& offset)
     }
 }
 
-void status_f()
+void bodytrackStatus_f()
 {
     const BackendStatus& b      = backend;
     const Raw&           r      = st.raw;
@@ -1792,7 +1792,7 @@ void synthesize(TrackingState& t)
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_bodytrack_status", status_f);
+    Cmd_AddCommand("vr_bodytrack_status", bodytrackStatus_f);
     Cmd_AddCommand("vr_bodytrack_stats", stats_f);
     Cmd_AddCommand("vr_bodytrack_dump", dump_f);
     Cmd_AddCommand("vr_bodytrack_restart", restart_f);

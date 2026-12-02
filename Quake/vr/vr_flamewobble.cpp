@@ -77,7 +77,7 @@ struct Source
     int          carrier;
 };
 
-struct Springs
+struct FlamewobbleSprings
 {
     ankerl::unordered_dense::map<za::UIntPtrT, Wobble> wobbles;
     za::Vector<Source> sources;     // the flames drawn by their own code, registered since the last frame()
@@ -87,7 +87,7 @@ struct Springs
         return mem::list(wobbles, sources, lastSources);
     }
 };
-mem::Cache<Springs> springs{"flame wobble", mem::MapChange | mem::GameDirChange | mem::ModelReload};
+mem::Cache<FlamewobbleSprings> springs{"flame wobble", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 
 struct Hand
 {
@@ -520,7 +520,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the flames' springs.
-mem::Reset clientStateReset{"flamewobble", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset flamewobbleClientStateReset{"flamewobble", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()

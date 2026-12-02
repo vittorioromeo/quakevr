@@ -85,7 +85,7 @@ struct TipsScratch
         return mem::list(seenKey);
     }
 };
-mem::Scratch<TipsScratch> scratch{"tips"};
+mem::Scratch<TipsScratch> tipsScratch{"tips"};
 
 // The tip waiting to show: what it is about has been near and seen since `since`.
 struct Candidate
@@ -172,7 +172,7 @@ ShownText shownText;
         // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): t < tipTotal: built-in when not a map tip
         return tips[t].name;
     }
-    za::String& key = scratch.seenKey;
+    za::String& key = tipsScratch.seenKey;
     key             = za::String{cl.mapname[0] ? cl.mapname : "map"};
     if (!mt->name.empty())
     {
@@ -889,7 +889,7 @@ void clientReset()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the map's tips.
-mem::Reset clientStateReset{"tips", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+mem::Reset tipsClientStateReset{"tips", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace
 
 // Map tip `handle` let out of its wait (a TRIGGERED tip fired, a GRABBED one's thing taken in a hand: QC, vr_tips.qc):

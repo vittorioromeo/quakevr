@@ -115,6 +115,14 @@ int checkTunableAreas(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/includes/gen_tunable_areas.py", Args{"--check"}, out);
 }
 
+// tune_set: no cvar_set / Cvar_Set* of a tuning constant (it silently never applied: test 237, ragfire4); the game code
+// uses bi::tune_set (Misc/quakevr/tune_set_check.py). Skipped without Python.
+int checkTuneSet(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/tune_set_check.py", Args{}, out);
+}
+
 // gl_api: Quake/q_glapi.h (the GL enums, types and functions the engine names, out of SDL_opengl.h: includes13) is
 // what Misc/quakevr/includes/gen_q_glapi.py writes now (a GL name used without rerunning it, or one no longer
 // used). Skipped without Python.
@@ -529,6 +537,218 @@ int checkGameFnum(const Ctx& ctx, const Args&, Out& out)
         return 1;
     }
     out.line("check_game_fnum: {} rewritten game files, {} function numbers, all their game_table.cpp lines", files, constants);
+    return 0;
+}
+
+// --- glsl_main: every GLSL shader stage defines `void main(`.
+//
+// A mechanical rename once turned `main` into `<file>Main` inside 30 raw-string shaders (17 files): each program failed
+// to link at runtime and its effect (shadows, envmap, decals, tonemap, upscale, visor, water...) silently fell back.
+// The sources checked: the raw strings R"delim(...)delim" of the C/C++ files under Quake/ (not external/) that contain
+// `#version`, and every .glsl/.vert/.frag/.comp file. A stage must contain `void main(`; and no such string may
+// declare `void <name>Main(` (the rename's shape).
+namespace
+{
+
+bool wordAt(za::StringView s, za::SizeT i)
+{
+    return i < s.size() && isWord(s[i]);
+}
+
+// `void main(` in `s` (any spacing).
+bool definesMain(za::StringView s)
+{
+    for (za::SizeT at = s.find("main"); at != npos; at = s.find("main", at + 1))
+    {
+        if (at > 0 && isWord(s[at - 1]))
+        {
+            continue;
+        }
+        za::SizeT after = at + 4;
+        while (after < s.size() && isSpace(s[after]))
+        {
+            ++after;
+        }
+        if (after >= s.size() || s[after] != '(')
+        {
+            continue;
+        }
+        za::SizeT before = at;
+        while (before > 0 && isSpace(s[before - 1]))
+        {
+            --before;
+        }
+        if (before >= 4 && s.substrByPosLen(before - 4, 4) == "void" && (before == 4 || !isWord(s[before - 5])))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The first `void <word>Main(` (a renamed entry point): its offset in `s`, or npos.
+za::SizeT findRenamedMain(za::StringView s)
+{
+    for (za::SizeT at = s.find("Main"); at != npos; at = s.find("Main", at + 1))
+    {
+        if (at == 0 || !isWord(s[at - 1]) || wordAt(s, at + 4))
+        {
+            continue;
+        }
+        za::SizeT after = at + 4;
+        while (after < s.size() && isSpace(s[after]))
+        {
+            ++after;
+        }
+        if (after >= s.size() || s[after] != '(')
+        {
+            continue;
+        }
+        za::SizeT start = at;
+        while (start > 0 && isWord(s[start - 1]))
+        {
+            --start;
+        }
+        while (start > 0 && isSpace(s[start - 1]))
+        {
+            --start;
+        }
+        if (start >= 4 && s.substrByPosLen(start - 4, 4) == "void")
+        {
+            return at;
+        }
+    }
+    return npos;
+}
+
+int checkGlslText(za::StringView text, bool wholeFile, const za::String& rel, Out& out, int& stages)
+{
+    int  bad   = 0;
+    auto judge = [&](za::StringView body, za::SizeT offset, bool prelude)
+    {
+        if (body.find("#version") == npos)
+        {
+            return;
+        }
+        ++stages;
+        const int line = lineAt(text, offset);
+        if (findRenamedMain(body) != npos)
+        {
+            out.line("glsl_main: {}:{}: a shader's entry point is renamed (`<name>Main(`): GLSL needs `void main(`", rel, line);
+            ++bad;
+        }
+        else if (!definesMain(body) && !prelude)
+        {
+            out.line("glsl_main: {}:{}: a shader stage (#version) with no `void main(`: its program will not link", rel, line);
+            ++bad;
+        }
+    };
+    if (wholeFile)
+    {
+        judge(text, 0, false);
+        return bad;
+    }
+    for (za::SizeT at = text.find("R\""); at != npos; at = text.find("R\"", at + 2))
+    {
+        if (at > 0 && isWord(text[at - 1]))
+        {
+            continue;
+        }
+        const za::SizeT open = text.find('(', at);
+        if (open == npos || open - at > 20)
+        {
+            continue;
+        }
+        za::String close = ")";
+        close += text.substrByPosLen(at + 2, open - at - 2);
+        close += '"';
+        const za::SizeT end = text.find(za::StringView(close), open);
+        if (end == npos)
+        {
+            continue;
+        }
+        // (a shader is often R"(...)" MACRO R"(...)": the pieces up to the statement's end are one source)
+        za::String body{text.substrByPosLen(open + 1, end - open - 1)};
+        za::SizeT  next = end + close.size();
+        while (true)
+        {
+            za::SizeT q = next;
+            while (q < text.size() && isSpace(text[q]))
+            {
+                ++q;
+            }
+            if (text.substrByPosLen(q, 2) == "R\"")
+            {
+                const za::SizeT o2 = text.find('(', q);
+                if (o2 == npos || o2 - q > 20)
+                {
+                    break;
+                }
+                za::String c2 = ")";
+                c2 += text.substrByPosLen(q + 2, o2 - q - 2);
+                c2 += '"';
+                const za::SizeT e2 = text.find(za::StringView(c2), o2);
+                if (e2 == npos)
+                {
+                    break;
+                }
+                body += '\n';
+                body += text.substrByPosLen(o2 + 1, e2 - o2 - 1);
+                next = e2 + c2.size();
+            }
+            else if (q < text.size() && isWord(text[q]))
+            {
+                while (q < text.size() && isWord(text[q]))
+                {
+                    ++q;
+                }
+                next = q;
+            }
+            else
+            {
+                break;
+            }
+        }
+        // (a string named ...Prelude is a shared head, a runtime-joined stage's main comes from elsewhere)
+        const za::SizeT lineStart = text.rfind('\n', at) == npos ? 0 : text.rfind('\n', at);
+        judge(body, open, text.substrByPosLen(lineStart, at - lineStart).find("Prelude") != npos);
+        at = next - 1;
+    }
+    return bad;
+}
+
+} // namespace
+
+int checkGlslMain(const Ctx& ctx, const Args&, Out& out)
+{
+    int                  stages = 0, bad = 0, files = 0;
+    za::Vector<fs::path> all = listFiles(ctx.tree / "Quake", {".c", ".cpp", ".h", ".hpp", ".inc"}, true);
+    for (auto& p : listFiles(ctx.tree / "Quake", {".glsl", ".vert", ".frag", ".comp"}, true))
+    {
+        all.pushBack(ZA_MOVE(p));
+    }
+    for (const fs::path& p : all)
+    {
+        const za::String rel = relPosix(p, ctx.tree);
+        if (rel.find("/external/") != npos)
+        {
+            continue;
+        }
+        const bool       code = endsWith(rel, ".c") || endsWith(rel, ".cpp") || endsWith(rel, ".h") ||
+                                endsWith(rel, ".hpp") || endsWith(rel, ".inc");
+        const za::String text = readText(p);
+        if (code && text.find("#version") == npos)
+        {
+            continue;
+        }
+        ++files;
+        bad += checkGlslText(text, !code, rel, out, stages);
+    }
+    if (bad)
+    {
+        return 1;
+    }
+    out.line("glsl_main: {} shader stages in {} files, each defines void main(", stages, files);
     return 0;
 }
 

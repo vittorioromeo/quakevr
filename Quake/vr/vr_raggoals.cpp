@@ -33,7 +33,9 @@
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
 namespace qvr::ragactive
@@ -367,6 +369,26 @@ void solveArm(Goal&                                    g,
     const auto      h    = static_cast<za::SizeT>(hand);
     target[h]            = glm::normalize(glm::slerp(target[h], ragpose::nearTo(rel, target[h]), g.weight));
     report(g, c.now, angleOf(line, to), angleOf(line, aim));
+    if (vr_debug_ragdoll.value >= 2.f)
+    {
+        // (ragfire3: where its gun's error comes from: the wrist's turn asked and what its range keeps of it, the hand
+        // off its goal, the line's pitch against the way's)
+        const glm::quat cur   = glm::normalize(glm::inverse(bodyRot(p, lo)) * qh);
+        const glm::quat kept  = withinJoint(s, p, hand, rel);
+        const glm::vec3 lineK = bodyRot(p, lo) * (kept * (glm::inverse(cur) * (glm::inverse(bodyRot(p, lo)) * line)));
+        const glm::vec3 toU   = unitOr(to, line);
+        const auto      pitch = [](const glm::vec3& v) { return za::atan2(v.z, za::sqrt(v.x * v.x + v.y * v.y)); };
+        Con_Printf(
+            "ragwrist: line off %.0f (path %.0f), kept line off %.0f; pitch line %.0f way %.0f; hand %.2f m off its "
+            "goal, %.0f deg\n",
+            glm::degrees(angleOf(line, to)),
+            glm::degrees(angleOf(line, aim)),
+            glm::degrees(angleOf(lineK, to)),
+            glm::degrees(pitch(line)),
+            glm::degrees(pitch(toU)),
+            glm::length(end0 - goal),
+            glm::degrees(angleOf(end0 - shoulder, goal - shoulder)));
+    }
 }
 
 // A goal joint's motor: the path's own joint speed (the target's change, smoothed: feed-forward) plus the way left to
@@ -594,8 +616,26 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         const int       u        = s.chain[static_cast<za::SizeT>(a.arm)][0];
         const glm::vec3 shoulder = worldPoint(p, u, p.rig->bones[u].pivot);
         // (The arm turned by the gun's angle in its hand: its line meets the target, the wrist turns only the rest.)
-        const glm::vec3 way = aimArmWay(s, p, a.arm, shoulder, unitOr(a.target - shoulder, up));
-        Goal            g;
+        glm::vec3 way = aimArmWay(s, p, a.arm, shoulder, unitOr(a.target - shoulder, up));
+        // (ragfire2 night: kept within its shoulder's cone, less a margin: asked past it (you square to its side, its
+        // gun side, flat on its back: the cone's 90 degrees from its body's line) the arm fought the limit, short and
+        // shaking, its gun 30-60 deg off; at the cone's edge its wrist and the shot's turn take the rest.)
+        const b3JointId j = s.joint[static_cast<za::SizeT>(u)];
+        if (p.rig->bones[u].joint == ragdoll::Joint::Ball && !B3_IS_NULL(j) && b3Joint_IsValid(j) &&
+            b3SphericalJoint_IsConeLimitEnabled(j))
+        {
+            const glm::quat frame = fromB3(b3Body_GetRotation(b3Joint_GetBodyA(j))) * fromB3(b3Joint_GetLocalFrameA(j).q);
+            const glm::vec3 axis = frame * glm::vec3{0.f, 0.f, 1.f}; // (Box3D's swing is about its frames' z)
+            const float     most = b3SphericalJoint_GetConeLimit(j) -
+                                   glm::radians(za::clamp(vr_raggoals_gun_cone.value, 0.f, 45.f));
+            const float     off  = za::acos(za::clamp(glm::dot(way, axis), -1.f, 1.f));
+            const glm::vec3 side = way - axis * glm::dot(way, axis);
+            if (most > 0.1f && off > most && glm::length(side) > 1e-4f)
+            {
+                way = axis * za::cos(most) + glm::normalize(side) * za::sin(most);
+            }
+        }
+        Goal g;
         g.what     = a.hand >= 0 && glm::length(a.local) > 0.5f ? Effector::Gun : Effector::Hand;
         g.arm      = a.arm;
         g.priority = 1;

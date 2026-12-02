@@ -299,13 +299,13 @@ struct Program
 Program easuProgram, composeProgram, nisProgram, nisWindowProgram; // seat-shared: GL programs
 
 // FSR's programs: built on first use (the 60 KB source put together only then), or 0 if they failed.
-[[nodiscard]] GLuint fsrProgram(Program& p, const char* prelude, const char* main, const char* name)
+[[nodiscard]] GLuint fsrProgram(Program& p, const char* prelude, const char* upscaleMain, const char* name)
 {
     if (p.id || p.failed)
     {
         return p.id;
     }
-    const za::String source = za::String{prelude} + ffxA + joined(fsrHeader) + main;
+    const za::String source = za::String{prelude} + ffxA + joined(fsrHeader) + upscaleMain;
     p.id                    = buildProgram(fullscreenVs, GL_FRAGMENT_SHADER, source, name);
     p.failed                = !p.id;
     gfx::ownDeferred(p.id, &p.failed);

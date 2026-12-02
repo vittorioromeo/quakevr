@@ -463,7 +463,7 @@ void kickNow_f()
 }
 
 // vr_flat_kick_report: the kick as drawn and the game's last one.
-void report_f()
+void flatkickReport_f()
 {
     const Kick& k = st();
     const Phase p = phase();
@@ -2009,17 +2009,17 @@ void hitTest_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_flat_kick_now", kickNow_f);      // the kick key's kick, the console's way (tests)
-    Cmd_AddCommand("vr_flat_kick_report", report_f);    // Debug > Reports
-    Cmd_AddCommand("vr_flat_kick_test", kickTest_f);    // Debug > Tests
-    Cmd_AddCommand("vr_flat_kick_aim_test", aimTest_f); // Debug > Tests (kick2h)
-    Cmd_AddCommand("vr_flat_kick_hit_test", hitTest_f); // Debug > Tests (kickhit)
-    jumpTestInit();                                     // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
-    disarmTestInit();                                   // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
-    tiltTestInit();                                     // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
-    stompTestInit();                                    // vr_flat_kick_stomp_test (Debug > Tests; kickstomp)
-    spotTestInit();                                     // vr_flat_kick_spot_test (Debug > Tests; kickspot)
-    restaggerTestInit();                                // vr_flat_restagger_test (Debug > Tests; stagger2)
+    Cmd_AddCommand("vr_flat_kick_now", kickNow_f);           // the kick key's kick, the console's way (tests)
+    Cmd_AddCommand("vr_flat_kick_report", flatkickReport_f); // Debug > Reports
+    Cmd_AddCommand("vr_flat_kick_test", kickTest_f);         // Debug > Tests
+    Cmd_AddCommand("vr_flat_kick_aim_test", aimTest_f);      // Debug > Tests (kick2h)
+    Cmd_AddCommand("vr_flat_kick_hit_test", hitTest_f);      // Debug > Tests (kickhit)
+    jumpTestInit();                                          // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
+    disarmTestInit();                                        // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
+    tiltTestInit();                                          // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
+    stompTestInit();                                         // vr_flat_kick_stomp_test (Debug > Tests; kickstomp)
+    spotTestInit();                                          // vr_flat_kick_spot_test (Debug > Tests; kickspot)
+    restaggerTestInit();                                     // vr_flat_restagger_test (Debug > Tests; stagger2)
 }
 
 void press(const char* from)

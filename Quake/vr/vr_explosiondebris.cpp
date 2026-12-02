@@ -424,7 +424,7 @@ struct Client
     int              lastFrame{-1};
     int              trailSamples{0}, lights{0};
 };
-Client client;
+Client explosiondebrisClient;
 
 // How long the chunk has left (s), from its age (the client doesn't know its life: the settings' middle) and its alpha
 // once it fades (its last fadeMost seconds: alpha 1 at their start).
@@ -439,7 +439,7 @@ Client client;
 
 void lights()
 {
-    Client& c = client;
+    Client& c = explosiondebrisClient;
     // Remove last frame's glows before choosing the nearest ones: disabling/reducing the budget takes effect now.
     for (dlight_t& dl : cl_dlights)
     {
@@ -504,7 +504,7 @@ void lights()
 void stats_f()
 {
     const Server& s      = server;
-    const Client& c      = client;
+    const Client& c      = explosiondebrisClient;
     int           asleep = 0;
     if (sv.active)
     {
@@ -602,7 +602,7 @@ void launch_f()
     }
 }
 
-void test_f()
+void explosiondebrisTest_f()
 {
     if (cls.state != ca_connected || !cl.worldmodel)
     {
@@ -745,12 +745,12 @@ void serverClear()
 
 int liveCount()
 {
-    return client.drawn;
+    return explosiondebrisClient.drawn;
 }
 
 void frame()
 {
-    Client& c = client;
+    Client& c = explosiondebrisClient;
     if (c.lastFrame == host_framecount)
     {
         return;
@@ -771,7 +771,7 @@ void prepare()
 
 void clear()
 {
-    Client& c = client;
+    Client& c = explosiondebrisClient;
     c.seen.clear();
     c.glowCount    = 0;
     c.drawn        = 0;
@@ -791,12 +791,12 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the chunks seen and their lights.
-mem::Reset clientStateReset{"explosiondebris", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset explosiondebrisClientStateReset{"explosiondebris", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_explosion_debris_test", test_f);
+    Cmd_AddCommand("vr_explosion_debris_test", explosiondebrisTest_f);
     Cmd_AddCommand("vr_explosion_debris_stats", stats_f);
     Cmd_AddCommand("vr_explosion_debris_list", list_f);
     Cmd_AddCommand("vr_explosion_debris_launch", launch_f);
@@ -814,7 +814,7 @@ extern "C" void VR_ExplosionDebrisTrail(int num)
     {
         return;
     }
-    Client& c = client;
+    Client& c = explosiondebrisClient;
     if (c.passFrame != host_framecount)
     {
         c.passFrame = host_framecount;

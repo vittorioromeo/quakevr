@@ -71,6 +71,9 @@ assert "SECRET_HITS_DONE" in log, "test did not finish"
 
 def snapshot(case, stage):
     text = (game / "quakevr" / f"secretfx-{case}-{stage}.sav").read_text()
+    # (The save's `// ...` lines are comments: its extensions' data, e.g. the `// qvrb` placed brushes with their own
+    # { } blocks before the globals'.)
+    text = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("//"))
     return [dict(re.findall(r'"([^\"]+)"\s+"([^\"]*)"', block))
             for block in re.findall(r"\{([^}]*)\}", text)]
 

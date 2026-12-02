@@ -52,7 +52,7 @@ namespace
 {
 
 // What a trail follows (vr_bullettime_trails_hitscan, _nails, _explosives, _enemy; the test's always).
-enum Kind : int
+enum BttrailsKind : int
 {
     KindNone = 0,
     KindHitscan,
@@ -85,10 +85,10 @@ struct Point
 
 struct Trail
 {
-    bool  used = false;
-    bool  live = false; // still following its projectile
-    Kind  kind = KindNone;
-    float seed = 0.f; // its ripples' phase
+    bool         used = false;
+    bool         live = false; // still following its projectile
+    BttrailsKind kind = KindNone;
+    float        seed = 0.f; // its ripples' phase
     // An entity's: its number, model and the frame it was last relinked.
     int             ent   = 0;
     const qmodel_s* model = nullptr;
@@ -120,7 +120,7 @@ unsigned seedState = 0x9E3779B9u;
     return za::clamp(vr_bullettime_trails_life.value, 0.05f, 10.f);
 }
 
-[[nodiscard]] bool kindWanted(Kind kind)
+[[nodiscard]] bool kindWanted(BttrailsKind kind)
 {
     switch (kind)
     {
@@ -140,12 +140,12 @@ unsigned seedState = 0x9E3779B9u;
 }
 
 // Its width over a bullet's.
-[[nodiscard]] float kindWidth(Kind kind)
+[[nodiscard]] float kindWidth(BttrailsKind kind)
 {
     return kind == KindExplosive ? 2.f : kind == KindEnemy ? 1.5f : 1.f;
 }
 
-[[nodiscard]] const char* kindName(Kind kind)
+[[nodiscard]] const char* kindName(BttrailsKind kind)
 {
     switch (kind)
     {
@@ -165,7 +165,7 @@ unsigned seedState = 0x9E3779B9u;
 }
 
 // A free trail, else the one whose projectile passed last the longest ago.
-[[nodiscard]] Trail& allocate(Kind kind)
+[[nodiscard]] Trail& allocate(BttrailsKind kind)
 {
     Trail* best = nullptr;
     for (Trail& t : trails)
@@ -257,7 +257,7 @@ void flyHitscan(Trail& t)
 }
 
 // What kind of trail an entity's model makes (KindNone: none).
-[[nodiscard]] Kind entityKind(int ent, const entity_t& e)
+[[nodiscard]] BttrailsKind entityKind(int ent, const entity_t& e)
 {
     const qmodel_s* m     = e.model;
     const int       flags = m->flags;
@@ -380,7 +380,7 @@ struct TrailScratch
         return qvr::mem::list(path, vertices);
     }
 };
-mem::Scratch<TrailScratch> scratch{"bttrails"};
+mem::Scratch<TrailScratch> bttrailsScratch{"bttrails"};
 
 // A trail's places from its projectile back, split into pieces, cut where they are older than its life or further than
 // the longest trail; false if none is left.
@@ -453,11 +453,11 @@ bool makePath(const Trail& t, float life, float maxLength, za::Vector<Sample>& p
 void build(const glm::vec3& facing)
 {
     QVR_PROFILE("bt trails");
-    za::Vector<Vertex>& out = scratch.vertices;
+    za::Vector<Vertex>& out = bttrailsScratch.vertices;
     out.clear();
     seenPlaces = allPlaces        = 0;
     strongest                     = 0.f;
-    za::Vector<Sample>& path      = scratch.path;
+    za::Vector<Sample>& path      = bttrailsScratch.path;
     const float         life      = lifeSeconds();
     const float         m2u       = units::metresToUnits();
     const float         maxLength = za::clamp(vr_bullettime_trails_length.value, 0.1f, 50.f) * m2u;
@@ -533,7 +533,7 @@ void drawView()
     {
         build(geom::vec(r_framedata.eyepos));
     }
-    const za::Vector<Vertex>& vertices = scratch.vertices;
+    const za::Vector<Vertex>& vertices = bttrailsScratch.vertices;
     if (vertices.empty())
     {
         return;
@@ -635,7 +635,7 @@ void drawView()
 // vr_bullettime_trails_test [count] [m/s] [distance]: `count` shots (a test's trails, whatever the kinds wanted) across
 // the view `distance` units ahead (96), from its left to its right, at `m/s` of the game's time (20: slow enough to see
 // them fly in bullet time); with no bullet time (and vr_bullettime_trails 1) they make none.
-void test_f()
+void bttrailsTest_f()
 {
     const int   count = Cmd_Argc() > 1 ? za::clamp(atoi(Cmd_Argv(1)), 1, 32) : 3;
     const float speed = (Cmd_Argc() > 2 ? za::clamp(static_cast<float>(atof(Cmd_Argv(2))), 0.1f, 2000.f) : 20.f) *
@@ -702,7 +702,7 @@ void list_f()
                n,
                ease,
                creating ? "making" : "not making",
-               static_cast<int>(scratch.vertices.size()),
+               static_cast<int>(bttrailsScratch.vertices.size()),
                seenPlaces,
                allPlaces,
                strongest);
@@ -780,7 +780,7 @@ bool wanted(bool enemy)
 
 void hitscan(const glm::vec3& from, const glm::vec3& to, float speed, bool enemy)
 {
-    const Kind kind = enemy ? KindEnemy : KindHitscan;
+    const BttrailsKind kind = enemy ? KindEnemy : KindHitscan;
     if (!wanted(enemy))
     {
         return;
@@ -819,12 +819,12 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the bullet time trails.
-mem::Reset clientStateReset{"bttrails", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset bttrailsClientStateReset{"bttrails", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_bullettime_trails_test", test_f);
+    Cmd_AddCommand("vr_bullettime_trails_test", bttrailsTest_f);
     Cmd_AddCommand("vr_bullettime_trails_list", list_f);
 }
 
@@ -857,8 +857,8 @@ extern "C" void VR_DistortionTrail(int ent)
         return;
     }
     using namespace bttrails;
-    const Kind kind  = entityKind(ent, e);
-    Trail*     trail = nullptr;
+    const BttrailsKind kind  = entityKind(ent, e);
+    Trail*             trail = nullptr;
     for (Trail& t : trails)
     {
         if (t.used && t.ent == ent)

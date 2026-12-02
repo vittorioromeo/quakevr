@@ -501,7 +501,7 @@ struct HazeScratch
         return qvr::mem::list(lavaFirst, lavaCount, ellipsoids);
     }
 };
-mem::Scratch<HazeScratch> scratch{"haze"};
+mem::Scratch<HazeScratch> hazeScratch{"haze"};
 
 // ----------------------------------------------------------------------------
 // The part of the viewport the volumes cover: the union of their boxes' projections (all of it if one reaches
@@ -570,8 +570,8 @@ void gatherLava(HazeView& v)
     bool&            lavaInside  = v.lavaInside;
     float&           lavaInsideZ = v.lavaInsideZ;
     ensureLava();
-    za::Vector<GLint>&   lavaFirst = scratch.lavaFirst;
-    za::Vector<GLsizei>& lavaCount = scratch.lavaCount;
+    za::Vector<GLint>&   lavaFirst = hazeScratch.lavaFirst;
+    za::Vector<GLsizei>& lavaCount = hazeScratch.lavaCount;
     lavaFirst.clear();
     lavaCount.clear();
     {
@@ -606,7 +606,7 @@ void gatherEllipsoids(HazeView& v)
     const glm::mat4&       viewProj = v.viewProj;
     const int              vw = v.vw, vh = v.vh;
     Rect&                  rect       = v.rect;
-    za::Vector<Ellipsoid>& ellipsoids = scratch.ellipsoids;
+    za::Vector<Ellipsoid>& ellipsoids = hazeScratch.ellipsoids;
     ellipsoids.clear();
     za::vectorEraseIf(bursts, [](const Burst& b) { return cl.time < b.start || cl.time > b.start + kBurstLife * b.size; });
     for (const Burst& b : bursts)
@@ -709,8 +709,8 @@ GLuint copyCovered(const HazeView& v, float copyRect[4], float copySize[2])
 // Lava: its layers' front faces, depth tested; the eye in one: a quad over the view, the ray from the eye.
 void drawLava(const HazeView& v, float strength, float hasDistances)
 {
-    const za::Vector<GLint>&   lavaFirst   = scratch.lavaFirst;
-    const za::Vector<GLsizei>& lavaCount   = scratch.lavaCount;
+    const za::Vector<GLint>&   lavaFirst   = hazeScratch.lavaFirst;
+    const za::Vector<GLsizei>& lavaCount   = hazeScratch.lavaCount;
     const glm::vec3&           eye         = v.eye;
     const glm::mat4&           viewProj    = v.viewProj;
     const bool                 lavaInside  = v.lavaInside;
@@ -754,7 +754,7 @@ void drawLava(const HazeView& v, float strength, float hasDistances)
 // stop the ray).
 void drawEllipsoids(const HazeView& v, float strength, float hasDistances)
 {
-    const za::Vector<Ellipsoid>& ellipsoids = scratch.ellipsoids;
+    const za::Vector<Ellipsoid>& ellipsoids = hazeScratch.ellipsoids;
     const glm::vec3&             eye        = v.eye;
     if (!ellipsoids.empty())
     {
@@ -794,7 +794,7 @@ void draw()
 
     gatherLava(v);
     gatherEllipsoids(v);
-    if (scratch.lavaFirst.empty() && scratch.ellipsoids.empty())
+    if (hazeScratch.lavaFirst.empty() && hazeScratch.ellipsoids.empty())
     {
         return;
     }

@@ -371,6 +371,9 @@ za::Vector<Item> pageDebugViews()
             .help("vr_body_crouch_report: how much of the crouched pose (Body > Crouched Pose Offsets) the body takes now, "
                   "the pelvis, chest, shoulders and elbows, the holsters and the ammo pouch: units from your eyes, forward, "
                   "right, up."),
+        command("Print Neck Bend", "vr_body_neck_report")
+            .help("vr_body_neck_report: how far your body's neck bends off its chest now, degrees (forward, left): the "
+                  "neck's skirt keeps it closed onto the torso at any bend (a gap there: tell us the pose)."),
         command("Print Holster Leg Bob", "vr_flat_holster_bob_report")
             .help("vr_flat_holster_bob_report: how far the walking legs carry the hip holsters and the ammo pouch now, "
                   "across and up and down (flatscreen: after Tunables > Flatscreen > Looks, Holster Bob Horizontal / "
@@ -1795,6 +1798,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_mp_avatar_lerp: the other players' heads, hands, held and holstered weapons moved smoothly between "
                   "the server's messages, in step with their bodies (a fast turn no longer leaves them a message behind); "
                   "off: each message's places as they come."),
+        slider("Network: Player Hands Filter", vr_mp_avatar_smooth, 0.f, 0.05f, 0.005f, "%.3f s")
+            .help("vr_mp_avatar_smooth: with Smooth Player Hands, the other players' heads, hands and weapons follow "
+                  "their smoothed places with this time constant: the eighths of a unit they come in no longer kink at "
+                  "every message (rough at 90 frames a second). 0: none."),
         toggle("Network: Draw Player Bodies", vr_mp_body)
             .help("vr_mp_body: the other players' bodies drawn under their heads and hands, posed by the same code as your "
                   "own from what their games send, at their height, arm length and build, with their bracers and pauldrons; "

@@ -4,7 +4,7 @@
 # metres off), headless, in vrfiringrange (its tables' 30-odd guns, six of them magazine guns): from the spawn and from
 # 1500 units over the tables (noclip, setpos), how many show their screen and their magazine and the farthest that does
 # (vr_reload_debug's once-a-second prints): at the defaults (vr_weapon_world_attach_range 2500, _max 32) all of them;
-# at the old 320 units and 6 guns none from either place; with the range at 1000, none past it.
+# at 300 units and 6 guns (short of the old 320: the spear lies 322-336 units from the spawn, so 320 caught it in some runs) none from either place; with the range at 1000, none past it.
 # Prints PASS/FAIL per check; exits 1 on a failure.
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 export TB_COLLECT_STUBS=${TB_COLLECT_STUBS-1} # (the collect pass without its log-reading tools: testbatch.sh)
@@ -24,9 +24,9 @@ count() {
 for row in "spawn|" "above|0 -940 1500"; do
     name=${row%%|*}; at=${row#*|}
     set -- $(count "$at" "echo defaults"); s=$1; m=$2; f=$3
-    set -- $(count "$at" "vr_weapon_world_attach_range 320;vr_weapon_world_attach_max 6"); os=$1; om=$2
+    set -- $(count "$at" "vr_weapon_world_attach_range 300;vr_weapon_world_attach_max 6"); os=$1; om=$2
     check $([ $s -ge 30 ] && [ $m -ge 6 ] && echo 1 || echo 0) "from the $name: $s screens and $m magazines (all the guns: 30 and 6 or more), the farthest $f units off"
-    check $([ $os = 0 ] && [ $om = 0 ] && echo 1 || echo 0) "from the $name at the old 320 units and 6 guns: $os screens, $om magazines"
+    check $([ $os = 0 ] && [ $om = 0 ] && echo 1 || echo 0) "from the $name at 300 units (the old 320, less the spear's margin) and 6 guns: $os screens, $om magazines"
 done
 set -- $(count "0 -940 1500" "vr_weapon_world_attach_range 1000"); s=$1; f=$3
 check $([ $s = 0 ] && echo 1 || echo 0) "the range at 1000, 1500 units over the tables: $s screens"

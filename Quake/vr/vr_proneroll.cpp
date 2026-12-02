@@ -123,7 +123,7 @@ void report()
 
 // vr_prone_roll_report [watch]: the estimate now (Debug > Reports: Lying Roll); "watch" toggles a line every quarter
 // second while lying down.
-void report_f()
+void pronerollReport_f()
 {
     if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "watch"))
     {
@@ -329,7 +329,7 @@ void reset()
 
 void init()
 {
-    Cmd_AddCommand("vr_prone_roll_report", report_f);
+    Cmd_AddCommand("vr_prone_roll_report", pronerollReport_f);
 }
 
 } // namespace qvr::proneroll
