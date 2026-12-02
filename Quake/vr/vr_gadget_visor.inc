@@ -48,7 +48,14 @@ struct VisorState
     za::Array<unsigned, VisorPanelCount>           versions{};
     glm::vec2 centerSize{0.f}; // the centre print's popup as last laid out (virtual pixels; 0: none)
 };
-VisorState visor;
+// flatprof (2026-12-02): one a seat (indexed by seat::current(), as vr_visor.cpp's layerPasses): with one set, the
+// seats' different panels missed each other's signatures, so every panel was drawn again each frame in splitscreen.
+VisorState visorSeats[seat::maxSeats]; // seat-shared: GL resources, one a seat
+
+[[nodiscard]] VisorState& visorOf()
+{
+    return visorSeats[za::clamp(seat::current().index, 0, seat::maxSeats - 1)];
+}
 
 // The low panel's lines (the console's notify lines, wrapped), kept from frame to frame; the centre print's.
 struct VisorScratch
@@ -287,9 +294,9 @@ bool visorLog(float life)
 
 void visorLowLog(const Palette& pal, bool logOn)
 {
-    const float life  = static_cast<float>(Cvar_VariableValue("con_notifytime"));
-    const bool  lines = logOn && visorLog(life);
-    visor.logLines    = lines ? static_cast<int>(visorScratch.picked.size()) : 0;
+    const float life   = static_cast<float>(Cvar_VariableValue("con_notifytime"));
+    const bool  lines  = logOn && visorLog(life);
+    visorOf().logLines = lines ? static_cast<int>(visorScratch.picked.size()) : 0;
     if (!lines)
     {
         return;
@@ -346,7 +353,7 @@ void visorSideLeft(const Readout& r, const Palette& pal)
     {
         sigilCount += (static_cast<unsigned>(r.items) & (1u << (28 + i))) != 0u ? 1 : 0;
     }
-    visor.sides.left       = keyCount + sigilCount + adCount;
+    visorOf().sides.left   = keyCount + sigilCount + adCount;
     const float heights[3] = {keyCount > 0 ? keySize : 0.f,
                               sigils ? 2.f * sigilH + sigilGap : 0.f,
                               adRow * static_cast<float>(adCount)};
@@ -459,18 +466,18 @@ void visorSideRight(const Readout& r, const Palette& pal)
     {
         total -= heightOf(rows[--shown]);
     }
-    visor.sides.right      = n;
-    visor.sides.rightShown = n == 0 ? 0 : shown;
-    visor.sides.rightScale = 1.f;
+    visorOf().sides.right      = n;
+    visorOf().sides.rightShown = n == 0 ? 0 : shown;
+    visorOf().sides.rightScale = 1.f;
     if (n == 0)
     {
         return;
     }
-    const int   hidden     = n - shown;
-    const float s          = za::clamp(room / total, smallest, 1.f);
-    visor.sides.rightScale = s;
-    float       y          = za::round((H - total * s) * 0.5f);
-    const float right      = W - sideMargin;
+    const int   hidden         = n - shown;
+    const float s              = za::clamp(room / total, smallest, 1.f);
+    visorOf().sides.rightScale = s;
+    float       y              = za::round((H - total * s) * 0.5f);
+    const float right          = W - sideMargin;
     for (int i = 0; i < shown; i++)
     {
         const Row&  row = rows[i];
@@ -592,14 +599,14 @@ void visorCenter(const Palette& pal, float w)
 void visorRenderPanel(int p, const VisorInput& in, const Palette& pal, const Readout& r)
 {
     {
-        const glm::vec2 size = p == VisorCenter ? visor.centerSize : glm::vec2{visorSizes[p][0], visorSizes[p][1]};
+        const glm::vec2 size = p == VisorCenter ? visorOf().centerSize : glm::vec2{visorSizes[p][0], visorSizes[p][1]};
         const int       w = static_cast<int>(size.x), h = static_cast<int>(size.y);
         if (w <= 0 || h <= 0)
         {
-            visor.shown[p] = false; // (the centre print's popup with nothing to show)
+            visorOf().shown[p] = false; // (the centre print's popup with nothing to show)
             return;
         }
-        gfx::RenderTarget& t      = visor.targets[p];
+        gfx::RenderTarget& t      = visorOf().targets[p];
         const int          texels = p == VisorSideLeft || p == VisorSideRight ? visorSideTexels : visorTexels;
         if (!t.ensure(w * texels,
                       h * texels,
@@ -607,7 +614,7 @@ void visorRenderPanel(int p, const VisorInput& in, const Palette& pal, const Rea
                       "visor panel")) // mipmaps: for its text's glow
         {
             Con_Warning("VR: a visor panel's framebuffer is incomplete\n");
-            visor.shown[p] = false;
+            visorOf().shown[p] = false;
             return;
         }
         const auto contents = [&]
@@ -649,26 +656,26 @@ void visorRenderPanel(int p, const VisorInput& in, const Palette& pal, const Rea
         gfx::draw2D::beginSignature();
         contents();
         const unsigned long long signature = gfx::draw2D::endSignature();
-        if (visor.shown[p] && visor.signatures[p] == signature && visor.drawnInto[p] == t.tex &&
+        if (visorOf().shown[p] && visorOf().signatures[p] == signature && visorOf().drawnInto[p] == t.tex &&
             vr_flat_visor_cache.value != 0.f)
         {
             return;
         }
-        visor.signatures[p] = signature;
-        visor.drawnInto[p]  = t.tex;
-        visor.versions[p]++;
+        visorOf().signatures[p] = signature;
+        visorOf().drawnInto[p]  = t.tex;
+        visorOf().versions[p]++;
         gfx::begin2D(t, w, h);
         contents();
         gfx::end2D();
-        visor.shown[p] = true;
+        visorOf().shown[p] = true;
     }
 }
 
 void visorRender(const VisorInput& in)
 {
-    const Palette pal = palette();
-    const Readout r   = readout();
-    visor.centerSize  = visorCenterLayout(in.center);
+    const Palette pal    = palette();
+    const Readout r      = readout();
+    visorOf().centerSize = visorCenterLayout(in.center);
     for (int p = 0; p < VisorPanelCount; p++)
     {
         visorRenderPanel(p, in, pal, r);
@@ -681,6 +688,6 @@ void visorRenderCenter(const char* text, float boot)
     VisorInput in;
     in.center            = text ? text : "";
     in.boot[VisorCenter] = boot;
-    visor.centerSize     = visorCenterLayout(in.center);
+    visorOf().centerSize = visorCenterLayout(in.center);
     visorRenderPanel(VisorCenter, in, palette(), Readout{});
 }

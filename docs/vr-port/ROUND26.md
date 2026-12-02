@@ -16433,6 +16433,21 @@ Tests: the 9 cases 9/0 alone on a clean build.
 
 qvr_checks `glsl_main` (part of `all`): every raw-string shader stage with `#version` (pieces joined by macros count as one; a `...Prelude` string is a shared head and exempt) and every .glsl file must define `void main(`, and none may declare `void <name>Main(`. Shader compile/link failures now print `ENGINE ERROR: ...` (what the ship smoke in ship_next.sh greps), and `gfx::reportFailures` repeats them once at VR_NewMap, because the start-up ones print before the autoexec line that run.ps1 trims its log to. Proven by re-breaking vr_bloom (check: 4 stages named) and vr_gfx_gl (run: 31 programs reported); both reverted.
 
+## flatprof: flat-screen benchmark and profile, the visor's panels per seat (branch agent/flatprof, 2026-12-02)
+
+His ask: profile the flat-screen version and optimize what stands out. Numbers, method and leads: BENCHMARKS.md "Flat
+profile 2026-12-03" (3440x1440, 1 and 2 seats, 7 scenes). At that size on a 4090 the GPU is 1.2-2.8 ms a frame; the CPU
+(QuakeC, alias models, the armed humanoids' arms, AO occluders) is the cost.
+- Fixed: splitscreen drew all seven flat visor panels again for each seat every frame (one panel cache shared by the
+  seats: each seat's different panels missed the other's signature). Now one set a seat (`visorSeats[seat::maxSeats]`,
+  vr_gadget_visor.inc, as vr_visor.cpp's layerPasses). Two seats: GPU 3D -0.3 ms (e1m1 2.39 -> 2.06); one seat unchanged.
+- Pixdiff: combat scenes differ run to run on one build (not usable); a still scene (idle_e1m1_flat, idle_start_flat,
+  2 seats) is exact on one build (1-2 pixels), and before/after differs only inside the visor panels' glyphs (~36k
+  pixels): the same difference one seat shows between vr_flat_visor_cache 1 and 0 (21.7k): splitscreen now looks as one
+  seat always did (cached panels). AO occluder hashes equal before/after.
+- Tests: visor_test 37/0, seat_render_test.sh 371/0, visorboot_test 37/5 (the same 5 glitch-peak failures with origin/next's exe).
+- Leads left: the armed arms relinked once per seat in splitscreen (1.16 ms for two seats in ad_tfuma); AO occluders
+  chosen round seat 1's view only (seat 2 uses seat 1's); armour pieces go through AO's addBody (PLAYER_GROUP shapes).
 ## Red cases: armour plates' face normal, embed checks on their map, worldparts deterministic (branch agent/redarmor, 2026-12-02)
 - **vr_agarmor_test 10** (21/1 since 2026-11-05): `limbpiece(e, i, 15)` (a plate's outer face normal, vr_agarmor.cpp
   plateWhere what 5) was 0 for every plate but the helmet: eb134dfd6a moved the face middle (what 2-4) onto a face quad's
