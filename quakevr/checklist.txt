@@ -46,6 +46,8 @@ VR: Pose Studio Sequence page: New Sequence, + a frame, Loop, Add at, then Timel
 VR: Pose Studio Strike page: pick a strike, Let Go: the subject plays as the game has it until you pick a pose or key {tags:vr} {test:posestudio_pages}
 VR: click the right stick with your head level, then in a jump, then looking well down: a front kick, a jumping kick and a stomp, your body's leg kicking each time; clicking both sticks together opens the menu without a kick. {tags:vr} {test:vr_kick}
 VR: turn Immersive Reloading off, fire a few shots with the gun in your main hand, then hold the turning stick straight up while standing: the gun reloads; let go and it stops. The bindings reminder panel in the VR menu lists "Kick" on the right stick and "Reload (main hand)" on STICK UP. {tags:vr,weapons} {test:vr_kick}
+VR: hold a dagger, a sword and a bayonet shotgun point down over a stone floor and let go from a still hand: each sticks upright in the floor by its point, all alike {tags:vr,weapons} {test:vr_systems_test 42}
+VR: hold a dagger, a sword and a bayonet shotgun level and let go from a still hand: each falls and lies flat on the floor, none turns point down and sticks {tags:vr,weapons} {test:vr_systems_test 42}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
