@@ -3430,6 +3430,11 @@ QVR_TUNABLE(vr_prone_roll_pouch, "55") // degrees off belly down from which the 
 QVR_TUNABLE(vr_prone_roll_hands, "0.5") // how much the hands count in reading the roll (the arms reach out of the belly's side), against the head's 2
 QVR_TUNABLE(vr_prone_roll_min_sure, "0.2") // under this confidence (0 .. 1) the roll holds where it is
 QVR_TUNABLE(vr_prone_roll_yaw, "1") // share of the body's length read from the head that turns the drawn body lying down (on a side or the back the face looks across it)
+// Body > Lying on the Back (lieback, vr_hull.cpp proneBackRiseEye; ROUND26.md, "lieback")
+QVR_TUNABLE(vr_prone_back_rise_eye, "26") // lying on the back in a headset: your eyes rise this many units over your feet before you get up (a raised head and shoulders, looking at your legs, still lies; about sitting up straight; never under vr_prone_eye's rise; 0: off, the usual rise)
+QVR_TUNABLE(vr_prone_back_pitch, "55") // degrees: lying down, your head looking up past this (at the ceiling) says you lie on your back
+QVR_TUNABLE(vr_prone_back_clear_pitch, "70") // degrees: lying down, your head looking down past this (your face to the floor: rolled onto the belly) says you no longer lie on your back
+QVR_TUNABLE(vr_prone_back_settle, "0.5") // seconds lying down before the back's higher rise holds
 // The arm-swing sprint (vr_armrun, vr_armrun.cpp): its speeds, ramps and what counts as swinging the arms as in running.
 QVR_TUNABLE(vr_armrun_base, "0.5") // the moving stick's top speed without swinging: 0 the walk, 1 the run, between them in between
 QVR_TUNABLE(vr_armrun_sprint, "1") // the top speed swinging (the sprint): 0 the walk, 1 the run (cl_forwardspeed times cl_movespeedkey, at most sv_maxspeed)

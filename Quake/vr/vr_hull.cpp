@@ -47,6 +47,7 @@
 #include "cvars/vr_cvars_prone.hpp"
 #include "cvars/vr_cvars_stealth.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
+#include "tunables/vr_tunables_misc_p.hpp"
 #include "vr_files.hpp"
 #include "vr_slide.hpp"
 #include "vr_jobs.hpp"
@@ -3589,6 +3590,12 @@ bool crouchFlatProne[crouchSlots]{}; // seat-shared: the server's, by client slo
 // crouched box he gets up into -- and the crawl's slowing share (eased like the crouch's); cleared at each map's load.
 bool  proneNow[crouchSlots]{};
 float proneSlowShare[crouchSlots]{};
+// Lying on the back (lieback, his note vrtesthall_2026-12-02_17-27-29: "If I'm laying down and I raise my head up a
+// little bit and my torso up a little bit so that I can see my legs and my pouch, the system thinks I am crouching"):
+// per client, when he lay down (sv.qcvm.time) and whether his head has looked up at the ceiling while lying (latched
+// until he gets up or turns his face to the floor: proneBackUpdate); cleared at each map's load.
+double proneSince[crouchSlots]{}; // seat-shared: the server's, by client slot
+bool   proneBack[crouchSlots]{};  // seat-shared: the server's, by client slot
 // Standing up under a low ceiling (vr_lowceil; archive/ROUND24.md, "Standing up under a low ceiling"): per client, whether a
 // headset player's real head asks for more room over him than there is where he lies or crouches (his eyes within
 // vr_lowceil_margin of the ceiling over his box, or past it): 0 no, 1 lying (lie back down), 2 crouched (crouch back
@@ -3671,6 +3678,41 @@ float proneRiseEye(const qmodel_t* world)
 {
     return za::max(proneHeight(world), proneEyeLimit(world)) +
            za::clamp(vr_prone_rise_margin.value, crouchStandMargin, 16.f);
+}
+
+// lieback: lying on the back (a headset player's face up at the ceiling, his head looking up past vr_prone_back_pitch
+// while lying), his eyes rise to vr_prone_back_rise_eye before he gets up, once he has lain vr_prone_back_settle
+// seconds: raising his head and shoulders off the floor to see his legs, his holsters and his pouch is still lying.
+// Never under the usual rise, never over the tallest crouched box's top less 4; standing up or sitting up straight
+// passes it. Lying on the belly (never looked up that far) or rolled over onto it (his face down past
+// vr_prone_back_clear_pitch: the latch let go): the usual rise (proneRiseEye).
+float proneBackRiseEye(const qmodel_t* world, int num)
+{
+    const float usual = proneRiseEye(world);
+    if (sv.qcvm.time - proneSince[num] < static_cast<double>(za::clamp(vr_prone_back_settle.value, 0.f, 5.f)))
+    {
+        return usual;
+    }
+    return za::max(usual, za::min(vr_prone_back_rise_eye.value, hull1Height(world) - 4.f));
+}
+
+// The back's latch, each move while lying (the head's pitch as his client sent it: .v_viewangle, down +).
+void proneBackUpdate(edict_t* ent, int num, bool flatscreen)
+{
+    if (flatscreen || vr_prone_back_rise_eye.value <= 0.f)
+    {
+        proneBack[num] = false; // (flat-screen: his prone key decides; 0: off)
+        return;
+    }
+    const float pitch = progs::fieldVec(ent, progs::fields().v_viewangle).x;
+    if (pitch <= -za::clamp(vr_prone_back_pitch.value, 10.f, 89.f))
+    {
+        proneBack[num] = true;
+    }
+    else if (pitch >= za::clamp(vr_prone_back_clear_pitch.value, 10.f, 89.f))
+    {
+        proneBack[num] = false;
+    }
 }
 
 // The client's box's height: lying down's (its own slot), else the crouched one's (0: standing).
@@ -3783,6 +3825,12 @@ void proneStatus_f()
         static_cast<double>(ent->v.origin[1]),
         (now.startsolid || now.allsolid) ? 1 : 0,
         static_cast<int>(ent->v.waterlevel));
+    // (lieback: on the back, the time lain and the eyes' height he gets up at)
+    Con_Printf("proneback: back %d lain %.2f rise %.1f pitch %.1f\n",
+               proneBack[1] ? 1 : 0,
+               proneNow[1] ? sv.qcvm.time - proneSince[1] : 0.0,
+               static_cast<double>(proneBack[1] ? proneBackRiseEye(sv.worldmodel, 1) : proneRiseEye(sv.worldmodel)),
+               static_cast<double>(progs::fieldVec(ent, progs::fields().v_viewangle).x));
 }
 
 // The player's width against entities' boxes: 0 Quake's (off).
@@ -5682,6 +5730,8 @@ void beforeLoad()
         crouchFlatProne[i] = false;
         proneNow[i]        = false;
         proneSlowShare[i]  = 0.f;
+        proneSince[i]      = 0.0;
+        proneBack[i]       = false;
         holdKind[i]        = 0;
         holdHidden[i]      = false;
         holdCeiling[i]     = 0.f;
@@ -6387,14 +6437,18 @@ void updateCrouchBox(edict_t* ent, const glm::vec3& head, bool flatscreenCrouch,
     {
         float levels[maxCrouchLevels];
         crouchLevels(sv.worldmodel, levels);
-        const bool rise = ent->v.waterlevel >= 2 || (flatscreen && !flatscreenProne) ||
-                          eye >= proneRiseEye(sv.worldmodel) || !proneOn();
+        // (lieback: on the back, a headset player raising his head and shoulders to look down at his legs keeps lying
+        // until his eyes pass vr_prone_back_rise_eye: proneBackRiseEye)
+        proneBackUpdate(ent, num, flatscreen);
+        const float riseEye = proneBack[num] ? proneBackRiseEye(sv.worldmodel, num) : proneRiseEye(sv.worldmodel);
+        const bool  rise = ent->v.waterlevel >= 2 || (flatscreen && !flatscreenProne) || eye >= riseEye || !proneOn();
         if (!rise || !boxFitsAt(ent, num, levels[0]))
         {
             return; // still lying (the lying box: crouchTopNum)
         }
-        prone = false;
-        c     = levels[0];
+        prone          = false;
+        proneBack[num] = false;
+        c              = levels[0];
     }
     // (Not in a flat-screen slide: his eyes, sent a frame behind, sit low and a stair's step up drops them under the
     // limit for a frame -- it lay him down and ended the slide on the first step. Nor off a ledge mid-slide: no lying
@@ -6403,7 +6457,9 @@ void updateCrouchBox(edict_t* ent, const glm::vec3& head, bool flatscreenCrouch,
     else if (proneOn() && eye < proneEyeLimit(sv.worldmodel) && (!flatscreen || flatscreenProne) &&
              ent->v.waterlevel < 2 && !slide::onServer(ent) && !slide::headsetRising(ent))
     {
-        prone = true;
+        prone           = true;
+        proneSince[num] = sv.qcvm.time;
+        proneBack[num]  = false;
         float levels[maxCrouchLevels];
         crouchLevels(sv.worldmodel, levels);
         c = levels[0]; // (the crouch's slot: the box he gets up into)
@@ -6571,6 +6627,12 @@ bool isProne(const edict_t* ent)
 {
     const int num = clientNum(ent);
     return proneOn() && num >= 1 && num < crouchSlots && proneNow[num];
+}
+
+bool proneOnBack(const edict_t* ent)
+{
+    const int num = clientNum(ent);
+    return num >= 1 && num < crouchSlots && proneNow[num] && proneBack[num];
 }
 
 bool hasLyingBox(const edict_t* ent)

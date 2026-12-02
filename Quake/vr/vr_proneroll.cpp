@@ -53,6 +53,7 @@ struct Local
     Filter filter;
     Cue    cue;
     bool   lying{false};
+    bool   back{false};  // lieback: on the back (onBack)
     float  headYaw{0.f}; // the torso's yaw from the head, last (the report's)
     float  bodyYaw{0.f}; // the yaw given
     int    watch{0};     // vr_prone_roll_report watch: frames to the next line (-1: off)
@@ -159,15 +160,20 @@ Cue read(const glm::vec3& headFwd,
          const glm::vec3& handOffset,
          float            handsCount,
          float            armUnits,
-         const float*     knownYaw)
+         const float*     knownYaw,
+         bool             keepWay)
 {
     Cue c;
-    // The body's length: square to the head's right on the floor, the neck bent within its range. A head on its side (its
-    // right up) leaves it anywhere in the floor's plane: how sure is how level the right is (the filter holds the line
-    // it had, rolling over keeps the right square to it all the way); the top of the head's way only as a first guess.
+    // The body's length: square to the head's right on the floor, the neck bent within its range. A head on its side
+    // (its right up) leaves it anywhere in the floor's plane: how sure is how level the right is (the filter holds the
+    // line it had, rolling over keeps the right square to it all the way); the top of the head's way only as a first
+    // guess. (keepWay, on the back: the way the line had, whatever the neck's bend; lieback.)
     glm::vec3       across = glm::cross(up, headRight);
     const glm::vec3 mid    = headUp * za::cos(glm::radians(NECK_MID)) + headFwd * za::sin(glm::radians(NECK_MID));
-    if (glm::dot(across, mid) < 0.f)
+    const glm::vec3 way    = keepWay && knownYaw
+                                 ? glm::vec3{za::cos(glm::radians(*knownYaw)), za::sin(glm::radians(*knownYaw)), 0.f}
+                                 : mid;
+    if (glm::dot(across, way) < 0.f)
     {
         across = -across;
     }
@@ -278,13 +284,29 @@ float update(const hands::State& s, float headBodyYaw, float dt)
     const glm::vec3 hands = (s.pos[0] + s.pos[1]) * 0.5f - s.head;
     const float     arm   = 0.85f * units::metresToUnits();
     const float     known = local.filter.axisYaw;
-    local.cue             = read(fwd,
-                                 right,
-                                 upv,
-                                 hands,
-                                 za::clamp(vr_prone_roll_hands.value, 0.f, 2.f),
-                                 arm,
-                                 local.filter.axisKnown ? &known : nullptr);
+    // lieback: on the back as the head says (looked up at the ceiling while lying), the server's latch's twin
+    // (vr_hull.cpp proneBackUpdate): the body's line keeps its way as the head and shoulders come up off the floor.
+    const float pitch = s.headAngles.x; // (down +)
+    if (!local.lying)
+    {
+        local.back = false;
+    }
+    else if (pitch <= -za::clamp(vr_prone_back_pitch.value, 10.f, 89.f))
+    {
+        local.back = true;
+    }
+    else if (pitch >= za::clamp(vr_prone_back_clear_pitch.value, 10.f, 89.f))
+    {
+        local.back = false;
+    }
+    local.cue = read(fwd,
+                     right,
+                     upv,
+                     hands,
+                     za::clamp(vr_prone_roll_hands.value, 0.f, 2.f),
+                     arm,
+                     local.filter.axisKnown ? &known : nullptr,
+                     local.back);
     step(local.filter, local.cue, local.lying && vr_prone_roll.value != 0.f, dt, tuning());
     const Filter& f   = local.filter;
     float         yaw = headBodyYaw;
@@ -321,10 +343,16 @@ const Cue& lastCue()
     return local.cue;
 }
 
+bool onBack()
+{
+    return local.lying && local.back;
+}
+
 void reset()
 {
     local.filter = Filter{};
     local.cue    = Cue{};
+    local.back   = false;
 }
 
 void init()

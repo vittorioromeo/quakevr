@@ -125,6 +125,9 @@ void updateCrouch(edict_t* ent, const glm::vec3& head, bool flatscreenCrouch, bo
 [[nodiscard]] bool isCrouched(const edict_t* ent);
 // Whether a client lies down (vr_prone: updateCrouch; his box then vr_prone_height tall, a crouched box to the rest).
 [[nodiscard]] bool isProne(const edict_t* ent);
+// Whether a client lying down is on his back (lieback: his head looked up at the ceiling while lying; he then gets up
+// at vr_prone_back_rise_eye, so raising his head and shoulders to see his legs keeps him lying).
+[[nodiscard]] bool proneOnBack(const edict_t* ent);
 // Whether a client has the lying box (its own slot), vr_prone on or not (switched off while lying under a low ceiling
 // he keeps it until he can get up): the triggers' and the water's checks follow it (VR_HullTouchTop, VR_HullWaistZ).
 [[nodiscard]] bool hasLyingBox(const edict_t* ent);
