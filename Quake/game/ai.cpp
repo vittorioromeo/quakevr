@@ -16,6 +16,7 @@
 #include "decls/vr_mg3_rknight.h"
 #include "decls/vr_stealth.h"
 #include "gview/ai.h"
+#include "../vr/tunables/vr_tunables_stealth.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
 
@@ -1021,9 +1022,13 @@ void FoundTarget (Ent self)
 			}
 			// sight_entity = self;
 		}
-		G->sight_entity = self;
-		// sight_entity_time = time;
-		G->sight_entity_time = G->time;
+		// QVR hearing: one told of him (vr_stealth_share_hops) wakes no one more by being seen
+		if (qvr::vr_stealth_share_hops.value <= 0.0f || self->stl_relay < qvr::vr_stealth_share_hops.value)
+		{
+			G->sight_entity = self;
+			// sight_entity_time = time;
+			G->sight_entity_time = G->time;
+		}
 		// else if(self.charmed)
 	}
 	else if (self->charmed != 0.0f)
@@ -1317,6 +1322,7 @@ s88000:
 	}
 s88066:
 	self.set (&qfields::enemy, Ent (client));
+	self.set (&qfields::stl_relay, 0.0f); // QVR hearing: it sees him itself (or, below, an ally that woke: one hand on)
 	// if((!self.charmed) && (!self.enemy.charmed))
 	t0 = !self->charmed;
 	if (QI (t0))
@@ -1329,6 +1335,7 @@ s88066:
 		if (QI (QCPP_SNE (E (self->enemy)->classname, qstr::player)))
 		{
 			// self.enemy = self.enemy.enemy;
+			self.set (&qfields::stl_relay, E (self->enemy)->stl_relay + 1.0f);
 			self.set (&qfields::enemy, E (self->enemy)->enemy);
 			// if(self.enemy.classname != "player")
 			if (QI (QCPP_SNE (E (self->enemy)->classname, qstr::player)))

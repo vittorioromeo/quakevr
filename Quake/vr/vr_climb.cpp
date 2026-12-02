@@ -3106,9 +3106,17 @@ void fallFlung(edict_t* ent, Climber& c, const VrMove* move, const bool* held, d
             fling.z += za::max(0.f, vr_pole_jump.value);
             fling += push;
         }
-        else
+        else if (c.ropeJumped)
         {
-            fling.z += c.ropeJumped ? za::max(0.f, vr_rope_jump.value) : 0.f;
+            // (ropemove, his flat note 2026-12-03: "the jump is miniscule") Off a rope or chain: a normal jump's speed
+            // up (vr_rope_jump) and the view's way, level, at least vr_rope_jump_push: its swing at the hands topped up
+            // to that (a swing back towards him, the rope's return after a walk or a jump into it, cancelled; a swing
+            // already flinging him that way faster kept as it is: rope to rope's let-go at the peak flew past the next
+            // rope with the push added on top).
+            const float     yaw = glm::radians(ent->v.v_angle[YAW]);
+            const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
+            fling.z += za::max(0.f, vr_rope_jump.value);
+            fling += fwd * za::max(0.f, za::max(0.f, vr_rope_jump_push.value) - glm::dot(fling, fwd));
         }
         if (glm::length(fling) > ropeLetGoMax)
         {
@@ -4353,10 +4361,21 @@ void ladderTake(edict_t* ent, Climber& c, const VrMove& move, int h, const Ledge
 
 bool flatLadderMount(edict_t* ent, Climber& c, const VrMove& move, const glm::vec3& fwd, double time); // (below)
 
+// (ropemove, his flat note 2026-12-03: "Grabbing a ladder when jumping out of water or swimming in shallow water seems a
+// bit hard/inconsistent") Whether the water he is in lets a flat ladder be taken (vr_flat_ladder_water): swimming
+// (waterlevel 2, the waist under) never took one, so at a ladder rising out of a pool only the moments of a water jump
+// out, between waterlevel 2 and the rungs passing out of reach, could (the jump's own push off the wall's top, missed
+// where the rungs stop it). 1: up to the eyes (waterlevel 2: wading deep, swimming at the surface); 2: under water too.
+[[nodiscard]] bool flatLadderWater(const edict_t* ent)
+{
+    const int mode = static_cast<int>(vr_flat_ladder_water.value);
+    return ent->v.waterlevel < 2.f || (mode >= 1 && ent->v.waterlevel < 3.f) || mode >= 2;
+}
+
 // Free: walking into a ladder takes hold of it (forward; in the air, back too; on its top, back lowers onto it).
 void flatLadder(edict_t* ent, Climber& c, const VrMove* move, double time)
 {
-    if (!move || vr_flat_ladder.value == 0.f || !hull::isFlat(ent) || ent->v.waterlevel >= 2.f || time < c.noGrabUntil)
+    if (!move || vr_flat_ladder.value == 0.f || !hull::isFlat(ent) || !flatLadderWater(ent) || time < c.noGrabUntil)
     {
         return;
     }
@@ -4448,6 +4467,13 @@ void ladderGrab(edict_t* ent, Climber& c, const VrMove& move, const Ledge& highe
     c.noRoom     = false;
     c.lastOrigin = vec(ent->v.origin);
     setVec(ent->v.velocity, glm::vec3{0.f});
+    // (ropemove) Taken in a water jump out (vr_flat_ladder_water): the jump ends here, or sv_user.c's SV_WaterJump goes
+    // on setting his level speed each frame until its time runs out.
+    if (static_cast<int>(ent->v.flags) & FL_WATERJUMP)
+    {
+        ent->v.flags         = static_cast<float>(static_cast<int>(ent->v.flags) & ~FL_WATERJUMP);
+        ent->v.teleport_time = 0.f;
+    }
     transition(ent, c, Phase::Hanging, Why::Took);
     if (debug())
     {
@@ -5039,6 +5065,15 @@ void flatRope(edict_t* ent, Climber& c, const VrMove* move, double time)
     const float     up = za::max(0.f, shoulder.z + 0.5f * armReach() - grab.at.z);
     if (!climbrope::grabAlong(grab.ent, client, grab.s - up, hi) ||
         !climbrope::grabAlong(grab.ent, client, hi.s + flatRopeHandGap(), lo) || !climbHandFree(ent, c, move, time))
+    {
+        return;
+    }
+    // (ropemove, his flat note 2026-12-03: "When the player grabs a rope at its very end, they are sometimes unable to
+    // climb up"; `vr_rope_tip_test`) Met at its free end with the end over the shoulders (a jump at it, a fall by it),
+    // both holds were the end (grabAlong keeps a hold on the rope): the hands at one height, the lower hand's next grip
+    // point two gaps over its hold, out of flatRopeReachUp's reach once the body hung up to them, so it never climbed
+    // (17-31 units up, the hands still). The lower hand on the end, the upper a gap over it.
+    if (lo.s - hi.s < 0.5f * flatRopeHandGap() && !climbrope::grabAlong(grab.ent, client, lo.s - flatRopeHandGap(), hi))
     {
         return;
     }

@@ -16611,6 +16611,82 @@ off hand off the weapon smoothly but quickly and give the 2H hold back after; an
   2H again 0.50 s after the push-off). 17/0. With the release at 0.5 s: on 0.47, off 0.49 (the tunable rules both ways).
 - Open: on the ladder the 2H grip's logic (twohand transition 0.99) comes back ~0.35 s after the drawn hand is at the
   grip (the stance's carry after the push-off); the drawn hand is smooth throughout. Scenario: climb_two_hands.
+## Rope jumps, rope ends, ladders out of water (branch agent/ropemove, 2026-12-03)
+
+His flat notes 2026-12-03 items 6, 8, 9.
+
+- **Jumping off a rope or chain** (VR and flat, one path: vr_climb.cpp `fallFlung`): a normal jump's speed up
+  (`vr_rope_jump` 270, was 200) and the view's way, level, at least `vr_rope_jump_push` (a tunable, 220): the rope's
+  swing at the hands is topped up to that along the view (a swing back towards him, the rope's return after a walk into
+  it, cancelled: it cut the push to 100; a swing already faster that way kept, so rope to rope's let-go at the peak
+  does not overshoot the next rope). Poles keep `vr_pole_jump` 270 and `vr_pole_jump_push` 200 away from the pole.
+  Wall-jump gating is unchanged (no wall jump while climbing, nor for `vr_walljump_grace` after).
+- **A rope taken at its very end** (flat `flatRope`): met with its free end over the shoulders (a jump at it, a fall by
+  it), both holds were clamped to the end, the hands at one height; the lower hand's next grip point was then two gaps
+  over it, out of `flatRopeReachUp`'s reach, so forward + looking up climbed 17-31 units and stopped. Now the lower hand
+  takes the end and the upper one a gap over it. `vr_rope_tip_test [first]` (flat, vrropes, stamina off): a rope with
+  its end 96 over the floor, taken set in the air with the end -20..14 over the eyes and jumped at from 24/40/48 short,
+  then 2 s of climbing: at least 48 up each (139). Before the fix 2 passed, 6 failed; after 7/0.
+- **Flat ladders in water** (`flatLadder`, `flatLadderWater`; tunable `vr_flat_ladder_water` 1): taken wading or swimming
+  at the surface (waterlevel 2, the eyes over the water) and through a water jump out (taking it clears `FL_WATERJUMP`,
+  or SV_WaterJump kept setting his level speed); 2 also under water; 0 the old dry-only rule (waterlevel 2 never took
+  one: at a pool's ladder the automatic water jump popped him out past it, the ladder never taken).
+  `vr_flatladder_water_test [first]` (flat, vrtesthall): a toolgun ladder on the pool's east wall; swimming at the
+  surface (two distances) and under water swimming up: taken, then climbed out onto the floor: 6/0 (with
+  `tune vr_flat_ladder_water 0`: 0/3, popped out without it). Scenario `pool_ladder`.
+- Tests also run: `vr_rope_climb_test` rope_jump 6/0, monkey_jump 7/0, pole_jump 6/0 (the jump check now wants the
+  view's way at least 0.85 of the push); `vr_rope_flat_test` 13/0 (rope to rope turns to face the next rope two frames
+  before its jump), ropejump 7/0 (220 the view's way; walking back into it turns to the rope first), polejump 8/0,
+  slideend 2/0; flatladder_test 4/0; tunables_test 13/0.
+- Open: the headset's own ladder catch in water is the hands' (no water gate there); flat ropes and mantles still never
+  start at waterlevel 2 (`flatRope`, `flatMantle`).
+## hearing: gunfire at e1m1's bridge no longer wakes most of the map (branch agent/hearing, 2026-12-03)
+
+His words (words_1203flat item 4): "Sound propagation to alert enemies seems to work a bit too well -- in E1M1 most of
+the enemies in the map get alerted when I fight at the bridge. Should tone it down a bit while still making enemies in a
+same room or around a corner wake up to gunfire."
+
+**Measured (vr_systems_test 33, aihear_fight, new; e1m1 skill 2, on the bridge over the water at 544 2048, god):** 12
+shotgun shots 0.6 s apart, each hurting the nearest monster in sight, then 4 s; every monster idle at the start classed
+by where it is from you (in line / round a corner, near or far / behind a shut door / through solid walls) and its first
+reaction (Hostile, Alert or killed) noted. Before: **25 of 42** reacted, 21 of the 31 far or separated ones (19 of 36
+"through solid walls", up to 1226 units off: the rooms north up the stairs and the halls at y 2700-2900). The debug log
+(vr_stealth_debug 2) showed why: only a handful heard the shots; the rest were a chain of hand-ons, each monster told of
+him telling the next (the Hostile share within vr_stealth_share_view 1000, "an ally seen fighting", and Quake's own
+sight relay through sight_entity in FindTarget), five or six hands deep across the map.
+
+**Fix 1: the news passes one hand on** (`vr_stealth_share_hops`, tunable, 1; 0: no limit, as before). New field
+`stl_relay` (the hands the news came through; 0: its own senses). A monster told of him (the share, an ally seen
+fighting, Quake's sight relay) tells no one more, is no "fighting ally" to others and is not set as Quake's
+sight_entity, until it sees him itself (VR_Stealth_LoseNow with him visible). Its own senses set 0: spotted
+(VR_Stealth_Spot), hurt or killed by him, FindTarget's direct sight.
+
+**Fix 2: sound goes round corners, not through the map's sight lists** (`vr_stealth_noise_corners` 1,
+`vr_stealth_noise_rooms` 0.3; tunables). Before, any blocked line inside the PVS was heard at vr_stealth_noise_wall
+(0.6: a shotgun 990 units, a dog 1584), and Quake's PVS spans several rooms. Now (VR_Stealth_NoiseLine, `cornerWay`)
+the places in clear air about the noise (16 level rays, steps of 48-768 units to their walls, once per noise) are tried
+shortest way first (40 line tests at most) for one that sees the ear: the reach times vr_stealth_noise_wall must then
+cover the way round (noise to place to ear); no such way (two corners or more, a shut door): times
+vr_stealth_noise_rooms of the straight distance. Out of the PVS: vr_stealth_noise_solid as before. The ambushers' rule,
+gates, cries and blasts go through the same line rule.
+
+After: **10 of 42** react at the bridge, 6 of the 31 far or separated ones (the water room's 2 in line and 2 near round
+a corner, 2 farther round its corners, the 3 of the room south heard round its corner, 2 seeing a fighting ally); the
+hall walkway spot (1244 2042 -216) 6/0. The survey (vr_systems_test 31, now with a "behind a shut door" class: the line,
+or one a door's width beside it, first meets a door or other moving brush): in line near 64/64, round a corner near
+23/23, round a corner far 21/33 (64%; was 36/42, 86%), behind a shut door 16/60, through solid walls 19/297 (6%; was
+51/333, 15%), ambushers in line 11/12: `aihear_survey: 98 passed, 0 failed`. (Without the door class one grunt 498
+units off "round a corner" stayed Idle: its line clips the frame of e1m1's shut door at 1096 990.)
+
+- Test: vr_systems_test 33 (vr_aihear_test.cpp; Debug > Systems Tests "A Fight Here: Who Hears It"; scenario
+  `aihear_bridge`): `run.sh <tree> -Script "skill 2;map e1m1;wait10;setpos 544 2048 -100;wait2;vr_systems_test 33"
+  -QuitOn "aihear_fight: [0-9]+ passed"`: the room and near-corner ones must react; at most fightFarMax (35%) of the
+  far or separated ones may. Before 4/1, after 5/0.
+- Also run: aihear_allies (32) 16/0; stealth_tests.sh gun, blast, noises, alarm, gates, seethrough: 0 failed.
+- Cost: per noise 16 rays once; per monster blocked yet in the PVS at most 40 line tests (shots 5 a second at most).
+- Open: the 2 grunts that join by seeing an ally fighting (seesFight) at 1000+ units are allowed by vr_stealth_share_view
+  1000; lower that if he still finds the bridge fight too loud. The other knobs: vr_stealth_noise_rooms, the per-weapon
+  reach (vr_stealth_noise_guns 1.5).
 ## Toolgun: rope ghosts as made (branch agent/toolpreview, 2026-12-03)
 
 His ask (flat7 item 7): the toolgun preview for ropes, chains and poles should show their real length and thickness.
