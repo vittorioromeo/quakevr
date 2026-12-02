@@ -2439,7 +2439,8 @@ void adGripTest_f()
 
 // vr_adrigs_test [check] (adrigs, 2026-11-29; needs AD and scene adrigs_twohand: every armed kind with each two-handed
 // gun; Misc/quakevr/adrigs_test.sh). The first call: (1) AD's death guard and crossbow knight holding the same gun hold
-// it the same way (each hand's turn in the weapon's frame within adRigsTurnTol: one frame per hand,
+// it the same way (each hand's turn in the weapon's frame within adRigsTurnTol, the off hand's less its kind's own
+// Second Grip global turn: one frame per hand,
 // ArmedRig::handFrom); their elbows printed (open: adrigs2); (2) every off hand asked for a gun's second grip holds it
 // (seenHeld2, its grip at the grip's point); the knight's are printed, not counted (open: his wrist past the limit);
 // (3) both AD knight kinds' Second Grip globals moved adRigsShift forward. `check`, a few drawn frames later: each AD
@@ -2544,8 +2545,14 @@ void adRigsTest_f()
                     {
                         continue;
                     }
-                    const float turn = adRigsTurnGap(glm::inverse(as.weapon.rot) * as.handRot[h],
-                                                     glm::inverse(bs.weapon.rot) * bs.handRot[h]);
+                    // (the off hand's turn on its second grip less each kind's own Second Grip global: his crossbow
+                    // knight's ships its own turn, -40.2 roll, xbowneutral 2026-12-03 "Yes, keep it")
+                    const glm::quat offA = h ? aggrip::toRigid(aggrip::global(agpose::adKnight, aggrip::Second)).rot
+                                             : glm::quat{1.f, 0.f, 0.f, 0.f};
+                    const glm::quat offB = h ? aggrip::toRigid(aggrip::global(agpose::adCrossbow, aggrip::Second)).rot
+                                             : glm::quat{1.f, 0.f, 0.f, 0.f};
+                    const float turn = adRigsTurnGap(glm::inverse(as.weapon.rot) * as.handRot[h] * glm::inverse(offA),
+                                                     glm::inverse(bs.weapon.rot) * bs.handRot[h] * glm::inverse(offB));
                     t.check(turn <= adRigsTurnTol,
                             "adrigs",
                             va("%s: the %s hand's turn on the gun, death guard vs crossbow knight %.1f deg",
