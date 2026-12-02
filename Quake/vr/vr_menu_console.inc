@@ -7,10 +7,12 @@
 
 struct ConsolePage
 {
-    int           scroll{0};      // rows up from the newest
-    int           visibleRows{1}; // as last drawn
-    int           rows{0};        // the console's rows as last drawn (wrapped to the page)
-    textedit::Box box;            // the line's box as last drawn (the mouse's and the laser's clicks: vr_textedit.hpp)
+    int           scroll{0};       // rows up from the newest
+    int           visibleRows{1};  // as last drawn
+    int           rows{0};         // the console's rows as last drawn (wrapped to the page)
+    textedit::Box box;             // the line's box as last drawn (the mouse's and the laser's clicks: vr_textedit.hpp)
+    int           drawnFrame{-10}; // host_framecount it was last drawn (menu_vr consolepagetest)
+    float         drawnLeft{0.f}, drawnRight{0.f}; // its edges then (menu x)
 };
 ConsolePage consolePage;
 
@@ -25,8 +27,14 @@ struct ConsoleLayout
 constexpr float consoleTextSize  = 6.f; // the console's letters (menu pixels)
 constexpr float consoleRowHeight = 7.f;
 
+// In the VR menu style's content column, its full width, as Search and the Map Library (his note
+// vrfiringrange_2026-12-02_17-05-19: it sat at the panel's left, over the shortcut bar); else right of the corner's buttons.
 void consoleEdges(float& left, float& right)
 {
+    if (columnEdges(left, right))
+    {
+        return;
+    }
     drawtransform_t t;
     Draw_GetCanvasTransform(CANVAS_MENU, &t);
     float cLeft, ct, cr, cb;
@@ -120,7 +128,10 @@ void drawConsolePage()
 {
     const ConsoleLayout      c = consoleLayout();
     const menupaint::Painter p;
-    namespace colors = menupaint::colors;
+    namespace colors       = menupaint::colors;
+    consolePage.drawnFrame = host_framecount;
+    consolePage.drawnLeft  = c.left;
+    consolePage.drawnRight = c.right;
     // The console's text, on a dark panel: the newest at the bottom.
     const float textHalf = (c.textBottom - c.textTop) * 0.5f;
     p.rounded(c.left, c.right, c.textTop + textHalf, textHalf * c.k, 3.f, colors::boxFill);
@@ -266,4 +277,56 @@ void openConsolePage()
     }
     consolePage.scroll = 0;
     openFromAnywhere(target); // (Back: where it was opened from)
+}
+
+// menu_vr consolepagetest [check] (vrmenu3; his note vrfiringrange_2026-12-02_17-05-19): the Console page opened from
+// the main menu, then (each frame until it is drawn, 100 at most) its text and line checked inside the VR menu style's
+// content column, its full width, clear of the shortcut bar. Ends "console_page_test: N passed, M failed".
+struct ConsolePageTest
+{
+    testkit::Tally tally;
+    int            waits{0};
+    int            opened{0}; // host_framecount it was opened
+};
+ConsolePageTest consolePageTest; // seat-shared: a console test's state (seat 1's full menu)
+
+void consolePageTestRun(bool check)
+{
+    ConsolePageTest& t    = consolePageTest;
+    const char*      name = "console_page_test";
+    if (!check)
+    {
+        t        = ConsolePageTest{};
+        t.opened = host_framecount;
+        M_Menu_Main_f();
+        openConsolePage();
+        Cbuf_InsertText("wait\nmenu_vr consolepagetest check\n");
+        return;
+    }
+    const bool drawn = consolePage.drawnFrame > t.opened && m_state == m_vr && ui().page == pageIndex(pageConsole);
+    if (!drawn && ++t.waits < 100)
+    {
+        Cbuf_InsertText("wait\nmenu_vr consolepagetest check\n");
+        return;
+    }
+    t.tally.check(drawn, name, "the Console page drawn");
+    float       x0, x1, y0, y1;
+    const bool  column = menuui::contentColumn(x0, x1, y0, y1);
+    const float left = consolePage.drawnLeft, right = consolePage.drawnRight;
+    Con_Printf("%s: page %.1f .. %.1f, content column %.1f .. %.1f, shortcut bar to %.1f (%s)\n",
+               name,
+               left,
+               right,
+               x0,
+               x1,
+               menuui::toolbarRight(),
+               menuui::inHeadset() ? "headset" : "flat");
+    if (column)
+    {
+        t.tally.check(left >= x0 - 0.5f && right <= x1 + 0.5f, name, "inside the content column");
+        t.tally.check(right - left >= (x1 - x0) - 10.f, name, "its full width");
+        t.tally.check(za::fabs((left + right) * 0.5f - (x0 + x1) * 0.5f) < 1.f, name, "centred on the column");
+    }
+    t.tally.check(menuui::toolbarRow() || left > menuui::toolbarRight(), name, "clear of the shortcut bar");
+    t.tally.verdict(name);
 }

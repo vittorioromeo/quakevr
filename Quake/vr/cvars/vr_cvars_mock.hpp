@@ -13,6 +13,8 @@ extern cvar_t vr_mock_swing_both;
 extern cvar_t vr_mock_armpump;
 extern cvar_t vr_mock_armpump_amp;
 extern cvar_t vr_mock_armpump_sync;
+extern cvar_t vr_mock_armpump_tilt;
+extern cvar_t vr_mock_armpump_one;
 extern cvar_t vr_mock_grip_velocity;
 extern cvar_t vr_mock_angvel_local;
 extern cvar_t vr_mock_turn_velocity;

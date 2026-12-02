@@ -45,6 +45,16 @@ void drawOnWindow(float x, float y, float scale, float alpha);
 // Controls at the flat keys (keyboard and mouse).
 void setupBindings();
 
+// vrmenu3 (his note vrtesthall_2026-12-02_17-33-11: "a bindings reminder panel in the VR menu with the controller
+// bindings ... similar to the flat screen one, only for the VR controllers", with its Setup Bindings): the headset's
+// menus' panel (vr_menu_bindpanel_headset). Its rows: the detected VR controllers' bound buttons (each its action and
+// glyph, as the Controller Bindings screen binds them; a model forced by vr_bindpanel_device), how many.
+[[nodiscard]] bool inHeadsetMenus();
+int                headsetRows(gadget::BindPanelRow* out, int max);
+// Its Setup Bindings: the VR controllers' binding screen (bindsetup::open, as VR Settings > Controls > Controller
+// Bindings), else Options > Controls.
+void setupHeadsetBindings();
+
 // vr_bindpanel_report, vr_bindpanel_setup (the tests').
 void init();
 

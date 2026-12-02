@@ -1011,6 +1011,7 @@ struct IndexTip
 {
     glm::vec3 local{0.f};
     int       frame{-1};
+    glm::vec3 straight{0.f}; // vrmenu3: the tip with the finger fully extended (its curls 0), the same way
 };
 inline IndexTip (&indexTips())[2];
 [[nodiscard]] glm::vec3 palmAt(int hand, const glm::vec3& pos, const glm::vec3& handRot, bool mirrored);

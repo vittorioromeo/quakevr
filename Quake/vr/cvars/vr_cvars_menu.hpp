@@ -13,6 +13,7 @@ extern cvar_t vr_menu_mic_device;
 extern cvar_t vr_menu_button;
 extern cvar_t vr_menu_scale;
 extern cvar_t vr_menu_distance;
+extern cvar_t vr_menu_bindpanel_headset;
 extern cvar_t vr_menu_status;
 extern cvar_t vr_menu_version;
 extern cvar_t vr_menu_link_dryrun;

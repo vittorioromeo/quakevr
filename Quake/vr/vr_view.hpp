@@ -694,6 +694,9 @@ struct DrawnWeapon
 // tracked place (hands::State::pos) along its tracked turn's forward, right and up (units): the gadget's side button
 // (vr_gearlights.cpp). False without the jointed hand drawn in the last two frames.
 [[nodiscard]] bool drawnIndexTip(int hand, glm::vec3& local);
+// vrmenu3: as drawnIndexTip, with the index finger fully extended whatever its curl (the menus' laser's origin: his
+// note vrragtriggers_2026-12-02_17-16-34, "do not move the laser origin if the finger curls").
+[[nodiscard]] bool drawnIndexTipStraight(int hand, glm::vec3& local);
 // (ropes12) The jointed hand `hand` as drawn: finger `finger`'s (handrig::Finger) joints, the knuckle first, and its
 // tip's end (world), and the middle of its palm's side (`palm`). False when it isn't drawn.
 [[nodiscard]] bool drawnFingerPoints(int hand, int finger, glm::vec3 out[4], glm::vec3& palm);
