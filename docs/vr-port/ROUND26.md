@@ -16128,3 +16128,25 @@ vr_flat_mantle_hand_back (default 1, 0..8 units) shifts the mantle palm/elbow to
 ## MP harness games skip autoexec.cfg (branch agent/netsafefix, 2026-12-02)
 mp_netsafe (the MP suite's mandatory first case) failed on next for walljump3: fence/httpfence "exited (code 0)" before their refusals. No engine regression (clean origin/next passes 14/0): the kit base's id1/autoexec.cfg is the last run.sh script, rewritten by every run; a run.sh test in the same tree (tunables_test, ending in quit) wrote it after mp_test emptied it, and the next harness game ran it and quit. Every harness game now starts with -noautoexec (mp_harness.py Instance.autoexec, default False; mp_dedicated's server sets it True, as it checks server.cfg runs after autoexec.cfg). Repro: scratch-style race (rewrite autoexec.cfg with quit mid-run): old harness mp_netsafe 6/1, fixed 14/0.
 (uwseat, uwmenu follow-up; branch agent/uwseat, 2026-12-02) Splitscreen's underwater warp is per seat: each tile is warped by its own view only (one seat in water, the other dry: only the first tile wobbles and blurs; before, the last seat's state warped the whole window or nothing). SCR_DrawSeatPass records each seat's warp after its view (VR_WaterSeatDrawn: wobble, blur, projection, axes, its tile); GL_PostProcess draws the post once per tile, scissored, with that seat's uniforms and the new WaterTile (location 15, vr_glsl.h: the wobble's directions, aspect and clamp in the tile; the taps kept in it). The window is still drawn once in all (a gap no tile covers, scr_splitlayout 4 with 3 seats, gets one unwarped draw first). The post-process is on or off for the whole frame in splitscreen (every view's target the same), from the seats' last frame: a seat going under warps a frame late. Single view and VR: the same math (WaterTile 0: the whole view). New profiler GPU scope "post-process". Test aid: vr_water_seat_test <wet seats mask> (Debug > Tests: Underwater Warp per Seat Test, Hold Seat 1 Under Water, Release), `hold` keeps the seats so (-1 ends it). Tests: Misc/quakevr/water_ui_test.sh 16/0 (flat 2/0, split 2/0, seat 1 wet 3/0: tile 1.60% of pixels changed by the warp, the dry tile 11 px; seat 2 wet 3/0; both wet 3/0; both dry 3/0). Cost (2 seats, e1m1, 960x540 mock, busy machine, Release): post-process GPU 0.114-0.117 ms before (one whole-window draw) vs 0.089-0.113 after (two tile draws); frame times swung 5.5-17.8 ms from the machine's load, so no frame-ms claim.
+
+## Red movement checks: slant pole jump, VR slide body, prone and crawl tests (branch agent/redmove, 2026-12-02)
+Confirmed red on a clean origin/next build (fb9442162), then per check:
+- `vr_rope_flat_test slantjump` 5/2 -> 6/1. Real: in flat play the body hangs with its middle on the slanted pole's line
+  (1 unit off), so vr_climb.cpp poleJumpPush found no way out from the axis and fell back to the view's way, along the
+  pole: pushed +x up under its lean (-200 off its upper side). Now a slanted pole (|axis.z| > 0.3, leaning) with the body on
+  its line pushes down its slope (200 away); upright and level poles keep the view's way. Run it without a wait after the
+  test command (`map vrropes;wait60;vr_climb_stamina 0;vr_rope_flat_test slantjump`, -QuitOn its verdict): its own +forward
+  is queued after the script's waits. Left red: "the hands round the pole ... deepest 0.58 in (fingertips)", hand code
+  (ropefix5's area, not touched).
+- vrslide_test.sh 0/2 -> 2/2. Stale script: the stick walks (cl_alwaysrun 0, the default since 2026-10-10: 200, never the
+  slide's 300); the script now sets cl_alwaysrun 1. Then a real VR change: vr_hands.cpp's slide floor matched the flat
+  slide's old 46-based floor; deskcam (91fc18b65, vr_flat_eye_from_body) lifts the flat body's eyes and floor by
+  flatplay::bodyEyeLift (2.8 at the defaults), so the VR slide's feet sank 2.8 under the flat slide's. It adds the lift now:
+  floor 0.0 both, ankles 2.4 both.
+- prone_test.py 26/6 -> 32/0. Stale: since 1e130db51c the flat jump key lying down stands up (vr_flat_prone_jump_stands,
+  tested by vr_flatmove's prone test), so the flat run stood, then walked into the tunnel's lip (speed 0, x 552). The flat
+  script sets vr_flat_prone_jump_stands 0 for the server's no-jump check.
+- vr_flattpbody_test 30/3 -> 33/0. Stale: at Crawl Knee Width 0.5 the feet barely move from the hips; "the legs in turn"
+  uses the knees' r (-0.96), "the left hand reaches as the right leg draws up" its r with the right knee out (0.98, over
+  0.3), and the Knee Width share allows the solver's outward bias (68% at 0.5, 87% at 0.8: in from share-0.1 to
+  share+0.4*(1-share)+0.05).
