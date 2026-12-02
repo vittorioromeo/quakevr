@@ -54,7 +54,9 @@ struct qgv_vr_wornpack
 	float hit_kind; // 4848
 	int _4849[662];
 	game::Fn backpack_think; // 5511
-	int _5512[966];
+	int _5512[2];
+	game::Fn SUB_Null; // 5514
+	int _5515[963];
 	float VR_MELEE_RELOAD_FROM_; // 6478
 	int _6479[7];
 	float VR_COUNTER_PULSE_EVERY_; // 6486

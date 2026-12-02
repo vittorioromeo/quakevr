@@ -52,8 +52,12 @@ namespace qvr::flatkick
 namespace
 {
 
-constexpr float stompGunLook   = 75.f;  // degrees down he looks for the stomps (the stomp test's)
-constexpr float kneeClear      = 4.f;   // units: the knee's least way off a held gun's line or a hand
+constexpr float stompGunLook = 75.f; // degrees down he looks for the stomps (the stomp test's)
+// units: the knee's least way off a held gun's line or a hand. stompknee: 1.5, not stomphold's 4: his promoted stomp
+// rows (Forward -4, Right 4 / 2, Up (Stamp) 4) bring the knee 1.9-3.6 u off (the right-hand super shotgun's stance the
+// nearest, 1.91), and his answer (2026-12-03) was "please keep my values"; still a check, so a change pushing the knee
+// into a gun fails.
+constexpr float kneeClear      = 1.5f;
 constexpr float stillStep      = 0.05f; // units a frame each hand moves at most to count as still
 constexpr int   stillFrames    = 6;     // ... for this many frames in a row
 constexpr int   stompGunGiveUp = 900;   // frames a wait may take before a FAIL "timed out"
