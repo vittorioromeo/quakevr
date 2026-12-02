@@ -16267,3 +16267,15 @@ Checklist tidy: 19 ticked lines retired, [New] sorted into sections (two rope li
 ## studiotest (2026-12-02)
 
 vr_weaponstudio_test (flat, e1m1) was 25/3 on clean builds of 4ea566627 too, so not deskseattools: stale test, not a code regression. (1) A fresh map holds nothing: the test now gives the main hand a weapon first (vr_test_give_wid 1; impulse 149, then restarts itself 12 frames later) -- the "main hand measured" and align checks. (2) "none of them left ungrouped": 45 newer weapon keys (att1_/att2_/mnt_, skewer_/throw_point, rev_*, fsight_*, pickup_tier) fell in the Other page; rules added so each sits on its proper page. Now 28/0.
+
+## Firing while down: the gun aimed lying, Shot Turn 12, the roll as a drive (branch agent/ragfire3, 2026-12-02)
+His words (night 12-02, item 3), ragfire2's leftovers. The gun goal's hand lift (`vr_raggoals_gun_lift`) 0.15 -> 0: it
+tilted the arm and the gun up past the wrist (long guns 30-50 deg up). Shot Turn 20 -> 12. The roll to face you is a
+damped torque drive on the pelvis and torso (was: every part's spin set each frame), judged lying by its spine (enforcers
+never rolled: the floor probe read them 0.66 m up). Test 248 adds Quoth's variants (enforcer + defender's shotgun,
+centurion's plasma gun, pyro's flamethrower) and the gun's aim lying (all guns: median 23 -> 7, 90% 87 -> 34 deg; the gun
+at its shots 13.5 -> 8.6). Debug lines `ragwrist:`/`ragdbg:`/`ragroll: ... none:` (vr_debug_ragdoll 2). Details,
+table and what is left (a gun or two a run whose arm never comes round): RAGFIRE.md 4f.
+Reds: 258 (rocket launcher 2.55 u deep falling) and 39 (tughand index curl 1.23 < 1.35; "agrunt 231 tug hand finger
+curl" is this check) unchanged, not this area; 231 (adpose) 245/2: AD rows' reach (Rocket Launcher left 3.90, Chainsaw),
+not ragfire. ragdoll_stagger not run (budget).

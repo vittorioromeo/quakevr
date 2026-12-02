@@ -393,7 +393,7 @@ void VR_AGRA_Frame ()
 		          kErr);
 		Check (what,
 		       ra.gFired >= need && (launcher || (ra.gFirstN > 0 && fmed <= kFirst && per5 >= kNeed)) &&
-		           (ra.gErrN == 0 ? need == 0 : emed <= kErr));
+		           (lobs || (ra.gErrN == 0 ? need == 0 : emed <= kErr))); // (a lob's arc is not the line to you)
 		ra.gPlaces = ra.gFired = ra.gFirstN = ra.gErrN = ra.gAngN = 0;
 		ra.gShots5 = 0.0f;
 	}

@@ -258,3 +258,44 @@ Left: long two-handed guns (the burst rifle, the launchers) often point 30-50 de
 the wrist's 30 deg); a lying grenade launcher mostly holds (its arc lands near it); behind its head the arm still swings
 round slowly. Test: `vr_agrunt_test 248` (`vr_agrunt_test_from N` starts at case N). Test 237 now runs with
 `vr_agrunt_ragfire_guns 0` (the light guns' rule: its rocket launcher never fires); 246 checks the new first shot.
+
+## 4f. ragfire3 night: the gun lying aimed, Shot Turn down, the roll as a drive (branch agent/ragfire3, 2026-12-02)
+
+His words (night 12-02, item 3): "polish and improve the entire ragdoll goal system to make it more stable and powerful".
+ragfire2 left: long guns pointing up, Shot Turn 20, Quoth's variants untested, the roll pushing the bodies.
+
+- Why the guns pointed up: `vr_raggoals_gun_lift` (0.15 m: the gun goal's hand above its shoulder's line to you) tilts
+  the whole arm, and with it the gun, up by about 18 degrees; the wrist (30 degrees, much of it already taken by the
+  gun's angle in its hand) could not take it back; the QuakeC's aim correction (`vr_ag_rf_corr`) then chased the bias.
+  Default 0.15 -> 0 (the hand on the line to you). The debug lines `vr_debug_ragdoll 2`: `ragwrist:` (the gun goal's
+  line, the wrist's kept turn, the pitches, the hand off its goal) and `ragdbg:` (the gun's line in the hand against the
+  drawn gun) show it.
+- Shot Turn (`vr_agrunt_ragfire_steer`) 20 -> 12: the drawn gun at the shots is nearer (median 13.5 -> 8.6 deg).
+- The roll to face you (`aimRoll`) is a torque drive now: on the pelvis and torso, shared by weight, the speed wanted
+  (`vr_raggoals_roll_gain` x the way left, at most `vr_raggoals_roll`) against the spin it has over 0.12 s (damped), plus
+  its weight's turn about the edge it rolls over, at most its weight on 0.25 m. It set every part's spin and motion each
+  frame before (against the joints' drives and the floor). It starts from 4 degrees off (was 12). Lying is judged by its
+  spine (level), not by the floor probe under its pelvis: an enforcer at your left read "0.66 m up" there and never rolled.
+  `ragroll: ... none: <why>` lines say why it does not roll.
+- Test 248: Quoth's variants (the defender, the eliminator, the pyro: an enforcer with the defender's shotgun, the
+  centurion's plasma gun, the pyro's flamethrower; the army rocket is the grunt with AD's rocket launcher, already there),
+  25 guns x 5 places; each gun's drawn line off you lying (its frames' median) reported, and over every gun checked
+  (median at most 12, 90% at most 75); `scratch1 N` runs N cases from `vr_agrunt_test_from`; two print lines a case (the
+  console wrapped one).
+
+Measured (test 248, sv_random_seed 1, 125 cases; one run each, the falls are chaotic: a gun's place or two moves by
+tens of degrees between runs that differ in anything):
+
+| | ragfire2 (next) | lift 0 | + roll drive | + Shot Turn 12 (shipped) |
+| --- | --- | --- | --- | --- |
+| Gun lying off you, median / 90% (deg) | 23 / 87 | 10 / 53 | 5 / 40 | 7 / 34 |
+| The gun at its shots, median / 90% | 13.5 / 28.4 | 10.2 / 29.0 | 4.9 / 22.2 | 8.6 / 26.6 |
+| Shots off you, median / 90% | 4.1 / 9.4 | 4.4 / 8.9 | 4.0 / 6.1 | 4.6 / 14.4 |
+| Cases never firing | 42 | 25 | ? | 29 |
+| First shot median / 90% (s) | 0.97 / 2.69 | 0.93 / 1.59 | | 0.90 / 2.25 |
+
+Left: in each run two to four guns land at one or more places where the arm never comes round (the gun 70-140 deg off
+you, held off-cone the whole case): this run the laser cannon (at its gun side and off side) and Quoth's defender (feet,
+left); other runs the AD crossbow, the rocket launcher, the AD defender. Their arm sits ~0.25 m off its goal (the shoulder
+cone or the body in the way): the next step (a reach round the body, or the torso turning first). So per-gun aim is
+reported, not checked. Tried, not kept: the gun goal's gravity carry 0.7 and its motor 1 (no clear gain over the noise).
