@@ -17,9 +17,12 @@
 #include "vr_agpose.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "vr_weapons.hpp"
+#include "vr_testkit.hpp"
 
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Asin.hpp"
@@ -71,6 +74,10 @@ constexpr GlobalRow globalDefaults[] = {
     {4, aggrip::Main, -0.30f, 2.45f, -2.25f, 77.0f, -7.8f, -114.2f},
     {4, aggrip::Off, 0.50f, -0.15f, 2.75f, 0.0f, -32.8f, 0.0f},
     {4, aggrip::Second, -2.40f, -2.40f, -1.20f, 0.0f, 0.0f, 0.0f},
+    // (AD's crossbow knight: his own since unsharead (2026-12-03), the death guard's as they were, shared until then)
+    {5, aggrip::Main, -0.30f, 2.45f, -2.25f, 77.0f, -7.8f, -114.2f},
+    {5, aggrip::Off, 0.50f, -0.15f, 2.75f, 0.0f, -32.8f, 0.0f},
+    {5, aggrip::Second, -2.40f, -2.40f, -1.20f, 0.0f, 0.0f, 0.0f},
 };
 
 // A kind with no Main or Off row of its own above ships the hand's row of the kind it ships its poses from
@@ -163,6 +170,57 @@ cvar_t* const sliderCvars[6] =
     return c && c->string ? c->string : "-1";
 }
 
+// AD's two knights (the death guard, agpose::adKnight; the crossbow knight, agpose::adCrossbow): their own grips, no
+// fit from the knight's (defaultOf).
+[[nodiscard]] bool isAdKind(int kind)
+{
+    return kind == agpose::adKnight || kind == agpose::adCrossbow;
+}
+
+// unsharead (2026-12-03): the crossbow knight took the death guard's grips until then (one set for both). A
+// vr_agrunt_grips text written since starts with this mark whenever it has an entry of either; one without it (written
+// before) has each death guard entry copied to the crossbow knight once (where he has none), so both hold as they did,
+// and is written back marked: one way, nothing lost. (An older build skips the mark as an unreadable entry.)
+constexpr const char adSplitMark[] = "adsplit;";
+
+void write();
+
+void migrateAdSplit()
+{
+    if (ZA_STRNCMP(aggripState.parsed, adSplitMark, sizeof(adSplitMark) - 1) == 0)
+    {
+        return;
+    }
+    const int n      = aggripState.numOver;
+    int       copied = 0;
+    for (int i = 0; i < n && aggripState.numOver < maxOverrides; i++)
+    {
+        const Override o = aggripState.over[i];
+        if (o.kind != agpose::adKnight)
+        {
+            continue;
+        }
+        bool has = false;
+        for (int j = 0; j < n; j++)
+        {
+            const Override& c = aggripState.over[j];
+            has               = has || (c.kind == agpose::adCrossbow && c.slot == o.slot && c.hand == o.hand);
+        }
+        if (!has)
+        {
+            Override c                              = o;
+            c.kind                                  = agpose::adCrossbow;
+            aggripState.over[aggripState.numOver++] = c;
+            copied++;
+        }
+    }
+    if (copied > 0)
+    {
+        Con_DPrintf("aggrip: %d death guard grips copied to the crossbow knight (unsharead)\n", copied);
+        write();
+    }
+}
+
 void aggripParse()
 {
     if (aggripState.everParsed && ZA_STRCMP(aggripState.parsed, vr_agrunt_grips.string) == 0)
@@ -207,12 +265,21 @@ void aggripParse()
         }
         p = semi + 1;
     }
+    migrateAdSplit();
 }
 
 void write()
 {
     char text[textSize];
     text[0] = 0;
+    for (int i = 0; i < aggripState.numOver; i++)
+    {
+        if (isAdKind(aggripState.over[i].kind))
+        {
+            q_strlcpy(text, adSplitMark, sizeof(text)); // (see adSplitMark)
+            break;
+        }
+    }
     for (int i = 0; i < aggripState.numOver; i++)
     {
         const Override& o = aggripState.over[i];
@@ -251,7 +318,7 @@ void write()
         // (AD's knights (adposekind): none, their own zero default: they hold their weapons as their rest frame does,
         // as they did on the knight's kind with his shipped grips taken off (adrigfix's gripRigidOf); the knight's
         // would turn their weapons up to 49 degrees, made for his own rest sword)
-        const int from = kind == agpose::adKnight ? kind : agpose::shippedKind(kind);
+        const int from = isAdKind(kind) ? kind : agpose::shippedKind(kind);
         if (from == kind || hand == aggrip::Second || !defaultOf(from, slot, hand, out))
         {
             return false;
@@ -410,7 +477,7 @@ void fit_f()
 {
     for (int kind = 0; kind < aggrip::numKinds; kind++)
     {
-        const int from = kind == agpose::adKnight ? kind : agpose::shippedKind(kind); // (AD's: no fit, defaultOf)
+        const int from = isAdKind(kind) ? kind : agpose::shippedKind(kind); // (AD's: no fit, defaultOf)
         for (int hand = aggrip::Main; hand <= aggrip::Off && from != kind; hand++)
         {
             glm::quat aK, gK, aF, gF;
@@ -457,11 +524,6 @@ void reset_f()
 namespace qvr::aggrip
 {
 
-int gripKind(int kind)
-{
-    return kind == agpose::adCrossbow ? agpose::adKnight : kind;
-}
-
 Offset global(int kind, int hand)
 {
     return offset(kind, allWeapons, hand);
@@ -469,7 +531,6 @@ Offset global(int kind, int hand)
 
 Offset shipped(int kind, int slot, int hand)
 {
-    kind = gripKind(kind);
     Offset d;
     (void)defaultOf(kind, slot, hand, d);
     return d;
@@ -477,7 +538,6 @@ Offset shipped(int kind, int slot, int hand)
 
 Offset offset(int kind, int slot, int hand)
 {
-    kind = gripKind(kind);
     aggripParse();
     if (Key{kind, slot, hand} == aggripState.preview)
     {
@@ -498,7 +558,6 @@ Offset offset(int kind, int slot, int hand)
 
 void noteSubject(int kind, int slot, int slotL, float dist)
 {
-    kind = gripKind(kind);
     if (aggripState.subjectFrame != host_framecount)
     {
         aggripState.subjectFrame = host_framecount;
@@ -598,7 +657,6 @@ const char* subjectLine()
 
 void setPreview(int kind, int slot, int hand, const Offset& o)
 {
-    kind                      = gripKind(kind);
     aggripState.preview       = Key{kind, slot, hand};
     aggripState.previewOffset = o;
 }
@@ -610,7 +668,6 @@ void clearPreview()
 
 void set(int kind, int slot, int hand, const Offset& o)
 {
-    kind = gripKind(kind);
     aggripParse();
     const Key  key{kind, slot, hand};
     Offset     d;
@@ -697,7 +754,6 @@ int dropDefaultEqual()
 
 void resetEntries(int kind, int slot)
 {
-    kind = gripKind(kind);
     aggripParse();
     int kept = 0;
     for (int i = 0; i < aggripState.numOver; i++)
@@ -713,8 +769,6 @@ void resetEntries(int kind, int slot)
 
 int copyKind(int from, int to)
 {
-    from = gripKind(from);
-    to   = gripKind(to);
     aggripParse();
     if (from < 0 || from >= numKinds || to < 0 || to >= numKinds || from == to)
     {
@@ -786,8 +840,152 @@ Offset fromRigid(const rigpose::Rigid& r)
     return o;
 }
 
+namespace
+{
+
+[[nodiscard]] bool sameKey(const agpose::Key& a, const agpose::Key& b)
+{
+    for (int i = 0; i < agpose::NumParts; i++)
+    {
+        if (a.v[i] != b.v[i])
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+[[nodiscard]] bool sameOffset(const Offset& a, const Offset& b)
+{
+    return glm::length(a.pos - b.pos) < 0.001f && glm::length(a.angles - b.angles) < 0.01f;
+}
+
+constexpr int adKinds[2] = {agpose::adKnight, agpose::adCrossbow};
+static_assert(aggrip::numKinds == agpose::numKinds, "every pose kind its own grips (unsharead)");
+
+// The pose keys, IK stretch and grips of kind `a` tweaked (as the Rig Studio's Poses and Grips tabs set them): kind
+// `b`'s must stay as they were.
+void adUnshareTweak(testkit::Tally& t, int a, int b)
+{
+    const int ca = agpose::code(a, agpose::Gun, agpose::Aim, 0), cb = agpose::code(b, agpose::Gun, agpose::Aim, 0);
+    const agpose::Key ka = agpose::value(ca), kb = agpose::value(cb);
+    agpose::Key       k = ka;
+    k.v[agpose::RPos].x += 3.f;
+    agpose::set(ca, k);
+    t.check(za::abs(agpose::value(ca).v[agpose::RPos].x - ka.v[agpose::RPos].x - 3.f) < 0.02f,
+            "adunshare",
+            va("%s's Aim key (rifle) took the tweak", agpose::kindTitle(a)));
+    t.check(sameKey(agpose::value(cb), kb),
+            "adunshare",
+            va("%s's Aim key (rifle) unchanged by %s's tweak", agpose::kindTitle(b), agpose::kindTitle(a)));
+    const float sb = agpose::stretch(b, agpose::Gun);
+    agpose::setStretch(a, agpose::Gun, agpose::stretch(a, agpose::Gun) + 0.1f);
+    t.check(agpose::stretch(b, agpose::Gun) == sb,
+            "adunshare",
+            va("%s's IK stretch unchanged by %s's", agpose::kindTitle(b), agpose::kindTitle(a)));
+    const Offset gb = global(b, Main);
+    Offset       g  = global(a, Main);
+    g.pos.x += 3.f;
+    set(a, allWeapons, Main, g);
+    t.check(sameOffset(global(a, Main), g), "adunshare", va("%s's main grip took the tweak", agpose::kindTitle(a)));
+    t.check(sameOffset(global(b, Main), gb),
+            "adunshare",
+            va("%s's main grip unchanged by %s's", agpose::kindTitle(b), agpose::kindTitle(a)));
+}
+
+// vr_adunshare_test (unsharead, 2026-12-03; no map needed): AD's death guard and crossbow knight are two pose kinds
+// with nothing shared: distinct kinds and names, neither following the other's shipped keys; every shipped key, IK
+// stretch and grip of the crossbow knight equal to the death guard's (his copied rows: both start out equal); a
+// tweak of either's key, stretch or grip leaves the other's as it is (both ways); an old vr_agrunt_grips text (no
+// adsplit mark) has its death guard entries copied to the crossbow knight once. Puts the three cvars back; ends on
+// "adunshare: N passed, M failed".
+QVR_DEBUG_CMD void adUnshareTest_f()
+{
+    testkit::Tally t;
+    const int      dg = agpose::adKnight, xb = agpose::adCrossbow;
+    t.check(dg != xb && ZA_STRCMP(agpose::kindTitle(dg), agpose::kindTitle(xb)) != 0, "adunshare", "two kinds, two names");
+    t.check(!ZA_STRCMP(agpose::kindTitle(dg), "AD Death Guard") && !ZA_STRCMP(agpose::kindTitle(xb), "AD Crossbow Knight"),
+            "adunshare",
+            va("the names: %s, %s", agpose::kindTitle(dg), agpose::kindTitle(xb)));
+    t.check(agpose::shippedKind(xb) != dg && agpose::shippedKind(dg) != xb,
+            "adunshare",
+            va("neither follows the other's keys (%d follows %d, %d follows %d)",
+               dg,
+               agpose::shippedKind(dg),
+               xb,
+               agpose::shippedKind(xb)));
+    // (both start out equal: every code's shipped key)
+    int codes = 0, keyed = 0, differ = 0;
+    for (int klass = 0; klass < agpose::NumClasses; klass++)
+    {
+        for (int pose = 0; pose < 22 && agpose::isClass(klass); pose++)
+        {
+            for (int phase = 0; phase < agpose::maxStrikeKeys; phase++)
+            {
+                const agpose::Key a = agpose::shippedValue(agpose::code(dg, klass, pose, phase));
+                const agpose::Key b = agpose::shippedValue(agpose::code(xb, klass, pose, phase));
+                codes++;
+                keyed += sameKey(a, agpose::Key{}) ? 0 : 1;
+                if (!sameKey(a, b) && differ++ < 5)
+                {
+                    Con_Printf("adunshare: code %d: the crossbow knight's shipped key differs from the death guard's\n",
+                               agpose::code(xb, klass, pose, phase));
+                }
+            }
+        }
+    }
+    t.check(differ == 0 && keyed > 0, "adunshare", va("%d of %d codes' shipped keys differ (%d keyed)", differ, codes, keyed));
+    int sdiff = 0, gdiff = 0;
+    for (int klass = 0; klass < agpose::NumClasses; klass++)
+    {
+        sdiff += agpose::isClass(klass) && agpose::shippedStretch(dg, klass) != agpose::shippedStretch(xb, klass) ? 1 : 0;
+    }
+    for (int hand = 0; hand < NumHands; hand++)
+    {
+        gdiff += sameOffset(shipped(dg, allWeapons, hand), shipped(xb, allWeapons, hand)) ? 0 : 1;
+        for (int slot = 0; slot < weapons::numSlots; slot++)
+        {
+            gdiff += sameOffset(shipped(dg, slot, hand), shipped(xb, slot, hand)) ? 0 : 1;
+        }
+    }
+    t.check(sdiff == 0, "adunshare", va("%d classes' shipped IK stretch differ", sdiff));
+    t.check(gdiff == 0, "adunshare", va("%d shipped grips differ", gdiff));
+    Con_Printf("adunshare: %d codes, %d keyed, all equal: %s\n", codes, keyed, differ == 0 ? "yes" : "no");
+    // (a tweak of one leaves the other: both ways)
+    const za::String poses{vr_agrunt_poses.string}, grips{vr_agrunt_grips.string}, stretch{vr_agrunt_ik_stretch.string};
+    for (int i = 0; i < 2; i++)
+    {
+        adUnshareTweak(t, adKinds[i], adKinds[1 - i]);
+        Cvar_Set("vr_agrunt_poses", poses.cStr());
+        Cvar_Set("vr_agrunt_ik_stretch", stretch.cStr());
+        Cvar_Set("vr_agrunt_grips", grips.cStr());
+    }
+    // (an old text: its death guard grip copied to the crossbow knight once, the text marked; a marked one never again)
+    Cvar_Set("vr_agrunt_grips", "4 * 0 1 2 3 4 5 6;");
+    t.check(sameOffset(global(xb, Main), Offset{glm::vec3{1.f, 2.f, 3.f}, glm::vec3{4.f, 5.f, 6.f}}),
+            "adunshare",
+            "an old death guard grip copied to the crossbow knight");
+    t.check(ZA_STRSTR(vr_agrunt_grips.string, "adsplit;") == vr_agrunt_grips.string &&
+                ZA_STRSTR(vr_agrunt_grips.string, "5 * 0 1 2 3 4 5 6;"),
+            "adunshare",
+            va("the old text written back marked: \"%s\"", vr_agrunt_grips.string));
+    Cvar_Set("vr_agrunt_grips", "adsplit;4 * 0 1 2 3 4 5 6;");
+    t.check(sameOffset(global(xb, Main), shipped(xb, allWeapons, Main)),
+            "adunshare",
+            "a marked text's death guard grip stays his own");
+    Cvar_Set("vr_agrunt_grips", grips.cStr());
+    t.check(!ZA_STRCMP(vr_agrunt_poses.string, poses.cStr()) && !ZA_STRCMP(vr_agrunt_grips.string, grips.cStr()) &&
+                !ZA_STRCMP(vr_agrunt_ik_stretch.string, stretch.cStr()),
+            "adunshare",
+            "the cvars put back");
+    t.verdict("adunshare");
+}
+
+} // namespace
+
 void registerCommands()
 {
+    Cmd_AddCommand("vr_adunshare_test", adUnshareTest_f);
     Cmd_AddCommand("vr_agrunt_grip_dump", dump_f);
     Cmd_AddCommand("vr_agrunt_grip_reset", reset_f);
     Cmd_AddCommand("vr_agrunt_grip_fit", fit_f);

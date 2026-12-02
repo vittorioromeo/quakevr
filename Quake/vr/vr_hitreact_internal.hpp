@@ -78,7 +78,7 @@ struct ArmedRig
     float twistShare; // ... the hand's twist about the forearm the forearm takes
     float wristMore;  // ... degrees its wrist bends past vr_agarms_wrist_most
     int poseKind{-1}; // the kind whose pose keys and grips it takes (-1: its own row's; AD's death guard agpose::adKnight, 4,
-                      // the crossbow knight agpose::adCrossbow, 5: retarget2; their grips both 4's, aggrip::gripKind)
+                      // the crossbow knight agpose::adCrossbow, 5: retarget2; his grips his own since unsharead)
     // Each hand's grip frame (right, left) carried from another row's model (-1: its own rest gun's turn, Spec::gunRot):
     // two rows sharing one body vertex for vertex and one pose kind (AD's death guard and crossbow knight) hold with one
     // frame per hand, so their shared grips and keys turn the same weapon the same way in either's hand (adrigs). Each
@@ -170,14 +170,15 @@ inline constexpr ArmedRig armedRigs[] = {
      0.6f,
      0.5f,
      0.f},
-    // (AD's death guard and crossbow knight as armed knights, QC rows 4 and 5: AD's meshes made without their weapons in the
-    // knight's frames (vr_monstermods.cpp VR_AdArmedModelFile), on their authored rigs (quakevr/rigs/vrdguard.rig2.txt,
-    // vrdcrossbow.rig2.txt); their own pose kind (agpose::adKnight: one for both, seeded from the knight's). The death
-    // guard's sword 544..584, its pommel 566/571, its tip 554/565, its guard's ends 575/578; his fist 511, 519, 521 (the
-    // stillest in the sword's space over his living frames, 0.3 rms). The crossbow 772..1119, its stock 1008/1068, its
-    // bow's front 917/817, its top and bottom 924/1007; his fist 494, 495, 502 (0.4 rms). One body, vertex for vertex:
-    // the chest's front 51. The crossbow knight's arms retargeted to the death guard's (adrigs2): his shoulders (vrdguard.rig2.txt)
-    // moved by QC's fit shifts' difference (-1 1.6 -0.3), his arms' bones 6.52/11.08 (right), 6.41/11.21 (left))
+    // (AD's death guard and crossbow knight as armed knights, QC rows 4 and 5: AD's meshes made without their weapons
+    // in the knight's frames (vr_monstermods.cpp VR_AdArmedModelFile), on their authored rigs
+    // (quakevr/rigs/vrdguard.rig2.txt, vrdcrossbow.rig2.txt); their own pose kinds (agpose::adKnight, adCrossbow:
+    // nothing shared since unsharead). The death guard's sword 544..584, its pommel 566/571, its tip 554/565, its
+    // guard's ends 575/578; his fist 511, 519, 521 (the stillest in the sword's space over his living frames, 0.3 rms).
+    // The crossbow 772..1119, its stock 1008/1068, its bow's front 917/817, its top and bottom 924/1007; his fist 494,
+    // 495, 502 (0.4 rms). One body, vertex for vertex: the chest's front 51. The crossbow knight's arms retargeted to
+    // the death guard's (adrigs2): his shoulders (vrdguard.rig2.txt) moved by QC's fit shifts' difference (-1 1.6
+    // -0.3), his arms' bones 6.52/11.08 (right), 6.41/11.21 (left))
     {modelmeta::Id::VrDguard,
      585,
      {511, 519, 521},

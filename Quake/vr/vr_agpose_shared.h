@@ -16,7 +16,7 @@
 
 // The pose kinds (agpose::numKinds; the game's VR_AM_PoseKind, the engine's agPoseKind): rows 0..3 (the grunt, the
 // enforcer, the knight, the death knight) their own; AD's death guard (row 4) and crossbow knight (row 5) theirs with AD's
-// data mounted (retarget2: the crossbow knight's own keys and IK stretch, his grips the AD Knight's), the knight's without.
+// data mounted (unsharead: nothing shared between the two, each its own keys, grips and IK stretch), the knight's without.
 #define VR_AGK_KIND_KNIGHT     2
 #define VR_AGK_KIND_ADKNIGHT   4 // AD's death guard
 #define VR_AGK_KIND_ADCROSSBOW 5 // AD's crossbow knight

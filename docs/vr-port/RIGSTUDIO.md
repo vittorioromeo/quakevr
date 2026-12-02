@@ -562,9 +562,10 @@ names, parents, joint types: `rig2::sameBones`; their pivots, limits and weights
 own `poses_from` is not followed. The keys are written in each bone's own frame (a ball's Swing X / Swing Y / Twist, a
 hinge's bend), so the same numbers turn the same joints on either rig, each about its own pivots and axes.
 
-- **Today**: AD's crossbow knight (`vrdcrossbow.rig2.txt`) says `poses_from progs/vrdguard.mdl`: the death guard is the
-  master (both had no poses yet; the crossbow knight's rig was made from the death guard's). Edit either: the files
-  are `vrdguard`'s.
+- **Today**: no rig uses it. AD's crossbow knight said `poses_from progs/vrdguard.mdl` until unsharead (2026-12-03, his
+  words: "completely make the two humanoid rigs/poses separate"): his files are his own now (`vrdcrossbow.rig2anim.txt`,
+  `anims/vrdcrossbow/`, copied from the death guard's as they were), as are his pose keys, grips and IK stretch (the
+  Pose Studio Data's kinds AD Death Guard and AD Crossbow Knight). `vr_rigdata_share_test` checks the two stay apart.
 - **In the studio** the menu bar says `poses shared with <the others> (files: <base>)` beside the subject (on the death
   guard: "vrdcrossbow"; on the crossbow knight: "vrdguard"). Save on either writes the shared files (their `model`
   line the master's). An edit is published to the other models on those files at once (`rigdata::publish`: written on
