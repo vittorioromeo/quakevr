@@ -2048,32 +2048,32 @@ constexpr StretchRow shippedStretch[] = {
     {3, 19, 1.50f}, // death knight, a sprayer
     {3, 20, 1.34f}, // death knight, the laser cannon
     {3, 21, 1.50f}, // death knight, the Widowmaker
+    {4, 0, 1.20f}, // AD Death Guard, fists
     {4, 1, 1.25f}, // AD Death Guard, a rifle
+    {4, 2, 1.25f}, // AD Death Guard, a one-handed melee weapon
+    {4, 3, 1.20f}, // AD Death Guard, a two-handed melee weapon
+    {4, 4, 1.14f}, // AD Death Guard, a chainsaw
+    {4, 5, 1.05f}, // AD Death Guard, two melee weapons
+    {4, 6, 1.26f}, // AD Death Guard, two guns
     {4, 17, 1.50f}, // AD Death Guard, a pistol
+    {4, 18, 1.25f}, // AD Death Guard, a shoulder launcher
+    {4, 19, 1.25f}, // AD Death Guard, a sprayer
+    {4, 20, 1.30f}, // AD Death Guard, the laser cannon
     {4, 21, 1.25f}, // AD Death Guard, the Widowmaker
-    {4, 0, 1.20f}, // AD Death Guard, fists (unsharead2: the knight's as it shipped)
-    {4, 2, 1.25f}, // AD Death Guard, a one-handed melee weapon (unsharead2: the knight's as it shipped)
-    {4, 3, 1.20f}, // AD Death Guard, a two-handed melee weapon (unsharead2: the knight's as it shipped)
-    {4, 4, 1.14f}, // AD Death Guard, a chainsaw (unsharead2: the knight's as it shipped)
-    {4, 5, 1.05f}, // AD Death Guard, two melee weapons (unsharead2: the knight's as it shipped)
-    {4, 6, 1.26f}, // AD Death Guard, two guns (unsharead2: the knight's as it shipped)
-    {4, 18, 1.25f}, // AD Death Guard, a shoulder launcher (unsharead2: the knight's as it shipped)
-    {4, 19, 1.25f}, // AD Death Guard, a sprayer (unsharead2: the knight's as it shipped)
-    {4, 20, 1.30f}, // AD Death Guard, the laser cannon (unsharead2: the knight's as it shipped)
-    {4, 22, 1.30f}, // AD Death Guard, a pole weapon (unsharead2: the knight's as it shipped)
+    {4, 22, 1.30f}, // AD Death Guard, a pole weapon
+    {5, 0, 1.20f}, // AD Crossbow Knight, fists
     {5, 1, 1.25f}, // AD Crossbow Knight, a rifle
+    {5, 2, 1.25f}, // AD Crossbow Knight, a one-handed melee weapon
+    {5, 3, 1.20f}, // AD Crossbow Knight, a two-handed melee weapon
+    {5, 4, 1.14f}, // AD Crossbow Knight, a chainsaw
+    {5, 5, 1.05f}, // AD Crossbow Knight, two melee weapons
+    {5, 6, 1.26f}, // AD Crossbow Knight, two guns
     {5, 17, 1.50f}, // AD Crossbow Knight, a pistol
+    {5, 18, 1.25f}, // AD Crossbow Knight, a shoulder launcher
+    {5, 19, 1.25f}, // AD Crossbow Knight, a sprayer
+    {5, 20, 1.30f}, // AD Crossbow Knight, the laser cannon
     {5, 21, 1.25f}, // AD Crossbow Knight, the Widowmaker
-    {5, 0, 1.20f}, // AD Crossbow Knight, fists (unsharead2: the knight's as it shipped)
-    {5, 2, 1.25f}, // AD Crossbow Knight, a one-handed melee weapon (unsharead2: the knight's as it shipped)
-    {5, 3, 1.20f}, // AD Crossbow Knight, a two-handed melee weapon (unsharead2: the knight's as it shipped)
-    {5, 4, 1.14f}, // AD Crossbow Knight, a chainsaw (unsharead2: the knight's as it shipped)
-    {5, 5, 1.05f}, // AD Crossbow Knight, two melee weapons (unsharead2: the knight's as it shipped)
-    {5, 6, 1.26f}, // AD Crossbow Knight, two guns (unsharead2: the knight's as it shipped)
-    {5, 18, 1.25f}, // AD Crossbow Knight, a shoulder launcher (unsharead2: the knight's as it shipped)
-    {5, 19, 1.25f}, // AD Crossbow Knight, a sprayer (unsharead2: the knight's as it shipped)
-    {5, 20, 1.30f}, // AD Crossbow Knight, the laser cannon (unsharead2: the knight's as it shipped)
-    {5, 22, 1.30f}, // AD Crossbow Knight, a pole weapon (unsharead2: the knight's as it shipped)
+    {5, 22, 1.30f}, // AD Crossbow Knight, a pole weapon
     {-1, -1, 1.f}, // (the end)
 };
 // clang-format on
