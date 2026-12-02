@@ -1998,10 +1998,11 @@ void VR_WPB_Begin (Ent p)
 	bi::cvar_set (qstr::vr_worn_backpack_hit_roll, qstr::n1);
 	// vr_wpt_a = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_SHOTGUN, 0, 100, TRUE);
 	G->vr_wpt_a = qc::VR_WPT_SpawnKind (p, G->TRUE_, 4.0f, 0.0f, 100.0f, G->TRUE_);
-	// vr_wpt_s = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_SWORD, 90, 100, FALSE);
-	G->vr_wpt_s = qc::VR_WPT_SpawnKind (p, G->TRUE_, 13.0f, 90.0f, 100.0f, G->cVR_OffHand);
-	// vr_wpt_u = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, -1, -90, 100, FALSE);
-	G->vr_wpt_u = qc::VR_WPT_SpawnKind (p, G->TRUE_, -1.0f, -90.0f, 100.0f, G->cVR_OffHand);
+	// (enfpack2: S a second gun enforcer, knocked down and killed; U a sword's and F a fists' enforcer: packless, as the
+	// other armed humanoids holding no ranged weapon)
+	G->vr_wpt_s = qc::VR_WPT_SpawnKind (p, G->TRUE_, 6.0f, 90.0f, 100.0f, G->cVR_OffHand); // (WID_NAILGUN)
+	G->vr_wpt_u = qc::VR_WPT_SpawnKind (p, G->TRUE_, 13.0f, -90.0f, 100.0f, G->cVR_OffHand); // (WID_SWORD)
+	G->vr_wpt_f = qc::VR_WPT_SpawnKind (p, G->TRUE_, -1.0f, -90.0f, 180.0f, G->cVR_OffHand); // (fists)
 	// vr_wpt_a.netname = "A";
 	G->vr_wpt_a.set (&qfields::netname, qstr::a);
 	// vr_wpt_frames = 0;
@@ -2041,9 +2042,15 @@ void VR_WPB_Frame (Ent p)
 		                   bi::sprintf (Str::engine ("A (a gun) wears its own pack (worn %g, its model '%s')"),
 		                                E (a)->vr_wp_worn,
 		                                E (pk)->model.bits ()));
-		qc::VR_Test_Check (wearsOwn (s) && wearsOwn (G->vr_wpt_u.ofs ()),
-		                   Str::engine (
-		                       "a sword's and fists' enforcers wear theirs too (its look: the pack was always drawn)"));
+		qc::VR_Test_Check (wearsOwn (s), Str::engine ("S (a nailgun) wears its own pack"));
+		const auto packless = [&] (int e)
+		{
+			return !E (e)->vr_wp_pack.bits () && E (e)->vr_wp_worn == 0.0f && !E (e)->vr_wp_had &&
+			       qc::VR_WP_Packless (Ent (e));
+		};
+		qc::VR_Test_Check (packless (G->vr_wpt_u.ofs ()) && packless (G->vr_wpt_f.ofs ()),
+		                   Str::engine ("a sword's and fists' enforcers wear none, as every armed humanoid without a ranged "
+		                                "weapon (packless: no loot)"));
 		// vector mid = limbpiece(a, 0, 22);
 		const glm::vec3 mid = bi::limbpiece (Ent (a), 0.0f, 22.0f);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (a)->angles.y);

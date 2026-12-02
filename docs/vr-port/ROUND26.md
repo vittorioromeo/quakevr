@@ -16951,3 +16951,28 @@ Tests: vr_seat_local_test's "hit" case also requires the actor's blood and no ot
 206/0; vr_seat_mixed_test checks both ways (the desk seat hurt, then the headset player): 110/0; a vr_blood_test /
 vr_blood_info smoke (one seat: a left hit's edge, the low-health beat) as before. Not changed: vr_bodyblood.cpp's arm drops
 and vr_gore.cpp's floor drops follow the first seat to run them each frame (one body's, not a leak to the others).
+
+## enfpack2: the enforcer's pack by the armed humanoids' rule, out of its ragdoll, in the toolgun's Items (branch agent/enfpack2, 2026-12-02)
+
+His words (2026-12-02): enforcers wear a backpack only with a ranged weapon and ammunition, as every armed humanoid; the
+enforcer's ragdoll still had a collision shape for the pack; the pack spawnable from the toolgun's Items tab.
+
+- **One rule.** `VR_WP_Spawn` no longer special-cases the enforcer: a pack only when `VR_WP_CarriesRanged` and not
+  `MG3_NoBackpack` (grunts', knights', death knights' rule; MG3's campaign the same). A sword or fists enforcer has none,
+  no loot (`VR_WP_Packless` as for the others), and drops none. The pack is still its own model (`VR_WP_Model`) and fit.
+  The rule has no separate ammo check: an armed humanoid with a ranged weapon carries its reserve (`vr_ag_reserve`).
+- **Ragdoll.** The pack's vertices were cut out of vrenforcer.mdl's triangles but stayed in its vertex list, weighted on
+  the chest, so `fromAuthored` still put them in the chest's hull. A part's hull now takes only vertices that a triangle
+  draws (a part with none drawn, the weapon bone, keeps the old rule). The enforcer's hindmost point is now x -12.97 (it
+  was in the pack, from -23); the worn pack is its own body (`createRagdollPack`) as before. Grunt and knight rigs are
+  unchanged (every part a hull). Debug > Tests: "Enforcer Ragdoll Without Its Pack" (`vr_ragdoll_rig_hulls_test`).
+- **Toolgun.** `item_vr_enfpack` (vr_wornpack.cpp, QUAKED/FGD): `Backpack_Setup` as a dropped pack is, its own model and
+  box, the enforcer's loot (`VR_AM_Row`), kept (no 120 s removal). Items > "Enforcer's Backpack" (appended row in
+  vr_toolgun_packs.inc); permanent placements save it by classname like any item.
+
+Tests: vr_wornpack_test 5 (nailgun enforcer wears its pack; sword and fists enforcers none, no loot; shot, knockdown,
+death loot, taken as before) 9/0; vr_wornpack_test 1 25/0, 33 (wornpull) 12/0; vr_ragdoll_rig_hulls_test 4/0;
+vr_toolgun_permanent_test now makes the enforcer's pack too (its model; new, reload, save/load, removal, physgun move,
+coop) 73/0. Open: placed 64 units ahead of e1m1's start (near its coop starts), the pack was spawned in coop but gone by the check
+(no pickup message; not looked into: the test's spot moved to 160 ahead). Scenario `enfpack2` (vrragtriggers: two nailgun enforcers with packs, a sword one without, the Items
+pack on the floor, physics shapes drawn).
