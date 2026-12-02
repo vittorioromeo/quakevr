@@ -1,0 +1,6 @@
+# coop_spawn: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Co-op on vrtesthall: a second local seat and a remote client join at the start
+mp coop
+map vrtesthall
+god
+hint Join with a second pad (Start) and, if you can, a remote client: both spawn beside the start and the host is not telefragged.

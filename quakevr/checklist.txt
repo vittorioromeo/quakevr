@@ -90,7 +90,7 @@ VR: sliding (stick straight down at a run), look down at your body: the feet sta
 [4. Weapons and holsters]
 ## Holsters and the flashlight
 VR: set Equipment Anchor to Headset; lean, twist your hips and walk: holsters and pouches stay in the same place relative to where you face, a quick glance sideways doesn't move them {tags:vr} {test:holster_anchor}
-VR: set Pouch Grab Button to Trigger; reload the shotgun and nailgun taking ammo with an empty hand's trigger; the gun hand still fires, grip still grabs and climbs {tags:vr,weapons} {test:pouch_trigger}
+VR: set Pouch Grab Button to Trigger; reload the shotgun and nailgun taking ammo with an empty hand's trigger; the gun hand still fires, grip still grabs and climbs {tags:vr,weapons} {test:pouchtrigger}
 ## Spear and Crystal Lance
 ## Bayonet and dagger on the shotguns
 With the bayonet on, stab a grunt or an ogre: it goes a bit deeper than before (Combat > Embedded Blades > Stab > Bayonet Depth tunes it), hurts and sticks; keep your hand on the gun and fire (shotgun, then super shotgun): it fires there, the gun stays in your hand and the body barely moves; reload and (super shotgun) break it open while it is stuck. Stuck, keep your hand on the gun and bring a shell from the pouch to its port with the other hand: the shell goes in and the gun stays stuck. {tags:vr,weapons} {test:attach_bayonet}
@@ -111,7 +111,7 @@ Hook an explosive box, a zombie and a far wall with the grappling hook and hold 
 Flat-screen: third person on an upright rope, pole or chain (F10), climb and hang, and after mantling onto a block grab a rope and a pole: both hands stay on it and on the wrists, also while looking around (and as seat 1 in flat splitscreen) {tags:flatscreen,splitscreen} {test:ropes}
 Flat-screen: climb a slanted pole (Toolgun: two-point pole, leaning away from you) and jump off it: you are pushed off down its slope, clear of it, never up under it {tags:flatscreen} {test:toolgun_tworope}
 Climb a rope, a chain and a pole hand over hand: no grunt on any pull. {tags:vr,physics} {test:ropes}
-VR: climb a rope, a chain and a pole: each hand turned round it towards its side, knuckles pitched up a little, wrists natural, no arm/hand jitter while hanging or swinging; tweak Tunables > Rope Grip Turn by Side / Rope Grip Knuckles Up {tags:vr,physics} {test:rope_hands}
+VR: climb a rope, a chain and a pole: each hand turned round it towards its side, knuckles pitched up a little, wrists natural, no arm/hand jitter while hanging or swinging; tweak Tunables > Rope Grip Turn by Side / Rope Grip Knuckles Up {tags:vr,physics} {test:ropes}
 VR: climb a rope and then a chain in the ropes hall and swing hard on each (pump it or push off a wall): your drawn hands and arms stay on the rope, smooth, with no shaking and no moment where a hand or wrist comes off it; the arms never look overstretched. {tags:vr} {test:ropes}
 ## Two players
 Flat-screen or VR: in a two-player game in the ropes hall both climb the same upright pole (from opposite sides, and one after the other; also on vrropes): both get on, neither is pushed off or stuck, and each sees the other's hands on the pole and legs round it. {tags:vr,flatscreen,physics,multiplayer} {test:ropes}
@@ -131,7 +131,7 @@ Lean out from behind a wall with grunts beyond it: they still spot you after a s
 A grunt with a bayonet on its shotgun comes close and thrusts it at you instead of shoving you: the gun drawn back, then driven at you; it hurts more than a punch, never sticks in you; does the thrust look right, and does your weapon held across in front parry it? {tags:vr,weapons,enemies} {test:agrunt_bayonet}
 Kill the bayonet grunt and pick up its shotgun: the bayonet is still on it; take it off (empty hand's grip and B/Y on the mount) and put it on another gun, and check the bayonet is drawn on the grunt's gun while it holds it. {tags:vr,weapons,enemies} {test:agrunt_bayonet}
 VR: grab a knocked-down sword grunt's sword as it rolls to get up and pull: its arm follows smoothly, the sword comes out within a second {tags:vr,enemies,weapons} {test:agrunt_92}
-VR: A revolver grunt knocked onto its back swings its gun round and shoots at you within a second or two, not into the floor {tags:vr,enemies} {test:agrunt_239}
+VR: A revolver grunt knocked onto its back swings its gun round and shoots at you within a second or two, not into the floor {tags:vr,enemies} {test:agrunt_ragfire}
 ## Flashlight dazzle
 ## Lifts and hearing
 
