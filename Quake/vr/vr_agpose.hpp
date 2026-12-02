@@ -346,6 +346,10 @@ void removeOverride(int kind, int klass, int pose);
 // The kind whose shipped keys `kind` ships, fitted (itself when it has its own; the knights: the grunt's). The grip
 // offsets' Every Weapon rows follow it (vr_aggrip.cpp: a kind with no Main or Off row of its own ships that kind's, fitted).
 [[nodiscard]] int shippedKind(int kind);
+// How many of kind `kind`'s shipped keys (codes) and IK stretch factors (classes) in effect come from no row of its own
+// (another kind's rows, fitted; a gun category's rifle row): 0 for AD's two knights, every value an explicit row
+// (unsharead2: a change of the knight's rows moves neither).
+[[nodiscard]] int shippedBorrowed(int kind);
 
 // Key `code` now (the studio's preview, else the archived change, else the shipped key); false: none (all zero).
 bool              get(int code, Key& out);

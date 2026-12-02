@@ -1633,8 +1633,12 @@ void beastTestFrame()
             changed();
             guard    = bracerOf("progs/vrdguard.mdl");
             crossbow = bracerOf("progs/vrdcrossbow.mdl");
-            t.check(za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f && crossbow.v[OffsetX] == 0.f &&
-                        !(crossbow.has & fieldBit(OffsetX)),
+            Con_Printf("%s: the death guard's bracer offset x 1.5: his %g, the crossbow knight's %g (set %d)\n",
+                       beastTestName,
+                       static_cast<double>(guard.v[OffsetX]),
+                       static_cast<double>(crossbow.v[OffsetX]),
+                       (crossbow.has & fieldBit(OffsetX)) ? 1 : 0);
+            t.check(za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f && crossbow.v[OffsetX] == 0.f,
                     beastTestName,
                     "the death guard's tweak on the crossbow knight");
             Override* x   = entry(kindNames[KindAdCrossbow], PartBracer, SideBoth, true);
@@ -1643,7 +1647,7 @@ void beastTestFrame()
             changed();
             guard    = bracerOf("progs/vrdguard.mdl");
             crossbow = bracerOf("progs/vrdcrossbow.mdl");
-            t.check(za::abs(crossbow.v[OffsetZ] + 0.9f) < 1e-4f && !(guard.has & fieldBit(OffsetZ)) &&
+            t.check(za::abs(crossbow.v[OffsetZ] + 0.9f) < 1e-4f && guard.v[OffsetZ] == 0.f &&
                         za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f,
                     beastTestName,
                     "the crossbow knight's tweak on the death guard");

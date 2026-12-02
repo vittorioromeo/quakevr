@@ -21,13 +21,22 @@
 //   hero     "0"       its hero plates off, every plate its own (1 or unset: the breastplate, the pauldrons' top row,
 //                      the elbows' and knees' cops each one plate over several columns; vr_agarmor_hero 0: off everywhere)
 // (start, end, rows and the tapers: the cuirass and the limbs' plates; not the helmet or the sleeves; leather: the sleeves)
-// ad_knight: AD's death guard and crossbow knight, one set for both (their rigs' bones the same; else each by its path).
+// ad_death_guard, ad_crossbow_knight: AD's death guard and crossbow knight, each its own (an old shared ad_knight: both's).
 // A beast by its model's path ("progs/dog.mdl"; Quake/vr/vr_beastarmour.cpp): its pieces cuirass, helmet, pauldron,
 // bracer, thigh (_l / _r as above), plate8 and plate9 (slots 8 and 9: the rottweiler's croup and collar, the ogre's back
 // plate and faulds...): offset, rotate, scale, standoff (pushed out from its middle), taper_start / taper_end (along its
 // bone). Each piece's <part>_sleeve is its leather junction to the piece it joins: leather "0" off, taper_start /
 // taper_end its width at this piece's end and the other's, standoff its thickness, folds, fold_depth, and
 //   sag      "u"       the junction's middle dropped this far (below 0 raised)
+// Any sleeve (a humanoid's too), its ends: "start" the end on the sleeve's own piece, "end" the one on the piece it
+// joins (a humanoid's joint: each end its own piece's sleeve's start_ value, else the other sleeve's end_ value):
+//   start_offset / end_offset "x y z"  that end's ring moved (units along the model's forward, left and up; it rides its piece)
+//   start_radius / end_radius "s"      that end's ring's size round its middle (1 as made)
+//   start_edge / end_edge "1"          a beast's: that end on its piece's far edge (0 or unset: the edge facing the other)
+//   twist    "deg"     the joined piece's end ring turned round the line between the ends (the leather's columns spiral)
+//   bulge    "x y z"   the junction's middle pushed this far this way (the model's axes; nothing at its ends)
+//   segments "n"       its rings less one, 1-8 (0 or unset: as made, from its folds)
+//   fill     "1"       a beast's junction closed all round (its open columns laid round from their neighbours' reach)
 
 kind "grunt"
 {
@@ -314,6 +323,22 @@ kind "player"
     }
 }
 
+kind "ad_death_guard"
+{
+    bracer
+    {
+        offset "1.5 0.7 0"
+    }
+}
+
+kind "ad_crossbow_knight"
+{
+    bracer
+    {
+        offset "0 0.7 -0.9"
+    }
+}
+
 kind "progs/vrbody_brawny.mdl"
 {
     cuirass
@@ -427,12 +452,12 @@ kind "progs/wizard.mdl"
     }
     plate8
     {
-        offset "0.510862 -0.442659 0.957597"
-        rotate "0 5.81991 0"
+        offset "-0.763357 -1.21183 -4.03585"
+        rotate "5.77604 5.81991 0"
         scale "0.858"
         standoff "0.05"
-        taper_start "0.745"
-        taper_end "1.119"
+        taper_start "0.826"
+        taper_end "1.114"
         scale_x "1.071"
         scale_y "1.08876"
     }
@@ -456,7 +481,8 @@ kind "progs/wizard.mdl"
     }
     plate8_back
     {
-        offset "-2.21 -2.3302 0.064573"
+        offset "-2.41049 -1.55411 0"
+        rotate "-7.38829 0 0"
         scale "0.858"
         standoff "0.05"
         taper_start "0.674"
@@ -519,8 +545,8 @@ kind "progs/ogre.mdl"
 {
     cuirass
     {
-        offset "-1.03959 1.70739 -3.00309"
-        rotate "2.0993 -4.4319 5.73315"
+        offset "-0.688789 1.56185 -3.56054"
+        rotate "-1.26045 -5.73056 5.75263"
         scale "0.929"
         taper_start "0.859"
         scale_y "1.09328"
@@ -528,11 +554,14 @@ kind "progs/ogre.mdl"
     }
     helmet
     {
-        offset "1.06452 -1.35442 -0.437469"
+        offset "1.17983 -1.24963 -0.161891"
         rotate "15.2231 0 8.5302"
+        scale "0.957"
+        taper_start "0.929"
+        taper_end "1.032"
         scale_x "0.886889"
         scale_y "0.717"
-        scale_z "0.902578"
+        scale_z "0.853"
     }
     pauldron
     {
@@ -551,7 +580,7 @@ kind "progs/ogre.mdl"
     }
     bracer_r
     {
-        offset "4.09017 2.29139 -2.4493"
+        offset "2.23312 1.59316 -3.25078"
         rotate "-32.5157 -3.83496 6.84535"
         scale "0.826"
     }
@@ -580,17 +609,26 @@ kind "progs/ogre.mdl"
     {
         offset "-0.073816 0.187265 0.137881"
     }
+    shin_sleeve
+    {
+        twist "10"
+        fill "1"
+        start_offset "0 1 0"
+    }
     helmet_sleeve
     {
         leather "0"
     }
     plate8
     {
-        offset "-0.302872 2.06897 -2.43401"
-        rotate "-2.03312 0.731561 8.20451"
-        scale "0.826"
-        scale_y "0.834566"
-        scale_z "0.966811"
+        offset "-0.306683 3.28079 -1.53586"
+        rotate "6.14195 -0.294381 8.30403"
+        scale "0.745"
+        taper_start "0.924"
+        taper_end "0.978"
+        scale_x "0.853"
+        scale_y "0.704"
+        scale_z "0.94"
     }
     plate9
     {
