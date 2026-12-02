@@ -17269,6 +17269,38 @@ shift"); no per-pose exceptions.
 - **Checklist**: the stale "grips stay shared by both" reworded (each kind's grips its own), the "Knight's Grips move
   the AD knights" line retired (they no longer follow the knight: unsharead/unsharead2), the adunshare line's test id
   (no such scene) now ad_knights_armed.
+## Arm-swing sprint: any alternating swing counts (branch agent/armsprint2, 2026-12-03)
+
+His note (vrtesthall_2026-12-02_17-31-29): "As long as I'm swinging them in an alternate fashion, then he should register
+it as a valid pump. At the moment, I'm not able to register anything, so it's way too strict." (Follows "armrun" above.)
+
+- **Why nothing registered**: the detector paused on the grip (`client::grabbing`), and in a headset a held weapon is a
+  held grip, so it was paused whenever he held a gun. The pause is now "holding a prop" (`held::heldEntity`); climbing,
+  reloading, firing, a held foe and two-handed aiming still pause it.
+- **New detector** (Quake/vr/vr_armrun.cpp): the hands' velocities against the head in the body's frame. In the
+  forward-up plane their motion splits into the opposite part (half the difference) and the common part (half the sum).
+  The swing's line is the opposite part's leading axis: forward-back at the sides, slanted or up-down by the chest,
+  wherever the hands are (one power iteration a frame on its 0.6 s covariance). A pump is a half swing of both hands
+  along that line, judged on its top speed, travel, time, its own alternation (the opposite part's share of both over
+  the pump: 1 in turn, 0.5 one hand alone, about 0 together) and its share along the line. Pumps chain while each comes
+  within max(grace, the slowest pump's time): the old 0.5 s grace was shorter than a 0.8 Hz half swing, so slow
+  swings could never chain.
+- **New defaults** (Debug > Tunables, Locomotion > Arm-Swing Sprint): Least Pump Speed `vr_armrun_minspeed` 0.6 -> 0.3
+  m/s, Least Pump Travel `vr_armrun_minamp` 0.1 -> 0.05 m, Slowest `vr_armrun_minhz` 0.8 -> 0.6 Hz, Fastest
+  `vr_armrun_maxhz` 4 -> 5 Hz, Alternation `vr_armrun_alt` 0.6 (now the opposite share; was a correlation of 0.4),
+  "Swing Line Share" (was Forward-Back Share) `vr_armrun_axis` 0.6 -> 0.5, Pumps to Start `vr_armrun_swings` 3 -> 2
+  (now pumps of both hands). Grace 0.5 s, ramps 0.6/0.8 s unchanged. The live readout (Debug > Reports) shows the
+  alternation, the line's tilt and each rejected pump's reason.
+- **Mock**: `vr_mock_armpump_tilt` (degrees up from forward-back) and `vr_mock_armpump_one` (the main hand alone).
+- **Test** `vr_armrun_test` (run.sh <tree> -Script "map vrtesthall; vr_armrun_test" -QuitOn "armrun test: [0-9]+
+  passed"; `developer 1` logs each judged pump): 17 cases. Reach the sprint (s): in front 1.18, at the sides (15 deg
+  arcs) 1.40, by the chest (65 deg, mostly up-down) 1.21, by the legs 1.78, slow small (1.4 s, 9 cm) 1.90, fast (0.4 s)
+  1.04, both grips held 1.33. Never lift it: one hand pumping alone (alternation 0.50), a chop, two hands on one weapon,
+  both bobbing together, both swinging together at the sides, slow sweeps, pumping while reloading; still hands give
+  the base, vr_armrun 0 the walk. 18 passed, 0 failed.
+- menu_paths.txt regenerated (the renamed row, and rows other branches had added without regenerating).
+- Not judged: real swings in a headset. One hand alone sits at exactly 0.5 against the 0.6 threshold: if a
+  one-handed gesture ever sprints, raise Alternation.
 ## vrmenu3: four VR menu items: the level-end screen x2, the Console page centred, the laser from the straight fingertip, a VR bindings reminder (branch agent/vrmenu3, 2026-12-02)
 
 His notes: e1m2_2026-12-02_17-21-55 "it's a bit too small. It should be twice as big in VR"; vrfiringrange_2026-12-02_17-05-19

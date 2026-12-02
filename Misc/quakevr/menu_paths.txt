@@ -5843,7 +5843,7 @@ vr_armrun_minamp|2|Tunables|Least Pump Travel|Advanced Settings > Debug > Tunabl
 vr_armrun_minhz|2|Tunables|Slowest Swinging|Advanced Settings > Debug > Tunables > Slowest Swinging
 vr_armrun_maxhz|2|Tunables|Fastest Swinging|Advanced Settings > Debug > Tunables > Fastest Swinging
 vr_armrun_alt|2|Tunables|Alternation|Advanced Settings > Debug > Tunables > Alternation
-vr_armrun_axis|2|Tunables|Forward-Back Share|Advanced Settings > Debug > Tunables > Forward-Back Share
+vr_armrun_axis|2|Tunables|Swing Line Share|Advanced Settings > Debug > Tunables > Swing Line Share
 vr_armrun_swings|2|Tunables|Pumps to Start|Advanced Settings > Debug > Tunables > Pumps to Start
 vr_armrun_grace|2|Tunables|Grace Time|Advanced Settings > Debug > Tunables > Grace Time
 vr_stealth_ambush_hear|2|Tunables|Ambushers Hear Your Shots Within|Advanced Settings > Debug > Tunables > Ambushers Hear Your Shots Within
@@ -6485,6 +6485,7 @@ vr_handsource_force|2|Debug - Reports|Force Hands Synthesized|Advanced Settings 
 |2|Debug - Reports|Cut Both Its Legs Off|Advanced Settings > Debug > Reports > Cut Both Its Legs Off
 |2|Debug - Reports|Ragdolls|Advanced Settings > Debug > Reports > Ragdolls
 |2|Debug - Reports|Dwell Brute's Spanning Triangles|Advanced Settings > Debug > Reports > Dwell Brute's Spanning Triangles
+|2|Debug - Reports|Enforcer Ragdoll Without Its Pack|Advanced Settings > Debug > Reports > Enforcer Ragdoll Without Its Pack
 |2|Debug - Reports|Every Ragdoll Rig|Advanced Settings > Debug > Reports > Every Ragdoll Rig
 |2|Debug - Reports|Grunt's Ragdoll Rig|Advanced Settings > Debug > Reports > Grunt's Ragdoll Rig
 |2|Debug - Reports|Smooth Animation Check|Advanced Settings > Debug > Reports > Smooth Animation Check
@@ -7362,6 +7363,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test the Flat-Screen Rope Climb|Advanced Settings > Debug > Tests > Test the Flat-Screen Rope Climb
 |2|Debug - Tests|Test the Rope Climb Across Maps|Advanced Settings > Debug > Tests > Test the Rope Climb Across Maps
 |2|Debug - Tests|Test a Chain Down a Hole (e4m1)|Advanced Settings > Debug > Tests > Test a Chain Down a Hole (e4m1)
+|2|Debug - Tests|Test a Rope by the Bridge (e1m1)|Advanced Settings > Debug > Tests > Test a Rope by the Bridge (e1m1)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
 |2|Debug - Tests|Test Falling Beside a Pole|Advanced Settings > Debug > Tests > Test Falling Beside a Pole
@@ -7445,6 +7447,8 @@ vr_ragtool_log|2|Ragdoll Tool|Log|Advanced Settings > Debug > Ragdoll Tool > Log
 |2|Ragdoll Tool|List Settings|Advanced Settings > Debug > Ragdoll Tool > List Settings
 |2|Ragdoll Tool|Status|Advanced Settings > Debug > Ragdoll Tool > Status
 |2|Ragdoll Tool|Reset This Page|Advanced Settings > Debug > Ragdoll Tool > Reset This Page
+@page|2|Pose Line-up||Advanced Settings > Debug > Pose Line-up
+|2|Pose Line-up|Load the Line-up (Grunt)|Advanced Settings > Debug > Pose Line-up > Load the Line-up (Grunt)
 @page|2|Animation Recorder||Advanced Settings > Debug > Animation Recorder
 |2|Animation Recorder|Start / Stop Recording|Advanced Settings > Debug > Animation Recorder > Start / Stop Recording
 vr_ar_armed|2|Animation Recorder|Arm Record Button|Advanced Settings > Debug > Animation Recorder > Arm Record Button
@@ -7563,6 +7567,8 @@ vr_ar_play_scale|2|Animation Recorder|Scale|Advanced Settings > Debug > Animatio
 |2|Debug - Automation & Self-Tests|Armed Grunts: Print Their State|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Print Their State
 |2|Debug - Automation & Self-Tests|Armed Grunts: AD's Weapons|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: AD's Weapons
 |2|Debug - Automation & Self-Tests|AD Knights: Their Own Grips|Advanced Settings > Debug > Automation & Self-Tests > AD Knights: Their Own Grips
+|2|Debug - Automation & Self-Tests|AD Knights: Nothing Shared|Advanced Settings > Debug > Automation & Self-Tests > AD Knights: Nothing Shared
+|2|Debug - Automation & Self-Tests|AD Knights: Weapons to the Chest|Advanced Settings > Debug > Automation & Self-Tests > AD Knights: Weapons to the Chest
 |2|Debug - Automation & Self-Tests|AD Knights: Hands on the Weapon in Every Key|Advanced Settings > Debug > Automation & Self-Tests > AD Knights: Hands on the Weapon in Every Key
 |2|Debug - Automation & Self-Tests|Armed Grunts: Launchers by Walls|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Launchers by Walls
 |2|Debug - Automation & Self-Tests|Armed Grunts: Shooting Weapons Out|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Shooting Weapons Out
@@ -11306,6 +11312,22 @@ vr_worn_backpack_dknight_pitch|1|Worn Backpacks - Death Knights|Pitch|Advanced S
 vr_worn_backpack_dknight_yaw|1|Worn Backpacks - Death Knights|Yaw|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Death Knights > Yaw
 vr_worn_backpack_dknight_roll|1|Worn Backpacks - Death Knights|Roll|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Death Knights > Roll
 |1|Worn Backpacks - Death Knights|Reset This Page|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Death Knights > Reset This Page
+@page|1|Worn Backpacks - Enforcers||Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers
+vr_worn_backpack_enforcer_x|1|Worn Backpacks - Enforcers|Forward|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Forward
+vr_worn_backpack_enforcer_y|1|Worn Backpacks - Enforcers|Left|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Left
+vr_worn_backpack_enforcer_z|1|Worn Backpacks - Enforcers|Up|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Up
+vr_worn_backpack_enforcer_scale|1|Worn Backpacks - Enforcers|Size|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Size
+vr_worn_backpack_enforcer_pitch|1|Worn Backpacks - Enforcers|Pitch|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Pitch
+vr_worn_backpack_enforcer_yaw|1|Worn Backpacks - Enforcers|Yaw|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Yaw
+vr_worn_backpack_enforcer_roll|1|Worn Backpacks - Enforcers|Roll|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Roll
+vr_worn_backpack_enforcer_mass|1|Worn Backpacks - Enforcers|Weight|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Weight
+vr_adgun_tank_worn_enforcer_back|1|Worn Backpacks - Enforcers|Tank Out|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Tank Out
+vr_adgun_tank_worn_enforcer_side|1|Worn Backpacks - Enforcers|Tank Right|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Tank Right
+vr_adgun_tank_worn_enforcer_up|1|Worn Backpacks - Enforcers|Tank Up|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Tank Up
+vr_adgun_tank_worn_enforcer_pitch|1|Worn Backpacks - Enforcers|Tank Pitch|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Tank Pitch
+vr_adgun_tank_worn_enforcer_yaw|1|Worn Backpacks - Enforcers|Tank Yaw|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Tank Yaw
+vr_adgun_tank_worn_enforcer_roll|1|Worn Backpacks - Enforcers|Tank Roll|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Tank Roll
+|1|Worn Backpacks - Enforcers|Reset This Page|Advanced Settings > Combat > Armed Grunts > Worn Backpacks > Enforcers > Reset This Page
 @page|2|Ragdolls - Grunt||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt
 vr_ragdoll_army_start|2|Ragdolls - Grunt|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Go Limp At
 vr_ragdoll_army_mass|2|Ragdolls - Grunt|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Mass
