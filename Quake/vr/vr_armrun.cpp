@@ -1,17 +1,25 @@
 // vr_armrun.cpp -- see vr_armrun.hpp.
 //
-// The detector: each hand's velocity against the head's (the controller's own: the same real motion in bullet time),
-// along the head's level forward. A pump starts when that turns (past pumpTurnSpeed the other way) and is judged as the
-// next one starts: its top speed, its travel, its time (half a swing: 0.5 / vr_armrun_maxhz .. 0.5 / vr_armrun_minhz),
-// its forward-back share (forward-back motion over all its motion) and the hands' correlation (their forward
-// velocities' products over their squares, averaged over correlationSeconds: -1 exactly in turn, +1 together). A good
-// pump of either hand counts one; vr_armrun_swings in a row with both hands among them, the last no more than
-// vr_armrun_grace ago, is running. Two hands together resets the count (aiming a gun, one gun's two-handed bob). The
-// intensity (0 the base speed, 1 the sprint) eases towards running's 1 or 0 over vr_armrun_rampup / vr_armrun_rampdown.
+// The detector (armsprint2, his note 2026-12-02: "As long as I'm swinging them in an alternate fashion, then he should
+// register it as a valid pump"): each hand's velocity against the head's (the controller's own: the same real motion
+// in bullet time), in the body's frame (the head's level forward, its right, up). The two hands' motion in the
+// forward-up plane splits into the opposite part (half their difference) and the common part (half their sum): arms
+// swinging in turn are all opposite, one hand alone half and half, two hands on one gun all common. The alternation is
+// the opposite part's share of both (their squares over a pump, the pump's own; the readout's live one averaged over
+// correlationSeconds: 1 in turn, 0.5 one hand, 0 together). The swing's line is the opposite part's main direction in
+// that plane (its averaged covariance's leading axis: forward-back with the hands at the sides, slanted or up-down
+// pumping fists by the chest), wherever the hands are. A pump is a half swing along that line: it starts when the
+// opposite motion turns (past pumpTurnSpeed the other way) and is judged as the next one starts: its top speed, its
+// travel, its time (half a swing: 0.5 / vr_armrun_maxhz
+// .. 0.5 / vr_armrun_minhz), the alternation and its share along the line (not circling or across). vr_armrun_swings
+// good pumps in a row, each within chainGap of the last, is running. Hands moving together resets the count (aiming a
+// gun, one gun's two-handed bob). The intensity (0 the base speed, 1 the sprint) eases towards running's 1 or 0 over
+// vr_armrun_rampup / vr_armrun_rampdown.
 
 #include "vr_armrun.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
+#include "vr_held.hpp"
 #include "vr_main.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_climb.hpp"
@@ -28,6 +36,7 @@
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
@@ -50,46 +59,55 @@ namespace qvr::armrun
 namespace
 {
 
-constexpr float pumpTurnSpeed      = 0.15f; // m/s the other way: a hand's pump turns (under it, jitter, no turn)
-constexpr float correlationSeconds = 0.6f;  // the hands' correlation's averaging time
-constexpr float correlationLeast   = 0.01f; // (m/s)^2: a hand moving less (its mean square) has no correlation (0)
+constexpr float pumpTurnSpeed      = 0.12f; // m/s the other way along the line: a pump turns (under it, jitter)
+constexpr float correlationSeconds = 0.6f;  // the alternation's and the line's averaging time
+constexpr float correlationLeast   = 0.01f; // (m/s)^2: hands moving less (both parts' mean squares) don't alternate
+constexpr float togetherShare      = 0.35f; // an alternation under this: the hands moving together (aiming)
+constexpr float axisSeed           = 0.70710678f; // the line's start, half forward, half up (never square to a swing)
 
-// A hand's pump: forward (+1) or back (-1) since its last turn.
+// The hands' pump along the swing's line: one way (+1) or the other (-1) since its last turn.
 struct Pump
 {
-    float sign{0.f};   // 0: none yet
-    float time{0.f};   // seconds
-    float travel{0.f}; // metres its way
-    float peak{0.f};   // m/s its way, at most
-    float along{0.f};  // metres forward or back, either way
-    float total{0.f};  // metres in all
+    float sign{0.f};     // 0: none yet
+    float time{0.f};     // seconds
+    float travel{0.f};   // metres its way
+    float peak{0.f};     // m/s its way, at most
+    float along{0.f};    // metres along the line, either way
+    float total{0.f};    // metres of the opposite motion in all (across too)
+    float anti{0.f};     // the opposite motion's square over it, (m/s)^2 s (forward-up)
+    float together{0.f}; // and the common motion's
 };
 
 // The last pump judged (the readout's).
 struct Judged
 {
-    int         hand{-1};
+    bool        any{false};
     float       time{0.f};
     float       travel{0.f};
     float       peak{0.f};
     float       share{0.f};
-    float       correlation{0.f};
+    float       alternation{0.f};
+    float       tilt{0.f};    // the line's degrees from forward-back towards up-down
     const char* why{nullptr}; // null: a good pump
 };
 
 struct Detector
 {
-    Pump        pumps[HAND_COUNT];
-    float       cov{0.f}; // the averaged products and squares of the hands' forward velocities
-    float       sq[HAND_COUNT]{0.f, 0.f};
-    float       correlation{0.f};
-    int         good{0};            // good pumps in a row
-    bool        both[HAND_COUNT]{}; // each hand among them
-    float       sinceGood{1e9f};    // seconds since the last good pump
+    Pump        pump;
+    float       anti{0.f};     // the averaged squares of the hands' opposite motion (half their difference), (m/s)^2
+    float       together{0.f}; // and of their common motion (half their sum)
+    float       cff{0.f};      // the opposite motion's averaged covariance (forward, up)
+    float       cfu{0.f};
+    float       cuu{0.f};
+    float       axisF{axisSeed}; // the swing's line in the body's forward-up plane (a unit vector)
+    float       axisU{axisSeed};
+    float       alternation{0.f}; // anti / (anti + together): 1 in turn, 0.5 one hand, 0 together
+    float       along{0.f};       // the opposite motion along the line now (m/s; the readout)
+    int         good{0};          // good pumps in a row
+    float       sinceGood{1e9f};  // seconds since the last good pump
     bool        swinging{false};
     float       intensity{0.f}; // 0 the base speed, 1 the sprint
     const char* busy{nullptr};  // why nothing is detected now (null: watching)
-    float       fwd[HAND_COUNT]{0.f, 0.f};
     Judged      last;
     int         goodPumps{0}; // since the report
     int         badPumps{0};
@@ -101,16 +119,27 @@ struct Detector
 };
 Detector detector; // seat-shared: the headset's hands (one headset, one VR player)
 
-// vr_armrun_test's state.
+// vr_armrun_test's cases, in order (testCases).
+enum class TestKind
+{
+    Base,   // still hands: the base speed
+    Rise,   // the motion lifts the speed to the sprint
+    Stop,   // the motion stopped: back to the base after the grace, eased
+    Stay,   // the motion never lifts it over the base
+    Reload, // the same, paused "reloading"
+    Off,    // vr_armrun 0: the plain walk
+};
+
 struct ArmrunTest
 {
     bool           active{false};
     int            phase{0};
     int            frames{0};
+    int            started{-1}; // the frame the case's motion started (-1: waiting for the base speed first)
     testkit::Tally tally;
-    float          most{0.f};     // the phase's highest asked speed
+    float          most{0.f};     // the case's highest asked speed
     float          least{1e9f};   // and lowest
-    int            reachedAt{-1}; // the frame it reached its goal
+    int            reachedAt{-1}; // the frame it reached its goal (Rise: the sprint; Stop: the first drop)
     bool           falls{false};  // the asked speed fell while it should rise
     float          prev{0.f};
     glm::vec3      start{0.f};
@@ -125,7 +154,20 @@ ArmrunTest test; // seat-shared: a console test of the headset's player
     return za::max(s, 0.001f);
 }
 
-// Why no hand can swing now (null: they can).
+// The longest pump that counts (half a swing at vr_armrun_minhz).
+[[nodiscard]] float longestPump()
+{
+    return 0.5f / za::max(vr_armrun_minhz.value, 0.05f);
+}
+
+// The longest a run of good pumps waits for the next: the grace, never less than the longest pump (the slowest swing
+// that counts keeps counting).
+[[nodiscard]] float chainGap()
+{
+    return za::max(vr_armrun_grace.value, longestPump());
+}
+
+// Why no hand can swing now (null: they can). (Not the grip: in a headset a held weapon is a held grip.)
 [[nodiscard]] const char* busyNow(const hands::State& s)
 {
     if (!s.valid)
@@ -162,9 +204,9 @@ ArmrunTest test; // seat-shared: a console test of the headset's player
         {
             return "holding a foe";
         }
-        if (client::grabbing(h))
+        if (held::heldEntity(h) != 0)
         {
-            return "grabbing";
+            return "holding a prop";
         }
     }
     return nullptr;
@@ -172,99 +214,125 @@ ArmrunTest test; // seat-shared: a console test of the headset's player
 
 void resetSwing(Detector& d)
 {
-    for (Pump& p : d.pumps)
-    {
-        p = Pump{};
-    }
-    d.cov   = 0.f;
-    d.sq[0] = d.sq[1] = 0.f;
-    d.correlation     = 0.f;
+    d.pump     = Pump{};
+    d.anti     = 0.f;
+    d.together = 0.f;
+    d.cff = d.cfu = d.cuu = 0.f;
+    d.axisF = d.axisU = axisSeed;
+    d.alternation     = 0.f;
+    d.along           = 0.f;
     d.good            = 0;
-    d.both[0] = d.both[1] = false;
-    d.sinceGood           = 1e9f;
-    d.swinging            = false;
+    d.sinceGood       = 1e9f;
+    d.swinging        = false;
 }
 
-// A pump of `hand` ended: good or why not.
-void judge(Detector& d, int hand, const Pump& p)
+// The line's degrees from forward-back towards up-down (0..90).
+[[nodiscard]] float lineTilt(const Detector& d)
+{
+    return glm::degrees(za::atan2(za::fabs(d.axisU), za::fabs(d.axisF)));
+}
+
+// A pump ended: good or why not.
+void judge(Detector& d, const Pump& p)
 {
     const float shortest = 0.5f / za::max(vr_armrun_maxhz.value, 0.1f);
-    const float longest  = 0.5f / za::max(vr_armrun_minhz.value, 0.05f);
     const float share    = p.total > 1e-4f ? p.along / p.total : 0.f;
-    const float c        = d.correlation;
+    const float a        = p.anti + p.together > 0.f ? p.anti / (p.anti + p.together) : 0.f; // the pump's own
     const char* why      = p.peak < vr_armrun_minspeed.value   ? "too slow a pump"
                            : p.travel < vr_armrun_minamp.value ? "too short a pump"
                            : p.time < shortest                 ? "too quick"
-                           : p.time > longest                  ? "too slow a swing"
-                           : share < vr_armrun_axis.value      ? "not forward and back"
-                           : c > 0.f                           ? "hands together"
-                           : c > -vr_armrun_alt.value          ? "hands not in turn"
+                           : p.time > longestPump()            ? "too slow a swing"
+                           : a < togetherShare                 ? "hands together"
+                           : a < vr_armrun_alt.value           ? "hands not in turn (one hand?)"
+                           : share < vr_armrun_axis.value      ? "not along a line (circling or across)"
                                                                : nullptr;
-    d.last               = Judged{hand, p.time, p.travel, p.peak, share, c, why};
+    d.last               = Judged{true, p.time, p.travel, p.peak, share, a, lineTilt(d), why};
+    if (test.active)
+    {
+        Con_DPrintf("armrun test:   pump %.2f s, %.2f m, %.2f m/s, alternation %.2f, line %.0f deg, on it %.2f: %s\n",
+                    static_cast<double>(p.time),
+                    static_cast<double>(p.travel),
+                    static_cast<double>(p.peak),
+                    static_cast<double>(a),
+                    static_cast<double>(d.last.tilt),
+                    static_cast<double>(share),
+                    why ? why : "GOOD");
+    }
     if (why)
     {
         ++d.badPumps;
-        if (c > 0.f && p.peak >= vr_armrun_minspeed.value)
+        if (a < togetherShare && p.peak >= vr_armrun_minspeed.value)
         {
-            d.good    = 0; // hands together: aiming
-            d.both[0] = d.both[1] = false;
+            d.good = 0; // hands together: aiming
         }
         return;
     }
     ++d.goodPumps;
     ++d.good;
-    d.both[hand] = true;
-    d.sinceGood  = 0.f;
+    d.sinceGood = 0.f;
 }
 
-// One frame of the hands' forward velocities `fwd` (m/s) and their whole speeds `speed`, `busy` why none count.
-void detect(Detector& d, const float* fwd, const float* speed, const char* busy, float dt)
+// One frame of the hands' velocities against the head in the body's frame `rel` (m/s: x forward, y right, z up),
+// `busy` why none count.
+void detect(Detector& d, const glm::vec3* rel, const char* busy, float dt)
 {
-    d.busy   = busy;
-    d.fwd[0] = fwd[0];
-    d.fwd[1] = fwd[1];
+    d.busy = busy;
     if (busy)
     {
         resetSwing(d);
     }
     else
     {
-        const float a = za::min(1.f, dt / correlationSeconds);
-        d.cov += a * (fwd[0] * fwd[1] - d.cov);
-        for (int h = 0; h < HAND_COUNT; h++)
+        const float af = 0.5f * (rel[0].x - rel[1].x); // the opposite motion: forward, up, across
+        const float au = 0.5f * (rel[0].z - rel[1].z);
+        const float ar = 0.5f * (rel[0].y - rel[1].y);
+        const float sf = 0.5f * (rel[0].x + rel[1].x); // the common motion
+        const float su = 0.5f * (rel[0].z + rel[1].z);
+        const float k  = za::min(1.f, dt / correlationSeconds);
+        d.anti += k * (af * af + au * au - d.anti);
+        d.together += k * (sf * sf + su * su - d.together);
+        d.cff += k * (af * af - d.cff);
+        d.cfu += k * (af * au - d.cfu);
+        d.cuu += k * (au * au - d.cuu);
+        d.alternation = d.anti + d.together > correlationLeast ? d.anti / (d.anti + d.together) : 0.f;
+        // The line: one power iteration a frame on the covariance (it never flips the line's way: the covariance is
+        // positive semi-definite).
+        const float nf = d.cff * d.axisF + d.cfu * d.axisU;
+        const float nu = d.cfu * d.axisF + d.cuu * d.axisU;
+        const float n  = za::sqrt(nf * nf + nu * nu);
+        if (n > 1e-6f)
         {
-            d.sq[h] += a * (fwd[h] * fwd[h] - d.sq[h]);
+            d.axisF = nf / n;
+            d.axisU = nu / n;
         }
-        d.correlation = d.sq[0] > correlationLeast && d.sq[1] > correlationLeast ? d.cov / za::sqrt(d.sq[0] * d.sq[1]) : 0.f;
+        const float v = af * d.axisF + au * d.axisU;
+        d.along       = v;
         d.sinceGood += dt;
-        for (int h = 0; h < HAND_COUNT; h++)
+        Pump&       p   = d.pump;
+        const float way = v >= pumpTurnSpeed ? 1.f : v <= -pumpTurnSpeed ? -1.f : 0.f;
+        if (way != 0.f && way != p.sign)
         {
-            Pump&       p   = d.pumps[h];
-            const float v   = fwd[h];
-            const float way = v >= pumpTurnSpeed ? 1.f : v <= -pumpTurnSpeed ? -1.f : 0.f;
-            if (way != 0.f && way != p.sign)
-            {
-                if (p.sign != 0.f)
-                {
-                    judge(d, h, p);
-                }
-                p = Pump{way};
-            }
             if (p.sign != 0.f)
             {
-                p.time += dt;
-                p.travel += za::max(0.f, v * p.sign) * dt;
-                p.peak = za::max(p.peak, v * p.sign);
-                p.along += za::fabs(v) * dt;
-                p.total += speed[h] * dt;
+                judge(d, p);
             }
+            p = Pump{way};
         }
-        if (d.sinceGood > vr_armrun_grace.value)
+        if (p.sign != 0.f)
         {
-            d.good    = 0;
-            d.both[0] = d.both[1] = false;
+            p.time += dt;
+            p.travel += za::max(0.f, v * p.sign) * dt;
+            p.peak = za::max(p.peak, v * p.sign);
+            p.along += za::fabs(v) * dt;
+            p.total += za::sqrt(af * af + au * au + ar * ar) * dt;
+            p.anti += (af * af + au * au) * dt;
+            p.together += (sf * sf + su * su) * dt;
         }
-        d.swinging = d.good >= static_cast<int>(vr_armrun_swings.value) && d.both[0] && d.both[1];
+        if (d.sinceGood > chainGap())
+        {
+            d.good = 0;
+        }
+        d.swinging = d.good >= za::max(1, static_cast<int>(vr_armrun_swings.value));
     }
     d.intensity    = d.swinging ? za::min(1.f, d.intensity + dt / rampSeconds(vr_armrun_rampup.value))
                                 : za::max(0.f, d.intensity - dt / rampSeconds(vr_armrun_rampdown.value));
@@ -282,8 +350,8 @@ void describe(char* out, int size)
 {
     const Detector& d = detector;
     const Judged&   j = d.last;
-    char            last[160];
-    if (j.hand < 0)
+    char            last[200];
+    if (!j.any)
     {
         q_strlcpy(last, "no pump yet", sizeof(last));
     }
@@ -291,20 +359,21 @@ void describe(char* out, int size)
     {
         q_snprintf(last,
                    sizeof(last),
-                   "last pump: %s hand, %.2f s, %.2f m, %.1f m/s, fwd share %.2f: %s",
-                   j.hand == HAND_OFF ? "off" : "main",
+                   "last pump: %.2f s, %.2f m, %.1f m/s, alternation %.2f, line %.0f deg up, on it %.2f: %s",
                    static_cast<double>(j.time),
                    static_cast<double>(j.travel),
                    static_cast<double>(j.peak),
+                   static_cast<double>(j.alternation),
+                   static_cast<double>(j.tilt),
                    static_cast<double>(j.share),
                    j.why ? j.why : "GOOD");
     }
     q_snprintf(out,
                size,
-               "Arm-swing sprint: %s%s%s\n"
+               "Arm-swing sprint: %s%s\n"
                "speed %.2f of the way walk to run (intensity %.2f), stick %.0f u/s\n"
-               "pumps in a row %d of %d (%s%s), last good %.1f s ago\n"
-               "hands' correlation %.2f (needs %.2f or less), fwd m/s off %.1f main %.1f\n"
+               "pumps in a row %d of %d, last good %.1f s ago\n"
+               "alternation %.2f (needs %.2f), swing %.1f m/s along a line %.0f deg up from forward\n"
                "%s\n"
                "since the report: %d good pumps, %d not, top intensity %.2f",
                !on()        ? "OFF"
@@ -312,19 +381,16 @@ void describe(char* out, int size)
                : d.swinging ? "SPRINTING"
                             : "watching",
                d.busy && on() ? d.busy : "",
-               "",
                static_cast<double>(speedShare(d.intensity)),
                static_cast<double>(d.intensity),
                static_cast<double>(d.speed),
                d.good,
-               static_cast<int>(vr_armrun_swings.value),
-               d.both[HAND_OFF] ? "off" : "-",
-               d.both[HAND_MAIN] ? " main" : " -",
+               za::max(1, static_cast<int>(vr_armrun_swings.value)),
                static_cast<double>(za::min(d.sinceGood, 99.f)),
-               static_cast<double>(d.correlation),
-               static_cast<double>(-vr_armrun_alt.value),
-               static_cast<double>(d.fwd[HAND_OFF]),
-               static_cast<double>(d.fwd[HAND_MAIN]),
+               static_cast<double>(d.alternation),
+               static_cast<double>(vr_armrun_alt.value),
+               static_cast<double>(d.along),
+               static_cast<double>(lineTilt(d)),
                last,
                d.goodPumps,
                d.badPumps,
@@ -342,35 +408,76 @@ void armrunReport_f()
 
 // ---- vr_armrun_test ----------------------------------------------------------------------------------------------
 // In a headset (the mock), on a map: the moving stick held fully forward with vr_armrun on (cl_alwaysrun 0), the player
-// put back where he started whenever he has gone 256 units. Phases, each ended by its condition or its frames:
-//   0 still hands: the stick asks the base speed (walk + base share of the way to the run);
-//   1 the hands pumping in turn (vr_mock_armpump 0.7 s, 0.2 m): the speed rises (never falling) to the sprint within 3 s,
-//     and stays there a second;
-//   2 the pumping stopped: the speed holds through the grace time (from the last good pump: up to half a swing before
-//     the stop), then eases down over the ramp down (no cliff), back at the base within the grace, the ramp down and
-//     half a second; then 7 checks the reload paused the detector;
-//   3..7 none of these lifts it over the base speed: the main hand swung alone (vr_mock_swing 0.8, an overhand chop); both
-//     hands swung together (vr_mock_swing_both: one weapon); both hands bobbing together (vr_mock_armpump_sync 1: a
-//     gun's two-handed aim); slow sweeps in turn (vr_mock_armpump 3 s, 0.15 m: aiming about); the pump of phase 1 with
-//     the main hand's reload button held (+reloadmain);
-//   8 vr_armrun 0, the hands pumping: the stick asks the plain walk.
-// Each later phase waits (up to 3 s) for the speed to be back at the base first. Ends "armrun test: N passed, M failed".
+// put back where he started whenever he has gone 256 units. The cases (testCases), each but Stop waiting (up to 3 s,
+// still hands at the case's place) for the base speed first, then moving the hands (vr_mock_armpump: period, metres
+// either side, the line's tilt up from forward, in turn / together / one hand):
+//   Base: still hands ask the base speed (walk + base share of the way to the run);
+//   Rise: the speed rises (never falling) to the sprint within 3 s and stays there a second: hands in front, at the
+//     sides, by the chest (mostly up and down), low by the legs, slow small swings, fast swings, both grips held;
+//   Stop: the pumping stopped: the speed holds through the chain gap (from the last good pump: up to half a swing
+//     before the stop), then eases down over the ramp down (no cliff), back at the base within the gap, the ramp down
+//     and half a second;
+//   Stay: never over the base: one hand pumping alone, a one-handed chop (vr_mock_swing), both hands swinging one
+//     weapon, both bobbing together (a two-handed aim), both swinging together at the sides, slow sweeps in turn;
+//   Reload: the pump with the main hand's reload button held: never over the base, paused "reloading";
+//   Off: vr_armrun 0, the hands pumping: the stick asks the plain walk.
+// Ends "armrun test: N passed, M failed".
 constexpr int   testFps          = 72;
 constexpr int   testSettleFrames = 3 * testFps;
 constexpr float testRoom         = 256.f;
 constexpr float testTolerance    = 1.5f; // u/s
 
-const char* const testPhaseNames[] =
-    {"still hands: the base speed",
-     "pumping in turn: up to the sprint",
-     "pumping stopped: back to the base",
-     "one hand swinging (a chop)",
-     "both hands swinging one weapon",
-     "both hands bobbing together (a two-handed aim)",
-     "slow sweeps in turn (aiming about)",
-     "pumping while reloading",
-     "vr_armrun 0: the plain walk"};
-constexpr int testPhases = static_cast<int>(sizeof(testPhaseNames) / sizeof(testPhaseNames[0]));
+// Where the hands are (tracking space metres: +x right, +y up, -z forward; the mock's head at 1.7 m).
+struct TestPlace
+{
+    const char* name;
+    float       x, y, z; // the main hand's (the off hand's mirrored)
+};
+const TestPlace testPlaces[] = {
+    {"in front", 0.f, 0.f, 0.f}, // the standing pose's (chest height, 40 cm ahead)
+    {"at the sides", 0.25f, 0.85f, 0.f},
+    {"by the chest", 0.12f, 1.35f, -0.15f},
+    {"by the legs", 0.18f, 0.7f, -0.12f},
+};
+
+struct TestCase
+{
+    const char* name;
+    TestKind    kind;
+    int         place;
+    float       pump;  // vr_mock_armpump: seconds a swing (0: none)
+    float       amp;   // metres either side
+    float       tilt;  // the line's degrees up from forward
+    bool        sync;  // both hands together
+    bool        one;   // the main hand alone
+    float       swing; // vr_mock_swing (0: none)
+    bool        swingBoth;
+    bool        reload;
+    bool        grip; // both grips held (weapons in hand)
+};
+
+// clang-format off
+const TestCase testCases[] = {
+    {"still hands: the base speed",                      TestKind::Base,   0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, false},
+    {"pumping in turn in front: up to the sprint",       TestKind::Rise,   0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, false},
+    {"pumping stopped: back to the base",                TestKind::Stop,   0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, false},
+    {"swinging at the sides (arcs from the shoulders)",  TestKind::Rise,   1, 0.8f, 0.18f, 15.f, false, false, 0.f,  false, false, false},
+    {"pumping fists by the chest (mostly up and down)",  TestKind::Rise,   2, 0.6f, 0.1f,  65.f, false, false, 0.f,  false, false, false},
+    {"swinging low by the legs",                         TestKind::Rise,   3, 0.75f,0.12f, 0.f,  false, false, 0.f,  false, false, false},
+    {"slow small swings (lazy jogging arms)",            TestKind::Rise,   1, 1.4f, 0.09f, 10.f, false, false, 0.f,  false, false, false},
+    {"fast swings (a sprint's)",                         TestKind::Rise,   0, 0.4f, 0.15f, 20.f, false, false, 0.f,  false, false, false},
+    {"pumping with both grips held (weapons in hand)",   TestKind::Rise,   0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, true},
+    {"one hand pumping alone",                           TestKind::Stay,   0, 0.7f, 0.2f,  0.f,  false, true,  0.f,  false, false, false},
+    {"one hand swinging (a chop)",                       TestKind::Stay,   0, 0.f,  0.2f,  0.f,  false, false, 0.8f, false, false, false},
+    {"both hands swinging one weapon",                   TestKind::Stay,   0, 0.f,  0.2f,  0.f,  false, false, 0.8f, true,  false, false},
+    {"both hands bobbing together (a two-handed aim)",   TestKind::Stay,   0, 0.7f, 0.2f,  0.f,  true,  false, 0.f,  false, false, false},
+    {"both hands swinging together at the sides",        TestKind::Stay,   1, 0.8f, 0.18f, 15.f, true,  false, 0.f,  false, false, false},
+    {"slow sweeps in turn (aiming about)",               TestKind::Stay,   0, 3.f,  0.15f, 0.f,  false, false, 0.f,  false, false, false},
+    {"pumping while reloading",                          TestKind::Reload, 0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, true,  false},
+    {"vr_armrun 0: the plain walk",                      TestKind::Off,    0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, false},
+};
+// clang-format on
+constexpr int testPhases = static_cast<int>(sizeof(testCases) / sizeof(testCases[0]));
 
 void testCheck(bool ok, const char* what)
 {
@@ -378,20 +485,44 @@ void testCheck(bool ok, const char* what)
     test.tally.check(ok);
 }
 
-void testMotion(float pump, float amp, bool sync, float swing, bool swingBoth, bool reload)
+// The hands at `place` (0 the standing pose's).
+void testPlace(int place)
 {
-    Cvar_SetValueQuick(&vr_mock_armpump, pump);
-    Cvar_SetValueQuick(&vr_mock_armpump_amp, amp);
-    Cvar_SetValueQuick(&vr_mock_armpump_sync, sync ? 1.f : 0.f);
-    Cvar_SetValueQuick(&vr_mock_swing, swing);
-    Cvar_SetValueQuick(&vr_mock_swing_both, swingBoth ? 1.f : 0.f);
-    Cbuf_AddText(reload ? "+reloadmain\n" : "-reloadmain\n");
+    if (place <= 0)
+    {
+        Cbuf_AddText("vr_mock_hand main\nvr_mock_hand off\n");
+        return;
+    }
+    const TestPlace& p = testPlaces[place];
+    Cbuf_AddText(va("vr_mock_hand main %g %g %g\nvr_mock_hand off %g %g %g\n",
+                    static_cast<double>(p.x),
+                    static_cast<double>(p.y),
+                    static_cast<double>(p.z),
+                    static_cast<double>(-p.x),
+                    static_cast<double>(p.y),
+                    static_cast<double>(p.z)));
+}
+
+// The case's motion (`moving` false: still hands, no buttons).
+void testMotion(const TestCase& c, bool moving)
+{
+    Cvar_SetValueQuick(&vr_mock_armpump, moving ? c.pump : 0.f);
+    Cvar_SetValueQuick(&vr_mock_armpump_amp, c.amp);
+    Cvar_SetValueQuick(&vr_mock_armpump_tilt, c.tilt);
+    Cvar_SetValueQuick(&vr_mock_armpump_sync, c.sync ? 1.f : 0.f);
+    Cvar_SetValueQuick(&vr_mock_armpump_one, c.one ? 1.f : 0.f);
+    Cvar_SetValueQuick(&vr_mock_swing, moving ? c.swing : 0.f);
+    Cvar_SetValueQuick(&vr_mock_swing_both, c.swingBoth ? 1.f : 0.f);
+    Cbuf_AddText(moving && c.reload ? "+reloadmain\n" : "-reloadmain\n");
+    Cbuf_AddText(moving && c.grip ? "+grabmain\n+graboff\n" : "-grabmain\n-graboff\n");
 }
 
 void testEnd()
 {
     ArmrunTest& t = test;
-    testMotion(0.f, 0.2f, false, 0.f, false, false);
+    testMotion(testCases[0], false);
+    testPlace(0);
+    Cvar_SetValueQuick(&vr_mock_armpump_amp, 0.2f);
     Cbuf_AddText("vr_mock_stick off 0 0\n");
     Cvar_SetValueQuick(&vr_armrun, t.armrun);
     Cvar_SetValueQuick(&cl_alwaysrun, t.alwaysrun);
@@ -401,43 +532,30 @@ void testEnd()
 
 void testStartPhase(int phase)
 {
-    ArmrunTest& t = test;
-    t.phase       = phase;
-    t.frames      = 0;
-    t.most        = 0.f;
-    t.least       = 1e9f;
-    t.reachedAt   = -1;
-    t.falls       = false;
-    t.prev        = detector.speed;
-    switch (phase)
+    ArmrunTest&     t = test;
+    const TestCase& c = testCases[phase];
+    t.phase           = phase;
+    t.frames          = 0;
+    t.started         = -1;
+    t.most            = 0.f;
+    t.least           = 1e9f;
+    t.reachedAt       = -1;
+    t.falls           = false;
+    t.prev            = detector.speed;
+    testMotion(c, false);
+    if (c.kind == TestKind::Stop)
     {
-        case 1:
-            testMotion(0.7f, 0.2f, false, 0.f, false, false);
-            break;
-        case 3:
-            testMotion(0.f, 0.2f, false, 0.8f, false, false);
-            break;
-        case 4:
-            testMotion(0.f, 0.2f, false, 0.8f, true, false);
-            break;
-        case 5:
-            testMotion(0.7f, 0.2f, true, 0.f, false, false);
-            break;
-        case 6:
-            testMotion(3.f, 0.15f, false, 0.f, false, false);
-            break;
-        case 7:
-            testMotion(0.7f, 0.2f, false, 0.f, false, true);
-            break;
-        case 8:
-            Cvar_SetValueQuick(&vr_armrun, 0.f);
-            testMotion(0.7f, 0.2f, false, 0.f, false, false);
-            break;
-        default:
-            testMotion(0.f, 0.2f, false, 0.f, false, false);
-            break;
+        t.started = 0; // at once: the stop itself
     }
-    Con_Printf("armrun test: phase %d, %s\n", phase, testPhaseNames[phase]);
+    else
+    {
+        testPlace(c.place);
+    }
+    if (c.kind == TestKind::Off)
+    {
+        Cvar_SetValueQuick(&vr_armrun, 0.f);
+    }
+    Con_Printf("armrun test: phase %d, %s (%s)\n", phase, c.name, testPlaces[c.place].name);
 }
 
 // The test's start, once a player is in the game in a headset.
@@ -494,6 +612,18 @@ void testKeepInRoom()
     }
 }
 
+void testNext()
+{
+    if (test.phase + 1 < testPhases)
+    {
+        testStartPhase(test.phase + 1);
+    }
+    else
+    {
+        testEnd();
+    }
+}
+
 void testTick()
 {
     ArmrunTest& t = test;
@@ -535,40 +665,37 @@ void testTick()
         }
         return;
     }
+    const TestCase& c = testCases[t.phase];
     ++t.frames;
-    // Later phases start once the speed is back at the base (vr_armrun 0: a few frames for the plain walk).
-    if (t.phase == 8 && t.reachedAt < 0)
+    // The case's motion starts once the speed is at the base, the hands still at their place (vr_armrun 0: a few
+    // frames for the plain walk).
+    if (t.started < 0)
     {
-        t.reachedAt = testFps / 8;
-    }
-    if (t.phase == 8 && t.frames < t.reachedAt)
-    {
-        return;
-    }
-    if (t.phase >= 3 && t.phase < 8 && t.reachedAt < 0)
-    {
-        if (za::fabs(speed - base) <= testTolerance && d.intensity == 0.f)
-        {
-            t.reachedAt = t.frames;
-        }
-        else if (t.frames > testSettleFrames)
-        {
-            testCheck(false,
-                      va("phase %d: never back at the base speed first (%.1f)", t.phase, static_cast<double>(speed)));
-            t.reachedAt = t.frames;
-        }
-        if (t.reachedAt < 0)
+        const bool ready = c.kind == TestKind::Off
+                               ? t.frames >= testFps / 8
+                               : t.frames >= testFps / 4 && za::fabs(speed - base) <= testTolerance && d.intensity == 0.f;
+        if (!ready && t.frames <= testSettleFrames)
         {
             return;
         }
+        if (!ready)
+        {
+            testCheck(false,
+                      va("phase %d: never back at the base speed first (%.1f)", t.phase, static_cast<double>(speed)));
+        }
+        t.started = t.frames;
+        t.prev    = speed;
+        testMotion(c, true);
+        return;
     }
-    t.most  = za::max(t.most, speed);
-    t.least = za::min(t.least, speed);
-    char what[200];
-    switch (t.phase)
+    const int ran = t.frames - t.started;
+    t.most        = za::max(t.most, speed);
+    t.least       = za::min(t.least, speed);
+    char what[240];
+    switch (c.kind)
     {
-        case 0:
-            if (t.frames >= testFps)
+        case TestKind::Base:
+            if (ran >= testFps)
             {
                 q_snprintf(what,
                            sizeof(what),
@@ -578,108 +705,106 @@ void testTick()
                            static_cast<double>(d.walk),
                            static_cast<double>(d.run));
                 testCheck(za::fabs(speed - base) <= testTolerance && base > d.walk + 1.f && base < d.run - 1.f, what);
-                testStartPhase(1);
+                testNext();
             }
             return;
-        case 1:
+        case TestKind::Rise:
             t.falls = t.falls || (t.reachedAt < 0 && speed < t.prev - 0.01f);
             t.prev  = speed;
             if (t.reachedAt < 0 && speed >= sprint - testTolerance)
             {
-                t.reachedAt = t.frames;
+                t.reachedAt = ran;
                 t.least     = speed;
             }
-            if (t.reachedAt >= 0 && t.frames >= t.reachedAt + testFps)
+            if (t.reachedAt >= 0 && ran >= t.reachedAt + testFps)
             {
                 q_snprintf(what,
                            sizeof(what),
-                           "pumping: the sprint %.1f reached after %.2f s, never falling on the way: %s; held at %.1f..%.1f",
+                           "%s: the sprint %.1f reached after %.2f s, never falling on the way: %s; held at %.1f..%.1f",
+                           c.name,
                            static_cast<double>(sprint),
                            static_cast<double>(t.reachedAt) / testFps,
                            t.falls ? "no" : "yes",
                            static_cast<double>(t.least),
                            static_cast<double>(t.most));
                 testCheck(t.reachedAt <= 3 * testFps && !t.falls && t.least >= sprint - testTolerance, what);
-                testStartPhase(2);
+                testNext();
             }
-            else if (t.reachedAt < 0 && t.frames > 3 * testFps)
+            else if (t.reachedAt < 0 && ran > 3 * testFps)
             {
                 q_snprintf(what,
                            sizeof(what),
-                           "pumping: the sprint %.1f never reached in 3 s (at most %.1f; %s)",
+                           "%s: the sprint %.1f never reached in 3 s (at most %.1f; the last pump: %s)",
+                           c.name,
                            static_cast<double>(sprint),
                            static_cast<double>(t.most),
-                           d.last.why ? d.last.why : "-");
+                           d.last.why ? d.last.why : "good");
                 testCheck(false, what);
-                testStartPhase(2);
+                testNext();
             }
             return;
-        case 2:
+        case TestKind::Stop:
         {
-            // The grace counts from the last good pump, up to half a swing (0.35 s) before the stop: the speed holds at
+            // The gap counts from the last good pump, up to half a swing (0.35 s) before the stop: the speed holds at
             // least the grace less that, then eases down over the ramp down (no cliff), back at the base in time.
-            const float seconds = static_cast<float>(t.frames) / testFps;
+            const float seconds = static_cast<float>(ran) / testFps;
             if (t.reachedAt < 0 && speed < sprint - testTolerance)
             {
-                t.reachedAt = t.frames; // the first drop
+                t.reachedAt = ran; // the first drop
             }
             if (speed <= base + testTolerance)
             {
                 const float held  = static_cast<float>(t.reachedAt) / testFps;
                 const float eased = seconds - held;
-                const float most  = vr_armrun_grace.value + vr_armrun_rampdown.value + 0.5f;
+                const float most  = chainGap() + vr_armrun_rampdown.value + 0.5f;
                 q_snprintf(what,
                            sizeof(what),
-                           "stopped: held %.2f s (grace %.2f s), eased down over %.2f s (ramp down %.2f s), "
+                           "stopped: held %.2f s (grace %.2f s, gap %.2f s), eased down over %.2f s (ramp down %.2f s), "
                            "back at the base after %.2f s (at most %.2f s)",
                            static_cast<double>(held),
                            static_cast<double>(vr_armrun_grace.value),
+                           static_cast<double>(chainGap()),
                            static_cast<double>(eased),
                            static_cast<double>(vr_armrun_rampdown.value),
                            static_cast<double>(seconds),
                            static_cast<double>(most));
                 testCheck(held >= vr_armrun_grace.value - 0.4f && eased >= 0.8f * vr_armrun_rampdown.value && seconds <= most,
                           what);
-                testStartPhase(3);
+                testNext();
             }
-            else if (t.frames > 4 * testFps)
+            else if (ran > 4 * testFps)
             {
                 testCheck(false, va("stopped: still %.1f after 4 s", static_cast<double>(speed)));
-                testStartPhase(3);
+                testNext();
             }
             return;
         }
-        default:
+        case TestKind::Stay:
+        case TestKind::Reload:
+        case TestKind::Off:
         {
-            const int length = t.phase == 6 ? 6 * testFps : 4 * testFps;
-            if (t.frames < t.reachedAt + length)
+            const int length = c.pump >= 2.f ? 6 * testFps : 4 * testFps;
+            if (ran < length)
             {
                 return;
             }
-            const float goal = t.phase == 8 ? d.walk : base;
-            if (t.phase == 7)
+            const float goal = c.kind == TestKind::Off ? d.walk : base;
+            if (c.kind == TestKind::Reload)
             {
                 testCheck(d.busy && !q_strcasecmp(d.busy, "reloading"),
                           va("pumping while reloading: paused for %s", d.busy ? d.busy : "nothing"));
             }
             q_snprintf(what,
                        sizeof(what),
-                       "%s: at most %.1f u/s (%s %.1f; the last pump: %s)",
-                       // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): phase < testPhases (testStartPhase's)
-                       testPhaseNames[t.phase],
+                       "%s: at most %.1f u/s (%s %.1f; the last pump: %s, alternation %.2f)",
+                       c.name,
                        static_cast<double>(t.most),
-                       t.phase == 8 ? "the walk" : "the base",
+                       c.kind == TestKind::Off ? "the walk" : "the base",
                        static_cast<double>(goal),
-                       d.last.why ? d.last.why : "good");
+                       d.last.why ? d.last.why : "good",
+                       static_cast<double>(d.last.alternation));
             testCheck(t.most <= goal + testTolerance, what);
-            if (t.phase + 1 < testPhases)
-            {
-                testStartPhase(t.phase + 1);
-            }
-            else
-            {
-                testEnd();
-            }
+            testNext();
             return;
         }
     }
@@ -712,20 +837,20 @@ void step(bool live)
     }
     const hands::State& s    = hands::current();
     const char*         busy = !live ? "a menu" : busyNow(s);
-    float               fwd[HAND_COUNT]{0.f, 0.f};
-    float               speed[HAND_COUNT]{0.f, 0.f};
+    glm::vec3           rel[HAND_COUNT]{glm::vec3{0.f}, glm::vec3{0.f}};
     if (!busy)
     {
+        // The body's frame: the head's level forward, its right, up (whatever the hands' height).
         const float     yaw = glm::radians(s.headAngles.y);
         const glm::vec3 ahead{za::cos(yaw), za::sin(yaw), 0.f};
+        const glm::vec3 right{za::sin(yaw), -za::cos(yaw), 0.f};
         for (int h = 0; h < HAND_COUNT; h++)
         {
-            const glm::vec3 rel = s.ownVel[h] - s.headVel;
-            fwd[h]              = glm::dot(rel, ahead);
-            speed[h]            = glm::length(rel);
+            const glm::vec3 v = s.ownVel[h] - s.headVel;
+            rel[h]            = glm::vec3{glm::dot(v, ahead), glm::dot(v, right), v.z};
         }
     }
-    detect(d, fwd, speed, busy, dt);
+    detect(d, rel, busy, dt);
 }
 
 float topSpeed(float walk, float run)

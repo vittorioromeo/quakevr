@@ -1739,6 +1739,7 @@ void test_f()
 void captureLieProbe(const Body& b, const hands::State& s)
 {
     rollTestFrame(b, s);
+    liebackTestFrame(b, s);
     if (!probe.armed)
     {
         return;

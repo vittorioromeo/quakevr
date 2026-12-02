@@ -401,6 +401,7 @@ void init()
     Cmd_AddCommand("vr_body_pitch_test", bodyPitchTest_f);
     initLie();
     initRoll();
+    initLieback();
     initGaitTest();
     proneroll::init();
 }

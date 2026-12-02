@@ -5141,6 +5141,17 @@ QVR_SLIDER_BYNAME(vr_menu_scale,
                   ext(0.02f, 1.5f),
                   "Scale multiplier for the menu: the size of one of its pixels, in world units.")
 QVR_SLIDER_BYNAME(vr_menu_distance, "Menu Distance", 24.f, 256.f, 1.f, "%.0f", ext(8.f, 600.f), "Distance of the menu from the anchor point.")
+QVR_SLIDER(vr_intermission_panel_scale,
+           "Level End Screen Size",
+           1.f,
+           4.f,
+           0.1f,
+           "%.1fx",
+           ext(0.5f, 6.f),
+           "The end of a level's stats and an episode's end text in front of you, this many times the HUD's size.")
+QVR_TOGGLE(vr_menu_bindpanel_headset,
+           "Bindings Reminder",
+           "The VR controllers' bound buttons in the menus' bottom left corner, with Setup Bindings (where the menu leaves room).")
 QVR_CYCLE_BYNAME(
     vr_menu_grab,
     "Move the Panel",

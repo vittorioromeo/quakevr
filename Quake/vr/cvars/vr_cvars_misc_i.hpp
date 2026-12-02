@@ -8,6 +8,7 @@
 namespace qvr
 {
 
+extern cvar_t vr_intermission_panel_scale;
 extern cvar_t vr_installer_applied;
 extern cvar_t vr_impact_qc_test;
 extern cvar_t vr_item_objects;

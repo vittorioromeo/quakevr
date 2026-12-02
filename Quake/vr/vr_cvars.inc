@@ -263,10 +263,13 @@ QVR_CVAR(vr_mock_swing, "0", CVAR_NONE)
 QVR_CVAR(vr_mock_swing_both, "0", CVAR_NONE)
 // Mock backend: both hands pump forward and back as in running with this period, in seconds (0: still; vr_armrun_test),
 // vr_mock_armpump_amp metres either side of their rest, in turn (vr_mock_armpump_sync 1: together, as two hands on a gun
-// bobbing), with exact velocities.
+// bobbing), with exact velocities. vr_mock_armpump_tilt tilts the pump's line up from forward-back by that many degrees
+// (90: up and down, as fists pumped by the chest); vr_mock_armpump_one 1 pumps the main hand alone.
 QVR_CVAR(vr_mock_armpump, "0", CVAR_NONE)
 QVR_CVAR(vr_mock_armpump_amp, "0.2", CVAR_NONE)
 QVR_CVAR(vr_mock_armpump_sync, "0", CVAR_NONE)
+QVR_CVAR(vr_mock_armpump_tilt, "0", CVAR_NONE)
+QVR_CVAR(vr_mock_armpump_one, "0", CVAR_NONE)
 // Mock backend: 1 reports the grip's (the palm's) velocity too, as the OpenXR backend does for a Touch controller with
 // vr_controller_legacy_pose (throws then go with the palm, as in the headset); 0 (the default): the raw pose's only.
 QVR_CVAR(vr_mock_grip_velocity, "0", CVAR_NONE)
@@ -1023,8 +1026,8 @@ QVR_CVAR(vr_move_hold, "0.4", CVAR_ARCHIVE)
 QVR_CVAR(vr_move_autorun, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_move_autorun_threshold, "0.9", CVAR_ARCHIVE)
 // Arm-swing sprint (vr_armrun.cpp; his ask, 2026-11-30): 1, in a headset, the moving stick's top speed is a middle one
-// between the walk and the run (vr_armrun_base), and swinging the arms as in running (alternating pumps, forward and
-// back) eases it up to a sprint (vr_armrun_sprint) while the swinging goes on, back down after. It replaces the Default
+// between the walk and the run (vr_armrun_base), and swinging the arms as in running (the two hands in turn, at any
+// height: forward and back at the sides, pumping by the chest) eases it up to a sprint (vr_armrun_sprint) while the swinging goes on, back down after. It replaces the Default
 // Speed, the speed button and Walk Into Run while on. 0 (the default): off.
 QVR_CVAR(vr_armrun, "0", CVAR_ARCHIVE)
 // 1: the arm-swing sprint's detector state floating ahead of the eyes (Debug > Reports; vr_armrun_report prints it).
@@ -1245,6 +1248,8 @@ QVR_CVAR(vr_sbar_offset_yaw, "1.6", CVAR_ARCHIVE)
 QVR_CVAR(vr_sbar_offset_roll, "-0.3", CVAR_ARCHIVE)
 QVR_CVAR(vr_height_calibration, "1.646099", CVAR_ARCHIVE)
 QVR_CVAR(vr_menu_distance, "150", CVAR_ARCHIVE)
+QVR_CVAR(vr_intermission_panel_scale, "2", CVAR_ARCHIVE) // vrmenu3: the end of a level's stats and an episode's end text in the headset, this many times the HUD panel's size (his note e1m2_2026-12-02_17-21-55: "twice as big in VR")
+QVR_CVAR(vr_menu_bindpanel_headset, "1", CVAR_ARCHIVE) // vrmenu3: the headset's menus' bindings reminder (the VR controllers' bound buttons) with Setup Bindings, bottom left (vr_menuui.cpp drawBindPanel)
 // The floating keyboard (vr_vkeyboard.cpp): shown with the menus (0 never); on a flat screen 0 never, 1 with a gamepad as the
 // last input, 2 always (Search, Console, Map Library); its place from the menu panel's bottom middle (cm right, up,
 // towards you: its top edge), its width (a share of the panel's), its tilt back (degrees). Dragged and resized with the laser.

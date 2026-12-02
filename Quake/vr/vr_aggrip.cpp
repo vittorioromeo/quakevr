@@ -55,7 +55,7 @@ constexpr GlobalRow globalDefaults[] = {
     // and the enforcer's Second from his vr_agrunt_grips of 2026-10-25 17:50, approved 2026-10-25)
     {0, aggrip::Main, -1.13f, 0.16f, 2.71f, -19.0f, -87.8f, -5.2f},
     {0, aggrip::Off, 3.56f, -0.32f, -0.81f, 10.0f, -78.5f, -81.2f}, // (the left hand's rest hold is under a barrel: a pistol grip turned into it)
-    {0, aggrip::Second, -3.21f, -0.55f, -0.56f, -35.4f, 27.2f, -24.5f},
+    {0, aggrip::Second, 0.59f, -2.65f, -1.06f, -26.0f, 25.4f, -37.6f},
     {1, aggrip::Main, 1.96f, -0.45f, 3.23f, 15.0f, -56.8f, -2.7f},
     {1, aggrip::Off, 0.89f, -0.53f, -2.72f, -11.5f, -87.1f, -153.0f},
     {1, aggrip::Second, 12.09f, 9.17f, -0.14f, -39.5f, 9.1f, 33.2f},

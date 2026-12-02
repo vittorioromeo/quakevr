@@ -17,6 +17,7 @@
 #include "cvars/vr_cvars_menu.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_i.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_v.hpp"
@@ -297,10 +298,18 @@ void drawFacing(const hands::State& s, const glm::vec3& angles, float height, co
     return key_dest != key_menu;
 }
 
+// The end of a level's stats and an episode's end text (the intermission, shown for the game): the first panel this
+// many times its size (vr_intermission_panel_scale; his note e1m2_2026-12-02_17-21-55: "a bit too small. It should be
+// twice as big in VR"), grown about its middle. 1 otherwise.
+[[nodiscard]] float intermissionScale(int instance)
+{
+    return instance == 0 && cl.intermission && shownForGame() ? za::clamp(vr_intermission_panel_scale.value, 0.5f, 6.f) : 1.f;
+}
+
 // Panel `instance`'s quad: where a hand put it, else in front of the head.
 void menuPanelQuad(const hands::State& s, int instance, glm::vec3& corner, glm::vec3& xAxis, glm::vec3& yAxis)
 {
-    const float          height    = panelHeight();
+    const float          height    = panelHeight() * intermissionScale(instance);
     const MenuPlacement& placement = menuPanels[instance].placement;
     const gfx::RenderTarget& target = menuCanvas(instance).tex ? menuCanvas(instance) : canvas; // (its shape: the canvas's)
     if (!placement.placed || (instance == 0 && shownForGame()))
@@ -483,7 +492,7 @@ void drawCenterPanel(const hands::State& s)
     {
         return window;
     }
-    const float height = za::fmax(menuui::styledPanelHeight(), 200.f * vr_menu_scale.value);
+    const float height = za::fmax(menuui::styledPanelHeight(), 200.f * vr_menu_scale.value * intermissionScale(0));
     const float pixels = resolution * eyePixelsPerTan * height / za::fmax(1.f, vr_menu_distance.value);
 
     // Whole steps of 64 rows (a slider dragged doesn't make it again each frame), at most 4096 across (about 50 MB with its mipmaps).
@@ -670,6 +679,15 @@ void intermissionTestFrame()
         // (Its yaw: the panel stays level at the head's height, so a pitched head is off by its pitch.)
         const float yawOff = za::fabs(za::remainder(glm::degrees(za::atan2(to.y, to.x)) - s.headAngles.y, 360.f));
         tally.check(yawOff < 10.f, name, va("the panel in front of the head (%.1f degrees off its yaw)", yawOff));
+        // vrmenu3 (his note e1m2_2026-12-02_17-21-55): vr_intermission_panel_scale times the HUD panel's height.
+        const float hudHeight = 200.f * vr_menu_scale.value;
+        const float want      = hudHeight * za::clamp(vr_intermission_panel_scale.value, 0.5f, 6.f);
+        tally.check(za::fabs(glm::length(yAxis) - want) < 0.01f * want && glm::length(yAxis) > hudHeight * 1.01f,
+                    name,
+                    va("the panel %.1f units high, vr_intermission_panel_scale %.2f times the HUD's %.1f",
+                       glm::length(yAxis),
+                       vr_intermission_panel_scale.value,
+                       hudHeight));
         if (t.stage == 2)
         {
             tally.check(!VR_CenterPrintOnWrist(), name, "the episode's end text on the panel, not in the wrist's hologram");

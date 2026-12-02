@@ -7,6 +7,7 @@
 #include "vr_api_client.h"
 #include "vr_bindsetup.hpp"
 #include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_menu.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include <glm/vec2.hpp>
 #include "strl_fn.h"
@@ -437,6 +438,27 @@ void setupBindings()
     }
     M_Menu_Keys_At("vr_flat_key_lean_left"); // (the flat keys' first row: their group)
     Con_DPrintf("bindpanel: Setup Bindings: Options > Controls, flat keys\n");
+}
+
+bool inHeadsetMenus()
+{
+    return vr_menu_bindpanel_headset.value != 0.f;
+}
+
+int headsetRows(gadget::BindPanelRow* out, int max)
+{
+    return controllerRows(headsetDevice(), out, max);
+}
+
+void setupHeadsetBindings()
+{
+    if (bindsetup::open(headsetDevice()))
+    {
+        Con_DPrintf("bindpanel: Setup Bindings: the VR controllers' binding screen\n");
+        return;
+    }
+    VR_BindSetup_Open(); // (as VR Settings > Controls > Controller Bindings: no controller model, Options > Controls)
+    Con_DPrintf("bindpanel: Setup Bindings: VR_BindSetup_Open\n");
 }
 
 namespace

@@ -2554,6 +2554,12 @@ za::Vector<Item> pageDebugTools()
             .help("vr_menu_quick_test: the main menu's rows (Play Tutorial, Go to Hub, Advanced Settings; VR Calibration only with VR on), the corner's buttons named as their pages (Console only with VR on), a long page's scrollbar 8 wide, clear of the status box, lit hovered and dragged. Prints its verdict line."),
         command("Console Zone Test", "vr_console_zone_test")
             .help("vr_console_zone_test: the drop-down console in the headset opened: its rectangle lies inside the menus' central zone and, at full height (con_height_vr 1, the headset's own console height), fills it; its text is not much smaller than the menus'. Prints \"console_zone: N passed, M failed\"."),
+        command("Console Page Test", "menu_vr consolepagetest")
+            .help("menu_vr consolepagetest: the corner's Console page opened: its text and line inside the content column, clear of the shortcut bar. Prints \"console_page_test: N passed, M failed\"."),
+        command("VR Bindings Reminder Test", "vr_menu_bindpanel_vr_test")
+            .help("vr_menu_bindpanel_vr_test (headset): the main menu's bindings reminder shows the VR controllers' bound buttons; its Setup Bindings pressed with the laser opens Controller Bindings. Prints \"bindpanel_vr_test: N passed, M failed\"."),
+        command("Laser Fingertip Test", "vr_laser_finger_test")
+            .help("vr_laser_finger_test (headset, hands drawn): each laser leaves its index fingertip as if fully extended; the triggers squeezed, the finger curls and the origin stays put. Prints \"laser_finger_test: N passed, M failed\"."),
         command("Menu Layout Test", "vr_menu_layout_test")
             .help("vr_menu_layout_test: the sidebar at the panel's left edge with OBS and Recording after Relighting, the zoom buttons over the version box, the bindings in their box in the bottom left corner, the logo at the right edge, nothing overlapping; the main menu, then Options. Prints its verdict line."),
         command("Menu Stops Walking Test", "vr_menu_stop_test")

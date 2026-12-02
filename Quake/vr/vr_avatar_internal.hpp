@@ -353,6 +353,9 @@ void initLie();
 // proneroll (vr_avatar_roll.cpp): vr_prone_roll_test, run from each posed local body (captureLieProbe).
 void rollTestFrame(const Body& b, const hands::State& s);
 void initRoll();
+// lieback (vr_avatar_lieback.cpp): vr_prone_back_test, run from each posed local body (captureLieProbe).
+void liebackTestFrame(const Body& b, const hands::State& s);
+void initLieback();
 // tpbody (vr_avatar_gaittest.cpp): vr_flattpbody_test, run from each posed local body.
 void gaitTestFrame(const Body& b, const hands::State& s);
 void initGaitTest();
