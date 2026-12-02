@@ -318,7 +318,7 @@ layout(location = 3) uniform int HasRates;
 layout(location = 4) uniform vec4 Quest;     // the Quest's density zones: the focal point (the drawn part's -1..1), gain (0: none), area
 layout(location = 5) uniform vec2 SceneSize; // the drawn part's pixels
 layout(location = 0) out vec4 Out;
-void foveatedMain()
+void main()
 {
     vec4 c = vec4(0.0);
     if(HasRates != 0)

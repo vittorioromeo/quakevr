@@ -137,7 +137,7 @@ constexpr const char* easuMain = R"(
 AF4 FsrEasuRF(AF2 p) { return textureGather(Source, p, 0); }
 AF4 FsrEasuGF(AF2 p) { return textureGather(Source, p, 1); }
 AF4 FsrEasuBF(AF2 p) { return textureGather(Source, p, 2); }
-void upscaleMain()
+void main()
 {
     if(Reach > 0.0 && length((gl_FragCoord.xy - Lens.xy) * Lens.zw) > Reach)
     {
@@ -169,7 +169,7 @@ layout(location = 0) out vec4 Out;
 constexpr const char* composeMain = R"(
 AF4 FsrRcasLoadF(ASU2 p) { return texelFetch(Up, clamp(p, ivec2(0), textureSize(Up, 0) - 1), 0); }
 void FsrRcasInputF(inout AF1 r, inout AF1 g, inout AF1 b) {}
-void upscaleMain()
+void main()
 {
     vec2 p = gl_FragCoord.xy - Offset;
     float w = 1.0;
@@ -235,7 +235,7 @@ constexpr const char* nisOutEye    = "layout(binding = 7, rgba8) uniform writeon
 constexpr const char* nisOutWindow = "layout(binding = 7, rgba16f) uniform writeonly image2D out_texture;\n";
 
 constexpr const char* nisMain = R"(
-void upscaleMain()
+void main()
 {
     NVScaler(gl_WorkGroupID.xy + uvec2(BlockOffsetX, BlockOffsetY), gl_LocalInvocationID.x);
 }
