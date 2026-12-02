@@ -458,7 +458,8 @@ void armedGripsDragMode()
         open("Death Knights", pageIndex(pageArmedPackDKnight))
             .help("Where the pack sits on a death knight's back; changes show at once."),
         open("Enforcers", pageIndex(pageArmedPackEnforcer))
-            .help("Where an enforcer's own pack sits on its back, and its weight; changes show at once."),
+            .help("Where an enforcer's own pack sits on its back, its weight, and where a flamethrower's or poison sprayer's "
+                  "tank sits on it; changes show at once."),
         row(opt::vr_worn_backpack_mass),
     };
 }
@@ -476,6 +477,15 @@ void armedGripsDragMode()
         row(opt::vr_worn_backpack_enforcer_yaw),
         row(opt::vr_worn_backpack_enforcer_roll),
         row(opt::vr_worn_backpack_enforcer_mass),
+        // (enftank) The flamethrower's or poison sprayer's tank an enforcer wears: its own place (QC
+        // VR_FuelTank_WornPlace), on its pack's back.
+        header("Enforcers: Fuel Tank"),
+        row(opt::vr_adgun_tank_worn_enforcer_back),
+        row(opt::vr_adgun_tank_worn_enforcer_side),
+        row(opt::vr_adgun_tank_worn_enforcer_up),
+        row(opt::vr_adgun_tank_worn_enforcer_pitch),
+        row(opt::vr_adgun_tank_worn_enforcer_yaw),
+        row(opt::vr_adgun_tank_worn_enforcer_roll),
     };
 }
 

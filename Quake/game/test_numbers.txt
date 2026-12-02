@@ -427,7 +427,7 @@ dispatch vr_ragsmash_test Quake/game/vr_ragsmash_test.cpp VR_RagSmash_TestFrame 
 dispatch vr_rag1108_test Quake/game/vr_rag1108_test.cpp VR_Rag1108_TestFrame request loose
 
 vr_rag1108_test 1         vr_rag1108_test.cpp               (removed outright: an armed one's worn pack, weapon and back tank go with it, never torn off later)
-vr_rag1108_test 2         vr_rag1108_test.cpp               (the back tanks beside the worn packs, every kind: off the pack, to the right; a screenshot)
+vr_rag1108_test 2         vr_rag1108_test.cpp               (the back tanks beside the worn packs, every kind: off the pack, to the right; the enforcer's on its pack's back, wholly out of it, its own side cvar moving it and not the grunt's (enftank); a screenshot)
 vr_rag1108_test 3         vr_rag1108_test.cpp               (the gib rule: small hits never fully gib a corpse, one big hit or explosions do)
 vr_rag1108_test 4         vr_rag1108_test.cpp               (shoves on ones getting up: back down, a balance step, the old get-up's frames)
 vr_rag1108_test 5         vr_rag1108_test.cpp               (test 4, its one-hand shove later in the rise: nearly up, a balance step)

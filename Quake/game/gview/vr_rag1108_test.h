@@ -51,6 +51,8 @@ struct qgv_vr_rag1108_test
 	game::Ent vr_r18_c; // 39627
 	game::Ent vr_r18_d; // 39628
 	game::Ent vr_r18_e; // 39629
+	int _39630[48400];
+	float cvarh_vr_adgun_tank_worn_enforcer_side; // 88030
 };
 
 #endif
