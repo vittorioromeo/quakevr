@@ -2366,6 +2366,7 @@ void SCR_UpdateScreen (void)
 	V_UpdateBlend (); //johnfitz -- V_UpdatePalette cleaned up and renamed
 
 	// QVR BEGIN: the views drawn: splitscreen's seats, or the headset's eyes and mirror; frame generation's HUD-less copy
+	VR_WaterUiMaskFrame (); // QVR: flat under water: the 2D layers keep their coverage, so the post-process's warp leaves them alone
 	VR_ProfileBeginGPU ("3D"); // QVR: profile
 	if (!split) // QVR (sightmixed): the one seat's iron sights in its colour: the headset's eyes the headset seat's, not the
 		VR_SightsApply (); // desk seat's left by its pass (SCR_DrawDeskSeat), nor the last tile's after a seat left
@@ -2396,6 +2397,9 @@ void SCR_UpdateScreen (void)
 
 	VR_Begin2D (); // QVR: to a canvas shown in the headset
 	GL_Set2D ();
+	// QVR BEGIN: flat under water: the 2D layer's coverage kept, so the post-process's warp leaves it alone
+	VR_WaterUiMaskBegin (!split); // (splitscreen: each seat's tile was cleared in its pass, its HUD there)
+	// QVR END
 
 	//FIXME: only call this when needed
 	// QVR BEGIN: splitscreen: the tiles are the seats'
@@ -2473,6 +2477,9 @@ void SCR_UpdateScreen (void)
 
 	Draw_ResetClipping (); // QVR: (and flushed) a clip rectangle left on (a mod's QC without drawresetcliparea) would cut the canvas's draw into the window and the next frame's clears
 	VR_End2D (SCR_DrawWindowHud); // QVR
+	// QVR BEGIN: (the usual blend back)
+	VR_WaterUiMaskEnd ();
+	// QVR END
 	VR_ProfileEnd (); // QVR
 
 	GL_EndGroup ();

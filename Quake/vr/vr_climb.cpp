@@ -6141,7 +6141,8 @@ bool mantlePlant(Pin& pin, int hand, int bits, int serial, const glm::vec3& at, 
     const float     lift  = (p.armed ? plantFistLift : plantPalmLift) * m;
     const glm::vec3 S     = sh.joint;
     p.topZ                = at.z;
-    const glm::vec3 reach = at + in * (plantPalmAhead * m) + up * lift;
+    const float     back  = za::clamp(vr_flat_mantle_hand_back.value, 0.f, 8.f); // (mantlehands: toward the lip's edge)
+    const glm::vec3 reach = at + in * (plantPalmAhead * m - back) + up * lift;
     if (!p.planted)
     {
         const float elbowZ  = at.z + plantElbowLift * m;
@@ -6155,7 +6156,7 @@ bool mantlePlant(Pin& pin, int hand, int bits, int serial, const glm::vec3& at, 
             (across - outOf >= leastIn - 0.5f || over >= 0.95f * upper))
         {
             const float elbowIn = za::max(leastIn, across - outOf);
-            p.elbow             = at + lip * glm::dot(S - at, lip) + in * elbowIn;
+            p.elbow             = at + lip * glm::dot(S - at, lip) + in * (elbowIn - back);
             p.elbow.z           = elbowZ;
             glm::vec3 way       = at + in * (elbowIn + fore) - p.elbow;
             way.z               = 0.f;
@@ -7675,6 +7676,12 @@ int qvr::climb::flatMantles(edict_t* ent, bool& mantling)
     const Climber* c = climberOf(ent);
     mantling         = c && c->phase == Phase::Mantling;
     return c ? c->flatMantles : 0;
+}
+
+bool qvr::climb::climbing(edict_t* ent)
+{
+    const Climber* c = climberOf(ent);
+    return c && c->phase != Phase::Free;
 }
 
 int qvr::climb::flatRopes(edict_t* ent, bool& climbing)

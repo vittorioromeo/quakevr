@@ -16077,3 +16077,36 @@ His flat note 2026-12-02 item 2 (fb1127n/rope_broken_1202.webp: third person, th
   earlier action in his session: a mantle, a wall jump, crawling), his steps to get it would let a test catch it.
 - Shots: C:/OHWorkspace/qvr-kit/review/ropefix4/after_{rope,pole,chain,strung,strungpole}.png (first person),
   after_tp_{rope,strungpole}.png (third person).
+## walljump3: no wall jump mantling or out of water; a real push off; the foot on the wall; a solid kick (branch agent/walljump3, 2026-12-02)
+- His flat note 1 (words_1202flat.md): wall jumps fired as he mantled or climbed out of water; an upright jump into a
+  wall could be a plain double jump; the drawn leg went into the wall; a "bouncing ball or trampoline" sound.
+- Why it fired: (1) sv_user.c ran VR_ClassicWallJump only on the walk branch, so swimming and the water jump out never
+  followed the jump key: the swim's held jump came back as a "new press" the frame he rose to waterlevel 1 by the pool's
+  edge, and the edge (a wall within reach) took it. (2) Flat ladders, ropes and holds on brush models/props are not
+  hangPath (moving holds), so a press there (a rope's jump off, a ladder's push off) ran the step. (3) A ledge's face
+  (a mantle block, the pool's edge) is a wall to the step: a press re-tried at a ledge kicked off it.
+- Fixes: walljump::hold (vr_walljump.hpp): in water or a water jump out (any waterlevel in the air), any climb phase
+  (climb::climbing: hanging, slipping, mantling, still or moving holds; pmove's hang and mantle moves too), not walking:
+  the key followed, the count given back, and no wall jump for vr_walljump_grace (0.5 s; the cooldown held up, so no new
+  state). sv_user.c calls the step on the swim and water-jump branches too. A wall counts only where a line
+  vr_walljump_ledge (16) over his box's top meets it (lower: a ledge, the mantle's reach is eyes + 24).
+- Push off: bankShot adds at least vr_walljump_out_speed (150 u/s) straight off the wall (the along part cut to stay
+  within the top speed). Measured: that push alone did not survive: Quake's air control with forward held into the wall
+  cancelled 150 u/s in 4 frames. walljump::keepOff drops the wish's part back into the wall within
+  vr_walljump_cooldown of a wall jump (SV_AirMove's VR_WallJumpWish and pmove's airMove alike).
+- Foot: walljump::leg traces from the hip out past the foot (worldtrace::world, the client's): the foot plants
+  vr_walljump_leg_gap (1.5) off the face. The sound: wallKick played Material::Soft heavy (soft_h*, Kenney's
+  impactSoft_heavy) on stone, plus a hand's grab. Now a boot's heavy step (vr/step_boot*) and the material's heavy knock
+  (wood_h, metal_h, stone: vr/step_thud*); stomp's floor case shares it.
+- Test: vr_walljump_test cases 8-10 + the sound table: upright (>= out speed off the wall; the foot 1.6 off the wall,
+  never behind), mantling (vrtesthall's 72 block, re-press in the air; flat mantles onto it), out of the water (pool,
+  jump mashed; flat gets out). Flat 64/0, headset 62/0. With ledge/grace off the water case wall-jumps (the test bites).
+  New tunables (Tunables > Movement > Wall Jumps): vr_walljump_out_speed, _ledge, _grace, _leg_gap.
+
+## uwmenu: the underwater warp no longer distorts the menu on a flat screen (branch agent/uwmenu, 2026-12-02)
+
+Flat screen under water: the post-process warped the whole window, menu, console and HUD included. SCR_UpdateScreen now clears the target alpha after GL_Set2D (VR_WaterUiMaskBegin, vr_water.cpp) and the 2D layer draws with the canvas blend (VR_CanvasBlend, separate alpha), so alpha = 2D coverage; the post-process (WaterParams.w) keeps any covered pixel unwarped (a fade too: the dimmed world behind a menu is not warped). Headset eyes already drew their UI after the post; the VR window mirror is unchanged. Check: vrtutorial setpos 3920 800 120, togglemenu, screenshot, with and without vr_water_wobble 0 / vr_water_underwater 0: menu text and box pixels equal (before: text edges and box borders shifted). water_view_test 4/0.
+## mantlehands (posebake)
+vr_flat_mantle_hand_back (default 1, 0..8 units) shifts the mantle palm/elbow toward the lip edge in mantlePlant. Default 1 not 2: the 4-lip elbow-fold check (min 40 deg) tightens ~7 deg/unit, so its floor is now 34. flatmantle 43/0.
+
+(uwmenu follow-up) Splitscreen: each seat pass clears its tile alpha after its view and masks its HUD/menu; the shared 2D layer adds to it (VR_WaterUiMaskFrame/Begin(clear)/End). New vr_water_ui_test (Debug > Tests; Misc/quakevr/water_ui_test.sh): every view forced wet, menu open, the window read back masked / unmasked / no warp: flat 2/0 (masked 799 px off, unmasked 66575), 2 seats 2/0 (267 vs 68301). VR window mirror unchanged (headset: no mask).

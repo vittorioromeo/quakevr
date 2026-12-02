@@ -2523,6 +2523,7 @@ QVR_TUNABLE(vr_flat_mantle_elbow_ease, "0.08") // mantle3: on a flat mantle (the
 QVR_TUNABLE(vr_flat_mantle_catch, "0.15") // mantle4: seconds a flatscreen mantle's body waits where it caught the ledge before it rises (the hands reaching up onto it, the arms almost straight; 0..0.4): all of it for a top a forearm or more over the shoulders, less for a lower one, none for one under them (vr_climb.cpp flatMantle). 0: off
 QVR_TUNABLE(vr_flat_mantle_rise_ease, "0.35") // mantle4: then the share of the rest of its time (0..0.9) the body takes to come up to speed from still: it rises gradually as the arms fold (pmove::mantleStep). 0: at once, as before
 QVR_TUNABLE(vr_flat_mantle_release_rise, "1") // mantle4: the hands on the ledge let go once the shoulders are this many upper arms over its top (0..2; 1: the torso at the ledge, the upper arms upright over the elbows), the arms easing back to their own pose (vr_climb.cpp mantlePlant; vr_flat_mantle_release lets go first if it comes first). 0: off
+QVR_TUNABLE(vr_flat_mantle_hand_back, "1") // mantlehands: the hands on the ledge sit this many units back toward its edge (0..8; flat and third person; 0: as before)
 QVR_TUNABLE(vr_flat_mantle_release_time, "0.2") // mantle4: seconds the hands take to ease back to their own pose from the ledge (0.05..0.6; 0.12 before)
 QVR_TUNABLE(vr_flat_mantle_elbow_rate, "360") // mantle3: and turns at most this fast (degrees a second): no flip in a frame
 QVR_TUNABLE(vr_flat_ladder_speed, "100") // flatscreen ledge ladder (vr_flat_ladder): how fast he climbs up or down it (units/s, 20..400)
@@ -3435,6 +3436,9 @@ QVR_TUNABLE(vr_walljump_bank, "1") // the bounce's weight in the way out (the st
 QVR_TUNABLE(vr_walljump_wish, "0.35") // the stick's way's weight in the way out
 QVR_TUNABLE(vr_walljump_look, "0.1") // the camera yaw's weight in the way out (a very little)
 QVR_TUNABLE(vr_walljump_min_out, "0.35") // the way out's share off the wall at least (0: may run along it, 1: straight out)
+QVR_TUNABLE(vr_walljump_out_speed, "150") // units/s straight off the wall a wall jump gives at least (walljump3, his words 2026-12-02: "jumping upright into a wall without horizontal momentum should still push the player away from it"; 0: no such rule)
+QVR_TUNABLE(vr_walljump_ledge, "16") // units: a wall counts only where it rises at least this far over his box's top; a lower one is a ledge to climb, not a wall to jump off (walljump3: no wall jump as he mantles or climbs out of water; 0: any wall)
+QVR_TUNABLE(vr_walljump_grace, "0.5") // seconds: no wall jump this soon after swimming, a water jump out, a mantle or a hold (a ledge, a ladder, a rope) (walljump3)
 QVR_TUNABLE(vr_walljump_up, "280") // units/s up a wall jump gives (or what he rises at already, if faster); a jump off the ground is 270
 QVR_TUNABLE(vr_walljump_stamina, "15") // stamina a wall jump costs (the melee's pool; a one-handed shove's 15); short of it, no wall jump
 QVR_TUNABLE(vr_walljump_grunt, "1") // the jump's grunt again, this loud (0: none)
@@ -3443,3 +3447,4 @@ QVR_TUNABLE(vr_walljump_leg_time, "0.4") // seconds: the drawn foot's kick off t
 QVR_TUNABLE(vr_walljump_leg_out, "0.3") // the share of that time the foot takes out to the wall (the rest: back down)
 QVR_TUNABLE(vr_walljump_leg_height, "0.45") // where the foot meets the wall: this share of the leg's length under the hip
 QVR_TUNABLE(vr_walljump_leg_reach, "0.95") // the leg's reach to the wall at most, a share of its length (the foot stops short of a farther wall)
+QVR_TUNABLE(vr_walljump_leg_gap, "1.5") // units: the kicking foot's sole stays this far off the wall (a line from the hip to the wall: the foot plants on it, never through it; walljump3)
