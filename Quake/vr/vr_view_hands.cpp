@@ -2185,7 +2185,13 @@ void noteIndexTip(int hand, const RigHand& rh)
     glm::vec3       fwd, right, up;
     hands::angleVectors(s.rot[hand], fwd, right, up);
     const glm::vec3 d = tip - s.pos[hand];
-    indexTips()[hand] = {{glm::dot(d, fwd), glm::dot(d, right), glm::dot(d, up)}, host_framecount};
+    // (vrmenu3: the finger fully extended, its curls 0, for the menus' laser: it never moves with the curl.)
+    constexpr float straightCurls[handrig::jointsPerFinger]{};
+    grasp::fingerPoints(rh.pose, handrig::Index, straightCurls, p);
+    const glm::vec3 e = glm::vec3{rh.rigToWorld * glm::vec4{drawnInRig(rh, p[3]), 1.f}} - s.pos[hand];
+    indexTips()[hand] = {{glm::dot(d, fwd), glm::dot(d, right), glm::dot(d, up)},
+                         host_framecount,
+                         {glm::dot(e, fwd), glm::dot(e, right), glm::dot(e, up)}};
 }
 
 // setupRigHand's phases. What the palm's and the fingers' share of a frame read.
