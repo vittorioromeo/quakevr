@@ -16771,3 +16771,23 @@ seats); vr_seat_mixed_test checks both ways (the desk seat hurt, then the headse
 VR host, B flat and remote; vr_debug_pain's painhit lines at each client): 9/0. The seat-local "hit" case's rumble check
 (sound, not haptics) failed now and then for a seat that was not hit (2 and 4 seats: it heard the hit's pain over a quarter
 of the actor's rise); its flinch, flash and kick were 0 there, so the failure is not from this change.
+
+## A hit's screen blood is the hit player's alone (branch agent/bloodseat, 2026-12-03)
+
+Same class as hitflinch: the screen blood (Quake/vr/vr_blood.cpp: the hits' red edges and the low-health beat) kept its
+hits, clock and beat in one file-scope set that every seat's view pass drew, so one player's hit bled every seat's screen.
+They are now the seat's own (`seat::Part::Blood`; V_ParseDamage runs with the hit player's seat current, each view pass
+with its own). The other damage feedback was already per seat: the damage tint (cl.cshifts), the view kick (seatview_t),
+the flat hit marks and punch (Part::FlatHit), the visor's glitch (Part::Visor), the hands' flinch (Part::PainKnock).
+`blood::hitShown()` (a hit's blood on the current seat now) is for the tests.
+
+Pad rumble leak (hitflinch's occasional seat-local rumble FAIL): Quake/vr/iw/snd_mix_seatlevels.c shared the mix's level
+out by each channel's volume alone, so a seat with any channel playing at volume (a near-silent tail) took a part of the
+hurt player's pain and rumbled (seen: 0.006>0.043 against the actor's 0.195; the limit is a quarter of it). The share is
+now volume times the loudness of the channel's own samples in the stretch (every 8th read): the unhurt seats' rise fell to
+0.005 or less.
+
+Tests: vr_seat_local_test's "hit" case also requires the actor's blood and no other seat's: seat_local_test.sh 2/3/4 seats
+206/0; vr_seat_mixed_test checks both ways (the desk seat hurt, then the headset player): 110/0; a vr_blood_test /
+vr_blood_info smoke (one seat: a left hit's edge, the low-health beat) as before. Not changed: vr_bodyblood.cpp's arm drops
+and vr_gore.cpp's floor drops follow the first seat to run them each frame (one body's, not a leak to the others).
