@@ -16481,3 +16481,33 @@ profile 2026-12-03" (3440x1440, 1 and 2 seats, 7 scenes). At that size on a 4090
   follows the blade's line as it was when the pull began (vr_embed_prop_test.cpp propbladePull, half a unit a frame as
   before): "slid off the tip", the hand 0.34 cm from its hold (under 0.5), fit 0.06, turned 0.1 degrees. 15/0. Whether the
   sword should turn that much when the other hand pulls a gib along it is a feel question for VR.
+
+## beta8: 1.2.0-beta8 published (branch agent/beta8, 2026-12-02)
+
+His words (night 2026-12-02): "... Also cut a new beta and release on Github".
+- **Published:** https://github.com/vittorioromeo/quakevr/releases/tag/v1.2.0-beta8, tag v1.2.0-beta8 on 62799f28d
+  (2026-12-02 06:11Z), "Quake VR: UNLEASHED 1.2.0-beta8", pre-release (Latest stays v1.1.0; master untouched, the branch not
+  pushed: -NoBranchPush). Assets: QuakeVR.zip 448 MB (qvr_dlss.dll shipped for the first time, no nvngx_*), QuakeVR-Setup.exe
+  68 MB, QuakeVR.apk 37 MB, latest.json, SHA256SUMS.txt. latest.json read back from the release (feed check), -SkipOnlineInstall.
+- **VERSION** 1.2.0-beta8. **Release APK** (release_apk.sh build on ecae97f1f, the version commit): 1.2.0-beta8, version code
+  1020008, check_apk 31/0 (signer = Android/release-cert.sha256, 504ff939...9119c0). Network version 55 (52 at beta7).
+- **Notes:** RELEASE_NOTES_1.2.md "New in beta 8" (beta 7's section now "Beta 7 (2026-12-01)"): flat play (wall jumps, stomp,
+  kicks, sweep, mantle in first person, ropes, crawl, camera height, third-person camera, F10), DLSS / Frame Generation / Reflex
+  (new in the download), splitscreen (54 -> 275 fps two seats, per-seat underwater, body actions synced, scheme icons, VR + desk
+  fixes), VR (Equipment Anchor, Pouch Grab Button), enemies (downed gunmen fire every gun, Gun Collides With Owner, explosive
+  boxes, lifts), Quest reverb, faster start, Linux builds, CMake + Ninja. PATCH_NOTES_1.2.md: the same by area, v52 -> v55.
+- **Release blockers fixed on the way:**
+  - The beta test profile's build: `'QVR_VERSION' macro redefined` (vr_crash.cpp): CMake's command-line QVR_VERSION is read
+    from VERSION at configure time, qvr_buildver.h is regenerated every build, and a configured tree did not reconfigure on
+    a VERSION change. vr.cmake now adds VERSION to CMAKE_CONFIGURE_DEPENDS (b8e739ccc); every version bump would have hit it.
+  - Installer self-test "packs" (expected 99 hipnotic names, got 22): clang-format (0dab545c3) packed the vr_pack_*.inc lists
+    several names a line and PackLists read only a line's first: the installer checked 22 of hipnotic's 99 required files (and
+    as few of rogue's, mg1's, mg3's). It reads every quoted name now (62799f28d); self-test 66/66.
+  - C: was full (739 MB free; the Dwell self-test needs 762 MB): my earlier runs' out\release folders and the Android
+    release build parked on F:\QVR-Parked\beta8_round25 (the APK was published from there: check_apk wants the unstripped
+    libquakevr.so beside it).
+- **Beta profile:** 12/0 on 62799f28d (scenario_check 331 run, 0 failed); one run before had mp_dm_hostile's known flake
+  ("a given weapon left its hand"), rerun once clean. ThinLTO release build, installer self-tests 66/66, shipped cache, zip
+  allowlist (4595 files), smoke launch of the packaged game: all passed.
+- Open: his tunables.cfg is not in his checkout (C:\OHWorkspace\quakevr-iw\quakevr\tunables.cfg), so the unpromoted-tuning
+  check was skipped (warning). The APK was built on the version commit; the two fixes after it touch no Quest code.
