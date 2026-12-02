@@ -1,8 +1,60 @@
-**Quake VR: UNLEASHED 1.2.0 beta 7**: the seventh preview of the next update. This is a **beta**: expect rough edges, and the standalone Quest version is still **experimental**. Beta 7 makes **big fights on the Quest much faster**, brings **splitscreen** (up to four players on one PC, flat screen), **armoured beasts and elite enemies**, **procedural reloads and kicks on flat screen**, and **one merged Options menu**. Beta 3 to 6 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 7** (network version 52). **Mods that bring their own progs.dat no longer run** (Arcane Dimensions, Quoth and Dwell are unaffected). What came in betas 1 to 6 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
+**Quake VR: UNLEASHED 1.2.0 beta 8**: the eighth preview of the next update. This is a **beta**: expect rough edges, and the standalone Quest version is still **experimental**. Beta 8 is mostly about **flat-screen play**: **wall jumps**, a **stomp**, kicks you can aim, a new **mantle animation** (in first person too), **rope and pole climbing redone**, and **NVIDIA DLSS, Frame Generation and Reflex** for RTX cards. **Two-player splitscreen runs about five times faster**, and **downed gunmen fire every gun** from the floor. Beta 3 to 7 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 8** (network version 55). **Mods that bring their own progs.dat don't run** (since beta 7; Arcane Dimensions, Quoth and Dwell are unaffected). What came in betas 1 to 7 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
 
 **The full patch notes** (every change since 1.1.0, by area): [PATCH_NOTES_1.2.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md) (a draft until the final release).
 
-# New in beta 7
+# New in beta 8
+
+## Flat-screen play
+
+- **Wall jumps**: jump again in the air next to a wall to push off it, up to three times before you land (they cost stamina; also in the headset).
+- **Stomp**: kick while looking almost straight down to stamp on an enemy on the floor: the knee comes up, holds, and the foot drives down, with a sound for what it lands on.
+- **Kicks**: the camera tilts the front kick and the jump kick a little, so you can kick down at a grunt on the floor; a kick that lands on an enemy's gun knocks it away; **Quad Damage** makes kicks hit and push harder. Kicks and shoves throw enemies less far, and less of your run goes into the throw. A second shove or kick on a staggering enemy carries it on and usually topples it.
+- **Leg sweep**: a swoosh even when it misses (and less stamina used), the camera follows the sweep, and it knocks down the training dummy.
+- **Mantling**: a new animation with your forearms on the ledge and the body leaning in, the held weapons staying in your hands, now also seen **in first person** (on by default).
+- **Rope, pole and chain climbing redone**: hand over hand again, the hands gripping by the side with relaxed wrists, the arms in front of you on monkey bars, and no more hands left off the rope after a mantle.
+- **Crawling** lying down is slower and narrower and slides instead of stepping; a weapon held in one hand joins the crawl.
+- The camera sits at your body's eye height (your legs are full length again); the flashlight beam barely bobs while running; a held wall torch's flame keeps up with you; the underwater view now matches VR's and no longer warps the menu and HUD.
+- **Third-person camera**: it follows your ragdoll when you die, has angle offsets for other camera styles, and **F10** toggles it (instead of quitting).
+- **Debug > Show Front Kick Spot** shows where the front kick will land.
+
+## Graphics (flat screen, NVIDIA RTX)
+
+- **NVIDIA DLSS** (Options > Scaling > Upscaling: DLSS, with DLAA to Ultra Performance modes), now in the download; **Sharpening** works on top of it.
+- **DLSS Frame Generation** (2x, 3x, 4x) and **NVIDIA Reflex** (On, On + Boost). DLSS also works in every splitscreen tile.
+
+## Splitscreen and mixed seats
+
+- **Much faster**: two flat seats went from about 54 to about 275 frames a second on our test PC.
+- Each player's own underwater view; kicks, stomps, leg sweeps and wall jumps are seen by the other players (in online multiplayer too); **icons for each player's controls** (headset, keyboard and mouse, gamepad) beside the floating names.
+- **VR + desk seat**: the headset's controllers no longer move the flat-screen player, tools act for the player who used them, the VR player's iron sights keep his own colour, and a player joining on a map with a single start appears beside it instead of telefragging the host.
+- Other players' hands stay smooth at any frame rate.
+
+## VR
+
+- **Equipment Anchor: Headset** (Holster Calibration): holsters and pouches stay where they are relative to your head, whatever your body does.
+- **Pouch Grab Button**: take ammo from the pouches with the trigger, the grip, or either.
+- Lying-down crawling moves your legs as on a flat screen (your arms stay yours).
+
+## Enemies
+
+- **Downed gunmen fire every gun** (shotguns, super nailgun, thunderbolt, launchers), sooner, reload lying down, roll and swivel on the floor to aim at you, and aim the gun itself instead of the forearm.
+- **Gun Collides With Owner** (on): a knocked-down enemy's gun no longer passes through its own body.
+- The expansions' **explosive boxes** (Dimension of the Past and of the Machine) are loose props: push, carry, throw or blow them up.
+- Monsters no longer get crushed by a lift: it waits while one stands under it. The flashlight-dazzle pose only plays while the enemy stands upright.
+
+## Quest standalone
+
+- The room's reverb costs half as much (about 1 ms a frame less in big open maps).
+
+## Start-up, Linux and multiplayer
+
+- **Faster start**: DLSS starts in the background and the hub's first frame comes sooner.
+- **Linux**: the Flatpak and the tarball build again.
+- The Windows build moved to CMake + Ninja (no Visual Studio solution needed to build it).
+- **Network version 55: every player must update to beta 8.**
+- Beta 3's known issues below still apply.
+
+# Beta 7 (2026-12-01)
 
 ## Quest standalone
 
