@@ -239,9 +239,9 @@ inline constexpr Tunable vr_flat_kick_jump_push{"vr_flat_kick_jump_push", "1.2",
 inline constexpr Tunable vr_flat_kick_jump_damage{"vr_flat_kick_jump_damage", "1.2", tunableValue("1.2")};
 inline constexpr Tunable vr_flat_kick_stomp_pitch{"vr_flat_kick_stomp_pitch", "50", tunableValue("50")};
 inline constexpr Tunable vr_flat_kick_stomp_ahead{"vr_flat_kick_stomp_ahead", "8", tunableValue("8")};
-inline constexpr Tunable vr_flat_kick_stomp_radius{"vr_flat_kick_stomp_radius", "8", tunableValue("8")};
-inline constexpr Tunable vr_flat_kick_stomp_damage{"vr_flat_kick_stomp_damage", "1", tunableValue("1")};
-inline constexpr Tunable vr_flat_kick_stomp_stamina{"vr_flat_kick_stomp_stamina", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_flat_kick_stomp_radius{"vr_flat_kick_stomp_radius", "1", tunableValue("1")};
+inline constexpr Tunable vr_flat_kick_stomp_damage{"vr_flat_kick_stomp_damage", "1.5", tunableValue("1.5")};
+inline constexpr Tunable vr_flat_kick_stomp_stamina{"vr_flat_kick_stomp_stamina", "0.4", tunableValue("0.4")};
 inline constexpr Tunable vr_flat_kick_stomp_foot_up{"vr_flat_kick_stomp_foot_up", "3", tunableValue("3")};
 inline constexpr Tunable vr_flat_kick_stomp_body{"vr_flat_kick_stomp_body", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_flat_kick_stomp_raise_time{"vr_flat_kick_stomp_raise_time", "0.18", tunableValue("0.18")};
@@ -249,7 +249,7 @@ inline constexpr Tunable vr_flat_kick_stomp_raise_ease{"vr_flat_kick_stomp_raise
 inline constexpr Tunable vr_flat_kick_stomp_knee{"vr_flat_kick_stomp_knee", "70", tunableValue("70")};
 inline constexpr Tunable vr_flat_kick_stomp_fold{"vr_flat_kick_stomp_fold", "140", tunableValue("140")};
 inline constexpr Tunable vr_flat_kick_stomp_raise_fwd{"vr_flat_kick_stomp_raise_fwd", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_kick_stomp_hold_time{"vr_flat_kick_stomp_hold_time", "0.12", tunableValue("0.12")};
+inline constexpr Tunable vr_flat_kick_stomp_hold_time{"vr_flat_kick_stomp_hold_time", "0.02", tunableValue("0.02")};
 inline constexpr Tunable vr_flat_kick_stomp_time{"vr_flat_kick_stomp_time", "0.08", tunableValue("0.08")};
 inline constexpr Tunable vr_flat_kick_stomp_accel{"vr_flat_kick_stomp_accel", "2.5", tunableValue("2.5")};
 inline constexpr Tunable vr_flat_kick_stomp_overshoot{"vr_flat_kick_stomp_overshoot", "1.5", tunableValue("1.5")};
@@ -271,8 +271,8 @@ inline constexpr Tunable vr_flat_kick_stomp_sound_volume{"vr_flat_kick_stomp_sou
 inline constexpr Tunable vr_flat_kick_stomp_push_depth{"vr_flat_kick_stomp_push_depth", "6", tunableValue("6")};
 inline constexpr Tunable vr_flat_kick_stomp_push_down{"vr_flat_kick_stomp_push_down", "180", tunableValue("180")};
 inline constexpr Tunable vr_flat_kick_stomp_push_along{"vr_flat_kick_stomp_push_along", "60", tunableValue("60")};
-inline constexpr Tunable vr_flat_kick_stomp_limb_damage{"vr_flat_kick_stomp_limb_damage", "2.5", tunableValue("2.5")};
-inline constexpr Tunable vr_flat_kick_stomp_aim_share{"vr_flat_kick_stomp_aim_share", "0.3", tunableValue("0.3")};
+inline constexpr Tunable vr_flat_kick_stomp_limb_damage{"vr_flat_kick_stomp_limb_damage", "3.5", tunableValue("3.5")};
+inline constexpr Tunable vr_flat_kick_stomp_aim_share{"vr_flat_kick_stomp_aim_share", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_flat_swap_in{"vr_flat_swap_in", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_flat_swap_out{"vr_flat_swap_out", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_flat_swap_gap{"vr_flat_swap_gap", "3", tunableValue("3")};
@@ -439,7 +439,7 @@ inline constexpr Tunable vr_flat_crawl_pull{"vr_flat_crawl_pull", "0.35", tunabl
 inline constexpr Tunable vr_flat_crawl_out{"vr_flat_crawl_out", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_flat_crawl_down{"vr_flat_crawl_down", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_flat_crawl_lift{"vr_flat_crawl_lift", "0.12", tunableValue("0.12")};
-inline constexpr Tunable vr_flat_crawl_gun_share{"vr_flat_crawl_gun_share", "0.35", tunableValue("0.35")};
+inline constexpr Tunable vr_flat_crawl_gun_share{"vr_flat_crawl_gun_share", "0.4", tunableValue("0.4")};
 inline constexpr Tunable vr_flat_crawl_pitch{"vr_flat_crawl_pitch", "10", tunableValue("10")};
 inline constexpr Tunable vr_flat_crawl_roll{"vr_flat_crawl_roll", "-60", tunableValue("-60")};
 inline constexpr Tunable vr_flat_crawl_knee{"vr_flat_crawl_knee", "0.35", tunableValue("0.35")};
