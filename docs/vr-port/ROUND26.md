@@ -16607,3 +16607,5 @@ His ask (flat7 item 7): the toolgun preview for ropes, chains and poles should s
   chain longer than the drop, a standing metal pole, a Span rope, a Span slanted pole, a two-point rope and pole). Each
   ghost against the rope made at the same place: thickness, make()'s length, top, the pinned end, chain/pole/metal, and
   the ghost's drawn points as long as the rope: 40/0. Scenario `toolgun_ropeghost`.
+## crouchgun (flat7)
+vr_flat_crouch_gun_fwd / vr_flat_crouch_gun_up (default 0, -10..10, rows "Crouch: Gun Forward/Up" in Debug > Tunables): the held weapon crouched moves that far forward/up, scaled by the crouch ratio (flatplay targetOffset, beside vr_flat_crouch_gun_out). Test: vr_flat_crouchgun_test (5 checks, in flatslide_test.sh), scenario flat_crouch_gun.
