@@ -11,6 +11,7 @@
 
 [New: not yet sorted]
 Flat-screen or VR: at Menu Detail Developer, press the menu's Save Default button twice, the first time since starting the game: no lag spike on either press, the button says "Saved N", and the console names the config and the proposal file. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen: open the Rig Studio on the AD Crossbow Knight (Subject menu) with the rest pose shown: his head looks straight ahead and his hips, chest and feet face forward like the AD Death Guard's, his arms where they were; his poses and taunt still hold their weapons as before. {tags:flatscreen,enemies,mods} {test:pose_lineup}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
