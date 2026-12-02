@@ -59,9 +59,9 @@
     {
       "name": "compdb",
       "displayName": "Windows x64, compile_commands.json only (one file a compile, no precompiled header)",
-      "description": "Configure only (Misc/quakevr/compile_db.py): as release with every game file compiled on its own (QVR_GAME_UNITY=0) and no precompiled header, so each entry of build/win-compdb/compile_commands.json stands alone for clang-tidy, clangd and clang-include-cleaner.",
+      "description": "Configure only (Misc/quakevr/compile_db.py): as release with every engine and game file compiled on its own (QVR_UNITY=OFF, QVR_GAME_UNITY=0) and no precompiled header, so each entry of build/win-compdb/compile_commands.json stands alone for clang-tidy, clangd and clang-include-cleaner.",
       "inherits": "release",
-      "cacheVariables": { "QVR_GAME_UNITY": "0", "QVR_PCH": "OFF" }
+      "cacheVariables": { "QVR_GAME_UNITY": "0", "QVR_UNITY": "OFF", "QVR_PCH": "OFF" }
     },
     {
       "name": "release-tracy",
