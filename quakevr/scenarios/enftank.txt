@@ -1,0 +1,15 @@
+# enftank: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The enforcer's worn fuel tank on its
+# own pack (ROUND26 "enftank"): flamethrower and poison sprayer enforcers, frozen, each turned away and side on (its
+# right, the tank's side, to you), and a flamethrower grunt for comparison (its tank beside its pack, unchanged).
+title Enforcers' fuel tanks on their backpacks (enftank)
+map vrragtriggers
+start 0 0 24 90
+god
+notarget
+cvar vr_agrunt_freeze 1
+spawnarmed monster_vr_enforcer 26 0 110 -51 0 270
+spawnarmed monster_vr_enforcer 26 0 110 -17 0 180
+spawnarmed monster_vr_enforcer 27 0 110 17 0 270
+spawnarmed monster_vr_enforcer 27 0 110 51 0 180
+spawnarmed monster_vr_grunt 26 0 190 0 0 270
+hint Left two: flamethrower enforcers, back and right side; right two: poison sprayer enforcers; behind: a flamethrower grunt. Each enforcer's tank sits on the back of its pack, to its right, hosed to its gun (Worn Backpacks > Enforcers: Fuel Tank to adjust); the grunt's beside its pack as before. Shoot an enforcer's pack off: its tank then sits on its back.

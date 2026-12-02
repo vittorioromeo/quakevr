@@ -1936,6 +1936,20 @@ bool fromAuthored(qmodel_t* model, const aliashdr_t* hdr, const SeedTable& table
                 }
             }
         }
+        // (enftank) A part left thin by the drawn ones (the enforcer's chest: most of it was the cut-out pack, 3 points
+        // left, too few for agbody's body proxies, 8): its drawn vertices weighing a fifth or more on it as well.
+        if (drawnOnly && bone.points.size() < 8)
+        {
+            bone.points.clear();
+            for (const int v : reps)
+            {
+                if (drawnVert[static_cast<za::SizeT>(v)] != 0 &&
+                    (weightOn(v, b) >= 0.2f || rig.vertBone[static_cast<za::SizeT>(v)] == b))
+                {
+                    bone.points.pushBack(m.at(0, v));
+                }
+            }
+        }
         // A small part (the neck, a clavicle: a few vertices of their own, a sliver of a hull) jointed between two
         // big ones is too light for its joints (pulled apart, flung): a capsule along it as thick as its vertices lie
         // from it (all of them weighing fitShare or more on it) gives it its body's share.
@@ -2975,6 +2989,12 @@ void rigHullsTest_f()
             }
         }
         check(empty == 0, "every part a hull (parts without one)", name, static_cast<float>(empty));
+        int chestPoints = -1; // (enftank: agbody's body proxies want 8 on the chest)
+        for (int b = 0; b < rig->numBones; b++)
+        {
+            chestPoints = !ZA_STRCMP(rig->bones[b].name, "chest") ? static_cast<int>(rig->bones[b].points.size()) : chestPoints;
+        }
+        check(chestPoints < 0 || chestPoints >= 8, "its chest's hull 8 points or more", name, static_cast<float>(chestPoints));
         if (!ZA_STRCMP(name, "progs/vrenforcer.mdl"))
         {
             check(backMost > -14.f,
