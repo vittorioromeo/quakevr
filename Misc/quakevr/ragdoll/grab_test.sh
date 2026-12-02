@@ -37,12 +37,15 @@ for c in $CASES; do
         # Whether a fall passes within reach of B's ragdoll is chaotic: it turns on a few units of where that ragdoll
         # lies and on what the same game played before (a batch's earlier cases). ROUND26 "basefix1": since Box3D's
         # upstream update (box3dup3) the enforcer's fall missed B at 170 in the full batch, reached alone, unbatched, at
-        # 160 and at 180. A miss gets one more fall with B at 180; the case fails only when both miss.
-        if [ $c = rag ] && [ -z "$grab" ]; then
-            out=$(DB=180 one $m 1 "$RAGB" "vr_test_kill 1")
+        # 160 and at 180. A miss gets more falls with B at 180, then 190; the case fails only when all miss.
+        # (redragdoll 2026-12-02: in the full batch the enforcer missed at 170 and 180; alone it missed at 150-170 and
+        # reached at 180 (2.1 m/s), 190 (4.1 m/s) and 200.)
+        for db in 180 190; do
+            [ $c = rag ] && [ -z "$grab" ] || break
+            out=$(DB=$db one $m 1 "$RAGB" "vr_test_kill 1")
             grab=$(echo "$out" | grep -o "grabs at [a-z ]*[0-9]* falling at [0-9.]* m/s" | head -1)
-            [ -n "$grab" ] && grab="$grab (B at 180)"
-        fi
+            [ -n "$grab" ] && grab="$grab (B at $db)"
+        done
         held=$(echo "$out" | grep -o "lets go (grab, [a-z ]*[^)]*) after [0-9.]* s, held [0-9.]* s" | head -1 | sed 's/lets go //')
         ok=FAIL
         case $c in
