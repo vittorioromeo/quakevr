@@ -17269,6 +17269,31 @@ shift"); no per-pose exceptions.
 - **Checklist**: the stale "grips stay shared by both" reworded (each kind's grips its own), the "Knight's Grips move
   the AD knights" line retired (they no longer follow the knight: unsharead/unsharead2), the adunshare line's test id
   (no such scene) now ad_knights_armed.
+
+## vrkick: the kick with a headset, flat play's kick rules (branch agent/vrkick, 2026-12-03)
+
+His words (vrtesthall_2026-12-02_17-33-33): "Could you also make the kick available in VR as well? I don't know what the
+default binding should be. Maybe pressing the right thumbstick would be a good one. ... If I'm looking almost straight up,
+it should be a front kick. If I'm jumping, it should be a jump kick. If I'm looking mostly down, then it should be a stomp."
+
+- **The kick**: flat play's own (`flatkick::press`, vr_flatkick.cpp): a front kick, a jumping kick pressed in the air, a
+  stomp with the head past `vr_flat_kick_stomp_pitch` (50) down; the same leg, trunk lean and foot on the drawn body
+  (vr_avatar_legs.cpp / vr_avatar.cpp read the running kick, not the mode), the same blow on the server (impulse 19 / 114:
+  `VR_FlatKick`, `VR_FlatStomp`, and the shove's blow while kicking no longer need `VR_FlatPlay`). In VR its angles are
+  the head's (`ownView()`: `cl.viewangles` is the main hand's aim there; the server's `.v_viewangle` is the head's). The
+  camera and the hands are not moved (flatkick::view/apply stay flat-only). No leg sweep in VR (it needs flat's crouch key).
+- **The input**: the right stick's press is the main hand's reload (`bind RTHUMB +reloadmain`, vr_bindings.cfg) and every
+  other controller button is bound, so the default is the **turning stick flicked straight up** from the middle, on foot
+  out of the water, where its `+moveup` does nothing (`vr_kick_button 1`; within 25 degrees of up, past 0.8; the slide's
+  pull-down mirrored; held, no +moveup is sent; swimming and flying it is +moveup as ever). `vr_kick_button 2`: the right
+  stick's press kicks instead of its key (his suggestion; it then no longer reloads the main hand). 0 off. `vr_kick` binds
+  the kick to any key. Rows: VR Settings > Locomotion and Controls > Kick Button, and Locomotion's long page.
+- **Test**: `vr_kick_test` (Debug > Tests, "VR Kick Test"; headset, vrtesthall): the default (vr_kick_button ships 1,
+  vr_kick exists), then from the stick's flick (vr_mock_stick) a kick with the head level and looking up 60 (front), down
+  60 (a stomp) and in a jump (vr_mock_button A: jumping): each its kind, the body's leg posed chambered, the game's blow
+  once (kicks/stomps counted). 21/0. Flat: flat_kick_stomp_test 30/0. Scenario `vr_kick`.
+- Open: kicking while crouched or lying in VR is not refused (flat refuses crouched and lying by its keys; the headset's
+  crouch is the head's height); the right stick's press as the default stays his call (vr_kick_button 2).
 ## wpnstate: a weapon's state is its record's in every mode; stuck guns load, keep their cylinder out, the hand stays where it held (branch agent/wpnstate, 2026-12-02)
 
 His VR notes (vrtesthall_2026-12-02_17-36-33): "if I was holding, for example, the shotgun from its pump, and I use it to

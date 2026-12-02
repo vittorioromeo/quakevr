@@ -420,6 +420,7 @@
         row(opt::vr_slide),
         row(opt::vr_slide_stick_threshold),
         row(opt::vr_slide_stick_angle),
+        row(opt::vr_kick_button),
         row(opt::vr_slide_body),
         row(opt::vr_slide_legs),
         row(opt::vr_slide_camera),

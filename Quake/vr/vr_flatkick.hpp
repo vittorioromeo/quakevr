@@ -37,6 +37,20 @@ void tiltTestFrame();
 // The kick key's press (flatplay's keys) or vr_flat_kick_now: a kick starts unless one runs or it cools down.
 void press(const char* from);
 
+// vrkick (his words 2026-12-02, vrtesthall_2026-12-02_17-33-33: "Could you also make the kick available in VR as well?
+// ... It should behave pretty much the same as it does in flat screen"): the headset's kick input (vr_vrkick.cpp),
+// press()'s kick (front, jumping, a stomp by the head's pitch; the same leg, body and blow). vr_kick_button picks it.
+// vr_kick (any key's bind), vr_kick_test (Debug > Tests).
+void vrInit();
+// The turning stick (`st`) flicked straight up from the middle kicks (vr_kick_button 1); `allowed`: on foot, out of the
+// water, in the game, the stick not aiming a teleport. True while it is held so (its +moveup not sent then).
+[[nodiscard]] bool vrStickUp(float x, float y, bool allowed);
+// A stick's press or letting go (`hand`, `now`): the main hand's kicks when vr_kick_button is 2; true: taken (its key
+// not sent, nor its letting go).
+[[nodiscard]] bool vrStickPress(int hand, bool now);
+// vr_kick_test's step, once a frame (from frame()).
+void vrTestFrame();
+
 // Once a frame from flatplay::frame (`on`: the mode runs): the kick stepped, the game told as the leg reaches out.
 void frame(bool on);
 

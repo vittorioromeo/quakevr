@@ -500,6 +500,14 @@ QVR_SLIDER(vr_seated_crouch_depth,
            ext(0.f, 1.5f),
            "Seated, how far vr_crouch_toggle (bind it to a button) crouches you. Ducking in the chair crouches "
            "too, as far as your head goes down.")
+QVR_CYCLE(vr_kick_button,
+          "Kick Button",
+          "The kick, as on the desktop screen: a front kick, a jumping kick in the air, a stomp looking down (Debug > "
+          "Tunables > Front Kick). Turning Stick Up: the turning stick flicked straight up from the middle, on foot. Right "
+          "Thumbstick Press: instead of its bound key (the main hand's reload by default). Bind vr_kick to any button too.",
+          {0.f, "Off"},
+          {1.f, "Turning Stick Up"},
+          {2.f, "Right Thumbstick Press"})
 QVR_CYCLE(vr_seated_crouch_button,
           "Crouch Button",
           "Seated, a thumbstick press that crouches and stands you up (vr_crouch_toggle). It does only this in "
