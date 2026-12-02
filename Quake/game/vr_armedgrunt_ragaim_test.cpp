@@ -83,7 +83,7 @@ constexpr float kErrAll = 6.0f;
 constexpr float kErrAll90 = 20.0f;
 constexpr float kAim = 15.0f; // deg: each gun's drawn line off you lying, its frames' median over the places it fired from (ragfire4: checked; ragfire3 only reported it, RAGFIRE.md 4f/4g)
 constexpr float kAimAll = 12.0f; // deg: ... over every gun, the frames' median at most this (before ragfire3: 23)
-constexpr float kAimAll90 = 75.0f; // deg: ... and their 90th % (before: 87)
+constexpr float kAimAll90 = 30.0f; // deg: ... and their 90th % (before ragfire3: 87; ragfire3 75; ragfire4 measured 14)
 
 struct RagAim
 {

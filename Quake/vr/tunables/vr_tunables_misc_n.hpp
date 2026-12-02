@@ -22,7 +22,7 @@ inline constexpr Tunable vr_nailpistol_mag_eject_speed{"vr_nailpistol_mag_eject_
 inline constexpr Tunable vr_nailpistol_mag_eject_hand{"vr_nailpistol_mag_eject_hand", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_nailpistol_slide_delay{"vr_nailpistol_slide_delay", "0.175", tunableValue("0.175")};
 #else
-extern Tunable tunables[3058]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3059]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_note_replay = tunables[42];
 inline constexpr Tunable& vr_note_replay_seconds = tunables[43];
 inline constexpr Tunable& vr_nailpistol_volume = tunables[69];

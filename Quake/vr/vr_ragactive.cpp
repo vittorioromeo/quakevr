@@ -450,7 +450,88 @@ void rollOver(const Parts&     p,
 constexpr float rollRadius = 0.12f; // m: the body's reach round its spine (its turn's inertia: its weight at this)
 constexpr float rollEase   = 0.12f; // s: the roll drive's spin brought to the speed wanted over this
 constexpr float rollReach  = 0.25f; // m: the roll drive's torque at most its weight on this arm
-void            aimRoll(State& s, const Parts& p, const Context& c)
+
+// ragfire4: lying with you over its head (its head's end of its spine within pivotFrom of the way to you, level), its
+// gun arm cannot come round: its shoulder's cone stops it out to its side, and no roll turns its front up past its
+// head (test 248: Quoth's defender and eliminator, behind its head, the arm 100 deg off you at its cone's edge, its
+// motor at its cap). It swivels on the floor (its legs pushing) to put you out to its side, pivotTo off its spine, the
+// short way: each part pushed round its weight's middle at the swivel's speed (vr_raggoals_pivot rad/s at most,
+// vr_raggoals_roll_gain x the angle left), against the motion it has (eased: no overshoot), at most its weight times
+// pivotGrip (the floor's hold to overcome). The roll (aimRoll) then faces it to you.
+constexpr float pivotFrom = glm::radians(70.f); // its spine's head end within this of you: it swivels
+constexpr float pivotTo   = glm::radians(95.f); // ... towards this
+constexpr float pivotEase = 0.05f;              // s
+constexpr float pivotGrip = 1.5f;               // x its weight: a part's push at most
+void            aimPivot(const Aim& a, const Parts& p, const Context& c, const glm::vec3& axis, const glm::vec3& mid)
+{
+    const float most = za::clamp(vr_raggoals_pivot.value, 0.f, 6.f);
+    glm::vec3   to   = a.target - mid;
+    to.z             = 0.f;
+    if (most <= 0.f || glm::length(to) < 0.3f)
+    {
+        return;
+    }
+    const glm::vec3 d   = glm::normalize(to);
+    const float     off = za::acos(za::clamp(glm::dot(axis, d), -1.f, 1.f));
+    if (off >= pivotFrom)
+    {
+        return;
+    }
+    // (the short way: the head's end turned away from you; you straight along it: towards its gun side)
+    float sign = glm::cross(axis, d).z > 0.f ? -1.f : 1.f;
+    if (za::abs(glm::cross(axis, d).z) < 0.05f && a.arm >= 0 && a.arm <= 1)
+    {
+        sign = a.arm == 1 ? 1.f : -1.f;
+    }
+    const float rate = za::min(za::max(vr_raggoals_roll_gain.value, 0.f) * (pivotTo - off), most) * sign * a.weight;
+    if (vr_debug_ragdoll.value >= 2.f)
+    {
+        Con_Printf("ragpivot: %d you %.0f deg off its head's end, swivel %.2f rad/s\n", c.num, glm::degrees(off), rate);
+    }
+    if (za::abs(rate) < 0.01f)
+    {
+        return;
+    }
+    float     mass = 0.f;
+    glm::vec3 com{0.f};
+    for (int b = 0; b < p.count; b++)
+    {
+        if (!cut(p, b) && p.rig->bones[b].joint != ragdoll::Joint::Loose)
+        {
+            const float m = b3Body_GetMass(p.body[b]);
+            com += glmv(b3Body_GetWorldCenter(p.body[b])) * m;
+            mass += m;
+        }
+    }
+    if (mass <= 0.f)
+    {
+        return;
+    }
+    com /= mass;
+    const glm::vec3 up{0.f, 0.f, 1.f};
+    b3Body_SetAwake(p.body[0], true);
+    for (int b = 0; b < p.count; b++)
+    {
+        if (cut(p, b) || p.rig->bones[b].joint == ragdoll::Joint::Loose)
+        {
+            continue;
+        }
+        glm::vec3 r = glmv(b3Body_GetWorldCenter(p.body[b])) - com;
+        r.z         = 0.f;
+        if (glm::length(r) < 0.02f)
+        {
+            continue;
+        }
+        const glm::vec3 t    = glm::normalize(glm::cross(up, r)) * sign;
+        const float     want = za::abs(rate) * glm::length(r);
+        const float     have = glm::dot(glmv(b3Body_GetLinearVelocity(p.body[b])), t);
+        const float     m    = b3Body_GetMass(p.body[b]);
+        const float f = za::clamp(m * (want - have) / pivotEase, -m * c.gravity * pivotGrip, m * c.gravity * pivotGrip);
+        b3Body_ApplyForceToCenter(p.body[b], b3v(t * f), true);
+    }
+}
+
+void aimRoll(State& s, const Parts& p, const Context& c)
 {
     const Aim&  a    = s.aim;
     const float most = za::clamp(vr_raggoals_roll.value, 0.f, 6.f);
@@ -493,6 +574,7 @@ void            aimRoll(State& s, const Parts& p, const Context& c)
         return; // (upright, off the floor, or still tumbling)
     }
     const glm::vec3 axis{glm::normalize(level), 0.f};
+    aimPivot(a, p, c, axis, mid); // (ragfire4: you over its head: it swivels to put you out to its side)
     const auto      across = [&](const glm::vec3& v) { return v - axis * glm::dot(v, axis); };
     const glm::vec3 to     = across(a.target - mid);
     const glm::vec3 front  = across(bodyRot(p, chest) * glm::vec3{1.f, 0.f, 0.f}); // (the rig's x: forward)

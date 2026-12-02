@@ -3385,6 +3385,7 @@ QVR_TUNABLE(vr_raggoals_gun_gravity, "0.35") // 0..1: the gun goal's share of th
 QVR_TUNABLE(vr_raggoals_gun_motor, "0.6") // 0..1: the gun goal's joints' motors driven along its path and towards their targets at this share; 0 they brake (speed 0, the springs alone pull: the old drives' arm). The torso's and head's are driven fully
 QVR_TUNABLE(vr_raggoals_roll, "2.5") // rad/s: lying, aiming at you on its off-hand side, it rolls onto its side to face you (its gun arm on top) at most this fast (ragfire2 night, vr_ragactive.cpp aimRoll); 0 never
 QVR_TUNABLE(vr_raggoals_roll_gain, "3") // per s: ... its roll speed this times the angle left (rad), up to vr_raggoals_roll
+QVR_TUNABLE(vr_raggoals_pivot, "1.5") // rad/s: lying with you over its head (its gun arm cannot come round), it swivels on the floor to put you out to its side at most this fast (ragfire4, vr_ragactive.cpp aimPivot); 0 never
 QVR_TUNABLE(vr_raggoals_gun_cone, "10") // degrees: the gun goal's arm kept this far inside its shoulder's cone (ragfire2 night: asked past it the arm fought the limit, short and shaking; its wrist and the shot's turn take the rest)
 QVR_TUNABLE(vr_raggoals_overlap, "0") // test aid (test 239): 1 adds overlapping goals (a lower-priority head goal looking away, an equal-priority torso goal turned away); they must not drive
 QVR_TUNABLE(vr_agrunt_ragfire_head, "0.8") // its neck's and head's strength turning to look at its target while it aims lying (0..1, within their ranges; ragfire3); 0 none
