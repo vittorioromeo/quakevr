@@ -252,7 +252,7 @@ behind its head 180; launchers twice as far, 360 at least; 6 s each; determinist
 | Shots per 5 s lying (mean) | 0.10 | 4.5 |
 | Shots off you, median / 90% | 12.5 / 18.7 deg (9 shots) | 4.4 / 10.3 deg (569 shots) |
 | Its gun off you lying, median / 90% | 16 / 92 deg (with the gun list alone) | 11 / 47 deg |
-| Guns passing (fire at 3+ of 5 places, first-shot median within 2 s, 1+ shot per 5 s, shots' median within 10 deg; a launcher at 1+ place) | 0 of 22 | 22 of 22 |
+| Guns passing (fire at 3+ of 5 places, first-shot median within 2 s, 1+ shot per 5 s, shots' median within 10 deg; a rocket launcher at 1+ place, a grenade one none: its arc lands near it) | 0 of 22 | 22 of 22 |
 
 Left: long two-handed guns (the burst rifle, the launchers) often point 30-50 deg up (the gun's angle in its hand past
 the wrist's 30 deg); a lying grenade launcher mostly holds (its arc lands near it); behind its head the arm still swings
