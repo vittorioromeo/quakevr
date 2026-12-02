@@ -1,0 +1,10 @@
+# pool_ladder: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". (ropemove) A toolgun ladder on
+# vrtesthall's pool's east wall (from the pool's floor up to the hall's), you on the pool's floor facing it: a ladder out
+# of the water (vr_flat_ladder_water; vr_flatladder_water_test checks the same).
+title A ladder out of vrtesthall's pool (swim to it, climb out)
+map vrtesthall
+start 460 -256 -104 0
+god
+notarget
+cmd vr_ladder_spawn wood
+hint A wooden ladder stands on the pool's wall ahead of you. Flat-screen: swim up to the surface and forward into it, or swim up along it: the hands take its rungs as you reach the surface; hold forward to climb out onto the floor. Headset: grip a rung from the water and pull yourself out.
