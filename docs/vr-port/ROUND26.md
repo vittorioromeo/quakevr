@@ -16532,8 +16532,15 @@ His words (night 2026-12-02): "... Also cut a new beta and release on Github".
   own visible entities, its body shapes round its own player, no armour among them, armour in its wearer's group, the
   grunt in seat 2's and not seat 1's; then seat 1 alone on seat 2's spot chooses seat 2's still world occluders. 27/0;
   `desk` (mock headset seat 1 + desk seat 2) 17/0.
-- **Open:** (1) another player's posed body copy (mpavatar) also goes through addBody: your group, your hull's floor for
-  its standing shape, ~15 shapes; seen in the test as seat 2's copy lingering ~1 s on the spot after he left. Worth the
-  armour's treatment (its own group, one shape). (2) e1m1's secret door *23 was taken by seat 2's build and never by
+- **Other players' copies (agent/aoseat2):** another player's posed body copy (vr_mpavatar.cpp: a splitscreen seat's,
+  the desk seat's, a network player's) went through addBody as your body: your group, your hull's floor for its standing
+  shape, ~15 shapes, and his hands, weapons, holsters and gear each an occluder of its own. Now (`mpavatar::copyBody`)
+  his body's shapes are one group of their own (chosen as a monster's), standing on his own hull's floor (a dead body's:
+  no standing shape), without your forearms; his hands, weapons, holsters and gear are no occluders (his body's shapes
+  stand for them) and are drawn in his body's group (VR_AliasAO). Only while his body is posed and drawn; without it
+  (vr_mp_body off) his parts keep their own ellipsoids. Test: ao_seat_test's Together step (seat 1 beside seat 2: each
+  seat's copy of the other: body shapes, not in its own group, one group, his floor, no gear occluders, his parts drawn in
+  his group, its own body one entity's): 43/0, desk 33/0.
+- **Open:** (2) e1m1's secret door *23 was taken by seat 2's build and never by
   seat 1's on the same spot with the same entity state (origin, angles, scale, alpha): likely its networked VR data
   (VR_BrushTransform) differs per client; the test compares only seat 2's still non-submodel occluders.
