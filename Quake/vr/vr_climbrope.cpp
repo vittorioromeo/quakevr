@@ -57,6 +57,7 @@
 #include "vr_edictindex.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flattp.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_handrig.hpp"
 #include "vr_hull.hpp"
@@ -2928,6 +2929,9 @@ struct FlatTest
     int   poseFrames{0}, poseOnFrames{0};
     float poseAxisMost{0.f}, poseGapLeast{1e9f}, poseElbowLeast{1e9f}, poseElbowMost{0.f}, poseWristGapMost{0.f};
     int   poseAxisBad{0}, poseGapBad{0}, poseElbowBad{0}, poseWristBad{0};
+    // (ropefix4) every frame on it: the most a hand drawn on its hold was pulled off it (view::holdPulled) and the frames
+    float pullMost{0.f};
+    int   pullBad{0};
     // (ropeclimb3d, his review 2026-12-01: "the wrists have very sharp angles and the hands are too close to each other")
     // every frame on it, reaching too: the posed wrists' least distance apart, and each wrist's bend (flatHandsLog's: the
     // hand's way to the fingers off the forearm's; mean and worst); the bar's checks (flatBarApartLeast, flatBarBendMost)
@@ -3186,6 +3190,8 @@ constexpr float flatPoseAxisMost   = 7.f;
 constexpr float flatPoseGapShare   = 0.6f;
 constexpr float flatPoseElbowLeast = 10.f;
 constexpr float flatPoseElbowMost  = 150.f;
+// (ropefix4) A hand drawn on its hold pulled back off it (view::holdPulled) by more than this (units): off the rope.
+constexpr float flatPullMost = 0.5f;
 // (ropeclimb3d) Under a level rope or pole (the monkey runs): the posed wrists never nearer than flatBarApartLeast
 // (units: the fists never touching, the reach passing beside the other hand), and faced along it (hand over hand) no
 // wrist bent past flatBarBendMost degrees.
@@ -3267,6 +3273,24 @@ void flatPoseSample(FlatTest& t)
             t.poseBendMost = za::max(t.poseBendMost, bend);
             t.poseBendN++;
         }
+    }
+    // (ropefix4, his flat note 2026-12-02: "the hands are detached from the wrists and the hands are not holding the
+    // rope/pole anymore") Every frame on it, reaching too: a hand drawn on its hold was never pulled back off it as
+    // past its arm's reach (view::holdPulled: keepOnArm measured that reach from the drawn view's place, so in third
+    // person, the orbit aid or a screenshot's frame the hands left the rope, the arms not following them).
+    const float pulled = za::max(view::holdPulled(0), view::holdPulled(1));
+    t.pullMost         = za::max(t.pullMost, pulled);
+    t.pullBad += pulled > flatPullMost ? 1 : 0;
+    if (pulled > flatPullMost)
+    {
+        Con_Printf("%s: posed stage %d frame %d: a hand pulled off its hold %.1f %.1f (reaching %.2f %.2f)\n",
+                   flatTestName,
+                   t.stage,
+                   t.frames,
+                   view::holdPulled(0),
+                   view::holdPulled(1),
+                   climb::drawnAlong(0),
+                   climb::drawnAlong(1));
     }
     const float wristGap = za::max(avatar::armWristGap(0), avatar::armWristGap(1));
     t.poseWristGapMost   = za::max(t.poseWristGapMost, wristGap);
@@ -3351,6 +3375,21 @@ void flatPoseVerdict(FlatTest& t)
     if (ok)
     {
         Con_Printf("%s: PASS %s\n", flatTestName, what);
+    }
+    // (ropefix4) the drawn hands on their holds, on their wrists: none pulled off past its arm's reach
+    const char* held =
+        va("the drawn hands on their holds, %d frames on it%s: pulled off past the arm %.1f at most (%d frames "
+           "past %.1f)",
+           t.poseFrames,
+           flattp::away() ? " (third person)" : "",
+           t.pullMost,
+           t.pullBad,
+           flatPullMost);
+    const bool heldOk = t.poseFrames >= 10 && t.pullBad == 0;
+    t.tally.check(heldOk, flatTestName, held);
+    if (heldOk)
+    {
+        Con_Printf("%s: PASS %s\n", flatTestName, held);
     }
     // (ropeclimb3d) the wrists' bend, every run (reported); under a level one the fists apart and, faced along it, the bend
     const float bendMean = t.poseBendN > 0 ? t.poseBendSum / static_cast<float>(t.poseBendN) : 0.f;

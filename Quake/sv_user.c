@@ -400,6 +400,7 @@ void SV_AirMove (void)
 	if (sv_player->v.movetype == MOVETYPE_WALK) // straight at a live enemy near it, slower (vr_closequarters)
 	{
 		VR_CloseQuartersMove (sv_player, wishvel);
+		VR_WallJumpWish (sv_player, wishvel); // just after a wall jump: no steering back into the wall (walljump3)
 		VectorCopy (wishvel, wishdir);
 		wishspeed = VectorNormalize (wishdir);
 	}
@@ -471,6 +472,7 @@ void SV_ClientThink (void)
 	if ( (int)sv_player->v.flags & FL_WATERJUMP )
 	{
 		SV_WaterJump ();
+		VR_ClassicWallJump (sv_player, onground != 0); // QVR: none out of the water, the jump key followed (walljump3)
 		return;
 	}
 //
@@ -485,6 +487,7 @@ void SV_ClientThink (void)
 		cmd.forwardmove *= scale; cmd.sidemove *= scale; cmd.upmove *= scale; // QVR
 		SV_WaterMove ();
 		VR_AfterWaterMove (sv_player, cmd.forwardmove, cmd.sidemove, cmd.upmove); // QVR
+		VR_ClassicWallJump (sv_player, onground != 0); // QVR: none swimming, the jump key followed (walljump3)
 	}
 	else
 	{
