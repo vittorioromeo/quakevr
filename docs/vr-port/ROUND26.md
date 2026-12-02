@@ -16587,3 +16587,27 @@ without the bracers); vrbody.blend rebuilt from the shipped files (blend_build.p
   seen outside it turns inside out. Before 16/8 (the edge up to 4.8 cm out), after 24/0. rangerhead_check 3/0, skinmask_test 3/0.
 - Debug > Views: Print Neck Bend (`vr_body_neck_report`): the neck's bend off the chest now (forward, left).
 - Review: `qvr-kit/review/neckgap/` (before/after, flat third person from behind and below).
+
+## Climbing with weapons: the 2H helping hand onto the hold and back; Climbing Needs A Free Hand (branch agent/climbhands, 2026-12-03)
+
+His flat note 2026-12-03 (items 1-2): a weapon held in both hands, grabbing a rope/pole/chain/ladder should take the
+off hand off the weapon smoothly but quickly and give the 2H hold back after; an option (on) requiring an empty hand.
+- `vr_climb_2h_release_time` (tunable, 0.15 s; Debug > Tunables "Climb: 2H Hand Release Time"): a drawn hand that was on
+  the other hand's weapon's two-handed grip (or flat play's stance on its hotspot, `twohand::drawnTransition`) when its
+  first hold arrives eases onto it over at least this (the distance ease `easeTime` may be longer), and back off it over
+  this after letting go (was `pinOutTime` 0.12 for every hand); the grip blends back as it goes (vr_view_hands.cpp
+  `gripBlend * (1 - drawnShare)`). Client display only, one path for flat and VR (vr_climb.cpp `Pin::fromGrip`,
+  `climbGripRelease`). Before, the ease was only the distance's (0.06 s, a 4-frame snap, for a hold near the grip).
+- `vr_climb_free_hand` (rule, on; Settings > Climbing "Climbing Needs A Free Hand"): flat play's rope, pole, chain,
+  monkey traverse and ladder (walked into, met in the air, lowered onto from its top) are taken only with an empty hand
+  (vr_climb.cpp `climbHandFree` in flatRope, flatMonkeyTake, flatLadder, flatLadderMount). Decision: a weapon held in
+  both hands counts as freeable (its helping hand has no weapon of its own: item 1 frees it). A weapon, a carried thing or
+  the flashlight in each hand: refused, centre print "Climbing needs a free hand" at most every 2 s. Off: flat hands
+  keep climbing whatever they hold, as before. A headset's hand holding something never took a hold anyway (`handBusy`).
+- Test: `vr_climbhands_test` (vr_climbhands_test.cpp; Debug > Tests "Test Climbing Hands and Weapons"),
+  `bash Misc/quakevr/climbhands_test.sh <tree>`: vrropes (launcher 2H onto a spawned rope: the off hand on it in
+  0.18 s, at most 2.1 units a frame off the main hand; off it in 0.14 s, 2H again 0.19 s after letting go; two shotguns:
+  refused; with vr_climb_free_hand 0: climbs) and vrtesthall's ladder (two shotguns refused; launcher 2H: on in 0.13 s,
+  2H again 0.50 s after the push-off). 17/0. With the release at 0.5 s: on 0.47, off 0.49 (the tunable rules both ways).
+- Open: on the ladder the 2H grip's logic (twohand transition 0.99) comes back ~0.35 s after the drawn hand is at the
+  grip (the stance's carry after the push-off); the drawn hand is smooth throughout. Scenario: climb_two_hands.

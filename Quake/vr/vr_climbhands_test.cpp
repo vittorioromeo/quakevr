@@ -318,6 +318,8 @@ void frame()
             {
                 Cbuf_InsertText("+jump\n");
                 enter(Step::Jump);
+                st.offAt  = -1.0;
+                st.backAt = -1.0;
             }
             break;
         case Step::Jump:
@@ -325,16 +327,22 @@ void frame()
             {
                 Cbuf_InsertText("-jump\n");
             }
-            if (!on && !climb::holding(HAND_OFF) && st.frames > 3)
+            // (the drawn hand's way back is measured from the press: its most a frame kept into Restore)
+            if (st.offAt < 0.0 && !climb::holding(HAND_OFF))
+            {
+                st.offAt = cl.time;
+            }
+            if (!on && st.offAt >= 0.0 && st.frames > 3)
             {
                 if (c.kind == Kind::DualOff)
                 {
                     nextCase();
                     break;
                 }
-                st.offAt  = cl.time;
-                st.backAt = -1.0;
+                const float most = st.most;
                 enter(Step::Restore);
+                st.most     = most;
+                st.relKnown = true;
             }
             else if (timedOut())
             {
@@ -347,9 +355,12 @@ void frame()
             {
                 st.backAt = cl.time;
             }
-            if (twoHandsHeld() && climb::drawnShare(HAND_OFF) <= 0.f)
+            if (st.backAt >= 0.0 && twoHandsHeld() && climb::drawnShare(HAND_OFF) <= 0.f)
             {
                 const double took = cl.time - st.offAt;
+                const double back = st.backAt - st.offAt;
+                check(back >= 0.8 * release - 0.02 && back <= release + 0.05,
+                      va("the off hand off its hold in %.3f s (vr_climb_2h_release_time %.2f)", back, release));
                 check(took <= release + restoreSlack,
                       va("held in both hands again %.3f s after letting go, off the hold in %.3f (vr_climb_2h_release_time %.2f)",
                          took,
