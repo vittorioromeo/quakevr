@@ -18,10 +18,11 @@
 //     stays; the mouse turns seat 2, not seat 1; a spare controller drives seat 2;
 //   - (phase 3) seat 2's flat play end to end: it takes a nail gun walked over, its holster menu switches weapons, the
 //     desktop's mouse button fires it (seat 1's ammo kept), R held on the desktop reloads it,
-//     vr_hurt on its slot hurts it alone (its view's damage tint); Escape on the desktop opens its own menu, in its view,
-//     while seat 1's key_dest stays the game's and seat 1 walks on (no pause), Escape shuts it; its console likewise (seat
+//     vr_hurt on its slot hurts it alone (its view's damage tint, its hands' flinch: hitflinch); Escape on the desktop
+//     opens its own menu, in its view, while seat 1's key_dest stays the game's and seat 1 walks on (no pause), Escape shuts it; its console likewise (seat
 //     1's toggleconsole waits for it: one console);
-//   - (phase 4) seat 1 fires in the headset (the mock controller's trigger) and is hurt, seat 2's ammo and health kept;
+//   - (phase 4) seat 1 fires in the headset (the mock controller's trigger) and is hurt (its hands flinch, seat 2's
+//     not: hitflinch), seat 2's ammo and health kept;
 //     the sound of two listeners (a quiet world, a looping test sound heard to half the listeners' distance, each
 //     output's level measured over 0.3 s of mix): shared (his Default output), his own sound is in the one output and he
 //     has no output of his own; his own output (the test's sink), his own sound in his output and not the headset's, a
@@ -75,6 +76,8 @@
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
+#include "vr_blood.hpp"
+#include "vr_painknock.hpp"
 #include "vr_playerscheme.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
@@ -1276,10 +1279,18 @@ void testFrame()
             edict_t* p1    = playerOf(1);
             int      shown = 0;
             float    flash = 0.f;
+            bool     flinch[2]{false, false}; // hitflinch: each seat's hands knocked by a hit (painknock::knocked)
+            bool     blood[2]{false, false};  // bloodseat: a hit's blood on each seat's screen (blood::hitShown)
+            for (int s = 0; s < 2; s++)
             {
-                const Scope in(at(1));
-                shown = cl.stats[STAT_HEALTH];
-                flash = static_cast<float>(cl.cshifts[CSHIFT_DAMAGE].percent);
+                const Scope in(at(s));
+                flinch[s] = painknock::knocked();
+                blood[s]  = blood::hitShown();
+                if (s == 1)
+                {
+                    shown = cl.stats[STAT_HEALTH];
+                    flash = static_cast<float>(cl.cshifts[CSHIFT_DAMAGE].percent);
+                }
             }
             if (p1->v.health >= t.health1 || static_cast<float>(shown) >= t.health1)
             {
@@ -1288,6 +1299,14 @@ void testFrame()
             check(true,
                   va("seat 2 took the damage (health %.0f -> %.0f; its client shows %d)", t.health1, p1->v.health, shown));
             check(flash > 0.f, va("seat 2's view flashes for it (its damage tint %.0f)", flash));
+            check(flinch[1] && !flinch[0],
+                  va("seat 2's hands flinch, seat 1's in the headset don't (flinch %d %d)",
+                     flinch[0] ? 1 : 0,
+                     flinch[1] ? 1 : 0));
+            check(blood[1] && !blood[0],
+                  va("seat 2's screen bleeds, seat 1's in the headset doesn't (blood %d %d)",
+                     blood[0] ? 1 : 0,
+                     blood[1] ? 1 : 0));
             check(playerOf(0)->v.health == t.health0, va("seat 1's health kept (%.0f)", playerOf(0)->v.health));
             // (phase 4) the headset player's turn: he fires with the mock controller's trigger
             t.shells0 = playerOf(0)->v.ammo_shells;
@@ -1339,14 +1358,38 @@ void testFrame()
             return;
         }
         case Step::HeadHurt:
-            if (playerOf(0)->v.health >= t.health0)
+        {
+            // (hitflinch: its client told of the hit too -- its health shown lower -- before the hands are judged)
+            int  shown = 0;
+            bool flinch[2]{false, false};
+            bool blood[2]{false, false};
+            for (int s = 0; s < 2; s++)
+            {
+                const Scope in(at(s));
+                flinch[s] = painknock::knocked();
+                blood[s]  = blood::hitShown();
+                if (s == 0)
+                {
+                    shown = cl.stats[STAT_HEALTH];
+                }
+            }
+            if (playerOf(0)->v.health >= t.health0 || static_cast<float>(shown) >= t.health0)
             {
                 return;
             }
             check(true, va("seat 1 took the damage (health %.0f -> %.0f)", t.health0, playerOf(0)->v.health));
             check(playerOf(1)->v.health == t.health1, va("seat 2's health kept (%.0f)", playerOf(1)->v.health));
+            check(flinch[0] && !flinch[1],
+                  va("seat 1's hands flinch in the headset, seat 2's don't (flinch %d %d)",
+                     flinch[0] ? 1 : 0,
+                     flinch[1] ? 1 : 0));
+            check(blood[0] && !blood[1],
+                  va("seat 1's eyes bleed in the headset, seat 2's screen doesn't (blood %d %d)",
+                     blood[0] ? 1 : 0,
+                     blood[1] ? 1 : 0));
             go(Step::Tools);
             return;
+        }
         case Step::Tools:
         {
             // (the toolgun's Cheats page runs its command as the menu's seat: `seat 2 god 1` is that path's command)

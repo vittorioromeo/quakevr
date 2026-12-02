@@ -14,7 +14,34 @@ static struct {
 	float	lo[MAX_SPLITSEATS], hi[MAX_SPLITSEATS];
 } seatlevels;
 
-static void S_SeatShares (void)
+// bloodseat: how loud a channel's own samples are in this stretch (0..1, their mean size, every 8th read): a channel's
+// share went by its volume alone, so another seat's quiet channel (a step's tail, a hum at full volume but near silent)
+// took a part of the hit player's pain in proportion, and that seat's pad rumbled with his hit.
+static float S_SeatChannelLoudness (const channel_t *ch, int count)
+{
+	const sfxcache_t *sc = (const sfxcache_t *) Cache_Check (&ch->sfx->cache);
+	int i, n, sum = 0, reads = 0;
+	if (!sc || ch->pos < 0 || ch->pos >= sc->length)
+		return 0.f;
+	n = sc->length - ch->pos;
+	if (n > count)
+		n = count;
+	if (sc->width == 1)
+	{
+		const unsigned char *d = (const unsigned char *) sc->data + ch->pos;
+		for (i = 0; i < n; i += 8, reads++)
+			sum += abs (d[i] < 128 ? d[i] : d[i] - 256) << 8; // (signed, as SND_PaintChannelFrom8 reads it)
+	}
+	else
+	{
+		const short *d = (const short *) sc->data + ch->pos;
+		for (i = 0; i < n; i += 8, reads++)
+			sum += abs (d[i]);
+	}
+	return reads > 0 ? (float) sum / ((float) reads * 32768.f) : 0.f;
+}
+
+static void S_SeatShares (int count)
 {
 	int i, s;
 	float total = 0.f;
@@ -25,8 +52,11 @@ static void S_SeatShares (void)
 		return;
 	for (i = 0; i < total_channels; i++, ch++)
 	{
-		const float vol = (float) (ch->leftvol + ch->rightvol);
+		float vol = (float) (ch->leftvol + ch->rightvol);
 		if (!ch->sfx || vol <= 0.f)
+			continue;
+		vol *= S_SeatChannelLoudness (ch, count); // (what it plays now, not only how loud it may)
+		if (vol <= 0.f)
 			continue;
 		total += vol;
 		if (ch->seat >= 0 && ch->seat < MAX_SPLITSEATS)

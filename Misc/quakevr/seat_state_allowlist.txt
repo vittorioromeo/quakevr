@@ -1183,14 +1183,7 @@ Quake/vr/vr_bigfont.cpp|rowPictures
 Quake/vr/vr_bladeedit.cpp|ses
 Quake/vr/vr_blender.cpp|link
 Quake/vr/vr_blender.cpp|preview
-Quake/vr/vr_blood.cpp|alive
 Quake/vr/vr_blood.cpp|bloodClientStateReset
-Quake/vr/vr_blood.cpp|clock
-Quake/vr/vr_blood.cpp|frame
-Quake/vr/vr_blood.cpp|hits
-Quake/vr/vr_blood.cpp|lastTime
-Quake/vr/vr_blood.cpp|nextHit
-Quake/vr/vr_blood.cpp|phase
 Quake/vr/vr_bloodprints.cpp|bloodprintsClientStateReset
 Quake/vr/vr_bloodprints.cpp|st
 Quake/vr/vr_bloodstream.cpp|busyFrames
@@ -2568,10 +2561,7 @@ Quake/vr/vr_obs.cpp|stay
 Quake/vr/vr_obs.cpp|toggles
 Quake/vr/vr_obs.cpp|wanted
 Quake/vr/vr_obs.cpp|worker
-Quake/vr/vr_painknock.cpp|knocks
-Quake/vr/vr_painknock.cpp|nextKnock
 Quake/vr/vr_painknock.cpp|painknockClientStateReset
-Quake/vr/vr_painknock.cpp|printedAt
 Quake/vr/vr_panel.cpp|canvas
 Quake/vr/vr_panel.cpp|drawTarget
 Quake/vr/vr_panel.cpp|drawingToCanvas

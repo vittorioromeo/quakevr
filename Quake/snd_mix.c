@@ -669,7 +669,7 @@ void S_PaintChannels (int endtime)
 		memset(paintbuffer, 0, (end - paintedtime) * sizeof(portable_samplepair_t));
 		// QVR BEGIN: seatlocal: each seat's part of this stretch (its channels, before any ends in it)
 		voices = 0;
-		S_SeatShares (); // QVR: seatlocal: each seat's part of this stretch (its channels, before any ends in it)
+		S_SeatShares (end - paintedtime); // QVR: seatlocal: each seat's part of this stretch (its channels, before any ends in it)
 		if (!wet)
 			VR_SndPaint (paintbuffer, paintedtime, end); // QVR: spatial audio's voices (vr/vr_audio.cpp)
 		if (!wet)

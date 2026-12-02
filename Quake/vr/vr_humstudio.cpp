@@ -143,7 +143,7 @@ cvar_t* const valueCvars[6] =
 
 [[nodiscard]] int selKind()
 {
-    return za::clamp(static_cast<int>(vr_humstudio_kind.value), 0, 3);
+    return za::clamp(static_cast<int>(vr_humstudio_kind.value), 0, numKinds - 1);
 }
 [[nodiscard]] int selCat()
 {
@@ -334,6 +334,44 @@ bool drawnOf(int num, int mode, Drawn& d)
     d.hdr   = hdr;
     d.model = e->model;
     return true;
+}
+
+// vr_humstudio_picktest's timeout: why `num` (a body of the kind tested) is not one drawnOf takes.
+[[nodiscard]] const char* drawnWhyNot(int num)
+{
+    entity_t* e = &cl_entities[num];
+    if (!e->model || e->model->type != mod_alias || e->msgtime != cl.mtime[0])
+    {
+        return "not drawn this frame";
+    }
+    const qmodel_t* src = ragdoll::sourceModel(e);
+    src                 = src ? src : rig2::sourceModel(e);
+    src                 = src ? src : e->model;
+    const auto* hdr     = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(src)));
+    Skin*       sk      = skinFor(e->model, e->skinnum, keyOf(lookOf(num)));
+    if (!sk || sk->texels.empty())
+    {
+        return va("%s: no 8-bit skin read", e->model->name);
+    }
+    if (!hdr || hdr->skinwidth != sk->w || hdr->skinheight != sk->h)
+    {
+        return va("%s: its skin %dx%d, %s's %dx%d",
+                  e->model->name,
+                  sk->w,
+                  sk->h,
+                  src->name,
+                  hdr ? hdr->skinwidth : 0,
+                  hdr ? hdr->skinheight : 0);
+    }
+    if (!modelcollide::drawnTriangles(*e, num, st.cand.tris))
+    {
+        return va("%s: no drawn triangles", e->model->name);
+    }
+    return va("%s: %d drawn triangles, %s has %d",
+              e->model->name,
+              static_cast<int>(st.cand.tris.size() / 3),
+              src->name,
+              hdr->numindexes / 3);
 }
 
 // Corner `idx` (an index of the .mdl's triangle list) of a triangle: its skin coordinates (a texel's middle at whole numbers).
@@ -837,6 +875,14 @@ void pickFrame()
             Con_Printf("humstudio_picktest: FAIL kind %d: timed out (%d of its five drawn)\n",
                        t.kind,
                        static_cast<int>(row.size()));
+            for (int i = 1, shown = 0; i < cl.num_entities && i < cl_max_edicts && shown < 6; i++)
+            {
+                if (keyOf(lookOf(i)) == key && !drawnOf(i, 1, st.cand))
+                {
+                    Con_Printf("humstudio_picktest:   entity %d: %s\n", i, drawnWhyNot(i));
+                    shown++;
+                }
+            }
             t.frames = 0;
             t.kind   = t.lastKind + 1; // (ends it)
         }
@@ -868,13 +914,14 @@ void pickFrame()
     }
 }
 
-// vr_humstudio_picktest [first [last]]: the kinds (0 grunt .. 3 death knight) lined up and picked in turn.
+// vr_humstudio_picktest [first [last]]: the kinds (0 grunt .. 3 death knight; 4 AD's death guard, 5 its crossbow
+// knight, which need AD's data: without it they are knights) lined up and picked in turn. As made: 0 .. 3.
 void pickTest_f()
 {
-    st.pick          = PickTest{};
-    st.pick.kind     = Cmd_Argc() > 1 ? za::clamp(atoi(Cmd_Argv(1)), 0, 3) : 0;
-    st.pick.lastKind = Cmd_Argc() > 2 ? za::clamp(atoi(Cmd_Argv(2)), st.pick.kind, 3) : 3;
-    st.pick.on       = callLineup("VR_HUM_LineupKind", st.pick.kind);
+    st.pick      = PickTest{};
+    st.pick.kind = Cmd_Argc() > 1 ? za::clamp(atoi(Cmd_Argv(1)), 0, numKinds - 1) : 0;
+    st.pick.lastKind = Cmd_Argc() > 2 ? za::clamp(atoi(Cmd_Argv(2)), st.pick.kind, numKinds - 1) : za::max(st.pick.kind, 3);
+    st.pick.on = callLineup("VR_HUM_LineupKind", st.pick.kind);
     if (!st.pick.on)
     {
         st.pick.tally.check(false, "humstudio_picktest", "no lineup");
@@ -1041,8 +1088,15 @@ void studioDraw2D()
     {
         return;
     }
-    static constexpr const char* names[numKeys] =
-        {"humstudio_grunt", "humstudio_enforcer", "humstudio_knight", "humstudio_dknight", "humstudio_pack"};
+    static constexpr const char* names[] =
+        {"humstudio_grunt",
+         "humstudio_enforcer",
+         "humstudio_knight",
+         "humstudio_dknight",
+         "humstudio_dguard",
+         "humstudio_dcrossbow",
+         "humstudio_pack"};
+    static_assert(sizeof(names) / sizeof(names[0]) == numKeys);
     gfx::Picture& pic = st.pictures[s->key];
     gfx::ensurePicture(pic, s->w, s->h, names[s->key]);
     if (!pic.texture)

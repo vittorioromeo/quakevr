@@ -3,7 +3,7 @@
 # reads it again, vr_humlook_info prints what the nearest armed humanoid wears. The Texture Studio (Debug > Tools) writes it.
 #
 # A row: <type> <category> <part> r g b strength light tint
-#   type      grunt, enforcer, knight, dknight (the armed monsters' rows, QC VR_AM_*)
+#   type      grunt, enforcer, knight, dknight, dguard, dcrossbow (the armed monsters' rows, QC VR_AM_*)
 #   category  explosive (rockets, grenades), energy (lightning, plasma, lasers), flame, poison; the others (shells, nails,
 #             melee, the monster's own gun) have no row: as today; elite: an elite's clothes whatever it holds (its pack
 #             keeps its weapon's colour, else the elite pack row; QC vr_attrs.qc), its lightness pulsing (vr_elite_pulse)

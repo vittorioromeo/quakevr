@@ -12,19 +12,13 @@
 [New: not yet sorted]
 VR: walk past another player online: his hands stay on his body with no jitter along his walk (Network: Player Hands Filter, vr_mp_avatar_smooth) {tags:vr,multiplayer} {test:coop_spawn}
 btmenu: flat play: open the menu or console while bullet time (Z) is on; the grey/tint/vignette look should drop off the menu (and return with the game). Also splitscreen. Misc/quakevr/btmenu_test.sh <agent>. {tags:vr}
-Flat-screen: in 2-seat co-op, seat 2's ambient occlusion near things seat 1 can't see matches single player; armoured grunts aren't darkened under their plates {tags:flatscreen,splitscreen} {test:coop_spawn}
 Flat-screen or VR: in co-op, your partner's body shades the floor round his own feet, not as part of yours {tags:splitscreen,multiplayer} {test:coop_spawn}
-Flat-screen: in splitscreen coop, armed grunts hold their weapons identically in both tiles during a fight {tags:flatscreen,splitscreen,enemies} {test:coop_spawn}
-Flat-screen: Hold a dagger or sword in the LEFT hand only, press N (next ammo type): its grip flips, again flips back; with a weapon in both hands N acts on the hand that attacked last (the main hand first). {tags:flatscreen,weapons} {test:flat_ammo_key}
-Flat-screen: Crouch the held gun with Debug > Tunables > Crouch: Gun Forward / Gun Up set (e.g. 3 and 2): the gun moves forward and up by that as deep as you crouch; 0 leaves it as before. {tags:flatscreen,weapons} {test:flat_crouch_gun}
-Flat-screen: in the test hall, stand between the tallest mantle block and the high platform behind it, jump, then while looking up at the block press jump again by the platform's face and keep it held: you kick off the platform and mantle onto the block. {tags:flatscreen} {test:walljump}
-Flat-screen or VR: with the toolgun's Spawn tool on a Rope, Chain or Pole (and the Two-Point tiles), the ghost is now the rope itself, see-through, as long and as thick as the one you will make (hung from the ceiling, a long one lying along the floor, a strung one sagging); change Rope Settings' Length, Thickness, Span or Slack and check the spawned rope matches the ghost. {tags:vr,flatscreen} {test:toolgun_ropeghost}
-Flat-screen or VR: fight from e1m1's bridge over the water with the shotgun: the grunts and dogs of the water room come, the ones just round its corners come to look, but the far rooms (up north, the halls east and south) stay quiet until you go there. {tags:vr,flatscreen,enemies} {test:aihear_bridge}
-Flat-screen or VR: in e1m1's lower hall, one shotgun shot still wakes the grunts and dogs in the hall and round its corners (ambushers turn to look). {tags:vr,flatscreen,enemies} {test:aihear_room}
-Flat-screen or VR: take a rope or chain, face where you want to go and jump: you leave it with a normal jump's height and clearly moving the way you face (even from a still rope or one swinging back at you); from a fast swing that way you fly as before; a pole still pushes you away from it. {tags:vr,flatscreen} {test:ropes}
-Flat-screen: with the toolgun make a rope whose bottom end hangs about head height (Rope Settings: Length), jump at its very end and take it, then hold forward looking up: the hands go hand over hand and you climb it (before, the hands stuck at one height and you stopped). {tags:flatscreen} {test:ropes}
-Flat-screen: swim to the ladder in the pool, at the surface or swimming up along it under water, holding forward: the hands take its rungs as you reach the surface every time, and forward climbs you out onto the floor (before, you often popped out of the water past it without taking it). {tags:flatscreen} {test:pool_ladder}
-Flat-screen: dual wield a dagger in the left hand and a nailgun or rocket launcher in the right, press N: the right gun switches ammo with no pickup-like click; swap the right gun for a dagger, press N: the right dagger flips its grip, the left one never does. {tags:flatscreen,weapons} {test:flat_ammo_key}
+Flat-screen or VR: Debug > Tools > Texture Studio, Type Death Guard (AD) then Crossbow Knight (AD): Line Up shows five of them, Show the Masks and painting their texels work, Save then Reload keeps the edits; as shipped they look as before (AD's skins, undyed). {tags:flatscreen,vr,enemies,mods} {test:ad_knights_armed}
+Flat-screen: Hold a gun (try a pistol, a shotgun, the super shotgun and one in each hand), look almost straight down and press the kick key: as the knee comes up the gun lifts and tilts up a little, quickly and smoothly, so the knee never goes through it, then settles back with no snap (Debug > Tunables > Front Kick: Stomp: Weapon rows tune both phases). {tags:flatscreen,weapons} {test:flatkick_stomp}
+Flat-screen or VR: shove an armed grunt over, then grab its gun (Grab / Pull or a hand) and let go: it still gets up within a few seconds; one never lies there shooting at you for good, and a downed one whose gun was knocked away or taken never fires again. {tags:flatscreen,vr,enemies} {test:agrunt_ragfire}
+Flat-screen or VR: in E1M1, walk off the bridge into your rope, climb up, swing it each way, climb down below the bridge and swing in under it, then climb up again: the rope bends round the bridge's lower edge and stays out of the bridge and the shaft's wall. {tags:vr,flatscreen} {test:e1m1_rope_bridge}
+Flat-screen: in a two-player splitscreen game, let one player get hurt: only that player's screen edges flash blood red (and only his pad rumbles); at low health only the hurt player's screen pulses red. {tags:flatscreen,splitscreen} {test:split_coop}
+With the desk seat in (vr_coop_flatseat), get the desk player hurt: the blood shows on his screen only, not in your headset; get hurt yourself: blood in your eyes, none on his screen. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
@@ -127,9 +121,6 @@ VR: climb a rope and then a chain in the ropes hall and swing hard on each (pump
 ## Two players
 Flat-screen or VR: in a two-player game in the ropes hall both climb the same upright pole (from opposite sides, and one after the other; also on vrropes): both get on, neither is pushed off or stuck, and each sees the other's hands on the pole and legs round it. {tags:vr,flatscreen,physics,multiplayer} {test:ropes}
 Flat-screen or VR: in multiplayer watch another player climb a rope, hang on it and swing it hard: his hands grip it and move up hand over hand, his body hangs close under his hands, his feet stay wrapped round it. On the level strung rope one goes hand over hand while the other watches: the hands stay on the rope, the legs hang. {tags:vr,flatscreen,physics,multiplayer} {test:ropes}
-Flat-screen or VR: hold the super shotgun in both hands and take a rope (flat: walk into it; VR: grip it with the off hand): the off hand eases off the gun onto the rope, quickly but with no snap, and eases back onto the gun after you jump off or let go (Debug > Tunables, Climb: 2H Hand Release Time). {tags:vr,flatscreen,weapons} {test:climb_two_hands}
-Flat-screen: with a gun in each hand walk into a rope or a ladder: no climb, a "Climbing needs a free hand" hint; Settings > Climbing > Climbing Needs A Free Hand off: you climb with both guns kept. {tags:flatscreen,weapons} {test:climb_two_hands}
-Flat-screen or VR: at E4M1's start, take the chain hanging down the hole, climb down through it, swing hard each way, climb up and down again: the chain bends round the hole's rim and you swing round it, no part of it passes through the floor. {tags:vr,flatscreen} {test:e4m1_chain}
 
 [6. Armed humanoids, ragdolls and physics]
 ## Ragdolls and props
@@ -248,6 +239,9 @@ Join a coop game from the Quest standalone and have the PC host change level: yo
 ## Debug views
 Debug > Reports > Network: Drawn Near Me (vr_mp_near) in mp_local.ps1's client lists the other player's drawn models, lights and recent sounds. {tags:vr,multiplayer,tools} {test:mp_coop_bot}
 Debug > Show Disarm Volumes in a deathmatch with a bot and another player (host, then join): orange outlines along each one's held weapon (the grab), magenta on it and cyan on the hand (shots), none on your own. {tags:vr,multiplayer,tools} {test:mp_dm_disarmviz}
+Flat-screen: in a two-player splitscreen game, let one player get hurt: only that player's hands flinch; the other player's hands stay still. {tags:flatscreen,splitscreen} {test:split_coop}
+With the desk seat in (vr_coop_flatseat), get the desk player hurt: his hands flinch and yours in the headset don't (no buzz either); get hurt yourself: yours flinch, his don't. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
+Flat-screen or VR: in multiplayer, when another player is hurt your hands don't flinch; when you are hurt they do. {tags:vr,flatscreen,multiplayer} {test:mp_coop_bot}
 
 [11. Recording and dev tools]
 ## Takes

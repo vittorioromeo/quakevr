@@ -26,7 +26,7 @@ struct entity_s;
 namespace qvr::humlook
 {
 
-inline constexpr int maxKinds      = 8;    // armed monster rows (QC VR_AM_*: grunt, enforcer, knight, death knight)
+inline constexpr int maxKinds      = 8;    // armed monster rows (QC VR_AM_*: grunt .. death knight, AD's two knights)
 inline constexpr int maxCategories = 16;   // weapon categories (QC VR_HUM_CAT_*; 0 none)
 inline constexpr int partPack      = 4096; // a look's part bit: its worn backpack (else its body)
 // A look's elite bit (QC vr_attrs.qc VR_HUM_LOOK_ELITE; ROUND26.md, "elite"): its clothes dyed by the table's "elite"
@@ -39,8 +39,11 @@ inline constexpr int eliteBit = 8192;
 // client ignores it (it reads the look through its other bits).
 inline constexpr int deadBit  = 16384;
 inline constexpr int catElite = 15;
-inline constexpr int numKeys  = 5; // the masks' keys: the four kinds' bodies, then a worn pack
-inline constexpr int keyPack  = 4;
+// The masks' keys: the six kinds' bodies (grunt, enforcer, knight, death knight, AD's death guard and crossbow knight),
+// then a worn pack. Named in the masks' file, so their numbers can grow.
+inline constexpr int numKeys  = 7;
+inline constexpr int keyPack  = 6;
+inline constexpr int numKinds = keyPack; // the kinds with a body key (the Texture Studio's Type row)
 
 // A texel's class: painted (ClassNone: its palette row decides), or a row's (none, clothes, pack).
 inline constexpr unsigned char ClassNone = 0, ClassClothes = 1, ClassPack = 2, ClassNever = 3;

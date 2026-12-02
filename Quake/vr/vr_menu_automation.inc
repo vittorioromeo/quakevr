@@ -489,6 +489,10 @@ za::Vector<Item> pageDebugAutomation()
         command("Armed Grunts: Dual Wielder Disarmed", "vr_agrunt_test 203")
             .help("vr_agrunt_test 203: each kind with two weapons has its left one knocked out (by nobody, your fist, a tug), "
                   "goes for a fallen one, loses its right, then the last: each weapon's think goes on, each drawn on its hand."),
+        command("Armed Grunts: Downed One Always Gets Up", "vr_agrunt_test 259")
+            .help("vr_agrunt_test 259 (vrtesthall): a shotgun grunt knocked down five times: told of you while down, its "
+                  "knockdown's think taken, disarmed, its gun hidden, kept down 40 s. It never fires a gun it does not "
+                  "hold drawn, and is up on time or by Ragfire: Most Time Down (vr_agrunt_ragfire_downmax)."),
         command("Ogres: Friendly Fire", "vr_agrunt_test 204")
             .help("vr_agrunt_test 204: ogres far ahead, a friend held still in each one's way: friendly hits and attacks "
                   "careless, careful, and with the friend always in the way (vr_ogre_friendly_care)."),
