@@ -70,7 +70,7 @@ struct Sample
     float     depth{0.f};
 };
 
-struct Test
+struct FlatleanposeTest
 {
     int            phase{0};
     double         phaseAt{0.0};
@@ -91,7 +91,7 @@ struct Test
 };
 
 // seat-shared: a test's own (one at a time)
-Test test;
+FlatleanposeTest test;
 
 void check(bool ok, const char* what)
 {
@@ -173,7 +173,7 @@ void lean(int side)
 
 void sample(int pose)
 {
-    Test&                     t  = test;
+    FlatleanposeTest&         t  = test;
     const hands::State&       st = hands::current();
     const flatplay::FireRoute r  = flatplay::routeFire(true, true);
     t.eye[pose]                  = st.head;
@@ -198,11 +198,11 @@ void sample(int pose)
 // One gun's line: its pose and its drawn hand off the eye (right, forward, up in the level frame), the pose's height off the floor.
 int describe(char* line, int size, int pose, int h)
 {
-    const Test&     t   = test;
-    const Sample&   m   = t.s[pose][h];
-    const float     yaw = cl.viewangles[YAW];
-    const glm::vec3 r = levelRight(yaw), f = levelFwd(yaw), up{0.f, 0.f, 1.f};
-    const glm::vec3 p = m.pose - t.eye[pose], d = m.drawn - t.eye[pose];
+    const FlatleanposeTest& t   = test;
+    const Sample&           m   = t.s[pose][h];
+    const float             yaw = cl.viewangles[YAW];
+    const glm::vec3         r = levelRight(yaw), f = levelFwd(yaw), up{0.f, 0.f, 1.f};
+    const glm::vec3         p = m.pose - t.eye[pose], d = m.drawn - t.eye[pose];
     // (Short: the console log wraps a line at about 120 characters.)
     return q_snprintf(line,
                       size,
@@ -223,11 +223,11 @@ int describe(char* line, int size, int pose, int h)
 // below the upright eye, vr_flat_lean_arms of the eye's own turn there).
 void judge(const int (&p)[2])
 {
-    Test&           t = test;
-    char            line[600];
-    const float     yaw = cl.viewangles[YAW];
-    const glm::vec3 r = levelRight(yaw), f = levelFwd(yaw);
-    const float     pivot = za::clamp(vr_flat_lean_arms_pivot.value, 0.f, 120.f);
+    FlatleanposeTest& t = test;
+    char              line[600];
+    const float       yaw = cl.viewangles[YAW];
+    const glm::vec3   r = levelRight(yaw), f = levelFwd(yaw);
+    const float       pivot = za::clamp(vr_flat_lean_arms_pivot.value, 0.f, 120.f);
     for (int pose = 1; pose <= 2; pose++)
     {
         const glm::vec3 shift = t.eye[pose] - t.eye[0];
@@ -284,8 +284,8 @@ void judge(const int (&p)[2])
 
 void judgeWall(const int (&p)[2])
 {
-    Test& t       = test;
-    int   stopped = 0;
+    FlatleanposeTest& t       = test;
+    int               stopped = 0;
     for (int pose = 3; pose < poseCount; pose++)
     {
         for (int h = 0; h < HAND_COUNT; h++)
@@ -308,7 +308,7 @@ void judgeWall(const int (&p)[2])
 
 void frameTest()
 {
-    Test& t = test;
+    FlatleanposeTest& t = test;
     if (t.phase == 0)
     {
         return;
@@ -457,25 +457,25 @@ void frameTest()
         default:
             lean(0);
             t.tally.verdict("flatleanpose");
-            test = Test{};
+            test = FlatleanposeTest{};
             break;
     }
 }
 
-void test_f()
+void flatleanposeTest_f()
 {
     if (!flatplay::active() || !sv.active)
     {
         Con_Printf("vr_flatleanpose_test: flat-screen play (-flatscreenmode) in a game you host, standing in the open\n");
         return;
     }
-    test    = Test{};
-    Test& t = test;
+    test                = FlatleanposeTest{};
+    FlatleanposeTest& t = test;
     // (The pairs asked for, main:off weapon ids; none: a shotgun alone, two shotguns, two nail pistols, two grunt's guns.)
     constexpr int common[][2] = {{4, 0}, {4, 4}, {15, 15}, {29, 29}};
     if (!readPairs(1, common, t.pairs, t.pairCount, "vr_flatleanpose_test"))
     {
-        test = Test{};
+        test = FlatleanposeTest{};
         return;
     }
     t.phase   = 1;
@@ -957,7 +957,7 @@ void slideTest_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_flatleanpose_test", test_f);
+    Cmd_AddCommand("vr_flatleanpose_test", flatleanposeTest_f);
     Cmd_AddCommand("vr_flatslidepose_test", slideTest_f);
 }
 

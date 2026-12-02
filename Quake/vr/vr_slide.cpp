@@ -87,7 +87,7 @@ struct ViewDrop
     double lastTime{-1.0}; // vr_gametime at the last step
 };
 
-ViewDrop view; // seat-shared: the headset's view (one headset, one VR player)
+ViewDrop slideView; // seat-shared: the headset's view (one headset, one VR player)
 
 // Seconds after a headset player's slide ends that his eyes, let down by the view drop and coming back up, do not lay him
 // down (vr_hull.cpp): the slide's eyes are 22 at the defaults (vr_prone_eye's own height until crouchpose; now 4 over its 18).
@@ -378,7 +378,7 @@ void stick(const char* hand, float x, float y)
     Cbuf_InsertText(cmd);
 }
 
-void place()
+void slidePlace()
 {
     Cbuf_InsertText(
         "vr_mock_stick main 0 0\nvr_mock_stick off 0 0\nsetpos 0 -380 25 0 90 0\nnoclip 0\nvr_mock_stick off 0 1\n");
@@ -726,7 +726,7 @@ void testFrame()
                     Cbuf_InsertText(cmd);
                 }
             }
-            place();
+            slidePlace();
             next(1);
             break;
         default:
@@ -791,7 +791,7 @@ void vrTest_f()
     progs::ServerVm vm;
     vrTest.phaseAt = qcvm->time;
     Cbuf_InsertText("vr_slide 0\n");
-    place();
+    slidePlace();
 }
 
 } // namespace
@@ -966,7 +966,7 @@ bool headsetPose()
 // no stance turn, the leant-back trunk turned off the view bent the legs, eased out over vr_flat_slide_turn_time; the
 // hips and legs to the slide's way, the chest turned back to the view, at most vr_flat_slide_legs_twist off it) and a
 // headset's (headsetLegs: the view is the tracked body's yaw).
-float legsTurnStep(LegsTurn& t, bool slide, bool legs, float view, float rest, glm::vec2 vel, double dt)
+float legsTurnStep(LegsTurn& t, bool slide, bool legs, float slideView, float rest, glm::vec2 vel, double dt)
 {
     if (dt > 0.0)
     {
@@ -983,7 +983,7 @@ float legsTurnStep(LegsTurn& t, bool slide, bool legs, float view, float rest, g
     float       off   = 0.f;
     if (legs && share > 0.f)
     {
-        off              = geom::yawDelta(t.yaw, view);
+        off              = geom::yawDelta(t.yaw, slideView);
         const float most = za::clamp(vr_flat_slide_legs_twist.value, 0.f, 90.f);
         // Sliding away from the view (his note 2026-11-10: "Sliding backwards or diagonally backwards while looking
         // ahead looks a bit jittery/funky -- the legs should still stay in front"): the legs come back to the view
@@ -998,7 +998,7 @@ float legsTurnStep(LegsTurn& t, bool slide, bool legs, float view, float rest, g
     // The hips eased after it (his note 2026-11-08: the body turned in abrupt steps sliding): the slide's way follows
     // the velocity, which steps with the server's frames and the steering, and a look past the twist's limit drags them
     // round at once. The lag fades with the slide's share; the chest stays on the view (the twist takes the lag too).
-    const float want   = view + rest * (1.f - share) + off;
+    const float want   = slideView + rest * (1.f - share) + off;
     const float smooth = za::clamp(vr_flat_slide_turn_smooth.value, 0.f, 1.f);
     if (share > 0.f && smooth > 0.f)
     {
@@ -1085,7 +1085,7 @@ bool headsetRising(const edict_t* ent)
 
 float viewDrop(float eyeOverOrigin)
 {
-    ViewDrop&      v  = view;
+    ViewDrop&      v  = slideView;
     const edict_t* pl = sv.active ? progs::localPlayer() : nullptr;
     const bool     on = vr_slide.value != 0.f && vr_slide_camera.value != 0.f && pl != nullptr && svs.maxclients >= 1 &&
                         server.slide[1].on && pl->v.health > 0.f;
@@ -1128,17 +1128,17 @@ float viewDrop(float eyeOverOrigin)
 
 bool viewDropMoving()
 {
-    return za::abs(view.drop - view.want) > 0.05f;
+    return za::abs(slideView.drop - slideView.want) > 0.05f;
 }
 
 float viewDropNow()
 {
-    return view.drop;
+    return slideView.drop;
 }
 
 float viewDropShare()
 {
-    return view.full > 0.01f ? za::clamp(view.drop / view.full, 0.f, 1.f) : 0.f;
+    return slideView.full > 0.01f ? za::clamp(slideView.drop / slideView.full, 0.f, 1.f) : 0.f;
 }
 
 SlideStep slideStep(const glm::vec2& vel, const glm::vec3& normal, const glm::vec2& wish, float dt)

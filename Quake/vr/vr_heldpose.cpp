@@ -284,7 +284,7 @@ Slots slots; // seat-shared: the server's, each player slot's
 }
 
 // The client's own `hand` as his view drew it last, in the hand's frame (vr_heldpose.hpp).
-[[nodiscard]] Hand measure(int hand)
+[[nodiscard]] Hand heldposeMeasure(int hand)
 {
     Hand h;
     // The hand's pose the weapon was drawn on (its entity less its place in the hand): the hotspots and the carried
@@ -486,7 +486,7 @@ void mpDrawn_f()
     {
         for (int hand = 0; hand < 2; hand++)
         {
-            const Hand h = measure(hand);
+            const Hand h = heldposeMeasure(hand);
             glm::vec3  spots[maxSpots];
             for (int i = 0; i < maxSpots; i++)
             {
@@ -663,7 +663,7 @@ void publishOwn()
             slots.slot[own][hand] = Hand{};
             continue;
         }
-        Hand h   = measure(hand);
+        Hand h   = heldposeMeasure(hand);
         h.placed = true;
         for (int i = 0; i < maxSpots; i++)
         {
@@ -821,7 +821,7 @@ void send()
             continue;
         }
         float v[valueCount];
-        encode(measure(hand), v);
+        encode(heldposeMeasure(hand), v);
         bool moved = !up().wasSent[hand];
         for (int i = 0; i < valueCount && !moved; i++)
         {

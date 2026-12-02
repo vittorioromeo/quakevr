@@ -129,7 +129,7 @@ struct Anims
 };
 Anims anims;
 
-struct State
+struct ArmourstudioState
 {
     bool running{false};
     int  subject{0};      // its entity (0 none)
@@ -153,7 +153,7 @@ struct State
     bool playerShown{false}; // the player's kind shown last frame (playerArmour; its tier taken from yours as it first shows)
     bool menuSeen{false}; // the VR menu has been open since it started (closing it then closes the studio: autoClose)
 };
-State st;
+ArmourstudioState st;
 
 // ---- The test (vr_armour_test): its steps across frames ----
 struct Test
@@ -265,7 +265,7 @@ void showFields()
 }
 
 // The pieces (agarmor Piece bits) a part and side are drawn on, and whether a sleeve.
-[[nodiscard]] int piecesOf(int part, int side, bool& sleeve)
+[[nodiscard]] int armourstudioPiecesOf(int part, int side, bool& sleeve)
 {
     sleeve = sleevePart(part);
     if (const int beast = beastOf(subjectNow()); beast >= 0)
@@ -588,11 +588,11 @@ void keepSubject()
         spawnSubject();
     }
     bool      sleeve = false;
-    const int pieces = partValid(subjectNow(), st.selPart) ? piecesOf(st.selPart, st.selSide, sleeve)
+    const int pieces = partValid(subjectNow(), st.selPart) ? armourstudioPiecesOf(st.selPart, st.selSide, sleeve)
                                                            : 0; // (a part not on it: none outlined)
     const int tier   = za::clamp(static_cast<int>(vr_armourstudio_tier.value), 1, 3);
     // (alone: that part's pieces exactly, a beast's cuirass without the rest of its cuirass group: his note 2026-11-27)
-    const int worn = vr_armourstudio_alone.value ? piecesOf(st.selPart, SideBoth, sleeve) | agarmor::exactPieces
+    const int worn = vr_armourstudio_alone.value ? armourstudioPiecesOf(st.selPart, SideBoth, sleeve) | agarmor::exactPieces
                                                  : agarmor::allPieces;
     if (st.subject && (tier != st.subjectTier || worn != st.subjectWorn))
     {
@@ -968,7 +968,7 @@ void testStep3()
     t.verdict(testName);
 }
 
-void test_f()
+void armourstudioTest_f()
 {
     if (!sv.active)
     {
@@ -1909,7 +1909,7 @@ void init()
     Cmd_AddCommand("vr_armourstudio_undo", undo_f);
     Cmd_AddCommand("vr_armourstudio_reset_part", resetPart_f);
     Cmd_AddCommand("vr_armourstudio_reset_kind", resetKind_f);
-    Cmd_AddCommand("vr_armour_test", test_f);
+    Cmd_AddCommand("vr_armour_test", armourstudioTest_f);
     Cmd_AddCommand("vr_armourstudio_clone_test", cloneTest_f);
     Cmd_AddCommand("vr_beaststudio_test", beastTest_f);
     Cmd_AddCommand("vr_armourstudio_anim_info",
@@ -2061,7 +2061,7 @@ const char* status()
     {
         // (a beast's piece: its bone; a junction: the piece it joins)
         bool      sleeve = false;
-        const int bits   = piecesOf(part, st.selSide, sleeve) & beastarmour::kindSlots(beast);
+        const int bits   = armourstudioPiecesOf(part, st.selSide, sleeve) & beastarmour::kindSlots(beast);
         int       slot   = 0;
         while (slot < agarmor::NumPieces - 1 && !((bits >> slot) & 1))
         {
@@ -2161,7 +2161,7 @@ bool playerArmour(int& type, int& pieces)
     bool sleeve = false;
     type        = za::clamp(static_cast<int>(vr_armourstudio_tier.value), 1, 3);
     pieces = vr_armourstudio_alone.value
-                 ? piecesOf(za::clamp(static_cast<int>(vr_armourstudio_part.value), 0, NumParts - 1), SideBoth, sleeve)
+                 ? armourstudioPiecesOf(za::clamp(static_cast<int>(vr_armourstudio_part.value), 0, NumParts - 1), SideBoth, sleeve)
                  : agarmor::allPieces;
     return true;
 }

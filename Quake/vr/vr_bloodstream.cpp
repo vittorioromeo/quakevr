@@ -332,7 +332,7 @@ void across(const glm::vec3& a, glm::vec3& u, glm::vec3& w)
 }
 
 // A Quake .mdl's header, if its triangles and pose 0 can be read (the dents' rest pose); null otherwise.
-[[nodiscard]] const aliashdr_t* quakeHeader(const qmodel_t* model)
+[[nodiscard]] const aliashdr_t* bloodstreamQuakeHeader(const qmodel_t* model)
 {
     if (!model || model->type != mod_alias)
     {
@@ -386,7 +386,7 @@ constexpr float    rebindReach = 32.f;
 int                rebinds = 0, unbound = 0; // since the map began
 [[nodiscard]] bool rebind(Stream& s, const ragdoll::Rig& rig)
 {
-    const aliashdr_t* hdr = quakeHeader(rig.model);
+    const aliashdr_t* hdr = bloodstreamQuakeHeader(rig.model);
     if (!hdr || !ragdoll::skinnedVertices(s.ent, scratchNow, nullptr, true))
     {
         unbound++;
@@ -712,7 +712,7 @@ void start(int ent, const glm::vec3& at, const glm::vec3& dir, int amount, int b
     const int v = nearestVertex(at, reach);
     // Where the hit's line meets the model as drawn: its triangle (the wound's and the dent's own point).
     const glm::vec3   way = glm::length(dir) > 0.01f ? glm::normalize(dir) : glm::vec3{0.f, 0.f, -1.f};
-    const aliashdr_t* hdr = quakeHeader(ownModel(*e));
+    const aliashdr_t* hdr = bloodstreamQuakeHeader(ownModel(*e));
     int               tri = -1;
     glm::vec3         hit{0.f}, hitN{0.f};
     if (hdr)

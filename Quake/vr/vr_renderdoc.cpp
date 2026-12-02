@@ -83,7 +83,7 @@ enum class Step
     Capturing, // triggered: until the capture file is written
 };
 
-struct State
+struct RenderdocState
 {
     Api*     api{nullptr};
     int      version{versionNone};
@@ -104,7 +104,7 @@ struct State
     unsigned presentsAtTrigger{0};
     char     lastPath[512]{};
 };
-State rd;
+RenderdocState rd;
 
 void look()
 {
@@ -215,7 +215,7 @@ void capture_f()
     capture(frames, delay);
 }
 
-void status_f()
+void renderdocStatus_f()
 {
     look();
     if (!rd.api)
@@ -291,7 +291,7 @@ bool captureFromCvars()
 void registerCommands()
 {
     Cmd_AddCommand("vr_renderdoc_capture", capture_f);
-    Cmd_AddCommand("vr_renderdoc_status", status_f);
+    Cmd_AddCommand("vr_renderdoc_status", renderdocStatus_f);
 }
 
 void poll()

@@ -359,7 +359,7 @@ void dripOthers(float dt)
 
 // ---- The test (vr_player_gore_test) -------------------------------------------------------------------------
 
-struct Test
+struct PlayergoreTest
 {
     int            phase{0}; // 0 off
     double         t0{0.0}, deadline{0.0};
@@ -368,7 +368,7 @@ struct Test
     int            streamsAt{0};
     bool           shot{false};
 };
-Test                  test;
+PlayergoreTest        test;
 constexpr const char* testName = "player_gore_test";
 
 void check(bool ok, const char* what)
@@ -572,9 +572,9 @@ void testStep()
     }
 }
 
-void test_f()
+void playergoreTest_f()
 {
-    test          = Test{};
+    test          = PlayergoreTest{};
     test.phase    = 1;
     test.deadline = 1e9; // (set once the map is in)
     Con_Printf("%s: started\n", testName);
@@ -832,7 +832,7 @@ void clear()
 void registerCommands()
 {
     Cmd_AddCommand("vr_player_gore_info", info_f);
-    Cmd_AddCommand("vr_player_gore_test", test_f);
+    Cmd_AddCommand("vr_player_gore_test", playergoreTest_f);
 }
 
 } // namespace qvr::playergore

@@ -56,7 +56,7 @@ namespace qvr::bullettime
 namespace
 {
 
-struct State
+struct BullettimeState
 {
     bool   active      = false;
     float  level       = 1.f;  // the meter, 0 .. 1
@@ -87,7 +87,7 @@ struct State
     double    earnedAt   = -1e9;  // realtime the meter last grew by damage dealt (the gadget's frame lights)
     double    emptyNoticeAt = -1e9; // realtime the gadget last said the meter is empty (emptyNotice)
 };
-State state;
+BullettimeState state;
 
 // Earned bullet time pressed with too little in the meter (the author's note vrtesthall_2026-10-23_01-47-31): the wrist
 // gadget's hologram says how to fill it, at most every few seconds (another press while it shows keeps it on). No
@@ -388,7 +388,7 @@ struct TapScratch
         return mem::list(strikers, surface, parts, butt, prop);
     }
 };
-mem::Scratch<TapScratch> scratch{"bullet time"};
+mem::Scratch<TapScratch> bullettimeScratch{"bullet time"};
 
 void strikers(const hands::State& s, int hand, za::Vector<Striker>& out)
 {
@@ -396,7 +396,7 @@ void strikers(const hands::State& s, int hand, za::Vector<Striker>& out)
     const float m2u = units::metresToUnits();
     const auto  add = [&](const glm::vec3& p, float r, unsigned char part)
     { out.pushBack(Striker{p, s.vel[hand] + glm::cross(s.angVel[hand], (p - s.pos[hand]) / m2u), r, part}); };
-    TapScratch& sc = scratch;
+    TapScratch& sc = bullettimeScratch;
     if (view::drawnHandSurface(hand, sc.surface, &sc.parts))
     {
         for (za::SizeT i = 0; i < sc.surface.size(); i++)
@@ -579,7 +579,7 @@ void tapScreen(const hands::State& s, int hand, const Screen& z)
     const float cosMost = za::cos(glm::radians(za::clamp(vr_bullettime_tap_angle.value, 1.f, 89.f)));
     const auto  over    = [&](const Against& a)
     { return za::fabs(a.u) <= z.halfSize.x + margin && za::fabs(a.w) <= z.halfSize.y + margin; };
-    za::Vector<Striker>& strike = scratch.strikers;
+    za::Vector<Striker>& strike = bullettimeScratch.strikers;
     strikers(s, hand, strike);
     const int count = static_cast<int>(strike.size());
     if (state.tapPeak > 0.f && state.tapStriker >= count)
@@ -877,7 +877,7 @@ void advance(double dt)
     fadeOffSound();
     if (!sv.active)
     {
-        state = State{};
+        state = BullettimeState{};
         return;
     }
     if (!inGame())
@@ -987,7 +987,7 @@ bool tapZone(Screen& out)
 
 void strikingVolume(const hands::State& s, int hand, za::Vector<glm::vec4>& out, za::Vector<unsigned char>* parts)
 {
-    za::Vector<Striker>& k = scratch.strikers;
+    za::Vector<Striker>& k = bullettimeScratch.strikers;
     strikers(s, hand, k);
     out.clear();
     if (parts)
@@ -1071,8 +1071,8 @@ bool tapHandTarget(int hand, float cm, float sideCm, const char* part, glm::vec3
         {
             key = !q_strcasecmp(k.name, part) ? &k : key;
         }
-        za::Vector<glm::vec4>&      pts   = scratch.surface;
-        za::Vector<view::HandPart>& parts = scratch.parts;
+        za::Vector<glm::vec4>&      pts   = bullettimeScratch.surface;
+        za::Vector<view::HandPart>& parts = bullettimeScratch.parts;
         if (!key || !view::drawnHandSurface(hand, pts, &parts))
         {
             return false;

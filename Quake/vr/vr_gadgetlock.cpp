@@ -22,7 +22,7 @@ namespace qvr::gadgetlock
 namespace
 {
 
-struct State
+struct GadgetlockState
 {
     int         frame         = -1;      // host_framecount it was last worked out on
     bool        locked        = false;   // ... and the answer
@@ -31,7 +31,7 @@ struct State
     const char* printed       = nullptr; // ... on the frame before (vr_debug_*: changes printed only)
     bool        printedLocked = false;   // ... and whether it was locked then
 };
-State state;
+GadgetlockState state;
 
 [[nodiscard]] bool debugging()
 {

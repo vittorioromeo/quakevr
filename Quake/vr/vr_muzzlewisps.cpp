@@ -119,7 +119,7 @@ struct WispScratch
         return qvr::mem::list(points, triangles);
     }
 };
-mem::Scratch<WispScratch> scratch{"muzzlewisps"};
+mem::Scratch<WispScratch> muzzlewispsScratch{"muzzlewisps"};
 
 [[nodiscard]] bool wanted()
 {
@@ -334,7 +334,7 @@ void advance(float dt)
 // A trail's points from its oldest, a ribbon each time a trail starts, the newest at the muzzle now while it smokes.
 int build(HandWisps& h, Strand& s, int barrel, const ribbons::View& view, za::Vector<gfx::Vertex>& out)
 {
-    za::Vector<ribbons::Point>& points = scratch.points;
+    za::Vector<ribbons::Point>& points = muzzlewispsScratch.points;
     const float                 fade   = fadeSeconds();
     const float                 spread = za::clamp(vr_gunfx_wisp_spread.value, 1.f, 10.f) - 1.f;
     const float halfWidth  = 0.5f * za::clamp(vr_gunfx_wisp_width.value, 0.05f, 20.f) * 0.01f * units::metresToUnits();
@@ -600,7 +600,7 @@ void drawTranslucent()
         return;
     }
     QVR_GPU_PROFILE("muzzle wisps");
-    za::Vector<gfx::Vertex>& out = scratch.triangles;
+    za::Vector<gfx::Vertex>& out = muzzlewispsScratch.triangles;
     out.clear();
     ribbons::View view = ribbons::sceneView(za::clamp(vr_gunfx_wisp_pixels.value, 0.5f, 8.f));
     // Faded out only this near the eye (vr_gunfx_wisp_near; the ribbons' own 6 units, about 18 cm, hid the smoke of a

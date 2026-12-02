@@ -180,7 +180,7 @@ enum class Case
     Count
 };
 
-struct Test
+struct WalljumpTest
 {
     bool           on{false};
     Stage          stage{Stage::Find};
@@ -207,7 +207,7 @@ struct Test
     bool           out{false};      // (Mantle, Water) landed on top (the block, the pool's floor round it)
     bool           wasClimbing{false};
 };
-Test test; // seat-shared: vr_walljump_test's state (one test, the host's player)
+WalljumpTest test; // seat-shared: vr_walljump_test's state (one test, the host's player)
 
 bool check(bool ok, const char* what)
 {
@@ -364,7 +364,7 @@ bool check(bool ok, const char* what)
 }
 
 // The case's start: him in the air near the wall (the server's edict), rising.
-void place(edict_t* p, Case c)
+void walljumpPlace(edict_t* p, Case c)
 {
     const bool  pushed = c == Case::After || c == Case::Late;
     const float deg    = c == Case::Angle80 ? 80.f : 45.f;
@@ -594,7 +594,7 @@ void finish()
 // true: the case ended (a wall jump and his client's kick, or landed without one).
 [[nodiscard]] bool playerFly(edict_t* p)
 {
-    Test&           t   = test;
+    WalljumpTest&   t   = test;
     const glm::vec3 way = t.run; // (he faces it: place's fixangle)
     const glm::vec3 org{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
     const float     off    = glm::dot(org - t.contact, t.n); // (his box's origin off the wall's contact)
@@ -679,12 +679,12 @@ void finish()
 // the frames out).
 [[nodiscard]] bool climbOutFly(edict_t* p, Case c)
 {
-    Test&      t        = test;
-    const bool ground   = (static_cast<int>(p->v.flags) & FL_ONGROUND) != 0;
-    const int  since    = t.frames - t.phaseFrame;
-    const bool climbing = climb::climbing(p);
-    t.wasClimbing       = t.wasClimbing || climbing;
-    t.kicked            = t.kicked || report.kicks != t.kicksWas;
+    WalljumpTest& t        = test;
+    const bool    ground   = (static_cast<int>(p->v.flags) & FL_ONGROUND) != 0;
+    const int     since    = t.frames - t.phaseFrame;
+    const bool    climbing = climb::climbing(p);
+    t.wasClimbing          = t.wasClimbing || climbing;
+    t.kicked               = t.kicked || report.kicks != t.kicksWas;
     if (vr_walljump_debug.value != 0.f)
     {
         Con_Printf("walljump_test: %s: frame %d phase %d at %.1f %.1f %.1f vel %.0f %.0f %.0f water %d%s%s%s\n",
@@ -820,7 +820,7 @@ void footCheck()
 // One frame of the test; true: done.
 [[nodiscard]] bool stepTest(edict_t* p)
 {
-    Test& t = test;
+    WalljumpTest& t = test;
     t.frames++;
     const Case c = static_cast<Case>(t.caseNum);
     switch (t.stage)
@@ -869,7 +869,7 @@ void footCheck()
                 }
                 t.kicksWas       = report.kicks;
                 t.clientKicksWas = report.clientKicks;
-                place(p, c);
+                walljumpPlace(p, c);
                 const bool pushed = c == Case::After || c == Case::Late;
                 t.pushFrame       = pushed ? 4 : -1;
                 // (a run: pressed 0.11 s before he meets the wall; pushed off it: 0.12 s or 0.5 s after the push)
@@ -978,9 +978,9 @@ void footCheck()
     return false;
 }
 
-QVR_DEBUG_CMD void test_f()
+QVR_DEBUG_CMD void walljumpTest_f()
 {
-    test         = Test{};
+    test         = WalljumpTest{};
     test.on      = true;
     test.wallWas = vr_walljump.value;
     Con_Printf("walljump_test: started\n");
@@ -1207,7 +1207,7 @@ float footToes(int side, glm::vec3& toes)
 
 void init()
 {
-    Cmd_AddCommand("vr_walljump_test", test_f); // Debug > Tests
+    Cmd_AddCommand("vr_walljump_test", walljumpTest_f); // Debug > Tests
 }
 
 bool action(bodyaction::State& out)

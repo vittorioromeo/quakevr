@@ -44,7 +44,7 @@ struct Voice
     float      level{0.f}; // the scrape's volume now (0..1, before vr_flat_slide_sound)
 };
 
-struct State
+struct SlidesoundState
 {
     sfx_t* start{nullptr};
     sfx_t* loop{nullptr};
@@ -54,7 +54,7 @@ struct State
     float  peakLevel{0.f}; // the loudest this slide (the tests)
 };
 
-State st;
+SlidesoundState st;
 
 // The other players' (syncfix5): their voices, where each was last frame and his speed along the floor from it.
 struct Other

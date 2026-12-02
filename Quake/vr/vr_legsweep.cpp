@@ -186,7 +186,7 @@ struct Trace
     glm::vec3 feet0{0.f}, pelvis0{0.f};
 };
 
-struct State
+struct LegsweepState
 {
     Track  hands[2];
     Swept  swept[maxSwept];
@@ -195,7 +195,7 @@ struct State
     double lastTime{-1.0};
     double lastNote[2]{};
 };
-State state;
+LegsweepState state;
 
 [[nodiscard]] bool debugOn()
 {
@@ -950,7 +950,7 @@ void qvr::legsweep::serverFrame(bool worldRan)
     const double now = qcvm->time;
     if (now < state.lastTime)
     {
-        state = State{}; // a new map or a loaded game
+        state = LegsweepState{}; // a new map or a loaded game
     }
     state.lastTime = now;
     traceStep();

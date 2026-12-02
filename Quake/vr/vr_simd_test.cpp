@@ -227,7 +227,7 @@ bool sameBits(const float* a, const float* b, int n)
     return true;
 }
 
-void test_f()
+void simdTestTest_f()
 {
     qvr::testkit::Tally t;
     Rng                 rng;
@@ -301,5 +301,5 @@ void test_f()
 
 extern "C" void VR_SimdTestInit(void)
 {
-    Cmd_AddCommand("vr_simd_test", test_f);
+    Cmd_AddCommand("vr_simd_test", simdTestTest_f);
 }

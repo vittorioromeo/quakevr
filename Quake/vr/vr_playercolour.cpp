@@ -67,7 +67,7 @@ void clientClear()
     seatHue().sent = noHue; // (a new server: the hue goes up again)
 }
 // seat-shared: the reset hook (it clears the current seat's)
-mem::Reset clientStateReset{"playercolour", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
+mem::Reset playercolourClientStateReset{"playercolour", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
 
 void clearServerHues()
 {

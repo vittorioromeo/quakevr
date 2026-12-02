@@ -126,7 +126,7 @@ constexpr Step steps[] = {
 };
 constexpr int stepCount = static_cast<int>(sizeof(steps) / sizeof(steps[0]));
 
-struct Test
+struct FlataimsensTest
 {
     int            phase{0}; // 0 off, 1 set the step, 2 settle, 3 the turn taken, 99 the verdict
     int            step{0};
@@ -141,7 +141,7 @@ struct Test
     float          matchWas{0.f};
 };
 
-Test test; // seat-shared: a test's own (one at a time)
+FlataimsensTest test; // seat-shared: a test's own (one at a time)
 
 void next(int phase)
 {
@@ -158,7 +158,7 @@ void finish()
     vid.recalc_refdef = 1;
     Cmd_ExecuteString("vr_flat_aim 0", src_command);
     test.tally.verdict("flataimsens");
-    test = Test{};
+    test = FlataimsensTest{};
 }
 
 // The scale the step should turn at, from its own numbers: the tangents' ratio, or the match's angles, times the
@@ -180,7 +180,7 @@ void finish()
 
 void testFrame()
 {
-    Test& t = test;
+    FlataimsensTest& t = test;
     if (t.phase == 0)
     {
         return;
@@ -284,21 +284,21 @@ void testFrame()
     }
 }
 
-void test_f()
+void flataimsensTest_f()
 {
     if (!flatplay::active())
     {
         Con_Printf("vr_flat_aim_sens_test: flat-screen play (-flatscreenmode), a weapon with sights held, standing still\n");
         return;
     }
-    test          = Test{};
+    test          = FlataimsensTest{};
     test.fovWas   = scr_fov.value;
     test.sensWas  = vr_flat_aim_sens.value;
     test.matchWas = vr_flat_aim_sens_match.value;
     next(1);
 }
 
-void status_f()
+void flataimsensStatus_f()
 {
     const float look = VR_FlatLookFov(r_refdef.basefov);
     Con_Printf(
@@ -319,8 +319,8 @@ void status_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_flat_aim_sens_test", test_f);
-    Cmd_AddCommand("vr_flat_aim_sens_status", status_f);
+    Cmd_AddCommand("vr_flat_aim_sens_test", flataimsensTest_f);
+    Cmd_AddCommand("vr_flat_aim_sens_status", flataimsensStatus_f);
 }
 
 void frame()

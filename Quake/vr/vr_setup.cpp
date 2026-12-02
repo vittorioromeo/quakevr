@@ -433,7 +433,7 @@ struct SetupScratch
         return qvr::mem::list(text, wrapped);
     }
 };
-mem::Scratch<SetupScratch> scratch{"setup"};
+mem::Scratch<SetupScratch> setupScratch{"setup"};
 
 // `s` in the console font's gold letters.
 void appendGold(za::String& out, const char* s)
@@ -806,7 +806,7 @@ void flowFrame()
         return;
     }
 
-    za::String& text = scratch.text;
+    za::String& text = setupScratch.text;
     text.clear();
     if (flow.step == Step::Welcome && now - flow.start >= welcomeSeconds)
     {
@@ -1079,7 +1079,7 @@ void drawViewText(za::StringView text, float drop)
     const float     yaw     = viewTextYaw(s);
     const glm::vec3 fwd     = hands::forward(glm::vec3{0.f, yaw, 0.f});
     const glm::vec3 at      = s.head + fwd * (0.9f * m2u) - glm::vec3{0.f, 0.f, drop * m2u};
-    za::String&     wrapped = scratch.wrapped;
+    za::String&     wrapped = setupScratch.wrapped;
     wrapLines(text, viewTextColumns, wrapped);
     text3d::queueOverlay(wrapped, at, glm::vec3{0.f, yaw, 0.f}, viewTextScale);
 }

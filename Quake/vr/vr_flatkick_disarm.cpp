@@ -366,7 +366,7 @@ void placeSpot(DisarmTest& t, edict_t* p, edict_t* g)
 
 // The grunt moved so its weapon's middle lies on the learnt path, pathShare of the way out (sideways, and along: a
 // jumping kick reaches less far forward, its foot coming down at the torso).
-void place(DisarmTest& t, edict_t* p, edict_t* g)
+void flatkickDisarmPlace(DisarmTest& t, edict_t* p, edict_t* g)
 {
     if (spotKick(planned(t)))
     {
@@ -714,7 +714,7 @@ void watched(DisarmTest& t, edict_t* g)
                 t.placings = 0;
                 t.aimOut   = 2.f;
                 t.scan     = 0;
-                place(t, p, g);
+                flatkickDisarmPlace(t, p, g);
                 if (!calibration(t) && planned(t).aim == Aim::Weapon && t.aimOut <= minOut &&
                     vr_flat_kick_disarm_exact.value != 0.f)
                 {
@@ -780,7 +780,7 @@ void watched(DisarmTest& t, edict_t* g)
             else if (!calibration(t) && glm::length(t.lastWeapon - t.wantWeapon) > placedNear && t.placings < placingsMost)
             {
                 // (Placed again from where its drawn gun came to rest: it follows a move late, so a placing reads it short.)
-                place(t, p, EDICT_NUM(t.ent));
+                flatkickDisarmPlace(t, p, EDICT_NUM(t.ent));
                 t.placings++;
                 t.still = 0;
                 break;

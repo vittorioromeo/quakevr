@@ -740,7 +740,7 @@ void forgetClientState()
     seatThrown().thrownValid[0] = seatThrown().thrownValid[1] = false;
 }
 // seat-shared: the reset hook (it clears the current seat's)
-mem::Reset clientStateReset{"client", mem::ResetEvent::ClientState, mem::ResetPhase::State, &forgetClientState};
+mem::Reset clientClientStateReset{"client", mem::ResetEvent::ClientState, mem::ResetPhase::State, &forgetClientState};
 
 [[nodiscard]] bool vrProtocol()
 {

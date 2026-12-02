@@ -91,7 +91,7 @@ void fill(const glm::vec2& a, const glm::vec2& b, const glm::vec2& c)
     }
 }
 
-void measure(int eye)
+void closeupDiagMeasure(int eye)
 {
     float proj[16], view[16], vp[16];
     R_StereoViewMatrices(proj, view, vp);
@@ -262,7 +262,7 @@ void afterEye(int eye)
     {
         return;
     }
-    measure(eye);
+    closeupDiagMeasure(eye);
     if (!coverage.done[0] || !coverage.done[1])
     {
         return;

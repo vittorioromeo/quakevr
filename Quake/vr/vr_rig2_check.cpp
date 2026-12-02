@@ -418,7 +418,7 @@ void describe(const Rig& rig, int v)
 }
 
 // The measure of one pose. `focus`: the joint swept (its rays and its self-intersections; -1 all joints' rays).
-void measure(const rigpose::Rigid* F2, int focus, int focus2, Tally& t, const char* what)
+void rig2CheckMeasure(const rigpose::Rigid* F2, int focus, int focus2, Tally& t, const char* what)
 {
     const Rig&             rig = *cs.rig;
     za::Vector<glm::vec3>& p   = cs.posed;
@@ -642,7 +642,7 @@ void envelope(const Rig& rig, const Pose& rest)
                 p.a[b][axis] = a;
                 forward(rig, p, F);
                 Tally t;
-                measure(F, b, -1, t, "envelope");
+                rig2CheckMeasure(F, b, -1, t, "envelope");
                 if (t.seeThrough || t.flipped || t.collapsed || t.folds)
                 {
                     if (keep > 0)
@@ -652,7 +652,7 @@ void envelope(const Rig& rig, const Pose& rest)
                         q_snprintf(why, sizeof(why), "%s %c%d at %.0f", bone.name, sgn > 0.f ? '+' : '-', axis, a);
                         cs.detail = 3;
                         Tally d;
-                        measure(F, b, -1, d, why);
+                        rig2CheckMeasure(F, b, -1, d, why);
                         cs.detail = 0;
                         if (d.seeThrough)
                         {
@@ -816,12 +816,12 @@ void check_f()
                                rest.a[b].z);
                 }
                 Tally t0;
-                measure(F, b, -1, t0, "rest");
+                rig2CheckMeasure(F, b, -1, t0, "rest");
                 cs.restSelfX[b] = t0.selfX;
             }
         }
         Tally t;
-        measure(F, -1, -1, t, "rest");
+        rig2CheckMeasure(F, -1, -1, t, "rest");
         Con_Printf("rig2 check: %s, %d bones, %d vertices, %d triangles, %d edges (%d open); rest: see-through %d\n",
                    modelName,
                    rig.numBones,
@@ -878,7 +878,7 @@ void check_f()
                        poses[i].a[b].x,
                        poses[i].a[b].y,
                        poses[i].a[b].z);
-            measure(F, b, -1, tn, what);
+            rig2CheckMeasure(F, b, -1, tn, what);
         }
         printTally("new", rig.bones[b].name, tn);
         allNew.add(tn);
@@ -924,7 +924,7 @@ void check_f()
                            p.a[c].x,
                            p.a[c].y,
                            p.a[c].z);
-                measure(F, c, b, tn, what);
+                rig2CheckMeasure(F, c, b, tn, what);
             }
         }
         char name[64];
@@ -977,7 +977,7 @@ void check_f()
             }
             forward(rig, p, F);
             Tally tn;
-            measure(F, -1, -1, tn, s.name);
+            rig2CheckMeasure(F, -1, -1, tn, s.name);
             printTally("new", s.name, tn);
         }
     }
@@ -1012,7 +1012,7 @@ void check_f()
                 }
                 q_snprintf(what, sizeof(what), "%s %d", set == 0 ? "ragdoll" : "armed", static_cast<int>(i));
                 cs.stretch = st;
-                measure(F, -1, -1, tn, what);
+                rig2CheckMeasure(F, -1, -1, tn, what);
                 cs.stretch = nullptr;
             }
             if (stretched > 0)
@@ -1040,7 +1040,7 @@ void check_f()
             const Pose p = randomPose(rig, seed);
             forward(rig, p, F);
             q_snprintf(what, sizeof(what), "random %d", i);
-            measure(F, -1, -1, tn, what);
+            rig2CheckMeasure(F, -1, -1, tn, what);
         }
         printTally("new", "random", tn);
         allNew.add(tn);
@@ -1133,7 +1133,7 @@ bool measurePose(qmodel_t* model, const Pose& pose, Faults& out)
     Tally     t;
     const int keep = cs.detail;
     cs.detail      = 0;
-    measure(F, -1, -1, t, "studio");
+    rig2CheckMeasure(F, -1, -1, t, "studio");
     cs.detail      = keep;
     out.seeThrough = t.seeThrough;
     out.flipped    = t.flipped;

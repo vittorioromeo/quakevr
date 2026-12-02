@@ -383,7 +383,7 @@ namespace
 // between them halfway, Strafe Factor sideways, moving away only the sideways part). "coast" (Coast) runs the brake's
 // legs and the strafe itself, then "end". Prints "vr_closequarters_test: N passed, M failed".
 
-void test_f()
+void closequartersTest_f()
 {
     constexpr const char* name   = "vr_closequarters_test";
     const char*           step   = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
@@ -545,7 +545,7 @@ namespace qvr::closequarters
 
 void init()
 {
-    Cmd_AddCommand("vr_closequarters_test", test_f);
+    Cmd_AddCommand("vr_closequarters_test", closequartersTest_f);
 }
 
 } // namespace qvr::closequarters

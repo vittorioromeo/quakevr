@@ -585,7 +585,7 @@ struct HeldScratch
     }
 };
 // seat-shared: scratch, used within one call
-mem::Scratch<HeldScratch> scratch{"held"};
+mem::Scratch<HeldScratch> heldScratch{"held"};
 
 } // namespace
 
@@ -1007,7 +1007,7 @@ bool drawnCentre(edict_t* ent, glm::vec3& out)
     {
         e                               = CentreEntry{};
         e.key                           = key;
-        za::Vector<glm::vec3>& vertices = scratch.centreVertices;
+        za::Vector<glm::vec3>& vertices = heldScratch.centreVertices;
         e.ok                            = drawnVertices(ent, vertices) && !vertices.empty();
         if (e.ok)
         {
@@ -1290,7 +1290,7 @@ const disarmhull::Hull* drawnHull(edict_t* ent)
     DrawnMesh* m = const_cast<DrawnMesh*>(cm); // (the cache's own: its hull made once)
     if (m->hull.points == 0)
     {
-        za::Vector<glm::vec3>& points = scratch.centreVertices;
+        za::Vector<glm::vec3>& points = heldScratch.centreVertices;
         points.clear();
         for (const Triangle& t : m->tris)
         {
@@ -1512,7 +1512,7 @@ float fistGap(edict_t* ent, const za::Vector<glm::vec4>& spheres, float within, 
         return ZA_FLOAT_MAX;
     }
     const glm::mat3        toLocal = glm::transpose(axes);
-    za::Vector<glm::vec4>& local   = scratch.gapLocal;
+    za::Vector<glm::vec4>& local   = heldScratch.gapLocal;
     local.clear();
     for (const glm::vec4& s : spheres)
     {
@@ -1554,7 +1554,7 @@ void benchFistGap(edict_t* ent, const za::Vector<glm::vec4>& spheres, float allo
     calls                      = za::clamp(calls, 1, 100000);
     const glm::mat3       axes = axesFromAngles(ent->v.angles, model->type == mod_brush);
     const glm::vec3       origin{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
-    za::Vector<Triangle>& tris = scratch.fitTris;
+    za::Vector<Triangle>& tris = heldScratch.fitTris;
     // 1. Before agclose: each sphere's distance by re-posing the model's triangles (surfaceDistance a sphere).
     double t0     = Sys_DoubleTime();
     float  gapOld = ZA_FLOAT_MAX;
@@ -1711,7 +1711,7 @@ bool fistContact(edict_t* ent, const za::Vector<glm::vec4>& spheres, float reach
     const za::Vector<Triangle>& triangles = mesh->tris; // (made once: drawnMesh)
 
     // The fist in the thing's axes, and a sphere round all of it.
-    za::Vector<glm::vec4>& local = scratch.fistLocal;
+    za::Vector<glm::vec4>& local = heldScratch.fistLocal;
     local.clear();
     for (const glm::vec4& s : spheres)
     {
@@ -1723,9 +1723,9 @@ bool fistContact(edict_t* ent, const za::Vector<glm::vec4>& spheres, float reach
     // Each sphere against the triangles near the fist (within twice its bounds and the reach: every triangle a sphere
     // near the surface is nearest to, and the nearest to any sphere sunk in). A sphere's middle is inside when its
     // nearest triangle faces away from it.
-    za::Vector<float>&     nearest   = scratch.nearest;
-    za::Vector<glm::vec3>& nearestAt = scratch.nearestAt;
-    za::Vector<char>&      inside    = scratch.inside;
+    za::Vector<float>&     nearest   = heldScratch.nearest;
+    za::Vector<glm::vec3>& nearestAt = heldScratch.nearestAt;
+    za::Vector<char>&      inside    = heldScratch.inside;
     nearest.clear();
     nearest.resize(local.size(), ZA_FLOAT_MAX);
     nearestAt.clear();
@@ -1822,7 +1822,7 @@ bool grabTouch(edict_t* ent, edict_t* player, int hand, float slack)
         return distance < 0.f || distance <= legacyReach * m2u;
     }
 
-    za::Vector<glm::vec4>& spheres = scratch.grabSpheres;
+    za::Vector<glm::vec4>& spheres = heldScratch.grabSpheres;
     fistInWorld(player, hand, pos, angles, spheres);
     const float allowed = vr_carry_grab_bias.value * 0.01f * m2u + slack;
     // Nothing of it near (the fist's bounds farther than it may be from the box the thing is drawn in: not its entity
@@ -2030,7 +2030,7 @@ glm::vec3 surfaceFit(edict_t* ent, const glm::vec3& hand, const glm::vec3& palm)
     }
 
     // What it looks like: its drawn surface, or else its box.
-    za::Vector<Triangle>& triangles = scratch.fitTris;
+    za::Vector<Triangle>& triangles = heldScratch.fitTris;
     if (!drawnTriangles(ent, model, triangles))
     {
         glm::vec3 lo{ent->v.mins[0], ent->v.mins[1], ent->v.mins[2]};
@@ -2076,7 +2076,7 @@ glm::vec3 surfaceFit(edict_t* ent, const glm::vec3& hand, const glm::vec3& palm)
     const float m2u = units::metresToUnits();
     const float cm  = 0.01f * units::perMetre * 1.25f * weapons::offsetScale(); // the hand's cm (as measured), in units
     const float gap = (vr_held_fit_gap.value + modelGap(model)) * 0.01f * m2u;
-    za::Vector<glm::vec4>& cells = scratch.fitCells;
+    za::Vector<glm::vec4>& cells = heldScratch.fitCells;
     cells.clear();
     for (int row = 0; row < fistRows; row++)
     {
@@ -2425,7 +2425,7 @@ void localBodyFrame(int num, carry2h::Frame& to)
 }
 
 // `bodyChecked`: the pose was put through localBodyFrame already this frame (holdFrame, bothFrame): not swept again.
-void place(entity_t& e, const glm::vec3& desired, const glm::mat3& rot, bool bodyChecked = false)
+void heldPlace(entity_t& e, const glm::vec3& desired, const glm::mat3& rot, bool bodyChecked = false)
 {
     carry2h::Frame to{desired, glm::quat_cast(rot)};
     if (!bodyChecked)
@@ -2579,7 +2579,7 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
     carry2h::Frame bodyPose{hd.lastPos, glm::quat_cast(hd.lastRot)};
     localBodyFrame(hd.ent, bodyPose);
     hd.lastPos = bodyPose.pos;
-    place(e, hd.lastPos, hd.lastRot, true);
+    heldPlace(e, hd.lastPos, hd.lastRot, true);
     hd.drawn = true;
 }
 
@@ -2674,7 +2674,7 @@ void skewerFrame(const hands::State& s)
         skewerJitterProbe(d);
         if (vr_carry_local.value)
         {
-            place(e, drawnPos[h] + drawnAxes[h] * d.pos, drawnAxes[h] * d.rot, true);
+            heldPlace(e, drawnPos[h] + drawnAxes[h] * d.pos, drawnAxes[h] * d.rot, true);
         }
     }
 }
@@ -2787,7 +2787,7 @@ void meetFrame(const hands::State& s)
             continue; // a weapon: its hand drawn moved by the view (drawnPush)
         }
         hd.lastPos += hs().meet.offset[h];
-        place(cl_entities[hd.ent], hd.lastPos, hd.lastRot);
+        heldPlace(cl_entities[hd.ent], hd.lastPos, hd.lastRot);
     }
     if (vr_debug_carry.value && touching)
     {
@@ -2994,7 +2994,7 @@ void wallFrame(const hands::State& s)
         if (wall != glm::vec3{0.f})
         {
             hd.lastPos += wall;
-            place(cl_entities[hd.ent], hd.lastPos, hd.lastRot);
+            heldPlace(cl_entities[hd.ent], hd.lastPos, hd.lastRot);
         }
     }
 }
@@ -3095,7 +3095,7 @@ void bothFrame(const hands::State& s, int ent)
     }
     localBodyFrame(ent, hs().both.object);
     const glm::mat3 rot = glm::mat3_cast(hs().both.object.rot);
-    place(e, hs().both.object.pos, rot, true);
+    heldPlace(e, hs().both.object.pos, rot, true);
     for (Held& hd : hs().holding)
     {
         hd.drawn   = true;
@@ -3158,7 +3158,7 @@ void easeFrame(Easing& ea)
 
     float w = 1.f - static_cast<float>(t / easeTime);
     w *= w;
-    place(e, serverPos + ea.offset * w, glm::mat3_cast(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, ea.turn, w)) * serverRot);
+    heldPlace(e, serverPos + ea.offset * w, glm::mat3_cast(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, ea.turn, w)) * serverRot);
 }
 
 // vr_debug_carry 2: one line a frame into carry_trace.txt (the game directory): the time; what is held (2 both hands,
@@ -3372,7 +3372,7 @@ void viewPush(int hand, const glm::vec3& push)
         return;
     }
     hs().meet.viewPush[hand] = push;
-    place(cl_entities[hd.ent], hd.lastPos + push, hd.lastRot); // (again in a frame drawn twice: the same)
+    heldPlace(cl_entities[hd.ent], hd.lastPos + push, hd.lastRot); // (again in a frame drawn twice: the same)
 }
 
 void followDrawnHands(const hands::State& drawn)
@@ -3393,7 +3393,7 @@ void followDrawnHands(const hands::State& drawn)
         const glm::mat3 turn = to * glm::transpose(hd.baseHandAxes);
         hd.lastPos           = drawn.pos[h] + turn * (hd.basePos - hd.baseHandPos);
         hd.lastRot           = turn * hd.baseRot;
-        place(cl_entities[hd.ent], hd.lastPos, hd.lastRot, true); // (from the base each time: a frame drawn twice, the same)
+        heldPlace(cl_entities[hd.ent], hd.lastPos, hd.lastRot, true); // (from the base each time: a frame drawn twice, the same)
     }
     // The gibs, heads and limbs on a blade in the hand (skewerFrame), the same way: their place in the server's hand put on
     // the hand as drawn now, on the drawn blade (his note 2026-11-10, item 8: they bobbed, lagged and led the axe).
@@ -3409,7 +3409,7 @@ void followDrawnHands(const hands::State& drawn)
             continue;
         }
         const glm::mat3 axes = held::axesFromAngles(&drawn.rot[d.hand][0], true);
-        place(cl_entities[d.ent], drawn.pos[d.hand] + axes * d.pos, axes * d.rot, true);
+        heldPlace(cl_entities[d.ent], drawn.pos[d.hand] + axes * d.pos, axes * d.rot, true);
     }
 }
 
@@ -3428,7 +3428,7 @@ void followHand(int hand, const glm::vec3& pos, const glm::vec3& rot)
     const glm::mat3 turn = held::axesFromAngles(&rot[0], true) * glm::transpose(hd.baseHandAxes);
     hd.lastPos           = pos + turn * (hd.basePos - hd.baseHandPos);
     hd.lastRot           = turn * hd.baseRot;
-    place(cl_entities[hd.ent], hd.lastPos, hd.lastRot, true);
+    heldPlace(cl_entities[hd.ent], hd.lastPos, hd.lastRot, true);
 }
 
 bool bothHandsThrow(int hand, double at, bool release, throwing::Estimate& out)
@@ -3481,7 +3481,7 @@ namespace
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): what the hands held (taken from the new map's
 // state).
 // seat-shared: the reset hook (it resets the current seat's)
-mem::Reset clientStateReset{"held", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetClientState};
+mem::Reset heldClientStateReset{"held", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetClientState};
 } // namespace
 
 void carryCheck();

@@ -505,7 +505,7 @@ za::Vector<ServerSlot> serverSlots;
 // seat-shared: the server's, the move being run's
 Came applying; // (mpflakes) the move being run's (serverCame)
 
-[[nodiscard]] ServerSlot* slotOf(int slot, bool make)
+[[nodiscard]] ServerSlot* netmoveSlotOf(int slot, bool make)
 {
     if (slot < 0 || slot >= MAX_SCOREBOARD)
     {
@@ -734,7 +734,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): no acknowledged move: the next sent whole, B7.
 // seat-shared: the reset hook (it clears the current seat's)
-mem::Reset clientStateReset{"netmove", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
+mem::Reset netmoveClientStateReset{"netmove", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
 } // namespace
 
 double clientRoundTrip(double* newest)
@@ -892,7 +892,7 @@ za::U32 bufferDepth(ServerSlot& slot)
 bool serverRead(client_t* client, ApplyFn apply, bool stale)
 {
     const int   slotNum = static_cast<int>(client - svs.clients);
-    ServerSlot* slot    = slotOf(slotNum, true);
+    ServerSlot* slot    = netmoveSlotOf(slotNum, true);
     const int   start   = msg_readcount;
     za::U32     snapAck, base, first;
     if (!slot || !readVarint(snapAck) || !readVarint(base))
@@ -1008,7 +1008,7 @@ bool serverRead(client_t* client, ApplyFn apply, bool stale)
 
 void serverWriteAck(sizebuf_t* msg, int slotNum)
 {
-    const ServerSlot* slot = slotOf(slotNum, false);
+    const ServerSlot* slot = netmoveSlotOf(slotNum, false);
     if (!slot || !slot->sends || slot->last == 0 || msg->cursize + 6 > msg->maxsize)
     {
         return;
@@ -1020,7 +1020,7 @@ void serverWriteAck(sizebuf_t* msg, int slotNum)
 
 bool serverSends(int slotNum)
 {
-    const ServerSlot* slot = slotOf(slotNum, false);
+    const ServerSlot* slot = netmoveSlotOf(slotNum, false);
     return slot && slot->sends;
 }
 
@@ -1031,7 +1031,7 @@ bool serverTakesStale(int slotNum)
 
 za::U32 serverLast(int slotNum)
 {
-    const ServerSlot* slot = slotOf(slotNum, false);
+    const ServerSlot* slot = netmoveSlotOf(slotNum, false);
     return slot ? slot->last : 0;
 }
 
@@ -1068,13 +1068,13 @@ void logMove(int slotNum, za::U32 rel, const WireMove& m)
 
 bool serverHasNext(int slotNum)
 {
-    const ServerSlot* slot = slotOf(slotNum, false);
+    const ServerSlot* slot = netmoveSlotOf(slotNum, false);
     return slot && nextOf(*slot) != 0;
 }
 
 bool serverRunNext(client_t* client, ApplyFn apply)
 {
-    ServerSlot*   slot = slotOf(static_cast<int>(client - svs.clients), false);
+    ServerSlot*   slot = netmoveSlotOf(static_cast<int>(client - svs.clients), false);
     const za::U32 next = slot ? nextOf(*slot) : 0;
     if (next == 0)
     {
@@ -1104,7 +1104,7 @@ bool serverRunNext(client_t* client, ApplyFn apply)
 
 void serverRunBuffered(client_t* client, ApplyFn apply)
 {
-    ServerSlot* slot = slotOf(static_cast<int>(client - svs.clients), false);
+    ServerSlot* slot = netmoveSlotOf(static_cast<int>(client - svs.clients), false);
     if (!slot || !slot->sends || vr_mp_lockstep.value >= 1.f)
     {
         return;
@@ -1141,7 +1141,7 @@ void serverRunBuffered(client_t* client, ApplyFn apply)
 
 void serverReset(int slotNum)
 {
-    if (ServerSlot* slot = slotOf(slotNum, false))
+    if (ServerSlot* slot = netmoveSlotOf(slotNum, false))
     {
         slot->last = 0;
         slot->low  = 0;
@@ -1153,7 +1153,7 @@ void serverReset(int slotNum)
         slot->curAny = false;
         slot->sends  = false;
     }
-    if (ServerSlot* slot = slotOf(slotNum, true))
+    if (ServerSlot* slot = netmoveSlotOf(slotNum, true))
     {
         // (his silence counted from his connection's or map's start: the moves after his load name its messages)
         slot->heardAt = sv.active ? sv.qcvm.time : -1.0;
@@ -1168,7 +1168,7 @@ Came serverCame()
 
 ServerCounts serverCounts(int slotNum)
 {
-    const ServerSlot* slot = slotOf(slotNum, false);
+    const ServerSlot* slot = netmoveSlotOf(slotNum, false);
     return slot ? slot->counts : ServerCounts{};
 }
 

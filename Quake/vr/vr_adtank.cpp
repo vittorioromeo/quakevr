@@ -276,7 +276,7 @@ struct AdTankScratch
         return qvr::mem::list(rings, mirrored, pinned, rests);
     }
 };
-mem::Scratch<AdTankScratch> scratch{"adtank"};
+mem::Scratch<AdTankScratch> adtankScratch{"adtank"};
 
 [[nodiscard]] bool fuelled(int variant)
 {
@@ -914,7 +914,7 @@ void stepCarried(int i, int variant, const view::ViewEntity& ve, const glm::vec3
         h.p[static_cast<za::SizeT>(k)] += carriedBy;
         h.prev[static_cast<za::SizeT>(k)] += carriedBy;
     }
-    za::Vector<char>& pinned = scratch.pinned;
+    za::Vector<char>& pinned = adtankScratch.pinned;
     pinned.clear();
     pinned.resize(static_cast<za::SizeT>(nodes), static_cast<char>(0));
     pinned[0]                                 = 1;
@@ -932,7 +932,7 @@ void stepCarried(int i, int variant, const view::ViewEntity& ve, const glm::vec3
     h.p[1]                                    = h.outlet - back.axis * pieceRest(0);
     pinned[1]                                 = 1;
     verlet::fall(h.p.data(), h.prev.data(), pinned.data(), static_cast<za::SizeT>(nodes), dt, h.lastDt, 2.5f, 9.81f * m2u);
-    za::Vector<float>& rests = scratch.rests;
+    za::Vector<float>& rests = adtankScratch.rests;
     rests.clear();
     for (int k = 0; k + 1 < nodes; k++)
     {
@@ -1093,7 +1093,7 @@ void stepLine(Hose&              h,
     {
         return; // (paused, or lying still: as it lies)
     }
-    za::Vector<char>& pinned = scratch.pinned;
+    za::Vector<char>& pinned = adtankScratch.pinned;
     pinned.clear();
     pinned.resize(static_cast<za::SizeT>(worldNodes), static_cast<char>(0));
     pinned[0] = pinned[1]                          = 1;
@@ -1108,7 +1108,7 @@ void stepLine(Hose&              h,
         h.from.pushBack(q);
     }
     verlet::fall(h.p.data(), h.prev.data(), pinned.data(), static_cast<za::SizeT>(worldNodes), dt, h.lastDt, 2.5f, 9.81f * m2u);
-    za::Vector<float>& rests = scratch.rests;
+    za::Vector<float>& rests = adtankScratch.rests;
     rests.clear();
     rests.resize(static_cast<za::SizeT>(worldNodes - 1), rest);
     verlet::holdLengths(h.p.data(), pinned.data(), static_cast<za::SizeT>(worldNodes), rests.data(), 30, 1.f);
@@ -1287,14 +1287,14 @@ void drawHose(Hose& h, bool cloned, const glm::mat4& mirror)
     {
         h.builtFrame = host_framecount;
         QVR_PROFILE("ad hoses build");
-        const double        t0    = Sys_DoubleTime();
-        const hands::State& s     = hands::current();
-        const bool          built = h.cord.build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), scratch.rings, h.sides);
-        h.hoseRings               = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
-        h.hoseMirror = built && cloned
-                           ? (reflect(scratch.rings, mirror, scratch.mirrored), gfx::uploadTube(scratch.mirrored))
-                           : gfx::TubeBatch{};
-        buildCost    = buildCost * 0.9 + (Sys_DoubleTime() - t0) * 0.1;
+        const double        t0 = Sys_DoubleTime();
+        const hands::State& s  = hands::current();
+        const bool built       = h.cord.build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), adtankScratch.rings, h.sides);
+        h.hoseRings            = built ? gfx::uploadTube(adtankScratch.rings) : gfx::TubeBatch{};
+        h.hoseMirror           = built && cloned ? (reflect(adtankScratch.rings, mirror, adtankScratch.mirrored),
+                                                    gfx::uploadTube(adtankScratch.mirrored))
+                                                 : gfx::TubeBatch{};
+        buildCost              = buildCost * 0.9 + (Sys_DoubleTime() - t0) * 0.1;
     }
     QVR_GPU_PROFILE("ad hoses draw");
     const glm::vec3 albedo = h.cord.albedo();
@@ -1468,7 +1468,7 @@ void stepStub(Hose& h, int num, int variant, const glm::vec3& end, const glm::ve
     {
         return; // (paused, or lying still: as it lies)
     }
-    za::Vector<char>& pinned = scratch.pinned;
+    za::Vector<char>& pinned = adtankScratch.pinned;
     pinned.clear();
     pinned.resize(static_cast<za::SizeT>(stubNodes), static_cast<char>(0));
     pinned[0] = pinned[1] = 1;
@@ -1480,7 +1480,7 @@ void stepStub(Hose& h, int num, int variant, const glm::vec3& end, const glm::ve
         h.from.pushBack(q);
     }
     verlet::fall(h.p.data(), h.prev.data(), pinned.data(), static_cast<za::SizeT>(stubNodes), dt, h.lastDt, 2.5f, 9.81f * m2u);
-    za::Vector<float>& rests = scratch.rests;
+    za::Vector<float>& rests = adtankScratch.rests;
     rests.clear();
     rests.resize(static_cast<za::SizeT>(stubNodes - 1), rest);
     verlet::holdLengths(h.p.data(), pinned.data(), static_cast<za::SizeT>(stubNodes), rests.data(), 20, 1.f);
@@ -1828,14 +1828,15 @@ void drawOpaque()
     if (back.builtFrame != host_framecount)
     {
         back.builtFrame = host_framecount;
-        buildTank(back.tank, back.axis, scratch.rings);
-        back.rings  = gfx::uploadTube(scratch.rings);
-        back.mirror = cloned ? (reflect(scratch.rings, mirror, scratch.mirrored), gfx::uploadTube(scratch.mirrored))
+        buildTank(back.tank, back.axis, adtankScratch.rings);
+        back.rings  = gfx::uploadTube(adtankScratch.rings);
+        back.mirror = cloned ? (reflect(adtankScratch.rings, mirror, adtankScratch.mirrored),
+                                gfx::uploadTube(adtankScratch.mirrored))
                              : gfx::TubeBatch{};
         if (flight.on && !flight.own)
         {
-            buildTank(flight.tank, flight.axis, scratch.rings);
-            flight.rings = gfx::uploadTube(scratch.rings);
+            buildTank(flight.tank, flight.axis, adtankScratch.rings);
+            flight.rings = gfx::uploadTube(adtankScratch.rings);
         }
     }
     QVR_GPU_PROFILE("ad hoses draw");

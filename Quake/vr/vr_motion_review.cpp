@@ -730,7 +730,7 @@ void changed()
     return t.discarded ? motionsPath() / "discarded" / t.name : motionsPath() / t.name;
 }
 
-void say(const za::String& text, bool ok)
+void motionReviewSay(const za::String& text, bool ok)
 {
     actionText = text;
     Con_Printf("Review Takes: %s\n", text.cStr());
@@ -771,24 +771,25 @@ void startJob(const za::Vector<za::String>& paths)
 {
     if (COM_CheckParm("-evalcopy"))
     {
-        say("this is the evaluation's copy of the game: it doesn't start another", false);
+        motionReviewSay("this is the evaluation's copy of the game: it doesn't start another", false);
         return;
     }
     if (!VR_ChildProcesses())
     {
-        say("the re-evaluation runs in a second copy of the game: none on this platform (Android); "
+        motionReviewSay(
+            "the re-evaluation runs in a second copy of the game: none on this platform (Android); "
             "run vr_motion_eval here instead",
             false);
         return;
     }
     if (jobRunning)
     {
-        say("a re-evaluation is running already (Stop Re-evaluation)", false);
+        motionReviewSay("a re-evaluation is running already (Stop Re-evaluation)", false);
         return;
     }
     if (paths.empty())
     {
-        say("no takes to evaluate", false);
+        motionReviewSay("no takes to evaluate", false);
         return;
     }
     za::String list;
@@ -806,7 +807,7 @@ void startJob(const za::Vector<za::String>& paths)
     files::remove(jobFile("eval_progress.txt").cStr());
     if (!writeWhole(jobFile("eval_job.txt"), list) || !writeWhole(jobFile("eval_job.cfg"), script))
     {
-        say("can't write motions/review/eval_job.*", false);
+        motionReviewSay("can't write motions/review/eval_job.*", false);
         return;
     }
     // Its settings are the config's: this game's now (the melee settings as they are set).
@@ -848,7 +849,7 @@ void startJob(const za::Vector<za::String>& paths)
     za::String error;
     if (!child::start(args, error))
     {
-        say("can't start the evaluation: " + error, false);
+        motionReviewSay("can't start the evaluation: " + error, false);
         return;
     }
     jobRunning  = true;
@@ -856,11 +857,11 @@ void startJob(const za::Vector<za::String>& paths)
     jobStart    = realtime;
     jobNextPoll = realtime + 1.0;
     jobProgress = "starting";
-    say(va("re-evaluating %d take%s in the background (about %d s)",
-           jobCount,
-           jobCount == 1 ? "" : "s",
-           static_cast<int>(10 + 1.7 * jobCount)),
-        true);
+    motionReviewSay(va("re-evaluating %d take%s in the background (about %d s)",
+                       jobCount,
+                       jobCount == 1 ? "" : "s",
+                       static_cast<int>(10 + 1.7 * jobCount)),
+                    true);
 }
 
 void pollJob()
@@ -889,11 +890,13 @@ void pollJob()
     changed();
     if (code == 0 && qvr::strings::trim(done).rfind("done", 0) == 0)
     {
-        say(va("re-evaluated %d take%s (%.0f s)", jobCount, jobCount == 1 ? "" : "s", realtime - jobStart), true);
+        motionReviewSay(va("re-evaluated %d take%s (%.0f s)", jobCount, jobCount == 1 ? "" : "s", realtime - jobStart),
+                        true);
     }
     else
     {
-        say(va("the re-evaluation stopped (exit code %d, %s): see motions/review/", code, jobProgress.cStr()), false);
+        motionReviewSay(va("the re-evaluation stopped (exit code %d, %s): see motions/review/", code, jobProgress.cStr()),
+                        false);
     }
 }
 
@@ -1837,18 +1840,18 @@ void playGhost()
     const Take* t = picked();
     if (!t)
     {
-        say("no take picked", false);
+        motionReviewSay("no take picked", false);
         return;
     }
     if (cls.state != ca_connected || !sv.active)
     {
-        say("the ghost plays in a map: go to the firing range (Play > Firing Range)", false);
+        motionReviewSay("the ghost plays in a map: go to the firing range (Play > Firing Range)", false);
         return;
     }
     za::String error;
     if (!loadGhost(pathOf(*t), error))
     {
-        say(error, false);
+        motionReviewSay(error, false);
         return;
     }
     ghost.name         = t->name;
@@ -1863,7 +1866,7 @@ void playGhost()
     ghost.hasTarget    = false;
     ghost.holdUntil    = 0.0;
     restartGhost();
-    say("ghost: " + t->name + (ghost.hasMon ? "" : " (no dummy in the take: shown around you)"), true);
+    motionReviewSay("ghost: " + t->name + (ghost.hasMon ? "" : " (no dummy in the take: shown around you)"), true);
 }
 
 void stopGhost()
@@ -1871,7 +1874,7 @@ void stopGhost()
     if (ghost.active)
     {
         ghost.active = false;
-        say("ghost stopped", true);
+        motionReviewSay("ghost stopped", true);
     }
 }
 
@@ -1880,17 +1883,17 @@ void replayMock()
     const Take* t = picked();
     if (!t)
     {
-        say("no take picked", false);
+        motionReviewSay("no take picked", false);
         return;
     }
     const Backend* be = backend();
     if (!be || ZA_STRCMP(be->name(), "mock") != 0)
     {
-        say("Replay drives the tracking: the mock headset only (in the headset: Play Ghost)", false);
+        motionReviewSay("Replay drives the tracking: the mock headset only (in the headset: Play Ghost)", false);
         return;
     }
     Cbuf_InsertText(va("vr_motion_play \"%s\" watch\n", files::generic(pathOf(*t)).cStr())); // (next: before a script's rest)
-    say("replaying " + t->name + " in the mock headset", true);
+    motionReviewSay("replaying " + t->name + " in the mock headset", true);
 }
 
 void keep()
@@ -1898,7 +1901,7 @@ void keep()
     const Take* t = picked();
     if (!t || t->discarded)
     {
-        say(t ? "a discarded take: Restore it first" : "no take picked", false);
+        motionReviewSay(t ? "a discarded take: Restore it first" : "no take picked", false);
         return;
     }
     const Mark       before = t->mark ? *t->mark : Mark{};
@@ -1907,13 +1910,13 @@ void keep()
     {
         marks.erase(name);
         journal.pushBack({now(), "keep", name, before.decision, before.date, "", ""});
-        say("unmarked " + name, true);
+        motionReviewSay("unmarked " + name, true);
     }
     else
     {
         marks[name] = {"keep", now()};
         journal.pushBack({now(), "keep", name, before.decision, before.date, "", ""});
-        say("kept " + name, true);
+        motionReviewSay("kept " + name, true);
     }
     saveReview();
     changed();
@@ -1924,7 +1927,7 @@ void discard()
     const Take* t = picked();
     if (!t || t->discarded)
     {
-        say(t ? "already discarded" : "no take picked", false);
+        motionReviewSay(t ? "already discarded" : "no take picked", false);
         return;
     }
     const za::String name = t->name;
@@ -1932,7 +1935,7 @@ void discard()
     za::String       error;
     if (!moveFile(motionsPath() / name, to, error))
     {
-        say("can't discard: " + error, false);
+        motionReviewSay("can't discard: " + error, false);
         changed();
         return;
     }
@@ -1944,7 +1947,7 @@ void discard()
     {
         ghost.active = false;
     }
-    say("discarded " + name + " (into motions/discarded/; Undo Last or Restore brings it back)", true);
+    motionReviewSay("discarded " + name + " (into motions/discarded/; Undo Last or Restore brings it back)", true);
     changed();
 }
 
@@ -1953,14 +1956,14 @@ void restore()
     const Take* t = picked();
     if (!t || !t->discarded)
     {
-        say(t ? "not discarded" : "no take picked", false);
+        motionReviewSay(t ? "not discarded" : "no take picked", false);
         return;
     }
     const za::String name = t->name;
     za::String       error;
     if (!moveFile(motionsPath() / "discarded" / name, motionsPath() / name, error))
     {
-        say("can't restore: " + error, false);
+        motionReviewSay("can't restore: " + error, false);
         changed();
         return;
     }
@@ -1968,7 +1971,7 @@ void restore()
     saveReview();
     pickedName      = name;
     pickedDiscarded = false;
-    say("restored " + name, true);
+    motionReviewSay("restored " + name, true);
     changed();
 }
 
@@ -1977,7 +1980,7 @@ void relabel()
     const Take* t = picked();
     if (!t || t->discarded)
     {
-        say(t ? "a discarded take: Restore it first" : "no take picked", false);
+        motionReviewSay(t ? "a discarded take: Restore it first" : "no take picked", false);
         return;
     }
     const auto& list = categories();
@@ -1987,7 +1990,7 @@ void relabel()
     const za::String label = d.name[0] ? za::String{c.choice.name} + "_" + d.name : c.choice.name;
     if (label == t->label)
     {
-        say("it is " + label + " already", false);
+        motionReviewSay("it is " + label + " already", false);
         return;
     }
     const za::String oldName = t->name;
@@ -1998,7 +2001,7 @@ void relabel()
     za::String text;
     if (!readWhole(from, text))
     {
-        say("can't read " + oldName, false);
+        motionReviewSay("can't read " + oldName, false);
         return;
     }
     za::String out;
@@ -2049,7 +2052,7 @@ void relabel()
     const za::String to = freeName(motionsPath(), safeLabel(label) + "_" + t->stamp + ".csv");
     if (!parseName(fileName(to)).ok)
     {
-        say("can't name the relabelled take " + fileName(to), false);
+        motionReviewSay("can't name the relabelled take " + fileName(to), false);
         return;
     }
     {
@@ -2057,7 +2060,7 @@ void relabel()
         if (!files::writeBytes(tmp.cStr(), out.data(), out.size()) || !files::rename(tmp.cStr(), to.cStr()))
         {
             files::remove(tmp.cStr());
-            say("can't write " + fileName(to), false);
+            motionReviewSay("can't write " + fileName(to), false);
             return;
         }
     }
@@ -2066,7 +2069,7 @@ void relabel()
     if (!moveFile(from, backup, error))
     {
         files::remove(to.cStr()); // (the original is still where it was)
-        say("can't relabel: " + error, false);
+        motionReviewSay("can't relabel: " + error, false);
         changed();
         return;
     }
@@ -2076,8 +2079,9 @@ void relabel()
     saveReview();
     pickedName      = fileName(to);
     pickedDiscarded = false;
-    say("relabelled " + oldName + " as " + label + " (" + fileName(to) + "; the original in motions/review/relabelled/)",
-        true);
+    motionReviewSay("relabelled " + oldName + " as " + label + " (" + fileName(to) +
+                        "; the original in motions/review/relabelled/)",
+                    true);
     changed();
 }
 
@@ -2086,7 +2090,7 @@ void undo()
     ensure();
     if (journal.empty())
     {
-        say("nothing to undo", false);
+        motionReviewSay("nothing to undo", false);
         return;
     }
     const Change c = journal.back();
@@ -2141,15 +2145,15 @@ void undo()
         // were: what is said names them.)
         journal.popBack();
         saveReview();
-        say("can't undo the " + c.action + " of " + c.a + ": " + error +
-                "; dropped from the undo list (motions/review/undo.csv)",
-            false);
+        motionReviewSay("can't undo the " + c.action + " of " + c.a + ": " + error +
+                            "; dropped from the undo list (motions/review/undo.csv)",
+                        false);
         changed();
         return;
     }
     journal.popBack();
     saveReview();
-    say("undone: " + c.action + " " + c.a, true);
+    motionReviewSay("undone: " + c.action + " " + c.a, true);
     changed();
 }
 
@@ -2190,7 +2194,7 @@ void stepTake(int dir)
     ensure();
     if (shown.empty())
     {
-        say("the list is empty", false);
+        motionReviewSay("the list is empty", false);
         return;
     }
     const int row = pickedRow(dir > 0);
@@ -2218,7 +2222,7 @@ void reevaluateTake()
     const Take* t = picked();
     if (!t || t->discarded)
     {
-        say(t ? "a discarded take: Restore it first" : "no take picked", false);
+        motionReviewSay(t ? "a discarded take: Restore it first" : "no take picked", false);
         return;
     }
     startJob({files::absolute(pathOf(*t))});
@@ -2242,12 +2246,12 @@ void stopReevaluation()
 {
     if (!jobRunning)
     {
-        say("no re-evaluation running", false);
+        motionReviewSay("no re-evaluation running", false);
         return;
     }
     child::stop();
     jobRunning = false;
-    say("re-evaluation stopped (the verdicts as they were)", true);
+    motionReviewSay("re-evaluation stopped (the verdicts as they were)", true);
 }
 
 } // namespace qvr::motion::review

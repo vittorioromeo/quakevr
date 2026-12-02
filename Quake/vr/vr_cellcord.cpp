@@ -213,7 +213,7 @@ struct CellCordScratch
         return qvr::mem::list(rings, plug);
     }
 };
-mem::Scratch<CellCordScratch> scratch{"cellcord"};
+mem::Scratch<CellCordScratch> cellcordScratch{"cellcord"};
 
 [[nodiscard]] float smooth(float t)
 {
@@ -415,11 +415,11 @@ void drawOpaque()
             c.builtFrame = host_framecount;
             QVR_PROFILE("cell cords build");
             const hands::State& s = hands::current();
-            c.rings               = c.cord.build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), scratch.rings, c.sides)
-                                        ? gfx::uploadTube(scratch.rings)
-                                        : gfx::TubeBatch{};
-            buildPlug(c.cord, scratch.plug);
-            c.plug = gfx::uploadTube(scratch.plug);
+            c.rings = c.cord.build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), cellcordScratch.rings, c.sides)
+                          ? gfx::uploadTube(cellcordScratch.rings)
+                          : gfx::TubeBatch{};
+            buildPlug(c.cord, cellcordScratch.plug);
+            c.plug = gfx::uploadTube(cellcordScratch.plug);
         }
         QVR_GPU_PROFILE("cell cords draw");
         if (c.rings.count)

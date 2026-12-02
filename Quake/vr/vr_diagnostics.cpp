@@ -60,7 +60,7 @@ struct IdCount
     char     what[96]{}; // for the summary
 };
 
-struct State
+struct DiagnosticsState
 {
     bool     on    = false;
     bool     ended = false;
@@ -75,7 +75,7 @@ struct State
     SRWLOCK lock = SRWLOCK_INIT; // debug_output.log is written from any thread
 #endif
 };
-State diag;
+DiagnosticsState diag;
 // The game's own OutputDebugString (Sys_Printf: the console, in console.log already) left out of debug_output.log; a
 // wide message's narrow copy (Windows raises both) too.
 thread_local bool ownOutput  = false;
@@ -284,7 +284,7 @@ void writeIdSummary(FILE* f, const IdCount* ids, unsigned total, const char* wha
     }
 }
 
-void status_f()
+void diagnosticsStatus_f()
 {
     if (!diag.on)
     {
@@ -426,5 +426,5 @@ extern "C" void VR_DiagnosticsEnd(int crashed)
 
 extern "C" void VR_DiagnosticsInit(void)
 {
-    Cmd_AddCommand("vr_diagnostics_status", status_f);
+    Cmd_AddCommand("vr_diagnostics_status", diagnosticsStatus_f);
 }

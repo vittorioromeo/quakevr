@@ -424,7 +424,7 @@ GetProgramResourceFn     probeResource     = nullptr;
 GetProgramResourceNameFn probeResourceName = nullptr;
 
 constexpr const char* probeDrawVs = R"(#version 430
-void main()
+void tonemapMain()
 {
     ivec2 v = ivec2(gl_VertexID & 1, gl_VertexID >> 1);
     gl_Position = vec4(vec2(v) * 4.0 - 1.0, 0.0, 1.0);
@@ -434,7 +434,7 @@ constexpr const char* probeDrawFs = R"(#version 430
 layout(location = 0) uniform vec4 Colour;
 layout(location = 1) uniform float Depth;
 layout(location = 0) out vec4 Out;
-void main()
+void tonemapMain()
 {
     Out = Colour;
     gl_FragDepth = Depth;
@@ -448,7 +448,7 @@ struct Instance { vec4 mat[3]; };
 layout(std430, binding = 2) restrict readonly buffer InstanceBuffer { vec4 instance_words[]; };
 layout(location = 0) uniform int Mode;
 layout(location = 0) in vec3 in_pos;
-void main()
+void tonemapMain()
 {
     vec3 p = in_pos;
     if(Mode == 5)
@@ -470,7 +470,7 @@ void main()
 )";
 constexpr const char* probeWorldFs      = R"(#version 430
 layout(location = 0) out vec4 Out;
-void main()
+void tonemapMain()
 {
     Out = vec4(0.25, 1.0, 0.25, 1.0);
 }

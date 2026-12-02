@@ -54,7 +54,7 @@ layout(location = 5) uniform vec4 Visor;   // the zoom aim's visor look: strengt
 layout(location = 0) out vec4 Out;
 )" QVR_TONE_GLSL R"(
 const vec3 VisorTint = vec3(0.55, 0.95, 1.0);
-void main()
+void flatlookMain()
 {
     vec2 p = gl_FragCoord.xy - Rect.xy;
     vec2 uv = p * Rect.zw;

@@ -396,7 +396,7 @@ void forward_f()
     qvr::client::forwardCommand(va("vr_nav_follow_ask \"%s\"", Cmd_Argv(1))); // (mpoverflow: held while full)
 }
 
-void status_f()
+void navfollowStatus_f()
 {
     const Client&   c = client;
     const glm::vec3 f = geom::vec(cl_entities[cl.viewentity].origin);
@@ -612,7 +612,7 @@ void init()
 {
     Cmd_AddCommand("vr_nav_follow", forward_f);
     Cmd_AddCommand_ClientCommand("vr_nav_follow_ask", ask_f);
-    Cmd_AddCommand("vr_nav_follow_status", status_f);
+    Cmd_AddCommand("vr_nav_follow_status", navfollowStatus_f);
     Cmd_AddCommand_ClientCommand("vr_nav_botpaths", botPaths_f);
 }
 

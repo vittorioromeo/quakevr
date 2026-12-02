@@ -375,7 +375,7 @@ void setUrls()
 // request.tmp's files moved into request.dir (made if it is not there), file by file, light.exe last: a lookup finds it
 // only once its libraries are in place. (Not the folder renamed: MoveFileEx refuses a folder with
 // MOVEFILE_REPLACE_EXISTING, and a file still held by a virus scan would stop it.)
-[[nodiscard]] bool place(za::String& why)
+[[nodiscard]] bool relightToolPlace(za::String& why)
 {
     if (cancelled())
     {
@@ -411,7 +411,7 @@ int run()
     za::Vector<char> body;
     za::String       why;
     briefWhy = nullptr;
-    if (download(body, why) && unpack(body, why) && place(why))
+    if (download(body, why) && unpack(body, why) && relightToolPlace(why))
     {
         r.phase   = Phase::Done;
         r.message = za::String{"ericw-tools "} + version + " installed in " + request.dir;

@@ -386,7 +386,7 @@ layout(binding = 0) uniform sampler2D Depth;
 #endif
 layout(location = 0) uniform vec3 Proj; // clip z = x * w + y; z 1: depth is clip z (reversed Z), 0: (clip z + 1) / 2
 layout(location = 0) out float Out;
-void main()
+void waterMain()
 {
     ivec2 p = ivec2(gl_FragCoord.xy) * 2;
     ivec2 last = DEPTH_SIZE - 1;

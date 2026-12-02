@@ -359,7 +359,7 @@ void traceBoot(State& s)
 }
 
 // Once a frame, with the view set up (R_RenderView): the clock, the sway and the effects.
-void update()
+void visorUpdate()
 {
     if (state().lastFrame == host_framecount)
     {
@@ -708,7 +708,7 @@ vec4 panelAt(vec2 v, int n, inout float ink)
         }
     return c / float(n * n);
 }
-void main()
+void visorMain()
 {
     vec2 p = gl_FragCoord.xy - Rect.xy;
     if (Tear.x > 0.0)
@@ -775,7 +775,7 @@ constexpr const char* blurFs = R"(#version 430
 layout(binding = 0) uniform sampler2D Src;
 layout(location = 0) uniform vec4 P;
 layout(location = 0) out vec4 Out;
-void main()
+void visorMain()
 {
     vec2 uv = gl_FragCoord.xy * P.xy;
     vec2 o = P.xy * P.z;
@@ -1638,7 +1638,7 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
     {
         return;
     }
-    update();
+    visorUpdate();
     QVR_GPU_PROFILE("visor");
     GL_BeginGroup("VR visor");
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, framebuffer);
@@ -1805,7 +1805,7 @@ void renderHeadset()
 {
     HeadsetPass& hp = headsetPass;
     hp.look.shown   = false;
-    update(); // (the visor's clock and effects, the popup's fade and pop in: as the flat one's)
+    visorUpdate(); // (the visor's clock and effects, the popup's fade and pop in: as the flat one's)
     const State::CenterPrint& c    = state().center;
     const glm::vec2           fade = panelFade(gadget::VisorCenter);
     if (c.fade <= 0.f || fade.x <= 0.f || !ensureLayerProgram())
@@ -1870,7 +1870,7 @@ void renderHeadset()
     hp.renders++;
 }
 
-void report_f()
+void visorReport_f()
 {
     const State& s = state();
     Con_Printf(
@@ -2110,7 +2110,7 @@ void headsetCenterStatus()
 
 void init()
 {
-    Cmd_AddCommand("vr_flat_visor_report", report_f);
+    Cmd_AddCommand("vr_flat_visor_report", visorReport_f);
     Cmd_AddCommand("vr_flat_visor_fx", fx_f);
 }
 

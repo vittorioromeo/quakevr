@@ -22,7 +22,7 @@ namespace
 
 constexpr const char* testName = "restock_test";
 
-struct Test
+struct RestocktestTest
 {
     bool            on{false};
     double          until{0.0};
@@ -31,7 +31,7 @@ struct Test
     za::Vector<int> halfCounts; // by the restocks' order
     testkit::Tally  tally;
 };
-Test test; // seat-shared: the server's map
+RestocktestTest test; // seat-shared: the server's map
 
 [[nodiscard]] const char* stringField(edict_t* e, const char* name)
 {
@@ -89,9 +89,9 @@ void end()
     test.tally.verdict(testName);
 }
 
-void test_f()
+void restocktestTest_f()
 {
-    test = Test{};
+    test = RestocktestTest{};
     if (!sv.active)
     {
         test.tally.check(false, testName, "no map running");
@@ -109,7 +109,7 @@ void test_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_restock_test", test_f);
+    Cmd_AddCommand("vr_restock_test", restocktestTest_f);
 }
 
 void frame()

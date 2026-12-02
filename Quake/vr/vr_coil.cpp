@@ -123,20 +123,20 @@ struct CoilScratch
         return qvr::mem::list(line, along, tangent, normal, lights, mid, radial);
     }
 };
-mem::Scratch<CoilScratch> scratch{"coil"};
+mem::Scratch<CoilScratch> coilScratch{"coil"};
 
 // The line (scratch.line, .along, .tangent, .normal) at arc length `s`: its point, direction and normal (before its
 // start and past its end: along its end's straight line).
 void lineAt(float s, glm::vec3& p, glm::vec3& t, glm::vec3& n)
 {
-    const za::Vector<glm::vec3>& line  = scratch.line;
-    const za::Vector<float>&     along = scratch.along;
+    const za::Vector<glm::vec3>& line  = coilScratch.line;
+    const za::Vector<float>&     along = coilScratch.along;
     const za::SizeT              last  = line.size() - 1;
     if (s <= 0.f || s >= along[last])
     {
         const za::SizeT i = s <= 0.f ? 0 : last;
-        t                 = scratch.tangent[i];
-        n                 = scratch.normal[i];
+        t                 = coilScratch.tangent[i];
+        n                 = coilScratch.normal[i];
         p                 = line[i] + t * (s - along[i]);
         return;
     }
@@ -155,8 +155,8 @@ void lineAt(float s, glm::vec3& p, glm::vec3& t, glm::vec3& n)
     }
     const float f = (s - along[lo]) / za::max(along[hi] - along[lo], 1e-6f);
     p             = glm::mix(line[lo], line[hi], f);
-    t             = glm::normalize(glm::mix(scratch.tangent[lo], scratch.tangent[hi], f));
-    n             = glm::mix(scratch.normal[lo], scratch.normal[hi], f);
+    t             = glm::normalize(glm::mix(coilScratch.tangent[lo], coilScratch.tangent[hi], f));
+    n             = glm::mix(coilScratch.normal[lo], coilScratch.normal[hi], f);
     n             = glm::normalize(n - t * glm::dot(n, t));
 }
 
@@ -167,7 +167,7 @@ glm::vec3 lampAt(const glm::vec3& p, int count, glm::vec3& from)
     from = glm::vec3{0.f};
     for (int k = 0; k < count; k++)
     {
-        const NearLight& l    = scratch.lights[k];
+        const NearLight& l    = coilScratch.lights[k];
         const glm::vec3  d    = l.pos - p;
         const float      dist = glm::length(d);
         if (dist >= l.radius || dist < 1e-4f)
@@ -534,8 +534,8 @@ bool Cord::build(const glm::vec3&           eye,
 
     // The line: a Catmull-Rom spline through the nodes, sampled finely, with its length along it.
     constexpr int          perSegment = 6;
-    za::Vector<glm::vec3>& line       = scratch.line;
-    za::Vector<float>&     along      = scratch.along;
+    za::Vector<glm::vec3>& line       = coilScratch.line;
+    za::Vector<float>&     along      = coilScratch.along;
     line.clear();
     along.clear();
     for (int i = 0; i < segs; i++)
@@ -565,8 +565,8 @@ bool Cord::build(const glm::vec3&           eye,
     }
 
     // Frames carried along the line without twisting (parallel transport).
-    za::Vector<glm::vec3>& tangent = scratch.tangent;
-    za::Vector<glm::vec3>& normal  = scratch.normal;
+    za::Vector<glm::vec3>& tangent = coilScratch.tangent;
+    za::Vector<glm::vec3>& normal  = coilScratch.normal;
     tangent.resize(line.size());
     normal.resize(line.size());
     for (za::SizeT i = 0; i < line.size(); i++)
@@ -612,7 +612,7 @@ bool Cord::build(const glm::vec3&           eye,
     const glm::vec3        lightAt[3] = {worldLight(line[line.size() / 6]),
                                          worldLight(line[line.size() / 2]),
                                          worldLight(line[line.size() * 5 / 6])};
-    za::Vector<NearLight>& lights     = scratch.lights;
+    za::Vector<NearLight>& lights     = coilScratch.lights;
     lights.clear();
     glm::vec3 centre{0.f};
     for (const glm::vec3& p : pos_)
@@ -679,8 +679,8 @@ bool Cord::build(const glm::vec3&           eye,
     // The rings: their middles on the line (a coil's on the helix round it), the wire's direction and an axis across
     // it, and the light reaching them (the dynamic lights' summed, from their mean direction by strength). The GPU
     // makes the wire round them and shades it (gfx::drawTube).
-    za::Vector<glm::vec3>& mid    = scratch.mid;
-    za::Vector<glm::vec3>& radial = scratch.radial;
+    za::Vector<glm::vec3>& mid    = coilScratch.mid;
+    za::Vector<glm::vec3>& radial = coilScratch.radial;
     mid.resize(rings + 1);
     radial.resize(rings + 1);
     out.resize(rings + 1);

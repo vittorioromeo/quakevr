@@ -371,7 +371,7 @@ constexpr float       testBeastMove  = 1.5f;  // units along a beast piece's arr
 constexpr int         stillNeeded    = 8;     // frames the handle must stay put before a drag (the subject landed)
 constexpr int         testBeastKind  = 7;     // (the first beast: the rottweiler)
 
-struct Test
+struct ArmourstudioGizmoTest
 {
     int            step{0};
     int            frames{0};
@@ -383,7 +383,7 @@ struct Test
     glm::vec3      lastCentre{0.f}, lastFwd{0.f};
     int            stillFrames{0}; // (frames the handle has not moved: a subject just put down settles first)
 };
-Test test; // seat-shared: the Armour Studio's gizmo (seat 1's editor tool)
+ArmourstudioGizmoTest test; // seat-shared: the Armour Studio's gizmo (seat 1's editor tool)
 
 [[nodiscard]] bool mockDone()
 {
@@ -541,7 +541,7 @@ void checkDrag(const glm::vec3& got, float tolerance, const char* what)
 
 void startTest()
 {
-    test = Test{};
+    test = ArmourstudioGizmoTest{};
     gz.mock.clear();
     gz.mockNext = 0;
     if (VR_IsActive())

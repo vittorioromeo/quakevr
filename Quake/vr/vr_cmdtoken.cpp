@@ -29,7 +29,7 @@ bool singleChar(int c)
 }
 
 // The rest of `data` after the token read into `t` (empty: none), or nullptr at the end of the text.
-const char* parse(const char* data, za::String& t)
+const char* cmdtokenParse(const char* data, za::String& t)
 {
     if (!data)
     {
@@ -117,7 +117,7 @@ extern "C" const char* VR_ParseToken(const char* data, const char** token)
 {
     za::String& t = readouts.token;
     t.clear();
-    data   = parse(data, t);
+    data   = cmdtokenParse(data, t);
     *token = t.cStr();
     return data;
 }

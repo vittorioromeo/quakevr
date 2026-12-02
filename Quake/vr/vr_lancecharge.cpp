@@ -99,7 +99,7 @@ struct Shared
 Shared shared;
 
 // split15: the charges as each seat's client read them (seat::Part::LanceCharge).
-struct State
+struct LancechargeState
 {
     Charge  of[MAX_SCOREBOARD + 1][2];
     za::U32 seed{0x1a2b3c4du};
@@ -110,9 +110,9 @@ struct State
     bool propBoltLog{false};   // a prop's new bolt's start to print (vr_debug_gunfx: beamLife, then boltStart)
 };
 
-[[nodiscard]] State& st()
+[[nodiscard]] LancechargeState& st()
 {
-    return seat::part<State>(seat::current(), seat::Part::LanceCharge);
+    return seat::part<LancechargeState>(seat::current(), seat::Part::LanceCharge);
 }
 
 [[nodiscard]] bool isLance(const qmodel_t* m)
@@ -343,7 +343,7 @@ void debugPrint(const char* what, int p, int hand, const Charge& c)
 }
 
 // seat-shared: the reset's registration (clear: the current seat's)
-mem::Reset clientStateReset{"lancecharge", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset lancechargeClientStateReset{"lancecharge", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 
 } // namespace
 

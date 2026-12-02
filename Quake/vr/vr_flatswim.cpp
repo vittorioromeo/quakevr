@@ -86,7 +86,7 @@ constexpr float pitchMost = 70.f; // the look's pitch the move is read against, 
 constexpr float strokePitchMost = 45.f; // the stroke's frame follows the look's pitch this far at most (degrees)
 constexpr float shapeSpeed = 0.35f; // the stroke all the way out of treading from this share of vr_flat_swim_full_speed (slower: treading mixed in)
 
-enum Kind
+enum FlatswimKind
 {
     Forward,
     Back,
@@ -353,7 +353,7 @@ void bubblesOff(int h, const glm::vec3& at, float w)
            flatswap::busy() || (holds && flatsight::adsShare() > 0.01f);
 }
 
-void report_f()
+void flatswimReport_f()
 {
     const edict_t* local = progs::localPlayer();
     Con_Printf(
@@ -462,7 +462,7 @@ void probe_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_flatswim_report", report_f);
+    Cmd_AddCommand("vr_flatswim_report", flatswimReport_f);
     Cmd_AddCommand("vr_flatswim_probe", probe_f);
 }
 

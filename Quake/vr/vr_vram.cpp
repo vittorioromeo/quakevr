@@ -80,7 +80,7 @@ constexpr GLenum labelTexture      = 0x1702; // GL_TEXTURE
 constexpr GLenum labelRenderbuffer = 0x8D41; // GL_RENDERBUFFER
 constexpr GLenum labelBuffer       = 0x82E0; // GL_BUFFER
 
-enum class Kind : unsigned char
+enum class VramKind : unsigned char
 {
     Texture,
     Renderbuffer,
@@ -91,7 +91,7 @@ constexpr const char* kindNames[] = {"texture", "renderbuffer", "buffer"};
 // One object, as GL describes it.
 struct Object
 {
-    Kind       kind{Kind::Texture};
+    VramKind   kind{VramKind::Texture};
     GLuint     name{0};
     za::String label;
     int        width{0}, height{0}, depth{0}; // level 0's (depth: layers, a cube's 6)
@@ -143,7 +143,7 @@ void clearErrors()
     {
         return false;
     }
-    o.kind = Kind::Texture;
+    o.kind = VramKind::Texture;
     o.name = name;
     clearErrors();
     GLint target = 0, immutable = 0, immutableLevels = 0;
@@ -228,7 +228,7 @@ void clearErrors()
     {
         return false;
     }
-    o.kind  = Kind::Renderbuffer;
+    o.kind  = VramKind::Renderbuffer;
     o.name  = name;
     GLint w = 0, h = 0, samples = 0, format = 0;
     gl.renderbufferParameter(name, 0x8D42, &w); // GL_RENDERBUFFER_WIDTH
@@ -260,7 +260,7 @@ void clearErrors()
     {
         return false;
     }
-    o.kind       = Kind::Buffer;
+    o.kind       = VramKind::Buffer;
     o.name       = name;
     GLint64 size = 0;
     gl.bufferParameter(name, GL_BUFFER_SIZE, &size);
@@ -354,7 +354,7 @@ constexpr Rule rules[] = {
 {
     if (o.label.empty())
     {
-        return o.kind == Kind::Buffer ? "unlabelled buffers" : "unlabelled textures/targets";
+        return o.kind == VramKind::Buffer ? "unlabelled buffers" : "unlabelled textures/targets";
     }
     char      lower[160];
     za::SizeT n = 0;
@@ -374,7 +374,7 @@ constexpr Rule rules[] = {
             }
         }
     }
-    return o.kind == Kind::Buffer ? "other buffers" : "other textures";
+    return o.kind == VramKind::Buffer ? "other buffers" : "other textures";
 }
 
 // ---- The scan, and what the last one found -------------------------------------------------------------
@@ -503,12 +503,12 @@ Sums sumUp(const za::Vector<Object>& objects)
         Sum& g = byGroup[groupOf(o)];
         g.bytes += o.bytes;
         g.count++;
-        Sum& k = o.kind == Kind::Texture ? textures : o.kind == Kind::Renderbuffer ? renderbuffers : buffers;
+        Sum& k = o.kind == VramKind::Texture ? textures : o.kind == VramKind::Renderbuffer ? renderbuffers : buffers;
         k.bytes += o.bytes;
         k.count++;
         total.bytes += o.bytes;
         total.count++;
-        if (o.kind == Kind::Renderbuffer || isTargetCategory(cat))
+        if (o.kind == VramKind::Renderbuffer || isTargetCategory(cat))
         {
             targets.bytes += o.bytes;
             targets.count++;

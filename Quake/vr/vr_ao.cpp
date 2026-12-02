@@ -174,7 +174,7 @@ struct AoScratch
         return qvr::mem::list(owners, order, gathered);
     }
 };
-mem::Scratch<AoScratch> scratch{"ao"};
+mem::Scratch<AoScratch> aoScratch{"ao"};
 jobs::Site gatherSite{"ao occluders' gather"}; // seat-shared: a parallelFor site's counters (vr_jobs_sites)
 // host_framecount: the gather all on the main thread to then, from a new map (the seat's parts its hooks make on first
 // use made by the frames drawn meanwhile)
@@ -732,7 +732,7 @@ void build()
     {
         return;
     }
-    za::Vector<const entity_t*>& owners = scratch.owners;
+    za::Vector<const entity_t*>& owners = aoScratch.owners;
     owners.clear();
     // vr_ao_jobs: each alias model's shape on the job threads, into its own slot; then, on the main thread in the
     // visible list's order, the slots and the rest (brushes, the first alias model, those addAlias gave back): the
@@ -744,7 +744,7 @@ void build()
         gatherGeneration  = worldGeneration();
         gatherSerialUntil = host_framecount + 2;
     }
-    za::Vector<Gathered>& gathered = scratch.gathered;
+    za::Vector<Gathered>& gathered = aoScratch.gathered;
     const bool            pooling  = vr_ao_jobs.value != 0.f && dynamic > 0.f && host_framecount > gatherSerialUntil;
     if (pooling)
     {
@@ -811,7 +811,7 @@ void build()
     vec3_t          fwdv, rightv, upv;
     AngleVectors(r_refdef.viewangles, fwdv, rightv, upv);
     const glm::vec3  fwd{fwdv[0], fwdv[1], fwdv[2]};
-    za::Vector<int>& order = scratch.order;
+    za::Vector<int>& order = aoScratch.order;
     order.clear();
     for (int i = 0; i < static_cast<int>(candidates.size()); i++)
     {

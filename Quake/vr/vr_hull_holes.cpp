@@ -1194,7 +1194,7 @@ void addSolids(const Brushes& b, za::SizeT sub, int group, za::Vector<Solid>& ou
 
 // The found boxes' checks on the pool. Each kept one goes into keep[i] (0 keep; 1 inside solid; 2 Quake's box reaches
 // it; 3 not over a fall): own (the line test, then Quake's box), tilt (along diagonal d), stand (over a fall).
-enum class Kind
+enum class HullHolesKind
 {
     Own,
     Tilt0,
@@ -1202,29 +1202,31 @@ enum class Kind
     Stand,
 };
 
-char checkOne(const HoleBox& x, Kind kind, const hull_t& h0, int head, const hull_t* h1, int head1)
+char checkOne(const HoleBox& x, HullHolesKind kind, const hull_t& h0, int head, const hull_t* h1, int head1)
 {
-    const OBox o = kind == Kind::Tilt0 ? tiltBox(x, 0) : kind == Kind::Tilt1 ? tiltBox(x, 1) : axisBox(x);
+    const OBox o = kind == HullHolesKind::Tilt0   ? tiltBox(x, 0)
+                   : kind == HullHolesKind::Tilt1 ? tiltBox(x, 1)
+                                                  : axisBox(x);
     if (insideSolid(h0, head, o))
     {
         return 1;
     }
-    if (kind == Kind::Stand && (!overFall(h0, head, x) || !openAbove(h0, head, x)))
+    if (kind == HullHolesKind::Stand && (!overFall(h0, head, x) || !openAbove(h0, head, x)))
     {
         return 3;
     }
     if (!h1 || head1 < 0)
     {
-        return kind == Kind::Own ? 0 : 2; // (no hull 1 to tell: only the line test's kept)
+        return kind == HullHolesKind::Own ? 0 : 2; // (no hull 1 to tell: only the line test's kept)
     }
-    const bool reaches = kind == Kind::Stand
+    const bool reaches = kind == HullHolesKind::Stand
                              ? quakeBoxFits(*h1, head1, o, cfg.reach, x.lo.z - cfg.reach - h1->clip_mins[2])
                              : quakeBoxFits(*h1, head1, o, cfg.reach);
     return reaches ? 2 : 0;
 }
 
 void checkBoxes(const za::Vector<HoleBox>& boxes,
-                Kind                       kind,
+                HullHolesKind              kind,
                 const hull_t&              h0,
                 int                        head,
                 const hull_t*              h1,
@@ -1261,7 +1263,7 @@ void checkBoxes(const za::Vector<HoleBox>& boxes,
 void splitDropped(za::Vector<HoleBox>&       boxes,
                   za::Vector<char>&          verdict,
                   const za::Vector<HoleBox>& pieces,
-                  Kind                       kind,
+                  HullHolesKind              kind,
                   const hull_t&              h0,
                   int                        head,
                   const hull_t*              h1,
@@ -1574,18 +1576,18 @@ void addHoles(Brushes& b, const qmodel_t* world)
         // [the line test's][the diagonals'][over a fall][with brush models: the line test's alone]
         za::Vector<char> verdict;
         const hull_t*    hull1 = haveHull1 ? &h1 : nullptr;
-        checkBoxes(found.own, Kind::Own, h0, head, hull1, h1.firstclipnode, verdict);
-        splitDropped(found.own, verdict, found.ownPieces, Kind::Own, h0, head, hull1, h1.firstclipnode);
+        checkBoxes(found.own, HullHolesKind::Own, h0, head, hull1, h1.firstclipnode, verdict);
+        splitDropped(found.own, verdict, found.ownPieces, HullHolesKind::Own, h0, head, hull1, h1.firstclipnode);
         za::U32 own = emitKept(b, found.own, verdict, -1, &b.holeDropped);
         for (int d = 0; d < 2; ++d)
         {
-            const Kind kind = d ? Kind::Tilt1 : Kind::Tilt0;
+            const HullHolesKind kind = d ? HullHolesKind::Tilt1 : HullHolesKind::Tilt0;
             checkBoxes(found.tilt[d], kind, h0, head, hull1, h1.firstclipnode, verdict);
             splitDropped(found.tilt[d], verdict, found.tiltPieces[d], kind, h0, head, hull1, h1.firstclipnode);
             own += emitKept(b, found.tilt[d], verdict, d, &b.holeDropped);
         }
-        checkBoxes(found.stand, Kind::Stand, h0, head, hull1, h1.firstclipnode, verdict);
-        splitDropped(found.stand, verdict, found.standPieces, Kind::Stand, h0, head, hull1, h1.firstclipnode);
+        checkBoxes(found.stand, HullHolesKind::Stand, h0, head, hull1, h1.firstclipnode, verdict);
+        splitDropped(found.stand, verdict, found.standPieces, HullHolesKind::Stand, h0, head, hull1, h1.firstclipnode);
         w.standHoles = emitKept(b, found.stand, verdict, -1, &b.holeDropped);
         own += w.standHoles;
         for (const HoleBox& x : found.cross)
@@ -1661,7 +1663,7 @@ void addHoles(Brushes& b, const qmodel_t* world)
             const hull_t*    mh1   = haveHull1 && head1 >= 0 ? &h1 : nullptr;
             za::Vector<char> v;
             const auto       keep =
-                [&](za::Vector<HoleBox>& boxes, const za::Vector<HoleBox>& pieces, Kind kind, za::Vector<HoleBox>& kept)
+                [&](za::Vector<HoleBox>& boxes, const za::Vector<HoleBox>& pieces, HullHolesKind kind, za::Vector<HoleBox>& kept)
             {
                 checkBoxes(boxes, kind, h0, head, mh1, head1, v, false);
                 splitDropped(boxes, v, pieces, kind, h0, head, mh1, head1, false);
@@ -1673,9 +1675,9 @@ void addHoles(Brushes& b, const qmodel_t* world)
                     }
                 }
             };
-            keep(f.own, f.ownPieces, Kind::Own, mw.kept);
-            keep(f.tilt[0], f.tiltPieces[0], Kind::Tilt0, mw.keptTilt[0]);
-            keep(f.tilt[1], f.tiltPieces[1], Kind::Tilt1, mw.keptTilt[1]);
+            keep(f.own, f.ownPieces, HullHolesKind::Own, mw.kept);
+            keep(f.tilt[0], f.tiltPieces[0], HullHolesKind::Tilt0, mw.keptTilt[0]);
+            keep(f.tilt[1], f.tiltPieces[1], HullHolesKind::Tilt1, mw.keptTilt[1]);
         }
     });
     for (const ModelWork& mw : models)

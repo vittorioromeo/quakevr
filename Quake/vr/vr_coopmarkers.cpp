@@ -133,7 +133,7 @@ double sentAt[MAX_SCOREBOARD]{}; // seat-shared: the server's (when each client 
     return c.active && c.edict && !c.edict->free && (c.spawned || !c.netconnection);
 }
 
-[[nodiscard]] bool enabled()
+[[nodiscard]] bool coopmarkersEnabled()
 {
     return vr_coop_markers.value != 0.f && cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel &&
            cl.maxclients > 1 && cl.gametype != GAME_DEATHMATCH && !cl.intermission;
@@ -355,7 +355,7 @@ void flatLabel(const glm::vec2& centre,
 
 extern "C" void VR_CoopMarkersDraw(void)
 {
-    if (VR_IsActive() || !enabled())
+    if (VR_IsActive() || !coopmarkersEnabled())
     {
         drawn[CLAMP(0, CL_SeatIndex(), MAX_SPLITSEATS - 1)].count = 0;
         return;
@@ -490,7 +490,7 @@ void vrMarkers()
     {
         return; // (flatscreen: each seat's 2D pass, VR_CoopMarkersDraw)
     }
-    if (!enabled())
+    if (!coopmarkersEnabled())
     {
         drawn[0].count = 0;
         return;

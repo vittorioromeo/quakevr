@@ -92,7 +92,7 @@ enum class Phase
     Disabled // a test run, the installer's run, a dedicated server
 };
 
-struct State
+struct WarmupState
 {
     Phase                  phase{Phase::Waiting};
     double                 firstFrame{0.0}, lastFrame{0.0}, quietUntil{0.0}, lastDoneWrite{0.0};
@@ -109,7 +109,7 @@ struct State
     za::Vector<za::String> doneLines; // read at the start, added to as containers finish
     bool                   doneDirty{false};
 };
-State            state;
+WarmupState      state;
 za::Atomic<bool> stopping{false};
 char             statusText[192];
 

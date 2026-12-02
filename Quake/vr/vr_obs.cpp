@@ -104,7 +104,7 @@ constexpr za::SizeT maxMessage = 1 << 20; // a message bigger than this is not O
 constexpr double pressRepeat     = 1.5;   // seconds a second press does nothing (as the menus' links: vr_menubrand.cpp)
 constexpr int    closeAuthFailed = 4009;  // obs-websocket's WebSocketCloseCode::AuthenticationFailed
 
-enum class State : int
+enum class ObsState : int
 {
     Off,           // vr_obs 0, or not asked yet
     Absent,        // nothing answers (OBS not running, or not here)
@@ -127,17 +127,17 @@ struct Config
 // What the thread knows (its own copy, and the main thread's).
 struct Status
 {
-    State   state{State::Off};
-    bool    known{false};  // a GetRecordStatus answered (the recording's state below is OBS's)
-    bool    active{false}; // recording (paused or not)
-    bool    paused{false};
-    bool    starting{false};
-    bool    stopping{false};
-    za::U32 durationMs{0}; // the recording's length when `at` (SDL_GetTicks) read it
-    za::U32 at{0};
-    char    version[24]{}; // obs-websocket's (Hello)
-    char    detail[160]{}; // the last thing that went wrong, for vr_obs_status
-    int     attempts{0};
+    ObsState state{ObsState::Off};
+    bool     known{false};  // a GetRecordStatus answered (the recording's state below is OBS's)
+    bool     active{false}; // recording (paused or not)
+    bool     paused{false};
+    bool     starting{false};
+    bool     stopping{false};
+    za::U32  durationMs{0}; // the recording's length when `at` (SDL_GetTicks) read it
+    za::U32  at{0};
+    char     version[24]{}; // obs-websocket's (Hello)
+    char     detail[160]{}; // the last thing that went wrong, for vr_obs_status
+    int      attempts{0};
 };
 
 // ---------------------------------------------------------------- shared
@@ -163,7 +163,7 @@ Config                 mainConfig;
 int                    mainConfigSeq = 0;
 Status                 mainStatus;
 int                    seenStatusSeq = 0;
-State                  printedState  = State::Off;
+ObsState               printedState  = ObsState::Off;
 bool                   printedActive = false;
 double                 pressedAt     = -10.0;
 char                   statusText[192];
@@ -708,7 +708,7 @@ void publish()
     sharedStatusSeq++;
 }
 
-void fail(State s)
+void fail(ObsState s)
 {
     disconnect();
     status.state = s;
@@ -730,7 +730,7 @@ void fail(State s)
 // Hello, Identify, Identified: the connection's state after (Connected, or why not).
 void identify(const Config& cfg, bool obsSeen)
 {
-    const State unreachable = obsSeen ? State::NoServer : State::Absent;
+    const ObsState unreachable = obsSeen ? ObsState::NoServer : ObsState::Absent;
     if (nextMessage(answerMs) != Got::Message)
     {
         q_snprintf(status.detail, sizeof(status.detail), "no Hello from %s:%d (not obs-websocket 5?)", cfg.host, cfg.port);
@@ -767,7 +767,7 @@ void identify(const Config& cfg, bool obsSeen)
         q_snprintf(status.detail,
                    sizeof(status.detail),
                    "OBS asks for a password: vr_obs_password (OBS: Tools > WebSocket Server Settings > Show Connect Info)");
-        fail(State::NeedPassword);
+        fail(ObsState::NeedPassword);
         return;
     }
 
@@ -793,7 +793,7 @@ void identify(const Config& cfg, bool obsSeen)
     if (got == Got::Closed && conn.closeCode == closeAuthFailed)
     {
         q_snprintf(status.detail, sizeof(status.detail), "OBS refused the password (vr_obs_password)");
-        fail(State::WrongPassword);
+        fail(ObsState::WrongPassword);
         return;
     }
     op                    = -1;
@@ -811,7 +811,7 @@ void identify(const Config& cfg, bool obsSeen)
         fail(unreachable);
         return;
     }
-    status.state     = State::Connected;
+    status.state     = ObsState::Connected;
     status.known     = false;
     status.detail[0] = '\0';
     publish();
@@ -826,12 +826,12 @@ void attempt(const Config& cfg, int processCheck)
     if (seen == 0)
     {
         q_snprintf(status.detail, sizeof(status.detail), "OBS is not running on this PC (obs64.exe)");
-        fail(State::Absent);
+        fail(ObsState::Absent);
         return;
     }
     if (!openConnection(cfg, status.detail, sizeof(status.detail)))
     {
-        fail(seen == 1 ? State::NoServer : State::Absent);
+        fail(seen == 1 ? ObsState::NoServer : ObsState::Absent);
         return;
     }
     identify(cfg, seen == 1);
@@ -981,7 +981,7 @@ void serve(bool menuOpen)
         if (got == Got::Closed)
         {
             q_snprintf(status.detail, sizeof(status.detail), "OBS closed the connection (code %d)", conn.closeCode);
-            fail(State::Absent); // (OBS quit, or its server stopped: the next attempt says which)
+            fail(ObsState::Absent); // (OBS quit, or its server stopped: the next attempt says which)
         }
         return;
     }
@@ -1022,10 +1022,10 @@ void run()
         }
         if (!cfg.enabled)
         {
-            if (conn.s != noSocket || status.state != State::Off)
+            if (conn.s != noSocket || status.state != ObsState::Off)
             {
                 status.detail[0] = '\0';
-                fail(State::Off);
+                fail(ObsState::Off);
             }
             kick.storeSeqCst(false);
             toggles.storeSeqCst(0);
@@ -1049,7 +1049,7 @@ void run()
                 continue;
             }
             attempt(cfg, cfg.processCheck);
-            held        = status.state == State::WrongPassword || status.state == State::NeedPassword;
+            held        = status.state == ObsState::WrongPassword || status.state == ObsState::NeedPassword;
             nextAttempt = SDL_GetTicks() + retryMs;
             continue;
         }
@@ -1112,7 +1112,7 @@ void syncConfig()
 
 [[nodiscard]] bool connectedKnown()
 {
-    return mainStatus.state == State::Connected && mainStatus.known;
+    return mainStatus.state == ObsState::Connected && mainStatus.known;
 }
 
 // The recording's length now (its last reading, plus the time since while it runs).
@@ -1133,27 +1133,27 @@ void formatTime(za::U32 ms, char (&out)[16])
     q_snprintf(out, sizeof(out), "%02u:%02u:%02u", t / 3600, (t / 60) % 60, t % 60);
 }
 
-[[nodiscard]] const char* stateName(State s)
+[[nodiscard]] const char* stateName(ObsState s)
 {
     switch (s)
     {
-        case State::Off:
+        case ObsState::Off:
             return "off";
-        case State::Absent:
+        case ObsState::Absent:
             return "not found";
-        case State::NoServer:
+        case ObsState::NoServer:
             return "OBS running, its WebSocket server off";
-        case State::NeedPassword:
+        case ObsState::NeedPassword:
             return "password needed";
-        case State::WrongPassword:
+        case ObsState::WrongPassword:
             return "wrong password";
-        case State::Connected:
+        case ObsState::Connected:
             return "connected";
     }
     return "?";
 }
 
-void status_f()
+void obsStatus_f()
 {
     const Status& s = mainStatus;
     Con_Printf("obs: %s (vr_obs %g), %s:%d, password %s, process check %d\n",
@@ -1163,7 +1163,7 @@ void status_f()
                mainConfig.port,
                mainConfig.password[0] ? "set" : "not set",
                mainConfig.processCheck);
-    if (s.state == State::Connected)
+    if (s.state == ObsState::Connected)
     {
         char t[16];
         formatTime(elapsedMs(), t);
@@ -1219,7 +1219,7 @@ void connect_f()
     startWorker();
     kick.storeSeqCst(true);
     Con_Printf("vr_obs_connect: %s %s:%d\n",
-               mainStatus.state == State::Connected ? "connected to" : "connecting to",
+               mainStatus.state == ObsState::Connected ? "connected to" : "connecting to",
                mainConfig.host,
                mainConfig.port);
 }
@@ -1235,7 +1235,7 @@ void connect_f()
 void mockStatus()
 {
     Status& s = mainStatus;
-    s.state   = State::Connected;
+    s.state   = ObsState::Connected;
     s.known   = true;
     s.active  = mockState.recording;
     s.paused = s.starting = s.stopping = false;
@@ -1581,7 +1581,7 @@ za::String jsonString(za::StringView text)
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_obs_status", status_f);
+    Cmd_AddCommand("vr_obs_status", obsStatus_f);
     Cmd_AddCommand("vr_obs_toggle", toggle_f);
     Cmd_AddCommand("vr_obs_connect", connect_f);
     Cmd_AddCommand("vr_obs_request", request_f);
@@ -1668,19 +1668,19 @@ Banner banner()
     }
     switch (s.state)
     {
-        case State::Off:
-        case State::Absent:
+        case ObsState::Off:
+        case ObsState::Absent:
             return b;
-        case State::NoServer:
+        case ObsState::NoServer:
             q_strlcpy(b.text, "OBS: No server", sizeof(b.text));
             break; // (enable its WebSocket server)
-        case State::NeedPassword:
+        case ObsState::NeedPassword:
             q_strlcpy(b.text, "OBS: Password?", sizeof(b.text));
             break;
-        case State::WrongPassword:
+        case ObsState::WrongPassword:
             q_strlcpy(b.text, "OBS: Wrong pass", sizeof(b.text));
             break;
-        case State::Connected:
+        case ObsState::Connected:
         {
             if (!s.known)
             {
@@ -1755,15 +1755,15 @@ const char* statusLine()
         const Banner b = banner();
         q_snprintf(statusText, sizeof(statusText), "%s (obs-websocket %s)", b.text, s.version);
     }
-    else if (s.state == State::Connected)
+    else if (s.state == ObsState::Connected)
     {
         q_strlcpy(statusText, "OBS: connected", sizeof(statusText));
     }
-    else if (s.state == State::Off)
+    else if (s.state == ObsState::Off)
     {
         q_strlcpy(statusText, "OBS: not asked yet (asked while a menu is open)", sizeof(statusText));
     }
-    else if (s.state == State::Absent)
+    else if (s.state == ObsState::Absent)
     {
         q_strlcpy(statusText, "OBS: not found (not running, or its WebSocket server off)", sizeof(statusText));
     }

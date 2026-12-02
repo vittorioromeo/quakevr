@@ -95,7 +95,7 @@ enum Step : int
     StepCount
 };
 
-enum class Kind
+enum class BodycalKind
 {
     Static, // held still, captured once
     Motion, // recorded for a few seconds
@@ -107,7 +107,7 @@ struct StepInfo
     const char* title; // on the page and above the pose
     const char* text;  // what to do (lines)
     const char* help;  // the page's help for its row
-    Kind        kind;
+    BodycalKind kind;
     float       seconds; // Motion: how long it records (more while the moves don't cover enough)
 };
 
@@ -116,43 +116,43 @@ constexpr StepInfo steps[StepCount] = {
      "Stand Tall",
      "Stand up straight, look ahead.\nArms straight down at your sides,\nshoulders relaxed. Hold still.",
      "Your eye height, and how high your shoulders are over your straight arms.",
-     Kind::Static,
+     BodycalKind::Static,
      0.f},
     {"tpose",
      "T-Pose",
      "Arms straight out to the sides,\nlevel with your shoulders,\npalms down. Look ahead.",
      "Your arms' reach to the sides: how far apart your shoulders are.",
-     Kind::Static,
+     BodycalKind::Static,
      0.f},
     {"forward",
      "Arms Forward",
      "Both arms straight out in front,\nlevel with your shoulders.\nShoulders relaxed: don't reach.",
      "Your arms' reach forward, and how far the shoulders come forward with them.",
-     Kind::Static,
+     BodycalKind::Static,
      0.f},
     {"up",
      "Arms Up",
      "Both arms straight up above\nyour head. Look ahead.",
      "Your arms' reach up, and how far the shoulders rise with them.",
-     Kind::Static,
+     BodycalKind::Static,
      0.f},
     {"circles",
      "Arm Circles",
      "Arms straight out in front: draw\nbig slow circles with both hands.\nKeep your elbows straight.",
      "Your hands on the sphere your straight arms sweep: where your shoulders turn, and your reach.",
-     Kind::Motion,
+     BodycalKind::Motion,
      8.f},
     {"elbows",
      "Elbows Still",
      "Elbows at your sides, forearms\nforward. Keep the elbows still\nand wave the forearms: up and\ndown, in and out.",
      "Your wrists round your still elbows: the forearm's length and where the elbow is (the upper arm).",
-     Kind::Motion,
+     BodycalKind::Motion,
      8.f},
     {"wrists",
      "Wrists",
      "Elbows at your sides, forearms\nforward and still. Bend your\nwrists up and down, and side\nto side.",
      "Your hands turning about your real wrists: checks where Hand Calibration puts the drawn wrist.",
-     Kind::Motion,
+     BodycalKind::Motion,
      6.f},
 };
 
@@ -1158,7 +1158,7 @@ constexpr float trackDisagree = 0.3f;  // ... this far off, not at all
         {
             continue;
         }
-        const bool      held  = steps[st].kind == Kind::Static;
+        const bool      held  = steps[st].kind == BodycalKind::Static;
         const za::SizeT every = held ? 1 : za::max<za::SizeT>(1, d.raw.size() / 240);
         for (za::SizeT i = 0; i < d.raw.size(); i += every)
         {
@@ -1289,7 +1289,7 @@ void analyse()
         {
             continue;
         }
-        if (steps[st].kind == Kind::Static)
+        if (steps[st].kind == BodycalKind::Static)
         {
             for (int side = 0; side < 2; side++)
             {
@@ -1430,7 +1430,7 @@ void analyse()
                 sideW[o.side] += w;
             }
         }
-        if (steps[st].kind == Kind::Static)
+        if (steps[st].kind == BodycalKind::Static)
         {
             q.value = static_cast<float>(worst * resUnit * 100.0);
             q.grade = n ? gradeStatic(q.value) : Redo;
@@ -3293,7 +3293,7 @@ void frame()
     {
         if (ses.countdown.update(now))
         {
-            ses.sub      = steps[step].kind == Kind::Static ? Sub::Wait : Sub::Record;
+            ses.sub      = steps[step].kind == BodycalKind::Static ? Sub::Wait : Sub::Record;
             ses.subStart = now;
             ses.yaw      = s.headAngles.y; // the body faces where the head looks now ("look ahead")
             ses.window.clear();

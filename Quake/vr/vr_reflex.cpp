@@ -41,7 +41,7 @@ struct Latency
     double gpuRender    = 0; // ms, the GPU's active time
 };
 
-struct Test
+struct ReflexTest
 {
     int      left       = 0; // frames to go (0: no test)
     int      total      = 0;
@@ -72,7 +72,7 @@ struct Reflex
     double      sleepSeconds    = 0.0; // the sleeps' total wall time (vr_dlssfg_bench)
     double      statsTime       = -1.0;
     char        status[160]     = {};
-    Test        test;
+    ReflexTest  test;
 };
 Reflex rx; // seat-shared: the one window's present and the driver's sleep mode
 

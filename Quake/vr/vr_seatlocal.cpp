@@ -109,7 +109,7 @@ struct LocalTest
 
 // The mock pad driving seat `s` (parry: each seat's own pad, as with real controllers): seats 2-4 the pads that joined
 // them (0..), seat 1 the next one, which no seat has (in_sdl.c IN_PadSeat: the lowest unseated pad drives seat 1).
-[[nodiscard]] int padOf(const int s)
+[[nodiscard]] int seatlocalPadOf(const int s)
 {
     return s == 0 ? localTest.seats - 1 : s - 1;
 }
@@ -411,7 +411,7 @@ void act()
             Cbuf_AddText(va("seat %d bf\n", n));
             break;
         case Case::Parry:
-            IN_MockPadTriggers(padOf(t.actor), 1.f, 0.f);
+            IN_MockPadTriggers(seatlocalPadOf(t.actor), 1.f, 0.f);
             break; // (his pad's left trigger: +offhandattack)
         case Case::Count:
             break;
@@ -463,7 +463,7 @@ void caseStage()
             {
                 // (splitfix3: every seat's hands empty, each seat on its own pad -- seat 1's too, the one no seat
                 // joined with -- and the hands' breathing and bob off: a seat at rest draws its hands still)
-                IN_MockPad(padOf(0), true);
+                IN_MockPad(seatlocalPadOf(0), true);
                 for (int s = 0; s < t.seats; s++)
                 {
                     Cbuf_AddText(va("seat %d impulse 150; seat %d impulse 170\n", s + 1, s + 1));
@@ -500,7 +500,7 @@ void caseStage()
             }
             if (c == Case::Parry)
             {
-                IN_MockPadTriggers(padOf(t.actor), 0.f, 0.f); // (let go: the guard down again over the settle)
+                IN_MockPadTriggers(seatlocalPadOf(t.actor), 0.f, 0.f); // (let go: the guard down again over the settle)
             }
             if (c == Case::Speed)
             {

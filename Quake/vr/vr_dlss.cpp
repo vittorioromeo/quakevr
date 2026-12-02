@@ -67,7 +67,7 @@ constexpr const char* depthCopyCs = R"(#version 430
 layout(local_size_x = 16, local_size_y = 16) in;
 layout(binding = 0) uniform sampler2D Depth;
 layout(binding = 0, r32f) uniform writeonly image2D DepthOut;
-void main()
+void dlssMain()
 {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
     if (any(greaterThanEqual(p, imageSize(DepthOut))))
@@ -76,7 +76,7 @@ void main()
 }
 )";
 
-struct Test
+struct DlssTest
 {
     int      left            = 0;
     int      total           = 0;
@@ -121,7 +121,7 @@ struct Dlss
     unsigned evals         = 0;
     unsigned fails         = 0;
     int      lastRenderW = 0, lastRenderH = 0, lastOutW = 0, lastOutH = 0;
-    Test     test;
+    DlssTest test;
 };
 Dlss d; // seat-shared: the one window's DLSS
 
@@ -200,7 +200,7 @@ void finishStart(bool wait)
 // ... then the device and NGX (once, the first time DLSS is chosen). NGX's own start (about 2 s: most of the game's
 // start-up when the config chooses DLSS, at its first redraw; startupfast) runs on a job thread: while the start-up
 // trace runs DLSS is "starting" (the loading frames drawn without it); after it, the first ask waits for it.
-void start()
+void dlssStart()
 {
     locate();
     if (d.startWhy || d.startTried)
@@ -245,7 +245,7 @@ void start()
 #ifdef QVR_DLSS
     if (full)
     {
-        start();
+        dlssStart();
     }
     else
     {

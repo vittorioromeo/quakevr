@@ -102,7 +102,7 @@ struct Detector
 Detector detector; // seat-shared: the headset's hands (one headset, one VR player)
 
 // vr_armrun_test's state.
-struct Test
+struct ArmrunTest
 {
     bool           active{false};
     int            phase{0};
@@ -118,7 +118,7 @@ struct Test
     float armrun{0.f};
     float alwaysrun{0.f};
 };
-Test test; // seat-shared: a console test of the headset's player
+ArmrunTest test; // seat-shared: a console test of the headset's player
 
 [[nodiscard]] float rampSeconds(float s)
 {
@@ -331,7 +331,7 @@ void describe(char* out, int size)
                static_cast<double>(d.topIntensity));
 }
 
-void report_f()
+void armrunReport_f()
 {
     char text[1024];
     describe(text, static_cast<int>(sizeof(text)));
@@ -390,7 +390,7 @@ void testMotion(float pump, float amp, bool sync, float swing, bool swingBoth, b
 
 void testEnd()
 {
-    Test& t = test;
+    ArmrunTest& t = test;
     testMotion(0.f, 0.2f, false, 0.f, false, false);
     Cbuf_AddText("vr_mock_stick off 0 0\n");
     Cvar_SetValueQuick(&vr_armrun, t.armrun);
@@ -401,14 +401,14 @@ void testEnd()
 
 void testStartPhase(int phase)
 {
-    Test& t     = test;
-    t.phase     = phase;
-    t.frames    = 0;
-    t.most      = 0.f;
-    t.least     = 1e9f;
-    t.reachedAt = -1;
-    t.falls     = false;
-    t.prev      = detector.speed;
+    ArmrunTest& t = test;
+    t.phase       = phase;
+    t.frames      = 0;
+    t.most        = 0.f;
+    t.least       = 1e9f;
+    t.reachedAt   = -1;
+    t.falls       = false;
+    t.prev        = detector.speed;
     switch (phase)
     {
         case 1:
@@ -443,8 +443,8 @@ void testStartPhase(int phase)
 // The test's start, once a player is in the game in a headset.
 void testBegin(edict_t* p)
 {
-    Test& t = test;
-    t.start = glm::vec3{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
+    ArmrunTest& t = test;
+    t.start       = glm::vec3{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
     Cvar_SetValueQuick(&vr_armrun, 1.f);
     Cvar_SetValueQuick(&cl_alwaysrun, 0.f);
     Cbuf_AddText("vr_mock_stick off 0 1\n");
@@ -455,9 +455,9 @@ void testBegin(edict_t* p)
 }
 
 // (A map just asked for: waits for its player, up to testSettleFrames * 3.)
-void test_f()
+void armrunTest_f()
 {
-    Test& t = test;
+    ArmrunTest& t = test;
     if (t.active || flatplay::active())
     {
         Con_Printf(t.active ? "armrun test: already running\n"
@@ -468,7 +468,7 @@ void test_f()
         }
         return;
     }
-    t           = Test{};
+    t           = ArmrunTest{};
     t.active    = true;
     t.armrun    = vr_armrun.value;
     t.alwaysrun = cl_alwaysrun.value;
@@ -496,7 +496,7 @@ void testKeepInRoom()
 
 void testTick()
 {
-    Test& t = test;
+    ArmrunTest& t = test;
     if (t.phase == -2)
     {
         edict_t* p = progs::localPlayer();
@@ -689,8 +689,8 @@ void testTick()
 
 void init()
 {
-    Cmd_AddCommand("vr_armrun_report", report_f);
-    Cmd_AddCommand("vr_armrun_test", test_f);
+    Cmd_AddCommand("vr_armrun_report", armrunReport_f);
+    Cmd_AddCommand("vr_armrun_test", armrunTest_f);
 }
 
 bool on()

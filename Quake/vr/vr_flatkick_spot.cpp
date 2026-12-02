@@ -264,7 +264,7 @@ void check(bool ok, const char* what)
     }
 }
 
-[[nodiscard]] edict_t* edictAt(int n)
+[[nodiscard]] edict_t* flatkickSpotEdictAt(int n)
 {
     return n > 0 && n < qcvm->num_edicts && !EDICT_NUM(n)->free ? EDICT_NUM(n) : nullptr;
 }
@@ -414,7 +414,7 @@ void finish()
             break;
         case Stage::Place:
         {
-            edict_t* g = edictAt(t.grunt);
+            edict_t* g = flatkickSpotEdictAt(t.grunt);
             if (!g || !p)
             {
                 break;
@@ -475,7 +475,7 @@ void finish()
                 c.hits   = r.hits;
                 c.target = r.target;
                 c.aimZ   = r.aimZ;
-                if (const edict_t* g = edictAt(t.grunt))
+                if (const edict_t* g = flatkickSpotEdictAt(t.grunt))
                 {
                     c.boxLo = g->v.absmin[2];
                     c.boxHi = g->v.absmax[2];
@@ -528,7 +528,7 @@ void finish()
             }
             break;
         case Stage::Empty:
-            if (p && !edictAt(t.grunt) && t.frames > 2)
+            if (p && !flatkickSpotEdictAt(t.grunt) && t.frames > 2)
             {
                 const Spot s = spot(p, t.yaw, 0.f);
                 printSpot("empty", s);

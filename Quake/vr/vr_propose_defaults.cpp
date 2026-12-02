@@ -88,7 +88,7 @@ constexpr const char* debugParts[] =
 }
 
 // A slot's number from a name's last "_NN" (0: none).
-[[nodiscard]] int slotOf(const char* name)
+[[nodiscard]] int proposeDefaultsSlotOf(const char* name)
 {
     const char* last = ZA_STRRCHR(name, '_');
     if (!last || !last[1])
@@ -208,7 +208,7 @@ int write(za::String& path)
         }
         Row r;
         r.var          = var;
-        const int slot = slotOf(var->name);
+        const int slot = proposeDefaultsSlotOf(var->name);
         if (slot > 0 && !q_strncasecmp(var->name, "vr_wofs_", 8))
         {
             r.rank  = RankWeaponSlot;

@@ -500,7 +500,7 @@ struct Made
     float hazeSize{1.f}; // (the thunderbolt's Smoke Size: gunfx::boltSmoke)
 };
 
-int put(const particles::GunParticle& g)
+int impactsPut(const particles::GunParticle& g)
 {
     return particles::gunParticle(g) ? 1 : 0;
 }
@@ -523,7 +523,7 @@ Made emit(const Row& row, Material mat, const Surface& s, float k, float shade)
         g.life            = vrand::range(rng, 0.6f, 1.f);
         g.drag            = 4.f;
         g.gravity         = 0.04f;
-        m.dust += put(g);
+        m.dust += impactsPut(g);
     }
     for (int i = 0, n = scaled(row.sparks, k); i < n; i++)
     {
@@ -538,7 +538,7 @@ Made emit(const Row& row, Material mat, const Surface& s, float k, float shade)
         g.drag            = 2.f;
         g.gravity         = 1.f;
         g.streak          = 0.03f;
-        m.sparks += put(g);
+        m.sparks += impactsPut(g);
     }
     for (int i = 0, n = scaled(row.chips, k); i < n; i++)
     {
@@ -553,7 +553,7 @@ Made emit(const Row& row, Material mat, const Surface& s, float k, float shade)
         g.life            = vrand::range(rng, 0.5f, 0.8f);
         g.drag            = 1.f;
         g.gravity         = 1.f;
-        m.chips += put(g);
+        m.chips += impactsPut(g);
     }
     // (the thunderbolt's haze: its Smoke Amount and Size, global and per weapon, as its muzzle's smoke would)
     float hazeAmount = 1.f, hazeSize = 1.f;
@@ -577,7 +577,7 @@ Made emit(const Row& row, Material mat, const Surface& s, float k, float shade)
         g.life        = vrand::range(rng, 1.f, 1.6f);
         g.drag        = 2.f;
         g.gravity     = -0.03f;
-        m.haze += put(g);
+        m.haze += impactsPut(g);
     }
     return m;
 }
@@ -734,7 +734,7 @@ void at(HitKind kind, const glm::vec3& org, const glm::vec3& prefer, float reach
 // vr_impact_test <kind 0..3: the world's hits> [count] [material] [spread]: a hit of that kind on what you look at
 // (within 1024 units), as if made of `material` (a name of materialNames) if given, `count` of them in this frame
 // `spread` units apart sideways (the sounds' cap: vr_debug_gunsfx 1 prints "impsnd ...").
-void test_f()
+void impactsTest_f()
 {
     const int kind  = Cmd_Argc() > 1 ? za::clamp(atoi(Cmd_Argv(1)), 0, clientKinds - 1) : 0;
     const int count = Cmd_Argc() > 2 ? za::clamp(atoi(Cmd_Argv(2)), 1, 16) : 1;
@@ -909,7 +909,7 @@ void prepare()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_impact_test", test_f);
+    Cmd_AddCommand("vr_impact_test", impactsTest_f);
 }
 
 } // namespace qvr::impacts

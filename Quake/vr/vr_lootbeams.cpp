@@ -132,7 +132,7 @@ struct LootBeamScratch
         return mem::list(tracks, beams, triangles);
     }
 };
-mem::Scratch<LootBeamScratch> scratch{"lootbeams"};
+mem::Scratch<LootBeamScratch> lootbeamsScratch{"lootbeams"};
 
 // The frame's counts (vr_lootbeam_debug, vr_lootbeams_report).
 struct Counts
@@ -146,14 +146,14 @@ struct Counts
     int toolguns{0};  // of the weapons' beams, dropped toolguns'
 };
 
-struct State
+struct LootbeamsState
 {
     int    builtFrame{-1};  // host_framecount of the last update
     double lastTime{-1.0};  // its cl.time
     double printedAt{-1.0}; // vr_lootbeam_debug's last line (realtime)
     Counts counts;
 };
-State state;
+LootbeamsState state;
 
 [[nodiscard]] bool nameHasAny(const char* name, const char* const* parts, int count)
 {
@@ -230,7 +230,7 @@ State state;
 // offset, the weapon prop's own scale and offset, a prop's Size, Ironwail's scale), turned with the entity's drawn
 // (lerped) origin and angles. `b.middle` is their middle; `b.base` is under it, at their lowest corner, so the beam
 // rises from where the thing lies. Without a drawn box (a sprite): the origin.
-void place(const entity_t& e, int num, Beam& b)
+void lootbeamsPlace(const entity_t& e, int num, Beam& b)
 {
     b.origin = geom::vec(e.origin);
     glm::vec3 lo, hi;
@@ -257,7 +257,7 @@ void place(const entity_t& e, int num, Beam& b)
 // Once a frame: the things to pick up in view, whether each rests (its fade).
 void update()
 {
-    LootBeamScratch& s = scratch;
+    LootBeamScratch& s = lootbeamsScratch;
     s.beams.clear();
     state.counts     = Counts{};
     const double now = cl.time;
@@ -348,7 +348,7 @@ void update()
                            : b.emptyGun ? &vr_lootbeam_hue_weapons_empty
                                         : categoryHue[static_cast<int>(c)])
                               ->value;
-        place(*e, num, b);
+        lootbeamsPlace(*e, num, b);
         b.color       = hsv(hue, saturation, 1.f);
         b.alpha       = t.alpha;
         b.lengthScale = b.toolgun ? za::max(vr_lootbeam_toolgun_length.value, 0.f) : 1.f;
@@ -499,9 +499,9 @@ void appendDebug(za::Vector<gfx::Vertex>& out, const Beam& b, const glm::vec3& e
 }
 
 // vr_lootbeams_report: this frame's beams (entity, category, model, fade, where) and the counts.
-void report_f()
+void lootbeamsReport_f()
 {
-    const LootBeamScratch& s = scratch;
+    const LootBeamScratch& s = lootbeamsScratch;
     for (const Beam& b : s.beams)
     {
         const entity_t&         e   = cl_entities[b.num];
@@ -590,7 +590,7 @@ constexpr TestThing testThings[] = {
 // in turn weapon props, nailgun magazines (full, nearly empty), ammo, health, armour, quad damage; with `gibs` (0..),
 // that many gibs thrown among them (the look among the gore; the cost with Performance Profile); with `toolgun` (1), a
 // toolgun too, nearer (its own hue and taller beam).
-void test_f()
+void lootbeamsTest_f()
 {
     if (!sv.active || svs.maxclients < 1)
     {
@@ -725,8 +725,8 @@ void emptyTest_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_lootbeams_report", report_f);
-    Cmd_AddCommand("vr_lootbeam_test", test_f);
+    Cmd_AddCommand("vr_lootbeams_report", lootbeamsReport_f);
+    Cmd_AddCommand("vr_lootbeam_test", lootbeamsTest_f);
     Cmd_AddCommand("vr_lootbeam_empty_test", emptyTest_f);
 }
 
@@ -737,7 +737,7 @@ void drawTranslucent()
         state.builtFrame = host_framecount;
         update();
     }
-    LootBeamScratch& s = scratch;
+    LootBeamScratch& s = lootbeamsScratch;
     if (s.beams.empty() || vr_lootbeams.value == 0.f || portals::viewing())
     {
         return;

@@ -61,7 +61,7 @@ constexpr const char* ownParts[] = {"sound",          "haptic",      "_show",   
                                     "_alpha",         "_glow",       "_text",   "_print", "_draw",       "vr_wofs_",
                                     "vr_climb_hand_", "vr_grip_fit", "_stick_", "anygrip"};
 
-struct State
+struct ServerrulesState
 {
     bool                built{false};
     int                 unset{0}; // settings on a rule page without a kind (checkKinds)
@@ -80,7 +80,7 @@ struct State
     za::Vector<float> lo;
     za::Vector<float> hi;
 };
-State state;
+ServerrulesState state;
 
 void gatherRanges();
 

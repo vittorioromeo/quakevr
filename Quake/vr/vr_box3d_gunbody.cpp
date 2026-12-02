@@ -88,7 +88,7 @@ void weaponBox(const qmodel_t* m, glm::vec3& mid, glm::vec3& half)
 
 // Weapon `p` (model `wm`)'s box in the frame of part body `body`: `xf` its middle and turn there, `h` its half sizes
 // (metres). False: the weapon farther from the part than a hand holds it (`scale`: the body's).
-[[nodiscard]] bool localBox(b3BodyId body, const edict_t* p, const qmodel_t* wm, float scale, b3Transform& xf, glm::vec3& h)
+[[nodiscard]] bool box3dGunbodyLocalBox(b3BodyId body, const edict_t* p, const qmodel_t* wm, float scale, b3Transform& xf, glm::vec3& h)
 {
     glm::vec3 origin, mid, half;
     glm::quat turn;
@@ -273,7 +273,7 @@ void createRagdollGuns(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
         const b3BodyId body = r.body[static_cast<za::SizeT>(hand)];
         b3Transform    xf;
         glm::vec3      h;
-        if (!localBox(body, p, wm, r.scale, xf, h))
+        if (!box3dGunbodyLocalBox(body, p, wm, r.scale, xf, h))
         {
             continue; // (not on this hand: a weapon left where the standing body held it)
         }
