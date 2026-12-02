@@ -506,7 +506,7 @@ inline constexpr Tunable vr_flat_mantle_elbow_ease{"vr_flat_mantle_elbow_ease", 
 inline constexpr Tunable vr_flat_mantle_catch{"vr_flat_mantle_catch", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_flat_mantle_rise_ease{"vr_flat_mantle_rise_ease", "0.35", tunableValue("0.35")};
 inline constexpr Tunable vr_flat_mantle_release_rise{"vr_flat_mantle_release_rise", "1", tunableValue("1")};
-inline constexpr Tunable vr_flat_mantle_hand_back{"vr_flat_mantle_hand_back", "1", tunableValue("1")};
+inline constexpr Tunable vr_flat_mantle_hand_back{"vr_flat_mantle_hand_back", "3", tunableValue("3")};
 inline constexpr Tunable vr_flat_mantle_release_time{"vr_flat_mantle_release_time", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_flat_mantle_elbow_rate{"vr_flat_mantle_elbow_rate", "360", tunableValue("360")};
 inline constexpr Tunable vr_flat_ladder_speed{"vr_flat_ladder_speed", "100", tunableValue("100")};
