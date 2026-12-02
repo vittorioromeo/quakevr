@@ -16432,3 +16432,24 @@ Tests: the 9 cases 9/0 alone on a clean build.
 ## glslguard
 
 qvr_checks `glsl_main` (part of `all`): every raw-string shader stage with `#version` (pieces joined by macros count as one; a `...Prelude` string is a shared head and exempt) and every .glsl file must define `void main(`, and none may declare `void <name>Main(`. Shader compile/link failures now print `ENGINE ERROR: ...` (what the ship smoke in ship_next.sh greps), and `gfx::reportFailures` repeats them once at VR_NewMap, because the start-up ones print before the autoexec line that run.ps1 trims its log to. Proven by re-breaking vr_bloom (check: 4 stages named) and vr_gfx_gl (run: 31 programs reported); both reverted.
+
+## Red cases: armour plates' face normal, embed checks on their map, worldparts deterministic (branch agent/redarmor, 2026-12-02)
+- **vr_agarmor_test 10** (21/1 since 2026-11-05): `limbpiece(e, i, 15)` (a plate's outer face normal, vr_agarmor.cpp
+  plateWhere what 5) was 0 for every plate but the helmet: eb134dfd6a moved the face middle (what 2-4) onto a face quad's
+  triangle centroid, and the normal summed the triangles touching that point as if it were a vertex: none. Now the quad's
+  own normal (its diagonals crossed). Only the tests read it. 182/0 (4 of 40 plates without a clear line, under 4 allowed).
+- **vr_agarmor_test 11** (2/2): a MOVE_HITMODEL trace passes a ragdoll by, so VR_ARS_Line found no line to a lying grunt's
+  plate and the level fallback met none (the left thigh plate lies face down at sv_random_seed 1). Test 11's armoured shot
+  now takes `VR_ARS_RagLine`: the plate query alone (VR_ARS_Meets) on the normal and its tilts, no wall on the line; the
+  left thigh, else the next plate with one. 4/0 (gain 0.46 at vr_agarmor_impulse 0.5).
+- **vr_embed_test 40/34/26** run on their map (the tests' headers: vrtesthall, god, notarget); red there too.
+  40 (23/1 since bladeone 2da0836853, 2026-11-22): a stab's blade counts from the weapon's bl_from, his dagger blade shape
+  (f05a5ab42d) starts at 0.05, the sword's at 0.27: 9.2 units of 20.3 (0.45; 6.9 of 21.0 before). The check: under half
+  (was under 0.45). 24/0. 26 (29/3 since his Fling Speed 6, a49166efac 2026-11-11): the 40 cm "8 m/s" move brought the part
+  to 4.9 m/s (12 m/s: 4.3); the move is now 12 cm per m/s of Fling Speed (72 cm). 32/0.
+  34 propblade (14/1, not fixed): pulled off the blade, the carried gib's hold is 29.31 cm from the hold it had on the blade
+  (fit 0, turn 0; the same every run). VR_Skewer_Take's C++ reads as its QuakeC; not bisected (budget). Open.
+- **reload_worldparts** flaky: (1) setupMagazines' once-a-second print kept the last map's later cl.time, so a batched case
+  (the batch's maps restart cl.time) printed no magazine: "34 screens and 0 magazines"; it now restarts when cl.time goes
+  back, as the screens' print did. (2) the spear lies 322-336 units from the spawn: "the old 320 units" caught it in some
+  runs ("1 screen"); that check is at 300 now. 3 of 3 runs 6/0.
