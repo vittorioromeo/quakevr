@@ -919,7 +919,9 @@ int ownAdded[MAX_SPLITSEATS] = {}; // seat-shared: by seat, its view entities ad
             among(entities().pauldronArm) || among(entities().holster) || among(entities().holsterSlot) ||
             among(entities().holsterButton) || &ve == &entities().pouch || &ve == &entities().ammoPouch ||
             among(entities().ammoPouchItem) || among(entities().holsterMag) || among(entities().holsterWell) ||
-            among(entities().holsterSsgFrame) || among(entities().holsterSsgBarrels));
+            among(entities().holsterSsgFrame) || among(entities().holsterSsgBarrels) ||
+            among(entities().rvHolsterFrame) || among(entities().rvHolsterCrane) || among(entities().rvHolsterCyl) ||
+            (&ve >= &entities().rvHolsterShell[0][0] && &ve < &entities().rvHolsterShell[0][0] + HolsterCount * 6));
 }
 
 // Drawn in the body's mirror image (addClones): what is worn or held, not the guns lying about (their buttons,
@@ -3086,6 +3088,8 @@ bool embeddedRevolverParts(int hand, int bits)
     return true;
 }
 
+void setupHolsterRevolvers();
+
 void setupRevolverParts()
 {
     for (int hand = 0; hand < 2; hand++)
@@ -3108,6 +3112,45 @@ void setupRevolverParts()
             continue;
         }
         (void)embeddedRevolverParts(hand, bits);
+    }
+    setupHolsterRevolvers();
+}
+
+// wpnstate3 (brief wpnstate3; docs/vr-port/WEAPON_STATE.md, "Open": "Holstered revolvers are drawn shut whatever their
+// record"): a holstered heavy revolver whose record has its cylinder swung out (STAT_QVR_HOLSTERRV0 + its stat slot:
+// vr_server.cpp revolverRecordByte) drawn swung out in its parts where it is holstered, its shells in their chambers
+// (the live ones first, as many as its clip), as the hands and the world draw it; the holster's own entity not drawn
+// (drawnInParts). Shut, it is drawn whole as before.
+void setupHolsterRevolvers()
+{
+    for (int h = 0; h < HolsterCount; h++)
+    {
+        const view::ViewEntity& gun  = entities().holster[h];
+        const int               byte = holsterStat(h, protocol::STAT_QVR_HOLSTERRV0);
+        const bool open = (byte & 0x80) && gun.visible && gun.ent.model && gun.ent.model->type == mod_alias &&
+                          modelmeta::is(gun.ent.model, modelmeta::Id::VRevolver);
+        int        bits = 0;
+        if (open)
+        {
+            int live = za::max(holsterStat(h, protocol::STAT_QVR_HOLSTERWEAPONCLIP0), 0);
+            bits     = rvHeldBit | rvOpenBit;
+            for (int k = 0; k < 6; k++)
+            {
+                if (byte & (1 << k))
+                {
+                    bits |= (live-- > 0 ? 1 : 2) << (2 * k);
+                }
+            }
+        }
+        (void)revolverStep(rvHolsters()[h], open ? gun.ent.model : nullptr, bits, 0.f);
+        (void)revolverParts(gun,
+                            rvHolsters()[h],
+                            bits,
+                            entities().rvHolsterFrame[h],
+                            entities().rvHolsterCrane[h],
+                            entities().rvHolsterCyl[h],
+                            entities().rvHolsterShell[h],
+                            -1);
     }
 }
 
@@ -3242,7 +3285,7 @@ void embeddedLoadPorts()
     {
         if (&ve == &entities().holster[h])
         {
-            return ssgHolsters()[h].parts;
+            return ssgHolsters()[h].parts || rvHolsters()[h].parts;
         }
     }
     return false;
@@ -5314,6 +5357,29 @@ bool worldRevolverProbe(int ent, float& swing, int& shells)
     return false;
 }
 
+bool holsterRevolverProbe(int slot, float& swing, int& shells)
+{
+    for (int h = 0; h < HolsterCount; h++)
+    {
+        if (static_cast<int>(bodyHolster[h]) != slot)
+        {
+            continue;
+        }
+        if (!rvHolsters()[h].parts)
+        {
+            return false;
+        }
+        swing  = rvHolsters()[h].swing;
+        shells = 0;
+        for (const ViewEntity& sh : entities().rvHolsterShell[h])
+        {
+            shells += sh.visible ? 1 : 0;
+        }
+        return true;
+    }
+    return false;
+}
+
 float ssgOpenAngle(int hand)
 {
     return hand >= 0 && hand < 2 && entities().weapon[hand].visible &&
@@ -5507,7 +5573,9 @@ int drawGroup(const entity_t* e)
         QVR_DRAW_RANGE(worldSsgBarrels, VR_DRAW_LYING), QVR_DRAW_RANGE(rvFrame, VR_DRAW_HELD), QVR_DRAW_RANGE(rvCrane, VR_DRAW_HELD),
         QVR_DRAW_RANGE(rvCyl, VR_DRAW_HELD), QVR_DRAW_RANGE(rvShell, VR_DRAW_HELD),
         QVR_DRAW_RANGE(rvWorldFrame, VR_DRAW_LYING), QVR_DRAW_RANGE(rvWorldCrane, VR_DRAW_LYING), QVR_DRAW_RANGE(rvWorldCyl, VR_DRAW_LYING),
-        QVR_DRAW_RANGE(rvWorldShell, VR_DRAW_LYING), QVR_DRAW_RANGE(sawHandle, VR_DRAW_HELD), QVR_DRAW_RANGE(button, VR_DRAW_HELD),
+        QVR_DRAW_RANGE(rvWorldShell, VR_DRAW_LYING), QVR_DRAW_RANGE(rvHolsterFrame, VR_DRAW_HOLSTERED),
+        QVR_DRAW_RANGE(rvHolsterCrane, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(rvHolsterCyl, VR_DRAW_HOLSTERED),
+        QVR_DRAW_RANGE(rvHolsterShell, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(sawHandle, VR_DRAW_HELD), QVR_DRAW_RANGE(button, VR_DRAW_HELD),
         QVR_DRAW_RANGE(frontButton, VR_DRAW_HELD), QVR_DRAW_RANGE(ghost, VR_DRAW_OTHER), QVR_DRAW_RANGE(ghostHand, VR_DRAW_OTHER), QVR_DRAW_RANGE(muzzleFlash, VR_DRAW_HELD),
         QVR_DRAW_RANGE(enemyFlash, VR_DRAW_OTHER), QVR_DRAW_RANGE(adBolt, VR_DRAW_HELD), QVR_DRAW_RANGE(attach, VR_DRAW_HELD),
         QVR_DRAW_RANGE(holsterAttach, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldAttach, VR_DRAW_LYING),

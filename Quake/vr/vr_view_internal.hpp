@@ -394,6 +394,10 @@ struct Entities
     view::ViewEntity rvWorldCrane[maxWorldRevolvers];
     view::ViewEntity rvWorldCyl[maxWorldRevolvers];
     view::ViewEntity rvWorldShell[maxWorldRevolvers][6];
+    view::ViewEntity rvHolsterFrame[HolsterCount]; // and holstered, swung out (wpnstate3: setupHolsterRevolvers)
+    view::ViewEntity rvHolsterCrane[HolsterCount];
+    view::ViewEntity rvHolsterCyl[HolsterCount];
+    view::ViewEntity rvHolsterShell[HolsterCount][6];
     view::ViewEntity sawHandle; // the chainsaw's cord's handle out of its seat (vr_chainsaw.cpp handleEntity)
     view::ViewEntity button[2];
     view::ViewEntity frontButton[2]; // the grappling gun's second button, near the muzzle (the reel-in)
@@ -484,6 +488,7 @@ decltype(auto) Entities::members(F&& f)
              zip(worldSsgFrame, worldSsgBarrels),
              zip(rvFrame, rvCrane, rvCyl, rvShell),
              zip(rvWorldFrame, rvWorldCrane, rvWorldCyl, rvWorldShell),
+             zip(rvHolsterFrame, rvHolsterCrane, rvHolsterCyl, rvHolsterShell),
              sawHandle,
              button,
              frontButton,
@@ -1290,6 +1295,7 @@ struct SeatView
     const entity_t* rvEmbeddedSource[2]{}; // its own entity, drawn in entities.rv* in its place this frame (its blood's key)
     RevolverDrawn rvWorld[maxWorldRevolvers]; // wpnstate: heavy revolvers lying about or stuck, swung out (setupWorldRevolvers)
     const entity_t* rvWorldSource[maxWorldRevolvers]{}; // their own entities, drawn in entities.rvWorld* in their place
+    RevolverDrawn   rvHolsters[HolsterCount]; // wpnstate3: holstered heavy revolvers swung out (setupHolsterRevolvers)
     Entities        entities;
     // (mpsmooth) the player's origin the entities were set up from (VR_SetupViewEntities): view::netDrawnShift
     glm::vec3 drawnFrom{0.f};
@@ -1369,7 +1375,8 @@ inline const entity_t* (&rvEmbeddedSource())[2]
 {
     return seatView().rvEmbeddedSource;
 }
-inline RevolverDrawn (&rvWorld()) [maxWorldRevolvers]
+inline RevolverDrawn (&rvHolsters()) [HolsterCount]
+{ return seatView().rvHolsters; } inline RevolverDrawn (&rvWorld()) [maxWorldRevolvers]
 { return seatView().rvWorld; } inline const entity_t* (&rvWorldSource()) [maxWorldRevolvers]
 { return seatView().rvWorldSource; } inline Entities& entities()
 {

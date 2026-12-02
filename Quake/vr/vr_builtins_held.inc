@@ -366,6 +366,23 @@ void PF_weapondrawnpose()
         progs::returnVec(glm::vec3{swing, static_cast<float>(ent), gun ? 1.f : 0.f});
         return;
     }
+    if (what == 64)
+    {
+        // weapondrawnpose(p, slot, 64) (wpnstate3, QC vr_wpnstate_test): the heavy revolver in the local player's holster
+        // `slot` (QC's holster index) as this listen server's view drew it (setupHolsterRevolvers): '<its crane's swing,
+        // degrees> <the shells drawn in it> 1' swung out, '0 0 0' not drawn so (shut, or no revolver); '-1 -1 -1' no view.
+        const bool local  = sv.active && cls.state == ca_connected;
+        float      swing  = 0.f;
+        int        shells = 0;
+        if (!local)
+        {
+            progs::returnVec(glm::vec3{-1.f});
+            return;
+        }
+        const bool drawn = view::holsterRevolverProbe(static_cast<int>(G_FLOAT(OFS_PARM1)), swing, shells);
+        progs::returnVec(drawn ? glm::vec3{swing, static_cast<float>(shells), 1.f} : glm::vec3{0.f});
+        return;
+    }
     if (what == 62 || what == 63)
     {
         // wpnstate (QC vr_wpnstate_test), the local player's view of this listen server, '-1 -1 -1' not drawn here.

@@ -300,6 +300,9 @@ bool embeddedRevolverProbe(int hand, float& swing, int& ent, bool& gunInHand);
 // wpnstate: the heavy revolver entity `ent` as drawn this frame not in a hand (setupWorldRevolvers): its crane's swing
 // (degrees) and the shells drawn in it; false if it is not drawn so.
 bool worldRevolverProbe(int ent, float& swing, int& shells);
+// wpnstate3: the heavy revolver in the holster of stat slot `slot` (STAT_QVR_HOLSTERWEAPON0 + slot) as drawn this frame
+// swung out (setupHolsterRevolvers): its crane's swing (degrees) and the shells drawn in it; false if not drawn so.
+bool holsterRevolverProbe(int slot, float& swing, int& shells);
 // wpnstate: `hand`'s hold on a blade in a body as drawn this frame (embedPinStep): on it, by its handle, and its spot
 // (a grip hotspot it went to; -1 by its handle or kept where the hand held the weapon a moment before).
 bool embedPinProbe(int hand, bool& on, bool& byHandle, int& spot);

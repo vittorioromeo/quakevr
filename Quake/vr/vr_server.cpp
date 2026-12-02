@@ -2375,6 +2375,34 @@ extern "C" void VR_RunBufferedMoves(client_t* client)
     netmove::serverRunBuffered(client, applyNetMove);
 }
 
+constexpr int widRevolver = 31; // QC's WID_REVOLVER
+
+// wpnstate: a heavy revolver's record `inst` whose cylinder is swung out, as one byte: 0x80 | the chambers with a shell
+// in (bit k: the k-th from the one under the hammer, as the hands' revolver draws them turned home), live or spent (its
+// clip counts the live ones: the next to fire). 0: no record, or shut. Sent for a prop as U_QVR_SSGOPEN's byte (a super
+// shotgun's is 0-2, so the two never meet: revolverOpenByte), and (wpnstate3) for each holster as
+// STAT_QVR_HOLSTERRV0 + i (vr_view.cpp setupHolsterRevolvers): the record's state wherever the gun is.
+[[nodiscard]] int revolverRecordByte(edict_t* inst)
+{
+    const FieldOffsets& f = fields();
+    if (!inst || f.wi_rv_open < 0 || f.wi_rv < 0 || f.wi_rv_at < 0 || fieldFloatOr(inst, f.wi_rv_open, 0.f) == 0.f)
+    {
+        return 0;
+    }
+    const int chambers = static_cast<int>(fieldFloatOr(inst, f.wi_rv, 0.f));
+    const int at       = static_cast<int>(fieldFloatOr(inst, f.wi_rv_at, 0.f));
+    int       mask     = 0;
+    for (int k = 0; k < 6; k++)
+    {
+        const int i = ((at + k) % 6 + 6) % 6;
+        if ((chambers >> (2 * i)) & 3)
+        {
+            mask |= 1 << k;
+        }
+    }
+    return 0x80 | mask;
+}
+
 // The status bar's ammo count (STAT_AMMO). With the Quake VR progs .currentammo is the main hand's ammo *type* (AID_*:
 // 1 shells, 2 nails, ...), and the classic client data message wrote it as the count: the status bar read 1 with a
 // shotgun in hand and 17 shells, 2 with the nail gun (his report 2026-11-05: "the HUD seems to report wrong ammunition
@@ -2594,6 +2622,9 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
         statsf[STAT_QVR_HOLSTERWEAPONCLIP0 + i] = clip(holsterInst[i]);
         statsi[STAT_QVR_HOLSTERCLIPSIZE0 + i] = clipSizeOf(fieldFloatOr(ent, holsterWeapon[i], 0.f), inst(holsterInst[i]));
         statsi[STAT_QVR_HOLSTERWEAPONUID0 + i] = weaponUid(inst(holsterInst[i])); // (its blood drawn holstered: vr_wounds.cpp)
+        statsi[STAT_QVR_HOLSTERRV0 + i] = static_cast<int>(fieldFloatOr(ent, holsterWeapon[i], 0.f)) == widRevolver
+                                              ? revolverRecordByte(inst(holsterInst[i]))
+                                              : 0; // (wpnstate3: its cylinder as its record has it, drawn so)
     }
 
     // Magnetic holsters: each holster's bound weapon's id (QC vr_magholster.qc; the chains: vr_magholster.cpp).
@@ -2608,38 +2639,14 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
 constexpr int weaponFlagNoMag = 16;
 // QC's QVR_WPNFLAG_SSG_OPEN (vr_defs.qc): a super shotgun broken open (vr_reload.qc).
 constexpr int weaponFlagSsgOpen = 32;
-constexpr int widRevolver       = 31; // QC's WID_REVOLVER
 
 // wpnstate (his VR note vrtesthall_2026-12-02_17-38-46: an embedded revolver opened, let go: "the cylinder will
 // automatically and suddenly reset to this closed position"): a heavy revolver prop (lying about, stuck in a body, in
-// flight) whose record has its cylinder swung out, as U_QVR_SSGOPEN's byte: 0x80 | the chambers with a shell in (bit k:
-// the k-th from the one under the hammer, as the hands' revolver draws them turned home), live or spent (its clip, sent
-// with U_QVR_WEAPONUID, counts the live ones: the next to fire). 0: not a revolver, or shut. A super shotgun's byte is
-// 0-2, so the two never meet (vr_view.cpp setupWorldRevolvers).
+// flight) whose record has its cylinder swung out, as U_QVR_SSGOPEN's byte (revolverRecordByte; vr_view.cpp
+// setupWorldRevolvers). 0: not a revolver, or shut.
 [[nodiscard]] int revolverOpenByte(edict_t* ent)
 {
-    const FieldOffsets& f = fields();
-    if (ent->v.weapon != widRevolver || f.wi_rv_open < 0 || f.wi_rv < 0 || f.wi_rv_at < 0)
-    {
-        return 0;
-    }
-    edict_t* const inst = weaponInst(ent, f.weaponinst);
-    if (!inst || fieldFloatOr(inst, f.wi_rv_open, 0.f) == 0.f)
-    {
-        return 0;
-    }
-    const int chambers = static_cast<int>(fieldFloatOr(inst, f.wi_rv, 0.f));
-    const int at       = static_cast<int>(fieldFloatOr(inst, f.wi_rv_at, 0.f));
-    int       mask     = 0;
-    for (int k = 0; k < 6; k++)
-    {
-        const int i = ((at + k) % 6 + 6) % 6;
-        if ((chambers >> (2 * i)) & 3)
-        {
-            mask |= 1 << k;
-        }
-    }
-    return 0x80 | mask;
+    return ent->v.weapon == widRevolver ? revolverRecordByte(weaponInst(ent, fields().weaponinst)) : 0;
 }
 
 // A stepping monster in the air (a dog's leap, a fall off a ledge, a shove: not on the ground, not a flyer or a
