@@ -16263,3 +16263,7 @@ files was read and given a verdict (SPLITSCREEN.md section 44, "Tools").
 ## cltidy7 (2026-12-02)
 
 Checklist tidy: 19 ticked lines retired, [New] sorted into sections (two rope lines merged, the flat-seat co-op line folded into its VR twin), stale cmake_sync line replaced by the VS2026 open-folder/qvr run line ({test:hub_start}), sub-headings ordered Flat-screen, Flat-screen or VR, VR. 286 lines down to 265. No builds or runs.
+
+## studiotest (2026-12-02)
+
+vr_weaponstudio_test (flat, e1m1) was 25/3 on clean builds of 4ea566627 too, so not deskseattools: stale test, not a code regression. (1) A fresh map holds nothing: the test now gives the main hand a weapon first (vr_test_give_wid 1; impulse 149, then restarts itself 12 frames later) -- the "main hand measured" and align checks. (2) "none of them left ungrouped": 45 newer weapon keys (att1_/att2_/mnt_, skewer_/throw_point, rev_*, fsight_*, pickup_tier) fell in the Other page; rules added so each sits on its proper page. Now 28/0.
