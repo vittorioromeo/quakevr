@@ -4046,9 +4046,10 @@ void setupSawHandle()
         nearest[at] = {e, d};
     }
 
-    int        lights       = 0;
+    int lights = 0;
+    // (cl.time behind the last print: a new map, or the next run of a test batch in the same process; print at once)
     const bool printScreens = queueTexts && vr_reload_debug.value >= 1 && developer.value &&
-                              cl.time >= worldScreenPrinted + 1.0;
+                              (cl.time >= worldScreenPrinted + 1.0 || cl.time < worldScreenPrinted);
     if (printScreens)
     {
         worldScreenPrinted = cl.time;
@@ -7026,8 +7027,11 @@ extern "C" void VR_SetupViewEntities()
         s.muzzleValid[HAND_OFF] = s.muzzleValid[HAND_MAIN] = false;
         s.loadPortValid[HAND_OFF] = s.loadPortValid[HAND_MAIN] = false;
         bodyblood::clear();
+        seatView().drawnFromValid = false;
         return;
     }
+    seatView().drawnFrom      = s.playerOrigin; // (mpsmooth: netDrawnShift)
+    seatView().drawnFromValid = true;
 
     // (The steps' zones, "view ...": docs/vr-port/archive/ROUND22.md, "View entities: zones and trims".)
     {

@@ -1,0 +1,5 @@
+# game_unity_check: a tools line; see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title game_unity build output: a build-time check, not an in-game test
+map start
+god
+hint Not an in-game test: do a Visual Studio Release build after pulling; the output should say game_unity: 720 files in about 90 groups (not 701) and the build is clearly faster.

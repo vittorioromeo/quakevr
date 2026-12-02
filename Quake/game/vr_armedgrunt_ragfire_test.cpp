@@ -7,6 +7,7 @@
 #include "gview/vr_armedgrunt_ragfire_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "cvar.h"
 
 #ifdef QVR_TESTS
 
@@ -96,6 +97,7 @@ using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
+float ragfireGuns0 = 2.0f; // (vr_agrunt_ragfire_guns as it was: this test runs the light guns' rule, 0)
 } // namespace
 
 namespace qc
@@ -10791,6 +10793,10 @@ void VR_AGRF_Frame ()
 			G->vr_agrf_tmax0 = qbi::cvar_hget (G->cvarh_vr_knockdown_time_max);
 			// cvar_set("vr_agrunt_fall_keep_impact", "100");
 			bi::cvar_set (qstr::vr_agrunt_fall_keep_impact, qstr::n100);
+			// (ragfire2 night: this test is the light guns' rule, its rocket launcher never firing: vr_agrunt_ragfire_guns 0;
+			// test 248 covers every gun, vr_armedgrunt_ragaim_test.cpp)
+			ragfireGuns0 = Cvar_VariableValue ("vr_agrunt_ragfire_guns");
+			bi::cvar_set (Str (PR_SetEngineString ("vr_agrunt_ragfire_guns")), Str (PR_SetEngineString ("0")));
 			// cvar_set("vr_knockdown_time_min", "6");
 			bi::cvar_set (qstr::vr_knockdown_time_min, qstr::n6);
 			// cvar_set("vr_knockdown_time_max", "6");
@@ -10848,6 +10854,7 @@ void VR_AGRF_Frame ()
 			bi::localcmd (qstr::tune_vr_raggoals_overlap_0_nl);
 			// cvar_set("vr_agrunt_ragfire", ftos(vr_agrf_on0));
 			bi::cvar_set (qstr::vr_agrunt_ragfire, Str (QI (bi::ftos (G->vr_agrf_on0).bits ())));
+			bi::cvar_set (Str (PR_SetEngineString ("vr_agrunt_ragfire_guns")), Str (QI (bi::ftos (ragfireGuns0).bits ())));
 			// cvar_set("vr_agrunt_fall_keep_impact", ftos(vr_agrf_keep0));
 			bi::cvar_set (qstr::vr_agrunt_fall_keep_impact, Str (QI (bi::ftos (G->vr_agrf_keep0).bits ())));
 			// cvar_set("vr_knockdown_time_min", ftos(vr_agrf_tmin0));

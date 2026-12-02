@@ -49,6 +49,7 @@
 #include "vr_imgui.hpp"
 #include "vr_reloadsys.hpp"
 #include "vr_rigstudio.hpp"
+#include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "tunables/vr_tunables_reload.hpp"
 #include "vr_twohand.hpp"
@@ -993,6 +994,10 @@ void drawWindow()
 
 void openWindow()
 {
+    if (seat::devToolRefused("reloadstudio"))
+    {
+        return;
+    }
     if (win.open)
     {
         return;

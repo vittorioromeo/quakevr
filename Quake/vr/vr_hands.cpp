@@ -796,12 +796,15 @@ void placeTracked(const TrackingState& t, float m2u, float seatedLift)
     // box's floor the slide pose's hips are measured from (vr_avatar_pitch.cpp): Quake's standing eyes (46 over it)
     // less the flat body's eye height (vr_flat_body_height; placeFlat's head less its headHeight). Not
     // vr_floor_offset's play-space floor, 2 units over the box's at the defaults (the crouched box another unit up):
-    // the legs bent up to it from the hips, the feet 4 units over the flat slide's.
+    // the legs bent up to it from the hips, the feet 4 units over the flat slide's. With the flat body's eyes lifted to
+    // its own height (deskcam, vr_flat_eye_from_body: flatplay::bodyEyeLift) its floor is that much higher, the box's
+    // at the defaults (redmove: the VR slide's feet had sunk 2.8 units under the flat slide's).
     if (const float share = slide::viewDropShare(); share > 0.f)
     {
         const edict_t* pl        = progs::localPlayer();
-        const float    flatFloor = rig().state.playerOrigin.z + (pl != nullptr ? pl->v.mins[2] : -24.f) + 46.f -
-                                   units::flatBodyEyeHeight() * m2u;
+        const float    flatEye   = units::flatBodyEyeHeight();
+        const float    flatFloor = rig().state.playerOrigin.z + (pl != nullptr ? pl->v.mins[2] : -24.f) + 46.f +
+                                   flatplay::bodyEyeLift(flatEye, m2u) - flatEye * m2u;
         const float    bodyFloor = rig().state.head.z - rig().state.headHeight * m2u;
         rig().state.headHeight += share * (bodyFloor - flatFloor) / m2u;
     }

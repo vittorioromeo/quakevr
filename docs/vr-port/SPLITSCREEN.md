@@ -2066,6 +2066,13 @@ where they leave a button free (`Key_SeatCopyBindings`). The headset player keep
 nothing of the controllers: its move (`VR_AdjustMove`), its face buttons' bits, its comfort vignette and its local box
 (`hull::localNum`) are its own (flatseatleak, ROUND26.md).
 
+**Tools.** Gameplay a seat triggers acts for that seat's player: engine code that reaches the server's player asks
+`progs::seatPlayer()` (the current seat's client, `localPlayer`; client 0 only as a fallback), as the toolgun's picks,
+its armour and infection calls, its Cheats page's state and the vignette's shove do; commands a seat's menu or binds run
+go to its own client (cmd.c's seat markers). `progs::playerEdict()` (client 0, seat 1's: the headset player's in mixed
+seats) is left to the dev and debug tools (the studios, the test and diag commands, status prints); the studios refuse
+to open for any other seat (`seat::devToolRefused`: printed, nothing opened). The audit's list: ROUND26.md, deskseattools.
+
 **Renderer (phase 2).** Seat 1's eyes as now. The desktop window, which shows the mirror or the spectator camera
 (vr_window.cpp, its own SceneTargets), shows the desk seat's flat view instead: its own `SceneTargets` (the spectator's
 are the model), `r_refdef` (Seat::refdef), HUD (sbar, the flat visor), crosshair, with the flat renderer path, drawn

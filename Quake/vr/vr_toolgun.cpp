@@ -970,10 +970,14 @@ void armedChoose()
     tg().picking = false;
 }
 
-// The edicts a player's hands hold (carried props: not targets).
+// The edicts a player's hands hold (carried props: not targets): the toolgun's seat's player's.
 [[nodiscard]] bool heldByPlayer(int num)
 {
-    edict_t* player = EDICT_NUM(1);
+    edict_t* player = progs::seatPlayer();
+    if (!player)
+    {
+        return false;
+    }
     for (const int ofs : {fields().mainhand_held, fields().offhand_held})
     {
         const int held = ofs >= 0 ? fieldInt(player, ofs) : 0;
@@ -1145,7 +1149,7 @@ void updateAim(const hands::State& s)
         start[k] = a.from[k];
         end[k]   = a.from[k] + a.dir[k] * range;
     }
-    const trace_t tr = SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NOMONSTERS, EDICT_NUM(1));
+    const trace_t tr = SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NOMONSTERS, progs::seatPlayer());
     a.worldDistance  = range * tr.fraction;
     a.end            = a.from + a.dir * a.worldDistance;
     if (tr.fraction < 1.f)

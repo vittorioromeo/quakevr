@@ -222,6 +222,9 @@ void              setDesk(int i);   // seat i (in play) is the desk seat (setPla
 [[nodiscard]] int deskSeat();       // the seat the desktop's devices drive: the desk seat with a headset up, else 0 (C:
                                     // CL_SeatDesk; in_sdl.c's keyboard, mouse and spare pads)
 [[nodiscard]] bool currentIsDesk(); // the current seat is the desk seat (vrActive: it plays flat)
+// deskseattools: the dev tools that act for client 0 (the studios: progs::playerEdict) are seat 1's. Run for another
+// seat (its menu, its binds, `seat <n>`) they print why and stay shut: true (no cross-seat effect).
+[[nodiscard]] bool devToolRefused(const char* tool);
 // (phase 3) while a desk seat is set, key_dest is each seat's own (Seat::keyDest, swapped by makeCurrent; C:
 // VR_SeatOwnKeyDest); keyDestOf: seat i's (the live key_dest for the current seat's)
 [[nodiscard]] bool      ownKeyDest();

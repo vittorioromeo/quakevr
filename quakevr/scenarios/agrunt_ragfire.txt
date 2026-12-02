@@ -1,10 +1,12 @@
 # agrunt_ragfire: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
-title Armed humanoids firing while down (Fire While Down: lying, torso and head turn to you; god)
+title Armed humanoids firing while down (Fire While Down: every gun, lying, rolling to face you; god)
 map vrtesthall
 god
 cvar vr_agrunt_ragfire 1
 spawnarmed monster_vr_grunt 31 0 140 -50
 spawnarmed monster_vr_grunt 29 0 140 50
 spawnarmed monster_vr_enforcer 4 0 200 0
+spawnarmed monster_vr_grunt 5 0 170 -120
+spawnarmed monster_vr_grunt 11 0 170 120
 spawnarmed monster_vr_grunt 10 0 120 -170
-hint Shove them over (open hand) or pick one up: lying, staggering or held, the revolver, nail pistol and shotgun holders keep firing at you, their gun arm reaching towards you, slower and less accurate than standing (a shotgun lying muzzle down holds its fire). The rocket launcher's never fires while down. Grab a downed one's gun to take it.
+hint Shove them over (open hand) or pick one up: lying, staggering or held, every gun keeps firing at you (revolver, nail pistol, shotgun, super shotgun, Thunderbolt...), the first shot about a second after it lands, its gun arm reaching towards you; on its back with you on its off-hand side it rolls onto its side to face you. An empty gun reloads lying. The rocket launcher fires while down only when you are far enough that its blast would not reach it. Grab a downed one's gun to take it.

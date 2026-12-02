@@ -401,9 +401,22 @@ enum class OwnSource : int
 // The local server's first player slot, client 0's edict (edict 1), whether or not a client is in it yet; null when
 // not hosting. After an `if(!sv.active) return;` guard (svs.maxclients is always at least 1) it is the old
 // `EDICT_NUM(1)` with the server's VM current, and `svs.clients[0].edict`. Any current VM.
+// deskseattools (SPLITSCREEN.md section 44, "Tools"): client 0 is seat 1's player (the headset's in mixed seats). The
+// dev and debug tools (the studios, the toolgun's and the diag's test commands, the console's status prints) act for
+// him by design; the studios refuse to open for another seat (seat::devToolRefused). Gameplay a seat triggers (the
+// toolgun's picks and cheats, the vignette's shove) asks seatPlayer().
 [[nodiscard]] inline edict_t* playerEdict()
 {
     return sv.active && svs.maxclients >= 1 ? svs.clients[0].edict : nullptr;
+}
+
+// The player of the seat this code runs for (the current seat's client on this machine's server: localPlayer), else
+// client 0's (playerEdict) as before: a dedicated server, or the seat's client not in the game yet. Null when not
+// hosting. Any current VM.
+[[nodiscard]] inline edict_t* seatPlayer()
+{
+    edict_t* const own = localPlayer();
+    return own ? own : playerEdict();
 }
 
 // The local server's edict `num` in use (null: not hosting, out of range or free). Any current VM.

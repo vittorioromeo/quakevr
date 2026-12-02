@@ -48,6 +48,7 @@
 #include "vr_rigdata.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_rigseq.hpp"
+#include "vr_seat.hpp"
 #include "vr_weaponstudio.hpp"
 #include "vr_weapons.hpp"
 #include "vr_worldtext.hpp"
@@ -636,6 +637,10 @@ void takeModel(const qmodel_t* model)
 
 void open_f()
 {
+    if (seat::devToolRefused("rigstudio"))
+    {
+        return;
+    }
     if (VR_IsActive())
     {
         Con_Printf(
