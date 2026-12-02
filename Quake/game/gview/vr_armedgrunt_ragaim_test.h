@@ -10,7 +10,9 @@ struct qgv_vr_armedgrunt_ragaim_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[27];
+	int _32[2];
+	game::Str mapname; // 34
+	int _35[24];
 	glm::vec3 v_forward; // 59
 	int _62[8];
 	float trace_fraction; // 70
@@ -20,7 +22,8 @@ struct qgv_vr_armedgrunt_ragaim_test
 	float cvarh_vr_agrunt_ragfire; // 1689
 	int _1690[90];
 	float cvarh_vr_agrunt_test_from; // 1780
-	int _1781[1156];
+	float cvarh_vr_agrunt_test_kind; // 1781
+	int _1782[1155];
 	float cvarh_vr_knockdown_time_max; // 2937
 	float cvarh_vr_knockdown_time_min; // 2938
 	int _2939[34785];

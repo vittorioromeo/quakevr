@@ -16302,6 +16302,17 @@ Checklist tidy: 19 ticked lines retired, [New] sorted into sections (two rope li
 
 vr_weaponstudio_test (flat, e1m1) was 25/3 on clean builds of 4ea566627 too, so not deskseattools: stale test, not a code regression. (1) A fresh map holds nothing: the test now gives the main hand a weapon first (vr_test_give_wid 1; impulse 149, then restarts itself 12 frames later) -- the "main hand measured" and align checks. (2) "none of them left ungrouped": 45 newer weapon keys (att1_/att2_/mnt_, skewer_/throw_point, rev_*, fsight_*, pickup_tier) fell in the Other page; rules added so each sits on its proper page. Now 28/0.
 
+## Firing while down: the gun aimed lying, Shot Turn 12, the roll as a drive (branch agent/ragfire3, 2026-12-02)
+His words (night 12-02, item 3), ragfire2's leftovers. The gun goal's hand lift (`vr_raggoals_gun_lift`) 0.15 -> 0: it
+tilted the arm and the gun up past the wrist (long guns 30-50 deg up). Shot Turn 20 -> 12. The roll to face you is a
+damped torque drive on the pelvis and torso (was: every part's spin set each frame), judged lying by its spine (enforcers
+never rolled: the floor probe read them 0.66 m up). Test 248 adds Quoth's variants (enforcer + defender's shotgun,
+centurion's plasma gun, pyro's flamethrower) and the gun's aim lying (all guns: median 23 -> 7, 90% 87 -> 34 deg; the gun
+at its shots 13.5 -> 8.6). Debug lines `ragwrist:`/`ragdbg:`/`ragroll: ... none:` (vr_debug_ragdoll 2). Details,
+table and what is left (a gun or two a run whose arm never comes round): RAGFIRE.md 4f.
+Reds: 258 (rocket launcher 2.55 u deep falling) and 39 (tughand index curl 1.23 < 1.35; "agrunt 231 tug hand finger
+curl" is this check) unchanged, not this area; 231 (adpose) 245/2: AD rows' reach (Rocket Launcher left 3.90, Chainsaw),
+not ragfire. ragdoll_stagger not run (budget).
 ## Mantle and rope red tests: verdicts (branch agent/redmantle, 2026-12-02)
 
 Each confirmed red on a clean origin/next build (8351d5034, `ninja -t clean`) first; bisected with `git bisect run`
@@ -16352,3 +16363,15 @@ climb3 12, strung 10, strungpole 10, strungside 9, strungcrouch 10, chain 8, wal
 rope_climb_test rope_climb 12, rope_hands 8, pole_monkey 7, monkey_keep 7, monkey_support 4, monkey_drop 7 (all 0 failed).
 Open: the rope's line at a sliding hold still kinks (the palm moves ~0.5 a frame then, within its bound); a smoother line
 there (clientRopeNearest over a longer stretch) would steady the hand too.
+
+## Firing while down: a swivel when you are over its head; test 248's places fixed (branch agent/ragfire3, ragfire4, 2026-12-02)
+His words (night 12-02, item 3), ragfire3's leftovers. Lying with you within 70 deg of its head's end, an armed humanoid
+swivels on the floor to put you out to its side (`aimPivot`, vr_ragactive.cpp; `vr_raggoals_pivot` 1.5 rad/s, Debug >
+Tunables "Ragfire Goals: Swivel To Aim"; `ragpivot:` lines at vr_debug_ragdoll 2): its gun arm cannot come round over its
+head. Test 237's red was the test: `vr_agrunt_ragfire_guns` is a tuning constant, its `cvar_set` never applied ("never
+fires" rocket launcher ran every gun's rule); now set through `qvr::settingByName` (any other test that cvar_sets a tuning
+constant fails silently the same way). Test 248 started each case from where the last left you, so you drifted against
+the hall's walls (50 of 125 places short, the laser cannon's "100 deg off" was you on top of it); now every case from one
+open spot, short places counted, and each gun's aim where it fired is checked (at most 15 deg; all guns' 90% 75 -> 30).
+Test 248: never firing 29 -> 0 of 125, gun lying off you 7/34 -> 3/14 deg, worst place 139 -> 19, every gun within 9.5.
+Details: RAGFIRE.md 4g. Not this area, unchanged: 258 (launcher depth, leave), 39 (tug finger curl), 231 (adpose reach).

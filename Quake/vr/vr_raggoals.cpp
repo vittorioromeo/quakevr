@@ -369,6 +369,26 @@ void solveArm(Goal&                                    g,
     const auto      h    = static_cast<za::SizeT>(hand);
     target[h]            = glm::normalize(glm::slerp(target[h], ragpose::nearTo(rel, target[h]), g.weight));
     report(g, c.now, angleOf(line, to), angleOf(line, aim));
+    if (vr_debug_ragdoll.value >= 2.f)
+    {
+        // (ragfire3: where its gun's error comes from: the wrist's turn asked and what its range keeps of it, the hand
+        // off its goal, the line's pitch against the way's)
+        const glm::quat cur   = glm::normalize(glm::inverse(bodyRot(p, lo)) * qh);
+        const glm::quat kept  = withinJoint(s, p, hand, rel);
+        const glm::vec3 lineK = bodyRot(p, lo) * (kept * (glm::inverse(cur) * (glm::inverse(bodyRot(p, lo)) * line)));
+        const glm::vec3 toU   = unitOr(to, line);
+        const auto      pitch = [](const glm::vec3& v) { return za::atan2(v.z, za::sqrt(v.x * v.x + v.y * v.y)); };
+        Con_Printf(
+            "ragwrist: line off %.0f (path %.0f), kept line off %.0f; pitch line %.0f way %.0f; hand %.2f m off its "
+            "goal, %.0f deg\n",
+            glm::degrees(angleOf(line, to)),
+            glm::degrees(angleOf(line, aim)),
+            glm::degrees(angleOf(lineK, to)),
+            glm::degrees(pitch(line)),
+            glm::degrees(pitch(toU)),
+            glm::length(end0 - goal),
+            glm::degrees(angleOf(end0 - shoulder, goal - shoulder)));
+    }
 }
 
 // A goal joint's motor: the path's own joint speed (the target's change, smoothed: feed-forward) plus the way left to
