@@ -15,6 +15,7 @@ btmenu: flat play: open the menu or console while bullet time (Z) is on; the gre
 Flat-screen or VR: in co-op, your partner's body shades the floor round his own feet, not as part of yours {tags:splitscreen,multiplayer} {test:coop_spawn}
 Flat-screen or VR: Debug > Tools > Texture Studio, Type Death Guard (AD) then Crossbow Knight (AD): Line Up shows five of them, Show the Masks and painting their texels work, Save then Reload keeps the edits; as shipped they look as before (AD's skins, undyed). {tags:flatscreen,vr,enemies,mods} {test:ad_knights_armed}
 Flat-screen: Hold a gun (try a pistol, a shotgun, the super shotgun and one in each hand), look almost straight down and press the kick key: as the knee comes up the gun lifts and tilts up a little, quickly and smoothly, so the knee never goes through it, then settles back with no snap (Debug > Tunables > Front Kick: Stomp: Weapon rows tune both phases). {tags:flatscreen,weapons} {test:flatkick_stomp}
+Flat-screen or VR: shove an armed grunt over, then grab its gun (Grab / Pull or a hand) and let go: it still gets up within a few seconds; one never lies there shooting at you for good, and a downed one whose gun was knocked away or taken never fires again. {tags:flatscreen,vr,enemies} {test:agrunt_ragfire}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
