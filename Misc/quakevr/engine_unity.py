@@ -35,9 +35,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import game_unity  # noqa: E402  (weight(): the compile weight; local_names()' namespace tracking is mirrored below)
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-CACHE_VERSION = 17
+CACHE_VERSION = 18
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 STRING = re.compile(r'"(?:\\.|[^"\\\n])*"')
+# (A raw string literal, R"delim(...)delim": a shader's source. Blanked first, its lines kept: unitygrow f0f739372 read
+# the GLSL `void main()` in 30 of them as a function the files share and renamed it, and every one failed to link.)
+RAW_STRING = re.compile(r'(?<![A-Za-z0-9_])(?:u8|u|U|L)?R"([^()\\\s"]{0,16})\((.*?)\)\1"', re.S)
+
+
+def blank_raw(text):
+    return RAW_STRING.sub(lambda m: '""' + "\n" * m.group(0).count("\n"), text)
 TOKEN = re.compile(r"(?<!::)(?<!\.)(?<!->)\b([A-Za-z_]\w*)\b")  # (unqualified: not after ::, . or ->)
 DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(\w+)", re.M)
 UNDEF = re.compile(r"^[ \t]*#[ \t]*undef[ \t]+(\w+)", re.M)
@@ -80,7 +87,7 @@ def scan(path):
                 if os.path.isfile(p):
                     raw += "\n" + open(p, encoding="utf-8", errors="replace").read()
                     break
-    txt = COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), raw)
+    txt = COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), blank_raw(raw))
     code = STRING.sub('""', txt)
     defined = DEFINE.findall(code)
     macros = sorted(set(defined) - set(UNDEF.findall(code)))
@@ -265,7 +272,7 @@ def scan_header(path):
     """The names a header declares at namespace scope inside a named namespace (`qvr::hands::State`): types (a
     forward declaration too), aliases, variables, functions (a prototype too)."""
     code = STRING.sub('""', COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"),
-                                        open(path, encoding="utf-8", errors="replace").read()))
+                                        blank_raw(open(path, encoding="utf-8", errors="replace").read())))
     raw_lines = open(path, encoding="utf-8", errors="replace").read().split("\n")
     stack, out = [], set()
     for k, line in enumerate(code.split("\n")):

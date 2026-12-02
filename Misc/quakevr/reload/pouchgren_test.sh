@@ -49,20 +49,21 @@ model() { echo "$1" | grep "^ammo pouch: frame" | tail -1 | sed -E 's/.* (progs\
 # kind, rockets 6, grenades 4, proximity grenades 5; a round each up to 5, the grenades muted, skin 1; vr_pouchitems.cpp).
 # The rocket and grenade launchers (ammomags, QVR_NET_VERSION 50): the pouch in two halves, up to two a half: the left
 # the multi-rockets' (impulse 9's 100: always 2, the first round drawn while the right is empty: skin 1), the right the
-# rockets' (0, 1, 2, 2). The proximity launcher has no other kind: one pouch, as before.
-for row in "160 rocket_launcher 6/2/1_6/3/0_6/4/0_6/4/0" "158 grenade_launcher 4/2/1_4/3/1_4/4/1_4/4/1" "159 proximity_launcher 0/0/0_5/1/1_5/3/1_5/5/1"; do
+# rockets' (0, 1, 2, 2). The proximity launcher has no other kind: one pouch, as before. (Since 1429293b6, halves only
+# while both kinds are carried: at 0 rockets the multi-rockets alone fill the whole pouch, 5 rounds, skin 1.)
+for row in "160 rocket_launcher 6/5/1_6/3/0_6/4/0_6/4/0" "158 grenade_launcher 4/5/1_4/3/1_4/4/1_4/4/1" "159 proximity_launcher 0/0/0_5/1/1_5/3/1_5/5/1"; do
     set -- $row; name=${2//_/ }; want=${3//_/ }
     S="$(setup $1)"
     log=$(tb_run_sh -Script "$S;give r 0;wait5;vr_dumpview;give r 1;wait5;vr_dumpview;give r 3;wait5;vr_dumpview;give r 9;wait5;vr_dumpview;toggleconsole;quit" -Filter "$F" 2>&1)
     check $([ "$(frames "$log")" = "$want" ] && echo 1 || echo 0) "$name: the pouch shows 0, 1, 3, 9 rounds as frames.skins $(frames "$log") (want $want)"
 done
-# (The left half alone, no rockets: the multi-grenades, up to two. The ammo button's switch, impulse 42, is refused in the
-# headset since ammomags: the halves show both kinds instead.)
+# (No rockets: the multi-grenades alone, the whole pouch, up to five (1429293b6: halves only with both kinds carried).
+# The ammo button's switch, impulse 42, is refused in the headset since ammomags: the halves show both kinds instead.)
 log=$(tb_run_sh -Script "$(setup 158);give r 0;wait5;$REP;vr_dumpview;toggleconsole;quit" -Filter "$F" 2>&1)
 m=$(echo "$log" | grep "^reload: rockets" | tail -1 | sed -E 's/.*multi-rockets ([0-9]+).*/\1/')
-want="4/$((m < 2 ? m : 2))/1 progs/mervup.mdl"; [ "$m" = 0 ] && want="0/0/0 -"
+want="4/$((m < 5 ? m : 5))/1 progs/mervup.mdl"; [ "$m" = 0 ] && want="0/0/0 -"
 got="$(frames "$log") $(model "$log")"; [ "$m" = 0 ] && got="$(frames "$log") -"
-check $([ "$got" = "$want" ] && echo 1 || echo 0) "the pouch's left half: $m multi-rockets shown as $got (want $want: the multi-grenades)"
+check $([ "$got" = "$want" ] && echo 1 || echo 0) "the pouch, no rockets: $m multi-rockets shown as $got (want $want: the multi-grenades)"
 
 # 2. The ammo pouch's grenade armed by hand goes off; armed, it doesn't load.
 log=$(tb_run_sh -Script "$(setup 158);$POUCH;$GRIP;$PIN;$AWAY;$LETGO;wait400;$REP;toggleconsole;quit" -Filter "$F" 2>&1)

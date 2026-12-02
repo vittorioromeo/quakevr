@@ -16379,6 +16379,25 @@ Details: RAGFIRE.md 4g. Not this area, unchanged: 258 (launcher depth, leave), 3
 ## Tuning constants set by cvar_set: swept, guarded (branch agent/tunesweep, 2026-12-02)
 ragfire4 found test 237 setting a tuning constant with cvar_set (never applied). Sweep of every Quake C++ file, Misc/quakevr scripts and scenarios: only the game-code tests did it (16 sites: vr_agarmor_shot_test 909/1061 vr_shot_push_speed; vr_armedgrunt_lod_test 611/629 vr_agrunt_pose_lod_near; vr_dagger_test, vr_embed_prop_test, vr_embed_test vr_embed_skewer_most; vr_embed_test vr_embed_cuton; vr_flatswap_test vr_flat_melee_2h x2; vr_revolver_test flick_hand_weight/cap x4, vr_revolver_dmg_random x2). Console scripts (a bare "name value" or "tune") reach tunables and were fine. Fix: new bi::tune_set(qstr::name, value) (game_bicore.h, PFC_tune_set, VR_TunableSetByName; nothing in a release). Guards: Cvar_Set of a tuning constant prints "is a TUNING CONSTANT ... NOT SET"; new qvr_checks rule tune_set (Misc/quakevr/tune_set_check.py) fails the build on any cvar_set of one. Checked: vr_agrunt_test 228 16/0 (its pose_lod_near setter), no TUNING line.
 
+## Red suite B: the VR shaders' main() restored; three stale checks (branch agent/redsuite-b, 2026-12-02)
+unitygrow (f0f739372) renamed the GLSL `void main()` in 30 raw-string shader sources (vr_lighting's shadow depth,
+tonemap, stereo, upscale, visor, water, haze, envmap, temporal, permdecals, bttrails, dlss/dlssfg, dynres, flatlook,
+foveated, spacewarp) to `<file>Main()`: every one failed to link ("VR: vr shadow depth shader failed to link: (0) :
+error C3001: no program defined" each frame). Restored; engine_unity.py now blanks raw string literals before it scans
+(`blank_raw`, cache version 18), so a shader's names are never read as shared C++ names again. The link errors' "rror"
+lines also failed foegrab judo (8/8 on a clean build; 16/0 after).
+Stale checks: reload_pouchgren wants 1429293b6's pouch (one kind carried fills the whole pouch: 0 rockets with 100
+multi-rockets is 6/5/1, not the halves' 6/2/1); secret_hits_test.py skips the save's `//` comment lines (the placed
+brushes' `// qvrb { ... }` blocks came before the globals' block: KeyError vr_blood_sent); drawnpose (vr_agrunt_test
+99) lets the falling check's grip be under 3 units (the drawn pose trails a ragdoll's moving weapon: the rocket
+launcher 1.65 on Dec 1, 2.05 since ragfire2/3; standing/lying still under 2). reload_worldparts stays flaky (6/0 in
+one run of three; 5/1 in two, a different check each: "above: 34 screens and 0 magazines" at the defaults, the night's
+"spawn at 320: 1 screen"): TB_NODRAW=0 and a longer print window did not fix it (tried, reverted); open.
+Tunesweep's tests rerun alone: vr_rv_test 1 49/0 (prints its verdict headless), 6 7/0, vr_agrunt_test 228 16/0,
+vr_agarmor_test 12 2/0. Red but not from tune_set: vr_agarmor_test 10 (a clear line to 36 of 40 plates) and 11 (shot
+1's line meets no plate: push scale 1, the thigh plate takes the slug): geometry, before any push; vr_embed_test 40
+(dagger stab reach 9.2 of 20.3), 34 (hand 29 cm off the gib), 26 (2: limb cut-on): their tunables are set to their
+defaults (skewer_most 3, cuton 1), so nothing changed with tune_set; run on vrtesthall, which may not be their map.
 ## Red suite cases a: shaders link again (branch agent/redsuite-a, 2026-12-02)
 Night baseline 2026-12-02 (1911aa5d8): collectfx, dead_gear, fist_alert, melee_phase, pickup_mag, stats_levelchange,
 swim_sound, weapon_catch red from one regression: unitygrow f0f739372 renamed `main` per file inside 30 GLSL sources (17
