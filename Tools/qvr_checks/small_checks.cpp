@@ -115,6 +115,14 @@ int checkTunableAreas(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/includes/gen_tunable_areas.py", Args{"--check"}, out);
 }
 
+// tune_set: no cvar_set / Cvar_Set* of a tuning constant (it silently never applied: test 237, ragfire4); the game code
+// uses bi::tune_set (Misc/quakevr/tune_set_check.py). Skipped without Python.
+int checkTuneSet(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/tune_set_check.py", Args{}, out);
+}
+
 // gl_api: Quake/q_glapi.h (the GL enums, types and functions the engine names, out of SDL_opengl.h: includes13) is
 // what Misc/quakevr/includes/gen_q_glapi.py writes now (a GL name used without rerunning it, or one no longer
 // used). Skipped without Python.

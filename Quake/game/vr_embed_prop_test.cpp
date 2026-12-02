@@ -411,7 +411,7 @@ void VR_EQ_Gib ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// cvar_set("vr_embed_skewer_most", "3");
-		bi::cvar_set (qstr::vr_embed_skewer_most, qstr::n3);
+		bi::tune_set (qstr::vr_embed_skewer_most, qstr::n3);
 		// cvar_set("vr_embed_probe", "reset");
 		bi::cvar_set (qstr::vr_embed_probe, qstr::reset);
 		// cvar_set("vr_embed_probe_gibsnap", "-1");

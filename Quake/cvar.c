@@ -581,7 +581,13 @@ void Cvar_Set (const char *var_name, const char *value)
 	var = Cvar_FindVar (var_name);
 	if (!var)
 	{	// there is an error in C code if this happens
-		Con_Printf ("Cvar_Set: variable %s not found\n", var_name);
+		// QVR BEGIN: a tuning constant is no cvar, so this set never applies: say it loudly (scripts grep "TUNING CONSTANT")
+		if (VR_IsTunable (var_name))
+			Con_Printf ("Cvar_Set: %s is a TUNING CONSTANT, not a cvar: NOT SET to %s (use `tune %s <value>`; the game code's tune_set)\n",
+						var_name, value, var_name);
+		else
+			Con_Printf ("Cvar_Set: variable %s not found\n", var_name);
+		// QVR END
 		return;
 	}
 
