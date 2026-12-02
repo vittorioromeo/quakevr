@@ -16750,3 +16750,30 @@ Quake's ammo pickup sound) from `vr_ammo_switch_empty_hand` (default 1: the othe
 skips that rule (Quake/game/weapons.cpp; no other hand to reach for ammo with). The headset's per-hand button keeps it
 (a setting he can turn off). Test: flat_ammo_key_test.sh 19/0 (new: left attacked last still the main hand; nailgun right
 with a left dagger switches ammo, no refusal; a dagger in each hand flips the right one).
+
+## texstudio: the Texture Studio edits AD's armed death guard and crossbow knight (branch agent/texstudio, 2026-12-03)
+
+His ask (flat8 item 3): "add support for the new AD armed humanoids to the texture studio".
+
+- **What changed for him:** Debug > Tools > Texture Studio's Type row has two more: Death Guard (AD) and Crossbow Knight
+  (AD) (rows 4 and 5, `vr_humstudio_kind` 4/5). Line Up, the sliders, the palette rows, Paint, Show the Masks, the skin's
+  flat view and Save work on them as on the four stock kinds. They need AD's data (present in the id campaign too);
+  without it they line up as knights.
+- **As shipped nothing looks different:** humlook.txt has no `dguard`/`dcrossbow` rows and humlook_masks.txt no keys of
+  theirs, so AD's skins stay as they are until he gives a row a strength and picks their palette rows.
+- **How:** QC `VR_HUM_Look` (Quake/game/vr_humrepl.cpp) no longer zeroes the look of rows >= `VR_AM_DGUARD`: they carry
+  row * 16 + category like the others (the studio picks and keys by the look; an undyed row costs nothing:
+  `instanceRows` returns early). vr_humlook: kinds and mask keys `dguard`, `dcrossbow` (`numKeys` 7, `keyPack` 6,
+  `numKinds`; the files name keys, so older files read the same). Their models are made as they load and are never on
+  disk, so `readTexels` takes the 8-bit skin from `VR_AdArmedModelFile` (AD's skins kept) before the file system.
+  vr_humstudio.cpp: Type range, the skin view's pictures, `vr_humstudio_picktest [first [last]]` up to 5 (default 0..3),
+  and its timeout now names why a body is not pickable (`drawnWhyNot`).
+- **Tests:** humrepl_test.sh (`vr_ad_test 219`) 65/0 (its expected look for AD's knights updated; `VR_HUMT_Cat` gives the
+  death guard's sword melee). `vr_humstudio_picktest 4 5` on `map start`: both kinds drawn, painted, stroke and undo;
+  1 case each failed where the ray at the outermost knight's hand met its neighbour first, the same failure the stock
+  kinds show there today (0..3: 5 such cases, not this change; the 64-unit lineup spacing, which `start` needs: at 72 or
+  80 one end of the row is in a wall). e1m1's start puts the lineup in the walls (none drawn): use `start`.
+  Round trip (scratch/texstudio_roundtrip.py): a table and masks with dguard/dcrossbow rows, keys and a paint line read
+  (`vr_humlook_reload`) and saved back by `vr_humstudio_save` with every shipped row kept: PASS.
+- **Open:** the picktest's neighbour cases (all kinds) want a wider lineup on a bigger map or a ray filtered to the
+  entity under test; BACKLOG material, not done here.
