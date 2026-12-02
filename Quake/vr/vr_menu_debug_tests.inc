@@ -1815,6 +1815,10 @@ za::Vector<Item> pageDebugTests()
                   "hand over hand up or down; let go or jump off mid-swing to keep its speed."),
         command("Hang a Chain Ahead", "vr_rope_spawn 1")
             .help("vr_rope_spawn 1: the same, a chain (drawn as links, climbed the same)."),
+        command("Test Climbing Hands and Weapons", "vr_climbhands_test")
+            .help("vr_climbhands_test (flat-screen play, on vrropes or vrtesthall): a weapon held in both hands, walked into a rope "
+                  "(vrtesthall: its ladder): the helping hand eases off the grip onto it and back after the jump off "
+                  "(vr_climb_2h_release_time); a weapon in each hand: no climb (Climbing Needs A Free Hand). Prints PASS/FAIL lines."),
         command("Test the Climbable Ropes", "vr_rope_test")
             .help("vr_rope_test: a rope and a chain made 128 units ahead, settled, thrown by an explosion, shot, pushed by a crate and a dog; "
                   "the client's copy compared (best in vrropes: its own ropes counted too). Prints PASS/FAIL lines."),
