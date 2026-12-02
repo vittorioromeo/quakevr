@@ -47,6 +47,7 @@ struct SeatOccluder
 {
     const struct entity_s* owner;
     float                  group;
+    float                  low; // its lowest point's height (aoseat2: a body's standing shape on its own floor)
 };
 [[nodiscard]] int seatOccluders(int s, SeatOccluder* out, int max, float eye[3], int& frame);
 void              registerSeatTest(); // vr_ao_seat_test (vr_main.cpp's commands)

@@ -41,11 +41,13 @@
 #include "vr_agarmor.hpp"
 #include "vr_ao.hpp"
 #include "vr_api_render.h"
+#include "vr_mpavatar.hpp"
 #include "vr_testkit.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
@@ -64,6 +66,7 @@ constexpr float eyeSlack    = 8.f; // the view's eye against the occluders' (the
 constexpr float       gruntAt[2] = {616.f, 72.f};
 constexpr const char* nearSpot   = "480 48 40 0 0 0";
 constexpr const char* farSpot    = "-272 2928 -40 0 0 0";
+constexpr const char* besideSpot = "480 112 40 0 0 0"; // (aoseat2) seat 1 beside seat 2, both facing the grunt
 
 enum class Step
 {
@@ -71,6 +74,7 @@ enum class Step
     WaitGame,
     WaitJoined,
     Placed,
+    Together,
     WaitLeft,
     Single,
 };
@@ -342,6 +346,119 @@ void checkSeat(const int s, const int grunt, za::Vector<Key>* keys)
     }
 }
 
+[[nodiscard]] int playerOf(const int s)
+{
+    const clientseat_t* n = CL_SeatNetIfMade(s);
+    return n ? n->cstate.viewentity : 0;
+}
+
+// (aoseat2) Seat s's client has the other seat's copy's body posed and drawn, and among its occluders.
+[[nodiscard]] bool copySeen(const int s)
+{
+    ao::SeatOccluder  occ[maxRead];
+    float             eye[3];
+    int               frame = -1;
+    const int         n     = za::min(ao::seatOccluders(s, occ, maxRead, eye, frame), maxRead);
+    const seat::Scope in(seat::at(s));
+    for (int i = 0; i < n; i++)
+    {
+        if (occ[i].owner && mpavatar::copyBody(occ[i].owner) == occ[i].owner)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// (aoseat2) The other seat's copy as seat s's occluders: its body's shapes in a group of its own (not seat s's body's),
+// one group for them all, standing on his own floor; his hands, weapons, holsters and gear no occluders of their own,
+// drawn in his body's group; seat s's own body shapes still one entity's, its own player's.
+void checkCopy(const int s)
+{
+    ao::SeatOccluder  occ[maxRead];
+    float             eye[3];
+    int               frame = -1;
+    const int         n     = za::min(ao::seatOccluders(s, occ, maxRead, eye, frame), maxRead);
+    const int         other = playerOf(1 - s);
+    const seat::Scope in(seat::at(s));
+    const entity_t*   body   = nullptr;
+    float             floorZ = -1e9f;
+    int               shapes = 0, inYours = 0, groups = 0, gear = 0;
+    float             group = 0.f, low = 1e9f;
+    for (int i = 0; i < n; i++)
+    {
+        const entity_t* e = occ[i].owner;
+        float           f = -1e9f;
+        const entity_t* b = e ? mpavatar::copyBody(e, &f) : nullptr;
+        if (!b)
+        {
+            continue;
+        }
+        if (b != e)
+        {
+            gear++;
+            continue;
+        }
+        body   = b;
+        floorZ = f;
+        shapes++;
+        inYours += occ[i].group == ao::playerGroup ? 1 : 0;
+        groups += shapes > 1 && occ[i].group != group ? 1 : 0;
+        group = occ[i].group;
+        low   = za::min(low, occ[i].low);
+    }
+    const float hisFloor = other > 0 ? cl_entities[other].origin[2] - 24.f : -1e9f;
+    Con_Printf(
+        "ao_seat_test: seat %d sees seat %d's copy: %d body shapes in group %g, lowest at %.1f, his floor %.1f "
+        "(the copy's %.1f)\n",
+        s + 1,
+        2 - s,
+        shapes,
+        static_cast<double>(group),
+        static_cast<double>(low),
+        static_cast<double>(hisFloor),
+        static_cast<double>(floorZ));
+    check(shapes >= 3, va("seat %d: seat %d's copy's body is an occluder (%d shapes)", s + 1, 2 - s, shapes));
+    check(inYours == 0,
+          va("seat %d: none of seat %d's copy's shapes are in its own body's group (%d were)", s + 1, 2 - s, inYours));
+    check(groups == 0 && group > ao::playerGroup,
+          va("seat %d: seat %d's copy's shapes share one group of their own (%g; %d others)",
+             s + 1,
+             2 - s,
+             static_cast<double>(group),
+             groups));
+    check(za::abs(floorZ - hisFloor) < 0.5f && low >= hisFloor - 8.f && low <= hisFloor + 4.f,
+          va("seat %d: seat %d's copy stands on his own floor (lowest shape %.1f, his floor %.1f)",
+             s + 1,
+             2 - s,
+             static_cast<double>(low),
+             static_cast<double>(hisFloor)));
+    check(gear == 0,
+          va("seat %d: seat %d's copy's hands, weapons and gear are no occluders of their own (%d)", s + 1, 2 - s, gear));
+    int parts = 0, wrong = 0;
+    if (body)
+    {
+        float b[4];
+        VR_AliasAO(body, b);
+        for (int v = 0; v < cl_numvisedicts; v++)
+        {
+            const entity_t* e = cl_visedicts[v];
+            if (e && e != body && mpavatar::copyBody(e) == body)
+            {
+                float a[4];
+                VR_AliasAO(e, a);
+                parts++;
+                wrong += a[0] != b[0] ? 1 : 0;
+            }
+        }
+        check(b[0] == group,
+              va("seat %d: seat %d's copy's body is drawn in its shapes' group (%g)", s + 1, 2 - s, static_cast<double>(b[0])));
+    }
+    check(parts > 0 && wrong == 0,
+          va("seat %d: seat %d's copy's parts are drawn in his body's group (%d of %d not)", s + 1, 2 - s, wrong, parts));
+    check(oneBody(s), va("seat %d's own body's shapes are one entity's (not his copy's)", s + 1));
+}
+
 void finish()
 {
     if (test.desk)
@@ -406,7 +523,8 @@ void testFrame()
             }
             if (t.phase == 1) // (vr_ao_hash and vr_ao_show ran with both seats in play)
             {
-                finish();
+                Cbuf_AddText(va("seat 1 setpos %s\n", besideSpot));
+                go(Step::Together);
                 return;
             }
             checkSeat(0, 0, nullptr);
@@ -414,6 +532,15 @@ void testFrame()
             Con_Printf("ao_seat_test: seat 2 saw %d world occluders on its spot\n", static_cast<int>(t.seen.size()));
             Cbuf_AddText("vr_ao_hash\nvr_ao_show\n");
             t.phase = 1;
+            return;
+        case Step::Together:
+            if (!drawn(drawsWanted) || !copySeen(0) || !copySeen(1))
+            {
+                return;
+            }
+            checkCopy(0);
+            checkCopy(1);
+            finish();
             return;
         case Step::WaitLeft:
         {
