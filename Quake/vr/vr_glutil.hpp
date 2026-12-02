@@ -39,6 +39,9 @@ void main()
 // nothing, a safety net.) Without the extension they do nothing.
 void beginDeferredChecks();
 void endDeferredChecks();
+// Says again, as one "ENGINE ERROR" line, the programs that failed since its last call (VR_NewMap): the start-up ones
+// print before the log the test harnesses read begins (its autoexec line).
+void reportFailures();
 // Whether the driver has finished every deferred program (GL_COMPLETION_STATUS_KHR: never waits); true when none.
 [[nodiscard]] bool deferredComplete();
 
