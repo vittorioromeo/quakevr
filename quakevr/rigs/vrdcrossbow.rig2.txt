@@ -18,12 +18,12 @@ bone clavicle_r chest ball pivot 2.129 -1.589 16.700 end 2.129 -8.089 17.200 neu
 bone upperarm_r clavicle_r ball pivot 2.129 -8.089 17.200 end -0.131 -13.559 14.530 neutral 0.000 -0.168 -0.986 fwd 1.000 0.000 0.000 side 0.000 -0.986 0.168 swingx -35 60 swingy -30 50 twist -20 40
 bone forearm_r upperarm_r hinge pivot -0.131 -13.559 14.530 end 4.729 -8.089 8.900 axis 0.840 -0.475 0.263 range 0 140
 bone hand_r forearm_r ball pivot 4.729 -8.089 8.900 end 6.329 -5.689 5.600 neutral 0.365 0.548 -0.753 fwd 0.418 0.626 0.658 side -0.832 0.555 0.000 swingx -30 30 swingy -30 30 twist -30 30
-bone thigh_l pelvis ball pivot 0.042 3.228 -2.000 end 3.780 6.347 -13.340 neutral 0.000 0.080 -0.997 fwd 1.000 0.000 0.000 side 0.000 0.997 0.080 swingx -30 65 swingy -20 45 twist -30 30
-bone shin_l thigh_l hinge pivot 3.780 6.347 -13.340 end 1.050 6.884 -21.999 axis 0.000 1.000 0.000 range 0 130
-bone foot_l shin_l ball pivot 1.050 6.884 -21.999 end 7.433 9.039 -23.500 neutral 0.925 0.312 -0.217 fwd 0.206 0.070 0.976 side -0.320 0.947 0.000 swingx -25 30 swingy -10 10 twist -12 12
-bone thigh_r pelvis ball pivot 1.913 -2.987 -2.000 end 3.186 -4.426 -14.000 neutral 0.000 -0.080 -0.997 fwd 1.000 0.000 0.000 side 0.000 -0.997 0.080 swingx -30 65 swingy -20 45 twist -30 30
-bone shin_r thigh_r hinge pivot 3.186 -4.426 -14.000 end 2.019 -8.422 -22.397 axis 0.000 1.000 0.000 range 0 130
-bone foot_r shin_r ball pivot 2.019 -8.422 -22.397 end 8.472 -5.545 -23.500 neutral 0.902 0.402 -0.154 fwd 0.141 0.063 0.988 side 0.407 -0.913 0.000 swingx -25 30 swingy -10 10 twist -12 12
+bone thigh_l pelvis ball pivot 0.042 4.628 -3.000 end 3.858 6.349 -13.340 neutral 0.000 0.080 -0.997 fwd 1.000 0.000 0.000 side 0.000 0.997 0.080 swingx -30 65 swingy -20 45 twist -30 30
+bone shin_l thigh_l hinge pivot 3.858 6.349 -13.340 end 1.128 6.886 -21.999 axis 0.000 1.000 0.000 range 0 130
+bone foot_l shin_l ball pivot 1.128 6.886 -21.999 end 7.511 9.041 -23.500 neutral 0.925 0.312 -0.217 fwd 0.206 0.070 0.976 side -0.320 0.947 0.000 swingx -25 30 swingy -10 10 twist -12 12
+bone thigh_r pelvis ball pivot 1.913 -4.387 -3.000 end 3.013 -4.437 -14.000 neutral 0.000 -0.080 -0.997 fwd 1.000 0.000 0.000 side 0.000 -0.997 0.080 swingx -30 65 swingy -20 45 twist -30 30
+bone shin_r thigh_r hinge pivot 3.013 -4.437 -14.000 end 1.846 -8.433 -22.397 axis 0.000 1.000 0.000 range 0 130
+bone foot_r shin_r ball pivot 1.846 -8.433 -22.397 end 8.299 -5.556 -23.500 neutral 0.902 0.402 -0.154 fwd 0.141 0.063 0.988 side 0.407 -0.913 0.000 swingx -25 30 swingy -10 10 twist -12 12
 bone weapon hand_r fixed pivot 6.729 -8.489 6.300 end 20.329 13.111 -10.700
 w 0 foot_l 0.954 shin_l 0.046
 w 1 shin_l 1
