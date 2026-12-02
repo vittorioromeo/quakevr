@@ -42,6 +42,7 @@
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
+#include "Zancle/String/String.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -168,8 +169,8 @@ struct Test
 };
 Test test;
 
-// ---- The subjects (vr_armourstudio_kind): the humanoids' kinds (armourdata's 0-4: grunt .. player), AD's two knights (one
-// set of tweaks while their rigs match: armourdata::adShared), then the beasts (vr_beastarmour.hpp, beastarmour.txt's order) ----
+// ---- The subjects (vr_armourstudio_kind): the humanoids' kinds (armourdata's 0-4: grunt .. player), AD's two knights (each
+// its own tweaks: ad_death_guard, ad_crossbow_knight), then the beasts (vr_beastarmour.hpp, beastarmour.txt's order) ----
 constexpr int         subjectAdGuard    = 5;
 constexpr int         subjectAdCrossbow = 6;
 constexpr int         subjectBeasts     = 7;
@@ -194,12 +195,12 @@ constexpr const char* beastLabels[][2]  = {{"progs/dog.mdl", "Rottweiler"},
     return subject >= subjectBeasts && subject - subjectBeasts < beastarmour::kindCount() ? subject - subjectBeasts : -1;
 }
 
-// The table's entry a subject edits: its kind's name, AD's shared "ad_knight" (else its model's own), a beast's model.
+// The table's entry a subject edits: its kind's name (AD's knights each theirs), a beast's model.
 [[nodiscard]] const char* entryOf(int subject)
 {
     if (subject == subjectAdGuard || subject == subjectAdCrossbow)
     {
-        return adShared() ? kindNames[KindAdKnight] : adModels[subject - subjectAdGuard];
+        return kindNames[subject == subjectAdGuard ? KindAdDeathGuard : KindAdCrossbow];
     }
     const int beast = beastOf(subject);
     return beast >= 0 ? beastarmour::kindModel(beast) : kindNames[za::clamp(subject, 0, static_cast<int>(KindPlayer))];
@@ -1112,7 +1113,8 @@ void cloneTest_f()
 
 // ---- vr_beaststudio_test: a beast in the studio (the rottweiler): picked, its pieces and junctions drawn, a piece
 // moved and scaled, a junction turned off and sagged, saved and read back, its junctions following the bent rig through
-// an animation and his ragdoll; AD's knights' shared tweaks. Its steps one a frame, each on its own condition. ----
+// an animation and his ragdoll; AD's knights' own tweaks (an old ad_knight entry read as both's). Its steps one a frame,
+// each on its own condition. ----
 constexpr const char* beastTestName   = "beaststudio";
 constexpr const char* beastTestFile   = "data/armour_beasttest.txt";
 constexpr const char* beastTestModel  = "progs/dog.mdl";
@@ -1587,27 +1589,61 @@ void beastTestFrame()
                         c.longestEdge < 12.f,
                     beastTestName,
                     "a junction off its pieces on the ragdoll");
-            // AD's two knights: one set of tweaks when their rigs match.
-            const bool shared = adShared();
-            Con_Printf("%s: AD's knights' rigs %s\n",
-                       beastTestName,
-                       shared ? "match: one set of tweaks" : "differ (or not there): each its own");
-            Override* o   = entry(shared ? kindNames[KindAdKnight] : "progs/vrdguard.mdl", PartBracer, SideBoth, true);
-            o->v[OffsetX] = 1.5f;
-            o->has |= fieldBit(OffsetX);
+            // AD's two knights (unsharead2): each its own kind and tweaks; an old file's shared ad_knight entry read as
+            // both's (they start equal), written back as theirs; then an edit of one leaves the other.
+            t.check(kindOf("progs/vrdguard.mdl") == KindAdDeathGuard && kindOf("progs/vrdcrossbow.mdl") == KindAdCrossbow,
+                    beastTestName,
+                    "AD's knights not their own kinds");
+            Override* old = entry(oldAdKnightName, PartBracer, SideBoth, true);
+            old->v[OffsetY] = 0.7f;
+            old->has |= fieldBit(OffsetY);
             changed();
-            Override guard, crossbow;
-            (void)resolve("progs/vrdguard.mdl", agarmor::BracerL, false, guard);
-            (void)resolve("progs/vrdcrossbow.mdl", agarmor::BracerL, false, crossbow);
-            t.check(za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f &&
-                        (shared ? za::abs(crossbow.v[OffsetX] - 1.5f) < 1e-4f : crossbow.v[OffsetX] == 0.f),
+            t.check(save(), beastTestName, "the old ad_knight entry not saved");
+            (void)load(); // (migrateAdKnight)
+            const auto bracerOf = [](const char* model)
+            {
+                Override o;
+                (void)resolve(model, agarmor::BracerL, false, o);
+                return o;
+            };
+            Override guard = bracerOf("progs/vrdguard.mdl"), crossbow = bracerOf("progs/vrdcrossbow.mdl");
+            Con_Printf("%s: AD's knights from the old ad_knight entry: bracer offset y %g and %g\n",
+                       beastTestName,
+                       static_cast<double>(guard.v[OffsetY]),
+                       static_cast<double>(crossbow.v[OffsetY]));
+            t.check(za::abs(guard.v[OffsetY] - 0.7f) < 1e-4f && za::abs(crossbow.v[OffsetY] - 0.7f) < 1e-4f &&
+                        guard.has == crossbow.has,
                     beastTestName,
-                    shared ? "the death guard's tweak not the crossbow knight's too"
-                           : "the death guard's tweak on the crossbow knight");
-            t.check(!shared ||
-                        (kindOf("progs/vrdcrossbow.mdl") == KindAdKnight && kindOf("progs/vrdguard.mdl") == KindAdKnight),
+                    "the old ad_knight tweak not read as both AD knights' (equal)");
+            t.check(!entry(oldAdKnightName, PartBracer, SideBoth, false), beastTestName, "the ad_knight entry kept after the read");
+            t.check(save(), beastTestName, "not saved after the migration");
+            {
+                za::String text;
+                t.check(files::readText(filePath(), text) && !ZA_STRSTR(text.cStr(), "kind \"ad_knight\"") &&
+                            ZA_STRSTR(text.cStr(), "kind \"ad_death_guard\"") &&
+                            ZA_STRSTR(text.cStr(), "kind \"ad_crossbow_knight\""),
+                        beastTestName,
+                        "the file not written back as the two AD kinds");
+            }
+            Override* g = entry(kindNames[KindAdDeathGuard], PartBracer, SideBoth, true);
+            g->v[OffsetX] = 1.5f;
+            g->has |= fieldBit(OffsetX);
+            changed();
+            guard    = bracerOf("progs/vrdguard.mdl");
+            crossbow = bracerOf("progs/vrdcrossbow.mdl");
+            t.check(za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f && crossbow.v[OffsetX] == 0.f && !(crossbow.has & fieldBit(OffsetX)),
                     beastTestName,
-                    "AD's knights not the ad_knight kind");
+                    "the death guard's tweak on the crossbow knight");
+            Override* x = entry(kindNames[KindAdCrossbow], PartBracer, SideBoth, true);
+            x->v[OffsetZ] = -0.9f;
+            x->has |= fieldBit(OffsetZ);
+            changed();
+            guard    = bracerOf("progs/vrdguard.mdl");
+            crossbow = bracerOf("progs/vrdcrossbow.mdl");
+            t.check(za::abs(crossbow.v[OffsetZ] + 0.9f) < 1e-4f && !(guard.has & fieldBit(OffsetZ)) &&
+                        za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f,
+                    beastTestName,
+                    "the crossbow knight's tweak on the death guard");
             // The scrag: his plate 8 in two parts (ROUND26.md, "scragsplit"), its back half picked.
             Cvar_SetValueQuick(&vr_armourstudio_kind,
                                static_cast<float>(subjectBeasts + beastarmour::kindIndex(beastTestScrag)));
@@ -2084,10 +2120,7 @@ const char* status()
     }
     else if (subject == subjectAdGuard || subject == subjectAdCrossbow)
     {
-        q_snprintf(what,
-                   sizeof(what),
-                   adShared() ? " (shared with the %s: the same rig)" : " (its own: the rigs' bones differ)",
-                   adLabels[subject == subjectAdGuard ? 1 : 0]);
+        q_snprintf(what, sizeof(what), " (its own tweaks, not the %s's)", adLabels[subject == subjectAdGuard ? 1 : 0]);
     }
     q_snprintf(st.statusText,
                sizeof(st.statusText),

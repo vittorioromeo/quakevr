@@ -13,7 +13,6 @@
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strrchr.hpp"
 #include "vr_files.hpp"
-#include "vr_rig2.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -76,7 +75,7 @@ constexpr const char* fileHead =
     "//   hero     \"0\"       its hero plates off, every plate its own (1 or unset: the breastplate, the pauldrons' top row,\n"
     "//                      the elbows' and knees' cops each one plate over several columns; vr_agarmor_hero 0: off everywhere)\n"
     "// (start, end, rows and the tapers: the cuirass and the limbs' plates; not the helmet or the sleeves; leather: the sleeves)\n"
-    "// ad_knight: AD's death guard and crossbow knight, one set for both (their rigs' bones the same; else each by its path).\n"
+    "// ad_death_guard, ad_crossbow_knight: AD's death guard and crossbow knight, each its own (an old shared ad_knight: both's).\n"
     "// A beast by its model's path (\"progs/dog.mdl\"; Quake/vr/vr_beastarmour.cpp): its pieces cuirass, helmet, pauldron,\n"
     "// bracer, thigh (_l / _r as above), plate8 and plate9 (slots 8 and 9: the rottweiler's croup and collar, the ogre's back\n"
     "// plate and faulds...): offset, rotate, scale, standoff (pushed out from its middle), taper_start / taper_end (along its\n"
@@ -260,14 +259,15 @@ void armourdataParse(const char* text, za::Vector<Entry>& into)
         za::String name{com_token};
         if (!ZA_STRCHR(name.cStr(), '/'))
         {
-            bool known = false;
+            bool known = !ZA_STRCMP(name.cStr(), oldAdKnightName); // (migrateAdKnight)
             for (const char* k : kindNames)
             {
                 known = known || !ZA_STRCMP(k, name.cStr());
             }
             if (!known)
             {
-                Con_Printf("\x02%s: no kind \"%s\" (grunt, enforcer, knight, death_knight, player, ad_knight, or a model's path)\n",
+                Con_Printf("\x02%s: no kind \"%s\" (grunt, enforcer, knight, death_knight, player, ad_death_guard, "
+                           "ad_crossbow_knight, or a model's path)\n",
                            pathText,
                            name.cStr());
                 problems++;
@@ -387,9 +387,58 @@ void print_f()
     Con_Printf("armour: %s, %d part%s set, generation %d\n", pathText, countSet(), countSet() == 1 ? "" : "s", gen);
 }
 
-// AD's two knights (KindAdKnight).
+// AD's two knights (KindAdDeathGuard, KindAdCrossbow).
 constexpr const char* adModels[2] = {"progs/vrdguard.mdl", "progs/vrdcrossbow.mdl"};
-int adSharedKnown = -1; // (adShared: -1 not looked yet, read again with the file) // seat-shared: the armour data (one set for the game)
+
+// unsharead2 (2026-12-03): an old file's shared "ad_knight" entry read as both AD knights' (each field where that kind's
+// own entry sets none: a kind's own value wins), then dropped: the next save writes the two kinds, never ad_knight
+// again (one way). Whether there was one.
+bool migrateAdKnight(za::Vector<Entry>& into)
+{
+    int old = -1;
+    for (int i = 0; i < static_cast<int>(into.size()); i++)
+    {
+        old = !ZA_STRCMP(into[i].name.cStr(), oldAdKnightName) ? i : old;
+    }
+    if (old < 0)
+    {
+        return false;
+    }
+    const Entry shared = into[old];
+    into.erase(&into[old]);
+    for (const int kind : {KindAdDeathGuard, KindAdCrossbow})
+    {
+        Entry* e = nullptr;
+        for (Entry& x : into)
+        {
+            e = !ZA_STRCMP(x.name.cStr(), kindNames[kind]) ? &x : e;
+        }
+        if (!e)
+        {
+            into.pushBack(Entry{});
+            e       = &into.back();
+            e->name = kindNames[kind];
+        }
+        for (int part = 0; part < NumParts; part++)
+        {
+            for (int side = 0; side < NumSides; side++)
+            {
+                const Override& from = shared.parts[part][side];
+                Override&       to   = e->parts[part][side];
+                for (int f = 0; f < NumFields; f++)
+                {
+                    const za::U64 bit = fieldBit(f);
+                    if ((from.has & bit) && !(to.has & bit))
+                    {
+                        to.v[f] = from.v[f];
+                        to.has |= bit;
+                    }
+                }
+            }
+        }
+    }
+    return true;
+}
 
 // Part `part`, side `side` laid over `out` from `first`, then `second` (either may be null): the most specific wins
 // value by value (each entry's side, then its both-sides value, mirrored on the right). Whether anything is set.
@@ -456,25 +505,15 @@ int kindOf(const char* model)
     {
         return KindDeathKnight;
     }
-    if ((!ZA_STRCMP(model, adModels[0]) || !ZA_STRCMP(model, adModels[1])) && adShared())
+    if (!ZA_STRCMP(model, adModels[0]))
     {
-        return KindAdKnight;
+        return KindAdDeathGuard;
+    }
+    if (!ZA_STRCMP(model, adModels[1]))
+    {
+        return KindAdCrossbow;
     }
     return !ZA_STRNCMP(model, "progs/vrbody", 12) ? KindPlayer : -1;
-}
-
-bool adShared()
-{
-    // (peeked, not kept: reading them through rig2::rigFor would count them in its edits' generations; once a read of
-    // the file, the authored rigs being files)
-    if (adSharedKnown < 0)
-    {
-        rig2::Rig a, b;
-        adSharedKnown = rig2::peek(adModels[0], a) && rig2::peek(adModels[1], b) && a.numBones > 0 && rig2::sameBones(a, b)
-                            ? 1
-                            : 0;
-    }
-    return adSharedKnown == 1;
 }
 
 void beastPart(int slot, bool sleeve, int& part, int& side)
@@ -695,10 +734,15 @@ bool load()
     if (found)
     {
         armourdataParse(text.cStr(), fresh);
+        if (migrateAdKnight(fresh))
+        {
+            Con_Printf("%s: the shared ad_knight tweaks read as the death guard's and the crossbow knight's (each its own "
+                       "from now on; the next Save writes them so)\n",
+                       path);
+        }
     }
-    table         = fresh;
-    adSharedKnown = -1;
-    fileTime      = files::lastWriteTime(path);
+    table    = fresh;
+    fileTime = files::lastWriteTime(path);
     bump();
     return found;
 }

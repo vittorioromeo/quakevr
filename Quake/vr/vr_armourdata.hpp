@@ -203,11 +203,15 @@ enum Kind : int
     KindKnight,
     KindDeathKnight,
     KindPlayer,
-    KindAdKnight, // AD's death guard and crossbow knight (progs/vrdguard.mdl, vrdcrossbow.mdl): one set of tweaks for both while
-                  // their authored rigs have the same bones (adShared); else each its model's own (by its path)
+    KindAdDeathGuard, // AD's death guard (progs/vrdguard.mdl) and crossbow knight (vrdcrossbow.mdl): each its own set of
+    KindAdCrossbow,   // tweaks (unsharead2, 2026-12-03; one shared "ad_knight" set before: read as both, migrateAdKnight)
     NumKinds
 };
-inline constexpr const char* kindNames[NumKinds] = {"grunt", "enforcer", "knight", "death_knight", "player", "ad_knight"};
+inline constexpr const char* kindNames[NumKinds] = {
+    "grunt", "enforcer", "knight", "death_knight", "player", "ad_death_guard", "ad_crossbow_knight"};
+// The one set AD's two knights shared until unsharead2: a file's entry of this name is read as both kinds' (each field
+// where that kind sets none) and written back as theirs (one way: the name is never written again).
+inline constexpr const char* oldAdKnightName = "ad_knight";
 
 struct Override
 {
@@ -236,9 +240,6 @@ inline bool scaleAxes(const Override& o, float out[3])
 
 // The kind a wearer's model is (-1 none).
 [[nodiscard]] int kindOf(const char* model);
-// Whether AD's two knights share their tweaks (KindAdKnight): both authored rigs read and their bones the same (names,
-// parents, joints; pivots and limits may differ, the tweaks being relative to each body's pieces).
-[[nodiscard]] bool adShared();
 
 // A beast's piece (vr_beastarmour.hpp: slot 0-9) as a part and side: slot 0 the cuirass, 1 the helmet, 2-7 the limb
 // parts (left, right), 8 and 9 plate8 and plate9; `sleeve` its leather junction.

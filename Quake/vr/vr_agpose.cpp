@@ -1981,8 +1981,51 @@ void dumpPickup()
     }
 }
 
+// vr_agrunt_pose_dump shipped <kind>: every code of kind `kind` that ships a key (shippedOf: its row, else what it
+// falls back to), exact (%.9g: the floats as they are), with whether the row is its own, and the kind's shipped IK
+// stretch per class; the archived keys left out (unsharead2: the proof that AD's knights' explicit rows changed none of
+// their values in effect). A key's parts one line each (`shippedkey <code> <own> <part> x y z`: the console wraps long
+// lines).
+void dumpShipped(int kind)
+{
+    int n = 0, own = 0;
+    for (int w = 0; w < agpose::kindStride && kind >= 0 && kind < agpose::numKinds; w++)
+    {
+        const int   c = kind * agpose::kindStride + w;
+        agpose::Key key;
+        if (!validCode(c) || !shippedOf(c, key))
+        {
+            continue;
+        }
+        agpose::Key mine;
+        const bool  isOwn = shippedRow(c, mine);
+        for (int p = 0; p < agpose::NumParts; p++)
+        {
+            Con_Printf("shippedkey %d %d %d %.9g %.9g %.9g\n",
+                       c,
+                       isOwn ? 1 : 0,
+                       p,
+                       static_cast<double>(key.v[p][0]),
+                       static_cast<double>(key.v[p][1]),
+                       static_cast<double>(key.v[p][2]));
+        }
+        n++;
+        own += isOwn ? 1 : 0;
+    }
+    for (const int klass : agpose::classOrder)
+    {
+        Con_Printf("shippedstretch %d %d %.9g\n", kind, klass, static_cast<double>(shippedStretchOf(kind, klass)));
+    }
+    Con_Printf("vr_agrunt_pose_dump shipped %d: %d keys, %d own rows\n", kind, n, own);
+}
+
 void dump_f()
 {
+    if (Cmd_Argc() == 3 && !ZA_STRCMP(Cmd_Argv(1), "shipped"))
+    {
+        dumpShipped(Q_atoi(Cmd_Argv(2)));
+        return;
+    }
     if (Cmd_Argc() == 2 && !ZA_STRCMP(Cmd_Argv(1), "all"))
     {
         dumpAll();
