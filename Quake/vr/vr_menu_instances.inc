@@ -859,7 +859,7 @@ void qvr::menu::runSetup_f()
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if (!q_strcasecmp(what, "hub"))
     {
-        if (!runSetupHubStart()) // (a headset in vrstart: its Next Run panel's choices, the run started at once)
+        if (!runSetupHubStart()) // (vrstart: its Next Run panel's choices, the run started at once)
         {
             openRunSetup(runsetup::Launch::Hub, za::String{}, nullptr, -1, true);
         }

@@ -7,8 +7,9 @@
 // pack's hall: the campaigns, New Game, the hub, such a package): its halls choose the difficulty, so the page has no
 // Difficulty at all (Start, then the presets and mutators); elsewhere the Difficulty picker comes right after Start.
 // Difficulty, the Starting gun and melee weapon and Enemy Count are icon pickers (vr_menu_icons.inc).
-// In a headset, vrstart's Next Run panel (a world panel left of the hub's teleporter: pageRunSetupHub) shows the same
-// rows, and the teleporter then starts the run as it says instead of opening this screen (runSetupHubStart).
+// vrstart's Next Run panel (a world panel on the dais left of the hub's teleporter: pageRunSetupHub; a headset's and a
+// flat screen's, runpanel2) shows the same rows, and the teleporter then starts the run as it says instead of opening
+// this screen (runSetupHubStart; vr_worldui 0: this screen as before).
 
 // What opened it, and what the page was built for (rebuilt when that or a held row changes: runSetupStale).
 struct RunSetupState
@@ -311,8 +312,9 @@ const char* runSetupHubLine(int line)
 // The page vrstart's Next Run panel shows (func_vr_worldui "Next Run" left of the hub's teleporter; his words
 // 2026-12-03: the run setup immersive in VR): the Run Setup screen's own rows (runSetupRegistryRows: a choice added to
 // the registry is on both) as the hub's teleporter's screen has them (no Difficulty: the start map's halls), its lines
-// (runSetupHubLine) in place of Start: walking into the portal starts the run (runSetupHubStart). The headset's only
-// (every row vrOnly): on a flat screen no panel, and the portal opens the flat screen as before.
+// (runSetupHubLine) in place of Start: walking into the portal starts the run (runSetupHubStart). A headset's and a
+// flat screen's alike (his words 2026-12-03, runpanel2: "enable the new panel in flatscreen mode (not just VR)"): flat
+// play points at it with the view's middle and clicks with attack, as on every world panel.
 za::Vector<Item> pageRunSetupHub()
 {
     runSetup.hubBuiltKey = runsetup::pageKey();
@@ -322,10 +324,6 @@ za::Vector<Item> pageRunSetupHub()
         items.pushBack(infoLine(runSetupHubLine, l));
     }
     runSetupRegistryRows(items, true, true); // (a held row as high as its own: the size kept)
-    for (Item& it : items)
-    {
-        it.mode = Item::VrOnly;
-    }
     return items;
 }
 
@@ -334,12 +332,12 @@ bool runSetupHubStale()
     return runSetup.hubBuiltKey != runsetup::pageKey();
 }
 
-// The hub's teleporter (`vr_runsetup hub`) in a headset with the Next Run panel in the map: the run starts at once as
-// the panel says (the screen's Start for the hub: the picks made the run's, vr_run_hubgo set, the teleporter letting
-// the player through). False: no panel here (a flat screen, vr_worldui 0, another map): the screen opens as before.
+// The hub's teleporter (`vr_runsetup hub`) with the Next Run panel in the map (a headset or a flat screen): the run
+// starts at once as the panel says (the screen's Start for the hub: the picks made the run's, vr_run_hubgo set, the
+// teleporter letting the player through). False: no panel here (vr_worldui 0, another map): the screen opens as before.
 bool runSetupHubStart()
 {
-    if (!vrActive() || !worldui::showsPage(pageIndex(pageRunSetupHub)))
+    if (!worldui::showsPage(pageIndex(pageRunSetupHub)))
     {
         return false;
     }
