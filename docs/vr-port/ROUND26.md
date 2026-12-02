@@ -16741,6 +16741,11 @@ hands grab ledges as before (no wall-jump gate there).
   case leaves is over.
 ## crouchgun (flat7)
 vr_flat_crouch_gun_fwd / vr_flat_crouch_gun_up (default 0, -10..10, rows "Crouch: Gun Forward/Up" in Debug > Tunables): the held weapon crouched moves that far forward/up, scaled by the crouch ratio (flatplay targetOffset, beside vr_flat_crouch_gun_out). Test: vr_flat_crouchgun_test (5 checks, in flatslide_test.sh), scenario flat_crouch_gun.
+
+## The shipped pose table stays one row per key (branch agent/posefix, 2026-12-02)
+Since clang-format wrapped Quake/vr/vr_agpose.cpp's shipped[] rows over two lines, pose_defaults.py's line parser missed them and the ship's pose promotion appended his ~139 Rig Studio keys again on every ship (671 dead duplicate rows; agpose's lookup takes a code's first row, the newest, so the game already used his values). Fixed: the table is deduplicated (each code once, the first row's numbers in the code's original place: every key in effect unchanged, all 139 of his cfg keys equal), one row per line, and shipped[] and shippedStretch[] sit between clang-format off/on.
+pose_defaults.py reads rows however they wrap (table_rows: the initializer's rows, comments cut), updates them in place, never adds a code that exists; a promotion on a broken table fixes it first (fix_table). New modes: --check (one row per code, one line per row, the clang-format gate; qvr_checks pose_table runs it, fatal in all) and --fix-table.
+Tests: the kit's pose_promote.py run twice on his ironwail.cfg: 0 promoted, the second run changes nothing; on copies a cfg with a key changed and one new: 2 then 0, file unchanged; the old duplicate-laden table: cleaned, then unchanged. posepromote_test.sh 143/0; agrunt_1/40/83/100/230 pass.
 ## flipgrip3 (N while dual wielding)
 Flat-screen N (vr_flat_key_ammo) with a weapon in each hand now always goes to the right (main) hand, whichever hand attacked
 last (the "last attacked" rule is gone, `ReloadState::lastHand` with it); the left hand only when it alone holds a weapon.
@@ -16777,3 +16782,18 @@ His ask (flat8 item 3): "add support for the new AD armed humanoids to the textu
   (`vr_humlook_reload`) and saved back by `vr_humstudio_save` with every shipped row kept: PASS.
 - **Open:** the picktest's neighbour cases (all kinds) want a wider lineup on a bigger map or a ray filtered to the
   entity under test; BACKLOG material, not done here.
+## A hit flinches the hit player's hands alone (branch agent/hitflinch, 2026-12-03)
+
+His item 5 (flat8): in splitscreen a hit on one player flinched every player's hands. The pain knock (Quake/vr/vr_painknock.cpp,
+vr_pain_knock*) kept its knocks in one file-scope array that every seat's hands read; they are now the seat's own
+(`seat::Part::PainKnock`; V_ParseDamage runs with the hit player's seat current). Its controller buzz moved from a direct
+`be->haptic` to `haptics::pulse` gated on `vrActive()`, so a desk seat's hit (vr_coop_flatseat) never buzzes the headset
+player's controllers, and flat play gets no new pad rumble. `painknock::knocked()` (the current seat's hands being knocked
+now, from the hit's own frame) is for the tests. Remote multiplayer was already right (one process a player); mp_hitflinch
+now checks it.
+
+Tests: vr_seat_local_test's "hit" case also requires the actor's flinch and no other seat's (seat_local_test.sh, 2/3/4
+seats); vr_seat_mixed_test checks both ways (the desk seat hurt, then the headset player): 108/0; `mp_test.py hitflinch` (A a
+VR host, B flat and remote; vr_debug_pain's painhit lines at each client): 9/0. The seat-local "hit" case's rumble check
+(sound, not haptics) failed now and then for a seat that was not hit (2 and 4 seats: it heard the hit's pain over a quarter
+of the actor's rise); its flinch, flash and kick were 0 there, so the failure is not from this change.

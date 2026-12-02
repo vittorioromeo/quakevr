@@ -4,6 +4,7 @@
 #include "vr_hand.hpp"
 #include "vr_flathit.hpp"
 #include "vr_mem.hpp"
+#include "vr_seat.hpp"
 #include "vr_visor.hpp"
 #include "vr_geom.hpp"
 #include "vr_blood.hpp"
@@ -57,9 +58,19 @@ struct Knock
     float     size[2]{0.f, 0.f}; // units at the peak, per hand
     float     duration = 0.f;    // s
 };
-Knock  knocks[maxKnocks];
-int    nextKnock = 0;
-double printedAt = -1.0;
+// hitflinch: the knocks of the hits on the current seat's own player (seat::Part::PainKnock; V_ParseDamage runs with
+// the seat whose player the server's svc_damage is for current). One array for all seats flinched every seat's hands at
+// one player's hit.
+struct PainKnockState
+{
+    Knock  knocks[maxKnocks];
+    int    nextKnock = 0;
+    double printedAt = -1.0;
+};
+[[nodiscard]] PainKnockState& st()
+{
+    return seat::part<PainKnockState>(seat::current(), seat::Part::PainKnock);
+}
 
 // 0..1..0 over the knock: a quick push out, held a moment, then an ease back ending at `duration` (smooth both ends:
 // half of it still there halfway back; the old quadratic ease lost half in the return's first 30%, the knock barely
@@ -152,12 +163,13 @@ void hit(float damage, const glm::vec3& from, bool directed, const char* what)
     const bool  knocked  = vr_pain_knock.value != 0.f && cm > 0.f && duration > 0.f;
     if (knocked)
     {
-        Knock& k   = knocks[nextKnock];
-        nextKnock  = (nextKnock + 1) % maxKnocks;
-        k.time     = cl.time;
-        k.dir      = dir;
-        k.away     = away;
-        k.duration = duration;
+        PainKnockState& ps = st();
+        Knock&          k  = ps.knocks[ps.nextKnock];
+        ps.nextKnock       = (ps.nextKnock + 1) % maxKnocks;
+        k.time             = cl.time;
+        k.dir              = dir;
+        k.away             = away;
+        k.duration         = duration;
         for (int hand = 0; hand < 2; hand++)
         {
             k.size[hand] = cm * 0.01f * units::metresToUnits() * weight[hand];
@@ -167,14 +179,12 @@ void hit(float damage, const glm::vec3& from, bool directed, const char* what)
     // The buzz: harder and longer the harder the hit, more in the hand on its side.
     const float amp     = za::min(1.f, 0.35f + damage / 40.f) * za::max(vr_pain_haptics.value, 0.f);
     const float seconds = za::min(0.5f, 0.12f + damage / 60.f);
-    if (amp > 0.f && !vr_disablehaptics.value)
+    // (the headset's controllers only, never a desk seat's hit on the headset player's: haptics::pulse's mixed-seat gate)
+    if (amp > 0.f && vrActive())
     {
-        if (Backend* be = backend())
+        for (int hand = 0; hand < 2; hand++)
         {
-            for (int hand = 0; hand < 2; hand++)
-            {
-                be->haptic(hand, seconds, 30.f, za::min(1.f, amp * weight[hand]));
-            }
+            haptics::pulse(hand, seconds, za::min(1.f, amp * weight[hand]), 30.f);
         }
     }
 
@@ -297,7 +307,7 @@ struct Sight
     const hands::State& s = hands::current();
     const Sight         v = sightOf(s, hand);
     glm::vec3           pos{0.f};
-    for (const Knock& k : knocks)
+    for (const Knock& k : st().knocks)
     {
         if (k.time < 0.0)
         {
@@ -339,9 +349,9 @@ void offset(int hand, glm::vec3& pos, glm::vec3& angles)
         pos += (wristBack * 0.01f * units::metresToUnits()) * ((za::cos(a) - 1.f) * f + za::sin(a) * u);
     }
 
-    if (vr_debug_pain.value && hand == HAND_MAIN && cmNow > 0.f && vr_gametime != printedAt)
+    if (vr_debug_pain.value && hand == HAND_MAIN && cmNow > 0.f && vr_gametime != st().printedAt)
     {
-        printedAt             = vr_gametime;
+        st().printedAt        = vr_gametime;
         const hands::State& s = hands::current();
         glm::vec3           fwd, right, up;
         hands::angleVectors({0.f, s.bodyYaw, 0.f}, fwd, right, up);
@@ -367,11 +377,21 @@ void offset(int hand, glm::vec3& pos, glm::vec3& angles)
 
 void reset()
 {
-    for (Knock& k : knocks)
+    st() = PainKnockState{};
+}
+
+bool knocked()
+{
+    for (const Knock& k : st().knocks)
     {
-        k = Knock{};
+        // (from its start: the frame it came in, its envelope still 0)
+        const double t = cl.time - k.time;
+        if (k.time >= 0.0 && t >= 0.0 && t < static_cast<double>(k.duration))
+        {
+            return true;
+        }
     }
-    nextKnock = 0;
+    return false;
 }
 
 namespace

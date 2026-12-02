@@ -3,7 +3,8 @@
 // happens to, and only that seat's own effects may change; every other seat's stay as they were:
 //   knock    the server's knock on his hand (QVR_SVC_HANDIMPACT, a parried blow): his hand wobbles (his item 1)
 //   haptic   the server's buzz for his controller (QVR_SVC_HAPTIC): due on his seat's controllers
-//   hit      T_Damage on him: his damage flash and view kick, his own body and hands drawn wounded (his item 3), his
+//   hit      T_Damage on him: his damage flash and view kick, his hands' flinch (painknock: hitflinch), his own body
+//            and hands drawn wounded (his item 3), his
 //            pad's rumble (the sounds his seat hears best: his own pain; his item 4; needs the mix: -Sound)
 //   speed    his player running fast (his velocity held at a sprint's): his view's field of view widens (his item 6)
 //   torch    his flashlight key (seat N vr_flashlight_toggle): his torch's beam
@@ -28,6 +29,7 @@
 #include "vr_flashlight.hpp"
 #include "vr_flatspeedfov.hpp"
 #include "vr_input.hpp"
+#include "vr_painknock.hpp"
 #include "vr_progs.hpp"
 #include "vr_server.hpp"
 #include "vr_testkit.hpp"
@@ -79,6 +81,7 @@ struct Seen
     bool  knocked       = false;
     int   hapticsBefore = 0, hapticsAfter = 0;
     float damageFlash = 0.f, kick = 0.f;
+    bool  flinched  = false;             // hitflinch: his drawn hands knocked by a hit (painknock::knocked)
     int   ownBefore = -2, ownAfter = -2; // the most of his own body's and hands' drawn masks (wounds::ownDrawn)
     float rumbleBefore = 0.f, rumble = 0.f;
     float fov = 0.f, fovMax = 0.f, speedMax = 0.f, multMax = 0.f;
@@ -233,6 +236,7 @@ void watch(const bool first)
         w.hapticsAfter = input::hapticsPending();
         w.damageFlash  = za::max(w.damageFlash, static_cast<float>(cl.cshifts[CSHIFT_DAMAGE].percent));
         w.kick         = za::max(w.kick, V_SeatViewOf(s)->dmg_time);
+        w.flinched     = w.flinched || painknock::knocked();
         w.ownAfter     = za::max(w.ownAfter, ownDrawnMost(s));
         w.rumble       = za::max(w.rumble, rumbleOf(s));
         w.fov          = drawnFov(s);
@@ -311,19 +315,20 @@ void judge()
                                               : w.rumble - w.rumbleBefore > za::max(0.01f, 0.25f * actorRise);
                 if (actor)
                 {
-                    changed = w.damageFlash > 0.f && w.kick > 0.f && wounded && (!t.sound || rumbled);
+                    changed = w.damageFlash > 0.f && w.kick > 0.f && w.flinched && wounded && (!t.sound || rumbled);
                 }
                 else
                 {
-                    changed = w.damageFlash > 0.f || w.kick > 0.f || newlyWounded || (t.sound && rumbled);
+                    changed = w.damageFlash > 0.f || w.kick > 0.f || w.flinched || newlyWounded || (t.sound && rumbled);
                 }
                 q_snprintf(what,
                            sizeof(what),
-                           "rumble %.3f>%.3f flash %.0f kick %.2f mask %d>%d (%d %d %d)%s",
+                           "rumble %.3f>%.3f flash %.0f kick %.2f flinch %d mask %d>%d (%d %d %d)%s",
                            static_cast<double>(w.rumbleBefore),
                            static_cast<double>(w.rumble),
                            static_cast<double>(w.damageFlash),
                            static_cast<double>(w.kick),
+                           w.flinched ? 1 : 0,
                            w.ownBefore,
                            w.ownAfter,
                            wounds::ownDrawn(s, 0),

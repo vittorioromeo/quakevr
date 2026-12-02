@@ -89,6 +89,10 @@ HAND_NAMES = {v: k for k, v in HANDS.items()}
 
 CVAR = re.compile(r'^(vr_agrunt_poses|vr_agrunt_grips|vr_agrunt_ik_stretch)\s+"([^"]*)"')
 POSE_ROW = re.compile(r'^\s*\{(\d+),\s*\{([^}]*)\}\}')
+# A shipped[] row's text, its lines joined (comments cut): clang-format wrapped rows over two lines once (posefix,
+# 2026-12-02: the line parser then missed every wrapped row and the ship appended his ~139 keys again each time), so the
+# table is read row by row, however a row is laid out (table_rows), and kept one row per line (clang-format off).
+ROW_TEXT = re.compile(r'^\s*\{\s*(-?\d+)\s*,\s*\{([^{}]*)\}\s*\}\s*,?\s*$')
 # The IK stretch per kind and class (vr_agpose.cpp shippedStretch[]: {kind, class, factor}; vr_agrunt_ik_stretch
 # "kind class factor;" each; a kind and class with no row: 1)
 STRETCH_ROW = re.compile(r'^\s*\{(\d+),\s*(\d+),\s*([0-9.]+)f?\},')
@@ -212,12 +216,83 @@ def block(text, start_pat):
     sys.exit("pose_defaults.py: no block %r" % start_pat)
 
 
+def table_rows(lines):
+    """shipped[]'s rows in `lines` (the block's lines), however they wrap: (code, numbers' texts, first line, last line)
+    each, in order; a line that is a comment only is no row."""
+    rows, i = [], 0
+    while i < len(lines):
+        part = lines[i].split("//", 1)[0]
+        if not part.strip().startswith("{"):
+            i += 1
+            continue
+        j, text, depth = i, part, part.count("{") - part.count("}")
+        while depth > 0 and j + 1 < len(lines):
+            j += 1
+            more = lines[j].split("//", 1)[0]
+            text += " " + more
+            depth += more.count("{") - more.count("}")
+        m = ROW_TEXT.match(text)
+        if not m:
+            sys.exit("pose_defaults.py: shipped[] line %d: not a row: %r" % (i + 1, text.strip()[:80]))
+        rows.append((int(m.group(1)), [t.strip() for t in m.group(2).split(",") if t.strip()], i, j))
+        i = j + 1
+    return rows
+
+
+def row_line(code, tokens, lines, last):
+    """A row as one line, its numbers as written (`tokens`), the comment after its last line kept."""
+    tail = lines[last].split("//", 1)
+    return "    {%d, {%s}}," % (code, ", ".join(tokens)) + (" //" + tail[1] if len(tail) > 1 else "")
+
+
+def drop_row(lines, rows, r):
+    """Takes row `r` (of table_rows(lines)) out of `lines`, with its own one-line name above it (a comment line right
+    after the block's start or another row's last line)."""
+    _, _, i, j = r
+    ends = {e for _, _, _, e in rows}
+    single = i > 0 and lines[i - 1].lstrip().startswith("//") and (i == 1 or (i - 2) in ends)
+    del lines[i - 1 if single else i:j + 1]
+
+
+def table_problems(lines):
+    """What is wrong with shipped[]'s rows: a code with more than one row (agpose's lookup takes the first: the others
+    are dead, and a promotion that missed the first wrote one of them), a row over more than one line."""
+    rows, seen, out = table_rows(lines), {}, []
+    for code, _, i, j in rows:
+        if code >= 0 and code in seen:
+            out.append("code %d (%s): a second row (lines %d and %d of the block)" % (code, pose_name(code), seen[code] + 1, i + 1))
+        seen.setdefault(code, i)
+        if j > i:
+            out.append("code %d: its row wraps over %d lines (keep one row per line: the table is clang-format off)" % (code, j - i + 1))
+    return out
+
+
+def fix_table(lines):
+    """shipped[]'s lines with each code's rows made one: the first row's numbers (the one agpose's lookup takes, his
+    latest promotion's) in the last row's place (the code's place before the duplicates, its name comment above it),
+    the others dropped; every row on one line. Returns (lines, codes deduplicated)."""
+    lines = list(lines)
+    rows = table_rows(lines)
+    first, last = {}, {}
+    for r in rows:
+        if r[0] >= 0:
+            first.setdefault(r[0], r)
+            last[r[0]] = r
+    dups = sorted(c for c in first if first[c] is not last[c])
+    for r in reversed(rows):
+        code, tokens, i, j = r
+        if code >= 0 and r is not last[code]:
+            drop_row(lines, rows, r)  # (only the lines below changed so far: the rows above stand where they were)
+        else:
+            lines[i:j + 1] = [row_line(code, first[code][1] if code >= 0 else tokens, lines, j)]
+    return lines, dups
+
+
 def pose_block(src_lines, a, b, new, keep_pickup_overrides=False):
     shipped = {}
-    for line in src_lines[a:b]:
-        m = POSE_ROW.match(line)
-        if m and int(m.group(1)) >= 0:
-            shipped[int(m.group(1))] = padded(floats(m.group(2)))
+    for code, tokens, _, _ in table_rows(src_lines[a:b]):
+        if code >= 0 and code not in shipped:  # (the first row of a code: the one agpose's lookup takes)
+            shipped[code] = padded(floats(", ".join(tokens)))
     before = dict(shipped)
     for c, v in new.items():
         shipped[c] = v
@@ -260,29 +335,23 @@ def pose_in_place(src_lines, a, b, shipped, changed):
     comments and the block's layout kept): a changed row's numbers replaced; a new code's row (with its name) put after
     the row of the nearest smaller code; a dropped code's row taken out (with its own one-line name above it)."""
     lines = src_lines[a:b]
-
-    def row_at(code):
-        for i, line in enumerate(lines):
-            m = POSE_ROW.match(line)
-            if m and int(m.group(1)) == code:
-                return i
-        return -1
+    if table_problems(lines):
+        # (a code's second row or a wrapped row: fix_table first, so a code is never written twice: posefix)
+        lines, _ = fix_table(lines)
 
     for c in sorted(changed):
-        i = row_at(c)
-        if c in shipped and i >= 0:
-            lines[i] = row_text(c, shipped[c])
+        rows = table_rows(lines)
+        at = [r for r in rows if r[0] == c]
+        if c in shipped and at:
+            lines[at[0][2]:at[0][3] + 1] = [row_text(c, shipped[c])]
         elif c in shipped:
-            after = -1
-            best = -1
-            for j, line in enumerate(lines):
-                m = POSE_ROW.match(line)
-                if m and best < int(m.group(1)) < c:
-                    best, after = int(m.group(1)), j
+            after, best = -1, -1
+            for code, _, _, j in rows:
+                if best < code < c:
+                    best, after = code, j
             lines[after + 1:after + 1] = ["    // %s" % pose_name(c), row_text(c, shipped[c])]
-        elif i >= 0:
-            single = i > 0 and lines[i - 1].startswith("    // ") and (i == 1 or POSE_ROW.match(lines[i - 2]))
-            del lines[i - 1 if single else i:i + 1]
+        elif at:
+            drop_row(lines, rows, at[0])
     return lines
 
 
@@ -340,8 +409,34 @@ def row(key, v, weapon):
     return "{%d, aggrip::%s, %s}," % (kind, HAND_NAMES[hand], nums)
 
 
+SHIPPED_START = r"^constexpr ShippedRow shipped\[\] = \{"
+
+
+def check_table(pose_path, fix):
+    """--check / --fix-table: shipped[]'s problems (table_problems), and its clang-format off / on round it."""
+    with open(pose_path, encoding="utf-8", newline="") as f:
+        text = f.read()
+    lines, a, b = block(text, SHIPPED_START)
+    if fix:
+        rows, dups = fix_table(lines[a:b])
+        with open(pose_path, "w", encoding="utf-8", newline="") as f:
+            f.write("\n".join(lines[:a] + rows + lines[b:]))
+        print("pose_table: %d codes deduplicated, %d lines -> %d" % (len(dups), b - a, len(rows)))
+        return 0
+    problems = table_problems(lines[a:b])
+    if lines[a - 2].strip() != "// clang-format off" or lines[b + 1].strip() != "// clang-format on":
+        problems.append("shipped[] is not between `// clang-format off` and `// clang-format on` lines (keeps one row per line)")
+    for p in problems[:20]:
+        print("pose_table: " + p)
+    if len(problems) > 20:
+        print("pose_table: ... %d more" % (len(problems) - 20))
+    print("pose_table: %d rows, %d problems%s" % (len(table_rows(lines[a:b])), len(problems),
+                                                   " (fix: python Misc/quakevr/pose_defaults.py --fix-table)" if problems else ""))
+    return 1 if problems else 0
+
+
 def main():
-    here = os.path.dirname(os.path.abspath(__file__))
+    here =os.path.dirname(os.path.abspath(__file__))
     src = os.path.join(here, "..", "..", "Quake", "vr")
     ap = argparse.ArgumentParser()
     ap.add_argument("--cfg", help="his config (vr_agrunt_poses, vr_agrunt_grips)")
@@ -357,7 +452,15 @@ def main():
                     help="his pose keys, grips (vr_agrunt_grips) and IK stretch (vr_agrunt_ik_stretch), the pose keys'"
                          " changed rows only touched in place as --poses-only does (the ship's auto-promote since"
                          " retarget2, 2026-11-29: the kit's pose_promote.py)")
+    ap.add_argument("--check", action="store_true",
+                    help="only check shipped[] (qvr_checks pose_table): one row per code, one line per row, the table"
+                         " clang-format off; exit 1 on a problem")
+    ap.add_argument("--fix-table", action="store_true",
+                    help="make shipped[] one row per code (the first row's numbers, agpose's lookup's, in the last"
+                         " row's place) and one line per row, and write it")
     args = ap.parse_args()
+    if args.check or args.fix_table:
+        return check_table(os.path.join(args.src, "vr_agpose.cpp"), args.fix_table)
     if not args.cfg and not args.done:
         ap.error("give --cfg and/or --done")
 
@@ -383,7 +486,7 @@ def main():
     with open(grip_path, encoding="utf-8", newline="") as f:
         grip_text = f.read()
 
-    lines, a, b = block(pose_text, r"^constexpr ShippedRow shipped\[\] = \{")
+    lines, a, b = block(pose_text, SHIPPED_START)
     rows, shipped, changed = pose_block(lines, a, b, poses, args.keep_pickup_overrides)
     if args.poses_only or args.in_place:
         rows = pose_in_place(lines, a, b, shipped, changed)  # (only the changed rows touched: a small diff)
@@ -436,4 +539,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
