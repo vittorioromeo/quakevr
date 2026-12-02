@@ -180,6 +180,7 @@
 #include "vr_barrelmask.hpp"
 #include "vr_bladeedit.hpp"
 #include "vr_posestudio.hpp"
+#include "vr_poselineup.hpp"
 #include "vr_posing.hpp"
 #include "vr_prepare.hpp"
 #include "vr_sightalign.hpp"
@@ -2681,6 +2682,7 @@ extern "C" void VR_Init()
     bladeedit::init();
     barrelmask::init();
     posestudio::init();
+    poselineup::init();
     sightalign::init();
     bodycal::init();
     setup::init();

@@ -2397,6 +2397,7 @@ void VR_FuelTank_WornAlert (game::Ent, game::Ent);
 void VR_FuelTank_WornPain (game::Ent, float);
 void VR_FuelTank_WornThink ();
 void VR_FuelTank_WornPlace (game::Ent, game::Ent);
+void VR_FuelTank_EnforcerPlace (game::Ent, game::Ent, glm::vec3, glm::vec3, glm::vec3, glm::vec3, glm::vec3, float);
 game::Ent VR_FuelTank_WornMake (game::Ent, game::Ent);
 void VR_FuelTank_Wear (game::Ent);
 game::Ent VR_FuelTank_TestWearer (game::Ent, float, float);

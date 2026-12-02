@@ -110,12 +110,12 @@ def read_skins(data, off, num_skins, w, h):
     return skins, off
 
 
-def write_mdl(path, mesh, skins, name, frames=None, names=None, origin=None, clean=False):
+def write_mdl(path, mesh, skins, name, frames=None, names=None, origin=None, clean=False, flags=0):
     """`mesh` as an MDL with `skins` (palette indices, skin_w x skin_h each): one frame, or `mesh` then each of
     `frames` (meshes of the same vertices and triangles, moved). `names`: each frame's name (else `name`, name1, ...);
     `origin`: the scale_origin to pack from (a corner the settings scale about; every vertex at or past it), else the
     vertices' least. `clean`: the file then cleaned by mdltopo/clean.py (returns its (triangles dropped, vertices
-    welded))."""
+    welded)). `flags`: the model's flags (MF_HOLEY 0x4000: its skin's index 255 see-through)."""
     assert mesh.check_winding() == 0, "counter-clockwise triangles"
     table = anorms()
     all_frames = [mesh] + list(frames or [])
@@ -132,7 +132,7 @@ def write_mdl(path, mesh, skins, name, frames=None, names=None, origin=None, cle
 
     data = bytearray(HEADER.pack(b"IDPO", 6, *scale, *lo, radius, 0.0, 0.0, 0.0,
                                  len(skins), mesh.skin_w, mesh.skin_h, len(mesh.verts), len(mesh.tris),
-                                 len(all_frames), 0, 0, 1.0))
+                                 len(all_frames), 0, flags, 1.0))
     for skin in skins:
         data += struct.pack("<i", 0) + skin
     for _, _, (s, t) in mesh.verts:

@@ -887,6 +887,10 @@
   "by": "vr_rock1.blend",
   "source": "Misc/quakevr/src_models/blend/vr_rock1/vr_rock1.blend"
  },
+ "quakevr/progs/vr_flamethrower.mdl": {
+  "sha256": "4bb780c43f99b90d633d482012ca066ce8f4f9b12daf59308dd1d1b8d8e7a401",
+  "by": "make_fuelguns.py"
+ },
  "quakevr/progs/vr_flare.mdl": {
   "by": "flaregun.blend",
   "source": "Misc/quakevr/models_src/flaregun/flaregun.blend"
@@ -1128,7 +1132,7 @@
   "source": "Misc/quakevr/src_models/blend/vr_plank4/vr_plank4.blend"
  },
  "quakevr/progs/vr_poisonsprayer.mdl": {
-  "sha256": "8593beada2b8909563951f07cb5b49dddb332caa9b9458c4d6bfde659a7b228d",
+  "sha256": "dbafe8a50e230f5763b1087973eeb4ecc6cb075d6864d9517658ccc78cdb866c",
   "by": "make_fuelguns.py"
  },
  "quakevr/progs/vr_pump_on_v_shot.mdl": {

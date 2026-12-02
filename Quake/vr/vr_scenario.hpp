@@ -34,6 +34,8 @@ namespace qvr::scenario
 // Runs scenario `id`: its settings set, the map loaded, the rest placed once it has spawned. `hint`: the hint when the
 // file has none (the checklist line's text). False (printed, and lastError()): no such file, or errors in it.
 bool start(const char* id, const char* hint = "");
+// Runs a scene given as text (the file's format) under `id`, which names no file: the pose line-up's (vr_poselineup.cpp).
+bool startText(const char* id, const char* text, const char* hint = "");
 // The last one started, again from the start (Reset Test). False: none yet.
 bool reset();
 // The test ended: its settings put back, its hint hidden (you stay where you are).

@@ -65,8 +65,9 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageStealth();
 [[nodiscard]] za::Vector<Item> pageStealthTests();
 [[nodiscard]] za::Vector<Item> pageRagdollTests();
-[[nodiscard]] za::Vector<Item> pageRagtool();      // (vr_menu_ragtool.inc)
-[[nodiscard]] za::Vector<Item> pageAnimRecorder(); // (vr_menu_debug.inc; vr_animrec.cpp)
+[[nodiscard]] za::Vector<Item> pageRagtool();         // (vr_menu_ragtool.inc)
+[[nodiscard]] za::Vector<Item> pageDebugPoseLineup(); // (vr_menu_debug.inc; vr_poselineup.cpp)
+[[nodiscard]] za::Vector<Item> pageAnimRecorder();    // (vr_menu_debug.inc; vr_animrec.cpp)
 [[nodiscard]] za::Vector<Item> pageRagdolls();
 [[nodiscard]] za::Vector<Item> pageSpawnWeapons();
 [[nodiscard]] za::Vector<Item> pageHitbox();
@@ -487,6 +488,7 @@ inline constexpr Page pages[] = {
     {"World Text Font", pageFontSurface<3>, pageScreens}, // (Surface::World)
     {"Armour Studio", pageArmourStudio, pageDebugTools, LevelDeveloper}, // (vr_menu_debug.inc; vr_armourstudio.cpp)
     {"Texture Studio", pageTextureStudio, pageDebugTools, LevelDeveloper}, // (vr_menu_debug.inc; vr_humstudio.cpp)
+    {"Pose Line-up", pageDebugPoseLineup, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc; vr_poselineup.cpp)
     {"Animation Recorder", pageAnimRecorder, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc; vr_animrec.cpp, ANIMATIONS.md)
     {"Visor HUD Look", pageVisorSettings, pageLocomotionSettings}, // (vr_menu_pages.inc; vr_visor.cpp)
     {"Third-Person Camera", pageFlatThirdPerson, pageLocomotionSettings}, // (vr_menu_pages.inc; vr_flattp.cpp)

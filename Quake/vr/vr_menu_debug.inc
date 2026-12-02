@@ -49,6 +49,10 @@
             .help("The active ragdolls' behaviours on a monster of your choice, flat on the desktop: played, slowed, "
                   "stepped, drawn (skeleton, limits, targets, contacts, balance) and tuned live, saved as presets "
                   "(vr_ragtool; launch with -ragtool; docs/vr-port/RAGTOOL.md)."),
+        open("Pose Line-up", pageIndex(pageDebugPoseLineup))
+            .help("Pick an armed humanoid kind: loads vrragtriggers with that kind frozen in a line, one per weapon "
+                  "category (fists, melee, pistol, rifle, launcher, ...), the Pose Studio on, to tweak every hold of a kind "
+                  "in a row (vr_pose_lineup <kind>). Works in VR and flat."),
         open("Animation Recorder", pageIndex(pageAnimRecorder))
             .help("Record motions in the headset (strikes, reloads) for the flat-screen hands, after a countdown: saved to "
                   "quakevr/anims (docs/vr-port/ANIMATIONS.md); smooth them and play them back on the hands to check."),
@@ -56,6 +60,27 @@
             .help("Scripted scenarios, self-tests, benchmarks, acceptance checks and crash tests, meant mostly for headless "
                   "agent runs (archive/ROUND22.md, \"Debug > Automation & Self-Tests\")."),
     };
+}
+
+// The Pose Line-up (vr_poselineup.cpp): a row for each armed humanoid kind of the running game.
+za::Vector<Item> pageDebugPoseLineup()
+{
+    za::Vector<Item> rows;
+    rows.pushBack(header("Armed Humanoid Kind"));
+    const int n = poselineup::kindCount();
+    if (n == 0)
+    {
+        rows.pushBack(command("Load the Line-up (Grunt)", "vr_pose_lineup 0")
+                          .help("No game runs, so the kinds are not known yet: this loads vrragtriggers with the grunt's "
+                                "line-up; open this page again for the other kinds."));
+    }
+    for (int k = 0; k < n; k++)
+    {
+        rows.pushBack(command(poselineup::kindLabel(k), poselineup::kindCommand(k))
+                          .help("vr_pose_lineup <kind>: loads vrragtriggers with this kind frozen in a line, one per weapon "
+                                "category, the Pose Studio on. Walk along it and pose each hold."));
+    }
+    return rows;
 }
 
 // The animation recorder (vr_animrec.cpp, docs/vr-port/ANIMATIONS.md): recordings for the flat-screen hands.

@@ -100,10 +100,27 @@ using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
+
+// (enftank) The tank case's last step: the grunt's and the enforcer's tanks where they were (to the wearer's right,
+// along its facing), before the enforcer's own side is moved; the side it had (put back after).
+struct TankShift
+{
+	float gruntRight {0.f}, gruntAhead {0.f}, enfRight {0.f}, enfAhead {0.f}, side {0.f};
+};
+TankShift tankShift;
 } // namespace
 
 namespace qc
 {
+
+// (enftank) The tank `t` on `g`: how far to its right (`ahead` set to how far along its facing), C++ only.
+float VR_R18_TankRight (Ent g_, Ent t, float& ahead)
+{
+	QCPP_VM ();
+	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
+	ahead = qdot (E (t)->origin - E (g_)->origin, G->v_forward);
+	return qdot (E (t)->origin - E (g_)->origin, G->v_right);
+}
 
 // vr_rag1108_test.qc:27
 float VR_R18_Left (Ent g_)
@@ -465,6 +482,15 @@ void VR_R18_TankCheck (Ent g_, Str what)
 		t0 = off >= 1.0f;
 		bi::sprintf (qstr::s_s_tank_s_middle_is, what, off);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		if (g_ == G->vr_r18_d) // (enftank: the enforcer's on its pack's back, wholly out of it: its front face too)
+		{
+			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
+			off = bi::ragdollbone (g_, E (t)->origin + G->v_forward * E (t)->maxs.x, G->QVR_WORNPACK_AT_);
+			qc::VR_Test_Check (off >= 0.25f,
+			                   bi::sprintf (Str::engine ("%s's tank is wholly out of its pack (its front %.1f units off)"),
+			                                what,
+			                                off));
+		}
 	}
 	// };
 }
@@ -537,9 +563,40 @@ void VR_R18_TankFrame (Ent)
 	// if(vr_r18_state == 21 && vr_r18_frames >= 4) // (the screenshot taken)
 	if ((G->vr_r18_state == 21.0f) && (G->vr_r18_frames >= 4.0f))
 	{
+		// (enftank) The enforcer's own tank side moved 4 units: its tank follows, the grunt's stays.
+		const Ent a = G->vr_r18_a, d = G->vr_r18_d, ta = qc::VR_R18_Tank (a), td = qc::VR_R18_Tank (d);
+		if (ta.bits () && td.bits ())
+		{
+			tankShift.gruntRight = qc::VR_R18_TankRight (a, ta, tankShift.gruntAhead);
+			tankShift.enfRight = qc::VR_R18_TankRight (d, td, tankShift.enfAhead);
+			tankShift.side = qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn_enforcer_side);
+			bi::cvar_set (Str::engine ("vr_adgun_tank_worn_enforcer_side"),
+			              Str (QI (bi::ftos (tankShift.side + 4.0f).bits ())));
+			G->vr_r18_state = 22.0f;
+			G->vr_r18_frames = 0.0f;
+			return;
+		}
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict ();
 		// vr_r18_state = 0;
+		G->vr_r18_state = 0.0f;
+	}
+	if ((G->vr_r18_state == 22.0f) && (G->vr_r18_frames >= 3.0f))
+	{
+		const Ent a = G->vr_r18_a, d = G->vr_r18_d, ta = qc::VR_R18_Tank (a), td = qc::VR_R18_Tank (d);
+		float gAhead = 0.0f, eAhead = 0.0f;
+		const float gRight = ta.bits () ? qc::VR_R18_TankRight (a, ta, gAhead) : -100.0f;
+		const float eRight = td.bits () ? qc::VR_R18_TankRight (d, td, eAhead) : -100.0f;
+		bi::cvar_set (Str::engine ("vr_adgun_tank_worn_enforcer_side"), Str (QI (bi::ftos (tankShift.side).bits ())));
+		const float eMoved = eRight - tankShift.enfRight;
+		qc::VR_Test_Check (eMoved > 3.5f && eMoved < 4.5f && qbi::fabs (eAhead - tankShift.enfAhead) < 0.5f,
+		                   bi::sprintf (Str::engine ("the enforcer's tank side moved 4: its tank moves %.2f to its right, %.2f along"),
+		                                eMoved,
+		                                eAhead - tankShift.enfAhead));
+		const float gMoved = qbi::fabs (gRight - tankShift.gruntRight) + qbi::fabs (gAhead - tankShift.gruntAhead);
+		qc::VR_Test_Check (gMoved < 0.5f,
+		                   bi::sprintf (Str::engine ("... the grunt's tank stays (moved %.3f; right %.1f)"), gMoved, gRight));
+		qc::VR_Test_Verdict ();
 		G->vr_r18_state = 0.0f;
 	}
 	// };

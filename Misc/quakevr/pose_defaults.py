@@ -56,9 +56,10 @@ KIND_STRIDE = 100000  # agpose::code: kind * 100000 + class * 1000 + pose * 10 +
 KIND_NAMES = ["grunt", "enforcer", "knight", "death knight", "AD Death Guard", "AD Crossbow Knight"]  # (agpose::kindTitle
                                                                      # but the first four; 4, 5: AD's, each its own)
 # vr_agpose.cpp shippedFrom: the kind whose shipped keys and IK stretch a kind follows (fitted) where it has no row of
-# its own (the knight and the death knight: the grunt's; AD's death guard and crossbow knight: the knight's). A key or
+# its own (the knight and the death knight: the grunt's; AD's death guard and crossbow knight: their own since
+# unsharead2, every value a row). A key or
 # stretch of its own replaces only its own code.
-SHIPPED_FROM = [0, 1, 0, 0, 2, 2]  # (5: the death guard's until unsharead, 2026-12-03: his rows then copied, his own)
+SHIPPED_FROM = [0, 1, 0, 0, 4, 5]  # (AD's: the knight's until unsharead2, 2026-12-03: his then copied, each its own)
 GUN_CATEGORIES = (17, 18, 19, 20, 21)  # (agpose::gunCategories but the rifle: with no row, the rifle's row of the kind)
 
 

@@ -4,6 +4,7 @@
 
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "vr_menu_internal.hpp"
+#include "vr_poselineup.hpp"
 #include "cmd.h"               // (its .inc files)
 #include "common.h"            // (its .inc files)
 #include "console.h"           // (its .inc files)
