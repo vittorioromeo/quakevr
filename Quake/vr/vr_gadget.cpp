@@ -16,6 +16,7 @@
 #include "keys_seat.h"
 #include "vr_menuui.hpp"
 #include "vr_gadget.hpp"
+#include "vr_seat.hpp"
 #include "vr_fontstyle.hpp"
 #include "vr_flathud.hpp" // hudWeapon (the visor's hands)
 #include "vr_doom.hpp"
@@ -1723,10 +1724,10 @@ VisorImage visorImage(int panel)
     {
         return out;
     }
-    out.texture = visor.targets[panel].tex;
-    out.size    = panel == VisorCenter ? visor.centerSize : glm::vec2{visorSizes[panel][0], visorSizes[panel][1]};
-    out.shown   = visor.shown[panel] && out.texture != 0;
-    out.version = visor.versions[panel];
+    out.texture = visorOf().targets[panel].tex;
+    out.size    = panel == VisorCenter ? visorOf().centerSize : glm::vec2{visorSizes[panel][0], visorSizes[panel][1]};
+    out.shown   = visorOf().shown[panel] && out.texture != 0;
+    out.version = visorOf().versions[panel];
     return out;
 }
 
@@ -1743,12 +1744,12 @@ VisorColors visorColors()
 
 int visorLogLines()
 {
-    return visor.logLines;
+    return visorOf().logLines;
 }
 
 VisorSides visorSides()
 {
-    return visor.sides;
+    return visorOf().sides;
 }
 
 namespace

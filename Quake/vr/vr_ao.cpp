@@ -451,12 +451,30 @@ struct BodyJoints
     char              name[MAX_QPATH]{};
     int               index[bodyJointCount]{};
 };
-BodyJoints bodyJoints;
+// flatprof (2026-12-02): a few models' joints, not one: the armed humanoids' armour pieces (each its own model, each
+// asked in turn every frame) missed a one-model memo every time, 16 bone names looked up again each (~8 us a piece:
+// AD's ad_tfuma, 40 pieces in view, 0.3 ms a frame). The main thread's alone (addBody: never a gather worker's).
+constexpr int bodyJointModels = 32;
+struct BodyJointsMemo
+{
+    BodyJoints entries[bodyJointModels];
+    int        next{0}; // (the one replaced next when none matches: round robin)
+};
+BodyJointsMemo bodyJoints;
 
 [[nodiscard]] const int* bodyJointIndices(const qmodel_t* model, const aliashdr_t* hdr)
 {
-    BodyJoints& b = bodyJoints;
-    if (b.model != model || b.hdr != hdr || b.numbones != hdr->numbones || ZA_STRCMP(b.name, model->name) != 0)
+    BodyJointsMemo& memo = bodyJoints;
+    for (BodyJoints& known : memo.entries)
+    {
+        if (known.model == model && known.hdr == hdr && known.numbones == hdr->numbones &&
+            ZA_STRCMP(known.name, model->name) == 0)
+        {
+            return known.index;
+        }
+    }
+    BodyJoints& b = memo.entries[memo.next];
+    memo.next     = (memo.next + 1) % bodyJointModels;
     {
         b.model    = model;
         b.hdr      = hdr;
