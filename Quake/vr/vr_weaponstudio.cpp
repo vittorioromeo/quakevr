@@ -2028,6 +2028,10 @@ void align_f()
 
 void open_f()
 {
+    if (seat::devToolRefused("weaponstudio"))
+    {
+        return;
+    }
     if (VR_IsActive())
     {
         Con_Printf("weaponstudio: it is flat-screen only: start the game with -flatscreenmode\n");

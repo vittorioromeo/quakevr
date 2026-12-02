@@ -41,6 +41,7 @@
 #include "vr_menu.hpp"
 #include "vr_menuui.hpp"
 #include "vr_poselive.hpp"
+#include "vr_seat.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -2660,6 +2661,10 @@ bool active()
 
 bool start(int returnPage)
 {
+    if (seat::devToolRefused("posestudio"))
+    {
+        return false;
+    }
     const auto refuse = [](const char* why)
     {
         Con_Printf("Pose Studio: %s\n", why);

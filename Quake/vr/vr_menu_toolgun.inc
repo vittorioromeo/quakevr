@@ -63,14 +63,15 @@ void findToolgunCheats()
     }
 }
 
-// Whether a cheat is on now: a switch's cvar, or god mode, notarget, noclip and fly as the player has them.
+// Whether a cheat is on now: a switch's cvar, or god mode, notarget, noclip and fly as the player has them (the
+// menu's seat's: its command runs as that seat, for its own client).
 [[nodiscard]] bool toolgunCheatIsOn(const ToolgunCheat& c)
 {
     if (c.cvar)
     {
         return c.cvar->value != 0.f;
     }
-    const edict_t* player = progs::playerEdict();
+    const edict_t* player = progs::seatPlayer();
     if (!c.command || !player)
     {
         return false;

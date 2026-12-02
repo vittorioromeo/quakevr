@@ -32,6 +32,7 @@
 #include "vr_menu.hpp"
 #include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
+#include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "vr_view.hpp"
 
@@ -634,6 +635,10 @@ void keepSubject()
 
 void start_f()
 {
+    if (seat::devToolRefused("armourstudio"))
+    {
+        return;
+    }
     if (Cmd_Argc() > 1)
     {
         Cvar_SetValueQuick(&vr_armourstudio_kind, static_cast<float>(atoi(Cmd_Argv(1))));

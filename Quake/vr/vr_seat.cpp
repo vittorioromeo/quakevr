@@ -764,6 +764,17 @@ bool currentIsDesk()
     return seats.desk > 0 && seats.cur->index == seats.desk && plays(seats.desk);
 }
 
+bool devToolRefused(const char* const tool)
+{
+    const int s = seats.cur->index;
+    if (s == 0)
+    {
+        return false;
+    }
+    Con_Printf("%s: a tool of seat 1's player (the headset's in mixed seats); it does not open for seat %d\n", tool, s + 1);
+    return true;
+}
+
 clientseat_t* netIfMade(const int i)
 {
     return i == 0 ? &seats.net0 : i > 0 && i < maxSeats ? seats.all[i].net : nullptr;
