@@ -54,7 +54,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 63533b8c70025a78: 759 keys, 70 IK stretch rows
+// pose_golden 8507e0c4aae0b713: 759 keys, 70 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -404,11 +404,11 @@ constexpr ShippedRow shipped[] = {
     // grunt, a shoulder launcher, Dazzle Shield
     {18050, {0.81f, -2.53f, -0.94f, 14.5f, -1.9f, -5.f, -1.54f, -3.73f, 0.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.48f, 0.f, 0.f, 0.f}},
     // grunt, a sprayer, Idle / Carry
-    {19000, {5.12f, 4.21f, 1.19f, 0.f, 0.f, 17.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f}},
+    {19000, {6.54f, 3.33f, 0.55f, 8.6f, -2.8f, 26.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.39f, 0.69f, -0.31f, 0.f, 0.f, 0.f}},
     // grunt, a sprayer, Aim
-    {19010, {-1.59f, 3.04f, -3.88f, 0.3f, -1.2f, -1.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.01f, -0.98f, -0.25f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f}},
+    {19010, {-1.59f, 3.04f, -3.88f, 0.3f, -1.2f, -1.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.01f, -0.98f, -0.25f, -0.74f, 0.68f, -0.23f, 0.f, 0.f, 0.f}},
     // grunt, a sprayer, Run
-    {19020, {-0.41f, 0.03f, 0.6f, 0.1f, 1.4f, 11.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.39f, -0.27f, 3.82f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {19020, {1.04f, -2.43f, 1.22f, -4.4f, 0.7f, 15.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.11f, -0.09f, 0.f, 0.f, 0.f, 4.39f, -0.27f, 3.82f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a sprayer, Shove, wind-up
     {19200, {-3.78f, 7.37f, 3.59f, 0.f, 0.f, 80.f, -0.96f, -5.5f, 5.53f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a sprayer, Shove, push
