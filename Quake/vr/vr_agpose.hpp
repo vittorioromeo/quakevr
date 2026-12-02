@@ -18,13 +18,14 @@ namespace qvr::agpose
 {
 
 // The armed kinds (QC vr_armedmon.qc VR_AM_*: its table's rows, VR_AM_COUNT; aggrip and agholds the same).
-// 0 the grunt, 1 the enforcer, 2 the knight (vr_agknight), 3 the death knight (vr_agdknight), 4 AD's knights (2026-11-27,
-// agent/adposekind; ROUND26.md, "adposekind"): the death guard's and the crossbow knight's (QC rows 4 and 5,
-// VR_AM_PoseKind; the engine's armedRigs poseKind) one set of keys and grips, seeded from the knight's (shippedFrom).
-// 5 AD's crossbow knight (2026-11-29, agent/retarget2; ROUND26.md, "retarget2"): his own pose keys and IK stretch (no
-// retarget made one key bend both knights' elbows alike: his words, "make the rigs not share the same poses"), seeded
-// from the AD Knight kind's (shippedFrom: its shipped keys as they are); the grips stay the AD Knight kind's, shared
-// (aggrip::gripKind). Kind 4 is the death guard's alone now. A pose kind is not a row past 3 (armedPoseKind).
+// 0 the grunt, 1 the enforcer, 2 the knight (vr_agknight), 3 the death knight (vr_agdknight), 4 AD's knights
+// (2026-11-27, agent/adposekind; ROUND26.md, "adposekind"): the death guard's and the crossbow knight's (QC rows 4 and
+// 5, VR_AM_PoseKind; the engine's armedRigs poseKind) one set of keys and grips, seeded from the knight's
+// (shippedFrom). 5 AD's crossbow knight (2026-11-29, agent/retarget2; ROUND26.md, "retarget2"): his own pose keys and
+// IK stretch (no retarget made one key bend both knights' elbows alike: his words, "make the rigs not share the same
+// poses"). Since unsharead (2026-12-03) nothing is shared: kind 4 "AD Death Guard", kind 5 "AD Crossbow Knight", each
+// its own shipped rows (5's copied from 4's), grips and IK stretch, both following the knight's where they have none. A
+// pose kind is not a row past 3 (armedPoseKind).
 inline constexpr int      numKinds    = VR_AGK_NUM_KINDS;
 inline constexpr int      adKnight    = VR_AGK_KIND_ADKNIGHT;
 inline constexpr int      adCrossbow  = VR_AGK_KIND_ADCROSSBOW;

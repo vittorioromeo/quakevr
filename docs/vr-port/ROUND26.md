@@ -16974,3 +16974,43 @@ hands moves both hands one way, left when the main hand is the left one.
   (their shift is unchanged by this branch), so the 4 u knee check fails on origin/next as well. Left as is: either the
   check's 4 u goes down to what he accepts in VR/flat, or a row changes; his call. New scene `flat_stomp_side`.
 - **Files:** vr_flatkick.cpp/.hpp (stompSide, handsShift, handsTurn, apply), vr_flatkick_stompgun.cpp.
+
+## unsharead: AD's death guard and crossbow knight unshared: their own pose keys, grips, IK stretch and Rig Studio files (branch agent/unsharead, 2026-12-03)
+
+His words: "Can you "unshare" the poses of the AD death guard and crossbow knight in the rig studio? I want to tweak both
+separately. ... keep the death guard poses as they are and use them as the basis for the AD crossbow knight poses, but
+completely make the two humanoid rigs/poses separate."
+- **What was still shared** (after retarget2): the crossbow knight's shipped pose keys and IK stretch fell back to the
+  death guard's rows (shippedFrom 5 -> 4: a promoted death guard key moved him too); his grips were the death guard's
+  (`aggrip::gripKind` mapped 5 to 4, archived edits included); his Rig Studio files (named poses, override tracks,
+  sequences) were the death guard's (`poses_from progs/vrdguard.mdl` in vrdcrossbow.rig2.txt); kind 4 was named "AD Knight".
+- **Now**: kind 4 "AD Death Guard", kind 5 "AD Crossbow Knight" (agpose::kindTitle; pose_defaults.py KIND_NAMES).
+  vr_agpose.cpp: the death guard's 80 shipped rows copied as kind 5 rows (a block before shipped[]'s end) and its 3 IK
+  stretch rows; shippedFrom 5 -> 2 (the knight's where he has none, as the death guard): every code's shipped key and
+  every class's stretch the same as the death guard's (vr_adunshare_test compares 2860 codes). The death guard's rows
+  untouched: `pose_defaults.py --golden-diff HEAD` lists only the 80 + 3 kind-5 additions; the fingerprint line is
+  recorded for them alone (585 keys, 50 stretch rows). vr_aggrip.cpp: gripKind gone, aggrip::numKinds 6, the death
+  guard's 3 global grip rows copied as kind 5's; AD kinds take no fitted grip (isAdKind). quakevr/rigs: poses_from
+  dropped (make_rig2.py too), vrdcrossbow.rig2anim.txt and anims/vrdcrossbow/taunt.anim2.txt copied from the death
+  guard's (their `model` line his).
+- **His saved keys**: his vr_agrunt_poses has 34 death guard keys (4xxxxx), all promoted (pose_promote --check: 0 to
+  promote), none of the crossbow knight's; they stay the death guard's (archived keys were never shared). His
+  vr_agrunt_grips has no AD rows. Old shared grips migrate one way: a vr_agrunt_grips text without the leading
+  `adsplit;` mark has each death guard entry copied to the crossbow knight once (where he has none) and is written
+  back marked (write() marks any text with an AD entry; an older build skips the mark as an unreadable entry).
+  His checkout's vrdguard rig files differ from next only in line endings: nothing of his unpromoted there.
+- **Kit**: pose_promote.py unchanged (it maps no kinds: the tree's pose_defaults.py does).
+- **Changed for the crossbow knight** (he now equals the death guard exactly, as asked): his Dazzle Shield keys (the
+  death guard's 4 rows; before none: each kind's own) and his IK stretch where only the grunt ships a row (his chain
+  was 5 -> 4 -> 2, now 5 -> 2 -> 0 like the death guard's).
+- **Tests**: new `vr_adunshare_test` (Debug > Automation "AD Knights: Nothing Shared"; no map): 20/0. `vr_adgrip_test`
+  (now two rounds, death guard then crossbow knight: `vr_adgrip_test; wait10; vr_adgrip_test check; wait10;
+  vr_adgrip_test next; wait10; vr_adgrip_test check`; scene ad_knights_armed): that kind's grip and Carry/Aim/Run keys
+  moved, its knights' hands 3.00-3.02 along their weapons and targets 4.00, the other AD knight's and the knight's
+  0.00, each solved with its own pose kind (4, 5, 2): 36/0. `vr_rigdata_share_test` rewritten for separate files
+  (equal at the start; an edit, save and read of one leave the other, both ways): 11/0. adrigs_test.sh 59/0 (moves both
+  kinds' Second grips now); `vr_agrunt_test 231` 247/0; posepromote_test.sh 146/0; qvr_checks pose_table / pose_sync /
+  pose_golden green. Screenshot: kit review/unsharead/rigstudio_deathguard_vs_crossbow.png (Pose Studio Data on each,
+  the same Aim keys; the subject itself is off camera in the 960x540 shot).
+- **Open**: the Armour Studio still shares one set of tweaks for both (vr_armourdata KindAdKnight, adShared): not
+  pose data, left as it is.

@@ -2268,68 +2268,105 @@ void info_f()
     }
 }
 
-// vr_adgrip_test [check] (adrigfix; needs AD's knights armed and drawn, scene ad_knights_armed): the Pose Studio's
-// Grips tab drives AD's death guard and crossbow knight. The first call notes each one's right hand in its weapon's
-// frame (and the regular knight's) and moves the AD Knight kind's global main grip 3 units forward (adposekind: their
-// own kind; before, the knight's); `check`, a few drawn frames later, looks for each AD hand moved along its weapon by
-// about that much and the knight's not at all, puts vr_agrunt_grips back and ends on "adgrip: N passed, M failed".
+// vr_adgrip_test [check | next] (adrigfix; unsharead 2026-12-03; needs AD's knights armed and drawn, scene
+// ad_knights_armed): the Rig Studio's Poses and Grips tabs drive AD's death guard and crossbow knight each alone. Two
+// rounds, the death guard's kind (agpose::adKnight) then the crossbow knight's (agpose::adCrossbow): the first call
+// (`next` for the second round) notes each armed knight's right hand in its weapon's frame and its right hand's target
+// (the pose keys'), and moves that kind's global main grip adGripShift forward and its Carry, Aim and Run keys (every
+// class) adGripKeyShift forward; `check`, a few drawn frames later, wants that kind's knights' hands moved along their
+// weapons by about the grip's shift and their targets by the keys', the other AD knight's and the regular knight's not
+// at all, and each solved with its own pose kind (death guard 4, crossbow knight 5, knight 2: their own rows), and
+// puts the cvars back; the second round's `check` ends on "adgrip: N passed, M failed".
 struct AdGripTest
 {
     static constexpr int maxSeen = 8;
     int                  ent[maxSeen]{};
     int                  row[maxSeen]{};
     glm::vec3            rel[maxSeen]{};
+    glm::vec3            target[maxSeen]{};
     int                  count{0};
-    char                 saved[1024]{};
-    bool                 started{false};
+    int                  kind{-1}; // the round's kind (-1: none started)
+    za::String           grips, poses;
+    testkit::Tally       t;
 };
 AdGripTest      adGrip; // seat-shared: a test's state
-constexpr float adGripShift = 3.f;
+constexpr float adGripShift    = 3.f;
+constexpr float adGripKeyShift = 4.f;
 
 [[nodiscard]] glm::vec3 handInWeapon(const ArmSeen& as)
 {
     return glm::inverse(as.weapon.rot) * (as.hand[0] - as.weapon.pos);
 }
 
+// A round of vr_adgrip_test: the armed knights in view noted, kind `kind`'s grip and keys moved.
+void adGripStart(int kind)
+{
+    constexpr int knightRow = 2; // (the regular knight: his hand must not move)
+    adGrip.count            = 0;
+    adGrip.kind             = kind;
+    for (const ArmPose& s : armPoses.slots)
+    {
+        const entity_t* b = s.ent > 0 && s.ent < cl.num_entities ? &cl_entities[s.ent] : nullptr;
+        const ArmedRig* a = b ? armedRigOf(b->model) : nullptr;
+        if (!a || s.seenFrame < 0 || host_framecount - s.seenFrame > 36 || s.prop <= 0 || adGrip.count >= AdGripTest::maxSeen)
+        {
+            continue;
+        }
+        const int row = static_cast<int>(a - armedRigs);
+        if (row < agpose::numRowKinds && row != knightRow)
+        {
+            continue;
+        }
+        adGrip.ent[adGrip.count]    = s.ent;
+        adGrip.row[adGrip.count]    = row;
+        adGrip.rel[adGrip.count]    = handInWeapon(armSeen[&s - armPoses.slots]);
+        adGrip.target[adGrip.count] = s.right;
+        adGrip.count++;
+    }
+    adGrip.grips     = za::String{vr_agrunt_grips.string};
+    adGrip.poses     = za::String{vr_agrunt_poses.string};
+    aggrip::Offset o = aggrip::global(kind, aggrip::Main);
+    o.pos.x += adGripShift;
+    aggrip::set(kind, aggrip::allWeapons, aggrip::Main, o);
+    for (const int klass : agpose::classOrder)
+    {
+        for (const int pose : {agpose::Carry, agpose::Aim, agpose::Run})
+        {
+            const int   c = agpose::code(kind, klass, pose, 0);
+            agpose::Key k = agpose::value(c);
+            k.v[agpose::RPos].x += adGripKeyShift;
+            agpose::set(c, k);
+        }
+    }
+    Con_Printf(
+        "adgrip: %d armed knights noted (AD's and the knight); the %s kind's main grip moved %.0f forward, its "
+        "keys %.0f\n",
+        adGrip.count,
+        agpose::kindTitle(kind),
+        adGripShift,
+        adGripKeyShift);
+}
+
 void adGripTest_f()
 {
-    constexpr int adKind    = agpose::adKnight; // (AD's rows' poseKind: their own kind since adposekind)
-    constexpr int knightRow = 2;                // (the regular knight: his hand must not move)
-    const bool    check     = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "check");
+    const bool check = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "check");
+    if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "next") && adGrip.kind == -2)
+    {
+        adGripStart(agpose::adCrossbow);
+        return;
+    }
     if (!check)
     {
         adGrip = AdGripTest{};
-        for (const ArmPose& s : armPoses.slots)
-        {
-            const entity_t* b = s.ent > 0 && s.ent < cl.num_entities ? &cl_entities[s.ent] : nullptr;
-            const ArmedRig* a = b ? armedRigOf(b->model) : nullptr;
-            if (!a || s.seenFrame < 0 || host_framecount - s.seenFrame > 36 || s.prop <= 0 ||
-                adGrip.count >= AdGripTest::maxSeen)
-            {
-                continue;
-            }
-            const int row = static_cast<int>(a - armedRigs);
-            if (row < agpose::numRowKinds && row != knightRow)
-            {
-                continue;
-            }
-            adGrip.ent[adGrip.count] = s.ent;
-            adGrip.row[adGrip.count] = row;
-            adGrip.rel[adGrip.count] = handInWeapon(armSeen[&s - armPoses.slots]);
-            adGrip.count++;
-        }
-        q_strlcpy(adGrip.saved, vr_agrunt_grips.string, sizeof(adGrip.saved));
-        aggrip::Offset o = aggrip::global(adKind, aggrip::Main);
-        o.pos.x += adGripShift;
-        aggrip::set(adKind, aggrip::allWeapons, aggrip::Main, o);
-        adGrip.started = true;
-        Con_Printf("adgrip: %d armed knights noted (AD's and the knight); the AD Knight kind's main grip moved %.0f forward\n",
-                   adGrip.count,
-                   adGripShift);
+        adGripStart(agpose::adKnight);
         return;
     }
-    testkit::Tally t;
-    t.check(adGrip.started, "adgrip", "started (vr_adgrip_test first)");
+    testkit::Tally& t = adGrip.t;
+    if (!t.check(adGrip.kind >= 0, "adgrip", "started (vr_adgrip_test first)"))
+    {
+        t.verdict("adgrip");
+        return;
+    }
     int rows[3]{0, 0, 0};
     for (int i = 0; i < adGrip.count; i++)
     {
@@ -2338,33 +2375,66 @@ void adGripTest_f()
         {
             found = s.ent == adGrip.ent[i] && host_framecount - s.seenFrame <= 36 ? &s : found;
         }
+        const int   row   = adGrip.row[i];
         const float moved = found ? glm::length(handInWeapon(armSeen[found - armPoses.slots]) - adGrip.rel[i]) : -1.f;
-        Con_Printf("adgrip: ent %d (row %d): its hand moved %.2f along its weapon\n", adGrip.ent[i], adGrip.row[i], moved);
-        if (adGrip.row[i] == knightRow)
+        const float keyed = found ? glm::length(found->right - adGrip.target[i]) : -1.f;
+        const bool  mine  = row == adGrip.kind; // (AD's rows 4 and 5 are their pose kinds' numbers)
+        Con_Printf("adgrip: %s round, ent %d (row %d, kind %d): its hand moved %.2f along its weapon, its target %.2f\n",
+                   agpose::kindTitle(adGrip.kind),
+                   adGrip.ent[i],
+                   row,
+                   found ? found->seenKind : -1,
+                   moved,
+                   keyed);
+        t.check(found && found->seenKind == row,
+                "adgrip",
+                va("ent %d row %d: solved with pose kind %d (want its own, %d)",
+                   adGrip.ent[i],
+                   row,
+                   found ? found->seenKind : -1,
+                   row));
+        if (mine)
         {
-            // (the regular knight: his own kind, untouched)
+            t.check(moved > adGripShift * 0.5f && moved < adGripShift * 1.5f,
+                    "adgrip",
+                    va("ent %d row %d: the hand moved %.2f in its weapon's frame (its grip %.0f)",
+                       adGrip.ent[i],
+                       row,
+                       moved,
+                       adGripShift));
+            t.check(keyed > adGripKeyShift * 0.4f,
+                    "adgrip",
+                    va("ent %d row %d: its hand's target moved %.2f (its keys %.0f)", adGrip.ent[i], row, keyed, adGripKeyShift));
+        }
+        else
+        {
+            // (the other AD knight and the regular knight: their own kinds, untouched)
             t.check(moved >= 0.f && moved < 0.25f,
                     "adgrip",
-                    va("ent %d: the knight's hand moved %.2f in his weapon's frame (want none)", adGrip.ent[i], moved));
-            rows[2]++;
-            continue;
+                    va("ent %d row %d: the hand moved %.2f in its weapon's frame (want none)", adGrip.ent[i], row, moved));
+            t.check(keyed >= 0.f && keyed < 0.25f,
+                    "adgrip",
+                    va("ent %d row %d: its hand's target moved %.2f (want none)", adGrip.ent[i], row, keyed));
         }
-        t.check(moved > adGripShift * 0.5f && moved < adGripShift * 1.5f,
-                "adgrip",
-                va("ent %d row %d: the hand moved %.2f in its weapon's frame (the grip %.0f)",
-                   adGrip.ent[i],
-                   adGrip.row[i],
-                   moved,
-                   adGripShift));
-        rows[adGrip.row[i] == 4 ? 0 : 1]++;
+        rows[row == 4 ? 0 : row == 5 ? 1 : 2]++;
     }
-    t.check(rows[0] > 0, "adgrip", "a death guard was seen");
-    t.check(rows[1] > 0, "adgrip", "a crossbow knight was seen");
-    t.check(rows[2] > 0, "adgrip", "a knight was seen");
-    Cvar_Set("vr_agrunt_grips", adGrip.saved);
-    t.check(!ZA_STRCMP(vr_agrunt_grips.string, adGrip.saved), "adgrip", "the grips put back");
-    adGrip = AdGripTest{};
+    t.check(rows[0] > 0 && rows[1] > 0 && rows[2] > 0,
+            "adgrip",
+            va("death guards %d, crossbow knights %d, knights %d seen", rows[0], rows[1], rows[2]));
+    Cvar_Set("vr_agrunt_grips", adGrip.grips.cStr());
+    Cvar_Set("vr_agrunt_poses", adGrip.poses.cStr());
+    t.check(!ZA_STRCMP(vr_agrunt_grips.string, adGrip.grips.cStr()) &&
+                !ZA_STRCMP(vr_agrunt_poses.string, adGrip.poses.cStr()),
+            "adgrip",
+            "the grips and keys put back");
+    if (adGrip.kind == agpose::adKnight)
+    {
+        adGrip.kind = -2; // (the second round: `next` once the put-back is drawn, then `check` again)
+        Con_Printf("adgrip: the death guard's round checked; vr_adgrip_test next starts the crossbow knight's\n");
+        return;
+    }
     t.verdict("adgrip");
+    adGrip = AdGripTest{};
 }
 
 // vr_adrigs_test [check] (adrigs, 2026-11-29; needs AD and scene adrigs_twohand: every armed kind with each two-handed
@@ -2372,7 +2442,7 @@ void adGripTest_f()
 // it the same way (each hand's turn in the weapon's frame within adRigsTurnTol: one frame per hand,
 // ArmedRig::handFrom); their elbows printed (open: adrigs2); (2) every off hand asked for a gun's second grip holds it
 // (seenHeld2, its grip at the grip's point); the knight's are printed, not counted (open: his wrist past the limit);
-// (3) the AD Knight kind's Second Grip global moved adRigsShift forward. `check`, a few drawn frames later: each AD
+// (3) both AD knight kinds' Second Grip globals moved adRigsShift forward. `check`, a few drawn frames later: each AD
 // knight's off hand moved that much along its gun; the grips put back; "adrigs: N passed, M failed".
 struct AdRigsTest
 {
@@ -2409,8 +2479,7 @@ constexpr float adRigsGripTol = 5.f; // units: the off hand's grip point from th
 
 void adRigsTest_f()
 {
-    constexpr int adKind = agpose::adKnight;
-    const bool    check  = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "check");
+    const bool check = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "check");
     if (!check)
     {
         adRigs                = AdRigsTest{};
@@ -2512,11 +2581,14 @@ void adRigsTest_f()
         t.check(asked > 0, "adrigs", va("%d off hands asked for a second grip", asked));
         t.check(pairs > 0, "adrigs", va("%d death guard / crossbow knight pairs on one gun", pairs));
         q_strlcpy(adRigs.saved, vr_agrunt_grips.string, sizeof(adRigs.saved));
-        aggrip::Offset o = aggrip::global(adKind, aggrip::Second);
-        o.pos.x += adRigsShift;
-        aggrip::set(adKind, aggrip::allWeapons, aggrip::Second, o);
+        for (const int adKind : {agpose::adKnight, agpose::adCrossbow}) // (each its own grips since unsharead)
+        {
+            aggrip::Offset o = aggrip::global(adKind, aggrip::Second);
+            o.pos.x += adRigsShift;
+            aggrip::set(adKind, aggrip::allWeapons, aggrip::Second, o);
+        }
         adRigs.started = true;
-        Con_Printf("adrigs: %d AD off hands on second grips noted; the AD Knight kind's Second Grip moved %.0f forward\n",
+        Con_Printf("adrigs: %d AD off hands on second grips noted; both AD knights' Second Grips moved %.0f forward\n",
                    adRigs.count,
                    adRigsShift);
         return;
