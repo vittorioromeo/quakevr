@@ -896,17 +896,20 @@ void PF_carryangles()
 // `hand` (cVR_MainHand or cVR_OffHand; lefthand: the left one) at `handangles` takes `e`, whose origin is at `offset` in
 // the hand (forward, right, up: where it was taken, as .carry_offset): its place in the hand by its Held Object Offsets'
 // grip (vr_grip.hpp): its turn with the hand kept (its angles set now) and its origin's place returned (.carry_offset).
-// asheld (optional) 1: no grip fit, the hand already on its drawn surface (vr_skewer.qc VR_Skewer_Take).
+// asheld (optional) 1: no grip fit, the hand already on its drawn surface (vr_skewer.qc VR_Skewer_Take); 2: a force
+// grab's catch (a thing with a handle taken by it, however it flew in: grip::serverTake `caught`).
 void PF_carrygrip()
 {
     const float*    o   = G_VECTOR(OFS_PARM5);
+    const float     how = qcvm->argc < 7 ? 0.f : G_FLOAT(OFS_PARM6);
     const glm::vec3 v   = grip::serverTake(G_EDICT(OFS_PARM0),
                                            G_EDICT(OFS_PARM1),
                                            static_cast<int>(G_FLOAT(OFS_PARM2)),
                                            G_FLOAT(OFS_PARM3) != 0.f,
                                            G_VECTOR(OFS_PARM4),
                                            geom::vec(o),
-                                           qcvm->argc < 7 || G_FLOAT(OFS_PARM6) == 0.f);
+                                           how == 0.f || how == 2.f,
+                                           how == 2.f);
     float*          out = G_VECTOR(OFS_RETURN);
     out[0]              = v.x;
     out[1]              = v.y;
