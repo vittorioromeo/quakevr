@@ -454,24 +454,42 @@ void            aimRoll(State& s, const Parts& p, const Context& c)
 {
     const Aim&  a    = s.aim;
     const float most = za::clamp(vr_raggoals_roll.value, 0.f, 6.f);
+    const auto  why  = [&](const char* what)
+    {
+        if (vr_debug_ragdoll.value >= 2.f && a.on)
+        {
+            Con_Printf("ragroll: %d none: %s (mode %d)\n", c.num, what, static_cast<int>(s.mode));
+        }
+    };
     if (most <= 0.f || !a.on || a.arm < 0 || a.arm > 1 || !p.rig || s.struggle.on ||
         (s.mode != Mode::Limp && s.mode != Mode::Falling))
     {
+        why("not lying limp, or no aim");
         return;
     }
     const int chest = chestOf(p);
     if ((heldLimbs(*p.rig, p.count, c.held) & (1u | (1u << chest))) != 0u)
     {
+        why("held");
         return;
     }
     const glm::vec3 up{0.f, 0.f, 1.f};
     const glm::vec3 pelvis = glmv(b3Body_GetWorldCenter(p.body[0]));
     const glm::vec3 mid    = glmv(b3Body_GetWorldCenter(p.body[chest]));
     const glm::vec2 level{mid - pelvis};
-    const float     floor = floorAt(c, pelvis, 0.6f, pelvis.z - 0.2f);
-    if (glm::length(level) < 0.1f || pelvis.z - floor > 0.45f ||
+    // (ragfire3: lying by its spine, level, not by the floor found under its pelvis: an enforcer lying at your left was
+    // "0.66 m up" by that probe (test 248's Quoth cases) and never rolled. The torque drive below needs no floor.)
+    if (glm::length(level) < 0.1f || za::abs(mid.z - pelvis.z) > 0.6f * glm::length(mid - pelvis) ||
         glm::length(glmv(b3Body_GetLinearVelocity(p.body[0]))) > 1.5f)
     {
+        why("upright, off the floor, or tumbling");
+        if (vr_debug_ragdoll.value >= 2.f && a.on)
+        {
+            Con_Printf("ragroll: ... level %.2f m, chest %.2f m over its pelvis, %.2f m/s\n",
+                       glm::length(level),
+                       mid.z - pelvis.z,
+                       glm::length(glmv(b3Body_GetLinearVelocity(p.body[0]))));
+        }
         return; // (upright, off the floor, or still tumbling)
     }
     const glm::vec3 axis{glm::normalize(level), 0.f};
@@ -480,6 +498,7 @@ void            aimRoll(State& s, const Parts& p, const Context& c)
     const glm::vec3 front  = across(bodyRot(p, chest) * glm::vec3{1.f, 0.f, 0.f}); // (the rig's x: forward)
     if (glm::length(to) < 0.25f * glm::length(a.target - mid) || glm::length(front) < 0.2f)
     {
+        why("you along its spine");
         return; // (you along its spine: at its feet or behind its head)
     }
     const glm::vec3 tu = glm::normalize(to), fu = glm::normalize(front);

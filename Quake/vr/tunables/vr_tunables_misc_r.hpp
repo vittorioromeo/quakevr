@@ -37,7 +37,7 @@ inline constexpr Tunable vr_revgrip_2h_gate{"vr_revgrip_2h_gate", "1", tunableVa
 inline constexpr Tunable vr_revgrip_blocked_pulse{"vr_revgrip_blocked_pulse", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_revgrip_2h_mirror{"vr_revgrip_2h_mirror", "1", tunableValue("1")};
 inline constexpr Tunable vr_raggoals_gun_time{"vr_raggoals_gun_time", "0.55", tunableValue("0.55")};
-inline constexpr Tunable vr_raggoals_gun_lift{"vr_raggoals_gun_lift", "0.15", tunableValue("0.15")};
+inline constexpr Tunable vr_raggoals_gun_lift{"vr_raggoals_gun_lift", "0", tunableValue("0")};
 inline constexpr Tunable vr_raggoals_torso_time{"vr_raggoals_torso_time", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_raggoals_torso_angle{"vr_raggoals_torso_angle", "50", tunableValue("50")};
 inline constexpr Tunable vr_raggoals_head_time{"vr_raggoals_head_time", "0.1", tunableValue("0.1")};
