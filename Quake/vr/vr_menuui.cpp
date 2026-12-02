@@ -164,15 +164,31 @@ namespace
 // Layout
 // ----------------------------------------------------------------------------
 
-[[nodiscard]] float spacingSetting()
+int worldMenuHeight = 0; // seat-shared: the world panel being drawn or handled's own height (setWorldHeight), 0: none
+
+[[nodiscard]] float ownSpacing()
 {
     return CLAMP(1.f, vr_menu_spacing.value, 2.f);
 }
 
-// The menu's height in menu pixels (Quake's 200, times vr_menu_height), whole rows.
-[[nodiscard]] int heightSetting()
+[[nodiscard]] int ownHeight()
 {
     return static_cast<int>(za::lround(200.f * CLAMP(1.f, vr_menu_height.value, 2.f) / 8.f)) * 8;
+}
+
+[[nodiscard]] float spacingSetting()
+{
+    if (worldMenuHeight > 0)
+    {
+        return CLAMP(1.f, static_cast<float>(ownHeight()) * ownSpacing() / static_cast<float>(worldMenuHeight), 2.f);
+    }
+    return ownSpacing();
+}
+
+// The menu's height in menu pixels (Quake's 200, times vr_menu_height), whole rows; a tall world panel's own.
+[[nodiscard]] int heightSetting()
+{
+    return worldMenuHeight > 0 ? worldMenuHeight : ownHeight();
 }
 
 // The current menu's row spacing: 1 for the menus drawn from pictures, whose cursor steps over a
@@ -2942,6 +2958,11 @@ float styledPanelHeight()
 int menuHeight()
 {
     return active() ? heightSetting() : 320; // (flat: the menu canvas fits 420 x 320, gl_draw.c CANVAS_MENU)
+}
+
+void setWorldHeight(int menuPixels)
+{
+    worldMenuHeight = menuPixels > 0 ? za::clamp(menuPixels / 8 * 8, 200, 1600) : 0;
 }
 
 // A hand's laser on its menu (hits[hand]): the menu's mouse moved there (that menu selected), a tick when it moves the

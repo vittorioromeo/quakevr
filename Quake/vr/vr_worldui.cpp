@@ -47,9 +47,11 @@
 #include "vr_menuui.hpp"
 #include "vr_panel.hpp"
 #include "vr_profile.hpp"
+#include "vr_runsetup.hpp"
 #include "vr_testkit.hpp"
 #include "vr_text3d.hpp"
 
+#include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -99,7 +101,9 @@ struct Panel
     glm::vec4  view{0.f, 0.f, 320.f, 200.f}; // the part shown: the clip, its rows centred across it (or the fit)
     float      width{64.f};
     float      frame{2.f}; // its bezel's measure (a board's character size)
-    float      halfW{0.f}, halfH{0.f};
+    float reach{0.f}; // the map's `reach` (units): a big panel used from further (the larger of it and vr_worldui_reach)
+    int   menuHeight{0}; // the map's `menuheight` (menu pixels): its page laid out taller, more rows (0: the menu's)
+    float halfW{0.f}, halfH{0.f};
     gfx::RenderTarget face; // the clip's image (the board's face)
     glm::ivec2        facePixels{0};
     bool              drawn{false};
@@ -298,6 +302,10 @@ void readMap()
     st.readEnts = ents;
     q_strlcpy(st.readName, name, sizeof(st.readName));
     st.panels.clear();
+    for (int i = 0; i < menu::worldInstances; i++)
+    {
+        menu::worldHeight(i, 0); // (the last map's tall panels' heights gone)
+    }
     st.ptrs[HAND_OFF]  = {};
     st.ptrs[HAND_MAIN] = {};
     const char* data   = cl.worldmodel ? cl.worldmodel->entities : nullptr;
@@ -362,11 +370,20 @@ void readMap()
             {
                 p.frame = za::clamp(static_cast<float>(atof(com_token)), 0.f, 16.f);
             }
+            else if (!q_strcasecmp(key, "reach"))
+            {
+                p.reach = za::clamp(static_cast<float>(atof(com_token)), 0.f, 1024.f);
+            }
+            else if (!q_strcasecmp(key, "menuheight"))
+            {
+                p.menuHeight = za::clamp(atoi(com_token), 0, 1600);
+            }
         }
         if (ours && static_cast<int>(st.panels.size()) < maxPanels)
         {
             worlduiPlace(p, yaw);
             resolve(p);
+            menu::worldHeight(static_cast<int>(st.panels.size()), p.menuHeight);
             st.panels.pushBack(static_cast<Panel&&>(p));
         }
     }
@@ -491,12 +508,12 @@ constexpr float hiddenMoved = 2.f; // units the eye moves before a panel hidden 
 // The nearest panel the ray meets, with nothing in the way.
 [[nodiscard]] Hit nearest(const glm::vec3& o, const glm::vec3& d, Source source, int hand)
 {
-    Hit         best;
-    float       bestDistance = 0.f;
-    const float reach        = za::max(vr_worldui_reach.value, 1.f);
+    Hit   best;
+    float bestDistance = 0.f;
     for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
     {
-        Hit h;
+        Hit         h;
+        const float reach = za::max(za::max(vr_worldui_reach.value, st.panels[i].reach), 1.f);
         if (intersect(i, o, d, reach, h) &&
             (idleStats.traces++, idleStats.traces0 += i == 0, clearLine(o, h.point + st.panels[i].normal)))
         {
@@ -762,6 +779,7 @@ void panelsTestFrame();
 void headTestFrame();
 void idleTestFrame();
 void mapTestFrame();
+void runPanelTestFrame();
 
 } // namespace
 
@@ -771,6 +789,23 @@ namespace qvr::worldui
 bool pointing()
 {
     return st.ptrs[HAND_MAIN].hit.valid || st.ptrs[HAND_OFF].hit.valid;
+}
+
+bool showsPage(int page)
+{
+    if (page < 0 || !usable())
+    {
+        return false;
+    }
+    readMap();
+    for (const Panel& p : st.panels)
+    {
+        if (p.page == page && shown(p))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void frame(const hands::State& s)
@@ -847,6 +882,7 @@ void frame(const hands::State& s)
     headTestFrame();
     idleTestFrame();
     mapTestFrame();
+    runPanelTestFrame();
 }
 
 void render()
@@ -3319,6 +3355,342 @@ void mapTestFrame()
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_runpanel_test (vrstart; runpanel, his words 2026-12-03: the run setup immersive in VR, a tall panel 90 degrees
+// left of the portal). In a headset: the Next Run panel stands left of the teleporter as one faces it, taller than
+// wide, its middle near eye height, met by a laser from the teleporter's step; the mock pointer down its face finds
+// every Run Setup choice's row (the registry's shown rows, the difficulty aside: the start map's halls choose it); a
+// click on Glass Cannon's row changes its pick, the flat Run Setup screen's own setting, and the summary says so; then
+// the player put in the teleporter: the start map loads with that run (vr_run_glasscannon), no screen opened. On a flat
+// screen: no panel shown, and the teleporter opens the flat Run Setup screen as before. The pick put back. Ends
+// "runpanel_test: N passed, M failed".
+struct RunPanelTest
+{
+    int                       step{-1};
+    int                       frames{0};
+    int                       panel{-1};
+    glm::vec3                 portal{0.f}; // the teleporter's trigger's middle
+    glm::vec3                 floor{0.f};  // ... and its bottom's middle
+    glm::vec3                 stand{0.f};  // where one stands to step in (an origin)
+    float                     scanV{0.f};
+    za::Vector<const cvar_t*> seen;
+    float                     clickV{-1.f};
+    cvar_t*                   pick{nullptr}; // Glass Cannon's
+    float                     was{0.f};
+    float                     want{0.f};
+    float                     wasDropdown{0.f};
+    testkit::Tally            tally;
+};
+RunPanelTest rpt; // seat-shared
+
+constexpr const char* runPanelName   = "runpanel_test";
+constexpr int         runPanelGiveUp = 72 * 30; // frames a step may take (the start map's load included)
+
+// The map's teleporter to the start map (vrstart's: a trigger_changelevel, "map" "start"): its box's middle and floor.
+[[nodiscard]] bool runPanelPortal(glm::vec3& mid, glm::vec3& floor)
+{
+    const char* data = cl.worldmodel ? cl.worldmodel->entities : nullptr;
+    while (data)
+    {
+        data = COM_Parse(data);
+        if (!data || com_token[0] != '{')
+        {
+            break;
+        }
+        bool trigger = false, toStart = false;
+        char model[16]{};
+        while (data)
+        {
+            data = COM_Parse(data);
+            if (!data || com_token[0] == '}')
+            {
+                break;
+            }
+            char key[64];
+            q_strlcpy(key, com_token, sizeof(key));
+            data = COM_Parse(data);
+            if (!data)
+            {
+                break;
+            }
+            if (!q_strcasecmp(key, "classname"))
+            {
+                trigger = !q_strcasecmp(com_token, "trigger_changelevel");
+            }
+            else if (!q_strcasecmp(key, "map"))
+            {
+                toStart = !q_strcasecmp(com_token, "start");
+            }
+            else if (!q_strcasecmp(key, "model"))
+            {
+                q_strlcpy(model, com_token, sizeof(model));
+            }
+        }
+        for (int i = 1; trigger && toStart && model[0] && i < MAX_MODELS && cl.model_precache[i]; i++)
+        {
+            const qmodel_t* m = cl.model_precache[i];
+            if (!q_strcasecmp(m->name, model))
+            {
+                const glm::vec3 lo{m->mins[0], m->mins[1], m->mins[2]}, hi{m->maxs[0], m->maxs[1], m->maxs[2]};
+                mid   = (lo + hi) * 0.5f;
+                floor = {mid.x, mid.y, lo.z};
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void runPanelEnd()
+{
+    RunPanelTest& t = rpt;
+    if (t.pick)
+    {
+        Cvar_SetValueQuick(t.pick, t.was);
+    }
+    st.mock[HAND_MAIN].on = false;
+    Cvar_SetValueQuick(&vr_menu_dropdown, t.wasDropdown);
+    Cmd_ExecuteString("-attack", src_command);
+    t.step = -1;
+    t.tally.verdict(runPanelName);
+}
+
+void runPanelTest_f()
+{
+    readMap();
+    rpt             = RunPanelTest{};
+    rpt.wasDropdown = vr_menu_dropdown.value;
+    Cvar_SetValueQuick(&vr_menu_dropdown, 0.f); // (a click steps a choice)
+    const int gc = runsetup::find("glasscannon");
+    rpt.pick     = gc >= 0 ? runsetup::at(gc).pick : nullptr;
+    rpt.was      = rpt.pick ? rpt.pick->value : 0.f;
+    rpt.step     = 0;
+    Con_Printf("%s: started (%s)\n", runPanelName, vrActive() ? "headset" : "flat screen");
+}
+
+void runPanelTestFrame()
+{
+    RunPanelTest& t = rpt;
+    if (t.step < 0)
+    {
+        return;
+    }
+    const char* name = runPanelName;
+    if (++t.frames > runPanelGiveUp)
+    {
+        t.tally.check(false, name, va("step %d: timed out", t.step));
+        runPanelEnd();
+        return;
+    }
+    const auto next = [](int step)
+    {
+        rpt.step   = step;
+        rpt.frames = 0;
+    };
+    const int  page = menu::pageByTitle("Next Run");
+    const bool vr   = vrActive();
+    switch (t.step)
+    {
+        case 0:
+        {
+            for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
+            {
+                t.panel = st.panels[i].page == page && page >= 0 ? i : t.panel;
+            }
+            const bool portal = runPanelPortal(t.portal, t.floor);
+            t.tally.check(t.panel >= 0, name, "the map has the Next Run panel (func_vr_worldui \"Next Run\")");
+            t.tally.check(portal, name, "the map has the teleporter to the start map");
+            if (t.panel < 0 || !portal || !t.pick)
+            {
+                runPanelEnd();
+                return;
+            }
+            // (vrstart's teleporter faces south, vrstart_gen.py GATE: one steps in facing north, +y; left is -x)
+            const glm::vec3 facing{0.f, 1.f, 0.f}, left{-1.f, 0.f, 0.f};
+            t.stand        = {t.floor.x - facing.x * 56.f, t.floor.y - facing.y * 56.f, t.floor.z + 26.f};
+            const Panel& p = st.panels[t.panel];
+            if (!vr)
+            {
+                t.tally.check(!shown(p) && !worldui::showsPage(page),
+                              name,
+                              "flat screen: the panel is not shown (its rows are the headset's)");
+                Cbuf_InsertText(va("setpos %g %g %g 0 90 0\n", t.portal.x, t.portal.y, t.floor.z + 26.f));
+                next(20);
+                return;
+            }
+            const glm::vec2 to{p.origin.x - t.stand.x, p.origin.y - t.stand.y};
+            const glm::vec2 dir      = glm::normalize(to);
+            const float     side     = glm::dot(dir, glm::vec2{left.x, left.y});
+            const float     facesYou = glm::dot(glm::vec2{p.normal.x, p.normal.y}, -dir);
+            t.tally.check(side > 0.85f,
+                          name,
+                          va("the panel is left of the teleporter as one faces it (%.0f degrees off the left, %.0f units)",
+                             glm::degrees(za::acos(za::clamp(side, -1.f, 1.f))),
+                             glm::length(to)));
+            t.tally.check(facesYou > 0.85f, name, "... its face turned to the teleporter's step");
+            t.tally.check(za::fabs(p.origin.z - (t.floor.z + 46.f)) < 20.f,
+                          name,
+                          va("... its middle near eye height (%.0f units over the step)", p.origin.z - t.floor.z));
+            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n",
+                               t.stand.x,
+                               t.stand.y,
+                               t.stand.z,
+                               glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+            next(1);
+            return;
+        }
+        case 1:
+        {
+            // Drawn, then a laser from the step's eye to the panel's middle meets it, nothing in the way.
+            const Panel& p = st.panels[t.panel];
+            if (t.frames < 6 || !p.drawn || !p.face.tex)
+            {
+                return;
+            }
+            t.tally.check(p.halfH > p.halfW,
+                          name,
+                          va("the panel is drawn, taller than wide (%.0f x %.0f units)", p.halfW * 2.f, p.halfH * 2.f));
+            const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+            Hit             h;
+            const float     reach = za::max(vr_worldui_reach.value, p.reach);
+            t.tally.check(intersect(t.panel, eye, glm::normalize(p.origin - eye), reach, h) &&
+                              clearLine(eye, h.point + p.normal),
+                          name,
+                          va("a laser from the teleporter's step meets it (%.0f units, reach %.0f)",
+                             glm::distance(eye, p.origin),
+                             reach));
+            st.mock[HAND_MAIN] = {true, t.panel, {0.67f, 0.01f}};
+            t.scanV            = 0.01f;
+            next(2);
+            return;
+        }
+        case 2:
+        {
+            // Down the face, a step a frame: each row's setting under the pointer (the mouse moved there last frame).
+            cvar_t*     setting = nullptr;
+            const char* row     = pm().hit.valid && pm().hit.panel == t.panel ? menu::worldRow(t.panel, setting) : "";
+            if (row[0] && setting &&
+                !za::anyOf(t.seen.begin(), t.seen.end(), [&](const cvar_t* c) { return c == setting; }))
+            {
+                t.seen.pushBack(setting);
+                if (setting == t.pick)
+                {
+                    t.clickV = t.scanV; // (a step inside its row's top)
+                }
+            }
+            t.scanV += 0.01f;
+            if (t.scanV < 0.99f)
+            {
+                st.mock[HAND_MAIN].face.y = t.scanV;
+                return;
+            }
+            int        missing = 0;
+            za::String names;
+            for (int i = 0; i < runsetup::count(); i++)
+            {
+                const runsetup::Mutator& m = runsetup::at(i);
+                if (!m.isShown() || !m.ownRow || !ZA_STRCMP(m.id, "skill") || runsetup::forcedValue(i) >= 0)
+                {
+                    continue;
+                }
+                if (!za::anyOf(t.seen.begin(), t.seen.end(), [&](const cvar_t* c) { return c == m.pick; }))
+                {
+                    missing++;
+                    names += za::String{va("%s ", m.id)};
+                }
+            }
+            t.tally.check(missing == 0,
+                          name,
+                          va("every Run Setup choice has its row on the panel (%d settings found)%s%s",
+                             static_cast<int>(t.seen.size()),
+                             missing ? ": missing " : "",
+                             names.cStr()));
+            const int skillRow = runsetup::find("skill");
+            t.tally.check(skillRow >= 0 && !za::anyOf(t.seen.begin(),
+                                                      t.seen.end(),
+                                                      [&](const cvar_t* c) { return c == runsetup::at(skillRow).pick; }),
+                          name,
+                          "... and no Difficulty (the start map's halls choose it)");
+            if (t.clickV < 0.f)
+            {
+                t.tally.check(false, name, "Glass Cannon's row found");
+                runPanelEnd();
+                return;
+            }
+            st.mock[HAND_MAIN].face = {0.67f, t.clickV};
+            next(3);
+            return;
+        }
+        case 3:
+            if (t.frames < 2)
+            {
+                return; // (the mouse there)
+            }
+            Cmd_ExecuteString("+attack", src_command);
+            next(4);
+            return;
+        case 4:
+        {
+            const bool changed = t.pick->value != t.was;
+            if (!changed && t.frames < 10)
+            {
+                return;
+            }
+            Cmd_ExecuteString("-attack", src_command);
+            t.want = t.pick->value;
+            t.tally.check(changed,
+                          name,
+                          va("a click on Glass Cannon's row changed %s (%g -> %g)", t.pick->name, t.was, t.want));
+            za::Vector<cvar_t*>    settings;
+            za::Vector<za::String> values;
+            menu::worldPageValues(menu::pageByTitle("Run Setup"), settings, values);
+            t.tally.check(za::anyOf(settings.begin(), settings.end(), [&](const cvar_t* c) { return c == t.pick; }),
+                          name,
+                          "... the flat Run Setup screen's own setting");
+            const bool said = ZA_STRSTR(runsetup::summary(true, false), "Glass cannon") != nullptr;
+            t.tally.check(said == (t.want != 0.f), name, va("... the summary says so (%s)", runsetup::summary(true, false)));
+            st.mock[HAND_MAIN].on = false;
+            // Into the teleporter (its middle, facing in): the start map with this run.
+            Cbuf_InsertText(va("setpos %g %g %g 0 90 0\n", t.portal.x, t.portal.y, t.floor.z + 26.f));
+            next(5);
+            return;
+        }
+        case 5:
+        {
+            const bool inStart = cls.signon == SIGNONS && cl.worldmodel && ZA_STRSTR(cl.worldmodel->name, "/start.bsp");
+            if (!inStart)
+            {
+                return;
+            }
+            const int gc = runsetup::find("glasscannon");
+            t.tally.check(runsetup::activeValue(gc) == static_cast<int>(t.want),
+                          name,
+                          va("into the teleporter: the start map with the panel's run (vr_run_glasscannon %d, %s)",
+                             runsetup::activeValue(gc),
+                             runsetup::summary(false, false)));
+            t.tally.check(key_dest == key_game, name, "... no Run Setup screen opened");
+            runPanelEnd();
+            return;
+        }
+        case 20:
+        {
+            // Flat screen: the teleporter opens the flat Run Setup screen (the map stays).
+            if (menu::currentPage() != menu::pageByTitle("Run Setup") || key_dest != key_menu)
+            {
+                return;
+            }
+            t.tally.check(cl.worldmodel && ZA_STRSTR(cl.worldmodel->name, "/vrstart.bsp"),
+                          name,
+                          "flat screen: into the teleporter, the Run Setup screen opens (the map stays)");
+            runPanelEnd();
+            return;
+        }
+        default:
+            runPanelEnd();
+            return;
+    }
+}
+
 } // namespace
 
 namespace qvr::worldui
@@ -3334,6 +3706,7 @@ void registerCommands()
     Cmd_AddCommand("vr_worldui_head_test", headTest_f);
     Cmd_AddCommand("vr_worldui_idle_test", idleTest_f);
     Cmd_AddCommand("vr_worldui_map_test", mapTest_f);
+    Cmd_AddCommand("vr_runpanel_test", runPanelTest_f);
 }
 
 } // namespace qvr::worldui

@@ -127,8 +127,9 @@ void              beforeMapLoad(bool loadingSave);
 // The hub (a VR map, not a run): the mutators back to their defaults (the presets stay as they are).
 void endRun();
 
-// "Hard / Unleashed / Pistol start": the picks (the screen) or the run's.
-[[nodiscard]] const char* summary(bool picks);
+// "Hard / Unleashed / Pistol start": the picks (the screen) or the run's. `withSkill` false: the difficulty left out (a
+// start map's skill halls choose it: vrstart's Next Run panel).
+[[nodiscard]] const char* summary(bool picks, bool withSkill = true);
 
 // A saved game's run summary, from its `// qvr_run` line (`text`: the save's head), without loading it or changing the
 // run: Select Campaign's and the Map Library's Continue (vr_continue.cpp). `saveSkill`: the save's own skill (a save

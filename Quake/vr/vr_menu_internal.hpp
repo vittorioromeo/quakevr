@@ -299,6 +299,10 @@ struct Item
     };
     Mode mode{AnyMode};
 
+    // A row kept at least this high, its text centred in it (menu pixels; 0: its own): vrstart's Next Run panel's held
+    // line in an icon row's place, so the panel's size never changes (vr_menu_runsetup.inc runSetupRow).
+    int minHeight{0};
+
     [[nodiscard]] Item bothModes() const&
     {
         return Item{*this}.bothModes();

@@ -124,6 +124,11 @@ void zoom_f();
 // out their list and help in it.
 [[nodiscard]] int menuHeight();
 
+// A world panel's own menu height (vr_worldui.cpp, its map's `menuheight`: a tall panel's page shows more rows), set
+// while the menu draws or handles that panel (vr_menu_instances.inc WorldScope), 0 after: the menus' own. The rows'
+// spacing shrinks to match (their height times spacing kept: the panel's letters as sharp), never below 1.
+void setWorldHeight(int menuPixels);
+
 // Once per frame, before the controller buttons become keys: where each hand points on the panel;
 // the pointing hand's spot is the menu's mouse.
 void update(const hands::State& s);

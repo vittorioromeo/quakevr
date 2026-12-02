@@ -77,8 +77,11 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageConsole();
 [[nodiscard]] za::Vector<Item> pageMaps();
 [[nodiscard]] za::Vector<Item> pageRunSetup();
-[[nodiscard]] bool             runSetupStale(); // (vr_menu_runsetup.inc: a row held or let go since it was built)
-void openRunSetupCampaign(int index);           // Official Campaigns' row: the Run Setup screen, then the campaign
+[[nodiscard]] bool             runSetupStale();   // (vr_menu_runsetup.inc: a row held or let go since it was built)
+[[nodiscard]] za::Vector<Item> pageRunSetupHub(); // (vrstart's Next Run panel: the same rows, vr_menu_runsetup.inc)
+[[nodiscard]] bool             runSetupHubStale();
+[[nodiscard]] bool             runSetupHubStart(); // (the hub's teleporter with that panel: the run started at once)
+void openRunSetupCampaign(int index);              // Official Campaigns' row: the Run Setup screen, then the campaign
 void openRunSetupExperimental(int index); // AD's, Dwell's row after its experimental notice: the same screen, then its launch
 void openRunSetupArena(); // Arena Mode's row after its experimental notice: the arena's own screen, then the arena
 // (Settings with their home on another page link to it: one home per setting.)
@@ -508,6 +511,8 @@ inline constexpr Page pages[] = {
     // vrstart's settings pavilion's panels (vr_menu_settings.inc), with the two above: shown in the world only.
     {"Body and Hands", pageStartBody, pageBodyDisplay, LevelStandard},
     {"Weapons and Play", pageStartWeapons, pageBodyDisplay, LevelStandard},
+    // vrstart's Next Run panel left of the hub's teleporter (vr_menu_runsetup.inc): Run Setup's rows, the headset's.
+    {"Next Run", pageRunSetupHub, pageRunSetup, LevelStandard},
 #ifndef QVR_RELEASE
     {"Tunables", pageTunables, pageDebug, LevelDeveloper}, // a development build's (vr_menu_tunables.inc; vr_tunables.cpp)
     // Its submenus, a page a depth (titled with the submenu shown: tunablesTitle).
@@ -609,6 +614,7 @@ inline constexpr PageModeTag pageModeTags[] = {
     {pageFlatThirdPerson, Item::FlatOnly}, // flatscreen play's third-person camera
     {pageControlsDesktop, Item::FlatOnly}, // keyboard, mouse and gamepad (Ironwail's)
     {pageDoom, Item::VrOnly},              // Doom on the wrist gadget or its floating panel (optfix)
+    {pageRunSetupHub, Item::VrOnly},       // vrstart's Next Run panel (a flat screen: the Run Setup screen)
 };
 
 struct PageModes
@@ -681,13 +687,15 @@ consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
 // (applyFilter), whatever Hide or Grey says.
 [[nodiscard]] inline bool worldPanelPage(int page)
 {
-    constexpr PageRef worldPages[] = {pageTutorialTurning,
-                                      pageTutorialMoving,
-                                      pageTutorialSwimming,
-                                      pageTutorialWeapons,
-                                      pageTutorialFlashlight,
-                                      pageStartBody,
-                                      pageStartWeapons};
+    constexpr PageRef worldPages[] =
+        {pageTutorialTurning,
+         pageTutorialMoving,
+         pageTutorialSwimming,
+         pageTutorialWeapons,
+         pageTutorialFlashlight,
+         pageStartBody,
+         pageStartWeapons,
+         pageRunSetupHub};
     for (const PageRef p : worldPages)
     {
         if (page == pageIndex(p))
