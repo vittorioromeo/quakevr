@@ -2515,9 +2515,10 @@ void climbCheck_f()
     }
     else if (!ZA_STRCMP(what, "jumped"))
     {
-        // (ropemove) and pushed the view's way (vr_rope_jump_push) over the rope's own level speed at the hands
-        const float yaw  = glm::radians(player->v.v_angle[YAW]);
-        const float push = glm::dot(hv - hh, glm::vec2{za::cos(yaw), za::sin(yaw)});
+        // (ropemove) and the view's way at least vr_rope_jump_push (more with the rope's swing that way)
+        const float     yaw  = glm::radians(player->v.v_angle[YAW]);
+        const glm::vec2 fwd2 = glm::vec2{za::cos(yaw), za::sin(yaw)};
+        const float     push = glm::dot(hv, fwd2) - za::max(0.f, glm::dot(hh, fwd2));
         check(hands == 0 && v.z >= t.handVel.z + 0.6f * vr_rope_jump.value && glm::dot(hv, hh) >= 0.f &&
                   push >= 0.85f * vr_rope_jump_push.value,
               va("jumped off at %.0f up, %.0f level, %.0f the view's way (at least %.0f; the rope's %.0f up, %.0f level)",
@@ -4319,7 +4320,7 @@ void flatTestFrame()
                 const float ahead = glm::dot(glm::vec2{v.x, v.y}, glm::vec2{za::cos(yawR), za::sin(yawR)});
                 const bool ok = t.pole ? v.z >= 0.85f * vr_pole_jump.value && out >= 0.85f * vr_pole_jump_push.value
                                        : v.z >= 0.6f * vr_rope_jump.value && // (its swing from the walk in adds or takes some)
-                                             ahead >= 0.6f * vr_rope_jump_push.value;
+                                             ahead >= 0.85f * vr_rope_jump_push.value; // (a swing back cancelled)
                 const char*
                     what = t.pole
                                ? va("jumped off the pole: %.0f up (at least %.0f), %.0f level, %.0f of it away from the pole (at least %.0f)",
@@ -4333,7 +4334,7 @@ void flatTestFrame()
                                     0.6f * vr_rope_jump.value,
                                     level,
                                     ahead,
-                                    0.6f * vr_rope_jump_push.value);
+                                    0.85f * vr_rope_jump_push.value);
                 t.tally.check(ok, flatTestName, what);
                 if (ok)
                 {
@@ -4386,6 +4387,9 @@ void flatTestFrame()
                 {
                     // (ropes13) Landed: the same rope walked into again is taken (the retake time past, on the ground once).
                     t.ropesBefore = taken;
+                    // (ropemove: the jump pushed him the view's way, past the rope: turned back to it)
+                    const glm::vec2 back{flatTestRope.x - player->v.origin[0], flatTestRope.y - player->v.origin[1]};
+                    t.yaw = glm::degrees(za::atan2(back.y, back.x));
                     Cbuf_AddText("+forward\n");
                     flatTestNext(t, 52);
                     return;
