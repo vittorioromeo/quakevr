@@ -23,6 +23,8 @@ Flat-screen or VR: Debug > Pose Line-up > pick an armed humanoid kind (try Death
 Flat-screen or VR: in a game you joined (not hosted), take the toolgun (Debug > Cheats and Recording > A Toolgun in Your Hand): spawn a crate, pick it with the Spawn tool's pick, scale it by a handle of the Scale tool's box, lift and freeze it with the physgun, then remove it: each works, and the host sees every change. {tags:vr,flatscreen,multiplayer} {test:toolsync_mp}
 Flat-screen or VR: in a game you joined, set the Ladder's or the Rope's length on the spawn panel and spawn one: it is made with your settings, not the host's (the host sees the same ladder). {tags:vr,flatscreen,multiplayer} {test:toolsync_mp}
 Flat-screen or VR: AD's death guard and crossbow knight bend their elbows and swing their upper arms further in: in the Rig Studio (Pose Studio) pose a shotgun held across the chest and a pistol at the chest on each, the hands now reach in close; their frozen Carry poses shifted a little (hands up to about 3 units, towards where your keys put them) {tags:vr,flatscreen,enemies,mods,ad,tools} {test:ad_knights_armed}
+VR: with Arm-Swing Sprint on and a gun in each hand, swing your arms in turn at your sides, then in front, then pumping by the chest, then low by the legs: each ramps you up to the sprint within about two seconds. {tags:vr} {test:vr_armrun}
+VR: with Arm-Swing Sprint on, wave or pump one hand alone, or bob both hands together as if aiming: the speed stays at the base (the live readout in Debug > Reports names why each pump was rejected). {tags:vr} {test:vr_armrun}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
