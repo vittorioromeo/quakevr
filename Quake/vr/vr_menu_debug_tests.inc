@@ -993,6 +993,14 @@ za::Vector<Item> pageDebugTests()
             .help("vr_flatcrouchads_test [seat] [shot] (-flatscreenmode, a two-handed gun held): on the sights upright, then "
                   "crouched: each arm's elbow bend, height over the shoulder and upper arm angle, natural and crouched as upright. "
                   "\"seat\": seat 2's player (seat_join first) as seat 1 sees him. Lines and a verdict (flatcrouchads)."),
+        command("Underwater Warp per Seat Test", "vr_water_seat_test 1")
+            .help("vr_water_seat_test <wet seats> (-flatscreenmode splitscreen, seat_join first; 1: seat 1, 2: seat 2, 3: both, "
+                  "0: neither): those seats' views forced under water, the others dry; the window read with and without the "
+                  "warp: each wet seat's tile changes, each dry one's not. Verdict water_seat_test."),
+        command("Hold Seat 1 Under Water", "vr_water_seat_test 1 hold")
+            .help("vr_water_seat_test 1 hold: seat 1's view kept under water and the other seats' dry, to look at the "
+                  "splitscreen warp (only seat 1's tile wobbles). Release Seats' Water puts them back."),
+        command("Release Seats' Water", "vr_water_seat_test -1").help("vr_water_seat_test -1: the seats' views as they are."),
         command("Lying Body Report", "vr_body_lie_report")
             .help("vr_body_lie_report (run it twice: the first arms it): the body's joints over the real floor, the knees' "
                   "bend, each holster and pouch from its bone and from the eye (body_lie: lines)."),

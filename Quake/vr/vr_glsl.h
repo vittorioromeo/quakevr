@@ -51,6 +51,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     "layout(location=12) uniform vec4 PostView; // QVR: the view's drawn size (xy, pixels: its targets may be larger, dynamic resolution's ceiling: vr/vr_stereo.hpp ViewSize), zw its lower left corner in the target (0 but the in-tile pass's part of an image: vr_eye_rect_place)\n" \
     "layout(location=13) uniform vec4 BloomMap; // QVR: QvrViewUV's map of the glow (vr/vr_bloom.cpp)\n"                                                                                                                                                                                 \
     "layout(location=14) uniform vec4 SceneMap; // QVR: ... of the scene's colours (WaterScene)\n"                                                                                                                                                                                       \
+    "layout(location=15) uniform vec4 WaterTile; // QVR: splitscreen (uwseat): the seat's tile this draw warps in (x, y, w, h, pixels; w 0: the whole view)\n"                                                                                                                           \
     "\n" QVR_TONE_GLSL QVR_VIEW_UV_GLSL
 
 // under water, the view wobbled and blurred; the bloom added
@@ -60,17 +61,23 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     "	if (WaterParams.y + WaterParams.z > 0.0) // QVR: under water: a slow wobble of the direction looked in, in the world\n"                                     \
     "	{ // (the same in both eyes, fixed to the world as the head turns), and a little blur\n"                                                                    \
     "		vec2 buv0 = buv; // (the UI mask is read here: unwarped)\n"                                                                                                \
-    "		vec2 size = pp_size;\n"                                                                                                                                    \
-    "		vec2 ndc = buv * 2.0 - 1.0;\n"                                                                                                                             \
+    "		vec4 tile = WaterTile.z > 0.0 ? WaterTile / pp_size.xyxy : vec4(0.0, 0.0, 1.0, 1.0); // QVR: the view's part warped (uv)\n"                                \
+    "		vec2 lo = WaterTile.z > 0.0 ? vec2(0.0) : vec2(-1.0); // QVR: a tile's taps kept in it (the whole view's: as they were)\n"                                 \
+    "		vec2 tuv = (buv - tile.xy) / tile.zw;\n"                                                                                                                   \
+    "		vec2 size = pp_size * tile.zw;\n"                                                                                                                          \
+    "		vec2 ndc = tuv * 2.0 - 1.0;\n"                                                                                                                             \
     "		vec3 dir = normalize(WaterFwd + WaterLeft * ((ndc.x - WaterProj.x) / WaterProj.y) + WaterUp * ((ndc.y - WaterProj.z) / WaterProj.w));\n"                   \
     "		float t = WaterParams.x;\n"                                                                                                                                \
     "		vec2 w = vec2(sin(dot(dir, vec3(6.1, 2.3, 4.7)) + t * 1.1) + 0.5 * sin(dot(dir, vec3(-3.7, 8.3, 2.9)) - t * 1.6),\n"                                       \
     "			sin(dot(dir, vec3(2.9, -5.9, 6.3)) + t * 0.9) + 0.5 * sin(dot(dir, vec3(7.7, 1.9, -4.9)) + t * 1.4));\n"                                                  \
     "		vec2 aspect = vec2(size.y / size.x, 1.0);\n"                                                                                                               \
-    "		buv = clamp(buv + w * (WaterParams.y * aspect), vec2(0.0), vec2(1.0));\n"                                                                                  \
+    "		tuv = clamp(tuv + w * (WaterParams.y * aspect), vec2(0.0), vec2(1.0));\n"                                                                                  \
+    "		buv = tile.xy + tuv * tile.zw;\n"                                                                                                                          \
     "		vec2 b = max(WaterParams.z, 0.5 / size.y) * aspect;\n"                                                                                                     \
-    "		out_fragcolor.rgb = (texture(WaterScene, QvrViewUV(buv + b, SceneMap)).rgb + texture(WaterScene, QvrViewUV(buv - b, SceneMap)).rgb +\n"                    \
-    "			texture(WaterScene, QvrViewUV(buv + vec2(b.x, -b.y), SceneMap)).rgb + texture(WaterScene, QvrViewUV(buv + vec2(-b.x, b.y), SceneMap)).rgb) * 0.25;\n"     \
+    "		out_fragcolor.rgb = (texture(WaterScene, QvrViewUV(tile.xy + clamp(tuv + b, lo, 1.0 - lo) * tile.zw, SceneMap)).rgb +\n"                                   \
+    "			texture(WaterScene, QvrViewUV(tile.xy + clamp(tuv - b, lo, 1.0 - lo) * tile.zw, SceneMap)).rgb +\n"                                                       \
+    "			texture(WaterScene, QvrViewUV(tile.xy + clamp(tuv + vec2(b.x, -b.y), lo, 1.0 - lo) * tile.zw, SceneMap)).rgb +\n"                                         \
+    "			texture(WaterScene, QvrViewUV(tile.xy + clamp(tuv + vec2(-b.x, b.y), lo, 1.0 - lo) * tile.zw, SceneMap)).rgb) * 0.25;\n"                                  \
     "		if (WaterParams.w > 0.0) // QVR: flat: the 2D layer (menu, console, HUD) over the scene: any pixel it covers (alpha, 2 bits: a fade too) stays unwarped\n" \
     "		{\n"                                                                                                                                                       \
     "			vec4 ui = texture(WaterScene, QvrViewUV(buv0, SceneMap));\n"                                                                                              \
