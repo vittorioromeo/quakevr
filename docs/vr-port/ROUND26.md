@@ -16128,6 +16128,25 @@ vr_flat_mantle_hand_back (default 1, 0..8 units) shifts the mantle palm/elbow to
 ## MP harness games skip autoexec.cfg (branch agent/netsafefix, 2026-12-02)
 mp_netsafe (the MP suite's mandatory first case) failed on next for walljump3: fence/httpfence "exited (code 0)" before their refusals. No engine regression (clean origin/next passes 14/0): the kit base's id1/autoexec.cfg is the last run.sh script, rewritten by every run; a run.sh test in the same tree (tunables_test, ending in quit) wrote it after mp_test emptied it, and the next harness game ran it and quit. Every harness game now starts with -noautoexec (mp_harness.py Instance.autoexec, default False; mp_dedicated's server sets it True, as it checks server.cfg runs after autoexec.cfg). Repro: scratch-style race (rewrite autoexec.cfg with quit mid-run): old harness mp_netsafe 6/1, fixed 14/0.
 (uwseat, uwmenu follow-up; branch agent/uwseat, 2026-12-02) Splitscreen's underwater warp is per seat: each tile is warped by its own view only (one seat in water, the other dry: only the first tile wobbles and blurs; before, the last seat's state warped the whole window or nothing). SCR_DrawSeatPass records each seat's warp after its view (VR_WaterSeatDrawn: wobble, blur, projection, axes, its tile); GL_PostProcess draws the post once per tile, scissored, with that seat's uniforms and the new WaterTile (location 15, vr_glsl.h: the wobble's directions, aspect and clamp in the tile; the taps kept in it). The window is still drawn once in all (a gap no tile covers, scr_splitlayout 4 with 3 seats, gets one unwarped draw first). The post-process is on or off for the whole frame in splitscreen (every view's target the same), from the seats' last frame: a seat going under warps a frame late. Single view and VR: the same math (WaterTile 0: the whole view). New profiler GPU scope "post-process". Test aid: vr_water_seat_test <wet seats mask> (Debug > Tests: Underwater Warp per Seat Test, Hold Seat 1 Under Water, Release), `hold` keeps the seats so (-1 ends it). Tests: Misc/quakevr/water_ui_test.sh 16/0 (flat 2/0, split 2/0, seat 1 wet 3/0: tile 1.60% of pixels changed by the warp, the dry tile 11 px; seat 2 wet 3/0; both wet 3/0; both dry 3/0). Cost (2 seats, e1m1, 960x540 mock, busy machine, Release): post-process GPU 0.114-0.117 ms before (one whole-window draw) vs 0.089-0.113 after (two tile draws); frame times swung 5.5-17.8 ms from the machine's load, so no frame-ms claim.
+## Rope hands off the rope after a mantle, ropefix5 (branch agent/ropefix5, 2026-12-02)
+His flat notes 2026-12-02 ("working fine in my first test in vrropes, then I entered some test scenarios, then vrropes
+again, and it broke"; in flat splitscreen "player 1 is bugged while player 2 poses are perfect"; rope_broken_1202.webp).
+- Cause: a flat mantle's hand plant (vr_climb.cpp Pin::plant, mantleanim/mantle4) stayed on after the mantle. It is kept
+  while the hand eases off the ledge, and only mantlePlant (a ledge's hold) cleared it; a rope's or a rung's hold never
+  calls it. The next rope's hands were then drawn at the push off's keep (climb::drawnShare 0: at their own flat places,
+  the arms posed to them, both wrists level, off the rope and pole), in every later map, until another ledge. Per seat
+  (the pins are a seat's part): seat 1 had mantled, seat 2 had not. Not reproducible on a fresh start (ropefix4).
+- Fix: the plant cleared on a rope or rung hold and once the hand is back at its own place (drawnHandStep).
+- Test: `vr_rope_hop_test [mode|-] [1|2] [each|-] [first last]` (vr_climbrope.cpp; ROPES.md "Tests"; Debug > Tests >
+  Climbable Ropes): the flat rope test in vrropes, then in the same game the flat scenarios, vrtesthall, vrmantle with
+  `vr_flatmantle_test 0`, e1m1, a disconnect, then vrropes and the test again; `2` a coop game with a second flat seat
+  (mock pad) hanging on its own rope beside the test's. vr_rope_flat_test's held check now also wants both held hands
+  drawn fully on their holds. Before: 1-seat `- 1 - 9 10` 1/1 fail, 2-seat full 1/1 fail (drawn 0.00, 432 frames;
+  wrists 0.0 apart). After: 2/0 both. vr_rope_flat_test modes 13/0 rope, pole 12/0, chain 8/0, climb3 12/0, strung 10/0,
+  strungpole 10/0, strungside 9/0, strungcrouch 10/0, poleslide 10/0, slideend 2/0, polejump 8/0, ropejump 7/0, wall 1/0.
+- Pre-existing, the same numbers without the fix (not this change): `slide` 8/1 (palms 0.61 a frame from the body),
+  `slantjump` 5/2 (hands round the pole 0.58 deep; jumped off -200 away), vr_flatmantle_test 39/4 (lips 48..96: the IK
+  stretch at its x1.04 limit, wrists 1.7..2.5 off the arms).
 
 ## redseat: vr_seat_test, gunshape pairs 1, mp_loss smoothness (branch agent/redseat, 2026-12-02)
 
