@@ -56,6 +56,7 @@
 #include "cvars/vr_cvars_rope.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_fatigue.hpp"
+#include "vr_flatmove.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flattp.hpp"
 #include "vr_geom_closest.hpp"
@@ -81,6 +82,7 @@
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -2932,6 +2934,10 @@ struct FlatTest
     // (ropefix4) every frame on it: the most a hand drawn on its hold was pulled off it (view::holdPulled) and the frames
     float pullMost{0.f};
     int   pullBad{0};
+    // (ropefix5) and both hands holding it (climb::ropeLine): the least share either was drawn on its hold
+    // (climb::drawnShare: a mantle's plant left on drew them at its push off's keep, at their own places) and the frames under 1
+    float shareLeast{1.f};
+    int   shareBad{0};
     // (ropeclimb3d, his review 2026-12-01: "the wrists have very sharp angles and the hands are too close to each other")
     // every frame on it, reaching too: the posed wrists' least distance apart, and each wrist's bend (flatHandsLog's: the
     // hand's way to the fingers off the forearm's; mean and worst); the bar's checks (flatBarApartLeast, flatBarBendMost)
@@ -3329,6 +3335,19 @@ void flatPoseSample(FlatTest& t)
     t.poseAxisBad += axisBad ? 1 : 0;
     t.poseGapBad += gapBad ? 1 : 0;
     t.poseElbowBad += elbowBad ? 1 : 0;
+    // (ropefix5) both held: each drawn fully on its hold
+    const float share = za::min(climb::drawnShare(0), climb::drawnShare(1));
+    t.shareLeast      = za::min(t.shareLeast, share);
+    t.shareBad += share < 0.999f ? 1 : 0;
+    if (share < 0.999f && t.shareBad <= 3)
+    {
+        Con_Printf("%s: posed stage %d frame %d: held, the hands drawn on their holds by %.2f %.2f\n",
+                   flatTestName,
+                   t.stage,
+                   t.frames,
+                   climb::drawnShare(0),
+                   climb::drawnShare(1));
+    }
     if (vr_climb_debug.value != 0.f || axisBad || gapBad || elbowBad || armBad)
     {
         Con_Printf(
@@ -3377,15 +3396,17 @@ void flatPoseVerdict(FlatTest& t)
         Con_Printf("%s: PASS %s\n", flatTestName, what);
     }
     // (ropefix4) the drawn hands on their holds, on their wrists: none pulled off past its arm's reach
-    const char* held =
-        va("the drawn hands on their holds, %d frames on it%s: pulled off past the arm %.1f at most (%d frames "
-           "past %.1f)",
-           t.poseFrames,
-           flattp::away() ? " (third person)" : "",
-           t.pullMost,
-           t.pullBad,
-           flatPullMost);
-    const bool heldOk = t.poseFrames >= 10 && t.pullBad == 0;
+    const char* held = va(
+        "the drawn hands on their holds, %d frames on it%s: pulled off past the arm %.1f at most (%d frames "
+        "past %.1f); held, drawn on them by %.2f at least (%d frames under 1)",
+        t.poseFrames,
+        flattp::away() ? " (third person)" : "",
+        t.pullMost,
+        t.pullBad,
+        flatPullMost,
+        t.shareLeast,
+        t.shareBad);
+    const bool heldOk = t.poseFrames >= 10 && t.pullBad == 0 && t.shareBad == 0;
     t.tally.check(heldOk, flatTestName, held);
     if (heldOk)
     {
@@ -4591,6 +4612,280 @@ void flatTest_f()
     if (!ZA_STRCMP(mode, "slideend"))
     {
         flatTest.stage = 62; // (flatfb1124)
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_rope_hop_test [mode] [seats 1|2] [each] (ropefix5, his flat note 2026-12-02: "it was working fine in my first test
+// in vrropes, then I entered some test scenarios, then vrropes again, and it broke again"; and "player 1 is bugged
+// while player 2 poses are perfect" in flat splitscreen): in ONE process, vr_rope_flat_test <mode> in vrropes, then
+// other maps and scenarios (hopList), a disconnect, then vrropes and the same test again; `each`: the test again after
+// every hop (which hop breaks it). `seats 2`: a coop game, a second flat seat joined (a mock pad) before each test.
+// Each run of the rope test counts as one check (its own lines say what failed); the verdict
+// `vr_rope_hop_test: N passed, M failed`. Map loads waited for (a new world, signed on, hopSettle frames for the
+// scenario's commands); the limit per step a safety net (FAIL timed out).
+enum class HopKind
+{
+    command, // console text, then on
+    load,    // console text that loads a map: a new world signed on, then hopSettle frames
+    frames,  // hopSettle frames
+    rope,    // vr_rope_flat_test <mode> run to its verdict
+    test,    // another test's command, run until `running` says it ended (a mantle: what broke the rope's hands)
+    place,   // (two seats) a rope of the second seat's own, him set in the air by it (taken: hanging), hopSettle frames
+};
+struct HopStep
+{
+    HopKind     kind;
+    const char* text;
+    bool (*running)(){nullptr};
+};
+// The hops (his session's kind: the flat scenarios he plays, other test maps, a plain map, a disconnect). A mantle in
+// vrmantle (vr_flatmantle_test's first case) after its scenario and its map.
+constexpr HopStep hopList[] = {
+    {HopKind::load, "vr_scenario flat_mantle_arms"},
+    {HopKind::test, "vr_flatmantle_test 0", &flatmove::mantleTestRunning},
+    {HopKind::load, "vr_scenario flat_tp_body"},
+    {HopKind::load, "vr_scenario flat_legsweep"},
+    {HopKind::load, "vr_scenario flat_grab_pull"},
+    {HopKind::load, "vr_scenario flat_swim"},
+    {HopKind::load, "vr_scenario tutorial_ropepit"},
+    {HopKind::load, "vr_scenario ropes"},
+    {HopKind::load, "map vrtesthall"},
+    {HopKind::load, "map vrmantle"},
+    {HopKind::test, "vr_flatmantle_test 0", &flatmove::mantleTestRunning},
+    {HopKind::load, "map e1m1"},
+    {HopKind::command, "disconnect"},
+};
+constexpr const char* hopTestName = "vr_rope_hop_test";
+constexpr int         hopSettle   = 72; // frames after a load (a second of game time: the scenario's commands run)
+constexpr int hopGiveUp = 72 * 180;     // frames a step may take (a rope test's run: well under a minute of game time)
+
+struct HopTest
+{
+    za::Vector<HopStep> steps;
+    int                 step{-1};   // -1 off
+    int                 frames{0};  // settling frames counted
+    int                 age{0};     // frames the step has taken
+    int                 worlds{0};  // server worlds made (serverReset)
+    int                 worldAt{0}; // when the step began
+    bool                began{false};
+    bool                twoSeats{false};
+    char                mode[32]{};
+    const char*         after{"the first load"}; // the last hop, for the rope run's line
+    testkit::Tally      tally;
+};
+HopTest hopTest; // seat-shared: a test's state (runs across map loads: not reset by serverReset)
+
+void hopPush(HopKind kind, const char* text)
+{
+    hopTest.steps.pushBack(HopStep{kind, text, nullptr});
+}
+
+// vrropes loaded (with the second seat joined) and the rope test run there.
+void hopPushRopeRun()
+{
+    hopPush(HopKind::load, "map vrropes");
+    if (hopTest.twoSeats)
+    {
+        hopPush(HopKind::command, "seat_mockpad 0 1\nseat_join 0");
+        hopPush(HopKind::frames, "");
+        hopPush(HopKind::place, "the second seat on a rope");
+    }
+    hopPush(HopKind::rope, "");
+}
+
+void hopNext(HopTest& t); // (below)
+
+// (two seats) The second seat's player (the one that is not the test's), on a rope of his own beside the test's (as the
+// flat test's first: hung near the floor), set in the air by it: taken, he hangs there through the test.
+void hopPlaceSecond()
+{
+    if (!sv.active)
+    {
+        return;
+    }
+    const progs::ServerVm vm;
+    edict_t*              first = progs::localPlayer();
+    for (int i = 0; i < svs.maxclients; i++)
+    {
+        edict_t* p = EDICT_NUM(i + 1);
+        if (!svs.clients[i].active || p == first || p->v.health <= 0.f)
+        {
+            continue;
+        }
+        const glm::vec3 at = flatTestRope + glm::vec3{0.f, 160.f, 1.f};
+        edict_t*        e  = box3d::spawnClass("vr_rope", at, glm::vec3{0.f});
+        if (!e)
+        {
+            hopTest.tally.check(false, hopTestName, "the second seat's rope made");
+            return;
+        }
+        placeWith(e, at, 480.f, 1.5f, 0, 0.f, 1.f, 0.5f, false);
+        for (int k = 0; k < 3; k++)
+        {
+            p->v.origin[k] = p->v.oldorigin[k] = at[k] + glm::vec3{0.f, -12.f, 170.f}[k];
+            p->v.velocity[k]                   = 0.f;
+        }
+        SV_LinkEdict(p, false);
+        Con_Printf("%s: the second seat (client %d) set by its rope %d (the test's player: client %d)\n",
+                   hopTestName,
+                   i,
+                   NUM_FOR_EDICT(e),
+                   first ? NUM_FOR_EDICT(first) - 1 : -1);
+        return;
+    }
+    hopTest.tally.check(false, hopTestName, "a second seat's player in the game");
+}
+
+void hopTest_f()
+{
+    hopTest          = HopTest{};
+    HopTest&    t    = hopTest;
+    const char* mode = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    q_strlcpy(t.mode, !ZA_STRCMP(mode, "-") ? "" : mode, sizeof(t.mode));
+    t.twoSeats      = Cmd_Argc() > 2 && Q_atoi(Cmd_Argv(2)) == 2;
+    const bool each = Cmd_Argc() > 3 && !ZA_STRCMP(Cmd_Argv(3), "each");
+    hopPush(HopKind::command,
+            t.twoSeats ? "vr_climb_stamina 0\ndisconnect\ndeathmatch 0\ncoop 1\nmaxplayers 4"
+                       : "vr_climb_stamina 0\ndisconnect\ncoop 0\nmaxplayers 1");
+    hopPushRopeRun();
+    // `vr_rope_hop_test <mode> <seats> <each|-> <first> <last>`: hopList's hops first..last alone (0-based)
+    constexpr int hops    = static_cast<int>(sizeof(hopList) / sizeof(hopList[0]));
+    const int     first   = Cmd_Argc() > 4 ? za::clamp(Q_atoi(Cmd_Argv(4)), 0, hops - 1) : 0;
+    const int     last    = Cmd_Argc() > 5 ? za::clamp(Q_atoi(Cmd_Argv(5)), first, hops - 1) : hops - 1;
+    bool          skipped = false, pending = false;
+    for (int i = first; i <= last; i++)
+    {
+        const HopStep& h = hopList[i];
+        // (a scenario sets up single player: the coop game's seats take the map hops, and not a scenario's test)
+        skipped = t.twoSeats && ((h.kind == HopKind::load && !ZA_STRNCMP(h.text, "vr_scenario", 11)) ||
+                                 (h.kind == HopKind::test && skipped));
+        if (skipped)
+        {
+            continue;
+        }
+        hopTest.steps.pushBack(h);
+        pending = true;
+        if (each && (i == last || hopList[i + 1].kind != HopKind::test)) // (not between a map and its test)
+        {
+            hopPushRopeRun();
+            pending = false;
+        }
+    }
+    if (pending)
+    {
+        hopPushRopeRun();
+    }
+    Con_Printf("%s: %d steps, mode \"%s\", %d seat(s)%s\n",
+               hopTestName,
+               static_cast<int>(t.steps.size()),
+               t.mode,
+               t.twoSeats ? 2 : 1,
+               each ? ", the rope test after every hop" : "");
+    hopNext(t);
+}
+
+void hopTestEnd(HopTest& t)
+{
+    t.tally.verdict(hopTestName);
+    t.step = -1;
+}
+
+void hopNext(HopTest& t)
+{
+    t.step++;
+    t.frames  = 0;
+    t.age     = 0;
+    t.began   = false;
+    t.worldAt = t.worlds;
+    if (t.step >= static_cast<int>(t.steps.size()))
+    {
+        hopTestEnd(t);
+        return;
+    }
+    const HopStep& s = t.steps[t.step];
+    if (s.kind == HopKind::command || s.kind == HopKind::load || s.kind == HopKind::test)
+    {
+        Cbuf_AddText(va("%s\n", s.text));
+        if ((s.kind == HopKind::load && ZA_STRCMP(s.text, "map vrropes")) || s.kind == HopKind::test ||
+            (s.kind == HopKind::command && !ZA_STRCMP(s.text, "disconnect")))
+        {
+            t.after = s.text;
+        }
+    }
+    else if (s.kind == HopKind::place)
+    {
+        hopPlaceSecond();
+    }
+    else if (s.kind == HopKind::rope)
+    {
+        Cbuf_AddText(va("vr_rope_flat_test %s\n", t.mode));
+    }
+}
+
+void hopTestFrame()
+{
+    HopTest& t = hopTest;
+    if (t.step < 0)
+    {
+        return;
+    }
+    const HopStep& s       = t.steps[t.step];
+    const bool     signed_ = sv.active && cls.state == ca_connected && cls.signon == SIGNONS;
+    bool           done    = false;
+    switch (s.kind)
+    {
+        case HopKind::command:
+            done = true;
+            break;
+        case HopKind::load:
+            if (t.worlds != t.worldAt && signed_)
+            {
+                done = ++t.frames > hopSettle;
+            }
+            break;
+        case HopKind::frames:
+        case HopKind::place:
+            done = ++t.frames > hopSettle;
+            break;
+        case HopKind::rope:
+            if (flatTest.stage != 0)
+            {
+                t.began = true;
+            }
+            else if (t.began)
+            {
+                const testkit::Tally& r = flatTest.tally;
+                t.tally.check(r.failed == 0 && r.passed > 0,
+                              hopTestName,
+                              va("the rope test after %s: %d of %d checks failed", t.after, r.failed, r.passed + r.failed));
+                if (r.failed == 0 && r.passed > 0)
+                {
+                    Con_Printf("%s: PASS the rope test after %s (%d passed)\n", hopTestName, t.after, r.passed);
+                }
+                done = true;
+            }
+            break;
+        case HopKind::test:
+            if (s.running())
+            {
+                t.began = true;
+            }
+            else
+            {
+                done = t.began;
+            }
+            break;
+    }
+    if (!done && ++t.age > hopGiveUp)
+    {
+        t.tally.check(false, hopTestName, va("timed out: step %d (%s)", t.step, s.text));
+        hopTestEnd(t);
+        return;
+    }
+    if (done)
+    {
+        hopNext(t);
     }
 }
 
@@ -6461,6 +6756,7 @@ void solidTest_f()
 
 void serverReset()
 {
+    hopTest.worlds++; // (ropefix5: vr_rope_hop_test waits for a new world)
     ropes.clear();
     solidTest   = SolidTest{};
     soundTest   = SoundTest{};
@@ -6589,6 +6885,7 @@ void init()
     Cmd_AddCommand("vr_rope_climb_test", climbTest_f);
     Cmd_AddCommand("vr_rope_climb_check", climbCheck_f);
     Cmd_AddCommand("vr_rope_flat_test", flatTest_f);
+    Cmd_AddCommand("vr_rope_hop_test", hopTest_f);
     Cmd_AddCommand("vr_rope_hands_test", handsTest_f);
     Cmd_AddCommand("vr_rope_pause_test", pauseTest_f);
     Cmd_AddCommand("vr_rope_sound_test", soundTest_f);
@@ -6599,6 +6896,7 @@ void init()
 
 void clientFrame()
 {
+    hopTestFrame();
     handSamplerFrame();
     if (pauseTest.stage)
     {
