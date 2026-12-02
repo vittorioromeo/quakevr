@@ -3684,10 +3684,13 @@ HoldPull holdPull; // seat-shared: a test aid, the last drawn seat's hands (vr_r
 // (ropefix4) The head the drawn body is posed under now (vr_view_body.cpp: the state's, the view's ride on it):
 // embedReachNow's shoulders are from it. Not the drawn view's place (r_refdef.vieworg, before): the third-person camera,
 // the orbit aid or a screenshot's view put the shoulder off by the camera's way, and hands held on a rope were pulled off it.
+// (redmantle) Plus a flat mantle's first-person lean as this frame's view took it (climb::mantleViewShifted, stepped
+// before the hands and the body: avatar::pose's reachHead has it too): without it the shoulders lagged the lean a frame,
+// the hands on the ledge were let 2 units past the arms' reach (vr_flatmantle_test: wrists 2.0..2.5 off the arms).
 [[nodiscard]] glm::vec3 reachHead()
 {
     const hands::State& s = hands::current();
-    return s.head + flatplay::bodyRide(s);
+    return s.head + flatplay::bodyRide(s) + climb::mantleViewShifted();
 }
 
 float keepOnArm(int hand, const glm::vec3& from, glm::vec3& pos, const glm::vec3& ctlRot)

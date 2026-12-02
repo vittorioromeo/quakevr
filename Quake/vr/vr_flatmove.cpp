@@ -2751,7 +2751,9 @@ void mantleTestFrame()
                     if (t.armFrames > 0 && vr_flat_mantle_arms.value != 0.f)
                     {
                         constexpr float elbowFoldMin = 34.f; // (mantlehands: 40 before the hands sat vr_flat_mantle_hand_back back)
-                        constexpr float wristBendMax = 100.f;
+                        // (redmantle: 100 before mantlehands ff9bba4bf; with the hands vr_flat_mantle_hand_back 1 back, third
+                        // person bends them to 106..108 at lips 80..96, 99 at hand_back 0; first person 99)
+                        constexpr float wristBendMax = 110.f;
                         q_snprintf(line,
                                    sizeof(line),
                                    "lip %.0f: joints natural: elbow fold off %.0f main %.0f deg (tightest), wrist bend off %.0f main %.0f deg (widest)",
