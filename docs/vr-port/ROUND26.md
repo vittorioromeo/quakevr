@@ -17269,3 +17269,36 @@ shift"); no per-pose exceptions.
 - **Checklist**: the stale "grips stay shared by both" reworded (each kind's grips its own), the "Knight's Grips move
   the AD knights" line retired (they no longer follow the knight: unsharead/unsharead2), the adunshare line's test id
   (no such scene) now ad_knights_armed.
+
+## posepar: the VR Pose Studio's pages (Grips, Keys, View, Snapshots), Redo, Print, and the parity check with the flat Rig Studio (branch agent/posepar, 2026-12-03)
+
+His note (vrragtriggers 2026-12-02 17:20): "I cannot change the default offsets and rotation offsets for the various
+grips ... everything that's available on the IMGUI UI on the flat screen rig studio should also in some way be
+available on the VR pose studio". The inventory, the pages and the check: docs/vr-port/POSE_PARITY.md.
+
+- **The VR panel's pages** (`Quake/vr/vr_posestudio.cpp`): a ninth row at the bottom, on every page: Page (Pose, Grips,
+  Keys, View, Snapshots), Print (`vr_agrunt_pose_dump` + `vr_agrunt_grip_dump`), Redo. Pose: the panel as it was. Grips
+  (the Pose Studio Data window's Grips tab): Hand, Every Weapon / This Weapon, Reset Grip, Place X/Y/Z and Pitch/Yaw/Roll
+  as `[-] value [+]` (a value's press cycles its step: 0.05/0.25/1/5 units, 0.25/1/5/15 degrees). Keys (its Pose Keys
+  tab): < Part > (the key's parts; a gun's Left Grip Place/Turn; Pickup's legs and Chest Bend), X/Y/Z, IK Stretch, Off
+  Hand, Reset Part, Key >, < Pose, Make/Remove Override, Pose >. View (Tools > Layers): Arms on Weapons, Legs, Upper Body
+  Held, Smoothing, Hit Reactions (put back on leaving), Frozen. Snapshots (the Snapshots window): Save New (named by its
+  time), Restore, Forget, < Newer / Older >, the Rig Studio's own file (its window re-reads it: `rigstudio::detail::
+  snapshotsChanged`). Same data, same cvars as the flat studio.
+- **Undo** now snapshots the grips, the pose keys, the IK stretch and the take's chest bends together (Cancel puts all
+  four back; before, the stretch and bends were not undone); **Redo** is new; a run of presses on one value within 2 s is
+  one undo step. `vr_posestudio_page <name|n>` sets the page.
+- **The check** `qvr_checks pose_parity` (in `all`): every flat Rig Studio ImGui label has a row in POSE_PARITY.md (VR
+  with a code token found in `Quake/vr/vr_pose*.cpp`, n/a with a reason, or gap); fails on a missing or stale row, a
+  vanished token, or gaps over the doc's "Gap ceiling" (135). Shown to fail on a new flat button, a removed token and a
+  lowered ceiling (a copy of the tree).
+- **Test**: `vr_scenario posestudio_pages; vr_posestudio_test_pages` (scene `quakevr/scenarios/posestudio_pages.txt`, a
+  shotgun grunt and a two-pistol enforcer 48 units ahead; waits on the subject, gives up after 600 tries): 29 passed.
+  Screenshots: C:/OHWorkspace/qvr-kit/review/posepar/pages.png (Grips, Keys, View; the mock's left hand covers the
+  bottom row).
+- **Still missing in VR** (the table's 135 gap rows): the bone-level authoring (Outliner, Properties, the rest pose, the
+  bone poses' clipboard, Auto Key, weight painting, the studio mesh's display modes), the Timeline's sequences and the
+  Sequence window, Range of Motion, the aim target and Align to Target, a strike's key times and in-between keys (Add/
+  Remove Key, Default Time), its onion skin and IK ghosts, the Subject menu (the subject's weapons, bayonet, armour,
+  Respawn: in VR walk to another humanoid, Debug > Pose Line-up), the Dazzle Shield's Live and Subject Aims, the rigqol
+  windows Problems, Compare, Ghost and Undo History.
