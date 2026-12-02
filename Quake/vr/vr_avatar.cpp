@@ -484,6 +484,17 @@ constexpr float seenGunElbowBack    = 0.f;
 constexpr float flatBoxFeet  = 24.f;
 constexpr float flatLiftMost = 24.f;
 
+// (neckgap) The local body's neck as last posed (solveTorso, not posingOther): its bend off the chest's line, degrees
+// (vr_body_neck_report; the body's neck skirt, make_vrbody.py, keeps any bend closed onto the torso).
+struct NeckBend
+{
+    bool  valid{false};
+    float total{0.f};   // off the chest's line
+    float forward{0.f}; // towards the chest's front (+) or back (-)
+    float side{0.f};    // towards the body's left (+) or right (-)
+};
+NeckBend lastNeckBend; // seat-shared: a debug readout, the last local body posed (any seat's)
+
 void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true)
 {
     const Bind& bd = bind();
@@ -902,6 +913,15 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     const glm::vec3 headAt = top + (posingOther() ? glm::vec3{0.f} : flatplay::headLean(s.headAngles) * (1.f - seen));
     n.rot                  = basis(headAt - n.pos, turn * b.fwd);
     n.size                 = COLLAPSED;
+    if (!posingOther())
+    {
+        const glm::mat3& c = b.bones[Chest].rot;
+        const glm::vec3  d{glm::dot(n.rot[0], c[0]), glm::dot(n.rot[0], c[1]), glm::dot(n.rot[0], c[2])};
+        lastNeckBend = {true,
+                        glm::degrees(za::acos(za::clamp(d.x, -1.f, 1.f))),
+                        glm::degrees(za::atan2(d.z, d.x)),
+                        glm::degrees(za::atan2(-d.y, d.x))}; // (the bone's y is the body's right: basis)
+    }
 
     Bone& h = b.bones[Head];
     h       = Bone{};
@@ -915,6 +935,19 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
 }
 
 } // namespace
+
+void neckReport_f()
+{
+    if (!lastNeckBend.valid)
+    {
+        Con_Printf("vr_body_neck_report: no body posed yet\n");
+        return;
+    }
+    Con_Printf("vr_body_neck_report: the neck %.1f deg off the chest's line (forward %.1f, left %.1f)\n",
+               lastNeckBend.total,
+               lastNeckBend.forward,
+               lastNeckBend.side);
+}
 
 namespace detail
 {

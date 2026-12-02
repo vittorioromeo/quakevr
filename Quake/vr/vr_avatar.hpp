@@ -226,6 +226,8 @@ void embedArmPastFrom(int hand, glm::vec3& seen, glm::vec3& eye);
 // (mantleanim) The arm of `hand`'s upper arm and forearm, unstretched (world units), as last solved for your own body;
 // false: not solved yet.
 [[nodiscard]] bool armBones(int hand, float& upper, float& fore);
+// (neckgap) vr_body_neck_report: your own body's neck as last posed, its bend off the chest's line (degrees: forward, left).
+void neckReport_f();
 // (climbfix) How far (world units) the drawn hand's wrist is from the end of its drawn arm, as last solved for your own body:
 // 0 while the arm reaches it; past all of the arm's reach (stretch, shoulder, soft reach) the hand shows off the wrist.
 [[nodiscard]] float armWristGap(int hand);
