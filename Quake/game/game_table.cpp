@@ -25244,6 +25244,7 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("ArraySet*dw_gt_t", qct::ArraySet_dw_gt_t),
 	QVR_TEST_FN("ArraySet*dw_pt_moved", qct::ArraySet_dw_pt_moved),
 	QVR_TEST_FN("ArrayGet*w", qct::ArrayGet_w),
+	{"item_vr_enfpack", &qct::item_vr_enfpack},
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, 0},

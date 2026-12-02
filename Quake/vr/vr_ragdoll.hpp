@@ -307,5 +307,6 @@ void info_f();
 // (each failure's own line before it).
 void rigSweep_f();
 void rigSpans_f(); // vr_ragdoll_rig_spans <model> [max]: triangles across unjoined bones
+void rigHullsTest_f(); // vr_ragdoll_rig_hulls_test: no part of the armed enforcer's reaches into its cut-out pack (enfpack2)
 
 } // namespace qvr::ragdoll

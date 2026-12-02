@@ -27,13 +27,13 @@ grunt      poison    pack      0.35  0.78  0.18    0.55   0.95   1.00
 grunt      elite     clothes   0.95  0.70  0.18    0.85   0.55   0.00
 grunt      elite     pack      0.95  0.70  0.18    0.75   0.60   0.00
 enforcer   explosive clothes   0.80  0.10  0.07    0.62   0.90   1.00
-enforcer   explosive pack      0.80  0.10  0.07    0.72   1.15   0.00
+enforcer   explosive pack      0.80  0.10  0.07    0.65   0.90   1.00
 enforcer   energy    clothes   0.18  0.40  0.95    0.58   1.20   0.50
-enforcer   energy    pack      0.18  0.40  0.95    0.68   1.20   0.00
+enforcer   energy    pack      0.18  0.40  0.95    0.68   1.15   0.75
 enforcer   flame     clothes   1.00  0.52  0.10    0.58   1.20   0.50
-enforcer   flame     pack      1.00  0.52  0.10    0.68   1.20   0.00
+enforcer   flame     pack      1.00  0.52  0.10    0.60   1.15   0.80
 enforcer   poison    clothes   0.35  0.78  0.18    0.58   1.10   0.60
-enforcer   poison    pack      0.35  0.78  0.18    0.68   1.10   0.00
+enforcer   poison    pack      0.35  0.78  0.18    0.80   0.95   1.00
 enforcer   elite     clothes   0.95  0.70  0.18    0.85   0.60   0.00
 enforcer   elite     pack      0.95  0.70  0.18    0.75   0.70   0.00
 knight     explosive clothes   0.80  0.10  0.07    0.75   0.55   1.00

@@ -16977,3 +16977,54 @@ changed the listen server's edicts straight from the client frame.
   scenario (a remote client spawns, moves, removes; host and other client see it) are not written; the remote
   previews of Scale, Brush and picking; the ragdoll spring is one global in box3d (two players dragging ragdolls at
   once share it); ladders' and ropes' settings are the host's cvars for a remote player's spawn.
+## enfpack2: the enforcer's pack by the armed humanoids' rule, out of its ragdoll, in the toolgun's Items (branch agent/enfpack2, 2026-12-02)
+
+His words (2026-12-02): enforcers wear a backpack only with a ranged weapon and ammunition, as every armed humanoid; the
+enforcer's ragdoll still had a collision shape for the pack; the pack spawnable from the toolgun's Items tab.
+
+- **One rule.** `VR_WP_Spawn` no longer special-cases the enforcer: a pack only when `VR_WP_CarriesRanged` and not
+  `MG3_NoBackpack` (grunts', knights', death knights' rule; MG3's campaign the same). A sword or fists enforcer has none,
+  no loot (`VR_WP_Packless` as for the others), and drops none. The pack is still its own model (`VR_WP_Model`) and fit.
+  The rule has no separate ammo check: an armed humanoid with a ranged weapon carries its reserve (`vr_ag_reserve`).
+- **Ragdoll.** The pack's vertices were cut out of vrenforcer.mdl's triangles but stayed in its vertex list, weighted on
+  the chest, so `fromAuthored` still put them in the chest's hull. A part's hull now takes only vertices that a triangle
+  draws (a part with none drawn, the weapon bone, keeps the old rule). The enforcer's hindmost point is now x -12.97 (it
+  was in the pack, from -23); the worn pack is its own body (`createRagdollPack`) as before. Grunt and knight rigs are
+  unchanged (every part a hull). Debug > Tests: "Enforcer Ragdoll Without Its Pack" (`vr_ragdoll_rig_hulls_test`).
+- **Toolgun.** `item_vr_enfpack` (vr_wornpack.cpp, QUAKED/FGD): `Backpack_Setup` as a dropped pack is, its own model and
+  box, the enforcer's loot (`VR_AM_Row`), kept (no 120 s removal). Items > "Enforcer's Backpack" (appended row in
+  vr_toolgun_packs.inc); permanent placements save it by classname like any item.
+
+Tests: vr_wornpack_test 5 (nailgun enforcer wears its pack; sword and fists enforcers none, no loot; shot, knockdown,
+death loot, taken as before) 9/0; vr_wornpack_test 1 25/0, 33 (wornpull) 12/0; vr_ragdoll_rig_hulls_test 4/0;
+vr_toolgun_permanent_test now makes the enforcer's pack too (its model; new, reload, save/load, removal, physgun move,
+coop) 73/0. Open: placed 64 units ahead of e1m1's start (near its coop starts), the pack was spawned in coop but gone by the check
+(no pickup message; not looked into: the test's spot moved to 160 ahead). Scenario `enfpack2` (vrragtriggers: two nailgun enforcers with packs, a sword one without, the Items
+pack on the floor, physics shapes drawn).
+## stompside: the stomp's sideways weapon rows mirrored for a left-hand weapon (branch agent/stompside, 2026-12-03)
+
+His ask (flat3 item 2): the "stomp_gun_side" rows mirrored for the left hand when dual wielding; one weapon in both
+hands moves both hands one way, left when the main hand is the left one.
+
+- **What changed:** `flatkick::stompSide(hand)`: +1 as set, -1 mirrored. A hand with its own weapon goes its own side
+  (flat play's main hand is the right one; the swap moves weapons, not hands, so a left-hand weapon is the off hand's);
+  an empty hand goes with the other hand's weapon (2H: the holder's side, left when the super shotgun was swapped to the
+  left hand); no weapon at all: +1 (as before). `handsShift`'s stomp branch multiplies Weapon Right by it;
+  `handsTurn(hand)` (now per hand) multiplies Weapon Yaw Left and Roll by it; pitch, up and forward are unchanged.
+  With his promoted rows (Right 4 raise / 2 stamp) the left gun of a pair now goes 4 u left, not right.
+- **Test** `vr_flat_kick_stomp_gun_test` 30/0 (was 20): a fifth case, the super shotgun swapped to the left hand by
+  `impulse 48` (stance in, the right hand on its grip); each case's hold checks every hand's shift and turn against its
+  expected side, and a line per case: dual -> off -2 / main +2, left 2H -> both -2, right 2H and one gun -> both +2. The
+  rows at 0 are read at test values (Right 2, Yaw 6, Roll 6) for that check alone and put straight back, so the drawn
+  pose and the knee clearance are his rows' (stomping at Right 2 for real brings the right knee within 2.6 u of the
+  helping right hand in the left-hand 2H case: a side value he sets is his call). vr_flat_kick_stomp_test 30/0.
+- **Open:** 30/0 before the merge of origin/next; after it 25/5: his promoted stomp rows (Forward -4 raise and stamp,
+  Right 4 / 2, Up (Stamp) 4) bring the knee within 2.4-3.3 u of a gun or hand in every case, the right-hand ones too
+  (their shift is unchanged by this branch), so the 4 u knee check fails on origin/next as well. Left as is: either the
+  check's 4 u goes down to what he accepts in VR/flat, or a row changes; his call. New scene `flat_stomp_side`.
+- **Files:** vr_flatkick.cpp/.hpp (stompSide, handsShift, handsTurn, apply), vr_flatkick_stompgun.cpp.
+- **stompknee (follow-up, branch agent/stompknee, 2026-12-03):** his answer, "please keep my values". The test's knee
+  limit (`kneeClear`) goes from 4 u to 1.5 u, just under the worst with his rows. The five cases: nail pistol 3.27,
+  shotgun 2.38, two shotguns 2.80, super shotgun (right) 1.91, super shotgun (left) 3.62. (The 2.4 worst first reported
+  for stompside left out the right-hand super shotgun case: its line wrapped in the filtered output.) The check stays,
+  so a change that pushes the knee into a gun still fails. vr_flat_kick_stomp_gun_test 30/0.

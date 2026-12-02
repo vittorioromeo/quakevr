@@ -1,0 +1,9 @@
+# flat_stomp_side: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode): the stomp's sideways weapon rows mirrored for a left-hand weapon (ROUND26.md "stompside"; vr_flat_kick_stomp_gun_test).
+title Flat-screen stomp: the held weapons' sideways lift, mirrored on the left hand
+hint Play with -flatscreenmode. Set Debug > Tunables > Front Kick: Stomp: Weapon Right (Raise) to 4 first. Pick up the shotgun on the left too, so there is one in each hand, look almost straight down and press the kick key (middle mouse button): as the knee rises the right gun moves right and the left gun moves left. Drop to the super shotgun in both hands (take it from the floor ahead): both hands move right; press 3 to swap it to the left hand and stomp again: both move left. Put the row back to 0 afterwards.
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+spawn "Shotgun" 40 70
+spawn "Super Shotgun" 40 -70

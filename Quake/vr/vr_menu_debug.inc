@@ -1538,6 +1538,9 @@ za::Vector<Item> pageDebugReports()
         command("Dwell Brute's Spanning Triangles", "vr_ragdoll_rig_spans progs/e2/mon_brute.mdl")
             .help("vr_ragdoll_rig_spans <model> [max]: a rig's triangles whose corners lie on bones not joined to each "
                   "other (they stretch across the ragdoll as its limbs part), each one's vertices and bones, and how many."),
+        command("Enforcer Ragdoll Without Its Pack", "vr_ragdoll_rig_hulls_test")
+            .help("vr_ragdoll_rig_hulls_test: the armed enforcer's ragdoll parts hold nothing of its backpack (a worn pack "
+                  "of its own now), the grunt's and knight's parts each a hull; prints rig_hulls: N passed, M failed."),
         command("Every Ragdoll Rig", "vr_ragdoll_rig_sweep")
             .help("vr_ragdoll_rig_sweep: every monster model with a ragdoll table in the loaded game folders (Arcane Dimensions' with -game ad), its rig derived: how many rigged, and why any did not (\"bone ... got 0 vertices\")."),
         command("Grunt's Ragdoll Rig", "vr_ragdoll_info")
