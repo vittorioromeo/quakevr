@@ -10,6 +10,7 @@ namespace qvr
 
 extern cvar_t vr_mp_watch;
 extern cvar_t vr_mp_avatar_lerp;
+extern cvar_t vr_mp_avatar_smooth;
 extern cvar_t vr_mp_avatar_draw;
 extern cvar_t vr_mp_holsters_on_body;
 extern cvar_t vr_mp_body;

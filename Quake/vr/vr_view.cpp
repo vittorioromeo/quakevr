@@ -7027,8 +7027,11 @@ extern "C" void VR_SetupViewEntities()
         s.muzzleValid[HAND_OFF] = s.muzzleValid[HAND_MAIN] = false;
         s.loadPortValid[HAND_OFF] = s.loadPortValid[HAND_MAIN] = false;
         bodyblood::clear();
+        seatView().drawnFromValid = false;
         return;
     }
+    seatView().drawnFrom      = s.playerOrigin; // (mpsmooth: netDrawnShift)
+    seatView().drawnFromValid = true;
 
     // (The steps' zones, "view ...": docs/vr-port/archive/ROUND22.md, "View entities: zones and trims".)
     {

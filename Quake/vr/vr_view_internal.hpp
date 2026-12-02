@@ -1282,7 +1282,10 @@ struct SeatView
     RevolverDrawn rvEmbedded[2]; // embedghost: a heavy revolver stuck in a body, held by the hand (setupRevolverParts)
     const entity_t* rvEmbeddedSource[2]{}; // its own entity, drawn in entities.rv* in its place this frame (its blood's key)
     Entities entities;
-    bool     weaponCarried[2]{}; // the weapon in the hand is a gun carried by its foregrip (twohand::carriedWeapon)
+    // (mpsmooth) the player's origin the entities were set up from (VR_SetupViewEntities): view::netDrawnShift
+    glm::vec3 drawnFrom{0.f};
+    bool      drawnFromValid{false};
+    bool      weaponCarried[2]{}; // the weapon in the hand is a gun carried by its foregrip (twohand::carriedWeapon)
     twohand::HeldAs drawnAs[2]{{glm::vec3{0.f}, glm::vec3{0.f}, true}, {glm::vec3{0.f}, glm::vec3{0.f}, false}};
     OncePerFrame    oncePerFrame;
     glm::vec3       carriedTip[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // a carried weapon's tip as drawn (setupWeapon)

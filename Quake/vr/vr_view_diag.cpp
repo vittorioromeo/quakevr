@@ -350,6 +350,11 @@ int handBonePoses(const entity_t* e, const float** matrices)
     return 0;
 }
 
+glm::vec3 netDrawnShift(const glm::vec3& origin)
+{
+    return seatView().drawnFromValid ? origin - seatView().drawnFrom : glm::vec3{0.f};
+}
+
 void netHands(VrDrawnHand out[2])
 {
     // A model's model_precache index (the last one found per hand kept: a pointer test a frame).
