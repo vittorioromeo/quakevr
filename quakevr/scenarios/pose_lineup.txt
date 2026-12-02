@@ -1,0 +1,9 @@
+# pose_lineup: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The Pose Line-up (vr_pose_lineup <kind>,
+# Debug > Pose Line-up; vr_poselineup.cpp): this scene opens it for the AD Death Guard; Debug > Pose Line-up has every other
+# kind (the AD Crossbow Knight's too).
+title Pose Line-up: the AD Death Guard, one per weapon category, Pose Studio on
+map vrragtriggers
+god
+notarget
+cmd vr_pose_lineup monster_vr_dguard
+hint Debug > Pose Line-up: pick an armed humanoid kind: a line of them stands ahead, one for each weapon category, frozen, the Pose Studio on. Walk along it and pose each hold.
