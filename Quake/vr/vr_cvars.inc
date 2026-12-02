@@ -1245,6 +1245,8 @@ QVR_CVAR(vr_sbar_offset_yaw, "1.6", CVAR_ARCHIVE)
 QVR_CVAR(vr_sbar_offset_roll, "-0.3", CVAR_ARCHIVE)
 QVR_CVAR(vr_height_calibration, "1.646099", CVAR_ARCHIVE)
 QVR_CVAR(vr_menu_distance, "150", CVAR_ARCHIVE)
+QVR_CVAR(vr_intermission_panel_scale, "2", CVAR_ARCHIVE) // vrmenu3: the end of a level's stats and an episode's end text in the headset, this many times the HUD panel's size (his note e1m2_2026-12-02_17-21-55: "twice as big in VR")
+QVR_CVAR(vr_menu_bindpanel_headset, "1", CVAR_ARCHIVE) // vrmenu3: the headset's menus' bindings reminder (the VR controllers' bound buttons) with Setup Bindings, bottom left (vr_menuui.cpp drawBindPanel)
 // The floating keyboard (vr_vkeyboard.cpp): shown with the menus (0 never); on a flat screen 0 never, 1 with a gamepad as the
 // last input, 2 always (Search, Console, Map Library); its place from the menu panel's bottom middle (cm right, up,
 // towards you: its top edge), its width (a share of the panel's), its tilt back (degrees). Dragged and resized with the laser.

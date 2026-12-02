@@ -17269,6 +17269,38 @@ shift"); no per-pose exceptions.
 - **Checklist**: the stale "grips stay shared by both" reworded (each kind's grips its own), the "Knight's Grips move
   the AD knights" line retired (they no longer follow the knight: unsharead/unsharead2), the adunshare line's test id
   (no such scene) now ad_knights_armed.
+## vrmenu3: four VR menu items: the level-end screen x2, the Console page centred, the laser from the straight fingertip, a VR bindings reminder (branch agent/vrmenu3, 2026-12-02)
+
+His notes: e1m2_2026-12-02_17-21-55 "it's a bit too small. It should be twice as big in VR"; vrfiringrange_2026-12-02_17-05-19
+"It should be placed in the center area that we reserved for all the other screens and panels ... it overlaps the shortcut
+bar"; vrragtriggers_2026-12-02_17-16-34 "the origin should always be as if the finger was fully extended. Do not move the
+laser origin if the finger curls"; vrtesthall_2026-12-02_17-33-11 "a bindings reminder panel in the VR menu with the controller
+bindings ... a setup binding button ... brings the player to the right menu to rebind the controls".
+- **Level end screen:** while cl.intermission (the stats, an episode's end text), shown for the game, the first panel is
+  `vr_intermission_panel_scale` (new, archived, default 2; Advanced Settings > HUD and Menus > Menu, "Level End Screen Size") times
+  the HUD panel's 200 x vr_menu_scale units, grown about its middle (vr_panel.cpp intermissionScale; the canvas's resolution
+  follows). vr_intermission_test checks the height (7/0).
+- **Console page** (the corner's Console button, vr_menu_console.inc): its edges are the VR style's content column's (as
+  Search and the Map Library: columnEdges), no longer "right of the shortcut bar". The drop-down console was already in
+  the central zone (vrconsole). Test `menu_vr consolepagetest` (Debug > Tests > Console Page Test): inside the column,
+  its full width, centred, clear of the bar: 5/0 (mock: page -156..476, column -160..480, bar to -243).
+- **Laser origin:** view::drawnIndexTipStraight (vr_view_hands.cpp noteIndexTip also poses the index with its curls 0);
+  menuui::pointerFrame uses it, so the menus', world panels' and keyboard's laser leaves where the tip is with the finger
+  straight. The gadget button (vr_gearlights.cpp) still uses the drawn (curled) tip. vr_laser_finger_test now squeezes
+  both triggers (vr_mock_fingers) until the drawn tips curl 1 cm, and checks the origins unmoved: 6/0 in game (on the
+  mock with the menu open the drawn finger does not curl, so it runs in play; Debug > Tests > Laser Fingertip Test).
+- **VR bindings reminder:** the flat menus' bindings box (drawBindPanel) now draws in the headset's menus too, its rows
+  bindpanel::headsetRows (the detected VR controllers' bound buttons, glyph and action, as the Controller Bindings screen
+  and the weapon wheel's panel list them), its Setup Bindings (lit under the laser, a haptic tick) opening
+  bindpanel::setupHeadsetBindings (bindsetup::open for that model, else VR_BindSetup_Open). New archived
+  `vr_menu_bindpanel_headset` (default 1; "Bindings Reminder" on the same page). `vr_mock_laser bindings` points at the
+  button. Test `vr_menu_bindpanel_vr_test` (Debug > Tests): drawn on the main menu, its rows the Touch model's 12 bound
+  buttons, left of the content column, nothing else under the button, the laser's press opens Controller Bindings: 6/0.
+- Nearby tests: vr_intermission_test 7/0, vr_menu_layout_test 37/0, vr_keyboard_test 54/0, vr_worldui_test (vrtutorial)
+  10/0, bindpanel_test.sh 38/0. Shots: qvr-kit/review/vrmenu3/ (intermission x1 then x2, the Console page then the main
+  menu with the reminder; the mock eye crops the panel's left edge).
+- **Open:** the reminder shows in every headset menu page where it fits bottom left (as flat's); the level-end scale also
+  grows the episode's end text.
 
 ## bayograb: a force-grabbed bayonet is caught in the fist, by its handle (branch agent/bayograb, 2026-12-03)
 
