@@ -152,6 +152,8 @@ enum class Part
     FlatLegSweep, // vr_flatlegsweep.cpp: the crouched leg sweep (the kick key, crouched)
     // flatanimsync:
     WallKick, // vr_walljump.cpp: the seat's own drawn foot's kick off a wall (QVR_SVC_WALLKICK)
+    // aoseat:
+    AoOccluders, // vr_ao.cpp: the occluders chosen round the seat's own view, their groups and the shaders' block
     Count
 };
 

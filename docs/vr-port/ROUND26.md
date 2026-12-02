@@ -16536,3 +16536,28 @@ server state; the drawn arms are kept by entity number (agarms `State::ents`), s
   from the round25 tree).
 - Seen once in 12 two-seat runs (before the test joined after the scene drew): `Host_Error: Illegible server message 50`
   (svc_servervars) as seat 2 joined during the scene's load: a join/signon race, not this change.
+## Ambient occlusion per seat; armour out of the occluders (branch agent/aoseat, 2026-12-03)
+
+- **Look bug fixed (a):** the dynamic AO occluders (vr_ao.cpp: the nearest 64 ellipsoids/boxes, their groups, the shaders'
+  uniform block) were chosen once a frame round the first seat drawn: seat 2's tile was darkened by what stood round
+  seat 1, and seat 2's models (its own client's entity tables, in none of seat 1's groups) by their own shapes. Now each
+  seat has its own (`seat::Part::AoOccluders`, struct AoSeat: chosen, groups, block, built frame, the gather's serial
+  frames, its vr_ao_hash), chosen once a frame round its own view for both its eyes (the desk seat's one view too).
+  `vr_ao_hash` prints each seat in play; `vr_ao_show` the current seat's.
+- **Armour (b):** an armed grunt's plates and joints' leather (agarmor::sourceOf) are bone-posed on its bones, so addAlias
+  sent them to addBody as if your body: up to 15 more shapes in your group round each armoured grunt (the standing-body
+  shape with your hull's floor), taking slots from the 64, darkening the grunt under them, and the joint-index cache
+  thrashing between models. Now armour is no occluder (its wearer's shape stands for it) and is drawn in its wearer's
+  group (VR_AliasAO), so the grunt's occluder never darkens what it wears.
+- **Cost:** one occluder build per seat per frame: vr_ao_show 0.026-0.052 ms a build (release, e1m1 start, mock), so a
+  second seat adds ~0.03-0.05 ms a frame; one seat unchanged. No ThinLTO bench run (the cost is below its noise).
+- **Test:** `bash Misc/quakevr/ao_seat_test.sh <tree> [desk]` (vr_ao_seat_test, vr_ao_seat_test.cpp; coop e1m1 skill 2):
+  seat 2 before the start's grunt, seat 1 far north; each seat's occluders chosen lately round its own eye, owned by its
+  own visible entities, its body shapes round its own player, no armour among them, armour in its wearer's group, the
+  grunt in seat 2's and not seat 1's; then seat 1 alone on seat 2's spot chooses seat 2's still world occluders. 27/0;
+  `desk` (mock headset seat 1 + desk seat 2) 17/0.
+- **Open:** (1) another player's posed body copy (mpavatar) also goes through addBody: your group, your hull's floor for
+  its standing shape, ~15 shapes; seen in the test as seat 2's copy lingering ~1 s on the spot after he left. Worth the
+  armour's treatment (its own group, one shape). (2) e1m1's secret door *23 was taken by seat 2's build and never by
+  seat 1's on the same spot with the same entity state (origin, angles, scale, alpha): likely its networked VR data
+  (VR_BrushTransform) differs per client; the test compares only seat 2's still non-submodel occluders.
