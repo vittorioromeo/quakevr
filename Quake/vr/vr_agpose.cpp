@@ -1485,56 +1485,58 @@ struct StretchRow
     int   kind, klass;
     float by;
 };
+// clang-format off
 constexpr StretchRow shippedStretch[] = {
-    {0, 0, 1.20f},  // grunt, fists
-    {0, 1, 1.30f},  // grunt, a rifle
-    {0, 2, 1.20f},  // grunt, a one-handed melee weapon
-    {0, 3, 1.25f},  // grunt, a two-handed melee weapon
-    {0, 4, 1.14f},  // grunt, a chainsaw
-    {0, 5, 1.05f},  // grunt, two melee weapons
-    {0, 6, 1.20f},  // grunt, two guns
+    {0, 0, 1.20f}, // grunt, fists
+    {0, 1, 1.30f}, // grunt, a rifle
+    {0, 2, 1.20f}, // grunt, a one-handed melee weapon
+    {0, 3, 1.25f}, // grunt, a two-handed melee weapon
+    {0, 4, 1.14f}, // grunt, a chainsaw
+    {0, 5, 1.05f}, // grunt, two melee weapons
+    {0, 6, 1.20f}, // grunt, two guns
     {0, 17, 1.15f}, // grunt, a pistol
     {0, 18, 1.20f}, // grunt, a shoulder launcher
     {0, 19, 1.25f}, // grunt, a sprayer
     {0, 20, 1.20f}, // grunt, the laser cannon
     {0, 21, 1.25f}, // grunt, the Widowmaker
     {0, 22, 1.30f}, // grunt, a pole weapon
-    {1, 0, 1.15f},  // enforcer, fists
-    {1, 1, 1.30f},  // enforcer, a rifle
-    {1, 2, 1.15f},  // enforcer, a one-handed melee weapon
-    {1, 4, 1.25f},  // enforcer, a chainsaw
-    {1, 5, 1.20f},  // enforcer, two melee weapons
-    {1, 6, 1.29f},  // enforcer, two guns
+    {1, 0, 1.15f}, // enforcer, fists
+    {1, 1, 1.30f}, // enforcer, a rifle
+    {1, 2, 1.15f}, // enforcer, a one-handed melee weapon
+    {1, 4, 1.25f}, // enforcer, a chainsaw
+    {1, 5, 1.20f}, // enforcer, two melee weapons
+    {1, 6, 1.29f}, // enforcer, two guns
     {1, 17, 1.12f}, // enforcer, a pistol
     {1, 18, 1.32f}, // enforcer, a shoulder launcher
     {1, 19, 1.23f}, // enforcer, a sprayer
     {1, 20, 1.34f}, // enforcer, the laser cannon
     {1, 21, 1.20f}, // enforcer, the Widowmaker
     {1, 22, 1.50f}, // enforcer, a pole weapon
-    {2, 0, 1.20f},  // knight, fists
-    {2, 1, 1.41f},  // knight, a rifle
-    {2, 2, 1.25f},  // knight, a one-handed melee weapon
-    {2, 3, 1.20f},  // knight, a two-handed melee weapon
-    {2, 6, 1.26f},  // knight, two guns
+    {2, 0, 1.20f}, // knight, fists
+    {2, 1, 1.41f}, // knight, a rifle
+    {2, 2, 1.25f}, // knight, a one-handed melee weapon
+    {2, 3, 1.20f}, // knight, a two-handed melee weapon
+    {2, 6, 1.26f}, // knight, two guns
     {2, 17, 1.20f}, // knight, a pistol
     {2, 18, 1.25f}, // knight, a shoulder launcher
     {2, 20, 1.30f}, // knight, the laser cannon
     {2, 21, 1.40f}, // knight, the Widowmaker
     {2, 22, 1.30f}, // knight, a pole weapon
-    {3, 0, 1.39f},  // death knight, fists
-    {3, 1, 1.50f},  // death knight, a rifle
-    {3, 2, 1.20f},  // death knight, a one-handed melee weapon
-    {3, 6, 1.40f},  // death knight, two guns
+    {3, 0, 1.39f}, // death knight, fists
+    {3, 1, 1.50f}, // death knight, a rifle
+    {3, 2, 1.20f}, // death knight, a one-handed melee weapon
+    {3, 6, 1.40f}, // death knight, two guns
     {3, 17, 1.25f}, // death knight, a pistol
     {3, 18, 1.50f}, // death knight, a shoulder launcher
     {3, 19, 1.50f}, // death knight, a sprayer
     {3, 20, 1.34f}, // death knight, the laser cannon
     {3, 21, 1.50f}, // death knight, the Widowmaker
-    {4, 1, 1.25f},  // AD Knight, a rifle
+    {4, 1, 1.25f}, // AD Knight, a rifle
     {4, 17, 1.50f}, // AD Knight, a pistol
     {4, 21, 1.25f}, // AD Knight, the Widowmaker
-    {-1, -1, 1.f},  // (the end)
+    {-1, -1, 1.f}, // (the end)
 };
+// clang-format on
 
 struct StretchState
 {
