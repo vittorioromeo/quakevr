@@ -371,8 +371,8 @@ Handed* on, nothing needs rebinding.
 | Grip | `RSHOULDER` | `LSHOULDER` | `+grabmain` / `+graboff` |
 | A / X | `ABUTTON` | `XBUTTON` | `+jump` / `+reloadoff` |
 | B / Y | `BBUTTON` | `YBUTTON` | `impulse 10` / `impulse 12` (next / previous weapon) |
-| Stick click | `RTHUMB` | `LTHUMB` | `+reloadmain` / `+speed` (run/walk) |
-| Stick | turns; up/down are `DPAD_UP` / `DPAD_DOWN` (`+moveup` / `+movedown`: swim up and down) | moves | |
+| Stick click | `RTHUMB` | `LTHUMB` | `vr_kick` (the kick: front, jumping, a stomp looking down) / `+speed` (run/walk) |
+| Stick | turns; up/down are `DPAD_UP` / `DPAD_DOWN` (`+moveup` / `+movedown`: swim up and down); on foot, held straight up: the main hand's reload (`+reloadmain`; VR Settings > *Turning Stick Up*, `vr_stick_up`) | moves | |
 | Menu button | Escape (not rebindable) | | |
 | Both sticks clicked together | the menu, as the menu button (VR Settings > *Menu Button*) | | |
 

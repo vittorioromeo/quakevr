@@ -17326,6 +17326,22 @@ it should be a front kick. If I'm jumping, it should be a jump kick. If I'm look
   once (kicks/stomps counted). 21/0. Flat: flat_kick_stomp_test 30/0. Scenario `vr_kick`.
 - Open: kicking while crouched or lying in VR is not refused (flat refuses crouched and lying by its keys; the headset's
   crouch is the head's height); the right stick's press as the default stays his call (vr_kick_button 2).
+- **vrkick2 (branch agent/vrkick2, 2026-12-03)**: his answer to "which button should kick in VR by default": "Right stick
+  click". Now `bind RTHUMB vr_kick` ships (vr_bindings.cfg; bindlist.lst names it "Kick"; Controller Bindings' Reset to
+  Defaults gives it). `vr_kick_button` is gone: what the right stick's click held before, `+reloadmain` (the main hand's
+  button reload: a gun whose reload is not by hand, or every gun with immersive reloading off; B/Y stay the eject buttons,
+  the flick reload stays), moved to the turning stick held straight up on foot (`vr_stick_up`, default 2: `+reloadmain`
+  while held, the same 25-degree cone and 0.8 push; 1 the flick kicks instead; 0 nothing). Rows: VR Settings > Locomotion
+  and Controls > Turning Stick Up, and Locomotion's long page; the headset's bindings reminder panel lists it as a
+  "STICK UP" row. Existing configs: bindings version 4 (vr_input.cpp migrateRThumb): a config at version 3 keeps all
+  its binds except a right stick still on `+reloadmain`, which becomes `vr_kick` (his own other bind there stays); the
+  console says so once. Older versions run vr_bindings.cfg as before. His ironwail.cfg (version 3, `bind "RTHUMB"
+  "+reloadmain"`) gets the kick on the right click at his next start; its `seat_bind 2` (the second seat's pad) is
+  untouched. Both sticks clicked for the menu with the right one first no longer kicks: the menu's chord stops a kick
+  pressed within its 0.3 s whose blow is not sent (`flatkick::cancelPress`). vr_kick_test 35/0 (the shipped bind, the
+  migration and his own bind kept, the four kicks from the right click, one from the flick at vr_stick_up 1, the reload
+  held and let go by the stick with no kick, the chord's kick stopped with no blow); bindsetup_test 17/0,
+  bindsetup_detect_test 57/0, flat_pad_test 33/0.
 ## wpnstate: a weapon's state is its record's in every mode; stuck guns load, keep their cylinder out, the hand stays where it held (branch agent/wpnstate, 2026-12-02)
 
 His VR notes (vrtesthall_2026-12-02_17-36-33): "if I was holding, for example, the shotgun from its pump, and I use it to

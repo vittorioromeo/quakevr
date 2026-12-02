@@ -1,8 +1,8 @@
 # vr_kick: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". VR: the kick with a headset, flat play's
-# kick rules by the head's pitch and the ground (ROUND26.md "vrkick"; vr_kick_test).
-title VR: the kick (front, jumping, stomp)
+# kick rules by the head's pitch and the ground (ROUND26.md "vrkick", "vrkick2"; vr_kick_test).
+title VR: the kick (front, jumping, stomp) on the right stick's click
 map vrtesthall
 god
 notarget
 spawn "Grunt" 96 0
-hint Flick the turning stick straight up from the middle (VR Settings > Locomotion and Controls > Kick Button) with your head level or looking up: your body's leg chambers and kicks out at the grunt and shoves it. Jump and flick it in the air: a jumping kick. Look well down and flick it: a stomp (knee up, then the foot down). Set Kick Button to Right Thumbstick Press to kick with the right stick's click instead of its reload.
+hint Click the right stick with your head level or looking up: your body's leg chambers and kicks out at the grunt and shoves it. Jump and click it in the air: a jumping kick. Look well down and click it: a stomp (knee up, then the foot down). Hold the turning stick straight up on foot: the main hand's reload (VR Settings > Locomotion and Controls > Turning Stick Up). Clicking both sticks opens the menu without a kick.
