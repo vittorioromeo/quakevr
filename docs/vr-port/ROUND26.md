@@ -16432,3 +16432,16 @@ Tests: the 9 cases 9/0 alone on a clean build.
 ## glslguard
 
 qvr_checks `glsl_main` (part of `all`): every raw-string shader stage with `#version` (pieces joined by macros count as one; a `...Prelude` string is a shared head and exempt) and every .glsl file must define `void main(`, and none may declare `void <name>Main(`. Shader compile/link failures now print `ENGINE ERROR: ...` (what the ship smoke in ship_next.sh greps), and `gfx::reportFailures` repeats them once at VR_NewMap, because the start-up ones print before the autoexec line that run.ps1 trims its log to. Proven by re-breaking vr_bloom (check: 4 stages named) and vr_gfx_gl (run: 31 programs reported); both reverted.
+
+## flatprof: flat-screen benchmark and profile, the visor's panels per seat (branch agent/flatprof, 2026-12-02)
+
+His ask: profile the flat-screen version and optimize what stands out. Numbers, method and leads: BENCHMARKS.md "Flat
+profile 2026-12-03" (3440x1440, 1 and 2 seats, 7 scenes). At that size on a 4090 the GPU is 1.2-2.8 ms a frame; the CPU
+(QuakeC, alias models, the armed humanoids' arms, AO occluders) is the cost.
+- Fixed: splitscreen drew all seven flat visor panels again for each seat every frame (one panel cache shared by the
+  seats: each seat's different panels missed the other's signature). Now one set a seat (`visorSeats[seat::maxSeats]`,
+  vr_gadget_visor.inc, as vr_visor.cpp's layerPasses). Two seats: GPU 3D -0.3 ms (e1m1 2.39 -> 2.06); one seat unchanged.
+- Pixdiff: screenshots of 3 scenes (1 seat) and 2 scenes (2 seats) before/after identical; the AO occluder hash too.
+- Tests: visor_test, visorboot_test, seat_render_test (see the report for counts).
+- Leads left: the armed arms relinked once per seat in splitscreen (1.16 ms for two seats in ad_tfuma); AO occluders
+  chosen round seat 1's view only (seat 2 uses seat 1's); armour pieces go through AO's addBody (PLAYER_GROUP shapes).
