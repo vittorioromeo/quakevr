@@ -1118,6 +1118,7 @@ void VR_SysTest_Frame ()
 	qc::VR_AiHearTest_Frame (); // (vr_aihear_test.cpp: 31-32's frames)
 	qc::VR_PropBayonetTest_Frame (); // (vr_propbayonet_test.cpp: 23's frames)
 	qc::VR_WpnStateTest_Frame (); // (vr_wpnstate_test.cpp: 41's frames)
+	qc::VR_BladeDropTest_Frame (); // (vr_bladedrop_test.cpp: 42's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_systems_test);
 	// if(!ask)
@@ -1183,6 +1184,11 @@ void VR_SysTest_Frame ()
 	if (ask == 41.0f)
 	{
 		qc::VR_WpnStateTest_Start ();
+	}
+	// if(ask == 42) // bayostick: a dagger, a sword, a bayonet gun dropped point down, thrown, dropped flat (vr_bladedrop_test.cpp)
+	if (ask == 42.0f)
+	{
+		qc::VR_BladeDropTest_Start ();
 	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))

@@ -318,6 +318,15 @@ float pointAlign(Slot& s, edict_t* ent, float dt)
         }
         s.flightOff    = off; // (the release's: the gates)
         s.flightTumble = glm::length(across);
+        s.flightSpeed  = speed;
+    }
+    // A drop, not a throw (bayostick, his answer 2026-12-03: a bayonet gun "Same behavior as any other pointy blade
+    // such as a dagger or sword"): let go of slower than pointSpeedFrom, no help at all. Falling, it passed that speed
+    // in a fraction of a second, and the spring turned a blade dropped lying flat point down into the floor: the dagger
+    // and the bayonet shotgun stuck, the longer sword turned too slowly to (vr_systems_test 42).
+    if (s.flightSpeed < pointSpeedFrom)
+    {
+        return 0.f;
     }
     const float rev      = s.flightRev;
     const float strength = settle * (1.f + revStiff * rev);

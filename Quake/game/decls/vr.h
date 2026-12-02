@@ -3031,6 +3031,8 @@ void VR_PropBayonetTest_Start (); // (vr_propbayonet_test.cpp: vr_systems_test 2
 void VR_PropBayonetTest_Frame ();
 void VR_WpnStateTest_Start (); // (vr_wpnstate_test.cpp: vr_systems_test 41)
 void VR_WpnStateTest_Frame ();
+void VR_BladeDropTest_Start (); // (vr_bladedrop_test.cpp: vr_systems_test 42)
+void VR_BladeDropTest_Frame ();
 } // namespace qc
 namespace qct
 {

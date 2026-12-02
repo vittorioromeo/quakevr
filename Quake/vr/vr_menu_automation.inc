@@ -1019,6 +1019,8 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_systems_test 23, any open floor ahead, VR: the shotgun and the nailgun with a bayonet on, held by the grip and taken off the floor by either end: each stabbed into a grunt sticks and hurts it; stuck, the trigger fires it only when it was held by its grip (the console: propbayonet's verdict)."),
         command("Weapon State Everywhere: Stuck, Held Anywhere", "vr_systems_test 41")
             .help("vr_systems_test 41, any open floor ahead, VR: guns and a sword held by the grip or taken off the floor by a point along them, stabbed into a grunt: the stuck weapon keeps its own state and the hand stays where it held it; the stuck revolver opens, empties, takes a shell at its port, and stays open when let go (the console: wpnstate's verdict)."),
+        command("Blades Dropped and Thrown: Dagger, Sword, Bayonet", "vr_systems_test 42")
+            .help("vr_systems_test 42, any open floor ahead: a dagger, a sword and the shotgun with its bayonet, each dropped point down from a still hand (all alike: stuck or not by the same point rule), thrown point first at the floor (all stick) and dropped lying flat (none sticks) (the console: bladedrop's verdict)."),
         command("Magazine Out While Running", "vr_systems_test 21")
             .help("vr_systems_test 21, any open floor ahead: the nailgun's magazine let out with you still, then running, flat-screen then VR: the running one flies on with your motion and lands further ahead (the console: magmomtest's verdict)."),
         header("Burning Tests (developer 1: burning: ...)"),

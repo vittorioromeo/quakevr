@@ -1298,7 +1298,19 @@ void freeHandle(edict_t*         ent,
     return glm::degrees(za::acos(za::clamp(glm::dot(glm::normalize(in), glm::normalize(go)), -1.f, 1.f)));
 }
 
-// A sword's point going in (its checks and its depth; what went in first: `best`): true if it stuck.
+// How far a point's cutting part (its tip, its Blade Start) is from the centre `com` as drawn now: its spin times this
+// bounds the point's speed from its turn (beforeStep's least-speed gate, the same for a dagger, a sword, a bayonet gun).
+[[nodiscard]] float pointReach(edict_t* ent, const Blade& blade, const glm::vec3& com)
+{
+    const glm::vec3 origin = vec(ent->v.origin);
+    const glm::mat3 axes   = held::axesFromAngles(ent->v.angles, false);
+    return za::max(glm::distance(origin + axes * held::drawnModelPoint(ent, blade.tip), com),
+                   glm::distance(origin + axes * held::drawnModelPoint(ent, blade.from), com));
+}
+
+// A pointed blade's point going in, the one rule for every point (a sword, the dagger, the spear, a gun's bayonet:
+// attachBlade): its checks and its depth, by the point's own velocity into what it struck (`best`, what went in first),
+// never the weapon's length or mass behind it. True if it stuck.
 [[nodiscard]] bool stickByPoint(
     edict_t*         ent,
     const Blade&     blade,
@@ -1658,8 +1670,9 @@ bool beforeStep(edict_t* ent, const glm::vec3& com, const glm::vec3& vel, const 
 
     const float m2u      = units::metresToUnits();
     const float minSpeed = za::max(0.1f, byPoint ? vr_embed_sword_speed.value : vr_axestick_speed.value) * m2u;
-    // (A blade 40 units from its centre at most; a sword's point its length.)
-    const float bladeReach = byPoint ? glm::distance(blade->tip, blade->handle) : 40.f;
+    // (A blade 40 units from its centre at most. A point: its own reach from the centre, its tip's or its Blade
+    // Start's, whatever is behind it: a bayonet gun's length counts no more than a dagger's hilt (bayostick).)
+    const float bladeReach = byPoint ? pointReach(ent, *blade, com) : 40.f;
     if (glm::length(vel) + glm::length(spin) * bladeReach < minSpeed)
     {
         return false;
