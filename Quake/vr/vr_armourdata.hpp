@@ -204,11 +204,11 @@ enum Kind : int
     KindDeathKnight,
     KindPlayer,
     KindAdDeathGuard, // AD's death guard (progs/vrdguard.mdl) and crossbow knight (vrdcrossbow.mdl): each its own set of
-    KindAdCrossbow,   // tweaks (unsharead2, 2026-12-03; one shared "ad_knight" set before: read as both, migrateAdKnight)
+    KindAdCrossbow, // tweaks (unsharead2, 2026-12-03; one shared "ad_knight" set before: read as both, migrateAdKnight)
     NumKinds
 };
-inline constexpr const char* kindNames[NumKinds] = {
-    "grunt", "enforcer", "knight", "death_knight", "player", "ad_death_guard", "ad_crossbow_knight"};
+inline constexpr const char* kindNames[NumKinds] =
+    {"grunt", "enforcer", "knight", "death_knight", "player", "ad_death_guard", "ad_crossbow_knight"};
 // The one set AD's two knights shared until unsharead2: a file's entry of this name is read as both kinds' (each field
 // where that kind sets none) and written back as theirs (one way: the name is never written again).
 inline constexpr const char* oldAdKnightName = "ad_knight";

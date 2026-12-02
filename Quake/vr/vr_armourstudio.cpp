@@ -1113,8 +1113,8 @@ void cloneTest_f()
 
 // ---- vr_beaststudio_test: a beast in the studio (the rottweiler): picked, its pieces and junctions drawn, a piece
 // moved and scaled, a junction turned off and sagged, saved and read back, its junctions following the bent rig through
-// an animation and his ragdoll; AD's knights' own tweaks (an old ad_knight entry read as both's). Its steps one a frame,
-// each on its own condition. ----
+// an animation and his ragdoll; AD's knights' own tweaks (an old ad_knight entry read as both's). Its steps one a
+// frame, each on its own condition. ----
 constexpr const char* beastTestName   = "beaststudio";
 constexpr const char* beastTestFile   = "data/armour_beasttest.txt";
 constexpr const char* beastTestModel  = "progs/dog.mdl";
@@ -1594,7 +1594,7 @@ void beastTestFrame()
             t.check(kindOf("progs/vrdguard.mdl") == KindAdDeathGuard && kindOf("progs/vrdcrossbow.mdl") == KindAdCrossbow,
                     beastTestName,
                     "AD's knights not their own kinds");
-            Override* old = entry(oldAdKnightName, PartBracer, SideBoth, true);
+            Override* old   = entry(oldAdKnightName, PartBracer, SideBoth, true);
             old->v[OffsetY] = 0.7f;
             old->has |= fieldBit(OffsetY);
             changed();
@@ -1615,7 +1615,9 @@ void beastTestFrame()
                         guard.has == crossbow.has,
                     beastTestName,
                     "the old ad_knight tweak not read as both AD knights' (equal)");
-            t.check(!entry(oldAdKnightName, PartBracer, SideBoth, false), beastTestName, "the ad_knight entry kept after the read");
+            t.check(!entry(oldAdKnightName, PartBracer, SideBoth, false),
+                    beastTestName,
+                    "the ad_knight entry kept after the read");
             t.check(save(), beastTestName, "not saved after the migration");
             {
                 za::String text;
@@ -1625,16 +1627,17 @@ void beastTestFrame()
                         beastTestName,
                         "the file not written back as the two AD kinds");
             }
-            Override* g = entry(kindNames[KindAdDeathGuard], PartBracer, SideBoth, true);
+            Override* g   = entry(kindNames[KindAdDeathGuard], PartBracer, SideBoth, true);
             g->v[OffsetX] = 1.5f;
             g->has |= fieldBit(OffsetX);
             changed();
             guard    = bracerOf("progs/vrdguard.mdl");
             crossbow = bracerOf("progs/vrdcrossbow.mdl");
-            t.check(za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f && crossbow.v[OffsetX] == 0.f && !(crossbow.has & fieldBit(OffsetX)),
+            t.check(za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f && crossbow.v[OffsetX] == 0.f &&
+                        !(crossbow.has & fieldBit(OffsetX)),
                     beastTestName,
                     "the death guard's tweak on the crossbow knight");
-            Override* x = entry(kindNames[KindAdCrossbow], PartBracer, SideBoth, true);
+            Override* x   = entry(kindNames[KindAdCrossbow], PartBracer, SideBoth, true);
             x->v[OffsetZ] = -0.9f;
             x->has |= fieldBit(OffsetZ);
             changed();

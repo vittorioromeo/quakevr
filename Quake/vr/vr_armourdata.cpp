@@ -266,10 +266,11 @@ void armourdataParse(const char* text, za::Vector<Entry>& into)
             }
             if (!known)
             {
-                Con_Printf("\x02%s: no kind \"%s\" (grunt, enforcer, knight, death_knight, player, ad_death_guard, "
-                           "ad_crossbow_knight, or a model's path)\n",
-                           pathText,
-                           name.cStr());
+                Con_Printf(
+                    "\x02%s: no kind \"%s\" (grunt, enforcer, knight, death_knight, player, ad_death_guard, "
+                    "ad_crossbow_knight, or a model's path)\n",
+                    pathText,
+                    name.cStr());
                 problems++;
             }
         }
@@ -390,9 +391,9 @@ void print_f()
 // AD's two knights (KindAdDeathGuard, KindAdCrossbow).
 constexpr const char* adModels[2] = {"progs/vrdguard.mdl", "progs/vrdcrossbow.mdl"};
 
-// unsharead2 (2026-12-03): an old file's shared "ad_knight" entry read as both AD knights' (each field where that kind's
-// own entry sets none: a kind's own value wins), then dropped: the next save writes the two kinds, never ad_knight
-// again (one way). Whether there was one.
+// unsharead2 (2026-12-03): an old file's shared "ad_knight" entry read as both AD knights' (each field where that
+// kind's own entry sets none: a kind's own value wins), then dropped: the next save writes the two kinds, never
+// ad_knight again (one way). Whether there was one.
 bool migrateAdKnight(za::Vector<Entry>& into)
 {
     int old = -1;
@@ -736,9 +737,10 @@ bool load()
         armourdataParse(text.cStr(), fresh);
         if (migrateAdKnight(fresh))
         {
-            Con_Printf("%s: the shared ad_knight tweaks read as the death guard's and the crossbow knight's (each its own "
-                       "from now on; the next Save writes them so)\n",
-                       path);
+            Con_Printf(
+                "%s: the shared ad_knight tweaks read as the death guard's and the crossbow knight's (each its own "
+                "from now on; the next Save writes them so)\n",
+                path);
         }
     }
     table    = fresh;
