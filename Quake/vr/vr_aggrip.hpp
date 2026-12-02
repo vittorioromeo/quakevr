@@ -17,7 +17,8 @@
 namespace qvr::aggrip
 {
 
-inline constexpr int numKinds = 5; // (agpose's: 0 the grunt, 1 the enforcer, 2 the knight, 3 the death knight, 4 AD's knights)
+inline constexpr int numKinds = 6; // (agpose's: 0 the grunt, 1 the enforcer, 2 the knight, 3 the death knight, 4 AD's
+                                   // death guard, 5 AD's crossbow knight: his own since unsharead)
 enum Hand : int
 {
     Main     = 0, // the weapon in its main (right) hand, relative to that hand
@@ -38,9 +39,8 @@ struct Offset
 // vr_agarms: a kind's hand's grip frame for every weapon (the Grip Editor's All Weapons entry; its slot allWeapons).
 inline constexpr int allWeapons = -2;
 [[nodiscard]] Offset global(int kind, int hand);
-// The kind whose grips kind `kind` takes (retarget2: AD's crossbow knight, agpose::adCrossbow, the AD Knight kind's:
-// his pose keys his own, the grips shared). Every call here takes a pose kind and maps it.
-[[nodiscard]] int gripKind(int kind);
+// (Every kind its own grips: AD's crossbow knight, agpose::adCrossbow, took the death guard's until unsharead,
+// 2026-12-03; archived death guard entries were then copied to him once: vr_aggrip.cpp, adSplitMark.)
 // The shipped default of an entry (slot allWeapons: the kind's global one), whatever vr_agrunt_grips changed (zero: none).
 [[nodiscard]] Offset shipped(int kind, int slot, int hand);
 

@@ -77,6 +77,13 @@ const glm::vec3 inletAt{-12.4f, 0.f, 2.25f};
 const glm::vec3 inletDir{-0.42f, 0.f, -0.91f};
 const glm::vec3 pilotAt{31.2f, 0.f, 5.6f};
 
+// The fumigator's poison sprayer: a model of its own (Misc/quakevr/make_fuelguns.py, from his mockup:
+// review/poisonmodel) in the same model space and packed from the same corner, loaded as it is; the back tank's hose
+// comes into the fitting at its back (on the tank's line, z 9.1), leaving backwards and a little down.
+constexpr const char* poisonModel = "progs/vr_poisonsprayer.mdl";
+const glm::vec3       poisonInletAt{-6.1f, 0.f, 9.095f};
+const glm::vec3       poisonInletDir{-0.9f, 0.f, -0.44f};
+
 // Each variant's firing feel (vr_adguns.hpp FireFeel), in WID order. Slot 21's recoil (1, 0.12 s; a kick tops out at 2.5)
 // and flash (0.06 s) scaled:
 // the launchers kick hard and long and blast smoke and sparks (the rocket's back-blast out of its exhaust bell, x -5.6
@@ -1802,6 +1809,15 @@ byte* variantFile(const char* name, unsigned int* path_id)
     {
         return nullptr;
     }
+    if (variant == Fumigator)
+    {
+        // (its own model; without it, the old green rifle as below)
+        if (byte* own = COM_LoadMallocFile(VR_ModelFile(poisonModel), path_id))
+        {
+            Con_DPrintf("AD gun model: %s: %s\n", name, poisonModel);
+            return own;
+        }
+    }
     Built        b;
     const char*  why = "";
     const double t0  = Sys_DoubleTime();
@@ -1829,8 +1845,8 @@ bool hoseInlet(int variant, glm::vec3& at, glm::vec3& dir)
     {
         return false;
     }
-    at  = inletAt;
-    dir = glm::normalize(inletDir);
+    at  = variant == Fumigator ? poisonInletAt : inletAt;
+    dir = glm::normalize(variant == Fumigator ? poisonInletDir : inletDir);
     return true;
 }
 

@@ -1127,6 +1127,10 @@
   "by": "vr_plank4.blend",
   "source": "Misc/quakevr/src_models/blend/vr_plank4/vr_plank4.blend"
  },
+ "quakevr/progs/vr_poisonsprayer.mdl": {
+  "sha256": "8593beada2b8909563951f07cb5b49dddb332caa9b9458c4d6bfde659a7b228d",
+  "by": "make_fuelguns.py"
+ },
  "quakevr/progs/vr_pump_on_v_shot.mdl": {
   "by": "v_shot.blend",
   "source": "Misc/quakevr/src_models/blend/v_shot/v_shot.blend"
