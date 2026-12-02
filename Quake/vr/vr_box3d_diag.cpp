@@ -206,7 +206,58 @@ void addProfile(b3Profile& a, const b3Profile& b)
 namespace
 {
 
-// vr_physics_list [<classname | props>]: the rigid bodies (or those), where they are and how they move.
+// (wpnstate3) What prop `num`'s body touches now (its contacts with a point): each other body's entity, its classname
+// and what it is (the level, a player's capsule, a hand's reach body or fist, ...), and how hard it pushes (N s).
+void listContacts(int num)
+{
+    if (!world || num >= static_cast<int>(world->slots.size()) || B3_IS_NULL(world->slots[num].body) ||
+        !b3Body_IsValid(world->slots[num].body))
+    {
+        return;
+    }
+    const b3BodyId               body = world->slots[num].body;
+    za::Array<b3ContactData, 16> contacts{};
+    const int count = b3Body_GetContactData(body, contacts.data(), static_cast<int>(contacts.size()));
+    for (int i = 0; i < count; i++)
+    {
+        const b3ContactData& c       = contacts[i];
+        const b3ShapeId      other   = B3_ID_EQUALS(b3Shape_GetBody(c.shapeIdA), body) ? c.shapeIdB : c.shapeIdA;
+        int                  points  = 0;
+        float                impulse = 0.f;
+        for (int m = 0; m < c.manifoldCount; m++)
+        {
+            points += c.manifolds[m].pointCount;
+            for (int k = 0; k < c.manifolds[m].pointCount; k++)
+            {
+                impulse += c.manifolds[m].points[k].totalNormalImpulse;
+            }
+        }
+        if (points == 0)
+        {
+            continue;
+        }
+        const za::U64 cat  = b3Shape_GetFilter(other).categoryBits;
+        const char*   what = B3_ID_EQUALS(other, world->worldShape) ? "the level"
+                             : (cat & catReach)                     ? "a hand's reach body"
+                             : (cat & catHand)                      ? "a fist"
+                             : (cat & catHeld)                      ? "a held thing"
+                             : (cat & catActor)                     ? "a monster"
+                             : (cat & catPlayer)                    ? "a player's capsule"
+                             : (cat & catCorpse)                    ? "a corpse"
+                             : (cat & catProp)                      ? "a prop"
+                                                                    : "something else";
+        const int     n    = numOf(other);
+        Con_Printf("    touching %s: %d %s, %d points, impulse %.3f\n",
+                   what,
+                   n,
+                   n >= 0 && n < qcvm->num_edicts ? PR_GetString(EDICT_NUM(n)->v.classname) : "?",
+                   points,
+                   impulse);
+    }
+}
+
+// vr_physics_list [<classname | props>]: the rigid bodies (or those), where they are and how they move; with
+// vr_debug_box3d, what each touches (listContacts).
 void list_f()
 {
     if (!sv.active)
@@ -278,6 +329,7 @@ void list_f()
                        e->v.size[1],
                        e->v.size[2],
                        drawn);
+            listContacts(num);
         }
     }
 }
