@@ -3074,13 +3074,14 @@ void fallFlung(edict_t* ent, Climber& c, const VrMove* move, const bool* held, d
         else if (c.ropeJumped)
         {
             // (ropemove, his flat note 2026-12-03: "the jump is miniscule") Off a rope or chain: a normal jump's speed
-            // up (vr_rope_jump) and a push the view's way, level (vr_rope_jump_push), on top of its swing at the hands;
-            // a swing back towards him (the rope's return after a walk or a jump into it: 120 units/s back cut the push
-            // to 100) is cancelled first, so the jump goes the view's way at least that fast.
+            // up (vr_rope_jump) and the view's way, level, at least vr_rope_jump_push: its swing at the hands topped up
+            // to that (a swing back towards him, the rope's return after a walk or a jump into it, cancelled; a swing
+            // already flinging him that way faster kept as it is: rope to rope's let-go at the peak flew past the next
+            // rope with the push added on top).
             const float     yaw = glm::radians(ent->v.v_angle[YAW]);
             const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
             fling.z += za::max(0.f, vr_rope_jump.value);
-            fling += fwd * (za::max(0.f, vr_rope_jump_push.value) + za::max(0.f, -glm::dot(fling, fwd)));
+            fling += fwd * za::max(0.f, za::max(0.f, vr_rope_jump_push.value) - glm::dot(fling, fwd));
         }
         if (glm::length(fling) > ropeLetGoMax)
         {

@@ -2515,10 +2515,10 @@ void climbCheck_f()
     }
     else if (!ZA_STRCMP(what, "jumped"))
     {
-        // (ropemove) and the view's way at least vr_rope_jump_push (more with the rope's swing that way)
+        // (ropemove) and the view's way at least vr_rope_jump_push (its swing that way topped up to it)
         const float     yaw  = glm::radians(player->v.v_angle[YAW]);
         const glm::vec2 fwd2 = glm::vec2{za::cos(yaw), za::sin(yaw)};
-        const float     push = glm::dot(hv, fwd2) - za::max(0.f, glm::dot(hh, fwd2));
+        const float     push = glm::dot(hv, fwd2);
         check(hands == 0 && v.z >= t.handVel.z + 0.6f * vr_rope_jump.value && glm::dot(hv, hh) >= 0.f &&
                   push >= 0.85f * vr_rope_jump_push.value,
               va("jumped off at %.0f up, %.0f level, %.0f the view's way (at least %.0f; the rope's %.0f up, %.0f level)",
@@ -4040,7 +4040,10 @@ void flatTestFrame()
                            vr_rope_swing_cap.value,
                            t.frames / 72.f,
                            player->v.origin[0] - flatTestRow[0].x);
-                Cbuf_AddText("-moveright\n+jump\n");
+                // (ropemove: the jump pushes the view's way: turned to face the next rope, the jump two frames on, the
+                // view's turn sent first)
+                Cbuf_AddText("-moveright\n");
+                t.yaw = 0.f;
                 flatTestNext(t, 9);
             }
             else if (t.frames > 72 * 40)
@@ -4051,13 +4054,17 @@ void flatTestFrame()
         }
         case 9: // in the air: the second caught
         {
-            if (t.frames == 6)
+            if (t.frames == 2)
+            {
+                Cbuf_AddText("+jump\n");
+            }
+            if (t.frames == 8)
             {
                 Cbuf_AddText("-jump\n");
             }
             int       ent = 0;
             glm::vec3 v{0.f};
-            if (climbing && climbrope::riding(client, ent, v))
+            if (t.frames > 4 && climbing && climbrope::riding(client, ent, v)) // (on the first until the jump)
             {
                 const bool ok = ent == t.second;
                 t.tally.check(ok,
