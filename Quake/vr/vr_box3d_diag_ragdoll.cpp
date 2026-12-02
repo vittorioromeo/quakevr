@@ -256,7 +256,7 @@ void ragdollList_f()
         }
         for (const World::RagdollGrab& g : world->ragdollGrabs)
         {
-            if (g.num == r.num && g.player == 0)
+            if (g.num == r.num && g.player <= 0)
             {
                 Con_Printf("  held by the physgun: part %d (%s)\n", g.part, r.rig->bones[g.part].name);
             }

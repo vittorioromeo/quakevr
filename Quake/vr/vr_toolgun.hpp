@@ -2,8 +2,10 @@
 // as a pistol, as Garry's Mod's. Its hand's buttons are its own: the trigger uses the chosen tool on what it points at
 // (spawn, remove, physgun, scale, joint), the stick's press switches to the next tool (X/A held: the one before), B/Y
 // opens its panel (vr_toolgun_panel.cpp: a small panel of its own over the gun, pointed at with the other hand's thin
-// laser), X/A held turns both sticks into the tool's offsets and turn (no walking or turning meanwhile). Single player
-// (a listen server's own edicts).
+// laser), X/A held turns both sticks into the tool's offsets and turn (no walking or turning meanwhile). Every seat has
+// its own (splitscreen, the desk seat, a remote client: toolsync): its aim, choices and previews are the seat's, and
+// every change it makes to the game goes through one path, the tool actions (vr_toolact.hpp), served by the server for
+// the player holding it.
 
 #pragma once
 
@@ -19,6 +21,11 @@
 #include "vr_weapon_ids.h"
 
 #include "Zancle/Container/Vector.hpp"
+
+namespace qvr::toolact
+{
+enum class Op : int;
+}
 
 namespace qvr::toolgun
 {
@@ -168,6 +175,21 @@ void                      choose(); // the page's choice made the spawn tool's (
 [[nodiscard]] int         jointCount(); // the joint tool's choices (the last: Unjoin)
 [[nodiscard]] const char* jointName(int joint);
 void                      setTool(int tool);
+// (toolsync) The current seat's tool and joint: seat 1's are vr_toolgun_tool and vr_toolgun_joint (the config's, the
+// menus'), another seat's its own (begun as seat 1's), so two seats hold different tools at once.
+[[nodiscard]] int currentToolIndex();
+[[nodiscard]] int jointChoice();
+void              setJoint(int joint);
+// (toolsync2) The sync tests' (vr_toolgun_test_aim, _trigger; vr_toolsync_test.cpp, mp_test toolsync): the current seat's
+// beam turned to `at` (on) or its hand's again; its trigger pressed or let go as its hand's button; what its physgun holds.
+void              testAim(bool on, const glm::vec3& at);
+void              testTrigger(bool down);
+[[nodiscard]] int physgunHeld();
+
+// (toolsync) The tools and the actions each submits (vr_toolact.hpp: its one sync path): toolOps fills `out` (up to
+// `max`) and returns how many; every tool has a row (a static_assert counts them), vr_toolact_check checks each served.
+[[nodiscard]] int toolCount();
+int               toolOps(int tool, toolact::Op* out, int max);
 
 
 // The panel's info line: the tool, the selection and the offsets; and the gun's screen's (the tool's name, and its

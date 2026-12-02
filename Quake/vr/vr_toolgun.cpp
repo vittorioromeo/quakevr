@@ -85,6 +85,7 @@
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_text3d.hpp"
+#include "vr_toolact.hpp"
 #include "vr_throw.hpp"
 #include "vr_units.hpp"
 
@@ -392,6 +393,27 @@ constexpr const char* toolNames[]  = {"Spawn", "Remove", "Physgun", "Scale", "Jo
 constexpr const char* jointNames[] = {"Weld", "Ball", "Hinge", "Slider", "Rope", "Spring", "Unjoin"};
 constexpr int unjoin = static_cast<int>(box3d::ToolJoint::Count); // vr_toolgun_joint's last: removes a prop's joints
 
+// (toolsync) The tool actions each tool submits (vr_toolact.hpp: its one sync path). A new tool adds its row (counted
+// below) and its actions' serve functions; vr_toolact_check checks each is served.
+struct ToolOps
+{
+    Tool        tool;
+    toolact::Op ops[4];
+};
+constexpr toolact::Op noOp = toolact::Op::Count;
+// clang-format off
+constexpr ToolOps toolOpsTable[] = {
+    {Tool::Spawn,   {toolact::Op::Spawn, noOp, noOp, noOp}},
+    {Tool::Remove,  {toolact::Op::Remove, noOp, noOp, noOp}},
+    {Tool::Physgun, {toolact::Op::DragStart, toolact::Op::DragMove, toolact::Op::DragEnd, noOp}},
+    {Tool::Scale,   {toolact::Op::Scale, noOp, noOp, noOp}},
+    {Tool::Joint,   {toolact::Op::Joint, toolact::Op::Unjoin, noOp, noOp}},
+    {Tool::Brush,   {toolact::Op::BrushCreate, toolact::Op::BrushChange, toolact::Op::BrushRemove, noOp}},
+};
+// clang-format on
+static_assert(sizeof(toolOpsTable) / sizeof(toolOpsTable[0]) == static_cast<int>(Tool::Count),
+              "every tool lists the actions it submits (vr_toolact.hpp)");
+
 // ---------------------------------------------------------------------------------------------------------------------
 // The toolgun's state (the main thread: the input, the host frame, the client's temp entities).
 
@@ -421,6 +443,33 @@ struct Selection
     bool  twoPoint{false}; // (tworope) Spawnable::twoPoint
 };
 
+// The Armed Humanoid page's armour, infection and elite, and the Monsters page's armour on a beast: the seat's choice,
+// carried in its Spawn action (toolsync: the server reads none of the seat's settings).
+struct ArmourChoice
+{
+    float armour{0.f}, pieces{0.f}, infected{0.f}, elite{0.f};
+    float beastArmour{5.f}, beastPieces{0.f};
+};
+
+[[nodiscard]] ArmourChoice armourNow()
+{
+    ArmourChoice ac;
+    ac.armour      = vr_toolgun_armed_armor.value;
+    ac.pieces      = vr_toolgun_armed_pieces.value;
+    ac.infected    = vr_toolgun_armed_infected.value;
+    ac.elite       = vr_toolgun_armed_elite.value;
+    ac.beastArmour = vr_toolgun_beast_armor.value;
+    ac.beastPieces = vr_toolgun_beast_pieces.value;
+    return ac;
+}
+
+// The player a tool's change is for: the action's (served), else the seat's.
+[[nodiscard]] edict_t* actorPlayer()
+{
+    edict_t* const a = toolact::serving() ? toolact::actor() : nullptr;
+    return a ? a : progs::seatPlayer();
+}
+
 // Where the gun points this frame.
 struct Aim
 {
@@ -446,6 +495,7 @@ struct Drag
     int       part{-1};
     double    since{0.0};    // (tests) when it was taken (vr_toolgun_status: its time)
     float     distance{0.f}; // along the beam to the grab point
+    float     along{0.f};    // a ragdoll's: its spring's target this far past the grab point (DragStart's result)
     glm::vec3 offset{0.f};   // the entity's origin from the grab point, as taken
     glm::vec3 angles{0.f};   // its angles as taken
     glm::vec3 slide{0.f};    // the sticks' moves since (right, up) and the turn (pitch, yaw, roll)
@@ -544,6 +594,14 @@ struct ToolgunState
     const entity_t* ghostParts[2]{};       // and an armed monster's held weapons' (ArmedGhost)
     bool            ghostLooked{false};    // and it is drawn as its probe saw it (ghostVr: its scale and offsets)
     Tool            lastTool{Tool::Spawn}; // last frame's (the Brush tool's holds let go when it changes)
+    // (toolsync) Seats 2-4's own tool and joint (seat 1's: vr_toolgun_tool, _joint); -1: not chosen yet (seat 1's).
+    int tool{-1};
+    int joint{-1};
+    // (toolsync) The physgun's last move sent (DragMove only when it moved).
+    glm::vec3 sentTo{0.f}, sentAngles{0.f}, sentPoint{0.f};
+    // (toolsync2) vr_toolgun_test_aim: the seat's beam turned to this point (the sync tests'; a hand's aim otherwise).
+    bool      testAim{false};
+    glm::vec3 testAimAt{0.f};
 };
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Toolgun)
 [[nodiscard]] ToolgunState& tg()
@@ -592,19 +650,22 @@ struct Readouts
 // seat-shared: a debug readout (one at a time)
 Readouts readouts;
 
+// (toolsync) Seat 1's tool and joint are the cvars (the config's, the menus', the tests'); another seat's its own.
+[[nodiscard]] bool firstSeat()
+{
+    return seat::current().index == 0;
+}
+
 [[nodiscard]] Tool currentTool()
 {
-    return static_cast<Tool>(za::clamp(static_cast<int>(vr_toolgun_tool.value), 0, static_cast<int>(Tool::Count) - 1));
+    const int own = firstSeat() || tg().tool < 0 ? static_cast<int>(vr_toolgun_tool.value) : tg().tool;
+    return static_cast<Tool>(za::clamp(own, 0, static_cast<int>(Tool::Count) - 1));
 }
 
 [[nodiscard]] int jointKind()
 {
-    return za::clamp(static_cast<int>(vr_toolgun_joint.value), 0, unjoin);
-}
-
-[[nodiscard]] bool singlePlayer()
-{
-    return sv.active && svs.maxclients == 1 && cls.state == ca_connected;
+    const int own = firstSeat() || tg().joint < 0 ? static_cast<int>(vr_toolgun_joint.value) : tg().joint;
+    return za::clamp(own, 0, unjoin);
 }
 
 void copyText(char* dst, za::SizeT size, const char* src)
@@ -1128,6 +1189,48 @@ using geom::yawOf;
 // The aim this frame: from the gun's muzzle along the drawn hand's aim (the barrel's way).
 void twoPointTestAim(Aim& a); // (vr_toolgun_tworope.inc)
 
+// (toolsync) A remote client's aim: the world as its client has it (the map's hull 0: where and on what face the aim
+// meets it) and the entities as its client draws them (their models' boxes; not the players, not its own); no ropes
+// or ladders of the server's.
+void remoteAim(Aim& a, const vec3_t start, const vec3_t end, float range)
+{
+    if (!cl.worldmodel)
+    {
+        return;
+    }
+    trace_t tr{};
+    tr.fraction = 1.f;
+    tr.allsolid = true;
+    VectorCopy(end, tr.endpos);
+    vec3_t from, to;
+    VectorCopy(start, from);
+    VectorCopy(end, to);
+    SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, from, to, &tr);
+    a.worldDistance = range * tr.fraction;
+    a.end           = a.from + a.dir * a.worldDistance;
+    if (tr.fraction < 1.f)
+    {
+        a.normal = geom::vec(tr.plane.normal);
+    }
+    a.targetDistance = a.worldDistance;
+    for (int i = cl.maxclients + 1; i < cl.num_entities; i++)
+    {
+        const entity_t& e = cl_entities[i];
+        if (!e.model || e.msgtime != cl.mtime[0] || i == cl.viewentity)
+        {
+            continue;
+        }
+        const glm::vec3 lo = geom::vec(e.origin) + geom::vec(e.model->mins) - glm::vec3{1.f};
+        const glm::vec3 hi = geom::vec(e.origin) + geom::vec(e.model->maxs) + glm::vec3{1.f};
+        float           t  = 0.f;
+        if (rayBox(a.from, a.dir, lo, hi, t) && t < a.targetDistance && t > 0.f)
+        {
+            a.targetDistance = t;
+            a.target         = i;
+        }
+    }
+}
+
 void updateAim(const hands::State& s)
 {
     Aim& a = tg().aim;
@@ -1142,12 +1245,21 @@ void updateAim(const hands::State& s)
     a.from  = s.muzzleValid[tg().hand] ? s.muzzle[tg().hand] : s.pos[tg().hand];
     a.dir   = fwd;
     twoPointTestAim(a); // (vr_toolgun_tworope_test's aim)
+    if (tg().testAim && glm::length(tg().testAimAt - a.from) > 1.f)
+    {
+        a.dir = glm::normalize(tg().testAimAt - a.from); // (vr_toolgun_test_aim: the sync tests')
+    }
     const float range = za::max(vr_toolgun_range.value, 64.f);
     vec3_t      start, end;
     for (int k = 0; k < 3; k++)
     {
         start[k] = a.from[k];
         end[k]   = a.from[k] + a.dir[k] * range;
+    }
+    if (!toolact::hosting())
+    {
+        remoteAim(a, start, end, range); // (toolsync: a remote client's aim, from its own copy of the world)
+        return;
     }
     const trace_t tr = SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NOMONSTERS, progs::seatPlayer());
     a.worldDistance  = range * tr.fraction;
@@ -1230,7 +1342,7 @@ void drawLook(const hands::State& s)
     {
         lines::glowPoint(tg().ghostOrigin, 1.f, c);
     }
-    if (tg().jointFirst > 0 && tg().jointFirst < qcvm->num_edicts && !EDICT_NUM(tg().jointFirst)->free)
+    if (toolact::hosting() && tg().jointFirst > 0 && tg().jointFirst < qcvm->num_edicts && !EDICT_NUM(tg().jointFirst)->free)
     {
         edict_t* first = EDICT_NUM(tg().jointFirst);
         const glm::vec3 atA = geom::vec(first->v.origin) + held::axesFromAngles(first->v.angles, false) * tg().jointLocal;
@@ -1276,6 +1388,10 @@ void reset()
     tg().twoSet               = false;
     twoPointWorld();
     toolgun::brushtool::reset();
+    for (ServerDrag& d : serverDrags)
+    {
+        d = {};
+    }
 }
 
 namespace
@@ -1287,6 +1403,13 @@ mem::Reset serverWorldReset{"toolgun", mem::ResetEvent::ServerWorld, mem::ResetP
 
 void forget(int num)
 {
+    for (ServerDrag& d : serverDrags)
+    {
+        if (d.num == num)
+        {
+            d = {};
+        }
+    }
     if (tg().drag.num == num)
     {
         tg().drag = {};
@@ -1303,7 +1426,7 @@ void forget(int num)
 
 int heldHand()
 {
-    if (!singlePlayer() || cl.stats[STAT_HEALTH] <= 0)
+    if (!toolact::online() || cl.stats[STAT_HEALTH] <= 0)
     {
         return -1;
     }
@@ -1554,6 +1677,18 @@ void frame(const hands::State& s)
         toolgun::brushtool::reset();
     }
     tg().lastTool = tool;
+    // (toolsync) A remote client: the tools whose previews read the server's world (the scale tool's gizmo, the Brush
+    // tool's boxes, a pick) wait for the host's game; the others work (their changes served by the server).
+    if (!toolact::hosting() && (tool == Tool::Scale || tool == Tool::Brush || (tool == Tool::Spawn && tg().picking)))
+    {
+        if (fire)
+        {
+            Con_Printf("toolgun: %s works on the host's game only (yet)\n",
+                       tg().picking ? "picking" : toolNames[static_cast<int>(tool)]);
+        }
+        drawLook(s);
+        return;
+    }
     switch (tool)
     {
         case Tool::Spawn:
@@ -1584,7 +1719,10 @@ void frame(const hands::State& s)
             tg().glow    = 2.9f; // (red)
             if (fire && a.target)
             {
-                removeTarget(a.target);
+                toolact::Action act;
+                act.op  = toolact::Op::Remove;
+                act.num = a.target;
+                (void)toolact::submit(act);
                 updateAim(s);
             }
             break;
@@ -1595,7 +1733,8 @@ void frame(const hands::State& s)
             }
             if (tg().drag.num && freeze)
             {
-                if (tg().drag.prop)
+                // (toolsync2: a remote client's copy has no prop flag: it asks, the server freezes a prop, lets go else)
+                if (tg().drag.prop || !toolact::hosting())
                 {
                     dragEnd(true);
                 }
@@ -1631,10 +1770,14 @@ void frame(const hands::State& s)
             tg().glow2   = tg().jointFirst;
             if (fire && a.target)
             {
-                glm::vec3 normal{0.f, 0.f, 1.f};
-                edict_t*  e = EDICT_NUM(a.target);
-                float     t = 0.f;
-                (void)rayBox(a.from, a.dir, geom::vec(e->v.absmin), geom::vec(e->v.absmax), t, &normal);
+                glm::vec3 normal = -a.dir; // (a remote client: no server box; the face it meets, roughly)
+                if (toolact::hosting())
+                {
+                    edict_t* e = EDICT_NUM(a.target);
+                    float    t = 0.f;
+                    normal     = glm::vec3{0.f, 0.f, 1.f};
+                    (void)rayBox(a.from, a.dir, geom::vec(e->v.absmin), geom::vec(e->v.absmax), t, &normal);
+                }
                 jointShot(a.target, a.from + a.dir * a.targetDistance, normal);
             }
             break;
@@ -1953,10 +2096,83 @@ const char* jointName(int joint)
     return joint >= 0 && joint <= unjoin ? jointNames[joint] : "";
 }
 
+int currentToolIndex()
+{
+    return static_cast<int>(currentTool());
+}
+
+void testAim(bool on, const glm::vec3& at)
+{
+    tg().testAim   = on;
+    tg().testAimAt = at;
+}
+
+void testTrigger(bool down)
+{
+    const int gun = heldHand();
+    if (down && key_dest == key_console)
+    {
+        key_dest = key_game; // (a test client's console up, as at start: the press is the game's, as with the console shut)
+    }
+    if (gun >= 0)
+    {
+        (void)toolgun::button(gun, posing::Button::Trigger, down);
+    }
+    Con_DPrintf("toolgun: test trigger %d (hand %d, key_dest %d)\n", down ? 1 : 0, gun, static_cast<int>(key_dest));
+}
+
+int physgunHeld()
+{
+    return tg().drag.num;
+}
+
+int jointChoice()
+{
+    return jointKind();
+}
+
+void setJoint(int joint)
+{
+    if (firstSeat())
+    {
+        Cvar_SetValueQuick(&vr_toolgun_joint, static_cast<float>(joint));
+    }
+    tg().joint = joint;
+}
+
+int toolCount()
+{
+    return static_cast<int>(Tool::Count);
+}
+
+int toolOps(int tool, toolact::Op* out, int max)
+{
+    int n = 0;
+    for (const ToolOps& row : toolOpsTable)
+    {
+        if (static_cast<int>(row.tool) != tool)
+        {
+            continue;
+        }
+        for (const toolact::Op op : row.ops)
+        {
+            if (op != toolact::Op::Count && n < max)
+            {
+                out[n++] = op;
+            }
+        }
+    }
+    return n;
+}
+
 void setTool(int tool)
 {
     tool = za::clamp(tool, 0, static_cast<int>(Tool::Count) - 1);
-    Cvar_SetValueQuick(&vr_toolgun_tool, static_cast<float>(tool));
+    if (firstSeat())
+    {
+        Cvar_SetValueQuick(&vr_toolgun_tool, static_cast<float>(tool));
+    }
+    tg().tool = tool;
     Con_Printf("toolgun: tool %s\n", toolNames[tool]);
     haptics::pulse(heldHand(), 0.02f, 0.25f, 200.f);
 }
@@ -2106,7 +2322,7 @@ void spawnTestCheck()
         const progs::ServerVm vm;
         if (!EDICT_NUM(m.num)->free)
         {
-            removeTarget(m.num);
+            hostRemove(m.num, false);
         }
     }
     Con_Printf("spawntest: check %d alive, %d gone, %d invisible\n", alive, gone, invisible);
@@ -2184,7 +2400,7 @@ void sweepCheck()
     const int made = replacement ? replacement : w.num;
     if (!EDICT_NUM(made)->free)
     {
-        removeTarget(made, true);
+        hostRemove(made);
     }
     w.num = 0;
     w.entry++;
@@ -2313,7 +2529,7 @@ void traceFrame()
     {
         if (!EDICT_NUM(t.num)->free)
         {
-            removeTarget(t.num, true);
+            hostRemove(t.num);
         }
         Con_Printf("spawntrace: %d end\n", t.entry);
         t = {};
@@ -2324,6 +2540,8 @@ void traceFrame()
 // spawn tool makes it), its state printed then and for `frames` frames after (default 4), then removed.
 void spawnTrace_f()
 {
+    TOOLACT_HOST_ONLY("a console test command: the host's own spawns");
+    const toolact::HostScope host;
     if (!sv.active || svs.maxclients < 1 || (Cmd_Argc() < 2 && tg().sel.entry < 0))
     {
         Con_Printf("usage: vr_toolgun_spawn_trace [entry (default: the spawn panel's choice)] [frames] (in a game)\n");
@@ -2339,7 +2557,7 @@ void spawnTrace_f()
     const progs::ServerVm vm;
     if (spawnTrace.num && !EDICT_NUM(spawnTrace.num)->free)
     {
-        removeTarget(spawnTrace.num, true);
+        hostRemove(spawnTrace.num);
     }
     const edict_t*         player = progs::playerEdict();
     const float            yaw    = glm::radians(player->v.angles[1]);
@@ -2367,6 +2585,8 @@ void spawnTrace_f()
 
 void spawnTest_f()
 {
+    TOOLACT_HOST_ONLY("a console test command: the host's own spawns");
+    const toolact::HostScope host;
     if (!sv.active || svs.maxclients < 1)
     {
         Con_Printf("vr_toolgun_spawn_test: no game running\n");
@@ -2441,50 +2661,24 @@ edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw, boo
     {
         return nullptr;
     }
-    const Spawnable& s      = spawnables[i];
-    const glm::vec3  origin = feet + glm::vec3{0.f, 0.f, s.lift + 1.f};
-    if (ladders::isClass(s.classname))
-    {
-        // A ladder (no spawn function): standing at the feet, facing `yaw` (the spawn panel's settings).
-        const progs::ServerVm vm;
-        edict_t*              e = ladders::make(origin, yaw, ladders::fromCvars());
-        if (e && permanent)
-        {
-            permanent::Spawn p;
-            p.classname = s.classname;
-            p.origin    = origin;
-            p.angles    = glm::vec3{0.f, yaw, 0.f};
-            (void)permanent::record(e, p);
-        }
-        return e;
-    }
-    edict_t* e = box3d::spawnClass(s.classname,
-                                   origin,
-                                   glm::vec3{0.f, yaw, 0.f},
-                                   s.setModel ? s.model : nullptr,
-                                   s.key,
-                                   s.value,
-                                   false,
-                                   s.weaponFlags);
-    if (e && climbrope::isRopeClass(s.classname))
-    {
-        const progs::ServerVm vm;
-        climbrope::toolgunPlaced(e, feet, yaw); // (hung from the ceiling above, as the spawn tool hangs one; a pole, a strung rope)
-    }
-    if (e && permanent)
-    {
-        const progs::ServerVm vm;
-        permanent::Spawn      p;
-        p.classname   = s.classname;
-        p.origin      = origin;
-        p.angles      = glm::vec3{0.f, yaw, 0.f};
-        p.model       = s.setModel ? s.model : nullptr;
-        p.key         = s.key;
-        p.value       = s.value;
-        p.weaponFlags = s.weaponFlags;
-        (void)permanent::record(e, p);
-    }
-    return e;
+    // (toolsync) The spawn tool's action for the entry, the host's own (trusted): standing at the feet, facing `yaw`.
+    const Spawnable& s = spawnables[i];
+    Selection        sel;
+    sel.valid       = true;
+    sel.entry       = i;
+    sel.setModel    = s.setModel;
+    sel.value       = s.value;
+    sel.weaponFlags = s.weaponFlags;
+    copyText(sel.classname, sizeof(sel.classname), s.classname);
+    copyText(sel.model, sizeof(sel.model), s.model);
+    copyText(sel.key, sizeof(sel.key), s.key ? s.key : "");
+    toolact::Action a = spawnAction(sel, feet + glm::vec3{0.f, 0.f, s.lift + 1.f}, glm::vec3{0.f, yaw, 0.f});
+    a.flags = (a.flags & ~toolact::spawnPermanent) | (permanent ? toolact::spawnPermanent : 0) | toolact::spawnQuiet;
+    a.c     = feet;    // (a rope: hung from the ceiling above the feet, as the spawn tool hangs one)
+    a.armour[4] = 5.f; // (no beast armour of the page's: the skill's roll)
+    a.armour[0] = a.armour[1] = a.armour[2] = a.armour[3] = 0.f;
+    const toolact::Result r                               = toolact::submitHost(a);
+    return r.ok ? progs::edictAt(r.num) : nullptr;
 }
 
 bool qvr::toolgun::physgunMove(int num, const glm::vec3& to, float yaw)
@@ -2493,38 +2687,47 @@ bool qvr::toolgun::physgunMove(int num, const glm::vec3& to, float yaw)
     {
         return false;
     }
-    const progs::ServerVm vm;
-    if (num >= qcvm->num_edicts || EDICT_NUM(num)->free)
+    EntityRead r;
+    {
+        const progs::ServerVm vm;
+        if (num >= qcvm->num_edicts || EDICT_NUM(num)->free)
+        {
+            return false;
+        }
+        if (const int ladder = ladders::ofBrushEntity(num))
+        {
+            num = ladder;
+        }
+    }
+    if (!readEntity(num, r))
     {
         return false;
     }
-    if (const int ladder = ladders::ofBrushEntity(num))
+    // (toolsync) Taken, moved and frozen there through the one path, as the host's own (trusted) actions.
+    toolact::Action a;
+    a.op  = toolact::Op::DragStart;
+    a.num = num;
+    a.a   = to;
+    a.b   = glm::vec3{1.f, 0.f, 0.f};
+    if (!toolact::submitHost(a).ok)
     {
-        num = ladder;
+        return false;
     }
-    edict_t* e = EDICT_NUM(num);
-    Drag&    d = tg().drag;
-    d          = {};
-    d.num      = num;
-    d.prop     = isRigidProp(e);
-    if (d.prop)
-    {
-        box3d::setPinned(num, true);
-    }
-    for (int k = 0; k < 3; k++)
-    {
-        e->v.origin[k]   = to[k];
-        e->v.velocity[k] = 0.f;
-    }
-    e->v.angles[1] = yaw;
-    SV_LinkEdict(e, false);
-    dragEnd(true);
+    a.op = toolact::Op::DragMove;
+    a.c  = glm::vec3{r.angles.x, yaw, r.angles.z};
+    a.d  = to;
+    (void)toolact::submitHost(a);
+    a      = {};
+    a.op   = toolact::Op::DragEnd;
+    a.num  = num;
+    a.kind = 1;
+    (void)toolact::submitHost(a);
     return true;
 }
 
 void qvr::toolgun::armArmedSpawn(edict_t* e)
 {
-    armedArmour(e);
+    armedArmour(e, armourNow());
 }
 
 bool qvr::toolgun::beastChosen()
@@ -2659,6 +2862,49 @@ void pick_f()
     Con_Printf("toolgun: %s\n", tg().picking ? "the next shot picks what to spawn" : "picking off");
 }
 
+// vr_toolgun_test_aim <x y z | off>: the current seat's beam turned to a point (toolsync2: the sync tests aim each seat's
+// toolgun as a hand would, its actions built and sent the seat's own way). `ahead <distance> <up>`: that far along the
+// view's yaw from the seat's player as this client has him, that much up (mp_test toolsync: a remote client's).
+void testAim_f()
+{
+    if (Cmd_Argc() == 4 && !q_strcasecmp(Cmd_Argv(1), "ahead"))
+    {
+        if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+        {
+            return;
+        }
+        const float     yaw = DEG2RAD(cl.viewangles[YAW]);
+        const float     far = Q_atof(Cmd_Argv(2));
+        const glm::vec3 me  = geom::vec(cl_entities[cl.viewentity].origin);
+        const glm::vec3 at  = me + glm::vec3{za::cos(yaw) * far, za::sin(yaw) * far, Q_atof(Cmd_Argv(3))};
+        Con_Printf("toolgun: test aim %.0f %.0f %.0f\n", at.x, at.y, at.z);
+        toolgun::testAim(true, at);
+        return;
+    }
+    if (Cmd_Argc() == 4)
+    {
+        toolgun::testAim(true, glm::vec3{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))});
+        return;
+    }
+    toolgun::testAim(false, glm::vec3{0.f});
+}
+
+// vr_toolgun_seen <entity>: this client's copy of an entity (the sync tests: what every player sees of a tool's
+// change): "toolgun_seen: ent=N there=0|1 org=x,y,z" (there: in the latest update from the server).
+void seen_f()
+{
+    const int    n     = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 0;
+    const bool   there = n > 0 && n < cl.num_entities && cl_entities[n].model && cl_entities[n].msgtime == cl.mtime[0];
+    const float* o     = there ? cl_entities[n].origin : vec3_origin;
+    Con_Printf("toolgun_seen: ent=%d there=%d org=%.1f,%.1f,%.1f\n", n, there ? 1 : 0, o[0], o[1], o[2]);
+}
+
+// vr_toolgun_test_trigger <1|0>: the current seat's toolgun trigger pressed or let go (as its hand's button).
+void testTrigger_f()
+{
+    toolgun::testTrigger(Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0);
+}
+
 void reset_f()
 {
     tg().offset = tg().turn = glm::vec3{0.f};
@@ -2717,7 +2963,9 @@ void armedClear_f()
 // (VR_Infect_TestOne), the choices back to their defaults. Ends on "toolgun infected test: N passed, M failed".
 void armedInfectedTest_f()
 {
-    int passed = 0, failed = 0;
+    TOOLACT_HOST_ONLY("a console test command: the host's own spawns");
+    const toolact::HostScope host;
+    int                      passed = 0, failed = 0;
     armedRefresh();
     const func_t one = sv.active ? []
     {
@@ -2781,7 +3029,9 @@ void armedInfectedTest_f()
 // elite bit, its stats), the choices back to their defaults. Ends on "toolgun elite test: N passed, M failed".
 void armedEliteTest_f()
 {
-    int passed = 0, failed = 0;
+    TOOLACT_HOST_ONLY("a console test command: the host's own spawns");
+    const toolact::HostScope host;
+    int                      passed = 0, failed = 0;
     armedRefresh();
     const func_t one = sv.active ? []
     {
@@ -2927,7 +3177,7 @@ void beastArmourTest(Verdict& verdict, const glm::vec3& at, const glm::vec3& ang
                        rolled ? "rolled" : "roll held"));
             if (e)
             {
-                removeTarget(NUM_FOR_EDICT(e), true);
+                hostRemove(NUM_FOR_EDICT(e));
             }
         }
     }
@@ -3012,7 +3262,7 @@ void armedArmourTest_f()
                 verdict(e && !ZA_STRCMP(model, kindModels[kind]) && typeOk && maskOk, what);
                 if (e)
                 {
-                    removeTarget(NUM_FOR_EDICT(e), true);
+                    hostRemove(NUM_FOR_EDICT(e));
                 }
             }
         }
@@ -3133,7 +3383,7 @@ void armedPairTest_f()
                 what);
         if (e)
         {
-            removeTarget(NUM_FOR_EDICT(e), true);
+            hostRemove(NUM_FOR_EDICT(e));
         }
     }
     armedDefaults();
@@ -3162,7 +3412,10 @@ void unfreezeAll_f()
 
 void unjoinAll_f()
 {
-    Con_Printf("toolgun: removed %d joints\n", box3d::removeToolJoints(0));
+    toolact::Action a;
+    a.op  = toolact::Op::Unjoin;
+    a.num = 0; // (every prop's)
+    (void)toolact::submitHost(a);
 }
 
 // vr_toolgun_scale_reset: the aimed prop (or the last scaled) back to its size.
@@ -3179,7 +3432,8 @@ void scaleReset_f()
         Con_Printf("toolgun: no prop to reset\n");
         return;
     }
-    setScale(num, glm::vec3{1.f});
+    const toolact::HostScope host;
+    applyScale(num, glm::vec3{1.f});
     Con_Printf("toolgun: %d back to its size\n", num);
 }
 
@@ -3329,7 +3583,11 @@ void toolgunStatus_f()
             const glm::vec3  root = box3d::ragdollPoint(tg().drag.num, 0, glm::vec3{0.f}, true);
             const glm::vec3& to   = tg().drag.last;
             glm::vec3        grip{0.f}, r0{0.f};
-            const float lag = tg().drag.ragdoll && box3d::physgunRagdollPoints(grip, r0) ? glm::distance(grip, to) : -1.f;
+            edict_t* const   seat   = progs::seatPlayer();
+            const int        holder = seat ? NUM_FOR_EDICT(seat) - 1 : -1;
+            const float      lag    = tg().drag.ragdoll && box3d::physgunRagdollPoints(holder, grip, r0)
+                                          ? glm::distance(grip, to)
+                                          : -1.f;
             Con_Printf("toolgun: rag %s %.3f %d %.2f %.2f %.2f r %.2f %.2f %.2f g %.2f %.2f %.2f e %.1f\n",
                        tg().drag.ragdoll ? "spring" : "origin",
                        qcvm->time - tg().drag.since,
@@ -3382,6 +3640,9 @@ void qvr::toolgun::registerCommands()
     Cmd_AddCommand("vr_toolgun_armed_icons_test", armedIconsTest_f);
     Cmd_AddCommand("vr_toolgun_pick", pick_f);
     Cmd_AddCommand("vr_toolgun_reset", reset_f);
+    Cmd_AddCommand("vr_toolgun_test_aim", testAim_f);
+    Cmd_AddCommand("vr_toolgun_test_trigger", testTrigger_f);
+    Cmd_AddCommand("vr_toolgun_seen", seen_f);
     Cmd_AddCommand("vr_toolgun_armed_reset", armedReset_f);
     Cmd_AddCommand("vr_toolgun_armed_clear", armedClear_f);
     Cmd_AddCommand("vr_toolgun_armed_armor_test", armedArmourTest_f);
@@ -3395,5 +3656,6 @@ void qvr::toolgun::registerCommands()
     Cmd_AddCommand("vr_toolgun_status", toolgunStatus_f);
     toolgun::panel::registerCommands();
     toolgun::brushtool::registerCommands();
+    toolact::registerCommands();   // vr_toolact (the server's), _wire, _stats, _check (vr_toolact.cpp)
     permanent::registerCommands(); // vr_toolgun_permanent_list, _test (vr_permanent.cpp)
 }

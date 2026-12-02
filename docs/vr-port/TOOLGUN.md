@@ -325,3 +325,35 @@ His ask (2026-12-01): ropes and poles "by clicking on two points with the toolgu
   brush-model items and boxes (and AD's golems' rubble, `maps/ad_brk/rock01/02.bsp`) are precached with every map (QC
   `VR_Toolgun_Precache`); any other one loaded late prints "late brush model ... not drawn" (developer 1).
 - AD's monsters appear after AD's own spawn delay (about 0.3-1.2 s, as in AD's maps); AD's items at once.
+
+## Sync: tool actions (toolsync, 2026-12-03)
+
+Every seat has its own toolgun (the headset's, a splitscreen seat's, the desk seat's, a remote client's): its aim,
+tool and joint (seat 1's are `vr_toolgun_tool` / `_joint`; another seat's its own), panel, ghost and holds. Every
+change a tool makes to the game goes through ONE path, the tool actions (`Quake/vr/vr_toolact.hpp`):
+
+- The seat's toolgun (vr_toolgun.cpp, its .inc files, vr_toolgun_brush.cpp) builds an `Action` from its own aim and
+  choices (Spawn, Remove, DragStart / DragMove / DragEnd, Scale, Joint, Unjoin, BrushCreate / Change / Remove) and
+  calls `toolact::submit`. On this machine's server it is served at once for the seat's own player (the result, such
+  as the entity made or the box's id, returned); a remote client sends it as a `vr_toolact` client command.
+- The server's `dispatch` serves it for the sending player (server-authoritative: alive and holding the toolgun) with
+  the op's serve function (`toolact::serve::*`, vr_toolact.cpp's `entries`); the game's own networking replicates
+  the result to every client. The host's own console tests and scenarios use `toolact::submitHost` (trusted) or a
+  `toolact::HostScope`.
+- A new tool: a row in vr_toolgun.cpp's `toolOps` (the actions it submits: a static_assert counts the rows), a new
+  `Op` with its serve function in `entries` (counted too), and every change of the game inside a serve function that
+  begins with `TOOLACT_SERVES()`. `qvr_checks toolsync` fails a toolgun function that changes the game with neither
+  `TOOLACT_SERVES()` nor `TOOLACT_HOST_ONLY("why")`; `vr_toolact_check` checks every tool's actions are served and
+  each op crosses the wire whole (`toolact_check: N passed, M failed`).
+- Debug: `vr_toolact_stats` (served by op, refused, sent, changes outside an action), `vr_toolact_wire 1` (a local
+  seat's actions over the wire too, as a remote client's).
+- A remote client aims at its own copy of the world (the map's hull, its entities' boxes). The Spawn, Remove,
+  Physgun and Joint tools work there; the Scale tool, the Brush tool and picking need the host's game for now (their
+  previews read the server's world: said when fired). A remote client's freeze (the other trigger while the physgun
+  holds) is asked of the server, which freezes a prop and lets anything else go (toolsync2).
+- The physgun's ragdoll spring is one per player (box3d `physgunRagdoll*(holder, ...)`, the holder's client slot; a
+  RagdollGrab of player -slot): two players drag two ragdolls at once. The seat's hold learns the spring's real target
+  (DragStart's `Result::value`, the part's point past the beam's) for its throw and `vr_toolgun_status`.
+- Tests: `Misc/quakevr/toolsync_split_test.sh` (`vr_toolsync_split_test`, two splitscreen seats), `mp_test.py toolsync`
+  (a remote client); `vr_toolgun_test_aim <x y z | ahead d up | off>`, `vr_toolgun_test_trigger 1|0`,
+  `vr_toolgun_seen <ent>` drive and read a seat's toolgun as its hands would.

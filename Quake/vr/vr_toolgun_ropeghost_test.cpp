@@ -20,6 +20,7 @@
 #include "vr_climbrope.hpp"
 #include "vr_progs.hpp"
 #include "vr_toolgun.hpp"
+#include "vr_toolact.hpp"
 #include "vr_testkit.hpp"
 #include "cvars/vr_cvars_rope.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -121,6 +122,7 @@ void finish(testkit::Tally& t)
 
 void start()
 {
+    TOOLACT_HOST_ONLY("vr_toolgun_ropeghost_test: the host's own ropes, strung as the tool strings one");
     RopeGhostTest& s = ropeGhostTest;
     s                = RopeGhostTest{};
     testkit::Tally t;

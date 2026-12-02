@@ -1,0 +1,10 @@
+# toolsync_split: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". toolsync2 (TOOLGUN.md, "Sync:
+# tool actions"): the toolgun on two splitscreen seats; its automated half is Misc/quakevr/toolsync_split_test.sh.
+# E1M1: coop starts (a joining seat spawns beside you, not on you).
+title Toolgun on two splitscreen seats: each its own tool, every change seen in both views
+mp coop
+map e1m1
+god
+notarget
+cmd impulse 169
+hint Join a second seat with a pad (seat_join), give it the toolgun too ("seat 2 impulse 169"). Seat 1 on Spawn and seat 2 on the Physgun at once; then seat 2 spawns a Wooden Crate, seat 1 lifts it with the physgun and lets go, seat 2 removes it: each step shows in both views.
