@@ -7,9 +7,11 @@
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/weapons.h"
+#include "decls/frikbot.h"
 #include "gview/vr_armedgrunt_ragfire.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/tunables/vr_tunables_agrunt.hpp"
 
 namespace
 {
@@ -39,6 +41,7 @@ constexpr game::StrImm on {58909}; // "on"
 constexpr game::StrImm ragfire_s_fired_as_a_ragdoll {71965}; // "ragfire: %s fired as a ragdoll (%s), its gun %.1f deg off..."
 constexpr game::StrImm ragfire_s_pointing_0f_deg_off {71963}; // "ragfire: %s pointing %.0f deg off its target (arm reach %..."
 constexpr game::StrImm staggering {59348}; // "staggering"
+constexpr game::StrImm weapons_lock4_wav {53947}; // "weapons/lock4.wav"
 } // namespace qstr
 using game::Ent;
 using game::FnFrame;
@@ -48,6 +51,8 @@ namespace bi = game::bi;
 
 namespace qc
 {
+
+RagFireStats ragfireStats; // (the tests' measures: test 248, vr_armedgrunt_ragaim_test.cpp)
 
 // vr_armedgrunt_ragfire.qc:36
 float VR_AG_RagFireGun (Ent p)
@@ -65,6 +70,18 @@ float VR_AG_RagFireGun (Ent p)
 	}
 	// float wid = p.weapon;
 	wid = E (p)->weapon;
+	// ragfire2 (night): every ranged gun by default (vr_agrunt_ragfire_guns 2; 1 without the launchers, whose blast
+	// check VR_AG_ShootProp keeps); never a melee weapon, fists, the grapple or the tool gun; 0 the old light guns below.
+	const float guns = qvr::vr_agrunt_ragfire_guns.value;
+	if (guns >= 1.0f)
+	{
+		const float cls = qc::VR_AG_Class (wid);
+		if (cls == 0.0f || cls == 1.0f || wid == 1.0f || wid == 19.0f) // (VR_AG_CLASS_FISTS, _MELEE; WID_GRAPPLE, WID_TOOLGUN)
+		{
+			return 0.0f;
+		}
+		return cls != 3.0f || guns >= 2.0f ? 1.0f : 0.0f; // (VR_AG_CLASS_EXPLOSIVE)
+	}
 	// entity inst = p.weaponinst;
 	inst = E (p)->weaponinst.ofs ();
 	// if(inst && inst.wi_dwvar && DW_VariantFor(wid) == inst.wi_dwvar)
@@ -116,6 +133,30 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 	return (1.0f + qbi::random ()) / fr / rate;
 }
 
+namespace
+{
+// ragfire2 (night): an empty gun reloads lying (the super shotgun's, the launchers' one or two rounds: they fired once a
+// knockdown before): its clip filled from its reserve, no animation; returns the time it takes (VR_AG_ReloadTime, the
+// standing one's, times vr_agrunt_ragfire_reload), -1 when it can't (nothing in reserve, or the setting 0).
+float RagReload (Ent g_, Ent p)
+{
+	QCPP_VM ();
+	const float rl = qvr::vr_agrunt_ragfire_reload.value;
+	const Ent inst = E (p)->weaponinst;
+	const float n = qbi::min_ (qc::VR_AG_ClipOf (g_, E (p)->weapon, inst) - E (inst)->wi_clip, E (g_)->vr_ag_reserve);
+	if (rl <= 0.0f || n < 1.0f)
+	{
+		return -1.0f;
+	}
+	inst.set (&qfields::wi_clip, E (inst)->wi_clip + n);
+	g_.set (&qfields::vr_ag_reserve, E (g_)->vr_ag_reserve - n);
+	g_.set (&qfields::vr_ag_reloads, E (g_)->vr_ag_reloads + 1.0f);
+	qc::sound (g_, G->TRUE_, qstr::weapons_lock4_wav, 1.0f, G->TRUE_); // (as its standing reload's click)
+	ragfireStats.reloads++;
+	return rl * qc::VR_AG_ReloadTime (g_);
+}
+} // namespace
+
 // vr_armedgrunt_ragfire.qc:60
 void VR_AG_RagFire (Ent g_, Ent p)
 {
@@ -149,17 +190,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// return;
 		return;
 	}
-	// if(!p.vr_ag_native && p.weaponinst.wi_clip < 1)
-	t0 = QI (!E (p)->vr_ag_native);
-	if (t0)
-	{
-		t12 = E (E (p)->weaponinst)->wi_clip < 1.0f;
-	}
-	if (QF (t0) && t12)
-	{
-		// return; // (empty: it reloads once it is up)
-		return;
-	}
+	// (ragfire2 night: an empty clip no longer stops its aim here: it reloads lying, below, as its shot comes due)
 	// entity t = g.enemy;
 	t = E (g_)->enemy.ofs ();
 	// if(!t || t.health <= 0 || !t.takedamage)
@@ -200,9 +231,10 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	{
 		// g.vr_ag_rf_since = g.vr_kd_since; // (a new ragdoll: its first shot an interval on)
 		g_.set (&qfields::vr_ag_rf_since, E (g_)->vr_kd_since);
-		// g.vr_ag_rf_next = time + VR_AG_RagFireInterval(p);
-		F (OFS_RETURN) = qc::VR_AG_RagFireInterval (g_.ofs (), p.ofs (), 1.0f);
-		g_.set (&qfields::vr_ag_rf_next, G->time + F (OFS_RETURN));
+		// (ragfire2 night: its first shot soon, vr_agrunt_ragfire_first plus up to as much again; it was one standing
+		// pause, 1-2 s, on top of its arm coming round: "they struggle too much to aim at the player and fire")
+		const float soon = qbi::max_ (0.0f, qvr::vr_agrunt_ragfire_first.value);
+		g_.set (&qfields::vr_ag_rf_next, G->time + soon * (1.0f + qbi::random ()));
 		// g.vr_ag_rf_corr = '0 0 0';
 		g_.set (&qfields::vr_ag_rf_corr, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
@@ -286,6 +318,15 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// return;
 		return;
 	}
+	// ragfire2 (night): empty, it reloads lying (the super shotgun's, the launchers' one or two rounds: they fired once
+	// a knockdown before): its clip filled from its reserve as its shot comes due, the shot one reload time on
+	// (VR_AG_ReloadTime, the standing one's, times vr_agrunt_ragfire_reload; 0: never lying, as before).
+	if (!E (p)->vr_ag_native && E (E (p)->weaponinst)->wi_clip < 1.0f)
+	{
+		const float rl = RagReload (g_, p); // (knocked down with it empty)
+		g_.set (&qfields::vr_ag_rf_next, G->time + (rl >= 0.0f ? rl : 0.5f)); // (nothing to load: looked at again later)
+		return;
+	}
 	// if(ang > cvar_hget(cvarh_vr_agrunt_ragfire_cone))
 	t0 = QI (ang > qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_cone));
 	if (t0)
@@ -307,6 +348,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 			    bi::sprintf (qstr::ragfire_s_pointing_0f_deg_off, E (p)->netname.bits (), ang, ternary_77531, E (p)->origin, m, fw)
 			        .bits ())));
 		}
+		ragfireStats.offCone++;
 		// g.vr_ag_rf_next = time + 0.25; // (looked at again soon: its arm swinging round)
 		g_.set (&qfields::vr_ag_rf_next, G->time + 0.25f);
 		// return; // (pointing away: its arm still swinging round, or it can't)
@@ -358,6 +400,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	{
 		// vr_ag_rf_blocked = vr_ag_rf_blocked + 1;
 		G->vr_ag_rf_blocked = G->vr_ag_rf_blocked + 1.0f;
+		ragfireStats.blocked++;
 		// g.vr_ag_rf_next = time + 0.2; // (looked at again soon: its arm moves)
 		g_.set (&qfields::vr_ag_rf_next, G->time + 0.200000003f);
 		// return;
@@ -397,6 +440,15 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	// g.vr_ag_rf_next = time + VR_AG_RagFireInterval(p);
 	F (OFS_RETURN) = qc::VR_AG_RagFireInterval (g_.ofs (), p.ofs (), 0.0f);
 	g_.set (&qfields::vr_ag_rf_next, G->time + F (OFS_RETURN));
+	// (ragfire2 night: emptied, it reloads at once, lying: its next shot the reload time on if that is longer)
+	if (!E (p)->vr_ag_native && E (E (p)->weaponinst)->wi_clip < 1.0f)
+	{
+		const float rl = RagReload (g_, p);
+		if (rl >= 0.0f)
+		{
+			g_.set (&qfields::vr_ag_rf_next, qbi::max_ (E (g_)->vr_ag_rf_next, G->time + rl));
+		}
+	}
 	// if(vr_ag_shots_fired > before)
 	if (G->vr_ag_shots_fired > before)
 	{
@@ -406,6 +458,9 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		G->vr_ag_rf_fired = G->vr_ag_rf_fired + 1.0f;
 		// vr_ag_rf_shot_ang = ang;
 		G->vr_ag_rf_shot_ang = ang;
+		const float dc = qdot (dir, to);
+		ragfireStats.shotErr = bi::atan2 (qbi::vlen (dir - to * dc), dc) * 57.2957802f;
+		ragfireStats.shotGun = ang;
 		// g.vr_kd_stagger ? "staggering" : VR_Knockdown_Held(g) ? "held" : "down", ang, t.classname, min(ang, steer)));
 		if (E (g_)->vr_kd_stagger != 0.0f)
 		{

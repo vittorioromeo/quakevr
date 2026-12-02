@@ -49,7 +49,7 @@ inline constexpr Tunable vr_prone_roll_hands{"vr_prone_roll_hands", "0.5", tunab
 inline constexpr Tunable vr_prone_roll_min_sure{"vr_prone_roll_min_sure", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_prone_roll_yaw{"vr_prone_roll_yaw", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3052]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3058]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_parallax_depth_distance = tunables[61];
 inline constexpr Tunable& vr_posestudio_reach = tunables[83];
 inline constexpr Tunable& vr_player_stepsize = tunables[107];
@@ -83,12 +83,12 @@ inline constexpr Tunable& vr_pad_cursor_curve = tunables[2940];
 inline constexpr Tunable& vr_pad_cursor_deadzone = tunables[2941];
 inline constexpr Tunable& vr_pad_holster_cursor_speed = tunables[2942];
 inline constexpr Tunable& vr_pad_wheel_deadzone = tunables[2943];
-inline constexpr Tunable& vr_prone_roll_time = tunables[3007];
-inline constexpr Tunable& vr_prone_roll_hyst = tunables[3008];
-inline constexpr Tunable& vr_prone_roll_pouch = tunables[3009];
-inline constexpr Tunable& vr_prone_roll_hands = tunables[3010];
-inline constexpr Tunable& vr_prone_roll_min_sure = tunables[3011];
-inline constexpr Tunable& vr_prone_roll_yaw = tunables[3012];
+inline constexpr Tunable& vr_prone_roll_time = tunables[3013];
+inline constexpr Tunable& vr_prone_roll_hyst = tunables[3014];
+inline constexpr Tunable& vr_prone_roll_pouch = tunables[3015];
+inline constexpr Tunable& vr_prone_roll_hands = tunables[3016];
+inline constexpr Tunable& vr_prone_roll_min_sure = tunables[3017];
+inline constexpr Tunable& vr_prone_roll_yaw = tunables[3018];
 #endif
 
 } // namespace qvr
