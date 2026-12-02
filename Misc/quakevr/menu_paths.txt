@@ -4761,6 +4761,18 @@ vr_flat_kick_stomp_push_down|2|Tunables|Front Kick: Stomp: Push Down Speed|Advan
 vr_flat_kick_stomp_push_along|2|Tunables|Front Kick: Stomp: Push Along Speed|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Push Along Speed
 vr_flat_kick_stomp_limb_damage|2|Tunables|Front Kick: Stomp: Corpse Limb Damage|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Corpse Limb Damage
 vr_flat_kick_stomp_aim_share|2|Tunables|Front Kick: Stomp: Aim Share|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Aim Share
+vr_flat_kick_stomp_gun_up_raise|2|Tunables|Front Kick: Stomp: Weapon Up (Raise)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Weapon Up (Raise)
+vr_flat_kick_stomp_gun_fwd_raise|2|Tunables|Front Kick: Stomp: Weapon Forward (Raise)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Weapon Forward (Raise)
+vr_flat_kick_stomp_gun_side_raise|2|Tunables|Front Kick: Stomp: Weapon Right (Raise)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Weapon Right (Raise)
+vr_flat_kick_stomp_gun_pitch_raise|2|Tunables|Front Kick: Stomp: Weapon Pitch Up (Raise)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Weapon Pitch Up (Raise)
+vr_flat_kick_stomp_gun_yaw_raise|2|Tunables|Front Kick: Stomp: Weapon Yaw Left (Raise)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Weapon Yaw Left (Raise)
+vr_flat_kick_stomp_gun_roll_raise|2|Tunables|Front Kick: Stomp: Weapon Roll (Raise)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Weapon Roll (Raise)
+vr_flat_kick_stomp_gun_up_stamp|2|Tunables|Front Kick: Stomp: Weapon Up (Stamp)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Weapon Up (Stamp)
+vr_flat_kick_stomp_gun_fwd_stamp|2|Tunables|Front Kick: Stomp: Weapon Forward (Stamp)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Weapon Forward (Stamp)
+vr_flat_kick_stomp_gun_side_stamp|2|Tunables|Front Kick: Stomp: Weapon Right (Stamp)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Weapon Right (Stamp)
+vr_flat_kick_stomp_gun_pitch_stamp|2|Tunables|Front Kick: Stomp: Weapon Pitch Up (Stamp)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Weapon Pitch Up (Stamp)
+vr_flat_kick_stomp_gun_yaw_stamp|2|Tunables|Front Kick: Stomp: Weapon Yaw Left (Stamp)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Weapon Yaw Left (Stamp)
+vr_flat_kick_stomp_gun_roll_stamp|2|Tunables|Front Kick: Stomp: Weapon Roll (Stamp)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Weapon Roll (Stamp)
 vr_flat_swap_in|2|Tunables|Swap: Meet Time|Advanced Settings > Debug > Tunables > Swap: Meet Time
 vr_flat_swap_out|2|Tunables|Swap: Back Time|Advanced Settings > Debug > Tunables > Swap: Back Time
 vr_flat_swap_gap|2|Tunables|Swap: Hands Apart|Advanced Settings > Debug > Tunables > Swap: Hands Apart
@@ -6395,6 +6407,7 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Disarm Sweep|Advanced Settings > Debug > Reports > Front Kick Disarm Sweep
 |2|Debug - Reports|Front Kick Camera Tilt Test|Advanced Settings > Debug > Reports > Front Kick Camera Tilt Test
 |2|Debug - Reports|Front Kick Stomp Test|Advanced Settings > Debug > Reports > Front Kick Stomp Test
+|2|Debug - Reports|Front Kick Stomp Weapon Test|Advanced Settings > Debug > Reports > Front Kick Stomp Weapon Test
 |2|Debug - Reports|Front Kick Spot Test|Advanced Settings > Debug > Reports > Front Kick Spot Test
 |2|Debug - Reports|Shove Again Test|Advanced Settings > Debug > Reports > Shove Again Test
 |2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report

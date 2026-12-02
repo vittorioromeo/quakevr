@@ -16787,6 +16787,57 @@ kept facing me and shooting at me ... and he never tried to get up".
 - Files: Quake/game/ai.cpp, vr_armedgrunt_ragfire.cpp, vr_armedgrunt.cpp, decls/vr_armedgrunt.h,
   vr_armedgrunt_ghostgun_test.cpp (new), vr_armedgrunt_test.cpp, test_numbers.txt; Quake/vr/vr_tunables.inc,
   vr_tunables_rows.inc, vr_menu_automation.inc; Misc/quakevr/menu_paths.txt.
+## stomphold: the held weapons lift clear of the stomp's knee (branch agent/stomphold, 2026-12-03)
+
+His words (words_1203flat2 item 6): "Stomping should raise the held weapon up a bit (smoothly and quickly), otherwise the
+knee can intersect with the gun. Please add cvars to tweak weapon position offset/rotations during both phases of the
+stomp animations, and blend everything nicely."
+- **What:** during a flat stomp both hands (whatever they hold) take the stomp's own offsets instead of the front kick's
+  Hands rows (which pulled them down into the raised knee): a Raise set (up with the knee, held at the top) blended into a
+  Stamp set as the foot comes down, eased back to none with the recovery, all on the stomp's body curves
+  (`Phase::body(raise, stamp)`: no snap in or out). Position: up, forward, right; turn: pitch up (about the hand's left),
+  yaw left (about the world's up), roll (clockwise seen from behind), applied to the pose's hand angles
+  (`flatkick::handsTurn`, `turnedAngles`; the drawn gun and its muzzle follow, the two-handed stance's free hand stays
+  on the grip).
+- **Tunables** (Debug > Tunables > Front Kick: Stomp: Weapon ... (Raise)/(Stamp)): `vr_flat_kick_stomp_gun_{up,fwd,side,
+  pitch,yaw,roll}_{raise,stamp}`; defaults up 10 / 7, forward 6 / 4, pitch 30 / 15, the rest 0. Measured looking 75 deg
+  down (the guns then point ~65 deg down at the crosshair, the hand at the raised knee's height): with all 0 the knee
+  passes within 0.1-0.7 u of every gun; 6 up + 8 deg was not enough (0.2-0.7 u); the defaults keep it 4.3-6.6 u off.
+- **Files:** vr_flatkick.cpp (handsShift's stomp branch, handsTurn, turnedAngles, apply; Posed::kneeAt), vr_flatkick.hpp,
+  vr_flatkick_stompgun.cpp (the test), vr_tunables.inc / _rows.inc, vr_menu_debug.inc, scenario flatkick_stomp hint.
+- **Test** `vr_flat_kick_stomp_gun_test` 20/0 (Debug > Reports > Front Kick Stomp Weapon Test; flat-screen): a nail
+  pistol, a shotgun, two shotguns, the super shotgun's stance, each stomping at nothing 75 deg down once the hands are
+  still: the knee >= 4 u from every gun's line (hand to drawn muzzle: `flatsight::muzzleInHand` on the pose; `s.muzzle`
+  is the shot's, on the crosshair line) and every hand; the hold exactly the Raise rows; the muzzle line tilting up by
+  at least half of Pitch Up (Raise) (30 gives ~26); the shift and turn in and out with no jump (first frame and the frame
+  after under a quarter of the peak, no step over half). vr_flat_kick_stomp_test 30/0, vr_flat_kick_test 17/0.
+- **Open:** only the 75-deg look is measured; a shallower stomp look (50-60) holds the guns higher already.
+## texstudio: the Texture Studio edits AD's armed death guard and crossbow knight (branch agent/texstudio, 2026-12-03)
+
+His ask (flat8 item 3): "add support for the new AD armed humanoids to the texture studio".
+
+- **What changed for him:** Debug > Tools > Texture Studio's Type row has two more: Death Guard (AD) and Crossbow Knight
+  (AD) (rows 4 and 5, `vr_humstudio_kind` 4/5). Line Up, the sliders, the palette rows, Paint, Show the Masks, the skin's
+  flat view and Save work on them as on the four stock kinds. They need AD's data (present in the id campaign too);
+  without it they line up as knights.
+- **As shipped nothing looks different:** humlook.txt has no `dguard`/`dcrossbow` rows and humlook_masks.txt no keys of
+  theirs, so AD's skins stay as they are until he gives a row a strength and picks their palette rows.
+- **How:** QC `VR_HUM_Look` (Quake/game/vr_humrepl.cpp) no longer zeroes the look of rows >= `VR_AM_DGUARD`: they carry
+  row * 16 + category like the others (the studio picks and keys by the look; an undyed row costs nothing:
+  `instanceRows` returns early). vr_humlook: kinds and mask keys `dguard`, `dcrossbow` (`numKeys` 7, `keyPack` 6,
+  `numKinds`; the files name keys, so older files read the same). Their models are made as they load and are never on
+  disk, so `readTexels` takes the 8-bit skin from `VR_AdArmedModelFile` (AD's skins kept) before the file system.
+  vr_humstudio.cpp: Type range, the skin view's pictures, `vr_humstudio_picktest [first [last]]` up to 5 (default 0..3),
+  and its timeout now names why a body is not pickable (`drawnWhyNot`).
+- **Tests:** humrepl_test.sh (`vr_ad_test 219`) 65/0 (its expected look for AD's knights updated; `VR_HUMT_Cat` gives the
+  death guard's sword melee). `vr_humstudio_picktest 4 5` on `map start`: both kinds drawn, painted, stroke and undo;
+  1 case each failed where the ray at the outermost knight's hand met its neighbour first, the same failure the stock
+  kinds show there today (0..3: 5 such cases, not this change; the 64-unit lineup spacing, which `start` needs: at 72 or
+  80 one end of the row is in a wall). e1m1's start puts the lineup in the walls (none drawn): use `start`.
+  Round trip (scratch/texstudio_roundtrip.py): a table and masks with dguard/dcrossbow rows, keys and a paint line read
+  (`vr_humlook_reload`) and saved back by `vr_humstudio_save` with every shipped row kept: PASS.
+- **Open:** the picktest's neighbour cases (all kinds) want a wider lineup on a bigger map or a ray filtered to the
+  entity under test; BACKLOG material, not done here.
 ## A hit flinches the hit player's hands alone (branch agent/hitflinch, 2026-12-03)
 
 His item 5 (flat8): in splitscreen a hit on one player flinched every player's hands. The pain knock (Quake/vr/vr_painknock.cpp,
