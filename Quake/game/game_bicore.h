@@ -16,6 +16,13 @@ struct Vectors
 {
 	glm::vec3 forward, right, up;
 };
+
+// Sets a tuning constant (vr_tunables.inc) by name: what a test uses where cvar_set silently does nothing (it prints
+// "TUNING CONSTANT" now, and qvr_checks rejects it). A release build's constants are constants: nothing is set.
+inline void tune_set (Str name, Str val)
+{
+	PFC_tune_set (name.id (), val.id ());
+}
 } // namespace game::bi
 
 namespace game::bi::core

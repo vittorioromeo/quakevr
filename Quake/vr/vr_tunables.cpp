@@ -122,6 +122,19 @@ extern "C" int VR_TunableCommand(void)
     return 0; // (a release's constants are constants: no console name)
 }
 
+extern "C" int VR_IsTunable(const char* name)
+{
+    (void)name;
+    return 0;
+}
+
+extern "C" int VR_TunableSetByName(const char* name, const char* value)
+{
+    (void)name;
+    (void)value;
+    return 0; // (constants)
+}
+
 extern "C" void VR_TunableTabList(const char* partial)
 {
     (void)partial;
@@ -824,6 +837,24 @@ extern "C" int VR_TunableCommand(void)
     }
     const char* rest = Cmd_Argc() > 1 ? Cmd_Args() : "";
     Cmd_ExecuteString(va("tune %s %s", Cmd_Argv(0), rest), src_command);
+    return 1;
+}
+
+extern "C" int VR_IsTunable(const char* name)
+{
+    return qvr::tunableIndex(name) >= 0;
+}
+
+// The game code's tune_set (the way a test sets a tuning constant: cvar_set never reaches one).
+extern "C" int VR_TunableSetByName(const char* name, const char* value)
+{
+    const int id = qvr::tunableIndex(name);
+    if (id < 0)
+    {
+        Con_Printf("tune_set: %s is not a tuning constant\n", name);
+        return 0;
+    }
+    qvr::tunableSet(id, value);
     return 1;
 }
 

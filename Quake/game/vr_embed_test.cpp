@@ -8627,7 +8627,7 @@ void VR_ETS_Step ()
 		// cvar_set("vr_embed", "1");
 		bi::cvar_set (qstr::vr_embed, qstr::n1);
 		// cvar_set("vr_embed_skewer_most", "3");
-		bi::cvar_set (qstr::vr_embed_skewer_most, qstr::n3);
+		bi::tune_set (qstr::vr_embed_skewer_most, qstr::n3);
 		// localcmd("+grabmain\n");
 		bi::localcmd (qstr::grabmain_nl);
 		// VR_ET_To(10);
@@ -12511,7 +12511,7 @@ void VR_Embed_TestFrame ()
 			// cvar_set("vr_decap_pop_roll", "0"); // (a cut's chance always wins)
 			bi::cvar_set (qstr::vr_decap_pop_roll, qstr::n0);
 			// cvar_set("vr_embed_cuton", "1");
-			bi::cvar_set (qstr::vr_embed_cuton, qstr::n1);
+			bi::tune_set (qstr::vr_embed_cuton, qstr::n1);
 			// vr_eh_home = VR_Player().origin;
 			G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 			// vr_la_home = vr_eh_home;

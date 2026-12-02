@@ -906,7 +906,7 @@ void VR_ARS_End ()
 		// cvar_set("vr_shot_push", ftos(vr_ars_push));
 		bi::cvar_set (qstr::vr_shot_push, Str (QI (bi::ftos (G->vr_ars_push).bits ())));
 		// cvar_set("vr_shot_push_speed", ftos(vr_ars_pspeed));
-		bi::cvar_set (qstr::vr_shot_push_speed, Str (QI (bi::ftos (G->vr_ars_pspeed).bits ())));
+		bi::tune_set (qstr::vr_shot_push_speed, Str (QI (bi::ftos (G->vr_ars_pspeed).bits ())));
 	}
 	// if(vr_ars_busy == 10)
 	if (G->vr_ars_busy == 10.0f)
@@ -1058,7 +1058,7 @@ void VR_ARS_Frame (float request)
 			// cvar_set("vr_shot_push", ftos(max(1, vr_ars_push) * 100));
 			bi::cvar_set (qstr::vr_shot_push, Str (QI (bi::ftos (qbi::max_ (1.0f, G->vr_ars_push) * 100.0f).bits ())));
 			// cvar_set("vr_shot_push_speed", ftos(max(1, vr_ars_pspeed) * 100));
-			bi::cvar_set (qstr::vr_shot_push_speed,
+			bi::tune_set (qstr::vr_shot_push_speed,
 			              Str (QI (bi::ftos (qbi::max_ (1.0f, G->vr_ars_pspeed) * 100.0f).bits ())));
 			// vr_ars_until = time + 15;
 			G->vr_ars_until = G->time + 15.0f;

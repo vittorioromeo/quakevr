@@ -811,14 +811,14 @@ void VR_FSW_Melee (Ent p, float first)
 				bi::bprint (qstr::flatswap_test_ad_s_data_not);
 			}
 			// cvar_set("vr_flat_melee_2h", "1");
-			bi::cvar_set (qstr::vr_flat_melee_2h, qstr::n1_2);
+			bi::tune_set (qstr::vr_flat_melee_2h, qstr::n1_2);
 			// VR_FSW_End();
 			qc::VR_FSW_End ();
 			// return;
 			return;
 		}
 		// cvar_set("vr_flat_melee_2h", ftos(vr_fsw_stance));
-		bi::cvar_set (qstr::vr_flat_melee_2h, Str (QI (bi::ftos (G->vr_fsw_stance).bits ())));
+		bi::tune_set (qstr::vr_flat_melee_2h, Str (QI (bi::ftos (G->vr_fsw_stance).bits ())));
 		// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
 		qc::VR_FSW_Give (p, G->cVR_OffHand, 0.0f);
 		// if(kind)

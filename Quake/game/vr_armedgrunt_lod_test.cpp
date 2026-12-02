@@ -608,7 +608,7 @@ void VR_AGLOD_WakeFrame ()
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear ();
 			// cvar_set("vr_agrunt_pose_lod_near", ftos(aglod_keepnear));
-			bi::cvar_set (qstr::vr_agrunt_pose_lod_near, Str (QI (bi::ftos (G->aglod_keepnear).bits ())));
+			bi::tune_set (qstr::vr_agrunt_pose_lod_near, Str (QI (bi::ftos (G->aglod_keepnear).bits ())));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			QSETF (p, fld::flags, 735361, t0);
@@ -626,7 +626,7 @@ void VR_AGLOD_WakeFrame ()
 			// aglod_keepnear = cvar_hget(cvarh_vr_agrunt_pose_lod_near);
 			G->aglod_keepnear = qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod_near);
 			// cvar_set("vr_agrunt_pose_lod_near", "128");
-			bi::cvar_set (qstr::vr_agrunt_pose_lod_near, qstr::n128);
+			bi::tune_set (qstr::vr_agrunt_pose_lod_near, qstr::n128);
 		}
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();

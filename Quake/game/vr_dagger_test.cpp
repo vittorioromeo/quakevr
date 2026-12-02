@@ -486,7 +486,7 @@ void VR_DG_Frame ()
 			// cvar_set("vr_embed", "1");
 			bi::cvar_set (qstr::vr_embed, qstr::n1);
 			// cvar_set("vr_embed_skewer_most", "3");
-			bi::cvar_set (qstr::vr_embed_skewer_most, qstr::n3);
+			bi::tune_set (qstr::vr_embed_skewer_most, qstr::n3);
 			// localcmd("+grabmain\n");
 			bi::localcmd (qstr::grabmain_nl);
 			// VR_ET_To(10);
