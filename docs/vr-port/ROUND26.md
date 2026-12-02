@@ -16952,6 +16952,70 @@ Tests: vr_seat_local_test's "hit" case also requires the actor's blood and no ot
 vr_blood_info smoke (one seat: a left hit's edge, the low-health beat) as before. Not changed: vr_bodyblood.cpp's arm drops
 and vr_gore.cpp's floor drops follow the first seat to run them each frame (one body's, not a leak to the others).
 
+## toolsync (2026-12-03, agent/toolsync): the toolgun on every seat and over the network, one sync path
+
+His words (flat3 item 3): the toolgun did not work in splitscreen; make it work there and in multiplayer, its effects
+synchronized systematically so future ones stay so. What blocked it: `heldHand()` required a listen server of one
+(`svs.maxclients == 1`), the toolgun frame ran for seat 1 only, the tool and joint were global cvars, and every tool
+changed the listen server's edicts straight from the client frame.
+
+- `Quake/vr/vr_toolact.{hpp,cpp}`: the tool actions (Spawn, Remove, DragStart/Move/End, Scale, Joint, Unjoin,
+  BrushCreate/Change/Remove); `submit` (a local seat served at once for its own player; a remote client over the wire
+  as the `vr_toolact` client command), `dispatch` (the server: the sender must be alive and hold the toolgun),
+  `submitHost` / `HostScope` (the host's own tests). The serve functions hold every change the tools made before
+  (spawnHere's body, removeTarget, the physgun's moves with a per-slot server hold, setScale, the joints, the boxes as
+  text). Per-seat tool and joint (seat 1 keeps the cvars); each playing seat runs its own toolgun frame (vr_main.cpp).
+  A remote client aims at its own world copy (hull 0, its entities' boxes); Scale, Brush and picking say they need the
+  host there.
+- `qvr_checks toolsync` (Tools/qvr_checks/toolsync.cpp): a toolgun function changing the game must be a serve
+  function (`TOOLACT_SERVES()`) or reviewed host-only (`TOOLACT_HOST_ONLY("why")`); it found the six test commands.
+  `vr_toolact_check`: every tool's actions served, each op across the wire whole (17/0).
+- Tests run: vr_toolact_check 17/0, toolgun_fire_test PASS, toolgun_tworope_test (rope tests 10/0, 7/0).
+  toolgun_physgun_ragdoll_test FAILS ("jumps or jitter": part jump 4.9-5.7, held point 18.8 behind): not checked
+  against origin/next (out of budget) -- first thing to look at.
+- Left (out of budget): the splitscreen seat test (2 seats, different tools at once) and the mp_test `toolsync`
+  scenario (a remote client spawns, moves, removes; host and other client see it) are not written; the remote
+  previews of Scale, Brush and picking; the ragdoll spring is one global in box3d (two players dragging ragdolls at
+  once share it); ladders' and ropes' settings are the host's cvars for a remote player's spawn.
+- **toolsync2 (follow-up, same branch, 2026-12-03).** The ragdoll test's failure was this branch's, a measuring one:
+  the seat's hold point (`drag.last`, what vr_toolgun_status prints as the target) stayed at the beam's distance while
+  the server's spring pulled at the part's point, `along` further (16-19 units): "held point behind" 16.6 at the end.
+  DragStart's `Result::value` now returns that offset; a seat served here adds it (its throw's swing and the status use
+  the real target); the spring itself was right. toolgun_physgun_ragdoll_test PASS (part jump 5.74, end 0.7). The
+  ragdoll spring is now one per player (box3d `physgunRagdoll*(holder, ...)`, a RagdollGrab of player -slot; the
+  Ragdoll Tool's hand is slot 0's; the checks of player 0 are player <= 0). A remote client's freeze is asked of the
+  server (a prop frozen, anything else let go). Tests: `toolsync_split_test.sh` (`vr_toolsync_split_test`, new file
+  vr_toolsync_test.cpp: seat 1 Spawn and seat 2 Physgun at once, swapped, seat 2 spawns a crate, seat 1 lifts it and
+  lets go, seat 2 removes it, each on the server and in both seats' views) 11/0; `mp_test.py toolsync` (B, a remote
+  client, spawns, lifts, freezes, removes a crate; A and B see each step): written, NOT passing yet: B's `impulse 169`
+  gave him the toolgun in 1 of 5 runs (hand -1 in the others; impulse 169 is a toggle and B spawns at x 432 or 528 by
+  turn: not found), and in that run the press was swallowed by the client's open console (key_dest; the test trigger
+  now closes it, not re-run past the impulse). Test aids: `vr_toolgun_test_aim <x y z | ahead d up | off>`,
+  `vr_toolgun_test_trigger 1|0`, `vr_toolgun_seen <ent>`. Scenes `toolsync_split`, `toolsync_mp` (host's half). Still
+  open: the remote previews of Scale, Brush and picking (they say "host's game only"); a remote player's ladders and
+  ropes are made with the host's settings.
+
+## poisonmodel: the fumigator's poison sprayer as its own model (agent/poisonmodel)
+
+His ask: the poison grunt's gun (the burst rifle recoloured green) replaced by ChatGPT's mockup (review/poisonmodel/mockup.png).
+- Misc/quakevr/make_fuelguns.py (new, shared with the flamethrower next): parts lathed, boxed or swept (faceted: each facet
+  its own normal), laid out from the mockup's side view in its pixels (K 0.085 units a pixel, the grip's middle at the
+  origin), every skin texel painted by a material function (rusty iron with red-brown rust blotches, rivets, the
+  olive-green liquid with its level, a dial, the red six-spoke wheel, the bell's holes and its mouth's ring of holes) and
+  quantized to Quake's palette (no blue-greys, skin tones, pinks, grey-greens, yellows or blues: they read wrong on
+  metal). 588 triangles, skin 256x176. Writes quakevr/progs/vr_poisonsprayer.mdl (genguard).
+- Laid in the AD rifle variants' model space and packed from their corner (-29.9, -6.17, -4.6), the pistol grip where
+  the rifle's is: slot 31's settings and the armed humanoids' grips hold it as before. vr_adgunart.cpp variantFile loads
+  it for progs/v_gruntgun.mdl#adv7 (the old built green rifle the fallback when the file is missing); hoseInlet's
+  fumigator inlet is the fitting at its back (the back tank's hose comes in there).
+- weapons.txt slot 31: muzzle_av at the bell's mouth (51.17 0 9.095: the spray comes out of the nozzle), the bayonet
+  mount under the ribbed collar (mnt_x 39.4, mnt_z 5.1). The off hand's grip hotspot (hs1) is left where it was: moving
+  it to the cage's front lug (my reading of the hotspot frame: model space less the slot's x/y/z offsets) turned the
+  flat two-handed hold wrong, so it is open (his Weapon Offsets / Grip Editor, or a follow-up).
+- Scene quakevr/scenarios/poison_sprayer.txt (a grunt and a fumigator holding it, the gun in your hand).
+- Tests: flattwohand_test.sh 16/0 (adv7 held two-handed flat); vr_ad_test 219 (humrepl, AD variants as armed humanoids)
+  65/0 with the new model. Review images: review/poisonmodel/compare_views.png (mockup crops beside offline renders),
+  ingame_*.png.
 ## enfpack2: the enforcer's pack by the armed humanoids' rule, out of its ragdoll, in the toolgun's Items (branch agent/enfpack2, 2026-12-02)
 
 His words (2026-12-02): enforcers wear a backpack only with a ranged weapon and ammunition, as every armed humanoid; the

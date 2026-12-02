@@ -13,6 +13,9 @@ Tools/qvr_checks/pose_sync.cpp <regex> 1  # regex: Zancle has no regex (the chec
 Tools/qvr_checks/pose_sync.cpp std::cmatch 1  # regex: Zancle has no regex (the checks match Python-era patterns)
 Tools/qvr_checks/pose_sync.cpp std::regex 2  # regex: Zancle has no regex (the checks match Python-era patterns)
 Tools/qvr_checks/pose_sync.cpp std::regex_search 2  # regex: Zancle has no regex (the checks match Python-era patterns)
+Tools/qvr_checks/toolsync.cpp <regex> 1  # regex: Zancle has no regex (the checks match Python-era patterns)
+Tools/qvr_checks/toolsync.cpp std::regex 1  # regex: Zancle has no regex (the checks match Python-era patterns)
+Tools/qvr_checks/toolsync.cpp std::regex_search 1  # regex: Zancle has no regex (the checks match Python-era patterns)
 Tools/qvr_checks/common.cpp <regex> 1  # regex: Zancle has no regex (the checks match Python-era patterns)
 Tools/qvr_checks/common.cpp std::cmatch 1  # regex: Zancle has no regex (the checks match Python-era patterns)
 Tools/qvr_checks/common.cpp std::error_code 3  # std::filesystem: Zancle has no paths or directory walking
