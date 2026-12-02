@@ -6333,7 +6333,7 @@ QVR_TOGGLE_BYNAME(vr_ammo_switch_empty_hand,
                   "Ammo Switch Needs Empty Hand",
                   "The ammo type switch button on a gun works only while your other hand holds nothing at all: not another "
                   "gun (akimbo), a prop, a torch or a grabbed enemy. A refused press gives a short click and a buzz (off: "
-                  "always works).")
+                  "always works). Flat-screen play's Next Ammo Type key always works.")
 
 // vr_menu_pages.inc: pageFingersCollisions
 QVR_TOGGLE_BYNAME(vr_hand_fit,
