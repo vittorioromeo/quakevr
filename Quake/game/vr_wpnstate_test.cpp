@@ -47,6 +47,7 @@ constexpr float handOff = 0.0f; // QC cVR_OffHand
 constexpr int mainBit = 2; // VR_Embed_Bit(cVR_MainHand)
 constexpr float attBayonet = 1.0f; // QC VR_ATT_BAYONET
 constexpr int foregripCarried = 2; // QC QVR_WPNFLAG_FOREGRIP_CARRIED
+constexpr int noMag = 16; // QC QVR_WPNFLAG_NOMAG
 constexpr int flGodNotarget = 64 | 128; // FL_GODMODE | FL_NOTARGET
 constexpr float gruntHealth = 1000.0f; // the grunt's health: stabbed, never killed
 constexpr float widShotgun = 4.0f, widNailgun = 6.0f, widSword = 13.0f, widRevolver = 31.0f;
@@ -70,8 +71,13 @@ struct Case
 	float wid;
 	float at;
 };
-constexpr Case cases[] =
-    {{widShotgun, -1.0f}, {widRevolver, -1.0f}, {widSword, -1.0f}, {widShotgun, 0.25f}, {widNailgun, 0.92f}, {widSword, 0.85f}};
+constexpr Case cases[] = {{widShotgun, -1.0f},
+                          {widRevolver, -1.0f},
+                          {widSword, -1.0f},
+                          {widShotgun, 0.25f},
+                          {widNailgun, 0.92f},
+                          {widSword, 0.85f},
+                          {widNailgun, -1.0f}}; // (last: its magazine ejected lies where the others fall)
 constexpr int caseCount = sizeof (cases) / sizeof (cases[0]);
 
 enum class Step
@@ -96,6 +102,7 @@ struct WpnStateTest
 	Step step = Step::Idle;
 	float started = 0.0f, caseStart = 0.0f;
 	int player = 0, index = 0, rec = 0, lying = 0, held = 0, frames = 0, presses = 0;
+	int wflags0 = 0; // the stuck gun's flags before its eject button
 	float clip0 = 0.0f, flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f;
 };
 WpnStateTest ws;
@@ -434,14 +441,36 @@ void drawnFrame ()
 	else
 		say ("drawn on it by its handle", pin.x == 1.0f && pin.y == 1.0f);
 	ws.frames = 0;
-	if (wid () == widRevolver && !offGrip ())
+	if ((wid () == widRevolver || wid () == widNailgun) && !offGrip ())
 	{
 		Cbuf_AddText ("vr_mock_button main secondary 1\n");
 		ws.presses = 1;
+		ws.wflags0 = (int)Ent (ws.held)->weaponflags;
 		ws.step = Step::Press;
 		return;
 	}
 	Cbuf_AddText ("-grabmain\n");
+	ws.step = Step::LetGo;
+}
+
+// the nailgun stuck by its bayonet, held by its grip: the eject button takes its magazine out (its flags' QVR_WPNFLAG_NOMAG)
+// as in the hand (vr_reload.cpp VR_Reload_HandFrame's bracket)
+void magSettleFrame ()
+{
+	QCPP_VM ();
+	const Ent w (ws.held);
+	const int flags = w && !w.ed ()->free ? (int)w->weaponflags : ws.wflags0;
+	if (flags == ws.wflags0 && ws.frames < swingFrames)
+		return;
+	Con_Printf ("wpnstate: the stuck nailgun's eject: its flags %d (were %d), its clip %g\n",
+	            flags,
+	            ws.wflags0,
+	            ws.rec ? Ent (ws.rec)->wi_clip : -1.0f);
+	say ("stuck: the eject button takes its magazine out (as in the hand)", (flags & ~ws.wflags0) == noMag);
+	if (ws.rec)
+		ws.clip0 = Ent (ws.rec)->wi_clip;
+	Cbuf_AddText ("-grabmain\n");
+	ws.frames = 0;
 	ws.step = Step::LetGo;
 }
 
@@ -457,6 +486,11 @@ void pressFrame ()
 void settleFrame ()
 {
 	QCPP_VM ();
+	if (wid () == widNailgun)
+	{
+		magSettleFrame ();
+		return;
+	}
 	const Ent rec (ws.rec);
 	if (ws.frames < drawnFrames || (ws.presses == 1 && !(rec && rec->wi_rv_open != 0.0f) && ws.frames < swingFrames))
 		return;
