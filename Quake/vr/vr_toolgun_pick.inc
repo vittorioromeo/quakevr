@@ -4,10 +4,11 @@
 // ---------------------------------------------------------------------------------------------------------------------
 // Spawn and pick.
 
-void pick(int num)
+// (toolsync3) The pick's read of entity `e` (the server's): its spawn choice into `sel`; false: it can't be made again
+// (no spawn function). The seat's pick asks the server (the Pick action) and gets this back (replied::pick), so a
+// remote player picks from the server's entities as the host does.
+[[nodiscard]] bool pickRead(edict_t* e, Selection& sel)
 {
-    edict_t*   e      = EDICT_NUM(num);
-    Selection& sel    = tg().sel;
     sel               = {};
     const char* klass = PR_GetString(e->v.classname);
     const int   wid   = static_cast<int>(e->v.weapon);
@@ -30,8 +31,8 @@ void pick(int num)
     }
     else if (!qvr::progs::findFunction(klass))
     {
-        Con_Printf("toolgun: %s can't be made again (no spawn function)\n", klass);
-        return;
+        copyText(sel.classname, sizeof(sel.classname), klass);
+        return false;
     }
     else
     {
@@ -64,8 +65,16 @@ void pick(int num)
         sel.skin  = 0;
         sel.frame = 0;
     }
-    q_snprintf(sel.label, sizeof(sel.label), "%s (picked)", sel.classname);
-    Con_Printf("toolgun: picked %s (%s)\n", sel.classname, sel.model);
+    return true;
+}
+
+// The seat's pick of entity `num` (its aim's): asked of the server, its answer the seat's choice (replied::pick).
+void pick(int num)
+{
+    toolact::Action a;
+    a.op  = toolact::Op::Pick;
+    a.num = num;
+    (void)toolact::submit(a);
 }
 
 // The ghost is showing: the spawn tool in hand, something chosen, the aim known, not picking it from the world. Its
@@ -363,6 +372,19 @@ void armedArmour(edict_t* e, const ArmourChoice& ac)
     copyText(a.model, sizeof(a.model), sel.model);
     copyText(a.key, sizeof(a.key), sel.key);
     copyText(a.key2, sizeof(a.key2), sel.key2);
+    // (toolsync3) A ladder or a rope: the creator's spawn panel's settings with it (a remote player's are his own).
+    static_assert(ladders::paramCount <= toolact::settingsCount && climbrope::spawnSettingsCount <= toolact::settingsCount,
+                  "a Spawn action carries a ladder's or a rope's settings whole");
+    if (ladders::isClass(sel.classname))
+    {
+        ladders::toNumbers(ladders::fromCvars(), a.settings);
+        a.flags |= toolact::spawnSettings;
+    }
+    else if (climbrope::isRopeClass(sel.classname))
+    {
+        climbrope::spawnSettingsToNumbers(climbrope::spawnSettingsFromCvars(), a.settings);
+        a.flags |= toolact::spawnSettings;
+    }
     return a;
 }
 
@@ -414,7 +436,7 @@ qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
     if (ladders::isClass(sel.classname))
     {
         // A ladder (vr_ladders.cpp: no spawn function): where its ghost stands, the spawn panel's settings.
-        ladders::Params p = ladders::fromCvars();
+        ladders::Params p = (a.flags & spawnSettings) ? ladders::fromNumbers(a.settings) : ladders::fromCvars();
         p.wall            = (a.flags & spawnWall) != 0;
         edict_t* l        = ladders::make(a.a, a.b.y, p);
         if (l && permanentToo)
@@ -451,13 +473,16 @@ qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
         return {};
     }
     const bool strung = (a.flags & spawnStrung) != 0;
+    // (toolsync3: the creator's rope settings, carried; the host's own console tests send none: its cvars)
+    const climbrope::SpawnSettings rs = (a.flags & spawnSettings) ? climbrope::spawnSettingsFromNumbers(a.settings)
+                                                                  : climbrope::spawnSettingsFromCvars();
     if (strung)
     {
-        climbrope::toolgunStrung(e, a.a, a.c); // (tworope: strung between the two points shot)
+        climbrope::toolgunStrung(e, a.a, a.c, rs); // (tworope: strung between the two points shot)
     }
     else if (climbrope::isRopeClass(sel.classname))
     {
-        climbrope::toolgunPlaced(e, a.c, a.b.y); // (hung from the ceiling above the ghost, or strung: vr_climbrope.cpp)
+        climbrope::toolgunPlaced(e, a.c, a.b.y, rs); // (hung from the ceiling above the ghost, or strung: vr_climbrope.cpp)
     }
     if (permanentToo) // (the panel's Permanent switch: kept in the map's companion file)
     {
@@ -508,6 +533,60 @@ qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
                     off.z);
     }
     return {true, NUM_FOR_EDICT(e)};
+}
+
+// The Pick action served (a query: nothing changed): entity `num`'s spawn choice as the pick reads it, the answer to
+// the player's seat (toolsync3). Its fields: the texts; value, weaponFlags; distance the lift, range the wall's
+// standoff; a.x the skin, a.y the frame; flags spawnSetModel, spawnWall; kind 1 (0: it can't be made again).
+qvr::toolact::Result qvr::toolact::serve::pick(const Action& a)
+{
+    if (a.num <= 0 || a.num >= qcvm->num_edicts || EDICT_NUM(a.num)->free)
+    {
+        return {};
+    }
+    Selection  sel;
+    const bool ok = pickRead(EDICT_NUM(a.num), sel);
+    Action     r;
+    r.op          = Op::Pick;
+    r.num         = a.num;
+    r.kind        = ok ? 1 : 0;
+    r.value       = sel.value;
+    r.weaponFlags = sel.weaponFlags;
+    r.distance    = sel.lift;
+    r.range       = sel.wallOff;
+    r.a           = glm::vec3{static_cast<float>(sel.skin), static_cast<float>(sel.frame), 0.f};
+    r.flags       = (sel.setModel ? spawnSetModel : 0) | (sel.wall ? spawnWall : 0);
+    copyText(r.classname, sizeof(r.classname), sel.classname);
+    copyText(r.model, sizeof(r.model), sel.model);
+    copyText(r.key, sizeof(r.key), sel.key);
+    reply(r);
+    return {true, a.num};
+}
+
+// The seat's side of the Pick: the server's answer its choice to spawn.
+void qvr::toolact::replied::pick(const Action& r)
+{
+    if (!r.kind)
+    {
+        Con_Printf("toolgun: %s can't be made again (no spawn function)\n", r.classname);
+        return;
+    }
+    Selection& sel  = tg().sel;
+    sel             = {};
+    sel.valid       = true;
+    sel.value       = r.value;
+    sel.weaponFlags = r.weaponFlags;
+    sel.lift        = r.distance;
+    sel.wallOff     = r.range;
+    sel.skin        = static_cast<int>(r.a.x);
+    sel.frame       = static_cast<int>(r.a.y);
+    sel.setModel    = (r.flags & spawnSetModel) != 0;
+    sel.wall        = (r.flags & spawnWall) != 0;
+    copyText(sel.classname, sizeof(sel.classname), r.classname);
+    copyText(sel.model, sizeof(sel.model), r.model);
+    copyText(sel.key, sizeof(sel.key), r.key);
+    q_snprintf(sel.label, sizeof(sel.label), "%s (picked)", sel.classname);
+    Con_Printf("toolgun: picked %s (%s)\n", sel.classname, sel.model);
 }
 
 namespace

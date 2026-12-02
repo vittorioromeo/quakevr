@@ -41,6 +41,7 @@ enum class Op : int
     BrushCreate, // a box made (the Brush tool)
     BrushChange, // a box changed (moved, resized, turned, painted)
     BrushRemove, // a box removed
+    Pick,        // (a query: nothing changed) the entity's spawn choice as the server reads it, replied to the seat
     Count
 };
 
@@ -53,8 +54,10 @@ inline constexpr int spawnWall      = 1 << 4; // a ladder against a wall
 inline constexpr int spawnStrung    = 1 << 5; // a two-point rope or pole: strung from `a` to `c`
 inline constexpr int spawnPlaced    = 1 << 6; // a rope hung as the tool hangs one (climbrope::toolgunPlaced)
 inline constexpr int spawnQuiet     = 1 << 7; // no console line
+inline constexpr int spawnSettings  = 1 << 8; // `settings` are the creator's (a ladder's, a rope's): else the server's
 
-inline constexpr int blobSize = 1536; // a box's text (brushes::toText), newlines as spaces
+inline constexpr int blobSize      = 1536; // a box's text (brushes::toText), newlines as spaces
+inline constexpr int settingsCount = 12;   // a ladder's (ladders::toNumbers) or a rope's (climbrope::SpawnSettings)
 
 // One tool action: what the server needs to make the change, nothing of the seat's own state. Its fields are named for
 // each op in its comment; unused ones stay zero (the wire drops trailing zeros).
@@ -75,6 +78,8 @@ struct Action
     float     distance{0.f}; // DragStart: the grab's distance along the aim; DragStart: the world's distance
     float     range{0.f};    // DragStart: where the aim meets the world
     float     armour[6]{};   // Spawn: the armed page's armour, pieces, infection, elite; the beast's armour, pieces
+    int       seat{0};       // the seat that submitted it (submit's; a reply goes back to it)
+    float     settings[settingsCount]{}; // Spawn (spawnSettings): the creator's spawn panel's ladder or rope settings
     char      classname[64]{}, model[64]{}, key[16]{}, key2[16]{};
     char      blob[blobSize]{}; // BrushCreate, BrushChange: the box (brushes::toText)
 };
@@ -102,6 +107,11 @@ Result submitHost(const Action& a);
 // The server's: inside a dispatch, and its player (null outside).
 [[nodiscard]] bool     serving();
 [[nodiscard]] edict_s* actor();
+// (toolsync3) The server's, inside a serve function: the answer to the seat that sent the action (an op with a reply
+// function in vr_toolact.cpp's entries: the Pick's choice). A seat here gets it at once (its own frame, as the dispatch's
+// result); a remote one as a "vr_toolact_reply" server command on its client's reliable stream, run as it is parsed.
+// The previews that need the server's data (a pick, a prop's flags) ask with a query op and are answered this way.
+void reply(const Action& r);
 // TOOLACT_SERVES(): the first line of a function that changes the game for a tool: outside a dispatch it is counted
 // (vr_toolact_stats' "outside") and said once.
 void servesHere(const char* function);
@@ -143,6 +153,13 @@ Result unjoin(const Action& a);
 Result brushCreate(const Action& a);
 Result brushChange(const Action& a);
 Result brushRemove(const Action& a);
+Result pick(const Action& a);
 } // namespace serve
+
+// The replies' handlers (the seat's side of a query op, run with that seat current; vr_toolgun.cpp).
+namespace replied
+{
+void pick(const Action& r);
+} // namespace replied
 
 } // namespace qvr::toolact

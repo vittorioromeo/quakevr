@@ -1636,6 +1636,41 @@ def toolsync(s):
             "after %d reports: A %s, B %s" % (n, seen[0][1], seen[1][1]))
     z0 = seen[1][1][2]
 
+    # (toolsync3) B picks it: the Pick action, the server's read of it answered to his seat (vr_toolact_reply).
+    mk = b.mark()
+    b.cmd("vr_toolgun_pick; vr_toolgun_test_aim %g %g %g; %svr_toolgun_test_trigger 1; %svr_toolgun_test_trigger 0"
+          % (at[0], at[1], at[2] + 8, frames(10), frames(3)))
+    _, l = b.wait(r"toolgun: picked |can't be made again", 30, mk, "B's pick answered")
+    s.check("B picks it (a remote seat: the server reads it, his seat gets the answer)", "picked vr_crate" in l,
+            l.strip())
+
+    # (toolsync3) The scale tool on it: B's gizmo is his client's copy of the prop; he drags its top face's handle up.
+    def gizmo():
+        mk = b.mark()
+        b.cmd("vr_toolgun_status")
+        i, _ = b.wait(r"toolgun: joints", 10, mk, "B's toolgun status")
+        g = re.search(r"gizmo on (\d+), scale (\S+) (\S+) (\S+), handle (-?\d+) \(held (-?\d+)\), centre (\S+) (\S+) "
+                      r"(\S+), half (\S+) (\S+) (\S+)", "\n".join(b.lines[mk:i]))
+        return g and (int(g.group(1)), [float(g.group(k)) for k in range(2, 5)], int(g.group(5)),
+                      [float(g.group(k)) for k in range(7, 10)], [float(g.group(k)) for k in range(10, 13)])
+
+    b.cmd("vr_toolgun_tool 3; vr_toolgun_test_aim %g %g %g; %s" % (at[0], at[1], at[2] + 8, frames(10)))
+    end, g = time.time() + 20, None
+    while time.time() < end and not (g and g[0] == num):
+        g = gizmo()
+    s.check("B's scale gizmo is on the crate (his client's copy: a rigid prop, its replicated scale)",
+            bool(g and g[0] == num), "%s" % (g,))
+    if g and g[0] == num:
+        top = (g[3][0], g[3][1], g[3][2] + g[4][2])
+        since = srv.mark()
+        b.cmd("vr_toolgun_test_aim %g %g %g; %svr_toolgun_test_trigger 1; %svr_toolgun_test_aim %g %g %g; %s"
+              "vr_toolgun_test_trigger 0" % (top + (frames(10), frames(3)) + (top[0], top[1], top[2] + 12) + (frames(10),)))
+        end, scaled = time.time() + 20, None
+        while time.time() < end and not (scaled and scaled[1][0] > 1.05):
+            scaled = gizmo()
+        s.check("B drags its top handle: the server scales it, B's gizmo reads the new scale back",
+                bool(scaled and scaled[1][0] > 1.05), "%s" % (scaled,))
+
     since = srv.mark()
     b.cmd("vr_toolgun_tool 2; vr_toolgun_test_aim %g %g %g; %svr_toolgun_test_trigger 1; %s"
           "vr_toolgun_test_aim %g %g %g" % (at[0], at[1], at[2] + 8, frames(10), frames(5), at[0], at[1], at[2] + 72))
@@ -1666,6 +1701,19 @@ def toolsync(s):
     s.check("B removes it: the server removed it", True, l.strip())
     _, n = both_see(lambda sn: not any(t for t, _ in sn), "A and B no longer see the crate")
     s.check("gone for A and B", True, "after %d reports" % n)
+
+    # (toolsync3) A ladder with B's own spawn panel settings (his 200 long, the server's own 128): carried in his action.
+    since = srv.mark()
+    b.cmd("vr_ladder_spawn_length 200; vr_toolgun_tool 0; vr_toolgun_select Ladder; vr_toolgun_test_aim ahead 96 -64; "
+          "%svr_toolgun_test_trigger 1; %svr_toolgun_test_trigger 0" % (frames(10), frames(3)))
+    _, l = srv.wait(r"toolgun: spawned \d+ vr_ladder at", 30, since, "the server made B's ladder")
+    lad = int(re.search(r"spawned (\d+) vr_ladder", l).group(1))
+    mk = srv.mark()
+    srv.cmd("edict %d; echo toolsync_edict" % lad)
+    i, _ = srv.wait(r"toolsync_edict", 10, mk, "the server's ladder")
+    length = re.search(r"^rope_length\s+(\S+)", "\n".join(srv.lines[mk:i]), re.M)
+    s.check("B's ladder is made with his settings (200 long), not the server's", bool(length) and
+            abs(float(length.group(1)) - 200.0) < 0.5, "rope_length %s" % (length.group(1) if length else "-"))
 
 
 ROPE_CLIMB_AT = (200.0, -300.0, 24.0)    # mp_ropeclimb (vrropes): A's spot, facing north (the rope hung 96 ahead of him)

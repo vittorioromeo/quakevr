@@ -403,7 +403,7 @@ struct ToolOps
 constexpr toolact::Op noOp = toolact::Op::Count;
 // clang-format off
 constexpr ToolOps toolOpsTable[] = {
-    {Tool::Spawn,   {toolact::Op::Spawn, noOp, noOp, noOp}},
+    {Tool::Spawn,   {toolact::Op::Spawn, toolact::Op::Pick, noOp, noOp}},
     {Tool::Remove,  {toolact::Op::Remove, noOp, noOp, noOp}},
     {Tool::Physgun, {toolact::Op::DragStart, toolact::Op::DragMove, toolact::Op::DragEnd, noOp}},
     {Tool::Scale,   {toolact::Op::Scale, noOp, noOp, noOp}},
@@ -1677,14 +1677,16 @@ void frame(const hands::State& s)
         toolgun::brushtool::reset();
     }
     tg().lastTool = tool;
-    // (toolsync) A remote client: the tools whose previews read the server's world (the scale tool's gizmo, the Brush
-    // tool's boxes, a pick) wait for the host's game; the others work (their changes served by the server).
-    if (!toolact::hosting() && (tool == Tool::Scale || tool == Tool::Brush || (tool == Tool::Spawn && tg().picking)))
+    // (toolsync3) A remote client's scale gizmo reads the prop as his client has it (readProp: its replicated scale)
+    // and a pick asks the server (the Pick action, answered). The Brush tool waits for the boxes' own networking: a
+    // remote client has no copy of the boxes at all (BRUSH_TOOL.md, "Coop / multiplayer": a QVR_SVC_BRUSH to come).
+    if (!toolact::hosting() && tool == Tool::Brush)
     {
         if (fire)
         {
-            Con_Printf("toolgun: %s works on the host's game only (yet)\n",
-                       tg().picking ? "picking" : toolNames[static_cast<int>(tool)]);
+            Con_Printf(
+                "toolgun: the Brush tool works on the host's game only: the boxes are not sent to other players "
+                "yet\n");
         }
         drawLook(s);
         return;
@@ -3468,10 +3470,14 @@ void toolgunStatus_f()
                    a.dir.z,
                    a.worldDistance,
                    a.target,
-                   a.target ? PR_GetString(EDICT_NUM(a.target)->v.classname) : "-",
+                   !a.target ? "-"
+                   : toolact::hosting()
+                       ? PR_GetString(EDICT_NUM(a.target)->v.classname)
+                       // (toolsync3: a remote client has no server edicts -- EDICT_NUM was a Host_Error -- its model)
+                       : (a.target < cl.num_entities && cl_entities[a.target].model ? cl_entities[a.target].model->name : "?"),
                    a.targetDistance);
     }
-    if (a.valid && a.target)
+    if (a.valid && a.target && toolact::hosting()) // (the server's: a remote client has none)
     {
         edict_t* e = EDICT_NUM(a.target);
         Con_Printf("toolgun: target %d at %.1f %.1f %.1f, %s, %d joints\n",
@@ -3606,7 +3612,7 @@ void toolgunStatus_f()
     }
     if (tg().gizmo.num)
     {
-        const glm::vec3 k = scaleOf(EDICT_NUM(tg().gizmo.num));
+        const glm::vec3 k = propScale(tg().gizmo.num);
         Con_Printf("toolgun: gizmo on %d, scale %.2f %.2f %.2f, handle %d (held %d), centre %.1f %.1f %.1f, half %.1f %.1f %.1f\n",
                    tg().gizmo.num,
                    k.x,

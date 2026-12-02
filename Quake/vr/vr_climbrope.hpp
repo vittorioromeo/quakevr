@@ -92,6 +92,24 @@ void poleLines(za::Vector<PoleLine>& out);
 // (physsound::ropeGrab), a headset's grip or flat-screen play's alike (ropes6: a rope's was silent to a headset's).
 void grabbed(edict_t* player, int ent, const glm::vec3& at);
 
+// (toolsync3) The spawn panel's rope settings (vr_rope_spawn_*, clamped): the toolgun's ropes are made with their
+// creator's, carried in his Spawn action as numbers (toolact::Action::settings), not the server's cvars.
+struct SpawnSettings
+{
+    float length{128.f}, thickness{2.f}, poleThickness{4.f};
+    int   segments{0};
+    float mass{0.f}, stiffness{0.f}, damping{0.f};
+    bool  pinned{false}, metal{false};
+    float slack{0.f}, span{0.f}, rise{0.f};
+};
+inline constexpr int        spawnSettingsCount = 12;
+[[nodiscard]] SpawnSettings spawnSettingsFromCvars();
+void                        spawnSettingsToNumbers(const SpawnSettings& s, float* out); // spawnSettingsCount of them
+[[nodiscard]] SpawnSettings spawnSettingsFromNumbers(const float* in);                  // (clamped as the cvars are)
+// The toolgunPlaced and toolgunStrung below with the creator's settings `s` (the others: this machine's cvars).
+void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw, const SpawnSettings& s);
+void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b, const SpawnSettings& s);
+
 // Server: the toolgun just made rope entity `e` where its ghost stood (`at`, on the floor or a wall): its settings from
 // the spawn panel's (vr_rope_spawn_*), its top found above `at` (the ceiling, or its length up). (ropes7) A pole stands
 // from `at` up to the ceiling or its length; with vr_rope_spawn_span a rope is strung from 80 units over `at` to that
