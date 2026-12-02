@@ -16606,3 +16606,86 @@ below snagged on them; once a let-go).
 - Checklist scenario `e4m1_chain` (his permanent chain, or one hung with the toolgun).
 - Open: two edges between the top and him (a chain over a lip and then a hole) bend only round the first; the rest is the
   plain world collision. The drawn curve (Catmull-Rom) can round the bend a little inside the edge.
+## hearing: gunfire at e1m1's bridge no longer wakes most of the map (branch agent/hearing, 2026-12-03)
+
+His words (words_1203flat item 4): "Sound propagation to alert enemies seems to work a bit too well -- in E1M1 most of
+the enemies in the map get alerted when I fight at the bridge. Should tone it down a bit while still making enemies in a
+same room or around a corner wake up to gunfire."
+
+**Measured (vr_systems_test 33, aihear_fight, new; e1m1 skill 2, on the bridge over the water at 544 2048, god):** 12
+shotgun shots 0.6 s apart, each hurting the nearest monster in sight, then 4 s; every monster idle at the start classed
+by where it is from you (in line / round a corner, near or far / behind a shut door / through solid walls) and its first
+reaction (Hostile, Alert or killed) noted. Before: **25 of 42** reacted, 21 of the 31 far or separated ones (19 of 36
+"through solid walls", up to 1226 units off: the rooms north up the stairs and the halls at y 2700-2900). The debug log
+(vr_stealth_debug 2) showed why: only a handful heard the shots; the rest were a chain of hand-ons, each monster told of
+him telling the next (the Hostile share within vr_stealth_share_view 1000, "an ally seen fighting", and Quake's own
+sight relay through sight_entity in FindTarget), five or six hands deep across the map.
+
+**Fix 1: the news passes one hand on** (`vr_stealth_share_hops`, tunable, 1; 0: no limit, as before). New field
+`stl_relay` (the hands the news came through; 0: its own senses). A monster told of him (the share, an ally seen
+fighting, Quake's sight relay) tells no one more, is no "fighting ally" to others and is not set as Quake's
+sight_entity, until it sees him itself (VR_Stealth_LoseNow with him visible). Its own senses set 0: spotted
+(VR_Stealth_Spot), hurt or killed by him, FindTarget's direct sight.
+
+**Fix 2: sound goes round corners, not through the map's sight lists** (`vr_stealth_noise_corners` 1,
+`vr_stealth_noise_rooms` 0.3; tunables). Before, any blocked line inside the PVS was heard at vr_stealth_noise_wall
+(0.6: a shotgun 990 units, a dog 1584), and Quake's PVS spans several rooms. Now (VR_Stealth_NoiseLine, `cornerWay`)
+the places in clear air about the noise (16 level rays, steps of 48-768 units to their walls, once per noise) are tried
+shortest way first (40 line tests at most) for one that sees the ear: the reach times vr_stealth_noise_wall must then
+cover the way round (noise to place to ear); no such way (two corners or more, a shut door): times
+vr_stealth_noise_rooms of the straight distance. Out of the PVS: vr_stealth_noise_solid as before. The ambushers' rule,
+gates, cries and blasts go through the same line rule.
+
+After: **10 of 42** react at the bridge, 6 of the 31 far or separated ones (the water room's 2 in line and 2 near round
+a corner, 2 farther round its corners, the 3 of the room south heard round its corner, 2 seeing a fighting ally); the
+hall walkway spot (1244 2042 -216) 6/0. The survey (vr_systems_test 31, now with a "behind a shut door" class: the line,
+or one a door's width beside it, first meets a door or other moving brush): in line near 64/64, round a corner near
+23/23, round a corner far 21/33 (64%; was 36/42, 86%), behind a shut door 16/60, through solid walls 19/297 (6%; was
+51/333, 15%), ambushers in line 11/12: `aihear_survey: 98 passed, 0 failed`. (Without the door class one grunt 498
+units off "round a corner" stayed Idle: its line clips the frame of e1m1's shut door at 1096 990.)
+
+- Test: vr_systems_test 33 (vr_aihear_test.cpp; Debug > Systems Tests "A Fight Here: Who Hears It"; scenario
+  `aihear_bridge`): `run.sh <tree> -Script "skill 2;map e1m1;wait10;setpos 544 2048 -100;wait2;vr_systems_test 33"
+  -QuitOn "aihear_fight: [0-9]+ passed"`: the room and near-corner ones must react; at most fightFarMax (35%) of the
+  far or separated ones may. Before 4/1, after 5/0.
+- Also run: aihear_allies (32) 16/0; stealth_tests.sh gun, blast, noises, alarm, gates, seethrough: 0 failed.
+- Cost: per noise 16 rays once; per monster blocked yet in the PVS at most 40 line tests (shots 5 a second at most).
+- Open: the 2 grunts that join by seeing an ally fighting (seesFight) at 1000+ units are allowed by vr_stealth_share_view
+  1000; lower that if he still finds the bridge fight too loud. The other knobs: vr_stealth_noise_rooms, the per-weapon
+  reach (vr_stealth_noise_guns 1.5).
+## Toolgun: rope ghosts as made (branch agent/toolpreview, 2026-12-03)
+
+His ask (flat7 item 7): the toolgun preview for ropes, chains and poles should show their real length and thickness.
+
+- The spawn tool's ghost of a Rope, Chain or Pole is now the rope itself, drawn see-through (alpha 0.45, as the ladders'
+  ghost) with the real rope's look (braid, chain links, wood or metal pole) instead of the fixed `progs/beam.mdl`:
+  `climbrope::ghostPlaced` (vr_climbrope.cpp) from the same settings and traces as the spawn. `toolgunPlaced`'s
+  placement (hung, standing pole, strung by the Span) moved into one `layoutPlaced` used by both, and the ghost's length
+  follows make()'s rules (a strung rope its line times 1 + slack, a pole down to the floor found below). A hung rope
+  hangs from the ceiling to the floor (make()'s floor: half its thickness up), the rest of it laid along the floor away
+  from the player (turned back at a wall, up to 4 folds); a strung rope sags as a parabola as long as the rope (its depth
+  found by halving).
+- The two-point tiles' line preview became the same ghost (`climbrope::ghostStrung`, toolgunStrung's ends); a span too
+  short or too long is still a red line.
+- Only on a hosting game (`sv.active`); a remote client keeps the old model ghost.
+- Test: `map vrropes; vr_toolgun_ropeghost_test` (vr_toolgun_ropeghost_test.cpp, ~3 s): 7 cases (a hung rope, a
+  chain longer than the drop, a standing metal pole, a Span rope, a Span slanted pole, a two-point rope and pole). Each
+  ghost against the rope made at the same place: thickness, make()'s length, top, the pinned end, chain/pole/metal, and
+  the ghost's drawn points as long as the rope: 40/0. Scenario `toolgun_ropeghost`.
+## mantlewj: mantling after a wall jump (2026-12-03)
+
+His words (flat7 item 10): "It doesn't seem to be possible to mantle after a walljump, it should be possible."
+Cause: the flat mantle (vr_climb.cpp flatMantle) only follows a jump off the ground: `flatJumpAt` is set as he leaves
+the floor and cleared whenever the jump key is up, which a wall jump's new press needs; nothing set it again in the air.
+The walljump3 gates (hold() during climbs, keepOff) were not the cause. Fix: `walljump::serverKicked` calls
+`climb::wallJumped(ent)`, which sets `flatJumpAt` to the kick's time (free only): the flat mantle's window
+(vr_flat_mantle_time, 1 s) and its grunt delay run from the kick, the jump key held and looking up as usual. A headset's
+hands grab ledges as before (no wall-jump gate there).
+
+- Test: `vr_walljump_test` case 11 "mantle after a wall jump": in the air between vrtesthall's highest mantle block and
+  the platform's west face, drifting into the platform, facing the block looking up, jump pressed and held: a wall jump
+  off the platform, then (flatscreen) the flat mantle onto the block. Before the fix flat 65/1; after: flat 66/0, headset
+  63/0 (headset: the wall jump only, no hands). The case first stands him on the floor until the wall-jump grace the pool
+  case leaves is over.
+## crouchgun (flat7)
+vr_flat_crouch_gun_fwd / vr_flat_crouch_gun_up (default 0, -10..10, rows "Crouch: Gun Forward/Up" in Debug > Tunables): the held weapon crouched moves that far forward/up, scaled by the crouch ratio (flatplay targetOffset, beside vr_flat_crouch_gun_out). Test: vr_flat_crouchgun_test (5 checks, in flatslide_test.sh), scenario flat_crouch_gun.

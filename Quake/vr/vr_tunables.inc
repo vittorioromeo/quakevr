@@ -2523,7 +2523,7 @@ QVR_TUNABLE(vr_flat_mantle_elbow_ease, "0.08") // mantle3: on a flat mantle (the
 QVR_TUNABLE(vr_flat_mantle_catch, "0.15") // mantle4: seconds a flatscreen mantle's body waits where it caught the ledge before it rises (the hands reaching up onto it, the arms almost straight; 0..0.4): all of it for a top a forearm or more over the shoulders, less for a lower one, none for one under them (vr_climb.cpp flatMantle). 0: off
 QVR_TUNABLE(vr_flat_mantle_rise_ease, "0.35") // mantle4: then the share of the rest of its time (0..0.9) the body takes to come up to speed from still: it rises gradually as the arms fold (pmove::mantleStep). 0: at once, as before
 QVR_TUNABLE(vr_flat_mantle_release_rise, "1") // mantle4: the hands on the ledge let go once the shoulders are this many upper arms over its top (0..2; 1: the torso at the ledge, the upper arms upright over the elbows), the arms easing back to their own pose (vr_climb.cpp mantlePlant; vr_flat_mantle_release lets go first if it comes first). 0: off
-QVR_TUNABLE(vr_flat_mantle_hand_back, "1") // mantlehands: the hands on the ledge sit this many units back toward its edge (0..8; flat and third person; 0: as before)
+QVR_TUNABLE(vr_flat_mantle_hand_back, "3") // mantlehands: the hands on the ledge sit this many units back toward its edge (0..8; flat and third person; 0: as before)
 QVR_TUNABLE(vr_flat_mantle_release_time, "0.2") // mantle4: seconds the hands take to ease back to their own pose from the ledge (0.05..0.6; 0.12 before)
 QVR_TUNABLE(vr_flat_mantle_elbow_rate, "360") // mantle3: and turns at most this fast (degrees a second): no flip in a frame
 QVR_TUNABLE(vr_flat_ladder_speed, "100") // flatscreen ledge ladder (vr_flat_ladder): how fast he climbs up or down it (units/s, 20..400)
@@ -2883,6 +2883,8 @@ QVR_TUNABLE(vr_flat_stance_fade, "0.9") // how much of the stance's pull towards
 QVR_TUNABLE(vr_flat_stance_fade_crouch, "0.6") // and how much a full crouch takes off (0..1)
 QVR_TUNABLE(vr_flat_crouch_shoulder_down, "3") // the crouch: his shoulders this much further under the eye than a standing body's (-10..10 units)
 QVR_TUNABLE(vr_flat_crouch_gun_out, "2") // the crouch: a held weapon's hand this much further out at its side, the stock off the chest the crouch leans forward (-10..10 units)
+QVR_TUNABLE(vr_flat_crouch_gun_fwd, "0") // the crouch: a held weapon this much further forward, as deep as the crouch (-10..10 units; 0 = as before)
+QVR_TUNABLE(vr_flat_crouch_gun_up, "0") // the crouch: a held weapon this much higher, as deep as the crouch (-10..10 units; 0 = as before)
 QVR_TUNABLE(vr_flat_crouch_shoulder_fwd, "2") // the crouch: his shoulders this much further forward under the eye (-10..10 units)
 QVR_TUNABLE(vr_flat_clear_chest, "4") // a hand keeps this far ahead of its shoulder when it is below the shoulder: clear of the chest (0..15 units, eased in over the next 3)
 QVR_TUNABLE(vr_flat_clear_eye, "3.5") // a hand keeps this far from the eye (0..15 units, eased in over the next 2)
@@ -3428,6 +3430,10 @@ QVR_TUNABLE(vr_armrun_swings, "3") // the pumps (half swings, either hand) in a 
 QVR_TUNABLE(vr_armrun_grace, "0.5") // seconds after the last good pump that the swinging still counts (then it eases back)
 // aihear (his VR notes 2026-11-30: enemies not reacting to gunfire in their room, nor to allies seen hit or alerted; STEALTH.md).
 QVR_TUNABLE(vr_stealth_ambush_hear, "600") // units: a shot of yours in line with a monster placed in ambush (the same room, clear air) and within this turns it to look (Alert at you: it turns, never leaves its post, and wakes only on seeing you, Quake's ambush); within 120 (Quake's near range) and in sight it wakes at once, as in Quake. Round a corner or farther: deaf. 0: ambushers deaf to every noise
+// hearing (his words 2026-12-03, words_1203flat item 4: gunfire at e1m1's bridge alerted most of the map; STEALTH.md "Noise")
+QVR_TUNABLE(vr_stealth_noise_corners, "1") // a noise heard round a corner travels the way round it: blocked from a monster's ear but in line with a place in clear air that sees the ear, its reach is times vr_stealth_noise_wall along that way; no such way: times vr_stealth_noise_rooms (0: as before, any blocked line in the map's sight lists heard at vr_stealth_noise_wall)
+QVR_TUNABLE(vr_stealth_noise_rooms, "0.3") // a noise's reach times this to a monster neither in line nor round one corner but in the map's sight lists (two corners or more: the rooms beyond); walls the lists say are solid stay vr_stealth_noise_solid
+QVR_TUNABLE(vr_stealth_share_hops, "1") // how far the news of you passes on: a monster that saw, heard or was hurt by you tells its allies nearby (1 hop), who tell no one more until they see you themselves; 2: one ally more; 0: no limit (each one told tells the next, as before)
 QVR_TUNABLE(vr_stealth_share_fight, "1") // an Idle or Alert monster that sees an ally fighting you (Hostile at a player: hit, shooting, chasing) within vr_stealth_share_view, in front of it and in line, joins it (Hostile at you), not only at the moment the ally turned; ambushers excepted (0: only that moment)
 // Movement > Wall Jumps (vr_walljump; his ask 2026-12-01, words_1201flat3 item 1; vr_walljump.hpp)
 QVR_TUNABLE(vr_walljump_window, "0.2") // seconds: a jump pressed in the air and a wall met at most this far apart, either way (pressed just before he reaches it, or just after he left it)

@@ -14,7 +14,10 @@ struct qgv_vr_aihear_test
 	float time; // 31
 	int _32[38];
 	float trace_fraction; // 70
-	int _71[4731];
+	glm::vec3 trace_endpos; // 71
+	int _74[4];
+	game::Ent trace_ent; // 78
+	int _79[4723];
 	float sight_entity_time; // 4802
 };
 

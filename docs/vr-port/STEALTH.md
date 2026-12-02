@@ -111,8 +111,13 @@ BLAST, VOICE (a monster's alarm, for propagation). Each source's range:
 
 **Propagation** (`VR_Stealth_Hear`): for each monster within the range (findradius), not dead, not excluded, not
 Hostile: the distance, then the path: a clear line (traceline, monsters ignored): full; blocked but the point is in the
-monster's PVS (around a corner, through a doorway): times `vr_stealth_noise_wall` (0.5); not in its PVS (thick walls,
-other rooms): times `vr_stealth_noise_solid` (0.15). A solid prop (crate) in the line: times `vr_stealth_noise_absorb`
+monster's PVS: **round one corner** (2026-12-03, `vr_stealth_noise_corners` 1; `cornerWay` in vr_stealth.cpp): the
+places in clear air about the noise (16 level rays, a few steps along each, to their walls; found once per noise) are
+tried, shortest way first (at most 40 line tests), for one that sees the ear: then the reach times
+`vr_stealth_noise_wall` (0.6) must cover that way round (noise to the place, the place to the ear); no such way (two
+corners or more, a shut door: the rooms beyond): times `vr_stealth_noise_rooms` (0.3) of the straight distance. (With
+`vr_stealth_noise_corners` 0, as before: any blocked line in the PVS at `vr_stealth_noise_wall`.) Not in its PVS (thick
+walls, other rooms): times `vr_stealth_noise_solid` (0.15). A solid prop (crate) in the line: times `vr_stealth_noise_absorb`
 (0.6). A water surface between them (the noise in water and the monster's ears not, or the other way round): times
 `vr_stealth_noise_wall` too. Times the class's hearing. Heard when the result is at least the distance (each monster
 notes the last noise it heard: `stl_heard`, its kind and source, for the tests and the log). A notarget player's own
@@ -158,6 +163,13 @@ When a monster goes **Hostile** by its own senses or damage: every other idle/al
 `vr_stealth_share_near` (256) or within `vr_stealth_share_view` (1000) and visible to it goes Hostile at the same enemy
 (FoundTarget). Ambushers excepted. When one goes **Alert**: those within `vr_stealth_share_near`, or seeing it within
 `vr_stealth_share_view` / 2, go Alert at the same point (no further hand-on from those: one hop).
+
+**The news passes one hand on** (2026-12-03, `vr_stealth_share_hops` 1; field `stl_relay`: the hands it came through,
+0 its own senses): a monster told of him (the Hostile share, an ally seen fighting, Quake's own sight relay in
+FindTarget through `sight_entity`) tells no one more (no share, not a fighting ally to others, not set as Quake's
+`sight_entity`) until it sees him itself (VR_Stealth_LoseNow with him visible: 0 again). Its own senses reset it:
+spotted (VR_Stealth_Spot), hurt or killed by him, seen (FindTarget's direct sight). 2: one ally more; 0: no limit (as
+before: each one told told the next, which at e1m1's bridge woke rooms 1000 units off).
 
 **Killed unawares** (2026-11-21, `VR_Stealth_Killed` in Killed): a one-shot kill skips T_Damage's "get mad", so it
 told no one before. A monster killed by a player it wasn't after shares as if hurt (the same near / in-sight rule,

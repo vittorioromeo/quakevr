@@ -1469,6 +1469,10 @@ void VR_Stealth_Share (Ent ev)
 		// return;
 		return;
 	}
+	// QVR hearing: a monster told of him (by an ally's share or seen fighting) passes it on only within the hops
+	const float hops = qvr::vr_stealth_share_hops.value;
+	if (xHostile && hops > 0.0f && E (m)->stl_relay >= hops)
+		return;
 	// if(xHostile && ev.enemy.classname != "player")
 	t0 = xHostile != 0.0f;
 	if (QI (t0))
@@ -1623,6 +1627,7 @@ void VR_Stealth_Share (Ent ev)
 				{
 					// e.enemy = ev.enemy;
 					Ent (e).set (&qfields::enemy, E (ev)->enemy);
+					Ent (e).set (&qfields::stl_relay, E (m)->stl_relay + 1.0f); // QVR hearing: told, one hand on
 					// e.think = VR_Stealth_Found;
 					Ent (e).set (&qfields::think, G->VR_Stealth_Found);
 					// e.nextthink = time + 0.1 + random() * 0.2;
@@ -1870,6 +1875,7 @@ void VR_Stealth_Spot (Ent m, Ent p)
 	const SelfScope selfScope (m);
 	// self.enemy = p;
 	game::self ().set (&qfields::enemy, p);
+	game::self ().set (&qfields::stl_relay, 0.0f); // QVR hearing: its own senses
 	// VR_Stealth_Found();
 	qc::VR_Stealth_Found (game::self ());
 	// self = os;
@@ -2452,6 +2458,9 @@ bool seesFight (int m, glm::vec3 eye)
 		const game::Ent a (e);
 		if (e.ofs () == m || a->health <= 0.0f)
 			continue;
+		const float hops = qvr::vr_stealth_share_hops.value; // QVR hearing: an ally only told of him shows nothing
+		if (hops > 0.0f && a->stl_relay >= hops)
+			continue;
 		const game::Ent foe = a->enemy;
 		if (foe == G->world || !QCPP_SEQ (foe->classname, QSTR (53483, "player")) || foe->health <= 0.0f ||
 		    ((int)foe->flags & flNotarget) || ((int)foe->items & itInvisibility))
@@ -2461,6 +2470,7 @@ bool seesFight (int m, glm::vec3 eye)
 			continue;
 		const game::Ent me (m);
 		me.set (&qfields::enemy, foe);
+		me.set (&qfields::stl_relay, a->stl_relay + 1.0f);
 		me.set (&qfields::think, G->VR_Stealth_Found);
 		me.set (&qfields::nextthink, G->time + 0.1f + qbi::random () * 0.2f);
 		qc::VR_Stealth_Log (Ent (m), Str (game::Str::engine ("hostile (an ally seen fighting)")));
@@ -4102,6 +4112,10 @@ float VR_Stealth_LoseNow (float xVis)
 	float dt, give, far_, via;
 	int t0;
 	glm::vec3 at, v0, v1;
+	if (xVis != 0.0f && self->stl_relay != 0.0f)
+	{
+		self.set (&qfields::stl_relay, 0.0f); // QVR hearing: it sees its foe itself now
+	}
 	// if(self.enemy.classname != "player" || !cvar_hget(cvarh_vr_stealth_lose) || !VR_Stealth_Applies(self))
 	t0 = QI (QCPP_SNE (E (self->enemy)->classname, qstr::player));
 	if (!t0)
@@ -4463,6 +4477,109 @@ float VR_Stealth_InLiquid (glm::vec3 v)
 	return t0 || (c == G->CONTENT_LAVA_);
 }
 
+namespace
+{
+// QVR hearing (his words 2026-12-03: gunfire at e1m1's bridge alerted most of the map): a noise round a corner travels the
+// way round it. The places in clear air about a noise (along 16 level rays, a few steps each, to the walls) are found
+// once per noise (its place and time); a monster's ear blocked from the noise but seen from one of them hears it along
+// that way (noise to the place, the place to the ear), the shortest first.
+constexpr int cornerDirs = 16;
+constexpr float cornerDir[cornerDirs][2] =
+    {{1.0f, 0.0f},
+     {0.92388f, 0.38268f},
+     {0.70711f, 0.70711f},
+     {0.38268f, 0.92388f},
+     {0.0f, 1.0f},
+     {-0.38268f, 0.92388f},
+     {-0.70711f, 0.70711f},
+     {-0.92388f, 0.38268f},
+     {-1.0f, 0.0f},
+     {-0.92388f, -0.38268f},
+     {-0.70711f, -0.70711f},
+     {-0.38268f, -0.92388f},
+     {0.0f, -1.0f},
+     {0.38268f, -0.92388f},
+     {0.70711f, -0.70711f},
+     {0.92388f, -0.38268f}};
+constexpr float cornerSteps[] = {48.0f, 112.0f, 192.0f, 288.0f, 416.0f, 576.0f, 768.0f};
+constexpr int cornerStepCount = (int)(sizeof (cornerSteps) / sizeof (cornerSteps[0]));
+constexpr float cornerRay = 832.0f; // units: how far each ray looks
+constexpr float cornerWall = 16.0f; // units: a place kept this far off the wall a ray met
+constexpr int cornerMax = cornerDirs * (cornerStepCount + 1);
+constexpr int cornerTests = 40; // line tests at most per ear (the shortest ways first)
+constexpr float cornerDetour = 1.6f; // a way round longer than this many times the straight line is no corner
+constexpr float cornerDetourAdd = 128.0f; // plus this (short lines: a doorway's step aside)
+
+// the places about the last noise asked (not saved: rebuilt for each noise)
+struct CornerPlaces
+{
+	glm::vec3 org {};
+	float time = -1.0f;
+	int ig = -1;
+	int n = 0;
+	glm::vec3 at[cornerMax] = {};
+	float len[cornerMax] = {};
+};
+CornerPlaces corners_;
+
+void cornerPlaces (glm::vec3 org, int ig)
+{
+	QCPP_VM ();
+	if (corners_.time == G->time && corners_.ig == ig && corners_.org == org)
+		return;
+	corners_.org = org;
+	corners_.time = G->time;
+	corners_.ig = ig;
+	corners_.n = 0;
+	for (int d = 0; d < cornerDirs; d++)
+	{
+		const glm::vec3 dir (cornerDir[d][0], cornerDir[d][1], 0.0f);
+		qc::VR_Stealth_Line (org, org + dir * cornerRay, G->TRUE_, Ent (ig));
+		const float open = G->trace_fraction * cornerRay - cornerWall;
+		float last = 0.0f;
+		for (int s = 0; s < cornerStepCount && cornerSteps[s] <= open; s++)
+		{
+			last = cornerSteps[s];
+			corners_.at[corners_.n] = org + dir * last;
+			corners_.len[corners_.n++] = last;
+		}
+		if (open > last + 32.0f)
+		{
+			corners_.at[corners_.n] = org + dir * open;
+			corners_.len[corners_.n++] = open;
+		}
+	}
+}
+
+// the length of the shortest way round one corner from the noise to the ear (within most); 0: none
+float cornerWay (glm::vec3 org, glm::vec3 ear, int ig, float most)
+{
+	QCPP_VM ();
+	cornerPlaces (org, ig);
+	float way[cornerMax];
+	bool tried[cornerMax];
+	for (int i = 0; i < corners_.n; i++)
+	{
+		way[i] = corners_.len[i] + qbi::vlen (ear - corners_.at[i]);
+		tried[i] = way[i] > most;
+	}
+	for (int t = 0; t < cornerTests; t++)
+	{
+		int best = -1;
+		for (int i = 0; i < corners_.n; i++)
+			if (!tried[i] && (best < 0 || way[i] < way[best]))
+				best = i;
+		if (best < 0)
+			return 0.0f;
+		tried[best] = true;
+		qc::VR_Stealth_Line (corners_.at[best], ear, G->TRUE_, Ent (ig));
+		if (G->trace_fraction >= 1.0f)
+			return way[best];
+	}
+	return 0.0f;
+}
+} // namespace
+
 // vr_stealth.qc:1845
 float VR_Stealth_NoiseLine (glm::vec3 org, glm::vec3 ear, Ent m, Ent src)
 {
@@ -4497,7 +4614,16 @@ float VR_Stealth_NoiseLine (glm::vec3 org, glm::vec3 ear, Ent m, Ent src)
 	{
 		// return f * (pvsvisible(ear, org) ? cvar_hget(cvarh_vr_stealth_noise_wall) : cvar_hget(cvarh_vr_stealth_noise_solid));
 		t0 = bi::pvsvisible (ear, org) != 0.0f;
-		if (QI (t0))
+		if (QI (t0) && qvr::vr_stealth_noise_corners.value != 0.0f)
+		{
+			// QVR hearing: round one corner, along the way round it; the rooms beyond, less
+			const float d = qbi::vlen (ear - org);
+			const float way = cornerWay (org, ear, ig, d * cornerDetour + cornerDetourAdd);
+			const float wall = qbi::cvar_hget (G->cvarh_vr_stealth_noise_wall);
+			const float rooms = qvr::vr_stealth_noise_rooms.value;
+			ternary_77510 = way > 0.0f ? qbi::max_ (rooms, wall * d / qbi::max_ (d, way)) : rooms;
+		}
+		else if (QI (t0))
 		{
 			t0 = qbi::cvar_hget (G->cvarh_vr_stealth_noise_wall);
 			ternary_77510 = t0;
@@ -5422,6 +5548,7 @@ void VR_Stealth_Killed (Ent m, Ent by)
 		e = bi::findflags (Ent (e), fld::flags, G->FL_MONSTER_).ofs ();
 	}
 	// VR_Stealth_ShareLater(m, TRUE, by);
+	m.set (&qfields::stl_relay, 0.0f); // QVR hearing: hurt by him: its own senses
 	qc::VR_Stealth_ShareLater (m, G->TRUE_, by);
 	// VR_Stealth_Cry(m, by);
 	qc::VR_Stealth_Cry (m, by);
