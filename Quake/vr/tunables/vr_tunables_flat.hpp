@@ -833,8 +833,8 @@ inline constexpr Tunable vr_flat_stance_fade{"vr_flat_stance_fade", "0.9", tunab
 inline constexpr Tunable vr_flat_stance_fade_crouch{"vr_flat_stance_fade_crouch", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_flat_crouch_shoulder_down{"vr_flat_crouch_shoulder_down", "3", tunableValue("3")};
 inline constexpr Tunable vr_flat_crouch_gun_out{"vr_flat_crouch_gun_out", "2", tunableValue("2")};
-inline constexpr Tunable vr_flat_crouch_gun_fwd{"vr_flat_crouch_gun_fwd", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_crouch_gun_up{"vr_flat_crouch_gun_up", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_crouch_gun_fwd{"vr_flat_crouch_gun_fwd", "-2", tunableValue("-2")};
+inline constexpr Tunable vr_flat_crouch_gun_up{"vr_flat_crouch_gun_up", "-3", tunableValue("-3")};
 inline constexpr Tunable vr_flat_crouch_shoulder_fwd{"vr_flat_crouch_shoulder_fwd", "2", tunableValue("2")};
 inline constexpr Tunable vr_flat_clear_chest{"vr_flat_clear_chest", "4", tunableValue("4")};
 inline constexpr Tunable vr_flat_clear_eye{"vr_flat_clear_eye", "3.5", tunableValue("3.5")};
