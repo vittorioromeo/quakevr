@@ -971,7 +971,7 @@ inline constexpr Tunable vr_flat_xhair_melee_mass{"vr_flat_xhair_melee_mass", "3
 inline constexpr Tunable vr_flat_xhair_melee_fist{"vr_flat_xhair_melee_fist", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_flat_xhair_melee_decay{"vr_flat_xhair_melee_decay", "0.15", tunableValue("0.15")};
 #else
-extern Tunable tunables[3079]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3080]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_flat_gun_ahead = tunables[1696];
 inline constexpr Tunable& vr_flat_gun_down = tunables[1697];
 inline constexpr Tunable& vr_flat_gun_out = tunables[1698];

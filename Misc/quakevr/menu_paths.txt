@@ -5876,6 +5876,7 @@ vr_walljump_leg_out|2|Tunables|Leg Out Share|Advanced Settings > Debug > Tunable
 vr_walljump_leg_height|2|Tunables|Foot Height On Wall|Advanced Settings > Debug > Tunables > Foot Height On Wall
 vr_walljump_leg_reach|2|Tunables|Leg Reach|Advanced Settings > Debug > Tunables > Leg Reach
 vr_walljump_leg_gap|2|Tunables|Foot Off Wall|Advanced Settings > Debug > Tunables > Foot Off Wall
+vr_agrunt_ragfire_downmax|2|Tunables|Ragfire: Most Time Down|Advanced Settings > Debug > Tunables > Ragfire: Most Time Down
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -7610,6 +7611,7 @@ vr_ar_play_scale|2|Animation Recorder|Scale|Advanced Settings > Debug > Animatio
 |2|Debug - Automation & Self-Tests|Armed Grunts: Grab Test's Cost|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Grab Test's Cost
 |2|Debug - Automation & Self-Tests|Armed Grunts: Reach for a Lying One's Weapon|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Reach for a Lying One's Weapon
 |2|Debug - Automation & Self-Tests|Armed Grunts: Dual Wielder Disarmed|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Dual Wielder Disarmed
+|2|Debug - Automation & Self-Tests|Armed Grunts: Downed One Always Gets Up|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Downed One Always Gets Up
 |2|Debug - Automation & Self-Tests|Ogres: Friendly Fire|Advanced Settings > Debug > Automation & Self-Tests > Ogres: Friendly Fire
 |2|Debug - Automation & Self-Tests|Armed Grunts: Friendly Fire|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Friendly Fire
 vr_agrunt_ik_debug|2|Debug - Automation & Self-Tests|Armed Grunts: Grip Distances|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Grip Distances

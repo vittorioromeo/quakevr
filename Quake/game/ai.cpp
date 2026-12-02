@@ -733,6 +733,13 @@ void HuntTarget (Ent self)
 	const FnFrame frame (fnum::HuntTarget);
 	float t2 = F (78001); // (read before written on a path: the VM's slot)
 	int t0, t1;
+	// ghostgun (2026-12-03): one knocked down (a ragdoll, or its get-up's frames: .vr_knockdown) keeps its knockdown's
+	// think: told of a target then (a tug's FoundTarget on a downed armed humanoid, vr_armedgrunt_play), it hunts once
+	// up. Its th_run on a ragdoll lost its get-up for good, its prop still firing as it lay ("a knocked-down grunt could
+	// not get up ... kept facing me and shooting").
+	const bool kdDown = self->vr_knockdown != 0.0f && self->health > 0.0f;
+	const int kdThink = self->think.num ();
+	const float kdNext = self->nextthink;
 	// self.goalentity = self.enemy;
 	t1 = QCPP_ADDRESS (self, fld::goalentity, 87526);
 	QCPP_STOREP (t1, self->enemy);
@@ -770,6 +777,11 @@ void HuntTarget (Ent self)
 	{
 		// VR_AGAI_React(); // VR: an armed humanoid's reaction time (vr_agrunt_ai_reaction: 1 s at Normal, as above)
 		qc::VR_AGAI_React (self);
+	}
+	if (kdDown)
+	{
+		self.set (&qfields::think, game::Fn (kdThink)); // (ghostgun: its knockdown's, above)
+		self.set (&qfields::nextthink, kdNext);
 	}
 	// };
 }
