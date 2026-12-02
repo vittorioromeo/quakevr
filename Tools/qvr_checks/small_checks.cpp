@@ -88,6 +88,15 @@ int checkGameUnity(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/game_unity.py", Args{"--check"}, out);
 }
 
+// engine_unity: the engine's unity groups (CMake's UNITY_BUILD, QVR_UNITY) at the default size (QVR_UNITY_BATCH=8)
+// average 2.5 files or more (Misc/quakevr/engine_unity.py --check; unityall: a file-local name or using-directive
+// many files share can cut every group, which only shows as a slow build). Skipped without Python.
+int checkEngineUnity(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/engine_unity.py", Args{"--check"}, out);
+}
+
 // cvar_areas: Quake/vr/cvars/vr_cvars_<area>.hpp (the cvars by area, includes-8) are what
 // Misc/quakevr/includes/gen_cvar_areas.py writes from vr_cvars.inc now (a cvar added without rerunning it). Skipped
 // without Python.

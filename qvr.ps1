@@ -268,8 +268,9 @@ function Invoke-Build([string]$cfg, [bool]$cleanFirst) {
     if ($cleanFirst) { $a += '--clean-first' }
     Invoke-NinjaBuild $a
     if ($script:buildRc -ne 0 -and $script:sawUnity) {
-        # (the game's unity groups changed: that build stops once, the next configures anew: Quake/vr/qvr_game_unity.cmake)
-        Write-Qvr "the game's unity groups changed: building again" 'Yellow'
+        # (the game's or the engine's unity groups changed: that build stops once, the next configures anew:
+        # Quake/vr/qvr_game_unity.cmake, qvr_engine_unity.cmake)
+        Write-Qvr "the unity groups changed: building again" 'Yellow'
         Invoke-NinjaBuild $a
     }
     $secs = '{0:N1}' -f $sw.Elapsed.TotalSeconds
