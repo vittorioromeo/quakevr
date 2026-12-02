@@ -26662,8 +26662,6 @@ static const QCppFrameUse uses[] = {
 	{20432, nullptr, 7273},
 	{20433, nullptr, 6170},
 	{20476, "progs/backpack.mdl", 0},
-	{20506, "progs/backpack.mdl", 0},
-	{20510, "progs/backpack.mdl", 0},
 	{20639, "progs/armor.mdl", 0},
 	{20673, "progs/armorshard.mdl", 0},
 	{20673, "owned/mg3/progs/armorshard.mdl", 0},

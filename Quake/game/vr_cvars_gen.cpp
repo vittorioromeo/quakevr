@@ -2370,6 +2370,7 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {53423, 82512, &QG_VIEW::cvarh_vr_wornpack_test}, // vr_wornpack_test
     {53424, 82515, &QG_VIEW::cvarh_vr_wounds_wet_time}, // vr_wounds_wet_time
     {0, 82518, &QG_VIEW::cvarh_vr_pouch_grab_button, "vr_pouch_grab_button"}, // vr_pouch_grab_button (pouchtrigger)
+    {0, 82518, &QG_VIEW::cvarh_vr_worn_backpack_enforcer_scale, "vr_worn_backpack_enforcer_scale"}, // (enfpack)
 };
 
 } // namespace

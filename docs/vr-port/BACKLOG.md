@@ -120,8 +120,6 @@ Open on 2026-11-28 (notes in ROUND26.md; the named archive/ROUND25.md sections f
 
 ## 6. Armed humanoids (the key feature; ARMED_MONSTERS.md)
 
-- **The enforcer's real backpack** (2026-11-02): today a lift zone baked in vrenforcer.mdl (ARMED_MONSTERS.md, "Open
-  items moved from BACKLOG.md").
 - **AD's humanoids armed, then their worn packs** (2026-11-02; same section): the death guard and crossbow knight are armed (ROUND26 "adknights"); left: AD's other humanoids, and his look at the knights' packs and holds in VR.
 - **Crouching and crawling** (2026-11-05): a design study. A shot leg cripples, both legs crawl while still fighting
   (unarmed: retreat); generic for every humanoid, IK and aim right in any stance; leaning at corners and ledges.

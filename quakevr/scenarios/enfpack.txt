@@ -1,0 +1,13 @@
+# enfpack: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The enforcer's backpack is a real worn
+# pack now (ROUND26 "enfpack"): two armed enforcers, frozen, one turned away (its back and pack), one side on; a third
+# with a sword (melee enforcers wear theirs too) to knock down, kill and loot.
+title Armed enforcers wearing their own backpacks (enfpack)
+map vrragtriggers
+start 0 0 24 90
+god
+notarget
+cvar vr_agrunt_freeze 1
+spawnarmed monster_vr_enforcer 4 0 110 -28 0 90
+spawnarmed monster_vr_enforcer 4 0 110 28 0 0
+spawnarmed monster_vr_enforcer 13 0 190 0 0 270
+hint Left: an enforcer turned away, its backpack on its back; right: one side on. Shoot or hit a pack to tear it off; knock one down or kill it: the pack falls with it, its loot inside.

@@ -2376,6 +2376,7 @@ void VR_WP_Think (game::Ent);
 float VR_WP_Ranged (float);
 float VR_WP_CarriesRanged (game::Ent);
 float VR_WP_Packless (game::Ent);
+game::Str VR_WP_Model (float kind);
 void VR_WP_Spawn (game::Ent);
 void VR_WP_Refit (game::Ent);
 void VR_WP_Hit (game::Ent, game::Ent, game::Ent, float);

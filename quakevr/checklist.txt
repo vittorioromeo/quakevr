@@ -19,6 +19,8 @@ Flat-screen or VR: shove an armed grunt over, then grab its gun (Grab / Pull or 
 Flat-screen or VR: in E1M1, walk off the bridge into your rope, climb up, swing it each way, climb down below the bridge and swing in under it, then climb up again: the rope bends round the bridge's lower edge and stays out of the bridge and the shaft's wall. {tags:vr,flatscreen} {test:e1m1_rope_bridge}
 Flat-screen: in a two-player splitscreen game, let one player get hurt: only that player's screen edges flash blood red (and only his pad rumbles); at low health only the hurt player's screen pulses red. {tags:flatscreen,splitscreen} {test:split_coop}
 With the desk seat in (vr_coop_flatseat), get the desk player hurt: the blood shows on his screen only, not in your headset; get hurt yourself: blood in your eyes, none on his screen. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
+Flat-screen or VR: Armed enforcers wear their backpack as a separate pack now: it sits exactly where the old one was drawn (no gap, no hole in the back), a shot or blow on it tears it off and it falls loose with its loot, and a knocked-down or dead enforcer's ragdoll carries it until you take it. {tags:vr,flatscreen,enemies} {test:enfpack}
+Flat-screen or VR: Kill an enforcer: no separate backpack drops; its own pack on its back holds the loot, and grabbing it (or force-grabbing it) takes it off its back. Its fit and weight are under Worn Backpacks > Enforcers. {tags:vr,flatscreen,enemies} {test:enfpack}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

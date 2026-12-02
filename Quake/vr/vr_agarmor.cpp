@@ -6031,8 +6031,16 @@ namespace
 constexpr glm::vec3 packLo{-10.01f, -8.29f, 0.f}, packHi{5.23f, 8.14f, 24.78f};
 constexpr float     packChest = 0.62f; // its middle this far up the cuirass's height (its upper back)
 
+// progs/vrenfpack.mdl, the enforcer's own pack cut out of its model (make_vrgrunt.py, enfpack): its box round its
+// origin, and that origin where it was in the enforcer's model at rest (its first frame, as the shells read it): worn
+// there it is drawn where the model drew it.
+constexpr const char* enfPackModel = "progs/vrenfpack.mdl";
+constexpr glm::vec3   enfPackLo{-6.77f, -9.93f, 0.f}, enfPackHi{6.77f, 9.93f, 27.69f};
+constexpr glm::vec3   enfPackAt{-16.35f, -1.4f, 6.92f};
+
 // The fit's sliders, by model (each kind's page in the menu; read every frame: they show at once). Any other wearer
-// model: the grunt's.
+// model: the grunt's. `own`: the wearer's own pack (its model's box, worn where it was cut out: `at`, moved by x, y,
+// z), else progs/backpack.mdl laid against its cuirass's back.
 struct PackFit
 {
     const char*   model;
@@ -6043,6 +6051,11 @@ struct PackFit
     const cvar_t& pitch;
     const cvar_t& yaw;
     const cvar_t& roll;
+    const cvar_t& mass{vr_worn_backpack_mass};
+    bool          own{false};
+    glm::vec3     lo{packLo};
+    glm::vec3     hi{packHi};
+    glm::vec3     at{0.f};
 };
 const PackFit packFits[] = {
     {"progs/vrgrunt.mdl",
@@ -6069,6 +6082,19 @@ const PackFit packFits[] = {
      vr_worn_backpack_dknight_pitch,
      vr_worn_backpack_dknight_yaw,
      vr_worn_backpack_dknight_roll},
+    {.model = "progs/vrenforcer.mdl",
+     .scale = vr_worn_backpack_enforcer_scale,
+     .x     = vr_worn_backpack_enforcer_x,
+     .y     = vr_worn_backpack_enforcer_y,
+     .z     = vr_worn_backpack_enforcer_z,
+     .pitch = vr_worn_backpack_enforcer_pitch,
+     .yaw   = vr_worn_backpack_enforcer_yaw,
+     .roll  = vr_worn_backpack_enforcer_roll,
+     .mass  = vr_worn_backpack_enforcer_mass,
+     .own   = true,
+     .lo    = enfPackLo,
+     .hi    = enfPackHi,
+     .at    = enfPackAt},
 };
 
 [[nodiscard]] const PackFit& packFitOf(const char* base)
@@ -6083,29 +6109,35 @@ const PackFit packFits[] = {
     return packFits[0];
 }
 
-// The pack in the model (QC vr_wornpack.qc's lift zone: nothing drawn, nothing moved), the box round it at rest: the
-// enforcer's, its vertices behind the breastplate, Wearer::backCut -10.5, weighing mostly on the chest bone: x to
-// -23.1, y -11..10, z 5 to 34 over its head; the feet's and shins' stray ones under it left out.
-constexpr const char* bakedPackModel = "progs/vrenforcer.mdl";
-constexpr glm::vec3   bakedPackLo{-23.1f, -11.f, 5.f}, bakedPackHi{-10.5f, 10.f, 34.f};
-} // namespace
-
-bool packBaked(edict_t* ent)
+void packBoxSized(const glm::vec3& lo, const glm::vec3& hi, float size, glm::vec3& mid, glm::vec3& half)
 {
-    const char* base = baseOf(ent);
-    return base && !ZA_STRCMP(base, bakedPackModel);
+    const float k = za::clamp(size, 0.1f, 2.f);
+    mid           = (lo + hi) * 0.5f * k;
+    half          = (hi - lo) * 0.5f * k;
 }
+} // namespace
 
 void packModelBoxSized(float size, glm::vec3& mid, glm::vec3& half)
 {
-    const float k = za::clamp(size, 0.1f, 2.f);
-    mid           = (packLo + packHi) * 0.5f * k;
-    half          = (packHi - packLo) * 0.5f * k;
+    packBoxSized(packLo, packHi, size, mid, half);
 }
 
 void packModelBox(edict_t* ent, glm::vec3& mid, glm::vec3& half)
 {
-    packModelBoxSized(packFitOf(baseOf(ent)).scale.value, mid, half);
+    const PackFit& fit = packFitOf(baseOf(ent));
+    packBoxSized(fit.lo, fit.hi, fit.scale.value, mid, half);
+}
+
+void packEntityBox(edict_t* pack, float size, glm::vec3& mid, glm::vec3& half)
+{
+    const char* m   = pack && !pack->free && pack->v.model ? PR_GetString(pack->v.model) : "";
+    const bool  own = !ZA_STRCMP(m, enfPackModel);
+    packBoxSized(own ? enfPackLo : packLo, own ? enfPackHi : packHi, size, mid, half);
+}
+
+float packMass(edict_t* ent)
+{
+    return packFitOf(baseOf(ent)).mass.value;
 }
 
 namespace
@@ -6143,14 +6175,6 @@ bool packRest(edict_t* ent, glm::vec3& restOrigin, glm::mat3& restAxes, glm::vec
     if (!s)
     {
         return false;
-    }
-    if (packBaked(ent))
-    {
-        restOrigin = glm::vec3{0.f};
-        restAxes   = glm::mat3{1.f};
-        mid        = (bakedPackLo + bakedPackHi) * 0.5f;
-        half       = (bakedPackHi - bakedPackLo) * 0.5f;
-        return true;
     }
     const PackFit& fit = packFitOf(baseOf(ent));
     // (made once for its shell as it is and its fit: it walked the shell's vertices twice for every wearer a frame)
@@ -6198,7 +6222,16 @@ namespace
 {
 bool packRestMake(const Shell& shell, const PackFit& fit, glm::vec3& restOrigin, glm::mat3& restAxes, glm::vec3& mid, glm::vec3& half)
 {
-    const Shell* s = &shell;
+    const Shell* s             = &shell;
+    const float  turnAngles[3] = {fit.pitch.value, fit.yaw.value, fit.roll.value};
+    if (fit.own)
+    {
+        // (Its own pack: where it was cut out of the model, moved by the fit; its size round its origin.)
+        packBoxSized(fit.lo, fit.hi, fit.scale.value, mid, half);
+        restOrigin = fit.at + glm::vec3{fit.x.value, fit.y.value, fit.z.value};
+        restAxes   = held::axesFromAngles(turnAngles, false);
+        return true;
+    }
     // At rest: the cuirass's height's span and its middle across; its back the outer face's least x where the pack lies
     // against it (within the pack's height and width there: not the small of the back below it).
     float lo = 1e9f, hi = -1e9f, across = 0.f;
@@ -6215,7 +6248,7 @@ bool packRestMake(const Shell& shell, const PackFit& fit, glm::vec3& restOrigin,
     {
         return false;
     }
-    packModelBoxSized(fit.scale.value, mid, half);
+    packBoxSized(fit.lo, fit.hi, fit.scale.value, mid, half);
     const float midZ = lo + (hi - lo) * packChest + fit.z.value;
     const float midY = across / static_cast<float>(n) + fit.y.value;
     float       back = 1e9f;
@@ -6229,10 +6262,9 @@ bool packRestMake(const Shell& shell, const PackFit& fit, glm::vec3& restOrigin,
     {
         return false;
     }
-    const float k             = za::clamp(fit.scale.value, 0.1f, 2.f);
-    restOrigin                = glm::vec3{back - packHi.x * k + fit.x.value, midY, midZ - mid.z};
-    const float turnAngles[3] = {fit.pitch.value, fit.yaw.value, fit.roll.value};
-    restAxes                  = held::axesFromAngles(turnAngles, false);
+    const float k = za::clamp(fit.scale.value, 0.1f, 2.f);
+    restOrigin    = glm::vec3{back - fit.hi.x * k + fit.x.value, midY, midZ - mid.z};
+    restAxes      = held::axesFromAngles(turnAngles, false);
     return true;
 }
 } // namespace
@@ -6270,7 +6302,7 @@ bool packWhere(edict_t* ent, glm::vec3& origin, glm::mat3& axes, glm::vec3& mid,
     PlateFrame   near;
     near.mid               = restOrigin + restAxes * mid;
     PackRestCached* cached = nullptr;
-    if (chest >= 0 && vr_hitmodel_points_subset.value != 0.f && !packBaked(ent))
+    if (chest >= 0 && vr_hitmodel_points_subset.value != 0.f)
     {
         for (PackRestCached& c : packRestCache)
         {
