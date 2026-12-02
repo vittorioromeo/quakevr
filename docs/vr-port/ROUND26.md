@@ -16211,6 +16211,43 @@ Each confirmed on a clean origin/next build (fb9442162, `ninja -t clean`) first.
 - **mp_rules 15/1 -> 16/0 (real gap):** `vr_knockdown_gun_collide` (Gun Collides With Owner, on Advanced Settings >
   Combat > Knockdowns) had no kind in vr_cvars.inc; now `QVR_RULE` like its neighbours (the server's ragdolls: a client
   plays by the host's value, the row locked while joined).
+## Tools act for the seat that used them (branch agent/deskseattools, 2026-12-02)
+flatseatleak left "tools that use progs::playerEdict() (client 0) stay the headset player's" unaudited. Every client-0
+use (`playerEdict()`, `EDICT_NUM(1)`, `svs.clients[0]`, `sv_player`) in Quake/vr outside the *_test / *_diag / mock
+files was read and given a verdict (SPLITSCREEN.md section 44, "Tools").
+- **New:** `progs::seatPlayer()` (vr_progs.hpp): the current seat's player on this machine's server (`localPlayer`, the
+  seat's own loopback slot), client 0's as a fallback. `seat::devToolRefused(tool)` (vr_seat.cpp): the studios refuse to
+  open for seats 2-4 (printed; nothing opened). In mixed seats the desk seat's `VR_IsActive()` is false, so before this
+  its menu or `seat 2 vr_weaponstudio_open` opened the Weapon / Rig / Reload / Armour Studio acting on the headset
+  player's edict.
+- **Fixed (gameplay, now the seat's player):** the toolgun's carried-prop check (`heldByPlayer`, was edict 1) and its aim
+  trace's passedict (vr_toolgun.cpp); the toolgun's armour, infection and elite calls' `self` (vr_toolgun_pick.inc) and
+  `agarmor::give`'s; the toolgun Cheats page's god / notarget / noclip / fly state (`toolgunCheatIsOn`, vr_menu_toolgun.inc:
+  the cheat's command already ran for the menu's seat, its state showed seat 1's); the vignette's enemy-shove slide
+  (`shoveSlide`, vr_input.cpp); the blood arcs now pass through every player, not only client 0 (vr_bloodstream.cpp:
+  "never you", where each seat is a "you").
+- **Dev tools, seat 1's by design (refused for other seats):** Weapon Studio (`vr_weaponstudio_open`, `vr_weaponstudio`),
+  Rig Studio, Reload Studio window, Armour Studio (`vr_armourstudio`, its window), Pose Studio, the hum studio's lineup.
+  Their remaining client-0 uses (preview / subject spawn and removal, `serverFrame`, `removeGrid`) stay.
+- **Debug / test commands, client 0 (console, dev only; null-safe or `sv.active`-guarded):** vr_armourstudio beast
+  test, bodycontact status, brushes here, builtins prop queries, cheats stateLine, climbrope / navshaft / playergore /
+  permanent / lootbeams / ragtest / portals pull, reach, turned and stuck tests, flatsweep, hosterror, hull crouch / prone
+  status, humlook info, ledgeshow, nav wake / reach / crowd / teletrial, netragdoll log, physics grab bench, rigid place,
+  toolgun sweep / spawn trace / spawn and armed tests, unstick info / test / sink, rigseq's nearest rig, ragtool, held
+  carryCheck, foegrab's throw trace, box3d nearestProp (diag callers) and the struggle test, inputlag, notectx, motion
+  capture (vr_motion*), flattp walkMode, timescale probe.
+- **Single player only (`svs.maxclients == 1`), safe:** flashlight save / restore, chainsaw cord, bullet-time meter,
+  the menu's live preview fight check (`monsterHunting`), continue, coopsave's local check.
+- **Seat 1's VR hands, correct as is:** legsweep (the VR hands' held props), bullet-time `calm` (the VR gesture).
+- **Gap, not a leak (left):** box3d's held guns (`heldLoadout`, the physics world's guns in a player's hands) are
+  client 0's only: the other seats' guns have no physics bodies. A per-player feature, not a seat routing fix.
+- **Checked clean (no client-0 access):** physgun, weapon wheel (`host_client`), flat holsters (`localPlayer`),
+  flat grenade (`cl.viewentity`), pouch items, mag holster, holster zones, the flat HUD, haptics (`Part::Haptics`).
+- **Test:** seat_mixed_test gains the Tools step after HeadHurt: each seat's scope's `seatPlayer()` is its own player;
+  `seat 2 god 1` gods seat 2 only and seat 2's scope reads it on; `seat 2` asking for the Weapon / Rig / Reload / Armour
+  Studio opens none; god off again, seat 1 untouched. seat_mixed_test 106/0, seat_opts_test 45/0, seat_play_test 63/0,
+  toolgun spawn sweep (e1m1) 305/0. vr_weaponstudio_test (flat, e1m1) 25/3: "the main hand's weapon measured" and the
+  align helper; not in any suite, not the guard's (it lets seat 1 through: the studio opened), not chased.
 
 ## cltidy7 (2026-12-02)
 

@@ -834,8 +834,9 @@ void traceArc(Stream& s, const glm::vec3& v0)
     s.lands          = false;
     s.landsOnThing   = false;
     s.landTime       = arcStep * arcSteps;
-    // (The things in its way through the local server: monsters, props, doors; never its own body nor you.)
-    const edict_t* you = progs::playerEdict();
+    // (The things in its way through the local server: monsters, props, doors; never its own body nor a player: each
+    // seat's is someone's "you", deskseattools.)
+    const bool hosting = progs::playerEdict() != nullptr;
     for (int i = 1; i <= arcSteps; i++)
     {
         const float     t = arcStep * static_cast<float>(i);
@@ -844,10 +845,11 @@ void traceArc(Stream& s, const glm::vec3& v0)
         float           f     = 1.f;
         const bool      world = decals::trace(prev, p, where, n, f);
         const glm::vec3 to    = world ? where : p;
-        if (you)
+        if (hosting)
         {
             const za::Optional<trace_t> tr = worldtrace::move(prev, glm::vec3{0.f}, glm::vec3{0.f}, to, MOVE_NORMAL, s.ent);
-            if (tr && tr->fraction < 1.f && !tr->startsolid && tr->ent && tr->ent != sv.qcvm.edicts && tr->ent != you)
+            if (tr && tr->fraction < 1.f && !tr->startsolid && tr->ent && tr->ent != sv.qcvm.edicts &&
+                progs::clientSlot(tr->ent) < 0)
             {
                 s.lands        = true;
                 s.landsOnThing = true;
