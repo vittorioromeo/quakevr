@@ -597,9 +597,10 @@ struct ArmedAdModel
     int                weaponFirst, weaponCount; // (vr_monstermods.cpp knownSwords' range)
     int                squareR, squareL;         // a vertex on each side (the square turn: their line across)
     // The stand's (segs[0]: the rig's rest) arms kept as squared by these (a vertex on each shoulder; -1: as the body),
-    // its head turned about the vertical by headYaw (degrees, + to its left): both by the rig's weights (rigName's).
+    // its head turned about the vertical by headYaw and its legs by legYaw (left, right; degrees, + to its left): all
+    // by the rig's weights (rigName's).
     int         shoulderR, shoulderL;
-    float       headYaw;
+    float       headYaw, legYaw[2];
     const char* rigName;
     ArmedSeg    segs[11];
 };
@@ -618,6 +619,7 @@ constexpr ArmedAdModel armedAdModels[] = {
      -1,
      -1,
      0.f,
+     {0.f, 0.f},
      nullptr,
      {{0, 9, 0, 12, true, true},         // stand1-12
       {9, 8, 109, 6, true, true},        // run1-6
@@ -641,6 +643,7 @@ constexpr ArmedAdModel armedAdModels[] = {
      215, // (his shoulders: before xbowneutral, his square turn)
      35,
      -22.5f,
+     {3.2f, 7.1f}, // (his feet as the death guard's: they stood 3.2 and 7.1 degrees turned right)
      "progs/vrdcrossbow.mdl",
      {{0, 9, 0, 10, true, true},         // stand1-10
       {9, 8, 128, 6, true, true},        // run1-6
@@ -695,15 +698,23 @@ struct FramePos
     return za::atan2(f.p[L] - f.p[R], f.p[L + 1] - f.p[R + 1]);
 }
 
-// The stand's neutral turns (ArmedAdModel headYaw, shoulderL/R): each vertex's weight on the head and on each arm (a clavicle
-// and the bones below it, the weapon's too), and their pivots, from the made model's rig (its rest: this stand's first frame as made).
+// The stand's neutral turns (ArmedAdModel headYaw, legYaw, shoulderL/R): each vertex's weight on each part (the head,
+// the neck, an arm: a clavicle and the bones below it, the weapon's too; a leg: a thigh and below), and their pivots,
+// from the made model's rig (its rest: this stand's first frame as made). A bone is its nearest part's.
 enum StandPart
 {
     PartHead,
+    PartNeck,
     PartArmL,
     PartArmR,
+    PartLegL,
+    PartLegR,
     partCount
 };
+constexpr const char* standPartRoots[partCount] = {"head", "neck", "clavicle_l", "clavicle_r", "thigh_l", "thigh_r"};
+// The head's turn spread down the neck (xbowneutral): the head's own weight turns its vertices the whole way, the
+// neck's this share of it (about the neck's pivot): the twist through the collar as a rig's head and neck turn it.
+constexpr float neckShare = 0.5f;
 struct StandNeutral
 {
     bool              ok{false};
@@ -723,10 +734,18 @@ struct StandNeutral
         }
         return out;
     }
-    const int roots[partCount] = {qvr::rig2::boneByName(rig, "head"),
-                                  qvr::rig2::boneByName(rig, "clavicle_l"),
-                                  qvr::rig2::boneByName(rig, "clavicle_r")};
-    int       partOf[qvr::rig2::maxBones];
+    int roots[partCount];
+    for (int part = 0; part < partCount; part++)
+    {
+        roots[part] = qvr::rig2::boneByName(rig, standPartRoots[part]);
+        if (roots[part] < 0)
+        {
+            return out;
+        }
+        out.pivot[part] = rig.bones[roots[part]].pivot;
+        out.w[part].resize(static_cast<za::SizeT>(nv), 0.f);
+    }
+    int partOf[qvr::rig2::maxBones];
     for (int b = 0; b < rig.numBones; b++)
     {
         partOf[b] = -1;
@@ -737,15 +756,6 @@ struct StandNeutral
                 partOf[b] = k == roots[part] ? part : partOf[b];
             }
         }
-    }
-    for (int part = 0; part < partCount; part++)
-    {
-        if (roots[part] < 0)
-        {
-            return out;
-        }
-        out.pivot[part] = rig.bones[roots[part]].pivot;
-        out.w[part].resize(static_cast<za::SizeT>(nv), 0.f);
     }
     for (int v = 0; v < nv; v++)
     {
@@ -758,22 +768,16 @@ struct StandNeutral
                 out.w[part][static_cast<za::SizeT>(v)] += wv.w[i];
             }
         }
-        // (the head turns whole, the skull rigid: its weight 0.55 and over all of it, 0.2 and under none, blended
-        // between; as skinned, its face, mostly 0.6-0.7 the head's, turned 18 of 22.5 degrees. Not the neck's weight,
-        // nor a wider band: they reach into the collar, which turned with it: the chest 4-10 degrees, now 2.6 apart)
-        float& wh = out.w[PartHead][static_cast<za::SizeT>(v)];
-        wh        = za::clamp((wh - 0.2f) / 0.35f, 0.f, 1.f);
     }
     out.ok = true;
     return out;
 }
 
-// A stand frame (squared) made neutral: the head turned by `head` and the arms by `arms` (radians) about the vertical
-// through their pivots, each vertex by its weights (blended as the rig skins).
-void standNeutral(FramePos& f, int nv, const StandNeutral& sn, float head, float arms)
+// A stand frame (squared) made neutral: each part turned by its angle (radians) about the vertical through its pivot,
+// each vertex by its weights (blended as the rig skins).
+void standNeutral(FramePos& f, int nv, const StandNeutral& sn, const float (&angle)[partCount])
 {
-    const float angle[partCount] = {head, arms, arms};
-    float       c[partCount], s[partCount];
+    float c[partCount], s[partCount];
     for (int part = 0; part < partCount; part++)
     {
         c[part] = za::cos(angle[part]);
@@ -936,7 +940,14 @@ void standNeutral(FramePos& f, int nv, const StandNeutral& sn, float head, float
             }
             if (&s == &m.segs[0] && neutral.ok)
             {
-                standNeutral(out, nv, neutral, m.headYaw * (3.14159265f / 180.f), armTo - turn);
+                constexpr float deg              = 3.14159265f / 180.f;
+                const float     angle[partCount] = {m.headYaw * deg,
+                                                    m.headYaw * deg * neckShare,
+                                                    armTo - turn,
+                                                    armTo - turn,
+                                                    m.legYaw[0] * deg,
+                                                    m.legYaw[1] * deg};
+                standNeutral(out, nv, neutral, angle);
             }
         }
     }
