@@ -17223,3 +17223,49 @@ His words (unsharead's ask): "completely make the two humanoid rigs/poses separa
   is the scrag's back half (moved 2.352, wants 2 +- 0.25), the same with the AD part's save/load left out: not this
   change (beast plates untouched; not looked into). `vr_adgrip_test` (scene ad_knights_armed) 36/0; `vr_armour_test`
   23/0; posepromote_test.sh 146/0; qvr_checks pose_golden / pose_table green.
+
+## adikrelax (WIP, branch agent/adikrelax, 2026-12-03): AD knights' arm limits relaxed; not ship-ready
+
+His words: "relax them a little bit for both AD humanoids without going overboards" (shoulder/elbow; weapons close to the
+chest). Done so far: make_rig2.py's DGUARD/DCROSSBOW tables and the two rig files' limit fields (the rest of the files
+untouched: a full rebuild needs AD's mesh dump and puts back hand-set elbows): forearms' range 0..125 -> 0..140 (the
+enforcer's right elbow's; every other armed humanoid's is 125), upper arms' swing y (in across the body) -15 -> -30, swing
+x (forward) 46 -> 60. AD's limits were already the knight's, the loosest of the armed humanoids but the enforcer's elbow.
+- **What applies in game**: armsOnRig lays agarms' solve on the authored rig unclamped except the forearm's hinge
+  (aimAngles clamps it): the elbow range is the one limit his poses feel in game; the shoulder's rig limits act in the
+  Rig Studio's own posing (agarms' shoulder cone is global, vr_agarms_shoulder_cone).
+- **His poses move**: scene ad_knights_armed (frozen Carry; the knight among them), `vr_rig2_arms`: hand off its solve
+  0.84 mean / 5.54 most -> 0.28 / 2.62 units; elbow held 4.2 / 28.0 -> 1.3 / 13.0 deg. So poses pinned at 125 move up
+  to ~3 units (towards where his keys put the hands). Left: list which keys (per kind, class, pose) are pinned and by
+  how much, decide (keep 125 for them, or accept), the Rig Studio reach measure (pistol and 2H closest to the chest),
+  a reachability test and the before/after screenshots.
+
+## adikrelax2: the AD knights' relaxed arm limits finished (branch agent/adikrelax2, 2026-12-03)
+
+The WIP above (ef194568f, 367024d14, reverted on next by a3eb954cf/3f59c9a96) cherry-picked back unchanged: elbows
+0..140, upper arms' swing in -30, forward 60, both AD humanoids. He accepted the shift of his frozen poses ("Accept the
+shift"); no per-pose exceptions.
+- **Measure** (new `vr_rig2_reach <model> [elbow <max>] [forward <max>] [in <min>] [band <lo> <hi>]`,
+  vr_rig2_reach.cpp; no map, reads the rig files): pure kinematics on the rig's limits, torso at rest, the clavicle,
+  upper arm, forearm and hand of each arm sampled then refined within their limits; the grip the hand bone's middle; a
+  pistol the right grip, a two-handed weapon the middle of both grips 8..12 apart; how far in front of the chest's axis
+  it gets at the upper chest (0.6..0.9 of the axis, within 6 units of its middle), and each wrist's least distance from
+  its shoulder (the elbow most bent: the one limit the game's arms feel, armsOnRig). Old -> new:
+  death guard pistol 3.40 -> 1.37, two-handed 3.80 -> 1.47 (units in front of the axis), wrists 9.07/9.19 -> 7.38/7.53;
+  crossbow knight pistol and two-handed 0.00 -> 0.00 (his arms already reached the axis: the body, not the limits,
+  stops him there), wrists 7.66/9.32 -> 5.96/7.53. The search is sampled (a few tenths of noise between limit sets).
+- **Rig Studio**: `vr_rigstudio_rom reach [pistol]` poses the subject's authored rig (the ROM pose) that way; the
+  before/after shots use it (kit review/adikrelax/: a super shotgun on each knight, old limits through
+  `vr_rigdata_dir adiold` holding origin/next's two rig files).
+- **His poses that moved** (scene ad_knights_armed, frozen Carry; `vr_rig2_arms` now lists each entity's most hand
+  off and elbow held): the death guards' (own sword, shotgun) did not move (0.00 / 0.03 both). The crossbow knights'
+  did: with the super shotgun 5.54 -> 2.62 units off his keys' solve (elbow held 28 -> 13 deg), with his crossbow
+  2.71 -> 0.03; both now nearer where his keys put the hands. The Pose Studio's own solve (`vr_agrunt_test 231`,
+  every key of both kinds, ten weapon sets) is unchanged key for key (it holds the agarms solve, not the rig's).
+- **Tests**: new `vr_rig2_reach test` (Debug > Automation "AD Knights: Weapons to the Chest"; rig2reach): both kinds
+  a two-handed weapon within 2.5 units in front of the axis (the death guard's old limits gave 3.8), pistol and
+  two-handed at least as close as the old limits, each wrist over a unit nearer its shoulder: 12/0. pose_golden: rig
+  limits are not in its fingerprint (the shipped keys and IK stretch only), green.
+- **Checklist**: the stale "grips stay shared by both" reworded (each kind's grips its own), the "Knight's Grips move
+  the AD knights" line retired (they no longer follow the knight: unsharead/unsharead2), the adunshare line's test id
+  (no such scene) now ad_knights_armed.
