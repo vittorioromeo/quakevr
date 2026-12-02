@@ -14,13 +14,7 @@ VR: walk past another player online: his hands stay on his body with no jitter a
 btmenu: flat play: open the menu or console while bullet time (Z) is on; the grey/tint/vignette look should drop off the menu (and return with the game). Also splitscreen. Misc/quakevr/btmenu_test.sh <agent>. {tags:vr}
 Flat-screen or VR: in co-op, your partner's body shades the floor round his own feet, not as part of yours {tags:splitscreen,multiplayer} {test:coop_spawn}
 Flat-screen or VR: Debug > Tools > Texture Studio, Type Death Guard (AD) then Crossbow Knight (AD): Line Up shows five of them, Show the Masks and painting their texels work, Save then Reload keeps the edits; as shipped they look as before (AD's skins, undyed). {tags:flatscreen,vr,enemies,mods} {test:ad_knights_armed}
-Flat-screen: Hold a gun (try a pistol, a shotgun, the super shotgun and one in each hand), look almost straight down and press the kick key: as the knee comes up the gun lifts and tilts up a little, quickly and smoothly, so the knee never goes through it, then settles back with no snap (Debug > Tunables > Front Kick: Stomp: Weapon rows tune both phases). {tags:flatscreen,weapons} {test:flatkick_stomp}
-Flat-screen or VR: shove an armed grunt over, then grab its gun (Grab / Pull or a hand) and let go: it still gets up within a few seconds; one never lies there shooting at you for good, and a downed one whose gun was knocked away or taken never fires again. {tags:flatscreen,vr,enemies} {test:agrunt_ragfire}
-Flat-screen or VR: in E1M1, walk off the bridge into your rope, climb up, swing it each way, climb down below the bridge and swing in under it, then climb up again: the rope bends round the bridge's lower edge and stays out of the bridge and the shaft's wall. {tags:vr,flatscreen} {test:e1m1_rope_bridge}
-Flat-screen: in a two-player splitscreen game, let one player get hurt: only that player's screen edges flash blood red (and only his pad rumbles); at low health only the hurt player's screen pulses red. {tags:flatscreen,splitscreen} {test:split_coop}
 With the desk seat in (vr_coop_flatseat), get the desk player hurt: the blood shows on his screen only, not in your headset; get hurt yourself: blood in your eyes, none on his screen. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
-Flat-screen or VR: Armed enforcers wear their backpack as a separate pack now: it sits exactly where the old one was drawn (no gap, no hole in the back), a shot or blow on it tears it off and it falls loose with its loot, and a knocked-down or dead enforcer's ragdoll carries it until you take it. {tags:vr,flatscreen,enemies} {test:enfpack}
-Flat-screen or VR: Kill an enforcer: no separate backpack drops; its own pack on its back holds the loot, and grabbing it (or force-grabbing it) takes it off its back. Its fit and weight are under Worn Backpacks > Enforcers. {tags:vr,flatscreen,enemies} {test:enfpack}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
@@ -122,7 +116,6 @@ VR: climb a rope, a chain and a pole: each hand turned round it towards its side
 VR: climb a rope and then a chain in the ropes hall and swing hard on each (pump it or push off a wall): your drawn hands and arms stay on the rope, smooth, with no shaking and no moment where a hand or wrist comes off it; the arms never look overstretched. {tags:vr} {test:ropes}
 ## Two players
 Flat-screen or VR: in a two-player game in the ropes hall both climb the same upright pole (from opposite sides, and one after the other; also on vrropes): both get on, neither is pushed off or stuck, and each sees the other's hands on the pole and legs round it. {tags:vr,flatscreen,physics,multiplayer} {test:ropes}
-Flat-screen or VR: in multiplayer watch another player climb a rope, hang on it and swing it hard: his hands grip it and move up hand over hand, his body hangs close under his hands, his feet stay wrapped round it. On the level strung rope one goes hand over hand while the other watches: the hands stay on the rope, the legs hang. {tags:vr,flatscreen,physics,multiplayer} {test:ropes}
 
 [6. Armed humanoids, ragdolls and physics]
 ## Ragdolls and props
