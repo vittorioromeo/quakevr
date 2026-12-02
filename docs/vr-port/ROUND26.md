@@ -17334,6 +17334,38 @@ bindings ... a setup binding button ... brings the player to the right menu to r
 - **Open:** the reminder shows in every headset menu page where it fits bottom left (as flat's); the level-end scale also
   grows the episode's end text.
 
+## lieback: lying on the back, head raised, stays lying; the hips' gear at the hips (branch agent/lieback, 2026-12-03)
+
+His note (vrtesthall_2026-12-02_17-27-29): "If I'm laying down and I raise my head up a little bit and my torso up a
+little bit so that I can see my legs and my pouch, the system thinks I am crouching ... I also found it difficult to
+reach my holsters in that position ... they should stay near my hips so that I can grab the weapons also if I'm laying
+down with my belly up."
+
+- **Two causes.** (1) The server got him up from lying once his eyes passed vr_prone_eye + vr_prone_rise_margin
+  (18 + 2 units): a raised head and shoulders on the back passes that. (2) The drawn body's line (vr_proneroll.cpp
+  read) was signed by the neck's bend for a flat body: raised on the back, looking down along it at the legs, the
+  neck's bend read as "on the belly looking ahead", the body flipped round, the pelvis (and the hips' holsters, the
+  ammo pouch, which ride it) laid behind the head, under the floor -- out of reach.
+- **The fix.** A latch, per client on the server (vr_hull.cpp proneBackUpdate) and its twin on the headset's client
+  (proneroll::onBack): lying down, the head looking up past vr_prone_back_pitch (55 deg: at the ceiling, face up) says
+  on the back; looking down past vr_prone_back_clear_pitch (70: face to the floor, rolled onto the belly) or getting up
+  lets go. On the back and lain vr_prone_back_settle (0.5 s), he gets up only once his eyes pass
+  vr_prone_back_rise_eye (26 units, about sitting up straight; never under the usual rise, never over the tallest
+  crouched box less 4; 0: off). On the back, the drawn body's line keeps its way (which end is the head) from the
+  filter's, whatever the neck's bend (proneroll::read keepWay): the pelvis stays on the floor towards the feet, and
+  the hips' holsters and the ammo pouch with it (they are body-anchored already: the Carrier, the thighs). Standing
+  up, sitting up straight, and the belly's rise are as before. Flat-screen play: unchanged (its prone key decides).
+- **Tunables**: Body > Lying on the Back (vr_prone_back_rise_eye, _pitch, _clear_pitch, _settle). vr_prone_status
+  prints a "proneback:" line (latched, time lain, the rise height, the head's pitch).
+- **Test**: vr_prone_back_test (vr_avatar_lieback.cpp; a headset mock game, e1m1): standing, crouched looking down
+  (still a crouch), flat on the back (lying, on the back on both sides, drawn roll Back), the head raised a little
+  (0.42 m, looking along the body) and to the pouch (0.60 m, looking down 30) -- never got up, the drawn pelvis
+  0.30-0.49 m along the body towards the feet and on the floor, the hips' holsters and the pouch along the body, low
+  and as far off the pelvis as standing -- then standing up, the belly, onto all fours (the usual rise). 16/0; with
+  vr_prone_back_rise_eye 0 (the old rise) 9/7.
+- **Open**: the mock's raised poses are made up (no recording of his); if a real raise still gets him up, his Get Up
+  Height value tells. A belly-down player looking up past 55 deg (propped on the elbows) would latch "on the back" and
+  get up from the belly at 26 instead of 20 until he looks down past 70.
 ## bayograb: a force-grabbed bayonet is caught in the fist, by its handle (branch agent/bayograb, 2026-12-03)
 
 His VR note vrtesthall_2026-12-02_17-34-59: "Grabbing the bayonet in me there after a force grab still results in the
