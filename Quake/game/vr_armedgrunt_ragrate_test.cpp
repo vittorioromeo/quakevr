@@ -7,6 +7,7 @@
 #include "decls/vr.h"
 #include "gview/vr_armedgrunt_ragrate_test.h"
 #include "game_fields.h"
+#include "../vr/tunables/vr_tunables_agrunt.hpp"
 
 #ifdef QVR_TESTS
 
@@ -136,8 +137,11 @@ void VR_AGRR_Frame ()
 	bool ok = rr.n >= need;
 	int pauses = 0, frames = 0;
 	float minPause = 99.0f, maxPause = 0.0f, minFrame = 99.0f, maxFrame = 0.0f;
-	if (rr.n >= 1 && rr.times[0] < lo)
-		ok = false; // (the first shot one wait on)
+	// (its first shot vr_agrunt_ragfire_first to twice that after the shove (ragfire2 night: was one standing pause), its
+	// arm coming round and a look again 0.25 s on allowed)
+	const float soon = qvr::vr_agrunt_ragfire_first.value;
+	if (rr.n >= 1 && (rr.times[0] < soon - 0.03f || rr.times[0] > 2.0f * soon + 1.0f))
+		ok = false;
 	for (int i = 1; i < rr.n; i++)
 	{
 		const float gap = rr.times[i] - rr.times[i - 1];
