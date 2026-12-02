@@ -7677,6 +7677,12 @@ int qvr::climb::flatMantles(edict_t* ent, bool& mantling)
     return c ? c->flatMantles : 0;
 }
 
+bool qvr::climb::climbing(edict_t* ent)
+{
+    const Climber* c = climberOf(ent);
+    return c && c->phase != Phase::Free;
+}
+
 int qvr::climb::flatRopes(edict_t* ent, bool& climbing)
 {
     const Climber* c = climberOf(ent);

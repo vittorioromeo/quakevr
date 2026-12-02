@@ -80,7 +80,7 @@ inline constexpr Tunable vr_armrun_axis{"vr_armrun_axis", "0.6", tunableValue("0
 inline constexpr Tunable vr_armrun_swings{"vr_armrun_swings", "3", tunableValue("3")};
 inline constexpr Tunable vr_armrun_grace{"vr_armrun_grace", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[3047]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3051]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_angvel_local_pitch = tunables[7];
 inline constexpr Tunable& vr_agarms_shoulder = tunables[73];
 inline constexpr Tunable& vr_agarms_clavicle = tunables[74];

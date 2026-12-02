@@ -49,7 +49,7 @@ inline constexpr Tunable vr_prone_roll_hands{"vr_prone_roll_hands", "0.5", tunab
 inline constexpr Tunable vr_prone_roll_min_sure{"vr_prone_roll_min_sure", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_prone_roll_yaw{"vr_prone_roll_yaw", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3047]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3051]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_parallax_depth_distance = tunables[61];
 inline constexpr Tunable& vr_posestudio_reach = tunables[83];
 inline constexpr Tunable& vr_player_stepsize = tunables[107];

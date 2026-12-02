@@ -2034,7 +2034,7 @@ extern "C" int VR_PredictThink(edict_t* ent)
 extern "C" void VR_ClassicWallJump(edict_t* ent, int onground)
 {
     ServerSlot* s = slotOfEdict(ent);
-    if (!s || s->plain || static_cast<int>(ent->v.movetype) != MOVETYPE_WALK || ent->v.health <= 0.f)
+    if (!s || s->plain)
     {
         return;
     }
@@ -2045,23 +2045,24 @@ extern "C" void VR_ClassicWallJump(edict_t* ent, int onground)
         s->wallJump = walljump::State{}; // (off: nothing pending)
         return;
     }
+    // (walljump3) Not walking (noclip, dead), swimming or a water jump out (sv_user.c calls it there too: the key
+    // followed, a press there spent; the swim's held jump was a stale "new press" as he rose out by the pool's edge),
+    // or climbing: mantling, holding a ledge, a ladder or a rope, still or moving (a mantle's or a ladder's top's
+    // press, a rope's jump off): none, nor for vr_walljump_grace after.
+    if (static_cast<int>(ent->v.movetype) != MOVETYPE_WALK || ent->v.health <= 0.f || ent->v.waterlevel >= 2.f ||
+        (static_cast<int>(ent->v.flags) & FL_WATERJUMP) || climb::climbing(ent))
+    {
+        walljump::hold(s->wallJump, ent->v.button2 != 0.f, r.wallJump);
+        return;
+    }
     r.jumpSpeed = jumpSpeed; // (QuakeC's jump: any; the step's "no jumps" gate is the moves' own)
     r.crawl     = physics::crawlState(ent) != nullptr || hull::isProne(ent);
-    pmove::Mantle mantle;
-    pmove::Hang   hang;
-    EdictBody     b{ent};
+    r.maxsZ     = ent->v.maxs[2]; // (vr_walljump_ledge: the wall over his box's top)
+    EdictBody b{ent};
     b.waterLevel = b.thinkLevel = static_cast<int>(ent->v.waterlevel);
     b.waterType                 = static_cast<int>(ent->v.watertype);
     b.grapple.on                = moveGrappleHook(ent) != nullptr;
     b.wallJump                  = s->wallJump;
-    if (climb::mantlePath(ent, mantle) || climb::hangPath(ent, hang))
-    {
-        b.wallJump.used     = 0; // (on a ledge or a hold: not in the air; a new airtime after)
-        b.wallJump.pressAgo = b.wallJump.wallAgo = walljump::never;
-        b.wallJump.jumpWas                       = ent->v.button2 != 0.f;
-        s->wallJump                              = b.wallJump;
-        return;
-    }
     if (r.wallJump.on && r.wallJump.stamina > 0.f)
     {
         b.staminaLeft = progs::staminaOn() ? progs::staminaLeft(ent) : 1e9f; // (a wall jump's cost: the melee's pool)

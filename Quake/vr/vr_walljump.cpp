@@ -16,11 +16,14 @@
 #include "world.h"
 #include "progs.h"
 #include "vr_bodyaction.hpp"
+#include "vr_climb.hpp"
+#include "vr_hull.hpp"
 #include "vr_physsound.hpp"
 #include "vr_seat.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
+#include "vr_trace.hpp"
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -131,6 +134,13 @@ LegKick seenKick; // seat-shared: filled afresh from each other body's action as
 //      facing the wall at 45 degrees, +forward runs him at it, +jump jumps him off the floor (the game's own jump),
 //      -jump, and +jump again just before he meets the wall (-forward then, his way kept): a wall jump.
 //      Flatscreen (-flatscreenmode: sv_phys.c's walk, VR_ClassicWallJump) and headset (his moves) alike.
+//   8) upright (walljump3): against the wall facing it, just jumped straight up, +forward into it, jump pressed: a wall
+//      jump at least vr_walljump_out_speed straight off it; the drawn kicking foot (walljump::leg) on the wall's face,
+//      vr_walljump_leg_gap off it, never behind it;
+//   9) mantling: at vrtesthall's highest mantle block, +forward +jump held (flatscreen: looking up, the flat mantle onto
+//      it), let go, pressed again in the air by it: none (a ledge, and mantling);
+//  10) out of the water: in the pool at its edge, +forward, jump mashed until he stands on the floor round it: none.
+// At the end, the kick's recordings by material (physsound::wallKickSets): a boot planted hard and a heavy knock.
 // Each wait is a condition (on the ground, the wall jump counted, landed or the case's frames out); a wait past giveUp
 // frames is a FAIL "timed out". Ends "walljump_test: N passed, M failed".
 
@@ -140,6 +150,12 @@ constexpr float runSpeed     = 320.f;
 constexpr float startAway    = 90.f;  // units along his way from the start to the wall
 constexpr float playerAway   = 170.f; // (Player) his run's start this far from the wall (along it, 45 degrees)
 constexpr float playerJumpAt = 120.f; // (Player) his own jump off the floor this near the wall (along his run)
+// (walljump3) vrtesthall's places (Misc/quakevr/make_vrtesthall_map.py): before its highest mantle block (x 128..192,
+// its face at y 352, its top 72), and in the pool by its east edge (the water x 224..544, its top -8; the floor z 0).
+constexpr float mantleSpot[3] = {160.f, 322.f, 25.f};
+constexpr float waterSpot[3]  = {527.f, -256.f, -20.f};
+constexpr float mantleTop     = 72.f;
+constexpr int   climbFrames   = 432; // (Mantle, Water) frames to get up and out at most (6 s)
 
 enum class Stage
 {
@@ -158,6 +174,9 @@ enum class Case
     Off,
     Tired,
     Player,
+    Upright, // (walljump3)
+    Mantle,
+    Water,
     Count
 };
 
@@ -181,9 +200,12 @@ struct Test
     float          wallWas{1.f}; // vr_walljump before the test
     bool           tired{false};
     bool           kicked{false};
-    int            phase{0};      // (Player) 0 running, 1 jump held, 2 in the air, 3 pressed again, 4 waiting
-    int            phaseFrame{0}; // (Player) the frame the phase began
-    bool           jumped{false}; // (Player) off the floor by his own jump
+    int            phase{0};        // (Player) 0 running, 1 jump held, 2 in the air, 3 pressed again, 4 waiting
+    int            phaseFrame{0};   // (Player) the frame the phase began
+    bool           jumped{false};   // (Player) off the floor by his own jump
+    bool           airPress{false}; // (Mantle, Water) a press of jump sent with him in the air
+    bool           out{false};      // (Mantle, Water) landed on top (the block, the pool's floor round it)
+    bool           wasClimbing{false};
 };
 Test test; // seat-shared: vr_walljump_test's state (one test, the host's player)
 
@@ -219,7 +241,21 @@ bool check(bool ok, const char* what)
         d                    = side * za::cos(least) + n * za::sin(least);
     }
     const float speed = za::clamp(glm::length(in) * tu.keep, tu.minSpeed, za::max(tu.minSpeed, tu.maxSpeed));
-    return d * speed;
+    glm::vec2   v     = d * speed;
+    // (walljump3) Straight off the wall at least outSpeed: the part off it raised to that, the part along it no longer
+    // than leaves the whole within the most (the larger of the top speed and outSpeed).
+    if (glm::dot(v, n) < tu.outSpeed)
+    {
+        glm::vec2   along = v - n * glm::dot(v, n);
+        const float most  = za::max(za::max(tu.minSpeed, tu.maxSpeed), tu.outSpeed);
+        const float room  = za::sqrt(za::max(0.f, most * most - tu.outSpeed * tu.outSpeed));
+        if (glm::length(along) > room)
+        {
+            along = glm::normalize(along) * room;
+        }
+        v = n * tu.outSpeed + along;
+    }
+    return v;
 }
 
 [[nodiscard]] edict_t* testPlayer()
@@ -334,11 +370,34 @@ void place(edict_t* p, Case c)
     const float deg    = c == Case::Angle80 ? 80.f : 45.f;
     const float r      = glm::radians(deg);
     glm::vec3   org, vel;
+    float       yaw = -1000.f; // (facing: a teleporter's turn; -1000 none)
     if (c == Case::Player)
     {
         // On the floor (findWall's room for it), playerAway from the wall along his run, still.
         org = test.spawn;
         vel = glm::vec3{0.f};
+        yaw = glm::degrees(za::atan2(test.run.y, test.run.x));
+    }
+    else if (c == Case::Upright)
+    {
+        // Against the wall facing it, just jumped straight up (no way along the floor).
+        org = test.contact + test.n * 1.f + glm::vec3{0.f, 0.f, 24.f};
+        vel = glm::vec3{0.f, 0.f, 200.f};
+        yaw = glm::degrees(za::atan2(-test.n.y, -test.n.x));
+    }
+    else if (c == Case::Mantle)
+    {
+        // On the floor before the hall's highest mantle block (its face 14 units ahead of his box), facing it.
+        org = glm::vec3{mantleSpot[0], mantleSpot[1], mantleSpot[2]};
+        vel = glm::vec3{0.f};
+        yaw = 90.f;
+    }
+    else if (c == Case::Water)
+    {
+        // In the pool against its east edge (the floor's lip 8 over the water), facing it.
+        org = glm::vec3{waterSpot[0], waterSpot[1], waterSpot[2]};
+        vel = glm::vec3{0.f};
+        yaw = 0.f;
     }
     else if (pushed)
     {
@@ -360,12 +419,14 @@ void place(edict_t* p, Case c)
     p->v.flags        = static_cast<float>(static_cast<int>(p->v.flags) & ~FL_ONGROUND);
     p->v.groundentity = 0;
     VectorCopy(p->v.origin, p->v.oldorigin); // (SV_CheckStuck's way back: here, not where he was)
-    if (c == Case::Player)
+    if (yaw > -999.f)
     {
-        // Facing his run (as a teleporter turns him: flatscreen's view, a headset's turn).
-        p->v.angles[PITCH] = p->v.angles[ROLL] = 0.f;
-        p->v.angles[YAW]                       = glm::degrees(za::atan2(test.run.y, test.run.x));
-        p->v.fixangle                          = 1.f;
+        // Facing his run (as a teleporter turns him: flatscreen's view, a headset's turn); at the mantle block looking
+        // up at it (vr_flat_mantle_look).
+        p->v.angles[PITCH] = c == Case::Mantle ? -35.f : 0.f;
+        p->v.angles[ROLL]  = 0.f;
+        p->v.angles[YAW]   = yaw;
+        p->v.fixangle      = 1.f;
     }
     SV_LinkEdict(p, false);
     if (vr_walljump_debug.value != 0.f)
@@ -389,17 +450,41 @@ void place(edict_t* p, Case c)
 [[nodiscard]] const char* caseName(int c)
 {
     constexpr const char* names[] =
-        {"45 deg", "80 deg", "just after leaving", "too late", "wall jumps off", "out of stamina", "like a player"};
+        {"45 deg",
+         "80 deg",
+         "just after leaving",
+         "too late",
+         "wall jumps off",
+         "out of stamina",
+         "like a player",
+         "upright",
+         "mantling",
+         "out of the water"};
     return names[za::clamp(c, 0, static_cast<int>(Case::Count) - 1)];
 }
 
 // The case's verdicts, once it ended (`kicked`: a wall jump was counted).
 void judge(edict_t* p, Case c, bool kicked)
 {
-    const bool wanted = c == Case::Angle45 || c == Case::Angle80 || c == Case::After || c == Case::Player;
+    const bool wanted = c == Case::Angle45 || c == Case::Angle80 || c == Case::After || c == Case::Player ||
+                        c == Case::Upright;
     if (c == Case::Player)
     {
         check(test.jumped, "like a player: off the floor by his own jump (+jump)");
+    }
+    if (c == Case::Mantle)
+    {
+        // (flatscreen: the flat mantle onto the block; a headset's body jumps at its face, no hands on it)
+        check(test.airPress, "mantling: jump pressed again in the air by the block");
+        if (hull::isFlat(p))
+        {
+            check(test.wasClimbing && test.out, "mantling: mantled onto the block (flatscreen)");
+        }
+    }
+    if (c == Case::Water)
+    {
+        check(test.out, "out of the water: on the floor round the pool");
+        check(test.airPress, "out of the water: jump pressed in the air out of the swim");
     }
     if (!wanted)
     {
@@ -445,7 +530,13 @@ void judge(edict_t* p, Case c, bool kicked)
         report.grunts,
         report.knocks,
         report.material);
-    if (c != Case::After)
+    if (c == Case::Upright)
+    {
+        check(glm::dot(n, glm::vec2{test.n.x, test.n.y}) > 0.99f, "upright: the wall met is the wall at him");
+        check(glm::dot(got, n) >= tu.outSpeed - 1.f,
+              va("upright: pushed off the wall (%.1f u/s off it, %.0f at least)", glm::dot(got, n), tu.outSpeed));
+    }
+    else if (c != Case::After)
     {
         check(glm::dot(n, glm::vec2{test.n.x, test.n.y}) > 0.99f,
               va("%s: the wall met is the wall run at", caseName(static_cast<int>(c))));
@@ -466,13 +557,25 @@ void judge(edict_t* p, Case c, bool kicked)
         check(report.paid > 0.99f && report.staminaBefore - report.staminaAfter > tu.stamina * 0.9f,
               va("%s: stamina paid (%.1f)", caseName(static_cast<int>(c)), report.staminaBefore - report.staminaAfter));
     }
-    check(report.grunts > 0 && report.knocks > 0 && report.material[0],
-          va("%s: the grunt and the knock sent", caseName(static_cast<int>(c))));
+    check(report.grunts > 0 && report.knocks >= 2 && report.material[0],
+          va("%s: the grunt and the knock sent (the plant and the %s knock)", caseName(static_cast<int>(c)), report.material));
     check(report.clientKicks > test.clientKicksWas, va("%s: his client's kick read", caseName(static_cast<int>(c))));
 }
 
 void finish()
 {
+    // (walljump3, his words 2026-12-02: "a weird generic sound that sounds like a bouncing ball or trampoline ... The
+    // sound should always feel solid") The kick's recordings by material: a boot planted hard, a heavy knock, no soft.
+    constexpr const char* materials[] = {"wood", "metal", "stone"};
+    for (const char* m : materials)
+    {
+        const char* plant = "";
+        const char* knock = "";
+        const bool  ok    = physsound::wallKickSets(m, plant, knock);
+        check(ok && q_strcasestr(plant, "step_boot") && !q_strcasestr(plant, "soft") && !q_strcasestr(knock, "soft") &&
+                  (q_strcasestr(knock, "_h1") || q_strcasestr(knock, "step_thud")),
+              va("the kick's sound on %s: a boot planted hard (%s) and a heavy knock (%s)", m, plant, knock));
+    }
     Cbuf_AddText(va("-jump\n-forward\nvr_walljump %g\nvr_stamina_set 1\n", test.wallWas));
     test.tally.verdict("walljump_test");
     test.on = false;
@@ -560,6 +663,150 @@ void finish()
     return false;
 }
 
+// (Mantle, Water; walljump3, his words 2026-12-02: "it seems to get unintentionally triggered when mantling or trying
+// to get out of the water") One frame of a climb up and out, his keys through the console: at the mantle block,
+// +forward and +jump held (flatscreen: looking up at it, the flat mantle), let go, and pressed again in the air by it;
+// in the pool, +forward into its edge and jump mashed (6 frames down, 6 up). True: the case ended (standing on top, or
+// the frames out).
+[[nodiscard]] bool climbOutFly(edict_t* p, Case c)
+{
+    Test&      t        = test;
+    const bool ground   = (static_cast<int>(p->v.flags) & FL_ONGROUND) != 0;
+    const int  since    = t.frames - t.phaseFrame;
+    const bool climbing = climb::climbing(p);
+    t.wasClimbing       = t.wasClimbing || climbing;
+    t.kicked            = t.kicked || report.kicks != t.kicksWas;
+    if (vr_walljump_debug.value != 0.f)
+    {
+        Con_Printf("walljump_test: %s: frame %d phase %d at %.1f %.1f %.1f vel %.0f %.0f %.0f water %d%s%s%s\n",
+                   caseName(static_cast<int>(c)),
+                   t.frames,
+                   t.phase,
+                   p->v.origin[0],
+                   p->v.origin[1],
+                   p->v.origin[2],
+                   p->v.velocity[0],
+                   p->v.velocity[1],
+                   p->v.velocity[2],
+                   static_cast<int>(p->v.waterlevel),
+                   ground ? " ground" : "",
+                   climbing ? " climbing" : "",
+                   p->v.button2 != 0.f ? " jump" : "");
+    }
+    if (since > climbFrames)
+    {
+        Cbuf_AddText("-forward\n-jump\n");
+        return true;
+    }
+    if (c == Case::Water)
+    {
+        if (t.phase == 0)
+        {
+            Cbuf_AddText("+forward\n+jump\n");
+            t.phase      = 1;
+            t.phaseFrame = t.frames;
+            return false;
+        }
+        if (ground && p->v.origin[2] > 0.f)
+        {
+            t.out = true;
+            Cbuf_AddText("-forward\n-jump\n");
+            return true;
+        }
+        if (since % 12 == 6)
+        {
+            Cbuf_AddText("-jump\n");
+        }
+        else if (since % 12 == 0)
+        {
+            Cbuf_AddText("+jump\n");
+            t.airPress = t.airPress || (!ground && p->v.waterlevel < 2.f);
+        }
+        return false;
+    }
+    switch (t.phase)
+    {
+        case 0: // on the floor: at the block, the jump key held
+            if (ground && t.frames > settleFrames)
+            {
+                Cbuf_AddText("+forward\n+jump\n");
+                t.phase      = 1;
+                t.phaseFrame = t.frames;
+            }
+            break;
+        case 1: // off the floor; let go
+            t.jumped = t.jumped || !ground;
+            if (t.jumped && since >= 10)
+            {
+                Cbuf_AddText("-jump\n");
+                t.phase      = 2;
+                t.phaseFrame = t.frames;
+            }
+            break;
+        case 2: // pressed again by the block (mantling, or in the air at its face)
+            if (since >= 3)
+            {
+                t.airPress = !ground;
+                Cbuf_AddText("+jump\n");
+                t.phase      = 3;
+                t.phaseFrame = t.frames;
+            }
+            break;
+        case 3:
+            if (since >= 4)
+            {
+                Cbuf_AddText("-jump\n");
+                t.phase      = 4;
+                t.phaseFrame = t.frames;
+            }
+            break;
+        default: // standing again (on the block, or back on the floor)
+            if (ground && !climbing && since > 4)
+            {
+                t.out = p->v.origin[2] > mantleTop;
+                Cbuf_AddText("-forward\n");
+                return true;
+            }
+            break;
+    }
+    return false;
+}
+
+// (Upright; walljump3) The drawn kicking foot at the kick's height out (the leg's own solve, walljump::leg, from his
+// waist where he kicked off): on the wall's face, vr_walljump_leg_gap off it (a little more for the kick's ease), never
+// behind it.
+void footCheck()
+{
+    const Kick&     k     = report.last;
+    const glm::vec3 hip   = k.at;
+    constexpr float thigh = 18.f, shin = 18.f; // (a body's legs, about)
+    glm::vec3       target{0.f};
+    int             side = -1;
+    for (int s = 0; s < 2 && side < 0; s++)
+    {
+        target            = hip - glm::vec3{0.f, 0.f, thigh + shin};
+        glm::vec3 kneeDir = -k.normal;
+        float     stretch = 1.f;
+        if (leg(s, hip, thigh, shin, target, kneeDir, stretch))
+        {
+            side = s;
+        }
+    }
+    if (!check(side >= 0, va("upright: the kicking leg drawn (%.2f of the kick)", legShare())))
+    {
+        return;
+    }
+    const trace_t tr = worldtrace::world(hip, hip - k.normal * 64.f);
+    if (!check(tr.fraction < 1.f, "upright: the wall behind the foot"))
+    {
+        return;
+    }
+    const float off = glm::dot(target - worldtrace::endPos(tr), worldtrace::normal(tr));
+    const float gap = za::clamp(vr_walljump_leg_gap.value, 0.f, 16.f);
+    check(off >= -0.01f && off <= gap + 2.f,
+          va("upright: the foot planted on the wall (%.2f off it; %.1f allowed, never behind)", off, gap + 2.f));
+}
+
 // One frame of the test; true: done.
 [[nodiscard]] bool stepTest(edict_t* p)
 {
@@ -593,8 +840,9 @@ void finish()
         case Stage::Settle:
             if (t.frames == 1)
             {
-                Cbuf_AddText(
-                    va("-jump\nvr_walljump %d\nvr_stamina_set %d\n", c == Case::Off ? 0 : 1, c == Case::Tired ? 0 : 1));
+                Cbuf_AddText(va("-jump\n-forward\nvr_walljump %d\nvr_stamina_set %d\n",
+                                c == Case::Off ? 0 : 1,
+                                c == Case::Tired ? 0 : 1));
             }
             if (!(static_cast<int>(p->v.flags) & FL_ONGROUND) || cl.time - seatKick().at < 1.0)
             {
@@ -617,12 +865,20 @@ void finish()
                 // (a run: pressed 0.11 s before he meets the wall; pushed off it: 0.12 s or 0.5 s after the push)
                 const float meet = (startAway - tuning().reach) / runSpeed;
                 t.pressFrame = pushed ? t.pushFrame + (c == Case::After ? 9 : 36) : static_cast<int>((meet - 0.11f) * 72.f);
-                t.kicked = false;
-                t.phase  = 0;
-                t.jumped = false;
-                if (c == Case::Player)
+                t.kicked      = false;
+                t.phase       = 0;
+                t.phaseFrame  = 0;
+                t.jumped      = false;
+                t.airPress    = false;
+                t.out         = false;
+                t.wasClimbing = false;
+                if (c == Case::Player || c == Case::Mantle || c == Case::Water)
                 {
-                    t.pressFrame = t.pushFrame = -1000; // (his own keys: playerFly's)
+                    t.pressFrame = t.pushFrame = -1000; // (his own keys: playerFly's, climbOutFly's)
+                }
+                if (c == Case::Upright)
+                {
+                    t.pressFrame = 6; // (+forward into the wall from the first frame: upright, at it)
                 }
                 t.stage  = Stage::Fly;
                 t.frames = 0;
@@ -642,6 +898,24 @@ void finish()
                     t.frames = 0;
                 }
                 break;
+            }
+            if (c == Case::Mantle || c == Case::Water)
+            {
+                if (climbOutFly(p, c))
+                {
+                    judge(p, c, t.kicked);
+                    if (++t.caseNum >= static_cast<int>(Case::Count))
+                    {
+                        return true;
+                    }
+                    t.stage  = Stage::Settle;
+                    t.frames = 0;
+                }
+                break;
+            }
+            if (c == Case::Upright && t.frames == 1)
+            {
+                Cbuf_AddText("+forward\n");
             }
             if (t.frames == t.pushFrame)
             {
@@ -664,9 +938,16 @@ void finish()
                 t.kicked = true;
                 t.frames = za::max(t.frames, t.pressFrame + 4); // (the -jump sent)
             }
-            if ((t.kicked && report.clientKicks != t.clientKicksWas && t.frames > t.pressFrame + 6) ||
+            // (Upright: on, to the kick's foot out at the wall: footCheck)
+            if ((t.kicked && report.clientKicks != t.clientKicksWas && t.frames > t.pressFrame + 6 &&
+                 (c != Case::Upright || legShare() >= 0.98f ||
+                  cl.time - seatKick().at > static_cast<double>(vr_walljump_leg_time.value))) ||
                 (!t.kicked && t.frames > t.pressFrame + 6 && (static_cast<int>(p->v.flags) & FL_ONGROUND)))
             {
+                if (c == Case::Upright && t.kicked)
+                {
+                    footCheck();
+                }
                 judge(p, c, t.kicked);
                 if (++t.caseNum >= static_cast<int>(Case::Count))
                 {
@@ -714,6 +995,9 @@ Tuning tuning()
     t.wish        = za::clamp(vr_walljump_wish.value, 0.f, 4.f);
     t.look        = za::clamp(vr_walljump_look.value, 0.f, 4.f);
     t.minOut      = za::clamp(vr_walljump_min_out.value, 0.f, 1.f);
+    t.outSpeed    = za::clamp(vr_walljump_out_speed.value, 0.f, 1000.f);
+    t.ledge       = za::clamp(vr_walljump_ledge.value, 0.f, 128.f);
+    t.grace       = za::clamp(vr_walljump_grace.value, 0.f, 5.f);
     t.up          = za::clamp(vr_walljump_up.value, 0.f, 1000.f);
     t.stamina     = za::clamp(vr_walljump_stamina.value, 0.f, 200.f);
     return t;
@@ -740,8 +1024,29 @@ void bankShot(const Tuning& t, const float* inVel, const float* n, const float* 
         d                     = al > 1e-4f ? nn * least + along / al * za::sqrt(1.f - least * least) : nn;
     }
     const float speed = za::clamp(glm::length(v) * t.keep, t.minSpeed, za::max(t.minSpeed, t.maxSpeed));
-    out[0]            = d.x * speed;
-    out[1]            = d.y * speed;
+    glm::vec2   o     = d * speed;
+    // (walljump3) At least outSpeed straight off the wall (a jump straight up into it, or a slow drift along it, still
+    // pushes him off: never a second jump straight up), the part along it cut back to keep within the most.
+    const float outSpeed = za::max(0.f, t.outSpeed);
+    const float offNow   = glm::dot(o, nn);
+    if (offNow < outSpeed)
+    {
+        const glm::vec2 along = o - offNow * nn;
+        const float     most  = za::max(za::max(t.minSpeed, t.maxSpeed), outSpeed);
+        const float     al    = glm::length(along);
+        const float     room  = za::sqrt(za::max(0.f, most * most - outSpeed * outSpeed));
+        o                     = nn * outSpeed + (al > room && al > 1e-4f ? along * (room / al) : along);
+    }
+    out[0] = o.x;
+    out[1] = o.y;
+}
+
+void hold(State& w, bool jump, const Tuning& t)
+{
+    w.jumpWas  = jump;
+    w.used     = 0;
+    w.pressAgo = w.wallAgo = never;
+    w.cooldown             = za::max(w.cooldown, za::max(0.f, t.grace));
 }
 
 float serverKicked(edict_t* ent, const Kick& k)
@@ -839,11 +1144,25 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
         return false;
     }
     // The foot out at the wall: below the hip by vr_walljump_leg_height of the leg, out to it as far as the leg reaches.
-    const float     len   = thigh + shin;
-    const float     down  = za::clamp(vr_walljump_leg_height.value, 0.f, 1.f) * len;
-    const float     reach = za::clamp(vr_walljump_leg_reach.value, 0.5f, 1.5f) * len;
-    const float     out   = za::sqrt(za::max(0.f, reach * reach - down * down));
-    const glm::vec3 foot  = hip - legKick.normal * out - glm::vec3{0.f, 0.f, down};
+    const float len   = thigh + shin;
+    const float down  = za::clamp(vr_walljump_leg_height.value, 0.f, 1.f) * len;
+    const float reach = za::clamp(vr_walljump_leg_reach.value, 0.5f, 1.5f) * len;
+    const float out   = za::sqrt(za::max(0.f, reach * reach - down * down));
+    glm::vec3   foot  = hip - legKick.normal * out - glm::vec3{0.f, 0.f, down};
+    // (walljump3, his words 2026-12-02: "The animated leg often penetrates the wall") A line from the hip out past the
+    // foot finds the wall's face: the foot plants on it, vr_walljump_leg_gap off it, never through it (a wall short of
+    // the foot, or just past it, alike).
+    const float     gap    = za::clamp(vr_walljump_leg_gap.value, 0.f, 16.f);
+    const glm::vec3 way    = foot - hip;
+    const float     wayLen = glm::length(way);
+    if (wayLen > 1e-3f)
+    {
+        const trace_t tr = worldtrace::world(hip, hip + way * ((wayLen + gap + 2.f) / wayLen));
+        if (!tr.startsolid && !tr.allsolid && tr.fraction < 1.f)
+        {
+            foot = worldtrace::endPos(tr) + worldtrace::normal(tr) * gap;
+        }
+    }
     target                = target + (foot - target) * w;
     const glm::vec3 knee  = glm::normalize(-legKick.normal * 0.6f + glm::vec3{0.f, 0.f, 0.8f});
     const glm::vec3 mixed = kneeDir + (knee - kneeDir) * w;
