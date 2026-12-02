@@ -32,6 +32,7 @@ Flat-screen or VR: Knock down an armed grunt (shotgun, nailgun, rocket launcher)
 Flat-screen or VR: mantle onto the north-east blocks and climb out of the east pool while pressing or mashing jump next to the ledge or edge: you never wall jump off it. {tags:vr,flatscreen} {test:walljump}
 Flat-screen or VR: stand against a tall wall, jump straight up while holding forward into it, and press jump again: you kick off and are pushed clearly away from the wall (not a second jump straight up), and holding forward does not pull you back into it. {tags:vr,flatscreen} {test:walljump}
 Flat-screen or VR: in third person, wall jump: the kicking foot plants flat on the wall and never sinks into it; the kick sounds like a boot planted hard (stone, wood, metal), never a bouncy or trampoline-like sound. {tags:vr,flatscreen} {test:walljump}
+Flat-screen: third person on an upright rope, pole or chain (F10), climb and hang: both hands stay on the rope and on the wrists, also while looking around {tags:flatscreen} {test:ropes}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
