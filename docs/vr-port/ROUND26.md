@@ -17269,3 +17269,36 @@ shift"); no per-pose exceptions.
 - **Checklist**: the stale "grips stay shared by both" reworded (each kind's grips its own), the "Knight's Grips move
   the AD knights" line retired (they no longer follow the knight: unsharead/unsharead2), the adunshare line's test id
   (no such scene) now ad_knights_armed.
+## wpnstate: a weapon's state is its record's in every mode; stuck guns load, keep their cylinder out, the hand stays where it held (branch agent/wpnstate, 2026-12-02)
+
+His VR notes (vrtesthall_2026-12-02_17-36-33): "if I was holding, for example, the shotgun from its pump, and I use it to
+stab the enemy while holding it only from the pump, then I should still be holding onto the pump"; (17-38-07) "If I try
+to put shells into the embedded revolver's open cylinder, even if there are empty spots, it just doesn't work";
+(17-38-46) "if I release my grip from the revolver, the cylinder will automatically and suddenly reset to this closed
+position ... the state of the weapon should be defined in a single place".
+
+- The model: docs/vr-port/WEAPON_STATE.md (the record `.weaponinst`/`wi_*` is the weapon's state in every mode; the
+  entity's flags and frame move with it; a stuck gun's interactions run through VR_PropFire's bracket).
+- Cylinder snapped shut: VR_Revolver_HandFrame closed the record its hand had last when the hand's weapon changed (let
+  go of a stuck revolver: closed). Removed: the record keeps its cylinder. A revolver not in a hand with its cylinder out
+  is sent as U_QVR_SSGOPEN's byte (0x80 | the chambers with a shell, from the hammer; vr_server.cpp revolverOpenByte;
+  vr_fields.inc wi_rv, wi_rv_open, wi_rv_at) and drawn swung out in its parts (vr_view.cpp setupWorldRevolvers, 2 at once).
+- Loading a stuck gun: VR_Reload_HeldFrame and VR_Reload_PouchKind (vr_reload.cpp) run with the other hand's stuck gun
+  bracketed (VR_PropFire_Begin/End), as the revolver's own frame does; the view gives that hand the stuck gun's loading
+  port (vr_view.cpp embeddedLoadPorts: the revolver's swung with its crane, an open super shotgun's).
+- The hold point: VR_Embed_Derive's vr_embed_handle leaves a hand marked off its grip (vr_hold_offgrip) off the handle
+  bit; the view notes each hand's drawn pose on its own weapon (setupHand, the pole grip's note generalised, mirrored off
+  hand included) and embedPinStep keeps the hand there on the stuck weapon (any weapon, not only poles). VR_Embed_Free:
+  a hand off its grip takes it back carried where it holds it (vr_grab_by_handle only for the grip).
+- Check `weapon_state` (Tools/qvr_checks; Misc/quakevr/weapon_state_check.py, baseline weapon_state_writers.txt): no record
+  written through another entity's remembered record (the old bug's shape), no new writer of records' state unreviewed.
+- Test vr_systems_test 41 (vr_wpnstate_test.cpp; Debug > Systems Tests > Weapon State Everywhere; vrtesthall): 39/2.
+  Passing: shotgun, revolver and sword by the grip, shotgun off its grip: stuck weapon = the hand's record; the view's hold
+  by its handle / kept where held (pin on, not by handle, spot -1); the stuck revolver: eject opens, second press empties,
+  a shell at its port goes in, let go it stays open and is drawn swung out (95 degrees, its shell). Probes:
+  weapondrawnpose(e, 0, 62) (a world revolver's drawn swing and shells), (p, hand, 63) (the view's pin).
+  Failing (harness/feature, not the fix): the nailgun's take at 0.92 after the other cases (the hand ~240 units off;
+  propbayonet takes it fine first); the sword held by its blade (0.85) is a pommel blow, not a stab (VR_Melee_FreeLine
+  strikes with the far end of a free-held melee weapon).
+- Open: holstered revolvers drawn shut whatever their record; a sword held by the blade should stab with its tip; the
+  magazine guns' eject while stuck.

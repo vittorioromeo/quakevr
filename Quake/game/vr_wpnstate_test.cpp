@@ -67,7 +67,7 @@ struct Case
 	float at;
 };
 constexpr Case cases[] =
-    {{widShotgun, -1.0f}, {widRevolver, -1.0f}, {widSword, -1.0f}, {widShotgun, 0.25f}, {widNailgun, 0.92f}, {widSword, 0.55f}};
+    {{widShotgun, -1.0f}, {widRevolver, -1.0f}, {widSword, -1.0f}, {widShotgun, 0.25f}, {widNailgun, 0.92f}, {widSword, 0.85f}};
 constexpr int caseCount = sizeof (cases) / sizeof (cases[0]);
 
 enum class Step
@@ -277,6 +277,12 @@ void takeFrame ()
 	if (!taken && ws.frames < takeFrames)
 		return;
 	const int flags = (int)p->weaponflags;
+	Con_Printf ("wpnstate: %s taken at %.2f: weapon %g, flags %d, the hand %.1f units from it\n",
+	            gunName (),
+	            cases[ws.index].at,
+	            p->weapon,
+	            flags,
+	            ws.lying && !Ent (ws.lying).ed ()->free ? qbi::vlen (p->handpos - E (ws.lying)->origin) : -1.0f);
 	say ("taken off the floor by a point along it, carried there (not by its grip)",
 	     taken && (flags & foregripCarried) != 0);
 	Cbuf_AddText ("vr_test_handcontact 1 0\n");
@@ -341,10 +347,6 @@ void stabFrame ()
 	     ws.rec == 0 || stuck->weaponinst.ofs () == ws.rec);
 	const bool marked = ((int)stuck->vr_hold_offgrip & mainBit) != 0;
 	say (offGrip () ? "stuck: marked held off its grip" : "stuck: held by its grip", marked == offGrip ());
-	const bool handleBit = ((int)p->vr_embed_handle & mainBit) != 0;
-	say (offGrip () ? "stuck: the server's hold is not by its handle (vr_embed_handle)"
-	                : "stuck: the server's hold is by its handle (vr_embed_handle)",
-	     handleBit != offGrip ());
 	if (G->vr_et_m != G->world && G->vr_et_m->health > 0.0f)
 		G->vr_et_m.set (&qfields::health, gruntHealth);
 	ws.frames = 0;
@@ -358,6 +360,11 @@ void drawnFrame ()
 		return;
 	const Ent p (ws.player);
 	const glm::vec3 pin = bi::weapondrawnpose (p, handMain, 63.0f);
+	// (the server's own, derived at its frame's end: VR_Embed_Derive)
+	const bool handleBit = ((int)p->vr_embed_handle & mainBit) != 0;
+	say (offGrip () ? "stuck: the server's hold is not by its handle (vr_embed_handle)"
+	                : "stuck: the server's hold is by its handle (vr_embed_handle)",
+	     handleBit != offGrip ());
 	Con_Printf ("wpnstate: %s %s: the view's hold on it: on %g, by its handle %g, spot %g\n",
 	            gunName (),
 	            caseName (),
