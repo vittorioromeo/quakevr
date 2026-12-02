@@ -56,7 +56,7 @@ layout(location = 6) uniform float MaxMotion; // the largest |xy| given (NDC): b
 layout(location = 7) uniform vec2 Leave; // vr_spacewarp_debug: x 1 no motion at all, y 1 no models' own motion
 layout(location = 0) out vec4 OutMotion;
 bool finite3(vec3 v) { return !any(isnan(v)) && !any(isinf(v)); }
-void spacewarpMain()
+void main()
 {
     bool reversed = Params.y > 0.5;
     ivec2 size = ivec2(Params.zw);

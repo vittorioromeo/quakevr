@@ -67,7 +67,7 @@ constexpr const char* depthCopyCs = R"(#version 430
 layout(local_size_x = 16, local_size_y = 16) in;
 layout(binding = 0) uniform sampler2D Depth;
 layout(binding = 0, r32f) uniform writeonly image2D DepthOut;
-void dlssMain()
+void main()
 {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
     if (any(greaterThanEqual(p, imageSize(DepthOut))))

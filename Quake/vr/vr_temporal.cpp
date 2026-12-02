@@ -277,7 +277,7 @@ void Resolve(ivec2 p, ivec2 size, vec2 texel)
     imageStore(DepthOut, p, vec4(w));
 }
 
-void temporalMain()
+void main()
 {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
     ivec2 size = ivec2(ViewSize); // the view's size (the scene textures can be larger: its corner is the view; the history too, the eyes' under dynamic resolution)
@@ -309,7 +309,7 @@ layout(binding = 3, rgba8) uniform writeonly highp image2D MaskOut; // (ES 3.1 h
 #else
 layout(binding = 3, r8) uniform writeonly image2D MaskOut;
 #endif
-void temporalMain()
+void main()
 {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
     if (any(greaterThanEqual(p, imageSize(MaskOut))))
@@ -327,7 +327,7 @@ layout(binding = 0) uniform sampler2D Src;
 layout(location = 0) uniform float Sharpen;
 layout(location = 1) uniform vec2 Last; // the view's last pixel (Src can be larger: dynamic resolution's ceiling)
 out vec4 result;
-void temporalMain()
+void main()
 {
     ivec2 p = ivec2(gl_FragCoord.xy);
     ivec2 last = ivec2(Last);

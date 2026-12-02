@@ -302,7 +302,7 @@ layout(location = 0) uniform mat4 ViewProj;
 layout(location = 0) out vec4 WorldPos;
 layout(location = 1) out vec4 SideOut;
 layout(location = 2) out vec4 DataOut;
-void bttrailsMain()
+void main()
 {
     WorldPos = Pos;
     SideOut = Side;
@@ -331,7 +331,7 @@ float SceneDistance(vec2 p) // along the view
     return texelFetch(Distances, clamp(ivec2(p * 0.5), ivec2(0), last), 0).r;
 }
 
-void bttrailsMain()
+void main()
 {
     float a = clamp(WorldPos.w, -1.0, 1.0);
     float edge = 1.0 - a * a;

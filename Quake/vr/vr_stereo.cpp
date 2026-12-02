@@ -768,7 +768,7 @@ vec3 CatmullRom(vec2 uv)
     return max(c, vec3(0.0));
 }
 
-void stereoMain()
+void main()
 {
     vec2 ndc = (gl_FragCoord.xy - Dest.xy) * Dest.zw * 2.0 - 1.0;
     vec3 h = mat3(Map0, Map1, Map2) * vec3(ndc, 1.0);

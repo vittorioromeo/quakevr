@@ -72,7 +72,7 @@ layout(location = 2) uniform vec4 Params;  // x strength, y the scene's distance
 layout(location = 3) uniform vec4 Center;  // ellipsoid: centre, w how hot (0..1); mode 2: w the lava's height
 layout(location = 4) uniform vec4 Radii;   // ellipsoid: radii, w the shock ring's radius (0..1 of them; < 0 none); lava: x the reach
 layout(location = 0) out vec4 WorldPos;
-void hazeMain()
+void main()
 {
     WorldPos = Params.z == 1.0 ? vec4(Center.xyz + Pos.xyz * Radii.xyz, 0.0) : Pos;
     gl_Position = ViewProj * vec4(WorldPos.xyz, 1.0);
@@ -112,7 +112,7 @@ float SceneDistance(vec2 p) // along the view
     return texelFetch(Distances, clamp(ivec2(p * 0.5), ivec2(0), last), 0).r;
 }
 
-void hazeMain()
+void main()
 {
     vec3 eye = Eye.xyz;
     vec3 ray = WorldPos.xyz - eye;
