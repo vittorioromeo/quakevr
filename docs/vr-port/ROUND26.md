@@ -16448,3 +16448,36 @@ profile 2026-12-03" (3440x1440, 1 and 2 seats, 7 scenes). At that size on a 4090
 - Tests: visor_test 37/0, seat_render_test.sh 371/0, visorboot_test 37/5 (the same 5 glitch-peak failures with origin/next's exe).
 - Leads left: the armed arms relinked once per seat in splitscreen (1.16 ms for two seats in ad_tfuma); AO occluders
   chosen round seat 1's view only (seat 2 uses seat 1's); armour pieces go through AO's addBody (PLAYER_GROUP shapes).
+## Red cases: armour plates' face normal, embed checks on their map, worldparts deterministic (branch agent/redarmor, 2026-12-02)
+- **vr_agarmor_test 10** (21/1 since 2026-11-05): `limbpiece(e, i, 15)` (a plate's outer face normal, vr_agarmor.cpp
+  plateWhere what 5) was 0 for every plate but the helmet: eb134dfd6a moved the face middle (what 2-4) onto a face quad's
+  triangle centroid, and the normal summed the triangles touching that point as if it were a vertex: none. Now the quad's
+  own normal (its diagonals crossed). Only the tests read it. 182/0 (4 of 40 plates without a clear line, under 4 allowed).
+- **vr_agarmor_test 11** (2/2): a MOVE_HITMODEL trace passes a ragdoll by, so VR_ARS_Line found no line to a lying grunt's
+  plate and the level fallback met none (the left thigh plate lies face down at sv_random_seed 1). Test 11's armoured shot
+  now takes `VR_ARS_RagLine`: the plate query alone (VR_ARS_Meets) on the normal and its tilts, no wall on the line; the
+  left thigh, else the next plate with one. 4/0 (gain 0.46 at vr_agarmor_impulse 0.5).
+- **vr_embed_test 40/34/26** run on their map (the tests' headers: vrtesthall, god, notarget); red there too.
+  40 (23/1 since bladeone 2da0836853, 2026-11-22): a stab's blade counts from the weapon's bl_from, his dagger blade shape
+  (f05a5ab42d) starts at 0.05, the sword's at 0.27: 9.2 units of 20.3 (0.45; 6.9 of 21.0 before). The check: under half
+  (was under 0.45). 24/0. 26 (29/3 since his Fling Speed 6, a49166efac 2026-11-11): the 40 cm "8 m/s" move brought the part
+  to 4.9 m/s (12 m/s: 4.3); the move is now 12 cm per m/s of Fling Speed (72 cm). 32/0.
+  34 propblade (14/1, not fixed): pulled off the blade, the carried gib's hold is 29.31 cm from the hold it had on the blade
+  (fit 0, turn 0; the same every run). VR_Skewer_Take's C++ reads as its QuakeC; not bisected (budget). Open.
+- **reload_worldparts** flaky: (1) setupMagazines' once-a-second print kept the last map's later cl.time, so a batched case
+  (the batch's maps restart cl.time) printed no magazine: "34 screens and 0 magazines"; it now restarts when cl.time goes
+  back, as the screens' print did. (2) the spear lies 322-336 units from the spawn: "the old 320 units" caught it in some
+  runs ("1 screen"); that check is at 300 now. 3 of 3 runs 6/0.
+
+## propblade: the gib's pull off the blade along the line it began on (branch agent/propblade, 2026-12-02)
+- **vr_embed_test 34** (propblade) 14/1 "29.31 cm off": not a regression. The same 14/1, the same 29.31 cm, on clean builds
+  of next 59355498a, 83df8d777 (before qcswitch), 39cc600025 (11-24) and 540efb37f3 (the flipgrip2 merge, 11-15, where
+  ROUND25 had 15/0) in today's harness (test_baseline.cfg's shipped defaults since baselinecfg 6d47923dec, 11-22; the
+  11-15 runs had the tree's own config). The cause (traced): the other hand on the skewered gib turns the sword in the
+  main hand as it pulls (the tip moves 5 units), and state 31 stepped the hand along the blade's line measured each frame,
+  so the hand chased the line it was moving: the first step jumped 5 units across (vr_ets_ho = -vr_eq_off, the side it
+  had been put at before the blade moved), then each step swung wider, until the gib was "tugged off: 10-12 m/s, 15-18 cm",
+  struck by the sword hand (6-12 m/s) and burst: the carried thing measured was no longer the gib on the hand. Now the pull
+  follows the blade's line as it was when the pull began (vr_embed_prop_test.cpp propbladePull, half a unit a frame as
+  before): "slid off the tip", the hand 0.34 cm from its hold (under 0.5), fit 0.06, turned 0.1 degrees. 15/0. Whether the
+  sword should turn that much when the other hand pulls a gib along it is a feel question for VR.

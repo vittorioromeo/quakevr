@@ -3517,7 +3517,10 @@ void setupWorldRails()
                     holsterStat(h, protocol::STAT_QVR_HOLSTERWEAPONCLIP0));
         setMagazine(entities().holsterWell[h], entities().holster[h], on, true);
     }
-    const bool printMags = vr_reload_debug.value >= 1 && developer.value && cl.time >= worldMagPrinted + 1.0;
+    // (and at once when cl.time went back, a new map: the last map's later time held the print off for that long, so a
+    // batched run of worldparts_test.sh read "34 screens and 0 magazines"; the screens' print already did this)
+    const bool printMags = vr_reload_debug.value >= 1 && developer.value &&
+                           (cl.time >= worldMagPrinted + 1.0 || cl.time < worldMagPrinted);
     if (printMags)
     {
         worldMagPrinted = cl.time;

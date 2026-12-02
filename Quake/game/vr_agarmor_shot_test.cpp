@@ -505,6 +505,37 @@ glm::vec3 VR_ARS_Line (Ent e, float i)
 	return glm::vec3 (0.0f, 0.0f, 0.0f);
 }
 
+// Test 11's line to plate `i` of a ragdoll `e`: VR_ARS_Line's, but met by the plate query alone (VR_ARS_Meets: the
+// shots' own query, the line and four beside it) with no wall or floor on it. (A MOVE_HITMODEL trace passes a ragdoll
+// by: VR_ARS_Line's every line to a lying grunt "met worldspawn".) Its face's middle along its normal, then that tilted
+// 25 and 40 degrees eight ways round; vr_ars_lineat the point; '0 0 0' none.
+glm::vec3 VR_ARS_RagLine (Ent e, float i, Ent pl)
+{
+	QCPP_VM ();
+	const glm::vec3 nrm = bi::limbpiece (e, i, 15.0f);
+	const glm::vec3 at = bi::limbpiece (e, i, 14.0f);
+	G->vr_ars_lineat = at;
+	if (qdot (nrm, nrm) < 0.5f)
+	{
+		return glm::vec3 (0.0f);
+	}
+	const glm::vec3 tu = qbi::fabs (nrm.z) < 0.9f ? qbi::normalize (glm::vec3 (nrm.y, -nrm.x, 0.0f))
+	                                              : qbi::normalize (glm::vec3 (0.0f, nrm.z, -nrm.y));
+	const glm::vec3 tw (nrm.y * tu.z - nrm.z * tu.y, nrm.z * tu.x - nrm.x * tu.z, nrm.x * tu.y - nrm.y * tu.x);
+	for (int k = 0; k < 17; k++)
+	{
+		const float az = static_cast<float> (k - 1) * 45.0f * 0.0174533f;
+		const float tilt = (k == 0 ? 0.0f : k <= 8 ? 25.0f : 40.0f) * 0.0174533f;
+		const glm::vec3 out = nrm * qbi::cos (tilt) + (tu * qbi::cos (az) + tw * qbi::sin (az)) * qbi::sin (tilt);
+		bi::traceline (at + (out * 56.0f), at, 1.0f, pl); // (nomonsters)
+		if (!G->trace_startsolid && G->trace_fraction == 1.0f && qc::VR_ARS_Meets (e, i, at, -out) != 0.0f)
+		{
+			return out;
+		}
+	}
+	return glm::vec3 (0.0f);
+}
+
 // vr_agarmor_shot_test.qc:160
 Str VR_ARS_WeaponName (float w)
 {
@@ -1232,9 +1263,26 @@ void VR_ARS_Frame (float request)
 				}
 				// vr_ars_dir = -VR_ARS_Line(b, 6);
 			}
-			G->vr_ars_dir = glm::vec3 (0.0f, 0.0f, 0.0f) - qc::VR_ARS_Line (Ent (b), 6.0f);
+			// (armoured, the first plate with a clear line to its face: the left thigh's, else the right's, a shin's, the
+			// cuirass... The ragdoll at sv_random_seed 1 lies on its left thigh plate (its face's normal down, into the
+			// floor), so the level fallback's line met no plate: "the push's scale 1 (0.5)". Bare (shot 0) no line
+			// meets a plate: the left thigh's face, level, as before)
+			const float tryPieces[] = {6.0f, 7.0f, 8.0f, 9.0f, 0.0f, 4.0f, 5.0f, 2.0f, 3.0f};
+			glm::vec3 lineOut (0.0f);
+			glm::vec3 lineAt (0.0f);
+			for (const float tp : tryPieces)
+			{
+				lineOut = qc::VR_ARS_RagLine (Ent (b), tp, Ent (p));
+				lineAt = tp == 6.0f ? G->vr_ars_lineat : lineAt;
+				if (G->vr_ars_n == 0.0f || !qveq (lineOut, glm::vec3 (0.0f)))
+				{
+					lineAt = G->vr_ars_lineat;
+					break;
+				}
+			}
+			G->vr_ars_dir = glm::vec3 (0.0f, 0.0f, 0.0f) - lineOut;
 			// pb = vr_ars_lineat;
-			pb = G->vr_ars_lineat;
+			pb = lineAt;
 			// vr_ars_dir = vr_ars_dir == '0 0 0' ? normalize([pb_x - p.origin_x, pb_y - p.origin_y, 0]) : vr_ars_dir;
 			if (qveq (G->vr_ars_dir, glm::vec3 (0.0f, 0.0f, 0.0f)))
 			{
