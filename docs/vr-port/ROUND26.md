@@ -17107,3 +17107,15 @@ completely make the two humanoid rigs/poses separate."
   shotgun 2.38, two shotguns 2.80, super shotgun (right) 1.91, super shotgun (left) 3.62. (The 2.4 worst first reported
   for stompside left out the right-hand super shotgun case: its line wrapped in the filtered output.) The check stays,
   so a change that pushes the knee into a gun still fails. vr_flat_kick_stomp_gun_test 30/0.
+
+## Pose Line-up (branch agent/adposeline, 2026-12-03)
+
+Debug > Pose Line-up (a page, a row per armed humanoid kind of the running game; with no game one row loads the grunt's) and
+`vr_pose_lineup [<kind>]` (number, name or spawn function): loads vrragtriggers (via `scenario::startText`, a scene given as
+text under id `poselineup`) with that kind frozen in a straight line 220 u ahead, 112 u apart, facing you, one per Rig Studio
+pose category it holds a weapon in (the Rig Studio picker's `weaponsFor`, via `rigstudio::detail::weaponsForClass`: fists,
+melee, two-handed, chainsaw, pair of melee, pair of guns, pistol, launcher, sprayer, laser cannon, Widowmaker, spear, rifle),
+then `vr_posestudio`. Kinds and categories come from the catalogue and the picker, so new ones appear by themselves. Scene
+`pose_lineup` (the checklist's {test:}) opens the Death Guard's. Self-test: `vr_pose_lineup_check mark|verify <kind>` then
+`verdict` (13 humanoids per kind, none moved, weapons held = wanted, Pose Studio on): Death Guard and Crossbow Knight,
+8 passed, 0 failed. Files: vr_poselineup.cpp/.hpp, vr_scenario.cpp (startText), vr_rigstudio_qol.cpp, vr_menu_debug.inc.

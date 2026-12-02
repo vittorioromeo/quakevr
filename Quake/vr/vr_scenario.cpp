@@ -226,6 +226,9 @@ bool                    swapped = false; // the config's write: the saved values
 // seat-shared: the test scenes' harness
 int slotsBefore = 0; // an `mp` scene changed the client slots: how many there were before (0: not changed)
 
+za::String generatedId; // seat-shared: the scene startText made (read() takes its text, not a file's)
+za::String generatedText;
+
 [[nodiscard]] za::String dirPath()
 {
     return za::String{com_gamedir} + "/scenarios";
@@ -461,7 +464,11 @@ bool read(const char* id, Scenario& out)
     out    = Scenario{};
     out.id = id;
     za::String text;
-    if (!id[0] || !files::readText(filePath(id).cStr(), text))
+    if (id[0] && !generatedId.empty() && generatedId == id)
+    {
+        text = generatedText; // (a scene made by code: startText)
+    }
+    else if (!id[0] || !files::readText(filePath(id).cStr(), text))
     {
         error(0, va("no file scenarios/%s.txt", id));
         return false;
@@ -1570,6 +1577,13 @@ bool start(const char* id, const char* hint)
         notectx::testRun(state.run.id.cStr()); // (named in the voice notes that follow)
     }
     return true;
+}
+
+bool startText(const char* id, const char* text, const char* hint)
+{
+    generatedId   = id;
+    generatedText = text;
+    return start(id, hint);
 }
 
 bool reset()

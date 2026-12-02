@@ -2390,6 +2390,11 @@ void qol_f()
 namespace qvr::rigstudio::detail
 {
 
+bool weaponsForClass(int kind, int klass, int& code, int& code2)
+{
+    return weaponsFor(kind, klass, code, code2);
+}
+
 void qolPickClass(int klass)
 {
     if (!agpose::isClass(klass))
