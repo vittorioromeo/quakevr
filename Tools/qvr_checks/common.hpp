@@ -119,6 +119,7 @@ int checkTestNumbers(const Ctx& ctx, const Args& args, Out& out);
 int checkToolgunWeapons(const Ctx& ctx, const Args& args, Out& out);
 int checkClientPrefs(const Ctx& ctx, const Args& args, Out& out);
 int checkSetposWalk(const Ctx& ctx, const Args& args, Out& out);
+int checkGlslMain(const Ctx& ctx, const Args& args, Out& out);
 int checkCanonical(const Ctx& ctx, const Args& args, Out& out);
 int fgdgen(const Ctx& ctx, const Args& args, Out& out);
 int checkGameFrames(const Ctx& ctx, const Args& args, Out& out);

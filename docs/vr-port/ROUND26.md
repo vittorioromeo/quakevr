@@ -16399,3 +16399,17 @@ On a clean build of origin/next 5aa145f58 each case alone gave the night baselin
 - **agrunt_231** 245/2 (pose data, NOT fixed): row 5 (AD's crossbow knight's own pose kind) Rocket Launcher pose 0 left
   3.90 short (red since at least testfix2 11-30) and Ogre's Chainsaw pose 2 right 2.66 / left 2.20 (new since testfix2's
   run; likely the 11-30 pose promote 985374ebe, not bisected). His Rig Studio keys (they auto-promote), as testfix2 said.
+## Red suite cases a: shaders link again (branch agent/redsuite-a, 2026-12-02)
+Night baseline 2026-12-02 (1911aa5d8): collectfx, dead_gear, fist_alert, melee_phase, pickup_mag, stats_levelchange,
+swim_sound, weapon_catch red from one regression: unitygrow f0f739372 renamed `main` per file inside 30 GLSL sources (17
+Quake/vr files: `void lightingMain()` etc.), so the shadow depth, envmap, permanent decals bake, tonemap, upscale... programs
+failed to link ("no program defined"); the tests' "no error" checks saw the link warnings, melee_phase's hits went missing.
+Fixed: every shader entry point back to `void main()` (string literals only; engine_unity --check still 156 groups). Every
+string literal of the commit compared old vs new per file: `main` was the only rename inside one.
+slider_step: a stale filter, not the menu: startupfast 6f6ed16c75's start-up trace notes "slow (N ms): vr_menu_slider_step
+...", which the test read as a value; it now reads only the command's own `vr_menu_slider_step: ... shown` lines.
+Tests: the 9 cases 9/0 alone on a clean build.
+
+## glslguard
+
+qvr_checks `glsl_main` (part of `all`): every raw-string shader stage with `#version` (pieces joined by macros count as one; a `...Prelude` string is a shared head and exempt) and every .glsl file must define `void main(`, and none may declare `void <name>Main(`. Shader compile/link failures now print `ENGINE ERROR: ...` (what the ship smoke in ship_next.sh greps), and `gfx::reportFailures` repeats them once at VR_NewMap, because the start-up ones print before the autoexec line that run.ps1 trims its log to. Proven by re-breaking vr_bloom (check: 4 stages named) and vr_gfx_gl (run: 31 programs reported); both reverted.
