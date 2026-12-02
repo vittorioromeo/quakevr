@@ -18,6 +18,7 @@ Flat-screen: mantle onto each vrmantle block in first person: the hands stay on 
 Flat-screen or VR: Knock down armed grunts and enforcers (a shotgun, a rocket launcher, AD's or Quoth's defender) and stand at their feet, at either side and behind their head: lying, each points its gun at you (not up into the air) and fires within about a second; on its back with you on its off-hand side it rolls smoothly onto its side to face you, without shaking or flipping past {tags:vr,flatscreen,enemies,weapons} {test:agrunt_ragfire}
 Flat-screen or VR: stand behind a downed armed grunt's head: it swivels round on the floor and fires at you (Ragfire Goals: Swivel To Aim) {tags:enemies,ragdoll} {test:agrunt_ragfire}
 btmenu: flat play: open the menu or console while bullet time (Z) is on; the grey/tint/vignette look should drop off the menu (and return with the game). Also splitscreen. Misc/quakevr/btmenu_test.sh <agent>. {tags:vr}
+Flat-screen: in 2-seat co-op, seat 2's ambient occlusion near things seat 1 can't see matches single player; armoured grunts aren't darkened under their plates {tags:flatscreen,splitscreen} {test:coop_spawn}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
