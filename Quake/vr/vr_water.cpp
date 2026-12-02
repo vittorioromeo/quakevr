@@ -2101,6 +2101,13 @@ void seatTest_f()
     seatTest.mask  = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 1;
     seatTest.wait  = uiTestSettle;
     seatTestWet    = seatTest.mask;
+    if (seatTest.mask < 0 ||
+        (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "hold"))) // (a look, a bench: kept so; -1 ends it)
+    {
+        seatTest.phase = 0;
+        Con_Printf("%s: wet seats %d held (vr_water_seat_test -1: as they are)\n", seatTestName, seatTest.mask);
+        return;
+    }
     Con_Printf("%s: started (wet seats %d)\n", seatTestName, seatTest.mask);
 }
 
