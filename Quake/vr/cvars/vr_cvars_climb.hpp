@@ -27,6 +27,7 @@ extern cvar_t vr_climb_overhang_stretch;
 extern cvar_t vr_climb_hand_out;
 extern cvar_t vr_climb_hand_up;
 extern cvar_t vr_climb_hand_side;
+extern cvar_t vr_climb_free_hand;
 extern cvar_t vr_climb_hand_turn_blend;
 extern cvar_t vr_climb_hand_pitch;
 extern cvar_t vr_climb_hand_yaw;

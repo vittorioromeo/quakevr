@@ -16606,6 +16606,58 @@ below snagged on them; once a let-go).
 - Checklist scenario `e4m1_chain` (his permanent chain, or one hung with the toolgun).
 - Open: two edges between the top and him (a chain over a lip and then a hole) bend only round the first; the rest is the
   plain world collision. The drawn curve (Catmull-Rom) can round the bend a little inside the edge.
+## Climbing with weapons: the 2H helping hand onto the hold and back; Climbing Needs A Free Hand (branch agent/climbhands, 2026-12-03)
+
+His flat note 2026-12-03 (items 1-2): a weapon held in both hands, grabbing a rope/pole/chain/ladder should take the
+off hand off the weapon smoothly but quickly and give the 2H hold back after; an option (on) requiring an empty hand.
+- `vr_climb_2h_release_time` (tunable, 0.15 s; Debug > Tunables "Climb: 2H Hand Release Time"): a drawn hand that was on
+  the other hand's weapon's two-handed grip (or flat play's stance on its hotspot, `twohand::drawnTransition`) when its
+  first hold arrives eases onto it over at least this (the distance ease `easeTime` may be longer), and back off it over
+  this after letting go (was `pinOutTime` 0.12 for every hand); the grip blends back as it goes (vr_view_hands.cpp
+  `gripBlend * (1 - drawnShare)`). Client display only, one path for flat and VR (vr_climb.cpp `Pin::fromGrip`,
+  `climbGripRelease`). Before, the ease was only the distance's (0.06 s, a 4-frame snap, for a hold near the grip).
+- `vr_climb_free_hand` (rule, on; Settings > Climbing "Climbing Needs A Free Hand"): flat play's rope, pole, chain,
+  monkey traverse and ladder (walked into, met in the air, lowered onto from its top) are taken only with an empty hand
+  (vr_climb.cpp `climbHandFree` in flatRope, flatMonkeyTake, flatLadder, flatLadderMount). Decision: a weapon held in
+  both hands counts as freeable (its helping hand has no weapon of its own: item 1 frees it). A weapon, a carried thing or
+  the flashlight in each hand: refused, centre print "Climbing needs a free hand" at most every 2 s. Off: flat hands
+  keep climbing whatever they hold, as before. A headset's hand holding something never took a hold anyway (`handBusy`).
+- Test: `vr_climbhands_test` (vr_climbhands_test.cpp; Debug > Tests "Test Climbing Hands and Weapons"),
+  `bash Misc/quakevr/climbhands_test.sh <tree>`: vrropes (launcher 2H onto a spawned rope: the off hand on it in
+  0.18 s, at most 2.1 units a frame off the main hand; off it in 0.14 s, 2H again 0.19 s after letting go; two shotguns:
+  refused; with vr_climb_free_hand 0: climbs) and vrtesthall's ladder (two shotguns refused; launcher 2H: on in 0.13 s,
+  2H again 0.50 s after the push-off). 17/0. With the release at 0.5 s: on 0.47, off 0.49 (the tunable rules both ways).
+- Open: on the ladder the 2H grip's logic (twohand transition 0.99) comes back ~0.35 s after the drawn hand is at the
+  grip (the stance's carry after the push-off); the drawn hand is smooth throughout. Scenario: climb_two_hands.
+## Rope jumps, rope ends, ladders out of water (branch agent/ropemove, 2026-12-03)
+
+His flat notes 2026-12-03 items 6, 8, 9.
+
+- **Jumping off a rope or chain** (VR and flat, one path: vr_climb.cpp `fallFlung`): a normal jump's speed up
+  (`vr_rope_jump` 270, was 200) and the view's way, level, at least `vr_rope_jump_push` (a tunable, 220): the rope's
+  swing at the hands is topped up to that along the view (a swing back towards him, the rope's return after a walk into
+  it, cancelled: it cut the push to 100; a swing already faster that way kept, so rope to rope's let-go at the peak
+  does not overshoot the next rope). Poles keep `vr_pole_jump` 270 and `vr_pole_jump_push` 200 away from the pole.
+  Wall-jump gating is unchanged (no wall jump while climbing, nor for `vr_walljump_grace` after).
+- **A rope taken at its very end** (flat `flatRope`): met with its free end over the shoulders (a jump at it, a fall by
+  it), both holds were clamped to the end, the hands at one height; the lower hand's next grip point was then two gaps
+  over it, out of `flatRopeReachUp`'s reach, so forward + looking up climbed 17-31 units and stopped. Now the lower hand
+  takes the end and the upper one a gap over it. `vr_rope_tip_test [first]` (flat, vrropes, stamina off): a rope with
+  its end 96 over the floor, taken set in the air with the end -20..14 over the eyes and jumped at from 24/40/48 short,
+  then 2 s of climbing: at least 48 up each (139). Before the fix 2 passed, 6 failed; after 7/0.
+- **Flat ladders in water** (`flatLadder`, `flatLadderWater`; tunable `vr_flat_ladder_water` 1): taken wading or swimming
+  at the surface (waterlevel 2, the eyes over the water) and through a water jump out (taking it clears `FL_WATERJUMP`,
+  or SV_WaterJump kept setting his level speed); 2 also under water; 0 the old dry-only rule (waterlevel 2 never took
+  one: at a pool's ladder the automatic water jump popped him out past it, the ladder never taken).
+  `vr_flatladder_water_test [first]` (flat, vrtesthall): a toolgun ladder on the pool's east wall; swimming at the
+  surface (two distances) and under water swimming up: taken, then climbed out onto the floor: 6/0 (with
+  `tune vr_flat_ladder_water 0`: 0/3, popped out without it). Scenario `pool_ladder`.
+- Tests also run: `vr_rope_climb_test` rope_jump 6/0, monkey_jump 7/0, pole_jump 6/0 (the jump check now wants the
+  view's way at least 0.85 of the push); `vr_rope_flat_test` 13/0 (rope to rope turns to face the next rope two frames
+  before its jump), ropejump 7/0 (220 the view's way; walking back into it turns to the rope first), polejump 8/0,
+  slideend 2/0; flatladder_test 4/0; tunables_test 13/0.
+- Open: the headset's own ladder catch in water is the hands' (no water gate there); flat ropes and mantles still never
+  start at waterlevel 2 (`flatRope`, `flatMantle`).
 ## hearing: gunfire at e1m1's bridge no longer wakes most of the map (branch agent/hearing, 2026-12-03)
 
 His words (words_1203flat item 4): "Sound propagation to alert enemies seems to work a bit too well -- in E1M1 most of

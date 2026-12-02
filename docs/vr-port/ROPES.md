@@ -100,7 +100,9 @@ grip, pulled down), down (a lower grip, pushed up); stamina drains as on any hol
   view's yaw), `vr_rope_pump` (300) units/s/s at full move, only while it swings that way (not back: held, each swing
   out builds on the last, as a swing pumped), up to `vr_rope_swing_cap` (350) units/s at the hands: rope to rope.
 - **Letting go** of everything keeps the rope's speed at the hands, plus the hands' fling (`vr_climb_fling`); up to 1000
-  units/s. **A jump** (the jump button) while holding one lets go and adds `vr_rope_jump` (200) up. (ropes10) Off a
+  units/s. **A jump** (the jump button) while holding one lets go and adds `vr_rope_jump` (270; ropemove, was 200) up,
+  and sends him the view's way at least `vr_rope_jump_push` (220, a tunable: its swing topped up to that, a swing back
+  cancelled, a faster one that way kept). (ropes10) Off a
   **pole** a jump is a normal jump: `vr_pole_jump` (270) up and `vr_pole_jump_push` (200) level away from it (square out
   from its axis to the body; under a level pole the view's way across it), VR and flat alike (`poleJumpPush`).
 - **The legs:** the feet go round the rope under the hands (the left instep 0.75 of the leg under its hip, the right a
