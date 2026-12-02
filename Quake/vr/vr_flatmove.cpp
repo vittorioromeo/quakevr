@@ -2811,6 +2811,11 @@ void mantleTestFrame()
     }
 }
 
+[[nodiscard]] bool mantleTestOn()
+{
+    return client.mantleTest.phase != 0;
+}
+
 void mantleTest_f()
 {
     if (!flatplay::active() || !sv.active)
@@ -3907,6 +3912,11 @@ float slideNeckBack(bool other)
 float slideDrop()
 {
     return slideShare() * za::clamp(vr_flat_slide_drop.value, 0.f, 14.f);
+}
+
+bool mantleTestRunning()
+{
+    return mantleTestOn();
 }
 
 } // namespace qvr::flatmove

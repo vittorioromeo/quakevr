@@ -7113,7 +7113,10 @@ float qvr::climb::drawnHandStep(const hands::State& s,
     const int bits  = cl.stats[STAT_QVR_CLIMB];
     // (mantleanim) An armed hand on a flat mantle's ledge is drawn there only where vr_flat_mantle_armed says (in first
     // person it keeps its weapon where it was).
-    // (pin.plant kept as it was while the hand eases off after the mantle: mantlePlant sets it again on a hold.)
+    // (pin.plant kept as it was while the hand eases off after the mantle: mantlePlant sets it again on a ledge's hold.
+    // ropefix5, his flat notes 2026-12-02: kept on, it was never cleared after the ease, and a rope's or a rung's hold
+    // never calls mantlePlant: the next rope's hands were drawn at the push off's keep (0: their own places, off the
+    // rope, the arms posed to them), until another ledge. Now cleared on those holds and once the hand is back.)
     const bool armedHidden = plantMantle(bits) && armedHand(hand) && !plantArmedShown();
     if ((bits & (1 << hand)) && !armedHidden)
     {
@@ -7176,9 +7179,11 @@ float qvr::climb::drawnHandStep(const hands::State& s,
             pin.offset    = hold - at;
             pin.axis      = axis - hold;
             pin.thickness = thick;
+            pin.plant     = Pin::Plant{}; // (ropefix5: no mantle's plant on a rope)
         }
         else if (rungAt(pin, at, out, holdSerial, axis, thick))
         {
+            pin.plant = Pin::Plant{}; // (ropefix5: nor on a rung)
             // (tutorial) On a thin round rung: gripped round it as a level pole is (the rung through the fist, the
             // knuckles over it, the palm away from him), the palm's middle out from its axis as on a rope, under it
             // turned vr_climb_rung_tilt towards him. (Display only: the hold, the pull and the climb are the ledge's.)
@@ -7361,6 +7366,8 @@ float qvr::climb::drawnHandStep(const hands::State& s,
     }
     if (pin.weight <= 0.f)
     {
+        // (ropefix5) Back at its own place: the mantle's plant is over (kept, it took the next hold's share away)
+        pin.plant = Pin::Plant{};
         return 0.f;
     }
     // (mantleanim: a flat mantle's hand pushing off the ledge eases back to its own place by the plant's keep)

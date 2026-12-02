@@ -1829,6 +1829,11 @@ za::Vector<Item> pageDebugTests()
         command("Test the Flat-Screen Rope Climb", "vr_climb_stamina 0; vr_rope_flat_test")
             .help("vr_rope_flat_test (flat-screen play, map vrropes; climbing stamina turned off): a rope walked into, climbed up and down, "
                   "then rope to rope on the swinging row (pumped, let go at the peak, the next caught). Prints PASS/FAIL lines."),
+        command("Test the Rope Climb Across Maps", "vr_rope_hop_test")
+            .help("vr_rope_hop_test [mode] [seats 1|2] [each] (flat-screen play): the flat rope climb in vrropes, then flat "
+                  "scenarios, other maps, a mantle in vrmantle and a disconnect in one game, then vrropes and the climb again "
+                  "(a mantle's hand plant once stayed on and drew the next rope's hands off it). `- 2`: two flat seats in "
+                  "coop, the second on a rope of its own. Ends on a `vr_rope_hop_test: N passed, M failed` line."),
         command("Test the Poles' Solidity", "vr_pole_solid_test")
             .help("vr_pole_solid_test (map vrropes): each pole's collision boxes on it, a player's box and a shot stopped by them, "
                   "their material (wood, metal), walking under the level pole, the navmesh's obstacles; the chains stopping "
