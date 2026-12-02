@@ -1,6 +1,7 @@
 // vr_posestudio.cpp -- the Pose Studio: see vr_posestudio.hpp.
 
 #include "vr_posestudio.hpp"
+#include "vr_posepages.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -177,7 +178,9 @@ enum ButtonId : int
     BtnSnapName,
     BtnSnapRestore = BtnSnapName + 6,
     BtnSnapForget  = BtnSnapRestore + 6,
-    BtnCount       = BtnSnapForget + 6
+    // The pages after Snapshots (posepar2, vr_posepages.cpp: Subject, Aim, Strike, Helpers): pages::SLOTS each
+    BtnExtra = BtnSnapForget + 6,
+    BtnCount = BtnExtra + pages::NumPages * pages::SLOTS
 };
 
 // The panel's pages (the legacy buttons above BtnPage are the Pose page's; the handle bar and the bottom row every page's)
@@ -188,10 +191,16 @@ enum PageId : int
     PageKeys,
     PageView,
     PageSnaps,
-    PageCount
+    PageExtra, // (then pages::Page's)
+    PageCount = PageExtra + pages::NumPages
 };
-constexpr const char* pageNames[PageCount] = {"Pose", "Grips", "Keys", "View", "Snapshots"};
-constexpr int         LAYER_COUNT          = 5;
+constexpr const char* pageNames[PageExtra] = {"Pose", "Grips", "Keys", "View", "Snapshots"};
+
+[[nodiscard]] const char* pageName(int p)
+{
+    return p < PageExtra ? pageNames[p] : pages::name(p - PageExtra);
+}
+constexpr int LAYER_COUNT = 5;
 
 // Each button's place on the panel: column (-1, 0, 1), row (0 the top: the handle bar)
 struct Place
@@ -269,9 +278,14 @@ constexpr int PANEL_ROWS = 9; // (row 8: Page, Print, Redo)
     {
         return Place{b - BtnSnapSave - 1, 1};
     }
-    if (b >= BtnSnapName && b < BtnCount)
+    if (b >= BtnSnapName && b < BtnExtra)
     {
         return Place{(b - BtnSnapName) / 6 - 1, 2 + (b - BtnSnapName) % 6};
+    }
+    if (b >= BtnExtra && b < BtnCount)
+    {
+        const int slot = (b - BtnExtra) % pages::SLOTS;
+        return Place{slot % 3 - 1, 1 + slot / 3};
     }
     return Place{0, 0};
 }
@@ -285,6 +299,7 @@ constexpr int PANEL_ROWS = 9; // (row 8: Page, Print, Redo)
            : b >= BtnGripHand && b < BtnKeyPartPrev     ? PageGrips
            : b >= BtnKeyPartPrev && b <= BtnKeyPoseNext ? PageKeys
            : b >= BtnLayer && b <= BtnViewFrozen        ? PageView
+           : b >= BtnExtra                              ? PageExtra + (b - BtnExtra) / pages::SLOTS
                                                         : PageSnaps;
 }
 
@@ -382,6 +397,7 @@ struct Snap
 {
     za::String grips, poses, stretch;
     float      bend{0.f}, bendKneel{0.f};
+    double     at{0.0}; // (when it was taken: the Helpers page's Undo History; not compared)
 
     [[nodiscard]] bool operator==(const Snap& o) const
     {
@@ -940,7 +956,8 @@ void posestudioSay(const za::String& text)
                 za::String{vr_agrunt_poses.string},
                 za::String{vr_agrunt_ik_stretch.string},
                 vr_agrunt_take_bend.value,
-                vr_agrunt_take_bend_kneel.value};
+                vr_agrunt_take_bend_kneel.value,
+                realtime};
 }
 
 void applySnap(const Snap& s)
@@ -2143,7 +2160,13 @@ void setPage(int p)
 {
     ses.page     = ((p % PageCount) + PageCount) % PageCount;
     ses.lastStep = -1;
-    constexpr const char* hints[PageCount] =
+    if (ses.page >= PageExtra)
+    {
+        pages::entered(ses.page - PageExtra);
+        posestudioSay(pages::hint(ses.page - PageExtra));
+        return;
+    }
+    constexpr const char* hints[PageExtra] =
         {"Pose: grip a box and move it; step the poses and keys",
          "Grips: the hand's grip offset on its weapon ([-] [+]; touch a value: its step)",
          "Keys: the pose key's numbers, part by part ([-] [+]; touch a value: its step)",
@@ -2281,6 +2304,11 @@ void forgetSnap(int r)
 
 void pressPage(int b)
 {
+    if (b >= BtnExtra && b < BtnCount)
+    {
+        pages::press((b - BtnExtra) / pages::SLOTS, (b - BtnExtra) % pages::SLOTS);
+        return;
+    }
     if (b >= BtnSnapName && b < BtnSnapRestore)
     {
         const int i = snapAt(b - BtnSnapName);
@@ -2290,7 +2318,7 @@ void pressPage(int b)
     {
         restoreSnap(b - BtnSnapRestore);
     }
-    else if (b >= BtnSnapForget && b < BtnCount)
+    else if (b >= BtnSnapForget && b < BtnExtra)
     {
         forgetSnap(b - BtnSnapForget);
     }
@@ -2409,12 +2437,16 @@ void pressPage(int b)
 
 [[nodiscard]] const char* pageLabel(int b)
 {
+    if (b >= BtnExtra && b < BtnCount)
+    {
+        return pages::label((b - BtnExtra) / pages::SLOTS, (b - BtnExtra) % pages::SLOTS);
+    }
     if (b >= BtnSnapName && b < BtnSnapRestore)
     {
         const int i = snapAt(b - BtnSnapName);
         return i >= 0 ? snapList.list[static_cast<za::SizeT>(i)].name.cStr() : "-";
     }
-    if (b >= BtnSnapRestore && b < BtnCount)
+    if (b >= BtnSnapRestore && b < BtnExtra)
     {
         return b < BtnSnapForget ? "Restore" : "Forget";
     }
@@ -2465,7 +2497,7 @@ void pressPage(int b)
     switch (b)
     {
         case BtnPage:
-            return va("Page: %s", pageNames[ses.page]);
+            return va("Page: %s", pageName(ses.page));
         case BtnSnapSave:
             return "Save New";
         case BtnSnapNewer:
@@ -2531,7 +2563,11 @@ void pressPage(int b)
 
 [[nodiscard]] bool pageLive(int b)
 {
-    if (b >= BtnSnapName && b < BtnCount)
+    if (b >= BtnExtra && b < BtnCount)
+    {
+        return pages::live((b - BtnExtra) / pages::SLOTS, (b - BtnExtra) % pages::SLOTS);
+    }
+    if (b >= BtnSnapName && b < BtnExtra)
     {
         return snapAt((b - BtnSnapName) % 6) >= 0;
     }
@@ -2809,6 +2845,10 @@ void press(int b)
     if (b == BtnPickupOverride)
     {
         return !poselive::on() && agpose::isSharedPose(ses.pose);
+    }
+    if (b >= BtnExtra)
+    {
+        return pageLabel(b)[0] != '\0'; // (a page's slot with no label: not on it)
     }
     if (b == BtnPrint || b == BtnRedo || b >= BtnGripHand)
     {
@@ -3382,7 +3422,7 @@ void page_f()
     int p = ses.page + 1;
     for (int i = 0; Cmd_Argc() > 1 && i < PageCount; i++)
     {
-        p = !q_strcasecmp(Cmd_Argv(1), pageNames[i]) ? i : p;
+        p = !q_strcasecmp(Cmd_Argv(1), pageName(i)) ? i : p;
     }
     if (Cmd_Argc() > 1 && Cmd_Argv(1)[0] >= '0' && Cmd_Argv(1)[0] <= '9')
     {
@@ -3543,6 +3583,9 @@ void testPages_f()
     readSnaps();
     check(snapList.list.size() == before, "Snapshots: Forget, the file as before");
     press(BtnPage);
+    check(ses.page == static_cast<int>(PageExtra) + static_cast<int>(pages::Subject),
+          "Page: on to the Subject page (vr_posepages.cpp's)");
+    setPage(PageCount); // (round to the first)
     check(ses.page == PagePose, "Page: round to the Pose page");
     press(BtnPrint);
 
@@ -3821,6 +3864,120 @@ void deskEnd(bool keep)
     desk = Desk{};
 }
 
+} // namespace qvr::posestudio
+
+// The pages' side (vr_posepages.hpp)
+namespace qvr::posestudio::detail
+{
+
+const Note* subject()
+{
+    return current();
+}
+
+int subjectClass()
+{
+    const Note* n = current();
+    return n ? classOf(n->ent) : -1;
+}
+
+int pose()
+{
+    return ses.pose;
+}
+
+void setPose(int p)
+{
+    ses.pose  = p;
+    ses.phase = 0;
+    if (vr_agrunt_freeze.value == 0.f)
+    {
+        Cvar_SetValueQuick(&vr_agrunt_freeze, 1.f); // (a pose is shown held)
+    }
+}
+
+int phase()
+{
+    return ses.phase;
+}
+
+void setPhase(int p)
+{
+    ses.phase = p;
+}
+
+void say(const za::String& text)
+{
+    posestudioSay(text);
+}
+
+void pushUndo()
+{
+    ::qvr::posestudio::pushUndo();
+}
+
+void dropUnchangedUndo()
+{
+    ::qvr::posestudio::dropUnchangedUndo();
+}
+
+int undoDepth()
+{
+    return static_cast<int>(ses.undo.size());
+}
+
+int redoDepth()
+{
+    return static_cast<int>(ses.redo.size());
+}
+
+void undo()
+{
+    ::qvr::posestudio::undo();
+}
+
+void redo()
+{
+    ::qvr::posestudio::redo();
+}
+
+const char* undoLabel(int i)
+{
+    if (i < 0 || i >= undoDepth())
+    {
+        return "";
+    }
+    const Snap& a     = ses.undo[static_cast<za::SizeT>(i)];
+    const Snap  after = i + 1 < undoDepth() ? ses.undo[static_cast<za::SizeT>(i + 1)] : snapNow();
+    const char* what  = a.poses != after.poses       ? "pose keys"
+                        : a.grips != after.grips     ? "grips"
+                        : a.stretch != after.stretch ? "IK stretch"
+                        : a.bend != after.bend || a.bendKneel != after.bendKneel
+                            ? "chest bends"
+                            : "nothing";
+    return va("%d: %s, %.0f s ago", i + 1, what, realtime - a.at);
+}
+
+void marker(const glm::vec3& at, float half, const glm::vec4& col)
+{
+    box(Rigid{glm::quat{1.f, 0.f, 0.f, 0.f}, at}, glm::vec3{-half}, glm::vec3{half}, 1.f, 1.5f, col);
+}
+
+void setPage(int page)
+{
+    ::qvr::posestudio::setPage(page);
+}
+
+int extraPage()
+{
+    return ses.page >= PageExtra ? ses.page - PageExtra : -1;
+}
+
+} // namespace qvr::posestudio::detail
+
+namespace qvr::posestudio
+{
+
 void init()
 {
     Cmd_AddCommand("vr_posestudio", start_f);
@@ -3832,6 +3989,7 @@ void init()
     Cmd_AddCommand("vr_posestudio_live", live_f);
     Cmd_AddCommand("vr_posestudio_page", page_f);
     Cmd_AddCommand("vr_posestudio_test_pages", testPages_f);
+    Cmd_AddCommand("vr_posestudio_test_pages2", pages::testStart);
     agpose::registerCommands();
     poselive::init();
 }
@@ -3850,6 +4008,10 @@ glm::vec3 qcHold(int ent, int kind, int klass)
         ses.nextClass = (ses.nextClass + 1) % CLASS_NOTES;
     }
     *slot = ClassNote{ent, kind, klass};
+    {
+        const Note* sub = active() ? current() : nullptr;
+        pages::qcHold(ent, sub && sub->ent == ent); // (the Aim and Subject pages' fields on it, or put back)
+    }
     if (!active())
     {
         return glm::vec3{-1.f, 0.f, 0.f};
@@ -3954,6 +4116,7 @@ void finish(bool keep)
     }
     poselive::holdScrub(false);
     poselive::stop();
+    pages::stop();
     aggrip::clearPreview();
     agpose::clearPreview();
     if (ses.panelHand >= 0)
@@ -4125,6 +4288,7 @@ void frame()
     {
         drawParts(*n);
     }
+    pages::frame();
     drawPanel();
 }
 

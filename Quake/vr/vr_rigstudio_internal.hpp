@@ -496,6 +496,7 @@ bool              readAimLine(int hand, AimLineReading& out);
 [[nodiscard]] int alignKeyCode();               // the current pose key Align turns (-1: none: no gun, the aim off)
 void sharedWith(int code, char* out, int size); // "this key also aims: ..." (the key's category's other weapons)
 bool alignStart(bool alsoMove);                 // false: said why (alignStatus)
+bool alignStartFor(int code, bool alsoMove, bool vr); // (key `code`; vr: the VR Pose Studio's subject)
 [[nodiscard]] bool        alignBusy();
 [[nodiscard]] const char* alignStatus();
 void                      alignCancel();
