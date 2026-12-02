@@ -16,6 +16,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "decls/vr.h"
+#include "decls/vr_carry.h"
 #include "decls/vr_embed.h"
 #include "decls/vr_reload.h"
 #include "decls/weapons.h"
@@ -46,12 +47,16 @@ constexpr float handOff = 0.0f; // QC cVR_OffHand
 constexpr int mainBit = 2; // VR_Embed_Bit(cVR_MainHand)
 constexpr float attBayonet = 1.0f; // QC VR_ATT_BAYONET
 constexpr int foregripCarried = 2; // QC QVR_WPNFLAG_FOREGRIP_CARRIED
+constexpr int noMag = 16; // QC QVR_WPNFLAG_NOMAG
 constexpr int flGodNotarget = 64 | 128; // FL_GODMODE | FL_NOTARGET
 constexpr float gruntHealth = 1000.0f; // the grunt's health: stabbed, never killed
 constexpr float widShotgun = 4.0f, widNailgun = 6.0f, widSword = 13.0f, widRevolver = 31.0f;
 constexpr float swungOut = 45.0f; // degrees: the revolver's crane drawn at least this far out (embedghost's)
 constexpr int landFrames = 144; // frames the dropped gun may take to lie still
 constexpr int takeFrames = 72; // frames the hand may take to take it
+constexpr float thrustCheck = 3.0f; // m/s: the hand's speed for the point-first checks (a thrust's)
+constexpr float setDown = 3.5f; // m/s: the hand's speed ahead as it lets go (the off-grip cases' drop; and 1 m/s down)
+constexpr float dropNear = 24.0f; // units: a weapon dropped from a still hand starts this near it (its drawn place)
 constexpr int drawnFrames = 8; // frames for the view to draw what the server has (a frame or two in a listen game)
 constexpr int pressFrames = 6; // frames the eject button is held
 constexpr int swingFrames = 72; // frames the crane may take to swing out
@@ -66,8 +71,13 @@ struct Case
 	float wid;
 	float at;
 };
-constexpr Case cases[] =
-    {{widShotgun, -1.0f}, {widRevolver, -1.0f}, {widSword, -1.0f}, {widShotgun, 0.25f}, {widNailgun, 0.92f}, {widSword, 0.85f}};
+constexpr Case cases[] = {{widShotgun, -1.0f},
+                          {widRevolver, -1.0f},
+                          {widSword, -1.0f},
+                          {widShotgun, 0.25f},
+                          {widNailgun, 0.92f},
+                          {widSword, 0.85f},
+                          {widNailgun, -1.0f}}; // (last: its magazine ejected lies where the others fall)
 constexpr int caseCount = sizeof (cases) / sizeof (cases[0]);
 
 enum class Step
@@ -92,6 +102,7 @@ struct WpnStateTest
 	Step step = Step::Idle;
 	float started = 0.0f, caseStart = 0.0f;
 	int player = 0, index = 0, rec = 0, lying = 0, held = 0, frames = 0, presses = 0;
+	int wflags0 = 0; // the stuck gun's flags before its eject button
 	float clip0 = 0.0f, flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f;
 };
 WpnStateTest ws;
@@ -207,13 +218,29 @@ void startCase (int i)
 	ws.step = Step::Stab;
 }
 
+int lyingGun ();
+
 void dropFrame ()
 {
 	QCPP_VM ();
-	if (ws.frames < 12)
+	// (a drop, not a release: the hand's throw estimate is the last case's let-go, 6 m/s at its stab. A weapon dropped
+	// then was thrown with it from where that hand let go, ~250 units off, out of the mock's reach (the old nailgun
+	// failure). Dropped once that estimate is past a release's (VR_Throw_Stale): it falls from the hand.)
+	const Ent p (ws.player);
+	if (ws.frames < 12 || (qc::VR_Throw_Stale (p, handMain) == 0.0f && ws.frames < landFrames))
 		return;
 	give ();
-	qc::DropWeaponInHand (game::self (), Ent (ws.player), handMain, wid (), 0.0f);
+	const float age = p->handthrowage;
+	// (the hand setting it down ahead as it lets go: let go of still at the mock's hand, a gun stays caught on the
+	// player's own colliders by his knees. Written for this call only: the move rewrites it every frame)
+	const float yaw = p->angles.y * 0.0174532924f;
+	p.set (&qfields::handvel, glm::vec3 (qbi::cos (yaw) * setDown, qbi::sin (yaw) * setDown, -1.0f));
+	qc::DropWeaponInHand (game::self (), p, handMain, wid (), 0.0f);
+	const int g = lyingGun ();
+	const float off = g ? qbi::vlen (E (g)->origin - p->handpos) : -1.0f;
+	Con_Printf ("wpnstate: %s let go of (its throw estimate %.2f s old): %.1f units from the hand\n", gunName (), age, off);
+	say ("let go of (not thrown): it starts at the hand, as the hand moves",
+	     g && off < dropNear && E (g)->velocity.z < 0.0f);
 	ws.frames = 0;
 	ws.step = Step::Land;
 }
@@ -240,6 +267,11 @@ void landFrame ()
 	say ("let go of, it lies on the floor", still);
 	if (!still)
 	{
+		Con_Printf ("wpnstate: %s let go of: %s, speed %.1f, %.1f units over the feet\n",
+		            gunName (),
+		            g ? "lying" : "not found",
+		            g ? qbi::vlen (E (g)->velocity) : 0.0f,
+		            g ? E (g)->origin.z - p->absmin.z : 0.0f);
 		startCase (ws.index + 1);
 		return;
 	}
@@ -269,6 +301,36 @@ void reachFrame ()
 	}
 }
 
+// The sword carried off its grip: which end leads a blow by the hand's way (VR_Melee_ThrustsPointFirst, VR_Melee_FreeLine):
+// driven along its blade point first, its point; across it or pommel first, not (the hand's velocity set for the calls
+// only, put back after).
+void pointFirstChecks ()
+{
+	QCPP_VM ();
+	const Ent p (ws.player);
+	const glm::vec3 vel0 = p->handvel;
+	p.set (&qfields::handvel, glm::vec3 (0.0f));
+	qc::VR_Melee_Line (p, handMain, qc::VR_Melee_Thing (p, handMain));
+	const float hs = G->vr_mline_hs;
+	const glm::vec3 along = G->vr_mline_tip != 0.0f ? G->vr_mline_far - G->vr_mline_near : G->vr_mline_near - G->vr_mline_far;
+	const glm::vec3 a = qbi::normalize (along);
+	const glm::vec3 across = qbi::normalize (glm::vec3 (-a.y, a.x, 0.0f));
+	p.set (&qfields::handvel, a * thrustCheck);
+	const float point = qc::VR_Melee_ThrustsPointFirst (p, handMain, along);
+	p.set (&qfields::handvel, across * thrustCheck);
+	const float swung = qc::VR_Melee_ThrustsPointFirst (p, handMain, along);
+	p.set (&qfields::handvel, a * -thrustCheck);
+	const float pommel = qc::VR_Melee_ThrustsPointFirst (p, handMain, along);
+	p.set (&qfields::handvel, vel0);
+	Con_Printf ("wpnstate: the sword held %.2f of the way to its point: point first %g, swung across %g, pommel first %g\n",
+	            hs,
+	            point,
+	            swung,
+	            pommel);
+	say ("a thrust along its blade, point first, strikes with its point", point != 0.0f);
+	say ("swung across it or pommel first, its point does not lead", swung == 0.0f && pommel == 0.0f);
+}
+
 void takeFrame ()
 {
 	QCPP_VM ();
@@ -291,6 +353,8 @@ void takeFrame ()
 		startCase (ws.index + 1);
 		return;
 	}
+	if (wid () == widSword)
+		pointFirstChecks ();
 	qc::VR_ET_To (0.0f);
 	ws.step = Step::Stab;
 }
@@ -377,14 +441,36 @@ void drawnFrame ()
 	else
 		say ("drawn on it by its handle", pin.x == 1.0f && pin.y == 1.0f);
 	ws.frames = 0;
-	if (wid () == widRevolver && !offGrip ())
+	if ((wid () == widRevolver || wid () == widNailgun) && !offGrip ())
 	{
 		Cbuf_AddText ("vr_mock_button main secondary 1\n");
 		ws.presses = 1;
+		ws.wflags0 = (int)Ent (ws.held)->weaponflags;
 		ws.step = Step::Press;
 		return;
 	}
 	Cbuf_AddText ("-grabmain\n");
+	ws.step = Step::LetGo;
+}
+
+// the nailgun stuck by its bayonet, held by its grip: the eject button takes its magazine out (its flags' QVR_WPNFLAG_NOMAG)
+// as in the hand (vr_reload.cpp VR_Reload_HandFrame's bracket)
+void magSettleFrame ()
+{
+	QCPP_VM ();
+	const Ent w (ws.held);
+	const int flags = w && !w.ed ()->free ? (int)w->weaponflags : ws.wflags0;
+	if (flags == ws.wflags0 && ws.frames < swingFrames)
+		return;
+	Con_Printf ("wpnstate: the stuck nailgun's eject: its flags %d (were %d), its clip %g\n",
+	            flags,
+	            ws.wflags0,
+	            ws.rec ? Ent (ws.rec)->wi_clip : -1.0f);
+	say ("stuck: the eject button takes its magazine out (as in the hand)", (flags & ~ws.wflags0) == noMag);
+	if (ws.rec)
+		ws.clip0 = Ent (ws.rec)->wi_clip;
+	Cbuf_AddText ("-grabmain\n");
+	ws.frames = 0;
 	ws.step = Step::LetGo;
 }
 
@@ -400,6 +486,11 @@ void pressFrame ()
 void settleFrame ()
 {
 	QCPP_VM ();
+	if (wid () == widNailgun)
+	{
+		magSettleFrame ();
+		return;
+	}
 	const Ent rec (ws.rec);
 	if (ws.frames < drawnFrames || (ws.presses == 1 && !(rec && rec->wi_rv_open != 0.0f) && ws.frames < swingFrames))
 		return;
