@@ -51,6 +51,10 @@ it's a prop or if it's embedded so that there is no possibility of the state bei
 ## Open
 
 - Holstered revolvers are drawn shut whatever their record (the holster draws no revolver parts).
-- A melee weapon held by its blade strikes with its far end (`VR_Melee_FreeLine`): a sword held by the blade near its tip
-  gives a pommel blow, not a stab that sticks.
-- The magazine guns' eject does nothing while stuck (embedghost's note).
+- (wpnstate2, done) A pointed blade held nearer its point strikes with the end that leads the blow
+  (`VR_Melee_ThrustsPointFirst` in `VR_Melee_FreeLine`): a thrust along it point first stabs; any other swing, the pommel.
+  The test rig's take by the blade lands mid-blade (hs ~0.4), so test 41 checks the rule directly, not a blade-held stab.
+- (wpnstate2, done) A stuck magazine gun held by its handle: the eject button takes its magazine out
+  (vr_reload.cpp `VR_Reload_HandFrame`, in the PropFire bracket).
+- (wpnstate2, done) A weapon dropped not at a release (a pickup's swap, a disarm, a scripted drop) falls from the hand
+  with its motion, not thrown with the last release's estimate (`VR_Throw_Stale`).

@@ -2617,6 +2617,18 @@ float VR_Throw_Inherit (Ent xThrower)
 	return qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_throw_inherit));
 }
 
+// wpnstate2: a hand's throw estimate (its velocity, flick and place when it last let go: the client latches it at the
+// release, vr_client.cpp throwEstimateFor) older than a release's. A weapon dropped then (taken from it by a pickup's
+// swap, a disarm, a scripted drop) was not let go of: thrown with that old release's velocity from where the hand was
+// then it flew hundreds of units (vr_systems_test 41's nailgun).
+float VR_Throw_Stale (Ent self, float xHand)
+{
+	QCPP_VM ();
+	constexpr float releaseAge = 0.5f; // s: a release's estimate reaches the server well within this (vr_throw_age's 0.3 cap)
+	const float age = xHand != G->cVR_OffHand ? self->handthrowage : self->offhandthrowage;
+	return age > releaseAge ? 1.0f : 0.0f;
+}
+
 // vr_carry.qc:1077
 glm::vec3 VR_Throw_BackProject (
     Ent self,
@@ -2635,6 +2647,11 @@ glm::vec3 VR_Throw_BackProject (
 	glm::vec3 from, origin, v6, v7;
 	// vr_throw_vel = xVel;
 	G->vr_throw_vel = xVel;
+	if (qc::VR_Throw_Stale (self, xHand) != 0.0f) // (no release now: from where it is, not where the hand last let go)
+	{
+		G->vr_throw_age = 0.0f;
+		return xAt;
+	}
 	// vr_throw_age = min(0.3, VRGetHandThrowAge(xHand));
 	G->vr_throw_age = qbi::min_ (0.300000012f,
 	                             (self->handthrowage * (xHand != G->cVR_OffHand)) +

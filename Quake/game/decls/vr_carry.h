@@ -57,6 +57,7 @@ void VR_Throw_TwoHanded (game::Ent, game::Ent);
 float VR_Throw_2hRecent (float);
 float VR_Throw_Inherit (game::Ent);
 glm::vec3 VR_Throw_BackProject (game::Ent, game::Ent, float, glm::vec3, glm::vec3, glm::vec3, glm::vec3, glm::vec3, float);
+float VR_Throw_Stale (game::Ent, float);
 float VR_Throw_HandMayStrike (game::Ent, float);
 float VR_SmallGib_BlowSpared (game::Ent);
 float VR_Throw_SparedBlows (game::Ent, game::Ent);

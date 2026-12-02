@@ -4318,6 +4318,19 @@ void VR_Reload_MagFrame (float xHand)
 		// VR_Reload_EjectOut(self, xHand, 40, "the button");
 		qc::VR_Reload_EjectOut (G->self, xHand, 40.0f, qstr::the_button);
 	}
+	else if (sec && !secWas && qbi::cvar_hget (G->cvarh_vr_reload_eject_button))
+	{
+		// wpnstate2: a magazine gun stuck in a body (or a prop) held by this empty hand: its magazine out as in the hand
+		// (the gun's weapon, flags and record on the hand for it: VR_PropFire_Begin/End, docs/vr-port/WEAPON_STATE.md)
+		const Ent stuck = qc::VR_PropFire_Held (G->self, xHand);
+		if (stuck != G->world)
+		{
+			qc::VR_PropFire_Begin (G->self, stuck, xHand);
+			if (qc::VR_Reload_MagIn (G->self, xHand) != 0.0f)
+				qc::VR_Reload_EjectOut (G->self, xHand, 40.0f, qstr::the_button);
+			qc::VR_PropFire_End (G->self, stuck, xHand);
+		}
+	}
 	// VR_Reload_HitFrame(xHand);
 	qc::VR_Reload_HitFrame (xHand);
 	// float gunHand = VRGetOtherHand(xHand);

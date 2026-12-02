@@ -33,6 +33,7 @@ void VR_Melee_ShapeOf (game::Ent, float, float);
 float VR_Melee_NearBackOf (float);
 void VR_Melee_HeadOf (game::Ent, float, float);
 float VR_Melee_FreeLine (game::Ent, float, float, glm::vec3);
+float VR_Melee_ThrustsPointFirst (game::Ent, float, glm::vec3);
 void VR_Melee_BendLine (game::Ent, float, float, glm::vec3);
 glm::vec3 VR_Melee_ModelY (game::Ent, float, glm::vec3);
 float VR_Melee_Line (game::Ent, float, float);

@@ -31,6 +31,9 @@ VR: stab the heavy revolver with a bayonet into a dummy, press eject (opens), ej
 VR: flick the turning stick straight up with your head level or looking up: your body's leg kicks out at the grunt and shoves it like the flat-screen kick; in a jump it is a jumping kick, looking well down a stomp. {tags:vr} {test:vr_kick}
 VR: set VR Settings > Locomotion and Controls > Kick Button to Right Thumbstick Press: the right stick's click kicks and no longer reloads; set it back to Turning Stick Up and the click reloads again. {tags:vr} {test:vr_kick}
 VR: In the Pose Studio, press Page (bottom left of the panel) through Grips, Keys, View and Snapshots: on Grips step a grip's Place X/Y/Z and Pitch/Yaw/Roll with [-] [+] (touch a value to change its step), Reset Grip, Undo with B/Y and Redo; on Keys step the pose key's parts, the IK Stretch and the Off Hand; Save New a snapshot and Restore it; the flat Rig Studio's Pose Studio Data shows the same numbers. {tags:vr,enemies} {test:posestudio_pages}
+VR: Hold a sword by its blade near the point and thrust it point first into a grunt: it stabs and sticks; swing the same hold across or pommel first: a pommel blow. {tags:vr,weapons} {test:embed_stab}
+VR: Stab a nailgun with a bayonet into a grunt, keep holding its grip and press eject: the magazine comes out as in the hand; a new one goes in from the other hand. {tags:vr,weapons} {test:embed_stab}
+VR: Stab with a gun, let go, then pick up a different weapon from the floor with that hand full: the old one drops at your hand, not flung across the room. {tags:vr,weapons} {test:embed_stab}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

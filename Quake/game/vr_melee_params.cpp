@@ -3960,6 +3960,29 @@ void VR_Melee_HeadOf (Ent p, float xHand, float xThing)
 	}
 }
 
+// wpnstate2: whether the hand drives its weapon along `xAlong` (from its pommel to its point), point first: its velocity
+// mostly along it at a blow's speed; once so (its blow's last line struck with the point), until it turns from it or
+// slows. Its pommel leads any other blow.
+float VR_Melee_ThrustsPointFirst (Ent p, float xHand, glm::vec3 xAlong)
+{
+	QCPP_VM ();
+	constexpr float thrustSpeed = 1.5f; // m/s: a thrust's (the melee's slowest blows are about this)
+	constexpr float keepSpeed = 0.75f; // m/s: and kept under it until it slows to this
+	constexpr float thrustCos = 0.7f; // its way within ~45 degrees of the blade
+	constexpr float keepCos = 0.3f; // and kept within ~70
+	const glm::vec3 v = qc::VR_BlowHandVel (p, xHand);
+	const float speed = qbi::vlen (v);
+	const float len = qbi::vlen (xAlong);
+	if (speed <= 0.0f || len <= 0.0f)
+		return 0.0f;
+	const float along = qdot (v, xAlong) / (speed * len);
+	const Ent b (qc::VR_Blow (p, xHand));
+	const bool was = b && E (b)->mh_free && E (b)->mh_free_tip != 0.0f && E (b)->mh_free_hs > 0.5f;
+	if (speed >= thrustSpeed && along >= thrustCos)
+		return 1.0f;
+	return was && speed >= keepSpeed && along >= keepCos ? 1.0f : 0.0f;
+}
+
 // vr_melee_params.qc:781
 float VR_Melee_FreeLine (Ent p, float xHand, float xThing, glm::vec3 xHandPos)
 {
@@ -4013,6 +4036,11 @@ float VR_Melee_FreeLine (Ent p, float xHand, float xThing, glm::vec3 xHandPos)
 	// with its blade's end (its far end: a thrust there a stab that stays in, VR_Embed_Blow), however near that end the hand
 	// holds it; its butt is its near end (a pommel's blow). Other weapons: the end further from the hand, as before.
 	if (G->vr_mline_tip == 0.0f && qc::VR_Attach_Strikes (qc::VR_Attach_Hand (p, xHand)) != 0.0f)
+		G->vr_mline_tip = G->TRUE_;
+	// wpnstate2 (his VR note vrtesthall_2026-12-02_17-36-33, a sword held by its blade): a pointed blade held nearer its
+	// point strikes with the end that leads the blow, by the weapon's geometry: thrust along it point first, its point
+	// (a stab that stays in, VR_Embed_Blow); swung any other way, its pommel (a hilt blow), as before.
+	if (G->vr_mline_tip == 0.0f && xThing == G->TRUE_ && qc::VR_Melee_ThrustsPointFirst (p, xHand, t - e1) != 0.0f)
 		G->vr_mline_tip = G->TRUE_;
 	// if(vr_mline_tip)
 	if (G->vr_mline_tip != 0.0f)

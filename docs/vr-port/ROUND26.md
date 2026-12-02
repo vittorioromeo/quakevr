@@ -17480,3 +17480,27 @@ of the player."
   channel and fist gap -1.5 to -1.7 cm (wrapped) on all 4 (before: 1.25 cm and +2.9 to +3.4 cm, 4/4 failed). `both`
   (cycle, health-box forcegrab) 7/0 and 3/0; mp_grab 14/0. Seen in a screenshot: the bayonet upright in the fist, the
   blade past the thumb.
+## wpnstate2: a sword held by its blade thrusts point first, stuck magazine guns eject, drops fall from the hand (branch agent/wpnstate2, 2026-12-03)
+
+Follows "wpnstate" above (his VR notes vrtesthall_2026-12-02_17-36-33 to 17-38-46: "allow all physical interactions like
+reloading, ejecting, embedding and so on regardless of the state they are in").
+
+- Point first: VR_Melee_FreeLine (vr_melee_params.cpp) struck with the far end of a weapon held off its grip, so a sword
+  held nearer its point always gave a pommel blow. Now a pointed blade (VR_MTHING_SWORD) held there strikes with its point
+  when the hand drives it along the blade point first (VR_Melee_ThrustsPointFirst: the hand's velocity at 1.5 m/s or more,
+  within ~45 degrees of pommel-to-point; kept while the blow's line was the point's, until under 0.75 m/s or ~70 degrees);
+  any other swing (across, pommel first) keeps the pommel blow.
+- Stuck magazine guns: VR_Reload_HandFrame's eject button runs on a gun stuck in a body and held by its handle
+  (VR_PropFire_Held) inside VR_PropFire_Begin/End: its magazine comes out as in the hand (QVR_WPNFLAG_NOMAG on the stuck
+  gun). Inserting one was already the other hand's bracketed VR_Reload_HeldFrame (wpnstate).
+- Test 41's nailgun (hand ~240 units off): not a pickup bug. A drop not at a grip release (DropWeaponInHand from a swap,
+  a disarm, a test) used the hand's throw estimate, which the client latches at the last release: thrown at that old
+  release's 6 m/s from where that hand let go, it flew ~250 units, out of the mock's reach. VR_Throw_Stale (vr_carry.cpp,
+  estimate older than 0.5 s): DropWeaponInHandScaled uses the hand's own velocity and VR_Throw_BackProject places it at
+  the hand. The test drops once the estimate is stale, with the hand setting it down ahead (a gun let go of at a
+  perfectly still mock hand stays caught ~19 units up, on the player's own colliders: not chased).
+- Test vr_systems_test 41: 67/0 (was 39/2): + the drop starts at the hand, the point-first rule (along: point; across,
+  pommel first: not), a nailgun stuck by its grip ejects its magazine (flags 0 -> 16). propbayonet (23) 36/0, embedghost
+  (22) 93/0.
+- Open: holstered revolvers are still drawn shut whatever their record (not done: out of budget). The rig's take of the
+  sword "by the blade" lands mid-blade (hs ~0.4), so no scene test of a blade-held stab; the rule is checked directly.

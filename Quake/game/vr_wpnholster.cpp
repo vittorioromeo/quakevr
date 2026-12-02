@@ -2297,6 +2297,12 @@ void DropWeaponInHandScaled (Ent self, Ent ent, float xHand, float xWeapon, floa
 		// throwFlick = VRGetHandThrowFlick(xHand);
 		throwFlick = (self->handthrowflick * float (xHand != G->cVR_OffHand)) +
 		             (self->offhandthrowflick * float (xHand == G->cVR_OffHand));
+		// wpnstate2: not let go of now (a swap, a disarm, a scripted drop): the hand's own motion, not its last release's
+		if (qc::VR_Throw_Stale (self, xHand) != 0.0f)
+		{
+			throwVel = xHand != G->cVR_OffHand ? self->handvel : self->offhandvel;
+			throwFlick = glm::vec3 (0.0f);
+		}
 		// float throwMass = weaponvalue(WeaponIdToModel(xWeapon, xWeaponFlags), "w_mass");
 	}
 	throwMass = bi::weaponvalue (Str (QI (qc::WeaponIdToModel (xWeapon, xWeaponFlags).bits ())), qstr::w_mass);
