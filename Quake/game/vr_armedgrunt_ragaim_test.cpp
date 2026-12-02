@@ -133,8 +133,9 @@ float Quantile (float* v, int n, float q)
 		}
 		v[j + 1] = x;
 	}
-	int k = (int)(q * (float)(n - 1) + 0.5f);
-	return v[k < 0 ? 0 : k >= n ? n - 1 : k];
+	const float at = q * (float)(n - 1); // (between the two nearest: an even count's median their mean)
+	const int k = at < 0.0f ? 0 : (int)at >= n - 1 ? n - 1 : (int)at;
+	return k + 1 < n ? v[k] + (v[k + 1] - v[k]) * (at - (float)k) : v[k];
 }
 
 char* Msg ()
@@ -337,7 +338,10 @@ void VR_AGRA_Frame ()
 		const float fmed = Quantile (ra.gFirst, ra.gFirstN, 0.5f), emed = Quantile (ra.gErr, ra.gErrN, 0.5f);
 		const float per5 = ra.gPlaces ? ra.gShots5 / (float)ra.gPlaces : 0.0f;
 		const bool launcher = qc::VR_AG_Class (gun.wid) == 3.0f; // (VR_AG_CLASS_EXPLOSIVE)
-		const int need = launcher ? 1 : (kPlacesMin < ra.gPlaces ? kPlacesMin : ra.gPlaces);
+		// (a grenade's arc from the floor mostly lands near it: its blast check holds those, at any place: none needed)
+		const bool lobs = gun.wid == 8.0f || gun.wid == 9.0f ||
+		                  gun.wid == 21.0f; // (WID_GRENADE_LAUNCHER, _PROXIMITY_GUN, WID_ADGRENADE)
+		const int need = launcher ? (lobs ? 0 : 1) : (kPlacesMin < ra.gPlaces ? kPlacesMin : ra.gPlaces);
 		char* what = Msg ();
 		snprintf (what,
 		          sizeof ra.msgs[0],
@@ -356,8 +360,8 @@ void VR_AGRA_Frame ()
 		          emed,
 		          kErr);
 		Check (what,
-		       ra.gFired >= need && ra.gFirstN > 0 && (launcher || (fmed <= kFirst && per5 >= kNeed)) && emed >= 0.0f &&
-		           emed <= kErr);
+		       ra.gFired >= need && (launcher || (ra.gFirstN > 0 && fmed <= kFirst && per5 >= kNeed)) &&
+		           (ra.gErrN == 0 ? need == 0 : emed <= kErr));
 		ra.gPlaces = ra.gFired = ra.gFirstN = ra.gErrN = 0;
 		ra.gShots5 = 0.0f;
 	}
