@@ -185,7 +185,7 @@ inline constexpr Tunable vr_agrunt_ragfire_guns{"vr_agrunt_ragfire_guns", "2", t
 inline constexpr Tunable vr_agrunt_ragfire_first{"vr_agrunt_ragfire_first", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_agrunt_ragfire_reload{"vr_agrunt_ragfire_reload", "1", tunableValue("1")};
 inline constexpr Tunable vr_agrunt_ragfire_cone{"vr_agrunt_ragfire_cone", "35", tunableValue("35")};
-inline constexpr Tunable vr_agrunt_ragfire_steer{"vr_agrunt_ragfire_steer", "20", tunableValue("20")};
+inline constexpr Tunable vr_agrunt_ragfire_steer{"vr_agrunt_ragfire_steer", "12", tunableValue("12")};
 inline constexpr Tunable vr_agrunt_ragfire_rate{"vr_agrunt_ragfire_rate", "1", tunableValue("1")};
 inline constexpr Tunable vr_agrunt_ragfire_error{"vr_agrunt_ragfire_error", "5", tunableValue("5")};
 inline constexpr Tunable vr_agrunt_ragfire_aim{"vr_agrunt_ragfire_aim", "0.8", tunableValue("0.8")};

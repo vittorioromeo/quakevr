@@ -3366,7 +3366,7 @@ QVR_TUNABLE(vr_agrunt_ragfire_guns, "2") // which guns fire while down: 0 the li
 QVR_TUNABLE(vr_agrunt_ragfire_first, "0.5") // s: its first shot after its knockdown at the soonest: this, plus up to as much again at random (ragfire2 night; was one standing pause, 1-2 s)
 QVR_TUNABLE(vr_agrunt_ragfire_reload, "1") // x: an empty gun reloads lying in its standing reload time times this (ragfire2 night: the super shotgun's and launchers' one or two rounds); 0 never while down
 QVR_TUNABLE(vr_agrunt_ragfire_cone, "35") // degrees: it fires only while its gun points within this of its target (from the muzzle)
-QVR_TUNABLE(vr_agrunt_ragfire_steer, "20") // degrees: its shot turned from the gun's drawn line towards its target by at most this (the gun itself is aimed by its arm and wrist: vr_agrunt_ragfire_wrist)
+QVR_TUNABLE(vr_agrunt_ragfire_steer, "12") // degrees (ragfire3: 20 -> 12: the drawn gun is aimed better, test 248 its median at the shots 13.5 -> 7-9 deg): its shot turned from the gun's drawn line towards its target by at most this (the gun itself is aimed by its arm and wrist: vr_agrunt_ragfire_wrist)
 QVR_TUNABLE(vr_agrunt_ragfire_rate, "1") // x: its gun fires at its standing rate (the weapon's own: shots, bursts, pauses) times this while it lies (ragrate; 0.75: a bit slower than standing)
 QVR_TUNABLE(vr_agrunt_ragfire_error, "5") // degrees: each shot's aim off at random by up to this, on top of its gun's spread
 QVR_TUNABLE(vr_agrunt_ragfire_aim, "0.8") // its gun arm's reach towards its target (0..1, the active ragdoll's arm strength; 0: no reach, it fires only when its gun happens to point near)

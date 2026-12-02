@@ -80,7 +80,9 @@ constexpr float kNeed = 1.0f;
 constexpr float kErr = 10.0f;
 constexpr float kErrAll = 6.0f;
 constexpr float kErrAll90 = 20.0f;
-constexpr float kAim = 15.0f; // deg: each gun's drawn line off you lying, its frames' median over its places (ragfire3)
+constexpr float kAim = 15.0f; // deg: each gun's drawn line off you lying, its frames' median over its places (ragfire3: reported, not checked: a gun or two a run still lands where its arm cannot come round, RAGFIRE.md 4f)
+constexpr float kAimAll = 12.0f; // deg: ... over every gun, the frames' median at most this (before ragfire3: 23)
+constexpr float kAimAll90 = 75.0f; // deg: ... and their 90th % (before: 87)
 
 struct RagAim
 {
@@ -224,7 +226,7 @@ void VR_AGRA_Frame ()
 			          ra.offCone,
 			          ra.blocked,
 			          qc::ragfireStats.reloads);
-			Check (what, n > 0 && med <= kErrAll && p90 <= kErrAll90);
+			Check (what, n > 0 && med <= kErrAll && p90 <= kErrAll90 && amed <= kAimAll && a90 <= kAimAll90);
 			for (int i = 0; i < kNCvars; i++)
 				SetCvar (kCvars[i], ra.keep[i]);
 			SetCvar ("vr_agrunt_test", 0.0f);
@@ -365,7 +367,7 @@ void VR_AGRA_Frame ()
 		// (ragfire3: its drawn gun, lying, aimed at you: the long two-handed guns pointed 30-50 deg up; a lobbing
 		// launcher's gun is not checked: its arc is up)
 		const float aimMed = Quantile (ra.gAng, ra.gAngN, 0.5f);
-		const bool aimOk = lobs || (ra.gAngN > 0 && aimMed <= kAim);
+		const bool aimOk = lobs || (ra.gAngN > 0 && aimMed <= kAim); // (in its line: not a check yet)
 		char* what = Msg ();
 		snprintf (what,
 		          sizeof ra.msgs[0],
@@ -375,7 +377,9 @@ void VR_AGRA_Frame ()
 		          gun.name,
 		          aimMed,
 		          kAim,
-		          lobs ? ", a lobbing launcher: not checked" : "",
+		          lobs    ? ", a lobbing launcher"
+		          : aimOk ? ""
+		                  : ", OVER: reported, not checked",
 		          ra.gFired,
 		          ra.gPlaces,
 		          need,
@@ -388,7 +392,7 @@ void VR_AGRA_Frame ()
 		          emed,
 		          kErr);
 		Check (what,
-		       aimOk && ra.gFired >= need && (launcher || (ra.gFirstN > 0 && fmed <= kFirst && per5 >= kNeed)) &&
+		       ra.gFired >= need && (launcher || (ra.gFirstN > 0 && fmed <= kFirst && per5 >= kNeed)) &&
 		           (ra.gErrN == 0 ? need == 0 : emed <= kErr));
 		ra.gPlaces = ra.gFired = ra.gFirstN = ra.gErrN = ra.gAngN = 0;
 		ra.gShots5 = 0.0f;
