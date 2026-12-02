@@ -17728,3 +17728,28 @@ menu, using the new world UI panels? ... a tall large panel to 90° left of the 
 - **Map:** vrstart recompiled (final). bsp_holes reports 2 unlisted faces far from the change (304 -1489 -233, the
   lake's floor by qbsp's "portal clipped away" warnings).
 - Review images: qvr-kit/review/runpanel/ (the approach, from the stairs, close up).
+
+## runpanel2: the Next Run panel on flat screens too, moved onto the portal's dais (branch agent/runpanel2, 2026-12-03)
+
+His words: "Can you also enable the new panel in flatscreen mode (not just VR), and also move it to the platform before
+the portal, still facing in the same direction? You can remove one of the torches on the left to make room".
+- **Flat screen:** the Next Run panel is shown and used in flat play as every world panel is (the view's middle points,
+  attack clicks: the existing flat world-UI path, nothing vrstart-specific): pageRunSetupHub BothModes (its rows no
+  longer forced VrOnly), and runSetupHubStart no longer needs a headset, so walking into the portal starts the run as
+  the panel says in both modes. vr_worldui 0 (no panels) and maps without the panel: the Run Setup screen as before; the
+  menu's Run Setup page stays the fallback.
+- **Map:** vrstart_gen.py RUN_PANEL moved onto the teleporter's dais, still facing east (yaw 0): 70 west of the gate's
+  middle, 50 in front of it, its middle 58 over the portal's floor (its foot clear of the dais' steps; 106 tall). Its
+  slab stands as a wing against the left pillar's south face, on a plinth over the dais' two steps. The left pillar's
+  wall torch went (it stood in front of the panel's top); the right one, the braziers and the portal's two glow lights
+  stay. vrstart recompiled (final).
+- **Test** vr_runpanel_test now runs the same steps in both modes (flat: aimViewAt, the view's middle; VR: the mock
+  laser): the panel shown; left of the teleporter, facing its step, on the platform before the portal (< 96 units in
+  front of it and from the step), a player's walk (hull 1) from the step into the portal clear; the rows; Glass Cannon
+  clicked; vr_worldui 0: `vr_runsetup hub` opens the Run Setup screen (closed again); then into the teleporter: the
+  start map with the run. (worldui::frame now also steps it while the panels are off.) Debug > Tools help updated;
+  scene vrstart_runpanel's hint too.
+- Review images: qvr-kit/review/runpanel2/ (runpanel2_vr.png, runpanel2_flat.png: from the terrace, from the step's
+  right, close up from the step).
+- Tests: vr_runpanel_test VR 18/0, flat 18/0; vr_worldui_map_test nobuttons on vrstart VR 27/0, flat 27/0;
+  vr_runsetup_screen_test 54/0, vr_runsetup_test 91/0.

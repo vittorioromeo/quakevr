@@ -511,7 +511,7 @@ inline constexpr Page pages[] = {
     // vrstart's settings pavilion's panels (vr_menu_settings.inc), with the two above: shown in the world only.
     {"Body and Hands", pageStartBody, pageBodyDisplay, LevelStandard},
     {"Weapons and Play", pageStartWeapons, pageBodyDisplay, LevelStandard},
-    // vrstart's Next Run panel left of the hub's teleporter (vr_menu_runsetup.inc): Run Setup's rows, the headset's.
+    // vrstart's Next Run panel left of the hub's teleporter (vr_menu_runsetup.inc): Run Setup's rows, both modes'.
     {"Next Run", pageRunSetupHub, pageRunSetup, LevelStandard},
 #ifndef QVR_RELEASE
     {"Tunables", pageTunables, pageDebug, LevelDeveloper}, // a development build's (vr_menu_tunables.inc; vr_tunables.cpp)
@@ -614,7 +614,7 @@ inline constexpr PageModeTag pageModeTags[] = {
     {pageFlatThirdPerson, Item::FlatOnly}, // flatscreen play's third-person camera
     {pageControlsDesktop, Item::FlatOnly}, // keyboard, mouse and gamepad (Ironwail's)
     {pageDoom, Item::VrOnly},              // Doom on the wrist gadget or its floating panel (optfix)
-    {pageRunSetupHub, Item::VrOnly},       // vrstart's Next Run panel (a flat screen: the Run Setup screen)
+    {pageRunSetupHub, Item::BothModes},    // vrstart's Next Run panel (runpanel2: flat play's too)
 };
 
 struct PageModes

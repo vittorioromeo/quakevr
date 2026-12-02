@@ -19,6 +19,7 @@
 #include "client.h"
 #include "client_seat.h"
 #include "keys.h"
+#include "menu.h" // (vr_runpanel_test: the Run Setup screen closed, m_state)
 #include "render.h"
 #include "vid.h"
 #include "draw.h"
@@ -819,6 +820,7 @@ void frame(const hands::State& s)
             ptr.hit  = {};
             ptr.held = false;
         }
+        runPanelTestFrame(); // (its vr_worldui 0 step: the panels off)
         return;
     }
     readMap();
@@ -3357,12 +3359,14 @@ void mapTestFrame()
 
 // ---------------------------------------------------------------------------------------------------------------------
 // vr_runpanel_test (vrstart; runpanel, his words 2026-12-03: the run setup immersive in VR, a tall panel 90 degrees
-// left of the portal). In a headset: the Next Run panel stands left of the teleporter as one faces it, taller than
-// wide, its middle near eye height, met by a laser from the teleporter's step; the mock pointer down its face finds
-// every Run Setup choice's row (the registry's shown rows, the difficulty aside: the start map's halls choose it); a
-// click on Glass Cannon's row changes its pick, the flat Run Setup screen's own setting, and the summary says so; then
-// the player put in the teleporter: the start map loads with that run (vr_run_glasscannon), no screen opened. On a flat
-// screen: no panel shown, and the teleporter opens the flat Run Setup screen as before. The pick put back. Ends
+// left of the portal; runpanel2: flat play's too, on the platform before the portal). A headset or a flat screen alike:
+// the Next Run panel is shown, stands left of the teleporter as one faces it, on the dais in front of it, beside the
+// way in (a player's walk from the step into the portal clear), taller than wide, its middle near eye height, met by a
+// laser from the teleporter's step; the pointer (the mock's laser; flat: the view's middle) down its face finds every
+// Run Setup choice's row (the registry's shown rows, the difficulty aside: the start map's halls choose it); a click on
+// Glass Cannon's row changes its pick, the flat Run Setup screen's own setting, and the summary says so; with
+// vr_worldui 0 the teleporter's command opens the Run Setup screen instead (closed again); then the player put in the
+// teleporter: the start map loads with that run (vr_run_glasscannon), no screen opened. The pick put back. Ends
 // "runpanel_test: N passed, M failed".
 struct RunPanelTest
 {
@@ -3379,6 +3383,7 @@ struct RunPanelTest
     float                     was{0.f};
     float                     want{0.f};
     float                     wasDropdown{0.f};
+    float                     wasWorldui{1.f};
     testkit::Tally            tally;
 };
 RunPanelTest rpt; // seat-shared
@@ -3450,9 +3455,40 @@ void runPanelEnd()
     }
     st.mock[HAND_MAIN].on = false;
     Cvar_SetValueQuick(&vr_menu_dropdown, t.wasDropdown);
+    Cvar_SetValueQuick(&vr_worldui, t.wasWorldui);
     Cmd_ExecuteString("-attack", src_command);
     t.step = -1;
     t.tally.verdict(runPanelName);
+}
+
+// A player's walk from `a` to `b` (origins) clear of the world (its hull 1, as SV_Move: the map's brushes only).
+[[nodiscard]] bool clearWalk(const glm::vec3& a, const glm::vec3& b)
+{
+    if (!cl.worldmodel)
+    {
+        return false;
+    }
+    trace_t trace;
+    ZA_MEMSET(&trace, 0, sizeof trace);
+    trace.fraction = 1.f;
+    vec3_t  from{a.x, a.y, a.z};
+    vec3_t  to{b.x, b.y, b.z};
+    hull_t& hull = cl.worldmodel->hulls[1];
+    SV_RecursiveHullCheck(&hull, hull.firstclipnode, 0.f, 1.f, from, to, &trace);
+    return trace.fraction >= 1.f && !trace.allsolid && !trace.startsolid;
+}
+
+// The pointer at (across, down) on the test's panel: the mock's laser in a headset, the view's middle on a flat screen.
+void runPanelPoint(float across, float down)
+{
+    if (vrActive())
+    {
+        st.mock[HAND_MAIN] = {true, rpt.panel, {across, down}};
+    }
+    else
+    {
+        aimViewAt(rpt.panel, across, down);
+    }
 }
 
 void runPanelTest_f()
@@ -3460,6 +3496,7 @@ void runPanelTest_f()
     readMap();
     rpt             = RunPanelTest{};
     rpt.wasDropdown = vr_menu_dropdown.value;
+    rpt.wasWorldui  = vr_worldui.value;
     Cvar_SetValueQuick(&vr_menu_dropdown, 0.f); // (a click steps a choice)
     const int gc = runsetup::find("glasscannon");
     rpt.pick     = gc >= 0 ? runsetup::at(gc).pick : nullptr;
@@ -3509,15 +3546,9 @@ void runPanelTestFrame()
             const glm::vec3 facing{0.f, 1.f, 0.f}, left{-1.f, 0.f, 0.f};
             t.stand        = {t.floor.x - facing.x * 56.f, t.floor.y - facing.y * 56.f, t.floor.z + 26.f};
             const Panel& p = st.panels[t.panel];
-            if (!vr)
-            {
-                t.tally.check(!shown(p) && !worldui::showsPage(page),
-                              name,
-                              "flat screen: the panel is not shown (its rows are the headset's)");
-                Cbuf_InsertText(va("setpos %g %g %g 0 90 0\n", t.portal.x, t.portal.y, t.floor.z + 26.f));
-                next(20);
-                return;
-            }
+            t.tally.check(shown(p) && worldui::showsPage(page),
+                          name,
+                          va("the panel is shown (%s: both modes', runpanel2)", vr ? "a headset" : "a flat screen"));
             const glm::vec2 to{p.origin.x - t.stand.x, p.origin.y - t.stand.y};
             const glm::vec2 dir      = glm::normalize(to);
             const float     side     = glm::dot(dir, glm::vec2{left.x, left.y});
@@ -3531,6 +3562,16 @@ void runPanelTestFrame()
             t.tally.check(za::fabs(p.origin.z - (t.floor.z + 46.f)) < 20.f,
                           name,
                           va("... its middle near eye height (%.0f units over the step)", p.origin.z - t.floor.z));
+            // runpanel2 (his words 2026-12-03: "move it to the platform before the portal"): on the dais, in front of the
+            // portal and near its step, beside the way in, which stays clear (a player's walk from the step into it).
+            const float ahead = (t.portal.y - p.origin.y) * facing.y + (t.portal.x - p.origin.x) * facing.x;
+            t.tally.check(ahead > 0.f && ahead < 96.f && glm::length(to) < 96.f,
+                          name,
+                          va("... on the platform before the portal (%.0f units in front of it, %.0f from the step)",
+                             ahead,
+                             glm::length(to)));
+            const glm::vec3 in{t.portal.x, t.portal.y, t.stand.z};
+            t.tally.check(clearWalk(t.stand, in), name, "... the walk from the step into the portal clear");
             Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n",
                                t.stand.x,
                                t.stand.y,
@@ -3559,8 +3600,8 @@ void runPanelTestFrame()
                           va("a laser from the teleporter's step meets it (%.0f units, reach %.0f)",
                              glm::distance(eye, p.origin),
                              reach));
-            st.mock[HAND_MAIN] = {true, t.panel, {0.67f, 0.01f}};
-            t.scanV            = 0.01f;
+            runPanelPoint(0.67f, 0.01f);
+            t.scanV = 0.01f;
             next(2);
             return;
         }
@@ -3581,7 +3622,7 @@ void runPanelTestFrame()
             t.scanV += 0.01f;
             if (t.scanV < 0.99f)
             {
-                st.mock[HAND_MAIN].face.y = t.scanV;
+                runPanelPoint(0.67f, t.scanV);
                 return;
             }
             int        missing = 0;
@@ -3617,13 +3658,14 @@ void runPanelTestFrame()
                 runPanelEnd();
                 return;
             }
-            st.mock[HAND_MAIN].face = {0.67f, t.clickV};
+            runPanelPoint(0.67f, t.clickV);
             next(3);
             return;
         }
         case 3:
             if (t.frames < 2)
             {
+                runPanelPoint(0.67f, t.clickV);
                 return; // (the mouse there)
             }
             Cmd_ExecuteString("+attack", src_command);
@@ -3650,6 +3692,24 @@ void runPanelTestFrame()
             const bool said = ZA_STRSTR(runsetup::summary(true, false), "Glass cannon") != nullptr;
             t.tally.check(said == (t.want != 0.f), name, va("... the summary says so (%s)", runsetup::summary(true, false)));
             st.mock[HAND_MAIN].on = false;
+            // vr_worldui 0 (no panels): the teleporter's command opens the Run Setup screen as before.
+            Cvar_SetValueQuick(&vr_worldui, 0.f);
+            Cmd_ExecuteString("vr_runsetup hub", src_command);
+            next(6);
+            return;
+        }
+        case 6:
+        {
+            if (menu::currentPage() != menu::pageByTitle("Run Setup") || key_dest != key_menu)
+            {
+                return;
+            }
+            t.tally.check(cl.worldmodel && ZA_STRSTR(cl.worldmodel->name, "/vrstart.bsp"),
+                          name,
+                          "vr_worldui 0: the teleporter's vr_runsetup hub opens the Run Setup screen (the map stays)");
+            key_dest = key_game; // (closed unstarted, as a player's Back out of it)
+            m_state  = m_none;
+            Cvar_SetValueQuick(&vr_worldui, t.wasWorldui);
             // Into the teleporter (its middle, facing in): the start map with this run.
             Cbuf_InsertText(va("setpos %g %g %g 0 90 0\n", t.portal.x, t.portal.y, t.floor.z + 26.f));
             next(5);
@@ -3669,19 +3729,6 @@ void runPanelTestFrame()
                              runsetup::activeValue(gc),
                              runsetup::summary(false, false)));
             t.tally.check(key_dest == key_game, name, "... no Run Setup screen opened");
-            runPanelEnd();
-            return;
-        }
-        case 20:
-        {
-            // Flat screen: the teleporter opens the flat Run Setup screen (the map stays).
-            if (menu::currentPage() != menu::pageByTitle("Run Setup") || key_dest != key_menu)
-            {
-                return;
-            }
-            t.tally.check(cl.worldmodel && ZA_STRSTR(cl.worldmodel->name, "/vrstart.bsp"),
-                          name,
-                          "flat screen: into the teleporter, the Run Setup screen opens (the map stays)");
             runPanelEnd();
             return;
         }
