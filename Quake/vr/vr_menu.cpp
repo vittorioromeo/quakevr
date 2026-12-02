@@ -3372,7 +3372,14 @@ void mapsEdges(float& left, float& right)
 // stays 8 high: its bigger letters reach up into the gap above it (rowGap).
 [[nodiscard]] int iconRowHeight(const Item& item); // (vr_menu_icons.inc)
 
+[[nodiscard]] int rowOwnHeight(const Item& item);
+
 [[nodiscard]] int fullHeight(const Item& item)
+{
+    return za::max(rowOwnHeight(item), item.minHeight);
+}
+
+[[nodiscard]] int rowOwnHeight(const Item& item)
 {
     if (iconRowOn(item))
     {
@@ -5728,7 +5735,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     {
         char text[41];
         q_strlcpy(text, item.infoArg ? item.infoArg(item.arg) : item.info ? item.info() : "", sizeof(text));
-        M_Print((320 - 8 * static_cast<int>(ZA_STRLEN(text))) / 2, y, text);
+        M_Print((320 - 8 * static_cast<int>(ZA_STRLEN(text))) / 2, y + za::max(item.minHeight - 8, 0) / 2, text);
         return;
     }
 

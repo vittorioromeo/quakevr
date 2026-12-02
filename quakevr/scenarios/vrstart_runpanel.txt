@@ -1,0 +1,10 @@
+# vrstart_runpanel: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". runpanel (ROUND26.md):
+# vrstart's Next Run panel (func_vr_worldui "Next Run", vr_menu_runsetup.inc pageRunSetupHub; vrstart_gen.py RUN_PANEL):
+# the Run Setup screen's rows on a tall panel 90 degrees left of the teleporter, a headset's only. You stand on the
+# teleporter's step, facing it. Test: vr_runpanel_test (VR and flat).
+title VR hub: the Next Run panel by the teleporter
+map vrstart
+start -1150 -10 154 90
+god
+notarget
+hint In a headset: turn left: the Next Run panel (Run Setup's choices). Point a laser at a row and pull the trigger to change it; the lines at its top sum up the run. Then walk into the teleporter: the run starts with those choices at once, no Run Setup screen. On a flat screen there is no panel: the teleporter opens the Run Setup screen as before.

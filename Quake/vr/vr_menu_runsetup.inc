@@ -183,16 +183,12 @@ int runSetupGroupOf(const char* id)
     return runSetupGroupCount - 1;
 }
 
-// Registry row i: a cycle (Difficulty big: Item::Big), or a line while another's rule holds it.
-void runSetupRow(za::Vector<Item>& items, int i)
+// Registry row i: a cycle (Difficulty big: Item::Big), or a line while another's rule holds it (`keepHeight`: as high
+// as its row would be, the line in its middle: vrstart's Next Run panel never changes size).
+[[nodiscard]] Item runSetupFreeRow(int i)
 {
     const runsetup::Mutator& m = runsetup::at(i);
-    if (runsetup::forcedValue(i) >= 0)
-    {
-        items.pushBack(infoLine(runSetupHeldLine, i));
-        return;
-    }
-    za::Vector<Choice> choices;
+    za::Vector<Choice>       choices;
     for (int o = 0; o < m.optionCount(); o++)
     {
         const int v = m.order ? m.order[o] : o; // (the screen's order; the value kept: Mutator::order)
@@ -203,10 +199,25 @@ void runSetupRow(za::Vector<Item>& items, int i)
     {
         row = row.iconPicker(icons);
     }
-    items.pushBack(i == runsetup::find("skill") ? row.big() : row);
+    return i == runsetup::find("skill") ? row.big() : row;
 }
 
-void runSetupRegistryRows(za::Vector<Item>& items, bool skillHalls);
+void runSetupRow(za::Vector<Item>& items, int i, bool keepHeight = false)
+{
+    if (runsetup::forcedValue(i) >= 0)
+    {
+        Item line = infoLine(runSetupHeldLine, i);
+        if (keepHeight)
+        {
+            line.minHeight = fullHeight(runSetupFreeRow(i));
+        }
+        items.pushBack(ZA_MOVE(line));
+        return;
+    }
+    items.pushBack(runSetupFreeRow(i));
+}
+
+void runSetupRegistryRows(za::Vector<Item>& items, bool skillHalls, bool keepHeight = false);
 
 za::Vector<Item> pageRunSetup()
 {
@@ -310,7 +321,7 @@ za::Vector<Item> pageRunSetupHub()
     {
         items.pushBack(infoLine(runSetupHubLine, l));
     }
-    runSetupRegistryRows(items, true);
+    runSetupRegistryRows(items, true, true); // (a held row as high as its own: the size kept)
     for (Item& it : items)
     {
         it.mode = Item::VrOnly;
@@ -347,7 +358,7 @@ bool runSetupHubStart()
 
 // The registry's rows as the screen lists them (Difficulty unless `skillHalls`, then the presets, then the mutators in
 // their groups): the Run Setup screen's and vrstart's Next Run panel's alike.
-void runSetupRegistryRows(za::Vector<Item>& items, bool skillHalls)
+void runSetupRegistryRows(za::Vector<Item>& items, bool skillHalls, bool keepHeight)
 {
     for (int s = 0; s < 3; s++)
     {
@@ -372,7 +383,7 @@ void runSetupRegistryRows(za::Vector<Item>& items, bool skillHalls)
                 {
                     if (const int i = id ? runsetup::find(id) : -1; i >= 0 && shown(i))
                     {
-                        runSetupRow(items, i);
+                        runSetupRow(items, i, keepHeight);
                     }
                 }
                 for (int i = 0; g == runSetupGroupCount - 1 && i < runsetup::count(); i++)
@@ -386,7 +397,7 @@ void runSetupRegistryRows(za::Vector<Item>& items, bool skillHalls)
                         }
                         if (!listed)
                         {
-                            runSetupRow(items, i); // (a mutator in no group: the last's)
+                            runSetupRow(items, i, keepHeight); // (a mutator in no group: the last's)
                         }
                     }
                 }
@@ -401,7 +412,7 @@ void runSetupRegistryRows(za::Vector<Item>& items, bool skillHalls)
         {
             if (shown(i))
             {
-                runSetupRow(items, i);
+                runSetupRow(items, i, keepHeight);
             }
         }
     }
