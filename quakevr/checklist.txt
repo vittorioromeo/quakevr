@@ -34,6 +34,9 @@ VR: In the Pose Studio, press Page (bottom left of the panel) through Grips, Key
 VR: Hold a sword by its blade near the point and thrust it point first into a grunt: it stabs and sticks; swing the same hold across or pommel first: a pommel blow. {tags:vr,weapons} {test:embed_stab}
 VR: Stab a nailgun with a bayonet into a grunt, keep holding its grip and press eject: the magazine comes out as in the hand; a new one goes in from the other hand. {tags:vr,weapons} {test:embed_stab}
 VR: Stab with a gun, let go, then pick up a different weapon from the floor with that hand full: the old one drops at your hand, not flung across the room. {tags:vr,weapons} {test:embed_stab}
+VR: In the Pose Studio, page on to Subject: step the kind and the right and left weapons, press Respawn and the humanoid in front of you comes back with them where it stood; Armour and a piece's On/Off change it at once, Bayonet: On puts a bayonet on its gun. {tags:vr,enemies} {test:posestudio_pages}
+VR: In the Pose Studio's Aim page, turn Aim on and press Put at Off Hand with your left hand somewhere: the grunt's gun follows the red box in its Aim pose; Align to Target turns the Aim key until the Right readout is near 0 0, B/Y undoes it; Dazzle Live on the Dazzle pose shows the shield rising and falling. {tags:vr,enemies} {test:posestudio_pages}
+VR: In the Pose Studio's Strike page, pick a strike, step its keys, move a key's Place, Add Key After and Remove Key; on Helpers the Problems count changes as you pose a hand out of reach and Back to Here undoes several steps at once (Redo brings them back). {tags:vr,enemies} {test:posestudio_pages}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
