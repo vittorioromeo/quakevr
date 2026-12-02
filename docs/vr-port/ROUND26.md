@@ -17674,3 +17674,20 @@ behavior as any other pointy blade such as a dagger or sword."
   (the nailgun off its grip, wpnstate3's open), propbayonet (23) 36/0, embedghost (22) 93/0, vr_embed_test 47 (throwpoint
   + gibthrow) 11/1: "no blade left floating off the body it killed" (a 28 m/s throw stuck in a gibbed body: neither
   change touches a throw that fast).
+
+## Checklist tidy, 2026-12-03 (branch agent/cltidy3)
+
+His ask: "tidy up the checklist and organize it". quakevr/checklist.txt: no ticked line to retire (cl_retire_ticks: 0
+retired, 8 kept by a voice note; their text is kept word for word so his ticks still match, as is the one failed line,
+Arm-Swing Sprint). The [New] section (38 lines) sorted and the file regrouped by area into 13 sections (Installer;
+Quest standalone, now its own section; Menus and interface; VR body, locomotion and climbing; Weapons and reloading;
+Melee, bayonets and embedded blades; Armed humanoids; Arcane Dimensions; Quoth; Survival Arena; Multiplayer and
+splitscreen; Rig Studio and Pose Studio; Toolgun, recording and dev tools) with 45 sub-headings, a scene's lines next to
+each other. 14 lines merged into the line covering the same flow (the AD knights' own keys x3, the remote toolgun x2,
+the Pose Studio Strike page x2, dropped blades x3, the VR console x3, ropes x3, the AD knights in fights x2, the crossbow
+knight's rig x2, the dazzle Rig Studio entry x2, the desk seat's hurt feedback x2), 2 superseded lines dropped (the
+stick-flick kick: the kick is the right stick's click since vrkick2; the Armour Studio's shared knight tweaks: kept apart
+now): 208 item lines down to 192. Tags made consistent (prefix tags, tools on every studio line, body on the body and
+locomotion lines). The four lines that named `vr_systems_test 41/42` (automated tests, not scenes) now name
+`attach_bayonet` and a new scene `embed_drop` (a dagger, a sword, a shotgun and a bayonet in vrtesthall).
+checklist_tests_check 152/0.
