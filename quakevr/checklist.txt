@@ -15,11 +15,12 @@ btmenu: flat play: open the menu or console while bullet time (Z) is on; the gre
 Flat-screen or VR: in co-op, your partner's body shades the floor round his own feet, not as part of yours {tags:splitscreen,multiplayer} {test:coop_spawn}
 Flat-screen or VR: Debug > Tools > Texture Studio, Type Death Guard (AD) then Crossbow Knight (AD): Line Up shows five of them, Show the Masks and painting their texels work, Save then Reload keeps the edits; as shipped they look as before (AD's skins, undyed). {tags:flatscreen,vr,enemies,mods} {test:ad_knights_armed}
 With the desk seat in (vr_coop_flatseat), get the desk player hurt: the blood shows on his screen only, not in your headset; get hurt yourself: blood in your eyes, none on his screen. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
-Flat-screen: set Debug > Tunables > Front Kick: Stomp: Weapon Right (Raise) to 4 and stomp looking down: with a gun in each hand the right gun moves right and the left one left (mirrored); with the super shotgun in both hands both hands move right, and after swapping it to the left hand both move left. {tags:flatscreen,weapons} {test:flat_stomp_side}
-Flat-screen or VR: only enforcers with a gun wear a backpack (the two nailgun ones do, the sword one doesn't); kill one with a pack and look at the physics shapes: its ragdoll's chest stops at its back, and the pack is its own body, nothing left of it in the chest. {tags:vr,flatscreen,enemies} {test:enfpack2}
-Flat-screen or VR: the toolgun's Items tab has "Enforcer's Backpack": spawn one (also with Permanent on, then reload the map), it lies on the floor as the enforcer's pack, stays, and taking it gives ammo. {tags:vr,flatscreen,toolgun} {test:enfpack2}
 Flat-screen: Rig Studio on an AD death guard, then an AD crossbow knight (Pose Studio Data): the Kind says AD Death Guard / AD Crossbow Knight, both start with the same keys; move a crossbow knight key or grip and the death guard stays as it was (and the other way round) {tags:flatscreen,enemies,mods} {test:ad_knights_armed}
 Flat-screen or VR: the fumigator's poison sprayer is its own model now, like his mockup: a pistol grip under a rear block, a green-yellow glass tank in a riveted cage, a brass gauge and a red valve wheel on its top rail, a ribbed collar and a flared bell nozzle with holes; a grunt and a fumigator hold it, its back tank's hose goes into the fitting at its back, and its poison sprays out of the bell (in your hand too) {tags:vr,flatscreen,enemies,weapons} {test:poison_sprayer}
+Flat-screen: splitscreen (seat_join 1): give both seats the toolgun (impulse 169 each); seat 1 on Spawn, seat 2 on the Physgun at once (each its own tool); seat 2 spawns a crate, seat 1 picks it up with the physgun and drops it, seat 2 removes it: each change shows in both views {tags:flatscreen,splitscreen} {test:toolsync_split}
+Flat-screen or VR: multiplayer: a joined (remote) player with the toolgun spawns a crate, moves it with the physgun and removes it; the host and another client see each step {tags:vr,flatscreen,multiplayer} {test:toolsync_mp}
+Flat-screen or VR: In the Armour Studio, pick the Death Guard and then the Crossbow Knight (AD mounted): the status line says each has its own tweaks, and a tweak on one does not show on the other. {tags:vr,flatscreen,enemies,mods} {test:beaststudio}
+Flat-screen or VR: In the Pose Studio, the AD Death Guard and AD Crossbow Knight hold their weapons exactly as before; an edit of a knight pose changes neither of them. {tags:vr,flatscreen,enemies,mods} {test:adunshare}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
@@ -120,7 +121,6 @@ Climb a rope, a chain and a pole hand over hand: no grunt on any pull. {tags:vr,
 VR: climb a rope, a chain and a pole: each hand turned round it towards its side, knuckles pitched up a little, wrists natural, no arm/hand jitter while hanging or swinging; tweak Tunables > Rope Grip Turn by Side / Rope Grip Knuckles Up {tags:vr,physics} {test:ropes}
 VR: climb a rope and then a chain in the ropes hall and swing hard on each (pump it or push off a wall): your drawn hands and arms stay on the rope, smooth, with no shaking and no moment where a hand or wrist comes off it; the arms never look overstretched. {tags:vr} {test:ropes}
 ## Two players
-Flat-screen or VR: in a two-player game in the ropes hall both climb the same upright pole (from opposite sides, and one after the other; also on vrropes): both get on, neither is pushed off or stuck, and each sees the other's hands on the pole and legs round it. {tags:vr,flatscreen,physics,multiplayer} {test:ropes}
 
 [6. Armed humanoids, ragdolls and physics]
 ## Ragdolls and props

@@ -1388,17 +1388,18 @@ void releaseRagdoll(edict_t* player, int hand, const glm::vec3& velocity)
 // 2026-10-18): a kinematic anchor at the beam's point, driven to it each step (b3Body_SetTargetTransform: a velocity,
 // never set), and a motor joint from it to the point of the part the beam met. Its spring is linear only (at most
 // vr_toolgun_physgun_ragdoll_force times the ragdoll's weight): the part turns freely about that point, the rest of the
-// body hangs from it and swings. Its hold is a RagdollGrab of player 0 (no hand): an active ragdoll's drive gives that
-// part no strength as for a hand's; the struggles, the hands' drawing and QC's ragdollheld pass it by. At most one.
+// body hangs from it and swings. Its hold is a RagdollGrab of player -holder (no hand; toolsync: one per player, the
+// holder's client slot, 0 the first): an active ragdoll's drive gives that part no strength as for a hand's; the
+// struggles, the hands' drawing and QC's ragdollheld pass it by (player < 1). At most one a holder.
 
 constexpr float physgunHertz     = 6.f;  // the spring's rate (Hz), critically damped, as on the whole body's mass
 constexpr float physgunHertzMost = 30.f; // (Box3D's substeps at 288 Hz: well under a quarter of that)
 
-[[nodiscard]] int physgunIndex()
+[[nodiscard]] int physgunIndex(int holder)
 {
     for (int i = 0; i < static_cast<int>(world->ragdollGrabs.size()); i++)
     {
-        if (world->ragdollGrabs[static_cast<za::SizeT>(i)].player == 0)
+        if (world->ragdollGrabs[static_cast<za::SizeT>(i)].player == -holder)
         {
             return i;
         }
@@ -1479,14 +1480,21 @@ constexpr float physgunHertzMost = 30.f; // (Box3D's substeps at 288 Hz: well un
     return best;
 }
 
-bool physgunGrab(int num, const glm::vec3& from, const glm::vec3& dir, float range, const glm::vec3& fallback, int& partOut, float& distance)
+bool physgunGrab(int              holder,
+                 int              num,
+                 const glm::vec3& from,
+                 const glm::vec3& dir,
+                 float            range,
+                 const glm::vec3& fallback,
+                 int&             partOut,
+                 float&           distance)
 {
     RagdollBodies* r = ragdollOf(num);
     if (!r || r->count <= 0)
     {
         return false;
     }
-    if (const int old = physgunIndex(); old >= 0)
+    if (const int old = physgunIndex(holder); old >= 0)
     {
         endGrab(old);
     }
@@ -1506,7 +1514,7 @@ bool physgunGrab(int num, const glm::vec3& from, const glm::vec3& dir, float ran
     const glm::vec3    grip = world->toU(point);
     const b3BodyId     body = r->body[static_cast<za::SizeT>(part)];
     World::RagdollGrab g;
-    g.player                 = 0;
+    g.player                 = -holder;
     g.hand                   = -1;
     g.num                    = num;
     g.part                   = part;
@@ -1545,9 +1553,9 @@ bool physgunGrab(int num, const glm::vec3& from, const glm::vec3& dir, float ran
     return true;
 }
 
-void physgunRelease(const glm::vec3& velocity)
+void physgunRelease(int holder, const glm::vec3& velocity)
 {
-    const int index = physgunIndex();
+    const int index = physgunIndex(holder);
     if (index < 0)
     {
         return;
@@ -2259,7 +2267,7 @@ void syncRagdollGrabs(float dt)
     for (int i = static_cast<int>(world->ragdollGrabs.size()) - 1; i >= 0; i--)
     {
         World::RagdollGrab& g = world->ragdollGrabs[static_cast<za::SizeT>(i)];
-        if (g.player == 0)
+        if (g.player <= 0)
         {
             if (!physgunFrame(g, dt))
             {
@@ -2734,7 +2742,8 @@ void ragdollRelease(edict_t* player, int hand, const glm::vec3& velocity)
     }
 }
 
-bool physgunRagdollGrab(int              num,
+bool physgunRagdollGrab(int              holder,
+                        int              num,
                         const glm::vec3& from,
                         const glm::vec3& dir,
                         float            range,
@@ -2742,12 +2751,12 @@ bool physgunRagdollGrab(int              num,
                         int&             part,
                         float&           distance)
 {
-    return world && physgunGrab(num, from, dir, range, fallback, part, distance);
+    return world && holder >= 0 && physgunGrab(holder, num, from, dir, range, fallback, part, distance);
 }
 
-bool physgunRagdollMove(const glm::vec3& target)
+bool physgunRagdollMove(int holder, const glm::vec3& target)
 {
-    const int index = world ? physgunIndex() : -1;
+    const int index = world ? physgunIndex(holder) : -1;
     if (index < 0)
     {
         return false;
@@ -2756,17 +2765,17 @@ bool physgunRagdollMove(const glm::vec3& target)
     return true;
 }
 
-void physgunRagdollRelease(const glm::vec3& velocity)
+void physgunRagdollRelease(int holder, const glm::vec3& velocity)
 {
     if (world)
     {
-        physgunRelease(velocity);
+        physgunRelease(holder, velocity);
     }
 }
 
-bool physgunRagdollPoints(glm::vec3& grip, glm::vec3& root)
+bool physgunRagdollPoints(int holder, glm::vec3& grip, glm::vec3& root)
 {
-    const int                 index = world ? physgunIndex() : -1;
+    const int                 index = world ? physgunIndex(holder) : -1;
     const World::RagdollGrab* g     = index >= 0 ? &world->ragdollGrabs[static_cast<za::SizeT>(index)] : nullptr;
     const RagdollBodies*      r     = g ? ragdollOf(g->num) : nullptr;
     if (!r || g->part >= r->count || B3_IS_NULL(g->joint) || !b3Joint_IsValid(g->joint))

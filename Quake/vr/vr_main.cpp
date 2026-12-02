@@ -2764,20 +2764,21 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_ragdoll_rig_hulls_test", ragdoll::rigHullsTest_f);
     Cmd_AddCommand("vr_ragdoll_info", ragdoll::info_f);
     Cmd_AddCommand("vr_torso_report", torso::report_f);
-    bodytrack::registerCommands();  // vr_bodytrack_status, vr_bodytrack_stats
-    dlightmap::registerCommands();  // vr_gl_world_dlmap_info
-    seated::registerCommands();     // vr_seated_status, vr_crouch_toggle, vr_seated_height_now
-    seat::registerCommands();       // vr_seat_test (splitscreen seats: two seats' state kept apart)
-    seat::registerPlayCommands();   // seat_join, seat_leave, vr_seat_play_test (seats joining the local game)
-    seat::registerRenderCommands(); // vr_seat_render_test (each seat drawn in its tile)
-    seat::registerViewCommands();   // vr_seat_view_test (splitview: what each seat draws of the others)
-    ao::registerSeatTest();         // vr_ao_seat_test (aoseat: each seat's occluders round its own view)
-    flatfeet::init();               // vr_feet_floor, vr_flat_feet_test (flatfeet: the drawn feet on the floor)
-    seat::registerMenuCommands();   // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
-    seat::registerSyncCommands();   // vr_seat_sync_test (splitsync)
-    seat::registerLocalCommands();  // vr_seat_local_test (seatlocal: the seat matrix)
-    seat::registerMixedCommands();  // vr_seat_mixed_test (mixedseats: the headset's seat and the desk seat)
-    seat::registerJoinCommands();   // menu_splitscreen (the join screen), vr_split_join_test
+    bodytrack::registerCommands();    // vr_bodytrack_status, vr_bodytrack_stats
+    dlightmap::registerCommands();    // vr_gl_world_dlmap_info
+    seated::registerCommands();       // vr_seated_status, vr_crouch_toggle, vr_seated_height_now
+    seat::registerCommands();         // vr_seat_test (splitscreen seats: two seats' state kept apart)
+    seat::registerPlayCommands();     // seat_join, seat_leave, vr_seat_play_test (seats joining the local game)
+    seat::registerRenderCommands();   // vr_seat_render_test (each seat drawn in its tile)
+    seat::registerViewCommands();     // vr_seat_view_test (splitview: what each seat draws of the others)
+    ao::registerSeatTest();           // vr_ao_seat_test (aoseat: each seat's occluders round its own view)
+    flatfeet::init();                 // vr_feet_floor, vr_flat_feet_test (flatfeet: the drawn feet on the floor)
+    seat::registerMenuCommands();     // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
+    seat::registerSyncCommands();     // vr_seat_sync_test (splitsync)
+    seat::registerLocalCommands();    // vr_seat_local_test (seatlocal: the seat matrix)
+    seat::registerToolsyncCommands(); // vr_toolsync_split_test (toolsync2)
+    seat::registerMixedCommands();    // vr_seat_mixed_test (mixedseats: the headset's seat and the desk seat)
+    seat::registerJoinCommands();     // menu_splitscreen (the join screen), vr_split_join_test
     Cmd_AddCommand("vr_body_crouch_report", body::crouchReport_f);
     Cmd_AddCommand("vr_body_neck_report", avatar::neckReport_f);
     Cmd_AddCommand("vr_flat_holster_bob_report", body::flatHolsterBobReport_f);
@@ -3079,7 +3080,15 @@ extern "C" void VR_BeginFrame()
     {
         QVR_TRACY_SCOPE(zoneToolgunAndBrushes, "frame setup: toolgun and brushes"); // (profiling builds only)
         input::roomscaleJump(hands::current());
-        toolgun::frame(hands::current());     // the toolgun's tools, with the hands of this frame
+        toolgun::frame(hands::current());        // the toolgun's tools, with the hands of this frame
+        for (int s = 1; s < seat::maxSeats; s++) // (toolsync) each other seat's toolgun: its own aim, tools and panel
+        {
+            if (seat::plays(s))
+            {
+                const seat::Scope in(seat::at(s));
+                toolgun::frame(hands::current());
+            }
+        }
         arenacards::frame(hands::current());  // the Survival Arena's perk cards: the offer, the panel, the lasers
         weaponwheel::frame(hands::current()); // the weapon wheel: its cursor, the lit slot (vr_weaponwheel.cpp)
         waveeditor::frame(hands::current());  // the Arena Wave Editor's panel and lasers, in a headset

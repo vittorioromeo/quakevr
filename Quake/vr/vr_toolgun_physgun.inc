@@ -2,124 +2,165 @@
 // Split from vr_toolgun.cpp (a move): included where it was, so it shares that file's (anonymous-namespace) state.
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The physgun.
+// The physgun (toolsync: the seat holds, aims and moves; DragStart, DragMove and DragEnd change the game, served).
+
+// What the seat reads of an entity it aims at: the server's own when it hosts, else its client's copy (a remote
+// client: no props' or ragdolls' flags, so it holds anything as a monster is held, turned about up only).
+struct EntityRead
+{
+    glm::vec3 origin{0.f}, angles{0.f};
+    bool      brush{false}, prop{false}, ragdoll{false};
+};
+
+[[nodiscard]] bool readEntity(int num, EntityRead& r)
+{
+    if (toolact::hosting())
+    {
+        const progs::ServerVm vm;
+        if (num <= 0 || num >= qcvm->num_edicts || EDICT_NUM(num)->free)
+        {
+            return false;
+        }
+        edict_t* e   = EDICT_NUM(num);
+        r.origin     = geom::vec(e->v.origin);
+        r.angles     = geom::vec(e->v.angles);
+        const int mi = static_cast<int>(e->v.modelindex);
+        r.brush      = mi > 0 && mi < MAX_MODELS && sv.models[mi] && sv.models[mi]->type == mod_brush;
+        r.prop       = isRigidProp(e);
+        r.ragdoll    = !r.prop && box3d::isRagdoll(num);
+        return true;
+    }
+    if (num <= 0 || num >= cl.num_entities || !cl_entities[num].model)
+    {
+        return false;
+    }
+    const entity_t& ce = cl_entities[num];
+    r.origin           = geom::vec(ce.origin);
+    r.angles           = geom::vec(ce.angles);
+    r.brush            = ce.model->type == mod_brush;
+    return true;
+}
+
+// The server's hold of each player's physgun (seat-shared: the server's, by client slot), and the actor's.
+struct ServerDrag
+{
+    int   num{0};
+    bool  prop{false};
+    bool  ragdoll{false};
+    float along{0.f}; // a ragdoll's: its grab's distance past the aim's (the spring's target that much further out)
+};
+// seat-shared: the server's, by client slot
+ServerDrag serverDrags[MAX_SCOREBOARD];
+
+// The actor's client slot (0 the first; -1 none): its hold here, its ragdoll spring in box3d (one each).
+[[nodiscard]] int actorSlot()
+{
+    edict_t* const p    = toolact::actor();
+    const int      slot = p ? NUM_FOR_EDICT(p) - 1 : -1;
+    return slot >= 0 && slot < MAX_SCOREBOARD ? slot : -1;
+}
+
+[[nodiscard]] ServerDrag* actorDrag()
+{
+    const int slot = actorSlot();
+    return slot >= 0 ? &serverDrags[slot] : nullptr;
+}
 
 void dragStart(int num)
 {
-    if (const int ladder = ladders::ofBrushEntity(num))
+    if (toolact::hosting())
     {
-        num = ladder; // (a ladder's rail or rung: the ladder, its brushes made again where it is let go)
+        const progs::ServerVm vm;
+        if (const int ladder = ladders::ofBrushEntity(num))
+        {
+            num = ladder; // (a ladder's rail or rung: the ladder, its brushes made again where it is let go)
+        }
+        if (brushes::ofEntity(num))
+        {
+            Con_Printf("toolgun: a box moves with the Brush tool (on its grid)\n");
+            return;
+        }
     }
-    if (brushes::ofEntity(num))
+    EntityRead r;
+    if (!readEntity(num, r))
     {
-        Con_Printf("toolgun: a box moves with the Brush tool (on its grid)\n");
         return;
     }
-    edict_t* e           = EDICT_NUM(num);
-    Drag&    d           = tg().drag;
+    Drag& d              = tg().drag;
     d                    = {};
     d.num                = num;
-    d.prop               = isRigidProp(e);
+    d.prop               = r.prop;
+    d.ragdoll            = r.ragdoll;
     d.distance           = tg().aim.targetDistance;
     const glm::vec3 grab = tg().aim.from + tg().aim.dir * d.distance;
-    d.offset             = geom::vec(e->v.origin) - grab;
-    d.angles             = geom::vec(e->v.angles);
-    d.last               = geom::vec(e->v.origin);
+    d.offset             = r.origin - grab;
+    d.angles             = r.angles;
+    d.last               = d.ragdoll ? grab : r.origin;
     throwing::pointReset();
-    const int mi = static_cast<int>(e->v.modelindex);
-    d.brush      = mi > 0 && mi < MAX_MODELS && sv.models[mi] && sv.models[mi]->type == mod_brush;
-    d.hand0      = held::axesFromAngles(&tg().handRot[0], true);
-    d.handYaw    = tg().handRot.y;
-    d.handTurn   = 0.f;
-    d.axes0      = held::axesFromAngles(e->v.angles, d.brush);
-    d.since      = qcvm->time;
-    if (d.prop)
+    d.brush    = r.brush;
+    d.hand0    = held::axesFromAngles(&tg().handRot[0], true);
+    d.handYaw  = tg().handRot.y;
+    d.handTurn = 0.f;
+    d.axes0    = held::axesFromAngles(&r.angles[0], d.brush);
+    d.since    = toolact::hosting() ? qcvm->time : cl.time;
+    if (d.ragdoll)
     {
-        box3d::setPinned(num, true);
+        const progs::ServerVm vm;
+        d.part = box3d::ragdollBone(num, grab); // (the part nearest, for vr_toolgun_status)
     }
-    else if (box3d::isRagdoll(num))
+    toolact::Action a;
+    a.op        = toolact::Op::DragStart;
+    a.num       = num;
+    a.a         = tg().aim.from;
+    a.b         = tg().aim.dir;
+    a.distance  = d.distance;
+    a.range     = tg().aim.worldDistance;
+    tg().sentTo = tg().sentAngles = tg().sentPoint = glm::vec3{1e30f};
+    const toolact::Result res                      = toolact::submit(a);
+    if (!res.ok && !res.sent)
     {
-        d.part      = box3d::ragdollBone(num, grab); // (the old way's: the part nearest, for vr_toolgun_status)
-        float along = 0.f;
-        if (box3d::physgunRagdollGrab(num, tg().aim.from, tg().aim.dir, tg().aim.worldDistance, grab, d.part, along))
-        {
-            d.ragdoll  = true;
-            d.distance = za::max(along, 16.f);
-            d.last     = tg().aim.from + tg().aim.dir * d.distance;
-        }
-        Con_Printf("toolgun: physgun holds %d %s's ragdoll by part %d %s at %.0f units\n",
-                   num,
-                   PR_GetString(e->v.classname),
-                   d.part,
-                   d.ragdoll ? "on a spring" : "by its origin",
-                   d.distance);
+        d = {}; // (served here and refused: nothing held)
         return;
     }
-    Con_Printf("toolgun: physgun holds %d %s at %.0f units\n", num, PR_GetString(e->v.classname), d.distance);
+    // Served here: where the spring pulls (its part's point, past the beam's), for the throw's swing and the status.
+    d.along = res.ok ? res.value : 0.f;
+    d.last += tg().aim.dir * d.along;
 }
 
 void dragEnd(bool freeze)
-{
-    Drag& d = tg().drag;
-    if (!d.num || d.num >= qcvm->num_edicts || EDICT_NUM(d.num)->free)
-    {
-        d = {};
-        return;
-    }
-    edict_t* e = EDICT_NUM(d.num);
-    if (d.ragdoll)
-    {
-        // Let go: the spring gone, the held part keeps the beam's swing (its entity was never moved).
-        const glm::vec3 v = throwing::kindCap(throwing::Kind::Physgun, throwing::pointEstimate(d.clock).vel);
-        box3d::physgunRagdollRelease(v);
-        Con_Printf("toolgun: physgun let go of %d %s's ragdoll at %.0f u/s\n",
-                   d.num,
-                   PR_GetString(e->v.classname),
-                   glm::length(v));
-        d = {};
-        return;
-    }
-    e->v.flags = static_cast<float>(static_cast<int>(e->v.flags) & ~FL_ONGROUND);
-    if (d.prop && freeze)
-    {
-        VectorCopy(vec3_origin, e->v.velocity);
-        Con_Printf("toolgun: froze %d %s\n", d.num, PR_GetString(e->v.classname));
-    }
-    else
-    {
-        // Let go: it falls, with the beam's swing (a prop: its body made dynamic again with it).
-        const glm::vec3 v = throwing::kindCap(throwing::Kind::Physgun, throwing::pointEstimate(d.clock).vel);
-        e->v.velocity[0]  = v.x;
-        e->v.velocity[1]  = v.y;
-        e->v.velocity[2]  = v.z;
-        VR_FindRadius_MayMove(e); // (findradiusmoving's movers)
-        if (d.prop)
-        {
-            box3d::setPinned(d.num, false);
-            setFieldVec(e, fields().vr_spin, glm::vec3{0.f});
-        }
-        Con_Printf("toolgun: physgun let go of %d %s at %.0f u/s\n", d.num, PR_GetString(e->v.classname), glm::length(v));
-    }
-    permanent::moved(d.num); // (a permanent one: its entry where it comes to rest)
-    d = {};
-}
-
-void dragFrame(float dt)
 {
     Drag& d = tg().drag;
     if (!d.num)
     {
         return;
     }
-    if (d.num >= qcvm->num_edicts || EDICT_NUM(d.num)->free || !tg().aim.valid)
+    toolact::Action a;
+    a.op   = toolact::Op::DragEnd;
+    a.num  = d.num;
+    a.kind = freeze ? 1 : 0;
+    // Let go: with the beam's swing, sampled as a hand's (smoothed as a hand's throw: throwing::pointEstimate).
+    a.a = throwing::kindCap(throwing::Kind::Physgun, throwing::pointEstimate(d.clock).vel);
+    d   = {};
+    (void)toolact::submit(a);
+}
+
+void dragFrame(float dt)
+{
+    Drag&      d = tg().drag;
+    EntityRead r;
+    if (!d.num)
+    {
+        return;
+    }
+    if (!tg().aim.valid || !readEntity(d.num, r))
     {
         d = {};
         return;
     }
-    edict_t*  e = EDICT_NUM(d.num);
     glm::vec3 fwd, right;
     levelAxes(tg().aim.dir, fwd, right);
     const glm::vec3 grab   = tg().aim.from + tg().aim.dir * za::max(d.distance, 16.f);
+    const glm::vec3 point  = grab + right * d.slide.x + glm::vec3{0.f, 0.f, d.slide.y};
     const auto      follow = [dt](const glm::vec3& to)
     {
         Drag& d = tg().drag;
@@ -131,17 +172,38 @@ void dragFrame(float dt)
         }
         d.last = to;
     };
+    // The move sent when it moved (a remote client's reliable stream carries no still frames).
+    const auto move = [&point](const glm::vec3& to, const glm::vec3& angles)
+    {
+        constexpr float still = 0.01f;
+        if (!toolact::hosting() && glm::length(to - tg().sentTo) < still &&
+            glm::length(angles - tg().sentAngles) < still && glm::length(point - tg().sentPoint) < still)
+        {
+            return true;
+        }
+        tg().sentTo     = to;
+        tg().sentAngles = angles;
+        tg().sentPoint  = point;
+        toolact::Action a;
+        a.op                    = toolact::Op::DragMove;
+        a.num                   = tg().drag.num;
+        a.a                     = to;
+        a.b                     = tg().aim.dir;
+        a.c                     = angles;
+        a.d                     = point;
+        const toolact::Result r = toolact::submit(a);
+        return r.ok || r.sent;
+    };
     if (d.ragdoll)
     {
         // A ragdoll: its spring's target the beam's point (the sticks' moves on it); nothing turns it.
-        const glm::vec3 to = grab + right * d.slide.x + glm::vec3{0.f, 0.f, d.slide.y};
-        if (!box3d::physgunRagdollMove(to))
+        if (!move(point, d.angles))
         {
             Con_Printf("toolgun: physgun lost %d (its ragdoll gone)\n", d.num);
             d = {};
             return;
         }
-        follow(to);
+        follow(point + tg().aim.dir * d.along);
         return;
     }
     // X/A held: its angles snap to whole steps of vr_toolgun_snap degrees; let go, the snap is kept (baked into the turn).
@@ -208,20 +270,142 @@ void dragFrame(float dt)
         }
     }
     to += right * d.slide.x + glm::vec3{0.f, 0.f, d.slide.y};
-    e->v.origin[0] = to.x;
-    e->v.origin[1] = to.y;
-    e->v.origin[2] = to.z;
-    e->v.angles[0] = angles[0];
-    e->v.angles[1] = angles[1];
-    e->v.angles[2] = angles[2];
-    VectorCopy(vec3_origin, e->v.velocity);
-    if (!d.prop)
+    if (!move(to, glm::vec3{angles[0], angles[1], angles[2]}))
+    {
+        d = {};
+        return;
+    }
+    follow(to);
+}
+
+} // namespace
+
+// DragStart served: the player's physgun takes the entity (a prop pinned; a ragdoll on a spring at the beam's point).
+qvr::toolact::Result qvr::toolact::serve::dragStart(const Action& a)
+{
+    TOOLACT_SERVES();
+    ServerDrag* const sd = actorDrag();
+    if (!sd || a.num <= svs.maxclients || a.num >= qcvm->num_edicts || EDICT_NUM(a.num)->free)
+    {
+        return {};
+    }
+    edict_t* e = EDICT_NUM(a.num);
+    *sd        = {};
+    sd->num    = a.num;
+    sd->prop   = isRigidProp(e);
+    if (sd->prop)
+    {
+        box3d::setPinned(a.num, true);
+    }
+    else if (box3d::isRagdoll(a.num))
+    {
+        const glm::vec3 grab  = a.a + a.b * a.distance;
+        int             part  = box3d::ragdollBone(a.num, grab);
+        float           along = 0.f;
+        if (box3d::physgunRagdollGrab(actorSlot(), a.num, a.a, a.b, a.range, grab, part, along))
+        {
+            sd->ragdoll = true;
+            sd->along   = za::max(along, 16.f) - za::max(a.distance, 16.f);
+        }
+        Con_Printf("toolgun: physgun holds %d %s's ragdoll by part %d %s at %.0f units\n",
+                   a.num,
+                   PR_GetString(e->v.classname),
+                   part,
+                   sd->ragdoll ? "on a spring" : "by its origin",
+                   sd->ragdoll ? za::max(along, 16.f) : a.distance);
+        return {true, a.num, false, sd->along};
+    }
+    Con_Printf("toolgun: physgun holds %d %s at %.0f units\n", a.num, PR_GetString(e->v.classname), a.distance);
+    return {true, a.num};
+}
+
+// DragMove served: the held entity where the player's beam has it (a ragdoll: its spring's target).
+qvr::toolact::Result qvr::toolact::serve::dragMove(const Action& a)
+{
+    TOOLACT_SERVES();
+    ServerDrag* const sd = actorDrag();
+    if (!sd || !sd->num || sd->num != a.num || a.num >= qcvm->num_edicts || EDICT_NUM(a.num)->free)
+    {
+        return {};
+    }
+    if (sd->ragdoll)
+    {
+        if (!box3d::physgunRagdollMove(actorSlot(), a.d + a.b * sd->along))
+        {
+            Con_Printf("toolgun: physgun lost %d (its ragdoll gone)\n", a.num);
+            *sd = {};
+            return {};
+        }
+        return {true, a.num};
+    }
+    edict_t* e = EDICT_NUM(a.num);
+    for (int k = 0; k < 3; k++)
+    {
+        e->v.origin[k]   = a.a[k];
+        e->v.angles[k]   = a.c[k];
+        e->v.velocity[k] = 0.f;
+    }
+    if (!sd->prop)
     {
         e->v.flags = static_cast<float>(static_cast<int>(e->v.flags) | FL_ONGROUND); // (held up: no fall while held)
     }
     SV_LinkEdict(e, false);
-    follow(to);
+    return {true, a.num};
 }
+
+// DragEnd served: let go with the beam's swing (a prop's body dynamic again), or a prop frozen where it is.
+qvr::toolact::Result qvr::toolact::serve::dragEnd(const Action& a)
+{
+    TOOLACT_SERVES();
+    ServerDrag* const sd = actorDrag();
+    if (!sd || !sd->num || sd->num != a.num)
+    {
+        return {};
+    }
+    const ServerDrag held = *sd;
+    *sd                   = {};
+    if (a.num >= qcvm->num_edicts || EDICT_NUM(a.num)->free)
+    {
+        return {};
+    }
+    edict_t* e = EDICT_NUM(a.num);
+    if (held.ragdoll)
+    {
+        // Let go: the spring gone, the held part keeps the beam's swing (its entity was never moved).
+        box3d::physgunRagdollRelease(actorSlot(), a.a);
+        Con_Printf("toolgun: physgun let go of %d %s's ragdoll at %.0f u/s\n",
+                   a.num,
+                   PR_GetString(e->v.classname),
+                   glm::length(a.a));
+        return {true, a.num};
+    }
+    e->v.flags = static_cast<float>(static_cast<int>(e->v.flags) & ~FL_ONGROUND);
+    if (held.prop && a.kind)
+    {
+        VectorCopy(vec3_origin, e->v.velocity);
+        Con_Printf("toolgun: froze %d %s\n", a.num, PR_GetString(e->v.classname));
+    }
+    else
+    {
+        // Let go: it falls, with the beam's swing (a prop: its body made dynamic again with it).
+        for (int k = 0; k < 3; k++)
+        {
+            e->v.velocity[k] = a.a[k];
+        }
+        VR_FindRadius_MayMove(e); // (findradiusmoving's movers)
+        if (held.prop)
+        {
+            box3d::setPinned(a.num, false);
+            setFieldVec(e, fields().vr_spin, glm::vec3{0.f});
+        }
+        Con_Printf("toolgun: physgun let go of %d %s at %.0f u/s\n", a.num, PR_GetString(e->v.classname), glm::length(a.a));
+    }
+    permanent::moved(a.num); // (a permanent one: its entry where it comes to rest)
+    return {true, a.num};
+}
+
+namespace
+{
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The scale tool's gizmo.
@@ -293,8 +477,19 @@ void dragFrame(float dt)
     return best;
 }
 
+// The scale tool's new scale on `num` (toolsync: the Scale action; applyScale serves it).
 void setScale(int num, const glm::vec3& k)
 {
+    toolact::Action a;
+    a.op  = toolact::Op::Scale;
+    a.num = num;
+    a.a   = k;
+    (void)toolact::submit(a);
+}
+
+void applyScale(int num, const glm::vec3& k)
+{
+    TOOLACT_SERVES();
     edict_t*        e       = EDICT_NUM(num);
     const glm::vec3 clamped = glm::clamp(k, glm::vec3{0.1f}, glm::vec3{10.f});
     const glm::vec3 old     = scaleOf(e);
@@ -417,32 +612,47 @@ void drawGizmo(const Gizmo& g)
 
 void jointShot(int num, const glm::vec3& at, const glm::vec3& normal)
 {
-    edict_t* e = EDICT_NUM(num);
-    if (!isRigidProp(e))
+    EntityRead r;
+    if (!readEntity(num, r))
     {
-        Con_Printf("toolgun: %s is not a physics prop\n", PR_GetString(e->v.classname));
         return;
     }
-    const glm::vec3 origin{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
+    const char* name = "";
+    if (toolact::hosting())
+    {
+        const progs::ServerVm vm;
+        name = PR_GetString(EDICT_NUM(num)->v.classname);
+        if (!r.prop)
+        {
+            Con_Printf("toolgun: %s is not a physics prop\n", name);
+            return;
+        }
+    }
+    toolact::Action a;
+    a.num = num;
     if (jointKind() == unjoin)
     {
-        Con_Printf("toolgun: removed %d joints of %d\n", box3d::removeToolJoints(num), num);
+        a.op            = toolact::Op::Unjoin;
         tg().jointFirst = 0;
+        (void)toolact::submit(a);
         return;
     }
-    if (!tg().jointFirst || tg().jointFirst == num || tg().jointFirst >= qcvm->num_edicts || EDICT_NUM(tg().jointFirst)->free)
+    EntityRead first;
+    if (!tg().jointFirst || tg().jointFirst == num || !readEntity(tg().jointFirst, first))
     {
         tg().jointFirst = num;
-        tg().jointLocal = glm::transpose(held::axesFromAngles(e->v.angles, false)) * (at - origin);
-        Con_Printf("toolgun: joint from %d %s\n", num, PR_GetString(e->v.classname));
+        tg().jointLocal = glm::transpose(held::axesFromAngles(&r.angles[0], false)) * (at - r.origin);
+        Con_Printf("toolgun: joint from %d %s\n", num, name);
         return;
     }
-    edict_t*        first = EDICT_NUM(tg().jointFirst);
-    const glm::vec3 atA   = geom::vec(first->v.origin) + held::axesFromAngles(first->v.angles, false) * tg().jointLocal;
-    const auto      kind  = static_cast<box3d::ToolJoint>(jointKind());
-    const bool      made  = box3d::addToolJoint(tg().jointFirst, num, kind, atA, at, normal);
-    Con_Printf("toolgun: %s %d to %d: %s\n", jointNames[jointKind()], tg().jointFirst, num, made ? "joined" : "not joined (no body)");
+    a.op            = toolact::Op::Joint;
+    a.num2          = tg().jointFirst;
+    a.kind          = jointKind();
+    a.a             = first.origin + held::axesFromAngles(&first.angles[0], false) * tg().jointLocal;
+    a.b             = at;
+    a.c             = normal;
     tg().jointFirst = 0;
+    (void)toolact::submit(a);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -566,3 +776,49 @@ void ghostHoldFrame(const hands::State& s, float dt)
         tg().turn.y += turned;
     }
 }
+
+} // namespace
+
+// Scale served: the entity's new scale (its box grown with it).
+qvr::toolact::Result qvr::toolact::serve::scale(const Action& a)
+{
+    TOOLACT_SERVES();
+    if (a.num <= svs.maxclients || a.num >= qcvm->num_edicts || EDICT_NUM(a.num)->free)
+    {
+        return {};
+    }
+    applyScale(a.num, a.a);
+    return {true, a.num};
+}
+
+// Joint served: two physics props joined, at the points the player shot.
+qvr::toolact::Result qvr::toolact::serve::joint(const Action& a)
+{
+    TOOLACT_SERVES();
+    for (const int n : {a.num, a.num2})
+    {
+        if (n <= svs.maxclients || n >= qcvm->num_edicts || EDICT_NUM(n)->free || !isRigidProp(EDICT_NUM(n)))
+        {
+            return {};
+        }
+    }
+    const int  kind = za::clamp(a.kind, 0, static_cast<int>(box3d::ToolJoint::Count) - 1);
+    const bool made = box3d::addToolJoint(a.num2, a.num, static_cast<box3d::ToolJoint>(kind), a.a, a.b, a.c);
+    Con_Printf("toolgun: %s %d to %d: %s\n", jointNames[kind], a.num2, a.num, made ? "joined" : "not joined (no body)");
+    return {made, a.num};
+}
+
+// Unjoin served: a prop's joints removed.
+qvr::toolact::Result qvr::toolact::serve::unjoin(const Action& a)
+{
+    TOOLACT_SERVES();
+    if (a.num < 0 || a.num >= qcvm->num_edicts || (a.num > 0 && EDICT_NUM(a.num)->free))
+    {
+        return {};
+    }
+    Con_Printf("toolgun: removed %d joints of %d\n", box3d::removeToolJoints(a.num), a.num);
+    return {true, a.num};
+}
+
+namespace
+{

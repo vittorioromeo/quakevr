@@ -113,7 +113,8 @@ void pick(int num)
 
 void probeLook();
 void removeTarget(int num, bool quiet = false);
-void traceFrame(); // (vr_toolgun_spawn_trace)
+void hostRemove(int num, bool quiet = true); // (the host's own removal, through the one path: its tests, the ghost's probe)
+void traceFrame();                           // (vr_toolgun_spawn_trace)
 
 // Where the ghost stands: on ghostPoint (or where it was fixed), moved by the offsets along the gun's level way, facing
 // you, turned by the turn.
@@ -141,7 +142,8 @@ void updateGhost()
         // top), else standing where the ghost stands, facing you (vr_ladders.cpp placeAt).
         const Aim& a          = tg().aim;
         const bool thingFirst = a.target && a.target != a.hitEntity && a.targetDistance < a.worldDistance;
-        if (!gh().ghostHold.fixed && !thingFirst && a.normal != glm::vec3{0.f} && za::fabs(a.normal.z) < 0.7f)
+        if (toolact::hosting() && !gh().ghostHold.fixed && !thingFirst && a.normal != glm::vec3{0.f} &&
+            za::fabs(a.normal.z) < 0.7f)
         {
             const progs::ServerVm vm;
             glm::vec3             foot{0.f};
@@ -200,15 +202,17 @@ void probeLook()
         return;
     }
     look.tries++;
-    const progs::ToolSpawn plain; // (the ghost the plain monster, as spawnChoice makes it)
-    edict_t*               e = box3d::spawnClass(sel.classname,
-                                                 tg().ghostOrigin,
-                                                 tg().ghostAngles,
-                                                 sel.setModel ? sel.model : nullptr,
-                                                 sel.key[0] ? sel.key : nullptr,
-                                                 sel.value,
-                                                 true,
-                                                 sel.weaponFlags);
+    TOOLACT_HOST_ONLY("the ghost's probe: made and removed at once, on the host (sv.active), never seen");
+    const toolact::HostScope host;
+    const progs::ToolSpawn   plain; // (the ghost the plain monster, as spawnChoice makes it)
+    edict_t*                 e = box3d::spawnClass(sel.classname,
+                                                   tg().ghostOrigin,
+                                                   tg().ghostAngles,
+                                                   sel.setModel ? sel.model : nullptr,
+                                                   sel.key[0] ? sel.key : nullptr,
+                                                   sel.value,
+                                                   true,
+                                                   sel.weaponFlags);
     if (!e)
     {
         return;
@@ -227,7 +231,7 @@ void probeLook()
         look.vr.scaleOrigin = fieldVec(e, fields().model_scale_origin);
         look.vr.offset      = fieldVec(e, fields().model_offset);
     }
-    removeTarget(NUM_FOR_EDICT(e), true);
+    hostRemove(NUM_FOR_EDICT(e));
 }
 
 // The toolgun's armour on the monster just spawned (QC VR_AgArmor_Toolgun: `armour` 0 none, the skill's roll stripped
@@ -235,13 +239,14 @@ void probeLook()
 // page's on a beast (a beast's slots of them: VR_AgArmor_Give).
 void toolArmour(edict_t* e, float armour, float pieces)
 {
+    TOOLACT_HOST_ONLY("also the scenarios' armour on their own spawns (armArmedSpawn); else spawnChoice's, served");
     const func_t fn = qvr::progs::findFunction("VR_AgArmor_Toolgun");
     if (!fn || e->free)
     {
         return;
     }
     pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(progs::seatPlayer());
+    pr_global_struct->self = EDICT_TO_PROG(actorPlayer());
     G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
     G_FLOAT(OFS_PARM1)     = static_cast<float>(za::clamp(static_cast<int>(armour), 0, 4));
     G_FLOAT(OFS_PARM2)     = static_cast<float>(za::clamp(static_cast<int>(pieces), 0, 2));
@@ -250,16 +255,16 @@ void toolArmour(edict_t* e, float armour, float pieces)
 
 // The Monsters page's armour on a beast (vr_toolgun_beast_armor 0-4, _pieces; 5 as the skill rolls: its own roll, not
 // held): whether the choice is a beast kind's (vr_beastarmour.cpp) and the toolgun's armour, not the skill's.
-[[nodiscard]] bool beastArmourChosen(const Selection& sel)
+[[nodiscard]] bool beastArmourChosen(const Selection& sel, const ArmourChoice& ac)
 {
-    return sel.valid && !sel.armed && static_cast<int>(vr_toolgun_beast_armor.value) < 5 &&
-           beastarmour::kindNamed(sel.model);
+    return sel.valid && !sel.armed && static_cast<int>(ac.beastArmour) < 5 && beastarmour::kindNamed(sel.model);
 }
 
 // The Armed Humanoid page's armour (vr_toolgun_armed_armor, _pieces) on the armed monster just spawned (QC
 // VR_AgArmor_Toolgun: None strips the skill's roll too).
-void armedArmour(edict_t* e)
+void armedArmour(edict_t* e, const ArmourChoice& ac)
 {
+    TOOLACT_HOST_ONLY("also the scenarios' armour on their own spawns (armArmedSpawn); else spawnChoice's, served");
     if (!sv.active || !e)
     {
         return;
@@ -269,33 +274,37 @@ void armedArmour(edict_t* e)
     {
         return;
     }
-    toolArmour(e, vr_toolgun_armed_armor.value, vr_toolgun_armed_pieces.value);
+    toolArmour(e, ac.armour, ac.pieces);
     // And what it is infected with (QC VR_Infect_Toolgun: its outcome precached now, the spawn tool's late precache).
     if (const func_t infect = qvr::progs::findFunction("VR_Infect_Toolgun"); infect && !e->free)
     {
         pr_global_struct->time = qcvm->time;
-        pr_global_struct->self = EDICT_TO_PROG(progs::seatPlayer());
+        pr_global_struct->self = EDICT_TO_PROG(actorPlayer());
         G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-        G_FLOAT(OFS_PARM1)     = vr_toolgun_armed_infected.value;
+        G_FLOAT(OFS_PARM1)     = ac.infected;
         PR_ExecuteProgram(infect);
     }
     // And whether it is an elite (QC vr_attrs.qc VR_Attr_Toolgun: the page's Elite; infected or not).
     if (const func_t elite = qvr::progs::findFunction("VR_Attr_Toolgun"); elite && !e->free)
     {
         pr_global_struct->time = qcvm->time;
-        pr_global_struct->self = EDICT_TO_PROG(progs::seatPlayer());
+        pr_global_struct->self = EDICT_TO_PROG(actorPlayer());
         G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-        G_FLOAT(OFS_PARM1)     = vr_toolgun_armed_elite.value;
+        G_FLOAT(OFS_PARM1)     = ac.elite;
         PR_ExecuteProgram(elite);
     }
 }
 
-[[nodiscard]] edict_t* spawnChoice(const Selection& sel, const glm::vec3& origin, const glm::vec3& angles)
+[[nodiscard]] edict_t* spawnChoice(const Selection&    sel,
+                                   const glm::vec3&    origin,
+                                   const glm::vec3&    angles,
+                                   const ArmourChoice& ac = armourNow())
 {
+    TOOLACT_SERVES();
     const progs::ToolSpawn plain; // (the toolgun's Grunt, Enforcer, Knight plain ones; its armed ones are their own entries)
     // A beast with the Monsters page's armour: its own skill roll held (as the arena holds a wave foe's: QC
     // vr_ar_hold_roll), the page's armour on it after.
-    const bool   beast = beastArmourChosen(sel);
+    const bool   beast = beastArmourChosen(sel, ac);
     float* const hold  = beast ? progs::bindings().arHoldRoll : nullptr;
     const float  held  = hold ? za::exchange(*hold, 1.f) : 0.f;
     edict_t*     e     = box3d::spawnClass(sel.classname,
@@ -314,17 +323,47 @@ void armedArmour(edict_t* e)
     }
     if (e && sel.armed)
     {
-        armedArmour(e);
+        armedArmour(e, ac);
     }
     else if (e && beast && sv.active)
     {
         const progs::ServerVm vm;
         if (!e->free && beastarmour::wears(e))
         {
-            toolArmour(e, vr_toolgun_beast_armor.value, vr_toolgun_beast_pieces.value);
+            toolArmour(e, ac.beastArmour, ac.beastPieces);
         }
     }
     return e;
+}
+
+// The Spawn action for the choice `sel` at `origin` turned to `angles` (toolsync: the seat's choice and the Armed
+// Humanoid and Monsters pages' armour carried whole: the server reads none of the seat's state).
+[[nodiscard]] toolact::Action spawnAction(const Selection& sel, const glm::vec3& origin, const glm::vec3& angles)
+{
+    toolact::Action a;
+    a.op                  = toolact::Op::Spawn;
+    a.num                 = sel.entry;
+    a.kind                = sel.kind;
+    a.a                   = origin;
+    a.b                   = angles;
+    a.c                   = origin;
+    a.value               = sel.value;
+    a.value2              = sel.value2;
+    a.weaponFlags         = sel.weaponFlags;
+    a.flags               = (sel.setModel ? toolact::spawnSetModel : 0) | (sel.armed ? toolact::spawnArmed : 0) |
+                            (vr_toolgun_permanent.value != 0.f ? toolact::spawnPermanent : 0);
+    const ArmourChoice ac = armourNow();
+    a.armour[0]           = ac.armour;
+    a.armour[1]           = ac.pieces;
+    a.armour[2]           = ac.infected;
+    a.armour[3]           = ac.elite;
+    a.armour[4]           = ac.beastArmour;
+    a.armour[5]           = ac.beastPieces;
+    copyText(a.classname, sizeof(a.classname), sel.classname);
+    copyText(a.model, sizeof(a.model), sel.model);
+    copyText(a.key, sizeof(a.key), sel.key);
+    copyText(a.key2, sizeof(a.key2), sel.key2);
+    return a;
 }
 
 void spawnHere()
@@ -339,22 +378,54 @@ void spawnHere()
     {
         return;
     } // AD support
+    toolact::Action a = spawnAction(sel, tg().ghostOrigin, tg().ghostAngles);
+    a.flags |= tg().ghostWall ? toolact::spawnWall : 0;
+    (void)toolact::submit(a);
+}
+
+} // namespace
+
+// The Spawn action served (the server's): the choice made where the seat's ghost stood, for the player who shot it.
+qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
+{
+    TOOLACT_SERVES();
+    Selection sel;
+    sel.valid       = true;
+    sel.entry       = a.num >= 0 && a.num < spawnableTotal ? a.num : -1;
+    sel.kind        = a.kind;
+    sel.value       = a.value;
+    sel.value2      = a.value2;
+    sel.weaponFlags = a.weaponFlags;
+    sel.setModel    = (a.flags & spawnSetModel) != 0;
+    sel.armed       = (a.flags & spawnArmed) != 0;
+    copyText(sel.classname, sizeof(sel.classname), a.classname);
+    copyText(sel.model, sizeof(sel.model), a.model);
+    copyText(sel.key, sizeof(sel.key), a.key);
+    copyText(sel.key2, sizeof(sel.key2), a.key2);
+    if (!sel.classname[0] || (sel.entry >= 0 && !toolgun::spawnableAvailable(sel.entry)))
+    {
+        return {};
+    }
+    const bool  permanentToo = (a.flags & spawnPermanent) != 0;
+    const bool  quiet        = (a.flags & spawnQuiet) != 0;
+    const char* model        = sel.setModel ? sel.model : nullptr;
+    const char* key          = sel.key[0] ? sel.key : nullptr;
+    const char* key2         = sel.key2[0] ? sel.key2 : nullptr;
     if (ladders::isClass(sel.classname))
     {
         // A ladder (vr_ladders.cpp: no spawn function): where its ghost stands, the spawn panel's settings.
-        const progs::ServerVm vm;
-        ladders::Params       p = ladders::fromCvars();
-        p.wall                  = tg().ghostWall;
-        edict_t* l              = ladders::make(tg().ghostOrigin, tg().ghostAngles.y, p);
-        if (l && vr_toolgun_permanent.value != 0.f)
+        ladders::Params p = ladders::fromCvars();
+        p.wall            = (a.flags & spawnWall) != 0;
+        edict_t* l        = ladders::make(a.a, a.b.y, p);
+        if (l && permanentToo)
         {
             permanent::Spawn ps;
             ps.classname = sel.classname;
-            ps.origin    = tg().ghostOrigin;
-            ps.angles    = tg().ghostAngles;
+            ps.origin    = a.a;
+            ps.angles    = a.b;
             (void)permanent::record(l, ps);
         }
-        if (l)
+        if (l && !quiet)
         {
             Con_Printf("toolgun: spawned %d %s at %.0f %.0f %.0f (%s, %s)\n",
                        NUM_FOR_EDICT(l),
@@ -365,32 +436,59 @@ void spawnHere()
                        p.metal ? "metal" : "wood",
                        p.wall ? "on the wall" : "standing");
         }
-        return;
+        return {l != nullptr, l ? NUM_FOR_EDICT(l) : 0};
     }
-    edict_t* e = spawnChoice(sel, tg().ghostOrigin, tg().ghostAngles);
-    if (e && climbrope::isRopeClass(sel.classname))
+    ArmourChoice ac;
+    ac.armour      = a.armour[0];
+    ac.pieces      = a.armour[1];
+    ac.infected    = a.armour[2];
+    ac.elite       = a.armour[3];
+    ac.beastArmour = a.armour[4];
+    ac.beastPieces = a.armour[5];
+    edict_t* e     = spawnChoice(sel, a.a, a.b, ac);
+    if (!e || e->free)
     {
-        const progs::ServerVm vm;
-        climbrope::toolgunPlaced(e,
-                                 tg().ghostOrigin,
-                                 tg().ghostAngles.y); // (hung from the ceiling above the ghost, or strung: vr_climbrope.cpp)
+        return {};
     }
-    if (e && vr_toolgun_permanent.value != 0.f) // (the panel's Permanent switch: kept in the map's companion file)
+    const bool strung = (a.flags & spawnStrung) != 0;
+    if (strung)
     {
-        const progs::ServerVm vm;
-        permanent::Spawn      p;
-        p.classname   = sel.classname;
-        p.origin      = tg().ghostOrigin;
-        p.angles      = tg().ghostAngles;
-        p.model       = sel.setModel ? sel.model : nullptr;
-        p.key         = sel.key[0] ? sel.key : nullptr;
-        p.value       = sel.value;
-        p.key2        = sel.key2[0] ? sel.key2 : nullptr;
-        p.value2      = sel.value2;
-        p.weaponFlags = sel.weaponFlags;
+        climbrope::toolgunStrung(e, a.a, a.c); // (tworope: strung between the two points shot)
+    }
+    else if (climbrope::isRopeClass(sel.classname))
+    {
+        climbrope::toolgunPlaced(e, a.c, a.b.y); // (hung from the ceiling above the ghost, or strung: vr_climbrope.cpp)
+    }
+    if (permanentToo) // (the panel's Permanent switch: kept in the map's companion file)
+    {
+        permanent::Spawn p;
+        p.classname = sel.classname;
+        p.origin    = strung ? geom::vec(e->v.origin) : a.a; // (a strung one: its top and rope_end kept from it)
+        if (!strung)
+        {
+            p.angles      = a.b;
+            p.model       = model;
+            p.key         = key;
+            p.value       = sel.value;
+            p.key2        = key2;
+            p.value2      = sel.value2;
+            p.weaponFlags = sel.weaponFlags;
+        }
         (void)permanent::record(e, p);
     }
-    if (e)
+    if (!quiet && strung)
+    {
+        Con_Printf("toolgun: spawned %d %s from %.1f %.1f %.1f to %.1f %.1f %.1f\n",
+                   NUM_FOR_EDICT(e),
+                   sel.classname,
+                   a.a.x,
+                   a.a.y,
+                   a.a.z,
+                   a.c.x,
+                   a.c.y,
+                   a.c.z);
+    }
+    else if (!quiet)
     {
         const glm::vec3 off = fieldVec(e, fields().model_offset);
         Con_Printf("toolgun: spawned %d %s at %.0f %.0f %.0f\n",
@@ -409,13 +507,18 @@ void spawnHere()
                     off.y,
                     off.z);
     }
+    return {true, NUM_FOR_EDICT(e)};
 }
+
+namespace
+{
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Remove.
 
 void removeTarget(int num, bool quiet)
 {
+    TOOLACT_SERVES();
     const func_t fn = qvr::progs::findFunction("VR_Toolgun_Remove");
     if (!fn || num <= svs.maxclients)
     {
@@ -438,4 +541,31 @@ void removeTarget(int num, bool quiet)
     {
         Con_Printf("toolgun: removed %d %s\n", num, name);
     }
+}
+
+} // namespace
+
+// The Remove action served: the entity (a ladder's rail or rung: the whole ladder) removed for the player who shot it.
+qvr::toolact::Result qvr::toolact::serve::remove(const Action& a)
+{
+    TOOLACT_SERVES();
+    if (a.num <= svs.maxclients || a.num >= qcvm->num_edicts || EDICT_NUM(a.num)->free)
+    {
+        return {};
+    }
+    removeTarget(a.num, (a.flags & spawnQuiet) != 0);
+    return {true, a.num};
+}
+
+namespace
+{
+
+// The host's own removal (its tests, the ghost's probe): through the one path, trusted.
+void hostRemove(int num, bool quiet)
+{
+    toolact::Action a;
+    a.op    = toolact::Op::Remove;
+    a.num   = num;
+    a.flags = quiet ? toolact::spawnQuiet : 0;
+    (void)toolact::submitHost(a);
 }

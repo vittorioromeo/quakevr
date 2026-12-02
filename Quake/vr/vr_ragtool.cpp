@@ -528,7 +528,7 @@ void releaseHand()
 {
     if (tool.holding)
     {
-        box3d::physgunRagdollRelease(glm::vec3{0.f});
+        box3d::physgunRagdollRelease(0, glm::vec3{0.f});
     }
     tool.holding = false;
 }
@@ -1204,7 +1204,7 @@ void serverFrame()
         const float     most = handSpeed * static_cast<float>(host_frametime);
         const float     len  = glm::length(d);
         tool.hand += len > most ? d * (most / len) : d;
-        if (!box3d::physgunRagdollMove(tool.hand))
+        if (!box3d::physgunRagdollMove(0, tool.hand))
         {
             tool.holding = false;
         }
