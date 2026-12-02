@@ -17692,6 +17692,46 @@ locomotion lines). The four lines that named `vr_systems_test 41/42` (automated 
 `attach_bayonet` and a new scene `embed_drop` (a dagger, a sword, a shotgun and a bayonet in vrtesthall).
 checklist_tests_check 152/0.
 
+## xbowneutral: AD's crossbow knight's rest made neutral: his body squared by his waist, his stand's head forward (branch agent/xbowneutral, 2026-12-03)
+
+His words: "The AD crossbow knight armed humanoid rig seems to be in a non-neutral pose by default, his head is looking
+towards the side and his torso and feet are slightly turned too. Could you make it neutral like the other armed
+humanoids so it's easier and more consistent to pose?"
+- **Cause** (scratch xbn_fit.py: each bone's region of his body, vertex for vertex the death guard's first 544, fitted
+  rigidly onto the death guard's rest): his rest is his made model's frame 0, AD's stand1 turned about the vertical so a
+  vertex on each shoulder (215, 35) lies square (vr_monstermods.cpp). His shoulders hold the crossbow, so his body stood
+  under them turned 16-17 degrees left (pelvis 16.5, spine 13, chest 16, thighs 9-15, feet 9-23) and his head 40 (AD's
+  stand looks 23 degrees along the crossbow beyond that). His other living frames had the same 17-30 degree body turn.
+- **Now** (vr_monstermods.cpp ArmedAdModel): he is squared by his waist (vertices 319 front left, 209 back right; the best
+  of every chest/spine/pelvis pair over all his living frames: mean |chest, pelvis yaw| 17.3 -> 6.5 degrees, his run's and
+  walk's heads 28/21 -> -2/-2). His stand (frames 0-8, the rest) is made neutral too, by his rig's weights
+  (`rig2::peek`): its head turned -22.5 degrees about the vertical through the head bone's pivot (the skull rigid: head
+  weight 0.55 and over whole, 0.2 and under none; the neck's weight and a wider band turned the collar with it), its arms
+  (each clavicle down, the weapon too) kept as his shoulders squared them, turned back about each clavicle's pivot. The
+  death guard is unchanged (its row: no shoulders, no head turn, no rig).
+- **Rest now vs the death guard's** (yaw, degrees): pelvis -1.1, chest -2.6, head 0.6, feet -3.2 / -7.1 (both toes a
+  little out; were 22.7 / 9.2), arms as before (upper arms -31.8 / 0.5, were -30.3 / 1.3).
+- **Rig** (`quakevr/rigs/vrdcrossbow.rig2.txt`, make_rig2.py DCROSSBOW_SKELETON alike, scratch xbn_rigxf.py /
+  xbn_skelxf.py): every pivot and end turned -16.93 degrees about the vertical through the origin, each arm +16.93 back
+  about its clavicle's pivot, the head's end -22.5 about its pivot; ball axes made again as make_rig2 makes them
+  (frame_of: the trunk's and head's fwd now along the body), hinge axes and limits kept, weights unchanged. His named
+  poses, override tracks and taunt are keyed in each bone's own frame: they turn with the bones (his trunk's keys, the
+  death guard's copies, now on a trunk square as the death guard's).
+- **What moved for his poses** (QC row 5, vr_armedmon.cpp): the shoulders move with their clavicles' pivots, right
+  2.5 -7.4 17.2 -> 2.1 -8.1 17.2 (0.8 u), left 2.5 10.1 16.7 -> 3.4 9.2 16.7 (1.3 u); the chest's anchor 7.4 0.8 16.6 ->
+  7.3 -1.4 16.6 (turned with the chest); the eyes 6 3.3 23.1 -> 6.7 1.1 23.1 (on the head bone as it is now). His rest
+  holds (`vr_am_grip_r/l`, `vr_am_gun_fw`), his kind 5 pose rows (vr_agpose.cpp) and grips (vr_aggrip.cpp) unchanged:
+  the weapons stay where his keys put them, the arms (as they were, 0.8-1.3 u off) reach them. `vr_am_fit_shift/scale`
+  (the chainsaw's fit) unchanged.
+- **Rig check** (`vr_rig2_check progs/vrdcrossbow.mdl`, before -> after): 11 -> 8 of 35 passed; random 1000: see-through
+  251 -> 363, flipped 3409 -> 3864, collapsed 285 -> 246; the right arm better (upper arm flips 82 -> 19,
+  clavicle_r+upperarm_r 71 -> 44), the head and neck worse (head 0 -> 20 flips, neck+head folds 0 -> 7: the turned
+  head's band at the collar). The upper arm's rest outside its limits as before (-23.6 51.7).
+- **Tests**: adrigs_test.sh 59/0; `vr_agrunt_test 231` 247/0; vr_adgrip_test (scene ad_knights_armed) 36/0;
+  vr_adunshare_test 22/0. Shots (Rig Studio rest, the crossbow knight above the death guard, front and top):
+  kit review/xbowneutral/rigstudio_rest_before.png and rigstudio_rest_after.png.
+- **Open**: his raw animations' arms (not the stand's) turn with his body
+  now (an armed humanoid's arms are its rest arm skin's IK, so the game does not draw them).
 ## runpanel: vrstart's Next Run panel, the run setup on a world panel by the portal (branch agent/runpanel, 2026-12-03)
 
 His words: "When the player is in vrstart, can we make the "run setup" screen immersive instead of being a flatscreen
@@ -17753,3 +17793,52 @@ the portal, still facing in the same direction? You can remove one of the torche
   right, close up from the step).
 - Tests: vr_runpanel_test VR 18/0, flat 18/0; vr_worldui_map_test nobuttons on vrstart VR 27/0, flat 27/0;
   vr_runsetup_screen_test 54/0, vr_runsetup_test 91/0.
+- **Follow-up (feet, neck, hips, adrigs; same branch, 2026-12-03)**: his stand's legs (each thigh down) turned too, about
+  each hip's pivot, left +3.2 and right +7.1 degrees (ArmedAdModel legYaw): feet now 1.4 / 0.5 degrees from the death
+  guard's (were -3.2 / -7.1). The head's turn spread as a rig skins it: the head's own weight the whole -22.5, the neck's
+  half (`neckShare`) about the neck's pivot (no rigid band: head region 4 degrees left of square, the collar no longer
+  dragged). The see-through rise was not the head (with no head turn: the same 354) nor the arms (353): AD's death
+  guard's own square legs read 474 (vr_rig2_check's lines through the hips along y); his hip pivots sat 1.3 in and at
+  the pelvis's top: moved to his hip sockets, 1.4 out and 1 down (left 0.04 4.63 -3, right 1.91 -4.39 -3; the legs'
+  turn re-centred on them; make_rig2.py alike, scratch xbn_hipmove.py / xbn_legfix.py). Rig check before -> now: 11 ->
+  13 of 35 passed; random 1000 see-through 251 -> 230, flipped 3409 -> 2898, collapsed 285 -> 207, folds 1458 -> 1390.
+- **adrigs off-hand check** (vr_hitreact.cpp adRigsTest): his crossbow knight's Second Grip global ships its own turn
+  (roll -40.2, promoted from his config; his answer "Yes, keep it"): each off hand's turn on the gun is compared less
+  its kind's own Second Grip global turn. adrigs_test.sh 59/0.
+- **Tests now**: adrigs_test.sh 59/0; vr_adgrip_test 36/0; `vr_agrunt_test 231` 246/1 and vr_adunshare_test 19/3, both
+  also failing on origin/next without this branch (his promoted crossbow rows: 501000, the rifle stretch 1.30 and the
+  Second grip make the two AD kinds differ; tag 804, row 5 laser cannon class 20 pose 20 phase 0, off hand 2.86 short
+  of its second grip on origin/next, 3.63 here). Shots: kit review/xbowneutral/ (rest before/after, front, top and feet;
+  feet_closeup_before_after_deathguard.png).
+
+## Save Default without the lag spike (branch agent/savelag, 2026-12-03)
+
+His words: "Pressing the "save defaults" button causes a lag spike (tested in flatscreen)". Measured in the mock (no-LTO
+release, his ironwail.cfg exec'd, 182 settings changed), the second press's frame, per step:
+
+| step | before | after |
+|---|---|---|
+| menu paths, first save of a session | 1520-1700 ms | 0.6-0.9 ms (pages built ahead while armed) |
+| menu paths, later saves | 10 ms | 0.6 ms |
+| the settings gathered (rows) | 1.5 ms | 1.2 ms |
+| config + tunables.cfg (Host_WriteConfiguration) | 6.5-7.5 ms | the same (unchanged) |
+| proposal file (dir, exists, write) | 1.3 ms | the same |
+
+- **The cause:** the proposal's menu paths (menu::forEachSettingPath) built Search's whole index; the first time, the
+  Advanced Settings page's build stamped its rows' modes, which builds every page under it (contentMode), and the Debug >
+  Ragdoll Tool page's Model choices listed the ragdoll tool's models: Mod_ForName on every monster model, 1.6 s.
+- **Fixes:** the ragdoll tool lists its models only when it starts (ragtool::modelCount no longer lists; the page is built
+  again once it has: ragtool::modelsListed); the menu paths walk the pages for their links and rows alone (pathsOnly, as
+  resolvePath; no lowered texts, Search's index left alone: walkPageTree, shared with buildSearchIndex; same rows in the
+  same order, checked: 8777 of 8777 rows identical, the proposal file identical but for vr_run_seed); the first press arms
+  and, each frame while armed, builds the pages ahead for about 1 ms (menu::warmSettingPaths from VR_MenuDrawOverlay;
+  done in about 10 frames; one slow page a frame can still take 4-8 ms: Official Campaigns, AD Monsters, Relighting);
+  the proposal finds each setting's row by a sorted look-up instead of rows x 8777.
+- **Not done:** the config's write (about 7 ms: the merge with another copy's changes 1.3-2.5, the temp file's create
+  1, the note of what was written 1, close + replace 1.8, the tracking 1) stays on the main thread: moving its disk I/O to a
+  worker needs Cvar_WriteVariables / Key_WriteBindings / VR_ConfigWriteTables to write into memory (or a FILE whose close
+  and the replace run on a job) and quit / a game change to wait for it. Console `vr_propose_defaults` and Debug > Save My
+  Settings as Defaults are not armed first: their first use in a session still builds the pages (about 40 ms).
+- **Seen, not changed:** with vr_flat_upscale DLSS (his config) the Scaling rows' dlss::unavailableReason() starts DLSS
+  (3 s in the mock) when that page is first built, also by Search or the warm-up, even in a headset session.
+- Tests: savecfg_test.sh 2/0; Misc/quakevr/menu_paths.txt was already stale on origin/next (15 new rows, 0 gone).

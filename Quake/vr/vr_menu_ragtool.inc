@@ -2,8 +2,13 @@
 // in the tool), its subject, its behaviour and how it is played, what is drawn, and its registry's settings by group
 // (each group a page), with the presets. Included by vr_menu.cpp (inside its namespace).
 
+int ragtoolPageListing = -1; // seat-shared: the menu pages are; the tool's model list the page's Model choices were built from (items(): listed since)
+
+// The models the tool listed (none until it starts: listing loads every monster's model, never for a page built only
+// for Search's index or Save Default's menu paths; savelag).
 [[nodiscard]] za::Vector<Choice> ragtoolModelChoices()
 {
+    ragtoolPageListing = ragtool::modelsListed();
     za::Vector<Choice> out;
     for (int i = 0; i < ragtool::modelCount(); i++)
     {

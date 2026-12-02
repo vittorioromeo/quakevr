@@ -33,6 +33,7 @@
 #include "vr_alloccount.h"
 #include "vr_bytes.hpp"
 #include "vr_mdlbuild.hpp"
+#include "vr_rig2.hpp"
 
 #include "Zancle/Algorithm/Iota.hpp"
 #include "Zancle/Algorithm/MaxElement.hpp"
@@ -41,6 +42,7 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -571,8 +573,13 @@ static void aliasPosesLoaded(const char* name, void* aliashdr, const stvert_t* s
 // attackb 42-51, walk 52-65, kneel 66-70, standing 71-74, death 75-84, deathb 85-95, 96 the last), each taken from AD's
 // nearest action and blended between AD's frames where the counts differ. So the knight's own code (its health, sounds,
 // AI, pains, deaths) plays them, and the armed knight's frame numbers serve their rows. The living frames are turned
-// about the vertical so their shoulders are square to the way they face (AD's crossbow knight stands 40 degrees
+// about the vertical so their bodies are square to the way they face (AD's crossbow knight stands 40 degrees
 // side-on: the armed poses are made facing ahead); the deaths are AD's as they are.
+// (xbowneutral, 2026-12-03, his words: "make it neutral like the other armed humanoids": the crossbow knight is squared
+// by his waist, not his shoulders: they hold the crossbow, so his body stood 17 degrees turned under square shoulders,
+// his feet with it. His stand (frames 0-8: the rig's rest) is made neutral as well: his head turned forward (AD's looks
+// 22.5 degrees along the crossbow: his other living frames' look ahead already) and his arms kept as his shoulders had
+// them (each arm turned back about its clavicle's pivot), by his rig's weights. ROUND26.md, "xbowneutral".)
 namespace
 {
 struct ArmedSeg
@@ -588,8 +595,14 @@ struct ArmedAdModel
     const char*        src;
     int                numVerts, numTris;
     int                weaponFirst, weaponCount; // (vr_monstermods.cpp knownSwords' range)
-    int                shoulderR, shoulderL;     // a vertex on each shoulder (the square turn)
-    ArmedSeg           segs[11];
+    int                squareR, squareL;         // a vertex on each side (the square turn: their line across)
+    // The stand's (segs[0]: the rig's rest) arms kept as squared by these (a vertex on each shoulder; -1: as the body),
+    // its head turned about the vertical by headYaw and its legs by legYaw (left, right; degrees, + to its left): all
+    // by the rig's weights (rigName's).
+    int         shoulderR, shoulderL;
+    float       headYaw, legYaw[2];
+    const char* rigName;
+    ArmedSeg    segs[11];
 };
 constexpr int armedFrames = 97;
 // (AD's frames: QC/ad/ad_mon_dguard.qc, ad_mon_dcrossbow.qc $frame lists. Neither has a kneel: the take bends over as
@@ -603,6 +616,11 @@ constexpr ArmedAdModel armedAdModels[] = {
      41,
      215,
      58,
+     -1,
+     -1,
+     0.f,
+     {0.f, 0.f},
+     nullptr,
      {{0, 9, 0, 12, true, true},         // stand1-12
       {9, 8, 109, 6, true, true},        // run1-6
       {17, 11, 183, 12, false, true},    // char_a1-12
@@ -620,8 +638,13 @@ constexpr ArmedAdModel armedAdModels[] = {
      874,
      772,
      348,
-     215,
+     209, // (his waist: 319 front left, 209 back right)
+     319,
+     215, // (his shoulders: before xbowneutral, his square turn)
      35,
+     -22.5f,
+     {3.2f, 7.1f}, // (his feet as the death guard's: they stood 3.2 and 7.1 degrees turned right)
+     "progs/vrdcrossbow.mdl",
      {{0, 9, 0, 10, true, true},         // stand1-10
       {9, 8, 128, 6, true, true},        // run1-6
       {17, 11, 146, 15, false, true},    // smash1-15
@@ -667,6 +690,132 @@ struct FramePos
     za::Vector<float> p; // x y z per vertex
     za::Vector<int>   n; // normal index per vertex
 };
+
+// The turn about the vertical that lays the line from vertex r to vertex l along +y (radians).
+[[nodiscard]] float lineTurn(const FramePos& f, int l, int r)
+{
+    const za::SizeT L = static_cast<za::SizeT>(l) * 3, R = static_cast<za::SizeT>(r) * 3;
+    return za::atan2(f.p[L] - f.p[R], f.p[L + 1] - f.p[R + 1]);
+}
+
+// The stand's neutral turns (ArmedAdModel headYaw, legYaw, shoulderL/R): each vertex's weight on each part (the head,
+// the neck, an arm: a clavicle and the bones below it, the weapon's too; a leg: a thigh and below), and their pivots,
+// from the made model's rig (its rest: this stand's first frame as made). A bone is its nearest part's.
+enum StandPart
+{
+    PartHead,
+    PartNeck,
+    PartArmL,
+    PartArmR,
+    PartLegL,
+    PartLegR,
+    partCount
+};
+constexpr const char* standPartRoots[partCount] = {"head", "neck", "clavicle_l", "clavicle_r", "thigh_l", "thigh_r"};
+// The head's turn spread down the neck (xbowneutral): the head's own weight turns its vertices the whole way, the
+// neck's this share of it (about the neck's pivot): the twist through the collar as a rig's head and neck turn it.
+constexpr float neckShare = 0.5f;
+struct StandNeutral
+{
+    bool              ok{false};
+    glm::vec3         pivot[partCount]{};
+    za::Vector<float> w[partCount];
+};
+
+[[nodiscard]] StandNeutral standNeutralOf(const ArmedAdModel& m, int nv)
+{
+    StandNeutral   out;
+    qvr::rig2::Rig rig;
+    if (!m.rigName || !qvr::rig2::peek(m.rigName, rig) || static_cast<int>(rig.weights.size()) != nv)
+    {
+        if (m.rigName)
+        {
+            Con_DPrintf("AD armed model: %s: no rig (its stand as AD's)\n", m.rigName);
+        }
+        return out;
+    }
+    int roots[partCount];
+    for (int part = 0; part < partCount; part++)
+    {
+        roots[part] = qvr::rig2::boneByName(rig, standPartRoots[part]);
+        if (roots[part] < 0)
+        {
+            return out;
+        }
+        out.pivot[part] = rig.bones[roots[part]].pivot;
+        out.w[part].resize(static_cast<za::SizeT>(nv), 0.f);
+    }
+    int partOf[qvr::rig2::maxBones];
+    for (int b = 0; b < rig.numBones; b++)
+    {
+        partOf[b] = -1;
+        for (int k = b; k >= 0 && partOf[b] < 0; k = rig.bones[k].parent)
+        {
+            for (int part = 0; part < partCount; part++)
+            {
+                partOf[b] = k == roots[part] ? part : partOf[b];
+            }
+        }
+    }
+    for (int v = 0; v < nv; v++)
+    {
+        const qvr::rig2::Weights& wv = rig.weights[static_cast<za::SizeT>(v)];
+        for (int i = 0; i < wv.n; i++)
+        {
+            const int part = wv.bone[i] >= 0 && wv.bone[i] < rig.numBones ? partOf[wv.bone[i]] : -1;
+            if (part >= 0)
+            {
+                out.w[part][static_cast<za::SizeT>(v)] += wv.w[i];
+            }
+        }
+    }
+    out.ok = true;
+    return out;
+}
+
+// A stand frame (squared) made neutral: each part turned by its angle (radians) about the vertical through its pivot,
+// each vertex by its weights (blended as the rig skins).
+void standNeutral(FramePos& f, int nv, const StandNeutral& sn, const float (&angle)[partCount])
+{
+    float c[partCount], s[partCount];
+    for (int part = 0; part < partCount; part++)
+    {
+        c[part] = za::cos(angle[part]);
+        s[part] = za::sin(angle[part]);
+    }
+    for (int v = 0; v < nv; v++)
+    {
+        float* p  = &f.p[static_cast<za::SizeT>(v) * 3];
+        float  dx = 0.f, dy = 0.f, most = 0.f;
+        int    mostPart = -1;
+        for (int part = 0; part < partCount; part++)
+        {
+            const float w = sn.w[part][static_cast<za::SizeT>(v)];
+            if (w <= 0.f)
+            {
+                continue;
+            }
+            const float x = p[0] - sn.pivot[part].x, y = p[1] - sn.pivot[part].y;
+            dx += w * (c[part] * x - s[part] * y - x);
+            dy += w * (s[part] * x + c[part] * y - y);
+            if (w > most)
+            {
+                most     = w;
+                mostPart = part;
+            }
+        }
+        p[0] += dx;
+        p[1] += dy;
+        const int ni = f.n[static_cast<za::SizeT>(v)];
+        if (most >= 0.5f && ni < NUMVERTEXNORMALS)
+        {
+            const float* q  = r_avertexnormals[ni];
+            const float  cc = c[mostPart], ss = s[mostPart];
+            f.n[static_cast<za::SizeT>(v)] = qvr::mdlbuild::nearestNormal(
+                glm::vec3{cc * q[0] - ss * q[1], ss * q[0] + cc * q[1], q[2]});
+        }
+    }
+}
 
 // The made file (null: AD's model not found, or not the release measured).
 [[nodiscard]] byte* buildArmedAd(const ArmedAdModel& m, const char* name, unsigned int* path_id)
@@ -747,6 +896,7 @@ struct FramePos
     }
     // The knight's frames: blended, turned square.
     za::Vector<FramePos> made(static_cast<za::SizeT>(armedFrames));
+    const StandNeutral   neutral = standNeutralOf(m, nv);
     for (const ArmedSeg& s : m.segs)
     {
         for (int i = 0; i < s.n; i++)
@@ -771,10 +921,8 @@ struct FramePos
             {
                 continue;
             }
-            const float dx = out.p[static_cast<za::SizeT>(m.shoulderL) * 3] - out.p[static_cast<za::SizeT>(m.shoulderR) * 3];
-            const float dy   = out.p[static_cast<za::SizeT>(m.shoulderL) * 3 + 1] -
-                               out.p[static_cast<za::SizeT>(m.shoulderR) * 3 + 1];
-            const float turn = za::atan2(dx, dy); // (the shoulders' line along +y: square to +x)
+            const float turn  = lineTurn(out, m.squareL, m.squareR); // (that line along +y: square to +x)
+            const float armTo = &s == &m.segs[0] && m.shoulderL >= 0 ? lineTurn(out, m.shoulderL, m.shoulderR) : turn;
             const float c = za::cos(turn), sn = za::sin(turn);
             for (int v = 0; v < nv; v++)
             {
@@ -789,6 +937,17 @@ struct FramePos
                     out.n[static_cast<za::SizeT>(v)] = qvr::mdlbuild::nearestNormal(
                         glm::vec3{c * q[0] - sn * q[1], sn * q[0] + c * q[1], q[2]});
                 }
+            }
+            if (&s == &m.segs[0] && neutral.ok)
+            {
+                constexpr float deg              = 3.14159265f / 180.f;
+                const float     angle[partCount] = {m.headYaw * deg,
+                                                    m.headYaw * deg * neckShare,
+                                                    armTo - turn,
+                                                    armTo - turn,
+                                                    m.legYaw[0] * deg,
+                                                    m.legYaw[1] * deg};
+                standNeutral(out, nv, neutral, angle);
             }
         }
     }

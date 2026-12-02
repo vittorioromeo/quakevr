@@ -284,16 +284,19 @@ void VR_AM_Row (float k)
 		G->vr_am_gun_muzzle = glm::vec3 (917.0f, 817.0f, 0.0f);
 		// vr_am_gun_roll = '924 1007 0';
 		G->vr_am_gun_roll = glm::vec3 (924.0f, 1007.0f, 0.0f);
-		// vr_am_anchor_at = '7.4 0.8 16.6';
-		G->vr_am_anchor_at = glm::vec3 (7.4000001f, 0.800000012f, 16.6000004f);
-		// vr_am_sh_r = '2.5 -7.4 17.2';
-		G->vr_am_sh_r = glm::vec3 (2.5f, -7.4000001f, 17.2000008f);
-		// vr_am_sh_l = '2.5 10.1 16.7';
-		G->vr_am_sh_l = glm::vec3 (2.5f, 10.1000004f, 16.7000008f);
+		// (xbowneutral: his body squared by his waist, his stand's head forward and his arms kept, vr_monstermods.cpp: the
+		// chest's anchor turned with it (was '7.4 0.8 16.6'), the shoulders moved with their clavicles' pivots (were
+		// '2.5 -7.4 17.2' and '2.5 10.1 16.7'), the eyes on his head bone as it now is (was '6 3.3 23.1'))
+		// vr_am_anchor_at = '7.3 -1.4 16.6';
+		G->vr_am_anchor_at = glm::vec3 (7.30000019f, -1.39999998f, 16.6000004f);
+		// vr_am_sh_r = '2.1 -8.1 17.2';
+		G->vr_am_sh_r = glm::vec3 (2.0999999f, -8.10000038f, 17.2000008f);
+		// vr_am_sh_l = '3.4 9.2 16.7';
+		G->vr_am_sh_l = glm::vec3 (3.4000001f, 9.19999981f, 16.7000008f);
 		// vr_am_arm = 13.5;
 		G->vr_am_arm = 13.5f;
-		// vr_am_eye = '6 3.3 23.1'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
-		G->vr_am_eye = glm::vec3 (6.0f, 3.29999995f, 23.1000004f);
+		// vr_am_eye = '6.7 1.1 23.1'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
+		G->vr_am_eye = glm::vec3 (6.69999981f, 1.10000002f, 23.1000004f);
 		// vr_am_fit_scale = '1 0.95 1';
 		G->vr_am_fit_scale = glm::vec3 (1.0f, 0.949999988f, 1.0f);
 		// vr_am_fit_shift = '2.2 1.54 1.75';

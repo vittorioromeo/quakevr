@@ -65,15 +65,82 @@ za::String qvr::menu::expandPaths(za::StringView text, int width, int* missing)
     return out;
 }
 
+// The settings' pages walked as Search's index has them, every page and row (Developer; the Tunables page's every row),
+// each built for its links and rows alone (pathsOnly: no row's mode, as resolvePath; a page shown is built again for
+// it). Undone when it goes.
+struct SettingPathsWalk
+{
+    int  wasLevel{levelOverride};
+    bool wasPathsOnly{pathsOnly};
+    SettingPathsWalk()
+    {
+        levelOverride = LevelDeveloper;
+        pathsOnly     = true;
+#ifndef QVR_RELEASE
+        tunablesPageUnfiltered = true; // (vr_menu_tunables.inc)
+#endif
+    }
+    ~SettingPathsWalk()
+    {
+        levelOverride = wasLevel;
+        pathsOnly     = wasPathsOnly;
+#ifndef QVR_RELEASE
+        tunablesPageUnfiltered = false;
+#endif
+    }
+    SettingPathsWalk(const SettingPathsWalk&)            = delete;
+    SettingPathsWalk& operator=(const SettingPathsWalk&) = delete;
+};
+
+bool qvr::menu::warmSettingPaths(double seconds)
+{
+    const SettingPathsWalk walk;
+    PageTree               tree;
+    return walkPageTree(tree, Sys_DoubleTime() + seconds);
+}
+
+// Search's rows that have a setting, in its order, without its index (savelag, 2026-12-03: Save Default's menu paths
+// took 10 ms for the index's lowered texts, and a page built for them, stamped, built every page under it), Search's
+// index left as it was.
 void qvr::menu::forEachSettingPath(za::FunctionRef<void(const cvar_t& var, const char* page, const char* label)> f)
 {
-    buildSearchIndex(); // (Search's index: every page under the VR Settings and the Advanced Settings, breadth first)
-    for (const SearchEntry& e : search.index)
+    PageTree tree;
+    struct Found
     {
-        if (e.cvar && !e.isPage)
+        const cvar_t* var;
+        int           page;
+        za::String    label;
+    };
+    za::Vector<Found> found;
+    {
+        const SettingPathsWalk walk;
+        (void)walkPageTree(tree);
+        struct Found
         {
-            f(*e.cvar, e.path.cStr(), e.label.cStr());
+            const cvar_t* var;
+            int           page;
+            za::String    label;
+        };
+        za::Vector<Found> found;
+        for (int q = 0; q < tree.queued; q++)
+        {
+            const int p = tree.queue[q];
+            if (p == pageIndex(pageSearch) || p == pageIndex(pageChanged))
+            {
+                continue;
+            }
+            for (const Item& item : items(p))
+            {
+                if (indexedRow(item) && item.cvar && item.kind != Item::Action && item.kind != Item::Key)
+                {
+                    found.pushBack({item.cvar, p, za::String{item.label}});
+                }
+            }
         }
+    }
+    for (const Found& r : found)
+    {
+        f(*r.var, tree.paths[r.page].cStr(), r.label.cStr());
     }
 }
 
