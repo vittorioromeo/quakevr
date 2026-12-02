@@ -64,7 +64,7 @@ za::Vector<DeferredOwner>   deferredOwners;
         char log[2048];
         log[0] = 0;
         GL_GetShaderInfoLogFunc(shader, sizeof(log), nullptr, log);
-        Con_Warning("VR: %s shader failed to compile:\n%s\n", name, log);
+        Con_Printf("ENGINE ERROR: VR: %s shader failed to compile:\n%s\n", name, log);
         (void)VR_GLESShaderError(nullptr); // (-glescompat: counted)
     }
     return ok != 0;
@@ -80,7 +80,7 @@ za::Vector<DeferredOwner>   deferredOwners;
         char log[2048];
         log[0] = 0;
         GL_GetProgramInfoLogFunc(p, sizeof(log), nullptr, log);
-        Con_Warning("VR: %s shader failed to link:\n%s\n", name, log);
+        Con_Printf("ENGINE ERROR: VR: %s shader failed to link:\n%s\n", name, log);
         (void)VR_GLESShaderError(nullptr); // (-glescompat: counted)
     }
     return ok != 0;
@@ -728,7 +728,7 @@ GLuint linkProgram(const GLuint vs, const GLuint fs, const char* name)
         char log[2048];
         log[0] = 0;
         GL_GetProgramInfoLogFunc(p, sizeof(log), nullptr, log);
-        Con_Warning("VR: %s shader failed to link:\n%s\n", name, log);
+        Con_Printf("ENGINE ERROR: VR: %s shader failed to link:\n%s\n", name, log);
         (void)VR_GLESShaderError(nullptr); // (-glescompat: counted)
         GL_DeleteProgramFunc(p);
         return 0;
