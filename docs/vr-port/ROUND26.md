@@ -16587,3 +16587,23 @@ without the bracers); vrbody.blend rebuilt from the shipped files (blend_build.p
   seen outside it turns inside out. Before 16/8 (the edge up to 4.8 cm out), after 24/0. rangerhead_check 3/0, skinmask_test 3/0.
 - Debug > Views: Print Neck Bend (`vr_body_neck_report`): the neck's bend off the chest now (forward, left).
 - Review: `qvr-kit/review/neckgap/` (before/after, flat third person from behind and below).
+
+## Toolgun: rope ghosts as made (branch agent/toolpreview, 2026-12-03)
+
+His ask (flat7 item 7): the toolgun preview for ropes, chains and poles should show their real length and thickness.
+
+- The spawn tool's ghost of a Rope, Chain or Pole is now the rope itself, drawn see-through (alpha 0.45, as the ladders'
+  ghost) with the real rope's look (braid, chain links, wood or metal pole) instead of the fixed `progs/beam.mdl`:
+  `climbrope::ghostPlaced` (vr_climbrope.cpp) from the same settings and traces as the spawn. `toolgunPlaced`'s
+  placement (hung, standing pole, strung by the Span) moved into one `layoutPlaced` used by both, and the ghost's length
+  follows make()'s rules (a strung rope its line times 1 + slack, a pole down to the floor found below). A hung rope
+  hangs from the ceiling to the floor (make()'s floor: half its thickness up), the rest of it laid along the floor away
+  from the player (turned back at a wall, up to 4 folds); a strung rope sags as a parabola as long as the rope (its depth
+  found by halving).
+- The two-point tiles' line preview became the same ghost (`climbrope::ghostStrung`, toolgunStrung's ends); a span too
+  short or too long is still a red line.
+- Only on a hosting game (`sv.active`); a remote client keeps the old model ghost.
+- Test: `map vrropes; vr_toolgun_ropeghost_test` (vr_toolgun_ropeghost_test.cpp, ~3 s): 7 cases (a hung rope, a
+  chain longer than the drop, a standing metal pole, a Span rope, a Span slanted pole, a two-point rope and pole). Each
+  ghost against the rope made at the same place: thickness, make()'s length, top, the pinned end, chain/pole/metal, and
+  the ghost's drawn points as long as the rope: 40/0. Scenario `toolgun_ropeghost`.
