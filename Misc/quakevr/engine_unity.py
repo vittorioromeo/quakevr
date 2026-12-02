@@ -22,8 +22,11 @@ A file that #defines something and then includes a header (it configures the hea
 `#pragma init_seg` (the whole TU's initialisation order) or `#pragma optimize`-like state compiles on its own. A
 `using namespace` at file scope leaks into the members after it: harmless here (a clash it causes is a compile error,
 which the build reports in the unity file; the fix is a rename, or teaching this script the case).
-The scan is cached by file time and size (<outdir>/scan_cache.json): a rerun after one edit reads one file."""
-import json
+The scan is cached by file time and size (<outdir>/scan_cache.bin): a rerun after one edit reads one file; a rerun
+with nothing changed (no time or size) reuses the last groups (<outdir>/plan_fp.txt). The compile weight is kept in
+half-octave steps, so an ordinary edit doesn't move a group's boundary."""
+import marshal
+import math
 import os
 import re
 import sys
@@ -32,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import game_unity  # noqa: E402  (weight(): the compile weight; local_names()' namespace tracking is mirrored below)
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-CACHE_VERSION = 15
+CACHE_VERSION = 16
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 STRING = re.compile(r'"(?:\\.|[^"\\\n])*"')
 TOKEN = re.compile(r"(?<!::)(?<!\.)(?<!->)\b([A-Za-z_]\w*)\b")  # (unqualified: not after ::, . or ->)
@@ -162,7 +165,12 @@ def scan(path):
             "any_using": sorted(set(ANY_USING.findall(code))), "incs": sorted(set(
                 m.group(2) for m in INCLUDE_NAME.finditer(txt) if m.group(1) == '"')), "internal_ns": sorted(internal_ns),
             "tokens": sorted(tokens), "calls": sorted(set(CALLED.findall(code))), "opener": opener, "solo": solo or in_ns_include, "closer": bool(WINDOWS.search(txt)),
-            "weight": game_unity.weight(path)}
+            "weight": quantised(game_unity.weight(path))}
+
+
+def quantised(w):
+    """A weight in half-octave steps (an edit of a few lines keeps its step: the groups stay as they are)."""
+    return int(round(2 ** (round(math.log2(max(w, 1)) * 2) / 2)))
 
 
 def configures(path, code, macros):
@@ -191,10 +199,11 @@ def load(items, cache_path):
     cache = {}
     if cache_path:
         try:
-            c = json.load(open(cache_path, encoding="utf-8"))
+            with open(cache_path, "rb") as fh:
+                c = marshal.load(fh)
             if c.get("version") == CACHE_VERSION:
                 cache = c["files"]
-        except (OSError, ValueError, KeyError):
+        except (OSError, ValueError, KeyError, EOFError, TypeError):
             pass
     facts, changed = {}, False
     headers = []
@@ -223,9 +232,12 @@ def load(items, cache_path):
     facts[INDEX] = index
     # a file's using-directives include those of the VR headers it includes
     hus = {os.path.normcase(os.path.abspath(h)): cache[h]["usings"] for h in headers if cache[h]["usings"]}
+    names = {os.path.basename(h).lower() for h in hus}
     for it in items:
         f, extra = facts[it], set()
         for inc in f["incs"]:
+            if os.path.basename(inc).lower() not in names:  # (the few headers with a using-directive)
+                continue
             for base in [os.path.dirname(it)] + INC_DIRS:
                 q = os.path.normcase(os.path.abspath(os.path.join(base, inc)))
                 if q in hus:
@@ -238,8 +250,8 @@ def load(items, cache_path):
         for it in [x for x in cache if x not in facts and x not in headers]:
             cache.pop(it)
         tmp = cache_path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"version": CACHE_VERSION, "files": cache}, f)
+        with open(tmp, "wb") as fh:
+            marshal.dump({"version": CACHE_VERSION, "files": cache}, fh)
         os.replace(tmp, cache_path)
     return facts
 
@@ -397,22 +409,14 @@ def pack(items, facts, limit, cap, why=None):
 
 
 def balanced(items, facts, n, why=None):
-    """As game_unity.balanced_groups: as many groups as n files a group (or the clashes alone) need, the smallest
-    weight limit that needs no more, at most 2n files a group."""
+    """Groups of about n files' weight: a group holds up to n times the files' mean weight (a heavy file fills one
+    sooner: the longest compile stays short) and at most 2n files. One pass, no search: an edit that keeps the
+    weights' steps keeps the groups."""
     items = [it for it in items if not facts[it]["solo"]]
     if not items:
         return []
-    cap = 2 * n
-    hi = sum(facts[it]["weight"] for it in items)
-    count = max(-(-len(items) // n), len(pack(items, facts, hi, cap)))
-    lo = 1
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if len(pack(items, facts, mid, cap)) <= count:
-            hi = mid
-        else:
-            lo = mid + 1
-    return pack(items, facts, lo, cap, why)
+    limit = n * sum(facts[it]["weight"] for it in items) / len(items)
+    return pack(items, facts, limit, 2 * n, why)
 
 
 def plan(n, items, cache_path=None, why=None):
@@ -479,15 +483,35 @@ def main():
     n, items_txt, outdir = int(sys.argv[1]), sys.argv[2], sys.argv[3]
     items = [l.strip() for l in open(items_txt, encoding="utf-8") if l.strip()]
     os.makedirs(outdir, exist_ok=True)
-    items, facts, groups = plan(n, items, os.path.join(outdir, "scan_cache.json"))
+    # nothing changed since the last run (the files' times and sizes, the script, N): the same groups
+    fp = [str(CACHE_VERSION), str(n), str(os.stat(os.path.abspath(__file__)).st_mtime_ns)]
+    for d, dirs, files in os.walk(os.path.join("Quake", "vr")):
+        dirs[:] = sorted(x for x in dirs if x != "external")
+        fp += ["%s:%d:%d" % (x, st.st_mtime_ns, st.st_size) for x in sorted(files)
+               for st in [os.stat(os.path.join(d, x))] if x.endswith((".hpp", ".h"))]
+    for it in sorted(items):
+        st = os.stat(it)
+        fp.append("%s:%d:%d" % (it, st.st_mtime_ns, st.st_size))
+    fp = "\n".join(fp) + "\n"
+    fp_path, summary_path = os.path.join(outdir, "plan_fp.txt"), os.path.join(outdir, "summary.txt")
+    try:
+        if open(fp_path, encoding="utf-8").read() == fp and os.path.isfile(os.path.join(outdir, "groups.txt")):
+            print(open(summary_path, encoding="utf-8").read().strip() + " (unchanged)")
+            return
+    except OSError:
+        pass
+    items, facts, groups = plan(n, items, os.path.join(outdir, "scan_cache.bin"))
     lines = []
     for lang, m in groups:
         name = group_name(lang, m)
         lines += ["%s\t%s" % (name, it.replace("\\", "/")) for it in m]
     write_if_changed(os.path.join(outdir, "groups.txt"), "\n".join(lines) + "\n")
     grouped = sum(len(m) for _, m in groups)
-    print("engine_unity: %d of %d files in %d groups (up to %d files a group), %d on their own"
-          % (grouped, len(items), len(groups), 2 * n, len(items) - grouped))
+    summary = ("engine_unity: %d of %d files in %d groups (up to %d files a group), %d on their own"
+               % (grouped, len(items), len(groups), 2 * n, len(items) - grouped))
+    write_if_changed(summary_path, summary + "\n")
+    write_if_changed(fp_path, fp)
+    print(summary)
 
 
 if __name__ == "__main__":
