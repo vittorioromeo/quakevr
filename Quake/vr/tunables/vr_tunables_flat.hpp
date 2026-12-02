@@ -274,14 +274,14 @@ inline constexpr Tunable vr_flat_kick_stomp_push_along{"vr_flat_kick_stomp_push_
 inline constexpr Tunable vr_flat_kick_stomp_limb_damage{"vr_flat_kick_stomp_limb_damage", "3.5", tunableValue("3.5")};
 inline constexpr Tunable vr_flat_kick_stomp_aim_share{"vr_flat_kick_stomp_aim_share", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_flat_kick_stomp_gun_up_raise{"vr_flat_kick_stomp_gun_up_raise", "10", tunableValue("10")};
-inline constexpr Tunable vr_flat_kick_stomp_gun_fwd_raise{"vr_flat_kick_stomp_gun_fwd_raise", "6", tunableValue("6")};
-inline constexpr Tunable vr_flat_kick_stomp_gun_side_raise{"vr_flat_kick_stomp_gun_side_raise", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_kick_stomp_gun_fwd_raise{"vr_flat_kick_stomp_gun_fwd_raise", "-4", tunableValue("-4")};
+inline constexpr Tunable vr_flat_kick_stomp_gun_side_raise{"vr_flat_kick_stomp_gun_side_raise", "4", tunableValue("4")};
 inline constexpr Tunable vr_flat_kick_stomp_gun_pitch_raise{"vr_flat_kick_stomp_gun_pitch_raise", "30", tunableValue("30")};
 inline constexpr Tunable vr_flat_kick_stomp_gun_yaw_raise{"vr_flat_kick_stomp_gun_yaw_raise", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_kick_stomp_gun_roll_raise{"vr_flat_kick_stomp_gun_roll_raise", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_kick_stomp_gun_up_stamp{"vr_flat_kick_stomp_gun_up_stamp", "7", tunableValue("7")};
-inline constexpr Tunable vr_flat_kick_stomp_gun_fwd_stamp{"vr_flat_kick_stomp_gun_fwd_stamp", "4", tunableValue("4")};
-inline constexpr Tunable vr_flat_kick_stomp_gun_side_stamp{"vr_flat_kick_stomp_gun_side_stamp", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_kick_stomp_gun_up_stamp{"vr_flat_kick_stomp_gun_up_stamp", "4", tunableValue("4")};
+inline constexpr Tunable vr_flat_kick_stomp_gun_fwd_stamp{"vr_flat_kick_stomp_gun_fwd_stamp", "-4", tunableValue("-4")};
+inline constexpr Tunable vr_flat_kick_stomp_gun_side_stamp{"vr_flat_kick_stomp_gun_side_stamp", "2", tunableValue("2")};
 inline constexpr Tunable vr_flat_kick_stomp_gun_pitch_stamp{"vr_flat_kick_stomp_gun_pitch_stamp", "15", tunableValue("15")};
 inline constexpr Tunable vr_flat_kick_stomp_gun_yaw_stamp{"vr_flat_kick_stomp_gun_yaw_stamp", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_kick_stomp_gun_roll_stamp{"vr_flat_kick_stomp_gun_roll_stamp", "0", tunableValue("0")};
@@ -398,7 +398,7 @@ inline constexpr Tunable vr_flat_throw_up{"vr_flat_throw_up", "4", tunableValue(
 inline constexpr Tunable vr_flat_throw_spin{"vr_flat_throw_spin", "8", tunableValue("8")};
 inline constexpr Tunable vr_flat_throw_spin_time{"vr_flat_throw_spin_time", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_throw_release_pitch{"vr_flat_throw_release_pitch", "-30", tunableValue("-30")};
-inline constexpr Tunable vr_flat_grab_reach{"vr_flat_grab_reach", "0.65", tunableValue("0.65")};
+inline constexpr Tunable vr_flat_grab_reach{"vr_flat_grab_reach", "0.7", tunableValue("0.7")};
 inline constexpr Tunable vr_flat_grab_catch_window{"vr_flat_grab_catch_window", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_flat_grab_catch_reach{"vr_flat_grab_catch_reach", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_flat_grab_drag_mass{"vr_flat_grab_drag_mass", "15", tunableValue("15")};
@@ -420,7 +420,7 @@ inline constexpr Tunable vr_flat_grab_reach_time{"vr_flat_grab_reach_time", "0.1
 inline constexpr Tunable vr_flat_grab_back_time{"vr_flat_grab_back_time", "0.18", tunableValue("0.18")};
 inline constexpr Tunable vr_flat_grab_reach_fwd{"vr_flat_grab_reach_fwd", "0.85", tunableValue("0.85")};
 inline constexpr Tunable vr_flat_grab_reach_out{"vr_flat_grab_reach_out", "-0.08", tunableValue("-0.08")};
-inline constexpr Tunable vr_flat_grab_reach_down{"vr_flat_grab_reach_down", "0.12", tunableValue("0.12")};
+inline constexpr Tunable vr_flat_grab_reach_down{"vr_flat_grab_reach_down", "-0.2", tunableValue("-0.2")};
 inline constexpr Tunable vr_flat_grab_hold_fwd{"vr_flat_grab_hold_fwd", "0.65", tunableValue("0.65")};
 inline constexpr Tunable vr_flat_grab_hold_out{"vr_flat_grab_hold_out", "0.08", tunableValue("0.08")};
 inline constexpr Tunable vr_flat_grab_hold_down{"vr_flat_grab_hold_down", "0", tunableValue("0")};

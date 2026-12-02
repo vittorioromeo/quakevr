@@ -2204,8 +2204,10 @@ glm::vec3 handsShift(int hand)
         // recovery (Phase::body: continuous, no snap in or out).
         const auto mixed = [&p](const Tunable& raise, const Tunable& stamp)
         { return p.body(za::clamp(raise.value, -24.f, 24.f), za::clamp(stamp.value, -24.f, 24.f)); };
+        // (The Right rows mirrored to the left for a left-hand weapon: stompSide.)
         const glm::vec3 shift = fwd * mixed(vr_flat_kick_stomp_gun_fwd_raise, vr_flat_kick_stomp_gun_fwd_stamp) +
-                                right * mixed(vr_flat_kick_stomp_gun_side_raise, vr_flat_kick_stomp_gun_side_stamp) +
+                                right * (stompSide(hand) *
+                                         mixed(vr_flat_kick_stomp_gun_side_raise, vr_flat_kick_stomp_gun_side_stamp)) +
                                 kickUp * mixed(vr_flat_kick_stomp_gun_up_raise, vr_flat_kick_stomp_gun_up_stamp);
         return shift;
     }
@@ -2218,7 +2220,22 @@ glm::vec3 handsShift(int hand)
     return -fwd * back - kickUp * down + right * (hand == HAND_MAIN ? apart : -apart);
 }
 
-glm::vec3 handsTurn()
+float stompSide(int hand)
+{
+    // stompside (his words 2026-12-03, words_1203flat3 item 2: "The "stomp_gun_side" variables should be mirrored for
+    // the left hand when dual wielding ... If 2H holding the same weapon, both hands should move in the same direction,
+    // but if the main hand is the left hand, the direction should be left rather than right"). Flat play's main hand is
+    // the right one (the swap moves the weapons, not the hands): a weapon in the left hand is the off hand's.
+    const auto sideOf = [](int h) { return h == HAND_OFF ? -1.f : 1.f; };
+    if (!flatsight::handEmpty(hand))
+    {
+        return sideOf(hand);
+    }
+    const int other = hand == HAND_MAIN ? HAND_OFF : HAND_MAIN;
+    return flatsight::handEmpty(other) ? 1.f : sideOf(other);
+}
+
+glm::vec3 handsTurn(int hand)
 {
     if (!st().stomp)
     {
@@ -2231,9 +2248,11 @@ glm::vec3 handsTurn()
     }
     const auto mixed = [&p](const Tunable& raise, const Tunable& stamp)
     { return p.body(za::clamp(raise.value, -60.f, 60.f), za::clamp(stamp.value, -60.f, 60.f)); };
+    // (The yaw and the roll are sideways: mirrored with the Right rows, stompSide.)
+    const float side = stompSide(hand);
     return {mixed(vr_flat_kick_stomp_gun_pitch_raise, vr_flat_kick_stomp_gun_pitch_stamp),
-            mixed(vr_flat_kick_stomp_gun_yaw_raise, vr_flat_kick_stomp_gun_yaw_stamp),
-            mixed(vr_flat_kick_stomp_gun_roll_raise, vr_flat_kick_stomp_gun_roll_stamp)};
+            side * mixed(vr_flat_kick_stomp_gun_yaw_raise, vr_flat_kick_stomp_gun_yaw_stamp),
+            side * mixed(vr_flat_kick_stomp_gun_roll_raise, vr_flat_kick_stomp_gun_roll_stamp)};
 }
 
 glm::vec3 turnedAngles(const glm::vec3& angles, const glm::vec3& turn)
@@ -2255,11 +2274,10 @@ glm::vec3 turnedAngles(const glm::vec3& angles, const glm::vec3& turn)
 
 void apply(hands::State& s)
 {
-    const glm::vec3 turn = handsTurn();
     for (int h = 0; h < HAND_COUNT; h++)
     {
         s.pos[h] += handsShift(h);
-        s.rot[h] = turnedAngles(s.rot[h], turn);
+        s.rot[h] = turnedAngles(s.rot[h], handsTurn(h));
     }
 }
 
