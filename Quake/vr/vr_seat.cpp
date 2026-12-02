@@ -464,6 +464,19 @@ void testViewHud()
     s1.hud  = hud1;
 }
 
+// Every part of seat `s` from `first` on is unmade, except the parked ones: any switch to and from a seat parks its
+// body (avatar::seatSwitched) and its hands' self-collision (selfcollide::seatSwitched, splitfix3 efae42a298).
+bool noneMadeFrom(Seat& s, const Part first)
+{
+    bool none = true;
+    for (int p = static_cast<int>(first); p < static_cast<int>(Part::Count); ++p)
+    {
+        const Part part = static_cast<Part>(p);
+        none = none && (s.parts[p].get() == nullptr || part == Part::AvatarSelf || part == Part::SelfCollide);
+    }
+    return none;
+}
+
 // Phase 4a: flat play. A fresh seat's flat play starts as the mode's defaults; as seat 1 (a Scope) +flatcrouch,
 // +flatholsters and the ironsight's base field of view land in seat 1's and leave seat 0's as they were; seat 1
 // letting go leaves seat 0's held; each seat its own parts, made only where its code ran. Seat 0's left as it was.
@@ -505,14 +518,8 @@ void testFlat()
     {
         apart = apart && slot(s0, p) != nullptr && slot(s1, p) != nullptr && slot(s0, p) != slot(s1, p);
     }
-    bool none3 = true;
-    for (int p = static_cast<int>(Part::FlatPlay); p < static_cast<int>(Part::Count); ++p)
-    {
-        // (the parked body excepted: any switch to and from the seat parks it, avatar::seatSwitched)
-        none3 = none3 && (slot(at(3), static_cast<Part>(p)) == nullptr || static_cast<Part>(p) == Part::AvatarSelf);
-    }
     check(apart, "flat play, the holsters and the sight: each seat's own part");
-    check(none3, "seat 3 has none of flat play's parts made (no code of it ran as seat 3)");
+    check(noneMadeFrom(at(3), Part::FlatPlay), "seat 3 has none of flat play's parts made (no code of it ran as seat 3)");
 }
 
 // Phase 4b: the hands. As seat 1 (a Scope) the play space's turn (the rig), a hand's source this frame, its measured
@@ -551,14 +558,8 @@ void testHands()
     {
         apart = apart && slot(s0, p) != nullptr && slot(s1, p) != nullptr && slot(s0, p) != slot(s1, p);
     }
-    bool none3 = true;
-    for (int p = static_cast<int>(Part::Hands); p < static_cast<int>(Part::Count); ++p)
-    {
-        // (the parked body excepted: any switch to and from the seat parks it, avatar::seatSwitched)
-        none3 = none3 && (slot(at(3), static_cast<Part>(p)) == nullptr || static_cast<Part>(p) == Part::AvatarSelf);
-    }
     check(apart, "the rig, the hands' sources, frames and throws: each seat's own part");
-    check(none3, "seat 3 has none of the hands' parts made (no code of them ran as seat 3)");
+    check(noneMadeFrom(at(3), Part::Hands), "seat 3 has none of the hands' parts made (no code of them ran as seat 3)");
 }
 
 // Phase 5: each seat its own client. cl, cls and the entity tables follow the current seat (cl_seat: a scope, C's
