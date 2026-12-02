@@ -16009,3 +16009,47 @@ before the fix), seat_opts_test 13/0, 15/0, 17/0 (2-4 seats), vr_sight_front_tes
   qvr_checks rule listing POSIX identifiers would have caught only the first of the two breaks (the libstdc++ keyword
   clash is not an include problem), so the WSL build is the check; wiring it into the ship (an incremental rebuild is
   seconds to a few minutes) is the coordinator's call.
+
+## Faster hub start, part 3: where his 7.5 s goes; nothing shipped yet (branch agent/startupfast3, 2026-12-02)
+
+His log (build 55764b3, flat, first map drawn 7.54 s) against the same start here (hidden mock, -flatscreenmode, **his
+ironwail.cfg as the game's config and his tunables.cfg** (not exec'd after the test config as parts 1-2 did), his 339
+autosaves, sound on; scratch/sf3_measure.sh). Here the whole start is 3.5-3.9 s: every phase of his is 1.5-5x ours.
+
+| phase (ms) | his log | here, best of 4 |
+|---|---|---|
+| VR init | 359 | 100 |
+| vr_migrate_config | 314 | under 20 (not traced) |
+| spawn worldspawn | 1614 | 606 |
+| limbs and hulls | 2049 | 362 |
+| sounds precached | 263 | 406 |
+| R_NewMap (view models / gun anchors) | 869 (295 / 205) | 411 (95 / 53) |
+| first map drawn | 7543 | 3513 |
+
+- **vr_migrate_config is not a migration** (his config is already version 227: migrateConfig returns at once). Timed
+  inside: migrate 0.0, trackConfig 7.6, tunablesTakeConfigLines 0.8, tunablesLoad 0.2 ms. The 314 ms is **the window's
+  first present** landing in it: tunablesLoad's "2 tuning constants set off..." line redraws the console, and that
+  frame's SDL_GL_SwapWindow takes 200-300 ms. Measured here: glFinish before it 0.6-2 ms (the GPU idle: not shader
+  work), the swap 204-218 ms, the same after a 600 ms sleep before it (a fixed, synchronous cost of the first present:
+  the driver's swap chain, not something that overlaps). His frame 2 (the first after the window shows) pays it.
+  Moving or skipping the print only moves it; a version stamp gains nothing (it exists). Left as is.
+- **Limbs and hulls** (362 ms here): probes (the dispensers' kinds spawned, their models precached) 194-236 ms, the 170
+  limb models 141-164 ms (each ~0.9 ms: skin 0.25, normal map 0.4 incl. posting, draw lists 0.1). Why his grew (873 ->
+  2049) is not reproduced: the same code here is 360-620 ms run to run; the phase posts work to the pool and waits for it
+  (limb files, normal maps) and his machine had builds running. The background cache warm-up is not it (it never runs
+  during a map load; measured with vr_cache_warmup_debug 2: 390 ms).
+- **Sounds precached**: 534 sounds, 417-432 ms; **352 ms of it is VR_SndBandLimit** (vr_snd_fullband's windowed-sinc
+  copy, 516 sounds). Tried: the band-limiting batched over the precache (S_BeginPrecaching..S_EndPrecaching: each sound's
+  copy posted to the pool in 8192-output chunks, its fullband offset 0 until the join, the same arithmetic so the same
+  samples): **no gain measured here** (415 ms best of 3) -- the pool's threads did not take the chunks before the join
+  in these runs (to look into: the jobs' priority in low-impact runs, Future::get running the chunks itself). Not
+  committed: scratch/sf3_bandlimit_batch.patch in the dagger tree. A disk cache of the copies (keyed by the sound's
+  bytes and rate) or a SIMD inner loop (4-8 lanes; not bit-identical) are the other routes.
+- **Alias model loads** (worldspawn's and the limbs'): 546 models, 880-970 ms here: skins 230-280, normal maps 290-345
+  (posting the made ones 140-150, authored files 100), md5/md3 replacements 120, draw lists 85-90. The biggest single
+  ones: vrbody.mdl 82 ms, v_ksword.mdl 44, hand_rig.mdl 24, the crates and barrel 14-16 each.
+- Not reached (budget): deferring the limb models' loads past the first frame (a cut before then would load its limb
+  at once), R_NewMap's view models / gun anchors, VR init.
+- Tools (scratch, not committed): sf3_measure.sh / sf3_multi.sh / sf3_table.py (his config as the game's), the
+  instrumentation patch sf3_instrumentation.patch (SF3PROF=1: per-model SFPROF lines, every VR_TimeAdd as SFT, per-sound
+  SFSND, the swap's and glFinish's time; SF3SLEEP=n sleeps before the first present).
