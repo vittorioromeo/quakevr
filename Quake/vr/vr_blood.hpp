@@ -6,5 +6,7 @@ void               clear();
 void               registerCommands();
 void               onDamage(int armor, int blood, const float* from);
 [[nodiscard]] bool active();
+// bloodseat: a hit's blood on the current seat's screen now (its own player's hits; vr_seat_local_test's "hit").
+[[nodiscard]] bool hitShown();
 void               bind();
 } // namespace qvr::blood

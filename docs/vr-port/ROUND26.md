@@ -16755,6 +16755,26 @@ Quake's ammo pickup sound) from `vr_ammo_switch_empty_hand` (default 1: the othe
 skips that rule (Quake/game/weapons.cpp; no other hand to reach for ammo with). The headset's per-hand button keeps it
 (a setting he can turn off). Test: flat_ammo_key_test.sh 19/0 (new: left attacked last still the main hand; nailgun right
 with a left dagger switches ammo, no refusal; a dagger in each hand flips the right one).
+## His e1m1 rope no longer goes through the bridge while climbed (branch agent/ropebridge, 2026-12-03)
+
+His flat note 2026-12-03 item 2: the e4m1 chain reacts almost perfectly, but his e1m1 rope (quakevr/permanent/id1/e1m1.ent
+_permanent 16: 304 long, 2.5 thick, stiffness 0.8, hung in a shaft 23 units off the bridge's side, a wall 39 units east)
+went through the bridge as he climbed it. Measured on his permanent rope itself (the test used to hang a second one on
+it while he climbed his): 53 of 1679 frames with a piece inside, up to 16 units, 84 points in solid. Three causes, none
+the brush-entity or thin-geometry guess (the traces already meet brush entities; the bridge and wall are world):
+- The bob (his weight) was stopped at the world only on the swing's step: a hand over hand down (the bob moved out to
+  the longer radius) and a body's block (moved back by the hands' lever) put it into the shaft's wall. Now every move
+  goes through `bobStopped` (stopped at what it meets, its speed into it gone).
+- Swung in under the bridge, his line from the top meets the bridge's top face first; along it the bob is never in
+  sight, so no pivot was found (and the line cut the slab, 16 units). `wrapPivot` now also searches from the bob's
+  side: its underside leads to the lower edge, the only edge the rope touches (the top is beyond the side's face).
+- The point laid past his weight (the end of the piece his lowest hand holds, ropejitter) went on into the wall he was
+  swung against: stopped at the world now.
+- Test: `vr_rope_wall_test e1m1` (Debug > Tests > Climbable Ropes > Test a Rope by the Bridge): walked into from the
+  bridge, up, swung each way, down under the bridge, swung, up: 3 passed, 0 failed (0 frames, 0 points). e4m1: 3/0.
+  vr_rope_flat_test 13/0; rope_climb_test.sh rope_climb 12/0, rope_jump 6/0, chain_hands 8/0, rope_pump 5/1 (238 of 250
+  units/s, the same before: ROUND26 ropejitter).
+- Open: two edges between the top and him still bend round one (a lip and then a hole: no map of his has it yet).
 
 ## A downed armed humanoid fires only a gun it holds, and always gets up (ghostgun) (branch agent/ghostgun, 2026-12-03)
 
@@ -16877,3 +16897,22 @@ revision's (works on old duplicated tables too). Grips (vr_aggrip.cpp) are not c
 Tests: posepromote_test.sh 146/0 (adds: a written promotion of two changed keys moves exactly those two, his values; then
 pose_golden and pose_table pass; a key changed by hand after it fails pose_golden); vr_agrunt_test 248 26/0, 83 63/0, 84
 20/0, 90 5/0, 231 247/0.
+## A hit's screen blood is the hit player's alone (branch agent/bloodseat, 2026-12-03)
+
+Same class as hitflinch: the screen blood (Quake/vr/vr_blood.cpp: the hits' red edges and the low-health beat) kept its
+hits, clock and beat in one file-scope set that every seat's view pass drew, so one player's hit bled every seat's screen.
+They are now the seat's own (`seat::Part::Blood`; V_ParseDamage runs with the hit player's seat current, each view pass
+with its own). The other damage feedback was already per seat: the damage tint (cl.cshifts), the view kick (seatview_t),
+the flat hit marks and punch (Part::FlatHit), the visor's glitch (Part::Visor), the hands' flinch (Part::PainKnock).
+`blood::hitShown()` (a hit's blood on the current seat now) is for the tests.
+
+Pad rumble leak (hitflinch's occasional seat-local rumble FAIL): Quake/vr/iw/snd_mix_seatlevels.c shared the mix's level
+out by each channel's volume alone, so a seat with any channel playing at volume (a near-silent tail) took a part of the
+hurt player's pain and rumbled (seen: 0.006>0.043 against the actor's 0.195; the limit is a quarter of it). The share is
+now volume times the loudness of the channel's own samples in the stretch (every 8th read): the unhurt seats' rise fell to
+0.005 or less.
+
+Tests: vr_seat_local_test's "hit" case also requires the actor's blood and no other seat's: seat_local_test.sh 2/3/4 seats
+206/0; vr_seat_mixed_test checks both ways (the desk seat hurt, then the headset player): 110/0; a vr_blood_test /
+vr_blood_info smoke (one seat: a left hit's edge, the low-health beat) as before. Not changed: vr_bodyblood.cpp's arm drops
+and vr_gore.cpp's floor drops follow the first seat to run them each frame (one body's, not a leak to the others).

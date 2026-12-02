@@ -1,0 +1,10 @@
+# e1m1_rope_bridge: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". (ropebridge) E1M1, on the
+# bridge beside his permanent rope (quakevr/permanent/id1/e1m1.ent _permanent 16, hung in the shaft by the bridge's
+# side); without it, the toolgun in the main hand to hang a rope there (Spawn > Props > Ropes > Rope).
+title A rope by E1M1's bridge: climb it up and down, swing under the bridge, it stays out of the bridge and the wall
+map e1m1
+start -167 2379 56 90
+god
+notarget
+give "Toolgun" main
+hint Your permanent rope hangs just ahead, past the bridge's edge (none? hang one with the toolgun: Spawn > Props > Ropes > Rope, aimed at the ceiling over the gap). Walk into it, climb up, swing it each way, climb down below the bridge and swing in under it, climb up again: no part of the rope goes through the bridge or the wall beside it.

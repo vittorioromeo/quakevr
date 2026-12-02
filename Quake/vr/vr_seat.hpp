@@ -156,6 +156,8 @@ enum class Part
     AoOccluders, // vr_ao.cpp: the occluders chosen round the seat's own view, their groups and the shaders' block
     // hitflinch:
     PainKnock, // vr_painknock.cpp: the knocks of the hits on the seat's own player (his hands' flinch)
+    // bloodseat:
+    Blood, // vr_blood.cpp: the screen's blood: the hits on the seat's own player, his low-health beat
     Count
 };
 
