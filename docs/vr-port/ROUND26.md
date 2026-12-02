@@ -17043,3 +17043,28 @@ completely make the two humanoid rigs/poses separate."
   shotgun 2.38, two shotguns 2.80, super shotgun (right) 1.91, super shotgun (left) 3.62. (The 2.4 worst first reported
   for stompside left out the right-hand super shotgun case: its line wrapped in the filtered output.) The check stays,
   so a change that pushes the knee into a gun still fails. vr_flat_kick_stomp_gun_test 30/0.
+
+## unsharead2: AD's death guard and crossbow knight follow nothing of the knight's; the Armour Studio's tweaks split (branch agent/unsharead2, 2026-12-03)
+
+His words (unsharead's ask): "completely make the two humanoid rigs/poses separate". Two things were still shared.
+- **Pose keys and IK stretch**: both AD kinds followed the knight (shippedFrom 4, 5 -> 2) where they had no row: 87 codes
+  each and 10 classes' stretch came from the knight's rows (or the grunt's through his), so promoting a knight key moved
+  both. Now every value in effect is a row of their own: 174 key rows and 20 stretch rows added to vr_agpose.cpp's tables,
+  written from the game's own resolved floats (new `vr_agrunt_pose_dump shipped <kind>`: every code that ships a key, exact
+  `%.9g`, own row or not, and the stretch per class; the rows' literals are the shortest text that reads back as the same
+  float, e.g. `-3.6566038f` for a fitted place), then `shippedFrom` 4 -> 4, 5 -> 5 (pose_defaults.py SHIPPED_FROM too).
+  Proof: the dump of kinds 4 and 5 (archived keys cleared) before and after is byte-identical (167 keys each, 80 -> 167
+  own rows; stretch the same); `pose_defaults.py --golden-diff HEAD`: 194 entries, all "added" (no value changed);
+  pose_golden re-recorded (759 keys, 70 stretch rows). New `agpose::shippedBorrowed(kind)`: values in effect from no row
+  of the kind's own (death guard 0, crossbow knight 0, knight 90).
+- **Armour Studio**: `KindAdKnight` ("ad_knight", one set while the rigs' bones matched, else each by its model path) is
+  now `KindAdDeathGuard` ("ad_death_guard") and `KindAdCrossbow` ("ad_crossbow_knight"); `adShared` gone. A file's old
+  `kind "ad_knight"` entry is read as both kinds' at load (`migrateAdKnight`: each field the kind's own entry doesn't set),
+  dropped from the table, and the next Save writes the two kinds (one way). His armour.txt has no AD entry (identical to
+  next's), so nothing of his moves; the crossbow knight starts as the death guard does (both empty, or both the old set).
+- **Tests**: `vr_adunshare_test` 22/0 (new: each AD kind its own shipped kind, shippedBorrowed 0 for both and > 0 for
+  the knight); `vr_beaststudio_test` 46/1: its AD part rewritten (an old ad_knight entry saved, read back as both at 0.7,
+  ad_knight gone and the two kinds written; a death guard tweak not on the crossbow knight and the reverse); its 1 failure
+  is the scrag's back half (moved 2.352, wants 2 +- 0.25), the same with the AD part's save/load left out: not this
+  change (beast plates untouched; not looked into). `vr_adgrip_test` (scene ad_knights_armed) 36/0; `vr_armour_test`
+  23/0; posepromote_test.sh 146/0; qvr_checks pose_golden / pose_table green.
