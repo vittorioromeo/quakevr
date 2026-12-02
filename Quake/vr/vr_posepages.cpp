@@ -49,7 +49,21 @@ namespace
 namespace D = detail;
 namespace A = toolgun::armed;
 
-constexpr const char* names[NumPages] = {"Subject", "Aim", "Strike", "Helpers", "Compare", "Problems", "Motion", "Pages"};
+constexpr const char* names[NumPages] =
+    {"Subject",
+     "Aim",
+     "Strike",
+     "Helpers",
+     "Compare",
+     "Problems",
+     "Motion",
+     "Timeline",
+     "Sequence",
+     "Bones",
+     "Bone",
+     "Display",
+     "Weights",
+     "Pages"};
 constexpr const char* hints[NumPages] =
     {"Subject: pick its kind, weapons, bayonet and armour (each pick makes it again where it stands, as the flat studio)",
      "Aim: where the subject aims (put it at your off hand, or follow it); Align to Target turns the Aim key onto it",
@@ -58,7 +72,13 @@ constexpr const char* hints[NumPages] =
      "Compare: every other kind beside the subject in this key; a Ghost of another key (A/B swaps); IK ghosts; onion skin",
      "Problems: scan every kind's keys (or this class's); Go shows a row's key; Auto-Fix nudges this key into reach",
      "Motion: the subject on its authored rig: step a joint, pose it, sweep it, edit its limits (Save writes the rig)",
-     "Pages: touch a page to open it (Back: the page you came from)"};
+     "Timeline: the rest pose, the model's animations or the new sequences; play, step, key; grip the bar over it to scrub",
+     "Sequence: make a sequence (bones keyed over time), its length, FPS, Loop / Arms / Hold, base frame, events",
+     "Bones (Outliner): touch a bone, or point at one and pull the trigger; grip a bone to turn it with your hand",
+     "Bone (Properties): its pose (Turn, Offset) and rest values with - and +, Key (I), Clear, Copy / Paste / Mirror Pose",
+     "Display (Tools): the mesh, colours, bones, joints, names, proxies, IK; Auto Key; named poses (Save, Apply, Sel)",
+     "Weights: select a bone's vertices, assign, normalize, set; the trigger paints round your hand (a derived rig's)",
+     "Pages:touch a page to open it (Back: the page you came from)"};
 
 // --- Subject (the flat Rig Studio's Subject menu) -------------------------------------------------------------------
 
@@ -789,6 +809,8 @@ const char* strikeLabel(int slot)
             return "Remove Key";
         case 12:
             return "|< First Key";
+        case 13:
+            return D::letGoNow() ? "Let Go (held: pick a pose)" : "Let Go";
         case 14:
             return "Last Key >|";
         default:
@@ -810,6 +832,8 @@ bool strikeLive(int slot)
             return have && D::phase() < agpose::numPhases && agpose::value(shownCode()).v[agpose::Time].y != 0.f;
         case 11:
             return have && D::phase() >= agpose::numPhases;
+        case 13:
+            return D::subject() != nullptr && agpose::isStrike(D::pose()) && !D::letGoNow();
         default:
             return have;
     }
@@ -854,6 +878,10 @@ void strikePress(int slot)
             {
                 D::setPhase(k.keys[slot == 12 ? 0 : k.n - 1].phase); // (the act's start, its end: the flat |< and >|)
             }
+            break;
+        case 13:
+            D::letGo();
+            D::say("let go: the subject plays as the game has it (pick a pose or a key to hold it again)");
             break;
         default:
             break;
@@ -1014,6 +1042,13 @@ const char* label(int page, int slot)
             return compare::label(page, slot);
         case Motion:
             return motion::label(slot);
+        case Timeline:
+        case Sequence:
+        case Bones:
+        case Bone:
+        case Display:
+        case Weights:
+            return bones::label(page, slot);
         default:
             return "";
     }
@@ -1042,6 +1077,13 @@ bool live(int page, int slot)
             return compare::live(page, slot);
         case Motion:
             return motion::live(slot);
+        case Timeline:
+        case Sequence:
+        case Bones:
+        case Bone:
+        case Display:
+        case Weights:
+            return bones::live(page, slot);
         default:
             return false;
     }
@@ -1071,6 +1113,14 @@ void press(int page, int slot)
         case Motion:
             motion::press(slot);
             break;
+        case Timeline:
+        case Sequence:
+        case Bones:
+        case Bone:
+        case Display:
+        case Weights:
+            bones::press(page, slot);
+            break;
         default:
             break;
     }
@@ -1092,6 +1142,7 @@ void entered(int page)
         helper.first = 0;
     }
     compare::entered(page);
+    bones::entered(page);
 }
 
 bool aimTarget(glm::vec3& at)
@@ -1153,15 +1204,18 @@ void frame()
     }
     compare::frame();
     motion::frame();
+    bones::frame();
     testFrame();
     compare::testFrame();
     motion::testFrame();
+    bones::testFrame();
 }
 
 void stop()
 {
     compare::stop();
     motion::stop();
+    bones::stop();
     rigstudio::vrAlignCancel();
     aim.aligning = false;
     if (sv.active && (aim.aimedEnt || aim.dazzleEnt))

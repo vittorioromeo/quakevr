@@ -25,6 +25,7 @@
 #include "vr_agarms.hpp"
 #include "vr_posing.hpp"
 #include "vr_rigpose.hpp"
+#include "vr_rigstudio.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_aglegs.hpp"
 #include "vr_agpose.hpp"
@@ -398,10 +399,12 @@ struct Snap
     za::String grips, poses, stretch;
     float      bend{0.f}, bendKneel{0.f};
     double     at{0.0}; // (when it was taken: the Helpers page's Undo History; not compared)
+    int        rig{0};  // the bone pages' document's undo depth (rigstudio::vrUndoDepth: taken back to it, posepar4)
 
     [[nodiscard]] bool operator==(const Snap& o) const
     {
-        return grips == o.grips && poses == o.poses && stretch == o.stretch && bend == o.bend && bendKneel == o.bendKneel;
+        return grips == o.grips && poses == o.poses && stretch == o.stretch && bend == o.bend &&
+               bendKneel == o.bendKneel && rig == o.rig;
     }
 };
 
@@ -430,6 +433,7 @@ struct Session
     int  phase{0};
     int  playCount{0};
     bool weaponGrip{false};
+    bool letGo{false}; // the Strike page's Let Go: the subject not held (the game's own) until a pose is picked
     int grabSet{0}; // what a grip takes: 0 everything, 1 the weapons only, 2 the limbs only (hands, elbows, chest, legs)
     ClassNote classes[CLASS_NOTES];
     int       nextClass{0};
@@ -962,11 +966,13 @@ void posestudioSay(const za::String& text)
                 za::String{vr_agrunt_ik_stretch.string},
                 vr_agrunt_take_bend.value,
                 vr_agrunt_take_bend_kneel.value,
-                realtime};
+                realtime,
+                rigstudio::vrUndoDepth()};
 }
 
 void applySnap(const Snap& s)
 {
+    rigstudio::vrUndoTo(s.rig); // (the bone pages' edits: the document's own undo, in this stack's order)
     Cvar_SetQuick(&vr_agrunt_grips, s.grips.cStr());
     Cvar_SetQuick(&vr_agrunt_poses, s.poses.cStr());
     Cvar_SetQuick(&vr_agrunt_ik_stretch, s.stretch.cStr());
@@ -3922,6 +3928,7 @@ void setPose(int p)
 {
     ses.pose  = p;
     ses.phase = 0;
+    ses.letGo = false;
     if (vr_agrunt_freeze.value == 0.f)
     {
         Cvar_SetValueQuick(&vr_agrunt_freeze, 1.f); // (a pose is shown held)
@@ -3936,6 +3943,7 @@ int phase()
 void setPhase(int p)
 {
     ses.phase = p;
+    ses.letGo = false;
 }
 
 void say(const za::String& text)
@@ -3981,13 +3989,34 @@ const char* undoLabel(int i)
     }
     const Snap& a     = ses.undo[static_cast<za::SizeT>(i)];
     const Snap  after = i + 1 < undoDepth() ? ses.undo[static_cast<za::SizeT>(i + 1)] : snapNow();
-    const char* what  = a.poses != after.poses       ? "pose keys"
+    const char* what  = a.rig != after.rig           ? "bones"
+                        : a.poses != after.poses     ? "pose keys"
                         : a.grips != after.grips     ? "grips"
                         : a.stretch != after.stretch ? "IK stretch"
                         : a.bend != after.bend || a.bendKneel != after.bendKneel
                             ? "chest bends"
                             : "nothing";
     return va("%d: %s, %.0f s ago", i + 1, what, realtime - a.at);
+}
+
+Rigid controllerFrame(int hand)
+{
+    return controller(hands::current(), za::clamp(hand, 0, HAND_COUNT - 1));
+}
+
+glm::vec3 panelAngles()
+{
+    return ses.panelAngles;
+}
+
+void letGo()
+{
+    ses.letGo = true;
+}
+
+bool letGoNow()
+{
+    return ses.letGo;
 }
 
 void marker(const glm::vec3& at, float half, const glm::vec4& col)
@@ -4049,6 +4078,7 @@ void init()
     Cmd_AddCommand("vr_posestudio_test_pages2", pages::testStart);
     Cmd_AddCommand("vr_posestudio_test_pages3", compare::testStart);
     Cmd_AddCommand("vr_posestudio_test_motion", motion::testStart);
+    Cmd_AddCommand("vr_posestudio_test_bones", bones::testStart);
     agpose::registerCommands();
     poselive::init();
 }
@@ -4085,9 +4115,9 @@ glm::vec3 qcHold(int ent, int kind, int klass)
         return glm::vec3{static_cast<float>(100 + poselive::qcLoop(ent)), 0.f, static_cast<float>(poselive::restarts())};
     }
     const Note* n = current();
-    if (!n || n->ent != ent)
+    if (!n || n->ent != ent || ses.letGo)
     {
-        return glm::vec3{-1.f, 0.f, 0.f};
+        return glm::vec3{-1.f, 0.f, 0.f}; // (Let Go: the game's own)
     }
     int       poses[agpose::NumPoses];
     const int count = agpose::posesOf(klass, poses, agpose::NumPoses);
@@ -4233,6 +4263,14 @@ bool button(int hand, posing::Button b, bool down)
     {
         const bool mine    = ses.eaten[hand][i];
         ses.eaten[hand][i] = false;
+        if (mine && b == posing::Button::Grip && bones::grip(hand, false))
+        {
+            return true; // (a bone or the scrub bar let go)
+        }
+        if (mine && b == posing::Button::Trigger)
+        {
+            (void)bones::trigger(hand, false);
+        }
         if (mine && b == posing::Button::Grip && ses.grab.hand == hand)
         {
             release();
@@ -4273,6 +4311,10 @@ bool button(int hand, posing::Button b, bool down)
                 ses.panelRel  = compose(inverse(controller(hands::current(), hand)), panelFrame());
                 haptics::pulse(hand, 0.03f, 0.6f);
             }
+            else if (ses.grab.part < 0 && ses.hoverButton[hand] < 0 && bones::grip(hand, true))
+            {
+                haptics::pulse(hand, 0.03f, 0.6f); // (a bone page: the bone at the hand, or the scrub bar)
+            }
             else if (ses.grab.part < 0 && ses.hover[hand] >= 0)
             {
                 grab(hand, ses.hover[hand]);
@@ -4287,6 +4329,10 @@ bool button(int hand, posing::Button b, bool down)
             {
                 haptics::pulse(hand, 0.03f, 0.5f);
                 press(ses.hoverButton[hand]);
+            }
+            else if (bones::trigger(hand, true))
+            {
+                haptics::pulse(hand, 0.02f, 0.4f); // (a bone page: the bone pointed at selected, or the brush)
             }
             break;
         case posing::Button::Secondary:

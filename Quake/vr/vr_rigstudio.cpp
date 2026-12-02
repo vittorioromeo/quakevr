@@ -4761,9 +4761,104 @@ void clientFrame()
     qolFrame();     // (the posing helpers: rigqol)
 }
 
+namespace
+{
+bool vrOn = false; // seat-shared: the VR Pose Studio's bone pages hold the document (vrBind; one flat studio)
+}
+
+bool vrBind(int ent)
+{
+    if (st.open || !cl_entities || ent <= 0 || ent >= cl_max_edicts || !inGame())
+    {
+        vrOn = false;
+        return false;
+    }
+    const entity_t& e = cl_entities[ent];
+    if (e.model && e.model->type == mod_alias && !ZA_STRSTR(e.model->name, "#rig2"))
+    {
+        takeModel(e.model); // (the same model: its document kept, edits and all)
+        st.subject = ent;
+    }
+    vrOn = st.rig != nullptr && st.subject == ent;
+    return vrOn;
+}
+
+bool vrBound()
+{
+    return vrOn && !st.open;
+}
+
+void vrFrame()
+{
+    if (!vrBound())
+    {
+        return;
+    }
+    if (st.playing && st.source != Source::Rest)
+    {
+        const float fps = st.source == Source::Seq && curSeq() ? curSeq()->fps : 10.f;
+        setFrame(st.frame + static_cast<float>(host_frametime) * fps * st.speed);
+        const bool loops = st.source == Source::Seq ? (curSeq() && curSeq()->loop) : st.loop;
+        if (!loops && st.frame >= timelineLength() - 1.f)
+        {
+            st.playing = false;
+        }
+    }
+    if (!st.rig || !hdrOf())
+    {
+        return;
+    }
+    buildGeometry();
+    ensureWeights();
+    evaluate(st.frame, st.F, st.P, true);
+    bool armsTouched = false;
+    for (int b = 0; b < st.numBones; b++)
+    {
+        armsTouched = armsTouched || st.live[b].rot != glm::vec3{0.f} || st.live[b].off != glm::vec3{0.f};
+    }
+    if (const rigdata::AnimOverride* o = st.source == Source::Anim ? curOverride(false) : nullptr)
+    {
+        for (const rigdata::Track& t : o->tracks)
+        {
+            armsTouched = armsTouched || (!t.keys.empty() && rigseq::armBone(*st.rig, t.bone));
+        }
+    }
+    st.armsLayer = st.source == Source::Seq ? (curSeq() && curSeq()->arms) : (st.source == Source::Rest || armsTouched);
+    poseGeometry();
+    rigseq::setStudio(st.subject, st.F, st.numBones, st.armsLayer);
+}
+
+void vrUnbind()
+{
+    if (vrOn && !st.open)
+    {
+        rigseq::setStudio(0, nullptr, 0, false); // (the game's own pose drawn again)
+        st.playing = false;
+    }
+    vrOn = false;
+}
+
+int vrUndoDepth()
+{
+    return static_cast<int>(st.undo.size());
+}
+
+void vrUndoTo(int depth)
+{
+    for (int i = 0; i<maxUndo&& static_cast<int>(st.undo.size())> depth; i++)
+    {
+        undo();
+    }
+    for (int i = 0; i < maxUndo && static_cast<int>(st.undo.size()) < depth && !st.redo.empty(); i++)
+    {
+        redo();
+    }
+}
+
 bool pinned(const entity_t* e, const void* aliashdr, short* pose1, short* pose2, float* blend)
 {
-    if (!st.open || st.subject <= 0 || !cl_entities || e != &cl_entities[st.subject] || !st.rig || st.tool == Tool::PoseKeys)
+    if ((!st.open && !vrBound()) || st.subject <= 0 || !cl_entities || e != &cl_entities[st.subject] || !st.rig ||
+        (st.open && st.tool == Tool::PoseKeys))
     {
         return false; // (Pose Keys: the frame the game holds it in: a run's stride, the pickup's kneel)
     }
