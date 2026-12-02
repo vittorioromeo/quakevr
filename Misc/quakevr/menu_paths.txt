@@ -5000,6 +5000,7 @@ vr_flat_mantle_elbow_rate|2|Tunables|Mantle Elbow Turn Speed|Advanced Settings >
 vr_flat_ladder_speed|2|Tunables|Ladder Climb Speed|Advanced Settings > Debug > Tunables > Ladder Climb Speed
 vr_flat_ladder_look_down|2|Tunables|Ladder Look Down|Advanced Settings > Debug > Tunables > Ladder Look Down
 vr_flat_ladder_push|2|Tunables|Ladder Push Off|Advanced Settings > Debug > Tunables > Ladder Push Off
+vr_flat_ladder_water|2|Tunables|Ladder In Water|Advanced Settings > Debug > Tunables > Ladder In Water
 vr_flat_rope_look|2|Tunables|Rope Climb Look|Advanced Settings > Debug > Tunables > Rope Climb Look
 vr_flat_rope_keys|2|Tunables|Rope Keys By Look|Advanced Settings > Debug > Tunables > Rope Keys By Look
 vr_flat_rope_climb_pitch|2|Tunables|Rope Climb Pitch|Advanced Settings > Debug > Tunables > Rope Climb Pitch
@@ -5320,6 +5321,8 @@ vr_flat_stance_fade|2|Tunables|Stance Fades With The Look|Advanced Settings > De
 vr_flat_stance_fade_crouch|2|Tunables|Stance Fades With The Crouch|Advanced Settings > Debug > Tunables > Stance Fades With The Crouch
 vr_flat_crouch_shoulder_down|2|Tunables|Crouch: Shoulders Down|Advanced Settings > Debug > Tunables > Crouch: Shoulders Down
 vr_flat_crouch_gun_out|2|Tunables|Crouch: Gun Out|Advanced Settings > Debug > Tunables > Crouch: Gun Out
+vr_flat_crouch_gun_fwd|2|Tunables|Crouch: Gun Forward|Advanced Settings > Debug > Tunables > Crouch: Gun Forward
+vr_flat_crouch_gun_up|2|Tunables|Crouch: Gun Up|Advanced Settings > Debug > Tunables > Crouch: Gun Up
 vr_flat_crouch_shoulder_fwd|2|Tunables|Crouch: Shoulders Forward|Advanced Settings > Debug > Tunables > Crouch: Shoulders Forward
 vr_flat_clear_chest|2|Tunables|Clear Of The Chest|Advanced Settings > Debug > Tunables > Clear Of The Chest
 vr_flat_clear_eye|2|Tunables|Clear Of The Eye|Advanced Settings > Debug > Tunables > Clear Of The Eye
@@ -5687,6 +5690,7 @@ vr_rope_thumb_wrap|2|Tunables|Rope Thumb Wrap Thickness|Advanced Settings > Debu
 vr_rope_hand_yaw|2|Tunables|Rope Grip Turn by Side|Advanced Settings > Debug > Tunables > Rope Grip Turn by Side
 vr_rope_hand_pitch|2|Tunables|Rope Grip Knuckles Up|Advanced Settings > Debug > Tunables > Rope Grip Knuckles Up
 vr_rope_hand_roll|2|Tunables|Rope Grip Wrist Roll|Advanced Settings > Debug > Tunables > Rope Grip Wrist Roll
+vr_rope_jump_push|2|Tunables|Rope Jump Push|Advanced Settings > Debug > Tunables > Rope Jump Push
 vr_rope_elbow_wide|2|Tunables|Rope Climb Elbows Wide|Advanced Settings > Debug > Tunables > Rope Climb Elbows Wide
 vr_rope_elbow_out|2|Tunables|Rope Climb Elbows Out|Advanced Settings > Debug > Tunables > Rope Climb Elbows Out
 vr_rope_letgo_pass|2|Tunables|Rope Let-Go Pass Time|Advanced Settings > Debug > Tunables > Rope Let-Go Pass Time
@@ -5831,6 +5835,9 @@ vr_armrun_axis|2|Tunables|Forward-Back Share|Advanced Settings > Debug > Tunable
 vr_armrun_swings|2|Tunables|Pumps to Start|Advanced Settings > Debug > Tunables > Pumps to Start
 vr_armrun_grace|2|Tunables|Grace Time|Advanced Settings > Debug > Tunables > Grace Time
 vr_stealth_ambush_hear|2|Tunables|Ambushers Hear Your Shots Within|Advanced Settings > Debug > Tunables > Ambushers Hear Your Shots Within
+vr_stealth_noise_corners|2|Tunables|Sound Goes Round Corners|Advanced Settings > Debug > Tunables > Sound Goes Round Corners
+vr_stealth_noise_rooms|2|Tunables|Sound to Farther Rooms|Advanced Settings > Debug > Tunables > Sound to Farther Rooms
+vr_stealth_share_hops|2|Tunables|News of You Passes On|Advanced Settings > Debug > Tunables > News of You Passes On
 vr_stealth_share_fight|2|Tunables|Join an Ally Seen Fighting|Advanced Settings > Debug > Tunables > Join an Ally Seen Fighting
 vr_walljump_window|2|Tunables|Wall Jump Window|Advanced Settings > Debug > Tunables > Wall Jump Window
 vr_walljump_reach|2|Tunables|Wall Jump Reach|Advanced Settings > Debug > Tunables > Wall Jump Reach
@@ -5857,6 +5864,7 @@ vr_walljump_leg_out|2|Tunables|Leg Out Share|Advanced Settings > Debug > Tunable
 vr_walljump_leg_height|2|Tunables|Foot Height On Wall|Advanced Settings > Debug > Tunables > Foot Height On Wall
 vr_walljump_leg_reach|2|Tunables|Leg Reach|Advanced Settings > Debug > Tunables > Leg Reach
 vr_walljump_leg_gap|2|Tunables|Foot Off Wall|Advanced Settings > Debug > Tunables > Foot Off Wall
+vr_agrunt_ragfire_downmax|2|Tunables|Ragfire: Most Time Down|Advanced Settings > Debug > Tunables > Ragfire: Most Time Down
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -7031,6 +7039,7 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Flat Aim Sensitivity Test|Advanced Settings > Debug > Tests > Flat Aim Sensitivity Test
 |2|Debug - Tests|Flat Aim Sensitivity Status|Advanced Settings > Debug > Tests > Flat Aim Sensitivity Status
 |2|Debug - Tests|Lying Body Test|Advanced Settings > Debug > Tests > Lying Body Test
+|2|Debug - Tests|Crouched Gun Offset Test|Advanced Settings > Debug > Tests > Crouched Gun Offset Test
 |2|Debug - Tests|Crouched Lean Test|Advanced Settings > Debug > Tests > Crouched Lean Test
 |2|Debug - Tests|Third-Person Body Walk and Crawl Test|Advanced Settings > Debug > Tests > Third-Person Body Walk and Crawl Test
 |2|Debug - Tests|Headset Crawl Legs Test|Advanced Settings > Debug > Tests > Headset Crawl Legs Test
@@ -7339,6 +7348,8 @@ vr_debug_pain|2|Debug - Tests|Print Hits|Advanced Settings > Debug > Tests > Pri
 vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests > Idle Ropes Sleep
 |2|Debug - Tests|Test the Flat-Screen Rope Climb|Advanced Settings > Debug > Tests > Test the Flat-Screen Rope Climb
 |2|Debug - Tests|Test the Rope Climb Across Maps|Advanced Settings > Debug > Tests > Test the Rope Climb Across Maps
+|2|Debug - Tests|Test a Chain Down a Hole (e4m1)|Advanced Settings > Debug > Tests > Test a Chain Down a Hole (e4m1)
+vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
 |2|Debug - Tests|Test Falling Beside a Pole|Advanced Settings > Debug > Tests > Test Falling Beside a Pole
 |2|Debug - Tests|Test the Rope and Chain Sounds|Advanced Settings > Debug > Tests > Test the Rope and Chain Sounds
@@ -7587,6 +7598,7 @@ vr_ar_play_scale|2|Animation Recorder|Scale|Advanced Settings > Debug > Animatio
 |2|Debug - Automation & Self-Tests|Armed Grunts: Grab Test's Cost|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Grab Test's Cost
 |2|Debug - Automation & Self-Tests|Armed Grunts: Reach for a Lying One's Weapon|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Reach for a Lying One's Weapon
 |2|Debug - Automation & Self-Tests|Armed Grunts: Dual Wielder Disarmed|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Dual Wielder Disarmed
+|2|Debug - Automation & Self-Tests|Armed Grunts: Downed One Always Gets Up|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Downed One Always Gets Up
 |2|Debug - Automation & Self-Tests|Ogres: Friendly Fire|Advanced Settings > Debug > Automation & Self-Tests > Ogres: Friendly Fire
 |2|Debug - Automation & Self-Tests|Armed Grunts: Friendly Fire|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Friendly Fire
 vr_agrunt_ik_debug|2|Debug - Automation & Self-Tests|Armed Grunts: Grip Distances|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Grip Distances
@@ -7794,6 +7806,7 @@ vr_decap_poptest_dist|2|Debug - Automation & Self-Tests|Test Range|Advanced Sett
 |2|Debug - Automation & Self-Tests|Stuck Bayonet Guns: Eject, No Ghost|Advanced Settings > Debug > Automation & Self-Tests > Stuck Bayonet Guns: Eject, No Ghost
 |2|Debug - Automation & Self-Tests|Who Hears a Shot (e1m1 survey)|Advanced Settings > Debug > Automation & Self-Tests > Who Hears a Shot (e1m1 survey)
 |2|Debug - Automation & Self-Tests|Allies Seen Hit or Alerted|Advanced Settings > Debug > Automation & Self-Tests > Allies Seen Hit or Alerted
+|2|Debug - Automation & Self-Tests|A Fight Here: Who Hears It|Advanced Settings > Debug > Automation & Self-Tests > A Fight Here: Who Hears It
 |2|Debug - Automation & Self-Tests|Bayonet Guns Held Anywhere: Stab, No Fire|Advanced Settings > Debug > Automation & Self-Tests > Bayonet Guns Held Anywhere: Stab, No Fire
 |2|Debug - Automation & Self-Tests|Magazine Out While Running|Advanced Settings > Debug > Automation & Self-Tests > Magazine Out While Running
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Torch's Blow)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Torch's Blow)

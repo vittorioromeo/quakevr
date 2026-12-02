@@ -292,8 +292,16 @@ struct RagFireStats
 	int offCone; // due shots held: its gun pointing away (past vr_agrunt_ragfire_cone)
 	int blocked; // due shots held: its line into the world or another monster
 	int reloads; // reloads lying
+	int unheld; // due shots refused: its weapon not held and drawn (ghostgun: not its, not in its hand, not seen)
+	int forced; // get-ups forced: down past vr_agrunt_ragfire_downmax (ghostgun)
+	int thinkLost; // ... of them, its knockdown's think lost (another think set on its ragdoll)
 };
 extern RagFireStats ragfireStats;
+// ghostgun (vr_armedgrunt_ragfire.cpp): the weapon it would fire lying is held and drawn (its own, in its hand, seen).
+bool VR_AG_RagFireHolds (game::Ent g, game::Ent p);
+// ghostgun: an armed humanoid down past vr_agrunt_ragfire_downmax gets up (its prop's think, every frame it is down).
+void VR_AG_DownWatch (game::Ent g);
+void VR_AGGG_Frame (); // (vr_armedgrunt_ghostgun_test.cpp: hand-written)
 void VR_AGGB_Frame (); // (vr_armedgrunt_gunbody_test.cpp: hand-written)
 void VR_BulletOrigin_Frame (); // (vr_bulletorigin_test.cpp: hand-written)
 void VR_AG_RagFire (game::Ent, game::Ent);

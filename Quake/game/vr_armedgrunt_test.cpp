@@ -5206,6 +5206,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGGB_Frame ();
 		return;
 	}
+	// else if(t == 259) { VR_AGGG_Frame(); } // (ghostgun: a downed grunt fires no weapon it does not hold drawn and always gets up: vr_armedgrunt_ghostgun_test.cpp)
+	if (t == 259.0f)
+	{
+		qc::VR_AGGG_Frame ();
+		return;
+	}
 	// else if(t == 247) { VR_BulletOrigin_Frame(); } // (a vanilla grunt's src 10 along its own facing; armed humanoids' shots from their drawn muzzles: vr_bulletorigin_test.cpp)
 	if (t == 247.0f)
 	{

@@ -2591,6 +2591,11 @@ void VR_AG_PropThink ()
 	}
 	// self.nextthink = time;
 	game::self ().set (&qfields::nextthink, G->time);
+	// ghostgun: down too long (vr_agrunt_ragfire_downmax), it gets up whatever kept it down (vr_armedgrunt_ragfire.cpp)
+	if (E (g_)->vr_knockdown == 1.0f)
+	{
+		qc::VR_AG_DownWatch (Ent (g_));
+	}
 	// float still = VR_AG_Still(g);
 	still = qc::VR_AG_Still (Ent (g_));
 	// if(!still && VR_AG_TugFrame(g, self)) // (a tug-of-war over it: vr_armedgrunt_play.qc)
