@@ -98,6 +98,18 @@ bool                      romSweepAngles(const ::qvr::rig2::Rig& rig, int b, flo
 inline constexpr unsigned autoFixIssues       = 3u;
 inline constexpr int      problemSettleFrames = 24; // frames a held key is given before it is measured
 
+// The VR Pose Studio's bone pages (posepar4, vr_posebones.cpp: Timeline, Sequence, Bones, Bone, Display, Weights): the
+// flat studio's document (vr_rigstudio_internal.hpp's `st`: the model's rig data, the timeline, the selection, the
+// clipboards) bound to the VR subject while the flat studio is closed. vrBind: entity `ent`'s model taken (its data
+// from the files the first time, then kept with its edits; false: no rig, or the flat studio open); vrFrame: the
+// timeline played, the pose evaluated and drawn on it (rigseq::setStudio); vrUnbind: the game's own pose drawn again.
+// vrUndoDepth: the document's undo steps (the VR studio's undo takes them back in its own order).
+bool               vrBind(int ent);
+[[nodiscard]] bool vrBound();
+void               vrFrame();
+void               vrUnbind();
+[[nodiscard]] int  vrUndoDepth();
+void               vrUndoTo(int depth); // undone (or redone) to that depth
 // The bayonet kept on armed humanoid `e`'s one gun each frame (Subject > Bayonet; mode 0 as spawned, 1 on where one
 // fits, 2 off): the flat studio's subject's, and the VR Pose Studio's Subject page's.
 void keepBayonet(::edict_s* e, int mode);

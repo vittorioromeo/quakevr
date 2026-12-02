@@ -1,6 +1,8 @@
 # Quake VR's build output and the files the game writes in its folder
 /progs.dat
 /progs.lno
+# the Rig Studio's and the VR Pose Studio's named snapshots (the player's own; the tests write them too)
+/rigstudio_snapshots.txt
 /*.cfg
 !/quakevr.cfg
 !/default.cfg
