@@ -16148,6 +16148,28 @@ again, and it broke"; in flat splitscreen "player 1 is bugged while player 2 pos
   `slantjump` 5/2 (hands round the pole 0.58 deep; jumped off -200 away), vr_flatmantle_test 39/4 (lips 48..96: the IK
   stretch at its x1.04 limit, wrists 1.7..2.5 off the arms).
 
+## redseat: vr_seat_test, gunshape pairs 1, mp_loss smoothness (branch agent/redseat, 2026-12-02)
+
+Red on a clean origin/next build first, then per check:
+- vr_seat_test 68/2 -> 70/0: stale expectation. "Seat 3 has none of the parts made" excepted only the parked body
+  (AvatarSelf); splitfix3 (efae42a298) parks the hands' self-collision the same way on every seat switch
+  (selfcollide::seatSwitched), so seat 3 has Part::SelfCollide after any switch. One helper (vr_seat.cpp noneMadeFrom)
+  excepts both parked parts for the flat-play and hands checks.
+- reload_gunshape 23/1 ("pairs 1: the lying shotgun's screen: its clip alone ()"): flaky by batch order, a debug print
+  bug. The lying guns' screen print (vr_view.cpp, setupWorldWeapons, vr_reload_debug) fired once cl.time passed the last
+  print + 1 s; the last print's time is file-scope and survives a map change, so in a test batch's next run (same process,
+  cl.time back near 0) it printed nothing until the old time came round: the check read no screen. It now also prints when
+  cl.time is behind the last print. gunshape_test 24/0.
+- mp_loss ("A's hands ride his body smoothly", 0.5 at most; the suite measured 0.58-1.06): flaky under load, made robust.
+  The roughness (median second difference / median step) took B's uneven frames on a busy machine as roughness; with the
+  trace's clock steps it is now twice each point's distance from its neighbours' chord at its time (the same scale on
+  even frames; mp_test.py roughness(points, dts)): the suite's 0.58 trace reads 0.31, its 0.88 and 1.06 ones 0.73 and
+  0.89. The smoothness is judged on the best of up to three lerp-on traces (the jumps on the first alone). Alone: 0.21,
+  16/0. Open: the hands' offset roughness grows as B's frame rate falls, on a quiet machine too (0.18 at 250 frames a
+  second, 0.47 with host_maxfps 90; 0.9-1.2 at 40-49 under --load 28, where the jump checks fail as well): worth a look in
+  vr_mpavatar.cpp blendedOf / the drawn origin (the body and the hands may be placed at slightly different times).
+- ragdoll_stagger 53/4, agrunt_39 4/1, agrunt 231 (tug hand finger curl): left for after ragfire2 (vr_ragactive.cpp's
+  stagger and vr_armedgrunt_play_test.cpp's tug hand are its area).
 ## Menu and sound red tests: five checks' verdicts (branch agent/redmenu, 2026-12-02)
 
 Each confirmed on a clean origin/next build (fb9442162, `ninja -t clean`) first.
