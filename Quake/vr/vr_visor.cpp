@@ -708,7 +708,7 @@ vec4 panelAt(vec2 v, int n, inout float ink)
         }
     return c / float(n * n);
 }
-void visorMain()
+void main()
 {
     vec2 p = gl_FragCoord.xy - Rect.xy;
     if (Tear.x > 0.0)
@@ -775,7 +775,7 @@ constexpr const char* blurFs = R"(#version 430
 layout(binding = 0) uniform sampler2D Src;
 layout(location = 0) uniform vec4 P;
 layout(location = 0) out vec4 Out;
-void visorMain()
+void main()
 {
     vec2 uv = gl_FragCoord.xy * P.xy;
     vec2 o = P.xy * P.z;
