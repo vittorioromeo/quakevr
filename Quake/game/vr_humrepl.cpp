@@ -467,13 +467,9 @@ void VR_HUM_Look (Ent e)
 		// c = c2;
 		c = c2;
 	}
-	// e.vr_hum_look = (c > 0 && e.vr_ag_kind < VR_AM_DGUARD) ? e.vr_ag_kind * 16 + c : 0; // (AD's armed knights: AD's skins as they are)
+	// e.vr_hum_look = c > 0 ? e.vr_ag_kind * 16 + c : 0; // (AD's armed knights too: the Texture Studio edits them; humlook.txt has no rows of theirs as shipped: AD's skins as they are)
 	t0 = QI (c > 0.0f);
 	if (t0)
-	{
-		t1 = E (e)->vr_ag_kind < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	}
-	if (QF (t0) && t1)
 	{
 		ternary_77505 = (E (e)->vr_ag_kind * 16.0f) + c;
 	}
