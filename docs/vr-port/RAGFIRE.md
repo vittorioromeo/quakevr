@@ -212,3 +212,49 @@ The gun, torso and head of a ragdoll firing while down are now three goals of th
 at the player above its shoulder in ~0.75 s, the torso ~45 deg in ~1 s, the head facing the player in ~0.1 s):
 `RAGDOLL_GOALS.md` (design, measures against 4b/4c's drives, the plan for the other drives). `vr_raggoals 0` keeps
 4b/4c's drives as they were.
+
+## 4e. ragfire2 night: every gun, sooner, a roll to face you, the arm within its reach (branch agent/ragfire2, 2026-12-02)
+
+His words: "make it easier for armed humanoids that are knocked down to point their weapon at the player and fire it when
+possible ... Some weapons also never seemed to fire ... (e.g. super shotgun, super nailgun, thunderbolt, etc.)".
+
+Why they never fired (test 248, before): (1) `VR_AG_RagFireGun` allowed six light guns only (SSG, SNG, Thunderbolt,
+launchers, laser cannon, flare gun, AD's guns: never); (2) one- and two-round clips (SSG, launchers) emptied in one shot
+and reloaded only once it stood; (3) the first shot waited one standing pause (1-2 s) after the knockdown, on top of the
+arm coming round; (4) on its back with you on its off-hand side its gun arm would have to cross its chest: held off-cone
+(80-100 deg) the whole time; (5) on its gun side the gun goal asked the shoulder past its cone (90 deg from the body's
+line): the arm fought the limit, 30-60 deg short and shaking.
+
+Changes (Debug > Tunables, "Ragfire" / "Ragfire Goals"):
+- `vr_agrunt_ragfire_guns` 2 (new): every ranged gun fires while down; 1 every gun but the launchers; 0 the old light
+  guns. Never melee, fists, grapple, tool gun. Launchers keep `VR_AG_BlastSafe`: a lying one's grenade or rocket that
+  would burst near it is held (at 160-200 units mostly: they fire when you are far).
+- `vr_agrunt_ragfire_reload` 1 (new): an empty gun reloads lying (its clip from its reserve, the standing click, no
+  animation), its next shot the reload time on (times this) when that is longer than its pause.
+- `vr_agrunt_ragfire_first` 0.5 (new): its first shot 0.5-1 s after the knockdown (was one standing pause, 1-2 s).
+- `vr_agrunt_ragfire_steer` 10 -> 20 ("Shot Turn"), `vr_agrunt_ragfire_cone` 37.5 -> 35: a shot from a gun up to 15 deg
+  off lands on you (the 5 deg error on top), not up to 27 off.
+- Roll to aim (`aimRoll`, vr_ragactive.cpp; `vr_raggoals_roll` 2.5 rad/s, `vr_raggoals_roll_gain` 3/s): lying, you on
+  its off-hand side, it rolls about its spine to face you, never the way that takes its gun shoulder down (on its gun
+  side the arm reaches out sideways instead). Proportional, eased with the aim, still within 12 deg; not when held by
+  its pelvis or chest, tumbling, or in a struggle. `vr_debug_ragdoll 2` prints `ragroll:` lines.
+- The gun goal within its shoulder's cone (`vr_raggoals_gun_cone` 10 deg margin, vr_raggoals.cpp `aimGoals`): the arm
+  aims to the cone's edge, the wrist and the shot's turn take the rest.
+- Gun Collides With Owner: unchanged (its shape still yields while it aims, `gunYields`); test 258 passes.
+
+Measured (test 248: a grunt on its back with each of 22 guns, you at its feet 200, right 160, left 160, diagonal 320,
+behind its head 180; launchers twice as far, 360 at least; 6 s each; deterministic with sv_random_seed 1):
+
+| | Before | After |
+| --- | --- | --- |
+| Cases that never fired (of 110) | 84 | 16 (most: a launcher held by its blast check) |
+| First shot after the shove, median / 90% | 2.51 / 3.29 s | 0.92 / 1.93 s |
+| Shots per 5 s lying (mean) | 0.10 | 4.5 |
+| Shots off you, median / 90% | 12.5 / 18.7 deg (9 shots) | 4.4 / 10.3 deg (569 shots) |
+| Its gun off you lying, median / 90% | 16 / 92 deg (with the gun list alone) | 11 / 47 deg |
+| Guns passing (fire at 3+ of 5 places, first-shot median within 2 s, 1+ shot per 5 s, shots' median within 10 deg; a launcher at 1+ place) | 0 of 22 | 22 of 22 |
+
+Left: long two-handed guns (the burst rifle, the launchers) often point 30-50 deg up (the gun's angle in its hand past
+the wrist's 30 deg); a lying grenade launcher mostly holds (its arc lands near it); behind its head the arm still swings
+round slowly. Test: `vr_agrunt_test 248` (`vr_agrunt_test_from N` starts at case N). Test 237 now runs with
+`vr_agrunt_ragfire_guns 0` (the light guns' rule: its rocket launcher never fires); 246 checks the new first shot.
