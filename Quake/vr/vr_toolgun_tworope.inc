@@ -82,32 +82,16 @@ void twoPointPlace(const glm::vec3& at, const glm::vec3& normal)
                    glm::distance(a, b) < twoPointShortest ? "farther from it" : "nearer to it");
         return;
     }
-    const progs::ServerVm vm;
-    edict_t*              e = spawnChoice(sel, a, glm::vec3{0.f});
-    if (!e || e->free)
+    toolact::Action act = spawnAction(sel, a, glm::vec3{0.f});
+    act.flags |= toolact::spawnStrung;
+    act.c                   = b;
+    const toolact::Result r = toolact::submit(act);
+    tg().twoSet             = false;
+    if (r.ok)
     {
-        return;
+        twoPointMade.num = r.num;
+        twoPointMade.count++;
     }
-    climbrope::toolgunStrung(e, a, b);
-    tg().twoSet      = false;
-    twoPointMade.num = NUM_FOR_EDICT(e);
-    twoPointMade.count++;
-    if (vr_toolgun_permanent.value != 0.f) // (its top and rope_end kept from the entity: keptFields)
-    {
-        permanent::Spawn p;
-        p.classname = sel.classname;
-        p.origin    = geom::vec(e->v.origin);
-        (void)permanent::record(e, p);
-    }
-    Con_Printf("toolgun: spawned %d %s from %.1f %.1f %.1f to %.1f %.1f %.1f\n",
-               NUM_FOR_EDICT(e),
-               sel.classname,
-               a.x,
-               a.y,
-               a.z,
-               b.x,
-               b.y,
-               b.z);
 }
 
 // The spawn tool's frame with a two-point tile chosen (no ghost): the aimed point lit, the first end and the line to
@@ -591,7 +575,7 @@ void twoPointTestFrame()
                                twoTestCases[k].label,
                                num,
                                permanent::entryOf(num));
-                    removeTarget(num, true); // (out of the companion file too)
+                    hostRemove(num); // (out of the companion file too)
                 }
             }
             twoTestEnd();

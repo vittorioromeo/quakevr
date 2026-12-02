@@ -31,6 +31,9 @@
 #include "vr_physsound.hpp"
 #include "vr_text3d.hpp"
 #include "vr_toolgun.hpp"
+#include "vr_toolact.hpp"
+#include "q_stdinc.h"
+#include "common.h"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -173,6 +176,42 @@ void tick(int hand, float amplitude)
         }
     }
     return 0;
+}
+
+// (toolsync) The Brush tool's changes as tool actions (vr_toolact.hpp: the box as text), served by the host; the box's
+// id the one served (its own wanted: the next free one, so the tool holds it at once).
+[[nodiscard]] int brushAction(toolact::Op op, int id, const brushes::Brush* b)
+{
+    toolact::Action a;
+    a.op  = op;
+    a.num = id;
+    if (b)
+    {
+        za::String text;
+        brushes::toText(*b, text);
+        q_strlcpy(a.blob, text.cStr(), sizeof(a.blob));
+        for (char* c = a.blob; *c; c++)
+        {
+            *c = *c == '\n' || *c == '\r' ? ' ' : *c;
+        }
+    }
+    const toolact::Result r = toolact::submit(a);
+    return r.ok ? za::max(r.num, 1) : 0;
+}
+
+[[nodiscard]] int brushCreate(const brushes::Brush& b)
+{
+    return brushAction(toolact::Op::BrushCreate, 0, &b);
+}
+
+[[nodiscard]] bool brushChange(int id, const brushes::Brush& b)
+{
+    return brushAction(toolact::Op::BrushChange, id, &b) != 0;
+}
+
+[[nodiscard]] bool brushRemove(int id)
+{
+    return brushAction(toolact::Op::BrushRemove, id, nullptr) != 0;
 }
 
 [[nodiscard]] bool refuse(const glm::vec3& lo, const glm::vec3& hi)
@@ -418,7 +457,7 @@ void createFrame(const Input& in, int hand)
     {
         if (!refuse(lo, hi))
         {
-            const int id = brushes::create(made);
+            const int id = brushCreate(made);
             if (id)
             {
                 Con_Printf("toolgun: %s %d made, %.0f %.0f %.0f .. %.0f %.0f %.0f\n",
@@ -484,7 +523,7 @@ void moveFrame(const Input& in, int hand)
         {
             brushes::Brush b = *brushes::find(bt().held);
             brushes::translate(b, glm::dvec3{delta});
-            if (brushes::change(bt().held, b))
+            if (brushChange(bt().held, b))
             {
                 Con_Printf("toolgun: box %d moved %.0f %.0f %.0f\n", bt().held, delta.x, delta.y, delta.z);
                 tick(hand, 0.5f);
@@ -596,7 +635,7 @@ void resizeFrame(const Input& in, int hand)
         const float was = positive ? bt().hi0[axis] : bt().lo0[axis];
         if (to != was && !refuse(lo, hi))
         {
-            if (brushes::change(bt().held, b))
+            if (brushChange(bt().held, b))
             {
                 Con_Printf("toolgun: box %d resized to %.0f %.0f %.0f .. %.0f %.0f %.0f\n",
                            bt().held,
@@ -678,7 +717,7 @@ void paintFrame(const Input& in, int hand)
             q_strlcpy(b.faces[i].texture, tex, sizeof(b.faces[i].texture));
         }
     }
-    if (brushes::change(id, b))
+    if (brushChange(id, b))
     {
         Con_Printf("toolgun: box %d painted %s%s\n", id, tex, all ? "" : " (one face)");
         tick(hand, 0.4f);
@@ -720,7 +759,7 @@ void copyFrame(const Input& in, int hand)
     showGhost(b, in.head);
     if (in.fire && !refuse(lo, lo + size))
     {
-        const int id = brushes::create(b);
+        const int id = brushCreate(b);
         if (id)
         {
             Con_Printf("toolgun: box %d made as a copy\n", id);
@@ -780,7 +819,7 @@ void rotateFrame(const Input& in, int hand)
     showGhost(b, in.head);
     if (!in.trigger)
     {
-        if (snapped != glm::vec3{0.f} && !refuse(bt().ghostLo, bt().ghostHi) && brushes::change(bt().held, b))
+        if (snapped != glm::vec3{0.f} && !refuse(bt().ghostLo, bt().ghostHi) && brushChange(bt().held, b))
         {
             Con_Printf("toolgun: brush %d turned %.0f %.0f %.0f\n", bt().held, snapped.x, snapped.y, snapped.z);
             tick(hand, 0.5f);
@@ -794,7 +833,7 @@ void deleteFrame(const Input& in, int hand)
     const int id = brushOf(in.target);
     bt().glowNum = id ? in.target : 0;
     bt().glow    = 2.9f; // (red)
-    if (in.fire && id && brushes::remove(id))
+    if (in.fire && id && brushRemove(id))
     {
         Con_Printf("toolgun: box %d removed\n", id);
         tick(hand, 0.5f);
@@ -1029,3 +1068,52 @@ void registerCommands()
 }
 
 } // namespace qvr::toolgun::brushtool
+
+namespace
+{
+// The box an action carries (its text), or false with the error said.
+[[nodiscard]] bool actionBrush(const qvr::toolact::Action& a, qvr::brushes::Brush& b)
+{
+    za::String error;
+    if (!qvr::brushes::fromText(za::StringView{a.blob}, b, error))
+    {
+        Con_Printf("toolgun: a box action's box is not one (%s)\n", error.cStr());
+        return false;
+    }
+    return true;
+}
+} // namespace
+
+// BrushCreate served: the box made (its id the one wanted, if free).
+qvr::toolact::Result qvr::toolact::serve::brushCreate(const Action& a)
+{
+    TOOLACT_SERVES();
+    brushes::Brush b;
+    if (!actionBrush(a, b))
+    {
+        return {};
+    }
+    const int id = brushes::create(b, a.num);
+    return {id != 0, id};
+}
+
+// BrushChange served: the box changed (moved, resized, turned, painted).
+qvr::toolact::Result qvr::toolact::serve::brushChange(const Action& a)
+{
+    TOOLACT_SERVES();
+    brushes::Brush b;
+    if (!brushes::find(a.num) || !actionBrush(a, b))
+    {
+        return {};
+    }
+    const bool ok = brushes::change(a.num, b);
+    return {ok, a.num};
+}
+
+// BrushRemove served: the box removed.
+qvr::toolact::Result qvr::toolact::serve::brushRemove(const Action& a)
+{
+    TOOLACT_SERVES();
+    const bool ok = brushes::find(a.num) && brushes::remove(a.num);
+    return {ok, a.num};
+}

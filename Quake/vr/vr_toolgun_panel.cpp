@@ -201,7 +201,7 @@ struct Ui
 
 [[nodiscard]] Tool currentTool()
 {
-    return static_cast<Tool>(za::clamp(static_cast<int>(vr_toolgun_tool.value), 0, static_cast<int>(Tool::Count) - 1));
+    return static_cast<Tool>(za::clamp(toolgun::currentToolIndex(), 0, static_cast<int>(Tool::Count) - 1));
 }
 
 [[nodiscard]] int laserHand()
@@ -1587,7 +1587,7 @@ void jointPage(Ui& ui)
     const float gap     = 4.f;
     const float w       = (panelWidth - pad * 2.f - gap * 3.f) / 4.f;
     const float h       = 38.f;
-    const int   current = za::clamp(static_cast<int>(vr_toolgun_joint.value), 0, count - 1);
+    const int   current = za::clamp(toolgun::jointChoice(), 0, count - 1);
     for (int j = 0; j < count; j++)
     {
         const int   col = j % 4, row = j / 4;
@@ -1597,7 +1597,7 @@ void jointPage(Ui& ui)
         int         id   = 0;
         if (interact(ui, r, name, id))
         {
-            Cvar_SetValueQuick(&vr_toolgun_joint, static_cast<float>(j));
+            toolgun::setJoint(j);
             Con_Printf("toolgun: joint %s\n", name);
         }
         if (ui.mode == Mode::Draw)
