@@ -102,6 +102,7 @@ VR: with immersive reloading and the nailgun or nail pistol, carrying only plain
 Heavy revolver: the pouch gives a taped pair of blue slugs that loads two chambers at once with the two-shell sound; with only one chamber empty one goes in and the other stays in your hand (Slug Pairs, on by default). {tags:vr,weapons} {test:revolver_reload}
 ## The grappling hook
 Hook an explosive box, a zombie and a far wall with the grappling hook and hold B/Y each time: the load (or you) comes in fast, slows as it arrives and stops short of the gun. {tags:vr,weapons} {test:grapple_reel}
+VR: force grab a loose bayonet from the table and catch it, several times from different angles: it lands in the fist by its handle, the blade out past the thumb, never floating off the hand. {tags:vr,weapons} {test:tutorial_bayonets}
 
 [5. Ropes and chains]
 ## Climbing
