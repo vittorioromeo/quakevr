@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import game_unity  # noqa: E402  (weight(): the compile weight; local_names()' namespace tracking is mirrored below)
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-CACHE_VERSION = 16
+CACHE_VERSION = 17
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 STRING = re.compile(r'"(?:\\.|[^"\\\n])*"')
 TOKEN = re.compile(r"(?<!::)(?<!\.)(?<!->)\b([A-Za-z_]\w*)\b")  # (unqualified: not after ::, . or ->)
@@ -54,10 +54,10 @@ TYPEDEF = re.compile(r"^typedef\b[^;]*?\b(\w+)\s*(?:\[[^\]]*\])?\s*;")
 CALL = re.compile(r"\b([A-Za-z_]\w*)\s*\(")
 ANY_USING_LINE = re.compile(r"^[ \t]*using\s+namespace\s+((?:::)?\w+(?:::\w+)*)\s*;", re.M)
 ANY_USING = re.compile(r"\busing\s+namespace\s+((?:::)?\w+(?:::\w+)*)")
-# a file that includes <windows.h> (q_windows.h, q_winsock.h, a Windows SDK header) leaves its macros (near, far,
-# min, max...) to the members after it: it closes its group
+# a file that includes <windows.h> (q_windows.h, q_winsock.h, a Windows SDK header), X11 or GLX (Linux: X.h's
+# Success, None, Bool...) leaves its macros (near, far, min, max...) to the members after it: it closes its group
 HEADER_INC = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"][^>"]+\.(?:h|hpp)[>"]')
-WINDOWS = re.compile(r'^[ \t]*#[ \t]*include[ \t]*(?:<(?:windows|winsock2?|ws2tcpip|shellapi|shlobj|dbghelp|psapi|mmsystem|d3d1[12]|dxgi\d?|pdh|wbemidl|objbase|tlhelp32|winternl)\.h>|"q_win(?:dows|sock)\.h")', re.M | re.I)
+WINDOWS = re.compile(r'^[ \t]*#[ \t]*include[ \t]*(?:<(?:windows|winsock2?|ws2tcpip|shellapi|shlobj|dbghelp|psapi|mmsystem|d3d1[12]|dxgi\d?|pdh|wbemidl|objbase|tlhelp32|winternl|X11/\w+|GL/glx|openxr/openxr_platform)\.h>|"(?:q_win(?:dows|sock)|openxr/openxr_platform)\.h")', re.M | re.I)
 USING_DECL = re.compile(r"^using\s+((?:::)?(?:\w+::)+)(\w+)\s*;")
 GENERIC_VAR = re.compile(r"^(?:\[\[[^\]]*\]\]\s*)?(?:(?:[A-Za-z_][\w:]*)(?:\s*<[^;(){}]*>)?[\s*&]+)+([A-Za-z_]\w*)\s*"
                          r"(?:\[[^\]]*\])*\s*(?:=(?!=)|\{|;)")

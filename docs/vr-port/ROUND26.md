@@ -16009,3 +16009,18 @@ before the fix), seat_opts_test 13/0, 15/0, 17/0 (2-4 seats), vr_sight_front_tes
   qvr_checks rule listing POSIX identifiers would have caught only the first of the two breaks (the libstdc++ keyword
   clash is not an include problem), so the WSL build is the check; wiring it into the ship (an incremental rebuild is
   seconds to a few minutes) is the coordinator's call.
+
+## unityall: unity builds for the whole engine (branch agent/unityall, 2026-12-02)
+
+- His ask: CMake's built-in unity builds for what `qvr`/build.sh compile. Now on by default (every preset but compdb):
+  CMake's `UNITY_BUILD` in GROUP mode for the VR module's .cpp files and Ironwail's .c files, BATCH mode for Zancle;
+  `-DQVR_UNITY=OFF` builds one file a TU, `-DQVR_UNITY_BATCH=N` (8) sets the size. The game code keeps game_unity.py.
+- The groups come from `Misc/quakevr/engine_unity.py` (clash-aware: file-local names, using-directives, macros,
+  windows.h, header configuration; rerun before each build that changed a source, the "build again" stop when they
+  change, as the game's); check `qvr_checks engine_unity`. Details, rules and timings: BUILD_SPEED.md, "Unity builds
+  for the whole engine".
+- Timings (ccache, best of 3): clean cold 75.9 -> 51.3 s, clean warm 31.4 -> 12.3 s, wide header edit 29.4 -> 22.2 s,
+  one VR .cpp 2.6 -> 2.8 s, game .cpp and no-op unchanged.
+  Plain (PCH, no cache): clean 48.3 -> 41.0 s, wide header 17.2 -> 19.3 s.
+- Checked: Windows Release and release-lto 0 warnings; linuxcheck OK (WSL, 0 warnings, after teaching the script X11's `Success` macro); Android native build OK (176 unity groups; SDL's one deprecation warning); smoke e1m1 exit 0;
+  the 5 seeded state-hash scenes identical unity on/off; compdb still one entry a file (1679, no unity file).
