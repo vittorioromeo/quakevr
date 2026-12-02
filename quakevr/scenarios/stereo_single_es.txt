@@ -1,0 +1,6 @@
+# stereo_single_es: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Quest only.
+title Single-Pass Stereo on the Quest hub (ad_magna fights for smoothness)
+map start
+god
+notarget
+hint On the Quest, Debug > Profiling and Memory > Single-Pass Stereo on: both eyes look right in the hub (no black shapes against the sky, the left eye's far left matches with it off). Run vr_stereo_single_info in the console for the mode.

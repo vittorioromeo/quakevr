@@ -13,9 +13,10 @@ AGENT=${1:-selfshot}
 QT_NAME=vrslidetest
 source "$(dirname "$0")/qvrtest.sh"
 
-# (The headset's body sized as the flat one, vr_flat_body_height's 1.55 m: the same body to compare the pose of.)
+# (The headset's body sized as the flat one, vr_flat_body_height's 1.55 m: the same body to compare the pose of.
+# cl_alwaysrun 1: the stick runs up to a slide's speed (over 300) whatever an earlier test archived; the default walks, 200.)
 out=$(bash $KIT/run.sh $AGENT -QuitOn "^vrslide: [0-9]+ passed" -Timeout 240 -Filter "^vrslide" \
-    -Script "map vrtesthall; wait60; god; notarget; vr_stamina_speed 0; vr_height_calibration 1.55; vr_flat_body_height 1.55; wait10; vr_slide_test; wait30000; toggleconsole; quit" 2>&1)
+    -Script "map vrtesthall; wait60; god; notarget; cl_alwaysrun 1; vr_stamina_speed 0; vr_height_calibration 1.55; vr_flat_body_height 1.55; wait10; vr_slide_test; wait30000; toggleconsole; quit" 2>&1)
 echo "$out" | grep -a "^vrslide.*\(FAIL\|passed\)"
 expect_verdict "$out" "vrslide" "VR slide: the stick straight down slides as the flat slide; off, angled, short or turning never; the view down to its eyes and back"
 vrpose=$(echo "$out" | grep -a "^vrslide_pose: pose" | head -2 | tr '\n' ' ')

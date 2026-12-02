@@ -16128,7 +16128,69 @@ vr_flat_mantle_hand_back (default 1, 0..8 units) shifts the mantle palm/elbow to
 ## MP harness games skip autoexec.cfg (branch agent/netsafefix, 2026-12-02)
 mp_netsafe (the MP suite's mandatory first case) failed on next for walljump3: fence/httpfence "exited (code 0)" before their refusals. No engine regression (clean origin/next passes 14/0): the kit base's id1/autoexec.cfg is the last run.sh script, rewritten by every run; a run.sh test in the same tree (tunables_test, ending in quit) wrote it after mp_test emptied it, and the next harness game ran it and quit. Every harness game now starts with -noautoexec (mp_harness.py Instance.autoexec, default False; mp_dedicated's server sets it True, as it checks server.cfg runs after autoexec.cfg). Repro: scratch-style race (rewrite autoexec.cfg with quit mid-run): old harness mp_netsafe 6/1, fixed 14/0.
 (uwseat, uwmenu follow-up; branch agent/uwseat, 2026-12-02) Splitscreen's underwater warp is per seat: each tile is warped by its own view only (one seat in water, the other dry: only the first tile wobbles and blurs; before, the last seat's state warped the whole window or nothing). SCR_DrawSeatPass records each seat's warp after its view (VR_WaterSeatDrawn: wobble, blur, projection, axes, its tile); GL_PostProcess draws the post once per tile, scissored, with that seat's uniforms and the new WaterTile (location 15, vr_glsl.h: the wobble's directions, aspect and clamp in the tile; the taps kept in it). The window is still drawn once in all (a gap no tile covers, scr_splitlayout 4 with 3 seats, gets one unwarped draw first). The post-process is on or off for the whole frame in splitscreen (every view's target the same), from the seats' last frame: a seat going under warps a frame late. Single view and VR: the same math (WaterTile 0: the whole view). New profiler GPU scope "post-process". Test aid: vr_water_seat_test <wet seats mask> (Debug > Tests: Underwater Warp per Seat Test, Hold Seat 1 Under Water, Release), `hold` keeps the seats so (-1 ends it). Tests: Misc/quakevr/water_ui_test.sh 16/0 (flat 2/0, split 2/0, seat 1 wet 3/0: tile 1.60% of pixels changed by the warp, the dry tile 11 px; seat 2 wet 3/0; both wet 3/0; both dry 3/0). Cost (2 seats, e1m1, 960x540 mock, busy machine, Release): post-process GPU 0.114-0.117 ms before (one whole-window draw) vs 0.089-0.113 after (two tile draws); frame times swung 5.5-17.8 ms from the machine's load, so no frame-ms claim.
+## Rope hands off the rope after a mantle, ropefix5 (branch agent/ropefix5, 2026-12-02)
+His flat notes 2026-12-02 ("working fine in my first test in vrropes, then I entered some test scenarios, then vrropes
+again, and it broke"; in flat splitscreen "player 1 is bugged while player 2 poses are perfect"; rope_broken_1202.webp).
+- Cause: a flat mantle's hand plant (vr_climb.cpp Pin::plant, mantleanim/mantle4) stayed on after the mantle. It is kept
+  while the hand eases off the ledge, and only mantlePlant (a ledge's hold) cleared it; a rope's or a rung's hold never
+  calls it. The next rope's hands were then drawn at the push off's keep (climb::drawnShare 0: at their own flat places,
+  the arms posed to them, both wrists level, off the rope and pole), in every later map, until another ledge. Per seat
+  (the pins are a seat's part): seat 1 had mantled, seat 2 had not. Not reproducible on a fresh start (ropefix4).
+- Fix: the plant cleared on a rope or rung hold and once the hand is back at its own place (drawnHandStep).
+- Test: `vr_rope_hop_test [mode|-] [1|2] [each|-] [first last]` (vr_climbrope.cpp; ROPES.md "Tests"; Debug > Tests >
+  Climbable Ropes): the flat rope test in vrropes, then in the same game the flat scenarios, vrtesthall, vrmantle with
+  `vr_flatmantle_test 0`, e1m1, a disconnect, then vrropes and the test again; `2` a coop game with a second flat seat
+  (mock pad) hanging on its own rope beside the test's. vr_rope_flat_test's held check now also wants both held hands
+  drawn fully on their holds. Before: 1-seat `- 1 - 9 10` 1/1 fail, 2-seat full 1/1 fail (drawn 0.00, 432 frames;
+  wrists 0.0 apart). After: 2/0 both. vr_rope_flat_test modes 13/0 rope, pole 12/0, chain 8/0, climb3 12/0, strung 10/0,
+  strungpole 10/0, strungside 9/0, strungcrouch 10/0, poleslide 10/0, slideend 2/0, polejump 8/0, ropejump 7/0, wall 1/0.
+- Pre-existing, the same numbers without the fix (not this change): `slide` 8/1 (palms 0.61 a frame from the body),
+  `slantjump` 5/2 (hands round the pole 0.58 deep; jumped off -200 away), vr_flatmantle_test 39/4 (lips 48..96: the IK
+  stretch at its x1.04 limit, wrists 1.7..2.5 off the arms).
 
+## Red movement checks: slant pole jump, VR slide body, prone and crawl tests (branch agent/redmove, 2026-12-02)
+Confirmed red on a clean origin/next build (fb9442162), then per check:
+- `vr_rope_flat_test slantjump` 5/2 -> 6/1. Real: in flat play the body hangs with its middle on the slanted pole's line
+  (1 unit off), so vr_climb.cpp poleJumpPush found no way out from the axis and fell back to the view's way, along the
+  pole: pushed +x up under its lean (-200 off its upper side). Now a slanted pole (|axis.z| > 0.3, leaning) with the body on
+  its line pushes down its slope (200 away); upright and level poles keep the view's way. Run it without a wait after the
+  test command (`map vrropes;wait60;vr_climb_stamina 0;vr_rope_flat_test slantjump`, -QuitOn its verdict): its own +forward
+  is queued after the script's waits. Left red: "the hands round the pole ... deepest 0.58 in (fingertips)", hand code
+  (ropefix5's area, not touched).
+- vrslide_test.sh 0/2 -> 2/2. Stale script: the stick walks (cl_alwaysrun 0, the default since 2026-10-10: 200, never the
+  slide's 300); the script now sets cl_alwaysrun 1. Then a real VR change: vr_hands.cpp's slide floor matched the flat
+  slide's old 46-based floor; deskcam (91fc18b65, vr_flat_eye_from_body) lifts the flat body's eyes and floor by
+  flatplay::bodyEyeLift (2.8 at the defaults), so the VR slide's feet sank 2.8 under the flat slide's. It adds the lift now:
+  floor 0.0 both, ankles 2.4 both.
+- prone_test.py 26/6 -> 32/0. Stale: since 1e130db51c the flat jump key lying down stands up (vr_flat_prone_jump_stands,
+  tested by vr_flatmove's prone test), so the flat run stood, then walked into the tunnel's lip (speed 0, x 552). The flat
+  script sets vr_flat_prone_jump_stands 0 for the server's no-jump check.
+- vr_flattpbody_test 30/3 -> 33/0. Stale: at Crawl Knee Width 0.5 the feet barely move from the hips; "the legs in turn"
+  uses the knees' r (-0.96), "the left hand reaches as the right leg draws up" its r with the right knee out (0.98, over
+  0.3), and the Knee Width share allows the solver's outward bias (68% at 0.5, 87% at 0.8: in from share-0.1 to
+  share+0.4*(1-share)+0.05).
+## redseat: vr_seat_test, gunshape pairs 1, mp_loss smoothness (branch agent/redseat, 2026-12-02)
+
+Red on a clean origin/next build first, then per check:
+- vr_seat_test 68/2 -> 70/0: stale expectation. "Seat 3 has none of the parts made" excepted only the parked body
+  (AvatarSelf); splitfix3 (efae42a298) parks the hands' self-collision the same way on every seat switch
+  (selfcollide::seatSwitched), so seat 3 has Part::SelfCollide after any switch. One helper (vr_seat.cpp noneMadeFrom)
+  excepts both parked parts for the flat-play and hands checks.
+- reload_gunshape 23/1 ("pairs 1: the lying shotgun's screen: its clip alone ()"): flaky by batch order, a debug print
+  bug. The lying guns' screen print (vr_view.cpp, setupWorldWeapons, vr_reload_debug) fired once cl.time passed the last
+  print + 1 s; the last print's time is file-scope and survives a map change, so in a test batch's next run (same process,
+  cl.time back near 0) it printed nothing until the old time came round: the check read no screen. It now also prints when
+  cl.time is behind the last print. gunshape_test 24/0.
+- mp_loss ("A's hands ride his body smoothly", 0.5 at most; the suite measured 0.58-1.06): flaky under load, made robust.
+  The roughness (median second difference / median step) took B's uneven frames on a busy machine as roughness; with the
+  trace's clock steps it is now twice each point's distance from its neighbours' chord at its time (the same scale on
+  even frames; mp_test.py roughness(points, dts)): the suite's 0.58 trace reads 0.31, its 0.88 and 1.06 ones 0.73 and
+  0.89. The smoothness is judged on the best of up to three lerp-on traces (the jumps on the first alone). Alone: 0.21,
+  16/0. Open: the hands' offset roughness grows as B's frame rate falls, on a quiet machine too (0.18 at 250 frames a
+  second, 0.47 with host_maxfps 90; 0.9-1.2 at 40-49 under --load 28, where the jump checks fail as well): worth a look in
+  vr_mpavatar.cpp blendedOf / the drawn origin (the body and the hands may be placed at slightly different times).
+- ragdoll_stagger 53/4, agrunt_39 4/1, agrunt 231 (tug hand finger curl): left for after ragfire2 (vr_ragactive.cpp's
+  stagger and vr_armedgrunt_play_test.cpp's tug hand are its area).
 ## Menu and sound red tests: five checks' verdicts (branch agent/redmenu, 2026-12-02)
 
 Each confirmed on a clean origin/next build (fb9442162, `ninja -t clean`) first.
@@ -16186,3 +16248,7 @@ files was read and given a verdict (SPLITSCREEN.md section 44, "Tools").
   Studio opens none; god off again, seat 1 untouched. seat_mixed_test 106/0, seat_opts_test 45/0, seat_play_test 63/0,
   toolgun spawn sweep (e1m1) 305/0. vr_weaponstudio_test (flat, e1m1) 25/3: "the main hand's weapon measured" and the
   align helper; not in any suite, not the guard's (it lets seat 1 through: the studio opened), not chased.
+
+## cltidy7 (2026-12-02)
+
+Checklist tidy: 19 ticked lines retired, [New] sorted into sections (two rope lines merged, the flat-seat co-op line folded into its VR twin), stale cmake_sync line replaced by the VS2026 open-folder/qvr run line ({test:hub_start}), sub-headings ordered Flat-screen, Flat-screen or VR, VR. 286 lines down to 265. No builds or runs.

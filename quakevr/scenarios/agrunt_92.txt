@@ -1,0 +1,7 @@
+# agrunt_92: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title A knocked-down sword grunt rolling to get up (god)
+map vrtesthall
+god
+notarget
+spawn "Armed Grunt: Sword" 110 0
+hint Shove the grunt over (open hand), then grab its sword as it rolls to get up and pull: its arm follows smoothly and the sword comes out within a second.

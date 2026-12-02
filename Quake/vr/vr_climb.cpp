@@ -2981,7 +2981,8 @@ void gripHand(edict_t* ent, Climber& c, const VrMove* move, bool enabled, double
 }
 
 // (ropes10) A jump off a pole (a held hand on one): the push away from it, level (vr_pole_jump_push units/s): from its
-// axis at the hold out to the body; under a level pole (no way out from it) the view's way across it.
+// axis at the hold out to the body; on a slanted pole's line, down its slope; under a level pole (no way out from it)
+// the view's way across it.
 [[nodiscard]] bool poleJumpPush(edict_t* ent, const Climber& c, const bool* held, glm::vec3& push)
 {
     const int client = NUM_FOR_EDICT(ent) - 1;
@@ -3006,7 +3007,15 @@ void gripHand(edict_t* ent, Climber& c, const VrMove* move, bool enabled, double
         if (glm::length(away) < 4.f)
         {
             glm::vec3 level{axis.x, axis.y, 0.f};
-            level               = glm::length(level) > 0.1f ? glm::normalize(level) : glm::vec3{0.f};
+            level = glm::length(level) > 0.1f ? glm::normalize(level) : glm::vec3{0.f};
+            // (redmove, `vr_rope_flat_test slantjump`: in flat play the body hangs with its middle on a slanted pole's
+            // line, 1 unit off it, so there was no way out from it and the view's way, along the pole, pushed him up
+            // under its lean, -200 off its upper side.) A slanted pole: off it down its slope, its upper side's way out.
+            if (level != glm::vec3{0.f} && za::abs(axis.z) > 0.3f)
+            {
+                push = (axis.z < 0.f ? level : -level) * za::max(0.f, vr_pole_jump_push.value);
+                return true;
+            }
             const float     yaw = glm::radians(ent->v.v_angle[YAW]);
             const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
             const glm::vec3 across = fwd - level * glm::dot(fwd, level);
@@ -7104,7 +7113,10 @@ float qvr::climb::drawnHandStep(const hands::State& s,
     const int bits  = cl.stats[STAT_QVR_CLIMB];
     // (mantleanim) An armed hand on a flat mantle's ledge is drawn there only where vr_flat_mantle_armed says (in first
     // person it keeps its weapon where it was).
-    // (pin.plant kept as it was while the hand eases off after the mantle: mantlePlant sets it again on a hold.)
+    // (pin.plant kept as it was while the hand eases off after the mantle: mantlePlant sets it again on a ledge's hold.
+    // ropefix5, his flat notes 2026-12-02: kept on, it was never cleared after the ease, and a rope's or a rung's hold
+    // never calls mantlePlant: the next rope's hands were drawn at the push off's keep (0: their own places, off the
+    // rope, the arms posed to them), until another ledge. Now cleared on those holds and once the hand is back.)
     const bool armedHidden = plantMantle(bits) && armedHand(hand) && !plantArmedShown();
     if ((bits & (1 << hand)) && !armedHidden)
     {
@@ -7167,9 +7179,11 @@ float qvr::climb::drawnHandStep(const hands::State& s,
             pin.offset    = hold - at;
             pin.axis      = axis - hold;
             pin.thickness = thick;
+            pin.plant     = Pin::Plant{}; // (ropefix5: no mantle's plant on a rope)
         }
         else if (rungAt(pin, at, out, holdSerial, axis, thick))
         {
+            pin.plant = Pin::Plant{}; // (ropefix5: nor on a rung)
             // (tutorial) On a thin round rung: gripped round it as a level pole is (the rung through the fist, the
             // knuckles over it, the palm away from him), the palm's middle out from its axis as on a rope, under it
             // turned vr_climb_rung_tilt towards him. (Display only: the hold, the pull and the climb are the ledge's.)
@@ -7352,6 +7366,8 @@ float qvr::climb::drawnHandStep(const hands::State& s,
     }
     if (pin.weight <= 0.f)
     {
+        // (ropefix5) Back at its own place: the mantle's plant is over (kept, it took the next hold's share away)
+        pin.plant = Pin::Plant{};
         return 0.f;
     }
     // (mantleanim: a flat mantle's hand pushing off the ledge eases back to its own place by the plant's keep)
