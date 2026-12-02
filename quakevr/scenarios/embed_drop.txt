@@ -1,0 +1,13 @@
+# embed_drop: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy (2026-12-03): blades let go
+# from a still hand, point down (they stick upright in the floor) or level (they fall flat).
+title Dropped blades: let a dagger, a sword and a bayonet shotgun go point down, then level
+cvar vr_embed 1
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+give "Dagger" off
+spawn "Bayonet" 40 -20
+spawn "Knight's Sword" 40 20
+spawn "Dagger" 40 35
+hint Put the bayonet on the shotgun. Hold each blade point down over the floor and open your hand with it still: it sticks upright by its point. Hold it level and let go: it falls and lies flat. Off its grip, muzzle down, the bayonet shotgun is never caught by your own body.
