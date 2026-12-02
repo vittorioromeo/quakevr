@@ -20,6 +20,7 @@
 
 #include "vr_api_host.h"
 #include "vr_body.hpp"
+#include "vr_client.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatprocreload.hpp"
@@ -83,8 +84,9 @@ struct ReloadState
 {
     Trip     trip[2];
     OpenPose openPose[2];
-    bool     keyDown{false};  // R, last frame
-    bool     ammoDown{false}; // N (vr_flat_key_ammo), last frame
+    bool     keyDown{false};      // R, last frame
+    bool     ammoDown{false};     // N (vr_flat_key_ammo), last frame
+    int      lastHand{HAND_MAIN}; // the hand that attacked last (N's hand when both hold a weapon)
     int      presses{0};
     double   lastTime{-1e9};
     // rsdual's check (vr_flat_reload_debug): the dual reload's plan as last seen, its frames with a hand on a two-handed grip.
@@ -322,15 +324,27 @@ void frame(bool on)
     }
     rs().keyDown = down;
 
-    // N: the main hand's weapon to its other ammo (impulse 43: the headset's weapon button, QC VR_Impulse_WeaponButton;
-    // a weapon without one: nothing). Not with the toolgun in hand: N is its adjust key there (vr_flat_key_toolgun_adjust).
+    // N: a hand's weapon to its other ammo, or its grip flipped when it has none (impulse 43 main / 42 off: the
+    // headset's weapon buttons, QC VR_Impulse_WeaponButton). The hand: the only one holding a weapon (the left alone
+    // works too); with a weapon in both, the one that attacked last (the main hand at first). Not with the toolgun in
+    // hand: N is its adjust key there (vr_flat_key_toolgun_adjust).
+    for (int h : {HAND_OFF, HAND_MAIN})
+    {
+        if (client::attacking(h))
+        {
+            rs().lastHand = h;
+        }
+    }
     const bool ammoDown = key_dest == key_game && flatplay::keyHeld(vr_flat_key_ammo);
     if (ammoDown && !rs().ammoDown && toolgun::heldHand() != HAND_MAIN)
     {
-        Cbuf_InsertText("impulse 43\n");
+        const bool mainHolds = flatplay::heldIn(HAND_MAIN) >= 0;
+        const bool offHolds  = flatplay::heldIn(HAND_OFF) >= 0;
+        const int  hand      = mainHolds && offHolds ? rs().lastHand : (offHolds ? HAND_OFF : HAND_MAIN);
+        Cbuf_InsertText(hand == HAND_OFF ? "impulse 42\n" : "impulse 43\n");
         if (vr_flat_reload_debug.value)
         {
-            Con_Printf("flatreload: %s: next ammo type\n", vr_flat_key_ammo.string);
+            Con_Printf("flatreload: %s: next ammo type / flip grip, %s hand\n", vr_flat_key_ammo.string, handName(hand));
         }
     }
     rs().ammoDown = ammoDown;
