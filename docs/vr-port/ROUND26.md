@@ -17503,7 +17503,8 @@ three); the table and the pages in docs/vr-port/POSE_PARITY.md. Gap ceiling 135 
   what changed, how long ago; Back to Here). An undo step carries its time.
 - **Test** `vr_scenario posestudio_pages; vr_posestudio_test_pages2` (frame-driven; ends on `posestudio pages2: N
   passed, M failed`): 32 passed (the respawn with the weapon and armour, the aim fields, Align under 0.1 degrees, the
-  strike keys, Back to Here, Cancel). `vr_posestudio_test_pages` 30 passed. `vr_posestudio_test_pages2 shots`: the
+  strike keys, Back to Here, Cancel). `vr_posestudio_test_pages` 30 passed. The flat Align after the refactor:
+  `vr_rigstudio_test_align 1 3` (-flatscreenmode) 18 passed. `vr_posestudio_test_pages2 shots`: the
   four pages screenshotted (C:/OHWorkspace/qvr-kit/review/posepar2/pages.png).
 - **Still gaps (110)**: bone-level authoring (Outliner, Properties, rest pose, bone poses, Auto Key, weights, display
   modes), Sequences and the Timeline, Range of Motion, the onion skin, IK ghosts and the strike timeline's playhead rows,
