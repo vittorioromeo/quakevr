@@ -97,6 +97,7 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
 			VectorCopy (vright, sv->drawnright); // (its sound listener's)
 			VR_ProfileBeginGPU ("seat hud");
 			GL_Set2D ();
+			VR_WaterUiMaskBegin (1); // QVR: flat under water: this tile's HUD and menu keep their coverage (unwarped)
 			SCR_DrawSeatHud (SCR_SeatHud ());
 			if (s == CL_SeatDesk () && VR_SeatOwnKeyDest () && scr_conseat == s && scr_con_current) // (mixedseats phase 3: the desk player's console, in his view)
 			{
@@ -104,6 +105,7 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
 				scr_deskconsoledraws++;
 			}
 			VR_SeatMenuDraw (); // (phase 9, splitopts: the menu in its seat's tile, or the pause's note)
+			VR_WaterUiMaskEnd (); // QVR
 			VR_ProfileEnd ();
 		}
 		else
