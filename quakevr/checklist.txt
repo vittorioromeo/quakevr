@@ -63,7 +63,6 @@ The VR main menu shows a bindings reminder bottom left (your controllers' button
 ## Console and keyboards
 VR: open the console (the menu's Console button or ~): it shows in the menus' colours with the prompt row, the scroll bar and the bar of buttons along its bottom, inside the middle zone the menus use (clear of the shortcut bar), filling that zone's height and width, its text as large as the menus' and the floating keyboard under it; the laser still presses its buttons and drags its bottom edge (the height is kept for the headset apart from the flat screen's). {tags:vr,menus} {test:vrconsole}
 ## Checklist
-Flat-screen or VR: Debug > Checklist: pick the "[+] Tags" row, then quest and mods: only lines with either tag are listed (sections without one left out, the headers' counts follow), each tag row shows its open and total; restart the game: the filter is still on; Clear Tags lists everything again. {tags:vr,flatscreen,menus,tools} {test:hub_start}
 
 [4. VR body, locomotion and climbing]
 ## Kicks
