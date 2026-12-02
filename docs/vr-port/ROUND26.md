@@ -16053,6 +16053,30 @@ autosaves, sound on; scratch/sf3_measure.sh). Here the whole start is 3.5-3.9 s:
 - Tools (scratch, not committed): sf3_measure.sh / sf3_multi.sh / sf3_table.py (his config as the game's), the
   instrumentation patch sf3_instrumentation.patch (SF3PROF=1: per-model SFPROF lines, every VR_TimeAdd as SFT, per-sound
   SFSND, the swap's and glFinish's time; SF3SLEEP=n sleeps before the first present).
+
+## Rope hands off the holds in third person, ropefix4 (branch agent/ropefix4, 2026-12-02)
+His flat note 2026-12-02 item 2 (fb1127n/rope_broken_1202.webp: third person, the hands off the wrists and off the rope).
+- Not reproduced as he saw it, and no breaking commit found: every vr_rope_flat_test mode (first person, third person,
+  his ironwail.cfg exec'd, 360 Hz fixed frames, real time at host_maxfps 360, toolgun-strung ones) gives the same
+  numbers at 9c4c61ba8 (ropeleft, his promoted rope tunables set) and on next; his own exe (built 2026-12-02 00:56,
+  25ffa1e2e) gives byte-for-byte the same verdict lines as a clean build of that commit. So no stale build either.
+- Found and fixed: flat play's keepOnArm (vr_view_hands.cpp, flathold3) pulls a hand drawn on a hold back towards its
+  own place when its wrist is past the arm's reach, the shoulder taken from the drawn view's place
+  (r_refdef.vieworg) plus the last solve's shoulder from it. With the view away from the eyes (the third-person camera
+  moving, the orbit aid, a screenshot's frame) that shoulder was off by the camera's move: in third person on an
+  upright rope, pole or chain the hands were pulled 13..58 units off the hold (off the rope, the arm not following:
+  "off the wrists"); after every review screenshot both hands 15..67. Now embedReachNow's shoulder is kept from the
+  head the body is posed under (vr_avatar.cpp armEase.reachHead: pose's head with the view's ride; keepOnArm's
+  reachHead(): hands::current().head + flatplay::bodyRide). The pre-existing cause (also at 9c4c61ba8), not a regression.
+- Test: vr_rope_flat_test, every frame on it (flatPoseSample): no hand drawn on its hold pulled off it by more than
+  0.5 (view::holdPulled, a new test aid). With next's reference, third person: rope 55, pole 27, climb3 58, chain 13
+  (FAIL); strung/strungpole 0. Fixed: 0 in every mode, first and third person (rope 13/0, pole 12/0, climb3 12/0,
+  chain 8/0, strung 10/0, strungpole 10/0, each both ways).
+- Still open: the review grids' "hanging, his eyes" shot still has one hand off the rope/pole (on its wrist now): it
+  is in the approved ropeclimb3c/3d shots too; not explained. If his breakage was something else (a state left by an
+  earlier action in his session: a mantle, a wall jump, crawling), his steps to get it would let a test catch it.
+- Shots: C:/OHWorkspace/qvr-kit/review/ropefix4/after_{rope,pole,chain,strung,strungpole}.png (first person),
+  after_tp_{rope,strungpole}.png (third person).
 ## walljump3: no wall jump mantling or out of water; a real push off; the foot on the wall; a solid kick (branch agent/walljump3, 2026-12-02)
 - His flat note 1 (words_1202flat.md): wall jumps fired as he mantled or climbed out of water; an upright jump into a
   wall could be a plain double jump; the drawn leg went into the wall; a "bouncing ball or trampoline" sound.
