@@ -140,6 +140,10 @@ LegKick seenKick; // seat-shared: filled afresh from each other body's action as
 //   9) mantling: at vrtesthall's highest mantle block, +forward +jump held (flatscreen: looking up, the flat mantle onto
 //      it), let go, pressed again in the air by it: none (a ledge, and mantling);
 //  10) out of the water: in the pool at its edge, +forward, jump mashed until he stands on the floor round it: none.
+//  11) mantle after a wall jump (mantlewj, his words 2026-12-03: "It doesn't seem to be possible to mantle after a
+//      walljump"): in the air between the highest mantle block and the platform's west face, drifting back into the
+//      platform, facing the block looking up at it: jump pressed and held: a wall jump off the platform, +forward, and
+//      (flatscreen) the flat mantle onto the block (a headset's body: no hands on it, the wall jump only).
 // At the end, the kick's recordings by material (physsound::wallKickSets): a boot planted hard and a heavy knock.
 // Each wait is a condition (on the ground, the wall jump counted, landed or the case's frames out); a wait past giveUp
 // frames is a FAIL "timed out". Ends "walljump_test: N passed, M failed".
@@ -155,7 +159,11 @@ constexpr float playerJumpAt = 120.f; // (Player) his own jump off the floor thi
 constexpr float mantleSpot[3] = {160.f, 322.f, 25.f};
 constexpr float waterSpot[3]  = {527.f, -256.f, -20.f};
 constexpr float mantleTop     = 72.f;
-constexpr int   climbFrames   = 432; // (Mantle, Water) frames to get up and out at most (6 s)
+// (MantleAfter) between that block's east face (x 192) and the platform's west face (x 288), 4 units off the platform,
+// in the air, drifting back into it.
+constexpr float afterSpot[3] = {268.f, 384.f, 40.f};
+constexpr float afterVel[3]  = {120.f, 0.f, 100.f};
+constexpr int   climbFrames  = 432; // (Mantle, Water) frames to get up and out at most (6 s)
 
 enum class Stage
 {
@@ -177,6 +185,7 @@ enum class Case
     Upright, // (walljump3)
     Mantle,
     Water,
+    MantleAfter, // (mantlewj)
     Count
 };
 
@@ -399,6 +408,13 @@ void walljumpPlace(edict_t* p, Case c)
         vel = glm::vec3{0.f};
         yaw = 0.f;
     }
+    else if (c == Case::MantleAfter)
+    {
+        // In the air off the platform's face, facing the block behind him (west).
+        org = glm::vec3{afterSpot[0], afterSpot[1], afterSpot[2]};
+        vel = glm::vec3{afterVel[0], afterVel[1], afterVel[2]};
+        yaw = 180.f;
+    }
     else if (pushed)
     {
         // Against the wall, running into it a little (the contact taken), then pushed off it (pushFrame).
@@ -423,7 +439,7 @@ void walljumpPlace(edict_t* p, Case c)
     {
         // Facing his run (as a teleporter turns him: flatscreen's view, a headset's turn); at the mantle block looking
         // up at it (vr_flat_mantle_look).
-        p->v.angles[PITCH] = c == Case::Mantle ? -35.f : 0.f;
+        p->v.angles[PITCH] = c == Case::Mantle || c == Case::MantleAfter ? -35.f : 0.f;
         p->v.angles[ROLL]  = 0.f;
         p->v.angles[YAW]   = yaw;
         p->v.fixangle      = 1.f;
@@ -459,7 +475,8 @@ void walljumpPlace(edict_t* p, Case c)
          "like a player",
          "upright",
          "mantling",
-         "out of the water"};
+         "out of the water",
+         "mantle after a wall jump"};
     return names[za::clamp(c, 0, static_cast<int>(Case::Count) - 1)];
 }
 
@@ -494,6 +511,20 @@ void judge(edict_t* p, Case c, bool kicked)
             Con_Printf("walljump_test: out of the water: headset: %s\n", test.out ? "out" : "at the surface by the edge");
         }
         check(test.airPress, "out of the water: jump pressed in the air out of the swim");
+    }
+    if (c == Case::MantleAfter)
+    {
+        check(kicked, "mantle after a wall jump: a wall jump off the platform");
+        if (hull::isFlat(p))
+        {
+            check(test.wasClimbing && test.out, "mantle after a wall jump: mantled onto the block (flatscreen)");
+        }
+        else
+        {
+            Con_Printf("walljump_test: mantle after a wall jump: headset: %s\n",
+                       test.out ? "on the block" : "no hands on it");
+        }
+        return;
     }
     if (!wanted)
     {
@@ -782,6 +813,65 @@ void finish()
     return false;
 }
 
+// (MantleAfter; mantlewj) One frame of the wall jump toward the block: jump pressed and held (the flat mantle's jump
+// key), +forward once he kicked off, until he stands again (on the block, or back on the floor). True: the case ended.
+[[nodiscard]] bool afterFly(edict_t* p)
+{
+    WalljumpTest& t        = test;
+    const bool    ground   = (static_cast<int>(p->v.flags) & FL_ONGROUND) != 0;
+    const int     since    = t.frames - t.phaseFrame;
+    const bool    climbing = climb::climbing(p);
+    t.wasClimbing          = t.wasClimbing || climbing;
+    t.kicked               = t.kicked || report.kicks != t.kicksWas;
+    if (vr_walljump_debug.value != 0.f)
+    {
+        Con_Printf("walljump_test: mantle after: frame %d phase %d at %.1f %.1f %.1f vel %.0f %.0f %.0f%s%s\n",
+                   t.frames,
+                   t.phase,
+                   p->v.origin[0],
+                   p->v.origin[1],
+                   p->v.origin[2],
+                   p->v.velocity[0],
+                   p->v.velocity[1],
+                   p->v.velocity[2],
+                   ground ? " ground" : "",
+                   climbing ? " climbing" : "");
+    }
+    if (since > climbFrames || (t.phase == 1 && since > 36)) // (no kick in half a second: the case is over)
+    {
+        Cbuf_AddText("-forward\n-jump\n");
+        return true;
+    }
+    switch (t.phase)
+    {
+        case 0: // in the air by the platform: jump pressed (and held)
+            if (t.frames >= 2)
+            {
+                Cbuf_AddText("+jump\n");
+                t.phase      = 1;
+                t.phaseFrame = t.frames;
+            }
+            break;
+        case 1: // kicked off: on toward the block
+            if (t.kicked)
+            {
+                Cbuf_AddText("+forward\n");
+                t.phase      = 2;
+                t.phaseFrame = t.frames;
+            }
+            break;
+        default: // standing again
+            if (ground && !climbing && since > 4)
+            {
+                t.out = p->v.origin[2] > mantleTop;
+                Cbuf_AddText("-forward\n-jump\n");
+                return true;
+            }
+            break;
+    }
+    return false;
+}
+
 // (Upright; walljump3) The drawn kicking foot at the kick's height out (the leg's own solve, walljump::leg, from his
 // waist where he kicked off): on the wall's face, vr_walljump_leg_gap off it (a little more for the kick's ease), never
 // behind it.
@@ -853,12 +943,18 @@ void footCheck()
                 Cbuf_AddText(va("-jump\n-forward\nvr_walljump %d\nvr_stamina_set %d\n",
                                 c == Case::Off ? 0 : 1,
                                 c == Case::Tired ? 0 : 1));
+                if (c == Case::MantleAfter)
+                {
+                    // (a headset's body is still in the pool from the last case, each frame there a wall jump's grace:
+                    // on the floor by the block first, out of it, until that grace is over)
+                    walljumpPlace(p, Case::Mantle);
+                }
             }
             if (!(static_cast<int>(p->v.flags) & FL_ONGROUND) || cl.time - seatKick().at < 1.0)
             {
                 t.frames = 2; // (still landing: wait on)
             }
-            else if (t.frames >= settleFrames)
+            else if (t.frames >= settleFrames + (c == Case::MantleAfter ? static_cast<int>(tuning().grace * 72.f) + 2 : 0))
             {
                 if (c == Case::Tired && !progs::staminaOn())
                 {
@@ -882,7 +978,7 @@ void footCheck()
                 t.airPress    = false;
                 t.out         = false;
                 t.wasClimbing = false;
-                if (c == Case::Player || c == Case::Mantle || c == Case::Water)
+                if (c == Case::Player || c == Case::Mantle || c == Case::Water || c == Case::MantleAfter)
                 {
                     t.pressFrame = t.pushFrame = -1000; // (his own keys: playerFly's, climbOutFly's)
                 }
@@ -909,9 +1005,9 @@ void footCheck()
                 }
                 break;
             }
-            if (c == Case::Mantle || c == Case::Water)
+            if (c == Case::Mantle || c == Case::Water || c == Case::MantleAfter)
             {
-                if (climbOutFly(p, c))
+                if (c == Case::MantleAfter ? afterFly(p) : climbOutFly(p, c))
                 {
                     judge(p, c, t.kicked);
                     if (++t.caseNum >= static_cast<int>(Case::Count))
@@ -1111,6 +1207,7 @@ float serverKicked(edict_t* ent, const Kick& k)
         MSG_WriteChar(msg, static_cast<int>(za::clamp(k.normal.x, -1.f, 1.f) * 127.f));
         MSG_WriteChar(msg, static_cast<int>(za::clamp(k.normal.y, -1.f, 1.f) * 127.f));
     }
+    climb::wallJumped(ent); // (mantlewj: a ledge reached off it mantles, the flat mantle's jump)
     report.kicks++;
     report.last = k;
     if (vr_walljump_debug.value != 0.f)

@@ -16588,5 +16588,20 @@ without the bracers); vrbody.blend rebuilt from the shipped files (blend_build.p
 - Debug > Views: Print Neck Bend (`vr_body_neck_report`): the neck's bend off the chest now (forward, left).
 - Review: `qvr-kit/review/neckgap/` (before/after, flat third person from behind and below).
 
+## mantlewj: mantling after a wall jump (2026-12-03)
+
+His words (flat7 item 10): "It doesn't seem to be possible to mantle after a walljump, it should be possible."
+Cause: the flat mantle (vr_climb.cpp flatMantle) only follows a jump off the ground: `flatJumpAt` is set as he leaves
+the floor and cleared whenever the jump key is up, which a wall jump's new press needs; nothing set it again in the air.
+The walljump3 gates (hold() during climbs, keepOff) were not the cause. Fix: `walljump::serverKicked` calls
+`climb::wallJumped(ent)`, which sets `flatJumpAt` to the kick's time (free only): the flat mantle's window
+(vr_flat_mantle_time, 1 s) and its grunt delay run from the kick, the jump key held and looking up as usual. A headset's
+hands grab ledges as before (no wall-jump gate there).
+
+- Test: `vr_walljump_test` case 11 "mantle after a wall jump": in the air between vrtesthall's highest mantle block and
+  the platform's west face, drifting into the platform, facing the block looking up, jump pressed and held: a wall jump
+  off the platform, then (flatscreen) the flat mantle onto the block. Before the fix flat 65/1; after: flat 66/0, headset
+  63/0 (headset: the wall jump only, no hands). The case first stands him on the floor until the wall-jump grace the pool
+  case leaves is over.
 ## crouchgun (flat7)
 vr_flat_crouch_gun_fwd / vr_flat_crouch_gun_up (default 0, -10..10, rows "Crouch: Gun Forward/Up" in Debug > Tunables): the held weapon crouched moves that far forward/up, scaled by the crouch ratio (flatplay targetOffset, beside vr_flat_crouch_gun_out). Test: vr_flat_crouchgun_test (5 checks, in flatslide_test.sh), scenario flat_crouch_gun.
