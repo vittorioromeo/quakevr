@@ -16951,3 +16951,26 @@ Tests: vr_seat_local_test's "hit" case also requires the actor's blood and no ot
 206/0; vr_seat_mixed_test checks both ways (the desk seat hurt, then the headset player): 110/0; a vr_blood_test /
 vr_blood_info smoke (one seat: a left hit's edge, the low-health beat) as before. Not changed: vr_bodyblood.cpp's arm drops
 and vr_gore.cpp's floor drops follow the first seat to run them each frame (one body's, not a leak to the others).
+
+
+## poisonmodel: the fumigator's poison sprayer as its own model (agent/poisonmodel)
+
+His ask: the poison grunt's gun (the burst rifle recoloured green) replaced by ChatGPT's mockup (review/poisonmodel/mockup.png).
+- Misc/quakevr/make_fuelguns.py (new, shared with the flamethrower next): parts lathed, boxed or swept (faceted: each facet
+  its own normal), laid out from the mockup's side view in its pixels (K 0.085 units a pixel, the grip's middle at the
+  origin), every skin texel painted by a material function (rusty iron with red-brown rust blotches, rivets, the
+  olive-green liquid with its level, a dial, the red six-spoke wheel, the bell's holes and its mouth's ring of holes) and
+  quantized to Quake's palette (no blue-greys, skin tones, pinks, grey-greens, yellows or blues: they read wrong on
+  metal). 588 triangles, skin 256x176. Writes quakevr/progs/vr_poisonsprayer.mdl (genguard).
+- Laid in the AD rifle variants' model space and packed from their corner (-29.9, -6.17, -4.6), the pistol grip where
+  the rifle's is: slot 31's settings and the armed humanoids' grips hold it as before. vr_adgunart.cpp variantFile loads
+  it for progs/v_gruntgun.mdl#adv7 (the old built green rifle the fallback when the file is missing); hoseInlet's
+  fumigator inlet is the fitting at its back (the back tank's hose comes in there).
+- weapons.txt slot 31: muzzle_av at the bell's mouth (51.17 0 9.095: the spray comes out of the nozzle), the bayonet
+  mount under the ribbed collar (mnt_x 39.4, mnt_z 5.1). The off hand's grip hotspot (hs1) is left where it was: moving
+  it to the cage's front lug (my reading of the hotspot frame: model space less the slot's x/y/z offsets) turned the
+  flat two-handed hold wrong, so it is open (his Weapon Offsets / Grip Editor, or a follow-up).
+- Scene quakevr/scenarios/poison_sprayer.txt (a grunt and a fumigator holding it, the gun in your hand).
+- Tests: flattwohand_test.sh 16/0 (adv7 held two-handed flat); vr_ad_test 219 (humrepl, AD variants as armed humanoids)
+  65/0 with the new model. Review images: review/poisonmodel/compare_views.png (mockup crops beside offline renders),
+  ingame_*.png.

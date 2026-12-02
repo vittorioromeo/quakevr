@@ -1,0 +1,13 @@
+# poison_sprayer: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The fumigator's poison sprayer
+# as its own model (Misc/quakevr/make_fuelguns.py, from his mockup, review/poisonmodel): a grunt and AD's fumigator
+# holding it before you, the sprayer in your hand (vr_ad_test 80), its back tank's hose into the fitting at its back.
+# Needs Arcane Dimensions mounted (-game ad) for the AD soldier and the gun.
+title The poison sprayer: the fumigator's new gun, held by a grunt, a fumigator and you
+map vrtesthall
+start 0 300 25 90
+god
+notarget
+spawn "Armed Grunt: Poison Sprayer" 110 30 0 200
+spawn "AD Fumigator" 130 -45 0 160
+cmd vr_ad_test 80
+hint The fumigator's poison sprayer, its own model now: a pistol grip under a rear block, a green-yellow glass tank in a riveted cage, a brass pressure gauge and a red valve wheel on its top rail, a ribbed collar and a flared bell nozzle with a ring of holes. A grunt and a fumigator hold it before you (the main hand on the grip, the other under the cage's front), its hose from the back tank into the fitting at its back; it's in your hand too. Fire it: the poison sprays out of the bell.
