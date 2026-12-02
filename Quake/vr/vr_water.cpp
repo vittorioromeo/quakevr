@@ -1838,6 +1838,141 @@ void viewTest_f()
     Con_Printf("%s: started\n", viewTestName);
 }
 
+bool uiMaskWanted{
+    false}; // seat-shared: this frame's 2D layers keep their coverage in the target's alpha (VR_WaterUiMaskFrame)
+bool uiMask{false};        // seat-shared: some 2D layer did this frame: the post-process reads it
+bool uiMaskDrawing{false}; // seat-shared: a 2D layer is being drawn (its blend accumulates that alpha)
+bool uiTestWet{false};     // seat-shared: vr_water_ui_test: every view under water
+bool uiMaskOff{false};     // seat-shared: vr_water_ui_test: the mask left off, to see what the warp does to the menu
+
+// vr_water_ui_test (uwmenu): with the view under water and a menu open (the script's: flat, or splitscreen after
+// seat_join), the window as the post-process leaves it (read back before the present) three ways: the warp with the
+// 2D layers masked (the default), the warp with the mask off, and no warp at all (wobble and blur 0). The menu and the
+// HUD must be the same as in the no warp image: the masked one differs from it in far fewer pixels than the unmasked.
+// Ends "water_ui_test: N passed, M failed".
+struct UiTest
+{
+    int phase{0}; // 0 off, 1 wait (masked), 2 read (masked), 3 wait (off), 4 read (off), 5 wait (no warp), 6 read
+    int wait{0};
+    int w{0}, h{0};
+    za::Vector<unsigned char> masked, unmasked;
+    char                      savedWobble[32]{}, savedUnder[32]{};
+    testkit::Tally            tally;
+};
+UiTest uiTest; // seat-shared: the window's
+
+constexpr const char* uiTestName   = "water_ui_test";
+constexpr int         uiTestSettle = 4; // frames for a changed setting to reach the window
+
+void uiTestRead(za::Vector<unsigned char>& out)
+{
+    uiTest.w = glwidth;
+    uiTest.h = glheight;
+    out.resize(static_cast<za::SizeT>(uiTest.w) * static_cast<za::SizeT>(uiTest.h) * 4u);
+    GLint previous = 0;
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
+    glReadPixels(glx, gly, uiTest.w, uiTest.h, GL_RGBA, GL_UNSIGNED_BYTE, out.data());
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
+}
+
+// Pixels of `a` that differ from `b` by more than a level or two (a menu's text edges, boxes and bars; not the faint
+// tint the underwater fog gives the world behind a fade).
+int uiTestDiff(const za::Vector<unsigned char>& a, const za::Vector<unsigned char>& b)
+{
+    int count = 0;
+    for (za::SizeT i = 0; i + 3 < a.size() && i + 3 < b.size(); i += 4)
+    {
+        int d = 0;
+        for (za::SizeT c = 0; c < 3; c++)
+        {
+            d = za::max(d, za::abs(static_cast<int>(a[i + c]) - static_cast<int>(b[i + c])));
+        }
+        count += d > 24 ? 1 : 0;
+    }
+    return count;
+}
+
+void uiTestFrame()
+{
+    UiTest& t = uiTest;
+    if (t.phase == 0)
+    {
+        return;
+    }
+    if (t.wait > 0)
+    {
+        t.wait--;
+        return;
+    }
+    switch (t.phase)
+    {
+        case 1:
+            if (!water::uiMask)
+            {
+                t.tally.check(false,
+                              uiTestName,
+                              "no 2D layer was masked: not under water or not a flat screen (put him under water first)");
+                t.phase = 7;
+                break;
+            }
+            uiTestRead(t.masked);
+            water::uiMaskOff = true;
+            t.phase          = 3;
+            t.wait           = uiTestSettle;
+            break;
+        case 3:
+            uiTestRead(t.unmasked);
+            water::uiMaskOff = false;
+            Cvar_Set("vr_water_wobble", "0");
+            Cvar_Set("vr_water_underwater", "0");
+            t.phase = 5;
+            t.wait  = uiTestSettle;
+            break;
+        case 5:
+        {
+            za::Vector<unsigned char> plain;
+            uiTestRead(plain);
+            const int withMask    = uiTestDiff(t.masked, plain);
+            const int withoutMask = uiTestDiff(t.unmasked, plain);
+            Con_Printf("%s: %dx%d, pixels off the unwarped window: masked %d, unmasked %d\n",
+                       uiTestName,
+                       t.w,
+                       t.h,
+                       withMask,
+                       withoutMask);
+            t.tally.check(withoutMask > 200, uiTestName, va("the warp does reach an unmasked menu (%d pixels)", withoutMask));
+            t.tally.check(withMask * 5 <= withoutMask,
+                          uiTestName,
+                          va("masked: the menu and HUD keep their pixels (%d against %d unmasked)", withMask, withoutMask));
+            t.phase = 7;
+            break;
+        }
+        default:
+            break;
+    }
+    if (t.phase == 7)
+    {
+        Cvar_Set("vr_water_wobble", t.savedWobble);
+        Cvar_Set("vr_water_underwater", t.savedUnder);
+        water::uiMaskOff = false;
+        water::uiTestWet = false;
+        t.phase          = 0;
+        t.tally.verdict(uiTestName);
+    }
+}
+
+void uiTest_f()
+{
+    uiTest           = UiTest{};
+    uiTest.phase     = 1;
+    water::uiTestWet = true;
+    uiTest.wait      = uiTestSettle;
+    q_strlcpy(uiTest.savedWobble, vr_water_wobble.string, sizeof(uiTest.savedWobble));
+    q_strlcpy(uiTest.savedUnder, vr_water_underwater.string, sizeof(uiTest.savedUnder));
+    Con_Printf("%s: started\n", uiTestName);
+}
+
 const za::Vector<LavaTop>& lavaTops(unsigned& generation)
 {
     generation = mesh.built ? mesh.generation : 0;
@@ -2588,7 +2723,7 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
     {
         *waterwarp = false;
     }
-    contents               = actualContents;
+    contents = water::uiTestWet ? CONTENTS_WATER : actualContents; // (vr_water_ui_test: every view wet, wherever it is)
     const bool  liquid     = worldtrace::isLiquid(contents);
     const float underwater = za::clamp(vr_water_underwater.value, 0.f, 2.f);
     water::viewLiquid      = liquid && underwater > 0.f && water::underwaterViewHere() ? contents : 0;
@@ -2709,6 +2844,62 @@ extern "C" unsigned VR_WaterSceneDepth(int translucent)
     return water::sceneDistances(translucent != 0);
 }
 
+
+// SCR_UpdateScreen, before the views: a flat screen under water (the post-process warps the window): this frame's 2D
+// layers (a seat's HUD and menu in its tile, the shared menu, console and HUD) keep their coverage in the target's
+// alpha. Under water by the last view's state, as the post-process's own check (a frame late when it changes:
+// harmless). Not with a headset (its eyes draw their UI after the post; the window's mirror is as it was).
+extern "C" void VR_WaterUiMaskFrame(void)
+{
+    water::uiMask       = false;
+    water::uiMaskWanted = !vrActive() && !water::uiMaskOff && VR_WaterPostProcess() != 0;
+}
+
+// A 2D layer's start (after GL_Set2D): `clear`: the viewport's alpha cleared to "nothing drawn" (a flat view's whole
+// window, a seat's tile, after its view), then the layer's blend accumulates its coverage there; the post-process
+// leaves the covered pixels unwarped (the menu, the console and the HUD are not distorted with the world).
+extern "C" void VR_WaterUiMaskBegin(int clear)
+{
+    water::uiMaskDrawing = water::uiMaskWanted;
+    if (!water::uiMaskWanted)
+    {
+        return;
+    }
+    water::uiMask = true;
+    if (clear)
+    {
+        glEnable(GL_SCISSOR_TEST);
+        glScissor(glx, gly, glwidth, glheight);
+        glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
+        glClearColor(0.f, 0.f, 0.f, 0.f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+        glDisable(GL_SCISSOR_TEST);
+    }
+    GL_ResetState(); // re-applies the blend, now with VR_CanvasBlend's separate alpha
+}
+
+// After the 2D layer: the usual blend back (the mask stays for the post-process, which reads it).
+extern "C" void VR_WaterUiMaskEnd(void)
+{
+    if (water::uiMaskDrawing)
+    {
+        water::uiMaskDrawing = false;
+        GL_ResetState();
+    }
+}
+
+extern "C" int VR_WaterUiMaskOn(void)
+{
+    return water::uiMaskDrawing;
+}
+
+// GL_EndRendering (VR_FrameDrawn): the window as presented: vr_water_ui_test reads it.
+extern "C" void VR_WaterUiTestFrame(void)
+{
+    water::uiTestFrame();
+}
+
 // GL_PostProcess (its program in use): under water, the wobble and blur (gl_shaders.h), reading the scene smoothly
 // on unit 6. Only the scene is in it: the HUD, the menu, the lasers and the wrist's log are drawn over the eye's
 // image after it (vr_stereo.cpp), the wrist gadget and the rest of the world wobble.
@@ -2737,7 +2928,7 @@ extern "C" void VR_PostProcessWater(void)
     const glm::vec3 w = water::underwaterViewHere() ? water::viewWobble() : glm::vec3{static_cast<float>(cl.time), 0.f, 0.f};
     const float wobble = w.y;
     const float blur   = w.z;
-    GL_Uniform4fFunc(2, w.x, wobble, blur, 0.f);
+    GL_Uniform4fFunc(2, w.x, wobble, blur, water::uiMask ? 1.f : 0.f);
     if (wobble + blur <= 0.f)
     {
         return;

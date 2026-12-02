@@ -16054,5 +16054,10 @@ autosaves, sound on; scratch/sf3_measure.sh). Here the whole start is 3.5-3.9 s:
   instrumentation patch sf3_instrumentation.patch (SF3PROF=1: per-model SFPROF lines, every VR_TimeAdd as SFT, per-sound
   SFSND, the swap's and glFinish's time; SF3SLEEP=n sleeps before the first present).
 
+## uwmenu: the underwater warp no longer distorts the menu on a flat screen (branch agent/uwmenu, 2026-12-02)
+
+Flat screen under water: the post-process warped the whole window, menu, console and HUD included. SCR_UpdateScreen now clears the target alpha after GL_Set2D (VR_WaterUiMaskBegin, vr_water.cpp) and the 2D layer draws with the canvas blend (VR_CanvasBlend, separate alpha), so alpha = 2D coverage; the post-process (WaterParams.w) keeps any covered pixel unwarped (a fade too: the dimmed world behind a menu is not warped). Headset eyes already drew their UI after the post; the VR window mirror is unchanged. Check: vrtutorial setpos 3920 800 120, togglemenu, screenshot, with and without vr_water_wobble 0 / vr_water_underwater 0: menu text and box pixels equal (before: text edges and box borders shifted). water_view_test 4/0.
 ## mantlehands (posebake)
 vr_flat_mantle_hand_back (default 1, 0..8 units) shifts the mantle palm/elbow toward the lip edge in mantlePlant. Default 1 not 2: the 4-lip elbow-fold check (min 40 deg) tightens ~7 deg/unit, so its floor is now 34. flatmantle 43/0.
+
+(uwmenu follow-up) Splitscreen: each seat pass clears its tile alpha after its view and masks its HUD/menu; the shared 2D layer adds to it (VR_WaterUiMaskFrame/Begin(clear)/End). New vr_water_ui_test (Debug > Tests; Misc/quakevr/water_ui_test.sh): every view forced wet, menu open, the window read back masked / unmasked / no warp: flat 2/0 (masked 799 px off, unmasked 66575), 2 seats 2/0 (267 vs 68301). VR window mirror unchanged (headset: no mask).
