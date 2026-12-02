@@ -16329,3 +16329,19 @@ Each confirmed red on a clean origin/next build (8351d5034, `ninja -t clean`) fi
   speed 70, palm turn -15) 9.7 (4.19 with the old three). Not vr_flat_mantle_elbow_ease, vr_flat_rope_wrist_slant or
   deskcam (eye_from_body 0: same); vr_rope_elbow_out 0 halves it (5.43). Needs the arm IK's elbow swivel on a held rope
   traced (vr_debug_arm 2): a follow-up.
+
+## Rope slide: the main elbow's pop (branch agent/ropeslide, 2026-12-02)
+
+vr_rope_flat_test slide 8/1 -> 9/0 (the elbows' shake 9.68 -> under 1 every frame; the redmantle note above). Not the arm IK: the
+drawn hand's grip (vr_climb.cpp drawnHand) took a rope hold as under a monkey traverse's whenever the palm's way out from the
+rope pointed down past -0.5, and that way follows the rope's line at the hold (clientRopeNearest's smoothed piece). Sliding
+down the swaying rope that line kinks 40..70 degrees for a frame or two as the hold passes a bend (about every 6 frames at
+slide speed 200), so the main hand flipped to the bar's grip (barPalmDown, monkeyGrip) and its elbow's pole from
+vr_flat_rope_elbow_wide 4 to vr_flat_rope_bar_elbow_wide 0.5: a 3-unit pop and back (vr_debug_arm 2 traces showed the
+pole's elbow itself jumping, no swivel). Now a hold the hand has come onto (same serial, Pin::along 1) keeps the way it was
+taken with (Pin::under); while reaching onto it, the -0.5 test as before (ropeUnderBelow). His promoted values kept (slide
+200, climb 70, palm turn -15). Green: flat rope modes plain 13, pole 12, poleslide 10, slantjump 7, polejump 8, ropejump 7,
+climb3 12, strung 10, strungpole 10, strungside 9, strungcrouch 10, chain 8, wall 1; vr_flatmantle_test 43/0; VR
+rope_climb_test rope_climb 12, rope_hands 8, pole_monkey 7, monkey_keep 7, monkey_support 4, monkey_drop 7 (all 0 failed).
+Open: the rope's line at a sliding hold still kinks (the palm moves ~0.5 a frame then, within its bound); a smoother line
+there (clientRopeNearest over a longer stretch) would steady the hand too.
