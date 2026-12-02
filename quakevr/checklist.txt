@@ -233,6 +233,9 @@ Join a coop game from the Quest standalone and have the PC host change level: yo
 ## Debug views
 Debug > Reports > Network: Drawn Near Me (vr_mp_near) in mp_local.ps1's client lists the other player's drawn models, lights and recent sounds. {tags:vr,multiplayer,tools} {test:mp_coop_bot}
 Debug > Show Disarm Volumes in a deathmatch with a bot and another player (host, then join): orange outlines along each one's held weapon (the grab), magenta on it and cyan on the hand (shots), none on your own. {tags:vr,multiplayer,tools} {test:mp_dm_disarmviz}
+Flat-screen: in a two-player splitscreen game, let one player get hurt: only that player's hands flinch; the other player's hands stay still. {tags:flatscreen,splitscreen} {test:split_coop}
+With the desk seat in (vr_coop_flatseat), get the desk player hurt: his hands flinch and yours in the headset don't (no buzz either); get hurt yourself: yours flinch, his don't. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
+Flat-screen or VR: in multiplayer, when another player is hurt your hands don't flinch; when you are hurt they do. {tags:vr,flatscreen,multiplayer} {test:mp_coop_bot}
 
 [11. Recording and dev tools]
 ## Takes
