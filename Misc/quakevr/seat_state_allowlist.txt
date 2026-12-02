@@ -2568,10 +2568,7 @@ Quake/vr/vr_obs.cpp|stay
 Quake/vr/vr_obs.cpp|toggles
 Quake/vr/vr_obs.cpp|wanted
 Quake/vr/vr_obs.cpp|worker
-Quake/vr/vr_painknock.cpp|knocks
-Quake/vr/vr_painknock.cpp|nextKnock
 Quake/vr/vr_painknock.cpp|painknockClientStateReset
-Quake/vr/vr_painknock.cpp|printedAt
 Quake/vr/vr_panel.cpp|canvas
 Quake/vr/vr_panel.cpp|drawTarget
 Quake/vr/vr_panel.cpp|drawingToCanvas

@@ -50,7 +50,6 @@ haptic-direct Quake/vr/vr_gadget_holo.inc 1  # ungated or combined-condition be-
 haptic-direct Quake/vr/vr_held.cpp 1  # ungated or combined-condition be->haptic (ROUND23 A2: not on haptics::pulse yet)
 haptic-direct Quake/vr/vr_main.cpp 1  # canonical
 haptic-direct Quake/vr/vr_menuui.cpp 1  # ungated or combined-condition be->haptic (ROUND23 A2: not on haptics::pulse yet)
-haptic-direct Quake/vr/vr_painknock.cpp 1  # ungated or combined-condition be->haptic (ROUND23 A2: not on haptics::pulse yet)
 haptic-direct Quake/vr/vr_shock.cpp 1  # ungated or combined-condition be->haptic (ROUND23 A2: not on haptics::pulse yet)
 haptic-direct Quake/vr/vr_twohand.cpp 1  # ungated or combined-condition be->haptic (ROUND23 A2: not on haptics::pulse yet)
 
