@@ -17594,3 +17594,39 @@ Follows "wpnstate2" above (its Open lines).
 - **Open**: test 41's nailgun off its grip fails its stab: dropped from a still hand it is taken ~10 units from its handle
   whatever the fraction (0.1, 0.25, 0.9, 0.92 tried), 0.9 of its melee line to its tip, so the run-up leads with ~1 unit
   and it does not stick. Whether a gentle drop should stick a bayonet in a stone floor at all is a design call (his).
+
+## posepar4: the VR Pose Studio's bone pages (Timeline, Sequence, Bones, Bone, Display, Weights) and Let Go (branch agent/posepar4, 2026-12-03)
+
+Finishes posepar/2/3 (his note, vrragtriggers 2026-12-02 17:20: everything on the flat Rig Studio's ImGui "in some way" in
+VR). Gap ceiling 70 -> 0: every flat widget has a VR counterpart or an n/a reason (docs/vr-port/POSE_PARITY.md).
+
+- **The flat studio's document bound to the VR subject** (`rigstudio::vrBind / vrFrame / vrUnbind`, vr_rigstudio.cpp): while
+  a bone page is shown, the flat studio's `st` (its model's rig data, sequences, override tracks, named poses, weights,
+  selection, clipboard) is the subject's model's, the flat studio closed; the subject is drawn in its pose
+  (rigseq::setStudio, `pinned` for the base frame), the game's own pose again on leaving the pages. Every edit is the flat
+  studio's own function (keySelected, applyPose, mirrorPose, newSequence, setVertWeight ...): the same files are written
+  (Save Files / Test on Subject: quakevr/rigs, quakevr/anims).
+- **VR-native**: on a bone page the trigger off the panel selects the bone pointed at (or the one at the hand); a grip on a
+  bone turns it with the hand about its joint (Grip: Move moves it); Auto Key keys it on letting go in an animation or a
+  sequence. A scrub bar floats over the subject while an animation or sequence is picked: grip it and slide (keys yellow,
+  events orange, playhead white). Weights: Trigger: Paint paints round the hand (Radius in units), Select selects.
+- **Undo**: posestudio's Snap keeps the document's undo depth (`rigstudio::vrUndoDepth / vrUndoTo`), so B/Y, Redo, the
+  Undo History (as "bones") and Cancel take the bone edits back in the studio's own order.
+- **Pages** (vr_posebones.cpp; six more in the Pages index): Timeline (< Source > the rest pose, the model's animations,
+  the new sequences; play, frames, Loop, Speed, Key (I), < Key >, Key Earlier / Later / Delete, Interp), Sequence (New,
+  Name, Duplicate, length, FPS, Loop / Arms / Hold, blends, Test on Subject, base frame, events), Bones (the Outliner as a
+  list; select, hide, solo), Bone (Properties: Turn / Offset and a derived rig's rest values with [-] [+], Key (I), Clear,
+  Reset to Computed, IK chain, the pose clipboard, Mirror Pose), Display (Mesh Game / Shaded / Wire / X-Ray drawn on the
+  subject, Colours, Bones, Joints, Names, Proxies, IK, Auto Key, named poses, Save / Reload Files), Weights (a derived
+  rig's; dim on an authored one, as in flat). No typing in VR: new sequences, poses and events are named in turn.
+- **Let Go** (the Strike page): the subject no longer held in its strike (QC's hold answers -1) until a pose or key is picked.
+- quakevr/rigstudio_snapshots.txt (the Snapshots pages' file, which the tests write) is git-ignored.
+- **Tests**: `vr_scenario posestudio_pages; vr_posestudio_test_bones [shots]` 37/0 (an animation played, stepped and
+  scrubbed; a bone picked by pointing and turned 30 deg by a grab, undone and redone by the studio's Undo; a new sequence's
+  fields, an event added and deleted, a key made, moved earlier and found; Save Pose / Apply / Copy / Paste / X; the wire
+  mesh drawn; Weights dim on the authored vrgrunt; Let Go; everything undone to the start). Still passing: pages 30/0,
+  pages2 33/0, pages3 25/0, motion 11/0, agrunt 80-82. Shots: C:/OHWorkspace/qvr-kit/review/posepar4/bones_motion.png
+  (the Display page's wire mesh and bones; the Motion page draws the subject on its authored rig).
+- Open: every armed humanoid's rig is authored (rig2), so the Weights page's brush and the Bone page's rest values are
+  only reachable on a derived-rig subject and were not exercised in VR (the same flat functions; the brush round the hand
+  is new code). Names are drawn for every bone when the rig has 24 or fewer.
