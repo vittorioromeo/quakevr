@@ -12,6 +12,7 @@
 #include "vr_avatar.hpp"
 #include "vr_body.hpp"
 #include "vr_climb.hpp"
+#include "vr_climbhands_test.hpp"
 #include "vr_flattp.hpp"
 #include "vr_protocol.hpp"
 #include "cvars/vr_cvars_climb.hpp"
@@ -3999,6 +4000,7 @@ void init()
     Cmd_AddCommand("vr_flatpronedual_test", proneDualTest_f);
     Cmd_AddCommand("vr_flatmantle_test", mantleTest_f);
     Cmd_AddCommand("vr_flatladder_test", ladderTest_f);
+    climbhandstest::init(); // (climbhands: vr_climbhands_test)
     Cmd_AddCommand("vr_rung_grip_test", rungTest_f);
     Cmd_AddCommand("vr_flatladder_water_test", waterLadderTest_f);
     Cmd_AddCommand("vr_flatmove_status", flatmoveStatus_f);
@@ -4024,6 +4026,7 @@ void frame(bool on)
         proneDualTestFrame();
         mantleTestFrame();
         ladderTestFrame();
+        climbhandstest::frame(); // (climbhands: vr_climbhands_test.cpp)
         rungTestFrame();
         waterLadderTestFrame();
         slide::poseTestFrame();

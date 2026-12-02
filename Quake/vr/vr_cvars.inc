@@ -2950,6 +2950,7 @@ QVR_CVAR(vr_climb_overhang_stretch, "16", CVAR_NONE) // units a hanging body's a
 QVR_CVAR(vr_climb_hand_out, "10", CVAR_ARCHIVE | QVR_OWN)      // cm: the drawn hand on its hold moved towards you (off the lip; negative: deeper), display only
 QVR_CVAR(vr_climb_hand_up, "-10.5", CVAR_ARCHIVE | QVR_OWN)        // cm: and up (negative: down), display only
 QVR_CVAR(vr_climb_hand_side, "7.5", CVAR_ARCHIVE | QVR_OWN)    // cm: and along the edge, outwards (the main hand right, the off hand left), display only
+QVR_CVAR(vr_climb_free_hand, "1", CVAR_ARCHIVE | QVR_RULE)      // (climbhands, his flat note 2026-12-03) a rope, pole, chain or ladder is taken only with a hand free: an empty hand, or the off hand on a weapon held in both hands (it lets go of it, vr_climb_2h_release_time); a weapon (or anything) in each hand: no climb, a hint (vr_climb.cpp climbHandFree; 0: either way, the flat hands keep their weapons on it)
 QVR_CVAR(vr_climb_hand_turn_blend, "0.15", CVAR_ARCHIVE | QVR_OWN) // a hand on a hold turned as the hold has it (0: facing it, vr_climb_hand_pitch/yaw/roll) or as its controller (1), display only
 QVR_CVAR(vr_climb_hand_pitch, "60", CVAR_ARCHIVE | QVR_OWN)    // degrees: the hand on a hold (facing it: at 0 the palm down on the top, the knuckles towards the ledge; 90: the palm against the face under the lip, the knuckles up) tilted knuckles up, display only
 QVR_CVAR(vr_climb_hand_yaw, "10", CVAR_ARCHIVE | QVR_OWN)      // degrees: and turned, the knuckles towards the other hand (mirrored), display only

@@ -232,6 +232,7 @@
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_geom.hpp"
 #include "vr_seat.hpp"
+#include "vr_twohand.hpp"
 #include "vr_api_host.h"
 #include "vr_api_proto.h"
 #include "vr_api_phys.h"
@@ -1535,8 +1536,12 @@ struct Climber
     double    flatLadderMiss{-1.0}; // when the last search for a ladder ahead found none (searched again 0.1 s later)
     double    flatLadderTry{-1.0};  // when its top's mantle was last looked for
     int       flatLadders{0};       // ladder climbs it started (vr_flatladder_test)
-    bool  flatMount{false};  // the mantle's way runs backwards: off the ladder's top onto its rungs (flatLadderMount)
-    Ledge flatMountRungs[2]; // and the rungs it takes there (the higher, the lower)
+    // (climbhands) vr_climb_free_hand: takes of a rope, pole, chain or ladder refused for want of a free hand
+    // (vr_climbhands_test), and when the hint was last sent.
+    int    noFreeHand{0};
+    double noFreeHandHintAt{-1e9};
+    bool   flatMount{false};  // the mantle's way runs backwards: off the ladder's top onto its rungs (flatLadderMount)
+    Ledge  flatMountRungs[2]; // and the rungs it takes there (the higher, the lower)
     // Flatscreen play's rope (flatRope): both grips on a climbable rope, the body moved by the keys (flatRopeFrame).
     bool   flatRope{false};
     int    flatRopes{0};    // rope climbs it started (vr_rope_flat_test)
@@ -1635,6 +1640,36 @@ Climber climbers[MAX_SCOREBOARD];
 [[nodiscard]] bool handEmpty(edict_t* ent, const VrMove* move, int h)
 {
     return handBusy(ent, move, h) == nullptr;
+}
+
+constexpr double noFreeHandHintEvery = 2.0; // (climbhands) seconds between two "no free hand" hints
+
+// (climbhands, his flat note 2026-12-03: "require at least one empty hand to use a rope/pole/chain/ladder") Whether
+// `ent` may take a rope, pole, chain or ladder now: vr_climb_free_hand off, or a hand empty (handEmpty). A weapon held
+// in both hands counts as freeable: its helping hand is empty (no weapon of its own; the client lets go of the grip and
+// takes it again after, vr_climb_2h_release_time). A weapon, a carried thing or a lit flashlight in each hand: refused,
+// with a hint at most every noFreeHandHintEvery seconds. A headset's hand holding something never takes hold anyway
+// (handBusy); this is flat-screen play's, whose climbing hands keep their weapons.
+[[nodiscard]] bool climbHandFree(edict_t* ent, Climber& c, const VrMove* move, double time)
+{
+    if (vr_climb_free_hand.value == 0.f || handEmpty(ent, move, 0) || handEmpty(ent, move, 1))
+    {
+        return true;
+    }
+    c.noFreeHand++;
+    const int client = NUM_FOR_EDICT(ent) - 1;
+    if ((time - c.noFreeHandHintAt >= noFreeHandHintEvery || time < c.noFreeHandHintAt) && client >= 0 &&
+        client < svs.maxclients && svs.clients[client].active)
+    {
+        c.noFreeHandHintAt = time;
+        MSG_WriteByte(&svs.clients[client].message, svc_centerprint);
+        MSG_WriteString(&svs.clients[client].message, "Climbing needs a free hand");
+    }
+    if (debug())
+    {
+        Con_Printf("climb: no free hand to climb with (off: %s, main: %s)\n", handBusy(ent, move, 0), handBusy(ent, move, 1));
+    }
+    return false;
 }
 
 // Whether the grip at `hotspot` is for a holster rather than a hold: one that holds a weapon (the grip draws it),
@@ -4410,6 +4445,11 @@ void flatLadder(edict_t* ent, Climber& c, const VrMove* move, double time)
         c.flatLadderMiss = ground ? time : -1.0; // (in the air, each frame: a ladder is passed in a few)
         return;
     }
+    if (!climbHandFree(ent, c, move, time))
+    {
+        c.flatLadderMiss = time; // (climbhands: no hand free; looked for again 0.1 s later)
+        return;
+    }
     ladderGrab(ent, c, *move, r.at[top], r.at[top - 1]);
 }
 
@@ -4537,6 +4577,10 @@ bool flatLadderMount(edict_t* ent, Climber& c, const VrMove& move, const glm::ve
             Con_Printf("climb: flat ladder: no way down onto it from its top at %.1f\n", lip.top);
         }
         return false;
+    }
+    if (!climbHandFree(ent, c, &move, time))
+    {
+        return false; // (climbhands: no hand free)
     }
     Grip g;
     (void)holdLedge(g, lip);
@@ -5020,7 +5064,7 @@ void flatRope(edict_t* ent, Climber& c, const VrMove* move, double time)
     climbrope::Grab hi, lo;
     const float     up = za::max(0.f, shoulder.z + 0.5f * armReach() - grab.at.z);
     if (!climbrope::grabAlong(grab.ent, client, grab.s - up, hi) ||
-        !climbrope::grabAlong(grab.ent, client, hi.s + flatRopeHandGap(), lo))
+        !climbrope::grabAlong(grab.ent, client, hi.s + flatRopeHandGap(), lo) || !climbHandFree(ent, c, move, time))
     {
         return;
     }
@@ -5151,7 +5195,7 @@ bool flatMonkeyTake(edict_t*         ent,
     climbrope::Grab a, b;
     const float     step = flatRopeHandGap(); // (ropeclimb3c: the grip points' spacing; was flatRopeStep 12)
     if (!climbrope::grabAlong(grab.ent, client, grab.s - 0.5f * step, a) ||
-        !climbrope::grabAlong(grab.ent, client, a.s + step, b))
+        !climbrope::grabAlong(grab.ent, client, a.s + step, b) || !climbHandFree(ent, c, &move, time))
     {
         return false;
     }
@@ -5966,7 +6010,10 @@ struct Pin
     glm::vec3 from{0.f}, to{0.f};
     float     along{1.f};    // from `from` to `to`
     float     inTime{0.06f}; // seconds this hold's ease takes (longer for a hold further from the hand)
-    glm::vec3 offset{0.f};   // the looks' offset on the hold (vr_climb_hand_*)
+    // (climbhands) the hand came onto its first hold off the other hand's weapon's two-handed grip: its ease on, and
+    // back off at the end, take vr_climb_2h_release_time (the grip let go and taken again over the same time)
+    bool      fromGrip{false};
+    glm::vec3 offset{0.f};                                  // the looks' offset on the hold (vr_climb_hand_*)
     glm::vec3 fromOut{1.f, 0.f, 0.f}, toOut{1.f, 0.f, 0.f}; // the holds' ways out (the hand's turn on them)
     glm::vec3 fromUp{0.f}, toUp{0.f}; // on a rope: its way up at the hold, as drawn (0: a ledge's hold; ropeTurn)
     glm::vec3 axis{0.f};              // (ropes8a) on a rope: its axis's point, less the palm's hold (to), as drawn
@@ -6087,6 +6134,12 @@ constexpr float ropeHandSurface = 0.4f; // of its thickness: at least this far (
 [[nodiscard]] float easeTime(float dist)
 {
     return CLAMP(pinInTime, dist / (pinInSpeed * units::metresToUnits()), pinInMax);
+}
+
+// (climbhands) Seconds a hand takes off a two-handed grip onto its hold, and back (vr_climb_2h_release_time).
+[[nodiscard]] float climbGripRelease()
+{
+    return za::clamp(vr_climb_2h_release_time.value, 0.03f, 1.f);
 }
 
 // The drawn hand's place on a hold (see the top of the file: vr_climb_hand_*, cm), from the hold's way out (towards the
@@ -7390,6 +7443,15 @@ float qvr::climb::drawnHandStep(const hands::State& s,
             pin.along         = 1.f;
             const float dist  = glm::distance(hold, hands::palmPoint(s, hand));
             pin.inTime        = easeTime(dist);
+            // (climbhands, his flat note 2026-12-03: "smoothly but quickly make the off-hand leave the weapon and grab
+            // the rope") A hand drawn on the other hand's weapon's grip (a weapon held in both hands, or flat play's
+            // stance on its hotspot; the grip lets go as the server's hold arrives, vr_held.cpp handEmpty) comes off it
+            // onto the hold over vr_climb_2h_release_time, and back after (below): flat and VR alike.
+            pin.fromGrip = twohand::drawnTransition(1 - hand) > 0.f;
+            if (pin.fromGrip)
+            {
+                pin.inTime = za::max(pin.inTime, climbGripRelease());
+            }
             if (vr_climb_debug.value >= 3.f)
             {
                 Con_Printf("climb: drawn %s hand eases onto its hold in %.3f s (%.1f cm)\n",
@@ -7432,7 +7494,8 @@ float qvr::climb::drawnHandStep(const hands::State& s,
     }
     else
     {
-        pin.weight = za::max(0.f, pin.weight - dt / pinOutTime);
+        // (climbhands: a hand that came off a two-handed grip goes back to it over vr_climb_2h_release_time)
+        pin.weight = za::max(0.f, pin.weight - dt / (pin.fromGrip ? climbGripRelease() : pinOutTime));
         pin.along  = za::min(1.f, pin.along + dt / pinInTime);
     }
     if (pin.weight <= 0.f)
@@ -7788,6 +7851,12 @@ int qvr::climb::flatRopes(edict_t* ent, bool& climbing)
     const Climber* c = climberOf(ent);
     climbing         = c && c->flatRope && c->hanging();
     return c ? c->flatRopes : 0;
+}
+
+int qvr::climb::noFreeHand(edict_t* ent)
+{
+    const Climber* c = climberOf(ent);
+    return c ? c->noFreeHand : 0;
 }
 
 int qvr::climb::flatRopeSlides(edict_t* ent, bool& sliding)

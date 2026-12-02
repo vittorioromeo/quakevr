@@ -90,6 +90,9 @@ void wallJumped(edict_t* ent);
 [[nodiscard]] int flatRopes(edict_t* ent, bool& climbing);
 // Server (ropes13, the tests): the slides down a rope `ent` began (crouch held on one), and whether he slides now.
 [[nodiscard]] int flatRopeSlides(edict_t* ent, bool& sliding);
+// Server (climbhands, vr_climbhands_test): the takes of a rope, pole, chain or ladder `ent` was refused for want of a
+// free hand (vr_climb_free_hand: a weapon or anything in each hand), frames counted.
+[[nodiscard]] int noFreeHand(edict_t* ent);
 
 // Server: every player's holds and mantle forgotten (a map loaded, a saved game loaded: their entity numbers and ledge
 // maps are another world's).

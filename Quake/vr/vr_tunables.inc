@@ -1860,6 +1860,7 @@ QVR_TUNABLE(vr_worn_backpack_lift_stiffness, "150") // worn backpacks: N a unit 
 // Debug > Tests
 QVR_TUNABLE(vr_climb_prop_pull, "40") // kg: the most weight a hand on a light prop pulls it with (the player's, vr_box3d_player_mass, shared by the holding hands, towards the body; a body over the hold presses it down)
 QVR_TUNABLE(vr_climb_prop_tilt, "10") // degrees: a held prop's top turned this far from how it lay when taken lets the hand go (it tipped over)
+QVR_TUNABLE(vr_climb_2h_release_time, "0.15") // (climbhands, his flat note 2026-12-03) a hand on a weapon held in both hands that takes a rope, pole, chain, ladder or ledge: seconds it takes off the weapon's grip onto the hold, and back onto the grip after letting go (flat and VR, display only; 0.03..1)
 QVR_TUNABLE(vr_climb_prop_slip, "6") // units: a light prop's hold moved this far from where it was taken lets the hand go (pulled off its stack, slid away)
 QVR_TUNABLE(vr_climb_prop_letgo_speed, "200") // units/s: a held prop's hold whose speed changes this much in a frame lets the hand go (knocked away: a blast, a hit)
 QVR_TUNABLE(vr_climb_rung_max, "5") // (tutorial) units: the thickest rung a hand is drawn gripping round (vr_climb_rung_grip; both ways across; the tutorial's 3.5; 0 none)

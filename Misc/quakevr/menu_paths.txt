@@ -1637,6 +1637,7 @@ vr_climb_leniency_air|1|Climbing|Mid-Air Leniency|Advanced Settings > Movement >
 vr_climb_air_grab_time|1|Climbing|Mid-Air Grab Window|Advanced Settings > Movement > Climbing > Mid-Air Grab Window
 vr_climb_touch|1|Climbing|Touch Distance|Advanced Settings > Movement > Climbing > Touch Distance
 vr_climb_over_top|1|Climbing|Reach Over the Top|Advanced Settings > Movement > Climbing > Reach Over the Top
+vr_climb_free_hand|1|Climbing|Climbing Needs A Free Hand|Advanced Settings > Movement > Climbing > Climbing Needs A Free Hand
 vr_climb_slide|1|Climbing|Hands Slide Along Ledges|Advanced Settings > Movement > Climbing > Hands Slide Along Ledges
 vr_physsound_grab|1|Climbing|Grab Sound|Advanced Settings > Movement > Climbing > Grab Sound
 vr_physsound_chain|1|Climbing|Chain Sounds|Advanced Settings > Movement > Climbing > Chain Sounds
@@ -4399,6 +4400,7 @@ vr_worn_backpack_lift_hold|2|Tunables|Worn Backpack Lift Hold|Advanced Settings 
 vr_worn_backpack_lift_stiffness|2|Tunables|Worn Backpack Lift Stiffness|Advanced Settings > Debug > Tunables > Worn Backpack Lift Stiffness
 vr_climb_prop_pull|2|Tunables|Light Prop Pull|Advanced Settings > Debug > Tunables > Light Prop Pull
 vr_climb_prop_tilt|2|Tunables|Prop Hold Tips Off At|Advanced Settings > Debug > Tunables > Prop Hold Tips Off At
+vr_climb_2h_release_time|2|Tunables|Climb: 2H Hand Release Time|Advanced Settings > Debug > Tunables > Climb: 2H Hand Release Time
 vr_climb_prop_slip|2|Tunables|Light Prop Slips Off At|Advanced Settings > Debug > Tunables > Light Prop Slips Off At
 vr_climb_prop_letgo_speed|2|Tunables|Prop Knocked Away At|Advanced Settings > Debug > Tunables > Prop Knocked Away At
 vr_climb_rung_max|2|Tunables|Round Rung: Thickest|Advanced Settings > Debug > Tunables > Round Rung: Thickest
@@ -4992,6 +4994,7 @@ vr_flat_mantle_elbow_ease|2|Tunables|Mantle Elbow Smoothing|Advanced Settings > 
 vr_flat_mantle_catch|2|Tunables|Mantle Catch Wait|Advanced Settings > Debug > Tunables > Mantle Catch Wait
 vr_flat_mantle_rise_ease|2|Tunables|Mantle Rise Ease In|Advanced Settings > Debug > Tunables > Mantle Rise Ease In
 vr_flat_mantle_release_rise|2|Tunables|Mantle Let Go Height|Advanced Settings > Debug > Tunables > Mantle Let Go Height
+vr_flat_mantle_hand_back|2|Tunables|Mantle Hands Back|Advanced Settings > Debug > Tunables > Mantle Hands Back
 vr_flat_mantle_release_time|2|Tunables|Mantle Let Go Time|Advanced Settings > Debug > Tunables > Mantle Let Go Time
 vr_flat_mantle_elbow_rate|2|Tunables|Mantle Elbow Turn Speed|Advanced Settings > Debug > Tunables > Mantle Elbow Turn Speed
 vr_flat_ladder_speed|2|Tunables|Ladder Climb Speed|Advanced Settings > Debug > Tunables > Ladder Climb Speed
@@ -5766,6 +5769,9 @@ vr_elite_arena_wave|2|Tunables|Arena: From Wave|Advanced Settings > Debug > Tuna
 vr_elite_arena_chance|2|Tunables|Arena: Chance|Advanced Settings > Debug > Tunables > Arena: Chance
 vr_elite_pulse|2|Tunables|Dye Pulse|Advanced Settings > Debug > Tunables > Dye Pulse
 vr_elite_pulse_hz|2|Tunables|Dye Pulse Rate|Advanced Settings > Debug > Tunables > Dye Pulse Rate
+vr_agrunt_ragfire_guns|2|Tunables|Ragfire: Guns|Advanced Settings > Debug > Tunables > Ragfire: Guns
+vr_agrunt_ragfire_first|2|Tunables|Ragfire: First Shot|Advanced Settings > Debug > Tunables > Ragfire: First Shot
+vr_agrunt_ragfire_reload|2|Tunables|Ragfire: Reload Time|Advanced Settings > Debug > Tunables > Ragfire: Reload Time
 vr_agrunt_ragfire_cone|2|Tunables|Ragfire: Cone|Advanced Settings > Debug > Tunables > Ragfire: Cone
 vr_agrunt_ragfire_steer|2|Tunables|Ragfire: Shot Turn|Advanced Settings > Debug > Tunables > Ragfire: Shot Turn
 vr_agrunt_ragfire_rate|2|Tunables|Ragfire: Fire Rate|Advanced Settings > Debug > Tunables > Ragfire: Fire Rate
@@ -5784,6 +5790,10 @@ vr_raggoals_gravity|2|Tunables|Ragfire Goals: Weight Carried|Advanced Settings >
 vr_raggoals_drive|2|Tunables|Ragfire Goals: Drive|Advanced Settings > Debug > Tunables > Ragfire Goals: Drive
 vr_raggoals_gun_gravity|2|Tunables|Ragfire Goals: Gun Weight Carried|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Weight Carried
 vr_raggoals_gun_motor|2|Tunables|Ragfire Goals: Gun Motor|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Motor
+vr_raggoals_roll|2|Tunables|Ragfire Goals: Roll To Aim|Advanced Settings > Debug > Tunables > Ragfire Goals: Roll To Aim
+vr_raggoals_roll_gain|2|Tunables|Ragfire Goals: Roll Gain|Advanced Settings > Debug > Tunables > Ragfire Goals: Roll Gain
+vr_raggoals_pivot|2|Tunables|Ragfire Goals: Swivel To Aim|Advanced Settings > Debug > Tunables > Ragfire Goals: Swivel To Aim
+vr_raggoals_gun_cone|2|Tunables|Ragfire Goals: Gun Arm Margin|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Arm Margin
 vr_raggoals_overlap|2|Tunables|Ragfire Goals: Overlap Test|Advanced Settings > Debug > Tunables > Ragfire Goals: Overlap Test
 vr_agrunt_ragfire_head|2|Tunables|Ragfire: Head|Advanced Settings > Debug > Tunables > Ragfire: Head
 vr_elite_glow|2|Tunables|Marker Glow|Advanced Settings > Debug > Tunables > Marker Glow
@@ -5835,6 +5845,9 @@ vr_walljump_bank|2|Tunables|Bounce Weight|Advanced Settings > Debug > Tunables >
 vr_walljump_wish|2|Tunables|Move Weight|Advanced Settings > Debug > Tunables > Move Weight
 vr_walljump_look|2|Tunables|View Weight|Advanced Settings > Debug > Tunables > View Weight
 vr_walljump_min_out|2|Tunables|Least Out From Wall|Advanced Settings > Debug > Tunables > Least Out From Wall
+vr_walljump_out_speed|2|Tunables|Least Push Off Wall|Advanced Settings > Debug > Tunables > Least Push Off Wall
+vr_walljump_ledge|2|Tunables|Wall Over Head|Advanced Settings > Debug > Tunables > Wall Over Head
+vr_walljump_grace|2|Tunables|Grace After Climb/Swim|Advanced Settings > Debug > Tunables > Grace After Climb/Swim
 vr_walljump_up|2|Tunables|Lift|Advanced Settings > Debug > Tunables > Lift
 vr_walljump_stamina|2|Tunables|Stamina Cost|Advanced Settings > Debug > Tunables > Stamina Cost
 vr_walljump_grunt|2|Tunables|Grunt Volume|Advanced Settings > Debug > Tunables > Grunt Volume
@@ -5843,6 +5856,7 @@ vr_walljump_leg_time|2|Tunables|Leg Kick Time|Advanced Settings > Debug > Tunabl
 vr_walljump_leg_out|2|Tunables|Leg Out Share|Advanced Settings > Debug > Tunables > Leg Out Share
 vr_walljump_leg_height|2|Tunables|Foot Height On Wall|Advanced Settings > Debug > Tunables > Foot Height On Wall
 vr_walljump_leg_reach|2|Tunables|Leg Reach|Advanced Settings > Debug > Tunables > Leg Reach
+vr_walljump_leg_gap|2|Tunables|Foot Off Wall|Advanced Settings > Debug > Tunables > Foot Off Wall
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -5986,6 +6000,7 @@ vr_bodytrack_debug_bones|2|Debug - Views|Skeleton Bones|Advanced Settings > Debu
 vr_body_debug|2|Debug - Views|Show Body Skeleton|Advanced Settings > Debug > Views > Show Body Skeleton
 vr_body_crouch_preview|2|Debug - Views|Preview Crouch|Advanced Settings > Debug > Views > Preview Crouch
 |2|Debug - Views|Print Crouched Pose|Advanced Settings > Debug > Views > Print Crouched Pose
+|2|Debug - Views|Print Neck Bend|Advanced Settings > Debug > Views > Print Neck Bend
 |2|Debug - Views|Print Holster Leg Bob|Advanced Settings > Debug > Views > Print Holster Leg Bob
 |2|Debug - Views|Print Torso Direction|Advanced Settings > Debug > Views > Print Torso Direction
 |2|Debug - Views|Print Walking Direction|Advanced Settings > Debug > Views > Print Walking Direction
@@ -6549,6 +6564,7 @@ vr_mp_guest_admin|2|Debug - Reports|Network: Guests May Kick and Pause|Advanced 
 vr_mp_client_timeout|2|Debug - Reports|Network: Server Timeout|Advanced Settings > Debug > Reports > Network: Server Timeout
 vr_mp_avatar_draw|2|Debug - Reports|Network: Draw Player Hands|Advanced Settings > Debug > Reports > Network: Draw Player Hands
 vr_mp_avatar_lerp|2|Debug - Reports|Network: Smooth Player Hands|Advanced Settings > Debug > Reports > Network: Smooth Player Hands
+vr_mp_avatar_smooth|2|Debug - Reports|Network: Player Hands Filter|Advanced Settings > Debug > Reports > Network: Player Hands Filter
 vr_mp_body|2|Debug - Reports|Network: Draw Player Bodies|Advanced Settings > Debug > Reports > Network: Draw Player Bodies
 vr_mp_holsters_on_body|2|Debug - Reports|Network: Holsters On Their Bodies|Advanced Settings > Debug > Reports > Network: Holsters On Their Bodies
 vr_net_avatar_keyframe|2|Debug - Reports|Network: Avatar Keyframe|Advanced Settings > Debug > Reports > Network: Avatar Keyframe
@@ -6607,6 +6623,7 @@ vr_worldui_cull|2|Debug - Reports|World Panels Culled Out of View|Advanced Setti
 |2|Debug - Reports|Test This Map's Menu Panels|Advanced Settings > Debug > Reports > Test This Map's Menu Panels
 |2|Debug - Reports|Test This Map's Supplies|Advanced Settings > Debug > Reports > Test This Map's Supplies
 |2|Debug - Reports|Test the Underwater View|Advanced Settings > Debug > Reports > Test the Underwater View
+|2|Debug - Reports|Test the Menu Under Water|Advanced Settings > Debug > Reports > Test the Menu Under Water
 |2|Debug - Reports|Open Another Menu Panel|Advanced Settings > Debug > Reports > Open Another Menu Panel
 |2|Debug - Reports|Menu Rows by Mode|Advanced Settings > Debug > Reports > Menu Rows by Mode
 |2|Debug - Reports|Menu Rows|Advanced Settings > Debug > Reports > Menu Rows
@@ -7019,6 +7036,9 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Headset Crawl Legs Test|Advanced Settings > Debug > Tests > Headset Crawl Legs Test
 |2|Debug - Tests|Headset Crouch and Floor Test|Advanced Settings > Debug > Tests > Headset Crouch and Floor Test
 |2|Debug - Tests|Crouched Sights Arms Test|Advanced Settings > Debug > Tests > Crouched Sights Arms Test
+|2|Debug - Tests|Underwater Warp per Seat Test|Advanced Settings > Debug > Tests > Underwater Warp per Seat Test
+|2|Debug - Tests|Hold Seat 1 Under Water|Advanced Settings > Debug > Tests > Hold Seat 1 Under Water
+|2|Debug - Tests|Release Seats' Water|Advanced Settings > Debug > Tests > Release Seats' Water
 |2|Debug - Tests|Lying Body Report|Advanced Settings > Debug > Tests > Lying Body Report
 |2|Debug - Tests|Lying Roll Test|Advanced Settings > Debug > Tests > Lying Roll Test
 |2|Debug - Tests|Flat Lean Test|Advanced Settings > Debug > Tests > Flat Lean Test
@@ -7313,10 +7333,12 @@ vr_debug_pain|2|Debug - Tests|Print Hits|Advanced Settings > Debug > Tests > Pri
 |2|Debug - Tests|Print the Climbable Ropes|Advanced Settings > Debug > Tests > Print the Climbable Ropes
 |2|Debug - Tests|Hang a Rope Ahead|Advanced Settings > Debug > Tests > Hang a Rope Ahead
 |2|Debug - Tests|Hang a Chain Ahead|Advanced Settings > Debug > Tests > Hang a Chain Ahead
+|2|Debug - Tests|Test Climbing Hands and Weapons|Advanced Settings > Debug > Tests > Test Climbing Hands and Weapons
 |2|Debug - Tests|Test the Climbable Ropes|Advanced Settings > Debug > Tests > Test the Climbable Ropes
 |2|Debug - Tests|Test Idle Ropes Cost Nothing|Advanced Settings > Debug > Tests > Test Idle Ropes Cost Nothing
 vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests > Idle Ropes Sleep
 |2|Debug - Tests|Test the Flat-Screen Rope Climb|Advanced Settings > Debug > Tests > Test the Flat-Screen Rope Climb
+|2|Debug - Tests|Test the Rope Climb Across Maps|Advanced Settings > Debug > Tests > Test the Rope Climb Across Maps
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
 |2|Debug - Tests|Test Falling Beside a Pole|Advanced Settings > Debug > Tests > Test Falling Beside a Pole
 |2|Debug - Tests|Test the Rope and Chain Sounds|Advanced Settings > Debug > Tests > Test the Rope and Chain Sounds

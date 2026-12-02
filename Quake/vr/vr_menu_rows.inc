@@ -5945,6 +5945,12 @@ QVR_SLIDER_BYNAME(
     ext(),
     "Over the top of a ledge, how far in from the drop a hand touching the top still holds it (up to how deep the top is). Less: only a hand near the edge grabs.")
 QVR_TOGGLE_BYNAME(vr_climb_slide, "Hands Slide Along Ledges", nullptr)
+QVR_TOGGLE_BYNAME(vr_climb_free_hand,
+                  "Climbing Needs A Free Hand",
+                  "A rope, pole, chain or ladder can only be climbed with a hand free: an empty hand, or the helping hand "
+                  "of a weapon held in both hands (it lets go of the weapon for the climb and takes it again after). With "
+                  "a weapon in each hand you can't grab on (a hint says so). Off: flat-screen play climbs whatever the "
+                  "hands hold.")
 QVR_SLIDER_BYNAME(
     vr_physsound_grab,
     "Grab Sound",
