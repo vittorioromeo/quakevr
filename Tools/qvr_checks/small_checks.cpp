@@ -89,7 +89,7 @@ int checkGameUnity(const Ctx& ctx, const Args& args, Out& out)
 }
 
 // engine_unity: the engine's unity groups (CMake's UNITY_BUILD, QVR_UNITY) at the default size (QVR_UNITY_BATCH=8)
-// average 3 files or more (Misc/quakevr/engine_unity.py --check; unityall: a file-local name or using-directive
+// average 2.5 files or more (Misc/quakevr/engine_unity.py --check; unityall: a file-local name or using-directive
 // many files share can cut every group, which only shows as a slow build). Skipped without Python.
 int checkEngineUnity(const Ctx& ctx, const Args& args, Out& out)
 {

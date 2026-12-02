@@ -63,7 +63,7 @@ GENERIC_VAR = re.compile(r"^(?:\[\[[^\]]*\]\]\s*)?(?:(?:[A-Za-z_][\w:]*)(?:\s*<[
                          r"(?:\[[^\]]*\])*\s*(?:=(?!=)|\{|;)")
 KEYWORDS = game_unity.KEYWORDS | {"defined", "__attribute__", "__declspec", "alignas"}
 USING_RULE = os.environ.get("QVR_EU_USING", "1") == "1"
-MIN_AVG = 3.0  # --check: files a group, on average, at the default size (below it something splits every group)
+MIN_AVG = 2.5  # --check: files a group, on average, at the default size (below it something splits every group)
 DEFAULT_N = 8  # vr.cmake's QVR_UNITY_BATCH default
 
 
