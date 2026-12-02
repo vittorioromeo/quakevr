@@ -2269,14 +2269,14 @@ QVR_TUNABLE(vr_flat_kick_stomp_push_along, "60") // Stomp (stomp3): Units a seco
 QVR_TUNABLE(vr_flat_kick_stomp_limb_damage, "3.5") // Stomp (stomp3): Times the stomp's damage on a dead ragdoll's poppable limb or head (pops them sooner).
 QVR_TUNABLE(vr_flat_kick_stomp_aim_share, "0.6") // Stomp (stomp3): The share of the way from Ahead to where the crosshair meets the floor the stomp's target moves (0: always Ahead).
 QVR_TUNABLE(vr_flat_kick_stomp_gun_up_raise, "10") // Stomp (stomphold): Units the held weapons (both hands) rise through the knee's raise and hold, so the knee clears them.
-QVR_TUNABLE(vr_flat_kick_stomp_gun_fwd_raise, "6") // Stomp (stomphold): Units the held weapons go forward through the raise and hold.
-QVR_TUNABLE(vr_flat_kick_stomp_gun_side_raise, "0") // Stomp (stomphold): Units the held weapons go to the right through the raise and hold (- to the left).
+QVR_TUNABLE(vr_flat_kick_stomp_gun_fwd_raise, "-4") // Stomp (stomphold): Units the held weapons go forward through the raise and hold.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_side_raise, "4") // Stomp (stomphold): Units the held weapons go to the right through the raise and hold (- to the left).
 QVR_TUNABLE(vr_flat_kick_stomp_gun_pitch_raise, "30") // Stomp (stomphold): Degrees the held weapons tilt muzzle up through the raise and hold.
 QVR_TUNABLE(vr_flat_kick_stomp_gun_yaw_raise, "0") // Stomp (stomphold): Degrees the held weapons turn to the left through the raise and hold.
 QVR_TUNABLE(vr_flat_kick_stomp_gun_roll_raise, "0") // Stomp (stomphold): Degrees the held weapons roll clockwise (seen from behind) through the raise and hold.
-QVR_TUNABLE(vr_flat_kick_stomp_gun_up_stamp, "7") // Stomp (stomphold): Units the held weapons sit up as the foot stamps down and settles (eased back to none with the recovery).
-QVR_TUNABLE(vr_flat_kick_stomp_gun_fwd_stamp, "4") // Stomp (stomphold): Units the held weapons sit forward as the foot stamps down and settles.
-QVR_TUNABLE(vr_flat_kick_stomp_gun_side_stamp, "0") // Stomp (stomphold): Units the held weapons sit to the right as the foot stamps down and settles (- to the left).
+QVR_TUNABLE(vr_flat_kick_stomp_gun_up_stamp, "4") // Stomp (stomphold): Units the held weapons sit up as the foot stamps down and settles (eased back to none with the recovery).
+QVR_TUNABLE(vr_flat_kick_stomp_gun_fwd_stamp, "-4") // Stomp (stomphold): Units the held weapons sit forward as the foot stamps down and settles.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_side_stamp, "2") // Stomp (stomphold): Units the held weapons sit to the right as the foot stamps down and settles (- to the left).
 QVR_TUNABLE(vr_flat_kick_stomp_gun_pitch_stamp, "15") // Stomp (stomphold): Degrees the held weapons tilt muzzle up as the foot stamps down and settles.
 QVR_TUNABLE(vr_flat_kick_stomp_gun_yaw_stamp, "0") // Stomp (stomphold): Degrees the held weapons turn to the left as the foot stamps down and settles.
 QVR_TUNABLE(vr_flat_kick_stomp_gun_roll_stamp, "0") // Stomp (stomphold): Degrees the held weapons roll clockwise (seen from behind) as the foot stamps down and settles.
@@ -2414,7 +2414,7 @@ QVR_TUNABLE(vr_flat_throw_release_pitch, "-30") // the hand's pitch against the 
 
 // Flatscreen > Grab / Pull (vr_flatgrenade.cpp, QC vr_flatgrab.qc; vr_flat_key_pull, default H). Uses every available
 // empty hand to grab and manipulate physics props, crates, ragdolls and gibs in front of the player.
-QVR_TUNABLE(vr_flat_grab_reach, "0.65") // m: how far Grab / Pull reaches props, crates, ragdolls and gibs, level from the eyes and up (an arm, 0.65 m, past the body box's 0.6 m half width; down to the floor at your feet). Was 100 units (3.8 m)
+QVR_TUNABLE(vr_flat_grab_reach, "0.7") // m: how far Grab / Pull reaches props, crates, ragdolls and gibs, level from the eyes and up (an arm, 0.65 m, past the body box's 0.6 m half width; down to the floor at your feet). Was 100 units (3.8 m)
 QVR_TUNABLE(vr_flat_grab_catch_window, "0.1") // s: after an H press, a live grenade in flight (an ogre's) coming within vr_flat_grab_catch_reach is caught by a free hand; flat play never catches one otherwise (his words 2026-11-26; 0.05..1)
 QVR_TUNABLE(vr_flat_grab_catch_reach, "0.3") // m: how near the body (the line from its middle to the eyes) a grenade's path passes to be caught in H's window (0.3..3)
 QVR_TUNABLE(vr_flat_grab_drag_mass, "15") // kg: props this heavy or heavier (crates, barrels, explosive boxes) are dragged by their surface, the hands on them as on a ragdoll; lighter ones (bricks, rocks, ammo and health boxes, gibs) go in the hand as a force grab's
@@ -2436,7 +2436,7 @@ QVR_TUNABLE(vr_flat_grab_reach_time, "0.14") // seconds the hand(s) take to reac
 QVR_TUNABLE(vr_flat_grab_back_time, "0.18") // seconds the hand(s) take to ease back when releasing or missing (0.02..0.6)
 QVR_TUNABLE(vr_flat_grab_reach_fwd, "0.85") // reach-out pose: forward along the look, a share of the arm's reach
 QVR_TUNABLE(vr_flat_grab_reach_out, "-0.08") // reach-out pose: out at its side (negative: slightly inward)
-QVR_TUNABLE(vr_flat_grab_reach_down, "0.12") // reach-out pose: below its shoulder
+QVR_TUNABLE(vr_flat_grab_reach_down, "-0.2") // reach-out pose: below its shoulder
 QVR_TUNABLE(vr_flat_grab_hold_fwd, "0.65") // hold pose (a ragdoll or a big prop dragged, a 2H crate): the hands forward along the look, a share of the arm's reach (what they hold comes there)
 QVR_TUNABLE(vr_flat_grab_hold_out, "0.08") // hold pose: out at its side
 QVR_TUNABLE(vr_flat_grab_hold_down, "0") // hold pose: below its shoulder (negative: above it)
