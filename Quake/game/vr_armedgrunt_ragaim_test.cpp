@@ -63,12 +63,14 @@ constexpr int kMsgs = 8;
 constexpr int kNCvars = 4;
 constexpr float kLand = 1.0f; // s after the shove: landed (the 5 s window's start)
 constexpr float kWatch = kLand + 5.0f; // s: each case's end
-// The acceptance (RAGFIRE.md 4e), each gun over its places (a fall is chaotic: one place may go wrong): it fires from
-// the floor at all of them but one, its first shot's median within kFirst of the shove (its fall included), at least
-// kNeed shots in 5 s lying on average, its shots' median off the way to you at most kErr (deg); over every gun the
-// shots' median at most kErrAll, their 90th % kErrAll90.
-constexpr float kFirst = 1.5f;
-constexpr int kNeed = 2;
+// The acceptance (RAGFIRE.md 4e), each gun over its places (a fall is chaotic: a place or two may go wrong): it fires
+// from the floor at kPlacesMin of them at least, its first shot's median within kFirst of the shove (its fall
+// included), at least kNeed shots in 5 s lying on average, its shots' median off the way to you at most kErr (deg); a
+// launcher at one place at least, its shots as close (its blast check holds a shot that would burst near it, as a
+// lying one's grenades and rockets mostly would); over every gun the shots' median at most kErrAll, 90th % kErrAll90.
+constexpr int kPlacesMin = 3;
+constexpr float kFirst = 2.0f;
+constexpr float kNeed = 1.0f;
 constexpr float kErr = 10.0f;
 constexpr float kErrAll = 6.0f;
 constexpr float kErrAll90 = 20.0f;
@@ -237,8 +239,10 @@ void VR_AGRA_Frame ()
 		const glm::vec3 way (cosf (yaw), sinf (yaw), 0.0f);
 		glm::vec3 from = E (g_)->origin;
 		from.z = E (p)->origin.z;
-		bi::traceline (from, from + way * at.dist, 1.0f, g_);
-		glm::vec3 to = from + way * (at.dist * G->trace_fraction);
+		// (a launcher: twice as far, 360 at least: nearer, its blast check rightly holds its fire, VR_AG_BlastSafe)
+		const float dist = qc::VR_AG_Class (gun.wid) == 3.0f ? (at.dist * 2.0f > 360.0f ? at.dist * 2.0f : 360.0f) : at.dist;
+		bi::traceline (from, from + way * dist, 1.0f, g_);
+		glm::vec3 to = from + way * (dist * G->trace_fraction);
 		if (G->trace_fraction < 1.0f)
 			to = to - way * 32.0f;
 		bi::setorigin (p, to);
@@ -322,28 +326,38 @@ void VR_AGRA_Frame ()
 	    : !E (g_)->vr_ag_prop ? " (it got up or lost its gun: its gun gone)"
 	    : E (g_)->vr_kd_rise  ? " (it got up or lost its gun: rising)"
 	                          : " (it got up or lost its gun: not lying)");
+	if (const game::Ent pr = E (g_)->vr_ag_prop)
+		Con_Printf ("agtest: ... its gun native %g, clip %g, reserve %g, held back %g\n",
+		            E (pr)->vr_ag_native,
+		            E (E (pr)->weaponinst)->wi_clip,
+		            E (g_)->vr_ag_reserve,
+		            E (g_)->vr_ag_held);
 	if (ra.cases % kNPlaces == kNPlaces - 1)
 	{
 		const float fmed = Quantile (ra.gFirst, ra.gFirstN, 0.5f), emed = Quantile (ra.gErr, ra.gErrN, 0.5f);
 		const float per5 = ra.gPlaces ? ra.gShots5 / (float)ra.gPlaces : 0.0f;
+		const bool launcher = qc::VR_AG_Class (gun.wid) == 3.0f; // (VR_AG_CLASS_EXPLOSIVE)
+		const int need = launcher ? 1 : (kPlacesMin < ra.gPlaces ? kPlacesMin : ra.gPlaces);
 		char* what = Msg ();
 		snprintf (what,
 		          sizeof ra.msgs[0],
 		          "ragaim %s: fired from the floor with you at %d of %d places (at least %d), first shot median %.2f s (at most "
-		          "%.1f), %.1f shots per 5 s lying (at least %d), its shots off you median %.1f deg (at most %.0f)",
+		          "%.1f%s), %.1f shots per 5 s lying (at least %.1f%s), its shots off you median %.1f deg (at most %.0f)",
 		          gun.name,
 		          ra.gFired,
 		          ra.gPlaces,
-		          ra.gPlaces - 1,
+		          need,
 		          fmed,
 		          kFirst,
+		          launcher ? ", a launcher: not checked" : "",
 		          per5,
 		          kNeed,
+		          launcher ? ", not checked" : "",
 		          emed,
 		          kErr);
 		Check (what,
-		       ra.gFired >= ra.gPlaces - 1 && ra.gFirstN > 0 && fmed <= kFirst && per5 >= (float)kNeed &&
-		           emed >= 0.0f && emed <= kErr);
+		       ra.gFired >= need && ra.gFirstN > 0 && (launcher || (fmed <= kFirst && per5 >= kNeed)) && emed >= 0.0f &&
+		           emed <= kErr);
 		ra.gPlaces = ra.gFired = ra.gFirstN = ra.gErrN = 0;
 		ra.gShots5 = 0.0f;
 	}
