@@ -405,6 +405,11 @@ His copy's pelvis now hangs within half a unit of where his own game has his (`m
   climbed (1 clink) and held still 2 s (0; were 4). `vr_rope_climb_check monkeygrip <n>` the same hands check in VR
   (`monkey_drop`, `pole_monkey`: 7 passed). `vr_rope_flat_test <mode> shots`: outside screenshots while hanging.
   `vr_rope_sound_test`'s chain is shoved after the grips' gap and clinks as knocked (1 to 9), no longer on and on.
+- `vr_rope_hop_test [mode|-] [1|2] [each|-] [first last]` (ropefix5, flat-screen): `vr_rope_flat_test <mode>` in vrropes,
+  then in the same game the flat scenarios, vrtesthall, vrmantle with a mantle (`vr_flatmantle_test 0`), e1m1 and a
+  disconnect, then vrropes and the test again; `2`: a coop game, a second flat seat (a mock pad) hanging on a rope of its
+  own beside the test's; `each`: the test after every hop; `first last`: those hops alone. Each run of the rope test is
+  one check; the flat test's held hands must be drawn fully on their holds (climb::drawnShare). Both 2/2.
 - Checklist scene `ropes` (vrropes, the toolgun given).
 
 ## Known limits (P1)

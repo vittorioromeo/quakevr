@@ -42,6 +42,7 @@
 #include "vr_ragdoll.hpp"
 #include "vr_region_shared.h"
 #include "vr_rig2.hpp"
+#include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "vr_units.hpp"
 
@@ -584,6 +585,10 @@ const char* strokeFrame()
 // QC `name`(player, kind, options, turn): the lineup made, or turned. False: no map with you in it, or no such function.
 bool callLineup(const char* name, int kind)
 {
+    if (seat::devToolRefused("humstudio lineup"))
+    {
+        return false;
+    }
     if (!sv.active)
     {
         Con_Printf("humstudio: a map with you in it is needed\n");

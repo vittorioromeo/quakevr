@@ -33,6 +33,7 @@
 #include "vr_files.hpp"
 #include "vr_imgui.hpp"
 #include "vr_rigstudio.hpp"
+#include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "vr_waveeditor.hpp"
 #include "vr_weaponstudio.hpp"
@@ -660,6 +661,10 @@ void drawWindow()
 
 void openWindow()
 {
+    if (seat::devToolRefused("armourstudio window"))
+    {
+        return;
+    }
     if (win.open)
     {
         return;

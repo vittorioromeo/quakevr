@@ -16139,3 +16139,127 @@ With Owner unchanged. Test 248 (vr_armedgrunt_ragaim_test.cpp; 22 guns x 5 place
 after 16 (launchers held by their blast check); first shot median 0.92 s, 4.5 shots per 5 s, shots off you 4.4/10.3 deg.
 Details and the table: RAGFIRE.md 4e. 237 runs with guns 0; 246 checks the new first shot. Open: long two-handed guns
 point up past the wrist; a lying grenade launcher mostly holds.
+## Rope hands off the rope after a mantle, ropefix5 (branch agent/ropefix5, 2026-12-02)
+His flat notes 2026-12-02 ("working fine in my first test in vrropes, then I entered some test scenarios, then vrropes
+again, and it broke"; in flat splitscreen "player 1 is bugged while player 2 poses are perfect"; rope_broken_1202.webp).
+- Cause: a flat mantle's hand plant (vr_climb.cpp Pin::plant, mantleanim/mantle4) stayed on after the mantle. It is kept
+  while the hand eases off the ledge, and only mantlePlant (a ledge's hold) cleared it; a rope's or a rung's hold never
+  calls it. The next rope's hands were then drawn at the push off's keep (climb::drawnShare 0: at their own flat places,
+  the arms posed to them, both wrists level, off the rope and pole), in every later map, until another ledge. Per seat
+  (the pins are a seat's part): seat 1 had mantled, seat 2 had not. Not reproducible on a fresh start (ropefix4).
+- Fix: the plant cleared on a rope or rung hold and once the hand is back at its own place (drawnHandStep).
+- Test: `vr_rope_hop_test [mode|-] [1|2] [each|-] [first last]` (vr_climbrope.cpp; ROPES.md "Tests"; Debug > Tests >
+  Climbable Ropes): the flat rope test in vrropes, then in the same game the flat scenarios, vrtesthall, vrmantle with
+  `vr_flatmantle_test 0`, e1m1, a disconnect, then vrropes and the test again; `2` a coop game with a second flat seat
+  (mock pad) hanging on its own rope beside the test's. vr_rope_flat_test's held check now also wants both held hands
+  drawn fully on their holds. Before: 1-seat `- 1 - 9 10` 1/1 fail, 2-seat full 1/1 fail (drawn 0.00, 432 frames;
+  wrists 0.0 apart). After: 2/0 both. vr_rope_flat_test modes 13/0 rope, pole 12/0, chain 8/0, climb3 12/0, strung 10/0,
+  strungpole 10/0, strungside 9/0, strungcrouch 10/0, poleslide 10/0, slideend 2/0, polejump 8/0, ropejump 7/0, wall 1/0.
+- Pre-existing, the same numbers without the fix (not this change): `slide` 8/1 (palms 0.61 a frame from the body),
+  `slantjump` 5/2 (hands round the pole 0.58 deep; jumped off -200 away), vr_flatmantle_test 39/4 (lips 48..96: the IK
+  stretch at its x1.04 limit, wrists 1.7..2.5 off the arms).
+
+## Red movement checks: slant pole jump, VR slide body, prone and crawl tests (branch agent/redmove, 2026-12-02)
+Confirmed red on a clean origin/next build (fb9442162), then per check:
+- `vr_rope_flat_test slantjump` 5/2 -> 6/1. Real: in flat play the body hangs with its middle on the slanted pole's line
+  (1 unit off), so vr_climb.cpp poleJumpPush found no way out from the axis and fell back to the view's way, along the
+  pole: pushed +x up under its lean (-200 off its upper side). Now a slanted pole (|axis.z| > 0.3, leaning) with the body on
+  its line pushes down its slope (200 away); upright and level poles keep the view's way. Run it without a wait after the
+  test command (`map vrropes;wait60;vr_climb_stamina 0;vr_rope_flat_test slantjump`, -QuitOn its verdict): its own +forward
+  is queued after the script's waits. Left red: "the hands round the pole ... deepest 0.58 in (fingertips)", hand code
+  (ropefix5's area, not touched).
+- vrslide_test.sh 0/2 -> 2/2. Stale script: the stick walks (cl_alwaysrun 0, the default since 2026-10-10: 200, never the
+  slide's 300); the script now sets cl_alwaysrun 1. Then a real VR change: vr_hands.cpp's slide floor matched the flat
+  slide's old 46-based floor; deskcam (91fc18b65, vr_flat_eye_from_body) lifts the flat body's eyes and floor by
+  flatplay::bodyEyeLift (2.8 at the defaults), so the VR slide's feet sank 2.8 under the flat slide's. It adds the lift now:
+  floor 0.0 both, ankles 2.4 both.
+- prone_test.py 26/6 -> 32/0. Stale: since 1e130db51c the flat jump key lying down stands up (vr_flat_prone_jump_stands,
+  tested by vr_flatmove's prone test), so the flat run stood, then walked into the tunnel's lip (speed 0, x 552). The flat
+  script sets vr_flat_prone_jump_stands 0 for the server's no-jump check.
+- vr_flattpbody_test 30/3 -> 33/0. Stale: at Crawl Knee Width 0.5 the feet barely move from the hips; "the legs in turn"
+  uses the knees' r (-0.96), "the left hand reaches as the right leg draws up" its r with the right knee out (0.98, over
+  0.3), and the Knee Width share allows the solver's outward bias (68% at 0.5, 87% at 0.8: in from share-0.1 to
+  share+0.4*(1-share)+0.05).
+## redseat: vr_seat_test, gunshape pairs 1, mp_loss smoothness (branch agent/redseat, 2026-12-02)
+
+Red on a clean origin/next build first, then per check:
+- vr_seat_test 68/2 -> 70/0: stale expectation. "Seat 3 has none of the parts made" excepted only the parked body
+  (AvatarSelf); splitfix3 (efae42a298) parks the hands' self-collision the same way on every seat switch
+  (selfcollide::seatSwitched), so seat 3 has Part::SelfCollide after any switch. One helper (vr_seat.cpp noneMadeFrom)
+  excepts both parked parts for the flat-play and hands checks.
+- reload_gunshape 23/1 ("pairs 1: the lying shotgun's screen: its clip alone ()"): flaky by batch order, a debug print
+  bug. The lying guns' screen print (vr_view.cpp, setupWorldWeapons, vr_reload_debug) fired once cl.time passed the last
+  print + 1 s; the last print's time is file-scope and survives a map change, so in a test batch's next run (same process,
+  cl.time back near 0) it printed nothing until the old time came round: the check read no screen. It now also prints when
+  cl.time is behind the last print. gunshape_test 24/0.
+- mp_loss ("A's hands ride his body smoothly", 0.5 at most; the suite measured 0.58-1.06): flaky under load, made robust.
+  The roughness (median second difference / median step) took B's uneven frames on a busy machine as roughness; with the
+  trace's clock steps it is now twice each point's distance from its neighbours' chord at its time (the same scale on
+  even frames; mp_test.py roughness(points, dts)): the suite's 0.58 trace reads 0.31, its 0.88 and 1.06 ones 0.73 and
+  0.89. The smoothness is judged on the best of up to three lerp-on traces (the jumps on the first alone). Alone: 0.21,
+  16/0. Open: the hands' offset roughness grows as B's frame rate falls, on a quiet machine too (0.18 at 250 frames a
+  second, 0.47 with host_maxfps 90; 0.9-1.2 at 40-49 under --load 28, where the jump checks fail as well): worth a look in
+  vr_mpavatar.cpp blendedOf / the drawn origin (the body and the hands may be placed at slightly different times).
+- ragdoll_stagger 53/4, agrunt_39 4/1, agrunt 231 (tug hand finger curl): left for after ragfire2 (vr_ragactive.cpp's
+  stagger and vr_armedgrunt_play_test.cpp's tug hand are its area).
+## Menu and sound red tests: five checks' verdicts (branch agent/redmenu, 2026-12-02)
+
+Each confirmed on a clean origin/next build (fb9442162, `ninja -t clean`) first.
+- **bindpanel_test 30/7 -> 38/0 (stale expectation):** flatkick (d45e4bcdd) added the "Front kick" row (MMB, minor, the
+  More group), so the keyboard has 21 rows and Lie down is row 19. The main menu's one-column letters are 7.81 menu
+  units: the box sits at menulayout3's caps (`vr_menu_bindpanel_max_width` 220 x `_max_height` 300) and the extra row
+  shrinks it. The check is now >= 7.75 (was 8; a further row or a smaller box fails it again); a "front kick on MMB"
+  row check added. No code change. If he finds the panel too small again: raise the max height cap.
+- **music_test 5/2 -> 7/0 (test folder):** the menuvis kit base's `dwellv2p2/music/` was empty (other agents' bases hold
+  its tracks), so 254 resolved to none and 3 to id1's. Tracks hard-linked from bases/dagger; the test now skips Dwell's
+  checks, saying so, when the base's Dwell has no music (as without Dwell).
+- **vr_snd_test all 45/1 -> 46/0 (stale expectation):** "distance: in sight" compared the spatial mix with Quake's at the
+  player's `vr_snd_hrtf_gain`; 1.25 is the even level, and the default has been his 2 since 37ecbacef (2026-10-16), a
+  deliberate +4.1 dB (measured +2.8..+4.0 dB). The check subtracts that boost (printed: "vr_snd_hrtf_gain 2.00: +4.1 dB
+  over Quake's level on purpose"); the worst gap is now about 1.3 dB. `vr_audiotest_room.cpp` testDistance.
+- **vr_button_swap_test 16/1 -> 17/0, not red:** passes on clean origin/next (vrtesthall after wait30; start after wait2).
+  The 16/1 ("off: A sends ABUTTON") came from flatseatleak's tree before its merge; not reproduced, no change.
+- **mp_rules 15/1 -> 16/0 (real gap):** `vr_knockdown_gun_collide` (Gun Collides With Owner, on Advanced Settings >
+  Combat > Knockdowns) had no kind in vr_cvars.inc; now `QVR_RULE` like its neighbours (the server's ragdolls: a client
+  plays by the host's value, the row locked while joined).
+## Tools act for the seat that used them (branch agent/deskseattools, 2026-12-02)
+flatseatleak left "tools that use progs::playerEdict() (client 0) stay the headset player's" unaudited. Every client-0
+use (`playerEdict()`, `EDICT_NUM(1)`, `svs.clients[0]`, `sv_player`) in Quake/vr outside the *_test / *_diag / mock
+files was read and given a verdict (SPLITSCREEN.md section 44, "Tools").
+- **New:** `progs::seatPlayer()` (vr_progs.hpp): the current seat's player on this machine's server (`localPlayer`, the
+  seat's own loopback slot), client 0's as a fallback. `seat::devToolRefused(tool)` (vr_seat.cpp): the studios refuse to
+  open for seats 2-4 (printed; nothing opened). In mixed seats the desk seat's `VR_IsActive()` is false, so before this
+  its menu or `seat 2 vr_weaponstudio_open` opened the Weapon / Rig / Reload / Armour Studio acting on the headset
+  player's edict.
+- **Fixed (gameplay, now the seat's player):** the toolgun's carried-prop check (`heldByPlayer`, was edict 1) and its aim
+  trace's passedict (vr_toolgun.cpp); the toolgun's armour, infection and elite calls' `self` (vr_toolgun_pick.inc) and
+  `agarmor::give`'s; the toolgun Cheats page's god / notarget / noclip / fly state (`toolgunCheatIsOn`, vr_menu_toolgun.inc:
+  the cheat's command already ran for the menu's seat, its state showed seat 1's); the vignette's enemy-shove slide
+  (`shoveSlide`, vr_input.cpp); the blood arcs now pass through every player, not only client 0 (vr_bloodstream.cpp:
+  "never you", where each seat is a "you").
+- **Dev tools, seat 1's by design (refused for other seats):** Weapon Studio (`vr_weaponstudio_open`, `vr_weaponstudio`),
+  Rig Studio, Reload Studio window, Armour Studio (`vr_armourstudio`, its window), Pose Studio, the hum studio's lineup.
+  Their remaining client-0 uses (preview / subject spawn and removal, `serverFrame`, `removeGrid`) stay.
+- **Debug / test commands, client 0 (console, dev only; null-safe or `sv.active`-guarded):** vr_armourstudio beast
+  test, bodycontact status, brushes here, builtins prop queries, cheats stateLine, climbrope / navshaft / playergore /
+  permanent / lootbeams / ragtest / portals pull, reach, turned and stuck tests, flatsweep, hosterror, hull crouch / prone
+  status, humlook info, ledgeshow, nav wake / reach / crowd / teletrial, netragdoll log, physics grab bench, rigid place,
+  toolgun sweep / spawn trace / spawn and armed tests, unstick info / test / sink, rigseq's nearest rig, ragtool, held
+  carryCheck, foegrab's throw trace, box3d nearestProp (diag callers) and the struggle test, inputlag, notectx, motion
+  capture (vr_motion*), flattp walkMode, timescale probe.
+- **Single player only (`svs.maxclients == 1`), safe:** flashlight save / restore, chainsaw cord, bullet-time meter,
+  the menu's live preview fight check (`monsterHunting`), continue, coopsave's local check.
+- **Seat 1's VR hands, correct as is:** legsweep (the VR hands' held props), bullet-time `calm` (the VR gesture).
+- **Gap, not a leak (left):** box3d's held guns (`heldLoadout`, the physics world's guns in a player's hands) are
+  client 0's only: the other seats' guns have no physics bodies. A per-player feature, not a seat routing fix.
+- **Checked clean (no client-0 access):** physgun, weapon wheel (`host_client`), flat holsters (`localPlayer`),
+  flat grenade (`cl.viewentity`), pouch items, mag holster, holster zones, the flat HUD, haptics (`Part::Haptics`).
+- **Test:** seat_mixed_test gains the Tools step after HeadHurt: each seat's scope's `seatPlayer()` is its own player;
+  `seat 2 god 1` gods seat 2 only and seat 2's scope reads it on; `seat 2` asking for the Weapon / Rig / Reload / Armour
+  Studio opens none; god off again, seat 1 untouched. seat_mixed_test 106/0, seat_opts_test 45/0, seat_play_test 63/0,
+  toolgun spawn sweep (e1m1) 305/0. vr_weaponstudio_test (flat, e1m1) 25/3: "the main hand's weapon measured" and the
+  align helper; not in any suite, not the guard's (it lets seat 1 through: the studio opened), not chased.
+
+## cltidy7 (2026-12-02)
+
+Checklist tidy: 19 ticked lines retired, [New] sorted into sections (two rope lines merged, the flat-seat co-op line folded into its VR twin), stale cmake_sync line replaced by the VS2026 open-folder/qvr run line ({test:hub_start}), sub-headings ordered Flat-screen, Flat-screen or VR, VR. 286 lines down to 265. No builds or runs.
