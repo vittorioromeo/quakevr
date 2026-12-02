@@ -139,7 +139,7 @@ void take(const edict_t* e, Entry& out)
     }
 }
 
-void put(edict_t* e, const Entry& in)
+void lagcompPut(edict_t* e, const Entry& in)
 {
     ZA_MEMCPY(e->v.origin, in.origin, sizeof(in.origin));
     ZA_MEMCPY(e->v.angles, in.angles, sizeof(in.angles));
@@ -508,7 +508,7 @@ bool begin(edict_t* shooter, double most)
         take(e, m.now);
         m.then = then;
         saved.of.pushBack(m);
-        put(e, then);
+        lagcompPut(e, then);
     }
     saved.on = true;
     saved.begun++;
@@ -528,7 +528,7 @@ void end()
         edict_t* e = EDICT_NUM(m.now.num);
         if (!e->free) // (removed by the scope: gibbed)
         {
-            put(e, restored(e, m));
+            lagcompPut(e, restored(e, m));
         }
     }
     saved.of.clear();

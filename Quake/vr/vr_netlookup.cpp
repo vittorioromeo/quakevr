@@ -110,7 +110,7 @@ void take(Entry& e, double now)
     e.nextTry = now + e.wait;
 }
 
-void start(Entry& e, double now)
+void netlookupStart(Entry& e, double now)
 {
     za::Array<char, nameLength> name{};
     q_strlcpy(name.data(), e.name, nameLength);
@@ -196,7 +196,7 @@ extern "C" int VR_NetLookup(const char* name, unsigned int* netorder_ipv4, int m
     const bool stale = e.found && now - e.foundAt > keepFor;
     if (!e.lookup.valid() && mayStart && (!e.found || stale) && now >= e.nextTry)
     {
-        start(e, now);
+        netlookupStart(e, now);
     }
     if (e.found)
     {

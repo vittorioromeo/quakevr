@@ -133,7 +133,7 @@ struct Scratch
     Inputs                     shape;
 };
 // seat-shared: scratch, used within one call
-Scratch scratch;
+Scratch gripfitScratch;
 
 // The `most` of `from` (vertex indices) spread over them: each the furthest from those chosen before, from the one
 // furthest from their middle (once per rig).
@@ -594,7 +594,7 @@ bool fit(int                          num,
     if (!drawn && num > 0 && sv.active && num < sv.qcvm.num_edicts)
     {
         edict_t* const e = reinterpret_cast<edict_t*>(reinterpret_cast<byte*>(sv.qcvm.edicts) + num * sv.qcvm.edict_size);
-        drawn = held::drawnVertices(e, scratch.fitProp) ? &scratch.fitProp : nullptr;
+        drawn = held::drawnVertices(e, gripfitScratch.fitProp) ? &gripfitScratch.fitProp : nullptr;
     }
     bool          hull   = false;
     float         grown  = 0.f;
@@ -744,7 +744,7 @@ void last_f()
         r.micros);
 
     // The worst case: the same inputs with every point sunk in every hull (nothing ever clears), 1000 times.
-    Inputs& worst = scratch.shape;
+    Inputs& worst = gripfitScratch.shape;
     worst         = inputs;
     for (int i = 0; i < worst.count; i++)
     {
@@ -783,7 +783,7 @@ bool drawnOverlap(int hand, DrawnOverlap& out)
     {
         return false;
     }
-    Scratch&        d = scratch;
+    Scratch&        d = gripfitScratch;
     edict_t* const  e = reinterpret_cast<edict_t*>(reinterpret_cast<byte*>(sv.qcvm.edicts) + num * sv.qcvm.edict_size);
     const glm::vec3 lo{e->v.mins[0], e->v.mins[1], e->v.mins[2]}, hi{e->v.maxs[0], e->v.maxs[1], e->v.maxs[2]};
     bool            hull  = false;

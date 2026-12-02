@@ -812,7 +812,7 @@ void transformPcm(const char*        name,
     }
 }
 
-void test_f()
+void voiceTest_f()
 {
     int        passed = 0;
     int        failed = 0;
@@ -1208,7 +1208,7 @@ void init()
     Cvar_SetCallback(&vr_voice_pitch, onSettingChanged);
     Cvar_SetCallback(&vr_voice_formant, onSettingChanged);
     Cvar_SetCallback(&vr_voice_voicing, onSettingChanged);
-    Cmd_AddCommand("vr_voice_test", test_f);
+    Cmd_AddCommand("vr_voice_test", voiceTest_f);
     Cmd_AddCommand("vr_voice_export", export_f);
     Cmd_AddCommand("vr_voice_hear", hear_f);
     Cmd_AddCommand("vr_voice_info", info_f);

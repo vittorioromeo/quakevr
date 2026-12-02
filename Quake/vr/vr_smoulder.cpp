@@ -69,7 +69,7 @@ struct SmoulderScratch
         return mem::list(tris);
     }
 };
-mem::Scratch<SmoulderScratch> scratch{"smoulder"};
+mem::Scratch<SmoulderScratch> smoulderScratch{"smoulder"};
 
 int      lastFrame = -1;  // once a frame, however often the view is set up
 double   lastTime  = 0.0; // cl.time at the last frame
@@ -258,7 +258,7 @@ constexpr const char* monsterModels[] =
 
 // vr_smoulder_test [seconds]: every monster and body within 1000 units smokes that long (5.5) as a lightning bolt's
 // would, thinning: how it looks, and what many cost (vr_profile's "smoulder").
-void test_f()
+void smoulderTest_f()
 {
     const float     len = Cmd_Argc() > 1 ? za::clamp(static_cast<float>(atof(Cmd_Argv(1))), 0.1f, 600.f) : 5.5f;
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
@@ -359,7 +359,7 @@ void frame()
         {
             continue;
         }
-        za::Vector<glm::vec3>& tris = scratch.tris;
+        za::Vector<glm::vec3>& tris = smoulderScratch.tris;
         tris.clear();
         if (!surface(b, tris))
         {
@@ -398,13 +398,13 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the smouldering bodies.
-mem::Reset clientStateReset{"smoulder", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset smoulderClientStateReset{"smoulder", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()
 {
     Cmd_AddCommand("vr_smoulder_info", info_f);
-    Cmd_AddCommand("vr_smoulder_test", test_f);
+    Cmd_AddCommand("vr_smoulder_test", smoulderTest_f);
 }
 
 } // namespace qvr::smoulder

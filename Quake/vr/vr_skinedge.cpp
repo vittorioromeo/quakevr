@@ -79,7 +79,7 @@ struct EdgeScratch
         return mem::list(inside, source, touched);
     }
 };
-mem::Scratch<EdgeScratch> scratch{"skin edges"};
+mem::Scratch<EdgeScratch> skinedgeScratch{"skin edges"};
 
 struct Tri
 {
@@ -297,7 +297,7 @@ extern "C" void VR_SkinEdgesModel(
         return;
     }
     const za::SizeT texels = static_cast<za::SizeT>(width) * static_cast<za::SizeT>(height);
-    EdgeScratch&    s      = scratch;
+    EdgeScratch&    s      = skinedgeScratch;
     s.inside.clear();
     s.inside.resize(texels, 0);
     s.source.clear();

@@ -1103,7 +1103,7 @@ enum class Step
     Disable,      // off: the activity cleared, the pipe closed
 };
 
-struct Test
+struct DiscordTest
 {
     Step           step{Step::Off};
     int            frames{0}; // frames in this step
@@ -1119,7 +1119,7 @@ struct Test
 #endif
 };
 
-Test test;
+DiscordTest test;
 
 void check(bool ok, const char* what)
 {
@@ -1373,7 +1373,7 @@ void testFrame()
 #endif
 }
 
-void test_f()
+void discordTest_f()
 {
 #ifdef _WIN32
     if (test.step != Step::Off)
@@ -1381,7 +1381,7 @@ void test_f()
         Con_Printf("%s: already running\n", testName);
         return;
     }
-    test               = Test{};
+    test               = DiscordTest{};
     test.pipeBase      = "qvr-discord-test-" + za::toString(static_cast<za::U64>(processId())) + "-";
     testForce.on       = true;
     testForce.pipeBase = test.pipeBase;
@@ -1392,7 +1392,7 @@ void test_f()
 #endif
 }
 
-void status_f()
+void discordStatus_f()
 {
     za::String activity;
     Status     s;
@@ -1425,8 +1425,8 @@ void status_f()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_discord_status", status_f);
-    Cmd_AddCommand("vr_discord_test", test_f);
+    Cmd_AddCommand("vr_discord_status", discordStatus_f);
+    Cmd_AddCommand("vr_discord_test", discordTest_f);
 }
 
 void frame()

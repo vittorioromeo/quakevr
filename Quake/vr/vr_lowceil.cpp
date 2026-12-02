@@ -35,7 +35,7 @@ constexpr float blurPerUnit = 0.004f;
 constexpr float messageDistance = 0.6f; // metres
 constexpr float messageScale    = 0.06f;
 
-void status_f()
+void lowceilStatus_f()
 {
     const hull::LocalHold h = hull::localHold();
     Con_Printf("lowceil: hold %d hidden %d dark %.2f blur %.4f message %d eye %.1f ceiling %.1f top %.0f\n",
@@ -89,12 +89,12 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the low ceiling's share (and its hold on the
 // comfort fade, which the fade's own reset sets to none too).
-mem::Reset clientStateReset{"lowceil", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset lowceilClientStateReset{"lowceil", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_lowceil_status", status_f);
+    Cmd_AddCommand("vr_lowceil_status", lowceilStatus_f);
 }
 
 } // namespace qvr::lowceil

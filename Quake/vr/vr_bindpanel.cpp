@@ -443,7 +443,7 @@ namespace
 {
 // vr_bindpanel_report: every row and its keys, then "bindpanel: N rows, shown <0/1>, menu <m_state>" (the tests'
 // line; bindpanel_test.sh).
-void report_f()
+void bindpanelReport_f()
 {
     gadget::BindPanelRow r[maxRows];
     const int            n      = rows(r, maxRows);
@@ -533,7 +533,7 @@ void device_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_bindpanel_report", report_f);
+    Cmd_AddCommand("vr_bindpanel_report", bindpanelReport_f);
     Cmd_AddCommand("vr_bindpanel_device", device_f);
     Cmd_AddCommand("vr_bindpanel_setup", setupBindings); // (the main menu's Setup Bindings, for the tests)
 }

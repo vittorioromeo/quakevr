@@ -72,9 +72,9 @@ struct PanelScratch
         return qvr::mem::list(window);
     }
 };
-qvr::mem::Scratch<PanelScratch> scratch{"loadpanel"}; // seat-shared: a scratch buffer filled and read in one call
+qvr::mem::Scratch<PanelScratch> shaderloadScratch{"loadpanel"}; // seat-shared: a scratch buffer filled and read in one call
 
-void put(int x, int y, unsigned rgba)
+void shaderloadPut(int x, int y, unsigned rgba)
 {
     if (x < 0 || y < 0 || x >= imageWidth || y >= imageHeight)
     {
@@ -90,7 +90,7 @@ void fill(int x0, int y0, int w, int h, unsigned rgba)
     {
         for (int x = x0; x < x0 + w; x++)
         {
-            put(x, y, rgba);
+            shaderloadPut(x, y, rgba);
         }
     }
 }
@@ -199,7 +199,7 @@ void toHeadset()
 // scratch (RGBA, bottom row first), each scaled by `shift` (1: halved) and made opaque.
 [[nodiscard]] za::Vector<unsigned char>& readWindow(int w, int h, GLenum buffer, int shift)
 {
-    za::Vector<unsigned char>& px = scratch.window;
+    za::Vector<unsigned char>& px = shaderloadScratch.window;
     px.clear();
     px.resize(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h) * 4, static_cast<unsigned char>(0));
     glReadBuffer(buffer);

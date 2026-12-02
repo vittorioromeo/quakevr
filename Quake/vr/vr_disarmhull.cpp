@@ -345,7 +345,7 @@ void partPoints(const qmodel_t* model, int side, int part, za::Vector<glm::vec3>
 
 // The most any of `points` (world) lies outside the placed hull (its planes), and the ratio of the hull's corners'
 // box's diagonal (world) to the points' box's.
-void measure(const Placed& p, const za::Vector<glm::vec3>& points, float& outside, float& ratio)
+void disarmhullMeasure(const Placed& p, const za::Vector<glm::vec3>& points, float& outside, float& ratio)
 {
     outside = -ZA_FLOAT_MAX;
     glm::vec3 lo{ZA_FLOAT_MAX}, hi{-ZA_FLOAT_MAX}, clo{ZA_FLOAT_MAX}, chi{-ZA_FLOAT_MAX};
@@ -877,7 +877,7 @@ namespace
             if (hp.part[k].hull && !points.empty())
             {
                 float outside = 0.f, ratio = 0.f;
-                measure(hp.part[k], points, outside, ratio);
+                disarmhullMeasure(hp.part[k], points, outside, ratio);
                 most = za::max(most, outside);
             }
         }
@@ -1025,7 +1025,7 @@ void PF_disarmhull()
         return;
     }
     float outside = 0.f, ratio = 0.f;
-    measure(p, points, outside, ratio);
+    disarmhullMeasure(p, points, outside, ratio);
     progs::returnVec({outside, ratio, p.hull->slack});
 }
 

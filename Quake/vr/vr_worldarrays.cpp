@@ -92,7 +92,7 @@ struct Entry
     GLuint       texnums[kSlots] = {};
 };
 
-struct State
+struct WorldarraysState
 {
     za::Vector<Set>                                       sets;
     ankerl::unordered_dense::map<const texture_t*, Entry> entries;
@@ -110,8 +110,8 @@ struct State
     int merged[4] = {},
         lastMerged[4] = {}; // draws of many calls, calls in them, calls drawn alone in an array twin, calls on the bound path
 };
-State         st;
-constexpr int kMaxRebuilds = 16;
+WorldarraysState st;
+constexpr int    kMaxRebuilds = 16;
 
 bool wantedHere()
 {

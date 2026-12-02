@@ -607,7 +607,7 @@ void refreshNotice()
 
 // ---------------------------------------------------------------- the commands
 
-void status_f()
+void updateStatus_f()
 {
     Con_Printf("update check: %s; the start-up check: %s\n",
                vr_update_check.value ? "on (vr_update_check 1)" : "off (vr_update_check 0: no check, no notice)",
@@ -832,7 +832,7 @@ const Notice* notice()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_update_status", status_f);
+    Cmd_AddCommand("vr_update_status", updateStatus_f);
     Cmd_AddCommand("vr_update_check_now", checkNow_f);
     Cmd_AddCommand("vr_update_compare", compare_f);
 }

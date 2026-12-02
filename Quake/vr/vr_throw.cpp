@@ -894,7 +894,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the hands' throw histories and grips.
 // seat-shared: the reset hook (it resets the current seat's)
-mem::Reset clientStateReset{"throwing", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+mem::Reset throwClientStateReset{"throwing", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
 } // namespace
 
 } // namespace qvr::throwing

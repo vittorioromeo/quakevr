@@ -56,7 +56,7 @@ layout(location = 6) uniform float MaxMotion; // the largest |xy| given (NDC): b
 layout(location = 7) uniform vec2 Leave; // vr_spacewarp_debug: x 1 no motion at all, y 1 no models' own motion
 layout(location = 0) out vec4 OutMotion;
 bool finite3(vec3 v) { return !any(isnan(v)) && !any(isinf(v)); }
-void main()
+void spacewarpMain()
 {
     bool reversed = Params.y > 0.5;
     ivec2 size = ivec2(Params.zw);
@@ -139,7 +139,7 @@ struct Stats
     int       width{0}, height{0};
 };
 
-struct State
+struct SpacewarpState
 {
     bool                     frameOn{false};
     bool                     failed{false};
@@ -165,7 +165,7 @@ struct State
     bool              toldLeft{false};   // (the pass found a test left on by the eye's draws: said once a session)
     za::Vector<float> readback;
 };
-State state; // seat-shared: the headset's frame pacing (seat 1's eyes only)
+SpacewarpState spacewarpState; // seat-shared: the headset's frame pacing (seat 1's eyes only)
 
 [[nodiscard]] GLuint compile(GLenum type, const char* source, const char* name)
 {
@@ -182,9 +182,9 @@ State state; // seat-shared: the headset's frame pacing (seat 1's eyes only)
 
 [[nodiscard]] bool ensureProgram()
 {
-    if (state.program || state.failed)
+    if (spacewarpState.program || spacewarpState.failed)
     {
-        return state.program != 0;
+        return spacewarpState.program != 0;
     }
     const GLuint v = compile(GL_VERTEX_SHADER, gfx::fullscreenTriangleVs, "vr spacewarp");
     const GLuint f = v ? compile(GL_FRAGMENT_SHADER, passFs, "vr spacewarp") : 0;
@@ -194,18 +194,18 @@ State state; // seat-shared: the headset's frame pacing (seat 1's eyes only)
         {
             GL_DeleteShaderFunc(v);
         }
-        state.failed = true;
+        spacewarpState.failed = true;
         Con_Warning("VR: SpaceWarp's motion vector pass did not compile: SpaceWarp off\n");
         return false;
     }
-    state.program = gfx::linkProgram(v, f, "vr spacewarp");
-    state.failed  = state.program == 0;
-    return state.program != 0;
+    spacewarpState.program = gfx::linkProgram(v, f, "vr spacewarp");
+    spacewarpState.failed  = spacewarpState.program == 0;
+    return spacewarpState.program != 0;
 }
 
 void deleteFbos()
 {
-    for (Fbo& f : state.fbos)
+    for (Fbo& f : spacewarpState.fbos)
     {
         if (f.fbo)
         {
@@ -218,7 +218,7 @@ void deleteFbos()
 // The framebuffer of a motion and depth image pair (made the first time; all made again when the slots run out).
 [[nodiscard]] GLuint fboFor(GLuint motion, GLuint depth)
 {
-    for (const Fbo& f : state.fbos)
+    for (const Fbo& f : spacewarpState.fbos)
     {
         if (f.fbo && f.motion == motion && f.depth == depth)
         {
@@ -226,14 +226,14 @@ void deleteFbos()
         }
     }
     Fbo* free = nullptr;
-    for (Fbo& f : state.fbos)
+    for (Fbo& f : spacewarpState.fbos)
     {
         free = !free && !f.fbo ? &f : free;
     }
     if (!free)
     {
         deleteFbos();
-        free = &state.fbos[0];
+        free = &spacewarpState.fbos[0];
     }
     free->motion = motion;
     free->depth  = depth;
@@ -253,14 +253,14 @@ void deleteTestImages()
 {
     for (int eye = 0; eye < 2; eye++)
     {
-        if (state.testMotion[eye])
+        if (spacewarpState.testMotion[eye])
         {
-            GL_DeleteNativeTexture(state.testMotion[eye]);
-            GL_DeleteNativeTexture(state.testDepth[eye]);
+            GL_DeleteNativeTexture(spacewarpState.testMotion[eye]);
+            GL_DeleteNativeTexture(spacewarpState.testDepth[eye]);
         }
-        state.testMotion[eye] = state.testDepth[eye] = 0;
+        spacewarpState.testMotion[eye] = spacewarpState.testDepth[eye] = 0;
     }
-    state.testWidth = state.testHeight = 0;
+    spacewarpState.testWidth = spacewarpState.testHeight = 0;
 }
 
 [[nodiscard]] GLuint makeTestTexture(GLenum format, int width, int height, const char* label)
@@ -280,21 +280,21 @@ void deleteTestImages()
 [[nodiscard]] Backend::SpaceWarpImages testImages(int eye, int drawnWidth, int drawnHeight)
 {
     const int w = za::max(16, drawnWidth / 4), h = za::max(16, drawnHeight / 4);
-    if (state.testWidth != w || state.testHeight != h)
+    if (spacewarpState.testWidth != w || spacewarpState.testHeight != h)
     {
         deleteFbos();
         deleteTestImages();
         for (int e = 0; e < 2; e++)
         {
-            state.testMotion[e] = makeTestTexture(GL_RGBA16F, w, h, "vr spacewarp test motion");
-            state.testDepth[e]  = makeTestTexture(GL_DEPTH24_STENCIL8, w, h, "vr spacewarp test depth");
+            spacewarpState.testMotion[e] = makeTestTexture(GL_RGBA16F, w, h, "vr spacewarp test motion");
+            spacewarpState.testDepth[e]  = makeTestTexture(GL_DEPTH24_STENCIL8, w, h, "vr spacewarp test depth");
         }
-        state.testWidth  = w;
-        state.testHeight = h;
+        spacewarpState.testWidth  = w;
+        spacewarpState.testHeight = h;
     }
     Backend::SpaceWarpImages out;
-    out.motion = state.testMotion[eye];
-    out.depth  = state.testDepth[eye];
+    out.motion = spacewarpState.testMotion[eye];
+    out.depth  = spacewarpState.testDepth[eye];
     out.width  = w;
     out.height = h;
     return out;
@@ -342,12 +342,12 @@ void deleteTestImages()
 // vr_spacewarp_test: the left eye's images read back into the numbers vr_spacewarp_check reads.
 void readStats(GLuint fbo, int w, int h, bool reversed)
 {
-    Stats& s          = state.stats;
+    Stats& s          = spacewarpState.stats;
     s.width           = w;
     s.height          = h;
     const za::SizeT n = static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h);
-    state.readback.resize(n * 5);
-    float* rgba  = state.readback.data();
+    spacewarpState.readback.resize(n * 5);
+    float* rgba  = spacewarpState.readback.data();
     float* depth = rgba + n * 4;
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
     glReadPixels(0, 0, w, h, GL_RGBA, GL_FLOAT, rgba);
@@ -404,26 +404,27 @@ void beginFrame()
     const bool offered = be && be->spaceWarpOffered(w, h);
     const bool want    = (vr_xr_spacewarp.value != 0.f && offered) || testOn();
     // (a menu, the console: the UI over the eyes is not the scene's, it has no motion vectors of its own)
-    state.frameOn     = want && key_dest == key_game && !con_forcedup && !state.failed;
-    state.eyesDone[0] = state.eyesDone[1] = false;
-    if (state.frameOn != state.wasOn)
+    spacewarpState.frameOn     = want && key_dest == key_game && !con_forcedup && !spacewarpState.failed;
+    spacewarpState.eyesDone[0] = spacewarpState.eyesDone[1] = false;
+    if (spacewarpState.frameOn != spacewarpState.wasOn)
     {
-        state.wasOn = state.frameOn;
+        spacewarpState.wasOn = spacewarpState.frameOn;
         Con_DPrintf("VR: SpaceWarp %s\n",
-                    state.frameOn ? (offered ? "on (the game at half the display's rate)" : "on (vr_spacewarp_test)")
-                                  : "off this frame");
-        state.havePrev = false; // (no delta across the time it was off)
+                    spacewarpState.frameOn
+                        ? (offered ? "on (the game at half the display's rate)" : "on (vr_spacewarp_test)")
+                        : "off this frame");
+        spacewarpState.havePrev = false; // (no delta across the time it was off)
     }
 }
 
 bool frameOn()
 {
-    return state.frameOn;
+    return spacewarpState.frameOn;
 }
 
 void eyePass(const EyeInputs& in)
 {
-    if (!state.frameOn || in.eye < 0 || in.eye > 1 || !in.depthTex || !in.motionTex || in.drawnWidth <= 0 ||
+    if (!spacewarpState.frameOn || in.eye < 0 || in.eye > 1 || !in.depthTex || !in.motionTex || in.drawnWidth <= 0 ||
         in.drawnHeight <= 0 || !ensureProgram())
     {
         return;
@@ -446,16 +447,16 @@ void eyePass(const EyeInputs& in)
         GL_InvalidateFramebufferFunc(GL_FRAMEBUFFER, 2, all);
     }
     glViewport(0, 0, images.width, images.height);
-    GL_UseProgram(state.program);
+    GL_UseProgram(spacewarpState.program);
     GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     // Every texel written whatever the scene left on (spacewarp3): a stencil or scissor test still on from the eye's
     // draws (the runtime's depth image's stencil is never cleared: undefined after the invalidate) wrote only some of
     // the GPU's tiles; the rest kept depth 0, at the near plane, and the made-up frames tore black squares there.
     const GLboolean stencilWas = glIsEnabled(GL_STENCIL_TEST);
     const GLboolean scissorWas = glIsEnabled(GL_SCISSOR_TEST);
-    if ((stencilWas || scissorWas) && !state.toldLeft)
+    if ((stencilWas || scissorWas) && !spacewarpState.toldLeft)
     {
-        state.toldLeft = true; // (once a session)
+        spacewarpState.toldLeft = true; // (once a session)
         Con_Printf("VR: SpaceWarp's eye %d pass found the %s test on: turned off for it\n",
                    in.eye,
                    stencilWas ? (scissorWas ? "stencil and scissor" : "stencil") : "scissor");
@@ -497,47 +498,48 @@ void eyePass(const EyeInputs& in)
     {
         be->releaseSpaceWarpImages(in.eye);
     }
-    state.stats.frames++;
-    state.eyesDone[in.eye] = true;
+    spacewarpState.stats.frames++;
+    spacewarpState.eyesDone[in.eye] = true;
 
     // The frame's information, from the left eye (the right's is the same play space)
     if (in.eye == 0 && in.origin && in.angles)
     {
         // (the distance at depth 0, then at 1: the pass's own depth, Meta's sample's form)
-        state.nearZ        = depthNearMetres;
-        state.farZ         = ZA_FLOAT_INFINITY;
-        state.worldFromApp = worldFromApp(in.origin, in.angles, frameState().eyes[0].pose);
-        state.havePose     = true;
-        state.jump         = in.jump;
+        spacewarpState.nearZ        = depthNearMetres;
+        spacewarpState.farZ         = ZA_FLOAT_INFINITY;
+        spacewarpState.worldFromApp = worldFromApp(in.origin, in.angles, frameState().eyes[0].pose);
+        spacewarpState.havePose     = true;
+        spacewarpState.jump         = in.jump;
     }
 }
 
 void endFrame()
 {
-    if (!state.frameOn || !state.havePose)
+    if (!spacewarpState.frameOn || !spacewarpState.havePose)
     {
         return;
     }
     Backend::SpaceWarpFrame f;
-    f.nearZ         = state.nearZ;
-    f.farZ          = state.farZ;
+    f.nearZ         = spacewarpState.nearZ;
+    f.farZ          = spacewarpState.farZ;
     const int leave = static_cast<int>(vr_spacewarp_debug.value); // (bits 4: the delta identity, 8: skipped)
-    f.skip          = state.jump || !state.havePrev || (leave & 8);
-    if (state.havePrev)
+    f.skip          = spacewarpState.jump || !spacewarpState.havePrev || (leave & 8);
+    if (spacewarpState.havePrev)
     {
         // Inv(previous) * current (Meta's guide and sample): the current play space as the previous one saw it
-        const Rigid d            = (leave & 4) ? Rigid{} : compose(inverse(state.prevWorldFromApp), state.worldFromApp);
-        f.appSpaceDelta.position = d.t;
+        const Rigid d = (leave & 4) ? Rigid{}
+                                    : compose(inverse(spacewarpState.prevWorldFromApp), spacewarpState.worldFromApp);
+        f.appSpaceDelta.position    = d.t;
         f.appSpaceDelta.orientation = glm::normalize(glm::quat_cast(d.r));
         f.appSpaceDelta.valid       = true;
-        state.stats.deltaT          = d.t;
+        spacewarpState.stats.deltaT = d.t;
         // (the yaw: the turn of the delta's back axis about up)
-        state.stats.deltaYaw = glm::degrees(za::atan2(d.r[2][0], d.r[2][2]));
+        spacewarpState.stats.deltaYaw = glm::degrees(za::atan2(d.r[2][0], d.r[2][2]));
     }
-    state.stats.skipped += f.skip ? 1 : 0;
-    state.prevWorldFromApp = state.worldFromApp;
-    state.havePrev         = true;
-    state.havePose         = false;
+    spacewarpState.stats.skipped += f.skip ? 1 : 0;
+    spacewarpState.prevWorldFromApp = spacewarpState.worldFromApp;
+    spacewarpState.havePrev         = true;
+    spacewarpState.havePose         = false;
     if (Backend* be = backend(); be && !testOn())
     {
         be->setSpaceWarpFrame(f);
@@ -548,8 +550,8 @@ void releaseTargets()
 {
     deleteFbos();
     deleteTestImages();
-    state.havePrev = state.havePose = false;
-    state.toldLeft                  = false;
+    spacewarpState.havePrev = spacewarpState.havePose = false;
+    spacewarpState.toldLeft                           = false;
 }
 
 namespace
@@ -560,8 +562,8 @@ namespace
 void check_f()
 {
     const char*     what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    const Stats&    s    = state.stats;
-    testkit::Tally& t    = state.tally;
+    const Stats&    s    = spacewarpState.stats;
+    testkit::Tally& t    = spacewarpState.tally;
     Con_Printf(
         "spacewarp: %s: frames %d, skipped %d, %dx%d: camera %d (mean %.5f), models %d (mean %.5f, max %.5f), hidden "
         "%d, depth %.5f..%.5f, wild %d; delta %.4f %.4f %.4f m, yaw %.3f\n",
@@ -590,7 +592,7 @@ void check_f()
     if (!ZA_STRCMP(what, "begin"))
     {
         t.reset();
-        t.check(state.frameOn, "spacewarp", "not on (vr_spacewarp_test 1, in the game, no menu)");
+        t.check(spacewarpState.frameOn, "spacewarp", "not on (vr_spacewarp_test 1, in the game, no menu)");
         t.check(s.frames > 0, "spacewarp", "no eye pass made the images");
     }
     else if (!ZA_STRCMP(what, "still"))
@@ -600,7 +602,7 @@ void check_f()
         t.check(s.object == 0 || s.objectMean < 0.002f, "spacewarp", "the still models move");
         t.check(s.depthMin < s.depthMax && s.depthMin >= 0.f && s.depthMax <= 1.f, "spacewarp", "no depth range");
         t.check(glm::length(s.deltaT) < 1e-4f && za::abs(s.deltaYaw) < 0.01f, "spacewarp", "the play space moves while still");
-        state.skippedAtStill = s.skipped;
+        spacewarpState.skippedAtStill = s.skipped;
     }
     else if (!ZA_STRCMP(what, "moving"))
     {
@@ -624,18 +626,18 @@ void check_f()
     }
     else if (!ZA_STRCMP(what, "screenoff"))
     {
-        state.objectNoScreen = s.object; // (the held models hidden, the ammo screen off: whatever else has motion)
+        spacewarpState.objectNoScreen = s.object; // (the held models hidden, the ammo screen off: whatever else has motion)
     }
     else if (!ZA_STRCMP(what, "screenon"))
     {
         // (the same hand move with the ammo screen shown: its texels have the gun's motion, not the world's; spacewarp3)
-        t.check(s.object > state.objectNoScreen + 8 && s.objectMax > 0.001f,
+        t.check(s.object > spacewarpState.objectNoScreen + 8 && s.objectMax > 0.001f,
                 "spacewarp",
                 "the moving gun's ammo screen has no motion of its own (left behind in the made-up frames)");
     }
     else if (!ZA_STRCMP(what, "jumped"))
     {
-        t.check(s.skipped > state.skippedAtStill, "spacewarp", "no frame marked skipped after the jump");
+        t.check(s.skipped > spacewarpState.skippedAtStill, "spacewarp", "no frame marked skipped after the jump");
     }
     else if (!ZA_STRCMP(what, "verdict"))
     {

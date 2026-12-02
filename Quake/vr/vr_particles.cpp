@@ -1006,7 +1006,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the particles.
-mem::Reset clientStateReset{"particles", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset particlesClientStateReset{"particles", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 

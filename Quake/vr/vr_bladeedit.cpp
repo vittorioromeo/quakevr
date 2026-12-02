@@ -312,7 +312,7 @@ void pushUndo()
     toolpanel::pushUndo(ses.undo, UNDO_MAX, take());
 }
 
-void say(const za::String& text)
+void bladeeditSay(const za::String& text)
 {
     toolpanel::say(ses.feedback, ses.feedbackUntil, "Edit Blade Shape", text, 2.5);
 }
@@ -884,12 +884,12 @@ void undo()
     }
     if (ses.undo.empty())
     {
-        say("nothing to undo");
+        bladeeditSay("nothing to undo");
         return;
     }
     restore(ses.undo.back());
     ses.undo.popBack();
-    say("undone");
+    bladeeditSay("undone");
 }
 
 // The blade's keys back to the shipped defaults (the tip's offset too).
@@ -903,7 +903,7 @@ void resetBlade()
             setAt(i, static_cast<float>(Q_atof(c->default_string)));
         }
     }
-    say(ses.fist ? "the fist's line back to its defaults" : "the blade's shape and tip back to their defaults");
+    bladeeditSay(ses.fist ? "the fist's line back to its defaults" : "the blade's shape and tip back to their defaults");
 }
 
 void straighten()
@@ -913,8 +913,8 @@ void straighten()
     {
         // (The fist's: Mirror, its third button.)
         setAt(FMirror, vr_melee_fist_mirror.value != 0.f ? 0.f : 1.f);
-        say(vr_melee_fist_mirror.value != 0.f ? "the off hand's line is the main hand's mirrored"
-                                              : "the off hand's line as its offsets are, not mirrored");
+        bladeeditSay(vr_melee_fist_mirror.value != 0.f ? "the off hand's line is the main hand's mirrored"
+                                                       : "the off hand's line as its offsets are, not mirrored");
         return;
     }
     for (const auto& k : spineKeys)
@@ -925,7 +925,7 @@ void straighten()
     set(Key::BladeSpine, 1.f);
     set(Key::BladeFromOff, 0.f); // (the blade's start back onto the line, where along it kept)
     set(Key::BladeFromSide, 0.f);
-    say("straight (Reset Blade: the model's own curve again)");
+    bladeeditSay("straight (Reset Blade: the model's own curve again)");
 }
 
 void toggleHead()
@@ -938,12 +938,12 @@ void toggleHead()
     if (ses.geo.shape.head)
     {
         set(Key::BladeHead, 0.f);
-        say("no head box of its own (the model's, if it has one)");
+        bladeeditSay("no head box of its own (the model's, if it has one)");
     }
     else
     {
         ensureHead(ses.geo);
-        say("a head box of its own: drag its two corners");
+        bladeeditSay("a head box of its own: drag its two corners");
     }
 }
 
@@ -1320,7 +1320,7 @@ void press_f()
 
 // vr_bladeedit_report: whether it runs, the slot, the handle held, each handle's place (units from the hand along the
 // line, its normal P and the model's +y Y) and the curve's point at 0.5 in the world (QC's VR_Melee_At(0.5) is there).
-void report_f()
+void bladeeditReport_f()
 {
     Con_Printf("bladeedit active %d fist %d slot %d hand %d grab %d hover %d undo %d\n",
                ses.active ? 1 : 0,
@@ -1417,7 +1417,7 @@ void init()
     Cmd_AddCommand("vr_bladeedit_undo", undo_f);
     Cmd_AddCommand("vr_bladeedit_reset", reset_f);
     Cmd_AddCommand("vr_bladeedit_press", press_f);
-    Cmd_AddCommand("vr_bladeedit_report", report_f);
+    Cmd_AddCommand("vr_bladeedit_report", bladeeditReport_f);
 }
 
 bool active()
@@ -1499,12 +1499,12 @@ bool start(int hand, int returnPage)
     ses.geoValid = layOut(hands::current(), ses.geo);
     if (fist)
     {
-        say(hand == HAND_MAIN ? "started on the main hand's fist line" : "started on the off hand's fist line");
+        bladeeditSay(hand == HAND_MAIN ? "started on the main hand's fist line" : "started on the off hand's fist line");
     }
     else
     {
         const cvar_t* id = weapons::cvar(slot, Key::ID);
-        say(va("started on %s (slot %d)", id ? id->string : "?", slot + 1));
+        bladeeditSay(va("started on %s (slot %d)", id ? id->string : "?", slot + 1));
     }
     qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
     return true;

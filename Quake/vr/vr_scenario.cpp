@@ -173,7 +173,7 @@ struct Placed
 };
 
 // The scenario running (or the last), the settings it changed (their values before), the errors of the last file read.
-struct State
+struct ScenarioState
 {
     za::Vector<Placed>      placed; // the current placing's spawn lines' entities
     za::Vector<PlacedBot>   bots;   // and its bot lines' bots
@@ -193,7 +193,7 @@ struct State
         return qvr::mem::list(placed, bots, run, lastHint, saved, before, errors, notes, queue, error, hint, skipWhy, live);
     }
 };
-mem::Cache<State> state{"scenario", mem::Never};
+mem::Cache<ScenarioState> state{"scenario", mem::Never};
 
 enum Phase : int
 {
@@ -1053,7 +1053,7 @@ void keepBots()
 }
 
 // Everything placed: you, your hands, what stands around you, the commands; the hint shown.
-void place()
+void scenarioPlace()
 {
     const progs::ServerVm vm;
     const Scenario&       s = state.run;
@@ -1691,7 +1691,7 @@ void frame()
         {
             phase      = Active;
             phaseSince = realtime;
-            place();
+            scenarioPlace();
         }
         return;
     }

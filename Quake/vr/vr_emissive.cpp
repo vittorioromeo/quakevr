@@ -650,7 +650,7 @@ struct EmissiveScratch
         return qvr::mem::list(candidates, fading, shadowCandidates);
     }
 };
-mem::Scratch<EmissiveScratch> scratch{"emissive"};
+mem::Scratch<EmissiveScratch> emissiveScratch{"emissive"};
 
 // ---- Flamethrowers' streams (vr_flame_lights) ------------------------------------------------
 // A stream is a dozen or more of AD's flame sprites (progs/s_burst_flame.spr: the player's pyro gun, the pyro
@@ -1126,7 +1126,7 @@ extern "C" void VR_TorchLights(void)
 
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     // The candidates: torches in the PVS, near enough.
-    za::Vector<TorchCandidate>& candidates = scratch.candidates;
+    za::Vector<TorchCandidate>& candidates = emissiveScratch.candidates;
     candidates.clear();
     portals::prepareLightViews(eye);
     const auto consider =
@@ -1253,7 +1253,7 @@ extern "C" void VR_TorchLights(void)
     // The shadowed ones among those chosen: by importance, not by distance alone (a step closer to one torch or
     // back from another must not swap their shadows), held a while once chosen.
     const int                   shadowed         = za::clamp(static_cast<int>(vr_torch_light_shadows.value), 0, cap);
-    za::Vector<TorchCandidate>& shadowCandidates = scratch.shadowCandidates;
+    za::Vector<TorchCandidate>& shadowCandidates = emissiveScratch.shadowCandidates;
     shadowCandidates.clear();
     for (za::SizeT c = 0; c < chosenCount; c++)
     {
@@ -1288,7 +1288,7 @@ extern "C" void VR_TorchLights(void)
     // Of those fading out, the brightest few keep their light until they are out, the rest go out
     // now.
     const float                          step   = dt / torchFadeTime;
-    za::Vector<EmissiveScratch::Fading>& fading = scratch.fading;
+    za::Vector<EmissiveScratch::Fading>& fading = emissiveScratch.fading;
     fading.clear();
     for (auto& [id, st] : torches)
     {

@@ -1264,7 +1264,7 @@ bool isHit(const Event& e)
 namespace
 {
 
-void saveReplay()
+void motionPlaySaveReplay()
 {
     if (replayRows.empty())
     {
@@ -1310,7 +1310,7 @@ void finish()
     report.frames = static_cast<int>(take.frames.size());
     if (opts.save)
     {
-        saveReplay();
+        motionPlaySaveReplay();
     }
     replayRows.clear();
 

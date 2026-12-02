@@ -3397,7 +3397,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the sprint toggle (a new map or a load waits for
 // you to move again).
-mem::Reset clientStateReset{"input", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetSprintToggle};
+mem::Reset inputClientStateReset{"input", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetSprintToggle};
 } // namespace
 
 void parseHaptic()

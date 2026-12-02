@@ -97,7 +97,7 @@ constexpr float standGap    = 36.f; // units from him to the standing grunt's mi
 constexpr float slack       = 0.01f;
 constexpr float soleTilt    = 10.f; // stomp2: degrees the sole may lie off the ground's normal at the contact
 
-enum class Kind
+enum class FlatkickStompKind
 {
     Down,      // the knocked-down grunt: stomped
     Standing,  // a standing grunt just ahead: not stomped
@@ -105,8 +105,12 @@ enum class Kind
     Level,     // under the threshold, nothing ahead: a front kick
     CorpseLimb // stomp3: a corpse stomped on a limb (its ragdoll's): the limb's damage multiplier
 };
-constexpr Kind kinds[]   = {Kind::Down, Kind::Standing, Kind::Corpse, Kind::Level, Kind::CorpseLimb};
-constexpr int  kindCount = 5;
+constexpr FlatkickStompKind kinds[]   = {FlatkickStompKind::Down,
+                                         FlatkickStompKind::Standing,
+                                         FlatkickStompKind::Corpse,
+                                         FlatkickStompKind::Level,
+                                         FlatkickStompKind::CorpseLimb};
+constexpr int               kindCount = 5;
 
 enum class Stage
 {
@@ -199,7 +203,7 @@ void check(bool ok, const char* what)
     }
 }
 
-[[nodiscard]] edict_t* edictAt(int n)
+[[nodiscard]] edict_t* flatkickStompEdictAt(int n)
 {
     return n > 0 && n < qcvm->num_edicts && !EDICT_NUM(n)->free ? EDICT_NUM(n) : nullptr;
 }
@@ -591,7 +595,7 @@ void checkAim(const Result& d)
     const progs::ServerVm vm;
     edict_t*              p = progs::localPlayer();
     t.frames++;
-    const Kind kind = kinds[t.kick];
+    const FlatkickStompKind kind = kinds[t.kick];
     if (t.stage == Stage::Settle || t.stage == Stage::Kick || t.stage == Stage::Run)
     {
         cl.viewangles[PITCH] = t.pitch;
@@ -629,7 +633,7 @@ void checkAim(const Result& d)
                     t.grunt = 0;
                 }
             }
-            if (kind == Kind::Level)
+            if (kind == FlatkickStompKind::Level)
             {
                 if (t.frames > 2 && p && nearGrunt(p) == 0)
                 {
@@ -648,11 +652,11 @@ void checkAim(const Result& d)
             // knocked down before it never starts and would never take the stomp.)
             else if (t.spawned && p && (t.grunt = nearGrunt(p)) > 0 && EDICT_NUM(t.grunt)->v.takedamage != 0.f)
             {
-                if (kind == Kind::Down)
+                if (kind == FlatkickStompKind::Down)
                 {
                     Cbuf_AddText("vr_knockdown_test 0\n");
                 }
-                else if (kind == Kind::Corpse || kind == Kind::CorpseLimb)
+                else if (kind == FlatkickStompKind::Corpse || kind == FlatkickStompKind::CorpseLimb)
                 {
                     Cbuf_AddText(va("vr_test_hurt %g\n", EDICT_NUM(t.grunt)->v.health + 5.f)); // (a kill, not a gibbing)
                 }
@@ -664,7 +668,7 @@ void checkAim(const Result& d)
             break;
         case Stage::Prep:
         {
-            edict_t* g = edictAt(t.grunt);
+            edict_t* g = flatkickStompEdictAt(t.grunt);
             if (!g || !p)
             {
                 break;
@@ -673,7 +677,7 @@ void checkAim(const Result& d)
             const bool      moved = glm::length(mid - t.lastMid) > stillMove;
             t.lastMid             = mid;
             bool ready            = false;
-            if (kind == Kind::Down)
+            if (kind == FlatkickStompKind::Down)
             {
                 ready = knockdownOf(g) == 1.f && g->v.absmax[2] - g->v.absmin[2] < lyingHeight;
                 if (knockdownOf(g) != 1.f && t.frames % 30 == 0)
@@ -681,7 +685,7 @@ void checkAim(const Result& d)
                     Cbuf_AddText("vr_knockdown_test 0\n"); // (asked again: the first came before it was ready)
                 }
             }
-            else if (kind == Kind::Corpse || kind == Kind::CorpseLimb)
+            else if (kind == FlatkickStompKind::Corpse || kind == FlatkickStompKind::CorpseLimb)
             {
                 ready = g->v.health <= 0.f;
             }
@@ -695,14 +699,14 @@ void checkAim(const Result& d)
                 // (stomp3: the spot's Ahead with the crosshair's share at the stomp's look.)
                 const float ahead = stompAhead(p, stompLook);
                 glm::vec3   limb{0.f};
-                if (kind == Kind::CorpseLimb && limbSpot(p, g, limb))
+                if (kind == FlatkickStompKind::CorpseLimb && limbSpot(p, g, limb))
                 {
                     placeAt(p, limb, ahead, t);
                     t.results[t.kick].limbAimed = true;
                 }
                 else
                 {
-                    placeBy(p, g, kind == Kind::Standing ? standGap : ahead, t);
+                    placeBy(p, g, kind == FlatkickStompKind::Standing ? standGap : ahead, t);
                 }
                 t.pitch       = stompLook;
                 const Stomp s = stompAim(p, t.yaw, t.pitch);
@@ -732,7 +736,7 @@ void checkAim(const Result& d)
             if (t.frames == 1)
             {
                 Cbuf_AddText("vr_stamina_set 1\n");
-                if (kind == Kind::Down && t.shots)
+                if (kind == FlatkickStompKind::Down && t.shots)
                 {
                     Cbuf_AddText("vr_flat_orbit 90 80 6\n"); // (stomp2's strip: from his side)
                 }
@@ -746,7 +750,7 @@ void checkAim(const Result& d)
                 t.before         = stompReport();
                 t.kicksWas       = gameReport().kicks;
                 Result&        r = t.results[t.kick];
-                const edict_t* g = edictAt(t.grunt);
+                const edict_t* g = flatkickStompEdictAt(t.grunt);
                 r.healthBefore   = g ? g->v.health : 0.f;
                 t.stage          = Stage::Kick;
                 t.frames         = 0;
@@ -768,7 +772,7 @@ void checkAim(const Result& d)
         {
             const StompReport& sr    = stompReport();
             const int          kicks = gameReport().kicks - t.kicksWas;
-            if (kind == Kind::Down)
+            if (kind == FlatkickStompKind::Down)
             {
                 samplePhases(t, sr.stomps != t.before.stomps);
             }
@@ -796,13 +800,13 @@ void checkAim(const Result& d)
                     r.quad      = sr.quad;
                     r.fwd       = glm::vec3{za::cos(glm::radians(t.yaw)), za::sin(glm::radians(t.yaw)), 0.f};
                 }
-                const edict_t* g = edictAt(t.grunt);
+                const edict_t* g = flatkickStompEdictAt(t.grunt);
                 r.healthAfter    = g ? g->v.health : 0.f;
-                if (kind == Kind::Down && t.shots)
+                if (kind == FlatkickStompKind::Down && t.shots)
                 {
                     Cbuf_AddText("vr_flat_orbit\n"); // (the side view off)
                 }
-                if ((kind == Kind::Down || kind == Kind::CorpseLimb) && r.target != t.grunt)
+                if ((kind == FlatkickStompKind::Down || kind == FlatkickStompKind::CorpseLimb) && r.target != t.grunt)
                 {
                     r.target = -r.target; // (another body met: not the downed grunt or the corpse aimed at)
                 }

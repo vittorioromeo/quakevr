@@ -234,7 +234,7 @@ void info_f()
                phase,
                cl.paused);
 }
-void test_f()
+void bloodTest_f()
 {
     if (Cmd_Argc() < 2)
     {
@@ -324,7 +324,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the hits' blood.
-mem::Reset clientStateReset{"blood", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset bloodClientStateReset{"blood", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 void onDamage(int armor, int blood, const float* from)
 {
@@ -369,7 +369,7 @@ void bind()
 void registerCommands()
 {
     Cmd_AddCommand("vr_blood_info", info_f);
-    Cmd_AddCommand("vr_blood_test", test_f);
+    Cmd_AddCommand("vr_blood_test", bloodTest_f);
 }
 } // namespace qvr::blood
 extern "C" int VR_BloodActive(void)

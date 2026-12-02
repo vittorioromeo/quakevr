@@ -1295,7 +1295,7 @@ void pose_f()
     }
 }
 
-void status_f()
+void rigstudioStatus_f()
 {
     Con_Printf("rigstudio: %s, subject %d (%s), model %s, source %s, frame %.2f/%g, %d bones selected, undo %d redo %d, %s\n",
                st.open ? "open" : "closed",
@@ -4479,7 +4479,7 @@ void init()
     Cmd_AddCommand("vr_rigstudio_selverts", selverts_f);
     Cmd_AddCommand("vr_rigstudio_assign", assign_f);
     Cmd_AddCommand("vr_rigstudio_pose", pose_f);
-    Cmd_AddCommand("vr_rigstudio_status", status_f);
+    Cmd_AddCommand("vr_rigstudio_status", rigstudioStatus_f);
     Cmd_AddCommand("vr_rigstudio_count", count_f);
     Cmd_AddCommand("vr_rigstudio_test_subjects", testSubjects_f);
     Cmd_AddCommand("vr_rigstudio_test_aim", testAim_f);

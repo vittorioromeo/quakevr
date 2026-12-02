@@ -12,6 +12,9 @@
 [New: not yet sorted]
 Flat-screen or VR: Knock down armed grunts holding a super shotgun, a Thunderbolt and a revolver and stand in their sight: each fires from the floor within about a second of landing and keeps firing (an empty gun reloads lying); lying on its back with you on its off-hand side it rolls onto its side to face you; its shots land near you {tags:vr,flatscreen,enemies,weapons} {test:agrunt_ragfire}
 Flat-screen or VR: Knock down a rocket launcher grunt: it fires from the floor only when you are far away (never so close its blast would reach it); Debug > Tunables "Ragfire: Guns" Light Guns brings back the old rule (only the light guns fire while down) {tags:vr,flatscreen,enemies,weapons} {test:agrunt_ragfire}
+VR: walk past another player online: his hands stay on his body with no jitter along his walk (Network: Player Hands Filter, vr_mp_avatar_smooth) {tags:vr,multiplayer} {test:coop_spawn}
+Flat-screen: in vrropes, walk into the slanted pole facing up its slope and hang on it: your body hangs under the pole (the pole over your head, not through your chest) and the fingers wrap round it; jump off and you push away cleanly. {tags:flatscreen} {test:ropes}
+Flat-screen: mantle onto each vrmantle block in first person: the hands stay on the wrists the whole climb (no gap between hand and forearm), the look as before. {tags:flatscreen} {test:flat_mantle_arms}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

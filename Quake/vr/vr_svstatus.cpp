@@ -24,13 +24,13 @@ namespace qvr::svstatus
 namespace
 {
 
-struct State
+struct SvstatusState
 {
     double started{-1.0}; // realtime of the first frame with a map running
     double next{0.0};     // realtime of the next periodic line
     int    players{-1};   // the count at the last line (-1: none printed)
 };
-State state;
+SvstatusState state;
 
 constexpr int lineLength = 512;
 
@@ -133,7 +133,7 @@ extern "C" void VR_ServerStatusInit(void)
 
 extern "C" void VR_ServerStatusFrame(void)
 {
-    svstatus::State& st = svstatus::state;
+    svstatus::SvstatusState& st = svstatus::state;
     if (cls.state != ca_dedicated || !sv.active)
     {
         st.players = -1;

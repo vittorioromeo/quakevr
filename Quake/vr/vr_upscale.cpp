@@ -137,7 +137,7 @@ constexpr const char* easuMain = R"(
 AF4 FsrEasuRF(AF2 p) { return textureGather(Source, p, 0); }
 AF4 FsrEasuGF(AF2 p) { return textureGather(Source, p, 1); }
 AF4 FsrEasuBF(AF2 p) { return textureGather(Source, p, 2); }
-void main()
+void upscaleMain()
 {
     if(Reach > 0.0 && length((gl_FragCoord.xy - Lens.xy) * Lens.zw) > Reach)
     {
@@ -169,7 +169,7 @@ layout(location = 0) out vec4 Out;
 constexpr const char* composeMain = R"(
 AF4 FsrRcasLoadF(ASU2 p) { return texelFetch(Up, clamp(p, ivec2(0), textureSize(Up, 0) - 1), 0); }
 void FsrRcasInputF(inout AF1 r, inout AF1 g, inout AF1 b) {}
-void main()
+void upscaleMain()
 {
     vec2 p = gl_FragCoord.xy - Offset;
     float w = 1.0;
@@ -235,7 +235,7 @@ constexpr const char* nisOutEye    = "layout(binding = 7, rgba8) uniform writeon
 constexpr const char* nisOutWindow = "layout(binding = 7, rgba16f) uniform writeonly image2D out_texture;\n";
 
 constexpr const char* nisMain = R"(
-void main()
+void upscaleMain()
 {
     NVScaler(gl_WorkGroupID.xy + uvec2(BlockOffsetX, BlockOffsetY), gl_LocalInvocationID.x);
 }
@@ -299,13 +299,13 @@ struct Program
 Program easuProgram, composeProgram, nisProgram, nisWindowProgram; // seat-shared: GL programs
 
 // FSR's programs: built on first use (the 60 KB source put together only then), or 0 if they failed.
-[[nodiscard]] GLuint fsrProgram(Program& p, const char* prelude, const char* main, const char* name)
+[[nodiscard]] GLuint fsrProgram(Program& p, const char* prelude, const char* upscaleMain, const char* name)
 {
     if (p.id || p.failed)
     {
         return p.id;
     }
-    const za::String source = za::String{prelude} + ffxA + joined(fsrHeader) + main;
+    const za::String source = za::String{prelude} + ffxA + joined(fsrHeader) + upscaleMain;
     p.id                    = buildProgram(fullscreenVs, GL_FRAGMENT_SHADER, source, name);
     p.failed                = !p.id;
     gfx::ownDeferred(p.id, &p.failed);

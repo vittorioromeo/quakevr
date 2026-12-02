@@ -96,14 +96,14 @@ constexpr Turned turnedModels[] = {
     return nullptr;
 }
 
-void put(za::Vector<byte>& out, int v)
+void adgunsPut(za::Vector<byte>& out, int v)
 {
     const int   le = LittleLong(v);
     const byte* p  = reinterpret_cast<const byte*>(&le);
     out.emplaceBackRange(p, 4);
 }
 
-void putf(za::Vector<byte>& out, float v)
+void adgunsPutf(za::Vector<byte>& out, float v)
 {
     const float le = LittleFloat(v);
     const byte* p  = reinterpret_cast<const byte*>(&le);
@@ -398,44 +398,44 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
 
     za::Vector<byte>& f = out.file;
     f.clear();
-    put(f, IDPOLYHEADER);
-    put(f, ALIAS_VERSION);
-    putf(f, pack.x);
-    putf(f, pack.y);
-    putf(f, pack.z);
-    putf(f, boxLo.x);
-    putf(f, boxLo.y);
-    putf(f, boxLo.z);
-    putf(f, radius);
-    putf(f, 0.f);
-    putf(f, 0.f);
-    putf(f, 0.f);
-    put(f, 1); // its one skin
-    put(f, skinW);
-    put(f, skinH);
-    put(f, static_cast<int>(verts.size()));
-    put(f, static_cast<int>(tris.size() / 4));
-    put(f, 1); // one frame
-    put(f, 0);
-    put(f, 0); // no effects
-    putf(f, qvr::bytes::lef32(src, 80));
-    put(f, 0);
+    adgunsPut(f, IDPOLYHEADER);
+    adgunsPut(f, ALIAS_VERSION);
+    adgunsPutf(f, pack.x);
+    adgunsPutf(f, pack.y);
+    adgunsPutf(f, pack.z);
+    adgunsPutf(f, boxLo.x);
+    adgunsPutf(f, boxLo.y);
+    adgunsPutf(f, boxLo.z);
+    adgunsPutf(f, radius);
+    adgunsPutf(f, 0.f);
+    adgunsPutf(f, 0.f);
+    adgunsPutf(f, 0.f);
+    adgunsPut(f, 1); // its one skin
+    adgunsPut(f, skinW);
+    adgunsPut(f, skinH);
+    adgunsPut(f, static_cast<int>(verts.size()));
+    adgunsPut(f, static_cast<int>(tris.size() / 4));
+    adgunsPut(f, 1); // one frame
+    adgunsPut(f, 0);
+    adgunsPut(f, 0); // no effects
+    adgunsPutf(f, qvr::bytes::lef32(src, 80));
+    adgunsPut(f, 0);
     f.emplaceBackRange(chosen, skinBytes);
     for (const int v : verts)
     {
         const za::SizeT vAt = stAt + static_cast<za::SizeT>(v) * 12;
-        put(f, qvr::bytes::le32(src, vAt));
-        put(f, qvr::bytes::le32(src, vAt + 4));
-        put(f, qvr::bytes::le32(src, vAt + 8));
+        adgunsPut(f, qvr::bytes::le32(src, vAt));
+        adgunsPut(f, qvr::bytes::le32(src, vAt + 4));
+        adgunsPut(f, qvr::bytes::le32(src, vAt + 8));
     }
     for (za::SizeT i = 0; i < tris.size(); i += 4)
     {
-        put(f, tris[i]);
-        put(f, tris[i + 1]);
-        put(f, tris[i + 2]);
-        put(f, tris[i + 3]);
+        adgunsPut(f, tris[i]);
+        adgunsPut(f, tris[i + 1]);
+        adgunsPut(f, tris[i + 2]);
+        adgunsPut(f, tris[i + 3]);
     }
-    put(f, 0); // a single frame
+    adgunsPut(f, 0); // a single frame
     za::Vector<byte> packed;
     byte             bmin[4] = {255, 255, 255, 0}, bmax[4] = {0, 0, 0, 0};
     for (za::SizeT i = 0; i < verts.size(); i++)
@@ -637,7 +637,7 @@ namespace
                 out.hi            = glm::max(out.hi, r);
                 verts.emplaceBackRange(q, 4);
             }
-            put(out.file, 0); // a single frame
+            adgunsPut(out.file, 0); // a single frame
             out.file.emplaceBackRange(lo, 4);
             out.file.emplaceBackRange(hi, 4);
             char name[16] = {};

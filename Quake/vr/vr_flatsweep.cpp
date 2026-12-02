@@ -721,7 +721,7 @@ void nextStep()
 
 // Moved to where this mode measures: against the wall he faces, or under a low ceiling (crouched first: the box is the
 // crouch's by the time it arrives).
-void place()
+void flatsweepPlace()
 {
     if (!q_strcasecmp(sw.mode, "wall"))
     {
@@ -1013,7 +1013,7 @@ void frame()
         case Stage::Idle:
             break;
         case Stage::Place:
-            place();
+            flatsweepPlace();
             break;
         case Stage::Arm:
             if ((calmNow() && sw.frames >= armFrames) || sw.frames >= giveUpFrames)

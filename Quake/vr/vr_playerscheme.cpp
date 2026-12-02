@@ -37,7 +37,7 @@ void clientClear()
     sent() = -1; // (a new server: the scheme goes up again)
 }
 // seat-shared: the reset hook (it clears the current seat's)
-mem::Reset clientStateReset{"playerscheme", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
+mem::Reset playerschemeClientStateReset{"playerscheme", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
 
 void clearServerSchemes()
 {

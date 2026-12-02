@@ -544,7 +544,7 @@ StyleAverages styleAverages;
     return glm::dvec3{lightcolor[0], lightcolor[1], lightcolor[2]} * (256.0 / normalStyle);
 }
 
-[[nodiscard]] unsigned pack(const glm::dvec3& c)
+[[nodiscard]] unsigned brushlightPack(const glm::dvec3& c)
 {
     const auto channel = [](double v) { return static_cast<unsigned>(za::clamp(v, 0.0, 255.0) + 0.5); };
     return channel(c.r) | (channel(c.g) << 8) | (channel(c.b) << 16) | 0xff000000u;
@@ -776,7 +776,7 @@ void bakeLuxel(Job& j)
         const int x = map.x + s * map.w + i, y = map.y + k;
         if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
         {
-            j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = pack(bytes);
+            j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(bytes);
         }
     }
     // (the light's way where the first style is: the shader reads one)
@@ -901,7 +901,7 @@ void fill(const za::Vector<Map>& maps, const za::Vector<glm::vec3>& colours, Tex
     for (za::SizeT k = 0; k < maps.size() && k < colours.size(); k++)
     {
         const Map&     m = maps[k];
-        const unsigned c = pack(glm::dvec3{colours[k]});
+        const unsigned c = brushlightPack(glm::dvec3{colours[k]});
         for (int y = m.y; y < m.y + m.h && y < rectHeight; y++)
         {
             for (int x = m.x; x < m.x + m.w && x < rectWidth; x++)

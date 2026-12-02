@@ -47,14 +47,14 @@ int                  lastFrame     = -1;
 int                  particlesMade = 0, staticSources = 0, dynamicSources = 0, torchSources = 0;
 int                  pendingTorches = 0;
 
-bool enabled()
+bool fireparticlesEnabled()
 {
     return vr_fire_particles.value && vr_particles.value && r_particles.value && cl.worldmodel &&
            (cl.protocolflags & PRFL_QUAKEVR);
 }
 void emit(int id, const qmodel_t* model, const glm::vec3& at, float scale)
 {
-    if (!enabled())
+    if (!fireparticlesEnabled())
     {
         return;
     }
@@ -179,7 +179,7 @@ void stats_f()
 } // namespace
 void emitTorch(int id, const glm::vec3& at, float scale)
 {
-    if (!enabled())
+    if (!fireparticlesEnabled())
     {
         return;
     }
@@ -196,7 +196,7 @@ void frame()
     staticSources = dynamicSources = 0;
     torchSources                   = pendingTorches;
     pendingTorches                 = 0;
-    if (!enabled())
+    if (!fireparticlesEnabled())
     {
         emitters.clocks.clear();
         return;
@@ -232,7 +232,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the fires' emitters.
-mem::Reset clientStateReset{"fireparticles", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset fireparticlesClientStateReset{"fireparticles", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 void registerCommands()
 {

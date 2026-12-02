@@ -103,7 +103,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the fade.
-mem::Reset clientStateReset{"comfortfade", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset comfortfadeClientStateReset{"comfortfade", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 void registerCommands()

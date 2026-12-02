@@ -46,7 +46,7 @@ namespace qvr::admelee
 namespace
 {
 
-constexpr za::SizeT headerSize = 84;
+constexpr za::SizeT admeleeHeaderSize = 84;
 
 // Units below are AD's, in the weapon's own frame at the hand: x along the handle towards the tip (the head), y along
 // the guard (the head's width), z across the blade (the head's depth).
@@ -287,7 +287,7 @@ constexpr float     swordScale = 2.6f;
 }
 
 // "<base>#melee" taken apart; false if it isn't one.
-[[nodiscard]] bool parse(const char* name, char* base, za::SizeT baseSize)
+[[nodiscard]] bool admeleeParse(const char* name, char* base, za::SizeT baseSize)
 {
     const char* at = ZA_STRSTR(name, suffix);
     if (!at || at[ZA_STRLEN(suffix)] != '\0')
@@ -400,7 +400,7 @@ struct Source
 
 [[nodiscard]] bool readSource(const Frame& fr, const byte* src, za::SizeT size, Source& out, const char*& why)
 {
-    if (size < headerSize || qvr::bytes::le32(src, 0) != IDPOLYHEADER || qvr::bytes::le32(src, 4) != ALIAS_VERSION)
+    if (size < admeleeHeaderSize || qvr::bytes::le32(src, 0) != IDPOLYHEADER || qvr::bytes::le32(src, 4) != ALIAS_VERSION)
     {
         why = "not an alias model";
         return false;
@@ -416,7 +416,7 @@ struct Source
     const glm::vec3 scale{qvr::bytes::lef32(src, 8), qvr::bytes::lef32(src, 12), qvr::bytes::lef32(src, 16)};
     const glm::vec3 origin{qvr::bytes::lef32(src, 20), qvr::bytes::lef32(src, 24), qvr::bytes::lef32(src, 28)};
     const za::SizeT skinBytes = static_cast<za::SizeT>(skinW) * static_cast<za::SizeT>(skinH);
-    za::SizeT       at        = headerSize;
+    za::SizeT       at        = admeleeHeaderSize;
     for (int s = 0; s < numSkins; s++)
     {
         if (at + 8 > size)
@@ -575,14 +575,14 @@ struct Mesh
 // closes it there), each ring's middle in `mids`. Each column round it (points k to k + 1) gets its own vertices: a
 // patch of its own, skinned from AD's model where it lies, or, given `strip`, from AD's skin's strip (`along`: each
 // ring's place along it, 0..1). `smooth`: shaded round (the columns' normals shared), else each column flat.
-void tube(Mesh&                        m,
-          const za::Vector<glm::vec3>& pts,
-          const za::Vector<glm::vec3>& mids,
-          int                          around,
-          bool                         smooth,
-          const Patch*                 strip = nullptr,
-          const za::Vector<float>*     along = nullptr,
-          const za::Vector<glm::vec3>* look  = nullptr)
+void admeleeTube(Mesh&                        m,
+                 const za::Vector<glm::vec3>& pts,
+                 const za::Vector<glm::vec3>& mids,
+                 int                          around,
+                 bool                         smooth,
+                 const Patch*                 strip = nullptr,
+                 const za::Vector<float>*     along = nullptr,
+                 const za::Vector<glm::vec3>* look  = nullptr)
 {
     const int count      = static_cast<int>(mids.size());
     const int shared     = m.groups++;
@@ -625,7 +625,12 @@ void tube(Mesh&                        m,
 }
 
 // A part turned round the line from `from` along `dir`: its profile's (x along the weapon, radius) rings.
-void lathe(Mesh& m, const glm::vec3& from, const glm::vec3& dir, const za::Vector<glm::vec2>& profile, int around, const Patch* strip)
+void admeleeLathe(Mesh&                        m,
+                  const glm::vec3&             from,
+                  const glm::vec3&             dir,
+                  const za::Vector<glm::vec2>& profile,
+                  int                          around,
+                  const Patch*                 strip)
 {
     const glm::vec3       u = glm::normalize(glm::cross(glm::vec3{0.f, 0.f, 1.f}, dir));
     const glm::vec3       w = glm::cross(dir, u);
@@ -643,7 +648,7 @@ void lathe(Mesh& m, const glm::vec3& from, const glm::vec3& dir, const za::Vecto
             pts.pushBack(p.y > 0.f ? c + (u * ZA_MATH_COSF(t) + w * ZA_MATH_SINF(t)) * p.y : c);
         }
     }
-    tube(m, pts, mids, around, true, strip, &along);
+    admeleeTube(m, pts, mids, around, true, strip, &along);
 }
 
 // The blade along its spine (Hermite through the spine's points, chord-length tangents): flat, its edges bevelled.
@@ -698,7 +703,7 @@ void blade(Mesh& m, const Sword& s)
     {
         m.spine.pushBack(mids[i]);
     }
-    tube(m, pts, mids, 6, false, nullptr, nullptr, &look);
+    admeleeTube(m, pts, mids, 6, false, nullptr, nullptr, &look);
 }
 
 // The guard: a bar along y, its middle wider (the blade through it), its ends finials, curled a little towards the
@@ -735,7 +740,7 @@ void guard(Mesh& m, const Sword& s)
             pts.pushBack(c + glm::vec3{p[0] * s.guardX * st[1], 0.f, p[1] * s.guardZ * st[1]});
         }
     }
-    tube(m, pts, mids, 8, false);
+    admeleeTube(m, pts, mids, 8, false);
 }
 
 // The handle: pommel, wrapped grip, ferrule, into the guard.
@@ -771,7 +776,7 @@ void swordHandle(Mesh& m, const Sword& s)
     {
         prof.pushBack(q);
     }
-    lathe(m, glm::vec3{p, 0.f, 0.f}, glm::vec3{1.f, 0.f, 0.f}, prof, 10, nullptr);
+    admeleeLathe(m, glm::vec3{p, 0.f, 0.f}, glm::vec3{1.f, 0.f, 0.f}, prof, 10, nullptr);
 }
 
 // A heavy weapon's handle, each part skinned from its strip of AD's skin.
@@ -789,7 +794,7 @@ void heavyHandle(Mesh& m, const Heavy& h)
             prof.pushBack(q);
         }
         const Patch strip{true, s[0], s[1], t[0], t[1]};
-        lathe(m, from, dir, prof, 12, &strip);
+        admeleeLathe(m, from, dir, prof, 12, &strip);
     };
     part({{-6.35f, 0.f}, {-6.3f, 0.5f}, {-6.12f, 0.92f}, {-5.8f, 1.18f}, {-5.4f, 1.22f}, {-5.05f, 1.05f}, {-4.8f, 0.88f}},
          h.pommelS,
@@ -804,7 +809,7 @@ void heavyHandle(Mesh& m, const Heavy& h)
     grip.pushBack(glm::vec2{-0.32f, 0.95f});
     {
         const Patch strip{true, h.gripS[0], h.gripS[1], h.wrapT[0], h.wrapT[1]};
-        lathe(m, from, dir, grip, 12, &strip);
+        admeleeLathe(m, from, dir, grip, 12, &strip);
     }
     part({{-0.32f, 0.95f}, {-0.2f, 1.45f}, {0.05f, 1.85f}, {1.55f, 1.85f}, {1.8f, 1.45f}, {1.95f, 1.08f}},
          h.collarS,
@@ -1100,7 +1105,7 @@ void skin(Mesh& m, const Source& src)
 }
 
 // Edges welded by place: those of one triangle, of more than two; and the signed volume.
-void check(const Mesh& m, Built& out)
+void admeleeCheck(const Mesh& m, Built& out)
 {
     za::Vector<int> id;
     id.resize(m.pos.size(), -1);
@@ -1289,7 +1294,7 @@ constexpr float    flailHeadScale = swordScale * 0.34f;
     }
     shade(m);
     skin(m, s);
-    check(m, out);
+    admeleeCheck(m, out);
     const int nv = static_cast<int>(m.pos.size()), nt = static_cast<int>(m.tri.size() / 3);
     if (nv > MAXALIASVERTS_QS || nt > MAXALIASTRIS_QS)
     {
@@ -1313,14 +1318,14 @@ constexpr float    flailHeadScale = swordScale * 0.34f;
     const glm::vec3 scale  = glm::max((out.hi - out.lo) / 255.f, glm::vec3{1e-4f});
     const glm::vec3 origin = out.lo;
 
-    const za::SizeT skins = s.skinsEnd - headerSize;
+    const za::SizeT skins = s.skinsEnd - admeleeHeaderSize;
     out.file.clear();
-    out.file.resize(headerSize + skins + static_cast<za::SizeT>(nv) * 12 + static_cast<za::SizeT>(nt) * 16 + 4 + 24 +
-                        static_cast<za::SizeT>(nv) * 4,
+    out.file.resize(admeleeHeaderSize + skins + static_cast<za::SizeT>(nv) * 12 + static_cast<za::SizeT>(nt) * 16 + 4 +
+                        24 + static_cast<za::SizeT>(nv) * 4,
                     byte{0});
     byte* f = out.file.data();
-    ZA_MEMCPY(f, src, headerSize);
-    ZA_MEMCPY(f + headerSize, src + headerSize, skins);
+    ZA_MEMCPY(f, src, admeleeHeaderSize);
+    ZA_MEMCPY(f + admeleeHeaderSize, src + admeleeHeaderSize, skins);
     const auto setf = [&](za::SizeT off, float v)
     {
         const float le = LittleFloat(v);
@@ -1405,11 +1410,11 @@ constexpr float    flailHeadScale = swordScale * 0.34f;
     return true;
 }
 
-[[nodiscard]] bool buildNamed(const char* name, unsigned int* path_id, Built& out, const char*& why)
+[[nodiscard]] bool admeleeBuildNamed(const char* name, unsigned int* path_id, Built& out, const char*& why)
 {
     char       base[MAX_QPATH];
     const bool flailHead = flailHeadOf(name, base, sizeof(base));
-    if (!flailHead && !parse(name, base, sizeof(base)))
+    if (!flailHead && !admeleeParse(name, base, sizeof(base)))
     {
         why = "not an AD melee weapon's model";
         return false;
@@ -1482,7 +1487,7 @@ char                bendsGameDir[MAX_OSPATH]; // the game folder they were made 
     q_snprintf(name, sizeof(name), "%s%s", wp.model, suffix);
     Built       b;
     const char* why = "";
-    if (!buildNamed(name, nullptr, b, why) || (wp.sword && b.spine.size() < 2) || (wp.heavy && b.head.empty()))
+    if (!admeleeBuildNamed(name, nullptr, b, why) || (wp.sword && b.spine.size() < 2) || (wp.heavy && b.head.empty()))
     {
         return &bd;
     }
@@ -1651,7 +1656,7 @@ byte* derivedFile(const char* name, unsigned int* path_id)
     }
     Built       b;
     const char* why = "";
-    if (!buildNamed(name, path_id, b, why))
+    if (!admeleeBuildNamed(name, path_id, b, why))
     {
         if (flailHeadOf(name, base, sizeof(base)))
         {
@@ -1683,7 +1688,7 @@ void info_f()
         q_snprintf(name, sizeof(name), "%s%s", w.model, suffix);
         Built       b;
         const char* why = "";
-        if (!buildNamed(name, nullptr, b, why))
+        if (!admeleeBuildNamed(name, nullptr, b, why))
         {
             Con_Printf("%s: %s\n", name, why);
             continue;

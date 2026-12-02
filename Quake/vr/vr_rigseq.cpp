@@ -466,7 +466,7 @@ void stop_f()
     }
 }
 
-void status_f()
+void rigseqStatus_f()
 {
     Con_Printf("rigseq: %d on the server, %d drawn; the studio's subject %d; any animation loaded: %s\n",
                static_cast<int>(rs.server.size()),
@@ -759,7 +759,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the sequences drawn (the server tells the new
 // map's).
-mem::Reset clientStateReset{"rigseq", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
+mem::Reset rigseqClientStateReset{"rigseq", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
 } // namespace
 
 void serverFrame()
@@ -822,7 +822,7 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_rigseq_play", play_f);
     Cmd_AddCommand("vr_rigseq_stop", stop_f);
-    Cmd_AddCommand("vr_rigseq_status", status_f);
+    Cmd_AddCommand("vr_rigseq_status", rigseqStatus_f);
 }
 
 } // namespace qvr::rigseq

@@ -155,7 +155,7 @@ struct FoeGrabScratch
         return qvr::mem::list(fist);
     }
 };
-mem::Scratch<FoeGrabScratch> scratch{"foegrab"};
+mem::Scratch<FoeGrabScratch> foegrabScratch{"foegrab"};
 } // namespace
 
 using geom::vec;
@@ -293,7 +293,7 @@ namespace
 }
 
 // A QC function of the monster (with the player as self): its float return (`fallback` without the function).
-float callQc(func_t fn, edict_t* player, edict_t* m, float hand, float extra, float fallback)
+float foegrabCallQc(func_t fn, edict_t* player, edict_t* m, float hand, float extra, float fallback)
 {
     if (!fn)
     {
@@ -342,7 +342,7 @@ void breakFreeEffects(edict_t* player, edict_t* m)
 {
     const float shove = za::clamp(vr_foegrab_free_push.value, 0.f, 3.f) * units::metresToUnits();
     const float sound = vr_foegrab_free_sound.value != 0.f ? 1.f : 0.f;
-    (void)callQc(bindings().foegrab.BreakFree, player, m, shove, sound, 0.f);
+    (void)foegrabCallQc(bindings().foegrab.BreakFree, player, m, shove, sound, 0.f);
     if (debug())
     {
         Con_Printf("foegrab: %s breaks free: pushes you back %.0f units (sound %d)\n",
@@ -374,7 +374,7 @@ void release(edict_t* player, int h, Why why, const char* text)
     }
     if (m && !m->free && bindings().isVrProgs)
     {
-        (void)callQc(bindings().foegrab.Released, player, m, static_cast<float>(h), static_cast<float>(why), 0.f);
+        (void)foegrabCallQc(bindings().foegrab.Released, player, m, static_cast<float>(h), static_cast<float>(why), 0.f);
         if (why == Why::Pulled)
         {
             breakFreeEffects(player, m);
@@ -558,7 +558,7 @@ bool takePack(edict_t* player, Holder& hd, int h, edict_t* m, const glm::vec3& p
     g.palmAt                  = palmAt;
     g.lastPalm                = palm;
     g.since                   = qcvm->time;
-    g.strength = za::clamp(callQc(bindings().foegrab.Strength, player, m, static_cast<float>(h), 0.f, 0.5f), 0.f, 1.f);
+    g.strength = za::clamp(foegrabCallQc(bindings().foegrab.Strength, player, m, static_cast<float>(h), 0.f, 0.5f), 0.f, 1.f);
     setFieldFloat(m, fields().vr_foegrab_letgo, 0.f);
     addFoe(m);
     if (debug() || vr_worn_backpack_debug.value)
@@ -572,7 +572,7 @@ bool takePack(edict_t* player, Holder& hd, int h, edict_t* m, const glm::vec3& p
             gap / cm(),
             glm::distance(palm, palmAt));
     }
-    (void)callQc(bindings().foegrab.Taken, player, m, static_cast<float>(h), 0.f, 0.f); // (it spots you: awake, hostile)
+    (void)foegrabCallQc(bindings().foegrab.Taken, player, m, static_cast<float>(h), 0.f, 0.f); // (it spots you: awake, hostile)
     return true;
 }
 
@@ -590,7 +590,7 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
         return false;
     }
     glm::vec3              palm = palmOf(player, move, h);
-    za::Vector<glm::vec4>& fist = scratch.fist;
+    za::Vector<glm::vec4>& fist = foegrabScratch.fist;
     fist.clear();
     const bool local = NUM_FOR_EDICT(player) == 1 && cls.state != ca_dedicated;
     if (local)
@@ -723,7 +723,9 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
     g.lastPalm   = palm - through;
     g.slack      = glm::length(through);
     g.since      = qcvm->time;
-    g.strength = za::clamp(callQc(bindings().foegrab.Strength, player, best, static_cast<float>(h), 0.f, 0.5f), 0.f, 1.f);
+    g.strength   = za::clamp(foegrabCallQc(bindings().foegrab.Strength, player, best, static_cast<float>(h), 0.f, 0.5f),
+                             0.f,
+                             1.f);
     setFieldFloat(best, fields().vr_foegrab_letgo, 0.f);
     addFoe(best);
     if (debug())
@@ -738,7 +740,7 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
                    bestGap / cm(),
                    g.strength);
     }
-    (void)callQc(bindings().foegrab.Taken, player, best, static_cast<float>(h), 0.f, 0.f);
+    (void)foegrabCallQc(bindings().foegrab.Taken, player, best, static_cast<float>(h), 0.f, 0.f);
     return true;
 }
 } // namespace
@@ -802,7 +804,7 @@ bool startTrace(edict_t* m, const glm::vec3& dir, const char* kind)
 float throwDown(edict_t* player, edict_t* m, const glm::vec3& dir, float twist, bool trace)
 {
     const float yaw    = glm::degrees(za::atan2(dir.y, dir.x));
-    const float result = callQc(bindings().foegrab.Throw, player, m, yaw, throwTier(m), 0.f);
+    const float result = foegrabCallQc(bindings().foegrab.Throw, player, m, yaw, throwTier(m), 0.f);
     // His grunt as he throws it (his note vrfiringrange_2026-10-09_10-56; the training dummy's "would be thrown" too).
     const bool grunted = result >= 1.f &&
                          climb::grunt(player, vr_foegrab_throw_grunt_sound.value, vr_foegrab_throw_grunt.value);
@@ -1104,7 +1106,7 @@ int handOver(edict_t* player, edict_t* m, Holder& hd, float strength, float hert
         {
             continue;
         }
-        if (callQc(bindings().foegrab.HandOver, player, m, static_cast<float>(h), 0.f, 0.f) >= 1.f)
+        if (foegrabCallQc(bindings().foegrab.HandOver, player, m, static_cast<float>(h), 0.f, 0.f) >= 1.f)
         {
             bits |= 1 << h;
         }
@@ -1164,7 +1166,7 @@ void manhandle(edict_t* player, Holder& hd, int h, edict_t* m)
         return;
     }
     const float hold   = liftTime();
-    const float result = callQc(bindings().foegrab.Manhandle, player, m, static_cast<float>(h), hold + 1.f, 0.f);
+    const float result = foegrabCallQc(bindings().foegrab.Manhandle, player, m, static_cast<float>(h), hold + 1.f, 0.f);
     if (result < 1.f)
     {
         return;
@@ -1601,12 +1603,12 @@ void neckSnap(int c, edict_t* m, const NeckTwist& t, bool ragdoll)
         }
         return;
     }
-    const float result = callQc(bindings().foegrab.NeckSnap,
-                                player,
-                                m,
-                                za::clamp(vr_foegrab_necksnap_volume.value, 0.f, 2.f),
-                                ragdoll ? 1.f : 0.f,
-                                0.f);
+    const float result = foegrabCallQc(bindings().foegrab.NeckSnap,
+                                       player,
+                                       m,
+                                       za::clamp(vr_foegrab_necksnap_volume.value, 0.f, 2.f),
+                                       ragdoll ? 1.f : 0.f,
+                                       0.f);
     if (debug() || dummy)
     {
         Con_Printf("foegrab: both hands snap %s (%d)'s neck, twisted %.0f deg within %.2f s (%s): %s\n",
@@ -2062,8 +2064,13 @@ bool liftCheck(int c, const TwoHands& t)
         liftTry(c, m, false, humanoid ? "no: too far" : "no: not a humanoid", up, off);
         return true;
     }
-    const float hold = za::clamp(vr_foegrab_lift_time.value, 0.1f, 60.f);
-    const float result = callQc(bindings().foegrab.Lift, player, m, za::clamp(vr_foegrab_lift_up.value, 0.f, 1000.f), hold + 1.f, 0.f);
+    const float hold   = za::clamp(vr_foegrab_lift_time.value, 0.1f, 60.f);
+    const float result = foegrabCallQc(bindings().foegrab.Lift,
+                                       player,
+                                       m,
+                                       za::clamp(vr_foegrab_lift_up.value, 0.f, 1000.f),
+                                       hold + 1.f,
+                                       0.f);
     if (result >= 1.f)
     {
         (void)climb::grunt(player, vr_foegrab_throw_grunt_sound.value, vr_foegrab_throw_grunt.value);
@@ -2440,7 +2447,7 @@ void legLift(const LegTry& lt)
         return;
     }
     const float hold = za::clamp(vr_foegrab_lift_time.value, 0.1f, 60.f);
-    const float result = callQc(bindings().foegrab.Lift, player, m, 0.f, hold + 1.f, 0.f); // (no hop: the hands lift its legs)
+    const float result = foegrabCallQc(bindings().foegrab.Lift, player, m, 0.f, hold + 1.f, 0.f); // (no hop: the hands lift its legs)
     legNote(c, result >= 1.f ? "lifted by the legs" : "can't knock it down now");
     legTry(c,
            m,
@@ -2904,7 +2911,7 @@ bool qvr::foegrab::humanoid(edict_t* m)
 
 float qvr::foegrab::monsterMass(edict_t* player, edict_t* m)
 {
-    return callQc(bindings().foegrab.MonsterMass, player, m, 0.f, 0.f, 80.f);
+    return foegrabCallQc(bindings().foegrab.MonsterMass, player, m, 0.f, 0.f, 80.f);
 }
 
 float qvr::foegrab::sweepDown(edict_t* player, edict_t* m, const glm::vec3& sweep, float topple, float feet, float damage)
@@ -2914,9 +2921,14 @@ float qvr::foegrab::sweepDown(edict_t* player, edict_t* m, const glm::vec3& swee
     {
         return -2.f;
     }
-    level                = alignToFacing(m, glm::normalize(level));
-    const glm::vec3 fall = -level; // (its feet go with the sweep: its top over the other way)
-    const float result = callQc(bindings().foegrab.LegSweepDown, player, m, glm::degrees(za::atan2(fall.y, fall.x)), damage, -2.f);
+    level                  = alignToFacing(m, glm::normalize(level));
+    const glm::vec3 fall   = -level; // (its feet go with the sweep: its top over the other way)
+    const float     result = foegrabCallQc(bindings().foegrab.LegSweepDown,
+                                           player,
+                                           m,
+                                           glm::degrees(za::atan2(fall.y, fall.x)),
+                                           damage,
+                                           -2.f);
     if (result != 1.f)
     {
         return result;
@@ -3548,12 +3560,12 @@ int qvr::foegrab::packLift(edict_t* player, edict_t* m)
     if (standing)
     {
         // (Knocked down as a lift knocks it, its get-up held off; the pack holds become ragdoll holds on the pack.)
-        const float result = callQc(bindings().foegrab.Lift,
-                                    player,
-                                    m,
-                                    za::clamp(vr_foegrab_lift_up.value, 0.f, 1000.f),
-                                    hold + 1.f,
-                                    0.f);
+        const float result = foegrabCallQc(bindings().foegrab.Lift,
+                                           player,
+                                           m,
+                                           za::clamp(vr_foegrab_lift_up.value, 0.f, 1000.f),
+                                           hold + 1.f,
+                                           0.f);
         if (result != 1.f)
         {
             return 0; // (it can't be knocked down now, or the training dummy: it stands, the tug goes on)

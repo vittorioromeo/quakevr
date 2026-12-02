@@ -482,7 +482,7 @@ struct GunSpot
     float out{0.f};
 };
 
-struct State
+struct FlashlightState
 {
     bool on{false};
     Mode mode{Mode::Mounted};
@@ -679,20 +679,20 @@ struct OtherBeam
 // beams as this seat's view sees them (a splitscreen seat's view draws the other seats' players as other players).
 struct SeatLamp
 {
-    State      st;
-    Beam       beam;
-    BeamTrace  beamTraces[beamRings][beamSides];
-    BeamNow    beamNow;
-    coil::Cord cord;
-    CordDraw   cordDraw;
-    OtherBeam  others[maxOtherBeams];
+    FlashlightState st;
+    Beam            beam;
+    BeamTrace       beamTraces[beamRings][beamSides];
+    BeamNow         beamNow;
+    coil::Cord      cord;
+    CordDraw        cordDraw;
+    OtherBeam       others[maxOtherBeams];
 };
 
 [[nodiscard]] SeatLamp& seatLamp()
 {
     return seat::part<SeatLamp>(seat::current(), seat::Part::Flashlight);
 }
-[[nodiscard]] State& st()
+[[nodiscard]] FlashlightState& st()
 {
     return seatLamp().st;
 }
@@ -705,7 +705,7 @@ struct SeatLamp
     return seatLamp().cord;
 }
 
-[[nodiscard]] bool enabled()
+[[nodiscard]] bool flashlightEnabled()
 {
     // -flatscreenmode too: the lamp is the flatscreen player's, worn on the head (headMode), out at the start, F switches it.
     return vr_flashlight.value != 0.f && (vrActive() || flatplay::active());
@@ -2323,7 +2323,7 @@ void drawZones(const hands::State& s, const glm::mat4& to, const glm::vec3& eye,
     }
 }
 
-void place(view::ViewEntity& ve, const Pose& p, bool hover)
+void flashlightPlace(view::ViewEntity& ve, const Pose& p, bool hover)
 {
     entity_t& e     = ve.ent;
     qmodel_t* model = view::viewModel(modelName);
@@ -2368,7 +2368,7 @@ void give_f()
 {
     const char* which = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     const int   hand  = !q_strcasecmp(which, "left") ? HAND_OFF : !q_strcasecmp(which, "right") ? HAND_MAIN : -1;
-    if (hand < 0 || !enabled())
+    if (hand < 0 || !flashlightEnabled())
     {
         Con_Printf("vr_flashlight_give <left|right> (the chest flashlight on: vr_flashlight 1)\n");
         return;
@@ -2388,7 +2388,7 @@ void clipGun_f()
     const char*       which = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     const int         hand  = !q_strcasecmp(which, "left") ? HAND_OFF : !q_strcasecmp(which, "right") ? HAND_MAIN : -1;
     view::WeaponMount m;
-    if (hand < 0 || !enabled() || !view::weaponMount(hand, m))
+    if (hand < 0 || !flashlightEnabled() || !view::weaponMount(hand, m))
     {
         Con_Printf("vr_flashlight_clip_gun <left|right> (a gun in that hand, the flashlight on: vr_flashlight 1)\n");
         return;
@@ -2409,7 +2409,7 @@ void clipHead_f()
 {
     const char* which = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     const float side  = !q_strcasecmp(which, "left") ? -1.f : !q_strcasecmp(which, "right") ? 1.f : 0.f;
-    if (side == 0.f || !enabled())
+    if (side == 0.f || !flashlightEnabled())
     {
         Con_Printf("vr_flashlight_clip_head <left|right> (the flashlight on: vr_flashlight 1)\n");
         return;
@@ -2743,7 +2743,7 @@ struct FlashlightScratch
         return qvr::mem::list(rings, fan, triangles);
     }
 };
-mem::Scratch<FlashlightScratch> scratch{"flashlight"};
+mem::Scratch<FlashlightScratch> flashlightScratch{"flashlight"};
 
 // vr_armorgear_check [end]: the ammo pouch and the belt torch with the armour's plates shown against not
 // (vr_player_plates 1 then 0, the cvars set), each call a sample; `end` checks the shown one is forward of the other by
@@ -2849,7 +2849,7 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
     }
 
     const bool alive = cl.stats[STAT_HEALTH] > 0 && !cl.intermission;
-    if (!enabled() || !s.valid || !alive)
+    if (!flashlightEnabled() || !s.valid || !alive)
     {
         ve.visible      = false;
         st().placed     = false;
@@ -3021,7 +3021,7 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
             drawZones(s, preview, eyes, false);
         }
     }
-    place(ve, drawn, hover);
+    flashlightPlace(ve, drawn, hover);
     if (flatplay::active() && vr_flat_flashlight_hide.value != 0.f)
     {
         ve.visible = false; // (flatscreen play: worn at the eyes, its model only got in the way; the beam and light
@@ -3066,7 +3066,7 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
 void netLamp(VrDrawnLamp& out)
 {
     out = VrDrawnLamp{};
-    if (!st().placed || !enabled() || cls.state != ca_connected)
+    if (!st().placed || !flashlightEnabled() || cls.state != ca_connected)
     {
         return;
     }
@@ -3132,7 +3132,7 @@ void drawOther(int player, const VrDrawnLamp& lamp, const glm::vec3& origin, vie
         return;
     }
     const Pose p{origin + lamp.origin, lamp.rot};
-    place(ve, p, false);
+    flashlightPlace(ve, p, false);
     ve.visible = ve.visible && (lamp.flags & VrDrawnLamp::shownBit) != 0;
     if (lamp.flags & VrDrawnLamp::litBit)
     {
@@ -3178,7 +3178,7 @@ int otherLights(int player)
 
 void drawOpaque()
 {
-    if (!cord().visible() || !enabled())
+    if (!cord().visible() || !flashlightEnabled())
     {
         return;
     }
@@ -3189,8 +3189,8 @@ void drawOpaque()
         d.builtFrame = host_framecount;
         QVR_PROFILE("flashlight cord");
         const hands::State& s = hands::current();
-        d.batch               = cord().build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), scratch.rings, d.sides)
-                                    ? gfx::uploadTube(scratch.rings)
+        d.batch               = cord().build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), flashlightScratch.rings, d.sides)
+                                    ? gfx::uploadTube(flashlightScratch.rings)
                                     : gfx::TubeBatch{};
     }
     QVR_GPU_PROFILE("flashlight cord draw");
@@ -3199,7 +3199,7 @@ void drawOpaque()
 
 bool cordDrawn()
 {
-    return cord().visible() && enabled();
+    return cord().visible() && flashlightEnabled();
 }
 
 // The lens lit, in the beam's colour: a disc over it, bright in the middle, added onto the scene (the skin's own
@@ -3207,7 +3207,7 @@ bool cordDrawn()
 // vr_shot_hide), its lens isn't left floating where it was (the beam and the light are the air's and the world's: they stay).
 void drawLens()
 {
-    if (!st().on || !st().placed || !enabled() || !st().model || !view::drawn(*st().model))
+    if (!st().on || !st().placed || !flashlightEnabled() || !st().model || !view::drawn(*st().model))
     {
         return;
     }
@@ -3219,7 +3219,7 @@ void drawLens()
     const float              r      = shape().lensRadius * units::worldScale();
     const glm::vec3          c      = beamColor() * (0.6f + 0.4f * CLAMP(0.f, vr_flashlight_brightness.value, 2.f));
     constexpr int            sides  = 16;
-    za::Vector<gfx::Vertex>& fan    = scratch.fan;
+    za::Vector<gfx::Vertex>& fan    = flashlightScratch.fan;
     fan.clear();
     for (int i = 0; i < sides; i++)
     {
@@ -3304,9 +3304,9 @@ void drawTranslucent()
     drawLens();
     glm::vec3 eye, right, up;
     gfx::sceneCamera(eye, right, up);
-    za::Vector<gfx::Vertex>& triangles = scratch.triangles;
+    za::Vector<gfx::Vertex>& triangles = flashlightScratch.triangles;
     triangles.clear();
-    if (beam().visible && st().on && enabled())
+    if (beam().visible && st().on && flashlightEnabled())
     {
         addBeam(beam(), eye, triangles);
     }
@@ -3394,7 +3394,7 @@ bool button(int hand, Button b, bool pressed)
         return true;
     }
 
-    if (!enabled() || key_dest != key_game || !st().placed)
+    if (!flashlightEnabled() || key_dest != key_game || !st().placed)
     {
         return false;
     }
@@ -3534,7 +3534,7 @@ bool button(int hand, Button b, bool pressed)
 
 void flicks()
 {
-    if (enabled() && key_dest == key_game && cl.stats[STAT_HEALTH] > 0 && !cl.intermission)
+    if (flashlightEnabled() && key_dest == key_game && cl.stats[STAT_HEALTH] > 0 && !cl.intermission)
     {
         flickFlip(hands::current());
     }
@@ -3556,7 +3556,7 @@ void lateGrips()
             Con_DPrintf("flashlight: the %s hand's late grip ended: %s\n", hand == HAND_MAIN ? "main" : "off", why);
             st().lateUntil[hand] = -1.0;
         };
-        if (!enabled() || headMode() || key_dest != key_game || !st().placed || !s.valid || !in.hands[hand].grip)
+        if (!flashlightEnabled() || headMode() || key_dest != key_game || !st().placed || !s.valid || !in.hands[hand].grip)
         {
             end("let go");
             continue;
@@ -3728,12 +3728,13 @@ void onModelsReloaded(bool torch)
 
 bool holds(int hand)
 {
-    return enabled() && st().mode == Mode::Held && st().holder == hand;
+    return flashlightEnabled() && st().mode == Mode::Held && st().holder == hand;
 }
 
 float reachRatio(const hands::State& s, int hand)
 {
-    if (!enabled() || !st().placed || !s.valid || hand < 0 || hand > 1 || st().mode == Mode::Held || hand == st().gunHand)
+    if (!flashlightEnabled() || !st().placed || !s.valid || hand < 0 || hand > 1 || st().mode == Mode::Held ||
+        hand == st().gunHand)
     {
         return 1e9f;
     }
@@ -3755,7 +3756,7 @@ float reachRatio(const hands::State& s, int hand)
 
 bool beltSlot(const hands::State& s, BeltSlot& out)
 {
-    if (!enabled() || headMode() || !s.valid)
+    if (!flashlightEnabled() || headMode() || !s.valid)
     {
         return false;
     }
@@ -3846,7 +3847,7 @@ bool fingers(int hand, Fingers& out)
 
 bool wantsSecondary(int hand)
 {
-    return holds(hand) || (enabled() && !headMode() && handAtHeadTorch(hands::current(), hand));
+    return holds(hand) || (flashlightEnabled() && !headMode() && handAtHeadTorch(hands::current(), hand));
 }
 
 

@@ -85,7 +85,7 @@ struct DrawScratch
         return mem::list(volume, parts);
     }
 };
-mem::Scratch<DrawScratch> scratch{"gear lights"};
+mem::Scratch<DrawScratch> gearlightsScratch{"gear lights"};
 
 [[nodiscard]] float target()
 {
@@ -318,7 +318,7 @@ void info_f()
             glm::vec3 fwd, right, up;
             const int tapper = 1 - hands::gadgetHand();
             hands::angleVectors(s.rot[tapper], fwd, right, up);
-            za::Vector<glm::vec4>& pts = scratch.volume;
+            za::Vector<glm::vec4>& pts = gearlightsScratch.volume;
             bullettime::strikingVolume(s, tapper, pts, nullptr);
             Con_Printf(
                 "screen tap: into the screen is %.2f %.2f %.2f of the tapping hand's forward, right, up; its "
@@ -524,8 +524,8 @@ void debugDraw(const hands::State& s)
     const glm::vec2 half  = sc.halfSize + glm::vec2{za::max(0.f, vr_bullettime_tap_margin.value) * cm};
     if (s.valid)
     {
-        za::Vector<glm::vec4>&     pts   = scratch.volume;
-        za::Vector<unsigned char>& parts = scratch.parts;
+        za::Vector<glm::vec4>&     pts   = gearlightsScratch.volume;
+        za::Vector<unsigned char>& parts = gearlightsScratch.parts;
         bullettime::strikingVolume(s, presser, pts, &parts);
         for (za::SizeT i = 0; i < pts.size(); i++)
         {

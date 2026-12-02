@@ -104,7 +104,7 @@ struct ShockScratch
         return mem::list(tris, arcPts);
     }
 };
-mem::Scratch<ShockScratch> scratch{"shock"};
+mem::Scratch<ShockScratch> shockScratch{"shock"};
 
 constexpr int maxEffects = 32; // (lasting shocks on a room's monsters, each hit's, the water's)
 Effect        effects[maxEffects];
@@ -1151,7 +1151,7 @@ void add(int kind, const glm::vec3& org, float radius, float duration)
 }
 
 // vr_shock_test <kind> [radius] [duration]
-void test_f()
+void shockTest_f()
 {
     if (cls.state != ca_connected || !cl.worldmodel)
     {
@@ -1369,7 +1369,7 @@ void parse()
 // 1 unit out.
 void measureArcs(int num, const za::Vector<glm::vec3>& tris, za::SizeT first, za::SizeT count)
 {
-    const za::Vector<glm::vec3>& pts    = scratch.arcPts;
+    const za::Vector<glm::vec3>& pts    = shockScratch.arcPts;
     int                          inside = 0, clear = 0;
     double                       sum = 0.0;
     for (za::SizeT i = first; i < first + count && i < pts.size(); i++)
@@ -1447,21 +1447,21 @@ void frame(const hands::State& s)
         }
         if (e.kind == KindBody || e.kind == KindBodyDeath)
         {
-            za::Vector<glm::vec3>& tris = scratch.tris;
+            za::Vector<glm::vec3>& tris = shockScratch.tris;
             e.arcs                      = 0;
             if ((e.kind == KindBodyDeath && vr_shock_arcs.value <= 0.f) || !bodyTriangles(e, tris))
             {
                 continue;
             }
-            scratch.arcPts.clear();
-            arcRecord = measure ? &scratch.arcPts : nullptr;
+            shockScratch.arcPts.clear();
+            arcRecord = measure ? &shockScratch.arcPts : nullptr;
             if (e.kind == KindBodyDeath)
             {
                 e.arcs = drawBodyDeath(i, e, tris, rnd, gunHandOf(static_cast<int>(e.radius)) >= 0 ? gunArcSize : 1.f);
                 arcRecord = nullptr;
                 if (measure)
                 {
-                    measureArcs(static_cast<int>(e.radius), tris, 0, scratch.arcPts.size());
+                    measureArcs(static_cast<int>(e.radius), tris, 0, shockScratch.arcPts.size());
                 }
                 continue;
             }
@@ -1485,7 +1485,7 @@ void frame(const hands::State& s)
             arcRecord = nullptr;
             if (measure)
             {
-                measureArcs(static_cast<int>(e.radius), tris, 0, scratch.arcPts.size());
+                measureArcs(static_cast<int>(e.radius), tris, 0, shockScratch.arcPts.size());
             }
         }
         else if (e.kind == KindBurst)
@@ -1516,7 +1516,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the shocks.
-mem::Reset clientStateReset{"shock", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset shockClientStateReset{"shock", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 float gunShake(int hand)
@@ -1575,7 +1575,7 @@ void info_f()
         {
             continue;
         }
-        za::Vector<glm::vec3>& triangles = scratch.tris;
+        za::Vector<glm::vec3>& triangles = shockScratch.tris;
         modelcollide::drawnTriangles(cl_entities[num], num, triangles);
         active++;
         Con_Printf("bodyshock: entity=%d kind=%d triangles=%d arcs=%d remaining=%.2f\n",
@@ -1596,7 +1596,7 @@ int surfaceDrawCount()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_shock_test", test_f);
+    Cmd_AddCommand("vr_shock_test", shockTest_f);
     Cmd_AddCommand("vr_shock_info", info_f);
     Cmd_AddCommand("vr_shock_self_test", selfTest_f);
     Cmd_AddCommand("vr_shock_self_info", selfInfo_f);

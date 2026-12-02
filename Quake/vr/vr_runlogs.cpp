@@ -91,7 +91,7 @@ struct IdCount
     char     what[96]{};
 };
 
-struct State
+struct RunlogsState
 {
     bool     begun = false;
     char     dir[1024]{}; // <game folder>/logs/<stamp> ("" without one)
@@ -108,7 +108,7 @@ struct State
     pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 #endif
 };
-State logs;
+RunlogsState logs;
 
 void lock()
 {

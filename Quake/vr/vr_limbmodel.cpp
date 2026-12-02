@@ -56,7 +56,7 @@ namespace qvr::limbmodel
 namespace
 {
 
-constexpr za::SizeT headerSize = 84;
+constexpr za::SizeT limbmodelHeaderSize = 84;
 
 // The names handed out (keptName): never freed, the strings the QC and the precaches point at.
 struct KeptName
@@ -174,14 +174,14 @@ constexpr LeftOff leftOff[] = {
     return false;
 }
 
-void put(za::Vector<byte>& out, int v)
+void limbmodelPut(za::Vector<byte>& out, int v)
 {
     const int   le = LittleLong(v);
     const byte* p  = reinterpret_cast<const byte*>(&le);
     out.emplaceBackRange(p, 4);
 }
 
-void putf(za::Vector<byte>& out, float v)
+void limbmodelPutf(za::Vector<byte>& out, float v)
 {
     const float le = LittleFloat(v);
     const byte* p  = reinterpret_cast<const byte*>(&le);
@@ -213,7 +213,7 @@ void putf(za::Vector<byte>& out, float v)
 }
 
 // A limb model's name taken apart: its base model and bone; false if it isn't one.
-[[nodiscard]] bool parse(const char* name, char* base, za::SizeT baseSize, int& bone, za::U32& bones)
+[[nodiscard]] bool limbmodelParse(const char* name, char* base, za::SizeT baseSize, int& bone, za::U32& bones)
 {
     const char* at = ZA_STRSTR(name, suffix);
     if (!at || at == name)
@@ -265,7 +265,7 @@ struct Built
                          Built&              out,
                          const char*&        why)
 {
-    if (srcSize < headerSize || qvr::bytes::le32(src, 0) != IDPOLYHEADER)
+    if (srcSize < limbmodelHeaderSize || qvr::bytes::le32(src, 0) != IDPOLYHEADER)
     {
         why = "not an alias model";
         return false;
@@ -286,7 +286,7 @@ struct Built
     const glm::vec3 scale{qvr::bytes::lef32(src, 8), qvr::bytes::lef32(src, 12), qvr::bytes::lef32(src, 16)};
     const glm::vec3 origin{qvr::bytes::lef32(src, 20), qvr::bytes::lef32(src, 24), qvr::bytes::lef32(src, 28)};
     const za::SizeT skinBytes = static_cast<za::SizeT>(skinW) * static_cast<za::SizeT>(skinH);
-    za::SizeT       at        = headerSize;
+    za::SizeT       at        = limbmodelHeaderSize;
     for (int s = 0; s < numSkins; s++)
     {
         if (at + 4 > srcSize)
@@ -478,27 +478,27 @@ struct Built
     const int         outH = skinH + (strip ? rows : 0);
     za::Vector<byte>& f    = out.file;
     f.clear();
-    put(f, IDPOLYHEADER);
-    put(f, ALIAS_VERSION);
-    putf(f, packScale.x);
-    putf(f, packScale.y);
-    putf(f, packScale.z);
-    putf(f, lo.x);
-    putf(f, lo.y);
-    putf(f, lo.z);
-    putf(f, radius);
-    putf(f, 0.f);
-    putf(f, 0.f);
-    putf(f, 0.f);
-    put(f, numSkins);
-    put(f, skinW);
-    put(f, outH);
-    put(f, static_cast<int>(verts.size()));
-    put(f, static_cast<int>(tris.size() / 4 + capTris.size() / 2 * (capMid >= 0 ? 1 : 0)));
-    put(f, 1);
-    put(f, 0);
-    put(f, zombie ? EF_ZOMGIB : EF_GIB);
-    putf(f, qvr::bytes::lef32(src, 80));
+    limbmodelPut(f, IDPOLYHEADER);
+    limbmodelPut(f, ALIAS_VERSION);
+    limbmodelPutf(f, packScale.x);
+    limbmodelPutf(f, packScale.y);
+    limbmodelPutf(f, packScale.z);
+    limbmodelPutf(f, lo.x);
+    limbmodelPutf(f, lo.y);
+    limbmodelPutf(f, lo.z);
+    limbmodelPutf(f, radius);
+    limbmodelPutf(f, 0.f);
+    limbmodelPutf(f, 0.f);
+    limbmodelPutf(f, 0.f);
+    limbmodelPut(f, numSkins);
+    limbmodelPut(f, skinW);
+    limbmodelPut(f, outH);
+    limbmodelPut(f, static_cast<int>(verts.size()));
+    limbmodelPut(f, static_cast<int>(tris.size() / 4 + capTris.size() / 2 * (capMid >= 0 ? 1 : 0)));
+    limbmodelPut(f, 1);
+    limbmodelPut(f, 0);
+    limbmodelPut(f, zombie ? EF_ZOMGIB : EF_GIB);
+    limbmodelPutf(f, qvr::bytes::lef32(src, 80));
 
     // The skins, each with the strip under it: the cut's flesh (fleshColour), the bone in the left square's middle (the
     // cap's), the palette's nearest to each colour (looked up once a colour).
@@ -543,20 +543,20 @@ struct Built
             f.emplaceBackRange(flesh.data(), static_cast<za::SizeT>(flesh.size()));
         }
     };
-    at = headerSize;
+    at = limbmodelHeaderSize;
     for (int s = 0; s < numSkins; s++)
     {
         if (qvr::bytes::le32(src, at) == 0)
         {
-            put(f, 0);
+            limbmodelPut(f, 0);
             image(src + at + 4);
             at += 4 + skinBytes;
         }
         else
         {
             const int n = za::max(qvr::bytes::le32(src, at + 4), 0);
-            put(f, 1);
-            put(f, n);
+            limbmodelPut(f, 1);
+            limbmodelPut(f, n);
             f.emplaceBackRange(src + at + 8, static_cast<za::SizeT>(n) * 4);
             const za::SizeT first = at + 8 + static_cast<za::SizeT>(n) * 4;
             for (int j = 0; j < n; j++)
@@ -568,28 +568,28 @@ struct Built
     }
     for (const OutVert& v : verts)
     {
-        put(f, v.onseam);
-        put(f, v.s);
-        put(f, v.t);
+        limbmodelPut(f, v.onseam);
+        limbmodelPut(f, v.s);
+        limbmodelPut(f, v.t);
     }
     for (za::SizeT i = 0; i < tris.size(); i += 4)
     {
-        put(f, tris[i]);
-        put(f, tris[i + 1]);
-        put(f, tris[i + 2]);
-        put(f, tris[i + 3]);
+        limbmodelPut(f, tris[i]);
+        limbmodelPut(f, tris[i + 1]);
+        limbmodelPut(f, tris[i + 2]);
+        limbmodelPut(f, tris[i + 3]);
     }
     if (capMid >= 0)
     {
         for (za::SizeT i = 0; i < capTris.size(); i += 2)
         {
-            put(f, 1);
-            put(f, capTris[i]);
-            put(f, capTris[i + 1]);
-            put(f, capMid);
+            limbmodelPut(f, 1);
+            limbmodelPut(f, capTris[i]);
+            limbmodelPut(f, capTris[i + 1]);
+            limbmodelPut(f, capMid);
         }
     }
-    put(f, 0); // a single frame
+    limbmodelPut(f, 0); // a single frame
     za::Vector<byte> packed;
     byte             bmin[4] = {255, 255, 255, 0}, bmax[4] = {0, 0, 0, 0};
     for (const OutVert& v : verts)
@@ -618,12 +618,12 @@ struct Built
 }
 
 // The limb model `name` built (its base's file loaded), or false.
-[[nodiscard]] bool buildNamed(const char* name, unsigned int* path_id, Built& out, const char*& why)
+[[nodiscard]] bool limbmodelBuildNamed(const char* name, unsigned int* path_id, Built& out, const char*& why)
 {
     char    base[MAX_QPATH];
     int     bone = -1;
     za::U32 only = 0;
-    if (!parse(name, base, sizeof(base), bone, only))
+    if (!limbmodelParse(name, base, sizeof(base), bone, only))
     {
         why = "not a limb model";
         return false;
@@ -791,7 +791,7 @@ byte* derivedFile(const char* name, unsigned int* path_id)
     }
     Built       b;
     const char* why = "";
-    if (!buildNamed(name, path_id, b, why))
+    if (!limbmodelBuildNamed(name, path_id, b, why))
     {
         Con_DPrintf("limb model: %s: %s\n", name, why);
         return nullptr;
@@ -823,7 +823,7 @@ void info_f()
         char        text[MAX_QPATH];
         Built       built;
         const char* why = "";
-        if (!name(base, b, 0, text, sizeof(text)) || !buildNamed(text, nullptr, built, why))
+        if (!name(base, b, 0, text, sizeof(text)) || !limbmodelBuildNamed(text, nullptr, built, why))
         {
             Con_Printf("  %2d %-12s -: %s\n", b, rig->bones[b].name, why);
             continue;
@@ -1053,7 +1053,7 @@ void startKind(edict_t* ent, int index)
     {
         char b[MAX_QPATH];
         Part p;
-        if (!parse(name, b, sizeof(b), p.bone, p.only))
+        if (!limbmodelParse(name, b, sizeof(b), p.bone, p.only))
         {
             p.bone = -1;
         }

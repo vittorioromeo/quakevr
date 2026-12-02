@@ -101,7 +101,7 @@ void heightNow_f()
 
 // vr_seated_status: the lift, the head and the drawn legs over the floor, the leg tracking's weights and where the
 // holsters and pouches are on the body (units forward, right, up over the floor; the body's facing).
-void status_f()
+void seatedStatus_f()
 {
     Con_Printf("seated: %s, standing eyes %.3f m, seated eyes %.3f m%s, lift %.3f m, crouch toggle %s (%.2f)\n",
                active() ? "on" : "off",
@@ -254,7 +254,7 @@ bool stickPress(int hand, bool now)
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_seated_status", status_f);
+    Cmd_AddCommand("vr_seated_status", seatedStatus_f);
     Cmd_AddCommand("vr_crouch_toggle", crouchToggle_f);
     Cmd_AddCommand("vr_seated_height_now", heightNow_f);
 }

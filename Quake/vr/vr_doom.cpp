@@ -952,7 +952,7 @@ void stop(const char* why)
     }
 }
 
-bool start(int index)
+bool doomStart(int index)
 {
     if (index < 0 || index >= static_cast<int>(catalog.wads.size()))
     {
@@ -1033,7 +1033,7 @@ void stopped(int result)
             if (next >= 0 && next != wad)
             {
                 Con_Printf("Doom: trying %s instead\n", catalog.wads[next].name.cStr());
-                if (start(next))
+                if (doomStart(next))
                 {
                     return;
                 }
@@ -1056,7 +1056,7 @@ void setOpen(bool open)
         while (!session.running)
         {
             const int wad = chosenWad();
-            if (start(wad))
+            if (doomStart(wad))
             {
                 break;
             }

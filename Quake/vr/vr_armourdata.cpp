@@ -240,7 +240,7 @@ void bump()
 }
 
 // `text` read into `into`. Problems said, the rest read.
-void parse(const char* text, za::Vector<Entry>& into)
+void armourdataParse(const char* text, za::Vector<Entry>& into)
 {
     const char* data     = text;
     int         problems = 0;
@@ -694,7 +694,7 @@ bool load()
     za::Vector<Entry> fresh;
     if (found)
     {
-        parse(text.cStr(), fresh);
+        armourdataParse(text.cStr(), fresh);
     }
     table         = fresh;
     adSharedKnown = -1;

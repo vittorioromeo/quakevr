@@ -114,7 +114,7 @@ struct IconScratch
     }
 };
 // seat-shared: scratch, used within one call
-mem::Scratch<IconScratch> scratch{"toolgun icons"};
+mem::Scratch<IconScratch> toolgunIconsScratch{"toolgun icons"};
 
 // A file's bytes read at an offset, bounds-checked (false: past its end).
 struct Reader
@@ -432,8 +432,8 @@ void rasterize(const za::Vector<Triangle>& tris,
                     glm::vec2{static_cast<float>(width), static_cast<float>(height)}};
     }
 
-    za::Vector<za::U32>& color = scratch.color;
-    za::Vector<float>&   depth = scratch.depth;
+    za::Vector<za::U32>& color = toolgunIconsScratch.color;
+    za::Vector<float>&   depth = toolgunIconsScratch.depth;
     color.clear();
     depth.clear();
     color.resize(static_cast<za::SizeT>(rw * rh), 0u);
@@ -595,8 +595,8 @@ void make(Icon& icon)
     if (data)
     {
         const Reader          r{data, static_cast<int>(com_filesize)};
-        za::Vector<Triangle>& tris     = scratch.triangles;
-        za::Vector<Texture>&  textures = scratch.textures;
+        za::Vector<Triangle>& tris     = toolgunIconsScratch.triangles;
+        za::Vector<Texture>&  textures = toolgunIconsScratch.textures;
         tris.clear();
         textures.clear();
         const za::SizeT n          = ZA_STRLEN(icon.model);
@@ -609,9 +609,9 @@ void make(Icon& icon)
                 attachData = addAttachment(icon, tris, textures);
             }
             const glm::vec3 toViewer = icon.side ? glm::vec3{0.15f, -1.f, 0.3f} : glm::vec3{1.f, -0.75f, 0.5f};
-            rasterize(tris, textures, toViewer, scratch.out);
+            rasterize(tris, textures, toViewer, toolgunIconsScratch.out);
             gfx::ensurePicture(icon.picture, iconSize, iconSize, "toolgun icon");
-            gfx::updatePicture(icon.picture, scratch.out.data());
+            gfx::updatePicture(icon.picture, toolgunIconsScratch.out.data());
             icon.state = IconState::Made;
             iconSet.made++;
         }
@@ -677,8 +677,8 @@ bool drawMesh(const za::Vector<glm::vec3>& verts,
     {
         return false;
     }
-    za::Vector<Triangle>& out      = scratch.triangles;
-    za::Vector<Texture>&  textures = scratch.textures;
+    za::Vector<Triangle>& out      = toolgunIconsScratch.triangles;
+    za::Vector<Texture>&  textures = toolgunIconsScratch.textures;
     out.clear();
     textures.clear();
     Texture plain;
@@ -700,11 +700,11 @@ bool drawMesh(const za::Vector<glm::vec3>& verts,
     }
     {
         QVR_PROFILE("mesh raster");
-        rasterize(out, textures, toViewer, scratch.out, width, height, &framing);
+        rasterize(out, textures, toViewer, toolgunIconsScratch.out, width, height, &framing);
     }
     QVR_PROFILE("mesh upload");
     gfx::ensurePicture(picture, width, height, "body preview");
-    gfx::updatePicture(picture, scratch.out.data());
+    gfx::updatePicture(picture, toolgunIconsScratch.out.data());
     drawStats = {static_cast<int>(out.size()), width, height};
     return true;
 }

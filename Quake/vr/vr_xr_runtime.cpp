@@ -47,7 +47,7 @@ namespace qvr::xrruntime
 namespace
 {
 
-enum class Kind
+enum class XrRuntimeKind
 {
     VirtualDesktop,
     SteamVR,
@@ -58,19 +58,19 @@ enum class Kind
 // The runtimes the game knows: their manifests' file names, the apps that run them, where they usually are.
 struct Known
 {
-    Kind        kind;
-    const char* label;
-    const char* manifestName;
-    const char* processes[3]; // (lower case)
-    const char* reason;       // why, when one of them runs
-    const char* usualPlace;
+    XrRuntimeKind kind;
+    const char*   label;
+    const char*   manifestName;
+    const char*   processes[3]; // (lower case)
+    const char*   reason;       // why, when one of them runs
+    const char*   usualPlace;
 };
 
 #ifndef _WIN32
 // Linux: SteamVR's runtime (Monado, WiVRn and the rest: Other, found as the active runtime). Its processes: the server,
 // the compositor, the status window (vrmonitor), matched by /proc/<pid>/comm, the executable's or argv's file name.
 constexpr Known known[] = {
-    {Kind::SteamVR,
+    {XrRuntimeKind::SteamVR,
      "SteamVR",
      "steamxr_linux64.json",
      {"vrserver", "vrcompositor", "vrmonitor"},
@@ -116,19 +116,19 @@ constexpr const char* loaderArches[] =
      "sparc64"};
 #else
 constexpr Known known[] = {
-    {Kind::VirtualDesktop,
+    {XrRuntimeKind::VirtualDesktop,
      "Virtual Desktop (VDXR)",
      "virtualdesktop-openxr.json",
      {"virtualdesktop.streamer.exe", nullptr},
      "Streamer running",
      "C:\\Program Files\\Virtual Desktop Streamer\\OpenXR\\virtualdesktop-openxr.json"},
-    {Kind::SteamVR,
+    {XrRuntimeKind::SteamVR,
      "SteamVR",
      "steamxr_win64.json",
      {"vrserver.exe", "vrmonitor.exe"},
      "running",
      "C:\\Program Files (x86)\\Steam\\steamapps\\common\\SteamVR\\steamxr_win64.json"},
-    {Kind::Meta,
+    {XrRuntimeKind::Meta,
      "Meta (Oculus)",
      "oculus_openxr_64.json",
      {"ovrserver_x64.exe", nullptr},
@@ -137,7 +137,7 @@ constexpr Known known[] = {
 };
 #endif
 
-[[nodiscard]] const Known* knownOf(Kind kind)
+[[nodiscard]] const Known* knownOf(XrRuntimeKind kind)
 {
     for (const Known& k : known)
     {
@@ -162,7 +162,7 @@ constexpr Known known[] = {
     return name;
 }
 
-[[nodiscard]] Kind kindOf(const char* manifest)
+[[nodiscard]] XrRuntimeKind kindOf(const char* manifest)
 {
     const char* name = fileName(manifest);
     for (const Known& k : known)
@@ -172,7 +172,7 @@ constexpr Known known[] = {
             return k.kind;
         }
     }
-    return Kind::Other;
+    return XrRuntimeKind::Other;
 }
 
 [[nodiscard]] za::String labelOf(const char* manifest)
@@ -668,7 +668,7 @@ struct Environment
 }
 
 // A known runtime's running process (null: none running).
-[[nodiscard]] const char* runningProcess(const Environment& env, Kind kind)
+[[nodiscard]] const char* runningProcess(const Environment& env, XrRuntimeKind kind)
 {
     const Known* k = knownOf(kind);
     if (!k)
@@ -691,12 +691,12 @@ struct Environment
 // An installed runtime, as Auto sees it.
 struct Installed
 {
-    za::String  manifest;
-    Kind        kind;
-    bool        active;
-    const char* running; // its app's process, or null
-    bool        exists;  // (false too for another architecture's)
-    za::String  foreign; // why it is another architecture's ("" when it is ours: Linux)
+    za::String    manifest;
+    XrRuntimeKind kind;
+    bool          active;
+    const char*   running; // its app's process, or null
+    bool          exists;  // (false too for another architecture's)
+    za::String    foreign; // why it is another architecture's ("" when it is ours: Linux)
 };
 
 // Linux: why a runtime manifest is for another architecture than the game's ("" when it is ours or unknown): its name's
@@ -720,9 +720,9 @@ struct Installed
                 return;
             }
         }
-        const Kind kind    = kindOf(manifest);
-        za::String foreign = foreignArch(manifest);
-        const bool exists  = fileExists(manifest) && foreign.empty();
+        const XrRuntimeKind kind    = kindOf(manifest);
+        za::String          foreign = foreignArch(manifest);
+        const bool          exists  = fileExists(manifest) && foreign.empty();
         list.pushBack(Installed{za::String{manifest},
                                 kind,
                                 !env.active.empty() && sameFile(manifest, env.active.cStr()),
@@ -778,7 +778,7 @@ void autoOrder(const Environment& env, const za::Vector<Installed>& installed, P
         taken[i] = true;
         plan.attempts.pushBack(Attempt{installed[i].manifest, labelOf(installed[i].manifest.cStr()), za::String{reason}});
     };
-    auto takeKind = [&](Kind kind, bool running)
+    auto takeKind = [&](XrRuntimeKind kind, bool running)
     {
         for (za::SizeT i = 0; i < installed.size(); i++)
         {
@@ -792,13 +792,13 @@ void autoOrder(const Environment& env, const za::Vector<Installed>& installed, P
     };
 
     const VdChoice vd         = env.vd.choice;
-    const bool     streamer   = runningProcess(env, Kind::VirtualDesktop) != nullptr;
+    const bool     streamer   = runningProcess(env, XrRuntimeKind::VirtualDesktop) != nullptr;
     bool           steamFirst = false;
     if (streamer && vd == VdChoice::SteamVR)
     {
         for (za::SizeT i = 0; i < installed.size(); i++)
         {
-            if (!taken[i] && installed[i].exists && installed[i].kind == Kind::SteamVR)
+            if (!taken[i] && installed[i].exists && installed[i].kind == XrRuntimeKind::SteamVR)
             {
                 take(i, installed[i].running ? "Virtual Desktop set to SteamVR, running" : "Virtual Desktop set to SteamVR");
                 steamFirst = true;
@@ -807,7 +807,7 @@ void autoOrder(const Environment& env, const za::Vector<Installed>& installed, P
     }
     for (za::SizeT i = 0; i < installed.size(); i++)
     {
-        if (!taken[i] && installed[i].exists && installed[i].kind == Kind::VirtualDesktop && installed[i].running)
+        if (!taken[i] && installed[i].exists && installed[i].kind == XrRuntimeKind::VirtualDesktop && installed[i].running)
         {
             const char* reason = "Streamer running";
             switch (vd)
@@ -835,8 +835,8 @@ void autoOrder(const Environment& env, const za::Vector<Installed>& installed, P
             take(i, knownOf(installed[i].kind)->reason);
         }
     }
-    takeKind(Kind::Meta, true);
-    takeKind(Kind::SteamVR, true);
+    takeKind(XrRuntimeKind::Meta, true);
+    takeKind(XrRuntimeKind::SteamVR, true);
     const bool anyRunning = !plan.attempts.empty();
     for (za::SizeT i = 0; i < installed.size(); i++)
     {
@@ -845,24 +845,24 @@ void autoOrder(const Environment& env, const za::Vector<Installed>& installed, P
             take(i, anyRunning ? "the system's active runtime" : "nothing running: the system's active runtime");
         }
     }
-    takeKind(Kind::VirtualDesktop, false);
-    takeKind(Kind::Meta, false);
+    takeKind(XrRuntimeKind::VirtualDesktop, false);
+    takeKind(XrRuntimeKind::Meta, false);
     for (za::SizeT i = 0; i < installed.size(); i++)
     {
-        if (!taken[i] && installed[i].exists && installed[i].kind == Kind::Other)
+        if (!taken[i] && installed[i].exists && installed[i].kind == XrRuntimeKind::Other)
         {
             take(i, "installed");
         }
     }
     if (vr_xr_runtime_fallback.value >= 2.f)
     {
-        takeKind(Kind::SteamVR, false);
+        takeKind(XrRuntimeKind::SteamVR, false);
     }
 }
 
 // XR_RUNTIME_JSON as the game was started with it (an outside one wins over vr_xr_runtime); the start's log
 // (qvr_openxr.txt in the game folder: logPath()).
-struct State
+struct XrRuntimeState
 {
     bool       outsideChecked = false;
     za::String outside;
@@ -871,15 +871,15 @@ struct State
     bool       logStarted = false;
     za::String videoNote; // what beforeVideoInit did (Linux), in each start's log
 };
-State state;
+XrRuntimeState xrRuntimeState;
 
 void checkOutside()
 {
-    if (!state.outsideChecked)
+    if (!xrRuntimeState.outsideChecked)
     {
-        state.outsideChecked = true;
-        const char* env      = getenv("XR_RUNTIME_JSON");
-        state.outside        = env ? env : "";
+        xrRuntimeState.outsideChecked = true;
+        const char* env               = getenv("XR_RUNTIME_JSON");
+        xrRuntimeState.outside        = env ? env : "";
     }
 }
 
@@ -888,7 +888,7 @@ void checkOutside()
 // console: the text went to the console too (note, warn), whose lines Sys_Printf already puts in logcat on Android.
 void logText(const char* text, bool always = false, bool console = false)
 {
-    if (!state.logging && !(always && state.logStarted))
+    if (!xrRuntimeState.logging && !(always && xrRuntimeState.logStarted))
     {
         return;
     }
@@ -950,12 +950,13 @@ void logText(const char* text, bool always = false, bool console = false)
     char line[512];
 
     checkOutside();
-    if (!state.outside.empty())
+    if (!xrRuntimeState.outside.empty())
     {
         plan.keepEnvironment = true;
         plan.mode            = "XR_RUNTIME_JSON";
-        plan.attempts.pushBack(
-            Attempt{state.outside, labelOf(state.outside.cStr()), za::String{"XR_RUNTIME_JSON set outside the game"}});
+        plan.attempts.pushBack(Attempt{xrRuntimeState.outside,
+                                       labelOf(xrRuntimeState.outside.cStr()),
+                                       za::String{"XR_RUNTIME_JSON set outside the game"}});
         q_snprintf(line, sizeof(line), "%s - XR_RUNTIME_JSON set outside the game", plan.attempts[0].label.cStr());
         plan.summary = line;
         return plan;
@@ -997,7 +998,7 @@ void logText(const char* text, bool always = false, bool console = false)
     za::String manifest;
     if (mode == 1 || mode == 2)
     {
-        const Kind kind = mode == 1 ? Kind::VirtualDesktop : Kind::SteamVR;
+        const XrRuntimeKind kind = mode == 1 ? XrRuntimeKind::VirtualDesktop : XrRuntimeKind::SteamVR;
         for (const Installed& i : installed)
         {
             if (i.kind == kind && i.exists && manifest.empty())
@@ -1433,7 +1434,8 @@ void describe()
              pick);
     }
     checkOutside();
-    note("  XR_RUNTIME_JSON when the game started: %s\n", state.outside.empty() ? "not set" : state.outside.cStr());
+    note("  XR_RUNTIME_JSON when the game started: %s\n",
+         xrRuntimeState.outside.empty() ? "not set" : xrRuntimeState.outside.cStr());
 #ifdef _WIN32
     za::String modules;
     for (za::SizeT i = 0; i < graphicsModuleCount; i++)
@@ -1490,7 +1492,7 @@ void describe()
     }
     note("  /dev/shm, SteamVR's or OpenVR's: %s\n", vrShmEntries().cStr());
 #endif
-    const bool  streamer = runningProcess(env, Kind::VirtualDesktop) != nullptr;
+    const bool  streamer = runningProcess(env, XrRuntimeKind::VirtualDesktop) != nullptr;
     const char* effect   = env.vd.choice == VdChoice::Unknown   ? ": Auto as without it"
                            : !streamer                          ? " (ignored: the Streamer isn't running)"
                            : env.vd.choice == VdChoice::SteamVR ? ": SteamVR first"
@@ -1504,8 +1506,8 @@ void describe()
         {
             planned = planned || sameFile(a.manifest.cStr(), i.manifest.cStr());
         }
-        const bool idleSteamVR = vr_xr_runtime.value == 4.f && i.exists && i.kind == Kind::SteamVR && !i.running &&
-                                 !i.active && !planned;
+        const bool idleSteamVR = vr_xr_runtime.value == 4.f && i.exists && i.kind == XrRuntimeKind::SteamVR &&
+                                 !i.running && !i.active && !planned;
         note("  installed: %s%s%s%s\n",
              labelOf(i.manifest.cStr()).cStr(),
              i.active ? ", the system's active" : "",
@@ -1543,7 +1545,8 @@ void describe()
             first = static_cast<int>(i);
         }
     }
-    note("last start: %s\n", state.status.empty() ? "none yet (the OpenXR backend hasn't started)" : state.status.cStr());
+    note("last start: %s\n",
+         xrRuntimeState.status.empty() ? "none yet (the OpenXR backend hasn't started)" : xrRuntimeState.status.cStr());
     note("outcome: %s\n",
          first < 0 ? "flat (every runtime fails)" : va("%d. %s", first + 1, p.attempts[first].label.cStr()));
 }
@@ -1803,7 +1806,7 @@ void runtimeUnavailable(const Attempt& attempt)
          steam ? "start SteamVR and connect the headset" : "start the runtime's app");
 #else
     const Environment env     = environment();
-    const char*       running = runningProcess(env, Kind::SteamVR);
+    const char*       running = runningProcess(env, XrRuntimeKind::SteamVR);
     if (!steam)
     {
         warn(
@@ -1849,17 +1852,17 @@ const char* logPath()
 void beginLog()
 {
     // The first start of the game rewrites the log; restarts (vr_restart, another runtime chosen) add to it.
-    if (!state.logStarted)
+    if (!xrRuntimeState.logStarted)
     {
-        state.logStarted = true;
+        xrRuntimeState.logStarted = true;
         if (FILE* f = fopen(logPath(), "w"))
         {
             fclose(f);
         }
     }
-    state.logging         = true;
-    char         when[64] = "";
-    const time_t now      = time(nullptr);
+    xrRuntimeState.logging = true;
+    char         when[64]  = "";
+    const time_t now       = time(nullptr);
     if (const tm* t = localtime(&now))
     {
         strftime(when, sizeof(when), "%Y-%m-%d %H:%M:%S", t);
@@ -1872,9 +1875,9 @@ void beginLog()
         args += com_argv[i];
     }
     logText(va("command line: %s\n", args.cStr()));
-    if (!state.videoNote.empty())
+    if (!xrRuntimeState.videoNote.empty())
     {
-        logText(state.videoNote.cStr());
+        logText(xrRuntimeState.videoNote.cStr());
     }
     const char* env = getenv("XR_RUNTIME_JSON");
     logText(va("XR_RUNTIME_JSON now (the game's last attempt's, or the starting one): %s\n",
@@ -1960,7 +1963,7 @@ void keepGraphicsModules()
 
 bool isSteamVR(const Attempt& attempt)
 {
-    return !attempt.manifest.empty() && kindOf(attempt.manifest.cStr()) == Kind::SteamVR;
+    return !attempt.manifest.empty() && kindOf(attempt.manifest.cStr()) == XrRuntimeKind::SteamVR;
 }
 
 void beforeVideoInit()
@@ -1988,8 +1991,9 @@ void beforeVideoInit()
         bool              steam = false;
         for (const Attempt& a : p.attempts)
         {
-            const bool loaderSteam = a.manifest.empty() && !env.active.empty() && kindOf(env.active.cStr()) == Kind::SteamVR;
-            steam = steam || isSteamVR(a) || loaderSteam;
+            const bool loaderSteam = a.manifest.empty() && !env.active.empty() &&
+                                     kindOf(env.active.cStr()) == XrRuntimeKind::SteamVR;
+            steam                  = steam || isSteamVR(a) || loaderSteam;
         }
         if (steam)
         {
@@ -2006,8 +2010,8 @@ void beforeVideoInit()
             why = "SDL's choice kept (no SteamVR in the plan: an EGL context binds with XR_MNDX_egl_enable)";
         }
     }
-    state.videoNote = va("OpenXR: before video init: %s\n", why);
-    Con_Printf("%s", state.videoNote.cStr());
+    xrRuntimeState.videoNote = va("OpenXR: before video init: %s\n", why);
+    Con_Printf("%s", xrRuntimeState.videoNote.cStr());
 #endif
 }
 
@@ -2117,7 +2121,7 @@ void setOutcome(const Plan& plan, int started)
                    a.reason.cStr(),
                    plan.attempts[0].label.cStr());
     }
-    state.status = line;
+    xrRuntimeState.status = line;
     if (started < 0)
     {
         warn("OpenXR: no runtime started (%d tried): VR is off\n", static_cast<int>(plan.attempts.size()));
@@ -2126,12 +2130,12 @@ void setOutcome(const Plan& plan, int started)
     {
         note("OpenXR runtime in use: %s\n", line);
     }
-    state.logging = false; // (the stops still logged: logLine)
+    xrRuntimeState.logging = false; // (the stops still logged: logLine)
 }
 
 const char* statusLine()
 {
-    return state.status.cStr();
+    return xrRuntimeState.status.cStr();
 }
 
 } // namespace qvr::xrruntime

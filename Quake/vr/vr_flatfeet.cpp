@@ -336,7 +336,7 @@ void go(const Step s)
 }
 
 // Each seat's player placed at the case's spot (setpos, then walking again: setpos turns noclip on), its keys let go.
-void place(const Case& c)
+void flatfeetPlace(const Case& c)
 {
     for (int s = 0; s < 2; s++)
     {
@@ -488,7 +488,7 @@ void testFrameOn()
             // (seat 1 off the map's one start first: seat 2 spawning onto it there was telefragged)
             if (t.phase == 0)
             {
-                place(cases[0]);
+                flatfeetPlace(cases[0]);
                 t.phase  = 1;
                 t.frames = 0;
                 return;
@@ -530,7 +530,7 @@ void testFrameOn()
             switch (t.phase)
             {
                 case 0:
-                    place(c);
+                    flatfeetPlace(c);
                     holdViews(c);
                     if (c.crouch)
                     {
@@ -593,7 +593,7 @@ void testFrameOn()
 // vr_flat_feet_test (Misc/quakevr/flat_feet_test.sh): run right before "map vrtesthall" in a coop game (maxplayers 2 or
 // more, -flatscreenmode): seat 2 joins by a mock pad; each case places both seats' players, settles, then samples every
 // drawn frame each seat's own body and its copy of the other seat's. Verdict "flat_feet_test: N passed, M failed".
-void test_f()
+void flatfeetTest_f()
 {
     test = FeetTest{};
     go(Step::WaitGame);
@@ -621,7 +621,7 @@ void testFrame()
 void init()
 {
     Cmd_AddCommand("vr_feet_floor", feetFloor_f);
-    Cmd_AddCommand("vr_flat_feet_test", test_f);
+    Cmd_AddCommand("vr_flat_feet_test", flatfeetTest_f);
     Cmd_AddCommand("vr_flat_eye_test", eyeTest_f); // (deskcam)
 }
 

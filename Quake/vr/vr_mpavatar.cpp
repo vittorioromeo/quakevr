@@ -219,7 +219,10 @@ struct Copies
     Avatar        avatars[MAX_SCOREBOARD + 1]; // by player entity (0 unused)
     Avatar        previousAvatars[MAX_SCOREBOARD + 1];
     AvatarHistory avatarHistories[MAX_SCOREBOARD + 1];
-    DrawnAll      drawn;
+    // (mpsmooth) each as drawn last (vr_mp_avatar_smooth follows on from it, smoothedOf) and the client's time then
+    Avatar   smoothed[MAX_SCOREBOARD + 1];
+    double   smoothedAt[MAX_SCOREBOARD + 1]{};
+    DrawnAll drawn;
     // splitview (his item 5, 2026-11-28): this seat's own calibration as last sent up (sendCalibration): each seat's
     // client sends its own. Seat-shared, seat 1's sending stopped seat 2's: the server never had his, and the others
     // drew him at the defaults (no flat body height: another height, his feet off the floor).
@@ -2802,6 +2805,35 @@ Avatar blend(const Avatar& p, const Avatar& a, float t)
     return b;
 }
 
+// (mpsmooth) Avatar `e` as drawn now: blendedOf's, followed on from what it was drawn as last frame with the time
+// constant vr_mp_avatar_smooth (blend's places, turns, curls and body pose, all alike: his hands stay on his head and
+// weapons). His places come from his client in eighths of a unit, a step or two of them a message while his hands move
+// slowly: lerped from message to message they kink at each one, and at 90 frames a second a kink nearly every frame
+// (mp_loss's roughness 0.38-0.47 there, 0.20 at 250; the time-based follow costs as much at any frame rate). Timed by
+// the clock blendedOf draws at (the interpolation buffer's: cl.time steps unevenly there, snapped to the messages).
+// Not followed: lerp off, his copy not drawn the frame before, a long frame, or his head or a hand moved far (a respawn).
+[[nodiscard]] Avatar smoothedOf(int e, bool drawnBefore)
+{
+    constexpr float farMove = 32.f; // units from his body in a frame: a jump, not followed
+    const Avatar    target  = blendedOf(e);
+    Avatar&         s       = copies().smoothed[e];
+    double&         at      = copies().smoothedAt[e];
+    const double    now     = netsnap::interpActive() ? netsnap::interpTime() : cl.time;
+    const double    dt      = now - at;
+    const float     tau     = vr_mp_avatar_smooth.value;
+    at                      = now;
+    const bool near         = glm::distance(s.head, target.head) < farMove &&
+                              glm::distance(s.hands[0].handOrigin, target.hands[0].handOrigin) < farMove &&
+                              glm::distance(s.hands[1].handOrigin, target.hands[1].handOrigin) < farMove;
+    if (vr_mp_avatar_lerp.value == 0.f || tau <= 0.f || !s.valid || !drawnBefore || dt < 0.0 || dt > 0.1 || !near)
+    {
+        s = target;
+        return s;
+    }
+    s = blend(s, target, 1.f - za::exp(-static_cast<float>(dt) / tau));
+    return s;
+}
+
 } // namespace
 
 bool drawnPlaces(int ent, glm::vec3& body, glm::vec3 handsAt[2], int& frame)
@@ -3255,8 +3287,9 @@ void addEntities()
         }
         glm::vec3 origin, angles;
         render::drawnPlace(cl_entities[e], origin, angles);
-        d.doll = 0;
-        setup(e, e, blendedOf(e), origin);
+        const bool drawnBefore = d.frame >= 0 && host_framecount - d.frame <= 1;
+        d.doll                 = 0;
+        setup(e, e, smoothedOf(e, drawnBefore), origin);
         // (the server's time it shows: blendedOf's -- the interpolation's, the lerp's, or the last message as it came)
         d.posedAt = vr_mp_avatar_lerp.value == 0.f
                         ? a.msgTime
@@ -3471,7 +3504,7 @@ namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the other players' avatars: the new server's
 // come. seat-shared: the reset hook (it clears the current seat's)
-mem::Reset clientStateReset{"mpavatar", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset mpavatarClientStateReset{"mpavatar", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 void init()

@@ -79,7 +79,7 @@ constexpr float sweepPhase = 1.6f; // seconds a sweep's leg takes (min to max)
     return ImVec2{v.x, v.y};
 }
 
-[[nodiscard]] glm::vec4 hue(int b)
+[[nodiscard]] glm::vec4 rigstudioRomHue(int b)
 {
     const float h = static_cast<float>((b * 7) % 20) / 20.f * 6.f;
     const float x = 1.f - za::abs(h - 2.f * static_cast<float>(static_cast<int>(h / 2.f)) - 1.f);
@@ -542,7 +542,7 @@ bool romColor(int v, glm::vec4& out)
         const rig2::Weights& w = rig->weights[static_cast<za::SizeT>(v)];
         for (int i = 0; i < w.n; i++)
         {
-            out += hue(w.bone[i]) * w.w[i];
+            out += rigstudioRomHue(w.bone[i]) * w.w[i];
         }
     }
     out.w = 1.f;

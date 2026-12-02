@@ -437,7 +437,7 @@ struct Scratch
     float         resampled[resampledMost]{}; // (a frame at the mix's rate)
 };
 // seat-shared: scratch
-Scratch scratch;
+Scratch voicechatScratch;
 
 // (the self-test's signals; the report's window)
 struct SelftestScratch
@@ -704,10 +704,10 @@ void gainFrame(float* pcm)
 
 void encodeFrame(const float* pcm, za::U8 flags)
 {
-    const int len = opus_encode_float(cap.enc, pcm, frameSamples, scratch.packet, maxFrameBytes);
+    const int len = opus_encode_float(cap.enc, pcm, frameSamples, voicechatScratch.packet, maxFrameBytes);
     if (len > 0)
     {
-        queueFrame(scratch.packet, len, flags);
+        queueFrame(voicechatScratch.packet, len, flags);
         if (!cap.firstSaid && (flags & flagSpurtStart))
         {
             cap.firstSaid = true;
@@ -810,8 +810,8 @@ void block(const float* in)
         }
         if (cap.denoise)
         {
-            vad = rnnoise_process_frame(cap.denoise, scratch.denoised, in);
-            use = scratch.denoised;
+            vad = rnnoise_process_frame(cap.denoise, voicechatScratch.denoised, in);
+            use = voicechatScratch.denoised;
         }
     }
     double sum = 0.0;
@@ -908,12 +908,13 @@ void captureFrame()
         }
         if (cap.device)
         {
-            for (Uint32 got; (got = SDL_DequeueAudio(cap.device, scratch.capture, sizeof(scratch.capture))) > 0;)
+            for (Uint32 got;
+                 (got = SDL_DequeueAudio(cap.device, voicechatScratch.capture, sizeof(voicechatScratch.capture))) > 0;)
             {
                 const int n = static_cast<int>(got / sizeof(za::I16));
                 for (int i = 0; i < n; i++)
                 {
-                    cap.pending.emplaceBack(static_cast<float>(scratch.capture[i]));
+                    cap.pending.emplaceBack(static_cast<float>(voicechatScratch.capture[i]));
                 }
             }
         }
@@ -929,8 +930,8 @@ void captureFrame()
     za::SizeT at = catchUpFrom(cap.pending.size());
     for (; at + blockSamples <= cap.pending.size(); at += blockSamples)
     {
-        ZA_MEMCPY(scratch.block, cap.pending.data() + at, sizeof(float) * blockSamples);
-        block(scratch.block);
+        ZA_MEMCPY(voicechatScratch.block, cap.pending.data() + at, sizeof(float) * blockSamples);
+        block(voicechatScratch.block);
     }
     cap.pending.erase(cap.pending.data(), cap.pending.data() + at);
 }
@@ -1091,14 +1092,14 @@ void emit(Speaker& sp, const float* pcm, bool silent)
     sfxcache_t* sc = ringOf(sp);
     // (Test Microphone's playback at unity: you as you are sent, not at the others' Volume; voicemic2)
     const float gain = 32767.f * (&sp == &micTest.loop ? 1.f : za::clamp(vr_voicechat_volume.value * sp.volume, 0.f, 4.f));
-    const int n = resampleFrame(silent ? nullptr : pcm, outRate(), sp.resamplePhase, sp.tail, scratch.resampled, resampledMost);
+    const int n = resampleFrame(silent ? nullptr : pcm, outRate(), sp.resamplePhase, sp.tail, voicechatScratch.resampled, resampledMost);
     for (int i = 0; i < n; i++)
     {
         if (sc)
         {
             const long long w                     = static_cast<long long>(sp.written) % sc->length;
             reinterpret_cast<short*>(sc->data)[w] = static_cast<short>(
-                za::clamp(scratch.resampled[i] * gain, -32767.f, 32767.f));
+                za::clamp(voicechatScratch.resampled[i] * gain, -32767.f, 32767.f));
         }
         sp.written += 1.0;
     }
@@ -1107,7 +1108,7 @@ void emit(Speaker& sp, const float* pcm, bool silent)
 // The next frame of a playing spurt: decoded, recovered by FEC from the next one, concealed, or the spurt's end.
 void decodeNext(Speaker& sp, int slot)
 {
-    float*      pcm = scratch.pcm;
+    float*      pcm = voicechatScratch.pcm;
     JitterSlot& s   = sp.jb[sp.nextSeq % jitterSlots];
     if (s.has && s.frame.seq == sp.nextSeq)
     {
@@ -1233,14 +1234,14 @@ void pump(Speaker& sp, int slot)
             sp.skipped++;
         }
     }
-    const float* none = scratch.pcm;
+    const float* none = voicechatScratch.pcm;
     while (sp.written < r + lead * rate)
     {
         if (sp.playing && sp.written >= sp.startAt && sp.stretch > 0)
         {
             // (a frame came late: 20 ms of concealment put in, the delay up by as much)
-            const int n = opus_decode_float(sp.dec, nullptr, 0, scratch.pcm, frameSamples, 0);
-            emit(sp, scratch.pcm, n != frameSamples);
+            const int n = opus_decode_float(sp.dec, nullptr, 0, voicechatScratch.pcm, frameSamples, 0);
+            emit(sp, voicechatScratch.pcm, n != frameSamples);
             sp.stretch--;
             sp.stretched++;
         }
@@ -1349,7 +1350,7 @@ void pumpLoop()
         }
         else
         {
-            emit(sp, scratch.pcm, true);
+            emit(sp, voicechatScratch.pcm, true);
         }
     }
     if (channel_t* ch = channelOf(sp, entOf(loopSlot)))
@@ -1783,7 +1784,7 @@ void toneOf(const float* x, int n, double hz, double& share, double& freq, doubl
     rms               = ZA_MATH_SQRT(power / za::max(1, n));
 }
 
-void report_f()
+void voicechatReport_f()
 {
     if (!historyOn())
     {
@@ -1983,11 +1984,11 @@ double resamplerResponse(bool linear, double* gain)
         {
             frame[i] = multiToneAt(static_cast<long long>(f) * frameSamples + i, 0.5f);
         }
-        const int n = linear ? linearFrame(frame, outRate, phase, last, scratch.resampled)
-                             : resampleFrame(frame, outRate, phase, tail, scratch.resampled, resampledMost);
+        const int n = linear ? linearFrame(frame, outRate, phase, last, voicechatScratch.resampled)
+                             : resampleFrame(frame, outRate, phase, tail, voicechatScratch.resampled, resampledMost);
         for (int i = 0; i < n; i++)
         {
-            out.emplaceBack(scratch.resampled[i]);
+            out.emplaceBack(voicechatScratch.resampled[i]);
         }
     }
     const double each = 0.5 / multiToneCount;
@@ -2034,12 +2035,12 @@ void codecResponse(int bitrate, int lossPercent, double* gain, int& bandwidth, d
         {
             frame[i] = multiToneAt(static_cast<long long>(f) * frameSamples + i, 0.5f);
         }
-        const int len = opus_encode_float(enc, frame, frameSamples, scratch.packet, maxFrameBytes);
+        const int len = opus_encode_float(enc, frame, frameSamples, voicechatScratch.packet, maxFrameBytes);
         total += za::max(len, 0);
-        const int n = opus_decode_float(dec, scratch.packet, za::max(len, 0), scratch.pcm, frameSamples, 0);
+        const int n = opus_decode_float(dec, voicechatScratch.packet, za::max(len, 0), voicechatScratch.pcm, frameSamples, 0);
         for (int i = 0; i < n; i++)
         {
-            out.emplaceBack(scratch.pcm[i]);
+            out.emplaceBack(voicechatScratch.pcm[i]);
         }
     }
     opus_encoder_ctl(enc, OPUS_GET_BANDWIDTH(&bandwidth));
@@ -2261,12 +2262,12 @@ void selftest_f()
     {
         (void)opus_decode_float(dec, packets[f], lens[f], t.out.data() + f * frameSamples, frameSamples, 0);
     }
-    const int fecN   = opus_decode_float(dec, packets[51], lens[51], scratch.pcm, frameSamples, 1);
+    const int fecN   = opus_decode_float(dec, packets[51], lens[51], voicechatScratch.pcm, frameSamples, 1);
     double    fecErr = 0.0, sig = 0.0;
     for (int i = 0; i < frameSamples; i++)
     {
         const double r = t.ref[static_cast<za::SizeT>(50 * frameSamples + i - lag)];
-        fecErr += (scratch.pcm[i] - r) * (scratch.pcm[i] - r);
+        fecErr += (voicechatScratch.pcm[i] - r) * (voicechatScratch.pcm[i] - r);
         sig += r * r;
     }
     check(fecN == frameSamples && fecErr < sig,
@@ -2283,11 +2284,11 @@ void selftest_f()
     bool   plcOk    = true;
     for (int k = 0; k < 5; k++)
     {
-        plcOk = plcOk && opus_decode_float(dec, nullptr, 0, scratch.pcm, frameSamples, 0) == frameSamples;
+        plcOk = plcOk && opus_decode_float(dec, nullptr, 0, voicechatScratch.pcm, frameSamples, 0) == frameSamples;
         for (int i = 0; i < frameSamples; i++)
         {
-            plcOk = plcOk && ZA_ISFINITE_BITS(scratch.pcm[i]) && ZA_MATH_FABSF(scratch.pcm[i]) <= 1.5f;
-            plcPower += scratch.pcm[i] * scratch.pcm[i];
+            plcOk = plcOk && ZA_ISFINITE_BITS(voicechatScratch.pcm[i]) && ZA_MATH_FABSF(voicechatScratch.pcm[i]) <= 1.5f;
+            plcPower += voicechatScratch.pcm[i] * voicechatScratch.pcm[i];
         }
     }
     check(plcOk && plcPower < 5.0 * sig, "five lost frames concealed (PLC): whole frames, bounded, no blow-up");
@@ -2306,17 +2307,17 @@ void selftest_f()
         {
             for (int i = 0; i < blockSamples; i++)
             {
-                rng              = rng * 1664525u + 1013904223u;
-                scratch.block[i] = (static_cast<float>(rng >> 8) / 16777216.f - 0.5f) * 2.f * 0.05f * 32768.f * 1.732f;
+                rng = rng * 1664525u + 1013904223u;
+                voicechatScratch.block[i] = (static_cast<float>(rng >> 8) / 16777216.f - 0.5f) * 2.f * 0.05f * 32768.f * 1.732f;
             }
-            const float vad = rnnoise_process_frame(dn, scratch.denoised, scratch.block);
+            const float vad = rnnoise_process_frame(dn, voicechatScratch.denoised, voicechatScratch.block);
             if (b >= 50) // (after it settles)
             {
                 vadSum += vad;
                 for (int i = 0; i < blockSamples; i++)
                 {
-                    inP += static_cast<double>(scratch.block[i]) * scratch.block[i];
-                    outP += static_cast<double>(scratch.denoised[i]) * scratch.denoised[i];
+                    inP += static_cast<double>(voicechatScratch.block[i]) * voicechatScratch.block[i];
+                    outP += static_cast<double>(voicechatScratch.denoised[i]) * voicechatScratch.denoised[i];
                 }
             }
         }
@@ -2517,13 +2518,13 @@ void selftest_f()
         sfx_t* const    savedSfx     = sp.sfx;
         const History   savedHistory = history;
         sp.sfx                       = nullptr;
-        za::fill(scratch.pcm, 0.25f);
+        za::fill(voicechatScratch.pcm, 0.25f);
         history.askedAt        = -1.0;
         const long long before = sp.historyCount;
-        emit(sp, scratch.pcm, false);
+        emit(sp, voicechatScratch.pcm, false);
         const long long off = sp.historyCount - before;
         history.askedAt     = realtime;
-        emit(sp, scratch.pcm, false);
+        emit(sp, voicechatScratch.pcm, false);
         const long long on = sp.historyCount - before - off;
         history            = savedHistory;
         sp.sfx             = savedSfx;
@@ -2814,7 +2815,7 @@ void init()
     Cmd_AddCommand("vr_voicechat_mute", mute_f);
     Cmd_AddCommand("vr_voicechat_player_volume", volume_f);
     Cmd_AddCommand("vr_voicechat_players", players_f);
-    Cmd_AddCommand("vr_voicechat_report", report_f);
+    Cmd_AddCommand("vr_voicechat_report", voicechatReport_f);
     Cmd_AddCommand("vr_voicechat_reset", resetCounts_f);
     Cmd_AddCommand("vr_voicechat_selftest", selftest_f);
     Cmd_AddCommand("vr_voicechat_mic_check", micCheck_f);

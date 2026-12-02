@@ -384,7 +384,7 @@ struct ClientState
     LadderTest    ladderTest;
 };
 
-ClientState client; // seat-shared: the frame-driven tests' own (one at a time)
+ClientState flatmoveClient; // seat-shared: the frame-driven tests' own (one at a time)
 
 [[nodiscard]] bool keyHeld(const cvar_t& c)
 {
@@ -588,7 +588,7 @@ void testCheck(testkit::Tally& tally, const char* tag, bool ok, const char* what
 // go, ending in a crouch; let go, run again, slide again and jump in it: the speed along the floor kept in the air.
 void slideTestFrame()
 {
-    SlideTest& t = client.slideTest;
+    SlideTest& t = flatmoveClient.slideTest;
     if (t.phase == 0)
     {
         return;
@@ -833,7 +833,7 @@ void slideTestFrame()
 // down or back 16 units and more (the slide's charge: QC VR_KdTrig_SlideCharge). Then the verdict.
 void slideHitTestFrame()
 {
-    SlideHitTest& t = client.slideHitTest;
+    SlideHitTest& t = flatmoveClient.slideHitTest;
     if (t.phase == 0)
     {
         return;
@@ -985,7 +985,7 @@ void slideHitTestFrame()
 // of vr_flat_slide_steer's degrees in that time.
 void roughTestFrame()
 {
-    RoughTest& t = client.roughTest;
+    RoughTest& t = flatmoveClient.roughTest;
     if (t.phase == 0)
     {
         return;
@@ -1235,7 +1235,7 @@ constexpr int rampRunCount = static_cast<int>(sizeof(rampRuns) / sizeof(rampRuns
 
 void rampTestFrame()
 {
-    RampTest& t = client.rampTest;
+    RampTest& t = flatmoveClient.rampTest;
     if (t.phase == 0)
     {
         return;
@@ -1494,7 +1494,7 @@ void rampTestFrame()
 // move and roll, the wall's clamp, the hit box out of his box, the slower move.
 void leanTestFrame()
 {
-    LeanTest& t = client.leanTest;
+    LeanTest& t = flatmoveClient.leanTest;
     if (t.phase == 0)
     {
         return;
@@ -1735,7 +1735,7 @@ constexpr LeanMouseStep leanMouseSteps[] = {
 // vr_flat_lean_mouse 0 the look is Quake's own (no turn along a roll; off, the slant the lean gives).
 void leanMouseTestFrame()
 {
-    LeanMouseTest& t = client.leanMouseTest;
+    LeanMouseTest& t = flatmoveClient.leanMouseTest;
     if (t.phase == 0)
     {
         return;
@@ -1869,7 +1869,7 @@ void leanMouseTestFrame()
 // no shot, the ironsight waits; looking level again the ironsight comes.
 void proneTestFrame()
 {
-    ProneTest& t = client.proneTest;
+    ProneTest& t = flatmoveClient.proneTest;
     if (t.phase == 0)
     {
         return;
@@ -2104,7 +2104,7 @@ constexpr double proneDualDraw   = 0.5; // seconds after the pair is in his hand
 
 void proneDualTestFrame()
 {
-    ProneDualTest& t = client.proneDualTest;
+    ProneDualTest& t = flatmoveClient.proneDualTest;
     if (t.phase == 0)
     {
         return;
@@ -2329,7 +2329,7 @@ constexpr float mantleStandY    = -18.f; // his place in front of a block: its l
 
 void mantleTestFrame()
 {
-    MantleTest& t = client.mantleTest;
+    MantleTest& t = flatmoveClient.mantleTest;
     if (t.phase == 0)
     {
         return;
@@ -2751,7 +2751,9 @@ void mantleTestFrame()
                     if (t.armFrames > 0 && vr_flat_mantle_arms.value != 0.f)
                     {
                         constexpr float elbowFoldMin = 34.f; // (mantlehands: 40 before the hands sat vr_flat_mantle_hand_back back)
-                        constexpr float wristBendMax = 100.f;
+                        // (redmantle: 100 before mantlehands ff9bba4bf; with the hands vr_flat_mantle_hand_back 1 back,
+                        // third person bends them to 106..108 at lips 80..96, 99 at hand_back 0; first person 99)
+                        constexpr float wristBendMax = 110.f;
                         q_snprintf(line,
                                    sizeof(line),
                                    "lip %.0f: joints natural: elbow fold off %.0f main %.0f deg (tightest), wrist bend off %.0f main %.0f deg (widest)",
@@ -2813,7 +2815,7 @@ void mantleTestFrame()
 
 [[nodiscard]] bool mantleTestOn()
 {
-    return client.mantleTest.phase != 0;
+    return flatmoveClient.mantleTest.phase != 0;
 }
 
 void mantleTest_f()
@@ -2823,16 +2825,16 @@ void mantleTest_f()
         Con_Printf("vr_flatmantle_test: flat-screen play (-flatscreenmode) in a game you host, on map vrmantle\n");
         return;
     }
-    client.mantleTest       = MantleTest{};
-    client.mantleTest.phase = 1;
+    flatmoveClient.mantleTest       = MantleTest{};
+    flatmoveClient.mantleTest.phase = 1;
     if (Cmd_Argc() > 1)
     {
-        client.mantleTest.only  = za::max(0, Q_atoi(Cmd_Argv(1)));
-        client.mantleTest.index = client.mantleTest.only;
+        flatmoveClient.mantleTest.only  = za::max(0, Q_atoi(Cmd_Argv(1)));
+        flatmoveClient.mantleTest.index = flatmoveClient.mantleTest.only;
     }
     if (Cmd_Argc() > 2)
     {
-        client.mantleTest.shotEvery = za::max(0, Q_atoi(Cmd_Argv(2)));
+        flatmoveClient.mantleTest.shotEvery = za::max(0, Q_atoi(Cmd_Argv(2)));
     }
 }
 
@@ -3009,7 +3011,7 @@ constexpr LadderMap ladderMaps[] = {
 
 void ladderTestFrame()
 {
-    LadderTest& t = client.ladderTest;
+    LadderTest& t = flatmoveClient.ladderTest;
     if (t.phase == 0)
     {
         return;
@@ -3290,12 +3292,12 @@ void ladderTest_f()
             "kellbase1, AD's ad_test3: their trigger_ladder brushes; vrtesthall: its rungs on a wall)\n");
         return;
     }
-    client.ladderTest       = LadderTest{};
-    client.ladderTest.phase = 1;
+    flatmoveClient.ladderTest       = LadderTest{};
+    flatmoveClient.ladderTest.phase = 1;
     if (Cmd_Argc() > 1)
     {
-        client.ladderTest.only  = za::max(0, Q_atoi(Cmd_Argv(1)));
-        client.ladderTest.index = client.ladderTest.only;
+        flatmoveClient.ladderTest.only  = za::max(0, Q_atoi(Cmd_Argv(1)));
+        flatmoveClient.ladderTest.index = flatmoveClient.ladderTest.only;
     }
 }
 
@@ -3625,10 +3627,10 @@ void slideTest_f()
         Con_Printf("vr_flatslide_test: flat-screen play (-flatscreenmode) in a game you host\n");
         return;
     }
-    client.slideTest       = SlideTest{};
-    client.slideTest.phase = 1;
+    flatmoveClient.slideTest       = SlideTest{};
+    flatmoveClient.slideTest.phase = 1;
     progs::ServerVm vm;
-    client.slideTest.phaseAt = qcvm->time;
+    flatmoveClient.slideTest.phaseAt = qcvm->time;
 }
 
 void slideHitTest_f()
@@ -3638,11 +3640,11 @@ void slideHitTest_f()
         Con_Printf("vr_flatslide_hit_test: flat-screen play (-flatscreenmode) in a game you host\n");
         return;
     }
-    client.slideHitTest       = SlideHitTest{};
-    client.slideHitTest.phase = 1;
-    client.slideHitTest.which = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0 ? 1 : 0;
+    flatmoveClient.slideHitTest       = SlideHitTest{};
+    flatmoveClient.slideHitTest.phase = 1;
+    flatmoveClient.slideHitTest.which = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0 ? 1 : 0;
     progs::ServerVm vm;
-    client.slideHitTest.phaseAt = qcvm->time;
+    flatmoveClient.slideHitTest.phaseAt = qcvm->time;
 }
 
 void roughTest_f()
@@ -3652,10 +3654,10 @@ void roughTest_f()
         Con_Printf("vr_flatslide_rough_test: flat-screen play (-flatscreenmode) in a game you host, in vrtesthall\n");
         return;
     }
-    client.roughTest       = RoughTest{};
-    client.roughTest.phase = 1;
+    flatmoveClient.roughTest       = RoughTest{};
+    flatmoveClient.roughTest.phase = 1;
     progs::ServerVm vm;
-    client.roughTest.phaseAt = qcvm->time;
+    flatmoveClient.roughTest.phaseAt = qcvm->time;
 }
 
 void rampTest_f()
@@ -3666,11 +3668,11 @@ void rampTest_f()
             "vr_flatslide_ramp_test [1: every frame]: slides down and up e1m1's ramps; flat-screen play (-flatscreenmode) in e1m1, a game you host\n");
         return;
     }
-    client.rampTest         = RampTest{};
-    client.rampTest.phase   = 1;
-    client.rampTest.verbose = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0;
+    flatmoveClient.rampTest         = RampTest{};
+    flatmoveClient.rampTest.phase   = 1;
+    flatmoveClient.rampTest.verbose = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0;
     progs::ServerVm vm;
-    client.rampTest.phaseAt = qcvm->time;
+    flatmoveClient.rampTest.phaseAt = qcvm->time;
 }
 
 void leanTest_f()
@@ -3682,17 +3684,17 @@ void leanTest_f()
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "wall"))
     {
-        if (client.leanTest.phase == 6)
+        if (flatmoveClient.leanTest.phase == 6)
         {
-            seatView().lean.cmdL    = true;
-            client.leanTest.phase   = 7;
-            client.leanTest.phaseAt = vr_gametime;
+            seatView().lean.cmdL            = true;
+            flatmoveClient.leanTest.phase   = 7;
+            flatmoveClient.leanTest.phaseAt = vr_gametime;
         }
         return;
     }
-    client.leanTest         = LeanTest{};
-    client.leanTest.phase   = 1;
-    client.leanTest.phaseAt = vr_gametime;
+    flatmoveClient.leanTest         = LeanTest{};
+    flatmoveClient.leanTest.phase   = 1;
+    flatmoveClient.leanTest.phaseAt = vr_gametime;
 }
 
 void leanMouseTest_f()
@@ -3702,10 +3704,10 @@ void leanMouseTest_f()
         Con_Printf("vr_flatleanmouse_test: flat-screen play (-flatscreenmode) in a game you host\n");
         return;
     }
-    client.leanMouseTest         = LeanMouseTest{};
-    client.leanMouseTest.cvarWas = vr_flat_lean_mouse.value;
-    client.leanMouseTest.phase   = 1;
-    client.leanMouseTest.phaseAt = vr_gametime;
+    flatmoveClient.leanMouseTest         = LeanMouseTest{};
+    flatmoveClient.leanMouseTest.cvarWas = vr_flat_lean_mouse.value;
+    flatmoveClient.leanMouseTest.phase   = 1;
+    flatmoveClient.leanMouseTest.phaseAt = vr_gametime;
 }
 
 void proneTest_f()
@@ -3715,9 +3717,9 @@ void proneTest_f()
         Con_Printf("vr_flatprone_test: flat-screen play (-flatscreenmode) in a game you host, a weapon held\n");
         return;
     }
-    client.proneTest         = ProneTest{};
-    client.proneTest.phase   = 1;
-    client.proneTest.phaseAt = vr_gametime;
+    flatmoveClient.proneTest         = ProneTest{};
+    flatmoveClient.proneTest.phase   = 1;
+    flatmoveClient.proneTest.phaseAt = vr_gametime;
 }
 
 void proneDualTest_f()
@@ -3727,8 +3729,8 @@ void proneDualTest_f()
         Con_Printf("vr_flatpronedual_test: flat-screen play (-flatscreenmode) in a game you host, room to lie down\n");
         return;
     }
-    client.proneDualTest = ProneDualTest{};
-    ProneDualTest& t     = client.proneDualTest;
+    flatmoveClient.proneDualTest = ProneDualTest{};
+    ProneDualTest& t             = flatmoveClient.proneDualTest;
     // (The pairs asked for, main:off weapon ids; none: the common ones, the shotguns, the nail guns, the launchers, the
     // lightning gun, the grunt's gun, a mixed pair, the nail pistols.)
     constexpr int common[][2] = {{4, 4}, {5, 5}, {6, 6}, {7, 7}, {8, 8}, {10, 10}, {11, 11}, {15, 15}, {4, 6}, {29, 29}};
@@ -3739,7 +3741,7 @@ void proneDualTest_f()
         if (!colon)
         {
             Con_Printf("vr_flatpronedual_test: pairs are main:off weapon ids (\"%s\")\n", a);
-            client.proneDualTest = ProneDualTest{};
+            flatmoveClient.proneDualTest = ProneDualTest{};
             return;
         }
         t.pairs[t.pairCount][0] = atoi(a);
@@ -3759,7 +3761,7 @@ void proneDualTest_f()
     t.phaseAt = vr_gametime;
 }
 
-void status_f()
+void flatmoveStatus_f()
 {
     Con_Printf("flatmove: lean %.2f (eye %.1f %.1f %.1f, roll %.1f), sliding %d (pose %.2f, drop %.1f)",
                leanShare(),
@@ -3820,7 +3822,7 @@ void init()
     Cmd_AddCommand("vr_flatmantle_test", mantleTest_f);
     Cmd_AddCommand("vr_flatladder_test", ladderTest_f);
     Cmd_AddCommand("vr_rung_grip_test", rungTest_f);
-    Cmd_AddCommand("vr_flatmove_status", status_f);
+    Cmd_AddCommand("vr_flatmove_status", flatmoveStatus_f);
 }
 
 void frame(bool on)

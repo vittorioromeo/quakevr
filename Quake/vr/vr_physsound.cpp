@@ -199,7 +199,7 @@ struct Slide
 };
 
 // The server's state (the main thread): the precache indices, the props' sound state, this frame's hits and slides.
-struct State
+struct PhyssoundState
 {
     Indices           impacts[materialCount][3];
     Indices           scrapes[materialCount];
@@ -213,7 +213,7 @@ struct State
     za::U32           frames{1};
     int               played{0}, skipped{0}; // the frame's impacts (vr_debug_physsound 2)
 };
-State state;
+PhyssoundState state;
 
 // The frame's buffers (the main thread).
 struct PhysSoundScratch
@@ -224,7 +224,7 @@ struct PhysSoundScratch
         return qvr::mem::list(stillScraping);
     }
 };
-mem::Scratch<PhysSoundScratch> scratch{"physsound"};
+mem::Scratch<PhysSoundScratch> physsoundScratch{"physsound"};
 
 [[nodiscard]] bool debug(int level = 1)
 {
@@ -880,7 +880,7 @@ void frameEnd()
     state.slides.clear();
 
     // The scrapes whose prop didn't slide this frame stop.
-    za::Vector<int>& still = scratch.stillScraping;
+    za::Vector<int>& still = physsoundScratch.stillScraping;
     still.clear();
     for (const int num : state.scraping)
     {

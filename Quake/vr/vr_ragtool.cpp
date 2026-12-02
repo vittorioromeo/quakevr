@@ -1090,7 +1090,7 @@ void grab_f()
     }
 }
 
-void status_f()
+void ragtoolStatus_f()
 {
     setStatus();
     Con_Printf("ragtool: %s, %s\n", tool.on ? "on" : "off", tool.status);
@@ -1164,7 +1164,7 @@ void init()
     Cmd_AddCommand("vr_ragtool_reset", reset_f);
     Cmd_AddCommand("vr_ragtool_save", save_f);
     Cmd_AddCommand("vr_ragtool_load", load_f);
-    Cmd_AddCommand("vr_ragtool_status", status_f);
+    Cmd_AddCommand("vr_ragtool_status", ragtoolStatus_f);
 }
 
 void serverFrame()

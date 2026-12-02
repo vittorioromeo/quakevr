@@ -97,7 +97,7 @@ struct Rule
     int         skip;
 };
 
-const Rule rules[] = {
+const Rule weaponstudioRules[] = {
     {"w_", Group::Weights, 2},        {"reload_", Group::Reload, 7},
     {"em_", Group::Embedded, 3},      {"embed", Group::Embedded, 0},
     {"bl_", Group::Blade, 3},         {"hol_", Group::Holstered, 4},
@@ -330,7 +330,7 @@ void buildTable()
         q_strlcpy(e.name, name, sizeof(e.name));
         e.group  = Group::Other;
         int skip = 0;
-        for (const Rule& r : rules)
+        for (const Rule& r : weaponstudioRules)
         {
             if (startsWith(name, r.prefix))
             {

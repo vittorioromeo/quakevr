@@ -61,7 +61,7 @@ using weapons::Key;
 // large: long, outdoors: dull, sparse, with a distant echo); casings: the tinks brighter with a metal ring, or duller
 // with a wooden knock.
 
-enum Kind : int
+enum GunsfxKind : int
 {
     KindShot,  // shotguns, the revolver, the grunts' shotguns
     KindLight, // nails, the enforcers' lasers, the plasma gun
@@ -157,7 +157,7 @@ constexpr LayeredSound gunLayers[] = {
 struct ShotSound
 {
     const char* name;
-    Kind        kind;
+    GunsfxKind  kind;
     const char* mech;
     float       mechGain;
     float       thumpGain;
@@ -676,7 +676,7 @@ void clear()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the guns' recent shots and punches.
-mem::Reset clientStateReset{"gunsfx", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset gunsfxClientStateReset{"gunsfx", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
 
 } // namespace qvr::gunsfx

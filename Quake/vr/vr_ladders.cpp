@@ -238,14 +238,14 @@ struct LadderState
     int               ghostFrame{-1};
     Pose              ghostPose;
 };
-LadderState state; // seat-shared: the server's ladders (one server) and the toolgun's ghost
+LadderState laddersState; // seat-shared: the server's ladders (one server) and the toolgun's ghost
 
 void forgetAll()
 {
-    state.built.clear();
-    state.drawn.clear();
-    state.tubes.clear();
-    state.ghost = false;
+    laddersState.built.clear();
+    laddersState.drawn.clear();
+    laddersState.tubes.clear();
+    laddersState.ghost = false;
     forgetLookFailures();
 }
 // seat-shared: the server's reset hook
@@ -273,7 +273,7 @@ struct DrawScratch
     }
 };
 // seat-shared: scratch
-mem::Scratch<DrawScratch> scratch{"ladders"};
+mem::Scratch<DrawScratch> laddersScratch{"ladders"};
 coil::Cord                cord;            // seat-shared: the draw's (one piece at a time)
 int                       builtFrame = -1; // seat-shared: the host frame the pieces were made for
 const glm::vec3           keyLight   = glm::normalize(glm::vec3{0.3f, 0.2f, 1.f}); // (the climbing poles')
@@ -376,12 +376,12 @@ void setBox(edict_t* e, const Pose& s)
 // The ids of ladder `num`'s brushes (into scratch.ids).
 void brushIds(int num)
 {
-    scratch.ids.clear();
+    laddersScratch.ids.clear();
     brushes::forEach([num](const brushes::Brush& b)
     {
         if (b.group == groupBase + num)
         {
-            scratch.ids.pushBack(b.id);
+            laddersScratch.ids.pushBack(b.id);
         }
     });
 }
@@ -389,7 +389,7 @@ void brushIds(int num)
 void removeBrushes(int num)
 {
     brushIds(num);
-    for (const int id : scratch.ids)
+    for (const int id : laddersScratch.ids)
     {
         (void)brushes::remove(id);
     }
@@ -403,7 +403,7 @@ void showBrushes(int num, bool shown)
         return;
     }
     brushIds(num);
-    for (const int id : scratch.ids)
+    for (const int id : laddersScratch.ids)
     {
         const int en = brushes::entityOf(id);
         if (en > 0)
@@ -520,7 +520,7 @@ void makeBrushes(int num, const Pose& s)
 
 [[nodiscard]] Built* builtOf(int num)
 {
-    for (Built& b : state.built)
+    for (Built& b : laddersState.built)
     {
         if (b.num == num)
         {
@@ -537,8 +537,8 @@ void keep(int num, edict_t* e, const Pose& s)
     Built* b = builtOf(num);
     if (!b)
     {
-        state.built.pushBack(Built{num, false, false, s, s, 0});
-        b = &state.built.back();
+        laddersState.built.pushBack(Built{num, false, false, s, s, 0});
+        b = &laddersState.built.back();
         // (A saved game's, made again from its lines: they are where it is. One from before laddertex -- no brackets,
         // the map's texture -- is made again.)
         const bool textured = lookTexture(lookOf(s.p.metal)) != nullptr;
@@ -595,28 +595,28 @@ void keep(int num, edict_t* e, const Pose& s)
 // The drawing.
 
 // One straight tube from `a` to `b` (points every `piece` units at most), `thick` across.
-void tube(const glm::vec3& a,
-          const glm::vec3& b,
-          float            thick,
-          float            piece,
-          const Pose&      s,
-          float            alpha,
-          bool             square,
-          const glm::vec3& eye)
+void laddersTube(const glm::vec3& a,
+                 const glm::vec3& b,
+                 float            thick,
+                 float            piece,
+                 const Pose&      s,
+                 float            alpha,
+                 bool             square,
+                 const glm::vec3& eye)
 {
     const float len = glm::length(b - a);
     const int   n   = za::max(1, static_cast<int>(za::floor(len / piece)) + 1);
-    scratch.points.clear();
+    laddersScratch.points.clear();
     for (int i = 0; i <= n; i++)
     {
-        scratch.points.pushBack(glm::mix(a, b, static_cast<float>(i) / static_cast<float>(n)));
+        laddersScratch.points.pushBack(glm::mix(a, b, static_cast<float>(i) / static_cast<float>(n)));
     }
     coil::Style style;
     style.wireRadius = 0.5f * thick / units::metresToUnits();
     style.albedo     = s.p.metal ? metalAlbedo : woodAlbedo;
-    cord.shape(scratch.points.data(), scratch.points.size(), style);
+    cord.shape(laddersScratch.points.data(), laddersScratch.points.size(), style);
     int sides = 0;
-    if (!cord.build(eye, scratch.rings, sides))
+    if (!cord.build(eye, laddersScratch.rings, sides))
     {
         return;
     }
@@ -625,19 +625,19 @@ void tube(const glm::vec3& a,
         // (A wooden rail: a square bar, a face to the climber.)
         sides             = 4;
         const glm::vec3 f = forwardOf(s.yaw);
-        for (gfx::TubeRing& r : scratch.rings)
+        for (gfx::TubeRing& r : laddersScratch.rings)
         {
             r.across = glm::vec4{f, 0.f};
         }
     }
     Piece pc;
-    pc.batch   = gfx::uploadTube(scratch.rings);
+    pc.batch   = gfx::uploadTube(laddersScratch.rings);
     pc.sides   = sides;
     pc.albedo  = cord.albedo();
     pc.flat    = square;
     pc.pattern = s.p.metal ? metalPattern : woodPattern;
     pc.alpha   = alpha;
-    scratch.pieces.pushBack(pc);
+    laddersScratch.pieces.pushBack(pc);
 }
 
 void pieces(const Pose& s, float alpha, const glm::vec3& eye)
@@ -648,21 +648,21 @@ void pieces(const Pose& s, float alpha, const glm::vec3& eye)
     const float     half = railHalf(p);
     for (const float y : {-half, half})
     {
-        tube(at(standoff, y, 0.f), at(standoff, y, p.length), p.rail, railPiece, s, alpha, !p.metal, eye);
+        laddersTube(at(standoff, y, 0.f), at(standoff, y, p.length), p.rail, railPiece, s, alpha, !p.metal, eye);
         if (p.wall)
         {
             // Brackets to the wall, near its foot and its top.
             const float inset = za::min(12.f, 0.25f * p.length);
             for (const float z : {inset, p.length - inset})
             {
-                tube(at(standoff - 0.5f * p.rail, y, z), at(0.f, y, z), p.rail * bracketScale, railPiece, s, alpha, false, eye);
+                laddersTube(at(standoff - 0.5f * p.rail, y, z), at(0.f, y, z), p.rail * bracketScale, railPiece, s, alpha, false, eye);
             }
         }
     }
     for (int k = 1; k <= rungCount(p); k++)
     {
         const float z = rungHeight(p, k);
-        tube(at(standoff, -half, z), at(standoff, half, z), p.rung, railPiece, s, alpha, false, eye);
+        laddersTube(at(standoff, -half, z), at(standoff, half, z), p.rung, railPiece, s, alpha, false, eye);
     }
 }
 
@@ -672,7 +672,7 @@ void pieces(const Pose& s, float alpha, const glm::vec3& eye)
 // (the flat ladder), in a headset by the mock's hands (a climb_plays.py play: hand over hand up its rungs). Its brushes
 // there once each and drawn with its look's texture (no tubes); the feet at least testRise over the floor with a hand on it (VR) or on the flat ladder.
 
-struct Test
+struct LaddersTest
 {
     int            stage{0};
     int            frames{0};
@@ -688,7 +688,7 @@ struct Test
     int            flatBefore{0};
     bool           flatClimbed{false};
 };
-Test                  test; // seat-shared: a debug test (one at a time)
+LaddersTest           test; // seat-shared: a debug test (one at a time)
 constexpr const char* testName = "vr_ladder_test";
 constexpr float       testRise = 64.f; // units the feet must climb (flat: three rungs)
 constexpr float testVrRise = 40.f;  // ... in a headset: hand over hand, each hand on a rung (the play's fixed reaches
@@ -861,7 +861,7 @@ void testFrame()
             // (laddertex) Seen as the world, with its look's texture (id1's, loaded whatever the map), and no tubes.
             int seen = 0;
             brushIds(test.ladder);
-            for (const int id : scratch.ids)
+            for (const int id : laddersScratch.ids)
             {
                 const int en = brushes::entityOf(id);
                 seen += en > 0 && progs::fieldFloatOr(EDICT_NUM(en), progs::fields().alpha, 0.f) == 1.f ? 1 : 0;
@@ -875,7 +875,9 @@ void testFrame()
                                 textured ? "loaded" : "NOT loaded",
                                 seen,
                                 want));
-            test.tally.check(state.tubes.empty(), testName, va("no tubes drawn (%d)", static_cast<int>(state.tubes.size())));
+            test.tally.check(laddersState.tubes.empty(),
+                             testName,
+                             va("no tubes drawn (%d)", static_cast<int>(laddersState.tubes.size())));
             bool climbing   = false;
             test.flatBefore = climb::flatLadders(pl, climbing);
             test.maxFeet    = pl->v.origin[2] + pl->v.mins[2];
@@ -936,7 +938,7 @@ void testFrame()
     }
 }
 
-void test_f()
+void laddersTest_f()
 {
     if (!sv.active || !fieldsThere() || Cmd_Argc() < 3 || (!ZA_STRCMP(Cmd_Argv(1), "vr") && Cmd_Argc() < 4))
     {
@@ -948,7 +950,7 @@ void test_f()
         testkit::verdict(testName, 0, 1);
         return;
     }
-    test       = Test{};
+    test       = LaddersTest{};
     test.vr    = !ZA_STRCMP(Cmd_Argv(1), "vr");
     test.metal = !ZA_STRCMP(Cmd_Argv(2), "metal");
     if (test.vr)
@@ -1158,7 +1160,7 @@ int pick(const glm::vec3& from, const glm::vec3& dir, float range, float& distan
 {
     int best = 0;
     distance = range;
-    for (const Built& b : state.built)
+    for (const Built& b : laddersState.built)
     {
         if (b.num <= 0 || b.num >= qcvm->num_edicts || EDICT_NUM(b.num)->free)
         {
@@ -1209,17 +1211,17 @@ void edictFreed(int num)
     {
         return;
     }
-    za::vectorEraseIf(state.built, [num](const Built& b) { return b.num == num; });
+    za::vectorEraseIf(laddersState.built, [num](const Built& b) { return b.num == num; });
     removeBrushes(num);
 }
 
 void frame()
 {
-    state.drawn.clear();
-    state.tubes.clear();
+    laddersState.drawn.clear();
+    laddersState.tubes.clear();
     if (!sv.active || !sv.worldmodel || !fieldsThere())
     {
-        state.built.clear();
+        laddersState.built.clear();
         return;
     }
     const progs::ServerVm vm;
@@ -1231,14 +1233,14 @@ void frame()
             continue;
         }
         const Pose s = poseOf(e);
-        state.drawn.pushBack(s);
+        laddersState.drawn.pushBack(s);
         keep(i, e, s);
         if (drawnAsTubes(i, s))
         {
-            state.tubes.pushBack(s);
+            laddersState.tubes.pushBack(s);
         }
     }
-    za::vectorEraseIf(state.built,
+    za::vectorEraseIf(laddersState.built,
                       [](const Built& b)
     {
         return b.num >= qcvm->num_edicts || EDICT_NUM(b.num)->free ||
@@ -1250,7 +1252,7 @@ void frame()
 int drawnNear(const glm::vec3& at, float within)
 {
     int n = 0;
-    for (const Pose& s : state.drawn)
+    for (const Pose& s : laddersState.drawn)
     {
         n += glm::length(s.foot - at) <= within ? 1 : 0;
     }
@@ -1259,15 +1261,15 @@ int drawnNear(const glm::vec3& at, float within)
 
 void setGhost(const glm::vec3& foot, float yaw, const Params& p)
 {
-    state.ghost      = true;
-    state.ghostFrame = host_framecount;
-    state.ghostPose  = Pose{foot, yaw, p};
+    laddersState.ghost      = true;
+    laddersState.ghostFrame = host_framecount;
+    laddersState.ghostPose  = Pose{foot, yaw, p};
 }
 
 void drawOpaque()
 {
-    const bool ghost = state.ghost && host_framecount - state.ghostFrame <= 1;
-    if (state.tubes.empty() && !ghost)
+    const bool ghost = laddersState.ghost && host_framecount - laddersState.ghostFrame <= 1;
+    if (laddersState.tubes.empty() && !ghost)
     {
         return;
     }
@@ -1275,19 +1277,19 @@ void drawOpaque()
     {
         QVR_PROFILE("ladders build");
         builtFrame = host_framecount;
-        scratch.pieces.clear();
+        laddersScratch.pieces.clear();
         const glm::vec3 eye = vecOf(r_refdef.vieworg);
-        for (const Pose& s : state.tubes)
+        for (const Pose& s : laddersState.tubes)
         {
             pieces(s, 1.f, eye);
         }
         if (ghost)
         {
-            pieces(state.ghostPose, ghostAlpha, eye);
+            pieces(laddersState.ghostPose, ghostAlpha, eye);
         }
     }
     QVR_GPU_PROFILE("ladders draw");
-    for (const Piece& pc : scratch.pieces)
+    for (const Piece& pc : laddersScratch.pieces)
     {
         if (pc.batch.count)
         {
@@ -1298,7 +1300,7 @@ void drawOpaque()
 
 void registerCommands()
 {
-    Cmd_AddCommand(testName, test_f);
+    Cmd_AddCommand(testName, laddersTest_f);
     Cmd_AddCommand("vr_ladder_spawn", spawn_f);
 }
 

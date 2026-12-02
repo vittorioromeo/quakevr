@@ -216,7 +216,7 @@ void info_f()
 
 // vr_stuck_test <x> <y> <z>: the first player put there as if it had walked there (its last free spot too, so Quake's
 // "back to where it was" cannot free it): a spot in a wall or a door tests vr_unstick.
-void test_f()
+void unstickTest_f()
 {
     if (!sv.active || svs.maxclients < 1 || Cmd_Argc() < 4)
     {
@@ -351,7 +351,7 @@ void sink_f()
 void init()
 {
     Cmd_AddCommand("vr_stuck_info", info_f);
-    Cmd_AddCommand("vr_stuck_test", test_f);
+    Cmd_AddCommand("vr_stuck_test", unstickTest_f);
     Cmd_AddCommand("vr_stuck_trace", trace_f);
     Cmd_AddCommand("vr_stuck_sink", sink_f);
 }

@@ -113,7 +113,7 @@ struct FrameScratch
         return mem::list(lights, local, pairs, keep, sums, texels, reach, dirty);
     }
 };
-mem::Scratch<FrameScratch> scratch{"dlightmap"};
+mem::Scratch<FrameScratch> dlightmapScratch{"dlightmap"};
 
 int  builtFrame  = -1;    // host_framecount of the last build
 bool frameActive = false; // this frame's lights are in the lightmap (the views draw the world without the loop)
@@ -183,7 +183,7 @@ void makeTexture()
     }
     dlWidth                    = lightmap_width;
     dlHeight                   = lightmap_height;
-    za::Vector<unsigned>& dark = scratch.texels;
+    za::Vector<unsigned>& dark = dlightmapScratch.texels;
     dark.assign(static_cast<za::SizeT>(dlWidth) * static_cast<za::SizeT>(dlHeight), 0u);
     glGenTextures(1, &dlTexture);
     bindLightmap();
@@ -218,7 +218,7 @@ void upload(int x, int y, int w, int h, const unsigned* texels)
             // (a block the texture holds as it is already, a surface lit the same as last frame: not sent again)
             if (changed || (static_cast<int>(r_perf_off.value) & 8))
             {
-                scratch.dirty.pushBack({0, x, y, w, h});
+                dlightmapScratch.dirty.pushBack({0, x, y, w, h});
             }
             else
             {
@@ -268,7 +268,7 @@ void beginUploads()
         atlasValid = true;
     }
     merging = !(static_cast<int>(r_perf_off.value) & 2);
-    scratch.dirty.clear();
+    dlightmapScratch.dirty.clear();
     for (Band& b : bands)
     {
         b = Band{};
@@ -283,7 +283,7 @@ constexpr int mergeTexels     = 1024;
 constexpr int mergeTexelsWide = 4096; // questopt5-9: r_perf_off 2048 (the A/B)
 void          uploadMerged()
 {
-    za::Vector<Block>& dirty = scratch.dirty;
+    za::Vector<Block>& dirty = dlightmapScratch.dirty;
     if (dirty.empty())
     {
         return;
@@ -377,7 +377,7 @@ void endUploads()
 // The block dark again in the light texture.
 void restore(const Block& b)
 {
-    za::Vector<unsigned>& t = scratch.texels;
+    za::Vector<unsigned>& t = dlightmapScratch.texels;
     t.assign(static_cast<za::SizeT>(b.w) * static_cast<za::SizeT>(b.h), 0u);
     upload(b.x, b.y, b.w, b.h, t.data());
 }
@@ -486,7 +486,7 @@ void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* fi
         const glm::vec3         cs = ds * static_cast<float>(smax - 1), ct = dt * static_cast<float>(tmax - 1);
         const glm::vec3         lo = glm::min(glm::min(p0, p0 + cs), glm::min(p0 + ct, p0 + cs + ct)) - glm::vec3(1.f);
         const glm::vec3         hi = glm::max(glm::max(p0, p0 + cs), glm::max(p0 + ct, p0 + cs + ct)) + glm::vec3(1.f);
-        za::Vector<glm::ivec2>& reach = scratch.reach;
+        za::Vector<glm::ivec2>& reach = dlightmapScratch.reach;
         reach.clear();
         for (const glm::ivec2* pr = first; pr != last; pr++)
         {
@@ -539,7 +539,7 @@ void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* fi
     first = reachFirst;
     last  = reachLast;
 
-    za::Vector<glm::vec3>& sums = scratch.sums;
+    za::Vector<glm::vec3>& sums = dlightmapScratch.sums;
     sums.assign(static_cast<za::SizeT>(smax) * static_cast<za::SizeT>(tmax), glm::vec3(0.f));
     bool any = false;
     for (const glm::ivec2* pr = first; pr != last; pr++)
@@ -604,21 +604,21 @@ void lightSurface(const msurface_t* s, const Light* lights, const glm::ivec2* fi
     // C5g: the block in the light texture, at the surface's first style's place in the lightmap (the shader reads it
     // where it reads that style), the light as the per-pixel loop's dynamic_light, packed (packLight).
     const int             w      = smax;
-    za::Vector<unsigned>& texels = scratch.texels;
+    za::Vector<unsigned>& texels = dlightmapScratch.texels;
     texels.resize(static_cast<za::SizeT>(w) * static_cast<za::SizeT>(tmax));
     for (za::SizeT i = 0; i < texels.size(); i++)
     {
         texels[i] = packLight(sums[i]);
     }
     upload(x0, y0, w, tmax, texels.data());
-    scratch.keep.pushBack({index, x0, y0, w, tmax});
+    dlightmapScratch.keep.pushBack({index, x0, y0, w, tmax});
     written.surfStamp[static_cast<za::SizeT>(index)] = frameStamp;
 }
 
 // The pairs sorted by surface, each surface lit once with its lights.
 void lightPairs(const Light* lights, bool darkplaces, float angle)
 {
-    za::Vector<glm::ivec2>& pairs  = scratch.pairs;
+    za::Vector<glm::ivec2>& pairs  = dlightmapScratch.pairs;
     za::Vector<int>&        stamps = written.surfStamp;
     za::quickSort(pairs.begin(), pairs.end(), [](const glm::ivec2& p, const glm::ivec2& q) {
         return p.x != q.x ? p.x < q.x : p.y < q.y;
@@ -659,7 +659,7 @@ void build()
     const float angle      = za::clamp(vr_dlight_angle.value, 0.f, 1.f);
 
     // The frame's lights (not one view's: both eyes read the same lightmap), as R_PushDlights sends them
-    za::Vector<Light>& lights = scratch.lights;
+    za::Vector<Light>& lights = dlightmapScratch.lights;
     lights.clear();
     if (r_dynamic.value)
     {
@@ -694,8 +694,8 @@ void build()
         }
     }
 
-    scratch.keep.clear();
-    za::Vector<glm::ivec2>& pairs = scratch.pairs;
+    dlightmapScratch.keep.clear();
+    za::Vector<glm::ivec2>& pairs = dlightmapScratch.pairs;
     pairs.clear();
     VR_ProfileBegin("dlightmap world");
     for (za::SizeT i = 0; i < lights.size(); i++)
@@ -716,7 +716,7 @@ void build()
             continue;
         }
         const qmodel_t*    m     = ent->model;
-        za::Vector<Light>& local = scratch.local;
+        za::Vector<Light>& local = dlightmapScratch.local;
         local.clear();
         pairs.clear();
         const glm::vec3 o{ent->origin[0], ent->origin[1], ent->origin[2]};
@@ -761,7 +761,7 @@ void build()
         }
     }
     written.blocks.clear();
-    for (const Block& b : scratch.keep)
+    for (const Block& b : dlightmapScratch.keep)
     {
         written.blocks.pushBack(b);
     }
@@ -810,7 +810,7 @@ void info_f()
     Con_Printf("vr_gl_world_dlmap %g: %s; %d lights, %d texel blocks with light added, last build %.3f ms (CPU)%s\n",
                vr_gl_world_dlmap.value,
                frameActive ? "active" : "off",
-               static_cast<int>(scratch.lights.size()),
+               static_cast<int>(dlightmapScratch.lights.size()),
                static_cast<int>(written.blocks.size()),
                lastMs,
                glprogs.world_unlit[0][0] ? "" : " (no unlit world form: the ES profile only)");
@@ -828,7 +828,7 @@ void info_f()
         reachStats.pairs,
         reachStats.checked,
         reachStats.differed);
-    for (const Light& l : scratch.lights)
+    for (const Light& l : dlightmapScratch.lights)
     {
         Con_Printf("  light at %.1f %.1f %.1f radius %.1f colour %.3f %.3f %.3f minlight %.2f spot %.2f %.2f %.2f %.2f\n",
                    l.pos.x,

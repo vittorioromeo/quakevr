@@ -120,7 +120,7 @@ struct Body
     bool            dirty{true}; // its rows to write
 };
 
-struct State
+struct DentsState
 {
     ankerl::unordered_dense::map<const entity_t*, Body>                  bodies; // (each its own block of rows)
     ankerl::unordered_dense::map<const qmodel_t*, za::Vector<glm::vec3>> rest; // a model's triangles in pose 0 (units)
@@ -132,7 +132,7 @@ struct State
         return mem::list(bodies, rest, restVerts, flesh, fleshNext);
     }
 };
-mem::Cache<State> state{"flesh dents", mem::MapChange | mem::GameDirChange | mem::ModelReload};
+mem::Cache<DentsState> dentsState{"flesh dents", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 
 GLuint  buffer    = 0;                     // the rows (SSBO 12), maxBodies blocks
 float   seenDepth = -1.f, seenSize = -1.f; // the scales the rows were written with
@@ -150,7 +150,7 @@ int     strikes       = 0;
 // A model's triangles in its rest pose (pose 0, model units), as vr_modelcollide.cpp's trianglesOf orders them.
 const za::Vector<glm::vec3>* restOf(const qmodel_t* model)
 {
-    za::Vector<glm::vec3>& out = state.rest[model];
+    za::Vector<glm::vec3>& out = dentsState.rest[model];
     if (!out.empty())
     {
         return &out;
@@ -171,7 +171,7 @@ const za::Vector<glm::vec3>* restOf(const qmodel_t* model)
     const auto* verts   = reinterpret_cast<const trivertx_t*>(base + hdr->vertexes); // pose 0
     const int   n       = hdr->numindexes / 3 * 3;
     out.reserve(static_cast<za::SizeT>(n));
-    za::Vector<za::U16>& corners = state.restVerts[model];
+    za::Vector<za::U16>& corners = dentsState.restVerts[model];
     corners.clear();
     for (int i = 0; i < n; i++)
     {
@@ -200,13 +200,13 @@ const za::Vector<glm::vec3>* restOf(const qmodel_t* model)
 // a death, a muzzle flash, on a model with no rig too (AD's). Flesh within fleshFade of either (rest pose) fades out.
 const Flesh& fleshOf(const qmodel_t* model, const aliashdr_t* hdr)
 {
-    const auto [it, made] = state.flesh.try_emplace(model);
+    const auto [it, made] = dentsState.flesh.try_emplace(model);
     Flesh& f              = it->second;
     if (!made)
     {
         return f;
     }
-    const za::Vector<za::U16>& corners = state.restVerts[model];
+    const za::Vector<za::U16>& corners = dentsState.restVerts[model];
     const int                  nv      = hdr->numverts;
     const auto*                base    = reinterpret_cast<const byte*>(hdr);
     const auto*                verts   = reinterpret_cast<const trivertx_t*>(base + hdr->vertexes);
@@ -363,10 +363,10 @@ const Flesh& fleshOf(const qmodel_t* model, const aliashdr_t* hdr)
     }
     // Its table's rows: none when every vertex is flesh (the shader's header 0).
     const int rows = (hdr->numverts_vbo + 3) / 4;
-    if (f.notFlesh > 0 && state.fleshNext + rows <= fleshRows)
+    if (f.notFlesh > 0 && dentsState.fleshNext + rows <= fleshRows)
     {
-        f.row = state.fleshNext;
-        state.fleshNext += rows;
+        f.row = dentsState.fleshNext;
+        dentsState.fleshNext += rows;
     }
     return f;
 }
@@ -529,7 +529,7 @@ void add(Body& b, const Dent& d)
 // The body of `e` (made, with a block of rows, if it has none): null if past the pool and none can be freed.
 Body* bodyOf(const entity_t* e, const qmodel_t* model)
 {
-    if (const auto it = state.bodies.find(e); it != state.bodies.end())
+    if (const auto it = dentsState.bodies.find(e); it != dentsState.bodies.end())
     {
         if (it->second.model != model) // another model now (a slot reused, a head): starts clean
         {
@@ -540,7 +540,7 @@ Body* bodyOf(const entity_t* e, const qmodel_t* model)
         return &it->second;
     }
     bool used[maxBodies]{};
-    for (const auto& [ent, b] : state.bodies)
+    for (const auto& [ent, b] : dentsState.bodies)
     {
         used[b.slot] = true;
     }
@@ -556,7 +556,7 @@ Body* bodyOf(const entity_t* e, const qmodel_t* model)
     {
         const entity_t* oldest = nullptr;
         double          when   = 1e30;
-        for (const auto& [ent, b] : state.bodies)
+        for (const auto& [ent, b] : dentsState.bodies)
         {
             if (b.lastHit < when)
             {
@@ -568,10 +568,10 @@ Body* bodyOf(const entity_t* e, const qmodel_t* model)
         {
             return nullptr;
         }
-        slot = state.bodies[oldest].slot;
-        state.bodies.erase(oldest);
+        slot = dentsState.bodies[oldest].slot;
+        dentsState.bodies.erase(oldest);
     }
-    Body& b = state.bodies[e];
+    Body& b = dentsState.bodies[e];
     b       = Body{};
     b.model = model;
     b.slot  = slot;
@@ -589,8 +589,8 @@ void writeRows(const Body& b, float depthScale, float sizeScale)
 {
     glm::vec4 rows[rowsPerBody];
     // The header: its model's flesh table, as its first vertex's index (4 a row) plus 1; 0 none (all flesh).
-    const auto fl       = state.flesh.find(b.model);
-    const int  fleshRow = fl != state.flesh.end() ? fl->second.row : -1;
+    const auto fl       = dentsState.flesh.find(b.model);
+    const int  fleshRow = fl != dentsState.flesh.end() ? fl->second.row : -1;
     rows[0] = glm::vec4{fleshRow >= 0 ? static_cast<float>((maxBodies * rowsPerBody + fleshRow) * 4 + 1) : 0.f, 0.f, 0.f, 0.f};
     for (int i = 0; i < b.count; i++)
     {
@@ -746,12 +746,12 @@ void struck(const entity_t*           e,
 
 float pushAt(const entity_t* e, const glm::vec3& p, const glm::vec3& rn)
 {
-    if (!vr_gore_dents.value || !e || state.bodies.empty())
+    if (!vr_gore_dents.value || !e || dentsState.bodies.empty())
     {
         return 0.f;
     }
-    const auto it = state.bodies.find(e);
-    if (it == state.bodies.end() || it->second.count <= 0 || it->second.model != sourceOf(e))
+    const auto it = dentsState.bodies.find(e);
+    if (it == dentsState.bodies.end() || it->second.count <= 0 || it->second.model != sourceOf(e))
     {
         return 0.f;
     }
@@ -782,29 +782,29 @@ float pushAt(const entity_t* e, const glm::vec3& p, const glm::vec3& rn)
 
 void forget(const entity_t* e)
 {
-    state.bodies.erase(e);
+    dentsState.bodies.erase(e);
 }
 
 void clear()
 {
-    state.bodies.clear();
+    dentsState.bodies.clear();
 }
 
 int bodyCount()
 {
-    return static_cast<int>(state.bodies.size());
+    return static_cast<int>(dentsState.bodies.size());
 }
 
 void info_f()
 {
     int dents = 0;
-    for (const auto& [e, b] : state.bodies)
+    for (const auto& [e, b] : dentsState.bodies)
     {
         dents += b.count;
     }
     Con_Printf("flesh dents: %s, %d bodies (of %d), %d dents (max %d each), %d writes, %d placed in %.3f ms (%.1f us each)\n",
                vr_gore_dents.value ? "on" : "off",
-               static_cast<int>(state.bodies.size()),
+               static_cast<int>(dentsState.bodies.size()),
                maxBodies,
                dents,
                za::clamp(static_cast<int>(vr_gore_dents_max.value), 1, maxDents),
@@ -812,7 +812,7 @@ void info_f()
                strikes,
                strikeSeconds * 1000.0,
                strikes ? strikeSeconds * 1e6 / strikes : 0.0);
-    for (const auto& [e, b] : state.bodies)
+    for (const auto& [e, b] : dentsState.bodies)
     {
         const int num = static_cast<int>(e - cl_entities);
         Con_Printf("  %d %s: %d dents, slot %d\n",
@@ -821,7 +821,7 @@ void info_f()
                    b.count,
                    b.slot);
     }
-    for (const auto& [m, f] : state.flesh)
+    for (const auto& [m, f] : dentsState.flesh)
     {
         Con_Printf("  flesh %s: %d vertices, %d not flesh (%d loose, %d weapon bones, %d dropped or hidden), %d fading; table row %d\n",
                    m->name,
@@ -846,12 +846,12 @@ extern "C" void VR_AliasDent(const entity_t* e, const void* aliashdr, float dent
     dent[0] = dent[1] = dent[2] = dent[3] = 0.f;
     scale[0] = scale[1] = scale[2] = 1.f;
     scale[3]                       = 0.f;
-    if (!vr_gore_dents.value || dents::state.bodies.empty() || !e || !e->model)
+    if (!vr_gore_dents.value || dents::dentsState.bodies.empty() || !e || !e->model)
     {
         return;
     }
-    const auto it = dents::state.bodies.find(e);
-    if (it == dents::state.bodies.end() || it->second.count <= 0 || it->second.model != dents::sourceOf(e))
+    const auto it = dents::dentsState.bodies.find(e);
+    if (it == dents::dentsState.bodies.end() || it->second.count <= 0 || it->second.model != dents::sourceOf(e))
     {
         return;
     }
@@ -879,7 +879,7 @@ extern "C" void VR_DentBind(void)
                                         sizeof(glm::vec4) * (dents::rowsPerBody * dents::maxBodies + dents::fleshRows),
                                         nullptr);
     }
-    for (auto& [m, f] : dents::state.flesh) // a model's flesh table, before the first body's rows that read it
+    for (auto& [m, f] : dents::dentsState.flesh) // a model's flesh table, before the first body's rows that read it
     {
         if (f.row >= 0 && !f.written)
         {
@@ -896,7 +896,7 @@ extern "C" void VR_DentBind(void)
     const bool  rescaled = depthK != dents::seenDepth || sizeK != dents::seenSize;
     dents::seenDepth     = depthK;
     dents::seenSize      = sizeK;
-    for (auto& [e, b] : dents::state.bodies)
+    for (auto& [e, b] : dents::dentsState.bodies)
     {
         if (b.dirty || rescaled)
         {

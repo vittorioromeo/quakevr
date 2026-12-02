@@ -297,7 +297,7 @@ void clientReset()
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the texts received.
-mem::Reset clientStateReset{"worldtext", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+mem::Reset worldtextClientStateReset{"worldtext", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace
 
 unsigned clientGeneration()

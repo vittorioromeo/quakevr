@@ -1663,7 +1663,7 @@ struct Entry
 
 constexpr int maxEntries = 512;
 
-struct State
+struct AgposeState
 {
     za::Vector<Entry> over; // vr_agrunt_poses parsed
     za::String        parsed;
@@ -1672,7 +1672,7 @@ struct State
     int               previewCode{-1};
     agpose::Key       previewKey;
 };
-State state;
+AgposeState agposeState;
 
 // questopt5-7: bumped by vr_agrunt_poses' / vr_agrunt_ik_stretch's callbacks (registerCommands): parse() and
 // parseStretch() compare the whole string (long with many keys) only after a change, not at every key lookup
@@ -1689,23 +1689,23 @@ unsigned stretchSerial = 1; // seat-shared: likewise
 }
 
 // (an old-format code read as the new: agpose::codeFromOld; written back new by the next write)
-void parse()
+void agposeParse()
 {
-    if (state.everParsed && state.parsedSerial == posesSerial && !(static_cast<int>(sv_perf_off.value) & 2048))
+    if (agposeState.everParsed && agposeState.parsedSerial == posesSerial && !(static_cast<int>(sv_perf_off.value) & 2048))
     {
         return;
     }
-    state.parsedSerial = posesSerial;
-    const char* text   = vr_agrunt_poses.string ? vr_agrunt_poses.string : "";
-    if (state.everParsed && ZA_STRCMP(state.parsed.cStr(), text) == 0)
+    agposeState.parsedSerial = posesSerial;
+    const char* text         = vr_agrunt_poses.string ? vr_agrunt_poses.string : "";
+    if (agposeState.everParsed && ZA_STRCMP(agposeState.parsed.cStr(), text) == 0)
     {
         return;
     }
-    state.everParsed = true;
-    state.parsed     = za::String{text};
-    state.over.clear();
+    agposeState.everParsed = true;
+    agposeState.parsed     = za::String{text};
+    agposeState.over.clear();
     const char* p = text;
-    while (*p && static_cast<int>(state.over.size()) < maxEntries)
+    while (*p && static_cast<int>(agposeState.over.size()) < maxEntries)
     {
         Entry e;
         char* end = nullptr;
@@ -1725,7 +1725,7 @@ void parse()
         }
         if (ok && validCode(e.code))
         {
-            state.over.pushBack(e);
+            agposeState.over.pushBack(e);
         }
         const char* semi = ZA_STRCHR(p, ';');
         if (!semi)
@@ -1753,7 +1753,7 @@ void parse()
 void write()
 {
     za::String text;
-    for (const Entry& e : state.over)
+    for (const Entry& e : agposeState.over)
     {
         text += va("%d", e.code);
         for (int i = 0; i < partsOf(e.k) * 3; i++)
@@ -1763,7 +1763,7 @@ void write()
         text += ";";
     }
     Cvar_SetQuick(&vr_agrunt_poses, text.cStr());
-    parse();
+    agposeParse();
 }
 
 // shippedRow's index (questopt5-6): each code's first row, sorted by code, made at the first lookup (the table is
@@ -1947,14 +1947,14 @@ namespace
 void dropCode(int code)
 {
     za::Vector<Entry> kept;
-    for (const Entry& e : state.over)
+    for (const Entry& e : agposeState.over)
     {
         if (e.code != code)
         {
             kept.pushBack(e);
         }
     }
-    state.over = static_cast<za::Vector<Entry>&&>(kept);
+    agposeState.over = static_cast<za::Vector<Entry>&&>(kept);
 }
 
 // Whether class `klass` of `kind` ships a Pickup override (its row, else the followed kind's, fitted; none where the
@@ -1976,7 +1976,7 @@ void dropCode(int code)
 
 [[nodiscard]] bool archived(int c)
 {
-    for (const Entry& e : state.over)
+    for (const Entry& e : agposeState.over)
     {
         if (e.code == c)
         {
@@ -2194,7 +2194,7 @@ void key_f()
     if (Cmd_Argc() == 3 && !ZA_STRCMP(Cmd_Argv(2), "reset"))
     {
         const int t = agpose::editTarget(c); // (a class's Pickup with no override: the shared key's)
-        parse();
+        agposeParse();
         dropCode(t);
         write();
     }
@@ -2377,7 +2377,7 @@ bool hasOverride(int kind, int klass, int pose)
     {
         return false;
     }
-    parse();
+    agposeParse();
     if (archived(code(kind, klass, pose, 0)))
     {
         return true;
@@ -2406,12 +2406,12 @@ void makeOverride(int kind, int klass, int pose)
         return;
     }
     const Key shared = value(sharedCode(kind, pose)); // (as it is now: its preview too)
-    parse();
+    agposeParse();
     dropCode(noOverrideCode(kind, klass, pose));
     dropCode(code(kind, klass, pose, 0));
-    if (static_cast<int>(state.over.size()) < maxEntries)
+    if (static_cast<int>(agposeState.over.size()) < maxEntries)
     {
-        state.over.pushBack(Entry{code(kind, klass, pose, 0), shared});
+        agposeState.over.pushBack(Entry{code(kind, klass, pose, 0), shared});
     }
     write();
 }
@@ -2422,13 +2422,13 @@ void removeOverride(int kind, int klass, int pose)
     {
         return;
     }
-    parse();
+    agposeParse();
     dropCode(code(kind, klass, pose, 0));
     dropCode(noOverrideCode(kind, klass, pose));
     Key k;
-    if (shippedOverride(kind, klass, pose, k) && static_cast<int>(state.over.size()) < maxEntries)
+    if (shippedOverride(kind, klass, pose, k) && static_cast<int>(agposeState.over.size()) < maxEntries)
     {
-        state.over.pushBack(Entry{noOverrideCode(kind, klass, pose), Key{}}); // (its shipped override set aside)
+        agposeState.over.pushBack(Entry{noOverrideCode(kind, klass, pose), Key{}}); // (its shipped override set aside)
     }
     write();
 }
@@ -2451,13 +2451,13 @@ bool get(int c, Key& out)
 {
     out = Key{};
     c   = editTarget(c);
-    if (c == state.previewCode && c >= 0)
+    if (c == agposeState.previewCode && c >= 0)
     {
-        out = state.previewKey;
+        out = agposeState.previewKey;
         return true;
     }
-    parse();
-    for (const Entry& e : state.over)
+    agposeParse();
+    for (const Entry& e : agposeState.over)
     {
         if (e.code == c)
         {
@@ -2484,13 +2484,13 @@ Key value(int c)
 
 void setPreview(int c, const Key& k)
 {
-    state.previewCode = editTarget(c);
-    state.previewKey  = k;
+    agposeState.previewCode = editTarget(c);
+    agposeState.previewKey  = k;
 }
 
 void clearPreview()
 {
-    state.previewCode = -1;
+    agposeState.previewCode = -1;
 }
 
 void set(int c, const Key& k)
@@ -2500,7 +2500,7 @@ void set(int c, const Key& k)
     {
         return;
     }
-    parse();
+    agposeParse();
     Key r;
     for (int i = 0; i < NumParts; i++)
     {
@@ -2514,9 +2514,9 @@ void set(int c, const Key& k)
     const bool hasShip = isClassShared(c) ? shippedOverride(kindOf(c), classOf(c), poseOf(c), ship) : shippedOf(c, ship);
     const bool keep = isClassShared(c) && !hasShip;
     dropCode(c);
-    if ((keep || !same(c, r, hasShip ? ship : Key{})) && static_cast<int>(state.over.size()) < maxEntries)
+    if ((keep || !same(c, r, hasShip ? ship : Key{})) && static_cast<int>(agposeState.over.size()) < maxEntries)
     {
-        state.over.pushBack(Entry{c, r});
+        agposeState.over.pushBack(Entry{c, r});
     }
     write();
 }
@@ -2527,12 +2527,12 @@ void resetPose(int kind, int klass, int pose)
     {
         // (the key its edits keep: the class's override back to the shipped one, or none; else the shared key)
         const int t = editTarget(code(kind, klass, pose, 0));
-        parse();
+        agposeParse();
         dropCode(t);
         write();
         return;
     }
-    parse();
+    agposeParse();
     for (int ph = 0; ph < (isStrike(pose) ? maxStrikeKeys : numPhases); ph++)
     {
         dropCode(code(kind, klass, pose, ph)); // (a strike's in-between keys too: back to the shipped ones)
@@ -2542,7 +2542,7 @@ void resetPose(int kind, int klass, int pose)
 
 void resetLegs(int kind)
 {
-    parse();
+    agposeParse();
     dropCode(legCode(kind, Pickup));
     write();
 }
@@ -2586,7 +2586,7 @@ int copyKind(int from, int to)
     {
         setStretch(to, c, stretch(from, c));
     }
-    parse();
+    agposeParse();
     // The keys `from` has in effect (archived, else shipped), by their code within the kind; and the codes `to` ships
     // (each then the copy's, or none: its shipped key overridden by zeros where `from` has none).
     za::Vector<int> codes;
@@ -2605,7 +2605,7 @@ int copyKind(int from, int to)
         }
         codes.pushBack(within);
     };
-    for (const Entry& e : state.over)
+    for (const Entry& e : agposeState.over)
     {
         if (kindOf(e.code) == from)
         {
@@ -2630,7 +2630,7 @@ int copyKind(int from, int to)
         }
     }
     za::Vector<Entry> kept;
-    for (const Entry& e : state.over)
+    for (const Entry& e : agposeState.over)
     {
         if (kindOf(e.code) != to)
         {
@@ -2676,7 +2676,7 @@ int copyKind(int from, int to)
             }
         }
     }
-    state.over = static_cast<za::Vector<Entry>&&>(kept);
+    agposeState.over = static_cast<za::Vector<Entry>&&>(kept);
     write();
     return n;
 }
@@ -2703,7 +2703,7 @@ int dropShippedEqual()
     {
         writeStretch();
     }
-    parse();
+    agposeParse();
     const char* text    = vr_agrunt_poses.string ? vr_agrunt_poses.string : "";
     int         entries = 0; // (each ';'-ended, and a last one without)
     bool        open    = false;
@@ -2720,12 +2720,12 @@ int dropShippedEqual()
         }
     }
     entries += open ? 1 : 0;
-    if (entries != static_cast<int>(state.over.size()))
+    if (entries != static_cast<int>(agposeState.over.size()))
     {
         return stretchDropped;
     }
     za::Vector<Entry> kept;
-    for (const Entry& e : state.over)
+    for (const Entry& e : agposeState.over)
     {
         Key ship;
         if (isNoOverrideCode(e.code) || isClassShared(e.code))
@@ -2744,10 +2744,10 @@ int dropShippedEqual()
             kept.pushBack(e);
         }
     }
-    const int dropped = static_cast<int>(state.over.size() - kept.size());
+    const int dropped = static_cast<int>(agposeState.over.size() - kept.size());
     if (dropped > 0)
     {
-        state.over = static_cast<za::Vector<Entry>&&>(kept);
+        agposeState.over = static_cast<za::Vector<Entry>&&>(kept);
         write();
     }
     return dropped + stretchDropped;
@@ -2755,7 +2755,7 @@ int dropShippedEqual()
 
 int migrateCategories(int* widened)
 {
-    parse();
+    agposeParse();
     // (the old codes: parse read them as the new, write puts them so)
     int         old = 0;
     const char* p   = vr_agrunt_poses.string ? vr_agrunt_poses.string : "";
@@ -2776,7 +2776,7 @@ int migrateCategories(int* widened)
         *widened = old;
     }
     za::Vector<Entry> added;
-    for (const Entry& e : state.over)
+    for (const Entry& e : agposeState.over)
     {
         if (classOf(e.code) != Gun)
         {
@@ -2786,7 +2786,7 @@ int migrateCategories(int* widened)
         {
             const int c   = code(kindOf(e.code), cat, poseOf(e.code), phaseOf(e.code));
             bool      has = cat == Gun;
-            for (const Entry& o : state.over)
+            for (const Entry& o : agposeState.over)
             {
                 has = has || o.code == c;
             }
@@ -2798,9 +2798,9 @@ int migrateCategories(int* widened)
     }
     for (const Entry& a : added)
     {
-        if (static_cast<int>(state.over.size()) < maxEntries)
+        if (static_cast<int>(agposeState.over.size()) < maxEntries)
         {
-            state.over.pushBack(a);
+            agposeState.over.pushBack(a);
         }
     }
     if (old > 0 || !added.empty())
@@ -2812,13 +2812,13 @@ int migrateCategories(int* widened)
 
 void dumpText(za::String& out)
 {
-    parse();
+    agposeParse();
     out += "// vr_agrunt_pose_dump: rows for Quake/vr/vr_agpose.cpp's shipped[] (the changes laid on QC's poses):\n";
     out += "// {code (kind*100000 + class*1000 + pose*10 + phase), {right place, right turn, left place, left turn,\n";
     out += "//  right elbow's pole, left elbow's pole, torso yaw pitch roll[, off hand's grip place, its grip turn (the gun's\n";
     out += "//  frame), off hand mode 0 Auto 1 On the Gun 2 Free, 0, 0, a strike key's time: its place in the act, 1, 0:\n";
     out += "//  when any is set]}} (a strike's phases 3..9: its in-between keys)\n";
-    for (const Entry& e : state.over)
+    for (const Entry& e : agposeState.over)
     {
         const int kind = kindOf(e.code), klass = classOf(e.code), pose = poseOf(e.code), phase = phaseOf(e.code);
         out += va("    {%d, {", e.code);
@@ -2888,7 +2888,7 @@ void dumpText(za::String& out)
             out += "\n";
         }
     }
-    if (state.over.empty())
+    if (agposeState.over.empty())
     {
         out += "// (no pose keys changed)\n";
     }

@@ -738,7 +738,7 @@ struct Check
 
 // The gap between the closest two (pouch units; negative: through each other), how far inside the walls the nearest one
 // is (above the floor), and their middles' mean off the inside's middle.
-[[nodiscard]] Check check(const Item* items, int n, int frame)
+[[nodiscard]] Check pouchitemsCheck(const Item* items, int n, int frame)
 {
     const Shape& sh = shapes[frame];
     glm::vec2    outline[ring];
@@ -1220,7 +1220,7 @@ void layoutCheck_f()
                 bad++;
                 continue;
             }
-            const Check rest = check(items, n, frame);
+            const Check rest = pouchitemsCheck(items, n, frame);
             // How much nearer the walls (up to the rim) the nearest one comes than still (or than inside, if out still).
             glm::vec2 outline[ring];
             innerOutline(frame, outline);
@@ -1258,7 +1258,7 @@ void layoutCheck_f()
                     moved[i] = items[i];
                     applyCtl(moved[i], ctl[i]);
                 }
-                wob     = za::min(wob, check(moved, n, frame).gap);
+                wob     = za::min(wob, pouchitemsCheck(moved, n, frame).gap);
                 wobWall = za::min(wobWall, wallDrop(moved));
             }
             worstWobbleWall = za::min(worstWobbleWall, wobWall);
@@ -1294,7 +1294,7 @@ void layoutCheck_f()
                         moved[i] = items[i];
                         applyCtl(moved[i], ctl[i]);
                     }
-                    const Check m = check(moved, n, frame);
+                    const Check m = pouchitemsCheck(moved, n, frame);
                     each          = za::min(each, m.gap);
                     eachWall      = za::min(eachWall, wallDrop(moved));
                 }

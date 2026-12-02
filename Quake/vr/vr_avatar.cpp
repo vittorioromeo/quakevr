@@ -2631,8 +2631,9 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
     {
         solveTorso(s, b);
         debugHead = posingOther() ? debugHead : s.head;
-        // (ropefix4: embedReachNow's shoulders from the head given, the view's ride in it, not the mantle's lean)
-        armEase.reachHead = posingOther() ? armEase.reachHead : sIn.head;
+        // (ropefix4: embedReachNow's shoulders from the head given, the view's ride in it, not the mantle's lean.
+        // redmantle: but with a first-person mantle's view lean, as keepOnArm's reachHead: this frame's, not a frame late)
+        armEase.reachHead = posingOther() ? armEase.reachHead : sIn.head + climb::mantleViewShifted();
 
         // The left arm reaches for the left controller (HAND_OFF, left-handed too), the right for the right.
         solveArm(b, 0, handPoses[HAND_OFF]);

@@ -349,7 +349,7 @@ void newBase(za::String& when)
 
 void settleMeterJobs();
 
-void start(bool fromButton)
+void voicenotesStart(bool fromButton)
 {
     if (recording || !ensureAudio())
     {
@@ -547,7 +547,7 @@ void meterDebug()
 
 void noteDown_f()
 {
-    start(false);
+    voicenotesStart(false);
 }
 
 void noteUp_f()
@@ -646,7 +646,7 @@ bool offhandButton(bool pressed)
     }
     if (pressed && !recording && offhandAtMouth())
     {
-        start(true);
+        voicenotesStart(true);
         return recording;
     }
     if (!pressed && recording && byButton)

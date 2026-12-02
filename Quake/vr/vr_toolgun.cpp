@@ -3183,7 +3183,7 @@ void scaleReset_f()
 }
 
 // vr_toolgun_status: the tool, the hand, the aim and what is held, pinned and joined (tests).
-void status_f()
+void toolgunStatus_f()
 {
     const progs::ServerVm vm;
     const Aim&            a = tg().aim;
@@ -3390,7 +3390,7 @@ void qvr::toolgun::registerCommands()
     Cmd_AddCommand("vr_toolgun_unfreeze_all", unfreezeAll_f);
     Cmd_AddCommand("vr_toolgun_unjoin_all", unjoinAll_f);
     Cmd_AddCommand("vr_toolgun_scale_reset", scaleReset_f);
-    Cmd_AddCommand("vr_toolgun_status", status_f);
+    Cmd_AddCommand("vr_toolgun_status", toolgunStatus_f);
     toolgun::panel::registerCommands();
     toolgun::brushtool::registerCommands();
     permanent::registerCommands(); // vr_toolgun_permanent_list, _test (vr_permanent.cpp)

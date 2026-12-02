@@ -80,7 +80,7 @@ struct Counter
     return c;
 }
 
-void report_f()
+void flathudReport_f()
 {
     using namespace protocol;
     for (int hand : {HAND_OFF, HAND_MAIN})
@@ -133,7 +133,7 @@ void report_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_flathud_report", report_f);
+    Cmd_AddCommand("vr_flathud_report", flathudReport_f);
 }
 
 } // namespace qvr::flathud

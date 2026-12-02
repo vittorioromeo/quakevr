@@ -867,7 +867,7 @@ void dropBlood(Bleeder& b)
 
 // ---- The test (vr_drips_test) -----------------------------------------------------------------------
 
-struct Test
+struct DripsTest
 {
     int            phase{0}; // 0 off
     double         t0{0.0};
@@ -891,9 +891,9 @@ struct Test
     int   drops0{0};
 };
 
-Test   test;
-double frameWorkSeconds = 0.0; // the last frame's work (the test's perf)
-int    frameDrops       = 0;
+DripsTest test;
+double    frameWorkSeconds = 0.0; // the last frame's work (the test's perf)
+int       frameDrops       = 0;
 
 const char*         testName = "drips_test";
 constexpr glm::vec3 poolPoint{376.f, -264.f, -80.f}; // vrtesthall's pool (surface -9, 119 deep)
@@ -1324,10 +1324,10 @@ void testStep()
     }
 }
 
-void test_f()
+void dripsTest_f()
 {
     testName      = "drips_test";
-    test          = Test{};
+    test          = DripsTest{};
     test.phase    = 1;
     test.deadline = cl.time + 60.0;
     if (!cl.worldmodel)
@@ -1342,7 +1342,7 @@ void test_f()
 void bleedTest_f()
 {
     testName   = "drips_bleed_test";
-    test       = Test{};
+    test       = DripsTest{};
     test.phase = 20;
     q_strlcpy(test.savedWetTime, vr_wounds_wet_time.string, sizeof(test.savedWetTime));
     test.deadline = cl.worldmodel ? cl.time + 90.0 : 1e9;
@@ -1795,7 +1795,7 @@ void registerCommands()
     Cmd_AddCommand("vr_drips_info", info_f);
     Cmd_AddCommand("vr_drips_check", check_f);
     Cmd_AddCommand("vr_drips_soak", soak_f);
-    Cmd_AddCommand("vr_drips_test", test_f);
+    Cmd_AddCommand("vr_drips_test", dripsTest_f);
     Cmd_AddCommand("vr_drips_bleed_test", bleedTest_f);
 }
 

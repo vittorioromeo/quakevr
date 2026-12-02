@@ -157,7 +157,7 @@ constexpr CategoryInfo categoryInfo[categoryCount] = {
 };
 
 za::String names[categoryCount * paramCount];
-cvar_t     cvars[categoryCount * paramCount];
+cvar_t     retroCvars[categoryCount * paramCount];
 
 constexpr Category bodySplit[] = {Category::Hands, Category::Arms, Category::Torso, Category::Legs, Category::Gear};
 
@@ -1073,7 +1073,7 @@ void reset_f()
         any = true;
         for (int p = 0; p < paramCount; p++)
         {
-            cvar_t& var = cvars[c * paramCount + p];
+            cvar_t& var = retroCvars[c * paramCount + p];
             Cvar_SetQuick(&var, var.default_string);
         }
     }
@@ -1168,7 +1168,7 @@ int applyAll(int only)
             {
                 continue;
             }
-            Cvar_SetQuick(&cvars[c * paramCount + p], allValues[p].string);
+            Cvar_SetQuick(&retroCvars[c * paramCount + p], allValues[p].string);
             written++;
         }
     }
@@ -1180,7 +1180,7 @@ void copyFrom(int c)
     allCopying = true;
     for (int p = 0; p < paramCount; p++)
     {
-        Cvar_SetQuick(&allValues[p], cvars[c * paramCount + p].string);
+        Cvar_SetQuick(&allValues[p], retroCvars[c * paramCount + p].string);
     }
     allCopying = false;
 }
@@ -1389,7 +1389,7 @@ void bindForDraw(int lutUnit)
 
 cvar_t& cvarOf(Category c, Param p)
 {
-    return cvars[static_cast<int>(c) * paramCount + static_cast<int>(p)];
+    return retroCvars[static_cast<int>(c) * paramCount + static_cast<int>(p)];
 }
 
 const char* categoryLabel(Category c)
@@ -1520,12 +1520,12 @@ void registerCvars()
     {
         for (int p = 0; p < paramCount; p++)
         {
-            const int i     = c * paramCount + p;
-            names[i]        = za::String("vr_retro_") + categoryInfo[c].key + paramInfo[p].suffix;
-            cvars[i].name   = names[i].cStr();
-            cvars[i].string = categoryDefault(static_cast<Category>(c), static_cast<Param>(p));
-            cvars[i].flags  = CVAR_ARCHIVE;
-            Cvar_RegisterVariable(&cvars[i]);
+            const int i          = c * paramCount + p;
+            names[i]             = za::String("vr_retro_") + categoryInfo[c].key + paramInfo[p].suffix;
+            retroCvars[i].name   = names[i].cStr();
+            retroCvars[i].string = categoryDefault(static_cast<Category>(c), static_cast<Param>(p));
+            retroCvars[i].flags  = CVAR_ARCHIVE;
+            Cvar_RegisterVariable(&retroCvars[i]);
         }
     }
     for (int p = 0; p < paramCount; p++)

@@ -109,7 +109,7 @@ struct MapState
     za::Vector<Live>  live;
     int               known{0}; // the highest entry this game has known (saved: a save's load spawns those after it)
 };
-MapState state; // seat-shared: the server's map's (one server)
+MapState permanentState; // seat-shared: the server's map's (one server)
 
 // A save's lines, read before its load (readSaveLines), used after it (restoreAfterLoad).
 struct Staged
@@ -154,12 +154,12 @@ constexpr Kept keptFields[] = {
 
 void forgetMap()
 {
-    state.valid = false;
-    state.entries.clear();
-    state.live.clear();
-    state.next   = 1;
-    state.known  = 0;
-    state.map[0] = state.game[0] = state.path[0] = '\0';
+    permanentState.valid = false;
+    permanentState.entries.clear();
+    permanentState.live.clear();
+    permanentState.next   = 1;
+    permanentState.known  = 0;
+    permanentState.map[0] = permanentState.game[0] = permanentState.path[0] = '\0';
     moves.clear();
 }
 
@@ -198,7 +198,7 @@ bool locate(MapState& m)
 [[nodiscard]] int maxId()
 {
     int most = 0;
-    for (const Entry& e : state.entries)
+    for (const Entry& e : permanentState.entries)
     {
         most = za::max(most, e.id);
     }
@@ -209,20 +209,20 @@ bool locate(MapState& m)
 void readFile()
 {
     za::String text;
-    if (!files::readText(state.path, text))
+    if (!files::readText(permanentState.path, text))
     {
         return;
     }
     const char* data = text.cStr();
     if (const char* n = ZA_STRSTR(data, "// next "))
     {
-        state.next = za::max(1, atoi(n + 8));
+        permanentState.next = za::max(1, atoi(n + 8));
     }
     while ((data = COM_Parse(data)) != nullptr)
     {
         if (com_token[0] != '{')
         {
-            Con_Warning("permanent: %s: \"%s\" where a { was expected: the rest not read\n", state.path, com_token);
+            Con_Warning("permanent: %s: \"%s\" where a { was expected: the rest not read\n", permanentState.path, com_token);
             break;
         }
         Entry e;
@@ -250,17 +250,17 @@ void readFile()
         }
         if (!closed)
         {
-            Con_Warning("permanent: %s: an entity not closed: the rest not read\n", state.path);
+            Con_Warning("permanent: %s: an entity not closed: the rest not read\n", permanentState.path);
             break;
         }
         if (e.id <= 0)
         {
-            Con_Warning("permanent: %s: an entity without its \"_permanent\" number: skipped\n", state.path);
+            Con_Warning("permanent: %s: an entity without its \"_permanent\" number: skipped\n", permanentState.path);
             continue;
         }
-        state.entries.pushBack(static_cast<Entry&&>(e));
+        permanentState.entries.pushBack(static_cast<Entry&&>(e));
     }
-    state.next = za::max(state.next, maxId() + 1);
+    permanentState.next = za::max(permanentState.next, maxId() + 1);
 }
 
 [[nodiscard]] bool writeFile()
@@ -269,10 +269,10 @@ void readFile()
     out += va(
         "// Quake VR: permanent entities for %s/%s, spawned with the map (docs/vr-port/TOOLGUN.md, \"Permanent entities\").\n"
         "// Written by the toolgun (its panel's Permanent switch): each block is a map entity's keys, \"_permanent\" its number.\n",
-        state.game,
-        state.map);
-    out += va("// next %d\n", state.next);
-    for (const Entry& e : state.entries)
+        permanentState.game,
+        permanentState.map);
+    out += va("// next %d\n", permanentState.next);
+    for (const Entry& e : permanentState.entries)
     {
         out += va("{\n\"_permanent\" \"%d\"\n", e.id);
         for (const KeyValue& kv : e.keys)
@@ -282,15 +282,15 @@ void readFile()
         out += "}\n";
     }
     char dir[MAX_OSPATH];
-    q_strlcpy(dir, state.path, sizeof(dir));
+    q_strlcpy(dir, permanentState.path, sizeof(dir));
     if (char* slash = ZA_STRRCHR(dir, '/'))
     {
         *slash = '\0';
         files::createDirectories(dir);
     }
-    if (!files::writeText(state.path, za::StringView{out.cStr(), out.size()}))
+    if (!files::writeText(permanentState.path, za::StringView{out.cStr(), out.size()}))
     {
-        Con_Printf("permanent: %s COULD NOT BE WRITTEN\n", state.path);
+        Con_Printf("permanent: %s COULD NOT BE WRITTEN\n", permanentState.path);
         return false;
     }
     return true;
@@ -298,7 +298,7 @@ void readFile()
 
 [[nodiscard]] const Entry* entryById(int id)
 {
-    for (const Entry& e : state.entries)
+    for (const Entry& e : permanentState.entries)
     {
         if (e.id == id)
         {
@@ -310,7 +310,7 @@ void readFile()
 
 [[nodiscard]] Live* liveOf(int num)
 {
-    for (Live& l : state.live)
+    for (Live& l : permanentState.live)
     {
         if (l.num == num)
         {
@@ -322,7 +322,7 @@ void readFile()
 
 [[nodiscard]] bool idLive(int id)
 {
-    for (const Live& l : state.live)
+    for (const Live& l : permanentState.live)
     {
         if (l.id == id && l.num > 0 && l.num < qcvm->num_edicts && !EDICT_NUM(l.num)->free)
         {
@@ -357,7 +357,7 @@ int spawnEntry(const Entry& en)
             return 0;
         }
         const int num = NUM_FOR_EDICT(l);
-        state.live.pushBack(Live{num, en.id});
+        permanentState.live.pushBack(Live{num, en.id});
         return num;
     }
     za::String text{"{\n"};
@@ -401,7 +401,7 @@ int spawnEntry(const Entry& en)
     }
     VR_OnEntitySpawned(e);
     const int num = NUM_FOR_EDICT(e);
-    state.live.pushBack(Live{num, en.id});
+    permanentState.live.pushBack(Live{num, en.id});
     return num;
 }
 
@@ -502,12 +502,12 @@ void keepFields(Entry& en, const edict_t* e, const char* classname)
 template <typename F>
 void forEachLabel(F&& f)
 {
-    if (!sv.active || !state.valid || state.live.empty() || toolgun::heldHand() < 0)
+    if (!sv.active || !permanentState.valid || permanentState.live.empty() || toolgun::heldHand() < 0)
     {
         return;
     }
     const progs::ServerVm vm;
-    for (const Live& l : state.live)
+    for (const Live& l : permanentState.live)
     {
         if (l.num <= 0 || l.num >= qcvm->num_edicts)
         {
@@ -529,7 +529,7 @@ constexpr glm::vec3 labelTint{1.f, 0.82f, 0.3f};
 // (the new entry spawned once, the save's kept), saved and loaded again, an entry removed, a coop server started: each
 // entry there exactly once each time, its edict and no copy of its class beside it.
 
-struct Test
+struct PermanentTest
 {
     bool           running{false};
     testkit::Tally tally;
@@ -539,7 +539,7 @@ struct Test
     glm::vec3 movedTo[2]{};
     glm::vec3 movedFrom[2]{};
 };
-Test                  test; // seat-shared: a debug test (one at a time)
+PermanentTest         test; // seat-shared: a debug test (one at a time)
 constexpr const char* testName      = "vr_toolgun_permanent_test";
 constexpr int         testWaitLimit = 720; // frames for a map's client to come in (10 s of game time)
 
@@ -592,9 +592,9 @@ void testMake(const char* classname, const char* label, float ahead, float side,
 void testCount(const char* stage, int expected)
 {
     const progs::ServerVm vm;
-    testCheck(static_cast<int>(state.entries.size()) == expected,
-              va("%s: %d entries in the file (want %d)", stage, static_cast<int>(state.entries.size()), expected));
-    for (const Entry& en : state.entries)
+    testCheck(static_cast<int>(permanentState.entries.size()) == expected,
+              va("%s: %d entries in the file (want %d)", stage, static_cast<int>(permanentState.entries.size()), expected));
+    for (const Entry& en : permanentState.entries)
     {
         const char* classname = "";
         glm::vec3   at{0.f};
@@ -610,7 +610,7 @@ void testCount(const char* stage, int expected)
             }
         }
         int tracked = 0;
-        for (const Live& l : state.live)
+        for (const Live& l : permanentState.live)
         {
             tracked += l.id == en.id && l.num > 0 && l.num < qcvm->num_edicts && !EDICT_NUM(l.num)->free ? 1 : 0;
         }
@@ -631,7 +631,7 @@ void testCount(const char* stage, int expected)
         {
             // (A ladder: its rails and rungs made once, a save's or the map's: not doubled.)
             int num = 0;
-            for (const Live& l : state.live)
+            for (const Live& l : permanentState.live)
             {
                 num = l.id == en.id ? l.num : num;
             }
@@ -646,7 +646,7 @@ void testCount(const char* stage, int expected)
             {
                 // (Moved by the physgun before the reload: at its new place, not its old.)
                 int num = 0;
-                for (const Live& l : state.live)
+                for (const Live& l : permanentState.live)
                 {
                     num = l.id == en.id ? l.num : num;
                 }
@@ -666,7 +666,7 @@ void testCount(const char* stage, int expected)
     return sv.active && svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned && cls.signon == SIGNONS;
 }
 
-void test_f()
+void permanentTest_f()
 {
     const char* step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
     if (!ZA_STRCMP(step, "start"))
@@ -676,7 +676,7 @@ void test_f()
             Con_Printf("%s: no game running (map e1m1 first)\n", testName);
             return;
         }
-        test         = Test{};
+        test         = PermanentTest{};
         test.running = true;
         if (ZA_STRCMP(vr_toolgun_permanent_dir.string, "permanent_test") != 0)
         {
@@ -685,8 +685,8 @@ void test_f()
             return;
         }
         // A clean file (the last run's entries gone) and the map again without them.
-        state.entries.clear();
-        state.next = 1;
+        permanentState.entries.clear();
+        permanentState.next = 1;
         (void)writeFile();
         const char* map = sv.name;
         Cbuf_AddText(
@@ -750,7 +750,7 @@ void test_f()
         for (int k = 0; k < 2; k++)
         {
             int num = 0, id = 0;
-            for (const Live& l : state.live)
+            for (const Live& l : permanentState.live)
             {
                 const progs::ServerVm vm;
                 if (l.num > 0 && l.num < qcvm->num_edicts && !EDICT_NUM(l.num)->free &&
@@ -836,7 +836,7 @@ void test_f()
         // As the toolgun's Remove takes it (removing() first, then QC's VR_Toolgun_Remove).
         const int id  = maxId();
         int       num = 0;
-        for (const Live& l : state.live)
+        for (const Live& l : permanentState.live)
         {
             num = l.id == id ? l.num : num;
         }
@@ -920,11 +920,12 @@ void loadStageEnd()
                        static_cast<double>(e->v.origin[2]));
         }
     }
-    loadCheck(static_cast<int>(loadTest.seen.size()) == static_cast<int>(state.entries.size()) && !loadTest.seen.empty(),
+    loadCheck(static_cast<int>(loadTest.seen.size()) == static_cast<int>(permanentState.entries.size()) &&
+                  !loadTest.seen.empty(),
               va("%s: %d of %d entries live",
                  stage,
                  static_cast<int>(loadTest.seen.size()),
-                 static_cast<int>(state.entries.size())));
+                 static_cast<int>(permanentState.entries.size())));
     for (const LoadSeen& s : loadTest.seen)
     {
         const char* classname = s.num > 0 && s.num < qcvm->num_edicts ? PR_GetString(EDICT_NUM(s.num)->v.classname) : "?";
@@ -973,7 +974,7 @@ void loadDrawCheck()
     if (loadTest.frames == 1)
     {
         loadTest.seen.clear();
-        for (const Live& l : state.live)
+        for (const Live& l : permanentState.live)
         {
             loadTest.seen.pushBack(LoadSeen{l.num, l.id, 0});
         }
@@ -1044,8 +1045,8 @@ void loadTest_f()
             return;
         }
         // A clean file, the map again without them; the four made, a save (a ladder's brushes: the next frame), loaded.
-        state.entries.clear();
-        state.next = 1;
+        permanentState.entries.clear();
+        permanentState.next = 1;
         (void)writeFile();
         Cbuf_AddText(va("map %s\n%s make\nwait\nwait\nsave permload\n%s watch load\nload permload\n",
                         sv.name,
@@ -1098,24 +1099,24 @@ void loadTest_f()
 
 void list_f()
 {
-    if (!state.valid)
+    if (!permanentState.valid)
     {
         Con_Printf("permanent: no map\n");
         return;
     }
     const progs::ServerVm vm;
     Con_Printf("permanent: %s: %d entries, next %d, %d live, known %d, %d labels in the headset%s\n",
-               state.path,
-               static_cast<int>(state.entries.size()),
-               state.next,
-               static_cast<int>(state.live.size()),
-               state.known,
+               permanentState.path,
+               static_cast<int>(permanentState.entries.size()),
+               permanentState.next,
+               static_cast<int>(permanentState.live.size()),
+               permanentState.known,
                labelsQueued,
                vr_toolgun_permanent_load.value ? "" : " (not loaded: vr_toolgun_permanent_load 0)");
-    for (const Entry& en : state.entries)
+    for (const Entry& en : permanentState.entries)
     {
         int num = 0;
-        for (const Live& l : state.live)
+        for (const Live& l : permanentState.live)
         {
             num = l.id == en.id ? l.num : num;
         }
@@ -1147,16 +1148,16 @@ void list_f()
 bool keep(edict_t* e, Entry&& en, const char* classname)
 {
     const int id = en.id;
-    state.entries.pushBack(static_cast<Entry&&>(en));
+    permanentState.entries.pushBack(static_cast<Entry&&>(en));
     if (!writeFile())
     {
-        state.entries.popBack();
+        permanentState.entries.popBack();
         return false;
     }
     const int num = NUM_FOR_EDICT(e);
-    state.live.pushBack(Live{num, id});
-    state.known = za::max(state.known, id);
-    Con_Printf("permanent: %d %s kept as entry %d of %s\n", num, classname, id, state.path);
+    permanentState.live.pushBack(Live{num, id});
+    permanentState.known = za::max(permanentState.known, id);
+    Con_Printf("permanent: %d %s kept as entry %d of %s\n", num, classname, id, permanentState.path);
     return true;
 }
 
@@ -1185,7 +1186,7 @@ void settleFrame()
             continue;
         }
         const int id = entryOf(m.num);
-        for (Entry& en : state.entries)
+        for (Entry& en : permanentState.entries)
         {
             if (en.id == id)
             {
@@ -1198,7 +1199,7 @@ void settleFrame()
                                e->v.origin[0],
                                e->v.origin[1],
                                e->v.origin[2],
-                               state.path);
+                               permanentState.path);
                 }
             }
         }
@@ -1251,12 +1252,12 @@ bool record(edict_t* e, const Spawn& s)
     {
         return false;
     }
-    if (!state.valid && !locate(state))
+    if (!permanentState.valid && !locate(permanentState))
     {
         Con_Printf("permanent: no map\n");
         return false;
     }
-    state.valid = true;
+    permanentState.valid = true;
     if (static_cast<int>(e->v.flags) & FL_MONSTER)
     {
         // (a monster's armour, weapons and infection are set after its spawn: not kept yet, docs/vr-port/TOOLGUN.md)
@@ -1264,7 +1265,7 @@ bool record(edict_t* e, const Spawn& s)
         return false;
     }
     Entry en;
-    en.id = state.next++;
+    en.id = permanentState.next++;
     setKey(en, "classname", s.classname);
     if (ladders::isClass(s.classname))
     {
@@ -1307,15 +1308,15 @@ bool removing(int num)
         return false;
     }
     const int id = l->id;
-    za::vectorEraseIf(state.live, [num](const Live& x) { return x.num == num; });
+    za::vectorEraseIf(permanentState.live, [num](const Live& x) { return x.num == num; });
     if (!entryById(id))
     {
         return false;
     }
-    za::vectorEraseIf(state.entries, [id](const Entry& e) { return e.id == id; });
+    za::vectorEraseIf(permanentState.entries, [id](const Entry& e) { return e.id == id; });
     if (writeFile())
     {
-        Con_Printf("permanent: entry %d taken out of %s\n", id, state.path);
+        Con_Printf("permanent: entry %d taken out of %s\n", id, permanentState.path);
     }
     return true;
 }
@@ -1328,41 +1329,44 @@ int entryOf(int num)
 
 void forget(int num)
 {
-    za::vectorEraseIf(state.live, [num](const Live& l) { return l.num == num; });
+    za::vectorEraseIf(permanentState.live, [num](const Live& l) { return l.num == num; });
 }
 
 void spawnMap()
 {
     forgetMap();
     loadTest.spawned = loadTest.stage[0] != '\0'; // (the load test: the frames after the next sign-on are this map's)
-    if (!locate(state))
+    if (!locate(permanentState))
     {
         return;
     }
-    state.valid = true;
+    permanentState.valid = true;
     readFile();
-    state.known = maxId();
-    if (state.entries.empty() || vr_toolgun_permanent_load.value == 0.f)
+    permanentState.known = maxId();
+    if (permanentState.entries.empty() || vr_toolgun_permanent_load.value == 0.f)
     {
         return;
     }
     int made = 0;
-    for (const Entry& en : state.entries)
+    for (const Entry& en : permanentState.entries)
     {
         made += spawnEntry(en) > 0 ? 1 : 0;
     }
-    Con_DPrintf("permanent: %d of %d entities from %s\n", made, static_cast<int>(state.entries.size()), state.path);
+    Con_DPrintf("permanent: %d of %d entities from %s\n",
+                made,
+                static_cast<int>(permanentState.entries.size()),
+                permanentState.path);
 }
 
 const char* saveLines()
 {
     savedLines.clear();
-    if (!state.valid)
+    if (!permanentState.valid)
     {
         return "";
     }
-    savedLines += va("// qvrperm %d\n", state.known);
-    for (const Live& l : state.live)
+    savedLines += va("// qvrperm %d\n", permanentState.known);
+    for (const Live& l : permanentState.live)
     {
         savedLines += va("// qvrperme %d %d\n", l.num, l.id);
     }
@@ -1394,17 +1398,17 @@ void restoreAfterLoad()
         return;
     }
     staged.valid = false;
-    if (!state.valid)
+    if (!permanentState.valid)
     {
         return;
     }
     // The save's edicts are its entries (what spawnMap made for the load's map was replaced by them).
-    state.live.clear();
+    permanentState.live.clear();
     for (const Live& l : staged.live)
     {
         if (l.num < qcvm->num_edicts && !EDICT_NUM(l.num)->free && entryById(l.id))
         {
-            state.live.pushBack(l);
+            permanentState.live.pushBack(l);
         }
     }
     // The entries the save never knew (added to the file since): made now, once (their models were precached with the
@@ -1413,7 +1417,7 @@ void restoreAfterLoad()
     if (vr_toolgun_permanent_load.value != 0.f)
     {
         const progs::ServerVm vm;
-        for (const Entry& en : state.entries)
+        for (const Entry& en : permanentState.entries)
         {
             if (en.id > staged.known && !idLive(en.id))
             {
@@ -1421,7 +1425,7 @@ void restoreAfterLoad()
             }
         }
     }
-    state.known = maxId();
+    permanentState.known = maxId();
     if (made > 0)
     {
         Con_DPrintf("permanent: %d entities added to the map since the save\n", made);
@@ -1498,7 +1502,7 @@ void drawFlat()
 void registerCommands()
 {
     Cmd_AddCommand("vr_toolgun_permanent_list", list_f);
-    Cmd_AddCommand(testName, test_f);
+    Cmd_AddCommand(testName, permanentTest_f);
     Cmd_AddCommand(loadTestName, loadTest_f);
 }
 

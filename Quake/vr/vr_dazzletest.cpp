@@ -598,7 +598,7 @@ constexpr float     keyTurnMost = 0.2f;
 // shield's extra sent (clamped); two revolvers: their own key, not the single weapon's; the weapons changed (two pistols,
 // a pair, a super shotgun with a bayonet, fists, its own) leave the keys as they were; the subject removed after.
 
-struct Test
+struct DazzletestTest
 {
     int            step{0};
     int            stepFrames{0};
@@ -608,7 +608,7 @@ struct Test
     za::String     posesAt; // (the keys before the weapon changes)
     testkit::Tally tally;
 };
-Test test; // seat-shared (as sub)
+DazzletestTest test; // seat-shared (as sub)
 
 void testVerdict()
 {
@@ -1762,7 +1762,7 @@ void startSweep()
     Con_Printf("dazzle4: %d weapons to sweep%s\n", sweep.count, sweep.zero ? " (no keys)" : "");
 }
 
-void test_f()
+void dazzletestTest_f()
 {
     if (test.step != 0 || sweep.on)
     {
@@ -1786,7 +1786,7 @@ void sweep_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_rigstudio_test_dazzle", test_f);
+    Cmd_AddCommand("vr_rigstudio_test_dazzle", dazzletestTest_f);
     Cmd_AddCommand("vr_rigstudio_test_dazzlesweep", sweep_f);
 }
 

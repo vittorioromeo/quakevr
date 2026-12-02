@@ -721,7 +721,7 @@ struct Tri
 }
 
 // A player.mdl's bytes: Quake's ranger, his head taken (into `out`), or false. `detailed`: Quake VR's detailed one.
-[[nodiscard]] bool parse(const za::Vector<unsigned char>& file, Ranger& out, bool detailed)
+[[nodiscard]] bool rangerheadParse(const za::Vector<unsigned char>& file, Ranger& out, bool detailed)
 {
     Reader               r{file.data(), file.size()};
     const unsigned char* ident = r.take(4);
@@ -897,7 +897,7 @@ struct Tri
             {
                 continue;
             }
-            if (parse(file, ranger, detailed) && (!detailed || packDetailed(ranger)))
+            if (rangerheadParse(file, ranger, detailed) && (!detailed || packDetailed(ranger)))
             {
                 ranger.faceMask = faceSkin(ranger);
                 q_strlcpy(ranger.path, where, sizeof(ranger.path));
@@ -976,7 +976,7 @@ struct Tri
     return static_cast<za::SizeT>(yi) * static_cast<za::SizeT>(ranger.skinW) + static_cast<za::SizeT>(xi);
 }
 
-enum class Kind
+enum class RangerheadKind
 {
     None,
     Skin,
@@ -985,35 +985,35 @@ enum class Kind
 };
 
 // progs/vrbody_NN_00 (a skin), its _norm or its _skinmask, with or without an extension.
-[[nodiscard]] Kind kindOf(const char* name)
+[[nodiscard]] RangerheadKind kindOf(const char* name)
 {
     constexpr const char* prefix = "progs/vrbody_";
     const za::SizeT       n      = ZA_STRLEN(prefix);
     if (!name || q_strncasecmp(name, prefix, n))
     {
-        return Kind::None;
+        return RangerheadKind::None;
     }
     const char* p = name + n;
     if (!(p[0] >= '0' && p[0] <= '9' && p[1] >= '0' && p[1] <= '9' && p[2] == '_' && p[3] == '0' && p[4] == '0'))
     {
-        return Kind::None;
+        return RangerheadKind::None;
     }
     p += 5;
     const char*     dot = ZA_STRCHR(p, '.');
     const za::SizeT len = dot ? static_cast<za::SizeT>(dot - p) : ZA_STRLEN(p);
     if (len == 0)
     {
-        return Kind::Skin;
+        return RangerheadKind::Skin;
     }
     if (len == 5 && !q_strncasecmp(p, "_norm", 5))
     {
-        return Kind::Normals;
+        return RangerheadKind::Normals;
     }
     if (len == 9 && !q_strncasecmp(p, "_skinmask", 9))
     {
-        return Kind::Mask;
+        return RangerheadKind::Mask;
     }
-    return Kind::None;
+    return RangerheadKind::None;
 }
 
 // --- Placed live (vr_body_head_*: Advanced Settings > Body > Ranger Head) --------------------------------
@@ -1025,7 +1025,7 @@ enum class Kind
 constexpr float unitsPerCm    = 0.2625f; // the body's 26.25 units a metre
 constexpr float ringClearance = 0.1f;    // the neck's top ring kept this far above the neck's next ring
 
-struct Pose
+struct RangerheadPose
 {
     glm::mat3 turn{1.f};
     float     size{1.f};
@@ -1049,9 +1049,9 @@ struct Pose
     return m;
 }
 
-[[nodiscard]] Pose pose()
+[[nodiscard]] RangerheadPose pose()
 {
-    Pose q;
+    RangerheadPose q;
     // Yaw about Z (turned left), pitch about Y (X to -Z: the chin down), roll about X (Y to Z: tilted right).
     q.turn      = axisTurn(2, za::clamp(vr_body_head_yaw.value, -45.f, 45.f)) *
                   axisTurn(1, za::clamp(vr_body_head_pitch.value, -45.f, 45.f)) *
@@ -1082,7 +1082,7 @@ struct Placed
 };
 za::Vector<Placed> placed;
 
-[[nodiscard]] glm::vec3 headPoint(const Placed& p, const Pose& q, za::SizeT i)
+[[nodiscard]] glm::vec3 headPoint(const Placed& p, const RangerheadPose& q, za::SizeT i)
 {
     const glm::vec3 base = ranger.pos[i] * p.scale + p.offset;
     return p.pivot + q.turn * ((base - p.pivot) * q.size) + q.move;
@@ -1091,7 +1091,7 @@ za::Vector<Placed> placed;
 // His vertices placed by `q` in `h` (his first) and the neck's top ring in `v` (the body's mesh), either null; his
 // normals too (as MD5_ComputeNormals: the faces' d2 x d1 summed at each place, his copies at one place, his seam,
 // welded) unless the loader makes them.
-void writeHead(const Placed& p, const Pose& q, iqmvert_t* v, iqmvert_t* h, bool normals)
+void writeHead(const Placed& p, const RangerheadPose& q, iqmvert_t* v, iqmvert_t* h, bool normals)
 {
     const za::SizeT n = ranger.pos.size();
     for (za::SizeT i = 0; i < n && h; i++)
@@ -1163,7 +1163,7 @@ void onPoseChanged(cvar_t*)
     {
         return;
     }
-    const Pose q = pose();
+    const RangerheadPose q = pose();
     for (const Placed& p : placed)
     {
         if (!p.mod || p.mod->type != mod_alias || ZA_STRCMP(p.mod->name, p.name) != 0)
@@ -1221,7 +1221,7 @@ void qvr::rangerhead::init()
 
 void qvr::rangerhead::info_f()
 {
-    const Pose q = pose();
+    const RangerheadPose q = pose();
     Con_Printf("rangerhead: %s, %d meshes placed; size %.2f, moved %.2f %.2f %.2f units, sink %.2f\n",
                !ranger.on        ? "off"
                : !ranger.ok      ? "no ranger"
@@ -1677,8 +1677,8 @@ extern "C" void VR_RangerHeadImage(const char* name, unsigned char* data, int wi
     {
         return;
     }
-    const Kind kind = kindOf(name);
-    if (kind == Kind::None)
+    const RangerheadKind kind = kindOf(name);
+    if (kind == RangerheadKind::None)
     {
         return;
     }
@@ -1693,7 +1693,7 @@ extern "C" void VR_RangerHeadImage(const char* name, unsigned char* data, int wi
         {
             unsigned char* px = data +
                                 (static_cast<za::SizeT>(y) * static_cast<za::SizeT>(width) + static_cast<za::SizeT>(x)) * 4;
-            if (kind == Kind::Normals) // flat
+            if (kind == RangerheadKind::Normals) // flat
             {
                 px[0] = 128;
                 px[1] = 128;
@@ -1704,7 +1704,7 @@ extern "C" void VR_RangerHeadImage(const char* name, unsigned char* data, int wi
             const za::SizeT at    = texelFromBody((static_cast<float>(x) + 0.5f) / static_cast<float>(width), v);
             const int       index = ranger.skin[at];
             if (kind ==
-                Kind::Mask) // R the skin (his face's, not his helmet's metal: faceSkin); no glove (G, B); A the glove's relief, flat
+                RangerheadKind::Mask) // R the skin (his face's, not his helmet's metal: faceSkin); no glove (G, B); A the glove's relief, flat
             {
                 px[0] = at < ranger.faceMask.size() && ranger.faceMask[at] ? 255 : 0;
                 px[1] = 0;

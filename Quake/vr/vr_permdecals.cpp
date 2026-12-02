@@ -171,7 +171,7 @@ struct PermScratch
         return qvr::mem::list(poly, clipped);
     }
 };
-mem::Scratch<PermScratch> scratch{"permdecals"};
+mem::Scratch<PermScratch> permdecalsScratch{"permdecals"};
 
 // A mark's frame, worked out once for every face it is tried on.
 struct Frame
@@ -494,8 +494,8 @@ bool bakeFace(const qmodel_t* m, int index, const Stamp& s, const Frame& f, bool
     {
         return false;
     }
-    za::Vector<glm::vec3>& poly    = scratch.poly;
-    za::Vector<glm::vec3>& clipped = scratch.clipped;
+    za::Vector<glm::vec3>& poly    = permdecalsScratch.poly;
+    za::Vector<glm::vec3>& clipped = permdecalsScratch.clipped;
     poly.clear();
     for (int e = 0; e < surf.numedges; e++)
     {
@@ -741,7 +741,7 @@ layout(location=0) in vec4 in_posst;
 layout(location=1) in vec4 in_cell;
 layout(location=0) out vec2 out_st;
 layout(location=1) flat out vec2 out_cell;
-void main()
+void permdecalsMain()
 {
 	gl_Position = vec4(in_posst.xy, 0.0, 1.0);
 	out_st = in_posst.zw;
@@ -754,7 +754,7 @@ layout(binding=0) uniform sampler2D DecalAtlas;
 layout(location=0) in vec2 in_st;
 layout(location=1) flat in vec2 in_cell;
 layout(location=0) out vec4 out_color;
-void main()
+void permdecalsMain()
 {
 	if (in_cell.x < -0.5) // (a slot emptied: drawn without blending)
 	{

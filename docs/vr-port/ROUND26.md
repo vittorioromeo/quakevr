@@ -16222,6 +16222,40 @@ Each confirmed on a clean origin/next build (fb9442162, `ninja -t clean`) first.
 - **mp_rules 15/1 -> 16/0 (real gap):** `vr_knockdown_gun_collide` (Gun Collides With Owner, on Advanced Settings >
   Combat > Knockdowns) had no kind in vr_cvars.inc; now `QVR_RULE` like its neighbours (the server's ragdolls: a client
   plays by the host's value, the row locked while joined).
+## The other players' hands smooth at any frame rate (branch agent/mpsmooth, 2026-12-02)
+
+redseat's open item: in multiplayer the other player's hands got rougher on his body as the viewer's frame rate fell
+(mp_loss's time-based offset roughness: 0.46 at B's 60 frames a second, 0.38 at 90, 0.25 at 144, 0.20 at 250). Two causes:
+- **Sender side, the body and hands a frame apart (the main one):** the move sends the hands, held weapons, holsters,
+  torch and worn gear as last frame's view drew them (world places) but from this frame's origin (`hs.playerOrigin`,
+  the hands made at the frame's start), so the others drew his hands a frame's walk behind his body, jittering by his
+  frame time along his walk (0.8-1 unit at 250 frames a second, more at a headset's 90). The view now keeps the origin
+  its entities were set up from (`SeatView::drawnFrom`, VR_SetupViewEntities) and the move shifts those places onto its
+  own origin (`view::netDrawnShift`, vr_client.cpp buildMove). Multiplayer moves only.
+- **Receiver side, the eighths:** the places come in eighths of a unit, a step or two of them a message while the hands
+  move slowly; lerped message to message they kink at each one, and at 90 frames a second (1.25 frames a message) a kink
+  lands nearly every frame. `smoothedOf` (vr_mpavatar.cpp) follows blendedOf's avatar from what was drawn last frame with
+  time constant `vr_mp_avatar_smooth` (default 0.015 s, Debug menu "Network: Player Hands Filter"; 0 off), timed by
+  the interpolation buffer's clock (cl.time steps unevenly there: timed by it, the follow made 90 rougher, 0.45). It goes
+  through blend(), so the head, hands, weapons, holsters, torch, curls and body pose follow alike. Not followed: lerp off,
+  a copy not drawn the frame before, a frame over 0.1 s, the head or a hand 32 units off (a respawn).
+
+| B's frames a second | 60 | 90 | 144 | 250 |
+|---|---|---|---|---|
+| before | 0.46 | 0.38 | 0.25 | 0.20 |
+| the shift alone (smooth 0) | 0.26 | 0.30 | | |
+| both (smooth 0.01) | 0.20 | 0.17 | | |
+| both (smooth 0.015, shipped) | 0.19 | 0.16 | 0.15 | 0.15 |
+| both (smooth 0.02) | 0.15 | 0.14 | | |
+
+- Checked as asked: flatanimsync's bodyaction lerp (`bodyaction::blend`, its `since` lerped by time) is per render frame,
+  fine. The legs' velocity (setupBody) is from his entity's newest two messages, not the drawn time: a step a message,
+  ~a buffer delay ahead of the drawn body, the same at any frame rate; left as is.
+- mp_loss's body/hand jump checks failed now and then at 60 and 90 in either build: A's circle reaching a stair step
+  (z +16 in a frame) or a wall; path-dependent, not this change.
+- Tests: `mp_test.py loss --b-maxfps N` (B's host_maxfps while tracing) and `--b-set "cmds"` (B's commands) for the
+  table; mp_loss 16/0 at 60/90/144/250, mp_bodysync 30/0, mp_predict 31/0, mp_holstersync 16/0, mp_wpnsync 19/0.
+  SMOOTH_MOST stays 0.5 (the suite's busy machine).
 ## Tools act for the seat that used them (branch agent/deskseattools, 2026-12-02)
 flatseatleak left "tools that use progs::playerEdict() (client 0) stay the headset player's" unaudited. Every client-0
 use (`playerEdict()`, `EDICT_NUM(1)`, `svs.clients[0]`, `sv_player`) in Quake/vr outside the *_test / *_diag / mock
@@ -16279,3 +16313,53 @@ table and what is left (a gun or two a run whose arm never comes round): RAGFIRE
 Reds: 258 (rocket launcher 2.55 u deep falling) and 39 (tughand index curl 1.23 < 1.35; "agrunt 231 tug hand finger
 curl" is this check) unchanged, not this area; 231 (adpose) 245/2: AD rows' reach (Rocket Launcher left 3.90, Chainsaw),
 not ragfire. ragdoll_stagger not run (budget).
+## Mantle and rope red tests: verdicts (branch agent/redmantle, 2026-12-02)
+
+Each confirmed red on a clean origin/next build (8351d5034, `ninja -t clean`) first; bisected with `git bisect run`
+(scratch/redmantle_bisect*.sh).
+- **vr_flatmantle_test 39/4 -> 43/0 (real regression, ropefix4 0ed3d8124):** "arms within the IK limit": both arms at
+  their x1.04 stretch, the wrists 1.9..2.5 off the arms at every lip. ropefix4 took keepOnArm's shoulders
+  (avatar::embedReachNow) from the posed head (state head + bodyRide) instead of the drawn view; bodyRide leaves out the
+  first-person mantle's view lean (climb::mantleViewShifted), which grows every frame of the mantle, so the shoulders
+  lagged it a frame and the hands on the ledge were let ~2 units past the arms. Both sides (avatar.cpp armEase.reachHead,
+  view_hands.cpp reachHead()) now add this frame's mantleViewShifted (0 in third person and off a mantle: ropefix4's
+  third-person rope fix unchanged; rope 13/0, pole 12/0). The approved look is unchanged (the joints' numbers are).
+- **Third person (flatslide_test's second run) 37/2 -> 39/0 (stale expectation, mantlehands ff9bba4bf):** "joints natural"
+  wrist bend 106..108 at lips 80..96 against 100; with vr_flat_mantle_hand_back 0 it is 99. mantlehands (his ask) lowered
+  the elbow floor for the hands-back but ran only first person; the wrist limit is now 110 (first person 99).
+- **vr_rope_flat_test slantjump 6/1 -> 7/0 (real, long-standing):** flat play hung the body flatRopeGap behind the low hold
+  the view's way; facing up a slanted pole (the test's 27 degrees) that put its middle on the pole's line (redmove's
+  finding), the pole through the chest and the fingertips 0.58 into it. vr_climb.cpp flatRopeFrame: on a pole slanted
+  past 0.3 (axis z), a place on its upper side's line is mirrored to the slope's other side: the body hangs under the
+  pole (fingertips 0.37; the jump still pushes 200 away). Upright and level poles, ropes and chains unchanged
+  (pole 12/0, polejump 8/0, poleslide 10/0, strungpole 10/0).
+- **vr_rope_flat_test slide 8/1: still red (real, not fixed).** The failing number is the elbows' shake (9.68, bound 3 on
+  a rope): the main hand's elbow flips ~2.5 units every other frame for the whole slide (palms still: not the rope's sway,
+  as polewall thought), with peaks 5..10 in the slide's first 15 frames. History: ropeclimb3 0aea27662 first failed the
+  check (another number), ropeclimb3c 8970b336e shake 3.85, his promoted rope values (promote1201: slide speed 200, climb
+  speed 70, palm turn -15) 9.7 (4.19 with the old three). Not vr_flat_mantle_elbow_ease, vr_flat_rope_wrist_slant or
+  deskcam (eye_from_body 0: same); vr_rope_elbow_out 0 halves it (5.43). Needs the arm IK's elbow swivel on a held rope
+  traced (vr_debug_arm 2): a follow-up.
+
+## unitygrow: file-local names renamed so the engine unity groups grow (branch agent/unitygrow, 2026-12-02)
+
+- Mechanical rename (no behaviour change) of about 370 file-local names that recurred across Quake/vr files (State, scratch, update, put, check, test_f, Kind...) to file-specific ones (State in vr_flail.cpp -> FlailState), by scripts reading engine_unity.py's own facts: first the names a header declares in a namespace the file uses (the "fragile" files), then the names that cut groups, 5 rounds. 273 files. Skipped: his list (ragfire, ragactive, raggoals, armedgrunt tests, climb, avatar), vr_main, vr_jobs, vr_gfx_gl and Ironwail's .c files (QVR markers).
+- Left alone on purpose: names that are also member names (.state, .undo), used qualified, pasted by macros or used in an .inc. Link errors showed that pointLine, shippedStretch, transition, handSlot, standIns, update, turnedTest_f and openFolder are exported definitions (reverted); grasp heldBytes, toolgun toolColor, view powerupGlow, vkeyboard Test reverted too.
+- Allowlists keyed by variable name followed the renames: seat_state_allowlist.txt (--accept then --tighten: 90 renamed), seat_local_reviewed.txt (6 verdict lines).
+- Result: engine_unity --check 591 files, 177 -> 156 groups (3.3 -> 3.8 files a group). The ~95 groups left are started by "fragile" files (a name like detail, prepare, update that two header namespaces declare): renaming doesn't reach them, a smarter rule in engine_unity.py would (next step).
+- Clean build (ccache, best of 2): cold 41.0 -> 39.4 s, warm 10.0 -> 9.8 s, TUs 627 -> 606 (small: the cost is the headers, not the TU count). Windows Release 0 warnings, linux (WSL) 0 errors (mimalloc's one old warning), smoke e1m1 OK.
+## Rope slide: the main elbow's pop (branch agent/ropeslide, 2026-12-02)
+
+vr_rope_flat_test slide 8/1 -> 9/0 (the elbows' shake 9.68 -> under 1 every frame; the redmantle note above). Not the arm IK: the
+drawn hand's grip (vr_climb.cpp drawnHand) took a rope hold as under a monkey traverse's whenever the palm's way out from the
+rope pointed down past -0.5, and that way follows the rope's line at the hold (clientRopeNearest's smoothed piece). Sliding
+down the swaying rope that line kinks 40..70 degrees for a frame or two as the hold passes a bend (about every 6 frames at
+slide speed 200), so the main hand flipped to the bar's grip (barPalmDown, monkeyGrip) and its elbow's pole from
+vr_flat_rope_elbow_wide 4 to vr_flat_rope_bar_elbow_wide 0.5: a 3-unit pop and back (vr_debug_arm 2 traces showed the
+pole's elbow itself jumping, no swivel). Now a hold the hand has come onto (same serial, Pin::along 1) keeps the way it was
+taken with (Pin::under); while reaching onto it, the -0.5 test as before (ropeUnderBelow). His promoted values kept (slide
+200, climb 70, palm turn -15). Green: flat rope modes plain 13, pole 12, poleslide 10, slantjump 7, polejump 8, ropejump 7,
+climb3 12, strung 10, strungpole 10, strungside 9, strungcrouch 10, chain 8, wall 1; vr_flatmantle_test 43/0; VR
+rope_climb_test rope_climb 12, rope_hands 8, pole_monkey 7, monkey_keep 7, monkey_support 4, monkey_drop 7 (all 0 failed).
+Open: the rope's line at a sliding hold still kinks (the palm moves ~0.5 a frame then, within its bound); a smoother line
+there (clientRopeNearest over a longer stretch) would steady the hand too.
