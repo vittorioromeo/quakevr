@@ -26,6 +26,7 @@ enum Page : int
     Helpers,
     Compare,  // (posepar3, vr_posecompare.cpp) the Compare grid, the Ghost, the IK ghosts, the onion skin
     Problems, // ... the Problems window's scans, its rows (Go), Auto-Fix This Key, Clear
+    Motion,   // (vr_posemotion.cpp) Range of Motion: the subject drawn on its authored rig, a joint's pose and limits
     Pages,    // every page by name (the bottom row's Page button opens it; there, it goes back)
     NumPages
 };
@@ -104,3 +105,18 @@ void testStart();
 void testFrame();
 
 } // namespace qvr::posestudio::compare
+
+// The Motion page (posepar3, vr_posemotion.cpp): the flat Rig Studio's Range of Motion on the VR subject
+namespace qvr::posestudio::motion
+{
+
+[[nodiscard]] const char* label(int slot);
+[[nodiscard]] bool        live(int slot);
+void                      press(int slot);
+void                      frame(); // (pages::frame: the sweep, the subject drawn on the rig, its limits drawn)
+void                      stop();
+// vr_posestudio_test_motion (frame-driven; ends on "posestudio motion: N passed, M failed").
+void testStart();
+void testFrame();
+
+} // namespace qvr::posestudio::motion

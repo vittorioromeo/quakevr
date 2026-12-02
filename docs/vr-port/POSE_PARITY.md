@@ -12,7 +12,8 @@ once and both print the same code (`vr_agrunt_pose_dump`, `vr_agrunt_grip_dump`)
 
 ## The VR panel's pages
 
-The bottom row on every page: **Page** (Pose, Grips, Keys, View, Snapshots, Subject, Aim, Strike, Helpers in turn; `vr_posestudio_page <name>`), **Print** (the
+The bottom row on every page: **Page** (opens the **Pages** index: every page by name, touch one to open it; there the
+button says Back and returns to the page you came from; `vr_posestudio_page <name>`; posepar3), **Print** (the
 pose keys and grips as code, the console), **Redo**. Undo (B/Y, the Pose page) and Redo cover every edit below,
 Cancel puts all of it back. A run of presses on one value is one undo step.
 
@@ -30,18 +31,37 @@ Cancel puts all of it back. A run of presses on one value is one undo step.
   Restore (one undo step), Forget; the same file as the Rig Studio's (`quakevr/rigstudio_snapshots.txt`).
 - **Subject** (the menu bar's Subject menu; posepar2, `Quake/vr/vr_posepages.cpp`): < Kind >, < Right > (Fists first),
   < Left > (None first; what pairs with the right), Bayonet (As Spawned, On, Off: kept on its one gun), Armour (None,
-  Green, Yellow, Red: live), Respawn (the subject removed with what it owns and made again where it stood, as picked;
-  `*` when a pick is not made yet), < Piece > and the piece's On / Off, All Pieces, No Pieces, From Subject (the picks
-  read from the subject again). The picks follow the subject you walk up to until you change one.
+  Green, Yellow, Red: live), Respawn (the subject removed with what it owns and made again where it stood, as picked),
+  < Piece > and the piece's On / Off, All Pieces, No Pieces, From Subject (the picks read from the subject again). A
+  kind or weapon pick makes the subject again at once, as the flat studio's menu does (posepar3). The picks follow the
+  subject you walk up to.
 - **Aim** (Tools > Aim Target, Align to Target, the Dazzle Shield's Live and Subject Aims): Aim (the subject aims at the
-  target in every aimed pose: QC's `.vr_rs_aim`, as the flat studio's subject), Show (its box), Aim Pose, Put at Off
+  target in every aimed pose: QC's `.vr_rs_aim`, as the flat studio's subject; on by default as the flat studio's, the
+  target put ahead of each subject walked up to), Show (its box), Aim Pose, Put at Off
   Hand, Follow (Nothing, Off Hand, Head: the flat At Camera), Reset (ahead), Align to Target (the flat studio's own
   solver on the Aim key, one undo step; it shows the Aim pose first), Also Move, Dazzle Live (the Dazzle pose rising
   and falling), Right / Left (the barrel's yaw and pitch off the target), Step, and X / Y / Z `[-] value [+]`.
 - **Strike** (the Pose Studio Data window's strike keys): < Strike >, < Key > (the act's keys in order, the in-betweens
   too: the other pages edit the key shown), `[-] Place [+]` (the key's place in its act, by 1, 5 or 25% of a phase),
   Default Time, Add Key After (an in-between halfway to the next key, set to the keys' blend there: by places, the
-  phases' lengths taken as equal), Remove Key.
+  phases' lengths taken as equal), Remove Key, |< First Key, Last Key >|.
+- **Compare** (rigqol's Compare and Ghost, the strike tools' IK ghost and onion skin; posepar3,
+  `Quake/vr/vr_posecompare.cpp`): Compare (every other kind that holds the class spawned beside the subject, facing
+  as it does, held in the key shown and aimed as it is; never taken as the subject; Their Problems counted), < Source >
+  (Shipped, Before Last Edit, Previous Key, Another Kind) and < Ghost Kind >, Capture (the source's key shown a moment,
+  its arms kept: a green skeleton), Show, A/B (the subject shows the ghost's key), IK Ghost: Right / Left (each hand's
+  set place, a line to it from the solved hand, the gap in units), Onion Skin (a strike's keys taken in turn, settled,
+  drawn as skeletons: warm before the key shown, cool after), Each Way (1-3 keys), Refresh (`*` after an edit).
+- **Problems** (rigqol's Problems window): Scan All, Scan This Class (the grid of every kind held in each key in turn,
+  settled, measured; rows printed at the end), Stop, Auto-Fix This Key (the flat studio's rounds, one undo step),
+  Clear, four rows at a time (kind, class, pose and key; the issues; Go: that key shown, the subject made again as
+  that kind first when it is another), < Newer / Older >.
+- **Motion** (the Range of Motion window; `Quake/vr/vr_posemotion.cpp`): Motion (the subject drawn on its model's
+  authored rig, posed by the page; its bones drawn as lines, the joint picked bright), Dual Quaternions, < Joint >
+  (the joints that move), Random Pose, Reset All, Sweep, Reset Joint, Show Limits (the joint's range as lines from its
+  pivot), the faults (vr_rig2_check's measures), < Value > (the pose's angles, then the limits, Neutral or Axis,
+  Pivot, End) with `[-] [+]` and its step, Save (writes quakevr/rigs/<model>.rig2.txt), Reload, Follow Hand (the
+  joint aims at your off hand within its limits: the window's limb drag).
 - **Helpers** (rigqol's Problems and Undo History): Problems (the subject's key as it stands: the count; touch it for
   the list; Print Problems), the undo steps newest first (what each changed, how long ago; < Newer / Older >), Back to
   Here (undone to before that step; Redo brings them back).
@@ -51,6 +71,9 @@ Cancel puts all of it back. A run of presses on one value is one undo step.
 Test: `vr_scenario posestudio_pages; vr_posestudio_test_pages` (ends on `posestudio pages: N passed, M failed`).
 The pages after Snapshots: `vr_scenario posestudio_pages; vr_posestudio_test_pages2` (frame-driven: the respawn, the
 aim and Align answered by the game; ends on `posestudio pages2: N passed, M failed`).
+Compare and Problems: `vr_scenario posestudio_pages; vr_posestudio_test_pages3` (`shots`: screenshots too; ends on
+`posestudio pages3: N passed, M failed`). Motion: `vr_scenario posestudio_pages; vr_posestudio_test_motion` (ends on
+`posestudio motion: N passed, M failed`).
 
 ## The check: qvr_checks pose_parity
 
@@ -67,7 +90,7 @@ fields; the first string literal of its label, up to `##`) and this table. It fa
 Status: **VR** it has a VR counterpart; **n/a** it has no meaning in VR (the desk camera, ImGui itself); **gap** not in
 VR yet. A label several widgets share has one row (Where lists them; the text says which part is a gap).
 
-Gap ceiling: 90
+Gap ceiling: 70
 
 ## The table
 
@@ -94,12 +117,12 @@ Gap ceiling: 90
 | At Camera | Tools | VR | `Follow: Head` the Aim page's Follow: Head (or Off Hand: it follows the hand) |
 | Auto Key | Tools | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Auto-Fix This Key | Problems | VR | `Auto-Fix This Key` the Problems page's Auto-Fix This Key (the flat studio's rounds on the shown key, one undo step) |
-| Axis | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
+| Axis | Range of Motion | VR | `Axis X` the Motion page's values: a hinge's Axis X / Y / Z |
 | Back | menu bar | n/a | the desk camera: in VR your head and feet are the camera |
 | Base Frame | Sequence | gap | sequence authoring (bones keyed over time) |
 | Bayonet | menu bar | VR | `Bayonet: ` the Subject page's Bayonet (As Spawned, On, Off: kept on its one gun) |
-| Bend | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
-| Bend min/max | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
+| Bend | Range of Motion | VR | `"Bend"` the Motion page's values: a hinge's Bend (the pose) |
+| Bend min/max | Range of Motion | VR | `Bend min` the Motion page's values: Bend min, Bend max |
 | Blend In | Sequence | gap | sequence authoring (bones keyed over time) |
 | Blend Out | Sequence | gap | sequence authoring (bones keyed over time) |
 | Bones | Tools | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
@@ -122,11 +145,11 @@ Gap ceiling: 90
 | Dazzle Shield | Pose Studio Data (Dazzle Shield) | VR | `Shield Extra` the Keys page on the Dazzle pose (its parts, its extra) |
 | Default Time | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Default Time` the Strike page's Default Time (a named key on its own place) |
 | Display | Tools | gap | the studio mesh's display modes (VR draws the game's model and the parts' boxes) |
-| Dual quaternions | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
+| Dual quaternions | Range of Motion | VR | `Dual Quaternions: ` the Motion page's Dual Quaternions (vr_rig2_dq) |
 | Duplicate | Sequence | gap | sequence authoring (bones keyed over time) |
 | Each Way | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Each Way: ` the Compare page's onion skin: 1-3 keys each way (warm before, cool after) |
 | Edit | menu bar | VR | `Undo` Undo (B/Y, the Pose page), Redo (the bottom row) |
-| End | Range of Motion; Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
+| End | Range of Motion; Properties | gap | Range of Motion > End: the Motion page's End X / Y / Z; Properties > End (a studio bone's): bone-level authoring, a gap |
 | Events (QC's VR_RigSeq_Event) | Sequence | gap | sequence authoring (bones keyed over time) |
 | Every Kind Beside the Subject | Compare | VR | `Compare: On` the Compare page's Compare: On (the grid beside the subject, facing as it does) |
 | Every Weapon (the kind's global) | Pose Studio Data | VR | `Every Weapon` the Grips page (and the Pose page's scope) |
@@ -155,7 +178,7 @@ Gap ceiling: 90
 | IK Ghost: Right | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `IK Ghost: Right` the Compare page's IK Ghost: Right / Left (each hand's set place, a line to it, its gap in units) |
 | IK Stretch | Pose Studio Data | VR | `IK Stretch` the Keys page's [-] IK Stretch [+] (the stretch used: the hint) |
 | Isolate the Subject | View menu | n/a | the desk camera: in VR your head and feet are the camera |
-| Joint (rest pose, limits) | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
+| Joint (rest pose, limits) | Range of Motion | VR | `Pivot X` the Motion page's values after the pose's: Pivot, End, the limits (Save writes the rig) |
 | Joints | Tools | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Key | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Key >` the Pose page's < Key / Key >, the Keys page's Key > (the named keys; in-betweens: a gap) |
 | Key (I) | Properties; Timeline | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
@@ -167,7 +190,7 @@ Gap ceiling: 90
 | Legs (the kneel) | Pose Studio Data | VR | `Pelvis Place` the Keys page in Pickup (the legs' six parts) and the Pose page's leg boxes |
 | Length | Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Let Go | Pose Studio Data (a strike: keys, timeline, ghosts) | gap | a strike's key times and in-between keys, its onion skin and IK ghosts |
-| Limits | Tools | gap | the authored rig's joint limits (Range of Motion) |
+| Limits | Tools | VR | `Show Limits: ` the Motion page's Show Limits (the joint's range drawn as lines from its pivot) |
 | Live (rise and fall) | Pose Studio Data (Dazzle Shield) | VR | `Dazzle Live: ` the Aim page's Dazzle Live (the Dazzle pose shown rising and falling, 3 s) |
 | Loop | Pose Studio Data (a strike: keys, timeline, ghosts); Timeline; Sequence | VR | `Loop: ` the Live tape's Loop (a sequence's Loop: a gap, see Sequence) |
 | Loop in the World | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Live: ` Live: its real loops in place |
@@ -179,7 +202,7 @@ Gap ceiling: 90
 | Mirror Pose | menu bar | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Name | Snapshots; Sequence | gap | a sequence's name (a gap with Sequence); a snapshot's: VR names it by its time (no typing in VR) |
 | Names | Tools | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
-| Neutral dir | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
+| Neutral dir | Range of Motion | VR | `Neutral X` the Motion page's values: a ball's Neutral X / Y / Z |
 | New Sequence | Sequence | gap | sequence authoring (bones keyed over time) |
 | New sequences | Timeline | gap | sequence authoring (bones keyed over time) |
 | No Pieces | menu bar | VR | `No Pieces` the Subject page's No Pieces |
@@ -197,7 +220,7 @@ Gap ceiling: 90
 | Paste Pose | menu bar | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Paste Pose on Selected Bones | menu bar | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Pause | Pose Studio Data (a strike: keys, timeline, ghosts); Timeline | VR | `Pause` the Live tape's Pause / Play; the strike: Play |
-| Pivot | Range of Motion; Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
+| Pivot | Range of Motion; Properties | gap | Range of Motion > Pivot: the Motion page's Pivot X / Y / Z; Properties > Pivot: bone-level authoring, a gap |
 | Place | Tools; Pose Studio Data | VR | `Place X` the Grips page's Place X/Y/Z (the aim target's Place: a gap, see Aim Target) |
 | Pose | Properties; Pose Studio Data | VR | `< Pose` < Pose / Pose > (the Pose and Keys pages); Properties > Pose (a bone's): a gap |
 | Pose Keys | Pose Studio Data | VR | `Keys` the Keys page |
@@ -210,18 +233,18 @@ Gap ceiling: 90
 | Properties | menu bar; Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Proxies | Tools | gap | the body proxies' drawing (vr_agbody) |
 | Radius | Tools | gap | weight painting |
-| Random Pose | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
-| Range of Motion | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
-| Range of Motion (authored rig) | menu bar | gap | the authored rig's joint limits (Range of Motion) |
+| Random Pose | Range of Motion | VR | `Random Pose` the Motion page's Random Pose (within every limit) |
+| Range of Motion | Range of Motion | VR | `Motion: ` the Motion page (the subject drawn on its authored rig, posed by the page; Follow Hand: the limb drag) |
+| Range of Motion (authored rig) | menu bar | VR | `Motion: ` the Motion page (Pages > Motion) |
 | Redo | menu bar | VR | `Redo` the bottom row's Redo (every page) |
 | Refresh | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Refresh` the Compare page's Refresh (the onion's keys taken again; `*` after an edit) |
-| Reload | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
+| Reload | Range of Motion | VR | `Reload` the Motion page's Reload (the rig read again) |
 | Remove Key | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Remove Key` the Strike page's Remove Key (an in-between) |
 | Remove Override (use shared) | Pose Studio Data | VR | `Remove Override` the Pose page (Pickup) and the Keys page |
 | Reset | Pose Studio Data | VR | `Reset Grip` the Grips page (the Pose page's Reset Grips: both hands) |
 | Reset (ahead, level) | Tools | VR | `Reset (ahead)` the Aim page's Reset (ahead) |
-| Reset All | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
-| Reset Joint | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
+| Reset All | Range of Motion | VR | `Reset All` the Motion page's Reset All (the rest pose) |
+| Reset Joint | Range of Motion | VR | `Reset Joint` the Motion page's Reset Joint |
 | Reset This Pose | Pose Studio Data | VR | `Reset Pose` the Pose page |
 | Reset to Computed | Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Respawn | menu bar | VR | `Respawn` the Subject page's Respawn: the subject made again where it stands, as picked (kind, weapons, armour) |
@@ -244,7 +267,7 @@ Gap ceiling: 90
 | Set Weight | Tools | gap | weight painting |
 | Show | Ghost; Tools | VR | `Show: On` the Aim page's Show (the target's box); the Compare page's Show (the ghost's skeleton) |
 | Show All | Outliner | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
-| Show limits | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
+| Show limits | Range of Motion | VR | `Show Limits: ` the Motion page's Show Limits |
 | Shrink | Tools | gap | weight painting |
 | Smoothing (r_lerpmodels 3) | Tools | VR | `Smoothing` the View page |
 | Snap (Ctrl) | Tools | VR | `placeSteps` the Grips and Keys pages step exact amounts (0.05, 0.25, 1, 5 units; 0.25, 1, 5, 15 degrees) |
@@ -258,11 +281,11 @@ Gap ceiling: 90
 | Strength | Tools | gap | weight painting |
 | Subject | menu bar | VR | `walk up to an armed grunt` the subject is the armed humanoid nearest within reach (Debug > Pose Line-up: one per weapon category) |
 | Subject Aims | Pose Studio Data (Dazzle Shield) | VR | `Aim: On` the Aim page's Aim (the Dazzle pose aims too) |
-| Sweep | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
-| Swing X (fwd) | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
-| Swing X min/max | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
-| Swing Y (side) | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
-| Swing Y min/max | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
+| Sweep | Range of Motion | VR | `Sweep` the Motion page's Sweep (the window's own sweep: rigstudio::romSweepAngles) |
+| Swing X (fwd) | Range of Motion | VR | `Swing X (fwd)` the Motion page's values: Swing X / Swing Y / Twist (the pose, [-] [+] by a step) |
+| Swing X min/max | Range of Motion | VR | `Swing X min` the Motion page's values: Swing X min, Swing X max |
+| Swing Y (side) | Range of Motion | VR | `Swing Y (side)` the Motion page's values |
+| Swing Y min/max | Range of Motion | VR | `Swing Y min` the Motion page's values: Swing Y min, Swing Y max |
 | Test on Subject | Sequence | gap | sequence authoring (bones keyed over time) |
 | The model's animations | Timeline | gap | sequence authoring (bones keyed over time) |
 | Theme | Preferences | n/a | ImGui's colours |
@@ -270,8 +293,8 @@ Gap ceiling: 90
 | Tools | menu bar; Tools | n/a | a window's toggle: its rows are listed under it |
 | Top | menu bar | n/a | the desk camera: in VR your head and feet are the camera |
 | Turn | Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
-| Twist | Range of Motion; Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
-| Twist min/max | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
+| Twist | Range of Motion; Properties | gap | Range of Motion > Twist: the Motion page's Twist (the pose); Properties > Twist: bone-level authoring, a gap |
+| Twist min/max | Range of Motion | VR | `Twist min` the Motion page's values: Twist min, Twist max |
 | Undo | menu bar | VR | `Undo` the Pose page's Undo, B/Y |
 | Undo History | Undo History; View menu | VR | `Back to Here` the Helpers page's Undo History (each step, what it changed; Back to Here) |
 | Upper | Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |

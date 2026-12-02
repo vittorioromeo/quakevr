@@ -49,7 +49,7 @@ namespace
 namespace D = detail;
 namespace A = toolgun::armed;
 
-constexpr const char* names[NumPages] = {"Subject", "Aim", "Strike", "Helpers", "Compare", "Problems", "Pages"};
+constexpr const char* names[NumPages] = {"Subject", "Aim", "Strike", "Helpers", "Compare", "Problems", "Motion", "Pages"};
 constexpr const char* hints[NumPages] =
     {"Subject: pick its kind, weapons, bayonet and armour (each pick makes it again where it stands, as the flat studio)",
      "Aim: where the subject aims (put it at your off hand, or follow it); Align to Target turns the Aim key onto it",
@@ -57,6 +57,7 @@ constexpr const char* hints[NumPages] =
      "Helpers: the key's problems as it stands; the undo steps (Back to Here: undone to before that step)",
      "Compare: every other kind beside the subject in this key; a Ghost of another key (A/B swaps); IK ghosts; onion skin",
      "Problems: scan every kind's keys (or this class's); Go shows a row's key; Auto-Fix nudges this key into reach",
+     "Motion: the subject on its authored rig: step a joint, pose it, sweep it, edit its limits (Save writes the rig)",
      "Pages: touch a page to open it (Back: the page you came from)"};
 
 // --- Subject (the flat Rig Studio's Subject menu) -------------------------------------------------------------------
@@ -1011,6 +1012,8 @@ const char* label(int page, int slot)
         case Problems:
         case Pages:
             return compare::label(page, slot);
+        case Motion:
+            return motion::label(slot);
         default:
             return "";
     }
@@ -1037,6 +1040,8 @@ bool live(int page, int slot)
         case Problems:
         case Pages:
             return compare::live(page, slot);
+        case Motion:
+            return motion::live(slot);
         default:
             return false;
     }
@@ -1062,6 +1067,9 @@ void press(int page, int slot)
         case Problems:
         case Pages:
             compare::press(page, slot);
+            break;
+        case Motion:
+            motion::press(slot);
             break;
         default:
             break;
@@ -1144,13 +1152,16 @@ void frame()
         helper.flags = rigstudio::keyProblems(*n, helper.text, sizeof(helper.text));
     }
     compare::frame();
+    motion::frame();
     testFrame();
     compare::testFrame();
+    motion::testFrame();
 }
 
 void stop()
 {
     compare::stop();
+    motion::stop();
     rigstudio::vrAlignCancel();
     aim.aligning = false;
     if (sv.active && (aim.aimedEnt || aim.dazzleEnt))

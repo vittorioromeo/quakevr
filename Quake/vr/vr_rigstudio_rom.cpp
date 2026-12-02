@@ -1337,3 +1337,9 @@ bool qvr::rigstudio::authoredWeapon(int ent, int side, int prop, const rigpose::
     rom.wframe[side]  = host_framecount;
     return true;
 }
+
+// The VR Pose Studio's Motion page (posepar3): a joint's Sweep, as the window's.
+bool qvr::rigstudio::romSweepAngles(const rig2::Rig& rig, int b, float t, glm::vec3& out)
+{
+    return b >= 0 && b < rig.numBones && sweepAngles(rig, b, t, rig2::restAngles(rig, b), out);
+}

@@ -4048,6 +4048,7 @@ void init()
     Cmd_AddCommand("vr_posestudio_test_pages", testPages_f);
     Cmd_AddCommand("vr_posestudio_test_pages2", pages::testStart);
     Cmd_AddCommand("vr_posestudio_test_pages3", compare::testStart);
+    Cmd_AddCommand("vr_posestudio_test_motion", motion::testStart);
     agpose::registerCommands();
     poselive::init();
 }
