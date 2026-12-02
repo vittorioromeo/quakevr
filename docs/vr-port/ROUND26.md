@@ -16399,6 +16399,25 @@ On a clean build of origin/next 5aa145f58 each case alone gave the night baselin
 - **agrunt_231** 245/2 (pose data, NOT fixed): row 5 (AD's crossbow knight's own pose kind) Rocket Launcher pose 0 left
   3.90 short (red since at least testfix2 11-30) and Ogre's Chainsaw pose 2 right 2.66 / left 2.20 (new since testfix2's
   run; likely the 11-30 pose promote 985374ebe, not bisected). His Rig Studio keys (they auto-promote), as testfix2 said.
+## Red suite B: the VR shaders' main() restored; three stale checks (branch agent/redsuite-b, 2026-12-02)
+unitygrow (f0f739372) renamed the GLSL `void main()` in 30 raw-string shader sources (vr_lighting's shadow depth,
+tonemap, stereo, upscale, visor, water, haze, envmap, temporal, permdecals, bttrails, dlss/dlssfg, dynres, flatlook,
+foveated, spacewarp) to `<file>Main()`: every one failed to link ("VR: vr shadow depth shader failed to link: (0) :
+error C3001: no program defined" each frame). Restored; engine_unity.py now blanks raw string literals before it scans
+(`blank_raw`, cache version 18), so a shader's names are never read as shared C++ names again. The link errors' "rror"
+lines also failed foegrab judo (8/8 on a clean build; 16/0 after).
+Stale checks: reload_pouchgren wants 1429293b6's pouch (one kind carried fills the whole pouch: 0 rockets with 100
+multi-rockets is 6/5/1, not the halves' 6/2/1); secret_hits_test.py skips the save's `//` comment lines (the placed
+brushes' `// qvrb { ... }` blocks came before the globals' block: KeyError vr_blood_sent); drawnpose (vr_agrunt_test
+99) lets the falling check's grip be under 3 units (the drawn pose trails a ragdoll's moving weapon: the rocket
+launcher 1.65 on Dec 1, 2.05 since ragfire2/3; standing/lying still under 2). reload_worldparts stays flaky (6/0 in
+one run of three; 5/1 in two, a different check each: "above: 34 screens and 0 magazines" at the defaults, the night's
+"spawn at 320: 1 screen"): TB_NODRAW=0 and a longer print window did not fix it (tried, reverted); open.
+Tunesweep's tests rerun alone: vr_rv_test 1 49/0 (prints its verdict headless), 6 7/0, vr_agrunt_test 228 16/0,
+vr_agarmor_test 12 2/0. Red but not from tune_set: vr_agarmor_test 10 (a clear line to 36 of 40 plates) and 11 (shot
+1's line meets no plate: push scale 1, the thigh plate takes the slug): geometry, before any push; vr_embed_test 40
+(dagger stab reach 9.2 of 20.3), 34 (hand 29 cm off the gib), 26 (2: limb cut-on): their tunables are set to their
+defaults (skewer_most 3, cuton 1), so nothing changed with tune_set; run on vrtesthall, which may not be their map.
 ## Red suite cases a: shaders link again (branch agent/redsuite-a, 2026-12-02)
 Night baseline 2026-12-02 (1911aa5d8): collectfx, dead_gear, fist_alert, melee_phase, pickup_mag, stats_levelchange,
 swim_sound, weapon_catch red from one regression: unitygrow f0f739372 renamed `main` per file inside 30 GLSL sources (17
