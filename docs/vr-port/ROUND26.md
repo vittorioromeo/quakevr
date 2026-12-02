@@ -16301,3 +16301,31 @@ Checklist tidy: 19 ticked lines retired, [New] sorted into sections (two rope li
 ## studiotest (2026-12-02)
 
 vr_weaponstudio_test (flat, e1m1) was 25/3 on clean builds of 4ea566627 too, so not deskseattools: stale test, not a code regression. (1) A fresh map holds nothing: the test now gives the main hand a weapon first (vr_test_give_wid 1; impulse 149, then restarts itself 12 frames later) -- the "main hand measured" and align checks. (2) "none of them left ungrouped": 45 newer weapon keys (att1_/att2_/mnt_, skewer_/throw_point, rev_*, fsight_*, pickup_tier) fell in the Other page; rules added so each sits on its proper page. Now 28/0.
+
+## Mantle and rope red tests: verdicts (branch agent/redmantle, 2026-12-02)
+
+Each confirmed red on a clean origin/next build (8351d5034, `ninja -t clean`) first; bisected with `git bisect run`
+(scratch/redmantle_bisect*.sh).
+- **vr_flatmantle_test 39/4 -> 43/0 (real regression, ropefix4 0ed3d8124):** "arms within the IK limit": both arms at
+  their x1.04 stretch, the wrists 1.9..2.5 off the arms at every lip. ropefix4 took keepOnArm's shoulders
+  (avatar::embedReachNow) from the posed head (state head + bodyRide) instead of the drawn view; bodyRide leaves out the
+  first-person mantle's view lean (climb::mantleViewShifted), which grows every frame of the mantle, so the shoulders
+  lagged it a frame and the hands on the ledge were let ~2 units past the arms. Both sides (avatar.cpp armEase.reachHead,
+  view_hands.cpp reachHead()) now add this frame's mantleViewShifted (0 in third person and off a mantle: ropefix4's
+  third-person rope fix unchanged; rope 13/0, pole 12/0). The approved look is unchanged (the joints' numbers are).
+- **Third person (flatslide_test's second run) 37/2 -> 39/0 (stale expectation, mantlehands ff9bba4bf):** "joints natural"
+  wrist bend 106..108 at lips 80..96 against 100; with vr_flat_mantle_hand_back 0 it is 99. mantlehands (his ask) lowered
+  the elbow floor for the hands-back but ran only first person; the wrist limit is now 110 (first person 99).
+- **vr_rope_flat_test slantjump 6/1 -> 7/0 (real, long-standing):** flat play hung the body flatRopeGap behind the low hold
+  the view's way; facing up a slanted pole (the test's 27 degrees) that put its middle on the pole's line (redmove's
+  finding), the pole through the chest and the fingertips 0.58 into it. vr_climb.cpp flatRopeFrame: on a pole slanted
+  past 0.3 (axis z), a place on its upper side's line is mirrored to the slope's other side: the body hangs under the
+  pole (fingertips 0.37; the jump still pushes 200 away). Upright and level poles, ropes and chains unchanged
+  (pole 12/0, polejump 8/0, poleslide 10/0, strungpole 10/0).
+- **vr_rope_flat_test slide 8/1: still red (real, not fixed).** The failing number is the elbows' shake (9.68, bound 3 on
+  a rope): the main hand's elbow flips ~2.5 units every other frame for the whole slide (palms still: not the rope's sway,
+  as polewall thought), with peaks 5..10 in the slide's first 15 frames. History: ropeclimb3 0aea27662 first failed the
+  check (another number), ropeclimb3c 8970b336e shake 3.85, his promoted rope values (promote1201: slide speed 200, climb
+  speed 70, palm turn -15) 9.7 (4.19 with the old three). Not vr_flat_mantle_elbow_ease, vr_flat_rope_wrist_slant or
+  deskcam (eye_from_body 0: same); vr_rope_elbow_out 0 halves it (5.43). Needs the arm IK's elbow swivel on a held rope
+  traced (vr_debug_arm 2): a follow-up.
