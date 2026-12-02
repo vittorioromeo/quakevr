@@ -54,24 +54,30 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     "\n" QVR_TONE_GLSL QVR_VIEW_UV_GLSL
 
 // under water, the view wobbled and blurred; the bloom added
-#define QVR_POSTPROCESS_WATER_BLOOM                                                                                                                           \
-    "	vec2 pp_size = PostView.xy; // QVR: the view's size, its drawn part (QVR_POSTPROCESS_GRADE_DITHER's too: its targets may be larger)\n"                  \
-    "	vec2 buv = gl_FragCoord.xy / pp_size;\n"                                                                                                                \
-    "	if (WaterParams.y + WaterParams.z > 0.0) // QVR: under water: a slow wobble of the direction looked in, in the world\n"                                 \
-    "	{ // (the same in both eyes, fixed to the world as the head turns), and a little blur\n"                                                                \
-    "		vec2 size = pp_size;\n"                                                                                                                                \
-    "		vec2 ndc = buv * 2.0 - 1.0;\n"                                                                                                                         \
-    "		vec3 dir = normalize(WaterFwd + WaterLeft * ((ndc.x - WaterProj.x) / WaterProj.y) + WaterUp * ((ndc.y - WaterProj.z) / WaterProj.w));\n"               \
-    "		float t = WaterParams.x;\n"                                                                                                                            \
-    "		vec2 w = vec2(sin(dot(dir, vec3(6.1, 2.3, 4.7)) + t * 1.1) + 0.5 * sin(dot(dir, vec3(-3.7, 8.3, 2.9)) - t * 1.6),\n"                                   \
-    "			sin(dot(dir, vec3(2.9, -5.9, 6.3)) + t * 0.9) + 0.5 * sin(dot(dir, vec3(7.7, 1.9, -4.9)) + t * 1.4));\n"                                              \
-    "		vec2 aspect = vec2(size.y / size.x, 1.0);\n"                                                                                                           \
-    "		buv = clamp(buv + w * (WaterParams.y * aspect), vec2(0.0), vec2(1.0));\n"                                                                              \
-    "		vec2 b = max(WaterParams.z, 0.5 / size.y) * aspect;\n"                                                                                                 \
-    "		out_fragcolor.rgb = (texture(WaterScene, QvrViewUV(buv + b, SceneMap)).rgb + texture(WaterScene, QvrViewUV(buv - b, SceneMap)).rgb +\n"                \
-    "			texture(WaterScene, QvrViewUV(buv + vec2(b.x, -b.y), SceneMap)).rgb + texture(WaterScene, QvrViewUV(buv + vec2(-b.x, b.y), SceneMap)).rgb) * 0.25;\n" \
-    "	}\n"                                                                                                                                                    \
-    "	if (BloomStrength > 0.0) // QVR: by one bilinear tap, the smoothing done at the quarter (vr_bloom.cpp)\n"                                               \
+#define QVR_POSTPROCESS_WATER_BLOOM                                                                                                                               \
+    "	vec2 pp_size = PostView.xy; // QVR: the view's size, its drawn part (QVR_POSTPROCESS_GRADE_DITHER's too: its targets may be larger)\n"                      \
+    "	vec2 buv = gl_FragCoord.xy / pp_size;\n"                                                                                                                    \
+    "	if (WaterParams.y + WaterParams.z > 0.0) // QVR: under water: a slow wobble of the direction looked in, in the world\n"                                     \
+    "	{ // (the same in both eyes, fixed to the world as the head turns), and a little blur\n"                                                                    \
+    "		vec2 buv0 = buv; // (the UI mask is read here: unwarped)\n"                                                                                                \
+    "		vec2 size = pp_size;\n"                                                                                                                                    \
+    "		vec2 ndc = buv * 2.0 - 1.0;\n"                                                                                                                             \
+    "		vec3 dir = normalize(WaterFwd + WaterLeft * ((ndc.x - WaterProj.x) / WaterProj.y) + WaterUp * ((ndc.y - WaterProj.z) / WaterProj.w));\n"                   \
+    "		float t = WaterParams.x;\n"                                                                                                                                \
+    "		vec2 w = vec2(sin(dot(dir, vec3(6.1, 2.3, 4.7)) + t * 1.1) + 0.5 * sin(dot(dir, vec3(-3.7, 8.3, 2.9)) - t * 1.6),\n"                                       \
+    "			sin(dot(dir, vec3(2.9, -5.9, 6.3)) + t * 0.9) + 0.5 * sin(dot(dir, vec3(7.7, 1.9, -4.9)) + t * 1.4));\n"                                                  \
+    "		vec2 aspect = vec2(size.y / size.x, 1.0);\n"                                                                                                               \
+    "		buv = clamp(buv + w * (WaterParams.y * aspect), vec2(0.0), vec2(1.0));\n"                                                                                  \
+    "		vec2 b = max(WaterParams.z, 0.5 / size.y) * aspect;\n"                                                                                                     \
+    "		out_fragcolor.rgb = (texture(WaterScene, QvrViewUV(buv + b, SceneMap)).rgb + texture(WaterScene, QvrViewUV(buv - b, SceneMap)).rgb +\n"                    \
+    "			texture(WaterScene, QvrViewUV(buv + vec2(b.x, -b.y), SceneMap)).rgb + texture(WaterScene, QvrViewUV(buv + vec2(-b.x, b.y), SceneMap)).rgb) * 0.25;\n"     \
+    "		if (WaterParams.w > 0.0) // QVR: flat: the 2D layer (menu, console, HUD) over the scene: any pixel it covers (alpha, 2 bits: a fade too) stays unwarped\n" \
+    "		{\n"                                                                                                                                                       \
+    "			vec4 ui = texture(WaterScene, QvrViewUV(buv0, SceneMap));\n"                                                                                              \
+    "			out_fragcolor.rgb = mix(out_fragcolor.rgb, ui.rgb, smoothstep(0.0, 0.34, ui.a));\n"                                                                       \
+    "		}\n"                                                                                                                                                       \
+    "	}\n"                                                                                                                                                        \
+    "	if (BloomStrength > 0.0) // QVR: by one bilinear tap, the smoothing done at the quarter (vr_bloom.cpp)\n"                                                   \
     "		out_fragcolor.rgb += texture(BloomTexture, QvrViewUV(buv, BloomMap)).rgb * BloomStrength;\n"
 
 // graded (vr_grade) and dithered into the 8-bit image (after QVR_POSTPROCESS_WATER_BLOOM: its pp_size)

@@ -2709,6 +2709,47 @@ extern "C" unsigned VR_WaterSceneDepth(int translucent)
     return water::sceneDistances(translucent != 0);
 }
 
+namespace qvr::water
+{
+bool uiMask{false}; // seat-shared: the window's one 2D pass; flat: this frame's 2D layer holds its coverage in the
+                    // colour target's alpha (the post-process reads it)
+bool uiMaskDrawing{false}; // seat-shared: ... and the 2D layer is being drawn (its blend accumulates that alpha)
+} // namespace qvr::water
+
+// SCR_UpdateScreen, after GL_Set2D: a flat screen under water (the post-process warps the view): the target's alpha
+// cleared to "nothing drawn", the 2D layer's blend then accumulates its coverage there, and the post-process leaves
+// those pixels unwarped (the menu, the console and the HUD are not distorted with the world). Not in a headset's window.
+extern "C" void VR_WaterUiMaskBegin(void)
+{
+    int w = 0, h = 0;
+    water::uiMask        = VR_CanvasPixels(&w, &h) == 0 && VR_WaterPostProcess() != 0;
+    water::uiMaskDrawing = water::uiMask;
+    if (!water::uiMask)
+    {
+        return;
+    }
+    glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
+    glClearColor(0.f, 0.f, 0.f, 0.f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    GL_ResetState(); // re-applies the blend, now with VR_CanvasBlend's separate alpha
+}
+
+// After the 2D layer: the usual blend back (the mask stays for the post-process, which reads it).
+extern "C" void VR_WaterUiMaskEnd(void)
+{
+    if (water::uiMaskDrawing)
+    {
+        water::uiMaskDrawing = false;
+        GL_ResetState();
+    }
+}
+
+extern "C" int VR_WaterUiMaskOn(void)
+{
+    return water::uiMaskDrawing;
+}
+
 // GL_PostProcess (its program in use): under water, the wobble and blur (gl_shaders.h), reading the scene smoothly
 // on unit 6. Only the scene is in it: the HUD, the menu, the lasers and the wrist's log are drawn over the eye's
 // image after it (vr_stereo.cpp), the wrist gadget and the rest of the world wobble.
@@ -2737,7 +2778,7 @@ extern "C" void VR_PostProcessWater(void)
     const glm::vec3 w = water::underwaterViewHere() ? water::viewWobble() : glm::vec3{static_cast<float>(cl.time), 0.f, 0.f};
     const float wobble = w.y;
     const float blur   = w.z;
-    GL_Uniform4fFunc(2, w.x, wobble, blur, 0.f);
+    GL_Uniform4fFunc(2, w.x, wobble, blur, water::uiMask ? 1.f : 0.f);
     if (wobble + blur <= 0.f)
     {
         return;

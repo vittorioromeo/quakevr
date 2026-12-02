@@ -2396,6 +2396,9 @@ void SCR_UpdateScreen (void)
 
 	VR_Begin2D (); // QVR: to a canvas shown in the headset
 	GL_Set2D ();
+	// QVR BEGIN: flat under water: the 2D layer's coverage kept, so the post-process's warp leaves it alone
+	VR_WaterUiMaskBegin ();
+	// QVR END
 
 	//FIXME: only call this when needed
 	// QVR BEGIN: splitscreen: the tiles are the seats'
@@ -2473,6 +2476,9 @@ void SCR_UpdateScreen (void)
 
 	Draw_ResetClipping (); // QVR: (and flushed) a clip rectangle left on (a mod's QC without drawresetcliparea) would cut the canvas's draw into the window and the next frame's clears
 	VR_End2D (SCR_DrawWindowHud); // QVR
+	// QVR BEGIN: (the usual blend back)
+	VR_WaterUiMaskEnd ();
+	// QVR END
 	VR_ProfileEnd (); // QVR
 
 	GL_EndGroup ();
