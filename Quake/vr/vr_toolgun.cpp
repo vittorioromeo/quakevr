@@ -1670,9 +1670,10 @@ void tempEntities()
 {
     tg().ghostEnt      = nullptr;
     tg().ghostParts[0] = tg().ghostParts[1] = nullptr;
-    if (!tg().ghost || !tg().sel.valid || !tg().sel.model[0] || ladders::isClass(tg().sel.classname))
+    if (!tg().ghost || !tg().sel.valid || !tg().sel.model[0] || ladders::isClass(tg().sel.classname) ||
+        (climbrope::isRopeClass(tg().sel.classname) && sv.active))
     {
-        return; // (a ladder's ghost is drawn as it: vr_ladders.cpp setGhost)
+        return; // (a ladder's ghost is drawn as it: vr_ladders.cpp setGhost; a rope's too: climbrope::ghostPlaced)
     }
     // The ghost: its model see-through where it would be made; an item's as it will be once placed (ghostLook: its
     // model, its scale and offsets, its origin moved). A map's own models (loaded with it; the toolgun's brush-model
@@ -3373,6 +3374,7 @@ void qvr::toolgun::registerCommands()
     Cmd_AddCommand("vr_toolgun_spawn_test", spawnTest_f);
     Cmd_AddCommand("vr_toolgun_spawn_trace", spawnTrace_f);
     Cmd_AddCommand("vr_toolgun_tworope_test", twoPointTest_f);
+    registerRopeGhostTest(); // (toolpreview: vr_toolgun_ropeghost_test)
     Cmd_AddCommand("vr_toolgun_select", select_f);
     Cmd_AddCommand("vr_toolgun_select_armed", selectArmed_f);
     Cmd_AddCommand("vr_toolgun_armed_list", armedList_f);

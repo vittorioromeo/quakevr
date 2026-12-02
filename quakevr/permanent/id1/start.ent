@@ -1,6 +1,6 @@
 // Quake VR: permanent entities for id1/start, spawned with the map (docs/vr-port/TOOLGUN.md, "Permanent entities").
 // Written by the toolgun (its panel's Permanent switch): each block is a map entity's keys, "_permanent" its number.
-// next 25
+// next 35
 {
 "_permanent" "11"
 "classname" "vr_chain"
@@ -73,4 +73,97 @@
 "rung" "3"
 "material" "wood"
 "wall" "1"
+}
+{
+"_permanent" "26"
+"classname" "vr_ladder"
+"origin" "-128.031 1496.36 80.0312"
+"angles" "0 180 0"
+"length" "192"
+"width" "24"
+"spacing" "20"
+"rail" "3"
+"rung" "5"
+"material" "metal"
+"wall" "1"
+}
+{
+"_permanent" "27"
+"classname" "vr_rope"
+"origin" "997.719 434.807 113.103"
+"rope_thickness" "2.5"
+"rope_stiffness" "0.95"
+"rope_damping" "0.5"
+"rope_slack" "0.02"
+"rope_end" "785.524 218.281 111.457"
+}
+{
+"_permanent" "28"
+"classname" "vr_rope"
+"origin" "297.012 218.281 112.751"
+"rope_thickness" "2.5"
+"rope_stiffness" "0.95"
+"rope_damping" "0.5"
+"rope_slack" "0.02"
+"rope_end" "90.2812 435.531 112.214"
+}
+{
+"_permanent" "29"
+"classname" "vr_rope"
+"origin" "543.81 1007.39 285.588"
+"rope_thickness" "2.5"
+"rope_stiffness" "0.95"
+"rope_damping" "0.5"
+"rope_slack" "0.02"
+"rope_end" "541.496 1265.57 253.719"
+}
+{
+"_permanent" "30"
+"classname" "vr_rope"
+"origin" "627.73 1009.38 248.29"
+"rope_thickness" "2.5"
+"rope_stiffness" "0.95"
+"rope_damping" "0.5"
+"rope_slack" "0.02"
+"rope_end" "643.683 808.724 225.954"
+}
+{
+"_permanent" "31"
+"classname" "vr_rope"
+"origin" "443.674 1008.08 240.914"
+"rope_thickness" "2.5"
+"rope_stiffness" "0.95"
+"rope_damping" "0.5"
+"rope_slack" "0.02"
+"rope_end" "445.161 797.856 227.079"
+}
+{
+"_permanent" "32"
+"classname" "vr_rope"
+"origin" "342.072 1009.84 233.027"
+"rope_thickness" "2.5"
+"rope_stiffness" "0.95"
+"rope_damping" "0.5"
+"rope_slack" "0.02"
+"rope_end" "344.561 1267.04 219.45"
+}
+{
+"_permanent" "33"
+"classname" "vr_rope"
+"origin" "148.035 1009.94 251.741"
+"rope_thickness" "2.5"
+"rope_stiffness" "0.95"
+"rope_damping" "0.5"
+"rope_slack" "0.02"
+"rope_end" "167.867 1266.98 217.948"
+}
+{
+"_permanent" "34"
+"classname" "vr_rope"
+"origin" "223.542 1010.58 285.3"
+"rope_thickness" "2.5"
+"rope_stiffness" "0.95"
+"rope_damping" "0.5"
+"rope_slack" "0.02"
+"rope_end" "263.186 803.705 253.719"
 }
