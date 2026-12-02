@@ -7799,6 +7799,18 @@ bool qvr::climb::climbing(edict_t* ent)
     return c && c->phase != Phase::Free;
 }
 
+void qvr::climb::wallJumped(edict_t* ent)
+{
+    // (mantlewj, his words 2026-12-03: "It doesn't seem to be possible to mantle after a walljump") The flat mantle
+    // follows a jump off the ground only (flatMantle: flatJumpAt, set as he leaves it, cleared as the key is let go,
+    // which a wall jump's new press needs): a wall jump is one too, its window from the kick.
+    Climber* c = climberOf(ent);
+    if (c && c->phase == Phase::Free)
+    {
+        c->flatJumpAt = qcvm->time;
+    }
+}
+
 int qvr::climb::flatRopes(edict_t* ent, bool& climbing)
 {
     const Climber* c = climberOf(ent);

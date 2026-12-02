@@ -40,7 +40,7 @@ inline constexpr Tunable vr_grapple_tow_speed{"vr_grapple_tow_speed", "320", tun
 inline constexpr Tunable vr_grapple_small_speed{"vr_grapple_small_speed", "400", tunableValue("400")};
 inline constexpr Tunable vr_grapple_medium_speed{"vr_grapple_medium_speed", "160", tunableValue("160")};
 #else
-extern Tunable tunables[3060]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3062]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_grapple_rope_spacing = tunables[1549];
 inline constexpr Tunable& vr_grapple_rope_iterations = tunables[1550];
 inline constexpr Tunable& vr_grapple_rope_radius = tunables[1551];

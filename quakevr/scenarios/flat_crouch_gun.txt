@@ -1,0 +1,8 @@
+# flat_crouch_gun: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode):
+# the held weapon's crouch offsets (vr_flat_crouch_gun_fwd / _up; vr_flat_crouch_gun_test). A shotgun in hand, open floor.
+title Flat-screen: the crouched gun's own offsets
+map vrtesthall
+notarget
+cmd impulse 9
+cmd impulse 3
+hint Play with -flatscreenmode. Open Debug > Tunables, set Crouch: Gun Forward and Crouch: Gun Up, then hold Left Ctrl: the gun moves forward and up by those units as deep as you crouch; 0 leaves it as before, and standing it never moves.

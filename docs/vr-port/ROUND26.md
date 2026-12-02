@@ -16611,3 +16611,39 @@ off hand off the weapon smoothly but quickly and give the 2H hold back after; an
   2H again 0.50 s after the push-off). 17/0. With the release at 0.5 s: on 0.47, off 0.49 (the tunable rules both ways).
 - Open: on the ladder the 2H grip's logic (twohand transition 0.99) comes back ~0.35 s after the drawn hand is at the
   grip (the stance's carry after the push-off); the drawn hand is smooth throughout. Scenario: climb_two_hands.
+## Toolgun: rope ghosts as made (branch agent/toolpreview, 2026-12-03)
+
+His ask (flat7 item 7): the toolgun preview for ropes, chains and poles should show their real length and thickness.
+
+- The spawn tool's ghost of a Rope, Chain or Pole is now the rope itself, drawn see-through (alpha 0.45, as the ladders'
+  ghost) with the real rope's look (braid, chain links, wood or metal pole) instead of the fixed `progs/beam.mdl`:
+  `climbrope::ghostPlaced` (vr_climbrope.cpp) from the same settings and traces as the spawn. `toolgunPlaced`'s
+  placement (hung, standing pole, strung by the Span) moved into one `layoutPlaced` used by both, and the ghost's length
+  follows make()'s rules (a strung rope its line times 1 + slack, a pole down to the floor found below). A hung rope
+  hangs from the ceiling to the floor (make()'s floor: half its thickness up), the rest of it laid along the floor away
+  from the player (turned back at a wall, up to 4 folds); a strung rope sags as a parabola as long as the rope (its depth
+  found by halving).
+- The two-point tiles' line preview became the same ghost (`climbrope::ghostStrung`, toolgunStrung's ends); a span too
+  short or too long is still a red line.
+- Only on a hosting game (`sv.active`); a remote client keeps the old model ghost.
+- Test: `map vrropes; vr_toolgun_ropeghost_test` (vr_toolgun_ropeghost_test.cpp, ~3 s): 7 cases (a hung rope, a
+  chain longer than the drop, a standing metal pole, a Span rope, a Span slanted pole, a two-point rope and pole). Each
+  ghost against the rope made at the same place: thickness, make()'s length, top, the pinned end, chain/pole/metal, and
+  the ghost's drawn points as long as the rope: 40/0. Scenario `toolgun_ropeghost`.
+## mantlewj: mantling after a wall jump (2026-12-03)
+
+His words (flat7 item 10): "It doesn't seem to be possible to mantle after a walljump, it should be possible."
+Cause: the flat mantle (vr_climb.cpp flatMantle) only follows a jump off the ground: `flatJumpAt` is set as he leaves
+the floor and cleared whenever the jump key is up, which a wall jump's new press needs; nothing set it again in the air.
+The walljump3 gates (hold() during climbs, keepOff) were not the cause. Fix: `walljump::serverKicked` calls
+`climb::wallJumped(ent)`, which sets `flatJumpAt` to the kick's time (free only): the flat mantle's window
+(vr_flat_mantle_time, 1 s) and its grunt delay run from the kick, the jump key held and looking up as usual. A headset's
+hands grab ledges as before (no wall-jump gate there).
+
+- Test: `vr_walljump_test` case 11 "mantle after a wall jump": in the air between vrtesthall's highest mantle block and
+  the platform's west face, drifting into the platform, facing the block looking up, jump pressed and held: a wall jump
+  off the platform, then (flatscreen) the flat mantle onto the block. Before the fix flat 65/1; after: flat 66/0, headset
+  63/0 (headset: the wall jump only, no hands). The case first stands him on the floor until the wall-jump grace the pool
+  case leaves is over.
+## crouchgun (flat7)
+vr_flat_crouch_gun_fwd / vr_flat_crouch_gun_up (default 0, -10..10, rows "Crouch: Gun Forward/Up" in Debug > Tunables): the held weapon crouched moves that far forward/up, scaled by the crouch ratio (flatplay targetOffset, beside vr_flat_crouch_gun_out). Test: vr_flat_crouchgun_test (5 checks, in flatslide_test.sh), scenario flat_crouch_gun.

@@ -55,6 +55,12 @@ struct ShippedRow
     float v[agpose::NumParts * 3];
 };
 constexpr ShippedRow shipped[] = {
+    // grunt, fists, Dazzle Shield
+    {50, {1.f, 4.95f, 0.f, 27.8f, 0.f, 0.f, -1.54f, -3.73f, 0.9f, 0.f, 0.f,
+          0.f, 0.f,   0.f, 0.f,   0.f, 0.f, 0.48f,  0.f,    0.f,  0.f}},
+    // grunt, fists, Dazzle Shield
+    {50, {1.f, 4.95f, 0.f, 27.8f, 0.f, 0.f, -1.54f, -3.73f, 0.9f, 0.f, 0.f,
+          0.f, 0.f,   0.f, 0.f,   0.f, 0.f, 0.48f,  0.f,    0.f,  0.f}},
     // grunt, fists, Guard
     {10, {0.06f, 0.79f, 6.27f,  0.f,    0.f, 0.f, -0.74f, -1.64f, 4.82f, 0.f, 0.f,
           0.f,   0.33f, -0.08f, -0.94f, 0.f, 0.f, 0.f,    0.f,    0.f,   0.f}},
@@ -111,6 +117,30 @@ constexpr ShippedRow shipped[] = {
            0.f,    0.f,   0.f,   0.f, 0.f, 0.f, 0.f,    0.f,  10.f,  0.f}},
     // grunt, fists, Shove, recover
     {202, {4.f, 1.f, 2.f, 0.f, 0.f, 0.f, 4.f, -1.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.f, 0.f}},
+    // grunt, a rifle, Dazzle Shield
+    {1050, {2.38f, 3.08f, -0.15f, 27.8f, 0.f, 0.f, -1.54f, -3.73f, 0.9f, 0.f, 0.f,
+            0.f,   0.f,   0.f,    0.f,   0.f, 0.f, 0.48f,  0.f,    0.f,  0.f}},
+    // grunt, a rifle, Bayonet Thrust, draw back
+    {1210, {-11.05f, -3.11f, -6.82f, 0.f,    8.1f, 0.f, 0.f, 0.f,   0.f,  0.f, 0.f,
+            0.f,     -0.68f, -0.41f, -0.14f, 0.f,  0.f, 0.f, -14.f, -7.f, -3.f}},
+    // grunt, a rifle, Bayonet Thrust, extension
+    {1211, {17.34f, -1.94f, -3.02f, -0.9f, -8.2f, -12.1f, 0.f, 0.f,  0.f,  0.f, 0.f,
+            0.f,    0.f,    0.f,    0.f,   0.f,   0.f,    0.f, 15.f, 15.f, 4.f}},
+    // grunt, a rifle, Bayonet Thrust, follow-through
+    {1212, {16.59f, 0.04f, -1.52f, 0.2f, 3.f, -7.9f, 0.f, 0.f,  0.f,  0.f, 0.f,
+            0.f,    0.f,   0.f,    0.f,  0.f, 0.f,   0.f, 13.f, 13.f, 3.f}},
+    // grunt, a rifle, Dazzle Shield
+    {1050, {2.38f, 3.08f, -0.15f, 27.8f, 0.f, 0.f, -1.54f, -3.73f, 0.9f, 0.f, 0.f,
+            0.f,   0.f,   0.f,    0.f,   0.f, 0.f, 0.48f,  0.f,    0.f,  0.f}},
+    // grunt, a rifle, Bayonet Thrust, draw back
+    {1210, {-11.05f, -3.11f, -6.82f, 0.f,    8.1f, 0.f, 0.f, 0.f,   0.f,  0.f, 0.f,
+            0.f,     -0.68f, -0.41f, -0.14f, 0.f,  0.f, 0.f, -14.f, -7.f, -3.f}},
+    // grunt, a rifle, Bayonet Thrust, extension
+    {1211, {17.34f, -1.94f, -3.02f, -0.9f, -8.2f, -12.1f, 0.f, 0.f,  0.f,  0.f, 0.f,
+            0.f,    0.f,    0.f,    0.f,   0.f,   0.f,    0.f, 15.f, 15.f, 4.f}},
+    // grunt, a rifle, Bayonet Thrust, follow-through
+    {1212, {16.59f, 0.04f, -1.52f, 0.2f, 3.f, -7.9f, 0.f, 0.f,  0.f,  0.f, 0.f,
+            0.f,    0.f,   0.f,    0.f,  0.f, 0.f,   0.f, 13.f, 13.f, 3.f}},
     // grunt, a rifle, Idle / Carry
     {1000, {2.7f, 0.f,    0.f,    0.f,    0.f,   6.6f,  0.f,    0.f, 0.f, 0.f, 0.f,
             0.f,  -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f}},
@@ -268,6 +298,906 @@ constexpr ShippedRow shipped[] = {
      {2.f, 0.f, -3.f, -70.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f}},
     // grunt, a chainsaw, Idle / Carry
     {4000, {9.56f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pistol, Aim
+    {17010, {5.88f, 6.6f,  6.39f,  -1.8f,  1.8f,   -1.8f, 0.f,    0.f, 0.f, 0.f, 0.f,
+             0.f,   0.01f, -0.98f, -0.25f, -0.43f, 0.94f, -0.06f, 0.f, 0.f, 0.f, -0.35f,
+             -2.5f, 1.9f,  23.2f,  -3.2f,  41.7f,  1.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pistol, Dazzle Shield
+    {17050, {0.87f, 0.48f, -0.1f, 10.1f, 0.f, 0.f, -1.54f, -3.73f, 0.9f, 0.f, 0.f,
+             0.f,   0.f,   0.f,   0.f,   0.f, 0.f, 0.48f,  0.f,    0.f,  0.f}},
+    // grunt, a shoulder launcher, Aim
+    {18010, {3.48f, 4.79f, 10.34f, -29.3f, 1.6f,  -1.f,  0.f,    0.f, 0.f, 0.f, 0.f,
+             0.f,   0.01f, -0.98f, -0.25f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f}},
+    // grunt, a shoulder launcher, Dazzle Shield
+    {18050, {0.81f, -2.53f, -0.94f, 14.5f, -1.9f, -5.f, -1.54f, -3.73f, 0.9f, 0.f, 0.f,
+             0.f,   0.f,    0.f,    0.f,   0.f,   0.f,  0.48f,  0.f,    0.f,  0.f}},
+    // grunt, the laser cannon, Aim
+    {20010, {-4.42f, 3.5f,  -4.46f, -1.4f,  -0.9f,  -1.5f, 0.f,    0.f, 0.f, 0.f, 0.f,
+             0.f,    0.01f, -0.98f, -0.25f, -0.5f,  0.85f, -0.16f, 0.f, 0.f, 0.f, 1.7f,
+             1.45f,  0.f,   87.3f,  -73.9f, -12.4f, 0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pole weapon, Ready
+    {22010, {1.77f, -3.41f, -0.31f, 0.7f, 2.8f, 7.6f, 1.08f, -2.28f, -1.41f, 0.f, 0.f,
+             0.f,   0.f,    0.f,    0.f,  0.f,  0.f,  0.f,   0.f,    0.f,    0.f}},
+    // grunt, a pole weapon, Run
+    {22020, {3.f, 0.44f, 4.04f, -0.8f, -8.2f, 16.3f, 0.f, 0.f, 0.f, 0.f, 0.f,
+             0.f, 0.f,   0.f,   0.f,   0.f,   0.f,   0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pole weapon, Overhead, wind-up
+    {22140, {-4.78f, 2.37f, 3.11f, -14.5f, 3.f, 0.9f, 0.14f, -1.69f, 0.2f, 0.f, 0.f,
+             0.f,    0.f,   0.f,   0.f,    0.f, 0.f,  0.f,   0.f,    0.f,  0.f}},
+    // grunt, a pole weapon, Overhead, blow
+    {22141, {11.68f, 5.43f, 3.67f, -28.3f, -6.2f, -17.f, 0.f, 0.39f, -1.35f, 0.f, 0.f, 0.f, 0.f, 0.f,    0.f, 0.f, 0.f,
+             0.f,    0.f,   0.f,   0.f,    0.f,   0.f,   0.f, 0.f,   0.f,    0.f, 0.f, 0.f, 0.f, 1.536f, 1.f, 0.f}},
+    // grunt, a pole weapon, Overhead, follow-through
+    {22142, {6.51f, 3.27f, 2.77f, -28.8f, -14.7f, -8.8f, 2.6f, -1.59f, -1.73f, 0.f, 0.f,
+             0.f,   0.f,   0.f,   0.f,    0.f,    0.f,   0.f,  0.f,    0.f,    0.f}},
+    // grunt, a pole weapon, Shove, wind-up
+    {22200, {3.31f, 7.95f, 7.07f, 62.7f, 18.4f, 80.9f, 0.f, 0.f, 0.f, 0.f, 0.f,
+             0.f,   0.f,   0.f,   0.f,   0.f,   0.f,   0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pole weapon, Shove, push
+    {22201, {16.99f, 3.14f, 8.34f, 24.2f, 24.9f, 77.3f, 0.f, 0.f, 0.f, 0.f, 0.f,
+             0.f,    0.f,   0.f,   0.f,   0.f,   0.f,   0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pole weapon, Shove, recover
+    {22202, {5.71f, 4.42f, 7.22f, 41.7f, 31.6f, 74.9f, 0.f, 0.f, 0.f, 0.f, 0.f,
+             0.f,   0.f,   0.f,   0.f,   0.f,   0.f,   0.f, 0.f, 0.f, 0.f}},
+    // enforcer, fists, Idle
+    {100000, {6.47f, 3.7f,   1.68f, 0.f,    0.f, 0.f, 3.59f, -7.08f, 0.05f, 0.f, 0.f,
+              0.f,   -0.76f, -0.4f, -0.68f, 0.f, 0.f, 0.f,   0.f,    0.f,   0.f}},
+    // enforcer, fists, Guard
+    {100010, {7.76f, 3.09f,  5.26f, 0.f,    0.f, 0.f, 5.81f, -3.61f, 3.82f, 0.f, 0.f,
+              0.f,   -0.14f, 0.2f,  -0.12f, 0.f, 0.f, 0.f,   0.f,    0.f,   0.f}},
+    // enforcer, fists, Run
+    {100020, {5.19f, 4.68f,  16.03f, 0.f,    0.f, 0.f, 7.63f, -1.27f, 18.25f, 0.f, 0.f,
+              0.f,   -0.53f, -0.58f, -0.62f, 0.f, 0.f, 0.f,   0.f,    0.f,    0.f}},
+    // enforcer, fists, Dazzle Shield
+    {100050,
+     {1.7f,  3.06f, -3.29f, 5.f, 3.4f, 67.5f, 6.38f, -7.6f, -1.53f, 15.1f, -51.7f, 5.1f, 0.f, 0.f, 0.f, -0.39f, -0.48f,
+      0.19f, 0.f,   0.f,    0.f, 0.f,  0.5f,  0.f,   0.f,   0.f,    0.f,   0.f,    0.f,  0.f, 0.f, 0.f, 0.f}},
+    // enforcer, a rifle, Run
+    {101020, {-0.16f, 5.82f, 2.53f, -19.f, 3.7f, 22.f,   0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.2f, 0.11f,
+              0.39f,  0.f,   0.f,   0.f,   -1.f, -1.45f, -0.55f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, a one-handed melee weapon, Idle / Carry
+    {102000, {8.25f, 5.65f,  3.09f,  -2.3f,  -51.2f, -5.7f, 7.74f, -6.68f, -3.42f, 0.f, 0.f,
+              0.f,   -0.35f, -0.69f, -0.63f, 0.11f,  0.14f, 0.04f, 0.f,    0.f,    0.f}},
+    // enforcer, a one-handed melee weapon, Ready
+    {102010, {8.93f, 2.6f,   9.97f, -6.1f,  14.9f, 19.2f, 2.57f, 0.f, 0.f, 0.f, 0.f,
+              0.f,   -0.79f, 0.01f, -0.61f, 0.f,   0.f,   0.f,   0.f, 0.f, 0.f}},
+    // enforcer, a one-handed melee weapon, Dazzle Shield
+    {102050, {4.61f, 2.26f, -3.35f, 28.2f, 13.6f,  13.5f,  6.02f, -7.32f, -0.36f, 15.1f, -51.7f,
+              5.1f,  0.f,   0.f,    0.f,   -0.39f, -0.48f, 0.19f, 0.f,    0.f,    0.f,   0.f,
+              0.5f,  0.f,   0.f,    0.f,   0.f,    0.f,    0.f,   0.f,    0.f,    0.f,   0.f}},
+    // enforcer, two melee weapons, Idle / Carry
+    {105000, {5.23f, 2.34f, 0.58f, -10.6f, -13.4f, 0.6f,  6.13f,  -0.6f, -0.03f, 4.3f, -9.1f,
+              -3.4f, -0.3f, 0.35f, -0.12f, -0.63f, 0.67f, -0.38f, 0.f,   0.f,    0.f}},
+    // enforcer, two melee weapons, Ready
+    {105010, {4.96f,  0.75f, 5.26f, 6.4f,   26.3f, 34.5f, 3.76f, 0.71f, 3.16f, -8.8f, 18.1f,
+              -34.6f, -0.5f, 0.48f, -0.45f, 0.f,   0.f,   0.f,   0.f,   0.f,   0.f}},
+    // enforcer, two melee weapons, Dazzle Shield
+    {105050, {0.f,   0.f, 0.f, 0.f, 0.f, 0.f,  5.24f, -9.05f, 1.44f, 118.5f, 25.6f, -64.5f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.08f, 0.f, 0.f, 0.f, 0.f, 0.5f, 0.f,   0.f,    0.f,   0.f,    0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // enforcer, two guns, Idle / Carry
+    {106000, {6.78f,  6.13f,  -3.82f, 0.3f,   21.6f,  16.4f, 7.3f,  -5.19f, -2.37f, -15.5f, 18.5f,
+              -22.3f, -0.75f, 0.09f,  -0.41f, -0.74f, 0.67f, -0.4f, 0.f,    0.f,    0.f}},
+    // enforcer, two guns, Aim
+    {106010, {8.58f, 3.33f,  3.89f, -0.1f, 1.2f,  -0.9f, 7.79f,  -0.46f, 3.46f, 0.f, 1.1f,
+              -0.5f, -0.24f, 0.41f, -0.8f, 0.01f, 0.84f, -0.55f, 0.f,    0.f,   0.f}},
+    // enforcer, two guns, Run
+    {106020, {0.41f,  2.91f,  -1.31f, -14.2f, 3.6f,  28.3f, 1.34f, -2.7f, -1.71f, 0.f, 0.f,
+              -27.5f, -1.12f, -0.44f, -0.42f, 0.18f, 0.52f, 0.01f, 0.f,   0.f,    0.f}},
+    // enforcer, two guns, Dazzle Shield
+    {106050, {0.f,    0.f, 0.f, 0.f, 0.f,    0.f,   5.43f, -7.77f, 3.05f, 103.4f, 27.2f,
+              -55.9f, 0.f, 0.f, 0.f, -0.06f, 0.04f, 0.25f, 0.f,    0.f,   0.f}},
+    // enforcer, a pistol, Idle / Carry
+    {117000, {5.49f,  3.17f, -4.49f, 0.f,    0.f,    0.f,   2.06f,  -1.69f, -4.34f, 0.f, 0.f,
+              -37.4f, -0.8f, -0.55f, -0.19f, -0.64f, 0.75f, -0.14f, 0.f,    0.f,    0.f}},
+    // enforcer, a pistol, Aim
+    {117010, {9.37f, 5.59f, 6.45f, 3.f,    2.1f,   -1.7f, -2.2f,  0.7f, -2.92f, 0.f, 6.6f,
+              0.f,   0.45f, -0.7f, -0.55f, -0.83f, 0.1f,  -0.55f, 0.f,  0.f,    0.f}},
+    // enforcer, a pistol, Run
+    {117020, {-0.25f, 4.12f, -1.55f, -0.3f, 13.f,  2.6f,  0.f, -1.53f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.2f, 0.11f,
+              0.39f,  0.f,   0.f,    0.f,   2.21f, 3.78f, 0.f, 0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, a shoulder launcher, Idle / Carry
+    {118000, {5.08f, 4.17f,  -0.69f, -15.1f, -17.2f, 30.2f, 2.f,    -6.36f, -5.19f, 0.f, 0.f,
+              0.f,   -1.02f, -0.36f, -1.05f, 0.15f,  0.89f, -0.42f, 0.f,    0.f,    0.f, 10.74f,
+              1.67f, 0.28f,  -44.3f, 0.f,    0.f,    1.f,   0.f,    0.f,    0.f,    0.f, 0.f}},
+    // enforcer, a shoulder launcher, Aim
+    {118010, {10.34f, 9.18f, 14.3f, 2.9f,   4.4f,  -2.8f, 26.86f, -18.57f, 12.05f, 0.f, 0.f,
+              0.f,    0.45f, -0.7f, -0.55f, 0.68f, 0.67f, -0.3f,  0.f,     0.f,    0.f, 7.38f,
+              0.f,    4.9f,  0.f,   0.f,    0.f,   1.f,   0.f,    0.f,     0.f,    0.f, 0.f}},
+    // enforcer, a shoulder launcher, Run
+    {118020, {0.66f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.36f, -0.49f, -1.83f, 0.f, 0.f, 0.f, -0.03f, 0.f, -0.03f, -0.2f, 0.11f,
+              0.39f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f,    0.f,    0.f, 1.f, 0.f, 0.f,    0.f, 0.f,    0.f}},
+    // enforcer, a shoulder launcher, Dazzle Shield
+    {118050,
+     {-2.8f, 2.66f, -5.58f, 5.2f, 2.9f, 56.6f, 6.38f, -7.6f, -1.53f, 15.1f, -51.7f, 5.1f, 0.f, 0.f, 0.f, -0.39f, -0.48f,
+      0.19f, 0.f,   0.f,    0.f,  0.f,  0.5f,  0.f,   0.f,   0.f,    0.f,   0.f,    0.f,  0.f, 0.f, 0.f, 0.f}},
+    // enforcer, a shoulder launcher, Shove, wind-up
+    {118200, {-10.4f, 0.06f,  -3.52f, 0.f,    0.f,    80.f,   -21.35f, 12.33f, 2.38f, 0.f, 0.f,
+              10.8f,  -0.41f, 0.11f,  -0.35f, -0.19f, -0.13f, -0.38f,  0.f,    -5.f,  0.f, -13.06f,
+              -9.04f, -3.59f, 0.f,    0.f,    0.f,    2.f,    0.f,     0.f,    0.f,   0.f, 0.f}},
+    // enforcer, a shoulder launcher, Shove, push
+    {118201,
+     {10.f, 0.f, -1.1f, 0.f, 0.f,     85.f,    -3.27f, 8.67f, 0.82f,  0.f, 0.f, 0.f, 0.f, 0.58f, -0.89f, 0.f, 0.f,
+      0.f,  0.f, 12.f,  0.f, -21.42f, -13.82f, -4.76f, 0.f,   125.2f, 0.f, 2.f, 0.f, 0.f, 0.f,   0.f,    0.f}},
+    // enforcer, a shoulder launcher, Shove, recover
+    {118202, {-3.64f,  6.44f, -3.84f, -2.1f, 1.5f,  70.f,   -12.19f, 10.15f, -0.44f, -1.3f, 0.f,
+              0.f,     0.f,   0.f,    0.f,   0.03f, -0.05f, -0.04f,  0.f,    5.f,    0.f,   0.f,
+              -11.55f, 0.f,   0.f,    0.f,   0.f,   2.f,    0.f,     0.f,    0.f,    0.f,   0.f}},
+    // enforcer, a shoulder launcher, Bayonet Thrust, draw back
+    {118210, {-9.01f, -0.08f, -11.99f, 0.f,    -8.f, 0.f, 0.f, 0.f,   0.f,  0.f, 0.f,
+              0.f,    -0.68f, -0.41f,  -0.14f, 0.f,  0.f, 0.f, -14.f, -7.f, -3.f}},
+    // enforcer, a shoulder launcher, Bayonet Thrust, extension
+    {118211, {22.36f, 0.54f, -20.84f, 1.1f, -14.2f, -20.5f, 0.f, 0.f,   0.f,   0.f, 0.f,
+              0.f,    0.f,   0.f,     0.f,  0.f,    0.f,    0.f, 15.3f, 18.3f, 4.9f}},
+    // enforcer, a shoulder launcher, Bayonet Thrust, follow-through
+    {118212, {28.33f, 0.64f, -14.93f, 0.f, -7.3f, 0.f, 0.f, 0.f,   0.f,   0.f, 0.f,
+              0.f,    0.f,   0.f,     0.f, 0.f,   0.f, 0.f, 13.9f, 23.8f, 5.7f}},
+    // enforcer, a sprayer, Aim
+    {119010, {14.39f, 6.06f, 6.85f, 3.1f,   2.3f,   -1.8f, 3.56f,  -2.37f, -2.49f, 0.f, 19.9f,
+              0.f,    0.45f, -0.7f, -0.55f, -0.83f, 0.1f,  -0.55f, 0.f,    0.f,    0.f}},
+    // enforcer, a sprayer, Run
+    {119020,
+     {6.76f, 2.65f, -0.45f, 0.f, 0.f,    0.f,    0.f,  0.f,    0.f,  0.f,    0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, 0.1f,
+      0.44f, 0.f,   0.f,    0.f, 25.87f, -1.55f, -4.f, -20.4f, 65.f, -30.8f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, the laser cannon, Aim
+    {120010,
+     {-1.61f, 6.61f, -4.18f, 3.5f, -0.4f,  -2.5f,  0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.45f, -0.7f, -0.55f, -0.83f, 0.1f,
+      -0.55f, 0.f,   0.f,    0.f,  -7.29f, -5.96f, -1.16f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f,   0.f,    0.f}},
+    // enforcer, a pole weapon, Idle / Carry
+    {122000,
+     {1.21f, 0.f, 0.f, 0.f, 0.f, 3.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, a pole weapon, Ready
+    {122010, {-0.61f, -0.31f, -2.62f, 0.f, 0.f, 0.f, 3.42f, -4.88f, -2.58f, 0.f, 0.f,
+              0.f,    0.f,    0.f,    0.f, 0.f, 0.f, 0.f,   0.f,    0.f,    0.f}},
+    // enforcer, a pole weapon, Overhead, wind-up
+    {122140, {6.86f, -6.29f, 1.51f, -25.5f, 14.3f, 26.9f, 0.09f, -2.59f, -1.85f, 0.f, 0.f,
+              0.f,   0.f,    0.f,   0.f,    0.f,   0.f,   0.f,   0.f,    0.f,    0.f}},
+    // enforcer, a pole weapon, Overhead, blow
+    {122141, {22.39f, 1.28f, 6.16f, -16.6f, -25.f, 4.3f, 0.f, 0.f, 0.f,   0.f, 0.f,
+              0.f,    0.f,   0.f,   0.f,    0.f,   0.f,  0.f, 0.f, 20.7f, 0.f}},
+    // enforcer, a pole weapon, Overhead, follow-through
+    {122142, {22.42f, 0.49f, 9.54f,  -7.8f, -19.9f, -0.5f, 0.f, 0.f,  0.f,   0.f, 0.f,
+              0.f,    0.f,   -0.02f, 0.f,   0.f,    0.f,   0.f, 1.4f, 14.2f, 3.5f}},
+    // knight, fists, Dazzle Shield
+    {200050,
+     {5.2f,  5.5f, -1.3f, 11.2f, -28.2f, 83.5f, -1.71f, -4.6f, -1.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, -0.03f,
+      0.53f, 0.f,  0.f,   0.f,   0.f,    0.16f, 0.f,    0.f,   0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a rifle, Idle / Carry
+    {201000, {10.12f, 2.43f,  7.36f, -23.8f, -9.f,   49.4f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,    -0.99f, 0.56f, -1.07f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, -0.86f,
+              -1.82f, -1.06f, 0.f,   0.f,    0.f,    0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // knight, a rifle, Aim
+    {201010,
+     {11.85f, 7.46f, 12.16f, 15.9f, 3.6f,   -2.f,   0.f,   0.f, 0.f, 0.f, 0.f, 0.f, -0.48f, 0.78f, -0.39f, -0.5f, 0.85f,
+      -0.16f, 0.f,   0.f,    0.f,   -3.87f, -2.03f, -1.3f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,    0.f,   0.f,    0.f}},
+    // knight, a rifle, Run
+    {201020, {-0.58f, 1.89f, 3.45f, 5.3f, -10.1f, -17.2f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,    0.f,   0.f,   0.f,  -0.9f,  0.f,    -0.58f, 0.f, 0.f, 0.f}},
+    // knight, a rifle, Dazzle Shield
+    {201050,
+     {-6.54f, 0.56f, -6.89f, 28.4f, 13.9f, -17.7f, -1.71f, -4.6f, -1.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, -0.03f,
+      0.53f,  0.f,   0.f,    0.f,   0.f,   0.16f,  0.f,    0.f,   0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a rifle, Shove, wind-up
+    {201200, {-4.39f, -4.82f, -4.37f, -16.9f,  -26.2f, 83.8f, 11.91f, -6.18f, 13.91f, 0.f, 4.7f,
+              0.f,    0.78f,  -1.62f, -0.04f,  0.f,    0.f,   0.f,    0.f,    -5.f,   0.f, 1.09f,
+              -0.38f, 0.6f,   -12.4f, -159.2f, -9.4f,  0.f,   0.f,    0.f,    0.01f,  1.f, 0.f}},
+    // knight, a rifle, Shove, push
+    {201201, {4.04f, -2.91f, -4.56f, -40.f, -88.9f, 64.8f, 0.f,   0.f, 0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,   0.f,    12.f,   0.f,   1.26f,  1.27f, 0.03f, 0.f, -0.3f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a rifle, Shove, recover
+    {201202, {-6.23f, -1.77f, -5.6f, -20.1f, -15.f, 67.3f, 0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f, 0.f, 0.f,
+              0.f,    0.f,    5.f,   0.f,    1.28f, 0.f,   -4.01f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 2.99f, 1.f, 0.f}},
+    // knight, a rifle, Bayonet Thrust, draw back
+    {201210, {-8.44f, -5.64f, -8.36f, 4.9f,   10.5f, 20.8f, 0.f, 0.f,   0.f,  0.f, 0.f,
+              0.f,    -0.68f, -0.41f, -0.14f, 0.f,   0.f,   0.f, -14.f, -7.f, -3.f}},
+    // knight, a rifle, Bayonet Thrust, extension
+    {201211, {6.59f, -5.77f, -2.64f, 5.3f, -26.3f, -18.3f, 0.f,    0.f,   0.f,   0.f, 0.f,
+              0.f,   0.f,    0.f,    0.f,  -0.09f, -0.21f, -0.62f, 16.2f, 26.7f, 7.4f}},
+    // knight, a rifle, Bayonet Thrust, follow-through
+    {201212, {8.6f, -6.25f, -1.61f, -0.6f, -35.2f, -20.6f, 0.f, 0.f,   0.f,  0.f, 0.f,
+              0.f,  0.f,    0.f,    0.f,   0.f,    0.f,    0.f, 15.3f, 35.f, 8.8f}},
+    // knight, a one-handed melee weapon, Dazzle Shield
+    {202050,
+     {6.49f, -0.57f, -0.92f, -3.8f, 0.5f, 14.4f, -0.96f, -6.03f, -1.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, -0.03f,
+      0.53f, 0.f,    0.f,    0.f,   0.f,  0.15f, 0.f,    0.f,    0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a one-handed melee weapon, Backhand, blow
+    {202171, {1.73f, -9.4f, -7.62f, 8.4f,   30.5f, 25.4f, 1.35f, 4.08f, -2.93f, 0.f, 0.f,
+              0.f,   0.26f, -1.03f, -0.25f, 0.f,   0.f,   0.f,   0.f,   0.f,    0.f}},
+    // knight, a one-handed melee weapon, Backhand, follow-through
+    {202172, {4.79f, -10.16f, -22.66f, 12.1f,  32.6f, 78.9f, 0.f, -4.74f, 3.19f, 0.f, 0.f,
+              0.f,   -0.66f,  -0.42f,  -0.72f, 0.f,   0.f,   0.f, 0.f,    0.f,   0.f}},
+    // knight, two melee weapons, Idle / Carry
+    {205000, {3.27f, 2.85f, -3.19f, -27.8f, -25.1f, 4.1f, 2.09f, 3.21f, -0.84f, 28.1f, -25.1f,
+              9.3f,  0.f,   0.f,    0.f,    0.f,    0.f,  0.f,   0.f,   0.f,    0.f}},
+    // knight, two melee weapons, Ready
+    {205010, {8.56f, -0.91f, 7.61f,  25.4f,  6.5f, 13.6f, 6.47f, 4.9f, 8.38f, -29.4f, -5.f,
+              -3.5f, -0.28f, -0.55f, -0.79f, 0.f,  0.f,   0.f,   0.f,  0.f,   0.f}},
+    // knight, two melee weapons, Run
+    {205020, {10.56f, 1.06f, 9.92f, -6.8f, -47.4f, -2.2f, 8.47f, -3.23f, 10.69f, 18.8f, -46.6f,
+              7.1f,   0.f,   0.f,   0.f,   -0.55f, 0.78f, -0.3f, 0.f,    0.f,    0.f}},
+    // knight, two melee weapons, Dual Strike, wind-up
+    {205190, {5.75f, 9.73f, 11.66f, -41.6f, 68.f, -82.5f, 1.91f, -8.2f, 11.83f, 31.7f, 59.5f,
+              52.4f, 1.19f, 0.33f,  -0.18f, 0.f,  0.f,    0.f,   0.f,   0.f,    0.f}},
+    // knight, two melee weapons, Dual Strike, blow
+    {205191, {-5.74f, -0.72f, -16.44f, -112.7f, -34.6f, -27.9f, -1.6f, -2.56f, -17.11f, 100.2f, -27.8f,
+              23.5f,  0.17f,  -0.77f,  0.61f,   0.f,    0.f,    0.f,   0.f,    0.f,     0.f}},
+    // knight, two melee weapons, Dual Strike, follow-through
+    {205192, {-3.66f, -10.88f, -22.1f, -15.1f, 41.3f,  -68.2f, -4.63f, 10.67f, -22.49f, 27.7f, 49.7f,
+              53.2f,  -0.26f,  -0.92f, -0.31f, -0.54f, 0.32f,  -0.78f, 0.f,    0.f,     0.f}},
+    // knight, two guns, Idle / Carry
+    {206000, {4.19f,  8.74f,  -4.22f, 5.4f,  3.9f,   13.8f, 5.16f, -4.43f, -4.41f, -7.1f, 20.5f,
+              -13.6f, -0.78f, -0.55f, -0.3f, -0.45f, 0.89f, 0.f,   0.f,    0.f,    0.f}},
+    // knight, two guns, Run
+    {206020, {0.11f, 0.11f,  4.83f, 0.3f,   0.f, 0.f, -4.28f, -2.07f, 2.12f, 0.f, 0.f,
+              0.f,   -0.05f, 0.49f, -0.31f, 0.f, 0.f, 0.f,    0.f,    0.f,   0.f}},
+    // knight, two guns, Dazzle Shield
+    {206050, {-1.27f, 1.68f, 0.55f, 0.f, 0.f,  26.1f,  1.66f,  -5.89f, 3.75f, 75.3f, 42.8f,
+              -89.9f, 0.f,   0.f,   0.f, 0.3f, -0.11f, -0.26f, 0.f,    0.f,   0.f}},
+    // knight, a pistol, Run
+    {217020,
+     {-0.04f, 0.53f, 1.37f, -5.1f, -5.3f, -1.8f,  -1.72f, 0.f, 0.f, 0.f, 5.8f, 0.f, 0.f, 0.f, 0.f, -0.31f, 0.16f,
+      0.32f,  0.f,   0.f,   0.f,   -1.4f, -0.62f, 0.33f,  0.f, 0.f, 0.f, 1.f,  0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a pistol, Dazzle Shield
+    {217050, {-5.73f, -4.85f, -2.15f, -24.9f, 41.2f, 34.2f,  -1.71f, -4.6f, -1.95f, 0.f, 0.f,
+              0.f,    0.01f,  0.61f,  0.01f,  -0.3f, -0.03f, 0.53f,  0.f,   0.f,    0.f, 0.f,
+              0.16f,  0.f,    0.f,    0.f,    0.f,   0.f,    0.f,    0.f,   0.f,    0.f, 0.f}},
+    // knight, a pistol, Shove, wind-up
+    {217200,
+     {-0.63f, -0.04f, -1.5f, 0.f, 15.5f, 0.f, 10.82f, -6.3f, 14.46f, -70.f, 27.1f, -96.9f, 0.f, 0.f, 0.f, 0.f, 0.f,
+      0.f,    8.f,    -3.f,  0.f, 0.f,   0.f, 0.f,    0.f,   0.f,    0.f,   2.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // knight, a pistol, Bayonet Thrust, draw back
+    {217210, {-11.12f, -2.55f, -10.03f, 0.f,    8.1f, 0.f, 0.f, 0.f,   0.f,  0.f, 0.f,
+              0.f,     -0.68f, -0.41f,  -0.14f, 0.f,  0.f, 0.f, -14.f, -7.f, -3.f}},
+    // knight, a shoulder launcher, Idle / Carry
+    {218000,
+     {10.8f,  3.82f, 9.14f, -36.f, 22.f,  58.8f,  0.f,    0.f, 0.f, 0.f, 0.f, 0.f, -0.52f, -0.8f, -0.53f, 0.02f, 0.59f,
+      -0.87f, 0.f,   0.f,   0.f,   0.57f, -2.15f, -2.07f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,    0.f,   0.f,    0.f}},
+    // knight, a shoulder launcher, Aim
+    {218010,
+     {5.83f,  5.94f, 12.1f, -2.8f, 3.1f,   -1.9f,  0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.31f, 0.13f, -0.94f, -0.5f, 0.85f,
+      -0.16f, 0.f,   0.f,   0.f,   -0.14f, -1.21f, -3.77f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f,   0.f,    0.f}},
+    // knight, a shoulder launcher, Run
+    {218020,
+     {1.09f, -1.77f, 0.35f, -3.4f, -39.8f, -17.7f, 0.f,   0.f,    0.f, 0.f,  0.f, 0.f, -0.7f, 1.24f, -0.18f, 0.f, 0.f,
+      0.f,   0.f,    0.f,   0.f,   0.f,    0.f,    2.53f, -18.2f, 0.f, 1.5f, 0.f, 0.f, 0.f,   0.f,   0.f,    0.f}},
+    // knight, a shoulder launcher, Dazzle Shield
+    {218050,
+     {-5.71f, 2.01f, -5.42f, -8.f, -26.5f, 3.9f,  -1.71f, -4.6f, -1.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, -0.03f,
+      0.53f,  0.f,   0.f,    0.f,  0.f,    0.16f, 0.f,    0.f,   0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a sprayer, Idle / Carry
+    {219000,
+     {11.03f, 8.96f, 9.77f, -33.f, 19.8f,  59.7f, 0.f,    0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, -0.34f, 0.8f,
+      -0.82f, 0.f,   0.f,   0.f,   -0.72f, -4.1f, -2.33f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,    0.f,    0.f,    0.f}},
+    // knight, the laser cannon, Shove, wind-up
+    {220200,
+     {0.4f, -3.24f, 3.28f, -35.7f, -42.8f, 74.2f,  0.9f,   0.87f, 1.88f, 0.f, 0.f, 0.f, -0.16f, 0.11f, -0.27f, 0.f, 0.f,
+      0.f,  0.f,    -5.f,  0.f,    -0.69f, -0.61f, -0.18f, 0.f,   0.f,   0.f, 1.f, 0.f, 0.f,    0.f,   0.f,    0.f}},
+    // knight, the laser cannon, Shove, push
+    {220201,
+     {12.89f, -3.53f, 10.53f, -56.5f, -61.5f, 70.9f, 0.f,    0.f, 0.f,  0.f, 0.f, 0.f, 0.12f, 0.49f, -0.62f, 0.f, 0.f,
+      0.f,    0.f,    12.f,   0.f,    -0.16f, 0.33f, -0.52f, 0.f, 0.5f, 0.f, 1.f, 0.f, 0.f,   0.f,   0.f,    0.f}},
+    // knight, the Widowmaker, Idle / Carry
+    {221000, {11.1f, 0.04f,  6.24f,  -40.4f, 15.2f,  56.5f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,   -0.89f, -0.16f, -0.43f, -0.04f, 0.99f, -0.12f, 0.f, 0.f, 0.f, -0.29f,
+              -0.4f, -0.46f, 0.5f,   0.f,    0.f,    0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // knight, the Widowmaker, Run
+    {221020, {-1.45f, -2.84f, 0.42f, -1.3f, -7.6f, -5.f, 0.f,   0.f,  0.f,    0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,    0.f,    0.f,   0.f,   1.54f, 0.f,  0.09f, 47.f, -37.7f, -17.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, the Widowmaker, Shove, wind-up
+    {221200, {-5.f, 0.f, -3.f, 0.f, 0.f,   80.f,  0.f,    0.f, 0.f, 0.f,  0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,  0.f, -5.f, 0.f, 1.05f, -2.7f, -1.21f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a pole weapon, Ready
+    {222010, {1.77f, -3.61f, -0.31f, 0.7f, 2.8f, 7.6f, 1.31f, -2.12f, -1.63f, 0.f, 0.f,
+              0.f,   0.f,    0.f,    0.f,  0.f,  0.f,  0.f,   0.f,    0.f,    0.f}},
+    // knight, a pole weapon, Overhead, wind-up
+    {222140, {-5.16f, -1.04f, 4.18f, 21.3f, 14.2f, 40.4f, 0.f, 0.f,    0.f, 0.f, 0.f,
+              0.f,    0.06f,  1.94f, -0.2f, 0.f,   0.f,   0.f, -30.3f, 0.f, 0.f}},
+    // knight, a pole weapon, Overhead, blow
+    {222141, {10.05f, 5.81f, 5.57f, -33.6f, 9.3f, -38.3f, -7.86f, -0.81f, 2.54f, 0.f, 0.f,
+              0.f,    0.f,   0.f,   0.f,    0.f,  0.f,    0.f,    26.6f,  0.f,   0.f}},
+    // death knight, fists, Dazzle Shield
+    {300050,
+     {10.1f, 8.31f, -3.95f, -26.3f, -46.f, 20.7f, 6.08f, -9.96f, 1.48f, 0.f, 0.f, 0.f, 0.18f, -0.1f, 0.07f, 1.06f, 0.f,
+      0.55f, 0.f,   0.f,    0.f,    0.f,   0.5f,  0.f,   0.f,    0.f,   0.f, 0.f, 0.f, 0.f,   0.f,   0.f,   0.f}},
+    // death knight, a rifle, Dazzle Shield
+    {301050,
+     {-1.58f, 7.47f, -8.04f, 26.f, -52.9f, -78.1f, 6.08f, -9.96f, 1.48f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.06f, 0.f,
+      0.55f,  0.f,   0.f,    0.f,  0.f,    0.5f,   0.f,   0.f,    0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a rifle, Bayonet Thrust, draw back
+    {301210, {-5.69f, -5.89f, -10.78f, 2.7f,   -4.8f, 5.8f, 0.f, 0.f,   0.f,  0.f, 0.f,
+              0.f,    -0.68f, -0.41f,  -0.14f, 0.f,   0.f,  0.f, -14.f, -7.f, -3.f}},
+    // death knight, a rifle, Bayonet Thrust, extension
+    {301211, {14.92f, -13.f, -13.79f, 2.f, -20.2f, -8.5f, 0.f, 0.f,  0.f,  0.f, 0.f,
+              0.f,    0.f,   0.f,     0.f, 0.f,    0.f,   0.f, 15.f, 15.f, 4.f}},
+    // death knight, a rifle, Bayonet Thrust, follow-through
+    {301212, {15.45f, -14.52f, -9.83f, -2.4f, -19.6f, -13.6f, 0.f, 0.f,  0.f,  0.f, 0.f,
+              0.f,    0.f,     0.f,    0.f,   0.f,    0.f,    0.f, 13.f, 13.f, 3.f}},
+    // death knight, a one-handed melee weapon, Dazzle Shield
+    {302050, {20.13f, 10.73f, -29.04f, 14.3f, -6.8f, 65.1f, 4.69f, -7.f, 2.35f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.55f,  0.f,    0.f,     0.f,   0.f,   0.5f,  0.f,   0.f,  0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, two guns, Dazzle Shield
+    {306050,
+     {0.3f,  2.02f, -2.36f, 0.f, 0.f, 0.f,  5.82f, -10.37f, 2.96f, 94.1f, 33.9f, -61.f, 0.f, 0.f, 0.f, -0.03f, -0.02f,
+      0.93f, 0.f,   0.f,    0.f, 0.f, 0.5f, 0.f,   0.f,     0.f,   0.f,   0.f,   0.f,   0.f, 0.f, 0.f, 0.f}},
+    // death knight, a pistol, Dazzle Shield
+    {317050,
+     {10.03f, -0.08f, -7.98f, -26.3f, -46.f, 20.7f, 6.08f, -9.96f, 1.48f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.06f, 0.f,
+      0.55f,  0.f,    0.f,    0.f,    0.f,   0.5f,  0.f,   0.f,    0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a shoulder launcher, Dazzle Shield
+    {318050,
+     {-8.52f, 5.82f, -33.17f, 8.2f, -14.1f, -37.3f, 6.08f, -9.96f, 1.48f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.06f, 0.f,
+      0.55f,  0.f,   0.f,     0.f,  0.f,    0.5f,   0.f,   0.f,    0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a sprayer, Idle / Carry
+    {319000, {18.79f, -0.9f,  1.36f,  -16.4f, 26.7f, 68.1f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,    -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f}},
+    // death knight, a sprayer, Run
+    {319020, {2.42f, 5.85f, 5.87f, 13.7f, 12.6f, 19.4f, 0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,   0.f,   0.f,   0.f,   2.4f,  0.08f, -0.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a rifle, Idle / Carry
+    {401000,
+     {14.18f, 3.56f, 10.26f, -53.3f, 18.f, 86.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.66f, -0.62f, -0.41f, 0.54f,
+      -0.74f, 0.f,   0.f,    0.f,    0.f,  0.f,   0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,    0.f,    0.f,    0.f}},
+    // AD Knight, a rifle, Aim
+    {401010, {14.55f, 6.55f,  12.75f, -7.f,   3.3f,   -1.6f, 1.98f,  -1.3f, 1.23f, 0.f, 0.f,
+              0.f,    -0.08f, -0.44f, -0.67f, -0.59f, 0.66f, -0.63f, 0.f,   0.f,   0.f, 0.f,
+              0.f,    0.f,    0.f,    0.f,    0.f,    1.f,   0.f,    0.f,   0.f,   0.f, 0.f}},
+    // AD Knight, a rifle, Run
+    {401020, {1.66f, 1.99f, -0.45f, 3.7f, -8.9f, 2.5f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,   0.f,   0.f,    0.f,  -0.9f, 0.f,  -0.58f, 0.f, 0.f, 0.f}},
+    // AD Knight, a rifle, Dazzle Shield
+    {401050,
+     {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -2.95f, 2.18f, 4.58f, 0.f, 0.f, 0.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a rifle, Shove, wind-up
+    {401200,
+     {-3.26f, -1.2f, -3.67f, -17.4f, -21.7f, 72.7f, 0.f, 0.f,  0.f,  0.f, 0.f, 0.f, 0.89f, -1.67f, 0.2f, 0.f, 0.f,
+      0.f,    0.f,   -5.f,   0.f,    0.f,    0.f,   0.f, 0.5f, 1.2f, 0.f, 0.f, 0.f, 0.f,   0.f,    0.f,  0.f}},
+    // AD Knight, a one-handed melee weapon, Idle / Carry
+    {402000, {8.48f, 4.07f, 2.06f, -46.6f, -68.7f, 6.2f,  4.16f,  -2.48f, -0.17f, 0.f, 0.f,
+              0.f,   0.f,   0.f,   0.f,    -0.96f, 0.12f, -0.27f, 0.f,    0.f,    0.f}},
+    // AD Knight, a one-handed melee weapon, Ready
+    {402010, {8.68f, 2.81f, 10.8f, 16.2f, 0.f,    0.f,   3.45f,  -2.23f, -1.45f, 0.f, 0.f,
+              0.f,   0.f,   0.f,   0.f,   -0.73f, 0.28f, -0.62f, 0.f,    0.f,    0.f}},
+    // AD Knight, a one-handed melee weapon, Run
+    {402020, {3.48f, 1.66f,  7.25f,  31.8f,  0.f, 0.f, -2.7f, 2.35f, 0.77f, 0.f, 0.f,
+              0.f,   -0.62f, -0.43f, -0.31f, 0.f, 0.f, 0.f,   0.f,   0.f,   0.f}},
+    // AD Knight, a one-handed melee weapon, Dazzle Shield
+    {402050,
+     {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.32f, -3.f, 1.39f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, two guns, Idle / Carry
+    {406000, {4.26f,  5.71f,  -4.07f, 5.4f,   3.9f,   13.8f, 4.47f, -4.99f, -3.47f, -7.1f, 20.5f,
+              -13.6f, -0.45f, -0.75f, -0.22f, -0.45f, 0.89f, 0.f,   0.f,    0.f,    0.f}},
+    // AD Knight, two guns, Aim
+    {406010, {2.05f, 5.42f, 5.62f,  0.7f,   1.6f,   -1.5f, 4.5f,   -3.06f, 6.63f, 14.6f, 1.5f,
+              0.2f,  0.08f, -0.29f, -0.58f, -0.07f, 0.43f, -0.87f, 0.f,    0.f,   0.f}},
+    // AD Knight, two guns, Dazzle Shield
+    {406050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -3.46f, -1.82f, 0.72f, 30.4f, 0.f,
+              0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,    0.f,    0.f,   0.f}},
+    // AD Knight, every weapon (the shared Pickup), Pickup
+    {407030, {3.51f, 2.86f, 3.47f,  -54.5f, 48.8f, 68.5f, 7.83f,  -7.42f, -5.44f, 0.f,  0.f,
+              -0.3f, 0.83f, -0.26f, 0.49f,  -0.8f, 0.35f, -0.48f, 25.5f,  23.7f,  24.3f}},
+    // AD Knight, every weapon (the shared Pickup), Cast
+    {407040,
+     {9.43f, 2.63f, -1.22f, -41.f, 20.7f, 25.6f, 16.2f, -13.1f, 12.79f, -163.7f, 74.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+      0.f,   0.f,   0.f,    0.f,   0.f,   0.f,   0.f,   0.f,    0.f,    0.f,     2.f,   0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a pistol, Idle / Carry
+    {417000, {2.97f, 6.89f,  -3.06f, 0.f,    14.6f,  0.f,   2.47f,  -1.99f, -2.84f, 0.f, 0.f,
+              0.f,   -0.25f, -0.92f, -0.31f, -0.24f, 0.95f, -0.19f, 0.f,    0.f,    0.f, 0.f,
+              0.f,   0.f,    0.f,    5.3f,   0.f,    1.f,   0.f,    0.f,    0.f,    0.f, 0.f}},
+    // AD Knight, a pistol, Aim
+    {417010,
+     {3.21f,  7.56f, 7.81f, -2.1f, 5.3f,  -1.8f,  0.f,   0.f,   0.f, 0.f, 0.f, 0.f, 0.21f, -0.55f, -0.77f, 0.4f, 0.71f,
+      -0.58f, 0.f,   0.f,   0.f,   0.54f, -1.26f, 1.18f, 16.3f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f,    0.f,    0.f}},
+    // AD Knight, a pistol, Run
+    {417020, {5.75f, 4.09f, 5.73f, 29.1f, 0.f,   0.f,    -1.72f, 0.f, 0.f, 0.f, 5.8f, 0.f, 0.f, 0.f, 0.f, -0.31f, 0.16f,
+              0.32f, 0.f,   0.f,   0.f,   -1.4f, -0.62f, 0.33f,  0.f, 0.f, 0.f, 1.f,  0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a pistol, Dazzle Shield
+    {417050,
+     {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -1.89f, -2.71f, 2.31f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a shoulder launcher, Idle / Carry
+    {418000,
+     {13.82f, 5.39f, 7.91f, -41.1f, 35.4f, 86.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.67f, 0.74f,
+      -0.05f, 0.f,   0.f,   0.f,    0.f,   0.f,   0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,    0.f,    0.f,    0.f}},
+    // AD Knight, a shoulder launcher, Aim
+    {418010,
+     {12.81f, 3.95f, 16.34f, -2.9f, 7.9f, 0.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.31f, 0.13f, -0.94f, -0.5f, 0.85f,
+      -0.16f, 0.f,   0.f,    0.f,   0.f,  0.f,  0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,   0.f,   0.f,    0.f}},
+    // AD Knight, a shoulder launcher, Run
+    {418020,
+     {5.39f, -3.47f, 2.21f, -12.3f, -77.f, -27.7f, 0.f,   0.f,    0.f, 0.f,  0.f, 0.f, -0.61f, 0.73f, -0.18f, 0.f, 0.f,
+      0.f,   0.f,    0.f,   0.f,    0.f,   0.f,    2.53f, -18.2f, 0.f, 1.5f, 0.f, 0.f, 0.f,    0.f,   0.f,    0.f}},
+    // AD Knight, a shoulder launcher, Dazzle Shield
+    {418050, {-6.9f, 2.84f, -6.22f, 0.f, -24.1f, -33.6f, -1.65f, -3.79f, 3.11f, 0.f, 0.f,
+              0.f,   0.f,   0.f,    0.f, 0.f,    0.f,    0.f,    0.f,    0.f,   0.f}},
+    // AD Knight, a shoulder launcher, Shove, wind-up
+    {418200, {-5.32f, 0.08f, -2.f, -0.1f, -0.8f, 76.7f, 0.f, 0.f, 0.f, 0.f,  0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,    0.f,   -5.f, 0.f,   2.99f, -3.f,  0.f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a shoulder launcher, Bayonet Thrust, draw back
+    {418210, {-20.06f, -2.26f, -23.2f, -4.3f,  0.8f, -11.1f, 0.f, 0.f,   0.f,  0.f, 0.f,
+              0.f,     -0.68f, -0.41f, -0.14f, 0.f,  0.f,    0.f, -14.f, -7.f, -3.f}},
+    // AD Knight, a sprayer, Aim
+    {419010,
+     {7.97f,  0.46f, 2.89f, 0.3f, 0.1f,  2.7f,   0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.01f, -0.98f, -0.25f, -0.5f, 0.85f,
+      -0.16f, 0.f,   0.f,   0.f,  0.71f, -1.56f, -2.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f,    0.f,    0.f}},
+    // AD Knight, a sprayer, Run
+    {419020, {2.7f, 1.38f, -1.42f, 0.f, 0.f, 18.f, 0.f, 0.f,    0.f,  0.f,  0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,  0.f,   0.f,    0.f, 0.f, 0.f,  0.f, -10.8f, 22.f, 2.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, the laser cannon, Idle / Carry
+    {420000, {15.41f, -5.35f, 4.52f,  -29.6f, 26.3f, 63.8f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,    -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f, 0.5f,
+              3.71f,  0.39f,  87.f,   -73.f,  -12.f, 0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, the laser cannon, Aim
+    {420010, {3.17f, 1.61f,  0.03f,  -1.6f,  -1.f,   2.f,   0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,   -0.41f, -0.81f, -0.36f, -0.5f,  0.85f, -0.16f, 0.f, 0.f, 0.f, 1.7f,
+              1.45f, 0.f,    87.3f,  -73.9f, -12.4f, 0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, the laser cannon, Shove, wind-up
+    {420200,
+     {0.8f, 3.28f, 3.09f, -39.9f, -41.1f, 70.1f,  0.9f,   0.78f, 1.88f, 0.f, 0.f, 0.f, -0.16f, 0.11f, -0.27f, 0.f, 0.f,
+      0.f,  0.f,   -5.f,  0.f,    -0.69f, -0.61f, -0.18f, 0.f,   0.f,   0.f, 1.f, 0.f, 0.f,    0.f,   0.f,    0.f}},
+    // AD Knight, the Widowmaker, Idle / Carry
+    {421000, {11.23f, -2.42f, 2.71f,  -44.8f, 14.f,   72.7f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,    -0.89f, -0.16f, -0.43f, -0.04f, 0.99f, -0.12f, 0.f, 0.f, 0.f, 3.06f,
+              0.99f,  0.74f,  0.4f,   -0.3f,  -68.7f, 0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, the Widowmaker, Aim
+    {421010, {4.9f,   1.71f, 2.61f, -3.f, 0.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.15f, -0.47f, -0.88f, -0.5f, 0.85f,
+              -0.16f, 0.f,   0.f,   0.f,  1.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f,    0.f,    0.f}},
+    // AD Knight, the Widowmaker, Run
+    {421020, {-1.45f, -2.54f, 0.42f, 5.f, -16.f, -6.8f, 0.f,   0.f,  0.f,    0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,    0.f,    0.f,   0.f, 1.54f, 0.f,   0.09f, 47.f, -37.7f, -17.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, the Widowmaker, Shove, wind-up
+    {421200, {-5.f, 0.f, -3.f, 0.f, 0.f, 80.f, 0.f, 0.f, 0.f, 0.f,  0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,  0.f, -5.f, 0.f, 0.f, 0.f,  0.f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a pole weapon, Idle / Carry
+    {422000,
+     {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.36f, -0.45f, 0.07f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pistol, Aim
+    {17010, {5.88f, 6.6f,  6.39f,  -1.8f,  1.8f,   -1.8f, 0.f,    0.f, 0.f, 0.f, 0.f,
+             0.f,   0.01f, -0.98f, -0.25f, -0.43f, 0.94f, -0.06f, 0.f, 0.f, 0.f, -0.35f,
+             -2.5f, 1.9f,  23.2f,  -3.2f,  41.7f,  1.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pistol, Dazzle Shield
+    {17050, {0.87f, 0.48f, -0.1f, 10.1f, 0.f, 0.f, -1.54f, -3.73f, 0.9f, 0.f, 0.f,
+             0.f,   0.f,   0.f,   0.f,   0.f, 0.f, 0.48f,  0.f,    0.f,  0.f}},
+    // grunt, a shoulder launcher, Aim
+    {18010, {3.48f, 4.79f, 10.34f, -29.3f, 1.6f,  -1.f,  0.f,    0.f, 0.f, 0.f, 0.f,
+             0.f,   0.01f, -0.98f, -0.25f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f}},
+    // grunt, a shoulder launcher, Dazzle Shield
+    {18050, {0.81f, -2.53f, -0.94f, 14.5f, -1.9f, -5.f, -1.54f, -3.73f, 0.9f, 0.f, 0.f,
+             0.f,   0.f,    0.f,    0.f,   0.f,   0.f,  0.48f,  0.f,    0.f,  0.f}},
+    // grunt, the laser cannon, Aim
+    {20010, {-4.42f, 3.5f,  -4.46f, -1.4f,  -0.9f,  -1.5f, 0.f,    0.f, 0.f, 0.f, 0.f,
+             0.f,    0.01f, -0.98f, -0.25f, -0.5f,  0.85f, -0.16f, 0.f, 0.f, 0.f, 1.7f,
+             1.45f,  0.f,   87.3f,  -73.9f, -12.4f, 0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pole weapon, Ready
+    {22010, {1.77f, -3.41f, -0.31f, 0.7f, 2.8f, 7.6f, 1.08f, -2.28f, -1.41f, 0.f, 0.f,
+             0.f,   0.f,    0.f,    0.f,  0.f,  0.f,  0.f,   0.f,    0.f,    0.f}},
+    // grunt, a pole weapon, Run
+    {22020, {3.f, 0.44f, 4.04f, -0.8f, -8.2f, 16.3f, 0.f, 0.f, 0.f, 0.f, 0.f,
+             0.f, 0.f,   0.f,   0.f,   0.f,   0.f,   0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pole weapon, Overhead, wind-up
+    {22140, {-4.78f, 2.37f, 3.11f, -14.5f, 3.f, 0.9f, 0.14f, -1.69f, 0.2f, 0.f, 0.f,
+             0.f,    0.f,   0.f,   0.f,    0.f, 0.f,  0.f,   0.f,    0.f,  0.f}},
+    // grunt, a pole weapon, Overhead, blow
+    {22141, {11.68f, 5.43f, 3.67f, -28.3f, -6.2f, -17.f, 0.f, 0.39f, -1.35f, 0.f, 0.f, 0.f, 0.f, 0.f,    0.f, 0.f, 0.f,
+             0.f,    0.f,   0.f,   0.f,    0.f,   0.f,   0.f, 0.f,   0.f,    0.f, 0.f, 0.f, 0.f, 1.536f, 1.f, 0.f}},
+    // grunt, a pole weapon, Overhead, follow-through
+    {22142, {6.51f, 3.27f, 2.77f, -28.8f, -14.7f, -8.8f, 2.6f, -1.59f, -1.73f, 0.f, 0.f,
+             0.f,   0.f,   0.f,   0.f,    0.f,    0.f,   0.f,  0.f,    0.f,    0.f}},
+    // grunt, a pole weapon, Shove, wind-up
+    {22200, {3.31f, 7.95f, 7.07f, 62.7f, 18.4f, 80.9f, 0.f, 0.f, 0.f, 0.f, 0.f,
+             0.f,   0.f,   0.f,   0.f,   0.f,   0.f,   0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pole weapon, Shove, push
+    {22201, {16.99f, 3.14f, 8.34f, 24.2f, 24.9f, 77.3f, 0.f, 0.f, 0.f, 0.f, 0.f,
+             0.f,    0.f,   0.f,   0.f,   0.f,   0.f,   0.f, 0.f, 0.f, 0.f}},
+    // grunt, a pole weapon, Shove, recover
+    {22202, {5.71f, 4.42f, 7.22f, 41.7f, 31.6f, 74.9f, 0.f, 0.f, 0.f, 0.f, 0.f,
+             0.f,   0.f,   0.f,   0.f,   0.f,   0.f,   0.f, 0.f, 0.f, 0.f}},
+    // enforcer, fists, Idle
+    {100000, {6.47f, 3.7f,   1.68f, 0.f,    0.f, 0.f, 3.59f, -7.08f, 0.05f, 0.f, 0.f,
+              0.f,   -0.76f, -0.4f, -0.68f, 0.f, 0.f, 0.f,   0.f,    0.f,   0.f}},
+    // enforcer, fists, Guard
+    {100010, {7.76f, 3.09f,  5.26f, 0.f,    0.f, 0.f, 5.81f, -3.61f, 3.82f, 0.f, 0.f,
+              0.f,   -0.14f, 0.2f,  -0.12f, 0.f, 0.f, 0.f,   0.f,    0.f,   0.f}},
+    // enforcer, fists, Run
+    {100020, {5.19f, 4.68f,  16.03f, 0.f,    0.f, 0.f, 7.63f, -1.27f, 18.25f, 0.f, 0.f,
+              0.f,   -0.53f, -0.58f, -0.62f, 0.f, 0.f, 0.f,   0.f,    0.f,    0.f}},
+    // enforcer, fists, Dazzle Shield
+    {100050,
+     {1.7f,  3.06f, -3.29f, 5.f, 3.4f, 67.5f, 6.38f, -7.6f, -1.53f, 15.1f, -51.7f, 5.1f, 0.f, 0.f, 0.f, -0.39f, -0.48f,
+      0.19f, 0.f,   0.f,    0.f, 0.f,  0.5f,  0.f,   0.f,   0.f,    0.f,   0.f,    0.f,  0.f, 0.f, 0.f, 0.f}},
+    // enforcer, a rifle, Run
+    {101020, {-0.16f, 5.82f, 2.53f, -19.f, 3.7f, 22.f,   0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.2f, 0.11f,
+              0.39f,  0.f,   0.f,   0.f,   -1.f, -1.45f, -0.55f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, a one-handed melee weapon, Idle / Carry
+    {102000, {8.25f, 5.65f,  3.09f,  -2.3f,  -51.2f, -5.7f, 7.74f, -6.68f, -3.42f, 0.f, 0.f,
+              0.f,   -0.35f, -0.69f, -0.63f, 0.11f,  0.14f, 0.04f, 0.f,    0.f,    0.f}},
+    // enforcer, a one-handed melee weapon, Ready
+    {102010, {8.93f, 2.6f,   9.97f, -6.1f,  14.9f, 19.2f, 2.57f, 0.f, 0.f, 0.f, 0.f,
+              0.f,   -0.79f, 0.01f, -0.61f, 0.f,   0.f,   0.f,   0.f, 0.f, 0.f}},
+    // enforcer, a one-handed melee weapon, Dazzle Shield
+    {102050, {4.61f, 2.26f, -3.35f, 28.2f, 13.6f,  13.5f,  6.02f, -7.32f, -0.36f, 15.1f, -51.7f,
+              5.1f,  0.f,   0.f,    0.f,   -0.39f, -0.48f, 0.19f, 0.f,    0.f,    0.f,   0.f,
+              0.5f,  0.f,   0.f,    0.f,   0.f,    0.f,    0.f,   0.f,    0.f,    0.f,   0.f}},
+    // enforcer, two melee weapons, Idle / Carry
+    {105000, {5.23f, 2.34f, 0.58f, -10.6f, -13.4f, 0.6f,  6.13f,  -0.6f, -0.03f, 4.3f, -9.1f,
+              -3.4f, -0.3f, 0.35f, -0.12f, -0.63f, 0.67f, -0.38f, 0.f,   0.f,    0.f}},
+    // enforcer, two melee weapons, Ready
+    {105010, {4.96f,  0.75f, 5.26f, 6.4f,   26.3f, 34.5f, 3.76f, 0.71f, 3.16f, -8.8f, 18.1f,
+              -34.6f, -0.5f, 0.48f, -0.45f, 0.f,   0.f,   0.f,   0.f,   0.f,   0.f}},
+    // enforcer, two melee weapons, Dazzle Shield
+    {105050, {0.f,   0.f, 0.f, 0.f, 0.f, 0.f,  5.24f, -9.05f, 1.44f, 118.5f, 25.6f, -64.5f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.08f, 0.f, 0.f, 0.f, 0.f, 0.5f, 0.f,   0.f,    0.f,   0.f,    0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // enforcer, two guns, Idle / Carry
+    {106000, {6.78f,  6.13f,  -3.82f, 0.3f,   21.6f,  16.4f, 7.3f,  -5.19f, -2.37f, -15.5f, 18.5f,
+              -22.3f, -0.75f, 0.09f,  -0.41f, -0.74f, 0.67f, -0.4f, 0.f,    0.f,    0.f}},
+    // enforcer, two guns, Aim
+    {106010, {8.58f, 3.33f,  3.89f, -0.1f, 1.2f,  -0.9f, 7.79f,  -0.46f, 3.46f, 0.f, 1.1f,
+              -0.5f, -0.24f, 0.41f, -0.8f, 0.01f, 0.84f, -0.55f, 0.f,    0.f,   0.f}},
+    // enforcer, two guns, Run
+    {106020, {0.41f,  2.91f,  -1.31f, -14.2f, 3.6f,  28.3f, 1.34f, -2.7f, -1.71f, 0.f, 0.f,
+              -27.5f, -1.12f, -0.44f, -0.42f, 0.18f, 0.52f, 0.01f, 0.f,   0.f,    0.f}},
+    // enforcer, two guns, Dazzle Shield
+    {106050, {0.f,    0.f, 0.f, 0.f, 0.f,    0.f,   5.43f, -7.77f, 3.05f, 103.4f, 27.2f,
+              -55.9f, 0.f, 0.f, 0.f, -0.06f, 0.04f, 0.25f, 0.f,    0.f,   0.f}},
+    // enforcer, a pistol, Idle / Carry
+    {117000, {5.49f,  3.17f, -4.49f, 0.f,    0.f,    0.f,   2.06f,  -1.69f, -4.34f, 0.f, 0.f,
+              -37.4f, -0.8f, -0.55f, -0.19f, -0.64f, 0.75f, -0.14f, 0.f,    0.f,    0.f}},
+    // enforcer, a pistol, Aim
+    {117010, {9.37f, 5.59f, 6.45f, 3.f,    2.1f,   -1.7f, -2.2f,  0.7f, -2.92f, 0.f, 6.6f,
+              0.f,   0.45f, -0.7f, -0.55f, -0.83f, 0.1f,  -0.55f, 0.f,  0.f,    0.f}},
+    // enforcer, a pistol, Run
+    {117020, {-0.25f, 4.12f, -1.55f, -0.3f, 13.f,  2.6f,  0.f, -1.53f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.2f, 0.11f,
+              0.39f,  0.f,   0.f,    0.f,   2.21f, 3.78f, 0.f, 0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, a shoulder launcher, Idle / Carry
+    {118000, {5.08f, 4.17f,  -0.69f, -15.1f, -17.2f, 30.2f, 2.f,    -6.36f, -5.19f, 0.f, 0.f,
+              0.f,   -1.02f, -0.36f, -1.05f, 0.15f,  0.89f, -0.42f, 0.f,    0.f,    0.f, 10.74f,
+              1.67f, 0.28f,  -44.3f, 0.f,    0.f,    1.f,   0.f,    0.f,    0.f,    0.f, 0.f}},
+    // enforcer, a shoulder launcher, Aim
+    {118010, {10.34f, 9.18f, 14.3f, 2.9f,   4.4f,  -2.8f, 26.86f, -18.57f, 12.05f, 0.f, 0.f,
+              0.f,    0.45f, -0.7f, -0.55f, 0.68f, 0.67f, -0.3f,  0.f,     0.f,    0.f, 7.38f,
+              0.f,    4.9f,  0.f,   0.f,    0.f,   1.f,   0.f,    0.f,     0.f,    0.f, 0.f}},
+    // enforcer, a shoulder launcher, Run
+    {118020, {0.66f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.36f, -0.49f, -1.83f, 0.f, 0.f, 0.f, -0.03f, 0.f, -0.03f, -0.2f, 0.11f,
+              0.39f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f,    0.f,    0.f, 1.f, 0.f, 0.f,    0.f, 0.f,    0.f}},
+    // enforcer, a shoulder launcher, Dazzle Shield
+    {118050,
+     {-2.8f, 2.66f, -5.58f, 5.2f, 2.9f, 56.6f, 6.38f, -7.6f, -1.53f, 15.1f, -51.7f, 5.1f, 0.f, 0.f, 0.f, -0.39f, -0.48f,
+      0.19f, 0.f,   0.f,    0.f,  0.f,  0.5f,  0.f,   0.f,   0.f,    0.f,   0.f,    0.f,  0.f, 0.f, 0.f, 0.f}},
+    // enforcer, a shoulder launcher, Shove, wind-up
+    {118200, {-10.4f, 0.06f,  -3.52f, 0.f,    0.f,    80.f,   -21.35f, 12.33f, 2.38f, 0.f, 0.f,
+              10.8f,  -0.41f, 0.11f,  -0.35f, -0.19f, -0.13f, -0.38f,  0.f,    -5.f,  0.f, -13.06f,
+              -9.04f, -3.59f, 0.f,    0.f,    0.f,    2.f,    0.f,     0.f,    0.f,   0.f, 0.f}},
+    // enforcer, a shoulder launcher, Shove, push
+    {118201,
+     {10.f, 0.f, -1.1f, 0.f, 0.f,     85.f,    -3.27f, 8.67f, 0.82f,  0.f, 0.f, 0.f, 0.f, 0.58f, -0.89f, 0.f, 0.f,
+      0.f,  0.f, 12.f,  0.f, -21.42f, -13.82f, -4.76f, 0.f,   125.2f, 0.f, 2.f, 0.f, 0.f, 0.f,   0.f,    0.f}},
+    // enforcer, a shoulder launcher, Shove, recover
+    {118202, {-3.64f,  6.44f, -3.84f, -2.1f, 1.5f,  70.f,   -12.19f, 10.15f, -0.44f, -1.3f, 0.f,
+              0.f,     0.f,   0.f,    0.f,   0.03f, -0.05f, -0.04f,  0.f,    5.f,    0.f,   0.f,
+              -11.55f, 0.f,   0.f,    0.f,   0.f,   2.f,    0.f,     0.f,    0.f,    0.f,   0.f}},
+    // enforcer, a shoulder launcher, Bayonet Thrust, draw back
+    {118210, {-9.01f, -0.08f, -11.99f, 0.f,    -8.f, 0.f, 0.f, 0.f,   0.f,  0.f, 0.f,
+              0.f,    -0.68f, -0.41f,  -0.14f, 0.f,  0.f, 0.f, -14.f, -7.f, -3.f}},
+    // enforcer, a shoulder launcher, Bayonet Thrust, extension
+    {118211, {22.36f, 0.54f, -20.84f, 1.1f, -14.2f, -20.5f, 0.f, 0.f,   0.f,   0.f, 0.f,
+              0.f,    0.f,   0.f,     0.f,  0.f,    0.f,    0.f, 15.3f, 18.3f, 4.9f}},
+    // enforcer, a shoulder launcher, Bayonet Thrust, follow-through
+    {118212, {28.33f, 0.64f, -14.93f, 0.f, -7.3f, 0.f, 0.f, 0.f,   0.f,   0.f, 0.f,
+              0.f,    0.f,   0.f,     0.f, 0.f,   0.f, 0.f, 13.9f, 23.8f, 5.7f}},
+    // enforcer, a sprayer, Aim
+    {119010, {14.39f, 6.06f, 6.85f, 3.1f,   2.3f,   -1.8f, 3.56f,  -2.37f, -2.49f, 0.f, 19.9f,
+              0.f,    0.45f, -0.7f, -0.55f, -0.83f, 0.1f,  -0.55f, 0.f,    0.f,    0.f}},
+    // enforcer, a sprayer, Run
+    {119020,
+     {6.76f, 2.65f, -0.45f, 0.f, 0.f,    0.f,    0.f,  0.f,    0.f,  0.f,    0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, 0.1f,
+      0.44f, 0.f,   0.f,    0.f, 25.87f, -1.55f, -4.f, -20.4f, 65.f, -30.8f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, the laser cannon, Aim
+    {120010,
+     {-1.61f, 6.61f, -4.18f, 3.5f, -0.4f,  -2.5f,  0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.45f, -0.7f, -0.55f, -0.83f, 0.1f,
+      -0.55f, 0.f,   0.f,    0.f,  -7.29f, -5.96f, -1.16f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f,   0.f,    0.f}},
+    // enforcer, a pole weapon, Idle / Carry
+    {122000,
+     {1.21f, 0.f, 0.f, 0.f, 0.f, 3.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, a pole weapon, Ready
+    {122010, {-0.61f, -0.31f, -2.62f, 0.f, 0.f, 0.f, 3.42f, -4.88f, -2.58f, 0.f, 0.f,
+              0.f,    0.f,    0.f,    0.f, 0.f, 0.f, 0.f,   0.f,    0.f,    0.f}},
+    // enforcer, a pole weapon, Overhead, wind-up
+    {122140, {6.86f, -6.29f, 1.51f, -25.5f, 14.3f, 26.9f, 0.09f, -2.59f, -1.85f, 0.f, 0.f,
+              0.f,   0.f,    0.f,   0.f,    0.f,   0.f,   0.f,   0.f,    0.f,    0.f}},
+    // enforcer, a pole weapon, Overhead, blow
+    {122141, {22.39f, 1.28f, 6.16f, -16.6f, -25.f, 4.3f, 0.f, 0.f, 0.f,   0.f, 0.f,
+              0.f,    0.f,   0.f,   0.f,    0.f,   0.f,  0.f, 0.f, 20.7f, 0.f}},
+    // enforcer, a pole weapon, Overhead, follow-through
+    {122142, {22.42f, 0.49f, 9.54f,  -7.8f, -19.9f, -0.5f, 0.f, 0.f,  0.f,   0.f, 0.f,
+              0.f,    0.f,   -0.02f, 0.f,   0.f,    0.f,   0.f, 1.4f, 14.2f, 3.5f}},
+    // knight, fists, Dazzle Shield
+    {200050,
+     {5.2f,  5.5f, -1.3f, 11.2f, -28.2f, 83.5f, -1.71f, -4.6f, -1.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, -0.03f,
+      0.53f, 0.f,  0.f,   0.f,   0.f,    0.16f, 0.f,    0.f,   0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a rifle, Idle / Carry
+    {201000, {10.12f, 2.43f,  7.36f, -23.8f, -9.f,   49.4f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,    -0.99f, 0.56f, -1.07f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, -0.86f,
+              -1.82f, -1.06f, 0.f,   0.f,    0.f,    0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // knight, a rifle, Aim
+    {201010,
+     {11.85f, 7.46f, 12.16f, 15.9f, 3.6f,   -2.f,   0.f,   0.f, 0.f, 0.f, 0.f, 0.f, -0.48f, 0.78f, -0.39f, -0.5f, 0.85f,
+      -0.16f, 0.f,   0.f,    0.f,   -3.87f, -2.03f, -1.3f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,    0.f,   0.f,    0.f}},
+    // knight, a rifle, Run
+    {201020, {-0.58f, 1.89f, 3.45f, 5.3f, -10.1f, -17.2f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,    0.f,   0.f,   0.f,  -0.9f,  0.f,    -0.58f, 0.f, 0.f, 0.f}},
+    // knight, a rifle, Dazzle Shield
+    {201050,
+     {-6.54f, 0.56f, -6.89f, 28.4f, 13.9f, -17.7f, -1.71f, -4.6f, -1.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, -0.03f,
+      0.53f,  0.f,   0.f,    0.f,   0.f,   0.16f,  0.f,    0.f,   0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a rifle, Shove, wind-up
+    {201200, {-4.39f, -4.82f, -4.37f, -16.9f,  -26.2f, 83.8f, 11.91f, -6.18f, 13.91f, 0.f, 4.7f,
+              0.f,    0.78f,  -1.62f, -0.04f,  0.f,    0.f,   0.f,    0.f,    -5.f,   0.f, 1.09f,
+              -0.38f, 0.6f,   -12.4f, -159.2f, -9.4f,  0.f,   0.f,    0.f,    0.01f,  1.f, 0.f}},
+    // knight, a rifle, Shove, push
+    {201201, {4.04f, -2.91f, -4.56f, -40.f, -88.9f, 64.8f, 0.f,   0.f, 0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,   0.f,    12.f,   0.f,   1.26f,  1.27f, 0.03f, 0.f, -0.3f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a rifle, Shove, recover
+    {201202, {-6.23f, -1.77f, -5.6f, -20.1f, -15.f, 67.3f, 0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f, 0.f, 0.f,
+              0.f,    0.f,    5.f,   0.f,    1.28f, 0.f,   -4.01f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 2.99f, 1.f, 0.f}},
+    // knight, a rifle, Bayonet Thrust, draw back
+    {201210, {-8.44f, -5.64f, -8.36f, 4.9f,   10.5f, 20.8f, 0.f, 0.f,   0.f,  0.f, 0.f,
+              0.f,    -0.68f, -0.41f, -0.14f, 0.f,   0.f,   0.f, -14.f, -7.f, -3.f}},
+    // knight, a rifle, Bayonet Thrust, extension
+    {201211, {6.59f, -5.77f, -2.64f, 5.3f, -26.3f, -18.3f, 0.f,    0.f,   0.f,   0.f, 0.f,
+              0.f,   0.f,    0.f,    0.f,  -0.09f, -0.21f, -0.62f, 16.2f, 26.7f, 7.4f}},
+    // knight, a rifle, Bayonet Thrust, follow-through
+    {201212, {8.6f, -6.25f, -1.61f, -0.6f, -35.2f, -20.6f, 0.f, 0.f,   0.f,  0.f, 0.f,
+              0.f,  0.f,    0.f,    0.f,   0.f,    0.f,    0.f, 15.3f, 35.f, 8.8f}},
+    // knight, a one-handed melee weapon, Dazzle Shield
+    {202050,
+     {6.49f, -0.57f, -0.92f, -3.8f, 0.5f, 14.4f, -0.96f, -6.03f, -1.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, -0.03f,
+      0.53f, 0.f,    0.f,    0.f,   0.f,  0.15f, 0.f,    0.f,    0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a one-handed melee weapon, Backhand, blow
+    {202171, {1.73f, -9.4f, -7.62f, 8.4f,   30.5f, 25.4f, 1.35f, 4.08f, -2.93f, 0.f, 0.f,
+              0.f,   0.26f, -1.03f, -0.25f, 0.f,   0.f,   0.f,   0.f,   0.f,    0.f}},
+    // knight, a one-handed melee weapon, Backhand, follow-through
+    {202172, {4.79f, -10.16f, -22.66f, 12.1f,  32.6f, 78.9f, 0.f, -4.74f, 3.19f, 0.f, 0.f,
+              0.f,   -0.66f,  -0.42f,  -0.72f, 0.f,   0.f,   0.f, 0.f,    0.f,   0.f}},
+    // knight, two melee weapons, Idle / Carry
+    {205000, {3.27f, 2.85f, -3.19f, -27.8f, -25.1f, 4.1f, 2.09f, 3.21f, -0.84f, 28.1f, -25.1f,
+              9.3f,  0.f,   0.f,    0.f,    0.f,    0.f,  0.f,   0.f,   0.f,    0.f}},
+    // knight, two melee weapons, Ready
+    {205010, {8.56f, -0.91f, 7.61f,  25.4f,  6.5f, 13.6f, 6.47f, 4.9f, 8.38f, -29.4f, -5.f,
+              -3.5f, -0.28f, -0.55f, -0.79f, 0.f,  0.f,   0.f,   0.f,  0.f,   0.f}},
+    // knight, two melee weapons, Run
+    {205020, {10.56f, 1.06f, 9.92f, -6.8f, -47.4f, -2.2f, 8.47f, -3.23f, 10.69f, 18.8f, -46.6f,
+              7.1f,   0.f,   0.f,   0.f,   -0.55f, 0.78f, -0.3f, 0.f,    0.f,    0.f}},
+    // knight, two melee weapons, Dual Strike, wind-up
+    {205190, {5.75f, 9.73f, 11.66f, -41.6f, 68.f, -82.5f, 1.91f, -8.2f, 11.83f, 31.7f, 59.5f,
+              52.4f, 1.19f, 0.33f,  -0.18f, 0.f,  0.f,    0.f,   0.f,   0.f,    0.f}},
+    // knight, two melee weapons, Dual Strike, blow
+    {205191, {-5.74f, -0.72f, -16.44f, -112.7f, -34.6f, -27.9f, -1.6f, -2.56f, -17.11f, 100.2f, -27.8f,
+              23.5f,  0.17f,  -0.77f,  0.61f,   0.f,    0.f,    0.f,   0.f,    0.f,     0.f}},
+    // knight, two melee weapons, Dual Strike, follow-through
+    {205192, {-3.66f, -10.88f, -22.1f, -15.1f, 41.3f,  -68.2f, -4.63f, 10.67f, -22.49f, 27.7f, 49.7f,
+              53.2f,  -0.26f,  -0.92f, -0.31f, -0.54f, 0.32f,  -0.78f, 0.f,    0.f,     0.f}},
+    // knight, two guns, Idle / Carry
+    {206000, {4.19f,  8.74f,  -4.22f, 5.4f,  3.9f,   13.8f, 5.16f, -4.43f, -4.41f, -7.1f, 20.5f,
+              -13.6f, -0.78f, -0.55f, -0.3f, -0.45f, 0.89f, 0.f,   0.f,    0.f,    0.f}},
+    // knight, two guns, Run
+    {206020, {0.11f, 0.11f,  4.83f, 0.3f,   0.f, 0.f, -4.28f, -2.07f, 2.12f, 0.f, 0.f,
+              0.f,   -0.05f, 0.49f, -0.31f, 0.f, 0.f, 0.f,    0.f,    0.f,   0.f}},
+    // knight, two guns, Dazzle Shield
+    {206050, {-1.27f, 1.68f, 0.55f, 0.f, 0.f,  26.1f,  1.66f,  -5.89f, 3.75f, 75.3f, 42.8f,
+              -89.9f, 0.f,   0.f,   0.f, 0.3f, -0.11f, -0.26f, 0.f,    0.f,   0.f}},
+    // knight, a pistol, Run
+    {217020,
+     {-0.04f, 0.53f, 1.37f, -5.1f, -5.3f, -1.8f,  -1.72f, 0.f, 0.f, 0.f, 5.8f, 0.f, 0.f, 0.f, 0.f, -0.31f, 0.16f,
+      0.32f,  0.f,   0.f,   0.f,   -1.4f, -0.62f, 0.33f,  0.f, 0.f, 0.f, 1.f,  0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a pistol, Dazzle Shield
+    {217050, {-5.73f, -4.85f, -2.15f, -24.9f, 41.2f, 34.2f,  -1.71f, -4.6f, -1.95f, 0.f, 0.f,
+              0.f,    0.01f,  0.61f,  0.01f,  -0.3f, -0.03f, 0.53f,  0.f,   0.f,    0.f, 0.f,
+              0.16f,  0.f,    0.f,    0.f,    0.f,   0.f,    0.f,    0.f,   0.f,    0.f, 0.f}},
+    // knight, a pistol, Shove, wind-up
+    {217200,
+     {-0.63f, -0.04f, -1.5f, 0.f, 15.5f, 0.f, 10.82f, -6.3f, 14.46f, -70.f, 27.1f, -96.9f, 0.f, 0.f, 0.f, 0.f, 0.f,
+      0.f,    8.f,    -3.f,  0.f, 0.f,   0.f, 0.f,    0.f,   0.f,    0.f,   2.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // knight, a pistol, Bayonet Thrust, draw back
+    {217210, {-11.12f, -2.55f, -10.03f, 0.f,    8.1f, 0.f, 0.f, 0.f,   0.f,  0.f, 0.f,
+              0.f,     -0.68f, -0.41f,  -0.14f, 0.f,  0.f, 0.f, -14.f, -7.f, -3.f}},
+    // knight, a shoulder launcher, Idle / Carry
+    {218000,
+     {10.8f,  3.82f, 9.14f, -36.f, 22.f,  58.8f,  0.f,    0.f, 0.f, 0.f, 0.f, 0.f, -0.52f, -0.8f, -0.53f, 0.02f, 0.59f,
+      -0.87f, 0.f,   0.f,   0.f,   0.57f, -2.15f, -2.07f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,    0.f,   0.f,    0.f}},
+    // knight, a shoulder launcher, Aim
+    {218010,
+     {5.83f,  5.94f, 12.1f, -2.8f, 3.1f,   -1.9f,  0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.31f, 0.13f, -0.94f, -0.5f, 0.85f,
+      -0.16f, 0.f,   0.f,   0.f,   -0.14f, -1.21f, -3.77f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f,   0.f,    0.f}},
+    // knight, a shoulder launcher, Run
+    {218020,
+     {1.09f, -1.77f, 0.35f, -3.4f, -39.8f, -17.7f, 0.f,   0.f,    0.f, 0.f,  0.f, 0.f, -0.7f, 1.24f, -0.18f, 0.f, 0.f,
+      0.f,   0.f,    0.f,   0.f,   0.f,    0.f,    2.53f, -18.2f, 0.f, 1.5f, 0.f, 0.f, 0.f,   0.f,   0.f,    0.f}},
+    // knight, a shoulder launcher, Dazzle Shield
+    {218050,
+     {-5.71f, 2.01f, -5.42f, -8.f, -26.5f, 3.9f,  -1.71f, -4.6f, -1.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, -0.03f,
+      0.53f,  0.f,   0.f,    0.f,  0.f,    0.16f, 0.f,    0.f,   0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a sprayer, Idle / Carry
+    {219000,
+     {11.03f, 8.96f, 9.77f, -33.f, 19.8f,  59.7f, 0.f,    0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, -0.34f, 0.8f,
+      -0.82f, 0.f,   0.f,   0.f,   -0.72f, -4.1f, -2.33f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,    0.f,    0.f,    0.f}},
+    // knight, the laser cannon, Shove, wind-up
+    {220200,
+     {0.4f, -3.24f, 3.28f, -35.7f, -42.8f, 74.2f,  0.9f,   0.87f, 1.88f, 0.f, 0.f, 0.f, -0.16f, 0.11f, -0.27f, 0.f, 0.f,
+      0.f,  0.f,    -5.f,  0.f,    -0.69f, -0.61f, -0.18f, 0.f,   0.f,   0.f, 1.f, 0.f, 0.f,    0.f,   0.f,    0.f}},
+    // knight, the laser cannon, Shove, push
+    {220201,
+     {12.89f, -3.53f, 10.53f, -56.5f, -61.5f, 70.9f, 0.f,    0.f, 0.f,  0.f, 0.f, 0.f, 0.12f, 0.49f, -0.62f, 0.f, 0.f,
+      0.f,    0.f,    12.f,   0.f,    -0.16f, 0.33f, -0.52f, 0.f, 0.5f, 0.f, 1.f, 0.f, 0.f,   0.f,   0.f,    0.f}},
+    // knight, the Widowmaker, Idle / Carry
+    {221000, {11.1f, 0.04f,  6.24f,  -40.4f, 15.2f,  56.5f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,   -0.89f, -0.16f, -0.43f, -0.04f, 0.99f, -0.12f, 0.f, 0.f, 0.f, -0.29f,
+              -0.4f, -0.46f, 0.5f,   0.f,    0.f,    0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // knight, the Widowmaker, Run
+    {221020, {-1.45f, -2.84f, 0.42f, -1.3f, -7.6f, -5.f, 0.f,   0.f,  0.f,    0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,    0.f,    0.f,   0.f,   1.54f, 0.f,  0.09f, 47.f, -37.7f, -17.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, the Widowmaker, Shove, wind-up
+    {221200, {-5.f, 0.f, -3.f, 0.f, 0.f,   80.f,  0.f,    0.f, 0.f, 0.f,  0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,  0.f, -5.f, 0.f, 1.05f, -2.7f, -1.21f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a pole weapon, Ready
+    {222010, {1.77f, -3.61f, -0.31f, 0.7f, 2.8f, 7.6f, 1.31f, -2.12f, -1.63f, 0.f, 0.f,
+              0.f,   0.f,    0.f,    0.f,  0.f,  0.f,  0.f,   0.f,    0.f,    0.f}},
+    // knight, a pole weapon, Overhead, wind-up
+    {222140, {-5.16f, -1.04f, 4.18f, 21.3f, 14.2f, 40.4f, 0.f, 0.f,    0.f, 0.f, 0.f,
+              0.f,    0.06f,  1.94f, -0.2f, 0.f,   0.f,   0.f, -30.3f, 0.f, 0.f}},
+    // knight, a pole weapon, Overhead, blow
+    {222141, {10.05f, 5.81f, 5.57f, -33.6f, 9.3f, -38.3f, -7.86f, -0.81f, 2.54f, 0.f, 0.f,
+              0.f,    0.f,   0.f,   0.f,    0.f,  0.f,    0.f,    26.6f,  0.f,   0.f}},
+    // death knight, fists, Dazzle Shield
+    {300050,
+     {10.1f, 8.31f, -3.95f, -26.3f, -46.f, 20.7f, 6.08f, -9.96f, 1.48f, 0.f, 0.f, 0.f, 0.18f, -0.1f, 0.07f, 1.06f, 0.f,
+      0.55f, 0.f,   0.f,    0.f,    0.f,   0.5f,  0.f,   0.f,    0.f,   0.f, 0.f, 0.f, 0.f,   0.f,   0.f,   0.f}},
+    // death knight, a rifle, Dazzle Shield
+    {301050,
+     {-1.58f, 7.47f, -8.04f, 26.f, -52.9f, -78.1f, 6.08f, -9.96f, 1.48f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.06f, 0.f,
+      0.55f,  0.f,   0.f,    0.f,  0.f,    0.5f,   0.f,   0.f,    0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a rifle, Bayonet Thrust, draw back
+    {301210, {-5.69f, -5.89f, -10.78f, 2.7f,   -4.8f, 5.8f, 0.f, 0.f,   0.f,  0.f, 0.f,
+              0.f,    -0.68f, -0.41f,  -0.14f, 0.f,   0.f,  0.f, -14.f, -7.f, -3.f}},
+    // death knight, a rifle, Bayonet Thrust, extension
+    {301211, {14.92f, -13.f, -13.79f, 2.f, -20.2f, -8.5f, 0.f, 0.f,  0.f,  0.f, 0.f,
+              0.f,    0.f,   0.f,     0.f, 0.f,    0.f,   0.f, 15.f, 15.f, 4.f}},
+    // death knight, a rifle, Bayonet Thrust, follow-through
+    {301212, {15.45f, -14.52f, -9.83f, -2.4f, -19.6f, -13.6f, 0.f, 0.f,  0.f,  0.f, 0.f,
+              0.f,    0.f,     0.f,    0.f,   0.f,    0.f,    0.f, 13.f, 13.f, 3.f}},
+    // death knight, a one-handed melee weapon, Dazzle Shield
+    {302050, {20.13f, 10.73f, -29.04f, 14.3f, -6.8f, 65.1f, 4.69f, -7.f, 2.35f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.55f,  0.f,    0.f,     0.f,   0.f,   0.5f,  0.f,   0.f,  0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, two guns, Dazzle Shield
+    {306050,
+     {0.3f,  2.02f, -2.36f, 0.f, 0.f, 0.f,  5.82f, -10.37f, 2.96f, 94.1f, 33.9f, -61.f, 0.f, 0.f, 0.f, -0.03f, -0.02f,
+      0.93f, 0.f,   0.f,    0.f, 0.f, 0.5f, 0.f,   0.f,     0.f,   0.f,   0.f,   0.f,   0.f, 0.f, 0.f, 0.f}},
+    // death knight, a pistol, Dazzle Shield
+    {317050,
+     {10.03f, -0.08f, -7.98f, -26.3f, -46.f, 20.7f, 6.08f, -9.96f, 1.48f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.06f, 0.f,
+      0.55f,  0.f,    0.f,    0.f,    0.f,   0.5f,  0.f,   0.f,    0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a shoulder launcher, Dazzle Shield
+    {318050,
+     {-8.52f, 5.82f, -33.17f, 8.2f, -14.1f, -37.3f, 6.08f, -9.96f, 1.48f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.06f, 0.f,
+      0.55f,  0.f,   0.f,     0.f,  0.f,    0.5f,   0.f,   0.f,    0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a sprayer, Idle / Carry
+    {319000, {18.79f, -0.9f,  1.36f,  -16.4f, 26.7f, 68.1f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,    -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f}},
+    // death knight, a sprayer, Run
+    {319020, {2.42f, 5.85f, 5.87f, 13.7f, 12.6f, 19.4f, 0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,   0.f,   0.f,   0.f,   2.4f,  0.08f, -0.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a rifle, Idle / Carry
+    {401000,
+     {14.18f, 3.56f, 10.26f, -53.3f, 18.f, 86.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.66f, -0.62f, -0.41f, 0.54f,
+      -0.74f, 0.f,   0.f,    0.f,    0.f,  0.f,   0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,    0.f,    0.f,    0.f}},
+    // AD Knight, a rifle, Aim
+    {401010, {14.55f, 6.55f,  12.75f, -7.f,   3.3f,   -1.6f, 1.98f,  -1.3f, 1.23f, 0.f, 0.f,
+              0.f,    -0.08f, -0.44f, -0.67f, -0.59f, 0.66f, -0.63f, 0.f,   0.f,   0.f, 0.f,
+              0.f,    0.f,    0.f,    0.f,    0.f,    1.f,   0.f,    0.f,   0.f,   0.f, 0.f}},
+    // AD Knight, a rifle, Run
+    {401020, {1.66f, 1.99f, -0.45f, 3.7f, -8.9f, 2.5f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,   0.f,   0.f,    0.f,  -0.9f, 0.f,  -0.58f, 0.f, 0.f, 0.f}},
+    // AD Knight, a rifle, Dazzle Shield
+    {401050,
+     {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -2.95f, 2.18f, 4.58f, 0.f, 0.f, 0.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a rifle, Shove, wind-up
+    {401200,
+     {-3.26f, -1.2f, -3.67f, -17.4f, -21.7f, 72.7f, 0.f, 0.f,  0.f,  0.f, 0.f, 0.f, 0.89f, -1.67f, 0.2f, 0.f, 0.f,
+      0.f,    0.f,   -5.f,   0.f,    0.f,    0.f,   0.f, 0.5f, 1.2f, 0.f, 0.f, 0.f, 0.f,   0.f,    0.f,  0.f}},
+    // AD Knight, a one-handed melee weapon, Idle / Carry
+    {402000, {8.48f, 4.07f, 2.06f, -46.6f, -68.7f, 6.2f,  4.16f,  -2.48f, -0.17f, 0.f, 0.f,
+              0.f,   0.f,   0.f,   0.f,    -0.96f, 0.12f, -0.27f, 0.f,    0.f,    0.f}},
+    // AD Knight, a one-handed melee weapon, Ready
+    {402010, {8.68f, 2.81f, 10.8f, 16.2f, 0.f,    0.f,   3.45f,  -2.23f, -1.45f, 0.f, 0.f,
+              0.f,   0.f,   0.f,   0.f,   -0.73f, 0.28f, -0.62f, 0.f,    0.f,    0.f}},
+    // AD Knight, a one-handed melee weapon, Run
+    {402020, {3.48f, 1.66f,  7.25f,  31.8f,  0.f, 0.f, -2.7f, 2.35f, 0.77f, 0.f, 0.f,
+              0.f,   -0.62f, -0.43f, -0.31f, 0.f, 0.f, 0.f,   0.f,   0.f,   0.f}},
+    // AD Knight, a one-handed melee weapon, Dazzle Shield
+    {402050,
+     {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.32f, -3.f, 1.39f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, two guns, Idle / Carry
+    {406000, {4.26f,  5.71f,  -4.07f, 5.4f,   3.9f,   13.8f, 4.47f, -4.99f, -3.47f, -7.1f, 20.5f,
+              -13.6f, -0.45f, -0.75f, -0.22f, -0.45f, 0.89f, 0.f,   0.f,    0.f,    0.f}},
+    // AD Knight, two guns, Aim
+    {406010, {2.05f, 5.42f, 5.62f,  0.7f,   1.6f,   -1.5f, 4.5f,   -3.06f, 6.63f, 14.6f, 1.5f,
+              0.2f,  0.08f, -0.29f, -0.58f, -0.07f, 0.43f, -0.87f, 0.f,    0.f,   0.f}},
+    // AD Knight, two guns, Dazzle Shield
+    {406050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -3.46f, -1.82f, 0.72f, 30.4f, 0.f,
+              0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,    0.f,    0.f,   0.f}},
+    // AD Knight, every weapon (the shared Pickup), Pickup
+    {407030, {3.51f, 2.86f, 3.47f,  -54.5f, 48.8f, 68.5f, 7.83f,  -7.42f, -5.44f, 0.f,  0.f,
+              -0.3f, 0.83f, -0.26f, 0.49f,  -0.8f, 0.35f, -0.48f, 25.5f,  23.7f,  24.3f}},
+    // AD Knight, every weapon (the shared Pickup), Cast
+    {407040,
+     {9.43f, 2.63f, -1.22f, -41.f, 20.7f, 25.6f, 16.2f, -13.1f, 12.79f, -163.7f, 74.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+      0.f,   0.f,   0.f,    0.f,   0.f,   0.f,   0.f,   0.f,    0.f,    0.f,     2.f,   0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a pistol, Idle / Carry
+    {417000, {2.97f, 6.89f,  -3.06f, 0.f,    14.6f,  0.f,   2.47f,  -1.99f, -2.84f, 0.f, 0.f,
+              0.f,   -0.25f, -0.92f, -0.31f, -0.24f, 0.95f, -0.19f, 0.f,    0.f,    0.f, 0.f,
+              0.f,   0.f,    0.f,    5.3f,   0.f,    1.f,   0.f,    0.f,    0.f,    0.f, 0.f}},
+    // AD Knight, a pistol, Aim
+    {417010,
+     {3.21f,  7.56f, 7.81f, -2.1f, 5.3f,  -1.8f,  0.f,   0.f,   0.f, 0.f, 0.f, 0.f, 0.21f, -0.55f, -0.77f, 0.4f, 0.71f,
+      -0.58f, 0.f,   0.f,   0.f,   0.54f, -1.26f, 1.18f, 16.3f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f,    0.f,    0.f}},
+    // AD Knight, a pistol, Run
+    {417020, {5.75f, 4.09f, 5.73f, 29.1f, 0.f,   0.f,    -1.72f, 0.f, 0.f, 0.f, 5.8f, 0.f, 0.f, 0.f, 0.f, -0.31f, 0.16f,
+              0.32f, 0.f,   0.f,   0.f,   -1.4f, -0.62f, 0.33f,  0.f, 0.f, 0.f, 1.f,  0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a pistol, Dazzle Shield
+    {417050,
+     {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -1.89f, -2.71f, 2.31f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a shoulder launcher, Idle / Carry
+    {418000,
+     {13.82f, 5.39f, 7.91f, -41.1f, 35.4f, 86.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.67f, 0.74f,
+      -0.05f, 0.f,   0.f,   0.f,    0.f,   0.f,   0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,    0.f,    0.f,    0.f}},
+    // AD Knight, a shoulder launcher, Aim
+    {418010,
+     {12.81f, 3.95f, 16.34f, -2.9f, 7.9f, 0.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.31f, 0.13f, -0.94f, -0.5f, 0.85f,
+      -0.16f, 0.f,   0.f,    0.f,   0.f,  0.f,  0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,   0.f,   0.f,    0.f}},
+    // AD Knight, a shoulder launcher, Run
+    {418020,
+     {5.39f, -3.47f, 2.21f, -12.3f, -77.f, -27.7f, 0.f,   0.f,    0.f, 0.f,  0.f, 0.f, -0.61f, 0.73f, -0.18f, 0.f, 0.f,
+      0.f,   0.f,    0.f,   0.f,    0.f,   0.f,    2.53f, -18.2f, 0.f, 1.5f, 0.f, 0.f, 0.f,    0.f,   0.f,    0.f}},
+    // AD Knight, a shoulder launcher, Dazzle Shield
+    {418050, {-6.9f, 2.84f, -6.22f, 0.f, -24.1f, -33.6f, -1.65f, -3.79f, 3.11f, 0.f, 0.f,
+              0.f,   0.f,   0.f,    0.f, 0.f,    0.f,    0.f,    0.f,    0.f,   0.f}},
+    // AD Knight, a shoulder launcher, Shove, wind-up
+    {418200, {-5.32f, 0.08f, -2.f, -0.1f, -0.8f, 76.7f, 0.f, 0.f, 0.f, 0.f,  0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,    0.f,   -5.f, 0.f,   2.99f, -3.f,  0.f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a shoulder launcher, Bayonet Thrust, draw back
+    {418210, {-20.06f, -2.26f, -23.2f, -4.3f,  0.8f, -11.1f, 0.f, 0.f,   0.f,  0.f, 0.f,
+              0.f,     -0.68f, -0.41f, -0.14f, 0.f,  0.f,    0.f, -14.f, -7.f, -3.f}},
+    // AD Knight, a sprayer, Aim
+    {419010,
+     {7.97f,  0.46f, 2.89f, 0.3f, 0.1f,  2.7f,   0.f,   0.f, 0.f, 0.f, 0.f, 0.f, 0.01f, -0.98f, -0.25f, -0.5f, 0.85f,
+      -0.16f, 0.f,   0.f,   0.f,  0.71f, -1.56f, -2.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f,    0.f,    0.f}},
+    // AD Knight, a sprayer, Run
+    {419020, {2.7f, 1.38f, -1.42f, 0.f, 0.f, 18.f, 0.f, 0.f,    0.f,  0.f,  0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,  0.f,   0.f,    0.f, 0.f, 0.f,  0.f, -10.8f, 22.f, 2.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, the laser cannon, Idle / Carry
+    {420000, {15.41f, -5.35f, 4.52f,  -29.6f, 26.3f, 63.8f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,    -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f, 0.5f,
+              3.71f,  0.39f,  87.f,   -73.f,  -12.f, 0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, the laser cannon, Aim
+    {420010, {3.17f, 1.61f,  0.03f,  -1.6f,  -1.f,   2.f,   0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,   -0.41f, -0.81f, -0.36f, -0.5f,  0.85f, -0.16f, 0.f, 0.f, 0.f, 1.7f,
+              1.45f, 0.f,    87.3f,  -73.9f, -12.4f, 0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, the laser cannon, Shove, wind-up
+    {420200,
+     {0.8f, 3.28f, 3.09f, -39.9f, -41.1f, 70.1f,  0.9f,   0.78f, 1.88f, 0.f, 0.f, 0.f, -0.16f, 0.11f, -0.27f, 0.f, 0.f,
+      0.f,  0.f,   -5.f,  0.f,    -0.69f, -0.61f, -0.18f, 0.f,   0.f,   0.f, 1.f, 0.f, 0.f,    0.f,   0.f,    0.f}},
+    // AD Knight, the Widowmaker, Idle / Carry
+    {421000, {11.23f, -2.42f, 2.71f,  -44.8f, 14.f,   72.7f, 0.f,    0.f, 0.f, 0.f, 0.f,
+              0.f,    -0.89f, -0.16f, -0.43f, -0.04f, 0.99f, -0.12f, 0.f, 0.f, 0.f, 3.06f,
+              0.99f,  0.74f,  0.4f,   -0.3f,  -68.7f, 0.f,   0.f,    0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, the Widowmaker, Aim
+    {421010, {4.9f,   1.71f, 2.61f, -3.f, 0.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.15f, -0.47f, -0.88f, -0.5f, 0.85f,
+              -0.16f, 0.f,   0.f,   0.f,  1.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,   0.f,    0.f,    0.f}},
+    // AD Knight, the Widowmaker, Run
+    {421020, {-1.45f, -2.54f, 0.42f, 5.f, -16.f, -6.8f, 0.f,   0.f,  0.f,    0.f,    0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,    0.f,    0.f,   0.f, 1.54f, 0.f,   0.09f, 47.f, -37.7f, -17.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, the Widowmaker, Shove, wind-up
+    {421200, {-5.f, 0.f, -3.f, 0.f, 0.f, 80.f, 0.f, 0.f, 0.f, 0.f,  0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
+              0.f,  0.f, -5.f, 0.f, 0.f, 0.f,  0.f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Knight, a pole weapon, Idle / Carry
+    {422000,
+     {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.36f, -0.45f, 0.07f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a chainsaw, Ready
     {4010, {8.9f, -1.17f, 2.89f, 0.f, -56.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f,
             0.f,  0.f,    0.f,   0.f, 0.f,    0.f, 0.f, 0.f, 0.f, 0.f}},
@@ -2069,8 +2999,9 @@ constexpr StretchRow shippedStretch[] = {
     {3, 19, 1.50f}, // death knight, a sprayer
     {3, 20, 1.34f}, // death knight, the laser cannon
     {3, 21, 1.50f}, // death knight, the Widowmaker
-    {4, 1, 1.14f},  // AD Knight, a rifle
+    {4, 1, 1.25f},  // AD Knight, a rifle
     {4, 17, 1.50f}, // AD Knight, a pistol
+    {4, 21, 1.25f}, // AD Knight, the Widowmaker
     {-1, -1, 1.f},  // (the end)
 };
 

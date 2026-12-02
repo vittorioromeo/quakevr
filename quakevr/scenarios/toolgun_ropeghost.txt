@@ -1,0 +1,10 @@
+# toolgun_ropeghost: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The toolgun's ghost of a rope,
+# chain or pole drawn as it will be made: its length and thickness (ROUND26.md, "Toolgun: rope ghosts as made"): the
+# toolgun in the main hand in vrropes (walls all round, a high ceiling), the Rope chosen.
+title Toolgun: rope, chain and pole ghosts show their length and thickness
+map vrropes
+god
+notarget
+give "Toolgun" main
+cmd vr_toolgun_select Rope
+hint Toolgun, Spawn > Props > Ropes: the ghost is the rope as it will be made (from the ceiling, its length, its thickness; a long one lies along the floor). Change Length, Thickness, Span or Slack in Rope Settings and watch the ghost follow; try Chain, Pole and the Two-Point tiles too.
