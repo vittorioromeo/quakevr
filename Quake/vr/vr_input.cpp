@@ -407,6 +407,8 @@ MenuGestures menuGestures;
         }
         g.press[h]  = true;
         g.source[h] = "both sticks clicked";
+        flatkick::cancelPress(
+            chordWindow); // (vrkick2: the right stick's click clicked first kicked: not when it was the menu's)
         return true;
     }
     if (button == &HandInput::secondary && h == HAND_OFF)
@@ -1026,7 +1028,8 @@ void doubleTapTest_f()
 }
 
 // Bump when quakevr/vr_bindings.cfg changes in a way existing configs should pick up.
-constexpr int bindingsVersion = 3;
+// 4 (vrkick2): the right stick's click kicks (vr_kick) instead of the main hand's reload (migrateRThumb).
+constexpr int bindingsVersion = 4;
 
 // F10 was "quit" in the shipped default.cfg until the third-person toggle took it (tpcam): a saved config that still
 // has the old default there gets vr_flat_tp_toggle (a player's own F10 bind is left alone).
@@ -1042,6 +1045,22 @@ void migrateF10()
     }
 }
 
+// vrkick2 (his answer 2026-12-03 to "which button should kick in VR by default": "Right stick click"): bindings version
+// 4 moved the right stick's click from +reloadmain to vr_kick. A config already at version 3 keeps all its other binds
+// (vr_bindings.cfg is not run again over them): only a right stick still on the old default gets the kick; one he bound
+// himself keeps its own. The main hand's reload moved to the turning stick held up (vr_stick_up 2).
+void migrateRThumb()
+{
+    const char* b = Key_Seat()->bindings[K_RTHUMB];
+    if (b && !q_strcasecmp(b, "+reloadmain"))
+    {
+        Key_SetBinding(K_RTHUMB, "vr_kick");
+        Con_Printf(
+            "Quake VR: the right stick's click kicks now (vr_kick); the main hand's reload is the turning stick "
+            "held up (VR Settings > Turning Stick Up)\n");
+    }
+}
+
 void checkBindings_f()
 {
     migrateF10();
@@ -1049,6 +1068,12 @@ void checkBindings_f()
     flatplay::fillPadDefaults(); // a flat-screen gamepad's buttons, once, where the config has none (padflat)
     if (vr_bindings_version.value >= bindingsVersion)
     {
+        return;
+    }
+    if (vr_bindings_version.value >= 3.f)
+    {
+        migrateRThumb();
+        Cvar_SetValueQuick(&vr_bindings_version, static_cast<float>(bindingsVersion));
         return;
     }
 
@@ -2684,16 +2709,10 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
         return;
     }
     // A stick press chosen to start bullet time (vr_bullettime_trigger) does only that in the game; its
-    // bound key (LTHUMB: +speed, RTHUMB: +reloadmain by default) is never sent.
+    // bound key (LTHUMB: +speed, RTHUMB: vr_kick by default) is never sent.
     if (b.button == &HandInput::stickClick && bullettime::stickPress(h, now))
     {
         logButton(h, b, now, b.key[h], "bullet time");
-        return;
-    }
-    // vrkick: the right stick's press chosen for the kick (vr_kick_button 2) does only that; its key is never sent.
-    if (b.button == &HandInput::stickClick && flatkick::vrStickPress(h, now))
-    {
-        logButton(h, b, now, b.key[h], "the kick");
         return;
     }
     // A grip in a holster zone switched to dragging takes hold of it (vr_holster_zone_<kind>_drag): never the
@@ -2968,8 +2987,8 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
         const edict_t* p      = progs::localPlayer();
         const bool     onFoot = !p || (static_cast<int>(p->v.movetype) == MOVETYPE_WALK && p->v.waterlevel < 2.f);
         const bool slides = slide::stickGesture(turning, !aims && vr_slide.value != 0.f && onFoot && !flatplay::active());
-        // (vrkick, vr_kick_button 1: the turning stick flicked straight up on foot kicks, and is then no +moveup: on
-        // foot out of the water it does nothing -- swimming or flying it is +moveup as ever.)
+        // (vrkick2, vr_stick_up: the turning stick pushed straight up on foot holds the main hand's reload (2) or kicks
+        // (1), and is then no +moveup: on foot out of the water it does nothing -- swimming or flying it is +moveup.)
         const bool kicks = flatkick::vrStickUp(turning.x,
                                                turning.y,
                                                !aims && onFoot && !flatplay::active() && key_dest == key_game);

@@ -203,9 +203,10 @@ struct Kick
     // kept off the drawn origin (the leg's way holds to the body as it rises and falls, not to the world's height at the press).
     bool  jump{false};
     float aimRel{0.f};
-    bool  vr{false};    // vrkick: pressed with a headset on (vr_kick_button, vr_kick): the view's angles the head's
-    bool  stomp{false}; // kickstomp: looking down past vr_flat_kick_stomp_pitch at the press: the foot down, not out
-                        // (aimRel then the stomp's height off his origin: his floor, or the body stomped)
+    int   cancels{0}; // vrkick2: kicks stopped before their blow (cancelPress: the menu's both sticks)
+    bool vr{false}; // vrkick: pressed with a headset on (vr_kick: the right stick's click; vr_stick_up): the view's angles the head's
+    bool stomp{false}; // kickstomp: looking down past vr_flat_kick_stomp_pitch at the press: the foot down, not out
+                       // (aimRel then the stomp's height off his origin: his floor, or the body stomped)
     // Each leg's pose on the ground (off the hip, on the view's level frame: forward, left, up; the knee's way
     // likewise), what the kicking leg starts from and goes back to in the air instead of the jump's tucked legs.
     glm::vec3 restOff[2]{glm::vec3{0.f}, glm::vec3{0.f}};
@@ -2043,7 +2044,7 @@ void init()
 void press(const char* from)
 {
     Kick& k = st();
-    const bool vr = vrActive(); // (vrkick: the headset's kick, vr_kick_button or vr_kick: the same kick, its body and blow)
+    const bool vr = vrActive(); // (vrkick: the headset's kick, vr_kick or vr_stick_up: the same kick, its body and blow)
     if (vr_flat_kick.value == 0.f || !(flatplay::active() || vr))
     {
         return;
@@ -2168,6 +2169,28 @@ void frame(bool on)
 bool busy()
 {
     return st().running;
+}
+
+void cancelPress(double seconds)
+{
+    Kick& k = seatKick();
+    if (!k.running || k.sent || vr_gametime - k.at > seconds)
+    {
+        return;
+    }
+    k.running = false;
+    k.ready   = vr_gametime;
+    k.kicks--;
+    k.cancels++;
+    if (vr_flatplay_debug.value)
+    {
+        Con_Printf("flatkick: cancelled (the menu's both sticks)\n");
+    }
+}
+
+int cancels()
+{
+    return seatKick().cancels;
 }
 
 void otherSounds(int ent, const glm::vec3& at, const bodyaction::State& was, const bodyaction::State& now)

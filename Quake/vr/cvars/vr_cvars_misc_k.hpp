@@ -20,7 +20,6 @@ extern cvar_t vr_keyboard_min;
 extern cvar_t vr_keyboard_flat_x;
 extern cvar_t vr_keyboard_flat_y;
 extern cvar_t vr_keep_item_boxes;
-extern cvar_t vr_kick_button;
 extern cvar_t vr_kill_push;
 
 } // namespace qvr
