@@ -2959,6 +2959,10 @@ void applyFolds(int page, za::Vector<Item>& list)
     {
         done[page] = false; // the list, or the take picked, changed
     }
+    if (page == pageIndex(pageRagtool) && ragtoolPageListing != ragtool::modelsListed())
+    {
+        done[page] = false; // the ragdoll tool listed its models (started): the Model choices
+    }
     if (page == pageIndex(pageDoom) && doomPageGeneration != doom::wadGeneration())
     {
         done[page] = false; // the WADs searched again (Search Again, vr_doom_wads): a row each

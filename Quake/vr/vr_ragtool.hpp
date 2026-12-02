@@ -32,7 +32,10 @@ struct Choice
     float       value;
     const char* label;
 };
+// The models listed so far (0 until the tool lists them: listing loads every monster's model, 1.6 s, so a menu page
+// built for Search's index or Save Default's menu paths never does; savelag, 2026-12-03).
 [[nodiscard]] int         modelCount();
+[[nodiscard]] int         modelsListed(); // the lists made so far (the Ragdoll Tool page built again when it changes)
 [[nodiscard]] const char* modelLabel(int i);
 [[nodiscard]] int         behaviourCount();
 [[nodiscard]] const char* behaviourLabel(int i);
