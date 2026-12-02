@@ -128,6 +128,7 @@ Flat-screen or VR: in a two-player game in the ropes hall both climb the same up
 Flat-screen or VR: in multiplayer watch another player climb a rope, hang on it and swing it hard: his hands grip it and move up hand over hand, his body hangs close under his hands, his feet stay wrapped round it. On the level strung rope one goes hand over hand while the other watches: the hands stay on the rope, the legs hang. {tags:vr,flatscreen,physics,multiplayer} {test:ropes}
 Flat-screen or VR: hold the super shotgun in both hands and take a rope (flat: walk into it; VR: grip it with the off hand): the off hand eases off the gun onto the rope, quickly but with no snap, and eases back onto the gun after you jump off or let go (Debug > Tunables, Climb: 2H Hand Release Time). {tags:vr,flatscreen,weapons} {test:climb_two_hands}
 Flat-screen: with a gun in each hand walk into a rope or a ladder: no climb, a "Climbing needs a free hand" hint; Settings > Climbing > Climbing Needs A Free Hand off: you climb with both guns kept. {tags:flatscreen,weapons} {test:climb_two_hands}
+Flat-screen or VR: at E4M1's start, take the chain hanging down the hole, climb down through it, swing hard each way, climb up and down again: the chain bends round the hole's rim and you swing round it, no part of it passes through the floor. {tags:vr,flatscreen} {test:e4m1_chain}
 
 [6. Armed humanoids, ragdolls and physics]
 ## Ragdolls and props
