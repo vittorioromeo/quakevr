@@ -2981,7 +2981,8 @@ void gripHand(edict_t* ent, Climber& c, const VrMove* move, bool enabled, double
 }
 
 // (ropes10) A jump off a pole (a held hand on one): the push away from it, level (vr_pole_jump_push units/s): from its
-// axis at the hold out to the body; under a level pole (no way out from it) the view's way across it.
+// axis at the hold out to the body; on a slanted pole's line, down its slope; under a level pole (no way out from it)
+// the view's way across it.
 [[nodiscard]] bool poleJumpPush(edict_t* ent, const Climber& c, const bool* held, glm::vec3& push)
 {
     const int client = NUM_FOR_EDICT(ent) - 1;
@@ -3006,7 +3007,15 @@ void gripHand(edict_t* ent, Climber& c, const VrMove* move, bool enabled, double
         if (glm::length(away) < 4.f)
         {
             glm::vec3 level{axis.x, axis.y, 0.f};
-            level               = glm::length(level) > 0.1f ? glm::normalize(level) : glm::vec3{0.f};
+            level = glm::length(level) > 0.1f ? glm::normalize(level) : glm::vec3{0.f};
+            // (redmove, `vr_rope_flat_test slantjump`: in flat play the body hangs with its middle on a slanted pole's
+            // line, 1 unit off it, so there was no way out from it and the view's way, along the pole, pushed him up
+            // under its lean, -200 off its upper side.) A slanted pole: off it down its slope, its upper side's way out.
+            if (level != glm::vec3{0.f} && za::abs(axis.z) > 0.3f)
+            {
+                push = (axis.z < 0.f ? level : -level) * za::max(0.f, vr_pole_jump_push.value);
+                return true;
+            }
             const float     yaw = glm::radians(ent->v.v_angle[YAW]);
             const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
             const glm::vec3 across = fwd - level * glm::dot(fwd, level);
