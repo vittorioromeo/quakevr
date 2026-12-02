@@ -2110,10 +2110,15 @@ void testAim(bool on, const glm::vec3& at)
 void testTrigger(bool down)
 {
     const int gun = heldHand();
+    if (down && key_dest == key_console)
+    {
+        key_dest = key_game; // (a test client's console up, as at start: the press is the game's, as with the console shut)
+    }
     if (gun >= 0)
     {
         (void)toolgun::button(gun, posing::Button::Trigger, down);
     }
+    Con_DPrintf("toolgun: test trigger %d (hand %d, key_dest %d)\n", down ? 1 : 0, gun, static_cast<int>(key_dest));
 }
 
 int physgunHeld()
@@ -2858,15 +2863,40 @@ void pick_f()
 }
 
 // vr_toolgun_test_aim <x y z | off>: the current seat's beam turned to a point (toolsync2: the sync tests aim each seat's
-// toolgun as a hand would, its actions built and sent the seat's own way). Debug > Tests' sync scenes use it too.
+// toolgun as a hand would, its actions built and sent the seat's own way). `ahead <distance> <up>`: that far along the
+// view's yaw from the seat's player as this client has him, that much up (mp_test toolsync: a remote client's).
 void testAim_f()
 {
+    if (Cmd_Argc() == 4 && !q_strcasecmp(Cmd_Argv(1), "ahead"))
+    {
+        if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+        {
+            return;
+        }
+        const float     yaw = DEG2RAD(cl.viewangles[YAW]);
+        const float     far = Q_atof(Cmd_Argv(2));
+        const glm::vec3 me  = geom::vec(cl_entities[cl.viewentity].origin);
+        const glm::vec3 at  = me + glm::vec3{za::cos(yaw) * far, za::sin(yaw) * far, Q_atof(Cmd_Argv(3))};
+        Con_Printf("toolgun: test aim %.0f %.0f %.0f\n", at.x, at.y, at.z);
+        toolgun::testAim(true, at);
+        return;
+    }
     if (Cmd_Argc() == 4)
     {
         toolgun::testAim(true, glm::vec3{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))});
         return;
     }
     toolgun::testAim(false, glm::vec3{0.f});
+}
+
+// vr_toolgun_seen <entity>: this client's copy of an entity (the sync tests: what every player sees of a tool's
+// change): "toolgun_seen: ent=N there=0|1 org=x,y,z" (there: in the latest update from the server).
+void seen_f()
+{
+    const int    n     = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 0;
+    const bool   there = n > 0 && n < cl.num_entities && cl_entities[n].model && cl_entities[n].msgtime == cl.mtime[0];
+    const float* o     = there ? cl_entities[n].origin : vec3_origin;
+    Con_Printf("toolgun_seen: ent=%d there=%d org=%.1f,%.1f,%.1f\n", n, there ? 1 : 0, o[0], o[1], o[2]);
 }
 
 // vr_toolgun_test_trigger <1|0>: the current seat's toolgun trigger pressed or let go (as its hand's button).
@@ -3612,6 +3642,7 @@ void qvr::toolgun::registerCommands()
     Cmd_AddCommand("vr_toolgun_reset", reset_f);
     Cmd_AddCommand("vr_toolgun_test_aim", testAim_f);
     Cmd_AddCommand("vr_toolgun_test_trigger", testTrigger_f);
+    Cmd_AddCommand("vr_toolgun_seen", seen_f);
     Cmd_AddCommand("vr_toolgun_armed_reset", armedReset_f);
     Cmd_AddCommand("vr_toolgun_armed_clear", armedClear_f);
     Cmd_AddCommand("vr_toolgun_armed_armor_test", armedArmourTest_f);
