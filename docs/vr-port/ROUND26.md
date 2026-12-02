@@ -16053,3 +16053,6 @@ autosaves, sound on; scratch/sf3_measure.sh). Here the whole start is 3.5-3.9 s:
 - Tools (scratch, not committed): sf3_measure.sh / sf3_multi.sh / sf3_table.py (his config as the game's), the
   instrumentation patch sf3_instrumentation.patch (SF3PROF=1: per-model SFPROF lines, every VR_TimeAdd as SFT, per-sound
   SFSND, the swap's and glFinish's time; SF3SLEEP=n sleeps before the first present).
+
+## mantlehands (posebake)
+vr_flat_mantle_hand_back (default 1, 0..8 units) shifts the mantle palm/elbow toward the lip edge in mantlePlant. Default 1 not 2: the 4-lip elbow-fold check (min 40 deg) tightens ~7 deg/unit, so its floor is now 34. flatmantle 43/0.
