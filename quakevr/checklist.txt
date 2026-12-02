@@ -23,6 +23,7 @@ Flat-screen or VR: in co-op, your partner's body shades the floor round his own 
 Flat-screen: in splitscreen coop, armed grunts hold their weapons identically in both tiles during a fight {tags:flatscreen,splitscreen,enemies} {test:coop_spawn}
 Flat-screen: in third person (F10) look up, look down and climb a rope or pole, and view the body from behind and below: no gap or see-through slit between the back of the neck and the collar; Debug > Views > Print Neck Bend shows how far the neck bends. {tags:flatscreen} {test:flat_tp_body}
 Flat-screen: Hold a dagger or sword in the LEFT hand only, press N (next ammo type): its grip flips, again flips back; with a weapon in both hands N acts on the hand that attacked last (the main hand first). {tags:flatscreen,weapons} {test:flat_ammo_key}
+Flat-screen: Crouch the held gun with Debug > Tunables > Crouch: Gun Forward / Gun Up set (e.g. 3 and 2): the gun moves forward and up by that as deep as you crouch; 0 leaves it as before. {tags:flatscreen,weapons} {test:flat_crouch_gun}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

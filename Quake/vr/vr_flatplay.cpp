@@ -152,6 +152,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_api_render.h"
+#include "vr_testkit.hpp"
 
 extern "C" int Key_StringToKeynum(const char* str); // keys.c: a key's number from its bind name (vr_flat_key_swap, ...)
 extern "C" cvar_t scr_fov, scr_fov_adapt;           // gl_screen.c (viewSizeReport)
@@ -1202,6 +1203,13 @@ constexpr float         dualProneTurnMost = 45.f;
         const float crouchOut = bodyPose()
                                     ? keyState().ratio * za::clamp(vr_flat_crouch_gun_out.value, -poseTweakMax, poseTweakMax)
                                     : 0.f;
+        // (And its own nudge forward and up, as deep as the crouch: vr_flat_crouch_gun_fwd, vr_flat_crouch_gun_up.)
+        const glm::vec3 crouchBy = bodyPose()
+                                       ? keyState().ratio *
+                                             glm::vec3{za::clamp(vr_flat_crouch_gun_fwd.value, -poseTweakMax, poseTweakMax),
+                                                       0.f,
+                                                       za::clamp(vr_flat_crouch_gun_up.value, -poseTweakMax, poseTweakMax)}
+                                       : glm::vec3{0.f};
         // (A pistol's stance: both hands in front of him, its own numbers. A long gun's: towards the shoulder pocket.)
         const bool  pistol = flatsight::stancePistol();
         const float back   = poseNum(pistol ? vr_flat_pistol_back : vr_flat_stance_back);
@@ -1233,9 +1241,9 @@ constexpr float         dualProneTurnMost = 45.f;
         // (Dual wielding lying down, each hand's own nudge by how far down he is: no stance lifts two guns, and at Gun
         // Down Prone they hung a hand's width over the floor, their grips in it: vr_flat_dual_prone_main_* / _off_*.)
         const glm::vec3 dual = otherHolds ? dualProneMove(h) * prone : glm::vec3{0.f};
-        return {(ahead - stance * back + slid * slideBy.x + dual.x) * reach,
+        return {(ahead - stance * back + crouchBy.x + slid * slideBy.x + dual.x) * reach,
                 side * (gunOutAt(pitch) - stance * in + crouchOut + slid * slideBy.y + dual.y) * reach,
-                -(below - lift * upBy + slid * slideBy.z - dual.z) * reach};
+                -(below - lift * upBy - crouchBy.z + slid * slideBy.z - dual.z) * reach};
     }
     const glm::vec3 empty{poseNum(vr_flat_empty_fwd) * reach,
                           side * poseNum(vr_flat_empty_out) * reach,
@@ -2652,6 +2660,46 @@ void poleTrack_f()
     p.on    = Q_atoi(a) != 0;
     p.every = Q_atoi(a) >= 2;
     Con_Printf("poletrack: %s\n", p.on ? "on" : "off");
+}
+
+// vr_flat_crouchgun_test (-flatscreenmode, a weapon in the right hand): the held weapon's place crouched moves by
+// vr_flat_crouch_gun_fwd (forward) and vr_flat_crouch_gun_up (up), as deep as the crouch: none at 0 or standing.
+// Verdict "flatcrouchgun: N passed, M failed".
+void crouchGunTest_f()
+{
+    testkit::Tally t;
+    if (heldIn(HAND_MAIN) < 0 || !bodyPose())
+    {
+        t.check(false, "flatcrouchgun", heldIn(HAND_MAIN) < 0 ? "no weapon in the right hand" : "the body pose is off");
+        t.verdict("flatcrouchgun");
+        return;
+    }
+    const float was   = keyState().ratio;
+    const float fwd0  = vr_flat_crouch_gun_fwd.value;
+    const float up0   = vr_flat_crouch_gun_up.value;
+    const auto  place = [](float ratio, float fwd, float up)
+    {
+        keyState().ratio = ratio;
+        tunableSet(tunableIndex("vr_flat_crouch_gun_fwd"), va("%g", static_cast<double>(fwd)));
+        tunableSet(tunableIndex("vr_flat_crouch_gun_up"), va("%g", static_cast<double>(up)));
+        return targetOffset(HAND_MAIN, 1.f, false, 0.f);
+    };
+    const auto      near   = [](float a, float b) { return glm::abs(a - b) < 0.01f; };
+    const glm::vec3 base   = place(1.f, 0.f, 0.f);
+    const glm::vec3 deep   = place(1.f, 4.f, 3.f);
+    const glm::vec3 half   = place(0.5f, 4.f, 3.f);
+    const glm::vec3 half0  = place(0.5f, 0.f, 0.f);
+    const glm::vec3 stand  = place(0.f, 4.f, 3.f);
+    const glm::vec3 stand0 = place(0.f, 0.f, 0.f);
+    t.check(near(deep.x - base.x, 4.f), "flatcrouchgun", "crouched forward by 4");
+    t.check(near(deep.z - base.z, 3.f), "flatcrouchgun", "crouched up by 3");
+    t.check(near(deep.y, base.y), "flatcrouchgun", "crouched out unchanged");
+    t.check(near(half.x - half0.x, 2.f) && near(half.z - half0.z, 1.5f), "flatcrouchgun", "half a crouch: half the move");
+    t.check(near(stand.x, stand0.x) && near(stand.z, stand0.z), "flatcrouchgun", "standing: no move");
+    keyState().ratio = was;
+    tunableSet(tunableIndex("vr_flat_crouch_gun_fwd"), va("%g", static_cast<double>(fwd0)));
+    tunableSet(tunableIndex("vr_flat_crouch_gun_up"), va("%g", static_cast<double>(up0)));
+    t.verdict("flatcrouchgun");
 }
 
 void twoHandReport_f()
@@ -4779,6 +4827,7 @@ void init()
 {
     session.flag = COM_CheckParm("-flatscreenmode") != 0 || ragtool::flagGiven(); // (-ragtool: the ragdoll tool, flat)
     Cmd_AddCommand("vr_flatplay_status", status_f);
+    Cmd_AddCommand("vr_flat_crouchgun_test", crouchGunTest_f);
     Cmd_AddCommand("vr_flat_melee_2h_report", twoHandReport_f); // the two-handed stance's probe (tests)
     Cmd_AddCommand("vr_flat_pole_track", poleTrack_f); // the spear's other hand against its pole (flatlance_test.sh)
     flatmove::init();                                  // the slide and the lean (vr_flatmove.cpp)
