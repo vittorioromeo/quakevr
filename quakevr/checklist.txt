@@ -17,6 +17,8 @@ Flat-screen or VR: Debug > Tools > Texture Studio, Type Death Guard (AD) then Cr
 Flat-screen: Hold a gun (try a pistol, a shotgun, the super shotgun and one in each hand), look almost straight down and press the kick key: as the knee comes up the gun lifts and tilts up a little, quickly and smoothly, so the knee never goes through it, then settles back with no snap (Debug > Tunables > Front Kick: Stomp: Weapon rows tune both phases). {tags:flatscreen,weapons} {test:flatkick_stomp}
 Flat-screen or VR: shove an armed grunt over, then grab its gun (Grab / Pull or a hand) and let go: it still gets up within a few seconds; one never lies there shooting at you for good, and a downed one whose gun was knocked away or taken never fires again. {tags:flatscreen,vr,enemies} {test:agrunt_ragfire}
 Flat-screen or VR: in E1M1, walk off the bridge into your rope, climb up, swing it each way, climb down below the bridge and swing in under it, then climb up again: the rope bends round the bridge's lower edge and stays out of the bridge and the shaft's wall. {tags:vr,flatscreen} {test:e1m1_rope_bridge}
+Flat-screen: in a two-player splitscreen game, let one player get hurt: only that player's screen edges flash blood red (and only his pad rumbles); at low health only the hurt player's screen pulses red. {tags:flatscreen,splitscreen} {test:split_coop}
+With the desk seat in (vr_coop_flatseat), get the desk player hurt: the blood shows on his screen only, not in your headset; get hurt yourself: blood in your eyes, none on his screen. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
