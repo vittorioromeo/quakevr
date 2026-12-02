@@ -16441,7 +16441,10 @@ profile 2026-12-03" (3440x1440, 1 and 2 seats, 7 scenes). At that size on a 4090
 - Fixed: splitscreen drew all seven flat visor panels again for each seat every frame (one panel cache shared by the
   seats: each seat's different panels missed the other's signature). Now one set a seat (`visorSeats[seat::maxSeats]`,
   vr_gadget_visor.inc, as vr_visor.cpp's layerPasses). Two seats: GPU 3D -0.3 ms (e1m1 2.39 -> 2.06); one seat unchanged.
-- Pixdiff: screenshots of 3 scenes (1 seat) and 2 scenes (2 seats) before/after identical; the AO occluder hash too.
-- Tests: visor_test, visorboot_test, seat_render_test (see the report for counts).
+- Pixdiff: combat scenes differ run to run on one build (not usable); a still scene (idle_e1m1_flat, idle_start_flat,
+  2 seats) is exact on one build (1-2 pixels), and before/after differs only inside the visor panels' glyphs (~36k
+  pixels): the same difference one seat shows between vr_flat_visor_cache 1 and 0 (21.7k): splitscreen now looks as one
+  seat always did (cached panels). AO occluder hashes equal before/after.
+- Tests: visor_test 37/0, seat_render_test.sh 371/0, visorboot_test 37/5 (the same 5 glitch-peak failures with origin/next's exe).
 - Leads left: the armed arms relinked once per seat in splitscreen (1.16 ms for two seats in ad_tfuma); AO occluders
   chosen round seat 1's view only (seat 2 uses seat 1's); armour pieces go through AO's addBody (PLAYER_GROUP shapes).
