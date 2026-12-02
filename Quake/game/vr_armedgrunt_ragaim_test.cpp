@@ -18,6 +18,7 @@
 
 	#include <math.h>
 	#include <stdio.h>
+	#include <string.h>
 
 namespace
 {
@@ -80,7 +81,7 @@ constexpr float kNeed = 1.0f;
 constexpr float kErr = 10.0f;
 constexpr float kErrAll = 6.0f;
 constexpr float kErrAll90 = 20.0f;
-constexpr float kAim = 15.0f; // deg: each gun's drawn line off you lying, its frames' median over its places (ragfire3: reported, not checked: a gun or two a run still lands where its arm cannot come round, RAGFIRE.md 4f)
+constexpr float kAim = 15.0f; // deg: each gun's drawn line off you lying, its frames' median over the places it fired from (ragfire4: checked; ragfire3 only reported it, RAGFIRE.md 4f/4g)
 constexpr float kAimAll = 12.0f; // deg: ... over every gun, the frames' median at most this (before ragfire3: 23)
 constexpr float kAimAll90 = 75.0f; // deg: ... and their 90th % (before: 87)
 
@@ -115,6 +116,8 @@ struct RagAim
 	float gAng[512 * kNPlaces];
 	int end; // the case to stop before (scratch1 cases from the first, when set: a look at a few guns; else all)
 	float keep[kNCvars]; // the cvars as they were
+	glm::vec3 home, homeAng; // (ragfire4: where you stood at the start: each case from there, not from the last one's place)
+	int shortN; // cases where a wall kept you nearer than asked
 	char msgs[kMsgs][520];
 	int msg;
 };
@@ -189,6 +192,16 @@ void VR_AGRA_Frame ()
 			ra.cases = ra.cases < 0 || ra.cases >= kCases ? 0 : ra.cases;
 			const int count = (int)Cvar_VariableValue ("scratch1");
 			ra.end = count > 0 && ra.cases + count < kCases ? ra.cases + count : kCases;
+			ra.home = E (p)->origin;
+			ra.homeAng = E (p)->angles;
+			// (ragfire4: in the test hall, the open west half (make_vrtesthall_map.py), facing north: the grunt lands
+			// near (-200, 50) with room for every place, a launcher's twice as far included; from the hall's start or
+			// the old run script's spot the right and diagonal places were 20 and 49 units off a wall, 50 cases of 125)
+			if (!strcmp (PR_GetString (qcpp_i (G->mapname)), "vrtesthall"))
+			{
+				ra.home = glm::vec3 (-200.0f, -100.0f, 24.0f);
+				ra.homeAng = glm::vec3 (0.0f, 90.0f, 0.0f);
+			}
 			ra.started = true;
 		}
 		while (ra.cases < ra.end && !qc::VR_AG_Usable (kGuns[ra.cases / kNPlaces].wid))
@@ -209,7 +222,7 @@ void VR_AGRA_Frame ()
 			          sizeof ra.msgs[0],
 			          "ragaim: %d cases (%d guns skipped), %d never fired; first shot median %.2f / 90%% %.2f s; %.2f shots per 5 s lying; "
 			          "shots off you median %.1f / 90%% %.1f deg (their gun %.1f / %.1f; %d shots); gun aim %.0f / %.0f deg; held %d "
-			          "off-cone, %d blocked; %d reloads lying",
+			          "off-cone, %d blocked; %d reloads lying; %d places short (a wall)",
 			          ra.ran,
 			          ra.skipped,
 			          ra.quiet,
@@ -225,7 +238,8 @@ void VR_AGRA_Frame ()
 			          a90,
 			          ra.offCone,
 			          ra.blocked,
-			          qc::ragfireStats.reloads);
+			          qc::ragfireStats.reloads,
+			          ra.shortN);
 			Check (what, n > 0 && med <= kErrAll && p90 <= kErrAll90 && amed <= kAimAll && a90 <= kAimAll90);
 			for (int i = 0; i < kNCvars; i++)
 				SetCvar (kCvars[i], ra.keep[i]);
@@ -235,6 +249,12 @@ void VR_AGRA_Frame ()
 			return;
 		}
 		QSETF (p, fld::flags, 2, (float)((int)E (p)->flags | 64)); // (FL_NOTARGET: it hears nothing yet)
+		// (ragfire4: back to where you started, facing as you did: the grunt is put 100 ahead of you. From the last case's
+		// place it drifted round the hall case by case, against its walls: at one place you stood on the grunt (a "left
+		// 160" 25 units off, its gun 100 deg "off" you), and a case's result hung on every case before it.)
+		bi::setorigin (p, ra.home);
+		E (p)->angles = ra.homeAng;
+		E (p)->velocity = glm::vec3 (0.0f);
 		const float kindWas = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
 		SetCvar ("vr_agrunt_test_kind", kGuns[ra.cases / kNPlaces].kind);
 		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (kGuns[ra.cases / kNPlaces].wid, 100.0f);
@@ -264,6 +284,15 @@ void VR_AGRA_Frame ()
 		if (G->trace_fraction < 1.0f)
 			to = to - way * 32.0f;
 		bi::setorigin (p, to);
+		if (qbi::vlen (to - from) < 0.8f * dist)
+		{
+			ra.shortN++;
+			Con_Printf ("agtest: ... %s at %s: a wall kept you %.0f off (asked %.0f)\n",
+			            gun.name,
+			            at.name,
+			            qbi::vlen (to - from),
+			            dist);
+		}
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f));
 		qc::VR_Knockdown_Start (g_);
 		bi::ragdollshovetopple (g_, G->v_forward, 1.0f, 0.0f, 40.0f); // (onto its back)
@@ -298,8 +327,6 @@ void VR_AGRA_Frame ()
 			ra.ang[ra.na++] = G->vr_ag_rf_ang;
 		if (ra.allA < (int)(sizeof ra.allAng / sizeof ra.allAng[0]))
 			ra.allAng[ra.allA++] = G->vr_ag_rf_ang;
-		if (ra.gAngN < (int)(sizeof ra.gAng / sizeof ra.gAng[0]))
-			ra.gAng[ra.gAngN++] = G->vr_ag_rf_ang;
 	}
 	if (t < kWatch && down)
 		return;
@@ -329,6 +356,10 @@ void VR_AGRA_Frame ()
 		ra.gFirst[ra.gFirstN++] = first;
 	for (int i = 0; i < ra.n && ra.gErrN < kMaxShots * kNPlaces; i++)
 		ra.gErr[ra.gErrN++] = ra.errs[i];
+	// (ragfire4: the gun's aim lying, checked at the places it fired from: where it never fires the places' count
+	// above fails it)
+	for (int i = 0; ra.n && i < ra.na && ra.gAngN < (int)(sizeof ra.gAng / sizeof ra.gAng[0]); i++)
+		ra.gAng[ra.gAngN++] = ra.ang[i];
 	// (two lines: the console wraps a long one, and a filter on "agtest" loses its tail)
 	Con_Printf ("agtest: case ragaim %s, you at its %s: first shot %.2f s, %d shots in 5 s lying, off you median %.1f deg\n",
 	            gun.name,
@@ -367,11 +398,11 @@ void VR_AGRA_Frame ()
 		// (ragfire3: its drawn gun, lying, aimed at you: the long two-handed guns pointed 30-50 deg up; a lobbing
 		// launcher's gun is not checked: its arc is up)
 		const float aimMed = Quantile (ra.gAng, ra.gAngN, 0.5f);
-		const bool aimOk = lobs || (ra.gAngN > 0 && aimMed <= kAim); // (in its line: not a check yet)
+		const bool aimOk = lobs || (ra.gAngN > 0 ? aimMed <= kAim : need == 0); // (ragfire4: a check)
 		char* what = Msg ();
 		snprintf (what,
 		          sizeof ra.msgs[0],
-		          "ragaim %s: its gun lying off you median %.1f deg (at most %.0f%s); fired from the floor with you at %d of %d "
+		          "ragaim %s: its gun lying off you where it fired median %.1f deg (at most %.0f%s); fired from the floor with you at %d of %d "
 		          "places (at least %d), first shot median %.2f s (at most %.1f%s), %.1f shots per 5 s lying (at least "
 		          "%.1f%s), its shots off you median %.1f deg (at most %.0f)",
 		          gun.name,
@@ -379,7 +410,7 @@ void VR_AGRA_Frame ()
 		          kAim,
 		          lobs    ? ", a lobbing launcher"
 		          : aimOk ? ""
-		                  : ", OVER: reported, not checked",
+		                  : ", OVER",
 		          ra.gFired,
 		          ra.gPlaces,
 		          need,
@@ -392,7 +423,7 @@ void VR_AGRA_Frame ()
 		          emed,
 		          kErr);
 		Check (what,
-		       ra.gFired >= need && (launcher || (ra.gFirstN > 0 && fmed <= kFirst && per5 >= kNeed)) &&
+		       ra.gFired >= need && aimOk && (launcher || (ra.gFirstN > 0 && fmed <= kFirst && per5 >= kNeed)) &&
 		           (lobs || (ra.gErrN == 0 ? need == 0 : emed <= kErr))); // (a lob's arc is not the line to you)
 		ra.gPlaces = ra.gFired = ra.gFirstN = ra.gErrN = ra.gAngN = 0;
 		ra.gShots5 = 0.0f;

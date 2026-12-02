@@ -10,7 +10,9 @@ struct qgv_vr_armedgrunt_ragaim_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[27];
+	int _32[2];
+	game::Str mapname; // 34
+	int _35[24];
 	glm::vec3 v_forward; // 59
 	int _62[8];
 	float trace_fraction; // 70
