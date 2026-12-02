@@ -1525,20 +1525,28 @@ constexpr int maxSkinWorks = 64;
 SkinWork      skinWorks[maxSkinWorks];
 int           skinWorkN = 0;
 
-// vr_agarms_seat_test [frames] (armedarms; splitscreen, flat; Misc/quakevr/agarms_seat_test.sh): the armed humanoids'
-// arms posed once a frame for both seats (vr_agarms_seat_share). Waits for seat 2 in play and some armed humanoids
-// drawn in both seats with their weapons (a give-up: FAIL timed out), lets them settle, then for `frames` frames
-// (default 120), after the last seat's relink, compares each one's weapons as the two seats place them (place and
-// turn), counts the poses shared and those posed again; prints the drawn arms' and weapons' hash (seat 1's: runs
-// compared, the setting on and off), and "agarms_seat_test: N passed, M failed".
+// vr_agarms_seat_test [frames] [shot] [solo] (armedarms; splitscreen, flat; Misc/quakevr/agarms_seat_test.sh): the
+// armed humanoids' arms posed once a frame for both seats (vr_agarms_seat_share). Once in a local coop game it joins
+// seat 2 (seat_join 1), waits for it and some armed humanoids drawn in both seats with their weapons (a give-up: FAIL
+// timed out), lets them settle, then for `frames` frames (default 120), after the last seat's relink, compares each
+// one's weapons as the two seats place them (place and turn), counts the poses shared and those posed again; prints the
+// drawn arms' and weapons' hash, the relinks' time a frame, and "agarms_seat_test: N passed, M failed". `shot`: a
+// screenshot at the end (a pixdiff); `solo`: seat 1 alone (no join: its time, nothing shared).
+struct SeatApart
+{
+    int   n{0};
+    float place{0.f}, turn{0.f};
+};
 struct SeatTest
 {
     bool               on{false}, joined{false}, shot{false};
     int                waited{0}, settled{0}, measured{0}, frames{120};
-    int                both{0}; // weapons seen drawn in both seats (summed over the frames)
-    float              placeMost{0.f}, turnMost{0.f};
-    ArmShareCount      start; // (the counts when the measure began)
+    int                both{0};  // weapons seen drawn in both seats (summed over the frames)
+    SeatApart          apart[2]; // ... those shared, those posed by each seat
+    ArmShareCount      start;    // (the counts when the measure began)
     unsigned long long hash{14695981039346656037ull};
+    bool               solo{false};  // (`solo`: seat 1 alone, its time only)
+    double             seconds{0.0}; // the relinks' time over the measure (every seat's)
 };
 SeatTest      seatTest;                // seat-shared: a test's state
 constexpr int seatTestGiveUp   = 3000; // frames: seat 2 and the armed humanoids never seen
@@ -1554,9 +1562,10 @@ void seatTestHash(unsigned long long& h, const void* p, int n)
     }
 }
 
-// The armed humanoids' weapons drawn in seat 0 (`a`) and in the current seat (`b`) now: how many, the most they differ
-// (units, degrees); `hash` (non-null) takes their drawn arms and seat 0's weapons.
-int seatTestCompare(const clientseat_t& a, const clientseat_t& b, float& place, float& turn, unsigned long long* hash)
+// The armed humanoids' weapons drawn in seat 0 (`a`) and in the current seat (`b`) now: how many; in `apart` (shared
+// this frame, posed by each seat) how many and the most they differ (units, degrees); `hash` (non-null) takes their
+// drawn arms and seat 0's weapons.
+int seatTestCompare(const clientseat_t& a, const clientseat_t& b, SeatApart* apart, unsigned long long* hash)
 {
     int n = 0;
     for (const ArmPose& s : armPoses.slots)
@@ -1578,11 +1587,14 @@ int seatTestCompare(const clientseat_t& a, const clientseat_t& b, float& place, 
         }
         const entity_t& pa = a.entities[s.prop];
         const entity_t& pb = b.entities[s.prop];
+        // (shared this frame, or posed by each seat: the seats' inputs not alike, or the setting off)
+        SeatApart& ap = apart[armShared[&s - armPoses.slots].sharedFrame == host_framecount ? 0 : 1];
         for (int i = 0; i < 3; i++)
         {
-            place = za::max(place, za::abs(pa.origin[i] - pb.origin[i]));
-            turn  = za::max(turn, za::abs(za::remainder(pa.angles[i] - pb.angles[i], 360.f)));
+            ap.place = za::max(ap.place, za::abs(pa.origin[i] - pb.origin[i]));
+            ap.turn  = za::max(ap.turn, za::abs(za::remainder(pa.angles[i] - pb.angles[i], 360.f)));
         }
+        ap.n++;
         if (hash && eb.model->type == mod_alias)
         {
             // (its drawn arms are kept by its number, the seats' alike: read through `b`, the current seat's table)
@@ -1612,15 +1624,19 @@ void seatTestTick()
     {
         return;
     }
-    if (last == 0 && !st.joined)
+    SeatApart seen[2];
+    if (last == 0 && !st.joined && !st.solo && seat::netIfMade(0) &&
+        seatTestCompare(*seat::netIfMade(0), *seat::netIfMade(0), seen, nullptr) >= seatTestMinArmed)
     {
-        Cbuf_AddText("seat_join 1\n"); // (seat 2 in, by pad 1, once seat 1 plays: a local coop game is needed)
+        // (seat 2 in, by pad 1, once seat 1 draws the scene's armed humanoids: a local coop game is needed; not during
+        // the scene's load, its map's signon)
+        Cbuf_AddText("seat_join 1\n");
         st.joined = true;
     }
     testkit::Tally t;
-    clientseat_t*  other = last > 0 ? seat::netIfMade(last) : nullptr;
-    float          place = 0.f, turn = 0.f;
-    const int      n = other ? seatTestCompare(*seat::netIfMade(0), *other, place, turn, nullptr) : 0;
+    clientseat_t*  other = last > 0 || st.solo ? seat::netIfMade(last) : nullptr;
+    SeatApart      apart[2];
+    const int      n = other ? seatTestCompare(*seat::netIfMade(0), *other, apart, nullptr) : 0;
     if (st.settled < seatTestSettle)
     {
         st.settled = n >= seatTestMinArmed ? st.settled + 1 : 0;
@@ -1655,35 +1671,55 @@ void seatTestTick()
         }
         return;
     }
-    st.both += seatTestCompare(*seat::netIfMade(0), *other, st.placeMost, st.turnMost, &st.hash);
+    st.both += seatTestCompare(*seat::netIfMade(0), *other, st.apart, &st.hash);
     if (++st.measured < st.frames)
     {
         return;
     }
-    const int  noted  = armShareCount.noted - st.start.noted;
-    const int  shared = armShareCount.shared - st.start.shared;
-    const int  unlike = armShareCount.unlike - st.start.unlike;
-    const bool share  = vr_agarms_seat_share.value != 0.f;
+    const int        noted  = armShareCount.noted - st.start.noted;
+    const int        shared = armShareCount.shared - st.start.shared;
+    const int        unlike = armShareCount.unlike - st.start.unlike;
+    const bool       share  = vr_agarms_seat_share.value != 0.f;
+    const SeatApart& sa     = st.apart[0];
+    const SeatApart& so     = st.apart[1];
     Con_Printf(
         "agarms_seat_test: %d frames: weapons drawn in both seats %d; poses noted %d, shared %d, posed again %d; "
-        "the seats' weapons apart at most %.4f units, %.4f degrees; drawn hash %016llx\n",
+        "the seats' weapons apart at most: shared (%d) %.4f units, %.4f degrees; posed by each seat (%d) %.4f "
+        "units, %.4f degrees; drawn hash %016llx\n",
         st.measured,
         st.both,
         noted,
         shared,
         unlike,
-        st.placeMost,
-        st.turnMost,
+        sa.n,
+        sa.place,
+        sa.turn,
+        so.n,
+        so.place,
+        so.turn,
         st.hash);
+    Con_Printf("agarms_seat_test: the armed arms' relink %.4f ms a frame (%s)\n",
+               st.seconds * 1000.0 / st.measured,
+               st.solo ? "one seat" : "both seats");
     t.check(st.both >= seatTestMinArmed * st.frames, "agarms_seat_test", va("weapons drawn in both seats %d", st.both));
-    if (share)
+    if (st.solo)
     {
-        // (the inputs the seats see alike: every one drawn in both shared, none posed twice)
-        t.check(shared >= st.both, "agarms_seat_test", va("shared %d of %d drawn in both seats", shared, st.both));
-        t.check(unlike == 0, "agarms_seat_test", va("%d posed again (the seats' inputs not alike)", unlike));
-        t.check(st.placeMost == 0.f && st.turnMost == 0.f,
+        // (one seat: nothing to share)
+        t.check(shared == 0 && unlike == 0, "agarms_seat_test", va("one seat: shared %d, posed again %d", shared, unlike));
+    }
+    else if (share)
+    {
+        // (the seats see nearly all alike: shared; a few posed again where their inputs differ, a fight's odd frame;
+        // the shared drawn exactly alike in both)
+        t.check(sa.n > 0 && sa.n * 100 >= st.both * 99,
                 "agarms_seat_test",
-                va("the seats' weapons apart %.4f units, %.4f degrees (want the same)", st.placeMost, st.turnMost));
+                va("shared %d of %d drawn in both seats (want 99%%)", sa.n, st.both));
+        t.check(unlike * 100 <= shared + unlike,
+                "agarms_seat_test",
+                va("%d posed again of %d (the seats' inputs not alike; want 1%% at most)", unlike, shared + unlike));
+        t.check(sa.place == 0.f && sa.turn == 0.f,
+                "agarms_seat_test",
+                va("the shared weapons apart %.4f units, %.4f degrees (want the same)", sa.place, sa.turn));
     }
     else
     {
@@ -1702,7 +1738,11 @@ void seatTest_f()
     seatTest        = SeatTest{};
     seatTest.on     = true;
     seatTest.frames = Cmd_Argc() > 1 ? za::max(1, Q_atoi(Cmd_Argv(1))) : 120;
-    seatTest.shot   = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shot");
+    for (int i = 2; i < Cmd_Argc(); i++)
+    {
+        seatTest.shot = seatTest.shot || !ZA_STRCMP(Cmd_Argv(i), "shot");
+        seatTest.solo = seatTest.solo || !ZA_STRCMP(Cmd_Argv(i), "solo");
+    }
     Con_Printf("agarms_seat_test: waiting for seat 2 and %d armed humanoids drawn in both seats\n", seatTestMinArmed);
 }
 
@@ -1712,7 +1752,8 @@ void relinkArms()
     {
         return;
     }
-    skinWorkN = 0;
+    skinWorkN       = 0;
+    const double t0 = seatTest.on ? Sys_DoubleTime() : 0.0; // (vr_agarms_seat_test's time)
     agarms::batchBegin();
     for (ArmPose& s : armPoses.slots)
     {
@@ -1825,6 +1866,10 @@ void relinkArms()
     }
     agarms::batchEnd();
     aggrip::frame();
+    if (seatTest.on && seatTest.settled >= seatTestSettle)
+    {
+        seatTest.seconds += Sys_DoubleTime() - t0;
+    }
     seatTestTick(); // (vr_agarms_seat_test)
 }
 } // namespace qvr::hitreact

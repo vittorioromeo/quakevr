@@ -396,6 +396,7 @@ struct ArmShared
     unsigned long long sig{0};
     bool               on[2]{false, false};
     rigpose::Rigid     weapon[2];
+    int                sharedFrame{-1}; // (the host frame a later seat last took it: vr_agarms_seat_test)
 };
 extern ArmShared armShared[maxArmPoses]; // (vr_hitreact_arms.cpp; armPoses.slots' by index)
 // ... how many were posed and noted for the other seats, how many seats' passes took a pose shared (relinkShared), and

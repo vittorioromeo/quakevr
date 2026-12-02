@@ -976,7 +976,7 @@ unsigned long long poseSig(const ArmPose& s, const entity_t* e, int pose1, int p
 
 bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig)
 {
-    const ArmShared& sh = armShared[&s - armPoses.slots];
+    ArmShared& sh = armShared[&s - armPoses.slots];
     if (vr_agarms_seat_share.value == 0.f || sh.frame != host_framecount || sh.seat == seat::current().index ||
         posestudio::active() || rigstudio::wantsNotes() || weaponstudio::wantsNotes() || poselive::recording(s.ent) ||
         vr_agrunt_ik_debug.value >= 2.f)
@@ -996,6 +996,7 @@ bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig)
     {
         placeProp(cl_entities[s.propL], e, sh.weapon[1], nullptr);
     }
+    sh.sharedFrame = host_framecount;
     armShareCount.shared++;
     return true;
 }
