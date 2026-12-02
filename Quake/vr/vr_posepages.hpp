@@ -6,6 +6,7 @@
 // column, from the top left); the panel (vr_posestudio.cpp) draws them, hit-tests them and asks these for their labels.
 
 #include "vr_posestudio.hpp"
+#include "vr_agpose.hpp"
 
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -23,8 +24,17 @@ enum Page : int
     Aim,
     Strike,
     Helpers,
+    Compare,  // (posepar3, vr_posecompare.cpp) the Compare grid, the Ghost, the IK ghosts, the onion skin
+    Problems, // ... the Problems window's scans, its rows (Go), Auto-Fix This Key, Clear
+    Pages,    // every page by name (the bottom row's Page button opens it; there, it goes back)
     NumPages
 };
+
+// The subject made again where it stands as toolgun kind `tk` holding `code` (right) and `code2` (left), as the Subject
+// page's Respawn (its picks set to them). False: said why.
+bool respawnAs(int tk, int code, int code2);
+// The Aim page's target (world) when the subject aims at it (false: Aim off): the Compare grid aims there too.
+[[nodiscard]] bool aimTarget(glm::vec3& at);
 
 [[nodiscard]] const char* name(int page);
 [[nodiscard]] const char* hint(int page);
@@ -66,5 +76,31 @@ void                      redo();
 [[nodiscard]] int         extraPage();      // the pages' page shown (-1: one of the studio's own)
 void                      marker(const glm::vec3& at, float half, const glm::vec4& col); // a box (world, units)
 void                      setPage(int page); // (the panel's page: PagePose.. then the pages' own)
+// The key `code` (its edit target) as it was before its last edit in the studio (false: not edited since entering).
+[[nodiscard]] bool        keyBeforeEdit(int code, agpose::Key& out);
+[[nodiscard]] bool        grabbing();          // a part held by a hand now
+[[nodiscard]] int         pageCount();         // the panel's pages, the studio's own first
+[[nodiscard]] const char* pageTitle(int page); // ... page `page`'s name
 
 } // namespace qvr::posestudio::detail
+
+// The Compare and Problems pages and the Pages index (posepar3, vr_posecompare.cpp; `page` is pages::Page's)
+namespace qvr::posestudio::compare
+{
+
+[[nodiscard]] const char* label(int page, int slot);
+[[nodiscard]] bool        live(int page, int slot);
+void                      press(int page, int slot);
+void                      entered(int page);
+void                      frame(); // (pages::frame: the grid spawned and removed, the scans' and ghosts' steps, drawn)
+void                      stop();  // the studio left: the grid removed, a preview dropped
+// The Compare grid's humanoids: never the subject (posestudio::note gives their notes here); their hold (the server's
+// VM: the shown key, a scan's; false: not one of them).
+[[nodiscard]] bool isGrid(int ent);
+void               note(const Note& n);
+bool               hold(int ent, int kind, int klass, glm::vec3& out);
+// vr_posestudio_test_pages3 (frame-driven; ends on "posestudio pages3: N passed, M failed").
+void testStart();
+void testFrame();
+
+} // namespace qvr::posestudio::compare

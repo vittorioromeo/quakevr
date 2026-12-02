@@ -83,6 +83,14 @@ bool                      vrAlignResult(float& errR, float& errL);
 // issues' bits (0: none) and their text ("hand out of reach 1.2 u, ...") in `out`.
 unsigned keyProblems(const posestudio::Note& n, char* out, int size);
 
+// The Problems and Compare windows' tools for the VR Pose Studio's Compare and Problems pages (posepar3): the weapons
+// toolgun kind `tk` holds in class `klass` (false: none); one Auto-Fix round on note `n`'s key `code` shown in `pose`
+// (false: nothing to move); the issues Auto-Fix moves a key for (keyProblems' bits: a hand out of reach, in the body).
+bool                      vrWeaponsFor(int tk, int klass, int& code, int& code2);
+bool                      vrAutoFixStep(const posestudio::Note& n, int code, int pose);
+inline constexpr unsigned autoFixIssues       = 3u;
+inline constexpr int      problemSettleFrames = 24; // frames a held key is given before it is measured
+
 // The bayonet kept on armed humanoid `e`'s one gun each frame (Subject > Bayonet; mode 0 as spawned, 1 on where one
 // fits, 2 off): the flat studio's subject's, and the VR Pose Studio's Subject page's.
 void keepBayonet(::edict_s* e, int mode);

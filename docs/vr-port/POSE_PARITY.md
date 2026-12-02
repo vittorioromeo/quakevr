@@ -67,7 +67,7 @@ fields; the first string literal of its label, up to `##`) and this table. It fa
 Status: **VR** it has a VR counterpart; **n/a** it has no meaning in VR (the desk camera, ImGui itself); **gap** not in
 VR yet. A label several widgets share has one row (Where lists them; the text says which part is a gap).
 
-Gap ceiling: 110
+Gap ceiling: 90
 
 ## The table
 
@@ -75,8 +75,8 @@ Gap ceiling: 110
 |---|---|---|---|
 | < | Pose Studio Data (a strike: keys, timeline, ghosts); Timeline | VR | `< Frame` the Live tape's < Frame, < 0.5 s |
 | > | Pose Studio Data (a strike: keys, timeline, ghosts); Timeline | VR | `Frame >` the Live tape's Frame >, 0.5 s > |
-| >\| | Timeline | gap | a strike's key times and in-between keys, its onion skin and IK ghosts |
-| A/B (J) | Ghost | gap | the posing helpers' windows (rigqol) |
+| >\| | Timeline | VR | `Last Key` the Strike page's Last Key >\| (the act's last key: its end) |
+| A/B (J) | Ghost | VR | `A/B: ` the Compare page's A/B (the subject shows the captured ghost's key instead of its own while on) |
 | Add at %d | Sequence | gap | sequence authoring (bones keyed over time) |
 | Add Key at Playhead | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Add Key After` the Strike page's Add Key After (an in-between halfway to the next key) |
 | Aim | Tools | VR | `Aim: On` the Aim page's Aim (the subject aims at the target, QC .vr_rs_aim as the flat subject) |
@@ -93,7 +93,7 @@ Gap ceiling: 110
 | Assign to Bone | Tools | gap | weight painting |
 | At Camera | Tools | VR | `Follow: Head` the Aim page's Follow: Head (or Off Hand: it follows the hand) |
 | Auto Key | Tools | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
-| Auto-Fix This Key | Problems | gap | the posing helpers' windows (rigqol) |
+| Auto-Fix This Key | Problems | VR | `Auto-Fix This Key` the Problems page's Auto-Fix This Key (the flat studio's rounds on the shown key, one undo step) |
 | Axis | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
 | Back | menu bar | n/a | the desk camera: in VR your head and feet are the camera |
 | Base Frame | Sequence | gap | sequence authoring (bones keyed over time) |
@@ -106,14 +106,14 @@ Gap ceiling: 110
 | Bottom | menu bar | n/a | the desk camera: in VR your head and feet are the camera |
 | Brush | Tools | gap | weight painting |
 | By Bone | Tools | gap | weight painting |
-| Capture | Ghost | gap | the posing helpers' windows (rigqol) |
+| Capture | Ghost | VR | `Capture` the Compare page's Capture (the source's key shown a moment, its arms kept as a skeleton) |
 | Chest Bend (standing, kneeling) | Pose Studio Data | VR | `Chest Bend` the Keys page in Pickup: X standing, Y kneeling |
 | Class | Pose Studio Data | VR | `walk up to an armed grunt` the subject's class (Debug > Pose Line-up: one humanoid per class) |
-| Clear | Problems; Properties | gap | a bone's unkeyed pose cleared; Problems > Clear |
+| Clear | Problems; Properties | gap | Problems > Clear: the Problems page's Clear; a bone's unkeyed pose cleared (Properties): bone-level authoring, a gap |
 | Clear Pose Changes (not keyed) | menu bar | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Close Studio | menu bar | VR | `Done` Done / Cancel (the menu button: Done) |
 | Colours | Tools | gap | weight painting |
-| Compare | Compare; View menu | gap | the posing helpers' windows (rigqol) |
+| Compare | Compare; View menu | VR | `Compare: ` the Compare page (every other kind holding the class beside the subject, in its key, their problems counted) |
 | Cone | Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Controls | menu bar | VR | `button: touch it` the hint text over the panel |
 | Copy | Tools | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
@@ -124,11 +124,11 @@ Gap ceiling: 110
 | Display | Tools | gap | the studio mesh's display modes (VR draws the game's model and the parts' boxes) |
 | Dual quaternions | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
 | Duplicate | Sequence | gap | sequence authoring (bones keyed over time) |
-| Each Way | Pose Studio Data (a strike: keys, timeline, ghosts) | gap | a strike's key times and in-between keys, its onion skin and IK ghosts |
+| Each Way | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Each Way: ` the Compare page's onion skin: 1-3 keys each way (warm before, cool after) |
 | Edit | menu bar | VR | `Undo` Undo (B/Y, the Pose page), Redo (the bottom row) |
 | End | Range of Motion; Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Events (QC's VR_RigSeq_Event) | Sequence | gap | sequence authoring (bones keyed over time) |
-| Every Kind Beside the Subject | Compare | gap | the posing helpers' windows (rigqol) |
+| Every Kind Beside the Subject | Compare | VR | `Compare: On` the Compare page's Compare: On (the grid beside the subject, facing as it does) |
 | Every Weapon (the kind's global) | Pose Studio Data | VR | `Every Weapon` the Grips page (and the Pose page's scope) |
 | File | menu bar | VR | `Done` Done keeps (and prints, writes quakevr/proposed_defaults/), Cancel puts back |
 | Fists | menu bar | VR | `Fists` the Subject page's < Right > (Fists first) |
@@ -140,8 +140,8 @@ Gap ceiling: 110
 | Frame the Picked Part | View menu | n/a | the desk camera: in VR your head and feet are the camera |
 | Frames | Sequence | gap | sequence authoring (bones keyed over time) |
 | Front | menu bar | n/a | the desk camera: in VR your head and feet are the camera |
-| Ghost | Ghost; View menu | gap | the posing helpers' windows (rigqol) |
-| Go | Problems | gap | the posing helpers' windows (rigqol) |
+| Ghost | Ghost; View menu | VR | `Ghost: ` the Compare page's Ghost (Source, Ghost Kind, Capture, Show, A/B; a green skeleton) |
+| Go | Problems | VR | `Go` the Problems page's rows' Go (the row's key shown; another kind: the subject made again as it) |
 | Grips | Tools; Pose Studio Data | VR | `Grips` the Grips page (the tab), the parts' boxes (the drawing) |
 | Grow | Tools | gap | weight painting |
 | Hand | Pose Studio Data | VR | `Hand: ` the Grips page (Main, Off (dual), Second) |
@@ -152,7 +152,7 @@ Gap ceiling: 110
 | Hit Reactions | Tools | VR | `Hit Reactions` the View page |
 | Hold | Sequence | gap | sequence authoring (bones keyed over time) |
 | IK | Tools; Properties | gap | the IK targets' drawing and a bone's IK chain (Properties) |
-| IK Ghost: Right | Pose Studio Data (a strike: keys, timeline, ghosts) | gap | a strike's key times and in-between keys, its onion skin and IK ghosts |
+| IK Ghost: Right | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `IK Ghost: Right` the Compare page's IK Ghost: Right / Left (each hand's set place, a line to it, its gap in units) |
 | IK Stretch | Pose Studio Data | VR | `IK Stretch` the Keys page's [-] IK Stretch [+] (the stretch used: the hint) |
 | Isolate the Subject | View menu | n/a | the desk camera: in VR your head and feet are the camera |
 | Joint (rest pose, limits) | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
@@ -160,9 +160,9 @@ Gap ceiling: 110
 | Key | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Key >` the Pose page's < Key / Key >, the Keys page's Key > (the named keys; in-betweens: a gap) |
 | Key (I) | Properties; Timeline | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Key Time | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Place` the Strike page's [-] Place [+] (the key's place in its act: wind-up, strike, hold, recovery %) |
-| Kind | Ghost; Pose Studio Data | VR | `walk up to an armed grunt` the subject's kind (walk up to another; Copy > the other kind); Ghost > Kind: a gap |
+| Kind | Ghost; Pose Studio Data | VR | `walk up to an armed grunt` the subject's kind (walk up to another; the Subject page's < Kind >); Ghost > Kind: the Compare page's Ghost Kind |
 | Layers (the game's drawing) | Tools | VR | `Page: ` the View page |
-| Left | Pose Studio Data (a strike: keys, timeline, ghosts); menu bar | n/a | the desk camera's Left view (IK Ghost: Left: a gap with its strike tools) |
+| Left | Pose Studio Data (a strike: keys, timeline, ghosts); menu bar | n/a | the desk camera's Left view; IK Ghost: Left is the Compare page's `IK Ghost: Left` |
 | Legs (one-knee pickup) | Tools | VR | `Legs (kneel)` the View page |
 | Legs (the kneel) | Pose Studio Data | VR | `Pelvis Place` the Keys page in Pickup (the legs' six parts) and the Pose page's leg boxes |
 | Length | Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
@@ -187,8 +187,8 @@ Gap ceiling: 110
 | Normalize | Tools | gap | weight painting |
 | Off Hand | Pose Studio Data | VR | `Off Hand: ` the Keys page's Off Hand (Auto, On Gun, Free); its grip: Left Grip Place / Turn |
 | Offset | Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
-| Onion | Timeline | gap | a strike's key times and in-between keys, its onion skin and IK ghosts |
-| Onion Skin | Pose Studio Data (a strike: keys, timeline, ghosts) | gap | a strike's key times and in-between keys, its onion skin and IK ghosts |
+| Onion | Timeline | VR | `Onion Skin: ` the Compare page's Onion Skin (the strike's keys as skeletons, either side of the key shown) |
+| Onion Skin | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Onion Skin: ` the Compare page's Onion Skin (each key taken in turn, settled; Refresh takes them again) |
 | Orbit Speed | Preferences | n/a | the desk camera: in VR your head and feet are the camera |
 | Ortho | View menu | n/a | the desk camera: in VR your head and feet are the camera |
 | Outliner | menu bar; Outliner | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
@@ -206,7 +206,7 @@ Gap ceiling: 110
 | Preferences | menu bar; Preferences | n/a | the desk camera and ImGui |
 | Print | Pose Studio Data | VR | `Print` the bottom row (every page) |
 | Print as Defaults | menu bar | VR | `Print` the bottom row's Print (every page): the pose keys and grips as code |
-| Problems | Problems; View menu | VR | `Problems: ` the Helpers page's Problems (the subject's key as it stands; Print Problems); the scans: a gap |
+| Problems | Problems; View menu | VR | `Problems: ` the Helpers page's Problems (the subject's key as it stands); the scans and rows: the Problems page |
 | Properties | menu bar; Properties | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Proxies | Tools | gap | the body proxies' drawing (vr_agbody) |
 | Radius | Tools | gap | weight painting |
@@ -214,7 +214,7 @@ Gap ceiling: 110
 | Range of Motion | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
 | Range of Motion (authored rig) | menu bar | gap | the authored rig's joint limits (Range of Motion) |
 | Redo | menu bar | VR | `Redo` the bottom row's Redo (every page) |
-| Refresh | Pose Studio Data (a strike: keys, timeline, ghosts) | gap | a strike's key times and in-between keys, its onion skin and IK ghosts |
+| Refresh | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Refresh` the Compare page's Refresh (the onion's keys taken again; `*` after an edit) |
 | Reload | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
 | Remove Key | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Remove Key` the Strike page's Remove Key (an in-between) |
 | Remove Override (use shared) | Pose Studio Data | VR | `Remove Override` the Pose page (Pickup) and the Keys page |
@@ -234,26 +234,26 @@ Gap ceiling: 110
 | Save | Snapshots; menu bar | VR | `Done` the edits are kept at once (vr_agrunt_grips, _poses, _ik_stretch, archived); Done. Snapshots > Save: the Snapshots page's Save New |
 | Save * | Range of Motion | VR | `Done` the edits are kept at once; Done |
 | Save Pose | Tools | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
-| Scan All | Problems | gap | the posing helpers' windows (rigqol) |
-| Scan This Class | Problems | gap | the posing helpers' windows (rigqol) |
+| Scan All | Problems | VR | `Scan All` the Problems page's Scan All (every kind, class and key held beside the subject, settled, measured) |
+| Scan This Class | Problems | VR | `Scan This Class` the Problems page's Scan This Class |
 | Seconds | Sequence | gap | sequence authoring (bones keyed over time) |
 | Sel | Tools | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Select | Tools | VR | `Put at Off Hand` the Aim page's Put at Off Hand and Follow: Off Hand (VR: the hand places it, no handle) |
 | Select All | Outliner | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Sequence | menu bar; Sequence | gap | sequence authoring (bones keyed over time) |
 | Set Weight | Tools | gap | weight painting |
-| Show | Ghost; Tools | VR | `Show: On` the Aim page's Show (the target's box); Ghost > Show: a gap |
+| Show | Ghost; Tools | VR | `Show: On` the Aim page's Show (the target's box); the Compare page's Show (the ghost's skeleton) |
 | Show All | Outliner | gap | bone-level authoring (the studio mesh's bones: no VR bone posing yet) |
 | Show limits | Range of Motion | gap | the authored rig's joint limits (Range of Motion) |
 | Shrink | Tools | gap | weight painting |
 | Smoothing (r_lerpmodels 3) | Tools | VR | `Smoothing` the View page |
 | Snap (Ctrl) | Tools | VR | `placeSteps` the Grips and Keys pages step exact amounts (0.05, 0.25, 1, 5 units; 0.25, 1, 5, 15 degrees) |
 | Snapshots | Snapshots; View menu | VR | `Save New` the Snapshots page (the same file: quakevr/rigstudio_snapshots.txt) |
-| Source | Ghost | gap | the posing helpers' windows (rigqol) |
-| Spacing | Pose Studio Data (a strike: keys, timeline, ghosts) | gap | a strike's key times and in-between keys, its onion skin and IK ghosts |
+| Source | Ghost | VR | `< Source` the Compare page's < Source > (Shipped, Before Last Edit, Previous Key, Another Kind) |
+| Spacing | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Each Way: ` the VR onion is spaced by the act's keys (the flat's Phase Points spacing; by time: the Live tape) |
 | Speed | Pose Studio Data (a strike: keys, timeline, ghosts); Timeline | VR | `Speed: ` the Live tape's Speed |
-| Step | Pose Studio Data (a strike: keys, timeline, ghosts) | gap | a strike's key times and in-between keys, its onion skin and IK ghosts |
-| Stop | Problems | gap | the posing helpers' windows (rigqol) |
+| Step | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Each Way: ` the VR onion is spaced by the act's keys, Each Way of them (no time step: the Live tape steps frames) |
+| Stop | Problems | VR | `Stop` the Problems page's Stop (a scan, Auto-Fix) |
 | Stop the Loop | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Live: ` Live: Off |
 | Strength | Tools | gap | weight painting |
 | Subject | menu bar | VR | `walk up to an armed grunt` the subject is the armed humanoid nearest within reach (Debug > Pose Line-up: one per weapon category) |
@@ -280,4 +280,4 @@ Gap ceiling: 110
 | Weights | Tools | gap | weight painting |
 | X | Tools; Sequence | gap | a bone pose's or a sequence event's delete |
 | Zoom Speed | Preferences | n/a | the desk camera: in VR your head and feet are the camera |
-| \|< | Pose Studio Data (a strike: keys, timeline, ghosts); Timeline | gap | a strike's key times and in-between keys, its onion skin and IK ghosts |
+| \|< | Pose Studio Data (a strike: keys, timeline, ghosts); Timeline | VR | `First Key` the Strike page's \|< First Key (the act's first key: its start) |

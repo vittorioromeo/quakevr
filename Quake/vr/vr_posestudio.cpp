@@ -457,6 +457,11 @@ struct Session
     za::String feedback;
     double     feedbackUntil{0.0};
     bool liveWanted{false}; // vr_posestudio_live with the studio off: started, Live on the first armed humanoid shown
+    // (posepar3) the shown key as it was before its last edit (the Compare page's Ghost: Before Last Edit); the page
+    // the Pages index was opened from (its Page button goes back)
+    int         editCode{-1};
+    agpose::Key editKey;
+    int         pageBack{0};
 };
 Session ses;
 
@@ -969,10 +974,19 @@ void applySnap(const Snap& s)
     Cvar_SetValueQuick(&vr_agrunt_take_bend_kneel, s.bendKneel);
 }
 
+[[nodiscard]] const Note* current();
+[[nodiscard]] int         keyCode(const Note& n);
+
 void pushUndo()
 {
     toolpanel::pushUndo(ses.undo, UNDO_MAX, snapNow());
     ses.redo.clear();
+    // (the shown key as it is before this edit: the Ghost's Before Last Edit)
+    if (const Note* n = current(); n && keyCode(*n) >= 0)
+    {
+        ses.editCode = agpose::editTarget(keyCode(*n));
+        ses.editKey  = agpose::value(ses.editCode);
+    }
 }
 
 // The last snapshot dropped if nothing changed since.
@@ -2367,7 +2381,16 @@ void pressPage(int b)
     switch (b)
     {
         case BtnPage:
-            setPage(ses.page + 1);
+            // (the Pages index: every page by name; from it, back to the page it was opened from)
+            if (ses.page == static_cast<int>(PageExtra) + static_cast<int>(pages::Pages))
+            {
+                setPage(ses.pageBack);
+            }
+            else
+            {
+                ses.pageBack = ses.page;
+                setPage(static_cast<int>(PageExtra) + static_cast<int>(pages::Pages));
+            }
             break;
         case BtnPrint:
             printAll();
@@ -2497,7 +2520,9 @@ void pressPage(int b)
     switch (b)
     {
         case BtnPage:
-            return va("Page: %s", pageName(ses.page));
+            return ses.page == static_cast<int>(PageExtra) + static_cast<int>(pages::Pages)
+                       ? va("Back: %s", pageName(ses.pageBack))
+                       : va("Page: %s", pageName(ses.page));
         case BtnSnapSave:
             return "Save New";
         case BtnSnapNewer:
@@ -3442,6 +3467,13 @@ struct PagesTest
 };
 PagesTest pagesTest; // seat-shared: the self-test's
 
+// The next page as a hand turns to it (posepar3): the Page button opens the Pages index, the next page's name there.
+void pressNextPage()
+{
+    press(BtnPage);
+    press(BtnExtra + static_cast<int>(pages::Pages) * pages::SLOTS + ses.pageBack + 1);
+}
+
 void testPages_f()
 {
     constexpr const char* name = "posestudio pages";
@@ -3479,7 +3511,7 @@ void testPages_f()
     // The pages: each shows its own buttons, the handle bar and the bottom row
     setPage(PagePose);
     check(buttonShown(BtnScope) && buttonShown(BtnPage) && !buttonShown(BtnGripValue), "the Pose page: its own buttons");
-    press(BtnPage);
+    pressNextPage();
     check(ses.page == PageGrips && buttonShown(BtnGripValue) && buttonShown(BtnRedo) && !buttonShown(BtnScope),
           "Page: the Grips page");
 
@@ -3520,7 +3552,7 @@ void testPages_f()
     ses.gripHand = aggrip::Main;
 
     // Keys: the Carry key's parts, the IK stretch, the off hand
-    press(BtnPage);
+    pressNextPage();
     check(ses.page == PageKeys && buttonShown(BtnStretch), "Page: the Keys page");
     ses.pose               = agpose::Carry;
     ses.keyPart            = 0;
@@ -3564,11 +3596,11 @@ void testPages_f()
     ses.pose = agpose::Carry;
 
     // View: a layer toggled
-    press(BtnPage);
+    pressNextPage();
     press(BtnLayer + 0);
     check(ses.page == PageView && (vr_agrunt_ik.value != 0.f) != (ikWas != 0.f), "View: Arms on Weapons toggled");
     // Snapshots: saved, a grip moved, restored, forgotten (the Rig Studio's file)
-    press(BtnPage);
+    pressNextPage();
     const za::SizeT before = snapList.list.size();
     press(BtnSnapSave);
     check(ses.page == PageSnaps && snapList.list.size() == before + 1 && snapAt(0) == static_cast<int>(before),
@@ -3582,7 +3614,7 @@ void testPages_f()
     press(BtnSnapForget + 0);
     readSnaps();
     check(snapList.list.size() == before, "Snapshots: Forget, the file as before");
-    press(BtnPage);
+    pressNextPage();
     check(ses.page == static_cast<int>(PageExtra) + static_cast<int>(pages::Subject),
           "Page: on to the Subject page (vr_posepages.cpp's)");
     setPage(PageCount); // (round to the first)
@@ -3973,6 +4005,31 @@ int extraPage()
     return ses.page >= PageExtra ? ses.page - PageExtra : -1;
 }
 
+bool keyBeforeEdit(int code, agpose::Key& out)
+{
+    if (code < 0 || agpose::editTarget(code) != ses.editCode)
+    {
+        return false;
+    }
+    out = ses.editKey;
+    return true;
+}
+
+int pageCount()
+{
+    return PageCount;
+}
+
+bool grabbing()
+{
+    return ses.grab.part >= 0;
+}
+
+const char* pageTitle(int page)
+{
+    return page >= 0 && page < PageCount ? pageName(page) : "";
+}
+
 } // namespace qvr::posestudio::detail
 
 namespace qvr::posestudio
@@ -3990,6 +4047,7 @@ void init()
     Cmd_AddCommand("vr_posestudio_page", page_f);
     Cmd_AddCommand("vr_posestudio_test_pages", testPages_f);
     Cmd_AddCommand("vr_posestudio_test_pages2", pages::testStart);
+    Cmd_AddCommand("vr_posestudio_test_pages3", compare::testStart);
     agpose::registerCommands();
     poselive::init();
 }
@@ -4015,6 +4073,10 @@ glm::vec3 qcHold(int ent, int kind, int klass)
     if (!active())
     {
         return glm::vec3{-1.f, 0.f, 0.f};
+    }
+    if (glm::vec3 grid; compare::hold(ent, kind, klass, grid))
+    {
+        return grid; // (the Compare page's grid, a Problems scan: held in the shown key or the scan's)
     }
     if (poselive::qcLoop(ent) >= 0)
     {
@@ -4309,6 +4371,11 @@ void note(const Note& n)
 {
     if (!active() || poselive::warming())
     {
+        return;
+    }
+    if (compare::isGrid(n.ent))
+    {
+        compare::note(n); // (the Compare grid's humanoids: never the subject)
         return;
     }
     if (n.ent == ses.grab.ent && ses.grab.part >= 0)
