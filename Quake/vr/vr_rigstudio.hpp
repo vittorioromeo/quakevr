@@ -15,6 +15,10 @@
 #include "vr_posestudio.hpp"
 
 struct edict_s; // (progs.h: edict_t)
+namespace qvr::rig2
+{
+struct Rig;
+}
 
 namespace qvr::rigstudio
 {
@@ -82,6 +86,17 @@ bool                      vrAlignResult(float& errR, float& errL);
 // The Problems window's measure (rigqol) of note `n`'s key as it stands (the VR Pose Studio's Helpers page): its
 // issues' bits (0: none) and their text ("hand out of reach 1.2 u, ...") in `out`.
 unsigned keyProblems(const posestudio::Note& n, char* out, int size);
+
+// The Problems and Compare windows' tools for the VR Pose Studio's Compare and Problems pages (posepar3): the weapons
+// toolgun kind `tk` holds in class `klass` (false: none); one Auto-Fix round on note `n`'s key `code` shown in `pose`
+// (false: nothing to move); the issues Auto-Fix moves a key for (keyProblems' bits: a hand out of reach, in the body).
+bool vrWeaponsFor(int tk, int klass, int& code, int& code2);
+bool vrAutoFixStep(const posestudio::Note& n, int code, int pose);
+// Range of Motion's Sweep (the VR Pose Studio's Motion page): joint `b`'s angles `t` seconds into its sweep (each
+// axis rest -> min -> max -> rest, then round the swing's edge); false: the sweep is over.
+bool                      romSweepAngles(const ::qvr::rig2::Rig& rig, int b, float t, glm::vec3& out);
+inline constexpr unsigned autoFixIssues       = 3u;
+inline constexpr int      problemSettleFrames = 24; // frames a held key is given before it is measured
 
 // The bayonet kept on armed humanoid `e`'s one gun each frame (Subject > Bayonet; mode 0 as spawned, 1 on where one
 // fits, 2 off): the flat studio's subject's, and the VR Pose Studio's Subject page's.

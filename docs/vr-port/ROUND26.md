@@ -17533,6 +17533,42 @@ reloading, ejecting, embedding and so on regardless of the state they are in").
   (22) 93/0.
 - Open: holstered revolvers are still drawn shut whatever their record (not done: out of budget). The rig's take of the
   sword "by the blade" lands mid-blade (hs ~0.4), so no scene test of a blade-held stab; the rule is checked directly.
+## posepar3: the VR Pose Studio's Compare, Problems and Motion pages, a Pages index (branch agent/posepar3, 2026-12-03)
+
+Continues posepar2 (his note, vrragtriggers 2026-12-02 17:20: everything on the flat Rig Studio's ImGui "in some way" in
+VR). The pages and the table: docs/vr-port/POSE_PARITY.md. Gap ceiling 110 -> 70.
+
+- **Pages index**: with ten pages after the studio's own, the bottom row's Page button now opens a Pages page listing
+  every page by name (touch one); there the button reads Back and returns. `vr_posestudio_page <name>` unchanged.
+- **posepar2's choices revisited**: Aim is on by default (as the flat studio's), the target put ahead of each subject
+  walked up to (kept where you put it across a Respawn); a kind or weapon pick on the Subject page remakes the subject
+  at once (as the flat Subject menu), no `Respawn *` wait.
+- **Compare** (`Quake/vr/vr_posecompare.cpp`): rigqol's Compare grid (every other armed kind that holds the subject's
+  class, spawned beside it, held in the key shown and aimed at the Aim target; never taken as the subject: posestudio::
+  note hands their notes to the page), Ghost (Shipped / Before Last Edit / Previous Key / Another Kind; Capture shows
+  the key a moment and keeps its arms as a skeleton; A/B previews it on the subject; Before Last Edit is the shown key
+  as it was at the studio's last undo step), IK Ghost Right / Left (each hand's set place, a line, the gap), Onion
+  Skin (a strike's keys taken in turn and settled, drawn either side of the key shown; Each Way 1-3; Refresh).
+  Strike page: |< First Key, Last Key >|.
+- **Problems**: Scan All / Scan This Class (the grid held in each key, 24 frames, measured by rigqol's own measure),
+  Stop, Clear, rows with Go (the subject remade as that kind when needed), Auto-Fix This Key (the flat studio's round,
+  now `rigstudio::vrAutoFixStep` on any note: the flat Auto-Fix calls the same code).
+- **Motion** (`Quake/vr/vr_posemotion.cpp`): Range of Motion on the VR subject: drawn on its authored rig
+  (rig2::drawPosed) posed by the page, its bones as lines, the joint's limits drawn; < Joint >, Random Pose, Reset All,
+  Sweep (the window's own: `rigstudio::romSweepAngles`), Reset Joint, the faults, < Value > with [-] [+] over the
+  pose's angles, the limits, Neutral / Axis, Pivot, End; Save, Reload, Dual Quaternions; Follow Hand (the joint aims at
+  the off hand: the window's limb drag, VR-native).
+- **Tests** (`vr_scenario posestudio_pages; ...`): `vr_posestudio_test_pages3` 25/0 (grid of 5 Rifle kinds, ghost 6.0
+  units off then A/B on it, IK ghost, onion of 3 keys, a key 40 units out of reach fixed in 1 round, Scan This Class 72
+  keys / 37 rows, Go to another kind, Cancel); `vr_posestudio_test_motion` 11/0 (vrgrunt's spine swept 12.8 s, a limit
+  stepped and Reloaded, Follow Hand); `vr_posestudio_test_pages2` 33/0 (updated: picks remake at once, Aim on by
+  default); `vr_posestudio_test_pages` 30/0 (turns pages through the index); flat `vr_rigstudio_test_qol` 27/0 (the
+  shared Auto-Fix). Shots: C:/OHWorkspace/qvr-kit/review/posepar3/compare_problems.png.
+- **Still gaps (70)**: Sequences and the Timeline (the Sequence window, bones keyed over time), bone authoring
+  (Outliner, Properties, rest pose, bone poses' clipboard, Auto Key, weights, display modes), Let Go, the Problems
+  window's Clear shared with Properties' Clear. Not done here: out of budget (groups 3 and 4 of the brief).
+- Open: the grid's humanoids are not aimed when Aim is off (as the subject); the onion takes its keys by flashing the
+  subject through them (about 1/3 s a key), so it is taken on demand, not after every edit (Refresh `*`).
 
 ## wpnstate3: holstered revolvers drawn from their record; a still-hand drop sticks its bayonet in the floor (branch agent/wpnstate3, 2026-12-03)
 

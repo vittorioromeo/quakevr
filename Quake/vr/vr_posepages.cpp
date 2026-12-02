@@ -49,12 +49,16 @@ namespace
 namespace D = detail;
 namespace A = toolgun::armed;
 
-constexpr const char* names[NumPages] = {"Subject", "Aim", "Strike", "Helpers"};
+constexpr const char* names[NumPages] = {"Subject", "Aim", "Strike", "Helpers", "Compare", "Problems", "Motion", "Pages"};
 constexpr const char* hints[NumPages] =
-    {"Subject: pick its kind, weapons, bayonet and armour; Respawn makes it (where it stands)",
+    {"Subject: pick its kind, weapons, bayonet and armour (each pick makes it again where it stands, as the flat studio)",
      "Aim: where the subject aims (put it at your off hand, or follow it); Align to Target turns the Aim key onto it",
      "Strike: the strike's keys in their act's order: step them, move a key's place, add and remove in-between keys",
-     "Helpers: the key's problems as it stands; the undo steps (Back to Here: undone to before that step)"};
+     "Helpers: the key's problems as it stands; the undo steps (Back to Here: undone to before that step)",
+     "Compare: every other kind beside the subject in this key; a Ghost of another key (A/B swaps); IK ghosts; onion skin",
+     "Problems: scan every kind's keys (or this class's); Go shows a row's key; Auto-Fix nudges this key into reach",
+     "Motion: the subject on its authored rig: step a joint, pose it, sweep it, edit its limits (Save writes the rig)",
+     "Pages: touch a page to open it (Back: the page you came from)"};
 
 // --- Subject (the flat Rig Studio's Subject menu) -------------------------------------------------------------------
 
@@ -86,7 +90,7 @@ constexpr const char* followNames[3] = {"Follow: Nothing", "Follow: Off Hand", "
 
 struct AimState
 {
-    bool      on{false};  // the subject aims at it (off: as the game holds it)
+    bool      on{true};   // the subject aims at it (off: as the game holds it; on by default, as the flat studio's)
     bool      show{true}; // drawn
     bool      placed{false};
     int       follow{0}; // 0 it stays, 1 it follows the off hand, 2 the head
@@ -96,6 +100,7 @@ struct AimState
     bool      dazzleLive{false};
     bool      aligning{false};
     int       aimedEnt{0}, dazzleEnt{0}; // the entities whose fields were set (put back when no longer)
+    int       placedFor{0};              // the subject the target was put ahead of (another: put ahead of it)
 };
 AimState aim; // seat-shared: the Aim page's
 
@@ -210,6 +215,8 @@ void seedChoice(int ent)
                choice.weapon2);
 }
 
+void respawn();
+
 void stepKind(int by)
 {
     A::refresh();
@@ -230,7 +237,7 @@ void stepKind(int by)
     {
         choice.weapon2 = 0;
     }
-    D::say(va("kind: %s (Respawn makes it)", A::kindName(choice.kind)));
+    respawn(); // (made at once, as the flat studio's Subject menu)
 }
 
 void stepWeapon(int hand, int by)
@@ -253,7 +260,7 @@ void stepWeapon(int hand, int by)
     {
         choice.weapon2 = 0;
     }
-    D::say(va("%s hand: %s (Respawn makes it)", hand == 0 ? "right" : "left", weaponName(code)));
+    respawn(); // (made at once, as the flat studio's Subject menu)
 }
 
 // The armour on the subject now (live, as the Rig Studio's Armour menu).
@@ -311,6 +318,7 @@ void respawn()
     choice.from   = num;
     choice.edited = false;
     choice.respawns++;
+    aim.placedFor = aim.placed ? num : aim.placedFor; // (the target stays where it was put)
     Con_Printf("posestudio: respawned %s (%s, %s) as entity %d\n",
                A::kindSpawn(choice.kind),
                weaponName(choice.weapon),
@@ -431,8 +439,9 @@ void resetAim()
     }
     const float yaw = n->space.yawDeg * (3.14159265f / 180.f);
     aim.at = n->space.origin + glm::vec3{za::cos(yaw), za::sin(yaw), 0.f} * aimAhead + glm::vec3{0.f, 0.f, aimHeight};
-    aim.placed = true;
-    aim.follow = 0;
+    aim.placed    = true;
+    aim.follow    = 0;
+    aim.placedFor = n->ent;
 }
 
 [[nodiscard]] int alignCode()
@@ -778,6 +787,10 @@ const char* strikeLabel(int slot)
             return "Add Key After";
         case 11:
             return "Remove Key";
+        case 12:
+            return "|< First Key";
+        case 14:
+            return "Last Key >|";
         default:
             return "";
     }
@@ -834,6 +847,13 @@ void strikePress(int slot)
             break;
         case 11:
             removeShownKey();
+            break;
+        case 12:
+        case 14:
+            if (KeyList k; strikeKeys(k))
+            {
+                D::setPhase(k.keys[slot == 12 ? 0 : k.n - 1].phase); // (the act's start, its end: the flat |< and >|)
+            }
             break;
         default:
             break;
@@ -988,6 +1008,12 @@ const char* label(int page, int slot)
             return strikeLabel(slot);
         case Helpers:
             return helpersLabel(slot);
+        case Compare:
+        case Problems:
+        case Pages:
+            return compare::label(page, slot);
+        case Motion:
+            return motion::label(slot);
         default:
             return "";
     }
@@ -1010,6 +1036,12 @@ bool live(int page, int slot)
         case Helpers:
             return slot == 0 || slot == 1 || slot == 4 || historyAt((slot - 6) / 3) >= 0 ||
                    (slot == 3 ? helper.first > 0 : slot == 5 && historyAt(HISTORY_ROWS) >= 0);
+        case Compare:
+        case Problems:
+        case Pages:
+            return compare::live(page, slot);
+        case Motion:
+            return motion::live(slot);
         default:
             return false;
     }
@@ -1031,6 +1063,14 @@ void press(int page, int slot)
         case Helpers:
             helpersPress(slot);
             break;
+        case Compare:
+        case Problems:
+        case Pages:
+            compare::press(page, slot);
+            break;
+        case Motion:
+            motion::press(slot);
+            break;
         default:
             break;
     }
@@ -1051,6 +1091,28 @@ void entered(int page)
     {
         helper.first = 0;
     }
+    compare::entered(page);
+}
+
+bool aimTarget(glm::vec3& at)
+{
+    at = aim.at;
+    return aim.on && aim.placed;
+}
+
+bool respawnAs(int tk, int code, int code2)
+{
+    if (!D::subject() || tk < 0 || tk >= A::kindCount())
+    {
+        D::say("walk up to an armed humanoid first");
+        return false;
+    }
+    const int was  = choice.respawns;
+    choice.kind    = tk;
+    choice.weapon  = code;
+    choice.weapon2 = code2;
+    respawn();
+    return choice.respawns != was;
 }
 
 void frame()
@@ -1061,6 +1123,10 @@ void frame()
     if (D::extraPage() == Subject && n && n->ent != choice.from && !choice.edited)
     {
         seedChoice(n->ent);
+    }
+    if (n && aim.follow == 0 && (!aim.placed || aim.placedFor != n->ent))
+    {
+        resetAim(); // (aimed by default: the target ahead of each subject walked up to)
     }
     if (s.valid && aim.follow != 0)
     {
@@ -1085,11 +1151,17 @@ void frame()
     {
         helper.flags = rigstudio::keyProblems(*n, helper.text, sizeof(helper.text));
     }
+    compare::frame();
+    motion::frame();
     testFrame();
+    compare::testFrame();
+    motion::testFrame();
 }
 
 void stop()
 {
+    compare::stop();
+    motion::stop();
     rigstudio::vrAlignCancel();
     aim.aligning = false;
     if (sv.active && (aim.aimedEnt || aim.dazzleEnt))
@@ -1245,17 +1317,17 @@ void testFrame()
                 check(agarmor::entityPieces(n->ent) == 1, "No Pieces, then Cuirass: On: the cuirass alone");
                 press(Subject, 9);
                 check(choice.bayonet == 1, "Bayonet: On");
-                press(Subject, 5);
-                check(choice.edited && choice.weapon != 4 && ZA_STRSTR(label(Subject, 11), "*") != nullptr,
-                      "Right >: another weapon, Respawn marked");
-                press(Subject, 3);
+                {
+                    const progs::ServerVm vm;
+                    edict_t*              e = subjectEdict(n->ent);
+                    test.oldEnt             = n->ent;
+                    test.oldAt = e ? glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]} : glm::vec3{0.f};
+                }
+                const int respawns = choice.respawns;
+                press(Subject, 5); // (Right >: made at once, as the flat studio's Subject menu)
                 test.wantWeapon = choice.weapon;
-                check(choice.weapon == 4 && choice.edited, "< Right: the shotgun again (a gun: Align below)");
-                const progs::ServerVm vm;
-                edict_t*              e = subjectEdict(n->ent);
-                test.oldEnt             = n->ent;
-                test.oldAt = e ? glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]} : glm::vec3{0.f};
-                press(Subject, 11);
+                check(choice.weapon != 4 && choice.respawns == respawns + 1 && !choice.edited,
+                      "Right >: another weapon, the subject made again at once");
                 next(1);
             }
             else if (test.wait > 600)
@@ -1277,10 +1349,28 @@ void testFrame()
                       "Respawn: holding the weapon chosen");
                 check(agarmor::entityPieces(n->ent) == 1, "Respawn: wearing the armour chosen");
                 check(!choice.edited && choice.from == n->ent, "Respawn: the page on the new subject");
-                // Aim: on, reset ahead; the Aim pose; then Align to Target
+                // < Right: the shotgun again (a gun: Align below), made at once
+                test.oldEnt = n->ent;
+                press(Subject, 3);
+                test.wantWeapon = choice.weapon;
+                check(choice.weapon == 4, "< Right: the shotgun again");
+                next(6);
+            }
+            else if (test.wait > 600)
+            {
+                check(false, "timed out waiting for the respawned subject");
+                testEnd();
+            }
+            break;
+        case 6: // the shotgun grunt made again; Aim (on by default, as the flat studio's), the Aim pose, then Align
+            if (n && n->ent != test.oldEnt && klass >= 0 && test.wait > 10)
+            {
+                const progs::ServerVm vm;
+                edict_t*              e = subjectEdict(n->ent);
+                check(e && static_cast<int>(progs::fieldFloatOr(e, progs::fields().vr_ag_code, 0.f)) == 4,
+                      "< Right: the new subject holds the shotgun");
                 D::setPage(PageExtra + Aim);
-                press(Aim, 0);
-                check(aim.on && aim.placed, "Aim: On (the target ahead)");
+                check(aim.on && aim.placed && aim.placedFor == n->ent, "Aim: On by default (the target ahead)");
                 press(Aim, 2);
                 check(D::pose() == agpose::Aim, "Aim Pose: shown");
                 next(2);

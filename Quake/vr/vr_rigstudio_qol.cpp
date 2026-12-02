@@ -1110,14 +1110,14 @@ void modalKeys()
 // One round: the key put where its parts were drawn (the arm solve already brought each hand into reach and out of the
 // body), each such hand a margin further towards its shoulder or out from the chest (level); its part (the weapon held,
 // else the hand; the off hand on a second grip the right weapon). False: nothing to move.
-bool fixStep()
+bool fixStepOn(const posestudio::Note& n, int code, int pose)
 {
-    const agarms::Placed& P = st.note.placed;
+    const agarms::Placed& P = n.placed;
     glm::vec3             move[14]{};
     bool                  any = false;
     for (int h = 0; h < 2; h++)
     {
-        const int part = h == 1 && (P.held2 || st.note.t.second) ? 0 : P.on[h] ? h : 2 + h;
+        const int part = h == 1 && (P.held2 || n.t.second) ? 0 : P.on[h] ? h : 2 + h;
         glm::vec3 d{0.f};
         if (P.reach[h] > issueAt[0] * 0.5f)
         {
@@ -1146,20 +1146,25 @@ bool fixStep()
     {
         return false;
     }
-    const glm::quat yaw = glm::angleAxis(st.note.space.yawDeg * deg, glm::vec3{0.f, 0.f, 1.f});
+    const glm::quat yaw = glm::angleAxis(n.space.yawDeg * deg, glm::vec3{0.f, 0.f, 1.f});
     for (int part = 0; part < 4; part++)
     {
         rigpose::Rigid f;
-        if (move[part] == glm::vec3{0.f} || !posePart(part, f) ||
-            !posestudio::deskBegin(st.note, part, curCode(), st.pdPose))
+        if (move[part] == glm::vec3{0.f} || !posestudio::deskPart(n, part, pose, f) ||
+            !posestudio::deskBegin(n, part, code, pose))
         {
             continue;
         }
-        f.pos += yaw * (move[part] * st.note.space.scale);
-        posestudio::deskDrag(st.note, f, glm::quat{1.f, 0.f, 0.f, 0.f});
+        f.pos += yaw * (move[part] * n.space.scale);
+        posestudio::deskDrag(n, f, glm::quat{1.f, 0.f, 0.f, 0.f});
         posestudio::deskEnd(true);
     }
     return true;
+}
+
+bool fixStep()
+{
+    return noteFresh() && fixStepOn(st.note, curCode(), st.pdPose);
 }
 
 void fixStart()
@@ -2844,4 +2849,14 @@ unsigned qvr::rigstudio::keyProblems(const posestudio::Note& n, char* out, int s
     }
     describe(r, out, size);
     return r.flags;
+}
+
+bool qvr::rigstudio::vrWeaponsFor(int tk, int klass, int& code, int& code2)
+{
+    return weaponsFor(tk, klass, code, code2);
+}
+
+bool qvr::rigstudio::vrAutoFixStep(const posestudio::Note& n, int code, int pose)
+{
+    return fixStepOn(n, code, pose);
 }
