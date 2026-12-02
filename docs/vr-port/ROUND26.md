@@ -17730,7 +17730,7 @@ humanoids so it's easier and more consistent to pose?"
 - **Tests**: adrigs_test.sh 59/0; `vr_agrunt_test 231` 247/0; vr_adgrip_test (scene ad_knights_armed) 36/0;
   vr_adunshare_test 22/0. Shots (Rig Studio rest, the crossbow knight above the death guard, front and top):
   kit review/xbowneutral/rigstudio_rest_before.png and rigstudio_rest_after.png.
-- **Open**: his feet still a little out (right 7 degrees); his raw animations' arms (not the stand's) turn with his body
+- **Open**: his raw animations' arms (not the stand's) turn with his body
   now (an armed humanoid's arms are its rest arm skin's IK, so the game does not draw them).
 ## runpanel: vrstart's Next Run panel, the run setup on a world panel by the portal (branch agent/runpanel, 2026-12-03)
 
@@ -17768,3 +17768,20 @@ menu, using the new world UI panels? ... a tall large panel to 90° left of the 
 - **Map:** vrstart recompiled (final). bsp_holes reports 2 unlisted faces far from the change (304 -1489 -233, the
   lake's floor by qbsp's "portal clipped away" warnings).
 - Review images: qvr-kit/review/runpanel/ (the approach, from the stairs, close up).
+- **Follow-up (feet, neck, hips, adrigs; same branch, 2026-12-03)**: his stand's legs (each thigh down) turned too, about
+  each hip's pivot, left +3.2 and right +7.1 degrees (ArmedAdModel legYaw): feet now 1.4 / 0.5 degrees from the death
+  guard's (were -3.2 / -7.1). The head's turn spread as a rig skins it: the head's own weight the whole -22.5, the neck's
+  half (`neckShare`) about the neck's pivot (no rigid band: head region 4 degrees left of square, the collar no longer
+  dragged). The see-through rise was not the head (with no head turn: the same 354) nor the arms (353): AD's death
+  guard's own square legs read 474 (vr_rig2_check's lines through the hips along y); his hip pivots sat 1.3 in and at
+  the pelvis's top: moved to his hip sockets, 1.4 out and 1 down (left 0.04 4.63 -3, right 1.91 -4.39 -3; the legs'
+  turn re-centred on them; make_rig2.py alike, scratch xbn_hipmove.py / xbn_legfix.py). Rig check before -> now: 11 ->
+  13 of 35 passed; random 1000 see-through 251 -> 230, flipped 3409 -> 2898, collapsed 285 -> 207, folds 1458 -> 1390.
+- **adrigs off-hand check** (vr_hitreact.cpp adRigsTest): his crossbow knight's Second Grip global ships its own turn
+  (roll -40.2, promoted from his config; his answer "Yes, keep it"): each off hand's turn on the gun is compared less
+  its kind's own Second Grip global turn. adrigs_test.sh 59/0.
+- **Tests now**: adrigs_test.sh 59/0; vr_adgrip_test 36/0; `vr_agrunt_test 231` 246/1 and vr_adunshare_test 19/3, both
+  also failing on origin/next without this branch (his promoted crossbow rows: 501000, the rifle stretch 1.30 and the
+  Second grip make the two AD kinds differ; tag 804, row 5 laser cannon class 20 pose 20 phase 0, off hand 2.86 short
+  of its second grip on origin/next, 3.63 here). Shots: kit review/xbowneutral/ (rest before/after, front, top and feet;
+  feet_closeup_before_after_deathguard.png).
