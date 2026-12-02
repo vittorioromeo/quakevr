@@ -59,4 +59,7 @@ void frame(bool on);
 // by its slide share). 0 outside the mode; `other`: another player's body (his slide, whatever this client's mode).
 [[nodiscard]] float slideNeckBack(bool other = false);
 
+// (ropefix5) vr_flatmantle_test running (vr_rope_hop_test waits for its end).
+[[nodiscard]] bool mantleTestRunning();
+
 } // namespace qvr::flatmove
