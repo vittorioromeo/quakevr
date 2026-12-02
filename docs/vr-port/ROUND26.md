@@ -16750,3 +16750,19 @@ Quake's ammo pickup sound) from `vr_ammo_switch_empty_hand` (default 1: the othe
 skips that rule (Quake/game/weapons.cpp; no other hand to reach for ammo with). The headset's per-hand button keeps it
 (a setting he can turn off). Test: flat_ammo_key_test.sh 19/0 (new: left attacked last still the main hand; nailgun right
 with a left dagger switches ammo, no refusal; a dagger in each hand flips the right one).
+
+## A hit flinches the hit player's hands alone (branch agent/hitflinch, 2026-12-03)
+
+His item 5 (flat8): in splitscreen a hit on one player flinched every player's hands. The pain knock (Quake/vr/vr_painknock.cpp,
+vr_pain_knock*) kept its knocks in one file-scope array that every seat's hands read; they are now the seat's own
+(`seat::Part::PainKnock`; V_ParseDamage runs with the hit player's seat current). Its controller buzz moved from a direct
+`be->haptic` to `haptics::pulse` gated on `vrActive()`, so a desk seat's hit (vr_coop_flatseat) never buzzes the headset
+player's controllers, and flat play gets no new pad rumble. `painknock::knocked()` (the current seat's hands being knocked
+now, from the hit's own frame) is for the tests. Remote multiplayer was already right (one process a player); mp_hitflinch
+now checks it.
+
+Tests: vr_seat_local_test's "hit" case also requires the actor's flinch and no other seat's (seat_local_test.sh, 2/3/4
+seats); vr_seat_mixed_test checks both ways (the desk seat hurt, then the headset player): 108/0; `mp_test.py hitflinch` (A a
+VR host, B flat and remote; vr_debug_pain's painhit lines at each client): 9/0. The seat-local "hit" case's rumble check
+(sound, not haptics) failed now and then for a seat that was not hit (2 and 4 seats: it heard the hit's pain over a quarter
+of the actor's rise); its flinch, flash and kick were 0 there, so the failure is not from this change.
