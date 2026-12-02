@@ -16,6 +16,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "decls/vr.h"
+#include "decls/vr_carry.h"
 #include "decls/vr_embed.h"
 #include "decls/vr_reload.h"
 #include "decls/weapons.h"
@@ -52,6 +53,8 @@ constexpr float widShotgun = 4.0f, widNailgun = 6.0f, widSword = 13.0f, widRevol
 constexpr float swungOut = 45.0f; // degrees: the revolver's crane drawn at least this far out (embedghost's)
 constexpr int landFrames = 144; // frames the dropped gun may take to lie still
 constexpr int takeFrames = 72; // frames the hand may take to take it
+constexpr float setDown = 3.5f; // m/s: the hand's speed ahead as it lets go (the off-grip cases' drop; and 1 m/s down)
+constexpr float dropNear = 24.0f; // units: a weapon dropped from a still hand starts this near it (its drawn place)
 constexpr int drawnFrames = 8; // frames for the view to draw what the server has (a frame or two in a listen game)
 constexpr int pressFrames = 6; // frames the eject button is held
 constexpr int swingFrames = 72; // frames the crane may take to swing out
@@ -207,13 +210,29 @@ void startCase (int i)
 	ws.step = Step::Stab;
 }
 
+int lyingGun ();
+
 void dropFrame ()
 {
 	QCPP_VM ();
-	if (ws.frames < 12)
+	// (a drop, not a release: the hand's throw estimate is the last case's let-go, 6 m/s at its stab. A weapon dropped
+	// then was thrown with it from where that hand let go, ~250 units off, out of the mock's reach (the old nailgun
+	// failure). Dropped once that estimate is past a release's (VR_Throw_Stale): it falls from the hand.)
+	const Ent p (ws.player);
+	if (ws.frames < 12 || (qc::VR_Throw_Stale (p, handMain) == 0.0f && ws.frames < landFrames))
 		return;
 	give ();
-	qc::DropWeaponInHand (game::self (), Ent (ws.player), handMain, wid (), 0.0f);
+	const float age = p->handthrowage;
+	// (the hand setting it down ahead as it lets go: let go of still at the mock's hand, a gun stays caught on the
+	// player's own colliders by his knees. Written for this call only: the move rewrites it every frame)
+	const float yaw = p->angles.y * 0.0174532924f;
+	p.set (&qfields::handvel, glm::vec3 (qbi::cos (yaw) * setDown, qbi::sin (yaw) * setDown, -1.0f));
+	qc::DropWeaponInHand (game::self (), p, handMain, wid (), 0.0f);
+	const int g = lyingGun ();
+	const float off = g ? qbi::vlen (E (g)->origin - p->handpos) : -1.0f;
+	Con_Printf ("wpnstate: %s let go of (its throw estimate %.2f s old): %.1f units from the hand\n", gunName (), age, off);
+	say ("let go of (not thrown): it starts at the hand, as the hand moves",
+	     g && off < dropNear && E (g)->velocity.z < 0.0f);
 	ws.frames = 0;
 	ws.step = Step::Land;
 }
@@ -240,6 +259,26 @@ void landFrame ()
 	say ("let go of, it lies on the floor", still);
 	if (!still)
 	{
+		Con_Printf ("wpnstate: %s let go of: %s, speed %.1f, %.1f units over the feet\n",
+		            gunName (),
+		            g ? "lying" : "not found",
+		            g ? qbi::vlen (E (g)->velocity) : 0.0f,
+		            g ? E (g)->origin.z - p->absmin.z : 0.0f);
+		if (g)
+		{
+			bi::traceline (E (g)->origin, E (g)->origin - glm::vec3 (0.0f, 0.0f, 64.0f), 0.0f, Ent (g));
+			Con_Printf ("wpnstate: DBG flags %g movetype %g rigid %g groundentity %d\n",
+			            E (g)->flags,
+			            E (g)->movetype,
+			            E (g)->vr_rigid,
+			            E (g)->groundentity.ofs ());
+			Con_Printf ("wpnstate: DBG under it: %s at %.1f (mins %.0f maxs %.0f, the floor under the feet %.1f)\n",
+			            G->trace_ent.ofs () ? E (G->trace_ent.ofs ())->classname.c_str () : "world",
+			            G->trace_endpos.z,
+			            E (g)->mins.z,
+			            E (g)->maxs.z,
+			            p->absmin.z);
+		}
 		startCase (ws.index + 1);
 		return;
 	}

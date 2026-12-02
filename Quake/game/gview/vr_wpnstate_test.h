@@ -12,7 +12,11 @@ struct qgv_vr_wpnstate_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[16747];
+	int _32[39];
+	glm::vec3 trace_endpos; // 71
+	int _74[4];
+	game::Ent trace_ent; // 78
+	int _79[16700];
 	float vr_et_s; // 16779
 	float vr_et_t0; // 16780
 	int _16781[2];
