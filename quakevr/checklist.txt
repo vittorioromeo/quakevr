@@ -44,6 +44,8 @@ VR: In the Pose Studio's Motion page, turn Motion on: the grunt is drawn on its 
 VR: Pose Studio's bone pages (Page > Timeline, Sequence, Bones, Bone, Display, Weights): point at a bone and pull the trigger to select it, grip it to turn it with your hand, grip the bar over the subject to scrub an animation; B/Y undoes the turn {tags:vr} {test:posestudio_pages}
 VR: Pose Studio Sequence page: New Sequence, + a frame, Loop, Add at, then Timeline: Key (I) a bone's turn, Key Earlier moves it; Display: Mesh: Wire draws the mesh on the subject {tags:vr} {test:posestudio_pages}
 VR: Pose Studio Strike page: pick a strike, Let Go: the subject plays as the game has it until you pick a pose or key {tags:vr} {test:posestudio_pages}
+VR: click the right stick with your head level, then in a jump, then looking well down: a front kick, a jumping kick and a stomp, your body's leg kicking each time; clicking both sticks together opens the menu without a kick. {tags:vr} {test:vr_kick}
+VR: turn Immersive Reloading off, fire a few shots with the gun in your main hand, then hold the turning stick straight up while standing: the gun reloads; let go and it stops. The bindings reminder panel in the VR menu lists "Kick" on the right stick and "Reload (main hand)" on STICK UP. {tags:vr,weapons} {test:vr_kick}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
