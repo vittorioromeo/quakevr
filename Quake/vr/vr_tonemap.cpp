@@ -20,6 +20,7 @@
 #include "image.h"
 #include "glquake.h"
 #include "host.h"
+#include "keys.h"
 #include "vr_engine_render.hpp"
 #include "vr_flatlook.hpp"
 #include "vr_flatplay.hpp"
@@ -953,9 +954,16 @@ extern "C" float VR_SceneDither(float dither)
 }
 
 // Flatscreen play's window needs the post-process pass while bullet time's look is on (GL_NeedsPostprocess).
+// The look is a whole-window pass: with the menu or the console up it would tint them too, so it waits (flat single
+// player and every splitscreen tile alike; the headset's panels are drawn after the eyes' post-process: unaffected).
+static bool flatLookWanted()
+{
+    return flatplay::active() && key_dest != key_menu && key_dest != key_console && bullettime::look().strength > 0.f;
+}
+
 extern "C" int VR_FlatBulletTimeLook(void)
 {
-    return flatplay::active() && bullettime::look().strength > 0.f ? 1 : 0;
+    return flatLookWanted() ? 1 : 0;
 }
 
 // Uniforms 7 (Tone) and 8 (Dither) of the non-palettized post-process; zero for the window.
@@ -966,7 +974,7 @@ extern "C" void VR_PostProcessTone(void)
         GL_Uniform4fFunc(7, 0.f, 0.f, 0.f, 0.f);
         // Flatscreen play's graded view (vr_flatlook.cpp) dithered into the 8-bit window as the eyes are (vr_dither; fixed)
         GL_Uniform4fFunc(8, flatlook::active() && vr_dither.value > 0.f ? 1.f / 255.f : 0.f, 0.f, 0.f, 0.f);
-        if (flatplay::active()) // flatscreen play: the window gets bullet time's look, the same tunables and easing as the eyes
+        if (flatLookWanted()) // flatscreen play: the window gets bullet time's look, the same tunables and easing as the eyes
         {
             const bullettime::Look slow = bullettime::look();
             GL_Uniform4fFunc(9, slow.strength, slow.desaturate, slow.vignette, 0.f);
