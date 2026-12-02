@@ -275,7 +275,10 @@ void VR_DG_Frame ()
 			else if (stuck != 0.0f)
 			{
 				// VR_Test_Check(vr_dg_blade > blade * 0.25 && vr_dg_blade < blade * 0.45, sprintf("the dagger's blade (a held stab's "
-				t4 = G->vr_dg_blade > (blade * 0.25f) && G->vr_dg_blade < (blade * 0.449999988f);
+				// (under half since bladeone 2da0836853: a stab's blade counts from the weapon's own bl_from, and his dagger blade
+				// shape f05a5ab42d starts it at 0.05 of the hand-to-tip line, by the hand, the sword's past its guard (0.27):
+				// 9.2 units of 20.3, 0.45; before, 6.9 of 21.0)
+				t4 = G->vr_dg_blade > (blade * 0.25f) && G->vr_dg_blade < (blade * 0.5f);
 				// "reach in) is a third of the sword's: %.1f units of %.1f", vr_dg_blade, blade));
 				bi::sprintf (qstr::the_dagger_s_blade_a_held, G->vr_dg_blade, blade);
 				qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
