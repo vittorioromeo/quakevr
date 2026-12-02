@@ -401,6 +401,7 @@ void GL_PostProcess (void)
 {
 	int palidx, variant;
 	float dither, gamma, contrast; // QVR: gamma, contrast: the headset's (VR_PostProcessGamma)
+	int tiles, i; // QVR: splitscreen: the seats' tiles drawn (VR_PostProcessWater; 0: the window in one draw)
 	if (!GL_NeedsPostprocess ())
 		return;
 
@@ -411,6 +412,7 @@ void GL_PostProcess (void)
 
 	// QVR END
 	GL_BeginGroup ("Postprocess");
+	VR_ProfileBeginGPU ("post-process"); // QVR: profile (uwseat: splitscreen's tile draws)
 
 	palidx =  GLPalette_Postprocess ();
 	dither = (softemu == SOFTEMU_FINE) ? NOISESCALE * r_dither.value * r_softemu_dither_screen.value : 0.f;
@@ -429,12 +431,20 @@ void GL_PostProcess (void)
 		GL_Uniform4fFunc (0, gamma, contrast, 1.f/r_refdef.scale, dither);
 	VR_PostProcessView (); // QVR: the view's drawn and allocated sizes (vr/vr_stereo.cpp: under dynamic resolution, a part of the targets is drawn)
 	GL_Uniform1fFunc (1, VR_PostProcessBloom ()); // QVR: an eye's glow (vr_bloom.cpp)
-	VR_PostProcessWater (); // QVR: an eye's underwater wobble (vr/vr_water.cpp)
+	tiles = VR_PostProcessWater (); // QVR: an eye's underwater wobble (vr/vr_water.cpp); splitscreen: each seat's tile its own (uwseat)
 	if (variant == 0)
 		VR_PostProcessTone (); // QVR: an eye's tone curve, grade and dither (vr/vr_tonemap.cpp)
-		// QVR END
 
-	glDrawArrays (GL_TRIANGLES, 0, 3);
+	for (i = 0; i < q_max (tiles, 1); i++) // QVR: splitscreen: a draw a seat's tile (scissored), with its own view's warp
+	{
+		if (tiles)
+			VR_PostProcessWaterTile (i);
+		glDrawArrays (GL_TRIANGLES, 0, 3);
+	}
+	if (tiles)
+		glDisable (GL_SCISSOR_TEST);
+	VR_ProfileEnd (); // QVR: profile
+	// QVR END
 
 	GL_EndGroup ();
 }

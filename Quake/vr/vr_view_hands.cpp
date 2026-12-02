@@ -3673,12 +3673,28 @@ void embedHandleRoll(EmbedPin& pin, const entity_t& e, const glm::vec3& ctlRot, 
 // `from` (its own place) so its actual wrist joint (`pos + wristOffsetFor`) stays within the arm's reach from the
 // shoulder (avatar::embedReachNow). VR: unchanged. Returns how far (units) the wrist was past the reach before (0:
 // within it, or not flat play).
+// (ropefix4) How far (units) keepOnArm found each hand drawn on a hold (a rope, a pole, a ledge: climb::drawnHand) past
+// its arm's reach, last drawn: pulled back off the hold by that much (view::holdPulled). The last drawn seat's.
+struct HoldPull
+{
+    float past[2]{0.f, 0.f};
+};
+HoldPull holdPull; // seat-shared: a test aid, the last drawn seat's hands (vr_rope_flat_test runs one seat)
+
+// (ropefix4) The head the drawn body is posed under now (vr_view_body.cpp: the state's, the view's ride on it):
+// embedReachNow's shoulders are from it. Not the drawn view's place (r_refdef.vieworg, before): the third-person camera,
+// the orbit aid or a screenshot's view put the shoulder off by the camera's way, and hands held on a rope were pulled off it.
+[[nodiscard]] glm::vec3 reachHead()
+{
+    const hands::State& s = hands::current();
+    return s.head + flatplay::bodyRide(s);
+}
+
 float keepOnArm(int hand, const glm::vec3& from, glm::vec3& pos, const glm::vec3& ctlRot)
 {
-    glm::vec3       shoulder{0.f};
-    float           most = 0.f;
-    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    if (!flatplay::active() || !avatar::embedReachNow(hand, eye, shoulder, most))
+    glm::vec3 shoulder{0.f};
+    float     most = 0.f;
+    if (!flatplay::active() || !avatar::embedReachNow(hand, reachHead(), shoulder, most))
     {
         return 0.f;
     }
@@ -5091,6 +5107,7 @@ void noteHoldArm(int hand, float past, const glm::vec3& pos)
     // play): past that it stays at full stretch until the hold lets go.
     const float past = keepOnArm(hand, s.pos[hand], controllerPos, controllerRot);
     noteHoldArm(hand, past, controllerPos);
+    holdPull.past[hand] = onHold > 0.f ? past : 0.f; // (ropefix4: view::holdPulled, vr_rope_flat_test's check)
     entities().hand[hand].lightShift = lightShift;
     return freeHelp;
 }
@@ -6141,8 +6158,7 @@ void setupHand(const hands::State& s, int hand)
             const glm::vec3 gripped = pos;
             glm::vec3       shoulder{0.f};
             float           most = 0.f;
-            if (const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-                flatplay::active() && glm::length(dir) > 1e-3f && avatar::embedReachNow(hand, eye, shoulder, most))
+            if (flatplay::active() && glm::length(dir) > 1e-3f && avatar::embedReachNow(hand, reachHead(), shoulder, most))
             {
                 const glm::vec3 n = glm::normalize(dir);
                 keepOnArm(hand, pos + n * glm::dot(shoulder - on, n), pos, controllerRot);
@@ -6413,6 +6429,11 @@ void holdFloating(hands::State& s, const posing::Session& ps)
     wholeTurn()[wh]             = glm::mat3{1.f};
 }
 } // namespace view_detail
+
+float view::holdPulled(int hand)
+{
+    return hand == 0 || hand == 1 ? view_detail::holdPull.past[hand] : 0.f;
+}
 
 bool view::heldHandPoint(int hand, glm::vec3& out)
 {

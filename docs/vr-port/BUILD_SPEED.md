@@ -1968,3 +1968,82 @@ MSBuild folder came with the third-party DLSS/ReShade mod files there (RenoDX DL
 Rendering"): nothing of Quake VR loads them, so they are not copied. The rest of that folder's extras (ReShade.ini,
 dxgi.dllx, *.addon64, reshade-shaders) are that mod's too; the only Quake VR file the CMake folder lacked was ironwail.pak
 (copied since msbuildout).
+
+## Unity builds for the whole engine (branch agent/unityall, 2026-12-02)
+
+His words (2026-12-02): "I've noticed that builds with qvr tool don't seem to use unity builds, CMake has built-in
+support for that though". Until now only the game code (Quake/game) was unity-built, by our own game_unity.py; the VR
+module (Quake/vr/*.cpp, ~540 files), Ironwail's C files (Quake/*.c) and Zancle compiled one file a translation unit.
+
+**What landed (on by default, every preset but compdb):**
+- **CMake's own unity build** (`UNITY_BUILD`, `UNITY_BUILD_MODE GROUP`, `UNITY_BUILD_RELOCATABLE`) on the `ironwail`
+  target for the VR module's .cpp files and Ironwail's .c files (C and C++ in separate unity files, as CMake does), and
+  `BATCH` mode (16 a batch) for Zancle's library. Options: `-DQVR_UNITY=OFF` (one file a compile) and
+  `-DQVR_UNITY_BATCH=N` (default 8: groups of about N files' compile weight, at most 2N files). The compdb preset sets
+  `QVR_UNITY=OFF`, so clangd/clang-tidy still get one entry per file (checked: 1679 entries, no unity file).
+- **Why GROUP mode, not BATCH:** BATCH joins any N neighbours, and in one translation unit a file sees what the files
+  before it left behind. On this code that fails at once: 518 of the 546 VR files have an anonymous namespace, the same
+  helper names recur (`State` in 20+ files, the tests' `test_f`/`info_f`/`check`, `scratch`), 125 files say
+  `using namespace qvr;` at file scope, a few include `<windows.h>` (its `near`/`far` macros) and some
+  `#define WIN32_LEAN_AND_MEAN`-style configuration before an include. Renaming that across hundreds of files would
+  conflict with every other branch, so the groups are chosen instead: `Misc/quakevr/engine_unity.py` scans the files
+  (cached by time and size) and gives each one its `UNITY_GROUP`. A file joins the oldest of the last 16 open groups it
+  fits without a conflict:
+  - an internal name (anonymous namespace, file-scope `static`) another member defines too, or an internal function
+    it calls unqualified (overload resolution could quietly pick the other file's);
+  - a member's leftover macro it mentions; a type/alias/variable both define in one named namespace;
+  - a using-directive of the group's (its own or from a VR header it includes: 7 `*_internal.hpp` have one) that it
+    doesn't have itself, and top-level names of the members it mentions while it has a using-directive;
+  - a namespace only .cpp files open (vr_audiotest.cpp's `qvr::audio::testkit`) whose name it uses.
+  A file whose own names a VR header declares in a namespace it uses (vr_rangerhead.cpp's `Pose` against `qvr::Pose`;
+  an index of the VR headers' declarations) starts a group, so no earlier member's includes come before it. A file
+  that configures a header (a macro left defined before an include that reads it), includes a header inside a
+  namespace, or has `#pragma init_seg` compiles alone; one that includes `<windows.h>` (q_windows.h, q_winsock.h), X11 or GLX
+  (Linux: X.h's `Success`) closes its group. Today: 587 of 619 files in 175 groups (the C++ 526 in 167, ~3.1 a group; Ironwail's C 61 in 8), 32 alone; the
+  menu, game, allocator and vr_qccpp files keep their own options and compile alone as before.
+- **Kept current on every build:** like the game's groups, a build that changed an engine source reruns the script
+  first (`Quake/vr/qvr_engine_unity.cmake`; ~0.1 s when nothing changed, ~0.6 s after an edit: one file rescanned).
+  When an edit changes the groups (a new clash, a file added), that build stops once with
+  `QVR-GAMEUNITY: the engine's unity groups changed ... build again` (the marker build.sh and qvr.ps1 already retry
+  on) and the next configures anew. Weights are kept in half-octave steps, so an ordinary edit doesn't move a
+  boundary.
+- **Check:** `qvr_checks engine_unity` (`engine_unity.py --check`, in `all`): the groups at N=8 must average 2.5 files
+  or more; a failure names the names cutting them (e.g. a using-directive or helper name every file gains).
+- **Game code: stays on game_unity.py.** Its files all define the same file-local namespaces (`g`, `fld`, `qb`,
+  `fnum`, `qstr`) that the unity files rename per member with macros, and it hoists includes; CMake's unity files can't
+  do either (only `UNITY_BUILD_CODE_BEFORE/AFTER_INCLUDE`, the same text for every member), so moving the game onto
+  CMake's support would mean renaming those namespaces in 720 files for no gain.
+- **ccache across trees:** `UNITY_BUILD_RELOCATABLE` makes the unity files include `"Quake/vr/x.cpp"` (relative), so
+  two worktrees' unity files are the same text and share the cache.
+- If a clash the script misses ever breaks a unity file (an "ambiguous" or "redefinition" error in
+  `CMakeFiles/ironwail.dir/Unity/unity_qvr_cxx_*.cxx`): rename the file-local name, or teach engine_unity.py the case
+  (its header lists the rules); `-DQVR_UNITY=OFF` builds per file meanwhile. Found and taught while landing this:
+  `scratch`, `Mode` (a file-scope using-declaration), `Kind`/`edictAt` (header using-directives), `bench`/`testkit`
+  (namespace names), `replayRows` (a variable without const/static), `near`/`far` (windows.h).
+
+**Timings** (scratch/ua_bench.py: two build folders of the same commit, preset release with `-B`, interleaved, Ninja
+-j 24, a shared machine; best of 3 (median); "TUs" the compiles Ninja ran; edits append a new constant, so ccache misses):
+
+| case | ccache (kit, no PCH): unity N=8 | N=4 | off (before) | plain (PCH, no cache): unity | off (before) |
+|---|---|---|---|---|---|
+| clean, cache cold (CCACHE_RECACHE) | **51.3** (61.5), 627 TUs | 54.5 (58.8), 656 | 75.9 (77.7), 1048 | - | - |
+| clean, cache warm | **12.3** (12.8) | 13.9 (16.7) | 31.4 (34.1) | - | - |
+| clean (plain) | - | - | - | **41.0** (43.6), 632 TUs | 48.3 (54.8), 1050 |
+| no-op | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 |
+| one VR .cpp (vr_weapons.cpp) | 2.8 (2.9) | 2.8 (2.9) | 2.6 (2.8) | 2.8 (2.9) | 2.6 (7.4*) |
+| one game .cpp (combat.cpp) | 5.1 (5.2) | 4.9 (5.3) | 5.1 (5.4) | - | - |
+| wide VR header (vr_hands.hpp) | **22.2** (25.1), 150 TUs | 22.1 (24.8), 166 | 29.4 (30.2), 267 | 19.3 (23.0), 149 | **17.2** (20.1), 266 |
+
+(*: that run reconfigured once, engine_unity.py had been edited meanwhile. Plain columns: best of 2.)
+
+- **Defaults from the numbers:** unity on. Under ccache (the kit's path) a clean build is ~1/3 faster cold and ~2.5x
+  faster warm (627 instead of 1048 TUs: ccache's per-file cost and the header parsing both shrink), a wide header edit
+  ~25% faster (150 group compiles instead of 267 files, each parsing the headers once), a no-op and a game edit the
+  same, and a one-VR-file edit within noise (its group of ~3 files compiles, plus the 0.6 s rescan). Without the cache
+  and with the precompiled header (a plain `cmake --build`), a clean build is ~15% faster and a wide header edit
+  ~2 s slower (the PCH already makes each file's parse cheap, and a group recompiles its members that don't include
+  the header too). N=4 measured no better than 8 (the clashes, not N, set most group sizes): 8 stays.
+- **Debug:** on too (the debug preset inherits release's defaults). Unoptimised compiles are mostly parsing, which is
+  what unity saves; breakpoints and stepping work by the original file and line. `-DQVR_UNITY=OFF` if a debugging
+  session prefers one file a TU.
+- Correctness: the 5 seeded state-hash scenes (game_idiom_hash.sh) give the same hashes with unity on and off.

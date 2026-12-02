@@ -2739,6 +2739,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_water_blood_test", water::bloodTest_f);
     Cmd_AddCommand("vr_water_view_test", water::viewTest_f);
     Cmd_AddCommand("vr_water_ui_test", water::uiTest_f);
+    Cmd_AddCommand("vr_water_seat_test", water::seatTest_f);
     Cmd_AddCommand("vr_water_blood_info", water::bloodInfo_f);
     Cmd_AddCommand("vr_water_foam_info", particles::shoreFoamInfo_f);
     Cmd_AddCommand("vr_water_blood_spray", particles::bloodSprayTest_f);

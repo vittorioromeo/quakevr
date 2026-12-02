@@ -16010,6 +16010,20 @@ before the fix), seat_opts_test 13/0, 15/0, 17/0 (2-4 seats), vr_sight_front_tes
   clash is not an include problem), so the WSL build is the check; wiring it into the ship (an incremental rebuild is
   seconds to a few minutes) is the coordinator's call.
 
+## unityall: unity builds for the whole engine (branch agent/unityall, 2026-12-02)
+
+- His ask: CMake's built-in unity builds for what `qvr`/build.sh compile. Now on by default (every preset but compdb):
+  CMake's `UNITY_BUILD` in GROUP mode for the VR module's .cpp files and Ironwail's .c files, BATCH mode for Zancle;
+  `-DQVR_UNITY=OFF` builds one file a TU, `-DQVR_UNITY_BATCH=N` (8) sets the size. The game code keeps game_unity.py.
+- The groups come from `Misc/quakevr/engine_unity.py` (clash-aware: file-local names, using-directives, macros,
+  windows.h, header configuration; rerun before each build that changed a source, the "build again" stop when they
+  change, as the game's); check `qvr_checks engine_unity`. Details, rules and timings: BUILD_SPEED.md, "Unity builds
+  for the whole engine".
+- Timings (ccache, best of 3): clean cold 75.9 -> 51.3 s, clean warm 31.4 -> 12.3 s, wide header edit 29.4 -> 22.2 s,
+  one VR .cpp 2.6 -> 2.8 s, game .cpp and no-op unchanged.
+  Plain (PCH, no cache): clean 48.3 -> 41.0 s, wide header 17.2 -> 19.3 s.
+- Checked: Windows Release and release-lto 0 warnings; linuxcheck OK (WSL, 0 warnings, after teaching the script X11's `Success` macro); Android native build OK (176 unity groups; SDL's one deprecation warning); smoke e1m1 exit 0;
+  the 5 seeded state-hash scenes identical unity on/off; compdb still one entry a file (1679, no unity file).
 ## Faster hub start, part 3: where his 7.5 s goes; nothing shipped yet (branch agent/startupfast3, 2026-12-02)
 
 His log (build 55764b3, flat, first map drawn 7.54 s) against the same start here (hidden mock, -flatscreenmode, **his
@@ -16053,6 +16067,30 @@ autosaves, sound on; scratch/sf3_measure.sh). Here the whole start is 3.5-3.9 s:
 - Tools (scratch, not committed): sf3_measure.sh / sf3_multi.sh / sf3_table.py (his config as the game's), the
   instrumentation patch sf3_instrumentation.patch (SF3PROF=1: per-model SFPROF lines, every VR_TimeAdd as SFT, per-sound
   SFSND, the swap's and glFinish's time; SF3SLEEP=n sleeps before the first present).
+
+## Rope hands off the holds in third person, ropefix4 (branch agent/ropefix4, 2026-12-02)
+His flat note 2026-12-02 item 2 (fb1127n/rope_broken_1202.webp: third person, the hands off the wrists and off the rope).
+- Not reproduced as he saw it, and no breaking commit found: every vr_rope_flat_test mode (first person, third person,
+  his ironwail.cfg exec'd, 360 Hz fixed frames, real time at host_maxfps 360, toolgun-strung ones) gives the same
+  numbers at 9c4c61ba8 (ropeleft, his promoted rope tunables set) and on next; his own exe (built 2026-12-02 00:56,
+  25ffa1e2e) gives byte-for-byte the same verdict lines as a clean build of that commit. So no stale build either.
+- Found and fixed: flat play's keepOnArm (vr_view_hands.cpp, flathold3) pulls a hand drawn on a hold back towards its
+  own place when its wrist is past the arm's reach, the shoulder taken from the drawn view's place
+  (r_refdef.vieworg) plus the last solve's shoulder from it. With the view away from the eyes (the third-person camera
+  moving, the orbit aid, a screenshot's frame) that shoulder was off by the camera's move: in third person on an
+  upright rope, pole or chain the hands were pulled 13..58 units off the hold (off the rope, the arm not following:
+  "off the wrists"); after every review screenshot both hands 15..67. Now embedReachNow's shoulder is kept from the
+  head the body is posed under (vr_avatar.cpp armEase.reachHead: pose's head with the view's ride; keepOnArm's
+  reachHead(): hands::current().head + flatplay::bodyRide). The pre-existing cause (also at 9c4c61ba8), not a regression.
+- Test: vr_rope_flat_test, every frame on it (flatPoseSample): no hand drawn on its hold pulled off it by more than
+  0.5 (view::holdPulled, a new test aid). With next's reference, third person: rope 55, pole 27, climb3 58, chain 13
+  (FAIL); strung/strungpole 0. Fixed: 0 in every mode, first and third person (rope 13/0, pole 12/0, climb3 12/0,
+  chain 8/0, strung 10/0, strungpole 10/0, each both ways).
+- Still open: the review grids' "hanging, his eyes" shot still has one hand off the rope/pole (on its wrist now): it
+  is in the approved ropeclimb3c/3d shots too; not explained. If his breakage was something else (a state left by an
+  earlier action in his session: a mantle, a wall jump, crawling), his steps to get it would let a test catch it.
+- Shots: C:/OHWorkspace/qvr-kit/review/ropefix4/after_{rope,pole,chain,strung,strungpole}.png (first person),
+  after_tp_{rope,strungpole}.png (third person).
 ## walljump3: no wall jump mantling or out of water; a real push off; the foot on the wall; a solid kick (branch agent/walljump3, 2026-12-02)
 - His flat note 1 (words_1202flat.md): wall jumps fired as he mantled or climbed out of water; an upright jump into a
   wall could be a plain double jump; the drawn leg went into the wall; a "bouncing ball or trampoline" sound.
@@ -16089,3 +16127,4 @@ vr_flat_mantle_hand_back (default 1, 0..8 units) shifts the mantle palm/elbow to
 
 ## MP harness games skip autoexec.cfg (branch agent/netsafefix, 2026-12-02)
 mp_netsafe (the MP suite's mandatory first case) failed on next for walljump3: fence/httpfence "exited (code 0)" before their refusals. No engine regression (clean origin/next passes 14/0): the kit base's id1/autoexec.cfg is the last run.sh script, rewritten by every run; a run.sh test in the same tree (tunables_test, ending in quit) wrote it after mp_test emptied it, and the next harness game ran it and quit. Every harness game now starts with -noautoexec (mp_harness.py Instance.autoexec, default False; mp_dedicated's server sets it True, as it checks server.cfg runs after autoexec.cfg). Repro: scratch-style race (rewrite autoexec.cfg with quit mid-run): old harness mp_netsafe 6/1, fixed 14/0.
+(uwseat, uwmenu follow-up; branch agent/uwseat, 2026-12-02) Splitscreen's underwater warp is per seat: each tile is warped by its own view only (one seat in water, the other dry: only the first tile wobbles and blurs; before, the last seat's state warped the whole window or nothing). SCR_DrawSeatPass records each seat's warp after its view (VR_WaterSeatDrawn: wobble, blur, projection, axes, its tile); GL_PostProcess draws the post once per tile, scissored, with that seat's uniforms and the new WaterTile (location 15, vr_glsl.h: the wobble's directions, aspect and clamp in the tile; the taps kept in it). The window is still drawn once in all (a gap no tile covers, scr_splitlayout 4 with 3 seats, gets one unwarped draw first). The post-process is on or off for the whole frame in splitscreen (every view's target the same), from the seats' last frame: a seat going under warps a frame late. Single view and VR: the same math (WaterTile 0: the whole view). New profiler GPU scope "post-process". Test aid: vr_water_seat_test <wet seats mask> (Debug > Tests: Underwater Warp per Seat Test, Hold Seat 1 Under Water, Release), `hold` keeps the seats so (-1 ends it). Tests: Misc/quakevr/water_ui_test.sh 16/0 (flat 2/0, split 2/0, seat 1 wet 3/0: tile 1.60% of pixels changed by the warp, the dry tile 11 px; seat 2 wet 3/0; both wet 3/0; both dry 3/0). Cost (2 seats, e1m1, 960x540 mock, busy machine, Release): post-process GPU 0.114-0.117 ms before (one whole-window draw) vs 0.089-0.113 after (two tile draws); frame times swung 5.5-17.8 ms from the machine's load, so no frame-ms claim.
