@@ -334,10 +334,14 @@ struct Stomp
 [[nodiscard]] float torsoTwist();
 // stomp3: the shift the running kick or stomp gives hand `hand`'s place now (apply's; the tests' continuity check).
 [[nodiscard]] glm::vec3 handsShift(int hand);
-// stomphold: the turn a running stomp gives both hands now (degrees: muzzle up, to the left, clockwise roll seen from
-// behind; Front Kick: Stomp: Weapon Pitch/Yaw/Roll, Raise's blended into Stamp's on the body's curves), 0 else; and
-// Quake angles `angles` so turned (apply's).
-[[nodiscard]] glm::vec3 handsTurn();
+// stompside: which way a stomp's sideways Weapon rows (Right, Yaw Left, Roll) go for hand `hand`: +1 as set, -1 mirrored.
+// A hand with its own weapon its own side (dual wielding: the left, off hand's mirrored); an empty hand the other hand's
+// (one weapon in both hands: both the side of the hand that holds it, mirrored when that is the left); no weapon: +1.
+[[nodiscard]] float stompSide(int hand);
+// stomphold: the turn a running stomp gives hand `hand` now (degrees: muzzle up, to the left, clockwise roll seen from
+// behind; Front Kick: Stomp: Weapon Pitch/Yaw/Roll, Raise's blended into Stamp's on the body's curves; the yaw and the
+// roll times stompSide), 0 else; and Quake angles `angles` so turned (apply's).
+[[nodiscard]] glm::vec3 handsTurn(int hand);
 [[nodiscard]] glm::vec3 turnedAngles(const glm::vec3& angles, const glm::vec3& turn);
 // stomphold: vr_flat_kick_stomp_gun_test (vr_flatkick_stompgun.cpp): its command; its step once a frame (from frame()).
 void stompGunTestInit();

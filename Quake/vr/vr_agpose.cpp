@@ -54,7 +54,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 2af2d5d0b2c95c09: 505 keys, 47 IK stretch rows
+// pose_golden 746cdf6c6380d834: 585 keys, 50 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -199,53 +199,53 @@ constexpr ShippedRow shipped[] = {
     {3202, {2.f, 0.f, -3.f, -70.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f}},
     // grunt, a chainsaw, Idle / Carry
     {4000, {9.56f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a rifle, Run
+    // AD Death Guard, a rifle, Run
     {401020, {1.66f, 1.99f, -0.45f, 3.7f, -8.9f, 2.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.9f, 0.f, -0.58f, 0.f, 0.f, 0.f}},
-    // AD Knight, a rifle, Dazzle Shield
+    // AD Death Guard, a rifle, Dazzle Shield
     {401050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -2.95f, 2.18f, 4.58f, 0.f, 0.f, 0.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a one-handed melee weapon, Idle / Carry
+    // AD Death Guard, a one-handed melee weapon, Idle / Carry
     {402000, {8.48f, 4.07f, 2.06f, -46.6f, -68.7f, 6.2f, 4.16f, -2.48f, -0.17f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.96f, 0.12f, -0.27f, 0.f, 0.f, 0.f}},
-    // AD Knight, a one-handed melee weapon, Ready
+    // AD Death Guard, a one-handed melee weapon, Ready
     {402010, {8.68f, 2.81f, 10.8f, 16.2f, 0.f, 0.f, 3.45f, -2.23f, -1.45f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.73f, 0.28f, -0.62f, 0.f, 0.f, 0.f}},
-    // AD Knight, a one-handed melee weapon, Run
+    // AD Death Guard, a one-handed melee weapon, Run
     {402020, {3.48f, 1.66f, 7.25f, 31.8f, 0.f, 0.f, -2.7f, 2.35f, 0.77f, 0.f, 0.f, 0.f, -0.62f, -0.43f, -0.31f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a one-handed melee weapon, Dazzle Shield
+    // AD Death Guard, a one-handed melee weapon, Dazzle Shield
     {402050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.32f, -3.f, 1.39f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, two guns, Idle / Carry
+    // AD Death Guard, two guns, Idle / Carry
     {406000, {4.26f, 5.71f, -4.07f, 5.4f, 3.9f, 13.8f, 4.47f, -4.99f, -3.47f, -7.1f, 20.5f, -13.6f, -0.45f, -0.75f, -0.22f, -0.45f, 0.89f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, two guns, Aim
+    // AD Death Guard, two guns, Aim
     {406010, {2.05f, 5.42f, 5.62f, 0.7f, 1.6f, -1.5f, 4.5f, -3.06f, 6.63f, 14.6f, 1.5f, 0.2f, 0.08f, -0.29f, -0.58f, -0.07f, 0.43f, -0.87f, 0.f, 0.f, 0.f}},
-    // AD Knight, two guns, Dazzle Shield
+    // AD Death Guard, two guns, Dazzle Shield
     {406050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -3.46f, -1.82f, 0.72f, 30.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, every weapon (the shared Pickup), Cast
+    // AD Death Guard, every weapon (the shared Pickup), Cast
     {407040, {9.43f, 2.63f, -1.22f, -41.f, 20.7f, 25.6f, 16.2f, -13.1f, 12.79f, -163.7f, 74.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a pistol, Dazzle Shield
+    // AD Death Guard, a pistol, Dazzle Shield
     {417050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -1.89f, -2.71f, 2.31f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a shoulder launcher, Run
+    // AD Death Guard, a shoulder launcher, Run
     {418020, {5.39f, -3.47f, 2.21f, -12.3f, -77.f, -27.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.61f, 0.73f, -0.18f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.53f, -18.2f, 0.f, 1.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a shoulder launcher, Dazzle Shield
+    // AD Death Guard, a shoulder launcher, Dazzle Shield
     {418050, {-6.9f, 2.84f, -6.22f, 0.f, -24.1f, -33.6f, -1.65f, -3.79f, 3.11f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a shoulder launcher, Bayonet Thrust, draw back
+    // AD Death Guard, a shoulder launcher, Bayonet Thrust, draw back
     {418210, {-20.06f, -2.26f, -23.2f, -4.3f, 0.8f, -11.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -14.f, -7.f, -3.f}},
-    // AD Knight, a sprayer, Aim
+    // AD Death Guard, a sprayer, Aim
     {419010, {7.97f, 0.46f, 2.89f, 0.3f, 0.1f, 2.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.01f, -0.98f, -0.25f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, 0.71f, -1.56f, -2.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a sprayer, Run
+    // AD Death Guard, a sprayer, Run
     {419020, {2.7f, 1.38f, -1.42f, 0.f, 0.f, 18.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -10.8f, 22.f, 2.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, the laser cannon, Idle / Carry
+    // AD Death Guard, the laser cannon, Idle / Carry
     {420000, {15.41f, -5.35f, 4.52f, -29.6f, 26.3f, 63.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f, 0.5f, 3.71f, 0.39f, 87.f, -73.f, -12.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, the laser cannon, Aim
+    // AD Death Guard, the laser cannon, Aim
     {420010, {3.17f, 1.61f, 0.03f, -1.6f, -1.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.41f, -0.81f, -0.36f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, 1.7f, 1.45f, 0.f, 87.3f, -73.9f, -12.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, the laser cannon, Shove, wind-up
+    // AD Death Guard, the laser cannon, Shove, wind-up
     {420200, {0.8f, 3.28f, 3.09f, -39.9f, -41.1f, 70.1f, 0.9f, 0.78f, 1.88f, 0.f, 0.f, 0.f, -0.16f, 0.11f, -0.27f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, -0.69f, -0.61f, -0.18f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, the Widowmaker, Idle / Carry
+    // AD Death Guard, the Widowmaker, Idle / Carry
     {421000, {11.23f, -2.42f, 2.71f, -44.8f, 14.f, 72.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.89f, -0.16f, -0.43f, -0.04f, 0.99f, -0.12f, 0.f, 0.f, 0.f, 3.06f, 0.99f, 0.74f, 0.4f, -0.3f, -68.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, the Widowmaker, Aim
+    // AD Death Guard, the Widowmaker, Aim
     {421010, {4.9f, 1.71f, 2.61f, -3.f, 0.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.15f, -0.47f, -0.88f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, 1.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, the Widowmaker, Run
+    // AD Death Guard, the Widowmaker, Run
     {421020, {-1.45f, -2.54f, 0.42f, 5.f, -16.f, -6.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.54f, 0.f, 0.09f, 47.f, -37.7f, -17.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, the Widowmaker, Shove, wind-up
+    // AD Death Guard, the Widowmaker, Shove, wind-up
     {421200, {-5.f, 0.f, -3.f, 0.f, 0.f, 80.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a pole weapon, Idle / Carry
+    // AD Death Guard, a pole weapon, Idle / Carry
     {422000, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.36f, -0.45f, 0.07f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a chainsaw, Ready
     {4010, {8.9f, -1.17f, 2.89f, 0.f, -56.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
@@ -958,119 +958,281 @@ constexpr ShippedRow shipped[] = {
     // AD's knights (agpose::adKnight; adposekind, 2026-11-27): the keys where the knight's, retargeted (fitKey), left a
     // hand out of reach on the death guard or the crossbow knight (vr_agrunt_test 231): the knight's key with its target
     // moved by the wrist's shortfall (both rows' averaged), Misc/quakevr's adposekind retarget (ROUND26.md, "adposekind").
-    // AD knight, class 0, pose 1, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 1, phase 0 (the knight's retargeted: its reach brought in)
     {400010, {1.27f, 1.85f, 6.09f, 0.f, 0.f, 0.f, 0.61f, -2.39f, 5.41f, 0.f, 0.f, 0.f, 0.33f, -0.08f, -0.94f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 10, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 10, phase 0 (the knight's retargeted: its reach brought in)
     {400100, {0.38f, 0.88f, -0.07f, 0.f, 0.f, 0.f, 3.49f, 5.46f, -1.70f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.95f, 0.73f, 0.12f, 20.10f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 10, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 10, phase 1 (the knight's retargeted: its reach brought in)
     {400101, {1.08f, 0.52f, -0.18f, 0.f, 0.f, 0.f, 6.65f, -1.68f, 0.02f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.02f, 1.f, -0.05f, -17.30f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 10, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 10, phase 2 (the knight's retargeted: its reach brought in)
     {400102, {1.43f, 0.27f, -0.49f, 0.f, 0.f, 0.f, 5.54f, 0.32f, 2.28f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.06f, 0.93f, -0.37f, -21.40f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 11, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 11, phase 0 (the knight's retargeted: its reach brought in)
     {400110, {7.15f, -4.93f, -0.92f, 0.f, 0.f, 0.f, 0.39f, -0.52f, 0.27f, 0.f, 0.f, 0.f, 1.09f, -0.52f, -0.24f, 0.f, 0.f, 0.f, -8.50f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 11, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 11, phase 1 (the knight's retargeted: its reach brought in)
     {400111, {3.63f, 3.25f, -1.58f, 0.f, 0.f, 0.f, 1.39f, -0.33f, 0.44f, 0.f, 0.f, 0.f, 0.19f, -0.80f, -0.57f, 0.f, 0.f, 0.f, 20.70f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 11, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 11, phase 2 (the knight's retargeted: its reach brought in)
     {400112, {-0.24f, 0.83f, 0.f, 0.f, 0.f, 0.f, 2.81f, -0.45f, -0.46f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.90f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 12, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 12, phase 0 (the knight's retargeted: its reach brought in)
     {400120, {3.03f, -2.23f, -10.24f, 0.f, 0.f, 0.f, 0.40f, -0.62f, 0.26f, 0.f, 0.f, 0.f, -0.64f, 0.36f, -0.76f, 0.f, 0.f, 0.f, -6.10f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 12, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 12, phase 1 (the knight's retargeted: its reach brought in)
     {400121, {1.63f, 6.80f, -4.13f, 0.f, 0.f, 0.f, 1.14f, -0.46f, 0.43f, 0.f, 0.f, 0.f, 0.13f, -0.40f, -0.91f, 0.f, 0.f, 0.f, 11.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 12, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 12, phase 2 (the knight's retargeted: its reach brought in)
     {400122, {-4.56f, 6.82f, -2.03f, 0.f, 0.f, 0.f, 2.93f, 0.39f, -0.73f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.10f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 13, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 13, phase 0 (the knight's retargeted: its reach brought in)
     {400130, {-5.57f, -4.15f, -4.38f, 0.f, 0.f, 0.f, 0.99f, -1.f, 0.19f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 13, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 13, phase 1 (the knight's retargeted: its reach brought in)
     {400131, {-1.76f, 4.60f, 5.62f, 0.f, 0.f, 0.f, 1.12f, -0.50f, 0.43f, 0.f, 0.f, 0.f, 0.08f, 0.32f, -0.84f, 0.f, 0.f, 0.f, 9.40f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 13, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 13, phase 2 (the knight's retargeted: its reach brought in)
     {400132, {-11.47f, 3.90f, 9.25f, 0.f, 0.f, 0.f, 0.93f, -0.16f, 0.52f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 6.20f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 0, pose 20, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 0, pose 20, phase 0 (the knight's retargeted: its reach brought in)
     {400200, {-0.78f, 0.49f, -1.90f, 0.f, 0.f, 0.f, -1.77f, -3.13f, -1.87f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -4.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a rifle, Idle / Carry
+    // AD Death Guard, a rifle, Idle / Carry
     {401000, {14.18f, 3.56f, 10.26f, -53.3f, 18.f, 86.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.66f, -0.62f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a rifle, Aim
+    // AD Death Guard, a rifle, Aim
     {401010, {14.55f, 6.55f, 12.75f, -7.f, 3.3f, -1.6f, 1.98f, -1.3f, 1.23f, 0.f, 0.f, 0.f, -0.08f, -0.44f, -0.67f, -0.59f, 0.66f, -0.63f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 1, pose 20, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 1, pose 20, phase 0 (the knight's retargeted: its reach brought in)
     {401200, {-3.26f, -1.2f, -3.67f, -17.4f, -21.7f, 72.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.89f, -1.67f, 0.2f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.5f, 1.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 1, pose 20, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 1, pose 20, phase 1 (the knight's retargeted: its reach brought in)
     {401201, {3.56f, -0.43f, -5.77f, -40.f, -88.90f, 64.80f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, -2.91f, 1.62f, -0.18f, 0.f, -0.30f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 2, pose 14, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 2, pose 14, phase 1 (the knight's retargeted: its reach brought in)
     {402141, {1.90f, -0.52f, -13.28f, 12.40f, 8.f, -4.10f, 2.78f, 0.f, 3.25f, 0.f, 0.f, 0.f, -0.17f, -0.94f, 0.29f, 0.09f, 0.14f, -0.02f, 0.f, 6.10f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 2, pose 14, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 2, pose 14, phase 2 (the knight's retargeted: its reach brought in)
     {402142, {-2.94f, -0.98f, -10.79f, 43.40f, -34.70f, -20.30f, 5.74f, 0.f, 5.54f, 0.f, 0.f, 0.f, -0.26f, -0.86f, -0.43f, 0.63f, 0.44f, -0.06f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 2, pose 15, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 2, pose 15, phase 2 (the knight's retargeted: its reach brought in)
     {402152, {-0.94f, -2.79f, -9.57f, -0.40f, -4.20f, -4.10f, 0.30f, -1.60f, -0.29f, 0.f, 0.f, 0.f, 0.81f, -0.50f, 0.31f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 2, pose 16, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 2, pose 16, phase 1 (the knight's retargeted: its reach brought in)
     {402161, {2.87f, -1.35f, -7.77f, -7.30f, 4.60f, -33.60f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.40f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 2, pose 16, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 2, pose 16, phase 2 (the knight's retargeted: its reach brought in)
     {402162, {2.32f, -1.62f, -13.43f, -32.60f, 127.10f, -10.f, -0.42f, 5.61f, -0.14f, 0.f, 0.f, 0.f, 0.55f, -0.83f, 0.09f, 0.f, 0.f, 0.f, 8.50f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 2, pose 17, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 2, pose 17, phase 0 (the knight's retargeted: its reach brought in)
     {402170, {3.51f, -3.44f, -6.64f, 3.80f, 9.f, -17.50f, -9.79f, 3.49f, -4.63f, 0.f, 0.f, 0.f, 0.36f, -0.18f, -0.35f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 2, pose 20, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 2, pose 20, phase 0 (the knight's retargeted: its reach brought in)
     {402200, {-1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.80f, -3.08f, 12.02f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.53f, -0.06f, -0.34f, 8.f, -3.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 4, pose 20, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 4, pose 20, phase 1 (the knight's retargeted: its reach brought in)
     {404201, {8.31f, -0.13f, -0.33f, 0.f, 0.f, 85.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 0, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 0, phase 0 (the knight's retargeted: its reach brought in)
     {405000, {2.97f, 2.43f, -2.50f, -27.80f, -25.10f, 4.10f, 2.09f, 2.88f, -0.84f, 28.10f, -25.10f, 9.30f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 2, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 2, phase 0 (the knight's retargeted: its reach brought in)
     {405020, {9.05f, 0.55f, 10.76f, -6.80f, -47.40f, -2.20f, 8.47f, -2.89f, 10.69f, 18.80f, -46.60f, 7.10f, 0.f, 0.f, 0.f, -0.55f, 0.78f, -0.30f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 14, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 14, phase 1 (the knight's retargeted: its reach brought in)
     {405141, {-3.41f, 1.96f, -1.69f, 19.20f, -20.50f, 9.60f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.34f, -0.58f, -0.74f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 14, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 14, phase 2 (the knight's retargeted: its reach brought in)
     {405142, {-5.91f, 0.18f, -7.88f, 50.80f, -28.60f, -43.40f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.07f, -0.98f, -0.22f, 0.f, 0.f, 0.f, 9.40f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 15, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 15, phase 0 (the knight's retargeted: its reach brought in)
     {405150, {3.67f, -9.92f, -3.63f, 26.90f, 30.40f, 33.30f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 15, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 15, phase 1 (the knight's retargeted: its reach brought in)
     {405151, {-3.23f, 1.97f, -3.99f, 14.40f, 5.50f, 8.10f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 15, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 15, phase 2 (the knight's retargeted: its reach brought in)
     {405152, {-2.73f, -0.79f, -8.25f, 16.60f, -14.f, -10.60f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.42f, -0.88f, 0.22f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 16, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 16, phase 1 (the knight's retargeted: its reach brought in)
     {405161, {-3.11f, -0.66f, -6.92f, 3.40f, -5.50f, -18.60f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 15.40f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 16, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 16, phase 2 (the knight's retargeted: its reach brought in)
     {405162, {3.44f, 0.12f, -11.10f, -44.10f, 60.f, -5.80f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.25f, -0.97f, -0.07f, 0.f, 0.f, 0.f, 7.90f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 17, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 17, phase 0 (the knight's retargeted: its reach brought in)
     {405170, {2.81f, -3.32f, -4.33f, 27.20f, 10.70f, -20.50f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 17, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 17, phase 1 (the knight's retargeted: its reach brought in)
     {405171, {-4.98f, -6.05f, -6.01f, 30.20f, 2.20f, -14.80f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.11f, -0.95f, 0.29f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 17, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 17, phase 2 (the knight's retargeted: its reach brought in)
     {405172, {-9.70f, -6.28f, -16.08f, 20.90f, -8.50f, -11.80f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.53f, -0.82f, -0.23f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 19, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 19, phase 0 (the knight's retargeted: its reach brought in)
     {405190, {5.42f, 8.67f, 11.10f, -41.60f, 68.f, -82.50f, 1.91f, -7.35f, 11.83f, 31.70f, 59.50f, 52.40f, 1.19f, 0.33f, -0.18f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 19, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 19, phase 1 (the knight's retargeted: its reach brought in)
     {405191, {-6.96f, -1.24f, -15.42f, -112.70f, -34.60f, -27.90f, -2.36f, -2.06f, -16.69f, 100.20f, -27.80f, 23.50f, 0.17f, -0.77f, 0.61f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 19, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 19, phase 2 (the knight's retargeted: its reach brought in)
     {405192, {-5.81f, -11.23f, -18.69f, -15.10f, 41.30f, -68.20f, -5.17f, 9.86f, -21.60f, 27.70f, 49.70f, 53.20f, -0.26f, -0.92f, -0.31f, -0.54f, 0.32f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 20, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 20, phase 1 (the knight's retargeted: its reach brought in)
     {405201, {0.95f, -0.14f, 5.64f, -69.30f, -69.30f, -69.30f, 7.27f, -0.85f, 4.27f, 69.30f, -69.30f, 69.30f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 10.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 5, pose 20, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 5, pose 20, phase 2 (the knight's retargeted: its reach brought in)
     {405202, {-0.14f, 2.72f, 5.69f, -69.30f, -65.f, -67.50f, 3.44f, -3.21f, 4.29f, 81.10f, -63.40f, 68.80f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 6, pose 2, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 6, pose 2, phase 0 (the knight's retargeted: its reach brought in)
     {406020, {1.51f, 3.51f, 5.04f, 0.f, 0.f, 0.f, -4.28f, -1.86f, 2.12f, 0.f, 0.f, 0.f, 0.13f, 0.06f, -0.28f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 6, pose 20, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 6, pose 20, phase 1 (the knight's retargeted: its reach brought in)
     {406201, {1.67f, 0.43f, 4.53f, -68.40f, -65.40f, -62.70f, 0.55f, -1.29f, 5.91f, 53.60f, -60.20f, 56.60f, 0.10f, -0.22f, -0.97f, 0.f, 0.f, 0.f, 0.f, 10.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 7, pose 3, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 7, pose 3, phase 0 (the knight's retargeted: its reach brought in)
     {407030, {3.51f, 2.86f, 3.47f, -54.5f, 48.8f, 68.5f, 7.83f, -7.42f, -5.44f, 0.f, 0.f, -0.3f, 0.83f, -0.26f, 0.49f, -0.8f, 0.35f, -0.48f, 25.5f, 23.7f, 24.3f}},
-    // AD knight, class 17, pose 0, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 17, pose 0, phase 0 (the knight's retargeted: its reach brought in)
     {417000, {2.97f, 6.89f, -3.06f, 0.f, 14.6f, 0.f, 2.47f, -1.99f, -2.84f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, -0.24f, 0.95f, -0.19f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.3f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a pistol, Aim
+    // AD Death Guard, a pistol, Aim
     {417010, {3.21f, 7.56f, 7.81f, -2.1f, 5.3f, -1.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.21f, -0.55f, -0.77f, 0.4f, 0.71f, -0.58f, 0.f, 0.f, 0.f, 0.54f, -1.26f, 1.18f, 16.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a pistol, Run
+    // AD Death Guard, a pistol, Run
     {417020, {5.75f, 4.09f, 5.73f, 29.1f, 0.f, 0.f, -1.72f, 0.f, 0.f, 0.f, 5.8f, 0.f, 0.f, 0.f, 0.f, -0.31f, 0.16f, 0.32f, 0.f, 0.f, 0.f, -1.4f, -0.62f, 0.33f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 17, pose 20, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 17, pose 20, phase 1 (the knight's retargeted: its reach brought in)
     {417201, {-1.11f, -1.53f, -2.01f, 0.f, 0.f, 0.f, 14.67f, -12.76f, 13.86f, 88.50f, -104.70f, 52.f, 0.f, 0.f, 0.f, 0.f, 0.60f, -0.30f, -36.60f, 10.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 17, pose 20, phase 2 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 17, pose 20, phase 2 (the knight's retargeted: its reach brought in)
     {417202, {0.74f, -0.34f, -3.01f, 0.f, 0.f, 0.f, 7.73f, -3.28f, 3.88f, 77.f, -124.70f, 25.70f, 0.f, 0.f, 0.f, 0.48f, 0.08f, -0.21f, -4.f, 4.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a shoulder launcher, Idle / Carry
+    // AD Death Guard, a shoulder launcher, Idle / Carry
     {418000, {13.82f, 5.39f, 7.91f, -41.1f, 35.4f, 86.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD Knight, a shoulder launcher, Aim
+    // AD Death Guard, a shoulder launcher, Aim
     {418010, {12.81f, 3.95f, 16.34f, -2.9f, 7.9f, 0.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.31f, 0.13f, -0.94f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 18, pose 20, phase 0 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 18, pose 20, phase 0 (the knight's retargeted: its reach brought in)
     {418200, {-5.32f, 0.08f, -2.f, -0.1f, -0.8f, 76.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 2.99f, -3.f, 0.f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 18, pose 20, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 18, pose 20, phase 1 (the knight's retargeted: its reach brought in)
     {418201, {9.12f, 0.01f, 0.82f, 0.f, 0.f, 85.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 0.f, 0.f, 0.23f, 0.f, -0.30f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
-    // AD knight, class 20, pose 20, phase 1 (the knight's retargeted: its reach brought in)
+    // AD death guard, class 20, pose 20, phase 1 (the knight's retargeted: its reach brought in)
     {420201, {10.86f, -2.55f, 10.23f, -56.50f, -61.50f, 70.90f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.12f, 0.49f, -0.62f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, -0.83f, 0.21f, -0.30f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // (AD's knights' rows end)
+    // AD's crossbow knight (unsharead, 2026-12-03): his own rows, the death guard's as they were (the knight's he
+    // follows where he has none, as the death guard does: shippedFrom); before, the death guard's rows were his.
+    // AD Crossbow Knight, fists, Guard
+    {500010, {1.27f, 1.85f, 6.09f, 0.f, 0.f, 0.f, 0.61f, -2.39f, 5.41f, 0.f, 0.f, 0.f, 0.33f, -0.08f, -0.94f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Jab, wind-up
+    {500100, {0.38f, 0.88f, -0.07f, 0.f, 0.f, 0.f, 3.49f, 5.46f, -1.70f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.95f, 0.73f, 0.12f, 20.10f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Jab, blow
+    {500101, {1.08f, 0.52f, -0.18f, 0.f, 0.f, 0.f, 6.65f, -1.68f, 0.02f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.02f, 1.f, -0.05f, -17.30f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Jab, follow-through
+    {500102, {1.43f, 0.27f, -0.49f, 0.f, 0.f, 0.f, 5.54f, 0.32f, 2.28f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.06f, 0.93f, -0.37f, -21.40f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Cross, wind-up
+    {500110, {7.15f, -4.93f, -0.92f, 0.f, 0.f, 0.f, 0.39f, -0.52f, 0.27f, 0.f, 0.f, 0.f, 1.09f, -0.52f, -0.24f, 0.f, 0.f, 0.f, -8.50f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Cross, blow
+    {500111, {3.63f, 3.25f, -1.58f, 0.f, 0.f, 0.f, 1.39f, -0.33f, 0.44f, 0.f, 0.f, 0.f, 0.19f, -0.80f, -0.57f, 0.f, 0.f, 0.f, 20.70f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Cross, follow-through
+    {500112, {-0.24f, 0.83f, 0.f, 0.f, 0.f, 0.f, 2.81f, -0.45f, -0.46f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.90f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Hook, wind-up
+    {500120, {3.03f, -2.23f, -10.24f, 0.f, 0.f, 0.f, 0.40f, -0.62f, 0.26f, 0.f, 0.f, 0.f, -0.64f, 0.36f, -0.76f, 0.f, 0.f, 0.f, -6.10f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Hook, blow
+    {500121, {1.63f, 6.80f, -4.13f, 0.f, 0.f, 0.f, 1.14f, -0.46f, 0.43f, 0.f, 0.f, 0.f, 0.13f, -0.40f, -0.91f, 0.f, 0.f, 0.f, 11.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Hook, follow-through
+    {500122, {-4.56f, 6.82f, -2.03f, 0.f, 0.f, 0.f, 2.93f, 0.39f, -0.73f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.10f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Uppercut, wind-up
+    {500130, {-5.57f, -4.15f, -4.38f, 0.f, 0.f, 0.f, 0.99f, -1.f, 0.19f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Uppercut, blow
+    {500131, {-1.76f, 4.60f, 5.62f, 0.f, 0.f, 0.f, 1.12f, -0.50f, 0.43f, 0.f, 0.f, 0.f, 0.08f, 0.32f, -0.84f, 0.f, 0.f, 0.f, 9.40f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Uppercut, follow-through
+    {500132, {-11.47f, 3.90f, 9.25f, 0.f, 0.f, 0.f, 0.93f, -0.16f, 0.52f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 6.20f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, fists, Shove, wind-up
+    {500200, {-0.78f, 0.49f, -1.90f, 0.f, 0.f, 0.f, -1.77f, -3.13f, -1.87f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -4.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a rifle, Idle / Carry
+    {501000, {14.18f, 3.56f, 10.26f, -53.3f, 18.f, 86.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.66f, -0.62f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a rifle, Aim
+    {501010, {14.55f, 6.55f, 12.75f, -7.f, 3.3f, -1.6f, 1.98f, -1.3f, 1.23f, 0.f, 0.f, 0.f, -0.08f, -0.44f, -0.67f, -0.59f, 0.66f, -0.63f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a rifle, Run
+    {501020, {1.66f, 1.99f, -0.45f, 3.7f, -8.9f, 2.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.9f, 0.f, -0.58f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a rifle, Dazzle Shield
+    {501050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -2.95f, 2.18f, 4.58f, 0.f, 0.f, 0.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a rifle, Shove, wind-up
+    {501200, {-3.26f, -1.2f, -3.67f, -17.4f, -21.7f, 72.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.89f, -1.67f, 0.2f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.5f, 1.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a rifle, Shove, push
+    {501201, {3.56f, -0.43f, -5.77f, -40.f, -88.90f, 64.80f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, -2.91f, 1.62f, -0.18f, 0.f, -0.30f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a one-handed melee weapon, Idle / Carry
+    {502000, {8.48f, 4.07f, 2.06f, -46.6f, -68.7f, 6.2f, 4.16f, -2.48f, -0.17f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.96f, 0.12f, -0.27f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a one-handed melee weapon, Ready
+    {502010, {8.68f, 2.81f, 10.8f, 16.2f, 0.f, 0.f, 3.45f, -2.23f, -1.45f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.73f, 0.28f, -0.62f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a one-handed melee weapon, Run
+    {502020, {3.48f, 1.66f, 7.25f, 31.8f, 0.f, 0.f, -2.7f, 2.35f, 0.77f, 0.f, 0.f, 0.f, -0.62f, -0.43f, -0.31f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a one-handed melee weapon, Dazzle Shield
+    {502050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.32f, -3.f, 1.39f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a one-handed melee weapon, Overhead, blow
+    {502141, {1.90f, -0.52f, -13.28f, 12.40f, 8.f, -4.10f, 2.78f, 0.f, 3.25f, 0.f, 0.f, 0.f, -0.17f, -0.94f, 0.29f, 0.09f, 0.14f, -0.02f, 0.f, 6.10f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a one-handed melee weapon, Overhead, follow-through
+    {502142, {-2.94f, -0.98f, -10.79f, 43.40f, -34.70f, -20.30f, 5.74f, 0.f, 5.54f, 0.f, 0.f, 0.f, -0.26f, -0.86f, -0.43f, 0.63f, 0.44f, -0.06f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a one-handed melee weapon, Diagonal, follow-through
+    {502152, {-0.94f, -2.79f, -9.57f, -0.40f, -4.20f, -4.10f, 0.30f, -1.60f, -0.29f, 0.f, 0.f, 0.f, 0.81f, -0.50f, 0.31f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a one-handed melee weapon, Horizontal, blow
+    {502161, {2.87f, -1.35f, -7.77f, -7.30f, 4.60f, -33.60f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.40f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a one-handed melee weapon, Horizontal, follow-through
+    {502162, {2.32f, -1.62f, -13.43f, -32.60f, 127.10f, -10.f, -0.42f, 5.61f, -0.14f, 0.f, 0.f, 0.f, 0.55f, -0.83f, 0.09f, 0.f, 0.f, 0.f, 8.50f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a one-handed melee weapon, Backhand, wind-up
+    {502170, {3.51f, -3.44f, -6.64f, 3.80f, 9.f, -17.50f, -9.79f, 3.49f, -4.63f, 0.f, 0.f, 0.f, 0.36f, -0.18f, -0.35f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a one-handed melee weapon, Shove, wind-up
+    {502200, {-1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.80f, -3.08f, 12.02f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.53f, -0.06f, -0.34f, 8.f, -3.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a chainsaw, Shove, push
+    {504201, {8.31f, -0.13f, -0.33f, 0.f, 0.f, 85.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Idle / Carry
+    {505000, {2.97f, 2.43f, -2.50f, -27.80f, -25.10f, 4.10f, 2.09f, 2.88f, -0.84f, 28.10f, -25.10f, 9.30f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Run
+    {505020, {9.05f, 0.55f, 10.76f, -6.80f, -47.40f, -2.20f, 8.47f, -2.89f, 10.69f, 18.80f, -46.60f, 7.10f, 0.f, 0.f, 0.f, -0.55f, 0.78f, -0.30f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Overhead, blow
+    {505141, {-3.41f, 1.96f, -1.69f, 19.20f, -20.50f, 9.60f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.34f, -0.58f, -0.74f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Overhead, follow-through
+    {505142, {-5.91f, 0.18f, -7.88f, 50.80f, -28.60f, -43.40f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.07f, -0.98f, -0.22f, 0.f, 0.f, 0.f, 9.40f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Diagonal, wind-up
+    {505150, {3.67f, -9.92f, -3.63f, 26.90f, 30.40f, 33.30f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Diagonal, blow
+    {505151, {-3.23f, 1.97f, -3.99f, 14.40f, 5.50f, 8.10f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Diagonal, follow-through
+    {505152, {-2.73f, -0.79f, -8.25f, 16.60f, -14.f, -10.60f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.42f, -0.88f, 0.22f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Horizontal, blow
+    {505161, {-3.11f, -0.66f, -6.92f, 3.40f, -5.50f, -18.60f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 15.40f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Horizontal, follow-through
+    {505162, {3.44f, 0.12f, -11.10f, -44.10f, 60.f, -5.80f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.25f, -0.97f, -0.07f, 0.f, 0.f, 0.f, 7.90f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Backhand, wind-up
+    {505170, {2.81f, -3.32f, -4.33f, 27.20f, 10.70f, -20.50f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Backhand, blow
+    {505171, {-4.98f, -6.05f, -6.01f, 30.20f, 2.20f, -14.80f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.11f, -0.95f, 0.29f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Backhand, follow-through
+    {505172, {-9.70f, -6.28f, -16.08f, 20.90f, -8.50f, -11.80f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.53f, -0.82f, -0.23f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Dual Strike, wind-up
+    {505190, {5.42f, 8.67f, 11.10f, -41.60f, 68.f, -82.50f, 1.91f, -7.35f, 11.83f, 31.70f, 59.50f, 52.40f, 1.19f, 0.33f, -0.18f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Dual Strike, blow
+    {505191, {-6.96f, -1.24f, -15.42f, -112.70f, -34.60f, -27.90f, -2.36f, -2.06f, -16.69f, 100.20f, -27.80f, 23.50f, 0.17f, -0.77f, 0.61f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Dual Strike, follow-through
+    {505192, {-5.81f, -11.23f, -18.69f, -15.10f, 41.30f, -68.20f, -5.17f, 9.86f, -21.60f, 27.70f, 49.70f, 53.20f, -0.26f, -0.92f, -0.31f, -0.54f, 0.32f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Shove, push
+    {505201, {0.95f, -0.14f, 5.64f, -69.30f, -69.30f, -69.30f, 7.27f, -0.85f, 4.27f, 69.30f, -69.30f, 69.30f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 10.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two melee weapons, Shove, recover
+    {505202, {-0.14f, 2.72f, 5.69f, -69.30f, -65.f, -67.50f, 3.44f, -3.21f, 4.29f, 81.10f, -63.40f, 68.80f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two guns, Idle / Carry
+    {506000, {4.26f, 5.71f, -4.07f, 5.4f, 3.9f, 13.8f, 4.47f, -4.99f, -3.47f, -7.1f, 20.5f, -13.6f, -0.45f, -0.75f, -0.22f, -0.45f, 0.89f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two guns, Aim
+    {506010, {2.05f, 5.42f, 5.62f, 0.7f, 1.6f, -1.5f, 4.5f, -3.06f, 6.63f, 14.6f, 1.5f, 0.2f, 0.08f, -0.29f, -0.58f, -0.07f, 0.43f, -0.87f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two guns, Run
+    {506020, {1.51f, 3.51f, 5.04f, 0.f, 0.f, 0.f, -4.28f, -1.86f, 2.12f, 0.f, 0.f, 0.f, 0.13f, 0.06f, -0.28f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two guns, Dazzle Shield
+    {506050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -3.46f, -1.82f, 0.72f, 30.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, two guns, Shove, push
+    {506201, {1.67f, 0.43f, 4.53f, -68.40f, -65.40f, -62.70f, 0.55f, -1.29f, 5.91f, 53.60f, -60.20f, 56.60f, 0.10f, -0.22f, -0.97f, 0.f, 0.f, 0.f, 0.f, 10.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, every weapon (the shared Pickup), Pickup
+    {507030, {3.51f, 2.86f, 3.47f, -54.5f, 48.8f, 68.5f, 7.83f, -7.42f, -5.44f, 0.f, 0.f, -0.3f, 0.83f, -0.26f, 0.49f, -0.8f, 0.35f, -0.48f, 25.5f, 23.7f, 24.3f}},
+    // AD Crossbow Knight, every weapon (the shared Pickup), Cast
+    {507040, {9.43f, 2.63f, -1.22f, -41.f, 20.7f, 25.6f, 16.2f, -13.1f, 12.79f, -163.7f, 74.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a pistol, Idle / Carry
+    {517000, {2.97f, 6.89f, -3.06f, 0.f, 14.6f, 0.f, 2.47f, -1.99f, -2.84f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, -0.24f, 0.95f, -0.19f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.3f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a pistol, Aim
+    {517010, {3.21f, 7.56f, 7.81f, -2.1f, 5.3f, -1.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.21f, -0.55f, -0.77f, 0.4f, 0.71f, -0.58f, 0.f, 0.f, 0.f, 0.54f, -1.26f, 1.18f, 16.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a pistol, Run
+    {517020, {5.75f, 4.09f, 5.73f, 29.1f, 0.f, 0.f, -1.72f, 0.f, 0.f, 0.f, 5.8f, 0.f, 0.f, 0.f, 0.f, -0.31f, 0.16f, 0.32f, 0.f, 0.f, 0.f, -1.4f, -0.62f, 0.33f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a pistol, Dazzle Shield
+    {517050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -1.89f, -2.71f, 2.31f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a pistol, Shove, push
+    {517201, {-1.11f, -1.53f, -2.01f, 0.f, 0.f, 0.f, 14.67f, -12.76f, 13.86f, 88.50f, -104.70f, 52.f, 0.f, 0.f, 0.f, 0.f, 0.60f, -0.30f, -36.60f, 10.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a pistol, Shove, recover
+    {517202, {0.74f, -0.34f, -3.01f, 0.f, 0.f, 0.f, 7.73f, -3.28f, 3.88f, 77.f, -124.70f, 25.70f, 0.f, 0.f, 0.f, 0.48f, 0.08f, -0.21f, -4.f, 4.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a shoulder launcher, Idle / Carry
+    {518000, {13.82f, 5.39f, 7.91f, -41.1f, 35.4f, 86.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a shoulder launcher, Aim
+    {518010, {12.81f, 3.95f, 16.34f, -2.9f, 7.9f, 0.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.31f, 0.13f, -0.94f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a shoulder launcher, Run
+    {518020, {5.39f, -3.47f, 2.21f, -12.3f, -77.f, -27.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.61f, 0.73f, -0.18f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.53f, -18.2f, 0.f, 1.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a shoulder launcher, Dazzle Shield
+    {518050, {-6.9f, 2.84f, -6.22f, 0.f, -24.1f, -33.6f, -1.65f, -3.79f, 3.11f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a shoulder launcher, Shove, wind-up
+    {518200, {-5.32f, 0.08f, -2.f, -0.1f, -0.8f, 76.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 2.99f, -3.f, 0.f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a shoulder launcher, Shove, push
+    {518201, {9.12f, 0.01f, 0.82f, 0.f, 0.f, 85.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, 0.f, 0.f, 0.23f, 0.f, -0.30f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a shoulder launcher, Bayonet Thrust, draw back
+    {518210, {-20.06f, -2.26f, -23.2f, -4.3f, 0.8f, -11.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.68f, -0.41f, -0.14f, 0.f, 0.f, 0.f, -14.f, -7.f, -3.f}},
+    // AD Crossbow Knight, a sprayer, Aim
+    {519010, {7.97f, 0.46f, 2.89f, 0.3f, 0.1f, 2.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.01f, -0.98f, -0.25f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, 0.71f, -1.56f, -2.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a sprayer, Run
+    {519020, {2.7f, 1.38f, -1.42f, 0.f, 0.f, 18.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -10.8f, 22.f, 2.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, the laser cannon, Idle / Carry
+    {520000, {15.41f, -5.35f, 4.52f, -29.6f, 26.3f, 63.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f, 0.5f, 3.71f, 0.39f, 87.f, -73.f, -12.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, the laser cannon, Aim
+    {520010, {3.17f, 1.61f, 0.03f, -1.6f, -1.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.41f, -0.81f, -0.36f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, 1.7f, 1.45f, 0.f, 87.3f, -73.9f, -12.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, the laser cannon, Shove, wind-up
+    {520200, {0.8f, 3.28f, 3.09f, -39.9f, -41.1f, 70.1f, 0.9f, 0.78f, 1.88f, 0.f, 0.f, 0.f, -0.16f, 0.11f, -0.27f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, -0.69f, -0.61f, -0.18f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, the laser cannon, Shove, push
+    {520201, {10.86f, -2.55f, 10.23f, -56.50f, -61.50f, 70.90f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.12f, 0.49f, -0.62f, 0.f, 0.f, 0.f, 0.f, 12.f, 0.f, -0.83f, 0.21f, -0.30f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, the Widowmaker, Idle / Carry
+    {521000, {11.23f, -2.42f, 2.71f, -44.8f, 14.f, 72.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.89f, -0.16f, -0.43f, -0.04f, 0.99f, -0.12f, 0.f, 0.f, 0.f, 3.06f, 0.99f, 0.74f, 0.4f, -0.3f, -68.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, the Widowmaker, Aim
+    {521010, {4.9f, 1.71f, 2.61f, -3.f, 0.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.15f, -0.47f, -0.88f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, 1.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, the Widowmaker, Run
+    {521020, {-1.45f, -2.54f, 0.42f, 5.f, -16.f, -6.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.54f, 0.f, 0.09f, 47.f, -37.7f, -17.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, the Widowmaker, Shove, wind-up
+    {521200, {-5.f, 0.f, -3.f, 0.f, 0.f, 80.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // AD Crossbow Knight, a pole weapon, Idle / Carry
+    {522000, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.36f, -0.45f, 0.07f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     {-1, {}}, // (the end)
 };
 // clang-format on
@@ -1099,9 +1261,11 @@ constexpr glm::vec3 fitScale[agpose::numKinds] =
 // / 1.06), their turns and the elbows' poles (the chest's frame, the same axes on both rigs) carry as they are. The
 // knight's rig is the closest (adrigfix's bone lengths and rest angles: 28 against the grunt's 31); their arms
 // (17.6, 15.1) against his 16.7: the IK stretch carries the crossbow knight's shorter reach (shippedStretch's AD rows).
-// AD's crossbow knight (agpose::adCrossbow; retarget2) ships the AD Knight kind's keys and IK stretch (its rows; his
-// fit the same, so they carry as they are): split from the death guard's, seeded so nothing moved.
-constexpr int shippedFrom[agpose::numKinds] = {0, 1, 0, 0, 2, 4};
+// AD's crossbow knight (agpose::adCrossbow; retarget2) shipped the death guard's keys and IK stretch until unsharead
+// (2026-12-03, his words: "completely make the two humanoid rigs/poses separate"): now his own rows, the death guard's
+// copied as they were, and like the death guard he follows the knight's where he has none (his fit the same, so
+// nothing moved). Nothing of one AD knight is the other's: tweaking either leaves the other as it is.
+constexpr int shippedFrom[agpose::numKinds] = {0, 1, 0, 0, 2, 2};
 
 // Key `k` of code `code`, made for kind `from`'s body, fitted to kind `to`'s (its places scaled; its turns as they are).
 void fitKey(agpose::Key& k, int code, int from, int to)
@@ -1532,9 +1696,12 @@ constexpr StretchRow shippedStretch[] = {
     {3, 19, 1.50f}, // death knight, a sprayer
     {3, 20, 1.34f}, // death knight, the laser cannon
     {3, 21, 1.50f}, // death knight, the Widowmaker
-    {4, 1, 1.25f}, // AD Knight, a rifle
-    {4, 17, 1.50f}, // AD Knight, a pistol
-    {4, 21, 1.25f}, // AD Knight, the Widowmaker
+    {4, 1, 1.25f}, // AD Death Guard, a rifle
+    {4, 17, 1.50f}, // AD Death Guard, a pistol
+    {4, 21, 1.25f}, // AD Death Guard, the Widowmaker
+    {5, 1, 1.25f}, // AD Crossbow Knight, a rifle
+    {5, 17, 1.50f}, // AD Crossbow Knight, a pistol
+    {5, 21, 1.25f}, // AD Crossbow Knight, the Widowmaker
     {-1, -1, 1.f}, // (the end)
 };
 // clang-format on
@@ -2387,7 +2554,7 @@ const char* kindName(int kind)
            : kind == 1 ? "enforcer"
            : kind == 2 ? "knight"
            : kind == 3 ? "death knight"
-           : kind == 4 ? "AD knight"
+           : kind == 4 ? "AD death guard"
            : kind == 5 ? "AD crossbow knight"
                        : "?";
 }
@@ -2398,7 +2565,7 @@ const char* kindsName(int kind)
            : kind == 1 ? "enforcers"
            : kind == 2 ? "knights"
            : kind == 3 ? "death knights"
-           : kind == 4 ? "AD knights"
+           : kind == 4 ? "AD death guards"
            : kind == 5 ? "AD crossbow knights"
                        : "?";
 }
@@ -2409,7 +2576,7 @@ const char* kindTitle(int kind)
            : kind == 1 ? "Enforcer"
            : kind == 2 ? "Knight"
            : kind == 3 ? "Death Knight"
-           : kind == 4 ? "AD Knight"
+           : kind == 4 ? "AD Death Guard"
            : kind == 5 ? "AD Crossbow Knight"
                        : "?";
 }

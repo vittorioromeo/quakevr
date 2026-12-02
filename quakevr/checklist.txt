@@ -15,6 +15,10 @@ btmenu: flat play: open the menu or console while bullet time (Z) is on; the gre
 Flat-screen or VR: in co-op, your partner's body shades the floor round his own feet, not as part of yours {tags:splitscreen,multiplayer} {test:coop_spawn}
 Flat-screen or VR: Debug > Tools > Texture Studio, Type Death Guard (AD) then Crossbow Knight (AD): Line Up shows five of them, Show the Masks and painting their texels work, Save then Reload keeps the edits; as shipped they look as before (AD's skins, undyed). {tags:flatscreen,vr,enemies,mods} {test:ad_knights_armed}
 With the desk seat in (vr_coop_flatseat), get the desk player hurt: the blood shows on his screen only, not in your headset; get hurt yourself: blood in your eyes, none on his screen. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
+Flat-screen: set Debug > Tunables > Front Kick: Stomp: Weapon Right (Raise) to 4 and stomp looking down: with a gun in each hand the right gun moves right and the left one left (mirrored); with the super shotgun in both hands both hands move right, and after swapping it to the left hand both move left. {tags:flatscreen,weapons} {test:flat_stomp_side}
+Flat-screen or VR: only enforcers with a gun wear a backpack (the two nailgun ones do, the sword one doesn't); kill one with a pack and look at the physics shapes: its ragdoll's chest stops at its back, and the pack is its own body, nothing left of it in the chest. {tags:vr,flatscreen,enemies} {test:enfpack2}
+Flat-screen or VR: the toolgun's Items tab has "Enforcer's Backpack": spawn one (also with Permanent on, then reload the map), it lies on the floor as the enforcer's pack, stays, and taking it gives ammo. {tags:vr,flatscreen,toolgun} {test:enfpack2}
+Flat-screen: Rig Studio on an AD death guard, then an AD crossbow knight (Pose Studio Data): the Kind says AD Death Guard / AD Crossbow Knight, both start with the same keys; move a crossbow knight key or grip and the death guard stays as it was (and the other way round) {tags:flatscreen,enemies,mods} {test:ad_knights_armed}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

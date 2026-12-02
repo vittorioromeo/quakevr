@@ -34,6 +34,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -2051,6 +2052,32 @@ bool shareTestData(ModelData& m, const qmodel_t* model, const ragdoll::Rig& rig,
     return false;
 }
 
+// A model's Rig Studio data as its files' text, its `model` line taken out (two models' compared).
+[[nodiscard]] za::String shareTestText(const ModelData* m, const ragdoll::Rig& rig)
+{
+    za::String text, out;
+    if (m)
+    {
+        writeRig(*m, rig, text);
+    }
+    for (const char* p = text.cStr(); *p;)
+    {
+        const char* e   = ZA_STRCHR(p, '\n');
+        const char* end = e ? e + 1 : p + ZA_STRLEN(p);
+        if (ZA_STRNCMP(p, "model ", 6) != 0)
+        {
+            out += za::StringView{p, static_cast<za::SizeT>(end - p)};
+        }
+        p = end;
+    }
+    return out;
+}
+
+// vr_rigdata_share_test [keep] (unsharead, 2026-12-03; before it, AD's two knights shared their files through
+// poses_from): AD's death guard and crossbow knight each have their own Rig Studio files (poses, override tracks,
+// sequences), equal at the start (the crossbow knight's copied from the death guard's); an edit, a save and a read
+// of one leave the other as it is, both ways; poses_from's guard (only the same bones share) still holds. Its files
+// in its own folder (vr_rigdata_dir); ends on "rigdata share: N passed, M failed".
 void shareTest_f()
 {
     testkit::Tally t;
@@ -2071,29 +2098,30 @@ void shareTest_f()
         t.verdict(shareTestName);
         return;
     }
+    // Both start out equal (the shipped files: the crossbow knight's a copy of the death guard's)
+    const za::String g0 = shareTestText(of(guard), *rg), x0 = shareTestText(of(xbow), *rx);
+    check(of(guard) && of(xbow) && g0 == x0, "the shipped files: the crossbow knight's the same as the death guard's");
+
     char was[MAX_OSPATH];
     q_strlcpy(was, vr_rigdata_dir.string, sizeof(was));
     Cvar_Set("vr_rigdata_dir", "rigstudio_test_share");
     newMap();
 
-    // Which files, and who shares them
+    // Which files: each its own, shared with none
     char       b[64];
     za::String from;
     filesBase(xbow->name, b, sizeof(b), &from);
-    check(!ZA_STRCMP(b, "vrdguard") && !ZA_STRCMP(from.cStr(), "progs/vrdguard.mdl"),
-          "the crossbow knight's files are the death guard's");
+    check(!ZA_STRCMP(b, "vrdcrossbow") && from.empty(), "the crossbow knight's files are his own");
     filesBase(guard->name, b, sizeof(b), &from);
     check(!ZA_STRCMP(b, "vrdguard") && from.empty(), "the death guard's files are its own");
     za::Vector<za::String> sharers;
     poseSharers(guard->name, sharers);
-    check(sharers.size() == 1 && !ZA_STRCMP(sharers[0].cStr(), "progs/vrdcrossbow.mdl"),
-          "the death guard's files shared with the crossbow knight");
+    check(sharers.empty(), "the death guard's files shared with no one");
 
-    // The guard: only the same bones share
+    // poses_from's guard (another pair could still share): only the same bones
     za::UniquePtr<rig2::Rig> a = za::makeUnique<rig2::Rig>(), c = za::makeUnique<rig2::Rig>();
     const bool               peeked = rig2::peek(guard->name, *a) && rig2::peek(xbow->name, *c);
-    check(peeked && rig2::sameBones(*a, *c) && c->posesFrom == za::String{"progs/vrdguard.mdl"},
-          "the same 20 bones; poses_from read");
+    check(peeked && rig2::sameBones(*a, *c) && c->posesFrom.empty(), "the same 20 bones; no poses_from");
     if (peeked)
     {
         const int fl = rig2::boneByName(*c, "forearm_l");
@@ -2104,72 +2132,61 @@ void shareTest_f()
         check(fl >= 0 && !rig2::sameBones(*a, *c), "a joint changed: not the same bones (each keeps its own files)");
     }
 
-    // An edit on the crossbow knight: on the death guard at once (the same joints' turns: the files' text the same)
+    // An edit on the crossbow knight: his alone
     const char* poseA =
-        "qvrrig2anim 1\nmodel progs/vrdguard.mdl\npose sharetest\n  key chest 12 0 5 0 0 0\n"
+        "qvrrig2anim 1\nmodel progs/vrdcrossbow.mdl\npose sharetest\n  key chest 12 0 5 0 0 0\n"
         "  key forearm_r 40 0 0 0 0 0\nend\noverride stand\n  track head\n    key 2 smooth 0 0 25 0 0 0\n"
         "  end\nend\n";
     ModelData  mx;
-    za::String tx, tg;
+    za::String tx;
     const bool readA = shareTestData(mx, xbow, *rx, poseA);
     publish(xbow, mx);
-    const ModelData* g = of(guard);
     writeRig(mx, *rx, tx);
-    if (g)
-    {
-        writeRig(*g, *rg, tg);
-    }
-    check(readA && hasPose(g, "sharetest") && g->overrides.size() == 1 && tx == tg,
-          "the crossbow knight's edit on the death guard at once (the same keys)");
+    const ModelData* g = of(guard);
+    const ModelData* x = of(xbow);
+    check(readA && hasPose(x, "sharetest") && !hasPose(g, "sharetest") && (!g || g->overrides.empty()),
+          "the crossbow knight's edit: on him, not on the death guard");
 
-    // Saved (as the studio's Save: the shared file), read again by both
-    char path[MAX_OSPATH], dir[MAX_OSPATH], root[MAX_OSPATH];
+    // Saved (as the studio's Save: his own file), read again
+    char path[MAX_OSPATH], pathG[MAX_OSPATH], dir[MAX_OSPATH], root[MAX_OSPATH];
     rootDir(root, sizeof(root));
     q_snprintf(dir, sizeof(dir), "%s/rigs", root);
     files::createDirectories(dir);
     rigPath(mx.base.cStr(), path, sizeof(path), true);
+    rigPath("vrdguard", pathG, sizeof(pathG), true);
     const bool wrote = files::writeText(path, tx.toStringView());
-    check(wrote && ZA_STRSTR(path, "vrdguard.rig2anim.txt") && ZA_STRSTR(tx.cStr(), "model progs/vrdguard.mdl"),
-          "saved to the death guard's file, named the death guard's");
+    check(wrote && ZA_STRSTR(path, "vrdcrossbow.rig2anim.txt") && ZA_STRSTR(tx.cStr(), "model progs/vrdcrossbow.mdl"),
+          "saved to the crossbow knight's own file, named his");
     newMap();
-    g                  = of(guard);
-    const ModelData* x = of(xbow);
-    tg.clear();
-    za::String tx2;
-    if (g && x)
-    {
-        writeRig(*g, *rg, tg);
-        writeRig(*x, *rx, tx2);
-    }
-    check(hasPose(g, "sharetest") && hasPose(x, "sharetest") && tg == tx && tx2 == tx,
-          "read again: both have it, the same keys");
+    g = of(guard);
+    x = of(xbow);
+    check(hasPose(x, "sharetest") && !hasPose(g, "sharetest"), "read again: his, not the death guard's");
 
-    // An edit on the death guard: on the crossbow knight at once
-    const char* poseB = "qvrrig2anim 1\nmodel progs/vrdguard.mdl\npose sharetest\n  key chest 20 0 -5 0 0 0\nend\n";
+    // An edit on the death guard: its alone
+    const char* poseB = "qvrrig2anim 1\nmodel progs/vrdguard.mdl\npose sharetest2\n  key chest 20 0 -5 0 0 0\nend\n";
     ModelData   mg;
     const bool  readB = shareTestData(mg, guard, *rg, poseB);
     publish(guard, mg);
+    g = of(guard);
     x = of(xbow);
-    tg.clear();
-    tx2.clear();
-    writeRig(mg, *rg, tg);
+    za::String tx2;
     if (x)
     {
         writeRig(*x, *rx, tx2);
     }
     // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): hasPose is false for a null model
-    check(readB && hasPose(x, "sharetest") && x->overrides.empty() && tg == tx2 &&
-              x->sharedFrom == za::String{"progs/vrdguard.mdl"},
-          "the death guard's edit on the crossbow knight at once");
+    check(readB && hasPose(g, "sharetest2") && !hasPose(x, "sharetest2") && tx2 == tx && x->sharedFrom.empty(),
+          "the death guard's edit: on it, the crossbow knight's as he was");
 
-    // Put back: the test's file emptied (its folder is the test's own), the folder, the registry
-    const za::String empty{"qvrrig2anim 1\nmodel progs/vrdguard.mdl\n"};
-    (void)files::writeText(path, empty.toStringView());
+    // Put back: the test's files emptied (its folder is the test's own), the folder, the registry
+    (void)files::writeText(path, za::String{"qvrrig2anim 1\nmodel progs/vrdcrossbow.mdl\n"}.toStringView());
+    (void)files::writeText(pathG, za::String{"qvrrig2anim 1\nmodel progs/vrdguard.mdl\n"}.toStringView());
     Cvar_Set("vr_rigdata_dir", was);
     newMap();
     if (keep)
     {
-        // (a look: on every animation of the death guard's, the head turned and the chest bent; the crossbow knight's too)
+        // (a look: on every animation of the death guard's, the head turned and the chest bent; the crossbow knight
+        // as he is)
         za::String  text{"qvrrig2anim 1\nmodel progs/vrdguard.mdl\n"};
         const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(guard));
         AnimGroup   groups[128];
@@ -2188,7 +2205,7 @@ void shareTest_f()
         }
         Con_Printf(
             "%s: kept: %d animations of the death guard's posed (head turned, chest bent), the crossbow knight's "
-            "through the shared files\n",
+            "not\n",
             shareTestName,
             n);
     }

@@ -272,13 +272,20 @@ za::Vector<Item> pageDebugAutomation()
         command("Armed Grunts: AD's Weapons", "vr_agrunt_test 12")
             .help("vr_agrunt_test 12 (with Arcane Dimensions' data): as Every Weapon, AD's soldiers' guns, the Shadow "
                   "Axe, Widowmaker and Plasma Gun, AD's swords, hammer and mace."),
-        command("AD Knights: Their Own Grips", "vr_adgrip_test; wait10; vr_adgrip_test check")
+        command("AD Knights: Their Own Grips",
+                "vr_adgrip_test; wait10; vr_adgrip_test check; wait10; vr_adgrip_test next; wait10; vr_adgrip_test check")
             .help("vr_adgrip_test (with Arcane Dimensions' data and AD's armed knights in view: scene ad_knights_armed): "
-                  "the AD Knight kind's main grip moved 3 units, each death guard's and crossbow knight's hand moves 3 "
-                  "along its weapon, the regular knight's not at all, then put back (adgrip: N passed, M failed)."),
+                  "the death guard's main grip moved 3 units and its keys 4, then the crossbow knight's: only that "
+                  "kind's hands and targets move, the other AD knight's and the regular knight's not at all; each "
+                  "solved with its own pose kind; put back (adgrip: N passed, M failed)."),
+        command("AD Knights: Nothing Shared", "vr_adunshare_test")
+            .help("vr_adunshare_test (no map needed): the AD Death Guard and AD Crossbow Knight pose kinds are "
+                  "separate: every shipped key, IK stretch and grip of the crossbow knight equal to the death guard's "
+                  "(both start equal), a tweak of either leaves the other as it is, both ways (adunshare: N passed, "
+                  "M failed)."),
         command("AD Knights: Hands on the Weapon in Every Key", "vr_agrunt_test 231")
             .help("vr_agrunt_test 231 (with Arcane Dimensions' data, vrtesthall): the death guard, then the crossbow "
-                  "knight, through ten weapon sets and every key of their AD Knight pose kind, held as the Pose Studio "
+                  "knight, through ten weapon sets and every key of their own pose kinds, held as the Pose Studio "
                   "holds it: each key's hands within 2.5 units of their grips (adpose: N passed, M failed)."),
         command("Armed Grunts: Launchers by Walls", "vr_agrunt_test 11")
             .help("vr_agrunt_test 11: 36 launcher grunts in turn (grenades, rockets, mines) on headings all round you, "

@@ -234,4 +234,8 @@ QVR_PACK("Props", nullptr, "Bayonet", "vr_bayonet", "progs/bayonet.mdl", 4.f, nu
     {"Props", "Two-Point Rope", "vr_rope", "progs/beam.mdl", 0.f, nullptr, 0.f, 0, false, false, false, -1, false, 0, nullptr, "Ropes", 0, 0.f, wallStandoff, true},
     {"Props", "Two-Point Pole", "vr_pole", "progs/beam.mdl", 0.f, nullptr, 0.f, 0, false, false, false, -1, false, 0, nullptr, "Ropes", 0, 0.f, wallStandoff, true},
 
+// (enfpack2, his ask 2026-12-03) The enforcer's own backpack as an item (item_vr_enfpack, vr_wornpack.cpp: as an
+// enforcer drops it, with its ammo). Appended so the entries' numbers stay.
+QVR_PACK("Items", nullptr, "Enforcer's Backpack", "item_vr_enfpack", "progs/vrenfpack.mdl", 0.f, nullptr, 0.f, 0, 0, nullptr, 0)
+
 #undef QVR_PACK

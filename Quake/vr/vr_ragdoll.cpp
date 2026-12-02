@@ -30,6 +30,7 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strcpy.hpp"
 #include "Zancle/Base/Strncpy.hpp"
 #include "Zancle/Math/Lround.hpp"
@@ -58,6 +59,7 @@
 #include "vr_rigdata.hpp"
 #include "vr_rig2.hpp"
 #include "vr_region_shared.h"
+#include "vr_testkit.hpp"
 
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Base/Memcmp.hpp"
@@ -1888,14 +1890,37 @@ bool fromAuthored(qmodel_t* model, const aliashdr_t* hdr, const SeedTable& table
             reps.pushBack(v);
         }
     }
-    // Each part's hull: its vertices weighing hullShare or more on it (else those it is the heaviest of).
+    // The vertices a triangle draws: a piece cut out of the model (the enforcer's backpack, worn as its own entity since
+    // enfpack, its vertices kept for the numbering) is no part of a hull (enfpack2: its chest's hull had the pack's box).
+    za::Vector<za::U8> drawnVert(static_cast<za::SizeT>(hdr->numverts), za::U8{0});
+    {
+        const auto* desc = reinterpret_cast<const aliasmesh_t*>(reinterpret_cast<const byte*>(hdr) + hdr->meshdesc);
+        const auto* idx  = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
+        for (int i = 0; i < hdr->numindexes; i++)
+        {
+            const int v = idx[i] < hdr->numverts_vbo ? desc[idx[i]].vertindex : -1;
+            if (v >= 0 && v < hdr->numverts)
+            {
+                drawnVert[static_cast<za::SizeT>(v)]                                = 1;
+                drawnVert[static_cast<za::SizeT>(m.rep[static_cast<za::SizeT>(v)])] = 1; // (its welded representative)
+            }
+        }
+    }
+    // Each part's hull: its vertices weighing hullShare or more on it (else those it is the heaviest of), the drawn
+    // ones (all of them for a part with none drawn: a held weapon's bone, as before).
     for (int b = 0; b < nb; b++)
     {
-        Bone& bone = rig.bones[b];
+        Bone& bone      = rig.bones[b];
+        bool  drawnOnly = false;
+        for (const int v : reps)
+        {
+            drawnOnly = drawnOnly || (drawnVert[static_cast<za::SizeT>(v)] && rig.vertBone[static_cast<za::SizeT>(v)] == b);
+        }
+        const auto takes = [&](int v) { return !drawnOnly || drawnVert[static_cast<za::SizeT>(v)] != 0; };
         bone.points.clear();
         for (const int v : reps)
         {
-            if (weightOn(v, b) >= hullShare)
+            if (weightOn(v, b) >= hullShare && takes(v))
             {
                 bone.points.pushBack(m.at(0, v));
             }
@@ -1905,7 +1930,7 @@ bool fromAuthored(qmodel_t* model, const aliashdr_t* hdr, const SeedTable& table
             bone.points.clear();
             for (const int v : reps)
             {
-                if (rig.vertBone[static_cast<za::SizeT>(v)] == b)
+                if (rig.vertBone[static_cast<za::SizeT>(v)] == b && takes(v))
                 {
                     bone.points.pushBack(m.at(0, v));
                 }
@@ -2915,6 +2940,50 @@ void rigSpans_f()
         }
     }
     Con_Printf("vr_ragdoll_rig_spans: %s: %d spanning triangles\n", model->name, spans);
+}
+
+// vr_ragdoll_rig_hulls_test (enfpack2): the armed enforcer's ragdoll parts hold nothing of the backpack cut out of its
+// model (progs/vrenfpack.mdl: its box behind x -14 at rest), its chest a hull still; the armed grunt's and knight's
+// parts each a hull as before. "rig_hulls: N passed, M failed".
+void rigHullsTest_f()
+{
+    testkit::Tally tally;
+    const auto     check = [&](bool ok, const char* what, const char* model, float value)
+    {
+        tally.check(ok);
+        Con_Printf("rig_hulls: %s %s: %s (%.2f)\n", ok ? "PASS" : "FAIL", model, what, value);
+    };
+    const char* const models[] = {"progs/vrenforcer.mdl", "progs/vrgrunt.mdl", "progs/vrknight.mdl"};
+    for (const char* name : models)
+    {
+        qmodel_t*  model = Mod_ForName(name, false);
+        const Rig* rig   = model && model->type == mod_alias ? rigFor(model) : nullptr;
+        if (!rig)
+        {
+            check(false, "has a rig", name, 0.f);
+            continue;
+        }
+        float backMost = 1e9f;
+        int   empty    = 0;
+        for (int b = 0; b < rig->numBones; b++)
+        {
+            const Bone& bone = rig->bones[b];
+            empty += bone.points.empty() && bone.capsule <= 0.f ? 1 : 0;
+            for (const glm::vec3& p : bone.points)
+            {
+                backMost = ZA_STRCMP(bone.name, "weapon") ? za::min(backMost, p.x) : backMost;
+            }
+        }
+        check(empty == 0, "every part a hull (parts without one)", name, static_cast<float>(empty));
+        if (!ZA_STRCMP(name, "progs/vrenforcer.mdl"))
+        {
+            check(backMost > -14.f,
+                  "no part reaches into the cut-out pack (its hindmost point's x, the pack's from -23)",
+                  name,
+                  backMost);
+        }
+    }
+    tally.verdict("rig_hulls");
 }
 
 void retireAuthored()

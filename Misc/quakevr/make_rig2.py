@@ -420,7 +420,7 @@ RIGS = {
                    # (the fists rest on the tabard: its vertices beside them took the arm's region; adrigfix)
                    islands=AD_ARMS, max_hops=3, weld_gun=False),
     'dcrossbow': dict(build='vrdcrossbow', models=['vrdcrossbow'], skeleton=DCROSSBOW_SKELETON,
-                      gun=list(range(772, 1120)), poses_from='progs/vrdguard.mdl',  # (the death guard's poses)
+                      gun=list(range(772, 1120)),  # (his own poses since unsharead: no poses_from)
                       thick=dict(pelvis=7.0, spine=7.5, chest=7.5, neck=3.5, head=5.0, clavicle=3.5, upperarm=3.5,
                                  forearm=2.8, hand=2.0, thigh=4.0, shin=3.0, foot=2.6),
                       # (the body, its first 544 vertices, labelled as the death guard's: build dguard first; adrigfix)

@@ -641,8 +641,8 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     rigpose::Rigid* kick = w.kick;
     const bool kicked = vr_hit_react.value == 1.f && hitreact::reacting(e) && hitreact::boneKicks(e, *rig, posed, kick);
     const rigpose::Rigid chestKick = kicked && spec.chest >= 0 ? kick[spec.chest] : rigpose::Rigid{};
-    // (the grips' and the Pose Studio's kind: AD's knights' rows take their shared kind (agpose::adKnight), as their
-    // pose keys do: adrigfix, adposekind)
+    // (the grips' and the Pose Studio's kind: AD's knights' rows take their own kinds (agpose::adKnight, adCrossbow),
+    // as their pose keys do: adrigfix, adposekind)
     const int kind     = armedPoseKind(&armedRigs[spec.kind]);
     w.row              = spec.kind;
     agarms::Targets& t = w.t;

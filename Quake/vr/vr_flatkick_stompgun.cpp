@@ -4,14 +4,17 @@
 // blend everything nicely."; the offsets in vr_flatkick.cpp handsShift/handsTurn, Front Kick: Stomp: Weapon rows).
 //
 // vr_flat_kick_stomp_gun_test: vrtesthall, god, notarget, flat-screen. For each case (a nail pistol, a shotgun, two
-// shotguns, the super shotgun's two-handed stance) the hands are given their weapons and wait until they hold still
+// shotguns, the super shotgun's two-handed stance, the same swapped to the left hand) the hands are given their weapons
+// and wait until they hold still
 // (the weapons there, the stance in or out, no hand moving); then, looking stompLook degrees down, the kick key stomps
 // at nothing. Each frame of the stomp: the drawn knee's distance to every held gun (the line from its hand to its
 // muzzle) and to each hand; the hands' shift and turn (handsShift, handsTurn) frame to frame. Checks: the knee never
 // nearer a gun or a hand than kneeClear; through the hold the shift and the turn are the Raise rows' exactly; the
 // offsets come in and go out with no jump (the first frame and the frame after the end each under a quarter of the
-// peak, no frame's step over half of it). Each wait is a condition; one past giveUp frames is a FAIL "timed out". Ends
-// "flat_kick_stomp_gun_test: N passed, M failed".
+// peak, no frame's step over half of it); stompside: each hand's sideways rows (Right, Yaw Left, Roll) its case's way
+// (two shotguns: the left one's mirrored; the left hand's super shotgun: both hands mirrored), the rows at 0 read at
+// test values for that check alone (sideRows; the pose and the knee's clearance are his rows'). Each wait is a
+// condition; one past giveUp frames is a FAIL "timed out". Ends "flat_kick_stomp_gun_test: N passed, M failed".
 
 #include "vr_flatkick.hpp"
 #include "q_limits.h"
@@ -34,6 +37,7 @@
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
+#include "vr_tunables_api.hpp"
 #include "vr_weapon_ids.h"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -48,8 +52,12 @@ namespace qvr::flatkick
 namespace
 {
 
-constexpr float stompGunLook   = 75.f;  // degrees down he looks for the stomps (the stomp test's)
-constexpr float kneeClear      = 4.f;   // units: the knee's least way off a held gun's line or a hand
+constexpr float stompGunLook = 75.f; // degrees down he looks for the stomps (the stomp test's)
+// units: the knee's least way off a held gun's line or a hand. stompknee: 1.5, not stomphold's 4: his promoted stomp
+// rows (Forward -4, Right 4 / 2, Up (Stamp) 4) bring the knee 1.9-3.6 u off (the right-hand super shotgun's stance the
+// nearest, 1.91), and his answer (2026-12-03) was "please keep my values"; still a check, so a change pushing the knee
+// into a gun fails.
+constexpr float kneeClear      = 1.5f;
 constexpr float stillStep      = 0.05f; // units a frame each hand moves at most to count as still
 constexpr int   stillFrames    = 6;     // ... for this many frames in a row
 constexpr int   stompGunGiveUp = 900;   // frames a wait may take before a FAIL "timed out"
@@ -58,17 +66,76 @@ struct GunCase
 {
     const char* name;
     const char* setup;
-    int         main;   // the main hand's weapon (STAT_QVR_WEAPON)
-    int         off;    // the off hand's (STAT_QVR_WEAPON2); -1: empty
-    bool        stance; // the two-handed stance fully in (else settled either way)
+    int         main;    // the main hand's weapon (STAT_QVR_WEAPON); -1: empty
+    int         off;     // the off hand's (STAT_QVR_WEAPON2); -1: empty
+    bool        stance;  // the two-handed stance fully in (else settled either way)
+    float       side[2]; // stompside: each hand's way for the sideways rows (+1 as set, -1 mirrored: stompSide), by
+                         // hand index: [HAND_OFF] (0, the left), [HAND_MAIN] (1, the right)
 };
 
+// (stompside: the super shotgun swapped to the left hand by `impulse 48`, flat play's swap: the main hand empty, the
+// right hand on its grip in the stance; both hands mirrored.)
 constexpr GunCase gunCases[] = {
-    {"nail pistol", "impulse 81; wait; wait; vr_test_give_wid 29; impulse 149\n", WID_NAILPISTOL, -1, false},
-    {"shotgun", "impulse 154\n", WID_SHOTGUN, -1, false},
-    {"two shotguns", "impulse 81; wait; wait; impulse 174; wait; wait; impulse 154\n", WID_SHOTGUN, WID_SHOTGUN, false},
-    {"super shotgun (two-handed stance)", "impulse 81; wait; wait; impulse 155\n", WID_SUPER_SHOTGUN, -1, true},
+    {"nail pistol", "impulse 81; wait; wait; vr_test_give_wid 29; impulse 149\n", WID_NAILPISTOL, -1, false, {1.f, 1.f}},
+    {"shotgun", "impulse 154\n", WID_SHOTGUN, -1, false, {1.f, 1.f}},
+    {"two shotguns", "impulse 81; wait; wait; impulse 174; wait; wait; impulse 154\n", WID_SHOTGUN, WID_SHOTGUN, false, {-1.f, 1.f}},
+    {"super shotgun (two-handed stance)", "impulse 81; wait; wait; impulse 155\n", WID_SUPER_SHOTGUN, -1, true, {1.f, 1.f}},
+    {"super shotgun in the left hand (two-handed stance)",
+     "impulse 81; wait; wait; impulse 155; wait; wait; impulse 48\n",
+     -1,
+     WID_SUPER_SHOTGUN,
+     true,
+     {-1.f, -1.f}},
 };
+
+// stompside: the sideways Raise rows the hold's side check reads at test values where his are 0 (the defaults; his own
+// are kept), so the mirroring shows: set for that check alone and put straight back, so the pose drawn (and the knee's
+// clearance) is his rows'. (A release's rows are constants: there the sides are checked by stompSide alone.)
+#ifndef QVR_RELEASE
+struct SideRow
+{
+    const Tunable& row;
+    float          test;
+};
+const SideRow sideRows[] = {{vr_flat_kick_stomp_gun_side_raise, 2.f},
+                            {vr_flat_kick_stomp_gun_yaw_raise, 6.f},
+                            {vr_flat_kick_stomp_gun_roll_raise, 6.f}};
+bool gunRowsSet[3]{false, false, false}; // seat-shared: the test's own, the sideRows it set (put back by restoreRows)
+#endif
+
+void setTestRows()
+{
+#ifndef QVR_RELEASE
+    for (int i = 0; i < 3; i++)
+    {
+        gunRowsSet[i] = sideRows[i].row.value == 0.f;
+        if (gunRowsSet[i])
+        {
+            tunableSet(tunableIndex(sideRows[i].row.name), va("%g", static_cast<double>(sideRows[i].test)));
+        }
+    }
+#endif
+}
+
+void restoreRows()
+{
+#ifndef QVR_RELEASE
+    for (int i = 0; i < 3; i++)
+    {
+        if (gunRowsSet[i])
+        {
+            tunableSet(tunableIndex(sideRows[i].row.name), "0");
+            gunRowsSet[i] = false;
+        }
+    }
+#endif
+}
+
+// The hand holding the case's (first) weapon: the main hand's, else the off hand's.
+[[nodiscard]] int gunHand(const GunCase& c)
+{
+    return c.main >= 0 ? HAND_MAIN : HAND_OFF;
+}
 constexpr int gunCaseCount = static_cast<int>(sizeof(gunCases) / sizeof(gunCases[0]));
 
 enum class GunStage
@@ -106,6 +173,9 @@ struct GunTest
     float          shiftAfter{0.f}, turnAfter{0.f};
     float          holdMiss{0.f};
     int            holdFrames{0};
+    float          sideMiss{0.f};         // stompside: through the hold each hand's largest miss off its case's side
+    float          sideSeen[2]{0.f, 0.f}; // ... and each hand's sideways shift then (units to the right)
+    float          sideRow{0.f};          // ... at this Right (Raise) row (sideRows)
     float          rot0{0.f}, muz0{0.f}, rotHold{0.f}, muzHold{0.f}; // the main gun's pitches (gunPitches)
     testkit::Tally tally;
 };
@@ -122,7 +192,8 @@ void gunCheck(GunTest& t, bool ok, const char* what)
 
 [[nodiscard]] bool gunHandsReady(const GunCase& c)
 {
-    const bool mainOk = cl.stats[protocol::STAT_QVR_WEAPON] == c.main && !flatsight::handEmpty(HAND_MAIN);
+    const bool mainOk = c.main < 0 ? flatsight::handEmpty(HAND_MAIN)
+                                   : cl.stats[protocol::STAT_QVR_WEAPON] == c.main && !flatsight::handEmpty(HAND_MAIN);
     const bool offOk  = c.off < 0 ? flatsight::handEmpty(HAND_OFF)
                                   : cl.stats[protocol::STAT_QVR_WEAPON2] == c.off && !flatsight::handEmpty(HAND_OFF);
     // (The stance's case in it fully; the others with it settled either way: a gun held looking down may raise it.)
@@ -145,20 +216,21 @@ void gunCheck(GunTest& t, bool ok, const char* what)
     return true;
 }
 
-// The main hand's pitch (up +, degrees) and its muzzle line's (`muzzle`), as the pose left them.
-[[nodiscard]] float gunPitches(float& muzzle)
+// Hand `h`'s pitch (up +, degrees) and its muzzle line's (`muzzle`), as the pose left them.
+[[nodiscard]] float gunPitches(int h, float& muzzle)
 {
     const hands::State& s = hands::current();
     glm::vec3           at{0.f};
-    const glm::vec3     d = drawnMuzzle(s, HAND_MAIN, at) ? at - s.pos[HAND_MAIN] : glm::vec3{1.f, 0.f, 0.f};
+    const glm::vec3     d = drawnMuzzle(s, h, at) ? at - s.pos[h] : glm::vec3{1.f, 0.f, 0.f};
     muzzle                = glm::degrees(za::atan2(d.z, glm::length(glm::vec2{d.x, d.y})));
-    return -s.rot[HAND_MAIN].x;
+    return -s.rot[h].x;
 }
 
 // The raised knee against the held guns and the hands; the offsets' run (the hold against the Raise rows).
-void sampleGun(GunTest& t, int stage)
+void sampleGun(GunTest& t, const GunCase& c, int stage)
 {
     const hands::State& s = hands::current();
+    const int           g = gunHand(c);
     Posed               ps;
     if (stage > 0 && posed(ps))
     {
@@ -181,8 +253,8 @@ void sampleGun(GunTest& t, int stage)
         }
         t.samples++;
     }
-    const glm::vec3 shift     = handsShift(HAND_MAIN);
-    const glm::vec3 turn      = handsTurn();
+    const glm::vec3 shift     = handsShift(g);
+    const glm::vec3 turn      = handsTurn(g);
     const float     shiftStep = t.seen ? glm::distance(shift, t.shift) : 0.f;
     const float     turnStep  = t.seen ? glm::distance(turn, t.turn) : 0.f;
     if (stage > 0)
@@ -198,17 +270,29 @@ void sampleGun(GunTest& t, int stage)
         t.turnStep  = za::max(t.turnStep, turnStep);
         if (stage == 2)
         {
-            t.rotHold = gunPitches(t.muzHold);
-            // (Through the hold the body's chamber share is 1 and its stamp share 0: the Raise rows as they are.)
+            t.rotHold = gunPitches(g, t.muzHold);
+            // (Through the hold the body's chamber share is 1 and its stamp share 0: the Raise rows as they are, the
+            // sideways ones (Right, Yaw Left, Roll) times the hand's side from the case; each hand's.)
             const glm::vec3 fwd{za::cos(glm::radians(cl.viewangles[YAW])), za::sin(glm::radians(cl.viewangles[YAW])), 0.f};
             const glm::vec3 right{fwd.y, -fwd.x, 0.f};
-            const glm::vec3 wantShift = fwd * vr_flat_kick_stomp_gun_fwd_raise.value +
-                                        right * vr_flat_kick_stomp_gun_side_raise.value +
-                                        glm::vec3{0.f, 0.f, vr_flat_kick_stomp_gun_up_raise.value};
-            const glm::vec3 wantTurn{vr_flat_kick_stomp_gun_pitch_raise.value,
-                                     vr_flat_kick_stomp_gun_yaw_raise.value,
-                                     vr_flat_kick_stomp_gun_roll_raise.value};
-            t.holdMiss = za::max(t.holdMiss, za::max(glm::distance(shift, wantShift), glm::distance(turn, wantTurn)));
+            setTestRows(); // (for this check alone: sideRows)
+            t.sideRow = vr_flat_kick_stomp_gun_side_raise.value;
+            for (int h = 0; h < HAND_COUNT; h++)
+            {
+                const float     side      = c.side[h];
+                const glm::vec3 wantShift = fwd * vr_flat_kick_stomp_gun_fwd_raise.value +
+                                            right * (side * vr_flat_kick_stomp_gun_side_raise.value) +
+                                            glm::vec3{0.f, 0.f, vr_flat_kick_stomp_gun_up_raise.value};
+                const glm::vec3 wantTurn{vr_flat_kick_stomp_gun_pitch_raise.value,
+                                         side * vr_flat_kick_stomp_gun_yaw_raise.value,
+                                         side * vr_flat_kick_stomp_gun_roll_raise.value};
+                const glm::vec3 handShift = handsShift(h);
+                const float miss = za::max(glm::distance(handShift, wantShift), glm::distance(handsTurn(h), wantTurn));
+                t.holdMiss       = za::max(t.holdMiss, miss);
+                t.sideMiss       = za::max(t.sideMiss, za::abs(stompSide(h) - side));
+                t.sideSeen[h]    = glm::dot(handShift, right);
+            }
+            restoreRows();
             t.holdFrames++;
         }
         t.seen = true;
@@ -263,6 +347,21 @@ void caseChecks(GunTest& t, const GunCase& c)
              t.samples > 0 && t.kneeMin >= kneeClear,
              va("%s: the knee stays at least %g u off every held gun and hand", c.name, kneeClear));
     gunCheck(t, t.holdFrames > 0 && t.holdMiss < 0.05f, va("%s: through the hold the weapons sit at the Raise rows", c.name));
+    // stompside: each hand's sideways rows go its case's way (dual: the left gun's mirrored; one weapon in both hands:
+    // both the way of the hand holding it), measured on the shift: right hand's side times the Right (Raise) row.
+    const float sideRow = t.sideRow;
+    Con_Printf("flat_kick_stomp_gun_test: %s: the sideways shift at the hold %.2f (main) %.2f (off), Right (Raise) %.2f\n",
+               c.name,
+               t.sideSeen[HAND_MAIN],
+               t.sideSeen[HAND_OFF],
+               sideRow);
+    gunCheck(t,
+             t.holdFrames > 0 && t.sideMiss < 1e-3f && za::abs(t.sideSeen[HAND_MAIN] - c.side[HAND_MAIN] * sideRow) < 0.05f &&
+                 za::abs(t.sideSeen[HAND_OFF] - c.side[HAND_OFF] * sideRow) < 0.05f,
+             va("%s: the sideways rows go %s for the main hand, %s for the off hand",
+                c.name,
+                c.side[HAND_MAIN] > 0.f ? "right" : "left (mirrored)",
+                c.side[HAND_OFF] > 0.f ? "right" : "left (mirrored)"));
     // (The drawn gun turns with the pose's hand: its muzzle line tilts up by at least half of Weapon Pitch Up (Raise);
     // the hand's turn is about its own left, the line's pitch about the world's level.)
     const float pitchRaise = vr_flat_kick_stomp_gun_pitch_raise.value;
@@ -322,7 +421,7 @@ void gunStep(GunTest& t)
             glm::vec3           muzzle{0.f};
             t.lastHand[0] = s.pos[0];
             t.lastHand[1] = s.pos[1];
-            t.still       = gunHandsReady(c) && !moved && drawnMuzzle(s, HAND_MAIN, muzzle) ? t.still + 1 : 0;
+            t.still       = gunHandsReady(c) && !moved && drawnMuzzle(s, gunHand(c), muzzle) ? t.still + 1 : 0;
             if (t.still >= stillFrames)
             {
                 t.stage  = GunStage::Kick;
@@ -335,10 +434,10 @@ void gunStep(GunTest& t)
             if (busy())
             {
                 t.stomped = stomping();
-                t.rot0    = gunPitches(t.muz0);
+                t.rot0    = gunPitches(gunHand(c), t.muz0);
                 t.stage   = GunStage::Run;
                 t.frames  = 0;
-                sampleGun(t, stompStage());
+                sampleGun(t, c, stompStage());
                 return;
             }
             Cbuf_AddText("vr_flat_kick_now\n"); // (asked each frame until it takes)
@@ -346,7 +445,7 @@ void gunStep(GunTest& t)
         case GunStage::Run:
         {
             const int stage = stompStage();
-            sampleGun(t, stage);
+            sampleGun(t, c, stage);
             if (stage == 0 && !busy())
             {
                 caseChecks(t, c);
@@ -389,7 +488,10 @@ void stompGunTest_f()
 {
     gunTst    = GunTest{};
     gunTst.on = true;
-    Con_Printf("flat_kick_stomp_gun_test: started\n");
+    Con_Printf("flat_kick_stomp_gun_test: started (his Right, Yaw Left, Roll (Raise) %g %g %g)\n",
+               static_cast<double>(vr_flat_kick_stomp_gun_side_raise.value),
+               static_cast<double>(vr_flat_kick_stomp_gun_yaw_raise.value),
+               static_cast<double>(vr_flat_kick_stomp_gun_roll_raise.value));
 }
 
 } // namespace
