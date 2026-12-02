@@ -17108,6 +17108,46 @@ completely make the two humanoid rigs/poses separate."
   for stompside left out the right-hand super shotgun case: its line wrapped in the filtered output.) The check stays,
   so a change that pushes the knee into a gun still fails. vr_flat_kick_stomp_gun_test 30/0.
 
+## flamemodel: the pyro's flamethrower as its own model; both fuel guns refined, real holes (branch agent/flamemodel, 2026-12-03)
+
+His asks: the flame grunt's gun (the burst rifle recoloured) replaced by ChatGPT's mockup (review/flamemodel/mockup.png);
+then, on the sprayer: "a bit more detailed and refined, with very slightly higher-poly geometry, and real holes for the
+muzzle holes and the valve". Both guns done here (the poison refinement too, not on a branch of its own).
+- Misc/quakevr/make_fuelguns.py builds both (`python Misc/quakevr/make_fuelguns.py [poison] [flame]`):
+  quakevr/progs/vr_poisonsprayer.mdl (1200 triangles, skin 320x344) and vr_flamethrower.mdl (1194, 320x392). Rounder
+  parts (12-sided tubes, collar rings with chamfered edges, the glass 16-sided), a raised gauge bezel, and real holes:
+  the models are MF_HOLEY (mdlgen.write_mdl's new `flags`; the skin's index 255 see-through, as Ironwail draws it), so
+  the poison bell's 3 rows of holes and its mouth's 7 holes, and the flame heat shield's 8x8 holes, are cut through (a
+  soot wall or the barrel behind them); the valve wheels are a rim and 3 spoke bars through a hub, open between; the
+  pilot flame is a crossed card of fullbright blue-to-yellow flame. Skins sharper (crisp edge lines, rivets with
+  shadows, pits and flecks).
+- The flamethrower, from the mockup's side view (K 0.085 units a pixel, its pistol grip's middle at the origin): the
+  scorched flared bell (its throat glowing in fullbright orange), the pilot flame on the neck behind it, the barrel in
+  a holed heat shield, a carry handle, collars, the receiver (a chamfered octagon, worn yellow/black hazard stripes on
+  its sides), a brass gauge and the red valve wheel on top, the blocks and hose fitting at the back, the pistol grip
+  and trigger, a fuel canister with red bands slung under it, a feed pipe to it and a slanted front grip under the
+  barrel. Its barrel line is z 5.78 (above the hand, as the mockup has it: the canister hangs below the barrel and
+  the corner allows z -4.6 at the lowest).
+- vr_adgunart.cpp: variantFile loads the flamethrower for progs/v_gruntgun.mdl#adv6 (the built pyro rifle the fallback);
+  hoseInlet's pyro inlet is its back fitting (-4.675 0 9.69, leaving back and down); pilotLight's tip is on its neck
+  (45.22 0 8.33; the particles flicker over the model's own card).
+- weapons.txt slot 30: muzzle_av at the bell's mouth (54.485 0 5.78), the bayonet under the bell's lip (mnt 54, 1.1);
+  slot 31's muzzle_av at the new mouth (50.15 0 9.095).
+- The off hand on the front grips (hs1, both slots): the hotspot frame is the model as drawn, scaled about the corner,
+  so a model point v is hs = 0.39 v + 0.61 corner (the slot's x/y/z offsets apply to both; vr_view_weapon.cpp
+  hotspotFrame). The sprayer's earlier try (poisonmodel above) used v less the slot's offsets: that put the hand 75
+  model units out, past the muzzle, hence the twisted flat hold; it was the point, not the grip axis. Now slot 30 hs1
+  -9.12 -3.76 -2.71 (the flame's front grip), slot 31 hs1 -7.6 -3.76 -1.88 (the sprayer's front lug); the hand's turn
+  (hs1_pitch/yaw/roll) is the rifle's, left as it was. vr_flatplay_status: the free hand on the hotspot 8.3 (flame) and
+  9.8 (sprayer) units ahead of the held hand, dot 0.98/1.00.
+- Flat first-person framing: there is no per-weapon flat hip offset (fsight_* is the flat aim's sight only); the hip
+  hold is the slot's x/y/z, shared with VR, so it is unchanged.
+- Scene quakevr/scenarios/flame_thrower.txt (a flamethrower grunt and AD's pyro holding it, the gun in your hand);
+  poison_sprayer.txt's hint updated.
+- Tests: flattwohand_test.sh 16/0; humrepl_test.sh (vr_ad_test 219) 65/0; scenario_check.sh. Review images:
+  review/flamemodel/compare_v2.png and review/poisonmodel/compare_v2.png (the mockup's side view over the offline
+  render at the same scale, top and 3/4 renders, close-ups of the nozzle holes, the bell mouth and the wheel, in-game
+  flat shots), review/flamemodel/ingame_twohand_v2.png (both hands on each gun, wide FOV).
 ## enftank: the enforcer's worn fuel tank, its own place on its own pack (branch agent/enftank, 2026-12-02)
 
 His words (2026-12-02): now that the enforcer's backpack is different, its flamethrower / fumigator tank needs its own
