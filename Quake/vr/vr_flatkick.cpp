@@ -2018,6 +2018,7 @@ void init()
     disarmTestInit();                                        // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
     tiltTestInit();                                          // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
     stompTestInit();                                         // vr_flat_kick_stomp_test (Debug > Tests; kickstomp)
+    stompGunTestInit();                                      // vr_flat_kick_stomp_gun_test (Debug > Tests; stomphold)
     spotTestInit();                                          // vr_flat_kick_spot_test (Debug > Tests; kickspot)
     restaggerTestInit();                                     // vr_flat_restagger_test (Debug > Tests; stagger2)
 }
@@ -2096,6 +2097,7 @@ void frame(bool on)
     disarmTestFrame();
     tiltTestFrame();
     stompTestFrame();
+    stompGunTestFrame();
     spotTestFrame();
     restaggerTestFrame();
     Kick& k = st();
@@ -2194,6 +2196,19 @@ glm::vec3 handsShift(int hand)
     }
     const glm::vec3 fwd = levelFwdOf(viewYaw());
     const glm::vec3 right{fwd.y, -fwd.x, 0.f};
+    if (st().stomp)
+    {
+        // stomphold (his words 2026-12-03, words_1203flat2 item 6: "Stomping should raise the held weapon up a bit
+        // (smoothly and quickly), otherwise the knee can intersect with the gun"): a stomp's own offsets, the raise's
+        // (up with the knee, held at the top) blended into the stamp's on the body's curves, eased back with the
+        // recovery (Phase::body: continuous, no snap in or out).
+        const auto mixed = [&p](const Tunable& raise, const Tunable& stamp)
+        { return p.body(za::clamp(raise.value, -24.f, 24.f), za::clamp(stamp.value, -24.f, 24.f)); };
+        const glm::vec3 shift = fwd * mixed(vr_flat_kick_stomp_gun_fwd_raise, vr_flat_kick_stomp_gun_fwd_stamp) +
+                                right * mixed(vr_flat_kick_stomp_gun_side_raise, vr_flat_kick_stomp_gun_side_stamp) +
+                                kickUp * mixed(vr_flat_kick_stomp_gun_up_raise, vr_flat_kick_stomp_gun_up_stamp);
+        return shift;
+    }
     // (His words: in the chamber "pull my hands backwards a little bit", on the extension "pull my hands down even further".)
     const float back  = p.body(za::clamp(vr_flat_kick_hands_back_chamber.value, -24.f, 24.f),
                                za::clamp(vr_flat_kick_hands_back.value, -24.f, 24.f));
@@ -2203,11 +2218,48 @@ glm::vec3 handsShift(int hand)
     return -fwd * back - kickUp * down + right * (hand == HAND_MAIN ? apart : -apart);
 }
 
+glm::vec3 handsTurn()
+{
+    if (!st().stomp)
+    {
+        return glm::vec3{0.f};
+    }
+    const Phase p = phase();
+    if (p.bc <= 0.f && p.be <= 0.f)
+    {
+        return glm::vec3{0.f};
+    }
+    const auto mixed = [&p](const Tunable& raise, const Tunable& stamp)
+    { return p.body(za::clamp(raise.value, -60.f, 60.f), za::clamp(stamp.value, -60.f, 60.f)); };
+    return {mixed(vr_flat_kick_stomp_gun_pitch_raise, vr_flat_kick_stomp_gun_pitch_stamp),
+            mixed(vr_flat_kick_stomp_gun_yaw_raise, vr_flat_kick_stomp_gun_yaw_stamp),
+            mixed(vr_flat_kick_stomp_gun_roll_raise, vr_flat_kick_stomp_gun_roll_stamp)};
+}
+
+glm::vec3 turnedAngles(const glm::vec3& angles, const glm::vec3& turn)
+{
+    if (turn == glm::vec3{0.f})
+    {
+        return angles;
+    }
+    // The hand's own axes (forward, left, up): muzzle up about its left, then to the left about the world's up, then
+    // rolled about the new forward (clockwise seen from behind: its left side up).
+    const glm::mat3 b    = hands::basisOf(angles);
+    const glm::quat tilt = glm::angleAxis(glm::radians(-turn.x), glm::normalize(b[1]));
+    const glm::quat yaw  = glm::angleAxis(glm::radians(turn.y), kickUp);
+    const glm::vec3 fwd  = glm::normalize(yaw * (tilt * b[0]));
+    const glm::quat roll = glm::angleAxis(glm::radians(turn.z), fwd);
+    const glm::vec3 up   = roll * (yaw * (tilt * b[2]));
+    return hands::anglesFromVectors(fwd, up);
+}
+
 void apply(hands::State& s)
 {
+    const glm::vec3 turn = handsTurn();
     for (int h = 0; h < HAND_COUNT; h++)
     {
         s.pos[h] += handsShift(h);
+        s.rot[h] = turnedAngles(s.rot[h], turn);
     }
 }
 
@@ -2374,15 +2426,16 @@ void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::
     {
         return;
     }
-    const Times w    = times();
-    const float t    = static_cast<float>(vr_gametime - k.at);
-    k.posedSeen      = true; // (jumpkick: the test's samples)
-    k.posedLeg.knee  = knee - hip;
-    k.posedLeg.foot  = foot - hip;
-    k.posedLeg.since = t;
-    k.posedLeg.c     = phase().c;
-    k.posedLeg.air   = !onGround();
-    k.posedLeg.hipUp = hip.z - drawnOrigin().z;
+    const Times w     = times();
+    const float t     = static_cast<float>(vr_gametime - k.at);
+    k.posedSeen       = true; // (jumpkick: the test's samples)
+    k.posedLeg.knee   = knee - hip;
+    k.posedLeg.kneeAt = knee;
+    k.posedLeg.foot   = foot - hip;
+    k.posedLeg.since  = t;
+    k.posedLeg.c      = phase().c;
+    k.posedLeg.air    = !onGround();
+    k.posedLeg.hipUp  = hip.z - drawnOrigin().z;
     k.stretchMax = za::max(k.stretchMax, za::max(glm::distance(hip, knee) / thigh, glm::distance(knee, foot) / shin));
     if (t <= w.extendStart())
     {

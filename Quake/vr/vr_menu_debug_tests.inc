@@ -1845,6 +1845,11 @@ za::Vector<Item> pageDebugTests()
             .help("vr_rope_wall_test [x y z yaw length] (flat-screen play, map e4m1): his permanent chain (down the hole at the "
                   "start) taken in the air, climbed down, swung each way, up and down again; every frame no piece of it "
                   "inside the world (it bends round the hole's rim). Ends on a `vr_rope_wall_test: N passed, M failed` line."),
+        command("Test a Rope by the Bridge (e1m1)", "vr_climb_stamina 0; vr_rope_wall_test e1m1")
+            .help("vr_rope_wall_test e1m1 (flat-screen play, map e1m1): his permanent rope by the bridge, walked into from "
+                  "it, climbed up, swung each way, down under the bridge, swung there and up again; every frame no piece "
+                  "of it inside the world (round the bridge's lower edge, off the shaft's wall). Ends on a "
+                  "`vr_rope_wall_test: N passed, M failed` line."),
         toggle("Chains Bend Round Edges", vr_rope_wrap)
             .help("vr_rope_wrap: a climber's rope or chain bends round the world's edge between its top and him (a hole's rim, "
                   "a ledge's lip) and he swings round it. Off: it hangs straight from its top to his hands, through the edge."),

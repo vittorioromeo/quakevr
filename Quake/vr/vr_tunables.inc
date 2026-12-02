@@ -2268,6 +2268,18 @@ QVR_TUNABLE(vr_flat_kick_stomp_push_down, "180") // Stomp (stomp3): Units a seco
 QVR_TUNABLE(vr_flat_kick_stomp_push_along, "60") // Stomp (stomp3): Units a second the stomped ragdoll or prop is pushed along the stomp (forward, level).
 QVR_TUNABLE(vr_flat_kick_stomp_limb_damage, "3.5") // Stomp (stomp3): Times the stomp's damage on a dead ragdoll's poppable limb or head (pops them sooner).
 QVR_TUNABLE(vr_flat_kick_stomp_aim_share, "0.6") // Stomp (stomp3): The share of the way from Ahead to where the crosshair meets the floor the stomp's target moves (0: always Ahead).
+QVR_TUNABLE(vr_flat_kick_stomp_gun_up_raise, "10") // Stomp (stomphold): Units the held weapons (both hands) rise through the knee's raise and hold, so the knee clears them.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_fwd_raise, "6") // Stomp (stomphold): Units the held weapons go forward through the raise and hold.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_side_raise, "0") // Stomp (stomphold): Units the held weapons go to the right through the raise and hold (- to the left).
+QVR_TUNABLE(vr_flat_kick_stomp_gun_pitch_raise, "30") // Stomp (stomphold): Degrees the held weapons tilt muzzle up through the raise and hold.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_yaw_raise, "0") // Stomp (stomphold): Degrees the held weapons turn to the left through the raise and hold.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_roll_raise, "0") // Stomp (stomphold): Degrees the held weapons roll clockwise (seen from behind) through the raise and hold.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_up_stamp, "7") // Stomp (stomphold): Units the held weapons sit up as the foot stamps down and settles (eased back to none with the recovery).
+QVR_TUNABLE(vr_flat_kick_stomp_gun_fwd_stamp, "4") // Stomp (stomphold): Units the held weapons sit forward as the foot stamps down and settles.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_side_stamp, "0") // Stomp (stomphold): Units the held weapons sit to the right as the foot stamps down and settles (- to the left).
+QVR_TUNABLE(vr_flat_kick_stomp_gun_pitch_stamp, "15") // Stomp (stomphold): Degrees the held weapons tilt muzzle up as the foot stamps down and settles.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_yaw_stamp, "0") // Stomp (stomphold): Degrees the held weapons turn to the left as the foot stamps down and settles.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_roll_stamp, "0") // Stomp (stomphold): Degrees the held weapons roll clockwise (seen from behind) as the foot stamps down and settles.
 
 // Flatscreen > Hand Swap (vr_flatswap.cpp; vr_flat_swap_anim)
 QVR_TUNABLE(vr_flat_swap_in, "0.15") // seconds the hands take to meet (the swap is sent as they do)
@@ -3464,3 +3476,4 @@ QVR_TUNABLE(vr_walljump_leg_out, "0.3") // the share of that time the foot takes
 QVR_TUNABLE(vr_walljump_leg_height, "0.45") // where the foot meets the wall: this share of the leg's length under the hip
 QVR_TUNABLE(vr_walljump_leg_reach, "0.95") // the leg's reach to the wall at most, a share of its length (the foot stops short of a farther wall)
 QVR_TUNABLE(vr_walljump_leg_gap, "1.5") // units: the kicking foot's sole stays this far off the wall (a line from the hip to the wall: the foot plants on it, never through it; walljump3)
+QVR_TUNABLE(vr_agrunt_ragfire_downmax, "12") // s: an armed humanoid down this long (since it fell) stops firing and gets up, its get-up forced whatever kept it down (its knockdown think lost; ghostgun); a hand holding it excepted; 0 no limit

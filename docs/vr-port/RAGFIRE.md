@@ -340,3 +340,35 @@ Measured (test 248, sv_random_seed 1, 125 cases, the suite's start):
 Left: test 258 (the rocket launcher 2.55 u into the floor as it falls; he said leave it), 39 (the tug hand's index curl)
 and 231 (AD rows' reach) are not this area. The swivel pushes the parts with a velocity servo: on a slippery or sloped
 floor it may slide more than turn (not seen in the hall).
+
+## 4h. A downed armed humanoid fires only a gun it holds, and always gets up (ghostgun) (branch agent/ghostgun, 2026-12-03)
+
+His flat notes 2026-12-03 item 1: "a knocked-down grunt could not get up. I could not see any weapon in his hands, yet he
+kept facing me and shooting at me ... and he never tried to get up".
+
+- **Cause found:** `HuntTarget` (Quake/game/ai.cpp; every `FoundTarget`) set `think = th_run` on a monster lying as a
+  ragdoll. `VR_AG_TugBegin` calls `FoundTarget` when you grab a downed one's weapon (Grab / Pull, or a VR hand) and it was
+  not already after you. The knockdown's think (`VR_Knockdown_Think`, the only thing that gets it up) was gone for good,
+  while its weapon's own think (`VR_AG_PropThink`) kept calling `VR_AG_RagFire`: still lying, still aiming, still firing,
+  its AI's run frames turning it to you. Now `HuntTarget` keeps a knocked-down one's think and nextthink
+  (`.vr_knockdown` 1 or 2, alive): it is told of you and hunts once up (combat.cpp's pain path already did this).
+- **Most time down:** `vr_agrunt_ragfire_downmax` (tunable, 12 s; Debug > Tunables "Ragfire: Most Time Down"; 0 none).
+  `VR_AG_DownWatch` (vr_armedgrunt_ragfire.cpp, from the prop's think every frame it is down): past it since it fell, its
+  knockdown's think is given back if another took it, and its get-up is made due now; once rising, the knockdown's own
+  rules finish it (`vr_knockdown_getup_force`). A hand holding it (`VR_Knockdown_Held`) or a tug over its weapon keeps it.
+  Past it, ragfire fires no more. A forced get-up prints `ragfire: ... its get-up forced` (developer 1).
+- **Held and drawn:** `VR_AG_RagFireHolds`: ragfire fires only a weapon that is its own (owner), in its hand
+  (`VR_AG_EF_HELD`) and seen (a model, alpha 0 or >= 0.5); refusals counted (`ragfireStats.unheld`). A disarm, a drop or a
+  grab already cleared `.vr_ag_prop` (`VR_AG_DropHeld`); no path was found that hides a held prop while down except the
+  waiting-holder stash (`MG_deferred`, never down), so this is a guard.
+- Paths checked: disarm by kick/shot/grab while down and the fall's drop (all `VR_AG_DropHeld`: record cleared); Gun
+  Collides With Owner (a shape only, never lets go); gore dismemberment (dead bodies only); the knockdown's own timers
+  (bounded by `vr_knockdown_keep_max` / `_getup_force`, except the foegrab lift and ragimpact holds, which need a hand).
+- Test `vr_agrunt_test 259` (`vr_armedgrunt_ghostgun_test.cpp`, ends on `agtest: test 259 over`; Debug > Automation >
+  "Armed Grunts: Downed One Always Gets Up"): told of you while down (think kept, up in time, nothing forced), its think
+  taken (up by downmax 6 s, no shot after), disarmed (no shot after), its gun hidden (no shot after, refusals counted),
+  kept down 40 s (shots before 6 s, none after, forced up): 5 passed 0 failed. 237 33/0, 246 2/0, 248 26/0, 92, 31, 32,
+  74, 75, 236 pass; tunables_test 3/0 + 13/0.
+- Files: Quake/game/ai.cpp, vr_armedgrunt_ragfire.cpp, vr_armedgrunt.cpp, decls/vr_armedgrunt.h,
+  vr_armedgrunt_ghostgun_test.cpp (new), vr_armedgrunt_test.cpp, test_numbers.txt; Quake/vr/vr_tunables.inc,
+  vr_tunables_rows.inc, vr_menu_automation.inc; Misc/quakevr/menu_paths.txt.

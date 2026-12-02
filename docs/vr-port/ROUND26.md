@@ -16755,7 +16755,109 @@ Quake's ammo pickup sound) from `vr_ammo_switch_empty_hand` (default 1: the othe
 skips that rule (Quake/game/weapons.cpp; no other hand to reach for ammo with). The headset's per-hand button keeps it
 (a setting he can turn off). Test: flat_ammo_key_test.sh 19/0 (new: left attacked last still the main hand; nailgun right
 with a left dagger switches ammo, no refusal; a dagger in each hand flips the right one).
+## His e1m1 rope no longer goes through the bridge while climbed (branch agent/ropebridge, 2026-12-03)
 
+His flat note 2026-12-03 item 2: the e4m1 chain reacts almost perfectly, but his e1m1 rope (quakevr/permanent/id1/e1m1.ent
+_permanent 16: 304 long, 2.5 thick, stiffness 0.8, hung in a shaft 23 units off the bridge's side, a wall 39 units east)
+went through the bridge as he climbed it. Measured on his permanent rope itself (the test used to hang a second one on
+it while he climbed his): 53 of 1679 frames with a piece inside, up to 16 units, 84 points in solid. Three causes, none
+the brush-entity or thin-geometry guess (the traces already meet brush entities; the bridge and wall are world):
+- The bob (his weight) was stopped at the world only on the swing's step: a hand over hand down (the bob moved out to
+  the longer radius) and a body's block (moved back by the hands' lever) put it into the shaft's wall. Now every move
+  goes through `bobStopped` (stopped at what it meets, its speed into it gone).
+- Swung in under the bridge, his line from the top meets the bridge's top face first; along it the bob is never in
+  sight, so no pivot was found (and the line cut the slab, 16 units). `wrapPivot` now also searches from the bob's
+  side: its underside leads to the lower edge, the only edge the rope touches (the top is beyond the side's face).
+- The point laid past his weight (the end of the piece his lowest hand holds, ropejitter) went on into the wall he was
+  swung against: stopped at the world now.
+- Test: `vr_rope_wall_test e1m1` (Debug > Tests > Climbable Ropes > Test a Rope by the Bridge): walked into from the
+  bridge, up, swung each way, down under the bridge, swung, up: 3 passed, 0 failed (0 frames, 0 points). e4m1: 3/0.
+  vr_rope_flat_test 13/0; rope_climb_test.sh rope_climb 12/0, rope_jump 6/0, chain_hands 8/0, rope_pump 5/1 (238 of 250
+  units/s, the same before: ROUND26 ropejitter).
+- Open: two edges between the top and him still bend round one (a lip and then a hole: no map of his has it yet).
+
+## A downed armed humanoid fires only a gun it holds, and always gets up (ghostgun) (branch agent/ghostgun, 2026-12-03)
+
+His flat notes 2026-12-03 item 1: "a knocked-down grunt could not get up. I could not see any weapon in his hands, yet he
+kept facing me and shooting at me ... and he never tried to get up".
+
+- **Cause found:** `HuntTarget` (Quake/game/ai.cpp; every `FoundTarget`) set `think = th_run` on a monster lying as a
+  ragdoll. `VR_AG_TugBegin` calls `FoundTarget` when you grab a downed one's weapon (Grab / Pull, or a VR hand) and it was
+  not already after you. The knockdown's think (`VR_Knockdown_Think`, the only thing that gets it up) was gone for good,
+  while its weapon's own think (`VR_AG_PropThink`) kept calling `VR_AG_RagFire`: still lying, still aiming, still firing,
+  its AI's run frames turning it to you. Now `HuntTarget` keeps a knocked-down one's think and nextthink
+  (`.vr_knockdown` 1 or 2, alive): it is told of you and hunts once up (combat.cpp's pain path already did this).
+- **Most time down:** `vr_agrunt_ragfire_downmax` (tunable, 12 s; Debug > Tunables "Ragfire: Most Time Down"; 0 none).
+  `VR_AG_DownWatch` (vr_armedgrunt_ragfire.cpp, from the prop's think every frame it is down): past it since it fell, its
+  knockdown's think is given back if another took it, and its get-up is made due now; once rising, the knockdown's own
+  rules finish it (`vr_knockdown_getup_force`). A hand holding it (`VR_Knockdown_Held`) or a tug over its weapon keeps it.
+  Past it, ragfire fires no more. A forced get-up prints `ragfire: ... its get-up forced` (developer 1).
+- **Held and drawn:** `VR_AG_RagFireHolds`: ragfire fires only a weapon that is its own (owner), in its hand
+  (`VR_AG_EF_HELD`) and seen (a model, alpha 0 or >= 0.5); refusals counted (`ragfireStats.unheld`). A disarm, a drop or a
+  grab already cleared `.vr_ag_prop` (`VR_AG_DropHeld`); no path was found that hides a held prop while down except the
+  waiting-holder stash (`MG_deferred`, never down), so this is a guard.
+- Paths checked: disarm by kick/shot/grab while down and the fall's drop (all `VR_AG_DropHeld`: record cleared); Gun
+  Collides With Owner (a shape only, never lets go); gore dismemberment (dead bodies only); the knockdown's own timers
+  (bounded by `vr_knockdown_keep_max` / `_getup_force`, except the foegrab lift and ragimpact holds, which need a hand).
+- Test `vr_agrunt_test 259` (`vr_armedgrunt_ghostgun_test.cpp`, ends on `agtest: test 259 over`; Debug > Automation >
+  "Armed Grunts: Downed One Always Gets Up"): told of you while down (think kept, up in time, nothing forced), its think
+  taken (up by downmax 6 s, no shot after), disarmed (no shot after), its gun hidden (no shot after, refusals counted),
+  kept down 40 s (shots before 6 s, none after, forced up): 5 passed 0 failed. 237 33/0, 246 2/0, 248 26/0, 92, 31, 32,
+  74, 75, 236 pass; tunables_test 3/0 + 13/0.
+- Files: Quake/game/ai.cpp, vr_armedgrunt_ragfire.cpp, vr_armedgrunt.cpp, decls/vr_armedgrunt.h,
+  vr_armedgrunt_ghostgun_test.cpp (new), vr_armedgrunt_test.cpp, test_numbers.txt; Quake/vr/vr_tunables.inc,
+  vr_tunables_rows.inc, vr_menu_automation.inc; Misc/quakevr/menu_paths.txt.
+## stomphold: the held weapons lift clear of the stomp's knee (branch agent/stomphold, 2026-12-03)
+
+His words (words_1203flat2 item 6): "Stomping should raise the held weapon up a bit (smoothly and quickly), otherwise the
+knee can intersect with the gun. Please add cvars to tweak weapon position offset/rotations during both phases of the
+stomp animations, and blend everything nicely."
+- **What:** during a flat stomp both hands (whatever they hold) take the stomp's own offsets instead of the front kick's
+  Hands rows (which pulled them down into the raised knee): a Raise set (up with the knee, held at the top) blended into a
+  Stamp set as the foot comes down, eased back to none with the recovery, all on the stomp's body curves
+  (`Phase::body(raise, stamp)`: no snap in or out). Position: up, forward, right; turn: pitch up (about the hand's left),
+  yaw left (about the world's up), roll (clockwise seen from behind), applied to the pose's hand angles
+  (`flatkick::handsTurn`, `turnedAngles`; the drawn gun and its muzzle follow, the two-handed stance's free hand stays
+  on the grip).
+- **Tunables** (Debug > Tunables > Front Kick: Stomp: Weapon ... (Raise)/(Stamp)): `vr_flat_kick_stomp_gun_{up,fwd,side,
+  pitch,yaw,roll}_{raise,stamp}`; defaults up 10 / 7, forward 6 / 4, pitch 30 / 15, the rest 0. Measured looking 75 deg
+  down (the guns then point ~65 deg down at the crosshair, the hand at the raised knee's height): with all 0 the knee
+  passes within 0.1-0.7 u of every gun; 6 up + 8 deg was not enough (0.2-0.7 u); the defaults keep it 4.3-6.6 u off.
+- **Files:** vr_flatkick.cpp (handsShift's stomp branch, handsTurn, turnedAngles, apply; Posed::kneeAt), vr_flatkick.hpp,
+  vr_flatkick_stompgun.cpp (the test), vr_tunables.inc / _rows.inc, vr_menu_debug.inc, scenario flatkick_stomp hint.
+- **Test** `vr_flat_kick_stomp_gun_test` 20/0 (Debug > Reports > Front Kick Stomp Weapon Test; flat-screen): a nail
+  pistol, a shotgun, two shotguns, the super shotgun's stance, each stomping at nothing 75 deg down once the hands are
+  still: the knee >= 4 u from every gun's line (hand to drawn muzzle: `flatsight::muzzleInHand` on the pose; `s.muzzle`
+  is the shot's, on the crosshair line) and every hand; the hold exactly the Raise rows; the muzzle line tilting up by
+  at least half of Pitch Up (Raise) (30 gives ~26); the shift and turn in and out with no jump (first frame and the frame
+  after under a quarter of the peak, no step over half). vr_flat_kick_stomp_test 30/0, vr_flat_kick_test 17/0.
+- **Open:** only the 75-deg look is measured; a shallower stomp look (50-60) holds the guns higher already.
+## texstudio: the Texture Studio edits AD's armed death guard and crossbow knight (branch agent/texstudio, 2026-12-03)
+
+His ask (flat8 item 3): "add support for the new AD armed humanoids to the texture studio".
+
+- **What changed for him:** Debug > Tools > Texture Studio's Type row has two more: Death Guard (AD) and Crossbow Knight
+  (AD) (rows 4 and 5, `vr_humstudio_kind` 4/5). Line Up, the sliders, the palette rows, Paint, Show the Masks, the skin's
+  flat view and Save work on them as on the four stock kinds. They need AD's data (present in the id campaign too);
+  without it they line up as knights.
+- **As shipped nothing looks different:** humlook.txt has no `dguard`/`dcrossbow` rows and humlook_masks.txt no keys of
+  theirs, so AD's skins stay as they are until he gives a row a strength and picks their palette rows.
+- **How:** QC `VR_HUM_Look` (Quake/game/vr_humrepl.cpp) no longer zeroes the look of rows >= `VR_AM_DGUARD`: they carry
+  row * 16 + category like the others (the studio picks and keys by the look; an undyed row costs nothing:
+  `instanceRows` returns early). vr_humlook: kinds and mask keys `dguard`, `dcrossbow` (`numKeys` 7, `keyPack` 6,
+  `numKinds`; the files name keys, so older files read the same). Their models are made as they load and are never on
+  disk, so `readTexels` takes the 8-bit skin from `VR_AdArmedModelFile` (AD's skins kept) before the file system.
+  vr_humstudio.cpp: Type range, the skin view's pictures, `vr_humstudio_picktest [first [last]]` up to 5 (default 0..3),
+  and its timeout now names why a body is not pickable (`drawnWhyNot`).
+- **Tests:** humrepl_test.sh (`vr_ad_test 219`) 65/0 (its expected look for AD's knights updated; `VR_HUMT_Cat` gives the
+  death guard's sword melee). `vr_humstudio_picktest 4 5` on `map start`: both kinds drawn, painted, stroke and undo;
+  1 case each failed where the ray at the outermost knight's hand met its neighbour first, the same failure the stock
+  kinds show there today (0..3: 5 such cases, not this change; the 64-unit lineup spacing, which `start` needs: at 72 or
+  80 one end of the row is in a wall). e1m1's start puts the lineup in the walls (none drawn): use `start`.
+  Round trip (scratch/texstudio_roundtrip.py): a table and masks with dguard/dcrossbow rows, keys and a paint line read
+  (`vr_humlook_reload`) and saved back by `vr_humstudio_save` with every shipped row kept: PASS.
+- **Open:** the picktest's neighbour cases (all kinds) want a wider lineup on a bigger map or a ray filtered to the
+  entity under test; BACKLOG material, not done here.
 ## A hit flinches the hit player's hands alone (branch agent/hitflinch, 2026-12-03)
 
 His item 5 (flat8): in splitscreen a hit on one player flinched every player's hands. The pain knock (Quake/vr/vr_painknock.cpp,
