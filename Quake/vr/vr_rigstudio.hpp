@@ -14,6 +14,8 @@
 #include "vr_rigpose.hpp"
 #include "vr_posestudio.hpp"
 
+struct edict_s; // (progs.h: edict_t)
+
 namespace qvr::rigstudio
 {
 
@@ -61,5 +63,28 @@ void               drawn(const entity_t* e, int numBones, const rigpose::Rigid* 
 
 // VR_FlatAdsFov: the studio's ortho view's fov (else `basefov`).
 [[nodiscard]] float fov(float basefov);
+
+// The VR Pose Studio's Aim page (posepar2, docs/vr-port/POSE_PARITY.md): Align to Target on its subject, the flat
+// studio's own solver (vr_rigstudio_aimline.cpp). vrAimSubject: each frame the page aims, the subject's note and the
+// aim target (world; its weapons' drawn matrices kept from then on); vrAimError: weapon `hand`'s barrel off the target
+// (degrees: yaw + left, pitch + up; false: not drawn); vrAlignStart: key `code` turned (Also Move: placed too) until
+// the barrels point at the target (the caller keeps its own undo); vrAlignFrame: its steps (each frame); vrAlignResult:
+// the last VR run's errors, true when it ended under 0.1 degrees.
+void                      vrAimSubject(const posestudio::Note& n, const glm::vec3& aim);
+[[nodiscard]] bool        vrAimError(int hand, float& yaw, float& pitch);
+bool                      vrAlignStart(int code, bool alsoMove);
+void                      vrAlignFrame();
+[[nodiscard]] bool        vrAlignBusy();
+void                      vrAlignCancel();
+[[nodiscard]] const char* vrAlignStatus();
+bool                      vrAlignResult(float& errR, float& errL);
+
+// The Problems window's measure (rigqol) of note `n`'s key as it stands (the VR Pose Studio's Helpers page): its
+// issues' bits (0: none) and their text ("hand out of reach 1.2 u, ...") in `out`.
+unsigned keyProblems(const posestudio::Note& n, char* out, int size);
+
+// The bayonet kept on armed humanoid `e`'s one gun each frame (Subject > Bayonet; mode 0 as spawned, 1 on where one
+// fits, 2 off): the flat studio's subject's, and the VR Pose Studio's Subject page's.
+void keepBayonet(::edict_s* e, int mode);
 
 } // namespace qvr::rigstudio

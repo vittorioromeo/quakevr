@@ -467,10 +467,12 @@ void makeSubject()
 // The subject's bayonet (Subject > Bayonet, the Dazzle Studio's tick moved here; dazzlerig): on its one gun when asked
 // and one fits it (weapons.txt att1_ok, as QC VR_AGR_MaybeBayonet's), taken off when asked off (a spawn's chance
 // bayonet too), else as it spawned. Kept each frame (its weapon is made a few frames after it).
-void keepBayonet(edict_t* subject)
+} // namespace
+
+void qvr::rigstudio::keepBayonet(edict_t* subject, int mode)
 {
     const progs::FieldOffsets& f = progs::fields();
-    if (st.choice.bayonet == 0 || f.vr_ag_prop < 0 || f.weaponinst < 0 || f.wi_attach < 0)
+    if (mode == 0 || f.vr_ag_prop < 0 || f.weaponinst < 0 || f.wi_attach < 0)
     {
         return;
     }
@@ -483,15 +485,18 @@ void keepBayonet(edict_t* subject)
     edict_t*   rec  = PROG_TO_EDICT(progs::fieldInt(p, f.weaponinst));
     const bool fits = attach::mount(weapons::slotForName(PR_GetString(p->v.model)), attach::Bayonet).fits;
     float&     on   = progs::fieldFloat(rec, f.wi_attach);
-    if (st.choice.bayonet == 1 && fits)
+    if (mode == 1 && fits)
     {
         on = static_cast<float>(attach::Bayonet);
     }
-    else if (st.choice.bayonet == 2 && on == static_cast<float>(attach::Bayonet))
+    else if (mode == 2 && on == static_cast<float>(attach::Bayonet))
     {
         on = 0.f;
     }
 }
+
+namespace
+{
 
 // The Dazzle Shield picked in the Pose Studio Data window (or the Pose Keys tool's pose): the subject shields its eyes.
 bool dazzleShown()
@@ -529,7 +534,7 @@ void holdSubject(edict_t* e)
     {
         progs::setFieldFloat(e, progs::fields().vr_ag_dazzle_hold, hold);
     }
-    keepBayonet(e);
+    rigstudio::keepBayonet(e, st.choice.bayonet);
 }
 
 // The model to edit: the subject's (its data from the files, or empty).

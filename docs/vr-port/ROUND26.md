@@ -17480,3 +17480,31 @@ of the player."
   channel and fist gap -1.5 to -1.7 cm (wrapped) on all 4 (before: 1.25 cm and +2.9 to +3.4 cm, 4/4 failed). `both`
   (cycle, health-box forcegrab) 7/0 and 3/0; mp_grab 14/0. Seen in a screenshot: the bayonet upright in the fist, the
   blade past the thumb.
+## posepar2: the VR Pose Studio's Subject, Aim, Strike and Helpers pages (branch agent/posepar2, 2026-12-03)
+
+Continues posepar (his note, vrragtriggers 2026-12-02 17:20: everything on the flat Rig Studio's ImGui "in some way" in
+VR). Four more pages after Snapshots, `Quake/vr/vr_posepages.cpp` (the panel asks it for 21 slots a page: rows 1-7 of
+three); the table and the pages in docs/vr-port/POSE_PARITY.md. Gap ceiling 135 -> 110.
+
+- **Subject** (the Subject menu): < Kind >, < Right > (Fists first), < Left > (None first, what pairs), Bayonet (As
+  Spawned, On, Off: kept on its one gun each server frame; `rigstudio::keepBayonet` now shared), Armour (live:
+  `agarmor::give`), < Piece > On/Off, All / No Pieces, From Subject, Respawn (QC VR_RigStudio_Remove, then
+  `box3d::spawnClass` where it stood with "weapon" / "weapon2"; the right's code read from the new field `vr_ag_code`
+  in vr_fields.inc, the left's by its prop's model). The picks follow the subject until one is changed.
+- **Aim** (Aim Target, Align to Target, Subject Aims, Dazzle Live): the subject's `.vr_rs_aim` / `.vr_rs_aimon` set in
+  posestudio::qcHold (put back on another subject or on leaving); the target placed at the off hand, following it or
+  the head, Reset (ahead), X/Y/Z steps; Align is the flat studio's own solver (vr_rigstudio_aimline.cpp: its subject
+  the flat one or the VR one, `rigstudio::vrAlign*`; the VR studio keeps its own undo step); Right / Left readouts
+  (yaw, pitch off the target). Aim is off by default in VR (the game's own aim as before).
+- **Strike**: < Strike >, < Key > through `agpose::actKeys` (in-betweens too; the other pages edit the key shown),
+  [-] Place [+], Default Time, Add Key After (halfway to the next key; places taken with equal phase lengths: VR has no
+  QC act times), Remove Key.
+- **Helpers**: Problems (rigqol's measure of the subject's key, `rigstudio::keyProblems`), Undo History (each step:
+  what changed, how long ago; Back to Here). An undo step carries its time.
+- **Test** `vr_scenario posestudio_pages; vr_posestudio_test_pages2` (frame-driven; ends on `posestudio pages2: N
+  passed, M failed`): 32 passed (the respawn with the weapon and armour, the aim fields, Align under 0.1 degrees, the
+  strike keys, Back to Here, Cancel). `vr_posestudio_test_pages` 30 passed. `vr_posestudio_test_pages2 shots`: the
+  four pages screenshotted (C:/OHWorkspace/qvr-kit/review/posepar2/pages.png).
+- **Still gaps (110)**: bone-level authoring (Outliner, Properties, rest pose, bone poses, Auto Key, weights, display
+  modes), Sequences and the Timeline, Range of Motion, the onion skin, IK ghosts and the strike timeline's playhead rows,
+  Compare and Ghost, the Problems scans (Scan All / This Class, Go, Auto-Fix, Clear).

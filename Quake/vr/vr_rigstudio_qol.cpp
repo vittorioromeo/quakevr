@@ -2831,3 +2831,17 @@ void qolInit()
 }
 
 } // namespace qvr::rigstudio::detail
+
+// The VR Pose Studio's Helpers page (posepar2): the Problems window's measure of one note's key, as its row says it.
+unsigned qvr::rigstudio::keyProblems(const posestudio::Note& n, char* out, int size)
+{
+    Row   r;
+    float worst[numIssues];
+    r.flags = rigstudioQolMeasure(n, worst, false);
+    for (int k = 0; k < numIssues; k++)
+    {
+        r.worst[k] = worst[k];
+    }
+    describe(r, out, size);
+    return r.flags;
+}
