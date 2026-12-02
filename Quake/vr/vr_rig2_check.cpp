@@ -1145,8 +1145,11 @@ bool measurePose(qmodel_t* model, const Pose& pose, Faults& out)
     return true;
 }
 
+void reachInit(); // vr_rig2_reach (vr_rig2_reach.cpp)
+
 void init()
 {
+    reachInit();
     Cmd_AddCommand("vr_rig2_check", check_f);
     Cmd_AddCommand("vr_rig2_info", info_f);
     Cmd_AddCommand("vr_rig2_draw_info", drawInfo);

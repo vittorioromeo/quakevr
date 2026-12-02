@@ -283,6 +283,12 @@ za::Vector<Item> pageDebugAutomation()
                   "separate: every shipped key, IK stretch and grip of the crossbow knight equal to the death guard's "
                   "(both start equal), a tweak of either leaves the other as it is, both ways (adunshare: N passed, "
                   "M failed)."),
+        command("AD Knights: Weapons to the Chest", "vr_rig2_reach test")
+            .help("vr_rig2_reach test (no map needed): the death guard's and crossbow knight's arm limits (their rig "
+                  "files) against the ones before adikrelax: a two-handed weapon comes within 2.5 units in front of "
+                  "the chest's axis at the upper chest, a pistol and a two-handed weapon at least as close as before, "
+                  "each wrist over a unit nearer its shoulder (rig2reach: N passed, M failed). "
+                  "`vr_rig2_reach <model> [elbow <max>] [forward <max>] [in <min>]` tries other limits."),
         command("AD Knights: Hands on the Weapon in Every Key", "vr_agrunt_test 231")
             .help("vr_agrunt_test 231 (with Arcane Dimensions' data, vrtesthall): the death guard, then the crossbow "
                   "knight, through ten weapon sets and every key of their own pose kinds, held as the Pose Studio "
