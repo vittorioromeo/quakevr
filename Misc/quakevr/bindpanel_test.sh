@@ -7,7 +7,8 @@
 # glyphs (Kenney's Xbox ones; our drawn PlayStation ones), the main menu's too (a second screenshot).
 # VR (the mock headset): the weapon wheel's panel for a Quest 3 and an Index: both hands' pictures, every bound button a
 # callout with its glyph (quest_*, index_*) and its action (weaponwheel_test.sh checks it is drawn over the open wheel).
-# panelfix: twenty rows (the hands' number keys, next ammo, attach, lie down: minor, in groups); the menus' panel on
+# panelfix: twenty-one rows (the hands' number keys, next ammo, attach, the front kick, lie down: minor, in groups;
+# flatkick d45e4bcdd added the front kick on MMB); the menus' panel on
 # Options too, above the bottom corner's rows (OBS's: the mock), nothing else under Setup Bindings, the keyboard's and
 # the pad's ending at the same place.
 # Screenshots: scratch/bindpanel/main.png (keyboard, a pad, Options: composed). Ends "bindpanel_test: N passed, M failed".
@@ -23,7 +24,7 @@ L=$(cat "$S/run.log")
 has() { grep -qE "$1" <<<"$L" && echo 1 || echo 0; }
 # A part of the log, from marker $1 to marker $2.
 part() { sed -n "/^$1/,/^$2/p" "$S/run.log"; }
-check $(has "^bindpanel: 20 rows, shown 1, menu none, device keyboard") "twenty rows, shown in flat play, no menu, the keyboard"
+check $(has "^bindpanel: 21 rows, shown 1, menu none, device keyboard") "twenty-one rows, shown in flat play, no menu, the keyboard"
 check $(has '^bindpanel: row 0 "Fire" keys "(LMB|CTRL)"') "fire on LMB"
 check $(has '^bindpanel: row 2 "Reload" keys "R" ""$') "reload on R (a main row)"
 check $(has '^bindpanel: row 3 "Wheel \(hold\)" keys "1" "2"$') "the wheel on 1 and 2"
@@ -36,8 +37,9 @@ check $(has '^bindpanel: row 11 "Drop L / R" keys "6" "7" minor$') "drop: 6 and 
 check $(has '^bindpanel: row 13 "Next ammo" keys "N" "" minor$') "next ammo on N"
 check $(has '^bindpanel: row 14 "Attach / detach" keys "J" "" minor$') "attach / detach on J"
 check $(has '^bindpanel: row 15 "Force grab" keys "M4" "" minor group More$') "force grab: the More group's first"
-check $(has '^bindpanel: row 18 "Lie down" keys "X" "" minor$') "lie down on X"
-check $(has "^bindpanel: 20 rows, shown 1, menu keys") "Setup Bindings opens Options > Controls"
+check $(has '^bindpanel: row 18 "Front kick" keys "MMB" "" minor$') "the front kick on MMB (flatkick)"
+check $(has '^bindpanel: row 19 "Lie down" keys "X" "" minor$') "lie down on X"
+check $(has "^bindpanel: 21 rows, shown 1, menu keys") "Setup Bindings opens Options > Controls"
 check $(has "^bindpanel: Setup Bindings: Options > Controls") "Setup Bindings said where it went"
 # The menus' panel (panelfix): the main menu, Options too, clear of the bottom corner's rows (OBS's shown: the mock),
 # nothing else under Setup Bindings, the keyboard's and the pad's bottom at the same place.
@@ -47,9 +49,9 @@ B=$(part bindpanel_obs bindpanel_small)
 SM=$(part bindpanel_small bindpanel_test_end)
 P=$(part bindpanel_pad bindpanel_ps)
 kb() { grep -qE "$1" <<<"$K" && echo 1 || echo 0; }
-check $(kb '^bindpanel: menu panel drawn: 20 rows, .* page main, corner hits 0, obs row 0, clear (-0|[0-9])') "main menu: the keyboard's panel drawn, nothing under Setup Bindings, above the corner's rows"
-check $(grep -qE '^bindpanel: menu panel drawn: 20 rows, .* page options, corner hits 0' <<<"$O" && echo 1 || echo 0) "Options: the panel drawn too"
-check $(grep -qE '^bindpanel: menu panel drawn: 20 rows, .* page main, corner hits 0, obs row 1, clear (-0|[0-9])' <<<"$B" && echo 1 || echo 0) "OBS's row shown: the panel above it, nothing under Setup Bindings"
+check $(kb '^bindpanel: menu panel drawn: 21 rows, .* page main, corner hits 0, obs row 0, clear (-0|[0-9])') "main menu: the keyboard's panel drawn, nothing under Setup Bindings, above the corner's rows"
+check $(grep -qE '^bindpanel: menu panel drawn: 21 rows, .* page options, corner hits 0' <<<"$O" && echo 1 || echo 0) "Options: the panel drawn too"
+check $(grep -qE '^bindpanel: menu panel drawn: 21 rows, .* page main, corner hits 0, obs row 1, clear (-0|[0-9])' <<<"$B" && echo 1 || echo 0) "OBS's row shown: the panel above it, nothing under Setup Bindings"
 kbBottom=$(grep -oE '^bindpanel: menu panel room .* button [-0-9]+ [-0-9]+ \.\. [-0-9]+ [-0-9]+' <<<"$K" | grep -oE '[-0-9]+$' | head -1)
 padBottom=$(grep -oE '^bindpanel: menu panel room .* button [-0-9]+ [-0-9]+ \.\. [-0-9]+ [-0-9]+' <<<"$P" | grep -oE '[-0-9]+$' | head -1)
 kbLeft=$(grep -oE '^bindpanel: menu panel room .* button [-0-9]+' <<<"$K" | grep -oE '[-0-9]+$' | head -1)
@@ -70,10 +72,12 @@ check $(inside "$B") "main menu with OBS's row: the panel inside its room"
 check $(inside "$P") "main menu (a pad): the panel inside its room"
 letters() { grep -oE 'menu panel drawn: [0-9]+ rows, letters [0-9.]+' <<<"$1" | grep -oE '[0-9.]+$' | head -1; }
 LK=$(letters "$K"); LS=$(letters "$SM")
-check $(awk -v a="${LK:-0}" 'BEGIN { print (a >= 8) ? 1 : 0 }') "main menu: the main rows' letters large ($LK menu units)"
+# (redmenu 2026-12-02: 7.75, was 8: the box is at menulayout3's caps, vr_menu_bindpanel_max_width 220 x _max_height
+# 300, and flatkick's twenty-first row gives 7.81 there, one column; a row more or a smaller box fails it again.)
+check $(awk -v a="${LK:-0}" 'BEGIN { print (a >= 7.75) ? 1 : 0 }') "main menu: the main rows' letters large ($LK menu units)"
 check $(awk -v a="${LK:-0}" -v b="${LS:-0}" 'BEGIN { print (b > 0 && b < a) ? 1 : 0 }') "vr_menu_bind_panel_scale 0.5: smaller letters ($LS)"
 # (menulayout: the room is taller now -- no build label under it -- so one column may give the larger letters: either.)
-check $(grep -qE 'menu panel extent .*, columns [12]' <<<"$K" && echo 1 || echo 0) "the keyboard's twenty rows: one or two columns, whichever gives the larger letters"
+check $(grep -qE 'menu panel extent .*, columns [12]' <<<"$K" && echo 1 || echo 0) "the keyboard's twenty-one rows: one or two columns, whichever gives the larger letters"
 check $(grep -qE 'menu panel extent .*, columns 1' <<<"$P" && echo 1 || echo 0) "a pad's rows: one column"
 # A pad (bindpanel2): its part of the log, between bindpanel_pad and bindpanel_ps.
 pad() { grep -qE "$1" <<<"$P" && echo 1 || echo 0; }

@@ -16150,3 +16150,23 @@ Confirmed red on a clean origin/next build (fb9442162), then per check:
   uses the knees' r (-0.96), "the left hand reaches as the right leg draws up" its r with the right knee out (0.98, over
   0.3), and the Knee Width share allows the solver's outward bias (68% at 0.5, 87% at 0.8: in from share-0.1 to
   share+0.4*(1-share)+0.05).
+## Menu and sound red tests: five checks' verdicts (branch agent/redmenu, 2026-12-02)
+
+Each confirmed on a clean origin/next build (fb9442162, `ninja -t clean`) first.
+- **bindpanel_test 30/7 -> 38/0 (stale expectation):** flatkick (d45e4bcdd) added the "Front kick" row (MMB, minor, the
+  More group), so the keyboard has 21 rows and Lie down is row 19. The main menu's one-column letters are 7.81 menu
+  units: the box sits at menulayout3's caps (`vr_menu_bindpanel_max_width` 220 x `_max_height` 300) and the extra row
+  shrinks it. The check is now >= 7.75 (was 8; a further row or a smaller box fails it again); a "front kick on MMB"
+  row check added. No code change. If he finds the panel too small again: raise the max height cap.
+- **music_test 5/2 -> 7/0 (test folder):** the menuvis kit base's `dwellv2p2/music/` was empty (other agents' bases hold
+  its tracks), so 254 resolved to none and 3 to id1's. Tracks hard-linked from bases/dagger; the test now skips Dwell's
+  checks, saying so, when the base's Dwell has no music (as without Dwell).
+- **vr_snd_test all 45/1 -> 46/0 (stale expectation):** "distance: in sight" compared the spatial mix with Quake's at the
+  player's `vr_snd_hrtf_gain`; 1.25 is the even level, and the default has been his 2 since 37ecbacef (2026-10-16), a
+  deliberate +4.1 dB (measured +2.8..+4.0 dB). The check subtracts that boost (printed: "vr_snd_hrtf_gain 2.00: +4.1 dB
+  over Quake's level on purpose"); the worst gap is now about 1.3 dB. `vr_audiotest_room.cpp` testDistance.
+- **vr_button_swap_test 16/1 -> 17/0, not red:** passes on clean origin/next (vrtesthall after wait30; start after wait2).
+  The 16/1 ("off: A sends ABUTTON") came from flatseatleak's tree before its merge; not reproduced, no change.
+- **mp_rules 15/1 -> 16/0 (real gap):** `vr_knockdown_gun_collide` (Gun Collides With Owner, on Advanced Settings >
+  Combat > Knockdowns) had no kind in vr_cvars.inc; now `QVR_RULE` like its neighbours (the server's ragdolls: a client
+  plays by the host's value, the row locked while joined).

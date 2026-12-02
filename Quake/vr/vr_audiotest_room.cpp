@@ -604,6 +604,12 @@ void testDistance(Result& res)
         lis.pos.y,
         lis.pos.z,
         upm);
+    // The setting's own boost: vr_snd_hrtf_gain 1.25 is as loud as Quake's panning, all round (vr_cvars.inc); the
+    // shipped 2 (his, 37ecbacef 2026-10-16: sounds 5-10 m away were too quiet) is 4.1 dB over it on purpose. The check
+    // is the spatial mix's level by distance against Quake's, less that boost (redmenu 2026-12-02).
+    constexpr float evenGain = 1.25f;
+    const float     boostDb  = 20.f * za::log10(za::max(f.hrtfGain, 1e-3f) / evenGain);
+    Con_Printf("snd_test distance: vr_snd_hrtf_gain %.2f: %+.1f dB over Quake's level on purpose\n", f.hrtfGain, boostDb);
     float worst = 0.f;
     for (int h = 0; h < 4; h++)
     {
@@ -704,10 +710,11 @@ void testDistance(Result& res)
                 air / n,
                 guessed,
                 spatial - quake);
-            worst = za::max(worst, static_cast<float>(za::abs(spatial - quake)));
+            worst = za::max(worst, static_cast<float>(za::abs(spatial - quake - boostDb)));
         }
     }
-    res.check("distance: in sight, as loud as Quake's mix (within 3 dB; a contact too)", worst < 3.f);
+    res.check("distance: in sight, as loud as Quake's mix (within 3 dB, less vr_snd_hrtf_gain's boost; a contact too)",
+              worst < 3.f);
 }
 
 void testHands(Result& res)
