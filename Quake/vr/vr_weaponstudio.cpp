@@ -98,25 +98,20 @@ struct Rule
 };
 
 const Rule rules[] = {
-    {"w_", Group::Weights, 2},
-    {"reload_", Group::Reload, 7},
-    {"em_", Group::Embedded, 3},
-    {"embed", Group::Embedded, 0},
-    {"bl_", Group::Blade, 3},
-    {"hol_", Group::Holstered, 4},
-    {"torch_", Group::Flashlight, 6},
-    {"wpnbtn", Group::Ammo, 0},
-    {"wpntxt", Group::Ammo, 0},
-    {"stock_", Group::Stock, 6},
-    {"hs", Group::Hotspots, 4},
-    {"2h_", Group::TwoHanded, 3},
-    {"fgr_", Group::Fingers, 4},
-    {"muzzle_", Group::Muzzle, 7},
-    {"shot_", Group::Muzzle, 5},
-    {"ch_", Group::Muzzle, 3},
-    {"fx_", Group::Effects, 3},
-    {"whole_", Group::Placement, 6},
-    {"hand_only_", Group::Placement, 10},
+    {"w_", Group::Weights, 2},        {"reload_", Group::Reload, 7},
+    {"em_", Group::Embedded, 3},      {"embed", Group::Embedded, 0},
+    {"bl_", Group::Blade, 3},         {"hol_", Group::Holstered, 4},
+    {"torch_", Group::Flashlight, 6}, {"wpnbtn", Group::Ammo, 0},
+    {"wpntxt", Group::Ammo, 0},       {"stock_", Group::Stock, 6},
+    {"hs", Group::Hotspots, 4},       {"2h_", Group::TwoHanded, 3},
+    {"fgr_", Group::Fingers, 4},      {"muzzle_", Group::Muzzle, 7},
+    {"shot_", Group::Muzzle, 5},      {"ch_", Group::Muzzle, 3},
+    {"fsight_", Group::Muzzle, 1},    {"att1_", Group::Ammo, 0},
+    {"att2_", Group::Ammo, 0},        {"mnt_", Group::Placement, 0},
+    {"skewer_", Group::Blade, 0},     {"throw_", Group::Blade, 0},
+    {"rev_2h_", Group::TwoHanded, 0}, {"rev_thumb_", Group::Fingers, 0},
+    {"rev_", Group::Placement, 0},    {"fx_", Group::Effects, 3},
+    {"whole_", Group::Placement, 6},  {"hand_only_", Group::Placement, 10},
     {"hand_", Group::Placement, 5},
 };
 
@@ -140,6 +135,8 @@ const Exact exactNames[] = {
     {"anygrip_mode", Group::Placement},
     {"inherit", Group::Identity},
     {"id", Group::Identity},
+    {"pickup_tier", Group::Identity},
+    {"rev", Group::Placement},
 };
 
 [[nodiscard]] bool hasWord(const char* name, const char* word)
@@ -1197,6 +1194,9 @@ void testFrame()
         {
             check(weapons::heldSlot(1) < 0 || st.slot == weapons::heldSlot(1), "the held weapon's slot chosen");
             check(detail::tableSize == static_cast<int>(weapons::Key::Count), "every weapon key has a page");
+            for (int i = 0; i < detail::tableSize; i++)
+                if (detail::tableEntries[i].group == Group::Other)
+                    Con_Printf("weaponstudio test: ungrouped key %s\n", detail::tableEntries[i].name); // (names the culprit)
             check(detail::uncovered() == 0, "none of them left ungrouped");
             int empty = 0;
             for (int g = 0; g < static_cast<int>(Group::Other); g++)
@@ -1928,6 +1928,7 @@ namespace
     return false;
 }
 
+
 void startTest()
 {
     if (VR_IsActive())
@@ -1937,6 +1938,16 @@ void startTest()
     }
     if (otherToolOpen())
         return;
+    // A weapon in the main hand to measure and align (a fresh map starts with empty hands: step 7 had nothing held).
+    // Given first, the test restarted once the game's frames have put it in the hand.
+    if (!st.testGiven)
+    {
+        st.testGiven = true;
+        Cbuf_InsertText(
+            "vr_test_give_wid 1; impulse 149; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; vr_weaponstudio_test\n");
+        return;
+    }
+    st.testGiven = false;
     // What it moves and lets go of, put back at its end (testVerdict).
     st.testHold      = st.hold;
     st.testWinPlaced = st.winPlaced;
