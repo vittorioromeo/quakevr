@@ -444,20 +444,12 @@ eyes and blends a two-handed gun into its one-handed hold; `VR_AGAI_Accuracy` di
 
 BACKLOG.md keeps a one-line pointer to each; remove an item here when it ships.
 
-### The enforcer's backpack made a real one (author, 2026-11-02)
-
-His words: "For the enforcer, please make it a lift zone only for now. Add a backlog item to make it a real backpack."
-Today (archive/ROUND23.md, "Lift only") an armed enforcer, whatever it holds, has only a lift zone on the pack baked into
-vrenforcer.mdl (`agarmor::bakedPackLo`, `.vr_wp_baked`): it can't come off, nothing counts on it, its loot is its own. To make it real: split the pack's vertices out of the model
-(behind `Wearer::backCut` -10.5, mostly on the chest bone) so they hide when it comes off (a mesh split or a skin), a
-matching detached prop (backpack.mdl is smaller and looks different), and the back underneath, probably unpainted, painted.
-Then the usual three parts as the grunt's: the anchor, the ragdoll box, the loot through `VR_WP_DeathLoot`; drop
-`.vr_wp_baked`. (His note 2026-11-03 02:25:39: a melee-only enforcer stays liftable while the model shows the pack.)
-
 ### Worn backpacks for AD's armed humanoids (author, 2026-11-02)
 
 The rule (archive/ROUND23.md, "Lift only"): armed humanoids that carry a ranged weapon wear a real backpack; melee-only or unarmed
-ones none. Grunts, knights and death knights follow it. AD's own humanoids (AD's variants are never armed:
+ones none. Grunts, knights and death knights follow it. The enforcer always wears its own (ROUND26 "enfpack": cut out of
+vrenforcer.mdl into progs/vrenfpack.mdl by make_vrgrunt.py, worn where the model had it, `agarmor::PackFit::own`; Worn
+Backpacks > Enforcers its fit and weight). AD's own humanoids (AD's variants are never armed:
 `VR_AGR_ADVariant`) need arming first (rows, rigs, shells), then the anchor (`agarmor::packRest`), the ragdoll box
 (`createRagdollPack`: the rig's `chest` bone) and the loot. Cost: archive/PERF_1102.md measured the worn packs (`limbpiece` 0.97 ms
 a frame in E1M1's fight with 29 wearers, cut by about that much with one look a wearer (`box3d::wornPackAll`) and one link a

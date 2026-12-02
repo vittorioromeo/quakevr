@@ -89,6 +89,7 @@ void plateWhere(struct edict_s* ent, int piece, int what, float* out);
 // lately: the chest's frame as hitmodel's frame poses it, else its rest pose where it stands), behind its back's surface at
 // its upper chest, its kind's vr_worn_backpack_<kind>_scale large, moved and turned by its _x/_y/_z/_pitch/_yaw/_roll. `origin`
 // the pack model's, `axes` its forward, left, up; `mid`, `half` its box (half sizes along those axes). False: not a wearer.
+// The enforcer wears its own pack (progs/vrenfpack.mdl, cut out of its model: enfpack) where the model had it.
 [[nodiscard]] bool packWhere(struct edict_s* ent,
                              glm::vec3&      origin,
                              glm::mat3&      axes,
@@ -99,12 +100,14 @@ void plateWhere(struct edict_s* ent, int piece, int what, float* out);
 // `mid`, `half` its box in its own space (packModelBox). The bone it rides: packBone (the rig's "chest"; -1 none).
 [[nodiscard]] bool packRest(struct edict_s* ent, glm::vec3& restOrigin, glm::mat3& restAxes, glm::vec3& mid, glm::vec3& half);
 [[nodiscard]] int packBone(struct edict_s* ent);
-// Whether `ent`'s pack is in its model (the enforcer's: packRest the box round it, its lift zone; shots meet the model).
-[[nodiscard]] bool packBaked(edict_t* ent);
-// The pack model's box in its own space at `ent`'s kind's size (vr_worn_backpack_<kind>_scale), or at `size`: its
-// middle and half sizes (units).
+// The pack model's box in its own space at `ent`'s kind's size (vr_worn_backpack_<kind>_scale), or progs/backpack.mdl's
+// at `size`: its middle and half sizes (units). packEntityBox: the box of the pack entity `pack` by its model (the
+// enforcer's own or backpack.mdl) at `size`.
 void packModelBox(edict_t* ent, glm::vec3& mid, glm::vec3& half);
 void packModelBoxSized(float size, glm::vec3& mid, glm::vec3& half);
+void packEntityBox(edict_t* pack, float size, glm::vec3& mid, glm::vec3& half);
+// The weight of `ent`'s worn pack on its ragdoll (kg): vr_worn_backpack_mass, the enforcer's vr_worn_backpack_enforcer_mass.
+[[nodiscard]] float packMass(edict_t* ent);
 // Mod_LoadModel (VR_DerivedModelFile): "<model>#plate<piece>"'s .mdl file (VR_HeapMalloc'd), or null.
 [[nodiscard]] unsigned char* derivedFile(const char* name, unsigned int* path_id);
 // Mod_LoadModel, before a model made by derivedFile is read (VR_SharedSkinsSource): the model whose skins its own are,

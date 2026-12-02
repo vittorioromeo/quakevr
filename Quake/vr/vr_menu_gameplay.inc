@@ -457,7 +457,25 @@ void armedGripsDragMode()
         open("Knights", pageIndex(pageArmedPackKnight)).help("Where the pack sits on a knight's back; changes show at once."),
         open("Death Knights", pageIndex(pageArmedPackDKnight))
             .help("Where the pack sits on a death knight's back; changes show at once."),
+        open("Enforcers", pageIndex(pageArmedPackEnforcer))
+            .help("Where an enforcer's own pack sits on its back, and its weight; changes show at once."),
         row(opt::vr_worn_backpack_mass),
+    };
+}
+
+// Worn Backpacks > Enforcers (agarmor::packRest reads them each frame): its own pack (progs/vrenfpack.mdl, enfpack).
+[[nodiscard]] za::Vector<Item> pageArmedPackEnforcer()
+{
+    return {
+        header("Enforcers: Pack Fit"),
+        row(opt::vr_worn_backpack_enforcer_x),
+        row(opt::vr_worn_backpack_enforcer_y),
+        row(opt::vr_worn_backpack_enforcer_z),
+        row(opt::vr_worn_backpack_enforcer_scale),
+        row(opt::vr_worn_backpack_enforcer_pitch),
+        row(opt::vr_worn_backpack_enforcer_yaw),
+        row(opt::vr_worn_backpack_enforcer_roll),
+        row(opt::vr_worn_backpack_enforcer_mass),
     };
 }
 

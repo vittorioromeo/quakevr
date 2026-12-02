@@ -23,8 +23,13 @@ import sys
 
 MODELS = {
     'vrgrunt': dict(src='soldier.mdl', counts=(555, 810), gun=list(range(463, 549)), gun_tris=116),
+    # the enforcer: its laser rifle dropped, and its backpack (the pack's box and the small tank inside it, two pieces
+    # of their own: enfpack, ROUND26) cut out into progs/vrenfpack.mdl, worn as a real backpack (QC vr_wornpack.cpp,
+    # agarmor::packRest); the back under it is its own skin's (painted)
     'vrenforcer': dict(src='enforcer.mdl', counts=(479, 924),  # (924, 112: 60 zero-area triangles gone, archive/ROUND24.md)
-                       gun=[22, 23, 100] + list(range(400, 431)) + list(range(455, 479)), gun_tris=112),
+                       gun=[22, 23, 100] + list(range(400, 431)) + list(range(455, 479)), gun_tris=112,
+                       pack=[285] + list(range(287, 352)) + list(range(9, 22)) + list(range(96, 100)) + [101],
+                       pack_tris=160, pack_model='vrenfpack'),
     # the knight (vr_agknight): his sword's vertices (vr_monstermods.cpp knownSwords: the blade's small pieces, the
     # handle and the guard) dropped; he holds the player's sword (WID_SWORD) as the armed humanoids hold their weapons
     'vrknight': dict(src='knight.mdl', counts=(655, 697),
@@ -54,12 +59,67 @@ def make(progs, name, spec):
     kept = [t for t in tris if not any(v in gun for v in struct.unpack('<4i', t)[1:])]
     assert spec['gun_tris'] is None or len(tris) - len(kept) == spec['gun_tris'], \
         'the gun has %d triangles, not %d' % (len(tris) - len(kept), spec['gun_tris'])
+    gunTris = len(tris) - len(kept)
+    pack = set(spec.get('pack', []))
+    packTris = [t for t in kept if any(v in pack for v in struct.unpack('<4i', t)[1:])]
+    if pack:
+        assert len(packTris) == spec['pack_tris'], 'the pack has %d triangles, not %d' % (len(packTris), spec['pack_tris'])
+        assert all(all(v in pack for v in struct.unpack('<4i', t)[1:]) for t in packTris), 'the pack is not a piece'
+        kept = [t for t in kept if t not in packTris]
+        makePack(progs, spec['pack_model'], data, head, off, sorted(pack), packTris)
     head[16] = len(kept)
     out = struct.pack('<4s i 3f 3f f 3f 8i f', *head) + data[84:off] + b''.join(kept) + rest
     path = os.path.join(progs, name + '.mdl')
     open(path, 'wb').write(out)
-    print('%s: %d vertices, %d triangles (the gun\'s %d dropped), %d bytes' % (path, nverts, len(kept),
-                                                                          len(tris) - len(kept), len(out)))
+    print('%s: %d vertices, %d triangles (the gun\'s %d, the pack\'s %d dropped), %d bytes' %
+          (path, nverts, len(kept), gunTris, len(packTris), len(out)))
+
+
+def makePack(progs, name, data, head, triOff, verts, tris):
+    """A piece cut out of the model into a model of its own (the enforcer's backpack): its vertices where they are in
+    the model's first frame (its rest pose: agarmor's shells read it), less their origin: the middle of their box across
+    and their lowest point (an item's origin, as progs/backpack.mdl's), its skin and texture coordinates the model's.
+    One frame. Prints its origin in the model and its box round that origin (vr_agarmor.cpp's enfPack constants)."""
+    nskins, sw, sh, nverts = head[12:16]
+    scale, trans = head[2:5], head[5:8]
+    stOff = 84 + nskins * (4 + sw * sh)
+    frameOff = triOff + 16 * head[16]
+    assert struct.unpack_from('<i', data, frameOff)[0] == 0, 'its first frame is a group'
+    posesOff = frameOff + 4 + 8 + 16
+    pos, nrm = {}, {}
+    for v in verts:
+        x, y, z, n = struct.unpack_from('<4B', data, posesOff + 4 * v)
+        pos[v] = (x * scale[0] + trans[0], y * scale[1] + trans[1], z * scale[2] + trans[2])
+        nrm[v] = n
+    lo = [min(pos[v][k] for v in verts) for k in range(3)]
+    hi = [max(pos[v][k] for v in verts) for k in range(3)]
+    at = ((lo[0] + hi[0]) * 0.5, (lo[1] + hi[1]) * 0.5, lo[2])
+    plo = [lo[k] - at[k] for k in range(3)]
+    phi = [hi[k] - at[k] for k in range(3)]
+    pscale = [max((phi[k] - plo[k]) / 255.0, 1e-4) for k in range(3)]
+    number = {v: i for i, v in enumerate(verts)}
+    packed = []
+    for v in verts:
+        q = [min(255, max(0, int(round((pos[v][k] - at[k] - plo[k]) / pscale[k])))) for k in range(3)]
+        packed.append(struct.pack('<4B', q[0], q[1], q[2], nrm[v]))
+    radius = max(sum((pos[v][k] - at[k]) ** 2 for k in range(3)) ** 0.5 for v in verts)
+    out = list(head)
+    out[2:5] = pscale
+    out[5:8] = plo
+    out[8] = radius
+    out[9:12] = (0.0, 0.0, 0.0)
+    out[15], out[16], out[17], out[19] = len(verts), len(tris), 1, 0
+    body = struct.pack('<4s i 3f 3f f 3f 8i f', *out) + data[84:stOff]
+    body += b''.join(data[stOff + 12 * v:stOff + 12 * (v + 1)] for v in verts)
+    for t in tris:
+        front, a, b, c = struct.unpack('<4i', t)
+        body += struct.pack('<4i', front, number[a], number[b], number[c])
+    body += struct.pack('<i', 0) + struct.pack('<4B', 0, 0, 0, 0) + struct.pack('<4B', 255, 255, 255, 0)
+    body += b'pack'.ljust(16, b'\0') + b''.join(packed)
+    path = os.path.join(progs, name + '.mdl')
+    open(path, 'wb').write(body)
+    print('%s: %d vertices, %d triangles, %d bytes; its origin in the model (%.2f %.2f %.2f), its box (%.2f %.2f %.2f) '
+          'to (%.2f %.2f %.2f)' % ((path, len(verts), len(tris), len(body)) + at + tuple(plo) + tuple(phi)))
 
 
 def build(src, out_dir, guarded=True):

@@ -16750,3 +16750,38 @@ Quake's ammo pickup sound) from `vr_ammo_switch_empty_hand` (default 1: the othe
 skips that rule (Quake/game/weapons.cpp; no other hand to reach for ammo with). The headset's per-hand button keeps it
 (a setting he can turn off). Test: flat_ammo_key_test.sh 19/0 (new: left attacked last still the main hand; nailgun right
 with a left dagger switches ammo, no refusal; a dagger in each hand flips the right one).
+
+## enfpack: the enforcer's backpack cut out of its model, worn as a real pack (branch agent/enfpack, 2026-12-02)
+
+His words (2026-12-03 flat session, item 4): remove the Enforcer's baked-in backpack from its model and make it a separate
+entity that behaves like a backpack (separate mesh, weight...), so the dynamic backpack system works on enforcers too.
+
+- **The model** (`Misc/quakevr/make_vrgrunt.py`, its `vrenforcer` row): the pack was two pieces of their own in
+  enforcer.mdl (the box, 66 vertices, and the small tank inside it, 18; 160 triangles), its own UV islands. Their triangles
+  are dropped from `progs/vrenforcer.mdl` (vertices kept: numbering, frames, rig as before; 652 triangles) and written as
+  `progs/vrenfpack.mdl` (`makePack`: their first-frame places, the shells' rest, less an origin at the middle of their box
+  across and their lowest point; the enforcer's skin and texture coordinates, one frame). The body under it was already
+  closed and its back painted (the skin's back view): no hole. Without the pack the script makes the committed model byte
+  for byte (checked). The models come from enforcer.blend's export (MODELS_IN_BLENDER.md): its export calls `build()`, so
+  a re-export cuts the pack too.
+- **Worn** (`vr_agarmor.cpp`): `PackFit` gained `own`, its box (`lo`/`hi`), its place `at` and its `mass`; the enforcer's
+  row (`progs/vrenforcer.mdl`) wears its own pack where it was cut out (`enfPackAt` -16.35 -1.4 6.92, box +-6.77 +-9.93,
+  0..27.69: the script prints them), on the chest bone as the others. `packBaked`, `bakedPackLo/Hi` and the shot exemption
+  (`wornPackSegment`) are gone: shots meet the pack's box. `packEntityBox` (a hand on a worn pack, vr_physics) and
+  `packMass` (the ragdoll's pack shape, vr_box3d_wornpack) by model.
+- **Game** (`vr_wornpack.cpp`): `VR_WP_Spawn` gives every armed enforcer its pack whatever it holds (it was always drawn on
+  it; melee ones too; `VR_WP_Refit` keeps it), `.vr_wp_had` so its loot goes in it (`VR_WP_DeathLoot`: no other backpack
+  drops); MG3's campaign: worn with no loot. `VR_WP_Model` (backpack.mdl or the enforcer's) wherever the pack's model is
+  set (worn, torn off, dead). `.vr_wp_baked` kept for old saves only.
+- **Settings**: Worn Backpacks > Enforcers (`vr_worn_backpack_enforcer_x/_y/_z/_scale/_pitch/_yaw/_roll`, all 0/1: as cut
+  out; `vr_worn_backpack_enforcer_mass` 5 kg, the others' `vr_worn_backpack_mass` 4). QC reads the scale by handle
+  (`cvarh_vr_worn_backpack_enforcer_scale`, a C++-only global at 88028).
+- **Recolour**: `humlook_masks.txt` `skinrows progs/vrenfpack.mdl 0 pack pack 1 3 10` (the pack's clothes rows dyed as a
+  pack, as the paint lines did on the baked one). His armour.txt untouched (the cuirass's `backCut` kept).
+- **Tests**: `vr_wornpack_test 5` rewritten (the enforcer's own pack: worn by gun, sword and fists enforcers, where the
+  model had it, a shot tears it off loose with its loot, on its ragdoll when knocked down, its loot in it when killed,
+  taken) 8/0; test 1 (its control enforcer's loot now in its worn pack) 25/0; test 3x's enforcer branch as the others.
+  Scenario `enfpack` (vrragtriggers: two armed enforcers frozen, back and side, a sword one). Screenshots before/after:
+  `qvr-kit/review/enfpack/`.
+- Open: the loose pack keeps Backpack_Setup's lying offset as backpack.mdl's (as the grunts'); MG3 campaign enforcers'
+  packs are empty when taken.

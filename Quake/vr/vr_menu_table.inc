@@ -111,6 +111,7 @@ void openRunSetupArena(); // Arena Mode's row after its experimental notice: the
 [[nodiscard]] za::Vector<Item> pageArmedPackGrunt();
 [[nodiscard]] za::Vector<Item> pageArmedPackKnight();
 [[nodiscard]] za::Vector<Item> pageArmedPackDKnight();
+[[nodiscard]] za::Vector<Item> pageArmedPackEnforcer();
 [[nodiscard]] za::Vector<Item> pageArmedGrips();
 [[nodiscard]] za::Vector<Item> pageArmedHolds();
 [[nodiscard]] za::Vector<Item> pageArmedStretch();
@@ -472,6 +473,7 @@ inline constexpr Page pages[] = {
     {"Worn Backpacks - Grunts", pageArmedPackGrunt, pageArmedPacks},
     {"Worn Backpacks - Knights", pageArmedPackKnight, pageArmedPacks},
     {"Worn Backpacks - Death Knights", pageArmedPackDKnight, pageArmedPacks},
+    {"Worn Backpacks - Enforcers", pageArmedPackEnforcer, pageArmedPacks},
     {"Armed Grunts - Weapon Holds", pageArmedHolds, pageArmedGrunts}, // (vr_menu_gameplay.inc; vr_agholds.inc)
     {"Armed Grunts - IK Stretch", pageArmedStretch, pageArmedGrunts}, // (vr_menu_gameplay.inc; agpose::stretch)
     {"Armed Grunts - AI Behaviour", pageArmedAI, pageArmedGrunts}, // (vr_menu_gameplay.inc; QC vr_armedgrunt_ai.qc)

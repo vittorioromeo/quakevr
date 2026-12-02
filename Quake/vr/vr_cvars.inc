@@ -3804,6 +3804,14 @@ QVR_CVAR(vr_worn_backpack_dknight_z, "4", CVAR_ARCHIVE | QVR_RULE) // worn backp
 QVR_CVAR(vr_worn_backpack_dknight_pitch, "21", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Death Knight: tipped (degrees)
 QVR_CVAR(vr_worn_backpack_dknight_yaw, "180", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Death Knight: turned (degrees)
 QVR_CVAR(vr_worn_backpack_dknight_roll, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Death Knight: rolled (degrees)
+QVR_CVAR(vr_worn_backpack_enforcer_scale, "1", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: its own pack's size (times its model's, as it was cut out of the enforcer's)
+QVR_CVAR(vr_worn_backpack_enforcer_x, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: moved forward (into the back; out: negative), units
+QVR_CVAR(vr_worn_backpack_enforcer_y, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: moved left, units
+QVR_CVAR(vr_worn_backpack_enforcer_z, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: moved up, units
+QVR_CVAR(vr_worn_backpack_enforcer_pitch, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: tipped (degrees)
+QVR_CVAR(vr_worn_backpack_enforcer_yaw, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: turned (degrees)
+QVR_CVAR(vr_worn_backpack_enforcer_roll, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: rolled (degrees)
+QVR_CVAR(vr_worn_backpack_enforcer_mass, "5", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: its pack's weight on a ragdoll's chest (kg)
 QVR_CVAR(vr_worn_backpack_mass, "4", CVAR_ARCHIVE | QVR_RULE)    // worn backpacks: its weight on a ragdoll's chest (kg)
 QVR_CVAR(vr_worn_backpack_impact, "9", CVAR_ARCHIVE | QVR_RULE)  // worn backpacks: a ragdoll's strike on the level at least this fast (m/s) tears it off
 QVR_CVAR(vr_worn_backpack_pool, "25", CVAR_ARCHIVE | QVR_RULE)  // worn backpacks: the damage a living one's pack takes before it tears off (hits on the pack: blows, throws, shots, projectiles; and the share below of blasts and fire anywhere on it; poison never; 0: never by damage)

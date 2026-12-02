@@ -94,7 +94,8 @@ void createRagdollPack(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
     sd.enablePreSolveEvents  = true;
     sd.enableHitEvents       = true;
     sd.baseMaterial.friction = s.corpseFriction;
-    sd.density               = za::max(vr_worn_backpack_mass.value, 0.1f) / za::max(8.f * h.x * h.y * h.z, 1e-6f);
+    const float mass         = za::max(qvr::agarmor::packMass(ent), 0.1f);
+    sd.density               = mass / za::max(8.f * h.x * h.y * h.z, 1e-6f);
     r.pack                   = b3CreateHullShape(body, &sd, &box.base);
     r.packPart               = part;
     if (vr_worn_backpack_debug.value)
@@ -103,7 +104,7 @@ void createRagdollPack(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
                    num,
                    part,
                    r.rig->bones[part].name,
-                   vr_worn_backpack_mass.value);
+                   mass);
     }
 }
 
@@ -157,10 +158,6 @@ bool wornPackBox(edict_t* ent, glm::vec3& mid, glm::mat3& axes, glm::vec3& half)
 
 float wornPackSegment(edict_t* ent, const glm::vec3& a, const glm::vec3& b, float grow, glm::vec3& point, glm::vec3& normal)
 {
-    if (qvr::agarmor::packBaked(ent))
-    {
-        return -1.f; // (the model's own pack: shots meet the model)
-    }
     glm::vec3 mid, half;
     glm::mat3 axes;
     if (!wornPackBox(ent, mid, axes, half))

@@ -129,7 +129,11 @@ float VR_WP_Scale (Ent pk)
 	float s, ternary, ternary_77502, t0;
 	// float s = VR_AM_KnightBody(pk.vr_ag_kind) ? cvar_hget(cvarh_vr_worn_backpack_knight_scale) :
 	t0 = qc::VR_AM_KnightBody (E (pk)->vr_ag_kind) != 0.0f;
-	if (QI (t0))
+	if (E (pk)->vr_ag_kind == G->TRUE_) // (VR_AM_ENFORCER: its own pack, enfpack)
+	{
+		ternary = qbi::cvar_hget (G->cvarh_vr_worn_backpack_enforcer_scale);
+	}
+	else if (QI (t0))
 	{
 		t0 = qbi::cvar_hget (G->cvarh_vr_worn_backpack_knight_scale);
 		ternary = t0;
@@ -312,6 +316,7 @@ void VR_WP_Free (Ent pk, glm::vec3 vel)
 	mx = E (pk)->maxs;
 	// Backpack_Setup(pk, VR_WP_Scale(pk));
 	qc::Backpack_Setup (pk, qc::VR_WP_Scale (pk));
+	bi::setmodel (pk, qc::VR_WP_Model (E (pk)->vr_ag_kind)); // (Backpack_Setup's is backpack.mdl: the enforcer's its own)
 	// setsize(pk, mn, mx); // (its box round it as it was turned on the back)
 	bi::setsize (pk, mn, mx);
 	// pk.vr_monster_drop = time; // (it can't hurt players just yet: VR_Prop_Flung)
@@ -789,6 +794,7 @@ void VR_WP_Dead (Ent pk)
 	mx = E (pk)->maxs;
 	// Backpack_Setup(pk, VR_WP_Scale(pk));
 	qc::Backpack_Setup (pk, qc::VR_WP_Scale (pk));
+	bi::setmodel (pk, qc::VR_WP_Model (E (pk)->vr_ag_kind)); // (Backpack_Setup's is backpack.mdl: the enforcer's its own)
 	// setsize(pk, mn, mx);
 	bi::setsize (pk, mn, mx);
 	// pk.model_offset = '0 0 0'; // (drawn where it sits on the back: not a lying item's offset)
@@ -1048,7 +1054,7 @@ void VR_WP_Think (Ent self)
 	if (QCPP_SEQ (E (pk)->model, qstr::empty))
 	{
 		// setmodel(pk, "progs/backpack.mdl");
-		bi::setmodel (Ent (pk), qstr::progs_backpack_mdl);
+		bi::setmodel (Ent (pk), qc::VR_WP_Model (E (pk)->vr_ag_kind));
 	}
 	// float lodNear = cvar_hget(cvarh_vr_worn_backpack_lod_near);
 	lodNear = qbi::cvar_hget (G->cvarh_vr_worn_backpack_lod_near);
@@ -1186,13 +1192,21 @@ float VR_WP_Packless (Ent e)
 	return t0 && t1;
 }
 
+// The worn pack's model by its wearer's kind: the enforcer's own (cut out of progs/vrenforcer.mdl: enfpack), else
+// progs/backpack.mdl. (C++ only.)
+Str VR_WP_Model (float kind)
+{
+	QCPP_VM ();
+	return kind == G->TRUE_ ? Str::engine ("progs/vrenfpack.mdl") : Str (qstr::progs_backpack_mdl); // (VR_AM_ENFORCER)
+}
+
 // vr_wornpack.qc:539
 void VR_WP_Spawn (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WP_Spawn);
 	float t0;
-	int zone, pk, t1;
+	int pk, t1;
 	// if(!e.vr_ag || e.vr_wp_pack || e.vr_dummy_dead)
 	t0 = (!E (e)->vr_ag) || E (e)->vr_wp_pack.bits ();
 	if (t0 || E (e)->vr_dummy_dead)
@@ -1200,40 +1214,9 @@ void VR_WP_Spawn (Ent e)
 		// return;
 		return;
 	}
-	// if(e.vr_ag_kind == VR_AM_ENFORCER)
-	if (E (e)->vr_ag_kind == G->TRUE_)
-	{
-		// entity zone = spawn();
-		zone = bi::spawn ().ofs ();
-		// zone.classname = "vr_wornpack";
-		Ent (zone).set (&qfields::classname, qstr::vr_wornpack);
-		// zone.netname = "backpack";
-		Ent (zone).set (&qfields::netname, qstr::backpack);
-		// zone.solid = SOLID_NOT;
-		Ent (zone).set (&qfields::solid, 0.0f);
-		// zone.movetype = MOVETYPE_NONE;
-		Ent (zone).set (&qfields::movetype, 0.0f);
-		// zone.vr_wp_baked = 1;
-		Ent (zone).set (&qfields::vr_wp_baked, 1.0f);
-		// zone.vr_wp_wearer = e;
-		Ent (zone).set (&qfields::vr_wp_wearer, e);
-		// zone.vr_wp_state = VR_WP_WORN;
-		Ent (zone).set (&qfields::vr_wp_state, G->TRUE_);
-		// zone.think = VR_WP_Think;
-		Ent (zone).set (&qfields::think, G->VR_WP_Think);
-		// zone.nextthink = time;
-		Ent (zone).set (&qfields::nextthink, G->time);
-		// e.vr_wp_pack = zone;
-		e.set (&qfields::vr_wp_pack, Ent (zone));
-		// e.vr_wp_worn = 1; // (the engine's hold, lift and ragdoll box on its model's pack; not .vr_wp_had: its loot its own)
-		e.set (&qfields::vr_wp_worn, 1.0f);
-		// setorigin(zone, e.origin);
-		bi::setorigin (Ent (zone), E (e)->origin);
-		// VR_WP_Log(sprintf("%s has a lift zone on its model's pack", e.classname));
-		qc::VR_WP_Log (Str (QI (bi::sprintf (qstr::s_has_a_lift_zone_on, E (e)->classname.bits ()).bits ())));
-		// return;
-		return;
-	}
+	// The enforcer wears its own pack, cut out of its model (progs/vrenfpack.mdl: enfpack, make_vrgrunt.py) whatever it
+	// holds (the pack was always drawn on it); in MG3's campaign (no monster's backpack) it wears it with no loot in it.
+	const bool own = E (e)->vr_ag_kind == G->TRUE_; // (VR_AM_ENFORCER)
 	// if(MG3_NoBackpack(e) || !VR_WP_CarriesRanged(e))
 	t0 = qc::MG3_NoBackpack (e);
 	t1 = QI (t0 != 0.0f);
@@ -1241,13 +1224,14 @@ void VR_WP_Spawn (Ent e)
 	{
 		t1 = QI (!qc::VR_WP_CarriesRanged (e));
 	}
-	if (t0 || QF (t1))
+	if (!own && (t0 || QF (t1)))
 	{
 		// return;
 		return;
 	}
+	const Str model = qc::VR_WP_Model (E (e)->vr_ag_kind);
 	// precache_model("progs/backpack.mdl");
-	bi::precache_model (qstr::progs_backpack_mdl);
+	bi::precache_model (model);
 	// precache_sound(VR_WP_RIP_SOUND);
 	bi::precache_sound (Str (G->VR_WP_RIP_SOUND_));
 	// entity pk = spawn();
@@ -1257,7 +1241,7 @@ void VR_WP_Spawn (Ent e)
 	// pk.netname = "backpack";
 	Ent (pk).set (&qfields::netname, qstr::backpack);
 	// setmodel(pk, "progs/backpack.mdl");
-	bi::setmodel (Ent (pk), qstr::progs_backpack_mdl);
+	bi::setmodel (Ent (pk), model);
 	// pk.vr_ag_kind = e.vr_ag_kind;
 	Ent (pk).set (&qfields::vr_ag_kind, E (e)->vr_ag_kind);
 	// VR_WP_Size(pk);
@@ -1279,7 +1263,7 @@ void VR_WP_Spawn (Ent e)
 	// e.vr_wp_worn = 1;
 	e.set (&qfields::vr_wp_worn, 1.0f);
 	// e.vr_wp_had = 1;
-	e.set (&qfields::vr_wp_had, 1.0f);
+	e.set (&qfields::vr_wp_had, t0 ? 0.0f : 1.0f); // (MG3's campaign: an enforcer's pack has no loot; its death drops as before)
 	// setorigin(pk, e.origin);
 	bi::setorigin (Ent (pk), E (e)->origin);
 	// VR_WP_Log(sprintf("%s wears a pack", e.classname));
@@ -1295,7 +1279,7 @@ void VR_WP_Refit (Ent e)
 	int t1 = I (87644); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(e.vr_wp_pack && !e.vr_wp_pack.vr_wp_baked && !VR_WP_CarriesRanged(e))
-	t0 = E (e)->vr_wp_pack.ofs ();
+	t0 = E (e)->vr_ag_kind != G->TRUE_ ? E (e)->vr_wp_pack.ofs () : 0; // (an enforcer keeps its own whatever it holds)
 	if (t0)
 	{
 		t1 = QI (!E (E (e)->vr_wp_pack)->vr_wp_baked);

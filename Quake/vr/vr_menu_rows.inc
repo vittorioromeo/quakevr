@@ -1888,6 +1888,14 @@ QVR_SLIDER(vr_worn_backpack_dknight_z, "Up", -12.f, 12.f, 0.25f, "%.2f", noExt, 
 QVR_SLIDER(vr_worn_backpack_dknight_pitch, "Pitch", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
 QVR_SLIDER(vr_worn_backpack_dknight_yaw, "Yaw", -180.f, 180.f, 5.f, "%.0f", noExt, nullptr)
 QVR_SLIDER(vr_worn_backpack_dknight_roll, "Roll", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_enforcer_scale, "Size", 0.5f, 1.5f, 0.05f, "%.2f", noExt, "Its own pack's size on its back (1: as it was in its model).")
+QVR_SLIDER(vr_worn_backpack_enforcer_x, "Forward", -8.f, 8.f, 0.25f, "%.2f", noExt, "Moves the pack into its back (out: negative).")
+QVR_SLIDER(vr_worn_backpack_enforcer_y, "Left", -8.f, 8.f, 0.25f, "%.2f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_enforcer_z, "Up", -12.f, 12.f, 0.25f, "%.2f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_enforcer_pitch, "Pitch", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_enforcer_yaw, "Yaw", -180.f, 180.f, 5.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_enforcer_roll, "Roll", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_enforcer_mass, "Weight", 0.5f, 20.f, 0.5f, "%.1f kg", noExt, "Its pack's weight on a ragdoll's chest.")
 QVR_SLIDER(vr_worn_backpack_mass, "Weight", 0.5f, 20.f, 0.5f, "%.1f kg", noExt, "Its weight on a ragdoll's chest.")
 
 // vr_menu_gameplay.inc: pageArmedRepl
