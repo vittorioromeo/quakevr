@@ -16379,6 +16379,26 @@ Details: RAGFIRE.md 4g. Not this area, unchanged: 258 (launcher depth, leave), 3
 ## Tuning constants set by cvar_set: swept, guarded (branch agent/tunesweep, 2026-12-02)
 ragfire4 found test 237 setting a tuning constant with cvar_set (never applied). Sweep of every Quake C++ file, Misc/quakevr scripts and scenarios: only the game-code tests did it (16 sites: vr_agarmor_shot_test 909/1061 vr_shot_push_speed; vr_armedgrunt_lod_test 611/629 vr_agrunt_pose_lod_near; vr_dagger_test, vr_embed_prop_test, vr_embed_test vr_embed_skewer_most; vr_embed_test vr_embed_cuton; vr_flatswap_test vr_flat_melee_2h x2; vr_revolver_test flick_hand_weight/cap x4, vr_revolver_dmg_random x2). Console scripts (a bare "name value" or "tune") reach tunables and were fine. Fix: new bi::tune_set(qstr::name, value) (game_bicore.h, PFC_tune_set, VR_TunableSetByName; nothing in a release). Guards: Cvar_Set of a tuning constant prints "is a TUNING CONSTANT ... NOT SET"; new qvr_checks rule tune_set (Misc/quakevr/tune_set_check.py) fails the build on any cvar_set of one. Checked: vr_agrunt_test 228 16/0 (its pose_lod_near setter), no TUNING line.
 
+## redragdoll: ragdoll_stagger, ragdoll_grab, ragdoll_climb, agrunt_231 triaged (branch agent/redragdoll, 2026-12-02)
+On a clean build of origin/next 5aa145f58 each case alone gave the night baseline's numbers (deterministic).
+- **Shader link errors (cause of most reds):** unitygrow (f0f739372) renamed GLSL `void main()` in 30 shader strings
+  (`lightingMain`, `envmapMain`, `permdecalsMain`...); every game printed "error C3001: no program defined", which the
+  ragdoll scripts' `rror` filter counts as an error. Fixed by redsuite-b's 52edd44c09 (cherry-picked here, identical).
+  With it: ragdoll_climb 28/0 (all 8 FAILs were these lines), stagger's 8 `rates` FAILs gone, grab's death cases pass.
+- **ragdoll_grab rag enforcer** (flaky, chaotic fall): missed B at 170 and the retry at 180 in the batch; alone it
+  misses at 150-170 and reaches at 180 (2.1 m/s), 190 (4.1) and 200. grab_test.sh retries at 180, then 190; fails only
+  when all three miss. Now death 5/5, rag 5/5 (enforcer at 190), off 5/5.
+- **ragdoll_stagger "monster 0: all 8 recovered (7)"** (flaky by batch position): the grunt goes over 1 steady shove of 8
+  in the full batch (balance 0.56), 8/8 alone, the same exe. One spared for every monster (was the ogre only); two falls
+  still fail.
+- **ragdoll_stagger "monster 0: beaten ones backpedal 3+ steps and give way"** (real, old, NOT fixed): the beaten grunt
+  sags to 54% of its pelvis height (staggerSag 0.55) at its 2nd step, 0.43 s, `F 0.43 2 46`; failing already at box3dup3's
+  base (11-26). Not armed grunts or Gun Collides With Owner (the same numbers with `vr_agrunt_repl 0` and
+  `vr_knockdown_gun_collide 0`). Tried letting a beaten one sag to 45% before its steps are taken: its legs truly fold
+  (44% by 0.47 s), so reverted. Needs the beaten grunt's pin/legs tuned (vr_ragactive.cpp stagger), a task of its own.
+- **agrunt_231** 245/2 (pose data, NOT fixed): row 5 (AD's crossbow knight's own pose kind) Rocket Launcher pose 0 left
+  3.90 short (red since at least testfix2 11-30) and Ogre's Chainsaw pose 2 right 2.66 / left 2.20 (new since testfix2's
+  run; likely the 11-30 pose promote 985374ebe, not bisected). His Rig Studio keys (they auto-promote), as testfix2 said.
 ## Red suite B: the VR shaders' main() restored; three stale checks (branch agent/redsuite-b, 2026-12-02)
 unitygrow (f0f739372) renamed the GLSL `void main()` in 30 raw-string shader sources (vr_lighting's shadow depth,
 tonemap, stereo, upscale, visor, water, haze, envmap, temporal, permdecals, bttrails, dlss/dlssfg, dynres, flatlook,
