@@ -1389,6 +1389,7 @@ struct ArmEase
     glm::vec3 reachShoulder[2]{glm::vec3{0.f},
                                glm::vec3{0.f}}; // (embedReachNow) the shoulder from the eye, in player-yaw-local axes
     float     reachMost[2]{0.f, 0.f};           // the most the arm's wrist reaches then (units)
+    glm::vec3 reachHead{0.f}; // (ropefix4) the head your body was last posed under (pose's: the view's ride on it)
     bool      reachValid[2]{false, false};
     float     stretched[2]{1.f, 1.f}; // the arm's stretch taken, last solved (1: none; up to armStretchNow)
     float wristGap[2]{0.f, 0.f}; // (climbfix) units from the drawn wrist to the arm's end, your own body last solved
@@ -1584,8 +1585,11 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     {
         armEase.pastSeen[side] = view::embedPinSeen(side); // (what that was measured against: embedArmPastFrom)
         armEase.pastEye        = qvr::geom::vec(r_refdef.vieworg);
-        // (embedReachNow: the shoulder from the eye in player-yaw-local axes, and the most the arm's wrist reaches.)
-        armEase.reachShoulder[side] = glm::transpose(playerYawAxes()) * (u.pos - armEase.pastEye);
+        // (embedReachNow: the shoulder from the head the body is posed under in player-yaw-local axes, and the most
+        // the arm's wrist reaches. ropefix4: from that head, not the drawn view's place: a view away from the eyes --
+        // the third-person camera, the orbit aid, a screenshot's view -- or moved between this pose and the next
+        // frame's hands put the shoulder that far off, and keepOnArm pulled hands held on a rope off it, off the wrists.)
+        armEase.reachShoulder[side] = glm::transpose(playerYawAxes()) * (u.pos - armEase.reachHead);
         armEase.reachMost[side]     = (a + l) * maxStretch + za::max(0.f, vr_body_shoulder_reach.value) * b.m2w;
         armEase.reachValid[side]    = true;
     }
@@ -2627,6 +2631,8 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
     {
         solveTorso(s, b);
         debugHead = posingOther() ? debugHead : s.head;
+        // (ropefix4: embedReachNow's shoulders from the head given, the view's ride in it, not the mantle's lean)
+        armEase.reachHead = posingOther() ? armEase.reachHead : sIn.head;
 
         // The left arm reaches for the left controller (HAND_OFF, left-handed too), the right for the right.
         solveArm(b, 0, handPoses[HAND_OFF]);
@@ -3149,13 +3155,13 @@ float embedArmPastCm(int hand)
     return hand == 0 || hand == 1 ? armEase.embedPastCm[hand] : 0.f;
 }
 
-bool embedReachNow(int hand, const glm::vec3& eye, glm::vec3& shoulder, float& most)
+bool embedReachNow(int hand, const glm::vec3& head, glm::vec3& shoulder, float& most)
 {
     if ((hand != 0 && hand != 1) || !armEase.reachValid[hand])
     {
         return false;
     }
-    shoulder = eye + playerYawAxes() * armEase.reachShoulder[hand];
+    shoulder = head + playerYawAxes() * armEase.reachShoulder[hand];
     most     = armEase.reachMost[hand];
     return most > 0.f;
 }
