@@ -3029,6 +3029,8 @@ void VR_AiHearTest_Start (float); // (vr_aihear_test.cpp: vr_systems_test 31-32)
 void VR_AiHearTest_Frame ();
 void VR_PropBayonetTest_Start (); // (vr_propbayonet_test.cpp: vr_systems_test 23)
 void VR_PropBayonetTest_Frame ();
+void VR_WpnStateTest_Start (); // (vr_wpnstate_test.cpp: vr_systems_test 41)
+void VR_WpnStateTest_Frame ();
 } // namespace qc
 namespace qct
 {

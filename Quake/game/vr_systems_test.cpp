@@ -1117,6 +1117,7 @@ void VR_SysTest_Frame ()
 	qc::VR_EmbedGhostTest_Frame (); // (vr_embedghost_test.cpp: 22's frames)
 	qc::VR_AiHearTest_Frame (); // (vr_aihear_test.cpp: 31-32's frames)
 	qc::VR_PropBayonetTest_Frame (); // (vr_propbayonet_test.cpp: 23's frames)
+	qc::VR_WpnStateTest_Frame (); // (vr_wpnstate_test.cpp: 41's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_systems_test);
 	// if(!ask)
@@ -1177,6 +1178,11 @@ void VR_SysTest_Frame ()
 	if (ask == 23.0f)
 	{
 		qc::VR_PropBayonetTest_Start ();
+	}
+	// if(ask == 41) // wpnstate: a weapon's state one, in the hand, held anywhere, stuck, let go (vr_wpnstate_test.cpp)
+	if (ask == 41.0f)
+	{
+		qc::VR_WpnStateTest_Start ();
 	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))
