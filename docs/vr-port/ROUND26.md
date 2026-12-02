@@ -16453,3 +16453,16 @@ qvr_checks `glsl_main` (part of `all`): every raw-string shader stage with `#ver
   (the batch's maps restart cl.time) printed no magazine: "34 screens and 0 magazines"; it now restarts when cl.time goes
   back, as the screens' print did. (2) the spear lies 322-336 units from the spawn: "the old 320 units" caught it in some
   runs ("1 screen"); that check is at 300 now. 3 of 3 runs 6/0.
+
+## propblade: the gib's pull off the blade along the line it began on (branch agent/propblade, 2026-12-02)
+- **vr_embed_test 34** (propblade) 14/1 "29.31 cm off": not a regression. The same 14/1, the same 29.31 cm, on clean builds
+  of next 59355498a, 83df8d777 (before qcswitch), 39cc600025 (11-24) and 540efb37f3 (the flipgrip2 merge, 11-15, where
+  ROUND25 had 15/0) in today's harness (test_baseline.cfg's shipped defaults since baselinecfg 6d47923dec, 11-22; the
+  11-15 runs had the tree's own config). The cause (traced): the other hand on the skewered gib turns the sword in the
+  main hand as it pulls (the tip moves 5 units), and state 31 stepped the hand along the blade's line measured each frame,
+  so the hand chased the line it was moving: the first step jumped 5 units across (vr_ets_ho = -vr_eq_off, the side it
+  had been put at before the blade moved), then each step swung wider, until the gib was "tugged off: 10-12 m/s, 15-18 cm",
+  struck by the sword hand (6-12 m/s) and burst: the carried thing measured was no longer the gib on the hand. Now the pull
+  follows the blade's line as it was when the pull began (vr_embed_prop_test.cpp propbladePull, half a unit a frame as
+  before): "slid off the tip", the hand 0.34 cm from its hold (under 0.5), fit 0.06, turned 0.1 degrees. 15/0. Whether the
+  sword should turn that much when the other hand pulls a gib along it is a feel question for VR.
