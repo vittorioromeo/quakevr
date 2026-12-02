@@ -349,4 +349,11 @@ change a tool makes to the game goes through ONE path, the tool actions (`Quake/
   seat's actions over the wire too, as a remote client's).
 - A remote client aims at its own copy of the world (the map's hull, its entities' boxes). The Spawn, Remove,
   Physgun and Joint tools work there; the Scale tool, the Brush tool and picking need the host's game for now (their
-  previews read the server's world: said when fired).
+  previews read the server's world: said when fired). A remote client's freeze (the other trigger while the physgun
+  holds) is asked of the server, which freezes a prop and lets anything else go (toolsync2).
+- The physgun's ragdoll spring is one per player (box3d `physgunRagdoll*(holder, ...)`, the holder's client slot; a
+  RagdollGrab of player -slot): two players drag two ragdolls at once. The seat's hold learns the spring's real target
+  (DragStart's `Result::value`, the part's point past the beam's) for its throw and `vr_toolgun_status`.
+- Tests: `Misc/quakevr/toolsync_split_test.sh` (`vr_toolsync_split_test`, two splitscreen seats), `mp_test.py toolsync`
+  (a remote client); `vr_toolgun_test_aim <x y z | ahead d up | off>`, `vr_toolgun_test_trigger 1|0`,
+  `vr_toolgun_seen <ent>` drive and read a seat's toolgun as its hands would.

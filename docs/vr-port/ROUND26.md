@@ -16977,6 +16977,23 @@ changed the listen server's edicts straight from the client frame.
   scenario (a remote client spawns, moves, removes; host and other client see it) are not written; the remote
   previews of Scale, Brush and picking; the ragdoll spring is one global in box3d (two players dragging ragdolls at
   once share it); ladders' and ropes' settings are the host's cvars for a remote player's spawn.
+- **toolsync2 (follow-up, same branch, 2026-12-03).** The ragdoll test's failure was this branch's, a measuring one:
+  the seat's hold point (`drag.last`, what vr_toolgun_status prints as the target) stayed at the beam's distance while
+  the server's spring pulled at the part's point, `along` further (16-19 units): "held point behind" 16.6 at the end.
+  DragStart's `Result::value` now returns that offset; a seat served here adds it (its throw's swing and the status use
+  the real target); the spring itself was right. toolgun_physgun_ragdoll_test PASS (part jump 5.74, end 0.7). The
+  ragdoll spring is now one per player (box3d `physgunRagdoll*(holder, ...)`, a RagdollGrab of player -slot; the
+  Ragdoll Tool's hand is slot 0's; the checks of player 0 are player <= 0). A remote client's freeze is asked of the
+  server (a prop frozen, anything else let go). Tests: `toolsync_split_test.sh` (`vr_toolsync_split_test`, new file
+  vr_toolsync_test.cpp: seat 1 Spawn and seat 2 Physgun at once, swapped, seat 2 spawns a crate, seat 1 lifts it and
+  lets go, seat 2 removes it, each on the server and in both seats' views) 11/0; `mp_test.py toolsync` (B, a remote
+  client, spawns, lifts, freezes, removes a crate; A and B see each step): written, NOT passing yet: B's `impulse 169`
+  gave him the toolgun in 1 of 5 runs (hand -1 in the others; impulse 169 is a toggle and B spawns at x 432 or 528 by
+  turn: not found), and in that run the press was swallowed by the client's open console (key_dest; the test trigger
+  now closes it, not re-run past the impulse). Test aids: `vr_toolgun_test_aim <x y z | ahead d up | off>`,
+  `vr_toolgun_test_trigger 1|0`, `vr_toolgun_seen <ent>`. Scenes `toolsync_split`, `toolsync_mp` (host's half). Still
+  open: the remote previews of Scale, Brush and picking (they say "host's game only"); a remote player's ladders and
+  ropes are made with the host's settings.
 ## enfpack2: the enforcer's pack by the armed humanoids' rule, out of its ragdoll, in the toolgun's Items (branch agent/enfpack2, 2026-12-02)
 
 His words (2026-12-02): enforcers wear a backpack only with a ranged weapon and ammunition, as every armed humanoid; the
