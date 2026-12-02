@@ -447,7 +447,10 @@ void rollOver(const Parts&     p,
 // proportional to what is left (vr_raggoals_roll_gain), at most vr_raggoals_roll rad/s, eased with the aim; within
 // 12 degrees, or you along its spine (at its feet or head), it holds still. Not held by its pelvis or chest, still
 // lying near the floor (not tumbling), not in a struggle.
-void aimRoll(State& s, const Parts& p, const Context& c)
+constexpr float rollRadius = 0.12f; // m: the body's reach round its spine (its turn's inertia: its weight at this)
+constexpr float rollEase   = 0.12f; // s: the roll drive's spin brought to the speed wanted over this
+constexpr float rollReach  = 0.25f; // m: the roll drive's torque at most its weight on this arm
+void            aimRoll(State& s, const Parts& p, const Context& c)
 {
     const Aim&  a    = s.aim;
     const float most = za::clamp(vr_raggoals_roll.value, 0.f, 6.f);
@@ -485,8 +488,9 @@ void aimRoll(State& s, const Parts& p, const Context& c)
     const glm::vec3 lat  = across(worldPoint(p, u, p.rig->bones[u].pivot) - mid);
     const float     lz   = glm::length(lat) > 1e-3f ? glm::normalize(lat).z : 0.f;
     const float     rise = (e > 0.f ? 1.f : -1.f) * glm::dot(glm::cross(axis, lat), up); // (its gun shoulder's lift)
-    const bool      ok   = za::abs(e) > glm::radians(12.f) && (rise >= 0.f || lz > 0.5f);
-    const float     rate = ok ? za::clamp(za::max(vr_raggoals_roll_gain.value, 0.f) * e, -most, most) * a.weight : 0.f;
+    // (ragfire3: from 4 degrees, not 12: the drive below is damped, and it holds what it has turned against its weight)
+    const bool  ok   = za::abs(e) > glm::radians(4.f) && (rise >= 0.f || lz > 0.5f);
+    const float rate = ok ? za::clamp(za::max(vr_raggoals_roll_gain.value, 0.f) * e, -most, most) * a.weight : 0.f;
     if (vr_debug_ragdoll.value >= 2.f)
     {
         Con_Printf("ragroll: %d off %.0f deg, gun shoulder up %.2f (%s), roll %.2f rad/s\n",
@@ -496,9 +500,63 @@ void aimRoll(State& s, const Parts& p, const Context& c)
                    rise >= 0.f ? "rises" : "sinks",
                    rate);
     }
-    if (za::abs(rate) > 0.01f)
+    if (za::abs(rate) < 0.01f)
     {
-        rollOver(p, c, axis, rate > 0.f ? 1.f : -1.f, pelvis, floor, za::abs(rate));
+        return;
+    }
+    // (ragfire3: a drive, not a push: it set every part's spin and motion to the roll's each frame, against its joints'
+    // drives and the floor, and the body shook. Now a torque about its spine on its pelvis and torso, shared by their
+    // weight: the way left at the roll's speed against the spin it has (damped: no overshoot), plus its weight's turn
+    // about the edge it rolls over (the lift onto its side), at most its weight on a hand's width. Its limbs follow
+    // through their joints, the floor takes the turn.)
+    glm::vec3 side = glm::cross(up, axis); // (the side going down, as rollOver's)
+    if (glm::dot(glm::cross(axis, side) * (rate > 0.f ? 1.f : -1.f), up) > 0.f)
+    {
+        side = -side;
+    }
+    float     mass = 0.f, width = 0.1f;
+    glm::vec3 com{0.f};
+    for (int b = 0; b < p.count; b++)
+    {
+        if (!cut(p, b) && p.rig->bones[b].joint != ragdoll::Joint::Loose)
+        {
+            const glm::vec3 at = glmv(b3Body_GetWorldCenter(p.body[b]));
+            const float     m  = b3Body_GetMass(p.body[b]);
+            com += at * m;
+            mass += m;
+            width = za::max(width, glm::dot(at - pelvis, side));
+        }
+    }
+    com                   = mass > 0.f ? com / mass : pelvis;
+    const float lever     = za::max(0.f, width - glm::dot(com - pelvis, side)); // (its weight's arm about the edge)
+    float       torsoMass = 0.f, spin = 0.f;
+    for (int b = 0; b < p.count; b++)
+    {
+        if (!cut(p, b) && (b == 0 || channelOf(p.rig->bones[b]) == Channel::Torso))
+        {
+            const float m = b3Body_GetMass(p.body[b]);
+            torsoMass += m;
+            spin += m * glm::dot(glmv(b3Body_GetAngularVelocity(p.body[b])), axis);
+        }
+    }
+    if (torsoMass <= 0.f)
+    {
+        return;
+    }
+    spin /= torsoMass;
+    const float inertia = mass * rollRadius * rollRadius;
+    const float most2   = mass * c.gravity * rollReach;
+    const float tq = za::clamp(inertia * (rate - spin) / rollEase + (rate > 0.f ? 1.f : -1.f) * mass * c.gravity * lever,
+                               -most2,
+                               most2) *
+                     a.weight;
+    b3Body_SetAwake(p.body[0], true);
+    for (int b = 0; b < p.count; b++)
+    {
+        if (!cut(p, b) && (b == 0 || channelOf(p.rig->bones[b]) == Channel::Torso))
+        {
+            b3Body_ApplyTorque(p.body[b], b3v(axis * (tq * b3Body_GetMass(p.body[b]) / torsoMass)), true);
+        }
     }
 }
 
@@ -2641,6 +2699,12 @@ void aimFrame(State& s, const Parts& p, const Context& c)
     {
         // (The gun is fixed in its hand: its line in the hand's axes, eased against the drawn pose's frame lag.)
         const glm::vec3 now = glm::inverse(bodyRot(p, a.hand)) * a.barrel;
+        if (vr_debug_ragdoll.value >= 2.f && glm::length(a.local) > 0.5f)
+        {
+            Con_Printf("ragdbg: local off the drawn gun %.1f deg; barrel pitch %.0f\n",
+                       glm::degrees(za::acos(za::clamp(glm::dot(glm::normalize(now), a.local), -1.f, 1.f))),
+                       glm::degrees(za::atan2(a.barrel.z, za::sqrt(a.barrel.x * a.barrel.x + a.barrel.y * a.barrel.y))));
+        }
         a.local = glm::length(a.local) < 0.5f ? now
                                               : glm::normalize(glm::mix(a.local, now, za::min(1.f, wristLearn * c.dt)));
     }

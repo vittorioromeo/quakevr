@@ -20,7 +20,8 @@ struct qgv_vr_armedgrunt_ragaim_test
 	float cvarh_vr_agrunt_ragfire; // 1689
 	int _1690[90];
 	float cvarh_vr_agrunt_test_from; // 1780
-	int _1781[1156];
+	float cvarh_vr_agrunt_test_kind; // 1781
+	int _1782[1155];
 	float cvarh_vr_knockdown_time_max; // 2937
 	float cvarh_vr_knockdown_time_min; // 2938
 	int _2939[34785];

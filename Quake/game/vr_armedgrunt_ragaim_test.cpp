@@ -12,6 +12,7 @@
 #include "gview/vr_armedgrunt_ragaim_test.h"
 #include "game_fields.h"
 #include "console.h"
+#include "cvar.h"
 
 #ifdef QVR_TESTS
 
@@ -33,8 +34,12 @@ struct Gun
 {
 	float wid;
 	const char* name;
+	float kind = 0.0f; // its body (vr_agrunt_test_kind: 0 the grunt, 1 the enforcer)
 };
 // clang-format off
+// (ragfire3: Quoth's variants (archive/ROUND25.md "humrepl": Quoth's maps play by AD's rules) are AD's guns on their
+// armed rows: the army rocket a grunt with AD's rocket launcher (above), the defender, the eliminator and the pyro an
+// enforcer with the defender's shotgun, the centurion's plasma gun and the pyro's flamethrower.)
 constexpr Gun kGuns[] = {
 	{31.0f, "revolver"}, {4.0f, "shotgun"}, {5.0f, "super shotgun"}, {7.0f, "super nailgun"}, {11.0f, "thunderbolt"},
 	{6.0f, "nailgun"}, {29.0f, "nail pistol"}, {15.0f, "grunt's rifle"}, {16.0f, "enforcer's rifle"},
@@ -42,6 +47,7 @@ constexpr Gun kGuns[] = {
 	{30.0f, "flare gun"},
 	{20.0f, "AD rocket"}, {21.0f, "AD grenade"}, {22.0f, "AD plasma"}, {23.0f, "AD defender"}, {25.0f, "AD centurion"},
 	{26.0f, "AD pyro"}, {27.0f, "AD fumigator"}, {28.0f, "AD crossbow"},
+	{23.0f, "Quoth defender", 1.0f}, {25.0f, "Quoth eliminator", 1.0f}, {26.0f, "Quoth pyro", 1.0f},
 };
 struct Place
 {
@@ -74,6 +80,7 @@ constexpr float kNeed = 1.0f;
 constexpr float kErr = 10.0f;
 constexpr float kErrAll = 6.0f;
 constexpr float kErrAll90 = 20.0f;
+constexpr float kAim = 15.0f; // deg: each gun's drawn line off you lying, its frames' median over its places (ragfire3)
 
 struct RagAim
 {
@@ -102,8 +109,11 @@ struct RagAim
 	float gShots5;
 	float gFirst[kNPlaces];
 	float gErr[kMaxShots * kNPlaces];
+	int gAngN; // this gun's angle off you lying, its frames over its places
+	float gAng[512 * kNPlaces];
+	int end; // the case to stop before (scratch1 cases from the first, when set: a look at a few guns; else all)
 	float keep[kNCvars]; // the cvars as they were
-	char msgs[kMsgs][420];
+	char msgs[kMsgs][520];
 	int msg;
 };
 RagAim ra;
@@ -175,15 +185,17 @@ void VR_AGRA_Frame ()
 			SetCvar (kCvars[3], 40.0f);
 			ra.cases = (int)qbi::cvar_hget (G->cvarh_vr_agrunt_test_from); // (a case to start at: a look at one)
 			ra.cases = ra.cases < 0 || ra.cases >= kCases ? 0 : ra.cases;
+			const int count = (int)Cvar_VariableValue ("scratch1");
+			ra.end = count > 0 && ra.cases + count < kCases ? ra.cases + count : kCases;
 			ra.started = true;
 		}
-		while (ra.cases < kCases && !qc::VR_AG_Usable (kGuns[ra.cases / kNPlaces].wid))
+		while (ra.cases < ra.end && !qc::VR_AG_Usable (kGuns[ra.cases / kNPlaces].wid))
 		{
 			if (ra.cases % kNPlaces == 0)
 				ra.skipped++;
 			ra.cases++; // (AD's guns without AD's data)
 		}
-		if (ra.cases >= kCases)
+		if (ra.cases >= ra.end)
 		{
 			const int n = ra.all;
 			const float med = Quantile (ra.allErr, n, 0.5f), p90 = Quantile (ra.allErr, n, 0.9f);
@@ -221,7 +233,10 @@ void VR_AGRA_Frame ()
 			return;
 		}
 		QSETF (p, fld::flags, 2, (float)((int)E (p)->flags | 64)); // (FL_NOTARGET: it hears nothing yet)
+		const float kindWas = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+		SetCvar ("vr_agrunt_test_kind", kGuns[ra.cases / kNPlaces].kind);
 		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (kGuns[ra.cases / kNPlaces].wid, 100.0f);
+		SetCvar ("vr_agrunt_test_kind", kindWas);
 		QSETF (g_, fld::health, 3, 400.0f);
 		ra.t0 = G->time;
 		ra.n = 0;
@@ -281,6 +296,8 @@ void VR_AGRA_Frame ()
 			ra.ang[ra.na++] = G->vr_ag_rf_ang;
 		if (ra.allA < (int)(sizeof ra.allAng / sizeof ra.allAng[0]))
 			ra.allAng[ra.allA++] = G->vr_ag_rf_ang;
+		if (ra.gAngN < (int)(sizeof ra.gAng / sizeof ra.gAng[0]))
+			ra.gAng[ra.gAngN++] = G->vr_ag_rf_ang;
 	}
 	if (t < kWatch && down)
 		return;
@@ -310,23 +327,26 @@ void VR_AGRA_Frame ()
 		ra.gFirst[ra.gFirstN++] = first;
 	for (int i = 0; i < ra.n && ra.gErrN < kMaxShots * kNPlaces; i++)
 		ra.gErr[ra.gErrN++] = ra.errs[i];
-	Con_Printf (
-	    "agtest: case ragaim %s, you at its %s: first shot %.2f s, %d shots in 5 s lying, off you median %.1f deg (its gun "
-	    "%.1f), aim %.0f/%.0f deg, held %d off-cone %d blocked%s\n",
-	    gun.name,
-	    at.name,
-	    first,
-	    in5,
-	    med,
-	    gmed,
-	    amed,
-	    a90,
-	    off,
-	    blk,
-	    down                  ? ""
-	    : !E (g_)->vr_ag_prop ? " (it got up or lost its gun: its gun gone)"
-	    : E (g_)->vr_kd_rise  ? " (it got up or lost its gun: rising)"
-	                          : " (it got up or lost its gun: not lying)");
+	// (two lines: the console wraps a long one, and a filter on "agtest" loses its tail)
+	Con_Printf ("agtest: case ragaim %s, you at its %s: first shot %.2f s, %d shots in 5 s lying, off you median %.1f deg\n",
+	            gun.name,
+	            at.name,
+	            first,
+	            in5,
+	            med);
+	Con_Printf ("agtest: ... %s at %s: gun at shots %.1f, lying %.0f/%.0f deg, held %d off-cone %d blocked\n",
+	            gun.name,
+	            at.name,
+	            gmed,
+	            amed,
+	            a90,
+	            off,
+	            blk);
+	if (!down)
+		Con_Printf ("agtest: ... it got up or lost its gun: %s\n",
+		            !E (g_)->vr_ag_prop  ? "its gun gone"
+		            : E (g_)->vr_kd_rise ? "rising"
+		                                 : "not lying");
 	if (const game::Ent pr = E (g_)->vr_ag_prop)
 		Con_Printf ("agtest: ... its gun native %g, clip %g, reserve %g, held back %g\n",
 		            E (pr)->vr_ag_native,
@@ -342,12 +362,20 @@ void VR_AGRA_Frame ()
 		const bool lobs = gun.wid == 8.0f || gun.wid == 9.0f ||
 		                  gun.wid == 21.0f; // (WID_GRENADE_LAUNCHER, _PROXIMITY_GUN, WID_ADGRENADE)
 		const int need = launcher ? (lobs ? 0 : 1) : (kPlacesMin < ra.gPlaces ? kPlacesMin : ra.gPlaces);
+		// (ragfire3: its drawn gun, lying, aimed at you: the long two-handed guns pointed 30-50 deg up; a lobbing
+		// launcher's gun is not checked: its arc is up)
+		const float aimMed = Quantile (ra.gAng, ra.gAngN, 0.5f);
+		const bool aimOk = lobs || (ra.gAngN > 0 && aimMed <= kAim);
 		char* what = Msg ();
 		snprintf (what,
 		          sizeof ra.msgs[0],
-		          "ragaim %s: fired from the floor with you at %d of %d places (at least %d), first shot median %.2f s (at most "
-		          "%.1f%s), %.1f shots per 5 s lying (at least %.1f%s), its shots off you median %.1f deg (at most %.0f)",
+		          "ragaim %s: its gun lying off you median %.1f deg (at most %.0f%s); fired from the floor with you at %d of %d "
+		          "places (at least %d), first shot median %.2f s (at most %.1f%s), %.1f shots per 5 s lying (at least "
+		          "%.1f%s), its shots off you median %.1f deg (at most %.0f)",
 		          gun.name,
+		          aimMed,
+		          kAim,
+		          lobs ? ", a lobbing launcher: not checked" : "",
 		          ra.gFired,
 		          ra.gPlaces,
 		          need,
@@ -360,9 +388,9 @@ void VR_AGRA_Frame ()
 		          emed,
 		          kErr);
 		Check (what,
-		       ra.gFired >= need && (launcher || (ra.gFirstN > 0 && fmed <= kFirst && per5 >= kNeed)) &&
+		       aimOk && ra.gFired >= need && (launcher || (ra.gFirstN > 0 && fmed <= kFirst && per5 >= kNeed)) &&
 		           (ra.gErrN == 0 ? need == 0 : emed <= kErr));
-		ra.gPlaces = ra.gFired = ra.gFirstN = ra.gErrN = 0;
+		ra.gPlaces = ra.gFired = ra.gFirstN = ra.gErrN = ra.gAngN = 0;
 		ra.gShots5 = 0.0f;
 	}
 	qc::VR_AGT_Remove (g_);
