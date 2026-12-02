@@ -154,6 +154,13 @@ void updateGhost()
         p.wall            = tg().ghostWall;
         ladders::setGhost(tg().ghostOrigin, tg().ghostAngles.y, p);
     }
+    else if (climbrope::isRopeClass(tg().sel.classname) && sv.active)
+    {
+        // (toolpreview) A rope, chain or pole: drawn as it will be made where it will be made (spawnHere's
+        // toolgunPlaced: its length, thickness, hung, standing or strung).
+        const progs::ServerVm vm;
+        (void)climbrope::ghostPlaced(tg().sel.classname, tg().ghostOrigin, tg().ghostAngles.y);
+    }
     tg().ghost = true;
     probeLook();
     if (tg().sel.armed)

@@ -108,6 +108,27 @@ void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw);
 // taut), a pole rigid between them.
 void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b);
 
+// (toolpreview, his ask 2026-12-03: "the toolgun preview for ropes/chains/poles/etc actually showed the length and
+// thickness properly") The toolgun's ghost of the rope it would make, drawn see-through as a rope is (drawOpaque) this
+// frame: the same settings and traces as the spawn (toolgunPlaced's layout, toolgunStrung's ends, make()'s floor), so
+// its length and thickness are the made rope's. A hung rope hangs from the ceiling to the floor, the rest of it lying
+// along the floor away from the player; a pole stands; a strung rope sags (a curve as long as the rope).
+struct GhostShape
+{
+    glm::vec3 top{0.f}, end{0.f};
+    float     length{0.f};    // the rope's (units; make()'s params.length)
+    float     thickness{0.f}; // units across
+    float     drawn{0.f};     // its points' length (units)
+    bool      chain{false}, pole{false}, metal{false};
+};
+// Server (the hosting player's toolgun): the ghost of rope `classname` (vr_rope, vr_chain, vr_pole) as
+// toolgunPlaced(e, at, yaw) will place it.
+GhostShape ghostPlaced(const char* classname, const glm::vec3& at, float yaw);
+// Server: the ghost of rope `classname` strung from `a` to `b` as toolgunStrung strings it.
+GhostShape ghostStrung(const char* classname, const glm::vec3& a, const glm::vec3& b);
+// Server (tests): rope entity `num` as made (its points' length: as it lies now) -> true; false: not made yet.
+[[nodiscard]] bool madeShape(int num, GhostShape& out);
+
 // Server: the rope the ray `from` + t `dir` (unit) meets first within `range` (its pieces, grown a little): its entity
 // and `distance` along the ray; 0: none (the toolgun's aim: Remove, the physgun).
 [[nodiscard]] int pick(const glm::vec3& from, const glm::vec3& dir, float range, float& distance);

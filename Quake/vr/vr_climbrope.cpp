@@ -7777,7 +7777,266 @@ void spawnSettings(edict_t* e, const glm::vec3& at, bool pole)
         progs::fieldFloat(e, f.rope_style) = vr_rope_spawn_metal.value != 0.f ? 1.f : 0.f;
     }
 }
+
+// (toolpreview) How the toolgun places a rope at its ghost (toolgunPlaced): hung from the ceiling above, a pole
+// standing from the floor, or strung the ghost's way (the Span). Its traces and settings in one place, the spawn's and
+// the preview's (ghostPlaced), so the ghost shows what is made.
+enum class Placing
+{
+    Hung,
+    Standing,
+    Strung
+};
+struct Layout
+{
+    Placing   how{Placing::Hung};
+    glm::vec3 top{0.f};
+    glm::vec3 end{0.f};    // (Strung: its rope_end)
+    float     length{0.f}; // its rope_length (Strung: 0, the line's and its slack)
+    float     slack{0.f};  // (Strung)
+};
+
+// The layout of the toolgun's rope (a pole: `pole`) placed at `at` (the ghost's feet), the ghost facing `yaw` (degrees;
+// it faces the player, so a strung rope goes away from him); `pass`: the entity made, or null (the preview).
+[[nodiscard]] Layout layoutPlaced(bool pole, const glm::vec3& at, float yaw, edict_t* pass)
+{
+    Layout                     l;
+    const progs::FieldOffsets& f      = progs::fields();
+    const float                length = za::clamp(vr_rope_spawn_length.value, 16.f, 2048.f);
+    const glm::vec3            start  = at + glm::vec3{0.f, 0.f, 1.f};
+    const bool                 strung = vr_rope_spawn_span.value > 0.f && f.rope_end >= 0;
+    if (pole && !strung)
+    {
+        // (ropes7) A pole: from the floor up to the ceiling, or its length (it stands on the floor: make()). (ropes8a)
+        // With a Span a pole is strung as a rope is (level or slanted: past vr_rope_monkey_angle a monkey traverse,
+        // else climbed), taut.
+        const trace_t tr = worldtrace::serverLine(start, start + glm::vec3{0.f, 0.f, length}, pass);
+        l.how            = Placing::Standing;
+        l.top            = vecOf(tr.endpos) - glm::vec3{0.f, 0.f, tr.fraction < 1.f ? 1.f : 0.f};
+        l.length         = za::max(16.f, l.top.z - at.z);
+    }
+    else if (strung)
+    {
+        // (ropes7) Strung: from strungHeight over the ghost (or under the ceiling) to its span the ghost's way and its
+        // rise up (short of a wall), its slack longer than the line between.
+        const trace_t up  = worldtrace::serverLine(start, at + glm::vec3{0.f, 0.f, strungHeight}, pass);
+        l.how             = Placing::Strung;
+        l.top             = vecOf(up.endpos) - glm::vec3{0.f, 0.f, up.fraction < 1.f ? 1.f : 0.f};
+        const float     r = glm::radians(yaw + 180.f);
+        const glm::vec3 dir{za::cos(r), za::sin(r), 0.f};
+        const glm::vec3 want   = l.top + dir * za::min(vr_rope_spawn_span.value, 2048.f) +
+                                 glm::vec3{0.f, 0.f, vr_rope_spawn_rise.value};
+        const trace_t   across = worldtrace::serverLine(l.top, want, pass);
+        l.end                  = vecOf(across.endpos);
+        if (across.fraction < 1.f && glm::length(want - l.top) > 1.f)
+        {
+            l.end -= glm::normalize(want - l.top) * 2.f;
+        }
+        l.slack = za::clamp(vr_rope_spawn_slack.value, 0.f, 2.f);
+    }
+    else
+    {
+        // Hung (placeWith's): its top the ceiling above the ghost, or its length (and a little) up.
+        const trace_t tr = worldtrace::serverLine(start, start + glm::vec3{0.f, 0.f, length + 8.f}, pass);
+        l.top            = vecOf(tr.endpos) - glm::vec3{0.f, 0.f, tr.fraction < 1.f ? 1.f : 0.f};
+        l.length         = length;
+    }
+    return l;
+}
+
+// (toolpreview) The client's ghost rope: the toolgun's preview of the rope it would make (ghostPlaced, ghostStrung),
+// drawn see-through as the real one is (drawOpaque) while it is set each frame.
+constexpr float ghostAlpha  = 0.45f; // (as the ladders' ghost, vr_ladders.cpp)
+constexpr int   ghostPieces = 24;    // a strung rope's sag
+struct GhostRope
+{
+    ClientRope rope;
+    int        frame{-1};  // host_framecount it was set
+    int        built{-1};  // host_framecount its rings were built
+    float      drawn{0.f}; // its points' length (units)
+};
+GhostRope ghostRope; // seat-shared: the local player's toolgun preview (the host's toolgun runs one seat's at a time)
+
+// The ghost's points from `top` to `end` straight or (a rope `length` long, longer than the line) sagging: a parabola
+// under the line whose points' length is the rope's (its depth found by halving).
+void ghostSag(const glm::vec3& top, const glm::vec3& end, float length, za::Vector<glm::vec3>& out)
+{
+    const auto at = [&](float depth, int i)
+    {
+        const float t = static_cast<float>(i) / ghostPieces;
+        return top + (end - top) * t - glm::vec3{0.f, 0.f, 4.f * depth * t * (1.f - t)};
+    };
+    const auto lengthOf = [&](float depth)
+    {
+        float s = 0.f;
+        for (int i = 1; i <= ghostPieces; i++)
+        {
+            s += glm::distance(at(depth, i - 1), at(depth, i));
+        }
+        return s;
+    };
+    float lo = 0.f, hi = length;
+    if (lengthOf(0.f) < length - 0.01f)
+    {
+        for (int k = 0; k < 30; k++)
+        {
+            const float mid                    = 0.5f * (lo + hi);
+            (lengthOf(mid) < length ? lo : hi) = mid;
+        }
+    }
+    out.clear();
+    for (int i = 0; i <= ghostPieces; i++)
+    {
+        out.pushBack(at(lo, i));
+    }
+}
+
+// The ghost of a rope hanging `length` from `top`: straight down to the floor (make()'s floor: under the rope its half
+// thickness up), the rest lying along the floor the `dir` way (level, unit), turned back at a wall.
+void ghostHang(const glm::vec3& top, float length, float thickness, const glm::vec3& dir, za::Vector<glm::vec3>& out)
+{
+    out.clear();
+    out.pushBack(top);
+    const trace_t tr = worldtrace::serverLine(top, top - glm::vec3{0.f, 0.f, length}, nullptr);
+    if (tr.fraction >= 1.f)
+    {
+        out.pushBack(top - glm::vec3{0.f, 0.f, length});
+        return;
+    }
+    glm::vec3 at{top.x, top.y, za::min(tr.endpos[2] + thickness * 0.5f, top.z)};
+    out.pushBack(at);
+    float     left = length - (top.z - at.z);
+    glm::vec3 way  = dir;
+    for (int fold = 0; fold < 4 && left > 0.5f; fold++)
+    {
+        const trace_t   along = worldtrace::serverLine(at, at + way * left, nullptr);
+        const float     run   = za::max(0.f, along.fraction * left - (along.fraction < 1.f ? thickness : 0.f));
+        const glm::vec3 next  = at + way * run;
+        if (run > 0.5f)
+        {
+            out.pushBack(next);
+        }
+        at = next;
+        left -= run;
+        way = -way;
+    }
+}
+
+void setGhost(const za::Vector<glm::vec3>& points, float thickness, bool chain, bool pole, bool metal)
+{
+    ClientRope& c   = ghostRope.rope;
+    c.p             = points;
+    c.thickness     = thickness;
+    c.chain         = chain;
+    c.pole          = pole;
+    c.metal         = metal;
+    ghostRope.frame = host_framecount;
+    ghostRope.drawn = 0.f;
+    for (za::SizeT i = 1; i < c.p.size(); i++)
+    {
+        ghostRope.drawn += glm::distance(c.p[i - 1], c.p[i]);
+    }
+}
 } // namespace
+
+GhostShape ghostPlaced(const char* classname, const glm::vec3& at, float yaw)
+{
+    GhostShape s;
+    s.pole                   = !ZA_STRCMP(classname, "vr_pole");
+    s.chain                  = !ZA_STRCMP(classname, "vr_chain");
+    s.metal                  = s.pole && vr_rope_spawn_metal.value != 0.f;
+    s.thickness              = spawnThickness(s.pole);
+    const Layout           l = layoutPlaced(s.pole, at, yaw, nullptr);
+    za::Vector<glm::vec3>& p = ghostRope.rope.prev; // (a buffer kept: the ghost's points are copied from it)
+    s.top                    = l.top;
+    if (l.how == Placing::Strung)
+    {
+        const glm::vec3 end = l.end == glm::vec3{0.f} ? glm::vec3{0.f, 0.f, 0.01f} : l.end;
+        s.end               = end;
+        s.length            = za::clamp(glm::distance(l.top, end) * (1.f + (s.pole ? 0.f : l.slack)), 16.f, 2048.f);
+        if (s.pole)
+        {
+            p.clear();
+            p.pushBack(l.top);
+            p.pushBack(end);
+        }
+        else
+        {
+            ghostSag(l.top, end, s.length, p);
+        }
+    }
+    else if (l.how == Placing::Standing)
+    {
+        // make()'s: down its length to the floor found below.
+        const trace_t tr = worldtrace::serverLine(l.top, l.top - glm::vec3{0.f, 0.f, l.length}, nullptr);
+        s.end            = tr.fraction < 1.f ? vecOf(tr.endpos) : l.top - glm::vec3{0.f, 0.f, l.length};
+        s.length         = tr.fraction < 1.f ? za::max(16.f, l.top.z - s.end.z) : l.length;
+        p.clear();
+        p.pushBack(l.top);
+        p.pushBack(s.end);
+    }
+    else
+    {
+        s.length      = l.length;
+        const float r = glm::radians(yaw + 180.f);
+        ghostHang(l.top, l.length, s.thickness, glm::vec3{za::cos(r), za::sin(r), 0.f}, p);
+        s.end = p.back();
+    }
+    setGhost(p, s.thickness, s.chain, s.pole, s.metal);
+    s.drawn = ghostRope.drawn;
+    return s;
+}
+
+GhostShape ghostStrung(const char* classname, const glm::vec3& a, const glm::vec3& b)
+{
+    GhostShape s;
+    s.pole                   = !ZA_STRCMP(classname, "vr_pole");
+    s.metal                  = s.pole && vr_rope_spawn_metal.value != 0.f;
+    s.thickness              = spawnThickness(s.pole);
+    s.top                    = a.z >= b.z ? a : b; // (toolgunStrung's)
+    s.end                    = a.z >= b.z ? b : a;
+    s.length                 = za::clamp(glm::distance(s.top, s.end) *
+                                             (1.f + (s.pole ? 0.f : za::clamp(vr_rope_spawn_slack.value, 0.f, 2.f))),
+                                         16.f,
+                                         2048.f);
+    za::Vector<glm::vec3>& p = ghostRope.rope.prev;
+    if (s.pole)
+    {
+        p.clear();
+        p.pushBack(s.top);
+        p.pushBack(s.end);
+    }
+    else
+    {
+        ghostSag(s.top, s.end, s.length, p);
+    }
+    setGhost(p, s.thickness, false, s.pole, s.metal);
+    s.drawn = ghostRope.drawn;
+    return s;
+}
+
+bool madeShape(int num, GhostShape& out)
+{
+    const auto it = ropes.find(num);
+    if (it == ropes.end() || it->second.p.size() < 2)
+    {
+        return false;
+    }
+    const Rope& r = it->second;
+    out.top       = r.top;
+    out.end       = r.p.back();
+    out.length    = r.params.length;
+    out.thickness = r.params.thickness;
+    out.chain     = r.params.chain;
+    out.pole      = r.params.pole;
+    out.metal     = r.params.metal;
+    out.drawn     = 0.f;
+    for (za::SizeT i = 1; i < r.p.size(); i++)
+    {
+        out.drawn += glm::distance(r.p[i - 1], r.p[i]);
+    }
+    return true;
+}
 
 glm::vec3 strungEnd(const glm::vec3& at, const glm::vec3& normal, bool pole)
 {
@@ -7801,48 +8060,27 @@ void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b)
 
 void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw)
 {
-    const bool  pole   = !ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole");
-    const float length = za::clamp(vr_rope_spawn_length.value, 16.f, 2048.f);
-    spawnSettings(e, at, pole);
-    const progs::FieldOffsets& f     = progs::fields();
-    const glm::vec3            start = at + glm::vec3{0.f, 0.f, 1.f};
-    glm::vec3                  top{0.f}, end{0.f};
-    // (ropes8a) With a Span a pole is strung as a rope is (level or slanted: past vr_rope_monkey_angle a monkey
-    // traverse, else climbed), taut; without, it stands from the floor.
-    if (pole && !(vr_rope_spawn_span.value > 0.f && f.rope_end >= 0))
+    const bool pole = !ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole");
+    spawnSettings(e, at, pole); // (hung: its top and length set here, placeWith's: layoutPlaced's Hung)
+    const progs::FieldOffsets& f = progs::fields();
+    const Layout               l = layoutPlaced(pole, at, yaw, e); // (the preview's too: ghostPlaced)
+    if (l.how == Placing::Standing)
     {
-        // (ropes7) A pole: from the floor up to the ceiling, or its length (it stands on the floor: make()).
-        const trace_t tr = worldtrace::serverLine(start, start + glm::vec3{0.f, 0.f, length}, e);
-        top              = vecOf(tr.endpos) - glm::vec3{0.f, 0.f, tr.fraction < 1.f ? 1.f : 0.f};
         if (f.rope_length >= 0)
         {
-            progs::fieldFloat(e, f.rope_length) = za::max(16.f, top.z - at.z);
+            progs::fieldFloat(e, f.rope_length) = l.length;
         }
     }
-    else if (vr_rope_spawn_span.value > 0.f && f.rope_end >= 0)
+    else if (l.how == Placing::Strung)
     {
-        // (ropes7) Strung: from strungHeight over the ghost (or under the ceiling) to its span the ghost's way and its
-        // rise up (short of a wall), its slack longer than the line between.
-        const trace_t up  = worldtrace::serverLine(start, at + glm::vec3{0.f, 0.f, strungHeight}, e);
-        top               = vecOf(up.endpos) - glm::vec3{0.f, 0.f, up.fraction < 1.f ? 1.f : 0.f};
-        const float     r = glm::radians(yaw + 180.f); // (the ghost faces the player: away from him)
-        const glm::vec3 dir{za::cos(r), za::sin(r), 0.f};
-        const glm::vec3 want   = top + dir * za::min(vr_rope_spawn_span.value, 2048.f) +
-                                 glm::vec3{0.f, 0.f, vr_rope_spawn_rise.value};
-        const trace_t   across = worldtrace::serverLine(top, want, e);
-        end                    = vecOf(across.endpos);
-        if (across.fraction < 1.f && glm::length(want - top) > 1.f)
-        {
-            end -= glm::normalize(want - top) * 2.f;
-        }
         float* v                            = progs::fieldPtr(e, f.rope_end);
-        v[0]                                = end.x;
-        v[1]                                = end.y;
-        v[2]                                = end.z;
+        v[0]                                = l.end.x;
+        v[1]                                = l.end.y;
+        v[2]                                = l.end.z;
         progs::fieldFloat(e, f.rope_length) = 0.f;
         if (f.rope_slack >= 0)
         {
-            progs::fieldFloat(e, f.rope_slack) = za::clamp(vr_rope_spawn_slack.value, 0.f, 2.f);
+            progs::fieldFloat(e, f.rope_slack) = l.slack;
         }
     }
     else
@@ -7851,7 +8089,7 @@ void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw)
     }
     for (int k = 0; k < 3; k++)
     {
-        e->v.origin[k] = top[k];
+        e->v.origin[k] = l.top[k];
     }
     SV_LinkEdict(e, false);
 }
@@ -8122,8 +8360,47 @@ bool clientRopeNearest(const glm::vec3& near, float within, glm::vec3& at, glm::
     return true;
 }
 
+namespace
+{
+// (toolpreview) The toolgun's ghost rope, see-through, while it is set (this frame or the last: ghostPlaced).
+void drawGhost()
+{
+    GhostRope&  g = ghostRope;
+    ClientRope& c = g.rope;
+    if (host_framecount - g.frame > 1 || c.p.size() < 2)
+    {
+        return;
+    }
+    if (g.built != host_framecount)
+    {
+        g.built = host_framecount;
+        smoothInto(c.p, scratch.smooth);
+        c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
+        const bool built = c.cord.build(vecOf(r_refdef.vieworg), scratch.rings, c.sides);
+        c.batch          = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
+    }
+    if (c.batch.count)
+    {
+        const bool           braided = !c.pole && !c.chain && vr_rope_braid.value > 0.f;
+        const gfx::TubeBraid braid   = braidLook();
+        gfx::drawTube(c.batch,
+                      c.sides,
+                      c.cord.albedo(),
+                      keyLight,
+                      c.cord.rust(),
+                      c.cord.flat(),
+                      ghostAlpha,
+                      c.pole    ? (c.metal ? 2 : 1)
+                      : braided ? 3
+                                : 0,
+                      braided ? &braid : nullptr);
+    }
+}
+} // namespace
+
 void drawOpaque()
 {
+    drawGhost();
     if (clientRopes.empty())
     {
         return;

@@ -12,7 +12,6 @@
 
 constexpr float twoPointShortest = 16.f;   // units between the ends: a shorter one is refused (the first point kept)
 constexpr float twoPointLongest  = 2048.f; // a rope's length at most (climbrope's make(): its slack included)
-constexpr int   twoPointCurve    = 16;     // the preview's pieces (a rope's sag)
 
 // Where the aim meets the world (a wall, a floor, a ceiling, a brush entity: a door, a func_wall, a Brush tool box):
 // that point and its way out. A thing before it (a monster, a prop, a rope) is looked past: the ends go on the world.
@@ -40,29 +39,19 @@ constexpr int   twoPointCurve    = 16;     // the preview's pieces (a rope's sag
            d * (1.f + (pole ? 0.f : za::clamp(vr_rope_spawn_slack.value, 0.f, 2.f))) <= twoPointLongest;
 }
 
-// The preview from end `a` to end `b`: a pole straight, a rope sagging about as it will settle (a parabola as long as
-// the rope: vr_rope_spawn_slack longer than the line); red when it doesn't fit.
+// The preview from end `a` to end `b`: (toolpreview) the rope or pole as it will be made, its thickness and length
+// (climbrope::ghostStrung: a pole straight, a rope sagging, a curve as long as the rope: vr_rope_spawn_slack longer
+// than the line); a red line when it doesn't fit.
 void twoPointPreview(const glm::vec3& a, const glm::vec3& b, bool pole)
 {
-    const bool      ok = twoPointFits(a, b, pole);
-    const glm::vec4 c  = !ok                                ? glm::vec4{1.f, 0.25f, 0.2f, 1.f}
-                         : !pole                            ? glm::vec4{0.45f, 0.32f, 0.18f, 1.f}
-                         : vr_rope_spawn_metal.value != 0.f ? glm::vec4{0.6f, 0.62f, 0.66f, 1.f}
-                                                            : glm::vec4{0.55f, 0.4f, 0.24f, 1.f};
-    if (pole)
+    if (!twoPointFits(a, b, pole) || !sv.active)
     {
-        lines::sceneLine(a, b, 1.5f, c, c);
+        const glm::vec4 red{1.f, 0.25f, 0.2f, 1.f};
+        lines::sceneLine(a, b, 1.5f, red, red);
         return;
     }
-    const float sag  = glm::distance(a, b) * za::sqrt(3.f * za::clamp(vr_rope_spawn_slack.value, 0.f, 2.f) / 8.f);
-    glm::vec3   last = a;
-    for (int i = 1; i <= twoPointCurve; i++)
-    {
-        const float     t = static_cast<float>(i) / static_cast<float>(twoPointCurve);
-        const glm::vec3 p = a + (b - a) * t - glm::vec3{0.f, 0.f, 4.f * sag * t * (1.f - t)};
-        lines::sceneLine(last, p, 0.8f, c, c);
-        last = p;
-    }
+    const progs::ServerVm vm;
+    (void)climbrope::ghostStrung(tg().sel.classname, a, b);
 }
 
 // The test's (vr_toolgun_tworope_test) record of the last one strung: its entity.

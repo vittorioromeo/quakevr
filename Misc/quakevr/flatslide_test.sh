@@ -103,6 +103,11 @@ out=$(tb_run_sh "${F[@]}" -QuitOn "^flatcrouchlean: [0-9]+ passed" -Timeout 120 
 echo "$out" | grep -a "^flatcrouchlean.*FAIL"
 expect_verdict "$out" "flatcrouchlean" "crouched lean: the trunk tilts no more than upright, the smaller crouched eye move and roll"
 
+out=$(tb_run_sh "${F[@]}" -QuitOn "^flatcrouchgun: [0-9]+ passed" -Timeout 120 -Filter "^flatcrouchgun" \
+    -Script "vr_flat_holsters 0; $H; impulse 9; wait5; impulse 3; wait30; vr_flat_crouchgun_test; wait3; toggleconsole; quit" 2>&1)
+echo "$out" | grep -a "^flatcrouchgun.*FAIL"
+expect_verdict "$out" "flatcrouchgun" "crouched gun: vr_flat_crouch_gun_fwd / _up move the held weapon as deep as the crouch, none standing"
+
 out=$(tb_run_sh "${F[@]}" -QuitOn "^flatcrouchads: [0-9]+ passed" -Timeout 120 -Filter "^flatcrouchads" \
     -Script "$H; impulse 154; wait40; vr_flatcrouchads_test; wait3000; toggleconsole; quit" 2>&1)
 echo "$out" | grep -a "^flatcrouchads.*FAIL"

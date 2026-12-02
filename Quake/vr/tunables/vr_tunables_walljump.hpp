@@ -35,32 +35,32 @@ inline constexpr Tunable vr_walljump_leg_height{"vr_walljump_leg_height", "0.45"
 inline constexpr Tunable vr_walljump_leg_reach{"vr_walljump_leg_reach", "0.95", tunableValue("0.95")};
 inline constexpr Tunable vr_walljump_leg_gap{"vr_walljump_leg_gap", "1.5", tunableValue("1.5")};
 #else
-extern Tunable tunables[3061]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_walljump_window = tunables[3036];
-inline constexpr Tunable& vr_walljump_reach = tunables[3037];
-inline constexpr Tunable& vr_walljump_cooldown = tunables[3038];
-inline constexpr Tunable& vr_walljump_max = tunables[3039];
-inline constexpr Tunable& vr_walljump_same_wall = tunables[3040];
-inline constexpr Tunable& vr_walljump_restitution = tunables[3041];
-inline constexpr Tunable& vr_walljump_keep = tunables[3042];
-inline constexpr Tunable& vr_walljump_min_speed = tunables[3043];
-inline constexpr Tunable& vr_walljump_max_speed = tunables[3044];
-inline constexpr Tunable& vr_walljump_bank = tunables[3045];
-inline constexpr Tunable& vr_walljump_wish = tunables[3046];
-inline constexpr Tunable& vr_walljump_look = tunables[3047];
-inline constexpr Tunable& vr_walljump_min_out = tunables[3048];
-inline constexpr Tunable& vr_walljump_out_speed = tunables[3049];
-inline constexpr Tunable& vr_walljump_ledge = tunables[3050];
-inline constexpr Tunable& vr_walljump_grace = tunables[3051];
-inline constexpr Tunable& vr_walljump_up = tunables[3052];
-inline constexpr Tunable& vr_walljump_stamina = tunables[3053];
-inline constexpr Tunable& vr_walljump_grunt = tunables[3054];
-inline constexpr Tunable& vr_walljump_volume = tunables[3055];
-inline constexpr Tunable& vr_walljump_leg_time = tunables[3056];
-inline constexpr Tunable& vr_walljump_leg_out = tunables[3057];
-inline constexpr Tunable& vr_walljump_leg_height = tunables[3058];
-inline constexpr Tunable& vr_walljump_leg_reach = tunables[3059];
-inline constexpr Tunable& vr_walljump_leg_gap = tunables[3060];
+extern Tunable tunables[3063]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_walljump_window = tunables[3038];
+inline constexpr Tunable& vr_walljump_reach = tunables[3039];
+inline constexpr Tunable& vr_walljump_cooldown = tunables[3040];
+inline constexpr Tunable& vr_walljump_max = tunables[3041];
+inline constexpr Tunable& vr_walljump_same_wall = tunables[3042];
+inline constexpr Tunable& vr_walljump_restitution = tunables[3043];
+inline constexpr Tunable& vr_walljump_keep = tunables[3044];
+inline constexpr Tunable& vr_walljump_min_speed = tunables[3045];
+inline constexpr Tunable& vr_walljump_max_speed = tunables[3046];
+inline constexpr Tunable& vr_walljump_bank = tunables[3047];
+inline constexpr Tunable& vr_walljump_wish = tunables[3048];
+inline constexpr Tunable& vr_walljump_look = tunables[3049];
+inline constexpr Tunable& vr_walljump_min_out = tunables[3050];
+inline constexpr Tunable& vr_walljump_out_speed = tunables[3051];
+inline constexpr Tunable& vr_walljump_ledge = tunables[3052];
+inline constexpr Tunable& vr_walljump_grace = tunables[3053];
+inline constexpr Tunable& vr_walljump_up = tunables[3054];
+inline constexpr Tunable& vr_walljump_stamina = tunables[3055];
+inline constexpr Tunable& vr_walljump_grunt = tunables[3056];
+inline constexpr Tunable& vr_walljump_volume = tunables[3057];
+inline constexpr Tunable& vr_walljump_leg_time = tunables[3058];
+inline constexpr Tunable& vr_walljump_leg_out = tunables[3059];
+inline constexpr Tunable& vr_walljump_leg_height = tunables[3060];
+inline constexpr Tunable& vr_walljump_leg_reach = tunables[3061];
+inline constexpr Tunable& vr_walljump_leg_gap = tunables[3062];
 #endif
 
 } // namespace qvr

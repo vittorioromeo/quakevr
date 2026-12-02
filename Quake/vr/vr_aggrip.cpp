@@ -69,6 +69,8 @@ constexpr GlobalRow globalDefaults[] = {
     {3, aggrip::Main, 2.60f, 1.00f, 1.95f, 12.0f, -56.0f, -38.0f},
     {3, aggrip::Off, -2.57f, 0.34f, -1.72f, 14.3f, -125.6f, 134.3f},
     {4, aggrip::Main, -0.30f, 2.45f, -2.25f, 77.0f, -7.8f, -114.2f},
+    {4, aggrip::Off, 0.50f, -0.15f, 2.75f, 0.0f, -32.8f, 0.0f},
+    {4, aggrip::Second, -2.40f, -2.40f, -1.20f, 0.0f, 0.0f, 0.0f},
 };
 
 // A kind with no Main or Off row of its own above ships the hand's row of the kind it ships its poses from
