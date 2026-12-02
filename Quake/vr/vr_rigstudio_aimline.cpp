@@ -144,10 +144,19 @@ void textBox(ImDrawList* dl, float x, float y, const glm::vec4& c, const char* t
     return st.subject > 0 && st.noteFrame >= 0 && host_framecount - st.noteFrame <= 5 && st.note.ent == st.subject;
 }
 
-// The subject's body space (QC VR_AGP_Body: its yaw) in the world.
-[[nodiscard]] glm::quat bodyYaw()
+// The VR Pose Studio's subject (posepar2: its Aim page's Align to Target; rigstudio::vrAim*): its note and aim target,
+// told each frame while that page aims it.
+struct VrSubject
 {
-    return glm::angleAxis(st.note.space.yawDeg * deg, glm::vec3{0.f, 0.f, 1.f});
+    posestudio::Note note;
+    int              frame{-1};
+    glm::vec3        aim{0.f};
+};
+VrSubject vrSubj; // seat-shared: the one VR Pose Studio's subject (as the flat studio's st)
+
+[[nodiscard]] bool vrFresh()
+{
+    return vrSubj.frame >= 0 && host_framecount - vrSubj.frame <= 5 && vrSubj.note.ent > 0;
 }
 
 // The Align's run (one at a time).
@@ -173,9 +182,16 @@ struct Align
     glm::vec3   lastBarrel[2]{glm::vec3{0.f}, glm::vec3{0.f}}, lastMuzzle[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     float       err[2]{0.f, 0.f};
     bool        ok{false}; // the last run's result: under 0.1 degrees after keeping
+    bool        vr{false}; // the VR Pose Studio's (vrSubj), not the flat studio's subject
     char        status[200]{};
 };
 Align al;
+
+// The subject's body space (QC VR_AGP_Body: its yaw) in the world: the align's subject's.
+[[nodiscard]] glm::quat bodyYaw()
+{
+    return glm::angleAxis((al.vr ? vrSubj.note.space.yawDeg : st.note.space.yawDeg) * deg, glm::vec3{0.f, 0.f, 1.f});
+}
 
 // The subject's weapons as last drawn (rigstudio::drawnMatrix): each one's entity, frame and matrix (its model's
 // vertices -> the world).
@@ -185,7 +201,7 @@ struct DrawnWeapon
     int       frame{-1};
     glm::mat4 m{1.f};
 };
-DrawnWeapon drawnWeapons[2];
+DrawnWeapon drawnWeapons[4]; // (the flat studio's subject's two, then the VR Pose Studio's)
 
 // Weapon entity `num`'s drawn matrix from its model's own frame (x forward, y left, z up, units: weaponLocalGeometry's)
 // to the world: the drawn matrix without the model's vertex scale and origin (the .mdl's packing). False: not drawn in
@@ -219,14 +235,16 @@ DrawnWeapon drawnWeapons[2];
 
 void qvr::rigstudio::drawnMatrix(const entity_t* e, const float* matrix)
 {
-    if (!st.open || !cl_entities || e < cl_entities || e >= cl_entities + cl_max_edicts)
+    const bool vr = vrFresh();
+    if ((!st.open && !vr) || !cl_entities || e < cl_entities || e >= cl_entities + cl_max_edicts)
     {
         return;
     }
     const int num = static_cast<int>(e - cl_entities);
-    for (int h = 0; h < 2; h++)
+    for (int h = 0; h < 4; h++)
     {
-        if (num > 0 && num == (h == 0 ? st.note.prop : st.note.propL))
+        const posestudio::Note& n = h < 2 ? st.note : vrSubj.note;
+        if (num > 0 && (h < 2 ? st.open : vr) && num == (h % 2 == 0 ? n.prop : n.propL))
         {
             DrawnWeapon& d = drawnWeapons[h];
             d.num          = num;
@@ -242,15 +260,15 @@ void qvr::rigstudio::drawnMatrix(const entity_t* e, const float* matrix)
 namespace qvr::rigstudio::detail
 {
 
-bool readAimLine(int hand, AimLineReading& r)
+// Weapon `hand` of the subject noted `n` as drawn now, against aim target `aim` (the flat studio's or the VR one's).
+bool readLine(const posestudio::Note& n, const glm::vec3& aim, int hand, AimLineReading& r)
 {
     r = AimLineReading{};
-    if (hand < 0 || hand > 1 || !fresh())
+    if (hand < 0 || hand > 1)
     {
         return false;
     }
-    const posestudio::Note& n    = st.note;
-    const int               prop = hand == 0 ? n.prop : n.propL;
+    const int prop = hand == 0 ? n.prop : n.propL;
     if (prop <= 0 || prop >= cl.num_entities || !cl_entities[prop].model)
     {
         return false;
@@ -268,12 +286,12 @@ bool readAimLine(int hand, AimLineReading& r)
     r.origin = glm::vec3{w * glm::vec4{0.f, 0.f, 0.f, 1.f}};
     r.barrel = glm::normalize(glm::vec3{w * glm::vec4{1.f, 0.f, 0.f, 0.f}});
     r.length = glm::length(glm::vec3{w * glm::vec4{muzzle.x, 0.f, 0.f, 0.f}});
-    r.dist   = glm::length(st.aim.at - r.muzzle);
+    r.dist   = glm::length(aim - r.muzzle);
     if (r.dist < 1.f)
     {
         return false;
     }
-    r.toTarget = (st.aim.at - r.muzzle) / r.dist;
+    r.toTarget = (aim - r.muzzle) / r.dist;
     r.total    = angleBetween(r.barrel, r.toTarget);
     r.yaw      = geom::wrap180((za::atan2(r.barrel.y, r.barrel.x) - za::atan2(r.toTarget.y, r.toTarget.x)) / deg);
     r.pitch    = (za::asin(za::clamp(r.barrel.z, -1.f, 1.f)) - za::asin(za::clamp(r.toTarget.z, -1.f, 1.f))) / deg;
@@ -284,6 +302,19 @@ bool readAimLine(int hand, AimLineReading& r)
     r.shotOff = r.shotOk ? angleBetween(r.shot, r.barrel) : 0.f;
     r.ok      = true;
     return true;
+}
+
+bool readAimLine(int hand, AimLineReading& r)
+{
+    r = AimLineReading{};
+    return fresh() && readLine(st.note, st.aim.at, hand, r);
+}
+
+// The align's subject's weapon `hand` (the flat studio's or the VR Pose Studio's).
+bool alignLine(int hand, AimLineReading& r)
+{
+    r = AimLineReading{};
+    return al.vr ? vrFresh() && readLine(vrSubj.note, vrSubj.aim, hand, r) : readAimLine(hand, r);
 }
 
 int alignKeyCode()
@@ -343,7 +374,11 @@ const char* alignStatus()
 
 bool alignStart(bool alsoMove)
 {
-    const int code = alignKeyCode();
+    return alignStartFor(alignKeyCode(), alsoMove, false);
+}
+
+bool alignStartFor(int code, bool alsoMove, bool vr)
+{
     if (al.phase != 0)
     {
         q_strlcpy(al.status, "align: already under way", sizeof(al.status));
@@ -354,20 +389,22 @@ bool alignStart(bool alsoMove)
         q_strlcpy(al.status, "align: no gun key to align (a gun held, the aim target on)", sizeof(al.status));
         return false;
     }
-    if (st.dragging)
+    if (!vr && st.dragging)
     {
         q_strlcpy(al.status, "align: a drag under way", sizeof(al.status));
         return false;
     }
+    al.vr = vr; // (alignLine's subject)
     AimLineReading r[2];
-    const bool     h0 = readAimLine(0, r[0]);
-    const bool     h1 = readAimLine(1, r[1]);
+    const bool     h0 = alignLine(0, r[0]);
+    const bool     h1 = alignLine(1, r[1]);
     if (!h0)
     {
         q_strlcpy(al.status, "align: the subject's weapon not drawn (its arms not solved)", sizeof(al.status));
         return false;
     }
     al         = Align{};
+    al.vr      = vr;
     al.code    = code;
     al.hand[0] = true;
     al.hand[1] = h1 && agpose::classOf(code) == agpose::TwoGuns; // (the left gun's turn: two guns)
@@ -378,7 +415,10 @@ bool alignStart(bool alsoMove)
     {
         al.muzzle0[h] = r[h].muzzle;
     }
-    pushPoseUndo(code); // (one undo step: the key as it was)
+    if (!vr)
+    {
+        pushPoseUndo(code); // (one undo step: the key as it was; the VR studio keeps its own)
+    }
     agpose::setPreview(code, al.key);
     al.phase = 1;
     q_snprintf(al.status, sizeof(al.status), "align: key %d, solving", code);
@@ -391,7 +431,7 @@ void alignTick()
     {
         return;
     }
-    if (!st.open || !fresh())
+    if (al.vr ? !vrFresh() : (!st.open || !fresh()))
     {
         agpose::clearPreview();
         al.phase = 0;
@@ -407,7 +447,7 @@ void alignTick()
         {
             continue;
         }
-        if (!readAimLine(h, r[h]))
+        if (!alignLine(h, r[h]))
         {
             still = false;
             continue;
@@ -1254,7 +1294,10 @@ namespace qvr::rigstudio::detail
 
 void aimLineFrame()
 {
-    alignTick();
+    if (!al.vr)
+    {
+        alignTick(); // (the VR studio's ticks with it: vrAlignFrame)
+    }
     alignTestTick();
 }
 
@@ -1266,3 +1309,61 @@ void aimLineInit()
 }
 
 } // namespace qvr::rigstudio::detail
+
+// The VR Pose Studio's Aim page (posepar2; vr_rigstudio.hpp)
+void qvr::rigstudio::vrAimSubject(const posestudio::Note& n, const glm::vec3& aim)
+{
+    vrSubj.note  = n;
+    vrSubj.frame = host_framecount;
+    vrSubj.aim   = aim;
+}
+
+bool qvr::rigstudio::vrAimError(int hand, float& yaw, float& pitch)
+{
+    AimLineReading r;
+    if (!vrFresh() || !readLine(vrSubj.note, vrSubj.aim, hand, r))
+    {
+        return false;
+    }
+    yaw   = r.yaw;
+    pitch = r.pitch;
+    return true;
+}
+
+bool qvr::rigstudio::vrAlignStart(int code, bool alsoMove)
+{
+    return alignStartFor(code, alsoMove, true);
+}
+
+void qvr::rigstudio::vrAlignFrame()
+{
+    if (al.vr)
+    {
+        alignTick();
+    }
+}
+
+bool qvr::rigstudio::vrAlignBusy()
+{
+    return al.vr && al.phase != 0;
+}
+
+void qvr::rigstudio::vrAlignCancel()
+{
+    if (al.vr)
+    {
+        alignCancel();
+    }
+}
+
+const char* qvr::rigstudio::vrAlignStatus()
+{
+    return al.status;
+}
+
+bool qvr::rigstudio::vrAlignResult(float& errR, float& errL)
+{
+    errR = al.err[0];
+    errL = al.err[1];
+    return al.vr && al.phase == 0 && al.ok;
+}
