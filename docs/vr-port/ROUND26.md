@@ -16603,3 +16603,5 @@ hands grab ledges as before (no wall-jump gate there).
   off the platform, then (flatscreen) the flat mantle onto the block. Before the fix flat 65/1; after: flat 66/0, headset
   63/0 (headset: the wall jump only, no hands). The case first stands him on the floor until the wall-jump grace the pool
   case leaves is over.
+## crouchgun (flat7)
+vr_flat_crouch_gun_fwd / vr_flat_crouch_gun_up (default 0, -10..10, rows "Crouch: Gun Forward/Up" in Debug > Tunables): the held weapon crouched moves that far forward/up, scaled by the crouch ratio (flatplay targetOffset, beside vr_flat_crouch_gun_out). Test: vr_flat_crouchgun_test (5 checks, in flatslide_test.sh), scenario flat_crouch_gun.
