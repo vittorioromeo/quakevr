@@ -21,6 +21,7 @@
 #include "client.h"
 #include "vr_client.hpp"
 #include "vr_progs.hpp"
+#include "vr_seat.hpp"
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
 #include "vr_toolgun.hpp"
@@ -37,27 +38,30 @@ namespace
 {
 
 using ServeFn = Result (*)(const Action&);
+using ReplyFn = void (*)(const Action&);
 
 struct Entry
 {
     Op          op;
     const char* name;
     ServeFn     serve;
+    ReplyFn     reply; // the seat's handler of the server's answer (toolact::reply); null: the op answers nothing
 };
 
 // clang-format off
 constexpr Entry entries[] = {
-    {Op::Spawn,       "spawn",        &serve::spawn},
-    {Op::Remove,      "remove",       &serve::remove},
-    {Op::DragStart,   "drag_start",   &serve::dragStart},
-    {Op::DragMove,    "drag_move",    &serve::dragMove},
-    {Op::DragEnd,     "drag_end",     &serve::dragEnd},
-    {Op::Scale,       "scale",        &serve::scale},
-    {Op::Joint,       "joint",        &serve::joint},
-    {Op::Unjoin,      "unjoin",       &serve::unjoin},
-    {Op::BrushCreate, "brush_create", &serve::brushCreate},
-    {Op::BrushChange, "brush_change", &serve::brushChange},
-    {Op::BrushRemove, "brush_remove", &serve::brushRemove},
+    {Op::Spawn,       "spawn",        &serve::spawn,       nullptr},
+    {Op::Remove,      "remove",       &serve::remove,      nullptr},
+    {Op::DragStart,   "drag_start",   &serve::dragStart,   nullptr},
+    {Op::DragMove,    "drag_move",    &serve::dragMove,    nullptr},
+    {Op::DragEnd,     "drag_end",     &serve::dragEnd,     nullptr},
+    {Op::Scale,       "scale",        &serve::scale,       nullptr},
+    {Op::Joint,       "joint",        &serve::joint,       nullptr},
+    {Op::Unjoin,      "unjoin",       &serve::unjoin,      nullptr},
+    {Op::BrushCreate, "brush_create", &serve::brushCreate, nullptr},
+    {Op::BrushChange, "brush_change", &serve::brushChange, nullptr},
+    {Op::BrushRemove, "brush_remove", &serve::brushRemove, nullptr},
+    {Op::Pick,        "pick",         &serve::pick,        &replied::pick},
 };
 // clang-format on
 constexpr int opCount = static_cast<int>(Op::Count);
@@ -80,8 +84,10 @@ static_assert(entriesInOrder(), "vr_toolact.cpp's entries in Op's order");
 // the process's, read by the tests and vr_toolact_stats).
 struct Dispatch
 {
-    edict_t* actor{nullptr};
-    int      depth{0};
+    edict_t*  actor{nullptr};
+    int       depth{0};
+    client_t* client{nullptr}; // the client it came from over the wire (null: a seat here, served at once)
+    int       seat{0};         // the seat that sent it (its reply's)
 };
 // seat-shared: the server's dispatch (one at a time)
 Dispatch dispatchNow;
@@ -92,13 +98,14 @@ struct Counters
     int  refused{0};
     int  sent{0};
     int  outside{0};
+    int  replies{0};  // the server's answers handled here (sent over the wire or at once)
     bool wire{false}; // vr_toolact_wire: a local seat's actions over the wire too (the wire's own test)
     bool saidOutside{false};
 };
 // seat-shared: the process's counters (the tests, vr_toolact_stats)
 Counters counters;
 
-constexpr int numberCount = 27; // (the numbers on the wire, in this order: numbers())
+constexpr int numberCount = 28 + settingsCount; // (the numbers on the wire, in this order: numbers())
 
 void numbers(const Action& a, float (&out)[numberCount])
 {
@@ -120,6 +127,11 @@ void numbers(const Action& a, float (&out)[numberCount])
     out[n++] = a.distance;
     out[n++] = a.range;
     for (const float f : a.armour)
+    {
+        out[n++] = f;
+    }
+    out[n++] = static_cast<float>(a.seat);
+    for (const float f : a.settings)
     {
         out[n++] = f;
     }
@@ -148,6 +160,11 @@ void fromNumbers(Action& a, const float (&in)[numberCount])
     {
         f = in[n++];
     }
+    a.seat = static_cast<int>(in[n++]);
+    for (float& f : a.settings)
+    {
+        f = in[n++];
+    }
 }
 
 [[nodiscard]] bool holdsToolgun(edict_t* p)
@@ -161,7 +178,7 @@ void fromNumbers(Action& a, const float (&in)[numberCount])
 }
 
 // The one door: an action served for `actor` (trusted: the host's own, no toolgun needed).
-Result dispatch(const Action& a, edict_t* actor, bool trusted)
+Result dispatch(const Action& a, edict_t* actor, bool trusted, client_t* from = nullptr)
 {
     const int op = static_cast<int>(a.op);
     if (!sv.active || op < 0 || op >= opCount)
@@ -178,6 +195,8 @@ Result dispatch(const Action& a, edict_t* actor, bool trusted)
     const progs::ServerVm vm;
     Dispatch              saved = dispatchNow;
     dispatchNow.actor           = actor;
+    dispatchNow.client          = from;
+    dispatchNow.seat            = a.seat;
     dispatchNow.depth++;
     const Result r = entries[op].serve(a);
     dispatchNow    = saved;
@@ -188,8 +207,8 @@ Result dispatch(const Action& a, edict_t* actor, bool trusted)
     return r;
 }
 
-// The action as a client command (false: it does not fit in `size`).
-bool wireText(const Action& a, char* out, int size)
+// The action as a client command (`command`: a reply's server command; false: it does not fit in `size`).
+bool wireText(const Action& a, char* out, int size, const char* command = "vr_toolact")
 {
     float v[numberCount];
     numbers(a, v);
@@ -199,7 +218,7 @@ bool wireText(const Action& a, char* out, int size)
         used--;
     }
     za::String s;
-    strings::appendf(s, "vr_toolact %s %d", entries[static_cast<int>(a.op)].name, used);
+    strings::appendf(s, "%s %s %d", command, entries[static_cast<int>(a.op)].name, used);
     for (int i = 0; i < used; i++)
     {
         strings::appendf(s, " %.7g", static_cast<double>(v[i]));
@@ -240,13 +259,13 @@ void copyArg(char* dst, za::SizeT size, int arg)
 
 // vr_toolact <op> <count> <numbers...> "<classname>" "<model>" "<key>" "<key2>" ["<box>"]: a client's action (run by
 // the server for host_client's player).
-void toolact_f()
+// The command's arguments (wireText's) as an action (false: no such op, or too few arguments).
+[[nodiscard]] bool fromArgs(Action& a)
 {
-    if (cmd_source != src_client || !sv.active || !host_client || !host_client->edict || Cmd_Argc() < 3)
+    if (Cmd_Argc() < 3)
     {
-        return;
+        return false;
     }
-    Action a;
     for (int i = 0; i < opCount; i++)
     {
         if (!ZA_STRCMP(Cmd_Argv(1), entries[i].name))
@@ -257,8 +276,7 @@ void toolact_f()
     const int used = Q_atoi(Cmd_Argv(2));
     if (a.op == Op::Count || used < 0 || used > numberCount || Cmd_Argc() < 3 + used + 4)
     {
-        counters.refused++;
-        return;
+        return false;
     }
     float v[numberCount]{};
     for (int i = 0; i < used; i++)
@@ -272,7 +290,36 @@ void toolact_f()
     copyArg(a.key, sizeof(a.key), t + 2);
     copyArg(a.key2, sizeof(a.key2), t + 3);
     copyArg(a.blob, sizeof(a.blob), t + 4);
-    (void)dispatch(a, host_client->edict, false);
+    return true;
+}
+
+void toolact_f()
+{
+    if (cmd_source != src_client || !sv.active || !host_client || !host_client->edict)
+    {
+        return;
+    }
+    Action a;
+    if (!fromArgs(a))
+    {
+        counters.refused++;
+        return;
+    }
+    (void)dispatch(a, host_client->edict, false, host_client);
+}
+
+// vr_toolact_reply <op> <count> <numbers...> <texts...>: the server's answer to one of this client's actions (a server
+// command: run as the server's message is parsed, never typed), handled for the seat that sent it.
+void reply_f()
+{
+    Action a;
+    if (!fromArgs(a) || !entries[static_cast<int>(a.op)].reply)
+    {
+        return;
+    }
+    const seat::Scope scope(seat::at(a.seat));
+    counters.replies++;
+    entries[static_cast<int>(a.op)].reply(a);
 }
 
 void wire_f()
@@ -293,11 +340,12 @@ void stats_f()
     {
         total += counters.served[i];
     }
-    Con_Printf("vr_toolact_stats: served %d, refused %d, sent %d, outside %d\n",
+    Con_Printf("vr_toolact_stats: served %d, refused %d, sent %d, outside %d, replies %d\n",
                total,
                counters.refused,
                counters.sent,
-               counters.outside);
+               counters.outside,
+               counters.replies);
     for (int i = 0; i < opCount; i++)
     {
         if (counters.served[i])
@@ -328,31 +376,31 @@ QVR_DEBUG_CMD void check_f()
     for (int i = 0; i < opCount; i++)
     {
         Action a;
-        a.op        = entries[i].op;
-        a.num       = 17 + i;
-        a.flags     = spawnArmed | spawnPermanent;
-        a.c         = glm::vec3{-1.5f, 2.25f, 1024.125f};
-        a.armour[5] = 3.f;
+        a.op                          = entries[i].op;
+        a.num                         = 17 + i;
+        a.flags                       = spawnArmed | spawnPermanent;
+        a.c                           = glm::vec3{-1.5f, 2.25f, 1024.125f};
+        a.armour[5]                   = 3.f;
+        a.seat                        = 2;    // (toolsync3: the seat, a reply's way back)
+        a.settings[settingsCount - 1] = 7.5f; // (and the creator's settings: the wire's last numbers)
         q_strlcpy(a.classname, "monster_army", sizeof(a.classname));
         q_strlcpy(a.key2, "weapon2", sizeof(a.key2));
-        char text[blobSize + 512];
-        bool ok = wireText(a, text, sizeof(text));
-        Cmd_TokenizeString(text);
-        Action    b;
-        float     nums[numberCount]{};
-        const int used = Q_atoi(Cmd_Argv(2));
-        for (int k = 0; k < used && k < numberCount; k++)
+        // (a reply's server command too: the same numbers and texts)
+        for (const char* command : {"vr_toolact", "vr_toolact_reply"})
         {
-            nums[k] = Q_atof(Cmd_Argv(3 + k));
+            char text[blobSize + 512];
+            bool ok = wireText(a, text, sizeof(text), command);
+            Cmd_TokenizeString(text);
+            Action b;
+            ok = ok && fromArgs(b) && !ZA_STRCMP(Cmd_Argv(0), command);
+            ok = ok && b.op == a.op && b.num == a.num && b.flags == a.flags && b.c == a.c && b.armour[5] == a.armour[5] &&
+                 b.seat == a.seat && b.settings[settingsCount - 1] == a.settings[settingsCount - 1] &&
+                 !ZA_STRCMP(b.classname, a.classname) && !ZA_STRCMP(b.key2, a.key2) && !b.model[0];
+            v.check(ok, name, va("%s does not go over the wire whole (%s)", entries[i].name, command));
         }
-        fromNumbers(b, nums);
-        copyArg(b.classname, sizeof(b.classname), 3 + used);
-        copyArg(b.key2, sizeof(b.key2), 3 + used + 3);
-        ok = ok && !ZA_STRCMP(Cmd_Argv(1), entries[i].name) && b.num == a.num && b.flags == a.flags && b.c == a.c &&
-             b.armour[5] == a.armour[5] && !ZA_STRCMP(b.classname, a.classname) && !ZA_STRCMP(b.key2, a.key2) &&
-             !b.model[0];
-        v.check(ok, name, va("%s does not go over the wire whole", entries[i].name));
     }
+    // The ops that answer (a query) have their seat's handler; the rest change the game and answer nothing.
+    v.check(entries[static_cast<int>(Op::Pick)].reply != nullptr, name, "the Pick answers no seat");
     v.verdict(name);
 }
 
@@ -422,13 +470,15 @@ Result submit(const Action& a)
     {
         return {};
     }
+    Action mine        = a;
+    mine.seat          = seat::current().index; // (its reply's way back)
     edict_t* const own = sv.active ? progs::localPlayer() : nullptr;
     if (own && !counters.wire)
     {
-        return dispatch(a, own, false);
+        return dispatch(mine, own, false);
     }
     Result r;
-    r.sent = send(a);
+    r.sent = send(mine);
     return r;
 }
 
@@ -438,7 +488,42 @@ Result submitHost(const Action& a)
     {
         return {};
     }
-    return dispatch(a, progs::seatPlayer(), true);
+    Action mine = a;
+    mine.seat   = seat::current().index;
+    return dispatch(mine, progs::seatPlayer(), true);
+}
+
+void reply(const Action& r)
+{
+    const int op = static_cast<int>(r.op);
+    if (!serving() || op < 0 || op >= opCount || !entries[op].reply)
+    {
+        return;
+    }
+    Action out = r;
+    out.seat   = dispatchNow.seat;
+    if (!dispatchNow.client)
+    {
+        // A seat here (or the host's own): its handler at once, in the seat's frame as it submitted.
+        const seat::Scope scope(seat::at(out.seat));
+        counters.replies++;
+        entries[op].reply(out);
+        return;
+    }
+    char text[blobSize + 512];
+    if (!wireText(out, text, static_cast<int>(sizeof(text)) - 1, "vr_toolact_reply"))
+    {
+        return;
+    }
+    q_strlcat(text, "\n", sizeof(text));
+    sizebuf_t& m = dispatchNow.client->message;
+    if (m.cursize + static_cast<int>(ZA_STRLEN(text)) + 2 > m.maxsize)
+    {
+        Con_DPrintf("toolact: %s's reply not sent (the client's messages are full)\n", entries[op].name);
+        return;
+    }
+    MSG_WriteByte(&m, svc_stufftext);
+    MSG_WriteString(&m, text);
 }
 
 int served(Op op)
@@ -465,6 +550,7 @@ int outside()
 void registerCommands()
 {
     Cmd_AddCommand_ClientCommand("vr_toolact", toolact_f);
+    Cmd_AddCommand_ServerCommand("vr_toolact_reply", reply_f);
     Cmd_AddCommand("vr_toolact_wire", wire_f);
     Cmd_AddCommand("vr_toolact_stats", stats_f);
     Cmd_AddCommand("vr_toolact_check", check_f);

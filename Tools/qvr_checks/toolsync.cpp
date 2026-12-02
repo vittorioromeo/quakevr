@@ -108,11 +108,51 @@ int checkToolSync(const Ctx& ctx, const Args&, Out& out)
             i = end;
         }
     }
+    // (toolsync3) A client command the server's allow list (sv_user.c, clc_stringcmd) leaves out never runs: the server
+    // logs "tried to" (developer only) and drops it -- every remote player's toolgun action did, unseen. Every
+    // Cmd_AddCommand_ClientCommand("x") in Quake/vr is on the list ("x " or "x").
+    const za::String         svUser = readText(ctx.tree / "Quake" / "sv_user.c");
+    constexpr za::StringView adder{"Cmd_AddCommand_ClientCommand(\""};
+    int                      commands = 0;
+    for (const fs::path& p : listFiles(vr, {".cpp"}, false))
+    {
+        const za::String     text = readText(p);
+        const za::StringView all{text.data(), text.size()};
+        for (za::SizeT at = all.find(adder); at != npos; at = all.find(adder, at + 1))
+        {
+            const za::SizeT from = at + adder.size();
+            const za::SizeT to   = all.find("\"", from);
+            if (to == npos)
+            {
+                break;
+            }
+            const za::StringView name = all.substrByPosLen(from, to - from);
+            ++commands;
+            za::String spaced{"\""}, whole{"\""};
+            spaced += name;
+            spaced += ' ';
+            whole += name;
+            whole += '"';
+            if (svUser.find(spaced) == npos && svUser.find(whole) == npos)
+            {
+                out.line(
+                    "check_toolsync: {}: client command `{}` is not on the server's allow list (Quake/sv_user.c, "
+                    "clc_stringcmd): a remote client's would be dropped",
+                    relPosix(p, ctx.tree),
+                    name);
+                ++bad;
+            }
+        }
+    }
     if (bad)
     {
         return 1;
     }
-    out.line("check_toolsync: {} toolgun functions change the game, each a served action or the host's own", functions);
+    out.line(
+        "check_toolsync: {} toolgun functions change the game, each a served action or the host's own; {} client "
+        "commands, each on the server's allow list",
+        functions,
+        commands);
     return 0;
 }
 

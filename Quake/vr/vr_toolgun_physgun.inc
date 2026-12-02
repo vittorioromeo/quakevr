@@ -415,24 +415,78 @@ namespace
     return glm::vec3{1.f} + fieldVec(e, fields().model_scale);
 }
 
+// What the scale tool reads of a prop (toolsync3): the server's own when it hosts, else its client's copy -- the
+// entity's model, origin and angles as this client has them, its model_scale and model_scale_origin as the server
+// sends them (U_QVR_SCALE, U_QVR_SCALEORIGIN), a rigid body by U_QVR_NOROTATE -- so a remote player's gizmo is the prop
+// as the server has it, a snapshot behind. False: not a physics prop with a model.
+struct PropRead
+{
+    const qmodel_t* model{nullptr};
+    glm::vec3       origin{0.f}, angles{0.f};
+    glm::vec3       scale{1.f}; // 1 + model_scale
+    glm::vec3       scaleOrigin{0.f};
+};
+
+[[nodiscard]] bool readProp(int num, PropRead& r)
+{
+    if (toolact::hosting())
+    {
+        const progs::ServerVm vm;
+        if (num <= 0 || num >= qcvm->num_edicts || EDICT_NUM(num)->free)
+        {
+            return false;
+        }
+        edict_t*  e  = EDICT_NUM(num);
+        const int mi = static_cast<int>(e->v.modelindex);
+        if (!isRigidProp(e) || mi <= 0 || mi >= MAX_MODELS || !sv.models[mi])
+        {
+            return false;
+        }
+        r.model       = sv.models[mi];
+        r.origin      = geom::vec(e->v.origin);
+        r.angles      = geom::vec(e->v.angles);
+        r.scale       = scaleOf(e);
+        r.scaleOrigin = fieldVec(e, fields().model_scale_origin);
+        return true;
+    }
+    const client::EntityVr* net = num > 0 && num < cl.num_entities ? client::entityVr(num) : nullptr;
+    if (!net || !net->noRotate || !cl_entities[num].model)
+    {
+        return false;
+    }
+    const entity_t& ce = cl_entities[num];
+    r.model            = ce.model;
+    r.origin           = geom::vec(ce.origin);
+    r.angles           = geom::vec(ce.angles);
+    r.scale            = glm::vec3{1.f} + net->scale;
+    r.scaleOrigin      = net->scaleOrigin;
+    return true;
+}
+
+// The prop's scale now (1: unread).
+[[nodiscard]] glm::vec3 propScale(int num)
+{
+    PropRead r;
+    return readProp(num, r) ? r.scale : glm::vec3{1.f};
+}
+
 // The prop's drawn box (its model's bounds scaled about model_scale_origin, turned with it) into `g`. False: not a
 // prop with a model.
 [[nodiscard]] bool gizmoBox(int num, Gizmo& g)
 {
-    edict_t*  e  = EDICT_NUM(num);
-    const int mi = static_cast<int>(e->v.modelindex);
-    if (!isRigidProp(e) || mi <= 0 || mi >= MAX_MODELS || !sv.models[mi])
+    PropRead p;
+    if (!readProp(num, p))
     {
         return false;
     }
-    const qmodel_t* m = sv.models[mi];
-    const glm::vec3 k = scaleOf(e), o = fieldVec(e, fields().model_scale_origin);
+    const qmodel_t* m = p.model;
+    const glm::vec3 k = p.scale, o = p.scaleOrigin;
     const glm::vec3 lo = o + (geom::vec(m->mins) - o) * k;
     const glm::vec3 hi = o + (geom::vec(m->maxs) - o) * k;
     g.num              = num;
-    g.axes             = held::axesFromAngles(e->v.angles, m->type == mod_brush);
+    g.axes             = held::axesFromAngles(&p.angles[0], m->type == mod_brush);
     g.half             = (hi - lo) * 0.5f;
-    g.centre           = geom::vec(e->v.origin) + g.axes * ((lo + hi) * 0.5f);
+    g.centre           = p.origin + g.axes * ((lo + hi) * 0.5f);
     return true;
 }
 
@@ -528,12 +582,7 @@ void scaleFrame()
 {
     Gizmo&    g   = tg().gizmo;
     const int num = g.held >= 0 ? g.num : tg().aim.target;
-    if (num <= 0 || num >= qcvm->num_edicts || EDICT_NUM(num)->free)
-    {
-        g = {};
-        return;
-    }
-    Gizmo now = g;
+    Gizmo     now = g;
     if (!gizmoBox(num, now))
     {
         g = {};
@@ -566,7 +615,7 @@ void scaleGrab()
         return;
     }
     g.held                 = g.hover;
-    g.scale0               = scaleOf(EDICT_NUM(g.num));
+    g.scale0               = propScale(g.num);
     const glm::vec3 handle = handlePoint(g, g.held);
     g.centre0              = g.centre;
     g.way0   = glm::length(handle - g.centre) > 1e-3f ? glm::normalize(handle - g.centre) : glm::vec3{0.f, 0.f, 1.f};
@@ -715,7 +764,7 @@ void sticksFrame(float dt)
             const int num = tg().gizmo.num;
             if (num > 0 && scaleBy != 0.f && tg().gizmo.held < 0)
             {
-                setScale(num, scaleOf(EDICT_NUM(num)) * (1.f + scaleBy));
+                setScale(num, propScale(num) * (1.f + scaleBy));
             }
             break;
         }
@@ -783,9 +832,9 @@ void ghostHoldFrame(const hands::State& s, float dt)
 qvr::toolact::Result qvr::toolact::serve::scale(const Action& a)
 {
     TOOLACT_SERVES();
-    if (a.num <= svs.maxclients || a.num >= qcvm->num_edicts || EDICT_NUM(a.num)->free)
+    if (a.num <= svs.maxclients || a.num >= qcvm->num_edicts || EDICT_NUM(a.num)->free || !isRigidProp(EDICT_NUM(a.num)))
     {
-        return {};
+        return {}; // (toolsync3: a physics prop only, as the gizmo shows: a remote seat's gizmo is its client's copy)
     }
     applyScale(a.num, a.a);
     return {true, a.num};

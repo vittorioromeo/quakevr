@@ -739,6 +739,8 @@ nextmsg:
 					ret = 1; // QVR: a test punch, the same (B8c)
 				else if (q_strcasecmp(s, "vr_mapcheck_ask") == 0)
 					ret = 1; // QVR: a joining client asks for the map files' hashes (vr_mapcheck.cpp)
+				else if (q_strncasecmp(s, "vr_toolact ", 11) == 0)
+					ret = 1; // QVR: a toolgun action, served for him (holding the toolgun) or refused (vr_toolact.cpp, toolsync)
 
 				if (ret == 1 && !VR_ClientCommandBudget (s))
 					ret = 2; // QVR: over his commands' budget (vr_server.cpp): dropped, the message read on

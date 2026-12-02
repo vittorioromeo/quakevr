@@ -8523,29 +8523,95 @@ bool riding(int client, int& ent, glm::vec3& handVel)
 
 namespace
 {
-// The spawn panel's thickness of the toolgun's next rope or pole (units across).
-[[nodiscard]] float spawnThickness(bool pole)
+[[nodiscard]] SpawnSettings clampedSettings(SpawnSettings s)
 {
-    return pole ? za::clamp(vr_rope_spawn_pole_thickness.value, 0.25f, poleThickest)
-                : za::clamp(vr_rope_spawn_thickness.value, 0.25f, 8.f);
+    s.length        = za::clamp(s.length, 16.f, 2048.f);
+    s.thickness     = za::clamp(s.thickness, 0.25f, 8.f);
+    s.poleThickness = za::clamp(s.poleThickness, 0.25f, poleThickest);
+    s.segments      = za::clamp(s.segments, 0, maxPieces);
+    s.mass          = za::max(s.mass, 0.f);
+    s.stiffness     = za::clamp(s.stiffness, 0.f, 1.f);
+    s.damping       = za::max(s.damping, 0.f);
+    s.slack         = za::clamp(s.slack, 0.f, 2.f);
+    s.span          = za::clamp(s.span, 0.f, 2048.f);
+    s.rise          = za::clamp(s.rise, -2048.f, 2048.f);
+    return s;
+}
+} // namespace
+
+SpawnSettings spawnSettingsFromCvars()
+{
+    SpawnSettings s;
+    s.length        = vr_rope_spawn_length.value;
+    s.thickness     = vr_rope_spawn_thickness.value;
+    s.poleThickness = vr_rope_spawn_pole_thickness.value;
+    s.segments      = static_cast<int>(vr_rope_spawn_segments.value);
+    s.mass          = vr_rope_spawn_mass.value;
+    s.stiffness     = vr_rope_spawn_stiffness.value;
+    s.damping       = vr_rope_spawn_damping.value;
+    s.pinned        = vr_rope_spawn_pinned.value != 0.f;
+    s.metal         = vr_rope_spawn_metal.value != 0.f;
+    s.slack         = vr_rope_spawn_slack.value;
+    s.span          = vr_rope_spawn_span.value;
+    s.rise          = vr_rope_spawn_rise.value;
+    return clampedSettings(s);
 }
 
-// Rope entity `e` (a pole: `pole`) given the spawn panel's settings (vr_rope_spawn_*), its top found above `at`
-// (placeWith): the toolgun's ropes, hung, strung or two-point.
-void spawnSettings(edict_t* e, const glm::vec3& at, bool pole)
+void spawnSettingsToNumbers(const SpawnSettings& s, float* out)
 {
-    placeWith(e,
-              at,
-              za::clamp(vr_rope_spawn_length.value, 16.f, 2048.f),
-              spawnThickness(pole),
-              za::clamp(static_cast<int>(vr_rope_spawn_segments.value), 0, maxPieces),
-              za::max(vr_rope_spawn_mass.value, 0.f),
-              za::clamp(vr_rope_spawn_stiffness.value, 0.f, 1.f),
-              za::max(vr_rope_spawn_damping.value, 0.f),
-              vr_rope_spawn_pinned.value != 0.f);
+    const float v[spawnSettingsCount] =
+        {s.length,
+         s.thickness,
+         s.poleThickness,
+         static_cast<float>(s.segments),
+         s.mass,
+         s.stiffness,
+         s.damping,
+         s.pinned ? 1.f : 0.f,
+         s.metal ? 1.f : 0.f,
+         s.slack,
+         s.span,
+         s.rise};
+    for (int i = 0; i < spawnSettingsCount; i++)
+    {
+        out[i] = v[i];
+    }
+}
+
+SpawnSettings spawnSettingsFromNumbers(const float* in)
+{
+    SpawnSettings s;
+    s.length        = in[0];
+    s.thickness     = in[1];
+    s.poleThickness = in[2];
+    s.segments      = static_cast<int>(in[3]);
+    s.mass          = in[4];
+    s.stiffness     = in[5];
+    s.damping       = in[6];
+    s.pinned        = in[7] != 0.f;
+    s.metal         = in[8] != 0.f;
+    s.slack         = in[9];
+    s.span          = in[10];
+    s.rise          = in[11];
+    return clampedSettings(s);
+}
+
+namespace
+{
+// The spawn settings' thickness of the toolgun's next rope or pole (units across).
+[[nodiscard]] float spawnThickness(const SpawnSettings& s, bool pole)
+{
+    return pole ? s.poleThickness : s.thickness;
+}
+
+// Rope entity `e` (a pole: `pole`) given the spawn settings (its creator's spawn panel's, vr_rope_spawn_*), its top
+// found above `at` (placeWith): the toolgun's ropes, hung, strung or two-point.
+void spawnSettings(edict_t* e, const glm::vec3& at, bool pole, const SpawnSettings& s)
+{
+    placeWith(e, at, s.length, spawnThickness(s, pole), s.segments, s.mass, s.stiffness, s.damping, s.pinned);
     if (const progs::FieldOffsets& f = progs::fields(); pole && f.rope_style >= 0)
     {
-        progs::fieldFloat(e, f.rope_style) = vr_rope_spawn_metal.value != 0.f ? 1.f : 0.f;
+        progs::fieldFloat(e, f.rope_style) = s.metal ? 1.f : 0.f;
     }
 }
 
@@ -8568,14 +8634,15 @@ struct Layout
 };
 
 // The layout of the toolgun's rope (a pole: `pole`) placed at `at` (the ghost's feet), the ghost facing `yaw` (degrees;
-// it faces the player, so a strung rope goes away from him); `pass`: the entity made, or null (the preview).
-[[nodiscard]] Layout layoutPlaced(bool pole, const glm::vec3& at, float yaw, edict_t* pass)
+// it faces the player, so a strung rope goes away from him); `pass`: the entity made, or null (the preview); `s`: the
+// spawn settings (the creator's).
+[[nodiscard]] Layout layoutPlaced(bool pole, const glm::vec3& at, float yaw, edict_t* pass, const SpawnSettings& s)
 {
     Layout                     l;
     const progs::FieldOffsets& f      = progs::fields();
-    const float                length = za::clamp(vr_rope_spawn_length.value, 16.f, 2048.f);
+    const float                length = s.length;
     const glm::vec3            start  = at + glm::vec3{0.f, 0.f, 1.f};
-    const bool                 strung = vr_rope_spawn_span.value > 0.f && f.rope_end >= 0;
+    const bool                 strung = s.span > 0.f && f.rope_end >= 0;
     if (pole && !strung)
     {
         // (ropes7) A pole: from the floor up to the ceiling, or its length (it stands on the floor: make()). (ropes8a)
@@ -8595,15 +8662,14 @@ struct Layout
         l.top             = vecOf(up.endpos) - glm::vec3{0.f, 0.f, up.fraction < 1.f ? 1.f : 0.f};
         const float     r = glm::radians(yaw + 180.f);
         const glm::vec3 dir{za::cos(r), za::sin(r), 0.f};
-        const glm::vec3 want   = l.top + dir * za::min(vr_rope_spawn_span.value, 2048.f) +
-                                 glm::vec3{0.f, 0.f, vr_rope_spawn_rise.value};
+        const glm::vec3 want   = l.top + dir * s.span + glm::vec3{0.f, 0.f, s.rise};
         const trace_t   across = worldtrace::serverLine(l.top, want, pass);
         l.end                  = vecOf(across.endpos);
         if (across.fraction < 1.f && glm::length(want - l.top) > 1.f)
         {
             l.end -= glm::normalize(want - l.top) * 2.f;
         }
-        l.slack = za::clamp(vr_rope_spawn_slack.value, 0.f, 2.f);
+        l.slack = s.slack;
     }
     else
     {
@@ -8712,12 +8778,13 @@ void setGhost(const za::Vector<glm::vec3>& points, float thickness, bool chain, 
 
 GhostShape ghostPlaced(const char* classname, const glm::vec3& at, float yaw)
 {
-    GhostShape s;
+    const SpawnSettings set = spawnSettingsFromCvars(); // (the preview: this machine's own, as its Spawn sends them)
+    GhostShape          s;
     s.pole                   = !ZA_STRCMP(classname, "vr_pole");
     s.chain                  = !ZA_STRCMP(classname, "vr_chain");
-    s.metal                  = s.pole && vr_rope_spawn_metal.value != 0.f;
-    s.thickness              = spawnThickness(s.pole);
-    const Layout           l = layoutPlaced(s.pole, at, yaw, nullptr);
+    s.metal                  = s.pole && set.metal;
+    s.thickness              = spawnThickness(set, s.pole);
+    const Layout           l = layoutPlaced(s.pole, at, yaw, nullptr, set);
     za::Vector<glm::vec3>& p = ghostRope.rope.prev; // (a buffer kept: the ghost's points are copied from it)
     s.top                    = l.top;
     if (l.how == Placing::Strung)
@@ -8760,16 +8827,14 @@ GhostShape ghostPlaced(const char* classname, const glm::vec3& at, float yaw)
 
 GhostShape ghostStrung(const char* classname, const glm::vec3& a, const glm::vec3& b)
 {
-    GhostShape s;
-    s.pole                   = !ZA_STRCMP(classname, "vr_pole");
-    s.metal                  = s.pole && vr_rope_spawn_metal.value != 0.f;
-    s.thickness              = spawnThickness(s.pole);
-    s.top                    = a.z >= b.z ? a : b; // (toolgunStrung's)
-    s.end                    = a.z >= b.z ? b : a;
-    s.length                 = za::clamp(glm::distance(s.top, s.end) *
-                                             (1.f + (s.pole ? 0.f : za::clamp(vr_rope_spawn_slack.value, 0.f, 2.f))),
-                                         16.f,
-                                         2048.f);
+    const SpawnSettings set = spawnSettingsFromCvars(); // (the preview: this machine's own, as its Spawn sends them)
+    GhostShape          s;
+    s.pole      = !ZA_STRCMP(classname, "vr_pole");
+    s.metal     = s.pole && set.metal;
+    s.thickness = spawnThickness(set, s.pole);
+    s.top       = a.z >= b.z ? a : b; // (toolgunStrung's)
+    s.end       = a.z >= b.z ? b : a;
+    s.length    = za::clamp(glm::distance(s.top, s.end) * (1.f + (s.pole ? 0.f : set.slack)), 16.f, 2048.f);
     za::Vector<glm::vec3>& p = ghostRope.rope.prev;
     if (s.pole)
     {
@@ -8811,13 +8876,23 @@ bool madeShape(int num, GhostShape& out)
 
 glm::vec3 strungEnd(const glm::vec3& at, const glm::vec3& normal, bool pole)
 {
-    return at + normal * (spawnThickness(pole) * 0.5f + 1.f);
+    return at + normal * (spawnThickness(spawnSettingsFromCvars(), pole) * 0.5f + 1.f);
 }
 
 void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b)
 {
+    toolgunStrung(e, a, b, spawnSettingsFromCvars());
+}
+
+void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw)
+{
+    toolgunPlaced(e, at, yaw, spawnSettingsFromCvars());
+}
+
+void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b, const SpawnSettings& s)
+{
     const bool pole = !ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole");
-    spawnSettings(e, a, pole);
+    spawnSettings(e, a, pole, s);
     // Its top the higher end (a slanted one is climbed up from its lower end as a map's is); its end never the world's
     // origin (a zero rope_end: none).
     const glm::vec3 top = a.z >= b.z ? a : b;
@@ -8826,15 +8901,15 @@ void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b)
     {
         end.z += 0.01f;
     }
-    stringBetween(e, top, end, pole ? 0.f : za::clamp(vr_rope_spawn_slack.value, 0.f, 2.f));
+    stringBetween(e, top, end, pole ? 0.f : s.slack);
 }
 
-void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw)
+void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw, const SpawnSettings& s)
 {
     const bool pole = !ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole");
-    spawnSettings(e, at, pole); // (hung: its top and length set here, placeWith's: layoutPlaced's Hung)
+    spawnSettings(e, at, pole, s); // (hung: its top and length set here, placeWith's: layoutPlaced's Hung)
     const progs::FieldOffsets& f = progs::fields();
-    const Layout               l = layoutPlaced(pole, at, yaw, e); // (the preview's too: ghostPlaced)
+    const Layout               l = layoutPlaced(pole, at, yaw, e, s); // (the preview's too: ghostPlaced)
     if (l.how == Placing::Standing)
     {
         if (f.rope_length >= 0)

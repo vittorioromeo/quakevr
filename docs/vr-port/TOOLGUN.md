@@ -348,8 +348,17 @@ change a tool makes to the game goes through ONE path, the tool actions (`Quake/
 - Debug: `vr_toolact_stats` (served by op, refused, sent, changes outside an action), `vr_toolact_wire 1` (a local
   seat's actions over the wire too, as a remote client's).
 - A remote client aims at its own copy of the world (the map's hull, its entities' boxes). The Spawn, Remove,
-  Physgun and Joint tools work there; the Scale tool, the Brush tool and picking need the host's game for now (their
-  previews read the server's world: said when fired). A remote client's freeze (the other trigger while the physgun
+  Physgun, Scale and Joint tools and picking work there (toolsync3): the scale gizmo reads the prop as the client has
+  it (`readProp`: its model, the replicated model_scale / model_scale_origin, a rigid body by U_QVR_NOROTATE); a pick
+  is a query, the `Pick` action: the server reads the entity and answers the seat (`toolact::reply`: a seat here at
+  once, a remote one by a `vr_toolact_reply` server command; an op with a reply has its handler in `entries`, and
+  every action carries its seat). The Brush tool needs the host's game: a remote client has no copy of the boxes
+  (BRUSH_TOOL.md, "Coop / multiplayer": said when fired).
+- A Spawn of a ladder or a rope carries its creator's spawn panel settings (`Action::settings`, flag
+  `spawnSettings`: `ladders::toNumbers`, `climbrope::SpawnSettings`): a remote player's are his own, not the host's.
+- Every client command has to be on the server's allow list (sv_user.c, clc_stringcmd: `vr_toolact` was not, and
+  every remote action was dropped unseen until toolsync3); `qvr_checks toolsync` checks each
+  `Cmd_AddCommand_ClientCommand` is. A remote client's freeze (the other trigger while the physgun
   holds) is asked of the server, which freezes a prop and lets anything else go (toolsync2).
 - The physgun's ragdoll spring is one per player (box3d `physgunRagdoll*(holder, ...)`, the holder's client slot; a
   RagdollGrab of player -slot): two players drag two ragdolls at once. The seat's hold learns the spring's real target

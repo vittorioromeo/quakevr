@@ -1569,7 +1569,7 @@ def toolsync(s):
     (vr_toolact), served by the server: he spawns a Wooden Crate ahead of him (the server has it; A and B see it where
     it is), takes it with the physgun and lifts it (A and B see it rise), freezes it up there with his other trigger
     (it stays up after he lets go), removes it (gone for A and B)."""
-    srv, a, b, ea, eb = join(s)
+    srv, a, b, ea, eb = join(s, b_first="vr_weapon_grip_mode 1")
     near = 8.0
 
     def both_see(done, what, seconds=30):
@@ -1584,18 +1584,48 @@ def toolsync(s):
         s.check(what, False, "not after %d reports (%d s): %s" % (n, seconds, seen))
         raise StepFailed(what)
 
-    # (impulse 169 toggles the toolgun: asked once, his status read once the server's answer is back)
-    mk = b.mark()
+    # (impulse 169 gives the toolgun (weapons.qc's cheat give, not a toggle), asked once. The server's give reaches B
+    # over the proxy some frames later: B's status is read until his hand holds it -- toolsync2 read it once, 30 of his
+    # uncapped frames after the impulse (a few ms), and saw the toolgun in 1 run of 5.)
+    # (B joined with the Sticky grip (b_first, his preference up with his spawn's): his mock hands are open, and with
+    # Hold the server dropped the given toolgun from his open hand a moment later -- the server's B had weapon 19, then
+    # his fist; B's status "hand -1" again by the next step: toolsync2's other runs of 5.)
     b.cmd("impulse 169")
-    b.cmd("wait30; vr_toolgun_status")
-    _, l = b.wait(r"toolgun: hand -?\d", 20, mk, "B's toolgun status")
+    end, n, l = time.time() + 20, 0, ""
+    while time.time() < end:
+        n += 1
+        mk = b.mark()
+        b.cmd("vr_toolgun_status")
+        _, l = b.wait(r"toolgun: hand -?\d", 10, mk, "B's toolgun status")
+        if re.search(r"hand [01],", l):
+            break
     hand = re.search(r"hand [01],", l)
-    s.check("B holds the toolgun (impulse 169 over the wire)", bool(hand), l.strip())
+    s.check("B holds the toolgun (impulse 169 over the wire)", bool(hand), "after %d reports: %s" % (n, l.strip()))
     if not hand:
         raise StepFailed("B holds no toolgun")
+
+    def server_weapons():
+        # (the server's B: his edict's weapon and weapon2, as `edict` prints them; 0 a fist, which it leaves out)
+        mk = srv.mark()
+        srv.cmd("edict %d; echo toolsync_edict" % eb)
+        i, _ = srv.wait(r"toolsync_edict", 10, mk, "the server's B")
+        got = dict(re.findall(r"^(weapon2?)\s+(-?\d+)\s*$", "\n".join(srv.lines[mk:i]), re.M))
+        return int(got.get("weapon", 0)), int(got.get("weapon2", 0))
+
+    server_time_past(srv, server_time(srv) + 1.0)
+    held = server_weapons()
+    s.check("a second later the server's B still holds it (his open mock hand's Sticky grip)", 19 in held,
+            "weapon, weapon2 %s" % (held,))
+    if 19 not in held:
+        raise StepFailed("the server's B dropped the toolgun")
+
+    def frames(n):
+        # (n frames of B's: the console's `wait` is one frame, it takes no count -- toolsync2's "wait10" was no command)
+        return "wait; " * n
+
     since = srv.mark()
-    b.cmd("vr_toolgun_tool 0; vr_toolgun_select Wooden Crate; vr_toolgun_test_aim ahead 96 -64; wait10; "
-          "vr_toolgun_status; vr_toolgun_test_trigger 1; wait3; vr_toolgun_test_trigger 0")
+    b.cmd("vr_toolgun_tool 0; vr_toolgun_select Wooden Crate; vr_toolgun_test_aim ahead 96 -64; %s"
+          "vr_toolgun_status; vr_toolgun_test_trigger 1; %svr_toolgun_test_trigger 0" % (frames(10), frames(3)))
     _, l = srv.wait(r"toolgun: spawned \d+ vr_crate at", 30, since, "the server spawned B's crate")
     m = re.search(r"spawned (\d+) vr_crate at (\S+) (\S+) (\S+)", l)
     num, at = int(m.group(1)), tuple(float(m.group(k)) for k in (2, 3, 4))
@@ -1606,9 +1636,44 @@ def toolsync(s):
             "after %d reports: A %s, B %s" % (n, seen[0][1], seen[1][1]))
     z0 = seen[1][1][2]
 
+    # (toolsync3) B picks it: the Pick action, the server's read of it answered to his seat (vr_toolact_reply).
+    mk = b.mark()
+    b.cmd("vr_toolgun_pick; vr_toolgun_test_aim %g %g %g; %svr_toolgun_test_trigger 1; %svr_toolgun_test_trigger 0"
+          % (at[0], at[1], at[2] + 8, frames(10), frames(3)))
+    _, l = b.wait(r"toolgun: picked |can't be made again", 30, mk, "B's pick answered")
+    s.check("B picks it (a remote seat: the server reads it, his seat gets the answer)", "picked vr_crate" in l,
+            l.strip())
+
+    # (toolsync3) The scale tool on it: B's gizmo is his client's copy of the prop; he drags its top face's handle up.
+    def gizmo():
+        mk = b.mark()
+        b.cmd("vr_toolgun_status")
+        i, _ = b.wait(r"toolgun: joints", 10, mk, "B's toolgun status")
+        g = re.search(r"gizmo on (\d+), scale (\S+) (\S+) (\S+), handle (-?\d+) \(held (-?\d+)\), centre (\S+) (\S+) "
+                      r"(\S+), half (\S+) (\S+) (\S+)", "\n".join(b.lines[mk:i]))
+        return g and (int(g.group(1)), [float(g.group(k)) for k in range(2, 5)], int(g.group(5)),
+                      [float(g.group(k)) for k in range(7, 10)], [float(g.group(k)) for k in range(10, 13)])
+
+    b.cmd("vr_toolgun_tool 3; vr_toolgun_test_aim %g %g %g; %s" % (at[0], at[1], at[2] + 8, frames(10)))
+    end, g = time.time() + 20, None
+    while time.time() < end and not (g and g[0] == num):
+        g = gizmo()
+    s.check("B's scale gizmo is on the crate (his client's copy: a rigid prop, its replicated scale)",
+            bool(g and g[0] == num), "%s" % (g,))
+    if g and g[0] == num:
+        top = (g[3][0], g[3][1], g[3][2] + g[4][2])
+        since = srv.mark()
+        b.cmd("vr_toolgun_test_aim %g %g %g; %svr_toolgun_test_trigger 1; %svr_toolgun_test_aim %g %g %g; %s"
+              "vr_toolgun_test_trigger 0" % (top + (frames(10), frames(3)) + (top[0], top[1], top[2] + 12) + (frames(10),)))
+        end, scaled = time.time() + 20, None
+        while time.time() < end and not (scaled and scaled[1][0] > 1.05):
+            scaled = gizmo()
+        s.check("B drags its top handle: the server scales it, B's gizmo reads the new scale back",
+                bool(scaled and scaled[1][0] > 1.05), "%s" % (scaled,))
+
     since = srv.mark()
-    b.cmd("vr_toolgun_tool 2; vr_toolgun_test_aim %g %g %g; wait10; vr_toolgun_test_trigger 1; wait5; "
-          "vr_toolgun_test_aim %g %g %g" % (at[0], at[1], at[2] + 8, at[0], at[1], at[2] + 72))
+    b.cmd("vr_toolgun_tool 2; vr_toolgun_test_aim %g %g %g; %svr_toolgun_test_trigger 1; %s"
+          "vr_toolgun_test_aim %g %g %g" % (at[0], at[1], at[2] + 8, frames(10), frames(5), at[0], at[1], at[2] + 72))
     _, l = srv.wait(r"toolgun: physgun holds %d vr_crate" % num, 30, since, "B's physgun holds the crate")
     s.check("B's physgun holds it (DragStart served)", True, l.strip())
     seen, n = both_see(lambda sn: all(t and o[2] > z0 + 16 for t, o in sn), "A and B see the crate lifted")
@@ -1616,13 +1681,13 @@ def toolsync(s):
         n, seen[0][1][2], seen[1][1][2], z0))
 
     since = srv.mark()
-    b.cmd("vr_mock_button off trigger 1; wait3; vr_mock_button off trigger 0; wait3; vr_toolgun_test_trigger 0")
+    b.cmd("vr_mock_button off trigger 1; %svr_mock_button off trigger 0; %svr_toolgun_test_trigger 0" % (frames(3), frames(3)))
     _, l = srv.wait(r"toolgun: froze %d vr_crate|toolgun: physgun let go of %d" % (num, num), 30, since,
                     "B's freeze served")
     s.check("B freezes it with his other trigger (a remote client: the server freezes the prop)", "froze" in l, l.strip())
     up = seen[1][1][2]
-    since = srv.mark()
-    b.cmd("wait72; echo toolsync_still")
+    since = b.mark()
+    b.cmd("%secho toolsync_still" % frames(72))
     b.wait(r"toolsync_still", 30, since, "a second after the freeze")
     seen, n = both_see(lambda sn: all(t for t, _ in sn), "A and B still see the crate")
     s.check("frozen: it stays up a second later (A and B)", all(o[2] > up - 4 for _, o in seen),
@@ -1630,12 +1695,25 @@ def toolsync(s):
 
     since = srv.mark()
     c = seen[1][1]
-    b.cmd("vr_toolgun_tool 1; vr_toolgun_test_aim %g %g %g; wait10; vr_toolgun_test_trigger 1; wait3; "
-          "vr_toolgun_test_trigger 0; vr_toolgun_test_aim off" % (c[0], c[1], c[2] + 8))
+    b.cmd("vr_toolgun_tool 1; vr_toolgun_test_aim %g %g %g; %svr_toolgun_test_trigger 1; %s"
+          "vr_toolgun_test_trigger 0; vr_toolgun_test_aim off" % (c[0], c[1], c[2] + 8, frames(10), frames(3)))
     _, l = srv.wait(r"toolgun: removed %d " % num, 30, since, "the server removed B's crate")
     s.check("B removes it: the server removed it", True, l.strip())
     _, n = both_see(lambda sn: not any(t for t, _ in sn), "A and B no longer see the crate")
     s.check("gone for A and B", True, "after %d reports" % n)
+
+    # (toolsync3) A ladder with B's own spawn panel settings (his 200 long, the server's own 128): carried in his action.
+    since = srv.mark()
+    b.cmd("vr_ladder_spawn_length 200; vr_toolgun_tool 0; vr_toolgun_select Ladder; vr_toolgun_test_aim ahead 96 -64; "
+          "%svr_toolgun_test_trigger 1; %svr_toolgun_test_trigger 0" % (frames(10), frames(3)))
+    _, l = srv.wait(r"toolgun: spawned \d+ vr_ladder at", 30, since, "the server made B's ladder")
+    lad = int(re.search(r"spawned (\d+) vr_ladder", l).group(1))
+    mk = srv.mark()
+    srv.cmd("edict %d; echo toolsync_edict" % lad)
+    i, _ = srv.wait(r"toolsync_edict", 10, mk, "the server's ladder")
+    length = re.search(r"^rope_length\s+(\S+)", "\n".join(srv.lines[mk:i]), re.M)
+    s.check("B's ladder is made with his settings (200 long), not the server's", bool(length) and
+            abs(float(length.group(1)) - 200.0) < 0.5, "rope_length %s" % (length.group(1) if length else "-"))
 
 
 ROPE_CLIMB_AT = (200.0, -300.0, 24.0)    # mp_ropeclimb (vrropes): A's spot, facing north (the rope hung 96 ahead of him)
