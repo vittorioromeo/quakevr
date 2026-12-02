@@ -54,6 +54,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
+// pose_golden 2af2d5d0b2c95c09: 505 keys, 47 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard

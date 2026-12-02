@@ -81,6 +81,42 @@ def main():
     n3 = promote_count(tree, p3)
     check(n3 == 0, "pose_promote dry run on a copy with a key left out: %d (want 0: nothing removed)" % n3)
     print("posepromote: dry runs %d / %d / %d (his, two changed, one left out)" % (n0, n2, n3))
+
+    # (posecheck: the promotion written, on a copy of the tables: the keys in effect read back with agpose's precedence
+    # are the old ones with exactly the two changed keys his, the golden fingerprint recorded; a value changed by hand
+    # after it fails qvr_checks pose_golden)
+    src = os.path.join(tree, "Quake", "vr")
+    copy = os.path.join(scratch, "posepromote_src")
+    os.makedirs(copy, exist_ok=True)
+    for name in ("vr_agpose.cpp", "vr_aggrip.cpp"):
+        with open(os.path.join(src, name), encoding="utf-8", newline="") as f:
+            text = f.read()
+        with open(os.path.join(copy, name), "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+    tool = [sys.executable, "-I", os.path.join(HERE, "pose_defaults.py")]
+
+    def run(*args):
+        return subprocess.run(tool + list(args) + ["--src", copy], capture_output=True, text=True).returncode
+
+    with open(os.path.join(src, "vr_agpose.cpp"), encoding="utf-8", newline="") as f:
+        before, _ = pose_defaults.effective_of(f.read())
+    rc = run("--cfg", p2, "--in-place", "--write")
+    with open(os.path.join(copy, "vr_agpose.cpp"), encoding="utf-8", newline="") as f:
+        text = f.read()
+    after, _ = pose_defaults.effective_of(text)
+    moved = sorted(c for c in set(before) | set(after)
+                   if c not in before or c not in after or not pose_defaults.close(before[c], after[c]))
+    want = sorted(changed[i][0] for i in (0, len(changed) - 1))
+    check(rc == 0 and moved == want and all(pose_defaults.close(after[c], dict(changed)[c]) for c in want),
+          "the promotion written: keys in effect changed %s (want %s, his values)" % (moved, want))
+    check(run("--check-golden") == 0 and run("--check") == 0, "the promotion written: pose_golden and pose_table pass")
+    lines, a, b = pose_defaults.block(text, pose_defaults.SHIPPED_START)
+    code, tokens, i, _ = pose_defaults.table_rows(lines[a:b])[0]
+    nums = pose_defaults.floats(", ".join(tokens))
+    lines[a + i] = pose_defaults.row_text(code, [nums[0] + 1.0] + nums[1:])
+    with open(os.path.join(copy, "vr_agpose.cpp"), "w", encoding="utf-8", newline="") as f:
+        f.write("\n".join(lines))
+    check(run("--check-golden") == 1, "a key changed by hand after the promotion: pose_golden fails")
     print("posepromote: %d passed, %d failed" % (passed, failed))
     return 1 if failed else 0
 
