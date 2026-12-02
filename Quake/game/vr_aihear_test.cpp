@@ -19,7 +19,14 @@
 //   already fighting you while B looked away (B not Hostile), then B facing it as V is hit again: B Hostile (an ally
 //   seen hit); B in ambush facing V as V is hit: B stays Idle (Quake's ambush: never woken by other monsters).
 //   Verdict "aihear_allies: N passed, M failed".
-// Both run over frames (VR_AiHearTest_Frame, from VR_SysTest_Frame); every wait is a counted number of frames the AI
+//   33 (aihear_fight, where you stand: e1m1's bridge, scenario aihear_bridge; his words 2026-12-03, words_1203flat item
+//   4: "most of the enemies in the map get alerted when I fight at the bridge"): every monster idle then is classed by
+//   where it is from you (as 31 does; a line first meeting a door, lift or other moving brush: behind a shut door), then
+//   12 shotgun shots 0.6 s apart, each hurting the nearest monster you see (god mode), and 4 s more for the cries, the
+//   shares and the ones that came to look. Each monster's first reaction (Hostile, Alert or killed) is printed, the
+//   totals by class. Checks: the ones in the room or near round a corner react; of the far or separated ones (far, behind
+//   a shut door, through solid walls; not in ambush) at most fightFarMax do. Verdict "aihear_fight: N passed, M failed".
+// All run over frames (VR_AiHearTest_Frame, from VR_SysTest_Frame); every wait is a counted number of frames the AI
 // needs (its noise and share thinks, FoundTarget's 0.1-0.3 s); a case's give-up is a FAIL "timed out".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -82,21 +89,54 @@ struct Tally
 	int n = 0, reacted = 0;
 };
 
-// where a monster is from the shot (in line: the same room; round a corner: in its PVS; solid: out of it) and near or
-// far (lineNear / cornerNear), in ambush or not
+// where a monster is from the shot (in line: the same room; round a corner: in its PVS; behind a door: the line first
+// meets a door, lift or other moving brush, shut; solid: out of the PVS) and near or far (lineNear / cornerNear)
 enum Where
 {
 	LineNear,
 	LineFar,
 	CornerNear,
 	CornerFar,
+	Door,
 	Solid,
 	WhereCount
 };
 constexpr const char* whereNames[WhereCount] =
-    {"in line (same room), near", "in line (same room), far", "round a corner, near", "round a corner, far", "through solid walls"};
+    {"in line (same room), near",
+     "in line (same room), far",
+     "round a corner, near",
+     "round a corner, far",
+     "behind a shut door",
+     "through solid walls"};
 
 constexpr int maxEdicts = 8192;
+constexpr float doorSide = 24.0f; // units: the lines beside the shot's line that look for a shut door
+
+Where whereFrom (glm::vec3 org, glm::vec3 ear, float hear, Ent p)
+{
+	QCPP_VM ();
+	const float d = qbi::vlen (ear - org);
+	bi::traceline (org, ear, 1.0f, p);
+	const bool inLine = G->trace_fraction >= 1.0f;
+	bool door = !inLine && G->trace_ent != G->world;
+	// (the line beside it too, a door's width off each side, above and below: a line clipping a shut door's frame)
+	const glm::vec3 fwd = d > 1.0f ? (ear - org) / d : glm::vec3 (1.0f, 0.0f, 0.0f);
+	const glm::vec3 side = glm::vec3 (-fwd.y, fwd.x, 0.0f) * doorSide;
+	const glm::vec3 offs[4] = {side, -side, glm::vec3 (0.0f, 0.0f, doorSide), glm::vec3 (0.0f, 0.0f, -doorSide)};
+	for (int k = 0; k < 4 && !inLine && !door; k++)
+	{
+		bi::traceline (org + offs[k], ear + offs[k], 1.0f, p);
+		door = G->trace_fraction < 1.0f && G->trace_ent != G->world;
+	}
+	const bool corner = !inLine && !door && bi::pvsvisible (ear, org) != 0.0f;
+	if (inLine)
+		return d <= lineNear * hear && d <= surveyFar ? LineNear : LineFar;
+	if (door)
+		return Door;
+	if (corner)
+		return d <= cornerNear * hear && d <= surveyFar ? CornerNear : CornerFar;
+	return Solid;
+}
 
 // the survey (not saved: a test's own; it lives across the map's restarts)
 struct Survey
@@ -214,20 +254,15 @@ void surveyCount ()
 		const float d = qbi::vlen (ear - org);
 		if (d > surveyFar)
 			continue;
-		bi::traceline (org, ear, 1.0f, Ent (p.ofs ()));
-		const bool inLine = G->trace_fraction >= 1.0f;
-		const bool corner = !inLine && bi::pvsvisible (ear, org) != 0.0f;
 		const bool applies = qc::VR_Stealth_Applies (e) != 0.0f;
 		const bool amb = ((int)e->spawnflags & 1) != 0;
 		const float hear = applies ? qc::VR_Stealth_Hearing (e) : 1.0f;
 		const bool hostile = e->enemy == p;
 		const bool alert = e->stl_state == stlAlert;
 		const bool reacted = hostile || alert;
-		Where w = Solid;
-		if (inLine)
-			w = d <= lineNear * hear ? LineNear : LineFar;
-		else if (corner)
-			w = d <= cornerNear * hear ? CornerNear : CornerFar;
+		const Where w = whereFrom (org, ear, hear, Ent (p.ofs ()));
+		const bool inLine = w == LineNear || w == LineFar;
+		const bool corner = w == CornerNear || w == CornerFar;
 		Tally& t = !applies ? sv_.quakes[w] : amb ? sv_.ambush[w] : sv_.plain[w];
 		t.n++;
 		t.reacted += reacted;
@@ -247,13 +282,26 @@ void surveyCount ()
 		            amb ? " (ambush)" : "",
 		            i,
 		            d,
-		            inLine   ? "in line"
-		            : corner ? "round a corner"
-		                     : "solid",
+		            inLine      ? "in line"
+		            : corner    ? "round a corner"
+		            : w == Door ? "behind a shut door"
+		                        : "solid",
 		            applies ? "" : " (Quake's AI)",
 		            how,
 		            e->stl_heard > 0.0f ? ", heard it" : "",
 		            bad ? " -- FAIL: should react" : "");
+		if (bad)
+		{
+			bi::traceline (org, ear, 1.0f, Ent (p.ofs ()));
+			Con_Printf ("aihear_survey:   (it stands at %.0f %.0f %.0f; the line meets %s at %.0f %.0f %.0f)\n",
+			            e->origin.x,
+			            e->origin.y,
+			            e->origin.z,
+			            G->trace_ent->classname.c_str (),
+			            G->trace_endpos.x,
+			            G->trace_endpos.y,
+			            G->trace_endpos.z);
+		}
 		if (should)
 			(reacted ? sv_.pass : sv_.fail)++;
 	}
@@ -329,6 +377,227 @@ void surveyFrame ()
 		surveyShoot ();
 	else if (sv_.step == SurveyStep::Heard && sv_.frames >= heardFrames)
 		surveyCount ();
+}
+
+// ---- 33: a fight where you stand ------------------------------------------------------------------------------------
+
+constexpr int fightShots = 12; // shots fired
+constexpr int fightShotFrames = 43; // frames between them (0.6 s: a shotgun's pace)
+constexpr int fightAfterFrames = 72 * 4; // frames after the last shot: the cries, the shares, the ones that came to look
+constexpr float fightHit = 700.0f; // units: each shot hurts the nearest monster you see within this
+constexpr float fightDamage = 20.0f; // a shot's hurt
+constexpr float fightFarMax = 0.25f; // of the far/separated monsters, at most this share may react
+
+enum class FightStep
+{
+	Idle,
+	Firing,
+	After,
+};
+
+struct Fight
+{
+	FightStep step = FightStep::Idle;
+	int frames = 0, shots = 0, pass = 0, fail = 0;
+	float flags0 = 0.0f, start = 0.0f;
+	glm::vec3 at {};
+	bool idle[maxEdicts] = {};
+	float reactedAt[maxEdicts] = {}; // seconds into the fight it first reacted (Hostile, Alert or killed); <0: not
+	Where where[maxEdicts] = {};
+	float dist[maxEdicts] = {};
+	bool applies[maxEdicts] = {}, amb[maxEdicts] = {};
+	char cls[maxEdicts][24] = {};
+};
+Fight fi_;
+
+void fightHurtNearest ()
+{
+	QCPP_VM ();
+	const Ent p = edict (1);
+	int best = 0;
+	float bestD = fightHit;
+	for (int i = 2; i < qcvm->num_edicts && i < maxEdicts; i++)
+	{
+		if (!liveMonster (i))
+			continue;
+		const Ent e = edict (i);
+		const float d = qbi::vlen (e->origin - fi_.at);
+		if (d >= bestD)
+			continue;
+		bi::traceline (fi_.at + p->view_ofs, e->origin + e->view_ofs, 1.0f, Ent (p.ofs ()));
+		if (G->trace_fraction >= 1.0f)
+		{
+			best = i;
+			bestD = d;
+		}
+	}
+	if (best)
+		qc::T_Damage (edict (best), p, p, fightDamage);
+}
+
+void fightShoot ()
+{
+	QCPP_VM ();
+	const Ent p = edict (1);
+	bi::setorigin (Ent (p.ofs ()), fi_.at);
+	p.set (&qfields::velocity, glm::vec3 (0.0f));
+	p.set (&qfields::show_hostile, G->time + 1.0f);
+	p.set (&qfields::stl_shot_time, -10.0f);
+	qc::VR_Stealth_Shot (p, widShotgun);
+	fightHurtNearest ();
+	fi_.shots++;
+	fi_.frames = 0;
+}
+
+void fightWatch ()
+{
+	QCPP_VM ();
+	const Ent p = edict (1);
+	for (int i = 2; i < qcvm->num_edicts && i < maxEdicts; i++)
+	{
+		if (!fi_.idle[i] || fi_.reactedAt[i] >= 0.0f)
+			continue;
+		const Ent e = edict (i);
+		const bool gone = EDICT_NUM (i)->free || e->health <= 0.0f;
+		if (gone || e->enemy == p || e->stl_state == stlAlert)
+			fi_.reactedAt[i] = G->time - fi_.start;
+	}
+}
+
+void fightFinish ()
+{
+	QCPP_VM ();
+	const Ent p = edict (1);
+	p.set (&qfields::flags, fi_.flags0);
+	Tally t[WhereCount];
+	int idleN = 0, reactedN = 0, farN = 0, farReacted = 0;
+	for (int i = 2; i < qcvm->num_edicts && i < maxEdicts; i++)
+	{
+		if (!fi_.idle[i])
+			continue;
+		const Where w = fi_.where[i];
+		const bool reacted = fi_.reactedAt[i] >= 0.0f;
+		const bool far = w == Solid || w == Door || w == CornerFar || w == LineFar;
+		idleN++;
+		reactedN += reacted;
+		t[w].n++;
+		t[w].reacted += reacted;
+		if (far && fi_.applies[i] && !fi_.amb[i])
+		{
+			farN++;
+			farReacted += reacted;
+		}
+		bool should = false;
+		if (fi_.applies[i] && !fi_.amb[i])
+			should = w == LineNear || w == CornerNear;
+		const bool bad = should && !reacted;
+		if (reacted)
+			Con_Printf ("aihear_fight: %s%s #%d %.0f units %s: reacted at %.1f s%s\n",
+			            fi_.cls[i],
+			            fi_.amb[i] ? " (ambush)" : "",
+			            i,
+			            fi_.dist[i],
+			            whereNames[w],
+			            fi_.reactedAt[i],
+			            fi_.applies[i] ? "" : " (Quake's AI)");
+		else
+			Con_Printf ("aihear_fight: %s%s #%d %.0f units %s: idle%s%s\n",
+			            fi_.cls[i],
+			            fi_.amb[i] ? " (ambush)" : "",
+			            i,
+			            fi_.dist[i],
+			            whereNames[w],
+			            fi_.applies[i] ? "" : " (Quake's AI)",
+			            bad ? " -- FAIL: should react" : "");
+		if (should)
+			(reacted ? fi_.pass : fi_.fail)++;
+	}
+	for (int w = 0; w < WhereCount; w++)
+		if (t[w].n)
+			Con_Printf ("aihear_fight:   %s: %d / %d\n", whereNames[w], t[w].reacted, t[w].n);
+	Con_Printf ("aihear_fight: %d of %d idle monsters reacted (far or separated, stealth AI not in ambush: %d of %d)\n",
+	            reactedN,
+	            idleN,
+	            farReacted,
+	            farN);
+	const bool farOk = farN == 0 || farReacted <= fightFarMax * farN;
+	if (!farOk)
+		Con_Printf ("aihear_fight: FAIL: more than %.0f%% of the far or separated ones reacted\n", 100.0f * fightFarMax);
+	(farOk ? fi_.pass : fi_.fail)++;
+	Con_Printf ("aihear_fight: %d passed, %d failed\n", fi_.pass, fi_.fail);
+	fi_.step = FightStep::Idle;
+}
+
+// the fight at your place: every monster idle now is noted with where it is from you (as the survey classes them)
+void fightBegin ()
+{
+	QCPP_VM ();
+	fi_ = Fight {};
+	const Ent p = edict (1);
+	fi_.flags0 = p->flags;
+	p.set (&qfields::flags, (float)((int)p->flags | flGod));
+	fi_.at = p->origin;
+	fi_.start = G->time;
+	const glm::vec3 org = fi_.at;
+	bi::traceline (org, org + glm::vec3 (0.0f, 0.0f, 1024.0f), 1.0f, Ent (p.ofs ()));
+	const float above = G->trace_endpos.z;
+	bi::traceline (org, org - glm::vec3 (0.0f, 0.0f, 1024.0f), 1.0f, Ent (p.ofs ()));
+	const float below = G->trace_endpos.z;
+	int n = 0;
+	for (int i = 2; i < qcvm->num_edicts && i < maxEdicts; i++)
+	{
+		fi_.reactedAt[i] = -1.0f;
+		if (!liveMonster (i))
+			continue;
+		const Ent e = edict (i);
+		if (e->enemy != G->world || e->stl_state != 0.0f)
+			continue;
+		const glm::vec3 ear = e->origin + e->view_ofs;
+		const float d = qbi::vlen (ear - org);
+		fi_.applies[i] = qc::VR_Stealth_Applies (e) != 0.0f;
+		fi_.amb[i] = ((int)e->spawnflags & 1) != 0;
+		const float hear = fi_.applies[i] ? qc::VR_Stealth_Hearing (e) : 1.0f;
+		const Where w = whereFrom (org, ear, hear, Ent (p.ofs ()));
+		fi_.where[i] = w;
+		fi_.dist[i] = d;
+		const char* const cn = e->classname.c_str ();
+		for (int k = 0; k + 1 < (int)sizeof (fi_.cls[i]) && cn[k]; k++)
+			fi_.cls[i][k] = cn[k];
+		fi_.idle[i] = true;
+		n++;
+	}
+	Con_Printf (
+	    "aihear_fight: at %.0f %.0f %.0f (ceiling %.0f, floor %.0f), %d idle monsters; %d shotgun shots %.1f s "
+	    "apart, each hurting the nearest one in sight (vr_stealth_noise_guns %g)\n",
+	    org.x,
+	    org.y,
+	    org.z,
+	    above,
+	    below,
+	    n,
+	    fightShots,
+	    fightShotFrames / 72.0f,
+	    Cvar_VariableValue ("vr_stealth_noise_guns"));
+	fi_.step = FightStep::Firing;
+	fightShoot ();
+}
+
+void fightFrame ()
+{
+	fi_.frames++;
+	fightWatch ();
+	if (fi_.step == FightStep::Firing && fi_.frames >= fightShotFrames)
+	{
+		if (fi_.shots < fightShots)
+			fightShoot ();
+		else
+		{
+			fi_.step = FightStep::After;
+			fi_.frames = 0;
+		}
+	}
+	else if (fi_.step == FightStep::After && fi_.frames >= fightAfterFrames)
+		fightFinish ();
 }
 
 // ---- 32: the allies -------------------------------------------------------------------------------------------------
@@ -571,6 +840,8 @@ void VR_AiHearTest_Start (float which)
 	G->self = edict (1);
 	if (which == 31.0f)
 		surveyBegin ();
+	else if (which == 33.0f)
+		fightBegin ();
 	else
 		allyBegin ();
 	G->self = was;
@@ -578,7 +849,7 @@ void VR_AiHearTest_Start (float which)
 
 void VR_AiHearTest_Frame ()
 {
-	if (sv_.step == SurveyStep::Idle && al_.step == AllyStep::Idle)
+	if (sv_.step == SurveyStep::Idle && al_.step == AllyStep::Idle && fi_.step == FightStep::Idle)
 		return;
 	QCPP_VM ();
 	const Ent was = G->self;
@@ -586,6 +857,8 @@ void VR_AiHearTest_Frame ()
 		G->self = edict (1);
 	if (sv_.step != SurveyStep::Idle)
 		surveyFrame ();
+	if (fi_.step != FightStep::Idle && inGame ())
+		fightFrame ();
 	if (al_.step != AllyStep::Idle && inGame ())
 		allyFrame ();
 	G->self = was;
