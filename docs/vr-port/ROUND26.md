@@ -16363,3 +16363,15 @@ climb3 12, strung 10, strungpole 10, strungside 9, strungcrouch 10, chain 8, wal
 rope_climb_test rope_climb 12, rope_hands 8, pole_monkey 7, monkey_keep 7, monkey_support 4, monkey_drop 7 (all 0 failed).
 Open: the rope's line at a sliding hold still kinks (the palm moves ~0.5 a frame then, within its bound); a smoother line
 there (clientRopeNearest over a longer stretch) would steady the hand too.
+
+## Firing while down: a swivel when you are over its head; test 248's places fixed (branch agent/ragfire3, ragfire4, 2026-12-02)
+His words (night 12-02, item 3), ragfire3's leftovers. Lying with you within 70 deg of its head's end, an armed humanoid
+swivels on the floor to put you out to its side (`aimPivot`, vr_ragactive.cpp; `vr_raggoals_pivot` 1.5 rad/s, Debug >
+Tunables "Ragfire Goals: Swivel To Aim"; `ragpivot:` lines at vr_debug_ragdoll 2): its gun arm cannot come round over its
+head. Test 237's red was the test: `vr_agrunt_ragfire_guns` is a tuning constant, its `cvar_set` never applied ("never
+fires" rocket launcher ran every gun's rule); now set through `qvr::settingByName` (any other test that cvar_sets a tuning
+constant fails silently the same way). Test 248 started each case from where the last left you, so you drifted against
+the hall's walls (50 of 125 places short, the laser cannon's "100 deg off" was you on top of it); now every case from one
+open spot, short places counted, and each gun's aim where it fired is checked (at most 15 deg; all guns' 90% 75 -> 30).
+Test 248: never firing 29 -> 0 of 125, gun lying off you 7/34 -> 3/14 deg, worst place 139 -> 19, every gun within 9.5.
+Details: RAGFIRE.md 4g. Not this area, unchanged: 258 (launcher depth, leave), 39 (tug finger curl), 231 (adpose reach).

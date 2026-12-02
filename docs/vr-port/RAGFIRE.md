@@ -299,3 +299,44 @@ you, held off-cone the whole case): this run the laser cannon (at its gun side a
 left); other runs the AD crossbow, the rocket launcher, the AD defender. Their arm sits ~0.25 m off its goal (the shoulder
 cone or the body in the way): the next step (a reach round the body, or the torso turning first). So per-gun aim is
 reported, not checked. Tried, not kept: the gun goal's gravity carry 0.7 and its motor 1 (no clear gain over the noise).
+
+## 4g. ragfire4 night: the test's places fixed, a swivel when you are over its head, per-gun aim checked (branch agent/ragfire3, 2026-12-02)
+
+His words (night 12-02, item 3), ragfire3's leftovers: test 237 red (its rocket launcher fired once), test 248's laser
+cannon and Quoth defender whose arms "never came round".
+
+- Test 237: `vr_agrunt_ragfire_guns` is a tuning constant (vr_tunables.inc), not a cvar: the test's `cvar_set` to 0
+  never reached it ("Cvar_Set: variable vr_agrunt_ragfire_guns not found"), so the "never fires" rocket launcher ran
+  every gun's rule; at Shot Turn 20 its blast check happened to hold it, at 12 one shot went. The test now sets it
+  through its stand-in (`qvr::settingByName`, a development build). Nothing in the game changed for this.
+  (Any other test that `cvar_set`s a tuning constant fails the same way, silently: worth a sweep.)
+- Test 248's places: each case put the grunt 100 ahead of you wherever the last case had left you, so you drifted round
+  the hall case by case and against its walls. In ragfire3's run 50 of 125 places were short (right 160 was 20 units
+  off, diagonal 320 was 49): the laser cannon's "100 deg off at its left" was you standing on top of it. Now each case
+  starts from one open spot (the hall's west half, (-200, -100), facing north; the player's own place on another map),
+  a short place is printed and counted, and every case is independent of the ones before it.
+- The swivel (`aimPivot`, vr_ragactive.cpp; `vr_raggoals_pivot` 1.5 rad/s, Debug > Tunables "Ragfire Goals: Swivel To
+  Aim"): lying with you within 70 degrees of its head's end (level), its gun arm cannot come round (its shoulder's
+  cone stops it out to its side, its motor at its cap; no roll turns its front past its head): it swivels on the floor,
+  the short way, to put you out to its side (towards 95 degrees). Each part is pushed round the body's weight middle at
+  the swivel's speed (`vr_raggoals_roll_gain` x the angle left, at most the pivot), against the motion it has, at most
+  1.5 x its weight (the floor's hold). Same gates as the roll (lying, not held, not tumbling, no struggle). The roll
+  then faces it to you. `vr_debug_ragdoll 2` prints `ragpivot:` lines.
+- Test 248's per-gun aim is a check now: each gun's drawn line off you lying, the frames' median at the places it fired
+  from, at most 15 degrees (where it never fires, the places' count fails it); over every gun the 90% bound 75 -> 30.
+
+Measured (test 248, sv_random_seed 1, 125 cases, the suite's start):
+
+| | ragfire3 (shipped) | places fixed | + swivel |
+| --- | --- | --- | --- |
+| Guns passing | 23 of 25 (aim reported only) | 25 of 25 | 25 of 25 (aim checked) |
+| Cases never firing | 29 | 1 (Quoth defender behind its head) | 0 |
+| Gun lying off you, median / 90% (deg) | 7 / 34 | 3 / 15 | 3 / 14 |
+| Worst place (lying median) | 139 | 82 | 19 |
+| Worst gun (aim where it fired) | 105 (laser cannon) | 13 (Quoth defender) | 9.5 (Quoth eliminator) |
+| Shots off you, median / 90% | 4.6 / 14.4 | 4.4 / 12.9 | 4.5 / 8.4 |
+| First shot median / 90% (s) | 0.90 / 2.25 | 0.90 / 1.31 | 0.96 / 1.57 |
+
+Left: test 258 (the rocket launcher 2.55 u into the floor as it falls; he said leave it), 39 (the tug hand's index curl)
+and 231 (AD rows' reach) are not this area. The swivel pushes the parts with a velocity servo: on a slippery or sloped
+floor it may slide more than turn (not seen in the hall).
