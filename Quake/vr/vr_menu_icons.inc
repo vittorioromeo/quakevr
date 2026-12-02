@@ -569,6 +569,11 @@ void drawIconRow(const Item& item, int y, bool selected)
             }
         }
     }
+    // (A world panel's view fits its pictures and names too, not the title alone: runpanel's Starting gun was cut.)
+    noteWorldRow(za::fmin(l.x0, static_cast<float>(tx - 6)),
+                 za::fmax(l.x0 + static_cast<float>(l.n) * l.cell, static_cast<float>(tx + titleDim * len + 6)),
+                 static_cast<float>(y),
+                 static_cast<float>(y) + rowH);
 }
 
 // The mouse (or the laser) over an icon row: the picture under it outlined.

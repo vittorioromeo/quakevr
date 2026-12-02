@@ -114,6 +114,7 @@
 #include "vr_attach.hpp" // (menu_vr attachtest: the mount the system reads)
 #include "vr_random.hpp"
 #include "vr_runsetup.hpp"
+#include "vr_worldui.hpp" // (vrstart's Next Run panel: worldui::showsPage)
 #include "vr_files.hpp"
 #include "vr_menu_internal.hpp"
 #include "glm/ext/matrix_float3x3.hpp"
@@ -1791,6 +1792,7 @@ struct WorldView
     float box[4]{};
 };
 WorldView worldViews[menu::worldInstances]; // seat-shared: the map's panels (vr_worldui.cpp)
+int worldHeights[menu::worldInstances]{}; // seat-shared: each world panel's own menu height (menu::worldHeight), 0: the menu's
 
 [[nodiscard]] bool worldPanelShown()
 {
@@ -2871,6 +2873,10 @@ void applyFolds(int page, za::Vector<Item>& list)
     {
         done[page] = false; // light.exe found or not, a download started or ended: Download ericw-tools shown or not
     }
+    if (page == pageIndex(pageRunSetupHub) && runSetupHubStale())
+    {
+        done[page] = false; // vrstart's Next Run panel: a row held or let go, or shown or hidden
+    }
     if (page == pageIndex(pageRunSetup) && runSetupStale())
     {
         done[page] = false; // Run Setup: a row held by another's choice (or let go), or shown, or what starts changed
@@ -3366,7 +3372,14 @@ void mapsEdges(float& left, float& right)
 // stays 8 high: its bigger letters reach up into the gap above it (rowGap).
 [[nodiscard]] int iconRowHeight(const Item& item); // (vr_menu_icons.inc)
 
+[[nodiscard]] int rowOwnHeight(const Item& item);
+
 [[nodiscard]] int fullHeight(const Item& item)
+{
+    return za::max(rowOwnHeight(item), item.minHeight);
+}
+
+[[nodiscard]] int rowOwnHeight(const Item& item)
 {
     if (iconRowOn(item))
     {
@@ -5722,7 +5735,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     {
         char text[41];
         q_strlcpy(text, item.infoArg ? item.infoArg(item.arg) : item.info ? item.info() : "", sizeof(text));
-        M_Print((320 - 8 * static_cast<int>(ZA_STRLEN(text))) / 2, y, text);
+        M_Print((320 - 8 * static_cast<int>(ZA_STRLEN(text))) / 2, y + za::max(item.minHeight - 8, 0) / 2, text);
         return;
     }
 

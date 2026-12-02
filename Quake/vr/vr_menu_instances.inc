@@ -245,6 +245,7 @@ public:
         w.quakeState = m_vr;
         menu::selectInstance(slot);
         m_state = m_vr;
+        menuui::setWorldHeight(worldHeights[slot - menu::worldInstance]); // (a tall panel's own: before its page's layout)
         if (fresh || ui().page != page)
         {
             navReset();
@@ -254,6 +255,7 @@ public:
     }
     ~WorldScope()
     {
+        menuui::setWorldHeight(0);
         m_state = m_vr; // (a click that opened a dialog or one of Quake's menus: this panel stays on its page)
         menu::selectInstance(was);
         key_dest                   = keys;
@@ -337,6 +339,11 @@ void qvr::menu::worldClick(int panel, int page, bool down)
     {
         ui().sliderGrab = ui().scrollGrab = false;
     }
+}
+
+void qvr::menu::worldHeight(int panel, int menuPixels)
+{
+    worldHeights[worldSlot(panel) - worldInstance] = menuPixels;
 }
 
 bool qvr::menu::worldNameBox(int panel, float (&box)[4])
@@ -852,7 +859,10 @@ void qvr::menu::runSetup_f()
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if (!q_strcasecmp(what, "hub"))
     {
-        openRunSetup(runsetup::Launch::Hub, za::String{}, nullptr, -1, true);
+        if (!runSetupHubStart()) // (a headset in vrstart: its Next Run panel's choices, the run started at once)
+        {
+            openRunSetup(runsetup::Launch::Hub, za::String{}, nullptr, -1, true);
+        }
     }
     else if (!q_strcasecmp(what, "arena"))
     {

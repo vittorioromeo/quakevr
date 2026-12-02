@@ -17691,3 +17691,40 @@ now): 208 item lines down to 192. Tags made consistent (prefix tags, tools on ev
 locomotion lines). The four lines that named `vr_systems_test 41/42` (automated tests, not scenes) now name
 `attach_bayonet` and a new scene `embed_drop` (a dagger, a sword, a shotgun and a bayonet in vrtesthall).
 checklist_tests_check 152/0.
+
+## runpanel: vrstart's Next Run panel, the run setup on a world panel by the portal (branch agent/runpanel, 2026-12-03)
+
+His words: "When the player is in vrstart, can we make the "run setup" screen immersive instead of being a flatscreen
+menu, using the new world UI panels? ... a tall large panel to 90° left of the portal".
+- **In a headset:** vrstart has a tall menu panel, "Next Run", on a stone slab 90 degrees left of the teleporter as one
+  faces it (west of the dais, facing east, its middle about eye height; vrstart_gen.py RUN_PANEL). It shows the Run
+  Setup screen's own rows (the registry's: presets, Rules, Enemies, World; no Difficulty: the start map's halls choose
+  it), with "Walk into the portal to start:" and the run's summary (runsetup::summary without the difficulty, wrapped
+  into three lines of 28 at most, always three: the panel's size never changes) over them. A row is changed with a
+  laser and the trigger; it is the same vr_runpick_<id> the flat screen sets (saved, shown next time). Walking into the
+  teleporter starts the run at once as the panel says (`vr_runsetup hub` -> runSetupHubStart: the screen's Start for
+  the hub, vr_run_hubgo set, the teleporter lets the player through); no screen opens. The menu's Run Setup page stays.
+- **On a flat screen (and with vr_worldui 0):** no panel (its rows are all VrOnly, and the page is tagged VrOnly), and
+  the teleporter opens the flat Run Setup screen as before.
+- **Same rows, no copy:** vr_menu_runsetup.inc runSetupRegistryRows builds the registry's sections for both the flat
+  page (pageRunSetup: Start first) and the panel's (pageRunSetupHub, "Next Run" in pages[], a world panel page): a new
+  registry choice shows on both.
+- **World panel system** (vr_worldui.cpp, func_vr_worldui; FGD updated): `reach` (units; the larger of it and
+  vr_worldui_reach: the Next Run panel's 200, used from the portal's step) and `menuheight` (menu pixels: the page laid
+  out taller so a long page fits; its rows' spacing shrinks so height x spacing stays the menu's own and the letters keep
+  their sharpness: menuui::setWorldHeight, applied in vr_menu_instances.inc WorldScope; Next Run's 480). worldui::
+  showsPage(page). Icon picker rows now note their pictures' extent for a fit panel's view (vr_menu_icons.inc
+  drawIconRow; the Starting gun's cards were cut at the edges). Item::minHeight: a row kept at least that high, its
+  text centred: on the panel a held row (Melee Only holding the Starting gun) keeps its icon row's height, so the panel
+  never changes size (vr_worldui_map_test's layout sweep); the flat screen's held line is unchanged.
+- **Test** `vr_runpanel_test` (vr_worldui.cpp; Debug > Tools "Test the Next Run Panel (vrstart)"): headset: the panel
+  left of the teleporter as one faces it (0 degrees off), facing its step, middle near eye height, taller than wide, a
+  laser from the step meets it; the mock pointer down its face finds every Run Setup choice's row, no Difficulty; a click
+  on Glass Cannon changes vr_runpick_glasscannon (the flat page's own setting) and the summary; put in the teleporter:
+  the start map with vr_run_glasscannon as picked, no screen. Flat: no panel, the teleporter opens the Run Setup screen.
+  Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script 'map vrstart;wait10;vr_runpanel_test' -QuitOn
+  "runpanel_test: [0-9]+ passed"`: VR 14/0, flat 4/0. Scene vrstart_runpanel. Also: vr_worldui_map_test nobuttons on
+  vrstart (VR with "Next Run" 32/0, flat 28/0), vr_worldui_test (vrtutorial) 10/0, vr_runsetup_screen_test 54/0, vr_runsetup_test 91/0.
+- **Map:** vrstart recompiled (final). bsp_holes reports 2 unlisted faces far from the change (304 -1489 -233, the
+  lake's floor by qbsp's "portal clipped away" warnings).
+- Review images: qvr-kit/review/runpanel/ (the approach, from the stairs, close up).

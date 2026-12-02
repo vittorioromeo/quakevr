@@ -111,6 +111,9 @@ ARRIVAL = (-1170, -760)
 STAIR1 = dict(cx=-1200, cy=-500, dx=0, dy=-1, zb=16, zt=112, run=12, w=96)   # (its top edge, the way down)
 TERRACE = dict(x=-1150, y=-150, r=232, rx=280, z=112)  # (an ellipse: r north-south, rx east-west; hubladder)
 GATE = dict(x=-1150, y=46)                                                  # the teleporter (faces south)
+# the Next Run panel (runpanel, his words 2026-12-03: the run setup immersive in VR): a tall menu panel on a stone slab
+# 90 degrees left of the teleporter as one faces it (west of the dais, facing east), used from the portal's step (reach)
+RUN_PANEL = dict(x=-1150 - 132, y=46 - 46, z=112 + 58, width=68, reach=200, menuheight=480)
 BRIDGE = dict(x0=-868, x1=-436, y=-150, z=112, arch=14, w=96)
 PAVILION = dict(x0=-300, x1=84, y0=-232, y1=40, z=128)
 STAIR2 = dict(cx=84, cy=-96, dx=1, dy=0, zb=56, zt=128, run=16, w=80)
@@ -955,6 +958,13 @@ def build_terrace(mw):
     mw.add({"classname": "func_illusionary"}, [hull(q, T("portal", scale=0.5))])
     mw.add({"classname": "trigger_changelevel", "map": "start", "spawnflags": "1"},  # (no intermission)
            [box(gx - 40, gy - 10, zb, gx + 40, gy + 10, spring + 30, "trigger")])
+    # the Next Run panel's slab: a standing stone behind it on a plinth (the panel itself: build_entities)
+    rp = RUN_PANEL
+    half = rp["width"] / 2 + 8
+    out.append(chamfer_box(rp["x"] - 22, rp["y"] - half - 6, z, rp["x"] - 2, rp["y"] + half + 6, z + 10, 2,
+                           T("block", scale=0.5)))
+    out.append(chamfer_box(rp["x"] - 14, rp["y"] - half, z + 10, rp["x"] - 2, rp["y"] + half, rp["z"] + 64, 2,
+                           T("block", scale=0.5)))
     # the campaign lecterns (their buttons are entities: build_entities)
     hw = LECTERN_HALF
     for lx in LECTERNS_X:
@@ -1625,6 +1635,12 @@ def build_entities(mw):
            gx, gy - 24, zb + 16 + 205, 270, "0.45")
     tip(mw, "vs2_campaign", "Press a campaign's stone with your hand," + N + "then walk into the teleporter.",
         gx - 110, LECTERN_Y - 10, zb + 50, 220, target=CAMPAIGNS[0][1] + "\\n")
+    # the Next Run panel (the engine's "Next Run" page: Run Setup's rows; a headset's only, the teleporter then starting
+    # the run as it says: Quake/vr/vr_menu_runsetup.inc; on a flat screen no panel and the Run Setup screen as before)
+    rp = RUN_PANEL
+    mw.add({"classname": "func_vr_worldui", "origin": "%d %d %d" % (rp["x"], rp["y"], rp["z"]), "angle": "0",
+            "page": "Next Run", "clip": "fit", "width": str(rp["width"]), "reach": str(rp["reach"]),
+            "menuheight": str(rp["menuheight"])})
     # ---- the pavilion's settings
     x0, x1, y0, y1, z = pv["x0"], pv["x1"], pv["y0"], pv["y1"], pv["z"]
     for (page, cx, side) in SETTINGS_PANELS:

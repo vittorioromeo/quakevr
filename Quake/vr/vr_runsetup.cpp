@@ -1265,12 +1265,16 @@ const char* summaryOf(const int* values)
     return runsetupState.summary;
 }
 
-const char* summary(bool picks)
+const char* summary(bool picks, bool withSkill)
 {
     int values[registryCount];
     for (int i = 0; i < registryCount; i++)
     {
         values[i] = picks ? pickValue(i) : activeValue(i);
+        if (!withSkill && registry[i].active == &skill)
+        {
+            values[i] = -1; // (left out: summaryOf skips it)
+        }
     }
     return summaryOf(values);
 }

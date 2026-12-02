@@ -58,6 +58,9 @@ void worldMouse(int panel, int page, float x, float y, bool held);
 void worldClick(int panel, int page, bool down);
 // The part of its page panel `panel` shows (menu coordinates x0 y0 x1 y1): a drop-down opened on it stays inside.
 void worldView(int panel, const float (&box)[4]);
+// Panel `panel`'s own menu height (its map's `menuheight`: a tall panel's page laid out with more rows; 0: the menu's),
+// in effect while it is drawn or handled (menuui::setWorldHeight).
+void worldHeight(int panel, int menuPixels);
 // Where its page's name was drawn last (menu coordinates): x, y, its letters' size, and the rows' top under it; false: none.
 [[nodiscard]] bool worldNameBox(int panel, float (&box)[4]);
 // Scrolls its page's list by `rows` (the menu's own scroll: a page taller than the menu); 0: whether it can.
