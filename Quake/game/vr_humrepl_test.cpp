@@ -277,6 +277,11 @@ float VR_HUMT_Cat (float v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUMT_Cat);
+	// if(v == VR_HUM_V_DGUARD) { return VR_HUM_CAT_MELEE; } // (the Death Guard's Sword; its look counts since texstudio)
+	if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	{
+		return G->AID_PLASMA_;
+	}
 	// if(v == VR_HUM_V_ROCKET || v == VR_HUM_V_GRENADE) { return VR_HUM_CAT_EXPLOSIVE; }
 	if ((v == G->TRUE_) || (v == G->VR_ATT_DAGGER_))
 	{
@@ -424,7 +429,7 @@ void VR_HUM_Test (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Test);
-	float v, before, kind, wid, look, ternary, wantPack, t0, t1, t2, t3;
+	float v, before, kind, wid, look, wantPack, t0, t1, t2, t3;
 	int keep, e, relay, r, off, dg, xb, os, g1, g2, g4, g3, pk, it, w;
 	glm::vec3 hf, hr, at;
 	// VR_Test_BeginFlags("humrepl", VR_TEST_LOUD);
@@ -509,17 +514,9 @@ void VR_HUM_Test (Ent p)
 		F (OFS_RETURN) = qc::VR_HUM_Health (v);
 		bi::sprintf (qstr::s_health_g_want_g, t1, E (e)->health, F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// float look = kind < VR_AM_DGUARD ? kind * 16 + VR_HUMT_Cat(v) : 0; // (AD's armed knights: AD's skins)
-		if (kind < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
-		{
-			t0 = kind * 16.0f;
-			ternary = t0 + qc::VR_HUMT_Cat (v);
-		}
-		else
-		{
-			ternary = 0.0f;
-		}
-		look = ternary;
+		// float look = kind * 16 + VR_HUMT_Cat(v); // (AD's armed knights too: undyed, no rows of theirs in humlook.txt)
+		t0 = kind * 16.0f;
+		look = t0 + qc::VR_HUMT_Cat (v);
 		// VR_Test_Check(e.vr_hum_look == look, sprintf("%s: look %g (want %g)", VR_HUM_ClassName(v), e.vr_hum_look, look));
 		t0 = E (e)->vr_hum_look == look;
 		I (OFS_RETURN) = qc::VR_HUM_ClassName (v).id ();

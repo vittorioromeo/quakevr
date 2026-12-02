@@ -80,8 +80,9 @@ struct Posed
     glm::vec3 knee{0.f}, foot{0.f};
     float     since{0.f};
     float     c{0.f};
-    bool      air{false}; // the player in the air then (cl.onground off)
-    float     hipUp{0.f}; // the hip over the drawn origin then
+    bool      air{false};  // the player in the air then (cl.onground off)
+    float     hipUp{0.f};  // the hip over the drawn origin then
+    glm::vec3 kneeAt{0.f}; // stomphold: the knee in the world (the knee and the foot above are off the hip)
 };
 [[nodiscard]] bool posed(Posed& out);
 
@@ -333,6 +334,14 @@ struct Stomp
 [[nodiscard]] float torsoTwist();
 // stomp3: the shift the running kick or stomp gives hand `hand`'s place now (apply's; the tests' continuity check).
 [[nodiscard]] glm::vec3 handsShift(int hand);
+// stomphold: the turn a running stomp gives both hands now (degrees: muzzle up, to the left, clockwise roll seen from
+// behind; Front Kick: Stomp: Weapon Pitch/Yaw/Roll, Raise's blended into Stamp's on the body's curves), 0 else; and
+// Quake angles `angles` so turned (apply's).
+[[nodiscard]] glm::vec3 handsTurn();
+[[nodiscard]] glm::vec3 turnedAngles(const glm::vec3& angles, const glm::vec3& turn);
+// stomphold: vr_flat_kick_stomp_gun_test (vr_flatkick_stompgun.cpp): its command; its step once a frame (from frame()).
+void stompGunTestInit();
+void stompGunTestFrame();
 // stomp2 (his words 2026-12-01, words_1201flat4 item 2: "two-phase animation like the kick ... The knee should be
 // raised up, and then it should hold there for a split second, and then it should stomp down forcefully. ... anything
 // that allows me to calculate and tweak the foot angle and also the target position for the foot would be great"). The

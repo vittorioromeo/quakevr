@@ -2268,6 +2268,18 @@ QVR_TUNABLE(vr_flat_kick_stomp_push_down, "180") // Stomp (stomp3): Units a seco
 QVR_TUNABLE(vr_flat_kick_stomp_push_along, "60") // Stomp (stomp3): Units a second the stomped ragdoll or prop is pushed along the stomp (forward, level).
 QVR_TUNABLE(vr_flat_kick_stomp_limb_damage, "3.5") // Stomp (stomp3): Times the stomp's damage on a dead ragdoll's poppable limb or head (pops them sooner).
 QVR_TUNABLE(vr_flat_kick_stomp_aim_share, "0.6") // Stomp (stomp3): The share of the way from Ahead to where the crosshair meets the floor the stomp's target moves (0: always Ahead).
+QVR_TUNABLE(vr_flat_kick_stomp_gun_up_raise, "10") // Stomp (stomphold): Units the held weapons (both hands) rise through the knee's raise and hold, so the knee clears them.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_fwd_raise, "6") // Stomp (stomphold): Units the held weapons go forward through the raise and hold.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_side_raise, "0") // Stomp (stomphold): Units the held weapons go to the right through the raise and hold (- to the left).
+QVR_TUNABLE(vr_flat_kick_stomp_gun_pitch_raise, "30") // Stomp (stomphold): Degrees the held weapons tilt muzzle up through the raise and hold.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_yaw_raise, "0") // Stomp (stomphold): Degrees the held weapons turn to the left through the raise and hold.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_roll_raise, "0") // Stomp (stomphold): Degrees the held weapons roll clockwise (seen from behind) through the raise and hold.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_up_stamp, "7") // Stomp (stomphold): Units the held weapons sit up as the foot stamps down and settles (eased back to none with the recovery).
+QVR_TUNABLE(vr_flat_kick_stomp_gun_fwd_stamp, "4") // Stomp (stomphold): Units the held weapons sit forward as the foot stamps down and settles.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_side_stamp, "0") // Stomp (stomphold): Units the held weapons sit to the right as the foot stamps down and settles (- to the left).
+QVR_TUNABLE(vr_flat_kick_stomp_gun_pitch_stamp, "15") // Stomp (stomphold): Degrees the held weapons tilt muzzle up as the foot stamps down and settles.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_yaw_stamp, "0") // Stomp (stomphold): Degrees the held weapons turn to the left as the foot stamps down and settles.
+QVR_TUNABLE(vr_flat_kick_stomp_gun_roll_stamp, "0") // Stomp (stomphold): Degrees the held weapons roll clockwise (seen from behind) as the foot stamps down and settles.
 
 // Flatscreen > Hand Swap (vr_flatswap.cpp; vr_flat_swap_anim)
 QVR_TUNABLE(vr_flat_swap_in, "0.15") // seconds the hands take to meet (the swap is sent as they do)
@@ -2885,8 +2897,8 @@ QVR_TUNABLE(vr_flat_stance_fade, "0.9") // how much of the stance's pull towards
 QVR_TUNABLE(vr_flat_stance_fade_crouch, "0.6") // and how much a full crouch takes off (0..1)
 QVR_TUNABLE(vr_flat_crouch_shoulder_down, "3") // the crouch: his shoulders this much further under the eye than a standing body's (-10..10 units)
 QVR_TUNABLE(vr_flat_crouch_gun_out, "2") // the crouch: a held weapon's hand this much further out at its side, the stock off the chest the crouch leans forward (-10..10 units)
-QVR_TUNABLE(vr_flat_crouch_gun_fwd, "0") // the crouch: a held weapon this much further forward, as deep as the crouch (-10..10 units; 0 = as before)
-QVR_TUNABLE(vr_flat_crouch_gun_up, "0") // the crouch: a held weapon this much higher, as deep as the crouch (-10..10 units; 0 = as before)
+QVR_TUNABLE(vr_flat_crouch_gun_fwd, "-2") // the crouch: a held weapon this much further forward, as deep as the crouch (-10..10 units; 0 = as before)
+QVR_TUNABLE(vr_flat_crouch_gun_up, "-3") // the crouch: a held weapon this much higher, as deep as the crouch (-10..10 units; 0 = as before)
 QVR_TUNABLE(vr_flat_crouch_shoulder_fwd, "2") // the crouch: his shoulders this much further forward under the eye (-10..10 units)
 QVR_TUNABLE(vr_flat_clear_chest, "4") // a hand keeps this far ahead of its shoulder when it is below the shoulder: clear of the chest (0..15 units, eased in over the next 3)
 QVR_TUNABLE(vr_flat_clear_eye, "3.5") // a hand keeps this far from the eye (0..15 units, eased in over the next 2)

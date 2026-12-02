@@ -26,6 +26,9 @@ void offset(int hand, glm::vec3& pos, glm::vec3& angles);
 // A new map (VR_OnClientClearState): the client's time starts over, the knocks are forgotten.
 void reset();
 
+// hitflinch: the current seat's hands are being knocked now (a hit on its own player; vr_seat_local_test's "hit").
+[[nodiscard]] bool knocked();
+
 // vr_pain_test.
 void registerCommands();
 

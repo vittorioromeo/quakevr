@@ -2,7 +2,8 @@
 # Made from each skin's 8-bit palette rows as the model loads: no texture is changed or copied. The Texture Studio
 # (Debug > Tools) writes it.
 #   rows <key> <class> <row>...      a key's palette rows (0..15: index / 16) of that class; the others: none
-#        key: grunt, enforcer, knight, dknight (their bodies), pack (a worn backpack); class: clothes, pack, none
+#        key: grunt, enforcer, knight, dknight, dguard, dcrossbow (their bodies), pack (a worn backpack); class: clothes,
+#        pack, none
 #   skinrows <model> <skin> <key> <class> <row>...   one skin's own rows instead of its key's
 #   paint <model> <skin> <key> <w> <h> <class> <texels>...   texels painted by hand (y * w + x, ranges a-b): clothes,
 #        pack, or never (left as it is whatever its row); only on a skin of that size

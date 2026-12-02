@@ -177,7 +177,10 @@ row's fit; the Pose Studio's knight edits move them too. Without AD's data they 
 `VR_AM_COUNT` (4) stays the kinds every loop covers; `VR_AM_ROWS` (6) every row (the toolgun lists them with the
 knights' settings and AD's data; `vr_agrunt_test_kind` 4/5; the glitch finder's subjects 52..77 with `scratch3`).
 AD's own death guards and crossbow knights become them (`VR_HUM_Replace`: `vr_agrunt_repl_dguard`,
-`vr_agrunt_repl_crossbow`, both 1; with `vr_agknight`); no recolour (AD's skins). Scene `ad_knights_armed`.
+`vr_agrunt_repl_crossbow`, both 1; with `vr_agknight`); no recolour as shipped (AD's skins: humlook.txt has no rows of
+theirs), but they carry a look (row times 16 plus category) and their own mask keys (`dguard`, `dcrossbow`), so the
+Texture Studio (Type: Death Guard (AD), Crossbow Knight (AD)) edits and saves their rows and masks like the others
+(ROUND26.md, "texstudio"). Scene `ad_knights_armed`.
 
 ## The toolgun's spawn page
 

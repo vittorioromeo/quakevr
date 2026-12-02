@@ -1322,6 +1322,11 @@ za::Vector<Item> pageDebugReports()
                   "downed grunt stomped for a punch's damage and less stamina than a kick; a standing grunt in front not "
                   "stomped; a corpse stomped; just under the threshold a front kick. Ends \"flat_kick_stomp_test: N passed, M "
                   "failed\"."),
+        command("Front Kick Stomp Weapon Test", "map vrtesthall; god; notarget; vr_flat_kick_stomp_gun_test")
+            .help("vr_flat_kick_stomp_gun_test: flat-screen, a stomp with a pistol, a shotgun, the two-handed super shotgun "
+                  "and two shotguns: the raised knee stays clear of every held gun (Front Kick: Stomp: Weapon rows) and the "
+                  "weapons' lift and turn blend in and out with no jump. Ends \"flat_kick_stomp_gun_test: N passed, M "
+                  "failed\"."),
         command("Front Kick Spot Test", "map vrtesthall; god; notarget; vr_flat_kick_spot_test")
             .help("vr_flat_kick_spot_test: flat-screen, Show Front Kick Spot's prediction against the game's kicks: a grunt in "
                   "the torso aim's range but past the sweep's reach (missed, as foretold), one close (hit, as foretold, at the "
@@ -2239,8 +2244,17 @@ za::Vector<Item> pageTextureStudio()
             .help("vr_agrunt_freeze: every armed humanoid holds still in its idle pose, its AI held (the turntable's turn stays)."),
         slider("Turntable", vr_humstudio_turn, 0.f, 345.f, 15.f, "%.0f deg")
             .help("vr_humstudio_turn: the lineup turned in place this far from facing you (with Hold Still they stay turned)."),
-        cycle("Type", vr_humstudio_kind, {{0.f, "Grunt"}, {1.f, "Enforcer"}, {2.f, "Knight"}, {3.f, "Death Knight"}})
-            .help("vr_humstudio_kind: the row of the table edited, and whose mask the palette rows below edit."),
+        cycle("Type",
+              vr_humstudio_kind,
+              {{0.f, "Grunt"},
+               {1.f, "Enforcer"},
+               {2.f, "Knight"},
+               {3.f, "Death Knight"},
+               {4.f, "Death Guard (AD)"},
+               {5.f, "Crossbow Knight (AD)"}})
+            .help("vr_humstudio_kind: the row of the table edited, and whose mask the palette rows below edit. AD's death "
+                  "guard and crossbow knight need AD's data (without it they line up as knights); as shipped they keep "
+                  "AD's skins (no rows of theirs): give a row a strength and pick their palette rows to dye them."),
         cycle("Weapon Category",
               vr_humstudio_cat,
               {{1.f, "Explosive"},

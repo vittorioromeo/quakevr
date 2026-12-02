@@ -60,7 +60,7 @@ inline constexpr Tunable vr_monster_lean{"vr_monster_lean", "1", tunableValue("1
 inline constexpr Tunable vr_monster_lean_spread{"vr_monster_lean_spread", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_monster_lean_react{"vr_monster_lean_react", "0.4", tunableValue("0.4")};
 #else
-extern Tunable tunables[3067]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3079]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_mirror_unfocused_hz = tunables[33];
 inline constexpr Tunable& vr_maps_fetch = tunables[135];
 inline constexpr Tunable& vr_model_collide_hands = tunables[531];
@@ -103,14 +103,14 @@ inline constexpr Tunable& vr_model_light_slime = tunables[1692];
 inline constexpr Tunable& vr_model_light_slime_range = tunables[1693];
 inline constexpr Tunable& vr_model_light_teleport = tunables[1694];
 inline constexpr Tunable& vr_model_light_teleport_range = tunables[1695];
-inline constexpr Tunable& vr_melee_body_speed = tunables[2726];
-inline constexpr Tunable& vr_melee_body_damage = tunables[2727];
-inline constexpr Tunable& vr_melee_body_min_part = tunables[2728];
-inline constexpr Tunable& vr_menu_render_scale = tunables[2881];
-inline constexpr Tunable& vr_menu_native = tunables[2882];
-inline constexpr Tunable& vr_monster_lean = tunables[2919];
-inline constexpr Tunable& vr_monster_lean_spread = tunables[2920];
-inline constexpr Tunable& vr_monster_lean_react = tunables[2921];
+inline constexpr Tunable& vr_melee_body_speed = tunables[2738];
+inline constexpr Tunable& vr_melee_body_damage = tunables[2739];
+inline constexpr Tunable& vr_melee_body_min_part = tunables[2740];
+inline constexpr Tunable& vr_menu_render_scale = tunables[2893];
+inline constexpr Tunable& vr_menu_native = tunables[2894];
+inline constexpr Tunable& vr_monster_lean = tunables[2931];
+inline constexpr Tunable& vr_monster_lean_spread = tunables[2932];
+inline constexpr Tunable& vr_monster_lean_react = tunables[2933];
 #endif
 
 } // namespace qvr
