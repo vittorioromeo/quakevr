@@ -17691,3 +17691,44 @@ now): 208 item lines down to 192. Tags made consistent (prefix tags, tools on ev
 locomotion lines). The four lines that named `vr_systems_test 41/42` (automated tests, not scenes) now name
 `attach_bayonet` and a new scene `embed_drop` (a dagger, a sword, a shotgun and a bayonet in vrtesthall).
 checklist_tests_check 152/0.
+
+## xbowneutral: AD's crossbow knight's rest made neutral: his body squared by his waist, his stand's head forward (branch agent/xbowneutral, 2026-12-03)
+
+His words: "The AD crossbow knight armed humanoid rig seems to be in a non-neutral pose by default, his head is looking
+towards the side and his torso and feet are slightly turned too. Could you make it neutral like the other armed
+humanoids so it's easier and more consistent to pose?"
+- **Cause** (scratch xbn_fit.py: each bone's region of his body, vertex for vertex the death guard's first 544, fitted
+  rigidly onto the death guard's rest): his rest is his made model's frame 0, AD's stand1 turned about the vertical so a
+  vertex on each shoulder (215, 35) lies square (vr_monstermods.cpp). His shoulders hold the crossbow, so his body stood
+  under them turned 16-17 degrees left (pelvis 16.5, spine 13, chest 16, thighs 9-15, feet 9-23) and his head 40 (AD's
+  stand looks 23 degrees along the crossbow beyond that). His other living frames had the same 17-30 degree body turn.
+- **Now** (vr_monstermods.cpp ArmedAdModel): he is squared by his waist (vertices 319 front left, 209 back right; the best
+  of every chest/spine/pelvis pair over all his living frames: mean |chest, pelvis yaw| 17.3 -> 6.5 degrees, his run's and
+  walk's heads 28/21 -> -2/-2). His stand (frames 0-8, the rest) is made neutral too, by his rig's weights
+  (`rig2::peek`): its head turned -22.5 degrees about the vertical through the head bone's pivot (the skull rigid: head
+  weight 0.55 and over whole, 0.2 and under none; the neck's weight and a wider band turned the collar with it), its arms
+  (each clavicle down, the weapon too) kept as his shoulders squared them, turned back about each clavicle's pivot. The
+  death guard is unchanged (its row: no shoulders, no head turn, no rig).
+- **Rest now vs the death guard's** (yaw, degrees): pelvis -1.1, chest -2.6, head 0.6, feet -3.2 / -7.1 (both toes a
+  little out; were 22.7 / 9.2), arms as before (upper arms -31.8 / 0.5, were -30.3 / 1.3).
+- **Rig** (`quakevr/rigs/vrdcrossbow.rig2.txt`, make_rig2.py DCROSSBOW_SKELETON alike, scratch xbn_rigxf.py /
+  xbn_skelxf.py): every pivot and end turned -16.93 degrees about the vertical through the origin, each arm +16.93 back
+  about its clavicle's pivot, the head's end -22.5 about its pivot; ball axes made again as make_rig2 makes them
+  (frame_of: the trunk's and head's fwd now along the body), hinge axes and limits kept, weights unchanged. His named
+  poses, override tracks and taunt are keyed in each bone's own frame: they turn with the bones (his trunk's keys, the
+  death guard's copies, now on a trunk square as the death guard's).
+- **What moved for his poses** (QC row 5, vr_armedmon.cpp): the shoulders move with their clavicles' pivots, right
+  2.5 -7.4 17.2 -> 2.1 -8.1 17.2 (0.8 u), left 2.5 10.1 16.7 -> 3.4 9.2 16.7 (1.3 u); the chest's anchor 7.4 0.8 16.6 ->
+  7.3 -1.4 16.6 (turned with the chest); the eyes 6 3.3 23.1 -> 6.7 1.1 23.1 (on the head bone as it is now). His rest
+  holds (`vr_am_grip_r/l`, `vr_am_gun_fw`), his kind 5 pose rows (vr_agpose.cpp) and grips (vr_aggrip.cpp) unchanged:
+  the weapons stay where his keys put them, the arms (as they were, 0.8-1.3 u off) reach them. `vr_am_fit_shift/scale`
+  (the chainsaw's fit) unchanged.
+- **Rig check** (`vr_rig2_check progs/vrdcrossbow.mdl`, before -> after): 11 -> 8 of 35 passed; random 1000: see-through
+  251 -> 363, flipped 3409 -> 3864, collapsed 285 -> 246; the right arm better (upper arm flips 82 -> 19,
+  clavicle_r+upperarm_r 71 -> 44), the head and neck worse (head 0 -> 20 flips, neck+head folds 0 -> 7: the turned
+  head's band at the collar). The upper arm's rest outside its limits as before (-23.6 51.7).
+- **Tests**: adrigs_test.sh 59/0; `vr_agrunt_test 231` 247/0; vr_adgrip_test (scene ad_knights_armed) 36/0;
+  vr_adunshare_test 22/0. Shots (Rig Studio rest, the crossbow knight above the death guard, front and top):
+  kit review/xbowneutral/rigstudio_rest_before.png and rigstudio_rest_after.png.
+- **Open**: his feet still a little out (right 7 degrees); his raw animations' arms (not the stand's) turn with his body
+  now (an armed humanoid's arms are its rest arm skin's IK, so the game does not draw them).
