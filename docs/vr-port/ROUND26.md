@@ -16128,3 +16128,24 @@ vr_flat_mantle_hand_back (default 1, 0..8 units) shifts the mantle palm/elbow to
 ## MP harness games skip autoexec.cfg (branch agent/netsafefix, 2026-12-02)
 mp_netsafe (the MP suite's mandatory first case) failed on next for walljump3: fence/httpfence "exited (code 0)" before their refusals. No engine regression (clean origin/next passes 14/0): the kit base's id1/autoexec.cfg is the last run.sh script, rewritten by every run; a run.sh test in the same tree (tunables_test, ending in quit) wrote it after mp_test emptied it, and the next harness game ran it and quit. Every harness game now starts with -noautoexec (mp_harness.py Instance.autoexec, default False; mp_dedicated's server sets it True, as it checks server.cfg runs after autoexec.cfg). Repro: scratch-style race (rewrite autoexec.cfg with quit mid-run): old harness mp_netsafe 6/1, fixed 14/0.
 (uwseat, uwmenu follow-up; branch agent/uwseat, 2026-12-02) Splitscreen's underwater warp is per seat: each tile is warped by its own view only (one seat in water, the other dry: only the first tile wobbles and blurs; before, the last seat's state warped the whole window or nothing). SCR_DrawSeatPass records each seat's warp after its view (VR_WaterSeatDrawn: wobble, blur, projection, axes, its tile); GL_PostProcess draws the post once per tile, scissored, with that seat's uniforms and the new WaterTile (location 15, vr_glsl.h: the wobble's directions, aspect and clamp in the tile; the taps kept in it). The window is still drawn once in all (a gap no tile covers, scr_splitlayout 4 with 3 seats, gets one unwarped draw first). The post-process is on or off for the whole frame in splitscreen (every view's target the same), from the seats' last frame: a seat going under warps a frame late. Single view and VR: the same math (WaterTile 0: the whole view). New profiler GPU scope "post-process". Test aid: vr_water_seat_test <wet seats mask> (Debug > Tests: Underwater Warp per Seat Test, Hold Seat 1 Under Water, Release), `hold` keeps the seats so (-1 ends it). Tests: Misc/quakevr/water_ui_test.sh 16/0 (flat 2/0, split 2/0, seat 1 wet 3/0: tile 1.60% of pixels changed by the warp, the dry tile 11 px; seat 2 wet 3/0; both wet 3/0; both dry 3/0). Cost (2 seats, e1m1, 960x540 mock, busy machine, Release): post-process GPU 0.114-0.117 ms before (one whole-window draw) vs 0.089-0.113 after (two tile draws); frame times swung 5.5-17.8 ms from the machine's load, so no frame-ms claim.
+
+## Menu and sound red tests: five checks' verdicts (branch agent/redmenu, 2026-12-02)
+
+Each confirmed on a clean origin/next build (fb9442162, `ninja -t clean`) first.
+- **bindpanel_test 30/7 -> 38/0 (stale expectation):** flatkick (d45e4bcdd) added the "Front kick" row (MMB, minor, the
+  More group), so the keyboard has 21 rows and Lie down is row 19. The main menu's one-column letters are 7.81 menu
+  units: the box sits at menulayout3's caps (`vr_menu_bindpanel_max_width` 220 x `_max_height` 300) and the extra row
+  shrinks it. The check is now >= 7.75 (was 8; a further row or a smaller box fails it again); a "front kick on MMB"
+  row check added. No code change. If he finds the panel too small again: raise the max height cap.
+- **music_test 5/2 -> 7/0 (test folder):** the menuvis kit base's `dwellv2p2/music/` was empty (other agents' bases hold
+  its tracks), so 254 resolved to none and 3 to id1's. Tracks hard-linked from bases/dagger; the test now skips Dwell's
+  checks, saying so, when the base's Dwell has no music (as without Dwell).
+- **vr_snd_test all 45/1 -> 46/0 (stale expectation):** "distance: in sight" compared the spatial mix with Quake's at the
+  player's `vr_snd_hrtf_gain`; 1.25 is the even level, and the default has been his 2 since 37ecbacef (2026-10-16), a
+  deliberate +4.1 dB (measured +2.8..+4.0 dB). The check subtracts that boost (printed: "vr_snd_hrtf_gain 2.00: +4.1 dB
+  over Quake's level on purpose"); the worst gap is now about 1.3 dB. `vr_audiotest_room.cpp` testDistance.
+- **vr_button_swap_test 16/1 -> 17/0, not red:** passes on clean origin/next (vrtesthall after wait30; start after wait2).
+  The 16/1 ("off: A sends ABUTTON") came from flatseatleak's tree before its merge; not reproduced, no change.
+- **mp_rules 15/1 -> 16/0 (real gap):** `vr_knockdown_gun_collide` (Gun Collides With Owner, on Advanced Settings >
+  Combat > Knockdowns) had no kind in vr_cvars.inc; now `QVR_RULE` like its neighbours (the server's ragdolls: a client
+  plays by the host's value, the row locked while joined).
