@@ -50,6 +50,23 @@ struct DeferredOwner
     bool*   failed{nullptr};
 };
 
+// The programs that failed to compile or link (reportFailures): their names, "; "-separated.
+int  failedPrograms = 0; // seat-shared: the GL programs are the engine's, not a seat's
+char failedNames[512];   // seat-shared: as failedPrograms
+
+void noteFailure(const char* name)
+{
+    if (!failedPrograms++)
+    {
+        failedNames[0] = 0;
+    }
+    if (strlen(failedNames) + strlen(name) + 3 < sizeof(failedNames))
+    {
+        q_strlcat(failedNames, name, sizeof(failedNames));
+        q_strlcat(failedNames, "; ", sizeof(failedNames));
+    }
+}
+
 bool                        deferring = false;
 za::Vector<DeferredProgram> deferredPrograms;
 za::Vector<DeferredOwner>   deferredOwners;
@@ -64,7 +81,8 @@ za::Vector<DeferredOwner>   deferredOwners;
         char log[2048];
         log[0] = 0;
         GL_GetShaderInfoLogFunc(shader, sizeof(log), nullptr, log);
-        Con_Warning("VR: %s shader failed to compile:\n%s\n", name, log);
+        Con_Printf("ENGINE ERROR: VR: %s shader failed to compile:\n%s\n", name, log);
+        noteFailure(name);
         (void)VR_GLESShaderError(nullptr); // (-glescompat: counted)
     }
     return ok != 0;
@@ -80,7 +98,8 @@ za::Vector<DeferredOwner>   deferredOwners;
         char log[2048];
         log[0] = 0;
         GL_GetProgramInfoLogFunc(p, sizeof(log), nullptr, log);
-        Con_Warning("VR: %s shader failed to link:\n%s\n", name, log);
+        Con_Printf("ENGINE ERROR: VR: %s shader failed to link:\n%s\n", name, log);
+        noteFailure(name);
         (void)VR_GLESShaderError(nullptr); // (-glescompat: counted)
     }
     return ok != 0;
@@ -649,6 +668,17 @@ bool deferredComplete()
     return true;
 }
 
+void reportFailures()
+{
+    if (failedPrograms)
+    {
+        Con_Printf("ENGINE ERROR: %d VR shader program(s) failed to compile or link (their effect is off): %s\n",
+                   failedPrograms,
+                   failedNames);
+        failedPrograms = 0;
+    }
+}
+
 void endDeferredChecks()
 {
     deferring = false;
@@ -728,7 +758,8 @@ GLuint linkProgram(const GLuint vs, const GLuint fs, const char* name)
         char log[2048];
         log[0] = 0;
         GL_GetProgramInfoLogFunc(p, sizeof(log), nullptr, log);
-        Con_Warning("VR: %s shader failed to link:\n%s\n", name, log);
+        Con_Printf("ENGINE ERROR: VR: %s shader failed to link:\n%s\n", name, log);
+        noteFailure(name);
         (void)VR_GLESShaderError(nullptr); // (-glescompat: counted)
         GL_DeleteProgramFunc(p);
         return 0;
