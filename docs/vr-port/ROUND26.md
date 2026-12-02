@@ -16568,3 +16568,22 @@ server state; the drawn arms are kept by entity number (agarms `State::ents`), s
 - **Open:** (2) e1m1's secret door *23 was taken by seat 2's build and never by
   seat 1's on the same spot with the same entity state (origin, angles, scale, alpha): likely its networked VR data
   (VR_BrushTransform) differs per client; the test compares only seat 2's still non-submodel occluders.
+
+## The body's neck stays closed onto the torso (branch agent/neckgap, 2026-12-02)
+
+His note (2026-12-03): "Player neck geometry seems to have some gaps in some positions" (flat third person, climbing a
+pole, seen from behind and below: the wall showed between the neck and the collar). Cause: the neck's bottom ring
+(make_vrbody.py) was weighted wholly to the neck and ended on the torso's capped top ring (half chest, half neck). The
+posed neck sits about 35 degrees forward of the chest (vr_body_neck_report), so its back edge stood off the collar, and
+since the cap and the inside of the neck face away from a view from below, the background showed through the slit (wider
+the further the neck bends: climbing, leaning). Fix: the neck's skirt, a loft from the neck's bottom ring (the same
+vertices, neck 1.0) 8 cm down into the torso to a ring held by the chest: a bend stretches it instead of opening a slit.
+Hidden with the neck straight and in the eye views (the collapsed neck makes it a cone under the torso's top). Last in the
+mesh (every other vertex keeps its index), textured with the neck's bottom row. All eight meshes (four builds, with and
+without the bracers); vrbody.blend rebuilt from the shipped files (blend_build.py; its export writes them byte for byte).
+
+- Test: `python Misc/quakevr/vrbody_neck_test.py` (no game run, ~20 s): every mesh skinned over a sweep of neck bends
+  (pitch, yaw, roll up to 75/75/45 degrees, past any pose); the neck's open edge stays inside the torso and no triangle
+  seen outside it turns inside out. Before 16/8 (the edge up to 4.8 cm out), after 24/0. rangerhead_check 3/0, skinmask_test 3/0.
+- Debug > Views: Print Neck Bend (`vr_body_neck_report`): the neck's bend off the chest now (forward, left).
+- Review: `qvr-kit/review/neckgap/` (before/after, flat third person from behind and below).

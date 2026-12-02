@@ -2778,6 +2778,7 @@ extern "C" void VR_Init()
     seat::registerMixedCommands();  // vr_seat_mixed_test (mixedseats: the headset's seat and the desk seat)
     seat::registerJoinCommands();   // menu_splitscreen (the join screen), vr_split_join_test
     Cmd_AddCommand("vr_body_crouch_report", body::crouchReport_f);
+    Cmd_AddCommand("vr_body_neck_report", avatar::neckReport_f);
     Cmd_AddCommand("vr_flat_holster_bob_report", body::flatHolsterBobReport_f);
     Cmd_AddCommand("vr_gear_anchor_test", body::gearAnchorTest_f);
     Cmd_AddCommand("vr_holster_zones_report", zones::report_f);

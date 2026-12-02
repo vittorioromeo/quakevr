@@ -758,6 +758,18 @@ def build_mesh(m, bare=False, shape=None):
             (0.12, 0.036, 0.036, 0.052), (0.17, 0.03, 0.028, 0.045), (0.19, 0.027, 0.02, 0.03))], "boots", sides=10,
             power=2.6)
 
+    # The neck's skirt (neckgap, his note 2026-12-03: "Player neck geometry seems to have some gaps in some positions"):
+    # the neck carried on down into the torso, from its bottom ring (the neck's, the same vertices) to a ring 8 cm
+    # lower held by the chest, so that a neck bent off the chest (climbing, leaning, looking about) stretches it instead
+    # of lifting its open bottom off the torso's top: the wall showed through that slit from behind and below (the cap
+    # and the inside of the neck face away from such a view). Hidden inside the torso with the neck straight, and in the
+    # eye views (the neck collapsed to the base of the neck: a cone under the torso's top). The neck's bottom row of
+    # texels (its skin), and last of the mesh, so that every other vertex keeps its index (vrbody_neck_test.py).
+    loft([
+        ((-0.01, 0.0, 1.39), X, Y, nu, nv, w(("chest", 1.0))),
+        ((-0.01, 0.0, 1.47), X, Y, nu, nv, w(("neck", 1.0))),
+    ], "head", cap_start=False, cap_end=False, sides=10, vrange=(0.0, 0.0))
+
 
 # ----------------------------------------------------------------------------
 # Output

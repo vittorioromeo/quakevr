@@ -371,6 +371,9 @@ za::Vector<Item> pageDebugViews()
             .help("vr_body_crouch_report: how much of the crouched pose (Body > Crouched Pose Offsets) the body takes now, "
                   "the pelvis, chest, shoulders and elbows, the holsters and the ammo pouch: units from your eyes, forward, "
                   "right, up."),
+        command("Print Neck Bend", "vr_body_neck_report")
+            .help("vr_body_neck_report: how far your body's neck bends off its chest now, degrees (forward, left): the "
+                  "neck's skirt keeps it closed onto the torso at any bend (a gap there: tell us the pose)."),
         command("Print Holster Leg Bob", "vr_flat_holster_bob_report")
             .help("vr_flat_holster_bob_report: how far the walking legs carry the hip holsters and the ammo pouch now, "
                   "across and up and down (flatscreen: after Tunables > Flatscreen > Looks, Holster Bob Horizontal / "

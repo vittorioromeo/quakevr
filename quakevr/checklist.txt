@@ -21,6 +21,7 @@ btmenu: flat play: open the menu or console while bullet time (Z) is on; the gre
 Flat-screen: in 2-seat co-op, seat 2's ambient occlusion near things seat 1 can't see matches single player; armoured grunts aren't darkened under their plates {tags:flatscreen,splitscreen} {test:coop_spawn}
 Flat-screen or VR: in co-op, your partner's body shades the floor round his own feet, not as part of yours {tags:splitscreen,multiplayer} {test:coop_spawn}
 Flat-screen: in splitscreen coop, armed grunts hold their weapons identically in both tiles during a fight {tags:flatscreen,splitscreen,enemies} {test:coop_spawn}
+Flat-screen: in third person (F10) look up, look down and climb a rope or pole, and view the body from behind and below: no gap or see-through slit between the back of the neck and the collar; Debug > Views > Print Neck Bend shows how far the neck bends. {tags:flatscreen} {test:flat_tp_body}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
