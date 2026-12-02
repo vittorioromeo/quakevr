@@ -32,10 +32,14 @@ public static partial class PackLists
                 ?? throw new InvalidOperationException($"no resource list for {game}");
             using var reader = new StreamReader(stream);
             var names = new List<string>();
+            // Every quoted name on a line: clang-format packs several entries a line (0dab545c3).
             while (reader.ReadLine() is { } line)
             {
-                var m = Entry().Match(line);
-                if (m.Success && !line.TrimStart().StartsWith("//", StringComparison.Ordinal))
+                if (line.TrimStart().StartsWith("//", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+                foreach (Match m in Entry().Matches(line))
                 {
                     names.Add(m.Groups[1].Value);
                 }
@@ -45,7 +49,7 @@ public static partial class PackLists
         }
     }
 
-    [GeneratedRegex("^\\s*\"([^\"]+)\"")]
+    [GeneratedRegex("\"([^\"]+)\"")]
     private static partial Regex Entry();
 }
 
