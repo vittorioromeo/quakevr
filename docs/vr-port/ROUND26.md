@@ -17785,3 +17785,35 @@ menu, using the new world UI panels? ... a tall large panel to 90° left of the 
   Second grip make the two AD kinds differ; tag 804, row 5 laser cannon class 20 pose 20 phase 0, off hand 2.86 short
   of its second grip on origin/next, 3.63 here). Shots: kit review/xbowneutral/ (rest before/after, front, top and feet;
   feet_closeup_before_after_deathguard.png).
+
+## Save Default without the lag spike (branch agent/savelag, 2026-12-03)
+
+His words: "Pressing the "save defaults" button causes a lag spike (tested in flatscreen)". Measured in the mock (no-LTO
+release, his ironwail.cfg exec'd, 182 settings changed), the second press's frame, per step:
+
+| step | before | after |
+|---|---|---|
+| menu paths, first save of a session | 1520-1700 ms | 0.6-0.9 ms (pages built ahead while armed) |
+| menu paths, later saves | 10 ms | 0.6 ms |
+| the settings gathered (rows) | 1.5 ms | 1.2 ms |
+| config + tunables.cfg (Host_WriteConfiguration) | 6.5-7.5 ms | the same (unchanged) |
+| proposal file (dir, exists, write) | 1.3 ms | the same |
+
+- **The cause:** the proposal's menu paths (menu::forEachSettingPath) built Search's whole index; the first time, the
+  Advanced Settings page's build stamped its rows' modes, which builds every page under it (contentMode), and the Debug >
+  Ragdoll Tool page's Model choices listed the ragdoll tool's models: Mod_ForName on every monster model, 1.6 s.
+- **Fixes:** the ragdoll tool lists its models only when it starts (ragtool::modelCount no longer lists; the page is built
+  again once it has: ragtool::modelsListed); the menu paths walk the pages for their links and rows alone (pathsOnly, as
+  resolvePath; no lowered texts, Search's index left alone: walkPageTree, shared with buildSearchIndex; same rows in the
+  same order, checked: 8777 of 8777 rows identical, the proposal file identical but for vr_run_seed); the first press arms
+  and, each frame while armed, builds the pages ahead for about 1 ms (menu::warmSettingPaths from VR_MenuDrawOverlay;
+  done in about 10 frames; one slow page a frame can still take 4-8 ms: Official Campaigns, AD Monsters, Relighting);
+  the proposal finds each setting's row by a sorted look-up instead of rows x 8777.
+- **Not done:** the config's write (about 7 ms: the merge with another copy's changes 1.3-2.5, the temp file's create
+  1, the note of what was written 1, close + replace 1.8, the tracking 1) stays on the main thread: moving its disk I/O to a
+  worker needs Cvar_WriteVariables / Key_WriteBindings / VR_ConfigWriteTables to write into memory (or a FILE whose close
+  and the replace run on a job) and quit / a game change to wait for it. Console `vr_propose_defaults` and Debug > Save My
+  Settings as Defaults are not armed first: their first use in a session still builds the pages (about 40 ms).
+- **Seen, not changed:** with vr_flat_upscale DLSS (his config) the Scaling rows' dlss::unavailableReason() starts DLSS
+  (3 s in the mock) when that page is first built, also by Search or the warm-up, even in a headset session.
+- Tests: savecfg_test.sh 2/0; Misc/quakevr/menu_paths.txt was already stale on origin/next (15 new rows, 0 gone).

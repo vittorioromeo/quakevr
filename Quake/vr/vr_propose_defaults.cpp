@@ -19,6 +19,8 @@
 #include "vr_menu.hpp"
 #include "vr_config.hpp"
 
+#include "Zancle/Algorithm/LowerBound.hpp"
+#include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
@@ -189,7 +191,7 @@ int write(za::String& path)
     za::Vector<Row> rows;
     // The cvars, then the data tables' values (no cvars: weapons.txt's and props.txt's stand-ins, by their old names).
     za::Vector<const cvar_t*> vars;
-    for (const cvar_t* var = Cvar_FindVarAfter("", 0); var; var = Cvar_FindVarAfter(var->name, 0))
+    for (const cvar_t* var = Cvar_FindVarAfter("", 0); var; var = var->next) // (the list sorted by now: one look-up)
     {
         vars.pushBack(var);
     }
@@ -224,12 +226,25 @@ int write(za::String& path)
         rows.pushBack(ZA_MOVE(r));
     }
 
-    // The menus' rows: each setting's first (nearest the roots).
+    // The menus' rows: each setting's first (nearest the roots). The rows by their settings, sorted (a menu row's own
+    // found in log time: thousands of rows, savelag).
+    za::Vector<Row*> byVar;
+    for (Row& r : rows)
+    {
+        byVar.pushBack(&r);
+    }
+    za::quickSort(byVar.begin(), byVar.end(), [](const Row* a, const Row* b) { return a->var < b->var; });
     menu::forEachSettingPath([&](const cvar_t& var, const char* page, const char* label)
     {
-        for (Row& r : rows)
+        for (auto it = za::lowerBound(byVar.begin(),
+                                      byVar.end(),
+                                      &var,
+                                      [](const Row* r, const cvar_t* v) { return r->var < v; });
+             it != byVar.end() && (*it)->var == &var;
+             ++it)
         {
-            if (r.var == &var && r.rank == RankOther && r.where.empty())
+            Row& r = **it;
+            if (r.rank == RankOther && r.where.empty())
             {
                 r.rank  = RankMenu;
                 r.area  = page;
