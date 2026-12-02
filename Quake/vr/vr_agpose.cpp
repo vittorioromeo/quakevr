@@ -54,7 +54,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 22fe4a6193034555: 759 keys, 70 IK stretch rows
+// pose_golden 91abc5a54fdd1bc6: 762 keys, 70 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -488,7 +488,7 @@ constexpr ShippedRow shipped[] = {
     // enforcer, a rifle, Idle / Carry
     {101000, {7.12f, 0.84f, 0.04f, 0.f, 0.f, -24.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.34f, -0.86f, -0.38f, 0.15f, 0.89f, -0.42f, 0.f, 0.f, 0.f, -13.36f, -8.05f, -2.98f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a rifle, Aim
-    {101010, {18.43f, 6.26f, 6.46f, 3.f, 2.1f, -1.7f, 1.26f, -7.45f, -3.6f, 0.f, 13.9f, 0.f, 0.45f, -0.7f, -0.55f, -0.83f, 0.1f, -0.55f, 0.f, 0.f, 0.f}},
+    {101010, {18.43f, 6.26f, 6.46f, 3.f, 2.1f, -1.7f, 4.46f, -7.45f, -3.6f, 0.f, 13.9f, 0.f, 0.45f, -0.7f, -0.55f, -0.52f, 0.56f, -0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a rifle, Run
     {101020, {-0.16f, 5.82f, 2.53f, -19.f, 3.7f, 22.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.2f, 0.11f, 0.39f, 0.f, 0.f, 0.f, -1.f, -1.45f, -0.55f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a rifle, Dazzle Shield
@@ -628,7 +628,9 @@ constexpr ShippedRow shipped[] = {
     // enforcer, two guns, Shove, recover
     {106202, {-7.02f, 1.77f, 2.56f, -68.3f, -67.5f, -62.8f, -8.21f, -1.14f, 3.61f, 69.3f, -69.3f, 69.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.f, 0.f}},
     // enforcer, every weapon (the shared Pickup), Pickup
-    {107030, {0.f, -0.12f, 16.46f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -4.96f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {107030, {0.f, -0.12f, 16.46f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -14.88f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // enforcer, every weapon (the shared Pickup), Cast
+    {107040, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 21.91f, -10.9f, 13.19f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a pistol, Idle / Carry
     {117000, {5.49f, 3.17f, -4.49f, 0.f, 0.f, 0.f, 2.06f, -1.69f, -4.34f, 0.f, 0.f, -37.4f, -0.8f, -0.55f, -0.19f, -0.64f, 0.75f, -0.14f, 0.f, 0.f, 0.f}},
     // enforcer, a pistol, Aim
@@ -707,6 +709,8 @@ constexpr ShippedRow shipped[] = {
     {122141, {22.39f, 1.28f, 6.16f, -16.6f, -25.f, 4.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 20.7f, 0.f}},
     // enforcer, a pole weapon, Overhead, follow-through
     {122142, {22.42f, 0.49f, 9.54f, -7.8f, -19.9f, -0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.02f, 0.f, 0.f, 0.f, 0.f, 1.4f, 14.2f, 3.5f}},
+    // knight, the pickup's legs (any weapon)
+    {200031, {0.f, 0.f, 6.23f, -15.4f, 1.4f, 0.4f, -3.81f, 0.f, 0.f, 4.08f, 0.02f, -4.81f, -0.57f, -0.43f, 0.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, fists, Dazzle Shield
     {200050, {5.2f, 5.5f, -1.3f, 11.2f, -28.2f, 83.5f, -1.71f, -4.6f, -1.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, -0.03f, 0.53f, 0.f, 0.f, 0.f, 0.f, 0.16f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, fists, Jab, follow-through
@@ -801,6 +805,8 @@ constexpr ShippedRow shipped[] = {
     {206050, {-1.27f, 1.68f, 0.55f, 0.f, 0.f, 26.1f, 1.66f, -5.89f, 3.75f, 75.3f, 42.8f, -89.9f, 0.f, 0.f, 0.f, 0.3f, -0.11f, -0.26f, 0.f, 0.f, 0.f}},
     // knight, two guns, Shove, push
     {206201, {2.53f, 0.88f, 4.67f, -68.4f, -65.4f, -62.7f, 2.16f, -2.13f, 6.32f, 53.6f, -60.2f, 56.6f, 0.1f, -0.22f, -0.97f, 0.f, 0.f, 0.f, 0.f, 10.f, 0.f}},
+    // knight, every weapon (the shared Pickup), Pickup
+    {207030, {-3.05f, 5.01f, 10.49f, -7.4f, 23.2f, 25.8f, 15.1f, -8.64f, -6.17f, 0.f, 0.f, -0.3f, 0.83f, -0.26f, 0.49f, -0.98f, 0.13f, -0.38f, 9.f, -46.8f, 25.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a pistol, Idle / Carry
     {217000, {6.71f, 12.08f, 0.82f, 20.8f, 28.6f, 4.f, 2.47f, -2.22f, -2.84f, 0.f, 0.f, 0.f, -0.41f, -0.84f, -0.36f, -0.24f, 0.95f, -0.19f, 0.f, 0.f, 0.f, -2.27f, -0.4f, 0.48f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a pistol, Aim
