@@ -11,6 +11,8 @@
 #include "gview/vr_armedgrunt_ragfire.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_consts.h"
+#include "console.h"
 #include "../vr/tunables/vr_tunables_agrunt.hpp"
 
 namespace
@@ -155,7 +157,71 @@ float RagReload (Ent g_, Ent p)
 	ragfireStats.reloads++;
 	return rl * qc::VR_AG_ReloadTime (g_);
 }
+
+// ghostgun: down this long (since it fell or last staggered), it fires no more (vr_agrunt_ragfire_downmax; 0 none).
+bool RagFireDownTooLong (Ent g_)
+{
+	QCPP_VM ();
+	const float most = qvr::vr_agrunt_ragfire_downmax.value;
+	return most > 0.0f && G->time - E (g_)->vr_kd_since >= most;
+}
 } // namespace
+
+// ghostgun (his flat notes 2026-12-03: "I could not see any weapon in his hands, yet he kept facing me and shooting"):
+// the weapon it would fire lying is one it holds, drawn: its own (owner), in its hand (VR_AG_EF_HELD, what the client
+// draws on the hand), seen (a model: not stashed while its holder waits, not faded out). Its record, vr_ag_prop, is
+// already its holder's (VR_AG_RagFire): a disarm, a drop or a grab clears that (VR_AG_DropHeld).
+bool VR_AG_RagFireHolds (Ent g_, Ent p)
+{
+	QCPP_VM ();
+	if (!p || E (p)->owner != g_ || ((int)E (p)->effects & (int)qk::VR_AG_EF_HELD) == 0)
+	{
+		return false;
+	}
+	const float a = E (p)->alpha;
+	return E (p)->modelindex > 0.0f && (a == 0.0f || a >= 0.5f);
+}
+
+// ghostgun: an armed humanoid down past vr_agrunt_ragfire_downmax gets up, whatever kept it down: its knockdown's
+// think given back if another took it (an AI's th_run set on its ragdoll: HuntTarget's, now kept off a knocked-down
+// one) and its get-up due now. A hand holding it, or a tug over its weapon, keeps it (their own limits); once its
+// get-up has begun (.vr_kd_rise) the knockdown's own rules finish it (vr_knockdown_getup_force: forced up where it lies).
+// Called from its weapon's think (VR_AG_PropThink) every frame it is down.
+void VR_AG_DownWatch (Ent g_)
+{
+	QCPP_VM ();
+	if (E (g_)->vr_knockdown != 1.0f || E (g_)->health <= 0.0f || !RagFireDownTooLong (g_))
+	{
+		return;
+	}
+	if (E (g_)->vr_ag_tug_pl || qc::VR_Knockdown_Held (g_) != 0.0f)
+	{
+		return;
+	}
+	const bool lost = E (g_)->think.num () != G->VR_Knockdown_Think.num ();
+	const bool due = E (g_)->vr_kd_rise != 0.0f || E (g_)->vr_kd_until <= G->time;
+	if (!lost && due && E (g_)->nextthink > 0.0f && E (g_)->nextthink <= G->time + 1.0f)
+	{
+		return; // (its get-up due and its think coming: the knockdown's own)
+	}
+	g_.set (&qfields::think, G->VR_Knockdown_Think);
+	g_.set (&qfields::nextthink, G->time);
+	if (E (g_)->vr_kd_rise == 0.0f)
+	{
+		g_.set (&qfields::vr_kd_until, G->time);
+	}
+	ragfireStats.forced++;
+	if (lost)
+	{
+		ragfireStats.thinkLost++;
+	}
+	Con_DPrintf ("ragfire: %s (entity %d) down %.1f s: its get-up forced (vr_agrunt_ragfire_downmax %.1f)%s\n",
+	             g_.str (&qfields::classname).c_str (),
+	             NUM_FOR_EDICT (g_.ed ()),
+	             G->time - E (g_)->vr_kd_since,
+	             qvr::vr_agrunt_ragfire_downmax.value,
+	             lost ? ", its knockdown's think lost" : "");
+}
 
 // vr_armedgrunt_ragfire.qc:60
 void VR_AG_RagFire (Ent g_, Ent p)
@@ -188,6 +254,21 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	if (QF (t0) || t12)
 	{
 		// return;
+		return;
+	}
+	// ghostgun: no shot from a weapon it does not hold drawn, and none once it has been down too long (it gets up:
+	// VR_AG_DownWatch)
+	if (!VR_AG_RagFireHolds (g_, p))
+	{
+		if (G->time >= E (g_)->vr_ag_rf_next)
+		{
+			ragfireStats.unheld++;
+			g_.set (&qfields::vr_ag_rf_next, G->time + 0.25f); // (looked at again soon)
+		}
+		return;
+	}
+	if (RagFireDownTooLong (g_))
+	{
 		return;
 	}
 	// (ragfire2 night: an empty clip no longer stops its aim here: it reloads lying, below, as its shot comes due)

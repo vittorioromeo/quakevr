@@ -39,7 +39,7 @@ inline constexpr Tunable vr_stealth_noise_rooms{"vr_stealth_noise_rooms", "0.3",
 inline constexpr Tunable vr_stealth_share_hops{"vr_stealth_share_hops", "1", tunableValue("1")};
 inline constexpr Tunable vr_stealth_share_fight{"vr_stealth_share_fight", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3079]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3080]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_stealth_meter_time = tunables[1354];
 inline constexpr Tunable& vr_stealth_meter_decay = tunables[1355];
 inline constexpr Tunable& vr_stealth_glimpse = tunables[1356];

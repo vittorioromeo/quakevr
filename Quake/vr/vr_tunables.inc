@@ -3476,3 +3476,4 @@ QVR_TUNABLE(vr_walljump_leg_out, "0.3") // the share of that time the foot takes
 QVR_TUNABLE(vr_walljump_leg_height, "0.45") // where the foot meets the wall: this share of the leg's length under the hip
 QVR_TUNABLE(vr_walljump_leg_reach, "0.95") // the leg's reach to the wall at most, a share of its length (the foot stops short of a farther wall)
 QVR_TUNABLE(vr_walljump_leg_gap, "1.5") // units: the kicking foot's sole stays this far off the wall (a line from the hip to the wall: the foot plants on it, never through it; walljump3)
+QVR_TUNABLE(vr_agrunt_ragfire_downmax, "12") // s: an armed humanoid down this long (since it fell) stops firing and gets up, its get-up forced whatever kept it down (its knockdown think lost; ghostgun); a hand holding it excepted; 0 no limit

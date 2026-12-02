@@ -42,7 +42,9 @@ struct qgv_vr_armedgrunt_ragfire
 	float VR_BLADE_FROM_CLUB_; // 6480
 	int _6481[3];
 	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[30248];
+	int _6485[16702];
+	game::Fn VR_Knockdown_Think; // 23187
+	int _23188[13545];
 	float vr_ag_shots_fired; // 36733
 	int _36734[766];
 	glm::vec3 vr_ag_df_fw; // 37500
