@@ -16512,6 +16512,30 @@ His words (night 2026-12-02): "... Also cut a new beta and release on Github".
 - Open: his tunables.cfg is not in his checkout (C:\OHWorkspace\quakevr-iw\quakevr\tunables.cfg), so the unpromoted-tuning
   check was skipped (warning). The APK was built on the version commit; the two fixes after it touch no Quest code.
 
+## armedarms: splitscreen poses the armed humanoids' arms once a frame (branch agent/armedarms, 2026-12-02)
+Lead from flatprof: each seat's relink posed every armed humanoid again (legs, lean, upper body, IK solve) from the same
+server state; the drawn arms are kept by entity number (agarms `State::ents`), so both tiles drew the last seat's pose anyway.
+- `vr_agarms_seat_share` (1; 0 = before): the first seat to draw one poses it and notes, per arm pose slot (`armShared`,
+  vr_hitreact_arms.cpp), its weapons' places on its hands and a signature of its inputs (`poseSig`: model, origin, angles,
+  drawn place and yaw (render::drawnPlace: each seat's own move lerp), scale, frames and blend, cl.time, its pose message's
+  time, flags and weapons). A later seat with the same signature only places the weapons in its own entity table
+  (`relinkShared`, vr_hitreact_skin.cpp); a different one poses it itself, as before. Studios, the Live tape and IK debug
+  never share. Body actions untouched (players are not armed humanoids).
+- LOD (`vr_agarms_lod`): the pose is one for all seats, so its distance is the nearest seat's view and "in view" any
+  seat's (`lodSight`, vr_agarms.cpp: r_refdef plus the other playing seats' `Seat::refdef`); one seat as before.
+- Test `vr_agarms_seat_test [frames] [shot] [solo]` / Misc/quakevr/agarms_seat_test.sh (scene bench_armed16, coop, flat;
+  joins seat 2 itself once the scene is drawn): 6/0. Share 1: 1920 of 1920 shared, the seats' weapons exactly alike;
+  share 0 (before): each seat's own pose, weapons up to 0.0007 units apart. In a 600-frame fight 0.3-2.3% are posed again
+  (the seats' drawn lerp places differ by up to 0.16 units); the shared ones stay exact. agrunt 1/2/100/201 pass.
+- Pixdiff (still scene, vr_agrunt_freeze 1, both tiles 960x270): share 1 vs 0 171 pixels (3 by 16+), share 1 vs 1 again
+  62 (same-build noise).
+- Timing (release-lto, --exclusive, bench_armed16 fight, 600 frames, the relink's own time a frame, best of 3; his game
+  closed): two seats 0.416 -> 0.258 ms (runs 0.42-0.45 -> 0.26-0.29); one seat 0.213 -> 0.189 (noise: 0.19-0.26 both).
+  Measured before the signature took the drawn place (a few more posed again in fights: within the spread). Not
+  re-measured in ad_tfuma (the AD scene's 1.16 ms) or with the full flat 3440x1440 driver (flatprof_bench.py is gone
+  from the round25 tree).
+- Seen once in 12 two-seat runs (before the test joined after the scene drew): `Host_Error: Illegible server message 50`
+  (svc_servervars) as seat 2 joined during the scene's load: a join/signon race, not this change.
 ## Ambient occlusion per seat; armour out of the occluders (branch agent/aoseat, 2026-12-03)
 
 - **Look bug fixed (a):** the dynamic AO occluders (vr_ao.cpp: the nearest 64 ellipsoids/boxes, their groups, the shaders'
@@ -16532,9 +16556,16 @@ His words (night 2026-12-02): "... Also cut a new beta and release on Github".
   own visible entities, its body shapes round its own player, no armour among them, armour in its wearer's group, the
   grunt in seat 2's and not seat 1's; then seat 1 alone on seat 2's spot chooses seat 2's still world occluders. 27/0;
   `desk` (mock headset seat 1 + desk seat 2) 17/0.
-- **Open:** (1) another player's posed body copy (mpavatar) also goes through addBody: your group, your hull's floor for
-  its standing shape, ~15 shapes; seen in the test as seat 2's copy lingering ~1 s on the spot after he left. Worth the
-  armour's treatment (its own group, one shape). (2) e1m1's secret door *23 was taken by seat 2's build and never by
+- **Other players' copies (agent/aoseat2):** another player's posed body copy (vr_mpavatar.cpp: a splitscreen seat's,
+  the desk seat's, a network player's) went through addBody as your body: your group, your hull's floor for its standing
+  shape, ~15 shapes, and his hands, weapons, holsters and gear each an occluder of its own. Now (`mpavatar::copyBody`)
+  his body's shapes are one group of their own (chosen as a monster's), standing on his own hull's floor (a dead body's:
+  no standing shape), without your forearms; his hands, weapons, holsters and gear are no occluders (his body's shapes
+  stand for them) and are drawn in his body's group (VR_AliasAO). Only while his body is posed and drawn; without it
+  (vr_mp_body off) his parts keep their own ellipsoids. Test: ao_seat_test's Together step (seat 1 beside seat 2: each
+  seat's copy of the other: body shapes, not in its own group, one group, his floor, no gear occluders, his parts drawn in
+  his group, its own body one entity's): 43/0, desk 33/0.
+- **Open:** (2) e1m1's secret door *23 was taken by seat 2's build and never by
   seat 1's on the same spot with the same entity state (origin, angles, scale, alpha): likely its networked VR data
   (VR_BrushTransform) differs per client; the test compares only seat 2's still non-submodel occluders.
 

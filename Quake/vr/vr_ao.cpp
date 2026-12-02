@@ -48,6 +48,7 @@
 #include "vr_weapons.hpp"
 #include "vr_main.hpp"
 #include "vr_jobs.hpp"
+#include "vr_mpavatar.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_files.hpp"
@@ -408,7 +409,7 @@ Got addEllipsoid(Occluder o, float strength, float reach, float group, Occluder*
 }
 
 // An ellipsoid round the segment a..b, `radius` across, `extra` beyond each end.
-void addLimb(const glm::vec3& a, const glm::vec3& b, float radius, float extra, float strength, float reach)
+void addLimb(const glm::vec3& a, const glm::vec3& b, float radius, float extra, float strength, float reach, float group)
 {
     const glm::vec3 d   = b - a;
     const float     len = glm::length(d);
@@ -423,7 +424,7 @@ void addLimb(const glm::vec3& a, const glm::vec3& b, float radius, float extra, 
     o.axes[1]           = glm::normalize(glm::cross(ref, o.axes[0]));
     o.axes[2]           = glm::cross(o.axes[0], o.axes[1]);
     o.size              = {len * 0.5f + extra, radius, radius};
-    addEllipsoid(o, strength, reach, PLAYER_GROUP);
+    addEllipsoid(o, strength, reach, group);
 }
 
 // The body's joints addBody reads, and their bone indices in the model last drawn as your body (found by name once per
@@ -492,8 +493,12 @@ BodyJoints bodyJoints;
 
 // Your body (vr_avatar.cpp): the posed joints from the skinning matrices (the joint's bind position, posed, through
 // the entity's matrix), one ellipsoid for the torso and one for each drawn limb; the hands from the forearms.
-void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float reach)
+// aoseat2: or another player's posed copy (`own` false: vr_mpavatar.cpp, a splitscreen seat's, the desk seat's, a
+// network player's): its own group (-1: given by the choice, as a monster's), its standing shape down to his hull's
+// floor (`floorZ`; below -1e8: none, a dead body), no forearms of yours. They went in your group with your floor.
+void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float reach, bool own, float floorZ)
 {
+    const float  group = own ? PLAYER_GROUP : -1.f;
     const float* skin  = nullptr;
     const int    count = VR_AliasBonePoses(e, &skin);
     if (!skin || count != hdr->numbones)
@@ -550,15 +555,13 @@ void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float rea
             o.axes[1] = glm::length(side) > 1e-3f ? glm::normalize(side) : glm::vec3{0.f, 1.f, 0.f};
             o.axes[0] = glm::cross(o.axes[1], o.axes[2]);
             o.size    = {shoulders * 0.3f, shoulders * 0.48f, len * 0.6f};
-            addEllipsoid(o, strength, reach, PLAYER_GROUP);
+            addEllipsoid(o, strength, reach, group);
         }
     }
     // The whole standing body, neck to floor (the player's hull's bottom), fainter: the parts alone are too thin to
     // darken the floor round your feet (legs drawn or not), as a monster's one ellipsoid does round its.
     {
-        const entity_t* player = &cl_entities[cl.viewentity];
-        const float     floorZ = player->origin[2] - 24.f;
-        const float     top    = neck.z;
+        const float top = neck.z;
         if (top > floorZ + 8.f)
         {
             Occluder o;
@@ -569,7 +572,7 @@ void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float rea
             o.axes[2]      = {0.f, 0.f, 1.f};
             o.axes[0]      = glm::cross(o.axes[1], o.axes[2]);
             o.size         = {shoulders * 0.6f, shoulders * 0.75f, (top - floorZ) * 0.5f};
-            addEllipsoid(o, strength * 0.8f, reach, PLAYER_GROUP);
+            addEllipsoid(o, strength * 0.8f, reach, group);
         }
     }
     // Limbs, when drawn (the legs only in the full body, vr_body_mode 3).
@@ -595,7 +598,7 @@ void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float rea
             continue;
         }
         const float len = glm::distance(a, b);
-        addLimb(a, b, len * l.radius, len * 0.05f, strength, reach);
+        addLimb(a, b, len * l.radius, len * 0.05f, strength, reach, group);
         if (l.from == CalfL || l.from == CalfR)
         {
             calf = len;
@@ -608,17 +611,17 @@ void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float rea
             o.axes[2] = glm::vec3{0.f, 0.f, 1.f};
             o.axes[1] = glm::cross(o.axes[2], o.axes[0]);
             o.size    = {0.34f * calf, 0.14f * calf, 0.22f * calf};
-            addEllipsoid(o, strength, reach, PLAYER_GROUP);
+            addEllipsoid(o, strength, reach, group);
         }
     }
     // The hands (drawn as their own models): from each wrist along the forearm.
-    for (int hand = 0; hand < 2; hand++)
+    for (int hand = 0; hand < 2 && own; hand++)
     {
         glm::vec3 wrist, dir;
         if (avatar::forearm(hand, wrist, dir) && glm::length(dir) > 1e-3f)
         {
             dir = glm::normalize(dir);
-            addLimb(wrist, wrist + dir * (shoulders * 0.45f), shoulders * 0.12f, 0.f, strength, reach);
+            addLimb(wrist, wrist + dir * (shoulders * 0.45f), shoulders * 0.12f, 0.f, strength, reach, PLAYER_GROUP);
         }
     }
 }
@@ -633,6 +636,14 @@ Got addAlias(const entity_t* e, float strength, float reach, Occluder* slot = nu
     // your body: up to 15 more shapes of your group round each armoured grunt (with your hull's floor for its legs),
     // taking slots from the nearest 64 and darkening the grunt that wears them.
     if (agarmor::sourceOf(e))
+    {
+        return Got::None;
+    }
+    // aoseat2: another player's copy (vr_mpavatar.cpp) with its body posed: the body's shapes stand for his hands,
+    // weapons, holsters and gear (as yours for yours), all drawn in his body's group (VR_AliasAO).
+    float      copyFloor = -1e9f;
+    const auto copy      = mpavatar::copyBody(e, &copyFloor);
+    if (copy && copy != e)
     {
         return Got::None;
     }
@@ -663,7 +674,7 @@ Got addAlias(const entity_t* e, float strength, float reach, Occluder* slot = nu
         if (!view::handBonePoses(e, nullptr) &&
             !view::plateBonePoses(e, nullptr, view::PlatePass::View)) // the jointed hands, the armour's plates: the body's shapes stand for them
         {
-            addBody(e, hdr, strength, reach);
+            addBody(e, hdr, strength, reach, copy == nullptr, copy ? copyFloor : cl_entities[cl.viewentity].origin[2] - 24.f);
         }
         return Got::None;
     }
@@ -2056,6 +2067,11 @@ extern "C" void VR_AliasAO(const entity_t* e, float out[4])
     const AoSeat& as = aoSeat();
     // aoseat: an armour's plates and leather in their wearer's group (its occluder doesn't darken what it wears; they
     // were your body's, darkened by the grunt's shape under them)
+    if (const entity_t* body = mpavatar::copyBody(e)) // aoseat2: another player's copy, all in his body's group
+    {
+        out[0] = groupOf(as, body);
+        return;
+    }
     if (const entity_t* wearer = agarmor::sourceOf(e))
     {
         out[0] = groupOf(as, wearer);
@@ -2376,7 +2392,14 @@ int ao::seatOccluders(const int s, SeatOccluder* out, const int max, float eye[3
     const int n      = static_cast<int>(as.chosen.size());
     for (int i = 0; i < n && i < max; i++)
     {
-        out[i] = {as.chosen[static_cast<za::SizeT>(i)].owner, as.chosen[static_cast<za::SizeT>(i)].group};
+        const Occluder& o    = as.chosen[static_cast<za::SizeT>(i)];
+        float           down = 0.f; // (its half extent along z: an ellipsoid's, a box's)
+        for (int r = 0; r < 3; r++)
+        {
+            const float z = o.axes[r].z * o.size[r];
+            down += o.box ? za::abs(z) : z * z;
+        }
+        out[i] = {o.owner, o.group, o.centre.z - (o.box ? down : za::sqrt(down))};
     }
     return n;
 }

@@ -42,7 +42,9 @@
 #include "vr_weaponstudio.hpp" // (its hold preview: the arms solve's notes, read-only)
 #include "vr_held.hpp"         // (the dazzle shield's head clearance: a weapon model's triangles)
 #include "vr_tracy.h"
+#include "vr_seat.hpp" // (vr_agarms_seat_share: the seat that posed it)
 #include "cvars/vr_cvars_agrunt.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -898,6 +900,19 @@ void relinkSkinnedEnd(SkinWork& w)
     {
         placeProp(cl_entities[s.propL], e, placed.weapon[1], nullptr);
     }
+    if (w.share)
+    {
+        // (vr_agarms_seat_share: the other seats drawing it from the same inputs this frame place its weapons so)
+        ArmShared& sh = armShared[&s - armPoses.slots];
+        sh.frame      = host_framecount;
+        sh.seat       = seat::current().index;
+        sh.sig        = w.sig;
+        sh.on[0]      = placed.on[0] && hasR && placeable(placed.weapon[0]);
+        sh.on[1]      = placed.on[1] && placeable(placed.weapon[1]);
+        sh.weapon[0]  = placed.weapon[0];
+        sh.weapon[1]  = placed.weapon[1];
+        armShareCount.noted++;
+    }
     if (vr_agrunt_ik_debug.value >= 2.f && hasR)
     {
         const entity_t& p = cl_entities[s.prop];
@@ -933,6 +948,63 @@ void relinkSkinnedEnd(SkinWork& w)
     aggrip::noteSubject(kind, slot, slotL, viewDistance(e));
 }
 
+
+unsigned long long poseSig(const ArmPose& s, const entity_t* e, int pose1, int pose2, float blend)
+{
+    unsigned long long h   = 14695981039346656037ull; // (FNV-1a)
+    const auto         add = [&h](const void* p, int n)
+    {
+        const auto* b = static_cast<const unsigned char*>(p);
+        for (int i = 0; i < n; i++)
+        {
+            h = (h ^ b[i]) * 1099511628211ull;
+        }
+    };
+    const qmodel_t* models[3]{e->model,
+                              heldProp(s.prop) ? cl_entities[s.prop].model : nullptr,
+                              heldProp(s.propL) ? cl_entities[s.propL].model : nullptr};
+    const int       ints[6]{pose1, pose2, s.prop, s.propL, s.flags, static_cast<int>(e->scale)};
+    const double    times[2]{cl.time, s.cur.t};
+    add(models, static_cast<int>(sizeof(models)));
+    add(e->origin, static_cast<int>(sizeof(vec3_t)));
+    add(e->angles, static_cast<int>(sizeof(vec3_t)));
+    // (its place and turn as drawn, render::drawnPlace: the move's lerp, each seat's own; its weapons placed from it)
+    float           yaw   = 0.f;
+    const glm::vec3 drawn = drawnOrigin(e, &yaw);
+    add(&drawn, static_cast<int>(sizeof(drawn)));
+    add(&yaw, static_cast<int>(sizeof(yaw)));
+    add(ints, static_cast<int>(sizeof(ints)));
+    add(&blend, static_cast<int>(sizeof(blend)));
+    add(times, static_cast<int>(sizeof(times)));
+    return h;
+}
+
+bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig)
+{
+    ArmShared& sh = armShared[&s - armPoses.slots];
+    if (vr_agarms_seat_share.value == 0.f || sh.frame != host_framecount || sh.seat == seat::current().index ||
+        posestudio::active() || rigstudio::wantsNotes() || weaponstudio::wantsNotes() || poselive::recording(s.ent) ||
+        vr_agrunt_ik_debug.value >= 2.f)
+    {
+        return false;
+    }
+    if (sh.sig != sig)
+    {
+        armShareCount.unlike++;
+        return false;
+    }
+    if (sh.on[0])
+    {
+        placeProp(cl_entities[s.prop], e, sh.weapon[0], nullptr);
+    }
+    if (sh.on[1])
+    {
+        placeProp(cl_entities[s.propL], e, sh.weapon[1], nullptr);
+    }
+    sh.sharedFrame = host_framecount;
+    armShareCount.shared++;
+    return true;
+}
 
 // relinkSkinnedBegin and End at once (each solved in place).
 void relinkSkinned(const ArmPose& s, const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2, float blend)

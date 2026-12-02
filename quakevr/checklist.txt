@@ -19,6 +19,8 @@ Flat-screen or VR: Knock down armed grunts and enforcers (a shotgun, a rocket la
 Flat-screen or VR: stand behind a downed armed grunt's head: it swivels round on the floor and fires at you (Ragfire Goals: Swivel To Aim) {tags:enemies,ragdoll} {test:agrunt_ragfire}
 btmenu: flat play: open the menu or console while bullet time (Z) is on; the grey/tint/vignette look should drop off the menu (and return with the game). Also splitscreen. Misc/quakevr/btmenu_test.sh <agent>. {tags:vr}
 Flat-screen: in 2-seat co-op, seat 2's ambient occlusion near things seat 1 can't see matches single player; armoured grunts aren't darkened under their plates {tags:flatscreen,splitscreen} {test:coop_spawn}
+Flat-screen or VR: in co-op, your partner's body shades the floor round his own feet, not as part of yours {tags:splitscreen,multiplayer} {test:coop_spawn}
+Flat-screen: in splitscreen coop, armed grunts hold their weapons identically in both tiles during a fight {tags:flatscreen,splitscreen,enemies} {test:coop_spawn}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

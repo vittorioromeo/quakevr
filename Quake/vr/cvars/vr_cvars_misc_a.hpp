@@ -57,6 +57,7 @@ extern cvar_t vr_agarms_fast;
 extern cvar_t vr_agarms_retarget;
 extern cvar_t vr_agposesend;
 extern cvar_t vr_agarms_jobs;
+extern cvar_t vr_agarms_seat_share;
 extern cvar_t vr_agarms_jobs_order;
 extern cvar_t vr_agarms_elbow_rate;
 extern cvar_t vr_agglitch_ent;

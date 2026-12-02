@@ -2853,6 +2853,26 @@ bool drawnPlaces(int ent, glm::vec3& body, glm::vec3 handsAt[2], int& frame)
     return true;
 }
 
+const entity_t* copyBody(const entity_t* e, float* floorZ)
+{
+    const auto* first = reinterpret_cast<const unsigned char*>(&copies().drawn.of[0]);
+    const auto* p     = reinterpret_cast<const unsigned char*>(e);
+    if (p < first || p >= first + sizeof(copies().drawn.of))
+    {
+        return nullptr;
+    }
+    const Drawn& d = copies().drawn.of[(p - first) / sizeof(Drawn)];
+    if (!d.bodyPosed || d.frame < 0 || d.frame < host_framecount - 1)
+    {
+        return nullptr;
+    }
+    if (floorZ)
+    {
+        *floorZ = !d.doll && d.owner > 0 && d.owner < cl.num_entities ? cl_entities[d.owner].origin[2] - 24.f : -1e9f;
+    }
+    return &d.body.ent;
+}
+
 bool drawnNow(int ent)
 {
     return ent > 0 && ent <= MAX_SCOREBOARD && copies().drawn.of[ent].frame >= 0 &&
