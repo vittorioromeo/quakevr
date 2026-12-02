@@ -50,6 +50,13 @@ struct qgv_vr_adtankworn
 	int _36664[2709];
 	game::Fn VR_FuelTank_WornPain; // 39373
 	game::Fn VR_FuelTank_WornThink; // 39374
+	int _39375[48654];
+	float cvarh_vr_adgun_tank_worn_enforcer_back; // 88029
+	float cvarh_vr_adgun_tank_worn_enforcer_side; // 88030
+	float cvarh_vr_adgun_tank_worn_enforcer_up; // 88031
+	float cvarh_vr_adgun_tank_worn_enforcer_pitch; // 88032
+	float cvarh_vr_adgun_tank_worn_enforcer_yaw; // 88033
+	float cvarh_vr_adgun_tank_worn_enforcer_roll; // 88034
 };
 
 #endif

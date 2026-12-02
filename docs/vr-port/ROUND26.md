@@ -17148,6 +17148,32 @@ muzzle holes and the valve". Both guns done here (the poison refinement too, not
   review/flamemodel/compare_v2.png and review/poisonmodel/compare_v2.png (the mockup's side view over the offline
   render at the same scale, top and 3/4 renders, close-ups of the nozzle holes, the bell mouth and the wheel, in-game
   flat shots), review/flamemodel/ingame_twohand_v2.png (both hands on each gun, wide FOV).
+## enftank: the enforcer's worn fuel tank, its own place on its own pack (branch agent/enftank, 2026-12-02)
+
+His words (2026-12-02): now that the enforcer's backpack is different, its flamethrower / fumigator tank needs its own
+place; are there cvars for it? There were none: every kind's worn tank (QC `VR_FuelTank_WornPlace`) took the shared
+`vr_adgun_tank_worn_side` / `_back`.
+
+- **Anchor.** The enforcer's back pair (`VR_AM_Row`: `vr_am_back_lo` / `_hi`) were vertices of the pack cut out by
+  enfpack, still in vrenforcer.mdl but no longer drawn. They are now its closed back: 62/76 at the belt (x -11.4,
+  z 9.3) and 36/82 at the shoulder blades (x -10.2, z 24.8).
+- **Placement** (`VR_FuelTank_EnforcerPlace`, C++ only). While the pack is worn, the tank sits on the pack's back: past
+  the pack's back face (the pack entity's depth plus its model's back half at its size), plus the tank's front half and
+  half a unit. With the pack shot off, it sits on the closed back as the other kinds' tanks do. Then the enforcer's own
+  set replaces the shared side and back: `vr_adgun_tank_worn_enforcer_back` / `_side` (4, the weapon hand's side) /
+  `_up` / `_pitch` / `_yaw` / `_roll`. Menu: Worn Backpacks > Enforcers, header "Enforcers: Fuel Tank". Other kinds are
+  unchanged and still use the shared pair. Only the enforcer has its own set; the other kinds' tank is not per kind yet.
+  The hose follows the tank (vr_adtank.cpp draws it between the tank and the gun); it shows in the screenshots.
+- **Ragdoll (enfpack2 follow-up).** enfpack2's drawn-only hulls left the enforcer's chest 3 points, and agbody
+  printed "no body proxies (its chest ... 3 hull points, 8 wanted): its arms not kept out of its body". A drawn-only part
+  under 8 points now also takes the drawn vertices weighing 0.2 or more on it. The chest now has 12 points, still none
+  in the pack.
+
+Tests: vr_rag1108_test 2 (rag1108tank) 13/0. New checks: the enforcer's tank is wholly out of its pack (front face
+0.5 units off), and moving its side cvar by 4 moves its tank 3.99 while the grunt's stays (0.000). The grunt's tank is
+6.8 right and 2.0 off its pack, as before. vr_ragdoll_rig_hulls_test 7/0 (each chest 8+ points: enforcer 12, grunt 30,
+knight 16). vr_wornpack_test 5 9/0. Scenario `enftank` (vrragtriggers: flamethrower and poison sprayer enforcers from
+the back and side, plus a flamethrower grunt).
 ## unsharead2: AD's death guard and crossbow knight follow nothing of the knight's; the Armour Studio's tweaks split (branch agent/unsharead2, 2026-12-03)
 
 His words (unsharead's ask): "completely make the two humanoid rigs/poses separate". Two things were still shared.
