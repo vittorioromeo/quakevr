@@ -1176,6 +1176,12 @@ model hangs 144 units below it."
 [
 ]
 
+@PointClass color(0 128 128) size(-7 -10 0, 7 10 28) =
+	item_vr_enfpack : "Quake VR: an enforcer's backpack lying loose (progs/vrenfpack.mdl, as an enforcer drops it), with the ammo an enforcer's pack holds; taken, carried and thrown as a dropped backpack is (the toolgun's Items, 'Enforcer's Backpack').
+'angle': its yaw. C++ only (enfpack2): Backpack_Setup as a dropped pack is (VR_WP_Free), its own model and size, kept (a dropped pack goes in 120 s; a placed one stays)."
+[
+]
+
 //
 // Monsters
 //

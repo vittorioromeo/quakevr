@@ -55,6 +55,7 @@ constexpr int VR_WP_Impact = 20513;
 constexpr int VR_WP_Taken = 20514;
 constexpr int VR_WP_HandOnPack = 20515;
 constexpr int VR_WP_DeathLoot = 20516;
+constexpr int item_vr_enfpack = 25218;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -1172,14 +1173,8 @@ float VR_WP_Packless (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WP_Packless);
 	float t0, t1;
-	// return e.vr_ag && e.vr_ag_kind != VR_AM_ENFORCER && !e.vr_wp_had && !MG3_NoBackpack(e);
+	// return e.vr_ag && !e.vr_wp_had && !MG3_NoBackpack(e); // (enfpack2: the enforcer as the others, one rule for all)
 	t0 = E (e)->vr_ag;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (e)->vr_ag_kind != G->TRUE_;
-	}
-	t0 = t0 && t1;
 	if (QI (t0))
 	{
 		t1 = !E (e)->vr_wp_had;
@@ -1214,9 +1209,8 @@ void VR_WP_Spawn (Ent e)
 		// return;
 		return;
 	}
-	// The enforcer wears its own pack, cut out of its model (progs/vrenfpack.mdl: enfpack, make_vrgrunt.py) whatever it
-	// holds (the pack was always drawn on it); in MG3's campaign (no monster's backpack) it wears it with no loot in it.
-	const bool own = E (e)->vr_ag_kind == G->TRUE_; // (VR_AM_ENFORCER)
+	// (One rule for every armed humanoid, the enforcer too since enfpack2: a ranged weapon carried, not in MG3's
+	// campaign; the enforcer's pack is its own model, VR_WP_Model.)
 	// if(MG3_NoBackpack(e) || !VR_WP_CarriesRanged(e))
 	t0 = qc::MG3_NoBackpack (e);
 	t1 = QI (t0 != 0.0f);
@@ -1224,7 +1218,7 @@ void VR_WP_Spawn (Ent e)
 	{
 		t1 = QI (!qc::VR_WP_CarriesRanged (e));
 	}
-	if (!own && (t0 || QF (t1)))
+	if (t0 || QF (t1))
 	{
 		// return;
 		return;
@@ -1263,12 +1257,39 @@ void VR_WP_Spawn (Ent e)
 	// e.vr_wp_worn = 1;
 	e.set (&qfields::vr_wp_worn, 1.0f);
 	// e.vr_wp_had = 1;
-	e.set (&qfields::vr_wp_had, t0 ? 0.0f : 1.0f); // (MG3's campaign: an enforcer's pack has no loot; its death drops as before)
+	e.set (&qfields::vr_wp_had, 1.0f);
 	// setorigin(pk, e.origin);
 	bi::setorigin (Ent (pk), E (e)->origin);
 	// VR_WP_Log(sprintf("%s wears a pack", e.classname));
 	qc::VR_WP_Log (Str (QI (bi::sprintf (qstr::s_wears_a_pack, E (e)->classname.bits ()).bits ())));
 	// };
+}
+
+/*QUAKED item_vr_enfpack (0 .5 .5) (-7 -10 0) (7 10 28)
+Quake VR: an enforcer's backpack lying loose (progs/vrenfpack.mdl, as an enforcer drops it), with the ammo an
+enforcer's pack holds; taken, carried and thrown as a dropped backpack is (the toolgun's Items, "Enforcer's Backpack").
+"angle": its yaw.
+C++ only (enfpack2): Backpack_Setup as a dropped pack is (VR_WP_Free), its own model and size, kept (a dropped pack
+goes in 120 s; a placed one stays).
+*/
+// vr_wornpack.qc:900
+void item_vr_enfpack (Ent self)
+{
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_vr_enfpack);
+	const Str model = qc::VR_WP_Model (G->TRUE_); // (VR_AM_ENFORCER)
+	bi::precache_model (model);
+	self.set (&qfields::vr_ag_kind, G->TRUE_); // (VR_WP_Scale: the enforcer pack's scale)
+	const float s = qc::VR_WP_Scale (self);
+	qc::Backpack_Setup (self, s);
+	bi::setmodel (self, model);
+	bi::setsize (self, glm::vec3 (-7.0f, -10.0f, 0.0f) * s, glm::vec3 (7.0f, 10.0f, 28.0f) * s);
+	self.set (&qfields::classname, Str::engine ("item_vr_enfpack")); // (kept for the toolgun's permanent placements)
+	self.set (&qfields::netname, qstr::backpack);
+	self.set (&qfields::think2, G->SUB_Null);
+	self.set (&qfields::nextthink2, 0.0f);
+	qc::VR_AM_Row (G->TRUE_); // (the loot an enforcer's pack holds: VR_WP_Stock's)
+	qc::VR_AmmoUtil_SetAmmoCountByAmmoId (self, G->vr_am_loot_aid, G->vr_am_loot_n);
 }
 
 // vr_wornpack.qc:590
@@ -1279,7 +1300,7 @@ void VR_WP_Refit (Ent e)
 	int t1 = I (87644); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(e.vr_wp_pack && !e.vr_wp_pack.vr_wp_baked && !VR_WP_CarriesRanged(e))
-	t0 = E (e)->vr_ag_kind != G->TRUE_ ? E (e)->vr_wp_pack.ofs () : 0; // (an enforcer keeps its own whatever it holds)
+	t0 = E (e)->vr_wp_pack.ofs ();
 	if (t0)
 	{
 		t1 = QI (!E (E (e)->vr_wp_pack)->vr_wp_baked);
@@ -1768,6 +1789,12 @@ void VR_WP_Spawn ()
 {
 	float* const qg = qcvm->globals;
 	qc::VR_WP_Spawn (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
+}
+void item_vr_enfpack ()
+{
+	float* const qg = qcvm->globals;
+	qc::item_vr_enfpack (game::self ());
 	QCPP_DONEG ();
 }
 void VR_WP_Refit ()

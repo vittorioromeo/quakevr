@@ -690,11 +690,11 @@ void permanentTest_f()
         (void)writeFile();
         const char* map = sv.name;
         Cbuf_AddText(
-            va("map %s\n%s make\nwait\nwait\n%s check new 4\nmap %s\n", map, testName, testName, map)); // (a ladder's brushes: the next frame)
+            va("map %s\n%s make\nwait\nwait\n%s check new 5\nmap %s\n", map, testName, testName, map)); // (a ladder's brushes: the next frame)
         Cbuf_AddText(
-            va("%s check reload 4\nsave permtest_a\n%s add\n%s check added 5\n"
-               "load permtest_a\n%s check load 5\nsave permtest_b\nload permtest_b\n%s check load_again 5\n"
-               "%s remove\nmap %s\n%s check removed 4\n",
+            va("%s check reload 5\nsave permtest_a\n%s add\n%s check added 6\n"
+               "load permtest_a\n%s check load 6\nsave permtest_b\nload permtest_b\n%s check load_again 6\n"
+               "%s remove\nmap %s\n%s check removed 5\n",
                testName,
                testName,
                testName,
@@ -704,8 +704,8 @@ void permanentTest_f()
                map,
                testName));
         Cbuf_AddText(
-            va("%s move\n%s settled\nmap %s\n%s check moved 4\n"
-               "disconnect\nmaxplayers 2\ncoop 1\nmap %s\n%s check coop 4\n"
+            va("%s move\n%s settled\nmap %s\n%s check moved 5\n"
+               "disconnect\nmaxplayers 2\ncoop 1\nmap %s\n%s check coop 5\n"
                "disconnect\ncoop 0\nmaxplayers 1\n%s done\n",
                testName,
                testName,
@@ -740,6 +740,19 @@ void permanentTest_f()
         testMake("vr_crate", "Wooden Crate", 96.f, 64.f);
         testMake("item_armor1", nullptr, 96.f, 0.f);
         testMake("vr_ladder", nullptr, 128.f, -64.f); // (ladders: standing, wood)
+        // (enfpack2) The Items tab's enforcer pack, with its own model.
+        testMake("item_vr_enfpack", nullptr, 160.f, 32.f); // (clear of the coop starts)
+        const progs::ServerVm vm;
+        int                   packs = 0;
+        for (int n = 1; n < qcvm->num_edicts; n++)
+        {
+            const edict_t* e = EDICT_NUM(n);
+            packs += !e->free && !ZA_STRCMP(PR_GetString(e->v.classname), "item_vr_enfpack") &&
+                             !ZA_STRCMP(PR_GetString(e->v.model), "progs/vrenfpack.mdl")
+                         ? 1
+                         : 0;
+        }
+        testCheck(packs == 1, va("the enforcer's pack made with its own model (%d)", packs));
         return;
     }
     if (!ZA_STRCMP(step, "move"))

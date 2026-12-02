@@ -450,9 +450,10 @@ BACKLOG.md keeps a one-line pointer to each; remove an item here when it ships.
 ### Worn backpacks for AD's armed humanoids (author, 2026-11-02)
 
 The rule (archive/ROUND23.md, "Lift only"): armed humanoids that carry a ranged weapon wear a real backpack; melee-only or unarmed
-ones none. Grunts, knights and death knights follow it. The enforcer always wears its own (ROUND26 "enfpack": cut out of
-vrenforcer.mdl into progs/vrenfpack.mdl by make_vrgrunt.py, worn where the model had it, `agarmor::PackFit::own`; Worn
-Backpacks > Enforcers its fit and weight). AD's own humanoids (AD's variants are never armed:
+ones none. Grunts, knights, death knights and enforcers follow it; the enforcer's pack is its own (ROUND26 "enfpack": cut
+out of vrenforcer.mdl into progs/vrenfpack.mdl by make_vrgrunt.py, worn where the model had it, `agarmor::PackFit::own`;
+Worn Backpacks > Enforcers its fit and weight; "enfpack2": ranged only, as the rest, no ragdoll part holds the cut-out
+pack, and the toolgun's Items > Enforcer's Backpack is `item_vr_enfpack`). AD's own humanoids (AD's variants are never armed:
 `VR_AGR_ADVariant`) need arming first (rows, rigs, shells), then the anchor (`agarmor::packRest`), the ragdoll box
 (`createRagdollPack`: the rig's `chest` bone) and the loot. Cost: archive/PERF_1102.md measured the worn packs (`limbpiece` 0.97 ms
 a frame in E1M1's fight with 29 wearers, cut by about that much with one look a wearer (`box3d::wornPackAll`) and one link a

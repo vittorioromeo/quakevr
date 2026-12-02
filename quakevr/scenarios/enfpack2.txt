@@ -1,0 +1,16 @@
+# enfpack2: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The enforcer's backpack follows the
+# rule every armed humanoid follows (ROUND26 "enfpack2"): a pack only with a ranged weapon. Two nailgun enforcers,
+# frozen, one turned away (its back and pack), one side on; a sword enforcer facing you without one; the enforcer's pack
+# as the toolgun's Items tab makes it on the floor.
+title Enforcers' backpacks: ranged only, ragdoll without the pack, the Items tab's pack (enfpack2)
+map vrragtriggers
+start 0 0 24 90
+god
+notarget
+cvar vr_agrunt_freeze 1
+cvar vr_debug_physics_shapes 1
+spawnarmed monster_vr_enforcer 4 0 110 -28 0 90
+spawnarmed monster_vr_enforcer 4 0 110 28 0 0
+spawnarmed monster_vr_enforcer 13 0 190 0 0 270
+spawn item_vr_enfpack 70 -40 0 180
+hint Left: a nailgun enforcer turned away, its pack on its back; right: one side on; ahead: a sword enforcer, no pack. Kill one (physics shapes drawn): its ragdoll's chest stops at its back, the pack a body of its own. The pack on the floor is the toolgun's Items > Enforcer's Backpack: take it for its ammo.
