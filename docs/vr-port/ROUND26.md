@@ -17630,3 +17630,31 @@ VR). Gap ceiling 70 -> 0: every flat widget has a VR counterpart or an n/a reaso
 - Open: every armed humanoid's rig is authored (rig2), so the Weights page's brush and the Bone page's rest values are
   only reachable on a derived-rig subject and were not exercised in VR (the same flat functions; the brush round the hand
   is new code). Names are drawn for every bone when the rig has 24 or fewer.
+
+## bayostick: a bayonet gun dropped point down sticks like a dagger or a sword; nothing dropped flat sticks (branch agent/bayostick, 2026-12-03)
+
+His answer to wpnstate3's question (a bayonet gun let go of from a still hand sticks upright in a stone floor): "Same
+behavior as any other pointy blade such as a dagger or sword."
+- **The rule** (one function for every point: Quake/vr/vr_axestick.cpp `stickByPoint`; a bayonet gun is a point through
+  `attachBlade`, its tip the bayonet's): a weapon let go of by a player (its owner him: dropped or thrown alike) sticks
+  where its point's cutting part (the last vr_embed_sword_tip 12% to the tip) strikes first, if the point's own velocity
+  into the surface is at least vr_embed_sword_speed (2.5 m/s), within vr_embed_sword_angle (35 deg) of the blade's line
+  and within vr_embed_sword_incidence (65 deg) of straight in, and its hilt is not in the wall. How deep: a share of the
+  blade (vr_embed_sword_depth_min/max by vr_embed_sword_depth_speed), times vr_embed_sword_wall (0.4) in the level; a
+  bayonet's length times vr_embed_bayonet_depth (depth only, never whether). Nothing about the gun's mass or length.
+- **A gentle point-down drop**: with Quake's gravity a point passes 2.5 m/s after a fall of a few units; dropped from
+  hand height (its point ~31 units up) each of the three meets the floor at 7-8 m/s and sticks upright. So: a dagger, a
+  sword and a bayonet gun dropped point down all stick; held level, none does.
+- **Fixed: a blade dropped level turned point down in the air and stuck** (the dagger and the bayonet shotgun; the
+  longer sword turned too slowly to). The thrown blades' point-first settling (vr_box3d_step.cpp `pointAlign`) gave its
+  help once the blade fell past 3 m/s whatever its release; now a blade let go of slower than that (a drop, not a throw:
+  `Slot::flightSpeed`, its speed as it left the hand) gets none. Throws (3 m/s and over) unchanged.
+- The least-speed gate before the sweep (beforeStep) bounds a point's speed by its own reach from the centre
+  (`pointReach`: its tip's or its Blade Start's), not tip-to-butt: a bayonet gun's length no longer counts there.
+- **Test** `vr_systems_test 42` (Quake/game/vr_bladedrop_test.cpp; Debug > Systems Tests > Blades Dropped and Thrown;
+  any open floor, vrtesthall or e1m1): a dagger, a sword and the bayonet shotgun, each dropped point down (its point at
+  the hand's height less a dagger's reach; all alike), thrown point first at the floor at 6 m/s (all stick), dropped
+  level (none sticks): 13/0 (before the fix 11/2: the dagger and the shotgun dropped level stuck). Still: test 41 62/1
+  (the nailgun off its grip, wpnstate3's open), propbayonet (23) 36/0, embedghost (22) 93/0, vr_embed_test 47 (throwpoint
+  + gibthrow) 11/1: "no blade left floating off the body it killed" (a 28 m/s throw stuck in a gibbed body: neither
+  change touches a throw that fast).

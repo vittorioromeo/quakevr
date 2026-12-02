@@ -56,7 +56,9 @@ it's a prop or if it's embedded so that there is no possibility of the state bei
 - Another player's holsters (vr_mpavatar.cpp) still draw a revolver shut.
 - (wpnstate3) A gun with a bayonet let go of from a still hand, hanging muzzle down, falls point first and sticks in the
   floor (QC AXESTICK_LEVEL, ~3.5 m/s against vr_embed_sword_speed's 2.5): the "~19 units up" of wpnstate2, not the
-  player's colliders (his capsule, hands; no holster colliders) holding it.
+  player's colliders (his capsule, hands; no holster colliders) holding it. (bayostick, his answer: "Same behavior as
+  any other pointy blade such as a dagger or sword": kept; a dagger or a sword dropped point down sticks the same, by the
+  one point rule `stickByPoint`; dropped level, none sticks. `vr_systems_test 42`.)
 - (wpnstate2, done) A pointed blade held nearer its point strikes with the end that leads the blow
   (`VR_Melee_ThrustsPointFirst` in `VR_Melee_FreeLine`): a thrust along it point first stabs; any other swing, the pommel.
   The test rig's take by the blade lands mid-blade (hs ~0.4), so test 41 checks the rule directly, not a blade-held stab.
