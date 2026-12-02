@@ -457,7 +457,7 @@ def check():
     items, facts, groups = plan(DEFAULT_N, items, why=why)
     grouped = sum(len(m) for _, m in groups)
     avg = grouped / max(len(groups), 1)
-    print("engine_unity --check: %d files in %d groups at QVR_UNITY_BATCH=%d (%.1f a group, at least %.0f wanted)"
+    print("engine_unity --check: %d files in %d groups at QVR_UNITY_BATCH=%d (%.1f a group, at least %.1f wanted)"
           % (grouped, len(groups), DEFAULT_N, avg, MIN_AVG))
     if avg < MIN_AVG:
         top = sorted(why.items(), key=lambda kv: -kv[1])[:10]
