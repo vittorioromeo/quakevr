@@ -39,6 +39,7 @@ Tests:
              step of the server's, closed; B draws A's jointed hands (and his weapon's model) where A drew them; the
              bytes it costs and the avatars the server sent and skipped as unchanged.
     avatarcal  each client's avatar calibration (height, arm length, gloves, body...) reaches the other and the server.
+    toolsync   (toolsync2) a remote player's toolgun: he spawns, lifts, freezes and removes a crate; A and B see each step
     ropeclimb  (ropes4) another player's climbing pose on a rope: flat A walks into one and climbs it, B sees his hands
              on it and his feet round it, hanging still and swinging, then off it
     ropes    climbable ropes (QVR_SVC_CLIMBROPE): a rope and a chain the server hangs reach B with the server's points;
@@ -1550,6 +1551,91 @@ def ropes(s):
     s.check("the server pushes them: B sees both swing (bottom over 20 units from rest)", True, "after %d reports" % n)
     _, n = until(matching(1.0), "after the push: B's copies where the server's are", 90)
     s.check("after the push: B's copies within a unit of the server's", True, "after %d reports" % n)
+
+
+def toolgun_seen(inst, num):
+    """vr_toolgun_seen on `inst` -> (there, (x, y, z)): its copy of entity `num` in its latest update."""
+    since = inst.mark()
+    inst.cmd("vr_toolgun_seen %d" % num)
+    _, l = inst.wait(r"toolgun_seen: ent=%d " % num, 10, since, "%s's copy of %d" % (inst.name, num))
+    f = dict(kv.split("=", 1) for kv in l.split(":", 1)[1].split() if "=" in kv)
+    return f["there"] == "1", tuple(float(x) for x in f["org"].split(","))
+
+
+def toolsync(s):
+    """toolsync2 (docs/vr-port/TOOLGUN.md, "Sync: tool actions"): a remote player's toolgun. The dedicated server, A and B
+    (B through the proxy) in coop e1m1; B takes the toolgun and drives it as his hands would (vr_toolgun_test_aim's beam,
+    its trigger as his hand's button, his off hand's trigger for a freeze), every change his tool actions over the wire
+    (vr_toolact), served by the server: he spawns a Wooden Crate ahead of him (the server has it; A and B see it where
+    it is), takes it with the physgun and lifts it (A and B see it rise), freezes it up there with his other trigger
+    (it stays up after he lets go), removes it (gone for A and B)."""
+    srv, a, b, ea, eb = join(s)
+    near = 8.0
+
+    def both_see(done, what, seconds=30):
+        # (a definite end: the condition; the clock only a safety net)
+        end = time.time() + seconds
+        n = 0
+        while time.time() < end:
+            n += 1
+            seen = [toolgun_seen(i, num) for i in (a, b)]
+            if done(seen):
+                return seen, n
+        s.check(what, False, "not after %d reports (%d s): %s" % (n, seconds, seen))
+        raise StepFailed(what)
+
+    # (impulse 169 toggles the toolgun: asked once, his status read once the server's answer is back)
+    mk = b.mark()
+    b.cmd("impulse 169")
+    b.cmd("wait30; vr_toolgun_status")
+    _, l = b.wait(r"toolgun: hand -?\d", 20, mk, "B's toolgun status")
+    hand = re.search(r"hand [01],", l)
+    s.check("B holds the toolgun (impulse 169 over the wire)", bool(hand), l.strip())
+    if not hand:
+        raise StepFailed("B holds no toolgun")
+    since = srv.mark()
+    b.cmd("vr_toolgun_tool 0; vr_toolgun_select Wooden Crate; vr_toolgun_test_aim ahead 96 -64; wait10; "
+          "vr_toolgun_status; vr_toolgun_test_trigger 1; wait3; vr_toolgun_test_trigger 0")
+    _, l = srv.wait(r"toolgun: spawned \d+ vr_crate at", 30, since, "the server spawned B's crate")
+    m = re.search(r"spawned (\d+) vr_crate at (\S+) (\S+) (\S+)", l)
+    num, at = int(m.group(1)), tuple(float(m.group(k)) for k in (2, 3, 4))
+    s.check("B (a remote client) spawned a crate with the toolgun: the server made it", True, l.strip())
+    seen, n = both_see(lambda sn: all(t and math.dist(o, at) < near for t, o in sn),
+                       "A and B see the crate where the server spawned it")
+    s.check("A and B see it where the server spawned it (within %g units)" % near, True,
+            "after %d reports: A %s, B %s" % (n, seen[0][1], seen[1][1]))
+    z0 = seen[1][1][2]
+
+    since = srv.mark()
+    b.cmd("vr_toolgun_tool 2; vr_toolgun_test_aim %g %g %g; wait10; vr_toolgun_test_trigger 1; wait5; "
+          "vr_toolgun_test_aim %g %g %g" % (at[0], at[1], at[2] + 8, at[0], at[1], at[2] + 72))
+    _, l = srv.wait(r"toolgun: physgun holds %d vr_crate" % num, 30, since, "B's physgun holds the crate")
+    s.check("B's physgun holds it (DragStart served)", True, l.strip())
+    seen, n = both_see(lambda sn: all(t and o[2] > z0 + 16 for t, o in sn), "A and B see the crate lifted")
+    s.check("B lifts it: A and B see it rise", True, "after %d reports: z %.1f / %.1f (spawned %.1f)" % (
+        n, seen[0][1][2], seen[1][1][2], z0))
+
+    since = srv.mark()
+    b.cmd("vr_mock_button off trigger 1; wait3; vr_mock_button off trigger 0; wait3; vr_toolgun_test_trigger 0")
+    _, l = srv.wait(r"toolgun: froze %d vr_crate|toolgun: physgun let go of %d" % (num, num), 30, since,
+                    "B's freeze served")
+    s.check("B freezes it with his other trigger (a remote client: the server freezes the prop)", "froze" in l, l.strip())
+    up = seen[1][1][2]
+    since = srv.mark()
+    b.cmd("wait72; echo toolsync_still")
+    b.wait(r"toolsync_still", 30, since, "a second after the freeze")
+    seen, n = both_see(lambda sn: all(t for t, _ in sn), "A and B still see the crate")
+    s.check("frozen: it stays up a second later (A and B)", all(o[2] > up - 4 for _, o in seen),
+            "z %.1f / %.1f (held at %.1f)" % (seen[0][1][2], seen[1][1][2], up))
+
+    since = srv.mark()
+    c = seen[1][1]
+    b.cmd("vr_toolgun_tool 1; vr_toolgun_test_aim %g %g %g; wait10; vr_toolgun_test_trigger 1; wait3; "
+          "vr_toolgun_test_trigger 0; vr_toolgun_test_aim off" % (c[0], c[1], c[2] + 8))
+    _, l = srv.wait(r"toolgun: removed %d " % num, 30, since, "the server removed B's crate")
+    s.check("B removes it: the server removed it", True, l.strip())
+    _, n = both_see(lambda sn: not any(t for t, _ in sn), "A and B no longer see the crate")
+    s.check("gone for A and B", True, "after %d reports" % n)
 
 
 ROPE_CLIMB_AT = (200.0, -300.0, 24.0)    # mp_ropeclimb (vrropes): A's spot, facing north (the rope hung 96 ahead of him)
@@ -11844,6 +11930,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             avatarcal(s)
         elif test == "mp_ropes":
             ropes(s)
+        elif test == "mp_toolsync":
+            toolsync(s)
         elif test == "mp_ropeclimb":
             ropeclimb(s)
         elif test == "mp_avatar":
@@ -12057,6 +12145,7 @@ SUITE = [
     ("mp_avatar", ()),
     ("mp_avatarcal", ()),
     ("mp_ropes", ()),
+    ("mp_toolsync", ()),
     ("mp_ropeclimb", ()),
     ("mp_pole", ()),
     ("mp_monkey", ()),
@@ -12147,7 +12236,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop"])
+    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -12220,7 +12309,7 @@ def main_run(args):
     if args.test == "coop":
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop"):
+                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)

@@ -850,6 +850,7 @@ extern "C" void CL_SeatFrame()
     menuPadTestFrame();   // splitmenu2
     syncTestFrame();      // splitsync
     localTestFrame();     // seatlocal
+    toolsyncTestFrame();  // toolsync2
     mixedTestFrame();     // mixedseats
     joinTestFrame();
 }

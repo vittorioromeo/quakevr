@@ -575,16 +575,19 @@ void                ragdollRelease(edict_t* player, int hand, const glm::vec3& v
 // the beam to it out. False: not a ragdoll. Move: its target each frame (units); false, the hold is over (the ragdoll
 // gone, the part cut off, the world made again). Release: let go, the part keeps at least `velocity` (units/s) along
 // it. Points (tests): the held point and the ragdoll's root part's middle now (units); false: none held.
-bool physgunRagdollGrab(int              num,
+// `holder`: whose physgun (toolsync: the player's client slot, 0 the first; the Ragdoll Tool's hand is 0's): each
+// holder has its own spring, at most one each (a new grab ends the holder's old one).
+bool physgunRagdollGrab(int              holder,
+                        int              num,
                         const glm::vec3& from,
                         const glm::vec3& dir,
                         float            range,
                         const glm::vec3& fallback,
                         int&             part,
                         float&           distance);
-bool physgunRagdollMove(const glm::vec3& target);
-void physgunRagdollRelease(const glm::vec3& velocity);
-bool physgunRagdollPoints(glm::vec3& grip, glm::vec3& root);
+bool physgunRagdollMove(int holder, const glm::vec3& target);
+void physgunRagdollRelease(int holder, const glm::vec3& velocity);
+bool physgunRagdollPoints(int holder, glm::vec3& grip, glm::vec3& root);
 // 0 nothing, 1 holding a limb; the distance (units) from the hand to the limb's held point (-1: none).
 [[nodiscard]] int   ragdollHeld(edict_t* player, int hand);
 [[nodiscard]] float ragdollHandReach(edict_t* player, int hand);

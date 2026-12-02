@@ -16952,6 +16952,48 @@ Tests: vr_seat_local_test's "hit" case also requires the actor's blood and no ot
 vr_blood_info smoke (one seat: a left hit's edge, the low-health beat) as before. Not changed: vr_bodyblood.cpp's arm drops
 and vr_gore.cpp's floor drops follow the first seat to run them each frame (one body's, not a leak to the others).
 
+## toolsync (2026-12-03, agent/toolsync): the toolgun on every seat and over the network, one sync path
+
+His words (flat3 item 3): the toolgun did not work in splitscreen; make it work there and in multiplayer, its effects
+synchronized systematically so future ones stay so. What blocked it: `heldHand()` required a listen server of one
+(`svs.maxclients == 1`), the toolgun frame ran for seat 1 only, the tool and joint were global cvars, and every tool
+changed the listen server's edicts straight from the client frame.
+
+- `Quake/vr/vr_toolact.{hpp,cpp}`: the tool actions (Spawn, Remove, DragStart/Move/End, Scale, Joint, Unjoin,
+  BrushCreate/Change/Remove); `submit` (a local seat served at once for its own player; a remote client over the wire
+  as the `vr_toolact` client command), `dispatch` (the server: the sender must be alive and hold the toolgun),
+  `submitHost` / `HostScope` (the host's own tests). The serve functions hold every change the tools made before
+  (spawnHere's body, removeTarget, the physgun's moves with a per-slot server hold, setScale, the joints, the boxes as
+  text). Per-seat tool and joint (seat 1 keeps the cvars); each playing seat runs its own toolgun frame (vr_main.cpp).
+  A remote client aims at its own world copy (hull 0, its entities' boxes); Scale, Brush and picking say they need the
+  host there.
+- `qvr_checks toolsync` (Tools/qvr_checks/toolsync.cpp): a toolgun function changing the game must be a serve
+  function (`TOOLACT_SERVES()`) or reviewed host-only (`TOOLACT_HOST_ONLY("why")`); it found the six test commands.
+  `vr_toolact_check`: every tool's actions served, each op across the wire whole (17/0).
+- Tests run: vr_toolact_check 17/0, toolgun_fire_test PASS, toolgun_tworope_test (rope tests 10/0, 7/0).
+  toolgun_physgun_ragdoll_test FAILS ("jumps or jitter": part jump 4.9-5.7, held point 18.8 behind): not checked
+  against origin/next (out of budget) -- first thing to look at.
+- Left (out of budget): the splitscreen seat test (2 seats, different tools at once) and the mp_test `toolsync`
+  scenario (a remote client spawns, moves, removes; host and other client see it) are not written; the remote
+  previews of Scale, Brush and picking; the ragdoll spring is one global in box3d (two players dragging ragdolls at
+  once share it); ladders' and ropes' settings are the host's cvars for a remote player's spawn.
+- **toolsync2 (follow-up, same branch, 2026-12-03).** The ragdoll test's failure was this branch's, a measuring one:
+  the seat's hold point (`drag.last`, what vr_toolgun_status prints as the target) stayed at the beam's distance while
+  the server's spring pulled at the part's point, `along` further (16-19 units): "held point behind" 16.6 at the end.
+  DragStart's `Result::value` now returns that offset; a seat served here adds it (its throw's swing and the status use
+  the real target); the spring itself was right. toolgun_physgun_ragdoll_test PASS (part jump 5.74, end 0.7). The
+  ragdoll spring is now one per player (box3d `physgunRagdoll*(holder, ...)`, a RagdollGrab of player -slot; the
+  Ragdoll Tool's hand is slot 0's; the checks of player 0 are player <= 0). A remote client's freeze is asked of the
+  server (a prop frozen, anything else let go). Tests: `toolsync_split_test.sh` (`vr_toolsync_split_test`, new file
+  vr_toolsync_test.cpp: seat 1 Spawn and seat 2 Physgun at once, swapped, seat 2 spawns a crate, seat 1 lifts it and
+  lets go, seat 2 removes it, each on the server and in both seats' views) 11/0; `mp_test.py toolsync` (B, a remote
+  client, spawns, lifts, freezes, removes a crate; A and B see each step): written, NOT passing yet: B's `impulse 169`
+  gave him the toolgun in 1 of 5 runs (hand -1 in the others; impulse 169 is a toggle and B spawns at x 432 or 528 by
+  turn: not found), and in that run the press was swallowed by the client's open console (key_dest; the test trigger
+  now closes it, not re-run past the impulse). Test aids: `vr_toolgun_test_aim <x y z | ahead d up | off>`,
+  `vr_toolgun_test_trigger 1|0`, `vr_toolgun_seen <ent>`. Scenes `toolsync_split`, `toolsync_mp` (host's half). Still
+  open: the remote previews of Scale, Brush and picking (they say "host's game only"); a remote player's ladders and
+  ropes are made with the host's settings.
 
 ## poisonmodel: the fumigator's poison sprayer as its own model (agent/poisonmodel)
 
@@ -17106,3 +17148,27 @@ muzzle holes and the valve". Both guns done here (the poison refinement too, not
   review/flamemodel/compare_v2.png and review/poisonmodel/compare_v2.png (the mockup's side view over the offline
   render at the same scale, top and 3/4 renders, close-ups of the nozzle holes, the bell mouth and the wheel, in-game
   flat shots), review/flamemodel/ingame_twohand_v2.png (both hands on each gun, wide FOV).
+## unsharead2: AD's death guard and crossbow knight follow nothing of the knight's; the Armour Studio's tweaks split (branch agent/unsharead2, 2026-12-03)
+
+His words (unsharead's ask): "completely make the two humanoid rigs/poses separate". Two things were still shared.
+- **Pose keys and IK stretch**: both AD kinds followed the knight (shippedFrom 4, 5 -> 2) where they had no row: 87 codes
+  each and 10 classes' stretch came from the knight's rows (or the grunt's through his), so promoting a knight key moved
+  both. Now every value in effect is a row of their own: 174 key rows and 20 stretch rows added to vr_agpose.cpp's tables,
+  written from the game's own resolved floats (new `vr_agrunt_pose_dump shipped <kind>`: every code that ships a key, exact
+  `%.9g`, own row or not, and the stretch per class; the rows' literals are the shortest text that reads back as the same
+  float, e.g. `-3.6566038f` for a fitted place), then `shippedFrom` 4 -> 4, 5 -> 5 (pose_defaults.py SHIPPED_FROM too).
+  Proof: the dump of kinds 4 and 5 (archived keys cleared) before and after is byte-identical (167 keys each, 80 -> 167
+  own rows; stretch the same); `pose_defaults.py --golden-diff HEAD`: 194 entries, all "added" (no value changed);
+  pose_golden re-recorded (759 keys, 70 stretch rows). New `agpose::shippedBorrowed(kind)`: values in effect from no row
+  of the kind's own (death guard 0, crossbow knight 0, knight 90).
+- **Armour Studio**: `KindAdKnight` ("ad_knight", one set while the rigs' bones matched, else each by its model path) is
+  now `KindAdDeathGuard` ("ad_death_guard") and `KindAdCrossbow` ("ad_crossbow_knight"); `adShared` gone. A file's old
+  `kind "ad_knight"` entry is read as both kinds' at load (`migrateAdKnight`: each field the kind's own entry doesn't set),
+  dropped from the table, and the next Save writes the two kinds (one way). His armour.txt has no AD entry (identical to
+  next's), so nothing of his moves; the crossbow knight starts as the death guard does (both empty, or both the old set).
+- **Tests**: `vr_adunshare_test` 22/0 (new: each AD kind its own shipped kind, shippedBorrowed 0 for both and > 0 for
+  the knight); `vr_beaststudio_test` 46/1: its AD part rewritten (an old ad_knight entry saved, read back as both at 0.7,
+  ad_knight gone and the two kinds written; a death guard tweak not on the crossbow knight and the reverse); its 1 failure
+  is the scrag's back half (moved 2.352, wants 2 +- 0.25), the same with the AD part's save/load left out: not this
+  change (beast plates untouched; not looked into). `vr_adgrip_test` (scene ad_knights_armed) 36/0; `vr_armour_test`
+  23/0; posepromote_test.sh 146/0; qvr_checks pose_golden / pose_table green.

@@ -114,6 +114,7 @@ using Args = za::Vector<za::String>;
 int checkStatics(const Ctx& ctx, const Args& args, Out& out);
 int checkSeatState(const Ctx& ctx, const Args& args, Out& out);
 int checkPoseSync(const Ctx& ctx, const Args& args, Out& out);
+int checkToolSync(const Ctx& ctx, const Args& args, Out& out);
 int checkPoseSync(const Ctx& ctx, const Args& args, Out& out);
 int checkTestNumbers(const Ctx& ctx, const Args& args, Out& out);
 int checkToolgunWeapons(const Ctx& ctx, const Args& args, Out& out);
