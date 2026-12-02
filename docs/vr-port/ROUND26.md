@@ -16222,6 +16222,40 @@ Each confirmed on a clean origin/next build (fb9442162, `ninja -t clean`) first.
 - **mp_rules 15/1 -> 16/0 (real gap):** `vr_knockdown_gun_collide` (Gun Collides With Owner, on Advanced Settings >
   Combat > Knockdowns) had no kind in vr_cvars.inc; now `QVR_RULE` like its neighbours (the server's ragdolls: a client
   plays by the host's value, the row locked while joined).
+## The other players' hands smooth at any frame rate (branch agent/mpsmooth, 2026-12-02)
+
+redseat's open item: in multiplayer the other player's hands got rougher on his body as the viewer's frame rate fell
+(mp_loss's time-based offset roughness: 0.46 at B's 60 frames a second, 0.38 at 90, 0.25 at 144, 0.20 at 250). Two causes:
+- **Sender side, the body and hands a frame apart (the main one):** the move sends the hands, held weapons, holsters,
+  torch and worn gear as last frame's view drew them (world places) but from this frame's origin (`hs.playerOrigin`,
+  the hands made at the frame's start), so the others drew his hands a frame's walk behind his body, jittering by his
+  frame time along his walk (0.8-1 unit at 250 frames a second, more at a headset's 90). The view now keeps the origin
+  its entities were set up from (`SeatView::drawnFrom`, VR_SetupViewEntities) and the move shifts those places onto its
+  own origin (`view::netDrawnShift`, vr_client.cpp buildMove). Multiplayer moves only.
+- **Receiver side, the eighths:** the places come in eighths of a unit, a step or two of them a message while the hands
+  move slowly; lerped message to message they kink at each one, and at 90 frames a second (1.25 frames a message) a kink
+  lands nearly every frame. `smoothedOf` (vr_mpavatar.cpp) follows blendedOf's avatar from what was drawn last frame with
+  time constant `vr_mp_avatar_smooth` (default 0.015 s, Debug menu "Network: Player Hands Filter"; 0 off), timed by
+  the interpolation buffer's clock (cl.time steps unevenly there: timed by it, the follow made 90 rougher, 0.45). It goes
+  through blend(), so the head, hands, weapons, holsters, torch, curls and body pose follow alike. Not followed: lerp off,
+  a copy not drawn the frame before, a frame over 0.1 s, the head or a hand 32 units off (a respawn).
+
+| B's frames a second | 60 | 90 | 144 | 250 |
+|---|---|---|---|---|
+| before | 0.46 | 0.38 | 0.25 | 0.20 |
+| the shift alone (smooth 0) | 0.26 | 0.30 | | |
+| both (smooth 0.01) | 0.20 | 0.17 | | |
+| both (smooth 0.015, shipped) | 0.19 | 0.16 | 0.15 | 0.15 |
+| both (smooth 0.02) | 0.15 | 0.14 | | |
+
+- Checked as asked: flatanimsync's bodyaction lerp (`bodyaction::blend`, its `since` lerped by time) is per render frame,
+  fine. The legs' velocity (setupBody) is from his entity's newest two messages, not the drawn time: a step a message,
+  ~a buffer delay ahead of the drawn body, the same at any frame rate; left as is.
+- mp_loss's body/hand jump checks failed now and then at 60 and 90 in either build: A's circle reaching a stair step
+  (z +16 in a frame) or a wall; path-dependent, not this change.
+- Tests: `mp_test.py loss --b-maxfps N` (B's host_maxfps while tracing) and `--b-set "cmds"` (B's commands) for the
+  table; mp_loss 16/0 at 60/90/144/250, mp_bodysync 30/0, mp_predict 31/0, mp_holstersync 16/0, mp_wpnsync 19/0.
+  SMOOTH_MOST stays 0.5 (the suite's busy machine).
 ## Tools act for the seat that used them (branch agent/deskseattools, 2026-12-02)
 flatseatleak left "tools that use progs::playerEdict() (client 0) stay the headset player's" unaudited. Every client-0
 use (`playerEdict()`, `EDICT_NUM(1)`, `svs.clients[0]`, `sv_player`) in Quake/vr outside the *_test / *_diag / mock

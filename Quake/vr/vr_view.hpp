@@ -730,6 +730,11 @@ void woundTargets(entity_t* out[3]);
 // Multiplayer (MP_PLAN.md, B2b): the hands and held weapons as drawn last ([0] off, [1] main), for the move (the other
 // players draw them: vr_mpavatar.cpp). A weapon whose model the server has not precached is left out (others can't name it).
 void netHands(VrDrawnHand out[2]);
+// (mpsmooth) What moves the places drawn last (netHands, netHolsters, netGear, flashlight::netLamp: the view's entities,
+// set up from the player's origin then) onto `origin` (the move's, this frame's): his body's move in a frame. Sent from
+// this frame's origin unshifted, the others drew his hands a frame's walk behind his body, by as much as his frame ran
+// long (a jitter along his walk: 0.8-1 unit at 250 frames a second, more at 90). None while nothing was set up.
+[[nodiscard]] glm::vec3 netDrawnShift(const glm::vec3& origin);
 // Another player's hands placed by the code that places yours (setupWeapon, setupHand; MP_PLAN.md, B11 part 3): a
 // bot's, which no client draws, from its controllers (`pos`, `rot`, world; [0] off, [1] main) and the weapons in them
 // (`model`: model_precache indices, 0 an empty hand; `frame`), written as netHands writes yours (world). His own
