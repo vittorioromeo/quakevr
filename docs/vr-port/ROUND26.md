@@ -16587,3 +16587,22 @@ without the bracers); vrbody.blend rebuilt from the shipped files (blend_build.p
   seen outside it turns inside out. Before 16/8 (the edge up to 4.8 cm out), after 24/0. rangerhead_check 3/0, skinmask_test 3/0.
 - Debug > Views: Print Neck Bend (`vr_body_neck_report`): the neck's bend off the chest now (forward, left).
 - Review: `qvr-kit/review/neckgap/` (before/after, flat third person from behind and below).
+
+## Ropes and chains bend round the world's edges while climbed (branch agent/chaincollide, 2026-12-03)
+
+His flat note (item 11): his permanent chain at the start of e4m1 went through the solid geometry as he climbed it up
+and down. It hangs from the ceiling at 863 down a hole (radius about 64) in the floor at 648 into the room below. The
+cause was not the free rope's collision: a climber's rope is laid straight from its top through his hands to his bob
+(the swinging weight), and nothing checked that line against the world, so climbed down through the hole and swung, the
+line cut through the hole's rim and the floor (up to 109 units of one piece inside, points left in solid, the free rope
+below snagged on them; once a let-go).
+- Now (`vr_rope_wrap` 1, rule; Debug > Tests > Climbable Ropes > Chains Bend Round Edges): the line bends round the
+  edge it meets (a pivot found along the face it hit, each step; the last one kept while it still sees both ends), the
+  bob swings round the pivot within the rest of its radius and stops at the world itself; the holds, their motion and the
+  body's blocks follow the bent line. One edge only. Details: ROPES.md, "Climbing (VR)", "Round the world's edges".
+- Test: `vr_rope_wall_test` (flat, map e4m1; Debug > Tests > Climbable Ropes > Test a Chain Down a Hole): his chain's
+  keys at his spot, taken in the hole, climbed down, swung each way, up and down; no piece inside the world on any
+  frame. With `vr_rope_wrap 0`: 1129 of 1443 frames with a piece inside, the most 109 units; with it: 3 passed, 0 failed.
+- Checklist scenario `e4m1_chain` (his permanent chain, or one hung with the toolgun).
+- Open: two edges between the top and him (a chain over a lip and then a hole) bend only round the first; the rest is the
+  plain world collision. The drawn curve (Catmull-Rom) can round the bend a little inside the edge.

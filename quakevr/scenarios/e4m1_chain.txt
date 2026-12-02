@@ -1,0 +1,10 @@
+# e4m1_chain: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". (chaincollide) E4M1's start, at
+# the edge of the hole in the floor his permanent chain hangs down (quakevr/permanent/id1/e4m1.ent, his own: not
+# shipped); without it, the toolgun in the main hand to hang a chain down the hole (Spawn > Props > Ropes > Chain).
+title A chain down E4M1's hole: climb it down and up, swing it, it stays out of the floor
+map e4m1
+start 1387 788 680 206
+god
+notarget
+give "Toolgun" main
+hint Your permanent chain hangs down the hole in front of you (none? hang one with the toolgun: Spawn > Props > Ropes > Chain, aimed at the ceiling over the hole). Take it, climb down through the hole, swing it hard each way, climb up and down again: the chain bends round the hole's rim and you swing round it; no part of it goes through the floor.

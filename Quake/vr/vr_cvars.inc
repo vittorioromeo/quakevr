@@ -4127,6 +4127,7 @@ QVR_CVAR(vr_rope_hands, "1", CVAR_ARCHIVE | QVR_RULE)            // the players'
 QVR_CVAR(vr_rope_debug, "0", CVAR_NONE)                         // climbable ropes: print each rope as it is made
 QVR_CVAR(vr_rope_sleep, "1", CVAR_NONE)                         // climbable ropes, chains, poles at rest with no player near and nothing on them sleep (not stepped or sent until something reaches them), and the client builds and draws only those in view; 0: every one stepped, built and drawn every frame (to compare: vr_rope_idle_test)
 QVR_CVAR(vr_rope_climb, "1", CVAR_ARCHIVE | QVR_RULE)            // the climbable ropes can be held and climbed (a grip at the rope, either hand; ROPES.md "Climbing"); 0: only pushed
+QVR_CVAR(vr_rope_wrap, "1", CVAR_ARCHIVE | QVR_RULE)            // (chaincollide) a climber's rope or chain bends round the world's edge it meets between its top and him (a hole's rim, a ledge's lip: he swings round it); 0: straight from the top, through it (the world collision only for the rope below his hands)
 QVR_CVAR(vr_rope_swing_drag, "0.15", CVAR_ARCHIVE | QVR_RULE)    // per second, of a climber's swing on a rope lost to the air (the rope's own damping is its rope_damping)
 QVR_CVAR(vr_rope_pump, "300", CVAR_ARCHIVE | QVR_RULE)           // units/s/s the stick (or WASD) pushes a climber's swing on a rope its way (pumping it, rope to rope); 0: none
 QVR_CVAR(vr_rope_swing_cap, "350", CVAR_ARCHIVE | QVR_RULE)      // units/s at the hands the pump builds a rope's swing to at most (a push, a jump onto it, can swing it faster)

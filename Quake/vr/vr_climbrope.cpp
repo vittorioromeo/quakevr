@@ -174,6 +174,12 @@ struct Rider
     bool  monkey{false};
     float sMid{0.f};
     float stretch{1.f}; // its length as it lay when taken over its rest length (taken where it hangs: no jump up)
+    // (chaincollide, his flat note 2026-12-03: his e4m1 chain, hung down a hole in a floor, went through the floor as
+    // he climbed and swung it) His line bent round the world's edge: straight from the top to `pivot` (`pivotAt` from
+    // the top), then on to the bob, which swings round it (wrapPivot, layRider; riderAt the points along it).
+    bool      wrapped{false};
+    glm::vec3 pivot{0.f};
+    float     pivotAt{0.f};
 };
 
 struct Rope
@@ -918,6 +924,98 @@ void disturb(Rope& r, float h)
     return len > 1e-3f ? d / len : glm::vec3{0.f, 0.f, -1.f};
 }
 
+// (chaincollide) The point `d` units along a rider's line for his bob at `bob`: straight from the top, or bent round
+// his pivot (wrapped: from the top to it, then towards the bob).
+[[nodiscard]] glm::vec3 riderAt(const Rope& r, const glm::vec3& bob, float d)
+{
+    const Rider& rd = r.rider;
+    if (!rd.wrapped)
+    {
+        return r.top + riderDir(r, bob) * d;
+    }
+    if (d <= rd.pivotAt)
+    {
+        return r.top + (rd.pivot - r.top) * (d / za::max(rd.pivotAt, 1e-3f));
+    }
+    const glm::vec3 on  = bob - rd.pivot;
+    const float     len = glm::length(on);
+    return rd.pivot + (len > 1e-3f ? on / len : glm::vec3{0.f, 0.f, -1.f}) * (d - rd.pivotAt);
+}
+
+// The lever from his lowest hand to his bob: the bob's move for a move of the hand (about the top, or his pivot).
+[[nodiscard]] float riderLever(const Rider& rd)
+{
+    const float a = rd.wrapped ? rd.pivotAt : 0.f;
+    return (rd.radius - a) / za::max(rd.dLow - a, 1.f);
+}
+
+[[nodiscard]] bool clearLine(const glm::vec3& a, const glm::vec3& b)
+{
+    const trace_t tr = worldtrace::serverLine(a, b, nullptr);
+    return tr.fraction >= 1.f && !tr.startsolid && !tr.allsolid;
+}
+
+// (chaincollide) Where a rider's line from the top of `r` to `bob` bends round the world: the line's first hit, out by
+// the rope's half thickness, then along the face it met towards the bob until the bob is in sight (its edge: a hole's
+// rim, a ledge's lip), a half thickness past it. False when the line is clear, or not bent round one edge (the top
+// itself in the world, the bob behind the face, the top out of sight of the edge: the world collision's to keep).
+constexpr float wrapPast = 16.f; // units the search along the face goes past the bob's place on it
+
+[[nodiscard]] bool wrapPivot(const Rope& r, const glm::vec3& bob, glm::vec3& pivot)
+{
+    const trace_t tr = worldtrace::serverLine(r.top, bob, nullptr);
+    if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
+    {
+        return false;
+    }
+    const float     rad  = r.params.thickness * 0.5f + 1.f;
+    const glm::vec3 nrm  = worldtrace::normal(tr);
+    const glm::vec3 hit  = worldtrace::endPos(tr);
+    const glm::vec3 base = hit + nrm * rad;
+    if (!clearLine(r.top, base))
+    {
+        return false;
+    }
+    // The ways along the face tried: towards the bob on the face, then straight down it to the bob's height (a hole's
+    // facet met at a slant: the bob's way runs into the next facet), then level towards it (a ledge's top).
+    glm::vec3 ways[3];
+    ways[0] = bob - hit;
+    ways[0] -= nrm * glm::dot(ways[0], nrm);
+    ways[1] = glm::vec3{0.f, 0.f, za::min(0.f, bob.z - hit.z)};
+    ways[1] -= nrm * glm::dot(ways[1], nrm);
+    ways[2] = glm::vec3{bob.x - hit.x, bob.y - hit.y, 0.f};
+    ways[2] -= nrm * glm::dot(ways[2], nrm);
+    for (const glm::vec3& w : ways)
+    {
+        if (glm::length(w) < 1e-3f)
+        {
+            continue;
+        }
+        // Along it as far as it's clear (a step short of what it meets; a little past the bob's place on it: a bob
+        // against the ceiling under a hole's rim is seen only from under the rim), the far end in sight of the bob.
+        const glm::vec3 dir   = w / glm::length(w);
+        const float     len   = glm::length(w) + wrapPast;
+        const trace_t   along = worldtrace::serverLine(base, base + dir * len, nullptr);
+        const float     reach = along.startsolid ? 0.f : za::max(0.f, along.fraction * len - 0.5f);
+        if (reach < 1e-3f || !clearLine(base + dir * reach, bob))
+        {
+            continue;
+        }
+        float lo = 0.f, hi = reach;
+        for (int k = 0; k < 8; k++)
+        {
+            const float mid                              = 0.5f * (lo + hi);
+            (clearLine(base + dir * mid, bob) ? hi : lo) = mid;
+        }
+        pivot = base + dir * za::min(reach, hi + rad);
+        if (clearLine(r.top, pivot) && clearLine(pivot, bob))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 [[nodiscard]] float ropeLength(const Rope& r)
 {
     float length = 0.f;
@@ -1046,7 +1144,7 @@ void riderKick(Rope& r, float lastH)
     }
     else if (!r.params.pinned)
     {
-        rd.bobPrev -= sum / (playerMass() + r.params.mass) * (rd.radius / za::max(rd.dLow, 1.f)) * lastH;
+        rd.bobPrev -= sum / (playerMass() + r.params.mass) * riderLever(rd) * lastH;
     }
 }
 
@@ -1119,26 +1217,83 @@ void layRider(Rope& r, float h)
                 pump = glm::vec3{0.f};
             }
         }
-        rd.bobPrev = rd.bob;
+        rd.bobPrev           = rd.bob;
+        const glm::vec3 from = rd.bob;
         rd.bob += v + (glm::vec3{0.f, 0.f, -sv_gravity.value} + pump) * (h * h);
         const glm::vec3 d = rd.bob - r.top;
         if (const float len = glm::length(d); len > rd.radius)
         {
             rd.bob = r.top + d * (rd.radius / len);
         }
+        // (chaincollide) His weight doesn't swing into the world (a hole's side, the floor round it): stopped at it,
+        // its speed into it gone (the line to it is bent round the edge below; the body's own blocks move it back too).
+        if (const trace_t bt = worldtrace::serverLine(from, rd.bob, nullptr);
+            vr_rope_wrap.value != 0.f && !bt.startsolid && !bt.allsolid && bt.fraction < 1.f)
+        {
+            const glm::vec3 n = worldtrace::normal(bt);
+            glm::vec3       w = rd.bob - from;
+            w -= n * za::min(0.f, glm::dot(w, n));
+            rd.bob     = worldtrace::endPos(bt) + n * 2.f;
+            rd.bobPrev = rd.bob - w;
+        }
     }
-    const glm::vec3 dir = riderDir(r, rd.bob), dirPrev = riderDir(r, rd.bobPrev);
-    const float     scale = rd.sLow > 1e-3f ? rd.dLow / rd.sLow : 1.f;
+    // (chaincollide) His line through the world (a hole's rim, a ledge's lip between the top and him): bent round its
+    // edge, the bob held within the rest of its radius of it (it swings round the edge, as a chain over a lip does).
+    // Found afresh each step: the line clear again, it hangs straight from the top; through the world still but no
+    // new edge found, the last step's kept while it sees both the top and where it aims. It aims at the bob, or with
+    // the bob in the world (pushed there by the body's blocks) at his lowest hand on the line.
+    const bool      was   = rd.wrapped;
+    const glm::vec3 wasAt = rd.pivot;
+    rd.wrapped            = false;
+    bool      blocked     = false;
+    glm::vec3 pivot{0.f};
+    if (vr_rope_wrap.value != 0.f)
+    {
+        const bool      bobIn = worldtrace::serverLine(rd.bob, rd.bob, nullptr).startsolid;
+        const glm::vec3 aim   = bobIn ? riderAt(r, rd.bob, rd.dLow) : rd.bob;
+        blocked               = !clearLine(r.top, aim);
+        if (blocked && !wrapPivot(r, aim, pivot))
+        {
+            blocked = was && clearLine(r.top, wasAt) && clearLine(wasAt, aim);
+            pivot   = wasAt;
+        }
+    }
+    if (blocked)
+    {
+        const float a = glm::distance(pivot, r.top);
+        if (a < rd.radius - 1.f)
+        {
+            rd.wrapped = true;
+            rd.pivot   = pivot;
+            rd.pivotAt = a;
+            if (const glm::vec3 d = rd.bob - pivot; glm::length(d) > rd.radius - a)
+            {
+                rd.bob = pivot + d * ((rd.radius - a) / glm::length(d));
+            }
+        }
+    }
+    const float scale = rd.sLow > 1e-3f ? rd.dLow / rd.sLow : 1.f;
     // (ropejitter, his VR note start 2026-11-30 17:04: the hands jittered on a fast swinging rope or chain) Through the
     // piece the lowest hand holds, its end too: the rope drawn through that hand straight on the line, not curving off
     // to the free rope below (which swings behind, a few units a frame and unevenly: the hand drawn on it shook).
     float arc = 0.f;
+    za::SizeT bend = 0; // (chaincollide) the laid point nearest his pivot: on it (the pieces either side don't cut the edge)
+    float near = 1e9f;
     for (za::SizeT i = 1; i < r.p.size() && arc <= rd.sLow + 1e-3f; i++)
     {
         arc += r.rest[i - 1];
-        r.p[i]      = r.top + dir * (arc * scale);
-        r.prev[i]   = r.top + dirPrev * (arc * scale);
+        r.p[i]      = riderAt(r, rd.bob, arc * scale);
+        r.prev[i]   = riderAt(r, rd.bobPrev, arc * scale);
         r.pinned[i] = 1;
+        if (rd.wrapped && za::fabs(arc * scale - rd.pivotAt) < near)
+        {
+            near = za::fabs(arc * scale - rd.pivotAt);
+            bend = i;
+        }
+    }
+    if (bend > 0 && near <= r.rest[bend - 1] * scale)
+    {
+        r.p[bend] = r.prev[bend] = rd.pivot;
     }
 }
 
@@ -6780,7 +6935,8 @@ struct WallTest
     float          pitch{0.f}, yaw{0.f};
     float          feet0{0.f}, highest{0.f}, lowest{0.f}, phaseFeet{0.f}, rose{0.f}, fell{0.f};
     int            measured{0}, badFrames{0}, solidPoints{0};
-    float          insideMost{0.f};
+    int            badLine{0}, badFree{0}; // frames a piece was inside on his line (his hands' and up), below them
+    float          insideMost{0.f}, lineMost{0.f}, freeMost{0.f};
     glm::vec3      insideAt{0.f};
     int            insideStage{0};
     testkit::Tally tally;
@@ -6808,12 +6964,14 @@ constexpr WallPhase wallPhases[] = {
 };
 
 
-// How much of rope `r`'s pieces' lines lies inside the world (the most of one piece, units) and the points in solid.
-float ropeInside(const Rope& r, int& solidPoints, glm::vec3& at)
+// How much of rope `r`'s pieces' lines lies inside the world (the most of one piece, units: `at` its middle, `arc` its
+// start along the rope) and the points in solid.
+float ropeInside(const Rope& r, int& solidPoints, glm::vec3& at, float& arc)
 {
     float most  = 0.f;
+    float s     = 0.f;
     solidPoints = 0;
-    for (za::SizeT i = 0; i + 1 < r.p.size(); i++)
+    for (za::SizeT i = 0; i + 1 < r.p.size(); s += r.rest[i], i++)
     {
         const glm::vec3 a = r.p[i], b = r.p[i + 1];
         if (i > 0 && worldtrace::serverLine(a, a, nullptr).startsolid)
@@ -6838,6 +6996,7 @@ float ropeInside(const Rope& r, int& solidPoints, glm::vec3& at)
         {
             most = inside;
             at   = glm::mix(a, b, fa + 0.5f * za::max(0.f, 1.f - fa - fb));
+            arc  = s;
         }
     }
     if (!r.p.empty() && worldtrace::serverLine(r.p.back(), r.p.back(), nullptr).startsolid)
@@ -6855,17 +7014,22 @@ void wallTestNext(WallTest& t, int stage)
 
 void wallTestEnd(WallTest& t, const char* timedOut)
 {
-    Cbuf_AddText("-forward\n-moveleft\n-moveright\n");
+    Cbuf_AddText("-forward\n-back\n-moveleft\n-moveright\n");
     if (timedOut)
     {
         t.tally.check(false, wallTestName, va("timed out: %s", timedOut));
     }
     const bool  ok   = t.measured > 0 && t.badFrames == 0 && t.solidPoints == 0;
     const char* what = va(
-        "the chain out of the world over %d frames climbed and swung: %d frames with a piece inside it, the "
-        "most %.2f units (at most %.1f) at %.0f %.0f %.0f (stage %d), %d points in solid",
+        "the chain out of the world over %d frames climbed and swung: %d frames with a piece inside it (%d on his "
+        "line, the most %.1f; %d below his hands, the most %.1f), the most %.2f units (at most %.1f) at %.0f %.0f %.0f "
+        "(stage %d), %d points in solid",
         t.measured,
         t.badFrames,
+        t.badLine,
+        t.lineMost,
+        t.badFree,
+        t.freeMost,
         t.insideMost,
         wallTestInside,
         t.insideAt.x,
@@ -6900,9 +7064,38 @@ void wallTestFrame()
     {
         int         solid = 0;
         glm::vec3   at{0.f};
-        const float in = ropeInside(*r, solid, at);
+        float       arc  = 0.f;
+        const float in   = ropeInside(*r, solid, at, arc);
+        const bool  line = r->rider.client >= 0 && arc < r->rider.sLow;
+        const bool  bad  = in > wallTestInside || solid > 0;
+        if (bad && t.badFrames == 0)
+        {
+            Con_DPrintf(
+                "%s: first piece inside at frame %d stage %d: %.1f at %.0f %.0f %.0f, %.0f along (hands %.0f-%.0f), "
+                "bob %.0f %.0f %.0f, wrapped %d at %.0f %.0f %.0f\n",
+                wallTestName,
+                t.frames,
+                t.stage,
+                in,
+                at.x,
+                at.y,
+                at.z,
+                arc,
+                r->rider.sHigh,
+                r->rider.sLow,
+                r->rider.bob.x,
+                r->rider.bob.y,
+                r->rider.bob.z,
+                r->rider.wrapped ? 1 : 0,
+                r->rider.pivot.x,
+                r->rider.pivot.y,
+                r->rider.pivot.z);
+        }
         t.measured++;
-        t.badFrames += in > wallTestInside || solid > 0 ? 1 : 0;
+        t.badFrames += bad ? 1 : 0;
+        t.badLine += bad && line ? 1 : 0;
+        t.badFree += bad && !line ? 1 : 0;
+        (line ? t.lineMost : t.freeMost) = za::max(line ? t.lineMost : t.freeMost, in);
         t.solidPoints += solid;
         if (in > t.insideMost)
         {
@@ -7733,7 +7926,7 @@ bool grabAlong(int ent, int client, float s, Grab& out)
     {
         // (On his line: straight from the top as the line's other holds are, layRider's scale.)
         d  = s * (rd.sLow > 1e-3f ? rd.dLow / rd.sLow : 1.f);
-        at = r->top + riderDir(*r, rd.bob) * d;
+        at = riderAt(*r, rd.bob, d);
     }
     else
     {
@@ -7752,8 +7945,8 @@ bool holdAt(int ent, int client, float s, float d, glm::vec3& at)
         return false;
     }
     const Rider& rd = r->rider;
-    at = rd.client == client && rd.started ? (rd.monkey ? monkeyAt(*r, rd.bob, s) : r->top + riderDir(*r, rd.bob) * d)
-                                           : pointAtArc(*r, s);
+    at              = rd.client == client && rd.started ? (rd.monkey ? monkeyAt(*r, rd.bob, s) : riderAt(*r, rd.bob, d))
+                                                        : pointAtArc(*r, s);
     return true;
 }
 
@@ -7772,7 +7965,7 @@ glm::vec3 holdVelocity(int ent, int client, float s, float d)
         {
             return (monkeyAt(*r, rd.bob, s) - monkeyAt(*r, rd.bobPrev, s)) / h;
         }
-        return (riderDir(*r, rd.bob) - riderDir(*r, rd.bobPrev)) * (d / h);
+        return (riderAt(*r, rd.bob, d) - riderAt(*r, rd.bobPrev, d)) / h;
     }
     glm::vec3 vel{0.f};
     (void)pointAtArc(*r, s, &vel);
@@ -7806,9 +7999,19 @@ bool ride(int client, int ent, float sHigh, float dHigh, float sLow, float dLow,
     {
         // The highest hand changed (hand over hand): the bob kept at its angle and its swing, at the new radius.
         const float k = (dHigh + riderBelow) / za::max(rd.radius, 1.f);
-        rd.bob        = r->top + (rd.bob - r->top) * k;
-        rd.bobPrev    = r->top + (rd.bobPrev - r->top) * k;
-        rd.radius     = dHigh + riderBelow;
+        if (rd.wrapped && dHigh + riderBelow > rd.pivotAt + 1.f && rd.radius > rd.pivotAt + 1.f)
+        {
+            // (chaincollide) Bent round an edge: about its pivot instead (the part above it stays where it lies).
+            const float kp = (dHigh + riderBelow - rd.pivotAt) / (rd.radius - rd.pivotAt);
+            rd.bob         = rd.pivot + (rd.bob - rd.pivot) * kp;
+            rd.bobPrev     = rd.pivot + (rd.bobPrev - rd.pivot) * kp;
+        }
+        else
+        {
+            rd.bob     = r->top + (rd.bob - r->top) * k;
+            rd.bobPrev = r->top + (rd.bobPrev - r->top) * k;
+        }
+        rd.radius = dHigh + riderBelow;
     }
     rd.frame = host_framecount;
     rd.sHigh = sHigh;
@@ -7837,7 +8040,7 @@ void riderBlocked(int client, const glm::vec3& missed)
     {
         v -= n * into;
     }
-    rd.bob -= missed * (rd.monkey ? 1.f : rd.radius / za::max(rd.dLow, 1.f)); // (ropes7: a monkey's bob at his hands)
+    rd.bob -= missed * (rd.monkey ? 1.f : riderLever(rd)); // (ropes7: a monkey's bob at his hands)
     rd.bobPrev = rd.bob - v;
 }
 
@@ -7860,7 +8063,7 @@ bool riding(int client, int& ent, glm::vec3& handVel)
             ent           = kv.first;
             const float h = r.lastStep > 0.f ? r.lastStep : longestStep;
             handVel       = rd.monkey ? (rd.bob - rd.bobPrev) / h
-                                      : (riderDir(r, rd.bob) - riderDir(r, rd.bobPrev)) * (rd.dLow / h);
+                                      : (riderAt(r, rd.bob, rd.dLow) - riderAt(r, rd.bobPrev, rd.dLow)) / h;
             return true;
         }
     }
