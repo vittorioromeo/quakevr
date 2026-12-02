@@ -1895,6 +1895,19 @@ QVR_SLIDER(vr_worn_backpack_enforcer_z, "Up", -12.f, 12.f, 0.25f, "%.2f", noExt,
 QVR_SLIDER(vr_worn_backpack_enforcer_pitch, "Pitch", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
 QVR_SLIDER(vr_worn_backpack_enforcer_yaw, "Yaw", -180.f, 180.f, 5.f, "%.0f", noExt, nullptr)
 QVR_SLIDER(vr_worn_backpack_enforcer_roll, "Roll", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_adgun_tank_worn_enforcer_back,
+           "Tank Out",
+           -8.f,
+           12.f,
+           0.25f,
+           "%.2f",
+           noExt,
+           "A flamethrower or poison sprayer enforcer's fuel tank: moved out from its pack's back (from its own back once the pack is gone; in: negative).")
+QVR_SLIDER(vr_adgun_tank_worn_enforcer_side, "Tank Right", -16.f, 16.f, 0.25f, "%.2f", noExt, "Its tank moved to its right (its gun hand's side).")
+QVR_SLIDER(vr_adgun_tank_worn_enforcer_up, "Tank Up", -12.f, 12.f, 0.25f, "%.2f", noExt, nullptr)
+QVR_SLIDER(vr_adgun_tank_worn_enforcer_pitch, "Tank Pitch", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_adgun_tank_worn_enforcer_yaw, "Tank Yaw", -180.f, 180.f, 5.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_adgun_tank_worn_enforcer_roll, "Tank Roll", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
 QVR_SLIDER(vr_worn_backpack_enforcer_mass, "Weight", 0.5f, 20.f, 0.5f, "%.1f kg", noExt, "Its pack's weight on a ragdoll's chest.")
 QVR_SLIDER(vr_worn_backpack_mass, "Weight", 0.5f, 20.f, 0.5f, "%.1f kg", noExt, "Its weight on a ragdoll's chest.")
 

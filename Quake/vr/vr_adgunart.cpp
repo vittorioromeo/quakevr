@@ -80,9 +80,15 @@ const glm::vec3 pilotAt{31.2f, 0.f, 5.6f};
 // The fumigator's poison sprayer: a model of its own (Misc/quakevr/make_fuelguns.py, from his mockup:
 // review/poisonmodel) in the same model space and packed from the same corner, loaded as it is; the back tank's hose
 // comes into the fitting at its back (on the tank's line, z 9.1), leaving backwards and a little down.
+// The pyro's flamethrower likewise (review/flamemodel): its hose fitting at its back (z 9.7), its pilot light's pipe
+// along the top of the bell's neck (the model's own flame card there too, the particles flickering over it).
 constexpr const char* poisonModel = "progs/vr_poisonsprayer.mdl";
 const glm::vec3       poisonInletAt{-6.1f, 0.f, 9.095f};
 const glm::vec3       poisonInletDir{-0.9f, 0.f, -0.44f};
+constexpr const char* flameModel = "progs/vr_flamethrower.mdl";
+const glm::vec3       flameInletAt{-4.675f, 0.f, 9.69f};
+const glm::vec3       flameInletDir{-0.9f, 0.f, -0.44f};
+const glm::vec3       flamePilotAt{45.22f, 0.f, 8.33f};
 
 // Each variant's firing feel (vr_adguns.hpp FireFeel), in WID order. Slot 21's recoil (1, 0.12 s; a kick tops out at 2.5)
 // and flash (0.06 s) scaled:
@@ -1809,12 +1815,13 @@ byte* variantFile(const char* name, unsigned int* path_id)
     {
         return nullptr;
     }
-    if (variant == Fumigator)
+    if (variant == Fumigator || variant == Pyro)
     {
-        // (its own model; without it, the old green rifle as below)
-        if (byte* own = COM_LoadMallocFile(VR_ModelFile(poisonModel), path_id))
+        // (its own model; without it, the old recoloured rifle as below)
+        const char* model = variant == Fumigator ? poisonModel : flameModel;
+        if (byte* own = COM_LoadMallocFile(VR_ModelFile(model), path_id))
         {
-            Con_DPrintf("AD gun model: %s: %s\n", name, poisonModel);
+            Con_DPrintf("AD gun model: %s: %s\n", name, model);
             return own;
         }
     }
@@ -1845,14 +1852,14 @@ bool hoseInlet(int variant, glm::vec3& at, glm::vec3& dir)
     {
         return false;
     }
-    at  = variant == Fumigator ? poisonInletAt : inletAt;
-    dir = glm::normalize(variant == Fumigator ? poisonInletDir : inletDir);
+    at  = variant == Fumigator ? poisonInletAt : flameInletAt;
+    dir = glm::normalize(variant == Fumigator ? poisonInletDir : flameInletDir);
     return true;
 }
 
 bool pilotLight(int variant, glm::vec3& at)
 {
-    at = pilotAt;
+    at = flamePilotAt;
     return variant == Pyro;
 }
 

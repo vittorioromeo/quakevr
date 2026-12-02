@@ -2345,6 +2345,12 @@ struct qgv_vr_cvars_gen
 	int _3763[84264];
 	float cvarh_vr_pouch_grab_button; // 88027
 	float cvarh_vr_worn_backpack_enforcer_scale; // 88028
+	float cvarh_vr_adgun_tank_worn_enforcer_back; // 88029
+	float cvarh_vr_adgun_tank_worn_enforcer_side; // 88030
+	float cvarh_vr_adgun_tank_worn_enforcer_up; // 88031
+	float cvarh_vr_adgun_tank_worn_enforcer_pitch; // 88032
+	float cvarh_vr_adgun_tank_worn_enforcer_yaw; // 88033
+	float cvarh_vr_adgun_tank_worn_enforcer_roll; // 88034
 };
 
 #endif

@@ -2371,6 +2371,12 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {53424, 82515, &QG_VIEW::cvarh_vr_wounds_wet_time}, // vr_wounds_wet_time
     {0, 82518, &QG_VIEW::cvarh_vr_pouch_grab_button, "vr_pouch_grab_button"}, // vr_pouch_grab_button (pouchtrigger)
     {0, 82518, &QG_VIEW::cvarh_vr_worn_backpack_enforcer_scale, "vr_worn_backpack_enforcer_scale"}, // (enfpack)
+    {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_enforcer_back, "vr_adgun_tank_worn_enforcer_back"}, // (enftank)
+    {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_enforcer_side, "vr_adgun_tank_worn_enforcer_side"}, // (enftank)
+    {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_enforcer_up, "vr_adgun_tank_worn_enforcer_up"}, // (enftank)
+    {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_enforcer_pitch, "vr_adgun_tank_worn_enforcer_pitch"}, // (enftank)
+    {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_enforcer_yaw, "vr_adgun_tank_worn_enforcer_yaw"}, // (enftank)
+    {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_enforcer_roll, "vr_adgun_tank_worn_enforcer_roll"}, // (enftank)
 };
 
 } // namespace

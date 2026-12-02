@@ -3452,6 +3452,12 @@ QVR_CVAR(vr_adgun_tank_rope, "0.9", CVAR_ARCHIVE | QVR_RULE) // ... the rope's m
 QVR_CVAR(vr_adgun_tank_worn, "1", CVAR_ARCHIVE | QVR_RULE) // ... armed monsters holding a flamethrower or poison sprayer wear its tank on their back, hosed to it, shootable (QC vr_adtankworn.qc); 0 none
 QVR_CVAR(vr_adgun_tank_worn_side, "7", CVAR_ARCHIVE) // ... that worn tank moved this many units to the wearer's right of its back's middle (beside the worn backpack, the weapon hand's side; 0: in the middle, through the pack)
 QVR_CVAR(vr_adgun_tank_worn_back, "0", CVAR_ARCHIVE) // ... and this many units farther out from the back (in: negative)
+QVR_CVAR(vr_adgun_tank_worn_enforcer_back, "0", CVAR_ARCHIVE) // the enforcer's worn tank (its own, in place of the two above: enftank): this many units farther out (in: negative), from its closed back, or from its worn pack's back while it wears one
+QVR_CVAR(vr_adgun_tank_worn_enforcer_side, "4", CVAR_ARCHIVE) // ... this many units to its right (the weapon hand's side)
+QVR_CVAR(vr_adgun_tank_worn_enforcer_up, "0", CVAR_ARCHIVE) // ... this many units up along its back
+QVR_CVAR(vr_adgun_tank_worn_enforcer_pitch, "0", CVAR_ARCHIVE) // ... tipped (degrees, its top back: positive)
+QVR_CVAR(vr_adgun_tank_worn_enforcer_yaw, "0", CVAR_ARCHIVE) // ... turned (degrees)
+QVR_CVAR(vr_adgun_tank_worn_enforcer_roll, "0", CVAR_ARCHIVE) // ... rolled (degrees)
 QVR_CVAR(vr_adgun_hosecut, "1", CVAR_ARCHIVE | QVR_RULE) // ... a blade (a sword's, an axe's, a knife's, the chainsaw's) swung across the hose between a gun and its tank lying about cuts it: the gun spent, the tank a prop of its own (QC vr_ad_enemyguns.qc "Cutting the hose"); 0 never
 QVR_CVAR(vr_adgun_hose_holstered, "1", CVAR_ARCHIVE | QVR_RULE) // ... a holstered one's hose to the back tank too (one tank for every fuelled gun carried: the last held one's); 0 none, and no tank for holstered ones alone
 QVR_CVAR(vr_adgun_fumigator_poison, "6", CVAR_ARCHIVE | QVR_RULE) // ... the poison it leaves: damage a second (0: none)

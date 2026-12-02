@@ -21,7 +21,7 @@
 //   hero     "0"       its hero plates off, every plate its own (1 or unset: the breastplate, the pauldrons' top row,
 //                      the elbows' and knees' cops each one plate over several columns; vr_agarmor_hero 0: off everywhere)
 // (start, end, rows and the tapers: the cuirass and the limbs' plates; not the helmet or the sleeves; leather: the sleeves)
-// ad_knight: AD's death guard and crossbow knight, one set for both (their rigs' bones the same; else each by its path).
+// ad_death_guard, ad_crossbow_knight: AD's death guard and crossbow knight, each its own (an old shared ad_knight: both's).
 // A beast by its model's path ("progs/dog.mdl"; Quake/vr/vr_beastarmour.cpp): its pieces cuirass, helmet, pauldron,
 // bracer, thigh (_l / _r as above), plate8 and plate9 (slots 8 and 9: the rottweiler's croup and collar, the ogre's back
 // plate and faulds...): offset, rotate, scale, standoff (pushed out from its middle), taper_start / taper_end (along its

@@ -10,4 +10,4 @@ notarget
 spawn "Armed Grunt: Poison Sprayer" 110 30 0 200
 spawn "AD Fumigator" 130 -45 0 160
 cmd vr_ad_test 80
-hint The fumigator's poison sprayer, its own model now: a pistol grip under a rear block, a green-yellow glass tank in a riveted cage, a brass pressure gauge and a red valve wheel on its top rail, a ribbed collar and a flared bell nozzle with a ring of holes. A grunt and a fumigator hold it before you (the main hand on the grip, the other under the cage's front), its hose from the back tank into the fitting at its back; it's in your hand too. Fire it: the poison sprays out of the bell.
+hint The fumigator's poison sprayer, its own model now: a pistol grip under a rear block, a green-yellow glass tank in a riveted cage, a brass pressure gauge and a red valve wheel on its top rail, a ribbed collar and a flared bell nozzle with holes cut through it (and through its mouth); the valve wheel is a rim and spokes, open between. A grunt and a fumigator hold it before you (the main hand on the grip, the other under the cage's front), its hose from the back tank into the fitting at its back; it's in your hand too. Fire it: the poison sprays out of the bell.

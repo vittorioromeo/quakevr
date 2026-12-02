@@ -561,10 +561,12 @@ void VR_AM_Row (float k)
 		G->vr_am_classes = G->VR_AM_CLASSES_ALL_;
 		// vr_am_takes_ranged = 1;
 		G->vr_am_takes_ranged = 1.0f;
-		// vr_am_back_lo = '328 332 0'; // (its power pack's back, low: x -20.3, z 7.8, standing)
-		G->vr_am_back_lo = glm::vec3 (328.0f, 332.0f, 0.0f);
-		// vr_am_back_hi = '343 351 0'; // (... high: x -22.8, z 22.7)
-		G->vr_am_back_hi = glm::vec3 (343.0f, 351.0f, 0.0f);
+		// (enftank: its closed back, drawn since its pack was cut out (enfpack); the old pair, 328 332 / 343 351, were
+		// the cut pack's own vertices, still in the model but drawn by nothing)
+		// vr_am_back_lo = '62 76 0';  // (its back at the belt, x -11.4, z 9.3, standing)
+		G->vr_am_back_lo = glm::vec3 (62.0f, 76.0f, 0.0f);
+		// vr_am_back_hi = '36 82 0';  // (... at the shoulder blades, x -10.2, z 24.8)
+		G->vr_am_back_hi = glm::vec3 (36.0f, 82.0f, 0.0f);
 		// vr_am_anchor = 322;
 		G->vr_am_anchor = 322.0f;
 		// vr_am_anchor_at = '-9.9 -1.6 21.9';
