@@ -194,6 +194,9 @@ QVR_FIELD(weaponinst)  // the weapons' records (QC vr_weaponinst.qc): the main h
 QVR_FIELD(weaponinst2) // the off hand's
 QVR_FIELD(wi_uid)      // a record's id (networked: the hands' STAT_QVR_WEAPONUID*, a prop's U_QVR_WEAPONUID)
 QVR_FIELD(wi_clip)     // a record's magazine
+QVR_FIELD(wi_rv)       // a heavy revolver's record: its chambers (2 bits each: 0 empty, 1 live, 2 spent; QC vr_revolver.qc)
+QVR_FIELD(wi_rv_open)  // its cylinder swung out (networked for a revolver lying about or stuck: U_QVR_SSGOPEN, wpnstate)
+QVR_FIELD(wi_rv_at)    // the chamber under its hammer
 QVR_FIELD(wi_attach)   // a record's attachment (QC vr_attach.qc; vr_attach.cpp: networked by its id, QVR_SVC_WEAPONATTACH)
 QVR_FIELD(wi_attach_inst) // the record of the weapon put on it as its attachment (a dagger: daggerattach), kept while it is on
 QVR_FIELD(vr_ag_main_inst) // an armed grunt's own gun's record, stowed behind its flare gun (kept: embedbay)

@@ -167,7 +167,9 @@ struct qgv_vr_reload
 	float cvarh_vr_reload_volume; // 3338
 	int _3339[37];
 	float cvarh_vr_revolver_shell_pairs; // 3376
-	int _3377[2105];
+	int _3377[492];
+	game::Ent vr_fire_prop; // 3869
+	int _3870[1612];
 	game::Fn ammo_touch; // 5482
 	int _5483[31];
 	game::Fn SUB_Null; // 5514

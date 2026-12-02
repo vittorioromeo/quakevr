@@ -930,6 +930,8 @@ int ownAdded[MAX_SPLITSEATS] = {}; // seat-shared: by seat, its view entities ad
     { return &ve >= &list[0] && &ve < &list[0] + sizeof(list) / sizeof(list[0]); };
     return !among(entities().worldButton) && !among(entities().worldFrontButton) && !among(entities().worldMag) &&
            !among(entities().worldWell) && !among(entities().worldSsgFrame) && !among(entities().worldSsgBarrels) &&
+           !among(entities().rvWorldFrame) && !among(entities().rvWorldCrane) && !among(entities().rvWorldCyl) &&
+           !(&ve >= &entities().rvWorldShell[0][0] && &ve < &entities().rvWorldShell[0][0] + maxWorldRevolvers * 6) &&
            !among(entities().ghost) && !among(entities().ghostHand) && !among(entities().enemyFlash) &&
            !among(entities().worldAttach); // (holsterattach: a lying gun's attachment is not his: not faded nor mirrored)
 }
@@ -3109,6 +3111,122 @@ void setupRevolverParts()
     }
 }
 
+// wpnstate (his VR note vrtesthall_2026-12-02_17-38-46: an embedded revolver opened, let go: "the cylinder will
+// automatically and suddenly reset to this closed position so it doesn't retain its state"): the heavy revolvers lying
+// about, in flight or stuck in a body and not held, whose cylinder is swung out (their record's .wi_rv_open, sent as
+// U_QVR_SSGOPEN's byte 0x80 | the chambers with a shell in from the one under the hammer: vr_server.cpp
+// revolverOpenByte; the live ones first, as many as its clip) drawn swung out in their parts, as in the hand, in place
+// of their own entities (the first maxWorldRevolvers of them). The state is the gun's wherever it is
+// (docs/vr-port/WEAPON_STATE.md).
+void setupWorldRevolvers()
+{
+    int n    = 0;
+    int kept = 0;
+    for (int i = 0; i < cl_numvisedicts; i++)
+    {
+        entity_t* const         e        = cl_visedicts[i];
+        const bool              numbered = e && e >= cl_entities && e < cl_entities + cl_max_edicts;
+        const client::EntityVr* net      = numbered ? client::entityVr(static_cast<int>(e - cl_entities)) : nullptr;
+        if (n < maxWorldRevolvers && net && net->ssgOpen && (net->ssgLoaded & 0x80) && e->model &&
+            e->model->type == mod_alias && modelmeta::is(e->model, modelmeta::Id::VRevolver))
+        {
+            int live = za::max(net->clip, 0);
+            int bits = rvHeldBit | rvOpenBit;
+            for (int k = 0; k < 6; k++)
+            {
+                if (net->ssgLoaded & (1 << k))
+                {
+                    bits |= (live-- > 0 ? 1 : 2) << (2 * k);
+                }
+            }
+            view::ViewEntity gun;
+            gun.ent       = *e;
+            gun.visible   = true;
+            gun.netEntity = static_cast<int>(e - cl_entities); // (drawn with its networked scale and offset, as it is)
+            (void)revolverStep(rvWorld()[n], e->model, bits, 0.f);
+            if (revolverParts(gun,
+                              rvWorld()[n],
+                              bits,
+                              entities().rvWorldFrame[n],
+                              entities().rvWorldCrane[n],
+                              entities().rvWorldCyl[n],
+                              entities().rvWorldShell[n],
+                              -1))
+            {
+                rvWorldSource()[n] = e;
+                if (vr_reload_debug.value >= 1 && developer.value && cl.time >= rvPrinted + 1.0)
+                {
+                    rvPrinted = cl.time;
+                    Con_Printf("revolver: a heavy revolver not in a hand swung out (entity %d), chambers %d, drawn in its parts\n",
+                               static_cast<int>(e - cl_entities),
+                               net->ssgLoaded & 63);
+                }
+                n++;
+                continue; // (not drawn itself)
+            }
+        }
+        cl_visedicts[kept++] = e;
+    }
+    cl_numvisedicts = kept;
+    for (int i = n; i < maxWorldRevolvers; i++)
+    {
+        entities().rvWorldFrame[i].visible = entities().rvWorldCrane[i].visible = entities().rvWorldCyl[i].visible = false;
+        for (view::ViewEntity& sh : entities().rvWorldShell[i])
+        {
+            sh.visible = false;
+        }
+        rvWorldSource()[i] = nullptr;
+    }
+}
+
+// wpnstate (his VR note vrtesthall_2026-12-02_17-38-07: "If I try to put shells into the embedded revolver's open
+// cylinder, even if there are empty spots, it just doesn't work"): a hand holding a gun stuck in a body by its handle
+// (STAT_QVR_EMBED*) has that gun's loading port, as a gun in the hand has its own (placeLoadPort): the server loads a
+// round brought to it into that gun (QC vr_reload.qc VR_Reload_HeldFrame, through VR_PropFire's bracket). The revolver's
+// port swings out with its crane as drawn (embeddedRevolverParts), a super shotgun's with its barrels lying open.
+void embeddedLoadPorts()
+{
+    hands::State& s = hands::current();
+    for (int hand = 0; hand < 2; hand++)
+    {
+        const int stat = cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_EMBEDMAIN : protocol::STAT_QVR_EMBEDOFF];
+        const int num  = stat > 0 ? embedStatEnt(stat) : 0;
+        if (s.loadPortValid[hand] || !embedStatHandle(stat) || num <= 0 || num >= cl_max_edicts)
+        {
+            continue;
+        }
+        const entity_t& e = cl_entities[num];
+        if (!e.model || e.model->type != mod_alias)
+        {
+            continue;
+        }
+        float open = 0.f;
+        if (modelmeta::is(e.model, modelmeta::Id::VRevolver))
+        {
+            open = rvEmbeddedSource()[hand] == &e ? rvEmbedded()[hand].swing : 0.f;
+        }
+        else if (const client::EntityVr* net = client::entityVr(num); net && net->ssgOpen)
+        {
+            open = CLAMP(0.f, vr_reload_ssg_open_angle.value, 80.f);
+        }
+        glm::vec3 at, axis, face;
+        if (!view::modelLoadPort(e.model, open, at, axis, face))
+        {
+            continue;
+        }
+        view::ViewEntity gun;
+        gun.ent               = e;
+        gun.visible           = true;
+        gun.netEntity         = num;
+        s.loadPort[hand]      = view::modelPoint(gun, at);
+        const glm::vec3 way   = view::modelPoint(gun, at + axis) - s.loadPort[hand];
+        s.loadPortAxis[hand]  = glm::length(way) > 1e-4f ? glm::normalize(way) : glm::vec3{0.f};
+        const glm::vec3 out   = view::modelPoint(gun, at + face) - s.loadPort[hand];
+        s.loadPortFace[hand]  = glm::length(out) > 1e-4f ? glm::normalize(out) : glm::vec3{0.f};
+        s.loadPortValid[hand] = true;
+    }
+}
+
 // Whether `ve` is a super shotgun or a heavy revolver drawn in its parts this frame (setupSsgParts,
 // setupRevolverParts): not drawn itself.
 [[nodiscard]] bool drawnInParts(const view::ViewEntity& ve)
@@ -5177,6 +5295,25 @@ bool embeddedRevolverProbe(int hand, float& swing, int& ent, bool& gunInHand)
     return true;
 }
 
+bool worldRevolverProbe(int ent, float& swing, int& shells)
+{
+    for (int i = 0; i < maxWorldRevolvers; i++)
+    {
+        const entity_t* src = rvWorldSource()[i];
+        if (src && static_cast<int>(src - cl_entities) == ent && rvWorld()[i].parts)
+        {
+            swing  = rvWorld()[i].swing;
+            shells = 0;
+            for (const ViewEntity& sh : entities().rvWorldShell[i])
+            {
+                shells += sh.visible ? 1 : 0;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
 float ssgOpenAngle(int hand)
 {
     return hand >= 0 && hand < 2 && entities().weapon[hand].visible &&
@@ -5368,7 +5505,9 @@ int drawGroup(const entity_t* e)
         QVR_DRAW_RANGE(ssgBarrels, VR_DRAW_HELD), QVR_DRAW_RANGE(holsterSsgFrame, VR_DRAW_HOLSTERED),
         QVR_DRAW_RANGE(holsterSsgBarrels, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldSsgFrame, VR_DRAW_LYING),
         QVR_DRAW_RANGE(worldSsgBarrels, VR_DRAW_LYING), QVR_DRAW_RANGE(rvFrame, VR_DRAW_HELD), QVR_DRAW_RANGE(rvCrane, VR_DRAW_HELD),
-        QVR_DRAW_RANGE(rvCyl, VR_DRAW_HELD), QVR_DRAW_RANGE(rvShell, VR_DRAW_HELD), QVR_DRAW_RANGE(sawHandle, VR_DRAW_HELD), QVR_DRAW_RANGE(button, VR_DRAW_HELD),
+        QVR_DRAW_RANGE(rvCyl, VR_DRAW_HELD), QVR_DRAW_RANGE(rvShell, VR_DRAW_HELD),
+        QVR_DRAW_RANGE(rvWorldFrame, VR_DRAW_LYING), QVR_DRAW_RANGE(rvWorldCrane, VR_DRAW_LYING), QVR_DRAW_RANGE(rvWorldCyl, VR_DRAW_LYING),
+        QVR_DRAW_RANGE(rvWorldShell, VR_DRAW_LYING), QVR_DRAW_RANGE(sawHandle, VR_DRAW_HELD), QVR_DRAW_RANGE(button, VR_DRAW_HELD),
         QVR_DRAW_RANGE(frontButton, VR_DRAW_HELD), QVR_DRAW_RANGE(ghost, VR_DRAW_OTHER), QVR_DRAW_RANGE(ghostHand, VR_DRAW_OTHER), QVR_DRAW_RANGE(muzzleFlash, VR_DRAW_HELD),
         QVR_DRAW_RANGE(enemyFlash, VR_DRAW_OTHER), QVR_DRAW_RANGE(adBolt, VR_DRAW_HELD), QVR_DRAW_RANGE(attach, VR_DRAW_HELD),
         QVR_DRAW_RANGE(holsterAttach, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldAttach, VR_DRAW_LYING),
@@ -7533,6 +7672,8 @@ extern "C" void VR_SetupViewEntities()
         adcrossbow::frame(entities().weapon, entities().adBolt); // AD support: the crossbow's string and bolt
         adweapons::spinFrame(entities().weapon);                 // AD support: the Widowmaker's barrels turning
         setupRevolverParts();
+        setupWorldRevolvers(); // (after the hands': a stuck revolver held is drawn in the hand's parts)
+        embeddedLoadPorts();
         setupWorldSsgs();
         patchModelFlags();
     }

@@ -92,7 +92,8 @@ enum Holster : int
 // Weapons lying in the world near the player that show their ammo screen and button (the nearest).
 constexpr int maxWorldWeapons = 48; // (vr_weapon_world_attach_max of them; their range vr_weapon_world_attach_range)
 constexpr int maxWorldRails = 32; // (bayomounts: the bayonet's mounts on guns in the world, within vr_attach_mount_dist)
-constexpr int maxWorldSsgs = 4;   // super shotguns lying about broken open, drawn open (setupWorldSsgs)
+constexpr int maxWorldSsgs      = 4; // super shotguns lying about broken open, drawn open (setupWorldSsgs)
+constexpr int maxWorldRevolvers = 2; // heavy revolvers lying about or stuck swung out, drawn so (setupWorldRevolvers)
 
 // The guns' loading ports (immersive reloading; docs/vr-port/RELOAD.md): where a round held in the other hand goes
 // in, in the model's space (+x forward, +y left, +z up, frame 0; mirrored with the model in the off hand): the shotgun's
@@ -389,6 +390,10 @@ struct Entities
     view::ViewEntity rvCrane[2]; // hammer and trigger, the crane, the cylinder and the shells in its chambers
     view::ViewEntity rvCyl[2];
     view::ViewEntity rvShell[2][6];
+    view::ViewEntity rvWorldFrame[maxWorldRevolvers]; // and lying about or stuck, swung out (setupWorldRevolvers)
+    view::ViewEntity rvWorldCrane[maxWorldRevolvers];
+    view::ViewEntity rvWorldCyl[maxWorldRevolvers];
+    view::ViewEntity rvWorldShell[maxWorldRevolvers][6];
     view::ViewEntity sawHandle; // the chainsaw's cord's handle out of its seat (vr_chainsaw.cpp handleEntity)
     view::ViewEntity button[2];
     view::ViewEntity frontButton[2]; // the grappling gun's second button, near the muzzle (the reel-in)
@@ -478,6 +483,7 @@ decltype(auto) Entities::members(F&& f)
              zip(holsterSsgFrame, holsterSsgBarrels),
              zip(worldSsgFrame, worldSsgBarrels),
              zip(rvFrame, rvCrane, rvCyl, rvShell),
+             zip(rvWorldFrame, rvWorldCrane, rvWorldCyl, rvWorldShell),
              sawHandle,
              button,
              frontButton,
@@ -1282,7 +1288,9 @@ struct SeatView
     RevolverDrawn rvHands[2];
     RevolverDrawn rvEmbedded[2]; // embedghost: a heavy revolver stuck in a body, held by the hand (setupRevolverParts)
     const entity_t* rvEmbeddedSource[2]{}; // its own entity, drawn in entities.rv* in its place this frame (its blood's key)
-    Entities entities;
+    RevolverDrawn rvWorld[maxWorldRevolvers]; // wpnstate: heavy revolvers lying about or stuck, swung out (setupWorldRevolvers)
+    const entity_t* rvWorldSource[maxWorldRevolvers]{}; // their own entities, drawn in entities.rvWorld* in their place
+    Entities        entities;
     // (mpsmooth) the player's origin the entities were set up from (VR_SetupViewEntities): view::netDrawnShift
     glm::vec3 drawnFrom{0.f};
     bool      drawnFromValid{false};
@@ -1361,7 +1369,9 @@ inline const entity_t* (&rvEmbeddedSource())[2]
 {
     return seatView().rvEmbeddedSource;
 }
-inline Entities& entities()
+inline RevolverDrawn (&rvWorld()) [maxWorldRevolvers]
+{ return seatView().rvWorld; } inline const entity_t* (&rvWorldSource()) [maxWorldRevolvers]
+{ return seatView().rvWorldSource; } inline Entities& entities()
 {
     return seatView().entities;
 }
