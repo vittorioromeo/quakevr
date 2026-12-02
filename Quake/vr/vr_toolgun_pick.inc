@@ -234,7 +234,7 @@ void toolArmour(edict_t* e, float armour, float pieces)
         return;
     }
     pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
+    pr_global_struct->self = EDICT_TO_PROG(progs::seatPlayer());
     G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
     G_FLOAT(OFS_PARM1)     = static_cast<float>(za::clamp(static_cast<int>(armour), 0, 4));
     G_FLOAT(OFS_PARM2)     = static_cast<float>(za::clamp(static_cast<int>(pieces), 0, 2));
@@ -267,7 +267,7 @@ void armedArmour(edict_t* e)
     if (const func_t infect = qvr::progs::findFunction("VR_Infect_Toolgun"); infect && !e->free)
     {
         pr_global_struct->time = qcvm->time;
-        pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
+        pr_global_struct->self = EDICT_TO_PROG(progs::seatPlayer());
         G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
         G_FLOAT(OFS_PARM1)     = vr_toolgun_armed_infected.value;
         PR_ExecuteProgram(infect);
@@ -276,7 +276,7 @@ void armedArmour(edict_t* e)
     if (const func_t elite = qvr::progs::findFunction("VR_Attr_Toolgun"); elite && !e->free)
     {
         pr_global_struct->time = qcvm->time;
-        pr_global_struct->self = EDICT_TO_PROG(progs::playerEdict());
+        pr_global_struct->self = EDICT_TO_PROG(progs::seatPlayer());
         G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
         G_FLOAT(OFS_PARM1)     = vr_toolgun_armed_elite.value;
         PR_ExecuteProgram(elite);

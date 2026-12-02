@@ -865,10 +865,10 @@ void turn(float x)
 }
 
 // How fast an enemy's shove slides you now (QC vr_enemyshove.qc .vr_eshove_speed; 0 .. 1: a run's 320 units/s and
-// more), the local player's on this machine's server (a coop guest's own slide is the host's to read: none here).
+// more), the seat's player's on this machine's server (a coop guest's own slide is the host's to read: none here).
 [[nodiscard]] float shoveSlide()
 {
-    edict_t* player = qvr::progs::playerEdict();
+    edict_t* player = qvr::progs::seatPlayer();
     if (player == nullptr)
     {
         return 0.f;

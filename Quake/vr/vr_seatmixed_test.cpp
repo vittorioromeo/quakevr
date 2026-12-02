@@ -85,6 +85,9 @@
 #include "vr_avatar.hpp"
 #include "vr_move.hpp"
 #include "vr_server.hpp"
+#include "vr_reloadstudio.hpp"
+#include "vr_rigstudio.hpp"
+#include "vr_weaponstudio.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Fabs.hpp"
@@ -129,7 +132,9 @@ enum class Step
     Hurt,     // vr_hurt on seat 2's slot: its health (the server's, its client's), its damage flash; seat 1's kept
     HeadFire, // (phase 4) seat 1 fires in the headset (the mock controller's trigger): its magazine or shells go down
     HeadHurt, // vr_hurt on seat 1's slot: its health; seat 2's kept
-    Audio,    // the sounds of both listeners: shared, then his own output (the test's sink), each output measured
+    Tools, // (deskseattools) each seat's tools ask its own player (progs::seatPlayer); the toolgun's god cheat run as
+           // seat 2 gods seat 2 only; the studios (seat 1's dev tools) stay shut for seat 2
+    Audio, // the sounds of both listeners: shared, then his own output (the test's sink), each output measured
     AudioCost, // the mixer's cost with his own mix, under a load of looping sounds
     MenuOpen,  // Escape on the desktop: seat 2's own menu, in its view; seat 1's game goes on (it walks, no pause)
     MenuClose, // Escape again: seat 2's menu shut
@@ -221,6 +226,7 @@ struct MixedTest
     int          menuDraws = 0, conDraws = 0; // the menu's draws in a seat's view, the desk console's, as a step began
     bool         walking = false;             // seat 1's +forward held (its game goes on under seat 2's menu)
     int          total   = 0;                 // the test's frames
+    int          mark    = 0;                 // (deskseattools) the tools step's phase
     SDL_Scancode tapCode = SDL_SCANCODE_UNKNOWN; // a tapped key to let go at frame tapUpAt (0: none)
     SDL_Keycode  tapSym  = SDLK_UNKNOWN;
     int          tapUpAt = 0;
@@ -1339,8 +1345,55 @@ void testFrame()
             }
             check(true, va("seat 1 took the damage (health %.0f -> %.0f)", t.health0, playerOf(0)->v.health));
             check(playerOf(1)->v.health == t.health1, va("seat 2's health kept (%.0f)", playerOf(1)->v.health));
+            go(Step::Tools);
+            return;
+        case Step::Tools:
+        {
+            // (the toolgun's Cheats page runs its command as the menu's seat: `seat 2 god 1` is that path's command)
+            const auto godded = [](const int s) { return (static_cast<int>(playerOf(s)->v.flags) & FL_GODMODE) != 0; };
+            if (t.frames == 1)
+            {
+                edict_t* own[2] = {nullptr, nullptr};
+                for (int s = 0; s < 2; s++)
+                {
+                    const Scope in(at(s));
+                    own[s] = progs::seatPlayer();
+                }
+                check(own[0] == playerOf(0) && own[1] == playerOf(1),
+                      "each seat's tools ask its own player (seat 1's scope: seat 1's, seat 2's: seat 2's)");
+                check(!godded(0) && !godded(1), "neither player in god mode yet");
+                Cbuf_AddText(
+                    "seat 2 god 1\nseat 2 vr_weaponstudio_open\nseat 2 vr_rigstudio\nseat 2 vr_reloadstudio open\n"
+                    "seat 2 vr_armourstudio_window open\n");
+                return;
+            }
+            if (t.mark == 0)
+            {
+                if (!godded(1))
+                {
+                    return;
+                }
+                check(!godded(0), "the god cheat run as seat 2 gods seat 2 only (seat 1 not)");
+                {
+                    const Scope in(at(1));
+                    check(progs::seatPlayer() == playerOf(1) && godded(1),
+                          "seat 2's scope reads its own god mode on (the toolgun Cheats page's source)");
+                }
+                check(!weaponstudio::active() && !rigstudio::active() && !reloadstudio::open(),
+                      "the studios (seat 1's dev tools) stay shut when seat 2 asks");
+                Cbuf_AddText("seat 2 god 0\n");
+                t.mark = 1;
+                return;
+            }
+            if (godded(1))
+            {
+                return;
+            }
+            check(!godded(0), "seat 2's god mode off again, seat 1's untouched");
+            t.mark = 0;
             go(Step::Audio);
             return;
+        }
         case Step::Audio:
             audioFrame();
             return;

@@ -1,0 +1,7 @@
+# holster_anchor: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Equipment Anchor Headset: holsters and pouches follow where you face
+map vrtesthall
+god
+notarget
+cvar vr_gear_anchor 1
+hint Lean, twist your hips and walk: holsters and pouches stay in the same place relative to where you face; a quick glance sideways doesn't move them.
