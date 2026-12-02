@@ -16974,3 +16974,8 @@ hands moves both hands one way, left when the main hand is the left one.
   (their shift is unchanged by this branch), so the 4 u knee check fails on origin/next as well. Left as is: either the
   check's 4 u goes down to what he accepts in VR/flat, or a row changes; his call. New scene `flat_stomp_side`.
 - **Files:** vr_flatkick.cpp/.hpp (stompSide, handsShift, handsTurn, apply), vr_flatkick_stompgun.cpp.
+- **stompknee (follow-up, branch agent/stompknee, 2026-12-03):** his answer, "please keep my values". The test's knee
+  limit (`kneeClear`) goes from 4 u to 1.5 u, just under the worst with his rows. The five cases: nail pistol 3.27,
+  shotgun 2.38, two shotguns 2.80, super shotgun (right) 1.91, super shotgun (left) 3.62. (The 2.4 worst first reported
+  for stompside left out the right-hand super shotgun case: its line wrapped in the filtered output.) The check stays,
+  so a change that pushes the knee into a gun still fails. vr_flat_kick_stomp_gun_test 30/0.
