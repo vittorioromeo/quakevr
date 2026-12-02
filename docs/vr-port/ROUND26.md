@@ -16389,3 +16389,7 @@ string literal of the commit compared old vs new per file: `main` was the only r
 slider_step: a stale filter, not the menu: startupfast 6f6ed16c75's start-up trace notes "slow (N ms): vr_menu_slider_step
 ...", which the test read as a value; it now reads only the command's own `vr_menu_slider_step: ... shown` lines.
 Tests: the 9 cases 9/0 alone on a clean build.
+
+## glslguard
+
+qvr_checks `glsl_main` (part of `all`): every raw-string shader stage with `#version` (pieces joined by macros count as one; a `...Prelude` string is a shared head and exempt) and every .glsl file must define `void main(`, and none may declare `void <name>Main(`. Shader compile/link failures now print `ENGINE ERROR: ...` (what the ship smoke in ship_next.sh greps), and `gfx::reportFailures` repeats them once at VR_NewMap, because the start-up ones print before the autoexec line that run.ps1 trims its log to. Proven by re-breaking vr_bloom (check: 4 stages named) and vr_gfx_gl (run: 31 programs reported); both reverted.
