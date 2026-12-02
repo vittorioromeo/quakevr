@@ -16024,3 +16024,105 @@ before the fix), seat_opts_test 13/0, 15/0, 17/0 (2-4 seats), vr_sight_front_tes
   Plain (PCH, no cache): clean 48.3 -> 41.0 s, wide header 17.2 -> 19.3 s.
 - Checked: Windows Release and release-lto 0 warnings; linuxcheck OK (WSL, 0 warnings, after teaching the script X11's `Success` macro); Android native build OK (176 unity groups; SDL's one deprecation warning); smoke e1m1 exit 0;
   the 5 seeded state-hash scenes identical unity on/off; compdb still one entry a file (1679, no unity file).
+## Faster hub start, part 3: where his 7.5 s goes; nothing shipped yet (branch agent/startupfast3, 2026-12-02)
+
+His log (build 55764b3, flat, first map drawn 7.54 s) against the same start here (hidden mock, -flatscreenmode, **his
+ironwail.cfg as the game's config and his tunables.cfg** (not exec'd after the test config as parts 1-2 did), his 339
+autosaves, sound on; scratch/sf3_measure.sh). Here the whole start is 3.5-3.9 s: every phase of his is 1.5-5x ours.
+
+| phase (ms) | his log | here, best of 4 |
+|---|---|---|
+| VR init | 359 | 100 |
+| vr_migrate_config | 314 | under 20 (not traced) |
+| spawn worldspawn | 1614 | 606 |
+| limbs and hulls | 2049 | 362 |
+| sounds precached | 263 | 406 |
+| R_NewMap (view models / gun anchors) | 869 (295 / 205) | 411 (95 / 53) |
+| first map drawn | 7543 | 3513 |
+
+- **vr_migrate_config is not a migration** (his config is already version 227: migrateConfig returns at once). Timed
+  inside: migrate 0.0, trackConfig 7.6, tunablesTakeConfigLines 0.8, tunablesLoad 0.2 ms. The 314 ms is **the window's
+  first present** landing in it: tunablesLoad's "2 tuning constants set off..." line redraws the console, and that
+  frame's SDL_GL_SwapWindow takes 200-300 ms. Measured here: glFinish before it 0.6-2 ms (the GPU idle: not shader
+  work), the swap 204-218 ms, the same after a 600 ms sleep before it (a fixed, synchronous cost of the first present:
+  the driver's swap chain, not something that overlaps). His frame 2 (the first after the window shows) pays it.
+  Moving or skipping the print only moves it; a version stamp gains nothing (it exists). Left as is.
+- **Limbs and hulls** (362 ms here): probes (the dispensers' kinds spawned, their models precached) 194-236 ms, the 170
+  limb models 141-164 ms (each ~0.9 ms: skin 0.25, normal map 0.4 incl. posting, draw lists 0.1). Why his grew (873 ->
+  2049) is not reproduced: the same code here is 360-620 ms run to run; the phase posts work to the pool and waits for it
+  (limb files, normal maps) and his machine had builds running. The background cache warm-up is not it (it never runs
+  during a map load; measured with vr_cache_warmup_debug 2: 390 ms).
+- **Sounds precached**: 534 sounds, 417-432 ms; **352 ms of it is VR_SndBandLimit** (vr_snd_fullband's windowed-sinc
+  copy, 516 sounds). Tried: the band-limiting batched over the precache (S_BeginPrecaching..S_EndPrecaching: each sound's
+  copy posted to the pool in 8192-output chunks, its fullband offset 0 until the join, the same arithmetic so the same
+  samples): **no gain measured here** (415 ms best of 3) -- the pool's threads did not take the chunks before the join
+  in these runs (to look into: the jobs' priority in low-impact runs, Future::get running the chunks itself). Not
+  committed: scratch/sf3_bandlimit_batch.patch in the dagger tree. A disk cache of the copies (keyed by the sound's
+  bytes and rate) or a SIMD inner loop (4-8 lanes; not bit-identical) are the other routes.
+- **Alias model loads** (worldspawn's and the limbs'): 546 models, 880-970 ms here: skins 230-280, normal maps 290-345
+  (posting the made ones 140-150, authored files 100), md5/md3 replacements 120, draw lists 85-90. The biggest single
+  ones: vrbody.mdl 82 ms, v_ksword.mdl 44, hand_rig.mdl 24, the crates and barrel 14-16 each.
+- Not reached (budget): deferring the limb models' loads past the first frame (a cut before then would load its limb
+  at once), R_NewMap's view models / gun anchors, VR init.
+- Tools (scratch, not committed): sf3_measure.sh / sf3_multi.sh / sf3_table.py (his config as the game's), the
+  instrumentation patch sf3_instrumentation.patch (SF3PROF=1: per-model SFPROF lines, every VR_TimeAdd as SFT, per-sound
+  SFSND, the swap's and glFinish's time; SF3SLEEP=n sleeps before the first present).
+
+## Rope hands off the holds in third person, ropefix4 (branch agent/ropefix4, 2026-12-02)
+His flat note 2026-12-02 item 2 (fb1127n/rope_broken_1202.webp: third person, the hands off the wrists and off the rope).
+- Not reproduced as he saw it, and no breaking commit found: every vr_rope_flat_test mode (first person, third person,
+  his ironwail.cfg exec'd, 360 Hz fixed frames, real time at host_maxfps 360, toolgun-strung ones) gives the same
+  numbers at 9c4c61ba8 (ropeleft, his promoted rope tunables set) and on next; his own exe (built 2026-12-02 00:56,
+  25ffa1e2e) gives byte-for-byte the same verdict lines as a clean build of that commit. So no stale build either.
+- Found and fixed: flat play's keepOnArm (vr_view_hands.cpp, flathold3) pulls a hand drawn on a hold back towards its
+  own place when its wrist is past the arm's reach, the shoulder taken from the drawn view's place
+  (r_refdef.vieworg) plus the last solve's shoulder from it. With the view away from the eyes (the third-person camera
+  moving, the orbit aid, a screenshot's frame) that shoulder was off by the camera's move: in third person on an
+  upright rope, pole or chain the hands were pulled 13..58 units off the hold (off the rope, the arm not following:
+  "off the wrists"); after every review screenshot both hands 15..67. Now embedReachNow's shoulder is kept from the
+  head the body is posed under (vr_avatar.cpp armEase.reachHead: pose's head with the view's ride; keepOnArm's
+  reachHead(): hands::current().head + flatplay::bodyRide). The pre-existing cause (also at 9c4c61ba8), not a regression.
+- Test: vr_rope_flat_test, every frame on it (flatPoseSample): no hand drawn on its hold pulled off it by more than
+  0.5 (view::holdPulled, a new test aid). With next's reference, third person: rope 55, pole 27, climb3 58, chain 13
+  (FAIL); strung/strungpole 0. Fixed: 0 in every mode, first and third person (rope 13/0, pole 12/0, climb3 12/0,
+  chain 8/0, strung 10/0, strungpole 10/0, each both ways).
+- Still open: the review grids' "hanging, his eyes" shot still has one hand off the rope/pole (on its wrist now): it
+  is in the approved ropeclimb3c/3d shots too; not explained. If his breakage was something else (a state left by an
+  earlier action in his session: a mantle, a wall jump, crawling), his steps to get it would let a test catch it.
+- Shots: C:/OHWorkspace/qvr-kit/review/ropefix4/after_{rope,pole,chain,strung,strungpole}.png (first person),
+  after_tp_{rope,strungpole}.png (third person).
+## walljump3: no wall jump mantling or out of water; a real push off; the foot on the wall; a solid kick (branch agent/walljump3, 2026-12-02)
+- His flat note 1 (words_1202flat.md): wall jumps fired as he mantled or climbed out of water; an upright jump into a
+  wall could be a plain double jump; the drawn leg went into the wall; a "bouncing ball or trampoline" sound.
+- Why it fired: (1) sv_user.c ran VR_ClassicWallJump only on the walk branch, so swimming and the water jump out never
+  followed the jump key: the swim's held jump came back as a "new press" the frame he rose to waterlevel 1 by the pool's
+  edge, and the edge (a wall within reach) took it. (2) Flat ladders, ropes and holds on brush models/props are not
+  hangPath (moving holds), so a press there (a rope's jump off, a ladder's push off) ran the step. (3) A ledge's face
+  (a mantle block, the pool's edge) is a wall to the step: a press re-tried at a ledge kicked off it.
+- Fixes: walljump::hold (vr_walljump.hpp): in water or a water jump out (any waterlevel in the air), any climb phase
+  (climb::climbing: hanging, slipping, mantling, still or moving holds; pmove's hang and mantle moves too), not walking:
+  the key followed, the count given back, and no wall jump for vr_walljump_grace (0.5 s; the cooldown held up, so no new
+  state). sv_user.c calls the step on the swim and water-jump branches too. A wall counts only where a line
+  vr_walljump_ledge (16) over his box's top meets it (lower: a ledge, the mantle's reach is eyes + 24).
+- Push off: bankShot adds at least vr_walljump_out_speed (150 u/s) straight off the wall (the along part cut to stay
+  within the top speed). Measured: that push alone did not survive: Quake's air control with forward held into the wall
+  cancelled 150 u/s in 4 frames. walljump::keepOff drops the wish's part back into the wall within
+  vr_walljump_cooldown of a wall jump (SV_AirMove's VR_WallJumpWish and pmove's airMove alike).
+- Foot: walljump::leg traces from the hip out past the foot (worldtrace::world, the client's): the foot plants
+  vr_walljump_leg_gap (1.5) off the face. The sound: wallKick played Material::Soft heavy (soft_h*, Kenney's
+  impactSoft_heavy) on stone, plus a hand's grab. Now a boot's heavy step (vr/step_boot*) and the material's heavy knock
+  (wood_h, metal_h, stone: vr/step_thud*); stomp's floor case shares it.
+- Test: vr_walljump_test cases 8-10 + the sound table: upright (>= out speed off the wall; the foot 1.6 off the wall,
+  never behind), mantling (vrtesthall's 72 block, re-press in the air; flat mantles onto it), out of the water (pool,
+  jump mashed; flat gets out). Flat 64/0, headset 62/0. With ledge/grace off the water case wall-jumps (the test bites).
+  New tunables (Tunables > Movement > Wall Jumps): vr_walljump_out_speed, _ledge, _grace, _leg_gap.
+
+## uwmenu: the underwater warp no longer distorts the menu on a flat screen (branch agent/uwmenu, 2026-12-02)
+
+Flat screen under water: the post-process warped the whole window, menu, console and HUD included. SCR_UpdateScreen now clears the target alpha after GL_Set2D (VR_WaterUiMaskBegin, vr_water.cpp) and the 2D layer draws with the canvas blend (VR_CanvasBlend, separate alpha), so alpha = 2D coverage; the post-process (WaterParams.w) keeps any covered pixel unwarped (a fade too: the dimmed world behind a menu is not warped). Headset eyes already drew their UI after the post; the VR window mirror is unchanged. Check: vrtutorial setpos 3920 800 120, togglemenu, screenshot, with and without vr_water_wobble 0 / vr_water_underwater 0: menu text and box pixels equal (before: text edges and box borders shifted). water_view_test 4/0.
+## mantlehands (posebake)
+vr_flat_mantle_hand_back (default 1, 0..8 units) shifts the mantle palm/elbow toward the lip edge in mantlePlant. Default 1 not 2: the 4-lip elbow-fold check (min 40 deg) tightens ~7 deg/unit, so its floor is now 34. flatmantle 43/0.
+
+(uwmenu follow-up) Splitscreen: each seat pass clears its tile alpha after its view and masks its HUD/menu; the shared 2D layer adds to it (VR_WaterUiMaskFrame/Begin(clear)/End). New vr_water_ui_test (Debug > Tests; Misc/quakevr/water_ui_test.sh): every view forced wet, menu open, the window read back masked / unmasked / no warp: flat 2/0 (masked 799 px off, unmasked 66575), 2 seats 2/0 (267 vs 68301). VR window mirror unchanged (headset: no mask).
+
+(uwseat, uwmenu follow-up; branch agent/uwseat, 2026-12-02) Splitscreen's underwater warp is per seat: each tile is warped by its own view only (one seat in water, the other dry: only the first tile wobbles and blurs; before, the last seat's state warped the whole window or nothing). SCR_DrawSeatPass records each seat's warp after its view (VR_WaterSeatDrawn: wobble, blur, projection, axes, its tile); GL_PostProcess draws the post once per tile, scissored, with that seat's uniforms and the new WaterTile (location 15, vr_glsl.h: the wobble's directions, aspect and clamp in the tile; the taps kept in it). The window is still drawn once in all (a gap no tile covers, scr_splitlayout 4 with 3 seats, gets one unwarped draw first). The post-process is on or off for the whole frame in splitscreen (every view's target the same), from the seats' last frame: a seat going under warps a frame late. Single view and VR: the same math (WaterTile 0: the whole view). New profiler GPU scope "post-process". Test aid: vr_water_seat_test <wet seats mask> (Debug > Tests: Underwater Warp per Seat Test, Hold Seat 1 Under Water, Release), `hold` keeps the seats so (-1 ends it). Tests: Misc/quakevr/water_ui_test.sh 16/0 (flat 2/0, split 2/0, seat 1 wet 3/0: tile 1.60% of pixels changed by the warp, the dry tile 11 px; seat 2 wet 3/0; both wet 3/0; both dry 3/0). Cost (2 seats, e1m1, 960x540 mock, busy machine, Release): post-process GPU 0.114-0.117 ms before (one whole-window draw) vs 0.089-0.113 after (two tile draws); frame times swung 5.5-17.8 ms from the machine's load, so no frame-ms claim.

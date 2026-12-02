@@ -2233,9 +2233,9 @@ QVR_TUNABLE(vr_flat_kick_jump_push, "1.2") // Jumping kick: its push, times the 
 QVR_TUNABLE(vr_flat_kick_jump_damage, "1.2") // Jumping kick: its damage, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_stomp_pitch, "50") // Stomp (kickstomp): the camera's pitch (degrees down) from which the kick key stomps instead of kicking (on the ground; 90: never).
 QVR_TUNABLE(vr_flat_kick_stomp_ahead, "8") // Stomp: units ahead of the player's middle where the foot comes down.
-QVR_TUNABLE(vr_flat_kick_stomp_radius, "8") // Stomp: units around that spot a knocked-down enemy or a corpse must lie within to be stomped.
-QVR_TUNABLE(vr_flat_kick_stomp_damage, "1") // Stomp: its damage, times a punch's (Melee: Fist Damage times the melee multiplier and quad's).
-QVR_TUNABLE(vr_flat_kick_stomp_stamina, "0.5") // Stomp: its stamina, times the front kick's (a miss pays Blows: Miss Stamina of it).
+QVR_TUNABLE(vr_flat_kick_stomp_radius, "1") // Stomp: units around that spot a knocked-down enemy or a corpse must lie within to be stomped.
+QVR_TUNABLE(vr_flat_kick_stomp_damage, "1.5") // Stomp: its damage, times a punch's (Melee: Fist Damage times the melee multiplier and quad's).
+QVR_TUNABLE(vr_flat_kick_stomp_stamina, "0.4") // Stomp: its stamina, times the front kick's (a miss pays Blows: Miss Stamina of it).
 QVR_TUNABLE(vr_flat_kick_stomp_foot_up, "3") // Stomp: units the drawn foot comes down over the floor or the body stomped.
 QVR_TUNABLE(vr_flat_kick_stomp_body, "0.3") // Stomp: the share of the kick's trunk lean and view move (back, down, roll) a stomp makes.
 QVR_TUNABLE(vr_flat_kick_stomp_raise_time, "0.18") // Stomp (stomp2): Seconds the stomping knee takes up (the raise; the stomp's first part).
@@ -2243,7 +2243,7 @@ QVR_TUNABLE(vr_flat_kick_stomp_raise_ease, "2") // Stomp (stomp2): The raise's e
 QVR_TUNABLE(vr_flat_kick_stomp_knee, "70") // Stomp (stomp2): Degrees the thigh rises over level at the raise's top (the knee up).
 QVR_TUNABLE(vr_flat_kick_stomp_fold, "140") // Stomp (stomp2): Degrees the knee folds the shin back off the thigh's line at the raise's top (thigh angle minus this is the shin's: 90 under it hangs the foot straight down).
 QVR_TUNABLE(vr_flat_kick_stomp_raise_fwd, "0") // Stomp (stomp2): Units the raised foot (and the knee with it) sits forward of where Knee Height and Knee Fold put it.
-QVR_TUNABLE(vr_flat_kick_stomp_hold_time, "0.12") // Stomp (stomp2): Seconds the knee holds at the top before the foot comes down (the split-second hold).
+QVR_TUNABLE(vr_flat_kick_stomp_hold_time, "0.02") // Stomp (stomp2): Seconds the knee holds at the top before the foot comes down (the split-second hold).
 QVR_TUNABLE(vr_flat_kick_stomp_time, "0.08") // Stomp (stomp2): Seconds the foot takes from the top down onto the target; the game's stomp lands at its end (the contact frame).
 QVR_TUNABLE(vr_flat_kick_stomp_accel, "2.5") // Stomp (stomp2): The stomp's ease in (1 linear; higher: slow off the top, fastest at the contact: a forceful landing).
 QVR_TUNABLE(vr_flat_kick_stomp_overshoot, "1.5") // Stomp (stomp2): Units the foot drives on past the target at the contact before it settles back (0: none).
@@ -2265,8 +2265,8 @@ QVR_TUNABLE(vr_flat_kick_stomp_sound_volume, "1") // Stomp (stomp3): The stomp's
 QVR_TUNABLE(vr_flat_kick_stomp_push_depth, "6") // Stomp (stomp3): Units the foot follows a body down past its top after the contact (pushing it in, held to the recovery); on the floor the Overshoot's bounce.
 QVR_TUNABLE(vr_flat_kick_stomp_push_down, "180") // Stomp (stomp3): Units a second the stomped ragdoll or prop is pushed down where the foot lands.
 QVR_TUNABLE(vr_flat_kick_stomp_push_along, "60") // Stomp (stomp3): Units a second the stomped ragdoll or prop is pushed along the stomp (forward, level).
-QVR_TUNABLE(vr_flat_kick_stomp_limb_damage, "2.5") // Stomp (stomp3): Times the stomp's damage on a dead ragdoll's poppable limb or head (pops them sooner).
-QVR_TUNABLE(vr_flat_kick_stomp_aim_share, "0.3") // Stomp (stomp3): The share of the way from Ahead to where the crosshair meets the floor the stomp's target moves (0: always Ahead).
+QVR_TUNABLE(vr_flat_kick_stomp_limb_damage, "3.5") // Stomp (stomp3): Times the stomp's damage on a dead ragdoll's poppable limb or head (pops them sooner).
+QVR_TUNABLE(vr_flat_kick_stomp_aim_share, "0.6") // Stomp (stomp3): The share of the way from Ahead to where the crosshair meets the floor the stomp's target moves (0: always Ahead).
 
 // Flatscreen > Hand Swap (vr_flatswap.cpp; vr_flat_swap_anim)
 QVR_TUNABLE(vr_flat_swap_in, "0.15") // seconds the hands take to meet (the swap is sent as they do)
@@ -2456,7 +2456,7 @@ QVR_TUNABLE(vr_flat_crawl_pull, "0.35") // and how far ahead it pulls back to al
 QVR_TUNABLE(vr_flat_crawl_out, "0.15") // and how far out at its own side (-0.5..1, a share of the arm)
 QVR_TUNABLE(vr_flat_crawl_down, "0.25") // and how far below its shoulder, on the floor (-0.5..1, a share of the arm)
 QVR_TUNABLE(vr_flat_crawl_lift, "0.12") // and how high it lifts reaching forward (0..0.5, a share of the arm)
-QVR_TUNABLE(vr_flat_crawl_gun_share, "0.35") // crawlarm: a hand holding a weapon in one hand moves with this share of its side's crawl stroke, its aim kept (0..1)
+QVR_TUNABLE(vr_flat_crawl_gun_share, "0.4") // crawlarm: a hand holding a weapon in one hand moves with this share of its side's crawl stroke, its aim kept (0..1)
 QVR_TUNABLE(vr_flat_crawl_pitch, "10") // and its fingers this far below level (degrees, -90..90)
 QVR_TUNABLE(vr_flat_crawl_roll, "-60") // and rolled this far (degrees, -180..180; mirrored for the left hand)
 QVR_TUNABLE(vr_flat_crawl_knee, "0.35") // the crawl: how far a drawn-up leg's foot comes towards its hip, a share of the leg (0..0.7)
@@ -2523,6 +2523,7 @@ QVR_TUNABLE(vr_flat_mantle_elbow_ease, "0.08") // mantle3: on a flat mantle (the
 QVR_TUNABLE(vr_flat_mantle_catch, "0.15") // mantle4: seconds a flatscreen mantle's body waits where it caught the ledge before it rises (the hands reaching up onto it, the arms almost straight; 0..0.4): all of it for a top a forearm or more over the shoulders, less for a lower one, none for one under them (vr_climb.cpp flatMantle). 0: off
 QVR_TUNABLE(vr_flat_mantle_rise_ease, "0.35") // mantle4: then the share of the rest of its time (0..0.9) the body takes to come up to speed from still: it rises gradually as the arms fold (pmove::mantleStep). 0: at once, as before
 QVR_TUNABLE(vr_flat_mantle_release_rise, "1") // mantle4: the hands on the ledge let go once the shoulders are this many upper arms over its top (0..2; 1: the torso at the ledge, the upper arms upright over the elbows), the arms easing back to their own pose (vr_climb.cpp mantlePlant; vr_flat_mantle_release lets go first if it comes first). 0: off
+QVR_TUNABLE(vr_flat_mantle_hand_back, "1") // mantlehands: the hands on the ledge sit this many units back toward its edge (0..8; flat and third person; 0: as before)
 QVR_TUNABLE(vr_flat_mantle_release_time, "0.2") // mantle4: seconds the hands take to ease back to their own pose from the ledge (0.05..0.6; 0.12 before)
 QVR_TUNABLE(vr_flat_mantle_elbow_rate, "360") // mantle3: and turns at most this fast (degrees a second): no flip in a frame
 QVR_TUNABLE(vr_flat_ladder_speed, "100") // flatscreen ledge ladder (vr_flat_ladder): how fast he climbs up or down it (units/s, 20..400)
@@ -3429,13 +3430,16 @@ QVR_TUNABLE(vr_walljump_max, "3") // wall jumps in one airtime at most (the grou
 QVR_TUNABLE(vr_walljump_same_wall, "30") // degrees: a wall facing within this of the last one jumped off is the same wall, and gives no second jump that airtime (0: no such rule)
 QVR_TUNABLE(vr_walljump_restitution, "0.8") // the bounce: his way into the wall turned out times this (1: the angle out is the angle in, a mirror's; less: out flatter along the wall)
 QVR_TUNABLE(vr_walljump_keep, "0.9") // the share of his speed along the floor the wall jump keeps
-QVR_TUNABLE(vr_walljump_min_speed, "220") // units/s along the floor after a wall jump at least (a jump off a wall from a standstill)
-QVR_TUNABLE(vr_walljump_max_speed, "450") // units/s along the floor after a wall jump at most
+QVR_TUNABLE(vr_walljump_min_speed, "125") // units/s along the floor after a wall jump at least (a jump off a wall from a standstill)
+QVR_TUNABLE(vr_walljump_max_speed, "400") // units/s along the floor after a wall jump at most
 QVR_TUNABLE(vr_walljump_bank, "1") // the bounce's weight in the way out (the stick's and the view's are added to it)
 QVR_TUNABLE(vr_walljump_wish, "0.35") // the stick's way's weight in the way out
 QVR_TUNABLE(vr_walljump_look, "0.1") // the camera yaw's weight in the way out (a very little)
 QVR_TUNABLE(vr_walljump_min_out, "0.35") // the way out's share off the wall at least (0: may run along it, 1: straight out)
-QVR_TUNABLE(vr_walljump_up, "240") // units/s up a wall jump gives (or what he rises at already, if faster); a jump off the ground is 270
+QVR_TUNABLE(vr_walljump_out_speed, "150") // units/s straight off the wall a wall jump gives at least (walljump3, his words 2026-12-02: "jumping upright into a wall without horizontal momentum should still push the player away from it"; 0: no such rule)
+QVR_TUNABLE(vr_walljump_ledge, "16") // units: a wall counts only where it rises at least this far over his box's top; a lower one is a ledge to climb, not a wall to jump off (walljump3: no wall jump as he mantles or climbs out of water; 0: any wall)
+QVR_TUNABLE(vr_walljump_grace, "0.5") // seconds: no wall jump this soon after swimming, a water jump out, a mantle or a hold (a ledge, a ladder, a rope) (walljump3)
+QVR_TUNABLE(vr_walljump_up, "280") // units/s up a wall jump gives (or what he rises at already, if faster); a jump off the ground is 270
 QVR_TUNABLE(vr_walljump_stamina, "15") // stamina a wall jump costs (the melee's pool; a one-handed shove's 15); short of it, no wall jump
 QVR_TUNABLE(vr_walljump_grunt, "1") // the jump's grunt again, this loud (0: none)
 QVR_TUNABLE(vr_walljump_volume, "0.8") // the foot's knock on the wall (by what it is made of), this loud (0: none)
@@ -3443,3 +3447,4 @@ QVR_TUNABLE(vr_walljump_leg_time, "0.4") // seconds: the drawn foot's kick off t
 QVR_TUNABLE(vr_walljump_leg_out, "0.3") // the share of that time the foot takes out to the wall (the rest: back down)
 QVR_TUNABLE(vr_walljump_leg_height, "0.45") // where the foot meets the wall: this share of the leg's length under the hip
 QVR_TUNABLE(vr_walljump_leg_reach, "0.95") // the leg's reach to the wall at most, a share of its length (the foot stops short of a farther wall)
+QVR_TUNABLE(vr_walljump_leg_gap, "1.5") // units: the kicking foot's sole stays this far off the wall (a line from the hip to the wall: the foot plants on it, never through it; walljump3)

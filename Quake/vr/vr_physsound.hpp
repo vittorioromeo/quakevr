@@ -72,10 +72,14 @@ void frameEnd();
 void grab(edict_t* player, const glm::vec3& at, edict_t* holdEnt);
 
 // A wall jump's foot (vr_walljump.cpp): `player` kicked off the wall facing `normal` at `at` (world units, on its face)
-// of brush entity `wallEnt` (nullptr: the world): a boot's knock of what the wall is made of (the texture under the
-// foot: wood, metal, stone) with its material's tap, `volume` loud (before vr_physsound). Its material's name ("" none
-// played); `played` the sounds sent.
+// of brush entity `wallEnt` (nullptr: the world): a boot planted hard (a heavy step's) with the heavy knock of what the
+// wall is made of (the texture under the foot: wood, metal, stone), always solid (walljump3: never the soft impacts,
+// "a bouncing ball or trampoline"), `volume` loud (before vr_physsound). Its material's name ("" none played); `played`
+// the sounds sent.
 const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played);
+// (walljump3's test) The recordings a wall kick on `material` ("wood", "metal", "stone") picks from: the plant's and
+// the knock's sets' first files; false: no such material.
+[[nodiscard]] bool wallKickSets(const char* material, const char*& plant, const char*& knock);
 
 // A flat stomp's foot (stomp3, vr_melee_bash.cpp VR_FlatStomp): `player` stamped down at `at` (world units) on `target`
 // (nullptr: his floor, `floorEnt` the brush under him, nullptr the world): a body's heavy flesh thud, a loose prop's

@@ -215,9 +215,11 @@ struct ForearmFrame
 [[nodiscard]] float embedArmPastCm(int hand);
 // What embedArmPastCm was measured against: the blade `hand` was on as that frame drew it, and the eye (world).
 void embedArmPastFrom(int hand, glm::vec3& seen, glm::vec3& eye);
-// Flat play (embedhold2/embedholdfix): the shoulder of `hand` now (its last solve's place from the eye in player-yaw-local axes,
-// rotated to current yaw at `eye`) and the most the wrist may be from it on the arm (units); false: not solved yet.
-[[nodiscard]] bool embedReachNow(int hand, const glm::vec3& eye, glm::vec3& shoulder, float& most);
+// Flat play (embedhold2/embedholdfix): the shoulder of `hand` now (its last solve's place from the head the body was
+// posed under, in player-yaw-local axes, rotated to current yaw at `head`: that head now, the state's with the view's
+// ride, flatplay::bodyRide; ropefix4: not the drawn view's place) and the most the wrist may be from it on the arm
+// (units); false: not solved yet.
+[[nodiscard]] bool embedReachNow(int hand, const glm::vec3& head, glm::vec3& shoulder, float& most);
 // The stretch the arm of `hand` took to reach its drawn wrist, as last solved: 1 none, up to vr_body_arm_stretch (or
 // the blade's, or a flat spear thrust's vr_flat_thrust_arm_stretch).
 [[nodiscard]] float armStretched(int hand);

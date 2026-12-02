@@ -181,6 +181,7 @@ void airMove(Body& b, const Input& in, const Rules& r, bool onground)
         wishspeed = r.maxspeed;
     }
     b.closeQuarters(wishvel);
+    walljump::keepOff(b.wallJump, wishvel); // (walljump3: just after a wall jump, no steering back into the wall)
     VectorCopy(wishvel, wishdir);
     wishspeed = VectorNormalize(wishdir);
 
@@ -1513,6 +1514,13 @@ void wallJumpStep(Body& b, const Input& in, const Rules& r, bool onground, MoveN
     w.pressAgo                    = za::min(w.pressAgo + dt, walljump::never);
     w.wallAgo                     = za::min(w.wallAgo + dt, walljump::never);
     w.cooldown                    = za::max(0.f, w.cooldown - dt);
+    if (t.on && (b.waterLevel >= 1 || (b.flags & FL_WATERJUMP)) && !onground && !(b.flags & FL_ONGROUND))
+    {
+        // (walljump3) In the water in the air (rising out of it, the water jump out): none, nor for a grace after; his
+        // presses mashed climbing out kicked off the pool's edge.
+        walljump::hold(w, in.jump, t);
+        return;
+    }
     if (!t.on || r.jumpSpeed <= 0.f || onground || (b.flags & FL_ONGROUND))
     {
         // On the ground (or off): a new airtime, nothing pending.
@@ -1520,9 +1528,9 @@ void wallJumpStep(Body& b, const Input& in, const Rules& r, bool onground, MoveN
         w.pressAgo = w.wallAgo = walljump::never;
         return;
     }
-    if (b.waterLevel >= 2 || (b.flags & FL_WATERJUMP) || r.crawl || b.grapple.on)
+    if (r.crawl || b.grapple.on)
     {
-        return; // (swimming, a water jump out, crawling, on a grappling rope: not his to kick off)
+        return; // (crawling, on a grappling rope: not his to kick off)
     }
     if (press)
     {
@@ -1566,6 +1574,19 @@ void wallJumpStep(Body& b, const Input& in, const Rules& r, bool onground, MoveN
         if (w.used > 0 && t.sameWall > 0.f && glm::dot(n / nl, glm::vec2{w.lastNormal[0], w.lastNormal[1]}) >= sameCos)
         {
             continue; // (the wall he last jumped off: once a wall an airtime)
+        }
+        if (t.ledge > 0.f)
+        {
+            // (walljump3) A wall rises over his head: a line t.ledge over his box's top, out at it past his box,
+            // meets it. Lower, it is a ledge to climb (the mantle's, the pool's edge), not a wall to jump off.
+            const float   h = b.origin[2] + r.maxsZ + za::clamp(t.ledge, 0.f, 128.f);
+            const vec3_t  from{b.origin[0], b.origin[1], h};
+            const vec3_t  to{b.origin[0] - n.x / nl * (reach + 32.f), b.origin[1] - n.y / nl * (reach + 32.f), h};
+            const trace_t over = b.line(from, to);
+            if (!over.startsolid && over.fraction >= 1.f)
+            {
+                continue;
+            }
         }
         best = tr.fraction;
         met  = n / nl;
@@ -1645,6 +1666,7 @@ void playerMoveOne(Body& b, const Input& in, const Rules& r, MoveNotes* notes)
         {
             notes->air = true;
         }
+        walljump::hold(b.wallJump, in.jump, r.wallJump); // (walljump3: none off a hold, nor just after)
         hangStep(b, b.hang, in.hands, nullptr, fdt, b.hangSums);
         if (hangMantle(b, b.hang, in.hands, in.headZ, fdt, b.mantle))
         {
@@ -1660,6 +1682,7 @@ void playerMoveOne(Body& b, const Input& in, const Rules& r, MoveNotes* notes)
         {
             notes->air = true;
         }
+        walljump::hold(b.wallJump, in.jump, r.wallJump); // (walljump3: none as he mantles, nor just after)
         const bool done = mantleStep(b.mantle, fdt, b.origin);
         VectorCopy(vec3_origin, b.velocity);
         b.flags &= ~FL_ONGROUND;

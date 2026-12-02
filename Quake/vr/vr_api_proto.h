@@ -70,6 +70,8 @@ extern "C"
         struct client_s* client); // SV_RunClients, before his message: the last frame's queued moves dropped (vr_predict.cpp, B8)
     int VR_PredictThink(
         struct edict_s* ent); // SV_ClientThink, alive: 1 if this frame's walk runs his moves one by one (no SV_AirMove)
+    void VR_WallJumpWish(struct edict_s* ent,
+                         float*          wishvel); // SV_AirMove: just after a wall jump, no steering back into the wall
     void VR_ClassicWallJump(struct edict_s* ent,
                             int onground); // SV_ClientThink, after SV_AirMove: a wall jump for sv_phys.c's walk (flatscreen)
     int  VR_PredictWalks(struct edict_s* ent);   // SV_Physics_Client: this frame's walk runs his moves one by one

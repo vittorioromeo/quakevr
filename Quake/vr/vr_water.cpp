@@ -1838,6 +1838,279 @@ void viewTest_f()
     Con_Printf("%s: started\n", viewTestName);
 }
 
+bool uiMaskWanted{
+    false}; // seat-shared: this frame's 2D layers keep their coverage in the target's alpha (VR_WaterUiMaskFrame)
+bool uiMask{false};        // seat-shared: some 2D layer did this frame: the post-process reads it
+bool uiMaskDrawing{false}; // seat-shared: a 2D layer is being drawn (its blend accumulates that alpha)
+bool uiTestWet{false};     // seat-shared: vr_water_ui_test: every view under water
+bool uiMaskOff{false};     // seat-shared: vr_water_ui_test: the mask left off, to see what the warp does to the menu
+
+// Splitscreen (uwseat): each seat's view as its pass drew it (VR_WaterSeatDrawn), so the post-process warps each tile
+// by its own view (a seat in water, another dry: only the first's tile wobbles). The post-process runs all frame or not
+// (every view's target the same), from the seats' last frame: a seat going under shows its warp a frame late.
+struct SeatWarp
+{
+    unsigned  frame{0}; // seatFrame when drawn (an older one: not drawn this frame)
+    glm::vec3 wobble{}; // viewWobble's: time, wobble, blur (both 0: dry)
+    float     proj[4]{};
+    float     fwd[3]{}, left[3]{}, up[3]{};
+    int       tile[4]{}; // its tile in the window, GL's pixels (x, y from the lower left, w, h)
+};
+SeatWarp seatWarps[MAX_SPLITSEATS]; // seat-shared: every seat's, indexed by seat (the window's post-process reads them all)
+unsigned seatFrame{0};              // seat-shared: the window's frames (VR_WaterUiMaskFrame)
+bool     seatsSplit{false};         // seat-shared: this frame's views are the seats' tiles
+bool     seatsWet{false};           // seat-shared: ... and a seat's warped last frame: the post-process runs this frame
+int      seatTestWet{-1};           // seat-shared: vr_water_seat_test: the seats forced wet (a bit each; -1: off)
+bool     seatTestNoWarp{false};     // seat-shared: vr_water_seat_test: the post-process's warp left out
+int seatDraws[MAX_SPLITSEATS + 1]{}; // seat-shared: this post-process's draws: a seat each (-1: the window, unwarped)
+
+[[nodiscard]] bool seatWarped(const SeatWarp& s, unsigned frame)
+{
+    return s.frame == frame && s.wobble.y + s.wobble.z > 0.f;
+}
+
+// vr_water_ui_test (uwmenu): with the view under water and a menu open (the script's: flat, or splitscreen after
+// seat_join), the window as the post-process leaves it (read back before the present) three ways: the warp with the
+// 2D layers masked (the default), the warp with the mask off, and no warp at all (wobble and blur 0). The menu and the
+// HUD must be the same as in the no warp image: the masked one differs from it in far fewer pixels than the unmasked.
+// Ends "water_ui_test: N passed, M failed".
+struct UiTest
+{
+    int phase{0}; // 0 off, 1 wait (masked), 2 read (masked), 3 wait (off), 4 read (off), 5 wait (no warp), 6 read
+    int wait{0};
+    int w{0}, h{0};
+    za::Vector<unsigned char> masked, unmasked;
+    char                      savedWobble[32]{}, savedUnder[32]{};
+    testkit::Tally            tally;
+};
+UiTest uiTest; // seat-shared: the window's
+
+constexpr const char* uiTestName   = "water_ui_test";
+constexpr int         uiTestSettle = 4; // frames for a changed setting to reach the window
+
+void uiTestRead(za::Vector<unsigned char>& out)
+{
+    uiTest.w = glwidth;
+    uiTest.h = glheight;
+    out.resize(static_cast<za::SizeT>(uiTest.w) * static_cast<za::SizeT>(uiTest.h) * 4u);
+    GLint previous = 0;
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
+    glReadPixels(glx, gly, uiTest.w, uiTest.h, GL_RGBA, GL_UNSIGNED_BYTE, out.data());
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
+}
+
+// Pixels of `a` that differ from `b` by more than a level or two (a menu's text edges, boxes and bars; not the faint
+// tint the underwater fog gives the world behind a fade).
+int uiTestDiff(const za::Vector<unsigned char>& a, const za::Vector<unsigned char>& b)
+{
+    int count = 0;
+    for (za::SizeT i = 0; i + 3 < a.size() && i + 3 < b.size(); i += 4)
+    {
+        int d = 0;
+        for (za::SizeT c = 0; c < 3; c++)
+        {
+            d = za::max(d, za::abs(static_cast<int>(a[i + c]) - static_cast<int>(b[i + c])));
+        }
+        count += d > 24 ? 1 : 0;
+    }
+    return count;
+}
+
+void uiTestFrame()
+{
+    UiTest& t = uiTest;
+    if (t.phase == 0)
+    {
+        return;
+    }
+    if (t.wait > 0)
+    {
+        t.wait--;
+        return;
+    }
+    switch (t.phase)
+    {
+        case 1:
+            if (!water::uiMask)
+            {
+                t.tally.check(false,
+                              uiTestName,
+                              "no 2D layer was masked: not under water or not a flat screen (put him under water first)");
+                t.phase = 7;
+                break;
+            }
+            uiTestRead(t.masked);
+            water::uiMaskOff = true;
+            t.phase          = 3;
+            t.wait           = uiTestSettle;
+            break;
+        case 3:
+            uiTestRead(t.unmasked);
+            water::uiMaskOff = false;
+            Cvar_Set("vr_water_wobble", "0");
+            Cvar_Set("vr_water_underwater", "0");
+            t.phase = 5;
+            t.wait  = uiTestSettle;
+            break;
+        case 5:
+        {
+            za::Vector<unsigned char> plain;
+            uiTestRead(plain);
+            const int withMask    = uiTestDiff(t.masked, plain);
+            const int withoutMask = uiTestDiff(t.unmasked, plain);
+            Con_Printf("%s: %dx%d, pixels off the unwarped window: masked %d, unmasked %d\n",
+                       uiTestName,
+                       t.w,
+                       t.h,
+                       withMask,
+                       withoutMask);
+            t.tally.check(withoutMask > 200, uiTestName, va("the warp does reach an unmasked menu (%d pixels)", withoutMask));
+            t.tally.check(withMask * 5 <= withoutMask,
+                          uiTestName,
+                          va("masked: the menu and HUD keep their pixels (%d against %d unmasked)", withMask, withoutMask));
+            t.phase = 7;
+            break;
+        }
+        default:
+            break;
+    }
+    if (t.phase == 7)
+    {
+        Cvar_Set("vr_water_wobble", t.savedWobble);
+        Cvar_Set("vr_water_underwater", t.savedUnder);
+        water::uiMaskOff = false;
+        water::uiTestWet = false;
+        t.phase          = 0;
+        t.tally.verdict(uiTestName);
+    }
+}
+
+void uiTest_f()
+{
+    uiTest           = UiTest{};
+    uiTest.phase     = 1;
+    water::uiTestWet = true;
+    uiTest.wait      = uiTestSettle;
+    q_strlcpy(uiTest.savedWobble, vr_water_wobble.string, sizeof(uiTest.savedWobble));
+    q_strlcpy(uiTest.savedUnder, vr_water_underwater.string, sizeof(uiTest.savedUnder));
+    Con_Printf("%s: started\n", uiTestName);
+}
+
+// vr_water_seat_test <wet seats> (uwseat): splitscreen with the seats in a bitmask forced under water (1: seat 1, 2:
+// seat 2, 3: both, 0: neither) and the others forced dry, the window read back twice: with the post-process's warp and
+// without it (the same views otherwise, their fog and tint too). Each wet seat's tile must change, each dry one's not
+// (the warp stays in its own tile). Ends "water_seat_test: N passed, M failed".
+struct SeatTest
+{
+    int                       phase{0}; // 0 off, 1 wait (warped), 2 wait (no warp), 3 done
+    int                       wait{0};
+    int                       mask{0};
+    za::Vector<unsigned char> warped;
+    testkit::Tally            tally;
+};
+SeatTest seatTest; // seat-shared: the window's
+
+constexpr const char* seatTestName = "water_seat_test";
+
+// Pixels of tile (GL's x, y, w, h) that differ between the two window images (uiTestDiff's threshold).
+int seatTestTileDiff(const za::Vector<unsigned char>& a, const za::Vector<unsigned char>& b, const int tile[4])
+{
+    int count = 0;
+    for (int y = za::max(tile[1], 0); y < za::min(tile[1] + tile[3], uiTest.h); y++)
+    {
+        for (int x = za::max(tile[0], 0); x < za::min(tile[0] + tile[2], uiTest.w); x++)
+        {
+            const za::SizeT i = (static_cast<za::SizeT>(y) * static_cast<za::SizeT>(uiTest.w) + static_cast<za::SizeT>(x)) *
+                                4u;
+            int d = 0;
+            for (za::SizeT c = 0; c < 3 && i + 3 < a.size() && i + 3 < b.size(); c++)
+            {
+                d = za::max(d, za::abs(static_cast<int>(a[i + c]) - static_cast<int>(b[i + c])));
+            }
+            count += d > 24 ? 1 : 0;
+        }
+    }
+    return count;
+}
+
+void seatTestFrame()
+{
+    SeatTest& t = seatTest;
+    if (t.phase == 0)
+    {
+        return;
+    }
+    if (t.wait > 0)
+    {
+        t.wait--;
+        return;
+    }
+    if (t.phase == 1)
+    {
+        uiTestRead(t.warped);
+        water::seatTestNoWarp = true;
+        t.phase               = 2;
+        t.wait                = uiTestSettle;
+        return;
+    }
+    za::Vector<unsigned char> plain;
+    uiTestRead(plain);
+    int tiles = 0;
+    for (int s = 0; s < MAX_SPLITSEATS; s++)
+    {
+        const SeatWarp& seat = seatWarps[s];
+        if (seat.frame != seatFrame || !seatsSplit)
+        {
+            continue;
+        }
+        tiles++;
+        const int  area = za::max(seat.tile[2] * seat.tile[3], 1);
+        const int  diff = seatTestTileDiff(t.warped, plain, seat.tile);
+        const bool wet  = (t.mask >> s) & 1;
+        Con_Printf("%s: seat %d (%s) tile %d,%d %dx%d: %d pixels warped (%.2f%%)\n",
+                   seatTestName,
+                   s + 1,
+                   wet ? "wet" : "dry",
+                   seat.tile[0],
+                   seat.tile[1],
+                   seat.tile[2],
+                   seat.tile[3],
+                   diff,
+                   100.f * diff / area);
+        // (wet: over 0.5% of the tile, e1m1's start fogged under water gave 1.6%; dry: at most 0.1%, it gave 11 pixels)
+        t.tally.check(wet ? diff * 200 > area : diff * 1000 <= area,
+                      seatTestName,
+                      va("seat %d's tile %s (%d of %d pixels changed by the warp)",
+                         s + 1,
+                         wet ? "warped" : "not warped",
+                         diff,
+                         area));
+    }
+    t.tally.check(tiles >= 2, seatTestName, va("the seats drawn in tiles (%d; seat_join first)", tiles));
+    water::seatTestWet    = -1;
+    water::seatTestNoWarp = false;
+    t.phase               = 0;
+    t.tally.verdict(seatTestName);
+}
+
+void seatTest_f()
+{
+    seatTest       = SeatTest{};
+    seatTest.phase = 1;
+    seatTest.mask  = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 1;
+    seatTest.wait  = uiTestSettle;
+    seatTestWet    = seatTest.mask;
+    if (seatTest.mask < 0 ||
+        (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "hold"))) // (a look, a bench: kept so; -1 ends it)
+    {
+        seatTest.phase = 0;
+        Con_Printf("%s: wet seats %d held (vr_water_seat_test -1: as they are)\n", seatTestName, seatTest.mask);
+        return;
+    }
+    Con_Printf("%s: started (wet seats %d)\n", seatTestName, seatTest.mask);
+}
+
 const za::Vector<LavaTop>& lavaTops(unsigned& generation)
 {
     generation = mesh.built ? mesh.generation : 0;
@@ -2588,7 +2861,11 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
     {
         *waterwarp = false;
     }
-    contents               = actualContents;
+    contents = water::uiTestWet ? CONTENTS_WATER : actualContents; // (vr_water_ui_test: every view wet, wherever it is)
+    if (water::seatTestWet >= 0) // (vr_water_seat_test: the seats in its mask wet, the others dry)
+    {
+        contents = (water::seatTestWet >> CL_SeatIndex()) & 1 ? CONTENTS_WATER : CONTENTS_EMPTY;
+    }
     const bool  liquid     = worldtrace::isLiquid(contents);
     const float underwater = za::clamp(vr_water_underwater.value, 0.f, 2.f);
     water::viewLiquid      = liquid && underwater > 0.f && water::underwaterViewHere() ? contents : 0;
@@ -2709,6 +2986,98 @@ extern "C" unsigned VR_WaterSceneDepth(int translucent)
     return water::sceneDistances(translucent != 0);
 }
 
+
+// SCR_UpdateScreen, before the views: a flat screen under water (the post-process warps the window): this frame's 2D
+// layers (a seat's HUD and menu in its tile, the shared menu, console and HUD) keep their coverage in the target's
+// alpha. Under water by the last view's state, as the post-process's own check (a frame late when it changes:
+// harmless). Not with a headset (its eyes draw their UI after the post; the window's mirror is as it was).
+// `seats`: the views drawn this frame (more than one: splitscreen's tiles, each warped by its own view's state, the
+// post-process on all frame if any seat's view warped last frame: VR_WaterPostProcess).
+extern "C" void VR_WaterUiMaskFrame(int seats)
+{
+    const unsigned last = water::seatFrame++;
+    water::seatsSplit   = seats > 1;
+    water::seatsWet     = false;
+    for (const water::SeatWarp& s : water::seatWarps)
+    {
+        water::seatsWet = water::seatsWet || water::seatWarped(s, last);
+    }
+    water::uiMask       = false;
+    water::uiMaskWanted = !vrActive() && !water::uiMaskOff && VR_WaterPostProcess() != 0;
+}
+
+// A 2D layer's start (after GL_Set2D): `clear`: the viewport's alpha cleared to "nothing drawn" (a flat view's whole
+// window, a seat's tile, after its view), then the layer's blend accumulates its coverage there; the post-process
+// leaves the covered pixels unwarped (the menu, the console and the HUD are not distorted with the world).
+extern "C" void VR_WaterUiMaskBegin(int clear)
+{
+    water::uiMaskDrawing = water::uiMaskWanted;
+    if (!water::uiMaskWanted)
+    {
+        return;
+    }
+    water::uiMask = true;
+    if (clear)
+    {
+        glEnable(GL_SCISSOR_TEST);
+        glScissor(glx, gly, glwidth, glheight);
+        glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
+        glClearColor(0.f, 0.f, 0.f, 0.f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+        glDisable(GL_SCISSOR_TEST);
+    }
+    GL_ResetState(); // re-applies the blend, now with VR_CanvasBlend's separate alpha
+}
+
+// After the 2D layer: the usual blend back (the mask stays for the post-process, which reads it).
+extern "C" void VR_WaterUiMaskEnd(void)
+{
+    if (water::uiMaskDrawing)
+    {
+        water::uiMaskDrawing = false;
+        GL_ResetState();
+    }
+}
+
+extern "C" int VR_WaterUiMaskOn(void)
+{
+    return water::uiMaskDrawing;
+}
+
+// GL_EndRendering (VR_FrameDrawn): the window as presented: vr_water_ui_test reads it.
+extern "C" void VR_WaterUiTestFrame(void)
+{
+    water::uiTestFrame();
+    water::seatTestFrame();
+}
+
+// SCR_DrawSeatPass, after a seat's view (its tile the window: glx, gly, glwidth, glheight): its warp for the
+// post-process's pass over its tile.
+extern "C" void VR_WaterSeatDrawn(int seat)
+{
+    if (seat < 0 || seat >= MAX_SPLITSEATS)
+    {
+        return;
+    }
+    water::SeatWarp& s = water::seatWarps[seat];
+    s.frame            = water::seatFrame;
+    s.wobble = water::underwaterViewHere() ? water::viewWobble() : glm::vec3{static_cast<float>(cl.time), 0.f, 0.f};
+    const float proj[4] = {r_matproj[0], r_matproj[4], r_matproj[1], r_matproj[9]};
+    const int   tile[4] = {glx, gly, glwidth, glheight};
+    for (int i = 0; i < 4; i++)
+    {
+        s.proj[i] = proj[i];
+        s.tile[i] = tile[i];
+    }
+    for (int i = 0; i < 3; i++)
+    {
+        s.fwd[i]  = vpn[i];
+        s.left[i] = -vright[i];
+        s.up[i]   = vup[i];
+    }
+}
+
 // GL_PostProcess (its program in use): under water, the wobble and blur (gl_shaders.h), reading the scene smoothly
 // on unit 6. Only the scene is in it: the HUD, the menu, the lasers and the wrist's log are drawn over the eye's
 // image after it (vr_stereo.cpp), the wrist gadget and the rest of the world wobble.
@@ -2728,19 +3097,62 @@ extern "C" int VR_WaterPostProcess(void)
     {
         return 0;
     }
+    if (water::seatsSplit) // (the seats' tiles: on or off all frame, every view's target the same)
+    {
+        return water::seatsWet;
+    }
     const glm::vec3 w = water::viewWobble();
     return w.y + w.z > 0.f;
 }
 
-extern "C" void VR_PostProcessWater(void)
+// GL_PostProcess (its program in use): the view's warp; splitscreen with a seat's view warped: the draws, one a
+// seat's tile (VR_PostProcessWaterTile; scissored: the window drawn once in all), else 0: one draw as before.
+extern "C" int VR_PostProcessWater(void)
 {
-    const glm::vec3 w = water::underwaterViewHere() ? water::viewWobble() : glm::vec3{static_cast<float>(cl.time), 0.f, 0.f};
-    const float wobble = w.y;
-    const float blur   = w.z;
-    GL_Uniform4fFunc(2, w.x, wobble, blur, 0.f);
+    GL_Uniform4fFunc(15, 0.f, 0.f, 0.f, 0.f); // (WaterTile: the whole view)
+    if (!stereo::isRenderingEye() && water::seatsSplit && !water::seatTestNoWarp)
+    {
+        int  draws = 0, area = 0;
+        bool warped = false;
+        for (int s = 0; s < MAX_SPLITSEATS; s++)
+        {
+            const water::SeatWarp& seat = water::seatWarps[s];
+            if (seat.frame == water::seatFrame)
+            {
+                water::seatDraws[1 + draws++] = s;
+                area += seat.tile[2] * seat.tile[3];
+                warped = warped || water::seatWarped(seat, water::seatFrame);
+            }
+        }
+        if (warped)
+        {
+            // a part no tile covers (scr_splitlayout 4 with 3 seats): the window first, unwarped
+            const bool gap = area < glwidth * glheight;
+            if (!gap)
+            {
+                for (int i = 0; i < draws; i++)
+                {
+                    water::seatDraws[i] = water::seatDraws[i + 1];
+                }
+            }
+            else
+            {
+                water::seatDraws[0] = -1;
+            }
+            water::ensureSampler();
+            GL_BindNative(GL_TEXTURE6, GL_TEXTURE_2D, framebufs.composite.color_tex);
+            return draws + (gap ? 1 : 0);
+        }
+    }
+    const glm::vec3 w      = water::underwaterViewHere() && !water::seatTestNoWarp
+                                 ? water::viewWobble()
+                                 : glm::vec3{static_cast<float>(cl.time), 0.f, 0.f};
+    const float     wobble = water::seatsSplit ? 0.f : w.y; // (splitscreen: no seat's view warped)
+    const float     blur   = water::seatsSplit ? 0.f : w.z;
+    GL_Uniform4fFunc(2, w.x, wobble, blur, water::uiMask ? 1.f : 0.f);
     if (wobble + blur <= 0.f)
     {
-        return;
+        return 0;
     }
     water::ensureSampler();
     GL_BindNative(GL_TEXTURE6, GL_TEXTURE_2D, framebufs.composite.color_tex);
@@ -2748,6 +3160,32 @@ extern "C" void VR_PostProcessWater(void)
     GL_Uniform3fFunc(4, vpn[0], vpn[1], vpn[2]);
     GL_Uniform3fFunc(5, -vright[0], -vright[1], -vright[2]);
     GL_Uniform3fFunc(6, vup[0], vup[1], vup[2]);
+    return 0;
+}
+
+// GL_PostProcess, VR_PostProcessWater's draw i: scissored to its seat's tile, with that seat's view's warp.
+extern "C" void VR_PostProcessWaterTile(int i)
+{
+    const int s = water::seatDraws[za::clamp(i, 0, MAX_SPLITSEATS)];
+    glEnable(GL_SCISSOR_TEST);
+    if (s < 0)
+    {
+        glScissor(glx, gly, glwidth, glheight);
+        GL_Uniform4fFunc(2, static_cast<float>(cl.time), 0.f, 0.f, water::uiMask ? 1.f : 0.f);
+        return;
+    }
+    const water::SeatWarp& seat = water::seatWarps[s];
+    glScissor(seat.tile[0], seat.tile[1], seat.tile[2], seat.tile[3]);
+    GL_Uniform4fFunc(2, seat.wobble.x, seat.wobble.y, seat.wobble.z, water::uiMask ? 1.f : 0.f);
+    GL_Uniform4fFunc(3, seat.proj[0], seat.proj[1], seat.proj[2], seat.proj[3]);
+    GL_Uniform3fFunc(4, seat.fwd[0], seat.fwd[1], seat.fwd[2]);
+    GL_Uniform3fFunc(5, seat.left[0], seat.left[1], seat.left[2]);
+    GL_Uniform3fFunc(6, seat.up[0], seat.up[1], seat.up[2]);
+    GL_Uniform4fFunc(15,
+                     static_cast<float>(seat.tile[0] - glx),
+                     static_cast<float>(seat.tile[1] - gly),
+                     static_cast<float>(seat.tile[2]),
+                     static_cast<float>(seat.tile[3]));
 }
 
 // R_MarkSurfaces, the view's PVS chosen (null: all): the geometric waves' mesh faces seen in this view (built first if

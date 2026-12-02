@@ -157,7 +157,17 @@ extern "C"
                         float part[4]); // VR_AliasInstance: its set, its skin's Quake size; your body's parts by bone
     void  VR_WaterFog(float fog[4], float skyfog[4]); // Fog_SetupFrame: an eye's fog in a liquid (vr_water.cpp)
     void VR_PostProcessView(void); // GL_PostProcess, program in use: the view's drawn size and its targets' map (PostView, SceneMap)
-    void VR_PostProcessWater(void); // GL_PostProcess, program in use: a view's underwater wobble and blur (an eye's, a flat screen's)
+    int VR_PostProcessWater(void); // GL_PostProcess, program in use: a view's underwater wobble and blur (an eye's, a
+                                   // flat screen's); splitscreen: the seats' tile draws (0: one)
+    void VR_PostProcessWaterTile(int i); // GL_PostProcess: draw i of VR_PostProcessWater's, its seat's tile and warp (scissored)
+    void VR_WaterSeatDrawn(int seat); // SCR_DrawSeatPass after a seat's view: its warp kept for its tile's post-process
+    void VR_WaterUiMaskFrame(int seats); // SCR_UpdateScreen before the views (seats: the views drawn): whether this
+                                         // frame's 2D layers keep their coverage in alpha
+    void VR_WaterUiTestFrame(void);      // VR_FrameDrawn: vr_water_ui_test
+    void VR_WaterUiMaskBegin(
+        int clear); // after GL_Set2D: flat under water, the 2D layer's coverage kept in alpha (clear: the viewport's first)
+    void VR_WaterUiMaskEnd(void); // SCR_UpdateScreen after the 2D layer
+    int  VR_WaterUiMaskOn(void);  // VR_CanvasBlend: the 2D layer is drawing its coverage
     int VR_WaterPostProcess(void); // GL_NeedsPostprocess: a flat screen's view under water needs the post-process (its wobble)
     int VR_MapLiquidAlpha(
         void); // R_UpdateLiquidAlpha: nonzero if a map's own liquid alphas (worldspawn) win over the settings (vr_map_liquid_alpha)

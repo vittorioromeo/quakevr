@@ -948,7 +948,7 @@ bool statusBarOnHand()
 // where it is composited (in the eyes, on the runtime's panel).
 extern "C" int VR_CanvasBlend()
 {
-    return drawingToCanvas && gfx::applyCanvasBlend();
+    return (drawingToCanvas || VR_WaterUiMaskOn()) && gfx::applyCanvasBlend();
 }
 
 extern "C" void VR_Begin2D()

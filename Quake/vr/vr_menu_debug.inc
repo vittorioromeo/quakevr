@@ -1974,6 +1974,8 @@ za::Vector<Item> pageDebugReports()
             .help("vr_restock_test [seconds, 60]: lets the game run, then each of the map's restocks (func_vr_restock: vrtutorial's blades table, ammo, rocks) has no more near it than half way, and a weapon's its own one (vrtutorial's daggers piled up before). Ends \"restock_test: N passed, M failed\"."),
         command("Test the Underwater View", "vr_water_view_test")
             .help("vr_water_view_test: with the view under water (dive in first), the underwater view's fog, wobble and blur are on, a flat screen's too. Ends \"water_view_test: N passed, M failed\"."),
+        command("Test the Menu Under Water", "vr_water_ui_test")
+            .help("vr_water_ui_test: with the view under water and a menu open (flat, or splitscreen), the window's menu and HUD pixels are not warped: compared with the no-warp window, and with the mask left off. Ends \"water_ui_test: N passed, M failed\"."),
         command("Open Another Menu Panel", "vr_menu_panels open")
             .help("vr_menu_panels open: another menu panel beside this one, on this page (as the corner's New Panel; three at most, in the headset)."),
         command("Menu Rows by Mode", "menu_vr modes")

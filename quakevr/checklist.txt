@@ -27,6 +27,13 @@ Flat-screen: The flat camera now sits at your body's own eye height (about 3 uni
 Flat-screen: in third person (F10) with a one-handed weapon (the axe), lie down (X) and crawl forward: the weapon hand moves with the crawl, reaching and pulling with its side, less than the free hand, its aim staying on the crosshair; lying still it stays put (Crawl: Held Weapon Motion tunes it). {tags:flatscreen,weapons} {test:flat_tp_body}
 Flat-screen or VR: shove or kick a grunt, then shove or kick it again while it is still backpedalling: it should mostly topple at once, and when it keeps its feet it is carried farther back instead of the second blow doing nothing. {tags:vr,flatscreen,enemies} {test:shove_again}
 Flat-screen or VR: Knock down an armed grunt (shotgun, nailgun, rocket launcher): as it falls and lies, its gun no longer passes through its torso or legs; Combat > Knockdowns > Gun Collides With Owner off brings the old look back {tags:vr,flatscreen,enemies,weapons} {test:agrunt_ragfire}
+- Mantle hands sit a bit further back toward the ledge edge (vr_flat_mantle_hand_back, default 1 unit; Mantle Hands Back in the tunables menu): watch a flat/third-person mantle, hands on the lip near its edge {tags:vr}
+- Flat, under water, open the menu or console: the text and boxes stay crisp, not wobbling with the water (the HUD too). {tags:vr}
+Flat-screen or VR: mantle onto the north-east blocks and climb out of the east pool while pressing or mashing jump next to the ledge or edge: you never wall jump off it. {tags:vr,flatscreen} {test:walljump}
+Flat-screen or VR: stand against a tall wall, jump straight up while holding forward into it, and press jump again: you kick off and are pushed clearly away from the wall (not a second jump straight up), and holding forward does not pull you back into it. {tags:vr,flatscreen} {test:walljump}
+Flat-screen or VR: in third person, wall jump: the kicking foot plants flat on the wall and never sinks into it; the kick sounds like a boot planted hard (stone, wood, metal), never a bouncy or trampoline-like sound. {tags:vr,flatscreen} {test:walljump}
+Flat-screen: third person on an upright rope, pole or chain (F10), climb and hang: both hands stay on the rope and on the wrists, also while looking around {tags:flatscreen} {test:ropes}
+Flat-screen: splitscreen coop with one player under water and the other dry (swim one in, or type vr_water_seat_test 1 hold in the console; -1 ends it): only the swimmer's tile wobbles and blurs, the dry player's tile stays sharp, and with both under water each tile wobbles on its own without bleeding into the other. {tags:flatscreen,splitscreen} {test:split_coop}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
