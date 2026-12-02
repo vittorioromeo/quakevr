@@ -54,12 +54,16 @@
 #include <cstdio>
 #include <cstdlib>
 
+extern "C" byte* VR_AdArmedModelFile(const char* name, unsigned int* path_id); // (vr_monstermods.cpp)
+
 namespace qvr::humlook
 {
 namespace
 {
 // The table's names: the rows (QC VR_AM_* order) and the categories (QC VR_HUM_CAT_*; 0 none).
-constexpr const char* kindNames[]     = {"grunt", "enforcer", "knight", "dknight"};
+// (dguard, dcrossbow: AD's death guard and crossbow knight, rows 4 and 5; ROUND26.md, "texstudio")
+constexpr const char* kindNames[] = {"grunt", "enforcer", "knight", "dknight", "dguard", "dcrossbow"};
+static_assert(countof(kindNames) == keyPack && countof(kindNames) <= maxKinds);
 constexpr const char* categoryNames[] = {
     "none",
     "explosive",
@@ -81,7 +85,8 @@ constexpr const char* categoryNames[] = {
 static_assert(countof(categoryNames) == maxCategories && catElite == maxCategories - 1);
 constexpr const char* partNames[] = {"clothes", "pack"};
 // The masks' keys: a kind's body, or a worn pack (any kind's).
-constexpr const char* keyNames[] = {"grunt", "enforcer", "knight", "dknight", "pack"};
+constexpr const char* keyNames[] = {"grunt", "enforcer", "knight", "dknight", "dguard", "dcrossbow", "pack"};
+static_assert(countof(keyNames) == numKeys);
 // A texel's class names (Paint values; a palette row's class: none, clothes or pack).
 constexpr const char* classNames[] = {"none", "clothes", "pack", "never"};
 
@@ -494,9 +499,11 @@ void ensureLoaded()
 // The skin's 8-bit texels from its model's file (an MDL: the skins' block; a group's first picture), or false.
 [[nodiscard]] bool readTexels(Skin& s)
 {
-    s.read     = true;
-    int   size = 0;
-    byte* data = COM_LoadMallocFile(s.model.cStr(), nullptr);
+    s.read   = true;
+    int size = 0;
+    // (AD's armed death guard and crossbow knight: made as they load, from AD's files, AD's skins kept; never on disk)
+    byte* data = VR_AdArmedModelFile(s.model.cStr(), nullptr);
+    data       = data ? data : COM_LoadMallocFile(s.model.cStr(), nullptr);
     size       = data ? com_filesize : 0;
     if (!data)
     {
@@ -1102,7 +1109,7 @@ constexpr const char* tableHead =
     "# reads it again, vr_humlook_info prints what the nearest armed humanoid wears. The Texture Studio (Debug > Tools) writes it.\n"
     "#\n"
     "# A row: <type> <category> <part> r g b strength light tint\n"
-    "#   type      grunt, enforcer, knight, dknight (the armed monsters' rows, QC VR_AM_*)\n"
+    "#   type      grunt, enforcer, knight, dknight, dguard, dcrossbow (the armed monsters' rows, QC VR_AM_*)\n"
     "#   category  explosive (rockets, grenades), energy (lightning, plasma, lasers), flame, poison; the others (shells, nails,\n"
     "#             melee, the monster's own gun) have no row: as today; elite: an elite's clothes whatever it holds (its pack\n"
     "#             keeps its weapon's colour, else the elite pack row; QC vr_attrs.qc), its lightness pulsing (vr_elite_pulse)\n"
@@ -1121,7 +1128,8 @@ constexpr const char* masksHead =
     "# Made from each skin's 8-bit palette rows as the model loads: no texture is changed or copied. The Texture Studio\n"
     "# (Debug > Tools) writes it.\n"
     "#   rows <key> <class> <row>...      a key's palette rows (0..15: index / 16) of that class; the others: none\n"
-    "#        key: grunt, enforcer, knight, dknight (their bodies), pack (a worn backpack); class: clothes, pack, none\n"
+    "#        key: grunt, enforcer, knight, dknight, dguard, dcrossbow (their bodies), pack (a worn backpack); class: clothes,\n"
+    "#        pack, none\n"
     "#   skinrows <model> <skin> <key> <class> <row>...   one skin's own rows instead of its key's\n"
     "#   paint <model> <skin> <key> <w> <h> <class> <texels>...   texels painted by hand (y * w + x, ranges a-b): clothes,\n"
     "#        pack, or never (left as it is whatever its row); only on a skin of that size\n"
