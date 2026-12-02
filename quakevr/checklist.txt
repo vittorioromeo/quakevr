@@ -13,6 +13,7 @@
 VR: walk past another player online: his hands stay on his body with no jitter along his walk (Network: Player Hands Filter, vr_mp_avatar_smooth) {tags:vr,multiplayer} {test:coop_spawn}
 btmenu: flat play: open the menu or console while bullet time (Z) is on; the grey/tint/vignette look should drop off the menu (and return with the game). Also splitscreen. Misc/quakevr/btmenu_test.sh <agent>. {tags:vr}
 Flat-screen or VR: in co-op, your partner's body shades the floor round his own feet, not as part of yours {tags:splitscreen,multiplayer} {test:coop_spawn}
+Flat-screen or VR: Debug > Tools > Texture Studio, Type Death Guard (AD) then Crossbow Knight (AD): Line Up shows five of them, Show the Masks and painting their texels work, Save then Reload keeps the edits; as shipped they look as before (AD's skins, undyed). {tags:flatscreen,vr,enemies,mods} {test:ad_knights_armed}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
