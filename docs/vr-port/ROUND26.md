@@ -16337,3 +16337,18 @@ Each confirmed red on a clean origin/next build (8351d5034, `ninja -t clean`) fi
 - Allowlists keyed by variable name followed the renames: seat_state_allowlist.txt (--accept then --tighten: 90 renamed), seat_local_reviewed.txt (6 verdict lines).
 - Result: engine_unity --check 591 files, 177 -> 156 groups (3.3 -> 3.8 files a group). The ~95 groups left are started by "fragile" files (a name like detail, prepare, update that two header namespaces declare): renaming doesn't reach them, a smarter rule in engine_unity.py would (next step).
 - Clean build (ccache, best of 2): cold 41.0 -> 39.4 s, warm 10.0 -> 9.8 s, TUs 627 -> 606 (small: the cost is the headers, not the TU count). Windows Release 0 warnings, linux (WSL) 0 errors (mimalloc's one old warning), smoke e1m1 OK.
+## Rope slide: the main elbow's pop (branch agent/ropeslide, 2026-12-02)
+
+vr_rope_flat_test slide 8/1 -> 9/0 (the elbows' shake 9.68 -> under 1 every frame; the redmantle note above). Not the arm IK: the
+drawn hand's grip (vr_climb.cpp drawnHand) took a rope hold as under a monkey traverse's whenever the palm's way out from the
+rope pointed down past -0.5, and that way follows the rope's line at the hold (clientRopeNearest's smoothed piece). Sliding
+down the swaying rope that line kinks 40..70 degrees for a frame or two as the hold passes a bend (about every 6 frames at
+slide speed 200), so the main hand flipped to the bar's grip (barPalmDown, monkeyGrip) and its elbow's pole from
+vr_flat_rope_elbow_wide 4 to vr_flat_rope_bar_elbow_wide 0.5: a 3-unit pop and back (vr_debug_arm 2 traces showed the
+pole's elbow itself jumping, no swivel). Now a hold the hand has come onto (same serial, Pin::along 1) keeps the way it was
+taken with (Pin::under); while reaching onto it, the -0.5 test as before (ropeUnderBelow). His promoted values kept (slide
+200, climb 70, palm turn -15). Green: flat rope modes plain 13, pole 12, poleslide 10, slantjump 7, polejump 8, ropejump 7,
+climb3 12, strung 10, strungpole 10, strungside 9, strungcrouch 10, chain 8, wall 1; vr_flatmantle_test 43/0; VR
+rope_climb_test rope_climb 12, rope_hands 8, pole_monkey 7, monkey_keep 7, monkey_support 4, monkey_drop 7 (all 0 failed).
+Open: the rope's line at a sliding hold still kinks (the palm moves ~0.5 a frame then, within its bound); a smoother line
+there (clientRopeNearest over a longer stretch) would steady the hand too.
