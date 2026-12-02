@@ -16994,6 +16994,20 @@ changed the listen server's edicts straight from the client frame.
   `vr_toolgun_test_trigger 1|0`, `vr_toolgun_seen <ent>`. Scenes `toolsync_split`, `toolsync_mp` (host's half). Still
   open: the remote previews of Scale, Brush and picking (they say "host's game only"); a remote player's ladders and
   ropes are made with the host's settings.
+- **toolsync3 (follow-up, agent/toolsync3, 2026-12-03).** Why B's toolgun failed: the server's client-command allow
+  list (sv_user.c, clc_stringcmd) left out `vr_toolact`, so every remote action was dropped ("tried to", developer
+  only): added, and `qvr_checks toolsync` now checks every `Cmd_AddCommand_ClientCommand` is on it (20). The test's
+  own faults: B's status read once a few ms after `impulse 169` (now read until he holds it; it is a give, not a
+  toggle), his open mock hand let the toolgun drop with the Hold grip (he joins with Sticky; the server's B checked a
+  second later), and `waitN` is no console command (single `wait`s now). Remote previews: picking is a query action
+  (`Op::Pick`: the server's `pickRead`, answered by `toolact::reply`, a `vr_toolact_reply` server command to a remote
+  seat, at once to a seat here; actions carry their seat); the scale gizmo reads the prop as the client has it
+  (`readProp`: replicated scale and scale origin, NOROTATE as a rigid body); `serve::scale` takes physics props only.
+  The Brush tool stays host-only: a remote client has no copy of the boxes at all (BRUSH_TOOL.md stage 5). A Spawn of
+  a ladder or a rope carries the creator's spawn settings (`Action::settings`, `spawnSettings`). `vr_toolgun_status`
+  on a remote client crashed (EDICT_NUM of the target): fixed. Tests: `mp_test.py toolsync` 20/0 five runs of five (B
+  spawns, picks, scales by the top handle, lifts, freezes, removes, makes a ladder 200 long against the server's 128);
+  toolsync_split_test 11/0; vr_toolact_check 31/0; toolgun_tworope (rope tests 10/0, 7/0); toolgun_fire PASS.
 
 ## poisonmodel: the fumigator's poison sprayer as its own model (agent/poisonmodel)
 
