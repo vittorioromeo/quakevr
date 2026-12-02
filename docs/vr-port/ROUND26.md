@@ -16853,3 +16853,27 @@ seats); vr_seat_mixed_test checks both ways (the desk seat hurt, then the headse
 VR host, B flat and remote; vr_debug_pain's painhit lines at each client): 9/0. The seat-local "hit" case's rumble check
 (sound, not haptics) failed now and then for a seat that was not hit (2 and 4 seats: it heard the hit's pain over a quarter
 of the actor's rise); its flinch, flash and kick were 0 there, so the failure is not from this change.
+
+## The shipped pose keys in effect are checked against a golden fingerprint (branch agent/posecheck, 2026-12-02)
+
+Follow-up to posefix. Checked whether posefix's dedupe of `shipped[]` (1176 -> 505 rows) moved a pose in effect: it
+did not. `vr_agrunt_pose_dump all` (the engine's own lookup: 1132 keys and every IK stretch) prints the same lines with
+the pre-posefix table (2d36efaf2's vr_agpose.cpp swapped in) and with origin/next's; with his ironwail.cfg's
+vr_agrunt_poses / grips / IK stretch loaded on top it prints them again (his keys are the shipped ones). agpose's lookup
+takes a code's FIRST row (shippedRowOf; shippedStretchOf the same) and posefix kept the first row. Test 248 is the same
+with both tables (26/0, the same shot counts and aim figures). The 18/8 report did not reproduce here; the "promote: his
+pose keys" commits reverted around then (ragfire3's 8d431f132 and the ship's of 11:40-12:42) were the old promoter's,
+from before posefix (`--golden-diff 8d431f132` shows what that one moved: AD Knight keys).
+
+The guard: `// pose_golden <hash>: <n> keys, <m> IK stretch rows` above `shipped[]` in Quake/vr/vr_agpose.cpp,
+the fingerprint of the values in effect (each code's first row, padded to 33; each stretch row's first). qvr_checks
+`pose_golden` (`pose_defaults.py --check-golden`) fails when the tables no longer match it. pose_defaults.py's promotion
+(`--write`, the ship's pose_promote.py) reads back what it wrote with the same precedence, refuses to write if any key
+differs from the one it meant, then records the new fingerprint in the same file (the ship commits only vr_agpose.cpp, so
+the fingerprint lives there). `--fix-table` refuses a dedupe that would change a value in effect. `--golden` records it
+after a deliberate hand edit; `--golden-diff <rev>` lists the keys and stretch rows in effect that differ from a
+revision's (works on old duplicated tables too). Grips (vr_aggrip.cpp) are not covered.
+
+Tests: posepromote_test.sh 146/0 (adds: a written promotion of two changed keys moves exactly those two, his values; then
+pose_golden and pose_table pass; a key changed by hand after it fails pose_golden); vr_agrunt_test 248 26/0, 83 63/0, 84
+20/0, 90 5/0, 231 247/0.
