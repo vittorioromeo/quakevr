@@ -1,7 +1,7 @@
 # Checklist sort: two sessions (cltidy3, 2026-12-04)
 
 His ask: "tidy up my checklist, ensure every items is easily testable and organized, so that I can do both flatscreen
-and VR testing sessions". 238 item lines (93 in [New]) down to 231: the Flat-screen session 106, the VR session 125.
+and VR testing sessions". 239 item lines (94 in [New], a later ship's hose line among them) down to 232: the Flat-screen session 107, the VR session 125.
 His ticks and voice notes were read from his checkout (read only).
 
 **Summary to pass on:** the checklist is now two sessions. The menu's new **Session** row (Checklist page, under Expand
@@ -18,7 +18,7 @@ Before: New (93); 1. Installer, start-up and platforms (16); 2. Quest standalone
 11. Multiplayer and splitscreen (59); 12. Rig Studio and Pose Studio (10); 13. Toolgun, recording and dev tools (0).
 
 After, `# Session: Flat-screen`: 1. Installer and start-up (10); 2. Menus and settings (4); 3. Weapons, items and the
-toolgun (9); 4. Movement, swimming and ropes (5); 5. Enemies, props, gore and mods (28: armed humanoids, props, hurt
+toolgun (9); 4. Movement, swimming and ropes (5); 5. Enemies, props, gore and mods (29: gear looks, armed humanoids, props, hurt
 and gore, AD's knights, Quoth, the Arena's waves and Budget Director); 6. Rig Studio and the other studios (7);
 7. Multiplayer and splitscreen (43). `# Session: VR`: 8. Start-up, calibration and menus (8); 9. Body, locomotion and
 climbing (13); 10. Weapons and reloading (17); 11. Melee, bayonets and embedded blades (11); 12. Enemies, props and
