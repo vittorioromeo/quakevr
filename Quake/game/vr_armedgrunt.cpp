@@ -2722,12 +2722,8 @@ float VR_AG_Hands (float wid, float flags)
 	{
 		return 0.0f;
 	}
-	// (The rocket soldier's launcher shares its Weapon Offsets slot with the grenade and plasma soldiers' guns, AD's
-	// "progs/v_gruntgun.mdl#adv012": their answer is the slot's, pairable; the launcher's own is two required.)
-	if (wid == 20.0f) // WID_ADROCKET
-	{
-		return 2.0f;
-	}
+	// (The rocket soldier's launcher, WID_ADROCKET, has its own Weapon Offsets slot since rocketmodel: weapons.txt slot
+	// 58, hands 2, two required; before, it shared slot 27 with the grenade and plasma soldiers' pairable guns.)
 	return qc::VR_WeaponHands (qc::WeaponIdToModel (wid, flags));
 }
 

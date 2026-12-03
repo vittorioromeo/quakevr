@@ -1156,7 +1156,7 @@
   "source": "Misc/quakevr/src_models/blend/vr_plank4/vr_plank4.blend"
  },
  "quakevr/progs/vr_poisonsprayer.mdl": {
-  "sha256": "dbafe8a50e230f5763b1087973eeb4ecc6cb075d6864d9517658ccc78cdb866c",
+  "sha256": "45ea8b1bf983f1d80a1b3f049074da61b7d86bc9e45f7810a626735571e7c2ba",
   "by": "make_fuelguns.py"
  },
  "quakevr/progs/vr_pump_on_v_shot.mdl": {
@@ -1338,6 +1338,14 @@
  "quakevr/progs/vr_rock5.mdl_5.png": {
   "by": "vr_rock5.blend",
   "source": "Misc/quakevr/src_models/blend/vr_rock5/vr_rock5.blend"
+ },
+ "quakevr/progs/vr_rocketlauncher.mdl": {
+  "sha256": "9fd06b75771925c9418df89a4fd8d7215bfb76bbb1d4a0aeeffda49f70898ebb",
+  "by": "make_rocketlauncher.py"
+ },
+ "quakevr/progs/vr_rocketlauncher.mdl_0_norm.png": {
+  "sha256": "40e923a24a12ce7cedafb61f4c30637e42f4d25ed7036efe0bb2762b96c86022",
+  "by": "bake_normals.py"
  },
  "quakevr/progs/vr_round_rocket.mdl": {
   "by": "vr_round_rocket.blend",
@@ -2590,5 +2598,9 @@
  "scratch/magfill_new/vr_magwell_on_v_nail2.mdl": {
   "sha256": "13616ed45b3e3a198d8c430b633082779ae2574794144a4e5b3f70634c62fb92",
   "by": "make_mags.py"
+ },
+ "scratch/vr_rocketlauncher.mdl": {
+  "sha256": "00e28a188f9f74207ca48617fb4cd717bae553853c7822daf091b68c1e18c5d1",
+  "by": "make_rocketlauncher.py"
  }
 }
