@@ -253,7 +253,10 @@ void VR_AGAA_Frame ()
 			aa.loaded = prop ? (float)((int)E (prop)->weaponflags & kSecondary) : -1.0f;
 			aa.shots0 = prop ? E (prop)->vr_ag_total_shots : 0.0f;
 		}
-		qc::VR_AGT_Hunt (g_); // (told of you: it fights, the unarmed one goes for the gun first)
+		if (c == 8)
+			E (p)->flags = (float)((int)E (p)->flags | 64); // (FL_NOTARGET: out of a fight it walks to the gun, then told of you)
+		else
+			qc::VR_AGT_Hunt (g_); // (told of you: it fights)
 		G->skill = aa.skill;
 		aa.t0 = G->time;
 		G->vr_agt_step = 1.0f;
@@ -279,6 +282,8 @@ void VR_AGAA_Frame ()
 		{
 			aa.loaded = (float)((int)E (prop)->weaponflags & kSecondary);
 			aa.shots0 = E (prop)->vr_ag_total_shots;
+			E (p)->flags = (float)((int)E (p)->flags & ~64);
+			qc::VR_AGT_Hunt (g_);
 		}
 		const int na = Newest (G->world, g_, AltClass (aa.wid)), np = Newest (G->world, g_, PlainClass (aa.wid));
 		if (na > aa.lastAlt)
