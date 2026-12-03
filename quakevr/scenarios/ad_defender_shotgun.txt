@@ -1,0 +1,12 @@
+# ad_defender_shotgun: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Arcane Dimensions'
+# Defender's Shotgun (WID_ADDEFENDER, progs/v_gruntgun.mdl#adv3 -> progs/vr_addefender.mdl,
+# Misc/quakevr/make_addefender.py): held by an enforcer and a grunt before you, and in your hand (vr_ad_test 76).
+title AD Defender's shotgun: the new double-barrelled shotgun, held by an enforcer, a grunt and you
+map vrragtriggers
+start 0 0 24 90
+god
+notarget
+spawnarmed monster_vr_enforcer 23 0 110 -32 0 195
+spawnarmed monster_vr_grunt 23 0 110 32 0 165
+cmd vr_ad_test 76
+hint The AD Defender's Shotgun, its own low-poly model now: side-by-side chunky octagonal rusty iron double barrels with dark hollow bores, heavy riveted iron barrel clamp band, under-barrel tube with ribbed wood/leather pump foregrip, boxed receiver with weathered crimson middle band between riveted collars, trigger guard, centered top break-action cocking lever latch, weathered wooden stock with angled riveted wrist collar and steel buttplate. An enforcer and a grunt hold it before you, and it's in your hand too. Fire it to verify muzzle alignment and shotgun blast.

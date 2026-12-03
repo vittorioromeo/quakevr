@@ -19603,3 +19603,63 @@ once steady; the enforcer's lip-step slide 5.4 -> ~4 u.
     recover (only its hand to wait for), it holds on too. A beaten one is unchanged (its off hand stays off).
   - Debug: `vr_knockdown_debug 3` adds a per-frame `gripstate:` line (held, unsteady, lean, steps, stepping leg,
     give-after, carry share, ready time); `KD=3 stagger_test.sh <tree> regrip` keeps it with the `regrip:` lines.
+
+## flatrope: flat-screen swings cut ropes; the spear's off hand on a flat rope climb not fixed yet (branch agent/flatrope, 2026-12-04)
+
+His flat session: "I don't seem to be able to cut ropes in flatscreen mode" and "If I climb a rope while holding a
+spear/lance, the off-hand stays on the spear instead of grabbing the rope".
+
+- Rope cut, three causes: (1) `box3d::ropeTouchers` (vr_box3d_api.cpp) gave the hands' bodies `player` = edict + 1
+  (world->hands is by edict number, already client + 1): `sharpAt` found no player, so no real held blade ever cut a
+  rope, VR or flat (only vr_rope_cut_test's made-up blades, which set the player right). (2) A flat hand holding
+  something pushed the rope with its sphere (vr_climbrope.cpp gatherHands): the flat swing ends where the crosshair meets
+  the rope, so the grip pushed it out of the blade's way; now a flat player's hand that holds something leaves the
+  pushing to what it holds (its Box3D shape). (3) vrropes' CUT ME rope hung to 83 units, over the flat eye (46): now 490
+  long (its end ~14 up; make_vrropes_map.py, map recompiled).
+- The flat overhead swing cuts with the axe from 18-30 units, the sword from 26-30 (nearer, the sword's hilt meets the
+  rope first and pushes it: its swing pose leads with the hilt); the cut face slants ~55 degrees (the flat blade's tilt).
+- vr_rope_debug 2 prints the blade's sharpness check; 3 each toucher of each rope (with its nearest point).
+- Tests: flatropecut_test.sh 5/0 (axe from 22 and 26, sword from 30 cut CUT ME, slanted; a shotgun doesn't);
+  vr_rope_cut_test 27/0, vr_rope_test 16/0, vr_rope_flat_test 13/0, vr_rope_hands_test (flat) 12/0, rope_climb_test.sh
+  rope_climb / rope_hands / rope_short / monkey_drop pass.
+- Spear climb (open): the design already lets a two-handed grip go when the helping hand holds a hold (vr_twohand.cpp
+  helperFree -> held::handEmpty -> climb::holding; vr_climb.cpp Pin::fromGrip). A spear case for vr_climbhands_test
+  (`vr_test_give_wid 13; vr_test_give_flags 11520; impulse 149`, saved as scratch/flatrope/spear_case.diff in the qtune
+  tree) timed out at 400 s and was left out; my own walk-ins never took a spawned rope even with empty hands, so a repro
+  needs vr_climbhands_test's placement. New scene flat_rope_spear (vrropes, the spear in the main hand).
+## Voice notes on the flat screen: hold M, every note tagged VR or flat-screen (branch agent/flatvoice, 2026-12-04)
+
+His words (2026-12-04): the VR voice notes on the flat screen too, a hold-to-record hotkey, each note tagged VR or
+flatscreen, with its screenshot and info.
+
+- **Key**: `+voicenote` / `-voicenote` (vr_voicenotes.cpp), default **M** (free in the flat defaults: not in default.cfg,
+  not a `vr_flat_key_*`); `bind m +voicenote` in default.cfg, and bound once in an existing config where M is free and no
+  key has it (`vr_note_keys`, checkBindings_f beside the take keys). Key Bindings > Misc lists "Voice note (hold)"
+  (menu.c). Records only with Voice Notes on (`vr_notes 1`; off: "Voice notes are off (Debug > Voice Notes)", no
+  microphone opened). `+vr_note` is unchanged (ungated).
+- **Menu open**: keys.c `Key_IsVoiceNote`: in a menu the key's press and release run the command (not while a text field
+  takes typing or a binding is being set). The console keeps M as typing.
+- **Indicator** (flat screen; gl_screen_relight.c `SCR_DrawVoiceNote`, `VR_VoiceNoteIndicator`): "REC m:ss  voice note"
+  with a blinking red light at the top middle, then "Voice note saved" / "too short: dropped" / "no microphone" for 2 s.
+  The timer counts the sound recorded (fast mode too). Nothing is drawn (and the "recording" console line waits) until
+  the note's screenshot is taken (`VR_ScreenshotWrite`; 10 frames at most), so the screenshot is the plain view; the
+  headset's floating REC now waits for it too, and a headset gets "Voice note saved" where REC was.
+- **Tag**: every note's `.txt` begins with `mode: VR` or `mode: flat-screen` (`vrActive()`); on the flat screen `view:`
+  is the client's pitch, yaw and roll. File names are unchanged (the screenshot pairs by name; cl_retire_ticks.py and
+  transcribe_notes.py read the lines as before); transcribe_notes.py puts the mode in each NOTES.md heading.
+- **Test**: `vr_note_test [menu]` (Debug > Check Voice Note Key): M pressed by Key_Event on a 440 Hz tone
+  (`vr_test_note_tone`: one game frame of tone a frame, no microphone), held 90 frames: the note starts, nothing fires
+  (`attack`) or moves (move buttons, origin), the .txt's mode line, map/position/view/skill, the .wav, the screenshot,
+  no indicator before the shot, flat: REC then "Voice note saved". VR 9/0, flat 11/0, flat with the menu 11/0.
+  `vr_checklist hover N` (test aid): item N as if under the cursor, for a note's `checklist:` line.
+- Review: `qvr-kit/review/flatvoice/` (a flat, a flat-with-menu-and-checklist, a VR and a VR-with-checklist note with
+  their screenshots; `flat_sequence_noteshot_rec_saved.png`: the note's shot, REC, saved).
+## addefendermodel: Defender's Shotgun low-poly model (agent/addefendermodel, 2026-12-03)
+
+- `Misc/quakevr/make_addefender.py`: deterministic low-poly model + texture generator (`mdlgen` + `genguard`, updates `Misc/quakevr/generated.json`) for Arcane Dimensions' Defender's Shotgun (`WID_ADDEFENDER`, `progs/v_gruntgun.mdl#adv3`), matching `defender_mockup.jpg` across side, top, front, first-person, and Defender/grunt-held views:
+  - **678 triangles**, 1440 vertices, one mesh, one material, clean non-overlapping **256×256** UVs (`shelf_y=231/256`, 76.6% fill), packed from `CORNER = (-29.9, -6.170675, -4.6)` with muzzle at `(33.155, 0.0, 8.075)` aligning with slot 28's `muzzle_av (33.146, 0.016, 8.078)`.
+  - Silhouette landmarks: side-by-side chunky octagonal rusty iron double barrels with deep dark hollow bores, heavy riveted iron barrel clamp band, under-barrel tube with 5-ribbed leather/wood pump foregrip, bevelled boxed receiver with weathered crimson painted middle band between riveted steel collars, trigger guard + trigger, centered top break-action cocking lever latch with pivot pin, weathered dark wood wrist + angled riveted wrist collar + flared buttstock + chunky riveted steel buttplate.
+  - Outputs: `quakevr/progs/vr_addefender.mdl`, `quakevr/progs/vr_addefender.mdl_0_norm.png` (256×256 RGBA OpenGL tangent-space normal + height in alpha), and source PNGs `Misc/quakevr/models_src/addefender/addefender_{color,height,normal}.png`.
+- `Quake/vr/vr_adgunart.cpp` / `Quake/vr/vr_adguns.hpp`: added `defenderModel = "progs/vr_addefender.mdl"` and wired `adguns::Defender` (`#adv3`) in `ownModelFile` (automatically loading both `vr_addefender.mdl` and `vr_addefender.mdl_0_norm.png`).
+- `quakevr/scenarios/ad_defender_shotgun.txt`: inspection scenario spawning an enforcer and a grunt holding the Defender's Shotgun plus one in the player's hand (`vr_ad_test 76`).
+- Verified: `build.sh mp` `built` (`clang-format` + `qvr_checks` + `genguard`); `vr_scenario validate` (`ad_defender_shotgun`: `SCNOK`, 374 files, 0 with errors); `vr_multiview_check` (`100 passed, 0 failed`); visual verification sheet `scratch/addefendermodel_views.png` (caught and fixed bore-cap intersection, palette pink specks, and non-planar wrist face in-game).

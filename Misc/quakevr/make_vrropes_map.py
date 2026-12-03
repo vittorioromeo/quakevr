@@ -134,7 +134,9 @@ for x in range(-576, 577, 384):
 # earlier entities keep their numbers. South-west of the start: a rope to cut with a blade (vr_rope_cut); south-east: two
 # platforms 96 high with a gap between, a rope strung up from the west one to a high anchor over the east one: hang
 # under it, cut it behind you, and swing across (Tarzan).
-rope(-200, -560, 420)
+# (flatrope, his flat note 2026-12-04: no rope cut in flat-screen play) 490 long: its end ~14 over the floor, a flat
+# swing (the flat eye 46 up) meets it well above its end (at 420 it hung 83 up, over a flat player's head).
+rope(-200, -560, 490)
 board("CUT ME: swing an axe or a sword\nhard through the rope", -200, -620, 72, 90, "0.35")
 B.append(box(120, -740, 0, 220, -620, 96, WALL, FLOOR))
 B.append(box(440, -740, 0, 540, -620, 96, WALL, FLOOR))

@@ -992,6 +992,13 @@ void command_f()
         scenario::start(scenario(item), text(item));
         return;
     }
+    else if (Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(1), "hover"))
+    {
+        // (a test aid, flatvoice: item N as if under the menu's cursor, for a voice note's "checklist:" line)
+        refresh();
+        hovered(Q_atoi(Cmd_Argv(2)));
+        Con_Printf("CLHOVER|%d\n", Q_atoi(Cmd_Argv(2)));
+    }
     else if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "undo"))
     {
         refresh();

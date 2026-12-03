@@ -3,6 +3,14 @@
 Recording a note (off hand at the mouth, hold Y; [PLAYTEST.md](PLAYTEST.md), "Voice notes while playing") saves, in
 `quakevr/notes/` (his data, like `motions/`: not in git, not in the package):
 
+On the flat screen (flatvoice, 2026-12-04), or from any keyboard, hold **M** (`+voicenote`; Key Bindings > Misc >
+"Voice note (hold)"; bound once where M was free, `vr_note_keys`) with Voice Notes on (`vr_notes 1`; off: it says so and
+opens no microphone). It works with a menu open too (not while a menu text field takes typing, nor in the console: M
+types there), fires and moves nothing. The flat screen shows "REC 0:12  voice note" at its top middle once the note's
+screenshot is taken (the screenshot is the plain view), then "Voice note saved" (or "too short") for 2 s. Every note's
+`.txt` begins with `mode: VR` or `mode: flat-screen`; `transcribe_notes.py` puts it in each NOTES.md heading. Test:
+`vr_note_test [menu]` (Debug > Check Voice Note Key; a 440 Hz tone for the microphone, `vr_test_note_tone`).
+
 | File | |
 |---|---|
 | `<map>_<date>_<time>.wav` | the note (16-bit mono) |
@@ -26,7 +34,8 @@ rings, the settings changed), `vr_motion.cpp` (the instant replay's rings: "The 
 
 | Key | |
 |---|---|
-| `time`, `map`, `game time`, `position`, `view`, `health`, `skill` | the moment (the client's view) |
+| `mode` | the first line: `VR` (a headset) or `flat-screen` (no headset session) |
+| `time`, `map`, `game time`, `position`, `view`, `health`, `skill` | the moment (the client's view; `view` on the flat screen: the client's pitch, yaw, roll) |
 | `main weapon`, `off weapon` | the client's: QC weapon id and view model |
 | `checklist` | the checklist item last under the Checklist page's cursor (or picked): `[section] text (open / ticked / no longer listed)`, how long before the note |
 | `last test` | the scenario the checklist's Test button last ran (`notectx::testRun`), how long before |
