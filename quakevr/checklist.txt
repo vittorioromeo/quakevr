@@ -20,6 +20,9 @@ Debug > Pose Data Recorder: the calibration room loads and asks for 14 poses (sq
 Push the ropes and chains with a held sword, spear, axe and gun, a small prop and a crate: each pushes the rope by its own shape (a fast swing too), never passing through it; Everything Pushes Ropes off brings the old behaviour back. {tags:vr,weapons} {test:ropecut}
 EXPERIMENTAL, on by default (Climbing > Blades Cut Ropes): swing the axe or sword hard through the CUT ME rope: it parts at the hit with a rip and fibres, the part above stays climbable, the part below falls loose and you can grip it to carry it; a slow touch or a gun only pushes. Test it and decide whether to keep it on. {tags:vr,weapons} {test:ropecut}
 EXPERIMENTAL (Blades Cut Ropes): on the TARZAN rope hang under it from the west platform with one hand, cut it behind you with the other: you keep holding the part that falls and swing across the gap with it; a cut part lying on the floor can't be climbed, a hanging one can. Decide whether to keep cutting on. {tags:vr,weapons} {test:ropecut}
+VR: put a bayonet on the shotgun, hold it by the pump with the other hand and let go of the grip, then stab a grunt: the bayonet sticks in, and pulling it out you still hold it by the pump (not by the handle). {tags:vr,weapons} {test:attach_bayonet}
+VR: stab a sword or bayonet gun into a grunt and let go, then grab it on the blade or barrel away from the handle: the hand stays where you grabbed (grabbing near the handle still snaps to it), and once pulled out you keep holding it there. {tags:vr,weapons} {test:embed_stab}
+VR: stab the nailgun (bayonet on) into a grunt and keep holding its grip, then grab its magazine with the other hand and pull: the magazine comes out into your hand as from a gun in the hand {tags:vr} {test:attach_bayonet}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
