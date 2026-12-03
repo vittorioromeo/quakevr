@@ -54,6 +54,9 @@ Flat-screen: in the Rig Studio, Problems > Scan All with Natural Arms off, then 
 Flat-screen or VR: tweak more than a few hundred pose keys in a session: none is ever lost; past the (now 8192) saved-edit limit the console says "key N NOT saved" instead of dropping it silently {tags:vr,flatscreen,enemies} {test:rigstudio_posekeys}
 Flat-screen: Armed humanoids holding a nailgun, super nailgun or nail pistol wear gunmetal grey (uniform and backpack: desaturated, a little darker, not washed out); shotguns keep the regular look, rockets red, thunderbolt blue, flamethrower orange, poison sprayer green; grunts, enforcers and knights alike {tags:flatscreen,enemies} {test:humscheme_lineup}
 VR: Walk round the weapon-colour lineup: each nail humanoid's backpack is grey too, and the knights' grey plates read as steel next to their pale blue thunderbolt colour (if the two look alike, say so) {tags:vr,enemies} {test:humscheme_lineup}
+Flat-screen: armed grunts with a nailgun, super nailgun, grenade or rocket launcher or thunderbolt (on Normal or above, the scene's chance 1) hold the alternative-ammo model and fire lava nails, multi grenades, multi rockets or plasma balls at you; kill one and its dropped gun is still loaded with that ammo {tags:flatscreen,enemies,weapons} {test:agrunt_altammo}
+VR: switch your nailgun to lava nails, drop it near the unarmed grunt: it picks it up and fires lava nails at you until the clip is spent {tags:vr,enemies,weapons} {test:agrunt_altammo}
+Flat-screen or VR: toolgun Armed Humanoid page: Alt Ammo On (beside Elite) on a nailgun or rocket launcher grunt spawns it loaded with lava nails or multi rockets, with Elite on too; on a shotgun grunt it reads n/a and spawns plain {tags:vr,flatscreen,enemies} {test:agrunt_altammo}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
