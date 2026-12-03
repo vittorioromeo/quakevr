@@ -102,6 +102,8 @@ struct Bindings
     func_t AxeStick_Plate{
         0}; // a thrown blade about to stick in a body: whether an unbroken plate stops it there (QC vr_axestick.qc)
     func_t AxeStick_Stuck{0}; // a thrown axe's blade stuck in something (QC vr_axestick.qc; vr_axestick.cpp)
+    func_t AxeStick_Think{
+        0}; // QC VR_AxeStick_Think: a stuck prop's (vr_axestick.cpp serverFrame; a weapon's own think runs it)
     // The ragdolls' per-frame QC (vr_box3d_step.cpp's callBodyHits, callRagImpacts, monsterFell; vr_box3d_ragdoll.cpp's
     // makeRagdollRoom): resolved here, not by name each frame (findFunction scans every function).
     func_t KdTrig_BodyHit{0};

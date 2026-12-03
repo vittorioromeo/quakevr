@@ -274,6 +274,19 @@ void PF_weapondrawnpose()
         weaponModelMuzzle(player, G_VECTOR(OFS_RETURN));
         return;
     }
+    if (what == 65)
+    {
+        // weapondrawnpose(e, part, 65) (wpnany): the box of the magazine seated in the weapon model `e` is, lying at its
+        // origin and angles (a prop, a gun stuck in a body): part 0 its middle, 1..3 its half axes (1 along its well);
+        // '0 0 0' (all): its model takes none (view::lyingMagBox). QC VR_Reload_FreeHitFrame: a hit knocks it out.
+        const int  part  = za::clamp(static_cast<int>(G_FLOAT(OFS_PARM1)), 0, 3);
+        const int  index = static_cast<int>(player->v.modelindex);
+        qmodel_t*  model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+        glm::vec3  box[4]{};
+        const bool has = view::lyingMagBox(model, geom::vec(player->v.origin), geom::vec(player->v.angles), box);
+        progs::returnVec(has ? box[part] : glm::vec3{0.f});
+        return;
+    }
     if (what == 21 || what == 22)
     {
         // weapondrawnpose(p, 0, 21): an armed humanoid's held weapon `p` as the arms drew it lately (this listen server's

@@ -555,7 +555,9 @@ Material materialOf(edict_t* ent, const qmodel_t* model)
                          !(static_cast<int>(ent->v.flags) & FL_ITEM);
     const bool  weapon = !ZA_STRCMP(klass, "thrown_weapon") || !ZA_STRNCMP(klass, "weapon_", 7) ||
                          !ZA_STRNCMP(klass, "item_key", 8) || info.has(modelmeta::Trait::WorldWeapon) ||
-                         info.has(modelmeta::Trait::WeaponItem) || info.has(modelmeta::Trait::ViewWeapon);
+                         info.has(modelmeta::Trait::WeaponItem) || info.has(modelmeta::Trait::ViewWeapon) ||
+                         !ZA_STRCMP(model->name, "progs/bayonet.mdl"); // (wpnany: a loose bayonet, a blade: his
+    // note vrtesthall_2026-12-03_01-24-15, "flashy sounds when it hits walls ... should make a metallic sound")
     if (weapon || !gib)
     {
         return Material::Metal; // guns and blades, keys, armour, the flashlight, the other pickups
