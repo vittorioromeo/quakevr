@@ -7,6 +7,7 @@
 #include "game_rt.h"
 #include "decls/items.h"
 #include "decls/vr.h"
+#include "decls/vr_carry.h"
 #include "decls/vr_wpnholster.h"
 #include "gview/vr_sysitems_test.h"
 #include "game_fields.h"
@@ -20,6 +21,10 @@ namespace
 using game::Ent;
 using game::Str;
 namespace bi = game::bi;
+namespace fld
+{
+constexpr int classname = 28; // (its field offset, as the generated files name it)
+} // namespace fld
 
 constexpr float widNailgun = 6.0f; // WID_NAILGUN
 constexpr float widAxe = 2.0f;     // WID_AXE
@@ -213,6 +218,45 @@ void walkOverCase (Ent p)
 	qc::VRSetEntWeaponInst (p, G->cVR_OffHand, i2);
 	p.set (&qfields::touchinghand, savedTouch);
 }
+
+// Flat's holster key with a carried thing in that hand (A Holsters 2): stowed as the headset's let-go at a holster
+// stows it (VR_Hand_StowAt: into the pack, or let go loose there when full), no "drop it first".
+void flatStowCase (Ent p)
+{
+	QCPP_VM ();
+	Ent box = G->world;
+	const char* kinds[] = {"item_shells", "item_spikes", "item_health", "item_armor1"};
+	for (const char* k : kinds)
+	{
+		box = bi::find (G->world, fld::classname, Str::engine (k));
+		if (box != G->world && !QCPP_SEQ (E (box)->model, G->string_null))
+		{
+			break;
+		}
+		box = G->world;
+	}
+	if (box == G->world)
+	{
+		check (false, "flat stow: an item in the map to carry (e1m1 start)");
+		return;
+	}
+	const float w2 = E (p)->weapon2, f2 = E (p)->weaponflags2;
+	const Ent i2 = qc::VRGetEntWeaponInst (p, G->cVR_OffHand);
+	p.set (&qfields::weapon2, 0.0f);
+	qc::VRSetEntWeaponInst (p, G->cVR_OffHand, G->world);
+	qc::VR_Carry_Start (p, G->cVR_OffHand, box);
+	const bool carried = qc::VR_Carry_Held (p, G->cVR_OffHand) == box;
+	const Ent oself = G->self;
+	G->self = p;
+	qc::VR_FlatHolster_Swap (qc::VR_FlatHolster_Hotspot (0.0f), G->cVR_OffHand);
+	G->self = oself;
+	const bool stowed = qc::VR_Carry_Held (p, G->cVR_OffHand) == G->world;
+	Con_Printf ("sysitems_test: flat stow: carried %d, stowed %d (%s)\n", carried, stowed, E (box)->classname.c_str ());
+	check (carried && stowed, "flat stow: the holster key stows the carried item (into the pack or let go there)");
+	p.set (&qfields::weapon2, w2);
+	p.set (&qfields::weaponflags2, f2);
+	qc::VRSetEntWeaponInst (p, G->cVR_OffHand, i2);
+}
 } // namespace
 
 namespace qc
@@ -231,6 +275,7 @@ void VR_SysItemsTest_Start ()
 	lootCase (p);
 	powerupCase ();
 	walkOverCase (p);
+	flatStowCase (p);
 	qc::VR_Test_Verdict ();
 }
 } // namespace qc

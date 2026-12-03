@@ -227,6 +227,7 @@ bool VR_Powerup_Row (game::Ent item, VR_PowerupRow& out);
 void VR_Powerup_Give (game::Ent item, game::Ent taker);
 float VR_Powerup_Respawn (game::Ent item);
 void VR_WeaponTouch_Stow (game::Ent pickup, game::Ent p, float wid, float slot, float clip); // (items.cpp; C++ only)
+bool VR_Hand_StowAt (game::Ent p, float xHand, game::Ent box); // (vr_carry.cpp; C++ only)
 game::Ent VR_Loot_Killer (); // (vr_weaponutil.cpp: party-aware loot; C++ only, no table line)
 bool VR_Loot_Eligible (game::Ent decider, float wid, bool hasOnly);
 float TryEnemyDrop (game::Ent, game::Ent, float, float);

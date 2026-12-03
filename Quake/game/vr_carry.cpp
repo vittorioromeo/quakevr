@@ -4095,6 +4095,36 @@ float VR_Carry_GivenHeld (Ent self, float xHand, Ent xBox)
 	return 0.0f;
 }
 
+// A carried thing stowed at a holster (sysaudit A Holsters 2), one answer for the headset's let-go at a holster and
+// flat's holster keys: a holster pickup (a key, a powerup) into its holster; anything else into the pack, or (the
+// pack full: the full cue) let go loose there. False: not stowed (Take Mode 1, a grenade): the caller lets it go or
+// refuses. Runs with self the player.
+bool VR_Hand_StowAt (Ent p, float xHand, Ent box)
+{
+	QCPP_VM ();
+	if (E (box)->vr_pickup_obj == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) // QVR_PICKUPOBJ_HOLSTER
+	{
+		qc::VR_PickupObj_Holster (xHand, box);
+		return true;
+	}
+	if (qbi::cvar_hget (G->cvarh_vr_carry_take) == 1.0f || qc::VR_Grenade_Is (box) != 0.0f)
+	{
+		return false;
+	}
+	// dprint("carry: into the pack\n");
+	bi::dprint (qstr::carry_into_the_pack_nl);
+	qc::VR_Carry_Take (xHand, box);
+	if (QCPP_SEQ (E (box)->model, G->string_null))
+	{
+		return true;
+	}
+	qc::VR_Carry_FullCue (p, xHand, box);
+	qc::VR_Hand_Release (p, xHand, qstr::letgo);
+	qc::VR_Carry_Loose (box);
+	box.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
+	return true;
+}
+
 // vr_carry.qc:1751
 void VR_Carry_HandFrame (float xHand)
 {
@@ -4219,63 +4249,10 @@ void VR_Carry_HandFrame (float xHand)
 			// return;
 			return;
 		}
-		// if(box.vr_pickup_obj == QVR_PICKUPOBJ_HOLSTER)
-		if (E (box)->vr_pickup_obj == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+		// let go at a holster (not just out of a two-hand hold): stowed as flat's holster keys stow it (VR_Hand_StowAt)
+		t0 = qc::VR_Carry_AtHolster (game::self (), xHand);
+		if (QI (t0) && !qc::VR_Throw_2hRecent (E (box)->carry_2h_end) && qc::VR_Hand_StowAt (G->self, xHand, Ent (box)))
 		{
-			// if(VR_Carry_AtHolster(xHand) && !VR_Throw_2hRecent(box.carry_2h_end))
-			t0 = qc::VR_Carry_AtHolster (game::self (), xHand);
-			t1 = t0 != 0.0f;
-			if (QI (t1))
-			{
-				t1 = !qc::VR_Throw_2hRecent (E (box)->carry_2h_end);
-			}
-			if (t0 && t1)
-			{
-				// VR_PickupObj_Holster(xHand, box);
-				qc::VR_PickupObj_Holster (xHand, Ent (box));
-				// return;
-				return;
-			}
-			// dprint("carry: let go\n");
-			bi::dprint (qstr::carry_let_go_nl);
-			// VR_Carry_Release(xHand, box);
-			qc::VR_Carry_Release (xHand, Ent (box));
-			// return;
-			return;
-		}
-		// if(takeMode != 1 && VR_Carry_AtHolster(xHand) && !VR_Grenade_Is(box) &&
-		t0 = takeMode != 1.0f && qc::VR_Carry_AtHolster (game::self (), xHand);
-		if (QI (t0))
-		{
-			t1 = !qc::VR_Grenade_Is (Ent (box));
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			// !VR_Throw_2hRecent(box.carry_2h_end))
-			t1 = !qc::VR_Throw_2hRecent (E (box)->carry_2h_end);
-		}
-		if (t0 && t1)
-		{
-			// dprint("carry: into the pack\n");
-			bi::dprint (qstr::carry_into_the_pack_nl);
-			// VR_Carry_Take(xHand, box);
-			qc::VR_Carry_Take (xHand, Ent (box));
-			// if(box.model == string_null)
-			if (QCPP_SEQ (E (box)->model, G->string_null))
-			{
-				// return;
-				return;
-			}
-			// VR_Carry_FullCue(xHand, box);
-			qc::VR_Carry_FullCue (game::self (), xHand, Ent (box));
-			// VR_Hand_Release(self, xHand, "letgo");
-			qc::VR_Hand_Release (G->self, xHand, qstr::letgo);
-			// VR_Carry_Loose(box);
-			qc::VR_Carry_Loose (Ent (box));
-			// box.velocity = '0 0 0';
-			Ent (box).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-			// return;
 			return;
 		}
 		// dprint("carry: let go\n");
