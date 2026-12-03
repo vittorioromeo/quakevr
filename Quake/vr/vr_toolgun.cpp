@@ -1401,6 +1401,20 @@ namespace
 mem::Reset serverWorldReset{"toolgun", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset};
 } // namespace
 
+void clientDropped(int slot)
+{
+    TOOLACT_HOST_ONLY("the server's own: a client left (VR_ClientReset), his hold let go of");
+    if (slot < 0 || slot >= MAX_SCOREBOARD || !sv.active || !serverDrags[slot].num)
+    {
+        return;
+    }
+    const progs::ServerVm vm;
+    const ServerDrag      held = serverDrags[slot];
+    serverDrags[slot]          = {};
+    releaseStrandedDrag(held, slot);
+    Con_Printf("toolgun: client %d left: his physgun let go of %d\n", slot, held.num);
+}
+
 void forget(int num)
 {
     for (ServerDrag& d : serverDrags)

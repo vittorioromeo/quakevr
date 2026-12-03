@@ -400,6 +400,22 @@ enum class OwnSource : int
     return false;
 }
 
+// The own player in water to his waist or deeper (waterlevel 2 or more; ownSource's answer: a remote client's from
+// svc_clientdata's SU_INWATER, which is that) -- sysaudit2: a remote client's own water.
+[[nodiscard]] inline bool ownInWater()
+{
+    switch (ownSource())
+    {
+        case OwnSource::Edict:
+            return localPlayer()->v.waterlevel >= 2.f;
+        case OwnSource::Client:
+            return cl.inwater != 0;
+        case OwnSource::None:
+            break;
+    }
+    return false;
+}
+
 // The local server's first player slot, client 0's edict (edict 1), whether or not a client is in it yet; null when
 // not hosting. After an `if(!sv.active) return;` guard (svs.maxclients is always at least 1) it is the old
 // `EDICT_NUM(1)` with the server's VM current, and `svs.clients[0].edict`. Any current VM.

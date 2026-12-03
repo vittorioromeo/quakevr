@@ -36,6 +36,7 @@
 #include "vr_mpavatar.hpp"
 #include "vr_voicechat.hpp"
 #include "vr_clientprefs.hpp"
+#include "vr_toolgun.hpp"
 #include "vr_motion.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -2032,6 +2033,7 @@ extern "C" void VR_ClientReset(client_t* client)
     mpavatar::serverReset(clientNum);    // (his avatar calibration gone; the clients told)
     voicechat::serverReset(clientNum);   // (his voice frames and budget, B10v)
     clientprefs::serverReset(clientNum); // (and his preferences: the server's until the next player's come)
+    toolgun::clientDropped(clientNum);   // (what his physgun held let go of: sysaudit2)
     if (clientNum >= 0 && clientNum < static_cast<int>(talkGuards.size()))
     {
         talkGuards[clientNum] = {}; // (B28: a new player's talk starts clean)

@@ -41,6 +41,13 @@ With a second VR player: let him reach for the nailgun in your hand, grip its ma
 With a second VR player: he punches your nailgun's magazine, then strikes it with one of his own magazines; it flies out and his seats when brought to the well; he also pushes a shell into your shotgun and puts a bayonet on it, then pulls it off with grip and B/Y. {tags:vr,weapons,multiplayer} {test:mp_coop_passive}
 With a second VR player: he closes his empty hand at one of your holsters; he takes your gun with its ammo and your holster is empty; his punch through your holster does nothing. Turn off "Players' Hands on Your Gun" and "Players Take from Your Holsters" as host: none of this works any more. {tags:vr,weapons,multiplayer} {test:mp_coop_passive}
 With a second VR player: you break open your super shotgun and he hits up under the barrels; it shuts (as your own hit would). Then drop a shotgun or the heavy revolver (crane swung out) and push a shell or round into its load port while it lies on the floor; it loads. {tags:vr,weapons,multiplayer} {test:mp_coop_passive}
+[sysaudit2] Coop/splitscreen: the second player grabs an explosive box by its visible top, like the first {tags:vr} {test:toolsync_split_test}
+[sysaudit2] Coop: two players hitting props at once both hear their impact sounds {tags:vr} {test:vr_systems_test 52}
+[sysaudit2] MP: a player leaves while holding a crate with the physgun; it falls instead of hanging in the air {tags:vr} {test:toolsync_split_test}
+[sysaudit2] Rogue: hitting a stone knight statue sparks like stone, no blood {tags:vr} {test:vr_systems_test 52}
+[sysaudit2] MP flat client on someone else's server: swimming in deep water shows the swim strokes and sounds {tags:vr} {test:mp_flatswim}
+[sysaudit2] MP: set Grapple haptics low on the client; the grapple's buzz follows the client's own setting {tags:vr} {test:mp_prefs}
+[sysaudit2] Splitscreen VR + desk: each seat's holster zones and magnetic holster button are its own {tags:vr} {test:toolsync_split_test}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

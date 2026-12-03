@@ -12,6 +12,8 @@ struct qgv_vr_sysaudit_test
 	game::Ent other; // 29
 	int _30[4816];
 	float IsExplosionDamage; // 4846
+	int _4847[257];
+	game::Fn knight_die; // 5104
 };
 
 #endif

@@ -18404,3 +18404,25 @@ All test-side (no gameplay code changed):
 - **His call:** should a full stick at Walk pump a rope's swing fully? Today it pumps half (run pumps fully); full at
   Walk needs the hands' rope smoothing checked at the stronger swing.
 - Note: a vr_beaststudio_test run rewrites the tracked quakevr/data/armour_beasttest.txt (restored here, not committed).
+
+## sysaudit2: the systems audit's "next to fix" list (branch agent/sysaudit2, 2026-12-03)
+
+Follow-up to sysaudit part A (review/sysaudit/REPORT.md in the kit). Each fix has its own commit and a test.
+- Props 1: every player takes a carried box (explosive, health) by its drawn surface (vr_physics.cpp claimsProp: was
+  player 1 only; the others used the hand's 5-unit box against the entity box). toolsync_split_test "byfist".
+- Props 6: impact sounds are throttled per target, at most 8 targets a frame (vr_crates.cpp VR_ImpactSound_Due; was one
+  sound a frame in the whole world, so a second player's hits went silent). vr_systems_test 52 "impactsound".
+- Toolgun 1 (rest): a player who leaves while his physgun holds a prop or ragdoll lets go of it (toolgun::clientDropped
+  from VR_ClientReset; releaseStrandedDrag, also on a new dragStart over a stale drag). toolsync_split_test "leave".
+- Damage 7: one statue rule, combat.cpp VR_Hit_Statue (knight/hell knight with spawnflag 2): stone material, no bleed,
+  shared by VR_MaterialOf and VR_Hit_TargetBleeds. vr_systems_test 52 "statue".
+- Loco 3: a flat player on someone else's server swims (vr_flatswim swimming() and vr_proneroll read the server's edict;
+  now progs::ownInWater(): cl.inwater on a client). mp_test.py mp_flatswim (new, in SUITE).
+- Loco 14: vr_grapple_haptics is a per-player preference (QVR_PREF, sent in vr_prefs; was the host's for everyone).
+  mp_prefs gains a check. Adding a pref changes the prefs count: clients of an older build fall back to server values.
+- Holsters 1, 5: the holster zones' state (drawn zones, hand picks and hysteresis, drags) and the magnetic holster's
+  presses/return bit are seat::Part::HolsterZones / MagHolster. toolsync_split_test "holster seats" (fails without).
+- Not done: Damage 10 (world damage's blood direction on remote clients: svc_damage's from-point also drives the
+  vanilla flat view kick, needs a decision or a new message), Damage 14 quick part (changes melee credit for the gun
+  butt and kicks; overlaps part B). vr_seat_test fails 2 "seat 3 has none ... made" on origin/next already (parts
+  HandImpact, AoOccluders, PainKnock, Blood are made for seat 3), not from this branch.
