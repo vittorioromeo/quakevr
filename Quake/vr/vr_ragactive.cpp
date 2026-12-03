@@ -422,6 +422,10 @@ void reachTargets(const State& s, const Parts& p, int limb, za::Array<glm::quat,
     {
         at -= d * za::min(clear, 0.9f * wl);
     }
+    else
+    {
+        return to; // (no lip: as it was, exactly)
+    }
     const float f = floor(at);
     return f > -1e29f ? glm::vec3{at.x, at.y, f + sole} : to;
 }
@@ -1946,7 +1950,7 @@ void staggerGround(StaggerWork& w, State& s, const Parts& p, const Context& c)
             continue;
         }
         feetZ = za::min(feetZ, g.footAt[i].z); // (the lower foot: a foot stepped down a stair lets it down, its other knee bends)
-        if (leg == g.stepLeg && g.stepB.z < g.footAt[i].z)
+        if (leg == g.stepLeg && g.footAt[i].z - g.stepB.z > staggerLipHeight * limbLength(s, p, leg))
         {
             // (A step down a lip: its pin let down with the step, by its end there as it lands, not after: put down past
             // the lip with its hips still over the top, the foot hung over the floor below (staggerbal, the step's gap).)
@@ -2113,7 +2117,7 @@ void staggerBalance(StaggerWork& w, State& s, const Parts& p, const Context& c, 
     // (A two-handed gun's off hand: on its second grip as it stood, flung off it while the stagger flails it, back on
     // it once steady (its gun arm then carrying the gun ahead of it, not wheeling it).)
     const int offArm = staggerGrip(g, s, p, c, t);
-    if (offArm >= 0 && g.gripHeld)
+    if (offArm >= 0 && g.gripHeld && g.gripBack >= 0.f)
     {
         const int       gunArm   = 1 - offArm;
         const int       sh       = s.chain[static_cast<za::SizeT>(gunArm)][0];
@@ -2155,7 +2159,7 @@ void staggerBalance(StaggerWork& w, State& s, const Parts& p, const Context& c, 
     const glm::vec3 ahead = -g.dir;
     for (int arm = 0; arm < 2 && flail > 0.f; arm++)
     {
-        if (!limbWhole(s, p, arm) || (s.aim.on && s.aim.arm == arm) || (offArm >= 0 && g.gripHeld))
+        if (!limbWhole(s, p, arm) || (s.aim.on && s.aim.arm == arm) || (offArm >= 0 && g.gripHeld && g.gripBack >= 0.f))
         {
             continue;
         }

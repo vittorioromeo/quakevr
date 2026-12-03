@@ -19268,3 +19268,21 @@ Design and numbers: RAGDOLL_GOALS.md section 6, "The off hand (third pass)" and 
     rise-with-step. Left to check: the landing hold (`staggerLandWait`) and the hip over the lower stance (both run
     only with bear > 0).
   - arena: 20/0.
+
+## staggerbal (round 4): agrunt 92 bisect (branch agent/staggerbal, 2026-12-04)
+- agrunt 92's two-handed tug on a downed knight ("two 6": "held still: kept: torn away", or "pulled at 0.6 m/s: torn
+  away after 0.11 s (peak 0 N)") **changes with how the exe is built, not only with what it does**:
+  - Round 3's changes, each behind a `constexpr bool` set true: 22/0, with regrip on and off.
+  - The same code with those flags taken out (the same meaning): 18/1.
+  - Earlier, adding one unused constant flipped a passing build to failing.
+  - A real cause on top of that: the regrip's goals at the stagger's start (carry and grip). Now the off hand's goals
+    act only once it goes back for the grip (gripBack >= 0); before that it wheels as in round 2.
+  - offTheLip leaves a step untouched when it finds no lip, and the pin follows a step down only past a lip's height
+    (`staggerLipHeight` 0.15 of a leg), so level ground acts as before.
+  - A tug drops the arms' balance goals at once.
+  - Likely cause of the build sensitivity: an uninitialised read, or something that depends on addresses, on the
+    tug's path. Not found yet.
+- Not done this round:
+  - The enforcer's off hand still ends ~20 u short of its grip (grunt ~17 u).
+  - The step-off slide is still 5.4 u a step.
+  - He asked for recovery rates, a narrower stance, and flailing/tumbling when sent flying. None of these were started.
