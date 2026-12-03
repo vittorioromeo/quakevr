@@ -10,6 +10,7 @@ vr_height_calibration|0|Options - Height and Hand Calibration|Height|Options > H
 |0|Options - Height and Hand Calibration|Set Height Now|Options > Height and Hand Calibration > Set Height Now
 vr_world_scale|0|Options - Height and Hand Calibration|World Scale|Options > Height and Hand Calibration > World Scale
 vr_floor_offset|0|Options - Height and Hand Calibration|Floor Offset|Options > Height and Hand Calibration > Floor Offset
+|0|Options - Height and Hand Calibration|Calibrate Floor|Options > Height and Hand Calibration > Calibrate Floor
 vr_show_controller|0|Options - Height and Hand Calibration|Show Controller|Options > Height and Hand Calibration > Show Controller
 vr_menu_hands_x|0|Options - Height and Hand Calibration|Hand Forward|Options > Height and Hand Calibration > Hand Forward
 vr_menu_hands_y|0|Options - Height and Hand Calibration|Hand Inward|Options > Height and Hand Calibration > Hand Inward
@@ -678,6 +679,7 @@ vr_motion_review_category|2|Review Takes|Category|Advanced Settings > Review Tak
 |2|Review Takes|Reset This Page|Advanced Settings > Review Takes > Reset This Page
 @page|2|Debug||Advanced Settings > Debug
 |2|Debug|Save My Settings as Defaults|Advanced Settings > Debug > Save My Settings as Defaults
+|2|Debug|Pose Data Recorder|Advanced Settings > Debug > Pose Data Recorder
 vr_notes|2|Debug|Voice Notes|Advanced Settings > Debug > Voice Notes
 |2|Debug|Reset This Page|Advanced Settings > Debug > Reset This Page
 @page|0|Seated Play||Options > Height and Hand Calibration > Seated Play
