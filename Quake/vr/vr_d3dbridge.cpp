@@ -158,6 +158,8 @@ struct Bridge
     unsigned           submitted    = 0; // jobs handed over
     unsigned           done         = 0; // jobs presented
     bool               threadFailed = false;
+    bool               threadQuit   = false; // splitfix: the present thread asked to end (letGo)
+    bool               letGone      = false; // splitfix: the swapchain released after a failure: GL presents again
     Times              times;
     double             qpcPeriod = 0.0;
 };
@@ -788,9 +790,16 @@ DWORD WINAPI presentThread(void*)
     for (;;)
     {
         EnterCriticalSection(&bridge.lock);
-        while (bridge.done == bridge.submitted)
+        while (bridge.done == bridge.submitted && !bridge.threadQuit)
         {
             SleepConditionVariableCS(&bridge.changed, &bridge.lock, INFINITE);
+        }
+        if (bridge.threadQuit) // (letGo: the jobs left unpresented, the swapchain about to be released)
+        {
+            bridge.done = bridge.submitted;
+            WakeAllConditionVariable(&bridge.changed);
+            LeaveCriticalSection(&bridge.lock);
+            return 0;
         }
         const Job job = bridge.jobs[(bridge.done + 1) % kJobs];
         LeaveCriticalSection(&bridge.lock);
@@ -1011,6 +1020,10 @@ bool makeShared(Shared& s, int w, int h, int dxgiFormat, bool uav)
                    h,
                    static_cast<unsigned long>(hr));
         release(tex);
+        if (hr == DXGI_ERROR_DEVICE_REMOVED) // (splitfix: why, and the bridge failed: letGo gives GL the window back)
+        {
+            fail("the device removed", static_cast<long>(bridge.dev->GetDeviceRemovedReason()));
+        }
         return false;
     }
     const D3D12_RESOURCE_ALLOCATION_INFO info = bridge.dev->GetResourceAllocationInfo(0, 1, &rd);
@@ -1235,6 +1248,49 @@ void idle()
     flushQueue(bridge.presentQueue);
 }
 
+bool letGo()
+{
+    if (!bridge.failed || !bridge.swap)
+    {
+        return false;
+    }
+    // splitfix: the swapchain holds the window: with the bridge failed (the device removed) nothing GL presents showed
+    // (his frozen splitscreen game, its sound and menus going on). The present thread ended, the swapchain and the
+    // window's image released: GL's own present shows the frames again (the bridge stays failed: Reflex and DLSS off).
+    if (bridge.threadHandle)
+    {
+        EnterCriticalSection(&bridge.lock);
+        bridge.threadQuit = true;
+        WakeAllConditionVariable(&bridge.changed);
+        LeaveCriticalSection(&bridge.lock);
+        if (WaitForSingleObject(bridge.threadHandle, 2000) != WAIT_OBJECT_0)
+        {
+            return false; // (still in a Present: the next frame tries again)
+        }
+        CloseHandle(bridge.threadHandle);
+        bridge.threadHandle = nullptr;
+    }
+    freeShared(bridge.image);
+    release(bridge.swap);
+    bridge.letGone = true;
+    Con_Printf("d3dbridge: the window's Direct3D 12 present let go after \"%s\": GL presents the window again\n",
+               bridge.why);
+    return true;
+}
+
+bool letGone()
+{
+    return bridge.letGone;
+}
+
+void failForTest()
+{
+    if (running())
+    {
+        fail("a failure for the test (vr_split_hotplug_test)", 0);
+    }
+}
+
 void windowSize(int& w, int& h)
 {
     w = bridge.w;
@@ -1398,6 +1454,17 @@ bool threadRunning()
     return false;
 }
 void idle()
+{
+}
+bool letGo()
+{
+    return false;
+}
+bool letGone()
+{
+    return false;
+}
+void failForTest()
 {
 }
 void windowSize(int& w, int& h)
