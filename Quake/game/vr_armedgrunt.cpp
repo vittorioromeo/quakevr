@@ -5504,37 +5504,27 @@ void VR_AG_Strike ()
 	wid = ternary_77515;
 	// float cells = self.ammo_cells;
 	cells = E (G->self)->ammo_cells;
-	// self.ammo_cells = 0; // (Mjolnir as the hammer: no lightning)
+	// self.ammo_cells = 0; // (a gun's butt: no cells spent by the gun it strikes with)
 	game::self ().set (&qfields::ammo_cells, 0.0f);
-	// if(wid == WID_CHAINSAW)            { W_ChainsawMelee(h); }
-	switch (qcpp_case (wid))
+	// syshands (part A Armed 12, part B Embed 16, 2026-12-04): the only way here is vr_ag_swing1 from VR_AGP_Attack
+	// (vr_armedgrunt_pose.qc), taken for a prop that is neither a thrusting bayonet, a running chainsaw nor a melee
+	// weapon (VR_AGP_SWING, VR_AGP_PUNCH take those): a gun's butt, or an empty chainsaw's. No prop: knocked out of the
+	// hand during the swing, a punch. The Mjolnir and melee-weapon branches (W_FireAxe) were never reached and drifted
+	// from VR_AGP_Strike's: gone.
+	// if(wid == WID_CHAINSAW) { W_ChainsawMelee(h); } else if(wid == WID_FIST) { W_FistMelee(h); } else { W_GunMelee(h); }
+	if (wid == 14.0f)
 	{
-		case 14:
-			qc::W_ChainsawMelee (h);
-			// else if(wid == WID_MJOLNIR)        { HIP_FireMjolnir(h); }
-			break;
-		case 3:
-			qc::HIP_FireMjolnir (h);
-			// else if(wid == WID_FIST)           { W_FistMelee(h); }
-			break;
-		case 0:
-			qc::W_FistMelee (h);
-			// else if(VR_AG_Class(wid) == VR_AG_CLASS_MELEE) { W_FireAxe(h); }
-			break;
-		default:
-			t1 = qc::VR_AG_Class (wid) == 1.0f;
-			if (QI (t1))
-			{
-				qc::W_FireAxe (h);
-				// else                               { W_GunMelee(h); } // (a gun's butt: an explosive one at arm's length)
-			}
-			else
-			{
-				qc::W_GunMelee (h);
-				// self.ammo_cells = cells;
-			}
-			break;
+		qc::W_ChainsawMelee (h);
 	}
+	else if (wid == 0.0f)
+	{
+		qc::W_FistMelee (h);
+	}
+	else
+	{
+		qc::W_GunMelee (h); // (a gun's butt: an explosive one at arm's length)
+	}
+	// self.ammo_cells = cells;
 	game::self ().set (&qfields::ammo_cells, cells);
 	// self.weaponinst = world;
 	game::self ().set (&qfields::weaponinst, G->world);
