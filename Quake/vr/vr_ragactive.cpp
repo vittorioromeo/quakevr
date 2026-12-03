@@ -2237,11 +2237,11 @@ constexpr float fallReach   = 0.12f; // s: the arms out
 constexpr float fallLongest = 1.4f;  // s: landed by then, whatever (its time airborne not counted)
 
 // ---- Airborne flail (ragflail) ----
-// Sent flying (launchFall) or off the floor (its lowest part airFloorGap over it): its arms windmill about its shoulders
-// and its legs cycle about its hips (reaches in its torso's frame: up its spine, its front), the launch's at once and
-// fading over its first moments, more the longer it is airborne (airFull s to the most), eased out as it lands into
-// the landed flinch and limp. About to land head or arms first (its chest no higher than its pelvis, the floor within
-// braceLead s of its fall): its arms brace as before.
+// Sent flying (launchFall) or off the floor (its lowest part airFloorGap over it): its arms windmill about its
+// shoulders and its legs cycle about its hips (reaches in its torso's frame: up its spine, its front), the launch's at
+// once and fading over its first moments, more the longer it is airborne (airFull s to the most), eased out as it lands
+// into the landed flinch and limp. About to land head or arms first (its chest no higher than its pelvis, the floor
+// within braceLead s of its fall): its arms brace as before.
 constexpr float airFloorGap  = 0.16f; // m: its lowest part's middle over the floor: airborne
 constexpr float airFull      = 0.9f;  // s airborne: the flail at its most
 constexpr float launchLasts  = 0.45f; // s: the launch's flail held, then faded over as long again
@@ -2266,7 +2266,7 @@ constexpr float flailLandOut = 0.3f; // s: eased out after landing
 }
 
 // Its limbs flailing at `k` (flailStrength): each limb's reach set (the arms' only where `arms`).
-void flailLimbs(State& s, const Parts& p, float k, float since, bool arms)
+void flailLimbs(State& s, const Parts& p, float k, float since, bool arms, za::U32 held)
 {
     const int       chest  = chestOf(p);
     const glm::vec3 pelvis = glmv(b3Body_GetWorldCenter(p.body[0]));
@@ -2284,7 +2284,12 @@ void flailLimbs(State& s, const Parts& p, float k, float since, bool arms)
         {
             continue;
         }
-        const int       u    = s.chain[static_cast<za::SizeT>(limb)][0];
+        const int u = s.chain[static_cast<za::SizeT>(limb)][0];
+        if ((held & ((1u << u) | (1u << s.chain[static_cast<za::SizeT>(limb)][1]))) != 0u)
+        {
+            r.weight = 0.f; // (a limb a hand holds, or a throw's held one: not fought)
+            continue;
+        }
         const float     len  = limbLength(s, p, limb);
         const glm::vec3 root = worldPoint(p, u, p.rig->bones[u].pivot);
         const float     side = limb % 2 == 0 ? 1.f : -1.f;
@@ -2292,14 +2297,15 @@ void flailLimbs(State& s, const Parts& p, float k, float since, bool arms)
         {
             // An arm wheeling about its shoulder (overhead, ahead, down, behind), the other half a turn on, a little apart.
             const float a = tau * armWheelHz * (limb == 0 ? 1.f : 1.13f) * since + (limb == 0 ? 0.f : 3.14159265f);
-            r.goal = root + left * (side * 0.3f * len) + (up * za::cos(a) + front * za::sin(a)) * (0.8f * len);
+            r.goal        = root + left * (side * 0.3f * len) + (up * za::cos(a) + front * za::sin(a)) * (0.8f * len);
         }
         else
         {
             // A leg cycling about its hip (a running kick in the air: its knee up ahead, its foot down and back).
             const float b    = tau * legCycleHz * since + (limb == 2 ? 0.f : 3.14159265f);
             const float lift = za::max(za::cos(b), 0.f);
-            r.goal = root + left * (side * 0.12f * len) + up * (-(0.85f - 0.35f * lift) * len) + front * (0.35f * len * za::sin(b));
+            r.goal           = root + left * (side * 0.12f * len) + up * (-(0.85f - 0.35f * lift) * len) +
+                               front * (0.35f * len * za::sin(b));
         }
         r.weight   = za::min(k, 1.f);
         r.strength = 0.45f + 0.35f * za::min(k, 1.f);
@@ -2328,7 +2334,7 @@ void fallFrame(State& s, const Parts& p, const Context& c, float t)
     {
         f.height = za::max(top.z - floor, 0.2f);
     }
-    // Airborne: its lowest part's middle well over the floor below it (looked for 2 m down; none: airborne).
+    // Airborne: its lowest part's middle well over the floor below it (looked for 4 m down; none: airborne).
     float     lowest = 1e30f;
     glm::vec3 vel{0.f};
     for (int b = 0; b < p.count; b++)
@@ -2336,7 +2342,7 @@ void fallFrame(State& s, const Parts& p, const Context& c, float t)
         lowest = cut(p, b) ? lowest : za::min(lowest, glmv(b3Body_GetWorldCenter(p.body[b])).z);
     }
     (void)massCentre(p, &vel);
-    const float deep     = floorAt(c, pelvis, 1.f, pelvis.z - 3.f);
+    const float deep     = floorAt(c, pelvis, 2.f, pelvis.z - 5.f);
     const float gap      = lowest - deep;
     const bool  airborne = gap > airFloorGap;
     if (f.landed < 0.f && airborne)
@@ -2347,7 +2353,8 @@ void fallFrame(State& s, const Parts& p, const Context& c, float t)
     // Its way: its top's level motion, else the shove's.
     const glm::vec3 move = level(glmv(b3Body_GetLinearVelocity(p.body[chest])));
     const glm::vec3 way  = glm::length(move) > 0.4f ? glm::normalize(move) : f.dir;
-    if (f.landed < 0.f && ((!airborne && top.z - floor < za::max(0.3f, 0.35f * f.height)) || t - f.since - f.air > fallLongest))
+    if (f.landed < 0.f &&
+        ((!airborne && top.z - floor < za::max(0.3f, 0.35f * f.height)) || t - f.since - f.air > fallLongest))
     {
         f.landed                                       = t;
         const float k                                  = fadeAt(s.fade[static_cast<za::SizeT>(Channel::Torso)], t);
@@ -2368,17 +2375,18 @@ void fallFrame(State& s, const Parts& p, const Context& c, float t)
         if ((f.launched > 0.f || f.air > 0.05f) && (vr_debug_ragdoll.value || vr_knockdown_debug.value))
         {
             // (ragflail's numbers: how long it flew, how far it fell, how fast it turned, how much its limbs moved)
-            Con_Printf("flight: %d landed after %.2f s (%.2f s airborne), fell %.0f units, spin %.0f deg/s (most %.0f), "
-                       "flail %.2f, limbs %.0f units about its pelvis, launched %.2f\n",
-                       c.num,
-                       t - f.since,
-                       f.air,
-                       f.dropMost * p.m2u,
-                       f.spinN > 0 ? glm::degrees(f.spinSum / static_cast<float>(f.spinN)) : 0.f,
-                       glm::degrees(f.spinMost),
-                       f.flailMost,
-                       f.limbPath * p.m2u,
-                       f.launched);
+            Con_Printf(
+                "flight: %d landed after %.2f s (%.2f s airborne), fell %.0f units, spin %.0f deg/s (most %.0f), "
+                "flail %.2f, limbs %.0f units about its pelvis, launched %.2f\n",
+                c.num,
+                t - f.since,
+                f.air,
+                f.dropMost * p.m2u,
+                f.spinN > 0 ? glm::degrees(f.spinSum / static_cast<float>(f.spinN)) : 0.f,
+                glm::degrees(f.spinMost),
+                f.flailMost,
+                f.limbPath * p.m2u,
+                f.launched);
         }
     }
     if (f.landed < 0.f)
@@ -2386,7 +2394,7 @@ void fallFrame(State& s, const Parts& p, const Context& c, float t)
         // (its torso's turn: its pelvis's and chest's spin, the mean)
         const float w = 0.5f * (glm::length(glmv(b3Body_GetAngularVelocity(p.body[0]))) +
                                 glm::length(glmv(b3Body_GetAngularVelocity(p.body[chest]))));
-        f.spinMost = za::max(f.spinMost, w);
+        f.spinMost    = za::max(f.spinMost, w);
         f.spinSum += w;
         f.spinN++;
     }
@@ -2400,7 +2408,7 @@ void fallFrame(State& s, const Parts& p, const Context& c, float t)
         const bool headFirst = top.z - pelvis.z < 0.1f * f.height;
         const bool soon      = gap < airFloorGap + za::max(-vel.z, 0.f) * braceLead;
         f.bracing            = f.landed >= 0.f || (headFirst && soon);
-        flailLimbs(s, p, k, t - f.since, !f.bracing);
+        flailLimbs(s, p, k, t - f.since, !f.bracing, c.held | (c.now < s.slackUntil ? s.slack : 0u));
         // (its limbs' path about its pelvis: the trace's)
         for (int limb = 0; limb < 4; limb++)
         {

@@ -504,13 +504,13 @@ struct Fall
     // off the floor so far, its lowest part over it); its arms brace only when about to land head or arms first.
     float launched{0.f};
     float air{0.f};
-    float flail{0.f};      // the flail's strength last frame (0..1.5)
-    bool  bracing{false};  // its arms braced for a landing (not flailing)
-    float dropMost{0.f};   // m: its lowest part's most height over the floor below (the trace's "fell")
-    float limbPath{0.f};   // m: its hands' and feet's path about its pelvis while flailing (the trace's "limbs")
+    float flail{0.f};     // the flail's strength last frame (0..1.5)
+    bool  bracing{false}; // its arms braced for a landing (not flailing)
+    float dropMost{0.f};  // m: its lowest part's most height over the floor below (the trace's "fell")
+    float limbPath{0.f};  // m: its hands' and feet's path about its pelvis while flailing (the trace's "limbs")
     za::Array<glm::vec3, 4> limbWas{}; // each limb's end about its pelvis last frame
-    bool  limbSeen{false};
-    float flailMost{0.f};
+    bool                    limbSeen{false};
+    float                   flailMost{0.f};
     float spinMost{0.f}, spinSum{0.f}; // rad/s: its torso's turn until it landed (the most, the sum over spinN frames)
     int   spinN{0};
 };

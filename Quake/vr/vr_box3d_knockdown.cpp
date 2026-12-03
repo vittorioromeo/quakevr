@@ -614,8 +614,8 @@ void startFall(edict_t* ent, RagdollBodies& r, const glm::vec3& dir, za::U32 sla
 // the impact"): `r` sent flying along level `dir` at `speed` m/s (its parts' shared launch) given the blow's turn about
 // its centre of mass, as from a push at its chest's near side, a little to one side (by its number: not every one
 // alike): the angular momentum (hit - centre) x (mass speed dir) over its parts' inertia about their centre (point
-// masses, a little more: a body's own), times vr_ragdoll_active_launch_spin, at most launchSpinMost; added to every part
-// as one rigid turn. Its launch fall's flail (ragactive::launchFall) set to `flail`. Returns the turn (rad/s).
+// masses, a little more: a body's own), times vr_ragdoll_active_launch_spin, at most launchSpinMost; added to every
+// part as one rigid turn. Its launch fall's flail (ragactive::launchFall) set to `flail`. Returns the turn (rad/s).
 constexpr float launchSpinMost = 5.2f; // rad/s (300 deg/s)
 
 float launchSpin(RagdollBodies& r, const glm::vec3& dir, float speed, float flail)
@@ -660,8 +660,8 @@ float launchSpin(RagdollBodies& r, const glm::vec3& dir, float speed, float flai
     inertia += glm::mat3{1.f} * (0.02f * mass);
     const glm::vec3 side = glm::cross(glm::vec3{0.f, 0.f, 1.f}, dir);
     const glm::vec3 hit  = glmv(b3Body_GetWorldCenter(r.body[static_cast<za::SizeT>(chest)])) - dir * 0.1f +
-                          side * ((r.num & 1) != 0 ? 0.08f : -0.08f);
-    glm::vec3 w = glm::inverse(inertia) * glm::cross(hit - com, dir * (mass * speed)) * k;
+                           side * ((r.num & 1) != 0 ? 0.08f : -0.08f);
+    glm::vec3       w    = glm::inverse(inertia) * glm::cross(hit - com, dir * (mass * speed)) * k;
     if (glm::length(w) > launchSpinMost)
     {
         w *= launchSpinMost / glm::length(w);
@@ -1729,12 +1729,14 @@ bool ragdollShove(edict_t* ent, const glm::vec3& dir, const RagdollShove& p)
                 glm::degrees(p.topple));
         }
         startFall(ent, r, dir, 0u, 0.f, false);
-        // (Sent flying: turned by the blow, its limbs flailing: ragflail. Its turn over the edge is the drive's until it
-        // leans its angle, then free: box3d driveShove.)
+        // (Sent flying: turned by the blow, its limbs flailing: ragflail. Its turn over the edge is the drive's until
+        // it leans its angle, then free: box3d driveShove.)
         const float spin = launchSpin(r, dir, d.speed, 1.f);
         if (vr_knockdown_debug.value || vr_debug_ragdoll.value)
         {
-            Con_Printf("ragdoll: %d shoved over a ledge: turned %.0f deg/s by the blow\n", NUM_FOR_EDICT(ent), glm::degrees(spin));
+            Con_Printf("ragdoll: %d shoved over a ledge: turned %.0f deg/s by the blow\n",
+                       NUM_FOR_EDICT(ent),
+                       glm::degrees(spin));
         }
         return true;
     }

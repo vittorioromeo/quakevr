@@ -1707,7 +1707,7 @@ void driveShove(RagdollBodies& r, float dt)
         const float     want     = za::min(d.rate * t, d.angle);
         const float     wantRate = want < d.angle ? d.rate : 0.f;
         // (ragflail: once it leans its angle its turn is its own, no faster than maxSpin: held there, it flew stiff.)
-        d.freed           = d.freed || (vr_ragdoll_active_launch_spin.value > 0.f && want >= d.angle && lean >= d.angle - 0.05f);
+        d.freed = d.freed || (vr_ragdoll_active_launch_spin.value > 0.f && want >= d.angle && lean >= d.angle - 0.05f);
         const float aimed = d.freed ? za::clamp(spin, -d.maxSpin, d.maxSpin)
                                     : za::clamp(wantRate + 8.f * (want - lean), -d.maxSpin, d.maxSpin);
         const float cut   = d.carryOnly ? 0.f : (aimed - spin) * g;
