@@ -154,16 +154,14 @@ za::U32 puffState = 0x9E3779B9u;
 // QC/vr_defs.qc QVR_VRBITS0_*.
 enum VrBits0 : int
 {
-    VRBITS0_TELEPORTING                 = 1 << 0,
-    VRBITS0_OFFHAND_GRABBING            = 1 << 1,
-    VRBITS0_OFFHAND_PREVGRABBING        = 1 << 2,
-    VRBITS0_MAINHAND_GRABBING           = 1 << 3,
-    VRBITS0_MAINHAND_PREVGRABBING       = 1 << 4,
-    VRBITS0_2H_AIMING                   = 1 << 5,
-    VRBITS0_OFFHAND_RELOADING           = 1 << 6,
-    VRBITS0_OFFHAND_PREVRELOADING       = 1 << 7,
-    VRBITS0_MAINHAND_RELOADING          = 1 << 8,
-    VRBITS0_MAINHAND_PREVRELOADING      = 1 << 9,
+    VRBITS0_TELEPORTING           = 1 << 0,
+    VRBITS0_OFFHAND_GRABBING      = 1 << 1,
+    VRBITS0_OFFHAND_PREVGRABBING  = 1 << 2,
+    VRBITS0_MAINHAND_GRABBING     = 1 << 3,
+    VRBITS0_MAINHAND_PREVGRABBING = 1 << 4,
+    VRBITS0_2H_AIMING             = 1 << 5,
+    // (1 << 6 .. 1 << 9: the hands' reload buttons held, and before; never sent since noreloadbtn, his words
+    // 2026-12-03: "remove the reload buttons completely from VR".)
     VRBITS0_OFFHAND_RELOADFLICKING      = 1 << 10,
     VRBITS0_OFFHAND_PREVRELOADFLICKING  = 1 << 11,
     VRBITS0_MAINHAND_RELOADFLICKING     = 1 << 12,
@@ -176,12 +174,11 @@ enum VrBits0 : int
 };
 
 // ----------------------------------------------------------------------------
-// Input commands: +offhandattack and the per-hand +grab/+reload/+flickreload buttons.
+// Input commands: +offhandattack and the per-hand +grab/+flickreload buttons.
 
 struct HandButtons
 {
     bool grab{false};
-    bool reload{false};
     bool flickReload{false};
 };
 
@@ -213,9 +210,9 @@ SeatClientButtons& seatButtons()
 }
 
 // The hand a hand's button command acts on: its own, or with Swap Face Buttons (vr_button_swap) the other one when the
-// key that ran it came from the other controller's button (A sends XBUTTON's +reloadoff: the right hand's reload, the
-// hand pressed; his words 2026-11-24 "Yes, follow the hand"). The key is the command's argument (Key_Event adds it to a
-// +command and its -command); typed without one, its own hand.
+// key that ran it came from the other controller's button (a +flickreload or +grab key's
+// command acts on the hand pressed; his words 2026-11-24 "Yes, follow the hand"). The key is the command's argument
+// (Key_Event adds it to a +command and its -command); typed without one, its own hand.
 [[nodiscard]] int commandHand(int hand)
 {
     const int key = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 0;
@@ -234,16 +231,15 @@ SeatClientButtons& seatButtons()
 
 QVR_BUTTON_COMMANDS(GrabLeft, HAND_OFF, grab)
 QVR_BUTTON_COMMANDS(GrabRight, HAND_MAIN, grab)
-QVR_BUTTON_COMMANDS(ReloadLeft, HAND_OFF, reload)
-QVR_BUTTON_COMMANDS(ReloadRight, HAND_MAIN, reload)
 QVR_BUTTON_COMMANDS(FlickReloadLeft, HAND_OFF, flickReload)
 QVR_BUTTON_COMMANDS(FlickReloadRight, HAND_MAIN, flickReload)
 
 // By role rather than side: what the controller keys are bound to (quakevr/default.cfg).
 QVR_BUTTON_COMMANDS(GrabMain, HAND_MAIN, grab)
 QVR_BUTTON_COMMANDS(GrabOff, HAND_OFF, grab)
-QVR_BUTTON_COMMANDS(ReloadMain, HAND_MAIN, reload)
-QVR_BUTTON_COMMANDS(ReloadOff, HAND_OFF, reload)
+// (No reload button commands in VR since noreloadbtn, his words 2026-12-03: "there should be no manual reload button
+// whatsoever": +reloadmain/+reloadoff/+reloadleft/+reloadright are gone; a config's binds to them are cleared at
+// bindings version 5, vr_input.cpp migrateReloadBinds. Flat play's reload is its own key, vr_flat_key_reload.)
 
 #undef QVR_BUTTON_COMMANDS
 
@@ -490,8 +486,6 @@ void setVrBits(VrMove& move, const hands::State& hs)
     };
     set(gripping(HAND_OFF), VRBITS0_OFFHAND_GRABBING);
     set(gripping(HAND_MAIN), VRBITS0_MAINHAND_GRABBING);
-    set(handButtons(HAND_OFF).reload, VRBITS0_OFFHAND_RELOADING);
-    set(handButtons(HAND_MAIN).reload, VRBITS0_MAINHAND_RELOADING);
     // (Not with the other hand on its barrel or anywhere on it: flick::allowed.)
     // (The super shotgun pried open or lifted shut with both hands on it: the other hand's bit, the front one's, so
     // that the server tells it from a flick: flick::pried; QC vr_reload.qc VR_Reload_SsgFrame.)
@@ -595,8 +589,7 @@ void poseMove(VrMove& move)
             move.shotRot[h] = seatUnposed().unposed.shotRot[h];
         }
         // (Flying, also the state he stands in: two-handed aim, the flatscreen bits, the crouch/prone held.)
-        const int kept = VRBITS0_OFFHAND_GRABBING | VRBITS0_MAINHAND_GRABBING | VRBITS0_OFFHAND_RELOADING |
-                         VRBITS0_MAINHAND_RELOADING |
+        const int kept = VRBITS0_OFFHAND_GRABBING | VRBITS0_MAINHAND_GRABBING |
                          (flying ? VRBITS0_2H_AIMING | VRBITS0_FLATPLAY | VRBITS0_FLATCROUCH | VRBITS0_FLATPRONE : 0);
         move.vrBits0   = static_cast<za::U16>(seatUnposed().unposed.vrBits0 & kept);
         move.buttons &= ~(QVR_BUTTON_OFFHANDATTACK | QVR_BUTTON_OFFHANDSECONDARY | QVR_BUTTON_MAINHANDSECONDARY |
@@ -1063,10 +1056,6 @@ void init()
     Cmd_AddCommand("-grableft", GrabLeftUp_f);
     Cmd_AddCommand("+grabright", GrabRightDown_f);
     Cmd_AddCommand("-grabright", GrabRightUp_f);
-    Cmd_AddCommand("+reloadleft", ReloadLeftDown_f);
-    Cmd_AddCommand("-reloadleft", ReloadLeftUp_f);
-    Cmd_AddCommand("+reloadright", ReloadRightDown_f);
-    Cmd_AddCommand("-reloadright", ReloadRightUp_f);
     Cmd_AddCommand("+flickreloadleft", FlickReloadLeftDown_f);
     Cmd_AddCommand("-flickreloadleft", FlickReloadLeftUp_f);
     Cmd_AddCommand("+flickreloadright", FlickReloadRightDown_f);
@@ -1075,10 +1064,6 @@ void init()
     Cmd_AddCommand("-grabmain", GrabMainUp_f);
     Cmd_AddCommand("+graboff", GrabOffDown_f);
     Cmd_AddCommand("-graboff", GrabOffUp_f);
-    Cmd_AddCommand("+reloadmain", ReloadMainDown_f);
-    Cmd_AddCommand("-reloadmain", ReloadMainUp_f);
-    Cmd_AddCommand("+reloadoff", ReloadOffDown_f);
-    Cmd_AddCommand("-reloadoff", ReloadOffUp_f);
 }
 
 bool grabbing(int hand)
@@ -1096,9 +1081,9 @@ bool mainButton()
     return (CL_SeatInput()->attack.state & 1) != 0;
 }
 
-bool reloadHeld(int hand)
+bool flickReloadHeld(int hand)
 {
-    return hand >= 0 && hand < HAND_COUNT && handButtons(hand).reload;
+    return hand >= 0 && hand < HAND_COUNT && handButtons(hand).flickReload;
 }
 
 bool attacking(int hand)

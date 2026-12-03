@@ -3746,7 +3746,7 @@ void DoHandImpl (Ent ent, float xHand, float xWeapon, float xWeaponFlags, float 
 	const FnFrame frame (fnum::DoHandImpl);
 	float t58 = F (77575); // (read before written on a path: the VM's slot)
 	float letGo, handGrabbing, handPrevGrabbing, otherHandGrabbing, handWeaponless, handEmpty, otherHandEmpty,
-	    triggerPressed, startedHandGrabbing, handReloadFlicking, carried, t3, t13, t14, t25, t26, t36, t40, t53, t59;
+	    triggerPressed, startedHandGrabbing, handReloadFlicking, carried, t3, t13, t14, t26, t36, t40, t53, t59;
 	// float letGo = VRWeaponLetGo(ent, xHand, xWeapon);
 	letGo = qc::VRWeaponLetGo (ent, xHand, xWeapon);
 	// float handGrabbing = VR_HandGrabUtil_IsHandGrabbing(ent, xHand);
@@ -3789,14 +3789,8 @@ void DoHandImpl (Ent ent, float xHand, float xWeapon, float xWeaponFlags, float 
 	}
 	// float carried = !handWeaponless && (xWeaponFlags & QVR_WPNFLAG_FOREGRIP_CARRIED);
 	carried = (!handWeaponless) && (float)((int)xWeaponFlags & (int)G->VR_ATT_DAGGER_);
-	// if(VRIsEntHandReloadingBit(ent, xHand) && !carried)
-	t25 = ((!(!(float)((int)E (ent)->vrbits0 & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_))) * (xHand != G->cVR_OffHand)) +
-	      ((!(!(float)((int)E (ent)->vrbits0 & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))) * (xHand == G->cVR_OffHand));
-	if (t25 && (!carried))
-	{
-		// VRTryReloadWeapon(ent, xHand, xWeapon, xWeaponFlags);
-		qc::VRTryReloadWeapon (ent, xHand, xWeapon, xWeaponFlags);
-	}
+	// (noreloadbtn, his words 2026-12-03: "remove the reload buttons completely from VR": no reload by a held button here;
+	// Simple reloads at a hip holster, All Holsters at any, Immersive by hand, below; flat play's key: vr_flatreload.)
 	// if(isHolsterHotspot(xHotspot))
 	if ((((xHotspot >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * (xHotspot <= G->QVR_HS_RIGHT_UPPER_HOLSTER_)) *
 	     (xHotspot != G->AID_PLASMA_)) != 0.0f)

@@ -1,0 +1,10 @@
+# vr_simple_reload: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". VR: no reload button; Simple
+# reloading is the gun brought to a hip holster (ROUND26.md "noreloadbtn"; vr_reload_test 9).
+title VR: Simple reloading at the hip holsters, no reload button
+map vrtesthall
+god
+notarget
+cvar vr_reload_mode 2
+give "Shotgun" main
+cmd give s 50
+hint Fire the shotgun a few times, then press X and push the turning stick up: nothing reloads it. Bring the gun to a hip holster: it reloads there.

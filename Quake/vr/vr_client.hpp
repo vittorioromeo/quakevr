@@ -46,9 +46,9 @@ void init(); // registers input commands
 [[nodiscard]] bool offhandButton();
 // +attack held (the left mouse button), whatever it drives: flatscreen play's throw key cancel reads it.
 [[nodiscard]] bool mainButton();
-// A hand's reload button command held (+reloadmain / +reloadoff / +reloadleft / +reloadright, as commandHand resolves
-// it: vr_button_swap's mirrored keys act on the hand pressed).
-[[nodiscard]] bool reloadHeld(int hand);
+// A hand's flick reload command held (+flickreloadleft / +flickreloadright, as commandHand resolves it:
+// vr_button_swap's mirrored keys act on the hand pressed; vr_button_swap_test).
+[[nodiscard]] bool flickReloadHeld(int hand);
 
 // Null when the server doesn't speak the VR protocol or the entity has no VR data.
 [[nodiscard]] const EntityVr* entityVr(int num);

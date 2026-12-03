@@ -502,10 +502,9 @@ QVR_SLIDER(vr_seated_crouch_depth,
            "too, as far as your head goes down.")
 QVR_CYCLE(vr_stick_up,
           "Turning Stick Up",
-          "On foot, the turning stick pushed straight up from the middle (a turn never does it; swimming it still rises). Reload Main Hand: the main hand's reload while it is held up (the right stick's click kicks by default; Controller Bindings rebinds it). Kick: a flick up kicks, as the right stick's click does.",
+          "On foot, the turning stick pushed straight up from the middle (a turn never does it; swimming it still rises). Kick: a flick up kicks, as the right stick's click does.",
           {0.f, "Nothing"},
-          {1.f, "Kick"},
-          {2.f, "Reload Main Hand"})
+          {1.f, "Kick"})
 QVR_CYCLE(vr_seated_crouch_button,
           "Crouch Button",
           "Seated, a thumbstick press that crouches and stands you up (vr_crouch_toggle). It does only this in "
