@@ -8,6 +8,7 @@
 #include "decls/items.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
+#include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
 #include "gview/vr_sysitems_test.h"
 #include "game_fields.h"
