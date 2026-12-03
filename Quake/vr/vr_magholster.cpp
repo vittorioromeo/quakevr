@@ -3,6 +3,7 @@
 #include "vr_magholster.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
+#include "vr_seat.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -75,7 +76,12 @@ struct Input
     bool faceTaken[2]{};
     int  pending{0};
 };
-Input input;
+// sysaudit2 (Holsters 5): each seat's own (seat::Part::MagHolster): one seat's press or return command was
+// polled by whichever seat came first.
+[[nodiscard]] Input& input()
+{
+    return seat::part<Input>(seat::current(), seat::Part::MagHolster);
+}
 
 enum class Where
 {
@@ -786,7 +792,7 @@ void info_f()
 
 void return_f()
 {
-    input.pending |= 4;
+    input().pending |= 4;
 }
 
 } // namespace
@@ -804,7 +810,7 @@ bool button(int hand, bool HandInput::* which, bool now)
     {
         return false;
     }
-    bool& taken = stick ? input.stickTaken[hand] : input.faceTaken[hand];
+    bool& taken = stick ? input().stickTaken[hand] : input().faceTaken[hand];
     if (!now)
     {
         const bool was = taken;
@@ -816,7 +822,7 @@ bool button(int hand, bool HandInput::* which, bool now)
         return false;
     }
     taken = true;
-    input.pending |= hand == HAND_MAIN ? 2 : 1;
+    input().pending |= hand == HAND_MAIN ? 2 : 1;
     if (vr_debug_buttons.value)
     {
         Con_Printf("magnetic holsters: %s hand's bind press at holster %d\n",
@@ -828,8 +834,8 @@ bool button(int hand, bool HandInput::* which, bool now)
 
 int poll()
 {
-    const int p   = input.pending;
-    input.pending = 0;
+    const int p     = input().pending;
+    input().pending = 0;
     return p;
 }
 

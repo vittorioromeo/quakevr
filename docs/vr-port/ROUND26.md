@@ -18379,6 +18379,36 @@ His words: "The cut end of a rope should look slightly frayed and should look li
   player's gun across processes, and the server would need a report command; the in-process test checks A's client.
 - Test: vr_systems_test 47 (two new cases: the super shotgun hit off then on; a shell brought to a lying shotgun's
   port): 30 passed, 0 failed.
+
+## Systems audit, part B: a carried blade stabs and stays in; a stuck prop is gripped as a stuck weapon (branch agent/sysauditB, 2026-12-03)
+
+Part B of the systems audit (player weapons: bayonets, embedding, dual wield, two-hand, reloading, thrown things, the
+cross-player hands). The full findings are in the kit's review/sysaudit/REPORT.md, "Part B". Fixes here:
+
+- **A blade carried as a prop stabs, stays in and comes out by the hand weapon's path** (the open item of "wpnany (2)" and
+  "mpwpnhands"): `VR_Embed_Blow` and `VR_Embed_Try` (vr_embedhold.cpp) take a carried thing whose model is a blade
+  (`bladeProp`: one hand, not carry_2h; the engine's answer, new `axestick::bladeHow(ent)`: 1 point, 2 edge, 0 none, the
+  same blade a thrown one sticks by: `looseBlade` for the loose bayonet). The stuck thing is the prop itself (no
+  thrown_weapon made from a weapon id): `embedstick` on it, the carry forgotten, `VR_Embed_TakeHand`, the stagger.
+  `VR_Embed_Free` gives a prop back carried (`VR_Carry_Start`, quiet) where a weapon goes through `wpnthrow_handtouch_impl`.
+  The melee already read the carried bayonet as a club with its props.txt tip, so a thrust along it is a stab; the damage
+  is that club blow's (213 on the test's grunt at 6 m/s: the bayonet's `melee_dmg` is his number, not tuned here).
+- **A stuck prop gripped** (a loose bayonet thrown or stabbed in, let go of): `VR_Carry_Handtouch` took it as if it lay
+  about, carried while the engine still pinned it where it went in. Now a stuck weapon's rule: in a body or a crate
+  `VR_Embed_Grip` (the hand holds it stuck, out by its pull), else (the level) pulled out first, then carried.
+- **Small fixes:** a weapon taken by hand buzzes the taker's hand (`VRGunHaptic` ran with self the weapon: none);
+  `VRDrawHolsterWeapon` / `VRLetGoAtHolster` read and write the slot on `ent` (part A's Holsters 6); a magazine at a lying
+  gun's well uses its record's well (`VR_Reload_PortRadiusOf`, an AD variant's); `mpwpnSsgFrame` counts what carries each
+  hand (`VR_Reload_CarrierVel`, as `mpwpnHitFrame`); a thrown weapon that removes itself on a hit no longer has fields
+  written after; bots no longer snatch a weapon out of a force grab or a hand's hold on a stuck blade (the armed grunts'
+  take rule: not pulled, held, stuck, spent or fading).
+- Test `vr_systems_test 56` (vr_bladeprop_test.cpp, any open floor; VR): the bayonet carried, stabbed into a grunt: in
+  him, held stuck, not carried, he is hurt; let go: stays; gripped again: held stuck; pulled back: out, carried: 7/0
+  (4/1 without the grip fix). Rerun: 43 14/0, 23 36/0, 47 30/0, the reload self-test 80/0, attach_holster 2/0,
+  vr_pickup_test 17 5/0. Not run: vr_dm_test 20 (its bot setup) for the bot rule.
+- **Open:** a held loose bayonet doesn't cut ropes (`sharpAt` needs a weapon slot: `bladeHow` is the hook); its stuck depth
+  isn't scaled by vr_embed_bayonet_depth as on a gun (vr_axestick.cpp `kindOfRef` only); part A's Armed 12 (the
+  VR_AG_Strike branches: the caller is vr_ag_swing4, the shove swing; its entry gates not traced, left).
 ## bugsweep2: the 1.2.0 list's failing tests, part two (branch agent/bugsweep2, 2026-12-03)
 
 All test-side (no gameplay code changed):
@@ -18437,3 +18467,24 @@ All test-side (no gameplay code changed):
   quakevr/data/armour_beasttest.txt (committed by accident in d193513b27) is no longer written. Untracking it is left to the
   coordinator, since `git rm` is denied here.
 - **Not done (budget):** attachmenu's old-config conversion (dagger 4.07 off).
+## sysaudit2: the systems audit's "next to fix" list (branch agent/sysaudit2, 2026-12-03)
+
+Follow-up to sysaudit part A (review/sysaudit/REPORT.md in the kit). Each fix has its own commit and a test.
+- Props 1: every player takes a carried box (explosive, health) by its drawn surface (vr_physics.cpp claimsProp: was
+  player 1 only; the others used the hand's 5-unit box against the entity box). toolsync_split_test "byfist".
+- Props 6: impact sounds are throttled per target, at most 8 targets a frame (vr_crates.cpp VR_ImpactSound_Due; was one
+  sound a frame in the whole world, so a second player's hits went silent). vr_systems_test 52 "impactsound".
+- Toolgun 1 (rest): a player who leaves while his physgun holds a prop or ragdoll lets go of it (toolgun::clientDropped
+  from VR_ClientReset; releaseStrandedDrag, also on a new dragStart over a stale drag). toolsync_split_test "leave".
+- Damage 7: one statue rule, combat.cpp VR_Hit_Statue (knight/hell knight with spawnflag 2): stone material, no bleed,
+  shared by VR_MaterialOf and VR_Hit_TargetBleeds. vr_systems_test 52 "statue".
+- Loco 3: a flat player on someone else's server swims (vr_flatswim swimming() and vr_proneroll read the server's edict;
+  now progs::ownInWater(): cl.inwater on a client). mp_test.py mp_flatswim (new, in SUITE).
+- Loco 14: vr_grapple_haptics is a per-player preference (QVR_PREF, sent in vr_prefs; was the host's for everyone).
+  mp_prefs gains a check. Adding a pref changes the prefs count: clients of an older build fall back to server values.
+- Holsters 1, 5: the holster zones' state (drawn zones, hand picks and hysteresis, drags) and the magnetic holster's
+  presses/return bit are seat::Part::HolsterZones / MagHolster. toolsync_split_test "holster seats" (fails without).
+- Not done: Damage 10 (world damage's blood direction on remote clients: svc_damage's from-point also drives the
+  vanilla flat view kick, needs a decision or a new message), Damage 14 quick part (changes melee credit for the gun
+  butt and kicks; overlaps part B). vr_seat_test fails 2 "seat 3 has none ... made" on origin/next already (parts
+  HandImpact, AoOccluders, PainKnock, Blood are made for seat 3), not from this branch.

@@ -5,16 +5,22 @@
 //           swapped (seat 2 Spawn, seat 1 Physgun)
 //   spawn   seat 2 spawns a Wooden Crate on the floor ahead: the server has it, served for seat 2's player; both
 //           seats' views have it where the server has it
+//   byfist  (sysaudit) both seats' players take an explosive box by its drawn surface alike: a hand just inside its
+//           drawn top is on it as a prop, 8 units over it not (seat 2's went by its hand box on the entity box)
 //   physgun seat 1 takes it with the physgun and lifts it (the beam turned up): it rises on the server and in both
 //           views; let go, it falls back down
 //   putaway (sysaudit) seat 1 takes and lifts it again, then its toolgun goes away mid-hold (the server's weapon first):
 //           its DragEnd is still served, the crate falls and is not left pinned
 //   remove  seat 2 removes it (the Remove tool): gone from the server and from both views
+//   leave   (sysaudit2) seat 2 spawns another, lifts it with its physgun and leaves the game mid-hold: the server lets
+//           go of it (toolgun::clientDropped), it falls back down, not pinned
 // Every wait is on its condition (a stage's give-up: FAIL "timed out"). Verdict "toolsync_split_test: N passed, M failed".
 
 #include "vr_api_progs.h"
 #include "q_types.h"
 #include "vr_seat.hpp"
+#include "vr_holsterzones.hpp"
+#include "vr_magholster.hpp"
 
 #include "common.h"
 #include "net.h"
@@ -26,11 +32,14 @@
 #include "client.h"
 #include "vr_progs.hpp"
 #include "vr_box3d.hpp"
+#include "vr_grab.hpp"
+#include "vr_hand.hpp"
 #include "vr_testkit.hpp"
 #include "vr_toolact.hpp"
 #include "vr_toolgun.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -52,15 +61,16 @@ constexpr int   settleFrames = 36;   // frames a view's copy is given to follow 
 struct ToolsyncTest
 {
     testkit::Tally tally;
-    bool           on     = false;
-    int            stage  = 0;
-    int            frames = 0;   // frames in this stage
-    int            crate  = 0;   // the crate's entity
-    float          floorZ = 0.f; // its origin's z as spawned
-    float          topZ   = 0.f; // the highest the server had it while held
-    int            served = 0;   // toolact::served(op) before the step
-    glm::vec3      ahead{0.f};   // where seat 2's beam is aimed (below the floor ahead of it: the beam meets the floor)
-} toolsyncTest;                  // seat-shared: a test's own state
+    bool           on         = false;
+    bool           leaveRound = false; // sysaudit2: the second crate's round (seat 2 leaves holding it)
+    int            stage      = 0;
+    int            frames     = 0;   // frames in this stage
+    int            crate      = 0;   // the crate's entity
+    float          floorZ     = 0.f; // its origin's z as spawned
+    float          topZ       = 0.f; // the highest the server had it while held
+    int            served     = 0;   // toolact::served(op) before the step
+    glm::vec3      ahead{0.f}; // where seat 2's beam is aimed (below the floor ahead of it: the beam meets the floor)
+} toolsyncTest;                // seat-shared: a test's own state
 
 bool check(const bool ok, const char* what)
 {
@@ -215,6 +225,102 @@ constexpr int physgunTool = static_cast<int>(toolgun::Tool::Physgun);
     return 0;
 }
 
+// sysaudit (byfist): an explosive box (carried, not force-grabbable) is taken by its drawn surface for both seats'
+// players alike: a hand point just inside the middle of its drawn top is on it as a carried prop (grab::Kind::Prop:
+// held::grabTouch, the fist or the hand's point against the drawn surface), one 8 units over it is not on it. Before,
+// only the first player was tested by the drawn surface; the second by the hand's 5-unit box against the entity's box
+// (Kind::Box: with a fist, on it with the hand visibly off it). Synchronous: a box spawned high over seat 1, each
+// player's main hand point set for the query and put back, the box removed.
+void grabCheck()
+{
+    const progs::ServerVm vm;
+    const func_t          spawnFn = progs::findFunction("misc_explobox");
+    const int             pos     = progs::handFields(HAND_MAIN).pos;
+    edict_t* const        p1      = playerOf(0);
+    if (!spawnFn || pos < 0 || !p1)
+    {
+        check(false, "byfist: misc_explobox's spawn function, the hand field, seat 1's player");
+        return;
+    }
+    edict_t* const box = ED_Alloc();
+    box->v.classname   = PR_SetEngineString("misc_explobox");
+    for (int k = 0; k < 3; k++)
+    {
+        box->v.origin[k] = p1->v.origin[k];
+    }
+    box->v.origin[2] += 256.f;
+    pr_global_struct->self = EDICT_TO_PROG(box);
+    pr_global_struct->time = qcvm->time;
+    PR_ExecuteProgram(spawnFn);
+    const qmodel_t* model = box->free ? nullptr : sv.models[static_cast<int>(box->v.modelindex)];
+    if (!model)
+    {
+        check(false, "byfist: an explosive box spawned");
+        return;
+    }
+    const glm::vec3 mid{box->v.origin[0] + 0.5f * (model->mins[0] + model->maxs[0]),
+                        box->v.origin[1] + 0.5f * (model->mins[1] + model->maxs[1]),
+                        0.f};
+    const glm::vec3 above{mid.x, mid.y, box->v.origin[2] + model->maxs[2] + 8.f};
+    const glm::vec3 on{mid.x, mid.y, box->v.origin[2] + model->maxs[2] - 1.f}; // (just inside its drawn top)
+    for (int s = 0; s < 2; s++)
+    {
+        edict_t* const  p     = playerOf(s);
+        const glm::vec3 saved = progs::fieldVec(p, pos);
+        progs::setFieldVec(p, pos, above);
+        const bool offTaken = static_cast<bool>(grab::touch(box, p, HAND_MAIN));
+        progs::setFieldVec(p, pos, on);
+        const grab::Candidate onIt = grab::touch(box, p, HAND_MAIN);
+        progs::setFieldVec(p, pos, saved);
+        check(!offTaken && onIt && onIt.kind == grab::Kind::Prop,
+              va("byfist: seat %d's player (entity %d): a hand 8 units over the explosive box's drawn top is %s; just "
+                 "inside it %s, as a %s",
+                 s + 1,
+                 NUM_FOR_EDICT(p),
+                 offTaken ? "on it" : "not on it",
+                 onIt ? "on it" : "not on it",
+                 grab::name(onIt.kind)));
+    }
+    ED_Free(box);
+}
+
+// sysaudit2 (Holsters 1, 5): the holster zones and the magnetic holster's presses are each seat's own. Seat 1 publishes
+// its right hip holster far off and asks for the magnetic return; seat 2 sees neither (its own zones, its own presses),
+// seat 1 sees both. Synchronous: a frame's publish and the pending bits, polled at once (heldpose polls the rest).
+void holsterSeatsCheck()
+{
+    const glm::vec3 far{12345.f, -6789.f, 4321.f};
+    const glm::vec3 x{1.f, 0.f, 0.f}, y{0.f, 1.f, 0.f}, z{0.f, 0.f, 1.f};
+    glm::vec3       seen1{0.f}, seen2{0.f};
+    bool            drawn1 = false, drawn2 = false;
+    int             bits1 = 0, bits2 = 0;
+    {
+        const Scope in(at(0));
+        (void)magholster::poll();
+        zones::publish(0, far, x, y, z, far, true);
+        Cmd_ExecuteString("vr_magholster_return", src_command);
+    }
+    {
+        const Scope in(at(1));
+        drawn2 = zones::drawnAt(0, seen2);
+        bits2  = magholster::poll();
+    }
+    {
+        const Scope in(at(0));
+        drawn1 = zones::drawnAt(0, seen1);
+        bits1  = magholster::poll();
+    }
+    const bool mine   = drawn1 && glm::distance(seen1, far) < 1.f;
+    const bool theirs = drawn2 && glm::distance(seen2, far) < 1.f;
+    check(mine && !theirs && (bits1 & 4) != 0 && (bits2 & 4) == 0,
+          va("holster seats: seat 1's published hip holster %s to seat 1, %s to seat 2; seat 1's magnetic return "
+             "polled by seat 1 %s, by seat 2 %s",
+             mine ? "seen" : "NOT seen",
+             theirs ? "SEEN" : "not seen",
+             (bits1 & 4) ? "yes" : "NO",
+             (bits2 & 4) ? "YES" : "no"));
+}
+
 void stageFrame()
 {
     ToolsyncTest& t     = toolsyncTest;
@@ -298,6 +404,14 @@ void stageFrame()
                 t.topZ   = c.z;
             }
             check(true, va("both seats see the crate where the server has it (within %.1f units)", worst));
+            if (t.leaveRound)
+            {
+                seatDo(1, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
+                next(30);
+                return;
+            }
+            grabCheck();
+            holsterSeatsCheck();
             seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
             next(6);
             return;
@@ -441,6 +555,60 @@ void stageFrame()
                 return;
             }
             check(true, "gone from both views");
+            if (!t.leaveRound)
+            {
+                // sysaudit2 (leave): seat 2 spawns another, takes it with its physgun and leaves mid-hold
+                t.leaveRound = true;
+                seatDo(1, spawnTool, true, t.ahead, -1);
+                next(3);
+                return;
+            }
+            finish();
+            return;
+        case 30: // seat 2 takes the second crate with its physgun
+            if (t.frames < 10)
+            {
+                return;
+            }
+            t.served = toolact::served(toolact::Op::DragStart);
+            (void)serverCrate(c);
+            seatDo(1, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, 1);
+            next(31);
+            return;
+        case 31:
+            if (t.frames < 3 || toolact::served(toolact::Op::DragStart) <= t.served)
+            {
+                return;
+            }
+            (void)serverCrate(c);
+            t.topZ = t.floorZ;
+            seatDo(1, physgunTool, true, c + glm::vec3{0.f, 0.f, 72.f}, -1);
+            next(32);
+            return;
+        case 32:
+            if (serverCrate(c))
+            {
+                t.topZ = za::max(t.topZ, c.z);
+            }
+            if (t.topZ < t.floorZ + lifted || t.frames < settleFrames)
+            {
+                return;
+            }
+            Cbuf_AddText("seat_leave 2\n"); // (its trigger still held, the crate up on its beam)
+            next(33);
+            return;
+        case 33: // the server let go of it with his leaving: it falls back down (before: pinned in the air for good)
+            if (plays(1) || !serverCrate(c) || c.z > t.floorZ + 4.f || t.frames < settleFrames)
+            {
+                return;
+            }
+            {
+                const progs::ServerVm vm;
+                check(!box3d::isPinned(t.crate),
+                      va("seat 2 left holding a crate up with its physgun: the crate fell back down (z %.1f), not left "
+                         "pinned",
+                         c.z));
+            }
             finish();
             return;
         default:
@@ -465,7 +633,16 @@ void toolsyncTestFrame()
     }
     if (++t.frames > giveUpFrames)
     {
-        check(false, va("timed out (stage %d, crate %d)", t.stage, t.crate));
+        glm::vec3  c{0.f};
+        const bool there = serverCrate(c);
+        check(false,
+              va("timed out (stage %d, crate %d %s at z %.1f, floor %.1f; seat 2 %s)",
+                 t.stage,
+                 t.crate,
+                 there ? "there" : "gone",
+                 c.z,
+                 t.floorZ,
+                 plays(1) ? "plays" : "left"));
         finish();
         return;
     }

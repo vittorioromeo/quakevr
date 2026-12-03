@@ -2835,17 +2835,17 @@ float VR_Hit_TargetBleeds (Ent e)
 		return 0.0f;
 	}
 	// return !((e.th_die == knight_die || e.th_die == hknight_die) && (e.spawnflags & 2));
-	t0 = E (e)->th_die == G->knight_die;
-	if (!QI (t0))
-	{
-		t1 = E (e)->th_die == G->hknight_die;
-	}
-	t0 = t0 || t1;
-	if (QI (t0))
-	{
-		t1 = (float)((int)E (e)->spawnflags & (int)2.0f);
-	}
-	return !(t0 && t1);
+	return qc::VR_Hit_Statue (e) == 0.0f;
+}
+
+// sysaudit2: a statue: Rogue's stone knights (a knight's or a death knight's death, spawnflags 2). The one rule: it
+// bleeds for no hit (VR_Hit_TargetBleeds) and is stone to every hit's effects (VR_MaterialOf).
+float VR_Hit_Statue (Ent e)
+{
+	QCPP_VM ();
+	return ((E (e)->th_die == G->knight_die || E (e)->th_die == G->hknight_die) && ((int)E (e)->spawnflags & 2) != 0)
+	           ? 1.0f
+	           : 0.0f;
 }
 
 // combat.qc:1078

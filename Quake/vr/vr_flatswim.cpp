@@ -468,6 +468,13 @@ void init()
 
 bool swimming()
 {
+    if (progs::ownSource() == progs::OwnSource::Client)
+    {
+        // sysaudit2: a remote client (no edict of his here: localPlayer is null, so he never swam): his water to the
+        // waist or deeper and off the ground, from what the server sends him (no waterlevel 3 nor noclip in it: under
+        // water on the bottom reads as walking, as a waist-deep wade does)
+        return cl.stats[STAT_HEALTH] > 0 && progs::ownInWater() && !cl.onground;
+    }
     const edict_t* local = progs::localPlayer();
     if (!local || local->v.health <= 0.f || static_cast<int>(local->v.movetype) == MOVETYPE_NOCLIP)
     {

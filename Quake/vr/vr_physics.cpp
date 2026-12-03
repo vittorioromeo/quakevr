@@ -429,13 +429,13 @@ struct TouchProvider
     return answer(box3d::ragdollReach(NUM_FOR_EDICT(target), fieldVec(player, handPosField(which))));
 }
 
-// A prop (a force-grabbable thing), or a carried thing by the fist (an explosive box by the fist only where the fist
-// also pushes it: the listen server's own player. Another player's hand still pushes with the sphere at its point,
-// which keeps the box off its fist).
-[[nodiscard]] bool claimsProp(edict_t* target, edict_t* player)
+// A prop (a force-grabbable thing), or a carried thing by the fist on its drawn surface (held::grabTouch: a player's
+// own fist, which pushes in Box3D too: vr_box3d_hands.cpp; a player without one, the hand's point near the drawn
+// surface), for every player alike (sysaudit: was the first player's only; the others took an explosive or health box
+// by its entity box, the hand visibly off it).
+[[nodiscard]] bool claimsProp(edict_t* target, edict_t*)
 {
-    const bool byFist = NUM_FOR_EDICT(player) == 1;
-    return hasFlag(target, physics::FL_FORCEGRABBABLE) || (byFist && carried(target));
+    return hasFlag(target, physics::FL_FORCEGRABBABLE) || carried(target);
 }
 
 [[nodiscard]] TouchAnswer onProp(edict_t* target, edict_t* player, int which, grab::Candidate& out)

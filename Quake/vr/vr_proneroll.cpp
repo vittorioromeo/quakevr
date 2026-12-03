@@ -89,7 +89,7 @@ Local local; // seat-shared: the headset's (one headset: seat 1 alone plays in V
     {
         return false;
     }
-    if (const edict_t* pl = progs::localPlayer(); pl && pl->v.waterlevel >= 2)
+    if (progs::ownInWater()) // (a remote client's too: sysaudit2)
     {
         return false;
     }

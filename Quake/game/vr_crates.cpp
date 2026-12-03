@@ -18,6 +18,14 @@
 
 namespace
 {
+// sysaudit2: the things that made an impact sound this frame (VR_ImpactSound_Due): one sound a frame for each thing
+// hit, not one in the whole world (a second player's hit in the same frame was silent). Server-only, a frame's.
+struct ImpactSoundFrame
+{
+	float time = -1.0f;
+	int count = 0;
+	int ents[8] = {};
+} impactSounds; // seat-shared: the server's
 namespace g
 {
 } // namespace g
@@ -498,6 +506,12 @@ float VR_MaterialOf (Ent e)
 	{
 		return 4.0f;
 	}
+	// (sysaudit2: a statue (Rogue's stone knights) is stone for every hit, as it bleeds for none: VR_Hit_Statue, the one
+	// rule; it was armour here, so nails puffed blood off it)
+	if (qc::VR_Hit_Statue (e) != 0.0f)
+	{
+		return 1.0f; // VR_MAT_STONE
+	}
 	// if(VR_Hit_Armoured(e)) { return VR_MAT_ARMOUR; }
 	t0 = qc::VR_Hit_Armoured (e) != 0.0f;
 	if (QI (t0))
@@ -516,6 +530,34 @@ float VR_Material_Fleshy (float m)
 	return qc::VR_Mat_Is (m, 4.0f);
 }
 
+// sysaudit2: whether a hit on xTarg may sound now (none of its own yet this frame; 8 things a frame at most); `take`:
+// noted as sounded.
+float VR_ImpactSound_Due (Ent xTarg, float take)
+{
+	QCPP_VM ();
+	if (impactSounds.time != G->time)
+	{
+		impactSounds.time = G->time;
+		impactSounds.count = 0;
+	}
+	for (int i = 0; i < impactSounds.count; i++)
+	{
+		if (impactSounds.ents[i] == xTarg.ofs ())
+		{
+			return 0.0f;
+		}
+	}
+	if (impactSounds.count >= 8)
+	{
+		return 0.0f;
+	}
+	if (take != 0.0f)
+	{
+		impactSounds.ents[impactSounds.count++] = xTarg.ofs ();
+	}
+	return 1.0f;
+}
+
 // vr_crates.qc:173
 void VR_ImpactFx (float m, float xKind, Ent xTarg, glm::vec3 org, glm::vec3 dir, float amount)
 {
@@ -528,7 +570,8 @@ void VR_ImpactFx (float m, float xKind, Ent xTarg, glm::vec3 org, glm::vec3 dir,
 	// string s = "";
 	s = qstr::empty.id ();
 	// if(time > vr_metal_soundtime)
-	if (G->time > G->vr_metal_soundtime)
+	// (sysaudit2: per thing hit: VR_ImpactSound_Due; vr_metal_soundtime still the last sound's time)
+	if (qc::VR_ImpactSound_Due (xTarg, 0.0f) != 0.0f)
 	{
 		// s = impactsound(m, xKind, VR_IMPACT_SOUND);
 		s = bi::impactsound (m, xKind, 0.0f).id ();
@@ -537,6 +580,7 @@ void VR_ImpactFx (float m, float xKind, Ent xTarg, glm::vec3 org, glm::vec3 dir,
 		{
 			// vr_metal_soundtime = time;
 			G->vr_metal_soundtime = G->time;
+			qc::VR_ImpactSound_Due (xTarg, 1.0f);
 			// sound(xTarg, CHAN_AUTO, s, 0.8, ATTN_NORM);
 			qc::sound (xTarg, G->cVR_OffHand, Str (s), 0.800000012f, G->TRUE_);
 		}

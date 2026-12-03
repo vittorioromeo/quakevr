@@ -143,7 +143,9 @@ struct qgv_vr_embedhold
 	float cvarh_vr_knockdown; // 2890
 	int _2891[834];
 	float cvarh_vr_weapon_grip_mode; // 3725
-	int _3726[2746];
+	int _3726[2564];
+	float vr_carry_quiet; // 6290
+	int _6291[181];
 	float VR_MELEE_GUN_LAND_; // 6472
 	int _6473[11];
 	float VR_MELEE_POMMEL_SWORD_; // 6484

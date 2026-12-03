@@ -5428,6 +5428,21 @@ void VR_Carry_Handtouch ()
 	}
 	if (t0 && F (OFS_RETURN))
 	{
+		// sysauditB: a stuck thing (a loose bayonet thrown or stabbed in) gripped as a stuck weapon is (wpnthrow_handtouch_ent_hand):
+		// in a body or a crate the hand holds it stuck (VR_Embed_Grip: out by its pull, into the hand carried, VR_Embed_Free);
+		// else (the level) it comes out as it is taken. It was taken stuck, the engine still pinning it where it went in.
+		if (qc::VR_AxeStick_IsStuck (G->self) != 0.0f)
+		{
+			const Ent stuckThing = G->self;
+			if (!G->forcegrabCatching && qc::VR_Embed_Grip (stuckThing, G->other, hand) != 0.0f)
+			{
+				G->self = stuckThing;
+				return;
+			}
+			G->self = stuckThing;
+			qc::VR_AxeStick_PulledOut (stuckThing);
+			qc::VR_AxeStick_Free (stuckThing, glm::vec3 (0.0f));
+		}
 		// VR_Carry_Start(other, hand, self);
 		qc::VR_Carry_Start (G->other, hand, G->self);
 		// return;

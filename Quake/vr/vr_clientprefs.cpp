@@ -81,6 +81,8 @@ constexpr const char* prefNames[] = {
     "vr_forcegrab_mode",
     "vr_handgrenade_arm",
     "vr_pouch_grab_button",
+    // the grapple rope's haptics: his own strength (sysaudit2: was the host's for everyone; QC VR_Grapple_Haptic)
+    "vr_grapple_haptics",
     // flat-screen play's
     "vr_flat_autoreload",
     "vr_flat_reload_hold",

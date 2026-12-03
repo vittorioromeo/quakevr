@@ -389,6 +389,7 @@ float VR_Hit_Armoured (game::Ent);
 float VR_MaterialOf (game::Ent);
 float VR_Material_Fleshy (float);
 void VR_ImpactFx (float, float, game::Ent, glm::vec3, glm::vec3, float);
+float VR_ImpactSound_Due (game::Ent, float); // (vr_crates.cpp, sysaudit2; C++ only, no table line)
 game::Str VR_Melee_HitSoundOn (game::Ent, game::Ent, game::Str, float);
 void VR_Blunt_HitLayer (game::Ent, float, game::Ent);
 void VR_HitBlood (game::Ent, glm::vec3, glm::vec3, float);
@@ -3037,6 +3038,8 @@ void VR_WpnAnyTest_Start (); // (vr_wpnany_test.cpp: vr_systems_test 43)
 void VR_WpnAnyTest_Frame ();
 void VR_HoldPointTest_Start (); // (vr_holdpoint_test.cpp: vr_systems_test 45)
 void VR_SysAuditTest_Start (); // (vr_sysaudit_test.cpp: vr_systems_test 52; C++ only, no table line)
+void VR_BladePropTest_Start (); // (vr_bladeprop_test.cpp: vr_systems_test 56; C++ only, no table line)
+void VR_BladePropTest_Frame ();
 void VR_HoldPointTest_Frame ();
 void VR_MpWpnHandsTest_Start (); // (vr_mpwpnhands_test.cpp: vr_systems_test 47)
 void VR_MpWpnHandsTest_Frame ();
