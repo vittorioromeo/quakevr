@@ -85,6 +85,7 @@ struct FireRoute
 {
     bool fire[2]{false, false};
     bool rmbAims{false}; // the right button is the ironsight's (one weapon held)
+    bool freeze{false}; // (systool) the toolgun's physgun holds something: the other hand's fire is its freeze, not a shot
 };
 [[nodiscard]] FireRoute routeFire(bool lmb, bool rmb);
 // The move's jump bit from the jump key's state (bit 1 held, bit 2 fresh): lying down, a fresh press stands him up as

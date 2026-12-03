@@ -44,13 +44,74 @@ struct EntityRead
 // The server's hold of each player's physgun (seat-shared: the server's, by client slot), and the actor's.
 struct ServerDrag
 {
-    int   num{0};
+    int num{0};
+    int asked{0}; // (systool) the entity the seat aimed at (a ladder's rail: `num` the ladder; its DragEnd may name it)
     bool  prop{false};
     bool  ragdoll{false};
-    float along{0.f}; // a ragdoll's: its grab's distance past the aim's (the spring's target that much further out)
+    bool  writes{false}; // (systool) its holder may write permanent entries (permanentWrites: the host's players)
+    float along{0.f};    // a ragdoll's: its grab's distance past the aim's (the spring's target that much further out)
 };
 // seat-shared: the server's, by client slot
 ServerDrag serverDrags[MAX_SCOREBOARD];
+
+// (systool, sysaudit Toolgun 2) The server's one "who holds this": the player whose physgun holds entity `num`, else
+// whose hand holds it (null: nobody). The first to take it keeps it: another player's tool action on it (a physgun's
+// take, a scale, a remove, a joint) is refused while he holds it. The server's VM current.
+[[nodiscard]] edict_t* holderOf(int num)
+{
+    if (num <= 0)
+    {
+        return nullptr;
+    }
+    for (int slot = 0; slot < svs.maxclients && slot < MAX_SCOREBOARD; slot++)
+    {
+        if (svs.clients[slot].active && svs.clients[slot].edict && serverDrags[slot].num == num)
+        {
+            return svs.clients[slot].edict;
+        }
+    }
+    for (int slot = 0; slot < svs.maxclients; slot++)
+    {
+        edict_t* const p = svs.clients[slot].active ? svs.clients[slot].edict : nullptr;
+        for (const int ofs : {fields().mainhand_held, fields().offhand_held})
+        {
+            const int held = p && ofs >= 0 ? fieldInt(p, ofs) : 0;
+            if (held > 0 && NUM_FOR_EDICT(PROG_TO_EDICT(held)) == num)
+            {
+                return p;
+            }
+        }
+    }
+    return nullptr;
+}
+
+bool heldByOther(int num, const char* what)
+{
+    edict_t* const h = holderOf(num);
+    if (!h || h == toolact::actor())
+    {
+        return false;
+    }
+    Con_Printf("toolgun: %d is held by player %d: not %s\n", num, NUM_FOR_EDICT(h), what);
+    return true;
+}
+
+// (systool, sysaudit Toolgun 3) What the physgun takes when it is aimed at `num`, the server's for every client: a
+// ladder's rail or rung, the ladder (its brushes made again where it is let go); a box of the Brush tool, nothing (0:
+// it moves on its grid with the Brush tool). The server's VM current.
+[[nodiscard]] int resolveTarget(int num)
+{
+    if (const int ladder = ladders::ofBrushEntity(num))
+    {
+        num = ladder;
+    }
+    if (brushes::ofEntity(num))
+    {
+        Con_Printf("toolgun: a box moves with the Brush tool (on its grid)\n");
+        return 0;
+    }
+    return num;
+}
 
 // The actor's client slot (0 the first; -1 none): its hold here, its ragdoll spring in box3d (one each).
 [[nodiscard]] int actorSlot()
@@ -70,14 +131,12 @@ void dragStart(int num)
 {
     if (toolact::hosting())
     {
+        // (The host's seat resolves at once, as the server will: its previews right away. A remote client holds what
+        // it aimed at until the DragStart's reply names what the server took: replied::dragStart.)
         const progs::ServerVm vm;
-        if (const int ladder = ladders::ofBrushEntity(num))
+        num = resolveTarget(num);
+        if (!num)
         {
-            num = ladder; // (a ladder's rail or rung: the ladder, its brushes made again where it is let go)
-        }
-        if (brushes::ofEntity(num))
-        {
-            Con_Printf("toolgun: a box moves with the Brush tool (on its grid)\n");
             return;
         }
     }
@@ -301,7 +360,32 @@ void releaseStrandedDrag(const ServerDrag& held, int slot)
         box3d::setPinned(held.num, false);
         setFieldVec(e, fields().vr_spin, glm::vec3{0.f});
     }
-    permanent::moved(held.num);
+    if (held.writes)
+    {
+        permanent::moved(held.num);
+    }
+}
+
+// (systool) The DragStart's answer to the seat: what the server holds (0: refused) for the entity it asked (num2), its
+// flags (1 a rigid prop, 2 a ragdoll on a spring, 4 a brush model), its origin from the grab's point and its angles,
+// a ragdoll's spring past the beam (value). A remote client holds it as the host's seat does (sysaudit Toolgun 5).
+void replyDrag(const toolact::Action& a, int num, const ServerDrag* sd)
+{
+    toolact::Action r;
+    r.op   = toolact::Op::DragStart;
+    r.num  = num;
+    r.num2 = a.num;
+    if (num && sd)
+    {
+        edict_t* const e     = EDICT_NUM(num);
+        const int      mi    = static_cast<int>(e->v.modelindex);
+        const bool     brush = mi > 0 && mi < MAX_MODELS && sv.models[mi] && sv.models[mi]->type == mod_brush;
+        r.flags              = (sd->prop ? 1 : 0) | (sd->ragdoll ? 2 : 0) | (brush ? 4 : 0);
+        r.a                  = geom::vec(e->v.origin) - (a.a + a.b * a.distance);
+        r.c                  = geom::vec(e->v.angles);
+        r.value              = sd->along;
+    }
+    toolact::reply(r);
 }
 
 } // namespace
@@ -313,41 +397,78 @@ qvr::toolact::Result qvr::toolact::serve::dragStart(const Action& a)
     ServerDrag* const sd = actorDrag();
     if (!sd || a.num <= svs.maxclients || a.num >= qcvm->num_edicts || EDICT_NUM(a.num)->free)
     {
+        replyDrag(a, 0, nullptr);
         return {};
     }
-    edict_t* e = EDICT_NUM(a.num);
+    // (systool) The server's own target (a ladder's rail: the ladder; a box: refused) and its one holder.
+    const int num = resolveTarget(a.num);
+    if (!num || num <= svs.maxclients || heldByOther(num, "taken"))
+    {
+        replyDrag(a, 0, nullptr);
+        return {};
+    }
+    edict_t* e = EDICT_NUM(num);
     // A hold this player never let go of (its DragEnd lost): released first, not forgotten pinned or on its spring.
     if (sd->num)
     {
         releaseStrandedDrag(*sd, actorSlot());
     }
-    *sd      = {};
-    sd->num  = a.num;
-    sd->prop = isRigidProp(e);
+    *sd        = {};
+    sd->num    = num;
+    sd->asked  = a.num;
+    sd->writes = permanentWrites();
+    sd->prop   = isRigidProp(e);
     if (sd->prop)
     {
-        box3d::setPinned(a.num, true);
+        box3d::setPinned(num, true);
     }
-    else if (box3d::isRagdoll(a.num))
+    else if (box3d::isRagdoll(num))
     {
         const glm::vec3 grab  = a.a + a.b * a.distance;
-        int             part  = box3d::ragdollBone(a.num, grab);
+        int             part  = box3d::ragdollBone(num, grab);
         float           along = 0.f;
-        if (box3d::physgunRagdollGrab(actorSlot(), a.num, a.a, a.b, a.range, grab, part, along))
+        if (box3d::physgunRagdollGrab(actorSlot(), num, a.a, a.b, a.range, grab, part, along))
         {
             sd->ragdoll = true;
             sd->along   = za::max(along, 16.f) - za::max(a.distance, 16.f);
         }
         Con_Printf("toolgun: physgun holds %d %s's ragdoll by part %d %s at %.0f units\n",
-                   a.num,
+                   num,
                    PR_GetString(e->v.classname),
                    part,
                    sd->ragdoll ? "on a spring" : "by its origin",
                    sd->ragdoll ? za::max(along, 16.f) : a.distance);
-        return {true, a.num, false, sd->along};
+        replyDrag(a, num, sd);
+        return {true, num, false, sd->along};
     }
-    Con_Printf("toolgun: physgun holds %d %s at %.0f units\n", a.num, PR_GetString(e->v.classname), a.distance);
-    return {true, a.num};
+    Con_Printf("toolgun: physgun holds %d %s at %.0f units\n", num, PR_GetString(e->v.classname), a.distance);
+    replyDrag(a, num, sd);
+    return {true, num};
+}
+
+// (systool) The seat's side of the DragStart: what the server took, held as the server holds it. A remote client's
+// copy has no prop or ragdoll flags (before: every prop held as a monster is, turned about up only) and aimed at a
+// ladder's rail it held the rail: now the ladder, as the host's seat does. Refused: let go.
+void qvr::toolact::replied::dragStart(const Action& r)
+{
+    Drag& d = tg().drag;
+    if (!d.num || d.num != r.num2)
+    {
+        return; // (let go meanwhile, or another taken since)
+    }
+    if (!r.num)
+    {
+        d = {};
+        return;
+    }
+    d.num     = r.num;
+    d.prop    = (r.flags & 1) != 0;
+    d.ragdoll = (r.flags & 2) != 0;
+    d.brush   = (r.flags & 4) != 0;
+    d.offset  = r.a;
+    d.angles  = r.c;
+    d.axes0   = held::axesFromAngles(&d.angles[0], d.brush);
+    d.along   = r.value;
 }
 
 // DragMove served: the held entity where the player's beam has it (a ragdoll: its spring's target).
@@ -389,32 +510,34 @@ qvr::toolact::Result qvr::toolact::serve::dragEnd(const Action& a)
 {
     TOOLACT_SERVES();
     ServerDrag* const sd = actorDrag();
-    if (!sd || !sd->num || sd->num != a.num)
+    // (systool: a remote client let go before the DragStart's reply came names what it aimed at, a ladder's rail)
+    if (!sd || !sd->num || (sd->num != a.num && sd->asked != a.num))
     {
         return {};
     }
     const ServerDrag held = *sd;
     *sd                   = {};
-    if (a.num >= qcvm->num_edicts || EDICT_NUM(a.num)->free)
+    const int num         = held.num;
+    if (num >= qcvm->num_edicts || EDICT_NUM(num)->free)
     {
         return {};
     }
-    edict_t* e = EDICT_NUM(a.num);
+    edict_t* e = EDICT_NUM(num);
     if (held.ragdoll)
     {
         // Let go: the spring gone, the held part keeps the beam's swing (its entity was never moved).
         box3d::physgunRagdollRelease(actorSlot(), a.a);
         Con_Printf("toolgun: physgun let go of %d %s's ragdoll at %.0f u/s\n",
-                   a.num,
+                   num,
                    PR_GetString(e->v.classname),
                    glm::length(a.a));
-        return {true, a.num};
+        return {true, num};
     }
     e->v.flags = static_cast<float>(static_cast<int>(e->v.flags) & ~FL_ONGROUND);
     if (held.prop && a.kind)
     {
         VectorCopy(vec3_origin, e->v.velocity);
-        Con_Printf("toolgun: froze %d %s\n", a.num, PR_GetString(e->v.classname));
+        Con_Printf("toolgun: froze %d %s\n", num, PR_GetString(e->v.classname));
     }
     else
     {
@@ -426,13 +549,16 @@ qvr::toolact::Result qvr::toolact::serve::dragEnd(const Action& a)
         VR_FindRadius_MayMove(e); // (findradiusmoving's movers)
         if (held.prop)
         {
-            box3d::setPinned(a.num, false);
+            box3d::setPinned(num, false);
             setFieldVec(e, fields().vr_spin, glm::vec3{0.f});
         }
-        Con_Printf("toolgun: physgun let go of %d %s at %.0f u/s\n", a.num, PR_GetString(e->v.classname), glm::length(a.a));
+        Con_Printf("toolgun: physgun let go of %d %s at %.0f u/s\n", num, PR_GetString(e->v.classname), glm::length(a.a));
     }
-    permanent::moved(a.num); // (a permanent one: its entry where it comes to rest)
-    return {true, a.num};
+    if (held.writes)
+    {
+        permanent::moved(num); // (a permanent one: its entry where it comes to rest)
+    }
+    return {true, num};
 }
 
 namespace
@@ -760,7 +886,8 @@ void jointShot(int num, const glm::vec3& at, const glm::vec3& normal)
 void sticksFrame(float dt)
 {
     // (Flatscreen play's mouse with the adjust key held, gathered since the last frame: flatNudge.)
-    const float flatPush = za::exchange(tg().flatPush, 0.f), flatTurn = za::exchange(tg().flatTurn, 0.f);
+    const float     flatPush = za::exchange(tg().flatPush, 0.f), flatTurn = za::exchange(tg().flatTurn, 0.f);
+    const glm::vec2 flatSlide = za::exchange(tg().flatSlide, glm::vec2{0.f});
     if (!(adjustTakesSticks() || physgunHolds()) || tg().hand < 0 || key_dest != key_game)
     {
         return;
@@ -769,7 +896,7 @@ void sticksFrame(float dt)
     const float     move = vr_toolgun_move_speed.value * dt, spin = vr_toolgun_turn_speed.value * dt;
     const int       axis = za::clamp(static_cast<int>(vr_toolgun_turn_axis.value), 0, 2);
     const float     push = deadzone(gun.y) * move + flatPush, turn = -deadzone(gun.x) * spin + flatTurn;
-    const float     side = deadzone(other.x) * move, lift = deadzone(other.y) * move;
+    const float     side = deadzone(other.x) * move + flatSlide.x, lift = deadzone(other.y) * move + flatSlide.y;
     // (The scale tool's rate: the stick's share a second; the flat mouse's push as 1% a unit.)
     const float scaleBy = deadzone(gun.y) * dt + flatPush * 0.01f;
     switch (currentTool())
@@ -867,6 +994,10 @@ qvr::toolact::Result qvr::toolact::serve::scale(const Action& a)
     {
         return {}; // (toolsync3: a physics prop only, as the gizmo shows: a remote seat's gizmo is its client's copy)
     }
+    if (heldByOther(a.num, "scaled"))
+    {
+        return {};
+    }
     applyScale(a.num, a.a);
     return {true, a.num};
 }
@@ -877,7 +1008,8 @@ qvr::toolact::Result qvr::toolact::serve::joint(const Action& a)
     TOOLACT_SERVES();
     for (const int n : {a.num, a.num2})
     {
-        if (n <= svs.maxclients || n >= qcvm->num_edicts || EDICT_NUM(n)->free || !isRigidProp(EDICT_NUM(n)))
+        if (n <= svs.maxclients || n >= qcvm->num_edicts || EDICT_NUM(n)->free || !isRigidProp(EDICT_NUM(n)) ||
+            heldByOther(n, "joined"))
         {
             return {};
         }
@@ -898,6 +1030,30 @@ qvr::toolact::Result qvr::toolact::serve::unjoin(const Action& a)
     }
     Con_Printf("toolgun: removed %d joints of %d\n", box3d::removeToolJoints(a.num), a.num);
     return {true, a.num};
+}
+
+// (systool, sysaudit Toolgun 4) UnfreezeAll served: every frozen (pinned) prop let go, but those a player holds (a
+// physgun's pin, a hand's): the panel's Unfreeze Everything, from any seat or remote client. Its result: how many.
+qvr::toolact::Result qvr::toolact::serve::unfreezeAll(const Action&)
+{
+    TOOLACT_SERVES();
+    int freed = 0, kept = 0;
+    for (int n = svs.maxclients + 1; n < qcvm->num_edicts; n++)
+    {
+        if (EDICT_NUM(n)->free || !box3d::isPinned(n))
+        {
+            continue;
+        }
+        if (holderOf(n))
+        {
+            kept++;
+            continue;
+        }
+        box3d::setPinned(n, false);
+        freed++;
+    }
+    Con_Printf("toolgun: unfroze %d props (%d held kept)\n", freed, kept);
+    return {true, freed};
 }
 
 namespace
