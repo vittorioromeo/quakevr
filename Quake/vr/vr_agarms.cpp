@@ -33,6 +33,7 @@
 #include "vr_client.hpp"
 #include "vr_agbody.hpp"
 #include "vr_agglitch.hpp"
+#include "vr_agshotmeasure.hpp"
 #include "vr_agpose.hpp"
 #include "vr_poselive.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
@@ -3858,4 +3859,5 @@ void qvr::agarms::registerCommands()
         state.hashN = state.msgN = 0;
     });
     agglitch::registerCommands();
+    agshotmeasure::registerCommands(); // (a measurement: vr_agshot_*)
 }

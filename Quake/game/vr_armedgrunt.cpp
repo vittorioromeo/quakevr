@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "vr/vr_agshotmeasure.hpp" // (agshotmeasure: a measurement of the shots, VR_AG_SetHand)
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
@@ -4441,6 +4442,28 @@ void VR_AG_SetHand (Ent p, glm::vec3 dir)
 	game::self ().set (&qfields::weaponinst, E (p)->weaponinst);
 	// makevectors(self.handrot);
 	bi::makevectors (E (G->self)->handrot);
+	// QVR (agshotmeasure: a measurement, vr_agshot_start; reads the game, changes nothing): the shot as fired
+	if (qvr::agshotmeasure::on () && (G->vr_ag_shot_on || qvne (G->vr_ag_rf_dir, glm::vec3 (0.0f, 0.0f, 0.0f))))
+	{
+		qvr::agshotmeasure::Shot s;
+		s.shooter = PROG_TO_EDICT (qcpp_i (G->self));
+		s.prop = PROG_TO_EDICT (qcpp_i (p));
+		s.dirAI = dir0;
+		s.m = m;
+		s.dir = G->v_forward;
+		s.m0 = qc::weaponmuzzle (p);
+		if (qveq (s.m0, E (p)->origin))
+		{
+			s.m0 = E (p)->origin + (dir0 * 16.0f);
+		}
+		s.at = at;
+		s.converged = G->vr_ag_shot_on && E (G->self)->enemy.bits () && qbi::vlen (at - m) > 8.0f;
+		s.ragdoll = !G->vr_ag_shot_on;
+		s.turned = G->vr_ag_dm_turn > 0.0f && qbi::cvar_hget (G->cvarh_vr_agrunt_shot_drawn) != 0.0f;
+		s.fallen = E (G->self)->vr_ag_fall_down != 0.0f;
+		qvr::agshotmeasure::note (s);
+		bi::makevectors (E (G->self)->handrot); // (as it was)
+	}
 	// };
 }
 
