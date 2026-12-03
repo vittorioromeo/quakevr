@@ -18,6 +18,8 @@
 #include "gview/vr_wpnholster.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_mpwpnhands.h"
+#include "console.h"
 
 namespace
 {
@@ -3984,6 +3986,72 @@ void DoHandImpl (Ent ent, float xHand, float xWeapon, float xWeaponFlags, float 
 	}
 }
 
+// mpwpnhands (his words: "the ability for one player to reach onto another player's holster and grab their guns"; a
+// host's rule, multiplayer only, vr_mp_holster_steal): `p`'s empty hand closing within mpwpnHolsterReach of another
+// player's holster (its place as his client drew it: holsterpos, VR_MagHolster_Home) that has a gun takes it out as
+// the owner draws his own (VRDrawHolsterWeapon's steps): the gun, its flags and its record (its state) into `p`'s hand,
+// the holster emptied. Holstered guns stay unphysical: nothing else touches them (no hits, no knock-outs).
+constexpr float mpwpnHolsterReach = 12.0f; // units from a holster's place (about a holster's own grab zone)
+
+void mpwpnHolsterFrame (Ent p, float xHand)
+{
+	QCPP_VM ();
+	if (!qc::mpwpnHolsterStealOn () || !((int)E (p)->flags & (int)G->FL_CLIENT_) || E (p)->health <= 0.0f ||
+	    qc::VR_HandGrabUtil_StartedHandGrabbing (p, xHand) == 0.0f || qc::VRIsHandEmpty (p, xHand) == 0.0f ||
+	    qc::VR_Carry_Held (p, xHand) != G->world || qc::VR_Hand_Free (p, xHand, 0.0f) == 0.0f)
+		return;
+	const glm::vec3 at = xHand != G->cVR_OffHand ? E (p)->handpos : E (p)->offhandpos;
+	Ent bestQ = G->world;
+	float bestSlot = -1.0f, bestD = mpwpnHolsterReach;
+	for (int i = 1; i <= svs.maxclients; i++)
+	{
+		const Ent q (EDICT_TO_PROG (EDICT_NUM (i)));
+		if (q == p || q.ed ()->free || !((int)E (q)->flags & (int)G->FL_CLIENT_) || E (q)->health <= 0.0f)
+			continue;
+		for (float s = 0.0f; s < 6.0f; s += 1.0f)
+		{
+			if (qc::getHolsterWeapon (q, qc::VR_MagHolster_Hotspot (s)) == 0.0f)
+				continue;
+			const float d = qbi::vlen (qc::VR_MagHolster_Home (q, s) - at);
+			if (d <= bestD)
+			{
+				bestQ = q;
+				bestSlot = s;
+				bestD = d;
+			}
+		}
+	}
+	if (bestQ == G->world)
+		return;
+	const float hs = qc::VR_MagHolster_Hotspot (bestSlot);
+	const float wid = qc::getHolsterWeapon (bestQ, hs);
+	const float flags = qc::getHolsterWeaponFlags (bestQ, hs);
+	const Ent inst = qc::VRGetEntHolsterWeaponInst (bestQ, hs);
+	qc::VR_SoundVaried (p,
+	                    xHand != G->cVR_OffHand ? G->FL_CLIENT_ : G->QVR_HS_RIGHT_UPPER_HOLSTER_,
+	                    Str::engine ("weapons/holster0.wav"),
+	                    1.0f,
+	                    G->TRUE_);
+	qc::VRPassEntWeapon (p, xHand, wid);
+	qc::VRSetEntWeaponFlags (p, xHand, flags);
+	qc::VRSetEntWeaponInst (p, xHand, qc::WeaponInst_Ensure (p, inst, wid, 0.0f));
+	qc::setHolsterWeapon (bestQ, hs, 0.0f);
+	qc::setHolsterWeaponModel (bestQ, hs, qc::WeaponIdToModel (0.0f, 0.0f));
+	qc::setHolsterWeaponFlags (bestQ, hs, 0.0f);
+	qc::VRSetEntHolsterWeaponInst (bestQ, hs, G->world);
+	qc::W_SetCurrentAmmoFor (p, xHand);
+	{
+		const SelfScope selfScope (bestQ);
+		qc::W_SetCurrentAmmo (bestQ);
+	}
+	Con_DPrintf ("mpwpnhands: player %d took weapon %g from player %d's holster %g (hand %g)\n",
+	             NUM_FOR_EDICT (p.ed ()),
+	             wid,
+	             NUM_FOR_EDICT (bestQ.ed ()),
+	             bestSlot,
+	             xHand);
+}
+
 // vr_wpnholster.qc:1939
 void W_Frame ()
 {
@@ -4025,6 +4093,8 @@ void W_Frame ()
 	qc::VR_Reload_HandFrame (G->TRUE_);
 	// VR_Reload_HandFrame(cVR_OffHand);
 	qc::VR_Reload_HandFrame (G->cVR_OffHand);
+	qc::mpwpnHolsterFrame (game::self (), G->TRUE_); // (mpwpnhands: a gun taken from another player's holster)
+	qc::mpwpnHolsterFrame (game::self (), G->cVR_OffHand);
 	// VR_RevGrip_HandFrame(cVR_MainHand); // a sword's or dagger's eject button flips its grip, blade down (vr_revgrip.qc)
 	qc::VR_RevGrip_HandFrame (game::self (), G->TRUE_);
 	// VR_RevGrip_HandFrame(cVR_OffHand);

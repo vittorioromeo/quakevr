@@ -287,6 +287,26 @@ void PF_weapondrawnpose()
         progs::returnVec(has ? box[part] : glm::vec3{0.f});
         return;
     }
+    if (what == 66)
+    {
+        // weapondrawnpose(e, open * 4 + part, 66) (wpnany leftover: rounds into a lying gun): the load port of the weapon
+        // model `e` lying at its origin and angles, `open` its break or crane swing in degrees: part 0 its place, 1 its
+        // axis (in), 2 its face (world); '0 0 0' (all): its model has none (view::lyingLoadPort). QC reloadFreeRound.
+        const int  arg   = static_cast<int>(G_FLOAT(OFS_PARM1));
+        const int  part  = za::clamp(arg % 4, 0, 2);
+        const int  index = static_cast<int>(player->v.modelindex);
+        qmodel_t*  model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+        glm::vec3  at{0.f}, axis{0.f}, face{0.f};
+        const bool has = view::lyingLoadPort(model,
+                                             geom::vec(player->v.origin),
+                                             geom::vec(player->v.angles),
+                                             static_cast<float>(arg / 4),
+                                             at,
+                                             axis,
+                                             face);
+        progs::returnVec(!has ? glm::vec3{0.f} : part == 0 ? at : part == 1 ? axis : face);
+        return;
+    }
     if (what == 21 || what == 22)
     {
         // weapondrawnpose(p, 0, 21): an armed humanoid's held weapon `p` as the arms drew it lately (this listen server's
