@@ -499,6 +499,20 @@ struct Fall
     za::Array<bool, 2>      put{};              // each arm's hand put down
     za::Array<glm::vec3, 2> hand{};             // where
     float                   height{1.f};        // m: its chest over the floor as it began
+    // Sent flying (launchFall: shoved or kicked rising, over a ledge; ragflail): its limbs flail while it flies, the
+    // launch's `launched` (0..1) at once, fading over its first moments, and more the longer it is airborne (`air`: s
+    // off the floor so far, its lowest part over it); its arms brace only when about to land head or arms first.
+    float launched{0.f};
+    float air{0.f};
+    float flail{0.f};      // the flail's strength last frame (0..1.5)
+    bool  bracing{false};  // its arms braced for a landing (not flailing)
+    float dropMost{0.f};   // m: its lowest part's most height over the floor below (the trace's "fell")
+    float limbPath{0.f};   // m: its hands' and feet's path about its pelvis while flailing (the trace's "limbs")
+    za::Array<glm::vec3, 4> limbWas{}; // each limb's end about its pelvis last frame
+    bool  limbSeen{false};
+    float flailMost{0.f};
+    float spinMost{0.f}, spinSum{0.f}; // rad/s: its torso's turn until it landed (the most, the sum over spinN frames)
+    int   spinN{0};
 };
 
 // A knocked-down monster getting up (beginRise; vr_ragactive.cpp, "Get-ups"): its body pulled into its get-up's first
@@ -924,6 +938,9 @@ void beginFall(State&           s,
                bool             curl,
                double           now,
                float            legsHold = 0.f);
+// ragflail: the fall just begun (beginFall) is a launch (shoved or kicked rising, over a ledge): its limbs flail from
+// the start at `strength` (0..1, times vr_ragdoll_active_air_flail), as they do airborne.
+void launchFall(State& s, float strength);
 
 // A get-up (the drive begun on a knocked-down monster's ragdoll): its frames `first` to `last` (backwards if first >
 // last) played at `fps` after `prep` s held at `first`, the model standing at `origin` (world, metres) turned `yaw`

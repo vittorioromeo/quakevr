@@ -337,6 +337,8 @@ const ragtool::Param params[] = {
     {GroupShove, "vr_knockdown_shove_ledge_topple", "Ledge Topple (deg/s)", 0.f, 600.f, 10.f, "%.0f", false},
     {GroupShove, "vr_knockdown_shove_ledge_push", "Ledge Push", 0.f, 1.5f, 0.05f, "%.2f", false},
     {GroupShove, "vr_knockdown_shove_ledge_over", "Ledge Carry Past Edge", 0.f, 1.f, 0.05f, "%.2f", false},
+    {GroupShove, "vr_ragdoll_active_launch_spin", "Launch Spin", 0.f, 3.f, 0.05f, "%.2f", false},
+    {GroupShove, "vr_ragdoll_active_air_flail", "Airborne Flail", 0.f, 2.f, 0.05f, "%.2f", false},
     {GroupGetUp, "vr_knockdown_time_min", "Down at Least (s)", 0.f, 10.f, 0.25f, "%.2f", false},
     {GroupGetUp, "vr_knockdown_time_max", "Down at Most (s)", 0.f, 10.f, 0.25f, "%.2f", false},
     {GroupGetUp, "vr_knockdown_blend", "Blend (s)", 0.f, 1.f, 0.05f, "%.2f", false},

@@ -1706,7 +1706,11 @@ void driveShove(RagdollBodies& r, float dt)
         const float     lean     = za::atan2(glm::dot(torso, d.dir), torso.z);
         const float     want     = za::min(d.rate * t, d.angle);
         const float     wantRate = want < d.angle ? d.rate : 0.f;
-        const float cut = d.carryOnly ? 0.f : (za::clamp(wantRate + 8.f * (want - lean), -d.maxSpin, d.maxSpin) - spin) * g;
+        // (ragflail: once it leans its angle its turn is its own, no faster than maxSpin: held there, it flew stiff.)
+        d.freed           = d.freed || (vr_ragdoll_active_launch_spin.value > 0.f && want >= d.angle && lean >= d.angle - 0.05f);
+        const float aimed = d.freed ? za::clamp(spin, -d.maxSpin, d.maxSpin)
+                                    : za::clamp(wantRate + 8.f * (want - lean), -d.maxSpin, d.maxSpin);
+        const float cut   = d.carryOnly ? 0.f : (aimed - spin) * g;
         for (int b = 0; b < r.count; b++)
         {
             if (partCut(r, b) || (cut == 0.f && add == glm::vec3{0.f}))
