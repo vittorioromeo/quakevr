@@ -3259,7 +3259,7 @@ void mapTestFrame()
             {
                 t.rowStart = t.scanV;
             }
-            if (setting && !otherModeSetting(*setting, vr) && t.scanV - t.rowStart < 0.035f)
+            if (setting && !otherModeSetting(*setting, vr) && newRow)
             {
                 t.setting = setting;
                 t.clickV  = t.scanV;
@@ -3275,7 +3275,9 @@ void mapTestFrame()
                     t.wrongNames += za::String{" "};
                 }
             }
-            t.scanV += 0.03f;
+            // (Steps finer than a tall panel's rows, runpanel3: Next Run's are 0.022 of its face, and a coarser step
+            // could first meet the last row at its foot, its click then below it.)
+            t.scanV += 0.01f;
             if (t.scanV < 0.99f)
             {
                 st.mock[HAND_MAIN].face.y = t.scanV;
@@ -3364,7 +3366,9 @@ void mapTestFrame()
 // way in (a player's walk from the step into the portal clear), taller than wide, its middle near eye height, met by a
 // laser from the teleporter's step; the pointer (the mock's laser; flat: the view's middle) down its face finds every
 // Run Setup choice's row (the registry's shown rows, the difficulty aside: the start map's halls choose it); a click on
-// Glass Cannon's row changes its pick, the flat Run Setup screen's own setting, and the summary says so; with
+// Glass Cannon's row changes its pick, the flat Run Setup screen's own setting; its rows spaced out, the panel no
+// taller than it fits on the dais (runpanel3, his words 2026-12-03: "get rid of the recap label ... add more vertical
+// breathing room ... or make the slab and panel a bit shorter": no recap lines, the rows 1.45 apart, was 1.33); with
 // vr_worldui 0 the teleporter's command opens the Run Setup screen instead (closed again); then the player put in the
 // teleporter: the start map loads with that run (vr_run_glasscannon), no screen opened. The pick put back. Ends
 // "runpanel_test: N passed, M failed".
@@ -3591,6 +3595,17 @@ void runPanelTestFrame()
             t.tally.check(p.halfH > p.halfW,
                           name,
                           va("the panel is drawn, taller than wide (%.0f x %.0f units)", p.halfW * 2.f, p.halfH * 2.f));
+            // Its rows' spacing over Quake's (its face's shape over its view's, in menu pixels): the recap lines gone
+            // (runpanel3), their room spent on the rows' breathing room, the panel no taller than before (106.5).
+            const float viewW   = p.view.z - p.view.x;
+            const float viewH   = p.view.w - p.view.y;
+            const float spacing = viewH > 0.f && p.halfW > 0.f ? (p.halfH / p.halfW) * (viewW / viewH) : 0.f;
+            t.tally.check(spacing > 1.4f && p.halfH * 2.f < 108.f,
+                          name,
+                          va("... its rows spaced out (%.2f apart over Quake's; was 1.33), no taller than it was "
+                             "(%.1f units; was 106.5)",
+                             spacing,
+                             p.halfH * 2.f));
             const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
             Hit             h;
             const float     reach = za::max(vr_worldui_reach.value, p.reach);
@@ -3689,8 +3704,6 @@ void runPanelTestFrame()
             t.tally.check(za::anyOf(settings.begin(), settings.end(), [&](const cvar_t* c) { return c == t.pick; }),
                           name,
                           "... the flat Run Setup screen's own setting");
-            const bool said = ZA_STRSTR(runsetup::summary(true, false), "Glass cannon") != nullptr;
-            t.tally.check(said == (t.want != 0.f), name, va("... the summary says so (%s)", runsetup::summary(true, false)));
             st.mock[HAND_MAIN].on = false;
             // vr_worldui 0 (no panels): the teleporter's command opens the Run Setup screen as before.
             Cvar_SetValueQuick(&vr_worldui, 0.f);

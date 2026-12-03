@@ -65,6 +65,8 @@
 #include "vr_vkeyboard.hpp"
 #include "vr_motion.hpp"
 #include "vr_holstersetup.hpp"
+#include "vr_floorcal.hpp"
+#include "vr_poserec.hpp"
 #include "vr_barrelmask.hpp"
 #include "vr_humlook.hpp"
 #include "vr_bladeedit.hpp"
@@ -2611,6 +2613,17 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
     if (holstersetup::button(h, posingButton(b.button), now))
     {
         logButton(h, b, now, b.key[h], "Holster Setup");
+        return;
+    }
+    // So do Floor Calibration and the Pose Data Recorder (vr_floorcal.cpp, vr_poserec.cpp; not the menu button).
+    if (floorcal::button(h, posingButton(b.button), now))
+    {
+        logButton(h, b, now, b.key[h], "Floor Calibration");
+        return;
+    }
+    if (poserec::button(h, posingButton(b.button), now))
+    {
+        logButton(h, b, now, b.key[h], "the Pose Data Recorder");
         return;
     }
     // So does Edit Blade Shape (vr_bladeedit.cpp).

@@ -7,4 +7,4 @@ map vrstart
 start -1150 -10 154 90
 god
 notarget
-hint Turn left: the Next Run panel (Run Setup's choices), on the platform before the teleporter. In a headset point a laser at a row and pull the trigger; on a flat screen aim at a row and attack. The lines at its top sum up the run. Then walk into the teleporter: the run starts with those choices at once, no Run Setup screen (with vr_worldui 0: the Run Setup screen as before).
+hint Turn left: the Next Run panel (Run Setup's choices), on the platform before the teleporter. In a headset point a laser at a row and pull the trigger; on a flat screen aim at a row and attack. No recap lines under its title (runpanel3): its rows say it, spaced out a little more. Then walk into the teleporter: the run starts with those choices at once, no Run Setup screen (with vr_worldui 0: the Run Setup screen as before).
