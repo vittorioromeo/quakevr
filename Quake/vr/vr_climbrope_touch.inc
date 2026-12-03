@@ -24,6 +24,7 @@ struct CutAsk
     glm::vec3 vel{0.f};  // the blade's there (units/s)
     int       player{0}; // client + 1
     int       hand{0};
+    glm::vec3 edge{0.f}; // (ropefray) the blade's line, its grip to its tip (unit; zero: unknown): the cut face's slant
 };
 struct TouchScratch
 {
@@ -292,7 +293,12 @@ void cutCheck(const Rope&               r,
             return; // (one cut a rope a frame)
         }
     }
-    touchScratch.cuts.pushBack(CutAsk{self, static_cast<int>(j), t, at, vel, tc.player, tc.hand});
+    // (ropefray) The blade's line, its hand's grip to its tip: the cut face is the plane it swept (its line and its way).
+    const progs::HandFields& hf   = progs::handFields(tc.hand);
+    edict_t*                 pl   = EDICT_NUM(tc.player);
+    const glm::vec3          line = progs::fieldVec(pl, hf.muzzle) - progs::fieldVec(pl, hf.pos);
+    const glm::vec3          edge = glm::length(line) > 1.f ? glm::normalize(line) : glm::vec3{0.f};
+    touchScratch.cuts.pushBack(CutAsk{self, static_cast<int>(j), t, at, vel, tc.player, tc.hand, edge});
 }
 
 // What touches `r` (its points' box `lo` .. `hi`) this frame pushes it (`h` the last step, `dt` the frame): the hands'

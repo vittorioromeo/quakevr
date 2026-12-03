@@ -324,6 +324,27 @@ vec3 braidShade()
     x *= x;
     return clamp(light * tint * ao + vec3(0.35 * tubeLit.a * x * hh.x), 0.0, 1.0);
 }
+// (ropefray) A cut rope's face (tubeEnd +-1; worldPos.xy across it in radii, tubeKey.w where along the rope) and its
+// loose fibres (2), lit per vertex (`c`): the face's fibre ends speckled, the braid's strands' seams darker (where its
+// grooves meet the face), the skin round its rim darker; a loose fibre a little uneven along it.
+in float tubeEnd;
+vec3 cutShade(vec3 c)
+{
+    if (tubeEnd > 1.5)
+        return clamp(c * (0.85 + 0.3 * tubeNoise(vec3(worldPos.xy * 3.0, worldPos.z * 5.0))), 0.0, 1.0);
+    vec2 q = worldPos.xy;
+    float d = length(q);
+    float speck = tubeNoise(vec3(q * 7.0, 1.0)) * 0.6 + tubeNoise(vec3(q * 19.0, 5.0)) * 0.4;
+    float seam = 1.0;
+    if (Pattern == 3)
+    {
+        float r = max(tubeLamp.a, 1e-3);
+        float f = fract(braidPhase(atan(q.y, q.x), tubeKey.w, abs(Braid.y) * 2.0 * r));
+        seam = 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.12, min(f, 1.0 - f))) * smoothstep(0.15, 0.45, d);
+    }
+    float rim = smoothstep(0.78, 0.98, d);
+    return clamp(c * (0.72 + 0.42 * speck) * seam * (1.0 - 0.4 * rim), 0.0, 1.0);
+}
 #endif
 float queryLod()
 {
@@ -691,7 +712,9 @@ void main()
 #else
     result = color;
 #ifdef TUBE_PATTERN
-    if(Pattern == 3)
+    if(tubeEnd != 0.0)
+        result.rgb = cutShade(result.rgb);
+    else if(Pattern == 3)
         result.rgb = braidShade();
     else if(Pattern != 0)
         result.rgb = clamp(result.rgb * tubePattern(worldPos), 0.0, 1.0);
@@ -1186,6 +1209,7 @@ out vec4 tubeLamp;    // the albedo times the lamps' light (rgb), the tube's rad
 out vec4 tubeKey;     // Key (xyz), the ring's length along the tube (w, units)
 out vec3 tubeLampDir; // where the lamps' light comes from
 out vec3 tubeEye;     // the eye from the ring's middle
+out float tubeEnd;    // (ropefray) 0 the rope, +-1 a cut face, 2 a loose fibre (the fragment's cutShade)
 // The six corners (two triangles) of a quad: (ring, side) steps.
 const ivec2 corners[6] = ivec2[6](ivec2(0, 0), ivec2(1, 0), ivec2(1, 1), ivec2(0, 0), ivec2(1, 1), ivec2(0, 1));
 void main()
@@ -1197,12 +1221,28 @@ void main()
     float th = 6.2831853 * (float(quad % Sides + c.y) + turn) / float(Sides);
     vec3 other = cross(g.along.xyz, g.across.xyz);
     vec3 n = cos(th) * g.across.xyz + sin(th) * other;
-    vec3 pos = g.mid.xyz + n * g.mid.w;
+    // (ropefray) A cut rope's end: its ring slanted to the cut face (across.w: 1 + 512 x + y, its slope along it per
+    // radius by across and other, in 128ths from -2); lampDir.w the ring's kind: 0 the rope, +-(10 + radius) the cut
+    // face (a disc to the ring of no radius; facing along +-along), 2 a loose fibre.
+    vec2 slope = vec2(0.0);
+    if (g.across.w > 0.5)
+    {
+        float slopeCode = g.across.w - 1.0;
+        float sx = floor(slopeCode / 512.0);
+        slope = vec2(sx, slopeCode - sx * 512.0) / 128.0 - 2.0;
+    }
+    float lift = g.mid.w * (slope.x * cos(th) + slope.y * sin(th));
+    vec3 pos = g.mid.xyz + n * g.mid.w + g.along.xyz * lift;
+    float kind = g.lampDir.w;
+    bool cap = abs(kind) > 9.5;
+    float radius = cap ? abs(kind) - 10.0 : g.mid.w;
     if (Flat != 0)
     {
         float face = 6.2831853 * float(quad % Sides + 1) / float(Sides); // (its corners at k + 0.5, k + 1.5)
         n = cos(face) * g.across.xyz + sin(face) * other;
     }
+    if (cap)
+        n = normalize(g.along.xyz - slope.x * g.across.xyz - slope.y * other) * sign(kind);
     vec3 hv = normalize(Key + normalize(Eye - pos));
     vec3 light = g.ambient.rgb * (1.0 + 0.4 * dot(n, Key)) + g.lamp.rgb * (0.2 + 0.8 * max(dot(n, g.lampDir.xyz), 0.0));
     float x = max(dot(n, hv), 0.0);
@@ -1213,15 +1253,25 @@ void main()
     float rust = clamp(g.ambient.w, 0.0, 1.0); // (a chain's links: rusted that much, grimy by lamp.w)
     float sheen = 0.45 * (1.0 - 0.85 * rust) * (1.0 - g.lamp.w) * x * dot(g.ambient.rgb + g.lamp.rgb, vec3(0.3333));
     vec3 albedo = mix(Albedo, Rust, rust) * (1.0 - g.lamp.w);
+    if (kind != 0.0)
+    {
+        // (ropefray) The rope's inner fibres: paler and lighter than its weathered outside (a loose fibre between), dull.
+        vec3 fibre = min(Albedo * 1.45 + vec3(0.1, 0.08, 0.05), vec3(1.0));
+        albedo = cap ? fibre : mix(Albedo, fibre, 0.55);
+        sheen *= 0.3;
+    }
     color = vec4(clamp(albedo * light + vec3(sheen), 0.0, 1.0), Alpha);
     uv = vec2(0.0);
     soft = 0.0;
     float t = 6.2831853 * (float(quad % Sides + c.y) + turn) / float(Sides); // (the vertex's own angle, not a flat face's)
     worldPos = vec3(cos(t) * g.mid.w, sin(t) * g.mid.w, dot(pos, g.along.xyz));
+    if (cap)
+        worldPos.xy = vec2(cos(t), sin(t)) * (g.mid.w / max(radius, 1e-3)); // (across the face, in radii)
+    tubeEnd = cap ? sign(kind) : (kind > 1.5 ? 2.0 : 0.0);
     mat3 frame = mat3(g.across.xyz, other, g.along.xyz); // (v * frame: v in the ring's frame)
     tubeLit = vec4(albedo * g.ambient.rgb, 0.45 * (1.0 - 0.85 * rust) * (1.0 - g.lamp.w) * dot(g.ambient.rgb + g.lamp.rgb, vec3(0.3333)));
-    tubeLamp = vec4(albedo * g.lamp.rgb, g.mid.w);
-    tubeKey = vec4(Key * frame, g.along.w);
+    tubeLamp = vec4(albedo * g.lamp.rgb, radius);
+    tubeKey = vec4(Key * frame, g.along.w + lift);
     tubeLampDir = g.lampDir.xyz * frame;
     tubeEye = (Eye - g.mid.xyz) * frame;
     gl_Position = MVP * vec4(FlatFovDrawn(pos), 1.0);
