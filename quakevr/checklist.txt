@@ -40,6 +40,8 @@ Flat-screen or VR: Shove the armed enforcer with one hand: as it steadies, its o
 Flat-screen or VR: Shove the armed enforcer over with both hands and watch it lie and get up: its arms fold in front of it without bending past its armour or sweeping through its body. {tags:vr,flatscreen,enemies} {test:stagger_enforcer}
 Flat-screen or VR: shove the armed grunt, the enforcer and the crossbow knight with one hand so they stagger and recover: as each steadies, its gun arm brings the gun in across its body and its free hand goes back onto the gun's front grip instead of hanging off it, and the crossbow knight aims again only after it recovers. {tags:vr,flatscreen,enemies} {test:stagger_xbow}
 Flat-screen or VR: inspect and fire the new AD Centurion's Plasma Gun in your hand and held by an enforcer and a grunt — check the 4 curved bronze emitter claws with glowing blue-white tips framing the dark octagonal bore, crimson collar band with side runes, 6-slot dorsal radiator spine, 3-bay glowing blue-white plasma core behind 2 iron cage straps, under-barrel loop foregrip, and corrugated rear conduit hoses. {tags:vr,flatscreen} {test:ad_centurion_plasma}
+Flat-screen: holding the spear in both hands, walk into the rope: the hand that was on the spear's pole lets go of it and grips the rope (not left on the spear); jump off and that hand goes smoothly back onto the pole, no jump along it as the grip completes. {tags:flatscreen,weapons} {test:flat_rope_spear}
+VR: holding the spear with both hands, grab a rope with the hand on the pole: that hand grips the rope, not the spear's shaft, and takes the pole again after you let go. {tags:vr,weapons} {test:flat_rope_spear}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
