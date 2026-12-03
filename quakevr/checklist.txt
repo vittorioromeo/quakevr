@@ -56,6 +56,19 @@ Drop a nailgun at your feet, then reach to the ammo pouch with your empty hands:
 Throw a loose bayonet point first at a grunt: it hits as a blade (sticks, can take a head) as a thrown dagger does. {tags:vr,weapons} {test:sysauditb2}
 Throw an axe or a loose bayonet hard through a hanging climbable rope: it cuts the rope where the blade meets it. {tags:vr,weapons,ropes} {test:sysauditb2}
 Stab a living grunt with a blade so it stays in him, let go, then grip its handle again with your fist also against his body: the hand takes the blade (held stuck, then pulled out into your hand), never the grunt himself, and pulling back does not suddenly grab and drag the grunt instead. {tags:vr,enemies,weapons} {test:embed_throw}
+Watch armed grunts with two weapons: they still pair guns with guns and blades with blades, never a rocket launcher, chainsaw or hammer, and a lone shotgun is still held in both hands. {tags:vr} {test:agrunt_dual_guns}
+Flat-screen: swing the axe, crowbar, a sword and Mjolnir with the mouse button: each still takes its melee stance and two-handed hold as before, and the dagger and axes stay one-handed with their flat options on. {tags:flatscreen} {test:flat_adgun_grip}
+Flat-screen: reload the shotgun and the nailgun with R while holding them two-handed: on the way back the free hand goes straight to the grip and the gun is held two-handed as soon as it arrives. {tags:flatscreen} {test:flat_adgun_grip}
+Flat-screen: with the toolgun (F7) in either hand, the physgun holds a crate; the other hand's fire (right mouse) freezes it in the air, and ALT held with the mouse slides it sideways and lifts it {tags:flatscreen} {test:toolsync_split}
+Flat-screen or VR: in coop, while one player holds a prop with the physgun, another player's physgun, scale or remove on it does nothing; Unfreeze Everything leaves the held prop alone {tags:vr,flatscreen,multiplayer,splitscreen} {test:toolsync_split}
+Flat-screen or VR: as a remote coop client, the physgun turns a held crate with your wrist like the host's does, and grabbing a ladder's rail moves the whole ladder {tags:vr,flatscreen,multiplayer} {test:toolsync_mp}
+Flat-screen or VR: In a game hosted by someone else, turn the flat mantle or the flat rope off in your own settings: it stays off for you while the host's own choice applies only to him. {tags:multiplayer,flatscreen} {test:mp_prefs}
+VR: On someone else's server, slide (the turning stick pulled down while running): your view drops and your body leans into the slide as it does when you host. {tags:vr,multiplayer} {test:mp_predictslide}
+VR: On someone else's server, take fall or lava damage: the blood at the edges of your view comes from all sides, not from one random side. {tags:vr,multiplayer} {test:mp_prefs}
+Flat-screen: Swimming at the surface of a pool, jump at a low ledge or a rope hanging in the water: you mantle onto the ledge or take the rope. {tags:flatscreen} {test:pool_ladder}
+Flat-screen: with Immersive reloading, fire a few nails, switch weapon away and back: the nailgun comes back with the same clip (no free reload); in a holster reload mode it comes back full {tags:flatscreen,weapons} {test:flat_reload}
+VR: holster a lava nailgun, a plasma thunderbolt or an AD Widowmaker: its ammo screen shows your count of its ammo, not "--" {tags:vr,weapons,mods} {test:holster_ammo}
+VR: in deathmatch with a bot holding an axe, it now swings it two-handed (heavier blows); steadying your gun with the off hand makes it harder to knock or pull out of your hands {tags:vr,multiplayer,weapons} {test:mp_disarm}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

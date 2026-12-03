@@ -128,6 +128,10 @@ void                headsetLegs(float bodyYaw);
 [[nodiscard]] bool viewDropMoving();
 // The drop as last stepped (the tests).
 [[nodiscard]] float viewDropNow();
+// The most the drop reached since the last reset (sysprefs: vr_mp_predict_report's view_drop_max, a headset on
+// another's server), and its reset.
+[[nodiscard]] float viewDropMax();
+void                viewDropMaxReset();
 // How far down the drop is, 0 (none) to 1 (all of the slide's way): the body's floor goes to the box's with it
 // (vr_hands.cpp placeTracked).
 [[nodiscard]] float viewDropShare();

@@ -11,9 +11,17 @@
 //           views; let go, it falls back down
 //   putaway (sysaudit) seat 1 takes and lifts it again, then its toolgun goes away mid-hold (the server's weapon first):
 //           its DragEnd is still served, the crate falls and is not left pinned
+//   holder  (systool) seat 1 takes and lifts it: seat 2's take, scale and remove of it are refused (the server's one
+//           holder, sysaudit Toolgun 2); seat 2's Unfreeze Everything (an UnfreezeAll action) leaves it pinned; seat 1's
+//           flat slide key lifts it further (toolgun::flatSlide), its flat other-hand fire (+offhandattack) freezes it
+//           up there (Toolgun 9); seat 2's Unfreeze Everything lets it fall (Toolgun 4)
 //   remove  seat 2 removes it (the Remove tool): gone from the server and from both views
 //   leave   (sysaudit2) seat 2 spawns another, lifts it with its physgun and leaves the game mid-hold: the server lets
 //           go of it (toolgun::clientDropped), it falls back down, not pinned
+//   remote  (systool) vr_toolact_wire 2, seat 1 played as a remote client: a crate spawned with the Permanent switch is
+//           made but kept out of the map's file (Toolgun 7), and with sv_toolgun_permanent_remote 1 kept; its physgun
+//           takes the crate as a prop (the DragStart's reply, Toolgun 5); its take of a ladder's rail is the ladder on
+//           the server (Toolgun 3), let go by the rail's DragEnd
 // Every wait is on its condition (a stage's give-up: FAIL "timed out"). Verdict "toolsync_split_test: N passed, M failed".
 
 #include "vr_api_progs.h"
@@ -37,6 +45,8 @@
 #include "vr_testkit.hpp"
 #include "vr_toolact.hpp"
 #include "vr_toolgun.hpp"
+#include "vr_ladders.hpp"
+#include "vr_permanent.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -69,8 +79,11 @@ struct ToolsyncTest
     float          floorZ     = 0.f; // its origin's z as spawned
     float          topZ       = 0.f; // the highest the server had it while held
     int            served     = 0;   // toolact::served(op) before the step
-    glm::vec3      ahead{0.f}; // where seat 2's beam is aimed (below the floor ahead of it: the beam meets the floor)
-} toolsyncTest;                // seat-shared: a test's own state
+    glm::vec3      ahead{0.f};   // where seat 2's beam is aimed (below the floor ahead of it: the beam meets the floor)
+    float          heldZ  = 0.f; // (systool) the crate's z before the flat slide
+    int            ladder = 0;   // (systool) the remote round's ladder and its rail
+    int            rail   = 0;
+} toolsyncTest; // seat-shared: a test's own state
 
 bool check(const bool ok, const char* what)
 {
@@ -321,6 +334,96 @@ void holsterSeatsCheck()
              (bits2 & 4) ? "YES" : "no"));
 }
 
+// (systool) holder: seat 1's physgun holds the crate; seat 2's own take, scale and remove of it are refused (the
+// server's one holder), its Unfreeze Everything leaves it pinned. Synchronous: seat 2's actions served at once.
+void holderChecks()
+{
+    const int n       = toolsyncTest.crate;
+    const int refused = toolact::refused();
+    bool      taken = false, scaled = false, removed = false, unfrozeHeld = false;
+    {
+        const Scope     in(at(1));
+        toolact::Action a;
+        a.op       = toolact::Op::DragStart;
+        a.num      = n;
+        a.distance = 64.f;
+        taken      = toolact::submit(a).ok;
+        a          = {};
+        a.op       = toolact::Op::Scale;
+        a.num      = n;
+        a.a        = glm::vec3{2.f};
+        scaled     = toolact::submit(a).ok;
+        a          = {};
+        a.op       = toolact::Op::Remove;
+        a.num      = n;
+        removed    = toolact::submit(a).ok;
+        a          = {};
+        a.op       = toolact::Op::UnfreezeAll;
+        (void)toolact::submit(a);
+    }
+    glm::vec3 c{0.f};
+    {
+        const progs::ServerVm vm;
+        unfrozeHeld = !box3d::isPinned(n);
+    }
+    const Scope in(at(0));
+    check(!taken && !scaled && !removed && serverCrate(c) && toolgun::physgunHeld() == n,
+          va("seat 1 holds the crate: seat 2's take %s, scale %s, remove %s (refused %d); seat 1 %s it",
+             taken ? "SERVED" : "refused",
+             scaled ? "SERVED" : "refused",
+             removed ? "SERVED" : "refused",
+             toolact::refused() - refused,
+             toolgun::physgunHeld() == n ? "still holds" : "LOST"));
+    check(!unfrozeHeld, "seat 2's Unfreeze Everything leaves the crate seat 1 holds pinned");
+}
+
+// (systool) remote: seat 1 (vr_toolact_wire 2: a remote client) spawns a Wooden Crate at seat 2's old spot ahead.
+void remoteSpawn(const bool permanentToo)
+{
+    const Scope     in(at(0));
+    toolact::Action a;
+    a.op    = toolact::Op::Spawn;
+    a.num   = -1;
+    a.a     = toolsyncTest.ahead + glm::vec3{0.f, 0.f, 64.f};
+    a.flags = permanentToo ? toolact::spawnPermanent : 0;
+    q_strlcpy(a.classname, "vr_crate", sizeof(a.classname));
+    (void)toolact::submit(a);
+}
+
+void remoteRemove()
+{
+    const Scope     in(at(0));
+    toolact::Action a;
+    a.op  = toolact::Op::Remove;
+    a.num = toolsyncTest.crate;
+    (void)toolact::submit(a);
+}
+
+// (systool) A ladder by the host (served at once) and one of its brush entities (a rail or rung).
+void makeLadder()
+{
+    toolact::Action a;
+    a.op  = toolact::Op::Spawn;
+    a.num = -1;
+    a.a   = toolsyncTest.ahead + glm::vec3{0.f, 0.f, 64.f}; // (where the crates stood: open floor)
+    q_strlcpy(a.classname, ladders::className, sizeof(a.classname));
+    const toolact::Result r = toolact::submitHost(a);
+    toolsyncTest.ladder     = r.ok ? r.num : 0;
+}
+
+// Its rail: one of its brush entities (made with it or on the frames after).
+void findRail()
+{
+    const progs::ServerVm vm;
+    for (int n = svs.maxclients + 1; toolsyncTest.ladder && n < qcvm->num_edicts && !toolsyncTest.rail; n++)
+    {
+        if (!EDICT_NUM(n)->free && n != toolsyncTest.ladder && ladders::ofBrushEntity(n) == toolsyncTest.ladder)
+        {
+            toolsyncTest.rail = n;
+        }
+    }
+}
+
 void stageFrame()
 {
     ToolsyncTest& t     = toolsyncTest;
@@ -468,6 +571,100 @@ void stageFrame()
             check(true,
                   va("it fell back down (z %.1f, spawned at %.1f); both views with it (within %.1f units)", c.z, t.floorZ, worst));
             seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
+            next(40);
+            return;
+        case 40: // (systool) holder: seat 1 takes it again and lifts it
+            if (t.frames < 10)
+            {
+                return;
+            }
+            (void)serverCrate(c);
+            t.topZ = t.floorZ;
+            seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, 1);
+            next(41);
+            return;
+        case 41:
+        {
+            const Scope in(at(0));
+            if (t.frames < 3 || toolgun::physgunHeld() != t.crate)
+            {
+                return;
+            }
+        }
+            (void)serverCrate(c);
+            seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 72.f}, -1);
+            next(42);
+            return;
+        case 42:
+            if (serverCrate(c))
+            {
+                t.topZ = za::max(t.topZ, c.z);
+            }
+            if (t.topZ < t.floorZ + lifted || t.frames < settleFrames)
+            {
+                return;
+            }
+            holderChecks();
+            t.heldZ = c.z;
+            {
+                const Scope in(at(0));
+                (void)toolgun::flatSlide(0.f, 24.f); // (the flat slide key's mouse: up 24 units)
+            }
+            next(43);
+            return;
+        case 43:
+            if (!serverCrate(c) || c.z < t.heldZ + 16.f)
+            {
+                return;
+            }
+            check(true, va("seat 1's flat slide lifted the held crate (z %.1f, was %.1f)", c.z, t.heldZ));
+            t.served = toolact::served(toolact::Op::DragEnd);
+            Cbuf_AddText("seat 1 +offhandattack\n"); // (flat play: the other hand's fire, the freeze)
+            next(44);
+            return;
+        case 44:
+        {
+            const Scope in(at(0));
+            if (toolgun::physgunHeld() != 0 || toolact::served(toolact::Op::DragEnd) <= t.served)
+            {
+                return;
+            }
+        }
+            Cbuf_AddText("seat 1 -offhandattack\n");
+            seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, 0);
+            next(45);
+            return;
+        case 45: // frozen up there: still pinned, still up
+            if (t.frames < settleFrames || !serverCrate(c))
+            {
+                return;
+            }
+            {
+                const progs::ServerVm vm;
+                check(box3d::isPinned(t.crate) && c.z > t.floorZ + lifted,
+                      va("seat 1's flat other-hand fire froze it up there (pinned %d, z %.1f, floor %.1f)",
+                         box3d::isPinned(t.crate) ? 1 : 0,
+                         c.z,
+                         t.floorZ));
+            }
+            {
+                const Scope     in(at(1));
+                toolact::Action a;
+                a.op = toolact::Op::UnfreezeAll;
+                check(toolact::submit(a).ok, "seat 2's Unfreeze Everything served (UnfreezeAll)");
+            }
+            next(46);
+            return;
+        case 46: // nobody holds it now: it falls
+            if (!serverCrate(c) || c.z > t.floorZ + 4.f || t.frames < settleFrames)
+            {
+                return;
+            }
+            {
+                const progs::ServerVm vm;
+                check(!box3d::isPinned(t.crate), va("Unfreeze Everything let the frozen crate fall (z %.1f)", c.z));
+            }
+            seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
             next(20);
             return;
         case 20: // sysaudit: seat 1 takes it again and lifts it, then puts the toolgun away while holding it
@@ -609,6 +806,166 @@ void stageFrame()
                          "pinned",
                          c.z));
             }
+            next(50);
+            return;
+        case 50: // (systool) remote: seat 1 played as a remote client; a Permanent spawn, refused then allowed
+            if (t.frames < 10)
+            {
+                return;
+            }
+            {
+                // (the leave round's crate gone; seat 1's toolgun back: its putaway round took it)
+                toolact::Action a;
+                a.op  = toolact::Op::Remove;
+                a.num = t.crate;
+                (void)toolact::submitHost(a);
+            }
+            Cbuf_AddText("vr_toolact_wire 2; sv_toolgun_permanent_remote 0; seat 1 impulse 169\n");
+            next(51);
+            return;
+        case 51:
+            if (t.frames < 36 || !holdsToolgun(0) || serverCrate(c))
+            {
+                return;
+            }
+            t.served = toolact::served(toolact::Op::Spawn);
+            remoteSpawn(true);
+            next(52);
+            return;
+        case 52:
+            if (toolact::served(toolact::Op::Spawn) <= t.served || !(t.crate = findCrate()))
+            {
+                return;
+            }
+            check(permanent::entryOf(t.crate) == 0,
+                  va("a remote seat's Permanent crate (entity %d) is made, kept out of the map's file "
+                     "(sv_toolgun_permanent_remote 0): entry %d",
+                     t.crate,
+                     permanent::entryOf(t.crate)));
+            remoteRemove();
+            next(53);
+            return;
+        case 53:
+            if (serverCrate(c))
+            {
+                return;
+            }
+            Cbuf_AddText("sv_toolgun_permanent_remote 1\n");
+            next(54);
+            return;
+        case 54:
+            if (t.frames < 3)
+            {
+                return;
+            }
+            t.served = toolact::served(toolact::Op::Spawn);
+            remoteSpawn(true);
+            next(55);
+            return;
+        case 55:
+            if (toolact::served(toolact::Op::Spawn) <= t.served || !(t.crate = findCrate()))
+            {
+                return;
+            }
+            check(permanent::entryOf(t.crate) > 0,
+                  va("with sv_toolgun_permanent_remote 1 a remote seat's Permanent crate is kept: entry %d",
+                     permanent::entryOf(t.crate)));
+            next(56);
+            return;
+        case 56: // its physgun takes it: held as a prop (the DragStart's reply)
+            if (t.frames < settleFrames || !serverCrate(c))
+            {
+                return;
+            }
+            t.served = toolact::served(toolact::Op::DragStart);
+            seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, 1);
+            next(57);
+            return;
+        case 57:
+        {
+            const Scope in(at(0));
+            if (toolact::served(toolact::Op::DragStart) <= t.served || !toolgun::physgunHeldProp())
+            {
+                return;
+            }
+        }
+            check(true, "a remote seat's physgun holds the crate as a rigid prop (the DragStart's reply)");
+            seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, 0);
+            next(58);
+            return;
+        case 58: // let go; removed (its entry with it); a ladder made, its rail taken
+        {
+            const Scope in(at(0));
+            if (toolgun::physgunHeld() != 0 || t.frames < settleFrames)
+            {
+                return;
+            }
+        }
+            remoteRemove();
+            makeLadder();
+            next(59);
+            return;
+        case 59:
+            findRail();
+            if (serverCrate(c) || !t.rail)
+            {
+                if (t.frames > settleFrames && !t.rail)
+                {
+                    check(false, va("a ladder with a rail made for the remote round (ladder %d)", t.ladder));
+                    Cbuf_AddText("vr_toolact_wire 0; sv_toolgun_permanent_remote 0\n");
+                    finish();
+                }
+                return;
+            }
+            {
+                const Scope     in(at(0));
+                toolact::Action a;
+                a.op       = toolact::Op::DragStart;
+                a.num      = t.rail;
+                a.distance = 64.f;
+                (void)toolact::submit(a);
+            }
+            next(60);
+            return;
+        case 60:
+        {
+            const progs::ServerVm vm;
+            if (toolgun::serverHeld(0) == 0)
+            {
+                return;
+            }
+            check(toolgun::serverHeld(0) == t.ladder,
+                  va("a remote seat's physgun on a ladder's rail (%d): the server holds %d (the ladder %d)",
+                     t.rail,
+                     toolgun::serverHeld(0),
+                     t.ladder));
+        }
+            {
+                const Scope     in(at(0));
+                toolact::Action a;
+                a.op  = toolact::Op::DragEnd;
+                a.num = t.rail; // (named as asked: the reply not seen yet)
+                (void)toolact::submit(a);
+            }
+            next(61);
+            return;
+        case 61:
+        {
+            const progs::ServerVm vm;
+            if (toolgun::serverHeld(0) != 0)
+            {
+                return;
+            }
+        }
+            check(true, "the rail's DragEnd let go of the ladder");
+            Cbuf_AddText("vr_toolact_wire 0; sv_toolgun_permanent_remote 0\n");
+            {
+                const toolact::HostScope host;
+                toolact::Action          a;
+                a.op  = toolact::Op::Remove;
+                a.num = t.ladder;
+                (void)toolact::submitHost(a);
+            }
             finish();
             return;
         default:
@@ -620,6 +977,8 @@ void toolsyncSplit_f()
 {
     toolsyncTest    = ToolsyncTest{};
     toolsyncTest.on = true;
+    // (systool: before the map, whose load fixes the file's path: the remote round's crate never in the shipped one)
+    Cbuf_InsertText("vr_toolgun_permanent_dir toolsync_test\n");
     Con_Printf("toolsync_split_test: started (it runs once the map is up)\n");
 }
 } // namespace

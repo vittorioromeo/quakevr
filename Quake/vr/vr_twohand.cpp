@@ -476,13 +476,11 @@ void poleTurn(const FreeGrip& g, const RelPose& now, RelPose& on)
 // through E's force grab, the hand pinned on the crowbar's tape while the brick flew to it.
 [[nodiscard]] bool flatLetsGo(int holding, int helping)
 {
-    return flatplay::punching(helping) || flatplay::shoving(helping) || flatreload::busy(holding) ||
-           flatgrenade::letsGo(holding, helping) || flatswap::gripBlocked() || flatfgrab::busy(helping) ||
-           flatattach::busy(helping) || flatprocreload::busy(helping) ||
-           flatswim::freesHand() || // (swimming: vr_flatswim.cpp)
+    // (syshands: flatplay::freeHandBusy is the list, the drawn hand's too: a proc reload's way back, freesForGrip, is
+    // held as it is drawn, on the grip.)
+    return flatplay::freeHandBusy(holding, helping) ||
            (flatplay::active() &&
-            flatplay::oneHandOnly(holding)) || // (flatgrip3: a dagger, an axe, by their options: never two-handed)
-           flatreload::dualPlan(); // (rsdual: a dual reload's plan, its first trip to its last draw: each gun one-handed)
+            flatplay::oneHandOnly(holding)); // (flatgrip3: a dagger, an axe, by their options: never two-handed)
 }
 
 // The Blade hotspot of the weapon of `slot` held as a sword (Two-Handed: Sword) into `out`; false for none.
@@ -707,12 +705,13 @@ void applySword(hands::State& s, const glm::vec3 (&originalRots)[2], int holding
 // other hand may not aim (Two-Handed: Not Allowed) is only supported.
 [[nodiscard]] bool twoHandsForbidden(int slot)
 {
-    return slot >= 0 && static_cast<int>(weapons::value(slot, Key::TwoHMode)) == WPN_2H_FORBIDDEN;
+    // (syshands: weapons.txt's hands key, One Hand Only; Two-Handed: Not Allowed counts as it.)
+    return slot >= 0 && weapons::hands(slot).hands == weapons::Hands::OneOnly;
 }
 
 [[nodiscard]] int freeModeFor(int slot)
 {
-    if (slot < 0 || static_cast<int>(weapons::value(slot, Key::TwoHMode)) == WPN_2H_FORBIDDEN)
+    if (slot < 0 || twoHandsForbidden(slot))
     {
         return FREE_SUPPORT;
     }
@@ -1379,9 +1378,9 @@ void applyFixed(hands::State& s, const glm::vec3 (&originalRots)[2], int holding
 
     // (flatplay::punching: a flatscreen hand is always gripping, so a free hand on a grip lets go of it by its punch; the
     // mode's own clock, never running in a headset. And at a wall, halfway into the wall state: flatsight::wallLetGo.)
-    const bool canGrab = client::grabbing(helping) && wpnMode != WPN_2H_FORBIDDEN && helperFree(helping) &&
-                         beforeMuzzle && !handpose::gunColliding(holding) && flatsight::wallLetGo(holding) < 0.5f &&
-                         !flatLetsGo(holding, helping);
+    const bool canGrab = client::grabbing(helping) && holdingWeapon && !twoHandsForbidden(slot) &&
+                         helperFree(helping) && beforeMuzzle && !handpose::gunColliding(holding) &&
+                         flatsight::wallLetGo(holding) < 0.5f && !flatLetsGo(holding, helping);
     // A cup (a two-handed pistol grip) is held wherever the hands point: it doesn't aim.
     const bool  cup     = fixedMode && s.grip2HCup[holding];
     const float dotNeed = wasHeld ? heldDot(vr_2h_angle_threshold.value, stick) : vr_2h_angle_threshold.value;

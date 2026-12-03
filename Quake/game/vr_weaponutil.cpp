@@ -2858,6 +2858,25 @@ game::Str WeaponIdToModel (float wid, float xWeaponFlags)
 	return game::Str ((qc::ArrayGet_VR_WEAPONS ((wid * 13.0f) + 4.0f), I (OFS_RETURN)));
 }
 
+// syshands (2026-12-04): how many hands the weapon drawn with `model` takes, weapons.txt's `hands` key (0 any, 1 one
+// hand only, 2 two required, 3 pairable: vr_weapons.inc; the engine's weapons::hands, whose rule this mirrors:
+// Two-Handed: Not Allowed, 2h_mode 2, counts as one hand only). No such weapon: any.
+float VR_WeaponHands (game::Str model)
+{
+	if (bi::weaponvalue (model, game::Str::engine ("2h_mode")) == 2.0f)
+	{
+		return 1.0f;
+	}
+	const float h = bi::weaponvalue (model, game::Str::engine ("hands"));
+	return h >= 0.0f && h <= 3.0f ? qbi::floor (h) : 0.0f;
+}
+
+// Whether the weapon drawn with `model` is swung (weapons.txt's `melee` key).
+float VR_WeaponMelee (game::Str model)
+{
+	return bi::weaponvalue (model, game::Str::engine ("melee")) != 0.0f ? 1.0f : 0.0f;
+}
+
 // vr_weaponutil.qc:263
 float WeaponIdToAmmoId (float wid, float xWeaponFlags)
 {

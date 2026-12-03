@@ -1,5 +1,6 @@
 // Blood-red peripheral feedback, shared by eye and flat-screen view passes.
 #include "vr_blood.hpp"
+#include "vr_protocol.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vr_geom.hpp"
@@ -52,6 +53,11 @@ struct BloodState
     double clock{0.0}, lastTime{-1.0}, phase{0.0};
     int    frame{-1}, nextHit{0};
     bool   alive{false};
+    // (sysprefs, part A Damage 10) QVR_SVC_DAMAGEFROM's point for the svc_damage after it
+    glm::vec3 pendingFrom{0.f};
+    bool      pending{false};
+    int       told{0};         // QVR_SVC_DAMAGEFROM messages read (vr_blood_info: the tests)
+    int       lastNeutral{-1}; // the last hit's: 1 no direction, 0 a direction (-1 none yet)
 };
 [[nodiscard]] BloodState& st()
 {
@@ -225,6 +231,7 @@ void info_f()
     for (const Hit& e : b.hits)
         hit = 1.f - (1.f - hit) * (1.f - hitLook(e, b.clock - e.at));
     Con_Printf("blood size: hit %.3f health %.3f\n", setting(vr_blood_hit_size, 0.f, 1.f), healthSize());
+    Con_Printf("blood last: neutral=%d told=%d\n", b.lastNeutral, b.told);
     const glm::vec4 p    = projection(r_refdef.viewangles);
     const auto      edge = [&p](float x, float y)
     {
@@ -334,12 +341,44 @@ namespace
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the hits' blood (the current seat's).
 mem::Reset bloodClientStateReset{"blood", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
 } // namespace
+void parseDamageFrom()
+{
+    BloodState& b = st();
+    for (int i = 0; i < 3; ++i)
+        b.pendingFrom[i] = MSG_ReadCoord(cl.protocolflags);
+    b.pending = !msg_badread;
+    b.told++;
+}
+// The server's side: damage by the world, by the player himself or by what he owns (his missiles) says where its
+// blood comes from as his own origin (no direction), which a remote client can't tell from svc_damage's point (the
+// world's bounds' middle: a random side).
+extern "C" void VR_WriteDamageFrom(sizebuf_t* msg, edict_t* ent)
+{
+    if (!msg || !ent || !sv.qcvm.edicts || ent->v.dmg_inflictor < 0 ||
+        ent->v.dmg_inflictor / sv.qcvm.edict_size >= sv.qcvm.num_edicts)
+        return;
+    const edict_t* source = SAVE_PROG_TO_EDICT((&sv.qcvm), ent->v.dmg_inflictor);
+    const bool     own    = source == sv.qcvm.edicts || source == ent ||
+                            (source->v.owner > 0 && source->v.owner / sv.qcvm.edict_size < sv.qcvm.num_edicts &&
+                             SAVE_PROG_TO_EDICT((&sv.qcvm), source->v.owner) == ent);
+    if (!own)
+        return;
+    MSG_WriteByte(msg, protocol::svc_quakevr);
+    MSG_WriteByte(msg, protocol::QVR_SVC_DAMAGEFROM);
+    for (int i = 0; i < 3; ++i)
+        MSG_WriteCoord(msg, ent->v.origin[i], sv.protocolflags);
+}
 void onDamage(int armor, int blood, const float* from)
 {
     advance();
     if (!playable() || vr_blood_hit.value == 0.f || armor + blood <= 0 || cl.viewentity < 1 ||
         cl.viewentity >= cl.num_entities)
         return;
+    BloodState& sb = st();
+    float       given[3]{sb.pendingFrom.x, sb.pendingFrom.y, sb.pendingFrom.z};
+    if (sb.pending && from)
+        from = given; // (the server's word: no direction, as a listen server's neutralSource)
+    sb.pending             = false;
     const entity_t& player = cl_entities[cl.viewentity];
     glm::vec3 d = from ? glm::vec3{from[0] - player.origin[0], from[1] - player.origin[1], from[2] - player.origin[2]}
                        : glm::vec3{0.f};
@@ -348,6 +387,7 @@ void onDamage(int armor, int blood, const float* from)
     else
         d = glm::normalize(d);
     BloodState& b     = st();
+    b.lastNeutral     = d == glm::vec3{0.f} ? 1 : 0;
     b.hits[b.nextHit] = {d, b.clock, za::clamp((armor + blood) / 20.f, 0.25f, 1.f)};
     b.nextHit         = (b.nextHit + 1) % 8;
 }

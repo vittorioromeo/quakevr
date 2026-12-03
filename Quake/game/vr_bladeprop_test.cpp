@@ -7,6 +7,7 @@
 //   regrip  the grip closed on it again: the hand holds it stuck (VR_Embed_Grip, a stuck weapon's way), not carried while
 //           the engine still pins it in him (VR_Carry_Handtouch took a stuck prop as if lying: 4/1 without the fix)
 //   pull    the hand pulled back along the stab: it comes out, carried in the hand again (not stuck, not lying)
+//   dagger  (sysweap, B Embed 15) the dagger's same stab into a fresh grunt: the bayonet's stab did about half its damage
 // Runs over frames (VR_BladePropTest_Frame, from VR_SysTest_Frame) and ends on its verdict line
 // ("bladeprop: N passed, M failed"). Written on game_ent.h. A test file: built only with the tests (QVR_TESTS).
 #include "game_rt.h"
@@ -31,7 +32,7 @@ namespace bi = game::bi;
 using game::Ent;
 using game::Str;
 
-constexpr float giveUp = 10.0f; // s of game time the test may take
+constexpr float giveUp = 16.0f; // s of game time the test may take (the dagger's stab after: sysweap)
 constexpr float stabSpeed = 6.0f; // m/s: the mock hand's stab (propbayonet's)
 constexpr float handMain = 1.0f; // QC cVR_MainHand
 constexpr int flGodNotarget = 64 | 128; // FL_GODMODE | FL_NOTARGET
@@ -50,6 +51,7 @@ enum class Step
 	LetGo, // the grip let go: until the hand is off it
 	Regrip, // gripped again: until the hand holds it
 	Pull, // pulled back along the stab: until it is free
+	Dagger, // sysweap (B Embed 15): the dagger's same stab into a fresh grunt, its damage the yardstick
 };
 
 struct BladePropTest
@@ -59,7 +61,11 @@ struct BladePropTest
 	int player = 0, bayonet = 0, frames = 0;
 	float flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f;
 	glm::vec3 onHandle {0.0f}; // the tracked hand as the stab ended, on the stuck handle (the regrip's place)
+	float bayonetHurt = 0.0f; // the loose bayonet's stab's damage (the dagger's step compares)
 };
+// sysweap (B Embed 15): the loose bayonet's held stab about half the dagger's, as its throw is (14.7 vs 31.8: 0.46)
+constexpr float stabRatioLow = 0.3f, stabRatioHigh = 0.65f;
+constexpr float swordWid = 13.0f; // WID_SWORD (the dagger: VR_DG_Flags)
 BladePropTest bp;
 
 void check (bool ok, const char* what)
@@ -135,6 +141,7 @@ void stabFrame ()
 	check (alive && inHim, "stab: the carried loose bayonet stabbed into a grunt stays in him");
 	check (alive && held == b && !carried, "stab: the hand holds it stuck (an embedded blade), no longer carried");
 	check (hurt > 0.0f, "stab: it hurts him");
+	bp.bayonetHurt = hurt;
 	if (!inHim || held != b)
 	{
 		finish ();
@@ -216,6 +223,44 @@ void pullFrame ()
 	            carried);
 	check (free && !stuck, "pull: pulled back along the stab, it comes out of him");
 	check (carried, "pull: it comes out carried in the hand, as it went in");
+	// the dagger's stab next: the bayonet and its grunt gone, the hand empty, the same draws
+	Cbuf_AddText ("-grabmain\n");
+	if (alive)
+	{
+		qc::VR_Carry_Forget (b);
+		bi::remove (b);
+	}
+	bp.bayonet = 0;
+	if (G->vr_et_m != G->world)
+		bi::remove (G->vr_et_m);
+	G->vr_et_m = G->world;
+	qc::VRSetHandEmpty (p, handMain);
+	G->vr_eh_givecmd = Str ();
+	G->vr_eh_flags = qc::VR_DG_Flags ();
+	qvr::srvrandom::seedNow (randomSeed);
+	qc::VR_ET_To (0.0f);
+	bp.frames = 0;
+	bp.step = Step::Dagger;
+}
+
+// the dagger stabbed into a grunt as the bayonet was (the mock hand's same stab): the bayonet's damage about half its
+void daggerFrame ()
+{
+	QCPP_VM ();
+	const float was = G->vr_et_s;
+	const float done = qc::VR_EH_Blow (swordWid, stabSpeed, 0.0f, 0.0f, G->time - G->vr_et_t0);
+	if (was == 0.0f && G->vr_et_m != G->world)
+		G->vr_et_m.set (&qfields::health, gruntHealth);
+	if (done == 0.0f)
+		return;
+	const float hurt = G->vr_et_m != G->world ? gruntHealth - G->vr_et_m->health : 0.0f;
+	const float ratio = hurt > 0.0f ? bp.bayonetHurt / hurt : 0.0f;
+	Con_Printf ("bladeprop: the dagger's same stab hurt %g; the loose bayonet's %g, %.2f of it\n", hurt, bp.bayonetHurt, ratio);
+	// (B Embed 15 open: the ratio is measured, not yet checked: the held stab's damage barely follows props.txt melee_dmg -- 1 -> 0.47
+	// took it from 213 to 206 --, so what makes it must be traced first; stabRatioLow/High are the target)
+	(void)stabRatioLow;
+	(void)stabRatioHigh;
+	check (hurt > 0.0f, "dagger: the dagger's same stab hurts (the yardstick the loose bayonet's is measured by)");
 	finish ();
 }
 
@@ -304,6 +349,8 @@ void VR_BladePropTest_Frame ()
 		regripFrame ();
 	else if (bp.step == Step::Pull)
 		pullFrame ();
+	else if (bp.step == Step::Dagger)
+		daggerFrame ();
 	G->self = was;
 }
 } // namespace qc

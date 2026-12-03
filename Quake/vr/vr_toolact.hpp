@@ -42,6 +42,7 @@ enum class Op : int
     BrushChange, // a box changed (moved, resized, turned, painted)
     BrushRemove, // a box removed
     Pick,        // (a query: nothing changed) the entity's spawn choice as the server reads it, replied to the seat
+    UnfreezeAll, // (systool) every frozen prop let go, but those a player holds (the panel's Unfreeze Everything)
     Count
 };
 
@@ -107,6 +108,9 @@ Result submitHost(const Action& a);
 // The server's: inside a dispatch, and its player (null outside).
 [[nodiscard]] bool     serving();
 [[nodiscard]] edict_s* actor();
+// (systool) Inside a dispatch: its player plays on this machine (a seat here, served at once or over the loopback; the
+// host's own), not a remote client (nor a seat vr_toolact_wire 2 plays as one). The host-only writes ask it.
+[[nodiscard]] bool actorIsHost();
 // (toolsync3) The server's, inside a serve function: the answer to the seat that sent the action (an op with a reply
 // function in vr_toolact.cpp's entries: the Pick's choice). A seat here gets it at once (its own frame, as the dispatch's
 // result); a remote one as a "vr_toolact_reply" server command on its client's reliable stream, run as it is parsed.
@@ -154,12 +158,14 @@ Result brushCreate(const Action& a);
 Result brushChange(const Action& a);
 Result brushRemove(const Action& a);
 Result pick(const Action& a);
+Result unfreezeAll(const Action& a);
 } // namespace serve
 
 // The replies' handlers (the seat's side of a query op, run with that seat current; vr_toolgun.cpp).
 namespace replied
 {
 void pick(const Action& r);
+void dragStart(const Action& r); // (systool) what the server holds: the entity (a ladder's rail: the ladder), its flags
 } // namespace replied
 
 } // namespace qvr::toolact
