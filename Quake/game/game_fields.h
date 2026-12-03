@@ -3376,6 +3376,7 @@ struct qfields
 	float vr_pouch_trig_main; // 4391: pouchtrigger: when the main hand's trigger was pressed, empty (0: not)
 	float vr_pouch_trig_off; // 4392: pouchtrigger: the off hand's
 	float stl_relay; // 4393: hearing: hands the news of its foe passed through to reach it (0: its own senses; vr_stealth_share_hops)
+	glm::vec3 rope_cut; // 4394: ropefray: a cut rope's ends (x its first point's, y its last's: the cut face's slant, 0 not cut; z 1: cut; vr_climbrope_cut.inc)
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)

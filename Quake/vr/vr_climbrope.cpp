@@ -126,6 +126,8 @@ constexpr int   flagGone      = 2;      // the rope is gone (no points follow)
 constexpr int   flagPole      = 4;      // (ropes7) a climbing pole: drawn as a straight pole
 constexpr int   flagMetal     = 8;      // ... of metal (else wood)
 constexpr int   flagMonkey    = 16;     // (ropes7) traversed hanging under it (a monkey traverse): the legs hang
+constexpr int   flagCutFirst  = 32;     // (ropefray) its first point's end cut: the face's normal follows the points
+constexpr int   flagCutLast   = 64;     // ... its last point's (both: the first's, then the last's)
 constexpr float poleThickness = 3.f;    // units across: a pole's (vr_pole) unless its rope_thickness
 constexpr float poleThickest  = 12.f;   // units across at most (a rope's: 8)
 constexpr float polePiece     = 32.f;   // units: a pole's points this far apart (it never bends)
@@ -221,6 +223,12 @@ struct Rope
     int  carryClient{-1};
     int  carryHand{0};
     int  carryPoint{0};
+    // (ropefray, his words 2026-12-03: "the cut end of a rope should look slightly frayed ... cut by a blade") Its ends
+    // cut by a blade, [0] its first point's, [1] its last's: the cut face's unit normal out of the rope (world; carried
+    // round with that end's direction each step, carryFaces), zero where it was not cut; `faceDir` the end's outward
+    // direction it was carried for. The client draws the face slanted so, of lighter fibres, and loose fibres past it.
+    glm::vec3 face[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 faceDir[2]{glm::vec3{0.f}, glm::vec3{0.f}};
 };
 
 // (idlecost) The server's ropes this frame, for vr_rope_idle_test and vr_rope_info: stepped, asleep, woken.
@@ -279,6 +287,12 @@ struct ClientRope
     gfx::TubeBatch batch;
     int            sides{0};
     int builtFrame{-1}; // (idlecost) host_framecount its rings were last built for (in the first view it is in)
+    // (ropefray) Its cut ends' faces (the server's Rope::face: [0] its first point's, [1] its last's; zero: not cut),
+    // and each cut end's loose fibres' sway: where the end was drawn last, its speed smoothed, and when (cl.time).
+    glm::vec3 face[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 endWas[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 sway[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    double    swayTime{-1.0};
 };
 
 // (idlecost) The client's ropes this frame: built (their rings made and uploaded) and drawn (views x ropes), culled
@@ -570,6 +584,92 @@ void passSolids(Rope& r)
     return pr;
 }
 
+// (ropefray) The outward direction of end `end` of points `p` (0 the first, 1 the last): out of the rope along its
+// end piece.
+[[nodiscard]] glm::vec3 endOut(const za::Vector<glm::vec3>& p, int end)
+{
+    const za::SizeT n = p.size();
+    if (n < 2)
+    {
+        return glm::vec3{0.f, 0.f, end ? -1.f : 1.f};
+    }
+    const glm::vec3 d   = end ? p[n - 1] - p[n - 2] : p[0] - p[1];
+    const float     len = glm::length(d);
+    return len > 1e-4f ? d / len : glm::vec3{0.f, 0.f, end ? -1.f : 1.f};
+}
+
+// (ropefray) `v` turned as the least rotation turns unit `from` to unit `to` does (unturned when they are opposite).
+[[nodiscard]] glm::vec3 turnedWith(const glm::vec3& v, const glm::vec3& from, const glm::vec3& to)
+{
+    const float c = glm::dot(from, to);
+    if (c < -0.999f)
+    {
+        return v;
+    }
+    const glm::vec3 k = glm::cross(from, to);
+    return v * c + glm::cross(k, v) + k * (glm::dot(k, v) / (1.f + c));
+}
+
+// (ropefray) The cut faces of `r` carried round with its ends' directions: each keeps its slant to its end.
+void carryFaces(Rope& r)
+{
+    for (int e = 0; e < 2; e++)
+    {
+        if (r.face[e] == glm::vec3{0.f})
+        {
+            continue;
+        }
+        const glm::vec3 out = endOut(r.p, e);
+        const glm::vec3 f   = turnedWith(r.face[e], r.faceDir[e], out);
+        const float     len = glm::length(f);
+        r.face[e]           = len > 1e-4f ? f / len : out;
+        r.faceDir[e]        = out;
+    }
+}
+
+// (ropefray) A fixed unit axis across unit direction `out` (where round it a saved cut face's slant leans from).
+[[nodiscard]] glm::vec3 acrossOf(const glm::vec3& out)
+{
+    const glm::vec3 ref = za::fabs(out.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};
+    return glm::normalize(glm::cross(ref, out));
+}
+constexpr float faceTurns = 64.f; // a saved cut face's lean round its end: in 64ths of a turn
+
+// (ropefray) Cut face `face` of an end going `out`, as a save keeps it (rope_cut): 1 + its slant from `out` (whole
+// degrees, 0 .. 89) + 90 x where round it it leans (faceTurns' steps from acrossOf); 0: not cut.
+[[nodiscard]] float faceCode(const glm::vec3& face, const glm::vec3& out)
+{
+    if (face == glm::vec3{0.f})
+    {
+        return 0.f;
+    }
+    const float     tilt = glm::degrees(za::acos(za::clamp(glm::dot(face, out), -1.f, 1.f)));
+    const glm::vec3 a = acrossOf(out), b = glm::cross(out, a);
+    const float     turn = za::atan2(glm::dot(face, b), glm::dot(face, a)) / (2.f * geom::pi);
+    const int       step = static_cast<int>(za::lround(turn * faceTurns + faceTurns)) % static_cast<int>(faceTurns);
+    return 1.f + static_cast<float>(za::clamp(static_cast<int>(za::lround(tilt)), 0, 89)) + 90.f * static_cast<float>(step);
+}
+
+// (ropefray) The cut face a save's `code` (faceCode) gives an end going `out` (zero: not cut).
+[[nodiscard]] glm::vec3 faceOfCode(float code, const glm::vec3& out)
+{
+    if (code < 0.5f)
+    {
+        return glm::vec3{0.f};
+    }
+    const int       c    = static_cast<int>(za::lround(code)) - 1;
+    const float     tilt = glm::radians(static_cast<float>(c % 90));
+    const float     turn = 2.f * geom::pi * static_cast<float>(c / 90) / faceTurns;
+    const glm::vec3 a = acrossOf(out), b = glm::cross(out, a);
+    return glm::normalize(za::cos(tilt) * out + za::sin(tilt) * (za::cos(turn) * a + za::sin(turn) * b));
+}
+
+// (ropefray) The slant of cut face `face` from its end's direction `out` (degrees).
+[[nodiscard]] float faceSlant(const glm::vec3& face, const glm::vec3& out)
+{
+    return glm::degrees(za::acos(za::clamp(glm::dot(face, out), -1.f, 1.f)));
+}
+
 // The rope of entity `e` (number `num`) made: hanging straight down from its origin (lying on the floor below where it
 // is longer than the drop), or straight to its target.
 void make(edict_t* e, int num)
@@ -672,6 +772,18 @@ void make(edict_t* e, int num)
         r.loose     = true;
         r.cut       = true;
         r.pinned[0] = 0;
+    }
+    // (ropefray) A cut part's saved cut ends (rope_cut): their faces again, slanted as they were from its ends; and it
+    // is cut (climbable only where it hangs) as it was before the save.
+    if (const glm::vec3 cutKey = f.rope_cut >= 0 ? progs::fieldVec(e, f.rope_cut) : glm::vec3{0.f};
+        !pr.pole && !pr.chain && cutKey != glm::vec3{0.f})
+    {
+        r.cut = true;
+        for (int end = 0; end < 2; end++)
+        {
+            r.faceDir[end] = endOut(r.p, end);
+            r.face[end]    = faceOfCode(cutKey[end], r.faceDir[end]);
+        }
     }
     r.prev = r.p;
     r.from = r.p;
@@ -1518,9 +1630,11 @@ void write(sizebuf_t* msg, int num, const Rope* r)
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_CLIMBROPE);
     MSG_WriteShort(msg, num);
+    const bool cutEnd[2] = {r && r->face[0] != glm::vec3{0.f}, r && r->face[1] != glm::vec3{0.f}};
     MSG_WriteByte(msg,
                   r ? (r->params.chain ? flagChain : 0) | (r->params.pole ? flagPole : 0) |
-                          (r->params.metal ? flagMetal : 0) | (r->monkey ? flagMonkey : 0)
+                          (r->params.metal ? flagMetal : 0) | (r->monkey ? flagMonkey : 0) |
+                          (cutEnd[0] ? flagCutFirst : 0) | (cutEnd[1] ? flagCutLast : 0)
                     : flagGone);
     MSG_WriteByte(msg, r ? za::clamp(static_cast<int>(za::lround(r->params.thickness * 16.f)), 1, 255) : 0);
     MSG_WriteByte(msg, n);
@@ -1544,11 +1658,18 @@ void write(sizebuf_t* msg, int num, const Rope* r)
             }
         }
     }
+    for (int e = 0; e < 2; e++)
+    {
+        for (int k = 0; k < 3 && cutEnd[e]; k++)
+        {
+            MSG_WriteShort(msg, za::clamp(static_cast<int>(za::lround(r->face[e][k] * 32000.f)), -32000, 32000));
+        }
+    }
 }
 
 [[nodiscard]] int writeSize(const Rope& r)
 {
-    return 8 + 12 + 6 * static_cast<int>(r.p.size());
+    return 8 + 12 + 6 * static_cast<int>(r.p.size()) + 12;
 }
 
 void send(int num, Rope& r)
@@ -8162,6 +8283,10 @@ void serverFrame(bool worldRan)
         r.monkey = monkeyOf(r);
         r.self   = kv.first;
         step(r, dt);
+        if (r.cut)
+        {
+            carryFaces(r); // (ropefray)
+        }
         sleepStats.stepped++;
         if (r.loose && !r.p.empty())
         {
@@ -9051,6 +9176,14 @@ void parse()
         }
         c.p[static_cast<za::SizeT>(i)] = at;
     }
+    for (int e = 0; e < 2; e++)
+    {
+        c.face[e] = glm::vec3{0.f};
+        for (int k = 0; k < 3 && (flags & (e ? flagCutLast : flagCutFirst)); k++)
+        {
+            c.face[e][k] = static_cast<float>(MSG_ReadShort()) / 32000.f;
+        }
+    }
     if (!follows)
     {
         c.prev = c.p; // (a rope at rest until now, or a new one: no lerp from a stale place)
@@ -9279,6 +9412,169 @@ bool clientRopeNearest(const glm::vec3& near, float within, glm::vec3& at, glm::
 
 namespace
 {
+// (ropefray, his words 2026-12-03: "the cut end of a rope should look slightly frayed and should look like ... it was
+// cut by a blade") A cut end drawn: its last ring slanted to the cut face (the blade's plane), the face closed by a disc
+// of the rope's inner fibres (lighter, their ends speckled, the strands' seams), and a few loose fibres splaying out a
+// little past it, swaying with the end's motion and a little on their own. All rings of the rope's own tube (drawTube:
+// lampDir.w the kind, across.w the slant), after its own: islands joined by rings of no radius (no pixels between).
+struct FrayStrand
+{
+    float round;  // where round the face (radians from the ring's across)
+    float out;    // how far out from its middle (of the radius)
+    float length; // radii
+    float splay;  // out from the rope's line (its outward share)
+    float phase;  // its own sway's
+};
+constexpr FrayStrand frayStrands[] = {
+    {0.3f, 0.55f, 1.4f, 0.25f, 0.f},
+    {1.4f, 0.8f, 2.f, 0.4f, 1.7f},
+    {2.5f, 0.35f, 1.1f, 0.15f, 3.1f},
+    {3.6f, 0.7f, 1.7f, 0.35f, 4.4f},
+    {4.6f, 0.6f, 2.3f, 0.5f, 2.2f},
+    {5.6f, 0.85f, 1.2f, 0.3f, 5.3f},
+};
+constexpr float frayThick     = 0.16f;  // a fibre's radius at its root (of the rope's), tapering to its tip
+constexpr float fraySwayGain  = 0.004f; // its tip blown back this share of its length per unit/s its end moves
+constexpr float fraySwayMost  = 0.6f;   // ... at most
+constexpr float fraySwayEase  = 6.f;    // the end's speed smoothed (per second)
+constexpr float frayWobble    = 0.1f;   // its own sway (share of its length)
+constexpr float frayCapKind   = 10.f;   // drawTube's lampDir.w for a face's rings: +-(this + its radius); a fibre's 2
+constexpr float frayFibreKind = 2.f;
+
+// A ring with `like`'s light at `mid`, `radius` across, going `along` (unit), its across axis from `ref`; kind `kind`.
+[[nodiscard]] gfx::TubeRing frayRing(
+    const gfx::TubeRing& like,
+    const glm::vec3&     mid,
+    float                radius,
+    const glm::vec3&     along,
+    const glm::vec3&     ref,
+    float                kind)
+{
+    gfx::TubeRing g = like;
+    glm::vec3     a = ref - along * glm::dot(ref, along);
+    if (glm::length(a) < 1e-4f)
+    {
+        a = glm::cross(along, za::fabs(along.x) < 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f});
+    }
+    g.mid       = glm::vec4{mid, radius};
+    g.across    = glm::vec4{glm::normalize(a), 0.f};
+    g.along     = glm::vec4{along, like.along.w};
+    g.lampDir.w = kind;
+    return g;
+}
+
+// Ring `g` (an end's, going `out` from the rope) slanted to cut face `face`: its slope round it (along its along per
+// radius, by its across and other axes) into across.w (1 + 512 x + y, each in 128ths from -2), and `slope`. The face
+// leans 60 degrees at most from straight across (the server's is 55: the client's end may turn a little from it).
+void fraySlant(gfx::TubeRing& g, glm::vec3 face, const glm::vec3& out, glm::vec2& slope)
+{
+    const glm::vec3 along{g.along}, across{g.across};
+    const glm::vec3 other = glm::cross(along, across);
+    const float     c     = glm::dot(face, out);
+    if (c < 0.5f)
+    {
+        const glm::vec3 side = face - out * c;
+        face                 = glm::length(side) > 1e-4f ? out * 0.5f + glm::normalize(side) * 0.8660254f : out;
+    }
+    const float fl = glm::dot(face, along); // (+-: at least a half)
+    slope          = glm::vec2{-glm::dot(face, across) / fl, -glm::dot(face, other) / fl};
+    const int ix   = za::clamp(static_cast<int>(za::lround((slope.x + 2.f) * 128.f)), 0, 511);
+    const int iy   = za::clamp(static_cast<int>(za::lround((slope.y + 2.f) * 128.f)), 0, 511);
+    g.across.w     = static_cast<float>(1 + 512 * ix + iy);
+}
+
+// Rope `c`'s cut ends onto its rings (cord.build's, one a frame: the sway's step). No allocation: the scratch's.
+void appendCutEnds(ClientRope& c, za::Vector<gfx::TubeRing>& rings)
+{
+    const bool cut[2] = {c.face[0] != glm::vec3{0.f}, c.face[1] != glm::vec3{0.f}};
+    if ((!cut[0] && !cut[1]) || rings.size() < 2 || c.chain || c.pole)
+    {
+        return;
+    }
+    const float dt       = c.swayTime < 0.0 ? 0.f : za::clamp(static_cast<float>(cl.time - c.swayTime), 0.f, 0.1f);
+    c.swayTime           = cl.time;
+    const za::SizeT last = rings.size() - 1;
+    glm::vec2       slope[2]{glm::vec2{0.f}, glm::vec2{0.f}};
+    for (int e = 0; e < 2; e++)
+    {
+        if (!cut[e])
+        {
+            continue;
+        }
+        gfx::TubeRing&  g = rings[e ? last : 0];
+        const glm::vec3 along{g.along};
+        fraySlant(g, c.face[e], e ? along : -along, slope[e]);
+        const glm::vec3 at{g.mid};
+        const glm::vec3 v = dt > 0.f && glm::distance(at, c.endWas[e]) < 64.f ? (at - c.endWas[e]) / dt : glm::vec3{0.f};
+        c.sway[e] += (v - c.sway[e]) * za::min(dt * fraySwayEase, 1.f);
+        c.endWas[e] = at;
+    }
+    const gfx::TubeRing ends[2] = {rings[0], rings[last]}; // (copies: the pushes may move the rings)
+    const auto          push    = [&](const gfx::TubeRing& like, float radius, float kind)
+    {
+        gfx::TubeRing g = like;
+        g.mid.w         = radius;
+        g.lampDir.w     = kind;
+        rings.pushBack(g);
+    };
+    // Its last end closed, so that what follows starts from nothing: by its face, or (not cut) rounded off a little.
+    const float r1 = ends[1].mid.w, r0 = ends[0].mid.w;
+    if (cut[1])
+    {
+        push(ends[1], r1, frayCapKind + r1);
+        push(ends[1], 0.f, frayCapKind + r1);
+    }
+    else
+    {
+        gfx::TubeRing tip = ends[1];
+        tip.mid           = glm::vec4{glm::vec3{tip.mid} + glm::vec3{tip.along} * (0.3f * r1), 0.f};
+        tip.along.w += 0.3f * r1;
+        rings.pushBack(tip);
+    }
+    if (cut[0])
+    {
+        push(ends[0], 0.f, -(frayCapKind + r0));
+        push(ends[0], r0, -(frayCapKind + r0));
+        push(ends[0], 0.f, -(frayCapKind + r0));
+    }
+    const float tm = static_cast<float>(cl.time);
+    for (int e = 0; e < 2; e++)
+    {
+        if (!cut[e])
+        {
+            continue;
+        }
+        const gfx::TubeRing& g = ends[e];
+        const glm::vec3      mid{g.mid}, along{g.along}, across{g.across};
+        const glm::vec3      other = glm::cross(along, across);
+        const glm::vec3      out   = e ? along : -along;
+        const float          r     = g.mid.w;
+        glm::vec3            blow  = -c.sway[e] * fraySwayGain;
+        if (glm::length(blow) > fraySwayMost)
+        {
+            blow *= fraySwayMost / glm::length(blow);
+        }
+        for (const FrayStrand& s : frayStrands)
+        {
+            const float     th   = s.round + 0.9f * static_cast<float>(e);
+            const glm::vec3 u    = za::cos(th) * across + za::sin(th) * other;
+            const float     lift = r * s.out * (slope[e].x * za::cos(th) + slope[e].y * za::sin(th));
+            const glm::vec3 root = mid + u * (r * s.out) + along * lift - out * (0.2f * r);
+            const float     len  = r * s.length;
+            const glm::vec3 dir  = glm::normalize(out + u * s.splay);
+            glm::vec3 bend = blow + (across * za::sin(tm * 2.1f + s.phase) + other * za::cos(tm * 1.7f + s.phase * 1.3f)) *
+                                        frayWobble;
+            bend -= dir * glm::dot(bend, dir);
+            const glm::vec3 half = root + glm::normalize(dir + bend * 0.4f) * (len * 0.5f);
+            const glm::vec3 tip  = root + glm::normalize(dir + bend) * len;
+            rings.pushBack(frayRing(g, root, 0.f, dir, across, frayFibreKind));
+            rings.pushBack(frayRing(g, root, r * frayThick, dir, across, frayFibreKind));
+            rings.pushBack(frayRing(g, half, r * frayThick * 0.6f, glm::normalize(tip - root), across, frayFibreKind));
+            rings.pushBack(frayRing(g, tip, 0.f, glm::normalize(tip - half), across, frayFibreKind));
+        }
+    }
+}
+
 // (toolpreview) The toolgun's ghost rope, see-through, while it is set (this frame or the last: ghostPlaced).
 void drawGhost()
 {
@@ -9365,7 +9661,11 @@ void drawOpaque()
                 smoothInto(q, scratch.smooth);
                 c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
                 const bool built = c.cord.build(eye, scratch.rings, c.sides);
-                c.batch          = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
+                if (built)
+                {
+                    appendCutEnds(c, scratch.rings); // (ropefray)
+                }
+                c.batch = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
                 drawStats.built++;
             }
         }
@@ -9375,8 +9675,12 @@ void drawOpaque()
             smoothInto(shownOf(c), scratch.smooth);
             c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
             const bool built = c.cord.build(vecOf(r_refdef.vieworg), scratch.rings, c.sides);
-            c.batch          = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
-            c.builtFrame     = host_framecount;
+            if (built)
+            {
+                appendCutEnds(c, scratch.rings); // (ropefray)
+            }
+            c.batch      = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
+            c.builtFrame = host_framecount;
             drawStats.built++;
         }
         if (c.batch.count && c.builtFrame == host_framecount)
