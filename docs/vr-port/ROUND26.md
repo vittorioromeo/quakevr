@@ -19136,3 +19136,15 @@ fought on with a melee pickup: far fewer shots.
   grunt now rises elsewhere ("rises through its get-up after 4.7 s"), so the spot is no longer its rise spot: the test
   should stand him on the grunt's own spot (a QC hook), not done.
 - **vr_seat_test: not looked at** (out of budget).
+## staggerbal: staggered humanoids keep their balance (branch agent/staggerbal, 2026-12-04)
+Design and numbers: RAGDOLL_GOALS.md section 6, "Stagger balance". A planted leg's knee is worked from where its hip
+should be (it bears the weight; the beaten grunt's 54% sag at its 2nd step was this), steps put down where they got to
+at the floor's height there, the pin follows the lower foot's floor and lets down for a wide stride, longer carry-sized
+strides, a steady one's stance widening, and its torso counter-lean, level head and wheeling free arms as raggoals goals.
+New tunables (Debug > Ragdoll Tool > Stagger and Balance): Legs Bear Weight (`vr_ragdoll_active_stagger_legs` 1.5),
+Stride (`..._stride` 1.3), Counter-Lean (`..._counterlean` 18), Head Steady (`..._head` 0.5). Readout: the `gait:` line's
+`gap` (vr_knockdown_debug 1). Strips: review/staggerbal/grunt_steady_front_{before,after}.png.
+- ragdoll_stagger backpedal 12/0 (all six monsters; the grunt's beaten case was the old FAIL), steady 12/0, lip 1/0.
+  `saved` (not in the default cases): steady passes, beaten "staggered and fell" fails; both failed on origin/next.
+  "taken" left to testdebt. Not run: rates, getup, judo, the agrunt batch, arena (budget).
+- Open: the glide (the carry is faster than a grunt's legs), the off hand's let-go/regrip, side/slope recordings.

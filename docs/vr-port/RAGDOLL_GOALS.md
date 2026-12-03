@@ -189,3 +189,52 @@ compares.
    where it goes) and a hand bracing on the floor (Hand goal at the floor point) on the way up.
 Needs before 3-5: Pelvis/Foot effectors (the pin is a force today), a Hand goal's own orientation (palm down on the
 floor), and a Torso goal relative to the world (up) rather than to a look point.
+
+## 6. Stagger balance (branch agent/staggerbal, 2026-12-04)
+
+His ask: a shoved or kicked armed humanoid should look like it keeps its balance: longer steps, the torso and arms
+helping, no floating, a beaten grunt taking its 3-4 steps before it goes down. Engine: vr_ragactive.cpp's stagger
+(staggerGround, staggerBalance, staggerFeet, reachTargets), server-side: SP and MP alike.
+
+- **Why the legs folded:** a planted leg's reach (two-bone IK) was worked from where its hip *is*: as the pin's carry
+  dragged the hip and it sagged, the knee's target followed the sag, so only the pelvis pin held it up (a beaten grunt's
+  is 1.46 body weights) and it sagged to 54% by its 2nd step. Now each planted leg's knee is worked from where its hip
+  *should be* (`Stagger::hipAt`: as high over that foot as it stood, less its crouch and its stride's let-down), aimed at
+  the foot from where the hip is: a sagging hip gets a straighter knee and the leg pushes it back up, at
+  `vr_ragdoll_active_stagger_legs` strength (1.5; 0: the old reach). staggerSag stays the collapse check, against where
+  the pelvis is meant to be (the stride's let-down is not a sag).
+- **Why the feet floated:** (1) a step's foot was recorded as put down at its target even when it fell short (the pin's
+  carry is faster than its legs), so its planted reach aimed at a point it could not make: the leg straight out, the foot
+  hanging and sliding. Now it is put down where it got to, on the floor there. (2) A step landed as high as the foot it
+  rose from plus the floor's change, so a foot that hung a little kept hanging; now it lands at its sole's height over the
+  floor there (`sole`, measured as it stood). (3) The pin's anchor was carried level: down stairs or a slope the body hung
+  from it, up them it was dragged into the step; now it follows the floor under its lower planted foot (`rise`), and is
+  let down (`drop`, at most 30% of its height) so its best-placed planted leg reaches its foot in a wide stride.
+- **Steps:** sized by the push: the capture point uses its pin's carry speed where that is faster than its body; the
+  longest stride is `vr_ragdoll_active_stagger_stride` (1.3) times three quarters of a leg from where the hip will be; the
+  swing's path is kept within its stride of the hip (no leg straight at an unreachable point), lifted highest a little
+  before mid-swing; a steady one's stance widens (`staggerWiden`) as it catches itself.
+- **Upper body as goals** (vr_raggoals 1; `vr_raggoals 0` keeps the old arm reaches): a Torso goal bends it against the
+  shove (`vr_ragdoll_active_stagger_counterlean` 18 degrees at its least steady, by the share of the shove along its
+  facing; the hips lead, carried by the pin), a Head goal holds the head level looking ahead
+  (`vr_ragdoll_active_stagger_head` 0.5), Hand goals fling each free arm out and wheel it (`..._stagger_arms`); a gun arm
+  aimed by ragfire keeps its aim (its goal is priority 1, these 4-6). All scaled by `unsteady` (its lean over its limit
+  and the carry left, eased), refreshed each frame and held 0.1 s: they fade as it recovers or falls.
+- **Measured** (vrfiringrange, one-hand shove, seed 7; before: origin/next with only the readout added):
+
+| Case | before | after |
+| --- | --- | --- |
+| grunt beaten | fell at 0.42 s, 2 steps, sag 54% (test FAIL) | gave way at 0.49 s, 3 steps, sag 88% |
+| grunt steady | 7 steps, lift 2.1 u, stride 19.9 u | 6 steps, lift 4.3 u, stride 20.3 u |
+| enforcer beaten / steady: lift | 0.6 / 1.0 u | 1.7 / 2.1 u |
+| foot gap, mean / most: grunt beaten; steady | 1.3 / 2.1; 1.7 / 4.9 u | 1.3 / 2.9; 2.3 / 4.9 u |
+| foot gap: enforcer beaten; steady | 1.4 / 2.1; 1.4 / 1.9 u | 1.4 / 2.3; 1.3 / 2.0 u |
+
+  On level ground the gap was already small: the float is the stairs/slope case (the level carry) and the short steps'
+  hanging planted reach, both fixed above. Backpedalling off the range's 15-unit step a planted foot still slides over
+  the lip (gap most 17.6 u there, mean 4.8). The glide (planted feet sliding 10-15 u a step) remains: the carry (about
+  4 m/s at first for a grunt) is faster than its legs can step; a slower carry is a gameplay call, left to him.
+- **Readout:** `vr_knockdown_debug 1`'s `gait:` line: `gap` (the lower planted foot's end over the floor less its sole:
+  mean, most) and each foot's sole.
+- **Not done:** a two-handed gun's off hand letting go and regripping (the ragdoll draws the gun on its gun hand; the off
+  hand is free while staggering already); recordings from the side, on slopes and of AD's crossbow knight (budget).
