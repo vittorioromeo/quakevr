@@ -24,6 +24,8 @@ namespace qvr::dlss
 // Render Scale (temporal::msaaOffReason, the menu's dimmed rows); the upscaler's Sharpening runs on its output
 // (dlsssharpen: RCAS alone at the view's size, vr_upscale.cpp's VR_FlatUpscaling).
 [[nodiscard]] bool chosen(bool full = true);
+// Upscaling is DLSS (the choice alone: DLSS Mode's row dimmed otherwise; menupause).
+[[nodiscard]] bool picked();
 
 // The render scale a side for the chosen mode (DLAA 1, Quality 0.667, Balanced 0.58, Performance 0.5, Ultra
 // Performance 0.333), while active.

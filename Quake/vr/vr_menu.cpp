@@ -117,6 +117,9 @@
 #include "vr_worldui.hpp" // (vrstart's Next Run panel: worldui::showsPage)
 #include "vr_files.hpp"
 #include "vr_menu_internal.hpp"
+#include "vr_dlss.hpp"   // (graphicsRowsTest)
+#include "vr_dlssfg.hpp" // (graphicsRowsTest)
+#include "vr_reflex.hpp" // (graphicsRowsTest)
 #include "glm/ext/matrix_float3x3.hpp"
 #include "glm/ext/vector_float2.hpp"
 #include "vr_armourdata.hpp"
@@ -7090,6 +7093,114 @@ void pageResetTest()
     tally.verdict("pagereset_test");
 }
 
+// menu_vr graphicsrowstest (menupause, his notes 2026-12-03; flat-screen play): Display & Graphics' rows that follow
+// other settings at once, the menu left open: DLSS Mode dimmed unless Upscaling is DLSS; NVIDIA Reflex dimmed exactly
+// while Frame Generation runs (or Reflex can't run here); V-Sync and Frame Rate Limit set their cvars (vid_vsync,
+// host_maxfps), the limit's choices with the monitor's rate. Verdict "graphicsrows_test: N passed, M failed".
+void graphicsRowsTest()
+{
+    constexpr const char* name = "graphicsrows_test";
+    testkit::Tally        tally;
+    const auto            check = [&tally](bool ok, const char* what)
+    {
+        if (tally.check(ok, name, what))
+        {
+            Con_Printf("%s: PASS %s\n", name, what);
+        }
+    };
+    cvar_t* const upscale = Cvar_FindVar("vr_flat_upscale");
+    cvar_t* const fg      = Cvar_FindVar("vr_flat_dlss_fg");
+    cvar_t* const vsync   = Cvar_FindVar("vid_vsync");
+    cvar_t* const maxfps  = Cvar_FindVar("host_maxfps");
+    if (!upscale || !fg || !vsync || !maxfps || vrActive())
+    {
+        check(false, "flat-screen play, its cvars (vr_flat_upscale, vr_flat_dlss_fg, vid_vsync, host_maxfps)");
+        tally.verdict(name);
+        return;
+    }
+    const float was[] = {upscale->value, fg->value, vsync->value, maxfps->value};
+    VR_Menu_Open();
+    const int page = pageIndex(pageVrsDisplayGraphics);
+    openInTree(page);
+    check(ui().page == page, "Display & Graphics shown");
+    // The row labelled `label` as the page is now (built again if what it follows changed).
+    const auto rowOf = [&](const char* label) -> const Item*
+    {
+        for (const Item& item : items(page))
+        {
+            if (item.label && !ZA_STRCMP(item.label, label))
+            {
+                return &item;
+            }
+        }
+        return nullptr;
+    };
+    const auto dimmed = [&rowOf](const char* label) { return rowOf(label) && rowOf(label)->unavailable; };
+
+    // DLSS Mode: dimmed under another upscaler; with DLSS, only if DLSS can't run here.
+    Cvar_SetValueQuick(upscale, 0.f);
+    check(rowOf("DLSS Mode") && dimmed("DLSS Mode"), "Upscaling not DLSS: DLSS Mode dimmed");
+    Cvar_SetValueQuick(upscale, 4.f);
+    const bool dlssHere = dlss::unavailableReason() == nullptr;
+    check(dimmed("DLSS Mode") == !dlssHere,
+          va("Upscaling DLSS: DLSS Mode %s (DLSS %s here)",
+             dimmed("DLSS Mode") ? "dimmed" : "live",
+             dlssHere ? "runs" : "can't run"));
+
+    // NVIDIA Reflex: follows Frame Generation at once, both ways (the menu open throughout).
+    const bool reflexHere = reflex::unavailableReason() == nullptr;
+    Cvar_SetValueQuick(fg, 1.f);
+    const bool fgOn = dlssfg::wanted();
+    check(rowOf("NVIDIA Reflex") && dimmed("NVIDIA Reflex") == (fgOn || !reflexHere),
+          va("Frame Generation on (%s here): NVIDIA Reflex %s",
+             fgOn ? "runs" : "can't run",
+             dimmed("NVIDIA Reflex") ? "dimmed" : "live"));
+    Cvar_SetValueQuick(fg, 0.f);
+    check(dimmed("NVIDIA Reflex") == !reflexHere,
+          va("Frame Generation off: NVIDIA Reflex %s at once (Reflex %s here)",
+             dimmed("NVIDIA Reflex") ? "dimmed" : "live",
+             reflexHere ? "runs" : "can't run"));
+
+    // V-Sync: Off, On, Adaptive, Half Rate, each set on vid_vsync.
+    Cvar_SetValueQuick(vsync, 0.f);
+    const float wantSync[] = {1.f, -1.f, 2.f, 0.f};
+    bool        syncOk     = rowOf("V-Sync") != nullptr;
+    for (const float w : wantSync)
+    {
+        if (const Item* r = rowOf("V-Sync"))
+        {
+            change(*r, 1);
+        }
+        syncOk = syncOk && vsync->value == w;
+    }
+    check(syncOk, "V-Sync: right steps Off > On > Adaptive > Half Rate > Off on vid_vsync");
+
+    // Frame Rate Limit: Unlimited, then the next; the monitor's rate among the choices.
+    Cvar_SetValueQuick(maxfps, 0.f);
+    const Item* lim = rowOf("Frame Rate Limit");
+    if (lim)
+    {
+        change(*lim, 1);
+    }
+    check(lim && maxfps->value == 30.f,
+          va("Frame Rate Limit: right from Unlimited sets host_maxfps 30 (%g)", maxfps->value));
+    bool monitor = vid.refreshrate <= 0;
+    if (const Item* r = rowOf("Frame Rate Limit"))
+    {
+        for (const Choice& c : r->choices)
+        {
+            monitor = monitor || (static_cast<int>(c.value) == vid.refreshrate && ZA_STRSTR(c.label, "Match Monitor"));
+        }
+    }
+    check(monitor, va("Frame Rate Limit: a choice matches the monitor (%d Hz)", vid.refreshrate));
+
+    Cvar_SetValueQuick(upscale, was[0]);
+    Cvar_SetValueQuick(fg, was[1]);
+    Cvar_SetValueQuick(vsync, was[2]);
+    Cvar_SetValueQuick(maxfps, was[3]);
+    tally.verdict(name);
+}
+
 // flatbayonet: the attachments' mount frame (attach::KindInfo forward / across). The dagger on the shotguns by default:
 // its blade along the barrel (its long axis within 2 degrees of the gun's forward), its guard level (across within 2
 // degrees of horizontal). Each of its Pitch / Yaw / Roll turns about the blade's own axes: a roll keeps the blade where it
@@ -7841,6 +7952,11 @@ void qvr::menu::command_f()
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "wheeltest"))
     {
         wheelTest();
+        return;
+    }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "graphicsrowstest"))
+    {
+        graphicsRowsTest(); // (menupause: Display & Graphics' live rows)
         return;
     }
     // menu_vr fold <0|1> [section] (tests, screenshots; Menu Look): the VR page shown's section whose header starts
