@@ -17,6 +17,9 @@ Flat-screen or VR: in vrstart, turn left on the teleporter's step: the Next Run 
 Run VR Calibration: its first step is the floor (no skip): hold a trigger, touch the floor with that controller (tip, ring or flat), rub it a moment and let go; a green grid shows the floor: touch it with a hand, try A/X and B/Y (0.5 cm), then the trigger keeps it and the body poses follow. {tags:vr} {test:vrcalibration}
 VR Settings > Height & Floor > Calibrate Floor: same floor touch from the menu; the menu button cancels and Floor Offset goes back to what it was. {tags:vr} {test:hub_start}
 Debug > Pose Data Recorder: the calibration room loads and asks for 14 poses (squats, kneeling, lying...); press a trigger in each and hold 3 s; the file in quakevr/poserec/ is what we will use to tune lying and crouch detection. {tags:vr} {test:hub_start}
+Push the ropes and chains with a held sword, spear, axe and gun, a small prop and a crate: each pushes the rope by its own shape (a fast swing too), never passing through it; Everything Pushes Ropes off brings the old behaviour back. {tags:vr,weapons} {test:ropecut}
+EXPERIMENTAL, on by default (Climbing > Blades Cut Ropes): swing the axe or sword hard through the CUT ME rope: it parts at the hit with a rip and fibres, the part above stays climbable, the part below falls loose and you can grip it to carry it; a slow touch or a gun only pushes. Test it and decide whether to keep it on. {tags:vr,weapons} {test:ropecut}
+EXPERIMENTAL (Blades Cut Ropes): on the TARZAN rope hang under it from the west platform with one hand, cut it behind you with the other: you keep holding the part that falls and swing across the gap with it; a cut part lying on the floor can't be climbed, a hanging one can. Decide whether to keep cutting on. {tags:vr,weapons} {test:ropecut}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
