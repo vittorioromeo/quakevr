@@ -1229,6 +1229,11 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_SysWeapTest_Start ();
 	}
+	// if(ask == 76) // sysweap2: one loader for guns nobody holds: a lying revolver, super shotgun, magazine, bayonet (vr_sysweap2_test.cpp)
+	if (ask == 76.0f)
+	{
+		qc::VR_SysWeap2Test_Start ();
+	}
 	// if(ask == 71) // syshands: every weapon's hands answers from weapons.txt's hands/melee keys (vr_syshands_test.cpp: synchronous)
 	if (ask == 71.0f)
 	{
