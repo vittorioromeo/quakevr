@@ -18170,3 +18170,33 @@ should be no manual reload button whatsoever."
   as a gun lying about (VR_Reload_PropRound; re-seating goes the in-hand way, VR_Reload_HeldFrame's bracket). Knocking
   it out by a hit stays wpnany's (VR_Reload_HitFrame). Test 45 case "magazine": 33/0 (the mock's moves made instant
   for it: vr_mock_hand_glide is timed in real time).
+
+## Upgrading from 1.1: its config and saves in 1.2 (branch agent/upgrade11, 2026-12-03)
+
+The 1.1.0 release's own files, made by the 1.1.0 build (`git archive v1.1.0`, built with the kit, run headless with the
+mock; `Misc/quakevr/upgrade11/run11.py`, `make_fixtures.py` say how): a player's config (sparse, vr_cfg_version 224,
+bindings 3), the same session's scrambled config (every plain vr_ setting off its default), what 1.1 itself made of
+each (its clamps), and four saves (e1m1 with every weapon; armed grunts mid-fight with crates and shot-out guns; Quake's
+and AD's monsters mid-fight; AD's ad_crucial with 21 delayed monsters). `Misc/quakevr/upgrade11/fixtures.zip` (590 KB).
+
+- `bash Misc/quakevr/upgrade11_test.sh <agent>` (8 checks, ~1 min): the configs executed and migrated as at start
+  (exec, vr_migrate_config, vr_checkbindings): every line's setting as 1.1 held it or as its migration says (224 -> 227:
+  Always Run Vanilla to Run, Angle Limits to the flat Look Up/Down Limit, r_scale to vr_flat_render_scale; bindings 3 ->
+  5: the right stick kicks, the reload binds cleared, F10's old quit the third-person toggle; a flat key list gains its
+  pad button); the binds otherwise kept; each save loaded, played 60 frames and saved again: the player's inventory
+  (items, ammo, health, armour, weapon, holsters), monsters, armed grunts' guns, props and items as in 1.1; AD's
+  waiting monsters still waiting; no unknown command, missing function or error on the console. Checks: check.py.
+- Fixed: a 1.1 AD save's delayed monsters lost their "use" (AD_MonsterActivate became every ruleset's
+  VR_SF_MonsterActivate, Dwell P1b) and never appeared: pr_edict.c ed_renamedfunctions maps the old names (and the
+  Mjolnir's gone pain frames to the plain ones). Every other function a 1.1 progs stores in a field exists in 1.2
+  (the 1.1 progs.dat's value references against game_table.cpp: the rest are test helpers); every field too.
+- Fixed: twelve settings removed since 1.1 printed "Unknown command" from a 1.1 config holding them (the menu Look
+  switches of cleanup1, vr_menu_main_mods, vr_qcexec): in retiredCvars now.
+- Fixed: the 225 migration put Game Messages as Hologram back on whatever the config said (for dev configs a checklist
+  scene had turned off); that scene came after 1.1.0 and 1.2.0-beta1, the released builds at 224, so a released
+  config's 0 is the player's: kept now (his config is past 225 already).
+- Defaults: no personal value of his among the defaults changed since 1.1 (the changes equal to his values are his
+  promoted tuning: flat speed FOV, third-person FOV, tone mapping 2, gaze foveation, the flat keys, the props' slot 72,
+  the weapon offsets). Unchanged since 1.1 and worth a look: vr_height_calibration 1.646099 and the vr_handcal_*
+  values. vr_flat_chest_down (a tunable, 0 in both): his decision pending. His tunables.cfg's vr_armrun_* rows are
+  not promoted (a release has no tunables.cfg).
