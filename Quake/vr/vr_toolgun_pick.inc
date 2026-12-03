@@ -316,16 +316,19 @@ void armedArmour(edict_t* e, const ArmourChoice& ac)
     const bool   beast = beastArmourChosen(sel, ac);
     float* const hold  = beast ? progs::bindings().arHoldRoll : nullptr;
     const float  held  = hold ? za::exchange(*hold, 1.f) : 0.f;
-    edict_t*     e     = box3d::spawnClass(sel.classname,
-                                           origin,
-                                           angles,
-                                           sel.setModel ? sel.model : nullptr,
-                                           sel.key[0] ? sel.key : nullptr,
-                                           sel.value,
-                                           false,
-                                           sel.weaponFlags,
-                                           sel.key2[0] ? sel.key2 : nullptr,
-                                           sel.value2);
+    // (altammo) An armed one: the page's Alt Ammo, read by QC as its spawn arms it (on: loaded with it; off: no roll).
+    agaltammo::toolgunForce = sel.armed ? (ac.altAmmo ? 1 : 0) : -1;
+    edict_t* e              = box3d::spawnClass(sel.classname,
+                                                origin,
+                                                angles,
+                                                sel.setModel ? sel.model : nullptr,
+                                                sel.key[0] ? sel.key : nullptr,
+                                                sel.value,
+                                                false,
+                                                sel.weaponFlags,
+                                                sel.key2[0] ? sel.key2 : nullptr,
+                                                sel.value2);
+    agaltammo::toolgunForce = -1;
     if (hold)
     {
         *hold = held;
@@ -368,6 +371,7 @@ void armedArmour(edict_t* e, const ArmourChoice& ac)
     a.armour[3]           = ac.elite;
     a.armour[4]           = ac.beastArmour;
     a.armour[5]           = ac.beastPieces;
+    a.flags |= ac.altAmmo ? toolact::spawnAltAmmo : 0;
     copyText(a.classname, sizeof(a.classname), sel.classname);
     copyText(a.model, sizeof(a.model), sel.model);
     copyText(a.key, sizeof(a.key), sel.key);
@@ -490,6 +494,7 @@ qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
     ac.elite       = a.armour[3];
     ac.beastArmour = a.armour[4];
     ac.beastPieces = a.armour[5];
+    ac.altAmmo     = (a.flags & spawnAltAmmo) != 0;
     edict_t* e     = spawnChoice(sel, a.a, a.b, ac);
     if (!e || e->free)
     {

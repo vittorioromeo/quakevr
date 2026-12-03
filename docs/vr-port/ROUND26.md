@@ -19868,6 +19868,48 @@ let it go."
 - `quakevr/scenarios/ad_centurion_plasma.txt`: inspection scenario spawning an enforcer and a grunt holding the Centurion's Plasma Gun (`spawnarmed ... 25`) plus one in the player's hand (`vr_ad_test 78`).
 - Verified: `build.sh mp` `built` (`clang-format` + `qvr_checks` + `genguard`); `vr_scenario validate` (`ad_centurion_plasma`: `SCNOK`, 375 files, 0 with errors); `vr_multiview_check` (`100 passed, 0 failed`); `plasma_ball_test.sh mp` (`6 passed, 0 failed`); `ad_world_test.sh mp` (`adworld PASS`); visual verification sheet `scratch/adcenturionmodel_views.png` (caught and fixed dorsal radiator slot orientation, tapered/refined claw tip glow, and added side radiator slots).
 
+## altammo: armed humanoids spawn with (and pick up) alternative ammo: lava nails, multi rockets and grenades, plasma (branch agent/altammo, 2026-12-04)
+
+His words (2026-12-04): enemies spawning with alternative ammo types and using them, a configurable small chance growing with the
+skill (or the arena wave), and picking up and using weapons already loaded with alternative ammo (e.g. dropped by a player).
+- **Which**: a weapon record carrying `QVR_WPNFLAG_USE_SECONDARY_AMMO` (the player's own second ammo) where the game has it
+  (`VR_Pack_WeaponFlags`): nailgun, super nailgun, nail pistol -> lava nails; rocket launcher -> multi rockets; grenade
+  launcher -> multi grenades (Quake VR's own: every game); lightning gun -> plasma. Not AD's Plasma Gun upgrade or Dwell's
+  variants (their own shot). No other weapon has a second ammo.
+- **Spawn** (`vr_armedgrunt_altammo.cpp` `VR_AG_AltAmmoRoll`, called in `VR_AM_Spawn` before `VR_AM_ArmAll`: both hands'
+  weapons, a map's own "weaponflags" kept): chance `vr_agrunt_altammo_chance` (0.04) x the skill (Easy 0, Normal 1, Hard 2,
+  Nightmare 3: 4/8/12%), in the arena (`vr_ar_hold_roll`) `vr_agrunt_altammo_wave` (0.01) x the wave instead, at most
+  `vr_agrunt_altammo_max` (0.35). The roll is the replacements' seeded sequence (`VR_AGR_SeedOf`: map, where it stands, its
+  kind, the wave; plus a signed-origin term so mirrored spots differ; never the entity number, which differs run to run),
+  theirs restored and the game's `random()` untouched: same with the seed, SP and MP, and no older test's random stream moves.
+  Combat > Armed Grunts > Loadout rows. `developer 1` prints `altammo:` lines (loaded, or rolled and plain).
+- **Firing** (`VR_AG_ShootProp`): the nailguns' lava nails (`W_FireLavaSpikes`, super lava pairs on the SNG), the nail pistol's
+  (its own fire reads the flags), plasma (`W_FirePlasma`, no beam; never under water as before), multi rockets/grenades as
+  before. Plasma refires once a second (your refire: `VR_AG_FireInterval`) and is kept off itself as a rocket
+  (`VR_AG_BlastSafe` with RL's numbers: plasma bursts). Ranges/dodging otherwise unchanged. The held and dropped gun is the
+  player's alternative model (model2: lava nailgun, multi launcher, plasma LG): the visual tell; the humanoid's dye is by
+  weapon id (unchanged: lava nails dye as nails).
+- **Drops and pickups**: the flag rides the weapon record: reloads keep it, `VR_AG_DropHeld` (death, disarm, deathgun's
+  release) throws it loaded, the player picks up e.g. a lava-nail nailgun. A gun picked up loaded (yours) fires that ammo
+  until spent, then is thrown away as any spent picked-up gun (its pocket has none of that ammo).
+- **Toolgun**: Armed Humanoid page, "Alt Ammo: On/Off" beside Elite (half each; "n/a" for a choice with none, ignored on its
+  spawn). `vr_toolgun_armed_altammo` (own); carried in the Spawn action (`toolact::spawnAltAmmo`, flags bit 9) and handed
+  to QC as `qvr::agaltammo::toolgunForce` around the spawn (vr_agaltammo.hpp): on loads it, off never (no roll). Scenario
+  spawns roll as map spawns.
+- Tests: `vr_agrunt_test 277` (vr_armedgrunt_altammo_test.cpp; Debug > Automation "Armed Grunts: Alternative Ammo"; ends
+  `agtest: test 277 over`): the scaling, each of the six guns at chance 1 loaded, firing its projectile (no plain ones),
+  dropped loaded with that ammo, chance 0 plain, an unarmed grunt picking up a loaded gun and firing it: 9/0 alone and in a
+  batch. `vr_toolgun_armed_altammo_test` (Automation "Armed Humanoids: Alt Ammo Test"): GL and shotgun x Alt Ammo x Elite
+  through the Spawn action: 8/0. Older vr_agrunt_test tests run with the chance 0 (`VR_AG_AltAmmoTestsBegin/End`, as
+  deathgun's). Arena 1-15, judo, teleporter_edges pass; mp_toolsync 20/0, mp_elite 10/0, mp_mapcheck 11/0; mp_armed
+  --listen with chance 1: 19/0. Scene `agrunt_altammo`; strips qvr-kit/review/altammo/.
+- Open: `vr_toolgun_armed_elite_test` 14/4 here (Death Guard and Crossbow Knight resolve to the plain knight without AD's
+  data; their look gets the elite dye the test does not expect): not this change. `menu_paths.txt` needs regenerating for
+  the three new rows.
+- Files: Quake/game/vr_armedgrunt_altammo.cpp, _test.cpp (new), vr_armedgrunt.cpp, vr_armedgrunt_test.cpp,
+  decls/vr_armedgrunt.h, gview/*, test_numbers.txt; Quake/vr/vr_agaltammo.hpp (new), vr_cvars.inc, cvars/*.hpp,
+  vr_menu_rows.inc, vr_menu_gameplay.inc, vr_menu_automation.inc, vr_toolact.hpp, vr_toolgun.cpp, vr_toolgun_pick.inc,
+  vr_toolgun_panel.cpp; quakevr/scenarios/agrunt_altammo.txt.
 
 ## Nails grey: the nail-wielding humanoids and their packs gunmetal grey (branch agent/nailgrey, 2026-12-04)
 His ask: a grey desaturated scheme for the nail weapons (mask + desaturation strength), the full mapping shotgun regular,
