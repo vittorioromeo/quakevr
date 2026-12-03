@@ -1561,7 +1561,7 @@ QVR_CVAR(vr_roomscale_move_mult, "1.0", CVAR_ARCHIVE)
 QVR_CVAR(vr_teleport_enabled, "0", CVAR_ARCHIVE)     // 0 off; 1 Bound Button (+teleport held: the off hand aims); 2 Smooth + Teleport (vr_teleport.cpp: the moving stick walks, the turning stick's push forward aims with its hand, +teleport too; from the ground only, arriving still)
 QVR_CVAR(vr_teleport_range, "400", CVAR_ARCHIVE)
 QVR_CVAR(vr_teleport_hue, "-1", CVAR_ARCHIVE | QVR_OWN)         // the aiming arc's colour where it can land: hue (degrees; 220 blue; -1 vr_player_hue; red where it can't)
-QVR_CVAR(vr_2h_mode, "2", CVAR_ARCHIVE)
+QVR_CVAR(vr_2h_mode, "2", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_2h_angle_threshold, "0.65", CVAR_ARCHIVE)
 QVR_CVAR(vr_show_virtual_stock, "0", CVAR_NONE)
 QVR_CVAR(vr_2h_virtual_stock_factor, "0.5", CVAR_ARCHIVE)
@@ -4881,43 +4881,43 @@ QVR_CVAR(vr_stealth_test_quitclient, "0", CVAR_NONE) // tests: the coop scene (v
 QVR_CVAR(vr_debug_spawn_toolgun, "0", CVAR_ARCHIVE)  // 1: each spawn (a new level, a respawn; not a load), a toolgun in the first empty holster (right hip, left hip, right chest, left chest, right shoulder, left shoulder) unless you carry one; Debug > Toolgun
 QVR_CVAR(vr_toolgun_tool, "0", CVAR_ARCHIVE)          // the tool the trigger uses: 0 spawn, 1 remove, 2 physgun, 3 scale, 4 joint, 5 brush
 QVR_CVAR(vr_toolgun_joint, "0", CVAR_ARCHIVE)         // the joint tool's: 0 weld, 1 ball, 2 hinge, 3 slider, 4 rope, 5 spring, 6 unjoin (removes a prop's joints)
-QVR_CVAR(vr_toolgun_scale_uniform, "1", CVAR_ARCHIVE) // the scale tool's face handles scale the whole prop (1) or along their axis alone (0); corners always the whole
-QVR_CVAR(vr_toolgun_turn_axis, "1", CVAR_ARCHIVE)     // X/A held, the gun's stick left and right turns the ghost or the held thing about: 0 its pitch, 1 its yaw, 2 its roll
-QVR_CVAR(vr_toolgun_move_speed, "64", CVAR_ARCHIVE)   // ... and moves it at most this many units a second (the sticks pushed all the way)
-QVR_CVAR(vr_toolgun_turn_speed, "90", CVAR_ARCHIVE)   // ... and turns it at most this many degrees a second
+QVR_CVAR(vr_toolgun_scale_uniform, "1", CVAR_ARCHIVE | QVR_OWN) // the scale tool's face handles scale the whole prop (1) or along their axis alone (0); corners always the whole
+QVR_CVAR(vr_toolgun_turn_axis, "1", CVAR_ARCHIVE | QVR_OWN)     // X/A held, the gun's stick left and right turns the ghost or the held thing about: 0 its pitch, 1 its yaw, 2 its roll
+QVR_CVAR(vr_toolgun_move_speed, "64", CVAR_ARCHIVE | QVR_OWN)   // ... and moves it at most this many units a second (the sticks pushed all the way)
+QVR_CVAR(vr_toolgun_turn_speed, "90", CVAR_ARCHIVE | QVR_OWN)   // ... and turns it at most this many degrees a second
 QVR_CVAR(vr_toolgun_range, "2048", CVAR_ARCHIVE)      // how far the toolgun reaches (units)
-QVR_CVAR(vr_toolgun_panel_size, "6", CVAR_ARCHIVE)    // the toolgun's panel over the gun (B/Y): its width (units; its height three quarters of it)
-QVR_CVAR(vr_toolgun_menu_up, "4", CVAR_ARCHIVE)       // ... its bottom edge this many units over the controller
-QVR_CVAR(vr_toolgun_menu_forward, "2", CVAR_ARCHIVE)  // ... and this many ahead of it along the gun
-QVR_CVAR(vr_toolgun_menu_tilt, "20", CVAR_ARCHIVE)    // ... leaning back from upright by this many degrees
-QVR_CVAR(vr_toolgun_laser_size, "0.3", CVAR_ARCHIVE)  // ... the other hand's laser at it: its width and its spot, times the menus' laser's
-QVR_CVAR(vr_toolgun_physgun_wrist, "1", CVAR_ARCHIVE) // the physgun turns what it holds as the gun's hand turns (and the body: it keeps its way to you); 0: only the sticks turn it
+QVR_CVAR(vr_toolgun_panel_size, "6", CVAR_ARCHIVE | QVR_OWN)    // the toolgun's panel over the gun (B/Y): its width (units; its height three quarters of it)
+QVR_CVAR(vr_toolgun_menu_up, "4", CVAR_ARCHIVE | QVR_OWN)       // ... its bottom edge this many units over the controller
+QVR_CVAR(vr_toolgun_menu_forward, "2", CVAR_ARCHIVE | QVR_OWN)  // ... and this many ahead of it along the gun
+QVR_CVAR(vr_toolgun_menu_tilt, "20", CVAR_ARCHIVE | QVR_OWN)    // ... leaning back from upright by this many degrees
+QVR_CVAR(vr_toolgun_laser_size, "0.3", CVAR_ARCHIVE | QVR_OWN)  // ... the other hand's laser at it: its width and its spot, times the menus' laser's
+QVR_CVAR(vr_toolgun_physgun_wrist, "1", CVAR_ARCHIVE | QVR_OWN) // the physgun turns what it holds as the gun's hand turns (and the body: it keeps its way to you); 0: only the sticks turn it
 QVR_CVAR(vr_toolgun_physgun_ragdoll_force, "4", CVAR_ARCHIVE) // ... that spring's most pull, times the ragdoll's weight
-QVR_CVAR(vr_toolgun_snap, "15", CVAR_ARCHIVE)         // X/A held, what the physgun holds turns in steps of this many degrees (its angles snapped); 0: never
-QVR_CVAR(vr_toolgun_screen_scale, "0.02", CVAR_ARCHIVE) // the gun's screen (the tool's name): its letters' size (a character 8 times this, units); 0: none
-QVR_CVAR(vr_toolgun_screen_up, "3.2", CVAR_ARCHIVE)     // ... how far over the hand (units)
-QVR_CVAR(vr_toolgun_brush_mode, "0", CVAR_ARCHIVE)      // the Brush tool's trigger: 0 create (drag a box), 1 move, 2 resize (a face's handle), 3 paint (the texture chosen), 4 copy, 5 delete, 6 rotate (turn the hand)
-QVR_CVAR(vr_toolgun_brush_grid, "8", CVAR_ARCHIVE)      // ... its grid (units: corners, moves and sizes snap to it)
-QVR_CVAR(vr_toolgun_brush_paint_all, "1", CVAR_ARCHIVE) // ... painting textures the whole brush (0: the face shot)
-QVR_CVAR(vr_toolgun_brush_shape, "0", CVAR_ARCHIVE)     // ... what Create makes in the box dragged: 0 a box, 1 a wedge (rising away from the gun), 2 a cylinder, 3 a pyramid
-QVR_CVAR(vr_toolgun_brush_sides, "8", CVAR_ARCHIVE)     // ... a cylinder's or pyramid's sides (3..12)
-QVR_CVAR(vr_toolgun_armed_kind, "0", CVAR_ARCHIVE)      // the spawn panel's Armed Humanoid page: its kind (QC vr_armedmon.qc's row: 0 grunt, 1 enforcer, ...)
-QVR_CVAR(vr_toolgun_armed_weapon, "0", CVAR_ARCHIVE)    // ... its right hand's weapon (the "weapon" key: 0 random from the pool, -1 unarmed, else the weapon's code)
-QVR_CVAR(vr_toolgun_armed_weapon2, "0", CVAR_ARCHIVE)   // ... its left hand's ("weapon2": 0 none; a one-handed weapon, with a one-handed one in the right)
-QVR_CVAR(vr_toolgun_armed_armor, "0", CVAR_ARCHIVE)     // ... its armour (vr_agarmor.qc VR_AgArmor_Toolgun): 0 none, 1 green, 2 yellow, 3 red, 4 one of them at random
-QVR_CVAR(vr_toolgun_armed_infected, "0", CVAR_ARCHIVE)  // ... what it is infected with: a row of QC's VR_INFECT_ROWS (0 none; killed, it bursts and rises as that monster)
-QVR_CVAR(vr_toolgun_armed_elite, "0", CVAR_ARCHIVE)  // ... 1: an elite (QC vr_attrs.qc: much faster fire, reaction, aim and melee, 1.25x steps, shrugs pains; its own dye)
-QVR_CVAR(vr_toolgun_armed_pieces, "1", CVAR_ARCHIVE)    // ... its armour's pieces: 0 the cuirass and the helmet, 1 all ten, 2 random (the cuirass, the helmet and some of the rest)
-QVR_CVAR(vr_toolgun_beast_armor, "5", CVAR_ARCHIVE)     // the spawn panel's Monsters page: a beast's armour (the rottweiler, ogre, scrag, fiend: VR_AgArmor_Toolgun's 0-4 as vr_toolgun_armed_armor; 5 as the skill rolls, the skill's roll held otherwise)
-QVR_CVAR(vr_toolgun_beast_pieces, "1", CVAR_ARCHIVE)    // ... its pieces: 0 the core (its cuirass group and its helmet), 1 all its pieces, 2 random (the core and some of the rest)
-QVR_CVAR(vr_toolgun_armed_tiles,"0", CVAR_ARCHIVE)    // 1: the Monsters tab also lists the Armed Grunt and Armed Enforcer tiles for each weapon (the page replaces them)
+QVR_CVAR(vr_toolgun_snap, "15", CVAR_ARCHIVE | QVR_OWN)         // X/A held, what the physgun holds turns in steps of this many degrees (its angles snapped); 0: never
+QVR_CVAR(vr_toolgun_screen_scale, "0.02", CVAR_ARCHIVE | QVR_OWN) // the gun's screen (the tool's name): its letters' size (a character 8 times this, units); 0: none
+QVR_CVAR(vr_toolgun_screen_up, "3.2", CVAR_ARCHIVE | QVR_OWN)     // ... how far over the hand (units)
+QVR_CVAR(vr_toolgun_brush_mode, "0", CVAR_ARCHIVE | QVR_OWN)      // the Brush tool's trigger: 0 create (drag a box), 1 move, 2 resize (a face's handle), 3 paint (the texture chosen), 4 copy, 5 delete, 6 rotate (turn the hand)
+QVR_CVAR(vr_toolgun_brush_grid, "8", CVAR_ARCHIVE | QVR_OWN)      // ... its grid (units: corners, moves and sizes snap to it)
+QVR_CVAR(vr_toolgun_brush_paint_all, "1", CVAR_ARCHIVE | QVR_OWN) // ... painting textures the whole brush (0: the face shot)
+QVR_CVAR(vr_toolgun_brush_shape, "0", CVAR_ARCHIVE | QVR_OWN)     // ... what Create makes in the box dragged: 0 a box, 1 a wedge (rising away from the gun), 2 a cylinder, 3 a pyramid
+QVR_CVAR(vr_toolgun_brush_sides, "8", CVAR_ARCHIVE | QVR_OWN)     // ... a cylinder's or pyramid's sides (3..12)
+QVR_CVAR(vr_toolgun_armed_kind, "0", CVAR_ARCHIVE | QVR_OWN)      // the spawn panel's Armed Humanoid page: its kind (QC vr_armedmon.qc's row: 0 grunt, 1 enforcer, ...)
+QVR_CVAR(vr_toolgun_armed_weapon, "0", CVAR_ARCHIVE | QVR_OWN)    // ... its right hand's weapon (the "weapon" key: 0 random from the pool, -1 unarmed, else the weapon's code)
+QVR_CVAR(vr_toolgun_armed_weapon2, "0", CVAR_ARCHIVE | QVR_OWN)   // ... its left hand's ("weapon2": 0 none; a one-handed weapon, with a one-handed one in the right)
+QVR_CVAR(vr_toolgun_armed_armor, "0", CVAR_ARCHIVE | QVR_OWN)     // ... its armour (vr_agarmor.qc VR_AgArmor_Toolgun): 0 none, 1 green, 2 yellow, 3 red, 4 one of them at random
+QVR_CVAR(vr_toolgun_armed_infected, "0", CVAR_ARCHIVE | QVR_OWN)  // ... what it is infected with: a row of QC's VR_INFECT_ROWS (0 none; killed, it bursts and rises as that monster)
+QVR_CVAR(vr_toolgun_armed_elite, "0", CVAR_ARCHIVE | QVR_OWN)  // ... 1: an elite (QC vr_attrs.qc: much faster fire, reaction, aim and melee, 1.25x steps, shrugs pains; its own dye)
+QVR_CVAR(vr_toolgun_armed_pieces, "1", CVAR_ARCHIVE | QVR_OWN)    // ... its armour's pieces: 0 the cuirass and the helmet, 1 all ten, 2 random (the cuirass, the helmet and some of the rest)
+QVR_CVAR(vr_toolgun_beast_armor, "5", CVAR_ARCHIVE | QVR_OWN)     // the spawn panel's Monsters page: a beast's armour (the rottweiler, ogre, scrag, fiend: VR_AgArmor_Toolgun's 0-4 as vr_toolgun_armed_armor; 5 as the skill rolls, the skill's roll held otherwise)
+QVR_CVAR(vr_toolgun_beast_pieces, "1", CVAR_ARCHIVE | QVR_OWN)    // ... its pieces: 0 the core (its cuirass group and its helmet), 1 all its pieces, 2 random (the core and some of the rest)
+QVR_CVAR(vr_toolgun_armed_tiles,"0", CVAR_ARCHIVE | QVR_OWN)    // 1: the Monsters tab also lists the Armed Grunt and Armed Enforcer tiles for each weapon (the page replaces them)
 // Permanent entities (vr_permanent.cpp; docs/vr-port/TOOLGUN.md, "Permanent entities"): the toolgun's spawns kept in a
 // companion file for the map (quakevr/<dir>/<game>/<map>.ent), spawned with it at every load.
 QVR_CVAR(vr_toolgun_permanent, "0", CVAR_NONE)          // the spawn panel's Permanent switch: 1 each spawn is also written to the map's companion file
 QVR_CVAR(vr_toolgun_permanent_load, "1", CVAR_ARCHIVE)  // 1: a map's companion file's entities are spawned with it (0: the maps as they are)
 QVR_CVAR(vr_toolgun_permanent_dir, "permanent", CVAR_NONE) // debug: the companion files' folder under quakevr/ (the tests' own: permanent_test)
 QVR_CVAR(sv_toolgun_permanent_remote, "0", CVAR_ARCHIVE | QVR_RULE) // (systool) 1: a remote player's toolgun may write the host's permanent entities (its Permanent spawns, removes and moves in quakevr/permanent/<map>.ent); 0 (default) the host's players only (vr_toolgun_pick.inc permanentWrites)
-QVR_CVAR(vr_toolgun_brush_texlock, "1", CVAR_ARCHIVE)   // ... Rotate turns the textures with the faces (0: each face gets the world's alignment)
+QVR_CVAR(vr_toolgun_brush_texlock, "1", CVAR_ARCHIVE | QVR_OWN)   // ... Rotate turns the textures with the faces (0: each face gets the world's alignment)
 
 // Runtime brushes (vr_brushes.cpp; docs/vr-port/BRUSH_TOOL.md): boxes made in the game, the map's kind of geometry.
 QVR_CVAR(vr_brush_shade, "1", CVAR_ARCHIVE)             // their faces' flat light shaded by their way (the top full, the sides 0.8, the bottom 0.55); 0: all as the light there
