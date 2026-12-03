@@ -1116,7 +1116,7 @@ void cloneTest_f()
 // an animation and his ragdoll; AD's knights' own tweaks (an old ad_knight entry read as both's). Its steps one a
 // frame, each on its own condition. ----
 constexpr const char* beastTestName   = "beaststudio";
-constexpr const char* beastTestFile   = "data/armour_beasttest.txt";
+constexpr const char* beastTestFile   = "data/armour_beasttest_run.txt"; // (git-ignored, as armour_test.txt; bugsweep3)
 constexpr const char* beastTestModel  = "progs/dog.mdl";
 constexpr const char* beastTestScrag  = "progs/wizard.mdl"; // (his plate 8 in two parts: ROUND26.md, "scragsplit")
 constexpr int         beastTestDog    = subjectBeasts;      // (the rottweiler: beastarmour.txt's first kind)
