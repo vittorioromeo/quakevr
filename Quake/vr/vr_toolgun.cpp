@@ -2722,6 +2722,37 @@ edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw, boo
     return r.ok ? progs::edictAt(r.num) : nullptr;
 }
 
+edict_t* qvr::toolgun::armed::spawnAt(int kind, int code, int code2, const glm::vec3& feet, float yaw)
+{
+    armedRefresh();
+    const ArmedCatalogue& c = armedCat;
+    if (!sv.active || !c.valid || kind < 0 || kind >= c.kindCount)
+    {
+        return nullptr;
+    }
+    // (As armedChoose makes the page's choice, without the page's cvars: no armour, not infected, not elite.)
+    const ArmedKind& k = c.kinds[kind];
+    Selection        sel;
+    sel.valid = true;
+    sel.entry = -1;
+    sel.armed = true;
+    sel.kind  = kind;
+    copyText(sel.classname, sizeof(sel.classname), k.spawn);
+    copyText(sel.model, sizeof(sel.model), k.model);
+    copyText(sel.key, sizeof(sel.key), "weapon");
+    sel.value = static_cast<float>(code);
+    copyText(sel.key2, sizeof(sel.key2), "weapon2");
+    sel.value2        = static_cast<float>(armedPairs(kind, code, code2) ? code2 : 0);
+    toolact::Action a = spawnAction(sel, feet + glm::vec3{0.f, 0.f, armedLift + 1.f}, glm::vec3{0.f, yaw, 0.f});
+    a.flags           = (a.flags & ~toolact::spawnPermanent) | toolact::spawnQuiet;
+    for (float& f : a.armour)
+    {
+        f = 0.f;
+    }
+    const toolact::Result r = toolact::submitHost(a);
+    return r.ok ? progs::edictAt(r.num) : nullptr;
+}
+
 bool qvr::toolgun::physgunMove(int num, const glm::vec3& to, float yaw)
 {
     if (!sv.active || num <= svs.maxclients)
