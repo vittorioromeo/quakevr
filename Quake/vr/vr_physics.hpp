@@ -25,6 +25,11 @@ inline constexpr int FL_FORCEGRABBABLE = 1 << 15;
 // shape: vr_physics.cpp handOn). Holding enemies (vr_foegrab.cpp) leaves such a grip to the weapon's tug.
 [[nodiscard]] bool fistOnArmedWeapon(edict_t* player, int hand);
 
+// Whether `player`'s hand (0 off, 1 main) is on a blade stuck in something (a thrown weapon, a loose bayonet: its
+// .handtouch, vr_physics.cpp handOn). Holding enemies (vr_foegrab.cpp) leaves such a grip to the blade (QC
+// VR_Embed_Grip: held stuck, then pulled out), not the body it is in.
+[[nodiscard]] bool fistOnStuckBlade(edict_t* player, int hand);
+
 // Whether `player`'s hand (0 off, 1 main) takes the weapon lying about or in the air `weapon` only by its resting on or
 // leaning against the hand's Box3D body, the fist not reaching it (vr_physics.cpp onWeapon: a gun on the open palm, over
 // the fist closing under it): the view carries it where it touches the hand, anywhere on it (vr_view_hands.cpp

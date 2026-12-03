@@ -576,6 +576,15 @@ bool takePack(edict_t* player, Holder& hd, int h, edict_t* m, const glm::vec3& p
     return true;
 }
 
+// Whether hand `h` holds a blade stuck in a body (QC's VR_HOLD_EMBED: .vr_embed_main / _off). embedfix: the press that
+// took the blade was still within lateGrab as the pull began, and the hand, its fist off the handle, took the body.
+[[nodiscard]] bool holdsStuckBlade(edict_t* player, int h)
+{
+    const int ofs = h == 1 ? fields().vr_embed_main : fields().vr_embed_off;
+    const int v   = ofs >= 0 ? fieldInt(player, ofs) : 0;
+    return v != 0 && !PROG_TO_EDICT(v)->free;
+}
+
 // The hand `h` grips: the living monster its fist touches (the least gap), its spot and hold taken. False: none.
 bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
 {
@@ -586,6 +595,16 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
         if (debug(ZA_MATH_FABS(qcvm->time - hd.pressedAt[h]) < 1e-6 ? 1 : 3))
         {
             Con_Printf("foegrab: %s hand grips an armed monster's weapon: left to its tug\n", handName(h));
+        }
+        return false;
+    }
+    if (physics::fistOnStuckBlade(player, h))
+    {
+        // (The fist on a blade stuck in it, or in anything near: the blade's grip, held stuck and pulled out (QC
+        // VR_Embed_Grip), not the body round it. embedfix: a loose bayonet regripped in a grunt took the grunt's torso.)
+        if (debug(ZA_MATH_FABS(qcvm->time - hd.pressedAt[h]) < 1e-6 ? 1 : 3))
+        {
+            Con_Printf("foegrab: %s hand grips a stuck blade: left to its grip\n", handName(h));
         }
         return false;
     }
@@ -3062,7 +3081,7 @@ void qvr::foegrab::preThink(edict_t* ent)
             }
         }
         if (!enabled || !pressed || g.active || hd.owned[h] || climbing || hd.pressedAt[h] < 0.0 ||
-            time - hd.pressedAt[h] > lateGrab || !climb::handFree(ent, h))
+            time - hd.pressedAt[h] > lateGrab || !climb::handFree(ent, h) || holdsStuckBlade(ent, h))
         {
             continue;
         }
