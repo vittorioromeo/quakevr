@@ -10,12 +10,15 @@
 //      keeps the launcher, the off hand drawn on the rope eased off the grip over vr_climb_2h_release_time (its drawn
 //      share full no sooner than 0.8 of it, no later than it and 0.1 s), never more than stepMost units a frame off the
 //      main hand as drawn; jump: off it, the launcher held in both hands again (the grip's transition full) within
-//      vr_climb_2h_release_time and restoreSlack, the hand as smooth.
+//      vr_climb_2h_release_time and restoreSlack, the hand as smooth. (flatspear) Hanging, the drawn off hand within
+//      onHoldMost of its palm's place on the hold.
 //   1  a shotgun in each hand (vr_climb_free_hand 1, the default): walked into it, not taken; refused
 //   (climb::noFreeHand). 2  the same with vr_climb_free_hand 0: taken (the hands keep their shotguns).
+//   3  (flatspear) the spear (a pole weapon: the off hand on its shaft) as 0: the off hand off the pole onto the rope.
 // On vrtesthall (its brush ladder, rungs on the platform's south face, from 464 270 24 facing north):
-//   3  a shotgun in each hand: walked into it, not taken; refused.
-//   4  the launcher in both hands: taken; the off hand off the grip onto its rung and back after the jump off, as 0.
+//   4  a shotgun in each hand: walked into it, not taken; refused.
+//   5  the launcher in both hands: taken; the off hand off the grip onto its rung and back after the jump off, as 0.
+// `vr_climbhands_test <case> shots`: a screenshot hanging on it (the two-handed cases).
 // Every wait is on a condition or the counted frames a walk needs; 10 s a step at most (FAIL timed out). Prints
 // "climbhands: N passed, M failed".
 
@@ -24,6 +27,7 @@
 #include "q_types.h"
 #include "vr_climb.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatsight.hpp"
 #include "vr_hand.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
@@ -55,6 +59,9 @@ constexpr float       stepMost     = 4.f;  // units a frame the drawn off hand m
 constexpr float       restoreSlack = 0.5f; // seconds past vr_climb_2h_release_time the two-handed hold may take back
 constexpr double      stepTimeout  = 10.0; // seconds a step may wait for its condition
 constexpr int         walkFrames   = 150;  // frames a refused case walks forward (into the rope or ladder and on)
+// (flatspear) units the drawn off hand may be from its palm's place on the hold, hanging (3.8 with the launcher; the
+// spear's shaft grip pulled it back onto the pole, 17.4)
+constexpr float onHoldMost = 8.f;
 
 enum class Kind
 {
@@ -68,16 +75,21 @@ struct Case
     const char* name;
     bool        ladder; // vrtesthall's ladder (else vrropes' rope)
     Kind        kind;
+    bool        spear{false}; // (flatrope) the spear (a pole weapon, its other hand on the pole), not the launcher
 };
 
 constexpr Case cases[] = {
     {"the launcher in both hands, the rope", false, Kind::TwoHanded},
     {"a shotgun in each hand, the rope (no free hand)", false, Kind::Dual},
     {"a shotgun in each hand, the rope, vr_climb_free_hand 0", false, Kind::DualOff},
+    // (flatspear, his flat note 2026-12-04: "If I climb a rope while holding a spear/lance, the off-hand stays on the
+    // spear instead of grabbing the rope")
+    {"the spear in both hands, the rope", false, Kind::TwoHanded, true},
     {"a shotgun in each hand, the ladder (no free hand)", true, Kind::Dual},
     {"the launcher in both hands, the ladder", true, Kind::TwoHanded},
 };
-constexpr int caseCount = static_cast<int>(sizeof(cases) / sizeof(cases[0]));
+constexpr int caseCount       = static_cast<int>(sizeof(cases) / sizeof(cases[0]));
+constexpr int firstLadderCase = 4; // (cases 0-3: vrropes' rope; 4 on: vrtesthall's ladder)
 
 enum class Step
 {
@@ -108,6 +120,7 @@ struct State
     glm::vec3      rel{0.f};
     bool           relKnown{false};
     char           freeHandWas[32]{}, staminaWas[32]{}; // the cvars the test sets, given back at its end
+    bool           shots{false}; // (flatspear) `vr_climbhands_test <case> shots`: a screenshot hanging on it
 };
 
 State st; // seat-shared: a debug test of the first seat's player (the host's), one run at a time
@@ -219,7 +232,9 @@ void frame()
                 pl->v.origin[2]   = 24.f;
                 pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
                 SV_LinkEdict(pl, false);
-                Cbuf_InsertText(c.kind == Kind::TwoHanded
+                Cbuf_InsertText(c.spear ? "impulse 150; impulse 170; wait; wait; vr_test_give_wid 13; vr_test_give_flags "
+                                          "11520; impulse 149\n"
+                                : c.kind == Kind::TwoHanded
                                     ? "impulse 150; impulse 170; wait; wait; impulse 160\n"
                                     : "impulse 150; impulse 170; wait; wait; impulse 174; wait; wait; impulse 154\n");
                 if (c.kind == Kind::DualOff)
@@ -314,6 +329,26 @@ void frame()
             }
             break;
         case Step::Hang:
+            // (flatspear) the drawn off hand where climb drew it on its hold, not pulled back onto the weapon after
+            if (st.frames == 18 && c.kind == Kind::TwoHanded)
+            {
+                glm::vec3   off, offRot, palm;
+                const bool  posed = view::drawnHandPose(HAND_OFF, off, offRot);
+                const bool  held  = climb::drawnPalm(HAND_OFF, palm);
+                const float d     = posed && held ? glm::distance(off, palm) : -1.f;
+                check(d >= 0.f && d <= onHoldMost,
+                      va("the off hand drawn on its hold: %.1f units off its palm's place on it (at most %.0f; past its reach "
+                         "%.1f, share %.2f, on the pole %.2f)",
+                         d,
+                         onHoldMost,
+                         view::holdPulled(HAND_OFF),
+                         climb::drawnShare(HAND_OFF),
+                         flatsight::pinShare(HAND_OFF)));
+                if (st.shots)
+                {
+                    Cbuf_InsertText("screenshot\n");
+                }
+            }
             if (st.frames >= 36)
             {
                 Cbuf_InsertText("+jump\n");
@@ -392,12 +427,12 @@ QVR_DEBUG_CMD void test_f()
     {
         Con_Printf(
             "vr_climbhands_test [case]: flat-screen play (-flatscreenmode) in a game you host, on map vrropes "
-            "(cases 0-2: the rope) or vrtesthall (3-4: the ladder)\n");
+            "(cases 0-3: the rope) or vrtesthall (4-5: the ladder)\n");
         return;
     }
     st       = State{};
-    st.index = hall ? 3 : 0;
-    st.last  = hall ? caseCount - 1 : 2;
+    st.index = hall ? firstLadderCase : 0;
+    st.last  = hall ? caseCount - 1 : firstLadderCase - 1;
     q_strlcpy(st.freeHandWas, Cvar_VariableString("vr_climb_free_hand"), sizeof(st.freeHandWas));
     q_strlcpy(st.staminaWas, Cvar_VariableString("vr_climb_stamina"), sizeof(st.staminaWas));
     if (Cmd_Argc() > 1)
@@ -410,6 +445,7 @@ QVR_DEBUG_CMD void test_f()
         }
         st.index = st.last = only;
     }
+    st.shots = Cmd_Argc() > 2 && !Q_strcmp(Cmd_Argv(2), "shots");
     Cbuf_InsertText("vr_climb_stamina 0\nvr_climb_free_hand 1\n");
     enter(Step::Give);
 }

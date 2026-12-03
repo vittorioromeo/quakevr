@@ -303,6 +303,29 @@ extern RagFireStats ragfireStats;
 bool VR_AG_RagFireHolds (game::Ent g, game::Ent p);
 // ghostgun: an armed humanoid down past vr_agrunt_ragfire_downmax gets up (its prop's think, every frame it is down).
 void VR_AG_DownWatch (game::Ent g);
+// deathgun (vr_armedgrunt_deathgun.cpp): a dying armed humanoid holds its gun a while, last shots, then lets go.
+struct DeathGunStats
+{
+	int holds; // deaths holding on to their weapon
+	int atOnce; // deaths dropping it at once (sudden: lastWhy)
+	int released; // holds let go (lastWhy, lastHeld)
+	int grabbed; // weapons taken from a dead hand
+	int shots; // last shots fired
+	int heldBack; // last shots held back (a blast too near it)
+	int lastShots; // the last hold's last shots to come
+	float lastHeld; // s the last let-go held it
+	float lastOff; // deg the last last shot was off its killer
+	float mostOff; // deg the wildest
+	char lastWhy[64]; // why the last drop at once, or the last let-go
+};
+extern DeathGunStats deathgunStats;
+extern bool agDyingShot; // a last shot being fired (VR_AG_ShootProp: no friend hold)
+bool VR_AG_DeathGunBegin (game::Ent g);
+bool VR_AG_DeathGunFrame (game::Ent g, game::Ent p);
+void VR_AG_DeathGunGrab (game::Ent g, game::Ent p, game::Ent pl, float h);
+void VR_AG_DeathGunTestsBegin (float t); // (vr_agrunt_test t begins: deathgun off for the tests before it but 271)
+void VR_AG_DeathGunTestsEnd (); // (... over: as it was)
+void VR_AGDG_Frame (); // (vr_armedgrunt_deathgun_test.cpp: hand-written)
 void VR_AGGG_Frame (); // (vr_armedgrunt_ghostgun_test.cpp: hand-written)
 void VR_AGRS_Frame (); // (vr_armedgrunt_ragspring_test.cpp: hand-written)
 void VR_AGGB_Frame (); // (vr_armedgrunt_gunbody_test.cpp: hand-written)

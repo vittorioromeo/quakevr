@@ -22,9 +22,7 @@ struct qgv_vr_armedgrunt_ragfire
 	int _79[537];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
-	int _618[15];
-	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[964];
+	int _618[980];
 	float cvarh_vr_agrunt_debug; // 1598
 	int _1599[91];
 	float cvarh_vr_agrunt_ragfire_aim; // 1690

@@ -506,6 +506,10 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_agrunt_test 259 (vrtesthall): a shotgun grunt knocked down five times: told of you while down, its "
                   "knockdown's think taken, disarmed, its gun hidden, kept down 40 s. It never fires a gun it does not "
                   "hold drawn, and is up on time or by Ragfire: Most Time Down (vr_agrunt_ragfire_downmax)."),
+        command("Armed Grunts: Dying With Their Gun", "vr_agrunt_test 271")
+            .help("vr_agrunt_test 271 (vrtesthall): a shotgun grunt killed seven ways: an ordinary death (it holds its gun "
+                  "a moment, then lets go), with last shots, by an explosion, beheaded, gibbed (dropped at once), its gun "
+                  "grabbed from its dead hand, and with Hold Their Gun Dying off (vr_agrunt_deathgun)."),
         command("Armed Grunts: Downed Aim Springiness", "vr_agrunt_test 264")
             .help("vr_agrunt_test 264 (vrtesthall): a grunt, an enforcer and a crossbow knight on their backs aiming at "
                   "you: you jump round them (fire held, then firing), then walk round them. Prints each gun's overshoot, "
