@@ -66,6 +66,9 @@ Flat-screen or VR: In a game hosted by someone else, turn the flat mantle or the
 VR: On someone else's server, slide (the turning stick pulled down while running): your view drops and your body leans into the slide as it does when you host. {tags:vr,multiplayer} {test:mp_predictslide}
 VR: On someone else's server, take fall or lava damage: the blood at the edges of your view comes from all sides, not from one random side. {tags:vr,multiplayer} {test:mp_prefs}
 Flat-screen: Swimming at the surface of a pool, jump at a low ledge or a rope hanging in the water: you mantle onto the ledge or take the rope. {tags:flatscreen} {test:pool_ladder}
+Flat-screen: with Immersive reloading, fire a few nails, switch weapon away and back: the nailgun comes back with the same clip (no free reload); in a holster reload mode it comes back full {tags:flatscreen,weapons} {test:flat_reload}
+VR: holster a lava nailgun, a plasma thunderbolt or an AD Widowmaker: its ammo screen shows your count of its ammo, not "--" {tags:vr,weapons,mods} {test:holster_ammo}
+VR: in deathmatch with a bot holding an axe, it now swings it two-handed (heavier blows); steadying your gun with the off hand makes it harder to knock or pull out of your hands {tags:vr,multiplayer,weapons} {test:mp_disarm}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
