@@ -326,6 +326,19 @@ void VR_AG_DeathGunGrab (game::Ent g, game::Ent p, game::Ent pl, float h);
 void VR_AG_DeathGunTestsBegin (float t); // (vr_agrunt_test t begins: deathgun off for the tests before it but 271)
 void VR_AG_DeathGunTestsEnd (); // (... over: as it was)
 void VR_AGDG_Frame (); // (vr_armedgrunt_deathgun_test.cpp: hand-written)
+// altammo (vr_armedgrunt_altammo.cpp): an armed humanoid spawning with its weapon's alternative ammo by a chance.
+struct AltAmmoStats
+{
+	int rolled; // spawns rolled for it (a weapon taking one, a chance above 0)
+	int loaded; // spawns loaded with it (rolled under the chance, or the toolgun's Alt Ammo)
+};
+extern AltAmmoStats altAmmoStats;
+float VR_AG_AltAmmoTakes (float wid, game::Ent inst); // 1: weapon wid (record inst, or world) takes an alternative ammo here
+float VR_AG_AltAmmoChance (float skill, float arena, float wave); // the chance one spawns with it: the skill's, the wave's
+void VR_AG_AltAmmoRoll (game::Ent g, float want, float* flags, game::Ent inst, float want2, float* flags2); // (VR_AM_Spawn)
+void VR_AG_AltAmmoTestsBegin (float t); // (vr_agrunt_test t begins: the chance 0 for the tests before it but 277)
+void VR_AG_AltAmmoTestsEnd (); // (... over: as it was)
+void VR_AGAA_Frame (); // (vr_armedgrunt_altammo_test.cpp: hand-written)
 void VR_HUMS_Frame (); // (vr_humscheme_test.cpp: hand-written)
 void VR_AGGG_Frame (); // (vr_armedgrunt_ghostgun_test.cpp: hand-written)
 void VR_AGRS_Frame (); // (vr_armedgrunt_ragspring_test.cpp: hand-written)

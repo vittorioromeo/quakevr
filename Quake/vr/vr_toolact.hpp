@@ -56,6 +56,7 @@ inline constexpr int spawnStrung    = 1 << 5; // a two-point rope or pole: strun
 inline constexpr int spawnPlaced    = 1 << 6; // a rope hung as the tool hangs one (climbrope::toolgunPlaced)
 inline constexpr int spawnQuiet     = 1 << 7; // no console line
 inline constexpr int spawnSettings  = 1 << 8; // `settings` are the creator's (a ladder's, a rope's): else the server's
+inline constexpr int spawnAltAmmo   = 1 << 9; // an armed monster's weapons loaded with their alternative ammo (altammo)
 
 inline constexpr int blobSize      = 1536; // a box's text (brushes::toText), newlines as spaces
 inline constexpr int settingsCount = 12;   // a ladder's (ladders::toNumbers) or a rope's (climbrope::SpawnSettings)

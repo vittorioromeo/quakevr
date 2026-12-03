@@ -55,6 +55,7 @@
 #include "vr_engine_render.hpp"
 #include "vr_hands.hpp"
 #include "vr_posing.hpp"
+#include "vr_agaltammo.hpp"
 #include "vr_agpose_shared.h"
 #include "vr_seat.hpp"
 #include "vr_mem.hpp"
@@ -449,6 +450,7 @@ struct ArmourChoice
 {
     float armour{0.f}, pieces{0.f}, infected{0.f}, elite{0.f};
     float beastArmour{5.f}, beastPieces{0.f};
+    bool  altAmmo{false}; // (altammo) its weapons loaded with their alternative ammo: the Spawn action's spawnAltAmmo
 };
 
 [[nodiscard]] ArmourChoice armourNow()
@@ -460,6 +462,7 @@ struct ArmourChoice
     ac.elite       = vr_toolgun_armed_elite.value;
     ac.beastArmour = vr_toolgun_beast_armor.value;
     ac.beastPieces = vr_toolgun_beast_pieces.value;
+    ac.altAmmo     = vr_toolgun_armed_altammo.value != 0.f;
     return ac;
 }
 
@@ -2965,7 +2968,8 @@ void armedDefaults()
           &vr_toolgun_armed_armor,
           &vr_toolgun_armed_pieces,
           &vr_toolgun_armed_infected,
-          &vr_toolgun_armed_elite})
+          &vr_toolgun_armed_elite,
+          &vr_toolgun_armed_altammo})
     {
         Cvar_SetQuick(cv, cv->default_string ? cv->default_string : "0");
     }
@@ -3134,6 +3138,84 @@ void armedEliteTest_f()
     qvr::testkit::verdict("toolgun elite test",
                           passed,
                           failed + (vr_toolgun_armed_elite.value != 0.f || vr_toolgun_armed_infected.value != 0.f ? 1 : 0));
+}
+
+// vr_toolgun_armed_altammo_test (altammo, ROUND26.md "altammo"): the Armed Humanoid page's Alt Ammo through the Spawn
+// action as the panel sends it (spawnAction, served: spawnAltAmmo): a grenade launcher grunt (multi grenades, Quake
+// VR's own: every game) loaded with them only with Alt Ammo on, Elite on or off; a shotgun grunt (none) never; each
+// removed after. Ends on "toolgun altammo test: N passed, M failed".
+void armedAltAmmoTest_f()
+{
+    TOOLACT_HOST_ONLY("a console test command: the host's own spawns");
+    const toolact::HostScope   host;
+    int                        passed = 0, failed = 0;
+    const progs::FieldOffsets& f = fields();
+    armedRefresh();
+    if (!sv.active || !armedCat.valid || armedCat.kindCount < 1 || f.vr_ag_prop < 0 || f.weaponflags < 0)
+    {
+        Con_Printf("toolgun altammo test: FAIL: a game with the armed monsters' table and the armed grunts' fields\n");
+        qvr::testkit::verdict("toolgun altammo test", passed, 1);
+        return;
+    }
+    glm::vec3 at{0.f}, angles{0.f};
+    {
+        const progs::ServerVm vm;
+        const edict_t*        player = progs::playerEdict();
+        const float           yaw    = glm::radians(player->v.angles[1]);
+        at                           = glm::vec3{player->v.origin[0] + za::cos(yaw) * 200.f,
+                                                 player->v.origin[1] + za::sin(yaw) * 200.f,
+                                                 player->v.origin[2] + 8.f};
+        angles                       = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
+    }
+    constexpr int codes[2] = {8, 4}; // (WID_GRENADE_LAUNCHER, WID_SHOTGUN)
+    for (const int code : codes)
+    {
+        for (int combo = 0; combo < 4; combo++)
+        {
+            const bool alt = (combo & 1) != 0, elite = (combo & 2) != 0;
+            Cvar_SetValueQuick(&vr_toolgun_armed_kind, 0.f);
+            Cvar_SetValueQuick(&vr_toolgun_armed_weapon, static_cast<float>(code));
+            Cvar_SetValueQuick(&vr_toolgun_armed_weapon2, 0.f);
+            Cvar_SetValueQuick(&vr_toolgun_armed_elite, elite ? 1.f : 0.f);
+            Cvar_SetValueQuick(&vr_toolgun_armed_altammo, alt ? 1.f : 0.f);
+            toolgun::armed::choose();
+            toolact::Action a = spawnAction(tg().sel, at, angles);
+            a.flags |= toolact::spawnQuiet;
+            const toolact::Result r   = toolact::submitHost(a);
+            int                   wid = -9, flags = -9;
+            {
+                const progs::ServerVm vm;
+                edict_t* const        e = r.ok && r.num > 0 && r.num < qcvm->num_edicts ? EDICT_NUM(r.num) : nullptr;
+                edict_t* const        p = e && !e->free ? PROG_TO_EDICT(progs::fieldInt(e, f.vr_ag_prop)) : nullptr;
+                if (p && p != qcvm->edicts && !p->free)
+                {
+                    wid   = static_cast<int>(p->v.weapon);
+                    flags = static_cast<int>(progs::fieldFloat(p, f.weaponflags));
+                }
+            }
+            const bool loaded = flags >= 0 && (flags & 1) != 0; // (QVR_WPNFLAG_USE_SECONDARY_AMMO)
+            const bool ok     = wid == code && loaded == (alt && code == 8);
+            Con_Printf("toolgun altammo test: %s: weapon %d (spawned holding %d), alt ammo %d, elite %d: loaded %d\n",
+                       ok ? "PASS" : "FAIL",
+                       code,
+                       wid,
+                       alt,
+                       elite,
+                       loaded);
+            (ok ? passed : failed)++;
+            if (r.ok && r.num > 0)
+            {
+                hostRemove(r.num, true);
+            }
+        }
+    }
+    armedDefaults();
+    Con_Printf("toolgun altammo test: the choices back to alt ammo %g, elite %g\n",
+               vr_toolgun_armed_altammo.value,
+               vr_toolgun_armed_elite.value);
+    qvr::testkit::verdict("toolgun altammo test",
+                          passed,
+                          failed + (vr_toolgun_armed_altammo.value != 0.f || vr_toolgun_armed_elite.value != 0.f ? 1 : 0));
 }
 
 // The armour test's beasts (ROUND26.md, "toolbeast"): the Monsters page's Armour and Pieces (vr_toolgun_beast_armor,
@@ -3704,6 +3786,7 @@ void qvr::toolgun::registerCommands()
     Cmd_AddCommand("vr_toolgun_armed_armor_test", armedArmourTest_f);
     Cmd_AddCommand("vr_toolgun_armed_infected_test", armedInfectedTest_f);
     Cmd_AddCommand("vr_toolgun_armed_elite_test", armedEliteTest_f);
+    Cmd_AddCommand("vr_toolgun_armed_altammo_test", armedAltAmmoTest_f);
     Cmd_AddCommand("vr_toolgun_menu", menu_f);
     Cmd_AddCommand("vr_toolgun_next", next_f);
     Cmd_AddCommand("vr_toolgun_unfreeze_all", unfreezeAll_f);

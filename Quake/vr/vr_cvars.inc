@@ -3194,6 +3194,10 @@ QVR_CVAR(vr_agrunt_deathgun_hold_max, "2.5", CVAR_ARCHIVE | QVR_RULE)   // s: ..
 QVR_CVAR(vr_agrunt_deathgun_shots_chance, "0.35", CVAR_ARCHIVE | QVR_RULE) // the chance a dying one holding a loaded gun squeezes off last shots as it falls (0 never)
 QVR_CVAR(vr_agrunt_deathgun_shots, "4", CVAR_ARCHIVE | QVR_RULE)        // its last shots: 1 to this many (random)
 QVR_CVAR(vr_agrunt_deathgun_wild, "20", CVAR_ARCHIVE | QVR_RULE)        // deg: its first last shot this far off at most, each next one half again wilder; its muzzle follows its falling arm (no aim correction)
+// Alternative ammo (altammo, his words 2026-12-04: QC-side vr_armedgrunt_altammo.cpp; docs/vr-port/ROUND26.md "altammo").
+QVR_CVAR(vr_agrunt_altammo_chance, "0.04", CVAR_ARCHIVE | QVR_RULE) // the chance on Normal an armed humanoid whose weapon has an alternative ammo (nails: lava nails; rockets: multi rockets; grenades: multi grenades; cells: plasma) spawns loaded with it: x0 on Easy, x2 on Hard, x3 on Nightmare
+QVR_CVAR(vr_agrunt_altammo_wave, "0.01", CVAR_ARCHIVE | QVR_RULE)   // ... in the arena instead: this chance a wave (wave 10: ten times it)
+QVR_CVAR(vr_agrunt_altammo_max, "0.35", CVAR_ARCHIVE | QVR_RULE)    // ... the chance at most (the skill's or the wave's)
 QVR_CVAR(vr_raggoals,"1", CVAR_ARCHIVE) // 1: an aiming ragdoll's gun, torso and head are goals (raggoals, docs/vr-port/RAGDOLL_GOALS.md: the gun at you above its shoulder in vr_raggoals_gun_time, its torso turned vr_raggoals_torso_angle in vr_raggoals_torso_time, its head facing you in vr_raggoals_head_time); 0 ragfire2/3's own drives
 // Armed ones parrying melee blows with their weapon (QC vr_armedgrunt_parry.qc; archive/ROUND22.md "Armed grunts parry").
 QVR_CVAR(vr_agrunt_parry, "1", CVAR_ARCHIVE | QVR_RULE)          // 1: an armed grunt or enforcer holding a weapon parries a melee blow (yours, a monster's) that meets its weapon first
@@ -4960,6 +4964,7 @@ QVR_CVAR(vr_toolgun_armed_weapon2, "0", CVAR_ARCHIVE | QVR_OWN)   // ... its lef
 QVR_CVAR(vr_toolgun_armed_armor, "0", CVAR_ARCHIVE | QVR_OWN)     // ... its armour (vr_agarmor.qc VR_AgArmor_Toolgun): 0 none, 1 green, 2 yellow, 3 red, 4 one of them at random
 QVR_CVAR(vr_toolgun_armed_infected, "0", CVAR_ARCHIVE | QVR_OWN)  // ... what it is infected with: a row of QC's VR_INFECT_ROWS (0 none; killed, it bursts and rises as that monster)
 QVR_CVAR(vr_toolgun_armed_elite, "0", CVAR_ARCHIVE | QVR_OWN)  // ... 1: an elite (QC vr_attrs.qc: much faster fire, reaction, aim and melee, 1.25x steps, shrugs pains; its own dye)
+QVR_CVAR(vr_toolgun_armed_altammo, "0", CVAR_ARCHIVE | QVR_OWN) // ... 1: its weapons loaded with their alternative ammo where they have one (lava nails, multi rockets and grenades, plasma: vr_armedgrunt_altammo.cpp); 0: never (no roll)
 QVR_CVAR(vr_toolgun_armed_pieces, "1", CVAR_ARCHIVE | QVR_OWN)    // ... its armour's pieces: 0 the cuirass and the helmet, 1 all ten, 2 random (the cuirass, the helmet and some of the rest)
 QVR_CVAR(vr_toolgun_beast_armor, "5", CVAR_ARCHIVE | QVR_OWN)     // the spawn panel's Monsters page: a beast's armour (the rottweiler, ogre, scrag, fiend: VR_AgArmor_Toolgun's 0-4 as vr_toolgun_armed_armor; 5 as the skill rolls, the skill's roll held otherwise)
 QVR_CVAR(vr_toolgun_beast_pieces, "1", CVAR_ARCHIVE | QVR_OWN)    // ... its pieces: 0 the core (its cuirass group and its helmet), 1 all its pieces, 2 random (the core and some of the rest)
