@@ -12,6 +12,7 @@
 [New: not yet sorted]
 
 # Session: Flat-screen
+Flat-screen or VR: with Natural Arms now on by default, walk along the armed humanoids' line-up and look at them holding shotguns, nail weapons, rocket launchers and lightning guns: their elbows and shoulders look natural in their stances (the elbows down and out, the wrists bent a little, no arm twisted or poking up), and two-handed holds keep both hands on the gun {tags:vr,flatscreen,enemies} {test:humscheme_lineup}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
