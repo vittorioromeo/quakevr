@@ -6,6 +6,8 @@
 // a liquid's: its surface's height is org_z). Unreliable, to every client, as particles.
 // The entities sent a wound this map: their removal is sent (onEdictFree).
 za::Vector<za::U8> woundsSent;
+// kicks: the wound events sent by entity number this map (woundEventsOn; tests).
+za::Vector<int> woundEventCounts; // seat-shared: the server's, one for every seat
 
 void sendWoundEvent(int num, const float* org, const float* dir, int kind, int amount, int extra); // (below)
 
@@ -46,6 +48,14 @@ void sendWoundEvent(int num, const float* org, const float* dir, int kind, int a
         woundsSent.resize(static_cast<za::SizeT>(num) + 1, 0);
     }
     woundsSent[static_cast<za::SizeT>(num)] = 1;
+    if (num >= 0)
+    {
+        if (num >= static_cast<int>(woundEventCounts.size()))
+        {
+            woundEventCounts.resize(static_cast<za::SizeT>(num) + 1, 0);
+        }
+        woundEventCounts[static_cast<za::SizeT>(num)]++;
+    }
 }
 
 // The wound a blade is in (QC VR_AxeStick_WoundRun; vr_bloodstream.cpp): void(entity blade, entity body, vector at,
