@@ -224,6 +224,11 @@ SeatView& seatView()
     return qvr::seat::part<SeatView>(qvr::seat::current(), qvr::seat::Part::View);
 }
 
+SeatView& seatViewOf(const int s)
+{
+    return s < 0 ? seatView() : qvr::seat::part<SeatView>(qvr::seat::at(s), qvr::seat::Part::View);
+}
+
 // `indexWithGrip`: the index finger closes with the grip too (a hand holding something that is not its own gun: a
 // foregrip, a blade, a box: its trigger does not fire, and the controller's has no sensor for a finger resting on it).
 [[nodiscard]] float targetCurl(const HandInput& in, int finger, bool indexWithGrip)

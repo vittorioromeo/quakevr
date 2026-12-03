@@ -12,6 +12,8 @@
 #include "gview/vr_wornpack.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "decls/combat.h"
+#include "vr_dmgflags.h"
 
 namespace
 {
@@ -1384,12 +1386,9 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	}
 	else
 	{
-		t0 = QCPP_SEQ (E (inflictor)->classname, qstr::vr_burn);
-		if (!QI (t0))
-		{
-			t1 = QCPP_SEQ (E (inflictor)->classname, qstr::vr_adflame);
-		}
-		if (t0 || t1)
+		// (sysdmg: a pure burn by its flags: a burn's ticks, AD's flame in a hand or a pyro's)
+		const int df = qc::VR_Hit_InflictorFlags (inflictor);
+		if ((df & dmgf::fire) != 0 && (df & dmgf::noImpulse) != 0)
 		{
 			// share = min(1, max(0, cvar_hget(cvarh_vr_worn_backpack_pool_fire)));
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_worn_backpack_pool_fire);

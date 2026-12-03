@@ -181,6 +181,14 @@ float VR_Hand_Free (Ent xPlayer, float xHand, float xAllow)
 		// return FALSE;
 		return 0.0f;
 	}
+	// sysweap (B Dual 3): a hand steadying its own weapon (weaponanygrip: on its hotspot or anywhere along it, its client's
+	// twohand::helpKind) is busy: closing on its foregrip never reads as a fresh free-hand grab (a PvP pull, a pickup).
+	// Callers allowing a busy hand or a hand on a gun's grip (VR_HANDFREE_BUSY, VR_HANDFREE_GUNGRIP) keep it free.
+	constexpr int allowBusy = 1, allowGunGrip = 8; // VR_HANDFREE_BUSY, VR_HANDFREE_GUNGRIP
+	if (!((int)xAllow & (allowBusy | allowGunGrip)) && bi::weaponanygrip (xPlayer, xHand) != 0.0f)
+	{
+		return 0.0f;
+	}
 	// float k = VR_Hand_Kind(xPlayer, xHand);
 	if (xHand == G->cVR_OffHand)
 	{

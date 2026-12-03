@@ -2028,6 +2028,13 @@ void VR_FlatReload_CycleOut (Ent self, float xHand, float xWeapon, float xWeapon
 		// return;
 		return;
 	}
+	// sysweap (B top 4): the switch's reload follows the reload mode: in Immersive (loaded by hand) a gun put away keeps
+	// its clip in its record and comes back with it (VR_FlatReload_CycleIn), no instant free reload; the holster modes
+	// (a gun put away at a holster reloads: their rule) keep it.
+	if (qc::VR_Reload_ImmersiveForInst (xWeapon, qc::VRGetEntWeaponInst (self, xHand)) != 0.0f)
+	{
+		return;
+	}
 	// float clip = VR_FlatReload_ClipBack(xHand, xWeapon, xWeaponFlags, FALSE);
 	// (sysauditB2: capped: the reserve never past its most; what doesn't fit stays in the gun's clip, its record's)
 	clip = qc::VR_FlatReload_ClipBack (self, xHand, xWeapon, xWeaponFlags, G->TRUE_);
@@ -2158,6 +2165,12 @@ void VR_FlatReload_CycleIn (Ent self, float xHand)
 	if ((t0 || t8) || !qc::VRIsWeaponReloadingEnabledFor (self, self, xHand))
 	{
 		// return;
+		return;
+	}
+	// sysweap (B top 4): Immersive: taken out with the clip it was put away with (VR_FlatReload_CycleOut), not filled
+	t11 = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
+	if (qc::VR_Reload_ImmersiveForInst (t11, qc::VRGetEntWeaponInst (self, xHand)) != 0.0f)
+	{
 		return;
 	}
 	// float clip = VRGetEntWeaponClip(self, xHand);

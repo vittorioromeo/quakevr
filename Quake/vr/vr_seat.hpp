@@ -161,6 +161,10 @@ enum class Part
     // sysaudit2:
     HolsterZones, // vr_holsterzones.cpp: the zones as the seat drew them, its hands' picks (hysteresis), drags
     MagHolster,   // vr_magholster.cpp: the seat's bind button presses and the return command, not yet polled
+    // sysseat:
+    PouchWobble, // vr_pouchitems.cpp: the rounds' wobble springs in the seat's own ammo pouch
+    PlayerGore,  // vr_playergore.cpp: the seat's own player's wounds' spots and drips, his capsules this frame
+    WoundsSeat,  // vr_wounds.cpp: the blood thrown onto the seat's own player this frame, the gibs flying round him
     Count
 };
 
@@ -243,6 +247,8 @@ void deskFrame();     // (vr_seatplay.cpp) once a host frame: the desk seat join
 [[nodiscard]] int serverSlot(int s);       // (vr_seatplay.cpp) the server slot seat s's loopback has (-1: none)
 void              registerMixedCommands(); // (vr_seatmixed_test.cpp) vr_seat_mixed_test
 void              mixedTestFrame();        // its per-frame step (CL_SeatFrame's)
+void              registerBloodTest();     // (vr_seatblood_test.cpp) vr_seat_blood_test (sysseat)
+void              bloodTestFrame();        // its per-frame step (the seats' test frame, vr_seatplay.cpp)
 
 // split11: a controller seat's binds for flat play on the buttons no flat key has (the triggers, A): each button's
 // command, given where seat 1's copied bindings leave the button unbound or as default.cfg has it (`stock`); the
@@ -277,7 +283,10 @@ enum class SharedFx
     Shells, // phase 8: the casings run (vr_shells.cpp; each seat ejects its own)
 };
 // Phase 8: the seat whose player is entity `ent` while seats are drawn in tiles (-1: none, or one seat).
-[[nodiscard]] int         seatOfPlayer(int ent);
+[[nodiscard]] int seatOfPlayer(int ent);
+// sysseat: the local seat whose player is server entity `ent` (seatOfPlayer, else seat 0 for the host's own player
+// with one seat), -1 for a remote client's or a bot's (the server's code then goes by what it knows).
+[[nodiscard]] int         localSeatOf(int ent);
 [[nodiscard]] inline bool sharedFxFirst(const SharedFx fx, const int key = 0)
 {
     return CL_SeatEffectFirst(SEATFX_VR, -(static_cast<int>(fx) + 1) * 65536 - key, nullptr) != 0;

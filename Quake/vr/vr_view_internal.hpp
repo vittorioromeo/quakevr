@@ -1345,8 +1345,9 @@ struct SeatView
     int  ammoPouchItems  = 0;     // the rounds placed in it (setupAmmoPouchItems: entities.ammoPouchItem's first)
     const entity_t* worldWeaponsNear[maxWorldWeapons]{}; // setupWorldWeapons' nearest, for their magazines (setupMagazines)
 };
-[[nodiscard]] SeatView& seatView(); // the current seat's (vr_view.cpp)
-inline double&          fingerFramesTime();
+[[nodiscard]] SeatView& seatView();        // the current seat's (vr_view.cpp)
+[[nodiscard]] SeatView& seatViewOf(int s); // seat s's (-1: the current seat's; sysseat: the server's code for a seat's player)
+inline double& fingerFramesTime();
 inline SsgDrawn (&ssgHolsters())[HolsterCount];
 inline const entity_t* (&worldSsgSource())[maxWorldSsgs];
 inline bool (&holsterLive())[HolsterCount];

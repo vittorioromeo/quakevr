@@ -1591,6 +1591,26 @@ void VR_Reload_Impact (Ent self, float xSpeed)
 	const FnFrame frame (fnum::VR_Reload_Impact);
 	float k, t0, t1;
 	int ternary, ternary_77502;
+	// systhrow (sysauditB Reloading 10): a magazine dropped or thrown (not a loose round) sounds as it lands, its kind's
+	// impact (a metal magazine's, a cell's); was silent. Its small damage is a light prop's (ROUND23 "Thrown magazines hit
+	// as light props": VR_Prop_Flung, now the one strike VR_Thrown_Strike), not added here.
+	if (self->vr_ammo_wid != 0.0f && self->vr_ammo_front == 0.0f)
+	{
+		constexpr float soundSpeed = 1.0f; // m/s: a magazine landing slower is silent
+		if (xSpeed < soundSpeed || G->time < self->vr_ammo_tink + 0.12f)
+		{
+			return;
+		}
+		self.set (&qfields::vr_ammo_tink, G->time);
+		// its kind: a cell (plasma, lava: a light tink, a round's) or a metal magazine (bullets, nails: the impact table's
+		// bash on metal, a round's tink if it has none)
+		const bool cell = self->vr_ammo_aid == G->AID_PLASMA_ || self->vr_ammo_aid == G->AID_LAVA_NAILS_;
+		const Str metal = cell ? qstr::empty : bi::impactsound (3.0f, 9.0f, 0.0f); // VR_MAT_METAL, VR_HIT_BASH
+		const Str snd = QCPP_SNE (metal, qstr::empty) ? metal : (cell ? qstr::vr_shell_tink2_wav : qstr::vr_shell_tink1_wav);
+		const float volume = qbi::min_ (1.0f, (0.3f + xSpeed * 0.12f) * qbi::cvar_hget (G->cvarh_vr_reload_volume));
+		qc::sound (self, 0.0f, snd, volume, 1.0f); // CHAN_AUTO, ATTN_NORM
+		return;
+	}
 	// if(self.vr_ammo_wid || self.vr_ammo_front || xSpeed < 0.6 || time < self.vr_ammo_tink + 0.12)
 	t0 = self->vr_ammo_wid;
 	t0 = t0 || self->vr_ammo_front;
@@ -7414,7 +7434,7 @@ float VR_Reload_PouchMagCount (float xWeapon, float xHave)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_PouchMagCount);
-	float most, each, ternary, ternary_77504;
+	float most, each;
 	// if(xHave <= 0 || !VR_Reload_UsesMag(xWeapon))
 	if (xHave <= 0.0f || !qc::VR_Reload_UsesMag (xWeapon))
 	{
@@ -7423,24 +7443,9 @@ float VR_Reload_PouchMagCount (float xWeapon, float xHave)
 	}
 	// float most = max(1, min(6, floor(cvar_hget(cvarh_vr_ammo_pouch_mags_max))));
 	most = qbi::max_ (1.0f, qbi::min_ (6.0f, qbi::floor (qbi::cvar_hget (G->cvarh_vr_ammo_pouch_mags_max))));
-	// float each = xWeapon == WID_NAILGUN ? 24 : (xWeapon == WID_NAILPISTOL ? 12 : 36); // (vr_pouchitems.cpp magsShown)
-	if (xWeapon == 6.0f)
-	{
-		ternary = 24.0f;
-	}
-	else
-	{
-		if (xWeapon == 29.0f)
-		{
-			ternary_77504 = qc::VR_NailPistol_MagSize (); // (sysauditB2: its magazine's own size, vr_nailpistol_mag)
-		}
-		else
-		{
-			ternary_77504 = 36.0f;
-		}
-		ternary = ternary_77504;
-	}
-	each = ternary;
+	// sysweap (B Reloading 5): a magazine holds the weapon's clip (the nail pistol's vr_nailpistol_mag: sysauditB2) (was:
+	// 24 the nailgun, 36 the others, as literals); vr_pouchitems.cpp magRounds draws the same.
+	each = qbi::max_ (1.0f, qc::WeaponIdToBaseClipSize (xWeapon));
 	// return min(most, floor((xHave + each - 1) / each));
 	return qbi::min_ (most, qbi::floor (((xHave + each) - 1.0f) / each));
 }
