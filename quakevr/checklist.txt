@@ -34,6 +34,8 @@ Flat-screen or VR: inspect the new AD Defender's Shotgun in your hand and held b
 Flat-screen: With Voice Notes on (Debug menu), hold M for a few seconds and talk: "REC 0:03  voice note" with a blinking red light shows at the top middle of the screen, the gun doesn't fire and you don't move; let go: "Voice note saved". In quakevr/notes the new .txt begins with "mode: flat-screen" and its screenshot (screenshots/, same name) shows the plain view without the REC line. {tags:flatscreen,recording} {test:start_shotgun}
 Flat-screen: Open the main menu (Escape), hold M and talk, let go: the note records and saves with the menu open (REC, then "Voice note saved"), and its screenshot shows the menu; in the console M just types. {tags:flatscreen,recording} {test:hub_start}
 Flat-screen or VR: Record a voice note in VR (off hand at the mouth, hold Y) and one on the flat screen (hold M): the VR note's .txt begins with "mode: VR", the flat one's with "mode: flat-screen"; in VR the floating REC appears only after the screenshot and "Voice note saved" floats where it was. {tags:vr,flatscreen,recording} {test:start_shotgun}
+Flat-screen: swing the axe at the CUT ME rope from a step or two away (aim at it, the overhead swing): it parts with a slanted cut face; the sword cuts it too from a little further back, a gun only pushes it. {tags:flatscreen,weapons} {test:ropecut}
+Flat-screen: walk into a rope holding the spear: the hand on the pole lets go of it and takes the rope, and goes back onto the pole after you jump off (check the rocket launcher too). {tags:flatscreen,weapons} {test:flat_rope_spear}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
