@@ -126,9 +126,13 @@ def pump():
     p.cmd(3.7, "+grabmain")
     p.check(3.9, "held 2")
     p.check(3.9, "mark")
+    # (bugsweep2: run held, +speed: the pump is full at the run's move (vr_climb.cpp pumpFullMove 400); since the Walk
+    # default (cl_alwaysrun 0) the forward key alone pumps half: 238 of 250)
+    p.cmd(3.9, "+speed")
     p.cmd(3.9, "+forward")
     p.check(9.9, "swing 250")
     p.cmd(9.9, "-forward")
+    p.cmd(9.9, "-speed")
     p.check(9.95, "held 2")
     p.check(10.0, "done")
     return p
