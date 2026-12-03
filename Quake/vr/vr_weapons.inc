@@ -618,6 +618,10 @@ QVR_WEAPON_KEY(PickupTier, "pickup_tier")
 // New keys: no migration.
 QVR_WEAPON_KEY(Hands, "hands")
 QVR_WEAPON_KEY(Melee, "melee")
+// sysbayonet (B Embed 12): 1: heated in a fire, an incandescent blade (QC vr_hotblade.cpp VR_HotBlade_Heatable, before a
+// list of weapon ids: the axe, the swords and AD's blades, the dagger, the spear, the crowbar, the Super Axe, the
+// chainsaw). A gun with a bayonet on it heats by the bayonet (its record). New keys: no migration.
+QVR_WEAPON_KEY(Heatable, "heatable")
 #endif
 
 

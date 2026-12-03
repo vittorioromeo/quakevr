@@ -11,6 +11,7 @@ defaults
 {
     hands "0" // How many hands (vr_weapons.inc): 0 any, 1 one hand only, 2 two required, 3 pairable
     melee "0" // 1: swung (flat play's melee stance; a grunt pairs blades with blades)
+    heatable "0" // 1: heated in a fire, an incandescent blade (vr_hotblade; a gun with a bayonet: by the bayonet)
     pickup_tier "-2" // Randomized Pickups: the weapon tier of its map pickup (0..3); -1 never swapped; -2 not classified
     2h_fxd_hp "0"
     2h_fxd_hr "0"
@@ -373,6 +374,7 @@ defaults
 // slot 0: progs/v_axe.mdl (vr_wofs_*_01)
 weapon 0
 {
+    heatable "1"
     hands "3"
     melee "1"
     embed "2"
@@ -1818,6 +1820,7 @@ weapon 17
 // slot 18: progs/v_ksword.mdl (vr_wofs_*_19)
 weapon 18
 {
+    heatable "1"
     hands "3"
     melee "1"
     embed "1"
@@ -1902,6 +1905,7 @@ weapon 18
 // slot 19: progs/v_hksword.mdl (vr_wofs_*_20)
 weapon 19
 {
+    heatable "1"
     hands "3"
     melee "1"
     embed "1"
@@ -1982,6 +1986,7 @@ weapon 19
 // slot 20: progs/v_chainsaw.mdl (vr_wofs_*_21)
 weapon 20
 {
+    heatable "1"
     hands "2"
     melee "1"
     // VR: the ogres' chainsaw (Misc/quakevr/make_chainsaw.py): the model's origin is the middle of its rear handle's back
@@ -2303,6 +2308,7 @@ weapon 22
 // slot 23: progs/v_crowbar.mdl (vr_wofs_*_24)
 weapon 23
 {
+    heatable "1"
     hands "3"
     melee "1"
     // VR: the crowbar (Misc/quakevr/make_crowbar.py; vr_wofs_version 29): laid where the knights' swords are, so the
@@ -2394,6 +2400,7 @@ weapon 23
 // slot 24: owned/mg3/progs/v_hammer.mdl (vr_wofs_*_25)
 weapon 24
 {
+    heatable "1"
     ammo "4" // cells (sysweap: the server's ammo id)
     hands "2"
     melee "1"
@@ -3321,6 +3328,7 @@ weapon 32
 // slot 33: progs/v_shadaxe3.mdl#vr (vr_wofs_*_34)
 weapon 33
 {
+    heatable "1"
     hands "3"
     melee "1"
     pitch "13.5"
@@ -3953,6 +3961,7 @@ weapon 39
 // slot 40: progs/w_dfurysword1.mdl#melee (vr_wofs_*_41)
 weapon 40
 {
+    heatable "1"
     hands "3"
     melee "1"
     embed "1"
@@ -4055,6 +4064,7 @@ weapon 40
 // slot 41: progs/w_dknightsword.mdl#melee (vr_wofs_*_42)
 weapon 41
 {
+    heatable "1"
     hands "3"
     melee "1"
     embed "1"
@@ -4137,6 +4147,7 @@ weapon 41
 // slot 42: progs/w_zombiesword.mdl#melee (vr_wofs_*_43)
 weapon 42
 {
+    heatable "1"
     hands "3"
     melee "1"
     embed "1"
@@ -4219,6 +4230,7 @@ weapon 42
 // slot 43: progs/w_dguardsword.mdl#melee (vr_wofs_*_44)
 weapon 43
 {
+    heatable "1"
     hands "3"
     melee "1"
     embed "1"
@@ -4301,6 +4313,7 @@ weapon 43
 // slot 44: progs/w_ogreham.mdl#melee (vr_wofs_*_45)
 weapon 44
 {
+    heatable "1"
     hands "2"
     melee "1"
     2h_fxd_hp "-1.5"
@@ -4387,6 +4400,7 @@ weapon 44
 // slot 45: progs/w_ogremac.mdl#melee (vr_wofs_*_46)
 weapon 45
 {
+    heatable "1"
     hands "2"
     melee "1"
     2h_fxd_hp "-1.5"
@@ -4481,6 +4495,7 @@ weapon 45
 // slot 46: progs/sword.mdl#melee (vr_wofs_*_47)
 weapon 46
 {
+    heatable "1"
     hands "2"
     melee "1"
     embed "1"
@@ -4566,6 +4581,7 @@ weapon 46
 // slot 47: progs/w_dprincesword.mdl#melee (vr_wofs_*_48)
 weapon 47
 {
+    heatable "1"
     hands "3"
     melee "1"
     embed "1"
@@ -4649,6 +4665,7 @@ weapon 47
 // slot 48: progs/w_justicesword.mdl#melee (vr_wofs_*_49)
 weapon 48
 {
+    heatable "1"
     hands "3"
     melee "1"
     embed "1"
@@ -4732,6 +4749,7 @@ weapon 48
 // slot 49: progs/w_judgesword.mdl#melee (vr_wofs_*_50)
 weapon 49
 {
+    heatable "1"
     hands "3"
     melee "1"
     embed "1"
@@ -4816,6 +4834,7 @@ weapon 49
 // slot 50: progs/w_blueflail.mdl#melee (vr_wofs_*_51)
 weapon 50
 {
+    heatable "1"
     hands "3"
     melee "1"
     2h_fxd_hp "-1.5"
@@ -4899,6 +4918,7 @@ weapon 50
 // slot 51: progs/v_dagger.mdl (vr_wofs_*_52)
 weapon 51
 {
+    heatable "1"
     hands "3"
     melee "1"
     // The dagger (QC VR_SWORDKIND_DAGGER: the knight's sword, WID_SWORD, of its kind; Misc/quakevr/make_dagger.py, then
@@ -5227,6 +5247,7 @@ weapon 53
 // slot 55: progs/dw_lance.mdl#vr (vr_wofs_*_56)
 weapon 55
 {
+    ammo "4" // cells (sysbayonet: the Crystal Lance's, slot 53's: Dwell's lightning gun, WID_LIGHTNING)
     hands "3"
     // Dwell support (dwellwpn2, lancespear): the Crystal Lance as a plain pole held like a spear (vr_dw_lance_pole),
     // made from Dwell's world model as it loads (vr_adweapons.cpp recipes): no handle, no button, no ammo screen; its
@@ -5380,6 +5401,7 @@ weapon 55
 // slot 56: progs/dw_rotary.mdl#vr (vr_wofs_*_57)
 weapon 56
 {
+    ammo "1" // shells (sysbayonet: the Rotary Shotgun's, slot 52's: Dwell's super shotgun, WID_SUPER_SHOTGUN)
     hands "3"
     // Dwell support (dwellwpn3): Dwell's Rotary Shotgun held as a gauntlet (vr_dw_rotary_gauntlet), made from its view
     // model as it loads (vr_adweapons.cpp recipes), laid round the super nailgun's hand inside the super nailgun's
@@ -5466,6 +5488,7 @@ weapon 56
 // slot 57: progs/v_spear.mdl (vr_wofs_*_58)
 weapon 57
 {
+    heatable "1"
     hands "0"
     melee "1"
     // The spear (QC VR_SWORDKIND_SPEAR: the knight's sword, WID_SWORD, of its kind; Misc/quakevr/make_spear.py; archive/ROUND25.md

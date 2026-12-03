@@ -286,6 +286,10 @@ void VR_Attach_Put (Ent p, float xGunHand, Ent xProp)
 	}
 	// inst.wi_attach = kind;
 	Ent (inst).set (&qfields::wi_attach, kind);
+	// sysbayonet (B Embed 9): the loose bayonet's record (its blood's id, its heat) kept on the gun's while it is fitted,
+	// as a dagger's is; the prop itself goes (no rigid body or classname left to find), made again on it taken off
+	Ent (inst).set (&qfields::wi_attach_inst, E (xProp)->weaponinst);
+	xProp.set (&qfields::weaponinst, G->world);
 	// VR_Carry_Forget(xProp);
 	qc::VR_Carry_Forget (xProp);
 	// remove(xProp);
@@ -425,6 +429,9 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 	e = bi::spawn ().ofs ();
 	// setorigin(e, at);
 	bi::setorigin (Ent (e), at);
+	// sysbayonet (B Embed 9): the bayonet's own record back on it (its blood, its heat), else vr_bayonet makes one
+	Ent (e).set (&qfields::weaponinst, E (inst)->wi_attach_inst);
+	Ent (inst).set (&qfields::wi_attach_inst, G->world);
 	// entity oldSelf = self;
 	// self = e;
 	{

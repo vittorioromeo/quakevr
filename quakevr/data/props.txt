@@ -49,6 +49,7 @@ defaults
     snap "1"
     melee_dmg "1"
     throw_dmg "1"
+    heatable "0" // 1: heated in a fire held in the hand, as a heatable weapon (sysbayonet: the loose bayonet)
     handle_from "0"
     handle_to "0"
     handle_tilt "25"
@@ -825,4 +826,10 @@ prop 71
     // thrown (wpnany: a makeshift dagger, point first, sticking): its damage about half the dagger's thrown the same way
     // (vr_systems_test 43: the dagger's below vr_dagger_damage, this one's as a 0.45 kg prop's times this)
     throw_dmg "3"
+    // its held stab about half the dagger's, as its throw is (14.7 vs 31.8: 0.46; sysbayonet, B Embed 15). The stab
+    // as a carried prop lags the hand (x0.73 of its speed) and is a club blow of 0.45 kg: 1 gave 0.38 of the dagger's
+    // blow (5.1 vs 13.3), 1.2 gives 0.46 (vr_systems_test 56 measures it)
+    melee_dmg "1.2"
+    // steel: heated in a fire as a blade is (sysbayonet, B Embed 12; on a gun it heats too: its record goes with it)
+    heatable "1"
 }

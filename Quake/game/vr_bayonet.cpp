@@ -101,6 +101,13 @@ void vr_bayonet (Ent self)
 	qc::SetThrownWeaponDisappearOnHit (self, G->cVR_OffHand);
 	// VR_Carry_Setup(self); // carried, nudged, thrown; a rigid body (vr_rigid 1)
 	qc::VR_Carry_Setup (self);
+	// sysbayonet (B Embed 9/12): its own record (.weaponinst, a weapon record of no weapon): its id keys its blood (the
+	// client's masks) and holds its heat (wi_heat); fitted on a gun it is kept there (.wi_attach_inst, vr_attach.cpp) and
+	// comes back on it when taken off. One already set (taken off a gun) is kept.
+	if (self->weaponinst == G->world)
+	{
+		self.set (&qfields::weaponinst, qc::WeaponInst_New (0.0f));
+	}
 	// };
 }
 } // namespace qc
