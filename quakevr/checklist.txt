@@ -25,6 +25,9 @@ Flat-screen: three players in the Grid layout: the empty fourth quarter is black
 Flat-screen: four splitscreen players without four controllers: Debug > Splitscreen: Fill to 4 Players (or the console's seat_fill 4) adds pretend players in a local coop or deathmatch game; seat_fill 1 sends them away. {tags:flatscreen,splitscreen} {test:split_coop}
 Flat-screen: draw the shotgun, fire a shot or two, press F7 for the toolgun, then F7 again: the shotgun is back with the rounds it had (not 0), fires, and reloads normally. Try again with a weapon key or a holster key instead of the second F7 {tags:flatscreen,weapons} {test:flat_toolgun}
 Flat-screen or VR: drop a pistol with a few rounds near an unarmed grunt: it picks it up and fires exactly those rounds before its reload animation; kill it and pick the gun up: it has what it had left. Drop an empty gun: a grunt with spare rounds reloads it before its first shot, one with none picks it up, throws it away at once and leaves it alone {tags:vr,flatscreen,enemies,weapons} {test:agrunt_pickup}
+Flat-screen: climb a rope with the axe in your main hand: the hand on the rope is closed round it (a fist, not open), and the axe's swing whooshes while you hang. {tags:flatscreen,weapons} {test:flat_rope_axe}
+Flat-screen: hanging on a rope with the axe, look down and swing: it chops the rope under your hand (you keep hanging, the end falls); climb another and look up and swing: it chops over your hand and you fall holding the piece. {tags:flatscreen,weapons} {test:flat_rope_axe}
+Flat-screen or VR: in Dawn of the Machine (MG3) map6, grab the map's own hanging rope ahead (MG's rope model) and climb it like a pole: one rope drawn, not two. {tags:vr,flatscreen,mods} {test:mg3_rope}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
