@@ -100,6 +100,8 @@ Flat-screen or VR: in coop, kill an enforcer with a player who lacks the nailgun
 Take one of Arcane Dimensions' artifacts (Sharp Shooter, Jump Boots, the Tome) or a custom key in a hand: it stays held like a Quad or a key, goes into a holster when let go there, and AD's green or yellow armour is worn by letting go of it at the chest. {tags:vr,mods} {test:sysitems2_pickups}
 Flat-screen: aim at a key, a powerup or an AD artifact out of walking reach (on a ledge) and press Grab: it is taken as a VR hand's touch takes it; a health box at full health is left where it is. {tags:flatscreen} {test:sysitems2_pickups}
 Flat-screen: in vrtesthall's pool, swim at the surface into a hanging rope (it is taken), dive and swim into it under water at Ladder In Water: At The Surface (not taken), and swim up at the pool's east wall with jump held looking up (you mantle out onto the floor) {tags:flatscreen} {test:vr_flatwater_test}
+VR: a loose bayonet held in a torch's fire glows and its stab sets a monster alight; fit it on a gun and take it off again: still hot and still bloody {tags:vr,weapons} {test:attach_bayonet}
+Flat-screen or VR: stab a grunt with the loose bayonet held in the hand: about half the dagger's damage {tags:vr,flatscreen,weapons} {test:bladeprop}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

@@ -18852,6 +18852,31 @@ Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: B top
   A Armed 9 (AI reload time = the weapon's own reload duration x the cvar) needs a per-weapon duration the game doesn't
   have (the player's reload is physical in VR and uniform in flat): his numbers or a new weapons.txt key first.
 
+## sysbayonet: the loose bayonet's stab, heat and record; bots' two hands from the hands key (branch agent/sysbayonet, 2026-12-04)
+
+Systems audit part B items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md):
+- Embed 15: test 56's "213 vs 217" was a measuring error: the grunt is at 800 health by the blow, the test subtracted
+  from the 1000 it set, so both blades read ~200 high (melee_dmg 0.47 moved only the real part). The real blows were
+  5.1 (bayonet: a 0.45 kg club blow, the carried prop lagging the hand: x0.73) vs 13.3 (dagger): 0.38. Test 56 now
+  measures the health just before the blow (noteBefore/stabHurt) and checks the ratio (0.36..0.56); props.txt bayonet
+  melee_dmg 1.2 makes it 0.47 (8 vs 17), the throw's 0.46.
+- Embed 12: `heatable` key (vr_weapons.inc Key::Heatable, vr_props.inc Heatable): weapons.txt slots 0, 18-20, 23, 24
+  (25 inherits), 33, 40-51, 57 (the old list: axe, swords and AD blades, dagger, spear, crowbar, Super Axe, chainsaw);
+  props.txt the loose bayonet. VR_HotBlade_Heatable reads the key. A gun with a bayonet heats at its muzzle and a
+  carried heatable prop at its middle (VR_HotBlade_HandTick, one point), each on the bayonet's record; HotIn (blow
+  damage, ignite), ThingHot (thrown), Lying (glow, quench of loose bayonets) read the same records.
+- Embed 9: the loose bayonet has its own record (.weaponinst, made in vr_bayonet): its id keys its blood masks on the
+  client and holds its heat. VR_Attach_Put keeps it on the gun as .wi_attach_inst (as a dagger's; the engine already
+  sends any attachment's record id, so its blood is drawn on the fitted bayonet); TakeOff puts it back on the new loose
+  bayonet. The prop entity itself still goes (no rigid body or classname to hide). Lost on a level change (packing keeps
+  the kind only) and on WeaponInst_Clone (copies wi_attach, not wi_attach_inst): a new record then.
+- Bots: bot_two_handed reads VR_WeaponHands: a swung weapon with hands 2, a pole weapon, not hands 1; the axe kept by
+  name (its key is Pairable: the old list had it two-handed). Same answers as the old list for every weapon id and AD
+  kind with its own model (test 79).
+- dw_lance / dw_rotary (slots 55, 56): ammo 4 (the Crystal Lance is Dwell's lightning gun) and 1 (the Rotary, its SSG).
+- Tests: vr_systems_test 79 (vr_sysbayonet_test.cpp, e1m1, synchronous) 9/0; 56 9/0 (seeded); attach_test.sh 55/0.
+- Open: a bayonet gun's heat isn't drawn (vr_hot_hud is fed for key-heatable weapons only: the engine would glow the
+  whole gun; the fitted bayonet's attachment entity needs its own glow in Quake/vr/vr_hotblade.cpp glowOf).
 ## sysitems2: one set of grab rules; AD's artifacts, keys and armour as hand pickups (branch agent/sysitems2, 2026-12-04)
 
 - **One VR_Grab_CanTake(player, e, how)** (sysaudit A Props 10; vr_wpnforcegrab.cpp, C++ only): how = VR_GRAB_HAND

@@ -53,6 +53,9 @@ QVR_PROP_KEY(SpringTwoHanded, "help_2h")
 QVR_PROP_KEY(SpringSnap, "snap")
 QVR_PROP_KEY(MeleeDamage, "melee_dmg")
 QVR_PROP_KEY(ThrowDamage, "throw_dmg")
+// sysbayonet (B Embed 12): 1: heated in a fire held in the hand, as a heatable weapon (QC vr_hotblade.cpp: its record,
+// .weaponinst, holds the heat): the loose bayonet. New keys: no migration.
+QVR_PROP_KEY(Heatable, "heatable")
 // Round 21, "Held props: grip modes, live offsets, palm grip, torch handle": Grip Mode 3's handle.
 QVR_PROP_KEY(HandleFrom, "handle_from") // where the fist may hold it along its long axis, units in its model's axes
 QVR_PROP_KEY(HandleTo, "handle_to")     // from its origin; both 0: the butt's half, short of its end
