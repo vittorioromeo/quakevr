@@ -17,13 +17,13 @@
 #
 # Laid in the AD rifle variants' model space (vr_adgunart.cpp: +x the barrel, +z up, +y the gun's left; the pistol grip
 # about the origin as the burst rifle's is, its bottom about z -4) and packed from the same corner (x -29.9,
-# y -6.170675, z -4.6), so slot 27's weapon settings (shared with the rocket and plasma soldiers' guns: its grip, its
-# muzzle anchor 33.15 0.02 8.08) and the armed humanoids' grips hold it as they held the old recoloured rifle. The
-# corner bounds it: the muzzle ring's flats are 6 from the axis (y >= -6.17).
+# y -6.170675, z -4.6), so its weapon settings (weapons.txt slot 59, its own since vr_wofs_version 84: slot 27's
+# values, its own anchors printed here: the muzzle, the bayonet's mount under the muzzle ring) and the armed humanoids'
+# grips hold it as they held the old recoloured rifle. The corner bounds it: the muzzle ring's flats are 6 from the
+# axis (y >= -6.17).
 #
-# Each part is drawn from the mockup's side view (x 570..1058, y 367..568; the muzzle right) in its pixels: along the
-# barrel KX units a pixel, across it KR (the barrel's width is the corner's; its length the slot's muzzle: the mockup's
-# proportions stretched a little along it, the front barrel 3.8 units longer).
+# Each part is drawn from the mockup's side view (x 570..1058, y 367..568; the muzzle right) in its pixels: KX units a
+# pixel along the barrel, KR across it (the barrel's width the corner's; the mockup's own stubby proportions).
 #
 # Usage: python Misc/quakevr/make_adgrenade.py [--out progs folder] [--skin preview.png]
 
@@ -168,13 +168,13 @@ def m_bore(x, y, at):
 # ---------------------------------------------------------------------------------------------------------------------
 # The launcher (the mockup's side view: the pistol grip's middle at x 790 the origin, the barrel's line at y 462).
 
-KX = 0.11  # units a mockup pixel along the barrel
+KX = 0.09  # units a mockup pixel along the barrel
 KR = 0.086  # units a mockup pixel across it
 GX, GY = 790.0, 462.0
-AXIS_Z = 8.08  # the barrel's line (slot 27's muzzle anchor's height)
-MUZZLE_X = 33.25  # the mouth's face (the anchor 0.1 inside it)
-FRONT_PX, BARREL_PX = 1058.0, 937.0  # the muzzle's face, the barrel's back (the barrel stretched between them)
-EXT = MUZZLE_X - (FRONT_PX - GX) * KX
+AXIS_Z = 8.08  # the barrel's line (the burst rifle's muzzle's height)
+FRONT_PX, BARREL_PX = 1058.0, 937.0  # the muzzle's face, the barrel's back
+EXT = 0.0  # (the front barrel as drawn: nothing added)
+MUZZLE_X = (FRONT_PX - GX) * KX  # the mouth's face (slot 59's muzzle anchor 0.1 inside it)
 OCT = math.cos(math.pi / 8)  # an octagon's flats' distance from its axis, its corners' 1
 
 
@@ -269,7 +269,9 @@ def launcher():
     b.lathe(g0, d, [(0.0, 0.0, m_iron), (0.0, rc, m_iron), (0.9, rc, m_iron), (0.9, rg, m_wrap(1.15)),
                     (L - 0.9, rg, m_iron), (L - 0.9, rc, m_iron), (L, rc, None)], S, up=(1.0, 0.0, 0.0), phase=ph,
             dens=1.4)
-    return b, {"muzzle_av": (MUZZLE_X, 0.0, AXIS_Z), "pistol grip": (0.0, 0.0, (gt + gb) / 2),
+    return b, {"muzzle_av": (MUZZLE_X - 0.1, 0.0, AXIS_Z),
+               "bayonet mount (mnt_x, mnt_z: under the muzzle ring)": (MUZZLE_X - 0.4, 0.0, AXIS_Z - R(70) - 0.35),
+               "pistol grip": (0.0, 0.0, (gt + gb) / 2),
                "drum's front, under (off hand)": (X(890), 0.0, Z(528)), "handle": (X(834), 0.0, Z(375))}
 
 

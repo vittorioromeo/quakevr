@@ -704,11 +704,11 @@
   "source": "Misc/quakevr/models_src/widowmaker/widowmaker.blend"
  },
  "quakevr/progs/vr_adgrenade.mdl": {
-  "sha256": "5fba6b76b001e584fa09c3f9e251456eaec848a7a6a97936c13f7f1e57c5f80e",
+  "sha256": "f365544e37ff1f82436b15efefc0585f005ef6a370eb2bb627addbda52cb05d4",
   "by": "make_adgrenade.py"
  },
  "quakevr/progs/vr_adgrenade.mdl_0_norm.png": {
-  "sha256": "ab15e605a3ddf2117419fd923810dd44ac6d0126660c727c85a268717b95417f",
+  "sha256": "92d9270a126bb5d5df88b51b9a8fb8ce299c8811456abf964e0c78b2007da44d",
   "by": "bake_normals.py"
  },
  "quakevr/progs/vr_adplasma.mdl": {
