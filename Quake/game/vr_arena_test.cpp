@@ -1056,6 +1056,11 @@ using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
+
+// arenafix: hand-written check texts (an engine string points at them until the map changes: file scope)
+char vr_at11_fallen_msg[192];
+char vr_at6_drops_msg[256];
+char vr_at10_boss_msg[256];
 } // namespace
 
 namespace qc
@@ -10019,9 +10024,39 @@ void VR_AT6_Finish ()
 	// VR_AT_Check(VR_AT_FoeGuns() <= cvar_hget(cvarh_vr_arena_gun_max), "no more of the foes' guns lie than vr_arena_gun_max");
 	t0 = qc::VR_AT_FoeGuns ();
 	qc::VR_AT_Check (float (t0 <= qbi::cvar_hget (G->cvarh_vr_arena_gun_max)), qstr::no_more_of_the_foes_guns);
-	// VR_AT_Check(d1 <= AR_T6_DROPS * (cvar_hget(cvarh_vr_arena_item_waves) + 1), "a wave clear's drops go vr_arena_item_waves clears on");
-	t0 = qbi::cvar_hget (G->cvarh_vr_arena_item_waves) + 1.0f;
-	qc::VR_AT_Check (float (d1 <= (G->AID_LAVA_NAILS_ * t0)), qstr::a_wave_clear_s_drops_go);
+	// arenafix (2026-12-04): the check was "d1 <= 5 * (vr_arena_item_waves + 1)", a count from before the budget
+	// director: its clears drop up to ~14 supplies (2 medkits, armour, up to 9 shards, ammo, a power-up), so 15 lying
+	// was crossed on vrtesthall (18: clears 30 and 31 only, the expiry right) on 2026-12-02's next as on today's. What it
+	// stands for, checked directly: no supply older than vr_arena_item_waves clears still lies there (fading is going).
+	float oldest = 100000.0f;
+	{
+		// what lies at the end, by the clear that dropped it ("w<wave>:<n>", fading ones apart)
+		int byWave[64] = {};
+		int fading = 0;
+		for (int d = bi::nextent (G->world).ofs (); d; d = bi::nextent (Ent (d)).ofs ())
+		{
+			if (E (d)->ar_drop <= 0.0f || !QCPP_SNE (E (d)->model, qstr::empty))
+				continue;
+			if (E (d)->ar_expiring > 0.0f)
+				fading++;
+			else
+			{
+				byWave[int (E (d)->ar_drop_wave) & 63]++;
+				oldest = fminf (oldest, E (d)->ar_drop_wave);
+			}
+		}
+		int at = q_snprintf (vr_at6_drops_msg, sizeof vr_at6_drops_msg, "arena: t6 drops lying at wave %g:", G->ar_wave);
+		for (int w = 0; w < 64 && at > 0 && at < int (sizeof vr_at6_drops_msg) - 16; w++)
+			if (byWave[w])
+				at += q_snprintf (vr_at6_drops_msg + at, sizeof vr_at6_drops_msg - at, " w%d:%d", w, byWave[w]);
+		q_snprintf (vr_at6_drops_msg + at, sizeof vr_at6_drops_msg - at, " (fading %d)\n", fading);
+		bi::dprint (Str (PR_SetEngineString (vr_at6_drops_msg)));
+	}
+	// (was: VR_AT_Check(d1 <= AR_T6_DROPS * (cvar_hget(cvarh_vr_arena_item_waves) + 1), "a wave clear's drops go vr_arena_item_waves clears on");)
+	// The last clear was wave ar_wave - 1 (or ar_wave, between its clear and the next wave): its expiry fades the
+	// clears up to (that wave - item_waves), so what lies is from ar_wave - item_waves on.
+	t0 = qbi::cvar_hget (G->cvarh_vr_arena_item_waves);
+	qc::VR_AT_Check (float (t0 <= 0.0f || oldest >= G->ar_wave - t0), qstr::a_wave_clear_s_drops_go);
 	// vr_dropcap_mended));
 	bi::dprint (bi::sprintf (qstr::arena_t6_gun_scan_g_weapons, G->vr_at6_gunscans, G->vr_at6_gunbad, G->vr_dropcap_mended));
 	// entity pl = VR_PlayerAlive();
@@ -11628,8 +11663,30 @@ void VR_AT10_Frame ()
 			p = qc::VR_PlayerAlive ().ofs ();
 			// vr_at10_score = ar_score;
 			G->vr_at10_score = G->ar_score;
-			// T_Damage(boss, p, p, boss.health + 1000);
-			qc::T_Damage (Ent (boss), Ent (p), Ent (p), E (boss)->health + 1000.0f);
+			// arenafix (2026-12-04): under vr_agarmor_rule 1 (the default since 2026-10-30) a plate stops a whole hit
+			// until its pool is gone, and the boss wears all 6: when only plated pieces face the player, one blow of
+			// health + 1000 is stopped whole (seen in ~2 of 30 runs: health 101 -> 101, the kill paying 0). The check is
+			// the kill's pay, so the blow repeats (each one breaks the plates it struck) until the boss falls.
+			const float hp0 = E (boss)->health;
+			float blows = 0.0f, plated0 = 0.0f;
+			while (E (boss)->health > 0.0f && blows < 8.0f)
+			{
+				// T_Damage(boss, p, p, boss.health + 1000);
+				qc::T_Damage (Ent (boss), Ent (p), Ent (p), E (boss)->health + 1000.0f);
+				if (blows == 0.0f)
+					plated0 = G->vr_ar_last_save;
+				blows = blows + 1.0f;
+			}
+			q_snprintf (vr_at10_boss_msg,
+			            sizeof vr_at10_boss_msg,
+			            "arena: t10 boss: health %g -> %g in %g blows (the first's plates took %g), score %g -> %g\n",
+			            hp0,
+			            E (boss)->health,
+			            blows,
+			            plated0,
+			            G->vr_at10_score,
+			            G->ar_score);
+			bi::dprint (Str (PR_SetEngineString (vr_at10_boss_msg)));
 			// float want = VR_ARENA_ArmourWorth(VR_ARENA_KillScore(VR_ARENA_TierOf(boss.ar_tier), 1), 2);
 			want = qc::VR_ARENA_ArmourWorth (qc::VR_ARENA_KillScore (qc::VR_ARENA_TierOf (E (boss)->ar_tier), 1.0f), 2.0f);
 			// VR_AT_Check(ar_score - vr_at10_score == want, sprintf("the armoured boss's kill pays %g (got %g)", want, ar_score - vr_at10_score));
@@ -12225,10 +12282,31 @@ void VR_AT11_Frame ()
 	t0 = planned > 0.0f;
 	bi::sprintf (qstr::wave_g_s_plan_has_strong, G->ar_wave, planned);
 	qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
-	// VR_AT_Check(worn == planned, sprintf("its humanoids hold its %g tier-2 and tier-3 guns (%g hold one)", planned, worn));
-	t0 = worn == planned;
-	bi::sprintf (qstr::its_humanoids_hold_its_g_tier, planned, worn);
-	qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
+	// arenafix (2026-12-04): the count is taken once the whole wave is in, and its first arrivals have fought by then
+	// (the god player draws their fire; a stray shot, a grenade or a rocket can kill a humanoid of the wave). Without
+	// sv_random_seed 1 that happened in about half the runs, on 2026-12-02's next as on today's: "4 of 5". A humanoid
+	// that fell before the count may have been a strong one: each of the wave's fallen (ar_wave_kills) may stand in
+	// for one, never more than planned, and most of the wave must be alive to count.
+	{
+		const float fallen = G->ar_wave_kills;
+		const bool ok = worn <= planned && worn + fallen >= planned && fallen <= hums;
+		if (fallen == 0.0f)
+		{
+			// VR_AT_Check(worn == planned, sprintf("its humanoids hold its %g tier-2 and tier-3 guns (%g hold one)", planned, worn));
+			bi::sprintf (qstr::its_humanoids_hold_its_g_tier, planned, worn);
+			qc::VR_AT_Check (float (ok), Str (QI (F (OFS_RETURN))));
+		}
+		else
+		{
+			q_snprintf (vr_at11_fallen_msg,
+			            sizeof vr_at11_fallen_msg,
+			            "its humanoids hold its %g tier-2 and tier-3 guns (%g hold one; %g of the wave fell before the count)",
+			            planned,
+			            worn,
+			            fallen);
+			qc::VR_AT_Check (float (ok), Str (PR_SetEngineString (vr_at11_fallen_msg)));
+		}
+	}
 	// VR_AT_Check(held >= worn, "and those guns are props in their hands, not a number in a field");
 	qc::VR_AT_Check (float (held >= worn), qstr::and_those_guns_are_props_in);
 	// VR_AT_End();
@@ -13613,6 +13691,15 @@ void VR_AT15_Begin ()
 		F (OFS_PARM0) = G->cVR_OffHand;
 		I (OFS_PARM1) = qstr::test_15_needs_the_arena_vrarena.id ();
 		QCPP_CALL (759459, 2, qct::VR_AT_Check);
+		qc::VR_AT_End ();
+		return;
+	}
+	// arenafix (2026-12-04): its places are vrarena's (the tower tops and the wall walk up at 256, wave 3's supplies
+	// among them); on vrtesthall with vr_arena 1 it ran and failed those two checks: one clear failure instead.
+	if (QCPP_SNE (G->mapname, qstr::vrarena))
+	{
+		qc::VR_AT_Check (0.0f,
+		                 Str (PR_SetEngineString ("test 15 needs vrarena (its tower tops and wall walk), not this map")));
 		qc::VR_AT_End ();
 		return;
 	}

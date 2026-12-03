@@ -134,7 +134,9 @@ struct qgv_vr_arena_test
 	float vr_ar_seq; // 14981
 	int _14982[2];
 	float vr_ar_hold_roll; // 14984
-	int _14985[232];
+	int _14985[169];
+	float vr_ar_last_save; // 15154
+	int _15155[62];
 	game::Fn VR_EnemyWeapons_FadeThink; // 15217
 	int _15218[2];
 	float vr_dropcap_mended; // 15220

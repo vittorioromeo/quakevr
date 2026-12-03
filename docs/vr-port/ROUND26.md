@@ -20103,3 +20103,30 @@ Open: the stance regressions above (next: look at the cleared/cone miss with `vr
   1-5, 7, 9, 10, 12-14 pass; 8 passes off the arena (`vr_arena 0`, e1m1); 6 (a wave clear's drops), 11 (4 of 5 tier-2/3
   guns held) and 15 (the tower tops and wall walk; wave 3's supplies) fail the same on origin/next 4318df93f without
   this branch: not the studio's (for BACKLOG).
+
+## Arena tests 6, 10, 11 and 15 run the same either way (arenafix) (branch agent/arenafix, 2026-12-04)
+
+- **Not a regression.** deathstudio2's failures (6, 11, 15) came from its way of running them, not from today's merges:
+  the ship's way (run_baseline: `sv_random_seed 1`, 6 and 15 on vrarena, 11 on vrtesthall) passed 1-15 on b2159cb66,
+  and deathstudio2's way (`developer 1; vr_arena 1; vr_arena_seed 7; map vrtesthall; ...`, no sv_random_seed)
+  failed 6 and 11 the same on b590c844b, yesterday's last next (11: 3 of 6 runs; 6: drops 27 -> 18, the same score).
+  No bisect was needed past that end.
+- **15** is vrarena's test (its tower tops and wall walk, 256 up): on vrtesthall with `vr_arena 1` it used to run and
+  fail two checks; now it fails once, clearly: "test 15 needs vrarena (its tower tops and wall walk), not this map".
+  (8 already refuses an arena map: "test 8 needs a map with no arena (e1m1)", so it needs `vr_arena 0`.)
+- **6**'s "a wave clear's drops go vr_arena_item_waves clears on" was `d1 <= 5 * (item_waves + 1)`, a count from
+  before the budget director, whose clears drop up to ~14 supplies (2 medkits, armour, up to 9 shards, ammo, a
+  power-up). On vrtesthall 18 lay at the end, all from clears 30 and 31: the expiry was right, the bound stale. Now
+  checked directly: no lying supply (not fading) is older than `ar_wave - vr_arena_item_waves`. The end prints
+  `arena: t6 drops lying at wave W: w30:12 w31:6 (fading 0)`.
+- **11** counts the wave's armed humanoids once all of it is in; by then the first arrivals have fought (the god
+  player draws their fire, a stray shot or rocket kills one): "4 of 5 strong guns". Each of the wave's fallen
+  (`ar_wave_kills`) may now stand in for one strong gun, never more than planned, and most of the wave must be alive.
+- **10** (found here, 2 of ~30 runs): "the armoured boss's kill pays 600 (got 0)". Under `vr_agarmor_rule 1` (default
+  since 2026-10-30) a plate stops a whole hit until its pool is gone, and the boss wears all 6: when only plated
+  pieces face the player the test's one blow of health + 1000 was stopped whole. The blow now repeats until the boss
+  falls (up to 8); the end prints `arena: t10 boss: health 101 -> -1 in 2 blows (the first's plates took 1101) ...`.
+- All four are test fixes; no game code changed. Files: `Quake/game/vr_arena_test.cpp` (gview regenerated).
+- Tests: run_baseline arena 1-15 all PASS; per-map way (`scratch/arenafix_ways.sh`: 7, 9, 13, 15 on vrarena, 8 on
+  e1m1 with vr_arena 0, the rest on vrtesthall, vr_arena_seed 7, unseeded) 1-15 all pass; 11 unseeded 6/6, 10
+  unseeded 32/32; agrunt 271, 276, 277.
