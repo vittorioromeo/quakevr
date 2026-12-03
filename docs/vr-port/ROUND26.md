@@ -20242,3 +20242,21 @@ another's (rescan shows it).
   0 gripRigidOf returns before any new code), not checked on origin/next.
 - **Open**: contact sheets (hands on guns, old vs new) not made. A VR Grips-page Seed button. Whether to drop Second's
   carried rows (no gain) or tune them on one weapon.
+
+
+## Checklist sort after cltidy3 (branch agent/cltidy4, 2026-12-04)
+
+- **What**: his "Please tidy up the checklist, I will do a few test runs". The 54 lines the ships since cltidy3 left
+  between [New] and section 1 sorted into the two sessions (8 new sub-headings: Voice notes, New gun models x2, The
+  toolgun, Shoves and staggers, Knockdowns/falls/ledges, Deaths, The Death Studio, Rig Studio: Natural Arms, Problems and
+  grips, Shoving grunts); 5 either-mode lines moved from the VR session to the flat one; 9 lines merged into 4; 2
+  superseded Natural Arms lines dropped; 275 -> 268 item lines. Nothing retired (no tick matches a current line,
+  exactly or by meaning); the 12 voice-noted and 2 failed lines word for word. Details, counts and his kept notes
+  verbatim: archive/CHECKLIST_REORG.md, top section.
+- **Scenes**: new ragflail_rise, ragflail_ledge, rigstudio_posekeys (the three checklist_tests_check reported missing),
+  stagger_trio (armed grunt, enforcer, AD crossbow knight side by side).
+- **Checks**: checklist_tests_check 773/0, checklist_fold_check 45/0; `vr_scenario validate` 0 errors, 0 missing;
+  runall OK on the new and newly used scenes (flat ones under -flatscreenmode).
+- **Open**: the Rig Studio scenes (rigstudio_problems, rigstudio_posekeys) end "a new game started meanwhile" in runall
+  under -flatscreenmode (OK in VR mode). SCNRUNSUM's "failed" count is higher than the FAIL lines (e.g. "3 run|2 failed"
+  with 3 OK): a counting bug in vr_scenario.cpp's runall summary.
