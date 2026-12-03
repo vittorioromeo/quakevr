@@ -1167,10 +1167,16 @@ void scanTick()
                 {
                     // (old vs new solves compared offline: each hand's reach, push, wrist, elbow off its pole and why,
                     // the IK stretch; the off hand's slide on its second grip, -1 none; vr_agarms_natural)
-                    const agarms::Placed& P = g.note.placed;
+                    // (rigauto3: each hand's goal (its kind: agarms::Goal, its place in model space) and the key's
+                    // places, RPos and LPos: the base pose's carry-over and migration measured offline)
+                    const agarms::Placed&  P = g.note.placed;
+                    const agarms::Targets& T = g.note.t;
+                    agpose::Key            key;
+                    (void)agpose::get(agpose::code(g.kind, klass, q.holdPose, q.holdPhase), key);
                     Con_Printf(
                         "rigqol key: %d %d %d %d: reach %.2f %.2f push %.2f %.2f wrist %.1f %.1f pole %.1f %.1f "
-                        "why %d %d grip %.2f stretch %.3f %.3f limited %.2f %.2f cleared %.2f %.2f grip2 %.2f %.0f\n",
+                        "why %d %d grip %.2f stretch %.3f %.3f limited %.2f %.2f cleared %.2f %.2f grip2 %.2f %.0f "
+                        "goal %d %.2f %.2f %.2f %d %d %.2f %.2f %.2f rpos %.2f %.2f %.2f lpos %.2f %.2f %.2f\n",
                         g.kind,
                         klass,
                         q.holdPose,
@@ -1193,7 +1199,22 @@ void scanTick()
                         static_cast<double>(P.cleared[0]),
                         static_cast<double>(P.cleared[1]),
                         static_cast<double>(P.grip2Reach),
-                        static_cast<double>(P.grip2Bend));
+                        static_cast<double>(P.grip2Bend),
+                        static_cast<int>(T.goal[0]),
+                        static_cast<double>(T.weapon[0].pos.x),
+                        static_cast<double>(T.weapon[0].pos.y),
+                        static_cast<double>(T.weapon[0].pos.z),
+                        static_cast<int>(T.goal[1]),
+                        T.second || T.cup ? 1 : 0,
+                        static_cast<double>(T.weapon[1].pos.x),
+                        static_cast<double>(T.weapon[1].pos.y),
+                        static_cast<double>(T.weapon[1].pos.z),
+                        static_cast<double>(key.v[agpose::RPos].x),
+                        static_cast<double>(key.v[agpose::RPos].y),
+                        static_cast<double>(key.v[agpose::RPos].z),
+                        static_cast<double>(key.v[agpose::LPos].x),
+                        static_cast<double>(key.v[agpose::LPos].y),
+                        static_cast<double>(key.v[agpose::LPos].z));
                 }
             }
         }

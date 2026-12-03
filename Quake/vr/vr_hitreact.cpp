@@ -10,6 +10,7 @@
 #include "glm/fwd.hpp"
 #include "vr_client.hpp"
 #include "vr_agarms.hpp"
+#include "vr_agrigbase.hpp"
 #include "vr_agbody.hpp"
 #include "vr_aglegs.hpp"
 #include "vr_footsteps.hpp"
@@ -3046,6 +3047,7 @@ void registerCommands()
     Cmd_AddCommand("vr_agarms_seat_test", seatTest_f);
     aggrip::registerCommands();
     agarms::registerCommands();
+    agrigbase::registerCommands();
     aglegs::registerCommands();
     footsteps::registerCommands();
     playersteps::registerCommands();

@@ -149,6 +149,75 @@ void VR_AM_AfterLoad ()
 	// };
 }
 
+// The grunt's rest arms (its row's: its shoulders, arm, rest grips): VR_AM_Row's grunt, and vr_agpose_rigbase's
+// reference (VR_AM_RigBase: every kind's derived from these, carried onto its rig).
+void VR_AM_GruntArms ()
+{
+	QCPP_VM ();
+	// vr_am_sh_r = '-0.3 -9.4 15.2';
+	G->vr_am_sh_r = glm::vec3 (-0.300000012f, -9.39999962f, 15.1999998f);
+	// vr_am_sh_l = '0.9 9.0 15.2';
+	G->vr_am_sh_l = glm::vec3 (0.899999976f, 9.0f, 15.1999998f);
+	// vr_am_arm = 15.2; // (its right arm, shoulder to wrist: upper arm 8.2, forearm 7.0)
+	G->vr_am_arm = 15.1999998f;
+	// vr_am_grip_r = '5.7 -3.6 4.8';
+	G->vr_am_grip_r = glm::vec3 (5.69999981f, -3.5999999f, 4.80000019f);
+	// vr_am_grip_l = '11.8 5.5 1.9';
+	G->vr_am_grip_l = glm::vec3 (11.8000002f, 5.5f, 1.89999998f);
+}
+
+// vr_agpose_rigbase 1 (rigauto3, vr_agrigbase.cpp): kind `k`'s row (filled) given the base pose's arms its rig
+// derives: its shoulders and arms the rig's, its rest grips the grunt's carried to them (shoulder-anchored, a share of
+// each arm's reach, its chest's forward clearance), its fit (VR_AM_Fit) the same map. Off, or no rig: as filled.
+void VR_AM_RigBase (float k)
+{
+	QCPP_VM ();
+	if (VR_QC_AgRigBaseOn () == 0.0f)
+	{
+		return;
+	}
+	const glm::vec3 shR = G->vr_am_sh_r, shL = G->vr_am_sh_l, gripR = G->vr_am_grip_r, gripL = G->vr_am_grip_l;
+	const float arm = G->vr_am_arm;
+	VR_AM_GruntArms ();
+	float io[19];
+	const glm::vec3 ref[4] = {G->vr_am_sh_r, G->vr_am_sh_l, G->vr_am_grip_r, G->vr_am_grip_l};
+	for (int i = 0; i < 3; i++)
+	{
+		io[i] = ref[0][i];
+		io[3 + i] = ref[1][i];
+		io[7 + i] = ref[2][i];
+		io[10 + i] = ref[3][i];
+	}
+	io[6] = G->vr_am_arm;
+	game::Str grunt = qstr::progs_vrgrunt_mdl;
+	if (!VR_QC_AgRigBase (k, PR_GetString (qcpp_i (G->vr_am_model)), PR_GetString (qcpp_i (grunt)), io))
+	{
+		G->vr_am_sh_r = shR;
+		G->vr_am_sh_l = shL;
+		G->vr_am_grip_r = gripR;
+		G->vr_am_grip_l = gripL;
+		G->vr_am_arm = arm;
+		return;
+	}
+	G->vr_am_sh_r = glm::vec3 (io[0], io[1], io[2]);
+	G->vr_am_sh_l = glm::vec3 (io[3], io[4], io[5]);
+	G->vr_am_arm = io[6];
+	G->vr_am_grip_r = glm::vec3 (io[7], io[8], io[9]);
+	G->vr_am_grip_l = glm::vec3 (io[10], io[11], io[12]);
+	G->vr_am_fit_scale = glm::vec3 (io[13], io[14], io[15]);
+	G->vr_am_fit_shift = glm::vec3 (io[16], io[17], io[18]);
+}
+
+// (VR_AM_Row's: on its every return, its row given its rig's base: VR_AM_RigBase)
+struct VR_AM_RigBaseAfter
+{
+	float k;
+	~VR_AM_RigBaseAfter ()
+	{
+		VR_AM_RigBase (k);
+	}
+};
+
 // vr_armedmon.qc:98
 void VR_AM_Row (float k)
 {
@@ -161,15 +230,17 @@ void VR_AM_Row (float k)
 		k = G->VR_ATT_DAGGER_;
 	}
 	// if(vr_am_filled && k == vr_am_kind)
-	if (G->vr_am_filled && (k == G->vr_am_kind))
+	// (rigauto3: filled with vr_agpose_rigbase's generation, 1 at first: a change of it fills the row again)
+	if ((G->vr_am_filled == VR_QC_AgRigBaseGen ()) && (k == G->vr_am_kind))
 	{
 		// return;
 		return;
 	}
 	// vr_am_filled = 1;
-	G->vr_am_filled = 1.0f;
+	G->vr_am_filled = VR_QC_AgRigBaseGen ();
 	// vr_am_kind = k;
 	G->vr_am_kind = k;
+	const VR_AM_RigBaseAfter rigBase {k}; // (rigauto3)
 	// vr_am_spell = SUB_Null;
 	G->vr_am_spell = G->SUB_Null;
 	// if(k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW)
@@ -675,18 +746,10 @@ void VR_AM_Row (float k)
 	G->vr_am_anchor = 148.0f;
 	// vr_am_anchor_at = '-0.1 0 19.3';
 	G->vr_am_anchor_at = glm::vec3 (-0.100000001f, 0.0f, 19.2999992f);
-	// vr_am_sh_r = '-0.3 -9.4 15.2';
-	G->vr_am_sh_r = glm::vec3 (-0.300000012f, -9.39999962f, 15.1999998f);
-	// vr_am_sh_l = '0.9 9.0 15.2';
-	G->vr_am_sh_l = glm::vec3 (0.899999976f, 9.0f, 15.1999998f);
-	// vr_am_arm = 15.2; // (its right arm, shoulder to wrist: upper arm 8.2, forearm 7.0)
-	G->vr_am_arm = 15.1999998f;
+	// (its shoulders, arm and rest grips: VR_AM_GruntArms)
+	VR_AM_GruntArms ();
 	// vr_am_eye = '3 0 22'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
 	G->vr_am_eye = glm::vec3 (3.0f, 0.0f, 22.0f);
-	// vr_am_grip_r = '5.7 -3.6 4.8';
-	G->vr_am_grip_r = glm::vec3 (5.69999981f, -3.5999999f, 4.80000019f);
-	// vr_am_grip_l = '11.8 5.5 1.9';
-	G->vr_am_grip_l = glm::vec3 (11.8000002f, 5.5f, 1.89999998f);
 	// vr_am_gun_fw = '0.394 0.888 -0.235';
 	G->vr_am_gun_fw = glm::vec3 (0.393999994f, 0.888000011f, -0.234999999f);
 	// vr_am_range = 1;
