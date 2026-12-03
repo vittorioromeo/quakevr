@@ -17842,3 +17842,48 @@ release, his ironwail.cfg exec'd, 182 settings changed), the second press's fram
 - **Seen, not changed:** with vr_flat_upscale DLSS (his config) the Scaling rows' dlss::unavailableReason() starts DLSS
   (3 s in the mock) when that page is first built, also by Search or the warm-up, even in a headset session.
 - Tests: savecfg_test.sh 2/0; Misc/quakevr/menu_paths.txt was already stale on origin/next (15 new rows, 0 gone).
+## Arm-swing sprint: in the tutorial panels, a leniency, real gunfire only; crouching slows every stick speed (branch agent/armsprint3, 2026-12-03)
+
+His notes (follows "armrun" and "armsprint2"): vrtesthall_2026-12-03_00-50-25 "make this an option that is shown also in the
+tutorial panels ... a general leniency multiplier ... part of the basics"; 00-54-25 "make this not detect grips, only actual
+gunfire ... add an option ... customizable advanced setting"; 00-56-21 "when I was crouching in real life, the movement speed
+was the same as standing up ... check if this is something specific to the Armswing Sprint ... make crouch move slower by
+default and add an option to tweak the speed multiplier".
+- **His values shipped** (his tunables.cfg; Debug > Tunables, Locomotion > Arm-Swing Sprint): Base Speed 0.5 -> 0.3, Ramp Up
+  0.6 -> 0.3 s, Ramp Down 0.8 -> 0.6 s, Least Pump Speed 0.3 -> 0.25 m/s, Least Pump Travel 0.05 -> 0.55 m (its slider now
+  goes to 1 m), Slowest 0.6 -> 0.3 Hz, Fastest 5 -> 8 Hz, Alternation 0.6 -> 0.55, Swing Line Share 0.5 -> 0.35, Pumps to
+  Start 2 -> 1, Grace 0.5 -> 0.6 s.
+- **Tutorial panels**: the "Moving" page (vrtutorial's settings room, vrstart's pavilion: pageTutorialMoving) shows Arm-Swing
+  Sprint and Sprint Leniency (headset only).
+- **Sprint Leniency** `vr_armrun_leniency` (new, archived, default 1, 0.25..4): VR Settings > Locomotion (basic), the
+  tutorial panel and Advanced > Movement > Locomotion. vr_armrun.cpp limits(): at leniency l the least pump speed, travel and
+  swing-line share are divided by l, the slowest swing l times slower and the fastest l times faster, the alternation's margin
+  over one hand alone (0.5) divided by l (never one hand alone), the pumps to start divided by l (at least 1), the grace l
+  times longer. The readout shows it.
+- **Real gunfire only**: the trigger no longer pauses the detector (it was `client::attacking`: any trigger press, a grab
+  with the trigger, the axe). A real shot is the server's QVR_SVC_FIRED for the local player (QC VR_WeaponFired: guns and
+  stream weapons, never melee): vr_weaponfx.cpp parseFired calls `armrun::fired(hand)`. Only with **Firing Stops the
+  Sprint** `vr_armrun_firestop` (new, archived, default 0; Advanced > Movement > Locomotion) a hand that fired in the last
+  0.5 s pauses it ("firing"), as before on shots alone. Holding a prop, climbing, reloading, a held foe and two-handed aiming
+  still pause it (armsprint2's).
+- **Crouching**: not the arm-swing sprint's alone. The crouch slowing (vr_crouch_speed, on) was only a cap, Crouched Speed
+  (`vr_crouch_speed_scale` 0.75) times sv_maxspeed = 240: running was slowed, but the walk (200) and the arm-swing sprint's
+  base (236 at his 0.3; 260 at the old 0.5) are under it, so in every mode walking crouched moved as fast as standing. Now a
+  headset's real crouch also multiplies every speed the stick asks by Crouched Speed (vr_hull.cpp crouchStick, eased with
+  the crouch's share; 1 lying down, the crawl has its own): SV_AirMove scales the wish by `VR_CrouchStickScale` after
+  `VR_CrouchSpeedMax`, and the prediction's rules carry it (`pmove::Rules::crouchStick`, sent with the rules, used on the
+  walking stick in pmove). Crouched: walk 150, arm-swing base 195 (test values 0.5) / 177 (his 0.3), sprint 240. The cap and
+  the stealth AI's quiet cap stay. A flat screen's crouch key keeps the cap alone (unchanged; flatmove_test's headset/flat
+  ratio at a run is the same). Crouched Speed stays on Advanced > Movement > Locomotion, its help says what it does now.
+- **Test** `vr_armrun_test` (run.sh <tree> -Script "map vrtesthall; vr_armrun_test" -QuitOn "armrun test: [0-9]+
+  passed"): now pins its own thresholds and speeds (armsprint2's: his tweaks never move its cases) and puts them back. New
+  cases: small slow swings (1.2 s, 3 cm) stay at the base at leniency 1 and reach the sprint at 2.5; the nailgun firing
+  (impulse 156, 22 shots seen) never stops the sprint with Firing Stops the Sprint off; on, it holds the base, paused
+  "firing"; the trigger held on the axe (impulse 152, no shot) with it on still sprints; his shipped values with a full
+  0.3 m swing sprint; the server's ground speed walking standing 200, crouched for real (the mock head at 0.9 m) 150, the
+  arm-swing base crouched 195 of 260, the sprint crouched 240 of 320. 32 passed, 0 failed.
+- Also run: mp_predict 31/0, flatmove_test.sh 10/0, vr_worldui_map_test nobuttons on vrstart 27/0, crawl_test 17/1 (the
+  known "stick standing" one: it walks 200 at the shipped Default Speed Walk, not this change).
+- menu_paths.txt regenerated (the three new rows).
+- Not judged: real swings and real crouching in a headset. His Least Pump Travel 0.55 m asks for big swings (a hand's travel
+  along the line each half swing); Sprint Leniency 2 halves it.
