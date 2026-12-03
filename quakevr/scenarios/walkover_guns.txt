@@ -1,5 +1,5 @@
 # walkover_guns: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a gun in each hand, guns on the floor to walk onto
-title Walk onto guns with both hands full: holsters fill, then ammo
+title Walk over guns with both hands full: none taken, holstered or turned into ammo
 map vrtesthall
 god
 notarget
