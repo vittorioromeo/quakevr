@@ -74,6 +74,9 @@ enum Variant : int
 // The variant a model name is (-1: not one; the eliminator's old "#adv4" the centurion's).
 [[nodiscard]] int variantOf(const char* name);
 
+// Own standalone .mdl path for a variant that has its own authored model (Plasma, Pyro, Fumigator), or null.
+[[nodiscard]] const char* ownModelFile(const char* name);
+
 // Mod_LoadModel: a variant's .mdl file (VR_HeapMalloc), or null (not a variant's name). Without its sources' files: the
 // burst rifle's own file.
 [[nodiscard]] byte* variantFile(const char* name, unsigned int* path_id);

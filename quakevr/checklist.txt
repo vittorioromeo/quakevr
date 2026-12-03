@@ -12,6 +12,7 @@
 [New: not yet sorted]
 
 # Session: Flat-screen
+Flat-screen or VR: Inspect the AD enemy-dropped plasma rifle (one-use version) held by the enforcer, the grunt, and in your hand — check the rusty riveted steel receiver with 4 vertical side vents, glowing blue-white plasma cell visible from both sides and top, ribbed copper induction coil collar, and 4 copper-tipped emitter prongs around the glowing muzzle core, then fire it to confirm muzzle alignment. {tags:vr,flatscreen} {test:ad_plasma_rifle}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
