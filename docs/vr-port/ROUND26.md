@@ -19867,3 +19867,71 @@ let it go."
 - `Quake/vr/vr_adgunart.cpp` / `Quake/vr/vr_adguns.hpp`: added `centurionModel = "progs/vr_adcenturion.mdl"` and wired `adguns::Centurion` (`#adv5` / `#adv4`) in `ownModelFile` (automatically loading both `vr_adcenturion.mdl` and `vr_adcenturion.mdl_0_norm.png`).
 - `quakevr/scenarios/ad_centurion_plasma.txt`: inspection scenario spawning an enforcer and a grunt holding the Centurion's Plasma Gun (`spawnarmed ... 25`) plus one in the player's hand (`vr_ad_test 78`).
 - Verified: `build.sh mp` `built` (`clang-format` + `qvr_checks` + `genguard`); `vr_scenario validate` (`ad_centurion_plasma`: `SCNOK`, 375 files, 0 with errors); `vr_multiview_check` (`100 passed, 0 failed`); `plasma_ball_test.sh mp` (`6 passed, 0 failed`); `ad_world_test.sh mp` (`adworld PASS`); visual verification sheet `scratch/adcenturionmodel_views.png` (caught and fixed dorsal radiator slot orientation, tapered/refined claw tip glow, and added side radiator slots).
+
+
+## Armed humanoids: a more natural arm solve, behind vr_agarms_natural (branch agent/rigauto1, 2026-12-04)
+
+Stage 1 of 4 of "less manual armed-humanoid posing" (research: kit `review/rigauto/studio_internals.md`,
+`rig_differences.md`). His words: "Sometimes the IK solution today looks unnatural, so that's why I have to tweak it a bit";
+a collarbone and spine share could help.
+
+**vr_agarms_natural** (0 default; Rig Studio Display > Natural Arms, VR Pose Studio Display page `Natural Arms: On/Off`).
+1 changes `solveArmOnce` (`vr_agarms.cpp`, constants `nat*`):
+- the unit costs (shoulder, last place, body) scaled by (16 / the arm's upper + forearm)^2, so the kinds weigh alike;
+- the wrist (forearm off the hand's rest forearm line): free for 15 degrees, then 0.5 x angle^2 (1 x before, unfree), then
+  hard (4 x) past 0.75 of the lesser of its most and a second grip's let-go bend (`vr_agarms_wrist`): the wrist flexes
+  before the elbow swings, and the elbow still turns before the gun is turned back or a grip let go; a second grip is let
+  go 15 degrees later (the free zone);
+- the preferred elbow from where the hand is (chest space): down and out, more out with the hand at shoulder height or
+  above (+0.8) or across the body (+0.6), 60 % less out with it close in (a pistol's, a close hold's), less down when high;
+  its weight 1 (0.5); a key's pole still blends in by its share and still weighs `vr_agarms_pole_key` above share 0.8;
+- the clavicle: as before (lift above 60 degrees, reach ahead beyond 30), plus past a comfortable reach (0.82 of the arm,
+  wholly at the 0.97 reach band, up to 1.5x beyond) it elevates toward a high wrist, protracts toward one ahead or across,
+  retracts toward one behind and depresses toward one far below (those two at most half of `vr_agarms_clavicle_most`).
+- a chest share (`vr_hitreact_skin.cpp` `chestShare`): a two-handed hold (second grip or two targets; not cupped, not with
+  the studio's Arms on Weapons layer) whose grips are beyond 0.9 of each arm turns the chest by the yaw/pitch (at most
+  `vr_agarms_chest_most` 6 degrees, pitch 2/3 of it, 9x9 tries) that leaves the least shortfall (the gun hand's weighed 3x,
+  each degree costing a little), eased over 0.12 s, laid on the chest's bones after the targets are built (the targets
+  stay), and kept for the drawn bones through `agbody::upperShareSet` / `upperNow`.
+With 0 the solve is bit-identical to before (every new term multiplies by exactly 1 or is skipped).
+
+**Measured** (Rig Studio Problems scan, every kind x class x pose x named phase, 1152 keys, shipped defaults; new
+`vr_rigstudio_qol scandump` prints every key's per-hand measures as `rigqol key:` lines; `scratch/rigauto1_compare.py`
+old.log new.log; tables in kit `review/rigauto1/numbers_old_vs_new*.txt`):
+
+| | keys with problems | big (reach/body > 2 u, wrist > 15 deg, grip > 4 u) | reach | body | wrist | off-grip | sum reach miss | sum wrist |
+|---|---|---|---|---|---|---|---|---|
+| old | 464 | 225 | 257 | 52 | 60 | 180 | 1077 u | 1014 deg |
+| natural | 412 | 186 | 212 | 62 | 44 | 163 | 906 u | 809 deg |
+| natural, no chest share | 431 | 208 | 237 | 53 | 47 | 160 | 1001 u | 825 deg |
+| stances (Carry/Aim/Run, 234) old / natural | 66 / 52 | 21 / 19 | 33 / 23 | 11 / 12 | 6 / 3 | 28 / 22 | 48.6 / 33.5 u | |
+| strikes (342) old / natural | 90 / 70 | 35 / 17 | 74 / 54 | 8 / 14 | 12 / 7 | 4 / 3 | | |
+
+Every kind improves (grunt 44 -> 35, enforcer 76 -> 73, knight 76 -> 66, death knight 77 -> 75, AD guard 74 -> 68, AD
+crossbow 117 -> 95). The elbow-off-pole median drops 59 -> 53 degrees, but unkeyed elbows are measured against each solve's
+own preferred way, so only keyed poles compare like for like. 156 keys clearly better, 32 clearly worse (reach +1 u, body
++1 u, wrist +10 deg or grip +1 u). **Stances that regress** (why the default stays 0): death knight Rifle Aim (right
+hand 1.9 u off its goal, from the upper arm cleared out of the torso or the shoulder cone, not reach: its stretch is under
+its most), death knight Chainsaw Carry (reach +1.9), AD crossbow knight Two-Handed Melee Carry (+1.1), and the off hand
+letting go of the Widowmaker in Run on the knight and the AD crossbow knight. Most other regressions are Pickup, Shove,
+Bayonet and a few strike phases. Contact sheets old | new (Rifle hip and shoulder, Pistol, Laser Cannon, Launcher, a
+one-handed Overhead wind-up, a two-handed Diagonal): kit `review/rigauto1/sheet_*.png` (studio command
+`vr_rigstudio_qol shot <class> <pose> <phase> <natural>` queued, `shots` takes each settled Compare grid in turn, then
+prints `rigqol shots: done`; `hold <class> <pose> [phase]` holds one).
+
+**Bugs (item 1).**
+- Saved pose edits (`vr_agpose.cpp`): the cap rose 512 -> 8192, and an edit past it is refused out loud
+  (`Pose keys: ... key N NOT saved`), the old value kept (`set`, make/remove override, copy kind; parse warns too).
+- `fitScale` (engine, keys) vs QC `vr_am_fit_scale` (base pose): both live, for different things. QC's fits the procedural
+  base pose. The engine's fits only keys a kind takes from another kind (`fitKey`: today the knight and the death knight
+  where they have no row of their own; the enforcer's row is read only by the studio's Copy to the other kind). The death
+  knight's 1.15 up was measured for his keys (archive/ROUND23.md); the comment claiming it mirrors QC was wrong and is
+  fixed. Not changed: changing either moves his poses (and research found no scale helps).
+- The AD crossbow knight's QC `vr_am_arm` 13.5 vs his rig's 17.0: the IK already uses the rig's; 13.5 is only the base
+  pose's (the long gun's reach clamp `0.92 * (arm + 2.5)`, the dazzle's scale). Left at 13.5 with a comment: 17.0 would
+  move every crossbow knight pose he tuned. For him: try 17.0 if his crossbow knight's long-gun holds look pulled in.
+
+Files: `vr_agarms.cpp`, `vr_hitreact_skin.cpp`, `vr_agbody.*`, `vr_agpose.cpp`, `vr_rigstudio_qol.cpp`,
+`vr_rigstudio_ui.cpp`, `vr_posebones.cpp`, `vr_cvars.inc` (vr_agarms_* now has its own area header,
+`cvars/vr_cvars_agarms.hpp`), `Quake/game/vr_armedmon.cpp` (comment).
+Open: the stance regressions above (next: look at the cleared/cone miss with `vr_agrunt_ik_debug 6`), then stages 2-4.

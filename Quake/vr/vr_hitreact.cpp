@@ -82,6 +82,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "vr_api_proto.h"
+#include "cvars/vr_cvars_agarms.hpp"
 
 
 using namespace qvr;

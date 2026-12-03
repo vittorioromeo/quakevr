@@ -40,6 +40,7 @@ constexpr int   maxUppers    = 64;
 constexpr float upperEase    = 0.25f; // seconds the procedural upper body takes to come in or go (a pickup's crouch)
 constexpr float breathPeriod = 3.4f;  // seconds a breath
 constexpr float upperTilt = 35.f; // degrees the hips tip (from their rest) past which the frames' chest is kept (falls, deaths)
+constexpr float shareEase = 0.12f; // seconds the chest's share of a two-handed hold eases over (upperShare, rigauto1)
 constexpr float upperLag = 0.04f; // seconds the upper body takes to follow its hips (an unlerped frame's jump smoothed)
 
 // The procedural upper body of one armed humanoid.
@@ -53,6 +54,12 @@ struct Upper
     bool           on{false};
     rigpose::Rigid chest; // the chest wanted (rest -> now), followed
     bool           have{false};
+    // vr_agarms_natural (rigauto1): the chest's share of a two-handed hold (upperShare: yaw, pitch degrees, eased), and
+    // its turn as laid this frame (on the left of corr for upperNow)
+    glm::vec2      share{0.f};
+    double         shareTime{-1.0};
+    rigpose::Rigid shareTurn;
+    int            shareFrame{-1};
 };
 
 struct AgbodyState
@@ -411,7 +418,33 @@ bool upperNow(int ent, rigpose::Rigid& corr)
 {
     const Upper* u = upperOf(ent, false);
     corr           = u && u->frame == host_framecount && u->on ? u->corr : rigpose::Rigid{};
+    if (u && u->frame == host_framecount && u->on && u->shareFrame == host_framecount)
+    {
+        corr = composeR(u->shareTurn, corr); // (vr_agarms_natural: the chest's share laid on it, upperShareSet)
+    }
     return u && u->frame == host_framecount && u->on;
+}
+
+glm::vec2 upperShare(int ent, const glm::vec2& want)
+{
+    Upper* u = upperOf(ent, false);
+    if (!u || !u->on || u->frame != host_framecount)
+    {
+        return glm::vec2{0.f};
+    }
+    const float dt = u->shareTime < 0.0 ? -1.f : static_cast<float>(za::clamp(cl.time - u->shareTime, 0.0, 0.25));
+    u->share       = dt < 0.f ? want : u->share + (want - u->share) * (1.f - za::exp(-dt / shareEase));
+    u->shareTime   = cl.time;
+    return u->share;
+}
+
+void upperShareSet(int ent, const rigpose::Rigid& turn)
+{
+    if (Upper* u = upperOf(ent, false))
+    {
+        u->shareTurn  = turn;
+        u->shareFrame = host_framecount;
+    }
 }
 
 void print()
