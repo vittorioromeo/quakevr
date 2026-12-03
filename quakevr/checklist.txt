@@ -93,6 +93,7 @@ VR: with a super shotgun lying on the floor, strike its barrels hard from above:
 VR: grip a lying nailgun's magazine by its end (not the gun's body) and draw back: the magazine comes out into your hand and the gun stays on the floor; gripping the gun's body still picks the gun up {tags:vr,weapons} {test:lying_gun_hands}
 VR: bring a loose bayonet to the muzzle of a shotgun lying on the floor: it snaps on, as on a gun in your hand {tags:vr,weapons} {test:lying_gun_hands}
 VR: open the heavy revolver's cylinder, drop the revolver, then drop rounds into its open cylinder: they load; a shell held at a lying shotgun's port slides in, at a shut super shotgun it taps and stays in your hand {tags:vr,weapons} {test:lying_gun_hands}
+In coop, with your teammate standing closer to an armed grunt than you, wind up an overhead swing at the grunt: it still raises its guard against your swing instead of ignoring you. {tags:vr,enemies,multiplayer} {test:mp_coop_bot}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
