@@ -18599,3 +18599,30 @@ Part B's "Next to fix" list (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md), 
 - Regression set, seeded (`vr_bench_seed 1`) on vrtesthall (56 on e1m1), anchor 1 / 0: vr_systems_test 56 7/0 both,
   23 36/0 both, 41 (wpnstate) 69/0 both, 45 (holdpoint) 33/0 both; vr_embed_test 41 (throwgib) 23/0 both,
   47 (gibthrow) 12/0 / 11/1. Script: scratch/ef3_regress.sh.
+
+## Systems audit part B: weapon fixes (branch agent/sysweap, 2026-12-04)
+
+Items of C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md part B (no tuning beyond those stated):
+- Dual 3: VR_Hand_Free (vr_wpnforcegrab.cpp): a hand steadying its own weapon (weaponanygrip != 0: its client's
+  twohand::helpKind) is busy unless the caller allows VR_HANDFREE_BUSY or _GUNGRIP: closing on a foregrip never reads as a
+  fresh grab (PvP pull, pickup). helpKind stays 2 for 0.2 s after letting go.
+- Dual 7: bots (frikbot/bot_fight.cpp bot_two_handed) set the two-hand bit for a two-handed weapon (the armed grunts'
+  rule: pole weapons, axe, Mjolnir, chainsaw, Super Axe, AD hammer/mace; weapons.txt 2h_mode not Not Allowed) with the off
+  hand free. Guns stay one-handed for bots (their spread unchanged). syshands' `hands` key should replace the rule.
+- Reloading 5: VR_Reload_PouchMagCount takes WeaponIdToBaseClipSize; the client's magRounds keeps named constants (no
+  weapons table there); pouchitems::roundsPerMag lets test 58 check they agree.
+- Dual 14: weapons.txt key `ammo` (Key::Ammo, AID_* 0..7) drives the idle ammo screen (vr_view_weapon.cpp idleAmmo); the
+  variants' own values by QVR_WEAPON_OWN (slots 11-15, 39). Lava nails, multi-rockets and plasma now show their counts
+  (STAT_QVR_AMMO*); AD's Widowmaker and Plasma Gun, Dwell's Rotary Shotgun and Crystal Lance (slots 34, 35, 52, 53) show
+  theirs. dw_lance and dw_rotary (55, 56) stay "--" (their ammo ids not checked).
+- Dual 6: VR_PD_HoldFactor (vr_playerdisarm.cpp): x0.5 steadied two-handed, x(1 - 0.5 heft); scales VR_PD_Add's share,
+  VR_PD_Jolt's jolts, the projectile chance and the grab's pull (vr_playerdisarm_grab.cpp). A light gun one-handed: 1.
+- top 4: the flat weapon switch (VR_FlatReload_CycleOut/In) does nothing when the gun's reload mode is Immersive
+  (VR_Reload_ImmersiveForInst): the gun keeps its clip in its record. The holster modes keep the switch reload (a gun put
+  away at a holster reloads: their rule). Flat players under Immersive lose the instant switch reload.
+- Dual 5 rest: vr_held.cpp's wall-touch buzz through haptics::pulse.
+- Tests: vr_systems_test 58 (vr_sysweap_test.cpp, e1m1, synchronous) 11/0. Test 56 gained a dagger step that measures the
+  held loose bayonet's stab against the dagger's (213 vs 217: about equal).
+- Open: Embed 15 (props.txt melee_dmg 1 -> 0.47 moved the stab only 213 -> 206: the damage comes from elsewhere, to
+  trace), Embed 12 (heatable), Embed 9 (the bayonet's record through fit), top 6 / Thrown 11 (one free-gun loader): not
+  done (budget).
