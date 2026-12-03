@@ -1121,6 +1121,7 @@ void VR_SysTest_Frame ()
 	qc::VR_BladeDropTest_Frame (); // (vr_bladedrop_test.cpp: 42's frames)
 	qc::VR_WpnAnyTest_Frame (); // (vr_wpnany_test.cpp: 43's frames)
 	qc::VR_HoldPointTest_Frame (); // (vr_holdpoint_test.cpp: 45's frames)
+	qc::VR_MpWpnHandsTest_Frame (); // (vr_mpwpnhands_test.cpp: 47's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_systems_test);
 	// if(!ask)
@@ -1201,6 +1202,11 @@ void VR_SysTest_Frame ()
 	if (ask == 45.0f)
 	{
 		qc::VR_HoldPointTest_Start ();
+	}
+	// if(ask == 47) // mpwpnhands: another player's hands on the gun in yours, his holster (vr_mpwpnhands_test.cpp)
+	if (ask == 47.0f)
+	{
+		qc::VR_MpWpnHandsTest_Start ();
 	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))

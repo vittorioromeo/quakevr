@@ -2976,6 +2976,15 @@ QVR_TOGGLE(vr_player_disarm_pvp,
            "You Can Be Disarmed by Players",
            "PvP, multiplayer: other players' (and bots') shots and blows on your weapon knock it out by the armed grunts' "
            "rules (they add up and roll), and their grab (below) can take it (vr_player_disarm_pvp).")
+QVR_TOGGLE(vr_mp_weapon_hands,
+           "Players' Hands on Your Gun",
+           "Multiplayer, the host's rule: another player's hands work the gun in yours as yours do: pull its magazine out, "
+           "knock it out with a punch or a prop, seat theirs, load rounds or shells, put a bayonet on or take it off. Off: "
+           "only your own hands work the gun you hold (guns lying about stay free for all) (vr_mp_weapon_hands).")
+QVR_TOGGLE(vr_mp_holster_steal,
+           "Players Take from Your Holsters",
+           "Multiplayer only, the host's rule: another player's empty hand closing at one of your holsters takes the gun "
+           "in it, with its ammo and state. Holstered guns are never hit or knocked otherwise (vr_mp_holster_steal).")
 QVR_SLIDER(vr_player_disarm_sound,
            "Your Disarm Sound",
            0.f,
