@@ -2,6 +2,8 @@
 // archive/ROUND25.md, "Sliding in VR").
 
 #include "vr_slide.hpp"
+#include "vr_clientprefs.hpp"
+#include "vr_predict.hpp"
 #include "q_types.h"
 
 #include "vr_api_host.h"
@@ -85,6 +87,7 @@ struct ViewDrop
     float  full{0.f};      // the whole way down of the last slide (viewDropShare)
     float  eye{-1.f};      // the real eyes over the box's floor as this slide started (-1: not sliding)
     double lastTime{-1.0}; // vr_gametime at the last step
+    float  dropMax{0.f};   // the most `drop` reached since viewDropMaxReset (the tests)
 };
 
 ViewDrop slideView; // seat-shared: the headset's view (one headset, one VR player)
@@ -103,7 +106,7 @@ constexpr double riseGrace = 0.5;
 // vr_slide on: the server never reads the client's own setting).
 [[nodiscard]] bool enabledFor(const edict_t* ent)
 {
-    return hull::isFlat(ent) ? slideOn() : true;
+    return hull::isFlat(ent) ? clientprefs::of(vr_flat_slide, ent) != 0.f : true; // (his own: sysprefs)
 }
 
 } // namespace
@@ -952,14 +955,32 @@ float slideEye()
     return 46.f - za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f) - za::clamp(vr_flat_slide_drop.value, 0.f, 14.f);
 }
 
+namespace
+{
+// This machine's player's slide (on, airborne): the server's own state when it hosts, else (sysprefs, part A Loco 2: a
+// headset on another's server had no slide drop or pose) the server's last word in his prediction state.
+[[nodiscard]] bool ownSlide(bool& on, bool& airborne)
+{
+    if (sv.active && svs.maxclients >= 1)
+    {
+        on       = server.slide[1].on;
+        airborne = server.slide[1].airborne;
+        return true;
+    }
+    return predict::ownSlide(on, airborne);
+}
+} // namespace
+
 bool headsetSliding()
 {
-    return vr_slide.value != 0.f && sv.active && svs.maxclients >= 1 && server.slide[1].on && !server.slide[1].airborne;
+    bool on = false, airborne = false;
+    return vr_slide.value != 0.f && ownSlide(on, airborne) && on && !airborne;
 }
 
 bool headsetPose()
 {
-    return vr_slide.value != 0.f && vr_slide_body.value != 0.f && sv.active && svs.maxclients >= 1 && server.slide[1].on;
+    bool on = false, airborne = false;
+    return vr_slide.value != 0.f && vr_slide_body.value != 0.f && ownSlide(on, airborne) && on;
 }
 
 // The slide's turn of the body (vr_slide.hpp LegsTurn): flatscreen play's (flatplay poseHands; his words 2026-11-08:
@@ -1085,16 +1106,20 @@ bool headsetRising(const edict_t* ent)
 
 float viewDrop(float eyeOverOrigin)
 {
-    ViewDrop&      v  = slideView;
-    const edict_t* pl = sv.active ? progs::localPlayer() : nullptr;
-    const bool     on = vr_slide.value != 0.f && vr_slide_camera.value != 0.f && pl != nullptr && svs.maxclients >= 1 &&
-                        server.slide[1].on && pl->v.health > 0.f;
+    ViewDrop&      v       = slideView;
+    const edict_t* pl      = sv.active ? progs::localPlayer() : nullptr;
+    bool           slideOn = false, airborne = false;
+    // (a client of another server: his slide from his prediction state, his health from his stats, his box's floor
+    // Quake's player's, 24 under the origin)
+    const bool alive = pl ? pl->v.health > 0.f : !sv.active && cl.stats[STAT_HEALTH] > 0;
+    const bool on    = vr_slide.value != 0.f && vr_slide_camera.value != 0.f && (pl != nullptr || !sv.active) &&
+                       ownSlide(slideOn, airborne) && slideOn && alive;
     // The real eyes over the box's floor as the slide starts: the drop takes them to slideEye from there, so the head's
     // own moves since stay one to one (an eye already under it: no drop). (Over the client's own origin, the one the
     // view stands on: the server's moves a unit up into the crouched box a frame before the client's does.)
     if (on && v.eye < 0.f)
     {
-        v.eye = eyeOverOrigin - pl->v.mins[2];
+        v.eye = eyeOverOrigin - (pl ? pl->v.mins[2] : -24.f);
     }
     else if (!on)
     {
@@ -1108,7 +1133,7 @@ float viewDrop(float eyeOverOrigin)
     // Stepped once a frame (the hands are placed more than once a frame: dt 0 then).
     const double now = vr_gametime;
     double       dt  = v.lastTime >= 0.0 ? now - v.lastTime : 0.0;
-    if (dt < 0.0 || !sv.active)
+    if (dt < 0.0 || (!sv.active && cls.state != ca_connected))
     {
         v.drop = v.rate = 0.f; // (a new map, a new game: the clock went back)
         dt              = 0.0;
@@ -1123,7 +1148,18 @@ float viewDrop(float eyeOverOrigin)
     {
         v.drop = v.rate = 0.f; // settled: exactly the tracked head again
     }
+    v.dropMax = za::max(v.dropMax, v.drop);
     return v.drop;
+}
+
+float viewDropMax()
+{
+    return slideView.dropMax;
+}
+
+void viewDropMaxReset()
+{
+    slideView.dropMax = 0.f;
 }
 
 bool viewDropMoving()

@@ -177,8 +177,12 @@ enum SvcQuakeVr : int
                            // only when asked: an older client never gets it; vr_mapcheck.cpp compares them with its own, mapcheck), reliable
     QVR_SVC_WALLKICK = 62, // [char2 the wall's facing * 127]: the receiving player jumped off a wall (vr_walljump.cpp:
                            // his drawn foot nearer it kicks off it), to that player only, reliable
-    QVR_SVC_RIGSEQ = 37,   // [short entity][byte 1 start, 0 stop][start: string name][float server time]: a Rig Studio
-                           // sequence started on a monster by QC, or stopped (vr_rigseq.cpp), reliable
+    QVR_SVC_DAMAGEFROM = 63, // [coord3 from]: where the blood of the svc_damage right after it comes from, when
+                             // svc_damage's own point says nothing (damage by the world, by himself or his own
+                             // missiles: his own origin, no direction; vr_blood.cpp, sysprefs, part A Damage 10;
+                             // svc_damage itself and its view kick unchanged), to that player only
+    QVR_SVC_RIGSEQ = 37, // [short entity][byte 1 start, 0 stop][start: string name][float server time]: a Rig Studio
+                         // sequence started on a monster by QC, or stopped (vr_rigseq.cpp), reliable
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)
 inline constexpr int ropeEnded = 255;      // QVR_SVC_ROPE's count: the beam's rope ended (no corners follow)

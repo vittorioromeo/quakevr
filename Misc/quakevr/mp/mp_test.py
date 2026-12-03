@@ -3673,6 +3673,44 @@ def prefs(s):
     s.check("the grapple's haptics are each player's own (the server's QC read: B 0.25, A the default 1)",
             hb == 0.25 and ha == 1.0, "B %s, A %s; the server's B: %s" % (hb, ha, got.get(eb)))
 
+    # (sysprefs) The flat locomotion switches and their tuning (vr_slide.cpp, vr_climb.cpp: clientprefs::of) and the
+    # hands' reload choices are each player's own: B turns the flat mantle and rope off, a shorter mantle reach, the
+    # super shotgun's break and one-handed dagger off, 3 pouch magazines; A keeps the defaults. vr_reload_mode is the
+    # host's rule now (the server's read answers "is no per-player preference").
+    own = {"vr_flat_mantle": 0.0, "vr_flat_rope": 0.0, "vr_flat_mantle_reach": 12.0, "vr_reload_ssg_break": 0.0,
+           "vr_flat_1h_dagger": 0.0, "vr_ammo_pouch_mags_max": 3.0}
+    defaults = {"vr_flat_mantle": 1.0, "vr_flat_rope": 1.0, "vr_flat_mantle_reach": 20.0, "vr_reload_ssg_break": 1.0,
+                "vr_flat_1h_dagger": 1.0, "vr_ammo_pouch_mags_max": 6.0}
+    b.cmd("; ".join("%s %g" % kv for kv in own.items()))
+    got = {}
+    for _ in range(20):  # (a definite end: at most 20 reports)
+        got = prefs_report(s, srv)
+        if all(got.get(eb, {}).get(k) == v for k, v in own.items()):
+            break
+    vb = {k: prefs_qc(srv, eb, ea, k) for k in own}
+    vother = {k: prefs_qc(srv, ea, eb, k) for k in own}
+    s.check("the flat locomotion and reload hand choices are each player's own (the server's read: B his, A the defaults)",
+            vb == own and vother == defaults, "B %s, A %s; the server's B: %s" % (vb, vother, got.get(eb)))
+    since = srv.mark()
+    srv.cmd("vr_mp_prefs_qc %d %d vr_reload_mode" % (eb, ea))
+    _, l = srv.wait(r"vr_reload_mode is no per-player preference", 10, since, "vr_reload_mode a rule")
+    s.check("vr_reload_mode is the host's rule (no per-player preference)", bool(l), l)
+
+    # (sysprefs, part A Damage 10) Damage by the world (vr_hurt, the world the attacker) on B, a client of the dedicated
+    # server: QVR_SVC_DAMAGEFROM tells him its blood has no direction (svc_damage's point, the world's bounds' middle,
+    # gave it a random side).
+    srv.cmd("vr_hurt 5 %d" % (eb - 1))
+    blood = ""
+    for _ in range(20):  # (a definite end: at most 20 reads)
+        since = b.mark()
+        b.cmd("vr_blood_info; echo mp_blood_done")
+        n, _ = b.wait(r"mp_blood_done", 10, since, "B's blood")
+        blood = next((x.strip() for x in b.lines[since:n] if x.startswith("blood last:")), "")
+        if "told=0" not in blood and blood:
+            break
+    s.check("world damage on a remote client bleeds with no direction (told by the server, the last hit neutral)",
+            "neutral=1" in blood and "told=0" not in blood, blood)
+
 
 def schemes_of(inst):
     """vr_coop_markers_report on a client -> {slot (1-based, the entity): scheme name} (its "seat 1 schemes:" line)."""
@@ -4082,7 +4120,7 @@ def wpnsync(s, flat=""):
     # (ammomags) B's immersive reloading: the magazine loaded sets its ammo, its look's bit 64: A draws no button on it.
     s.check("A draws B's nail pistol without its ammo button (his immersive reloading: the magazine sets the ammo)",
             int(wa.get("bits", 0)) & 64 != 0 and wa.get("button", 1) == 0, "A's %s" % wa)
-    b.cmd("vr_reload_mode_npistol 0")  # (B's pistol without reloading: its button back, and pressed)
+    srv.cmd("vr_reload_mode_npistol 0")  # (no reloading for the pistol, the host's rule since sysprefs: its button back, and pressed)
     wa, wb, n = gun_until(s, a, b, eb, 1, lambda w, o: look_same(w, o) and w.get("button", 0) == 1,
                           "A draws B's nail pistol with its button (no reloading for it)")
     b.cmd("impulse 43")
@@ -8116,6 +8154,10 @@ def predict_slide(s):
                 int(pr.get("unpredicted", 1)) == 0,
                 "%s states sliding, %s unwalked, %s unpredicted" % (pr.get("slide_n"), pr.get("unwalked"),
                                                                      pr.get("unpredicted")))
+        # (sysprefs, part A Loco 2) his view let down in the slide (vr_slide_camera) on another's server too: the slide
+        # from his prediction state (was the host's server.slide[1] only: none on a client)
+        s.check("B's view dropped in his slide (%s; a client of a dedicated server: 4 units at least)" % what,
+                float(pr.get("view_drop_max", 0)) >= 4.0, "view_drop_max %s" % pr.get("view_drop_max"))
         predict_corr_check(s, "sliding (%s)" % what, pr, lost=lost)
         predict_exact_check(s, "(sliding, %s)" % what, pr, lost=lost)
         own = org_of(status(b), "mp_player", "self", 1)
