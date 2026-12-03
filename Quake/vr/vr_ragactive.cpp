@@ -1130,10 +1130,17 @@ constexpr float  staggerSwingMost    = 12.f;   // m/s: ... at most
 constexpr float  staggerGoalHold     = 0.1f;   // s: its balance goals last past each frame's refresh (then fade out)
 constexpr za::U8 staggerGoalKey      = 7;      // its balance goals' key (raggoals: not the aim's)
 constexpr float staggerGripLoose = 0.1f; // its off hand lets go of a two-handed gun this much less steady than it regrips
-constexpr float staggerGripCarry   = 0.35f; // ... and, regripped, its gun hand carried this many arm's lengths ahead
-constexpr float staggerGripReach   = 0.8f; // ... its second grip kept within this much of its off arm from its shoulder
-constexpr float staggerGripSettle  = 0.05f; // s after regripping before its hand's distance to the grip is measured
-constexpr float staggerWheel       = 1.7f;  // Hz: its arms wheeling for its balance (the other arm's a little quicker)
+constexpr float staggerGripCarry = 0.8f;  // ... regripped, its gun arm's strength carrying the gun to its hand
+constexpr float staggerGripReach = 0.9f;  // ... its gun hand and grip within this much of their arms from the shoulder
+constexpr float staggerGripLow   = 0.45f; // ... both this many of their arms' lengths below their shoulders
+constexpr float staggerGripFront = 0.5f; // ... its gun hand at least this many of its arm's lengths ahead of its shoulder
+constexpr float staggerGripPitch = 10.f;   // degrees: ... its gun's line raised this much from level
+constexpr float staggerGripAimFar = 0.95f; // ... aimed (ragfire): its gun hand out this share of its arm (the aim's own),
+constexpr float staggerGripAimNear   = 0.4f;  // ... brought in as near as this for its grip's sake
+constexpr float staggerGripShiftTime = 0.12f; // s: its gun hand eased over by where its grip falls short of its place
+constexpr float staggerGripShiftMost = 0.4f;  // ... at most this many arm's lengths
+constexpr float staggerGripSettle    = 0.05f; // s after regripping before its hand's distance to the grip is measured
+constexpr float staggerWheel         = 1.7f; // Hz: its arms wheeling for its balance (the other arm's a little quicker)
 constexpr float staggerUpright     = 8.f; // rad/s per radian its pelvis is pitched off its stance's, steady (turnWhole)
 constexpr float staggerUprightMost = 4.f; // rad/s
 // A tug's body (vr_agrunt_tug_sway, vr_agrunt_tug_flail at 1; his note 2026-11-01 23:07: "move their torso a bit to
@@ -2042,8 +2049,10 @@ int staggerGrip(Stagger& g, const State& s, const Parts& p, const Context& c, fl
     }
     else if (!g.gripHeld && g.unsteady < steady)
     {
-        g.gripHeld = true;
-        g.gripBack = t;
+        g.gripHeld   = true;
+        g.gripBack   = t;
+        g.gripShift  = glm::vec3{0.f};
+        g.gripPlaced = false;
     }
     if (g.gripHeld && g.gripBack >= 0.f && t > g.gripBack + staggerGripSettle)
     {
@@ -2058,6 +2067,49 @@ int staggerGrip(Stagger& g, const State& s, const Parts& p, const Context& c, fl
         g.gripFrames++;
     }
     return offArm;
+}
+
+// Where a staggered one brings its two-handed gun to regrip it, in its gun shoulder's frame (x ahead, y across to its
+// off shoulder, z up; m; its off shoulder `sep` across and `zo` up): the gun's line from its gun hand to its second
+// grip turned from ahead towards its off side as little as will do; its grip low ahead of its off shoulder, in towards
+// its middle as far as its off arm reaches (not past the middle); its gun hand within its own arm's reach, ahead of its
+// chest and not past its middle. A wide-shouldered one's (the enforcer's) gun comes in across its body; a long gun's
+// (the crossbow's) lies out ahead, its gun hand back by its side. (The stance it stood in is no guide: its animation's
+// off hand hangs off the grip, the enforcer's a whole arm from it.)
+void staggerGripPlace(float sep, float zo, float len, float offLen, float apart, glm::vec3& hand, glm::vec3& grip)
+{
+    hand              = glm::vec3{staggerGripFront * len, 0.f, -staggerGripLow * len};
+    grip              = hand + glm::vec3{apart, 0.f, 0.f};
+    float       best  = 1e30f;
+    const float pitch = glm::radians(staggerGripPitch);
+    const float reach = staggerGripReach * offLen;
+    const float gz    = zo - staggerGripLow * offLen;
+    for (int yaw = 0; yaw <= 9; yaw++)
+    {
+        const float     a = glm::radians(10.f * static_cast<float>(yaw));
+        const glm::vec3 d{za::cos(a) * za::cos(pitch), za::sin(a) * za::cos(pitch), za::sin(pitch)};
+        for (int k = 0; k <= 6; k++)
+        {
+            const float gx = (0.3f + 0.1f * static_cast<float>(k)) * offLen;
+            const float in = reach * reach - gx * gx - (gz - zo) * (gz - zo);
+            if (in < 0.f)
+            {
+                continue;
+            }
+            const glm::vec3 gp{gx, za::max(sep - za::sqrt(in), 0.45f * sep), gz};
+            const glm::vec3 hp   = gp - d * apart;
+            const float     over = za::max(glm::length(hp) - staggerGripReach * len, 0.f) +
+                                   za::max(staggerGripFront * len - hp.x, 0.f) + za::max(hp.y - 0.5f * sep, 0.f);
+            const float     cost = 10.f * over / za::max(len, 1e-3f) + a + 0.5f * za::abs(gx / offLen - 0.55f) +
+                                   0.3f * hp.y / za::max(sep, 1e-3f);
+            if (cost < best)
+            {
+                best = cost;
+                hand = hp;
+                grip = gp;
+            }
+        }
+    }
 }
 
 // Its balance as goals (staggerbal; vr_raggoals 1): its torso leant against its way (the hips leading: its pin carries
@@ -2077,7 +2129,8 @@ void staggerBalance(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         // regrip's carry and grip, or a wheeling arm, pulled the held hand from a player's hold, "torn away" (agrunt 92).)
         for (Goal& goal : s.goals.g)
         {
-            if (goal.on && goal.what == Effector::Hand && (goal.key == staggerGoalKey || goal.key == staggerGoalKey + 1))
+            if (goal.on && (goal.what == Effector::Hand || goal.what == Effector::Gun) &&
+                (goal.key == staggerGoalKey || goal.key == staggerGoalKey + 1))
             {
                 goal.on = false;
             }
@@ -2129,32 +2182,95 @@ void staggerBalance(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         setGoal(s, hg, c.now, staggerGoalHold);
     }
     // (A two-handed gun's off hand: on its second grip as it stood, flung off it while the stagger flails it, back on
-    // it once steady (its gun arm then carrying the gun ahead of it, not wheeling it).)
+    // it once steady, its gun arm bringing the gun in across its body to it.)
     const int offArm = staggerGrip(g, s, p, c, t);
     if (offArm >= 0 && g.gripHeld && g.gripBack >= 0.f)
     {
         const int       gunArm   = 1 - offArm;
         const int       sh       = s.chain[static_cast<za::SizeT>(gunArm)][0];
+        const int       lo       = s.chain[static_cast<za::SizeT>(gunArm)][1];
+        const int       offSh    = s.chain[static_cast<za::SizeT>(offArm)][0];
         const float     len      = limbLength(s, p, gunArm);
+        const float     offLen   = limbLength(s, p, offArm);
         const glm::vec3 shoulder = worldPoint(p, sh, p.rig->bones[sh].pivot);
-        Goal            carry;
-        carry.what     = Effector::Hand;
-        carry.key      = static_cast<za::U8>(staggerGoalKey + gunArm);
-        carry.priority = 6;
-        carry.arm      = gunArm;
-        carry.pos      = shoulder + fwd * (staggerGripCarry * len) - up * (0.35f * len) -
-                         left * ((gunArm == 0 ? -0.1f : 0.1f) * len);
-        // (Its second grip brought within its off hand's reach: carried out ahead, a long gun's grip lay past it.)
-        const int       offSh  = s.chain[static_cast<za::SizeT>(offArm)][0];
-        const glm::vec3 offAt  = worldPoint(p, offSh, p.rig->bones[offSh].pivot);
-        const glm::vec3 toGrip = c.secondGripAt - offAt;
-        const float     past   = glm::length(toGrip) - staggerGripReach * limbLength(s, p, offArm);
-        carry.pos -= past > 0.f ? toGrip * (past / za::max(glm::length(toGrip), 1e-3f)) : glm::vec3{0.f};
+        const glm::vec3 offAt    = worldPoint(p, offSh, p.rig->bones[offSh].pivot);
+        const glm::vec3 hand     = limbEnd(s, p, gunArm);
+        const float     apart    = glm::distance(c.secondGripAt, hand);
+        // (Its shoulders' own frame (its chest twists against its hips as it staggers): from its gun shoulder, ahead,
+        // across to its off shoulder level, up.)
+        const glm::vec3 across    = level(offAt - shoulder);
+        const glm::vec3 toOff     = glm::length(across) > 1e-3f ? glm::normalize(across) : (offArm == 0 ? left : -left);
+        const glm::vec3 ahead0    = glm::cross(up, toOff);
+        const glm::vec3 ahead     = glm::dot(ahead0, fwd) >= 0.f ? ahead0 : -ahead0;
+        const auto      fromFrame = [&](const glm::vec3& v) { return shoulder + ahead * v.x + toOff * v.y + up * v.z; };
+        // (Where it brings the gun, picked as it goes back for the grip and held in that frame: staggerGripPlace.)
+        if (!g.gripPlaced)
+        {
+            g.gripPlaced = true;
+            staggerGripPlace(glm::length(across), glm::dot(offAt - shoulder, up), len, offLen, apart, g.gripHand0, g.gripAt0);
+        }
+        const glm::vec3 handAt = fromFrame(g.gripHand0);
+        const glm::vec3 gripAt = fromFrame(g.gripAt0);
+        const glm::vec3 way    = gripAt - handAt;
+        // (Its gun arm aimed (ragfire, the crossbow knight's as it staggers; the aim's goal comes first): the aim holds
+        // its gun hand nearer, the arm bent, the gun brought in along its aim until its grip is within its off arm's
+        // reach (Aim::holdNear), instead of out at arm's length.)
+        const bool aimed = s.aim.on && s.aim.arm == gunArm;
+        if (aimed)
+        {
+            const glm::vec3 to    = s.aim.target - shoulder;
+            const glm::vec3 dir   = glm::length(to) > 1e-3f ? glm::normalize(to) : ahead;
+            float           nearK = staggerGripAimNear;
+            for (float r = staggerGripAimFar; r >= staggerGripAimNear; r -= 0.05f)
+            {
+                if (glm::distance(shoulder + dir * (r * len + apart), offAt) <= staggerGripReach * offLen)
+                {
+                    nearK = r;
+                    break;
+                }
+            }
+            s.aim.holdNear  = nearK;
+            s.aim.holdUntil = c.now + staggerGoalHold;
+        }
+        // (Where its grip still falls short of its place (the wrist's range, a gun fixed on the forearm, the arm's
+        // sag): its gun hand's place eased over by it, once its path is run.)
+        const Goal* was = goalOf(s, Effector::Gun, static_cast<za::U8>(staggerGoalKey + gunArm));
+        was             = was ? was : goalOf(s, Effector::Hand, static_cast<za::U8>(staggerGoalKey + gunArm));
+        if (was && was->path >= 0.99f && !aimed)
+        {
+            g.gripShift += (limbEnd(s, p, offArm) - c.secondGripAt) * za::min(1.f, c.dt / staggerGripShiftTime);
+            const float most = staggerGripShiftMost * len;
+            g.gripShift *= glm::length(g.gripShift) > most ? most / glm::length(g.gripShift) : 1.f;
+        }
+        Goal carry;
+        carry.key              = static_cast<za::U8>(staggerGoalKey + gunArm);
+        carry.priority         = 6;
+        carry.arm              = gunArm;
+        carry.pos              = handAt + g.gripShift;
+        const glm::vec3 fromSh = carry.pos - shoulder;
+        carry.pos = shoulder + fromSh * za::min(1.f, staggerGripReach * len / za::max(glm::length(fromSh), 1e-3f));
+        // (A gun on its hand bone (the enforcer's, the crossbow knight's): its wrist turns it onto its way (a Gun goal,
+        // its line the hand's to its grip); one on the forearm (the grunt's) follows its forearm (a Hand goal).)
+        const bool onHand = c.gunPart != lo && p.rig->bones[c.gunPart].parent == lo &&
+                            p.rig->bones[c.gunPart].joint == ragdoll::Joint::Ball && apart > 1e-3f;
+        carry.what        = onHand ? Effector::Gun : Effector::Hand;
+        carry.local = onHand ? glm::inverse(bodyRot(p, c.gunPart)) * ((c.secondGripAt - hand) / apart) : glm::vec3{0.f};
+        carry.grip  = onHand ? hand : glm::vec3{0.f};
+        carry.look  = onHand ? hand + way : glm::vec3{0.f};
         carry.duration  = 0.3f;
-        carry.strength  = 0.5f;
-        carry.gravity   = 0.6f;
-        carry.tolerance = 0.08f;
+        carry.strength  = staggerGripCarry;
+        carry.gravity   = 0.8f;
+        carry.tolerance = onHand ? 0.15f : 0.03f;
         setGoal(s, carry, c.now, staggerGoalHold);
+        // (Its wheeling Hand goal on that arm dropped, not left to fade: on the same key and priority it kept the
+        // arm's bones from the Gun goal while it lasted.)
+        for (Goal& old : s.goals.g)
+        {
+            if (onHand && old.on && old.what == Effector::Hand && old.key == carry.key)
+            {
+                old.on = false;
+            }
+        }
         Goal grip;
         grip.what      = Effector::Hand;
         grip.key       = static_cast<za::U8>(staggerGoalKey + offArm);

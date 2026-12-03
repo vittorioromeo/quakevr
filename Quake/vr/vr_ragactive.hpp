@@ -481,10 +481,15 @@ struct Stagger
     // A two-handed gun's off hand (Context::secondGrip; vr_ragdoll_active_stagger_regrip): on its second grip
     // (gripHeld) until the stagger flails it off, back on it once steady: when it let go and came back (s into the
     // stagger; -1 not), and its hand's distance to the grip while back on it (m; the gait line's "grip").
-    bool  gripSeen{false}, gripHeld{true};
-    float gripOff{-1.f}, gripBack{-1.f};
-    float gripErrSum{0.f}, gripErrLast{0.f}, gripReach{0.f};
-    int   gripFrames{0};
+    bool      gripSeen{false}, gripHeld{true};
+    float     gripOff{-1.f}, gripBack{-1.f};
+    float     gripErrSum{0.f}, gripErrLast{0.f}, gripReach{0.f};
+    int       gripFrames{0};
+    glm::vec3 gripShift{0.f}; // its gun hand's place eased over by where its grip fell short (m; staggerBalance)
+    // Where it brings its gun hand's end and its second grip to regrip (staggerGripPlace: from its gun shoulder, m:
+    // ahead, across to its off shoulder, up), picked as it goes back for the grip (gripPlaced).
+    bool      gripPlaced{false};
+    glm::vec3 gripHand0{0.f}, gripAt0{0.f};
 };
 
 // A fall (beginFall: a stagger gone over, a shove's knockdown, a throw; vr_ragactive.cpp, "Falls"): the arms braced
@@ -571,6 +576,10 @@ struct Aim
     float     torsoWeight{0.f}; // (its torso's: less on its front, none face down)
     za::U32   bodyBones{0u}, neckBones{0u};
     bool viaGoals{false}; // (raggoals: this frame the aim is carried out as goals, vr_raggoals 1; its own drives idle)
+    // A staggered one regripping its two-handed gun (staggerBalance): its gun hand held this share of its arm from its
+    // shoulder, not aimGoals' 0.95, until holdUntil (each frame's refresh), its off hand reaching the grip.
+    float  holdNear{0.f};
+    double holdUntil{0.0};
 };
 
 // ---- Ragdoll goals (vr_raggoals.cpp; docs/vr-port/RAGDOLL_GOALS.md; his words 2026-11-28) ----
