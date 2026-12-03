@@ -19714,7 +19714,9 @@ flatscreen, with its screenshot and info.
 - **Tweaks:** new cvars `vr_ragdoll_active_death_intensity`, `_duration`, `_force`, `_legs`, `_torso`, `_arms`, `_head`
   (default 1 = as shipped). Read in one place, `ragactive::deathGains()` (clamped), applied in beginDeath (stretch,
   pin, launch velocity), the crawl / dismember / swim / env-hang timers and driveJoints' k (dying bones only, through
-  readGroupGains). At 1 every product is exact (x1.f), so the ragdoll tests are unchanged. Per-behaviour rows: on /
+  readGroupGains); deathproc's procBegin takes Force on the blow's force and Duration on the steps and the knees'
+  giving. At 1 every product is exact (x1.f), so the ragdoll tests are unchanged. Rows and chips also for deathproc
+  (procedural death, blow forces, twitches, air) and deathgun (gun kept, last shots). Per-behaviour rows: on /
   chance / strength / time for the existing cvars and tunables (tunable rows show only in dev builds). Reset to
   Defaults; Save as Defaults for Review writes `<game>/proposed_defaults/deathstudio_<time>.cfg` (`name "value" //
   default "old", where`) and never changes a shipped default.
