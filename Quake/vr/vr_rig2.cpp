@@ -71,6 +71,7 @@ struct Entry
     za::String         model; // its name
     za::UniquePtr<Rig> rig;   // null: no file
     bool               tried{false};
+    int                latched{-2}; // its generation (-1: no file) as a map was last spawned; -2: read since (latch)
 };
 za::Vector<Entry> rigs; // the rigs read this session
 
@@ -121,9 +122,6 @@ PoseScratch       poseScratch; // seat-shared: within one publish
 za::Vector<Drawn> drawn;
 za::U32           drawnSerial = 0; // publishDrawn's count (the main thread): each publish its own Drawn::serial
 
-// The rigs' generations as a map was last spawned (latch: a rig's file changed, what is made from it made again); -1
-// not read yet.
-int gameGenerations = -1;
 // The generation each skinned model was made from (rebuilt when the rig's weights change: a reload)
 struct Made
 {
@@ -625,13 +623,16 @@ PhysJoint physJoint(const Rig& rig, int b)
 
 void latch()
 {
-    int generations = 0;
-    for (const Entry& e : rigs)
+    // (A rig first read since the last spawn is no change: what was made from it was made from it. Counted as one
+    // until testdebt, the first map's rig read in play made the next map's spawn reset every armed humanoid's arms,
+    // legs, body and ragdoll rigs: that map played apart from the ones after it.)
+    bool changed = false;
+    for (Entry& e : rigs)
     {
-        generations += e.rig ? e.rig->generation + 1 : 0;
+        const int now = e.rig ? e.rig->generation : -1;
+        changed       = changed || (e.latched != -2 && e.latched != now);
+        e.latched     = now;
     }
-    const bool changed = gameGenerations >= 0 && generations != gameGenerations;
-    gameGenerations    = generations;
     if (changed)
     {
         resetGame();
