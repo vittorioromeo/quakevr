@@ -59,8 +59,8 @@ GRIME = (0.08, 0.065, 0.05)
 
 class Quantizer(fg.Quantizer):
     """make_fuelguns.py's, without the greys (1..15: lit up they read as white specks), the olive greens (48..63) and
-    the blues (208..223): rusty iron and brass only ever take the palette's browns and reds. (Not the dull browns of
-    168..175 either, tried for his polish's duller iron: the barrel came out black in the game.)"""
+    the blues (208..223): rusty iron and brass only ever take the palette's browns and reds (the base set already leaves
+    out 112..207, the dull pink beiges 168..175 among them: rugged here is darker and grimier, not greyer)."""
 
     def __init__(self):
         super().__init__()
