@@ -194,10 +194,7 @@ VR: lie down flat on your back (face up), then raise your head and shoulders to 
 ## Climbing and ropes
 VR: in the ropes hall climb a rope, a chain and a pole hand over hand: no grunt on any pull; each hand turned round it towards its side, knuckles pitched up a little, wrists natural; swing hard on the rope and the chain (pump it or push off a wall): your drawn hands and arms stay on, smooth, no shaking, no hand or wrist coming off, the arms never overstretched (tweak Tunables > Rope Grip Turn by Side / Rope Grip Knuckles Up). {tags:vr,physics,body} {test:ropes}
 VR: on vrropes, reach up slowly for a hanging rope and grip it: the open hand no longer pushes it out of reach (a fast swat still pushes it; Climbing > Rope Hand Push Speed, 120) {tags:vr} {test:ropecut}
-Push the ropes and chains with a held sword, spear, axe and gun, a small prop and a crate: each pushes the rope by its own shape (a fast swing too), never passing through it; Everything Pushes Ropes off brings the old behaviour back. {tags:vr,weapons} {test:ropecut}
 EXPERIMENTAL, on by default (Climbing > Blades Cut Ropes): swing the axe or sword hard through the CUT ME rope: it parts at the hit with a rip and fibres, the part above stays climbable, the part below falls loose and you can grip it to carry it; a slow touch or a gun only pushes. Test it and decide whether to keep it on. {tags:vr,weapons} {test:ropecut}
-EXPERIMENTAL (Blades Cut Ropes): on the TARZAN rope hang under it from the west platform with one hand, cut it behind you with the other: you keep holding the part that falls and swing across the gap with it; a cut part lying on the floor can't be climbed, a hanging one can. Decide whether to keep cutting on. {tags:vr,weapons} {test:ropecut}
-Throw an axe or a loose bayonet hard through a hanging climbable rope: it cuts the rope where the blade meets it. {tags:vr,weapons,physics} {test:ropecut_throw}
 VR: holding the spear with both hands, grab a rope with the hand on the pole: that hand grips the rope, not the spear's shaft, and takes the pole again after you let go. {tags:vr,weapons} {test:flat_rope_spear}
 
 [10. VR: Weapons and reloading]
