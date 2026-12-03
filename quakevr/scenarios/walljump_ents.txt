@@ -1,0 +1,10 @@
+# walljump_ents: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a tall crate stack, a single crate and an ogre to wall jump off
+title Wall jumps off things: a stack of three crates, one low crate, an ogre
+map vrtesthall
+god
+notarget
+spawn "Wooden Crate" 220 0
+spawn "Wooden Crate" 220 0 34
+spawn "Wooden Crate" 220 0 68
+spawn "Wooden Crate" 160 120
+spawn "Ogre" 260 -140

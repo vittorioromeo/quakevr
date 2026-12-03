@@ -1,0 +1,10 @@
+# mp_coop_props: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a coop game with a bot, crates and an explosive box to hit and grab
+title Coop: crates and an explosive box between you and a passive bot
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+bot passive 96 40 "Shotgun"
+spawn "Wooden Crate" 70 -30
+spawn "Explosive Box" 70 -70
+spawn "Wooden Crate" 140 -50

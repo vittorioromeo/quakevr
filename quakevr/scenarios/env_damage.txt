@@ -1,0 +1,6 @@
+# env_damage: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): the pool to drown in and a grunt behind you, no god
+title Hurt without a wound: the pool to drown in, a grunt behind you to shoot you
+map vrtesthall
+start 150 -264 40 0
+health 250
+spawn "Grunt" -220 0

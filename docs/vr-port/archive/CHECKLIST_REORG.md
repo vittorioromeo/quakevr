@@ -1,3 +1,75 @@
+# Checklist sort: two sessions (cltidy3, 2026-12-04)
+
+His ask: "tidy up my checklist, ensure every items is easily testable and organized, so that I can do both flatscreen
+and VR testing sessions". 239 item lines (94 in [New], a later ship's hose line among them) down to 232: the Flat-screen session 107, the VR session 125.
+His ticks and voice notes were read from his checkout (read only).
+
+**Summary to pass on:** the checklist is now two sessions. The menu's new **Session** row (Checklist page, under Expand
+All; flat-screen menu too) steps All / Flat-screen / VR. Flat-screen (sections 1-7) holds every "Flat-screen:" and
+"Flat-screen or VR:" line: try them at the desk with `-flatscreenmode`. VR (8-15) holds the headset-only lines,
+Quest standalone last. Every line has a Test scene (21 new ones), the [New] section is sorted and empty, nothing
+was retired (no ticked line), the 14 voice-noted or failed lines are word for word.
+
+## Sections (after; before)
+
+Before: New (93); 1. Installer, start-up and platforms (16); 2. Quest standalone (17); 3. Menus and interface (2);
+4. VR body, locomotion and climbing (8); 5. Weapons and reloading (4); 6. Melee, bayonets and embedded blades (4);
+7. Armed humanoids, ragdolls and physics (0); 8. Arcane Dimensions (9); 9. Quoth (5); 10. Survival Arena (11);
+11. Multiplayer and splitscreen (59); 12. Rig Studio and Pose Studio (10); 13. Toolgun, recording and dev tools (0).
+
+After, `# Session: Flat-screen`: 1. Installer and start-up (10); 2. Menus and settings (4); 3. Weapons, items and the
+toolgun (9); 4. Movement, swimming and ropes (5); 5. Enemies, props, gore and mods (29: gear looks, armed humanoids, props, hurt
+and gore, AD's knights, Quoth, the Arena's waves and Budget Director); 6. Rig Studio and the other studios (7);
+7. Multiplayer and splitscreen (43). `# Session: VR`: 8. Start-up, calibration and menus (8); 9. Body, locomotion and
+climbing (13); 10. Weapons and reloading (17); 11. Melee, bayonets and embedded blades (11); 12. Enemies, props and
+gore (8); 13. Multiplayer and splitscreen (33); 14. Pose Studio and Rig Studio (11); 15. Quest standalone (24).
+
+Moved to the Flat-screen session with a "Flat-screen:" or "Flat-screen or VR:" prefix (either mode, nothing a headset
+alone shows): the desk-only installer lines (shortcuts, Set up the game, AD patch, relight, reliefs, names, collision
+cache, Quoth's Setup box), the start-up trace, the barrel kill, enforcer laser burns, AD flames, Copper gore, the Rogue
+statue, AD wood, infighting, AD's knights in fights and in the studios, Quoth's levels, the Arena's waves and director,
+Multiplayer's menus and port check, mp_local.ps1's windows, Drawn Near Me, Show Disarm Volumes, bot blood, bot skill,
+navmesh bots, the lift bot. Kept in VR (hands or feel): props thrown by hand, gun jolts, the Arena's feel and wave
+editor, the other player's hands and gear, Pose Studio.
+
+## Retired (0)
+
+No ticked line matches a current one. Kept word for word: the 12 voice-noted lines (VR console; Arm-Swing Sprint x3;
+the ropes hall climb; nailgun pouch x2; heavy revolver x2; sword held by the blade; nailgun bayonet eject; dropping
+blades) and the 2 failed ones (lying on the back; the bayonet shotgun held by the pump).
+
+## Merged (11) and dropped (1)
+
+- Save Default twice (New) into "press Save Default twice ... Save My Settings as Defaults".
+- Next Run panel: no recap lines, rows apart (New) into the panel on its slab.
+- "put a bayonet on the shotgun, hold it by the pump ... stab a grunt" (New) into the failed pump line (same flow).
+- The lying nailgun's magazine knocked out by a held magazine, and pushed back in (two New lines): one line.
+- Loose bayonets thrown: at the wall (clink), into a grunt (hurts), point first (a blade, takes a head), grabbed again
+  while stuck: four New lines in one.
+- Splitscreen VR + desk: each seat's holster zones (New) into the desk seat's own settings line.
+- Remote client physgun: wrist turn, ladder rail (New) into "in a game you joined, take the toolgun".
+- Flat swimming: jump at a low ledge or rope from the surface (New) into the vrtesthall pool line.
+- Throw a crate or brick at a grunt's face: teeth (New) into "throw a crate or a brick at a grunt: hurts, head hit".
+- Dropped: the Arena Budget Director's intro line (it had no check of its own): it is the sub-heading now; its six
+  "- ..." lines are whole lines.
+
+Split (3 into 8): AD's death guard and crossbow knight (frozen look; fights and replacements; limbs; ad_azad and
+ad_tears load), the enforcer laser / AD flames line, the deathmatch axe bot (two-handed swings; your steadied gun).
+
+## Scenes
+
+New (21): ropes_rocket, ropecut_throw, bayonet_throw, physgun_crate, mp_coop_props, mp_coop_pool, env_damage,
+barrel_kill, throw_props, walljump_ents, infight_armed, walkover_guns, flat_stow_ammo, mp_coop_enforcer, holster_ammo,
+mp_dm_axe, mp_coop_agrunt, flat_melee_set, ad_knights_fight, split_explobox, rogue_r1m1. Changed: lying_gun_hands
+(nails and shells given), embed_stab (a nailgun and a bayonet beside you). Replaced: {test:none}, the
+`vr_systems_test 43/52/60` and `vr_agrunt_test 50` tags and 15 missing scene files (sysauditb2, mp_prefs,
+mp_predictslide, mp_flatswim, mp_disarm, toolsync_split_test, pool_ladder, vr_flatwater_test, bladeprop, holster_ammo,
+sysitems_*, vr_walljump_ent_test, vr_climbable_test).
+
+Still without a scene that puts him there: Copper (Select Campaign; no scene for its maps), the Dimension of the
+Machine rope (loads vrropes to compare), the weapon-keyed button (map unknown), the Rogue statue (loads r1m1; the
+statue's spot not checked).
+
 # Checklist reorganisation (2026-11-13)
 
 `quakevr/checklist.txt`: 126 lines down to 79 (none ticked, one failed), in 12 sections by mode and subject plus the

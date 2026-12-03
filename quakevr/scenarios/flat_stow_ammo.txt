@@ -1,0 +1,7 @@
+# flat_stow_ammo: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a box of shells to carry, a shotgun in hand
+title Flat-screen: a box of shells to carry and stow
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+spawn "Shells" 50 0

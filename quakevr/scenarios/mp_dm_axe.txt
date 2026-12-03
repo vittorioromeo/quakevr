@@ -1,0 +1,8 @@
+# mp_dm_axe: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a deathmatch bot with an axe that comes for you
+title Deathmatch: an active bot with an axe, a shotgun in your hand
+mp dm
+map dm3
+start 632 -648 88 0
+god
+give "Shotgun" main
+bot active 256 0 "Axe"

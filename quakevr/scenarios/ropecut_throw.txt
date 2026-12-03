@@ -1,0 +1,8 @@
+# ropecut_throw: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): an axe and a loose bayonet to throw through a hanging rope
+title Ropes: throw an axe or a loose bayonet through one
+map vrropes
+god
+notarget
+give "Axe" main
+spawn "Bayonet" 40 -20
+spawn "Bayonet" 40 -35

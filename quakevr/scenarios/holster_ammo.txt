@@ -1,0 +1,8 @@
+# holster_ammo: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): every weapon and ammo (impulse 9), lava nails among them, a nailgun in hand
+title Holstered guns' ammo screens: lava nails, the thunderbolt
+map vrtesthall
+god
+notarget
+give "Nailgun" main
+give "Thunderbolt" off
+cmd impulse 9
