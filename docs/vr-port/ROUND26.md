@@ -19519,3 +19519,31 @@ turn, no arm or leg motion); they should turn a bit with the blow and flail, mor
 
 - `Quake/vr/vr_toolgun_panel.cpp` (`spawnGrid`): in the Weapons tab (`section == 2`), non-AD expansion packs (`SoA`, `MG3`, `DoE`, `Dwell`: 3 + 3 + 1 + 2 = 9 items) now share one group/page (page 3) instead of starting 4 separate sparse pages, while base weapons stay on pages 1–2 and Arcane Dimensions still starts on its own page after them.
 - Verified: `build.sh dagger` `built` (`clang-format` + `qvr_checks` pass); `vr_toolgun_panel_dump` on Weapons tab confirms page 3 holds all SoA + MG3 + DoE + Dwell weapons together and AD starts on page 4.
+
+## Voice notes on the flat screen: hold M, every note tagged VR or flat-screen (branch agent/flatvoice, 2026-12-04)
+
+His words (2026-12-04): the VR voice notes on the flat screen too, a hold-to-record hotkey, each note tagged VR or
+flatscreen, with its screenshot and info.
+
+- **Key**: `+voicenote` / `-voicenote` (vr_voicenotes.cpp), default **M** (free in the flat defaults: not in default.cfg,
+  not a `vr_flat_key_*`); `bind m +voicenote` in default.cfg, and bound once in an existing config where M is free and no
+  key has it (`vr_note_keys`, checkBindings_f beside the take keys). Key Bindings > Misc lists "Voice note (hold)"
+  (menu.c). Records only with Voice Notes on (`vr_notes 1`; off: "Voice notes are off (Debug > Voice Notes)", no
+  microphone opened). `+vr_note` is unchanged (ungated).
+- **Menu open**: keys.c `Key_IsVoiceNote`: in a menu the key's press and release run the command (not while a text field
+  takes typing or a binding is being set). The console keeps M as typing.
+- **Indicator** (flat screen; gl_screen_relight.c `SCR_DrawVoiceNote`, `VR_VoiceNoteIndicator`): "REC m:ss  voice note"
+  with a blinking red light at the top middle, then "Voice note saved" / "too short: dropped" / "no microphone" for 2 s.
+  The timer counts the sound recorded (fast mode too). Nothing is drawn (and the "recording" console line waits) until
+  the note's screenshot is taken (`VR_ScreenshotWrite`; 10 frames at most), so the screenshot is the plain view; the
+  headset's floating REC now waits for it too, and a headset gets "Voice note saved" where REC was.
+- **Tag**: every note's `.txt` begins with `mode: VR` or `mode: flat-screen` (`vrActive()`); on the flat screen `view:`
+  is the client's pitch, yaw and roll. File names are unchanged (the screenshot pairs by name; cl_retire_ticks.py and
+  transcribe_notes.py read the lines as before); transcribe_notes.py puts the mode in each NOTES.md heading.
+- **Test**: `vr_note_test [menu]` (Debug > Check Voice Note Key): M pressed by Key_Event on a 440 Hz tone
+  (`vr_test_note_tone`: one game frame of tone a frame, no microphone), held 90 frames: the note starts, nothing fires
+  (`attack`) or moves (move buttons, origin), the .txt's mode line, map/position/view/skill, the .wav, the screenshot,
+  no indicator before the shot, flat: REC then "Voice note saved". VR 9/0, flat 11/0, flat with the menu 11/0.
+  `vr_checklist hover N` (test aid): item N as if under the cursor, for a note's `checklist:` line.
+- Review: `qvr-kit/review/flatvoice/` (a flat, a flat-with-menu-and-checklist, a VR and a VR-with-checklist note with
+  their screenshots; `flat_sequence_noteshot_rec_saved.png`: the note's shot, REC, saved).
