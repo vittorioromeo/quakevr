@@ -141,6 +141,10 @@ extern "C"
     // take runs (the red light), in *scale its size (vr_takes_light_size); null when nothing shows (vr_takes_light 0,
     // no take and no prompt) or the headset shows it (in the headset alone: vr_stereo.cpp drawUi).
     const char* VR_TakesIndicator(int* light, float* scale);
+    // The flat screen's voice note line (vr_voicenotes.cpp; gl_screen.c SCR_DrawVoiceNote): "REC 0:12  voice note"
+    // while a note records (*recording 1: the red light), then a short confirmation ("Voice note saved"); null in a
+    // headset (its own floats in the view), until the note's screenshot is taken, and when nothing shows.
+    const char* VR_VoiceNoteIndicator(int* recording);
 
     // The flatscreen ironsight (vr_flatsight.cpp, -flatscreenmode): the field of view to render at. For flatscreen play only
     // -- a headset's field of view is its own, and there the answer is the base fov given, whatever the player pressed.

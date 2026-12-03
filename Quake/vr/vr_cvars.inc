@@ -1497,7 +1497,9 @@ QVR_CVAR(vr_melee_range_multiplier, "1.0", CVAR_ARCHIVE | QVR_RULE)
 // discharge (every cell at once, round you).
 QVR_CVAR(vr_lg_water, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_body_interactions, "0", CVAR_ARCHIVE)
-QVR_CVAR(vr_notes, "0", CVAR_ARCHIVE)                  // voice notes: off hand at the mouth, hold Y to talk (vr_voicenotes.cpp); off in a new install (a playtesting tool: a saved config keeps its own, no migration)
+QVR_CVAR(vr_notes, "0", CVAR_ARCHIVE)                  // voice notes: off hand at the mouth, hold Y to talk; flat screen: hold M (+voicenote) (vr_voicenotes.cpp); off in a new install (a playtesting tool: a saved config keeps its own, no migration)
+QVR_CVAR(vr_note_keys, "0", CVAR_ARCHIVE)              // the keyboard's voice note key (M: +voicenote) bound once where unbound (vr_voicenotes.cpp defaultKey); 1 once done
+QVR_CVAR(vr_test_note_tone, "0", CVAR_NONE)            // test: a voice note records a tone of this many Hz in place of the microphone, one game frame of it a frame (0: the microphone; vr_note_test)
 QVR_CVAR(vr_note_device, "", CVAR_ARCHIVE) // (default empty = Default (system), his call 2026-11-30) the microphone: part of its name (none such, or empty: the default; vr_note_devices lists them)
 // The motion recorder (vr_motion.cpp, docs/vr-port/MOTIONS.md): takes of the player's motions for tuning the melee.
 QVR_CVAR(vr_motion_armed, "0", CVAR_NONE)          // 1: the record button (vr_motion_button) starts and ends takes of the chosen category
