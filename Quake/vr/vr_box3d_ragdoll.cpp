@@ -2992,7 +2992,7 @@ void driveActive(Slot& s, float dt)
     c.graspable  = activeGraspable;
     c.struggle   = &struggleIn;
     // (A staggering one's two-handed gun: its off hand letting go and regripping its second grip.)
-    if (r.active.on && r.active.stagger.on)
+    if (r.active.on && r.active.stagger.on && vr_ragdoll_active_stagger_regrip.value > 0.f)
     {
         c.secondGrip = ragdollSecondGrip(r, c.gunPart, c.secondGripAt);
     }
