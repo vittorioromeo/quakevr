@@ -19616,6 +19616,30 @@ once steady; the enforcer's lip-step slide 5.4 -> ~4 u.
   - Debug: `vr_knockdown_debug 3` adds a per-frame `gripstate:` line (held, unsteady, lean, steps, stepping leg,
     give-after, carry share, ready time); `KD=3 stagger_test.sh <tree> regrip` keeps it with the `regrip:` lines.
 
+## enfrig: the enforcer's hands meet on its two-handed gun (branch agent/enfrig, 2026-12-04)
+His decision ("Yes, change it", after offhandreach's rig write-up): the armed enforcer's ragdoll could not bring its off
+hand onto its gun's second grip (shoulders 0.76 m apart on 0.51 m arms; both upper arms pinned at their 30-degree cone).
+- Change (rig limits only, the smallest that works): both upper arms' swing forward 40 -> 60, in -10 -> -20, twist
+  20 -> 25 (`quakevr/rigs/vrenforcer.rig2.txt` and `enforcer.rig2.txt`, one skeleton; `Misc/quakevr/make_rig2.py`
+  ENFORCER_SKELETON alike). Joint places, bone lengths, weights and the clavicles unchanged. The game's animated arms
+  don't clamp to these limits (vr_rig2_game.cpp `limited(..., false)`), so his grips and poses are untouched; the
+  ragdoll's Box3D cone (round the swing's middle) and the Rig Studio's posing use them.
+- Why these: per-frame swing diagnostics (scratch only) showed both upper arms pressed inward against the cone and the
+  left at its twist limit. Forward 60 alone: 7.7-11 u (in still pinned); in -30 or -40 with forward 50: 8-9.5 u; forward 60 +
+  in -20 + twist 25: ~2 u. Wider (in -40, twist 35) no better; `vr_ragdoll_limits_arms 2` (every arm joint, elbows and
+  wrists too) 7.8-8.1 u.
+- Numbers, the steady stagger regrip (stagger_enforcer, its off hand off the grip once recovered, seeds 7/3/11/19):
+  - with offhandreach (agent/offhandreach 67474608d, its grip placement): 13.0 / 11.4 / 11.8 / 10.8 u -> 2.1 / 2.4 /
+    2.1 / 2.0 u. offhandreach2's enforcer threshold (13 u) can come down to ~4 u once both are in.
+  - origin/next alone (no grip placement: the grip 1.3 of its arm from its shoulder, out of reach): 19.3 -> 15.6 u.
+- Shots: kit review/enfrig/enfrig_{before,after}_stand_stagger_lying_rising.png (standing, a steady shove's stagger, a
+  beaten shove's fall, rising while aiming at you).
+- Tests: stagger_test regrip/steady/getup/taken/lost/judo PASS (saved: a grunt-only Host_Error "First token isn't a
+  brace" on load, the same with origin/next's rigs); judo 16/0, ragdoll_grab 19/0, ragdoll_guard 8/0, ragtest, agarmor_1/5
+  (its limit sweep), rigstudio_posekeys/aim, animsmooth, selfchecks PASS; arena 20/20. agrunt batch 230 PASS; 203
+  (dualdisarm sword), 232 (dazzle crossbow), 21 (tugsway), 71 (drops enforcer: backpacks) fail the same with origin/next's
+  rigs; 59, 91 fail batched only (pass alone, both rigs); 258 known.
+- Not changed: the plain clavicles (a forward clavicle was not needed), the grunt's and other rigs.
 ## flatrope: flat-screen swings cut ropes; the spear's off hand on a flat rope climb not fixed yet (branch agent/flatrope, 2026-12-04)
 
 His flat session: "I don't seem to be able to cut ropes in flatscreen mode" and "If I climb a rope while holding a
