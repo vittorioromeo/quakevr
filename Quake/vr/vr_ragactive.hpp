@@ -475,6 +475,9 @@ struct Stagger
     // stagger): the gait line's "gap" (mean, most), the floating check.
     float gapSum{0.f}, gapMost{0.f};
     int   gapFrames{0};
+    // Its feet apart aside of its way as each step lands, and as it stood (m; the gait line's width: Step Width).
+    float widthSum{0.f}, widthMost{0.f}, width0{0.f};
+    int   widthN{0};
     // A two-handed gun's off hand (Context::secondGrip; vr_ragdoll_active_stagger_regrip): on its second grip
     // (gripHeld) until the stagger flails it off, back on it once steady: when it let go and came back (s into the
     // stagger; -1 not), and its hand's distance to the grip while back on it (m; the gait line's "grip").

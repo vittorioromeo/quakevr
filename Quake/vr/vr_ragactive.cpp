@@ -1109,7 +1109,6 @@ constexpr float staggerHoldTime  = 0.03f; // s: its level motion worked off over
 constexpr float staggerLeftBehind = 0.15f; // of a leg's length: a backpedal over a ledge's foot this far behind its hip slides
 // Its balance (staggerbal; docs/vr-port/RAGDOLL_GOALS.md, "Stagger balance"):
 constexpr float staggerBearReach = 0.95f; // a planted leg's reach when it bears it (from where its hip should be)
-constexpr float staggerWiden     = 0.5f;  // a steady one's stance this much wider (aside) by the end of its steps
 constexpr float staggerRiseTime  = 0.04f; // s: its pin following the floor's rise under its feet, eased over
 constexpr float staggerDropTime  = 0.05f; // s: its pin let down for a wide stride (its legs' reach), eased over
 constexpr float staggerDropMost  = 0.3f;  // of its pelvis's height: let down that far at most for its stride
@@ -1247,7 +1246,7 @@ void staggerGaitLine(const Stagger& g, const Parts& p, int num)
     }
     Con_Printf(
         "gait: %d steps %d, stride %.1f u, lift %.1f u (most %.1f), knee %.0f-%.0f deg (mean %.0f), glide %.1f u (%.1f a step), "
-        "arms %.1f u, gap %.1f u (most %.1f), sole %.1f %.1f u\n",
+        "arms %.1f u, gap %.1f u (most %.1f), sole %.1f %.1f u, width %.1f u (most %.1f, stood %.1f)\n",
         num,
         g.steps,
         g.strideSum / steps * m,
@@ -1262,7 +1261,10 @@ void staggerGaitLine(const Stagger& g, const Parts& p, int num)
         g.gapSum / static_cast<float>(za::max(g.gapFrames, 1)) * m,
         g.gapMost * m,
         g.sole[0] * m,
-        g.sole[1] * m);
+        g.sole[1] * m,
+        g.widthSum / static_cast<float>(za::max(g.widthN, 1)) * m,
+        g.widthMost * m,
+        g.width0 * m);
     if (g.gripSeen)
     {
         // (A two-handed gun's off hand: when it let go and regripped (s; -1 not), its hand's end to the grip since.)
@@ -1415,9 +1417,13 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
             vel += g.dir * za::max(carry - along, 0.f);
             const glm::vec3 then = level(com) + vel * za::sqrt(h / za::max(c.gravity, 1.f));
             // (Its stance widening as a steady one catches itself, with its steps: wider feet, a broader base.)
-            const float widen = g.giveAfter < 0 ? staggerWiden * smooth01(static_cast<float>(g.steps) /
-                                                                          static_cast<float>(za::max(g.stepsMost, 1)))
-                                                : 0.f;
+            // (Its steps' width: its stood stance aside of its hip line times Step Width, plus that widening; his
+            // playtest, "they widen their leg spread a bit too much while stepping": 1 and 0.5 before.)
+            const float width = za::clamp(vr_ragdoll_active_stagger_width.value, 0.2f, 1.5f);
+            const float widen = g.giveAfter < 0
+                                    ? za::clamp(vr_ragdoll_active_stagger_widen.value, 0.f, 1.f) *
+                                          smooth01(static_cast<float>(g.steps) / static_cast<float>(za::max(g.stepsMost, 1)))
+                                    : 0.f;
             // (Quicker steps the faster it goes, and the farther it leans: a backpedal's, a catch.)
             const float stepTime = za::clamp(staggerStepTime - 0.02f * glm::length(level(comVel)) -
                                                  0.004f * za::max(g.lean - staggerSteady, 0.f),
@@ -1463,7 +1469,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                 const glm::vec3 side    = g.stance[i] - g.dir * glm::dot(g.stance[i], g.dir);
                 const glm::vec3 hipThen = level(pelvis) + vel * stepT;
                 const float     ahead   = za::min(0.5f * speedNow * stepT + staggerGaitLead * len, reach);
-                glm::vec3       to      = hipThen + side * (1.f + widen) + (vel / speedNow) * ahead;
+                glm::vec3       to      = hipThen + side * (width + widen) + (vel / speedNow) * ahead;
                 const glm::vec3 from    = g.planted[i];
                 to.z       = floorAt(c, glm::vec3{to.x, to.y, from.z}, len, from.z - g.sole[i]) + g.sole[i];
                 to         = offTheLip(c, from, to, staggerLipClear * len, g.sole[i]);
@@ -1503,7 +1509,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                 const auto      i      = static_cast<za::SizeT>(best - 2);
                 const float     len    = limbLength(s, p, best);
                 const glm::vec3 side   = g.stance[i] - g.dir * glm::dot(g.stance[i], g.dir);
-                const glm::vec3 stance = g.stance[i] + side * widen;
+                const glm::vec3 stance = g.stance[i] + side * (width - 1.f + widen);
                 const glm::vec3 way    = level(then - level(g.planted[i] - stance));
                 const float     wl     = glm::length(way);
                 glm::vec3       to     = level(then + stance) + (wl > 1e-3f ? way / wl : g.dir) * (0.06f * len);
@@ -1915,6 +1921,14 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
                 g.footAt[i] = glm::vec3{near.x, near.y, floorAt(c, from, 0.5f * len, g.stepB.z - g.sole[i]) + g.sole[i]};
                 g.stepB   = g.footAt[i];
                 g.lastLeg = leg;
+                {
+                    // (Its feet apart aside of its way as it lands: the gait line's width.)
+                    const glm::vec3 aside{-g.dir.y, g.dir.x, 0.f};
+                    const float     w = za::abs(glm::dot(g.footAt[0] - g.footAt[1], aside));
+                    g.widthSum += w;
+                    g.widthMost = za::max(g.widthMost, w);
+                    g.widthN++;
+                }
                 if (bear > 0.f)
                 {
                     // (Stopped as it lands: carried on along its way a frame more, it slid off its spot.)
@@ -4872,6 +4886,7 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
     float footZ = 1e30f;
     float feetZ = 1e30f;
     int   feet  = 0;
+    g.width0    = za::abs(glm::dot(limbEnd(s, p, 2) - limbEnd(s, p, 3), glm::vec3{-g.dir.y, g.dir.x, 0.f}));
     for (int leg = 2; leg < 4; leg++)
     {
         const auto i = static_cast<za::SizeT>(leg - 2);

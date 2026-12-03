@@ -25,7 +25,7 @@ inline constexpr Tunable vr_knockdown_ledge_backpedal_balance{"vr_knockdown_ledg
 inline constexpr Tunable vr_knockdown_ledge_topple{"vr_knockdown_ledge_topple", "56", tunableValue("56")};
 inline constexpr Tunable vr_knockdown_ledge_backpedal_reach{"vr_knockdown_ledge_backpedal_reach", "92", tunableValue("92")};
 inline constexpr Tunable vr_knockdown_ledge_backpedal_yaw{"vr_knockdown_ledge_backpedal_yaw", "6", tunableValue("6")};
-inline constexpr Tunable vr_knockdown_damage{"vr_knockdown_damage", "3", tunableValue("3")};
+inline constexpr Tunable vr_knockdown_damage{"vr_knockdown_damage", "2", tunableValue("2")};
 inline constexpr Tunable vr_knockdown_bash{"vr_knockdown_bash", "1", tunableValue("1")};
 inline constexpr Tunable vr_knockdown_stamina{"vr_knockdown_stamina", "1", tunableValue("1")};
 inline constexpr Tunable vr_knockdown_surprise_angle{"vr_knockdown_surprise_angle", "70", tunableValue("70")};
