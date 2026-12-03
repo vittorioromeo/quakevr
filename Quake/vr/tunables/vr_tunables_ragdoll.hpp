@@ -33,7 +33,7 @@ inline constexpr Tunable vr_ragdoll_active_env_lean{"vr_ragdoll_active_env_lean"
 inline constexpr Tunable vr_ragdoll_active_env_slide{"vr_ragdoll_active_env_slide", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_ragdoll_active_env_ledge{"vr_ragdoll_active_env_ledge", "1", tunableValue("1")};
 inline constexpr Tunable vr_ragdoll_active_env_grip{"vr_ragdoll_active_env_grip", "1.2", tunableValue("1.2")};
-inline constexpr Tunable vr_ragdoll_active_env_hang{"vr_ragdoll_active_env_hang", "1.8", tunableValue("1.8")};
+inline constexpr Tunable vr_ragdoll_active_env_hang{"vr_ragdoll_active_env_hang", "30", tunableValue("30")};
 inline constexpr Tunable vr_ragdoll_active_env_arms{"vr_ragdoll_active_env_arms", "1", tunableValue("1")};
 inline constexpr Tunable vr_ragdoll_mass{"vr_ragdoll_mass", "80", tunableValue("80")};
 inline constexpr Tunable vr_ragdoll_friction{"vr_ragdoll_friction", "0.8", tunableValue("0.8")};
