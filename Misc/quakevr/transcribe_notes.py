@@ -33,7 +33,7 @@ VOCABULARY = ("Quake VR playtest notes. Quake, Ironwail, cvar, hitbox, headshot,
 # A note's context (<note>.txt, vr_voicenotes.cpp / vr_notectx.cpp): "key: value" lines, grouped here for NOTES.md.
 # Every line is kept (a key not listed goes under "Other"): which of it matters is the reader's call.
 GROUPS = [
-    ("Where", ("time", "map", "game time", "position", "view", "health", "skill")),
+    ("Where", ("mode", "time", "map", "game time", "position", "view", "health", "skill")),
     ("Checklist", ("checklist", "last test")),
     ("Hands", ("main ", "off ")),
     ("Nearby", ("nearby",)),
@@ -123,7 +123,10 @@ def main():
             with open(n[:-4] + ".transcript.txt", encoding="utf-8") as f:
                 transcript = f.read().strip()
         shot = next((p for p in sorted(glob.glob(os.path.join(shots, base + ".*")))), None)
-        lines.append("## " + base)
+        # The note's mode in its heading (flatvoice: "mode: VR" / "mode: flat-screen", its .txt's first line; older notes
+        # have none: VR's, from a headset)
+        mode = next((l.split(":", 1)[1].strip() for l in context.splitlines() if l.startswith("mode:")), "")
+        lines.append("## " + base + (" [%s]" % mode if mode else ""))
         lines.append("")
         lines.append("> " + (transcript or "(nothing heard)"))
         lines.append("")

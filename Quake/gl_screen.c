@@ -2470,9 +2470,12 @@ void SCR_UpdateScreen (void)
 		SCR_DrawFPS (); //johnfitz
 		SCR_DrawNetHud (); // QVR
 		SCR_DrawSaving ();
+		// QVR BEGIN: the relighting's progress, the take light, a voice note's REC, the Texture Studio's skin view
 		SCR_DrawRelight (); // QVR
 		SCR_DrawTakes (); // QVR
+		SCR_DrawVoiceNote (); // QVR (flatvoice): a voice note's REC and "Voice note saved" (vr/vr_voicenotes.cpp)
 		VR_HumStudioDraw2D (); // QVR: the Texture Studio's skin view while it paints (vr/vr_humstudio.cpp)
+		// QVR END
 	}
 
 	Draw_ResetClipping (); // QVR: (and flushed) a clip rectangle left on (a mod's QC without drawresetcliparea) would cut the canvas's draw into the window and the next frame's clears

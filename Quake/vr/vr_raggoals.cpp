@@ -10,6 +10,9 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <glm/gtc/constants.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/matrix.hpp>
 #include "q_defs.h"
 #include "common.h"
 #include "cmd.h"
@@ -48,7 +51,8 @@ constexpr float goalFadeIn = 0.1f; // s: a goal's strength eased in as it takes 
 constexpr float goalFadeOut  = 0.3f;  // s: ... out past its `until` (the aim's aimOut)
 constexpr float spinMost     = 12.f;  // rad/s: a goal joint's motor at most
 constexpr float ffSmooth     = 0.05f; // s: the path's joint speed (the motor's feed-forward) smoothed over this
-constexpr float blockedAfter = 0.3f;  // s: past its time and no better for this long: blocked
+constexpr float feltMost     = 12.f; // a goal joint's felt damping (Goal::damping): Box3D's ratio at most this times it
+constexpr float blockedAfter = 0.3f; // s: past its time and no better for this long: blocked
 constexpr float blockedGain  = 0.05f; // ... better by this share counts
 constexpr int   chainMost    = 8;
 
@@ -391,6 +395,54 @@ void solveArm(Goal&                                    g,
     }
 }
 
+// (ragfirespring) How much more a joint's spring turns than Box3D counts: the inertia of everything hanging from it
+// (its bone and all below, the gun's shape on the hand too) about its pivot, against its spring's mass, the two bodies'
+// own inertias about their centres (spherical_joint.c: rotationMass = (IA^-1 + IB^-1)^-1); their traces' ratio, its
+// square root: the damping ratio to give Box3D for the one felt (at most `most`).
+[[nodiscard]] glm::mat3 worldInertia(const Parts& p, int b)
+{
+    const b3MassData md = b3Body_GetMassData(p.body[b]);
+    const glm::mat3  il{glmv(md.inertia.cx), glmv(md.inertia.cy), glmv(md.inertia.cz)};
+    const glm::mat3  r = glm::mat3_cast(bodyRot(p, b));
+    return r * il * glm::transpose(r);
+}
+[[nodiscard]] float feltDamping(const Parts& p, int b, float most)
+{
+    const int parent = p.rig->bones[b].parent;
+    if (parent < 0 || parent >= b || cut(p, b) || cut(p, parent))
+    {
+        return 1.f;
+    }
+    const glm::vec3 pivot = worldPoint(p, b, p.rig->bones[b].pivot);
+    za::U32         below = 1u << b;
+    glm::mat3       felt{0.f};
+    for (int d = b; d < p.count; d++)
+    {
+        const int dp = p.rig->bones[d].parent;
+        if (d != b && (dp < 0 || (below & (1u << dp)) == 0u))
+        {
+            continue;
+        }
+        below |= 1u << d;
+        if (cut(p, d))
+        {
+            continue;
+        }
+        const float     m = b3Body_GetMass(p.body[d]);
+        const glm::vec3 r = centreOf(p, d) - pivot;
+        felt += worldInertia(p, d) + m * (glm::dot(r, r) * glm::mat3{1.f} - glm::outerProduct(r, r));
+    }
+    const glm::mat3 ia = worldInertia(p, parent), ib = worldInertia(p, b);
+    if (glm::determinant(ia) <= 1e-12f || glm::determinant(ib) <= 1e-12f)
+    {
+        return 1.f;
+    }
+    const glm::mat3 spring = glm::inverse(glm::inverse(ia) + glm::inverse(ib));
+    const float     seen   = spring[0][0] + spring[1][1] + spring[2][2];
+    const float     ratio  = seen > 1e-9f ? (felt[0][0] + felt[1][1] + felt[2][2]) / seen : 1.f;
+    return za::clamp(za::sqrt(za::max(ratio, 1.f)), 1.f, most);
+}
+
 // A goal joint's motor: the path's own joint speed (the target's change, smoothed: feed-forward) plus the way left to
 // the (range-clamped) target at 4/duration per s (2..12), never past it in a frame, at most spinMost; its strength and
 // drive for driveJoints.
@@ -426,6 +478,17 @@ void actuate(Goals&                                   G,
     spin[bi]          = glm::mix(spin[bi], v, za::clamp(g.weight, 0.f, 1.f));
     G.k[bi]           = za::clamp(g.strength, 0.f, 1.f) * za::min(1.f, g.weight * 2.f);
     G.drive[bi]       = za::max(g.drive, 1.f);
+    G.zeta[bi]        = g.damping > 0.f ? g.damping * feltDamping(p, b, feltMost) : 0.f;
+    if (vr_debug_ragdoll.value >= 3.f && g.damping > 0.f && static_cast<int>(c.now * 72.0) % 72 == 0)
+    {
+        Con_Printf("ragfelt: %s bone %d felt x%.2f (ratio for Box3D %.2f)\n",
+                   g.what == Effector::Torso  ? "torso"
+                   : g.what == Effector::Head ? "head"
+                                              : "gun",
+                   b,
+                   feltDamping(p, b, 100.f),
+                   G.zeta[bi]);
+    }
 }
 
 // The weight below each goal joint carried (delirium's oppose_gravity): a torque pair (its bone +, its parent -: the
@@ -595,6 +658,39 @@ const Goal* goalOf(const State& s, Effector what, za::U8 key)
 namespace detail
 {
 
+// (ragfirespring) The gun goal's target followed: the way from its shoulder to the aim's target eased by a critically
+// damped spring of vr_raggoals_gun_follow Hz (0: none, the target as it is), at the target's distance. Its first frame
+// takes the way as it is (the goal's own path brings the arm round from where it lies).
+glm::vec3 followTarget(Aim& a, const glm::vec3& shoulder, float dt)
+{
+    const glm::vec3 to   = a.target - shoulder;
+    const float     dist = glm::length(to);
+    const float     hz   = za::clamp(vr_raggoals_gun_follow.value, 0.f, 20.f);
+    if (dist < 1e-4f)
+    {
+        return a.target;
+    }
+    const glm::vec3 want = to / dist;
+    if (!a.followOn || hz <= 0.f)
+    {
+        a.follow    = want;
+        a.followVel = glm::vec3{0.f};
+        a.followOn  = true;
+        return a.target;
+    }
+    // (the spring's exact step for its time: steady at any frame time; its speed kept across the way)
+    const float     w  = 2.f * glm::pi<float>() * hz;
+    const float     h  = za::clamp(dt, 0.f, 0.1f);
+    const glm::vec3 x0 = a.follow - want;
+    const glm::vec3 j  = a.followVel + x0 * w;
+    const float     e  = za::exp(-w * h);
+    const glm::vec3 x1 = (x0 + j * h) * e;
+    a.followVel        = (a.followVel - j * (w * h)) * e;
+    a.follow           = unitOr(want + x1, want);
+    a.followVel -= a.follow * glm::dot(a.followVel, a.follow);
+    return shoulder + a.follow * dist;
+}
+
 // The aim (QC's ragdollaim: its gun, its target's eyes) as his three goals, refreshed each frame it aims:
 // "the gun to face the player and be held a bit above shoulder length ... in roughly 0.75s", "the torso to get at
 // around 45 deg in about 1s" and "the head to continuously face the player ... turning towards the player in around
@@ -615,8 +711,9 @@ void aimGoals(State& s, const Parts& p, const Context& c)
     {
         const int       u        = s.chain[static_cast<za::SizeT>(a.arm)][0];
         const glm::vec3 shoulder = worldPoint(p, u, p.rig->bones[u].pivot);
+        const glm::vec3 target   = followTarget(s.aim, shoulder, c.dt);
         // (The arm turned by the gun's angle in its hand: its line meets the target, the wrist turns only the rest.)
-        glm::vec3 way = aimArmWay(s, p, a.arm, shoulder, unitOr(a.target - shoulder, up));
+        glm::vec3 way = aimArmWay(s, p, a.arm, shoulder, unitOr(target - shoulder, up));
         // (ragfire2 night: kept within its shoulder's cone, less a margin: asked past it (you square to its side, its
         // gun side, flat on its back: the cone's 90 degrees from its body's line) the arm fought the limit, short and
         // shaking, its gun 30-60 deg off; at the cone's edge its wrist and the shot's turn take the rest.)
@@ -640,7 +737,7 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         g.arm      = a.arm;
         g.priority = 1;
         g.pos = shoulder + way * (0.95f * limbLength(s, p, a.arm)) + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
-        g.look      = a.target;
+        g.look      = target;
         g.grip      = a.grip;
         g.local     = g.what == Effector::Gun ? a.local : glm::vec3{0.f};
         g.duration  = za::clamp(vr_raggoals_gun_time.value, 0.05f, 5.f);
@@ -649,6 +746,7 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         g.gravity   = za::clamp(vr_raggoals_gun_gravity.value, 0.f, 1.f);
         g.tolerance = g.what == Effector::Gun ? glm::radians(10.f) : 0.1f;
         g.motor     = za::clamp(vr_raggoals_gun_motor.value, 0.f, 1.f);
+        g.damping   = za::clamp(vr_raggoals_gun_damping.value, 0.f, 4.f);
         setGoal(s, g, c.now, static_cast<float>(a.until - c.now));
     }
     // The torso and head, lying (limp on the floor or its fall's: not a stagger's, a get-up's, a struggle in your hands).
@@ -677,19 +775,22 @@ void aimGoals(State& s, const Parts& p, const Context& c)
     t.strength  = za::clamp(vr_agrunt_ragfire_torso.value, 0.f, 1.f) * flat * notProne;
     t.drive     = drive;
     t.gravity   = gravity;
+    t.damping   = za::clamp(vr_raggoals_gun_damping.value, 0.f, 4.f); // (the chest carries the arms and head: felt too)
+    t.motor     = za::clamp(vr_raggoals_torso_motor.value, 0.f, 1.f);
     t.tolerance = glm::radians(8.f);
     if (t.strength > 0.005f)
     {
         setGoal(s, t, c.now, 0.f);
     }
     Goal h;
-    h.what      = Effector::Head;
-    h.priority  = 2;
-    h.look      = look;
-    h.duration  = za::clamp(vr_raggoals_head_time.value, 0.02f, 3.f);
-    h.strength  = za::clamp(vr_agrunt_ragfire_head.value, 0.f, 1.f) * flat;
-    h.drive     = drive;
-    h.gravity   = gravity;
+    h.what     = Effector::Head;
+    h.priority = 2;
+    h.look     = look;
+    h.duration = za::clamp(vr_raggoals_head_time.value, 0.02f, 3.f);
+    h.strength = za::clamp(vr_agrunt_ragfire_head.value, 0.f, 1.f) * flat;
+    h.drive    = drive;
+    h.gravity  = gravity;
+    h.damping = za::clamp(vr_raggoals_gun_damping.value, 0.f, 4.f); // (the whole aim: the arm, torso and head, ragfirespring)
     h.tolerance = glm::radians(10.f);
     if (h.strength > 0.005f)
     {

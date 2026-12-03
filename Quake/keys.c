@@ -546,6 +546,16 @@ qboolean Key_IsConsoleToggle (int key)
 	kb = Key_Seat ()->bindings[key];
 	return kb && !q_strcasecmp (kb, "toggleconsole");
 }
+
+// QVR (flatvoice): the key records a voice note while held (+voicenote, vr/vr_voicenotes.cpp): it does so in a menu too.
+static qboolean Key_IsVoiceNote (int key)
+{
+	const char *kb;
+	if (key < 0 || key >= MAX_KEYS)
+		return false;
+	kb = Key_Seat ()->bindings[key];
+	return kb && !q_strcasecmp (kb, "+voicenote");
+}
 // QVR END
 
 qboolean	chat_team = false;
@@ -1287,6 +1297,16 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 			key_eatkey = key;
 			Cbuf_AddText ("toggleconsole\n");
 		}
+		return;
+	}
+	// QVR END
+
+	// QVR BEGIN (flatvoice): the voice note key records with a menu open too, unless a text field takes typing (its
+	// letter typed there) or a key binding is being set; its release always ends the note (below, or here in a menu)
+	if (dest == key_menu && !M_WaitingForKeyBinding () && M_TextEntry () == TEXTMODE_OFF && Key_IsVoiceNote (key))
+	{
+		if (down != wasdown)
+			Cbuf_AddText (va ("%cvoicenote %i\n", down ? '+' : '-', key));
 		return;
 	}
 	// QVR END

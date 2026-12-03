@@ -15,6 +15,7 @@ extern cvar_t vr_notify_wrist_time;
 extern cvar_t vr_notify_wrist_height;
 extern cvar_t vr_notify_wrist_alpha;
 extern cvar_t vr_notes;
+extern cvar_t vr_note_keys;
 extern cvar_t vr_note_device;
 extern cvar_t vr_nails;
 extern cvar_t vr_nail_hue;
