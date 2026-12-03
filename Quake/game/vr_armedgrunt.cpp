@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "vr/vr_agshotmeasure.hpp" // (agshotmeasure: a measurement of the shots, VR_AG_SetHand)
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
@@ -4401,8 +4402,9 @@ void VR_AG_SetHand (Ent p, glm::vec3 dir)
 			t1 = 360.0f * qbi::floor ((e.x + 180.0f) / 360.0f);
 			c.x = 0.0f - (c.x + (e.x - t1));
 			// c_y = c_y + VR_Wrap180(e_y);
-			t3 = 360.0f * qbi::floor ((e.x + 180.0f) / 360.0f);
-			c.y = c.y + (e.x - t3);
+			// QVR (agshotmeasure, 2026-12-04): its own yaw error (the source switch's C++ took e.x, the pitch error's)
+			t3 = 360.0f * qbi::floor ((e.y + 180.0f) / 360.0f);
+			c.y = c.y + (e.y - t3);
 			// c_z = 0;
 			c.z = 0.0f;
 			// makevectors(c);
@@ -4446,6 +4448,29 @@ void VR_AG_SetHand (Ent p, glm::vec3 dir)
 	game::self ().set (&qfields::weaponinst, E (p)->weaponinst);
 	// makevectors(self.handrot);
 	bi::makevectors (E (G->self)->handrot);
+	// QVR (agshotmeasure: a measurement, vr_agshot_start; reads the game, changes nothing): the shot as fired
+	if (qvr::agshotmeasure::on () && (G->vr_ag_shot_on || qvne (G->vr_ag_rf_dir, glm::vec3 (0.0f, 0.0f, 0.0f))))
+	{
+		qvr::agshotmeasure::Shot s;
+		s.shooter = PROG_TO_EDICT (qcpp_i (G->self));
+		s.prop = PROG_TO_EDICT (qcpp_i (p));
+		s.dirAI = dir0;
+		s.m = m;
+		s.dir = G->v_forward;
+		s.m0 = qc::weaponmuzzle (p);
+		if (qveq (s.m0, E (p)->origin))
+		{
+			s.m0 = E (p)->origin + (dir0 * 16.0f);
+		}
+		s.at = at;
+		s.straight = G->vr_ag_shot_straight;
+		s.converged = G->vr_ag_shot_on && E (G->self)->enemy.bits () && qbi::vlen (at - m) > 8.0f;
+		s.ragdoll = !G->vr_ag_shot_on;
+		s.turned = G->vr_ag_dm_turn > 0.0f && qbi::cvar_hget (G->cvarh_vr_agrunt_shot_drawn) != 0.0f;
+		s.fallen = E (G->self)->vr_ag_fall_down != 0.0f;
+		qvr::agshotmeasure::note (s);
+		bi::makevectors (E (G->self)->handrot); // (as it was)
+	}
 	// };
 }
 
