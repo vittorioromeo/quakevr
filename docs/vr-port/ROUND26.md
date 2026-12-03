@@ -20103,3 +20103,63 @@ Open: the stance regressions above (next: look at the cleared/cone miss with `vr
   1-5, 7, 9, 10, 12-14 pass; 8 passes off the arena (`vr_arena 0`, e1m1); 6 (a wave clear's drops), 11 (4 of 5 tier-2/3
   guns held) and 15 (the tower tops and wall walk; wave 3's supplies) fail the same on origin/next 4318df93f without
   this branch: not the studio's (for BACKLOG).
+
+## Rig Studio Problems: triage and a real Auto-Fix (branch agent/rigauto2, 2026-12-04)
+
+Stage 2 of 4 of "less manual armed-humanoid posing". His words: the Problems menu "finds hundreds of problems and it's
+overwhelming, and the autofix doesn't seem to work well". Research: kit `review/rigauto/studio_internals.md` section 3.
+
+**Triage** (`vr_rigstudio_qol.cpp`, the Problems window):
+- One row per key edited: `agpose::sourceCode(code)` (new) = `editTarget` (shared Pickup/Cast, dazzleClass) plus a gun
+  category with no key of its own (none archived, no shipped row, its kind ships its own rows) on its kind's rifle key.
+  A row keeps each class's measure (`Hit`), lists the classes, and Go jumps to the class it is worst in.
+- `agpose::get` now reads a fallback category's rifle key as it is (its archived edit and preview too), so an edit of
+  the rifle key shows on those categories live, as the ship's promotion would make it anyway. Before, only the shipped
+  rifle row was their fallback: an archived rifle edit showed on them only after a ship.
+- Cast is recorded only on the death knight (`kindTakes`; QC `VR_AM_HasSpell`'s row 3).
+- An off hand that lets go of its second grip (out of reach after its slide: the hold's own way) is `letGo`, not the old
+  3.0 "off grip" sentinel: listed apart (Let Go), counted in the summary, not a problem.
+- Tiers per issue: cosmetic below `vr_rigqol_small_u` 1 u / `vr_rigqol_small_deg` 8 deg, big from `vr_rigqol_big_u` 2 u /
+  `vr_rigqol_big_deg` 15 deg / `vr_rigqol_big_grip` 4 u (the barrel through the head always big). Only big shown unless
+  Small / Cosmetic are ticked. Sorted stances (Carry, Aim, Run), strikes, rare poses (Bayonet, Shove, Pickup, Cast,
+  Dazzle), then tier and size. Filters: kind, class, issue, pose group. Summary line on top and `rigqol summary` lines.
+
+**Auto-Fix** (`fixMove`, `fixTick`): per hand with an issue, moved by its own miss as solved. A held weapon (Frame goal)
+to where the solve drew it (`Placed::weapon - Targets::weapon`: reach, push and, at a wrist's limit, the turn), 0.3 u /
+2 deg further; the off hand on a second grip by Grip Place (part 12: back along the gun by its slide, towards its shoulder
+by its reach), never the main gun; a fist or bare hand by reach (towards its shoulder) and push (out from the chest,
+level). Rounds of 24 settled frames until no fixable issue (reach, body, wrist, grip), no better than the round before,
+or 6 rounds; past `vr_rigqol_fix_most_u` 24 u or `vr_rigqol_fix_most_deg` 40 deg the key is put back ("needs hand work").
+It edits the row's key (the shared/fallback source) unless This Class Only (makeOverride for a shared pose, the
+category's own code). Row Fix and Auto-Fix This Key: kept, one undo step (`pushPosesUndo`). Fix All Big in View: a
+preview (each key put back when done, a before/after table), Apply (one undo step) or Discard. The reach-only
+`agarms::reachErr` was not used: it sums every entity under one tag, while the note's own `Placed`/`Targets` give each
+hand's miss. The solver (`vr_agarms.cpp`, rigauto1b's) is untouched.
+
+**Measured** on the merged code (rigauto1b's settled scan: each second grip out of its dwell and ease before a key is
+measured; Auto-Fix waits for it too), `vr_rigstudio_qol measure` (Scan All, Fix All Big kept, Scan All; headless,
+shipped defaults, his edits not loaded). Before the triage the same scan listed 465 rows (research).
+| | keys with problems | big (stances / strikes / rare) | small | cosmetic | let go |
+|---|---|---|---|---|---|
+| natural 0, before | 289 | 123 (11 / 35 / 77) | 124 | 42 | 112 |
+| natural 0, after Fix All Big | 246 | 68 (7 / 9 / 52) | 133 | 45 | 115 |
+| natural 1, before | 202 | 95 (16 / 16 / 63) | 73 | 34 | 79 |
+| natural 1, after Fix All Big | 170 | 56 (9 / 5 / 42) | 74 | 40 | 79 |
+Auto-Fix's own count (each key held on the subject): natural 0, 122 keys: 59 fixed, 7 better, 15 need hand work, 41
+nothing to fix; natural 1, 94 keys: 45 fixed, 3 better, 11 need hand work, 35 nothing to fix. "Nothing to fix" are keys
+the scan's Compare grid flags but the subject holds clean: mostly Shove and Bayonet Thrust (aimed at their target, which
+sits at another angle from a grid humanoid 46-138 u to the side) and some Dazzle and Aim keys; the after-scan flags many
+of them again. Some fixed big problems come back as small ones (the 0.3 u margin, a shared key's other classes).
+(Before the merge: natural 0 290 -> 245 keys, big 123 -> 68; natural 1 256 -> 220, big 96 -> 47.)
+Screenshots: kit `review/rigauto2/problems_window.png` (after Scan All; the Fix All Big preview's table).
+
+Console: `vr_rigstudio_qol fixbig [apply] | apply | discard | summary | measure | filter kind|class|issue|group|small|cosmetic
+<n> | problems 0|1 | afterscan|afterfix <a,b,c>`. Test: `vr_rigstudio_test_autofix` (Debug > Tests > Rig Studio: Problems
+Triage and Auto-Fix Test) 17/0; `vr_rigstudio_test_qol` 27/0; agrunt batch: only the known fails (203, 232, 21, 71, 238, 258, 264) and 74 (test_flaky; 58 passed on a rerun); arena 15/15 (both on the build before the merge) (its Auto-Fix check now: the key back by more than 5 u, in
+reach; the new fix brings the 30-forward key back to its start in one round). Checklist scene `rigstudio_problems`.
+Files: `vr_rigstudio_qol.cpp`, `vr_agpose.cpp/.hpp` (sourceCode, get), `vr_tunables.inc`, `vr_tunables_rows.inc`,
+`vr_menu_debug_tests.inc`, `RIGSTUDIO.md`, `POSE_PARITY.md` (the triage widgets n/a in VR: a desk list; the VR Problems
+page's Auto-Fix This Key uses the same fix through `vrAutoFixStep`).
+Open: the grid-vs-subject difference for target-aimed poses (Shove, Bayonet) in the scan; the left wrist on a second
+grip is not fixed (GripTurn's axis is not measured); Fix All Big over shared keys can trade one class's problem for
+another's (rescan shows it).
