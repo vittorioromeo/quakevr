@@ -189,6 +189,8 @@
 #include "vr_fontstyle.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_setup.hpp"
+#include "vr_floorcal.hpp"
+#include "vr_poserec.hpp"
 #include "vr_seat.hpp"
 #include "vr_seated.hpp"
 #include "vr_alloccount.hpp"
@@ -2687,6 +2689,8 @@ extern "C" void VR_Init()
     sightalign::init();
     bodycal::init();
     setup::init();
+    floorcal::init(); // vr_floorcal, vr_floorcal_test (Floor Calibration)
+    poserec::init();  // vr_poserec, vr_poserec_test (Debug: Pose Data Recorder)
     motion::init();
     animrec::init(); // the animation recorder's commands (vr_animrec.cpp)
     flashlight::init();
@@ -3026,6 +3030,8 @@ extern "C" void VR_BeginFrame()
             posestudio::frame(); // the Pose Studio: a held part follows its hand; the armed humanoid's boxes and the panel
             sightalign::frame(); // Align Sights to My Aim: its countdown, text and state
             bodycal::frame();    // Body Calibration: its steps, text, ghost and preview
+            floorcal::frame();   // Floor Calibration: its samples, panel and grid (before VR Calibration's)
+            poserec::frame();    // the Pose Data Recorder: its prompts and captures
         }
         {
             QVR_TRACY_SCOPE(zoneStealthDebug, "texts: stealth meters");
