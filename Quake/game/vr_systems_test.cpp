@@ -1119,6 +1119,7 @@ void VR_SysTest_Frame ()
 	qc::VR_PropBayonetTest_Frame (); // (vr_propbayonet_test.cpp: 23's frames)
 	qc::VR_WpnStateTest_Frame (); // (vr_wpnstate_test.cpp: 41's frames)
 	qc::VR_BladeDropTest_Frame (); // (vr_bladedrop_test.cpp: 42's frames)
+	qc::VR_WpnAnyTest_Frame (); // (vr_wpnany_test.cpp: 43's frames)
 	qc::VR_HoldPointTest_Frame (); // (vr_holdpoint_test.cpp: 45's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_systems_test);
@@ -1190,6 +1191,11 @@ void VR_SysTest_Frame ()
 	if (ask == 42.0f)
 	{
 		qc::VR_BladeDropTest_Start ();
+	}
+	// if(ask == 43) // wpnany: a lying gun's magazine knocked out by a hit, a live round back into the pouch (vr_wpnany_test.cpp)
+	if (ask == 43.0f)
+	{
+		qc::VR_WpnAnyTest_Start ();
 	}
 	// if(ask == 45) // holdpoint: a gun carried by a hotspot stabs; a stuck weapon gripped anywhere stays held there (vr_holdpoint_test.cpp)
 	if (ask == 45.0f)

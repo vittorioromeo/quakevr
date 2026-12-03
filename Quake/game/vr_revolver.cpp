@@ -1324,6 +1324,11 @@ s244631:
 		Ent (s).set (&qfields::skin, 1.0f);
 		// VR_Reload_MarkFresh(s, self); // (not back in by contact until it has left the cylinder)
 		qc::VR_Reload_MarkFresh (Ent (s), G->self);
+		// wpnany (his VR note vrtesthall_2026-12-03_01-10-30: "If I eject revolver shells that are not spent towards the
+		// ammo pouch and they physically collide with the ammo pouch, they should be ... put back in the pouch"): an
+		// unspent round thrown out goes back into his pouch when it meets it (VR_Reload_PouchCatchFrame), as a magazine.
+		Ent (s).set (&qfields::vr_ammo_ejected_by, G->self);
+		Ent (s).set (&qfields::vr_ammo_ejected_hand, xHand);
 		// if(xPush == '0 0 0')
 		if (qveq (xPush, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{

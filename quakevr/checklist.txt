@@ -23,6 +23,14 @@ EXPERIMENTAL (Blades Cut Ropes): on the TARZAN rope hang under it from the west 
 VR: put a bayonet on the shotgun, hold it by the pump with the other hand and let go of the grip, then stab a grunt: the bayonet sticks in, and pulling it out you still hold it by the pump (not by the handle). {tags:vr,weapons} {test:attach_bayonet}
 VR: stab a sword or bayonet gun into a grunt and let go, then grab it on the blade or barrel away from the handle: the hand stays where you grabbed (grabbing near the handle still snaps to it), and once pulled out you keep holding it there. {tags:vr,weapons} {test:embed_stab}
 VR: stab the nailgun (bayonet on) into a grunt and keep holding its grip, then grab its magazine with the other hand and pull: the magazine comes out into your hand as from a gun in the hand {tags:vr} {test:attach_bayonet}
+Reloading Mode Simple: fire the shotgun, then press X and push the turning stick up: neither reloads it (there is no reload button in VR any more); bring the gun to a hip holster: it reloads there. With Immersive the shotgun still loads by hand from the ammo pouch. {tags:vr,weapons} {test:vr_simple_reload}
+With an old config that had X bound to reload: after the first start X is unbound (Controller Bindings shows it empty), Turning Stick Up is Nothing or Kick, and every other button keeps its binding. {tags:vr} {test:hub_start}
+VR: hold a magazine (or any prop) and strike the magazine of a nailgun lying on the floor or stuck in an enemy: it is knocked out, as from a gun in your hand {tags:vr,weapons} {test:vr_systems_test 43}
+VR: knock the magazine out of a nailgun lying on a table, then push a nailgun magazine into its well with one hand (not picking the gun up): it seats, the gun is loaded {tags:vr,weapons} {test:vr_systems_test 43}
+VR: open the heavy revolver's cylinder and throw its unspent rounds at your ammo pouch: they go back in (shells +1 each) {tags:vr,weapons} {test:vr_systems_test 43}
+VR: bloody a dagger on an enemy, put it on a gun as a bayonet: the bayonet is still bloody, and so is the dagger taken off again {tags:vr,weapons} {test:none}
+VR: take a bayonet off its gun and throw it point first at a wall and at the floor: it sticks, with a metal clink, not a fleshy thud {tags:vr,weapons} {test:vr_systems_test 43}
+VR: throw a loose bayonet into a grunt: it sticks in him and hurts him (about half what the dagger does); grab it and pull: it comes out {tags:vr,weapons} {test:vr_systems_test 43}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

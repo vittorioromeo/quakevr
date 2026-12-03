@@ -2330,7 +2330,7 @@ QVR_CVAR(vr_seated_reach, "1", CVAR_ARCHIVE)         // seated, a hand reaching 
 QVR_CVAR(vr_seated_reach_start, "0.55", CVAR_ARCHIVE) // ... real metres over your floor the hand starts going down faster (under the seat's edge: the thighs and the hip holsters stay as they are)
 QVR_CVAR(vr_seated_reach_floor, "0.1", CVAR_ARCHIVE)  // ... real metres over your floor the hand is as low in the game as it is in the room (the floor in reach)
 QVR_CVAR(vr_seated_crouch_depth, "0.5", CVAR_ARCHIVE) // seated, metres vr_crouch_toggle lowers you (eased in and out)
-QVR_CVAR(vr_stick_up, "2", CVAR_ARCHIVE)  // vrkick2: the turning stick pushed straight up from the middle, on foot out of the water (its +moveup does nothing there; swimming or flying it is +moveup as ever): 0 nothing, 1 the kick (flicked; the kick is the right stick's click by default, bind RTHUMB vr_kick), 2 the main hand's reload, held while it is up (+reloadmain: the right stick's click was it before the kick took it)
+QVR_CVAR(vr_stick_up, "0", CVAR_ARCHIVE)  // vrkick2: the turning stick pushed straight up from the middle, on foot out of the water (its +moveup does nothing there; swimming or flying it is +moveup as ever): 0 nothing, 1 the kick (flicked; the kick is the right stick's click by default, bind RTHUMB vr_kick). (Its 2, the main hand's reload held, the default before, is gone with the VR reload buttons: noreloadbtn; bindings version 5 makes a config's 2 0.)
 QVR_CVAR(vr_seated_crouch_button, "0", CVAR_ARCHIVE)  // seated, a stick press that runs vr_crouch_toggle (the press then does only that and, if bullet time is not on the same stick, never its bound key); 0 off, 1 the left stick, 2 the right stick
 // The seated layout: each pair of holsters and the ammo pouch moved by these seated (units forward, outwards (the pouch:
 // to the right), up, in the body's facing; degrees as their Hotspots turn), on top of the standing (and crouched)
@@ -3502,6 +3502,8 @@ QVR_CVAR(vr_collect_fx_size, "0.2", CVAR_ARCHIVE | QVR_RULE)      // with it: it
 QVR_CVAR(vr_test_collect_chamber_off, "-1", CVAR_NONE) // (tests: vr_revolver_test.qc) set as a shell slid into a heavy revolver's chamber ends: how far its way's end is off the axis of the shell drawn in that chamber (units; 99 not measured)
 QVR_CVAR(vr_test_magslide, "0", CVAR_NONE)            // (tests: vr_magslide_test.qc) 1 the main hand's, 2 the off hand's: a magazine's slide measured as drawn each frame, in the gun's frame, into the next:
 QVR_CVAR(vr_test_magslide_mode, "0", CVAR_NONE)       // what it does now: 0 nothing, 1 seating, 2 sliding out
+QVR_CVAR(vr_test_handblood, "0", CVAR_NONE)           // (tests: vr_wpnany_test.cpp) set by the view: the record id of the main hand's weapon when its blood is drawn on it, 0 none, -1 no weapon drawn there
+QVR_CVAR(vr_test_attachblood, "0", CVAR_NONE)         // (tests: vr_wpnany_test.cpp) set by the view: the record id of the weapon whose blood an attachment drawn now shows (a bloody dagger on a gun), 0 none
 QVR_CVAR(vr_test_magslide_frames, "0", CVAR_NONE)     // the frames measured, since the slide began
 QVR_CVAR(vr_test_magslide_first, "0", CVAR_NONE)      // how far out along the well's line on its first frame (world units)
 QVR_CVAR(vr_test_magslide_last, "0", CVAR_NONE)       // on its last

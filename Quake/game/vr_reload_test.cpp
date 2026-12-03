@@ -1477,6 +1477,34 @@ void VR_Reload_SelfTest ()
 	F (OFS_RETURN) = qc::VRGetEntWeaponClip (G->self, G->cVR_OffHand);
 	bi::sprintf (qstr::hip_holsters_the_holster_reload_fills, F (OFS_RETURN), self->ammo_shells);
 	qc::VR_Reload_Check (t0, Str (QI (F (OFS_RETURN))));
+	{
+		// noreloadbtn (his words 2026-12-03: "We want the simple reload mode to basically require the players to bring
+		// their weapons to their holsters to reload them ... there should be no manual reload button whatsoever"): the
+		// hand's frame (DoHandImpl) with both grips held and the off hand's old reload bit (1 << 6) set, as a reload
+		// button held did: away from any holster nothing reloads; at the left hip holster it does; Immersive's shotgun
+		// never (loaded by hand).
+		const float bitsWas = self->vrbits0;
+		const float held = 2.0f + 4.0f + 8.0f + 16.0f + 64.0f; // both grips held and before, the old reload bit
+		const auto handAt = [&] (float hotspot)
+		{
+			self.set (&qfields::vrbits0, held);
+			qc::VRSetEntWeaponClip (G->self, G->cVR_OffHand, 0.0f);
+			self.set (&qfields::ammo_shells, 10.0f);
+			qc::DoHandImpl (G->self, G->cVR_OffHand, 4.0f, 0.0f, 0.0f, hotspot, 0.0f);
+			self.set (&qfields::vrbits0, bitsWas);
+		};
+		handAt (0.0f);
+		qc::VR_Reload_Check (float (qc::VRGetEntWeaponClip (G->self, G->cVR_OffHand) == 0.0f &&
+		                            self->ammo_shells == 10.0f && self->weapon2 == 4.0f),
+		                     Str::engine ("simple: the old reload button's bit held away from a holster reloads nothing"));
+		handAt (5.0f);
+		qc::VR_Reload_Check (float (qc::VRGetEntWeaponClip (G->self, G->cVR_OffHand) == 8.0f && self->ammo_shells == 2.0f),
+		                     Str::engine ("simple: the shotgun held at the left hip holster reloads"));
+		bi::cvar_set (qstr::vr_reload_mode, qstr::n3);
+		handAt (5.0f);
+		qc::VR_Reload_Check (float (qc::VRGetEntWeaponClip (G->self, G->cVR_OffHand) == 0.0f && self->ammo_shells == 10.0f),
+		                     Str::engine ("immersive: the shotgun at the hip holster with the old bit held stays empty"));
+	}
 	// cvar_set("vr_reload_mode", "3");
 	bi::cvar_set (qstr::vr_reload_mode, qstr::n3);
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);

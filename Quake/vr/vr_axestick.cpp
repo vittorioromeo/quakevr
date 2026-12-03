@@ -46,6 +46,7 @@
 #include "mathlib.h"
 #include "pr_comp.h"
 #include "progs.h"
+#include "Zancle/Base/Strcmp.hpp"
 #include "server.h"
 #include "console.h"
 #include "client.h"
@@ -381,6 +382,27 @@ constexpr za::SizeT maxSamples    = 256;
 }
 
 // The blade of the model `ent` is drawn with, as its weapons.txt keys say.
+// wpnany (his VR note vrtesthall_2026-12-03_01-24-15: the bayonet "should act like a very basic makeshift dagger"): an
+// attachment loose on its own (the bayonet taken off: its own model, no weapon slot) is a point as the dagger is, from
+// its kind's numbers (attach::KindInfo): its tip, its blade from its base, held at its socket (its origin, level with
+// the blade's root). It flies point first, sticks in the level and in bodies by the one point rule.
+[[nodiscard]] Blade looseBlade(qmodel_t* model)
+{
+    Blade                         b;
+    const attach::KindInfo* const info = attach::info(attach::kindOfModel(model));
+    if (!info || info->throwPoint <= 0.f || glm::length(info->tip - info->base) < 1e-3f)
+    {
+        return b;
+    }
+    b.how    = howPoint;
+    b.tip    = info->tip;
+    b.from   = info->base;
+    b.hand   = glm::vec3{0.f, info->base.y, info->base.z};
+    b.handle = b.hand;
+    b.pole   = false;
+    return b;
+}
+
 [[nodiscard]] Blade bladeFromKeys(edict_t* ent, qmodel_t* model)
 {
     using weapons::Key;
@@ -388,7 +410,7 @@ constexpr za::SizeT maxSamples    = 256;
     const int slot = weapons::slotForModel(model);
     if (slot < 0)
     {
-        return b;
+        return looseBlade(model);
     }
     const int how = static_cast<int>(weapons::value(slot, Key::Embed));
     if (how == howPoint)
@@ -1457,9 +1479,10 @@ bool pointLine(edict_t* ent, glm::vec3& hand, glm::vec3& tip)
 
 float pointLeniency(edict_t* ent)
 {
-    qmodel_t*   model = modelOf(ent);
-    const int   slot  = model ? weapons::slotForModel(model) : -1;
-    const float k     = slot >= 0 ? weapons::value(slot, weapons::Key::ThrowPoint) : 1.f;
+    qmodel_t*                     model = modelOf(ent);
+    const int                     slot  = model ? weapons::slotForModel(model) : -1;
+    const attach::KindInfo* const loose = slot < 0 ? attach::info(attach::kindOfModel(model)) : nullptr;
+    const float k = slot >= 0 ? weapons::value(slot, weapons::Key::ThrowPoint) : loose ? loose->throwPoint : 1.f;
     return k > 0.f ? k : 1.f;
 }
 
@@ -2395,6 +2418,21 @@ void serverFrame(bool worldRan)
         if (fieldFloat(ent, f.vr_stick_kind) <= 0.f || static_cast<int>(ent->v.movetype) != MOVETYPE_NONE)
         {
             return;
+        }
+        // wpnany: a stuck prop (a loose bayonet: no think of its own) runs QC's stuck think as a thrown weapon does
+        // from its own (wpnthrow_think): a hand's tug pulls it out, it falls with its host, its wound bleeds. One path.
+        if (const func_t thinkFn = bindings().AxeStick_Think;
+            thinkFn && worldRan && ZA_STRCMP(PR_GetString(ent->v.classname), "thrown_weapon") != 0)
+        {
+            const int oldSelf      = pr_global_struct->self;
+            pr_global_struct->self = EDICT_TO_PROG(ent);
+            pr_global_struct->time = qcvm->time;
+            PR_ExecuteProgram(thinkFn);
+            pr_global_struct->self = oldSelf;
+            if (ent->free || fieldFloat(ent, f.vr_stick_kind) <= 0.f || static_cast<int>(ent->v.movetype) != MOVETYPE_NONE)
+            {
+                return;
+            }
         }
         const Blade* blade = bladeOf(ent);
         edict_t*     host  = PROG_TO_EDICT(fieldInt(ent, f.vr_stick_ent));

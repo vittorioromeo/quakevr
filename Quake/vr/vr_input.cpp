@@ -169,13 +169,13 @@ constexpr int buttonKindCount = static_cast<int>(sizeof(buttonKeys) / sizeof(but
 // the other controller's keys (X sends ABUTTON, A sends XBUTTON, Y BBUTTON, LTHUMB's click RTHUMB...), so whatever is
 // bound to A acts from X without a bind rewritten, menus and the key capture included (a key bound while swapped works
 // swapped). A hand's own command run by a swapped key acts on the hand pressed (his words 2026-11-24 "Yes, follow the
-// hand": A sends XBUTTON's +reloadoff, the right gun reloads; `keyMirrored`, vr_client.cpp commandHand: the grab,
-// reload and flick-reload commands). Only the keys: what reads a hand's own button (the weapon wheel opening round the
-// hand that held its button, the grappling hook's and the reload's bits for the gun in that hand, the flashlight, a
-// voice note at the mouth, the toolgun, the posing modes) keeps the physical hand, and the settings that name a button
-// or a side themselves (vr_menu_button's Y and B, vr_bullettime_trigger's and vr_seated_crouch_button's left and right
-// stick) are the physical ones, as their own rows say. The swap is latched at each press (`buttonSwapLatch`), so a
-// button held while the setting changes lets go of the key it pressed (no key stuck down).
+// hand": a +flickreloadleft bound to XBUTTON, sent by A, flicks the right gun; `keyMirrored`, vr_client.cpp
+// commandHand: the grab and flick-reload commands). Only the keys: what reads a hand's own button (the weapon wheel
+// opening round the hand that held its button, the grappling hook's and the reload's bits for the gun in that hand, the
+// flashlight, a voice note at the mouth, the toolgun, the posing modes) keeps the physical hand, and the settings that
+// name a button or a side themselves (vr_menu_button's Y and B, vr_bullettime_trigger's and vr_seated_crouch_button's
+// left and right stick) are the physical ones, as their own rows say. The swap is latched at each press
+// (`buttonSwapLatch`), so a button held while the setting changes lets go of the key it pressed (no key stuck down).
 bool buttonSwapLatch[HAND_COUNT][buttonKindCount]{}; // seat-shared: the headset's controllers (one headset, one VR player)
 bool keyMirrored[MAX_KEYS]{}; // seat-shared: the headset's controllers; the key's last press came from the other
                               // controller's button (input::mirroredKey)
@@ -351,7 +351,7 @@ void menuButton(int hand, bool now, bool before, const char* source)
 // opens the menu, or closes it from any page.
 // - 1 and up: both stick clicks together, the second within chordWindow of the first (or in the same frame). That second
 //   click (press and release) is the menu's: the game never gets it. The first went to the game as ever (+speed or
-//   +reloadmain, or bullet time's stick).
+//   vr_kick, or bullet time's stick).
 // - 2: or Y (the off hand's upper button) held holdSeconds in the game; 3: B (the main hand's) so. The press reached the
 //   game first (a weapon switch), as a tap must not wait.
 // - 4: or Y pressed: Y is taken whole (press and release), before the posing mode, the toolgun or a voice note.
@@ -1031,7 +1031,9 @@ void doubleTapTest_f()
 
 // Bump when quakevr/vr_bindings.cfg changes in a way existing configs should pick up.
 // 4 (vrkick2): the right stick's click kicks (vr_kick) instead of the main hand's reload (migrateRThumb).
-constexpr int bindingsVersion = 4;
+// 5 (noreloadbtn): no reload button in VR: a key's +reloadoff/+reloadmain/+reloadleft/+reloadright bind is cleared and
+// vr_stick_up 2 (the stick held up reloading) becomes 0 (migrateReloadBinds).
+constexpr int bindingsVersion = 5;
 
 // F10 was "quit" in the shipped default.cfg until the third-person toggle took it (tpcam): a saved config that still
 // has the old default there gets vr_flat_tp_toggle (a player's own F10 bind is left alone).
@@ -1057,9 +1059,42 @@ void migrateRThumb()
     if (b && !q_strcasecmp(b, "+reloadmain"))
     {
         Key_SetBinding(K_RTHUMB, "vr_kick");
+        Con_Printf("Quake VR: the right stick's click kicks now (vr_kick)\n");
+    }
+}
+
+// noreloadbtn (his words 2026-12-03: "remove the reload buttons completely from VR. We want the simple reload mode to
+// basically require the players to bring their weapons to their holsters to reload them, and the immersive mode should
+// work as today, so there should be no manual reload button whatsoever"): bindings version 5 clears every key still
+// bound to one of the gone reload commands (X's shipped +reloadoff; the keyboard's n and m, default.cfg's before): the
+// key is left unbound, nothing new assigned. vr_stick_up 2 (the turning stick held up: the main hand's reload) becomes
+// 0 (nothing). Every other bind stays. vr_kick_test checks it (migrationChecks).
+void migrateReloadBinds()
+{
+    int cleared = 0;
+    for (int k = 0; k < MAX_KEYS; k++)
+    {
+        const char* b = Key_Seat()->bindings[k];
+        if (b && (!q_strcasecmp(b, "+reloadoff") || !q_strcasecmp(b, "+reloadmain") ||
+                  !q_strcasecmp(b, "+reloadleft") || !q_strcasecmp(b, "+reloadright")))
+        {
+            Key_SetBinding(k, "");
+            cleared++;
+        }
+    }
+    const bool stickUp = vr_stick_up.value == 2.f;
+    if (stickUp)
+    {
+        Cvar_SetValueQuick(&vr_stick_up, 0.f);
+    }
+    if (cleared > 0 || stickUp)
+    {
         Con_Printf(
-            "Quake VR: the right stick's click kicks now (vr_kick); the main hand's reload is the turning stick "
-            "held up (VR Settings > Turning Stick Up)\n");
+            "Quake VR: no reload button in VR any more (a gun reloads at its holster, or by hand): %d reload "
+            "bind%s cleared%s\n",
+            cleared,
+            cleared == 1 ? "" : "s",
+            stickUp ? ", Turning Stick Up set to nothing" : "");
     }
 }
 
@@ -1074,11 +1109,16 @@ void checkBindings_f()
     }
     if (vr_bindings_version.value >= 3.f)
     {
-        migrateRThumb();
+        if (vr_bindings_version.value < 4.f)
+        {
+            migrateRThumb();
+        }
+        migrateReloadBinds();
         Cvar_SetValueQuick(&vr_bindings_version, static_cast<float>(bindingsVersion));
         return;
     }
 
+    migrateReloadBinds(); // (an old config's X on +reloadoff: vr_bindings.cfg no longer binds X over it)
     Con_Printf("Quake VR: setting the controller bindings (vr_bindings.cfg)\n");
     Cbuf_InsertText("exec vr_bindings.cfg\n");
     Cvar_SetValueQuick(&vr_bindings_version, static_cast<float>(bindingsVersion));
@@ -1087,6 +1127,7 @@ void checkBindings_f()
 // vr_bindings_reset (Debug > Logging > Restore Controller Bindings): vr_bindings.cfg again, whatever the version.
 void resetBindings_f()
 {
+    migrateReloadBinds();
     Con_Printf("Quake VR: setting the controller bindings (vr_bindings.cfg)\n");
     Cbuf_InsertText("exec vr_bindings.cfg\n");
     Cvar_SetValueQuick(&vr_bindings_version, static_cast<float>(bindingsVersion));
@@ -2269,32 +2310,41 @@ struct ButtonSwapCase
     bool HandInput::* button;
     int               key;   // the key the game must hold (the only one of the face buttons' and stick clicks')
     bool              jumps; // in_jump held (ABUTTON +jump)
-    int  reload; // the hand whose reload is held (XBUTTON +reloadoff, RTHUMB +reloadmain: the hand pressed), -1 none
-    bool flip;   // the setting flipped while held
+    int reload; // the hand whose flick is held (XBUTTON +flickreloadleft, RTHUMB +flickreloadright: the hand pressed), -1 none
+    bool        flip; // the setting flipped while held
     const char* what;
 };
 
 constexpr ButtonSwapCase buttonSwapCases[] = {
     {0.f, HAND_MAIN, &HandInput::primary, K_ABUTTON, true, -1, false, "off: A sends ABUTTON (jumps)"},
-    {0.f, HAND_OFF, &HandInput::primary, K_XBUTTON, false, HAND_OFF, false, "off: X sends XBUTTON (the left reload)"},
-    {0.f, HAND_MAIN, &HandInput::stickClick, K_RTHUMB, false, HAND_MAIN, false, "off: the right stick's click (the right reload)"},
+    {0.f, HAND_OFF, &HandInput::primary, K_XBUTTON, false, HAND_OFF, false, "off: X sends XBUTTON (the left flick)"},
+    {0.f, HAND_MAIN, &HandInput::stickClick, K_RTHUMB, false, HAND_MAIN, false, "off: the right stick's click (the right flick)"},
     {1.f, HAND_OFF, &HandInput::primary, K_ABUTTON, true, -1, false, "on: X sends ABUTTON (jumps)"},
-    {1.f, HAND_MAIN, &HandInput::primary, K_XBUTTON, false, HAND_MAIN, false, "on: A sends XBUTTON (+reloadoff: the right reload)"},
+    {1.f, HAND_MAIN, &HandInput::primary, K_XBUTTON, false, HAND_MAIN, false, "on: A sends XBUTTON (+flickreloadleft: the right flick)"},
     {1.f, HAND_OFF, &HandInput::secondary, K_BBUTTON, false, -1, false, "on: Y sends BBUTTON"},
     {1.f, HAND_MAIN, &HandInput::secondary, K_YBUTTON, false, -1, false, "on: B sends YBUTTON"},
     {1.f, HAND_MAIN, &HandInput::stickClick, K_LTHUMB, false, -1, false, "on: the right stick's click sends LTHUMB"},
-    {1.f, HAND_OFF, &HandInput::stickClick, K_RTHUMB, false, HAND_OFF, false, "on: the left stick's click sends RTHUMB (+reloadmain: the left reload)"},
+    {1.f,
+     HAND_OFF,
+     &HandInput::stickClick,
+     K_RTHUMB,
+     false,
+     HAND_OFF,
+     false,
+     "on: the left stick's click sends RTHUMB (+flickreloadright: the left flick)"},
     {1.f, HAND_MAIN, &HandInput::trigger, K_RTRIGGER, false, -1, false, "on: the right trigger stays RTRIGGER"},
     {0.f, HAND_MAIN, &HandInput::primary, K_ABUTTON, true, -1, true, "turned on while A is held: ABUTTON let go after"},
     {1.f, HAND_OFF, &HandInput::primary, K_ABUTTON, true, -1, true, "turned off while X is held: ABUTTON let go after"},
-    {1.f, HAND_MAIN, &HandInput::primary, K_XBUTTON, false, HAND_MAIN, true, "turned off while A is held: the right reload let go after"},
+    {1.f, HAND_MAIN, &HandInput::primary, K_XBUTTON, false, HAND_MAIN, true, "turned off while A is held: the right flick let go after"},
 };
 constexpr int buttonSwapCaseCount = static_cast<int>(sizeof(buttonSwapCases) / sizeof(buttonSwapCases[0]));
 constexpr int buttonSwapHold = 4; // frames a press is held before it is checked (its +jump runs from the command buffer)
-constexpr int         buttonSwapLetGo    = 4; // frames after the release before the next case
-constexpr int         buttonSwapKeys[]   = {K_ABUTTON, K_BBUTTON, K_XBUTTON, K_YBUTTON, K_LTHUMB, K_RTHUMB, K_RTRIGGER};
-constexpr int         buttonSwapBound[3] = {K_ABUTTON, K_XBUTTON, K_RTHUMB};
-constexpr const char* buttonSwapBinds[3] = {"+jump", "+reloadoff", "+reloadmain"};
+constexpr int buttonSwapLetGo    = 4; // frames after the release before the next case
+constexpr int buttonSwapKeys[]   = {K_ABUTTON, K_BBUTTON, K_XBUTTON, K_YBUTTON, K_LTHUMB, K_RTHUMB, K_RTRIGGER};
+constexpr int buttonSwapBound[3] = {K_ABUTTON, K_XBUTTON, K_RTHUMB};
+// (The hands' commands: the flick reload's, the reload buttons being gone, noreloadbtn; the shipped binds leave
+// XBUTTON unbound and RTHUMB on vr_kick, which name no hand.)
+constexpr const char* buttonSwapBinds[3] = {"+jump", "+flickreloadleft", "+flickreloadright"};
 
 struct ButtonSwapTest
 {
@@ -2303,7 +2353,7 @@ struct ButtonSwapTest
     int            frames{0};
     bool           pressed{false};
     za::String     swapWas;
-    za::String     bindsWas[3]; // ABUTTON's, XBUTTON's, RTHUMB's (set to the shipped +jump, +reloadoff, +reloadmain)
+    za::String     bindsWas[3]; // ABUTTON's, XBUTTON's, RTHUMB's (set to +jump, +flickreloadleft, +flickreloadright)
     testkit::Tally tally;
 };
 ButtonSwapTest buttonSwapTest; // seat-shared: the test's own
@@ -2386,10 +2436,10 @@ void buttonSwapTestTick()
             only = only && (Key_Seat()->down[k] != 0) == (k == c.key);
         }
         const bool jumps               = (CL_SeatInput()->jump.state & 1) != 0;
-        const bool reloads[HAND_COUNT] = {client::reloadHeld(HAND_OFF), client::reloadHeld(HAND_MAIN)};
+        const bool reloads[HAND_COUNT] = {client::flickReloadHeld(HAND_OFF), client::flickReloadHeld(HAND_MAIN)};
         const bool ok                  = only && jumps == c.jumps && reloads[HAND_OFF] == (c.reload == HAND_OFF) &&
                                          reloads[HAND_MAIN] == (c.reload == HAND_MAIN);
-        Con_Printf("%s: %s %s (held: key %s, jump %d, reload left %d right %d)\n",
+        Con_Printf("%s: %s %s (held: key %s, jump %d, flick left %d right %d)\n",
                    name,
                    ok ? "PASS" : "FAIL",
                    c.what,
@@ -2406,15 +2456,15 @@ void buttonSwapTestTick()
     }
     else if (t.frames == buttonSwapHold + buttonSwapLetGo)
     {
-        bool none = (CL_SeatInput()->jump.state & 1) == 0 && !client::reloadHeld(HAND_OFF) &&
-                    !client::reloadHeld(HAND_MAIN);
+        bool none = (CL_SeatInput()->jump.state & 1) == 0 && !client::flickReloadHeld(HAND_OFF) &&
+                    !client::flickReloadHeld(HAND_MAIN);
         for (const int k : buttonSwapKeys)
         {
             none = none && !Key_Seat()->down[k];
         }
         if (!none || c.flip)
         {
-            Con_Printf("%s: %s %s (let go: no key held, no jump, no reload)\n", name, none ? "PASS" : "FAIL", c.what);
+            Con_Printf("%s: %s %s (let go: no key held, no jump, no flick)\n", name, none ? "PASS" : "FAIL", c.what);
             t.tally.check(none);
         }
         ++t.index;
@@ -3000,8 +3050,8 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
         const edict_t* p      = progs::localPlayer();
         const bool     onFoot = !p || (static_cast<int>(p->v.movetype) == MOVETYPE_WALK && p->v.waterlevel < 2.f);
         const bool slides = slide::stickGesture(turning, !aims && vr_slide.value != 0.f && onFoot && !flatplay::active());
-        // (vrkick2, vr_stick_up: the turning stick pushed straight up on foot holds the main hand's reload (2) or kicks
-        // (1), and is then no +moveup: on foot out of the water it does nothing -- swimming or flying it is +moveup.)
+        // (vrkick2, vr_stick_up: the turning stick flicked straight up on foot kicks (1; 0 nothing, the default since
+        // noreloadbtn), and is then no +moveup: on foot out of the water it does nothing -- swimming or flying it is +moveup.)
         const bool kicks = flatkick::vrStickUp(turning.x,
                                                turning.y,
                                                !aims && onFoot && !flatplay::active() && key_dest == key_game);
