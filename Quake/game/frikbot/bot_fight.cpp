@@ -84,11 +84,14 @@ using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 
-// sysweap (B Dual 7): whether a bot holds its main hand's weapon in both hands: a two-handed weapon (the armed grunts'
-// rule, VR_AGP_TwoHanded/Heavy: a pole weapon, the axe, Mjolnir, the chainsaw, the Super Axe, AD's hammer and mace; its
-// weapons.txt Two-Handed not Not Allowed) and the off hand free for it (no weapon, not punching, not reaching).
-// (syshands' weapons.txt `hands` key, once it lands, is the one answer to read here.)
-constexpr float twoHForbidden = 2.0f; // weapons.txt 2h_mode: Not Allowed (vr_twohand.cpp WPN_2H_FORBIDDEN)
+// sysweap (B Dual 7): whether a bot holds its main hand's weapon in both hands, with the off hand free for it (no
+// weapon, not punching, not reaching). sysbayonet: the weapon's answer is weapons.txt's `hands` key (VR_WeaponHands,
+// syshands' one answer: 1 one hand only, also Two-Handed: Not Allowed): a swung weapon that takes two (Mjolnir, the
+// chainsaw, the Super Axe, AD's hammer, mace and phantom blade), a pole weapon (held by its pole: the grunts' VR_AGP_Pole
+// rule) unless one hand only. Guns stay one-handed for bots (their spread). One exception kept from the old list, so the
+// bots fight as before: the axe (its key is Pairable, a second may help: a player may carry two; a bot takes the help).
+constexpr float handsOne = 1.0f, handsTwo = 2.0f; // weapons.txt hands: one hand only, two required (vr_weapons.inc)
+constexpr float widAxe = 2.0f; // WID_AXE
 float bot_two_handed (const Ent self)
 {
 	QCPP_VM ();
@@ -97,12 +100,15 @@ float bot_two_handed (const Ent self)
 	{
 		return 0.0f;
 	}
-	bool two = qc::VR_PoleWeapon (wid, flags) != 0.0f;
-	two = two || wid == 2.0f || wid == 3.0f || wid == 14.0f || wid == 18.0f; // WID_AXE, WID_MJOLNIR, WID_CHAINSAW, WID_SUPERAXE
-	two = two || (wid == 13.0f && qc::VR_ADMelee_Heavy (qc::VR_ADMelee_Kind (flags)) != 0.0f); // WID_SWORD: AD's heavy kinds
-	return two && bi::weaponvalue (qc::WeaponIdToModel (wid, flags), game::Str::engine ("2h_mode")) != twoHForbidden
-	           ? 1.0f
-	           : 0.0f;
+	const game::Str model = qc::WeaponIdToModel (wid, flags);
+	const float hands = qc::VR_WeaponHands (model);
+	if (hands == handsOne)
+	{
+		return 0.0f;
+	}
+	const bool two = qc::VR_PoleWeapon (wid, flags) != 0.0f || wid == widAxe ||
+	                 (hands == handsTwo && qc::VR_WeaponMelee (model) != 0.0f);
+	return two ? 1.0f : 0.0f;
 }
 } // namespace
 

@@ -4,6 +4,7 @@
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_melee.h"
+#include "decls/vr_carry.h"
 #include "gview/vr_hotblade.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -61,26 +62,65 @@ constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
 constexpr game::StrImm vr_blade_hot_wav {56985}; // "vr/blade_hot.wav"
 constexpr game::StrImm vr_blade_quench_wav {56986}; // "vr/blade_quench.wav"
 constexpr game::StrImm vr_blade_sizzle_wav {56984}; // "vr/blade_sizzle.wav"
+constexpr game::StrImm vr_bayonet {55084}; // "vr_bayonet"
 constexpr game::StrImm wid_g_g_heat_2f_glow {58663}; // "wid %g #%g heat %.2f glow %.2f hot %g left %.1f"
 } // namespace qstr
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
+
+// sysbayonet (B Embed 12): what can be heated is a capability key, `heatable` (weapons.txt: the axe, the swords and AD's
+// blades, the dagger, the spear, the crowbar, the Super Axe, the chainsaw; props.txt: the loose bayonet), and a gun with
+// a bayonet on it. The heat is on a record (wi_heat, wi_heat_at, wi_hot_end): a weapon's own, a bayonet's (the loose
+// bayonet's .weaponinst, kept on the gun as .wi_attach_inst while it is fitted: vr_attach.cpp), whatever holds it.
+constexpr float attBayonet = 1.0f; // VR_ATT_BAYONET (vr_attach.qc)
+
+bool keyHeatable (game::Str model)
+{
+	return bi::weaponvalue (model, game::Str::engine ("heatable")) != 0.0f;
+}
+
+bool propHeatable (Ent e)
+{
+	return e && bi::propvalue (e, game::Str::engine ("heatable")) != 0.0f;
+}
+
+// Whether a weapon `wid` (`flags`, record `r`) can be heated: its key, or a bayonet on it.
+bool heatableRec (float wid, float flags, Ent r)
+{
+	QCPP_VM ();
+	if (keyHeatable (qc::WeaponIdToModel (wid, flags)))
+		return true;
+	return r && r != G->world && E (r)->wi_attach == attBayonet;
+}
+
+// The record that holds the heat of the weapon whose record is `r`: a fitted bayonet's own record, else `r`.
+Ent heatRecord (Ent r)
+{
+	QCPP_VM ();
+	if (r && r != G->world && E (r)->wi_attach == attBayonet && E (r)->wi_attach_inst != G->world)
+		return E (r)->wi_attach_inst;
+	return r;
+}
+
+// A carried heatable prop's record in `p`'s hand (the loose bayonet's .weaponinst), else world.
+Ent carriedHeatRecord (Ent p, float xHand)
+{
+	QCPP_VM ();
+	const Ent c = qc::VR_Carry_Held (p, xHand);
+	return c != G->world && propHeatable (c) ? E (c)->weaponinst : G->world;
+}
 } // namespace
 
 namespace qc
 {
 
-// vr_hotblade.qc:33
+// vr_hotblade.qc:33 (sysbayonet: the weapon's weapons.txt `heatable` key, its plain model's; before, a list: the axe,
+// the sword, the crowbar, the Super Axe, the chainsaw)
 float VR_HotBlade_Heatable (float xWid)
 {
 	const FnFrame frame (fnum::VR_HotBlade_Heatable);
-	float t0;
-	// return xWid == WID_AXE || xWid == WID_SWORD || xWid == WID_CROWBAR || xWid == WID_SUPERAXE || xWid == WID_CHAINSAW;
-	t0 = (xWid == 2.0f) || (xWid == 13.0f);
-	t0 = t0 || (xWid == 17.0f);
-	t0 = t0 || (xWid == 18.0f);
-	return t0 || (xWid == 14.0f);
+	return keyHeatable (qc::WeaponIdToModel (xWid, 0.0f)) ? 1.0f : 0.0f;
 }
 
 // vr_hotblade.qc:39
@@ -163,19 +203,18 @@ Ent VR_HotBlade_HotIn (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_HotIn);
-	float t5;
-	int r;
-	// entity r = VRGetEntWeaponInst(p, xHand);
-	r = qc::VRGetEntWeaponInst (p, xHand).ofs ();
-	// if(!VR_HotBlade_Heatable(VRGetEntWeapon(p, xHand)) || !VR_HotBlade_IsHot(r))
-	t5 = E (p)->weapon2 * (xHand == G->cVR_OffHand);
-	if (!qc::VR_HotBlade_Heatable ((E (p)->weapon * (xHand != G->cVR_OffHand)) + t5) || !qc::VR_HotBlade_IsHot (Ent (r)))
+	// sysbayonet: the hand's weapon if it can be heated (its key, or a bayonet on it: the bayonet's record), else a
+	// heatable prop carried in it (the loose bayonet's record); hot or world
+	const bool off = xHand == G->cVR_OffHand;
+	const Ent r = qc::VRGetEntWeaponInst (p, xHand);
+	const float wid = off ? E (p)->weapon2 : E (p)->weapon, flags = off ? E (p)->weaponflags2 : E (p)->weaponflags;
+	if (r != G->world && heatableRec (wid, flags, r))
 	{
-		// return world;
-		return G->world;
+		const Ent h = heatRecord (r);
+		return qc::VR_HotBlade_IsHot (h) ? h : G->world;
 	}
-	// return r;
-	return Ent (r);
+	const Ent c = carriedHeatRecord (p, xHand);
+	return qc::VR_HotBlade_IsHot (c) ? c : G->world;
 }
 
 // vr_hotblade.qc:84
@@ -260,19 +299,16 @@ float VR_HotBlade_ThingHot (Ent xThing)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_ThingHot);
-	int t0;
 	// return xThing.classname == "thrown_weapon" && VR_HotBlade_Heatable(xThing.weapon) && VR_HotBlade_IsHot(xThing.weaponinst);
-	t0 = QI (QCPP_SEQ (E (xThing)->classname, qstr::thrown_weapon));
-	if (t0)
+	// (sysbayonet: a thrown weapon that can be heated, a bayonet gun by its bayonet's record; a heatable prop by its own)
+	if (QCPP_SEQ (E (xThing)->classname, qstr::thrown_weapon))
 	{
-		F (OFS_RETURN) = qc::VR_HotBlade_Heatable (E (xThing)->weapon);
+		const Ent r = E (xThing)->weaponinst;
+		return heatableRec (E (xThing)->weapon, E (xThing)->weaponflags, r) && qc::VR_HotBlade_IsHot (heatRecord (r))
+		           ? 1.0f
+		           : 0.0f;
 	}
-	t0 = QI (QF (t0) && F (OFS_RETURN));
-	if (t0)
-	{
-		F (OFS_RETURN) = qc::VR_HotBlade_IsHot (E (xThing)->weaponinst);
-	}
-	return QF (t0) && F (OFS_RETURN);
+	return propHeatable (xThing) && qc::VR_HotBlade_IsHot (E (xThing)->weaponinst) ? 1.0f : 0.0f;
 }
 
 // vr_hotblade.qc:121
@@ -410,9 +446,10 @@ void VR_HotBlade_Lying ()
 		if (!t)
 			break;
 		// entity r = t.weaponinst;
-		r = E (t)->weaponinst.ofs ();
+		// (sysbayonet: a thrown weapon's heat record: a bayonet gun's bayonet's; a loose bayonet, a prop, by its own)
+		r = heatRecord (E (t)->weaponinst).ofs ();
 		// float g = VR_HotBlade_Heatable(t.weapon) ? VR_HotBlade_Glow(r) : 0;
-		t0 = qc::VR_HotBlade_Heatable (E (t)->weapon) != 0.0f;
+		t0 = heatableRec (E (t)->weapon, E (t)->weaponflags, E (t)->weaponinst) ? 1.0f : 0.0f;
 		if (QI (t0))
 		{
 			t0 = qc::VR_HotBlade_Glow (Ent (r));
@@ -463,6 +500,26 @@ void VR_HotBlade_Lying ()
 		}
 		t = bi::find (Ent (t), fld::classname, qstr::thrown_weapon).ofs ();
 	}
+	// sysbayonet: loose bayonets (carried, lying, flying) glow by their records as thrown weapons do, quenched in water
+	for (Ent b = bi::find (G->world, fld::classname, qstr::vr_bayonet); b;
+	     b = bi::find (b, fld::classname, qstr::vr_bayonet))
+	{
+		frame.loop ();
+		const Ent br = E (b)->weaponinst;
+		const float bg = br != G->world ? qc::VR_HotBlade_Glow (br) : 0.0f;
+		b.set (&qfields::vr_hot_glow, bg);
+		if (bg <= 0.0f || !qbi::cvar_hget (G->cvarh_vr_hotblade_quench))
+			continue;
+		const glm::vec3 bm = (E (b)->absmin + E (b)->absmax) * 0.5f;
+		const float bc = bi::pointcontents (bm);
+		if (bc != G->CONTENT_WATER_ && bc != G->CONTENT_SLIME_)
+			continue;
+		b.set (&qfields::vr_hot_glow, 0.0f);
+		qc::VR_HotBlade_Cool (br);
+		if (vol > 0.0f)
+			qc::sound (b, G->cVR_OffHand, qstr::vr_blade_quench_wav, vol, G->TRUE_);
+		bi::particle2 (bm + glm::vec3 (0.0f, 0.0f, 4.0f), glm::vec3 (0.0f, 0.0f, 40.0f), G->IID_WETSUIT_, 6.0f);
+	}
 	// };
 }
 
@@ -490,19 +547,42 @@ void VR_HotBlade_HandTick (Ent self, float xHand, float dt)
 	// float wid = VRGetEntWeapon(self, xHand);
 	t8 = self->weapon2 * (xHand == G->cVR_OffHand);
 	wid = (self->weapon * (xHand != G->cVR_OffHand)) + t8;
+	const float flags = xHand == G->cVR_OffHand ? self->weaponflags2 : self->weaponflags;
 	// entity r = VRGetEntWeaponInst(self, xHand);
 	r = qc::VRGetEntWeaponInst (self, xHand).ofs ();
-	// if(r == world || !VR_HotBlade_Heatable(wid))
-	t7 = r == G->world.ofs ();
-	if (!QI (t7))
+	// sysbayonet (B Embed 12): a weapon heated by its key keeps the edge test below; a bayonet on a gun is heated at
+	// the muzzle (where it is fitted), a heatable prop carried (the loose bayonet) at its middle; each on its record
+	if (r != G->world.ofs () && !keyHeatable (qc::WeaponIdToModel (wid, flags)) && heatableRec (wid, flags, Ent (r)))
 	{
-		t8 = !qc::VR_HotBlade_Heatable (wid);
+		if (heatRecord (Ent (r)) == Ent (r))
+		{
+			// (a bayonet on the gun without its own record: an older save's, a level's carry-over: one made now)
+			Ent (r).set (&qfields::wi_attach_inst, qc::WeaponInst_New (0.0f));
+		}
+		at = qc::VR_Attach_MuzzleOf (self, xHand);
+		r = heatRecord (Ent (r)).ofs ();
 	}
-	if (t7 || t8)
+	else if (r == G->world.ofs () || !keyHeatable (qc::WeaponIdToModel (wid, flags)))
 	{
-		// return;
-		return;
+		const Ent cr = carriedHeatRecord (self, xHand);
+		if (cr == G->world)
+		{
+			return;
+		}
+		const Ent carried = qc::VR_Carry_Held (self, xHand);
+		at = (E (carried)->absmin + E (carried)->absmax) * 0.5f;
+		r = cr.ofs ();
 	}
+	else
+	{
+		goto edges;
+	}
+	// (one point, `at`: in water, or in a fire)
+	c = bi::pointcontents (at);
+	wet = (c == G->CONTENT_WATER_) || (c == G->CONTENT_SLIME_) ? G->TRUE_ : 0.0f;
+	fire = wet != 0.0f ? qstr::empty.id () : qc::VR_HotBlade_FireAt (at).id ();
+	goto heat;
+edges:
 	// entity b = VR_Blow(xHand);
 	b = qc::VR_Blow (self, xHand).ofs ();
 	// if(b.mh_n <= 0 || b.mh_wid != wid)
@@ -573,6 +653,7 @@ void VR_HotBlade_HandTick (Ent self, float xHand, float dt)
 		}
 		i = i + 1.0f;
 	}
+heat:
 	// float vol = min(1, max(0, cvar_hget(cvarh_vr_hotblade_sound)));
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_hotblade_sound);
 	vol = qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN)));

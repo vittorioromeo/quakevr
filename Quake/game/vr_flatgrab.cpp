@@ -342,110 +342,14 @@ float VR_FlatGrab_IsEligible (Ent self, Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_IsEligible);
-	float t0, t1, t2;
-	// if(e == world || e == self || e.model == string_null || e.fg_state != 0)
-	t1 = e == self;
-	t0 = (e == G->world) || t1;
-	if (!QI (t0))
-	{
-		t1 = QCPP_SEQ (E (e)->model, G->string_null);
-	}
-	if ((t0 || t1) || E (e)->fg_state != 0.0f)
-	{
-		// return FALSE;
-		return 0.0f;
-	}
 	// if(e == self.vr_flatgrab_ignore && time < self.vr_flatgrab_ignore_until)
 	if (e == self->vr_flatgrab_ignore && G->time < self->vr_flatgrab_ignore_until)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
-	// if(VR_AxeStick_Tugging(e) || VR_Embed_Held(e) || e.classname == "vr_ag_weapon" || VR_Run_RefusesEnt(e))
-	t0 = qc::VR_AxeStick_Tugging (e);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		F (OFS_RETURN) = qc::VR_Embed_Held (e);
-	}
-	t0 = t0 || F (OFS_RETURN);
-	if (!QI (t0))
-	{
-		t1 = QCPP_SEQ (E (e)->classname, qstr::vr_ag_weapon);
-	}
-	if ((t0 || t1) || qc::VR_Run_RefusesEnt (e))
-	{
-		// return FALSE;
-		return 0.0f;
-	}
-	// if(e.carry_player != world)
-	if (E (e)->carry_player != G->world)
-	{
-		// return FALSE;
-		return 0.0f;
-	}
-	// if(isragdoll(e))
-	t0 = bi::isragdoll (e) != 0.0f;
-	if (QI (t0))
-	{
-		// if(cvar_hget(cvarh_vr_ragdoll_grab) < 1)
-		t0 = qbi::cvar_hget (G->cvarh_vr_ragdoll_grab) < 1.0f;
-		if (QI (t0))
-		{
-			// return FALSE;
-			return 0.0f;
-		}
-		// if(VR_Carry_Held(self, cVR_MainHand) == e && VR_Carry_Held(self, cVR_OffHand) == e)
-		t0 = qc::VR_Carry_Held (self, G->TRUE_) == e;
-		if (QI (t0))
-		{
-			t1 = qc::VR_Carry_Held (self, G->cVR_OffHand) == e;
-		}
-		if (t0 && t1)
-		{
-			// return FALSE;
-			return 0.0f;
-		}
-		// return TRUE;
-		return G->TRUE_;
-	}
-	// if(VR_WallTorch_IsTorch(e))
-	t0 = qc::VR_WallTorch_IsTorch (e) != 0.0f;
-	if (QI (t0))
-	{
-		// return TRUE;
-		return G->TRUE_;
-	}
-	// if((e.handtouch == VR_Carry_Handtouch || e.handtouch == VR_PickupObj_Handtouch) && e.solid != SOLID_NOT && VR_Carry_On(e))
-	t0 = E (e)->handtouch == G->VR_Carry_Handtouch;
-	if (!QI (t0))
-	{
-		t1 = E (e)->handtouch == G->VR_PickupObj_Handtouch;
-	}
-	t0 = t0 || t1;
-	if (QI (t0))
-	{
-		t1 = E (e)->solid != G->cVR_OffHand;
-	}
-	if ((t0 && t1) && qc::VR_Carry_On (e))
-	{
-		// return TRUE;
-		return G->TRUE_;
-	}
-	// if((e.classname == "thrown_weapon" || (!deathmatch && !coop && e.handtouch == weapon_touch)) && e.solid != SOLID_NOT)
-	t0 = QCPP_SEQ (E (e)->classname, qstr::thrown_weapon);
-	if (!QI (t0))
-	{
-		t2 = !G->coop;
-		t1 = ((!G->deathmatch) && t2) && E (e)->handtouch == G->weapon_touch;
-	}
-	if ((t0 || t1) && E (e)->solid != G->cVR_OffHand)
-	{
-		// return TRUE;
-		return G->TRUE_;
-	}
-	// return FALSE;
-	return 0.0f;
+	// return VR_Grab_CanTake(self, e, VR_GRAB_FLAT); (sysitems2: one set of grab rules, vr_wpnforcegrab.cpp)
+	return qc::VR_Grab_CanTake (self, e, VR_GRAB_FLAT);
 }
 
 // vr_flatgrab.qc:165
@@ -1286,6 +1190,34 @@ float VR_FlatGrab_TakeHandTouch (Ent e, float canMain, float)
 	return 0.0f;
 }
 
+// sysitems2 (sysaudit A Props 10): the flat grab takes a pickup by its touch, as a VR hand's brush does (C++ only, no
+// table line): the hand's touch fields set, its .handtouch run as that hand. Nothing is moved (a pickup not taken, health
+// at full, stays where it is). Taken: gone (removed, or waiting to respawn) or the player's items changed (a coop key).
+float VR_FlatGrab_TakePickup (Ent self, Ent e, float canMain)
+{
+	QCPP_VM ();
+	const float h = canMain != 0.0f ? G->TRUE_ : G->cVR_OffHand;
+	const float cls = e->classname.bits ();
+	const float items0 = self->items;
+	const Ent oldSelf = game::self (), oldOther = game::other ();
+	self.set (&qfields::touchinghand, h);
+	e.set (&qfields::handtouch_hand, h);
+	e.set (&qfields::handtouch_ent, self);
+	G->self = e;
+	G->other = self;
+	QCALLD (e->handtouch);
+	G->self = oldSelf;
+	G->other = oldOther;
+	const bool taken = QCPP_SEQ (e->model, G->string_null) || self->items != items0;
+	if (taken)
+	{
+		G->vr_flatgrab_count = G->vr_flatgrab_count + 1.0f;
+		I (OFS_RETURN) = qc::VR_FlatGrenade_HandName (h).id ();
+		bi::dprint (bi::sprintf (qstr::flat_grab_took_s_with_s, cls, F (OFS_RETURN)));
+	}
+	return taken ? G->TRUE_ : 0.0f;
+}
+
 // vr_flatgrab.qc:526
 float VR_FlatGrab_TryGrab ()
 {
@@ -1385,6 +1317,12 @@ float VR_FlatGrab_TryGrab ()
 		{
 			// ok = VR_FlatGrab_TakeHandTouch(e, canMain, canOff);
 			ok = qc::VR_FlatGrab_TakeHandTouch (Ent (e), canMain, canOff);
+		}
+		// sysitems2: a pickup taken by its touch (a key, a powerup, AD's artifacts; any item with Carry off), as a VR hand's
+		// brush takes it
+		else if (qc::VR_Grab_TouchPickup (Ent (e)) != 0.0f)
+		{
+			ok = qc::VR_FlatGrab_TakePickup (self, Ent (e), canMain);
 			// else if(VR_FlatGrab_Drags(e))
 		}
 		else

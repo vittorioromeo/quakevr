@@ -618,6 +618,10 @@ QVR_WEAPON_KEY(PickupTier, "pickup_tier")
 // New keys: no migration.
 QVR_WEAPON_KEY(Hands, "hands")
 QVR_WEAPON_KEY(Melee, "melee")
+// sysbayonet (B Embed 12): 1: heated in a fire, an incandescent blade (QC vr_hotblade.cpp VR_HotBlade_Heatable, before a
+// list of weapon ids: the axe, the swords and AD's blades, the dagger, the spear, the crowbar, the Super Axe, the
+// chainsaw). A gun with a bayonet on it heats by the bayonet (its record). New keys: no migration.
+QVR_WEAPON_KEY(Heatable, "heatable")
 // An armed humanoid's reload (syshands2, 2026-12-04; systems audit part A Armed 9): seconds the weapon's reload takes an
 // NPC at the shipped vr_agrunt_reload_time (1.5), scaled with it (x vr_agrunt_reload_time / 1.5); 0 (the default,
 // every weapon's for now) the uniform vr_agrunt_reload_time (the super shotgun's x vr_agrunt_reload_ssg). Read by the

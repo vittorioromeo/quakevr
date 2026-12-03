@@ -5444,13 +5444,8 @@ void VR_Carry_Handtouch ()
 		// return;
 		return;
 	}
-	// if(self.carry_player != world || self.model == string_null)
-	t0 = E (G->self)->carry_player != G->world;
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (E (G->self)->model, G->string_null));
-	}
-	if (t0 || QF (t1))
+	// if(!VR_Grab_CanTake(other, self, VR_GRAB_HAND)) (sysitems2: carried by anyone, or gone; the one set of grab rules)
+	if (qc::VR_Grab_CanTake (G->other, G->self, VR_GRAB_HAND) == 0.0f)
 	{
 		// return;
 		return;
