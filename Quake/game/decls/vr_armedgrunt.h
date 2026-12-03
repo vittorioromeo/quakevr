@@ -326,6 +326,16 @@ void VR_AG_DeathGunGrab (game::Ent g, game::Ent p, game::Ent pl, float h);
 void VR_AG_DeathGunTestsBegin (float t); // (vr_agrunt_test t begins: deathgun off for the tests before it but 271)
 void VR_AG_DeathGunTestsEnd (); // (... over: as it was)
 void VR_AGDG_Frame (); // (vr_armedgrunt_deathgun_test.cpp: hand-written)
+// ammosync (vr_armedgrunt.cpp VR_AG_TakeDone): a gun taken up empty is reloaded first, or thrown away and never taken again
+struct AgAmmoSyncStats
+{
+	int reloadFirst; // guns taken up empty, reloaded first (rounds for them)
+	int spurned; // ... thrown away at once (none)
+};
+extern AgAmmoSyncStats agAmmoSyncStats;
+void VR_AG_TakeDone (game::Ent g); // (a take's last frame: reload first, throw away, or on)
+float VR_AG_Spurned (game::Ent g, game::Ent w); // (w: a weapon lying whose record g threw away empty: never taken again)
+void VR_AGAS_Frame (); // (vr_ammosync_test.cpp: hand-written, vr_agrunt_test 278)
 // altammo (vr_armedgrunt_altammo.cpp): an armed humanoid spawning with its weapon's alternative ammo by a chance.
 struct AltAmmoStats
 {

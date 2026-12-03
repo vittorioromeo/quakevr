@@ -200,6 +200,7 @@ QVR_FIELD(wi_rv_at)    // the chamber under its hammer
 QVR_FIELD(wi_attach)   // a record's attachment (QC vr_attach.qc; vr_attach.cpp: networked by its id, QVR_SVC_WEAPONATTACH)
 QVR_FIELD(wi_attach_inst) // the record of the weapon put on it as its attachment (a dagger: daggerattach), kept while it is on
 QVR_FIELD(vr_ag_main_inst) // an armed grunt's own gun's record, stowed behind its flare gun (kept: embedbay)
+QVR_FIELD(vr_flattg_inst)  // the record of the weapon the flat toolgun (F7) keeps while it is out (kept: ammosync)
 QVR_FIELD(weaponclipsize)
 QVR_FIELD(weaponclipsize2)
 QVR_FIELD(currentammo2)

@@ -179,6 +179,9 @@ float VR_Impulse_HandReady (game::Ent, float);
 void VR_Impulse_CycleHand (game::Ent, float, float);
 void VR_Impulse_WeaponButton (float);
 void VR_FlatToolgun_Toggle (game::Ent);
+float VR_FlatToolgun_Stow (game::Ent); // (ammosync: the weapon kept while the flat toolgun is out, into a holster)
+void VR_FlatToolgun_PutAway (game::Ent); // (ammosync: the flat toolgun out: put away, its kept weapon back)
+void VR_FlatToolgun_Guard (game::Ent); // (ammosync: each frame: the toolgun gone by another way: the kept weapon back)
 void ImpulseCommands ();
 void PlayerLightningGunEffect (game::Ent, glm::vec3, float);
 void FrameDrawLightningTrail (game::Ent, float, float);
