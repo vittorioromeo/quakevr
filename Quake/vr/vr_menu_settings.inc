@@ -164,6 +164,11 @@ constexpr const char* flatHeightWhy =
             .help("Stand up straight, look straight ahead and press: your height is taken from the headset."),
         row(opt::vr_world_scale),
         row(opt::vr_floor_offset),
+        command("Calibrate Floor", "vr_floorcal")
+            .unavailableBecause(flatplay::active() ? flatHeightWhy : nullptr)
+            .help("Sets Floor Offset from the real floor: hold a trigger, touch the floor with that controller (its tip, "
+                  "ring or side), rub it a moment, let go. A grid then shows the floor: touch it with a hand to check, "
+                  "A/X and B/Y move it 0.5 cm, the trigger keeps it, the menu button cancels."),
         open("Seated Play", pageIndex(pageSeated))
             .help("Playing sitting down: the game stands you up, the holsters and pouches where you reach them seated, "
                   "the floor in reach, a crouch toggle."),

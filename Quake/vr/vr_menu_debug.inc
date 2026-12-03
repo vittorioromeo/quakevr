@@ -25,6 +25,12 @@
                   "AI Behaviour): set live, kept in tunables.cfg at quit (the console: tune <name> [value], tune_reset). "
                   "Search finds them too. Not in a release."),
 #endif
+        command("Pose Data Recorder", "vr_poserec")
+            .help("vr_poserec (a debugging tool): loads the calibration room and asks for poses in turn (standing, "
+                  "squats, kneeling, sitting, on all fours, belly down, belly up, on each side...): get into each, press a "
+                  "trigger, hold it 3 seconds (B/Y skips one, the menu stops). The head and both controllers go to "
+                  "quakevr/poserec/<date>.txt with your floor, heights and body measurements, to improve lying and "
+                  "crouch detection."),
         toggle("Voice Notes", vr_notes)
             .help("Raise your off hand to your mouth and hold Y to record a note, with a screenshot and where you are; they go to quakevr/notes."),
         open("Cheats and Recording", pageIndex(pageDebugCheats))
