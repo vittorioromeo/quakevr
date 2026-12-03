@@ -19,7 +19,9 @@ WANT=" ${*:-${NAMES:-}} "
 OUT="$TREE/scratch/ragtest_out_$$.txt"
 mkdir -p "$TREE/scratch"
 # Each row: name|label (the table's first line of each row: {"vr_ragdoll_act <name>", "<group>", "<label>",).
-ROWS=$(grep -o '{"vr_ragdoll_act [a-z_]*", "[^"]*", "[^"]*"' "$SRC" | sed -E 's/\{"vr_ragdoll_act ([a-z_]+)", "[^"]*", "([^"]*)"/\1|\2/')
+# (The file joined first: clang-format puts a row's strings on lines of their own; deathproc 2026-12-04, it had read
+# only the one-line rows since.)
+ROWS=$(tr -d '\r\n' < "$SRC" | grep -o '{"vr_ragdoll_act [a-z_]*", *"[^"]*", *"[^"]*"' | sed -E 's/\{"vr_ragdoll_act ([a-z_]+)", *"[^"]*", *"([^"]*)"/\1|\2/')
 PRE="sv_random_seed ${SEED:-7};map vrtesthall;wait30;god;notarget;vr_ragdoll_active_seed ${SEED:-0}"
 S="$PRE"
 LEDGES=""
@@ -36,7 +38,7 @@ while IFS='|' read -r name label; do
     *) at="setpos -150 0 24 0 90 0;vr_test_spawn_dist 110" ;;
     esac
     wait=360
-    case $name in crawl|getup) wait=700 ;; esac
+    case $name in crawl|getup|death_twitch) wait=700 ;; esac
     # (A catch needs a death animation that falls forwards: about half the grunt's; three tries, one must catch.)
     tries=1
     [ "$name" = catch ] && tries=3

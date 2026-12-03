@@ -356,7 +356,49 @@ struct Death
     // On his back instead (vr_ragdoll_active_crawl_back 1): no roll onto his front; a dying cockroach's flail, his
     // limbs pawing the air and his body rocking, weakening, from `flailFrom` until `flailUntil`, then limp.
     double flailFrom{-1.0}, flailUntil{-1.0};
+    float  flailVigour{1.f}; // its rocking times this (a burning one's roll on the floor: more)
+    // A procedural death (deathproc; vr_ragactive_death.cpp): no baked animation (his first death frame held), reeling
+    // from the killing blow: `blow` its kind, `force` its strength (0.3 a nail's .. 1 a point-blank super shotgun's),
+    // the way it drove him (level); `stepsLeft` more stumbling steps after this one (begun at `stepAt` s, each
+    // `stepDur`); the pin's carry eased over `carryTau` s; a second hand on the wound (a light blow's).
+    bool      proc{false};
+    za::U8    blow{0}; // DeathBlow
+    float     force{0.f};
+    glm::vec3 blowDir{1.f, 0.f, 0.f};
+    int       stepsLeft{0};
+    float     stepAt{0.f}, stepDur{0.32f}, carryTau{0.4f};
+    int       woundArm2{-1};
+    int       steps{0}; // steps taken (tests)
+    // Airborne (from a height, blown up): its limbs flailing since `airFrom` (-1: not now); the most it flailed (tests).
+    double airFrom{-1.0};
+    float  airMost{0.f};
+    // Twitching once settled: spasms left, the next's time, how many done, the first's strength.
+    int    twitchLeft{0};
+    double twitchNext{-1.0};
+    int    twitched{0};
+    float  twitchK{0.f};
+    // Burning (Fire) or poisoned (Poison) to death: since when its struggle runs, and its strength.
+    double sufferFrom{-1.0}, sufferUntil{-1.0};
+    float  sufferK{0.f};
+    double convulseNext{-1.0};
+    int    convulsed{0};
 };
+
+// The killing blow's kind for a procedural death (DeathInfo::blow; combat.cpp VR_Ragdoll_NoteDeathBlow's kinds grouped).
+enum class DeathBlow : za::U8
+{
+    Unknown,
+    Light, // nails, lightning, other small hits
+    Shot,  // shotgun pellets
+    Blast, // an explosion
+    Blunt, // fists, clubs, props, a bash
+    Blade, // a blade, the chainsaw
+    Fire,  // a burn's ticks, a flame
+    Poison,
+    World // a fall, lava, drowning
+};
+[[nodiscard]] DeathBlow   deathBlowOf(int qcKind);
+[[nodiscard]] const char* deathBlowName(DeathBlow b);
 
 // Liquids (vr_ragdoll_active_liquids; vr_ragactive.cpp, "Liquids"; archive/ROUND22.md, "Active ragdolls: liquids"): a
 // dying body in water (dying in it, drowned, or falling in within liquidWindow of its death) paddles and kicks, its
@@ -911,6 +953,14 @@ struct DeathInfo
     bool sureWound{false};
     bool sureCrawl{false};
     bool noPin{false};
+    // The killing blow (deathproc): its kind, damage, and where it came from (world, metres: from his origin), its
+    // distance (units); `baked` -1 by vr_ragdoll_active_baked's chance, else 0 procedural / 1 his death animation (a test's).
+    DeathBlow blow{DeathBlow::Unknown};
+    float     blowDmg{0.f};
+    glm::vec3 blowFrom{0.f};
+    float     blowDist{0.f};
+    int       baked{-1};
+    bool      sureTwitch{false};
 };
 void beginDeath(State& s, const Parts& p, const DeathInfo& d, double now);
 

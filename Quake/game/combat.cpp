@@ -4445,6 +4445,34 @@ void VR_Ragdoll_NoteDeathHit (Ent targ)
 	// };
 }
 
+// deathproc: the blow that killed `targ` for an active death's reel (the engine's vr_ragactive_death.cpp): its kind
+// (VR_Corpse_DamageKind's: 1 shots, 2 nails, 3 explosions, 4 lightning, 5 blunt, 6 fists, 7 blades, 8 chainsaw, 9 props,
+// 10 fire, 11 bash, 0 other; 12 its poison's, 13 the world's: a fall, lava, drowning), the damage it took, and where it
+// came from (the attacker, or the inflictor's middle: a rocket's blast, a nail) from its origin.
+void VR_Ragdoll_NoteDeathBlow (Ent targ, Ent inflictor, Ent attacker, float take)
+{
+	QCPP_VM ();
+	float kind = -1.0f;
+	if (inflictor == G->world)
+	{
+		kind = 13.0f;
+	}
+	else if (E (targ)->vr_adpoison == inflictor)
+	{
+		kind = 12.0f;
+	}
+	else
+	{
+		kind = qc::VR_Corpse_DamageKind (inflictor, attacker);
+	}
+	const glm::vec3 from = inflictor == attacker || inflictor == G->world
+	                           ? E (attacker)->origin
+	                           : (E (inflictor)->absmin + E (inflictor)->absmax) * 0.5f;
+	targ.set (&qfields::vr_death_kind, kind);
+	targ.set (&qfields::vr_death_dmg, take);
+	targ.set (&qfields::vr_death_from, from - E (targ)->origin);
+}
+
 // combat.qc:1875
 void VR_BulletTime_Earn (Ent targ, Ent attacker, float take, float healthBefore)
 {
@@ -4976,6 +5004,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		hlWhat = G->vr_hl_what.id ();
 		// VR_Ragdoll_NoteDeathHit(targ); // VR: active ragdolls: where it was struck
 		qc::VR_Ragdoll_NoteDeathHit (targ);
+		qc::VR_Ragdoll_NoteDeathBlow (targ, inflictor, attacker, take); // (deathproc: the blow's kind, damage, way)
 		// Killed (targ, attacker);
 		qc::Killed (targ, attacker);
 		// VR_Highlight_Killed(targ, hlScore, hlWhat);

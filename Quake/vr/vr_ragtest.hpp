@@ -29,7 +29,13 @@ struct Force
     glm::vec3         walk{0.f};
     ragactive::Liquid liquid{ragactive::Liquid::None};
     bool              grab{false}; // a fall's grab at another made sure (vr_ragdoll_active_grab's chance)
-    double            until{0.0};
+    // A procedural death's killing blow (deathproc): its QC kind (combat.cpp VR_Ragdoll_NoteDeathBlow's; -2: the real
+    // blow's), damage and distance (units); the death animation made sure (1) or none (0; -1 by its chance); twitches sure.
+    int    blowKind{-2};
+    float  blowDmg{0.f}, blowDist{0.f};
+    int    baked{-1};
+    bool   twitch{false};
+    double until{0.0};
 };
 [[nodiscard]] const Force* forced(int num);
 

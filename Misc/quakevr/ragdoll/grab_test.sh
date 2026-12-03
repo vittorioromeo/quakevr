@@ -21,7 +21,9 @@ name() { case $1 in 0) echo grunt;; 1) echo ogre;; 2) echo zombie;; 5) echo knig
 RAGB="wait30;vr_knockdown_push 0.1;vr_knockdown_time_min 6;vr_knockdown_time_max 6;vr_knockdown_test 0;wait60" # (B knocked down)
 FILTER="grabs at|ragenv: [0-9]+ (left|right) hand (holds|lets go \(grab)|rror|CRASH"
 one() { # one <A> <grab> <before B is passed by> <then>
-    tb_run_sh -Script "sv_random_seed ${SEED:-7};map vrtesthall;wait30;god;notarget;developer 1;vr_debug_ragdoll 1;vr_knockdown_chance 100;vr_ragdoll_active_grab $2;setpos -150 0 24 0 90 0;wait5;vr_test_spawn $MONSB;vr_test_spawn_dist ${DB:-150};impulse 241;wait5;$3;vr_test_spawn $1;vr_test_spawn_dist 110;impulse 241;wait40;$4;wait300;toggleconsole;quit" -Filter "$FILTER" -Timeout 300 2>&1 | tr -d '\r'
+    # (vr_ragdoll_active_baked 1: a body here is the falling one's prop to grab, where its baked death animation leaves
+    # it; deathproc's procedural reel moves it off the falling one's way: "grab rag knight/enforcer" found no grab.)
+    tb_run_sh -Script "sv_random_seed ${SEED:-7};map vrtesthall;wait30;god;notarget;developer 1;vr_debug_ragdoll 1;vr_ragdoll_active_baked 1;vr_knockdown_chance 100;vr_ragdoll_active_grab $2;setpos -150 0 24 0 90 0;wait5;vr_test_spawn $MONSB;vr_test_spawn_dist ${DB:-150};impulse 241;wait5;$3;vr_test_spawn $1;vr_test_spawn_dist 110;impulse 241;wait40;$4;wait300;toggleconsole;quit" -Filter "$FILTER" -Timeout 300 2>&1 | tr -d '\r'
 }
 for c in $CASES; do
     pass=0
