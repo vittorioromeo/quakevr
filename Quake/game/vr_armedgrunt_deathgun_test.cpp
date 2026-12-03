@@ -8,6 +8,7 @@
 //   4 gibbed (T_Damage far past its gib health): its gun let go at once or within a few frames
 //   5 grabbed from its dead hand (VR_AG_DeathGunGrab): taken at once
 //   6 vr_agrunt_deathgun 0: dropped at once (before)
+//   7 its gun arm cut off while it holds it dead (VR_Limb_Cut at the hand's forearm): let go at once
 #include "game_rt.h"
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
@@ -30,8 +31,8 @@ namespace bi = game::bi;
 using game::Ent;
 using game::Str;
 
-constexpr int kCases = 7;
-constexpr int kOrder[kCases + 1] = {0, 1, 5, 2, 3, 4, 6, kCases}; // (the grab before the blast and the gib: their debris flies)
+constexpr int kCases = 8;
+constexpr int kOrder[kCases + 1] = {0, 1, 5, 7, 2, 3, 4, 6, kCases}; // (the grab before the blast and the gib: their debris flies)
 constexpr int kMsgs = 12;
 constexpr int kClassname = 28; // (fld::classname)
 constexpr float kGiveUp = 6.0f; // s after its death: a gun never let go fails
@@ -48,6 +49,7 @@ struct DeathGun
 	float clipLast; // ... as last seen held
 	float hp; // its health after the killing hits
 	int heldFrames; // frames its gun was held dead
+	float cutAt; // case 7: s after death its gun arm was cut, -1 not yet
 	int drawnFrames; // ... of them drawn on its ragdoll's hand (agdrawnframe: the client's)
 	qc::DeathGunStats s0; // deathgunStats at its death
 	float keep[7]; // the cvars as they were
@@ -64,7 +66,14 @@ const char* const kCvars[7] = {"vr_agrunt_deathgun",
                                "vr_agrunt_deathgun_wild",
                                "vr_agrunt_shotdisarm"};
 const char* const kNames[kCases] =
-    {"an ordinary death", "last shots", "an explosion", "beheaded", "gibbed", "grabbed from its dead hand", "deathgun off"};
+    {"an ordinary death",
+     "last shots",
+     "an explosion",
+     "beheaded",
+     "gibbed",
+     "grabbed from its dead hand",
+     "deathgun off",
+     "its gun arm cut off"};
 
 void SetCvar (const char* name, float v)
 {
@@ -153,6 +162,7 @@ void VR_AGDG_Frame ()
 		dg.heldLast = 0.0f;
 		dg.gone = dg.heldAt03 = -1.0f;
 		dg.heldFrames = dg.drawnFrames = 0;
+		dg.cutAt = -1.0f;
 		E (g_)->health = 20.0f;
 		if (c == 3)
 			E (g_)->vr_headless = 1.0f;
@@ -170,7 +180,7 @@ void VR_AGDG_Frame ()
 			}
 			else
 			{
-				qc::T_Damage (g_, p, p, c == 4 ? 100.0f : 25.0f); // (the gib: past -35, army_die's)
+				qc::T_Damage (g_, p, p, c == 4 ? 300.0f : 25.0f); // (the gib: far past -35, army_die's, its armour plates or not)
 			}
 		}
 		dg.t0 = G->time;
@@ -205,6 +215,14 @@ void VR_AGDG_Frame ()
 	}
 	if (dg.heldAt03 < 0.0f && waited >= 0.3f)
 		dg.heldAt03 = held && dg.gone < 0.0f ? 1.0f : 0.0f;
+	if (c == 7 && held && waited >= 0.3f && dg.cutAt < 0.0f)
+	{
+		const float hand = E (prop)->vr_ag_rb - 1.0f; // (its gun's part: VR_AG_RagProp)
+		const float arm = hand >= 0.0f ? bi::ragdolllimbs (g_, 5.0f, hand) : -1.0f; // (its parent: the forearm)
+		dg.cutAt = waited;
+		if (arm >= 0.0f)
+			qc::VR_Limb_Cut (g_, p, glm::vec3 (0.0f, 0.0f, 60.0f), 0.0f, arm, 0.0f);
+	}
 	if (c == 5 && held && waited >= 0.3f)
 		qc::VR_AG_DeathGunGrab (g_, prop, p, G->TRUE_);
 	if (dg.gone < 0.0f && waited < kGiveUp)
@@ -240,6 +258,10 @@ void VR_AGDG_Frame ()
 			break;
 		case 5:
 			ok = ok && holds == 1 && grabbed == 1 && dg.gone >= 0.3f && dg.gone < 0.4f;
+			break;
+		case 7:
+			ok = ok && holds == 1 && dg.cutAt >= 0.0f && dg.gone >= dg.cutAt && dg.gone < dg.cutAt + 0.1f &&
+			     released == 1 && strcmp (s.lastWhy, "its gun arm cut off") == 0;
 			break;
 		default:
 			ok = ok && atOnce == 1 && holds == 0 && dg.gone < 0.05f && strcmp (s.lastWhy, "off") == 0;
