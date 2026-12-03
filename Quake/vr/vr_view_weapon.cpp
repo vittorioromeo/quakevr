@@ -76,6 +76,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api_host.h"
+#include "vr_client.hpp"
 
 namespace view_detail
 {
@@ -2123,6 +2124,65 @@ void setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool flo
     placeMorph(wf, frame);
 }
 } // namespace view_detail
+
+namespace qvr::view
+{
+bool lyingMagBox(qmodel_t* model, const glm::vec3& origin, const glm::vec3& angles, glm::vec3 (&box)[4])
+{
+    const MagMount* mount = model && model->type == mod_alias ? magMountFor(model) : nullptr;
+    MagShape        shape;
+    if (!mount || !magazineShape(*mount, viewModel(mount->model), shape))
+    {
+        return false;
+    }
+    ViewEntity gun; // (drawn as a weapon lying there is: its origin and angles, its first frame)
+    gun.ent.model = model;
+    gun.ent.scale = ENTSCALE_DEFAULT;
+    gun.visible   = true;
+    for (int i = 0; i < 3; i++)
+    {
+        gun.ent.origin[i] = origin[i];
+        gun.ent.angles[i] = angles[i];
+    }
+    box[0] = modelPoint(gun, shape.centre);
+    for (int i = 0; i < 3; i++)
+    {
+        box[i + 1] = modelPoint(gun, shape.centre + shape.axis[i] * shape.half[i]) - box[0];
+    }
+    return true;
+}
+
+int attachmentsDrawn(entity_t* out[], int gunUid[], int max)
+{
+    int        n   = 0;
+    const auto add = [&](ViewEntity& ve, int uid)
+    {
+        if (n < max && ve.visible && ve.ent.model && uid > 0)
+        {
+            out[n]    = &ve.ent;
+            gunUid[n] = uid;
+            n++;
+        }
+    };
+    for (int hand = 0; hand < 2; hand++)
+    {
+        add(entities().attach[hand],
+            cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_WEAPONUID : protocol::STAT_QVR_WEAPONUID2]);
+    }
+    for (int h = 0; h < HolsterCount; h++)
+    {
+        add(entities().holsterAttach[h], holsterStat(h, protocol::STAT_QVR_HOLSTERWEAPONUID0));
+    }
+    for (int i = 0; i < maxWorldWeapons; i++)
+    {
+        const entity_t*         e        = worldWeaponsNear()[i];
+        const bool              numbered = e && e >= cl_entities && e < cl_entities + cl_max_edicts;
+        const client::EntityVr* net      = numbered ? client::entityVr(static_cast<int>(e - cl_entities)) : nullptr;
+        add(entities().worldAttach[i], net ? net->weaponUid : 0);
+    }
+    return n;
+}
+} // namespace qvr::view
 
 bool view::placeHeld(qmodel_t* model, int hand, const glm::vec3& pos, const glm::vec3& rot, HeldPlace& out)
 {

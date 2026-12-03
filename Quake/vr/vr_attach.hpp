@@ -106,6 +106,8 @@ void convertOldMount(int kind, glm::vec3& pos, glm::vec3& angles, float size);
 
 // Client: the attachment the weapon with id `uid` has (QVR_SVC_WEAPONATTACH), None if not known.
 [[nodiscard]] int kindOfUid(int uid);
+// wpnany: the record id of the weapon on weapon `uid` as its attachment (a dagger: its blood drawn on it), 0: none.
+[[nodiscard]] int attachedUidOf(int uid);
 void              parseEvent();       // QVR_SVC_WEAPONATTACH
 void              forgetUid(int uid); // QVR_SVC_WEAPONGONE
 void              clientClear();      // a new server

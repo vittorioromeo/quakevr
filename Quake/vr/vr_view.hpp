@@ -265,6 +265,16 @@ void bareShade(const entity_t* e, float lightdir[4], float ambient[6][4]);
 // vr_reload_mag_<kind>_x/y/z, and its radius in `radius`; a shell's middle, radius -1), as drawn. False: it holds none.
 [[nodiscard]] bool heldRoundRef(int hand, glm::vec3& out, float* radius = nullptr);
 
+// wpnany: the box of the magazine seated in weapon model `model` lying at `origin`, `angles` (a prop, a gun stuck in a
+// body: not in a hand), as a held gun's (hands::State::magBox): box[0] its middle, box[1..3] its half axes (the first
+// along its well). False: the model takes no magazine. The server's knock-out of a lying gun's magazine (QC
+// weapondrawnpose 65..68, VR_Reload_FreeHitFrame).
+[[nodiscard]] bool lyingMagBox(qmodel_t* model, const glm::vec3& origin, const glm::vec3& angles, glm::vec3 (&box)[4]);
+
+// wpnany: the attachments drawn now (the hands' guns', the holsters', the lying guns'), at most `max`: each one's entity
+// in `out` and its gun's record id in `gunUid` (vr_wounds.cpp: a dagger on a gun shows its own blood). Their count.
+[[nodiscard]] int attachmentsDrawn(entity_t* out[], int gunUid[], int max);
+
 // Where `hand` goes for its fingertip to be `units` off the ammo button of the other hand's gun: `angle` degrees off
 // the way its face looks (0 in front of it, 90 beside it, 180 behind it), turned `azimuth` degrees round it, as drawn
 // last frame (the mock's "vr_mock_hand_to <hand> wbutton"). False: no button shown.

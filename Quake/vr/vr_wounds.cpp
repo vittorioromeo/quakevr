@@ -40,6 +40,7 @@
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_test.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "tunables/vr_tunables_smallgibs.hpp"
 #include "vr_modelcollide.hpp"
@@ -2763,6 +2764,17 @@ void gearFrame()
     entity_t* inHolster[protocol::numHolsters];
     int       holsterWeapon[protocol::numHolsters];
     holstered(inHolster, holsterWeapon);
+    // wpnany (his VR note vrtesthall_2026-12-03_01-25-56: a bloody dagger "attached as a bayonet ... will basically be
+    // clean"): an attachment that is a weapon of its own (a dagger on a gun: its record kept on the gun's,
+    // .wi_attach_inst) shows that weapon's id, so its blood (whatever its id keys) is drawn on it, and comes back off it.
+    constexpr int maxShown = 2 + protocol::numHolsters + 32;
+    entity_t*     attached[maxShown];
+    int           attachedWeapon[maxShown];
+    const int     attachedCount = view::attachmentsDrawn(attached, attachedWeapon, maxShown);
+    for (int a = 0; a < attachedCount; a++)
+    {
+        attachedWeapon[a] = attach::attachedUidOf(attachedWeapon[a]);
+    }
     for (int i = 0; i < maskCount(); i++)
     {
         Mask& m = masks[static_cast<za::SizeT>(i)];
@@ -2778,6 +2790,10 @@ void gearFrame()
         {
             shows = m.ent == inHolster[stat] ? holsterWeapon[stat] : shows;
         }
+        for (int a = 0; a < attachedCount && hand < 0; a++)
+        {
+            shows = m.ent == attached[a] ? attachedWeapon[a] : shows;
+        }
         if (shows != m.weapon)
         {
             park(i);
@@ -2785,7 +2801,24 @@ void gearFrame()
     }
     if (maskOfWeapon.empty())
     {
+        if (vr_test_attachblood.value != 0.f)
+        {
+            Cvar_SetValueQuick(&vr_test_attachblood, 0.f);
+        }
         return;
+    }
+    int attachShown = 0;
+    for (int a = 0; a < attachedCount; a++)
+    {
+        if (const auto it = maskOfWeapon.find(attachedWeapon[a]); attachedWeapon[a] && it != maskOfWeapon.end())
+        {
+            show(it->second, attached[a]);
+            attachShown = attachedWeapon[a];
+        }
+    }
+    if (vr_test_attachblood.value != static_cast<float>(attachShown))
+    {
+        Cvar_SetValueQuick(&vr_test_attachblood, static_cast<float>(attachShown));
     }
     // What shows a weapon with a mask: it gets it.
     for (int hand = 0; hand < 2; hand++)

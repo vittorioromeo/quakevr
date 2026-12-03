@@ -170,6 +170,7 @@ struct Known
 {
     int uid{0};
     int kind{0};
+    int attachUid{0}; // (wpnany) the record of the weapon on it as its attachment (a dagger), 0: none
 };
 struct KnownList
 {
@@ -186,20 +187,46 @@ struct Sent
 {
     int uid{0};
     int kind{0};
+    int attachUid{0};
 };
 za::Vector<Sent> sent; // seat-shared: the server's (one server for every seat)
 za::Vector<int>  sentKept,
     sentVisit; // seat-shared: the server's (serverFrame: the edicts with a record told; those it visits)
 
-void writeKind(sizebuf_t* msg, int uid, int kind)
+// (wpnany: the kind's top bit says the attached weapon's record id follows: a dagger on a gun keeps its blood, as every
+// state its record has, drawn on its attachment by that id; an older message has no such bit)
+constexpr int attachUidBit = 0x80;
+
+void writeKind(sizebuf_t* msg, int uid, int kind, int attachUid)
 {
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_WEAPONATTACH);
     MSG_WriteLong(msg, uid);
-    MSG_WriteByte(msg, kind);
+    MSG_WriteByte(msg, kind | (attachUid > 0 ? attachUidBit : 0));
+    if (attachUid > 0)
+    {
+        MSG_WriteLong(msg, attachUid);
+    }
 }
 
-void setKnown(int uid, int kind)
+// The record id of the weapon record `rec` has on it as its attachment (.wi_attach_inst's .wi_uid; 0: none).
+[[nodiscard]] int attachUidOfRecord(edict_t* rec)
+{
+    const progs::FieldOffsets& f = progs::fields();
+    if (!rec || rec->free || f.wi_attach_inst < 0 || f.wi_uid < 0)
+    {
+        return 0;
+    }
+    const int v = progs::fieldInt(rec, f.wi_attach_inst);
+    if (v <= 0)
+    {
+        return 0;
+    }
+    edict_t* a = PROG_TO_EDICT(v);
+    return a && !a->free && a != rec ? static_cast<int>(progs::fieldFloat(a, f.wi_uid)) : 0;
+}
+
+void setKnown(int uid, int kind, int attachUid = 0)
 {
     for (za::SizeT i = 0; i < known().size(); i++)
     {
@@ -212,14 +239,15 @@ void setKnown(int uid, int kind)
             }
             else
             {
-                known()[i].kind = kind;
+                known()[i].kind      = kind;
+                known()[i].attachUid = attachUid;
             }
             return;
         }
     }
     if (kind != None)
     {
-        known().pushBack(Known{uid, kind});
+        known().pushBack(Known{uid, kind, attachUid});
     }
 }
 } // namespace
@@ -406,16 +434,34 @@ int kindOfUid(int uid)
     return None;
 }
 
+int attachedUidOf(int uid)
+{
+    if (uid <= 0)
+    {
+        return 0;
+    }
+    for (const Known& k : known())
+    {
+        if (k.uid == uid)
+        {
+            return k.attachUid;
+        }
+    }
+    return 0;
+}
+
 void parseEvent()
 {
-    const int uid  = MSG_ReadLong();
-    const int kind = MSG_ReadByte();
+    const int uid       = MSG_ReadLong();
+    const int byte      = MSG_ReadByte();
+    const int attachUid = (byte & attachUidBit) ? MSG_ReadLong() : 0;
+    const int kind      = byte & ~attachUidBit;
     if (uid < 0)
     {
         known().clear();
         return;
     }
-    setKnown(uid, kind < Count ? kind : None);
+    setKnown(uid, kind < Count ? kind : None, attachUid);
 }
 
 void forgetUid(int uid)
@@ -470,12 +516,14 @@ void serverFrame()
         edict_t*  e    = EDICT_NUM(i);
         const int uid  = e->free ? 0 : static_cast<int>(progs::fieldFloat(e, f.wi_uid));
         const int kind = uid > 0 ? kindOfRecord(e) : None;
+        const int on   = kind != None ? attachUidOfRecord(e) : 0;
         Sent&     s    = sent[static_cast<za::SizeT>(i)];
-        if (uid > 0 && (s.uid != uid || s.kind != kind) && sv.reliable_datagram.cursize + 8 < sv.reliable_datagram.maxsize)
+        if (uid > 0 && (s.uid != uid || s.kind != kind || s.attachUid != on) &&
+            sv.reliable_datagram.cursize + 12 < sv.reliable_datagram.maxsize)
         {
             // (a record taking this edict over: the clients told its kind, none included, as its id is new to them)
-            writeKind(&sv.reliable_datagram, uid, kind);
-            s = Sent{uid, kind};
+            writeKind(&sv.reliable_datagram, uid, kind, on);
+            s = Sent{uid, kind, on};
         }
         else if (uid <= 0)
         {
@@ -517,7 +565,7 @@ void serverWriteAll(sizebuf_t* msg)
     {
         return;
     }
-    writeKind(msg, -1, 0); // (a fresh table)
+    writeKind(msg, -1, 0, 0); // (a fresh table)
     const int n = sv.qcvm.num_edicts;
     for (int i = 1; i < n; i++)
     {
@@ -528,9 +576,9 @@ void serverWriteAll(sizebuf_t* msg)
             continue;
         }
         const int kind = kindOfRecord(e);
-        if (kind != None && msg->cursize + 8 < msg->maxsize)
+        if (kind != None && msg->cursize + 12 < msg->maxsize)
         {
-            writeKind(msg, uid, kind);
+            writeKind(msg, uid, kind, attachUidOfRecord(e));
         }
     }
 }
