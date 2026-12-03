@@ -1560,8 +1560,9 @@ void wallJumpStep(Body& b, const Input& in, const Rules& r, bool onground, MoveN
         {
             continue;
         }
-        const vec3_t  end{b.origin[0] + d.x * reach, b.origin[1] + d.y * reach, b.origin[2]};
-        const trace_t tr = b.traceWorld(b.origin, end);
+        const vec3_t      end{b.origin[0] + d.x * reach, b.origin[1] + d.y * reach, b.origin[2]};
+        walljump::WallMet wm;
+        const trace_t     tr = b.traceWallJump(b.origin, end, wm); // (sysprefs2, A Loco 11: or a big solid entity)
         if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f || tr.fraction >= best || za::fabs(tr.plane.normal[2]) >= 0.7f)
         {
             continue; // (none, or a floor or ceiling: a wall is steeper than any floor)
@@ -1576,7 +1577,11 @@ void wallJumpStep(Body& b, const Input& in, const Rules& r, bool onground, MoveN
         {
             continue; // (the wall he last jumped off: once a wall an airtime)
         }
-        if (t.ledge > 0.f)
+        if (t.ledge > 0.f && wm.entity && !wm.body && wm.top < b.origin[2] + r.maxsZ + za::clamp(t.ledge, 0.f, 128.f))
+        {
+            continue; // (sysprefs2: a prop or a pole under the ledge rule's line: a ledge to climb; a body has none)
+        }
+        if (t.ledge > 0.f && !wm.entity)
         {
             // (walljump3) A wall rises over his head: a line t.ledge over his box's top, out at it past his box,
             // meets it. Lower, it is a ledge to climb (the mantle's, the pool's edge), not a wall to jump off.

@@ -949,7 +949,8 @@ float VR_AGS_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float 
 	t0 = !(counts || blocks);
 	if (!QI (t0))
 	{
-		t1 = !(float)((int)E (xFrom)->flags & (int)G->FL_CLIENT_);
+		// (sysdmg, A Armed 3: any shooter, a player or a monster (infighting): decided by the shot, not by who)
+		t1 = !((int)E (xFrom)->flags & (8 | 32));
 	}
 	if (t0 || t1)
 	{
@@ -1069,7 +1070,8 @@ float VR_AGS_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = !(float)((int)E (attacker)->flags & (int)G->FL_CLIENT_);
+		// (sysdmg, A Armed 3: any shooter's hit, a monster's too, never its own)
+		t1 = !((int)E (attacker)->flags & (8 | 32)) || attacker == targ;
 	}
 	if (t0 || t1)
 	{
@@ -1407,7 +1409,8 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 		// entity next = e.chain;
 		next = E (e)->chain.ofs ();
 		// float kind = ((e.owner.flags & FL_CLIENT) && e.vr_ags_by != p && e.velocity != '0 0 0') ? VR_AGS_ProjKind(e) : -1;
-		t0 = (float)((int)E (E (e)->owner)->flags & (int)G->FL_CLIENT_);
+		// (sysdmg, A Armed 3: anyone's missile, a monster's too (infighting), never its own)
+		t0 = (float)((int)E (E (e)->owner)->flags & (8 | 32)) * (E (e)->owner != p);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{

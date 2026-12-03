@@ -130,9 +130,10 @@ constexpr int   flagMetal     = 8;      // ... of metal (else wood)
 constexpr int   flagMonkey    = 16;     // (ropes7) traversed hanging under it (a monkey traverse): the legs hang
 constexpr int   flagCutFirst  = 32;     // (ropefray) its first point's end cut: the face's normal follows the points
 constexpr int   flagCutLast   = 64;     // ... its last point's (both: the first's, then the last's)
-constexpr float poleThickness = 3.f;    // units across: a pole's (vr_pole) unless its rope_thickness
-constexpr float poleThickest  = 12.f;   // units across at most (a rope's: 8)
-constexpr float polePiece     = 32.f;   // units: a pole's points this far apart (it never bends)
+constexpr int   flagModelled  = 128;  // (sysprefs2, A Loco 9) drawn by another entity's model (a mod's rope): not drawn
+constexpr float poleThickness = 3.f;  // units across: a pole's (vr_pole) unless its rope_thickness
+constexpr float poleThickest  = 12.f; // units across at most (a rope's: 8)
+constexpr float polePiece     = 32.f; // units: a pole's points this far apart (it never bends)
 constexpr float strungHeight = 80.f; // units over the ghost the toolgun strings a rope from (overhead: a monkey traverse)
 constexpr float monkeyEase = 60.f; // units/s a monkey rider's weight moves along the rope to his hands' middle at most
 constexpr float riderBelow = 24.f; // units: a climber's weight this far below his highest hand (the swing's radius)
@@ -161,6 +162,9 @@ struct Params
     // target or rope_end), every point held: it never moves (but with its entity), climbed as a pinned rope is.
     bool pole{false};
     bool metal{false}; // a pole's look, sounds and haptics: metal (else wood)
+    // (sysprefs2, A Loco 9) A pole another entity's model draws (vr_climbable 3: misc_rope's): not drawn, no solid
+    // (the model's rope was never one), a rope's sounds and haptics.
+    bool modelled{false};
 };
 
 // The player climbing a rope (P2, ROPES.md "Climbing"): his weight hangs on it as a bob swinging round its top, the
@@ -284,7 +288,8 @@ struct ClientRope
     float                 thickness{1.5f};
     bool                  chain{false};
     bool                  pole{false}, metal{false}; // (ropes7) a climbing pole, of metal or wood
-    bool           monkey{false}; // (ropes7) traversed hanging under it: the legs hang (vr_avatar_climb.cpp ropeFoot)
+    bool           monkey{false};   // (ropes7) traversed hanging under it: the legs hang (vr_avatar_climb.cpp ropeFoot)
+    bool           modelled{false}; // (sysprefs2) drawn by another entity's model: not drawn here
     coil::Cord     cord;
     gfx::TubeBatch batch;
     int            sides{0};
@@ -564,9 +569,13 @@ void passSolids(Rope& r)
 {
     const progs::FieldOffsets& f = progs::fields();
     Params                     pr;
-    pr.pole               = !ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole");
+    // (sysprefs2, A Loco 9) The climbing capability set at spawn (vr_climbable: 1 rope, 2 pole, 3 a pole another
+    // entity's model draws); a save from before it: the classname.
+    const float cap       = progs::fieldFloatOr(e, f.vr_climbable, 0.f);
+    pr.pole               = cap > 0.f ? cap >= 2.f : !ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole");
+    pr.modelled           = cap == 3.f;
     const bool styled     = progs::fieldFloatOr(e, f.rope_style, 0.f) >= 1.f;
-    pr.metal              = pr.pole && styled;
+    pr.metal              = pr.pole && styled && !pr.modelled;
     pr.chain              = !pr.pole && (!ZA_STRCMP(PR_GetString(e->v.classname), "vr_chain") || styled);
     const float length    = progs::fieldFloatOr(e, f.rope_length, 0.f);
     pr.length             = length > 0.f ? za::clamp(length, 16.f, 2048.f) : 256.f;
@@ -836,7 +845,7 @@ void make(edict_t* e, int num)
     }
     r.prev = r.p;
     r.from = r.p;
-    if (pr.pole)
+    if (pr.pole && !pr.modelled)
     {
         freeSolids(r, num); // (ropes8a: a save's, or the last make's)
         placeSolids(r, num);
@@ -1682,8 +1691,8 @@ void write(sizebuf_t* msg, int num, const Rope* r)
     const bool cutEnd[2] = {r && r->face[0] != glm::vec3{0.f}, r && r->face[1] != glm::vec3{0.f}};
     MSG_WriteByte(msg,
                   r ? (r->params.chain ? flagChain : 0) | (r->params.pole ? flagPole : 0) |
-                          (r->params.metal ? flagMetal : 0) | (r->monkey ? flagMonkey : 0) |
-                          (cutEnd[0] ? flagCutFirst : 0) | (cutEnd[1] ? flagCutLast : 0)
+                          (r->params.metal ? flagMetal : 0) | (r->monkey ? flagMonkey : 0) | (cutEnd[0] ? flagCutFirst : 0) |
+                          (cutEnd[1] ? flagCutLast : 0) | (r->params.modelled ? flagModelled : 0)
                     : flagGone);
     MSG_WriteByte(msg, r ? za::clamp(static_cast<int>(za::lround(r->params.thickness * 16.f)), 1, 255) : 0);
     MSG_WriteByte(msg, n);
@@ -8071,6 +8080,105 @@ void smoothInto(const za::Vector<glm::vec3>& p, za::Vector<glm::vec3>& out)
 
 #include "vr_climbrope_cut.inc"
 
+// ---- vr_climbable_test (sysprefs2, A Loco 9) ------------------------------------------------------------------
+// Any map. A vr_rope, a vr_chain and a vr_pole spawned 64 units apart over the player, and a vr_pole given the
+// climbing capability 3 as misc_rope's (vr_mg_rope.cpp) is: each has its vr_climbable from its spawn (1, 1, 2, then 3)
+// and climbable() says yes; the world and the player no. Once the server made them and the client has them (at most
+// 120 frames): the rope a rope, drawn; the pole a pole with solids, wood; the modelled pole a pole, unsolid, a rope's
+// material, sent with flagModelled (the client draws none). Ends "climbable_test: N passed, M failed".
+struct ClimbableTest
+{
+    bool           on{false};
+    int            frames{0};
+    int            ents[4]{};
+    testkit::Tally tally;
+};
+ClimbableTest climbableTest; // seat-shared: the host's test
+
+bool climbableCheck(bool ok, const char* what)
+{
+    climbableTest.tally.check(ok, "climbable_test", what);
+    if (ok)
+    {
+        Con_Printf("climbable_test: PASS %s\n", what);
+    }
+    return ok;
+}
+
+void climbableTestFrame()
+{
+    ClimbableTest& t = climbableTest;
+    if (!t.on || !sv.active || cls.signon != SIGNONS)
+    {
+        return;
+    }
+    progs::ServerVm serverVm;
+    const int       ofs = progs::fields().vr_climbable;
+    if (t.frames++ == 0)
+    {
+        edict_t* p = progs::localPlayer();
+        if (!climbableCheck(p && ofs >= 0, "a player and the vr_climbable field"))
+        {
+            t.on = false;
+            t.tally.verdict("climbable_test");
+            return;
+        }
+        static constexpr const char* classes[4] = {"vr_rope", "vr_chain", "vr_pole", "vr_pole"};
+        static constexpr float       wanted[4]  = {1.f, 1.f, 2.f, 3.f};
+        for (int k = 0; k < 4; k++)
+        {
+            const glm::vec3 at = geom::vec(p->v.origin) + glm::vec3{64.f * static_cast<float>(k) - 96.f, 96.f, 120.f};
+            edict_t* e = box3d::spawnClass(classes[k], at, glm::vec3{0.f}, nullptr, k == 3 ? "vr_climbable" : nullptr, 3.f); // (misc_rope's: 3 before vr_pole's spawn)
+            t.ents[k]       = e ? NUM_FOR_EDICT(e) : 0;
+            const float cap = e ? progs::fieldFloat(e, ofs) : -1.f;
+            climbableCheck(e && cap == wanted[k] && qvr::climbrope::climbable(e),
+                           va("%s %d: vr_climbable %g from its spawn, climbable", classes[k], k, cap));
+        }
+        climbableCheck(!qvr::climbrope::climbable(EDICT_NUM(0)) && !qvr::climbrope::climbable(p),
+                       "not climbable: the world, the player");
+        return;
+    }
+    bool all = true;
+    for (const int n : t.ents)
+    {
+        all = all && n > 0 && ropes.find(n) != ropes.end() && clientRopes.find(n) != clientRopes.end();
+    }
+    if (!all && t.frames < 120)
+    {
+        return;
+    }
+    if (climbableCheck(all, va("the server made all four and the client has them (%d frames)", t.frames)))
+    {
+        const Rope& rope = ropes.find(t.ents[0])->second;
+        const Rope& pole = ropes.find(t.ents[2])->second;
+        const Rope& mod  = ropes.find(t.ents[3])->second;
+        climbableCheck(!rope.params.pole && !rope.params.modelled && !clientRopes.find(t.ents[0])->second.modelled,
+                       "the rope: a rope, drawn");
+        climbableCheck(pole.params.pole && !pole.params.modelled && !pole.solids.empty() &&
+                           qvr::climbrope::material(t.ents[2]) != physsound::RopeMaterial::Rope,
+                       va("the pole: a pole with %d solids, wood", static_cast<int>(pole.solids.size())));
+        climbableCheck(mod.params.pole && mod.params.modelled && mod.solids.empty() &&
+                           qvr::climbrope::material(t.ents[3]) == physsound::RopeMaterial::Rope &&
+                           clientRopes.find(t.ents[3])->second.modelled,
+                       va("the modelled pole (misc_rope's): a pole (%d), modelled (%d), %d solids, a rope's material (%d), not "
+                          "drawn by the client (%d)",
+                          mod.params.pole ? 1 : 0,
+                          mod.params.modelled ? 1 : 0,
+                          static_cast<int>(mod.solids.size()),
+                          static_cast<int>(qvr::climbrope::material(t.ents[3])),
+                          clientRopes.find(t.ents[3])->second.modelled ? 1 : 0));
+    }
+    t.on = false;
+    t.tally.verdict("climbable_test");
+}
+
+void climbableTest_f()
+{
+    climbableTest    = ClimbableTest{};
+    climbableTest.on = true;
+    Con_Printf("climbable_test: started\n");
+}
+
 } // namespace
 
 namespace qvr::climbrope
@@ -8092,6 +8200,7 @@ void init()
     Cmd_AddCommand("vr_rope_sound_test", soundTest_f);
     Cmd_AddCommand("vr_pole_solid_test", solidTest_f);
     Cmd_AddCommand("vr_pole_fall_test", fallTest_f);
+    Cmd_AddCommand("vr_climbable_test", climbableTest_f); // Debug > Tests (sysprefs2)
     Cmd_AddCommand("vr_rope_idle_test", idleTest_f);
     Cmd_AddCommand("vr_rope_wall_test", wallTest_f);
     Cmd_AddCommand("vr_rope_cut_test", cutTest_f);
@@ -8101,6 +8210,7 @@ void clientFrame()
 {
     hopTestFrame();
     handSamplerFrame();
+    climbableTestFrame(); // (sysprefs2)
     if (pauseTest.stage)
     {
         pauseTestFrame();
@@ -8123,6 +8233,16 @@ bool solidBox(int num, glm::vec3& lo, glm::vec3& hi)
 bool isRopeClass(const char* classname)
 {
     return !ZA_STRCMP(classname, "vr_rope") || !ZA_STRCMP(classname, "vr_chain") || !ZA_STRCMP(classname, "vr_pole");
+}
+
+bool climbable(edict_t* e)
+{
+    if (!e || e->free)
+    {
+        return false;
+    }
+    const int ofs = progs::fields().vr_climbable;
+    return (ofs >= 0 && progs::fieldFloat(e, ofs) > 0.f) || isRopeClass(PR_GetString(e->v.classname));
 }
 
 int clientPoints(int num, glm::vec3& top)
@@ -8164,10 +8284,10 @@ physsound::RopeMaterial material(int ent)
 {
     const Rope* r = ropeOf(ent);
     using M       = physsound::RopeMaterial;
-    return !r                ? M::Rope
-           : r->params.pole  ? (r->params.metal ? M::MetalPole : M::WoodPole)
-           : r->params.chain ? M::Chain
-                             : M::Rope;
+    return !r                                      ? M::Rope
+           : r->params.pole && !r->params.modelled ? (r->params.metal ? M::MetalPole : M::WoodPole)
+           : r->params.chain                       ? M::Chain
+                                                   : M::Rope;
 }
 
 namespace
@@ -8186,7 +8306,7 @@ void makeNew()
         for (int num = svs.maxclients + 1; num < sv.qcvm.num_edicts; num++)
         {
             edict_t* e = EDICT_NUM(num);
-            if (isRopeClass(PR_GetString(e->v.classname)) && isNew(e, num))
+            if (climbable(e) && isNew(e, num))
             {
                 make(e, num);
             }
@@ -8346,7 +8466,7 @@ void serverFrame(bool worldRan)
             }
             r.top = r.p[0];
         }
-        if (r.params.pole)
+        if (r.params.pole && !r.params.modelled) // (sysprefs2: a modelled pole has none)
         {
             placeSolids(r, kv.first); // (ropes8a: made again where one went; moved with the pole)
             passSolids(r);
@@ -9205,6 +9325,7 @@ void parse()
     c.pole        = (flags & flagPole) != 0;
     c.metal       = (flags & flagMetal) != 0;
     c.monkey      = (flags & flagMonkey) != 0;
+    c.modelled    = (flags & flagModelled) != 0;
     c.thickness   = static_cast<float>(thick) / 16.f;
     // (The last message's points kept to draw between: only when it came in the message just before this one.)
     const bool again   = c.msgTime == cl.mtime[0]; // (sent twice in one message: the first's prev kept)
@@ -9680,9 +9801,9 @@ void drawOpaque()
     for (auto& kv : clientRopes)
     {
         ClientRope& c = kv.second;
-        if (c.p.size() < 2)
+        if (c.p.size() < 2 || c.modelled)
         {
-            continue;
+            continue; // (sysprefs2: a modelled one is its entity's model's to draw)
         }
         if (cull)
         {

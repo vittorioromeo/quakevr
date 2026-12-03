@@ -2907,7 +2907,7 @@ void writeGunLooks(sizebuf_t* msg, edict_t* ent, const VrDrawnHolsters& holsters
         const bool main = h == 1;
         VrGunLook  l;
         l.bits = (mode == 3 || flat ? VrGunLook::magsShownBit : 0) | (mode == 0 ? VrGunLook::clipFullBit : 0) |
-                 ((mode == 3 && vr_reload_ssg_break.value != 0.f) || flat ? VrGunLook::ssgBreaksBit : 0);
+                 ((mode == 3 && clientprefs::of(vr_reload_ssg_break, ent) != 0.f) || flat ? VrGunLook::ssgBreaksBit : 0);
         edict_t* const inst  = vrProgs ? weaponInst(ent, main ? f.weaponinst : f.weaponinst2) : nullptr;
         const int      flags = static_cast<int>(fieldFloatOr(ent, main ? f.weaponflags : f.weaponflags2, 0.f));
         const int      rv    = static_cast<int>(fieldFloatOr(ent, main ? f.vr_rv_hud : f.vr_rv_hud2, 0.f));

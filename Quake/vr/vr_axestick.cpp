@@ -81,6 +81,7 @@
 #include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_protocol.hpp"
+#include "vr_seat.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -2260,16 +2261,18 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
     {
         return 0;
     }
-    // Where the hand's weapon is: as drawn in the hand (the local player's), placed on the hand of the move the server runs,
-    // as the melee's line is (QC VR_Melee_FreeLine): the blow's way (`vel`) is that hand's. Not the drawn weapon's own place:
-    // it lags the hand by a frame, and flat play draws its swing on a pose of its own, the drawn axe up to 90 degrees off the
-    // game's hand mid-swing (an edge-first blow read as driven along the handle: flat axes stuck 1 in 3; embedregress
-    // 2026-11-24). Else the drawn place; else QC's (the hand's own place, off it by its settings' angles).
-    edict_t*                 player = PROG_TO_EDICT(ent->v.owner);
-    const view::DrawnWeapon* dw     = hand == 0 || hand == 1 ? &view::drawnWeapon(hand) : nullptr;
-    glm::vec3                drawnAt, drawnAngles;
-    if (dw && dw->model && dw->model == modelOf(ent) && dw->when >= 0.0 && vr_gametime - dw->when <= 0.5 &&
-        player != qcvm->edicts && !player->free)
+    // Where the hand's weapon is: as drawn in the hand (the local player's), placed on the hand of the move the server
+    // runs, as the melee's line is (QC VR_Melee_FreeLine): the blow's way (`vel`) is that hand's. Not the drawn
+    // weapon's own place: it lags the hand by a frame, and flat play draws its swing on a pose of its own, the drawn
+    // axe up to 90 degrees off the game's hand mid-swing (an edge-first blow read as driven along the handle: flat axes
+    // stuck 1 in 3; embedregress 2026-11-24). Else the drawn place; else QC's (the hand's own place, off it by its
+    // settings' angles). sysseat (part B top 10, Embed 3): as the stabbing player's own seat drew it (ent.owner's seat,
+    // splitscreen's too); a remote client's or a bot's: QC's place (no seat here drew his weapon).
+    edict_t*  player = PROG_TO_EDICT(ent->v.owner);
+    const int seatOf = player != qcvm->edicts && !player->free ? seat::localSeatOf(NUM_FOR_EDICT(player)) : -1;
+    const view::DrawnWeapon* dw = seatOf >= 0 && (hand == 0 || hand == 1) ? &view::drawnWeaponOf(seatOf, hand) : nullptr;
+    glm::vec3 drawnAt, drawnAngles;
+    if (dw && dw->model && dw->model == modelOf(ent) && dw->when >= 0.0 && vr_gametime - dw->when <= 0.5)
     {
         glm::vec3 handAt;
         glm::mat3 handAxes;
@@ -2283,7 +2286,7 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
         store(glm::vec3{m[3]}, ent->v.origin);
         held::anglesFromAxes(turn, ent->v.angles, false);
     }
-    else if (hand >= 0 && view::drawnWeaponPlace(hand, modelOf(ent), drawnAt, drawnAngles))
+    else if (seatOf >= 0 && hand >= 0 && view::drawnWeaponPlaceOf(seatOf, hand, modelOf(ent), drawnAt, drawnAngles))
     {
         store(drawnAt, ent->v.origin);
         store(drawnAngles, ent->v.angles);
@@ -2479,21 +2482,47 @@ void calcStats(edict_t* player, int* statsi)
         }
         statsi[h ? STAT_QVR_EMBEDMAIN : STAT_QVR_EMBEDOFF] = stat;
     }
-    // (The local player's arms, as the avatar solved them: how far each hand drawn on a blade is past its stretched arm. QC lets go.)
-    if (f.vr_embed_armgap >= 0 && player == progs::localPlayer())
+    // (A local player's arms, as his own seat's avatar solved them (sysseat, part B Embed 4: every splitscreen seat's,
+    // not only the host's first): how far each hand drawn on a blade is past its stretched arm. QC lets go.)
+    const int seatOf = seat::localSeatOf(NUM_FOR_EDICT(player));
+    if (f.vr_embed_armgap >= 0 && seatOf >= 0)
     {
         setFieldVec(player,
                     f.vr_embed_armgap,
-                    glm::vec3{avatar::embedArmGapCm(HAND_OFF), avatar::embedArmGapCm(HAND_MAIN), 0.f});
+                    glm::vec3{avatar::embedArmGapCmOf(seatOf, HAND_OFF), avatar::embedArmGapCmOf(seatOf, HAND_MAIN), 0.f});
     }
-    if (f.vr_embed_armpast >= 0 && player == progs::localPlayer())
+    else if (f.vr_embed_armgap >= 0 && sv.active && NUM_FOR_EDICT(player) >= 1 && NUM_FOR_EDICT(player) <= svs.maxclients &&
+             svs.clients[NUM_FOR_EDICT(player) - 1].active && svs.clients[NUM_FOR_EDICT(player) - 1].netconnection)
+    {
+        // A remote client's (no seat here solved his arms): how far his hand, as his move has it, is from the handle of the
+        // blade it is drawn on (cm; QC goes by the rise since the hold began, so the hand's rest off the handle drops out).
+        glm::vec3 gap{0.f};
+        for (int h = 0; h < 2; h++)
+        {
+            const int      ofs = h ? f.vr_embed_main : f.vr_embed_off;
+            edict_t* const w   = ofs >= 0 ? PROG_TO_EDICT(fieldInt(player, ofs)) : qcvm->edicts;
+            const Blade*   b   = w != qcvm->edicts && !w->free ? bladeOf(w) : nullptr;
+            if (!b || b->how == howNone)
+            {
+                continue;
+            }
+            glm::vec3 handAt;
+            glm::mat3 handAxes;
+            heldpose::handPose(player, h ? HAND_MAIN : HAND_OFF, handAt, handAxes);
+            const glm::vec3 handle = vec(w->v.origin) +
+                                     held::axesFromAngles(w->v.angles, false) * held::drawnModelPoint(w, b->hand);
+            gap[h]                 = glm::distance(handAt, handle) / units::metresToUnits() * 100.f;
+        }
+        setFieldVec(player, f.vr_embed_armgap, gap);
+    }
+    if (f.vr_embed_armpast >= 0 && seatOf >= 0)
     {
         setFieldVec(player,
                     f.vr_embed_armpast,
-                    glm::vec3{avatar::embedArmPastCm(HAND_OFF), avatar::embedArmPastCm(HAND_MAIN), 0.f});
+                    glm::vec3{avatar::embedArmPastCmOf(seatOf, HAND_OFF), avatar::embedArmPastCmOf(seatOf, HAND_MAIN), 0.f});
         glm::vec3 seenOff, seenMain, eye;
-        avatar::embedArmPastFrom(HAND_OFF, seenOff, eye);
-        avatar::embedArmPastFrom(HAND_MAIN, seenMain, eye);
+        avatar::embedArmPastFromOf(seatOf, HAND_OFF, seenOff, eye);
+        avatar::embedArmPastFromOf(seatOf, HAND_MAIN, seenMain, eye);
         if (f.vr_embed_armseenoff >= 0 && f.vr_embed_armseenmain >= 0 && f.vr_embed_armeye >= 0)
         {
             // (Only while a hand holds an embedded blade, QC's one reader, vr_embedhold.qc; else zero. The eye is the

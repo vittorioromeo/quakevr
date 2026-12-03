@@ -76,6 +76,8 @@ void clear();
 // the mask's layer (vr_seat_local_test).
 void              clearOwnDrawn();
 [[nodiscard]] int ownDrawn(int seat, int part);
+// sysseat (vr_seat_blood_test): seat s's own player's spatters and gib strikes painted onto him, all told (0: none made).
+void seatBloodCounts(int s, int& spatters, int& gibHits);
 
 // Bloody handprints on things (vr_bloodprints.cpp; vr_handprint_props): the thing a palm at `from` pressing along `dir`
 // (unit) meets within `reach` units, and where (`at`, its outward `normal`): a prop, a box, an item lying about (not a

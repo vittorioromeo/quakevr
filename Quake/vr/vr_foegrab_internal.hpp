@@ -195,8 +195,8 @@ using geom::vec;
 // dummy always.
 [[nodiscard]] bool        groupTakes(edict_t* m, mgroups::Param p);
 [[nodiscard]] const char* throwResult(float r);
-float                     throwDown(edict_t* player, edict_t* m, const glm::vec3& dir, float twist, bool trace);
-[[nodiscard]] int         carryingHands(int c, edict_t* m);
+float throwDown(edict_t* player, edict_t* m, const glm::vec3& dir, float twist, bool trace, float handSpeed = 0.f);
+[[nodiscard]] int carryingHands(int c, edict_t* m);
 
 // A QC function of the monster taking a point (with the player as self): float f(entity m, vector at, float extra).
 // Where a point is in a head zone (HeadZone::where).

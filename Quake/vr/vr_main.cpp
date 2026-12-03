@@ -2780,6 +2780,7 @@ extern "C" void VR_Init()
     seat::registerRenderCommands();   // vr_seat_render_test (each seat drawn in its tile)
     seat::registerViewCommands();     // vr_seat_view_test (splitview: what each seat draws of the others)
     ao::registerSeatTest();           // vr_ao_seat_test (aoseat: each seat's occluders round its own view)
+    seat::registerBloodTest();        // vr_seat_blood_test (sysseat: the blood on you for every seat)
     flatfeet::init();                 // vr_feet_floor, vr_flat_feet_test (flatfeet: the drawn feet on the floor)
     seat::registerMenuCommands();     // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
     seat::registerSyncCommands();     // vr_seat_sync_test (splitsync)

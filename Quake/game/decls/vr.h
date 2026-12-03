@@ -1988,7 +1988,8 @@ float VR_KdTrig_TestFling (game::Ent, game::Ent, float);
 void VR_KdTrig_TrialThink ();
 void VR_KdTrig_Frame ();
 float VR_FoeGrab_ThrowMassTier (game::Ent);
-float VR_FoeGrab_Throw (game::Ent, float, float);
+float VR_FoeGrab_Throw (game::Ent, float, float, float = 0.0f); // (systhrow: the hands' speed, m/s)
+glm::vec3 VR_FoeGrab_LaunchVel (float, float); // (systhrow: yaw, the hands' speed m/s; C++ only, no table line)
 float VR_FoeGrab_HandOver (game::Ent, game::Ent, float, float);
 float VR_FoeGrab_Lift (game::Ent, float, float);
 float VR_FoeGrab_BreakFree (game::Ent, float, float);
@@ -2213,6 +2214,7 @@ float VR_PD_ByOn (game::Ent);
 float VR_PD_Can (game::Ent);
 float VR_PD_On (game::Ent, game::Ent);
 game::Ent VR_PD_Holder (game::Ent, float);
+float VR_PD_HoldFactor (game::Ent, float); // (vr_playerdisarm.cpp, sysweap: C++ only, no table line)
 void VR_PD_Meet (game::Ent, glm::vec3, glm::vec3, float);
 void VR_PD_Struck (glm::vec3);
 void VR_PD_Add (game::Ent, float, float, glm::vec3, game::Ent, glm::vec3, game::Str);
@@ -2229,7 +2231,7 @@ float VR_PD_ProjKind (game::Ent, game::Ent);
 float VR_PD_ProjDamage (game::Ent, float);
 void VR_PD_Projectiles (game::Ent);
 void VR_PD_Frame (game::Ent);
-void VR_PD_Blow (game::Ent, game::Ent, float, float, float, float);
+void VR_PD_Blow (game::Ent, game::Ent, float, float, float, float, float bodyBlow = -1.0f); // (sysdmg: bodyBlow 1: a body blow by anyone loosens as a fist; -1: by who struck)
 void VR_PDG_Log (game::Str);
 float VR_PDG_Gap (game::Ent, float, glm::vec3);
 void VR_PDG_End (game::Ent, game::Str);
@@ -2764,6 +2766,8 @@ void VR_AmmoColor_TestFrame ();
 float CU_Run (game::Ent);
 float VR_CU_DamageOurs (game::Ent, game::Ent, game::Ent, float);
 float CU_Damage (game::Ent, game::Ent, game::Ent, float);
+void VR_CU_PostHit (game::Ent, game::Ent, game::Ent, float); // (sysdmg, vr_copper_bridge.cpp; C++ only, no table line)
+int VR_CU_PostHits (); // (its count: the systems test)
 void CU_WorldSpawn (game::Ent);
 void CU_Frame ();
 void CU_SpawnTargets_Think ();
@@ -3040,9 +3044,13 @@ void VR_WpnAnyTest_Start (); // (vr_wpnany_test.cpp: vr_systems_test 43)
 void VR_WpnAnyTest_Frame ();
 void VR_HoldPointTest_Start (); // (vr_holdpoint_test.cpp: vr_systems_test 45)
 void VR_SysAuditTest_Start (); // (vr_sysaudit_test.cpp: vr_systems_test 52; C++ only, no table line)
+void VR_SysThrowTest_Start (); // (vr_systhrow_test.cpp: vr_systems_test 60; C++ only, no table line)
 void VR_BladePropTest_Start (); // (vr_bladeprop_test.cpp: vr_systems_test 56; C++ only, no table line)
 void VR_BladePropTest_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)
+void VR_SysWeapTest_Start (); // (vr_sysweap_test.cpp: vr_systems_test 58; C++ only, no table line)
+void VR_SysWeap2Test_Start (); // (vr_sysweap2_test.cpp: vr_systems_test 76; C++ only, no table line)
+float VR_Bot_TwoHanded (game::Ent); // (frikbot/bot_fight.cpp, sysweap: C++ only, no table line)
 void VR_SysHandsTest_Start (); // (vr_syshands_test.cpp: vr_systems_test 71; C++ only, no table line)
 void VR_SysHands2Test_Start (float); // (vr_syshands2_test.cpp: vr_systems_test 72-75; C++ only, no table line)
 void VR_SysHands2Test_Frame ();

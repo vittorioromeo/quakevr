@@ -64,6 +64,14 @@ void mpwpnSsgFrame (float xHand); // (a super shotgun's barrels hit open or shut
 bool mpwpnPullFrame (float xHand);
 // vr_attach.cpp: VR_Attach_Frame for `p` with another player's gun on the hand opposite the one at it; true if it ran.
 bool mpwpnAttachFrame (game::Ent p);
+// sysweap2 (one loader for guns nobody holds, vr_reload.cpp FreeGunOnHand): a gun lying about worked by `self`'s hand
+// through the in-hand code. Load: a magazine or round in hand `xHand` at its well or port (-1 none near). Ssg: its
+// barrels hit open or shut. Pull: its magazine gripped and pulled (true if it ran). Attach (client.cpp, after
+// VR_Attach_Frame): a bayonet or dagger in `p`'s hand put on at its muzzle (true if it ran).
+float reloadFreeLoad (float xHand, game::Ent r);
+void reloadFreeSsgFrame (float xHand);
+bool reloadFreePullFrame (float xHand);
+bool reloadFreeAttachFrame (game::Ent p);
 // vr_wpnholster.cpp: `p`'s empty hand closing at another player's holster takes the gun in it.
 void mpwpnHolsterFrame (game::Ent p, float xHand);
 

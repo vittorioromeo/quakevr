@@ -95,8 +95,7 @@ struct qgv_vr_wpnholster
 	float cvarh_vr_world_scale; // 3734
 	int _3735[30];
 	float vr_weapondrop_particles_on; // 3765
-	int _3766[1419];
-	float vr_throw_bladein; // 5185
+	int _3766[1420];
 	float vr_throw_bladestuck; // 5186
 	int _5187[954];
 	float forcegrabCatching; // 6141

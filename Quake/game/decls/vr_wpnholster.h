@@ -58,7 +58,8 @@ float getWeaponMode ();
 float VRAngleBetween (glm::vec3, glm::vec3);
 glm::vec3 VRThrowAssist (game::Ent, glm::vec3, glm::vec3, float);
 glm::vec3 VRThrowSpinCapped (glm::vec3);
-glm::vec3 VR_Throw_WeaponVel (float, float, glm::vec3, glm::vec3, float);
+glm::vec3 VR_Throw_WeaponVel (float, float, glm::vec3, glm::vec3, float, game::Ent); // (systhrow: its record, AD_WeaponModel)
+glm::vec3 VR_Throw_WeaponVel (float, float, glm::vec3, glm::vec3, float); // (no record: the base model's)
 void DropWeaponInHandScaled (game::Ent, game::Ent, float, float, float, float);
 void DropWeaponInHand (game::Ent, game::Ent, float, float, float);
 void VRPutWeaponInHolster (game::Ent, game::Ent, float, float, float, float, game::Ent);

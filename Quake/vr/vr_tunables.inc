@@ -1691,7 +1691,8 @@ QVR_TUNABLE(vr_ad_plasmagun_speed, "900") // ... its speed (AD's 900)
 QVR_TUNABLE(vr_ad_plasma_push, "70") // a plasma bolt's blast (the Plasma Gun's, the plasma monsters'; QC VR_ADGun_BlastPush) throws props and ragdolls as a blast of this much damage (Rogue's plasma 70, a rocket's 120; its own splash, 20, when more): its 20 threw them within 60 units only, weakly
 QVR_TUNABLE(vr_chainsaw_damage, "120") // an ogre's chainsaw (QC vr_chainsaw.qc): damage a second its running chain deals what its bar is in
 QVR_TUNABLE(vr_enfrifle_damage, "16") // an enforcer's laser rifle: each laser's damage (the enforcer's: 15)
-QVR_TUNABLE(vr_weapon_throw_damage_mult, "0.4") // every throw's hit damage times this (weapons, props, boxes, gibs: VR_Thrown_Damage); 1 before 2026-10-02
+QVR_TUNABLE(vr_weapon_throw_damage_mult, "0.4") // a thrown weapon's hit damage times this (VR_Thrown_Damage; props, boxes and gibs: vr_prop_throw_damage_mult); 1 before 2026-10-02
+QVR_TUNABLE(vr_prop_throw_damage_mult, "0.4") // a thrown prop's, box's or gib's hit damage times this (VR_Thrown_Damage; sysprefs, part B Thrown 10: was vr_weapon_throw_damage_mult's, the same default)
 
 // Graphics > Liquids - Shoreline Foam
 QVR_TUNABLE(vr_water_foam_frequency, "1.75") // ... how finely its edge and flecks are broken up (0.25..4: more, smaller patches)
@@ -3483,4 +3484,7 @@ QVR_TUNABLE(vr_walljump_leg_out, "0.3") // the share of that time the foot takes
 QVR_TUNABLE(vr_walljump_leg_height, "0.45") // where the foot meets the wall: this share of the leg's length under the hip
 QVR_TUNABLE(vr_walljump_leg_reach, "0.95") // the leg's reach to the wall at most, a share of its length (the foot stops short of a farther wall)
 QVR_TUNABLE(vr_walljump_leg_gap, "1.5") // units: the kicking foot's sole stays this far off the wall (a line from the hip to the wall: the foot plants on it, never through it; walljump3)
+QVR_TUNABLE(vr_walljump_entities, "1") // 1: wall jumps also off big solid entities: live players and monsters, solid poles, props past the two below (sysprefs2, part A Loco 11); 0: off the world and brush models only
+QVR_TUNABLE(vr_walljump_prop_mass, "15") // kg: a prop (a crate, a barrel) this heavy at least is a wall to jump off (vr_walljump_entities; vr_flat_grab_drag_mass's 15: the dragged kind)
+QVR_TUNABLE(vr_walljump_prop_size, "24") // units: ... and its box at least this high and this wide each way
 QVR_TUNABLE(vr_agrunt_ragfire_downmax, "12") // s: an armed humanoid down this long (since it fell) stops firing and gets up, its get-up forced whatever kept it down (its knockdown think lost; ghostgun); a hand holding it excepted; 0 no limit

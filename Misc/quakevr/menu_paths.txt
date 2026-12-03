@@ -1115,6 +1115,8 @@ vr_player_disarm_pull|1|Armed Grunts|Players: Disarm Pull|Advanced Settings > Co
 vr_player_disarm_reach|1|Armed Grunts|Players: Disarm Grab Reach|Advanced Settings > Combat > Armed Grunts > Players: Disarm Grab Reach
 vr_player_disarm_slip|1|Armed Grunts|Players: Disarm Slip|Advanced Settings > Combat > Armed Grunts > Players: Disarm Slip
 vr_player_disarm_sound|1|Armed Grunts|Your Disarm Sound|Advanced Settings > Combat > Armed Grunts > Your Disarm Sound
+vr_mp_weapon_hands|1|Armed Grunts|Players' Hands on Your Gun|Advanced Settings > Combat > Armed Grunts > Players' Hands on Your Gun
+vr_mp_holster_steal|1|Armed Grunts|Players Take from Your Holsters|Advanced Settings > Combat > Armed Grunts > Players Take from Your Holsters
 vr_agrunt_ik|1|Armed Grunts|Hands on the Grips|Advanced Settings > Combat > Armed Grunts > Hands on the Grips
 vr_agrunt_w_fists|1|Armed Grunts|Fists|Advanced Settings > Combat > Armed Grunts > Fists
 vr_agrunt_w_axe|1|Armed Grunts|Axe|Advanced Settings > Combat > Armed Grunts > Axe
@@ -1649,6 +1651,7 @@ vr_climb_slide|1|Climbing|Hands Slide Along Ledges|Advanced Settings > Movement 
 vr_physsound_grab|1|Climbing|Grab Sound|Advanced Settings > Movement > Climbing > Grab Sound
 vr_physsound_chain|1|Climbing|Chain Sounds|Advanced Settings > Movement > Climbing > Chain Sounds
 vr_rope_shapes|1|Climbing|Everything Pushes Ropes|Advanced Settings > Movement > Climbing > Everything Pushes Ropes
+vr_rope_hand_push_speed|1|Climbing|Rope Hand Push Speed|Advanced Settings > Movement > Climbing > Rope Hand Push Speed
 vr_rope_cut|1|Climbing|Blades Cut Ropes (Experimental)|Advanced Settings > Movement > Climbing > Blades Cut Ropes (Experimental)
 vr_rope_cut_speed|1|Climbing|Rope Cut Speed|Advanced Settings > Movement > Climbing > Rope Cut Speed
 vr_climb_mantle_height|1|Climbing|Mantle Height|Advanced Settings > Movement > Climbing > Mantle Height
@@ -4259,7 +4262,8 @@ vr_ad_plasmagun_speed|2|Tunables|Plasma Gun Bolt Speed|Advanced Settings > Debug
 vr_ad_plasma_push|2|Tunables|Plasma Blast Push|Advanced Settings > Debug > Tunables > Plasma Blast Push
 vr_chainsaw_damage|2|Tunables|Ogre's Chainsaw Chain|Advanced Settings > Debug > Tunables > Ogre's Chainsaw Chain
 vr_enfrifle_damage|2|Tunables|Enforcer's Laser Rifle|Advanced Settings > Debug > Tunables > Enforcer's Laser Rifle
-vr_weapon_throw_damage_mult|2|Tunables|All Throws|Advanced Settings > Debug > Tunables > All Throws
+vr_weapon_throw_damage_mult|2|Tunables|Thrown Weapons|Advanced Settings > Debug > Tunables > Thrown Weapons
+vr_prop_throw_damage_mult|2|Tunables|Thrown Props|Advanced Settings > Debug > Tunables > Thrown Props
 vr_water_foam_frequency|2|Tunables|Water Frequency|Advanced Settings > Debug > Tunables > Water Frequency
 vr_water_foam_strength|2|Tunables|Water Strength|Advanced Settings > Debug > Tunables > Water Strength
 vr_water_foam_breathe|2|Tunables|Water Breathing|Advanced Settings > Debug > Tunables > Water Breathing
@@ -5892,6 +5896,9 @@ vr_walljump_leg_out|2|Tunables|Leg Out Share|Advanced Settings > Debug > Tunable
 vr_walljump_leg_height|2|Tunables|Foot Height On Wall|Advanced Settings > Debug > Tunables > Foot Height On Wall
 vr_walljump_leg_reach|2|Tunables|Leg Reach|Advanced Settings > Debug > Tunables > Leg Reach
 vr_walljump_leg_gap|2|Tunables|Foot Off Wall|Advanced Settings > Debug > Tunables > Foot Off Wall
+vr_walljump_entities|2|Tunables|Off Big Things Too|Advanced Settings > Debug > Tunables > Off Big Things Too
+vr_walljump_prop_mass|2|Tunables|Prop: Least Mass|Advanced Settings > Debug > Tunables > Prop: Least Mass
+vr_walljump_prop_size|2|Tunables|Prop: Least Size|Advanced Settings > Debug > Tunables > Prop: Least Size
 vr_agrunt_ragfire_downmax|2|Tunables|Ragfire: Most Time Down|Advanced Settings > Debug > Tunables > Ragfire: Most Time Down
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
@@ -6420,6 +6427,7 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Jump Test|Advanced Settings > Debug > Reports > Front Kick Jump Test
 |2|Debug - Reports|VR Kick Test|Advanced Settings > Debug > Reports > VR Kick Test
 |2|Debug - Reports|Wall Jump Test|Advanced Settings > Debug > Reports > Wall Jump Test
+|2|Debug - Reports|Wall Jump Off Things Test|Advanced Settings > Debug > Reports > Wall Jump Off Things Test
 |2|Debug - Reports|Front Kick Disarm Test|Advanced Settings > Debug > Reports > Front Kick Disarm Test
 |2|Debug - Reports|Front Kick Disarm Sweep|Advanced Settings > Debug > Reports > Front Kick Disarm Sweep
 |2|Debug - Reports|Front Kick Camera Tilt Test|Advanced Settings > Debug > Reports > Front Kick Camera Tilt Test
@@ -7387,6 +7395,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test a Rope by the Bridge (e1m1)|Advanced Settings > Debug > Tests > Test a Rope by the Bridge (e1m1)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
+|2|Debug - Tests|Test What Is Climbable|Advanced Settings > Debug > Tests > Test What Is Climbable
 |2|Debug - Tests|Test Falling Beside a Pole|Advanced Settings > Debug > Tests > Test Falling Beside a Pole
 |2|Debug - Tests|Test the Rope and Chain Sounds|Advanced Settings > Debug > Tests > Test the Rope and Chain Sounds
 |2|Debug - Tests|Deplete Stamina|Advanced Settings > Debug > Tests > Deplete Stamina
@@ -7849,6 +7858,9 @@ vr_decap_poptest_dist|2|Debug - Automation & Self-Tests|Test Range|Advanced Sett
 |2|Debug - Automation & Self-Tests|A Fight Here: Who Hears It|Advanced Settings > Debug > Automation & Self-Tests > A Fight Here: Who Hears It
 |2|Debug - Automation & Self-Tests|Bayonet Guns Held Anywhere: Stab, No Fire|Advanced Settings > Debug > Automation & Self-Tests > Bayonet Guns Held Anywhere: Stab, No Fire
 |2|Debug - Automation & Self-Tests|Weapon State Everywhere: Stuck, Held Anywhere|Advanced Settings > Debug > Automation & Self-Tests > Weapon State Everywhere: Stuck, Held Anywhere
+|2|Debug - Automation & Self-Tests|Weapons Anywhere: Lying Gun, Pouch, Loose Bayonet|Advanced Settings > Debug > Automation & Self-Tests > Weapons Anywhere: Lying Gun, Pouch, Loose Bayonet
+|2|Debug - Automation & Self-Tests|Other Players' Hands on Your Gun (Multiplayer)|Advanced Settings > Debug > Automation & Self-Tests > Other Players' Hands on Your Gun (Multiplayer)
+|2|Debug - Automation & Self-Tests|Hold Points: Hotspot Stab, Grab Stuck Anywhere, Stuck Magazine|Advanced Settings > Debug > Automation & Self-Tests > Hold Points: Hotspot Stab, Grab Stuck Anywhere, Stuck Magazine
 |2|Debug - Automation & Self-Tests|Blades Dropped and Thrown: Dagger, Sword, Bayonet|Advanced Settings > Debug > Automation & Self-Tests > Blades Dropped and Thrown: Dagger, Sword, Bayonet
 |2|Debug - Automation & Self-Tests|Magazine Out While Running|Advanced Settings > Debug > Automation & Self-Tests > Magazine Out While Running
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Torch's Blow)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Torch's Blow)

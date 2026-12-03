@@ -149,6 +149,7 @@
 
 #include "vr_api_progs.h"
 #include "vr_climb.hpp"
+#include "vr_clientprefs.hpp"
 #include "q_types.h"
 #include "vr_avatar.hpp"
 #include "vr_bodycal.hpp"
@@ -1724,7 +1725,7 @@ constexpr double noFreeHandHintEvery = 2.0; // (climbhands) seconds between two 
     }
     if (g.rope)
     {
-        return !e->free && climbrope::isRopeClass(PR_GetString(e->v.classname)) ? e : nullptr;
+        return climbrope::climbable(e) ? e : nullptr; // (sysprefs2: the capability)
     }
     return !e->free && static_cast<int>(e->v.solid) == SOLID_BSP && static_cast<int>(e->v.modelindex) == g.entModel
                ? e
@@ -1900,6 +1901,10 @@ struct ClimbBody final : pmove::Body
                         glm::vec3{end[0], end[1], end[2]},
                         MOVE_NOMONSTERS,
                         ent);
+    }
+    trace_t traceWallJump(const float* start, const float* end, walljump::WallMet& met) override
+    {
+        return walljump::wallTrace(ent, start, end, met); // (sysprefs2, A Loco 11)
     }
     bool overDropoff(const float*, float) override
     {
@@ -4073,28 +4078,43 @@ void triggeredMantle(edict_t* ent, Climber& c, const VrMove* move, bool enabled)
 // on top; startMantle, mantleStep: the same way up and over, its time and grunt). The ledge: its lip at most
 // vr_flat_mantle_reach units ahead of the box's front, its top at most vr_flat_mantle_height over the eyes and at least
 // vr_climb_min_height over the feet, facing him; the highest such (a stair of ledges: its top step in reach). Free
-// only (not holding on), standing in no water.
+// only (not holding on), in water as flatWaterLets lets him (sysprefs, part A Loco 4: one water rule for the flat
+// mantle, ladder and rope; swimming up with the jump held counts as the jump, its time from the last moment in water).
+//
+// (ropemove, his flat note 2026-12-03: "Grabbing a ladder when jumping out of water or swimming in shallow water seems a
+// bit hard/inconsistent") Whether the water he is in lets a flat ladder, rope or mantle be taken (vr_flat_ladder_water):
+// swimming (waterlevel 2, the waist under) never took one, so at a ladder rising out of a pool only the moments of a
+// water jump out, between waterlevel 2 and the rungs passing out of reach, could (the jump's own push off the wall's
+// top, missed where the rungs stop it). 1: up to the eyes (waterlevel 2: wading deep, swimming at the surface); 2: under
+// water too. (A headset's hands take holds in any water.)
+[[nodiscard]] bool flatWaterLets(const edict_t* ent)
+{
+    const int mode = static_cast<int>(vr_flat_ladder_water.value);
+    return ent->v.waterlevel < 2.f || (mode >= 1 && ent->v.waterlevel < 3.f) || mode >= 2;
+}
+
 void flatMantle(edict_t* ent, Climber& c, const VrMove* move, double time)
 {
     const bool ground    = (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0;
     const bool jumpHeld  = ent->v.button2 != 0.f;
     const bool wasGround = c.flatGrounded;
     c.flatGrounded       = ground;
-    if (ground || !jumpHeld || !move || vr_flat_mantle.value == 0.f || !hull::isFlat(ent) || ent->v.waterlevel >= 2.f)
+    if (ground || !jumpHeld || !move || clientprefs::of(vr_flat_mantle, ent) == 0.f || !hull::isFlat(ent) ||
+        !flatWaterLets(ent))
     {
         c.flatJumpAt = -1.0;
         return;
     }
     constexpr float jumpedUp = 60.f; // u/s up off the ground: a jump, not a step off a ledge (vr_flatmove.cpp's)
-    if (wasGround && ent->v.velocity[2] > jumpedUp)
+    if ((wasGround || ent->v.waterlevel >= 2.f) && ent->v.velocity[2] > jumpedUp)
     {
-        c.flatJumpAt = time;
+        c.flatJumpAt = time; // (swimming up: again each frame in the water, so the time runs from leaving it)
     }
     const float up      = -move->headAngles.x; // (Quake's pitch: up is negative)
-    const float lookMin = za::clamp(vr_flat_mantle_look.value, -90.f, 90.f);
-    const float lookMax = za::clamp(vr_flat_mantle_look_max.value, lookMin, 90.f);
-    if (c.flatJumpAt < 0.0 || time - c.flatJumpAt > za::max(0.f, vr_flat_mantle_time.value) || time < c.noGrabUntil ||
-        up < lookMin || up > lookMax)
+    const float lookMin = za::clamp(clientprefs::of(vr_flat_mantle_look, ent), -90.f, 90.f);
+    const float lookMax = za::clamp(clientprefs::of(vr_flat_mantle_look_max, ent), lookMin, 90.f);
+    if (c.flatJumpAt < 0.0 || time - c.flatJumpAt > za::max(0.f, clientprefs::of(vr_flat_mantle_time, ent)) ||
+        time < c.noGrabUntil || up < lookMin || up > lookMax)
     {
         return;
     }
@@ -4102,9 +4122,9 @@ void flatMantle(edict_t* ent, Climber& c, const VrMove* move, double time)
     const glm::vec3 eye    = move->headPos;
     const float     yaw    = glm::radians(move->headAngles.y);
     const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
-    const float     reach   = za::clamp(vr_flat_mantle_reach.value, 2.f, 64.f);
+    const float     reach   = za::clamp(clientprefs::of(vr_flat_mantle_reach, ent), 2.f, 64.f);
     const float     feet    = origin.z + ent->v.mins[2];
-    const float     highest = eye.z + za::clamp(vr_flat_mantle_height.value, -32.f, 64.f);
+    const float     highest = eye.z + za::clamp(clientprefs::of(vr_flat_mantle_height, ent), -32.f, 64.f);
     const float     lowest  = feet + vr_climb_min_height.value;
     // A column of points ahead, from the highest top down: each finds the nearest hold round it (the leniency's search,
     // its radius half the reach and a little: the column covers the reach ahead of the box's front).
@@ -4161,7 +4181,7 @@ void flatMantle(edict_t* ent, Climber& c, const VrMove* move, double time)
     c.lastOrigin = origin;
     // The grunt: the jump's (QC PlayerJump, CHAN_BODY) is still playing this soon after it, and the two together sounded
     // as the jump's alone (the author's note 2026-11-08): put off until vr_flat_mantle_grunt_delay after the jump.
-    const double gruntAt = c.flatJumpAt + za::clamp(vr_flat_mantle_grunt_delay.value, 0.f, 1.f);
+    const double gruntAt = c.flatJumpAt + za::clamp(clientprefs::of(vr_flat_mantle_grunt_delay, ent), 0.f, 1.f);
     c.gruntAt            = gruntAt > time ? gruntAt : -1.0;
     c.flatJumpAt         = -1.0;
     c.flatMantles++;
@@ -4361,21 +4381,11 @@ void ladderTake(edict_t* ent, Climber& c, const VrMove& move, int h, const Ledge
 
 bool flatLadderMount(edict_t* ent, Climber& c, const VrMove& move, const glm::vec3& fwd, double time); // (below)
 
-// (ropemove, his flat note 2026-12-03: "Grabbing a ladder when jumping out of water or swimming in shallow water seems a
-// bit hard/inconsistent") Whether the water he is in lets a flat ladder be taken (vr_flat_ladder_water): swimming
-// (waterlevel 2, the waist under) never took one, so at a ladder rising out of a pool only the moments of a water jump
-// out, between waterlevel 2 and the rungs passing out of reach, could (the jump's own push off the wall's top, missed
-// where the rungs stop it). 1: up to the eyes (waterlevel 2: wading deep, swimming at the surface); 2: under water too.
-[[nodiscard]] bool flatLadderWater(const edict_t* ent)
-{
-    const int mode = static_cast<int>(vr_flat_ladder_water.value);
-    return ent->v.waterlevel < 2.f || (mode >= 1 && ent->v.waterlevel < 3.f) || mode >= 2;
-}
-
 // Free: walking into a ladder takes hold of it (forward; in the air, back too; on its top, back lowers onto it).
 void flatLadder(edict_t* ent, Climber& c, const VrMove* move, double time)
 {
-    if (!move || vr_flat_ladder.value == 0.f || !hull::isFlat(ent) || !flatLadderWater(ent) || time < c.noGrabUntil)
+    if (!move || clientprefs::of(vr_flat_ladder, ent) == 0.f || !hull::isFlat(ent) || !flatWaterLets(ent) ||
+        time < c.noGrabUntil)
     {
         return;
     }
@@ -4658,7 +4668,7 @@ bool            ladderKeep(const edict_t* ent, const Climber& c, glm::vec3& targ
 // ground ends it going down, the top's mantle going up; the stamina as any hang's.
 int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
 {
-    if (vr_flat_ladder.value == 0.f || !hull::isFlat(ent))
+    if (clientprefs::of(vr_flat_ladder, ent) == 0.f || !hull::isFlat(ent))
     {
         transition(ent, c, Phase::Free, Why::Forced);
         return 0;
@@ -5019,7 +5029,8 @@ void ropeTake(edict_t* ent, Climber& c, const VrMove& move, int h, const climbro
 // air, takes it: the main hand half an arm over the shoulders, the off hand flatRopeStep under it.
 void flatRope(edict_t* ent, Climber& c, const VrMove* move, double time)
 {
-    if (!move || vr_flat_rope.value == 0.f || vr_rope_climb.value == 0.f || !hull::isFlat(ent) || ent->v.waterlevel >= 2.f)
+    if (!move || clientprefs::of(vr_flat_rope, ent) == 0.f || vr_rope_climb.value == 0.f || !hull::isFlat(ent) ||
+        !flatWaterLets(ent))
     {
         return;
     }
@@ -5441,7 +5452,7 @@ void flatSlideHolds(Climber& c, int client, float slid)
 // (let go, the swing kept); the stamina as any hang's.
 int flatRopeFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
 {
-    if (vr_flat_rope.value == 0.f || vr_rope_climb.value == 0.f || !hull::isFlat(ent))
+    if (clientprefs::of(vr_flat_rope, ent) == 0.f || vr_rope_climb.value == 0.f || !hull::isFlat(ent))
     {
         transition(ent, c, Phase::Free, Why::Forced);
         return 0;

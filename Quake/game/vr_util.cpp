@@ -1347,6 +1347,11 @@ float VR_Rope_Is (Ent e)
 	int t1 = I (77917); // (read before written on a path: the VM's slot)
 	int t0;
 	// return e.classname == "vr_rope" || e.classname == "vr_chain" || e.classname == "vr_pole" || e.classname == "vr_pole_solid";
+	// (sysprefs2, A Loco 9) or anything with the climbing capability
+	if (E (e)->vr_climbable > 0.0f)
+	{
+		return 1.0f;
+	}
 	t0 = QI (QCPP_SEQ (E (e)->classname, qstr::vr_rope));
 	if (!t0)
 	{

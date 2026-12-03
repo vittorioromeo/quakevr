@@ -710,9 +710,12 @@ struct DrawnWeapon
     glm::vec3       magBox[4]{};
 };
 [[nodiscard]] const DrawnWeapon& drawnWeapon(int hand);
+// sysseat: seat `seatIndex`'s (the server's code for that seat's player: vr_axestick.cpp's stab placement).
+[[nodiscard]] const DrawnWeapon& drawnWeaponOf(int seatIndex, int hand);
 // Where `hand`'s weapon `model` was placed last (its origin, its entity's angles). False: another model, none, not the
-// local player's view (a server without one).
+// local player's view (a server without one). ...Of: seat `seatIndex`'s (-1: the current seat's).
 [[nodiscard]] bool drawnWeaponPlace(int hand, const qmodel_t* model, glm::vec3& origin, glm::vec3& angles);
+[[nodiscard]] bool drawnWeaponPlaceOf(int seatIndex, int hand, const qmodel_t* model, glm::vec3& origin, glm::vec3& angles);
 
 // The jointed hand's index fingertip as `hand` was drawn last (its pose then: pointing, curled, holding), from its
 // tracked place (hands::State::pos) along its tracked turn's forward, right and up (units): the gadget's side button

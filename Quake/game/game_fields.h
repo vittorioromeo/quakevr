@@ -3378,7 +3378,9 @@ struct qfields
 	float stl_relay; // 4393: hearing: hands the news of its foe passed through to reach it (0: its own senses; vr_stealth_share_hops)
 	glm::vec3 rope_cut; // 4394: ropefray: a cut rope's ends (x its first point's, y its last's: the cut face's slant, 0 not cut; z 1: cut; vr_climbrope_cut.inc)
 	game::Str rope_shape; // 4397: ropefray: a loose cut rope's points when saved ("x y z" each; vr_climbrope_cut.inc VR_ClimbRopeBeforeSave)
-	float vr_eshove_kind; // 4398: syshands2: a shover's kind (0 the soldiers' and the enforcer's, 1 the vore's: vr_enemyshove.cpp)
+	float vr_dmgflags; // 4398: sysdmg: what its hits are (dmgf:: flags, vr_dmgflags.h; a burn, AD's flame): VR_Hit_InflictorFlags
+	float vr_climbable; // 4399: sysprefs2 (A Loco 9): the climbing capability, set at spawn: 1 a rope (vr_rope, vr_chain), 2 a pole (vr_pole), 3 a pole drawn by another entity's model (a mod's rope: misc_rope); the engine's ropes are made from these (vr_climbrope.cpp climbable)
+	float vr_eshove_kind; // 4400: syshands2: a shover's kind (0 the soldiers' and the enforcer's, 1 the vore's: vr_enemyshove.cpp)
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)
