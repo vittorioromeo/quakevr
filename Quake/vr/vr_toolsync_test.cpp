@@ -19,6 +19,8 @@
 #include "vr_api_progs.h"
 #include "q_types.h"
 #include "vr_seat.hpp"
+#include "vr_holsterzones.hpp"
+#include "vr_magholster.hpp"
 
 #include "common.h"
 #include "net.h"
@@ -282,6 +284,43 @@ void grabCheck()
     ED_Free(box);
 }
 
+// sysaudit2 (Holsters 1, 5): the holster zones and the magnetic holster's presses are each seat's own. Seat 1 publishes
+// its right hip holster far off and asks for the magnetic return; seat 2 sees neither (its own zones, its own presses),
+// seat 1 sees both. Synchronous: a frame's publish and the pending bits, polled at once (heldpose polls the rest).
+void holsterSeatsCheck()
+{
+    const glm::vec3 far{12345.f, -6789.f, 4321.f};
+    const glm::vec3 x{1.f, 0.f, 0.f}, y{0.f, 1.f, 0.f}, z{0.f, 0.f, 1.f};
+    glm::vec3       seen1{0.f}, seen2{0.f};
+    bool            drawn1 = false, drawn2 = false;
+    int             bits1 = 0, bits2 = 0;
+    {
+        const Scope in(at(0));
+        (void)magholster::poll();
+        zones::publish(0, far, x, y, z, far, true);
+        Cmd_ExecuteString("vr_magholster_return", src_command);
+    }
+    {
+        const Scope in(at(1));
+        drawn2 = zones::drawnAt(0, seen2);
+        bits2  = magholster::poll();
+    }
+    {
+        const Scope in(at(0));
+        drawn1 = zones::drawnAt(0, seen1);
+        bits1  = magholster::poll();
+    }
+    const bool mine   = drawn1 && glm::distance(seen1, far) < 1.f;
+    const bool theirs = drawn2 && glm::distance(seen2, far) < 1.f;
+    check(mine && !theirs && (bits1 & 4) != 0 && (bits2 & 4) == 0,
+          va("holster seats: seat 1's published hip holster %s to seat 1, %s to seat 2; seat 1's magnetic return "
+             "polled by seat 1 %s, by seat 2 %s",
+             mine ? "seen" : "NOT seen",
+             theirs ? "SEEN" : "not seen",
+             (bits1 & 4) ? "yes" : "NO",
+             (bits2 & 4) ? "YES" : "no"));
+}
+
 void stageFrame()
 {
     ToolsyncTest& t     = toolsyncTest;
@@ -372,6 +411,7 @@ void stageFrame()
                 return;
             }
             grabCheck();
+            holsterSeatsCheck();
             seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
             next(6);
             return;

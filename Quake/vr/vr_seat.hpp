@@ -158,6 +158,9 @@ enum class Part
     PainKnock, // vr_painknock.cpp: the knocks of the hits on the seat's own player (his hands' flinch)
     // bloodseat:
     Blood, // vr_blood.cpp: the screen's blood: the hits on the seat's own player, his low-health beat
+    // sysaudit2:
+    HolsterZones, // vr_holsterzones.cpp: the zones as the seat drew them, its hands' picks (hysteresis), drags
+    MagHolster,   // vr_magholster.cpp: the seat's bind button presses and the return command, not yet polled
     Count
 };
 
