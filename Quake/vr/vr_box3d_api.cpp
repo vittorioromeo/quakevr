@@ -1522,7 +1522,9 @@ void ropeTouchers(const glm::vec3& lo, const glm::vec3& hi, RopeTouchers& out)
             }
             const bool      weapon = hb.key.what == World::ReachKey::Weapon || hb.key.what == World::ReachKey::Capsule;
             const za::SizeT first  = out.list.size();
-            addRopeToucher(hb.reach, 0, static_cast<int>(c) + 1, h, weapon, out);
+            // (flatrope) world->hands is by edict number (syncReach's), which is the client + 1 RopeToucher::player
+            // wants: no + 1 (it named the next edict: a held blade never cut, sharpAt's player past maxclients).
+            addRopeToucher(hb.reach, 0, static_cast<int>(c), h, weapon, out);
             for (za::SizeT k = first; k < out.list.size(); k++)
             {
                 out.list[k].model = weapon ? hb.key.model : nullptr;
