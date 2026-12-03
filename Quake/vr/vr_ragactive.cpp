@@ -1111,9 +1111,10 @@ constexpr float staggerDropTime  = 0.05f; // s: its pin let down for a wide stri
 constexpr float staggerDropMost  = 0.3f;  // of its pelvis's height: let down that far at most for its stride
 constexpr float staggerLandNear  = 0.15f; // of a leg's length: a step's foot this near its end is put down there
 constexpr float staggerLandHang = 0.1f; // of a leg's length: a step's foot this far over the floor at its time is held on
-constexpr float staggerLandWait  = 0.15f; // s: ... at most this long past its time, going down
-constexpr float staggerLipClear  = 0.2f;  // of a leg's length: a step's end kept this far off a lip's edge (offTheLip)
-constexpr float staggerGaitSpeed = 0.4f;  // m/s: carried faster, it walks its gait (its feet in turn, keeping up)
+constexpr float staggerLandWait = 0.15f; // s: ... at most this long past its time, going down
+constexpr float staggerLipHeight = 0.15f; // of a leg's length: its feet this far apart in height stand on a lip (hipAt over the lower)
+constexpr float staggerLipClear  = 0.2f; // of a leg's length: a step's end kept this far off a lip's edge (offTheLip)
+constexpr float staggerGaitSpeed = 0.4f; // m/s: carried faster, it walks its gait (its feet in turn, keeping up)
 constexpr float staggerGaitReach = 0.45f; // of a leg's length: its hip passes this far (level) each side of a planted foot
 constexpr float  staggerGaitShare    = 0.9f;   // of the time its hip takes to pass over that: its step's time
 constexpr float  staggerGaitQuickest = 0.11f;  // s: its quickest step (a hard shove's first)
@@ -1800,8 +1801,11 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
             const int       u0  = s.chain[static_cast<za::SizeT>(leg)][0];
             const glm::vec3 hip = worldPoint(p, u0, p.rig->bones[u0].pivot);
             // (Over the lower stance as its pin follows it (rise): a foot still on a lip's top bends its knee, not
-            // pushing its hips back up over the top against the pin.)
-            const float footZ = za::min(g.footAt[i].z, g.feetZ0 + g.rise);
+            // pushing its hips back up over the top against the pin. Only past a lip's height: lowered by every small
+            // difference of its feet's heights, its stance gave in a tug over its weapon (agrunt 92).)
+            const float lowZ  = g.feetZ0 + g.rise;
+            const float lip   = staggerLipHeight * limbLength(s, p, leg);
+            const float footZ = g.footAt[i].z - lowZ > lip && g.rise < -lip ? lowZ : g.footAt[i].z;
             g.hipAt[i]        = glm::vec3{hip.x, hip.y, footZ + g.hipOver[i] - w.dip - g.drop};
             g.hipSet[i]       = true;
         }
