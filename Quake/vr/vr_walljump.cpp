@@ -16,6 +16,10 @@
 #include "world.h"
 #include "progs.h"
 #include "vr_bodyaction.hpp"
+#include "vr_box3d.hpp"
+#include "vr_geom.hpp"
+#include <Zancle/Base/Strcmp.hpp>
+#include "vr_tunables_api.hpp"
 #include "vr_climb.hpp"
 #include "vr_hull.hpp"
 #include "vr_physsound.hpp"
@@ -56,6 +60,7 @@ struct Report
     int         knocks{0};      // the foot's knock's sounds sent (the last one's)
     const char* material{""};   // the last knock's material
     int         clientKicks{0}; // QVR_SVC_WALLKICK read by the client
+    int         offEntity{0};   // (sysprefs2, A Loco 11) the last one's entity kicked off (kicksOff; 0: a wall)
 };
 Report report; // seat-shared: the server's wall jumps (and the client's count of its kicks): the tests read it
 
@@ -1169,6 +1174,58 @@ void keepOff(const State& w, float* wishvel)
     }
 }
 
+bool kicksOff(edict_t* e)
+{
+    if (!e || e->free || vr_walljump_entities.value == 0.f)
+    {
+        return false;
+    }
+    const int solid = static_cast<int>(e->v.solid);
+    if (solid != SOLID_BBOX && solid != SOLID_SLIDEBOX)
+    {
+        return false;
+    }
+    const int num = NUM_FOR_EDICT(e);
+    if ((num >= 1 && num <= svs.maxclients) || (static_cast<int>(e->v.flags) & FL_MONSTER))
+    {
+        return e->v.health > 0.f; // (a live player or monster: a body)
+    }
+    if (!ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole_solid"))
+    {
+        return true; // (a solid pole's boxes)
+    }
+    if (!box3d::isBox3DProp(num))
+    {
+        return false;
+    }
+    const float size = za::clamp(vr_walljump_prop_size.value, 0.f, 256.f);
+    return box3d::propMass(e) >= za::clamp(vr_walljump_prop_mass.value, 0.f, 1000.f) && e->v.size[2] >= size &&
+           za::min(e->v.size[0], e->v.size[1]) >= size;
+}
+
+trace_t wallTrace(edict_t* player, const float* start, const float* end, WallMet& met)
+{
+    met                 = WallMet{};
+    float* const  s     = const_cast<float*>(start);
+    float* const  e     = const_cast<float*>(end);
+    const trace_t world = SV_Move(s, player->v.mins, player->v.maxs, e, MOVE_NOMONSTERS, player);
+    if (vr_walljump_entities.value == 0.f)
+    {
+        return world;
+    }
+    const trace_t all = SV_Move(s, player->v.mins, player->v.maxs, e, MOVE_NORMAL, player);
+    if (all.startsolid || all.allsolid || all.fraction >= world.fraction || !all.ent ||
+        static_cast<int>(all.ent->v.solid) == SOLID_BSP || !kicksOff(all.ent))
+    {
+        return world;
+    }
+    const int num = NUM_FOR_EDICT(all.ent);
+    met.entity    = true;
+    met.body      = (num >= 1 && num <= svs.maxclients) || (static_cast<int>(all.ent->v.flags) & FL_MONSTER);
+    met.top       = all.ent->v.absmax[2];
+    return all;
+}
+
 float serverKicked(edict_t* ent, const Kick& k)
 {
     // The stamina (the melee's pool, QuakeC's).
@@ -1184,19 +1241,21 @@ float serverKicked(edict_t* ent, const Kick& k)
         report.grunts++;
     }
     // The foot's knock: on the wall's face in front of his waist.
-    vec3_t          start{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
-    vec3_t          end{start[0] - k.normal.x * 48.f, start[1] - k.normal.y * 48.f, start[2]};
-    const trace_t   tr      = SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NOMONSTERS, ent);
+    vec3_t start{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
+    vec3_t end{start[0] - k.normal.x * 48.f, start[1] - k.normal.y * 48.f, start[2]};
+    // (sysprefs2, A Loco 11) Off a big solid entity (kicksOff): a body's flesh, a prop's own material (the stomp's).
+    const trace_t   any     = SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NORMAL, ent);
+    const bool      offEnt  = any.fraction < 1.f && any.ent && static_cast<int>(any.ent->v.solid) != SOLID_BSP &&
+                              kicksOff(any.ent);
+    const trace_t   tr      = offEnt ? any : SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NOMONSTERS, ent);
     const glm::vec3 at      = tr.fraction < 1.f ? glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]}
                                                 : glm::vec3{start[0], start[1], start[2]} - k.normal * 16.f;
     edict_t*        wallEnt = tr.fraction < 1.f && tr.ent && NUM_FOR_EDICT(tr.ent) != 0 ? tr.ent : nullptr;
+    const float     volume  = za::clamp(vr_walljump_volume.value, 0.f, 1.f);
     report.knocks           = 0;
-    report.material         = physsound::wallKick(ent,
-                                                  at,
-                                                  k.normal,
-                                                  wallEnt,
-                                                  za::clamp(vr_walljump_volume.value, 0.f, 1.f),
-                                                  report.knocks);
+    report.offEntity        = offEnt ? NUM_FOR_EDICT(any.ent) : 0;
+    report.material         = offEnt ? physsound::stomp(ent, at, any.ent, nullptr, volume, report.knocks)
+                                     : physsound::wallKick(ent, at, k.normal, wallEnt, volume, report.knocks);
     // His client's drawn foot.
     const int slot = progs::clientSlot(ent);
     if (slot >= 0 && slot < svs.maxclients && svs.clients[slot].active && svs.clients[slot].netconnection)
@@ -1302,9 +1361,210 @@ float footToes(int side, glm::vec3& toes)
     return legShare();
 }
 
+// ---- vr_walljump_ent_test (sysprefs2, A Loco 11) ---------------------------------------------------------------
+//
+// vrtesthall (god, notarget), the player on the floor. A vr_crate is put 96 units ahead of him and left to settle
+// (settleFrames still, at most giveUp frames). Checks: kicksOff says yes to it at the defaults, no with
+// vr_walljump_prop_mass 1000 and with vr_walljump_entities 0; yes to a live player (the body rule), no at health 0.
+// Then two flights at its near face (his box 4 units off it, its middle's height, 300 u/s into it and along it, jump
+// pressed): 1) vr_walljump_ledge 0: a wall jump off the crate (the report's entity the crate, his way out off its
+// face); 2) vr_walljump_ledge at its default: none (the crate is lower than the wall over his head: a ledge). Each
+// flight ends on the kick counted or on the ground again. Ends "walljump_ent_test: N passed, M failed".
+struct EntTest
+{
+    bool           on{false};
+    int            stage{0}; // 0 settle the player, 1 settle the crate, 2 fly, 3 wait for the end of the flight
+    int            flight{0};
+    int            frames{0};
+    int            still{0};
+    int            crate{0};
+    int            kicksWas{0};
+    float          ledgeWas{16.f};
+    testkit::Tally tally;
+};
+EntTest entTest; // seat-shared: vr_walljump_ent_test's state (the host's player)
+
+// A tuning constant set live (a development build's stand-in; the tests run on one).
+void setTunable(const char* name, float v)
+{
+    if (cvar_t* c = settingByName(name))
+    {
+        Cvar_SetValueQuick(c, v);
+    }
+}
+
+bool entCheck(bool ok, const char* what)
+{
+    entTest.tally.check(ok, "walljump_ent_test", what);
+    if (ok)
+    {
+        Con_Printf("walljump_ent_test: PASS %s\n", what);
+    }
+    return ok;
+}
+
+void entFinish()
+{
+    setTunable("vr_walljump_ledge", entTest.ledgeWas);
+    Cbuf_AddText("-jump\nvr_stamina_set 1\n");
+    entTest.tally.verdict("walljump_ent_test");
+    entTest.on = false;
+}
+
+// One frame; true: the test ended.
+[[nodiscard]] bool entStep(edict_t* p)
+{
+    EntTest&   t      = entTest;
+    const bool ground = (static_cast<int>(p->v.flags) & FL_ONGROUND) != 0;
+    t.frames++;
+    if (t.frames > giveUp)
+    {
+        entCheck(false, va("timed out (stage %d, flight %d)", t.stage, t.flight));
+        return true;
+    }
+    edict_t* c = t.crate > 0 && t.crate < sv.qcvm.num_edicts ? EDICT_NUM(t.crate) : nullptr;
+    switch (t.stage)
+    {
+        case 0:
+            t.still = ground ? t.still + 1 : 0;
+            if (t.still >= settleFrames)
+            {
+                const float     yaw = glm::radians(p->v.angles[1]);
+                const glm::vec3 at  = geom::vec(p->v.origin) + glm::vec3{za::cos(yaw), za::sin(yaw), 0.f} * 96.f;
+                c = box3d::spawnClass("vr_crate", glm::vec3{at.x, at.y, p->v.origin[2] + p->v.mins[2] + 17.f}, glm::vec3{0.f});
+                if (!entCheck(c != nullptr, "a vr_crate spawned ahead of him"))
+                {
+                    return true;
+                }
+                t.crate = NUM_FOR_EDICT(c);
+                t.stage = 1;
+                t.still = 0;
+            }
+            return false;
+        case 1:
+            if (!c || c->free)
+            {
+                entCheck(false, "the crate is gone");
+                return true;
+            }
+            t.still = glm::length(geom::vec(c->v.velocity)) < 1.f ? t.still + 1 : 0;
+            if (t.still < settleFrames)
+            {
+                return false;
+            }
+            Con_Printf("walljump_ent_test: the crate %d: %.1f kg, %.0f x %.0f x %.0f\n",
+                       t.crate,
+                       box3d::propMass(c),
+                       c->v.size[0],
+                       c->v.size[1],
+                       c->v.size[2]);
+            {
+                entCheck(kicksOff(c), "kicksOff: the crate at the defaults (a heavy, big prop)");
+                const float massWas = vr_walljump_prop_mass.value;
+                setTunable("vr_walljump_prop_mass", 1000.f);
+                entCheck(!kicksOff(c), "kicksOff: not the crate at vr_walljump_prop_mass 1000");
+                setTunable("vr_walljump_prop_mass", massWas);
+                setTunable("vr_walljump_entities", 0.f);
+                entCheck(!kicksOff(c), "kicksOff: not the crate at vr_walljump_entities 0");
+                setTunable("vr_walljump_entities", 1.f);
+                entCheck(kicksOff(p), "kicksOff: a live player (a body)");
+                const float healthWas = p->v.health;
+                p->v.health           = 0.f;
+                entCheck(!kicksOff(p), "kicksOff: not a dead one");
+                p->v.health = healthWas;
+            }
+            t.stage = 2;
+            return false;
+        case 2:
+        {
+            if (!c || c->free)
+            {
+                entCheck(false, "the crate is gone");
+                return true;
+            }
+            t.still = ground ? t.still + 1 : 0;
+            if (t.still < settleFrames)
+            {
+                return false;
+            }
+            // His box 4 units off the crate's face toward him (the crate's x or y side, whichever faces him more).
+            const glm::vec3 mid  = (geom::vec(c->v.absmin) + geom::vec(c->v.absmax)) * 0.5f;
+            const glm::vec3 away = geom::vec(p->v.origin) - mid;
+            const bool      onX  = za::fabs(away.x) >= za::fabs(away.y);
+            glm::vec3       n{0.f};
+            n[onX ? 0 : 1]       = (onX ? away.x : away.y) >= 0.f ? 1.f : -1.f;
+            const float     half = c->v.size[onX ? 0 : 1] * 0.5f + p->v.maxs[0] + 4.f;
+            const glm::vec3 o    = glm::vec3{mid.x, mid.y, mid.z} + n * half;
+            const glm::vec3 along{-n.y, n.x, 0.f};
+            setTunable("vr_walljump_ledge", t.flight == 0 ? 0.f : t.ledgeWas);
+            Cbuf_AddText("vr_stamina_set 1\n");
+            p->v.origin[0]    = o.x;
+            p->v.origin[1]    = o.y;
+            p->v.origin[2]    = za::max(o.z, c->v.absmin[2] - p->v.mins[2] + 6.f);
+            const glm::vec3 v = -n * 212.f + along * 212.f;
+            p->v.velocity[0]  = v.x;
+            p->v.velocity[1]  = v.y;
+            p->v.velocity[2]  = 60.f;
+            p->v.flags        = static_cast<float>(static_cast<int>(p->v.flags) & ~FL_ONGROUND);
+            SV_LinkEdict(p, false);
+            Cbuf_AddText("+jump\n");
+            t.kicksWas = report.kicks;
+            t.stage    = 3;
+            t.still    = 0;
+            t.frames   = 0;
+            return false;
+        }
+        default:
+            if (t.frames == 4)
+            {
+                Cbuf_AddText("-jump\n");
+            }
+            if (report.kicks != t.kicksWas || (ground && t.frames > 8))
+            {
+                const bool kicked = report.kicks != t.kicksWas;
+                if (t.flight == 0)
+                {
+                    entCheck(kicked && report.offEntity == t.crate,
+                             va("vr_walljump_ledge 0: a wall jump off the crate (kicked %d, off entity %d, crate %d)",
+                                kicked ? 1 : 0,
+                                report.offEntity,
+                                t.crate));
+                }
+                else
+                {
+                    entCheck(!kicked,
+                             va("vr_walljump_ledge %g: none off a crate lower than the wall over his head (a ledge)",
+                                t.ledgeWas));
+                }
+                if (++t.flight >= 2)
+                {
+                    return true;
+                }
+                Cbuf_AddText("-jump\n");
+                t.stage = 2;
+                t.still = 0;
+            }
+            return false;
+    }
+}
+
+void walljumpEntTest_f()
+{
+    if (!sv.active || !testPlayer())
+    {
+        Con_Printf("walljump_ent_test: FAIL no game (map vrtesthall; god; notarget; vr_walljump_ent_test)\n");
+        return;
+    }
+    entTest          = EntTest{};
+    entTest.on       = true;
+    entTest.ledgeWas = vr_walljump_ledge.value;
+    Con_Printf("walljump_ent_test: started\n");
+}
+
 void init()
 {
-    Cmd_AddCommand("vr_walljump_test", walljumpTest_f); // Debug > Tests
+    Cmd_AddCommand("vr_walljump_test", walljumpTest_f);        // Debug > Tests
+    Cmd_AddCommand("vr_walljump_ent_test", walljumpEntTest_f); // Debug > Tests
 }
 
 bool action(bodyaction::State& out)
@@ -1328,6 +1588,14 @@ bool action(bodyaction::State& out)
 
 void testFrame()
 {
+    if (entTest.on && sv.active && cls.signon == SIGNONS)
+    {
+        progs::ServerVm serverVm;
+        if (edict_t* p = testPlayer(); p && entStep(p))
+        {
+            entFinish();
+        }
+    }
     if (!test.on || !sv.active || cls.signon != SIGNONS)
     {
         return;

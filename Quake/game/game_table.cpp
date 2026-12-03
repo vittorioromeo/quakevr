@@ -29801,6 +29801,7 @@ static const QCppField qcpp_fields[] = {
 	{"rope_cut_z", 4396, 2},
 	{"rope_shape", 4397, 1},
 	{"vr_dmgflags", 4398, 2},
+	{"vr_climbable", 4399, 2},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};

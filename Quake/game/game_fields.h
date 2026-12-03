@@ -3379,6 +3379,7 @@ struct qfields
 	glm::vec3 rope_cut; // 4394: ropefray: a cut rope's ends (x its first point's, y its last's: the cut face's slant, 0 not cut; z 1: cut; vr_climbrope_cut.inc)
 	game::Str rope_shape; // 4397: ropefray: a loose cut rope's points when saved ("x y z" each; vr_climbrope_cut.inc VR_ClimbRopeBeforeSave)
 	float vr_dmgflags; // 4398: sysdmg: what its hits are (dmgf:: flags, vr_dmgflags.h; a burn, AD's flame): VR_Hit_InflictorFlags
+	float vr_climbable; // 4399: sysprefs2 (A Loco 9): the climbing capability, set at spawn: 1 a rope (vr_rope, vr_chain), 2 a pole (vr_pole), 3 a pole drawn by another entity's model (a mod's rope: misc_rope); the engine's ropes are made from these (vr_climbrope.cpp climbable)
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)
