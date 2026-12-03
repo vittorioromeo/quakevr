@@ -1782,6 +1782,151 @@ bool anchorFrame(edict_t* ent, int tri, float u, float v, glm::vec3& point, glm:
     return true;
 }
 
+bool boneAnchor(edict_t* ent, int tri, int (&verts)[3], const glm::vec3* at)
+{
+    Drawn d;
+    if (tri < 0 || !ent || ent->free || !drawnOf(ent, d) || static_cast<za::SizeT>(tri) >= d.mesh->tris.size())
+    {
+        return false;
+    }
+    qmodel_t* const           mod = const_cast<qmodel_t*>(modelOf(ent));
+    const ragdoll::Rig* const rig = mod && ragdoll::eligible(mod) ? ragdoll::rigFor(mod) : nullptr;
+    const int                 nv  = d.mesh->numverts;
+    if (!rig || rig->numVerts != nv || rig->vertBone.size() < static_cast<za::SizeT>(nv))
+    {
+        return false;
+    }
+    const auto& t = d.mesh->tris[static_cast<za::SizeT>(tri)];
+    // The triangle's bone: two or three of its corners' (else its first corner's).
+    const int       b0 = rig->vertBone[t[0]], b1 = rig->vertBone[t[1]], b2 = rig->vertBone[t[2]];
+    int             bone    = (b1 == b2 && b1 != b0) ? b1 : b0;
+    const bool      blended = rig->weights.size() >= static_cast<za::SizeT>(nv);
+    const Verts     vs      = vertsOf(d);
+    const glm::vec3 hit     = (vs.at(d, t[0], 0.f) + vs.at(d, t[1], 0.f) + vs.at(d, t[2], 0.f)) / 3.f;
+    // Not a loose bone (all its vertices at one point in some frame: a grunt's gun, dropped as he dies, the blade
+    // carried off the body with it): the nearest bone of the body that never is.
+    const auto loose = [&](int b)
+    {
+        for (int p = 0; p < rig->numPoses; p++)
+        {
+            if (ragdoll::collapsed(*rig, p, b))
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    // With the blade's point given (`at`: in the body, past the skin it went in by), the bone of the body nearest it: a
+    // point-first blade through the arm or the gun in front of the chest is in the chest.
+    if (at || loose(bone))
+    {
+        const glm::vec3 deep    = at ? *at : hit;
+        float           nearest = 1e30f;
+        int             kept    = -1;
+        for (int i = 0; i < nv; i++)
+        {
+            const float d2 = glm::distance(vs.at(d, i, 0.f), deep);
+            if (d2 < nearest && !loose(rig->vertBone[i]))
+            {
+                nearest = d2;
+                kept    = rig->vertBone[i];
+            }
+        }
+        if (kept < 0)
+        {
+            return false;
+        }
+        bone = kept;
+    }
+    const auto onBone = [&](int vi)
+    {
+        if (rig->vertBone[vi] != bone)
+        {
+            return false;
+        }
+        const ragdoll::VertWeights& w = blended ? rig->weights[static_cast<za::SizeT>(vi)] : ragdoll::VertWeights{};
+        return !blended || w.n <= 1 || w.w[0] >= 0.999f;
+    };
+    int   a = -1, b = -1, c = -1;
+    float best = 1e30f;
+    for (int i = 0; i < nv; i++)
+    {
+        const float d2 = onBone(i) ? glm::distance(vs.at(d, i, 0.f), hit) : 1e30f;
+        if (d2 < best)
+        {
+            best = d2;
+            a    = i;
+        }
+    }
+    if (a < 0)
+    {
+        return false;
+    }
+    const glm::vec3 pa = vs.at(d, a, 0.f);
+    best               = 0.f;
+    for (int i = 0; i < nv; i++)
+    {
+        const float d2 = onBone(i) ? glm::distance(vs.at(d, i, 0.f), pa) : 0.f;
+        if (d2 > best)
+        {
+            best = d2;
+            b    = i;
+        }
+    }
+    if (b < 0 || best < 2.f) // (units: a bone too small to give a frame)
+    {
+        return false;
+    }
+    const glm::vec3 pb = vs.at(d, b, 0.f), ab = glm::normalize(pb - pa);
+    best = 0.f;
+    for (int i = 0; i < nv; i++)
+    {
+        const glm::vec3 ap   = vs.at(d, i, 0.f) - pa;
+        const float     away = onBone(i) ? glm::length(ap - ab * glm::dot(ap, ab)) : 0.f;
+        if (away > best)
+        {
+            best = away;
+            c    = i;
+        }
+    }
+    if (c < 0 || best < 1.f)
+    {
+        return false;
+    }
+    verts[0] = a;
+    verts[1] = b;
+    verts[2] = c;
+    return true;
+}
+
+bool vertsFrame(edict_t* ent, const int (&verts)[3], glm::vec3& point, glm::mat3& axes, bool notSolid)
+{
+    Drawn      d;
+    const bool body = notSolid ? (ent && !ent->free && ((int)ent->v.flags & FL_MONSTER)) : target(ent);
+    if (!body || !drawnOf(ent, d))
+    {
+        return false;
+    }
+    for (const int vi : verts)
+    {
+        if (vi < 0 || vi >= d.mesh->numverts)
+        {
+            return false;
+        }
+    }
+    const Verts     vs = vertsOf(d);
+    const glm::vec3 p0 = vs.at(d, verts[0], 0.f), p1 = vs.at(d, verts[1], 0.f), p2 = vs.at(d, verts[2], 0.f);
+    const glm::vec3 e1 = p1 - p0, n = glm::cross(e1, p2 - p0);
+    if (glm::length(e1) < 1e-4f || glm::length(n) < 1e-6f)
+    {
+        return false;
+    }
+    point             = p0;
+    const glm::vec3 x = glm::normalize(e1), z = glm::normalize(n);
+    axes = glm::mat3{x, glm::cross(z, x), z};
+    return true;
+}
+
 void serverFrame()
 {
     if (!sv.active)

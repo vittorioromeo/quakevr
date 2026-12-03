@@ -211,7 +211,13 @@ bool frameOf(edict_t* host, int kind, const glm::vec3& anchor, glm::vec3& point,
             return true;
         }
         case Model:
-            // (vr_embed: it stays in a body dying, not solid for now.)
+            // (vr_embed: it stays in a body dying, not solid for now.) Its bone's frame when it was stuck in a model with a
+            // rig (anchor -(v0 + 1), v1, v2: the stick, vr_embed_bone_anchor), else the triangle's (tri, u, v; a saved game's before too).
+            if (anchor.x < 0.f)
+            {
+                const int verts[3]{static_cast<int>(-anchor.x) - 1, static_cast<int>(anchor.y), static_cast<int>(anchor.z)};
+                return hitmodel::vertsFrame(host, verts, point, axes, vr_embed.value != 0.f);
+            }
             return hitmodel::anchorFrame(host, static_cast<int>(anchor.x), anchor.y, anchor.z, point, axes, vr_embed.value != 0.f);
         case MonsterBox:
         {
@@ -1066,6 +1072,51 @@ void stepSag(edict_t* ent, const Blade& blade, const glm::vec3& origin, const gl
 // The blade in what it is in: its pose there (the frame's), the blade's edge (or where its point went in) and facing in
 // the world. Its holder's leeway (.vr_stick_lean, eased: serverFrame) and a tug's shake (.vr_stick_shake, QC's) turn it
 // about where it went in, the hand on its handle with it; .vr_stick_base keeps its angles without them (easeOnBody's).
+// (embedfix2) A blade in a body whose part it was anchored to can't say where it is now (the part squashed in this pose:
+// a grunt's gun bone gone as it dies, a limb hidden): anchored afresh, where it is, to the part of the body nearest it
+// (its bone, else that triangle), so it keeps riding the body (vr_embed_test 47: a flung corpse's blade was left in the
+// air, up to 40 units off it, until it fell). False: no part near can say either. `point`, `axes`: the new frame.
+bool reanchor(edict_t* ent, edict_t* host, glm::vec3& point, glm::mat3& axes)
+{
+    const FieldOffsets& f = fields();
+    if (!host || host->free || host == qcvm->edicts || f.vr_stick_base < 0)
+    {
+        return false;
+    }
+    const glm::vec3 at = vec(ent->v.origin);
+    hitmodel::Hit   hit;
+    float           dist = 0.f;
+    if (!hitmodel::nearestAny(host, at, hit, dist) || hit.tri < 0)
+    {
+        return false;
+    }
+    glm::vec3  anchor{static_cast<float>(hit.tri), hit.u, hit.v};
+    int        verts[3];
+    bool       ok = false;
+    glm::vec3  hand{0.f}, tip{0.f};
+    const bool pointed = qvr::axestick::pointLine(ent, hand, tip);
+    if (vr_embed_bone_anchor.value != 0.f && hitmodel::boneAnchor(host, hit.tri, verts, pointed ? &tip : nullptr))
+    {
+        const glm::vec3 bone{-static_cast<float>(verts[0] + 1), static_cast<float>(verts[1]), static_cast<float>(verts[2])};
+        ok     = frameOf(host, Model, bone, point, axes);
+        anchor = ok ? bone : anchor;
+    }
+    if (!ok && !frameOf(host, Model, anchor, point, axes))
+    {
+        return false;
+    }
+    const glm::vec3 base = fieldVec(ent, f.vr_stick_base); // (the stuck axes as last placed: axestickPlace)
+    const float     b[3]{base.x, base.y, base.z};
+    const glm::mat3 inv = glm::transpose(axes);
+    vec3_t          localAngles;
+    held::anglesFromAxes(inv * held::axesFromAngles(b, false), localAngles, true);
+    setFieldVec(ent, f.vr_stick_ofs, inv * (at - point));
+    setFieldVec(ent, f.vr_stick_ang, vec(localAngles));
+    setFieldVec(ent, f.vr_stick_anchor, anchor);
+    reason(ent, "its part of the body can't say where it is now: anchored afresh to the part nearest (%g units)", dist);
+    return true;
+}
+
 void axestickPlace(edict_t* ent, const Blade& blade, const glm::vec3& origin, const glm::mat3& axes)
 {
     const FieldOffsets& f = fields();
@@ -1279,7 +1330,23 @@ void freeHandle(edict_t*         ent,
     const FieldOffsets& f = fields();
     glm::vec3           framePoint;
     glm::mat3           frameAxes;
-    if (!frameOf(best.host, best.kind, best.anchor, framePoint, frameAxes))
+    // (embedfix2) In a model with a rig: anchored to the bone it went into (hitmodel::boneAnchor), not the one
+    // triangle. A point's blade: the bone nearest its point, in the body (as drawn, from where it is stuck now).
+    glm::vec3       anchor = best.anchor;
+    int             boneVerts[3];
+    const glm::vec3 tipAt = stuckOrigin + stuckAxes * held::drawnModelPoint(ent, blade.tip);
+    if (best.kind == Model && vr_embed_bone_anchor.value != 0.f &&
+        hitmodel::boneAnchor(best.host, static_cast<int>(best.anchor.x), boneVerts, blade.how == howPoint ? &tipAt : nullptr))
+    {
+        const glm::vec3 boneAnchor{-static_cast<float>(boneVerts[0] + 1),
+                                   static_cast<float>(boneVerts[1]),
+                                   static_cast<float>(boneVerts[2])};
+        if (frameOf(best.host, best.kind, boneAnchor, framePoint, frameAxes))
+        {
+            anchor = boneAnchor;
+        }
+    }
+    if (anchor == best.anchor && !frameOf(best.host, best.kind, best.anchor, framePoint, frameAxes))
     {
         return false;
     }
@@ -1290,7 +1357,7 @@ void freeHandle(edict_t*         ent,
     fieldInt(ent, f.vr_stick_ent) = EDICT_TO_PROG(best.host);
     setFieldVec(ent, f.vr_stick_ofs, inv * (stuckOrigin - framePoint));
     setFieldVec(ent, f.vr_stick_ang, vec(localAngles));
-    setFieldVec(ent, f.vr_stick_anchor, best.anchor);
+    setFieldVec(ent, f.vr_stick_anchor, anchor);
     setFieldFloat(ent, f.vr_stick_edge, static_cast<float>(bit));
     setFieldFloat(ent, f.vr_stick_wiggle, 0.f);
     setFieldFloat(ent, f.vr_stick_embed, static_cast<float>(blade.how));
@@ -2474,12 +2541,13 @@ void serverFrame(bool worldRan)
         edict_t*     host  = PROG_TO_EDICT(fieldInt(ent, f.vr_stick_ent));
         glm::vec3    point;
         glm::mat3    axes;
-        if (!blade ||
-            !frameOf(host, static_cast<int>(fieldFloat(ent, f.vr_stick_kind)), fieldVec(ent, f.vr_stick_anchor), point, axes))
+        const int    stuckKind = static_cast<int>(fieldFloat(ent, f.vr_stick_kind));
+        if (!blade || (!frameOf(host, stuckKind, fieldVec(ent, f.vr_stick_anchor), point, axes) &&
+                       !(stuckKind == Model && vr_embed_bone_anchor.value != 0.f && reanchor(ent, host, point, axes))))
         {
             // (Gone, or its model can't say: QC drops it. A body whose triangle it is in is squashed in its pose (a
             // grunt's gun gone from its hands as it dies, his note 2026-11-15: the blade left floating where the body
-            // was): since when, QC's VR_AxeStick_Think lets it fall.)
+            // was), and no other part of it near (reanchor): since when, QC's VR_AxeStick_Think lets it fall.)
             if (blade && f.vr_stick_lost >= 0 && fieldFloat(ent, f.vr_stick_lost) <= 0.f)
             {
                 setFieldFloat(ent, f.vr_stick_lost, static_cast<float>(qcvm->time));

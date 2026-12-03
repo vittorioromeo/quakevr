@@ -147,6 +147,18 @@ bool nearestPosed(const glm::vec3& p, float beyond, Hit& out, float& dist);
 // just now too (a monster dying, a limb being cut).
 bool anchorFrame(edict_s* ent, int tri, float u, float v, glm::vec3& point, glm::mat3& axes, bool notSolid = false);
 
+// (embedfix2) What a blade stuck at triangle `tri` of `ent`'s model follows when the model has a rig (a ragdoll's, a
+// rig's: ragdoll::rigFor): its bone, as three of that bone's own vertices spread across it (`verts`: the nearest to
+// the triangle, the farthest from it, the farthest from their line; only those wholly on the bone when the skin is
+// blended; not a loose bone, a gun dropped as he dies: the nearest bone of the body). A part of the skeleton turns as
+// the bone does, where one small triangle twists with the skin round it (a flung corpse's carried a blade up to 28
+// units out of it). `at` (optional): the blade's point, in the body: the bone nearest it instead (a point-first blade
+// through the arm or the gun in front of the chest is in the chest). False: no rig, or too few vertices on the bone.
+bool boneAnchor(edict_s* ent, int tri, int (&verts)[3], const glm::vec3* at = nullptr);
+// The frame of those three vertices as drawn now (anchorFrame's, of that triangle: x along v0->v1, z their plane's
+// normal), the point the first. False: no target, or a vertex out of range.
+bool vertsFrame(edict_s* ent, const int (&verts)[3], glm::vec3& point, glm::mat3& axes, bool notSolid = false);
+
 void serverFrame(); // the lerp's state (VR_ServerFrameEnd)
 void afterLoad();   // every precached alias model's hierarchy built
 void reset();       // the world is going (the hunk: models, edicts)

@@ -18543,3 +18543,32 @@ Part B's "Next to fix" list (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md), 
   old-config conversion check (dagger 4.07 off).
 - Seen, not mine: `vr_systems_test 23` (propbayonet) 29/1 on next without these changes ("off its grip: taken by its end,
   carried there").
+## embedfix2: test 47's floating blade traced further, attachmenu's conversion check (branch agent/embedfix2, 2026-12-03)
+- **attachmenu_test, "his moved nailgun mount (before 81) converted" (dagger 4.07 off): the test was wrong, not the
+  conversion.** The checks before it set the global dagger offset to its old values (-2.79 / 0.339 / -1.47:
+  `oldDaggerOffset`, the 11-28 positions) and left them set. `convertToMountOffsets` takes out the global offset's
+  defaults (-1 / 0.48 / -0.7), as a real config from before 81 loads with them (it has no vr_attach_dagger_* of its own:
+  `takeMountOffsets81`). The test now puts the defaults back first and expects the dagger where today's defaults put it,
+  moved with the mount. 20/0 (19/1 before).
+- **vr_embed_test 47 is deterministic with a seed:** `vr_bench_seed 1;map vrtesthall;wait30;god;notarget;vr_embed_test 47`
+  gives the same 11/1 every time, and the throwpoint part passes. On e1m1 it fails 4 of its throw checks ("34 touched
+  something first"): it needs vrtesthall. One failure left: "no blade left floating off the body it killed (2)", the
+  grunt's sword and dagger point first.
+- **Why it floats (traced):** not mainly the triangle's turn. Both blades go into the grunt's **gun** (its loose rig bone
+  19, all its vertices at one point in the later death frames, vr_monstermods' dropped gun). In death frame 19 the gun
+  moves off the chest and takes the blade with it (the tip goes 5 -> 16 units out). At frame 20 the gun's triangle
+  collapses, `frameOf` fails, and the blade freezes where it was while the flung body moves on (the tip 28 -> 40 units
+  out) until QC lets it fall.
+- **Tried, kept behind `vr_embed_bone_anchor` (default 0, experimental, nothing changes with it off):**
+  `hitmodel::boneAnchor` / `vertsFrame` anchor the blade to a bone (three of its vertices spread across it, encoded in
+  .vr_stick_anchor as (-(v0 + 1), v1, v2); a saved game's (tri, u, v) still reads as before). It picks the body bone
+  nearest the blade's point and never a loose bone. A blade whose part can no longer say where it is is re-anchored where
+  it is to the part nearest (`reanchor`). With it on: one floating case gone (the dagger) in one variant; in the last one
+  the sword still floats. The re-anchor holds it about 28 units off the corpse (riding it rather than hanging in the
+  air), because the gun had already carried it out in frame 19. Test 47 stays 11/1 either way. Next step: choose the
+  bone at the stick from the blade's point *inside* the body (the nearest point there is on the front of the chest, the
+  gun in front of it). Or re-anchor as soon as the anchored bone starts to leave the body (its collapse coming), not
+  after.
+- Rerun: vr_systems_test 56 7/0 (seeded), attachmenu 20/0.
+- **Not done (budget):** vr_systems_test 23 (propbayonet) "off its grip: taken by its end, carried there" (29/1 on next
+  before any of this): not investigated.
