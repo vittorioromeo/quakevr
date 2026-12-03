@@ -15,6 +15,8 @@
 Flat-screen or VR: with Natural Arms now on by default, walk along the armed humanoids' line-up and look at them holding shotguns, nail weapons, rocket launchers and lightning guns: their elbows and shoulders look natural in their stances (the elbows down and out, the wrists bent a little, no arm twisted or poking up), and two-handed holds keep both hands on the gun {tags:vr,flatscreen,enemies} {test:humscheme_lineup}
 Flat-screen: in the Rig Studio, Debug > Armed Humanoids: Rig-Derived Base Pose on: each kind's guns sit about where they did (the grunt's exactly), the death knight's rifle a little further forward; off puts every pose back as it was {tags:flatscreen,enemies} {test:rigstudio_problems}
 Flat-screen: in the Rig Studio's Compare grid, Debug > Armed Humanoids: Every Kind Posed by the Grunt's Keys on: every kind takes the grunt's poses (a new kind's look with no keys of its own); turn it off again before editing keys {tags:flatscreen,enemies} {test:rigstudio_problems}
+Flat-screen or VR: kick a grunt (front kick, jump kick) and leg-sweep one: no blood spurts, wounds or blood streams on it, only the thud; then stomp it while it lies knocked down: that still bleeds. {tags:vr,flatscreen,enemies} {test:flatkick}
+Flat-screen or VR: jump and kick: the leg stays fully out while you are in the air and comes back just before you land; jump-kick towards a grunt so your foot reaches it mid-air: the kick lands then (a jumping kick's shove) and the leg comes back at once. {tags:vr,flatscreen,enemies} {test:flatkick_jump}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
