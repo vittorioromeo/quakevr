@@ -977,22 +977,32 @@ const SpawnGrid& spawnGrid(int perPage)
     {
         entries.pushBack(armedEntry); // (Monsters: the Armed Humanoid page's tile first)
     }
+    // Weapons: non-AD expansion packs (SoA, MG3, DoE, Dwell) share one group/page instead of separate sparse pages.
+    const bool mergeWeaponPacks  = ps().section == 2;
+    bool       mergedPackStarted = false;
     for (int k = 0; k < static_cast<int>(packs.size()); k++)
     {
-        bool first = true;
+        const bool isAd      = !ZA_STRCMP(packs[k], "AD");
+        const bool mergeHere = mergeWeaponPacks && k > 0 && !isAd;
+        bool       first     = true;
         for (int i = 0; i < toolgun::spawnableCount() && entries.size() < entries.capacity(); i++)
         {
             if (!inSection(i) || ZA_STRCMP(toolgun::spawnablePack(i), packs[k]) != 0)
             {
                 continue;
             }
-            while (first && k > 0 && entries.size() % perPage != 0 && entries.size() < entries.capacity())
+            const bool newGroup = first && (!mergeHere || !mergedPackStarted);
+            while (newGroup && k > 0 && entries.size() % perPage != 0 && entries.size() < entries.capacity())
             {
                 entries.pushBack(-1);
             }
-            if (first)
+            if (newGroup)
             {
                 g.groupPages.pushBack(static_cast<int>(entries.size()) / perPage);
+            }
+            if (mergeHere)
+            {
+                mergedPackStarted = true;
             }
             first = false;
             if (entries.size() < entries.capacity())
