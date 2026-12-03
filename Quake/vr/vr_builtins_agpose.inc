@@ -447,7 +447,7 @@ void agSetOrigin(edict_t* e, AgV o) // PF_setorigin
 
 void agRow(float k) // VR_AM_Row (filled: at once)
 {
-    if (AG(vr_am_filled) != 0.f && k == AG(vr_am_kind))
+    if (AG(vr_am_filled) == VR_QC_AgRigBaseGen() && k == AG(vr_am_kind)) // (rigauto3: its generation, VR_AM_Row)
     {
         return;
     }
@@ -688,11 +688,16 @@ void agCallGE(func_t f, edict_t* g, edict_t* p)
     agArgE(1, p);
     agRun(f, 2);
 }
+// Arm `left`'s reach (rigauto3: vr_agpose_rigbase's left arm its own; off: vr_am_arm, as before)
+[[nodiscard]] float agArmOf(float left)
+{
+    return qvr::agrigbase::armOf(static_cast<int>(AG(vr_am_kind)), left != 0.f ? 1 : 0, AG(vr_am_arm));
+}
 [[nodiscard]] AgV agHang(float left) // VR_AGP_Hang
 {
     const AgV sh = left != 0.f ? AGV(vr_am_sh_l) : AGV(vr_am_sh_r);
     const AgV d  = agNormalize(left != 0.f ? AgV{0.3f, 0.15f, -1.f} : AgV{0.3f, -0.15f, -1.f});
-    return sh + d * (0.8f * AG(vr_am_arm) + 2.5f);
+    return sh + d * (0.8f * agArmOf(left) + 2.5f);
 }
 
 void agFists(edict_t* g, AgV handL) // VR_AGP_Fists
@@ -867,7 +872,7 @@ void agSawHold(edict_t* g, float rdy) // VR_AGP_SawHold
     const AgV   up   = agNormalize(AgV{0.f, 0.f, 1.f} - fw * fw.z);
     const AgV   side = agCross(up, fw);
     const AgV   off  = fw * sec.x + side * sec.y + up * sec.z;
-    const float most = 0.9f * AG(vr_am_arm);
+    const float most = 0.9f * agArmOf(1.f);
     const AgV   shL = AGV(vr_am_sh_l), shR = AGV(vr_am_sh_r);
     for (float i = 0; i < 3; i++)
     {
@@ -1145,7 +1150,7 @@ void agArmsOne(edict_t* g, edict_t* p, float left, float a, AgV tl) // VR_AGP_Ar
     (void)g;
     agGeo(p);
     const AgV   sh    = left != 0.f ? AGV(vr_am_sh_l) : AGV(vr_am_sh_r);
-    const float arm   = AG(vr_am_arm);
+    const float arm   = agArmOf(left);
     const float reach = arm + 2.f;
     const AgV   side  = left != 0.f ? AgV{0.f, 1.f, 0.f} : AgV{0.f, -1.f, 0.f};
     const AgV   sh2   = sh - AgV{0.f, 0.f, 3.f} * (arm / 16.7f);
@@ -2060,7 +2065,7 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         AGSET(vr_agp_ell, ell);
     }
     const AgV   sh   = AGV(vr_am_sh_l);
-    const float most = (0.93f * AG(vr_am_arm) + 2.5f) *
+    const float most = (0.93f * agArmOf(1.f) + 2.5f) *
                        (agMax(1.f, stretch) +
                         za::clamp(vr_agarms_stretch_base.value, 0.f, 0.5f)); // (and the clients' base stretch: dazzle6)
     if (agVlen(at - sh) > most)
@@ -2288,11 +2293,12 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     }
     if (agAnd(AG(vr_agp_flags), agfLeft) != 0.f)
     {
-        grip   = handL * AG(vr_agp_wl) + AGV(vr_agp_vl);
-        fromSh = grip - (AGV(vr_am_sh_l) + moved);
-        if (agVlen(fromSh) > most)
+        grip              = handL * AG(vr_agp_wl) + AGV(vr_agp_vl);
+        fromSh            = grip - (AGV(vr_am_sh_l) + moved);
+        const float mostL = 0.93f * agArmOf(1.f) + 2.5f; // (rigauto3: its own arm's)
+        if (agVlen(fromSh) > mostL)
         {
-            AGSET(vr_agp_vl, AGV(vr_am_sh_l) + moved + agNormalize(fromSh) * most - handL * AG(vr_agp_wl));
+            AGSET(vr_agp_vl, AGV(vr_am_sh_l) + moved + agNormalize(fromSh) * mostL - handL * AG(vr_agp_wl));
         }
     }
     agBody(g);

@@ -1014,6 +1014,14 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_agarms_retarget: the crossbow knight's weapon holds moved so one AD Knight pose key bends his elbows "
                   "as it bends the death guard's (his right forearm is shorter in AD's mesh); off: the key's places as they "
                   "are, his elbows straighter."),
+        toggle("Armed Humanoids: Rig-Derived Base Pose", vr_agpose_rigbase)
+            .help("vr_agpose_rigbase (rigauto3): the base pose under the pose keys takes each kind's shoulders, arms and rest "
+                  "grips from its rig (the grunt's grips carried to it as a share of each arm's reach, its chest's forward "
+                  "clearance); off: the numbers typed per kind, as before. His keys are tuned on the typed ones."),
+        toggle("Armed Humanoids: Every Kind Posed by the Grunt's Keys", vr_agpose_carry)
+            .help("vr_agpose_carry (rigauto3, a measure): every kind takes the grunt's pose key of the same pose, its places "
+                  "scaled by each arm's reach when the Rig-Derived Base Pose is on: how a new kind looks with no keys of "
+                  "its own. Off: each kind's own keys."),
         slider("Monsters' Thinks Spread over Frames", vr_think_spread, 0.f, 32.f, 1.f, "%.0f")
             .help("vr_think_spread: a server frame runs at most 12 monsters' thinks; the rest wait a frame (each at most "
                   "vr_think_spread_frames, 4) and run at that frame's time: a crowd woken together (a shot's noise) no "

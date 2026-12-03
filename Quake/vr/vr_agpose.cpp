@@ -1,6 +1,7 @@
 // vr_agpose.cpp -- armed humanoids' pose keys (vr_agpose.hpp).
 
 #include "vr_agpose.hpp"
+#include "vr_agrigbase.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -2539,7 +2540,17 @@ const char* poseTitle(int kind, int klass, int pose)
 bool get(int c, Key& out)
 {
     out = Key{};
-    c   = editTarget(c);
+    // vr_agpose_carry (rigauto3, a measure): another kind's key the grunt's of the same code, its places scaled by each
+    // arm's reach over the grunt's when vr_agpose_rigbase is on (agrigbase::carryScale; off: as they are)
+    if (agrigbase::carryOn() && c >= kindStride)
+    {
+        const int  kind = kindOf(c);
+        const bool got  = get(withinKind(c), out);
+        out.v[RPos] *= agrigbase::carryScale(kind, 0);
+        out.v[LPos] *= agrigbase::carryScale(kind, 1);
+        return got;
+    }
+    c = editTarget(c);
     if (c == agposeState.previewCode && c >= 0)
     {
         out = agposeState.previewKey;

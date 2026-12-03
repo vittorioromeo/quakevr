@@ -59,6 +59,10 @@ void prepare(const qmodel_t* model, const char* anchor);
 // this frame (blended towards the zero pose by `zeroBlend`). False for a model without Quake vertices.
 [[nodiscard]] bool posedVertices(const entity_t& ent, float zeroBlend, za::Vector<glm::vec3>& rest, za::Vector<glm::vec3>& now);
 
+// A Quake model file's rest pose (frame 0, a group's first pose; model units), read from the file (no model loaded):
+// the armed humanoids' rig-derived base pose measures its chest (vr_agrigbase.cpp). False: no such file (or broken).
+[[nodiscard]] bool restVertices(const char* modelName, za::Vector<glm::vec3>& out);
+
 // Developer commands for making weapon settings: vr_anchor_info <model> <x y z> (where it binds), vr_anchor_nearest
 // <model> <x> <y> <z> (the anchor of the surface point nearest a point).
 void registerCommands();

@@ -634,6 +634,18 @@ glm::vec3 posedVertex(const entity_t& ent, int vertex, float zeroBlend)
     return blendedVertex(ent, hdr, drawnOf(ent, hdr), CLAMP(0, vertex, hdr->numverts - 1), zeroBlend);
 }
 
+bool restVertices(const char* modelName, za::Vector<glm::vec3>& out)
+{
+    Mesh m;
+    out.clear();
+    if (!modelName || !loadMesh(modelName, m))
+    {
+        return false;
+    }
+    out = static_cast<za::Vector<glm::vec3>&&>(m.rest);
+    return !out.empty();
+}
+
 bool posedVertices(const entity_t& ent, float zeroBlend, za::Vector<glm::vec3>& rest, za::Vector<glm::vec3>& now)
 {
     rest.clear();
