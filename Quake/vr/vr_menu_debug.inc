@@ -1290,6 +1290,11 @@ za::Vector<Item> pageDebugReports()
             .help("vr_reloadstudio strip: with a gun in one hand and the other empty, a screenshot from the Reload Studio's orbit "
                   "camera of its lock on each key, then of a real reload held at each key's end: the same keys side by side "
                   "(Misc/quakevr/reloadstudio_strip.sh lays them out). Ends on reloadstudio_strip: N passed, M failed."),
+        command("Death Studio", "vr_deathstudio")
+            .help("vr_deathstudio: the humanoids' active-ragdoll deaths in an ImGui window over play (flat screen; it "
+                  "loads the test hall): pick a humanoid, a place and a cause, Play / Replay, slow motion, pause and step, "
+                  "the behaviours that ran and the channels over time, Intensity, Duration, Force and each behaviour's "
+                  "settings, Save as Defaults for Review."),
         command("Reload Studio", "vr_reloadstudio")
             .help("vr_reloadstudio: the procedural reloads' keyframes in an ImGui window over play (flat screen): pick a gun, "
                   "play, pause, step or scrub its keys, edit each key's times, ease, the gun's tilt, the free hand's offset and "
