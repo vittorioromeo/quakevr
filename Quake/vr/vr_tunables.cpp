@@ -38,6 +38,7 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api_client.h"
+#include "vr_configsave.hpp"
 
 namespace qvr
 {
@@ -771,48 +772,59 @@ extern "C" int VR_TunablesWrite(void)
     {
         return 1;
     }
-    const za::String path = filePath();
-    if (!overrideCount)
+    // The text built here, written at once or on a Save Default's job (vr_configsave.cpp); written as clean from now (a
+    // constant set before the job is done marks it again), dirty again if the write fails.
+    configsave::File file;
+    file.path   = filePath();
+    file.name   = "tunables.cfg";
+    file.remove = overrideCount == 0;
+    file.count  = overrideCount;
+    file.report = [](const configsave::File& f)
     {
-        if (Sys_FileType(path.cStr()) == FS_ENT_FILE)
+        switch (f.outcome)
         {
-            Sys_remove(path.cStr());
-            Con_Printf("Removed tunables.cfg (no tuning constant off its default)\n");
+            case configsave::Outcome::Written:
+                Con_Printf("Wrote tunables.cfg (%d tuning constant%s)\n", f.count, f.count == 1 ? "" : "s");
+                break;
+            case configsave::Outcome::Removed:
+                Con_Printf("Removed tunables.cfg (no tuning constant off its default)\n");
+                break;
+            case configsave::Outcome::Absent:
+                break;
+            case configsave::Outcome::NotOpened:
+                fileDirty = true;
+                Con_Printf(
+                    "\x02"
+                    "Couldn't write tunables.cfg\n");
+                break;
+            case configsave::Outcome::NotWritten:
+                fileDirty = true;
+                Con_Printf(
+                    "\x02"
+                    "Couldn't write tunables.cfg (the disk full?): the file was kept as it was\n");
+                break;
         }
-        fileDirty = false;
-        return 1;
-    }
-    const za::String tmp = path + ".tmp";
-    FILE*            f   = Sys_fopen(tmp.cStr(), "w");
-    if (!f)
+    };
+    if (!file.remove)
     {
-        Con_Printf(
-            "\x02"
-            "Couldn't write tunables.cfg\n");
-        return 0;
-    }
-    fprintf(f,
-            "// tunables.cfg -- Quake VR's tuning constants set off their defaults (tune; Debug > Tunables), written at "
-            "quit\n// and read at start after the config. Misc/quakevr/tune_promote.py makes them the shipped "
-            "defaults.\n");
-    for (int id = 0; id < tunableCount; id++)
-    {
-        if (overrides[id])
+        file.text =
+            "// tunables.cfg -- Quake VR's tuning constants set off their defaults (tune; Debug > Tunables), "
+            "written at quit\n// and read at start after the config. Misc/quakevr/tune_promote.py makes them "
+            "the shipped defaults.\n";
+        for (int id = 0; id < tunableCount; id++)
         {
-            fprintf(f, "tune %s \"%s\"\n", tunables[id].name, overrides[id]);
+            if (overrides[id])
+            {
+                file.text += "tune ";
+                file.text += tunables[id].name;
+                file.text += " \"";
+                file.text += overrides[id];
+                file.text += "\"\n";
+            }
         }
-    }
-    if (ferror(f) | fclose(f) || Sys_ReplaceFile(tmp.cStr(), path.cStr()) != 0)
-    {
-        Con_Printf(
-            "\x02"
-            "Couldn't write tunables.cfg (the disk full?): the file was kept as it was\n");
-        Sys_remove(tmp.cStr());
-        return 0;
     }
     fileDirty = false;
-    Con_Printf("Wrote tunables.cfg (%d tuning constant%s)\n", overrideCount, overrideCount == 1 ? "" : "s");
-    return 1;
+    return configsave::write(ZA_MOVE(file)) ? 1 : 0;
 }
 
 // Cvar_SetQuick of a cvar never registered: a tuning constant's stand-in (a Tunables page row) sets the constant.

@@ -35,6 +35,8 @@ Flat-screen or VR: cut the CUT ME rope with the axe or the sword, tilting the bl
 Flat-screen or VR: lift a crate with the toolgun's physgun, then switch to another weapon while still holding it: the crate drops instead of staying stuck in mid-air. {tags:vr,flatscreen} {test:toolgun_fire}
 VR: on vrropes, reach up slowly for a hanging rope and grip it: the open hand no longer pushes it out of reach (a fast swat still pushes it; Climbing > Rope Hand Push Speed, 120) {tags:vr} {test:ropecut}
 Flat-screen or VR: with the rocket launcher in both hands, walk into a rope, then jump off: the off hand goes back onto the grip with you, not left hanging where the rope was {tags:vr,flatscreen,weapons} {test:ropecut}
+Flat-screen or VR: with Upscaling set to DLSS, open Graphics > Scaling and type in the menu's Search in a headset session: the page opens with no pause (DLSS no longer starts just to show its row's help). {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: press Save Default twice (Menu Detail: Developer) and use Debug > Save My Settings as Defaults: no hitch on the press, the console says "Saved your settings to disk" and, a few frames later, "Saved N settings for review"; quit and check ironwail.cfg kept your changes. {tags:vr,flatscreen} {test:hub_start}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

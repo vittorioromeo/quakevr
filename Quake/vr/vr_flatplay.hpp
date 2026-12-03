@@ -13,7 +13,7 @@
 #pragma once
 
 #include "cvar_type.h"
-#include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
+#include "cfgtext.h" // the config's text (writeSeatPadKeys)
 #include "vr_tunables_api.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -445,7 +445,7 @@ void resetPadKeys();
 // whether it has them, written to the config (seat_flatkey lines, Key_SeatWriteBindings), the config's command.
 void               seatPadKeysClear(int s);
 [[nodiscard]] bool seatPadKeysOwn(int s);
-void               writeSeatPadKeys(FILE* f, int s);
+void               writeSeatPadKeys(cfgtext_t* f, int s);
 void               seatFlatKey_f();
 // Once (vr_flat_pad_defaults_version): a config whose flat key has keys of its own but no gamepad button gets its
 // default's button where no other flat key has it; a gamepad's alt layer and scoreboard binds where unbound.

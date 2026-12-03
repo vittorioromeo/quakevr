@@ -353,7 +353,9 @@ void testFrame();
 
 const char* unavailableReason()
 {
-    return reason(static_cast<int>(vr_flat_upscale.value) == kUpscaleDlss);
+    // (only the cheap checks: building a menu row (the Scaling page, Search, the Save Default warm-up) never starts NGX,
+    // about 3 s, also in a headset session; flat-screen rendering starts it (active()), then its result shows here)
+    return reason(false);
 }
 
 bool active()
@@ -394,9 +396,13 @@ const FrameInputs* frameInputs()
     return d.drawn ? &d.frame : nullptr;
 }
 
-const void* moduleApi()
+const void* moduleApi(bool start)
 {
 #ifdef QVR_DLSS
+    if (!start)
+    {
+        return d.startTried && !reason(false) ? d.api : nullptr; // (NGX already started, done and fine)
+    }
     return !reason() ? d.api : nullptr;
 #else
     return nullptr;
@@ -694,6 +700,9 @@ void registerCommands()
                    d.fails);
     });
     Cmd_AddCommand("vr_dlss_probe", [] { d.probe = true; });
+    // vr_dlss_started: whether NGX's start was tried yet ("dlss_started: 0|1"; never for a menu row's look:
+    // dlssrows_test.sh, leftovers1203)
+    Cmd_AddCommand("vr_dlss_started", [] { Con_Printf("dlss_started: %d\n", d.startTried ? 1 : 0); });
     // vr_dlss_test <frames>: that many views, then the verdict (finishTest)
     Cmd_AddCommand("vr_dlss_test",
                    []

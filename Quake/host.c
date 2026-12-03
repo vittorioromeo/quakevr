@@ -416,6 +416,7 @@ static qboolean Host_WriteConfigurationAsSeat1 (const char *name);
 // vr_seatlook.cpp, is in the cvars only while that seat is current; its own lines follow its seat_bind lines)
 qboolean Host_WriteConfigurationToFile (const char *name)
 {
+	VR_ConfigSaveWait (1); // QVR: a Save Default's write still under way finished first (vr/vr_configsave.cpp)
 	const int was = CL_SeatSet (0);
 	const qboolean ok = Host_WriteConfigurationAsSeat1 (name);
 	CL_SeatSet (was);
@@ -425,7 +426,7 @@ qboolean Host_WriteConfigurationToFile (const char *name)
 static qboolean Host_WriteConfigurationAsSeat1 (const char *name)
 // QVR END
 {
-	FILE	*f;
+	cfgtext_t	*f; // QVR: the config's text, built in memory (cfgtext.h), then written (VR_ConfigFileWrite)
 
 // dedicated servers initialize the host but don't parse and set the
 // config.cfg cvars
@@ -434,20 +435,11 @@ static qboolean Host_WriteConfigurationAsSeat1 (const char *name)
 		char fullname[MAX_OSPATH];
 		const qboolean mainconfig = !strcmp (name, CONFIG_NAME); // QVR: merged with another copy's changes
 		q_snprintf (fullname, sizeof (fullname), "%s/%s", com_gamedir, name);
-		// QVR BEGIN: written to a temporary file, then put in place in one step: a full disk, a failed write...
+		// QVR BEGIN: another copy's changes merged; the text built in memory
 		if (mainconfig)
 			VR_ConfigMergeOthers (fullname);
-		// QVR: written to a temporary file, then put in place in one step: a full disk, a failed write or a crash while
-		// writing never leaves a half-written config (the settings lost at the next start, then saved so)
-		char tmpname[MAX_OSPATH + 8];
-		q_snprintf (tmpname, sizeof (tmpname), "%s.tmp", fullname);
-		f = Sys_fopen (tmpname, "w");
+		f = VR_CfgTextNew (); // QVR: the text in memory, written whole by VR_ConfigFileWrite
 		// QVR END
-		if (!f)
-		{
-			Con_Printf ("Couldn't write %s.\n", name);
-			return false; // QVR: the caller told of a failed write
-		}
 
 		//VID_SyncCvars (); //johnfitz -- write actual current mode to config file, in case cvars were messed with
 
@@ -464,25 +456,17 @@ static qboolean Host_WriteConfigurationAsSeat1 (const char *name)
 		// QVR END
 
 		//johnfitz -- extra commands to preserve state
-		fprintf (f, "vid_restart\n");
-		if (CL_SeatInputOf (0)->mlook.state & 1) fprintf (f, "+mlook\n"); // QVR: seat 0's (the config is the first player's)
+		CfgText_Printf (f, "vid_restart\n"); // QVR: into the text
+		if (CL_SeatInputOf (0)->mlook.state & 1) CfgText_Printf (f, "+mlook\n"); // QVR: seat 0's (the config is the first player's)
 		//johnfitz
 
-		// QVR BEGIN: written to a temporary file, then replacing the config in one step
-		if (ferror (f) | fclose (f) || Sys_ReplaceFile (tmpname, fullname) != 0) // QVR: written to a temporary file, then replacing the config in one step
-		{
-			Con_Printf ("\x02" "Couldn't write %s (the disk full?): the file was kept as it was\n", name);
-			Sys_remove (tmpname);
-			return false;
-		}
+		// QVR BEGIN: written to a temporary file, then replacing the config in one step (a full disk, a failed write or
+		// a crash while writing never leaves a half-written config): here, or on a job during a Save Default
+		// (VR_ConfigFileWrite: "Wrote <name>." or why not, once written; vr/vr_configsave.cpp)
 		if (mainconfig)
-			VR_ConfigWritten (fullname);
+			VR_ConfigNoteLive (); // the settings as they are now, for VR_ConfigWritten once the file is in place
+		return VR_ConfigFileWrite (f, name, fullname, mainconfig) != 0; // QVR: the caller told of a failed write
 		// QVR END
-
-		Con_SafePrintf ("Wrote ");
-		Con_LinkPrintf (fullname, "%s", name);
-		Con_SafePrintf (".\n");
-		return true; // QVR: the caller told of a failed write
 	}
 	return false; // QVR: the caller told of a failed write
 }
@@ -577,6 +561,7 @@ config not loaded, or a write failed; each prints why but -noconfigwrite).
 */
 qboolean Host_WriteConfiguration (void) // QVR: whether the config was written
 {
+	VR_ConfigSaveWait (1); // QVR: a Save Default still under way finished first (quit, a game change: vr/vr_configsave.cpp)
 	// QVR BEGIN: a second copy of the game (the motion review's re-evaluation) leaves the config alone. -evalcopy implies
 	// -noconfigwrite: the copy is started with -evalcopy, so it never writes a config of its own (the line naming the
 	// implication is printed once, COM_CheckParmImplied).

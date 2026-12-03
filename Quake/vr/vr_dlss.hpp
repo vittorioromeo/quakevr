@@ -11,7 +11,8 @@ namespace qvr::dlss
 {
 
 // Why DLSS can't run here (the DLSS Mode row's help; nullptr: it can): not NVIDIA, no interop, the module missing,
-// nvngx_dlss.dll missing, NGX refusing (vr_nvidia_force_unavailable 1, 2, 5, 6 force the first four).
+// nvngx_dlss.dll missing, NGX refusing (vr_nvidia_force_unavailable 1, 2, 5, 6 force the first four). Never starts
+// NGX: its refusal shows once flat-screen rendering has started it.
 [[nodiscard]] const char* unavailableReason();
 
 // The window's view is upscaled by DLSS this frame (Upscaling DLSS, flat-screen play, available; splitscreen: each
@@ -77,8 +78,9 @@ struct FrameInputs
     float nearUnits = 0.f, farUnits = 0.f;
 };
 [[nodiscard]] const FrameInputs* frameInputs();
-// The DLSS module's table (const QvrDlssApi*) once NGX runs (nullptr: DLSS unavailable).
-[[nodiscard]] const void* moduleApi();
+// The DLSS module's table (const QvrDlssApi*) once NGX runs (nullptr: DLSS unavailable). `start`: NGX started first if
+// it hasn't been (else nullptr until something else has started it: a menu row's look never starts it).
+[[nodiscard]] const void* moduleApi(bool start = true);
 
 // VR_FlatRenderView's start: nothing drawn by DLSS yet this frame.
 void frameBegin();

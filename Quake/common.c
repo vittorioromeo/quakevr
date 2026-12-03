@@ -67,6 +67,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_progs.h"
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_content.h"
+#include "vr/vr_api_client.h" // VR_ConfigSaveWait
 #include "cvar_type.h"
 // QVR END
 
@@ -2902,6 +2903,7 @@ static void COM_SwitchGameInternal (const char *paths, qboolean vrCampaign)
 	CL_Disconnect ();
 	Host_ShutdownServer(true);
 
+	VR_ConfigSaveWait (0); // QVR: a Save Default's config write under way finished in the game folder it began in (vr/vr_configsave.cpp)
 	// Native selection preserves settings in memory and never writes a borrowed store folder.
 	if (!vrCampaign)
 		Host_WriteConfiguration ();

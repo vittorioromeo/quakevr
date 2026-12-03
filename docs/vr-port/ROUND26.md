@@ -18170,6 +18170,46 @@ should be no manual reload button whatsoever."
   as a gun lying about (VR_Reload_PropRound; re-seating goes the in-hand way, VR_Reload_HeldFrame's bracket). Knocking
   it out by a hit stays wpnany's (VR_Reload_HitFrame). Test 45 case "magazine": 33/0 (the mock's moves made instant
   for it: vr_mock_hand_glide is timed in real time).
+
+## leftovers1203: menu rows never start DLSS; Save Default's disk write on a job; the console's save warmed (branch agent/leftovers1203, 2026-12-03)
+
+Follow-ups to savelag ("Not done", "Seen, not changed" above). Measured in the mock, no-LTO release, low-impact mode:
+
+| what | before | after |
+|---|---|---|
+| Search's index with Upscaling DLSS, headset session (every page built) | 312 ms (NGX started) | 53 ms (as with DLSS off: 51-55) |
+| `vr_propose_defaults` / Debug > Save My Settings, first use: the command's frame | 41 ms | 4 ms |
+| ... its review file, a frame later once the pages are built (~12 frames of ~1 ms) | (in the 41) | 4.1 ms |
+| later uses: the command's frame / the review file's | 9-10 ms | 4 ms / 2.6-2.8 ms |
+
+- **DLSS:** `dlss::unavailableReason()` (the Scaling rows' help) asked with the cheap checks only (`reason(false)`: never
+  `dlssStart`); `dlssfg::unavailableReason()` likewise (`reason(false)`, `dlss::moduleApi(false)`: the module's table only
+  once NGX was started elsewhere); the Scaling page's `flatDlssOn` uses `dlss::chosen(false)`. Flat-screen rendering
+  (`dlss::active()`) still starts NGX; its refusal then shows in the rows. `vr_dlss_started` prints whether NGX's start
+  was tried. Not changed: Reflex's row (`reflex::unavailableReason`) still loads nvapi64.dll and calls NvAPI_Initialize
+  the first time (fast; no 3 s).
+- **The config's write:** its writers (Key_WriteBindings, Key_SeatWriteBindings, writeSeatPadKeys, VR_SeatLookWrite,
+  Cvar_WriteVariables, VR_ConfigWriteTables) write into a text in memory (`cfgtext_t`, Quake/cfgtext.h, `CfgText_Printf`:
+  the same format strings), and vr_configsave.cpp writes it whole through `<file>.tmp` + the replace (text mode: the same
+  bytes as fprintf wrote). tunables.cfg builds its text the same way (vr_tunables.cpp). At once for quit, a game change,
+  writeconfig; for a Save Default (`configsave::saveSoon`: the corner button, vr_propose_defaults) on a job, its results
+  taken on the main thread (`configsave::poll` in VR_HostFrameEnd, or `configsave::wait`): only then "Wrote ironwail.cfg.",
+  "Saved your settings to disk: ..." and the tracking (VR_ConfigWritten). The tracking's `here` values are noted when the
+  text is built (VR_ConfigNoteLive, after the test scene's settings are swapped back, as VR_ConfigWritten read them),
+  so a setting changed while the job runs still counts as changed. tunables.cfg is marked clean when queued, dirty
+  again if its write fails. Host_WriteConfiguration / Host_WriteConfigurationToFile wait for a save under way first
+  (`VR_ConfigSaveWait(1)`: quit, writeconfig, another save), a game change waits for its write (`VR_ConfigSaveWait(0)`).
+  Still on the main thread: the merge with another copy's changes (reads the file: 1.3-2.5 ms) and the text's build.
+- **vr_propose_defaults (console, Debug > Save My Settings):** saves at once (as above), then its review file follows once
+  the menu pages its paths walk are built, 1 ms of them a frame (menu::warmSettingPaths, as the corner button's armed
+  warm-up; 600 frames at most), or at once on quit / another save. The corner button still writes its review file in the
+  press's frame (its pages warmed while armed): 4 + ~2.7 ms.
+- **Fixed:** menu::forEachSettingPath (savelag) gathered its rows into a shadowed inner list and reported none: every
+  proposal row said "not in the menus". Now named again (checked by savecfg_test).
+- Tests: dlssrows_test.sh 1/0 (new: `dlss_started: 0` after Search's index with DLSS chosen); savecfg_test.sh 3/0
+  (now: the write is on its job right after the command, the files hold the changes, the review file names Autosave
+  Slots' menu path); config_sparse_test.sh 50/0 (trackedit's failed writes); tunables_test.sh 3/0 + 13/0;
+  seat_look_test.sh 19/0. Timings: scratch lo_timing.sh / lo_timing2.sh.
 ## bugsweep: the 1.2.0 list's failing tests, part one (branch agent/bugsweep, 2026-12-03)
 
 ## Upgrading from 1.1: its config and saves in 1.2 (branch agent/upgrade11, 2026-12-03)

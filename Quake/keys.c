@@ -942,18 +942,18 @@ Key_WriteBindings
 Writes lines containing "bind key value"
 ============
 */
-void Key_WriteBindings (FILE *f)
+void Key_WriteBindings (cfgtext_t *f) // QVR: into the config's text in memory (cfgtext.h)
 {
 	int	i;
 	char **bindings = Key_SeatOf (0)->bindings; // QVR: seat 0's, the config's (the other seats': the profiles' phase)
 
 	// unbindall before loading stored bindings:
 	if (cfg_unbindall.value)
-		fprintf (f, "unbindall\n");
+		CfgText_Printf (f, "unbindall\n"); // QVR: into the text
 	for (i = 0; i < MAX_KEYS; i++)
 	{
 		if (bindings[i] && *bindings[i]) // QVR: splitscreen: the bindings passed in (a seat's)
-			fprintf (f, "bind \"%s\" \"%s\"\n", Key_KeynumToString(i), bindings[i]);
+			CfgText_Printf (f, "bind \"%s\" \"%s\"\n", Key_KeynumToString(i), bindings[i]);
 	}
 	Key_SeatWriteBindings (f); // QVR: split20: seats 2-4's own controller bindings, once their players changed them
 	VR_SeatLookWrite (f); // QVR: splitmenu: seats 2-4's own looks (name, colours, Player Appearance), once changed

@@ -4576,7 +4576,7 @@ bool qvr::flatplay::seatPadKeysOwn(int s)
     return s > 0 && s < seat::maxSeats && seatPadKeys[s].has;
 }
 
-void qvr::flatplay::writeSeatPadKeys(FILE* f, int s)
+void qvr::flatplay::writeSeatPadKeys(cfgtext_t* f, int s)
 {
     if (!seatPadKeysOwn(s))
     {
@@ -4585,7 +4585,7 @@ void qvr::flatplay::writeSeatPadKeys(FILE* f, int s)
     for (int i = 0; i < static_cast<int>(za::getArraySize(flatKeyList)) && i < flatKeyMost; i++)
     {
         const int pad = seatPadKeys[s].pad[i];
-        fprintf(f, "seat_flatkey %d %s \"%s\"\n", s + 1, flatKeyList[i]->name, pad >= 0 ? Key_KeynumToString(pad) : "");
+        CfgText_Printf(f, "seat_flatkey %d %s \"%s\"\n", s + 1, flatKeyList[i]->name, pad >= 0 ? Key_KeynumToString(pad) : "");
     }
 }
 
