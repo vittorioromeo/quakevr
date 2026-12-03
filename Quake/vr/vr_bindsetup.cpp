@@ -557,7 +557,8 @@ Model shownModel()
     return panelModel != Model::Count ? panelModel : scr().shown;
 }
 
-constexpr float rowHeight   = 10.f; // the action list's rows (menu y)
+constexpr float rowHeight = 10.f; // the action list's rows (menu y)
+constexpr float columnInset = 8.f; // the page this far inside the content column's edges (the menus' lists': VR_MenuBounds)
 constexpr float labelHeight = 19.f; // two lines: the button's name, its action
 
 void buildSlots()
@@ -1385,6 +1386,87 @@ void padTest_f()
     t.verdict("flat_pad_test");
 }
 
+// vr_bindsetup_layout_test (vrbinds; Misc/quakevr/bindlayout_test.sh, headset and flat screen): every controller's page
+// (the keyboard's is Options > Controls, Ironwail's list, laid out in the menus' bounds) drawn within the menus' content
+// column (the VR menu style's centre region: every page's contents in it) and centred on it: its labels, title, model
+// arrows, hint and buttons. A page a frame (stepped at the end of drawScreen, the page laid out); ends with its verdict.
+struct LayoutTest
+{
+    int            model{-1}; // the page being checked; -1 not running
+    int            frames{0};
+    testkit::Tally tally;
+};
+
+LayoutTest layoutTest; // seat-shared: a test's own state
+
+// The next page from `from` on (not the keyboard's); Model::Count when none is left.
+Model layoutTestNext(int from)
+{
+    for (int m = from; m < static_cast<int>(Model::Count); m++)
+    {
+        if (static_cast<Model>(m) != Model::Keyboard)
+        {
+            return static_cast<Model>(m);
+        }
+    }
+    return Model::Count;
+}
+
+void layoutTestOpen(Model m)
+{
+    layoutTest.model  = static_cast<int>(m);
+    layoutTest.frames = 0;
+    if (m == Model::Count || !open(m))
+    {
+        layoutTest.model = -1;
+        layoutTest.tally.verdict("bindsetup_layout_test");
+    }
+}
+
+void layoutTest_f()
+{
+    if (seat::current().index > 0)
+    {
+        Con_Printf("vr_bindsetup_layout_test: seat 1's screen only\n");
+        return;
+    }
+    layoutTest = LayoutTest{};
+    layoutTestOpen(layoutTestNext(0));
+}
+
+// The page just drawn: its contents' extents (menu x) against the column's (x0..x1) and the canvas's (l..r).
+void layoutTestStep(float x0, float x1, float l, float r, bool column, float minX, float maxX)
+{
+    LayoutTest& t = layoutTest;
+    if (t.model < 0 || seat::current().index > 0)
+    {
+        return;
+    }
+    if (t.frames++ < 1) // (its first frame: opened while another page drew)
+    {
+        return;
+    }
+    const char* id  = modelId(static_cast<Model>(t.model));
+    const float mid = (x0 + x1) * 0.5f;
+    if (column)
+    {
+        t.tally.check(minX >= x0 && maxX <= x1,
+                      "bindsetup_layout_test",
+                      va("%s: within the content column (%.0f..%.0f in %.0f..%.0f)", id, minX, maxX, x0, x1));
+        t.tally.check(za::fabs((minX + maxX) * 0.5f - mid) <= 4.f,
+                      "bindsetup_layout_test",
+                      va("%s: centred on the column (middle %.1f, the column's %.1f)", id, (minX + maxX) * 0.5f, mid));
+    }
+    else
+    {
+        Con_Printf("bindsetup_layout_test: %s: no content column (the VR menu style off): the canvas only\n", id);
+    }
+    t.tally.check(minX >= l && maxX <= r,
+                  "bindsetup_layout_test",
+                  va("%s: on the canvas (%.0f..%.0f in %.0f..%.0f)", id, minX, maxX, l, r));
+    layoutTestOpen(layoutTestNext(t.model + 1));
+}
+
 // vr_menu_pad_test (padflat; Misc/quakevr/flatpad_test.sh, flat screen): the menus' gamepad cursor on this screen with
 // an Xbox pad shown, a stage a frame (stepped at the end of VR_BindSetup_Draw, the labels laid out): the stick moves
 // it, it is steered onto B's label and A clicks (the action list opens), the d-pad steps the labels and hides it.
@@ -1901,6 +1983,7 @@ void registerCommands()
     Cmd_AddCommand("vr_bindsetup_test", bindTest_f);
     Cmd_AddCommand("vr_flat_pad_test", padTest_f);
     Cmd_AddCommand("vr_menu_pad_test", menuPadTest_f);
+    Cmd_AddCommand("vr_bindsetup_layout_test", layoutTest_f);
     Cmd_AddCommand("vr_menu_pad_report", menuui::padCursorReport);
 }
 
@@ -1936,6 +2019,8 @@ void drawScreen()
     const float k = Draw_MenuStretch();
     float       l = canvL + 8.f, r = canvR - 8.f;
     float       t = canvT + 4.f, b = canvB - 4.f;
+    float       colL = 0.f, colR = -1.f, colT = 0.f, colB = -1.f;
+    bool        hasColumn = false;
     if (!scr().inSeat)
     {
         int left, top, width, height;
@@ -1961,6 +2046,18 @@ void drawScreen()
             {
                 r = za::min(r, vx - 4.f);
             }
+        }
+        // vrbinds (his note 12-03 00:39: "not centered and exceeds the boundaries of the center region"): within the
+        // content column (the VR menu style's centre region, a little inside its edges as the menus' lists) and centred
+        // on it, as wide as the room left on its narrower side allows.
+        if (menuui::contentColumn(colL, colR, colT, colB))
+        {
+            hasColumn          = true;
+            const float mid    = (colL + colR) * 0.5f;
+            const float inside = (colR - colL) * 0.5f - columnInset;
+            const float half   = za::max(za::min(inside, za::min(mid - l, r - mid)), 100.f);
+            l                  = mid - half;
+            r                  = mid + half;
         }
     }
     else
@@ -2030,7 +2127,26 @@ void drawScreen()
     }
 
     drawList(l, t, w, b);
-    menuPadStep(); // (vr_menu_pad_test, a stage a frame)
+    menuPadStep();             // (vr_menu_pad_test, a stage a frame)
+    if (layoutTest.model >= 0) // (vr_bindsetup_layout_test: what was drawn, its extents)
+    {
+        const float titleHalf = (seat::inPlay() > 1 ? 30.f : 19.f) * 4.f; // (the title's: "Controller Bindings[ - Player N]")
+        float minX = za::min(cx - titleHalf, scr().prevModel.x0), maxX = za::max(cx + titleHalf, scr().nextModel.x1);
+        const float hintHalf = static_cast<float>(ZA_STRLEN(hint)) * 3.f;
+        minX                 = za::min(minX, cx - hintHalf);
+        maxX                 = za::max(maxX, cx + hintHalf);
+        for (const Label& lb : scr().labels)
+        {
+            minX = za::min(minX, lb.x0);
+            maxX = za::max(maxX, lb.x1);
+        }
+        if (!scr().inSeat)
+        {
+            minX = za::min(minX, scr().resetButton.x0);
+            maxX = za::max(maxX, scr().backButton.x1);
+        }
+        layoutTestStep(colL, colR, canvL, canvR, hasColumn, minX, maxX);
+    }
 }
 } // namespace qvr::bindsetup
 
