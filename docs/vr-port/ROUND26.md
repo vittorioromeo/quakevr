@@ -18187,3 +18187,36 @@ across play modes (the findings and proposals: the audit report the coordinator 
   clears it after the loop. Before, the first victim's T_DamageDeal cleared it (a trigger_explosion later in the same
   blast took nothing), and a victim routed past T_DamageDeal (AD's monsters) left it up, so the next bullet counted as a
   blast (blast gore and wound). Test: `vr_systems_test 52` (vr_sysaudit_test.cpp, synchronous, any map): 2/0.
+## Cut rope ends look cut: a slanted face of lighter fibres and a short fray (branch agent/ropefray, 2026-12-03)
+
+His words: "The cut end of a rope should look slightly frayed and should look like, you know, it was cut by a blade."
+
+- **The face.** A blade's cut (vr_climbrope_cut.inc `cutFace`) is the plane it swept: its line (the hand's grip to its
+  tip, CutAsk::edge, from cutCheck) and its motion; slanted at most 55 degrees from straight across. A stab along the
+  blade, or a cut with no blade (tests' direct cuts): straight. Both parts get it: the part above at its last point, the
+  part past it (facing the other way) at its cut point (its last when turned round to hang from the far end). Ends cut
+  before stay with the part that keeps them (a rope can be cut at both ends). Server: `Rope::face[2]` (world normal out
+  of the rope, zero not cut) carried round with its end's direction each step (`carryFaces`: keeps its slant).
+- **The look (client).** QVR_SVC_CLIMBROPE flags 32/64 (first/last end cut) + the face's normal (3 shorts each). After
+  coil::Cord's rings, `appendCutEnds` (vr_climbrope.cpp) adds to the rope's own tube: the end ring slanted to the face,
+  the face as a disc (lighter, paler inner fibres: speckled fibre ends, the braid's strand seams where its grooves meet
+  the face, a darker skin round the rim), and 6 thin tapering loose fibres splaying past it (0.2-0.5 out, 1.1-2.3 radii
+  long), bent back by the end's smoothed speed and swaying a little on their own. Islands joined by rings of no radius
+  (no pixels); the uncut last end of a cut piece is rounded off. ~30 extra rings an end, no allocation (the scratch),
+  one draw as before. The tube shader (vr_gfx_gl.cpp, desktop and GLES alike): across.w packs the slant, lampDir.w the
+  ring's kind (face +-(10 + radius), fibre 2); the fragment's `cutShade`. Other tubes (chains, cords) set both 0:
+  unchanged. Chains and poles are never cut.
+- **Saves:** new entity field `rope_cut` (game_fields.h 4394, a vector: x/y each end's face as its slant in whole
+  degrees + where round its end it leans, z cut). A loaded part is `cut` again (climbable only where it hangs: before,
+  a hung cut part was climbable everywhere after a load).
+- **Test:** `vr_rope_cut_test` 27/0 (was 17): the axe's sweep now with its blade slanted 30 degrees: the rope above's
+  bottom and the loose part's top cut at 30 +-6 (31 measured), facing apart, their other ends not, their entities'
+  rope_cut the same; the strung rope's cut: straight, at the hung part's last point; then saved and loaded (save
+  `vr_rope_cut_test` in the game folder): the same number of cut ends, 30-degree faces at the same ends, still cut /
+  loose. `vr_rope_cut_test shots`: close-ups of both cut ends (hanging, then loose on the floor) before the save.
+- **Loose parts saved as they lie** (fixed; before, one lying on the floor loaded hung from its first point, every point
+  clamped to the floor under it: squashed into one point). Just before a save's snapshot (host_cmd.c ->
+  `VR_ClimbRopeBeforeSave`, `saveShapes`) each loose cut rope's points go into its entity's new string field
+  `rope_shape` ("x y z" each, tenths; game_fields.h 4397; other ropes' cleared); make() takes them back when all are
+  there (else hangs it as before). Test: after the load the loose part's points within 1 unit of where they were, and
+  the client draws it spread out with its cut end's face (27/0).

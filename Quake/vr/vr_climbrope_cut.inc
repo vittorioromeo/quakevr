@@ -31,6 +31,13 @@ void cutFields(edict_t* e, const Rope& r)
     set(f.rope_damping, r.params.damping);
     set(f.rope_pinned, r.loose ? -1.f : 0.f);
     set(f.rope_slack, 0.f);
+    if (f.rope_cut >= 0) // (ropefray: its cut ends' faces, as slanted from its ends)
+    {
+        float* v = progs::fieldPtr(e, f.rope_cut);
+        v[0]     = faceCode(r.face[0], endOut(r.p, 0));
+        v[1]     = faceCode(r.face[1], endOut(r.p, 1));
+        v[2]     = r.cut ? 1.f : 0.f;
+    }
     if (f.rope_end >= 0)
     {
         float* v = progs::fieldPtr(e, f.rope_end);
@@ -90,6 +97,30 @@ void cutReleased(int client, int hand, float s, void* context)
     return len > 1e-3f && za::fabs(ab.z) >= za::cos(glm::radians(most)) * len - 1e-4f && r.p[j].z < r.top.z;
 }
 
+// (ropefray) The face a blade going `vel` along its line `edge` (unit, zero unknown) cuts across a rope going `along`
+// (unit) there: the plane it swept, slanted at most cutSlantMost from straight across; its normal along `along`. A
+// stab along the blade's own line, or no blade known: straight across.
+constexpr float         cutSlantMost = 55.f;
+[[nodiscard]] glm::vec3 cutFace(const glm::vec3& vel, const glm::vec3& edge, const glm::vec3& along)
+{
+    glm::vec3   n   = glm::cross(vel, edge);
+    const float len = glm::length(n);
+    if (len < 1e-3f || len < 0.2f * glm::length(vel))
+    {
+        return along;
+    }
+    n /= len;
+    n             = glm::dot(n, along) < 0.f ? -n : n;
+    const float c = glm::dot(n, along), most = glm::radians(cutSlantMost);
+    if (c < za::cos(most))
+    {
+        const glm::vec3 side = n - along * c;
+        const float     sl   = glm::length(side);
+        n                    = sl > 1e-4f ? along * za::cos(most) + side / sl * za::sin(most) : along;
+    }
+    return n;
+}
+
 // Cut `c`: rope c.rope parted at its piece c.piece, c.t along it. False: not cut (too near an end, no entity left).
 bool cutRope(const CutAsk& c)
 {
@@ -113,6 +144,12 @@ bool cutRope(const CutAsk& c)
     }
     const bool      anchored = !rp->loose && rp->params.pinned; // (its far end held: the part hangs from there)
     const glm::vec3 at = glm::mix(rp->p[j], rp->p[j + 1], t), atPrev = glm::mix(rp->prev[j], rp->prev[j + 1], t);
+    // (ropefray) The cut face, its normal out of the part above (along the rope there); the part's the other way. The
+    // rope's ends cut before stay with the parts that keep them.
+    const glm::vec3 piece   = rp->p[j + 1] - rp->p[j];
+    const glm::vec3 along   = glm::length(piece) > 1e-4f ? glm::normalize(piece) : glm::vec3{0.f, 0.f, -1.f};
+    const glm::vec3 faceUp  = cutFace(c.vel, c.edge, along);
+    const glm::vec3 lastWas = rp->face[1];
 
     // The part past the cut: from the cut to the far end (turned round when it hangs from that end).
     Rope part;
@@ -155,9 +192,15 @@ bool cutRope(const CutAsk& c)
         part.pinned[k] = anchored && k == 0 ? 1 : 0;
         part.kick[k]   = glm::vec3{0.f};
     }
-    part.from   = part.p;
-    part.top    = part.p[0];
-    part.bottom = part.p[m - 1];
+    part.from    = part.p;
+    part.top     = part.p[0];
+    part.bottom  = part.p[m - 1];
+    part.face[0] = anchored ? lastWas : -faceUp; // (turned round: its first point the old far end)
+    part.face[1] = anchored ? -faceUp : lastWas;
+    for (int e = 0; e < 2; e++)
+    {
+        part.faceDir[e] = endOut(part.p, e);
+    }
     part.sentAt = -1e9;
     if (rp->carryClient >= 0 && static_cast<za::SizeT>(rp->carryPoint) > j)
     {
@@ -203,6 +246,9 @@ bool cutRope(const CutAsk& c)
     r.cut           = true;
     r.monkey        = false;
     r.bottom        = at;
+    r.face[1]       = faceUp;
+    r.faceDir[0]    = endOut(r.p, 0);
+    r.faceDir[1]    = endOut(r.p, 1);
     r.asleep        = false;
     r.stillFor      = 0.f;
     if (r.rider.client >= 0 && r.rider.sLow > sCut)
@@ -228,17 +274,60 @@ bool cutRope(const CutAsk& c)
     cutsDone++;
     if (vr_rope_debug.value > 0.f)
     {
-        Con_Printf("ropecut: rope %d cut %.0f along (of %.0f) by %d's %s hand: part %d, %.0f long, %s\n",
-                   c.rope,
-                   sCut,
-                   total,
-                   c.player,
-                   c.hand ? "main" : "off",
-                   num,
-                   made.params.length,
-                   anchored ? "hung from the far end" : "loose");
+        Con_Printf(
+            "ropecut: rope %d cut %.0f along (of %.0f), its face slanted %.0f deg, by %d's %s hand: part %d, %.0f "
+            "long, %s\n",
+            c.rope,
+            sCut,
+            total,
+            faceSlant(faceUp, along),
+            c.player,
+            c.hand ? "main" : "off",
+            num,
+            made.params.length,
+            anchored ? "hung from the far end" : "loose");
     }
     return true;
+}
+
+// (ropefray) Before a save (VR_ClimbRopeBeforeSave): each loose cut rope's points into its entity's rope_shape ("x y z"
+// each, tenths of a unit), so that a load makes it again as it lay (make: shapeOf), its cut ends where they were;
+// other ropes' cleared (made again as before). A new string each save (the map's strings: freed with it).
+void saveShapes()
+{
+    const int ofs = progs::fields().rope_shape;
+    if (ofs < 0)
+    {
+        return;
+    }
+    for (const auto& kv : ropes)
+    {
+        edict_t*    e = EDICT_NUM(kv.first);
+        const Rope& r = kv.second;
+        if (!r.loose || r.p.size() < 2)
+        {
+            progs::fieldInt(e, ofs) = 0;
+            continue;
+        }
+        char      text[maxPieces * 40 + 64];
+        za::SizeT used = 0;
+        text[0]        = '\0';
+        for (za::SizeT i = 0; i < r.p.size() && used + 48 < sizeof(text); i++)
+        {
+            const int n = q_snprintf(text + used,
+                                     sizeof(text) - used,
+                                     "%s%.1f %.1f %.1f",
+                                     i ? " " : "",
+                                     r.p[i].x,
+                                     r.p[i].y,
+                                     r.p[i].z);
+            used += n > 0 ? static_cast<za::SizeT>(n) : 0;
+        }
+        char*     copy = nullptr;
+        const int str  = PR_AllocString(static_cast<int>(used) + 1, &copy);
+        q_strlcpy(copy, text, used + 1);
+        progs::fieldInt(e, ofs) = str;
+    }
 }
 
 // The frame's cuts (touchRope's asks), after every rope was stepped.
@@ -309,7 +398,9 @@ void takeLoose()
 // and doesn't cut it (blunt); the axe at 100 units/s pushes it and doesn't cut it (too slow); at 600 it cuts it where
 // its head meets it: the part below falls loose (not climbable), the rope above hangs on (climbable). A rope strung
 // level, cut near its start: the part past the cut hangs from the far end and swings down (climbable once it hangs);
-// one strung just over the floor, cut: the part lying on the floor is not climbable.
+// one strung just over the floor, cut: the part lying on the floor is not climbable. (ropefray) The axe's blade slanted
+// 30 degrees: both parts' cut ends slanted so (Rope::face), kept in their entities (rope_cut) and after a save and
+// load. "vr_rope_cut_test shots": close-ups of the axe's two cut ends (screenshots) before the save.
 struct CutTest
 {
     int                   stage{0}; // 0 off
@@ -320,6 +411,11 @@ struct CutTest
     glm::vec3             spot{0.f};
     float                 z0{0.f}, lowest{0.f};
     za::Vector<glm::vec3> was;
+    // (ropefray) The axe's cut rope's two parts (the one above, the loose one), the cut ends of all ropes and the
+    // world count (hopTest.worlds) when it was saved, the shots asked for (vr_rope_cut_test shots) and their place.
+    int       upper{0}, lower{0}, cutEnds{0}, worlds{0};
+    bool      shots{false};
+    glm::vec3 shotAt{0.f};
 };
 CutTest               cutTest; // seat-shared: a test's state
 constexpr const char* cutTestName   = "vr_rope_cut_test";
@@ -345,12 +441,13 @@ void cutTestEnd(CutTest& t)
 // This frame's blade, swept `speed` units/s along +x across the rope at `spot` (height `z`), `f` frames into the sweep,
 // `from` units before it at the start: its line across the rope (along y, the rope 75% of the way from its grip), as
 // the player's main hand's (handpos, muzzlepos) holding `model` (null: no player's).
-void cutTestBlade(const glm::vec3& spot, float z, float speed, int f, float from, const char* model)
+// (ropefray) `rise`: its tip that much higher than its grip (a slanted blade: a slanted cut).
+void cutTestBlade(const glm::vec3& spot, float z, float speed, int f, float from, const char* model, float rise = 0.f)
 {
     testTouchers.list.clear();
     testTouchers.points.clear();
     const float     x    = spot.x - from + speed * static_cast<float>(f) / 72.f;
-    const glm::vec3 grip = {x, spot.y - 30.f, z}, tip = {x, spot.y + 10.f, z};
+    const glm::vec3 grip = {x, spot.y - 30.f, z}, tip = {x, spot.y + 10.f, z + rise};
     testTouchers.points.pushBack(grip);
     testTouchers.points.pushBack(tip);
     box3d::RopeToucher b;
@@ -379,6 +476,67 @@ void cutTestBlade(const glm::vec3& spot, float z, float speed, int f, float from
         }
     }
     testTouchers.list.pushBack(b);
+}
+
+// (ropefray) The axe's slanted blade (cutTestBlade's rise: 40 x tan 30 degrees) and the cut face it makes.
+constexpr float cutTestRise       = 23.094f;
+constexpr float cutTestSlant      = 30.f; // degrees from straight across the rope
+constexpr float cutTestSlantSlack = 6.f;  // (the rope pushed a little off straight down before it parts)
+
+// (ropefray) The slant of end `e`'s cut face of `r` from its end's direction (degrees); -1: not cut (or no rope).
+[[nodiscard]] float cutTestSlantOf(const Rope* r, int e)
+{
+    return r && r->face[e] != glm::vec3{0.f} ? faceSlant(r->face[e], endOut(r->p, e)) : -1.f;
+}
+
+// (ropefray) ... as rope entity `num`'s rope_cut keeps it for a save (whole degrees); -1: not cut.
+[[nodiscard]] float cutTestSavedSlant(int num, int e)
+{
+    const int ofs = progs::fields().rope_cut;
+    if (ofs < 0 || num <= 0)
+    {
+        return -1.f;
+    }
+    const float code = progs::fieldPtr(EDICT_NUM(num), ofs)[e];
+    return code < 0.5f ? -1.f : static_cast<float>((static_cast<int>(za::lround(code)) - 1) % 90);
+}
+
+// (ropefray) The cut ends of all the ropes.
+[[nodiscard]] int cutTestEnds()
+{
+    int n = 0;
+    for (const auto& kv : ropes)
+    {
+        n += (kv.second.face[0] != glm::vec3{0.f} ? 1 : 0) + (kv.second.face[1] != glm::vec3{0.f} ? 1 : 0);
+    }
+    return n;
+}
+
+// (ropefray) Just after the slanted axe's cut: the rope above's bottom and the loose part's top are cut, slanted as the
+// blade was, the same cut's faces facing apart, their other ends not; their entities keep them for a save.
+void cutTestFaces(CutTest& t, const Rope* loose)
+{
+    const Rope* r  = ropeOf(t.rope);
+    t.upper        = t.rope;
+    t.lower        = loose ? loose->self : 0;
+    const float up = cutTestSlantOf(r, 1), down = cutTestSlantOf(loose, 0);
+    t.tally.check(cutTestSlantOf(r, 0) < 0.f && up >= 0.f && za::fabs(up - cutTestSlant) <= cutTestSlantSlack,
+                  cutTestName,
+                  va("the rope above: its bottom end cut, the face slanted %.1f (%.0f +-%.0f, the blade's), its top not",
+                     up,
+                     cutTestSlant,
+                     cutTestSlantSlack));
+    t.tally.check(cutTestSlantOf(loose, 1) < 0.f && down >= 0.f && za::fabs(down - cutTestSlant) <= cutTestSlantSlack,
+                  cutTestName,
+                  va("the loose part: its top cut, the face slanted %.1f, its bottom not", down));
+    t.tally.check(r && loose && glm::dot(r->face[1], loose->face[0]) < -0.95f,
+                  cutTestName,
+                  "the two faces are the same cut's, facing apart");
+    const float su = cutTestSavedSlant(t.upper, 1), sl = cutTestSavedSlant(t.lower, 0);
+    t.tally.check(za::fabs(su - up) <= 1.5f && za::fabs(sl - down) <= 1.5f && cutTestSavedSlant(t.upper, 0) < 0.f &&
+                      cutTestSavedSlant(t.lower, 1) < 0.f,
+                  cutTestName,
+                  va("their entities keep them for a save (rope_cut: %.0f, %.0f)", su, sl));
 }
 
 [[nodiscard]] float cutTestPushed(const CutTest& t)
@@ -494,7 +652,17 @@ void cutTestFrame()
             }
             if (t.frames > cutSettle && cutsDone == t.cutsAt)
             {
-                cutTestBlade(t.spot, midZ, 600.f, t.frames - cutSettle, 40.f, "progs/v_axe.mdl");
+                // (ropefray) Its blade slanted 30 degrees (its tip up): the cut face slanted so from straight across.
+                cutTestBlade(t.spot, midZ, 600.f, t.frames - cutSettle, 40.f, "progs/v_axe.mdl", cutTestRise);
+            }
+            else if (t.frames > cutSettle && t.upper == 0) // (ropefray: the frame after the cut)
+            {
+                const Rope* loose = nullptr;
+                for (const auto& kv : ropes)
+                {
+                    loose = kv.second.loose && kv.first != t.rope ? &kv.second : loose;
+                }
+                cutTestFaces(t, loose);
             }
             if (t.frames == cutSettle + cutSweep)
             {
@@ -512,7 +680,7 @@ void cutTestFrame()
             Rope* loose = nullptr;
             for (auto& kv : ropes)
             {
-                loose = kv.second.loose && kv.first > t.rope ? &kv.second : loose;
+                loose = kv.second.loose && kv.first != t.rope ? &kv.second : loose; // (its number maybe a freed lower one)
             }
             if (t.frames == 1)
             {
@@ -551,7 +719,8 @@ void cutTestFrame()
                                 cutRope(
                                     CutAsk{t.rope, static_cast<int>(r->p.size() / 5), 0.5f, glm::vec3{0.f}, glm::vec3{0.f}, 0, 1});
                 t.tally.check(ok, cutTestName, "the strung rope cut");
-                t.rope = 0;
+                const int strung = t.rope;
+                t.rope           = 0;
                 for (auto& kv : ropes)
                 {
                     t.rope = kv.second.cut && !kv.second.loose && glm::distance(kv.second.top, cutStrungB) < 4.f
@@ -560,8 +729,19 @@ void cutTestFrame()
                 }
                 t.tally.check(t.rope != 0, cutTestName, "its part past the cut hangs from the far end (not loose)");
                 const Rope* part = ropeOf(t.rope);
-                t.z0             = part ? part->p.back().z : 0.f;
-                t.lowest         = t.z0;
+                // (ropefray) Cut with no blade known: straight across. The part turned round (hung from the old far
+                // end): its cut end is its last; the rope's is its last too.
+                const Rope* left = ropeOf(strung);
+                const float ps = cutTestSlantOf(part, 1), ls = cutTestSlantOf(left, 1);
+                t.tally.check(ps >= 0.f && ps < 1.f && cutTestSlantOf(part, 0) < 0.f && ls >= 0.f && ls < 1.f &&
+                                  cutTestSlantOf(left, 0) < 0.f,
+                              cutTestName,
+                              va("the strung rope's cut ends: the hung part's bottom (slanted %.1f), the rope's end "
+                                 "(%.1f), straight across (no blade); their other ends not",
+                                 ps,
+                                 ls));
+                t.z0     = part ? part->p.back().z : 0.f;
+                t.lowest = t.z0;
                 next(t.rope ? 8 : 99);
             }
             break;
@@ -609,9 +789,151 @@ void cutTestFrame()
                                   !climbrope::findGrab(r->p[r->p.size() - 2] + glm::vec3{0.f, 0.f, 2.f}, 4.f, g, t.rope),
                               cutTestName,
                               "the low rope's part lying on the floor can't be climbed");
+                next(t.shots ? 12 : 10);
+            }
+            break;
+        case 10: // (ropefray) the game saved and loaded again
+            t.cutEnds = cutTestEnds();
+            t.worlds  = hopTest.worlds;
+            t.was     = ropeOf(t.lower) ? ropeOf(t.lower)->p : za::Vector<glm::vec3>{}; // (the loose part as it lies)
+            Cbuf_AddText("save vr_rope_cut_test\nload vr_rope_cut_test\n");
+            next(11);
+            break;
+        case 11: // ... once the loaded world's ropes are made: their cut ends as they were
+            if (hopTest.worlds != t.worlds && ropeOf(t.upper) && ropeOf(t.lower))
+            {
+                const float up = cutTestSlantOf(ropeOf(t.upper), 1), down = cutTestSlantOf(ropeOf(t.lower), 0);
+                t.tally.check(cutTestEnds() == t.cutEnds,
+                              cutTestName,
+                              va("loaded: the ropes' %d cut ends again (%d before the save)", cutTestEnds(), t.cutEnds));
+                t.tally.check(za::fabs(up - cutTestSlant) <= cutTestSlantSlack + 1.f &&
+                                  za::fabs(down - cutTestSlant) <= cutTestSlantSlack + 1.f &&
+                                  cutTestSlantOf(ropeOf(t.upper), 0) < 0.f && cutTestSlantOf(ropeOf(t.lower), 1) < 0.f,
+                              cutTestName,
+                              va("loaded: the axe's cut faces slanted %.1f and %.1f again, at the same ends", up, down));
+                t.tally.check(ropeOf(t.upper)->cut && ropeOf(t.lower)->loose,
+                              cutTestName,
+                              "loaded: the rope above still cut, the part below still loose");
+                // The loose part as it lay (rope_shape), not hung from its first point (squashed onto the floor).
+                const Rope* lower = ropeOf(t.lower);
+                float       off   = lower->p.size() == t.was.size() && !t.was.empty() ? 0.f : 1e9f;
+                for (za::SizeT i = 0; i < t.was.size() && off < 1e9f; i++)
+                {
+                    off = za::max(off, glm::distance(lower->p[i], t.was[i]));
+                }
+                const float spread = glm::distance(lower->p.front(), lower->p.back());
+                t.tally.check(off <= 1.f && spread > 0.5f * lower->params.length,
+                              cutTestName,
+                              va("loaded: the loose part lies as it lay (its %d points within %.2f of where they were, its "
+                                 "ends %.0f apart, %.0f long)",
+                                 static_cast<int>(lower->p.size()),
+                                 off,
+                                 spread,
+                                 lower->params.length));
+                next(14);
+            }
+            break;
+        case 14: // ... and the client draws it so, its cut end with it
+        {
+            const auto  c      = clientRopes.find(t.lower);
+            const bool  has    = c != clientRopes.end() && c->second.p.size() > 1;
+            const float spread = has ? glm::distance(c->second.p.front(), c->second.p.back()) : 0.f;
+            if (has && c->second.face[0] != glm::vec3{0.f} && spread > 0.f)
+            {
+                const Rope* lower = ropeOf(t.lower);
+                t.tally.check(lower && spread > 0.5f * lower->params.length && c->second.face[1] == glm::vec3{0.f},
+                              cutTestName,
+                              va("loaded: the client draws the loose part spread out (%.0f), its cut end with its face, "
+                                 "%d frames after",
+                                 spread,
+                                 t.frames));
                 cutTestEnd(t);
             }
             break;
+        }
+        case 12: // (ropefray, vr_rope_cut_test shots: before the save) the axe's cut: the hanging cut end, then the
+                 // loose one on the floor, close up
+        case 13:
+        {
+            // The view's eyes `away` from the end (turned round it from +y by `yaw`), `lift` over it, looking at it.
+            const Rope* r = ropeOf(t.stage == 12 ? t.upper : t.lower);
+            if (!r)
+            {
+                t.tally.check(false, cutTestName, "shots: the rope gone");
+                cutTestEnd(t);
+                break;
+            }
+            const glm::vec3 end  = t.stage == 12 ? r->p.back() : r->p[0];
+            const float     away = t.stage == 12 ? 16.f : 18.f, lift = t.stage == 12 ? 0.f : 16.f;
+            const float     yaw = t.stage == 12 ? 0.f : 40.f;
+            const glm::vec3 eyeAt = end +
+                                    glm::vec3{-za::sin(glm::radians(yaw)) * away, za::cos(glm::radians(yaw)) * away, lift};
+            // (pitch down positive; 8 degrees higher: the window's picture is the eye's, its middle below the eye's line)
+            const float look = glm::degrees(za::atan2(lift, away)) - (lift > 0.f ? 8.f : 0.f);
+            const float face = 270.f + yaw;
+            if (t.frames == cutSettle * 2 || t.frames == cutSettle * 2 + 2)
+            {
+                // Placed, then once more by where its eyes came out (the mock head over the origin).
+                if (t.frames == cutSettle * 2)
+                {
+                    t.shotAt = eyeAt - glm::vec3{0.f, 0.f, 40.f};
+                }
+                else
+                {
+                    t.shotAt += eyeAt - vecOf(r_refdef.vieworg);
+                }
+                Cbuf_AddText(
+                    va("setpos %.1f %.1f %.1f 0 %.1f 0\nvr_mock_look %.1f 0\n", t.shotAt.x, t.shotAt.y, t.shotAt.z, face, look));
+            }
+            if (t.frames == cutSettle * 2 + 12)
+            {
+                Con_Printf(
+                    "%s: shot of the %s cut end at %.0f %.0f %.0f, the eyes %.1f from where asked, looking %.0f %.0f "
+                    "(asked %.0f %.0f)\n",
+                    cutTestName,
+                    t.stage == 12 ? "hanging" : "loose",
+                    end.x,
+                    end.y,
+                    end.z,
+                    glm::distance(eyeAt, vecOf(r_refdef.vieworg)),
+                    r_refdef.viewangles[0],
+                    r_refdef.viewangles[1],
+                    look,
+                    face);
+                const auto drawn = clientRopes.find(t.stage == 12 ? t.upper : t.lower);
+                const bool has   = drawn != clientRopes.end() && drawn->second.p.size() > 1;
+                Con_Printf(
+                    "%s: the client's: %d points from %.0f %.0f %.0f to %.0f %.0f %.0f, %d rings built frame %d "
+                    "(now %d), %d drawn %d culled\n",
+                    cutTestName,
+                    has ? static_cast<int>(drawn->second.p.size()) : 0,
+                    has ? drawn->second.p[0].x : 0.f,
+                    has ? drawn->second.p[0].y : 0.f,
+                    has ? drawn->second.p[0].z : 0.f,
+                    has ? drawn->second.p.back().x : 0.f,
+                    has ? drawn->second.p.back().y : 0.f,
+                    has ? drawn->second.p.back().z : 0.f,
+                    has ? static_cast<int>(drawn->second.batch.count) : 0,
+                    has ? drawn->second.builtFrame : 0,
+                    host_framecount,
+                    drawStats.drawn,
+                    drawStats.culled);
+                Cbuf_AddText("screenshot\n");
+            }
+            if (t.frames == cutSettle * 2 + 16)
+            {
+                if (t.stage == 12)
+                {
+                    next(13);
+                }
+                else
+                {
+                    Cbuf_AddText("vr_mock_look 0 0\n");
+                    next(10);
+                }
+            }
+            break;
+        }
         default:
             t.tally.check(false, cutTestName, "a rope not made");
             cutTestEnd(t);
@@ -634,4 +956,5 @@ void cutTest_f()
     }
     cutTest       = CutTest{};
     cutTest.stage = 1;
+    cutTest.shots = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "shots"); // (ropefray: close-ups of the cut ends)
 }
