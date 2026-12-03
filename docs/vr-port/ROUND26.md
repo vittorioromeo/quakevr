@@ -19136,3 +19136,25 @@ fought on with a melee pickup: far fewer shots.
   grunt now rises elsewhere ("rises through its get-up after 4.7 s"), so the spot is no longer its rise spot: the test
   should stand him on the grunt's own spot (a QC hook), not done.
 - **vr_seat_test: not looked at** (out of budget).
+
+## Checklist in two sessions, the Session row (branch agent/cltidy3, 2026-12-04)
+
+His ask: a checklist he can run as a flat-screen session and as a VR session, every line easy to test. The sort's
+details (counts per section, merged, split, scenes): archive/CHECKLIST_REORG.md, "two sessions (cltidy3)".
+
+- **The file:** `# Session: Flat-screen` and `# Session: VR` lines split `quakevr/checklist.txt` (comments to older
+  builds). The Flat-screen session (sections 1-7) holds every "Flat-screen:" and "Flat-screen or VR:" line; the VR
+  session (8-15) the headset-only lines, Quest standalone last. An either-mode line sits once, in the flat session,
+  unless only a headset shows what it checks. [New: not yet sorted] stays first, empty, outside both.
+- **The menu's Session row** (Checklist page, above the Tags row; the flat-screen menu too): one press steps All /
+  Flat-screen / VR; only that session's sections are listed (their counts follow), the tag filter applies on top.
+  Kept in `checklist_sections.txt` ("session flat|vr"). Console: `vr_checklist session all|flat|vr`; the dump prints
+  `CLSESSION|<key>`. Code: vr_checklist.cpp (`itemSessions`, `sessionPick`, `setSession`), vr_menu_checklist.inc.
+- **The check:** `checklist_tests_check.py` fails a numbered section outside a session, a flat-session line without a
+  flat prefix and a "Flat-screen:" line in the VR session.
+- **21 new scenes** (bayonet_throw, throw_props, walljump_ents, mp_dm_axe, ...): every line now loads a real scene;
+  four still cannot put him on the spot (Copper, the Dimension of the Machine rope, a weapon-keyed button, the Rogue
+  statue's place).
+- **Open (kit):** `cl_retire_ticks.py` keys a voice note's age on `git blame` without `-M`, so a voice-noted line that
+  a sort moves gets the sort's time and would be retired by the next ship (here: the ropes hall climb and the nailgun
+  bayonet eject). `git blame -M` finds their old commits: the helper needs `-M` (not changed: it is the kit's).

@@ -213,7 +213,7 @@ out = run(";".join(["vr_checklist_hide_ticked 0", "vr_checklist folds_default", 
                     "echo CLPHASE tagsdump", "vr_menu_dump 2"]), "run3")
 ph = phases(out)
 tag_lines = [line.split("|") for line in ph.get("tagsall", []) if line.startswith("CLTAG|")]
-listed = {f[5]: int(f[3]) for f in tag_lines if len(f) >= 6}
+listed = {f[5]: int(f[3]) for f in tag_lines if len(f) >= 6 and int(f[3]) > 0}  # (a named tag no line has yet: 0)
 check(listed == counts, f"CLTAG totals match the file's tags ({listed} vs {counts})")
 pick = [i for i, its in enumerate(TAGS) if its & set(rare)]
 rows = page_rows(ph.get("tagsdump", []))
