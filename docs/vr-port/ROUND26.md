@@ -17842,3 +17842,24 @@ release, his ironwail.cfg exec'd, 182 settings changed), the second press's fram
 - **Seen, not changed:** with vr_flat_upscale DLSS (his config) the Scaling rows' dlss::unavailableReason() starts DLSS
   (3 s in the mock) when that page is first built, also by Search or the warm-up, even in a headset session.
 - Tests: savecfg_test.sh 2/0; Misc/quakevr/menu_paths.txt was already stale on origin/next (15 new rows, 0 gone).
+
+## runpanel3: the Next Run panel without its recap lines, its rows spaced out (branch agent/runpanel3, 2026-12-03)
+
+His words: "get rid of the recap label under "Next Run", I feel it's redundant, and either add more vertical breathing
+room to the layout elements (e.g. line height) or make the slab and panel a bit shorter so that they fit better".
+- **Recap gone:** pageRunSetupHub no longer has "Walk into the portal to start:" and the three summary lines
+  (runSetupHubLine and its constants removed; vr_menu_runsetup.inc). The title, then the rows.
+- **Breathing room:** the cramping was the tall panel's own trade (menuui::spacingSetting: a world panel's spacing is
+  640 / menuheight so its letters stay as sharp): Next Run's menuheight 480 -> 440 (vrstart_gen.py RUN_PANEL) spends the
+  four lines' room on the rows: 1.33 -> 1.45 times Quake's (the gap between rows about a third bigger), the panel the
+  same 68 x 106.6 (was 106.5), so its slab, place and facing are unchanged. Measured: the page's rows are 362 menu
+  pixels; below a menuheight of about 400 they no longer all fit, and 400 (spacing 1.6) would make the panel 117 tall.
+  Making it shorter instead would have kept the same crowding. vrstart recompiled (final).
+- **vr_worldui_map_test:** its pointer scan now steps 0.01 of a face (was 0.03, coarser than a tall panel's rows: it met
+  Next Run's last row at its foot and clicked below it) and clicks where it first met the row.
+- **Test** vr_runpanel_test: the summary check dropped; a new check: the rows' spacing (face shape over view shape)
+  above 1.4 and the panel under 108 tall. Scene vrstart_runpanel's hint and the Debug > Tools help updated.
+- Tests: vr_runpanel_test VR 18/0, flat 18/0; vr_worldui_map_test nobuttons on vrstart VR 27/0, flat 27/0;
+  vrtutorial (VR) 26/0; vr_runsetup_screen_test 54/0, vr_runsetup_test 91/0.
+- Review images: qvr-kit/review/runpanel3/ (runpanel3_vr.png, runpanel3_flat.png: face on, close up from the step,
+  from the step's right).
