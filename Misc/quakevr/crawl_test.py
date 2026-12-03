@@ -15,7 +15,7 @@ vrteleporters' crouching room, facing east (+x). Each case plays a scripted hand
   synth     lying down, the strokes with vr_handsource_force 1 (the hands' motion made up by the game): under 2 units;
   off       lying down, vr_prone_crawl 0: under 2 units;
   stick     the stick full ahead lying down: vr_prone_stick_scale 0.25 of the crawl's 96 (22-26 u/s); standing, the
-            stick's speed untouched (over 250).
+            stick's speed untouched (over 190: Walk's 200, the shipped speed mode, or Run's 320).
 Prints "crawl_test: PASS/FAIL <what>" and "crawl_test: N passed, M failed"; the run ends on its own "crawl done".
 """
 
@@ -178,8 +178,10 @@ def main():
     T.check(bool(p) and p["lying"] == 1 and 22.0 <= p["speed"] <= 26.0,
             "stick lying down: speed %.1f (0.25 of 96: 22-26)" % (p["speed"] if p else -1))
     p = s.get("stickstand")
-    T.check(bool(p) and p["lying"] == 0 and p["speed"] > 250.0,
-            "stick standing: speed %.1f (untouched: over 250)" % (p["speed"] if p else -1))
+    # (untouched: the shipped speed mode's full stick, Walk's 200 (cl_alwaysrun 0, the default since the speed-mode
+    # setting) or Run's 320; the prone scale's would be the crawl's 24)
+    T.check(bool(p) and p["lying"] == 0 and p["speed"] > 190.0,
+            "stick standing: speed %.1f (untouched: Walk's 200 or Run's 320, over 190)" % (p["speed"] if p else -1))
     return T.verdict()
 
 
