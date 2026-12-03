@@ -17968,3 +17968,20 @@ don't think we have ever supported a reload button. Please let me know if that's
   The grappling hook's unreel reads the primary button itself (A/X), not this binding. Flat play ignores it
   (VRTryReloadWeapon returns unless vr_flatreload_go). So removing the binds would lose only the instant reload of
   Simple/Holsters modes (and per-gun overrides to them).
+
+## holdpoint (follow-up): exact carry, test 41's reset, a stuck gun's magazine pulled by hand (branch agent/holdpoint, 2026-12-03)
+
+- Test 41's off-grip sword stab failing on this branch was a test-order knock-on (the nailgun case now sticks, so the
+  sword was dropped from a different hand pose): each wpnstate case now starts from the standing mock hands; 69/0.
+- The anywhere carry was ~3 u off the held point: the pin took the hand's *drawn* pose on its own weapon (a free grip's
+  fit sits ~3 u off the controller). The pole note now keeps the controller too, and the stuck weapon's ground spot is
+  recorded from it: the handle comes out 9.0 / 12.6 u from the hand, as held (test 45 checks within 0.5 u).
+- (c) A gun stuck in a body held by its handle: the view gives that hand the stuck gun's magazine box
+  (vr_view_weapon.cpp embeddedMagazines, hands::State::magBoxEmbedded; the hand's own box, the drawn-offset shifts and
+  the magazine grip spot skip it), so the other, empty hand on it is on HS_MAGAZINE and the mock's `mag` target finds
+  it. Server: VR_Reload_MagFrame's pull runs again inside VR_PropFire's bracket for the other hand's stuck gun (a
+  file-scope re-entry flag skips the frame's top: the eject button, the hits); the grip press on the magazine is not a
+  second hand on the gun (wpnthrow_handtouch_ent_hand); the magazine just pulled is not re-seated at once into that gun
+  as a gun lying about (VR_Reload_PropRound; re-seating goes the in-hand way, VR_Reload_HeldFrame's bracket). Knocking
+  it out by a hit stays wpnany's (VR_Reload_HitFrame). Test 45 case "magazine": 33/0 (the mock's moves made instant
+  for it: vr_mock_hand_glide is timed in real time).

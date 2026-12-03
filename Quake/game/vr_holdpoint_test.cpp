@@ -43,6 +43,11 @@ constexpr float handOff = 0.0f; // QC cVR_OffHand
 constexpr int mainBit = 2; // VR_Embed_Bit(cVR_MainHand)
 constexpr float attBayonet = 1.0f; // QC VR_ATT_BAYONET
 constexpr float widShotgun = 4.0f; // QC WID_SHOTGUN (test 97's VR_AER_Wid 0)
+constexpr float widNailgun = 6.0f; // QC WID_NAILGUN (a magazine gun)
+constexpr int noMag = 16; // QC QVR_WPNFLAG_NOMAG
+constexpr int offBit = 1; // VR_Embed_Bit(cVR_OffHand), vr_mag_pull's
+constexpr float hsMagazine = 13.0f; // QVR_HS_MAGAZINE (body::HS_MAGAZINE): a hand on the other gun's magazine
+constexpr float magDrop = 30.0f; // units the off hand pulls the magazine away from the main hand
 constexpr int foregripCarried = 2; // QC QVR_WPNFLAG_FOREGRIP_CARRIED
 constexpr int flGodNotarget = 64 | 128; // FL_GODMODE | FL_NOTARGET
 constexpr float gruntHealth = 1000.0f; // the grunt's health: stabbed, never killed
@@ -62,6 +67,7 @@ enum class Kind
 	Anywhere, // carried where the main hand held it anywhere after the grip let go (a free grip)
 	GrabMid, // stuck by its grip, let go, gripped halfway along it
 	GrabHandle, // stuck by its grip, let go, gripped by its handle
+	Magazine, // the nailgun stuck by its grip, still held: the off hand grips its magazine and pulls it out
 };
 
 struct Case
@@ -73,7 +79,8 @@ struct Case
 constexpr Case cases[] = {{Kind::Pump, "pump", 0.0f},
                           {Kind::Anywhere, "anywhere", 0.0f},
                           {Kind::GrabMid, "grab mid", 0.5f},
-                          {Kind::GrabHandle, "grab handle", 0.0f}};
+                          {Kind::GrabHandle, "grab handle", 0.0f},
+                          {Kind::Magazine, "magazine", 0.0f}};
 constexpr int caseCount = sizeof (cases) / sizeof (cases[0]);
 
 enum class Step
@@ -88,6 +95,10 @@ enum class Step
 	Grip, // grab cases: until the hand holds it
 	Pull, // pulled back along the stab: until it is free
 	Out, // free: the view's carry settles
+	MagReach, // magazine: the off hand put on the stuck gun's magazine (the mock's "mag"), its grip closed
+	MagGrip, // magazine: until it holds the magazine (vr_mag_pull)
+	MagPull, // magazine: pulled away: until the stuck gun's magazine is out (its flags' QVR_WPNFLAG_NOMAG)
+	MagDone, // magazine: both hands let go: the stuck gun removed
 };
 
 // the case running (not saved: a test's own)
@@ -96,9 +107,10 @@ struct HoldPointTest
 	Step step = Step::Idle;
 	float started = 0.0f, caseStart = 0.0f;
 	int player = 0, index = 0, held = 0, frames = 0;
-	float flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f;
+	float flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f, glide0 = 0.0f;
 	float spot = -1.0f; // grab cases: the view's pin's grip hotspot (-1: where the hand took it)
 	float handleFrom = 0.0f; // the handle's distance from the hand as it held it (carried, or taking the stuck gun)
+	int wflags0 = 0; // magazine: the stuck gun's flags as stuck
 	glm::vec3 point {0.0f}; // grab cases: where the hand grips it
 };
 HoldPointTest hp;
@@ -116,6 +128,12 @@ Kind kind ()
 bool carriedCase ()
 {
 	return kind () == Kind::Pump || kind () == Kind::Anywhere;
+}
+
+// the case's gun: the shotgun with its bayonet, the nailgun (a magazine) with its bayonet
+float caseWid ()
+{
+	return kind () == Kind::Magazine ? widNailgun : widShotgun;
 }
 
 const char* caseName ()
@@ -154,6 +172,7 @@ void finish ()
 	Cvar_SetValue ("vr_hit_stagger", hp.stagger0);
 	Cvar_SetValue ("vr_melee_push", hp.push0);
 	Cvar_SetValue ("vr_embed", hp.embed0);
+	Cvar_SetValue ("vr_mock_hand_glide", hp.glide0);
 	Cbuf_AddText ("-grabmain\n-graboff\nvr_mock_button main grip 0\nvr_mock_button off grip 0\nvr_mock_hand_to_absolute 0\n");
 	removeGrunt ();
 	G->vr_eh_givecmd = Str ();
@@ -166,7 +185,7 @@ void giveWithBayonet (float hand)
 {
 	QCPP_VM ();
 	const Ent p (hp.player);
-	qc::VRSetEntWeapon (p, hand, widShotgun);
+	qc::VRSetEntWeapon (p, hand, caseWid ());
 	qc::VRSetEntWeaponFlags (p, hand, 0.0f);
 	qc::VRSetEntWeaponInst (p, hand, qc::WeaponInst_New (0.0f));
 	const Ent rec (qc::VRGetEntWeaponInst (p, hand));
@@ -192,6 +211,7 @@ void startCase (int i)
 	hp.caseStart = G->time;
 	const Ent p (hp.player);
 	p.set (&qfields::ammo_shells, 100.0f);
+	p.set (&qfields::ammo_nails, 100.0f);
 	qc::VRSetHandEmpty (p, handMain);
 	qc::VRSetHandEmpty (p, handOff);
 	qc::W_SetCurrentAmmoFor (game::self (), handMain);
@@ -261,7 +281,7 @@ void stabFrame ()
 	QCPP_VM ();
 	const Ent p (hp.player);
 	const float was = G->vr_et_s;
-	const float done = qc::VR_EH_Blow (widShotgun, stabSpeed, 0.0f, 0.0f, G->time - G->vr_et_t0);
+	const float done = qc::VR_EH_Blow (caseWid (), stabSpeed, 0.0f, 0.0f, G->time - G->vr_et_t0);
 	if (was == 0.0f && G->vr_et_m != G->world)
 		G->vr_et_m.set (&qfields::health, gruntHealth);
 	// (a hand that held the last case's gun out of a body grips again on a fresh press: VR_EH_Blow waits for its grip)
@@ -328,6 +348,13 @@ void stabFrame ()
 		return;
 	}
 	check (!marked, "by its grip: stuck, the hand on its grip");
+	if (kind () == Kind::Magazine)
+	{
+		hp.wflags0 = (int)w->weaponflags;
+		check ((hp.wflags0 & noMag) == 0, "magazine: the stuck nailgun has its magazine in");
+		hp.step = Step::MagReach;
+		return;
+	}
 	Cbuf_AddText ("-grabmain\nvr_mock_button main grip 0\n");
 	hp.step = Step::LetGo;
 }
@@ -465,6 +492,87 @@ void outFrame ()
 	startCase (hp.index + 1);
 }
 
+// holdpoint (c): the off hand on the stuck nailgun's magazine (the view's box for it: vr_view_weapon.cpp
+// embeddedMagazines), its grip closed
+void magReachFrame ()
+{
+	QCPP_VM ();
+	const Ent p (hp.player);
+	// (the mock's moves at once: a glide is timed in real time, its pull's speed and where the magazine is let go with it
+	// the machine's; at once, the hands 30 units further apart in a frame: pulled off, never back at the well)
+	if (hp.frames == 1)
+		Cbuf_AddText ("vr_mock_hand_glide 0\n");
+	if (hp.frames % 6 == 0 && p->offhand_hotspot != hsMagazine) // (again as it settles: the body pushes the player)
+		Cbuf_AddText ("vr_mock_hand_to off mag 0\n");
+	// (the grip closed once the view puts the hand on the magazine: its hotspot sent, the press taken there)
+	if (hp.frames < reachFrames || (p->offhand_hotspot != hsMagazine && hp.frames < holdFrames))
+		return;
+	Cbuf_AddText ("+graboff\nvr_mock_button off grip 1\n");
+	hp.frames = 0;
+	hp.step = Step::MagGrip;
+}
+
+void magGripFrame ()
+{
+	QCPP_VM ();
+	const Ent p (hp.player);
+	const bool gripped = ((int)p->vr_mag_pull & offBit) != 0;
+	if (!gripped && hp.frames < holdFrames)
+		return;
+	Con_Printf ("holdpoint: magazine: the off hand %s the stuck nailgun's magazine (hotspot %g)\n",
+	            gripped ? "grips" : "does not grip",
+	            p->offhand_hotspot);
+	check (gripped, "magazine: the off hand grips the stuck nailgun's magazine");
+	if (!gripped)
+	{
+		hp.frames = 0;
+		hp.step = Step::MagDone;
+		return;
+	}
+	char cmd[128];
+	const glm::vec3 to = p->offhandpos + qbi::normalize (p->offhandpos - p->handpos) * magDrop; // (the hands further apart)
+	q_snprintf (cmd, sizeof (cmd), "vr_mock_hand_to off %g %g %g\n", to.x, to.y, to.z);
+	Cbuf_AddText (cmd);
+	hp.frames = 0;
+	hp.step = Step::MagPull;
+}
+
+void magPullFrame ()
+{
+	QCPP_VM ();
+	const Ent p (hp.player);
+	const Ent w (hp.held);
+	const int flags = w && !w.ed ()->free ? (int)w->weaponflags : hp.wflags0;
+	const bool out = (flags & noMag) != 0;
+	if (!out && hp.frames < pullFrames)
+		return;
+	if (hp.frames < settleFrames)
+		return;
+	const bool holds = !qc::VRIsHandEmpty (p, handOff) || qc::VR_Carry_Held (p, handOff).ofs () != G->world.ofs ();
+	Con_Printf ("holdpoint: magazine: pulled: the stuck gun's flags %d (were %d), the off hand %s (kind %g)\n",
+	            flags,
+	            hp.wflags0,
+	            holds ? "holds it" : "is empty",
+	            p->vr_hold_kind_off);
+	check (out, "magazine: pulled, the stuck nailgun's magazine is out (as from the gun in the hand)");
+	check (holds, "magazine: the off hand holds the magazine pulled out");
+	check (w && !w.ed ()->free && ((int)w->vr_hold_offgrip & mainBit) == 0, "magazine: the gun still stuck, held");
+	hp.frames = 0;
+	hp.step = Step::MagDone;
+}
+
+void magDoneFrame ()
+{
+	QCPP_VM ();
+	if (hp.frames == 1)
+		Cbuf_AddText ("-graboff\nvr_mock_button off grip 0\n-grabmain\nvr_mock_button main grip 0\n");
+	if (hp.frames < settleFrames)
+		return;
+	if (hp.held && !Ent (hp.held).ed ()->free)
+		game::bi::remove (Ent (hp.held));
+	startCase (hp.index + 1);
+}
+
 void begin ()
 {
 	QCPP_VM ();
@@ -476,6 +584,7 @@ void begin ()
 	hp.stagger0 = Cvar_VariableValue ("vr_hit_stagger");
 	hp.push0 = Cvar_VariableValue ("vr_melee_push");
 	hp.embed0 = Cvar_VariableValue ("vr_embed");
+	hp.glide0 = Cvar_VariableValue ("vr_mock_hand_glide");
 	p.set (&qfields::vr_flatscreen, 0.0f);
 	p.set (&qfields::flags, (float)((int)hp.flags0 | flGodNotarget));
 	Cvar_Set ("vr_embed", "1");
@@ -552,6 +661,14 @@ void VR_HoldPointTest_Frame ()
 		pullFrame ();
 	else if (hp.step == Step::Out)
 		outFrame ();
+	else if (hp.step == Step::MagReach)
+		magReachFrame ();
+	else if (hp.step == Step::MagGrip)
+		magGripFrame ();
+	else if (hp.step == Step::MagPull)
+		magPullFrame ();
+	else if (hp.step == Step::MagDone)
+		magDoneFrame ();
 	G->self = was;
 }
 } // namespace qc

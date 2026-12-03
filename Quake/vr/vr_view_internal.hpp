@@ -1161,6 +1161,9 @@ struct EmbedEase
 };
 void embedPinsReset();
 void embedPinStep(const hands::State& s, int hand);
+// holdpoint (c): each hand holding a gun stuck in a body by its handle has that gun's magazine box, and the other hand
+// on it is on its magazine (vr_view_weapon.cpp; after the weapons are placed).
+void embeddedMagazines();
 // holdpoint (his VR notes vrtesthall_2026-12-03_01-12-45, 01-18-32): `hand` holding a blade in a body away from its
 // handle (its pin not by its handle: the server's hold off its grip) records that weapon as one it takes anywhere on
 // it, where it is drawn on it (twohand::recordGroundSpot): pulled out (QC VR_Embed_Free's weapongrabspot) it is carried

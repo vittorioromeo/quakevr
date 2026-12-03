@@ -1150,6 +1150,16 @@ float wpnthrow_handtouch_ent_hand (Ent ent, float xHand)
 		}
 		// if(performWeaponSwitch)
 	}
+	// holdpoint (c): a hand on the magazine of the gun stuck in a body the other hand holds by its handle grips the
+	// magazine (VR_Reload_MagFrame through VR_PropFire's bracket), not the gun (a second hand on it)
+	const bool onMag = ((int)E (entPlayer)->flags & (int)G->FL_CLIENT_) != 0 &&
+	                   (xHand == G->cVR_OffHand ? E (entPlayer)->offhand_hotspot : E (entPlayer)->mainhand_hotspot) ==
+	                       G->IID_HORN_OF_CONJURING_;
+	const float otherHand = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
+	if (performWeaponSwitch != 0.0f && onMag && qc::VR_PropFire_Held (Ent (entPlayer), otherHand) == ent)
+	{
+		return 0.0f;
+	}
 	if (performWeaponSwitch != 0.0f)
 	{
 		// if(!forcegrabCatching && VR_Embed_Grip(ent, entPlayer, xHand))
