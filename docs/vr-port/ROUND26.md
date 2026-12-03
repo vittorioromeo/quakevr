@@ -19302,6 +19302,21 @@ small pistol grip underneath like the other guns'.
   slot 58 to the rocket launcher, 84 slot 59 to the grenade launcher). The skin takes no greys 1..15 any more (as
   make_adgrenade.py's: lit up in game they read as white specks); 0 grey texels, region means unchanged. Tests again:
   flattwohand 16/0, vr_ad_test 70 8/0, humrepl 65/0, adrepl 5/0; compare.png and the in-game shots redone.
+- The magazine again (his note: "angled like this in view, attached to the riveted rings, and much thicker (it is
+  supposed to be big enough to contain rockets)", the mockup's first-person panel): a deep closed box parallel to the
+  tube on its right, from inside the rear brass collar to inside the front one, its top edge 0.3 over the tube's line,
+  6.2 units out from the tube's side (two thirds of its 9.3 width), 5.8 high (its bottom level with the collars'
+  underside); each collar's riveted brass plates wrap over its top, outer face and bottom; its outer face a closed
+  plate (seam, latch) between two riveted iron rails. Its long faces are laid along x in the skin (Build.alloc's shelves
+  stay low: 320x464, under Quake's 480). The box reaches y -11.75, past the AD rifles' packing corner (y -6.17): the
+  file is packed from a corner moved out to it and every point moved y +3.4002 ((corner - lo) (1 - 0.39), slot 58's
+  Scale), as vr_adweapons.cpp's keepScale, so in the hand it draws where it did (hand, hotspots, offsets unchanged).
+  Slot 58's anchors (hand, 2h hand, muzzle, button, ammo text) and its bayonet mount (mnt_y 3.4002) moved with it, the
+  back-blast point too (vr_adgunart.cpp); vr_wofs_version 85 (takeRocketMagazine85) moves a config's own slot 58
+  anchors and mount the same way (checked: old "37.36 0 7.2" and mnt_y 0 become the new defaults). In the world (an
+  enemy's, a dropped one) it sits 3.4 units to its left of where the old one did, unnoticeable. In flat first person
+  the magazine is past the screen's right edge (the gun is held low right); in VR and third person it shows. Tests:
+  flattwohand 16/0, vr_ad_test 70 8/0, humrepl 65/0, adrepl 5/0.
 ## adplasmamodel: AD enemy-dropped plasma rifle model & textures (agent/adplasmamodel, 2026-12-03)
 
 - Added deterministic generator `Misc/quakevr/make_adplasma.py` (tracked via `genguard`) building Arcane Dimensions' one-use enemy-dropped plasma rifle (`WID_ADPLASMA`, `progs/v_gruntgun.mdl#adv2` -> `progs/vr_adplasma.mdl`) from `plasma_mockup.jpg`, leaving the reloadable AD Plasma Gun (`v_plasma.mdl#vr`, slot 35) untouched.

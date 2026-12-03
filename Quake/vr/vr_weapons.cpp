@@ -1,6 +1,7 @@
 // vr_weapons.cpp -- see vr_weapons.hpp.
 
 #include "cvar_type.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include "vr_modelmetadata.hpp"
 #include "vr_weapons.hpp"
@@ -291,8 +292,9 @@ namespace
 // taking its bayonet and dagger along (takeMountOffsets81). 82: the nail pistol's lava look in slot 39, its ammo button
 // shown on its inner side (takeNailPistolLava82). 83: the rocket soldier's launcher its own slot (58), its own model;
 // slot 27 the grenade and plasma soldiers' guns alone (takeRocketSlot83). 84: the grenade soldier's launcher its own
-// slot (59), its own model; slot 27 the plasma soldier's gun alone (takeGrenadeSlot84).
-constexpr int settingsVersion = 84;
+// slot (59), its own model; slot 27 the plasma soldier's gun alone (takeGrenadeSlot84). 85: the rocket launcher's deep
+// magazine moved its model's points, slot 58's anchors and bayonet mount with them (takeRocketMagazine85).
+constexpr int settingsVersion = 85;
 
 // The AD melee weapons' tips (slots 40-44) before 49.
 constexpr const char* oldAdMeleeTips[] = {"41.5783 -0.0077 82.5216",
@@ -1481,6 +1483,39 @@ void takeGrenadeSlot84()
     resetSlot(59);
 }
 
+// 85 (rocketmag): the rocket launcher's magazine a deep box beside its tube, past the AD rifles' packing corner: its
+// model is packed from a corner moved out to it and every point moved by rocketMagMoveY (make_rocketlauncher.py: drawn
+// at slot 58's Scale every point stays where it was). Slot 58's anchors and its bayonet's mount (model points) move
+// with it, a config's own values kept relative to the model (a value at its new default is already moved).
+constexpr float rocketMagMoveY = 3.4002f;
+
+void takeRocketMagazine85()
+{
+    constexpr Key anchors[] = {Key::HandAnchor, Key::TwoHHandAnchor, Key::MuzzleAnchor, Key::WpnButtonAnchor, Key::WpnTextAnchor};
+    for (const Key key : anchors)
+    {
+        cvar_t& var = cvarAt(58, key);
+        float   x = 0.f, y = 0.f, z = 0.f;
+        if (ZA_STRCMP(var.string, var.default_string) && sscanf(var.string, "%f %f %f", &x, &y, &z) == 3)
+        {
+            char text[96];
+            q_snprintf(text,
+                       sizeof(text),
+                       "%.6g %.6g %.6g",
+                       static_cast<double>(x),
+                       static_cast<double>(y + rocketMagMoveY),
+                       static_cast<double>(z));
+            Cvar_SetQuick(&var, text);
+        }
+    }
+    cvar_t& mntY = cvarAt(58, Key::MntY);
+    if (ZA_STRCMP(mntY.string, mntY.default_string))
+    {
+        Cvar_SetValueQuick(&mntY, za::floor((mntY.value + rocketMagMoveY) * 10000.f + 0.5f) / 10000.f);
+    }
+    Con_DPrintf("Weapon settings: slot 58's anchors and mount moved with the rocket launcher's magazine\n");
+}
+
 // The changes since 1.0.0 (vr_wofs_version 40): each runs once, for a config saved before its version.
 struct Step
 {
@@ -1532,6 +1567,7 @@ constexpr Step steps[] = {
     {82, takeNailPistolLava82},
     {83, takeRocketSlot83},
     {84, takeGrenadeSlot84},
+    {85, takeRocketMagazine85},
 };
 static_assert(steps[sizeof(steps) / sizeof(steps[0]) - 1].version == settingsVersion);
 
