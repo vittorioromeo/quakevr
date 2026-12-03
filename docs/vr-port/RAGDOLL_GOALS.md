@@ -220,21 +220,43 @@ helping, no floating, a beaten grunt taking its 3-4 steps before it goes down. E
   (`vr_ragdoll_active_stagger_head` 0.5), Hand goals fling each free arm out and wheel it (`..._stagger_arms`); a gun arm
   aimed by ragfire keeps its aim (its goal is priority 1, these 4-6). All scaled by `unsteady` (its lean over its limit
   and the carry left, eased), refreshed each frame and held 0.1 s: they fade as it recovers or falls.
-- **Measured** (vrfiringrange, one-hand shove, seed 7; before: origin/next with only the readout added):
+- **The gait (second pass):** the carry is kept (gameplay); the legs keep up with it. Carried faster than
+  `staggerGaitSpeed` (0.4 m/s) it walks a gait: its feet in turn, the trailing one stepping as soon as the last step
+  lands; each step's time sized so its hip passes over the planted foot within its legs' reach (`staggerGaitReach` 0.45
+  of a leg each side, times Stride; at least `staggerGaitQuickest` 0.11 s: a hard shove's first steps are its quickest),
+  the foot landing where its hip will be plus half the way its hip goes over it while it is down: its stride the carry's
+  speed times its step's time, capped by its reach. A steady one takes as many steps as its carry needs. A planted foot
+  is **anchored**: its end (not its shin's middle: `setEndVelocity` takes the shin's turn out) pulled back onto where it
+  was put down, level, and down onto the floor by its shapes' lowest point (never into it), until it lifts; the stepping
+  foot is carried along its way (the way's speed and a pull onto it) and stopped as it lands. These set the lower leg's
+  motion, as the pin moves the pelvis (no new joints). Not in a tug over its weapon (agrunt 92: it stands its ground as
+  before). The pin follows a step down within 0.04 s.
+- **Measured** (one-hand shove steady, two-hand beaten, seed 7; strips in review/staggerbal/
+  `<rig>_<view>_<case>_{before,after}.png`; before: origin/next with only the readout added). Stride: a step's level
+  length; slide: a planted foot's level travel per step; gap: the lower planted foot's lowest point over the floor
+  (mean / most):
 
-| Case | before | after |
-| --- | --- | --- |
-| grunt beaten | fell at 0.42 s, 2 steps, sag 54% (test FAIL) | gave way at 0.49 s, 3 steps, sag 88% |
-| grunt steady | 7 steps, lift 2.1 u, stride 19.9 u | 6 steps, lift 4.3 u, stride 20.3 u |
-| enforcer beaten / steady: lift | 0.6 / 1.0 u | 1.7 / 2.1 u |
-| foot gap, mean / most: grunt beaten; steady | 1.3 / 2.1; 1.7 / 4.9 u | 1.3 / 2.9; 2.3 / 4.9 u |
-| foot gap: enforcer beaten; steady | 1.4 / 2.1; 1.4 / 1.9 u | 1.4 / 2.3; 1.3 / 2.0 u |
+| Case | stride u (before -> after) | slide u/step | gap u | after |
+| --- | --- | --- | --- | --- |
+| grunt, front, steady | 19.9 -> 29.4 | 10.5 -> 2.6 | 0.3/3.3 -> 0.1/0.9 | recovered, 8 steps |
+| grunt, side, beaten 2h | 19.7 -> 33.8 | 14.3 -> 2.4 | 0.0/0.3 -> 0.2/1.2 | gave way after 3 steps (was: fell at its 2nd) |
+| grunt, off the 15 u step | 15.1 -> 31.0 | 12.8 -> 2.8 | 6.6/17.2 -> 0.3/1.6 | recovered |
+| enforcer, front, steady | 16.8 -> 28.0 | 12.8 -> 3.2 | 0.3/1.6 -> 0.5/1.6 | recovered, 7 steps |
+| enforcer, side, beaten 2h | 17.8 -> 28.5 | 15.5 -> 3.7 | 0.6/1.2 -> 0.5/1.6 | gave way after 3 steps |
+| enforcer, off the step | 18.1 -> 32.2 | 16.4 -> 4.0 | 9.6/15.2 -> 2.6/14.9 | recovered |
+| AD crossbow knight, front, steady | 20.8 -> 30.0 | 9.7 -> 3.3 | 0.3/2.9 -> 0.3/1.9 | recovered, 8 steps |
+| AD crossbow knight, side, beaten 2h | 24.0 -> 33.9 | 18.6 -> 4.1 | 0.1/0.3 -> 0.6/1.9 | gave way after 3 steps |
 
-  On level ground the gap was already small: the float is the stairs/slope case (the level carry) and the short steps'
-  hanging planted reach, both fixed above. Backpedalling off the range's 15-unit step a planted foot still slides over
-  the lip (gap most 17.6 u there, mean 4.8). The glide (planted feet sliding 10-15 u a step) remains: the carry (about
-  4 m/s at first for a grunt) is faster than its legs can step; a slower carry is a gameplay call, left to him.
-- **Readout:** `vr_knockdown_debug 1`'s `gait:` line: `gap` (the lower planted foot's end over the floor less its sole:
-  mean, most) and each foot's sole.
-- **Not done:** a two-handed gun's off hand letting go and regripping (the ragdoll draws the gun on its gun hand; the off
-  hand is free while staggering already); recordings from the side, on slopes and of AD's crossbow knight (budget).
+  Lift went from 1-2 u to 4-6 u. By the foot's lowest point the level-ground gap was already small: the float was the
+  step/stairs case (the level carry: 6.6 and 9.6 u mean) and the first pass's end-based measure. The enforcer off the
+  step still shows 14.9 u most for a frame or two (a foot put down past the lip before its pin comes down). SP twice:
+  the same `vr_physics_hash` and outcome; a listen server: the same outcome, steps, stride and slide (gap most 2.2
+  against 1.9).
+- **Readout:** `vr_knockdown_debug 1`'s `gait:` line: steps, stride, lift, glide (slide, and per step), `gap` (mean,
+  most) and each foot's sole.
+- **Scenes:** `vr_scenario stagger_grunt`, `stagger_enforcer`, `stagger_xbow` (AD's crossbow knight): one armed humanoid
+  to shove or kick on the firing range's level floor.
+- **Not done:** a two-handed gun's off hand letting go and regripping: the ragdoll drive does not know which hand holds
+  a two-handed gun or where its second grip is (the grips live in the animated arms, vr_agarms; the ragdoll draws the
+  gun on its gun hand): it needs that plumbed into the drive (then a Hand goal to the second grip once steady). The off
+  hand is free and wheeling while it staggers. Slopes: none on the test maps used; the step covers the floor following.
