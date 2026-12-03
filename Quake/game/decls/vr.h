@@ -253,6 +253,14 @@ glm::vec3 VR_Forcegrab_GrabPoint (game::Ent);
 float VR_Weapon_Spent (float, game::Ent);
 float VR_EnemyGun_DepletedSkipped (game::Ent);
 float VR_Forcegrab_IsEligible (game::Ent);
+// sysitems2 (sysaudit A Props 10): the one set of grab rules for a VR hand's touch, the flat grab and the force grab
+// (C++ only, no table line: vr_wpnforcegrab.cpp): player, thing, how (VR_GRAB_HAND/FLAT/FORCE).
+constexpr float VR_GRAB_HAND = 0.0f;
+constexpr float VR_GRAB_FLAT = 1.0f;
+constexpr float VR_GRAB_FORCE = 2.0f;
+float VR_Grab_CanTake (game::Ent, game::Ent, float);
+// sysitems2: a pickup a VR hand takes by touching it (a key, a powerup, AD's artifacts; any item with Carry off).
+float VR_Grab_TouchPickup (game::Ent);
 game::Ent VR_Forcegrab_FindTarget (game::Ent, float);
 game::Ent VR_Forcegrab_FindTargetAlong (game::Ent, glm::vec3, glm::vec3);
 float VR_Forcegrab_Flicked (game::Ent, float, game::Ent);
@@ -751,6 +759,8 @@ void VR_FlatGrab_SyncStat (game::Ent);
 void VR_FlatGrab_NoteThrown (game::Ent, game::Ent);
 float VR_FlatGrab_CanHandGrab (game::Ent, float);
 float VR_FlatGrab_IsEligible (game::Ent, game::Ent);
+// sysitems2: the flat grab takes a touch pickup as a VR hand's brush does (C++ only, no table line): player, thing, main.
+float VR_FlatGrab_TakePickup (game::Ent, game::Ent, float);
 float VR_FlatGrab_Reach ();
 float VR_FlatGrab_ReachDist (game::Ent, glm::vec3, glm::vec3);
 glm::vec3 VR_FlatGrab_RayEntry (game::Ent, glm::vec3, glm::vec3);
@@ -3045,6 +3055,7 @@ void VR_WpnAnyTest_Frame ();
 void VR_HoldPointTest_Start (); // (vr_holdpoint_test.cpp: vr_systems_test 45)
 void VR_SysAuditTest_Start (); // (vr_sysaudit_test.cpp: vr_systems_test 52; C++ only, no table line)
 void VR_SysThrowTest_Start (); // (vr_systhrow_test.cpp: vr_systems_test 60; C++ only, no table line)
+void VR_SysItems2Test_Start (); // (vr_sysitems2_test.cpp: vr_systems_test 83; C++ only, no table line)
 void VR_BladePropTest_Start (); // (vr_bladeprop_test.cpp: vr_systems_test 56; C++ only, no table line)
 void VR_BladePropTest_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)
