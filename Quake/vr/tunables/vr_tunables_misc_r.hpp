@@ -47,7 +47,7 @@ inline constexpr Tunable vr_raggoals_gun_gravity{"vr_raggoals_gun_gravity", "1",
 inline constexpr Tunable vr_raggoals_gun_motor{"vr_raggoals_gun_motor", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_raggoals_gun_damping{"vr_raggoals_gun_damping", "1.2", tunableValue("1.2")};
 inline constexpr Tunable vr_raggoals_gun_follow{"vr_raggoals_gun_follow", "1.6", tunableValue("1.6")};
-inline constexpr Tunable vr_raggoals_torso_motor{"vr_raggoals_torso_motor", "0", tunableValue("0")};
+inline constexpr Tunable vr_raggoals_torso_motor{"vr_raggoals_torso_motor", "1", tunableValue("1")};
 inline constexpr Tunable vr_raggoals_roll{"vr_raggoals_roll", "2.5", tunableValue("2.5")};
 inline constexpr Tunable vr_raggoals_roll_gain{"vr_raggoals_roll_gain", "3", tunableValue("3")};
 inline constexpr Tunable vr_raggoals_pivot{"vr_raggoals_pivot", "1.5", tunableValue("1.5")};

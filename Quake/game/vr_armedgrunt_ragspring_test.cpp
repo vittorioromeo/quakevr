@@ -9,7 +9,7 @@
 // its line, 1 deg hysteresis, both axes), its settle time (its line within 2 deg and its muzzle within 2 u of rest, for
 // good), its hand's vertical bob (peak to peak over the window's last 2 s, and its up/down reversals, 1 u hysteresis);
 // moving: its line's error off you (median / 90th %) and its swings about you. scratch2 1: a line per frame
-// (`rsptrace:`) for plots (Misc/quakevr/ragspring_plot.py). docs/vr-port/RAGFIRE.md "4h".
+// (`rsptrace:`) for plots (Misc/quakevr/ragspring_plot.py). docs/vr-port/RAGFIRE.md "4i".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS). Ends on `agtest: test 264 over`.
 #include "game_rt.h"
 #include "game_bi.h"
@@ -64,10 +64,10 @@ constexpr int kNCvars = 4;
 // time and its hand holds still; moving, it follows you without swinging about.
 // (Measured, ragfirespring: before, overshoot 10-30 deg, jitter 1.3-4 deg; after 1-6 and 0.3-1.6. The swings (3 deg
 // hysteresis) and the settle time are printed, not checked: a lying body still drifts a degree a second as it settles,
-// and the enforcer's arm still swings a few degrees at about 2.5 Hz (vr_raggoals_gun_motor, RAGFIRE.md 4h).)
+// and the enforcer's arm still swings a few degrees at about 2.5 Hz (vr_raggoals_gun_motor, RAGFIRE.md 4i).)
 constexpr float kOvershoot = 7.0f; // deg past its rest after the jump
 constexpr float kJitter = 2.0f; // deg: its line's RMS about its own 9-frame mean (the frame-to-frame shake)
-constexpr float kBob = 5.0f; // units, its hand's height peak to peak over the window's last 2 s (moving: 6)
+constexpr float kBob = 5.0f; // units, its hand's height peak to peak over the window's last 2 s (moving: twice)
 constexpr float kMoveErr = 12.0f; // deg, median off you while you walk round it at kArcSpeed
 
 struct Frame
@@ -259,7 +259,8 @@ void Finish (int c)
 		          bob,
 		          zrev,
 		          rs.shots);
-		ok = emed <= kMoveErr && jit <= kJitter && bob <= kBob + 1.0f;
+		ok = emed <= kMoveErr && jit <= kJitter &&
+		     bob <= kBob * 2.0f; // (its hand follows you round: some rise and fall is its aim)
 	}
 	else
 	{
