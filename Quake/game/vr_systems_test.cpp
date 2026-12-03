@@ -1123,6 +1123,7 @@ void VR_SysTest_Frame ()
 	qc::VR_HoldPointTest_Frame (); // (vr_holdpoint_test.cpp: 45's frames)
 	qc::VR_MpWpnHandsTest_Frame (); // (vr_mpwpnhands_test.cpp: 47's frames)
 	qc::VR_BladePropTest_Frame (); // (vr_bladeprop_test.cpp: 56's frames)
+	qc::VR_SysPrefsTest_Frame (); // (vr_sysprefs_test.cpp: 74's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_systems_test);
 	// if(!ask)
@@ -1239,6 +1240,11 @@ void VR_SysTest_Frame ()
 	if (ask == 71.0f)
 	{
 		qc::VR_SysHandsTest_Start ();
+	}
+	// if(ask == 74) // systests: the throw damage multipliers by kind, the drawn shot line's single player gate (vr_sysprefs_test.cpp)
+	if (ask == 74.0f)
+	{
+		qc::VR_SysPrefsTest_Start ();
 	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))
