@@ -16,6 +16,7 @@
 
 #include "cvars/vr_cvars_ammo.hpp"
 #include "tunables/vr_tunables_misc_a.hpp"
+#include "tunables/vr_tunables_misc_n.hpp"
 #include "vr_props.hpp"
 #include "vr_view.hpp"
 #include "vr_geom.hpp"
@@ -79,7 +80,8 @@ constexpr MagFoot magFeet[4] = {{"progs/vr_mag_nail.mdl", 2.068f, 1.111f},
 // A full magazine's rounds, for kinds 2..4 (QC VR_Reload_PouchMagCount).
 [[nodiscard]] int magRounds(int kind)
 {
-    return (kind & 16) ? 12 : (kind & 7) == 2 ? 24 : 36;
+    // (sysauditB2: the nail pistol's from its magazine size, as QC's VR_NailPistol_MagSize)
+    return (kind & 16) ? za::max(1, static_cast<int>(vr_nailpistol_mag.value + 0.5f)) : (kind & 7) == 2 ? 24 : 36;
 }
 constexpr float magGapY = 0.16f;
 constexpr float magGapX = 0.12f;

@@ -7405,7 +7405,7 @@ float VR_Reload_PouchMagCount (float xWeapon, float xHave)
 	{
 		if (xWeapon == 29.0f)
 		{
-			ternary_77504 = 12.0f;
+			ternary_77504 = qc::VR_NailPistol_MagSize (); // (sysauditB2: its magazine's own size, vr_nailpistol_mag)
 		}
 		else
 		{
