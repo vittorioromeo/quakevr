@@ -148,7 +148,7 @@ void bump(cvar_t*)
 // again. The robustness check's (rigauto3); vr_rig2_reload puts the files back.
 void perturb_f()
 {
-    if (Cmd_Argc() < 5)
+    if (Cmd_Argc() < 4)
     {
         Con_Printf("usage: vr_agpose_rigbase_perturb <model> <arm scale> <shoulder width scale>\n");
         return;
