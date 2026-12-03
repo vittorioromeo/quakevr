@@ -1278,11 +1278,68 @@ void handframeReport_f()
     Con_Printf("handframe report: done\n");
 }
 
+// vr_agrunt_grip_handframe_test (rigauto4): on every kind drawn so far, its hands' carried grips: the Seed from Hotspot
+// offset (autoOffset) lays the carried grip back (an All Weapons entry on its own; a weapon's own on its kind's row);
+// the setting off, nothing carried; at 1 his rows win (every kind ships All Weapons rows for its hands: none carried);
+// at 2 every hand carried. Leaves vr_agrunt_grip_handframe and his rows as they were. Ends "handframe test: N passed,
+// M failed" (none drawn: a failure).
+void handframeTest_f()
+{
+    testkit::Tally t;
+    const float    was   = vr_agrunt_grip_handframe.value;
+    int            drawn = 0;
+    int            shot  = -1; // (the shotgun's slot: a weapon with a Grip hotspot)
+    for (int s = 0; s < weapons::numSlots && shot < 0; s++)
+    {
+        shot = ZA_STRCMP(slotId(s), "progs/v_shot.mdl") == 0 ? s : -1;
+    }
+    const auto near = [](const rigpose::Rigid& a, const rigpose::Rigid& b)
+    { return glm::distance(a.pos, b.pos) < 0.01f && turnApartDeg(a.rot, b.rot) < 0.1f; };
+    for (int k = 0; k < aggrip::numKinds; k++)
+    {
+        for (int hand = aggrip::Main; hand <= aggrip::Second; hand++)
+        {
+            rigpose::Rigid gif;
+            float          len = 1.f;
+            if (!agarms::restFist(k, hand == aggrip::Main ? 0 : 1, gif, len))
+            {
+                continue;
+            }
+            drawn++;
+            const rigpose::Rigid want = aggrip::autoGrip(hand, -1, gif, len);
+            aggrip::Offset       o;
+            t.check(aggrip::autoOffset(k, aggrip::allWeapons, hand, o) && near(aggrip::toRigid(o), want),
+                    "handframe test",
+                    va("kind %d hand %d: the seeded All Weapons entry is not the carried grip", k, hand));
+            if (shot >= 0)
+            {
+                const rigpose::Rigid wantShot = aggrip::autoGrip(hand, shot, gif, len);
+                t.check(aggrip::autoOffset(k, shot, hand, o) &&
+                            near(rigidMul(aggrip::toRigid(aggrip::global(k, hand)), aggrip::toRigid(o)), wantShot),
+                        "handframe test",
+                        va("kind %d hand %d: the seeded shotgun entry on the kind's row is not the carried grip", k, hand));
+            }
+            Cvar_SetValueQuick(&vr_agrunt_grip_handframe, 0.f);
+            t.check(!aggrip::autoUsed(k, shot, hand), "handframe test", va("kind %d hand %d: carried at 0", k, hand));
+            Cvar_SetValueQuick(&vr_agrunt_grip_handframe, 1.f);
+            t.check(!aggrip::autoUsed(k, shot, hand),
+                    "handframe test",
+                    va("kind %d hand %d: carried at 1 over his row", k, hand));
+            Cvar_SetValueQuick(&vr_agrunt_grip_handframe, 2.f);
+            t.check(aggrip::autoUsed(k, shot, hand), "handframe test", va("kind %d hand %d: not carried at 2", k, hand));
+            Cvar_SetValueQuick(&vr_agrunt_grip_handframe, was);
+        }
+    }
+    t.check(drawn > 0, "handframe test", "no armed kind drawn yet");
+    t.verdict("handframe test");
+}
+
 } // namespace
 
 void registerCommands()
 {
     Cmd_AddCommand("vr_agrunt_grip_handframe_report", handframeReport_f);
+    Cmd_AddCommand("vr_agrunt_grip_handframe_test", handframeTest_f);
     Cmd_AddCommand("vr_adunshare_test", adUnshareTest_f);
     Cmd_AddCommand("vr_agrunt_grip_dump", dump_f);
     Cmd_AddCommand("vr_agrunt_grip_reset", reset_f);
