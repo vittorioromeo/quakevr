@@ -18572,3 +18572,30 @@ Part B's "Next to fix" list (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md), 
 - Rerun: vr_systems_test 56 7/0 (seeded), attachmenu 20/0.
 - **Not done (budget):** vr_systems_test 23 (propbayonet) "off its grip: taken by its end, carried there" (29/1 on next
   before any of this): not investigated.
+
+## embedfix3: stuck blades follow the skeleton; test 23's map (branch agent/embedfix3, 2026-12-03)
+- **Blades stuck in a rigged body follow its bone (`vr_embed_bone_anchor`, now on by default).** At the stick
+  (vr_axestick.cpp), a blade in a model with a rig (`ragdoll::rigFor`) is anchored to a bone of the body, not to the one
+  triangle it went in by (`hitmodel::boneAnchor`). For a point's blade, that is the body bone nearest its point (in the
+  body), never a loose bone (all its vertices at one point in some frame: a grunt's gun, dropped as he dies). The frame
+  is three of that bone's vertices, spread across it (mostly on it: 3/4 of their weight when the skin is blended;
+  `hitmodel::vertsFrame`). .vr_stick_anchor holds them as (-(v0 + 1), v1, v2), and a saved game's (tri, u, v) still
+  reads as before. If the anchored part can no longer say where it is (a part collapsed in this pose), the blade is
+  re-anchored where it is to the part nearest (`reanchor`), so it doesn't freeze in the air. Off (0): the triangle, as
+  before.
+- Why: in vr_embed_test 47 the grunt's sword and dagger point first went in through his **gun** (rig bone 19). Its death
+  animation carried the gun, and the blade with it, off the chest (the tip 5 -> 16 units out), then collapsed it (the
+  blade froze where it was while the flung corpse flew on: up to 40 units off). Now both are on his torso bone: the tip
+  stays 0.5-4 units from the torso. Test 47 seeded (`vr_bench_seed 1;map vrtesthall;wait30;god;notarget;vr_embed_test 47`)
+  is 12/0 (11/1 with the setting 0). embedfix2's first try had failed on grunts because its "wholly on the bone" (0.999
+  weight) found no vertex on his blended torso.
+- "Re-anchor as soon as the part starts to separate": a part that separates from the body is a loose bone, which is
+  never chosen now; the re-anchor on collapse remains for any other.
+- **vr_systems_test 23 (propbayonet) "off its grip: taken by its end": not a game bug, a map one.** It is 36/0 on
+  vrtesthall. On e1m1 the fourth case's shotgun (taken 0.25 of its length along) rolls onto the start area's steps, and
+  the player set 24 units behind it reaches 11.8 units short with the mock arm ("the fist is not near the box it is drawn
+  in"). The test's header and test_numbers.txt now say vrtesthall. (Tried: setting the player's feet to the gun's floor
+  level made the other cases miss: reverted.)
+- Regression set, seeded (`vr_bench_seed 1`) on vrtesthall (56 on e1m1), anchor 1 / 0: vr_systems_test 56 7/0 both,
+  23 36/0 both, 41 (wpnstate) 69/0 both, 45 (holdpoint) 33/0 both; vr_embed_test 41 (throwgib) 23/0 both,
+  47 (gibthrow) 12/0 / 11/1. Script: scratch/ef3_regress.sh.
