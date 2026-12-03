@@ -368,7 +368,12 @@ constexpr za::SizeT maxSamples    = 256;
 // 2026-11-27: "a bit too shallow"; 1.25: 37-100% of it in by speed, a sword's 30-80%).
 [[nodiscard]] float pointLength(edict_t* ent, float drawn)
 {
-    const int kind = attach::kindOfRef(ent, progs::fields().weaponinst);
+    int kind = attach::kindOfRef(ent, progs::fields().weaponinst);
+    if (kind == attach::None) // (sysauditB2: a loose attachment, no weapon slot: the same blade as on a gun, the same share)
+    {
+        const qmodel_t* const loose = modelOf(ent);
+        kind = loose && weapons::slotForModel(loose) < 0 ? attach::kindOfModel(loose) : attach::None;
+    }
     if (kind == attach::Bayonet)
     {
         return drawn * za::max(0.1f, vr_embed_bayonet_depth.value);
