@@ -1,9 +1,10 @@
-// vr_sysaudit_test.cpp -- vr_systems_test 46: the systems audit's fixes (ROUND26.md, "sysaudit") that game code alone can
+// vr_sysaudit_test.cpp -- vr_systems_test 52: the systems audit's fixes (ROUND26.md, "sysaudit") that game code alone can
 // check, synchronous (one server frame), its entities removed after. Any map, any open floor.
 //   blast   one explosion (T_RadiusDamage) by the player with two trigger_explosion targets in it: both are hurt (the
 //           global IsExplosionDamage was cleared by the first victim, so a trigger_explosion after it took nothing),
 //           and the flag is down once the blast is over (it stayed up when a victim went past T_DamageDeal: AD's, and
 //           the next bullet counted as a blast)
+//   impactsound (sysaudit2) two things hit in one frame each make their impact sound; one hit again that frame not
 // Written on game_ent.h. A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "decls/combat.h"
@@ -78,6 +79,16 @@ void VR_SysAuditTest_Start ()
 	            g.IsExplosionDamage);
 	check (lossA > 0.0f && lossB > 0.0f, "blast: both trigger_explosions in one explosion are hurt");
 	check (g.IsExplosionDamage == 0.0f, "blast: IsExplosionDamage is down once the blast is over");
+	// impactsound: two things hit in one frame each sound once (was: the first hit in the world only); the same thing
+	// hit again that frame does not (a shotgun's pellets on one wall: one sound)
+	const Ent hitA = bi::spawn (), hitB = bi::spawn (); // (fresh: nothing hit them this frame)
+	const bool soundA = qc::VR_ImpactSound_Due (hitA, 1.0f) != 0.0f;
+	const bool soundB = qc::VR_ImpactSound_Due (hitB, 1.0f) != 0.0f;
+	const bool againA = qc::VR_ImpactSound_Due (hitA, 1.0f) != 0.0f;
+	bi::remove (hitA);
+	bi::remove (hitB);
+	check (soundA && soundB && !againA,
+	       "impactsound: two things hit in one frame each make their sound, the first one hit again that frame not");
 	bi::remove (a);
 	bi::remove (b);
 	bi::remove (bomb);
