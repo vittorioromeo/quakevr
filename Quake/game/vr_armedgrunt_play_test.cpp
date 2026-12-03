@@ -993,9 +993,11 @@ void VR_AGPT_TugSway ()
 	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))),
 	                  float ((G->vr_agpt_sw_lean0 > (G->vr_agpt_sw_lean1 + 0.5f)) &&
 	                         (G->vr_agpt_sw_torso0 > G->vr_agpt_sw_torso1)));
-	// vr_agpt_sw_hand1), vr_agpt_sw_hand0 >= max(vr_agpt_sw_hand1 + 2, 1.5 * vr_agpt_sw_hand1));
+	// vr_agpt_sw_hand1), vr_agpt_sw_hand0 >= max(vr_agpt_sw_hand1 + 1.5, 1.5 * vr_agpt_sw_hand1));
+	// QVR (testdebt, 2026-12-04): +1.5, was +2: the margin sat at its one measurement (4.22 vs 2.05). The grunt aim fix
+	// (619cad4b1, its shots' own yaw error) leaves it grabbed in another pose: 3.70 vs 2.05 at every seed, still 1.8x.
 	bi::sprintf (qstr::tugsway_free_arm_flail_1_moves, G->vr_agpt_sw_hand0, G->vr_agpt_sw_hand1);
-	F (OFS_PARM0) = G->vr_agpt_sw_hand1 + 2.0f;
+	F (OFS_PARM0) = G->vr_agpt_sw_hand1 + 1.5f;
 	F (OFS_PARM1) = 1.5f * G->vr_agpt_sw_hand1;
 	t0 = F (OFS_RETURN);
 	QCPP_BUILTIN (709469, 2, 58); // max
