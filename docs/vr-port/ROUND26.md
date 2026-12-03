@@ -19543,3 +19543,7 @@ once steady; the enforcer's lip-step slide 5.4 -> ~4 u.
 - Not done: the enforcer's lip-step slide (5.1 u a step now, gap 1.5/5.9). Tried: `staggerLandWait` 0.15 -> 0.08 s:
   slide 4.8 but gap most 5.9 -> 12.1 (worse); the anchor cap 5 -> 8 m/s: no change (the slide is not the anchor's
   limit). It needs a per-frame trace of which foot slides and when.
+## toolgunweapmerge: merge toolgun Weapons expansion pages 3-6 into one page (agent/toolgunweapmerge, 2026-12-03)
+
+- `Quake/vr/vr_toolgun_panel.cpp` (`spawnGrid`): in the Weapons tab (`section == 2`), non-AD expansion packs (`SoA`, `MG3`, `DoE`, `Dwell`: 3 + 3 + 1 + 2 = 9 items) now share one group/page (page 3) instead of starting 4 separate sparse pages, while base weapons stay on pages 1–2 and Arcane Dimensions still starts on its own page after them.
+- Verified: `build.sh dagger` `built` (`clang-format` + `qvr_checks` pass); `vr_toolgun_panel_dump` on Weapons tab confirms page 3 holds all SoA + MG3 + DoE + Dwell weapons together and AD starts on page 4.

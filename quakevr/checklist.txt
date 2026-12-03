@@ -30,6 +30,7 @@ Flat-screen or VR: Shove the armed enforcer (two-handed gun) one-handed: its off
 Flat-screen or VR: Shove the armed grunt one-handed a few times, then shoot it to about half health and shove it one-handed again: most one-hand shoves end with it catching itself; two-hand shoves and kicks knock it down far more often. Its backpedal steps stay close to its stance's width (Debug > Ragdoll Tool > Stagger: Step Width, Step Widening). {tags:vr,flatscreen,enemies} {test:stagger_grunt}
 Flat-screen or VR: knock a grunt down, then kick or two-hand shove it as it gets back up: it goes over turning with the blow (not stiff), its arms and legs flailing for a moment before it lands {tags:vr,flatscreen,enemies} {test:ragflail_rise}
 Flat-screen or VR: shove or kick a grunt off a high ledge: it tumbles a little as it goes over and windmills its arms and kicks its legs all the way down, bracing with its arms only if it lands head first; Ragdoll Tool > Shove > Launch Spin / Airborne Flail at 0 bring back the old stiff fall {tags:vr,flatscreen,enemies} {test:ragflail_ledge}
+Toolgun > Spawn > Weapons: check page 3 — the SoA, MG3, DoE, and Dwell weapons (Mjolnir, Proximity Gun, Laser Cannon, Super Axe, Bloody Shotguns, Phantom Sword, Rotary Shotgun, Crystal Lance) are now merged onto a single page instead of 4 separate sparse pages, with Arcane Dimensions starting on page 4. {tags:vr} {test:hub_start}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
