@@ -19397,3 +19397,50 @@ showing through an opening, a small pistol grip under it like the other guns.
   - The enforcer's off hand still ends ~20 u short of its grip (grunt ~17 u).
   - The step-off slide is still 5.4 u a step.
   - He asked for recovery rates, a narrower stance, and flailing/tumbling when sent flying. None of these were started.
+
+## staggerbal (round 5): agrunt 92's cause, recovery, step width (branch agent/staggerbal, 2026-12-04)
+- **agrunt 92 is a margin, not undefined behaviour.** A local build with `-ftrivial-auto-var-init=pattern`
+  (build/win-release-tracy, run by `run.sh -Tracy`; not committed) ran 92 bit-identical to the release build (the same
+  ragtrace, the same FAIL), so no uninitialised local feeds it. A per-frame trace of the downed hold (two 6, the hand
+  held still): the knight's held forearm swings away as its body moves under its stagger's pin, out to 63.2 of the
+  64-unit let-go (`stuck`) on the shipped code (178656551's vr_ragactive.cpp, a pass) and 64.7 on this branch (a fail).
+  A chaotic body at a 1-unit margin: any change to the float work (one constant folded at compile time instead of at run
+  time, round 4's flags) flips it.
+  - Fix (vr_box3d_ragparts.cpp syncRagdollGrabs): a downed one's tug (tugBack) is torn away once its limb stays past the
+    let-go for `downTugStuckTime` (0.2 s), or at once past `downTugTear` (1.5) times it; a standing tug as before.
+  - 92: 22/0 five times alone on release, twice on the pattern build.
+- **Recovery (his "they seem to always topple").** Fresh monsters on level floor, the normal Knockdowns' Chance, 6 each
+  (`scratch/sb2_rates.sh`: one-hand vr_knockdown_test 21, two-hand 22, kick `vr_flat_kick_now` from 44 units).
+  - Steady ones (balance 0.5 or more) recovered every time, in every rig: the stagger's physics never toppled a steady one.
+    Every topple was a beaten one (the roll under its chance: balance under 0.5).
+  - So the topples come from the chance. A hurt monster's chance is times 1 + vr_knockdown_damage x the health it lost:
+    at 3, a half-health grunt went down 2.5 times as often, nearly every shove in a fight.
+  - Changes: One-Handed Shove (`vr_knockdown_onehand`) 1 -> 0.6; `vr_knockdown_damage` 3 -> 2. Two-hand (1.75) and kick
+    (1.75 times two-hand) unchanged, so they topple far more than one hand: a half-health grunt's one-hand shove now
+    has 0.6 x 2/2.5 = 0.48 of its old chance, its kick 0.8.
+  - Table (R recovered / F fell, 6 each; before -> after):
+
+| rig | one hand | two hands | kick |
+|---|---|---|---|
+| armed grunt (stagger_grunt) | 5/1 -> 6/0 | 5/1 -> 5/1 | 0/6 -> 0/6 |
+| enforcer (stagger_enforcer) | 6/0 -> 6/0 | 5/1 -> 5/1 | 3/3 -> 3/3 |
+| AD crossbow knight (stagger_xbow) | 6/0 -> 6/0 | 5/1 -> 5/1 | 5/1 -> 5/1 |
+| stock grunt (vr_test_spawn 0) | 4/2 -> 6/0 | 1/5 -> 3/3 | (no hit from 44 units) |
+| test spawn 8 | 6/0 -> 6/0 | 3/3 -> 4/2 | 4/2 -> 5/1 |
+| test spawn 5 | 6/0 -> 6/0 | 4/2 -> 6/0 | 3/3 -> 3/3 |
+
+  Fresh monsters only (full health: vr_knockdown_damage plays no part). Two-hand and kick moves are the rolls' noise.
+- **Step width (his "they widen their leg spread a bit too much while stepping").** New Ragdoll Tool rows (Stagger):
+  Step Width (`vr_ragdoll_active_stagger_width` 0.8: a step lands this share of the stood stance aside of the hip
+  line, carried gait and catch steps) and Step Widening (`vr_ragdoll_active_stagger_widen` 0.15, the old constant
+  `staggerWiden` 0.5). The gait line prints `width` (feet apart aside of the way as each step lands, mean and most) and
+  the stood width. Steady one-hand shoves, 3 each, old (1, 0.5) -> new:
+  - armed grunt 24.6 -> 21.2 u (most 31.8 -> 26.8; stood 13.4)
+  - enforcer 24.4 -> 20.3 u (most 32.6 -> 27.4; stood 16.8)
+  - crossbow knight 20.1 -> 16.7 u (most 25.4 -> 23.1; stood 15.3)
+  - All recovered, the same steps and strides.
+- Not done this round (budget): "sent flying" (shoved or kicked while getting up or near a ledge: vr_box3d_knockdown.cpp
+  ragdollRiseShove's fall adds one velocity to every part, the pelvis 0.6 of it; beginFall braces the arms) needs an
+  angular impulse about the centre of mass and an airborne flail; the off hand's reach (enforcer ~20 u short) and the
+  step-off slide (5.4 u).
+- Tests: stagger steady, backpedal, lip (MONS 0 8, N 4) 9 PASS 0 FAIL; agrunt 92 22/0 x5 (+2 on the pattern build).
