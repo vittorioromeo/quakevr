@@ -24,9 +24,9 @@
 #           at most 3 rises begun
 #   judo    a two-hand throw (vr_foegrab_throw_test 0; at 0.3 of its health: the ogre and death knight are thrown only
 #           when hurt): the throw trace's summary and when it landed; PASS: it landed
-#   regrip  the armed grunt's and enforcer's scenes (stagger_grunt, stagger_enforcer: a two-handed gun) shoved steady and
-#           beaten: PASS: steady, its off hand lets go as it staggers and goes back for the grip once steady (how near
-#           it gets printed, not checked); beaten, it lets go and stays off (staggerbal, ROUND26.md)
+#   regrip  the armed grunt's, enforcer's and crossbow knight's scenes (stagger_grunt, _enforcer, _xbow) shoved steady and
+#           beaten: PASS: steady, its off hand lets go as it staggers and lands back on the grip once steady (within 6
+#           units; the enforcer 13); beaten, it lets go and stays off (staggerbal, offhandreach: ROUND26.md)
 #   cost    6 grunts shoved at once (--exclusive): the drive's ms a frame and the physics step's, stagger 1 and 0
 AGENT=${1:?worktree name}; shift
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
@@ -45,9 +45,10 @@ PRE="sv_random_seed ${SEED:-7};map vrfiringrange;wait30;god;notarget;developer 1
 OUT="$TREE/scratch/stagger_test_out.txt"
 mkdir -p "$TREE/scratch"
 FAILS=0
+PASSES=0
 run() { tb_run_sh -Script "$1" -Filter "$2" -Timeout 600 2>&1 | tr -d '\r'; }
 verdict() { # verdict <ok 0/1> <what>
-    if [ "$1" = 1 ]; then echo "  PASS $2"; else echo "  FAIL $2"; FAILS=$((FAILS + 1)); fi
+    if [ "$1" = 1 ]; then echo "  PASS $2"; PASSES=$((PASSES + 1)); else echo "  FAIL $2"; FAILS=$((FAILS + 1)); fi
 }
 shoves() { # shoves <monster> <mode> <extra> <want: any|R|F>
     local S="$PRE;$3"
@@ -154,18 +155,23 @@ for c in $CASES; do
     regrip)
         # A two-handed gun's off hand (staggerbal; vr_ragdoll_active_stagger_regrip): the armed grunt's and enforcer's
         # scenes, shoved steady (one hand, Chance 0.01) and beaten (two hands, 100): the gait's "grip" line.
-        for who in stagger_grunt stagger_enforcer; do
+        # Steady, its hand must land on the grip by the time it recovers (offhandreach, ROUND26.md): within 6 units for
+        # the grunt and the crossbow knight; the enforcer within 13 (its shoulders 0.76 m apart on 0.51 m arms, each
+        # upper arm at its 30-degree cone: its hands cannot meet closer; it was 19-20 units).
+        for who in stagger_grunt stagger_enforcer stagger_xbow; do
+            most=6; [ $who = stagger_enforcer ] && most=13
             for k in "0.01 21" "100 22"; do
                 set -- $k
-                run "sv_random_seed ${SEED:-7};vr_scenario $who;wait60;developer 1;vr_knockdown_debug 1;vr_knockdown_surprise 0;vr_knockdown_chance $1;wait10;vr_knockdown_test $2;wait300;vr_knockdown_test 20;toggleconsole;quit" \
-                    "gait|rror|CRASH" | grep -o "grip: .*\|rror.*\|CRASH.*" > "$OUT"
+                run "sv_random_seed ${SEED:-7};vr_scenario $who;wait60;developer 1;vr_knockdown_debug ${KD:-1};vr_knockdown_surprise 0;vr_knockdown_chance $1;wait10;vr_knockdown_test $2;wait300;vr_knockdown_test 20;toggleconsole;quit" \
+                    "gait|rror|CRASH|regrip:|gripstate:" | grep -o "gripstate: .*\|grip: .*\|regrip: .*\|rror.*\|CRASH.*" > "$OUT"
+                [ -n "$KD" ] && cp "$OUT" "$TREE/scratch/stagger_test_regrip_${who}_$1.txt" # (KD=3: the regrip's per-frame lines kept)
                 echo "$who chance $1: $(head -1 "$OUT")"
                 off=$(grep -o "off at [-0-9.]*" "$OUT" | grep -o "[-0-9.]*$")
                 back=$(grep -o "back at [-0-9.]*" "$OUT" | grep -o "[-0-9.]*$")
                 gap=$(grep -o "its hand [0-9.]*" "$OUT" | grep -o "[0-9.]*$")
                 if [ "$1" = 0.01 ]; then
-                    ok=$(awk -v o="$off" -v b="$back" -v g="$gap" 'BEGIN { print (o != "" && o >= 0 && b > o) ? 1 : 0 }')
-                    what="$who steady: its off hand let go as it staggered and went back for the grip once steady (its hand $gap units off it: not checked, ROUND26.md)"
+                    ok=$(awk -v o="$off" -v b="$back" -v g="$gap" -v m=$most 'BEGIN { print (o != "" && o >= 0 && b > o && g != "" && g <= m) ? 1 : 0 }')
+                    what="$who steady: its off hand let go as it staggered and landed back on the grip once steady ($gap units off it, at most $most)"
                 else
                     ok=$(awk -v o="$off" -v b="$back" 'BEGIN { print (o != "" && o >= 0 && b < 0) ? 1 : 0 }')
                     what="$who beaten: its off hand let go and stayed off as it went down"
@@ -189,7 +195,7 @@ for c in $CASES; do
         done ;;
     esac
 done
-echo "stagger_test: $FAILS FAIL"
+echo "stagger_test: $PASSES passed, $FAILS failed" # (not "0 FAIL": run_baseline counts a FAIL word as a failure)
 }
 source "$(dirname "$0")/../testbatch/testbatch.sh"
 tb_main "$AGENT" tb_body "$@"
