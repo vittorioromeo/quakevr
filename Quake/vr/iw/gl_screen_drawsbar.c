@@ -113,6 +113,8 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
 		{
 			const char *line = va ("seat %d: joining", s + 1);
 			GL_Set2D ();
+			GL_SetCanvas (CANVAS_DEFAULT); // (splitfix: on black, not the tile's last picture)
+			Draw_Fill (0, 0, vid.width, vid.height, 0, 1.f);
 			GL_SetCanvas (CANVAS_MENU);
 			Draw_String (160 - 4 * (int) strlen (line), 96, line);
 		}
@@ -128,6 +130,33 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
 	VR_ProfileEnd ();
 }
 
+// splitfix: the grid's fourth tile with three seats (scr_splitlayout 4): no seat draws it, so it showed whatever the
+// window's target last held there (his "glitched looking view"). Black, and how a fourth player joins.
+int scr_gaptiles; // seat-shared: the frames that drew it (vr_split_hotplug_test)
+
+static void SCR_DrawGapTile (void)
+{
+	vrect_t win, tile;
+	scrwindow_t saved;
+	const char *line = "Press A or Start on a controller to join";
+	if (SCR_SeatsDrawn () != 3 || SCR_SplitLayout () != 4)
+		return;
+	SCR_SeatWindow (&win);
+	SCR_LayoutTileOf (4, 3, win.width, win.height, &tile);
+	SCR_SeatPassBegin (&tile, &saved);
+	GL_Set2D ();
+	GL_SetCanvas (CANVAS_DEFAULT);
+	Draw_Fill (0, 0, vid.width, vid.height, 0, 1.f);
+	if (sv.active && svs.maxclients > 3)
+	{
+		GL_SetCanvas (CANVAS_MENU);
+		Draw_String (160 - 4 * (int) strlen (line), 96, line);
+	}
+	Draw_Flush ();
+	SCR_SeatPassEnd (&saved);
+	scr_gaptiles++;
+}
+
 static void SCR_DrawSeats (void)
 {
 	int was = CL_SeatIndex (), s;
@@ -139,6 +168,7 @@ static void SCR_DrawSeats (void)
 		SCR_SeatRect (s, &tile);
 		SCR_DrawSeatPass (s, was, &tile);
 	}
+	SCR_DrawGapTile ();
 	CL_SeatSet (was);
 }
 

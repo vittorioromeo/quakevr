@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
+#include "decls/vr_util.h"
 #include "gview/vr_legsweep.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -61,7 +62,10 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 		// if(xDamage > 0) T_Damage(m, self, self, xDamage);
 		if (xDamage > 0.0f)
 		{
+			// (kicks, his words 2026-12-03: the leg sweep "should be considered like blunt hits that don't cause bleeding")
+			qc::VR_Hit_BeginBloodless (E (m)->origin, qc::VRForwardOf (glm::vec3 (0.0f, xYaw, 0.0f)));
 			qc::T_Damage (m, G->self, G->self, xDamage);
+			qc::VR_Hit_End ();
 		}
 		// return 2;
 		return 2.0f;
@@ -132,7 +136,10 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	if (xDamage > 0.0f)
 	{
 		// T_Damage(m, self, self, xDamage);
+		// (kicks: a blunt hit, bloodless: no wound, no blood)
+		qc::VR_Hit_BeginBloodless (E (m)->origin, qc::VRForwardOf (glm::vec3 (0.0f, xYaw, 0.0f)));
 		qc::T_Damage (m, G->self, G->self, xDamage);
+		qc::VR_Hit_End ();
 	}
 	// return 1;
 	return 1.0f;

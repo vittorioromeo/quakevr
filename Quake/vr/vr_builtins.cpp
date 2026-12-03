@@ -1320,6 +1320,11 @@ void sendWound(int num, const float* org, const float* dir, int kind, int amount
     sendWoundEvent(num, org, dir, kind, amount, extra);
 }
 
+int woundEventsOn(int num)
+{
+    return num >= 0 && num < static_cast<int>(woundEventCounts.size()) ? woundEventCounts[static_cast<za::SizeT>(num)] : 0;
+}
+
 void sendParticle2(const float* org, const float* dir, int preset, int count)
 {
     particle2Message(org, dir, preset, count);
@@ -1433,6 +1438,7 @@ void resetBuiltinState()
 {
     cvarHandlesClear(); // (the preferences too: they were left, so a new map's handles read the old ones' preferences)
     woundsSent.clear();
+    woundEventCounts.clear();
 }
 
 namespace

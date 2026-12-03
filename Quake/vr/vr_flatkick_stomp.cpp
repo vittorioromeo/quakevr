@@ -140,6 +140,7 @@ struct Result
     float       quad{1.f};
     glm::vec3   fwd{1.f, 0.f, 0.f}; // his level forward then
     bool        limbAimed{false};   // (CorpseLimb) a limb found under the spot before the stomp
+    int         wounds{0};          // kicks: the wound events the foot's hit sent (GameReport::footWounds)
 };
 
 // stomp2: the downed grunt's stomp sampled each frame of its run: its parts (stompStage) in order, their frames, the
@@ -347,6 +348,9 @@ void finish()
     check(za::abs(d.asked - d.punch * vr_flat_kick_stomp_damage.value) < slack && d.punch > 0.f,
           "the stomp deals a punch's damage times Stomp: Damage");
     check(d.damage > 0.f, "the downed grunt loses health to the stomp");
+    // kicks (his words 2026-12-03: "Stomping, however, should still cause bleeding, especially ... on a knockdown enemy").
+    Con_Printf("flat_kick_stomp_test: the downed grunt's stomp sent %d wound events\n", d.wounds);
+    check(d.wounds > 0, "the stomp on the downed grunt still makes it bleed (a wound event)");
     check(vr_shove_stamina.value == 0.f || (za::abs(d.stamina - stompCost) < slack && d.stamina < kickCost),
           "the stomp costs the front kick's stamina times Stomp: Stamina, less than a kick");
     check(s.stomp && s.stomps == 1 && s.hits == 0 && s.target == 0, "a standing grunt in front is not stomped");
@@ -797,6 +801,7 @@ void checkAim(const Result& d)
                     r.limbPiece = sr.limbPiece;
                     r.limbMul   = sr.limbMul;
                     r.ahead     = sr.ahead;
+                    r.wounds    = r.hits > 0 ? gameReport().footWounds : 0;
                     r.quad      = sr.quad;
                     r.fwd       = glm::vec3{za::cos(glm::radians(t.yaw)), za::sin(glm::radians(t.yaw)), 0.f};
                 }
