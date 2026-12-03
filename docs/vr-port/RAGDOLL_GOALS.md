@@ -256,7 +256,22 @@ helping, no floating, a beaten grunt taking its 3-4 steps before it goes down. E
   most) and each foot's sole.
 - **Scenes:** `vr_scenario stagger_grunt`, `stagger_enforcer`, `stagger_xbow` (AD's crossbow knight): one armed humanoid
   to shove or kick on the firing range's level floor.
-- **Not done:** a two-handed gun's off hand letting go and regripping: the ragdoll drive does not know which hand holds
-  a two-handed gun or where its second grip is (the grips live in the animated arms, vr_agarms; the ragdoll draws the
-  gun on its gun hand): it needs that plumbed into the drive (then a Hand goal to the second grip once steady). The off
-  hand is free and wheeling while it staggers. Slopes: none on the test maps used; the step covers the floor following.
+- **The off hand (third pass):** the drive is told its main weapon's hand part and, a two-handed gun (no left weapon;
+  `view::secondGrip`'s point: a Grip hotspot or a front handle), where its second grip is by the gun's box on that hand
+  (`box3d::ragdollSecondGrip` -> `Context::gunPart`, `secondGrip`, `secondGripAt`; server side, so SP and MP alike). Its
+  off hand starts on the grip, lets go once its unsteadiness passes `vr_ragdoll_active_stagger_regrip` (0.4) + 0.1 and
+  wheels, and goes back for the grip under 0.4: a Hand goal to the grip, its gun hand carried low ahead (a Hand goal,
+  pulled back so the grip stays within 0.8 of the off arm). A beaten one's never steadies: its hand stays off. Readout:
+  `gait: N grip: off at, back at, held, its hand ... off the grip, the grip ... of its arm from its shoulder`;
+  `stagger_test.sh regrip`. **Open:** the enforcer's hand ends ~20 u short of the grip (the grip 1.3 of its arm from
+  its shoulder: the carry goal did not bring the gun in, not even at strength 1); the grunt's goes back late (1.67 s,
+  just before it recovers). Its grip line is printed, not checked.
+- **Stepping down a lip (third pass):** a step's landing floor looked for from over the foot as well as from its end
+  (a step bound down a lip that landed short on the top found the floor below from under the top: that foot "planted"
+  in the air, 18 u); the pin let down with a step going down (`staggerGround`: the step's end by mid-swing), a planted
+  foot's hip target over the lower stance (its knee bends on the top, not pushing the hips back up); a step's end kept
+  `staggerLipClear` off a lip's edge (`offTheLip`); a foot still over the floor below as its step's time is up held on
+  going down up to `staggerLandWait` 0.15 s. The anchor's cap 3 -> 5 m/s. Enforcer off the step: gap 2.6/14.9 -> 1.1/4.3 u
+  (mean/most), its slide 4.0 -> 5.4 u a step (its top foot holds a little longer); level ground unchanged (enforcer
+  3.3 -> 3.2 u a step, crossbow knight 3.3: the ~3 u target not reached by a small change).
+- **Slopes:** none on the test maps used; the step covers the floor following.

@@ -19198,3 +19198,25 @@ details (counts per section, merged, split, scenes): archive/CHECKLIST_REORG.md,
   - `Misc/quakevr/models_src/adplasma/adplasma_color.png`, `adplasma_emissive.png`, `adplasma_height.png`, `adplasma_normal.png`.
 - Engine wiring: `Quake/vr/vr_adgunart.cpp` (`ownModelFile` + `variantFile` loads `progs/vr_adplasma.mdl` for `Plasma`), `Quake/vr/vr_adguns.hpp` (`ownModelFile`), `Quake/vr/vr_walltorch.cpp` (`VR_ModelSkinName` redirects `#adv2` to `progs/vr_adplasma.mdl` so `vr_adplasma.mdl_0_norm.png` loads in-game). Added `quakevr/scenarios/ad_plasma_rifle.txt`.
 - Verified: `build.sh mp` -> `built` (clang-format + `qvr_checks` pass); `vr_scenario validate` 347 files / 0 with errors; `vr_multiview_check` 100/0; `plasma_ball_test.sh` pass; visual inspection of all 4 texture maps and in-game views (`scratch/adplasmamodel_views.png`) against `plasma_mockup.jpg`.
+
+## staggerbal (third pass): the off hand, stepping down a lip (branch agent/staggerbal, 2026-12-04)
+Design and numbers: RAGDOLL_GOALS.md section 6, "The off hand (third pass)" and "Stepping down a lip (third pass)".
+- agrunt 258 (gunbody: the rocket launcher's fall depth): fails on origin/next before staggerbal too (d3bd9546b: 3.23 u)
+  and at the commit that brought in its fall/lying split, c92c3737cf (gunbody3, 2026-12-02: falling 2.55 u, lying
+  2.54 u), so it has failed since that commit. It is not a stagger case. The kit's runs show it failing since
+  2026-12-01 23:46, with one batched pass.
+- The off hand: the drive is told its main weapon's hand part and a two-handed gun's second grip
+  (`box3d::ragdollSecondGrip`). It lets go as the stagger flails it and goes back for the grip once steady (a Hand
+  goal), with the gun hand carried low ahead. New tunable: Off Hand Regrip (`vr_ragdoll_active_stagger_regrip` 0.4).
+  Test: `stagger_test.sh regrip`. Open: the enforcer's hand ends ~20 u short of its grip (the grip 1.3 of its arm away;
+  the gun arm's carry goal did not bring the gun in), and the grunt's goes back at 1.72 s, just before it recovers.
+- Stepping down a lip: the landing floor is looked for from over the foot (a foot planted in the air below the top);
+  the pin is let down with a step going down; the hip is over the lower stance; a step's end is kept off a lip's edge;
+  a foot still hanging is held going down for up to 0.15 s. The anchor cap goes 3 -> 5 m/s.
+  - Enforcer off the step: gap 2.6/14.9 -> 1.1/4.3 u. Its slide goes 4.0 -> 5.4 u a step: worse.
+  - Grunt off the step: 0.2/1.6 u, slide 2.6.
+  - Level slide: enforcer 3.2, crossbow knight 3.3 u a step. The ~3 u target was not reached by a small change.
+- Tests:
+  - stagger rates, steady, backpedal, lip, getup, judo, regrip: 59 PASS, 0 FAIL.
+  - SP twice: the same `vr_physics_hash` (655dde658db94bb4 / 7c467b17dbb53ab9) and the same outcome.
+  - Listen server: the same outcome and steps, with a different hash, as before.

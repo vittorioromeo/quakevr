@@ -21,6 +21,7 @@
 #include "vr_agarms.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_region_shared.h"
+#include "vr_view.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -227,6 +228,30 @@ b3AABB partBox(const RagdollBodies& r, int part)
 bool hasGuns(const RagdollBodies& r)
 {
     return gunOn(r, 0) || gunOn(r, 1);
+}
+
+bool ragdollSecondGrip(const RagdollBodies& r, int& part, glm::vec3& at)
+{
+    part = gunOn(r, 0) ? r.gunPart[0] : -1;
+    if (part < 0 || gunOn(r, 1) || r.gunProp[0] <= 0 || r.gunProp[0] >= sv.qcvm.num_edicts)
+    {
+        return false;
+    }
+    const edict_t*  p  = EDICT_NUM(r.gunProp[0]);
+    const qmodel_t* wm = p->free ? nullptr : aliasOf(p);
+    glm::vec3       second, mid, half;
+    int             type = 0;
+    if (!wm || !qvr::view::secondGrip(const_cast<qmodel_t*>(wm), second, type) || type != 1)
+    {
+        return false;
+    }
+    // (The weapon's frame by its box: the box's middle and turn on its hand's part, the second grip from that middle.)
+    weaponBox(wm, mid, half);
+    const b3BodyId  body = r.body[static_cast<za::SizeT>(part)];
+    const b3Vec3    c    = b3Body_GetWorldPoint(body, r.gunLocal[0].p);
+    const glm::quat turn = fromB3(b3Body_GetRotation(body)) * fromB3(r.gunLocal[0].q);
+    at                   = glm::vec3{c.x, c.y, c.z} + turn * ((second - mid) / world->m2u);
+    return true;
 }
 
 bool gunMeets(const RagdollBodies& r, int part)

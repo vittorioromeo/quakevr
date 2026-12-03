@@ -392,6 +392,40 @@ void reachTargets(const State& s, const Parts& p, int limb, za::Array<glm::quat,
     return f > -1e29f ? f : fallback;
 }
 
+// A step's end `to` (its z: the floor there plus `sole`) from `from`, its foot `clear` metres each way along its way:
+// not on a lip's edge. Its heel over a higher floor (just past a lip going down): on, clear of the lip; its toe over a
+// lower floor (on a lip's top at its edge): back, clear of it. A foot put down across the edge rested on its corner,
+// its end over the floor below: a hanging foot (staggerbal, the step's gap), or one that slid off.
+[[nodiscard]] glm::vec3 offTheLip(const Context& c, const glm::vec3& from, glm::vec3 to, float clear, float sole)
+{
+    const glm::vec3 way = glm::vec3{to.x - from.x, to.y - from.y, 0.f};
+    const float     wl  = glm::length(way);
+    if (!c.floorBelow || wl < 1e-3f || clear <= 0.f)
+    {
+        return to;
+    }
+    const glm::vec3 d     = way / wl;
+    const float     above = za::max(from.z, to.z) - sole + 2.f * clear;
+    const auto  floor = [&](const glm::vec3& at) { return c.floorBelow(glm::vec3{at.x, at.y, above}, 6.f * clear); };
+    const float here = floor(to), heel = floor(to - d * clear), toe = floor(to + d * clear);
+    const float step = 0.25f * clear; // (a lip: the floors this far apart)
+    if (here < -1e29f)
+    {
+        return to;
+    }
+    glm::vec3 at = to;
+    if (heel > here + step)
+    {
+        at += d * clear;
+    }
+    else if (toe > -1e29f && toe < here - step)
+    {
+        at -= d * za::min(clear, 0.9f * wl);
+    }
+    const float f = floor(at);
+    return f > -1e29f ? glm::vec3{at.x, at.y, f + sole} : to;
+}
+
 } // namespace detail
 
 namespace
@@ -1076,6 +1110,9 @@ constexpr float staggerRiseTime  = 0.04f; // s: its pin following the floor's ri
 constexpr float staggerDropTime  = 0.05f; // s: its pin let down for a wide stride (its legs' reach), eased over
 constexpr float staggerDropMost  = 0.3f;  // of its pelvis's height: let down that far at most for its stride
 constexpr float staggerLandNear  = 0.15f; // of a leg's length: a step's foot this near its end is put down there
+constexpr float staggerLandHang = 0.1f; // of a leg's length: a step's foot this far over the floor at its time is held on
+constexpr float staggerLandWait  = 0.15f; // s: ... at most this long past its time, going down
+constexpr float staggerLipClear  = 0.2f;  // of a leg's length: a step's end kept this far off a lip's edge (offTheLip)
 constexpr float staggerGaitSpeed = 0.4f;  // m/s: carried faster, it walks its gait (its feet in turn, keeping up)
 constexpr float staggerGaitReach = 0.45f; // of a leg's length: its hip passes this far (level) each side of a planted foot
 constexpr float  staggerGaitShare    = 0.9f;   // of the time its hip takes to pass over that: its step's time
@@ -1083,14 +1120,18 @@ constexpr float  staggerGaitQuickest = 0.11f;  // s: its quickest step (a hard s
 constexpr float  staggerGaitLead     = 0.05f;  // of a leg's length: a step lands this much further on
 constexpr float  staggerAnchorTime   = 0.03f;  // s: a planted foot pulled back onto its place over
 constexpr float  staggerSwingTime    = 0.03f;  // s: a stepping foot pulled onto its way over
-constexpr float  staggerAnchorMost   = 3.f;    // m/s: ... at most
+constexpr float  staggerAnchorMost   = 5.f;    // m/s: ... at most
 constexpr float  staggerAnchorSkin   = 0.004f; // m: a planted foot's lowest point this near the floor is on it
 constexpr float  staggerSwingMost    = 12.f;   // m/s: ... at most
 constexpr float  staggerGoalHold     = 0.1f;   // s: its balance goals last past each frame's refresh (then fade out)
 constexpr za::U8 staggerGoalKey      = 7;      // its balance goals' key (raggoals: not the aim's)
-constexpr float  staggerWheel        = 1.7f; // Hz: its arms wheeling for its balance (the other arm's a little quicker)
-constexpr float  staggerUpright = 8.f; // rad/s per radian its pelvis is pitched off its stance's, steady (turnWhole)
-constexpr float  staggerUprightMost = 4.f; // rad/s
+constexpr float staggerGripLoose = 0.1f; // its off hand lets go of a two-handed gun this much less steady than it regrips
+constexpr float staggerGripCarry   = 0.35f; // ... and, regripped, its gun hand carried this many arm's lengths ahead
+constexpr float staggerGripReach   = 0.8f; // ... its second grip kept within this much of its off arm from its shoulder
+constexpr float staggerGripSettle  = 0.05f; // s after regripping before its hand's distance to the grip is measured
+constexpr float staggerWheel       = 1.7f;  // Hz: its arms wheeling for its balance (the other arm's a little quicker)
+constexpr float staggerUpright     = 8.f; // rad/s per radian its pelvis is pitched off its stance's, steady (turnWhole)
+constexpr float staggerUprightMost = 4.f; // rad/s
 // A tug's body (vr_agrunt_tug_sway, vr_agrunt_tug_flail at 1; his note 2026-11-01 23:07: "move their torso a bit to
 // simulate the tugging and flail the other arm a little bit ... very subtly"):
 constexpr float tugEase     = 0.3f;  // s: its body's motion eased in as the tug begins (its lean out as it ends)
@@ -1217,6 +1258,19 @@ void staggerGaitLine(const Stagger& g, const Parts& p, int num)
         g.gapMost * m,
         g.sole[0] * m,
         g.sole[1] * m);
+    if (g.gripSeen)
+    {
+        // (A two-handed gun's off hand: when it let go and regripped (s; -1 not), its hand's end to the grip since.)
+        Con_Printf("gait: %d grip: off at %.2f s, back at %.2f s, held %d, its hand %.1f u off the grip (mean %.1f, %d frames), the grip %.2f of its arm from its shoulder\n",
+                   num,
+                   g.gripOff,
+                   g.gripBack,
+                   g.gripHeld ? 1 : 0,
+                   g.gripErrLast * m,
+                   g.gripErrSum / static_cast<float>(za::max(g.gripFrames, 1)) * m,
+                   g.gripFrames,
+                   g.gripReach);
+    }
 }
 
 namespace
@@ -1407,6 +1461,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                 glm::vec3       to      = hipThen + side * (1.f + widen) + (vel / speedNow) * ahead;
                 const glm::vec3 from    = g.planted[i];
                 to.z       = floorAt(c, glm::vec3{to.x, to.y, from.z}, len, from.z - g.sole[i]) + g.sole[i];
+                to         = offTheLip(c, from, to, staggerLipClear * len, g.sole[i]);
                 g.stepLeg  = leg;
                 g.stepFrom = c.now;
                 g.stepTime = stepT;
@@ -1468,6 +1523,10 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                 // (Its end that high over the floor where it lands as it stood (its sole): not as high as the foot it
                 // rose from, which may have hung a little: each step kept that, and its feet floated.)
                 to.z = floorAt(c, glm::vec3{to.x, to.y, from.z}, len, from.z - g.sole[i]) + g.sole[i];
+                if (!g.ledge)
+                {
+                    to = offTheLip(c, from, to, staggerLipClear * len, g.sole[i]);
+                }
                 if (!g.ledge || glm::length(level(to - from)) > 0.1f * len)
                 {
                     g.stepLeg  = best;
@@ -1740,8 +1799,11 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
         {
             const int       u0  = s.chain[static_cast<za::SizeT>(leg)][0];
             const glm::vec3 hip = worldPoint(p, u0, p.rig->bones[u0].pivot);
-            g.hipAt[i]          = glm::vec3{hip.x, hip.y, g.footAt[i].z + g.hipOver[i] - w.dip - g.drop};
-            g.hipSet[i]         = true;
+            // (Over the lower stance as its pin follows it (rise): a foot still on a lip's top bends its knee, not
+            // pushing its hips back up over the top against the pin.)
+            const float footZ = za::min(g.footAt[i].z, g.feetZ0 + g.rise);
+            g.hipAt[i]        = glm::vec3{hip.x, hip.y, footZ + g.hipOver[i] - w.dip - g.drop};
+            g.hipSet[i]       = true;
         }
         if (leg != g.stepLeg)
         {
@@ -1814,7 +1876,22 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
                 want           = wl > staggerSwingMost ? want * (staggerSwingMost / wl) : want;
                 setEndVelocity(p, lo, limbEnd(s, p, leg), want);
             }
-            if (u >= 1.f)
+            // (A step down a lip whose foot is still over the floor below as its time is up: held on its way down a
+            // little longer (staggerLandWait), as its pin lets its hips down, not put down hanging there.)
+            bool hangs = false;
+            if (u >= 1.f && bear > 0.f && c.floorBelow && c.now - g.stepFrom < g.stepTime + staggerLandWait)
+            {
+                const int       lo  = s.chain[static_cast<za::SizeT>(leg)][1];
+                const glm::vec3 end = limbEnd(s, p, leg);
+                const float     f   = c.floorBelow(end + glm::vec3{0.f, 0.f, 0.5f * len}, 2.f * len);
+                const float     gap = f > -1e29f ? b3Body_ComputeAABB(p.body[lo]).lowerBound.z - f : 0.f;
+                hangs               = gap > staggerLandHang * len;
+                if (hangs)
+                {
+                    setEndVelocity(p, lo, end, glm::vec3{0.f, 0.f, -za::min(gap / staggerSwingTime, staggerSwingMost)});
+                }
+            }
+            if (u >= 1.f && !hangs)
             {
                 // (Put down where it got to, on the floor there (its sole over it), not where it was bound: a foot
                 // short of its step's end held a planted reach it could not make, its leg straight out, the foot
@@ -1823,7 +1900,11 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
                 const glm::vec3 near = glm::length(level(end - g.stepB)) < staggerLandNear * len
                                            ? g.stepB
                                            : glm::vec3{end.x, end.y, g.stepB.z};
-                g.footAt[i] = glm::vec3{near.x, near.y, floorAt(c, near, 0.5f * len, g.stepB.z - g.sole[i]) + g.sole[i]};
+                // (Its floor looked for from over its foot as well as its step's end: a step bound down a lip that
+                // landed short, on its top, looked from under the top, found the floor below it: that foot then
+                // "planted" in the air and its pin let down onto a stance it could not reach (the step's gap).)
+                const glm::vec3 from{near.x, near.y, za::max(near.z, end.z)};
+                g.footAt[i] = glm::vec3{near.x, near.y, floorAt(c, from, 0.5f * len, g.stepB.z - g.sole[i]) + g.sole[i]};
                 g.stepB   = g.footAt[i];
                 g.lastLeg = leg;
                 if (bear > 0.f)
@@ -1861,6 +1942,13 @@ void staggerGround(StaggerWork& w, State& s, const Parts& p, const Context& c)
             continue;
         }
         feetZ = za::min(feetZ, g.footAt[i].z); // (the lower foot: a foot stepped down a stair lets it down, its other knee bends)
+        if (leg == g.stepLeg && g.stepB.z < g.footAt[i].z)
+        {
+            // (A step down a lip: its pin let down with the step, by its end there as it lands, not after: put down past
+            // the lip with its hips still over the top, the foot hung over the floor below (staggerbal, the step's gap).)
+            const float u = za::clamp(static_cast<float>(c.now - g.stepFrom) / za::max(g.stepTime, 0.05f), 0.f, 1.f);
+            feetZ         = za::min(feetZ, glm::mix(g.footAt[i].z, g.stepB.z, smooth01(za::min(1.f, 2.f * u))));
+        }
         feet++;
         const float len = limbLength(s, p, leg);
         if (leg != g.stepLeg)
@@ -1897,6 +1985,57 @@ void staggerGround(StaggerWork& w, State& s, const Parts& p, const Context& c)
         g.gapMost = za::max(g.gapMost, up);
         g.gapFrames++;
     }
+}
+
+// A two-handed gun's off hand (Context::secondGrip, vr_ragdoll_active_stagger_regrip): the arm not holding it (-1: no
+// such gun, or either arm cut), letting go over the regrip's unsteadiness plus staggerGripLoose, regripping under it;
+// noted for the gait line.
+int staggerGrip(Stagger& g, const State& s, const Parts& p, const Context& c, float t)
+{
+    const float steady = vr_ragdoll_active_stagger_regrip.value;
+    if (!c.secondGrip || c.gunPart < 0 || steady <= 0.f)
+    {
+        return -1;
+    }
+    int gunArm = -1;
+    for (int arm = 0; arm < 2; arm++)
+    {
+        const auto ch = s.chain[static_cast<za::SizeT>(arm)];
+        if (ch[1] >= 0 && (c.gunPart == ch[1] || c.gunPart == ch[0] || p.rig->bones[c.gunPart].parent == ch[1]))
+        {
+            gunArm = arm;
+        }
+    }
+    const int offArm = 1 - gunArm;
+    if (gunArm < 0 || !limbWhole(s, p, gunArm) || !limbWhole(s, p, offArm))
+    {
+        return -1;
+    }
+    g.gripSeen = true;
+    if (g.gripHeld && g.unsteady > steady + staggerGripLoose)
+    {
+        g.gripHeld = false;
+        g.gripOff  = g.gripOff < 0.f ? t : g.gripOff;
+        g.gripBack = -1.f;
+    }
+    else if (!g.gripHeld && g.unsteady < steady)
+    {
+        g.gripHeld = true;
+        g.gripBack = t;
+    }
+    if (g.gripHeld && g.gripBack >= 0.f && t > g.gripBack + staggerGripSettle)
+    {
+        const float err = glm::distance(limbEnd(s, p, offArm), c.secondGripAt);
+        g.gripErrSum += err;
+        g.gripErrLast = err;
+        g.gripReach   = glm::distance(worldPoint(p,
+                                                 s.chain[static_cast<za::SizeT>(offArm)][0],
+                                                 p.rig->bones[s.chain[static_cast<za::SizeT>(offArm)][0]].pivot),
+                                      c.secondGripAt) /
+                        za::max(limbLength(s, p, offArm), 1e-3f);
+        g.gripFrames++;
+    }
+    return offArm;
 }
 
 // Its balance as goals (staggerbal; vr_raggoals 1): its torso leant against its way (the hips leading: its pin carries
@@ -1954,13 +2093,52 @@ void staggerBalance(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         hg.tolerance = 0.1f;
         setGoal(s, hg, c.now, staggerGoalHold);
     }
+    // (A two-handed gun's off hand: on its second grip as it stood, flung off it while the stagger flails it, back on
+    // it once steady (its gun arm then carrying the gun ahead of it, not wheeling it).)
+    const int offArm = staggerGrip(g, s, p, c, t);
+    if (offArm >= 0 && g.gripHeld)
+    {
+        const int       gunArm   = 1 - offArm;
+        const int       sh       = s.chain[static_cast<za::SizeT>(gunArm)][0];
+        const float     len      = limbLength(s, p, gunArm);
+        const glm::vec3 shoulder = worldPoint(p, sh, p.rig->bones[sh].pivot);
+        Goal            carry;
+        carry.what     = Effector::Hand;
+        carry.key      = static_cast<za::U8>(staggerGoalKey + gunArm);
+        carry.priority = 6;
+        carry.arm      = gunArm;
+        carry.pos      = shoulder + fwd * (staggerGripCarry * len) - up * (0.35f * len) -
+                         left * ((gunArm == 0 ? -0.1f : 0.1f) * len);
+        // (Its second grip brought within its off hand's reach: carried out ahead, a long gun's grip lay past it.)
+        const int       offSh  = s.chain[static_cast<za::SizeT>(offArm)][0];
+        const glm::vec3 offAt  = worldPoint(p, offSh, p.rig->bones[offSh].pivot);
+        const glm::vec3 toGrip = c.secondGripAt - offAt;
+        const float     past   = glm::length(toGrip) - staggerGripReach * limbLength(s, p, offArm);
+        carry.pos -= past > 0.f ? toGrip * (past / za::max(glm::length(toGrip), 1e-3f)) : glm::vec3{0.f};
+        carry.duration  = 0.3f;
+        carry.strength  = 0.5f;
+        carry.gravity   = 0.6f;
+        carry.tolerance = 0.08f;
+        setGoal(s, carry, c.now, staggerGoalHold);
+        Goal grip;
+        grip.what      = Effector::Hand;
+        grip.key       = static_cast<za::U8>(staggerGoalKey + offArm);
+        grip.priority  = 6;
+        grip.arm       = offArm;
+        grip.pos       = c.secondGripAt;
+        grip.duration  = 0.25f;
+        grip.strength  = 0.9f;
+        grip.gravity   = 0.6f;
+        grip.tolerance = 0.03f;
+        setGoal(s, grip, c.now, staggerGoalHold);
+    }
     // (Its free arms: flung out to its sides and ahead against the shove, wheeling each at its own pace, wider the less
     // steady it is. Its gun arm aimed (ragfire) is the aim's.)
     const float     flail = za::clamp(vr_ragdoll_active_stagger_arms.value, 0.f, 2.f);
     const glm::vec3 ahead = -g.dir;
     for (int arm = 0; arm < 2 && flail > 0.f; arm++)
     {
-        if (!limbWhole(s, p, arm) || (s.aim.on && s.aim.arm == arm))
+        if (!limbWhole(s, p, arm) || (s.aim.on && s.aim.arm == arm) || (offArm >= 0 && g.gripHeld))
         {
             continue;
         }

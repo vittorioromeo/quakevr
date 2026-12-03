@@ -24,6 +24,9 @@
 #           at most 3 rises begun
 #   judo    a two-hand throw (vr_foegrab_throw_test 0; at 0.3 of its health: the ogre and death knight are thrown only
 #           when hurt): the throw trace's summary and when it landed; PASS: it landed
+#   regrip  the armed grunt's and enforcer's scenes (stagger_grunt, stagger_enforcer: a two-handed gun) shoved steady and
+#           beaten: PASS: steady, its off hand lets go as it staggers and goes back for the grip once steady (how near
+#           it gets printed, not checked); beaten, it lets go and stays off (staggerbal, ROUND26.md)
 #   cost    6 grunts shoved at once (--exclusive): the drive's ms a frame and the physics step's, stagger 1 and 0
 AGENT=${1:?worktree name}; shift
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
@@ -31,7 +34,7 @@ export TB_NODRAW=${TB_NODRAW-1} # (batched frames not drawn: no check here reads
 # (The body: tb_main plays its runs as batches, testbatch.sh; TB_SLOW=1: each alone by run.sh, as before.)
 tb_body() {
 TREE=C:/OHWorkspace/qvr-agents/$AGENT
-CASES=${*:-rates steady backpedal getup taken lost judo cost}
+CASES=${*:-rates steady backpedal getup taken lost judo regrip cost}
 MONS=${MONS:-0 8 5 6 1 2}
 N=${N:-8}
 SPOT=${SPOT:-316 -556 56 0 180 0} # (the range's start, facing down it: its grunts on the level floor)
@@ -147,6 +150,29 @@ for c in $CASES; do
             tr '\n' ' ' < "$OUT"
             echo
             verdict $(grep -q "landed" "$OUT" && ! grep -q "rror\|CRASH" "$OUT" && echo 1 || echo 0) "monster $m: thrown and landed"
+        done ;;
+    regrip)
+        # A two-handed gun's off hand (staggerbal; vr_ragdoll_active_stagger_regrip): the armed grunt's and enforcer's
+        # scenes, shoved steady (one hand, Chance 0.01) and beaten (two hands, 100): the gait's "grip" line.
+        for who in stagger_grunt stagger_enforcer; do
+            for k in "0.01 21" "100 22"; do
+                set -- $k
+                run "sv_random_seed ${SEED:-7};vr_scenario $who;wait60;developer 1;vr_knockdown_debug 1;vr_knockdown_surprise 0;vr_knockdown_chance $1;wait10;vr_knockdown_test $2;wait300;vr_knockdown_test 20;toggleconsole;quit" \
+                    "gait|rror|CRASH" | grep -o "grip: .*\|rror.*\|CRASH.*" > "$OUT"
+                echo "$who chance $1: $(head -1 "$OUT")"
+                off=$(grep -o "off at [-0-9.]*" "$OUT" | grep -o "[-0-9.]*$")
+                back=$(grep -o "back at [-0-9.]*" "$OUT" | grep -o "[-0-9.]*$")
+                gap=$(grep -o "its hand [0-9.]*" "$OUT" | grep -o "[0-9.]*$")
+                if [ "$1" = 0.01 ]; then
+                    ok=$(awk -v o="$off" -v b="$back" -v g="$gap" 'BEGIN { print (o != "" && o >= 0 && b > o) ? 1 : 0 }')
+                    what="$who steady: its off hand let go as it staggered and went back for the grip once steady (its hand $gap units off it: not checked, ROUND26.md)"
+                else
+                    ok=$(awk -v o="$off" -v b="$back" 'BEGIN { print (o != "" && o >= 0 && b < 0) ? 1 : 0 }')
+                    what="$who beaten: its off hand let go and stayed off as it went down"
+                fi
+                grep -q "rror\|CRASH" "$OUT" && ok=0
+                verdict $ok "$what"
+            done
         done ;;
     cost)
         # (numbers only, no check: an exclusive timing run waits for every game on the machine; with QVR_TEST_TIMINGS=1
