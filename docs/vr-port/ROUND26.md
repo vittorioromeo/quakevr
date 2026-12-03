@@ -19514,3 +19514,8 @@ turn, no arm or leg motion); they should turn a bit with the blow and flail, mor
   arena 20/0; targeted agrunt batch: only 258 fails (known). climb_test hknight (pull, drop, hit) fails, and fails
   the same on bd93f50f8^1 (before staggerbal): not staggerbal's.
 - Not done (budget): the enforcer's off hand ~20 u short of its second grip, the step-off slide (5.4 u).
+
+## toolgunweapmerge: merge toolgun Weapons expansion pages 3-6 into one page (agent/toolgunweapmerge, 2026-12-03)
+
+- `Quake/vr/vr_toolgun_panel.cpp` (`spawnGrid`): in the Weapons tab (`section == 2`), non-AD expansion packs (`SoA`, `MG3`, `DoE`, `Dwell`: 3 + 3 + 1 + 2 = 9 items) now share one group/page (page 3) instead of starting 4 separate sparse pages, while base weapons stay on pages 1–2 and Arcane Dimensions still starts on its own page after them.
+- Verified: `build.sh dagger` `built` (`clang-format` + `qvr_checks` pass); `vr_toolgun_panel_dump` on Weapons tab confirms page 3 holds all SoA + MG3 + DoE + Dwell weapons together and AD starts on page 4.
