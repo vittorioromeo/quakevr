@@ -1027,11 +1027,13 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 		// pk.movetype = MOVETYPE_NONE;
 		I (88023) = QCPP_ADDRESS (I (l_pk), fld::movetype, 839638);
 		QCPP_STOREP (I (88023), I (616));
-		// setorigin(pk, p.origin + fw * 110 + rt * 96 - '0 0 8'); // (before the row's right half: in a flat view's field too)
+		// setorigin(pk, p.origin + fw * 110 + rt * 73 - '0 0 8'); // (before the row's right half, seen in the gap between its
+		// last two (nailgrey: six in the row); in a flat view's field too)
 		QCPP_LOADV (88007, I (l_p), fld::origin);
 		QCPP_MULVF (88010, l_fw, 23730);
 		QCPP_VADD (88007, 88007, 88010);
-		QCPP_MULVF (88010, l_rt, 1263);
+		F (88023) = 73.0f;
+		QCPP_MULVF (88010, l_rt, 88023);
 		QCPP_VADD (88007, 88007, 88010);
 		QCPP_VSUB (88007, 88007, 54943);
 		I (g::parm0) = I (l_pk);
