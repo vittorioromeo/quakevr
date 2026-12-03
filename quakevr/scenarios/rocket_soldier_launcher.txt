@@ -9,5 +9,6 @@ god
 notarget
 spawn "Armed Grunt: AD Rocket Launcher" 70 20 0 200
 spawn "AD Rocket Soldier" 80 -30 0 160
+spawn "AD Rocket Launcher" 45 12 0 30
 cmd vr_ad_test 73
-hint The rocket soldier's launcher, its own model now: a long rusty octagonal iron tube with a flared bell at the back, faded yellow and red bands, riveted brass rings, a leather cord wrap at the front and a leather carry strap over the top on a short chain, a closed riveted magazine on its right side and a small pistol grip. A grunt and a rocket soldier hold it before you; it's in your hand too: one hand on the grip, the other on the leather wrap. Look into the muzzle: an open, empty tube. Fire it: the rocket leaves the muzzle, the back-blast comes out of the bell; then it's spent and drops.
+hint The rocket soldier's launcher, its own model now: a long rusty octagonal iron tube with a flared bell at the back, faded yellow and red bands, riveted brass rings, a leather cord wrap at the front and a leather carry strap over the top on a short chain, a closed riveted magazine on its right side and a small pistol grip. A grunt and a rocket soldier hold it before you; it's in your hand too: one hand on the grip, the other on the leather wrap. One lies on the floor before you, as a spent one does. Look into the muzzle: an open, empty tube. Fire it: the rocket leaves the muzzle, the back-blast comes out of the bell; then it's spent and drops.

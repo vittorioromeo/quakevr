@@ -3,21 +3,27 @@
 # of its own, built from the author's mockup (review/rocketmodel/mockup.webp) with his changes (Vittorio, 2026-12-04):
 # kept the general shape and rusty tube, the leather strap on top, the side-mounted magazine and its place, the rivets
 # and rings and the colouring; the magazine fully closed (no rockets showing), the muzzle an open, empty tube (no rocket
-# in it), and a small pistol grip underneath like the other guns'.
+# in it), and a small pistol grip underneath like the other guns'. Polished (his note, 2026-12-04: "it looks very
+# different from the mockup, especially the main body"): the mockup's colours sampled (a dark brown rusty tube mottled
+# grey-brown with dark pits, few distinct bands), its proportions measured (a thick octagonal tube, chunky brass
+# collars standing proud with big rivets, the bell flaring to its full width), a thick ridged leather wrap, a wide flat
+# strap on iron loops and chain links, a bigger dark magazine with a raised riveted frame.
 #
-# One long octagonal rusty iron tube: a flared bell at the back (open, dark inside), a sleeve and a riveted brass ring in
-# front of it, faded yellow and red painted bands, a thin iron band in the middle, a riveted brass ring, the wrapped
-# leather cord (the front hand's place), the riveted muzzle ring round the open, empty bore. A leather carry strap over
-# the top, its back end on a short chain from a lug on the rear ring, its front end through an iron loop on the front
-# ring. A boxy riveted iron magazine on the gun's right side, angled up towards the muzzle as in the mockup, closed by a
-# riveted plate, with iron bands round its ends. The pistol grip (the flamethrower's size and rake), a trigger and guard.
+# One long octagonal rusty iron tube: a flared bell at the back (open, dark inside), a sleeve and a riveted brass collar
+# in front of it, a wide faded yellow band, a red band with thin yellow edges, a thin iron band in the middle, a narrow
+# red and yellow stripe before the riveted brass front collar, the wrapped leather cord (its ridges real; the front
+# hand's place), the riveted iron muzzle ring round the open, empty bore. A wide leather carry strap over the top, its
+# back end on two chain links from an iron loop on the rear collar, its front end over an iron loop on the front collar.
+# A boxy dark iron magazine on the gun's right side, angled up towards the muzzle as in the mockup, its outer face a
+# closed plate inside a raised riveted frame. The pistol grip (the flamethrower's size and rake), dark, a trigger and
+# guard.
 #
 # Laid in the AD rifle variants' model space and packed from their corner, as make_fuelguns.py's guns (+x the tube,
 # towards the muzzle; +z up; +y the gun's left; the pistol grip's middle at the origin, its bottom about z -3.9; nothing
-# past x -29.9, y -6.17, z -4.6), drawn from the mockup's upper side view in its pixels (K units a pixel; the grip's
-# middle at mockup x GX, the tube's line at mockup y CY). It shares make_fuelguns.py's builder and paints (Build, the
-# rusty iron, rivets, brass, soot), one skin in the Quake palette. The anchors printed go to quakevr/data/weapons.txt
-# (slot 58) and vr_adgunart.cpp.
+# past x -29.9, y -6.17, z -4.6: the bell's rim, an octagon with flat sides, just inside y -6.17), drawn from the
+# mockup's upper side view in its pixels (K units a pixel; the grip's middle at mockup x GX, the tube's line at mockup y
+# CY). It shares make_fuelguns.py's builder (Build) and soot; its paints are its own, from the mockup's colours, one
+# skin in the Quake palette. The anchors printed go to quakevr/data/weapons.txt (slot 58) and vr_adgunart.cpp.
 #
 # Usage: python Misc/quakevr/make_rocketlauncher.py [--out progs folder] [--skin preview prefix]
 import math
@@ -28,14 +34,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import genguard  # noqa: E402
 import make_fuelguns as fg  # noqa: E402
-from make_fuelguns import Build, edged, hash2, mix, rusty, shade, vnoise  # noqa: E402
-from mdlgen import write_mdl  # noqa: E402
+from make_fuelguns import Build, hash2, mix, shade, vnoise  # noqa: E402
+from mdlgen import add, cross, mul, norm, sub, write_mdl  # noqa: E402
 
 K = 0.08  # units a mockup pixel
 GX, CY = 795.0, 128.0  # the grip's middle (mockup x), the tube's line (mockup y)
 ZA = 7.2  # the tube's line (z)
 SIDES = 8  # the tube and its rings: octagons, a flat facet on top
 PHASE = 0.0  # (Build.lathe: 0 puts a flat facet on top, the sides and the bottom)
+FINE = 2.0  # the collars', the magazine's and the loops' texel density's share (their rivets round)
 
 
 def X(px):
@@ -51,201 +58,306 @@ def R(px):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Paint (make_fuelguns.py's conventions: colours 0..1, a 4th item "y" lets the palette's yellows in).
+# Paint: the mockup's colours (scratch measurements of its side view: each region's mean, its darkest and lightest
+# fifths), as make_fuelguns.py paints them (0..1; the skin keeps fg.SKIN_LIGHT of them, Quake's light brightening).
 
-LEATHER = (0.34, 0.20, 0.10)
-LEATHER_DARK = (0.20, 0.11, 0.06)
-YELLOW = (0.66, 0.50, 0.16)
-PAINT_RED = (0.52, 0.12, 0.06)
-# (the mockup's tube: a dark brown iron, rust in orange-brown blotches, little grey)
-TUBE = dict(base=(0.36, 0.22, 0.13), iron=(0.27, 0.21, 0.16), red=(0.50, 0.25, 0.11), redness=0.74)
+TUBE_DARK, TUBE_LIGHT = (0.22, 0.15, 0.11), (0.50, 0.40, 0.33)  # (its mean 0.37 0.29 0.24 mid-tube, darker to the back)
+RUST = (0.42, 0.24, 0.13)
+YELLOW_DARK, YELLOW_LIGHT = (0.40, 0.24, 0.09), (0.84, 0.56, 0.24)
+RED_DARK, RED_LIGHT = (0.28, 0.09, 0.07), (0.64, 0.20, 0.15)
+BRASS_DARK, BRASS_LIGHT = (0.30, 0.19, 0.09), (0.70, 0.52, 0.32)
+IRON_DARK, IRON_LIGHT = (0.18, 0.12, 0.08), (0.52, 0.43, 0.34)
+WRAP_DARK, WRAP_LIGHT = (0.11, 0.06, 0.03), (0.40, 0.23, 0.12)
+STRAP_DARK, STRAP_LIGHT = (0.20, 0.11, 0.06), (0.48, 0.30, 0.17)
+MAG_DARK, MAG_LIGHT = (0.08, 0.06, 0.04), (0.25, 0.18, 0.13)
+RIVET = (0.66, 0.60, 0.50)
 
 
-def facet_rivets(c, at, count, row=0.5):
-    """Rivets in the middle of each facet of an octagonal band (fg.rivets puts them on its corners)."""
-    at2 = dict(at)
-    at2["theta"] = (at["theta"] + 0.5 / count) % 1.0
-    return fg.rivets(c, at2, count, row)
+class RocketQuantizer(fg.Quantizer):
+    """make_fuelguns.py's palette choice, with the warm grey-browns this gun's mockup is painted in let in (the beige
+    ramp 160..175, the darker skin-tone browns 112..127: its tube's 0.37 0.29 0.24 is 0x5f4b3b), and the olives
+    (48..63: green on a model) left out."""
+
+    def __init__(self):
+        super().__init__()
+        self.sets["b"] = self.sets[""]
+        self.sets[""] = [i for i in range(1, 224) if not (32 <= i < 64 or 128 <= i < 160 or 176 <= i < 208)]
+
+
+class RocketBuild(Build):
+    def skin(self):
+        made = fg.Quantizer
+        fg.Quantizer = RocketQuantizer  # (Build.skin quantizes with make_fuelguns.Quantizer)
+        try:
+            return super().skin()
+        finally:
+            fg.Quantizer = made
+
+
+def mottled(x, y, dark, light, seed, rust=0.0, at_dark=0.0):
+    """The mockup's metal: smooth blotches between `dark` and `light` (no texel noise to speak of), rust blotches
+    (`rust`: how much), dark pits; `at_dark` darkens it all."""
+    n = vnoise(x / 7.0, y / 7.0, seed) * 0.55 + vnoise(x / 3.0, y / 3.0, seed + 5) * 0.3 + hash2(x, y, seed + 1) * 0.15
+    c = mix(dark, light, min(1.0, max(0.0, (n - 0.15) * 1.45)) * (1.0 - at_dark))
+    if rust:
+        r = vnoise(x / 5.0, y / 5.0, seed + 9)
+        if r > 0.62:
+            c = mix(c, RUST, min(1.0, (r - 0.62) * 3.0) * rust)
+    h = hash2(x, y, seed + 3)
+    if h > 0.965:
+        c = shade(c, 0.5)  # (pits)
+    elif h > 0.955:
+        c = shade(c, 0.7)
+    return c
+
+
+def lined(c, at, units=0.17):
+    """A dark line along a band's or face's edges (units wide), a lighter one inside it."""
+    if "t" in at:
+        e = min(at["t"], 1 - at["t"]) * at["seg"]
+    else:
+        e = min(at["a"], at["w"] - at["a"], at["b"], at["h"] - at["b"])
+    if e < units:
+        return shade(c, 0.45)
+    if e < units * 2:
+        return shade(c, 1.15)
+    return c
+
+
+def rivet(c, du, dv, radius=0.45):
+    """A big round rivet at (du, dv) units from its middle: a lit dome, its shadow down-right."""
+    d = math.hypot(du, dv)
+    if d < radius:
+        k = 1.35 if du + dv < -radius * 0.2 else (0.8 if du + dv > radius * 0.5 else 1.05)
+        return shade(mix(c, RIVET, 0.6), k)
+    if d < radius * 1.45 and du + dv > 0:
+        return shade(c, 0.4)
+    return c
+
+
+def facet_rivets(c, at, count, row=0.5, radius=0.45):
+    """One rivet in the middle of each facet of an octagonal band (in its row `row`)."""
+    u = (at["theta"] * count) % 1.0 - 0.5
+    return rivet(c, u * 2 * math.pi * at["r"] / count, (at["t"] - row) * at["seg"], radius)
 
 
 def m_tube(x, y, at):
-    """The tube's rusty iron, its faded yellow and red bands across it (by its place along the tube)."""
-    c = rusty(x, y, seed=41, **TUBE)
+    """The tube: the mottled rusty brown (darker towards the bell), its painted bands by its place along it: a wide
+    faded yellow band behind, a red one with thin yellow edges, a narrow yellow-red-yellow stripe before the front
+    collar."""
     s = at["s"]
+    back = min(1.0, max(0.0, (X(900) - s) / (X(900) - X(700))))
+    c = mottled(x, y, TUBE_DARK, TUBE_LIGHT, 41, rust=0.55, at_dark=0.3 * back)
     band = None
-    if X(815) <= s < X(845):
-        band, kind = YELLOW, "y"
-    elif X(848) <= s < X(910):
-        band, kind = PAINT_RED, ""
-    if band is not None:
-        wear = vnoise(x / 3.0, y / 3.0, 43) * 0.7 + hash2(x, y, 44) * 0.3
-        if wear < 0.74:  # (worn off: the rust shows through)
-            p = shade(mix(band, c, 0.12 + 0.3 * wear), 0.9 + 0.2 * hash2(x, y, 45))
-            return edged(p + (kind,), at) if kind else edged(p, at)
-    return edged(c, at)
+    for p0, p1, kind in ((812, 842, "y"), (846, 851, "y"), (851, 903, "r"), (903, 908, "y"),
+                         (1064, 1069, "y"), (1069, 1084, "r"), (1084, 1089, "y")):
+        if X(p0) <= s < X(p1):
+            band = kind
+    if band:
+        wear = vnoise(x / 2.5, y / 2.5, 43) * 0.75 + hash2(x, y, 44) * 0.25
+        if wear < 0.7:  # (worn through to the rust elsewhere)
+            n = vnoise(x / 5.0, y / 5.0, 45) * 0.7 + hash2(x, y, 46) * 0.3
+            p = mix(YELLOW_DARK, YELLOW_LIGHT, 0.25 + 0.6 * n) if band == "y" else mix(RED_DARK, RED_LIGHT, 0.3 + 0.6 * n)
+            return lined(mix(p, c, 0.15 + 0.25 * wear), at) + ("b",)
+    return lined(c, at)
 
 
-def m_iron_dark(x, y, at):
-    return edged(rusty(x, y, base=(0.33, 0.21, 0.12), iron=(0.30, 0.28, 0.25), seed=47), at)
+def brassy(f):
+    """A paint quantized without the beige and skin-tone ramps (brass, paint and leather turn pink in them)."""
+    def g(x, y, at):
+        return tuple(f(x, y, at)[:3]) + ("b",)
+    return g
 
 
 def m_bell(x, y, at):
-    return edged(rusty(x, y, seed=48, **TUBE), at)
+    return lined(mottled(x, y, TUBE_DARK, TUBE_LIGHT, 48, rust=0.5, at_dark=0.35), at)
 
 
-def m_brass_rivets(n):
-    def f(x, y, at):
-        return facet_rivets(fg.m_brass(x, y, at), at, n)
-    return f
+def m_rim(x, y, at):
+    return lined(mottled(x, y, IRON_DARK, IRON_LIGHT, 49, at_dark=0.45), at)
 
 
-def m_iron_rivets8(n):
-    def f(x, y, at):
-        return facet_rivets(edged(rusty(x, y, seed=49), at), at, n)
-    return f
+def m_brass(x, y, at):
+    return lined(mottled(x, y, BRASS_DARK, BRASS_LIGHT, 50, rust=0.25), at)
+
+
+def m_brass_rivets(x, y, at):
+    return facet_rivets(m_brass(x, y, at), at, SIDES)
+
+
+def m_iron(x, y, at):
+    return lined(mottled(x, y, IRON_DARK, IRON_LIGHT, 51, rust=0.3), at)
+
+
+def m_iron_rivets(x, y, at):
+    return facet_rivets(m_iron(x, y, at), at, SIDES)
 
 
 def m_wrap(x, y, at):
-    """Leather cord wound round the tube: turns about 0.45 units apart, a slight helix, dark between them."""
-    f = (at["s"] / 0.45 + at["theta"] * 0.5) % 1.0
-    n = vnoise(x / 3.0, y / 3.0, 51)
-    c = mix(LEATHER_DARK, LEATHER, 0.55 + 0.45 * n)
-    if f < 0.16:
-        c = shade(c, 0.45)
-    elif 0.3 < f < 0.55:
-        c = shade(c, 1.18)
-    if hash2(x, y, 52) > 0.93:
-        c = shade(c, 0.75)
-    return shade(c, 0.92 + 0.16 * hash2(x, y, 53))
+    """The thick leather cord: each ridge lit on its crown, dark in its grooves, twisted strands across it."""
+    crown = min(1.0, max(0.0, (at["r"] - R(54)) / (R(60) - R(54))))
+    n = vnoise(x / 3.0, y / 3.0, 52)
+    c = mix(WRAP_DARK, WRAP_LIGHT, 0.15 + 0.55 * crown + 0.3 * n)
+    f = (at["theta"] * 24 + at["s"] / 0.3) % 1.0
+    if f < 0.22:
+        c = shade(c, 0.6)  # (the strands' twist)
+    if hash2(x, y, 53) > 0.95:
+        c = shade(c, 0.7)
+    return c
 
 
 def m_strap(x, y, at):
-    """The carry strap's leather: worn, its long edges stitched."""
-    n = vnoise(x / 4.0, y / 4.0, 55)
-    c = shade(mix(LEATHER_DARK, (0.40, 0.24, 0.12), 0.45 + 0.5 * n), 0.9 + 0.2 * hash2(x, y, 56))
+    """The carry strap's leather: worn, darker at its edges, its long edges stitched."""
+    c = mottled(x, y, STRAP_DARK, STRAP_LIGHT, 55)
     if "a" in at:
-        e = min(at["a"], at["w"] - at["a"]) * fg.DENSITY
-        if 1.0 <= e < 2.0 and int(at["b"] * fg.DENSITY) % 3 == 0:
-            c = mix(c, (0.62, 0.52, 0.36), 0.6)  # (the stitches)
-    return edged(c, at)
-
-
-def m_lid(x, y, at):
-    """The magazine's closed outer plate: a riveted iron frame round a plate with a recessed seam and a latch."""
-    a, b, w, h = at["a"], at["b"], at["w"], at["h"]
-    c = rusty(x, y, seed=57, **TUBE)
-    e = min(a, w - a, b, h - b)
-    if e < 0.55:  # the frame, riveted: along its long sides every 2.4 units, one in the middle of each end
-        c = shade(rusty(x, y, base=(0.42, 0.28, 0.14), iron=(0.40, 0.36, 0.30), seed=58), 1.05)
-        if a < 0.55 or a > w - 0.55:
-            ra, rb = (0.275 if a < 0.55 else w - 0.275), 0.6 + round((b - 0.6) / 2.4) * 2.4
-        else:
-            ra, rb = w * 0.5, (0.275 if b < 0.55 else h - 0.275)
-        du, dv = (a - ra) * fg.DENSITY, (b - rb) * fg.DENSITY
-        d = du * du + dv * dv
-        if d < 1.6:
-            c = shade(mix(c, (0.66, 0.58, 0.46), 0.55), 1.4 if du + dv < 0 else 0.95)
-        elif d < 3.6 and du + dv > 0:
-            c = shade(c, 0.45)
-    elif e < 0.7:
-        c = shade(c, 0.5)  # (the plate's edge in the frame)
-    elif abs(a - w * 0.5) < 0.12:
-        c = shade(c, 0.55)  # (its seam)
-    elif abs(a - w * 0.5) < 0.8 and abs(b - h * 0.5) < 0.5:
-        c = shade(mix(c, (0.44, 0.40, 0.34), 0.5), 1.1)  # (its latch)
-    return edged(c, at)
+        e = min(at["a"], at["w"] - at["a"])
+        if e < 0.12:
+            c = shade(c, 0.55)
+        elif 0.2 < e < 0.3 and int(at["b"] / 0.25) % 2 == 0:
+            c = mix(c, (0.62, 0.52, 0.36), 0.55)  # (the stitches)
+    return c
 
 
 def m_mag(x, y, at):
-    return edged(rusty(x, y, seed=59, **TUBE), at)
+    return lined(mottled(x, y, MAG_DARK, MAG_LIGHT, 57, rust=0.35), at)
 
 
-def m_band(x, y, at):
-    return fg.rivets(edged(rusty(x, y, base=(0.40, 0.27, 0.13), iron=(0.40, 0.35, 0.28), seed=60), at), at, 1, every=1.6)
+def m_plate(x, y, at):
+    """The magazine's closed outer plate: dark iron, a recessed seam along it, a latch in its middle."""
+    a, b, w, h = at["a"], at["b"], at["w"], at["h"]
+    c = mottled(x, y, MAG_DARK, MAG_LIGHT, 58, rust=0.35)
+    if abs(a - w * 0.5) < 0.1:
+        c = shade(c, 0.45)
+    elif abs(a - w * 0.5) < 0.18:
+        c = shade(c, 1.2)
+    elif abs(a - w * 0.5) < 0.7 and abs(b - h * 0.5) < 0.55:
+        c = lined(mottled(x, y, IRON_DARK, IRON_LIGHT, 59), {"a": a - w * 0.5 + 0.7, "b": b - h * 0.5 + 0.55,
+                                                             "w": 1.4, "h": 1.1})
+    return lined(c, at, 0.12)
+
+
+def m_frame(x, y, at):
+    """The magazine's raised frame: iron, a rivet every 2.2 units along it."""
+    c = lined(mottled(x, y, IRON_DARK, IRON_LIGHT, 60, rust=0.3), at, 0.1)
+    if "a" in at and at["w"] > 0.3 and at["h"] > 0.3:
+        long_a = at["w"] >= at["h"]
+        along, across = (at["a"], at["b"]) if long_a else (at["b"], at["a"])
+        length, width = (at["w"], at["h"]) if long_a else (at["h"], at["w"])
+        n = max(1, int(length / 2.2))
+        step = length / n
+        k = min(n - 1, int(along / step))
+        c = rivet(c, along - (k + 0.5) * step, across - width * 0.5, min(0.3, width * 0.42))
+    return c
+
+
+def m_grip(x, y, at):
+    return lined(mottled(x, y, (0.10, 0.07, 0.05), (0.26, 0.18, 0.12), 61), at)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
 
 def rocket():
-    b = Build()
+    b = RocketBuild()
     a = (0.0, 0.0, ZA)
     ax = (1.0, 0.0, 0.0)
 
     def lathe(profile, sides=SIDES, dens=1.0):
         b.lathe(a, ax, profile, sides, phase=PHASE, dens=dens)
 
-    def ring(px0, px1, ri, ro, bevel, mat, mat_side=None):
-        """A collar round the tube (b.ring, its facets lined up with the tube's)."""
-        s0, s1, ms = X(px0), X(px1), mat_side or mat
-        lathe([(s0, ri, ms), (s0, ro - bevel, ms), (s0 + bevel, ro, mat), (s1 - bevel, ro, ms), (s1, ro - bevel, ms),
-               (s1, ri, None)])
+    def collar(px0, px1, ri, ro, bevel, mat, mat_side):
+        """A collar round the tube standing proud of it, its edges chamfered, its facets lined up with the tube's."""
+        s0, s1 = X(px0), X(px1)
+        lathe([(s0, ri, mat_side), (s0, ro - bevel, mat_side), (s0 + bevel, ro, mat), (s1 - bevel, ro, mat_side),
+               (s1, ro - bevel, mat_side), (s1, ri, None)], dens=FINE)
 
-    # The bell at the back: its rim (open), the flare to the sleeve, the sleeve; inside it dark down to a plug.
-    lathe([(X(600), R(76), m_bell), (X(600), R(82), m_bell), (X(612), R(81), m_bell), (X(690), R(53), m_bell),
-           (X(745), R(53), None)])
-    lathe([(X(700), R(46), fg.m_soot), (X(604), R(76), fg.m_soot), (X(600), R(76), None)])  # (its inside)
-    lathe([(X(700), 0.0, fg.m_soot), (X(700), R(46), None)])
-    # The rear ring (brass, riveted); the tube, its painted bands; a thin iron band in the middle.
-    ring(745, 782, R(45), R(60), R(4), m_brass_rivets(SIDES), fg.m_brass)
-    lathe([(X(782), R(45), m_tube), (X(1097), R(45), None)])
-    ring(958, 972, R(45), R(51), 0.0, m_iron_dark)
-    # The front ring (brass, riveted), the wrapped leather cord, the muzzle ring round the open bore (its face the rim).
-    ring(1095, 1133, R(45), R(58), R(4), m_brass_rivets(SIDES), fg.m_brass)
-    lathe([(X(1133), R(45), m_wrap), (X(1140), R(50), m_wrap), (X(1208), R(50), m_wrap), (X(1215), R(45), None)])
-    ring(1213, 1262, R(38), R(58), R(4), m_iron_rivets8(SIDES), m_iron_dark)
-    lathe([(X(1262), R(38), fg.m_soot), (X(1180), R(38), fg.m_soot), (X(1180), 0.0, None)])  # (the empty bore)
-    # The carry strap: a lug on the rear ring, a short chain up to the strap's back end; the strap arching over the
-    # top to an iron loop standing on the front ring.
-    top_rear, top_front = Z(CY - 60), Z(CY - 58)
-    b.abox((X(762), -R(6), top_rear - 0.2), (X(780), R(6), top_rear + R(10)), fg.m_iron)
-    chain = [(771, 64), (786, 56), (801, 50), (818, 44)]
-    for i in range(len(chain) - 1):
-        p0, p1 = (X(chain[i][0]), 0.0, Z(chain[i][1])), (X(chain[i + 1][0]), 0.0, Z(chain[i + 1][1]))
-        side = (0.0, 1.0, 0.0) if i % 2 == 0 else (0.0, 0.0, 1.0)
-        b.bar(p0, p1, side, R(7), R(2.5), fg.m_iron)
-    strap = [(812, 46), (860, 41), (935, 39), (1010, 41), (1062, 46), (1090, 53)]
+    def bar(p0, p1, side, hw, hh, mat):
+        b.bar(p0, p1, side, hw, hh, mat)
+
+    def link(p0, p1, e, hw, t, mat):
+        """A chain link (or loop): a flat rectangle of four bars from p0 to p1, `hw` wide either side along `e`."""
+        d = norm(sub(p1, p0))
+        n = cross(d, e)
+        c = [add(p0, mul(e, -hw)), add(p1, mul(e, -hw)), add(p1, mul(e, hw)), add(p0, mul(e, hw))]
+        for i in range(4):
+            bar(c[i], c[(i + 1) % 4], n, t, t, mat)
+
+    def P(px, py, y=0.0):
+        return (X(px), y, Z(py))
+
+    # The bell at the back: its rim (open, dark iron), the flare to the sleeve, the sleeve; inside dark down to a plug.
+    # (Radii: an octagon's corners, its flat sides at 0.924 of them; the mockup's heights are flat to flat: its tube
+    # 117 pixels, the bell's mouth 160, the collars 126-137.)
+    lathe([(X(600), R(73), m_rim), (X(600), R(83.4), m_rim), (X(612), R(83.4), m_bell), (X(642), R(82), m_bell),
+           (X(672), R(74), m_bell), (X(702), R(63), None)])
+    lathe([(X(706), R(54), fg.m_soot), (X(607), R(71), fg.m_soot), (X(600), R(73), None)])  # (its inside)
+    lathe([(X(706), 0.0, fg.m_soot), (X(706), R(54), None)])
+    # The tube and its painted bands; the rear collar (brass, riveted); a thin iron band in the middle; the front collar.
+    lathe([(X(700), R(63), m_tube), (X(1097), R(63), None)])
+    collar(745, 783, R(63), R(74), R(5), brassy(m_brass_rivets), brassy(m_brass))
+    collar(958, 974, R(63), R(67), R(2), m_iron, m_iron)
+    collar(1095, 1134, R(63), R(70), R(5), brassy(m_brass_rivets), brassy(m_brass))
+    # The leather cord wrap: seven ridges, a little proud of the tube as in the mockup.
+    prof = [(X(1134), R(63), brassy(m_wrap)), (X(1136), R(64), brassy(m_wrap))]
+    ridges, w0, w1 = 7, 1136.0, 1213.0
+    for i in range(ridges):
+        p = w0 + (w1 - w0) * (i + 0.5) / ridges
+        prof.append((X(p), R(68), brassy(m_wrap)))
+        prof.append((X(w0 + (w1 - w0) * (i + 1) / ridges), R(63.5) if i < ridges - 1 else R(64), brassy(m_wrap)))
+    prof.append((X(1215), R(63), None))
+    lathe(prof)
+    # The muzzle ring (iron, riveted) round the open bore, its face the rim; the empty bore dark inside.
+    collar(1214, 1262, R(50), R(72), R(5), m_iron_rivets, m_iron)
+    lathe([(X(1262), R(50), fg.m_soot), (X(1180), R(50), fg.m_soot), (X(1180), 0.0, None)])
+    # The carry strap: an iron loop standing on the rear collar, two chain links up to the strap's back end; the wide
+    # flat strap arching over the top to its front end, over an iron loop standing on the front collar.
+    yv, zv = (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
+    top_r, top_f = Z(CY - 68) - 0.25, Z(CY - 64) - 0.25
+    link((X(770), 0.0, top_r), (X(770), 0.0, Z(52)), (1.0, 0.0, 0.0), R(9), R(1.8), m_iron)  # (the loop)
+    c0, c1, c2 = P(770, 50), P(795, 44), P(822, 39)
+    link(c0, c1, yv, R(5.5), R(1.6), m_iron)
+    d = norm(sub(c2, c1))
+    link(c1, c2, norm(cross(d, yv)), R(5.5), R(1.6), m_iron)
+    strap = [(818, 41), (860, 35), (930, 32), (1010, 34), (1065, 40), (1112, 51)]
     for i in range(len(strap) - 1):
-        p0, p1 = (X(strap[i][0]), 0.0, Z(strap[i][1])), (X(strap[i + 1][0]), 0.0, Z(strap[i + 1][1]))
-        b.bar(p0, p1, (0.0, 1.0, 0.0), R(12), R(4), m_strap)
-    b.bar((X(1094), 0.0, top_front - 0.2), (X(1090), 0.0, Z(50)), (0.0, 1.0, 0.0), R(12), R(4), fg.m_iron)
-    # The magazine on the right side (-y): a box angled up towards the muzzle (the mockup's: its upper back corner at
-    # (840, 190), 228 pixels long, 76 high, 19.7 degrees), its inner face against the tube's side; the riveted plate
-    # closing its outer face; iron bands round both ends.
+        bar(P(*strap[i]), P(*strap[i + 1]), yv, R(17), R(6), brassy(m_strap))
+    link((X(1112), 0.0, top_f), (X(1112), 0.0, Z(49)), (1.0, 0.0, 0.0), R(9), R(1.8), m_iron)  # (the front loop)
+    # The magazine on the right side (-y): a dark iron box angled up towards the muzzle (the mockup's: its upper back
+    # corner at (838, 186), 240 pixels long, 86 high, 19.7 degrees), its inner face against the tube's side; its outer
+    # face the closed plate inside a raised riveted frame.
     ang = math.atan2(77.0, 215.0)
     u = (math.cos(ang), -math.sin(ang))  # (along it, mockup pixels: y down)
     n = (math.sin(ang), math.cos(ang))  # (down across it)
-    L, H = 228.0, 76.0
-    p0 = (840.0, 190.0)
+    L, H = 240.0, 86.0
+    p0 = (838.0, 186.0)
 
     def mpt(along, down, y):
-        px = p0[0] + u[0] * along + n[0] * down
-        py = p0[1] + u[1] * along + n[1] * down
-        return (X(px), y, Z(py))
+        return (X(p0[0] + u[0] * along + n[0] * down), y, Z(p0[1] + u[1] * along + n[1] * down))
 
     def mbox(a0, a1, d0, d1, y_in, y_out, mats):
         b.box([mpt(a0, d0, y_out), mpt(a0, d0, y_in), mpt(a0, d1, y_in), mpt(a0, d1, y_out),
                mpt(a1, d0, y_out), mpt(a1, d0, y_in), mpt(a1, d1, y_in), mpt(a1, d1, y_out)], mats)
 
-    y_in, y_out = -3.0, -5.8
-    mbox(0.0, L, 0.0, H, y_in, y_out, m_mag)
-    e = 0.9 / K  # (the plate's inset from the edges, pixels)
-    mbox(e, L - e, e, H - e, y_out + 0.05, -5.92, [m_mag, m_mag, m_lid, None, m_mag, m_mag])
-    for a0, a1 in ((10.0, 26.0), (L - 26.0, L - 10.0)):
-        mbox(a0, a1, -2.0, H + 2.0, y_in + 0.05, -6.05, m_band)
-    # The pistol grip under the rear ring (the flamethrower's size and rake), a trigger and its guard.
+    y_in, y_out, y_frame = -4.2, -5.72, -6.15
+    sav = fg.DENSITY
+    fg.DENSITY = sav * FINE
+    mbox(0.0, L, 0.0, H, y_in, y_out, [m_mag, m_mag, m_plate, m_mag, m_mag, m_mag])
+    e = 11.0  # (the frame's width, pixels)
+    for a0, a1, d0, d1 in ((0.0, L, 0.0, e), (0.0, L, H - e, H), (0.0, e, e, H - e), (L - e, L, e, H - e)):
+        mbox(a0, a1, d0, d1, y_out + 0.02, y_frame, [m_frame, m_frame, m_frame, None, m_frame, m_frame])
+    # The pistol grip under the rear collar (the flamethrower's size and rake), dark; a trigger and its guard.
     gw = R(20)
     z0, z1 = -3.91, 4.2
     b.box([(-1.785, -gw, z0), (-1.785, gw, z0), (-1.326, gw, z1), (-1.326, -gw, z1),
-           (1.275, -gw, z0), (1.275, gw, z0), (1.581, gw, z1), (1.581, -gw, z1)],
-          [fg.m_dark, fg.m_dark, fg.m_iron, fg.m_iron, fg.m_dark, fg.m_dark])
-    b.beam((2.35, 0.0, 3.4), (2.85, 0.0, 1.7), R(4), R(4), fg.m_dark)
-    b.beam((4.4, 0.0, 3.8), (4.2, 0.0, 0.9), R(3), R(3), fg.m_iron)
-    b.beam((4.2, 0.0, 0.9), (1.45, 0.0, 0.75), R(3), R(3), fg.m_iron)
+           (1.275, -gw, z0), (1.275, gw, z0), (1.581, gw, z1), (1.581, -gw, z1)], m_grip)
+    bar((2.35, 0.0, 3.4), (2.85, 0.0, 1.7), yv, R(4), R(4), m_grip)
+    bar((4.4, 0.0, 3.8), (4.2, 0.0, 0.9), yv, R(3), R(3), m_iron)
+    bar((4.2, 0.0, 0.9), (1.45, 0.0, 0.75), yv, R(3), R(3), m_iron)
+    fg.DENSITY = sav
     anchors = {
         "muzzle_av": (X(1262), 0.0, ZA),
         "back blast (the bell's mouth)": (X(600), 0.0, ZA),
-        "wrap (off hand), its underside": (X(1174), 0.0, ZA - R(50)),
-        "bayonet mount (under the muzzle ring)": (X(1240), 0.0, ZA - R(58)),
+        "wrap (off hand), its left side": (X(1174), R(68) * math.cos(math.pi / 8) + 0.9, ZA - 1.0),
+        "bayonet mount (under the muzzle ring)": (X(1240), 0.0, ZA - R(72) * math.cos(math.pi / 8)),
     }
     return b, anchors
 
