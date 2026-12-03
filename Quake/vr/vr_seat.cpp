@@ -1423,7 +1423,7 @@ void qvr::seat::registerBindCommands()
     Cmd_AddCommand("seat_flatkey", qvr::flatplay::seatFlatKey_f); // (split21: a seat's own flat keys' buttons)
 }
 
-extern "C" void Key_SeatWriteBindings(FILE* f)
+extern "C" void Key_SeatWriteBindings(cfgtext_t* f)
 {
     for (int s = 1; s < qvr::seat::maxSeats; s++)
     {
@@ -1435,12 +1435,12 @@ extern "C" void Key_SeatWriteBindings(FILE* f)
         {
             snapshotBinds(s); // (the live table: what the seat plays with now)
         }
-        fprintf(f, "seat_unbindall %d\n", s + 1);
+        CfgText_Printf(f, "seat_unbindall %d\n", s + 1);
         for (int k = 0; k < MAX_KEYS; k++)
         {
             if (padKey(k) && !savedBinds[s].bind[k].empty())
             {
-                fprintf(f, "seat_bind %d \"%s\" \"%s\"\n", s + 1, Key_KeynumToString(k), savedBinds[s].bind[k].cStr());
+                CfgText_Printf(f, "seat_bind %d \"%s\" \"%s\"\n", s + 1, Key_KeynumToString(k), savedBinds[s].bind[k].cStr());
             }
         }
         qvr::flatplay::writeSeatPadKeys(f, s); // (split21: its own flat keys' buttons, when it has them)

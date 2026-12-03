@@ -666,6 +666,15 @@ void testCount(const char* stage, int expected)
     return sv.active && svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned && cls.signon == SIGNONS;
 }
 
+// (bugsweep) The tests' folder set and the map loaded from it: the file's path is the map load's (locate), so a map
+// loaded before vr_toolgun_permanent_dir was set (the Debug menu's "Test Permanent Entities" sets it, then starts the
+// test) still had the shipped file's path, and the clean start wrote over it (e1m1's shipped placements wiped).
+[[nodiscard]] bool testFolderLoaded()
+{
+    return !ZA_STRCMP(vr_toolgun_permanent_dir.string, "permanent_test") &&
+           ZA_STRSTR(permanentState.path, "/permanent_test/");
+}
+
 void permanentTest_f()
 {
     const char* step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
@@ -678,7 +687,7 @@ void permanentTest_f()
         }
         test         = PermanentTest{};
         test.running = true;
-        if (ZA_STRCMP(vr_toolgun_permanent_dir.string, "permanent_test") != 0)
+        if (!testFolderLoaded())
         {
             Cvar_Set("vr_toolgun_permanent_dir", "permanent_test"); // (never the shipped files)
             Cbuf_InsertText(va("map %s\n%s start\n", sv.name, testName));
@@ -1051,7 +1060,7 @@ void loadTest_f()
         }
         loadTest         = LoadTest{};
         loadTest.running = true;
-        if (ZA_STRCMP(vr_toolgun_permanent_dir.string, "permanent_test") != 0)
+        if (!testFolderLoaded())
         {
             Cvar_Set("vr_toolgun_permanent_dir", "permanent_test"); // (never the shipped files)
             Cbuf_InsertText(va("map %s\n%s start\n", sv.name, loadTestName));

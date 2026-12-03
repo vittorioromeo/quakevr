@@ -27,6 +27,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_defs.h"
 #include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
 #include "cvar_type.h" /* QVR (includes-5): cvarflags_t, cvar_t alone */
+#include "cfgtext.h" // QVR (leftovers1203): the config's text in memory
 
 #ifdef __cplusplus
 extern "C" {
@@ -116,7 +117,7 @@ qboolean Cvar_Command (void);
 // command.  Returns true if the command was a variable reference that
 // was handled. (print or change)
 
-void	Cvar_WriteVariables (FILE *f);
+void	Cvar_WriteVariables (cfgtext_t *f); // QVR: into the config's text (cfgtext.h)
 // Writes lines containing "set variable value" for all variables
 // with the CVAR_ARCHIVE flag set
 

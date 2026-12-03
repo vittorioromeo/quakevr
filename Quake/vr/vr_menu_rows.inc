@@ -6014,6 +6014,15 @@ QVR_TOGGLE_BYNAME(vr_rope_shapes,
                   "Ropes and chains are pushed by anything physical by its real shape: your hands, the weapon you hold (a "
                   "sword, a spear, a gun), the things you carry, small and big props, a fast swing too. Off: as before, only "
                   "bodies, big props and your hands' spheres, at the rope's points.")
+QVR_SLIDER_BYNAME(vr_rope_hand_push_speed,
+                  "Rope Hand Push Speed",
+                  0.f,
+                  400.f,
+                  10.f,
+                  "%.0f units/s",
+                  ext(),
+                  "How fast an empty hand must move to push a rope (Everything Pushes Ropes). Slower, it rests against the "
+                  "rope, so reaching for one and gripping takes it. 0: every touch pushes.")
 QVR_TOGGLE_BYNAME(
     vr_rope_cut,
     "Blades Cut Ropes (Experimental)",

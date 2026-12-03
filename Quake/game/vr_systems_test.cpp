@@ -1208,6 +1208,11 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_MpWpnHandsTest_Start ();
 	}
+	// if(ask == 52) // sysaudit: the systems audit's game-code fixes (vr_sysaudit_test.cpp: synchronous, its own verdict)
+	if (ask == 52.0f)
+	{
+		qc::VR_SysAuditTest_Start ();
+	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))
 	{

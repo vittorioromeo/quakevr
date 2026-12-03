@@ -13,6 +13,7 @@ extern cvar_t vr_rope_hands;
 extern cvar_t vr_rope_shapes;
 extern cvar_t vr_rope_cut;
 extern cvar_t vr_rope_cut_speed;
+extern cvar_t vr_rope_hand_push_speed;
 extern cvar_t vr_rope_cut_climb_angle;
 extern cvar_t vr_rope_debug;
 extern cvar_t vr_rope_sleep;
