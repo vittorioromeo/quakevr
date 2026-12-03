@@ -4617,6 +4617,7 @@ void VR_AGTest_Frame ()
 			// vr_agt_running = 0;
 			G->vr_agt_running = 0.0f;
 			qc::VR_AG_DeathGunTestsEnd (); // (deathgun as it was: vr_armedgrunt_deathgun.cpp)
+			qc::VR_AG_AltAmmoTestsEnd (); // (the alternative ammo's chance as it was: vr_armedgrunt_altammo.cpp)
 			// if(vr_agt_was_undrawn)
 			if (G->vr_agt_was_undrawn != 0.0f)
 			{
@@ -4636,6 +4637,7 @@ void VR_AGTest_Frame ()
 	// vr_agt_running = t;
 	G->vr_agt_running = t;
 	qc::VR_AG_DeathGunTestsBegin (t); // (the tests before deathgun count weapons falling as one dies: it off but for 271)
+	qc::VR_AG_AltAmmoTestsBegin (t); // (... and their guns spawn plain: the alternative ammo's chance 0 but for 277)
 	// if(!vr_agt_player)
 	if (!G->vr_agt_player)
 	{
@@ -5212,6 +5214,12 @@ void VR_AGTest_Frame ()
 	if (t == 271.0f)
 	{
 		qc::VR_AGDG_Frame ();
+		return;
+	}
+	// else if(t == 277) { VR_AGAA_Frame(); } // (altammo: the chance's scaling, each gun spawned with its alternative ammo fires it and drops it loaded, a picked up lava nailgun fired: vr_armedgrunt_altammo_test.cpp)
+	if (t == 277.0f)
+	{
+		qc::VR_AGAA_Frame ();
 		return;
 	}
 	// else if(t == 259) { VR_AGGG_Frame(); } // (ghostgun: a downed grunt fires no weapon it does not hold drawn and always gets up: vr_armedgrunt_ghostgun_test.cpp)
