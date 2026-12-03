@@ -1,0 +1,12 @@
+# mg3_rope: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Dawn of the Machine (MG3, the rerelease's
+# mg3 folder) map6's misc_rope (its only one with map5's): MG's static rope model, floor to ceiling, which the game
+# climbs as a pole (vr_mg_rope.cpp misc_rope: a vr_pole, vr_climbable 3, not drawn twice). The start: 40 units west of
+# it, facing it (ropes3: placed from the BSP's floor under the rope, scratch/ropes3_bspfloor.py; not run here: the
+# test base has no MG3).
+title Dawn of the Machine (MG3) map6: climb its hanging rope like a pole
+campaign mg3
+map map6
+start -568 460 24 0
+god
+notarget
+hint The rope ahead is the map's own (MG's misc_rope model). Grip it and climb it hand over hand like a pole: one rope drawn, not two (the climbable pole under it isn't drawn). Jump off, try it in flat-screen too.
