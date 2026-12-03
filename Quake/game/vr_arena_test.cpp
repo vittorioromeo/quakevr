@@ -1060,6 +1060,7 @@ using game::Str;
 // arenafix: hand-written check texts (an engine string points at them until the map changes: file scope)
 char vr_at11_fallen_msg[192];
 char vr_at6_drops_msg[256];
+char vr_at10_boss_msg[256];
 } // namespace
 
 namespace qc
@@ -11662,8 +11663,30 @@ void VR_AT10_Frame ()
 			p = qc::VR_PlayerAlive ().ofs ();
 			// vr_at10_score = ar_score;
 			G->vr_at10_score = G->ar_score;
-			// T_Damage(boss, p, p, boss.health + 1000);
-			qc::T_Damage (Ent (boss), Ent (p), Ent (p), E (boss)->health + 1000.0f);
+			// arenafix (2026-12-04): under vr_agarmor_rule 1 (the default since 2026-10-30) a plate stops a whole hit
+			// until its pool is gone, and the boss wears all 6: when only plated pieces face the player, one blow of
+			// health + 1000 is stopped whole (seen in ~2 of 30 runs: health 101 -> 101, the kill paying 0). The check is
+			// the kill's pay, so the blow repeats (each one breaks the plates it struck) until the boss falls.
+			const float hp0 = E (boss)->health;
+			float blows = 0.0f, plated0 = 0.0f;
+			while (E (boss)->health > 0.0f && blows < 8.0f)
+			{
+				// T_Damage(boss, p, p, boss.health + 1000);
+				qc::T_Damage (Ent (boss), Ent (p), Ent (p), E (boss)->health + 1000.0f);
+				if (blows == 0.0f)
+					plated0 = G->vr_ar_last_save;
+				blows = blows + 1.0f;
+			}
+			q_snprintf (vr_at10_boss_msg,
+			            sizeof vr_at10_boss_msg,
+			            "arena: t10 boss: health %g -> %g in %g blows (the first's plates took %g), score %g -> %g\n",
+			            hp0,
+			            E (boss)->health,
+			            blows,
+			            plated0,
+			            G->vr_at10_score,
+			            G->ar_score);
+			bi::dprint (Str (PR_SetEngineString (vr_at10_boss_msg)));
 			// float want = VR_ARENA_ArmourWorth(VR_ARENA_KillScore(VR_ARENA_TierOf(boss.ar_tier), 1), 2);
 			want = qc::VR_ARENA_ArmourWorth (qc::VR_ARENA_KillScore (qc::VR_ARENA_TierOf (E (boss)->ar_tier), 1.0f), 2.0f);
 			// VR_AT_Check(ar_score - vr_at10_score == want, sprintf("the armoured boss's kill pays %g (got %g)", want, ar_score - vr_at10_score));
