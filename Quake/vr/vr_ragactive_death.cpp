@@ -538,6 +538,18 @@ void procBegin(State& s, const Parts& p, const DeathInfo& di, double now)
     d.blowDir     = glm::length(dir) > 1e-4f ? glm::normalize(dir) : glm::vec3{1.f, 0.f, 0.f};
     const float k = blowForce(di);
     d.force       = k;
+    // The kill's knock (vr_kill_push: his parts' motion past his own) kept by the blow's force (a nail's barely: he
+    // stumbles; none for a burn or a poison: he struggles where he stood).
+    const bool  suffers = di.blow == DeathBlow::Fire || di.blow == DeathBlow::Poison;
+    const float keep    = suffers ? 0.f : za::clamp(k, 0.15f, 1.f);
+    for (int b = 0; b < p.count; b++)
+    {
+        if (!cut(p, b))
+        {
+            const glm::vec3 v = glmv(b3Body_GetLinearVelocity(p.body[b]));
+            b3Body_SetLinearVelocity(p.body[b], b3v(di.walk + (v - di.walk) * keep));
+        }
+    }
     if (di.blow == DeathBlow::Fire && vr_ragdoll_active_fire_death.value > 0.f)
     {
         beginFire(s, p, di, now);
@@ -591,18 +603,14 @@ void procBegin(State& s, const Parts& p, const DeathInfo& di, double now)
                 d.woundArm2 = other;
             }
         }
-        // The topple: his chest pushed along the blow, his pelvis a third, his arms between; his legs not. The kill's
-        // knock (vr_kill_push: his parts' motion past his own) kept by the blow's force (a nail's barely: he stumbles).
+        // The topple: his chest pushed along the blow, his pelvis a third, his arms between; his legs not.
         const float push = za::max(vr_ragdoll_active_proc_push.value, 0.f) * za::min(k, 2.f);
-        const float keep = za::clamp(k, 0.15f, 1.f);
         for (int b = 0; b < p.count; b++)
         {
             if (cut(p, b))
             {
                 continue;
             }
-            const glm::vec3 v = glmv(b3Body_GetLinearVelocity(p.body[b]));
-            b3Body_SetLinearVelocity(p.body[b], b3v(di.walk + (v - di.walk) * keep));
             const Channel ch    = channelOf(p.rig->bones[b]);
             const float   share = b == 0 ? 0.35f : ch == Channel::Legs ? 0.f : ch == Channel::Arms ? 0.6f : 1.f;
             addVel(p, b, d.blowDir * (push * share));
