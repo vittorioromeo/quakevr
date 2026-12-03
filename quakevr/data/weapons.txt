@@ -9,6 +9,8 @@
 
 defaults
 {
+    hands "0" // How many hands (vr_weapons.inc): 0 any, 1 one hand only, 2 two required, 3 pairable
+    melee "0" // 1: swung (flat play's melee stance; a grunt pairs blades with blades)
     pickup_tier "-2" // Randomized Pickups: the weapon tier of its map pickup (0..3); -1 never swapped; -2 not classified
     2h_fxd_hp "0"
     2h_fxd_hr "0"
@@ -371,6 +373,8 @@ defaults
 // slot 0: progs/v_axe.mdl (vr_wofs_*_01)
 weapon 0
 {
+    hands "3"
+    melee "1"
     embed "2"
     em_e1a_x "20.13"
     em_e1a_y "-0.12"
@@ -499,6 +503,7 @@ weapon 0
 weapon 1
 {
     ammo "1" // shells (sysweap: the server's ammo id)
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "-84.599884"
     2h_fxd_hy "-17.400005"
@@ -646,6 +651,7 @@ weapon 1
 weapon 2
 {
     ammo "1" // shells (sysweap: the server's ammo id)
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "-71.399948"
     2h_fxd_hy "-21.600008"
@@ -758,6 +764,7 @@ weapon 2
 weapon 3
 {
     ammo "2" // nails (sysweap: the server's ammo id)
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "-86.399879"
     2h_fxd_hy "-26.400011"
@@ -891,6 +898,7 @@ weapon 3
 weapon 4
 {
     ammo "2" // nails (sysweap: the server's ammo id)
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "21.600008"
     2h_fxd_hy "0"
@@ -999,6 +1007,7 @@ weapon 4
 weapon 5
 {
     ammo "3" // rockets (sysweap: the server's ammo id)
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "-78.599899"
     2h_fxd_hy "-29.000013"
@@ -1090,6 +1099,7 @@ weapon 5
 weapon 6
 {
     ammo "3" // rockets (sysweap: the server's ammo id)
+    hands "2"
     2h_fxd_hp "0.0"
     2h_fxd_hr "-82.999886"
     2h_fxd_hy "-24.200008"
@@ -1184,6 +1194,7 @@ weapon 6
 weapon 7
 {
     ammo "4" // cells (sysweap: the server's ammo id)
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "-90.400024"
     2h_fxd_hy "-32.650013"
@@ -1317,6 +1328,8 @@ weapon 7
 weapon 8
 {
     ammo "4" // cells (sysweap: the server's ammo id)
+    hands "2"
+    melee "1"
     2h_fxd_hp "0.0"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -1400,6 +1413,7 @@ weapon 8
 weapon 9
 {
     ammo "4" // cells (sysweap: the server's ammo id)
+    hands "2"
     2h_fxd_hp "0.0"
     2h_fxd_hr "75.799942"
     2h_fxd_hy "0.0"
@@ -1477,6 +1491,7 @@ weapon 9
 weapon 10
 {
     ammo "3" // rockets (sysweap: the server's ammo id)
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "-78.599899"
     2h_fxd_hy "-29.000013"
@@ -1569,6 +1584,7 @@ weapon 10
 weapon 11
 {
     ammo "5" // lava nails (sysweap: the server's ammo id)
+    hands "3"
     id "progs/v_lava.mdl"
     inherit "4"
     hand_x "1.150001" // (his, kept as the variant's own; slot 3's 1.033334)
@@ -1580,6 +1596,7 @@ weapon 11
 weapon 12
 {
     ammo "5" // lava nails (sysweap: the server's ammo id)
+    hands "3"
     id "progs/v_lava2.mdl"
     inherit "5"
 }
@@ -1588,6 +1605,7 @@ weapon 12
 weapon 13
 {
     ammo "6" // multi-rockets (sysweap: the server's ammo id)
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "-78.599899"
     2h_fxd_hy "-29.000013"
@@ -1650,6 +1668,7 @@ weapon 13
 weapon 14
 {
     ammo "6" // multi-rockets (sysweap: the server's ammo id)
+    hands "2"
     id "progs/v_multi2.mdl"
     inherit "7"
 }
@@ -1660,6 +1679,7 @@ weapon 14
 weapon 15
 {
     ammo "7" // plasma (sysweap: the server's ammo id)
+    hands "3"
     id "progs/v_light_plasma.mdl"
     inherit "8"
 }
@@ -1667,6 +1687,7 @@ weapon 15
 // slot 16: progs/hand.mdl (vr_wofs_*_17)
 weapon 16
 {
+    hands "1"
     2h_fxd_hp "0.0"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -1719,6 +1740,7 @@ weapon 16
 // slot 17: progs/v_grpple.mdl (vr_wofs_*_18)
 weapon 17
 {
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -1796,6 +1818,8 @@ weapon 17
 // slot 18: progs/v_ksword.mdl (vr_wofs_*_19)
 weapon 18
 {
+    hands "3"
+    melee "1"
     embed "1"
     // VR: the knights' swords (Misc/quakevr/make_swords.py), laid along the axe's handle: the axe's
     // settings, with Offset moved by 0.66 * (the axe's scale_origin - the sword's) and HandOffset by
@@ -1878,6 +1902,8 @@ weapon 18
 // slot 19: progs/v_hksword.mdl (vr_wofs_*_20)
 weapon 19
 {
+    hands "3"
+    melee "1"
     embed "1"
     2h_fxd_hp "-1.5"
     2h_fxd_hr "0.0"
@@ -1956,6 +1982,8 @@ weapon 19
 // slot 20: progs/v_chainsaw.mdl (vr_wofs_*_21)
 weapon 20
 {
+    hands "2"
+    melee "1"
     // VR: the ogres' chainsaw (Misc/quakevr/make_chainsaw.py): the model's origin is the middle of its rear handle's back
     // bar, held as a pistol's grip; Offset puts it in the middle of the fist's grip channel (vr_chainsaw_fit: 0.66 x its
     // scale_origin negated, plus 0.34 x where the fist was). Heavy and two-handed, as the laser cannon: the
@@ -2050,6 +2078,7 @@ weapon 20
 // slot 21: progs/v_gruntgun.mdl (vr_wofs_*_22)
 weapon 21
 {
+    hands "3"
     // VR: the grunts' shotgun (Misc/quakevr/make_enemyguns.py, cut out of Quake VR's soldier.mdl): the model's origin is the
     // middle of the pistol grip added under its receiver; Offset puts it where the chainsaw's rear handle sits in the fist
     // (slot 20's, the author's: 0.6 x its scale_origin negated, plus where the fist was). Muzzle: the barrel's front; the
@@ -2166,6 +2195,7 @@ weapon 21
 // slot 22: progs/v_enfrifle.mdl (vr_wofs_*_23)
 weapon 22
 {
+    hands "3"
     // VR: the enforcers' laser rifle (make_enemyguns.py, cut out of Quake VR's enforcer.mdl): as slot 21, its pistol grip
     // under the receiver's back, its foregrip the band at the vented housing's front.
     2h_fxd_hp "0.0"
@@ -2273,6 +2303,8 @@ weapon 22
 // slot 23: progs/v_crowbar.mdl (vr_wofs_*_24)
 weapon 23
 {
+    hands "3"
+    melee "1"
     // VR: the crowbar (Misc/quakevr/make_crowbar.py; vr_wofs_version 29): laid where the knights' swords are, so the
     // sword's settings hold it (the fist on its tape, the bar along the swords' blades); two-handed as a sword (TwoHMode 3).
     // Its Offset is the sword's moved by 0.66 * (the sword's scale_origin - the crowbar's): the weapon scales about its
@@ -2363,6 +2395,8 @@ weapon 23
 weapon 24
 {
     ammo "4" // cells (sysweap: the server's ammo id)
+    hands "2"
+    melee "1"
     bl_near "0.495"
     bl_from "0.05"
     bl_org_x "-1.9727"
@@ -2500,6 +2534,8 @@ weapon 24
 weapon 25
 {
     ammo "4" // cells (sysweap: the server's ammo id)
+    hands "2"
+    melee "1"
     embed "2"
     em_e1a_x "21.72"
     em_e1a_y "-0.4"
@@ -2579,6 +2615,7 @@ weapon 25
 // slot 26: progs/v_toolgun.mdl (vr_wofs_*_27)
 weapon 26
 {
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -2654,6 +2691,7 @@ weapon 26
 // slot 27: progs/v_gruntgun.mdl#adv012 (vr_wofs_*_28)
 weapon 27
 {
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -2762,6 +2800,7 @@ weapon 27
 // slot 28: progs/v_gruntgun.mdl#adv34 (vr_wofs_*_29)
 weapon 28
 {
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -2862,6 +2901,7 @@ weapon 28
 // slot 29: progs/v_gruntgun.mdl#adv5 (vr_wofs_*_30)
 weapon 29
 {
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -2962,6 +3002,7 @@ weapon 29
 // slot 30: progs/v_gruntgun.mdl#adv6 (vr_wofs_*_31)
 weapon 30
 {
+    hands "2"
     2h_fxd_hp "0.0"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -3065,6 +3106,7 @@ weapon 30
 // slot 31: progs/v_gruntgun.mdl#adv7 (vr_wofs_*_32)
 weapon 31
 {
+    hands "2"
     2h_fxd_hp "0.0"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -3167,6 +3209,7 @@ weapon 31
 // slot 32: progs/w_dcrossbow.mdl#gun (vr_wofs_*_33)
 weapon 32
 {
+    hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -3278,6 +3321,8 @@ weapon 32
 // slot 33: progs/v_shadaxe3.mdl#vr (vr_wofs_*_34)
 weapon 33
 {
+    hands "3"
+    melee "1"
     pitch "13.5"
     embed "2"
     em_e1a_x "17.08"
@@ -3368,6 +3413,7 @@ weapon 33
 weapon 34
 {
     ammo "1" // shells (sysweap: the server's ammo id)
+    hands "3"
     2h_fxd_hr "-71.399948"
     2h_fxd_hy "-21.600008"
     2h_hand_av "29.08 -0.04 -0.18"
@@ -3465,6 +3511,7 @@ weapon 34
 weapon 35
 {
     ammo "4" // cells (sysweap: the server's ammo id)
+    hands "3"
     2h_fxd_hr "-90.400024"
     2h_fxd_hy "-32.650013"
     2h_hand_av "24 -3 6.5"
@@ -3578,6 +3625,7 @@ weapon 35
 weapon 36
 {
     ammo "2" // nails (sysweap: the server's ammo id)
+    hands "3"
     // Slot 36: the nail pistol (QC WID_NAILPISTOL, vr_nailpistol.qc; the art Misc/quakevr/models_src/nailpistol; vr_wofs_version
     // 61 gives it to configs saved before): the toolgun's keys (our other pistol grip) for a base; its hand on the art's hand
     // point (the Body's origin: the grip's middle), its muzzle the nozzle's front middle, Scale 0.45 (the art's in-hand size:
@@ -3684,6 +3732,7 @@ weapon 36
 // slot 37: progs/v_flaregun.mdl (vr_wofs_*_38)
 weapon 37
 {
+    hands "0"
     // Slot 37: the flare gun (QC WID_FLAREGUN, vr_flaregun.qc; the art Misc/quakevr/models_src/flaregun; vr_wofs_version
     // 67 gives it to configs saved before): the nail pistol's keys (our other pistol, its hand point at the grip as this
     // one's) for a base; its muzzle the top barrel's (the art's README: 12 0 4.532, the barrels lengthened; the bottom's 2.3 below it, QC
@@ -3781,6 +3830,7 @@ weapon 37
 weapon 38
 {
     ammo "1" // shells (sysweap: the server's ammo id)
+    hands "3"
     // Slot 38: the heavy revolver (QC WID_REVOLVER, vr_revolver.qc; the art Misc/quakevr/models_src/revolver; vr_wofs_version
     // 68 gives it to configs saved before): the nail pistol's keys (our other pistol, its grip also at the Body's origin, the
     // grip's middle) for a base: its grip, pitch and holster poses; its muzzle the bore's mouth (the README: x 20.564, z
@@ -3895,6 +3945,7 @@ weapon 38
 weapon 39
 {
     ammo "5" // lava nails (sysweap: the server's ammo id)
+    hands "3"
     id "progs/v_nailpistol_lava.mdl"
     inherit "37"
 }
@@ -3902,6 +3953,8 @@ weapon 39
 // slot 40: progs/w_dfurysword1.mdl#melee (vr_wofs_*_41)
 weapon 40
 {
+    hands "3"
+    melee "1"
     embed "1"
     2h_fxd_hp "-1.5"
     2h_fxd_hr "0.0"
@@ -4002,6 +4055,8 @@ weapon 40
 // slot 41: progs/w_dknightsword.mdl#melee (vr_wofs_*_42)
 weapon 41
 {
+    hands "3"
+    melee "1"
     embed "1"
     2h_fxd_hp "-1.5"
     2h_fxd_hr "0.0"
@@ -4082,6 +4137,8 @@ weapon 41
 // slot 42: progs/w_zombiesword.mdl#melee (vr_wofs_*_43)
 weapon 42
 {
+    hands "3"
+    melee "1"
     embed "1"
     2h_fxd_hp "-1.5"
     2h_fxd_hr "0.0"
@@ -4162,6 +4219,8 @@ weapon 42
 // slot 43: progs/w_dguardsword.mdl#melee (vr_wofs_*_44)
 weapon 43
 {
+    hands "3"
+    melee "1"
     embed "1"
     2h_fxd_hp "-1.5"
     2h_fxd_hr "0.0"
@@ -4242,6 +4301,8 @@ weapon 43
 // slot 44: progs/w_ogreham.mdl#melee (vr_wofs_*_45)
 weapon 44
 {
+    hands "2"
+    melee "1"
     2h_fxd_hp "-1.5"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -4326,6 +4387,8 @@ weapon 44
 // slot 45: progs/w_ogremac.mdl#melee (vr_wofs_*_46)
 weapon 45
 {
+    hands "2"
+    melee "1"
     2h_fxd_hp "-1.5"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -4418,6 +4481,8 @@ weapon 45
 // slot 46: progs/sword.mdl#melee (vr_wofs_*_47)
 weapon 46
 {
+    hands "2"
+    melee "1"
     embed "1"
     2h_fxd_hp "-1.5"
     2h_fxd_hr "0.0"
@@ -4501,6 +4566,8 @@ weapon 46
 // slot 47: progs/w_dprincesword.mdl#melee (vr_wofs_*_48)
 weapon 47
 {
+    hands "3"
+    melee "1"
     embed "1"
     2h_fxd_hp "-1.5"
     2h_fxd_hr "0.0"
@@ -4582,6 +4649,8 @@ weapon 47
 // slot 48: progs/w_justicesword.mdl#melee (vr_wofs_*_49)
 weapon 48
 {
+    hands "3"
+    melee "1"
     embed "1"
     2h_fxd_hp "-1.5"
     2h_fxd_hr "0.0"
@@ -4663,6 +4732,8 @@ weapon 48
 // slot 49: progs/w_judgesword.mdl#melee (vr_wofs_*_50)
 weapon 49
 {
+    hands "3"
+    melee "1"
     embed "1"
     2h_fxd_hp "-1.5"
     2h_fxd_hr "0.0"
@@ -4745,6 +4816,8 @@ weapon 49
 // slot 50: progs/w_blueflail.mdl#melee (vr_wofs_*_51)
 weapon 50
 {
+    hands "3"
+    melee "1"
     2h_fxd_hp "-1.5"
     2h_fxd_hr "0.0"
     2h_fxd_hy "0.0"
@@ -4826,6 +4899,8 @@ weapon 50
 // slot 51: progs/v_dagger.mdl (vr_wofs_*_52)
 weapon 51
 {
+    hands "3"
+    melee "1"
     // The dagger (QC VR_SWORDKIND_DAGGER: the knight's sword, WID_SWORD, of its kind; Misc/quakevr/make_dagger.py, then
     // its .blend): the knight's sword's model made short, laid where the sword is (the same scale_origin, the same grip
     // and hand anchor), so the sword's settings (slot 18) hold it the same way. Its tip (muzzle_av) and the blade's root
@@ -4920,6 +4995,7 @@ weapon 51
 weapon 52
 {
     ammo "1" // shells (sysweap: the server's ammo id)
+    hands "3"
     // Dwell support (DWELL.md 9.6): Dwell's Rotary Shotgun, made from its view model as it loads (vr_adweapons.cpp recipes).
     // ITS OWN RECORD: the game reads this slot (52) for progs/dw_shot3.mdl#vr and never the super shotgun's (slot 2): no
     // `inherit`, no fallback (vr_dwell_slots_check, dwell_weapons_test.sh). The values began as a first fit: the model is
@@ -5021,6 +5097,7 @@ weapon 52
 weapon 53
 {
     ammo "4" // cells (sysweap: the server's ammo id)
+    hands "3"
     // Dwell support (DWELL.md 9.6): Dwell's Crystal Lance, made from its view model as it loads (vr_adweapons.cpp recipes).
     // ITS OWN RECORD: the game reads this slot (53) for progs/dw_rail.mdl#vr and never the lightning gun's (slot 7): no
     // `inherit`, no fallback (vr_dwell_slots_check, dwell_weapons_test.sh). The values began as a first fit: the model is
@@ -5150,6 +5227,7 @@ weapon 53
 // slot 55: progs/dw_lance.mdl#vr (vr_wofs_*_56)
 weapon 55
 {
+    hands "3"
     // Dwell support (dwellwpn2, lancespear): the Crystal Lance as a plain pole held like a spear (vr_dw_lance_pole),
     // made from Dwell's world model as it loads (vr_adweapons.cpp recipes): no handle, no button, no ammo screen; its
     // pole laid as the axe's handle lies in the fist, so these hand values (slot 0's, the axe's: pitch, x y z, hand_*,
@@ -5302,6 +5380,7 @@ weapon 55
 // slot 56: progs/dw_rotary.mdl#vr (vr_wofs_*_57)
 weapon 56
 {
+    hands "3"
     // Dwell support (dwellwpn3): Dwell's Rotary Shotgun held as a gauntlet (vr_dw_rotary_gauntlet), made from its view
     // model as it loads (vr_adweapons.cpp recipes), laid round the super nailgun's hand inside the super nailgun's
     // corner: so its hold is the super nailgun's (slot 4: hand, offsets, scale, two-handed hold and hotspots, holsters,
@@ -5387,6 +5466,8 @@ weapon 56
 // slot 57: progs/v_spear.mdl (vr_wofs_*_58)
 weapon 57
 {
+    hands "0"
+    melee "1"
     // The spear (QC VR_SWORDKIND_SPEAR: the knight's sword, WID_SWORD, of its kind; Misc/quakevr/make_spear.py; archive/ROUND25.md
     // "spear"): a pole weapon on the Crystal Lance's systems (docs/vr-port/POLEWEAPONS.md). Its model lies exactly where
     // the Lance's pole does (make_spear.py), so its hold is the Lance's (slot 55: pitch, x y z, hand_*, fgr_*, the

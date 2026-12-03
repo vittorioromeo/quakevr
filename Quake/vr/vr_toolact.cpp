@@ -19,6 +19,7 @@
 #include "console.h"
 #include "render.h"
 #include "client.h"
+#include "net.h"
 #include "vr_client.hpp"
 #include "vr_progs.hpp"
 #include "vr_seat.hpp"
@@ -30,6 +31,7 @@
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/String/String.hpp"
 
 namespace qvr::toolact
@@ -52,7 +54,7 @@ struct Entry
 constexpr Entry entries[] = {
     {Op::Spawn,       "spawn",        &serve::spawn,       nullptr},
     {Op::Remove,      "remove",       &serve::remove,      nullptr},
-    {Op::DragStart,   "drag_start",   &serve::dragStart,   nullptr},
+    {Op::DragStart,   "drag_start",   &serve::dragStart,   &replied::dragStart},
     {Op::DragMove,    "drag_move",    &serve::dragMove,    nullptr},
     {Op::DragEnd,     "drag_end",     &serve::dragEnd,     nullptr},
     {Op::Scale,       "scale",        &serve::scale,       nullptr},
@@ -62,6 +64,7 @@ constexpr Entry entries[] = {
     {Op::BrushChange, "brush_change", &serve::brushChange, nullptr},
     {Op::BrushRemove, "brush_remove", &serve::brushRemove, nullptr},
     {Op::Pick,        "pick",         &serve::pick,        &replied::pick},
+    {Op::UnfreezeAll, "unfreeze_all", &serve::unfreezeAll, nullptr},
 };
 // clang-format on
 constexpr int opCount = static_cast<int>(Op::Count);
@@ -94,12 +97,14 @@ Dispatch dispatchNow;
 
 struct Counters
 {
-    int  served[opCount]{};
-    int  refused{0};
-    int  sent{0};
-    int  outside{0};
-    int  replies{0};  // the server's answers handled here (sent over the wire or at once)
-    bool wire{false}; // vr_toolact_wire: a local seat's actions over the wire too (the wire's own test)
+    int served[opCount]{};
+    int refused{0};
+    int sent{0};
+    int outside{0};
+    int replies{0}; // the server's answers handled here (sent over the wire or at once)
+    // vr_toolact_wire: 1 a local seat's actions over the wire too (the wire's own test); 2 (systool) and the seat read
+    // and is served as a remote client's (hosting() false: its client's copies; the server: no host's player).
+    int  wire{0};
     bool saidOutside{false};
 };
 // seat-shared: the process's counters (the tests, vr_toolact_stats)
@@ -328,11 +333,13 @@ void wire_f()
 {
     if (Cmd_Argc() > 1)
     {
-        counters.wire = Q_atoi(Cmd_Argv(1)) != 0;
+        counters.wire = za::clamp(Q_atoi(Cmd_Argv(1)), 0, 2);
     }
     Con_Printf("vr_toolact_wire %d (%s)\n",
-               counters.wire ? 1 : 0,
-               counters.wire ? "every seat's actions over the wire" : "a local seat's served at once");
+               counters.wire,
+               counters.wire == 2   ? "every seat's actions over the wire, each seat read and served as a remote client"
+               : counters.wire == 1 ? "every seat's actions over the wire"
+                                    : "a local seat's served at once");
 }
 
 void stats_f()
@@ -416,7 +423,22 @@ const char* opName(Op op)
 
 bool hosting()
 {
-    return sv.active;
+    return sv.active && counters.wire != 2;
+}
+
+bool actorIsHost()
+{
+    if (!serving())
+    {
+        return false;
+    }
+    if (!dispatchNow.client)
+    {
+        return true; // (a seat here served at once, or the host's own: its console, a dedicated server's)
+    }
+    // Over the wire: a seat of this machine (the loopback's), unless vr_toolact_wire 2 plays it as a remote client.
+    return counters.wire != 2 && dispatchNow.client->netconnection &&
+           NET_QSocketLocalSeat(dispatchNow.client->netconnection) >= 0;
 }
 
 bool online()

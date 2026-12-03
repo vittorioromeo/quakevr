@@ -85,6 +85,7 @@ struct FireRoute
 {
     bool fire[2]{false, false};
     bool rmbAims{false}; // the right button is the ironsight's (one weapon held)
+    bool freeze{false}; // (systool) the toolgun's physgun holds something: the other hand's fire is its freeze, not a shot
 };
 [[nodiscard]] FireRoute routeFire(bool lmb, bool rmb);
 // The move's jump bit from the jump key's state (bit 1 held, bit 2 fresh): lying down, a fresh press stands him up as
@@ -138,6 +139,13 @@ struct FireRoute
 
 // Whether hand `h` holds a one-handed-only melee weapon (e.g. the dagger) that must stay 1H in flatscreen even when empty off hand.
 [[nodiscard]] bool oneHandOnly(int h);
+
+// syshands (part B Dual 9): what takes the free hand `helping` off a two-handed grip of the gun `holding` holds: its
+// punch, the shove, the gun's reload trip, the quick grenade, the hands' swap, E's force grab, an attachment, a proc
+// reload (not on its way back: freesForGrip, the grip may take it then), swimming, a dual reload's plan. The one list
+// the hold (vr_twohand.cpp flatLetsGo) and the drawn hand (vr_flatsight.cpp gripWanted) read: before 2026-12-04 each
+// had its own, and the proc reload's way back was drawn on the grip but ruled off it.
+[[nodiscard]] bool freeHandBusy(int holding, int helping);
 
 // Whether hand `h` currently holds a weapon in flipped (reverse) grip (flip share >= 0.5).
 [[nodiscard]] bool flippedGrip(int h);

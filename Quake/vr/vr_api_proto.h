@@ -78,6 +78,8 @@ extern "C"
     void VR_PredictPhysics(struct edict_s* ent); // SV_Physics_Client, walking: his queued moves through vr_pmove.cpp
                                                  // (gravity, the walk, the room-scale walk)
     void VR_PmoveTrace(struct edict_s* ent); // SV_Physics_Client's end: vr_pmove_trace's line for this player (B11b)
+    void VR_WriteDamageFrom(struct sizebuf_s* msg,
+                            struct edict_s* ent); // SV_WriteClientdataToMessage, before svc_damage: QVR_SVC_DAMAGEFROM
     void VR_WritePredict(struct sizebuf_s* msg,
                          struct client_s*  client); // SV_SendClientDatagram, in the snapshot: QVR_SVC_PREDICT
     void VR_WriteHeldPlaces(

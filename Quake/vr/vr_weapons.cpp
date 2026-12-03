@@ -2239,6 +2239,25 @@ float value(int slot, Key key)
     return cvarAt(ownerSlot(slot, key), key).value;
 }
 
+HandsInfo hands(int slot)
+{
+    HandsInfo out;
+    if (slot < 0 || slot >= numSlots)
+    {
+        return out;
+    }
+    const int h = static_cast<int>(value(slot, Key::Hands));
+    out.hands   = h >= static_cast<int>(Hands::Any) && h <= static_cast<int>(Hands::Pairable)
+                      ? static_cast<Hands>(h)
+                      : Hands::Any;
+    if (static_cast<int>(value(slot, Key::TwoHMode)) == 2) // (Two-Handed: Not Allowed; vr_twohand.cpp WPN_2H_FORBIDDEN)
+    {
+        out.hands = Hands::OneOnly;
+    }
+    out.melee = value(slot, Key::Melee) != 0.f;
+    return out;
+}
+
 void stopInheriting(int slot)
 {
     if (inheritsFrom(slot) < 0)

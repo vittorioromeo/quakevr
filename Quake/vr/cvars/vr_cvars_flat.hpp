@@ -105,6 +105,7 @@ extern cvar_t vr_flat_key_flycam;
 extern cvar_t vr_flat_key_toolgun;
 extern cvar_t vr_flat_key_toolgun_menu;
 extern cvar_t vr_flat_key_toolgun_adjust;
+extern cvar_t vr_flat_key_toolgun_slide;
 extern cvar_t vr_flat_toolgun_push_scale;
 extern cvar_t vr_flat_toolgun_turn_scale;
 extern cvar_t vr_flat_toolgun_panel_size;
