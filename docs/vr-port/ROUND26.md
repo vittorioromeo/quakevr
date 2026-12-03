@@ -20311,3 +20311,39 @@ Stage 3 of "less manual armed-humanoid posing" (1 Natural Arms, 2 Problems/Auto-
 - **Open**: the Rig Studio scenes (rigstudio_problems, rigstudio_posekeys) end "a new game started meanwhile" in runall
   under -flatscreenmode (OK in VR mode). SCNRUNSUM's "failed" count is higher than the FAIL lines (e.g. "3 run|2 failed"
   with 3 OK): a counting bug in vr_scenario.cpp's runall summary.
+
+## splitfix (2026-12-04): splitscreen hotplug freeze, first-start deathmatch, pads at start-up, the grid's empty tile, seat_fill
+
+- **The freeze** (his flat session 2026-12-03 23:19 log): a third controller's player joined (`seat 3 joins (pad 1)`), then
+  `d3dbridge: a shared texture (format 10, 1720x720): 0x887A0005` (DXGI_ERROR_DEVICE_REMOVED), DLSS's textures failed and
+  the present thread's Present failed. He played with DLSS (`vr_flat_upscale 4`), frame generation 1 and Reflex 2: the
+  window presented through the D3D12 bridge's flip swapchain, which keeps the window: with the bridge failed GL's own
+  present showed nothing (frozen picture, sound and menus going on). Two fixes:
+  - `vr_dlss.cpp` ensureTargets: a seat's tile resized (a seat joining or leaving) released its shared textures (and the
+    module released its NGX feature) while the GPU could still be using them; now `d3dbridge::idle()` first (all queues
+    and the present thread's jobs done), also before a feature made again for another mode or flags. Counted in
+    `dlss::resizeIdles()`.
+  - `vr_d3dbridge.cpp` `letGo()` (called by vr_reflex.cpp's present when the bridge isn't running): a bridge that failed
+    with the swapchain held ends its present thread (`threadQuit`), releases the swapchain and the window's image, and GL
+    presents again ("d3dbridge: the window's Direct3D 12 present let go after ..."). A removed device now also logs its
+    removal reason (`the device removed (0x887A....)`) for the next report. `vr_d3dbridge_fail` (Debug > Splitscreen: Fail
+    the Direct3D 12 Present) forces the failure, for checking on a real display.
+  - Not reproduced headless: the test's DLSS run passes with and without the idle (no removal on this machine's hidden
+    960x540 window). The letGo fallback is what guarantees the picture keeps moving whatever removes the device.
+- **First splitscreen deathmatch telefrags**: the log showed `split_coop` (a test scene: `mp coop`, so deathmatch 0, coop 1)
+  running; the join screen queued `deathmatch 1; coop 0; map dm1`; the `map` ended the scene (scenario::endBeforeRun) and put
+  back coop 0 and deathmatch 0 over them: a single-player dm1, one spawn. Now endBeforeRun keeps the game's own rules (any
+  non-vr_ setting of the scene's) that changed since the scene set them ("vr_scenario: deathmatch 1 kept (the new game's)");
+  Multiplayer > New Game had the same problem. Proven: `vr_split_join_test 2 dm scene` fails without it (deathmatch 0, the
+  two players 12 units apart, telefragged), passes with it (1136 units).
+- **Controllers at start-up**: his logs show only one (or none) opened at start-up; the second worked after a replug. SDL
+  finds devices asynchronously; a device-added event the game misses left it closed. `IN_RescanPads` (in_sdl_padpoll.c,
+  from IN_Commands, once a second): a game controller SDL has that no pad has open is opened ("Gamepad found (device N, no
+  pad had it open)"). Not reproducible without his two identical controllers; the test drops a virtual controller's events.
+- **The grid's empty tile** (3 seats, scr_splitlayout 4): drawn black with "Press A or Start on a controller to join"
+  (gl_screen_drawsbar.c SCR_DrawGapTile); a joining seat's tile is black under "seat N: joining" too.
+- **seat_fill <1-4>** (vr_seatplay.cpp; Debug > Splitscreen: Fill to 3/4 Players): idle mock pads join until N players
+  play (or wait for the next local game); a smaller N sends them away. Before it: `seat_mockpad <pad> 1` + `seat_join <pad>`.
+- Tests: `Misc/quakevr/split_hotplug_test.sh` (vr_split_hotplug_test, vr_splithotplug_test.cpp: SDL virtual controllers
+  through SDL_JoystickAttachVirtualEx, seats 2-4 joining mid-game, one unplugged, the lost-event rescan, the forced bridge
+  failure, seat_fill 4; DLSS+FG+Reflex and plain GL); `vr_split_join_test 2 dm scene`.
