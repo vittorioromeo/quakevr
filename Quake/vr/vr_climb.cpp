@@ -6722,6 +6722,43 @@ int qvr::climb::ropeHands(edict_t* ent)
     return (c->grips[0].active && c->grips[0].rope ? 1 : 0) + (c->grips[1].active && c->grips[1].rope ? 1 : 0);
 }
 
+void qvr::climb::ropeSplit(int rope, float cutS, int part, float partLength, bool reversed, bool loose, RopeReleased released, void* context)
+{
+    for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
+    {
+        Climber& c = climbers[i];
+        for (int h = 0; h < 2; h++)
+        {
+            Grip& g = c.grips[h];
+            if (!g.active || !g.rope || g.entNum != rope || g.ropeS <= cutS)
+            {
+                continue;
+            }
+            const float s = za::clamp(reversed ? partLength - (g.ropeS - cutS) : g.ropeS - cutS, 0.f, partLength);
+            if (loose)
+            {
+                g.active = false; // (as a rope gone: followRopes)
+                if (released)
+                {
+                    released(i, h, s, context);
+                }
+                continue;
+            }
+            g.entNum = part;
+            g.ropeS  = s;
+            if (climbrope::Grab grab; climbrope::grabAlong(part, i, s, grab))
+            {
+                g.ropeS = grab.s;
+                g.ropeD = grab.d;
+            }
+            if (debug())
+            {
+                Con_Printf("climb: %s hand goes with rope %d's cut part %d (%.0f along it)\n", handName(h), rope, part, g.ropeS);
+            }
+        }
+    }
+}
+
 bool qvr::climb::ropeLetGoPass(edict_t* ent, int rope)
 {
     const Climber* c = ent ? climberOf(ent) : nullptr;

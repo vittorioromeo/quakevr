@@ -320,6 +320,9 @@
         row(opt::vr_teleport_enabled).vrOnly(),
         row(opt::cl_alwaysrun),
         row(opt::cl_forwardspeed),
+        // (armsprint3, his note vrtesthall_2026-12-03_00-50-25: the arm-swing sprint shown here too, with its leniency)
+        row(opt::vr_armrun).vrOnly(),
+        row(opt::vr_armrun_leniency).vrOnly(),
     };
 }
 
@@ -407,6 +410,8 @@
         row(opt::vr_move_autorun),
         row(opt::vr_move_autorun_threshold),
         row(opt::vr_armrun),
+        row(opt::vr_armrun_leniency),
+        row(opt::vr_armrun_firestop),
         row(opt::cl_forwardspeed),
         row(opt::cl_alwaysrun),
         row(opt::vr_sprint_toggle),
@@ -592,6 +597,9 @@
             .help("When your body can't follow your hands along a ledge (past your arm's reach, against a wall), the hand slides along it and stays on your controller. Off: it stays where it took hold, and drifts away from your controller."),
         row(opt::vr_physsound_grab),
         row(opt::vr_physsound_chain),
+        row(opt::vr_rope_shapes),
+        row(opt::vr_rope_cut),
+        row(opt::vr_rope_cut_speed),
         row(opt::vr_climb_mantle_height),
         row(opt::vr_climb_mantle_trigger),
         row(opt::vr_climb_mantle_slope),

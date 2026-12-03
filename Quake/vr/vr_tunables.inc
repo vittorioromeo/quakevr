@@ -3436,6 +3436,8 @@ QVR_TUNABLE(vr_prone_back_pitch, "55") // degrees: lying down, your head looking
 QVR_TUNABLE(vr_prone_back_clear_pitch, "70") // degrees: lying down, your head looking down past this (your face to the floor: rolled onto the belly) says you no longer lie on your back
 QVR_TUNABLE(vr_prone_back_settle, "0.5") // seconds lying down before the back's higher rise holds
 // The arm-swing sprint (vr_armrun, vr_armrun.cpp): its speeds, ramps and what counts as swinging the arms as in running.
+// His values (armsprint3: his tunables.cfg of 2026-12-03, note vrtesthall_2026-12-03_00-50-25 "feels better now. I tweaked
+// some values"); vr_armrun_leniency scales the thresholds (minspeed .. grace) all at once.
 QVR_TUNABLE(vr_armrun_base, "0.3") // the moving stick's top speed without swinging: 0 the walk, 1 the run, between them in between
 QVR_TUNABLE(vr_armrun_sprint, "1") // the top speed swinging (the sprint): 0 the walk, 1 the run (cl_forwardspeed times cl_movespeedkey, at most sv_maxspeed)
 QVR_TUNABLE(vr_armrun_rampup, "0.3") // seconds from the base speed to the sprint once the swinging is seen

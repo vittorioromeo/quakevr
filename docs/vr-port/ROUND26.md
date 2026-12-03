@@ -17868,7 +17868,102 @@ to the handle"; (01-19-11) "From the exact point where they were holding it whil
   there the nailgun off-grip stab fails, here it sticks and the sword off-grip stab after it fails (not traced).
 - Open: the "anywhere" carry came out 3 units off where it held it (12.0 vs 9.0); a palm grip mid-shotgun lands on
   the pump hotspot (within 5.5 units); the embedded magazine (c).
+## Arm-swing sprint: in the tutorial panels, a leniency, real gunfire only; crouching slows every stick speed (branch agent/armsprint3, 2026-12-03)
 
+His notes (follows "armrun" and "armsprint2"): vrtesthall_2026-12-03_00-50-25 "make this an option that is shown also in the
+tutorial panels ... a general leniency multiplier ... part of the basics"; 00-54-25 "make this not detect grips, only actual
+gunfire ... add an option ... customizable advanced setting"; 00-56-21 "when I was crouching in real life, the movement speed
+was the same as standing up ... check if this is something specific to the Armswing Sprint ... make crouch move slower by
+default and add an option to tweak the speed multiplier".
+- **His values shipped** (his tunables.cfg; Debug > Tunables, Locomotion > Arm-Swing Sprint): Base Speed 0.5 -> 0.3, Ramp Up
+  0.6 -> 0.3 s, Ramp Down 0.8 -> 0.6 s, Least Pump Speed 0.3 -> 0.25 m/s, Least Pump Travel 0.05 -> 0.55 m (its slider now
+  goes to 1 m), Slowest 0.6 -> 0.3 Hz, Fastest 5 -> 8 Hz, Alternation 0.6 -> 0.55, Swing Line Share 0.5 -> 0.35, Pumps to
+  Start 2 -> 1, Grace 0.5 -> 0.6 s.
+- **Tutorial panels**: the "Moving" page (vrtutorial's settings room, vrstart's pavilion: pageTutorialMoving) shows Arm-Swing
+  Sprint and Sprint Leniency (headset only).
+- **Sprint Leniency** `vr_armrun_leniency` (new, archived, default 1, 0.25..4): VR Settings > Locomotion (basic), the
+  tutorial panel and Advanced > Movement > Locomotion. vr_armrun.cpp limits(): at leniency l the least pump speed, travel and
+  swing-line share are divided by l, the slowest swing l times slower and the fastest l times faster, the alternation's margin
+  over one hand alone (0.5) divided by l (never one hand alone), the pumps to start divided by l (at least 1), the grace l
+  times longer. The readout shows it.
+- **Real gunfire only**: the trigger no longer pauses the detector (it was `client::attacking`: any trigger press, a grab
+  with the trigger, the axe). A real shot is the server's QVR_SVC_FIRED for the local player (QC VR_WeaponFired: guns and
+  stream weapons, never melee): vr_weaponfx.cpp parseFired calls `armrun::fired(hand)`. Only with **Firing Stops the
+  Sprint** `vr_armrun_firestop` (new, archived, default 0; Advanced > Movement > Locomotion) a hand that fired in the last
+  0.5 s pauses it ("firing"), as before on shots alone. Holding or grabbing a prop or a melee weapon no longer pauses it
+  (armsprint2's "holding a prop" pause removed): the hand holding it swings as any other (a prop carried in one hand pumps
+  with its arm; one carried in both moves the hands together, which never counts). Climbing, reloading, a held foe and
+  two-handed aiming still pause it. Test: the axe held with the trigger pressed and Firing Stops the Sprint on still
+  sprints (the axe checked still in hand). A held-crate case was tried (impulse 241's test spawn 107 held, and
+  vr_mock_hand_to onto a spawned Wooden Crate) but the mock never ended up holding the crate, so it is not in the test.
+- **Crouching**: not the arm-swing sprint's alone. The crouch slowing (vr_crouch_speed, on) was only a cap, Crouched Speed
+  (`vr_crouch_speed_scale` 0.75) times sv_maxspeed = 240: running was slowed, but the walk (200) and the arm-swing sprint's
+  base (236 at his 0.3; 260 at the old 0.5) are under it, so in every mode walking crouched moved as fast as standing. Now a
+  headset's real crouch also multiplies every speed the stick asks by Crouched Speed (vr_hull.cpp crouchStick, eased with
+  the crouch's share; 1 lying down, the crawl has its own): SV_AirMove scales the wish by `VR_CrouchStickScale` after
+  `VR_CrouchSpeedMax`, and the prediction's rules carry it (`pmove::Rules::crouchStick`, sent with the rules, used on the
+  walking stick in pmove). Crouched: walk 150, arm-swing base 195 (test values 0.5) / 177 (his 0.3), sprint 240. The cap and
+  the stealth AI's quiet cap stay. A flat screen's crouch key keeps the cap alone (unchanged; flatmove_test's headset/flat
+  ratio at a run is the same). Crouched Speed stays on Advanced > Movement > Locomotion, its help says what it does now.
+- **Test** `vr_armrun_test` (run.sh <tree> -Script "map vrtesthall; vr_armrun_test" -QuitOn "armrun test: [0-9]+
+  passed"): now pins its own thresholds and speeds (armsprint2's: his tweaks never move its cases) and puts them back. New
+  cases: small slow swings (1.2 s, 3 cm) stay at the base at leniency 1 and reach the sprint at 2.5; the nailgun firing
+  (impulse 156, 22 shots seen) never stops the sprint with Firing Stops the Sprint off; on, it holds the base, paused
+  "firing"; the trigger held on the axe (impulse 152, no shot) with it on still sprints; his shipped values with a full
+  0.3 m swing sprint; the server's ground speed walking standing 200, crouched for real (the mock head at 0.9 m) 150, the
+  arm-swing base crouched 195 of 260, the sprint crouched 240 of 320. 32 passed, 0 failed.
+- Also run: mp_predict 31/0, flatmove_test.sh 10/0, vr_worldui_map_test nobuttons on vrstart 27/0, crawl_test 17/1 (the
+  known "stick standing" one: it walks 200 at the shipped Default Speed Walk, not this change).
+- menu_paths.txt regenerated (the three new rows).
+- Not judged: real swings and real crouching in a headset. His Least Pump Travel 0.55 m asks for big swings (a hand's travel
+  along the line each half swing); Sprint Leniency 2 halves it.
+
+## Ropes: everything physical pushes them by its shape; blades cut them (experimental) (branch agent/ropes, 2026-12-03)
+
+His VR notes 2026-12-03 01:05-01:09 (vrropes): "your hand, any small prop, big prop weapon body should be able to push the
+rope around like any other physics prop" / "an experimental option on by default that allows the player to cut ropes with
+bladed weapons ... remind me to test it".
+
+- **Pushes by shape (vr_rope_shapes 1).** Before, a rope was pushed only at its points (16 units apart): by bodies' boxes
+  and a 3-unit sphere per hand; a sword, a spear or a small prop passed between two points, and a held weapon or carried
+  thing not at all. Now every Box3D body pushes it along its pieces by its real convex shape (`box3d::ropeTouchers`,
+  vr_box3d_api.cpp: the props, what a hand carries, corpses, chunks, and the hands' reach bodies: the open hand or fist,
+  the held weapon's drawn hull, another player's weapon capsule), and so do the hands' spheres. Each piece against each
+  shape: GJK (`b3ShapeDistance`) for a touch, and a shape cast of the piece from where it stood before the frame's move
+  (`b3ShapeCast`) so a swing faster than the rope is thick carries the piece ahead of it instead of passing through
+  (vr_climbrope_touch.inc `pieceTouch`, `pushPiece`: the push shared by the piece's two points, each taking the body's
+  speed along it). Players' and monsters' boxes push as before. A moving Box3D body near a sleeping rope wakes it.
+  A climber's empty hands still hold rather than push; his weapon pushes other ropes (and cuts his own).
+- **Cutting (vr_rope_cut 1, experimental; vr_rope_cut_speed 150 units/s across the rope).** A held weapon's shape meeting
+  a rope (not a chain or pole) fast enough, with its sharp part, cuts it there: pointed blades (weapons.txt embed 1:
+  swords, dagger, lance) past their Blade From (else the sword kind's 0.27 of the hand-to-tip line), edged ones (embed 2:
+  axes) past 55%, the chainsaw past 30%, a bayonet or attached dagger past 85%; blunt weapons never
+  (vr_climbrope_touch.inc `sharpAt`). The cut (vr_climbrope_cut.inc `cutRope`, after the frame's ropes): the part above
+  keeps the rope's entity, shorter; the part past it gets a new vr_rope entity, hung from the old far end when that was
+  held (a strung rope: it swings down from there; its points turned round so its top is that anchor), else loose (nothing
+  pinned, its entity following its first point). A rip (vr/pack_rip.wav, physsound::ropeCut) and brown particles.
+- **Climbable from its state.** A cut rope's piece is climbable only if the rope is held at one end and the piece hangs
+  within vr_rope_cut_climb_angle (50) of upright under its top (`cutClimbable`, in findGrab): a horizontal rope cut that
+  swings down to hang becomes climbable; one lying on the floor or slanting isn't. A loose part is never climbed.
+  Ropes never cut are as before.
+- **Holding the part that falls.** `climb::ropeSplit` (vr_climb.cpp): a hold past the cut goes with the part: on a hung
+  part his grips move onto it (s counted from its new top) and he rides it next frame (a Tarzan swing: hang under a
+  strung rope, cut behind you); on a loose part the grip lets go and that hand carries the loose rope (its point pinned to
+  the hand while the grip is held). A free hand gripping near a loose rope's point also takes it (`takeLoose`).
+- **Saves:** the cut rope's fields are rewritten (rope_length, no target/rope_end, rope_pinned 0); a loose part has
+  rope_pinned -1 (made loose again on load). Holds and carries are not saved.
+- **vrropes:** a CUT ME rope south-west of the start (-200 -560, 420 long), and the TARZAN gap south-east: two platforms
+  96 high (steps up the west one), a rope strung from the west one (200 -680 170) up to a high anchor over the east one
+  (500 -680 420). Added at the end of the entity list (earlier entities keep their numbers); vr_rope_test's map counts
+  updated (15 ropes, 8 pinned, 4 monkey traverses). Scenario `ropecut`.
+- **Menu:** Climbing: Everything Pushes Ropes, Blades Cut Ropes (Experimental), Rope Cut Speed.
+- **Test:** `vr_rope_cut_test` (vrropes, fast mode, counted frames; made-up blades in `testTouchers` sweep made ropes): a
+  thin blade at 600 u/s pushes a rope ahead without cutting it; a gun as fast pushes and doesn't cut; the axe at 100
+  pushes and doesn't cut; at 600 it cuts at its head, the loose part falls and can't be climbed, the part above can; a
+  level strung rope cut near its start hangs from the far end and swings down 100+ units, then hanging is climbable; one
+  strung just over the floor, cut, isn't climbable where it lies. 17/0.
+- **Open:** the rider handover (climb::ropeSplit) and the loose carry are not covered by an automated test (they need a
+  real climber with the mock hands): his VR test. Chains are never cut (metal). A thrown blade doesn't cut (held only).
 ## floorcal: Floor Calibration (touch the floor) and the Pose Data Recorder (2026-12-03)
 
 His words (vrtesthall 00:59-01:03): "sometimes it feels like the floor offset is not precise. So my feet and my hands are

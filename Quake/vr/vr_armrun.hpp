@@ -3,12 +3,14 @@
 // With vr_armrun on, in a headset, the moving stick's top speed is a middle one between the walk and the run
 // (vr_armrun_base), and swinging the arms as in running eases it up to a sprint (vr_armrun_sprint) while the swinging
 // goes on, back down when it stops (vr_armrun_rampup, vr_armrun_rampdown). The swinging is told from the controllers'
-// velocities against the head's, along the head's level forward: each hand's pumps (a half swing, forward or back,
-// between two turns) must be fast (vr_armrun_minspeed), long (vr_armrun_minamp), at a running pace
-// (vr_armrun_minhz..maxhz), mostly forward and back (vr_armrun_axis), and the hands in turn (their velocities'
-// correlation at most -vr_armrun_alt); vr_armrun_swings such pumps of both hands, none more than vr_armrun_grace apart.
-// Aiming (one hand, or two together), a slash, a reload or a climb never count: while a hand climbs, reloads, fires,
-// grabs or holds a foe, or two hands aim one gun, or you swim, nothing is detected and the speed eases back.
+// velocities against the head's, in the body's forward-up plane: each pump (a half swing of both hands in turn along
+// the swing's line) must be fast (vr_armrun_minspeed), long (vr_armrun_minamp), at a running pace
+// (vr_armrun_minhz..maxhz), along a line (vr_armrun_axis) and in turn (vr_armrun_alt); vr_armrun_swings such pumps,
+// none more than vr_armrun_grace apart. vr_armrun_leniency scales all those thresholds at once (the basic setting).
+// Aiming (one hand, or two together), a slash, a reload or a climb never count: while a hand climbs, reloads or holds
+// a foe, or two hands aim one gun, or you swim, nothing is detected and the speed eases back. A held prop or melee
+// weapon never pauses it (its hand swings as any other). Firing a gun stops it only with vr_armrun_firestop (a real
+// shot: fired, not the trigger held).
 
 #pragma once
 
@@ -23,6 +25,10 @@ void init(); // registers vr_armrun_report, vr_armrun_test
 // Once a move (VR_AdjustMove), whether or not the stick moves: the detector stepped on this frame's hands (`live`
 // false: a menu over the game; it eases back).
 void step(bool live);
+
+// The local player's gun in `hand` fired (a shot, or a stream weapon's flame: QVR_SVC_FIRED, vr_weaponfx.cpp
+// parseFired): with vr_armrun_firestop, the sprint stops for a moment (firingHold).
+void fired(int hand);
 
 // The stick's top speed now, between `walk` and `run` (the full push's walking and running speeds): the base speed
 // eased up to the sprint by the swinging.

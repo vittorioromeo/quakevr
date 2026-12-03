@@ -15,6 +15,7 @@
 #include "vr_adcrossbow.hpp"
 #include "vr_adweapons.hpp"
 #include "vr_adguns.hpp"
+#include "vr_armrun.hpp"
 #include "vr_autopump.hpp"
 #include "vr_bttrails.hpp"
 #include <glm/vec2.hpp>
@@ -767,6 +768,7 @@ void parseFired()
     {
         if (ent == cl.viewentity)
         {
+            armrun::fired(hand & 1); // (a real shot or flame, not the trigger: vr_armrun_firestop)
             if (hand <= 1)
             {
                 playerFired(hand);
