@@ -20311,3 +20311,66 @@ Stage 3 of "less manual armed-humanoid posing" (1 Natural Arms, 2 Problems/Auto-
 - **Open**: the Rig Studio scenes (rigstudio_problems, rigstudio_posekeys) end "a new game started meanwhile" in runall
   under -flatscreenmode (OK in VR mode). SCNRUNSUM's "failed" count is higher than the FAIL lines (e.g. "3 run|2 failed"
   with 3 OK): a counting bug in vr_scenario.cpp's runall summary.
+
+## Dying humanoids step on a shove's balance steps, flail, then their legs give; beheaded ones twitch (deaths2) (branch agent/deaths2, 2026-12-04)
+
+His flat-screen notes (2026-12-04): nail/shotgun deaths "floating a bit and toppling while their legs are floating off
+the floor"; use "the steps for the balance that are used for the shoving and kicking impacts", arms flailing, last
+shots "most of the times", collapse, twitches; burning "a lot more flailing of the arms and legs", burning and poison
+"also have that sort of like floating issue"; a beheaded or popped body should always twitch a little.
+
+- **The floating**: deathproc's stumble held his weight up by a `support` force on every part (0.85 of it) through the
+  steps and most of the collapse, whatever his feet did: the nail's grunt spent 0.8-0.9 s with both feet off the floor
+  while up (the `deathfeet:` measure below: 98-100% of the time he was up).
+- **The dying stagger** (vr_ragactive_death.cpp `beginDyingStagger`): a procedural death with steps (nails, lightning,
+  shotguns not point-blank-heavy, blunt and blade blows; deathproc's step count by the blow's force) begins a real
+  shove stagger (vr_ragactive.cpp `beginStagger`, the staggerbal balance steps: its pin carried and following the floor
+  under the planted feet, the legs bearing the weight, capture steps backpedalling or sidestepping) along the blow,
+  beaten (`Stagger::giveAfter` = the steps), `Stagger::dying`: no counter-lean, head or wheeling goals (his arms are his
+  death's), never recovers; it gives way after its steps (or tipped, sagging, off a ledge, `dieBy` at the latest) into
+  `staggerDies`: Mode::Dying, the pin dropped, his death's first frame held, legs fading over deathproc's collapse
+  time, the topple push along his way. `collapseSupport`: the stagger's support eased off over 0.7 of the collapse,
+  and only while a foot is on the floor (lower foot within 3 units; nothing with both feet off). A heavy blow (no
+  steps: the point-blank super shotgun) is deathproc's as before. Travel (0.3 + 0.3 steps)(0.8 + 0.6 force) m over the
+  steps' time, balance 0.2 + 0.25(1 - heaviness), push 0.5 + force.
+- **Arms** (`staggerFlail`, `vr_ragdoll_active_death_flail` 1): flung up and out, wheeling at 1.8/2.35 Hz with a jerk
+  every fifth of a second, on 0.25-0.6 s past the give-way; a hand on a wound (its chance) stays there, the other flails.
+- **Burning**: the stagger away from the flames (4 steps over 1.4 s, its wander), arms wheeling faster and wider with
+  jerks, slapping in; given way, every limb flails (arms and legs kicking) until he is down, then the floor roll (3 s,
+  was 2.5; vigour 1 + 3.5 strength, was 2.5). **Poison**: 3 slow steps ahead (0.5 m), doubled over and convulsing,
+  then the collapse. Both: no support with his feet off the floor.
+- **Beheaded / popped** (`headLost`): a sure set of twitches (vr_ragdoll_active_twitch, 0.8 strength) once he lies
+  still. A head cut that kills him standing (vr_box3d_ragdoll.cpp: ragdollCutLimb's head, ragdolldecap) now starts a
+  driven collapse (`startCutDeath(head)`: a headshot's strength) so the twitches can run; limp as before with
+  vr_ragdoll_active_twitch 0. cutReaction's beheading ends a dying stagger (`dyingStaggerEnds`).
+- **Last shots** (vr_armedgrunt_deathgun.cpp): `vr_agrunt_deathgun_shots_hit` (2.3) times the chance for a death by
+  shotgun pellets, nails or lightning (kinds 1, 2, 4): 0.35 x 2.3 = 0.8, at most 1 (the Death Studio's Always/Never still
+  1/0).
+- **Settings**: `vr_ragdoll_active_proc_stagger` (1; 0 the old stumble, for comparison), `vr_ragdoll_active_death_flail`
+  (1), `vr_agrunt_deathgun_shots_hit` (2.3): Ragdoll Tool > Death rows "Steps: Stagger's Balance", "Dying Flail"; Death
+  Studio rows "Dying stagger" and Last shots' "Shots/nails (x chance)". `vr_deathstudio set cut <n>` (7 the head).
+- **Measure** (`footMeasure`, vr_debug_ragdoll's `deathfeet:` line; the deathproc line at vr_debug_ragdoll 2 adds mode,
+  support, pelvis share and each foot's gap): over his first 4 s, time up (pelvis over 0.65 of its height as he died)
+  and of it both feet over 3 units off the floor. Grunt, vrtesthall, seed 7 (scratch/deaths2_feet.sh 0|1):
+
+  | death | before (old stumble) | after (dying stagger) |
+  |---|---|---|
+  | nail | up 0.88 s, both feet off 0.88 s (100%); 0.79/0.78 (98%) | up 1.51-1.76 s, off 0.14-0.17 s (8-11%) |
+  | shotgun (24 at 48 u) | 0.44 / 0.14 (31%) | 1.56-1.62 / 0.12-0.17 (8-10%) |
+  | melee (40) | 0.29 / 0.08 | 0.21 / 0.14 (one quick step, then down) |
+  | burn | 1.22 / 0.08 | 1.61 / 0.19 (12%) |
+  | poison | 1.87 / 0.32 | 0.46 / 0.11 (doubled over at once) |
+
+  The remaining off-floor moments are the shove's first frames and his feet lifting as he topples.
+- **Tests**: ragtest rows (ragtest_test.sh) 22/0 over death_body, death_head, death_arm, death_leg, wound, stumble,
+  every Procedural Deaths row, the new `death_behead` (Beheaded: Twitching), cut_head, cut_arm, stagger, stagger_fall;
+  death_nail / death_shotgun / death_melee now check the stagger's steps, the give-way and under 0.3 s with both feet
+  off (`staggeredDown`); death_burn the same 0.3 s. ragdoll_stagger 62/0, agrunt 271 8/0, arena 1-3 pass,
+  `vr_deathstudio test` 25/0.
+- **Strips** (review/deaths2/, side view from the east, 0.3-2.9 s after the button): strip_nail_before/after,
+  strip_shotgun, strip_ssg, strip_burn_before/after, strip_poison, strip_beheaded (the first frame of each is the
+  view turning). scratch/deaths2_strip.sh makes them (the Death Studio's `shot` printed "taken" but wrote no file in a
+  hidden run; the ragtest buttons were used instead).
+- **Open**: during the steps the grunt crouches (pelvis 75-80% of its height as it gives way): the beaten stagger's
+  sag; a steadier balance (0.45) changed it little. A beheading of a body already lying limp gets no twitch (nothing
+  drives it).
