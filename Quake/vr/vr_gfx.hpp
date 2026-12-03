@@ -262,7 +262,9 @@ struct TubeBatch
 // `pattern` (ropes8a): its surface, per pixel: 0 plain, 1 wood (grain along it), 2 metal (brushed, a joint every 48
 // units): the climbing poles'; 3 (ropetex) a braided rope, as `braid` says: helical strands laid round it, placed by
 // the rings' length along it (TubeRing::along.w: the braid moves with the rope, never slides on it), lit per pixel
-// (round however few its sides) with the strands' relief (bump, the grooves darker; parallax on desktop GL only).
+// (round however few its sides) with the strands' relief (bump, the grooves darker; parallax on desktop GL only);
+// 4 (hosecorrugate) a corrugated matte rubber hose (annular bellows ribs along TubeRing::along.w, deep crevice AO,
+// rubber micro-grain, soft matte sheen instead of plastic specular; parallax on desktop GL only).
 struct TubeBraid
 {
     int   strands{3};     // laid round it (2 .. 8)

@@ -19136,3 +19136,9 @@ fought on with a melee pickup: far fewer shots.
   grunt now rises elsewhere ("rises through its get-up after 4.7 s"), so the spot is no longer its rise spot: the test
   should stand him on the grunt's own spot (a QC hook), not done.
 - **vr_seat_test: not looked at** (out of budget).
+
+## hosecorrugate: corrugated matte rubber look for flamethrower & poison sprayer hoses (agent/hosecorrugate, 2026-12-03)
+
+- Added `Pattern == 4` (`hoseShade`) to the shared procedural tube shader (`Quake/vr/vr_gfx_gl.cpp`, documented in `Quake/vr/vr_gfx.hpp`): annular corrugated bellows ribs along `TubeRing::along.w` (moves with the hose, never slides), distance-anti-aliased via `fwidth(s)`, desktop GL parallax depth (`#ifndef GL_ES`), per-pixel bumped rib bevels, deep crevice AO, rubber micro-grain/wear, and a subtle broad matte sheen (`pow(N·H, 5) * 0.10`) in place of the old glossy `pow(N·H, 16) * 0.45` plastic highlight.
+- Wired `vr_adtank.cpp` `drawHose` to pass `pattern = h.cord.flat() ? 0 : 4` (applies to carried hoses, world/enemy hoses, and cut stubs while leaving faceted flail chains on pattern 0) and lifted `hoseColour` slightly (`Pyro` `{0.16, 0.10, 0.09}`, `Fumigator` `{0.09, 0.15, 0.09}`) so the matte corrugated ribs and dark crevices read clearly in moody Quake lighting.
+- Verified: `build.sh dagger` `built` (clang-format + `qvr_checks` pass); `vr_multiview_check` 100/0; visual close-up inspection on `vr_scenario enftank` (`hosecorrugate_detail.png`: flamethrower & poison sprayer hoses).
