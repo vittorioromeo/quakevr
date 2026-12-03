@@ -34,6 +34,7 @@
 #include "vr_setup.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
+#include "vr_weapons.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_mock.hpp"
@@ -266,10 +267,9 @@ struct Limits
         {
             return "holding a foe";
         }
-        if (held::heldEntity(h) != 0)
-        {
-            return "holding a prop";
-        }
+        // (Not a held prop or melee weapon: his note vrtesthall_2026-12-03_00-54-25, "players might actually want to
+        // fire or swing a melee weapon while they run". The hand holding it swings as any other: a prop carried in
+        // one hand pumps with its arm; one carried in both moves the hands together, which never counts.)
     }
     return nullptr;
 }
@@ -667,6 +667,11 @@ void testSettings(const TestCase& c)
     Cvar_SetValueQuick(&vr_armrun, c.kind == TestKind::Off || c.walk ? 0.f : 1.f);
     if (c.trigger)
     {
+        Cbuf_AddText("-grabmain\nwait\nwait\n"); // (what the last case held let go first)
+    }
+    if (c.trigger)
+    {
+        Cbuf_AddText("+grabmain\n");
         // (Into the gripping main hand: the nailgun, its ammo; the axe. 150 + its weapon id: vr_weapon_ids.h.)
         // (A few frames after the grip's press: a give in its frame reaches the server before the grip. One impulse a
         // move: the ammo's, then the gun's.)
@@ -877,6 +882,12 @@ void testTick()
             const int shots = d.shots - t.shots;
             testCheck(c.trigger == 1 ? shots > 0 : shots == 0,
                       va("%s: %d shot(s) seen (%s)", c.name, shots, c.trigger == 1 ? "some" : "none"));
+        }
+        if (c.trigger == 2)
+        {
+            // (The axe held all through: a melee weapon in the main hand.)
+            const bool held = weapons::heldSlot(HAND_MAIN) >= 0 && weapons::heldSlot(HAND_MAIN) != weapons::fistSlot();
+            testCheck(held, va("%s: still held at the end (weapon slot %d)", c.name, weapons::heldSlot(HAND_MAIN)));
         }
     };
     switch (c.kind)

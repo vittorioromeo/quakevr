@@ -17864,8 +17864,12 @@ default and add an option to tweak the speed multiplier".
   with the trigger, the axe). A real shot is the server's QVR_SVC_FIRED for the local player (QC VR_WeaponFired: guns and
   stream weapons, never melee): vr_weaponfx.cpp parseFired calls `armrun::fired(hand)`. Only with **Firing Stops the
   Sprint** `vr_armrun_firestop` (new, archived, default 0; Advanced > Movement > Locomotion) a hand that fired in the last
-  0.5 s pauses it ("firing"), as before on shots alone. Holding a prop, climbing, reloading, a held foe and two-handed aiming
-  still pause it (armsprint2's).
+  0.5 s pauses it ("firing"), as before on shots alone. Holding or grabbing a prop or a melee weapon no longer pauses it
+  (armsprint2's "holding a prop" pause removed): the hand holding it swings as any other (a prop carried in one hand pumps
+  with its arm; one carried in both moves the hands together, which never counts). Climbing, reloading, a held foe and
+  two-handed aiming still pause it. Test: the axe held with the trigger pressed and Firing Stops the Sprint on still
+  sprints (the axe checked still in hand). A held-crate case was tried (impulse 241's test spawn 107 held, and
+  vr_mock_hand_to onto a spawned Wooden Crate) but the mock never ended up holding the crate, so it is not in the test.
 - **Crouching**: not the arm-swing sprint's alone. The crouch slowing (vr_crouch_speed, on) was only a cap, Crouched Speed
   (`vr_crouch_speed_scale` 0.75) times sv_maxspeed = 240: running was slowed, but the walk (200) and the arm-swing sprint's
   base (236 at his 0.3; 260 at the old 0.5) are under it, so in every mode walking crouched moved as fast as standing. Now a

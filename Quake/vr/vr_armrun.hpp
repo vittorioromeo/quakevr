@@ -7,9 +7,10 @@
 // the swing's line) must be fast (vr_armrun_minspeed), long (vr_armrun_minamp), at a running pace
 // (vr_armrun_minhz..maxhz), along a line (vr_armrun_axis) and in turn (vr_armrun_alt); vr_armrun_swings such pumps,
 // none more than vr_armrun_grace apart. vr_armrun_leniency scales all those thresholds at once (the basic setting).
-// Aiming (one hand, or two together), a slash, a reload or a climb never count: while a hand climbs, reloads, holds a
-// prop or a foe, or two hands aim one gun, or you swim, nothing is detected and the speed eases back. Firing a gun
-// stops it only with vr_armrun_firestop (a real shot: fired, not the trigger held).
+// Aiming (one hand, or two together), a slash, a reload or a climb never count: while a hand climbs, reloads or holds
+// a foe, or two hands aim one gun, or you swim, nothing is detected and the speed eases back. A held prop or melee
+// weapon never pauses it (its hand swings as any other). Firing a gun stops it only with vr_armrun_firestop (a real
+// shot: fired, not the trigger held).
 
 #pragma once
 
