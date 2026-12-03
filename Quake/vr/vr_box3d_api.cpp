@@ -1714,6 +1714,11 @@ bool activeKind(const edict_t* ent)
     return ent && !ent->free && activeClassOf(ent) != nullptr;
 }
 
+bool activeKindNamed(const char* classname)
+{
+    return classname && activeClassNamed(classname);
+}
+
 const ragactive::State* activeState(int num)
 {
     const RagdollBodies* r = ragdollOf(num);

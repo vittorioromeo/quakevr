@@ -105,7 +105,7 @@ constexpr float pitchRate         = 2.5f; // rad/s: with no legs, killed standin
 void planDown(State& s, float down)
 {
     Dismember&  m   = s.dismember;
-    const float dur = za::max(vr_ragdoll_active_dismember_time.value, 0.f);
+    const float dur = za::max(vr_ragdoll_active_dismember_time.value, 0.f) * deathGains().duration;
     m.writheFrom    = m.writheFrom < 0.f ? down : m.writheFrom;
     m.writheUntil   = za::max(m.writheUntil, down + dur);
     m.holdUntil     = za::max(m.holdUntil, za::max(m.writheUntil, down + 0.8f * s.death.length));

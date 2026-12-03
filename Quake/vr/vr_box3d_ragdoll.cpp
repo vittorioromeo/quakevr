@@ -151,6 +151,18 @@ const Tunable* const groupLimitCvars[ragactive::channelCount] =
 }
 } // namespace
 
+bool activeClassNamed(const char* classname)
+{
+    for (const ActiveClass& c : activeClasses)
+    {
+        if (!ZA_STRCMP(classname, c.classname))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 [[nodiscard]] const ActiveClass* activeClassOf(const edict_t* ent)
 {
     const char* classname = PR_GetString(ent->v.classname);
@@ -756,6 +768,10 @@ namespace
 // vr_ragdoll_active_seed.
 [[nodiscard]] za::U32 deathSeed(int num)
 {
+    if (const ragtest::Force* f = ragtest::forced(num); f && f->seeded)
+    {
+        return f->seed; // (the Death Studio's Replay: the same roll again)
+    }
     return static_cast<za::U32>(num) * 2654435761u ^ static_cast<za::U32>(qcvm->time * 72.0) ^
            static_cast<za::U32>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 40503u;
 }

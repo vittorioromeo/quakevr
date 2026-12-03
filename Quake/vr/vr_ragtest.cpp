@@ -1290,6 +1290,11 @@ void act_f()
 
 } // namespace
 
+ragtest::Force& ragtest::forceDeath(int num)
+{
+    return force(num);
+}
+
 const ragtest::Force* ragtest::forced(int num)
 {
     for (const Force& f : tests.forces)

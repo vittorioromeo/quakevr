@@ -152,7 +152,7 @@ void startSwim(State& s, const Parts& p, const Context& c, Liquid l, float t)
     const bool  water = l == Liquid::Water;
     const float most  = water ? vr_ragdoll_active_paddle.value
                               : vr_ragdoll_active_flail.value * (l == Liquid::Slime ? 1.4f : 1.f);
-    const float T     = za::clamp(most, 0.2f, 30.f) * (0.8f + 0.4f * roll(w.seed, 2u));
+    const float T     = za::clamp(most, 0.2f, 30.f) * (0.8f + 0.4f * roll(w.seed, 2u)) * deathGains().duration;
     w.length          = T;
     // His death's own pieces given up: the pin, the step, the hand on the wound, the crawl; no clip (the strokes lead).
     Death& d   = s.death;

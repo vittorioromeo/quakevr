@@ -148,6 +148,7 @@
 #include "vr_seat.hpp"
 #include "vr_seated.hpp"
 #include "vr_ragtool.hpp"
+#include "vr_deathstudio.hpp"
 #include "vr_flatattach.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_flatplay.hpp"
@@ -7440,6 +7441,7 @@ extern "C" void VR_SetupViewEntities()
             box3d::activeRagdollDraw(); // vr_ragdoll_active_debug
         }
         ragtool::draw();        // the ragdoll tool's subject: its skeleton, limits, targets, contacts, balance
+        deathstudio::draw();    // the Death Studio's subject: its targets (and bones), the blow's arrow
         ledges::debugDraw();    // vr_debug_ledges
         nav::debugDraw(s.head); // vr_nav_debug
         navfollow::debugDraw(); // vr_nav_debug: vr_nav_follow's path

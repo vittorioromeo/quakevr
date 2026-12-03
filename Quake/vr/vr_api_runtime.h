@@ -167,6 +167,9 @@ extern "C"
     // The flatscreen fly camera (vr_flycam.cpp, vr_flat_flycam): the view flown free while the player stands as he was.
     void VR_FlatFlycamView(float* vieworg,
                            float* viewangles); // V_CalcRefdef, last: his own eye remembered, then (on) the view put at the camera
+    void VR_DeathStudioView(float* vieworg,
+                            float* viewangles); // V_CalcRefdef, last: the Death Studio's orbit camera round its subject
+                                                // while its window is open (vr/vr_deathstudio.cpp); else the view is left
     void VR_ReloadStudioView(float* vieworg,
                              float* viewangles); // V_CalcRefdef, after the fly camera: the Reload Studio's orbit camera
                                                  // round him while its window is open and its camera is on (vr/vr_reloadstudio.cpp;
