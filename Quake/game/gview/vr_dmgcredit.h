@@ -10,19 +10,8 @@ struct qgv_vr_dmgcredit
 	int _0[616];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[4];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[1];
+	int _618[13];
 	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[15];
-	float IT_LASER_CANNON_; // 647
 };
 
 #endif

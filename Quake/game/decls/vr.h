@@ -2230,7 +2230,7 @@ float VR_PD_ProjKind (game::Ent, game::Ent);
 float VR_PD_ProjDamage (game::Ent, float);
 void VR_PD_Projectiles (game::Ent);
 void VR_PD_Frame (game::Ent);
-void VR_PD_Blow (game::Ent, game::Ent, float, float, float, float);
+void VR_PD_Blow (game::Ent, game::Ent, float, float, float, float, float bodyBlow = -1.0f); // (sysdmg: bodyBlow 1: a body blow by anyone loosens as a fist; -1: by who struck)
 void VR_PDG_Log (game::Str);
 float VR_PDG_Gap (game::Ent, float, glm::vec3);
 void VR_PDG_End (game::Ent, game::Str);
@@ -2765,6 +2765,8 @@ void VR_AmmoColor_TestFrame ();
 float CU_Run (game::Ent);
 float VR_CU_DamageOurs (game::Ent, game::Ent, game::Ent, float);
 float CU_Damage (game::Ent, game::Ent, game::Ent, float);
+void VR_CU_PostHit (game::Ent, game::Ent, game::Ent, float); // (sysdmg, vr_copper_bridge.cpp; C++ only, no table line)
+int VR_CU_PostHits (); // (its count: the systems test)
 void CU_WorldSpawn (game::Ent);
 void CU_Frame ();
 void CU_SpawnTargets_Think ();

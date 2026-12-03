@@ -69,6 +69,15 @@ Flat-screen: Swimming at the surface of a pool, jump at a low ledge or a rope ha
 Flat-screen: with Immersive reloading, fire a few nails, switch weapon away and back: the nailgun comes back with the same clip (no free reload); in a holster reload mode it comes back full {tags:flatscreen,weapons} {test:flat_reload}
 VR: holster a lava nailgun, a plasma thunderbolt or an AD Widowmaker: its ammo screen shows your count of its ammo, not "--" {tags:vr,weapons,mods} {test:holster_ammo}
 VR: in deathmatch with a bot holding an axe, it now swings it two-handed (heavier blows); steadying your gun with the off hand makes it harder to knock or pull out of your hands {tags:vr,multiplayer,weapons} {test:mp_disarm}
+Copper maps: shoot and hit monsters: gore, wounds, small gibs, flinches and damage numbers show as in Quake maps, and the enemy damage setting applies. {tags:vr} {test:vr_systems_test 52}
+Fall, drown, stand in lava or slime, or burn: no blood sprays on you (the screen flash and sounds stay); a real hit bleeds once. {tags:vr} {test:vr_systems_test 52}
+Let an enforcer's laser hit a monster: a burn mark, no blood spray. AD flames don't make monsters flinch or fall over. {tags:vr} {test:vr_systems_test 52}
+Shoot an exploding barrel next to a grunt: the kill is yours (highlight, kill push). {tags:vr} {test:vr_systems_test 52}
+Throw a crate or a brick at a grunt's face: teeth can fly out. {tags:vr} {test:vr_systems_test 52}
+Hold a gun and let a zombie or any monster hit you in melee: it can jolt the gun in your hand, as a grunt's punch does. {tags:vr} {test:vr_systems_test 52}
+Get monsters infighting near an armed grunt: a monster's shot can knock the grunt's gun out of its hand. {tags:vr} {test:vr_agrunt_test 50}
+AD: hit a wooden breakable: it sounds and splinters as wood, not metal, and can burn. {tags:vr} {test:vr_systems_test 52}
+Hit a button that only one gun opens with that gun's butt: it opens; a punch after shooting that gun does not. {tags:vr} {test:vr_systems_test 52}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

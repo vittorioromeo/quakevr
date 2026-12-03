@@ -373,6 +373,22 @@ float VR_Crate_Wooden (Ent e)
 }
 
 // vr_crates.qc:116
+// sysdmg (A top 6): an AD func_breakable's material by AD's kind (AD_BreakKind: its .style): wood, flesh and custom
+// as wood, metal as metal, rock, brick, glass and ceramic as stone (no glass material: the nearest hard one)
+static float VR_AD_BreakMaterial (Ent e)
+{
+	const float k = qc::AD_BreakKind (e); // (VR_PROPK_: 3 wood, 4 glass, 5 stone, 6 metal)
+	if (k == 3.0f)
+	{
+		return 4.0f; // VR_MAT_WOOD
+	}
+	if (k == 6.0f)
+	{
+		return 3.0f; // VR_MAT_METAL
+	}
+	return 1.0f; // VR_MAT_STONE
+}
+
 float VR_Hit_Metal (Ent e)
 {
 	QCPP_VM ();
@@ -406,6 +422,12 @@ float VR_Hit_Metal (Ent e)
 	if (QI (t0))
 	{
 		return 0.0f;
+	}
+	// (sysdmg, systems audit A top 6: an AD func_breakable is metal only when AD made it metal; its wood, glass, stone
+	// first: VR_AD_BreakMaterial)
+	if (qc::AD_BreakKind (e) != 0.0f)
+	{
+		return VR_AD_BreakMaterial (e) == 3.0f ? G->TRUE_ : 0.0f;
 	}
 	// return e.solid == SOLID_BSP || substring(e.model, 0, 1) == "*" ||
 	t0 = E (e)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -493,6 +515,11 @@ float VR_MaterialOf (Ent e)
 	if (E (e)->vr_shootnade != 0.0f)
 	{
 		return 8.0f;
+	}
+	// (sysdmg, A top 6: an AD breakable's own kind: its wood burns and sounds as wood)
+	if (qc::AD_BreakKind (e) != 0.0f)
+	{
+		return VR_AD_BreakMaterial (e);
 	}
 	// if(VR_Hit_Metal(e)) { return VR_MAT_METAL; }
 	t0 = qc::VR_Hit_Metal (e) != 0.0f;

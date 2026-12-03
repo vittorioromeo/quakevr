@@ -18600,6 +18600,57 @@ Part B's "Next to fix" list (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md), 
   23 36/0 both, 41 (wpnstate) 69/0 both, 45 (holdpoint) 33/0 both; vr_embed_test 41 (throwgib) 23/0 both,
   47 (gibthrow) 12/0 / 11/1. Script: scratch/ef3_regress.sh.
 
+## Damage systems: flags, Copper hooks, environment blood, chain credit, T_Kill, weapon credit (branch agent/sysdmg, 2026-12-04)
+
+Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md, part A): Damage 1, 2, 4, 5, 11, 12, 13, 14,
+Armed 3, Armed 11, top 6 (partial). No tuning values changed.
+- **Damage flags** (vr_dmgflags.h `dmgf::`: fire, shock, dot, noImpulse, bloodless, blunt, blade, pierce, blast, env).
+  `VR_Hit_InflictorFlags(inflictor)` (combat.cpp): the inflictor's new field `.vr_dmgflags` (set where a burn and AD's
+  flame in a hand are made), else the same by classname/model for what is made without it (vr_burn, vr_adflame,
+  proj_flame, the laser, the lava ball, lava_spike); the world's hit is env + bloodless + noImpulse. `VR_Hit_Flags` adds
+  the class (VR_Hit_Class), the discharge, hit_nobleed, a bleed. `VR_Hit_NoImpulse`: a bleed, the world's, noImpulse.
+  The ~8 `classname == "vr_burn"` damage checks read them: smallgibs (fire class: a pure burn = fire + noImpulse),
+  wounds (no wound per DoT tick; the burn wound by `fire`, was three model strings), hitreact, kdtrig, armedgrunt's
+  hit disarm, wornpack's fire share. vr_cheats/vr_dummy keep theirs (not damage). Visible: AD's pyro flame and a
+  player's AD flamethrower no longer flinch or knock monsters down; the enforcer's laser no longer sprays blood (its
+  burn wound stays); lava nails still bleed.
+- **Teeth from any blunt face hit** (A Damage 13): `VR_Teeth_BluntHit` in T_DamageDeal: a blunt hit (a thrown prop, a
+  grunt's rifle butt, a club) on a humanoid's face from anything but your own hand's blow (VR_Teeth_Blow keeps those):
+  teeth out (vr_teeth + vr_teeth_blunt), the choke past vr_teeth_hardness.
+- **Grip loosening by blow kind** (A Armed 11): `VR_Hit_BodyBlow` (a monster's own blow, not its shots, fire or the
+  shambler's far bolt) goes to VR_PD_Blow (new last argument, default -1: the old rule); a zombie's swipe loosens your
+  grip as a grunt's punch does. (vr_playerdisarm.cpp is sysweap's: one line there.)
+- **Copper gets the VR hooks** (A top 2 / Damage 2): `VR_PostHit` (combat.cpp) is the one post-hit for other
+  rulesets: AD's VR_AD_Hit calls it (plus its knockdown save), Copper's cu_T_Damage calls `VR_CU_PostHit` after
+  cu_T_DamageApply with what it took. A player's hit on a Copper monster is scaled by vr_damage_to_enemies and the
+  sneak attack (CU_Damage), as AD's. No knockdowns for Copper monsters (they run by cu_th_*; a knockdown's recovery runs
+  th_run): decision, revisit if wanted.
+- **No player blood for the environment** (A top 7 / Damage 1): the three SpawnBloodSplash on a player only for a real
+  hit (VR_Hit_Bleeds: not the world's fall, drowning, lava, slime, nor a burn's tick) and only with VR gore off; with
+  gore on VR_Gore_Hit's spray is the one bleed. Screen flash and sounds unchanged.
+- **Chain credit** (A Damage 11): T_DamageImpl: an attacker that is not a player or monster stands for its instigator
+  (`VR_Instigator`: .vr_impulse_by within VR_FLING_CREDIT 10 s, up to 4 hops), never for its own victim (your barrel
+  still hurts you as the barrel's); every non-living thing hurt notes its hurter (`VR_Instigator_Note`). A barrel you
+  shoot blows a grunt up on your account (scaling, sneak, kill push, highlights, frags).
+- **One T_Kill** (A Damage 12): `T_Kill(targ, inflictor, attacker, isVRMelee)`: health -1, the highlight's kill,
+  Killed, its highlight. Beheading (vr_decap.cpp), neck snap (vr_foegrab_throw.cpp) and the ragdoll room cull
+  (vr_knockdown.cpp) use it; the cull credits the monster's enemy (a player or monster: who knocked it down), the world
+  only when it fought none.
+- **Weapon credit** (A Damage 14): WeaponIdToDamageCredit is a table with a row per weapon id (static_assert: 32); the
+  rows that had none (AD's pyro, fumigator, crossbow, the flare gun, the toolgun) credit none, as before. Your melee
+  blow sets your credit from what struck (T_Damage_VRMelee): a gun's butt that gun's, a fist, a kick or a held prop none
+  (they kept the last shot gun's).
+- **Shot disarm by the shot** (A Armed 3): VR_AGS_Shot, VR_AGS_Hit and the projectile scan accept any player's or
+  monster's shot (never the grunt's own): infighting knocks guns out, enemy pellets stop on a held gun.
+- **AD breakables' material** (A top 6, partial): VR_Hit_Metal and VR_MaterialOf take an AD func_breakable's kind
+  (AD_BreakKind) before the shootable-brush-is-metal rule: wood (wood, flesh, custom) is wood (sounds, sparks, burns as
+  wood), metal metal, glass/ceramic/rock/brick stone (there is no glass material).
+- Test: `vr_systems_test 52` (vr_sysaudit_test.cpp, synchronous, e1m1 for the teeth case: any map skips it with a note)
+  18/0: flags, bleed, copper (a synthetic Copper monster: cu_th_pain set; no Copper map in the kit), chain, kill,
+  credit (punch / gun butt through T_Damage_VRMelee), adbreak, teeth. Seen: `vr_agrunt_test 50` 9/1 ("hand only, the
+  forearm: over 0.2") on origin/next too (not this branch).
+- Open: a real Copper map run in VR; a glass material (AD glass breakables sound as stone); the credit column could
+  move into the weapon table proper (weapons.txt is syshands').
 ## Systems audit part B: weapon fixes (branch agent/sysweap, 2026-12-04)
 
 Items of C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md part B (no tuning beyond those stated):

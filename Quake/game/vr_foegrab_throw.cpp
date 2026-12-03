@@ -652,8 +652,8 @@ float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 			// m.th_die = VR_Decap_ZombieDie; // (its death code gibs it)
 			m.set (&qfields::th_die, G->VR_Decap_ZombieDie);
 		}
-		// Killed(m, self);
-		qc::Killed (m, G->self);
+		// Killed(m, self); (sysdmg, A Damage 12: the kill tail too: T_Kill)
+		qc::T_Kill (m, G->self, G->self, 1.0f);
 	}
 	// m.vr_death_hit = 1; // (its ragdoll, made later standing, collapses)
 	m.set (&qfields::vr_death_hit, 1.0f);
