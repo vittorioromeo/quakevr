@@ -72,6 +72,14 @@ bool serverHold(edict_t* ent, int hand, glm::vec3& at, glm::vec3& out);
 // body doesn't push it (vr_climbrope.cpp passSolids, disturb), so he jumps where he looks without meeting it.
 [[nodiscard]] bool ropeLetGoPass(edict_t* ent, int rope);
 
+// Server (ropecut, his VR note 2026-12-03 01:08: hanging on a rope, cut it with the other hand and "fall with it"): rope
+// `rope` was cut `cutS` units along it from its top, the part past the cut now rope entity `part`, `partLength` long:
+// hung from the old rope's far end (`reversed`: its holds counted from that end) or `loose`. Every hold past the cut goes
+// with that part: on a hung part he hangs from it (and swings with it); a loose one is let go of, `released(client,
+// hand, s)` told of each such hand (`s` along the part from its first point: the hand carries it as it falls).
+using RopeReleased = void (*)(int client, int hand, float s, void* context);
+void ropeSplit(int rope, float cutS, int part, float partLength, bool reversed, bool loose, RopeReleased released, void* context);
+
 // Server: the flatscreen mantles `ent` started since the map loaded (vr_flat_mantle: after a jump, the jump key held,
 // looking up at a ledge in reach; vr_climb.cpp flatMantle), and whether it mantles now (any mantle).
 [[nodiscard]] int flatMantles(edict_t* ent, bool& mantling);

@@ -1425,6 +1425,143 @@ bool ropeOverlaps(const glm::vec3& at, float radius, int skipA, int skipB)
     return q.any;
 }
 
+namespace
+{
+// (ropes push) Body `body`'s convex shapes as ropeTouchers gives them (hulls, capsules, spheres; a hull of many points:
+// every few of them, a hull inside it).
+void addRopeToucher(b3BodyId body, int num, int player, int hand, bool weapon, RopeTouchers& out)
+{
+    constexpr int                       mostPoints = 48;
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
+    const int                           count  = b3Body_GetShapes(body, shapes.data(), static_cast<int>(shapes.size()));
+    const b3WorldTransform              xf     = b3Body_GetTransform(body);
+    const glm::vec3                     linear = world->toU(b3Body_GetWorldPointVelocity(body, xf.p));
+    const glm::vec3                     spin   = glmv(b3Body_GetAngularVelocity(body));
+    for (int k = 0; k < count; k++)
+    {
+        const b3ShapeId shape = shapes[static_cast<za::SizeT>(k)];
+        RopeToucher     t;
+        t.first        = static_cast<int>(out.points.size());
+        t.linear       = linear;
+        t.spin         = spin;
+        t.origin       = world->toU(xf.p);
+        t.num          = num;
+        t.player       = player;
+        t.hand         = hand;
+        t.weapon       = weapon;
+        const auto add = [&](const b3Vec3& local)
+        {
+            out.points.pushBack(world->toU(b3TransformWorldPoint(xf, local)));
+            t.count++;
+        };
+        switch (b3Shape_GetType(shape))
+        {
+            case b3_hullShape:
+            {
+                const b3HullData* hull   = b3Shape_GetHull(shape);
+                const b3Vec3*     points = b3GetHullPoints(hull);
+                const int         n      = hull->vertexCount;
+                const int         stride = za::max(1, (n + mostPoints - 1) / mostPoints);
+                for (int i = 0; i < n; i += stride)
+                {
+                    add(points[i]);
+                }
+                break;
+            }
+            case b3_capsuleShape:
+            {
+                const b3Capsule c = b3Shape_GetCapsule(shape);
+                add(c.center1);
+                add(c.center2);
+                t.radius = c.radius * world->m2u;
+                break;
+            }
+            case b3_sphereShape:
+            {
+                const b3Sphere s = b3Shape_GetSphere(shape);
+                add(s.center);
+                t.radius = s.radius * world->m2u;
+                break;
+            }
+            default:
+                break;
+        }
+        if (t.count > 0)
+        {
+            out.list.pushBack(t);
+        }
+    }
+}
+} // namespace
+
+void ropeTouchers(const glm::vec3& lo, const glm::vec3& hi, RopeTouchers& out)
+{
+    out.list.clear();
+    out.points.clear();
+    if (!world)
+    {
+        return;
+    }
+    b3AABB box{world->toM(lo), world->toM(hi)};
+    // The hands' reach bodies: the open hand or fist, the held weapon (vr_box3d_hands.cpp syncReach).
+    for (za::SizeT c = 0; c < world->hands.size(); c++)
+    {
+        for (int h = 0; h < 2; h++)
+        {
+            const World::HandBody& hb = world->hands[c][static_cast<za::SizeT>(h)];
+            if (B3_IS_NULL(hb.reach) || !b3Body_IsValid(hb.reach))
+            {
+                continue;
+            }
+            const b3AABB b = b3Body_ComputeAABB(hb.reach);
+            if (b.upperBound.x < box.lowerBound.x || b.lowerBound.x > box.upperBound.x ||
+                b.upperBound.y < box.lowerBound.y || b.lowerBound.y > box.upperBound.y ||
+                b.upperBound.z < box.lowerBound.z || b.lowerBound.z > box.upperBound.z)
+            {
+                continue;
+            }
+            const bool      weapon = hb.key.what == World::ReachKey::Weapon || hb.key.what == World::ReachKey::Capsule;
+            const za::SizeT first  = out.list.size();
+            addRopeToucher(hb.reach, 0, static_cast<int>(c) + 1, h, weapon, out);
+            for (za::SizeT k = first; k < out.list.size(); k++)
+            {
+                out.list[k].model = weapon ? hb.key.model : nullptr;
+            }
+        }
+    }
+    // The props, what the hands carry, the corpses and the chunks (each body once).
+    struct Found
+    {
+        za::Vector<b3BodyId> bodies;
+        za::Vector<int>      nums;
+    } found;
+    b3QueryFilter filter = b3DefaultQueryFilter();
+    filter.maskBits      = catProp | catSolid | catHeld | catCorpse | catChunk;
+    b3World_OverlapAABB(world->id,
+                        box,
+                        filter,
+                        [](b3ShapeId shape, void* context)
+    {
+        Found&         f    = *static_cast<Found*>(context);
+        const b3BodyId body = b3Shape_GetBody(shape);
+        for (const b3BodyId& b : f.bodies)
+        {
+            if (B3_ID_EQUALS(b, body))
+            {
+                return true;
+            }
+        }
+        f.bodies.pushBack(body);
+        f.nums.pushBack(numOf(shape));
+        return true;
+    },
+                        &found);
+    for (za::SizeT i = 0; i < found.bodies.size(); i++)
+    {
+        addRopeToucher(found.bodies[i], found.nums[i], 0, -1, false, out);
+    }
+}
+
 // The profiler's counts (vr_profile_report), read at a frame's end while it collects.
 void profileCounts(int& bodies, int& awake, int& contacts)
 {

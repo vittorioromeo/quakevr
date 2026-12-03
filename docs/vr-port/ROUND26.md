@@ -17843,6 +17843,52 @@ release, his ironwail.cfg exec'd, 182 settings changed), the second press's fram
   (3 s in the mock) when that page is first built, also by Search or the warm-up, even in a headset session.
 - Tests: savecfg_test.sh 2/0; Misc/quakevr/menu_paths.txt was already stale on origin/next (15 new rows, 0 gone).
 
+## Ropes: everything physical pushes them by its shape; blades cut them (experimental) (branch agent/ropes, 2026-12-03)
+
+His VR notes 2026-12-03 01:05-01:09 (vrropes): "your hand, any small prop, big prop weapon body should be able to push the
+rope around like any other physics prop" / "an experimental option on by default that allows the player to cut ropes with
+bladed weapons ... remind me to test it".
+
+- **Pushes by shape (vr_rope_shapes 1).** Before, a rope was pushed only at its points (16 units apart): by bodies' boxes
+  and a 3-unit sphere per hand; a sword, a spear or a small prop passed between two points, and a held weapon or carried
+  thing not at all. Now every Box3D body pushes it along its pieces by its real convex shape (`box3d::ropeTouchers`,
+  vr_box3d_api.cpp: the props, what a hand carries, corpses, chunks, and the hands' reach bodies: the open hand or fist,
+  the held weapon's drawn hull, another player's weapon capsule), and so do the hands' spheres. Each piece against each
+  shape: GJK (`b3ShapeDistance`) for a touch, and a shape cast of the piece from where it stood before the frame's move
+  (`b3ShapeCast`) so a swing faster than the rope is thick carries the piece ahead of it instead of passing through
+  (vr_climbrope_touch.inc `pieceTouch`, `pushPiece`: the push shared by the piece's two points, each taking the body's
+  speed along it). Players' and monsters' boxes push as before. A moving Box3D body near a sleeping rope wakes it.
+  A climber's empty hands still hold rather than push; his weapon pushes other ropes (and cuts his own).
+- **Cutting (vr_rope_cut 1, experimental; vr_rope_cut_speed 150 units/s across the rope).** A held weapon's shape meeting
+  a rope (not a chain or pole) fast enough, with its sharp part, cuts it there: pointed blades (weapons.txt embed 1:
+  swords, dagger, lance) past their Blade From (else the sword kind's 0.27 of the hand-to-tip line), edged ones (embed 2:
+  axes) past 55%, the chainsaw past 30%, a bayonet or attached dagger past 85%; blunt weapons never
+  (vr_climbrope_touch.inc `sharpAt`). The cut (vr_climbrope_cut.inc `cutRope`, after the frame's ropes): the part above
+  keeps the rope's entity, shorter; the part past it gets a new vr_rope entity, hung from the old far end when that was
+  held (a strung rope: it swings down from there; its points turned round so its top is that anchor), else loose (nothing
+  pinned, its entity following its first point). A rip (vr/pack_rip.wav, physsound::ropeCut) and brown particles.
+- **Climbable from its state.** A cut rope's piece is climbable only if the rope is held at one end and the piece hangs
+  within vr_rope_cut_climb_angle (50) of upright under its top (`cutClimbable`, in findGrab): a horizontal rope cut that
+  swings down to hang becomes climbable; one lying on the floor or slanting isn't. A loose part is never climbed.
+  Ropes never cut are as before.
+- **Holding the part that falls.** `climb::ropeSplit` (vr_climb.cpp): a hold past the cut goes with the part: on a hung
+  part his grips move onto it (s counted from its new top) and he rides it next frame (a Tarzan swing: hang under a
+  strung rope, cut behind you); on a loose part the grip lets go and that hand carries the loose rope (its point pinned to
+  the hand while the grip is held). A free hand gripping near a loose rope's point also takes it (`takeLoose`).
+- **Saves:** the cut rope's fields are rewritten (rope_length, no target/rope_end, rope_pinned 0); a loose part has
+  rope_pinned -1 (made loose again on load). Holds and carries are not saved.
+- **vrropes:** a CUT ME rope south-west of the start (-200 -560, 420 long), and the TARZAN gap south-east: two platforms
+  96 high (steps up the west one), a rope strung from the west one (200 -680 170) up to a high anchor over the east one
+  (500 -680 420). Added at the end of the entity list (earlier entities keep their numbers); vr_rope_test's map counts
+  updated (15 ropes, 8 pinned, 4 monkey traverses). Scenario `ropecut`.
+- **Menu:** Climbing: Everything Pushes Ropes, Blades Cut Ropes (Experimental), Rope Cut Speed.
+- **Test:** `vr_rope_cut_test` (vrropes, fast mode, counted frames; made-up blades in `testTouchers` sweep made ropes): a
+  thin blade at 600 u/s pushes a rope ahead without cutting it; a gun as fast pushes and doesn't cut; the axe at 100
+  pushes and doesn't cut; at 600 it cuts at its head, the loose part falls and can't be climbed, the part above can; a
+  level strung rope cut near its start hangs from the far end and swings down 100+ units, then hanging is climbable; one
+  strung just over the floor, cut, isn't climbable where it lies. 17/0.
+- **Open:** the rider handover (climb::ropeSplit) and the loose carry are not covered by an automated test (they need a
+  real climber with the mock hands): his VR test. Chains are never cut (metal). A thrown blade doesn't cut (held only).
 ## floorcal: Floor Calibration (touch the floor) and the Pose Data Recorder (2026-12-03)
 
 His words (vrtesthall 00:59-01:03): "sometimes it feels like the floor offset is not precise. So my feet and my hands are
