@@ -19195,3 +19195,29 @@ details (counts per section, merged, split, scenes): archive/CHECKLIST_REORG.md,
 - Added `Pattern == 4` (`hoseShade`) to the shared procedural tube shader (`Quake/vr/vr_gfx_gl.cpp`, documented in `Quake/vr/vr_gfx.hpp`): annular corrugated bellows ribs along `TubeRing::along.w` (moves with the hose, never slides), distance-anti-aliased via `fwidth(s)`, desktop GL parallax depth (`#ifndef GL_ES`), per-pixel bumped rib bevels, deep crevice AO, rubber micro-grain/wear, and a subtle broad matte sheen (`pow(N·H, 5) * 0.10`) in place of the old glossy `pow(N·H, 16) * 0.45` plastic highlight.
 - Wired `vr_adtank.cpp` `drawHose` to pass `pattern = h.cord.flat() ? 0 : 4` (applies to carried hoses, world/enemy hoses, and cut stubs while leaving faceted flail chains on pattern 0) and lifted `hoseColour` slightly (`Pyro` `{0.16, 0.10, 0.09}`, `Fumigator` `{0.09, 0.15, 0.09}`) so the matte corrugated ribs and dark crevices read clearly in moody Quake lighting.
 - Verified: `build.sh dagger` `built` (clang-format + `qvr_checks` pass); `vr_multiview_check` 100/0; visual close-up inspection on `vr_scenario enftank` (`hosecorrugate_detail.png`: flamethrower & poison sprayer hoses).
+
+### testdebt part 3 (2026-12-04)
+
+- **agshot's forearm check (tests 50-59): the test's aim was off the arm, the game is fine.** Shots meet a hand where
+  disarmhull's two hulls are (the hand's and the forearm's, made of the drawn body's vertices: ROUND23); the test aimed
+  0.7 along VR_AGS_HandLine, the QC's older guess (the drawn grip towards a shoulder from the row table), which no longer
+  runs along the drawn forearm. Hand only at seed 1, n=200, by the share along that line: 0.2 -> 1.9 hand hits a shot,
+  0.35 -> 0.8, 0.5 -> 0.3, 0.7 -> 3.0 (12% disarmed): pellets on either side of the drawn arm. Not agregress's
+  own-weapon skip (3c08a09a2: it skips only weapons the shooter owns; the check already flipped from 2026-11-30's
+  324f74388 run, before it). The shots on the forearm now aim at the forearm hull's middle (disarmhull 25 / 26, new: as
+  21 / 22, the forearm's): hand only 0.58 (5.5 hand hits a shot), full volumes 0.60, as ROUND22's design (0.62, 6 hits).
+  50-55 failed and 56-59 passed only by which batch state and rolls each run got: all ten run the same cases
+  (VR_AGS_TestFrame ignores its number). The projectile tests' "on the forearm" (VR_AGPJ_AimAt) keeps the old aim (not
+  looked at here).
+- **pose clock (part 2's poseClockOf): melee, leg sweep and mp unharmed.** run_baseline melee group (empty_melee,
+  fist_alert 4/0, melee_phase 7/0), flatmelee 12/0, decap no FAIL, flatpose 19/3 (the view nudges, the crouch's head,
+  the near plane: not the clock), mp suite 89 verdicts: dedicated 2/3 and rules 15/1 (the environment: server.cfg,
+  the rendezvous host, setting kinds), debugviz 8/1 and debugviz_listen 7/1 ("A draws his disarm volumes along the
+  weapon he draws": fails the same with part 2's engine files back at ccb335d2f, so not this branch; it passed 11-29),
+  beastmp 17/2 then 19/0 after the merge.
+- **agrunt 74:** left on test_flaky.txt. The next lead: the player's .ammopouchpos/x/y/z, .vr_embed_armpast and
+  .stl_light differ between case 1 and case 2 at the map's start (client side: the body's hotspots and the light at
+  him); find what keeps them across vr_test_reset and reset them with the client state, then 74 three times in one game.
+- **vr_seat_test with a map:** 77/2 as written up in part 2 (seat 3, the fourth, gets flat play's and the hands' parts
+  made by all-seat loops); the rework not done.
+- Tests (merged origin/next 8b8e47a77): alone 3x: agrunt 21 7/0, 50-59 10/0 each, stagger taken PASS, vr_seat_test 77/2; agrunt targeted batch (16, 21, 50-59, 74, 75, 93, 97, 99, 200) all PASS (74 too); arena 15/15 (arena_6 rerun alone: a run.sh beside it in the same tree shares its log).
