@@ -14,7 +14,7 @@ struct qgv_vr_mpwpnhands_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[3];
+	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
 	int _68[549];
 	float TRUE_; // 617

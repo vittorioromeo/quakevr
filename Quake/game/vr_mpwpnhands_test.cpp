@@ -19,12 +19,14 @@
 #include "game_rt.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
+#include "decls/vr_embed.h"
 #include "decls/vr_reload.h"
 #include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
 #include "decls/weapons.h"
 #include "gview/vr_mpwpnhands_test.h"
 #include "game_fields.h"
+#include <cmath>
 #include "game_ent.h"
 #include "vr_mpwpnhands.h"
 #include "common.h"
@@ -47,6 +49,8 @@ constexpr float handOff = 0.0f;
 constexpr float widShotgun = 4.0f;
 constexpr float widNailgun = 6.0f;
 constexpr int noMag = 16; // QC QVR_WPNFLAG_NOMAG
+constexpr float widSsg = 5.0f;
+constexpr int ssgOpen = 32; // QC QVR_WPNFLAG: the super shotgun broken open
 constexpr int lookFrames = 72; // frames A's client may take to show his gun's new state
 constexpr int botFrames = 36; // frames the bot takes to come in
 
@@ -481,6 +485,71 @@ void caseHolster ()
 	nextCase ();
 }
 
+// A's super shotgun broken open: B's hand striking its barrels from below shuts it (VR_Reload_SsgHit's rules)
+void caseSsg ()
+{
+	QCPP_VM ();
+	const Ent a (mt.a);
+	emptyB ();
+	armA (widSsg, 2.0f);
+	a.set (&qfields::weaponflags, (float)((int)E (a)->weaponflags | ssgOpen));
+	placeA ();
+	const float ang = Cvar_VariableValue ("vr_reload_ssg_open_angle") / 57.2958f;
+	bi::makevectors (E (a)->handrot);
+	const glm::vec3 b0 = E (a)->loadportpos, m0 = E (a)->muzzlepos;
+	const glm::vec3 dir = qbi::normalize (G->v_forward * std::cos (ang) - G->v_up * std::sin (ang));
+	const glm::vec3 at = b0 + dir * (qbi::vlen (m0 - b0) * 0.8f);
+	const float speed = Cvar_VariableValue ("vr_reload_ssg_hit_close_speed") + 1.0f;
+	setOn (0.0f);
+	handB (at, G->v_up * speed, false, false);
+	asB (magFrameB);
+	check (((int)flagsOf (a) & ssgOpen) != 0, "off: B's hit under A's open super shotgun's barrels leaves it open");
+	setOn (1.0f);
+	asB (magFrameB);
+	Con_Printf ("mpwpnhands: super shotgun: A's flags %d\n", (int)flagsOf (a));
+	check (!((int)flagsOf (a) & ssgOpen), "on: B's hit under A's open super shotgun's barrels shuts it");
+	nextCase ();
+}
+
+// wpnany's leftover: a shell in A's own hand at the load port of a shotgun lying ahead loads it (reloadFreeRound:
+// its port from its model as it lies, weapondrawnpose 66)
+void caseLyingRound ()
+{
+	QCPP_VM ();
+	const Ent a (mt.a);
+	qc::VRGiveEntWeapon (a, handMain, 0.0f, 0.0f, 0.0f);
+	bi::makevectors (glm::vec3 (0.0f, E (a)->v_angle.y, 0.0f));
+	const Ent w = qc::VR_ET_ThrowSword (a, widShotgun, E (a)->origin + G->v_forward * 40.0f, glm::vec3 (0.0f), G->v_forward, 0.0f);
+	if (w == G->world)
+	{
+		check (false, "a shotgun dropped ahead");
+		nextCase ();
+		return;
+	}
+	Ent (E (w)->weaponinst).set (&qfields::wi_clip, 0.0f);
+	const glm::vec3 port = bi::weapondrawnpose (w, 0.0f, 66.0f);
+	check (port != glm::vec3 (0.0f) && qbi::vlen (port - E (w)->origin) < 32.0f,
+	       "a lying shotgun's load port from its model");
+	const Ent s = qc::VR_Reload_MakeRound (0.0f, qc::WeaponIdToAmmoId (widShotgun, 0.0f), 1.0f, port, glm::vec3 (0.0f));
+	qc::VR_Carry_Start (a, handOff, s);
+	bi::setorigin (s, E (s)->origin + (port - qc::VR_Reload_RoundRef (s)));
+	s.set (&qfields::vr_ammo_fresh, 0.0f);
+	const Ent was = G->self;
+	G->self = a;
+	const float gone = qc::VR_Reload_HeldFrame (handOff, s);
+	G->self = was;
+	Con_Printf ("mpwpnhands: lying shotgun: loaded %g, its clip %g\n", gone, E (E (w)->weaponinst)->wi_clip);
+	check (E (E (w)->weaponinst)->wi_clip == 1.0f,
+	       "a shell brought to a lying shotgun's port loads it (its record's clip 1)");
+	if (!s.ed ()->free && gone == 0.0f)
+	{
+		qc::VR_Carry_Forget (s);
+		bi::remove (s);
+	}
+	bi::remove (w);
+	nextCase ();
+}
+
 void caseFrame ()
 {
 	switch (mt.kase)
@@ -505,6 +574,12 @@ void caseFrame ()
 			break;
 		case 6:
 			caseHolster ();
+			break;
+		case 7:
+			caseSsg ();
+			break;
+		case 8:
+			caseLyingRound ();
 			break;
 		default:
 			finish ();

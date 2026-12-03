@@ -43,7 +43,8 @@ private:
 	{
 		float weapon = 0.0f, flags = 0.0f, frame = 0.0f;
 		int inst = 0, model = 0;
-		glm::vec3 pos {}, rot {}, vel {}, avel {}, muzzle {}, shotrot {}, box0 {}, boxx {}, boxy {}, boxz {}, port {};
+		glm::vec3 pos {}, rot {}, vel {}, avel {}, muzzle {}, shotrot {}, box0 {}, boxx {}, boxy {}, boxz {}, port {},
+		    portAxis {}, portFace {};
 	};
 	static HandState read (game::Ent e, float hand);
 	static void write (game::Ent e, float hand, const HandState& s, bool gunOnly);
@@ -59,6 +60,7 @@ void mpwpnHapticTarget (game::Ent& p, float& hand);
 // VR_Reload_HeldFrame returned). Pull: true if it ran (the hand's pull frame is that gun's this frame).
 float mpwpnSeat (float xHand, game::Ent r);
 void mpwpnHitFrame (float xHand);
+void mpwpnSsgFrame (float xHand); // (a super shotgun's barrels hit open or shut)
 bool mpwpnPullFrame (float xHand);
 // vr_attach.cpp: VR_Attach_Frame for `p` with another player's gun on the hand opposite the one at it; true if it ran.
 bool mpwpnAttachFrame (game::Ent p);
