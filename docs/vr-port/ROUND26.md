@@ -19241,6 +19241,10 @@ small pistol grip underneath like the other guns'.
   (spawn "AD Rocket Launcher"). compare.png redone (mockup crops beside renders at the same angle and scale, in-game
   VR third person, flat first person held and firing, the lying one). Tests again: flattwohand 16/0, vr_ad_test 70
   8/0, humrepl 65/0 and adrepl 5/0.
+- After grenademodel (slot 59 `#adv1`, slot 27 `#adv2`, vr_wofs_version 84) merged in: both migrations kept (83 hands
+  slot 58 to the rocket launcher, 84 slot 59 to the grenade launcher). The skin takes no greys 1..15 any more (as
+  make_adgrenade.py's: lit up in game they read as white specks); 0 grey texels, region means unchanged. Tests again:
+  flattwohand 16/0, vr_ad_test 70 8/0, humrepl 65/0, adrepl 5/0; compare.png and the in-game shots redone.
 ## adplasmamodel: AD enemy-dropped plasma rifle model & textures (agent/adplasmamodel, 2026-12-03)
 
 - Added deterministic generator `Misc/quakevr/make_adplasma.py` (tracked via `genguard`) building Arcane Dimensions' one-use enemy-dropped plasma rifle (`WID_ADPLASMA`, `progs/v_gruntgun.mdl#adv2` -> `progs/vr_adplasma.mdl`) from `plasma_mockup.jpg`, leaving the reloadable AD Plasma Gun (`v_plasma.mdl#vr`, slot 35) untouched.

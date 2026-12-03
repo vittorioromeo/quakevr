@@ -76,12 +76,13 @@ RIVET = (0.66, 0.60, 0.50)
 class RocketQuantizer(fg.Quantizer):
     """make_fuelguns.py's palette choice, with the warm grey-browns this gun's mockup is painted in let in (the beige
     ramp 160..175, the darker skin-tone browns 112..127: its tube's 0.37 0.29 0.24 is 0x5f4b3b), and the olives
-    (48..63: green on a model) left out."""
+    (48..63: green on a model) left out. Neither set takes the greys (1..15): lit up in game they read as white specks
+    (as make_adgrenade.py's)."""
 
     def __init__(self):
         super().__init__()
-        self.sets["b"] = self.sets[""]
-        self.sets[""] = [i for i in range(1, 224) if not (32 <= i < 64 or 128 <= i < 160 or 176 <= i < 208)]
+        self.sets["b"] = [i for i in self.sets[""] if i >= 16]
+        self.sets[""] = [i for i in range(16, 224) if not (32 <= i < 64 or 128 <= i < 160 or 176 <= i < 208)]
 
 
 class RocketBuild(Build):
