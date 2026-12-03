@@ -783,8 +783,11 @@ namespace
 // The hand's queries of disarmhull (what 1 / 2, 11 / 12, 15 / 16, 17 / 18, 21 / 22, 23 / 24); false: not one of them.
 [[nodiscard]] bool handQuery(edict_t* e, int what, const glm::vec3& a, const glm::vec3& b, float grow)
 {
-    const int side = (what == 1 || what == 11 || what == 15 || what == 17 || what == 21 || what == 23 || what == 31) ? 0
-                     : (what == 2 || what == 12 || what == 16 || what == 18 || what == 22 || what == 24 || what == 32)
+    const int side = (what == 1 || what == 11 || what == 15 || what == 17 || what == 21 || what == 23 || what == 25 ||
+                      what == 31)
+                         ? 0
+                     : (what == 2 || what == 12 || what == 16 || what == 18 || what == 22 || what == 24 || what == 26 ||
+                        what == 32)
                          ? 1
                          : -1;
     if (side < 0)
@@ -845,10 +848,12 @@ namespace
         progs::returnVec({static_cast<float>(source), static_cast<float>(points), 0.f});
         return true;
     }
-    if (what == 21 || what == 22)
+    if (what == 21 || what == 22 || what == 25 || what == 26)
     {
-        // (the hand's middle: its first hull's corners' mean, world; the forearm's when it has no hand)
-        const Hull& h = hp.part[0].hull ? *hp.part[0].hull : *hp.part[1].hull;
+        // (21 / 22 the hand's middle: its first hull's corners' mean, world; the forearm's when it has no hand; 25 / 26
+        // the forearm's, the hand's when it has none)
+        const int   k = what >= 25 ? 1 : 0;
+        const Hull& h = hp.part[k].hull ? *hp.part[k].hull : *hp.part[1 - k].hull;
         glm::vec3   mid{0.f};
         for (const b3Vec3& c : h.corners)
         {
@@ -949,6 +954,8 @@ namespace
 //   what 23 / 24: the hand hulls on side 0 / 1 Show Disarm Volumes drew last (handShown: what he sees, made while the
 //     frame drew it): '<the gap of a..b to them> <its source, plus 10 if made while its frame drew it> <frames since>';
 //     '<huge> 0 -1' none drawn.
+//   what 25 / 26: the forearm's middle on side 0 / 1 (as 21 / 22; vr_armedgrunt_shot_test's shots on the forearm aim at
+//     it); '0 0 -1' none.
 //   what 30 / 31 / 32: as 0 / 1 / 2 for the box a..b (its least and most corners): '<no more than the gap of any path
 //     in it> 0 1'; '<huge> 0 0' none (VR_AG_StrikeMeets' broad test, boxGap).
 void PF_disarmhull()
