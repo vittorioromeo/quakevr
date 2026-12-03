@@ -1503,18 +1503,19 @@ void VR_AT_Frame ()
 		t7 = qc::mod (G->vr_at_n, 3.0f) == 1.0f;
 		if (QI (t7))
 		{
+			// (bugsweep2: the bayonet's gun rolls off too: dropped from 42 up it lay 50 units out, 29 from the mock's
+			// shortest reach; the player steps up to it whatever its attachment, the mock's arm being short)
+			if (G->vr_at_w != G->world) // (every try: a gun still rolling is followed)
+			{
+				// setorigin(p, [vr_at_w.origin_x, vr_at_w.origin_y - 30, p.origin_z]);
+				v0.x = E (G->vr_at_w)->origin.x;
+				v0.y = E (G->vr_at_w)->origin.y - 30.0f;
+				v0.z = E (p)->origin.z;
+				bi::setorigin (Ent (p), v0);
+			}
 			// if(vr_at_kind == VR_ATT_DAGGER && vr_at_w != world)
 			if ((G->vr_at_kind == G->VR_ATT_DAGGER_) && (G->vr_at_w != G->world))
 			{
-				// if(vr_at_n == 1) // (it rolled further off: the player stepped up to it, the mock's arm being short)
-				if (G->vr_at_n == 1.0f)
-				{
-					// setorigin(p, [vr_at_w.origin_x, vr_at_w.origin_y - 30, p.origin_z]);
-					v0.x = E (G->vr_at_w)->origin.x;
-					v0.y = E (G->vr_at_w)->origin.y - 30.0f;
-					v0.z = E (p)->origin.z;
-					bi::setorigin (Ent (p), v0);
-				}
 				// vector top = (vr_at_w.absmin + vr_at_w.absmax) * 0.5;
 				top = (E (G->vr_at_w)->absmin + E (G->vr_at_w)->absmax) * 0.5f;
 				// top_z = vr_at_w.absmax_z + 1;
@@ -1912,7 +1913,9 @@ void VR_AT_Frame ()
 		return;
 	}
 	// else if(vr_at_s == 24 && u > 0.1)
-	t18 = u > 0.100000001f;
+	// (bugsweep2: and the shot's animation over: B pressed while the stuck super shotgun was still firing (frame 5) was
+	// refused, "still firing: not opened", as in play; a 1.5 s give-up)
+	t18 = u > 0.100000001f && (G->vr_at_w == G->world || E (G->vr_at_w)->frame == 0.0f || u > 1.5f);
 	if ((G->vr_at_s == 24.0f) && t18)
 	{
 		// if(vr_at_wid == WID_SUPER_SHOTGUN && !(vr_at_w.weaponflags & QVR_WPNFLAG_SSG_OPEN))

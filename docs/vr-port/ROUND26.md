@@ -18409,3 +18409,50 @@ cross-player hands). The full findings are in the kit's review/sysaudit/REPORT.m
 - **Open:** a held loose bayonet doesn't cut ropes (`sharpAt` needs a weapon slot: `bladeHow` is the hook); its stuck depth
   isn't scaled by vr_embed_bayonet_depth as on a gun (vr_axestick.cpp `kindOfRef` only); part A's Armed 12 (the
   VR_AG_Strike branches: the caller is vr_ag_swing4, the shove swing; its entry gates not traced, left).
+## bugsweep2: the 1.2.0 list's failing tests, part two (branch agent/bugsweep2, 2026-12-03)
+
+All test-side (no gameplay code changed):
+- **attach_test** (79 and 84 were 3 failures each, attachmenu 3): the dropped gun rolls 50-280 units, out of the mock's
+  reach: the player now steps up to it on every try, whatever is attached (was the dagger's first try only). The stuck super
+  shotgun's B came while its shot was still animating (the prop's own frame 5: "still firing: not opened", as in play):
+  B now waits for the prop's frame 0 (1.5 s give-up). attachmenu's table had the nailgun mount from before his 11-28
+  promotion (273a7e151: mnt_y -1.48 -> -0.0636): updated, 2 of 3 fixed. Still failing: "his moved nailgun mount (before
+  81) converted": the converted dagger is 4.07 off today's default (the conversion is relative to today's file, which now
+  already holds his move; not solved). attach 27/0, attachdagger 27/0, attachmenu 19/1.
+- **toolgun_panel_test** restored (cleanup2 removed it as named only in docs; TOOLGUN.md still documents it): its stick
+  presses came 3 frames (42 ms) after the release, inside `vr_stick_click_debounce` (80 ms; fixed frames step realtime
+  1/72 s), so they were dropped as bounces ("Remove" every press): now 8 frames apart. The More page grew: the Panel Size
+  slider is at y 230..246 (was 180). PASS.
+- **rope_pump** (238 of 250): the pump is full at the run's move (vr_climb.cpp `pumpFullMove` 400); since the Walk default
+  (cl_alwaysrun 0) the forward key alone pumps half. The play now holds +speed: 6/0. Making a full walk stick pump fully
+  (`pumpFullMove` 200) was tried and dropped: rope_hands and chain_hands then fail their hand and wrist smoothness limits
+  (palm jitter 4.03, wrist bend 86): his call (below).
+- **mp_dm_hostile**: passes (`vr_scenario runall quit mp_dm_hostile`: SCNRUN OK, the bot active and armed).
+- **Open:** beaststudio 46/1 ("the back half moved 2.352" for an offset of 2; its part frame's scale is 1; cause not
+  found). vr_embed_test 47 11/1 (a killed grunt's point-first blade 34-36 units off the torso for 4 frames, one over the
+  test's 3, while the body flies about 100 units; not traced). The flat_* failures not reached.
+- **His call:** should a full stick at Walk pump a rope's swing fully? Today it pumps half (run pumps fully); full at
+  Walk needs the hands' rope smoothing checked at the stronger swing.
+- Note: a vr_beaststudio_test run rewrites the tracked quakevr/data/armour_beasttest.txt (restored here, not committed).
+
+## sysaudit2: the systems audit's "next to fix" list (branch agent/sysaudit2, 2026-12-03)
+
+Follow-up to sysaudit part A (review/sysaudit/REPORT.md in the kit). Each fix has its own commit and a test.
+- Props 1: every player takes a carried box (explosive, health) by its drawn surface (vr_physics.cpp claimsProp: was
+  player 1 only; the others used the hand's 5-unit box against the entity box). toolsync_split_test "byfist".
+- Props 6: impact sounds are throttled per target, at most 8 targets a frame (vr_crates.cpp VR_ImpactSound_Due; was one
+  sound a frame in the whole world, so a second player's hits went silent). vr_systems_test 52 "impactsound".
+- Toolgun 1 (rest): a player who leaves while his physgun holds a prop or ragdoll lets go of it (toolgun::clientDropped
+  from VR_ClientReset; releaseStrandedDrag, also on a new dragStart over a stale drag). toolsync_split_test "leave".
+- Damage 7: one statue rule, combat.cpp VR_Hit_Statue (knight/hell knight with spawnflag 2): stone material, no bleed,
+  shared by VR_MaterialOf and VR_Hit_TargetBleeds. vr_systems_test 52 "statue".
+- Loco 3: a flat player on someone else's server swims (vr_flatswim swimming() and vr_proneroll read the server's edict;
+  now progs::ownInWater(): cl.inwater on a client). mp_test.py mp_flatswim (new, in SUITE).
+- Loco 14: vr_grapple_haptics is a per-player preference (QVR_PREF, sent in vr_prefs; was the host's for everyone).
+  mp_prefs gains a check. Adding a pref changes the prefs count: clients of an older build fall back to server values.
+- Holsters 1, 5: the holster zones' state (drawn zones, hand picks and hysteresis, drags) and the magnetic holster's
+  presses/return bit are seat::Part::HolsterZones / MagHolster. toolsync_split_test "holster seats" (fails without).
+- Not done: Damage 10 (world damage's blood direction on remote clients: svc_damage's from-point also drives the
+  vanilla flat view kick, needs a decision or a new message), Damage 14 quick part (changes melee credit for the gun
+  butt and kicks; overlaps part B). vr_seat_test fails 2 "seat 3 has none ... made" on origin/next already (parts
+  HandImpact, AoOccluders, PainKnock, Blood are made for seat 3), not from this branch.

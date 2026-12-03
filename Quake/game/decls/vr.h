@@ -389,6 +389,7 @@ float VR_Hit_Armoured (game::Ent);
 float VR_MaterialOf (game::Ent);
 float VR_Material_Fleshy (float);
 void VR_ImpactFx (float, float, game::Ent, glm::vec3, glm::vec3, float);
+float VR_ImpactSound_Due (game::Ent, float); // (vr_crates.cpp, sysaudit2; C++ only, no table line)
 game::Str VR_Melee_HitSoundOn (game::Ent, game::Ent, game::Str, float);
 void VR_Blunt_HitLayer (game::Ent, float, game::Ent);
 void VR_HitBlood (game::Ent, glm::vec3, glm::vec3, float);

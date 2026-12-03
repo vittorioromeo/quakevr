@@ -7149,7 +7149,9 @@ void attachHierarchyChecks(const Check& check)
     const Old olds[] =
         {{"progs/v_shot.mdl", {32.9f, 0.f, 2.84f}, 2.2727f, {26.55f, 0.77f, -1.717f}, -0.74f},
          {"progs/v_shot2.mdl", {26.f, 0.f, 3.62f}, 2.0833f, {20.199f, 0.706f, 1.668f}, 0.76f},
-         {"progs/v_nail.mdl", {20.f, -1.48f, 2.14f}, 2.083f, {14.188f, -0.774f, -0.922f}, 0.f, {0.f, -1.13f}},
+         // (bugsweep2: his nailgun mount promoted 11-28, 273a7e151: mnt_y -1.48 -> -0.0636, 0.68 of its 2.083 left; its
+         // bayonet and dagger with it)
+         {"progs/v_nail.mdl", {20.f, -0.0636f, 2.14f}, 2.083f, {14.188f, 0.6424f, -0.922f}, 0.f, {0.f, -1.13f}},
          {"progs/v_rock2.mdl", {50.6f, 0.f, -1.95f}, 2.941f, {42.394f, 0.997f, -6.274f}, 0.f, {1.f, 1.11f}},
          {"progs/v_light.mdl", {33.4f, 0.f, 7.55f}, 2.857f, {25.429f, 0.969f, 3.35f}, 0.f, {0.65f, -0.99f}},
          {"progs/v_enfrifle.mdl", {40.6f, 0.f, 4.28f}, 2.5f, {33.625f, 0.848f, 0.605f}, 0.f, {0.f, -1.07f}},
@@ -7271,9 +7273,11 @@ void attachHierarchyChecks(const Check& check)
     check(worstB < 0.01f && worstD < 0.01f && worstS < 0.001f, line);
 
     // His config before 81: the nailgun's mount moved 0.68 left in the bayonet's units, the rest the defaults (as
-    // takeMountOffsets81 reads them back from today's: the dagger where today's defaults put it, bayofix's offset in it).
+    // takeMountOffsets81 reads them back from today's: the dagger where today's defaults put it, bayofix's offset in
+    // it). (bugsweep2: the file's values before his promoted mount: today's nailgun less the 0.68 he moved it)
+    const glm::vec3     moved{0.f, 0.68f * 2.083f, 0.f};
     attach::MountValues a1{glm::vec3{20.f, -1.48f, 2.14f}, glm::vec3{0.f}, 2.083f};
-    attach::MountValues a2{daggerNow(olds[2]), glm::vec3{0.f}, 2.083f};
+    attach::MountValues a2{daggerNow(olds[2]) - moved, glm::vec3{0.f}, 2.083f};
     attach::MountValues mnt{glm::vec3{0.f, 0.68f, 0.f}, glm::vec3{0.f}, 1.f};
     attach::convertToMountOffsets(a1, a2, mnt);
     const weapons::Key keys[3][7] =
@@ -7290,7 +7294,6 @@ void attachHierarchyChecks(const Check& check)
             Cvar_SetValueQuick(weapons::cvar(nail, keys[k][i]), a[i]);
         }
     }
-    const glm::vec3     moved{0.f, 0.68f * 2.083f, 0.f};
     const attach::Mount b3 = attach::mount(nail, attach::Bayonet), g3 = attach::mount(nail, attach::Dagger);
     const glm::vec3     rail = attach::mountValues(nail).pos;
     for (int k = 0; k < 3; k++)
@@ -7308,11 +7311,11 @@ void attachHierarchyChecks(const Check& check)
                rail.y,
                glm::distance(b3.pos, rail),
                moved.y,
-               glm::distance(g3.pos, g0.pos + moved),
+               glm::distance(g3.pos, g0.pos),
                b3.scale,
                g3.scale);
     check(glm::distance(rail, glm::vec3{20.f, -1.48f, 2.14f} + moved) < 0.01f && glm::distance(b3.pos, rail) < 0.01f &&
-              glm::distance(g3.pos, g0.pos + moved) < 0.01f && za::fabs(b3.scale - 2.083f) < 0.001f &&
+              glm::distance(g3.pos, g0.pos) < 0.01f && za::fabs(b3.scale - 2.083f) < 0.001f &&
               za::fabs(g3.scale - 2.083f) < 0.001f,
           line);
     Cvar_SetQuick(&vr_attach_dagger_x, vr_attach_dagger_x.default_string);

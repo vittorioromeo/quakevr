@@ -278,6 +278,32 @@ void dragFrame(float dt)
     follow(to);
 }
 
+// A server hold let go of without its DragEnd (a new DragStart over a lost one, its player left: clientDropped): what
+// it held falls from where it is, still, as at a let-go (serve::dragEnd's), a ragdoll off client `slot`'s spring.
+void releaseStrandedDrag(const ServerDrag& held, int slot)
+{
+    TOOLACT_HOST_ONLY("the server ends a hold itself: inside serve::dragStart's action, or its player left");
+    if (held.ragdoll)
+    {
+        box3d::physgunRagdollRelease(slot, glm::vec3{0.f});
+        return;
+    }
+    if (!held.num || held.num >= qcvm->num_edicts || EDICT_NUM(held.num)->free)
+    {
+        return;
+    }
+    edict_t* e = EDICT_NUM(held.num);
+    e->v.flags = static_cast<float>(static_cast<int>(e->v.flags) & ~FL_ONGROUND);
+    VectorCopy(vec3_origin, e->v.velocity);
+    VR_FindRadius_MayMove(e); // (findradiusmoving's movers)
+    if (held.prop)
+    {
+        box3d::setPinned(held.num, false);
+        setFieldVec(e, fields().vr_spin, glm::vec3{0.f});
+    }
+    permanent::moved(held.num);
+}
+
 } // namespace
 
 // DragStart served: the player's physgun takes the entity (a prop pinned; a ragdoll on a spring at the beam's point).
@@ -291,13 +317,9 @@ qvr::toolact::Result qvr::toolact::serve::dragStart(const Action& a)
     }
     edict_t* e = EDICT_NUM(a.num);
     // A hold this player never let go of (its DragEnd lost): released first, not forgotten pinned or on its spring.
-    if (sd->num && sd->prop && sd->num < qcvm->num_edicts && !EDICT_NUM(sd->num)->free)
+    if (sd->num)
     {
-        box3d::setPinned(sd->num, false);
-    }
-    else if (sd->num && sd->ragdoll)
-    {
-        box3d::physgunRagdollRelease(actorSlot(), glm::vec3{0.f});
+        releaseStrandedDrag(*sd, actorSlot());
     }
     *sd      = {};
     sd->num  = a.num;

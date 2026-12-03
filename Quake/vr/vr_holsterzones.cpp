@@ -31,6 +31,7 @@
 #include "vr_menu.hpp"
 #include "vr_protocol.hpp"
 #include "vr_view.hpp"
+#include "vr_seat.hpp"
 
 #include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -99,7 +100,12 @@ struct HolsterzonesState
     bool      cloned{false};
     glm::mat4 mirror{1.f};
 };
-HolsterzonesState zoneState;
+// sysaudit2 (Holsters 1): each seat's own (seat::Part::HolsterZones): one seat's drawn holsters and hands' picks
+// were every seat's, so a VR seat's hip boxes could follow a desk seat's body.
+[[nodiscard]] HolsterzonesState& zoneState()
+{
+    return seat::part<HolsterzonesState>(seat::current(), seat::Part::HolsterZones);
+}
 
 // A kind's settings: hip, upper, shoulder, ammo pouch, grenade pouch.
 struct HolsterzonesKind
@@ -192,7 +198,7 @@ struct HolsterzonesKind
 // A zone's frame and its model's origin as drawn (publish), else the body's frame at the pivot.
 void frameOf(const hands::State& s, int zone, const glm::vec3& pivot, glm::vec3& out, glm::vec3& side, glm::vec3& up, glm::vec3& at)
 {
-    const Drawn& d = zoneState.drawn[zone];
+    const Drawn& d = zoneState().drawn[zone];
     if (d.frame >= host_framecount - 2)
     {
         out  = d.out;
@@ -233,13 +239,13 @@ void frameOf(const hands::State& s, int zone, const glm::vec3& pivot, glm::vec3&
 // The holstered gun's grip as drawn (publishGrip), placed with its holster's frame now; false: none drawn there.
 [[nodiscard]] bool gripOf(const hands::State& s, int zone, const glm::vec3& pivot, glm::vec3& grip)
 {
-    if (zone >= body::HolsterCount || zoneState.drawn[zone].gripFrame < host_framecount - 2)
+    if (zone >= body::HolsterCount || zoneState().drawn[zone].gripFrame < host_framecount - 2)
     {
         return false;
     }
     glm::vec3 out, side, up, at;
     frameOf(s, zone, pivot, out, side, up, at);
-    const glm::vec3& g = zoneState.drawn[zone].gripLocal;
+    const glm::vec3& g = zoneState().drawn[zone].gripLocal;
     grip               = pivot + out * g.x + side * g.y + up * g.z;
     return true;
 }
@@ -344,10 +350,10 @@ namespace
 void line(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& color)
 {
     lines::line(a, b, width, color, color);
-    if (zoneState.cloned)
+    if (zoneState().cloned)
     {
-        lines::line(glm::vec3{zoneState.mirror * glm::vec4{a, 1.f}},
-                    glm::vec3{zoneState.mirror * glm::vec4{b, 1.f}},
+        lines::line(glm::vec3{zoneState().mirror * glm::vec4{a, 1.f}},
+                    glm::vec3{zoneState().mirror * glm::vec4{b, 1.f}},
                     width,
                     color,
                     color);
@@ -357,9 +363,9 @@ void line(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& 
 void dot(const glm::vec3& p, float size, const glm::vec4& color)
 {
     lines::point(p, size, color);
-    if (zoneState.cloned)
+    if (zoneState().cloned)
     {
-        lines::point(glm::vec3{zoneState.mirror * glm::vec4{p, 1.f}}, size, color);
+        lines::point(glm::vec3{zoneState().mirror * glm::vec4{p, 1.f}}, size, color);
     }
 }
 
@@ -497,7 +503,7 @@ void publish(int              zone,
     {
         return;
     }
-    Drawn& d          = zoneState.drawn[zone];
+    Drawn& d          = zoneState().drawn[zone];
     d.out             = out;
     d.side            = side;
     d.up              = up;
@@ -514,7 +520,7 @@ bool drawnAt(int zone, glm::vec3& out)
     {
         return false;
     }
-    const Drawn& d = zoneState.drawn[zone];
+    const Drawn& d = zoneState().drawn[zone];
     if (d.frame < host_framecount - 4)
     {
         return false;
@@ -529,7 +535,7 @@ void publishGrip(int zone, const glm::vec3& grip)
     {
         return;
     }
-    Drawn& d = zoneState.drawn[zone];
+    Drawn& d = zoneState().drawn[zone];
     if (d.frame != host_framecount)
     {
         return; // (after its publish: the same pivot and frame)
@@ -550,7 +556,7 @@ int pick(const hands::State&           s,
          const glm::vec3*              grenadePouch,
          const glm::vec3*              ammoPouch)
 {
-    HandPick& h           = zoneState.hands[hand];
+    HandPick& h           = zoneState().hands[hand];
     const int last        = h.frame >= host_framecount - 2 ? h.zone : -1;
     h.gun                 = holdsGun(hand);
     h.item                = !h.gun && carriesItem(hand);
@@ -691,7 +697,7 @@ bool dragGrip(int hand, bool down)
     {
         return false;
     }
-    Drag& d = zoneState.drag[hand];
+    Drag& d = zoneState().drag[hand];
     if (!down)
     {
         return za::exchange(d.zone, -1) >= 0; // (the press was not the game's: nor is its release)
@@ -724,7 +730,7 @@ bool dragGrip(int hand, bool down)
         return false;
     }
     const HolsterzonesKind k     = kindOf(best);
-    const Drag&            other = zoneState.drag[1 - hand];
+    const Drag&            other = zoneState().drag[1 - hand];
     d.zone                       = best;
     d.resize                     = other.zone >= 0 && !other.resize && kindIndex(other.zone) == kindIndex(best);
     d.handStart                  = bodyLocal(s, best, bestPivot, s.pos[hand]);
@@ -740,7 +746,7 @@ void dragFrame()
     const hands::State& s = hands::current();
     for (int hand = 0; hand < HAND_COUNT; hand++)
     {
-        const Drag& d = zoneState.drag[hand];
+        const Drag& d = zoneState().drag[hand];
         glm::vec3   pivot;
         if (d.zone < 0 || !s.valid || kindOf(d.zone).drag->value == 0.f || !pivotNow(s, d.zone, pivot))
         {
@@ -749,7 +755,7 @@ void dragFrame()
         const HolsterzonesKind k = kindOf(d.zone);
         if (d.resize)
         {
-            const Drag& other = zoneState.drag[1 - hand];
+            const Drag& other = zoneState().drag[1 - hand];
             if (other.zone < 0 || kindIndex(other.zone) != kindIndex(d.zone))
             {
                 continue; // (the hand that moved it let go: the size stays)
@@ -771,7 +777,7 @@ void queueDebug(const hands::State& s)
 {
     // Shown, or while Immersion > Holster Zones has one of its settings chosen, or a kind is dragged by hand; on the
     // body's mirror image too while it is drawn (vr_bodyclone.cpp).
-    zoneState.cloned       = bodyclone::mirror(zoneState.mirror);
+    zoneState().cloned     = bodyclone::mirror(zoneState().mirror);
     const cvar_t* chosen   = menu::selectedSetting();
     const bool    tweaking = chosen && !q_strncasecmp(chosen->name, "vr_holster_zone", 15);
     // The item-sized boxes (vr_holster_zones_show_items), or while an Item Size is chosen.
@@ -800,7 +806,7 @@ void queueDebug(const hands::State& s)
         bool at = false, inside = false, item = false;
         for (int hand = 0; hand < HAND_COUNT; hand++)
         {
-            const HandPick& h = zoneState.hands[hand];
+            const HandPick& h = zoneState().hands[hand];
             if (h.frame < host_framecount - 2)
             {
                 continue;
@@ -809,8 +815,8 @@ void queueDebug(const hands::State& s)
             inside = inside || (h.ratio[z] >= 0.f && h.ratio[z] <= 1.f);
             item   = item || h.item;
         }
-        const bool       full    = zoneState.drawn[z].occupied && zoneState.drawn[z].frame >= host_framecount - 2;
-        const bool       dragged = zoneState.drag[HAND_OFF].zone == z || zoneState.drag[HAND_MAIN].zone == z;
+        const bool       full    = zoneState().drawn[z].occupied && zoneState().drawn[z].frame >= host_framecount - 2;
+        const bool       dragged = zoneState().drag[HAND_OFF].zone == z || zoneState().drag[HAND_MAIN].zone == z;
         const bool       canDrag = kindOf(z).drag->value != 0.f;
         const glm::vec4& color   = dragged   ? held
                                    : at      ? accept
@@ -830,7 +836,7 @@ void queueDebug(const hands::State& s)
         const float radius = vr_holster_zone_handle_radius.value;
         if (radius > 0.f && gripOf(s, z, pivot, grip))
         {
-            const Drawn&    d          = zoneState.drawn[z];
+            const Drawn&    d          = zoneState().drawn[z];
             const glm::vec3 axes[3][2] = {{d.out, d.side}, {d.side, d.up}, {d.up, d.out}};
             constexpr int   segments   = 16;
             for (const auto& a : axes)
@@ -849,7 +855,7 @@ void queueDebug(const hands::State& s)
     }
     for (int hand = 0; hand < HAND_COUNT; hand++)
     {
-        const HandPick& h = zoneState.hands[hand];
+        const HandPick& h = zoneState().hands[hand];
         for (int i = 0; i < h.samples && h.frame >= host_framecount - 2; i++)
         {
             dot(h.sample[i], i == 0 ? 0.8f : 0.5f, glm::vec4{1.f, 1.f, 1.f, 0.9f});
@@ -889,7 +895,7 @@ void report_f()
         }
         const Box       b = zoneBox(s, z, pivot);
         const glm::vec3 p = rel(pivot), c = rel(b.centre);
-        const Drawn&    d = zoneState.drawn[z];
+        const Drawn&    d = zoneState().drawn[z];
         Con_Printf("zone %s: pivot %.1f %.1f %.1f middle %.1f %.1f %.1f half %.1f %.1f %.1f drawn %d at %.1f %.1f %.1f%s",
                    zoneNames[z],
                    p.x,
@@ -921,7 +927,7 @@ void report_f()
     }
     for (int hand = 0; hand < HAND_COUNT; hand++)
     {
-        const HandPick& h = zoneState.hands[hand];
+        const HandPick& h = zoneState().hands[hand];
         Con_Printf("zone hand %s: hotspot %d zone %s gun %d item %d points",
                    hand == HAND_MAIN ? "main" : "off",
                    s.hotspot[hand],
