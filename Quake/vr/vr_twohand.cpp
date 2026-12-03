@@ -103,6 +103,9 @@
 
 namespace qvr::twohand
 {
+// (sysauditB2: the "anywhere" index sits just past the last hotspot; raising weapons::maxHotspots must move it)
+static_assert(anywhereSpot == weapons::maxHotspots, "twohand::anywhereSpot must be the index after the last hotspot");
+
 namespace
 {
 
