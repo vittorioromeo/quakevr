@@ -3,6 +3,9 @@
 // _Try, _Free), not only when thrown (wpnany). Any open floor; VR (the mock hand's stab, VR_EH_Blow's states).
 //   stab    the bayonet carried in the main hand, the mock hand's stab into a grunt's chest: it is stuck in him, the hand
 //           holds it stuck (VR_HOLD_EMBED: VR_EH_Blade), no longer carried, he is hurt
+//   let go  the grip opened: the hand is off it, it stays in him
+//   regrip  the grip closed on it again: the hand holds it stuck (VR_Embed_Grip, a stuck weapon's way), not carried while
+//           the engine still pins it in him (VR_Carry_Handtouch took a stuck prop as if lying: 4/1 without the fix)
 //   pull    the hand pulled back along the stab: it comes out, carried in the hand again (not stuck, not lying)
 // Runs over frames (VR_BladePropTest_Frame, from VR_SysTest_Frame) and ends on its verdict line
 // ("bladeprop: N passed, M failed"). Written on game_ent.h. A test file: built only with the tests (QVR_TESTS).
@@ -34,12 +37,16 @@ constexpr int flGodNotarget = 64 | 128; // FL_GODMODE | FL_NOTARGET
 constexpr float gruntHealth = 1000.0f; // stabbed, never killed
 constexpr int pullFrames = 216; // frames the pull may take to free it
 constexpr float pullBack = 48.0f; // units the hand pulls back along the stab (holdpoint's)
+constexpr int letGoFrames = 72; // frames the hand may take to let go, or to take it again
+constexpr int regripAfter = 6; // frames after the let-go the grip closes again
 
 enum class Step
 {
 	Idle,
 	Waiting, // asked: until your client is in the game
 	Stab, // the mock hand's stab (VR_EH_Blow's states); the bayonet put in the hand as it closes
+	LetGo, // the grip let go: until the hand is off it
+	Regrip, // gripped again: until the hand holds it
 	Pull, // pulled back along the stab: until it is free
 };
 
@@ -126,6 +133,53 @@ void stabFrame ()
 	check (alive && held == b && !carried, "stab: the hand holds it stuck (an embedded blade), no longer carried");
 	check (hurt > 0.0f, "stab: it hurts him");
 	if (!inHim || held != b)
+	{
+		finish ();
+		return;
+	}
+	Cbuf_AddText ("-grabmain\n");
+	bp.frames = 0;
+	bp.step = Step::LetGo;
+}
+
+// the grip let go: until the hand is off it; it stays in him
+void letGoFrame ()
+{
+	QCPP_VM ();
+	const Ent p (bp.player);
+	const bool off = qc::VR_EH_Blade (game::self ()).ofs () == 0;
+	if (!off && bp.frames < letGoFrames)
+		return;
+	const Ent b (bp.bayonet);
+	const bool stuck = b && !b.ed ()->free && qc::VR_AxeStick_IsStuck (b) != 0.0f;
+	check (off && stuck && qc::VR_Carry_Held (p, handMain) != b, "let go: the hand is off it, it stays in him");
+	if (!off || !stuck)
+	{
+		finish ();
+		return;
+	}
+	bp.frames = 0;
+	bp.step = Step::Regrip;
+}
+
+// gripped again where the hand let go of it (its handle): held stuck as a stuck weapon is (VR_Embed_Grip), not carried
+// out of him at once with the engine still pinning it there
+void regripFrame ()
+{
+	QCPP_VM ();
+	const Ent p (bp.player);
+	if (bp.frames == regripAfter)
+		Cbuf_AddText ("+grabmain\n");
+	const Ent b (bp.bayonet);
+	const bool alive = b && !b.ed ()->free;
+	const bool held = alive && qc::VR_EH_Blade (game::self ()) == b;
+	const bool carried = alive && qc::VR_Carry_Held (p, handMain) == b;
+	if (!held && !carried && bp.frames < regripAfter + letGoFrames)
+		return;
+	const bool stuck = alive && qc::VR_AxeStick_IsStuck (b) != 0.0f;
+	Con_Printf ("bladeprop: gripped again: held stuck %d, carried %d, stuck %d\n", held, carried, stuck);
+	check (held && stuck && !carried, "gripped again: held stuck in him (not carried while still pinned there)");
+	if (!held)
 	{
 		finish ();
 		return;
@@ -233,6 +287,10 @@ void VR_BladePropTest_Frame ()
 	}
 	if (bp.step == Step::Stab)
 		stabFrame ();
+	else if (bp.step == Step::LetGo)
+		letGoFrame ();
+	else if (bp.step == Step::Regrip)
+		regripFrame ();
 	else if (bp.step == Step::Pull)
 		pullFrame ();
 	G->self = was;
