@@ -536,9 +536,10 @@ bool killBody(edict_t* t, Run&)
     return kill(t, 1.f);
 }
 
-bool killNoPush(edict_t* t, Run&)
+bool killNoPush(edict_t* t, Run& run)
 {
     const cvars::Override push{vr_kill_push, 0.f}; // (he topples over the lip by his death animation, as env_test.sh's)
+    force(run.num).baked = 1; // (deathproc: that animation sure, not a procedural reel away from you)
     return kill(t, 1.f);
 }
 
@@ -546,6 +547,7 @@ bool killHardPush(edict_t* t, Run& run)
 {
     // (Thrown forwards: harder, his pelvis not pulled along his death animation's, which may fall back.)
     force(run.num).noPin = true;
+    force(run.num).baked = 1; // (deathproc: the kill push's throw whole, not a procedural reel's share of it)
     const cvars::Override push{vr_kill_push, catchPush};
     return kill(t, 1.f);
 }
