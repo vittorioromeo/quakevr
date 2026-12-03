@@ -29808,6 +29808,12 @@ static const QCppField qcpp_fields[] = {
 	{"vr_ag_dg_shots", 4403, 2},
 	{"vr_ag_dg_next", 4404, 2},
 	{"vr_ag_dg_fired", 4405, 2},
+	{"vr_death_kind", 4406, 2},
+	{"vr_death_dmg", 4407, 2},
+	{"vr_death_from", 4408, 3},
+	{"vr_death_from_x", 4408, 2},
+	{"vr_death_from_y", 4409, 2},
+	{"vr_death_from_z", 4410, 2},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};

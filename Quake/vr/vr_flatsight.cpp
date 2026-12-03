@@ -56,6 +56,7 @@
 #include "vr_flatsight.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
+#include "vr_climb.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_flatfgrab.hpp"
 #include "vr_flatgrenade.hpp"
@@ -2317,8 +2318,11 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
     // the pull). The same list as twohand's canGrab. A free hand holding anything (a prop, an item, a torch: his note
     // 2026-11-10) never goes to the grip: the gun is held one-handed (emptyHand: no stance either), as dual wielding.
     // (syshands: the list is flatplay::freeHandBusy, twohand's too.)
+    // (flatspear, his flat note 2026-12-04: "If I climb a rope while holding a spear/lance, the off-hand stays on the
+    // spear instead of grabbing the rope": nor while it holds a rope, a pole or a rung, climb::holding; twohand lets go
+    // of the grip too, helperFree. The pin held at full kept the spear's shaft grip on, the hand drawn off the rope.)
     st().gripWanted = carryToGrip && !flatplay::freeHandBusy(st().holding, st().helping) &&
-                      !flatplay::holdsThing(st().helping) &&
+                      !flatplay::holdsThing(st().helping) && !(st().helping >= 0 && climb::holding(st().helping)) &&
                       flatplay::bladeShare(st().holding) <= 0.f; // (the guard's blade grip takes it: flatplay::bladePin)
     // A grip no pose carries the free hand to (a melee weapon's hs1 up the handle: the axe's, Mjolnir's, the super axe's;
     // carryToGrip false) that vr_twohand holds anyway, taken at a swing's end: held, the pose is pinned on it as a gun's

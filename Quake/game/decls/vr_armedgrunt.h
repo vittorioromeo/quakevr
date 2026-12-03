@@ -339,6 +339,7 @@ void VR_AG_AltAmmoRoll (game::Ent g, float want, float* flags, game::Ent inst, f
 void VR_AG_AltAmmoTestsBegin (float t); // (vr_agrunt_test t begins: the chance 0 for the tests before it but 277)
 void VR_AG_AltAmmoTestsEnd (); // (... over: as it was)
 void VR_AGAA_Frame (); // (vr_armedgrunt_altammo_test.cpp: hand-written)
+void VR_HUMS_Frame (); // (vr_humscheme_test.cpp: hand-written)
 void VR_AGGG_Frame (); // (vr_armedgrunt_ghostgun_test.cpp: hand-written)
 void VR_AGRS_Frame (); // (vr_armedgrunt_ragspring_test.cpp: hand-written)
 void VR_AGGB_Frame (); // (vr_armedgrunt_gunbody_test.cpp: hand-written)

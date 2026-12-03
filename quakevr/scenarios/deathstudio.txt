@@ -1,0 +1,7 @@
+# deathstudio: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (DEATHSTUDIO.md; ROUND26.md "deathstudio")
+title Death Studio: a grunt in the test hall, killed by the cause you pick, slowed, replayed and tweaked
+map vrtesthall
+god
+notarget
+cmd vr_deathstudio open
+hint Flat screen only. Pick a Cause and a Place, press Play: watch the overlay light the behaviours that ran and draw the channels over time. Speed 0.25, Pause, Step; Replay plays the same death again. Drag Intensity, Duration, Force or a channel and Replay; open a behaviour (Crawl, Wall slump...) and change its chance, strength or time. Reset to Defaults; Save as Defaults for Review.

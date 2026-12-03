@@ -5222,6 +5222,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGAA_Frame ();
 		return;
 	}
+	// else if(t == 276) { VR_HUMS_Frame(); } // (nailgrey: every armed humanoid's recolour by its weapon's ammo class, drawn: vr_humscheme_test.cpp)
+	if (t == 276.0f)
+	{
+		qc::VR_HUMS_Frame ();
+		return;
+	}
 	// else if(t == 259) { VR_AGGG_Frame(); } // (ghostgun: a downed grunt fires no weapon it does not hold drawn and always gets up: vr_armedgrunt_ghostgun_test.cpp)
 	if (t == 259.0f)
 	{
