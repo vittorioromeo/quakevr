@@ -404,7 +404,8 @@ void clearWant(ClearSide&             cs,
 constexpr float chestComfort = 0.9f;  // (the grip a little past the wrist: about natComfort's reach of the wrist)
 constexpr float chestPitch   = 0.67f; // its pitch's most, this share of the yaw's
 constexpr float chestCost = 0.004f; // a turn of the most costs this much (each grip's shortfall: its share of its reach, squared)
-constexpr int chestSteps = 4; // the turns tried: this many each way of each axis
+constexpr int   chestSteps     = 4;   // the turns tried: this many each way of each axis
+constexpr float chestGunWeight = 3.f; // the gun hand's shortfall weighed this much more (the weapon follows that hand)
 
 void chestShare(int ent, const ragdoll::Rig& rig, const agarms::Spec& spec, const agarms::Targets& t, rigpose::Rigid* posed)
 {
@@ -452,7 +453,7 @@ void chestShare(int ent, const ragdoll::Rig& rig, const agarms::Spec& spec, cons
         for (int s = 0; s < 2; s++)
         {
             const float e = za::max(0.f, glm::length(grip[s] - (J + q * (sh[s] - J))) - reach[s]) / reach[s];
-            c += e * e;
+            c += (s == 0 ? chestGunWeight : 1.f) * e * e;
         }
         return c;
     };

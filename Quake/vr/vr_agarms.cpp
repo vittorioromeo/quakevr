@@ -105,10 +105,10 @@ constexpr float hangOut = 0.35f; // ... its y with vr_agarms_arm_clear (the rest
 constexpr glm::vec3 elbowPref{-0.3f, 0.45f, -1.f}; // an elbow's way from its shoulder: down, out, a little back (the left's)
 // vr_agarms_natural (rigauto1, solveArmOnce): the natural solve's
 constexpr float natRefArm = 16.f; // the unit costs (shoulder, last place, body) made for this arm (upper + forearm); each scaled to its own
-constexpr float natWrist = 0.35f; // the wrist's comfort weighed this much (1 before: the elbow swung to line the forearm up),
+constexpr float natWrist = 0.5f; // the wrist's comfort weighed this much (1 before: the elbow swung to line the forearm up),
 constexpr float natWristFree = 0.26f; // ... free within this (radians, 15 degrees: the wrist flexes first)
-constexpr float natWristHard = 4.f;   // ... and this much past natWristAt of its most (the elbow turns, not the gun)
-constexpr float natWristAt   = 0.8f;
+constexpr float natWristHard = 4.f; // ... and this much past natWristAt of its most or of a second grip's (vr_agarms_wrist,
+constexpr float natWristAt = 0.75f; // ... the hand let go past it), the lesser: the elbow turns, not the gun or the grip
 constexpr float natPole      = 1.f;  // the preferred elbow's weight (0.5 before)
 constexpr float natOutHigh   = 0.8f; // the elbow's way out: more with the hand at the shoulder's height or above,
 constexpr float natOutAcross = 0.6f; // ... more with it across the body,
@@ -1490,7 +1490,7 @@ ArmOut solveArmOnce(const Side&      sd,
     // free a little, then weak, then hard near its most; the wrist's most as below)
     const float unit2       = lim.natural ? (natRefArm / (sd.Lu + sd.Lf)) * (natRefArm / (sd.Lu + sd.Lf)) : 1.f;
     const float bendMost    = za::min(za::max((lim.wristMost + lim.wristMore) * lim.relax, 10.f), 179.f);
-    const float wristHardAt = natWristAt * bendMost * (pi / 180.f);
+    const float wristHardAt = natWristAt * za::min(bendMost, za::max(lim.wrist, 10.f)) * (pi / 180.f);
     // The elbow's costs at `phi` round its circle: its wrist's comfort, its pole, its shoulder's (up past it, in across
     // the chest), its last place's, the body's proxies.
     struct Terms
@@ -2798,8 +2798,10 @@ void solveCore(SolveJob& j)
         const ArmOut tryL = solveArm(m->side[1], 1, S1, C.rot, hl, prevOf(1), t.pole[1], limHeld);
         // (a grip held is let go a little further than it is taken, no toggling at its edge)
         const bool keep = st->held2;
+        // (vr_agarms_natural: its wrist flexes natWristFree before its elbow turns: so much more bend kept)
         bool can = reach <= (lim.second + (keep ? secondSlack : 0.f)) * armLen &&
-                   tryL.bend <= lim.wrist + (keep ? secondBendSlack : 0.f) + (rig.authored ? authoredWristMore : 0.f);
+                   tryL.bend <= lim.wrist + (keep ? secondBendSlack : 0.f) + (rig.authored ? authoredWristMore : 0.f) +
+                                    (lim.natural ? natWristFree * (180.f / pi) : 0.f);
         if (lim.debug >= 4.f)
         {
             Con_Printf("agarms second: reach %.1f of arm %.1f (%.2f), wrist bend %.0f, slid %.1f: %s; key offset %s %.2f %.2f %.2f\n",
