@@ -1161,6 +1161,11 @@ struct EmbedEase
 };
 void embedPinsReset();
 void embedPinStep(const hands::State& s, int hand);
+// holdpoint (his VR notes vrtesthall_2026-12-03_01-12-45, 01-18-32): `hand` holding a blade in a body away from its
+// handle (its pin not by its handle: the server's hold off its grip) records that weapon as one it takes anywhere on
+// it, where it is drawn on it (twohand::recordGroundSpot): pulled out (QC VR_Embed_Free's weapongrabspot) it is carried
+// there, not by its handle. False: it holds none so (updateGroundSpots goes on).
+[[nodiscard]] bool embedPinGroundSpot(const hands::State& s, int hand);
 // Each frame before embedPinStep: a held blade stuck in a body drawn smoothed (vr_embed_ragdoll_smooth_*), the hands on it with it.
 void               embedSmoothStep();
 [[nodiscard]] bool embedEase(int hand, EmbedEase& out);

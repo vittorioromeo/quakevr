@@ -1889,6 +1889,16 @@ bool weaponOnHandOnly(edict_t* weapon, edict_t* player, int hand)
            !held::grabTouch(weapon, player, hand, weaponGrabSlack(weapon, player, hand));
 }
 
+bool handAtWeaponHandle(edict_t* weapon, edict_t* player, int hand)
+{
+    if (!weapon || !player || hand < 0 || hand > 1)
+    {
+        return true; // (nothing to measure: by its handle, as before)
+    }
+    return weaponHandleDistance(weapon, player, hand) <=
+           za::max(vr_weapon_grab_anywhere_min.value, 0.f) * 0.01f * units::metresToUnits();
+}
+
 bool fistOnArmedWeapon(edict_t* player, int hand)
 {
     if (!player || hand < 0 || hand > 1)

@@ -2992,6 +2992,10 @@ void updateGroundSpots(const hands::State& s)
     for (int hand = 0; hand < 2; hand++)
     {
         twohand::clearGroundSpot(hand);
+        if (embedPinGroundSpot(s, hand))
+        {
+            continue;
+        }
         if ((!vr_weapon_grab_hotspots.value && !vr_weapon_grab_anywhere.value) || !s.valid || !held::handEmpty(hand) ||
             twohand::helping(hand) || twohand::carrying(hand))
         {
@@ -3997,6 +4001,19 @@ void embedPinStep(const hands::State& s, int hand)
             pin.local            = turn * (s.pos[hand] - glm::vec3{e.origin[0], e.origin[1], e.origin[2]});
             pin.localTurn        = turn * anglesBasis(s.rot[hand]);
             pin.spot             = pin.byHandle ? -1 : embedNearestSpot(e, s.pos[hand]);
+            // holdpoint (his VR note vrtesthall_2026-12-03_01-18-32: gripped on its blade or another part of it, held
+            // "from the exact point"): its grip hotspot only when the hand took it there (within a two-handed grip's
+            // take, twohand::gripTakeUnits, its bias not counted: a grip's bias pulled a hand ~8 units off onto the
+            // pump); elsewhere where the hand is.
+            if (pin.spot >= 0)
+            {
+                const weapons::Hotspot h = weapons::hotspot(weapons::slotForModel(e.model), pin.spot);
+                if (glm::distance(s.pos[hand], glm::vec3{hotspotFrame(e, false) * glm::vec4{h.pos, 1.f}}) >
+                    twohand::gripTakeUnits)
+                {
+                    pin.spot = -1;
+                }
+            }
             // vrspear (his VR note 2026-11-26 20:10: "it should stay, or at least it should try to stay in the same
             // position where it was before the spear got embedded"): a hand that held this pole weapon by its shaft a
             // moment ago (VR's pole grip: poleGripNote) goes on where it was drawn on it, wholly on it at once (no ease
@@ -4090,6 +4107,37 @@ void embedPinStep(const hands::State& s, int hand)
                                za::fmax(offset - pin.lastOffset, pin.lastOffset - offset) / units::metresToUnits() * 100.f);
     pin.lastOffset = offset;
     embedProbeWrite();
+}
+
+bool embedPinGroundSpot(const hands::State& s, int hand)
+{
+    const EmbedPin& pin = vh().embedPins[hand];
+    if (!s.valid || !pin.on || pin.byHandle || !embedPinUsable(pin) || !vr_weapon_grab_anywhere.value)
+    {
+        return false;
+    }
+    const entity_t& e    = cl_entities[pin.ent];
+    const int       slot = e.model->type == mod_alias ? weapons::slotForModel(e.model) : -1;
+    if (slot < 0 || slot == weapons::fistSlot())
+    {
+        return false;
+    }
+    // The hand where it is drawn on it (its pin's pose in the weapon's axes; on a hotspot, that hotspot's point), the
+    // weapon carried as it lies from there (updateGroundSpots' anywhere: its handle's pose, setupWeapon's undone).
+    const glm::mat3 turn = entityTurn(e);
+    const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
+    glm::vec3       at = origin + turn * pin.local;
+    if (pin.spot >= 0)
+    {
+        at = glm::vec3{hotspotFrame(e, false) * glm::vec4{weapons::hotspot(slot, pin.spot).pos, 1.f}};
+    }
+    const glm::vec3 ctlRot   = basisAngles(turn * pin.localTurn);
+    const glm::mat3 fistTurn = anglesBasis(weaponAngleOffsets(weapons::fistSlot(), hand == HAND_OFF));
+    const glm::vec3 handRot  = basisAngles(anglesBasis(ctlRot) * fistTurn);
+    const glm::vec3 o        = weaponAngleOffsets(slot, false);
+    const glm::vec3 holderRot{o.x - e.angles[0], e.angles[1] - o.y, e.angles[2] - o.z};
+    twohand::recordGroundSpot(hand, pin.ent, twohand::anywhereSpot, at, ctlRot, origin, holderRot, false, at, handRot);
+    return true;
 }
 
 glm::vec3 embedPinSeenOf(int hand)
