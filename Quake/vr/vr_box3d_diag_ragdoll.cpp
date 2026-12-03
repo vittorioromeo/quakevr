@@ -439,7 +439,7 @@ void ragdollEnvHit_f()
             qvr::box3d::push(EDICT_NUM(r.num), hand, away * speed, 0.f, 0.f, 0.f);
             // (The hand itself struck: push takes the part whose box is nearest, and a leg kicked up onto the lip
             // beside the hand was it, the hand holding on: climb_test hit knight seeds 7, 9, ROUND26 "ledgegrab".)
-            ragactive::struck(r.active, activeParts(r), r.body[static_cast<za::SizeT>(lo)]);
+            ragactive::struck(r.active, activeParts(r), r.body[static_cast<za::SizeT>(lo)], hand / world->m2u, away, -1.f);
             Con_Printf("vr_ragdoll_env_hit: %d's %s hand struck at %.0f %.0f %.0f\n",
                        r.num,
                        arm == 0 ? "left" : "right",

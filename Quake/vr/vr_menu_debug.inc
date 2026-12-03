@@ -1565,6 +1565,8 @@ za::Vector<Item> pageDebugReports()
             .help("vr_ragdoll_aim <part> [units]: turns your view (the flat crosshair) at the middle of the nearest ragdoll's part named so (arm, forearm, thigh, shin, head, chest), standing you that far from it first if given; then H grabs it (flatgrablimb_test.sh)."),
         command("Strike Holding Hands", "vr_ragdoll_env_hit")
             .help("vr_ragdoll_env_hit [speed]: each dying monster's hand holding on to a wall or a ledge struck as a shot strikes it: it lets go (Gibs and Corpses > Ragdoll Settings > Grab Ledges)."),
+        command("Test: Knock Hands Off a Ledge", "vr_ledgebreak_test a")
+            .help("vr_ledgebreak_test <a|b|c|d>: the next monster hanging from a ledge by both hands (knock one off a lip first) is shot in its body (it holds on), on its left hand (that one lets go), then your feet are put on its right hand (it falls); b: an axe blow and a nail, c: a blast, d: one hand is enough. PASS/FAIL lines in the console (ledgebreak_test.sh; Ragdoll Tool > Shove > Ledge rows)."),
         command("Hit the Nearest Monster: Leg", "vr_test_hit 4")
             .help("vr_test_hit <n>: the live monster nearest you struck by a shot of yours (vr_test_hit_damage, never a kill) on its body (1), head (2), an arm (3) or a leg (4): a hit reaction to watch (Gibs and Corpses > Ragdoll Settings, Hit Reactions). vr_test_hit_calm 1: no pain frames, it doesn't turn on you."),
         command("Hit the Nearest Monster: Head", "vr_test_hit 2")

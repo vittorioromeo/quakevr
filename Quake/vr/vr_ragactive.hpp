@@ -230,6 +230,10 @@ struct EnvHand
     float     slid{0.f};       // metres the hold slid down
     float     gap{0.f};      // metres: a Ledge's hand from its hold at the grab, the least since (its hold pulls it in)
     bool      struck{false}; // hit since the last frame (struck())
+    // ledgebreak: a Ledge hand struck (struck()): the hit's way (world, level or not; zero: none), and no lip grabbed
+    // by this hand again before noGrabUntil (vr_ragdoll_active_ledge_hit_cooldown).
+    glm::vec3 hitWay{0.f};
+    double    noGrabUntil{-1.0};
     // A Grab's: its point on the other's body (that body's space, metres), its entity.
     glm::vec3 local{0.f};
     int       other{0};
@@ -267,7 +271,8 @@ struct Env
     int catches{0}, holds{0};
     // A living one's (a knockdown's fall past a lip: Climb): its hands' holds and the climb alone (no catch, lean, curl).
     bool living{false};
-    int  grabs{0}; // others grabbed falling (vr_ragdoll_active_grab; the tests)
+    int  grabs{0};   // others grabbed falling (vr_ragdoll_active_grab; the tests)
+    int  knocked{0}; // ledgebreak: hands knocked off a ledge's lip by a hit (the tests)
 };
 
 // A living knockdown's ledge (vr_ragdoll_active_pullup; vr_ragactive.cpp, "Climbs"): falling past a lip near a hand (a
@@ -1120,8 +1125,16 @@ void describe(const State& s, const Parts& p, int num, double now);
 // The drive's cost: milliseconds over the frames since the last call, and how many ragdolls driven.
 void costSince(double& ms, int& frames, int& driven);
 
-// Its part `part` struck (a shot, a blow: box3d::push): a hand holding on there (or its forearm) lets go.
-void struck(State& s, const Parts& p, b3BodyId part);
+// Its part `part` struck (a shot, a blow: box3d::push) at `at` (world, metres) going `way` (zero: unknown), its impulse
+// `impulse` (N s; below 0: unknown, counted as strong enough): a hand holding on there (or its forearm) lets go. A hand
+// on a ledge's lip (ledgebreak) lets go when the point is within vr_ragdoll_active_ledge_hit_radius of it (or of its
+// forearm's outer half), whichever part was struck, and the impulse at least vr_ragdoll_active_ledge_hit_min; it jerks
+// away along `way` and grabs no lip again for vr_ragdoll_active_ledge_hit_cooldown. A null `part`: a point alone (a
+// stomp).
+void struck(State& s, const Parts& p, b3BodyId part, const glm::vec3& at, const glm::vec3& way, float impulse);
+
+// ledgebreak: the hand of `arm` holding a ledge's lip now (its hold made): where it is (world, metres). Whether it is.
+[[nodiscard]] bool ledgeHand(const State& s, const Parts& p, int arm, glm::vec3& at);
 
 // ---- Struggling in the hands (vr_ragstruggle.cpp) ----
 // A struggle begun (the drive on: a living knockdown held, c.struggle wanting it): whatever led its body before gives

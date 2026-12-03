@@ -3360,7 +3360,7 @@ int findLedge(State& s, const Parts& p, const Context& c, const glm::vec3& pelvi
         for (int arm = 0; arm < 2; arm++)
         {
             const EnvHand& h = e.hand[static_cast<za::SizeT>(arm)];
-            if (!limbWhole(s, p, arm) || B3_IS_NON_NULL(h.joint))
+            if (!limbWhole(s, p, arm) || B3_IS_NON_NULL(h.joint) || c.now < h.noGrabUntil) // (knocked off: ledgebreak)
             {
                 continue;
             }
@@ -3417,7 +3417,7 @@ int findLedge(State& s, const Parts& p, const Context& c, const glm::vec3& pelvi
     for (const int arm : {bestArm, 1 - bestArm})
     {
         EnvHand& h = e.hand[static_cast<za::SizeT>(arm)];
-        if (!limbWhole(s, p, arm) || B3_IS_NON_NULL(h.joint))
+        if (!limbWhole(s, p, arm) || B3_IS_NON_NULL(h.joint) || c.now < h.noGrabUntil)
         {
             continue;
         }
@@ -4363,7 +4363,27 @@ void envHands(EnvWork& wk, State& s, const Parts& p, const Context& c)
         }
         else if (h.struck)
         {
+            const bool      lip = h.mode == Grip::Ledge;
+            const glm::vec3 way = h.hitWay;
             letGo(s, arm, &c, "hit");
+            if (lip) // (ledgebreak: knocked off its lip: the hand jerks away from the hit, and grabs no lip a moment)
+            {
+                h.noGrabUntil      = c.now + za::max(vr_ragdoll_active_ledge_hit_cooldown.value, 0.f);
+                const glm::vec3 to = glm::length(way) > 1e-4f ? glm::normalize(way) : glm::vec3{0.f, 0.f, -1.f};
+                const float     m  = b3Body_GetMass(p.body[lo]);
+                b3Body_ApplyLinearImpulseToCenter(p.body[lo],
+                                                  b3v(to * (m * za::max(vr_ragdoll_active_ledge_hit_jerk.value, 0.f))),
+                                                  true);
+                e.knocked++;
+                if (vr_debug_ragdoll.value || vr_knockdown_debug.value)
+                {
+                    Con_Printf("ragenv: %d %s hand knocked off the ledge (%d hands knocked off), no grab for %.2f s\n",
+                               c.num,
+                               armName(arm),
+                               e.knocked,
+                               za::max(vr_ragdoll_active_ledge_hit_cooldown.value, 0.f));
+                }
+            }
         }
         else if (h.mode == Grip::Catch)
         {
@@ -6301,13 +6321,60 @@ void describe(const State& s, const Parts& p, int num, double now)
     }
 }
 
-void struck(State& s, const Parts& p, b3BodyId part)
+bool ledgeHand(const State& s, const Parts& p, int arm, glm::vec3& at)
+{
+    const EnvHand& h = s.env.hand[static_cast<za::SizeT>(arm & 1)];
+    if (!s.on || !p.rig || h.mode != Grip::Ledge || B3_IS_NULL(h.joint) || s.chain[static_cast<za::SizeT>(arm & 1)][1] < 0)
+    {
+        return false;
+    }
+    at = limbEnd(s, p, arm & 1);
+    return true;
+}
+
+namespace
+{
+// ledgebreak: whether a hit at `at` (world, metres) is on the hand of `arm` holding a lip: within
+// vr_ragdoll_active_ledge_hit_radius of its forearm's outer half (from the middle of its forearm to the hand's end).
+[[nodiscard]] bool onLedgeHand(const State& s, const Parts& p, int arm, const glm::vec3& at)
+{
+    const int lo = s.chain[static_cast<za::SizeT>(arm)][1];
+    if (lo < 0)
+    {
+        return false;
+    }
+    const glm::vec3 hand   = limbEnd(s, p, arm);
+    const glm::vec3 elbow  = worldPoint(p, lo, p.rig->bones[lo].pivot);
+    const glm::vec3 from   = 0.5f * (elbow + hand);
+    const glm::vec3 d      = hand - from;
+    const float     dd     = glm::dot(d, d);
+    const float     t      = dd > 1e-8f ? za::clamp(glm::dot(at - from, d) / dd, 0.f, 1.f) : 1.f;
+    const float     radius = za::max(vr_ragdoll_active_ledge_hit_radius.value, 0.f) / p.m2u;
+    const float     off    = glm::distance(at, from + t * d);
+    if (vr_debug_ragdoll.value)
+    {
+        Con_Printf("ragenv: a hit %.0f units off its %s hand on the lip (%.0f %.0f %.0f; the hit at %.0f %.0f %.0f): %s\n",
+                   off * p.m2u,
+                   armName(arm),
+                   hand.x * p.m2u,
+                   hand.y * p.m2u,
+                   hand.z * p.m2u,
+                   at.x * p.m2u,
+                   at.y * p.m2u,
+                   at.z * p.m2u,
+                   off <= radius ? "on it" : "not on it");
+    }
+    return off <= radius;
+}
+} // namespace
+
+void struck(State& s, const Parts& p, b3BodyId part, const glm::vec3& at, const glm::vec3& way, float impulse)
 {
     if (!s.on || !p.rig)
     {
         return;
     }
-    s.struggle.struck = s.struggle.on; // (a struggle flinches: struggleFrame)
+    s.struggle.struck = s.struggle.on && B3_IS_NON_NULL(part); // (a struggle flinches: struggleFrame)
     if (vr_debug_ragdoll.value)
     {
         for (int b = 0; b < p.count; b++)
@@ -6320,8 +6387,23 @@ void struck(State& s, const Parts& p, b3BodyId part)
     }
     for (int arm = 0; arm < 2; arm++)
     {
-        if (s.env.hand[static_cast<za::SizeT>(arm)].mode == Grip::None)
+        EnvHand& h = s.env.hand[static_cast<za::SizeT>(arm)];
+        if (h.mode == Grip::None)
         {
+            continue;
+        }
+        // ledgebreak (his ask, 2026-12-04: "if the player stomps or shoots the hand or hits it with a melee attack, the
+        // ragdoll loses their grip"): a lip's hand by where the hit landed, whichever part took it (push takes the part
+        // whose box is nearest: a leg kicked up onto the lip beside the hand, the hand holding on); a hit on its upper
+        // arm, its body, its legs holds on.
+        if (h.mode == Grip::Ledge)
+        {
+            const bool strong = impulse < 0.f || impulse >= vr_ragdoll_active_ledge_hit_min.value;
+            if (vr_ragdoll_active_ledge_hit.value != 0.f && strong && onLedgeHand(s, p, arm, at))
+            {
+                h.struck = true;
+                h.hitWay = way;
+            }
             continue;
         }
         // The arm's two parts, or a part on its lower one (a rig's own hand: the ogre's, the death knight's hand_l/_r,

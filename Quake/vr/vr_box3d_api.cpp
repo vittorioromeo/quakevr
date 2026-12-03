@@ -563,7 +563,7 @@ bool push(edict_t* ent, const glm::vec3& at, const glm::vec3& velocity, float pu
     if (world->slots[num].ragdoll >= 0) // (a dying hand holding on, struck there, lets go: vr_ragdoll_active_env)
     {
         RagdollBodies& rag = world->ragdolls[static_cast<za::SizeT>(world->slots[num].ragdoll)];
-        ragactive::struck(rag.active, activeParts(rag), body);
+        ragactive::struck(rag.active, activeParts(rag), body, at / world->m2u, d, j); // (a lip's hand: ledgebreak)
     }
     if (vr_debug_box3d.value || (vr_debug_ragdoll.value && world->slots[num].ragdoll >= 0))
     {

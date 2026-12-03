@@ -67,6 +67,11 @@ extern cvar_t vr_ragdoll_active_hang_kick;
 extern cvar_t vr_ragdoll_active_hang_kick_hz;
 extern cvar_t vr_ragdoll_active_hang_kick_random;
 extern cvar_t vr_ragdoll_active_hang_sway;
+extern cvar_t vr_ragdoll_active_ledge_hit;
+extern cvar_t vr_ragdoll_active_ledge_hit_radius;
+extern cvar_t vr_ragdoll_active_ledge_hit_min;
+extern cvar_t vr_ragdoll_active_ledge_hit_cooldown;
+extern cvar_t vr_ragdoll_active_ledge_hit_jerk;
 extern cvar_t vr_ragdoll_active_grab;
 extern cvar_t vr_ragdoll_active_guard;
 
