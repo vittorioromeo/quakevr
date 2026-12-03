@@ -18877,6 +18877,37 @@ Systems audit part B items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md):
 - Tests: vr_systems_test 79 (vr_sysbayonet_test.cpp, e1m1, synchronous) 9/0; 56 9/0 (seeded); attach_test.sh 55/0.
 - Open: a bayonet gun's heat isn't drawn (vr_hot_hud is fed for key-heatable weapons only: the engine would glow the
   whole gun; the fitted bayonet's attachment entity needs its own glow in Quake/vr/vr_hotblade.cpp glowOf).
+## sysitems2: one set of grab rules; AD's artifacts, keys and armour as hand pickups (branch agent/sysitems2, 2026-12-04)
+
+- **One VR_Grab_CanTake(player, e, how)** (sysaudit A Props 10; vr_wpnforcegrab.cpp, C++ only): how = VR_GRAB_HAND
+  (VR_Carry_Handtouch's gate), VR_GRAB_FLAT (VR_FlatGrab_IsEligible, after its own let-go window) or VR_GRAB_FORCE
+  (VR_Forcegrab_IsEligible). Shared by all: never the world or a thing with no model. Flat and force: never the taker, a
+  thing in a force grab's flight (fg_state), one being tugged out or held stuck, an armed monster's weapon. Where they
+  disagreed (each kept as it was, the row says so in the code):
+  - carried by someone: a VR hand and flat no; force not asked (as before).
+  - a ragdoll: flat with Ragdoll Grab unless both hands hold it; force never; a VR hand by the engine's ragdoll path.
+  - a wall torch: flat always; force VR_WallTorch_ForceGrabbable.
+  - a carry prop: flat by its carry handtouch with Carry on; force by FL_FORCEGRABBABLE and its "forcegrab" prop key,
+    not a depleted enemy gun, a gib only at Grab Gibs 2, not a dropped thing flying over 300 u/s.
+  - a run's refusal: flat before every other row; force after the torch row (a torch keeps its answer).
+  - a VR hand: only "nobody carries it" here; its own .handtouch decides the rest (a stuck thing gripped as stuck, a force
+    grab's catch in flight, a refused one nudged), as before.
+  - **changed**: a touch pickup (VR_Grab_TouchPickup: FL_ITEM with a .handtouch of its own, not a carry thing's, not a
+    weapon pickup in deathmatch/coop): a key, a powerup, health/armour/ammo with Carry off, AD's artifacts and custom
+    pickups, which a VR hand's brush takes, are now the flat grab's too (they were not: "on a ledge, VR only"). The flat
+    grab runs its .handtouch as that hand (VR_FlatGrab_TakePickup): nothing is moved, so a pickup not taken (health at full)
+    stays where it is; taken = gone or the player's items changed (a coop key). Force: still not (no flight to the hand).
+- **AD's hand pickups** (sysaudit A Items 2; vr_ad_items.cpp VR_AD_BackpackRestore): AD's artifact group (the seven
+  artifacts, the Tome), its key group (item_keyx, item_custom) and its armour are VR_PickupObj_Mark'ed (holster, holster,
+  armour) on every restore (a respawn too: AD's restore sets its own touch and think first; the placing 0.3 s on makes it
+  a carry object again). ad_item_touch is their carry_use (VR_Carry_Setup at the placing): AD's own checks (estate,
+  client, notarget, attack_finished) and then ad_touch2, rather than ad_touch2 bare. AD armour is worn by letting go at
+  the chest (vr_wearable). AD's ammo, health and runes are unchanged (touch pickups).
+- Not done: "an AD upgrade pickup no longer needs a free hand": AD's upgrades are weapon pickups (weapon_touch,
+  AD_UpgradeGiven), so Items 4's walk-over rule (agent/sysitems, items.cpp VR_WeaponTouch_Stow, fenced here) covers it
+  once that ships; nothing to change here.
+- Test: vr_systems_test 83 (vr_sysitems2_test.cpp, synchronous; map e1m1;wait30;vr_systems_test 83): 14/0. Scenario
+  sysitems2_pickups (vrtesthall: two AD artifacts and a Quad).
 ## Items and pickups: party loot, one powerup table, walk-over with full hands, flat stow (branch agent/sysitems, 2026-12-04)
 
 Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: A top 10, A Items 1/3/4, A Holsters 2/3).
@@ -18991,3 +19022,26 @@ Systems audit 1.2, what sysprefs left (review/sysaudit/REPORT.md A Loco 9, A Loc
   modelled pole unsolid, rope material, flagged. Both in Debug > Tests.
 - Not done (budget): tests for vr_prop_throw_damage_mult, the flat water mantle/rope in game, the A Armed 2 SP gate on
   a listen server; the mp_predictslide second-run drop reset.
+## systests: the tests sysprefs/sysprefs2 left out (branch agent/systests, 2026-12-04)
+Tests only; no gameplay change (no bug found in the game: the one failure seen was the test's own read).
+- **Throw damage by kind** (B Thrown 10) and **the drawn shot line's gate** (A Armed 2): `vr_systems_test 86`
+  (Quake/game/vr_sysprefs_test.cpp; Debug > Systems Tests "Thrown Damage by Kind, Drawn Shot Line Gate"). A thrown
+  shotgun and a barrel (marked as VR_Carry_Throw marks a thrown prop) through VR_Thrown_Damage: each multiplier at 2
+  doubles its own kind and leaves the other's. Then an armed grunt ahead (VR_AGT_Spawn), waited for until this machine
+  drew its gun (weapondrawnpose 30; vr_mock_fast 2 lifted for it), one shot's hand set (VR_AG_SetHand): single player
+  counts it on the drawn line and applies the turn (0.55 deg in vrtesthall); a listen server does neither. Verdict
+  `sysprefs_test: N passed, M failed`.
+- `mp_test.py sysgate` (new, in its SUITE): A hosts vrtesthall (4 slots) with B joined, runs 86 on A: 4/0 there (the
+  drawn turn 0.55 available, 0 applied, no shot counted, the hand on the AI's line).
+- **The flat water rule in game** (A Loco 4): `vr_flatwater_test` (vr_flatmove.cpp; flat-screen, vrtesthall; Debug >
+  Tests "Flat Water Rope and Mantle Test"; in flatslide_test.sh after the mantle): two ropes hung in the pool
+  (vr_rope_spawn); under water at vr_flat_ladder_water 1 he swims past one without taking it (under water all the
+  way), at 2 the same start takes it; swimming at the surface takes the other; at the pool's east wall, swimming up
+  with the jump held looking up 35, the flat mantle takes him out onto the hall's floor. 5/0.
+- **predictslide's second run** (sysprefs A Loco 2): each run now checks view_drop_max is 0 after the report's reset
+  before its slide (else the second run's "dropped 4 units" passed on the first run's 33.54). Its first read failed:
+  `vr_mp_predict_report reset` prints the old counts as it resets, and that line landed in the status read after it;
+  the reset is now waited for (echo) before the read. The engine's reset was right. 18/0; one of four runs failed the
+  bit-for-bit check by one move (2 of 169 off under its 5% loss, 1.69 allowed): a flake, not this change.
+- Not in the kit's run_baseline CONSOLE list (the kit is outside the tree): `vr_systems_test 86` (vrtesthall, god,
+  notarget) and `vr_flatwater_test` (-flatscreenmode) are worth adding there.

@@ -97,6 +97,9 @@ In coop, with your teammate standing closer to an armed grunt than you, wind up 
 Flat-screen or VR: with a gun in each hand, walk onto a nailgun lying on the floor: it goes into a free holster (with every holster full you get its ammo instead, the gun gone) {tags:vr,flatscreen,weapons} {test:sysitems_walkover}
 Flat-screen: carry a box of shells in one hand and press a holster key for that hand: it goes into the pack (no more "drop it first") {tags:flatscreen} {test:sysitems_flatstow}
 Flat-screen or VR: in coop, kill an enforcer with a player who lacks the nailgun while the other has it: the killer's arsenal decides the drop; an enforcer killed by a monster drops by anyone's arsenal {tags:vr,flatscreen,multiplayer} {test:sysitems_loot}
+Take one of Arcane Dimensions' artifacts (Sharp Shooter, Jump Boots, the Tome) or a custom key in a hand: it stays held like a Quad or a key, goes into a holster when let go there, and AD's green or yellow armour is worn by letting go of it at the chest. {tags:vr,mods} {test:sysitems2_pickups}
+Flat-screen: aim at a key, a powerup or an AD artifact out of walking reach (on a ledge) and press Grab: it is taken as a VR hand's touch takes it; a health box at full health is left where it is. {tags:flatscreen} {test:sysitems2_pickups}
+Flat-screen: in vrtesthall's pool, swim at the surface into a hanging rope (it is taken), dive and swim into it under water at Ladder In Water: At The Surface (not taken), and swim up at the pool's east wall with jump held looking up (you mantle out onto the floor) {tags:flatscreen} {test:vr_flatwater_test}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

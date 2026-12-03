@@ -1347,6 +1347,11 @@ za::Vector<Item> pageDebugReports()
             .help("vr_walljump_ent_test: a crate put ahead of you; which things a wall jump kicks off (heavy props, live "
                   "players and monsters, solid poles); a flight at the crate's face jumps off it (Wall Over Head 0) and not "
                   "at the default (a crate lower than that is a ledge). Ends \"walljump_ent_test: N passed, M failed\"."),
+        command("Flat Water Rope and Mantle Test", "map vrtesthall; god; notarget; vr_flatwater_test")
+            .help("vr_flatwater_test (flat-screen): two ropes hung in the pool; under water at Ladder In Water: At The "
+                  "Surface a rope is not taken (swum past), at Under Water Too it is; swimming at the surface one is; at the "
+                  "pool's east wall, swimming up looking up, he mantles out onto the floor. Ends "
+                  "\"vr_flatwater_test: N passed, M failed\"."),
         command("Front Kick Disarm Test", "map vrtesthall; god; notarget; vr_flat_kick_disarm_test")
             .help("vr_flat_kick_disarm_test [runs]: flat-screen, an armed grunt kicked on its weapon (moved onto the foot's "
                   "path), on the ground and in a jump, `runs` times each (3): each kick disarms it as a punch would and still "
