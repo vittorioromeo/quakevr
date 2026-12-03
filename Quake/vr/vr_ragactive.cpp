@@ -1072,7 +1072,7 @@ constexpr float staggerLeftBehind = 0.15f; // of a leg's length: a backpedal ove
 // Its balance (staggerbal; docs/vr-port/RAGDOLL_GOALS.md, "Stagger balance"):
 constexpr float staggerBearReach = 0.95f; // a planted leg's reach when it bears it (from where its hip should be)
 constexpr float staggerWiden     = 0.5f;  // a steady one's stance this much wider (aside) by the end of its steps
-constexpr float staggerRiseTime  = 0.08f; // s: its pin following the floor's rise under its feet, eased over
+constexpr float staggerRiseTime  = 0.04f; // s: its pin following the floor's rise under its feet, eased over
 constexpr float staggerDropTime  = 0.05f; // s: its pin let down for a wide stride (its legs' reach), eased over
 constexpr float staggerDropMost  = 0.3f;  // of its pelvis's height: let down that far at most for its stride
 constexpr float staggerLandNear  = 0.15f; // of a leg's length: a step's foot this near its end is put down there
