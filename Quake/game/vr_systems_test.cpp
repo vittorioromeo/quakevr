@@ -1219,6 +1219,11 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_BladePropTest_Start ();
 	}
+	// if(ask == 57) // sysauditB2: the pouch trigger while steadying, a loose blade point first and sharp, thrown tuning, the pouch by a lying gun (vr_sysauditb2_test.cpp)
+	if (ask == 57.0f)
+	{
+		qc::VR_SysAuditB2Test_Start ();
+	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))
 	{
