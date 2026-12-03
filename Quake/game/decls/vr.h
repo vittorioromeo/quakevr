@@ -3044,6 +3044,8 @@ void VR_BladePropTest_Start (); // (vr_bladeprop_test.cpp: vr_systems_test 56; C
 void VR_BladePropTest_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)
 void VR_SysHandsTest_Start (); // (vr_syshands_test.cpp: vr_systems_test 71; C++ only, no table line)
+void VR_SysHands2Test_Start (float); // (vr_syshands2_test.cpp: vr_systems_test 72-75; C++ only, no table line)
+void VR_SysHands2Test_Frame ();
 void VR_HoldPointTest_Frame ();
 void VR_MpWpnHandsTest_Start (); // (vr_mpwpnhands_test.cpp: vr_systems_test 47)
 void VR_MpWpnHandsTest_Frame ();
