@@ -78,6 +78,9 @@ Hold a gun and let a zombie or any monster hit you in melee: it can jolt the gun
 Get monsters infighting near an armed grunt: a monster's shot can knock the grunt's gun out of its hand. {tags:vr} {test:vr_agrunt_test 50}
 AD: hit a wooden breakable: it sounds and splinters as wood, not metal, and can burn. {tags:vr} {test:vr_systems_test 52}
 Hit a button that only one gun opens with that gun's butt: it opens; a punch after shooting that gun does not. {tags:vr} {test:vr_systems_test 52}
+Flat-screen or VR: with the desk seat joined, get the desk player shot near a grunt: blood drips and splashes from his own body in his tile, spatter lands on his body and gun, and gibs flying into him bloody him too, as they do for the headset player. {tags:splitscreen,multiplayer} {test:mp_coop_flatseat}
+Flat-screen or VR: with the desk seat joined, set Two-Handed Aim and a toolgun setting (snap or the Armed Humanoid loadout) from the desk player's menu: the headset player's values stay as they were, and each keeps his own after a restart. {tags:splitscreen,tools} {test:mp_coop_flatseat}
+Flat-screen or VR: with the desk seat joined, walk both players around: the rounds in each ammo pouch sway with their own player's moves only. {tags:splitscreen} {test:mp_coop_flatseat}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
