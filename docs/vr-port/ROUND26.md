@@ -19590,11 +19590,23 @@ once steady; the enforcer's lip-step slide 5.4 -> ~4 u.
     - a shoulder cone that is wider forward and inward only (an ellipse, coneY), about 60 by 30 degrees, with its
       rest direction turned forward.
   - The arm length is not the problem.
-- Round 3 (offhandreach2, 2026-12-04): batched regrip passes for all three (5 of 5 batches the same numbers):
-  grunt 8.6 -> 1.9 u, crossbow knight 16.7 -> 2.5 u, enforcer 11.6 u (unchanged, its rig's limit).
-  - Crossbow knight: its aim yields its gun arm to the regrip until the stagger hands back, then aims again
-    (`Aim::yield`, set by staggerBalance each frame; in the aim block the aim's gun goal, key 0 priority 1, is dropped
-    and aimGoals skipped). The round-1 `Aim::holdNear` line in vr_raggoals.cpp is reverted: raggoals is untouched.
+- Round 3 (offhandreach2, 2026-12-04): the batched regrip passes for all three (deterministic: the same numbers each
+  batch): grunt 8.6 -> 1.9 u, crossbow knight 16.7 -> 5.8 u (5.9 in the whole stagger batch: under 6, by a hair),
+  enforcer 11.6 u (unchanged, its rig's limit).
+  - Crossbow knight: while it regrips its aim yields (`Aim::yield`, set by staggerBalance each frame): in the aim
+    block the aim's gun goal (key 0, priority 1) is dropped, on whichever arm, and aimGoals skipped; it aims again
+    once the stagger hands back. Whichever arm: aimFrame gives the aim to the hand nearest the gun's grip, and the off
+    hand reaching the gun took it for a frame and was led off (0.30 -> 0.53 m). The round-1 `Aim::holdNear` line in
+    vr_raggoals.cpp is reverted: raggoals is untouched.
+  - The crossbow knight is chaotic here: before ragfirespring merged it ended 1.5-2.5 u off; after, 9.1 (gun arm only
+    yielding), 5.8 (any arm: kept), 10.7 (aimFrame skipped as well), 9.7 (its Gun goal at full strength), 11.0
+    (`staggerGripShiftMost` 0.6). Its gun hand reaches its place but the gun's line stays ~0.45 m (at the grip) off
+    where it was put: the wrist does not turn the long crossbow onto it. A firmer fix: its place (staggerGripPlace)
+    chosen inside its wrist's range, or the arm's way kept inside its shoulder cone as aimGoals does.
+  - stagger_test.sh's last line is now "stagger_test: N passed, M failed": run_baseline counted the old
+    "stagger_test: 0 FAIL" as a failure, so ragdoll_stagger could never be green there.
+  - Tests: ragdoll_stagger batched 3x 62/0; regrip alone 8 batches 6/0; lip 1/0; arena 1-15 PASS; targeted batch:
+    ragdoll_guard 8/0, ragdoll_liquid_active 1/0, agrunt_258 and ragdoll_climb's hknight cases the known fails.
   - Grunt: it was not "back on the grip" when it let go a second time. Its steady shove keeps it stepping (9 steps,
     leaning 20-36 degrees; ready only by the settle time), its regrip began late (1.50 s) and the regrip's own carry
     tipped it (lean 19 -> 35), unsteady 0.35 -> 0.50, over the let-go line with the hand 0.28 m off. Now, once its
