@@ -28,6 +28,13 @@ Flat-screen or VR: drop a pistol with a few rounds near an unarmed grunt: it pic
 Flat-screen: climb a rope with the axe in your main hand: the hand on the rope is closed round it (a fist, not open), and the axe's swing whooshes while you hang. {tags:flatscreen,weapons} {test:flat_rope_axe}
 Flat-screen: hanging on a rope with the axe, look down and swing: it chops the rope under your hand (you keep hanging, the end falls); climb another and look up and swing: it chops over your hand and you fall holding the piece. {tags:flatscreen,weapons} {test:flat_rope_axe}
 Flat-screen or VR: in Dawn of the Machine (MG3) map6, grab the map's own hanging rope ahead (MG's rope model) and climb it like a pole: one rope drawn, not two. {tags:vr,flatscreen,mods} {test:mg3_rope}
+Flat-screen: swim forward under water and press Escape mid-stroke: behind the menu the hands stop and no stroke sounds play; close the menu and the strokes go on from where they stopped. {tags:flatscreen} {test:flat_swim}
+Flat-screen: swing a melee weapon at the knight and press Escape mid-swing: the swing freezes behind the menu (no whoosh, no hit); close the menu and it finishes from where it stopped. {tags:flatscreen,weapons} {test:flat_melee_set}
+VR: in single player, swim a stroke or start a reload and open the menu mid-way: the body, the reload's hand moves and their sounds hold while the menu is open (your tracked hands still follow the controllers) and go on once it closes. {tags:vr} {test:tutorial_poolroom}
+Flat-screen: open the Checklist page (the corner's Checklist button): the corner buttons on the left keep their labels, and a long sub-heading is shrunk or cut to the menu's width instead of running off it. {tags:flatscreen} {test:hub_start}
+Flat-screen: in Options > Display and Graphics set Upscaling to DLSS and Frame Generation on: NVIDIA Reflex greys at once; turn Frame Generation off: Reflex is usable at once, the menu left open; set Upscaling to anything else: DLSS Mode greys. {tags:flatscreen} {test:flat_dlss_aa}
+Flat-screen: in Options > Display and Graphics > Desktop Screen try V-Sync Off, On, Adaptive and Half Rate, and Frame Rate Limit Unlimited, 60 and the "(Match Monitor)" choice: the status box's target frame rate and the game's smoothness follow each at once. {tags:flatscreen} {test:hub_start}
+Flat-screen or VR: point at a menu panel on the tutorial's wall and press its buttons and switches: each plays a short computer click or beep, not the menu's sounds; the main menu still sounds as it always did. {tags:vr,flatscreen} {test:tutorial_worldui}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
