@@ -454,6 +454,22 @@ void filterHands(TrackingState& t)
     }
 }
 
+// (menupause, his notes 2026-12-03) Whether the local game stands this frame: Host_ServerFrame's own rule for SV_Physics
+// (`pause`, the runtime's menu, splitscreen's menus, a single player game's menu, console or chat unless the menu runs
+// the game on), less the tools' holds (the ragdoll tool, Rig Studio, the harness's lockstep: their hands stay live).
+// While it stands vr_gametime stands too, so every player-driven animation timed on it (swim strokes, melee swings and
+// punches, kicks, reloads, the body's and hands' eases and IK goals) and the sounds they start hold, and go on from
+// where they were when it runs again. Multiplayer's menu does not pause: unchanged.
+bool gamePaused()
+{
+    if (!sv.active || cls.state != ca_connected)
+    {
+        return false;
+    }
+    return sv.paused || VR_RuntimeMenuPause() || VR_SeatMenusPause() ||
+           (svs.maxclients == 1 && key_dest != key_game && !VR_MenuRunsGame());
+}
+
 bool onHostError()
 {
     const bool open = playerTime.worldFrame > 0.0;
@@ -488,7 +504,11 @@ extern "C" void VR_AdvanceTime(double dt)
     }
     scaleClock.sandevistan = scaleClock.scale < 1.f && svs.maxclients == 1 &&
                              (qvr::vr_sandevistan.value != 0.f || qvr::bullettime::sandevistan());
-    if (scaleClock.scale != 1.f && !scaleClock.sandevistan)
+    if (qvr::timescale::gamePaused())
+    {
+        scaleClock.behind += dt; // (menupause: the player's animations stand with the world)
+    }
+    else if (scaleClock.scale != 1.f && !scaleClock.sandevistan)
     {
         scaleClock.behind += dt * (1.0 - static_cast<double>(scaleClock.scale));
     }

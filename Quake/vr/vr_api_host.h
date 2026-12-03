@@ -144,7 +144,7 @@ extern "C"
     void   VR_AdvanceTime(double dt); // Host_AdvanceTime, after realtime: the time scale's ease, vr_gametime
     double VR_TimeScale(void); // the game's time per real second: 1 unless slow motion (vr_timescale, single player)
     float  VR_SndRate(void);   // the sounds' playback rate: VR_TimeScale with vr_timescale_sound, else 1
-    extern double vr_gametime; // realtime slowed by the time scale (equal to it until slow motion is first used):
+    extern double vr_gametime; // realtime slowed by the time scale, standing while the local game is paused (menupause):
                                // what VR's own client simulations step and time on (the player's body: real in Sandevistan)
     double VR_PlayerMoveSpeedup(void);    // how many times faster than the world the player moves (1; Sandevistan,
                                           // vr_timescale_move_realtime: 1 over the scale)

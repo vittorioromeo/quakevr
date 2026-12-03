@@ -4636,6 +4636,11 @@ bool punching(int h)
     return t >= 0.0 && t <= punchLen(h);
 }
 
+double punchClock(int h)
+{
+    return h >= 0 && h < HAND_COUNT && punching(h) ? vr_gametime - fs().punchAt[h] : -1.0;
+}
+
 bool shoving(int h)
 {
     return h >= 0 && h < HAND_COUNT && shovingNow(h);
