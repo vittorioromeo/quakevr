@@ -1,0 +1,8 @@
+# flat_rope_spear: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The climbable ropes' hall
+# (vrropes) at its south end, the spear in the main hand (its other hand on the pole): the CUT ME rope ahead to the left.
+title Flat-screen: climb a rope holding the spear (the other hand leaves the pole for the rope, and goes back after)
+map vrropes
+god
+notarget
+give "Spear" main
+hint Walk into the CUT ME rope ahead to the left: the hand that was on the spear's pole lets go of it and takes the rope with the other. Climb a little, then jump off: that hand goes back onto the pole. Try the rocket launcher and the chainsaw too.
