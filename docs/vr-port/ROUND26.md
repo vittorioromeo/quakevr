@@ -20312,6 +20312,42 @@ Stage 3 of "less manual armed-humanoid posing" (1 Natural Arms, 2 Problems/Auto-
   under -flatscreenmode (OK in VR mode). SCNRUNSUM's "failed" count is higher than the FAIL lines (e.g. "3 run|2 failed"
   with 3 OK): a counting bug in vr_scenario.cpp's runall summary.
 
+## The pause holds the player's animations; menu fixes; V-Sync and frame rate rows; world panel sounds (branch agent/menupause, 2026-12-04)
+
+His flat-screen notes of 2026-12-03 (brief `menupause`).
+- **Pause, one rule** (`timescale::gamePaused`, vr_timescale.cpp): `vr_gametime` stands whenever the local game stands
+  (Host_ServerFrame's own rule for SV_Physics: `pause`, the runtime's menu, splitscreen's menus, a single player game's
+  menu, console or chat unless the menu runs the game on), less the tools' holds (the ragdoll tool, Rig Studio, the
+  harness's lockstep keep their hands live). Every player-driven animation timed on it stands with it and goes on from
+  where it was: swim strokes and their sounds, punches and weapon swings, kicks, reloads, the body's and hands' eases
+  and IK goals (each steps on `vr_gametime - last`: 0 while paused). The world's own pause (QC, `time`) was already
+  there. Multiplayer's menu does not pause: unchanged. Tracked VR hands still follow the controllers (their poses are
+  the runtime's); only their eases and the timed animations stand.
+- **Checklist sidebar** (vr_menu.cpp `headerFit`): a section header wider than the content column (vr_menu_column_width)
+  shrinks to fit, 8 pixels at the least, then is cut with "..". The checklist's sub-headings ("## ..." lines up to 130
+  characters) reached far left of the column and the corner's buttons fell back to icons. `menu_vr pos` prints the
+  content's left, the rows', the help's and the corner column's extent and whether its labels show.
+- **Live rows** (vr_menu_settings.inc `aaRowsState`): the page is built again when the upscaler's choice or Frame
+  Generation running changes, so NVIDIA Reflex greys and ungreys at once; DLSS Mode is dimmed unless Upscaling is DLSS
+  (`dlssModeOff`, `dlss::picked`).
+- **V-Sync and Frame Rate Limit** (Display and Graphics > Desktop Screen, flat only; `vsyncRow`, `fpsLimitRow`): V-Sync
+  Off / On / Adaptive (vid_vsync -1: SDL's adaptive swap; through the D3D12 bridge it presents as On) / Half Rate (2);
+  Frame Rate Limit Unlimited (host_maxfps 0), 30..500 and the monitor's rate labelled "(Match Monitor)". In a headset
+  the rows are hidden (the headset paces). Note: host_maxfps not 0 still caps a headset's frames (Host_GetFrameInterval,
+  unchanged): a low limit set here carries into VR, as Ironwail's Display screen's always did.
+- **World UI sounds** (vr_menuui.cpp `VR_MenuLocalSound`, hooked at S_LocalSound's top): while a world panel is the
+  menu acted on, the menu's move, press, step and refusal sounds play `sound/vr/worldui_{move,select,adjust,deny}.wav`
+  (synthesized: Misc/quakevr/make_worldui_sounds.py; a tick, a two-tone beep, a click-blip, a low buzz). The menu's own
+  sounds elsewhere are unchanged.
+- **Checklist**: the walk-over-guns line now checks nothing is picked up, holstered or turned into ammo; the shell-box
+  line checks a carried box is taken into the pack once it has room (flat_stow_ammo gives 100 shells first).
+- **Tests**: `vr_menupause_test` (vr_menupause.cpp; -flatscreenmode, vrtesthall, the axe held: `impulse 152; impulse
+  241`) 8/0: the swing's clock and hand stand a second with the menu open and go on after it closes; the stroke's
+  phase, its sounds and the free hand stand two seconds, then stroke on. `menu_vr graphicsrowstest` 8/0. `vr_worldui_test`
+  22/0 (a new check: the click's sound is the panel's own).
+- **Files**: vr_timescale.cpp/.hpp, vr_menupause.cpp/.hpp, vr_flatswim, vr_flatplay (punchClock), vr_menu.cpp,
+  vr_menu_settings.inc, vr_menu_internal.hpp, vr_dlss.cpp/.hpp, vr_menuui.cpp/.hpp, vr_worldui.cpp, snd_dma.c,
+  vr_api_content.h; review/menupause/ (checklist_sidebar_before.png, checklist_sidebar_labels.png, graphics_rows.png).
 ## ropes3: flat rope climb with a blade: its whoosh, the hand on the rope closed, cutting the rope he climbs; MG3's rope (branch agent/ropes3, 2026-12-04)
 
 His flat notes (2026-12-03): no swinging sound with the axe on a rope; the rope hand open; unable to cut the rope he

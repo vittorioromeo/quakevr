@@ -388,7 +388,12 @@ unsigned resizeIdles()
 
 bool chosen(bool full)
 {
-    return static_cast<int>(vr_flat_upscale.value) == kUpscaleDlss && !reason(full);
+    return picked() && !reason(full);
+}
+
+bool picked()
+{
+    return static_cast<int>(vr_flat_upscale.value) == kUpscaleDlss;
 }
 
 float scale()
