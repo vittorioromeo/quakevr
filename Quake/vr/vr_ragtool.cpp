@@ -5,6 +5,7 @@
 // the console lists and the presets follow.
 
 #include "vr_ragtool.hpp"
+#include "vr_deathstudio.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -363,6 +364,21 @@ const ragtool::Param params[] = {
     {GroupDeath, "vr_ragdoll_active_crawl_force", "Crawl Force", 0.f, 4.f, 0.05f, "%.2f", false},
     {GroupDeath, "vr_ragdoll_active_writhe", "Writhe", 0.f, 3.f, 0.05f, "%.2f", false},
     {GroupDeath, "vr_ragdoll_active_dismember_time", "Dismembered Time (s)", 0.f, 10.f, 0.25f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_baked", "Death Animation (Chance)", 0.f, 1.f, 0.05f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_proc_push", "Topple Push (m/s)", 0.f, 8.f, 0.1f, "%.1f", false},
+    {GroupDeath, "vr_ragdoll_active_proc_steps", "Stumble Steps", 0.f, 6.f, 1.f, "%.0f", false},
+    {GroupDeath, "vr_ragdoll_active_proc_collapse", "Collapse Time", 0.2f, 3.f, 0.05f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_proc_light", "Force: Nails, Small Hits", 0.f, 2.f, 0.05f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_proc_shot", "Force: Shotguns", 0.f, 2.f, 0.05f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_proc_blast", "Force: Explosions", 0.f, 3.f, 0.05f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_proc_melee", "Force: Blunt Melee", 0.f, 2.f, 0.05f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_proc_blade", "Force: Blades", 0.f, 2.f, 0.05f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_death_air", "Falling Flail", 0.f, 2.f, 0.05f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_twitch_chance", "Twitch (Chance)", 0.f, 1.f, 0.05f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_twitch", "Twitches", 0.f, 8.f, 1.f, "%.0f", false},
+    {GroupDeath, "vr_ragdoll_active_twitch_strength", "Twitch Strength", 0.f, 3.f, 0.05f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_fire_death", "Burning Death", 0.f, 2.f, 0.05f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_poison_death", "Poison Death", 0.f, 2.f, 0.05f, "%.2f", false},
     {GroupStruggle, "vr_struggle_strength", "Strength", 0.f, 3.f, 0.05f, "%.2f", false},
     {GroupStruggle, "vr_struggle_speed", "Speed", 0.2f, 3.f, 0.05f, "%.2f", false},
     {GroupStruggle, "vr_struggle_variation", "Variation", 0.f, 1.f, 0.05f, "%.2f", false},
@@ -1358,8 +1374,9 @@ extern "C" void VR_RagtoolOverlay(void)
 {
     // (Show Disarm Volumes', Show Directional Parry's lines too; and Show Melee Arcs', Show Aim Cones' and Show Melee
     // Blades': queued by the view in flatscreen play as in a headset's, drawn by none, his report 2026-11-25.)
-    const bool debugLines = tool.on || disarmviz::on() || dirparryviz::on() || vr_enemy_melee_arc_show.value != 0.f ||
-                            vr_enemy_aim_show.value != 0.f || vr_debug_melee_blades.value != 0.f ||
+    const bool debugLines = tool.on || qvr::deathstudio::linesOn() || disarmviz::on() || dirparryviz::on() ||
+                            vr_enemy_melee_arc_show.value != 0.f || vr_enemy_aim_show.value != 0.f ||
+                            vr_debug_melee_blades.value != 0.f ||
                             flatkick::spotShown(); // (kickspot: Show Front Kick Spot's)
     if (!debugLines || vrActive())
     {
@@ -1375,6 +1392,10 @@ extern "C" void VR_RagtoolOverlay(void)
 // Host_ServerFrame: nonzero while the tool holds the game still (paused, no step left to run).
 extern "C" int VR_RagtoolHolds(void)
 {
+    if (qvr::deathstudio::holds())
+    {
+        return 1; // (the Death Studio's pause: its steps run)
+    }
     if (!tool.on || !tool.paused)
     {
         return 0;

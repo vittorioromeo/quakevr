@@ -3452,6 +3452,8 @@ QVR_CVAR(vr_posestudio_live_walk, "1", CVAR_NONE)    // ... paused: 1 the sticks
 QVR_CVAR(vr_posestudio_panel, "", CVAR_ARCHIVE)       // the Pose Studio's panel where you put it (its handle: grip to move it), from your head's place and yaw: forward left up (metres), pitch yaw roll (degrees); empty: the default place (Recentre)
 QVR_CVAR(vr_posestudio_panel_folded, "0", CVAR_ARCHIVE) // ... 1 folded to its handle bar (Fold / Unfold)
 QVR_CVAR(vr_agarms_pole_key, "10", CVAR_NONE)          // vr_agarms: an elbow's pole set by a Pose Studio key (its share 1) weighed this much against its wrist's comfort and its limits (4 before: it drifted off where it was put)
+QVR_CVAR(vr_agarms_natural, "0", CVAR_NONE)           // vr_agarms (rigauto1): 1 the natural arm solve: costs scaled by arm length, a softer wrist, the elbow's way from where the hand is, a real clavicle share (up, down, forward, back beyond comfortable reach) and a chest share of two-handed holds; 0 the solve before (the Rig Studio's Display > Natural Arms)
+QVR_CVAR(vr_agarms_chest_most, "6", CVAR_NONE)        // ... the chest turned at most this much (degrees; its pitch two thirds of it) toward a two-handed hold's grips beyond comfortable reach; 0 none
 // Armed humanoids' weapon holds (vr_agholds.inc; Combat > Armed Grunts > Weapon Holds): vr_agrunt_hold_<kind>_<weapon>
 // 0 Auto, 1 One-Handed, 2 Two-Handed (vr_agrunt_enforcer_one_hand, retired, is Auto's enforcer pistols in one hand).
 // A gun's pose category (QVR_AGGUN): vr_agrunt_posecat_<kind>_<weapon> 0 Auto, 1 Rifle, 2 Pistol, 3 Shoulder Launcher,
@@ -4017,9 +4019,35 @@ QVR_CVAR(vr_ragdoll_active, "1", CVAR_ARCHIVE | QVR_RULE)        // a dying grun
 QVR_CVAR(vr_ragdoll_active_wound, "0.7", CVAR_ARCHIVE | QVR_RULE)  // the chance a monster killed by a blow to the body or a limb holds the wound with a free hand
 QVR_CVAR(vr_ragdoll_active_crawl, "0.25", CVAR_ARCHIVE | QVR_RULE) // the chance a humanoid lying face down after his death crawls on before going limp
 QVR_CVAR(vr_ragdoll_active_crawl_time, "3", CVAR_ARCHIVE | QVR_RULE) // s: how long he crawls
+// Procedural deaths (deathproc; vr_ragactive_death.cpp, ROUND26.md "deathproc"): the death animation's chance, the reel's
+// force by the killing blow's kind, the airborne flail, the twitches, the fire and poison deaths. The Ragdoll Tool's Death.
+QVR_CVAR(vr_ragdoll_active_baked, "0.2", CVAR_ARCHIVE | QVR_RULE) // the chance his baked death animation drives an active death; else (0: always) a procedural one: reeling from the killing blow's way, stumbling, a hand to the wound, his knees giving, toppling the way it drove him
+QVR_CVAR(vr_ragdoll_active_proc_push, "2.5", CVAR_ARCHIVE | QVR_RULE) // m/s: a procedural death's topple, his chest's push along the blow at force 1 (a point-blank super shotgun's); his pelvis a third
+QVR_CVAR(vr_ragdoll_active_proc_steps, "3", CVAR_ARCHIVE | QVR_RULE) // the most stumbling steps of a procedural death (a light blow's: a nail's); fewer the harder the blow, none at force 1
+QVR_CVAR(vr_ragdoll_active_proc_collapse, "1", CVAR_ARCHIVE | QVR_RULE) // times how long his knees take to give after the steps (a light blow's slower, a heavy one's quick)
+QVR_CVAR(vr_ragdoll_active_proc_light, "0.3", CVAR_ARCHIVE | QVR_RULE) // a procedural death's force from nails, lightning and other small hits (times their damage over 20)
+QVR_CVAR(vr_ragdoll_active_proc_shot, "1", CVAR_ARCHIVE | QVR_RULE) // ... from shotgun pellets (their damage over 50, less with distance: point-blank 64 units, a quarter by 512)
+QVR_CVAR(vr_ragdoll_active_proc_blast, "1.2", CVAR_ARCHIVE | QVR_RULE) // ... from explosions (their damage over 80: the blast's falloff is the distance), launched with spin and the airborne flail
+QVR_CVAR(vr_ragdoll_active_proc_melee, "0.8", CVAR_ARCHIVE | QVR_RULE) // ... from blunt blows, fists, props and bashes (their damage over 40)
+QVR_CVAR(vr_ragdoll_active_proc_blade, "0.4", CVAR_ARCHIVE | QVR_RULE) // ... from blades and the chainsaw (their damage over 40): little push, more stumbling
+QVR_CVAR(vr_ragdoll_active_death_air, "1", CVAR_ARCHIVE | QVR_RULE) // a dying body falling from a height or blown up flails its limbs in the air (times vr_ragdoll_active_air_flail); 0 none
+QVR_CVAR(vr_ragdoll_active_twitch_chance, "0.7", CVAR_ARCHIVE | QVR_RULE) // the chance a body twitches after it settles (not a headshot's, not a gib)
+QVR_CVAR(vr_ragdoll_active_twitch, "3", CVAR_ARCHIVE | QVR_RULE) // how many weakening spasms then (a poisoned body's three more)
+QVR_CVAR(vr_ragdoll_active_twitch_strength, "1", CVAR_ARCHIVE | QVR_RULE) // their strength (the first's; each after it weaker)
+QVR_CVAR(vr_ragdoll_active_fire_death, "1", CVAR_ARCHIVE | QVR_RULE) // burnt to death (a burn's ticks, a pyro's flame): frantic flailing and patting himself as he staggers, then rolling on the floor; its strength and length (0 none)
+QVR_CVAR(vr_ragdoll_active_poison_death, "1", CVAR_ARCHIVE | QVR_RULE) // poisoned to death (the fumigator's poison): doubling over clutching his throat and stomach, convulsing as his knees give; its strength (0 none)
 QVR_CVAR(vr_ragdoll_active_crawl_back, "1", CVAR_ARCHIVE | QVR_RULE) // one to crawl lying on his back: 1 no roll onto his front, a dying cockroach's flail (limbs pawing the air, rocking, weakening) then limp; 0 rolls over and crawls
 QVR_CVAR(vr_ragdoll_active_dismember, "1", CVAR_ARCHIVE | QVR_RULE) // a dying monster losing a limb reacts: his free hand to the stump and a writhe, on one leg a try at keeping his balance before he falls, with no legs a crawl on his arms; 0: as any death
 QVR_CVAR(vr_test_cut, "0", CVAR_NONE)                   // n: a sword's cut at the nearest monster's left arm (1), right arm (2), left leg (3), right leg (4), both legs (5), left forearm (6), left shin (7), head (8): the live one nearest you killed by it, or with n + 10 the dead one nearest you (QC vr_limbs_test.qc VR_TestCut_Frame; the active ragdolls' dismemberment tests)
+// The Death Studio's multipliers on a dying humanoid's drive (vr_deathstudio.cpp; vr_ragactive.cpp deathGains, read
+// in one place): 1 each, the death as it was.
+QVR_CVAR(vr_ragdoll_active_death_intensity, "1", CVAR_ARCHIVE | QVR_RULE) // times every dying muscle's strength (all channels; 0 limp .. 3)
+QVR_CVAR(vr_ragdoll_active_death_duration, "1", CVAR_ARCHIVE | QVR_RULE) // times the death's timeline: the muscles' fade, the pelvis pin's, the crawl, the ledge hang, the writhe, the paddle and flail (0.2 .. 5)
+QVR_CVAR(vr_ragdoll_active_death_force, "1", CVAR_ARCHIVE | QVR_RULE) // times the death's forces: the blow's throw (his body's motion as his drive begins), the pelvis pin, the crawl's pull (0 .. 4)
+QVR_CVAR(vr_ragdoll_active_death_legs, "1", CVAR_ARCHIVE | QVR_RULE) // times the dying legs' strength (with death_intensity)
+QVR_CVAR(vr_ragdoll_active_death_torso, "1", CVAR_ARCHIVE | QVR_RULE) // ... the torso's (the spine, the pelvis, a tail)
+QVR_CVAR(vr_ragdoll_active_death_arms, "1", CVAR_ARCHIVE | QVR_RULE) // ... the arms'
+QVR_CVAR(vr_ragdoll_active_death_head, "1", CVAR_ARCHIVE | QVR_RULE) // ... the neck's and jaw's
 QVR_CVAR(vr_ragdoll_active_liquids, "1", CVAR_ARCHIVE | QVR_RULE) // dying in water (drowned, or falling in soon after his death) he paddles and kicks, his head held up, weakening as he drowns; in lava or slime he flails, short and violent; then limp; 0: his death in a liquid as on land
 QVR_CVAR(vr_ragdoll_active_debug, "0", CVAR_NONE)      // 1: each driven ragdoll's targets drawn over it (green as strong as the joint is, grey limp), its pelvis pin (yellow) and its hands' and feet's goals (red) (Debug > Logs)
 QVR_CVAR(vr_ragdoll_active_trace, "0", CVAR_NONE)       // n: every n-th frame a `ragtrace` line per driven ragdoll (its pelvis, the joints' error from the animation per channel, their strength, its energy; the tests)

@@ -14,6 +14,8 @@
 #include "vr_rigstudio.hpp"
 #include "vr_rigstudio_internal.hpp"
 #include "vr_text3d.hpp"
+#include "cvar.h"
+#include "cvars/vr_cvars_agarms.hpp" // (the Display page's Natural Arms: vr_agarms_natural)
 #include "vr_testkit.hpp"
 
 #include "q_defs.h"
@@ -1281,6 +1283,8 @@ void drawBar()
             return st.ikTargets ? "IK: On" : "IK: Off";
         case 7:
             return st.autoKey ? "Auto Key: On" : "Auto Key: Off";
+        case 8:
+            return vr_agarms_natural.value != 0.f ? "Natural Arms: On" : "Natural Arms: Off"; // (vr_agarms_natural, rigauto1)
         case 9:
             return "< Pose";
         case 10:
@@ -1829,6 +1833,9 @@ void displayPress(int slot)
             break;
         case 7:
             st.autoKey = !st.autoKey;
+            break;
+        case 8:
+            Cvar_SetValueQuick(&vr_agarms_natural, vr_agarms_natural.value != 0.f ? 0.f : 1.f);
             break;
         case 9:
         case 11:

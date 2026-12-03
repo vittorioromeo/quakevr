@@ -117,6 +117,16 @@ void climbFrame(State& s, const Parts& p, const Context& c, float L);
 // vr_ragactive_cut.cpp
 void dismemberFrame(State& s, const Parts& p, const Context& c, float t);
 
+// Procedural deaths, the airborne flail, twitches, fire and poison deaths (vr_ragactive_death.cpp): set up after
+// beginDeath's own (its fades, the wound's hand); each frame after deathFrame's stumble and wound; whether one still
+// needs the drive (its strengths faded).
+void               procBegin(State& s, const Parts& p, const DeathInfo& di, double now);
+void               procFrame(State& s, const Parts& p, const Context& c, float t);
+[[nodiscard]] bool deathPending(const State& s, double now);
+// (vr_ragactive.cpp's, for it: a cockroach's flail on his back, the airborne flail's limbs.)
+void deathBackFlail(State& s, const Parts& p, const Context& c);
+void deathFlailLimbs(State& s, const Parts& p, float k, float since);
+
 // (vr_ragactive.cpp, shared with the goals) A limb's reach (two-bone IK) to its Reach's goal as its bones' targets; a
 // way in a bone's rest axes as {bend, twist} and back; a bone's turn kept within its joint's range.
 void reachTargets(const State& s, const Parts& p, int limb, za::Array<glm::quat, ragdoll::maxBones>& target);

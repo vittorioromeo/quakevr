@@ -14,6 +14,7 @@
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
 #include "vr_box3d.hpp"
+#include "cvars/vr_cvars_agarms.hpp" // (rigauto1's contact sheets: vr_agarms_natural)
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "strl_fn.h"
 #include "common.h"
@@ -183,9 +184,14 @@ struct Qol
     // Problems
     za::Vector<Row> rows;
     bool            scanning{false};
-    int             scanClassI{0}, scanPoseI{0}, scanPhase{0}, scanWait{0}, scanOnly{-1}, scanCount{0};
-    int             scanPoses[agpose::NumPoses]{};
-    int             scanNp{0};
+    bool scanDump{false}; // (rigauto1: `vr_rigstudio_qol scandump`: every key's measures printed, rigqol key:)
+    // (rigauto1's contact sheets: `shot <class> <pose> <phase> <natural>` queued, `shots` takes each settled grid's
+    // screenshot in turn, then says "rigqol shots: done")
+    int shotSpec[32][4]{};
+    int shotN{0}, shotI{-1}, shotWait{0};
+    int scanClassI{0}, scanPoseI{0}, scanPhase{0}, scanWait{0}, scanOnly{-1}, scanCount{0};
+    int scanPoses[agpose::NumPoses]{};
+    int scanNp{0};
     // Jump to: the pose wanted once the subject holds the kind and class
     int                  jumpKind{-1}, jumpClass{-1}, jumpPose{-1}, jumpPhase{0}, jumpWait{0};
     Modal                modal;
@@ -697,6 +703,32 @@ void scanTick()
             {
                 record(g.kind, klass, q.holdPose, q.holdPhase, rigstudioQolMeasure(g.note, worst, false), worst, false);
                 q.scanCount++;
+                if (q.scanDump)
+                {
+                    // (old vs new solves compared offline: each hand's reach, push, wrist, elbow off its pole and why,
+                    // the IK stretch; the off hand's slide on its second grip, -1 none; vr_agarms_natural)
+                    const agarms::Placed& P = g.note.placed;
+                    Con_Printf(
+                        "rigqol key: %d %d %d %d: reach %.2f %.2f push %.2f %.2f wrist %.1f %.1f pole %.1f %.1f "
+                        "why %d %d grip %.2f stretch %.3f %.3f\n",
+                        g.kind,
+                        klass,
+                        q.holdPose,
+                        q.holdPhase,
+                        static_cast<double>(P.reach[0]),
+                        static_cast<double>(P.reach[1]),
+                        static_cast<double>(P.pushed[0]),
+                        static_cast<double>(P.pushed[1]),
+                        static_cast<double>(P.wrist[0]),
+                        static_cast<double>(P.wrist[1]),
+                        static_cast<double>(P.poleOff[0]),
+                        static_cast<double>(P.poleOff[1]),
+                        P.poleWhy[0],
+                        P.poleWhy[1],
+                        static_cast<double>(g.note.t.second ? worst[4] : -1.f),
+                        static_cast<double>(P.stretch[0]),
+                        static_cast<double>(P.stretch[1]));
+                }
             }
         }
         // (the next key: a strike's three named phases, a stance's one)
@@ -2332,9 +2364,10 @@ void qol_f()
 {
     const char* a   = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     const auto  arg = [](int i) { return Cmd_Argc() > i ? Q_atoi(Cmd_Argv(i)) : 0; };
-    if (!ZA_STRCMP(a, "scan"))
+    if (!ZA_STRCMP(a, "scan") || !ZA_STRCMP(a, "scandump"))
     {
         scanStart(Cmd_Argc() > 2 ? arg(2) : -1);
+        q.scanDump = !ZA_STRCMP(a, "scandump");
     }
     else if (!ZA_STRCMP(a, "autofix"))
     {
@@ -2372,6 +2405,28 @@ void qol_f()
     {
         qolPickClass(arg(2));
     }
+    else if (!ZA_STRCMP(a, "hold") && Cmd_Argc() > 3)
+    {
+        // (rigauto1's contact sheets: the Compare grid in class <c>'s pose <p> (a strike's phase <ph>), the Pose Keys tool)
+        st.tool = Tool::PoseKeys;
+        q.grid  = true;
+        qolPickClass(arg(2));
+        st.pdPose  = za::clamp(arg(3), 0, agpose::NumPoses - 1);
+        st.pdPhase = za::max(0, arg(4));
+    }
+    else if (!ZA_STRCMP(a, "shot") && Cmd_Argc() > 5 && q.shotN < 32)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            q.shotSpec[q.shotN][i] = arg(2 + i);
+        }
+        q.shotN++;
+    }
+    else if (!ZA_STRCMP(a, "shots"))
+    {
+        q.shotI    = 0;
+        q.shotWait = 0;
+    }
     else if (!ZA_STRCMP(a, "nudge") && Cmd_Argc() > 4)
     {
         (void)nudge(glm::vec3{static_cast<float>(Q_atof(Cmd_Argv(2))),
@@ -2385,7 +2440,7 @@ void qol_f()
     else
     {
         Con_Printf(
-            "vr_rigstudio_qol scan [class] | autofix | ghost [0 shipped|1 before the edit|2 previous key|3 another kind] | ab | grid 0|1 | "
+            "vr_rigstudio_qol scan [class] | scandump [class] | hold <class> <pose> [phase] | autofix | ghost [0 shipped|1 before the edit|2 previous key|3 another kind] | ab | grid 0|1 | "
             "ortho 0|1 | isolate 0|1 | step kind|class|key <-1|1> | class <n> | nudge x y z | snapshot save|restore <name>\n");
     }
 }
@@ -2689,12 +2744,74 @@ void qolWindows()
     snapsWindow();
 }
 
+// rigauto1's contact sheets: each queued shot's grid held (its class, pose, phase; vr_agarms_natural as given), settled
+// (every grid humanoid's note fresh, settleFrames and as many again after its hold), its screenshot taken; then the next.
+void shotTick()
+{
+    if (q.shotI < 0 || q.scanning)
+    {
+        return;
+    }
+    if (q.shotI >= q.shotN)
+    {
+        Con_Printf("rigqol shots: done (%d)\n", q.shotN);
+        q.shotI = -1;
+        q.shotN = 0;
+        return;
+    }
+    const int* s = q.shotSpec[q.shotI];
+    if (q.shotWait++ == 0)
+    {
+        Cvar_SetValueQuick(&vr_agarms_natural, static_cast<float>(s[3]));
+        st.tool = Tool::PoseKeys;
+        q.grid  = true;
+        qolPickClass(s[0]);
+        st.pdPose  = za::clamp(s[1], 0, agpose::NumPoses - 1);
+        st.pdPhase = za::max(0, s[2]);
+        return;
+    }
+    int       fresh = 0;
+    glm::vec3 lo = st.note.space.origin, hi = st.note.space.origin;
+    for (int i = 0; i < q.gridCount; i++)
+    {
+        fresh += q.g[i].noteFrame >= 0 && host_framecount - q.g[i].noteFrame <= 5 ? 1 : 0;
+        lo = glm::min(lo, q.g[i].note.space.origin);
+        hi = glm::max(hi, q.g[i].note.space.origin);
+    }
+    // (the whole grid in view, from the front, the windows out of the way)
+    st.cam.focus = (lo + hi) * 0.5f + glm::vec3{0.f, 0.f, 26.f};
+    st.cam.dist  = za::max(60.f, glm::length(hi - lo) * 0.6f + 30.f);
+    st.cam.pitch = 6.f;
+    st.cam.yaw   = 150.f; // (the row across the view, from its front-left)
+    if (!q.isolate)
+    {
+        q.isolate = true; // (the world's signs out of the way)
+        applyWorld();
+    }
+    st.showTools = st.showOutliner = st.showProps = st.showTimeline = st.showSequence = false;
+    if (q.gridClass != s[0] || q.gridCount == 0 || fresh < q.gridCount || host_framecount - q.holdSince <= 2 * settleFrames)
+    {
+        if (q.shotWait > 2000)
+        {
+            Con_Printf("rigqol shot %d: timed out\n", q.shotI);
+            q.shotI++;
+            q.shotWait = 0;
+        }
+        return;
+    }
+    Con_Printf("rigqol shot %d: class %d pose %d phase %d natural %d\n", q.shotI, s[0], s[1], s[2], s[3]);
+    Cbuf_AddText("screenshot\n");
+    q.shotI++;
+    q.shotWait = 0;
+}
+
 void qolFrame()
 {
     if (!st.open)
     {
         return;
     }
+    shotTick();
     // (the grid's hold follows the window's key while not scanning)
     if (!q.scanning)
     {

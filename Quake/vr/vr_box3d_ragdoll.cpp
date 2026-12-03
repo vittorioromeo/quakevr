@@ -151,6 +151,18 @@ const Tunable* const groupLimitCvars[ragactive::channelCount] =
 }
 } // namespace
 
+bool activeClassNamed(const char* classname)
+{
+    for (const ActiveClass& c : activeClasses)
+    {
+        if (!ZA_STRCMP(classname, c.classname))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 [[nodiscard]] const ActiveClass* activeClassOf(const edict_t* ent)
 {
     const char* classname = PR_GetString(ent->v.classname);
@@ -756,6 +768,10 @@ namespace
 // vr_ragdoll_active_seed.
 [[nodiscard]] za::U32 deathSeed(int num)
 {
+    if (const ragtest::Force* f = ragtest::forced(num); f && f->seeded)
+    {
+        return f->seed; // (the Death Studio's Replay: the same roll again)
+    }
     return static_cast<za::U32>(num) * 2654435761u ^ static_cast<za::U32>(qcvm->time * 72.0) ^
            static_cast<za::U32>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 40503u;
 }
@@ -798,13 +814,32 @@ void startActiveDeath(edict_t*         ent,
     di.seed               = deathSeed(num);
     const ActiveClass* ac = activeClassOf(ent);
     di.crawler            = ac && ac->crawls;
-    // A test's (vr_ragdoll_act): the wound's and the crawl's chances sure, or no pin, for this death alone.
+    // The killing blow (QC's .vr_death_kind, .vr_death_dmg, .vr_death_from: combat.cpp VR_Ragdoll_NoteDeathBlow), for a
+    // procedural death's reel (vr_ragactive_death.cpp).
+    int             blowKind = static_cast<int>(fieldFloatOr(ent, fields().vr_death_kind, -1.f));
+    float           blowDmg  = fieldFloatOr(ent, fields().vr_death_dmg, 0.f);
+    const glm::vec3 from     = fields().vr_death_from >= 0 ? fieldVec(ent, fields().vr_death_from) : glm::vec3{0.f};
+    float           blowDist = glm::length(from);
+    // A test's (vr_ragdoll_act): the wound's and the crawl's chances sure, or no pin, for this death alone; a blow of its
+    // own (its kind, damage and distance, from where the real one came), the death animation sure or none, twitches.
     if (const ragtest::Force* f = ragtest::forced(num))
     {
-        di.sureWound = f->wound;
-        di.sureCrawl = f->crawl;
-        di.noPin     = f->noPin;
+        di.sureWound  = f->wound;
+        di.sureCrawl  = f->crawl;
+        di.noPin      = f->noPin;
+        di.baked      = f->baked;
+        di.sureTwitch = f->twitch;
+        if (f->blowKind >= -1)
+        {
+            blowKind = f->blowKind;
+            blowDmg  = f->blowDmg;
+            blowDist = f->blowDist;
+        }
     }
+    di.blow     = ragactive::deathBlowOf(blowKind);
+    di.blowDmg  = blowDmg;
+    di.blowDist = blowDist;
+    di.blowFrom = glm::length(from) > 1e-3f ? glm::normalize(from) * (blowDist / world->m2u) : glm::vec3{0.f};
     ragactive::beginDeath(r.active, parts, di, qcvm->time);
     if (vr_debug_ragdoll.value)
     {

@@ -1591,8 +1591,13 @@ constexpr ShippedRow shipped[] = {
 };
 // clang-format on
 
-// QC's grunt-made fit of each kind (vr_armedmon.qc VR_AM_Row: vr_am_fit_scale): a place on the grunt times this is the
-// enforcer's.
+// The keys' fit of each kind: a key's places made on the grunt times this are this kind's (fitKey: the followed kind's
+// keys for a kind without its own row, and the Pose Studio's Copy to the other kind). Not QC's vr_am_fit_scale
+// (vr_armedmon.cpp VR_AM_Row, which fits the procedural base pose, not the keys): they began alike, but the death
+// knight's 1.15 up was measured for his keys (archive/ROUND23.md "Death knights as armed humanoids"; QC's base: 1) and the
+// enforcer's row here (QC's: 0.85 1.3 0.9) is read only by Copy to the other kind (the enforcer ships his own keys).
+// Live today: the knight's and the death knight's (they follow the grunt's keys where they have none): changing them
+// moves his poses (rigauto1, ROUND26.md: left as they are).
 // (the death knight: his shoulders 26.5 apart (the grunt's 18.4, the enforcer's 24), his arm 16.4 (15.2, 15))
 constexpr glm::vec3 fitScale[agpose::numKinds] =
     {glm::vec3{1.f, 1.f, 1.f},
@@ -1645,7 +1650,9 @@ struct Entry
     agpose::Key k;
 };
 
-constexpr int maxEntries = 512;
+// (rigauto1: was 512, and an edit past it was dropped silently, its old value with it: now room for every key of every
+// kind several times over, and one past it refused out loud, roomFor, its old value kept)
+constexpr int maxEntries = 8192;
 
 struct AgposeState
 {
@@ -1657,6 +1664,18 @@ struct AgposeState
     agpose::Key       previewKey;
 };
 AgposeState agposeState;
+
+// Room for one more saved edit (code `c`'s); none: said in the console and on screen, the edit not saved (never dropped
+// silently: rigauto1).
+[[nodiscard]] bool roomFor(int c)
+{
+    if (static_cast<int>(agposeState.over.size()) < maxEntries)
+    {
+        return true;
+    }
+    Con_Printf("\x02Pose keys: %d saved edits, the most: key %d NOT saved (promote or reset some keys)\n", maxEntries, c);
+    return false;
+}
 
 // questopt5-7: bumped by vr_agrunt_poses' / vr_agrunt_ik_stretch's callbacks (registerCommands): parse() and
 // parseStretch() compare the whole string (long with many keys) only after a change, not at every key lookup
@@ -1717,6 +1736,10 @@ void agposeParse()
             break;
         }
         p = semi + 1;
+    }
+    if (*p && static_cast<int>(agposeState.over.size()) >= maxEntries)
+    {
+        Con_Printf("\x02Pose keys: vr_agrunt_poses has more than %d saved edits: the rest NOT read\n", maxEntries);
     }
 }
 
@@ -2462,7 +2485,7 @@ void makeOverride(int kind, int klass, int pose)
     agposeParse();
     dropCode(noOverrideCode(kind, klass, pose));
     dropCode(code(kind, klass, pose, 0));
-    if (static_cast<int>(agposeState.over.size()) < maxEntries)
+    if (roomFor(code(kind, klass, pose, 0)))
     {
         agposeState.over.pushBack(Entry{code(kind, klass, pose, 0), shared});
     }
@@ -2479,7 +2502,7 @@ void removeOverride(int kind, int klass, int pose)
     dropCode(code(kind, klass, pose, 0));
     dropCode(noOverrideCode(kind, klass, pose));
     Key k;
-    if (shippedOverride(kind, klass, pose, k) && static_cast<int>(agposeState.over.size()) < maxEntries)
+    if (shippedOverride(kind, klass, pose, k) && roomFor(noOverrideCode(kind, klass, pose)))
     {
         agposeState.over.pushBack(Entry{noOverrideCode(kind, klass, pose), Key{}}); // (its shipped override set aside)
     }
@@ -2566,8 +2589,19 @@ void set(int c, const Key& k)
     Key ship;
     const bool hasShip = isClassShared(c) ? shippedOverride(kindOf(c), classOf(c), poseOf(c), ship) : shippedOf(c, ship);
     const bool keep = isClassShared(c) && !hasShip;
+    const bool want = keep || !same(c, r, hasShip ? ship : Key{});
+    // (its old entry dropped only where the new one takes its room, or the new one is the shipped value: rigauto1)
+    bool had = false;
+    for (const Entry& e : agposeState.over)
+    {
+        had = had || e.code == c;
+    }
+    if (want && !had && !roomFor(c))
+    {
+        return; // (refused out loud; nothing changed)
+    }
     dropCode(c);
-    if ((keep || !same(c, r, hasShip ? ship : Key{})) && static_cast<int>(agposeState.over.size()) < maxEntries)
+    if (want)
     {
         agposeState.over.pushBack(Entry{c, r});
     }
@@ -2876,7 +2910,7 @@ int migrateCategories(int* widened)
     }
     for (const Entry& a : added)
     {
-        if (static_cast<int>(agposeState.over.size()) < maxEntries)
+        if (roomFor(a.code))
         {
             agposeState.over.pushBack(a);
         }
