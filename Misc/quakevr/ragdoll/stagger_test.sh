@@ -45,9 +45,10 @@ PRE="sv_random_seed ${SEED:-7};map vrfiringrange;wait30;god;notarget;developer 1
 OUT="$TREE/scratch/stagger_test_out.txt"
 mkdir -p "$TREE/scratch"
 FAILS=0
+PASSES=0
 run() { tb_run_sh -Script "$1" -Filter "$2" -Timeout 600 2>&1 | tr -d '\r'; }
 verdict() { # verdict <ok 0/1> <what>
-    if [ "$1" = 1 ]; then echo "  PASS $2"; else echo "  FAIL $2"; FAILS=$((FAILS + 1)); fi
+    if [ "$1" = 1 ]; then echo "  PASS $2"; PASSES=$((PASSES + 1)); else echo "  FAIL $2"; FAILS=$((FAILS + 1)); fi
 }
 shoves() { # shoves <monster> <mode> <extra> <want: any|R|F>
     local S="$PRE;$3"
@@ -194,7 +195,7 @@ for c in $CASES; do
         done ;;
     esac
 done
-echo "stagger_test: $FAILS FAIL"
+echo "stagger_test: $PASSES passed, $FAILS failed" # (not "0 FAIL": run_baseline counts a FAIL word as a failure)
 }
 source "$(dirname "$0")/../testbatch/testbatch.sh"
 tb_main "$AGENT" tb_body "$@"
