@@ -19,6 +19,7 @@
 #include "../vr/vr_flatkick.hpp"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/vr_physsound.hpp"
+#include "../vr/vr_walljump.hpp"
 #include "../vr/tunables/vr_tunables_flat.hpp"
 #include "../vr/cvars/vr_cvars_flat.hpp"
 #include "../vr/cvars/vr_cvars_misc_f.hpp"
@@ -4920,3 +4921,23 @@ void VR_Melee_WallMark ()
 	QCPP_DONEG ();
 }
 } // namespace qct
+
+namespace qvr::walljump
+{
+// impacts (his words 2026-12-04: "I can wall jump off of enemies, but I would like that to actually cause a reaction in
+// the enemy ... slightly pushed back or slightly staggered ... the same effect as a one-handed shove"): the player's wall
+// jump off a live monster is a one-handed shove on it (VR_Bash_Hit: its push, its pain, its knockdown's roll: a stagger,
+// rarely a fall), its push and damage times `strength`; the player's own run carries none (he leaves it).
+void gameShove (int playerOfs, int monsterOfs, const glm::vec3& at, const glm::vec3& dir, float strength)
+{
+	QCPP_VM ();
+	if (playerOfs <= 0 || monsterOfs <= 0 || strength <= 0.0f || E (monsterOfs)->health <= 0.0f)
+	{
+		return;
+	}
+	const Ent selfWas = G->self;
+	G->self = Ent (playerOfs);
+	qc::VR_Bash_Hit (Ent (monsterOfs), at, dir, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 0.0f, strength, strength);
+	G->self = selfWas;
+}
+} // namespace qvr::walljump

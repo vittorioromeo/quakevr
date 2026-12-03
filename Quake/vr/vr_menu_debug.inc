@@ -1360,8 +1360,13 @@ za::Vector<Item> pageDebugReports()
                   "prints each wall jump. Ends \"walljump_test: N passed, M failed\"."),
         command("Wall Jump Off Things Test", "map vrtesthall; god; notarget; vr_walljump_ent_test")
             .help("vr_walljump_ent_test: a crate put ahead of you; which things a wall jump kicks off (heavy props, live "
-                  "players and monsters, solid poles); a flight at the crate's face jumps off it (Wall Over Head 0) and not "
-                  "at the default (a crate lower than that is a ledge). Ends \"walljump_ent_test: N passed, M failed\"."),
+                  "players and monsters, solid poles); flights at the crate's face jump off it (Wall Over Head 0, and the "
+                  "defaults: its top over your feet) and not at Prop: Over Feet 128; a flight at a live grunt jumps off it "
+                  "and shoves it. Ends \"walljump_ent_test: N passed, M failed\"."),
+        command("Crates At Rest On Load Test", "vr_walljump_rest_test; vr_scenario walljump_ents")
+            .help("vr_walljump_rest_test: the wall jump scene loaded; every crate and prop of the level watched 2 s from "
+                  "its load: none starts (or is drawn) floating over where it comes to rest, none still moving. Ends "
+                  "\"walljump_rest_test: N passed, M failed\"."),
         command("Flat Water Rope and Mantle Test", "map vrtesthall; god; notarget; vr_flatwater_test")
             .help("vr_flatwater_test (flat-screen): two ropes hung in the pool; under water at Ladder In Water: At The "
                   "Surface a rope is not taken (swum past), at Under Water Too it is; swimming at the surface one is; at the "

@@ -13,6 +13,7 @@
 #include "../vr/vr_flatkick.hpp"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/tunables/vr_tunables_knockdown.hpp"
+#include "../vr/cvars/vr_cvars_kdtrig.hpp"
 #include "console.h"
 
 #include "../vr/tunables/vr_tunables_flat.hpp"
@@ -2258,6 +2259,80 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 	bi::ragdollshovetopple (e, xForward, xPush, ledge, reach);
 	// return TRUE;
 	return G->TRUE_;
+}
+
+// impacts (his words 2026-12-04: "sliding into an enemy when they're near a ledge still triggers the old toppling
+// animation where they just fall without flailing and without much rotation. It should use the same basically code path
+// as the updated shove and kick interactions." / "The same for the shoulder charge in VR."): a slide's or a shoulder
+// charge's knock (VR_KdTrig_Bump: its push `xPush`, its launch `xLaunch` u/s along level `xForward`, its knockdown
+// chance and roll) taken as VR_Knockdown_Try takes a shove: near a ledge (its launch carrying it there: a hard one
+// reaches farther) over it as a shove sends one, a backpedal to the lip or pushed whole over it, turned by the blow and
+// flailing (box3d ragdollShove's ledge, ragflail); else, its roll saying down, a stagger that loses its balance
+// (VR_Knockdown_Stagger, its balance under half) instead of the old topple where it stands. 0: not taken (the old
+// path; vr_kdtrig_tackle_shove 0), 2: down.
+float VR_Knockdown_Tackle (Ent e, glm::vec3 xForward, float xPush, float xLaunch, float xChance, float xRoll)
+{
+	QCPP_VM ();
+	if (qvr::vr_kdtrig_tackle_shove.value == 0.0f || xChance <= 0.0f || E (e)->health <= 0.0f || E (e)->vr_knockdown ||
+	    !bi::canragdoll (e))
+	{
+		return 0.0f;
+	}
+	const glm::vec3 wasVel = E (e)->velocity;
+	e.set (&qfields::velocity, xForward * xLaunch + glm::vec3 (0.0f, 0.0f, qbi::max_ (wasVel.z, 60.0f)));
+	float ledge = qc::VR_Knockdown_Ledge (e) && qc::VR_KD_SureRoll (e);
+	float backpedal = 0.0f;
+	if (ledge != 0.0f && qbi::cvar_hget (G->cvarh_vr_knockdown_ledge_backpedal) != 0.0f && bi::ragdollcanstagger (e) != 0.0f)
+	{
+		const float topple = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_knockdown_ledge_topple));
+		const float far_ = qbi::max_ (topple, qbi::cvar_hget (G->cvarh_vr_knockdown_ledge_backpedal_reach));
+		if (G->vr_kd_ledge_edge > far_)
+		{
+			ledge = 0.0f; // (too far: an ordinary knock)
+		}
+		else
+		{
+			backpedal = G->vr_kd_ledge_edge > topple ? 1.0f : 0.0f;
+		}
+	}
+	G->vr_kd_ledge_zone = ledge != 0.0f ? (backpedal != 0.0f ? 2.0f : 1.0f) : 0.0f;
+	if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
+	{
+		Con_Printf ("knockdown tackle: %s: launch %.0f u/s, push %.2f, chance %.2f, roll %.2f: %s\n",
+		            E (e)->classname.c_str (),
+		            xLaunch,
+		            xPush,
+		            xChance,
+		            xRoll,
+		            backpedal != 0.0f ? "a backpedal over the ledge"
+		            : ledge != 0.0f   ? "over the ledge at once"
+		            : xRoll < xChance ? "down: a stagger losing its balance"
+		                              : "stands (the old stagger)");
+	}
+	if (backpedal != 0.0f && qc::VR_Knockdown_LedgeBackpedal (e, xForward, xPush))
+	{
+		return 2.0f;
+	}
+	if (ledge != 0.0f)
+	{
+		const float reach = G->vr_kd_ledge_past;
+		if (qc::VR_Knockdown_MakeRoom (e) && qc::VR_Knockdown_Start (e))
+		{
+			bi::ragdollshovetopple (e, xForward, xPush, 1.0f, reach);
+			return 2.0f;
+		}
+	}
+	else if (xRoll < xChance && bi::ragdollcanstagger (e) != 0.0f)
+	{
+		// (VR_KD_STAGGER_SLOPE, as VR_Knockdown_Try's balance; under half: it goes over)
+		const float balance = qbi::min_ (0.45f, qbi::max_ (0.0f, 0.5f + (xRoll - xChance) * G->VR_MELEE_WRIST_POMMEL_));
+		if (qc::VR_Knockdown_Stagger (e, xForward, xPush, balance))
+		{
+			return 2.0f;
+		}
+	}
+	e.set (&qfields::velocity, wasVel);
+	return 0.0f;
 }
 
 // vr_knockdown.qc:998
