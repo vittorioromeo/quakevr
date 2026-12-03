@@ -19535,6 +19535,29 @@ His words: "their hands and weapons are very springy ... go up and down quite a 
 - `Quake/vr/vr_toolgun_panel.cpp` (`spawnGrid`): in the Weapons tab (`section == 2`), non-AD expansion packs (`SoA`, `MG3`, `DoE`, `Dwell`: 3 + 3 + 1 + 2 = 9 items) now share one group/page (page 3) instead of starting 4 separate sparse pages, while base weapons stay on pages 1–2 and Arcane Dimensions still starts on its own page after them.
 - Verified: `build.sh dagger` `built` (`clang-format` + `qvr_checks` pass); `vr_toolgun_panel_dump` on Weapons tab confirms page 3 holds all SoA + MG3 + DoE + Dwell weapons together and AD starts on page 4.
 
+## flatrope: flat-screen swings cut ropes; the spear's off hand on a flat rope climb not fixed yet (branch agent/flatrope, 2026-12-04)
+
+His flat session: "I don't seem to be able to cut ropes in flatscreen mode" and "If I climb a rope while holding a
+spear/lance, the off-hand stays on the spear instead of grabbing the rope".
+
+- Rope cut, three causes: (1) `box3d::ropeTouchers` (vr_box3d_api.cpp) gave the hands' bodies `player` = edict + 1
+  (world->hands is by edict number, already client + 1): `sharpAt` found no player, so no real held blade ever cut a
+  rope, VR or flat (only vr_rope_cut_test's made-up blades, which set the player right). (2) A flat hand holding
+  something pushed the rope with its sphere (vr_climbrope.cpp gatherHands): the flat swing ends where the crosshair meets
+  the rope, so the grip pushed it out of the blade's way; now a flat player's hand that holds something leaves the
+  pushing to what it holds (its Box3D shape). (3) vrropes' CUT ME rope hung to 83 units, over the flat eye (46): now 490
+  long (its end ~14 up; make_vrropes_map.py, map recompiled).
+- The flat overhead swing cuts with the axe from 18-30 units, the sword from 26-30 (nearer, the sword's hilt meets the
+  rope first and pushes it: its swing pose leads with the hilt); the cut face slants ~55 degrees (the flat blade's tilt).
+- vr_rope_debug 2 prints the blade's sharpness check; 3 each toucher of each rope (with its nearest point).
+- Tests: flatropecut_test.sh 5/0 (axe from 22 and 26, sword from 30 cut CUT ME, slanted; a shotgun doesn't);
+  vr_rope_cut_test 27/0, vr_rope_test 16/0, vr_rope_flat_test 13/0, vr_rope_hands_test (flat) 12/0, rope_climb_test.sh
+  rope_climb / rope_hands / rope_short / monkey_drop pass.
+- Spear climb (open): the design already lets a two-handed grip go when the helping hand holds a hold (vr_twohand.cpp
+  helperFree -> held::handEmpty -> climb::holding; vr_climb.cpp Pin::fromGrip). A spear case for vr_climbhands_test
+  (`vr_test_give_wid 13; vr_test_give_flags 11520; impulse 149`, saved as scratch/flatrope/spear_case.diff in the qtune
+  tree) timed out at 400 s and was left out; my own walk-ins never took a spawned rope even with empty hands, so a repro
+  needs vr_climbhands_test's placement. New scene flat_rope_spear (vrropes, the spear in the main hand).
 ## Voice notes on the flat screen: hold M, every note tagged VR or flat-screen (branch agent/flatvoice, 2026-12-04)
 
 His words (2026-12-04): the VR voice notes on the flat screen too, a hold-to-record hotkey, each note tagged VR or
