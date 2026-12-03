@@ -1,0 +1,12 @@
+# ad_grenade_launcher: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Arcane Dimensions' grenade
+# soldier's launcher (WID_ADGRENADE, progs/v_gruntgun.mdl#adv1 -> progs/vr_adgrenade.mdl, Misc/quakevr/make_adgrenade.py):
+# held by two grunts before you, and in your hand (vr_ad_test 74).
+title AD grenade launcher: the grenade soldier's own launcher, held by two grunts and you
+map vrragtriggers
+start 0 0 24 90
+god
+notarget
+spawnarmed monster_vr_grunt 21 0 80 16 0 240
+spawnarmed monster_vr_grunt 21 0 100 -44 0 0
+cmd vr_ad_test 74
+hint The grenade soldier's launcher has its own model now (from his mockup): a short, wide octagonal rusty barrel with a thick riveted brass ring at its open muzzle (empty and dark inside), a riveted collar, a drum with a red painted band, a square carry handle on top, a skeleton stock with a red-brown wrapped grip angled under it, and a small pistol grip under the drum. Two grunts hold it before you and it's in your hand too: check both hands' grips, then fire it: the grenades leave from the middle of the muzzle.

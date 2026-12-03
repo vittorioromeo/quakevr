@@ -290,8 +290,9 @@ namespace
 // att1_*/att2_* from it past the global vr_attach_<kind>_* offsets): a config's own values converted, a moved mount
 // taking its bayonet and dagger along (takeMountOffsets81). 82: the nail pistol's lava look in slot 39, its ammo button
 // shown on its inner side (takeNailPistolLava82). 83: the rocket soldier's launcher its own slot (58), its own model;
-// slot 27 the grenade and plasma soldiers' guns alone (takeRocketSlot83).
-constexpr int settingsVersion = 83;
+// slot 27 the grenade and plasma soldiers' guns alone (takeRocketSlot83). 84: the grenade soldier's launcher its own
+// slot (59), its own model; slot 27 the plasma soldier's gun alone (takeGrenadeSlot84).
+constexpr int settingsVersion = 84;
 
 // The AD melee weapons' tips (slots 40-44) before 49.
 constexpr const char* oldAdMeleeTips[] = {"41.5783 -0.0077 82.5216",
@@ -1468,6 +1469,18 @@ void takeRocketSlot83()
     resetSlot(58);
 }
 
+// 84 (grenademodel): the grenade soldier's launcher (#adv1) likewise (make_adgrenade.py) in a slot of its own (59, new:
+// its defaults, its muzzle and bayonet mount its model's); slot 27 keeps the plasma soldier's gun alone, its tuning.
+void takeGrenadeSlot84()
+{
+    cvar_t& id = cvarAt(27, Key::ID);
+    if (!ZA_STRCMP(id.string, "progs/v_gruntgun.mdl#adv12") || !ZA_STRCMP(id.string, "progs/v_gruntgun.mdl#adv012"))
+    {
+        Cvar_SetQuick(&id, id.default_string);
+    }
+    resetSlot(59);
+}
+
 // The changes since 1.0.0 (vr_wofs_version 40): each runs once, for a config saved before its version.
 struct Step
 {
@@ -1518,6 +1531,7 @@ constexpr Step steps[] = {
     {81, takeMountOffsets81},
     {82, takeNailPistolLava82},
     {83, takeRocketSlot83},
+    {84, takeGrenadeSlot84},
 };
 static_assert(steps[sizeof(steps) / sizeof(steps[0]) - 1].version == settingsVersion);
 
