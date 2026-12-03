@@ -111,6 +111,8 @@ Tests:
     predictslide (B14) on e1m1, B 150 ms behind each way and 5% lost slides (vr_slide: the turning stick pulled
              down) running north: the slide in his moves, his corrections under a unit; twice, the second ended by a
              jump; at rest where the server has him.
+    sysgate  (systests) A hosts vrtesthall with B joined: vr_systems_test 74 on A, an armed grunt's gun drawn in A's
+             view: no drawn turn on its shot (vr_agrunt_shot_drawn is single player's); the thrown multipliers by kind.
     voice    (B10v) A's voice (a tone in place of his microphone) heard at B: in order through the jitter buffer,
              the tone kept, the delay under 250 ms (+ the added lag); nearer louder, the radio full; his volume,
              muted (the server told: none of his frames sent B; a rename keeps it); push-to-talk released, voice activation; the
@@ -8129,6 +8131,26 @@ def predict_climb(s):
 SLIDE_LOSS = 0.05  # mp_predictslide: B's game packets lost, each way (with PREDICT_LAG)
 
 
+def sysgate(s):
+    """(systests; sysprefs, part A Armed 2) vr_agrunt_shot_drawn is single player's: A hosts vrtesthall (a listen
+    server, 4 slots) with B joined; vr_systems_test 74 on A (vr_sysprefs_test.cpp): an armed grunt ahead of A, its gun
+    drawn in A's view, one shot's hand set: no drawn turn applied, no shot counted on the drawn line (and the thrown
+    damage multipliers' checks, each its own kind)."""
+    srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1",
+                             first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
+    a.cmd("god; notarget")
+    b.cmd("god; notarget")
+    since = a.mark()
+    a.cmd("vr_systems_test 74")
+    _, line = a.wait(r"sysprefs_test: \d+ passed, \d+ failed", 60, since, "A's sysprefs_test verdict")
+    for l in a.lines[since:]:
+        if l.startswith("sysprefs_test:"):
+            s.note(l.strip())
+    m = re.search(r"(\d+) passed, (\d+) failed", line)
+    s.check("hosting with a client joined: no drawn turn on the armed grunt's shot (sysprefs_test on A, 4 checks)",
+            bool(m) and int(m.group(2)) == 0 and int(m.group(1)) >= 4, line.strip())
+
+
 def predict_slide(s):
     """MP_PLAN B14: a headset's slide (vr_slide, experimental) predicted. B, 150 ms behind the server each way with 5%
     of his packets lost each way, runs north on e1m1's open floor (half a second, to his run's speed) and pulls the turning stick straight down (the move's
@@ -8142,11 +8164,23 @@ def predict_slide(s):
     takes = (("held to its end", ("", "vr_mock_stick main 0 -1", "", "vr_mock_stick main 0 0; vr_mock_stick off 0 0", "")),
              ("ended by a jump", ("", "vr_mock_stick main 0 -1", "+jump", "-jump; vr_mock_stick main 0 0; "
                                   "vr_mock_stick off 0 0", "")))
+    drop_before = None  # (the run before's view_drop_max)
     for k, (what, legs) in enumerate(takes):
         put_at(srv, b, eb, OPEN_SPOT, 90)
         b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled at his spot")
+        # (systests) each run's view drop counted afresh: the report's reset clears view_drop_max (the second run's
+        # check would pass on the first run's drop otherwise)
+        # (the reset's own line prints the counts before it: waited for, so the status after it is the fresh one)
+        since = b.mark()
+        b.cmd("vr_mp_predict_report reset; echo mp_predict_reset_done")
+        b.wait(r"mp_predict_reset_done", 10, since, "B's prediction report reset")
+        pr0 = predict_report(b)
+        s.check("B's view drop counted afresh before the slide (%s): view_drop_max 0 after the report's reset" % what,
+                float(pr0.get("view_drop_max", 99)) < 0.5,
+                "view_drop_max %s (the run before: %s)" % (pr0.get("view_drop_max"), drop_before))
         lost_from = moves_lost(srv, eb)
         pr = predict_segment(s, b, "sliding, %s" % what, "vr_mock_stick off 0 1", 36, legs)
+        drop_before = pr.get("view_drop_max")
         lost = moves_lost(srv, eb) - lost_from  # (5% lost each way: now and then a move's every copy)
         s.metric("b_predict_slide%d" % (k + 1), pr)
         s.check("B slid (%s): the server's slide in his states, every one walked move by move" % what,
@@ -12177,6 +12211,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             predict(s)
         elif test == "mp_predictslide":
             predict_slide(s)
+        elif test == "mp_sysgate":
+            sysgate(s)
         elif test == "mp_predictclimb":
             predict_climb(s)
         elif test == "mp_disarm":
@@ -12342,6 +12378,7 @@ SUITE = [
     ("mp_predict", ()),
     ("mp_predictclimb", ()),
     ("mp_predictslide", ()),
+    ("mp_sysgate", ()),
     ("mp_lagcomp", ()),
     ("mp_cmdguard", ()),
     ("mp_disarm", ()),
@@ -12392,7 +12429,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop"])
+    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -12465,7 +12502,7 @@ def main_run(args):
     if args.test == "coop":
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop"):
+                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)
