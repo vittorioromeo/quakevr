@@ -19760,3 +19760,31 @@ let it go."
 - `Quake/vr/vr_adgunart.cpp` / `Quake/vr/vr_adguns.hpp`: added `centurionModel = "progs/vr_adcenturion.mdl"` and wired `adguns::Centurion` (`#adv5` / `#adv4`) in `ownModelFile` (automatically loading both `vr_adcenturion.mdl` and `vr_adcenturion.mdl_0_norm.png`).
 - `quakevr/scenarios/ad_centurion_plasma.txt`: inspection scenario spawning an enforcer and a grunt holding the Centurion's Plasma Gun (`spawnarmed ... 25`) plus one in the player's hand (`vr_ad_test 78`).
 - Verified: `build.sh mp` `built` (`clang-format` + `qvr_checks` + `genguard`); `vr_scenario validate` (`ad_centurion_plasma`: `SCNOK`, 375 files, 0 with errors); `vr_multiview_check` (`100 passed, 0 failed`); `plasma_ball_test.sh mp` (`6 passed, 0 failed`); `ad_world_test.sh mp` (`adworld PASS`); visual verification sheet `scratch/adcenturionmodel_views.png` (caught and fixed dorsal radiator slot orientation, tapered/refined claw tip glow, and added side radiator slots).
+
+
+## Nails grey: the nail-wielding humanoids and their packs gunmetal grey (branch agent/nailgrey, 2026-12-04)
+His ask: a grey desaturated scheme for the nail weapons (mask + desaturation strength), the full mapping shotgun regular,
+nails grey, cells blue, rockets red, poison green, flame orange, for every armed kind.
+- In the existing table (`quakevr/humlook.txt`, `nails` rows for grunt, enforcer, knight, dknight, clothes and pack): the
+  same masks (clothes, pack), a gunmetal grey `0.56 0.58 0.61` with tint 0, so the dye is each texel's lightness in grey:
+  Strength is the desaturation strength, Lightness darkens (0.8-0.9). Clothes 0.85 grunt, 0.80 enforcer, 0.90 knights
+  (their plates read brown below that); packs 0.85. Tuned in the Texture Studio like the others (Weapon Category: Nails;
+  the Strength row's help says it is the desaturation for a grey colour).
+- The mapping (`VR_HUM_Category`, vr_humrepl.cpp, unchanged: one function by weapon id, so the parallel altammo's lava
+  nails stay grey): nailgun, super nailgun, nail pistol nails (AD has no nail weapon); shotgun, super shotgun, AD
+  defender, AD crossbow, revolver shells (regular); launchers, proximity gun, AD rocket/grenade red; thunderbolt, laser
+  cannon, Mjolnir, AD plasma/centurion, the enforcer's laser rifle blue; AD pyro, flare gun orange; AD fumigator green.
+  The grunt's own gun and swords keep the regular look. Elites: clothes the elite row's, the pack keeps the weapon's
+  colour (grey for nails). A humanoid keeps the look it was armed with (`VR_HUM_Look` runs only at arming:
+  VR_AM_Spawn, VR_AGR_Resolve): one that loses or changes its weapon keeps its colours, as before.
+- His knights' blue (tint 0.7, strength 0.43) reads a pale blue (saturation 0.17) close to the new grey (0.07):
+  left as he tuned it; raise its strength in the studio if the two look alike in the headset.
+- Lineup (`vr_ad_test 221`, the studio's Line Up): six, a nailgun last; 58 apart; the pack stand in the gap between the
+  last two.
+- `vr_humlook_schemetest [n]`: each client armed humanoid's clothes and worn pack (and the enforcer's skin pack) as drawn
+  (texture read back, the dye on the CPU) classified (regular, grey, red, orange, green, blue) against its category;
+  `vr_test_humlook_scheme` its failures. Test `vr_agrunt_test 276` (vr_humscheme_test.cpp): every ranged weapon id's
+  category, a row of each kind (grunt, enforcer, knight, death knight) with every nail weapon, both shotguns, GL, RL,
+  LG, flare gun, AD pyro and fumigator, then 4 elites with nail weapons: 54 passed. Screens: review/nailgrey/.
+- Tests run: 276 54/0, 234 5/0, 70 28/0, humrepl_test 65/0, humstudio_picktest 0-3 144/0, arena 1-15 pass; 258 and 71
+  fail as in the other trees' runs today (known).
