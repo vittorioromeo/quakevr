@@ -72,6 +72,7 @@ extern "C"
                              int swimming); // SV_ClientThink, before SV_WaterMove / SV_AirMove: the stick's speed in water
     float VR_CarryMoveScale(struct edict_s* ent); // solid held props: mass/bulk stick locomotion fraction
     float VR_CrouchSpeedMax(struct edict_s* ent, float maxspeed); // SV_AirMove: crouched, slower (vr_crouch_speed; vr_hull.cpp)
+    float VR_CrouchStickScale(struct edict_s* ent); // SV_AirMove, after it: a headset's real crouch, the stick's multiplier
     int VR_SlideStepUp(struct edict_s* ent); // SV_WalkMove: nonzero while a slide is on the ground (flatscreen or
                                              // vr_slide; vr_slide.cpp): a step it meets is climbed on every move
                                              // (Quake's "don't stair up while jumping" took FL_ONGROUND, off every

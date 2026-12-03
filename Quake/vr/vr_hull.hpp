@@ -172,6 +172,10 @@ struct LocalHold
 // the tallest crouched box's top: down to vr_crouch_speed_scale of it 8 units under, never over 90% of the stealth AI's
 // footsteps' speed, vr_stealth_run_speed), eased in and out over 0.25 s (one call a server frame); as it is standing.
 [[nodiscard]] float crouchSpeedMax(edict_t* ent, float maxspeed);
+// ... and a headset's real crouch's multiplier on every speed the stick asks (armsprint3: the walk and the arm-swing
+// sprint slow too, not only the run's cap): 1 standing, lying or a flat screen's, down to vr_crouch_speed_scale fully
+// crouched, eased with crouchSpeedMax's share (its last call's).
+[[nodiscard]] float crouchStickScale(edict_t* ent);
 
 // VR_ClientPreMove: vr_hull_walktest's random walk drives the first player (a test aid; nothing when not running).
 void walkTestFrame(edict_t* ent);

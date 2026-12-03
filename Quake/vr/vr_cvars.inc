@@ -55,8 +55,8 @@ QVR_CVAR(vr_hit_player_shape, "1", CVAR_ARCHIVE | QVR_RULE)       // shots, miss
 QVR_CVAR(vr_crouch_sight, "1", CVAR_ARCHIVE | QVR_RULE)          // ... crouched (a crouched box), monsters' sight looks for you at your real eyes (QC ai.qc VR_SightOfs; AD's monsters too: vr_ad_player.qc), not a standing player's: hidden behind low cover; 0: Quake's eye height always
 QVR_CVAR(vr_crouch_height, "36", CVAR_ARCHIVE | QVR_RULE)         // ... the lowest crouched box's height in units (24 to Quake's 56 less 4): your eyes under it, that box
 QVR_CVAR(vr_crouch_step, "8", CVAR_ARCHIVE | QVR_RULE)            // ... then a box every this many units taller up to 52 (36, 44, 52: your eyes under one, that one; over all, standing); 0: that one crouched height alone
-QVR_CVAR(vr_crouch_speed, "1", CVAR_ARCHIVE | QVR_RULE)           // crouched (your eyes under the tallest crouched box, vr_crouch_height/_step: 52; fully 8 units lower), the stick's most speed is vr_crouch_speed_scale of it, and always under the stealth AI's footsteps (vr_stealth_run_speed, 90% of it); eased in and out (vr_hull.cpp VR_CrouchSpeedMax); jumps, falls, knockback, movers untouched
-QVR_CVAR(vr_crouch_speed_scale, "0.75", CVAR_ARCHIVE | QVR_RULE)  // ... times the most speed (sv_maxspeed after stamina and carrying) crouched (0.2-1)
+QVR_CVAR(vr_crouch_speed, "1", CVAR_ARCHIVE | QVR_RULE)           // crouched (your eyes under the tallest crouched box, vr_crouch_height/_step: 52; fully 8 units lower), the stick's most speed is vr_crouch_speed_scale of it (a headset's real crouch: every speed the stick asks, walking too: armsprint3), and always under the stealth AI's footsteps (vr_stealth_run_speed, 90% of it); eased in and out (vr_hull.cpp VR_CrouchSpeedMax); jumps, falls, knockback, movers untouched
+QVR_CVAR(vr_crouch_speed_scale, "0.75", CVAR_ARCHIVE | QVR_RULE)  // ... times the most speed (sv_maxspeed after stamina and carrying) crouched (0.2-1); a headset's real crouch: times the stick's asked speed too (the walk, the arm-swing sprint's base and top), so crouching always slows
 QVR_CVAR(vr_prone, "1", CVAR_ARCHIVE | QVR_RULE)                  // lying down: your eyes under vr_prone_eye over your feet (a headset: lie down for real; flat-screen: vr_flat_key_prone / vr_prone_toggle), your box is vr_prone_height, you crawl at vr_prone_speed_scale, no jumping, the body lies flat behind your head (vr_hull.cpp, vr_avatar_pitch.cpp; ROUND24 "Lying down and crawling"); 0: never
 QVR_CVAR(vr_prone_eye, "18", CVAR_ARCHIVE | QVR_RULE)             // ... lying down when your eyes are under this many units over your feet (8 to the tallest crouched height less 4, 48 at the defaults; until 2026-11-08 the lowest crouched height less 2, and 18; then his 22 until crouchpose, 2026-12-01: a deep crouch (his replay: eyes 21..25) went in and out of lying down, the ammo pouch under the floor and the feet thrown back; 18 is about 0.5 m, between a deep crouch and lying on the floor, 6..15); up again once they are vr_prone_rise_margin over this or the box's top (the higher) and the lowest crouched box fits
 QVR_CVAR(vr_prone_rise_margin, "2", CVAR_ARCHIVE | QVR_RULE)     // ... units your eyes rise over vr_prone_eye (or the lying box's top, the higher) before you get up (2 to 16): a wider gap keeps a high Lying Down Below from flickering
@@ -1030,6 +1030,17 @@ QVR_CVAR(vr_move_autorun_threshold, "0.9", CVAR_ARCHIVE)
 // height: forward and back at the sides, pumping by the chest) eases it up to a sprint (vr_armrun_sprint) while the swinging goes on, back down after. It replaces the Default
 // Speed, the speed button and Walk Into Run while on. 0 (the default): off.
 QVR_CVAR(vr_armrun, "0", CVAR_ARCHIVE)
+// The arm-swing sprint's leniency (armsprint3, his note vrtesthall_2026-12-03_00-50-25: "a general leniency multiplier
+// ... a single value that sort of makes it all around more lenient or less lenient"): every threshold of what counts as
+// swinging the arms (Debug > Tunables, Locomotion > Arm-Swing Sprint) scaled by it: the least pump speed and travel and
+// the swing line's share divided by it, the slowest swing slower and the fastest faster, the alternation's margin over
+// one hand alone narrower, the pumps to start fewer and the grace longer (vr_armrun.cpp Limits). 1: the tunables as
+// they are; 2 twice as lenient; 0.5 half (0.25..4).
+QVR_CVAR(vr_armrun_leniency, "1", CVAR_ARCHIVE)
+// 1: firing a gun (a shot or a stream weapon's flame, QC VR_WeaponFired: not a trigger press that fires nothing, a grab
+// or a melee swing) stops the arm-swing sprint, as before 2026-12-03 but on real shots only (his note
+// vrtesthall_2026-12-03_00-54-25). 0 (the default): firing never stops it.
+QVR_CVAR(vr_armrun_firestop, "0", CVAR_ARCHIVE)
 // 1: the arm-swing sprint's detector state floating ahead of the eyes (Debug > Reports; vr_armrun_report prints it).
 QVR_CVAR(vr_debug_armrun, "0", CVAR_NONE)
 // 1: the speed button (+speed: the off hand's stick click as shipped, LTHUMB; Shift) toggles instead of being held: a

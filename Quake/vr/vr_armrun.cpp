@@ -15,6 +15,11 @@
 // good pumps in a row, each within chainGap of the last, is running. Hands moving together resets the count (aiming a
 // gun, one gun's two-handed bob). The intensity (0 the base speed, 1 the sprint) eases towards running's 1 or 0 over
 // vr_armrun_rampup / vr_armrun_rampdown.
+//
+// armsprint3 (his notes 2026-12-03): "a general leniency multiplier ... a single value that sort of makes it all around
+// more lenient or less lenient" (vrtesthall_2026-12-03_00-50-25): vr_armrun_leniency scales every threshold at once
+// (limits()); "make this not detect grips, only actual gunfire ... add an option" (vrtesthall_2026-12-03_00-54-25): the
+// trigger no longer pauses it; a real shot does (fired, QVR_SVC_FIRED), and only with vr_armrun_firestop (off).
 
 #include "vr_armrun.hpp"
 #include "vr_hand.hpp"
@@ -32,11 +37,17 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_mock.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_reload.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_stealth.hpp"
 #include "tunables/vr_tunables_misc_a.hpp"
+#include "vr_tunables_api.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
@@ -64,6 +75,7 @@ constexpr float correlationSeconds = 0.6f;  // the alternation's and the line's 
 constexpr float correlationLeast   = 0.01f; // (m/s)^2: hands moving less (both parts' mean squares) don't alternate
 constexpr float togetherShare      = 0.35f; // an alternation under this: the hands moving together (aiming)
 constexpr float axisSeed           = 0.70710678f; // the line's start, half forward, half up (never square to a swing)
+constexpr float firingHold         = 0.5f; // seconds after a shot that the hand is still firing (vr_armrun_firestop)
 
 // The hands' pump along the swing's line: one way (+1) or the other (-1) since its last turn.
 struct Pump
@@ -116,6 +128,8 @@ struct Detector
     float       speed{0.f}; // the stick's asked speed, last move with it
     float       walk{0.f};  // the full push's walking and running speeds, last asked
     float       run{0.f};
+    double      firedAt[HAND_COUNT]{-1.0, -1.0}; // each hand's last shot (cl.time; fired), -1 none
+    int         shots{0};                        // the shots seen (the test's)
 };
 Detector detector; // seat-shared: the headset's hands (one headset, one VR player)
 
@@ -127,8 +141,12 @@ enum class TestKind
     Stop,   // the motion stopped: back to the base after the grace, eased
     Stay,   // the motion never lifts it over the base
     Reload, // the same, paused "reloading"
+    Fire,   // the same, paused "firing" (a gun firing with vr_armrun_firestop on)
     Off,    // vr_armrun 0: the plain walk
+    Crouch, // the player's ground speed: the stick's, times vr_crouch_speed_scale with the head lowered (armsprint3)
 };
+
+constexpr int testPinCount = 18; // testPins
 
 struct ArmrunTest
 {
@@ -143,9 +161,15 @@ struct ArmrunTest
     bool           falls{false};  // the asked speed fell while it should rise
     float          prev{0.f};
     glm::vec3      start{0.f};
+    bool           sawFiring{false}; // paused "firing" seen in the case
+    int            shots{0};         // the shots seen before the case (detector.shots)
+    float          speedSum{0.f};    // Crouch: the player's ground speed summed over the case's last half second
+    int            speedFrames{0};
+    float          askedSum{0.f}; // ... and the stick's asked
     // Put back at the end.
     float armrun{0.f};
     float alwaysrun{0.f};
+    char  pinned[testPinCount][32]{}; // testPins' values before
 };
 ArmrunTest test; // seat-shared: a console test of the headset's player
 
@@ -154,20 +178,58 @@ ArmrunTest test; // seat-shared: a console test of the headset's player
     return za::max(s, 0.001f);
 }
 
-// The longest pump that counts (half a swing at vr_armrun_minhz).
+// What counts as swinging the arms: the tunables scaled by the leniency (vr_armrun_leniency, l: 1 as they are). More
+// lenient: the least speed, travel and share along the line over l, the slowest swing l times slower and the fastest l
+// times faster, the alternation's margin over one hand alone (0.5) over l (never one hand alone), the pumps to start
+// over l (at least 1) and the grace l times longer.
+struct Limits
+{
+    float minSpeed;
+    float minAmp;
+    float minHz;
+    float maxHz;
+    float alt;
+    float axis;
+    float grace;
+    int   swings;
+};
+
+[[nodiscard]] Limits limits()
+{
+    const float l   = za::clamp(vr_armrun_leniency.value, 0.25f, 4.f);
+    const float alt = vr_armrun_alt.value;
+    return Limits{vr_armrun_minspeed.value / l,
+                  vr_armrun_minamp.value / l,
+                  za::max(vr_armrun_minhz.value, 0.05f) / l,
+                  za::max(vr_armrun_maxhz.value, 0.1f) * l,
+                  alt > 0.5f ? 0.5f + (alt - 0.5f) / l : alt / l,
+                  vr_armrun_axis.value / l,
+                  vr_armrun_grace.value * l,
+                  za::max(1, static_cast<int>(vr_armrun_swings.value / l + 0.5f))};
+}
+
+// The longest pump that counts (half a swing at the slowest).
 [[nodiscard]] float longestPump()
 {
-    return 0.5f / za::max(vr_armrun_minhz.value, 0.05f);
+    return 0.5f / limits().minHz;
 }
 
 // The longest a run of good pumps waits for the next: the grace, never less than the longest pump (the slowest swing
 // that counts keeps counting).
 [[nodiscard]] float chainGap()
 {
-    return za::max(vr_armrun_grace.value, longestPump());
+    return za::max(limits().grace, longestPump());
 }
 
-// Why no hand can swing now (null: they can). (Not the grip: in a headset a held weapon is a held grip.)
+// Whether `hand` fired a gun in the last firingHold (cl.time from a map before: not).
+[[nodiscard]] bool firedLately(int hand)
+{
+    const double at = detector.firedAt[hand];
+    return at >= 0.0 && cl.time >= at && cl.time - at < static_cast<double>(firingHold);
+}
+
+// Why no hand can swing now (null: they can). (Not the grip: in a headset a held weapon is a held grip. Not the
+// trigger: a press that fires nothing, a grab or a melee swing; a real shot only with vr_armrun_firestop.)
 [[nodiscard]] const char* busyNow(const hands::State& s)
 {
     if (!s.valid)
@@ -196,7 +258,7 @@ ArmrunTest test; // seat-shared: a console test of the headset's player
         {
             return "reloading";
         }
-        if (client::attacking(h))
+        if (vr_armrun_firestop.value != 0.f && firedLately(h))
         {
             return "firing";
         }
@@ -235,18 +297,19 @@ void resetSwing(Detector& d)
 // A pump ended: good or why not.
 void judge(Detector& d, const Pump& p)
 {
-    const float shortest = 0.5f / za::max(vr_armrun_maxhz.value, 0.1f);
-    const float share    = p.total > 1e-4f ? p.along / p.total : 0.f;
-    const float a        = p.anti + p.together > 0.f ? p.anti / (p.anti + p.together) : 0.f; // the pump's own
-    const char* why      = p.peak < vr_armrun_minspeed.value   ? "too slow a pump"
-                           : p.travel < vr_armrun_minamp.value ? "too short a pump"
-                           : p.time < shortest                 ? "too quick"
-                           : p.time > longestPump()            ? "too slow a swing"
-                           : a < togetherShare                 ? "hands together"
-                           : a < vr_armrun_alt.value           ? "hands not in turn (one hand?)"
-                           : share < vr_armrun_axis.value      ? "not along a line (circling or across)"
-                                                               : nullptr;
-    d.last               = Judged{true, p.time, p.travel, p.peak, share, a, lineTilt(d), why};
+    const Limits lim      = limits();
+    const float  shortest = 0.5f / lim.maxHz;
+    const float  share    = p.total > 1e-4f ? p.along / p.total : 0.f;
+    const float  a        = p.anti + p.together > 0.f ? p.anti / (p.anti + p.together) : 0.f; // the pump's own
+    const char*  why      = p.peak < lim.minSpeed    ? "too slow a pump"
+                            : p.travel < lim.minAmp  ? "too short a pump"
+                            : p.time < shortest      ? "too quick"
+                            : p.time > longestPump() ? "too slow a swing"
+                            : a < togetherShare      ? "hands together"
+                            : a < lim.alt            ? "hands not in turn (one hand?)"
+                            : share < lim.axis       ? "not along a line (circling or across)"
+                                                     : nullptr;
+    d.last                = Judged{true, p.time, p.travel, p.peak, share, a, lineTilt(d), why};
     if (test.active)
     {
         Con_DPrintf("armrun test:   pump %.2f s, %.2f m, %.2f m/s, alternation %.2f, line %.0f deg, on it %.2f: %s\n",
@@ -261,7 +324,7 @@ void judge(Detector& d, const Pump& p)
     if (why)
     {
         ++d.badPumps;
-        if (a < togetherShare && p.peak >= vr_armrun_minspeed.value)
+        if (a < togetherShare && p.peak >= lim.minSpeed)
         {
             d.good = 0; // hands together: aiming
         }
@@ -332,7 +395,7 @@ void detect(Detector& d, const glm::vec3* rel, const char* busy, float dt)
         {
             d.good = 0;
         }
-        d.swinging = d.good >= za::max(1, static_cast<int>(vr_armrun_swings.value));
+        d.swinging = d.good >= limits().swings;
     }
     d.intensity    = d.swinging ? za::min(1.f, d.intensity + dt / rampSeconds(vr_armrun_rampup.value))
                                 : za::max(0.f, d.intensity - dt / rampSeconds(vr_armrun_rampdown.value));
@@ -373,7 +436,7 @@ void describe(char* out, int size)
                "Arm-swing sprint: %s%s\n"
                "speed %.2f of the way walk to run (intensity %.2f), stick %.0f u/s\n"
                "pumps in a row %d of %d, last good %.1f s ago\n"
-               "alternation %.2f (needs %.2f), swing %.1f m/s along a line %.0f deg up from forward\n"
+               "alternation %.2f (needs %.2f), swing %.1f m/s along a line %.0f deg up from forward, leniency %.2f\n"
                "%s\n"
                "since the report: %d good pumps, %d not, top intensity %.2f",
                !on()        ? "OFF"
@@ -385,12 +448,13 @@ void describe(char* out, int size)
                static_cast<double>(d.intensity),
                static_cast<double>(d.speed),
                d.good,
-               za::max(1, static_cast<int>(vr_armrun_swings.value)),
+               limits().swings,
                static_cast<double>(za::min(d.sinceGood, 99.f)),
                static_cast<double>(d.alternation),
-               static_cast<double>(vr_armrun_alt.value),
+               static_cast<double>(limits().alt),
                static_cast<double>(d.along),
                static_cast<double>(lineTilt(d)),
+               static_cast<double>(za::clamp(vr_armrun_leniency.value, 0.25f, 4.f)),
                last,
                d.goodPumps,
                d.badPumps,
@@ -453,8 +517,63 @@ struct TestCase
     float       swing; // vr_mock_swing (0: none)
     bool        swingBoth;
     bool        reload;
-    bool        grip; // both grips held (weapons in hand)
+    bool        grip;            // both grips held (weapons in hand)
+    float       leniency{1.f};   // vr_armrun_leniency
+    int         trigger{0};      // the main hand's trigger held (+attack): 1 a gun that fires, 2 the axe (no shot)
+    bool        firestop{false}; // vr_armrun_firestop
+    bool        shipped{false};  // the shipped thresholds and speeds (his), not the test's own (testPins)
+    float       head{0.f};       // Crouch: the mock's head this high (tracking metres; 0: the standing pose's 1.7)
+    bool        walk{false};     // Crouch: vr_armrun 0, the plain walk
 };
+
+// The settings the test runs with (put back at the end): its own thresholds and speeds (armsprint2's defaults, so his
+// tweaks to the shipped ones never move its cases; `shipped` cases take the shipped ones), the leniency 1, firing not
+// stopping it, no reloading (a gun firing on: the nailgun's magazine never runs dry), crouching slowing at 0.75, never
+// tired.
+struct TestPin
+{
+    cvar_t*     var;  // a setting's
+    Tunable*    tune; // or a tunable's (a shipped case takes its default instead)
+    const char* value;
+};
+const TestPin testPins[] = {
+    {nullptr, &vr_armrun_base, "0.5"},
+    {nullptr, &vr_armrun_sprint, "1"},
+    {nullptr, &vr_armrun_rampup, "0.6"},
+    {nullptr, &vr_armrun_rampdown, "0.8"},
+    {nullptr, &vr_armrun_minspeed, "0.3"},
+    {nullptr, &vr_armrun_minamp, "0.05"},
+    {nullptr, &vr_armrun_minhz, "0.6"},
+    {nullptr, &vr_armrun_maxhz, "5"},
+    {nullptr, &vr_armrun_alt, "0.6"},
+    {nullptr, &vr_armrun_axis, "0.5"},
+    {nullptr, &vr_armrun_swings, "2"},
+    {nullptr, &vr_armrun_grace, "0.5"},
+    {&vr_armrun_leniency, nullptr, "1"},
+    {&vr_armrun_firestop, nullptr, "0"},
+    {&vr_reload_mode, nullptr, "0"},
+    {&vr_crouch_speed, nullptr, "1"},
+    {&vr_crouch_speed_scale, nullptr, "0.75"},
+    {&vr_stamina_speed, nullptr, "0"}, // (never tired: the sprint's speed stays the run's)
+};
+static_assert(sizeof(testPins) / sizeof(testPins[0]) == testPinCount);
+
+[[nodiscard]] const char* testPinNow(const TestPin& p)
+{
+    return p.var ? p.var->string : p.tune->string;
+}
+
+void testPinSet(const TestPin& p, const char* value)
+{
+    if (p.var)
+    {
+        Cvar_SetQuick(p.var, value);
+    }
+    else
+    {
+        tunableSet(tunableIndex(p.tune->name), value);
+    }
+}
 
 // clang-format off
 const TestCase testCases[] = {
@@ -474,7 +593,19 @@ const TestCase testCases[] = {
     {"both hands swinging together at the sides",        TestKind::Stay,   1, 0.8f, 0.18f, 15.f, true,  false, 0.f,  false, false, false},
     {"slow sweeps in turn (aiming about)",               TestKind::Stay,   0, 3.f,  0.15f, 0.f,  false, false, 0.f,  false, false, false},
     {"pumping while reloading",                          TestKind::Reload, 0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, true,  false},
+    // armsprint3: the leniency (vrtesthall_2026-12-03_00-50-25), real shots only (00-54-25), his shipped values.
+    {"small slow swings at leniency 1: too slow a pump",  TestKind::Stay,   0, 1.2f, 0.03f, 0.f,  false, false, 0.f,  false, false, false},
+    {"the same at Sprint Leniency 2.5: up to the sprint", TestKind::Rise,   0, 1.2f, 0.03f, 0.f,  false, false, 0.f,  false, false, false, 2.5f},
+    {"pumping, the trigger firing the nailgun (Firing Stops the Sprint off)", TestKind::Rise, 0, 0.7f, 0.2f, 0.f, false, false, 0.f, false, false, false, 1.f, 1, false},
+    {"the same, Firing Stops the Sprint on: paused firing", TestKind::Fire, 0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, false, 1.f, 1, true},
+    {"pumping, the trigger held on the axe (no shot), Firing Stops the Sprint on", TestKind::Rise, 0, 0.7f, 0.2f, 0.f, false, false, 0.f, false, false, false, 1.f, 2, true},
+    {"his shipped values: a full running swing (0.3 m)",  TestKind::Rise,   0, 0.7f, 0.3f,  0.f,  false, false, 0.f,  false, false, false, 1.f, 0, false, true},
     {"vr_armrun 0: the plain walk",                      TestKind::Off,    0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, false},
+    // armsprint3: crouching for real slows every mode (vrtesthall_2026-12-03_00-56-21): the walk, the base, the sprint.
+    {"walking, standing",                                TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, false, 1.f, 0, false, false, 0.f,  true},
+    {"walking, crouched for real",                       TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, false, 1.f, 0, false, false, 0.9f, true},
+    {"arm-swing base, crouched for real",                TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, false, 1.f, 0, false, false, 0.9f},
+    {"arm-swing sprint, crouched for real",              TestKind::Crouch, 0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, false, 1.f, 0, false, false, 0.9f},
 };
 // clang-format on
 constexpr int testPhases = static_cast<int>(sizeof(testCases) / sizeof(testCases[0]));
@@ -514,7 +645,42 @@ void testMotion(const TestCase& c, bool moving)
     Cvar_SetValueQuick(&vr_mock_swing, moving ? c.swing : 0.f);
     Cvar_SetValueQuick(&vr_mock_swing_both, c.swingBoth ? 1.f : 0.f);
     Cbuf_AddText(moving && c.reload ? "+reloadmain\n" : "-reloadmain\n");
-    Cbuf_AddText(moving && c.grip ? "+grabmain\n+graboff\n" : "-grabmain\n-graboff\n");
+    Cbuf_AddText(moving && c.grip ? "+grabmain\n+graboff\n"
+                 : c.trigger      ? "+grabmain\n-graboff\n" // (a trigger case's weapon held all through)
+                                  : "-grabmain\n-graboff\n");
+    Cbuf_AddText(moving && c.trigger ? "+attack\n" : "-attack\n");
+}
+
+// The case's settings: the thresholds (the test's or the shipped), the leniency, firing stopping it, the weapon, the
+// head, the arm-swing sprint on or off.
+void testSettings(const TestCase& c)
+{
+    for (const TestPin& p : testPins)
+    {
+        if (p.tune)
+        {
+            testPinSet(p, c.shipped ? tunableDefault(tunableIndex(p.tune->name)) : p.value);
+        }
+    }
+    Cvar_SetValueQuick(&vr_armrun_leniency, c.leniency);
+    Cvar_SetValueQuick(&vr_armrun_firestop, c.firestop ? 1.f : 0.f);
+    Cvar_SetValueQuick(&vr_armrun, c.kind == TestKind::Off || c.walk ? 0.f : 1.f);
+    if (c.trigger)
+    {
+        // (Into the gripping main hand: the nailgun, its ammo; the axe. 150 + its weapon id: vr_weapon_ids.h.)
+        // (A few frames after the grip's press: a give in its frame reaches the server before the grip. One impulse a
+        // move: the ammo's, then the gun's.)
+        Cbuf_AddText(c.trigger == 1 ? "wait\nwait\nwait\nimpulse 9\nwait\nwait\nwait\nimpulse 156\n"
+                                    : "wait\nwait\nwait\nimpulse 152\n");
+    }
+    if (c.head > 0.f)
+    {
+        Cbuf_AddText(va("vr_mock_hand head 0 %g 0\n", static_cast<double>(c.head)));
+    }
+    else
+    {
+        Cbuf_AddText("vr_mock_hand head\n");
+    }
 }
 
 void testEnd()
@@ -523,9 +689,13 @@ void testEnd()
     testMotion(testCases[0], false);
     testPlace(0);
     Cvar_SetValueQuick(&vr_mock_armpump_amp, 0.2f);
-    Cbuf_AddText("vr_mock_stick off 0 0\n");
+    Cbuf_AddText("vr_mock_stick off 0 0\nvr_mock_hand head\n");
     Cvar_SetValueQuick(&vr_armrun, t.armrun);
     Cvar_SetValueQuick(&cl_alwaysrun, t.alwaysrun);
+    for (int i = 0; i < testPinCount; i++)
+    {
+        testPinSet(testPins[i], t.pinned[i]);
+    }
     t.active = false;
     t.tally.verdict("armrun test");
 }
@@ -542,7 +712,12 @@ void testStartPhase(int phase)
     t.reachedAt       = -1;
     t.falls           = false;
     t.prev            = detector.speed;
+    t.sawFiring       = false;
+    t.shots           = detector.shots;
+    t.speedSum = t.askedSum = 0.f;
+    t.speedFrames           = 0;
     testMotion(c, false);
+    testSettings(c);
     if (c.kind == TestKind::Stop)
     {
         t.started = 0; // at once: the stop itself
@@ -550,10 +725,6 @@ void testStartPhase(int phase)
     else
     {
         testPlace(c.place);
-    }
-    if (c.kind == TestKind::Off)
-    {
-        Cvar_SetValueQuick(&vr_armrun, 0.f);
     }
     Con_Printf("armrun test: phase %d, %s (%s)\n", phase, c.name, testPlaces[c.place].name);
 }
@@ -591,6 +762,11 @@ void armrunTest_f()
     t.armrun    = vr_armrun.value;
     t.alwaysrun = cl_alwaysrun.value;
     t.phase     = -2;
+    for (int i = 0; i < testPinCount; i++)
+    {
+        q_strlcpy(t.pinned[i], testPinNow(testPins[i]), sizeof(t.pinned[i]));
+        testPinSet(testPins[i], testPins[i].value);
+    }
 }
 
 void testKeepInRoom()
@@ -671,7 +847,7 @@ void testTick()
     // frames for the plain walk).
     if (t.started < 0)
     {
-        const bool ready = c.kind == TestKind::Off
+        const bool ready = c.kind == TestKind::Off || (c.kind == TestKind::Crouch && c.walk)
                                ? t.frames >= testFps / 8
                                : t.frames >= testFps / 4 && za::fabs(speed - base) <= testTolerance && d.intensity == 0.f;
         if (!ready && t.frames <= testSettleFrames)
@@ -691,7 +867,18 @@ void testTick()
     const int ran = t.frames - t.started;
     t.most        = za::max(t.most, speed);
     t.least       = za::min(t.least, speed);
+    t.sawFiring   = t.sawFiring || (d.busy && !q_strcasecmp(d.busy, "firing"));
     char what[240];
+    // A trigger case: the gun fired (shots seen) or the axe did not.
+    const auto shotsCheck = [&]()
+    {
+        if (c.trigger)
+        {
+            const int shots = d.shots - t.shots;
+            testCheck(c.trigger == 1 ? shots > 0 : shots == 0,
+                      va("%s: %d shot(s) seen (%s)", c.name, shots, c.trigger == 1 ? "some" : "none"));
+        }
+    };
     switch (c.kind)
     {
         case TestKind::Base:
@@ -728,6 +915,7 @@ void testTick()
                            static_cast<double>(t.least),
                            static_cast<double>(t.most));
                 testCheck(t.reachedAt <= 3 * testFps && !t.falls && t.least >= sprint - testTolerance, what);
+                shotsCheck();
                 testNext();
             }
             else if (t.reachedAt < 0 && ran > 3 * testFps)
@@ -740,6 +928,7 @@ void testTick()
                            static_cast<double>(t.most),
                            d.last.why ? d.last.why : "good");
                 testCheck(false, what);
+                shotsCheck();
                 testNext();
             }
             return;
@@ -781,6 +970,7 @@ void testTick()
         }
         case TestKind::Stay:
         case TestKind::Reload:
+        case TestKind::Fire:
         case TestKind::Off:
         {
             const int length = c.pump >= 2.f ? 6 * testFps : 4 * testFps;
@@ -794,6 +984,11 @@ void testTick()
                 testCheck(d.busy && !q_strcasecmp(d.busy, "reloading"),
                           va("pumping while reloading: paused for %s", d.busy ? d.busy : "nothing"));
             }
+            if (c.kind == TestKind::Fire)
+            {
+                testCheck(t.sawFiring, va("%s: paused \"firing\" seen", c.name));
+                shotsCheck();
+            }
             q_snprintf(what,
                        sizeof(what),
                        "%s: at most %.1f u/s (%s %.1f; the last pump: %s, alternation %.2f)",
@@ -804,6 +999,39 @@ void testTick()
                        d.last.why ? d.last.why : "good",
                        static_cast<double>(d.last.alternation));
             testCheck(t.most <= goal + testTolerance, what);
+            testNext();
+            return;
+        }
+        case TestKind::Crouch:
+        {
+            // The server's ground speed over the last half second of 2.5 s (the crouch eased in, a sprint reached):
+            // standing, the stick's asked speed; crouched for real, that times vr_crouch_speed_scale, never over 90%
+            // of the stealth AI's footsteps (the run's cap, the scale of sv_maxspeed, is the asked run's times it).
+            const edict_t* p = progs::localPlayer();
+            if (ran >= 2 * testFps && p)
+            {
+                t.speedSum += za::sqrt(p->v.velocity[0] * p->v.velocity[0] + p->v.velocity[1] * p->v.velocity[1]);
+                t.askedSum += speed;
+                ++t.speedFrames;
+            }
+            if (ran < 5 * testFps / 2)
+            {
+                return;
+            }
+            const float got   = t.speedFrames ? t.speedSum / static_cast<float>(t.speedFrames) : 0.f;
+            const float asked = t.speedFrames ? t.askedSum / static_cast<float>(t.speedFrames) : 0.f;
+            const float scale = vr_crouch_speed_scale.value;
+            const float cap   = vr_stealth_run_speed.value * 0.9f;
+            const float want  = c.head > 0.f ? za::min(asked * scale, cap) : asked;
+            q_snprintf(what,
+                       sizeof(what),
+                       "%s: ground speed %.1f u/s, the stick asked %.1f, want %.1f (Crouched Speed %.2fx)",
+                       c.name,
+                       static_cast<double>(got),
+                       static_cast<double>(asked),
+                       static_cast<double>(want),
+                       static_cast<double>(scale));
+            testCheck(asked > 1.f && za::fabs(got - want) <= za::max(testTolerance, 0.02f * want), what);
             testNext();
             return;
         }
@@ -858,6 +1086,15 @@ float topSpeed(float walk, float run)
     detector.walk = walk;
     detector.run  = run;
     return walk + (run - walk) * speedShare(detector.intensity);
+}
+
+void fired(int hand)
+{
+    if (hand >= 0 && hand < HAND_COUNT)
+    {
+        detector.firedAt[hand] = cl.time;
+        ++detector.shots;
+    }
 }
 
 void noteSpeed(float speed)
