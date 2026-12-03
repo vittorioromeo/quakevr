@@ -1134,7 +1134,8 @@ struct BeastTest
     float          origin0[3]{};
     float          lo[3]{}, hi[3]{}, loR[3]{}, hiR[3]{};
     float          middle[3]{};
-    int            animFrame{0};
+    float backZ0{0.f}; // the scrag's back half's offset z as picked (his shipped -0.352: the move to 2 is from it)
+    int   animFrame{0};
     // (the ogre's knees, ROUND26.md "ogresleeves": the left's junction as made, the right's, the leather's hash; the key tried)
     beastarmour::JunctionCheck knee, kneeR;
     za::U32                    kneeHash{0};
@@ -1689,6 +1690,8 @@ void beastTestFrame()
                        static_cast<double>(back[0]),
                        static_cast<double>(back[1]),
                        static_cast<double>(back[2]));
+            bt.backZ0 = vr_armourstudio_offset_z.value;
+            Con_Printf("%s: the back half's offset z as picked %.3f\n", beastTestName, static_cast<double>(bt.backZ0));
             Cvar_SetValueQuick(&vr_armourstudio_offset_z, 2.f);
             bt.step = 61;
             return;
@@ -1721,7 +1724,8 @@ void beastTestFrame()
                        static_cast<double>(moved),
                        static_cast<double>(still));
             // (the front half's own offset, his shipped one if any, not the back half's new one)
-            t.check(za::abs(moved - 2.f) < 0.25f && still < 0.01f &&
+            // (bugsweep3: from its offset as picked, his shipped plate8_back z -0.352 since armour.txt has it: 2.352)
+            t.check(za::abs(moved - za::abs(2.f - bt.backZ0)) < 0.25f && still < 0.01f &&
                         (!(f.has & fieldBit(OffsetZ)) || za::abs(f.v[OffsetZ] - o->v[OffsetZ]) > 1e-3f),
                     beastTestName,
                     "the back half not tweaked apart from the front (moved 2, the front still)");
