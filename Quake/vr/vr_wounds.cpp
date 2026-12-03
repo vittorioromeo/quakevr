@@ -137,7 +137,31 @@ struct GibSeen
     double    seen{-1e9};   // cl.time
     double    struck{-1e9}; // cl.time it last bloodied you
 };
-ankerl::unordered_dense::map<int, GibSeen> gibsSeen; // the gibs flying round you (vr_gore_spatter_gibs)
+// sysseat (part A top 9, Damage 9): each seat's own player's: this frame's spatters' centres onto him (a blast's
+// pellets: one) and the gibs flying round him (vr_gore_spatter_gibs).
+struct SeatBlood
+{
+    za::Vector<glm::vec3>                      spattered;
+    ankerl::unordered_dense::map<int, GibSeen> gibsSeen;
+};
+[[nodiscard]] SeatBlood& seatBlood()
+{
+    return seat::part<SeatBlood>(seat::current(), seat::Part::WoundsSeat);
+}
+void clearSeatBlood()
+{
+    for (int i = 0; i < seat::maxSeats; i++)
+    {
+        if (!seat::at(i).parts[static_cast<int>(seat::Part::WoundsSeat)])
+        {
+            continue; // (a seat whose code never ran: none made)
+        }
+        SeatBlood& b = seat::part<SeatBlood>(seat::at(i), seat::Part::WoundsSeat);
+        b.spattered.clear();
+        b.gibsSeen.clear();
+    }
+}
+bool otherSeatNow = false; // seat-shared: painting for a seat 2-4's own player (otherSeats): its own body's pooled masks
 
 struct WoundScratch
 {
@@ -193,8 +217,7 @@ namespace
 void resetGear()
 {
     maskOfWeapon.clear();
-    gibsSeen.clear();
-    spatteredNow.clear();
+    clearSeatBlood();
     splashes.clear();
     for (OwedBlood& o : owedBlood)
     {
@@ -1258,6 +1281,19 @@ int seatHealth[MAX_SPLITSEATS]{}; // seat-shared: by seat, seats 2-4's player's 
     return n && n->cstatic.state == ca_connected && n->cstatic.signon == SIGNONS;
 }
 
+// sysseat: player `num` is a seat 2-4's own, that seat drawn (otherSeats runs his own blood there).
+[[nodiscard]] bool ownSeatDrawn(const int num)
+{
+    for (int s = 1; s < MAX_SPLITSEATS; s++)
+    {
+        if (seatDrawn(s) && CL_SeatNetIfMade(s)->cstate.viewentity == num)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 using geom::closestOnSegment;
 
 // The first capsule the line through `org` going `dir` goes into (`from` to `to` units along it, `step` apart): where,
@@ -1826,10 +1862,32 @@ void otherSeats(const Event& ev)
                 targets[count++] = Target{&e, ev.num, false, false, nullptr, glm::vec3{0.f}};
             }
         }
+        ownStruck.have = false;
         for (int i = 0; i < count; i++)
         {
             rng = seed;
             wound(targets[i], ev);
+        }
+        // sysseat (part A top 9, Damage 9): the blood on this seat's own player, as seat 1's has it: his own wound's
+        // drips and splash from his own body (his stream stays on his copy in seat 1: the streams' memories are
+        // shared), or a hit's blood near him thrown onto his body and gear (his pooled masks).
+        if (own && ownStruck.have)
+        {
+            playergore::onWound(ownStruck.at,
+                                ownStruck.normal,
+                                ownStruck.way,
+                                ownStruck.part,
+                                ev.kind,
+                                ev.amount,
+                                0,
+                                (1u << static_cast<int>(playergore::Effect::Drips)) |
+                                    (1u << static_cast<int>(playergore::Effect::Splash)));
+        }
+        else if (!own)
+        {
+            otherSeatNow = true;
+            spatterFrom(ev, -1);
+            otherSeatNow = false;
         }
     }
     rng       = seed;
@@ -2003,7 +2061,10 @@ void apply(const Event& ev)
                             ownStruck.part,
                             ev.kind,
                             ev.amount,
-                            ev.num == cl.viewentity ? 0 : ev.num);
+                            ev.num == cl.viewentity ? 0 : ev.num,
+                            onCopy && ownSeatDrawn(ev.num)
+                                ? 1u << static_cast<int>(playergore::Effect::Streams)
+                                : playergore::allEffects); // (sysseat: his drips, his own seat's)
     }
     static_cast<void>(vrand::xorshift01(rng));
     if (bloodOnly && !reopenSpread)
@@ -2955,7 +3016,7 @@ void paintOnYou(const za::Vector<Splat>& splats, const glm::vec3& at, float reac
         {
             continue;
         }
-        const int layer = acquire(own[k], true, true);
+        const int layer = acquire(own[k], !otherSeatNow, true); // (a seat 2-4's own body: its pooled mask, as its wounds')
         if (layer >= 0)
         {
             foreign = gear; // (a spatter's, a gib's: not your blood; your arms' marks are)
@@ -3290,6 +3351,11 @@ int nearestHand(const glm::vec3& at, float& dist)
 } // namespace
 namespace detail
 {
+void clearSpattered()
+{
+    seatBlood().spattered.clear();
+}
+
 void spatterFrom(const Event& ev, int saw)
 {
     if (!vr_gore_spatter.value || !vr_wounds.value || bloodOnly || cl.stats[STAT_HEALTH] <= 0 ||
@@ -3298,7 +3364,7 @@ void spatterFrom(const Event& ev, int saw)
         return;
     }
     const glm::vec3 at = ev.org;
-    for (const glm::vec3& p : spatteredNow)
+    for (const glm::vec3& p : seatBlood().spattered)
     {
         if (glm::distance(p, at) < 6.f)
         {
@@ -3333,7 +3399,7 @@ void spatterFrom(const Event& ev, int saw)
         paintOnYou(splats, at, reach, true, &ev.dir);
         // The hands too: blood running down the blade, the fist in it (a blow's some; the saw's spray, the other hand
         // on its handle too, a lot over a few seconds' cutting).
-        for (int h = 0; h < 2; h++)
+        for (int h = 0; h < 2 && !otherSeatNow; h++) // (seat 1's hands' fine masks and its gear's memories)
         {
             const float d = own[1 + h] ? glm::distance(originOf(*own[1 + h]), at) : 1e30f;
             if (h != hand && !(cut && d < 32.f))
@@ -3350,7 +3416,7 @@ void spatterFrom(const Event& ev, int saw)
             }
         }
         // A blade that may have stayed in: its blood owed to it (payOwedBlood).
-        const bool owes = !cut && vr_gore_gear.value && lastHandWeapon[hand] &&
+        const bool owes = !otherSeatNow && !cut && vr_gore_gear.value && lastHandWeapon[hand] &&
                           cl.time - lastHandSeen[hand] <= handWeaponKept && glm::length(ev.dir) > 0.5f;
         if (vr_wounds_debug.value)
         {
@@ -3390,7 +3456,7 @@ void spatterFrom(const Event& ev, int saw)
         splats.pushBack(spatterSplat(at, reach, 1.5f, za::max(d, 2.f), za::min(0.12f * k, 0.6f), 0.8f));
         paintOnYou(splats, at, reach, true);
     }
-    spatteredNow.pushBack(at);
+    seatBlood().spattered.pushBack(at);
     if (vr_wounds_debug.value)
     {
         Con_Printf("wounds: spatter from kind %d (%d) at %.0f %.0f %.0f: hand %d %.0f units, eyes %.0f\n",
@@ -3427,7 +3493,7 @@ void gibContacts(double now)
 {
     if (!vr_gore_spatter_gibs.value || !vr_wounds.value || cl.stats[STAT_HEALTH] <= 0 || cl.viewentity <= 0)
     {
-        gibsSeen.clear();
+        seatBlood().gibsSeen.clear();
         return;
     }
     entity_t* own[3]{};
@@ -3447,9 +3513,10 @@ void gibContacts(double now)
         {
             continue;
         }
-        const auto  it    = gibsSeen.find(i);
-        const bool  first = it == gibsSeen.end() || now - it->second.seen > 0.5;
-        GibSeen&    g     = gibsSeen[i];
+        auto&       seen  = seatBlood().gibsSeen;
+        const auto  it    = seen.find(i);
+        const bool  first = it == seen.end() || now - it->second.seen > 0.5;
+        GibSeen&    g     = seen[i];
         const float speed = first ? 1e9f : glm::distance(at, g.at) / static_cast<float>(za::max(now - g.seen, 1e-3));
         g.at              = at;
         g.seen            = now;
@@ -3478,11 +3545,12 @@ void gibContacts(double now)
             }
         }
     }
-    for (auto it = gibsSeen.begin(); it != gibsSeen.end();)
+    auto& seen = seatBlood().gibsSeen;
+    for (auto it = seen.begin(); it != seen.end();)
     {
         if (now - it->second.seen > 2.0)
         {
-            it = gibsSeen.erase(it);
+            it = seen.erase(it);
         }
         else
         {
@@ -3970,7 +4038,7 @@ void frame()
         return;
     }
     optionsChanged();
-    spatteredNow.clear();
+    clearSeatBlood();
     {
         QVR_PROFILE("wounds entities"); // (questspikes: the parts timed apart, for the hitch log)
         gearFrame();                    // (before checkEntities: a hand's weapon let go keeps its blood)
@@ -3995,6 +4063,16 @@ void frame()
         splashFrame();
         gibHands(now);
         gibContacts(now);
+        for (int s = 1; s < MAX_SPLITSEATS; s++)
+        {
+            if (seatDrawn(s)) // (sysseat: the gibs flying into each seat's own player, in his masks)
+            {
+                const seat::Scope in(seat::at(s));
+                otherSeatNow = true;
+                gibContacts(cl.time);
+                otherSeatNow = false;
+            }
+        }
         reopen(now);
     }
     const auto t2 = Sys_DoubleTime();
