@@ -119,11 +119,16 @@ struct Placed
     // What held each hand off its goal this frame (the Pose Studio names it): its wrist brought into reach (units), its
     // hand pushed out of the body (units), turned back at its wrist's most (degrees); its elbow off its pole (degrees)
     // and why (Limit).
-    float     reach[2]{0.f, 0.f};
-    float     pushed[2]{0.f, 0.f};
-    float     wrist[2]{0.f, 0.f};
-    float     poleOff[2]{0.f, 0.f};
-    int       poleWhy[2]{0, 0};
+    float reach[2]{0.f, 0.f};
+    float limited[2]{0.f, 0.f}; // (rigauto1b: of reach, the wrist brought towards its shoulder's cone, and turned
+    float cleared[2]{0.f, 0.f}; // ... out of the torso, units; the rest its arm's length)
+    float grip2Reach{0.f}; // (rigauto1b: the off hand's try on its second grip: its reach, a share of its arm, and its
+    float grip2Bend{0.f};  // ... wrist's bend, degrees; what takes or lets go the grip; 0 none tried)
+    bool  grip2Easing{false}; // (rigauto1b: ... held or let go other than it would be now: in its dwell or its ease)
+    float pushed[2]{0.f, 0.f};
+    float wrist[2]{0.f, 0.f};
+    float poleOff[2]{0.f, 0.f};
+    int   poleWhy[2]{0, 0};
     glm::vec3 clavicle[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each clavicle's pivot (model space; vr_agarms_clavicle)
     // The arm's bones as solved (rest -> now, model space): its upper arm, forearm and hand (the authored rig's arms
     // are laid on these within its limits: vr_rig2_game.cpp).
