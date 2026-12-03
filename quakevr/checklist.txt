@@ -64,6 +64,8 @@ Flat-screen: in the Rig Studio, Problems > Scan All with Natural Arms off, then 
 Flat-screen: in the Rig Studio's Problems window press Scan All: about 290 keys instead of 465, one row per key (a shared Pickup or a gun category on the rifle's key listed once, with its classes), only the big ones shown, the stances first, then the strikes, then the rare poses; the summary line counts them; Small, Cosmetic and Let Go show the rest {tags:flatscreen,enemies} {test:rigstudio_problems}
 Flat-screen: in the Rig Studio's Problems window, after a scan, press Fix All Big in View and wait: a before/after table (fixed, better, needs hand work), every key put back; Apply keeps them and one Ctrl+Z undoes them all; a row's Fix fixes just that key {tags:flatscreen,enemies} {test:rigstudio_problems}
 Flat-screen: in the Rig Studio's Pose Keys, push a rifle's Aim gun far out of reach and press Auto-Fix This Key: it comes back into reach in one or two rounds; move its off hand's Grip Place far up the gun and Auto-Fix: the grip comes back, the gun stays where it was {tags:flatscreen,enemies} {test:rigstudio_problems}
+Flat-screen: Rig Studio > Grips: pick a kind and hand, press Seed from Hotspot: the hand takes a grip carried from the weapon's hotspots into its fist (close to his on the enforcer and the knights), Undo takes it back {tags:flatscreen,enemies} {test:agrunt_strikes}
+Flat-screen: vr_agrunt_grip_handframe 2 then look at the armed grunts, enforcers and knights holding guns: hands on the weapons turned plausibly (the fallback for a new kind; 0 or 1 nothing changes) {tags:flatscreen,enemies} {test:agrunt_strikes}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

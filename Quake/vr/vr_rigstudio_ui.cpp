@@ -1909,6 +1909,21 @@ void poseDataWindow()
                     aggrip::resetEntries(st.pdKind, slot);
                 }
                 ImGui::SameLine();
+                // (rigauto4: the weapon's hotspots carried into this kind's fist frame, as a start for a new grip; one
+                // undo step back)
+                if (ImGui::Button("Seed from Hotspot") && aggrip::autoOffset(st.pdKind, slot, st.pdHand, o))
+                {
+                    pushGripUndo(st.pdKind, slot, st.pdHand);
+                    aggrip::set(st.pdKind, slot, st.pdHand, o);
+                }
+                if (ImGui::IsItemHovered())
+                {
+                    ImGui::SetTooltip(
+                        "This entry set to the grip carried from the weapon's hotspots into this kind's\n"
+                        "fist (its hand closed at rest): a start for a new kind's grip, to tune from.\n"
+                        "Settings: vr_agrunt_grip_handframe 1 uses it wherever a kind has no grip row.");
+                }
+                ImGui::SameLine();
                 if (ImGui::Button("Print"))
                 {
                     Cbuf_AddText("vr_agrunt_grip_dump\n");

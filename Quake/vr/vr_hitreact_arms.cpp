@@ -438,6 +438,8 @@ bool specOf(const ArmedRig& a, const ragdoll::Rig& rig, const aliashdr_t* hdr, a
     const glm::vec3 muzzle = (mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunMuzzle[0]) +
                               mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunMuzzle[1])) *
                              0.5f;
+    s.gunRear              = rear;
+    s.gunMuzzle            = muzzle;
     s.gunRot               = frameRot(muzzle - rear,
                                       mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunTop) -
                                           mdldequant::modelVertex(hdr, 0, 0, 0.f, a.gunBottom));
