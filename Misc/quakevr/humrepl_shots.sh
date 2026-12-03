@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # humrepl_shots.sh [out.png] [overlay]: the recolours by weapon (docs/vr-port/ARMED_MONSTERS.md, "Recolours by weapon") on
-# each armed humanoid row: vr_ad_test 221 lines up five of a row before you (a shotgun as it is, a rocket launcher, the
-# thunderbolt, AD's flamethrower, AD's poison sprayer), two screenshots a row (grunts, enforcers, knights, death knights):
+# each armed humanoid row: vr_ad_test 221 lines up six of a row before you (a shotgun as it is, a rocket launcher, the
+# thunderbolt, AD's flamethrower, AD's poison sprayer, a nailgun: grey), two screenshots a row (grunts, enforcers, knights, death knights):
 # before (vr_humlook 0) and after (in vrtesthall; the AD campaign for AD's guns). Composed into scratch/<out.png>
 # (default humrepl_rows.png). A second argument "overlay" shows the masks instead of "before" (vr_humstudio_overlay: the
 # clothes green, the pack blue, the rest dark red). Each row is given the frames its monsters' start and stand take (60)

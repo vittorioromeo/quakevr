@@ -52,6 +52,8 @@ Flat-screen: In the Death Studio, drag Intensity, Duration, Force or a channel a
 Flat-screen: in the Rig Studio (vr_rigstudio monster_vr_grunt 4), Display > Natural Arms on and off on a few armed humanoids holding a rifle at the shoulder, a pistol and a two-handed sword: with it on the wrists flex more, the elbows sit down and out from where the hand is and the chest turns a few degrees into wide two-handed holds; say whether it looks more natural and which stances look worse {tags:flatscreen,enemies} {test:rigstudio_posekeys}
 Flat-screen: in the Rig Studio, Problems > Scan All with Natural Arms off, then on: fewer problems with it on (about 464 -> 412 on the shipped keys); the death knight's rifle Aim and chainsaw Carry are known to get worse {tags:flatscreen,enemies} {test:rigstudio_posekeys}
 Flat-screen or VR: tweak more than a few hundred pose keys in a session: none is ever lost; past the (now 8192) saved-edit limit the console says "key N NOT saved" instead of dropping it silently {tags:vr,flatscreen,enemies} {test:rigstudio_posekeys}
+Flat-screen: Armed humanoids holding a nailgun, super nailgun or nail pistol wear gunmetal grey (uniform and backpack: desaturated, a little darker, not washed out); shotguns keep the regular look, rockets red, thunderbolt blue, flamethrower orange, poison sprayer green; grunts, enforcers and knights alike {tags:flatscreen,enemies} {test:humscheme_lineup}
+VR: Walk round the weapon-colour lineup: each nail humanoid's backpack is grey too, and the knights' grey plates read as steel next to their pale blue thunderbolt colour (if the two look alike, say so) {tags:vr,enemies} {test:humscheme_lineup}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

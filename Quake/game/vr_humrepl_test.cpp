@@ -867,21 +867,22 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 	I (l_os) = I (g::self);
 	// float made = 0;
 	F (l_made) = 0.0f;
-	// for(i = 0; i < 5; i++)
+	// for(i = 0; i < 6; i++) // (nailgrey: a sixth, the nailgun: the nails' grey)
 	F (l_i) = 0.0f;
 	for (;;)
 	{
-		F (88023) = F (l_i) < 5.0f;
+		F (88023) = F (l_i) < 6.0f;
 		if (!I (88023))
 			break;
 		// entity g = spawn();
 		QCPP_BUILTIN (839540, 0, 13); // spawn
 		I (l_g) = I (l_return);
-		// setorigin(g, p.origin + fw * 170 + rt * (i - 2) * 64); // (64 apart: one's held-out gun arm clear of the next)
+		// setorigin(g, p.origin + fw * 170 + rt * (i - 2.5) * 58); // (58 apart: one's held-out gun arm clear of the next;
+		// six in a flat view's field)
 		QCPP_LOADV (88007, I (l_p), fld::origin);
 		QCPP_MULVF (88010, l_fw, 24809);
 		QCPP_VADD (88007, 88007, 88010);
-		F (88023) = F (l_i) - 2.0f;
+		F (88023) = (F (l_i) - 2.5f) * (58.0f / 64.0f); // (times slot 623's 64 below)
 		QCPP_MULVF (88010, l_rt, 88023);
 		QCPP_MULVF (88010, 88010, 623);
 		QCPP_VADD (88007, 88007, 88010);
@@ -895,9 +896,16 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 		QCPP_BUILTIN (839555, 1, 12); // vectoyaw
 		I (88023) = QCPP_ADDRESS (I (l_g), fld::angles_y, 839556);
 		QCPP_STOREP (I (88023), I (l_return));
-		// g.weapon = w[i];
-		I (g::parm0) = I (l_i);
-		QCPP_CALL (839559, 1, qct::ArrayGet_w);
+		// g.weapon = i == 5 ? WID_NAILGUN : w[i];
+		if (F (l_i) == 5.0f)
+		{
+			F (OFS_RETURN) = 6.0f; // (WID_NAILGUN)
+		}
+		else
+		{
+			I (g::parm0) = I (l_i);
+			QCPP_CALL (839559, 1, qct::ArrayGet_w);
+		}
 		I (88023) = QCPP_ADDRESS (I (l_g), fld::weapon, 839560);
 		QCPP_STOREP (I (88023), I (l_return));
 		// self = g;
@@ -1019,11 +1027,13 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 		// pk.movetype = MOVETYPE_NONE;
 		I (88023) = QCPP_ADDRESS (I (l_pk), fld::movetype, 839638);
 		QCPP_STOREP (I (88023), I (616));
-		// setorigin(pk, p.origin + fw * 110 + rt * 96 - '0 0 8'); // (before the row's right half: in a flat view's field too)
+		// setorigin(pk, p.origin + fw * 110 + rt * 73 - '0 0 8'); // (before the row's right half, seen in the gap between its
+		// last two (nailgrey: six in the row); in a flat view's field too)
 		QCPP_LOADV (88007, I (l_p), fld::origin);
 		QCPP_MULVF (88010, l_fw, 23730);
 		QCPP_VADD (88007, 88007, 88010);
-		QCPP_MULVF (88010, l_rt, 1263);
+		F (88023) = 73.0f;
+		QCPP_MULVF (88010, l_rt, 88023);
 		QCPP_VADD (88007, 88007, 88010);
 		QCPP_VSUB (88007, 88007, 54943);
 		I (g::parm0) = I (l_pk);
