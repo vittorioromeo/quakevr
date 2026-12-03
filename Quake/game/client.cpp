@@ -1143,6 +1143,7 @@ void SetChangeParms ()
 	float carryHealthCap, t0;
 	// VR_FlatDual_LevelEnd(); // (flat-screen play's dual reload under way: the holstered gun back in its hand first)
 	qc::VR_FlatDual_LevelEnd ();
+	qc::VR_FlatToolgun_PutAway (G->self); // (ammosync: the flat toolgun out: its kept weapon back in the hand, as the parms carry)
 	// if(AD_SetChangeParms()) return; // AD support: AD's level state (parm57..72), an exit's inventory reset (vr_ad_bridge.qc)
 	t0 = qc::AD_SetChangeParms () != 0.0f;
 	if (QI (t0))
@@ -5466,6 +5467,7 @@ void PlayerPostThink ()
 	}
 	// CheckPowerups();
 	qc::CheckPowerups (game::self ());
+	qc::VR_FlatToolgun_Guard (G->self); // (ammosync: the flat toolgun gone from the hand another way: its kept weapon back)
 	// WeaponInst_OwnedSync(self, TRUE); // his weapons as the variants he owns (every path does it: one missed, counted)
 	qc::WeaponInst_OwnedSync (G->self, G->TRUE_);
 	// VR_Attach_Frame(self); // an attachment brought to a gun snaps on; one pulled off (vr_attach.qc)

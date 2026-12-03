@@ -91,6 +91,20 @@ inline constexpr int shotCount = 6;
 
 // jumpkick: the running kick was pressed in the air (its own tunables and the game's Jumping multipliers).
 [[nodiscard]] bool jumping();
+// kicks (vr_flat_kick_jump_hold): a jumping kick's leg held out through the air, the running (or last) kick's.
+struct JumpHold
+{
+    bool   holding{false}; // held at full extension now
+    bool   done{false};    // the hold over (or never started: a ground kick)
+    double from{0.0};      // when it began (vr_gametime)
+    float  heldFor{0.f};   // seconds held
+    int    frames{0};      // frames held
+    int    end{0};         // why it ended: 1 the foot met something (the blow), 2 the ground near, 3 the cap, 4 off
+    bool   endAir{false};  // the player still in the air as it ended
+    int    endFrame{-1};   // host_framecount then
+    int    met{0};         // what the foot met (an edict number; end 1)
+};
+[[nodiscard]] const JumpHold& jumpHold();
 // jumpkick (vr_flat_kick_jump_test): the kicking leg as last posed, off its hip (the knee, the ankle), its kick's time
 // (seconds from the press) and the leg's chamber share then; false before any frame of the running kick.
 struct Posed
@@ -98,6 +112,7 @@ struct Posed
     glm::vec3 knee{0.f}, foot{0.f};
     float     since{0.f};
     float     c{0.f};
+    float     e{0.f};      // kicks: the leg's extension share then (1 full)
     bool      air{false};  // the player in the air then (cl.onground off)
     float     hipUp{0.f};  // the hip over the drawn origin then
     glm::vec3 kneeAt{0.f}; // stomphold: the knee in the world (the knee and the foot above are off the hip)
@@ -206,6 +221,7 @@ struct GameReport
     float footAsked{0.f};  // ... the damage it was dealt (before its hit zone and armour)
     float footPlates{0.f}; // ... its armour plates' type then (vr_ar_type: 0 none)
     float footPlated{0.f}; // ... the damage its plates took (vr_ar_last_save: VR_AgArmor_Damage)
+    int   footWounds{0};   // ... the wound events it sent (kicks: a kick's blunt hit none, a stomp's its bleeding)
     // kickdisarm2: the last weapon the exact test asked (FootBlow::exact): the foot's surface's nearest to the weapon's
     // own shape along its path (units), where along it (0 hip .. 1 full extension) it came within the margin (-1
     // never), and how far sideways from the enemy's middle the foot was there (-1 never met).

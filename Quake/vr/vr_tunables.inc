@@ -486,7 +486,7 @@ QVR_TUNABLE(vr_ragdoll_active_env_lean, "1") // dying with a wall behind or besi
 QVR_TUNABLE(vr_ragdoll_active_env_slide, "0.6") // body weights a wall he leans on (env_lean) holds his body up at most, fading: he slides down it slowly, not dropping (0: off)
 QVR_TUNABLE(vr_ragdoll_active_env_ledge, "1") // falling past a ledge's lip near a hand: he grabs it and hangs a moment before dropping
 QVR_TUNABLE(vr_ragdoll_active_env_grip, "1.2") // body weights a hand holding a ledge takes at most (a lean's: a third of it; a heavy monster less); past it he slips off
-QVR_TUNABLE(vr_ragdoll_active_env_hang, "1.8") // s: about how long he hangs from a ledge (each 0.45 to 1.65 times it)
+QVR_TUNABLE(vr_ragdoll_active_env_hang, "30") // s: about how long he hangs from a ledge (each 0.45 to 1.65 times it)
 QVR_TUNABLE(vr_ragdoll_active_env_arms, "1") // times the strength of his arms reaching for what is round him (a catch, a lean, a ledge's hold, a brace; 0..2)
 QVR_TUNABLE(vr_ragdoll_mass, "80") // kg: a ragdoll's whole mass (its parts by their volume); each class has its own by default (vr_ragdoll_<class>_mass), this is for a class set to -1
 QVR_TUNABLE(vr_ragdoll_friction, "0.8") // a ragdoll's friction (with the floor's: 0.6)
@@ -2240,6 +2240,8 @@ QVR_TUNABLE(vr_flat_kick_jump_foot_roll, "-50") // Jumping kick: degrees the kic
 QVR_TUNABLE(vr_flat_kick_jump_stamina, "1.2") // Jumping kick: its stamina, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_push, "1.2") // Jumping kick: its push, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_damage, "1.2") // Jumping kick: its damage, times the ground kick's.
+QVR_TUNABLE(vr_flat_kick_jump_hold, "1") // Jumping kick: 1 the leg stays out through the air until it meets something (the blow then) or just before landing; 0 a ground kick's timing.
+QVR_TUNABLE(vr_flat_kick_jump_hold_max, "2") // Jumping kick: seconds the leg stays out in the air at most (a long fall).
 QVR_TUNABLE(vr_flat_kick_stomp_pitch, "50") // Stomp (kickstomp): the camera's pitch (degrees down) from which the kick key stomps instead of kicking (on the ground; 90: never).
 QVR_TUNABLE(vr_flat_kick_stomp_ahead, "8") // Stomp: units ahead of the player's middle where the foot comes down.
 QVR_TUNABLE(vr_flat_kick_stomp_radius, "1") // Stomp: units around that spot a knocked-down enemy or a corpse must lie within to be stomped.

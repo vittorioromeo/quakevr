@@ -1,17 +1,22 @@
 // vr_flatkick_jump.cpp -- vr_flat_kick_jump_test (jumpkick; his words 2026-12-01, words_1201n item 4: "Kicking while
-// jumping should work, at the moment the kicking leg doesn't look correct (it seems to move unpredictably as you jump). The
-// kicking leg should ignore the jumping animation when animating and kicking towards the target"; vr_flatkick.hpp).
+// jumping should work, at the moment the kicking leg doesn't look correct (it seems to move unpredictably as you jump).
+// The kicking leg should ignore the jumping animation when animating and kicking towards the target"; vr_flatkick.hpp).
 //
-// vrtesthall, god, notarget, nothing ahead (the kick goes at his own torso height). A kick on the ground, then one pressed
-// a few frames into a jump (+jump straight up): the kicking leg as posed each frame (its knee and ankle off its hip,
-// flatkick::posed) sampled by the kick's frame; then 1) the jumping kick pressed in the air and the game told so, the ground
-// one not; 2) the leg's pose the same in both (the chamber's whole share: within poseFull units; the frames easing in and
-// out of it: within poseBlend), the jumping kick's own Jumping Target/Foot rows at 0 for these two kicks (his tuned ones
-// move it on purpose); 3) the jumping kick's stamina (a miss's), push and damage its vr_flat_kick_jump_* (1.2)
-// times the ground one's. `vr_flat_kick_jump_test shots`: two more jumping kicks, six screenshots through the first from
-// his side (vr_flat_orbit) and six through the second in his own eyes (Misc/quakevr/flat_kick_strip.py makes the strip).
-// Each wait is a condition (on the ground, in the air, the kick running, the game's blow counted, the kick over); a wait
-// past giveUp frames is a FAIL "timed out". Ends "flat_kick_jump_test: N passed, M failed".
+// vrtesthall, god, notarget, nothing ahead (the kick goes at his own torso height). A kick on the ground, then one
+// pressed a few frames into a jump (+jump straight up): the kicking leg as posed each frame (its knee and ankle off its
+// hip, flatkick::posed) sampled by the kick's frame; then 1) the jumping kick pressed in the air and the game told so,
+// the ground one not; 2) the leg's pose the same in both (the chamber's whole share: within poseFull units; the frames
+// easing in and out of it: within poseBlend), the jumping kick's own Jumping Target/Foot rows at 0 for these two kicks
+// (his tuned ones move it on purpose); 3) the jumping kick's stamina (a miss's), push and damage its
+// vr_flat_kick_jump_* (1.2) times the ground one's. `vr_flat_kick_jump_test shots`: two more jumping kicks, six
+// screenshots through the first from his side (vr_flat_orbit) and six through the second in his own eyes
+// (Misc/quakevr/flat_kick_strip.py makes the strip). kicks (his words 2026-12-03, vr_flat_kick_jump_hold): the jumping
+// kick's leg held fully out through the air and let go just before landing, still in the air (a miss, its one blow told
+// then), coming back at once; the ground kick not held; then a third kick, jumping, with a grunt (spawned well ahead)
+// put onto the held foot hitAfter frames into the hold: the hold ends on it in the air, the game's one blow a melee hit
+// on its body, no wound event (blunt), the leg back at once. Each wait is a condition (on the ground, in the air, the
+// kick running, the game's blow counted, the kick over); a wait past giveUp frames is a FAIL "timed out". Ends
+// "flat_kick_jump_test: N passed, M failed".
 
 #include "vr_flatkick.hpp"
 #include "q_limits.h"
@@ -24,6 +29,11 @@
 #include "console.h"
 #include "client.h"
 #include "server.h"
+#include "progs.h"
+#include "world.h"
+#include "host.h"
+#include "vr_geom.hpp"
+#include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -39,9 +49,12 @@ constexpr int   settleFrames = 6;   // frames on the ground, still, before a kic
 constexpr int   sampleCount  = 128; // the kick's frames sampled (1/72 s each: vr_fixed_frames)
 constexpr float poseFull  = 1.5f; // units: the leg off its hip, the ground kick's against the jumping one's, chambered
 constexpr float poseBlend = 4.f; // ... easing into and out of the chamber (the jump's legs still a little in: 2.7 seen)
-constexpr float blendLeast = 0.25f; // ... from this share of the chamber (under it the leg hands back to the jump's
-                                    // legs, about 5 units off the ground's stance at the kick's last frame)
-constexpr float ratioSlack = 0.01f; // the multipliers' ratios within this
+constexpr float blendLeast = 0.25f;  // ... from this share of the chamber (under it the leg hands back to the jump's
+                                     // legs, about 5 units off the ground's stance at the kick's last frame)
+constexpr float ratioSlack  = 0.01f; // the multipliers' ratios within this
+constexpr int   letGoFrames = 4;     // kicks: the leg read this many frames after its hold ended (coming back by then)
+constexpr int   hitAfter    = 4;     // ... the hit kick's grunt moved onto the foot this many frames into the hold
+constexpr int   heldLeast   = 10;    // ... frames a jump's hold lasts at least (nothing met: till the ground nears)
 
 enum class Stage
 {
@@ -60,6 +73,7 @@ struct Sample
     float     c{0.f};
     glm::vec3 knee{0.f}, foot{0.f};
     float     hipUp{0.f};
+    float     e{0.f}; // kicks: the extension's share
 };
 
 struct Blow
@@ -67,6 +81,13 @@ struct Blow
     bool  jump{false};      // the game's say (GameReport::jump)
     bool  drawnJump{false}; // the drawn kick's (jumping() while it ran)
     float push{0.f}, damage{0.f}, stamina{0.f};
+    // kicks (vr_flat_kick_jump_hold): the leg held out through the air, how the hold ended, the leg after it.
+    JumpHold hold;
+    int      heldSeen{0}, heldOut{0}; // frames of the hold the leg was seen posed, and fully out (e 1) then
+    float    afterE{-1.f};            // the leg's extension letGoFrames after the hold ended
+    int      kicksBy{0};              // the game's kicks (VR_FlatKick) through it
+    int      footMelee{0};            // ... the foot's melee hits on a body through it
+    int      footWounds{0};           // ... the wound events the last one sent
 };
 
 struct JumpTest
@@ -78,9 +99,12 @@ struct JumpTest
     int            frames{0};
     int            total{0};
     int            kicksWas{0};
+    int            meleeWas{0};
     int            shot{0};
+    int            grunt{0}; // kicks: the hit kick's grunt (its edict), moved onto the held foot's path
+    bool           gruntMoved{false};
     Sample         samples[2][sampleCount];
-    Blow           blows[2];
+    Blow           blows[3];
     testkit::Tally tally;
 };
 
@@ -139,7 +163,63 @@ void restoreJumpRows()
 
 [[nodiscard]] int kicksWanted(const JumpTest& t)
 {
-    return t.shots ? 4 : 2;
+    return t.shots ? 5 : 3;
+}
+
+// kicks: the hit kick (kick 2) and the shots' (3: from his side, 4: in his eyes).
+constexpr int hitKick   = 2;
+constexpr int firstShot = 3;
+
+// kicks: a living grunt on the server (the hit kick's, spawned for it), 0 none.
+[[nodiscard]] int findGrunt()
+{
+    if (!sv.active)
+    {
+        return 0;
+    }
+    const progs::ServerVm vm;
+    for (int i = 1; i < qcvm->num_edicts; i++)
+    {
+        const edict_t* e = EDICT_NUM(i);
+        if (!e->free && e->v.health > 0.f && (static_cast<int>(e->v.flags) & FL_MONSTER) &&
+            !q_strcasecmp(PR_GetString(e->v.classname), "monster_army"))
+        {
+            return i;
+        }
+    }
+    return 0;
+}
+
+// kicks: the hit kick's grunt put onto the held foot (its box's middle just past the foot's full extension, still).
+[[nodiscard]] bool moveGruntOntoFoot(const JumpTest& t)
+{
+    if (!sv.active)
+    {
+        return false;
+    }
+    const progs::ServerVm vm;
+    const edict_t*        p = progs::localPlayer();
+    if (!p || t.grunt <= 0 || t.grunt >= qcvm->num_edicts || EDICT_NUM(t.grunt)->free)
+    {
+        return false;
+    }
+    edict_t*  g = EDICT_NUM(t.grunt);
+    glm::vec3 from, to;
+    footPath(p, p->v.v_angle[1], p->v.origin[2], from, to); // (the drawn leg's: the aim's height unused then)
+    glm::vec3 fwd = to - from;
+    fwd.z         = 0.f;
+    if (glm::length(fwd) < 1e-3f)
+    {
+        return false;
+    }
+    fwd                  = glm::normalize(fwd);
+    const glm::vec3 mid  = 0.5f * (geom::vec(g->v.mins) + geom::vec(g->v.maxs));
+    const float     half = 0.5f * (g->v.maxs[0] - g->v.mins[0]);
+    geom::store(to + fwd * (0.5f * half) - mid, g->v.origin);
+    geom::store(glm::vec3{0.f}, g->v.velocity);
+    SV_LinkEdict(g, false);
+    Con_Printf("flat_kick_jump_test: the grunt (%d) put onto the held foot at %.0f %.0f %.0f\n", t.grunt, to.x, to.y, to.z);
+    return true;
 }
 
 void check(bool ok, const char* what)
@@ -191,11 +271,13 @@ void finish()
                        g.hipUp,
                        j.hipUp);
         }
-        if (g.c >= 0.999f && j.c >= 0.999f)
+        // (kicks: the jumping kick's retraction starts on its own frame once its hold lets go, a frame's sampling off
+        // the ground one's: frames where the two legs are not equally out count as easing.)
+        airFull += g.c >= 0.999f && j.c >= 0.999f && j.air ? 1 : 0;
+        if (g.c >= 0.999f && j.c >= 0.999f && za::abs(g.e - j.e) < 0.01f)
         {
             fullMax = za::max(fullMax, d);
             fullN++;
-            airFull += j.air ? 1 : 0;
         }
         else if (g.c >= blendLeast && j.c >= blendLeast)
         {
@@ -228,8 +310,8 @@ void finish()
         j.stamina);
     check(!g.drawnJump && !g.jump, "the kick on the ground is not a jumping one");
     check(j.drawnJump && j.jump, "the kick pressed in the air is a jumping one (drawn and in the game)");
-    check(fullN >= 10 && airFull >= 10, "the jumping kick's leg sampled chambered in the air (10 frames or more)");
-    check(fullN >= 10 && fullMax <= poseFull,
+    check(airFull >= 10, "the jumping kick's leg sampled chambered in the air (10 frames or more)");
+    check(fullN >= 4 && fullMax <= poseFull,
           "chambered and out, the kicking leg's pose off its hip is the ground kick's in the jump");
     check(blendN >= 2 && blendMax <= poseBlend,
           "easing into and out of the chamber, the kicking leg stays near the ground kick's");
@@ -239,6 +321,49 @@ void finish()
           "the jumping kick's damage is vr_flat_kick_jump_damage times the ground kick's");
     check(g.stamina > 0.f && za::abs(ratio(j.stamina, g.stamina) - za::max(0.f, vr_flat_kick_jump_stamina.value)) < ratioSlack,
           "the jumping kick's stamina is vr_flat_kick_jump_stamina times the ground kick's");
+    // kicks (his words 2026-12-03: "my leg should be extended for the duration that I'm in the air ... retracted as I'm
+    // touching the ground and if I hit an enemy during any moment where the leg is extended, that should count as a
+    // jump kick and at that point it should retract automatically"; vr_flat_kick_jump_hold).
+    const Blow& h = t.blows[hitKick];
+    for (const Blow* b : {&g, &j, &h})
+    {
+        const char* name = b == &g ? "ground" : b == &j ? "jumping" : "jumping, the grunt met";
+        Con_Printf(
+            "flat_kick_jump_test: %s kick: held %d frames (%.2f s; seen %d, fully out %d), let go %s (%s), the "
+            "leg %d frames on %.2f out; game kicks %d, foot hits %d, wound events %d\n",
+            name,
+            b->hold.frames,
+            b->hold.heldFor,
+            b->heldSeen,
+            b->heldOut,
+            b->hold.end == 1   ? "on a hit"
+            : b->hold.end == 2 ? "the ground near"
+            : b->hold.end == 3 ? "at its longest"
+            : b->hold.end == 4 ? "off"
+                               : "never held",
+            b->hold.endAir ? "in the air" : "on the ground",
+            letGoFrames,
+            b->afterE,
+            b->kicksBy,
+            b->footMelee,
+            b->footWounds);
+    }
+    check(g.hold.frames == 0 && g.hold.end == 0, "the ground kick's leg is not held out (its own timing)");
+    check(j.hold.end == 2 && j.hold.frames >= heldLeast && j.hold.endAir,
+          "the jumping kick's leg is held out through the air and let go just before landing (the ground near, still in "
+          "the air)");
+    check(j.heldSeen >= heldLeast - 2 && j.heldOut == j.heldSeen,
+          "through the hold the jumping kick's leg stays fully extended");
+    check(j.afterE >= 0.f && j.afterE < 0.95f, "let go, the jumping kick's leg comes back at once");
+    check(j.kicksBy == 1 && j.footMelee == 0, "the jumping kick that met nothing is one blow, a miss, told at the let-go");
+    check(h.hold.end == 1 && h.hold.met == t.grunt && t.grunt > 0 && h.hold.endAir,
+          "a grunt put onto the held foot ends the hold in the air: the foot met it");
+    check(h.kicksBy == 1 && h.footMelee == 1 && h.jump,
+          "the held foot meeting the grunt is the jumping kick's blow (one, a melee hit on its body)");
+    check(h.afterE >= 0.f && h.afterE < 0.95f, "after the hit the leg comes back at once");
+    // kicks: the jump kick's blunt hit draws no blood (his words 2026-12-03: "the jump kick ... like blunt hits that
+    // don't cause bleeding").
+    check(h.footMelee == 1 && h.footWounds == 0, "the jumping kick's hit on the grunt draws no blood (no wound event)");
     Cbuf_AddText("-jump\nvr_flat_orbit\n");
     restoreJumpRows();
     t.tally.verdict("flat_kick_jump_test");
@@ -248,7 +373,7 @@ void finish()
 // The shots' kicks (2: from his side, 3: in his eyes) through flatkick::shotTime.
 void takeShots(JumpTest& t, float since)
 {
-    if (t.kick < 2)
+    if (t.kick < firstShot)
     {
         return;
     }
@@ -276,25 +401,36 @@ void takeShots(JumpTest& t, float since)
             if (t.frames == 1)
             {
                 Cbuf_AddText("-jump\nvr_stamina_set 1\n");
-                if (t.shots && t.kick == 2)
+                if (t.kick == hitKick && t.grunt == 0)
+                {
+                    // (kicks: the hit kick's grunt, spawned well ahead: out of the foot's reach until moved onto it)
+                    Cbuf_AddText("vr_test_spawn 0; vr_test_spawn_dist 200; impulse 241\n");
+                }
+                if (t.shots && t.kick == firstShot)
                 {
                     Cbuf_AddText("vr_flat_orbit 90 80 6\n");
                 }
-                if (t.shots && t.kick == 3)
+                if (t.shots && t.kick == firstShot + 1)
                 {
                     Cbuf_AddText("vr_flat_orbit\n");
                 }
             }
-            if (!cl.onground || busy())
+            if (t.kick == hitKick && t.grunt == 0)
             {
-                t.frames = 2; // (still landing, or the last kick still going: wait on)
+                t.grunt = findGrunt();
+            }
+            if (!cl.onground || busy() || (t.kick == hitKick && t.grunt == 0))
+            {
+                t.frames = 2; // (still landing, the last kick still going, or the grunt not there yet: wait on)
             }
             else if (t.frames >= settleFrames)
             {
-                t.kicksWas = gameReport().kicks;
-                t.shot     = 0;
-                t.stage    = jumpKick ? Stage::Rise : Stage::Kick;
-                t.frames   = 0;
+                t.gruntMoved = false;
+                t.kicksWas   = gameReport().kicks;
+                t.meleeWas   = gameReport().footMelee;
+                t.shot       = 0;
+                t.stage      = jumpKick ? Stage::Rise : Stage::Kick;
+                t.frames     = 0;
                 if (jumpKick)
                 {
                     Cbuf_AddText("+jump\n");
@@ -316,7 +452,7 @@ void takeShots(JumpTest& t, float since)
         case Stage::Kick:
             if (busy())
             {
-                if (t.kick < 2)
+                if (t.kick <= hitKick)
                 {
                     t.blows[t.kick].drawnJump = jumping();
                 }
@@ -330,32 +466,61 @@ void takeShots(JumpTest& t, float since)
             break;
         case Stage::Run:
         {
-            Posed p;
-            if (posed(p))
+            Posed       p;
+            const bool  seen = posed(p);
+            const auto& h    = jumpHold();
+            if (seen)
             {
                 takeShots(t, p.since);
                 const int i = static_cast<int>(p.since * 72.f + 0.5f);
                 if (t.kick < 2 && i >= 0 && i < sampleCount)
                 {
-                    t.samples[t.kick][i] = {true, p.air, p.c, p.knee, p.foot, p.hipUp};
+                    t.samples[t.kick][i] = {true, p.air, p.c, p.knee, p.foot, p.hipUp, p.e};
                 }
+            }
+            if (t.kick <= hitKick)
+            {
+                // kicks: the leg through the hold (from its second frame: the first's pose was drawn before it), and
+                // letGoFrames after it ended.
+                Blow& b = t.blows[t.kick];
+                if (h.holding && h.frames >= 2 && seen)
+                {
+                    b.heldSeen++;
+                    b.heldOut += p.e >= 0.999f ? 1 : 0;
+                }
+                if (h.done && h.endFrame >= 0 && b.afterE < 0.f && host_framecount - h.endFrame >= letGoFrames && seen)
+                {
+                    b.afterE = p.e;
+                }
+            }
+            if (t.kick == hitKick && h.holding && h.frames >= hitAfter && !t.gruntMoved)
+            {
+                t.gruntMoved = moveGruntOntoFoot(t);
             }
             const GameReport& r = gameReport();
             if (!busy() && r.kicks != t.kicksWas)
             {
-                if (t.kick < 2)
+                if (t.kick <= hitKick)
                 {
-                    Blow& b   = t.blows[t.kick];
-                    b.jump    = r.jump;
-                    b.push    = r.push;
-                    b.damage  = r.damage;
-                    b.stamina = r.missPaid;
+                    Blow& b      = t.blows[t.kick];
+                    b.jump       = r.jump;
+                    b.push       = r.push;
+                    b.damage     = r.damage;
+                    b.stamina    = r.missPaid;
+                    b.hold       = h;
+                    b.kicksBy    = r.kicks - t.kicksWas;
+                    b.footMelee  = r.footMelee - t.meleeWas;
+                    b.footWounds = r.footWounds;
+                }
+                if (t.kick == hitKick && t.grunt > 0)
+                {
+                    Cbuf_AddText(va("vr_test_remove %d\n", t.grunt));
                 }
                 if (++t.kick >= kicksWanted(t))
                 {
                     return true;
                 }
-                if (t.kick == 2)
+                if (t.kick == firstShot)
                 {
                     restoreJumpRows(); // (the shots: his jumping kick as he tuned it)
                 }
