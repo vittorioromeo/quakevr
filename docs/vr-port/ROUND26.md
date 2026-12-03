@@ -18630,3 +18630,32 @@ Part B's "Next to fix" list (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md), 
   then allowed, the crate held as a prop by the reply, a ladder's rail taken is the ladder, the rail's DragEnd lets go;
   the test sets vr_toolgun_permanent_dir toolsync_test before the map: quakevr/toolsync_test/ ignored). mp_test.py
   toolsync 20/0, vr_toolact_check 33/0. Not run: the Ragdoll Tool (no verdict test; the holder change is a constant).
+## One answer for how many hands a weapon takes (branch agent/syshands, 2026-12-04)
+
+Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: B top 7, B Dual 1/9/10, A top 8, A Armed 6/12).
+- weapons.txt has two new keys: `hands` (0 any: one hand, a second may help, never one of a grunt's pair; 1 one hand only,
+  a second never joins; 2 two required, never paired; 3 pairable: as any, and a grunt may carry two) and `melee` (1 for
+  swung weapons). `2h_mode 2` (Weapon Offsets "Not Allowed") still counts as one hand only. Engine accessor:
+  `weapons::hands(slot)` (vr_weapons.hpp); game accessor: `VR_WeaponHands(model)` / `VR_WeaponMelee(model)`
+  (vr_weaponutil.cpp, through weaponvalue). They are read by the headset's two-hand grip (vr_twohand.cpp
+  twoHandsForbidden), flat play (vr_flatplay.cpp oneHandOnly: the vr_flat_1h_dagger/axe options only add to it; meleeIn,
+  which used to be a weapon-id switch), VR_Embed_CanTwoHand, and the grunts (`VR_AG_Hands(wid, flags)` / `VR_AG_Swung`:
+  VR_AG_OneHanded = pairable and melee, VR_AG_Big = two required, VR_AG_DualGun = pairable and not melee, and the fallback
+  of VR_AGP_TwoHanded, which was VR_AGP_Heavy's list). A gun set to `hands 2` is never dual-wielded by a grunt.
+- The shipped values reproduce every old answer (vr_systems_test 71 compares them with the table the lists gave).
+  Exceptions, both from models shared between weapon ids: the rocket soldier's launcher (WID 20) shares the slot
+  "progs/v_gruntgun.mdl#adv012" with the grenade and plasma soldiers' guns, so VR_AG_Hands answers 2 for it in code;
+  without AD's models an AD melee kind is drawn as the knight's sword and reads that slot (no grunt carries one then).
+  Splitting slot 27 into its own slots would remove the first exception (a weapons.txt structure change: left).
+- Flat: one `flatplay::freeHandBusy(holding, helping)` list, read by the two-hand hold (vr_twohand.cpp flatLetsGo) and the
+  drawn hand (vr_flatsight.cpp gripWanted). Change: a proc reload's way back (flatprocreload::freesForGrip) used to be
+  drawn on the grip but ruled off it; now it is held as it is drawn.
+- VR_AG_Strike: its only way in is vr_ag_swing1 from VR_AGP_Attack, for a gun's butt or an empty chainsaw (melee weapons,
+  a running chainsaw and a bare hand take VR_AGP_SWING / SAW / PUNCH). The Mjolnir and melee-weapon branches were never
+  reached and are gone; the chainsaw, fist (a prop knocked away mid-swing) and gun-butt branches stay.
+- Tests: vr_systems_test 71 (vr_syshands_test.cpp, synchronous, any map) 3/0; vr_agrunt_test 42 20/0, 84 20/0;
+  Misc/quakevr/flatreloadpath_test.sh posebake "sg ng" 8/0.
+- Not done (out of budget): A Armed 4 (the wind-up guard should scan every player), A Armed 5 (flat button swings should
+  get synthesized hand lines for the directional parry), A Armed 10 part (the vore's special case as a monster field).
+  A Armed 9 (AI reload time = the weapon's own reload duration x the cvar) needs a per-weapon duration the game doesn't
+  have (the player's reload is physical in VR and uniform in flat): his numbers or a new weapons.txt key first.

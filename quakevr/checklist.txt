@@ -56,6 +56,9 @@ Drop a nailgun at your feet, then reach to the ammo pouch with your empty hands:
 Throw a loose bayonet point first at a grunt: it hits as a blade (sticks, can take a head) as a thrown dagger does. {tags:vr,weapons} {test:sysauditb2}
 Throw an axe or a loose bayonet hard through a hanging climbable rope: it cuts the rope where the blade meets it. {tags:vr,weapons,ropes} {test:sysauditb2}
 Stab a living grunt with a blade so it stays in him, let go, then grip its handle again with your fist also against his body: the hand takes the blade (held stuck, then pulled out into your hand), never the grunt himself, and pulling back does not suddenly grab and drag the grunt instead. {tags:vr,enemies,weapons} {test:embed_throw}
+Watch armed grunts with two weapons: they still pair guns with guns and blades with blades, never a rocket launcher, chainsaw or hammer, and a lone shotgun is still held in both hands. {tags:vr} {test:agrunt_dual_guns}
+Flat-screen: swing the axe, crowbar, a sword and Mjolnir with the mouse button: each still takes its melee stance and two-handed hold as before, and the dagger and axes stay one-handed with their flat options on. {tags:flatscreen} {test:flat_adgun_grip}
+Flat-screen: reload the shotgun and the nailgun with R while holding them two-handed: on the way back the free hand goes straight to the grip and the gun is held two-handed as soon as it arrives. {tags:flatscreen} {test:flat_adgun_grip}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
