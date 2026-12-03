@@ -12,7 +12,9 @@ struct qgv_vr_bladeprop_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[16747];
+	int _32[5183];
+	float vr_melee_blows; // 5215
+	int _5216[11563];
 	float vr_et_s; // 16779
 	float vr_et_t0; // 16780
 	int _16781[2];

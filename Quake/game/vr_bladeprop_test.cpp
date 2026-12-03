@@ -62,11 +62,30 @@ struct BladePropTest
 	float flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f;
 	glm::vec3 onHandle {0.0f}; // the tracked hand as the stab ended, on the stuck handle (the regrip's place)
 	float bayonetHurt = 0.0f; // the loose bayonet's stab's damage (the dagger's step compares)
+	float blows0 = 0.0f; // vr_melee_blows as a stab began (its blow is the next one)
+	float before = 0.0f; // the grunt's health the frame before the stab's blow landed
 };
 // sysweap (B Embed 15): the loose bayonet's held stab about half the dagger's, as its throw is (14.7 vs 31.8: 0.46)
-constexpr float stabRatioLow = 0.3f, stabRatioHigh = 0.65f;
+constexpr float stabRatioLow = 0.36f, stabRatioHigh = 0.56f;
 constexpr float swordWid = 13.0f; // WID_SWORD (the dagger: VR_DG_Flags)
 BladePropTest bp;
+
+// sysbayonet (B Embed 15): the stab's own damage. (Measured against gruntHealth it read about 200 high for both blades:
+// the grunt is at 800 by the blow, whatever was set as it spawned. Now the health just before the blow lands.)
+void noteBefore (bool starting)
+{
+	QCPP_VM ();
+	if (starting)
+		bp.blows0 = G->vr_melee_blows;
+	if (G->vr_et_m != G->world && G->vr_melee_blows == bp.blows0)
+		bp.before = G->vr_et_m->health;
+}
+
+float stabHurt ()
+{
+	QCPP_VM ();
+	return G->vr_et_m != G->world ? bp.before - G->vr_et_m->health : 0.0f;
+}
 
 void check (bool ok, const char* what)
 {
@@ -126,13 +145,16 @@ void stabFrame ()
 	if (was == 1.0f && G->vr_et_s == 2.0f)
 		giveBayonet ();
 	if (done == 0.0f)
+	{
+		noteBefore (was == 0.0f);
 		return;
+	}
 	const Ent b (bp.bayonet);
 	const bool alive = b && !b.ed ()->free;
 	const Ent held = qc::VR_EH_Blade (game::self ());
 	const bool carried = alive && qc::VR_Carry_Held (p, handMain) == b;
 	const bool inHim = alive && qc::VR_AxeStick_InMonster (b) != 0.0f;
-	const float hurt = G->vr_et_m != G->world ? gruntHealth - G->vr_et_m->health : 0.0f;
+	const float hurt = stabHurt ();
 	Con_Printf ("bladeprop: the carried bayonet stabbed: stuck in him %d, held stuck %d, still carried %d, the grunt hurt %g\n",
 	            inHim,
 	            held == b,
@@ -252,15 +274,16 @@ void daggerFrame ()
 	if (was == 0.0f && G->vr_et_m != G->world)
 		G->vr_et_m.set (&qfields::health, gruntHealth);
 	if (done == 0.0f)
+	{
+		noteBefore (was == 0.0f);
 		return;
-	const float hurt = G->vr_et_m != G->world ? gruntHealth - G->vr_et_m->health : 0.0f;
+	}
+	const float hurt = stabHurt ();
 	const float ratio = hurt > 0.0f ? bp.bayonetHurt / hurt : 0.0f;
 	Con_Printf ("bladeprop: the dagger's same stab hurt %g; the loose bayonet's %g, %.2f of it\n", hurt, bp.bayonetHurt, ratio);
-	// (B Embed 15 open: the ratio is measured, not yet checked: the held stab's damage barely follows props.txt melee_dmg -- 1 -> 0.47
-	// took it from 213 to 206 --, so what makes it must be traced first; stabRatioLow/High are the target)
-	(void)stabRatioLow;
-	(void)stabRatioHigh;
 	check (hurt > 0.0f, "dagger: the dagger's same stab hurts (the yardstick the loose bayonet's is measured by)");
+	check (ratio >= stabRatioLow && ratio <= stabRatioHigh,
+	       "dagger: the loose bayonet's held stab about half the dagger's, as its throw is (0.46)");
 	finish ();
 }
 
