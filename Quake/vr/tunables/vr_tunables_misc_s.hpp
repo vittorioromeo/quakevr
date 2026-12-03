@@ -108,7 +108,7 @@ inline constexpr Tunable vr_shaft_margin{"vr_shaft_margin", "16", tunableValue("
 inline constexpr Tunable vr_shaft_lift_wait{"vr_shaft_lift_wait", "6", tunableValue("6")};
 inline constexpr Tunable vr_shaft_cost{"vr_shaft_cost", "20", tunableValue("20")};
 #else
-extern Tunable tunables[3084]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3085]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_snd_hrtf_sofa = tunables[21];
 inline constexpr Tunable& vr_snd_limiter_release = tunables[22];
 inline constexpr Tunable& vr_shadow_precision = tunables[31];
@@ -190,23 +190,23 @@ inline constexpr Tunable& vr_shove_stamina_cost_2h = tunables[1351];
 inline constexpr Tunable& vr_stamina_exhausted_damage = tunables[1352];
 inline constexpr Tunable& vr_stamina_exhausted_push = tunables[1353];
 inline constexpr Tunable& vr_superaxe_burst_window = tunables[1434];
-inline constexpr Tunable& vr_slime_foam_frequency = tunables[1472];
-inline constexpr Tunable& vr_slime_foam_strength = tunables[1473];
-inline constexpr Tunable& vr_slime_foam_breathe = tunables[1474];
-inline constexpr Tunable& vr_slime_foam_breathe_speed = tunables[1475];
-inline constexpr Tunable& vr_slime_foam_breathe_irregularity = tunables[1476];
-inline constexpr Tunable& vr_slime_foam_red = tunables[1477];
-inline constexpr Tunable& vr_slime_foam_green = tunables[1478];
-inline constexpr Tunable& vr_slime_foam_blue = tunables[1479];
-inline constexpr Tunable& vr_slime_foam_particle_life = tunables[1480];
-inline constexpr Tunable& vr_slime_foam_particle_opacity = tunables[1481];
-inline constexpr Tunable& vr_slime_foam_particle_size = tunables[1482];
-inline constexpr Tunable& vr_slime_foam_particle_shore = tunables[1483];
-inline constexpr Tunable& vr_slime_foam_edge = tunables[1484];
-inline constexpr Tunable& vr_shaft = tunables[2829];
-inline constexpr Tunable& vr_shaft_margin = tunables[2830];
-inline constexpr Tunable& vr_shaft_lift_wait = tunables[2831];
-inline constexpr Tunable& vr_shaft_cost = tunables[2832];
+inline constexpr Tunable& vr_slime_foam_frequency = tunables[1473];
+inline constexpr Tunable& vr_slime_foam_strength = tunables[1474];
+inline constexpr Tunable& vr_slime_foam_breathe = tunables[1475];
+inline constexpr Tunable& vr_slime_foam_breathe_speed = tunables[1476];
+inline constexpr Tunable& vr_slime_foam_breathe_irregularity = tunables[1477];
+inline constexpr Tunable& vr_slime_foam_red = tunables[1478];
+inline constexpr Tunable& vr_slime_foam_green = tunables[1479];
+inline constexpr Tunable& vr_slime_foam_blue = tunables[1480];
+inline constexpr Tunable& vr_slime_foam_particle_life = tunables[1481];
+inline constexpr Tunable& vr_slime_foam_particle_opacity = tunables[1482];
+inline constexpr Tunable& vr_slime_foam_particle_size = tunables[1483];
+inline constexpr Tunable& vr_slime_foam_particle_shore = tunables[1484];
+inline constexpr Tunable& vr_slime_foam_edge = tunables[1485];
+inline constexpr Tunable& vr_shaft = tunables[2830];
+inline constexpr Tunable& vr_shaft_margin = tunables[2831];
+inline constexpr Tunable& vr_shaft_lift_wait = tunables[2832];
+inline constexpr Tunable& vr_shaft_cost = tunables[2833];
 #endif
 
 } // namespace qvr
