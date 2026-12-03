@@ -19361,6 +19361,22 @@ showing through an opening, a small pistol grip under it like the other guns.
 - Review: review/grenademodel/compare.png (mockup crops beside offline renders: side, top, front, 3/4),
   ingame_flat_fp_firing.png (the flash and grenade at the muzzle), ingame_vr_fp_mount_muzzle_grunts.png,
   ingame_vr_side_muzzle_closeup.png, ingame_vr_grunts_bayonet.png.
+- Polish (agent/grenademodel2), his note "too bright and cartoonish, more rugged, slightly less chunky barrel, a bit
+  longer": the paint darker (iron 0.17/0.15/0.13, rust and red rust blotches, grime toward every edge instead of a light
+  line, dark pits; brass dulled; rivets 0.9-texel dark heads); the barrel, its muzzle ring and bore 18% thinner (46, 58,
+  37 mockup pixels to their flats, from 56, 70, 46) and 30 pixels (2.7 units) longer: 25% with the ring, the barrel tube
+  itself 35%. Slot 59: muzzle_av 26.72 0 8.08, mnt_x 26.42, mnt_z 2.742 (the script prints them); vr_wofs_version 86
+  (takeGrenadeBarrel86) moves them where a config still holds the old ones.
+- Two traps found in game, not offline: (1) vr_ao is per vertex, and a lathe span with vertices only at its ends, buried
+  in the collar and the muzzle ring, comes out black over its whole length (the longer, thinner barrel did): the
+  barrel now has vertex rings just outside both. (2) The palette has no dull dark neutral the model may use (greys
+  1..15 light up as specks; make_fuelguns.py's quantizer leaves out 112..207, the pink beiges 168..175 among them, as
+  reading wrong on a model), so rugged here is darker and grimier browns and reds rather than greyer. The top left
+  texel is now 0, so Mod_FloodFillSkin never fills from it. In game the skin still reads about twice as bright as the offline
+  renders (compare.png looks very dark; the in-game shots are the ones to judge).
+- Polish tests: vr_ad_test 70 8/0, humrepl 65/0, flattwohand 16/0, arena (below in the report). Review:
+  compare.png (new), polish_ingame_vr_3rdperson_side_muzzle_grunts.png (held, side with the mount, the muzzle, the
+  grunts), polish_ingame_vr_side_closeup.png, polish_ingame_flat_fp_firing.png.
 ## poisonhosefix: gun-anchored hose corrugation & subtle olive-green metallic tint for poison sprayer (agent/poisonhosefix, 2026-12-03)
 
 - **Hose corrugation anchor** (`Quake/vr/vr_adtank.cpp`): in `drawHose`, reversed `TubeRing::along.w` (`totalLen - r.along.w`) for non-flat hoses before upload so `s = 0` is anchored at the gun inlet fitting instead of the back tank. As the carried hose dynamically pays out/retracts through the hip/shoulder clip (`lenB`), corrugation ridges, grain, and wear stay locked to the hose material near the gun instead of crawling along it.

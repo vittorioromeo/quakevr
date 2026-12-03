@@ -294,7 +294,8 @@ namespace
 // slot 27 the grenade and plasma soldiers' guns alone (takeRocketSlot83). 84: the grenade soldier's launcher its own
 // slot (59), its own model; slot 27 the plasma soldier's gun alone (takeGrenadeSlot84). 85: the rocket launcher's deep
 // magazine moved its model's points, slot 58's anchors and bayonet mount with them (takeRocketMagazine85).
-constexpr int settingsVersion = 85;
+// 86: the grenade launcher's longer, thinner barrel, slot 59's muzzle and bayonet mount with it (takeGrenadeBarrel86).
+constexpr int settingsVersion = 86;
 
 // The AD melee weapons' tips (slots 40-44) before 49.
 constexpr const char* oldAdMeleeTips[] = {"41.5783 -0.0077 82.5216",
@@ -1516,6 +1517,26 @@ void takeRocketMagazine85()
     Con_DPrintf("Weapon settings: slot 58's anchors and mount moved with the rocket launcher's magazine\n");
 }
 
+// 86 (grenademodel2): his polish gave the grenade launcher a longer, thinner barrel, its muzzle 2.7 further out: slot
+// 59's muzzle anchor and bayonet mount follow it where the config still holds the old ones.
+void takeGrenadeBarrel86()
+{
+    cvar_t& muzzle = cvarAt(59, Key::MuzzleAnchor);
+    if (!ZA_STRCMP(muzzle.string, "24.02 0.0 8.08") || !ZA_STRCMP(muzzle.string, "24.02 0 8.08"))
+    {
+        Cvar_SetQuick(&muzzle, muzzle.default_string);
+    }
+    constexpr OldValue old[] = {{59, Key::MntX, 23.72f}, {59, Key::MntZ, 1.71f}};
+    for (const OldValue& o : old)
+    {
+        cvar_t& var = cvarAt(o.slot, o.key);
+        if (ZA_MATH_FABSF(var.value - o.value) < 1e-4f)
+        {
+            Cvar_SetQuick(&var, var.default_string);
+        }
+    }
+}
+
 // The changes since 1.0.0 (vr_wofs_version 40): each runs once, for a config saved before its version.
 struct Step
 {
@@ -1568,6 +1589,7 @@ constexpr Step steps[] = {
     {83, takeRocketSlot83},
     {84, takeGrenadeSlot84},
     {85, takeRocketMagazine85},
+    {86, takeGrenadeBarrel86},
 };
 static_assert(steps[sizeof(steps) / sizeof(steps[0]) - 1].version == settingsVersion);
 

@@ -5744,14 +5744,14 @@ weapon 59
     id "progs/v_gruntgun.mdl#adv1"
     // The bayonet's mount (bayomounts, measured from the model as drawn: the burst rifle's (slot 21), its add-ons beside; real size 1 / its Scale)
     att1_ok "1"
-    mnt_x "23.72"
-    mnt_z "1.71"
+    mnt_x "26.42"
+    mnt_z "2.742"
     mnt_size "2.564"
     // The dagger as a bayonet: the every-gun dagger offset from the mount, then this gun's (bayofix, measured on the
     // model as drawn: no clipping, 0.2 under the gun, the guard 0.45 behind its front as on the shotgun): the burst rifle's
     att2_ok "1"
     att2_z "0.76"
-    muzzle_av "24.02 0.0 8.08"
+    muzzle_av "26.72 0.0 8.08"
     muzzle_x "0.0"
     muzzle_y "0.0"
     muzzle_z "0.0"
