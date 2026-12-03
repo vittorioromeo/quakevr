@@ -5,6 +5,8 @@
 //           swapped (seat 2 Spawn, seat 1 Physgun)
 //   spawn   seat 2 spawns a Wooden Crate on the floor ahead: the server has it, served for seat 2's player; both
 //           seats' views have it where the server has it
+//   byfist  (sysaudit) both seats' players take an explosive box by its drawn surface alike: a hand just inside its
+//           drawn top is on it as a prop, 8 units over it not (seat 2's went by its hand box on the entity box)
 //   physgun seat 1 takes it with the physgun and lifts it (the beam turned up): it rises on the server and in both
 //           views; let go, it falls back down
 //   putaway (sysaudit) seat 1 takes and lifts it again, then its toolgun goes away mid-hold (the server's weapon first):
@@ -26,11 +28,14 @@
 #include "client.h"
 #include "vr_progs.hpp"
 #include "vr_box3d.hpp"
+#include "vr_grab.hpp"
+#include "vr_hand.hpp"
 #include "vr_testkit.hpp"
 #include "vr_toolact.hpp"
 #include "vr_toolgun.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -215,6 +220,65 @@ constexpr int physgunTool = static_cast<int>(toolgun::Tool::Physgun);
     return 0;
 }
 
+// sysaudit (byfist): an explosive box (carried, not force-grabbable) is taken by its drawn surface for both seats'
+// players alike: a hand point just inside the middle of its drawn top is on it as a carried prop (grab::Kind::Prop:
+// held::grabTouch, the fist or the hand's point against the drawn surface), one 8 units over it is not on it. Before,
+// only the first player was tested by the drawn surface; the second by the hand's 5-unit box against the entity's box
+// (Kind::Box: with a fist, on it with the hand visibly off it). Synchronous: a box spawned high over seat 1, each
+// player's main hand point set for the query and put back, the box removed.
+void grabCheck()
+{
+    const progs::ServerVm vm;
+    const func_t          spawnFn = progs::findFunction("misc_explobox");
+    const int             pos     = progs::handFields(HAND_MAIN).pos;
+    edict_t* const        p1      = playerOf(0);
+    if (!spawnFn || pos < 0 || !p1)
+    {
+        check(false, "byfist: misc_explobox's spawn function, the hand field, seat 1's player");
+        return;
+    }
+    edict_t* const box = ED_Alloc();
+    box->v.classname   = PR_SetEngineString("misc_explobox");
+    for (int k = 0; k < 3; k++)
+    {
+        box->v.origin[k] = p1->v.origin[k];
+    }
+    box->v.origin[2] += 256.f;
+    pr_global_struct->self = EDICT_TO_PROG(box);
+    pr_global_struct->time = qcvm->time;
+    PR_ExecuteProgram(spawnFn);
+    const qmodel_t* model = box->free ? nullptr : sv.models[static_cast<int>(box->v.modelindex)];
+    if (!model)
+    {
+        check(false, "byfist: an explosive box spawned");
+        return;
+    }
+    const glm::vec3 mid{box->v.origin[0] + 0.5f * (model->mins[0] + model->maxs[0]),
+                        box->v.origin[1] + 0.5f * (model->mins[1] + model->maxs[1]),
+                        0.f};
+    const glm::vec3 above{mid.x, mid.y, box->v.origin[2] + model->maxs[2] + 8.f};
+    const glm::vec3 on{mid.x, mid.y, box->v.origin[2] + model->maxs[2] - 1.f}; // (just inside its drawn top)
+    for (int s = 0; s < 2; s++)
+    {
+        edict_t* const  p     = playerOf(s);
+        const glm::vec3 saved = progs::fieldVec(p, pos);
+        progs::setFieldVec(p, pos, above);
+        const bool offTaken = static_cast<bool>(grab::touch(box, p, HAND_MAIN));
+        progs::setFieldVec(p, pos, on);
+        const grab::Candidate onIt = grab::touch(box, p, HAND_MAIN);
+        progs::setFieldVec(p, pos, saved);
+        check(!offTaken && onIt && onIt.kind == grab::Kind::Prop,
+              va("byfist: seat %d's player (entity %d): a hand 8 units over the explosive box's drawn top is %s; just "
+                 "inside it %s, as a %s",
+                 s + 1,
+                 NUM_FOR_EDICT(p),
+                 offTaken ? "on it" : "not on it",
+                 onIt ? "on it" : "not on it",
+                 grab::name(onIt.kind)));
+    }
+    ED_Free(box);
+}
+
 void stageFrame()
 {
     ToolsyncTest& t     = toolsyncTest;
@@ -298,6 +362,7 @@ void stageFrame()
                 t.topZ   = c.z;
             }
             check(true, va("both seats see the crate where the server has it (within %.1f units)", worst));
+            grabCheck();
             seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
             next(6);
             return;
