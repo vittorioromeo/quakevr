@@ -18456,3 +18456,35 @@ Follow-up to sysaudit part A (review/sysaudit/REPORT.md in the kit). Each fix ha
   vanilla flat view kick, needs a decision or a new message), Damage 14 quick part (changes melee credit for the gun
   butt and kicks; overlaps part B). vr_seat_test fails 2 "seat 3 has none ... made" on origin/next already (parts
   HandImpact, AoOccluders, PainKnock, Blood are made for seat 3), not from this branch.
+
+## Systems audit, part B: next to fix (sysauditB2)
+
+Part B's "Next to fix" list (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md), one commit each, no tuning values changed.
+
+- **Pouch trigger while steadying:** `VR_PouchTrig_Frame` treats either hand as steadying when the 2H bit is up and the
+  other hand holds the gun (was the off hand only: the main hand steadying an off-hand gun took from the pouch).
+- **twohand:** the grip buzz goes through `haptics::pulse` (its mixed-seat guard; with no headset it rumbles the gamepad
+  as every canonical buzz does); a `static_assert` that `anywhereSpot == weapons::maxHotspots`.
+- **kindOfModel:** `vr_flatattach.cpp` heldKind and the loose bayonet's stab depth (`pointLength`: a slotless model's
+  kind, so a loose bayonet goes in by `vr_embed_bayonet_depth` as on a gun; the dagger, which has a slot, unchanged).
+- **Nail pistol magazine:** the pouch's count (`VR_Reload_PouchMagCount`) and the drawn rounds (`vr_pouchitems.cpp`)
+  from `vr_nailpistol_mag` (12, as the literal was).
+- **The pouch by a lying gun:** with the other hand empty, `VR_Reload_PouchKind` serves the nearest `thrown_weapon` within
+  64 units (not force-grabbed, not held stuck by another) through the wpnstate bracket, instead of the kind it last
+  served.
+- **ClipBack cap:** the flat put-away's clip back to the reserve is capped (`VR_FlatReload_ClipBack(..., TRUE)`); the
+  weapon-switch reload itself left for him.
+- **VR_Throw_PointFirst for blade props:** a non-`thrown_weapon` blade (the loose bayonet) is point first by its own
+  blade line (`axestick::bladeHow`/`pointLine`) against `vr_embed_sword_angle`; `VR_SolidProp_Impact` sets
+  `vr_throw_bladein` for its decap call, and the overkill share counts it.
+- **Ropes cut by any blade:** `axestick::sharpAt(ent, at, line)` (a point past its Blade Start, an edge on its head's
+  half); `touchRope` runs `cutCheck` for entity touchers too (a thrown or carried blade, its own speed at least
+  `vr_rope_cut_speed`, so one lying about doesn't cut a rope swung into it), the cut face from its own line; the
+  chainsaw by `modelmeta::Id::VChainsaw`.
+- **thrownValue (part A Props 9):** one lookup in `vr_carry.cpp` (`ThrownKey`: mass, damage, throw min, throw curve,
+  heavy bonus) by what it is; a prop still has no throw_min/throw_curve keys (1) and a weapon still no heavy bonus.
+- Test `vr_systems_test 57` (vr_sysauditb2_test.cpp, e1m1, `vr_pouch_grab_button 1`): 9/0. Rerun: `vr_rope_cut_test`
+  27/0 (vrropes), the reload self-test 80/0.
+- **Open:** `vr_systems_test 56` (bladeprop) fails its regrip step 4/1 on this tree's base too (063907eed, same exe
+  without these commits): the regrip finds the bayonet neither held nor carried. It passed 7/0 before part B's merge of
+  origin/next; not traced here. A thrown blade actually cutting a rope in play is checked by the helper only.
