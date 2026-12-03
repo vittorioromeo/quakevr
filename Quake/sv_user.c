@@ -391,6 +391,11 @@ void SV_AirMove (void)
 	{
 		maxspeed *= VR_StaminaSpeedScale (sv_player) * VR_CarryMoveScale (sv_player) * VR_HeavyMoveScale (sv_player);
 		maxspeed = VR_CrouchSpeedMax (sv_player, maxspeed); // QVR: crouched, slower, under the stealth AI's footsteps
+		{ // QVR: a headset's real crouch slows every speed asked, the walk too (armsprint3; vr_crouch_speed_scale)
+			const float crouchstick = VR_CrouchStickScale (sv_player);
+			VectorScale (wishvel, crouchstick, wishvel);
+			wishspeed *= crouchstick;
+		}
 	}
 	if (wishspeed > maxspeed)
 	{

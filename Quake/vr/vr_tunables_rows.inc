@@ -3380,7 +3380,7 @@ QVR_TUNABLE_SLIDER(vr_armrun_sprint, "Sprint Speed", 0.0f, 1.0f, 0.05f, "%.2f", 
 QVR_TUNABLE_SLIDER(vr_armrun_rampup, "Ramp Up", 0.0f, 3.0f, 0.05f, "%.2f s", 0.0f, 10.0f, "Seconds from the base speed to the sprint once the swinging is seen (vr_armrun_rampup).")
 QVR_TUNABLE_SLIDER(vr_armrun_rampdown, "Ramp Down", 0.0f, 3.0f, 0.05f, "%.2f s", 0.0f, 10.0f, "Seconds from the sprint back to the base speed once the swinging stops (vr_armrun_rampdown).")
 QVR_TUNABLE_SLIDER(vr_armrun_minspeed, "Least Pump Speed", 0.1f, 3.0f, 0.05f, "%.2f m/s", 0.0f, 10.0f, "A pump counts only if the hands move along their swing (against each other, at any height) at least this fast at their fastest (vr_armrun_minspeed).")
-QVR_TUNABLE_SLIDER(vr_armrun_minamp, "Least Pump Travel", 0.02f, 0.5f, 0.01f, "%.2f m", 0.0f, 2.0f, "A pump counts only if the hands travel along their swing at least this far (vr_armrun_minamp).")
+QVR_TUNABLE_SLIDER(vr_armrun_minamp, "Least Pump Travel", 0.02f, 1.0f, 0.01f, "%.2f m", 0.0f, 2.0f, "A pump counts only if the hands travel along their swing at least this far (vr_armrun_minamp).")
 QVR_TUNABLE_SLIDER(vr_armrun_minhz, "Slowest Swinging", 0.2f, 3.0f, 0.05f, "%.2f Hz", 0.05f, 10.0f, "The slowest swinging that counts, in whole swings (there and back) a second (vr_armrun_minhz).")
 QVR_TUNABLE_SLIDER(vr_armrun_maxhz, "Fastest Swinging", 1.0f, 8.0f, 0.1f, "%.1f Hz", 0.5f, 20.0f, "The fastest swinging that counts, in whole swings a second (vr_armrun_maxhz).")
 QVR_TUNABLE_SLIDER(vr_armrun_alt, "Alternation", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "How much in turn the hands must swing: the opposite motion's share of both hands' motion, 1 exactly in turn, 0.5 one hand alone, 0 both together (as aiming a gun) (vr_armrun_alt).")

@@ -10,6 +10,7 @@ vr_height_calibration|0|Options - Height and Hand Calibration|Height|Options > H
 |0|Options - Height and Hand Calibration|Set Height Now|Options > Height and Hand Calibration > Set Height Now
 vr_world_scale|0|Options - Height and Hand Calibration|World Scale|Options > Height and Hand Calibration > World Scale
 vr_floor_offset|0|Options - Height and Hand Calibration|Floor Offset|Options > Height and Hand Calibration > Floor Offset
+|0|Options - Height and Hand Calibration|Calibrate Floor|Options > Height and Hand Calibration > Calibrate Floor
 vr_show_controller|0|Options - Height and Hand Calibration|Show Controller|Options > Height and Hand Calibration > Show Controller
 vr_menu_hands_x|0|Options - Height and Hand Calibration|Hand Forward|Options > Height and Hand Calibration > Hand Forward
 vr_menu_hands_y|0|Options - Height and Hand Calibration|Hand Inward|Options > Height and Hand Calibration > Hand Inward
@@ -67,11 +68,13 @@ vr_deadzone|0|Options - Locomotion and Controls|Stick Deadzone|Options > Locomot
 vr_move_curve|0|Options - Locomotion and Controls|Stick Response Curve|Options > Locomotion and Controls > Stick Response Curve
 vr_move_autorun|0|Options - Locomotion and Controls|Walk Into Run|Options > Locomotion and Controls > Walk Into Run
 vr_armrun|0|Options - Locomotion and Controls|Arm-Swing Sprint|Options > Locomotion and Controls > Arm-Swing Sprint
+vr_armrun_leniency|0|Options - Locomotion and Controls|Sprint Leniency|Options > Locomotion and Controls > Sprint Leniency
 vr_stick_swap|0|Options - Locomotion and Controls|Swap Stick Functions|Options > Locomotion and Controls > Swap Stick Functions
 vr_button_swap|0|Options - Locomotion and Controls|Swap Face Buttons|Options > Locomotion and Controls > Swap Face Buttons
 vr_swim|0|Options - Locomotion and Controls|Swimming|Options > Locomotion and Controls > Swimming
 vr_water_jump|0|Options - Locomotion and Controls|Jump Out of Water|Options > Locomotion and Controls > Jump Out of Water
 vr_menu_button|0|Options - Locomotion and Controls|Menu Button|Options > Locomotion and Controls > Menu Button
+vr_stick_up|0|Options - Locomotion and Controls|Turning Stick Up|Options > Locomotion and Controls > Turning Stick Up
 |0|Options - Locomotion and Controls|Controller Bindings|Options > Locomotion and Controls > Controller Bindings
 |0|Options - Locomotion and Controls|Reset This Page|Options > Locomotion and Controls > Reset This Page
 @page|0|Options - Keyboard, Mouse and Controller||Options > Keyboard, Mouse and Controller
@@ -676,6 +679,7 @@ vr_motion_review_category|2|Review Takes|Category|Advanced Settings > Review Tak
 |2|Review Takes|Reset This Page|Advanced Settings > Review Takes > Reset This Page
 @page|2|Debug||Advanced Settings > Debug
 |2|Debug|Save My Settings as Defaults|Advanced Settings > Debug > Save My Settings as Defaults
+|2|Debug|Pose Data Recorder|Advanced Settings > Debug > Pose Data Recorder
 vr_notes|2|Debug|Voice Notes|Advanced Settings > Debug > Voice Notes
 |2|Debug|Reset This Page|Advanced Settings > Debug > Reset This Page
 @page|0|Seated Play||Options > Height and Hand Calibration > Seated Play
@@ -1480,6 +1484,8 @@ vr_move_curve|1|Locomotion|Stick Response Curve|Advanced Settings > Movement > L
 vr_move_autorun|1|Locomotion|Walk Into Run|Advanced Settings > Movement > Locomotion > Walk Into Run
 vr_move_autorun_threshold|1|Locomotion|Run From Push|Advanced Settings > Movement > Locomotion > Run From Push
 vr_armrun|1|Locomotion|Arm-Swing Sprint|Advanced Settings > Movement > Locomotion > Arm-Swing Sprint
+vr_armrun_leniency|1|Locomotion|Sprint Leniency|Advanced Settings > Movement > Locomotion > Sprint Leniency
+vr_armrun_firestop|1|Locomotion|Firing Stops the Sprint|Advanced Settings > Movement > Locomotion > Firing Stops the Sprint
 cl_forwardspeed|1|Locomotion|Movement Speed|Advanced Settings > Movement > Locomotion > Movement Speed
 cl_alwaysrun|1|Locomotion|Default Speed|Advanced Settings > Movement > Locomotion > Default Speed
 vr_sprint_toggle|1|Locomotion|Speed Button|Advanced Settings > Movement > Locomotion > Speed Button
@@ -1493,6 +1499,7 @@ vr_slope_walk|1|Locomotion|Walk Up Slopes Slowly|Advanced Settings > Movement > 
 vr_slide|1|Locomotion|Sliding|Advanced Settings > Movement > Locomotion > Sliding
 vr_slide_stick_threshold|1|Locomotion|Slide Stick Pull|Advanced Settings > Movement > Locomotion > Slide Stick Pull
 vr_slide_stick_angle|1|Locomotion|Slide Stick Angle|Advanced Settings > Movement > Locomotion > Slide Stick Angle
+vr_stick_up|1|Locomotion|Turning Stick Up|Advanced Settings > Movement > Locomotion > Turning Stick Up
 vr_slide_body|1|Locomotion|Slide Body Pose|Advanced Settings > Movement > Locomotion > Slide Body Pose
 vr_slide_legs|1|Locomotion|Slide Legs Follow Slide|Advanced Settings > Movement > Locomotion > Slide Legs Follow Slide
 vr_slide_camera|1|Locomotion|Slide View|Advanced Settings > Movement > Locomotion > Slide View
@@ -2446,6 +2453,8 @@ vr_crosshairy|1|Crosshair|Crosshair Z Offset|Advanced Settings > HUD and Menus >
 vr_menu_scale|1|Menu|Menu Scale|Advanced Settings > HUD and Menus > Menu > Menu Scale
 |1|Menu|Reset Menu Zoom|Advanced Settings > HUD and Menus > Menu > Reset Menu Zoom
 vr_menu_distance|1|Menu|Menu Distance|Advanced Settings > HUD and Menus > Menu > Menu Distance
+vr_intermission_panel_scale|1|Menu|Level End Screen Size|Advanced Settings > HUD and Menus > Menu > Level End Screen Size
+vr_menu_bindpanel_headset|1|Menu|Bindings Reminder|Advanced Settings > HUD and Menus > Menu > Bindings Reminder
 vr_menu_grab|1|Menu|Move the Panel|Advanced Settings > HUD and Menus > Menu > Move the Panel
 vr_menu_resolution|1|Menu|Menu Resolution|Advanced Settings > HUD and Menus > Menu > Menu Resolution
 vr_menu_sharpen|1|Menu|Menu Sharpening|Advanced Settings > HUD and Menus > Menu > Menu Sharpening
@@ -5834,6 +5843,10 @@ vr_prone_roll_pouch|2|Tunables|Pouch Reach From|Advanced Settings > Debug > Tuna
 vr_prone_roll_hands|2|Tunables|Hands' Weight|Advanced Settings > Debug > Tunables > Hands' Weight
 vr_prone_roll_min_sure|2|Tunables|Least Confidence|Advanced Settings > Debug > Tunables > Least Confidence
 vr_prone_roll_yaw|2|Tunables|Body Along the Head|Advanced Settings > Debug > Tunables > Body Along the Head
+vr_prone_back_rise_eye|2|Tunables|Get Up Height|Advanced Settings > Debug > Tunables > Get Up Height
+vr_prone_back_pitch|2|Tunables|Looking Up Says Back|Advanced Settings > Debug > Tunables > Looking Up Says Back
+vr_prone_back_clear_pitch|2|Tunables|Face Down Ends Back|Advanced Settings > Debug > Tunables > Face Down Ends Back
+vr_prone_back_settle|2|Tunables|Settle Time|Advanced Settings > Debug > Tunables > Settle Time
 vr_armrun_base|2|Tunables|Base Speed|Advanced Settings > Debug > Tunables > Base Speed
 vr_armrun_sprint|2|Tunables|Sprint Speed|Advanced Settings > Debug > Tunables > Sprint Speed
 vr_armrun_rampup|2|Tunables|Ramp Up|Advanced Settings > Debug > Tunables > Ramp Up
@@ -6402,6 +6415,7 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Aim Test|Advanced Settings > Debug > Reports > Front Kick Aim Test
 |2|Debug - Reports|Front Kick Hit Test|Advanced Settings > Debug > Reports > Front Kick Hit Test
 |2|Debug - Reports|Front Kick Jump Test|Advanced Settings > Debug > Reports > Front Kick Jump Test
+|2|Debug - Reports|VR Kick Test|Advanced Settings > Debug > Reports > VR Kick Test
 |2|Debug - Reports|Wall Jump Test|Advanced Settings > Debug > Reports > Wall Jump Test
 |2|Debug - Reports|Front Kick Disarm Test|Advanced Settings > Debug > Reports > Front Kick Disarm Test
 |2|Debug - Reports|Front Kick Disarm Sweep|Advanced Settings > Debug > Reports > Front Kick Disarm Sweep
@@ -6643,6 +6657,7 @@ vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > De
 vr_worldui_cull|2|Debug - Reports|World Panels Culled Out of View|Advanced Settings > Debug > Reports > World Panels Culled Out of View
 |2|Debug - Reports|World Menu Panels|Advanced Settings > Debug > Reports > World Menu Panels
 |2|Debug - Reports|Test This Map's Menu Panels|Advanced Settings > Debug > Reports > Test This Map's Menu Panels
+|2|Debug - Reports|Test the Next Run Panel (vrstart)|Advanced Settings > Debug > Reports > Test the Next Run Panel (vrstart)
 |2|Debug - Reports|Test This Map's Supplies|Advanced Settings > Debug > Reports > Test This Map's Supplies
 |2|Debug - Reports|Test the Underwater View|Advanced Settings > Debug > Reports > Test the Underwater View
 |2|Debug - Reports|Test the Menu Under Water|Advanced Settings > Debug > Reports > Test the Menu Under Water
@@ -6740,6 +6755,9 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Settings > De
 |2|Debug - Tools|Search Filter Test|Advanced Settings > Debug > Tools > Search Filter Test
 |2|Debug - Tools|Main Menu, Corner and Scrollbar Test|Advanced Settings > Debug > Tools > Main Menu, Corner and Scrollbar Test
 |2|Debug - Tools|Console Zone Test|Advanced Settings > Debug > Tools > Console Zone Test
+|2|Debug - Tools|Console Page Test|Advanced Settings > Debug > Tools > Console Page Test
+|2|Debug - Tools|VR Bindings Reminder Test|Advanced Settings > Debug > Tools > VR Bindings Reminder Test
+|2|Debug - Tools|Laser Fingertip Test|Advanced Settings > Debug > Tools > Laser Fingertip Test
 |2|Debug - Tools|Menu Layout Test|Advanced Settings > Debug > Tools > Menu Layout Test
 |2|Debug - Tools|Menu Stops Walking Test|Advanced Settings > Debug > Tools > Menu Stops Walking Test
 |2|Debug - Tools|Continue Rows Test|Advanced Settings > Debug > Tools > Continue Rows Test
@@ -7827,6 +7845,8 @@ vr_decap_poptest_dist|2|Debug - Automation & Self-Tests|Test Range|Advanced Sett
 |2|Debug - Automation & Self-Tests|Allies Seen Hit or Alerted|Advanced Settings > Debug > Automation & Self-Tests > Allies Seen Hit or Alerted
 |2|Debug - Automation & Self-Tests|A Fight Here: Who Hears It|Advanced Settings > Debug > Automation & Self-Tests > A Fight Here: Who Hears It
 |2|Debug - Automation & Self-Tests|Bayonet Guns Held Anywhere: Stab, No Fire|Advanced Settings > Debug > Automation & Self-Tests > Bayonet Guns Held Anywhere: Stab, No Fire
+|2|Debug - Automation & Self-Tests|Weapon State Everywhere: Stuck, Held Anywhere|Advanced Settings > Debug > Automation & Self-Tests > Weapon State Everywhere: Stuck, Held Anywhere
+|2|Debug - Automation & Self-Tests|Blades Dropped and Thrown: Dagger, Sword, Bayonet|Advanced Settings > Debug > Automation & Self-Tests > Blades Dropped and Thrown: Dagger, Sword, Bayonet
 |2|Debug - Automation & Self-Tests|Magazine Out While Running|Advanced Settings > Debug > Automation & Self-Tests > Magazine Out While Running
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Torch's Blow)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Torch's Blow)
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Lava Nail)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Lava Nail)

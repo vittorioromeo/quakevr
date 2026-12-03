@@ -158,7 +158,8 @@ void airMove(Body& b, const Input& in, const Rules& r, bool onground)
     steer[PITCH] = steer[ROLL] = 0.f;
     AngleVectors(steer, forward, right, up);
 
-    const float scale = r.stickScale * (b.waterLevel >= 1 ? r.shallowStick : 1.f); // (VR_WaterStickScale, not swimming)
+    // (VR_WaterStickScale, not swimming; a headset's real crouch: SV_AirMove's VR_CrouchStickScale)
+    const float scale = r.stickScale * (b.waterLevel >= 1 ? r.shallowStick : 1.f) * r.crouchStick;
     float       fmove = in.forward * scale;
     const float smove = in.side * scale;
     if (fmove < 0.f && b.holdLeft > 0.f)

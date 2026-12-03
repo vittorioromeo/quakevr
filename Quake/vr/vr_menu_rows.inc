@@ -5674,8 +5674,23 @@ QVR_TOGGLE(vr_armrun,
            "Arm-Swing Sprint",
            "Experimental. The moving stick moves you at a speed between the walk and the run; swing your arms as in running "
            "(in turn, forward and back) and you speed up to a sprint while you keep swinging, easing back when you stop. "
-           "Replaces Default Speed, the speed button and Walk Into Run while on. Its speeds, ramps and thresholds: Debug > "
-           "Tunables, Locomotion > Arm-Swing Sprint (vr_armrun).")
+           "Replaces Default Speed, the speed button and Walk Into Run while on. How easily it counts: Sprint Leniency; "
+           "its speeds, ramps and each threshold: Debug > Tunables, Locomotion > Arm-Swing Sprint (vr_armrun).")
+QVR_SLIDER(vr_armrun_leniency,
+           "Sprint Leniency",
+           0.25f,
+           4.f,
+           0.05f,
+           "%.2fx",
+           noExt,
+           "Arm-Swing Sprint: how lenient it is about what counts as swinging your arms. Higher: smaller, slower or less "
+           "even swings start the sprint sooner and keep it longer; lower: only big, clear running swings. 1: the "
+           "thresholds as they are (Debug > Tunables, Locomotion > Arm-Swing Sprint) (vr_armrun_leniency).")
+QVR_TOGGLE(vr_armrun_firestop,
+           "Firing Stops the Sprint",
+           "Arm-Swing Sprint: firing a gun (a real shot, not a trigger press that fires nothing, a grab or a melee "
+           "swing) drops you back to the base speed until you swing again. Off: you can fire as you run "
+           "(vr_armrun_firestop).")
 QVR_SLIDER(vr_move_autorun_threshold,
            "Run From Push",
            0.5f,
@@ -5718,9 +5733,10 @@ QVR_SLIDER(vr_move_doubletap_window,
 QVR_SLIDER_BYNAME(cl_movespeedkey, "Running Mult.", 1.f, 3.f, 0.05f, "%.2f", ext(), "How much faster running is than walking.")
 QVR_TOGGLE(vr_crouch_speed,
            "Slower When Crouched",
-           "Crouched for real (your eyes a little under standing), the stick moves you at most Crouched Speed times "
-           "your top speed, eased in and out as you crouch and stand, and always slow enough that monsters that "
-           "haven't noticed you don't hear your steps. Jumps, falls and knockback are untouched (vr_crouch_speed).")
+           "Crouched for real (your eyes a little under standing), the stick moves you at Crouched Speed times the "
+           "speed it would standing (walking, running, the arm-swing sprint), eased in and out as you crouch and "
+           "stand, and always slow enough that monsters that haven't noticed you don't hear your steps. Jumps, falls "
+           "and knockback are untouched (vr_crouch_speed).")
 QVR_SLIDER(vr_crouch_speed_scale,
            "Crouched Speed",
            0.2f,
@@ -5728,8 +5744,10 @@ QVR_SLIDER(vr_crouch_speed_scale,
            0.05f,
            "%.2fx",
            noExt,
-           "Crouched, the most speed the stick moves you at, times your top speed. Whatever it is, crouched you "
-           "stay under the speed whose steps monsters hear (Stealth AI > Running From) (vr_crouch_speed_scale).")
+           "Crouched, the speed multiplier: in a headset, crouched for real, the stick moves you at this times the "
+           "speed it would standing (the walk, the run, the arm-swing sprint's base and top); a flat screen's crouch "
+           "key caps the top speed at this times it. Whatever it is, crouched you stay under the speed whose steps "
+           "monsters hear (Stealth AI > Running From) (vr_crouch_speed_scale).")
 QVR_TOGGLE(vr_closequarters,
            "Close-Quarters Slowdown",
            "Walking straight into a live enemy's face near it slows you gradually, so a full-speed run into one doesn't "
