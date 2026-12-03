@@ -55,7 +55,7 @@ shoves() { # shoves <monster> <mode> <extra> <want: any|R|F>
         S="$S;setpos ${5:-$SPOT};vr_test_spawn $1;vr_test_spawn_dist 60;impulse 241;wait40;vr_knockdown_test $2;wait200;vr_knockdown_test 20"
     done
     run "$S;toggleconsole;quit" "stagger, balance|fell at|recovered at|rror|CRASH" \
-        | grep -o "balance [0-9.]*\|fell at\|recovered at\|rror.*\|CRASH.*" | sed 's/balance //; s/fell at/F/; s/recovered at/R/' \
+        | grep -o "balance [0-9.]*\|fell at\|recovered at\|"gait|rror|CRASH|regrip:|gripstate:" | grep -o "grip: .*|regrip: .*|gripstate: .*|rror.*|CRASH.*"\|CRASH.*" | sed 's/balance //; s/fell at/F/; s/recovered at/R/' \
         | awk -v m=$1 -v k=$2 '/^F/ { f++ } /^R/ { r++ } /rror|CRASH/ { e++ } { s = s " " $0 } END { printf "monster %s mode %s: fell %d, recovered %d, errors %d |%s\n", m, k, f, r, e, s }' \
         > "$OUT"
     cat "$OUT"
@@ -162,7 +162,7 @@ for c in $CASES; do
             for k in "0.01 21" "100 22"; do
                 set -- $k
                 run "sv_random_seed ${SEED:-7};vr_scenario $who;wait60;developer 1;vr_knockdown_debug ${KD:-1};vr_knockdown_surprise 0;vr_knockdown_chance $1;wait10;vr_knockdown_test $2;wait300;vr_knockdown_test 20;toggleconsole;quit" \
-                    "gait|rror|CRASH|regrip:" | grep -o "grip: .*\|regrip: .*\|rror.*\|CRASH.*" > "$OUT"
+                    "gait|rror|CRASH|regrip:|gripstate:" | grep -o "gripstate: .*\|grip: .*\|regrip: .*\|rror.*\|CRASH.*" > "$OUT"
                 [ -n "$KD" ] && cp "$OUT" "$TREE/scratch/stagger_test_regrip_${who}_$1.txt" # (KD=3: the regrip's per-frame lines kept)
                 echo "$who chance $1: $(head -1 "$OUT")"
                 off=$(grep -o "off at [-0-9.]*" "$OUT" | grep -o "[-0-9.]*$")

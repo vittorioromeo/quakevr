@@ -577,10 +577,9 @@ struct Aim
     float     torsoWeight{0.f}; // (its torso's: less on its front, none face down)
     za::U32   bodyBones{0u}, neckBones{0u};
     bool viaGoals{false}; // (raggoals: this frame the aim is carried out as goals, vr_raggoals 1; its own drives idle)
-    // A staggered one regripping its two-handed gun (staggerBalance): its gun hand held this share of its arm from its
-    // shoulder, not aimGoals' 0.95, until holdUntil (each frame's refresh), its off hand reaching the grip.
-    float  holdNear{0.f};
-    double holdUntil{0.0};
+    // A staggered one regripping its two-handed gun (staggerBalance, this frame): the aim yields its gun arm to the
+    // regrip (aimGoals skipped, its gun goal dropped) until the stagger hands back; it aims again after (offhandreach).
+    bool yield{false};
 };
 
 // ---- Ragdoll goals (vr_raggoals.cpp; docs/vr-port/RAGDOLL_GOALS.md; his words 2026-11-28) ----

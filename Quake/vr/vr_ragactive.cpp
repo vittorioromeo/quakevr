@@ -1134,9 +1134,7 @@ constexpr float staggerGripCarry = 0.8f;  // ... regripped, its gun arm's streng
 constexpr float staggerGripReach = 0.9f;  // ... its gun hand and grip within this much of their arms from the shoulder
 constexpr float staggerGripLow   = 0.45f; // ... both this many of their arms' lengths below their shoulders
 constexpr float staggerGripFront = 0.5f; // ... its gun hand at least this many of its arm's lengths ahead of its shoulder
-constexpr float staggerGripPitch = 10.f;   // degrees: ... its gun's line raised this much from level
-constexpr float staggerGripAimFar = 0.95f; // ... aimed (ragfire): its gun hand out this share of its arm (the aim's own),
-constexpr float staggerGripAimNear   = 0.4f;  // ... brought in as near as this for its grip's sake
+constexpr float staggerGripPitch     = 10.f;  // degrees: ... its gun's line raised this much from level
 constexpr float staggerGripShiftTime = 0.12f; // s: its gun hand eased over by where its grip falls short of its place
 constexpr float staggerGripShiftMost = 0.4f;  // ... at most this many arm's lengths
 constexpr float staggerGripSettle    = 0.05f; // s after regripping before its hand's distance to the grip is measured
@@ -2049,13 +2047,33 @@ int staggerGrip(Stagger& g, const State& s, const Parts& p, const Context& c, fl
         return -1;
     }
     g.gripSeen = true;
-    if (g.gripHeld && g.unsteady > steady + staggerGripLoose)
+    if (vr_knockdown_debug.value >= 3)
+    {
+        Con_Printf("gripstate: %d t %.2f held %d back %.2f unsteady %.2f lean %.1f steps %d leg %d give %d share %.2f ready %.2f\n",
+                   c.num,
+                   t,
+                   g.gripHeld ? 1 : 0,
+                   g.gripBack,
+                   g.unsteady,
+                   g.lean,
+                   g.steps,
+                   g.stepLeg,
+                   g.giveAfter,
+                   staggerShare(g, t),
+                   g.readyAt);
+    }
+    // (Its backpedal's steps taken, not beaten: it goes back for the grip as soon as it is within the let-go margin, and
+    // holds on from then; ready to recover (only its hand to wait for: staggerGripWait), it holds on too: a regrip's
+    // own carry tips it a little (the grunt's lean 19 -> 35 degrees as it brings its gun in) and it let go again.)
+    const bool stepsDone = g.giveAfter < 0 && g.steps >= g.stepsMost;
+    const bool holdOn    = stepsDone || g.readyAt >= 0.f;
+    if (g.gripHeld && !holdOn && g.unsteady > steady + staggerGripLoose)
     {
         g.gripHeld = false;
         g.gripOff  = g.gripOff < 0.f ? t : g.gripOff;
         g.gripBack = -1.f;
     }
-    else if (!g.gripHeld && g.unsteady < steady)
+    else if (!g.gripHeld && g.unsteady < steady + (holdOn ? staggerGripLoose : 0.f))
     {
         g.gripHeld   = true;
         g.gripBack   = t;
@@ -2220,31 +2238,16 @@ void staggerBalance(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         const glm::vec3 handAt = fromFrame(g.gripHand0);
         const glm::vec3 gripAt = fromFrame(g.gripAt0);
         const glm::vec3 way    = gripAt - handAt;
-        // (Its gun arm aimed (ragfire, the crossbow knight's as it staggers; the aim's goal comes first): the aim holds
-        // its gun hand nearer, the arm bent, the gun brought in along its aim until its grip is within its off arm's
-        // reach (Aim::holdNear), instead of out at arm's length.)
+        // (Its gun arm aimed (ragfire, the crossbow knight's as it staggers): the aim yields the arm to the regrip
+        // until the stagger hands back (Aim::yield: its gun goal, priority 1, would hold the gun out along its aim at
+        // 0.95 of its arm, the grip 0.55-0.75 m from its off hand); it aims again after.)
         const bool aimed = s.aim.on && s.aim.arm == gunArm;
-        if (aimed)
-        {
-            const glm::vec3 to    = s.aim.target - shoulder;
-            const glm::vec3 dir   = glm::length(to) > 1e-3f ? glm::normalize(to) : ahead;
-            float           nearK = staggerGripAimNear;
-            for (float r = staggerGripAimFar; r >= staggerGripAimNear; r -= 0.05f)
-            {
-                if (glm::distance(shoulder + dir * (r * len + apart), offAt) <= staggerGripReach * offLen)
-                {
-                    nearK = r;
-                    break;
-                }
-            }
-            s.aim.holdNear  = nearK;
-            s.aim.holdUntil = c.now + staggerGoalHold;
-        }
+        s.aim.yield      = s.aim.yield || aimed;
         // (Where its grip still falls short of its place (the wrist's range, a gun fixed on the forearm, the arm's
         // sag): its gun hand's place eased over by it, once its path is run.)
         const Goal* was = goalOf(s, Effector::Gun, static_cast<za::U8>(staggerGoalKey + gunArm));
         was             = was ? was : goalOf(s, Effector::Hand, static_cast<za::U8>(staggerGoalKey + gunArm));
-        if (was && was->path >= 0.99f && !aimed)
+        if (was && was->path >= 0.99f)
         {
             g.gripShift += (limbEnd(s, p, offArm) - c.secondGripAt) * za::min(1.f, c.dt / staggerGripShiftTime);
             const float most = staggerGripShiftMost * len;
@@ -5594,11 +5597,22 @@ void driveFrames(DriveWork& w, State& s, const Parts& p, const Context& c)
     {
         fallFrame(s, p, c, t);
     }
+    // (A stagger regripping its two-handed gun this frame (staggerBalance, Aim::yield): its aim's gun goal waits.)
+    const bool aimYields = s.aim.yield;
+    s.aim.yield          = false;
     if (s.aim.on && s.mode != Mode::Swimming)
     {
         const double a0 = Sys_DoubleTime();
         aimFrame(s, p, c); // (its gun arm at its target, vr_agrunt_ragfire: under the guard)
-        if (s.aim.viaGoals)
+        for (Goal& gg : s.goals.g)
+        {
+            if (aimYields && gg.on && gg.key == 0 && gg.priority == 1 && gg.arm == s.aim.arm &&
+                (gg.what == Effector::Gun || gg.what == Effector::Hand))
+            {
+                gg.on = false; // (aimGoals' gun goal: its key and priority)
+            }
+        }
+        if (s.aim.viaGoals && !aimYields)
         {
             aimGoals(s, p, c); // (... as goals: raggoals, vr_raggoals 1)
         }

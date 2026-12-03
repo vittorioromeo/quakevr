@@ -639,9 +639,7 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         g.what     = a.hand >= 0 && glm::length(a.local) > 0.5f ? Effector::Gun : Effector::Hand;
         g.arm      = a.arm;
         g.priority = 1;
-        // (Out at 0.95 of its arm; a staggered one regripping its two-handed gun nearer: Aim::holdNear.)
-        const float out = c.now < a.holdUntil && a.holdNear > 0.f ? za::min(a.holdNear, 0.95f) : 0.95f;
-        g.pos = shoulder + way * (out * limbLength(s, p, a.arm)) + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
+        g.pos = shoulder + way * (0.95f * limbLength(s, p, a.arm)) + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
         g.look      = a.target;
         g.grip      = a.grip;
         g.local     = g.what == Effector::Gun ? a.local : glm::vec3{0.f};
