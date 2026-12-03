@@ -4916,6 +4916,7 @@ QVR_CVAR(vr_toolgun_armed_tiles,"0", CVAR_ARCHIVE)    // 1: the Monsters tab als
 QVR_CVAR(vr_toolgun_permanent, "0", CVAR_NONE)          // the spawn panel's Permanent switch: 1 each spawn is also written to the map's companion file
 QVR_CVAR(vr_toolgun_permanent_load, "1", CVAR_ARCHIVE)  // 1: a map's companion file's entities are spawned with it (0: the maps as they are)
 QVR_CVAR(vr_toolgun_permanent_dir, "permanent", CVAR_NONE) // debug: the companion files' folder under quakevr/ (the tests' own: permanent_test)
+QVR_CVAR(sv_toolgun_permanent_remote, "0", CVAR_ARCHIVE | QVR_RULE) // (systool) 1: a remote player's toolgun may write the host's permanent entities (its Permanent spawns, removes and moves in quakevr/permanent/<map>.ent); 0 (default) the host's players only (vr_toolgun_pick.inc permanentWrites)
 QVR_CVAR(vr_toolgun_brush_texlock, "1", CVAR_ARCHIVE)   // ... Rotate turns the textures with the faces (0: each face gets the world's alignment)
 
 // Runtime brushes (vr_brushes.cpp; docs/vr-port/BRUSH_TOOL.md): boxes made in the game, the map's kind of geometry.
@@ -5016,6 +5017,7 @@ QVR_CVAR(vr_flat_key_flycam, "F8", CVAR_ARCHIVE)        // the key that turns th
 QVR_CVAR(vr_flat_key_toolgun, "F7", CVAR_ARCHIVE)        // the key that puts the toolgun in the right hand, and again gives back what that hand held (impulse 49; vr_flatplay.cpp toolgunKeys), by its bind name; "" none
 QVR_CVAR(vr_flat_key_toolgun_menu, "mouse3", CVAR_ARCHIVE) // with the toolgun in hand: the key that opens and closes its panel on the screen (the mouse moves its cursor, the left button clicks, Esc closes it too; vr_toolgun_panel.cpp drawFlat), by its bind name; "" none
 QVR_CVAR(vr_flat_key_toolgun_adjust, "n", CVAR_ARCHIVE)  // (N with the ammo key, B until 2026-11-25: B throws) with the toolgun in hand: held, the headset's X/A on its hand (the physgun's angles snap; the mouse is the tool's instead of the view's: up/down pushes the held prop out/in (the brush's push, the scale tool's size), left/right turns it), by its bind name; "" none
+QVR_CVAR(vr_flat_key_toolgun_slide, "ALT", CVAR_ARCHIVE) // (systool) with the toolgun's physgun holding something: held, the mouse slides the held prop left/right and lifts it up/down (the headset's other stick; vr_flat_toolgun_push_scale units a count) instead of turning the view, by its bind name; "" none. The other hand's fire freezes it (the headset's other trigger)
 QVR_CVAR(vr_flat_toolgun_push_scale, "0.5", CVAR_ARCHIVE) // vr_flat_key_toolgun_adjust held: units the mouse's up/down pushes out or pulls in a count
 QVR_CVAR(vr_flat_toolgun_turn_scale, "0.4", CVAR_ARCHIVE) // vr_flat_key_toolgun_adjust held: degrees the mouse's left/right turns the held prop a count (vr_toolgun_turn_axis's way)
 QVR_CVAR(vr_flat_toolgun_panel_size, "0.75", CVAR_ARCHIVE) // flatscreen play: the toolgun panel's height on the window, a share of the window's (narrowed to fit its width)

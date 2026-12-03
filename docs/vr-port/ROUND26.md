@@ -18633,6 +18633,36 @@ coordinator's recommendations).
   `vr_flatladder_water_test` 6/0, `vr_flatmantle_test` (see report).
 - Not done (budget): A Loco 9 (climbable capability field), A Loco 11 (wall jumps off big entities); no test of its own
   for Thrown 10 and Armed 2 (single player unchanged).
+## systool: the toolgun's server authority, sysaudit Toolgun 2/3/4/5/7/9/13 (branch agent/systool, 2026-12-03)
+
+- Toolgun 2, one holder: `holderOf(num)` (vr_toolgun_physgun.inc) is the server's "who holds this": a player's physgun
+  hold (serverDrags by slot), else a player's hand (mainhand_held / offhand_held). The first to take it keeps it: another
+  player's DragStart, Scale, Remove or Joint on it is refused ("toolgun: N is held by player P: not taken").
+- Toolgun 3, `resolveTarget(num)` on the server for every DragStart: a ladder's rail or rung is the ladder, a Brush box
+  refused. The host's seat still resolves at once (its previews); a remote client learns it from the reply. ServerDrag
+  keeps `asked` (the rail): a DragEnd sent before the reply arrived still lets go.
+- Toolgun 5, the DragStart answers (toolact::reply, `replied::dragStart`): the held entity (0 refused) for the one asked,
+  flags (prop, ragdoll, brush), origin from the grab point, angles, a ragdoll's spring offset. A remote client now holds
+  a prop as the host does (turned by the wrist), not as a monster (yaw only).
+- Toolgun 4: new op UnfreezeAll (skips any prop a player holds); Scale Reset is a Scale action of 1; Remove Every Joint
+  an Unjoin of 0, all through `submitOwn` (the seat's submit, or the host console's submitHost with no toolgun in hand).
+- Toolgun 7: permanent writes (a Permanent spawn's entry, removing a permanent entity, a moved one's entry) need
+  `toolact::actorIsHost()` (a seat of this machine) or `sv_toolgun_permanent_remote 1` (default 0, a host rule).
+  Refused: the spawn is made but not kept; Remove of a permanent entity is refused; a move is not written.
+- Toolgun 9, flat play: the toolgun works in either hand (its hand's fire its trigger); while the physgun holds something
+  the other hand's fire is its freeze (flatplay::routeFire: FireRoute::freeze, that hand's shot/punch swallowed; with
+  the gun in the main hand the right button always is); `vr_flat_key_toolgun_slide` (ALT) held: the mouse slides and
+  lifts the held prop (toolgun::flatSlide, vr_flat_toolgun_push_scale units a count). Not in the Controls list
+  (flatKeyList): ALT keeps its bind otherwise (default +strafe; the mouse is the tool's while sliding).
+- Toolgun 13: the Ragdoll Tool's hand uses spring holder `ragtool::physics::springHolder` (64, past every slot:
+  static_assert) and the player who ran vr_ragtool (not EDICT_NUM(1)).
+- `vr_toolact_wire 2`: a local seat played as a remote client (hosting() false: its client's copies; the server's
+  actorIsHost() false): the split test's remote round.
+- Tests: `Misc/quakevr/toolsync_split_test.sh` 30/0 (new "holder" round: refusals, UnfreezeAll keeps the held crate,
+  flatSlide, flat freeze by `+offhandattack`, unfreeze lets it fall; new "remote" round under wire 2: Permanent refused
+  then allowed, the crate held as a prop by the reply, a ladder's rail taken is the ladder, the rail's DragEnd lets go;
+  the test sets vr_toolgun_permanent_dir toolsync_test before the map: quakevr/toolsync_test/ ignored). mp_test.py
+  toolsync 20/0, vr_toolact_check 33/0. Not run: the Ragdoll Tool (no verdict test; the holder change is a constant).
 ## One answer for how many hands a weapon takes (branch agent/syshands, 2026-12-04)
 
 Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: B top 7, B Dual 1/9/10, A top 8, A Armed 6/12).
