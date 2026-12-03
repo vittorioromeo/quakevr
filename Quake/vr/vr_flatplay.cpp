@@ -100,6 +100,7 @@
 #include "vr_flatattach.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_reloadstudio.hpp"
+#include "vr_deathstudio.hpp"
 #include "vr_flatreload.hpp"
 #include "vr_flatswap.hpp"
 #include "vr_flatkick.hpp"
@@ -4886,6 +4887,7 @@ void init()
     flatattach::init();                                  // vr_flatattach_report (vr_flatattach.cpp)
     flatprocreload::init(); // vr_flatprocreload_report (vr_flatprocreload.cpp); the reloads' keyframes (vr_reloadsys.cpp)
     reloadstudio::init();   // vr_reloadstudio (vr_reloadstudio.cpp)
+    deathstudio::init();    // vr_deathstudio (vr_deathstudio.cpp)
     flatholster::init();    // +flatholsters, vr_flat_holster_menu_dump, vr_flatholster_test (vr_flatholster.cpp)
     bindpanel::init();      // vr_bindpanel_report, vr_bindpanel_setup (vr_bindpanel.cpp: wheelui)
     flatfgrab::init();      // vr_flat_fg_report, vr_flat_fg_press (vr_flatfgrab.cpp)

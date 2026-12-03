@@ -19699,6 +19699,37 @@ flatscreen, with its screenshot and info.
 - `Quake/vr/vr_adgunart.cpp` / `Quake/vr/vr_adguns.hpp`: added `defenderModel = "progs/vr_addefender.mdl"` and wired `adguns::Defender` (`#adv3`) in `ownModelFile` (automatically loading both `vr_addefender.mdl` and `vr_addefender.mdl_0_norm.png`).
 - `quakevr/scenarios/ad_defender_shotgun.txt`: inspection scenario spawning an enforcer and a grunt holding the Defender's Shotgun plus one in the player's hand (`vr_ad_test 76`).
 - Verified: `build.sh mp` `built` (`clang-format` + `qvr_checks` + `genguard`); `vr_scenario validate` (`ad_defender_shotgun`: `SCNOK`, 374 files, 0 with errors); `vr_multiview_check` (`100 passed, 0 failed`); visual verification sheet `scratch/addefendermodel_views.png` (caught and fixed bore-cap intersection, palette pink specks, and non-planar wrist face in-game).
+
+## Death Studio: a flat-screen bench for active ragdoll deaths (deathstudio) (branch agent/deathstudio, 2026-12-03)
+
+- **What:** Debug > Tools > Death Studio (also Ragdoll Tools, `vr_deathstudio open`), flat screen only (`-flatscreenmode`).
+  Loads `vrtesthall`, clears it, stands the picked humanoid (toolgun spawnables; the grunt first) at a place (open floor,
+  wall behind, ledge behind, water's edge, in water, high drop) and kills it by a cause: nail, shotgun point-blank, super
+  shotgun, rocket, grenade, melee, headshot, limb cut, fall, burn, poison, drown. Hit direction by the dial or a left
+  click on the standing subject (height and across follow). Play / Replay (same seed: `ragtest::Force{seeded, seed}`
+  read by box3d's deathSeed, plus `srvrandom::seedNow`) / Random; Speed 0.1-1x (`host_timescale`), Pause / Step
+  (VR_RagtoolHolds); orbit camera (right drag, middle pan, wheel; `VR_DeathStudioView`). Overlay (bottom left): the
+  behaviours that ran (lit chips) and legs / torso / arms / head drive strength and the pin over the death's time.
+  Full description: `docs/vr-port/DEATHSTUDIO.md`.
+- **Tweaks:** new cvars `vr_ragdoll_active_death_intensity`, `_duration`, `_force`, `_legs`, `_torso`, `_arms`, `_head`
+  (default 1 = as shipped). Read in one place, `ragactive::deathGains()` (clamped), applied in beginDeath (stretch,
+  pin, launch velocity), the crawl / dismember / swim / env-hang timers and driveJoints' k (dying bones only, through
+  readGroupGains); deathproc's procBegin takes Force on the blow's force and Duration on the steps and the knees'
+  giving. At 1 every product is exact (x1.f), so the ragdoll tests are unchanged. Rows and chips also for deathproc
+  (procedural death, blow forces, twitches, air) and deathgun (gun kept, last shots). Per-behaviour rows: on /
+  chance / strength / time for the existing cvars and tunables (tunable rows show only in dev builds). Reset to
+  Defaults; Save as Defaults for Review writes `<game>/proposed_defaults/deathstudio_<time>.cfg` (`name "value" //
+  default "old", where`) and never changes a shipped default.
+- **Causes are synthetic** through the game's own damage (T_Damage with the cause's inflictor and damage, VR_Burn_Ignite,
+  vr_poison ticks, VR_TestCut_Frame); damage is capped below the gib threshold with vr_kill_push scaled to keep the
+  real push unless Gibs is ticked. Poison is a stand-in (bloodless ticks). Armed humanoids are not listed yet.
+- **Test:** `vr_deathstudio test`: every cause, in its place, ends in a driven
+  ragdoll with the expected behaviour; `deathstudio: 22 passed, 0 failed`. Shots: `vr_deathstudio shot <cause> <s>
+  [speed]` (pauses and screenshots); review/deathstudio/. Scenario `deathstudio`.
+- **Known:** the ragdoll ragtest_test.sh parses only the first row of the now multi-line table (pre-existing); a
+  fixed copy ran 30/1 (catch: the known flaky one). active_test's grunt / knight decap "energy after the drive" fails
+  (limp, driven 0.00 s; deterministic): with every gain exactly 1 the driven code is unchanged, so likely pre-existing
+  (not rerun on origin/next).
 ## Flat rope climb with the spear: the off hand leaves the pole for the rope (branch agent/flatspear, 2026-12-04)
 
 ## deathproc: procedural active deaths, falling flail, twitches, burning and poison deaths (agent/deathproc, 2026-12-04)
@@ -19872,3 +19903,96 @@ His ask: when a ragdoll grabs a ledge with a hand, a stomp, a shot or a melee hi
   (both hands; the right knocked off by the axe, swinging on the left; the nail on the left: it falls).
 - Regression: ragtest 42/0, ragdoll_grab 19/0, arena_11 25/0; climb_test 25/3: the death knight never grabs in the
   batched (undrawn) runs, also with `vr_ragdoll_active_ledge_hit 0`, and passes alone (TB_SLOW=1): not this change.
+
+## Nails grey: the nail-wielding humanoids and their packs gunmetal grey (branch agent/nailgrey, 2026-12-04)
+His ask: a grey desaturated scheme for the nail weapons (mask + desaturation strength), the full mapping shotgun regular,
+nails grey, cells blue, rockets red, poison green, flame orange, for every armed kind.
+- In the existing table (`quakevr/humlook.txt`, `nails` rows for grunt, enforcer, knight, dknight, clothes and pack): the
+  same masks (clothes, pack), a gunmetal grey `0.56 0.58 0.61` with tint 0, so the dye is each texel's lightness in grey:
+  Strength is the desaturation strength, Lightness darkens (0.8-0.9). Clothes 0.85 grunt, 0.80 enforcer, 0.90 knights
+  (their plates read brown below that); packs 0.85. Tuned in the Texture Studio like the others (Weapon Category: Nails;
+  the Strength row's help says it is the desaturation for a grey colour).
+- The mapping (`VR_HUM_Category`, vr_humrepl.cpp, unchanged: one function by weapon id, so the parallel altammo's lava
+  nails stay grey): nailgun, super nailgun, nail pistol nails (AD has no nail weapon); shotgun, super shotgun, AD
+  defender, AD crossbow, revolver shells (regular); launchers, proximity gun, AD rocket/grenade red; thunderbolt, laser
+  cannon, Mjolnir, AD plasma/centurion, the enforcer's laser rifle blue; AD pyro, flare gun orange; AD fumigator green.
+  The grunt's own gun and swords keep the regular look. Elites: clothes the elite row's, the pack keeps the weapon's
+  colour (grey for nails). A humanoid keeps the look it was armed with (`VR_HUM_Look` runs only at arming:
+  VR_AM_Spawn, VR_AGR_Resolve): one that loses or changes its weapon keeps its colours, as before.
+- His knights' blue (tint 0.7, strength 0.43) reads a pale blue (saturation 0.17) close to the new grey (0.07):
+  left as he tuned it; raise its strength in the studio if the two look alike in the headset.
+- Lineup (`vr_ad_test 221`, the studio's Line Up): six, a nailgun last; 58 apart; the pack stand in the gap between the
+  last two.
+- `vr_humlook_schemetest [n]`: each client armed humanoid's clothes and worn pack (and the enforcer's skin pack) as drawn
+  (texture read back, the dye on the CPU) classified (regular, grey, red, orange, green, blue) against its category;
+  `vr_test_humlook_scheme` its failures. Test `vr_agrunt_test 276` (vr_humscheme_test.cpp): every ranged weapon id's
+  category, a row of each kind (grunt, enforcer, knight, death knight) with every nail weapon, both shotguns, GL, RL,
+  LG, flare gun, AD pyro and fumigator, then 4 elites with nail weapons: 54 passed. Screens: review/nailgrey/.
+- Tests run: 276 54/0, 234 5/0, 70 28/0, humrepl_test 65/0, humstudio_picktest 0-3 144/0, arena 1-15 pass; 258 and 71
+  fail as in the other trees' runs today (known).
+## Armed humanoids: a more natural arm solve, behind vr_agarms_natural (branch agent/rigauto1, 2026-12-04)
+
+Stage 1 of 4 of "less manual armed-humanoid posing" (research: kit `review/rigauto/studio_internals.md`,
+`rig_differences.md`). His words: "Sometimes the IK solution today looks unnatural, so that's why I have to tweak it a bit";
+a collarbone and spine share could help.
+
+**vr_agarms_natural** (0 default; Rig Studio Display > Natural Arms, VR Pose Studio Display page `Natural Arms: On/Off`).
+1 changes `solveArmOnce` (`vr_agarms.cpp`, constants `nat*`):
+- the unit costs (shoulder, last place, body) scaled by (16 / the arm's upper + forearm)^2, so the kinds weigh alike;
+- the wrist (forearm off the hand's rest forearm line): free for 15 degrees, then 0.5 x angle^2 (1 x before, unfree), then
+  hard (4 x) past 0.75 of the lesser of its most and a second grip's let-go bend (`vr_agarms_wrist`): the wrist flexes
+  before the elbow swings, and the elbow still turns before the gun is turned back or a grip let go; a second grip is let
+  go 15 degrees later (the free zone);
+- the preferred elbow from where the hand is (chest space): down and out, more out with the hand at shoulder height or
+  above (+0.8) or across the body (+0.6), 60 % less out with it close in (a pistol's, a close hold's), less down when high;
+  its weight 1 (0.5); a key's pole still blends in by its share and still weighs `vr_agarms_pole_key` above share 0.8;
+- the clavicle: as before (lift above 60 degrees, reach ahead beyond 30), plus past a comfortable reach (0.82 of the arm,
+  wholly at the 0.97 reach band, up to 1.5x beyond) it elevates toward a high wrist, protracts toward one ahead or across,
+  retracts toward one behind and depresses toward one far below (those two at most half of `vr_agarms_clavicle_most`).
+- a chest share (`vr_hitreact_skin.cpp` `chestShare`): a two-handed hold (second grip or two targets; not cupped, not with
+  the studio's Arms on Weapons layer) whose grips are beyond 0.9 of each arm turns the chest by the yaw/pitch (at most
+  `vr_agarms_chest_most` 6 degrees, pitch 2/3 of it, 9x9 tries) that leaves the least shortfall (the gun hand's weighed 3x,
+  each degree costing a little), eased over 0.12 s, laid on the chest's bones after the targets are built (the targets
+  stay), and kept for the drawn bones through `agbody::upperShareSet` / `upperNow`.
+With 0 the solve is bit-identical to before (every new term multiplies by exactly 1 or is skipped).
+
+**Measured** (Rig Studio Problems scan, every kind x class x pose x named phase, 1152 keys, shipped defaults; new
+`vr_rigstudio_qol scandump` prints every key's per-hand measures as `rigqol key:` lines; `scratch/rigauto1_compare.py`
+old.log new.log; tables in kit `review/rigauto1/numbers_old_vs_new*.txt`):
+
+| | keys with problems | big (reach/body > 2 u, wrist > 15 deg, grip > 4 u) | reach | body | wrist | off-grip | sum reach miss | sum wrist |
+|---|---|---|---|---|---|---|---|---|
+| old | 464 | 225 | 257 | 52 | 60 | 180 | 1077 u | 1014 deg |
+| natural | 412 | 186 | 212 | 62 | 44 | 163 | 906 u | 809 deg |
+| natural, no chest share | 431 | 208 | 237 | 53 | 47 | 160 | 1001 u | 825 deg |
+| stances (Carry/Aim/Run, 234) old / natural | 66 / 52 | 21 / 19 | 33 / 23 | 11 / 12 | 6 / 3 | 28 / 22 | 48.6 / 33.5 u | |
+| strikes (342) old / natural | 90 / 70 | 35 / 17 | 74 / 54 | 8 / 14 | 12 / 7 | 4 / 3 | | |
+
+Every kind improves (grunt 44 -> 35, enforcer 76 -> 73, knight 76 -> 66, death knight 77 -> 75, AD guard 74 -> 68, AD
+crossbow 117 -> 95). The elbow-off-pole median drops 59 -> 53 degrees, but unkeyed elbows are measured against each solve's
+own preferred way, so only keyed poles compare like for like. 156 keys clearly better, 32 clearly worse (reach +1 u, body
++1 u, wrist +10 deg or grip +1 u). **Stances that regress** (why the default stays 0): death knight Rifle Aim (right
+hand 1.9 u off its goal, from the upper arm cleared out of the torso or the shoulder cone, not reach: its stretch is under
+its most), death knight Chainsaw Carry (reach +1.9), AD crossbow knight Two-Handed Melee Carry (+1.1), and the off hand
+letting go of the Widowmaker in Run on the knight and the AD crossbow knight. Most other regressions are Pickup, Shove,
+Bayonet and a few strike phases. Contact sheets old | new (Rifle hip and shoulder, Pistol, Laser Cannon, Launcher, a
+one-handed Overhead wind-up, a two-handed Diagonal): kit `review/rigauto1/sheet_*.png` (studio command
+`vr_rigstudio_qol shot <class> <pose> <phase> <natural>` queued, `shots` takes each settled Compare grid in turn, then
+prints `rigqol shots: done`; `hold <class> <pose> [phase]` holds one).
+
+**Bugs (item 1).**
+- Saved pose edits (`vr_agpose.cpp`): the cap rose 512 -> 8192, and an edit past it is refused out loud
+  (`Pose keys: ... key N NOT saved`), the old value kept (`set`, make/remove override, copy kind; parse warns too).
+- `fitScale` (engine, keys) vs QC `vr_am_fit_scale` (base pose): both live, for different things. QC's fits the procedural
+  base pose. The engine's fits only keys a kind takes from another kind (`fitKey`: today the knight and the death knight
+  where they have no row of their own; the enforcer's row is read only by the studio's Copy to the other kind). The death
+  knight's 1.15 up was measured for his keys (archive/ROUND23.md); the comment claiming it mirrors QC was wrong and is
+  fixed. Not changed: changing either moves his poses (and research found no scale helps).
+- The AD crossbow knight's QC `vr_am_arm` 13.5 vs his rig's 17.0: the IK already uses the rig's; 13.5 is only the base
+  pose's (the long gun's reach clamp `0.92 * (arm + 2.5)`, the dazzle's scale). Left at 13.5 with a comment: 17.0 would
+  move every crossbow knight pose he tuned. For him: try 17.0 if his crossbow knight's long-gun holds look pulled in.
+
+Files: `vr_agarms.cpp`, `vr_hitreact_skin.cpp`, `vr_agbody.*`, `vr_agpose.cpp`, `vr_rigstudio_qol.cpp`,
+`vr_rigstudio_ui.cpp`, `vr_posebones.cpp`, `vr_cvars.inc` (vr_agarms_* now has its own area header,
+`cvars/vr_cvars_agarms.hpp`), `Quake/game/vr_armedmon.cpp` (comment).
+Open: the stance regressions above (next: look at the cleared/cone miss with `vr_agrunt_ik_debug 6`), then stages 2-4.

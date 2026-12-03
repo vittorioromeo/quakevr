@@ -10,6 +10,7 @@
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
 
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
 
@@ -86,8 +87,14 @@ bool upper(int                   ent,
            bool                  keepFrames,
            rigpose::Rigid&       corr,
            const glm::quat&      hipsTwist = glm::quat{1.f, 0.f, 0.f, 0.f});
-// ... the one laid this frame (the drawing's bone turns read it). False: none.
+// ... the one laid this frame (the drawing's bone turns read it), with the chest's share of a two-handed hold on it
+// (upperShareSet). False: none.
 bool upperNow(int ent, rigpose::Rigid& corr);
+// vr_agarms_natural (rigauto1): the chest's share of a two-handed hold (yaw, pitch degrees) wanted now, eased into
+// entity `ent`'s and returned (0: its upper body not laid this frame); and its turn as laid on the chest's bones this
+// frame (model space, on the left of upper's corr), for upperNow.
+[[nodiscard]] glm::vec2 upperShare(int ent, const glm::vec2& want);
+void                    upperShareSet(int ent, const rigpose::Rigid& turn);
 
 // The Pose Studio's Live tape (vr_poselive.hpp): `ent`'s state here (its eases, its last frame's) as bytes, its length
 // returned (0: none); and put back (a length of 0: dropped).

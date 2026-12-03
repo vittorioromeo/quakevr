@@ -1548,6 +1548,7 @@ struct ActiveClass
     bool blendsUp{false};
 };
 [[nodiscard]] const ActiveClass* activeClassOf(const edict_t* ent);
+[[nodiscard]] bool               activeClassNamed(const char* classname);
 [[nodiscard]] int                ragdollCount();
 [[nodiscard]] bool               wantsRagdoll(edict_t* ent, int num);
 [[nodiscard]] glm::quat          zTo(const glm::vec3& d);

@@ -393,7 +393,8 @@ struct PropDragHold
 [[nodiscard]] bool isRagdoll(int num);
 // The ragdoll tests (vr_ragtest.cpp, vr_ragdoll_act): whether `ent` is of a kind whose ragdoll is driven (vr_ragdoll_active's
 // classes: grunts, enforcers, knights, death knights, ogres, zombies); edict `num`'s ragdoll's drive (null: no ragdoll).
-[[nodiscard]] bool                    activeKind(const edict_t* ent);
+[[nodiscard]] bool activeKind(const edict_t* ent);
+[[nodiscard]] bool activeKindNamed(const char* classname); // ... by its classname (the Death Studio's list)
 [[nodiscard]] const ragactive::State* activeState(int num);
 // Knockdowns (vr_knockdown; vr_box3d.cpp "Knockdowns"; QC vr_knockdown.qc). Whether `ent` can be one (a monster with a rig,
 // ragdolls on); its ragdoll made now, alive (.vr_knockdown 1, touchable and not solid); its getting up: the get-up's

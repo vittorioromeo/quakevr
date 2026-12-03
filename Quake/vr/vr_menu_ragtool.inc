@@ -84,6 +84,10 @@ template <int Group>
             .help("vr_ragtool: loads vr_ragtool_map (Ragdoll Triggers) and spawns the subject; `vr_ragtool here` keeps the "
                   "map you are in. Launch flat with -ragtool. In the game: the mouse orbits, the wheel zooms, Tab this page."),
         command("Start Here", "vr_ragtool here").help("The tool in this map, the subject ahead of where you stand."),
+        command("Death Studio", "vr_deathstudio")
+            .help("vr_deathstudio: the deaths alone, in an ImGui window (flat screen; it loads the test hall): a cause, "
+                  "a place, Play / Replay, the behaviours that ran, the channels over time, Intensity, Duration, Force "
+                  "and each behaviour's settings."),
         command("Exit", "vr_ragtool_exit").help("Back to the game: the camera, god mode and notarget, the time scale."),
         header("Subject"),
         cycle("Model", vr_ragtool_model, ragtoolModelChoices())

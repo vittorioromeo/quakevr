@@ -969,6 +969,20 @@ struct DeathInfo
 };
 void beginDeath(State& s, const Parts& p, const DeathInfo& d, double now);
 
+// The Death Studio's multipliers on a death (vr_ragdoll_active_death_*; vr_deathstudio.cpp), each 1 by default (the
+// death as it was), clamped, read here alone: `intensity` and each channel's times every dying muscle's strength (the
+// drive's joints while Death::on); `duration` times the timeline (the channels' fades, the pin's, the crawl and the
+// cockroach's flail, the ledge hang, the writhe, the paddle and flail); `force` times the blow's throw (the parts'
+// motion as beginDeath runs), the pin's pull and the crawl's.
+struct DeathGains
+{
+    float                          intensity{1.f}, duration{1.f}, force{1.f};
+    za::Array<float, channelCount> channel{1.f, 1.f, 1.f, 1.f};
+};
+[[nodiscard]] DeathGains deathGains();
+// A dying ragdoll's channel's strength now (its fade, the base, the gains, vr_ragdoll_active_strength): 0 not dying.
+[[nodiscard]] float deathChannel(const State& s, Channel ch, double now);
+
 // A shove's stagger (a living monster's ragdoll just made, standing; vr_box3d.cpp ragdollStagger): its frames
 // `first`..`last` (the flinch its pain began) held by its joints, its pelvis pinned up (at most a force by `balance`)
 // and carried `travel` metres along `dir` (level), its feet planted and stepping after it, its top pushed by the shove
