@@ -19045,3 +19045,27 @@ Tests only; no gameplay change (no bug found in the game: the one failure seen w
   bit-for-bit check by one move (2 of 169 off under its 5% loss, 1.69 allowed): a flake, not this change.
 - Not in the kit's run_baseline CONSOLE list (the kit is outside the tree): `vr_systems_test 86` (vrtesthall, god,
   notarget) and `vr_flatwater_test` (-flatscreenmode) are worth adding there.
+
+## Armed humanoids stopped disarming themselves with their own shots (branch agent/agregress, 2026-12-04)
+
+A regression from sysdmg (82a0b05e5, ffa43e8b4, audit A Armed 3: a monster's shots and missiles count on others' guns,
+for infighting). Two of its "never its own" exclusions missed the shooter, so an armed humanoid's own fire knocked its gun
+out of its own hand within a few shots ("disarmed (shot out of its hand by a projectile)", `vr_ag_disarms` 1), then it
+fought on with a melee pickup: far fewer shots.
+- `VR_AGS_Projectiles (g, p)`: the guard compared a missile's owner with `p`, the weapon prop, never its owner; it now
+  skips missiles owned by the holder `g` (or the prop). This was the nailgun and flare gun case.
+- `VR_AGS_Shot`'s meet (`VR_AGS_Meet`, and `VR_AGS_Blocks` through it) took the shooter's own held weapons too: a hitscan
+  pellet leaving its muzzle "met" its own gun or hand (the near band). `VR_AGS_Shot` now sets the file-scope
+  `agsShotFrom` (saved and restored around the call), and `VR_AGS_Meet` skips the weapons that shooter holds.
+  Infighting is unchanged: other monsters' guns still take the hits.
+- Numbers: in agshot_measure.py's solo fights (one grunt at 600 units, seeds 1-3, vr_agrunt_test 235's 30 s census), next
+  gave 8 / 3 / 1 shots; the fix gives 74 / 72 / 18 (8c372d727: 74 / 72 / 20). With the measure tool merged on top (on a
+  scratch branch): drawn turns past the 30-degree cap are 0 of 351 shots (range24 seeds 1-2, solo 1 and 3); the past-cap
+  turns came from guns being knocked loose mid-shot. range24 gives more shots than before (115 / 144 vs about 75 / 48):
+  sysdmg's deliberate infighting (they turn on each other), not an extra fix here.
+- Tests: agrunt 1, 42, 86, 115, 126 pass again (each failed on next); the agrunt targeted batch for
+  vr_armedgrunt_shot.cpp 16/17 (agrunt 74 "downtug" fails in a batch, passes alone: it flips across the old run logs);
+  arena 1-20 20/0; vr_systems_test 52 18/0. agrunt 21 ("Free Arm Flail 1 moves its free hand 3.70 units", needs 4.05)
+  fails in this tree at 8c372d727 too: not from this batch (an earlier run's 4.22 was in another setup: it reads the
+  drawn arms).
+- File: `Quake/game/vr_armedgrunt_shot.cpp`.
