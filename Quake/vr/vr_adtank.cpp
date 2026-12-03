@@ -79,7 +79,7 @@ const glm::vec3 hazardBand{0.78f, 0.6f, 0.08f};
 
 [[nodiscard]] glm::vec3 hoseColour(int variant)
 {
-    return variant == adguns::Pyro ? glm::vec3{0.09f, 0.05f, 0.04f} : glm::vec3{0.05f, 0.08f, 0.04f};
+    return variant == adguns::Pyro ? glm::vec3{0.16f, 0.10f, 0.09f} : glm::vec3{0.09f, 0.15f, 0.09f};
 }
 
 constexpr int worldNodes = 22; // a world hose's points (the tank's outlet .. the gun's inlet; a flail's chain's: the ring .. the tip)
@@ -1299,13 +1299,14 @@ void drawHose(Hose& h, bool cloned, const glm::mat4& mirror)
     QVR_GPU_PROFILE("ad hoses draw");
     const glm::vec3 albedo = h.cord.albedo();
     const glm::vec3 rust   = h.cord.flat() ? h.cord.rust() : glm::vec3{0.f}; // (a flail's chain: rusted links, faceted)
+    const int       pattern = h.cord.flat() ? 0 : 4; // (4: corrugated matte rubber hose; 0: faceted flail chain)
     if (h.hoseRings.count)
     {
-        gfx::drawTube(h.hoseRings, h.sides, albedo, keyLight, rust, h.cord.flat());
+        gfx::drawTube(h.hoseRings, h.sides, albedo, keyLight, rust, h.cord.flat(), 1.f, pattern);
     }
     if (h.hoseMirror.count)
     {
-        gfx::drawTube(h.hoseMirror, h.sides, albedo, keyLight, rust, h.cord.flat());
+        gfx::drawTube(h.hoseMirror, h.sides, albedo, keyLight, rust, h.cord.flat(), 1.f, pattern);
     }
 }
 
