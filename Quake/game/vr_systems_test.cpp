@@ -1266,6 +1266,16 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_SysHands2Test_Start (75.0f);
 	}
+	// if(ask == 77) // sysitems: party-aware loot, one powerup table, a weapon walked over with both hands busy (vr_sysitems_test.cpp: synchronous)
+	if (ask == 77.0f)
+	{
+		qc::VR_SysItemsTest_Start ();
+	}
+	// if(ask == 78) // sysitems: the headset's let-go at a holster through VR_Hand_StowAt (vr_sysitems_vr_test.cpp: synchronous)
+	if (ask == 78.0f)
+	{
+		qc::VR_SysItemsVrTest_Start ();
+	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))
 	{

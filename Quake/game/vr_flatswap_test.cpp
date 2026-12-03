@@ -126,7 +126,6 @@ constexpr game::StrImm s_the_bricks_changed_hands_right {60819}; // "%s: the bri
 constexpr game::StrImm s_the_shotguns_changed_hands_right {60818}; // "%s: the shotguns changed hands (right %g, left %g)"
 constexpr game::StrImm screenshot_nl {58264}; // "screenshot\n"
 constexpr game::StrImm shotgun {58864}; // "shotgun"
-constexpr game::StrImm step_15_the_brick_still_in {60857}; // "step 15: the brick still in the left hand"
 constexpr game::StrImm step_g_s_left_g_right {60856}; // "step %g, %s (left %g, right %g; holsters %s)"
 constexpr game::StrImm swap {57275}; // "swap"
 constexpr game::StrImm swap_reload_in_the_left_swap {60831}; // "swap, reload in the left, swap back"
@@ -2094,9 +2093,11 @@ void VR_FSW_NumKeys (Ent p)
 		// if(vr_fsw_case == 15)
 		if (G->vr_fsw_case == 15.0f)
 		{
-			// VR_Test_Check(VR_Carry_Held(p, cVR_OffHand) == vr_fsw_bo, "step 15: the brick still in the left hand");
+			// sysitems (A Holsters 2): the holster key stows a carried thing as the headset's let-go at a holster does
+			// (VR_Hand_StowAt: a brick won't go in the pack, so it is let go there); the weapons stay (checked above)
 			I (OFS_RETURN) = qc::VR_Carry_Held (p, G->cVR_OffHand).ofs ();
-			qc::VR_Test_Check (float (I (OFS_RETURN) == G->vr_fsw_bo.ofs ()), qstr::step_15_the_brick_still_in);
+			qc::VR_Test_Check (float (I (OFS_RETURN) != G->vr_fsw_bo.ofs ()),
+			                   Str::engine ("step 15: the brick stowed out of the left hand (let go at the holster)"));
 			// VR_FSW_DropAll(p);
 			qc::VR_FSW_DropAll (p);
 		}

@@ -18852,6 +18852,33 @@ Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: B top
   A Armed 9 (AI reload time = the weapon's own reload duration x the cvar) needs a per-weapon duration the game doesn't
   have (the player's reload is physical in VR and uniform in flat): his numbers or a new weapons.txt key first.
 
+## Items and pickups: party loot, one powerup table, walk-over with full hands, flat stow (branch agent/sysitems, 2026-12-04)
+
+Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: A top 10, A Items 1/3/4, A Holsters 2/3).
+- Loot is party-aware (vr_weaponutil.cpp): `VR_Loot_Killer()` is damage_attacker when a player, or the player owning
+  what hit (a missile). Enemy drops: the killer's arsenal decides (FindEntPlayerForDrop returns him); with no player
+  killer (infighting, the world) any connected player's (`VR_Loot_Eligible(world, wid, hasOnly)`, every classname
+  "player"). Ammo boxes roll at the first PutClientInServer with no opener, so any connected player decides
+  (including the SSG-or-own rule). Single player: unchanged. A coop partner who joins after the roll is not counted.
+- One powerup table (items.cpp `VR_Powerup_Row/Give/Respawn`, keyed by vr_itemId): pentagram and ring 30 s, 5 min
+  deathmatch wait; quad, envirosuit, lavasuit, Hipnotic's wetsuit and empathy shields 30 s, 60 s wait. The lavasuit
+  shares IID_SUIT with the envirosuit and is told apart by its classname. powerup_touch and HIP_powerup_touch both
+  read it (Rogue's own copy in rogue_newitems.cpp was left).
+- Walking onto a weapon with both hands busy (weapon_touch, body touch): it goes into a free holster
+  (VR_FlatHolster_FreeFor's order, loaded from the reserve as a hand pickup would be; `VR_WeaponTouch_Stow`), else the
+  stock walk-over: its ammo and the weapon owned, the pickup gone (in coop / deathmatch 2 it stays, and owning it
+  stops a second take). An AD upgrade pickup still waits for a free hand (its upgrade goes onto a hand's weapon).
+  Bots already took weapons (their branch drops the hand weapon); unchanged.
+- One stow at a holster (vr_carry.cpp `VR_Hand_StowAt`): the headset's let-go at a holster and flat's holster keys
+  (VR_FlatHolster_Swap, the cycle keys' KeyHandOk) stow a carried thing the same way: a holster pickup into its
+  holster, anything else into the pack, or let go loose there when the pack is full. Flat says "drop it first" only
+  for what it won't stow (Take Mode 1, a grenade).
+- Holsters 3: FreeFor is the one free-holster finder (flat keys and now the walk-over); the headset keeps its
+  "holster is not empty" at an occupied holster (his decision).
+- Tests: vr_systems_test 77 (vr_sysitems_test.cpp, synchronous, e1m1) 6/0; vr_systems_test 78 (vr_sysitems_vr_test.cpp, mock VR, e1m1, vr_bench_seed 1: the headset's let-go at each holster with each hand: shells box, pouch magazine, brick, gun at an empty and an occupied holster) 61/0; vr_pickup_test 19 16/0, 20 6/0;
+  vr_flatswap_test 6 22/0 (its step 15 now expects the carried brick let go at the holster, not refused).
+- Not done (out of budget): A Props 10 (one VR_Grab_CanTake for VR hands, flat grab and force grab) and A Items 2
+  (AD artifacts, item_custom, custom keys and the Tome as hand pickups; AD armour wearable by hand).
 ## The rest of the hands items: the guard reads every player, flat swings parried by their line, NPC reload key, the vore's shove a field (branch agent/syshands2, 2026-12-04)
 
 Systems audit 1.2 items left by syshands (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md part A Armed 4, 5, 9, 10 part).

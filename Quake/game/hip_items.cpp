@@ -156,8 +156,8 @@ void HIP_powerup_touch (Ent self)
 	{
 		// self.mdl = self.model;
 		self.set (&qfields::mdl, self->model);
-		// self.nextthink = time + 60;
-		self.set (&qfields::nextthink, G->time + 60.0f);
+		// the powerup table's wait (VR_Powerup_Respawn, items.cpp)
+		self.set (&qfields::nextthink, G->time + qc::VR_Powerup_Respawn (self));
 		// self.think = SUB_regen;
 		self.set (&qfields::think, G->SUB_regen);
 	}
@@ -171,22 +171,8 @@ void HIP_powerup_touch (Ent self)
 	qc::VR_ItemUtil_EntAddItem (G->other, self->vr_itemId);
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
-	// if(self.classname == "item_artifact_wetsuit")
-	if (QCPP_SEQ (self->classname, qstr::item_artifact_wetsuit))
-	{
-		// other.wetsuit_time = 1;
-		G->other.set (&qfields::wetsuit_time, 1.0f);
-		// other.wetsuit_finished = time + 30;
-		G->other.set (&qfields::wetsuit_finished, G->time + 30.0f);
-	}
-	// if(self.classname == "item_artifact_empathy_shields")
-	if (QCPP_SEQ (self->classname, qstr::item_artifact_empathy_shields))
-	{
-		// other.empathy_time = 1;
-		G->other.set (&qfields::empathy_time, 1.0f);
-		// other.empathy_finished = time + 30;
-		G->other.set (&qfields::empathy_finished, G->time + 30.0f);
-	}
+	// the effect from the powerup table (VR_Powerup_Give, items.cpp: the wetsuit, the empathy shields)
+	qc::VR_Powerup_Give (self, G->other);
 	// };
 }
 
