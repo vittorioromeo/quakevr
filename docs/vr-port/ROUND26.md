@@ -17863,3 +17863,37 @@ room to the layout elements (e.g. line height) or make the slab and panel a bit 
   vrtutorial (VR) 26/0; vr_runsetup_screen_test 54/0, vr_runsetup_test 91/0.
 - Review images: qvr-kit/review/runpanel3/ (runpanel3_vr.png, runpanel3_flat.png: face on, close up from the step,
   from the step's right).
+## The Controller Bindings screen inside the menu's content column; what the VR reload buttons do (branch agent/vrbinds, 2026-12-03)
+
+His notes (12-03 00:39): "the setup bindings page for the VR controllers, it is not centered and exceeds the boundaries of
+the center region where the menu screen contents are supposed to be. So please center it, maybe tweak the layout so
+everything fits in there properly. [...] please check that does also fit the boundaries of the center region". (00:40): "I
+don't think we have ever supported a reload button. Please let me know if that's wrong."
+
+- **The layout:** the Controller Bindings screen (vr_bindsetup.cpp drawScreen) laid out across the whole canvas, its left
+  edge pushed right of the corner's buttons, so it stood off-centre and past the VR menu style's content column (the
+  centre region, vr_menu_column_width 640, the two thin lines). It now lays out within the column, 8 inside its edges as
+  the menus' lists (VR_MenuBounds' columnInset), centred on it, as wide as the narrower side's room allows (at least 200).
+  The labels' columns (min(170, 27%)) and the pictures fit as before; every page's labels stay readable. A seat's own
+  tile (splitscreen) is unchanged. Gamepad pages are the same screen, so they fit too; Options > Controls (the keyboard's
+  list, Ironwail's) was already inside the column (VR_MenuBounds): checked on the screenshots, unchanged.
+- **Test:** `vr_bindsetup_layout_test` (a page a frame, stepped from drawScreen): every controller's page (20, all but the
+  keyboard) checked within the column, centred on it (within 4), and on the canvas: its labels, title, model arrows, hint
+  and buttons. `Misc/quakevr/bindlayout_test.sh <agent>` runs it in the headset and flat (-flatscreenmode), then takes
+  screenshots (SHOTS=0 skips them). 60/0 headset, 60/0 flat; flatpad_test.sh 4/0 (the screen's swaps, reset, pad cursor).
+  Screenshots: qvr-kit/review/vrbinds/ (vr_*.png, flat_*.png: Quest 3, Xbox pad, the keyboard list).
+- **The VR reload buttons (not changed; for him to decide):** X (`bind XBUTTON +reloadoff`) and the turning stick held
+  straight up on foot (`vr_stick_up 2`: `+reloadmain`) set VRBITS0_OFFHAND/MAINHAND_RELOADING. The game reads them in one
+  place, vr_wpnholster DoHandImpl: while held, with a gun in that hand (not one carried by its foregrip), every
+  frame VRTryReloadWeapon: an instant reload where the hand is (clip topped up from the reserve, reload1.wav, a haptic
+  pulse; the super shotgun's spent shells thrown out), with no holster trip. It does that only when the gun's reload mode
+  (vr_reload_mode, or vr_reload_mode_<gun>) is Holsters (1) or Simple (2); Disabled (0): nothing. With the shipped
+  Immersive (3), every vanilla gun is hand-loaded (VR_Reload_ManualForInst: shotgun, the nailguns, lightning gun, nail
+  pistol, revolver; GL/prox/RL with vr_reload_front 1; SSG with vr_reload_ssg_break 1 or the Widowmaker): the button does
+  nothing on any of them (vr_reload_test checks "immersive: no holster or button reload for the shotgun / nailgun"). It
+  never opens the revolver's cylinder or ejects a magazine (that is the eject button, VRBITS0_*_SECONDARY), never starts
+  the holster ("bring it to the hip") reload, and nothing in AD reads it (AD's uses of the names are the translator's
+  folded numbers). The engine's only other use: either hand's reload held pauses arm-swing running (vr_armrun "reloading").
+  The grappling hook's unreel reads the primary button itself (A/X), not this binding. Flat play ignores it
+  (VRTryReloadWeapon returns unless vr_flatreload_go). So removing the binds would lose only the instant reload of
+  Simple/Holsters modes (and per-gun overrides to them).
