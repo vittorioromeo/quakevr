@@ -305,6 +305,7 @@ using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
+constexpr float pouchLyingReach = 64.0f; // units from him a lying gun's kind is the pouch's (reloadFreeSeat's reach)
 } // namespace
 
 namespace qc
@@ -3530,6 +3531,32 @@ float VR_Reload_PouchKind (float xHand)
 	{
 		// return aid;
 		return aid;
+	}
+	// sysauditB2: no gun in the other hand: the pouch serves the nearest gun lying (or stuck) within reach, as if that hand
+	// held it (the wpnstate bracket above), rather than the last one carried: by a nailgun on the table it gives magazines
+	if (G->vr_fire_prop == G->world && ((int)E (self)->flags & (int)G->FL_CLIENT_) &&
+	    ((self->weapon * (other != G->cVR_OffHand)) + (self->weapon2 * (other == G->cVR_OffHand))) == 0.0f)
+	{
+		const Str cls = Str::engine ("thrown_weapon");
+		Ent best = G->world;
+		float bestD = pouchLyingReach;
+		for (Ent w = bi::find (G->world, fld::classname, cls); w != G->world; w = bi::find (w, fld::classname, cls))
+		{
+			const float d = qbi::vlen (E (w)->origin - self->origin);
+			if (d < bestD && E (w)->weaponinst != G->world && E (w)->fg_state == 0.0f &&
+			    (qc::VR_Embed_Held (w) == 0.0f || E (w)->vr_hold_player == self))
+			{
+				best = w;
+				bestD = d;
+			}
+		}
+		if (best != G->world)
+		{
+			qc::VR_PropFire_Begin (self, best, other);
+			const float kind = qc::VR_Reload_PouchKind (xHand);
+			qc::VR_PropFire_End (self, best, other);
+			return kind;
+		}
 	}
 	// vr_reload_kind_wid = self.vr_pouch_wid;
 	G->vr_reload_kind_wid = self->vr_pouch_wid;
