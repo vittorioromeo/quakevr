@@ -20311,3 +20311,42 @@ Stage 3 of "less manual armed-humanoid posing" (1 Natural Arms, 2 Problems/Auto-
 - **Open**: the Rig Studio scenes (rigstudio_problems, rigstudio_posekeys) end "a new game started meanwhile" in runall
   under -flatscreenmode (OK in VR mode). SCNRUNSUM's "failed" count is higher than the FAIL lines (e.g. "3 run|2 failed"
   with 3 OK): a counting bug in vr_scenario.cpp's runall summary.
+
+## One count of a gun's rounds: the flat toolgun's kept weapon, armed grunts' taken guns (branch agent/ammosync, 2026-12-04)
+
+His notes (2026-12-03, flat): the shotgun out, F7 (toolgun), F7 again (or a holster): the shotgun said 0, a reload's
+animation ended still at 0, no shot. An empty gun he dropped came back to him empty after a grunt fired it.
+
+- **Root cause (toolgun)**: F7 keeps the hand's weapon in `.vr_flattg_wid/_flags/_inst` while the toolgun is out. The
+  server's sweep of weapon records nothing holds (vr_server.cpp `sweepWeaponInsts`, each frame's end) did not read
+  `.vr_flattg_inst`: the shotgun's record was freed the frame F7 was pressed (and its id sent gone to the clients). F7
+  again put that freed edict back in the hand: no record for the engine (0 on the HUD, no shot), a reload writing into a
+  dead edict, and once the slot was reused by a new entity, the hand's "record" was that entity (its fields written by
+  reloads and shots). Fix: `vr_flattg_inst` is a QVR_FIELD among the sweep's record holders.
+- **Same class, other swaps (audit)**: a weapon key (1-8, 225, 226) with the toolgun out made the new weapon's record a
+  clone of the toolgun's (0 rounds) and left the kept shotgun stashed, overwritten (lost) by the next F7; a flat holster
+  key put the toolgun in the holster and lost the kept weapon the same way. Now ImpulseCommands puts the toolgun away
+  first for those impulses and the weapon cycle (10, 12) and flat holster keys (24-38, 60-79, 81, 86-89):
+  `VR_FlatToolgun_PutAway`. The toolgun leaving the hand any other way (dropped, thrown, holstered by hand):
+  `VR_FlatToolgun_Guard` (PlayerPostThink) gives the kept weapon back: flat play into the hand, in a headset into the first
+  empty holster (its grip is open: a gun in that hand would fall), or kept until the hand is empty. F7 with a weapon still
+  kept never overwrites it (holster first, or refused). The level's end puts the toolgun away (SetChangeParms: the parms
+  carry the shotgun, not the toolgun). Save/load mid-swap: the kept record is an entity field, saved, now kept by the sweep.
+  Not changed: a weapon key outside the toolgun clones the old record's rounds into the new kind (`VRCycleEntWeaponInst`);
+  only in key-switch weapon mode, where reloading is off (RELOAD.md: needs Immersive), so its rounds are not shown.
+  The other record-shaped fields (`vr_flatrl_inst*`, `vr_flatcyc_inst*`, `vr_mag_out_inst*`, `vr_skewer_inst`...) are
+  identity comparisons while the gun is still held: no gun is kept only by them.
+- **Armed grunts**: a gun's rounds already were its record's (`wi_clip`) for them: fired from it (VR_AG_ShootProp),
+  reloaded from their reserve, dropped with what is left (same record, same id). What was missing: an empty gun was never
+  taken (VR_AG_FindWeapon wanted `wi_clip > 0`). Now it is, and `VR_AG_TakeDone` (the take's last frame) reloads it first
+  with the reload animation when the taker has rounds for it (`vr_ag_reserve`: its pocket's, VR_AG_Unpocket), or, with
+  none, throws it away at once and never takes it again (`.vr_ag_spurn`, field 4411: the record's id; the finder and
+  VR_AG_OwnBack pass it over while it is empty). `agAmmoSyncStats` counts both. The alternative ammo rides on the record
+  and its flags as before (altammo's test 277 covers a loaded gun taken).
+- **Test**: `vr_agrunt_test 278` (vr_ammosync_test.cpp; vrtesthall), 7 cases: toolgun out/away with reloading off and
+  immersive (record alive, 5 rounds back), a weapon key meanwhile, the toolgun gone from the hand meanwhile; a nail pistol
+  with 5 rounds taken by a grunt with nails: 5 shots then its reload, killed: dropped with its clip at death, same record;
+  empty + nails: reloaded before any shot; empty + none: thrown away ~1 s after the take (its take animation), no shot,
+  not taken again in 4 s. Ends `agtest: test 278 over: 7 passed, 0 failed`.
+- **Open**: an MP pass between two players was not given its own test: a taken thrown weapon's record is the hand's
+  (vr_wpnholster.cpp VR_TakeWeapon path: `WeaponInst_Owned(ent.weaponinst)`), one server, so the count follows it.
