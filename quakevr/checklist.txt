@@ -55,6 +55,7 @@ Hold a gun two-handed with the gun in your off hand and pull the main hand's tri
 Drop a nailgun at your feet, then reach to the ammo pouch with your empty hands: it gives nailgun magazines, not the last ammo it gave. {tags:vr,weapons,reload} {test:sysauditb2}
 Throw a loose bayonet point first at a grunt: it hits as a blade (sticks, can take a head) as a thrown dagger does. {tags:vr,weapons} {test:sysauditb2}
 Throw an axe or a loose bayonet hard through a hanging climbable rope: it cuts the rope where the blade meets it. {tags:vr,weapons,ropes} {test:sysauditb2}
+Stab a living grunt with a blade so it stays in him, let go, then grip its handle again with your fist also against his body: the hand takes the blade (held stuck, then pulled out into your hand), never the grunt himself, and pulling back does not suddenly grab and drag the grunt instead. {tags:vr,enemies,weapons} {test:embed_throw}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

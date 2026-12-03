@@ -18520,3 +18520,26 @@ Part B's "Next to fix" list (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md), 
 - **Open:** `vr_systems_test 56` (bladeprop) fails its regrip step 4/1 on this tree's base too (063907eed, same exe
   without these commits): the regrip finds the bayonet neither held nor carried. It passed 7/0 before part B's merge of
   origin/next; not traced here. A thrown blade actually cutting a rope in play is checked by the helper only.
+## embedfix: the regrip of a stuck loose bayonet, the tracked armour test file (branch agent/embedfix, 2026-12-03)
+- **vr_systems_test 56 (bladeprop) regrip:** not a merge regression. The pre-merge sysauditB tree (18f795acf) fails the
+  same way today (4/1, and about one run in three its stab does not stick: 1/2): the 7/0 was a lucky draw of QC's
+  random() (the map's seed is from the clock). The cause, traced: after the let-go the mock hand glides about 3.5 units on,
+  off the handle onto the grunt's torso; at the grip the foe grab (vr_foegrab.cpp preThink, before the hand touches) took
+  the grunt by the torso, and the hand was no longer free for the bayonet's handtouch. Two real holes, fixed in the engine:
+  - A fist on a stuck blade's handle with the body behind it took the body: `tryTake` now leaves such a grip to the
+    blade (`physics::fistOnStuckBlade`: a thing with .vr_stick_kind > 0 and a .handtouch the hand is on, as
+    `fistOnArmedWeapon` does for an armed monster's weapon; both share `fistOnNear`). A thrown axe stuck in a living
+    monster is regripped by its handle the same way.
+  - A hand holding a stuck blade (.vr_embed_main/_off, QC's VR_HOLD_EMBED) was free for the foe grab's late grab
+    (`lateGrab` of the press that took the blade): as the pull began the fist left the handle and took the body, and the
+    blade's hold ended (pull: free, still stuck). `preThink` now skips such a hand (`holdsStuckBlade`). (Tried first in
+    climb's `handBusy`: that broke the stab itself, the hand busy as the blade went in; reverted.)
+  - The test closes the grip where the hand was on the handle as the stab ended (`onHandle`), and seeds QC's random() at
+    its start (`srvrandom::seedNow`). The stab still depends on the map's seed: run it as
+    `vr_bench_seed 1;map e1m1;wait10;vr_systems_test 56` (7/0 every time; unseeded about two runs in three pass).
+- **armour_beasttest.txt** untracked (`git rm --cached`), ignored in quakevr/.gitignore beside armour_beasttest_run.txt.
+- **Not done (budget):** vr_embed_test 47 (anchoring stuck blades to the skeleton rather than one triangle, and the
+  test's random throw misses: likely the same map-seed randomness, try `vr_bench_seed 1;map ...` first); attachmenu's
+  old-config conversion check (dagger 4.07 off).
+- Seen, not mine: `vr_systems_test 23` (propbayonet) 29/1 on next without these changes ("off its grip: taken by its end,
+  carried there").

@@ -21,6 +21,7 @@
 #include "console.h"
 #include "cmd.h"
 #include "cvar.h"
+#include "../vr/vr_srvrandom.hpp"
 
 #ifdef QVR_TESTS
 
@@ -39,6 +40,7 @@ constexpr int pullFrames = 216; // frames the pull may take to free it
 constexpr float pullBack = 48.0f; // units the hand pulls back along the stab (holdpoint's)
 constexpr int letGoFrames = 72; // frames the hand may take to let go, or to take it again
 constexpr int regripAfter = 6; // frames after the let-go the grip closes again
+constexpr za::U64 randomSeed = 56; // QC's random() from here at the start (a deterministic run)
 
 enum class Step
 {
@@ -56,6 +58,7 @@ struct BladePropTest
 	float started = 0.0f;
 	int player = 0, bayonet = 0, frames = 0;
 	float flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f;
+	glm::vec3 onHandle {0.0f}; // the tracked hand as the stab ended, on the stuck handle (the regrip's place)
 };
 BladePropTest bp;
 
@@ -138,6 +141,7 @@ void stabFrame ()
 		return;
 	}
 	Cbuf_AddText ("-grabmain\n");
+	bp.onHandle = p->handpos;
 	bp.frames = 0;
 	bp.step = Step::LetGo;
 }
@@ -168,6 +172,10 @@ void regripFrame ()
 {
 	QCPP_VM ();
 	const Ent p (bp.player);
+	// (The mock hand still glides a few units on after the stab's end, off the handle onto his torso: back on the handle
+	// first. Gripped there, the blade wins over his body under the same fist: vr_foegrab.cpp tryTake, fistOnStuckBlade.)
+	if (bp.frames == 1)
+		qc::VR_EH_HandTo (bp.onHandle, 0.05f);
 	if (bp.frames == regripAfter)
 		Cbuf_AddText ("+grabmain\n");
 	const Ent b (bp.bayonet);
@@ -216,6 +224,9 @@ void begin ()
 	QCPP_VM ();
 	qc::VR_Test_BeginFlags (Str::engine ("bladeprop"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
 	bp.started = G->time; // (the give-up's clock from here)
+	// (QC's random() from a fixed seed: the grunt's and the stab's draws the same every run; unseeded, about one run in
+	// three the stab did not stick: embedfix)
+	qvr::srvrandom::seedNow (randomSeed);
 	bp.player = Ent (EDICT_TO_PROG (EDICT_NUM (1))).ofs ();
 	const Ent p (bp.player);
 	bp.flat0 = p->vr_flatscreen;

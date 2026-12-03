@@ -1899,7 +1899,10 @@ bool handAtWeaponHandle(edict_t* weapon, edict_t* player, int hand)
            za::max(vr_weapon_grab_anywhere_min.value, 0.f) * 0.01f * units::metresToUnits();
 }
 
-bool fistOnArmedWeapon(edict_t* player, int hand)
+namespace
+{
+// Whether `player`'s hand (0 off, 1 main) is on (handOn) a thing near it that `which` picks.
+[[nodiscard]] bool fistOnNear(edict_t* player, int hand, bool (*which)(edict_t*))
 {
     if (!player || hand < 0 || hand > 1)
     {
@@ -1917,10 +1920,28 @@ bool fistOnArmedWeapon(edict_t* player, int hand)
     bool on = false;
     for (int i = 0; i < found && !on; i++)
     {
-        on = !list[i]->free && armedWeapon(list[i]) && handOn(list[i], player, hand == 0 ? HAND_OFF : HAND_MAIN);
+        on = !list[i]->free && which(list[i]) && handOn(list[i], player, hand == 0 ? HAND_OFF : HAND_MAIN);
     }
     Temp_FreeToMark(mark);
     return on;
+}
+
+// A blade stuck in something (.vr_stick_kind: the level, a prop, a body; vr_axestick.cpp) a hand takes by its
+// .handtouch: a thrown weapon, a loose bayonet.
+[[nodiscard]] bool stuckBlade(edict_t* ent)
+{
+    return fieldFloatOr(ent, f().vr_stick_kind, 0.f) > 0.f && fieldFunc(ent, f().handtouch);
+}
+} // namespace
+
+bool fistOnArmedWeapon(edict_t* player, int hand)
+{
+    return fistOnNear(player, hand, armedWeapon);
+}
+
+bool fistOnStuckBlade(edict_t* player, int hand)
+{
+    return fistOnNear(player, hand, stuckBlade);
 }
 
 float armedGrabGap(edict_t* weapon, edict_t* player, int hand, float& allowed, bool& swept)
