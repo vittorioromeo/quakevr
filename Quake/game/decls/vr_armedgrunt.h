@@ -62,6 +62,8 @@ void VR_AG_PlaceProp (game::Ent, game::Ent);
 void VR_AG_PropSize (game::Ent);
 void VR_AG_PropWas (game::Ent);
 void VR_AG_PropThink ();
+float VR_AG_Hands (float, float); // (syshands; C++ only, no table line)
+float VR_AG_Swung (float, float); // (syshands; C++ only, no table line)
 float VR_AG_OneHanded (float, float);
 float VR_AG_Big (float, float);
 float VR_AG_DualGun (float, float);

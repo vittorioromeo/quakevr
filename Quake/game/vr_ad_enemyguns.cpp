@@ -20,6 +20,7 @@
 #include "gview/vr_ad_enemyguns.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_dmgflags.h"
 
 namespace
 {
@@ -4187,6 +4188,7 @@ void VR_ADGun_FireFlame (Ent self, float xHand, float xWid)
 	f = bi::spawn ().ofs ();
 	// f.classname = "vr_adflame";
 	Ent (f).set (&qfields::classname, qstr::vr_adflame);
+	Ent (f).set (&qfields::vr_dmgflags, (float)(dmgf::fire | dmgf::noImpulse | dmgf::bloodless)); // (sysdmg)
 	// VR_DamageCredit_FromHand(f, self, xHand);
 	qc::VR_DamageCredit_FromHand (Ent (f), self, xHand);
 	// f.owner = self;

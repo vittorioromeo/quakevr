@@ -2212,8 +2212,8 @@ void VR_Decap_After (Ent targ)
 		else
 		{
 			targ.set (&qfields::th_die, G->VR_Decap_ZombieDie);
-			// Killed(targ, by);
-			qc::Killed (targ, Ent (by));
+			// Killed(targ, by); (sysdmg, A Damage 12: the kill tail too: T_Kill)
+			qc::T_Kill (targ, Ent (by), Ent (by), 1.0f);
 			// vr_decap_ent = world;
 		}
 	}

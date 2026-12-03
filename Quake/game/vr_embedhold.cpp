@@ -2353,7 +2353,7 @@ float VR_Embed_CanTwoHand (Ent e)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = qbi::cvar_hget (G->cvarh_vr_flat_1h_dagger) != 0.0f;
+		t1 = bi::clientpref (e, G->cvarh_vr_flat_1h_dagger) != 0.0f; // (sysprefs: e's own)
 	}
 	if (t0 && t1)
 	{
@@ -2366,13 +2366,13 @@ float VR_Embed_CanTwoHand (Ent e)
 	{
 		t1 = E (e)->weapon == 18.0f;
 	}
-	if ((t0 || t1) && qbi::cvar_hget (G->cvarh_vr_flat_1h_axe) != 0.0f)
+	if ((t0 || t1) && bi::clientpref (e, G->cvarh_vr_flat_1h_axe) != 0.0f)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
-	// return weaponvalue(e.model, "2h_mode") != 2;
-	t0 = bi::weaponvalue (E (e)->model, qstr::n2h_mode) != 2.0f;
+	// return VR_WeaponHands(e.model) != 1; // (syshands: weapons.txt hands, one hand only; Not Allowed counts as it)
+	t0 = qc::VR_WeaponHands (E (e)->model) != 1.0f;
 	return t0;
 }
 

@@ -356,6 +356,11 @@ QVR_WEAPON_KEY(TorchRoll, "torch_roll")
 // slot's default, weapons.txt) it can (its zone, B/Y, Clip on Gun When Let Go); 0 none of them. Off by default for the
 // melee weapons below (weapons.txt: the axe, Mjolnir, the swords, the chainsaw, the crowbar).
 QVR_WEAPON_KEY(TorchClip, "torch_clip")
+// The ammo the weapon uses, as the server's weapon table has it (QC WeaponIdToAmmoId, AID_*): 0 none (its screen shows
+// "--" when not in a hand), 1 shells, 2 nails, 3 rockets, 4 cells, 5 lava nails, 6 multi-rockets, 7 plasma. The ammo screen
+// of a gun not in a hand (holstered, another player's) shows the player's count of it (sysweap, B Dual 14: was a table of
+// model names; AD's and Dwell's guns showed "--"). vr_systems_test 58 checks every weapon id's against the server's.
+QVR_WEAPON_KEY(Ammo, "ammo")
 // Weapon attachments (docs/vr-port/ATTACHMENTS.md; vr_attach.cpp; Weapon Offsets > Attachments): for attachment kind 1
 // (the bayonet; attN_ for kind N), whether it fits this weapon (att1_ok: 1 it can be attached, 0 not: every slot's
 // default) and its place on the weapon's mount (mnt_* below; mountoffs: in the mount's units and axes, +x forward along
@@ -606,6 +611,13 @@ QVR_WEAPON_KEY(FlatSightPitch, "fsight_pitch")
 // Randomized Pickups (QC vr_run_pickups.qc): the weapon tier its map pickup is swapped within (0 the shotgun's .. 3 the
 // rocket launcher's); -1 never swapped (melee, tools, the enemies' guns); -2 (the default) not classified: the test fails.
 QVR_WEAPON_KEY(PickupTier, "pickup_tier")
+// How many hands (syshands, 2026-12-04: before, five lists: the flat mode's, the stuck blade's, the grunts'): hands 0
+// any (one hand, a second may help), 1 one hand only (a second never joins; 2h_mode 2 counts as this), 2 two hands
+// required (never one of a grunt's pair), 3 pairable (as any, and a grunt may carry two); melee 1 a swung weapon (flat
+// play's melee stance; a grunt pairs blades with blades, guns with guns). weapons.hpp hands(); QC VR_WeaponHands.
+// New keys: no migration.
+QVR_WEAPON_KEY(Hands, "hands")
+QVR_WEAPON_KEY(Melee, "melee")
 #endif
 
 
@@ -615,4 +627,12 @@ QVR_WEAPON_KEY(PickupTier, "pickup_tier")
 // placeholder that gives way to the parent's value (ROUND21: "own" is what differs from the default), as before.
 // None now: the Widowmaker's and the Plasma Gun's (slots 34, 35) went with their inheriting (round 22, adnoinherit:
 // no AD weapon inherits; every value of theirs is their own default).
+// sysweap: the variants' own ammo (weapons.txt `ammo`): the lava nailguns', the multi-rocket launchers', the plasma
+// thunderbolt's, the lava nail pistol's, never their parents' (vr_systems_test 58).
+QVR_WEAPON_OWN(11, Ammo)
+QVR_WEAPON_OWN(12, Ammo)
+QVR_WEAPON_OWN(13, Ammo)
+QVR_WEAPON_OWN(14, Ammo)
+QVR_WEAPON_OWN(15, Ammo)
+QVR_WEAPON_OWN(39, Ammo)
 #endif

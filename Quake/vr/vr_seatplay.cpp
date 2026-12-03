@@ -741,6 +741,22 @@ int serverSlot(const int s)
     return seatplaySlotOf(s);
 }
 
+int localSeatOf(const int ent)
+{
+    if (ent <= 0 || !sv.active || !svs.clients || ent > svs.maxclients)
+    {
+        return -1;
+    }
+    for (int s = 0; s < maxSeats; s++)
+    {
+        if ((s == 0 || plays(s)) && seatplaySlotOf(s) == ent - 1)
+        {
+            return s;
+        }
+    }
+    return -1;
+}
+
 int joinPad(const int pad)
 {
     const int s = freeSeat();
@@ -839,6 +855,7 @@ extern "C" void CL_SeatFrame()
     renderTestFrame();
     viewTestFrame();              // splitview
     ::qvr::ao::seatTestFrame();   // aoseat
+    bloodTestFrame();             // sysseat
     ::qvr::flatfeet::testFrame(); // flatfeet
     VR_MenuSeatNote(); // splitopts: a menu the frame's code opened is seat 1's (keys and commands note their own)
     menuTestFrame();

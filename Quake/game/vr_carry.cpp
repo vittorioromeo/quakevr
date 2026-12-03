@@ -18,6 +18,7 @@
 #include "decls/vr_wpnholster.h"
 #include "decls/weapons.h"
 #include "gview/vr_carry.h"
+#include "../vr/tunables/vr_tunables_misc_p.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
 
@@ -2383,6 +2384,8 @@ void VR_Carry_Regrip (Ent self, float xHand, Ent xBox)
 
 namespace
 {
+ThrownStrikeNote thrownStrikeLast; // VR_Thrown_Strike's last strike (the tests read it: VR_Thrown_StrikeLast)
+
 // (sysauditB2, part A Props 9) What a thrown thing's tuning is, one lookup by what it is: a thrown weapon's from
 // weapons.txt (w_mass, w_throwdmg, w_throwmin, w_throwcurve), anything else's from props.txt (mass, throw_dmg). A prop has
 // no throw_min / throw_curve keys yet: 1, as before; HeavyBonus 0 (a weapon: no heavy throw's bonus, as before) or 1.
@@ -2546,7 +2549,10 @@ float VR_Thrown_Damage (Ent e, float xSpeed)
 	t0 = QI (((bySpeed * QF (t0)) * own) * curve);
 	t0 = QI (QF (t0) * qc::VR_Thrown_HeavyMult (e, mass));
 	// cvar_hget(cvarh_vr_weapon_throw_damage_mult) * VR_Thrown_2hMult(e);
-	t0 = QI (QF (t0) * qbi::cvar_hget (G->cvarh_vr_weapon_throw_damage_mult));
+	// (sysprefs, part B Thrown 10: a thrown weapon by vr_weapon_throw_damage_mult, a prop, box or gib by its own)
+	t0 = QI (QF (t0) * (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon)
+	                        ? qbi::cvar_hget (G->cvarh_vr_weapon_throw_damage_mult)
+	                        : qvr::vr_prop_throw_damage_mult.value));
 	t0 = QI (QF (t0) * qc::VR_Thrown_2hMult (e));
 	return QF (t0);
 }
@@ -2632,6 +2638,26 @@ float VR_Throw_2hRecent (float xBothEnd)
 		t1 = t1 <= qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_throw_2h_window));
 	}
 	return t0 && t1;
+}
+
+// systhrow (sysauditB Thrown 5): the hand velocity and flick a throw takes (decls/vr_carry.h). Two hands: both hands'
+// averaged, times `xMult` (a weapon's vr_2h_throw_velocity_mult, a prop's 1); one: the hand's own. Was two models: the
+// weapon's averaged both hands (DropWeaponInHandScaled), the prop's took the releasing hand's alone (VR_Carry_Release).
+glm::vec3 VR_Throw_HandsVel (Ent p, float xHand, float xHands, float xMult, glm::vec3& xFlick)
+{
+	QCPP_VM ();
+	const bool off = xHand == G->cVR_OffHand;
+	const glm::vec3 vel = off ? p->offhandthrowvel : p->handthrowvel;
+	const glm::vec3 flick = off ? p->offhandthrowflick : p->handthrowflick;
+	if (xHands < 2.0f)
+	{
+		xFlick = flick;
+		return vel;
+	}
+	const glm::vec3 otherVel = off ? p->handthrowvel : p->offhandthrowvel;
+	const glm::vec3 otherFlick = off ? p->handthrowflick : p->offhandthrowflick;
+	xFlick = (flick + otherFlick) * 0.5f * xMult;
+	return (vel + otherVel) * 0.5f * xMult;
 }
 
 // vr_carry.qc:1057
@@ -3033,6 +3059,72 @@ float VR_Prop_ImpactWeight (float xMass)
 	return qbi::min_ (t0, F (OFS_RETURN));
 }
 
+// systhrow (sysauditB top 3, sysaudit Props 3): the one strike of a thrown, flung or dropped thing `xThing` (a weapon or a
+// prop) into `xTarg`, by `xBy` (its thrower, or whoever moved it; world: nobody), `xDmg` its damage before the zone,
+// `xKind` VR_HIT_BLADE or VR_HIT_BASH, `xMass` kg and `xSpeed` u/s its blow's. Every path the same (they were three:
+// forcegrabbable_touch, VR_SolidProp_Impact, VR_Prop_Flung): damage zones (a head hit's factor, PositionalDamage); the
+// target's material for the sound and the effect, blood only on a target that bleeds (a crate splinters, a button or AD
+// glass with no material of its own is stone: no blood); the dismember and decap rules; a stagger by its momentum on a
+// living target (VR_HitStagger_Throw: real throws never staggered). Returns the damage dealt (after the zone).
+float VR_Thrown_Strike (Ent xThing, Ent xTarg, Ent xBy, float xDmg, float xKind, float xMass, float xSpeed)
+{
+	QCPP_VM ();
+	constexpr float chanAuto = 0.0f, attnNorm = 1.0f; // CHAN_AUTO, ATTN_NORM
+	constexpr float matStone = 1.0f, matMetal = 3.0f; // VR_MAT_STONE, VR_MAT_METAL
+	const glm::vec3 org = xThing->origin, flight = xThing->velocity;
+	const glm::vec3 dir = qbi::normalize (flight);
+	const float zone = qc::PositionalDamage (xThing, xTarg, org, dir);
+	const float dmg = xDmg * qc::PositionalDamageFactor (zone);
+	const float own = qc::VR_MaterialOf (xTarg);
+	const bool bleeds = qc::VR_Hit_TargetBleeds (xTarg) != 0.0f;
+	const float m = (qc::VR_Material_Fleshy (own) != 0.0f && !bleeds) ? matStone : own;
+	const bool fleshy = qc::VR_Material_Fleshy (m) != 0.0f;
+	const float kind = qc::VR_Hit_BlowKind (xThing, xBy, xKind);
+	const bool metal = qc::VR_Prop_Metal (xThing) != 0.0f || m == matMetal;
+	thrownStrikeLast = ThrownStrikeNote {xTarg.ofs (), zone, m, 0.0f, 0, thrownStrikeLast.count + 1}; // (vr_systhrow_test.cpp)
+	if (metal)
+	{
+		qc::VR_SoundVaried (xThing, chanAuto, bi::impactsound (matMetal, kind, 0.0f), 1.0f, attnNorm);
+	}
+	else if (fleshy)
+	{
+		qc::VR_SoundVaried (xThing, chanAuto, qstr::fisthit_wav, 1.0f, attnNorm);
+	}
+	if (!metal)
+	{
+		qc::VR_Blunt_HitLayer (xThing, chanAuto, xTarg);
+	}
+	if (fleshy)
+	{
+		const float bleed = qc::VR_AgArmor_HitFx (xTarg, org, flight, dmg); // (armour plates: theirs)
+		if (bleed > 0.0f)
+		{
+			qc::VR_ImpactFx (m, kind, xTarg, org, flight, dmg * bleed);
+		}
+	}
+	else
+	{
+		qc::VR_ImpactFx (m, kind, xTarg, org, flight, dmg); // (its material's sound when this thing has none)
+	}
+	const float pop = qc::VR_Dismember_ThrownArm (xTarg, xThing, xBy, dmg); // (a heavy blunt thing at the head pops it)
+	const bool alive = xTarg->health > 0.0f;
+	// (a blade point first counts as blade-in: a weapon's or a prop's, the loose bayonet)
+	G->vr_throw_bladein = G->vr_throw_bladestuck || qc::VR_Throw_PointFirst (xThing, xTarg);
+	qc::VR_Decap_Damage (xTarg, xThing, xBy, dmg, pop);
+	G->vr_throw_bladein = 0.0f;
+	thrownStrikeLast.dmg = dmg;
+	if (alive && xTarg->health > 0.0f && xMass > 0.0f) // (whoever moved it, or nothing: a drop's momentum as a throw's)
+	{
+		qc::VR_HitStagger_Throw (xTarg, xBy, flight, xMass, xSpeed, dmg);
+		thrownStrikeLast.staggered = 1;
+	}
+	return dmg;
+}
+const ThrownStrikeNote& VR_Thrown_StrikeLast ()
+{
+	return thrownStrikeLast;
+}
+
 // vr_carry.qc:1292
 float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 {
@@ -3040,10 +3132,10 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 	const FnFrame frame (fnum::VR_Prop_Flung);
 	float t2 = F (77533); // (read before written on a path: the VM's slot)
 	float freshTouch, mass, least, threshold, falling, weapon, base, ternary, ternary_77518, own, ternary_77520,
-	    speedMult, weightMult, dmg, ternary_77524, pop, t0, t1;
+	    speedMult, weightMult, dmg, ternary_77524, t0, t1;
 	int t3 = I (77534); // (read before written on a path: the VM's slot)
-	int holder, attacker, ternary_77525, struck;
-	glm::vec3 relative, flat, flight;
+	int holder, attacker, ternary_77525;
+	glm::vec3 relative, flat;
 	// QVR: a crucified zombie on its wall hit hard enough comes off it (vr_crucified.cpp); then struck as any monster
 	if (qc::VR_Cruc_OnWall (G->other.ofs ()))
 	{
@@ -3057,20 +3149,9 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		// !(other.flags & FL_MONSTER || (other.classname == "player" && cvar_hget(cvarh_vr_prop_impact_players)) ||
-		t1 = (float)((int)E (G->other)->flags & (int)G->FL_MONSTER_);
-		t2 = t1 != 0.0f;
-		if (!QI (t2))
-		{
-			t2 = QCPP_SEQ (E (G->other)->classname, qstr::player) && qbi::cvar_hget (G->cvarh_vr_prop_impact_players);
-		}
-		t1 = t1 || t2;
-		if (!QI (t1))
-		{
-			// VR_Crate_Is(other)))
-			F (OFS_RETURN) = qc::VR_Crate_Is (G->other);
-		}
-		t1 = !(t1 || F (OFS_RETURN));
+		// systhrow (sysaudit Props 3): anything that takes damage, as a thrown thing hits (a shootable button, AD glass,
+		// a breakable wall, an explosive box); a player only with vr_prop_impact_players. Was monsters, players and crates.
+		t1 = QCPP_SEQ (E (G->other)->classname, qstr::player) && !qbi::cvar_hget (G->cvarh_vr_prop_impact_players);
 	}
 	if (t0 || t1)
 	{
@@ -3479,26 +3560,9 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 		}
 		bi::dprint (bi::sprintf (qstr::base_1f_x_2f_speed_x, base, own, speedMult, weightMult, ternary_77525));
 	}
-	// VR_SoundVaried(self, CHAN_AUTO, "fisthit.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried (G->self, G->cVR_OffHand, qstr::fisthit_wav, 1.0f, G->TRUE_);
-	// VR_Blunt_HitLayer(self, CHAN_AUTO, other);
-	qc::VR_Blunt_HitLayer (G->self, G->cVR_OffHand, G->other);
-	// spawn_touchblood(dmg); // (splinters off a crate: spawn_touchblood)
-	qc::spawn_touchblood (game::self (), dmg);
-	// float pop = VR_Dismember_ThrownArm(other, self, attacker, dmg); // VR: a heavy blunt thing at the head pops it if it kills (vr_decap.qc)
-	pop = qc::VR_Dismember_ThrownArm (G->other, G->self, Ent (attacker), dmg);
-	// vector flight = self.velocity;
-	flight = E (G->self)->velocity;
-	// entity struck = other;
-	struck = G->other.ofs ();
-	// VR_Decap_Damage(other, self, attacker, dmg, pop);
-	qc::VR_Decap_Damage (G->other, G->self, Ent (attacker), dmg, pop);
-	// if(struck.health > 0) // (whoever moved it, or nothing: a drop's momentum unbalances as a throw's)
-	if (E (struck)->health > 0.0f)
-	{
-		// VR_HitStagger_Throw(struck, attacker, flight, mass, xSpeed, dmg);
-		qc::VR_HitStagger_Throw (Ent (struck), Ent (attacker), flight, mass, xSpeed, dmg);
-	}
+	// systhrow (sysauditB top 3): the one strike of a thrown, flung or dropped thing (VR_Thrown_Strike): the zone, the
+	// target's material (its sound, no blood off what never bleeds), dismember and decap, the stagger by its momentum
+	qc::VR_Thrown_Strike (G->self, G->other, Ent (attacker), dmg, 9.0f, mass, xSpeed); // VR_HIT_BASH
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -3641,14 +3705,11 @@ void VR_Carry_Release (float xHand, Ent xBox)
 	// VR_Hand_Release(self, xHand, "letgo");
 	qc::VR_Hand_Release (G->self, xHand, qstr::letgo);
 	// vector throwVel = VRGetHandThrowVel(xHand);
-	throwVel = (self->handthrowvel * float (xHand != G->cVR_OffHand)) +
-	           (self->offhandthrowvel * float (xHand == G->cVR_OffHand));
+	// systhrow (sysauditB Thrown 5): two hands: both hands' averaged, as a weapon's (VR_Throw_HandsVel; a prop's x1)
+	glm::vec3 throwFlick;
+	throwVel = qc::VR_Throw_HandsVel (self, xHand, hands, 1.0f, throwFlick);
 	// vector v = VR_Carry_ThrowVel(xBox, throwVel, VRGetHandThrowFlick(xHand), hands);
-	v = qc::VR_Carry_ThrowVel (xBox,
-	                           throwVel,
-	                           (self->handthrowflick * float (xHand != G->cVR_OffHand)) +
-	                               (self->offhandthrowflick * float (xHand == G->cVR_OffHand)),
-	                           hands);
+	v = qc::VR_Carry_ThrowVel (xBox, throwVel, throwFlick, hands);
 	// float throwGravity = VR_Throw_Gravity();
 	throwGravity = qc::VR_Throw_Gravity ();
 	// vector startAt = VR_Throw_BackProject(self, xHand, xBox.origin, refNow, v, xBox.mins, xBox.maxs, throwGravity);

@@ -11,6 +11,7 @@
 #include "gview/vr_smallgibs.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_dmgflags.h"
 #include "../vr/cvars/vr_cvars_smallgibs.hpp"
 
 namespace
@@ -8758,8 +8759,12 @@ float VR_Corpse_DamageKind (Ent inflictor, Ent attacker)
 		// return QVR_CDMG_LIGHTNING; // the lightning gun's discharge under water
 		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
-	// if(inflictor.classname == "vr_burn")
-	if (QCPP_SEQ (E (inflictor)->classname, qstr::vr_burn))
+	// if(inflictor.classname == "vr_burn") (sysdmg: a pure burn by its flags: a burn's ticks, AD's flame)
+	{
+		const int df = qc::VR_Hit_InflictorFlags (inflictor);
+		t0 = (df & dmgf::fire) != 0 && (df & dmgf::noImpulse) != 0;
+	}
+	if (QI (t0))
 	{
 		// return QVR_CDMG_FIRE; // (vr_burning.qc)
 		return G->MOVETYPE_BOUNCE_;

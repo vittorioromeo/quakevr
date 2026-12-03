@@ -33,72 +33,66 @@ using game::FnFrame;
 namespace qc
 {
 
-// vr_dmgcredit.qc:17
+// sysdmg (systems audit A Damage 14): a weapon's damage credit (the item bit a FL_SPECIFICDAMAGE target takes: a
+// button only a weapon opens) is its row's column in this table, by weapon id; every weapon has its row. A weapon with
+// no item of its own (a fist, the toolgun, AD's enemy guns, the flare gun) credits none: a specific target takes none of
+// their hits, as none of a kick's or a prop's (T_Damage_VRMelee sets your blow's credit from what struck)
+namespace
+{
+struct CreditRow
+{
+	int wid;
+	float credit;
+};
+constexpr float itShotgun = 1.0f, itSuperShotgun = 2.0f, itNailgun = 4.0f, itSuperNailgun = 8.0f, itGrenade = 16.0f,
+                itRocket = 32.0f, itLightning = 64.0f, itMjolnir = 128.0f, itAxe = 4096.0f, itLaserCannon = 8388608.0f;
+constexpr CreditRow creditRows[] = {
+    {0, 0.0f}, // WID_FIST
+    {1, 0.0f}, // (none)
+    {2, itAxe}, // WID_AXE
+    {3, itMjolnir}, // WID_MJOLNIR
+    {4, itShotgun}, // WID_SHOTGUN
+    {5, itSuperShotgun}, // WID_SUPER_SHOTGUN
+    {6, itNailgun}, // WID_NAILGUN
+    {7, itSuperNailgun}, // WID_SUPER_NAILGUN
+    {8, itGrenade}, // WID_GRENADE_LAUNCHER
+    {9, itGrenade}, // WID_PROXIMITY_GUN
+    {10, itRocket}, // WID_ROCKET_LAUNCHER
+    {11, itLightning}, // WID_LIGHTNING
+    {12, itLaserCannon}, // WID_LASER_CANNON
+    {13, itAxe}, // WID_SWORD
+    {14, itAxe}, // WID_CHAINSAW
+    {15, itShotgun}, // WID_GRUNTGUN
+    {16, itLaserCannon}, // WID_ENFRIFLE
+    {17, itAxe}, // WID_CROWBAR
+    {18, itAxe}, // WID_SUPERAXE
+    {19, 0.0f}, // WID_TOOLGUN
+    {20, itRocket}, // WID_ADROCKET
+    {21, itGrenade}, // WID_ADGRENADE
+    {22, itLightning}, // WID_ADPLASMA
+    {23, itSuperShotgun}, // WID_ADDEFENDER
+    {24, itLightning}, // WID_ADELIMINATOR
+    {25, itLightning}, // WID_ADCENTURION
+    {26, 0.0f}, // WID_ADPYRO (an enemy's gun: no item of its own)
+    {27, 0.0f}, // WID_ADFUMIGATOR (the same)
+    {28, 0.0f}, // WID_ADCROSSBOW (the same)
+    {29, itNailgun}, // WID_NAILPISTOL
+    {30, 0.0f}, // WID_FLAREGUN
+    {31, itShotgun}, // WID_REVOLVER
+};
+static_assert (sizeof (creditRows) / sizeof (creditRows[0]) == 32, "a row for every weapon id (WID_LAST 31)");
+} // namespace
+
 float WeaponIdToDamageCredit (float wid)
 {
-	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponIdToDamageCredit);
-	bool t0;
-	// if(wid == WID_SHOTGUN || wid == WID_GRUNTGUN || wid == WID_REVOLVER)             { return IT_SHOTGUN; }
-	t0 = (wid == 4.0f) || (wid == 15.0f);
-	if (t0 || (wid == 31.0f))
+	for (const CreditRow& r : creditRows)
 	{
-		return G->TRUE_;
+		if ((float)r.wid == wid)
+		{
+			return r.credit;
+		}
 	}
-	// if(wid == WID_SUPER_SHOTGUN || wid == WID_ADDEFENDER)                            { return IT_SUPER_SHOTGUN; }
-	if ((wid == 5.0f) || (wid == 23.0f))
-	{
-		return G->VR_ATT_DAGGER_;
-	}
-	// if(wid == WID_NAILGUN || wid == WID_NAILPISTOL)                                  { return IT_NAILGUN; }
-	if ((wid == 6.0f) || (wid == 29.0f))
-	{
-		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	}
-	// if(wid == WID_SUPER_NAILGUN)                                                     { return IT_SUPER_NAILGUN; }
-	if (wid == 7.0f)
-	{
-		return G->FL_CLIENT_;
-	}
-	// if(wid == WID_GRENADE_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADGRENADE) { return IT_GRENADE_LAUNCHER; }
-	t0 = (wid == 8.0f) || (wid == 9.0f);
-	if (t0 || (wid == 21.0f))
-	{
-		return G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
-	}
-	// if(wid == WID_ROCKET_LAUNCHER || wid == WID_ADROCKET)                            { return IT_ROCKET_LAUNCHER; }
-	if ((wid == 10.0f) || (wid == 20.0f))
-	{
-		return G->FL_MONSTER_;
-	}
-	// if(wid == WID_LIGHTNING || wid == WID_ADPLASMA || wid == WID_ADELIMINATOR || wid == WID_ADCENTURION)
-	t0 = (wid == 11.0f) || (wid == 22.0f);
-	t0 = t0 || (wid == 24.0f);
-	if (t0 || (wid == 25.0f))
-	{
-		// { return IT_LIGHTNING; }
-		return G->QVR_VRBITS0_OFFHAND_RELOADING_;
-	}
-	// if(wid == WID_LASER_CANNON || wid == WID_ENFRIFLE)                               { return IT_LASER_CANNON; }
-	if ((wid == 12.0f) || (wid == 16.0f))
-	{
-		return G->IT_LASER_CANNON_;
-	}
-	// if(wid == WID_MJOLNIR)                                                           { return IT_MJOLNIR; }
-	if (wid == 3.0f)
-	{
-		return G->VR_HANDGUARD_MAIN_;
-	}
-	// if(wid == WID_AXE || wid == WID_SWORD || wid == WID_CHAINSAW || wid == WID_CROWBAR || wid == WID_SUPERAXE)
-	t0 = (wid == 2.0f) || (wid == 13.0f);
-	t0 = t0 || (wid == 14.0f);
-	t0 = t0 || (wid == 17.0f);
-	if (t0 || (wid == 18.0f))
-	{
-		// { return IT_AXE; }
-		return G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
-	}
-	// return 0;
 	return 0.0f;
 }
 

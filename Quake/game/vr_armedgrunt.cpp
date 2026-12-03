@@ -23,6 +23,8 @@
 #include "gview/vr_armedgrunt.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "decls/combat.h"
+#include "vr_dmgflags.h"
 
 namespace
 {
@@ -2699,28 +2701,42 @@ void VR_AG_PropThink ()
 	// };
 }
 
+// syshands (2026-12-04; part A Armed 6, part B top 7): how many hands a grunt's weapon `wid` takes, weapons.txt's
+// `hands` key read through the weapon's model (VR_WeaponHands: 0 any, 1 one hand only, 2 two required, 3 pairable), the
+// one answer the headset, flat play and a stuck blade read too. Before, three lists here (one-handed, big, dual gun) and
+// a fourth in vr_armedgrunt_pose.qc (VR_AGP_Heavy, the two-handed hold's fallback).
+float VR_AG_Hands (float wid, float flags)
+{
+	if (!((wid >= 0.0f) && (wid <= 31.0f)))
+	{
+		return 0.0f;
+	}
+	// (The rocket soldier's launcher shares its Weapon Offsets slot with the grenade and plasma soldiers' guns, AD's
+	// "progs/v_gruntgun.mdl#adv012": their answer is the slot's, pairable; the launcher's own is two required.)
+	if (wid == 20.0f) // WID_ADROCKET
+	{
+		return 2.0f;
+	}
+	return qc::VR_WeaponHands (qc::WeaponIdToModel (wid, flags));
+}
+
+// Whether a grunt's weapon `wid` is swung (weapons.txt's `melee` key): pairs only with another swung one.
+float VR_AG_Swung (float wid, float flags)
+{
+	if (!((wid >= 0.0f) && (wid <= 31.0f)))
+	{
+		return 0.0f;
+	}
+	return qc::VR_WeaponMelee (qc::WeaponIdToModel (wid, flags));
+}
+
 // vr_armedgrunt.qc:1046
 float VR_AG_OneHanded (float wid, float flags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_OneHanded);
-	float t0;
-	// if(VR_PoleWeapon(wid, flags))
-	t0 = qc::VR_PoleWeapon (wid, flags) != 0.0f;
-	if (QI (t0))
-	{
-		// return FALSE; // (a pole weapon, the spear: both hands on its shaft, never paired)
-		return 0.0f;
-	}
-	// if(wid == WID_SWORD)
-	if (wid == 13.0f)
-	{
-		// return !VR_ADMelee_Heavy(VR_ADMelee_Kind(flags));
-		t0 = !qc::VR_ADMelee_Heavy (qc::VR_ADMelee_Kind (flags));
-		return t0;
-	}
-	// return wid == WID_CROWBAR || wid == WID_AXE;
-	return (wid == 17.0f) || (wid == 2.0f);
+	// (a blade or a club a grunt may carry two of: weapons.txt hands 3, melee 1; the spear, a pole weapon, is any)
+	return (qc::VR_AG_Hands (wid, flags) == 3.0f) && (qc::VR_AG_Swung (wid, flags) != 0.0f);
 }
 
 // vr_armedgrunt.qc:1062
@@ -2728,40 +2744,16 @@ float VR_AG_Big (float wid, float flags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_Big);
-	float t0;
-	// if(wid == WID_SWORD)
-	if (wid == 13.0f)
-	{
-		// return VR_ADMelee_Heavy(VR_ADMelee_Kind(flags));
-		return qc::VR_ADMelee_Heavy (qc::VR_ADMelee_Kind (flags));
-	}
-	// return wid == WID_MJOLNIR || wid == WID_ROCKET_LAUNCHER || wid == WID_ADROCKET || wid == WID_LASER_CANNON ||
-	t0 = (wid == 3.0f) || (wid == 10.0f);
-	t0 = t0 || (wid == 20.0f);
-	t0 = t0 || (wid == 12.0f);
-	// wid == WID_CHAINSAW || wid == WID_SUPERAXE || VR_AG_Stream(wid);
-	t0 = t0 || (wid == 14.0f);
-	t0 = t0 || (wid == 18.0f);
-	if (!QI (t0))
-	{
-		F (OFS_RETURN) = qc::VR_AG_Stream (wid);
-	}
-	return t0 || F (OFS_RETURN);
+	// (both hands on it, never paired: weapons.txt hands 2)
+	return qc::VR_AG_Hands (wid, flags) == 2.0f;
 }
 
 // vr_armedgrunt.qc:1073
 float VR_AG_DualGun (float wid, float flags)
 {
 	const FnFrame frame (fnum::VR_AG_DualGun);
-	float c, t0;
-	bool t1;
-	// float c = VR_AG_Class(wid);
-	c = qc::VR_AG_Class (wid);
-	// return c != VR_AG_CLASS_MELEE && c != VR_AG_CLASS_FISTS && !VR_AG_Big(wid, flags) &&
-	t1 = c != 0.0f;
-	t0 = ((c != 1.0f) && t1) && !qc::VR_AG_Big (wid, flags);
-	// wid != WID_FLAREGUN; // (the flare gun: fired first and thrown away, never one of a pair)
-	return t0 && (wid != 30.0f);
+	// (a gun a grunt may carry two of: weapons.txt hands 3, melee 0; the flare gun, fired first and thrown away, is any)
+	return (qc::VR_AG_Hands (wid, flags) == 3.0f) && (qc::VR_AG_Swung (wid, flags) == 0.0f);
 }
 
 // vr_armedgrunt.qc:1080
@@ -4294,7 +4286,8 @@ glm::vec3 VR_AG_DrawnMuzzle (Ent p, glm::vec3 dir)
 	// vr_ag_dm_turn = 0;
 	G->vr_ag_dm_turn = 0.0f;
 	// if(cvar_hget(cvarh_vr_agrunt_shot_drawn) && vr_ag_rf_dir == '0 0 0') // (a ragdoll's shot: its own line, VR_AG_RagFire)
-	t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_shot_drawn);
+	t0 = (svs.maxclients <= 1 ? qbi::cvar_hget (G->cvarh_vr_agrunt_shot_drawn)
+	                          : 0.0f) /* (sysprefs, part A Armed 2: single player only, the host's drawn view) */;
 	if (t0 && qveq (G->vr_ag_rf_dir, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		// vector turn = weapondrawnpose(p, 0, 21);
@@ -4349,7 +4342,8 @@ void VR_AG_SetHand (Ent p, glm::vec3 dir)
 	// vector m = VR_AG_DrawnMuzzle(p, dir);
 	m = qc::VR_AG_DrawnMuzzle (p, dir);
 	// if(cvar_hget(cvarh_vr_agrunt_shot_drawn))
-	t0 = QI (qbi::cvar_hget (G->cvarh_vr_agrunt_shot_drawn) != 0.0f);
+	t0 = QI ((svs.maxclients <= 1 ? qbi::cvar_hget (G->cvarh_vr_agrunt_shot_drawn) : 0.0f) /* (sysprefs, part A Armed 2: single player only, the host's drawn view) */ !=
+	         0.0f);
 	if (t0)
 	{
 		// if(vr_ag_dm_turn > 0)
@@ -5538,37 +5532,27 @@ void VR_AG_Strike ()
 	wid = ternary_77515;
 	// float cells = self.ammo_cells;
 	cells = E (G->self)->ammo_cells;
-	// self.ammo_cells = 0; // (Mjolnir as the hammer: no lightning)
+	// self.ammo_cells = 0; // (a gun's butt: no cells spent by the gun it strikes with)
 	game::self ().set (&qfields::ammo_cells, 0.0f);
-	// if(wid == WID_CHAINSAW)            { W_ChainsawMelee(h); }
-	switch (qcpp_case (wid))
+	// syshands (part A Armed 12, part B Embed 16, 2026-12-04): the only way here is vr_ag_swing1 from VR_AGP_Attack
+	// (vr_armedgrunt_pose.qc), taken for a prop that is neither a thrusting bayonet, a running chainsaw nor a melee
+	// weapon (VR_AGP_SWING, VR_AGP_PUNCH take those): a gun's butt, or an empty chainsaw's. No prop: knocked out of the
+	// hand during the swing, a punch. The Mjolnir and melee-weapon branches (W_FireAxe) were never reached and drifted
+	// from VR_AGP_Strike's: gone.
+	// if(wid == WID_CHAINSAW) { W_ChainsawMelee(h); } else if(wid == WID_FIST) { W_FistMelee(h); } else { W_GunMelee(h); }
+	if (wid == 14.0f)
 	{
-		case 14:
-			qc::W_ChainsawMelee (h);
-			// else if(wid == WID_MJOLNIR)        { HIP_FireMjolnir(h); }
-			break;
-		case 3:
-			qc::HIP_FireMjolnir (h);
-			// else if(wid == WID_FIST)           { W_FistMelee(h); }
-			break;
-		case 0:
-			qc::W_FistMelee (h);
-			// else if(VR_AG_Class(wid) == VR_AG_CLASS_MELEE) { W_FireAxe(h); }
-			break;
-		default:
-			t1 = qc::VR_AG_Class (wid) == 1.0f;
-			if (QI (t1))
-			{
-				qc::W_FireAxe (h);
-				// else                               { W_GunMelee(h); } // (a gun's butt: an explosive one at arm's length)
-			}
-			else
-			{
-				qc::W_GunMelee (h);
-				// self.ammo_cells = cells;
-			}
-			break;
+		qc::W_ChainsawMelee (h);
 	}
+	else if (wid == 0.0f)
+	{
+		qc::W_FistMelee (h);
+	}
+	else
+	{
+		qc::W_GunMelee (h); // (a gun's butt: an explosive one at arm's length)
+	}
+	// self.ammo_cells = cells;
 	game::self ().set (&qfields::ammo_cells, cells);
 	// self.weaponinst = world;
 	game::self ().set (&qfields::weaponinst, G->world);
@@ -8227,7 +8211,7 @@ void VR_AG_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	}
 	t0 = t0 || t1;
 	t1 = inflictor == G->world;
-	if ((t0 || t1) || QCPP_SEQ (E (inflictor)->classname, qstr::vr_burn))
+	if ((t0 || t1) || (qc::VR_Hit_InflictorFlags (inflictor) & dmgf::noImpulse) != 0) // (sysdmg: was "vr_burn")
 	{
 		// return;
 		return;

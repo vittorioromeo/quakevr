@@ -388,6 +388,29 @@ void armedArmour(edict_t* e, const ArmourChoice& ac)
     return a;
 }
 
+// (systool, sysaudit Toolgun 7) Whether the acting player may write the host's permanent entities (quakevr/permanent/
+// <map>.ent: a Permanent spawn, removing or moving one): the host's own players (his seats); a remote client's only
+// with sv_toolgun_permanent_remote 1 (default 0). Refused, the entity is made, kept or moved in the game alone.
+[[nodiscard]] bool permanentWrites()
+{
+    return toolact::actorIsHost() || sv_toolgun_permanent_remote.value != 0.f;
+}
+
+[[nodiscard]] bool permanentRefused(const char* what)
+{
+    if (permanentWrites())
+    {
+        return false;
+    }
+    Con_Printf("toolgun: a remote player's %s: the host's permanent entities are the host's (sv_toolgun_permanent_remote 0)\n",
+               what);
+    return true;
+}
+
+// (systool) The server's "who holds this" (vr_toolgun_physgun.inc holderOf): another player holds `num` (said, with
+// what was not done to it).
+bool heldByOther(int num, const char* what);
+
 void spawnHere()
 {
     if (!tg().ghost)
@@ -428,11 +451,11 @@ qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
     {
         return {};
     }
-    const bool  permanentToo = (a.flags & spawnPermanent) != 0;
-    const bool  quiet        = (a.flags & spawnQuiet) != 0;
-    const char* model        = sel.setModel ? sel.model : nullptr;
-    const char* key          = sel.key[0] ? sel.key : nullptr;
-    const char* key2         = sel.key2[0] ? sel.key2 : nullptr;
+    const bool permanentToo = (a.flags & spawnPermanent) != 0 && !permanentRefused("Permanent spawn is made, not kept");
+    const bool quiet        = (a.flags & spawnQuiet) != 0;
+    const char* model       = sel.setModel ? sel.model : nullptr;
+    const char* key         = sel.key[0] ? sel.key : nullptr;
+    const char* key2        = sel.key2[0] ? sel.key2 : nullptr;
     if (ladders::isClass(sel.classname))
     {
         // A ladder (vr_ladders.cpp: no spawn function): where its ghost stands, the spawn panel's settings.
@@ -629,6 +652,14 @@ qvr::toolact::Result qvr::toolact::serve::remove(const Action& a)
 {
     TOOLACT_SERVES();
     if (a.num <= svs.maxclients || a.num >= qcvm->num_edicts || EDICT_NUM(a.num)->free)
+    {
+        return {};
+    }
+    // (systool) Not what another player holds (sysaudit Toolgun 2); a permanent one only by the host's players (7).
+    const int ladder = ladders::ofBrushEntity(a.num);
+    const int target = ladder ? ladder : a.num;
+    if (heldByOther(target, "removed") ||
+        (permanent::entryOf(target) > 0 && permanentRefused("Remove of a permanent entity is refused")))
     {
         return {};
     }
