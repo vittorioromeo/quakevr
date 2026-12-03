@@ -1511,6 +1511,18 @@ void registerCommands()
         }
         requestCheck();
     });
+    // vr_d3dbridge_fail (splitfix; the Debug menu): the window's Direct3D 12 present failed as by a removed device:
+    // it lets the window go and GL presents it (the picture must keep moving; Reflex, DLSS and frame generation off)
+    Cmd_AddCommand("vr_d3dbridge_fail",
+                   []
+    {
+        if (!running())
+        {
+            Con_Printf("d3dbridge_fail: not running (%s)\n", failure() ? failure() : "not started");
+            return;
+        }
+        failForTest();
+    });
 #ifdef QVR_D3DBRIDGE
     // vr_d3dbridge_resize <w> <h> (tests): the window resized as a player's drag would (run.sh's -width/-height lock
     // vid_width): the swapchain's buffers and the shared texture made again at the next present

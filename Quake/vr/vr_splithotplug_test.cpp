@@ -61,6 +61,9 @@ enum class Step
     WaitRescan,
     Fail,
     AfterFail,
+    Fill,
+    AfterFill,
+    AfterUnfill,
 };
 
 // seat-shared: vr_split_hotplug_test's own state machine
@@ -327,7 +330,7 @@ void stepFrame()
             if (!hotplug.bridge)
             {
                 Con_Printf("split_hotplug_test: SKIP the failed present (the window wasn't presented through D3D12)\n");
-                finish();
+                go(Step::Fill);
                 return;
             }
             d3dbridge::failForTest();
@@ -341,6 +344,54 @@ void stepFrame()
             check(d3dbridge::letGone() && !d3dbridge::running(),
                   "the D3D12 present failed: it let the window go (GL presents it again)");
             check(drawn() >= kRunFrames, va("after the failure the frames keep coming (%d drawn)", drawn()));
+            go(Step::Fill);
+            return;
+        case Step::Fill: // seat_fill: pretend controllers in place of the real ones (his "without all four controllers")
+            if (hotplug.stepFrame == 1)
+            {
+                for (int i = 0; i <= kPads; i++)
+                {
+                    unplug(i);
+                }
+                for (int s = maxSeats - 1; s > 0; s--)
+                {
+                    leaveSeat(s);
+                }
+                return;
+            }
+            for (int k = 0; k < 4; k++)
+            {
+                if (IN_PadName(k)) // (closed as their device-removed events are read)
+                {
+                    return;
+                }
+            }
+            Cbuf_AddText("seat_fill 4\n");
+            go(Step::AfterFill);
+            return;
+        case Step::AfterFill:
+        {
+            bool all = inPlay() == 4 && SCR_SeatsDrawn() == 4;
+            for (int s = 0; s < 4 && all; s++)
+            {
+                all = signedOn(s) && V_SeatViewOf(s)->drawnframes > 0;
+            }
+            if (!all || drawn() < kRunFrames)
+            {
+                return;
+            }
+            check(true, "seat_fill 4: four players, four tiles drawn (pretend controllers)");
+            Cbuf_AddText("screenshot\nseat_fill 1\n"); // (the pretend four, for review/splitfix)
+            go(Step::AfterUnfill);
+            return;
+        }
+        case Step::AfterUnfill:
+            if (inPlay() != 1 || drawn() < 8)
+            {
+                return;
+            }
+            check(IN_PadName(0) == nullptr && IN_PadName(3) == nullptr,
+                  "seat_fill 1: the pretend ones gone, their pads off");
             finish();
             return;
     }
