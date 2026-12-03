@@ -1,0 +1,11 @@
+# flat_melee_set: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): the axe in hand, a crowbar, a sword, Mjolnir and a dagger to take, a knight
+title Flat-screen melee weapons: axe, crowbar, sword, Mjolnir, dagger; a knight to swing at
+map vrtesthall
+god
+notarget
+give "Axe" main
+spawn "Crowbar" 40 30
+spawn "Knight's Sword" 40 0
+spawn "SoA Mjolnir" 40 -30
+spawn "Dagger" 40 -60
+spawn "Knight" 220 0

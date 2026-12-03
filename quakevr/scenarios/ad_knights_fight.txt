@@ -1,0 +1,7 @@
+# ad_knights_fight: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): AD's death guard and crossbow knight as armed humanoids, not frozen, to fight
+title AD's death guard and crossbow knight as armed humanoids, coming for you (god)
+map vrtesthall
+god
+give "Knight's Sword" main
+spawnarmed monster_vr_dguard 0 0 320 -60
+spawnarmed monster_vr_dcrossbow 0 0 320 60

@@ -1,0 +1,8 @@
+# mp_coop_agrunt: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a coop bot standing nearer an armed sword grunt than you
+title Coop: a passive bot nearer an armed sword grunt than you
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+bot passive 200 40 "Shotgun"
+spawn "Armed Grunt: Sword" 300 0

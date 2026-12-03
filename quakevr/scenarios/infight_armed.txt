@@ -1,0 +1,6 @@
+# infight_armed: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): an armed grunt between you and an ogre, to get them fighting
+title Infighting: an armed grunt between you and an ogre
+map vrtesthall
+god
+spawn "Armed Grunt: Shotgun" 220 0
+spawn "Ogre" 420 0

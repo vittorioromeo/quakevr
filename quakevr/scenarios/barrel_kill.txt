@@ -1,0 +1,8 @@
+# barrel_kill: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): an explosive box beside a grunt, a shotgun in hand
+title An explosive box beside a grunt: shoot the box
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+spawn "Explosive Box" 200 0
+spawn "Grunt" 215 45
