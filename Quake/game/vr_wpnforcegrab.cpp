@@ -419,118 +419,129 @@ float VR_Forcegrab_IsEligible (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Forcegrab_IsEligible);
-	float t1 = F (78243); // (read before written on a path: the VM's slot)
-	float dropped;
-	int t2 = I (78244); // (read before written on a path: the VM's slot)
-	int t0;
-	// if(e.model == string_null || e.fg_state != 0 || e == world || VR_AxeStick_Tugging(e) || VR_Embed_Held(e))
-	t0 = QI (QCPP_SEQ (E (e)->model, G->string_null));
-	if (!t0)
+	// return VR_Grab_CanTake(world, e, VR_GRAB_FORCE); (sysitems2: one set of grab rules, vr_wpnforcegrab.cpp)
+	return qc::VR_Grab_CanTake (G->world, e, VR_GRAB_FORCE);
+}
+
+// sysitems2 (sysaudit A Props 10): whether `player` may take `e` by a VR hand's touch (VR_GRAB_HAND: VR_Carry_Handtouch),
+// the flat grab (VR_GRAB_FLAT: VR_FlatGrab_IsEligible, after its own let-go window) or the force grab (VR_GRAB_FORCE:
+// VR_Forcegrab_IsEligible; `player` unused). One table of rules (C++ only, no table line); where the three ways differ,
+// the row says so (ROUND26.md, "sysitems2"). A VR hand's own .handtouch decides the rest for it: a stuck thing gripped as
+// stuck (VR_Embed_Grip), a force grab's catch taking a thing in flight, a refused one nudged.
+float VR_Grab_CanTake (Ent player, Ent e, float how)
+{
+	QCPP_VM ();
+	constexpr float solidNot = 0.0f; // SOLID_NOT
+	const bool flat = how == VR_GRAB_FLAT;
+	// Nothing to take: the world, a thing with no model (all three ways).
+	if (e == G->world || QCPP_SEQ (e->model, G->string_null))
 	{
-		t1 = E (e)->fg_state != 0.0f;
-	}
-	t0 = QI (QF (t0) || t1);
-	t0 = QI (QF (t0) || (e == G->world));
-	if (!t0)
-	{
-		F (OFS_RETURN) = qc::VR_AxeStick_Tugging (e);
-	}
-	t0 = QI (QF (t0) || F (OFS_RETURN));
-	if (!t0)
-	{
-		F (OFS_RETURN) = qc::VR_Embed_Held (e);
-	}
-	if (QF (t0) || F (OFS_RETURN))
-	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(e.classname == "vr_ag_weapon")
-	if (QCPP_SEQ (E (e)->classname, qstr::vr_ag_weapon))
+	// A VR hand: anything nobody carries (another hand's, another player's, its own other hand's: carried two-handed by
+	// VR_Carry_Take2H, not this).
+	if (how == VR_GRAB_HAND)
 	{
-		// return FALSE;
+		return e->carry_player == G->world ? G->TRUE_ : 0.0f;
+	}
+	// Flat and force: not the taker, nor a thing in a force grab's flight, being tugged out (VR_AxeStick), held stuck
+	// (VR_Embed), an armed monster's own weapon.
+	if (e == player || e->fg_state != 0.0f || qc::VR_AxeStick_Tugging (e) != 0.0f || qc::VR_Embed_Held (e) != 0.0f ||
+	    QCPP_SEQ (e->classname, qstr::vr_ag_weapon))
+	{
 		return 0.0f;
 	}
-	// if(isragdoll(e))
-	t0 = QI (bi::isragdoll (e) != 0.0f);
-	if (t0)
+	if (flat)
 	{
-		// return FALSE;
+		// The flat grab: a run's refusal before all; anything carried (force: not asked, as before).
+		if (qc::VR_Run_RefusesEnt (e) != 0.0f || e->carry_player != G->world)
+		{
+			return 0.0f;
+		}
+		// A ragdoll: with Ragdoll Grab on, unless both hands hold it already (force: never).
+		if (bi::isragdoll (e) != 0.0f)
+		{
+			if (qbi::cvar_hget (G->cvarh_vr_ragdoll_grab) < 1.0f)
+			{
+				return 0.0f;
+			}
+			const bool both = qc::VR_Carry_Held (player, G->TRUE_) == e && qc::VR_Carry_Held (player, G->cVR_OffHand) == e;
+			return both ? 0.0f : G->TRUE_;
+		}
+		// A wall torch: always (force: VR_WallTorch_ForceGrabbable).
+		if (qc::VR_WallTorch_IsTorch (e) != 0.0f)
+		{
+			return G->TRUE_;
+		}
+		const bool solid = e->solid != solidNot;
+		// A carry thing (a prop, a pickup object) with Carry on: by its carry (force: by its "forcegrab" prop key).
+		const bool carryThing = e->handtouch == G->VR_Carry_Handtouch || e->handtouch == G->VR_PickupObj_Handtouch;
+		if (carryThing && solid && qc::VR_Carry_On (e) != 0.0f)
+		{
+			return G->TRUE_;
+		}
+		// A thrown weapon, or a weapon pickup in single player (deathmatch and coop: walked over for its ammo).
+		const bool spWeapon = !G->deathmatch && !G->coop && e->handtouch == G->weapon_touch;
+		if ((QCPP_SEQ (e->classname, qstr::thrown_weapon) || spWeapon) && solid)
+		{
+			return G->TRUE_;
+		}
+		// sysitems2: a pickup a VR hand takes by touching it (a key, a powerup, an AD artifact or custom key, any item with
+		// Carry off): its own touch decides, as for a VR hand (force: not, it has no flight to the hand).
+		return qc::VR_Grab_TouchPickup (e);
+	}
+	// The force grab.
+	if (bi::isragdoll (e) != 0.0f)
+	{
 		return 0.0f;
 	}
-	// if(VR_WallTorch_IsTorch(e))
-	t0 = QI (qc::VR_WallTorch_IsTorch (e) != 0.0f);
-	if (t0)
+	if (qc::VR_WallTorch_IsTorch (e) != 0.0f)
 	{
-		// return VR_WallTorch_ForceGrabbable(e);
 		return qc::VR_WallTorch_ForceGrabbable (e);
 	}
-	// float dropped = (e.flags & FL_FORCEGRABBABLE) || e.classname == "thrown_weapon";
-	t0 = QI ((float)((int)E (e)->flags & (int)G->FL_FORCEGRABBABLE_));
-	t1 = QF (t0) != 0.0f;
-	if (!QI (t1))
+	// A dropped thing (a prop, a pickup object, a thrown weapon), or a weapon pickup in single player.
+	const bool dropped = ((int)e->flags & (int)G->FL_FORCEGRABBABLE_) != 0 || QCPP_SEQ (e->classname, qstr::thrown_weapon);
+	const bool spWeapon = !G->deathmatch && !G->coop && e->handtouch == G->weapon_touch;
+	if ((!dropped && !spWeapon) || e->solid == solidNot)
 	{
-		t1 = QCPP_SEQ (E (e)->classname, qstr::thrown_weapon);
-	}
-	dropped = QF (t0) || t1;
-	// if((!dropped && (deathmatch || coop || e.handtouch != weapon_touch)) || e.solid == SOLID_NOT)
-	t0 = QI (!dropped);
-	if (t0)
-	{
-		t1 = G->deathmatch || G->coop;
-		if (!QI (t1))
-		{
-			t2 = QI (E (e)->handtouch != G->weapon_touch);
-		}
-		t1 = t1 || QF (t2);
-	}
-	t0 = QI (QF (t0) && t1);
-	if (!t0)
-	{
-		t1 = E (e)->solid == G->cVR_OffHand;
-	}
-	if (QF (t0) || t1)
-	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(!propvalue(e, "forcegrab") || VR_EnemyGun_DepletedSkipped(e) || VR_Run_RefusesEnt(e))
-	t0 = QI (!bi::propvalue (e, qstr::forcegrab));
-	if (!t0)
+	if (!bi::propvalue (e, qstr::forcegrab) || qc::VR_EnemyGun_DepletedSkipped (e) != 0.0f ||
+	    qc::VR_Run_RefusesEnt (e) != 0.0f)
 	{
-		F (OFS_RETURN) = qc::VR_EnemyGun_DepletedSkipped (e);
-	}
-	t0 = QI (QF (t0) || F (OFS_RETURN));
-	if (!t0)
-	{
-		F (OFS_RETURN) = qc::VR_Run_RefusesEnt (e);
-	}
-	if (QF (t0) || F (OFS_RETURN))
-	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(e.vr_gib && vr_grab_gibs_level < 2) // (vr_cvars.qc, once a frame)
-	t0 = QI (E (e)->vr_gib);
-	t1 = G->vr_grab_gibs_level < 2.0f;
-	if (QF (t0) && t1)
+	// A gib: with Grab Gibs at 2 (vr_cvars.qc, once a frame).
+	if (e->vr_gib != 0.0f && G->vr_grab_gibs_level < 2.0f)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// return !dropped || (e.flags & FL_ONGROUND) || vlen(e.velocity) < 300 || e.vr_grenade;
-	t0 = QI (!dropped);
-	if (!t0)
+	// A dropped thing flying fast is not pulled (a live grenade is).
+	const bool slow = ((int)e->flags & (int)G->FL_ONGROUND_) != 0 || qbi::vlen (e->velocity) < 300.0f;
+	return (!dropped || slow || e->vr_grenade != 0.0f) ? G->TRUE_ : 0.0f;
+}
+
+// sysitems2: a pickup taken by touching it (FL_ITEM with a .handtouch of its own, not a carry thing's) that a VR hand
+// takes on a brush: a key, a powerup, armour or health with Carry off, AD's artifacts and custom pickups (their own
+// ad_item_touch). Not a weapon pickup in deathmatch or coop (walked over for its ammo). C++ only, no table line.
+float VR_Grab_TouchPickup (Ent e)
+{
+	QCPP_VM ();
+	constexpr int flItem = 256; // FL_ITEM
+	constexpr float solidNot = 0.0f;
+	if (!((int)e->flags & flItem) || !e->handtouch || e->solid == solidNot || QCPP_SEQ (e->model, G->string_null))
 	{
-		t1 = (float)((int)E (e)->flags & (int)G->FL_ONGROUND_);
+		return 0.0f;
 	}
-	t0 = QI (QF (t0) || t1);
-	if (!t0)
+	if ((e->handtouch == G->VR_Carry_Handtouch || e->handtouch == G->VR_PickupObj_Handtouch) && qc::VR_Carry_On (e) != 0.0f)
 	{
-		t1 = qbi::vlen (E (e)->velocity) < 300.0f;
+		return 0.0f; // (taken by its carry: the carry thing's own row)
 	}
-	t0 = QI (QF (t0) || t1);
-	return QF (t0) || E (e)->vr_grenade;
+	if (e->handtouch == G->weapon_touch && (G->deathmatch != 0.0f || G->coop != 0.0f))
+	{
+		return 0.0f;
+	}
+	return G->TRUE_;
 }
 
 // vr_wpnforcegrab.qc:238
