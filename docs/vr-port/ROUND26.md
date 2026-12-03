@@ -19978,7 +19978,7 @@ Stage 1 of 4 of "less manual armed-humanoid posing" (research: kit `review/rigau
 `rig_differences.md`). His words: "Sometimes the IK solution today looks unnatural, so that's why I have to tweak it a bit";
 a collarbone and spine share could help.
 
-**vr_agarms_natural** (0 default; Rig Studio Display > Natural Arms, VR Pose Studio Display page `Natural Arms: On/Off`).
+**vr_agarms_natural** (1 default since naturalon, 2026-12-04, his "Please turn it on"; not archived, so no config migration; Rig Studio Display > Natural Arms, VR Pose Studio Display page `Natural Arms: On/Off`).
 1 changes `solveArmOnce` (`vr_agarms.cpp`, constants `nat*`):
 - the unit costs (shoulder, last place, body) scaled by (16 / the arm's upper + forearm)^2, so the kinds weigh alike;
 - the wrist (forearm off the hand's rest forearm line): free for 15 degrees, then 0.5 x angle^2 (1 x before, unfree), then
@@ -20077,8 +20077,11 @@ Open: the stance regressions above (next: look at the cleared/cone miss with `vr
   was 1.9), enforcer Launcher Aim (the free off hand 4 u short of its free place, the launcher's grip out of reach both
   ways). The others: Melee2 Pickup (AD knights), knight Melee2 Diagonal wind-up, knight Sprayer Bayonet, death knight
   Sprayer Pickup / Melee2 Backhand blow / Fists Jab follow-through.
-- **Default stays 0**: three stances still measure worse (none visibly in the sheets). For him: Display > Natural Arms on,
-  look at the death knight's Rifle Aim and Chainsaw Carry and the enforcer's Launcher Aim; if they read fine, flip the default.
+- **Default 1 since naturalon** (his ask, 2026-12-04; it stayed 0 at rigauto1b because three stances still measure
+  worse, none visibly in the sheets: the death knight's Rifle Aim and Chainsaw Carry, the enforcer's Launcher Aim; Display >
+  Natural Arms off compares them with the older solve). naturalon's run with it on: rigstudio_* 6/6, qol 27/0, autofix
+  17/0, arena 1-15 and perks 1-5, ragdoll_stagger 62/0, agrunt batch only its known fails (91 fails with it at 0 too;
+  276 flaky, passed on a rerun): no test expectations changed.
 - Contact sheets (`vr_rigstudio_qol shot <class> <pose> <phase> <natural>` queued, then `shots`): one screenshot per
   humanoid (the subject, then the grid), framed on it from 25 deg off its front (`shotYaw`, `shotDist` 66, `shotFocusUp`),
   each line `rigqol shot N ent E kind K: ...`; kit `review/rigauto1b/rigauto1b_compose.py console.log shotsdir outdir`
