@@ -1354,6 +1354,9 @@ void S_LocalSound (const char *name)
 {
 	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
 	sfx_t	*sfx;
+	// QVR BEGIN: a world UI panel's own computer sounds for the menu's (vr_menuui.cpp; counted for its test before the checks)
+	name = VR_MenuLocalSound (name); // QVR
+	// QVR END
 
 	if (!CL_SeatDrawn ()) // QVR: splitscreen: a seat not drawn starts no sound (a drawn seat's own: S_StartSound)
 		return;

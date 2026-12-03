@@ -639,6 +639,16 @@ float openShare(int h)
     return flatplay::heldIn(h) >= 0 || flatplay::holdsThing(h) ? 0.f : share(h);
 }
 
+float strokePhase()
+{
+    return sw().phase;
+}
+
+int strokeSoundCount()
+{
+    return sw().sounds;
+}
+
 void prepare()
 {
     for (int i = 0; i < underCount; i++)

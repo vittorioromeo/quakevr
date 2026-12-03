@@ -3272,6 +3272,21 @@ void transition(edict_t* ent, Climber& c, Phase to, Why why, const VrMove* move,
     }
 }
 
+// (ropes3, his flat notes 2026-12-03: "climbing a rope and I have an axe in the other hand, if I attack with the axe
+// there is no swinging sound"; "completely unable to cut a rope while I'm climbing it") Whether hand `h` of a flat
+// climber keeps its weapon while the other hand, empty, climbs: the server's climb holds with both hands, but this one
+// is drawn with its weapon (flat-screen play's climbing hands keep their weapons), so it is no climbing hand to the QC
+// (its blows, their whoosh and its reach body: the blade cuts the rope it climbs, vr_climbrope.cpp cutCheck).
+[[nodiscard]] bool flatArmedHand(edict_t* ent, int h)
+{
+    if (!hull::isFlat(ent))
+    {
+        return false;
+    }
+    const float weapon[2] = {fieldFloatOr(ent, fields().weapon2, 0.f), ent->v.weapon};
+    return weapon[h] != 0.f && weapon[1 - h] == 0.f;
+}
+
 // The QC: the holding hands' grips hidden; which hands hold.
 void hideHeldGrips(edict_t* ent, const Climber& c)
 {
@@ -3290,8 +3305,10 @@ void hideHeldGrips(edict_t* ent, const Climber& c)
             {
                 bits &= ~prevGrabBit[h];
             }
-            // (Mantling: both, its hands on the ledge though their grips have gone: no force grab, no blows.)
-            bits = g.active || c.phase == Phase::Mantling ? bits | climbingBit[h] : bits & ~climbingBit[h];
+            // (Mantling: both, its hands on the ledge though their grips have gone: no force grab, no blows. A flat
+            // climber's armed hand beside an empty climbing one: not, flatArmedHand.)
+            const bool climbing = (g.active && !flatArmedHand(ent, h)) || c.phase == Phase::Mantling;
+            bits                = climbing ? bits | climbingBit[h] : bits & ~climbingBit[h];
         }
         fieldFloat(ent, vrbits) = static_cast<float>(bits);
     }

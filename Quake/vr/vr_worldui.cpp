@@ -169,6 +169,7 @@ struct WorlduiTest
     int            valueSteps{0}; // the slider's changes while dragged
     int            modePanel{-1}; // vrtutorial's Turning panel
     bool           seenTurning{false}, seenMouse{false};
+    int            soundsAtClick{0}; // menuui::worldSoundsPlayed at the +attack (menupause)
     testkit::Tally tally;
 };
 
@@ -1505,6 +1506,7 @@ void testFrame()
                 t.tried   = setting;
                 t.was     = za::String{setting->string};
                 Con_Printf("worldui_test: row \"%s\" (%s %s) at %.2f down\n", row, setting->name, setting->string, t.scanV);
+                t.soundsAtClick = menuui::worldSoundsPlayed();
                 Cmd_ExecuteString("+attack", src_command);
                 next();
                 return;
@@ -1555,6 +1557,16 @@ void testFrame()
             }
             t.tally.check(true, name, va("the click changed %s: %s -> %s", t.setting->name, t.was.cStr(), t.setting->string));
             t.tally.check(!pm().held && (in->attack.state & 1) == 0, name, "-attack: the click let go");
+            {
+                // (menupause) The click's sound the panel's own terminal sound, not the menu's.
+                const int   played = menuui::worldSoundsPlayed() - t.soundsAtClick;
+                const char* last   = menuui::worldSoundLast();
+                const bool  own    = played > 0 && !q_strncasecmp(last, "vr/worldui_", 11);
+                if (t.tally.check(own, name, va("the click's sound the panel's own (%d played, last %s)", played, last)))
+                {
+                    Con_Printf("worldui_test: PASS the click's sound the panel's own (%d played, last %s)\n", played, last);
+                }
+            }
             Cvar_Set(t.setting->name, t.was.cStr());
             st.mock[HAND_MAIN].on = false;
             if (vrActive())

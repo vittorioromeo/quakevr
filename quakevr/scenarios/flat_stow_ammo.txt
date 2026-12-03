@@ -1,7 +1,8 @@
 # flat_stow_ammo: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a box of shells to carry, a shotgun in hand
-title Flat-screen: a box of shells to carry and stow
+title Flat-screen: a full pack of shells, a box to carry until there is room
 map vrtesthall
 god
 notarget
 give "Shotgun" main
+cmd give s 100
 spawn "Shells" 50 0

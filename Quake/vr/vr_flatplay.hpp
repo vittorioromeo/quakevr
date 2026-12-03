@@ -99,6 +99,8 @@ struct FireRoute
 // Whether this hand's punch is running (its clock: flatplay's own, so never in a headset). The free hand on a grip lets
 // go of it for as long (vr_flatsight.cpp, vr_twohand.cpp), and a press meanwhile is not a new punch.
 [[nodiscard]] bool punching(int h);
+// Seconds into this hand's running punch or swing (-1: none): it stands while the game is paused (menupause's test).
+[[nodiscard]] double punchClock(int h);
 // Whether this hand pushes in a shove running now (its windup, push and way back; vr_flat_key_shove). The free hand on
 // a grip lets go of it for as long, as for a punch.
 [[nodiscard]] bool shoving(int h);

@@ -763,7 +763,19 @@ bool flatDlssOn()
 
 int aaRowsState()
 {
-    return (msaaRowsOff() ? 1 : 0) | (flatDlssOn() ? 2 : 0);
+    return (msaaRowsOff() ? 1 : 0) | (flatDlssOn() ? 2 : 0) | (dlss::picked() ? 4 : 0) | (dlssfg::wanted() ? 8 : 0);
+}
+
+// DLSS Mode's row (menupause, his words 2026-12-03: "I would also like the DLSS mode entry to be grayed out unless DLSS
+// is selected as the upscaling mode"): why DLSS can't run here, or else dimmed while Upscaling is another.
+[[nodiscard]] const char* dlssModeOff()
+{
+    if (const char* why = dlss::unavailableReason())
+    {
+        return why;
+    }
+    return dlss::picked() ? nullptr
+                          : "Only with Upscaling: DLSS (the quality DLSS renders at, from DLAA to Ultra Performance).";
 }
 
 [[nodiscard]] za::Vector<Item> pageVrsScaling()
@@ -779,7 +791,7 @@ int aaRowsState()
         dynresMaxSlider().advanced(),
         byMode(row(opt::vr_upscale), row(opt::vr_flat_upscale)),
         byMode(row(opt::vr_upscale_sharpness), row(opt::vr_flat_upscale_sharpness)), // (dlsssharpen: on DLSS's output too)
-        row(opt::vr_flat_dlss_mode).flatOnly().unavailableBecause(dlss::unavailableReason()), // (TEMPORAL.md 9a.7)
+        row(opt::vr_flat_dlss_mode).flatOnly().unavailableBecause(dlssModeOff()),    // (TEMPORAL.md 9a.7)
         row(opt::vr_flat_dlss_fg).flatOnly().unavailableBecause(dlssfg::unavailableReason()), // (TEMPORAL.md 9b)
         row(opt::vr_foveated)
             .unavailableBecause(VR_Android() ? "NVIDIA graphics cards only: on the Quest, Quest Foveation." : nullptr),
@@ -1024,6 +1036,62 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
     return out;
 }
 
+// The frame rate limit's choice that matches the monitor (fpsLimitRow): its label, as the page was last built; and the
+// fixed choices round it.
+char fpsMonitorLabel[40] = ""; // seat-shared: one desktop window, its monitor
+// clang-format off
+const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.f, "90"},   {100.f, "100"},
+                            {120.f, "120"}, {144.f, "144"}, {165.f, "165"}, {200.f, "200"}, {240.f, "240"},
+                            {250.f, "250"}, {300.f, "300"}, {360.f, "360"}, {500.f, "500"}};
+// clang-format on
+
+// (menupause, his words 2026-12-03: "in the graphics options an ability to set frame rate maximum and also to enable
+// and disable V-Sync [...] modern games have more options for these sort of things") The desktop window's V-Sync
+// (vid_vsync: the swap interval, -1 SDL's adaptive sync; through the D3D12 bridge, Reflex's and Frame Generation's
+// presents, Adaptive presents as On) and frame rate limit (host_maxfps: 0 none; Match Monitor the window's refresh
+// rate). Flat screen only: a headset paces its own frames (VR_SwapIntervalOverride: the window never waits in VR).
+[[nodiscard]] Item vsyncRow()
+{
+    return cycle("V-Sync", "vid_vsync", {{0.f, "Off"}, {1.f, "On"}, {-1.f, "Adaptive"}, {2.f, "Half Rate"}})
+        .flatOnly()
+        .help(
+            "Waits for the monitor before showing a frame: no tearing, a little more delay. Adaptive waits only while "
+            "the game keeps up with the monitor (a frame late tears instead of stuttering; the driver must support "
+            "it, else On). Half Rate shows each frame for two refreshes. In a headset the headset paces the frames.");
+}
+
+[[nodiscard]] Item fpsLimitRow()
+{
+    const int          refresh = vid.refreshrate > 0 ? vid.refreshrate : 0;
+    za::Vector<Choice> choices{{0.f, "Unlimited"}};
+    bool               matched = refresh <= 0; // (the monitor's rate among them, labelled so)
+    q_snprintf(fpsMonitorLabel, sizeof(fpsMonitorLabel), "%d (Match Monitor)", refresh);
+    for (const Choice& c : fpsLimits)
+    {
+        const int f = static_cast<int>(c.value);
+        if (!matched && refresh <= f)
+        {
+            choices.pushBack({static_cast<float>(refresh), fpsMonitorLabel});
+            matched = true;
+            if (refresh == f)
+            {
+                continue;
+            }
+        }
+        choices.pushBack(c);
+    }
+    if (!matched)
+    {
+        choices.pushBack({static_cast<float>(refresh), fpsMonitorLabel});
+    }
+    return cycle("Frame Rate Limit", "host_maxfps", ZA_MOVE(choices))
+        .flatOnly()
+        .help(
+            "The most frames a second the game draws: Unlimited draws as fast as it can (with V-Sync, as fast as the "
+            "monitor shows them). With NVIDIA Reflex on, Reflex keeps to this limit. In a headset the headset paces "
+            "the frames.");
+}
+
 // The desktop screen (menumerge: Ironwail's Options' Brightness, Contrast and Display, its Game page's view rows).
 [[nodiscard]] za::Vector<Item> pageDesktopDisplay()
 {
@@ -1031,6 +1099,8 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         classic("OPT_VIDEO", "Resolution and Display Mode")
             .flatOnly()
             .help("The window's resolution, fullscreen or windowed, refresh rate, vertical sync and FPS limit (Ironwail's Display screen)."),
+        vsyncRow(),
+        fpsLimitRow(),
         classic("OPT_FOV").flatOnly().help("How wide the desktop screen's view is, in degrees across."),
         row(opt::vr_flat_reflex)
             .flatOnly()

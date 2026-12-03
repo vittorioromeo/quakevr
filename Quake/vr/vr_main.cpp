@@ -26,6 +26,7 @@
 #include "vr_deathstudio.hpp"
 #include "vr_dazzletest.hpp"
 #include "vr_restocktest.hpp"
+#include "vr_menupause.hpp"
 #include "vr_humlook.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_mapstyle.hpp"
@@ -2559,6 +2560,7 @@ extern "C" void VR_Init()
     armourdata::init(); // the armour's hand tweaks, quakevr/data/armour.txt (vr_armourdata.cpp): read; vr_armour_reload, _print
     armourstudio::init(); // the Armour Studio (vr_armourstudio.cpp): vr_armourstudio, _close, _save, _undo, _reset_*; vr_armour_test
     restocktest::init(); // vr_restock_test: a map's supplies stay bounded (vr_restocktest.cpp)
+    menupause::init();   // vr_menupause_test: the menu holds the player's animations (vr_menupause.cpp)
     dazzletest::init(); // the Rig Studio's Dazzle Shield tests (vr_dazzletest.cpp): vr_rigstudio_test_dazzle, _dazzlesweep
     VR_RegisterPackStatus();
     VR_RegisterContinue();
@@ -3083,6 +3085,7 @@ extern "C" void VR_BeginFrame()
         reloadstudio::frame(); // vr_reloadstudio: the procedural reloads' keyframes (vr_reloadstudio.cpp; closes when another tool opens)
         deathstudio::frame(); // vr_deathstudio: the humanoids' deaths (vr_deathstudio.cpp; closes when another tool opens)
         restocktest::frame(); // vr_restock_test: its check once its game time has passed (vr_restocktest.cpp)
+        menupause::frame();   // vr_menupause_test: its step (vr_menupause.cpp)
         dazzletest::frame(); // vr_rigstudio_test_dazzle, _dazzlesweep: a running Dazzle Shield test's step (vr_dazzletest.cpp; headless)
         rigstudio::clientFrame();  // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)
         waveeditor::clientFrame(); // vr_waveeditor: likewise (never both: it won't open with the studio's up)
