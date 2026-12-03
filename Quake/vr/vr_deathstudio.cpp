@@ -48,6 +48,7 @@
 #include "host.h"
 #include "world.h"
 #include "SDL_stdinc.h"
+#include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_k.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
@@ -328,7 +329,19 @@ struct Studio
     bool wantMap{false};
     bool flagsSet{false};
     // The choice.
-    za::Array<int, mostModels>                            models{}; // toolgun spawnables
+    za::Array<int, mostModels> models{};      // toolgun spawnables (-1: an armed kind's row)
+    za::Array<int, mostModels> armedKind{};   // the armed monsters' kind (-1: a plain one)
+    int                        armedGen{-1};  // the armed catalogue's listed (relisted on a change)
+    int                        weapon{0};     // an armed subject's (QC WID_*: 0 its own, -1 fists)
+    int                        weaponFor{-1}; // the row the weapon was picked for
+    int                        lastShots{0};  // 0 by vr_agrunt_deathgun_shots_chance, 1 always, 2 never
+    // The armed subject's gun (deathgun, QC .vr_ag_dg_*): held dying (until when), its last shots, dropped at once.
+    bool                                                  gunArmed{false};
+    bool                                                  gunHeld{false};
+    bool                                                  gunAtOnce{false};
+    float                                                 gunHold{0.f};
+    int                                                   gunShots{0};
+    int                                                   gunFired{0};
     za::Array<za::Array<char, modelNameSize>, mostModels> modelNames{};
     bool                                                  modelPicked{false}; // (the grunt picked once listed)
     int                                                   modelCount{0};
@@ -411,11 +424,13 @@ Studio st; // seat-shared: the Death Studio, one debug tool (as the Reload Studi
 
 void listModels()
 {
-    if (st.listed)
+    toolgun::armed::refresh(); // (asked of QC once a map: the armed kinds listed once it answers)
+    if (st.listed && st.armedGen == toolgun::armed::generation())
     {
         return;
     }
     st.listed     = true;
+    st.armedGen   = toolgun::armed::generation();
     st.modelCount = 0;
     for (int i = 0; i < toolgun::spawnableCount() && st.modelCount < mostModels; i++)
     {
@@ -431,8 +446,38 @@ void listModels()
             st.model       = st.modelCount;
             st.modelPicked = true;
         }
-        st.models[static_cast<za::SizeT>(st.modelCount++)] = i;
+        st.armedKind[static_cast<za::SizeT>(st.modelCount)] = -1;
+        st.models[static_cast<za::SizeT>(st.modelCount++)]  = i;
     }
+    // The armed humanoids (the toolgun's Armed Humanoid page's kinds: the grunt, the enforcer, the knights, AD's), each
+    // holding the weapon picked (deathgun: the gun kept dying, the last shots, the sudden deaths' drops).
+    for (int k = 0; k < toolgun::armed::kindCount() && st.modelCount < mostModels; k++)
+    {
+        q_snprintf(st.modelNames[static_cast<za::SizeT>(st.modelCount)].data(),
+                   modelNameSize,
+                   "Armed %s",
+                   toolgun::armed::kindName(k));
+        st.armedKind[static_cast<za::SizeT>(st.modelCount)] = k;
+        st.models[static_cast<za::SizeT>(st.modelCount++)]  = -1;
+    }
+    st.model = za::clamp(st.model, 0, za::max(st.modelCount - 1, 0));
+}
+
+[[nodiscard]] int armedOf(int row)
+{
+    return row >= 0 && row < st.modelCount ? st.armedKind[static_cast<za::SizeT>(row)] : -1;
+}
+
+// An armed row's weapon when first picked: a shotgun if it holds one (its last shots), else its own (0).
+[[nodiscard]] int defaultWeapon(int kind)
+{
+    return toolgun::armed::fits(kind, 4) != 0 ? 4 : 0;
+}
+
+// The Last Shots choice as the chance (vr_agrunt_deathgun_shots_chance's while it is "by chance").
+[[nodiscard]] float lastShotsChance()
+{
+    return st.lastShots == 1 ? 1.f : st.lastShots == 2 ? 0.f : vr_agrunt_deathgun_shots_chance.value;
 }
 
 [[nodiscard]] const char* modelName(int row)
@@ -640,8 +685,9 @@ void strike()
         st.phase = Phase::Idle;
         return;
     }
-    const Cause& c   = causeOf(st.causeUsed);
-    const int    num = st.subject;
+    const Cause&          c   = causeOf(st.causeUsed);
+    const int             num = st.subject;
+    const cvars::Override shots{vr_agrunt_deathgun_shots_chance, lastShotsChance()}; // (rolled as he dies)
     // Its death's rolls: the server's stream and its ragdoll's (Replay: the same again).
     srvrandom::seedNow(st.seed);
     ragtest::Force& f = ragtest::forceDeath(num);
@@ -658,6 +704,7 @@ void strike()
     {
         moveSubject(t, vec(t->v.origin) + glm::vec3{0.f, 0.f, highLift});
     }
+    st.gunArmed        = progs::fields().vr_ag_prop >= 0 && progs::fieldInt(t, progs::fields().vr_ag_prop) != 0;
     const float height = c.height >= 0.f ? c.height : st.height;
     glm::vec3   at{0.f}, dir{0.f};
     aimOn(t, height, at, dir);
@@ -743,8 +790,9 @@ void poisonTick()
     {
         return;
     }
-    const Cause& c = causeOf(st.causeUsed);
-    glm::vec3    at{0.f}, dir{0.f};
+    const Cause&          c = causeOf(st.causeUsed);
+    const cvars::Override shots{vr_agrunt_deathgun_shots_chance, lastShotsChance()};
+    glm::vec3             at{0.f}, dir{0.f};
     aimOn(t, 0.6f, at, dir);
     edict_t* const inf = makeInflictor(c.inflictor, vec(t->v.origin));
     hitEnd();
@@ -767,6 +815,12 @@ void resetWatch()
     st.gibbed     = false;
     st.deadFrames = 0;
     st.ragFrames  = 0;
+    st.gunArmed   = false;
+    st.gunHeld    = false;
+    st.gunAtOnce  = false;
+    st.gunHold    = 0.f;
+    st.gunShots   = 0;
+    st.gunFired   = 0;
     for (float& s : st.seenAt)
     {
         s = -1.f;
@@ -811,7 +865,14 @@ void makeSubject()
     const PlaceSpot& at  = places[st.placeUsed];
     srvrandom::seedNow(st.seed ^ 0x5eedu);
     const progs::ToolSpawn plain; // (the plain monster, never its armed replacement)
-    edict_t*               e = toolgun::spawnEntryAt(st.models[static_cast<za::SizeT>(row)], at.feet, at.yaw);
+    const int              kind = armedOf(row);
+    if (kind >= 0 && st.weaponFor != row)
+    {
+        st.weapon    = defaultWeapon(kind);
+        st.weaponFor = row;
+    }
+    edict_t* e = kind >= 0 ? toolgun::armed::spawnAt(kind, st.weapon, 0, at.feet, at.yaw)
+                           : toolgun::spawnEntryAt(st.models[static_cast<za::SizeT>(row)], at.feet, at.yaw);
     if (!e)
     {
         Con_Printf("deathstudio: %s could not be spawned\n", modelName(row));
@@ -830,6 +891,42 @@ void makeSubject()
     }
 }
 
+// The armed subject's gun as deathgun keeps it (QC .vr_ag_prop, .vr_ag_dg_until, _shots, _fired, _since).
+void sampleGun(edict_t* t)
+{
+    const int prop = progs::fields().vr_ag_prop;
+    if (!t || t->free || prop < 0)
+    {
+        return;
+    }
+    const int until = progs::fields().vr_ag_dg_until, since = progs::fields().vr_ag_dg_since;
+    const int shots = progs::fields().vr_ag_dg_shots, fired = progs::fields().vr_ag_dg_fired;
+    if (!st.died)
+    {
+        st.gunArmed = st.gunArmed || progs::fieldInt(t, prop) != 0; // (armed until he dies: also seen as struck)
+        return;
+    }
+    if (!st.gunArmed || until < 0 || st.gunHeld || st.gunAtOnce)
+    {
+        if (st.gunHeld && fired >= 0)
+        {
+            st.gunFired = za::max(st.gunFired, static_cast<int>(progs::fieldFloat(t, fired)));
+        }
+        return;
+    }
+    const float u = progs::fieldFloat(t, until);
+    if (u > 0.f)
+    {
+        st.gunHeld  = true;
+        st.gunHold  = u - progs::fieldFloatOr(t, since, u);
+        st.gunShots = shots >= 0 ? static_cast<int>(progs::fieldFloat(t, shots)) : 0;
+    }
+    else
+    {
+        st.gunAtOnce = true; // (a sudden death's: an explosion, a headshot, gibbed, its gun arm cut)
+    }
+}
+
 void sample()
 {
     edict_t* const t = subjectEnt();
@@ -842,6 +939,7 @@ void sample()
         st.died = true;
     }
     st.deadFrames += st.died ? 1 : 0;
+    sampleGun(t);
     const ragactive::State* s = st.subject > 0 ? box3d::activeState(st.subject) : nullptr;
     if (st.subject > 0 && box3d::isRagdoll(st.subject))
     {
@@ -1112,6 +1210,58 @@ void dial()
     }
 }
 
+// An armed subject's weapon (the codes its kind holds) and its last shots.
+void weaponRows()
+{
+    const int kind = armedOf(st.model);
+    if (kind < 0)
+    {
+        return;
+    }
+    if (st.weaponFor != st.model)
+    {
+        st.weapon    = defaultWeapon(kind);
+        st.weaponFor = st.model;
+    }
+    ImGui::SetNextItemWidth(220.f);
+    if (ImGui::BeginCombo("Weapon", toolgun::armed::codeName(st.weapon)))
+    {
+        for (const int code : {0, -1})
+        {
+            if (ImGui::Selectable(toolgun::armed::codeName(code), st.weapon == code))
+            {
+                st.weapon = code;
+            }
+        }
+        for (int i = 0; i < toolgun::armed::weaponCount(); i++)
+        {
+            const int code = toolgun::armed::weaponCode(i);
+            if (toolgun::armed::fits(kind, code) == 0)
+            {
+                continue;
+            }
+            ImGui::PushID(code);
+            if (ImGui::Selectable(toolgun::armed::codeName(code), st.weapon == code))
+            {
+                st.weapon = code;
+            }
+            ImGui::PopID();
+        }
+        ImGui::EndCombo();
+    }
+    const char* shotNames[] = {"By chance", "Always", "Never"};
+    ImGui::SetNextItemWidth(220.f);
+    ImGui::Combo("Last shots", &st.lastShots, shotNames, 3);
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip(
+            "Dying with a loaded gun he may squeeze off last shots as he falls: by "
+            "vr_agrunt_deathgun_shots_chance (%.2f), every time or never (the studio's alone). Sudden "
+            "deaths (rocket, grenade, headshot, a cut gun arm, gibs) drop the gun at once.",
+            vr_agrunt_deathgun_shots_chance.value);
+    }
+}
+
 void choiceRows()
 {
     listModels();
@@ -1122,6 +1272,7 @@ void choiceRows()
     }
     ImGui::SetNextItemWidth(220.f);
     ImGui::Combo("Humanoid", &st.model, names, st.modelCount);
+    weaponRows();
     const char* placeNames[PlaceCount];
     for (int i = 0; i < PlaceCount; i++)
     {
@@ -1383,6 +1534,18 @@ void drawOverlay()
                     t,
                     st.speed,
                     st.paused ? "  PAUSED" : "");
+        if (st.gunHeld)
+        {
+            ImGui::TextColored(ImVec4(1.f, 0.85f, 0.4f, 1.f),
+                               "gun kept dying %.1f s, last shots %d of %d",
+                               st.gunHold,
+                               st.gunFired,
+                               st.gunShots);
+        }
+        else if (st.gunAtOnce)
+        {
+            ImGui::TextColored(ImVec4(1.f, 0.6f, 0.4f, 1.f), "gun dropped at once (a sudden death)");
+        }
         // The behaviours: lit once they ran (and when, after the blow).
         int shownChips = 0;
         for (int i = 0; i < chipCount; i++)
@@ -1619,6 +1782,18 @@ void testEnd()
     st.tally.verdict(testName);
 }
 
+[[nodiscard]] int causeNamed(const char* name)
+{
+    for (int i = 0; i < causeCount; i++)
+    {
+        if (!ZA_STRCMP(causes[i].name, name))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
 void testStartCause()
 {
     st.testFrames = 0;
@@ -1646,7 +1821,8 @@ void testFrame()
             st.model = 0;
             for (int i = 0; i < st.modelCount; i++)
             {
-                if (!ZA_STRCMP(toolgun::spawnableClass(st.models[static_cast<za::SizeT>(i)]), "monster_army"))
+                if (armedOf(i) < 0 &&
+                    !ZA_STRCMP(toolgun::spawnableClass(st.models[static_cast<za::SizeT>(i)]), "monster_army"))
                 {
                     st.model = i;
                 }
@@ -1776,9 +1952,71 @@ void testFrame()
             }
             return;
         case 7:
+        {
             t.check(Cvar_VariableValue("host_timescale") == 0.f, testName, "speed 1: host_timescale back to 0");
+            // The armed grunt with a shotgun, its last shots made sure: a nail's death keeps the gun and fires it.
+            listModels();
+            int row = -1;
+            for (int i = 0; i < st.modelCount; i++)
+            {
+                const int k = armedOf(i);
+                row = row < 0 && k >= 0 && !ZA_STRCMP(toolgun::armed::kindSpawn(k), "monster_vr_grunt") ? i : row;
+            }
+            t.check(row >= 0, testName, "the armed grunt listed");
+            if (row < 0)
+            {
+                testEnd();
+                return;
+            }
+            st.model     = row;
+            st.weapon    = 4;
+            st.weaponFor = row;
+            st.lastShots = 1;
+            st.testCause = causeNamed("nail");
+            st.test      = 8;
+            testStartCause();
+            return;
+        }
+        case 8: // the nail: the gun kept, its last shots fired; then a rocket: dropped at once
+        case 9:
+        {
+            if (!newFrame)
+            {
+                return;
+            }
+            st.testFrames++;
+            const bool nail = st.test == 8;
+            const bool done = nail ? st.gunHeld && st.gunShots > 0 && st.gunFired >= 1 : st.gunAtOnce;
+            if (!done && st.testFrames <= testGiveUp)
+            {
+                return;
+            }
+            char what[160];
+            q_snprintf(what,
+                       sizeof(what),
+                       "armed grunt, %s: armed %d, died %d, ragdoll %d, gun kept %d (%.1f s), shots %d/%d, at once %d%s",
+                       nail ? "nail, last shots always" : "rocket",
+                       st.gunArmed ? 1 : 0,
+                       st.died ? 1 : 0,
+                       st.ragdolled ? 1 : 0,
+                       st.gunHeld ? 1 : 0,
+                       st.gunHold,
+                       st.gunFired,
+                       st.gunShots,
+                       st.gunAtOnce ? 1 : 0,
+                       done ? "" : " (timed out)");
+            t.check(done && st.ragdolled, testName, what);
+            if (nail)
+            {
+                st.test      = 9;
+                st.testCause = causeNamed("rocket");
+                testStartCause();
+                return;
+            }
+            st.lastShots = 0;
             testEnd();
             return;
+        }
         default:
             return;
     }
@@ -1812,18 +2050,6 @@ void shotFrame()
         Con_Printf("deathstudio_shot: taken\n");
         st.shot = 0;
     }
-}
-
-[[nodiscard]] int causeNamed(const char* name)
-{
-    for (int i = 0; i < causeCount; i++)
-    {
-        if (!ZA_STRCMP(causes[i].name, name))
-        {
-            return i;
-        }
-    }
-    return -1;
 }
 
 void studio_f()
@@ -1916,6 +2142,27 @@ void studio_f()
         {
             st.camPitch = v;
         }
+        else if (!ZA_STRCMP(Cmd_Argv(2), "weapon"))
+        {
+            st.weapon    = static_cast<int>(v);
+            st.weaponFor = st.model;
+        }
+        else if (!ZA_STRCMP(Cmd_Argv(2), "lastshots"))
+        {
+            st.lastShots = za::clamp(static_cast<int>(v), 0, 2);
+        }
+        else if (!ZA_STRCMP(Cmd_Argv(2), "armed")) // the armed kind `v`'s row (0 the grunt)
+        {
+            listModels();
+            for (int i = 0; i < st.modelCount; i++)
+            {
+                if (armedOf(i) == static_cast<int>(v))
+                {
+                    st.model     = i;
+                    st.weaponFor = -1;
+                }
+            }
+        }
         else if (!ZA_STRCMP(Cmd_Argv(2), "bones"))
         {
             st.showBones = v != 0.f;
@@ -1932,7 +2179,7 @@ void studio_f()
     else
     {
         Con_Printf(
-            "vr_deathstudio [open|close|toggle|test|play [cause]|replay|shot <cause> <s> [speed]|place <n>|expand [0|1]|set <from|height|dist|camyaw|pitch|bones> <v>|save|reset]: "
+            "vr_deathstudio [open|close|toggle|test|play [cause]|replay|shot <cause> <s> [speed]|place <n>|expand [0|1]|set <from|height|dist|camyaw|pitch|bones|weapon|lastshots|armed> <v>|save|reset]: "
             "the Death Studio's flat-screen ImGui window\n");
     }
 }

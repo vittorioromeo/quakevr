@@ -20038,3 +20038,22 @@ Files: `vr_agarms.cpp`, `vr_hitreact_skin.cpp`, `vr_agbody.*`, `vr_agpose.cpp`, 
 `vr_rigstudio_ui.cpp`, `vr_posebones.cpp`, `vr_cvars.inc` (vr_agarms_* now has its own area header,
 `cvars/vr_cvars_agarms.hpp`), `Quake/game/vr_armedmon.cpp` (comment).
 Open: the stance regressions above (next: look at the cleared/cone miss with `vr_agrunt_ik_debug 6`), then stages 2-4.
+
+## Death Studio: armed humanoids, their guns kept dying and last shots (deathstudio2) (branch agent/deathstudio2, 2026-12-03)
+
+- **Subjects:** after the plain monsters, the toolgun's armed kinds (Armed Humanoid page: grunt, enforcer, knight, death
+  knight when on, AD's kinds with AD), made by the new `toolgun::armed::spawnAt(kind, code, code2, feet, yaw)` (as the
+  page's choice, but no armour, not infected, not elite). **Weapon**: the codes the kind holds (a shotgun first where it
+  holds one; 0 its own/the pool's, -1 fists). **Last shots**: by `vr_agrunt_deathgun_shots_chance`, Always, Never
+  (a `cvars::Override` round the blow and the poison's ticks: the chance is rolled as he dies; a cut's or a burn's
+  later death uses the cvar).
+- **Overlay:** "gun kept dying 1.1 s, last shots 1 of 1" or "gun dropped at once (a sudden death)", read from deathgun's
+  fields (`vr_ag_dg_until`, `_since`, `_shots`, `_fired`, now in vr_fields.inc).
+- **Test:** `vr_deathstudio test` 25 passed, 0 failed: as before plus the armed grunt with a shotgun and Last shots Always
+  (nail: the gun kept, a last shot fired) and a rocket (dropped at once). Shot `review/deathstudio/armed_grunt_lastshots.png`;
+  scenario `deathstudio_armed`; `vr_deathstudio set armed <k>|weapon <code>|lastshots 0|1|2`.
+- **Checked:** active_test decap (grunt, knight) fails the same on fbbeb5846, before the Death Studio ("energy 129 J / 87 J
+  after the drive", limp, driven 0.00 s): not the studio's. Arena `vr_arena_test` 1-15 (fast mode, each on its map):
+  1-5, 7, 9, 10, 12-14 pass; 8 passes off the arena (`vr_arena 0`, e1m1); 6 (a wave clear's drops), 11 (4 of 5 tier-2/3
+  guns held) and 15 (the tower tops and wall walk; wave 3's supplies) fail the same on origin/next 4318df93f without
+  this branch: not the studio's (for BACKLOG).

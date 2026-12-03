@@ -57,6 +57,8 @@ VR: Walk round the weapon-colour lineup: each nail humanoid's backpack is grey t
 Flat-screen: armed grunts with a nailgun, super nailgun, grenade or rocket launcher or thunderbolt (on Normal or above, the scene's chance 1) hold the alternative-ammo model and fire lava nails, multi grenades, multi rockets or plasma balls at you; kill one and its dropped gun is still loaded with that ammo {tags:flatscreen,enemies,weapons} {test:agrunt_altammo}
 VR: switch your nailgun to lava nails, drop it near the unarmed grunt: it picks it up and fires lava nails at you until the clip is spent {tags:vr,enemies,weapons} {test:agrunt_altammo}
 Flat-screen or VR: toolgun Armed Humanoid page: Alt Ammo On (beside Elite) on a nailgun or rocket launcher grunt spawns it loaded with lava nails or multi rockets, with Elite on too; on a shotgun grunt it reads n/a and spawns plain {tags:vr,flatscreen,enemies} {test:agrunt_altammo}
+Flat-screen: In the Death Studio pick Armed Grunt (Weapon: Shotgun, Last shots: Always) and Cause Nail, press Play: he keeps the gun as he falls and fires a few wild last shots before he lets go; the overlay says "gun kept dying ... last shots N of M". Cause Rocket or Headshot: "gun dropped at once". {tags:flatscreen,enemies} {scene:deathstudio_armed} {test:deathstudio}
+Flat-screen: In the Death Studio's Humanoid list the armed enforcer, the armed knights and (with AD) AD's armed kinds are there too, each with a Weapon list of what it can hold; Last shots Never: none fired, By chance: now and then. {tags:flatscreen,enemies} {scene:deathstudio_armed} {test:deathstudio}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

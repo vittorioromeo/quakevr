@@ -1,0 +1,9 @@
+# deathstudio_armed: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (DEATHSTUDIO.md; ROUND26.md "deathstudio2")
+title Death Studio: an armed grunt with a shotgun, his gun kept dying and his last shots, or dropped at once
+map vrtesthall
+god
+notarget
+cmd vr_deathstudio open
+cmd vr_deathstudio set armed 0
+cmd vr_deathstudio set lastshots 1
+hint Flat screen only. Humanoid: Armed Grunt, Weapon: Shotgun, Last shots: Always. Cause Nail, Play: he keeps the gun as he falls and fires a few wild last shots, then lets go (the overlay says how long and how many). Cause Rocket or Headshot: the gun drops at once. Try Armed Enforcer, the armed knights and AD's kinds with their weapons; Last shots Never or By chance.

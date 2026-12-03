@@ -15,7 +15,10 @@ first. It won't open with another ImGui tool (the Rig, Weapon, Armour or Reload 
 ## The window
 
 - **Death**: the humanoid (the toolgun's monsters whose ragdoll is driven: the grunt, enforcer, knight, death knight,
-  ogre, zombie, AD's when installed), the place (open floor, wall behind, ledge behind, water behind, in deep water,
+  ogre, zombie, AD's when installed; then the armed humanoids, "Armed Grunt", "Armed Enforcer", the knights and AD's
+  kinds, as the toolgun's Armed Humanoid page lists them, with a **Weapon** (the codes that kind holds; a shotgun
+  first where it holds one) and **Last shots** (by `vr_agrunt_deathgun_shots_chance`, always, never: the studio's
+  own, applied to the deaths at the blow and the poison's ticks), the place (open floor, wall behind, ledge behind, water behind, in deep water,
   high in the air), the cause (nail, shotgun point-blank, super shotgun, rocket, grenade, melee, headshot, limb cut,
   fall from height, burn, poison, drown), Motion (standing, or running at you: the stumble), and where the blow
   strikes: the dial (where it comes from, his front up), Height, Across, or a left click on the standing subject in the
@@ -32,7 +35,11 @@ first. It won't open with another ImGui tool (the Rig, Weapon, Armour or Reload 
   `quakevr/proposed_defaults/deathstudio_<time>.cfg` (`name "value" // default "old", its row`) for the coordinator:
   nothing becomes a shipped default without his say.
 
-The overlay (top left): the subject, the cause, the time since the blow; each behaviour lit once it ran (and when);
+An armed subject's gun (deathgun, `vr_agrunt_deathgun*`): an ordinary death keeps it in his hand a while, perhaps
+firing its last shots; a sudden one (rocket, grenade, headshot or beheading, gibs, its gun arm cut) drops it at once.
+The overlay says which: "gun kept dying 1.8 s, last shots 2 of 3" or "gun dropped at once".
+
+The overlay (bottom left): the subject, the cause, the time since the blow; each behaviour lit once it ran (and when);
 the four channels' strengths over the death's time (legs red, torso yellow, arms green, head cyan), the pin (grey) and
 the driven joints' mean strength (magenta).
 
@@ -49,11 +56,14 @@ At 1 each the death is as it was (the same floats: a multiply by 1).
 
 ## Commands and the test
 
-`vr_deathstudio [open|close|toggle|test|play [cause]|replay|shot <cause> <seconds> [speed]|place <n>|save|reset]`.
+`vr_deathstudio [open|close|toggle|test|play [cause]|replay|shot <cause> <seconds> [speed]|place <n>|expand [0|1]|set <from|height|dist|camyaw|pitch|bones|weapon|lastshots|armed> <v>|save|reset]`
+(`set armed <k>`: the armed kind k's row, 0 the grunt; `set weapon <code>`; `set lastshots 0|1|2`).
 `shot` plays the cause, pauses that long after the blow and takes a screenshot (`deathstudio_shot: taken`).
 
     run.sh <tree> -ExtraArgs "-flatscreenmode" -Script "vr_deathstudio test" -QuitOn "deathstudio: [0-9]+ passed"
 
 The test opens the window in the hall, plays every cause on the grunt (each must die into a driven ragdoll, its
 behaviours listed), checks the multipliers at 1 (the legs at full at the start) and Intensity 0.5 (halved), the pause
-(the server's time held), a step (one frame), slow motion (the time scale), Save for Review and Reset.
+(the server's time held), a step (one frame), slow motion (the time scale), Save for Review and Reset; then the
+armed grunt with a shotgun and Last shots Always: a nail's death keeps the gun and fires a last shot, a rocket's
+drops it at once.
