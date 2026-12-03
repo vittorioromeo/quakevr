@@ -2918,12 +2918,11 @@ void wallFrame(const hands::State& s)
         }
 
         const bool touching = want != glm::vec3{0.f};
-        if (touching && !hs().meet.wallTouching[h] && !vr_disablehaptics.value)
+        if (touching && !hs().meet.wallTouching[h])
         {
-            if (Backend* be = backend())
-            {
-                be->haptic(h, 0.03f, 90.f, 0.3f);
-            }
+            // (sysweap, B Dual 5: the canonical buzz, whose mixed-seat guard keeps a desk seat's wall touch off the
+            // headset's controllers; it checks vr_disablehaptics itself)
+            haptics::pulse(h, 0.03f, 0.3f, 90.f);
         }
         if (vr_debug_carry.value && (touching || hs().meet.wallTouching[h]))
         {

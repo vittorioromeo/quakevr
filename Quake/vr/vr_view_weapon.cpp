@@ -230,26 +230,22 @@ namespace
 
 namespace
 {
-// The player's ammo for a gun not in a hand, or -1 when the client is not told it (the lava nails, multi-rockets
-// and plasma are not in the stats).
+// The player's ammo for a gun not in a hand, or -1 when it uses none (sysweap, B Dual 14: by its weapons.txt `ammo`,
+// the server's ammo id; was a table of model names that left AD's and Dwell's guns out).
+constexpr int     ammoStats[] = {-1,
+                                 STAT_SHELLS,
+                                 STAT_NAILS,
+                                 STAT_ROCKETS,
+                                 STAT_CELLS,
+                                 protocol::STAT_QVR_AMMOLAVA,
+                                 protocol::STAT_QVR_AMMOMULTI,
+                                 protocol::STAT_QVR_AMMOPLASMA}; // by AID_*
 [[nodiscard]] int idleAmmo(const qmodel_t* model)
 {
-    static constexpr za::Pair<const char*, int> ammo[] =
-        {{"progs/v_shot.mdl", STAT_SHELLS},
-         // clang-format off
-        {"progs/v_shot2.mdl", STAT_SHELLS}, {"progs/v_nail.mdl", STAT_NAILS}, {"progs/v_nail2.mdl", STAT_NAILS},
-        {"progs/v_rock.mdl", STAT_ROCKETS}, {"progs/v_rock2.mdl", STAT_ROCKETS}, {"progs/v_prox.mdl", STAT_ROCKETS},
-        {"progs/v_light.mdl", STAT_CELLS}, {"progs/v_laserg.mdl", STAT_CELLS}, {"progs/v_hammer.mdl", STAT_CELLS},
-        {"owned/mg3/progs/v_hammer.mdl", STAT_CELLS}, {"owned/mg3/progs/v_hammer_glow.mdl", STAT_CELLS}}; // (the Super Axe's burst)
-    // clang-format on
-    for (const auto& [name, stat] : ammo)
-    {
-        if (model && !ZA_STRCMP(model->name, name))
-        {
-            return cl.stats[stat];
-        }
-    }
-    return -1;
+    const int slot = weapons::slotForModel(model);
+    const int aid  = slot >= 0 ? static_cast<int>(weapons::value(slot, Key::Ammo)) : 0;
+    const int stat = aid > 0 && aid < static_cast<int>(countof(ammoStats)) ? ammoStats[aid] : -1;
+    return stat >= 0 ? cl.stats[stat] : -1;
 }
 } // namespace
 

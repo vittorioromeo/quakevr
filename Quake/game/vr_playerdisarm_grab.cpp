@@ -356,6 +356,7 @@ void VR_PDG_Hold (Ent pl)
 		ternary = 1.0f;
 	}
 	pull = (t9 * ternary) / m2u;
+	pull = pull * qc::VR_PD_HoldFactor (Ent (v), vh); // (sysweap, B Dual 6: two hands and heft hold it firmer)
 	// pl.vr_pdg_peak = max(pl.vr_pdg_peak, pull);
 	F (OFS_RETURN) = qbi::max_ (E (pl)->vr_pdg_peak, pull);
 	pl.set (&qfields::vr_pdg_peak, F (OFS_RETURN));

@@ -356,6 +356,11 @@ QVR_WEAPON_KEY(TorchRoll, "torch_roll")
 // slot's default, weapons.txt) it can (its zone, B/Y, Clip on Gun When Let Go); 0 none of them. Off by default for the
 // melee weapons below (weapons.txt: the axe, Mjolnir, the swords, the chainsaw, the crowbar).
 QVR_WEAPON_KEY(TorchClip, "torch_clip")
+// The ammo the weapon uses, as the server's weapon table has it (QC WeaponIdToAmmoId, AID_*): 0 none (its screen shows
+// "--" when not in a hand), 1 shells, 2 nails, 3 rockets, 4 cells, 5 lava nails, 6 multi-rockets, 7 plasma. The ammo screen
+// of a gun not in a hand (holstered, another player's) shows the player's count of it (sysweap, B Dual 14: was a table of
+// model names; AD's and Dwell's guns showed "--"). vr_systems_test 58 checks every weapon id's against the server's.
+QVR_WEAPON_KEY(Ammo, "ammo")
 // Weapon attachments (docs/vr-port/ATTACHMENTS.md; vr_attach.cpp; Weapon Offsets > Attachments): for attachment kind 1
 // (the bayonet; attN_ for kind N), whether it fits this weapon (att1_ok: 1 it can be attached, 0 not: every slot's
 // default) and its place on the weapon's mount (mnt_* below; mountoffs: in the mount's units and axes, +x forward along
@@ -622,4 +627,12 @@ QVR_WEAPON_KEY(Melee, "melee")
 // placeholder that gives way to the parent's value (ROUND21: "own" is what differs from the default), as before.
 // None now: the Widowmaker's and the Plasma Gun's (slots 34, 35) went with their inheriting (round 22, adnoinherit:
 // no AD weapon inherits; every value of theirs is their own default).
+// sysweap: the variants' own ammo (weapons.txt `ammo`): the lava nailguns', the multi-rocket launchers', the plasma
+// thunderbolt's, the lava nail pistol's, never their parents' (vr_systems_test 58).
+QVR_WEAPON_OWN(11, Ammo)
+QVR_WEAPON_OWN(12, Ammo)
+QVR_WEAPON_OWN(13, Ammo)
+QVR_WEAPON_OWN(14, Ammo)
+QVR_WEAPON_OWN(15, Ammo)
+QVR_WEAPON_OWN(39, Ammo)
 #endif

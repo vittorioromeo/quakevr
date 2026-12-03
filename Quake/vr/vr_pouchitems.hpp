@@ -42,6 +42,7 @@ struct Shape
 inline constexpr float  magTop = 2.9f;
 [[nodiscard]] glm::vec2 magSlot(int kind, int j, int n);
 [[nodiscard]] int       magsShown(int kind, int left);
+[[nodiscard]] int       roundsPerMag(int kind); // a full magazine's rounds, kinds 2..4 (+16: the nail pistol's)
 
 struct Item
 {
