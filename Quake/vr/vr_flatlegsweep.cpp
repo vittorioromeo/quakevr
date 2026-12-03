@@ -258,7 +258,8 @@ ServerSweep sweepers[maxPlayers]; // seat-shared: the server's, one per player s
     return false;
 }
 
-// T_Damage(m, player, player, damage) on the server's VM.
+// T_Damage(m, player, player, damage) on the server's VM: a blunt hit that draws no blood (kicks, his words 2026-12-03:
+// the leg sweep "should be considered like blunt hits that don't cause bleeding": QC VR_Hit_BeginBloodless around it).
 void hurt(edict_t* player, edict_t* m, float damage)
 {
     const func_t fn = progs::findFunction("T_Damage");
@@ -266,14 +267,26 @@ void hurt(edict_t* player, edict_t* m, float damage)
     {
         return;
     }
-    const int oldSelf = pr_global_struct->self, oldOther = pr_global_struct->other;
+    const func_t bloodless = progs::findFunction("VR_Hit_BeginBloodless");
+    const func_t hitEnd    = progs::findFunction("VR_Hit_End");
+    const int    oldSelf = pr_global_struct->self, oldOther = pr_global_struct->other;
     pr_global_struct->time = qcvm->time;
     pr_global_struct->self = EDICT_TO_PROG(player);
-    G_INT(OFS_PARM0)       = EDICT_TO_PROG(m);
-    G_INT(OFS_PARM1)       = EDICT_TO_PROG(player);
-    G_INT(OFS_PARM2)       = EDICT_TO_PROG(player);
-    G_FLOAT(OFS_PARM3)     = damage;
+    if (bloodless && hitEnd)
+    {
+        progs::setVecParm(OFS_PARM0, geom::vec(m->v.origin));
+        progs::setVecParm(OFS_PARM1, glm::vec3{0.f, 0.f, 0.f});
+        PR_ExecuteProgram(bloodless);
+    }
+    G_INT(OFS_PARM0)   = EDICT_TO_PROG(m);
+    G_INT(OFS_PARM1)   = EDICT_TO_PROG(player);
+    G_INT(OFS_PARM2)   = EDICT_TO_PROG(player);
+    G_FLOAT(OFS_PARM3) = damage;
     PR_ExecuteProgram(fn);
+    if (bloodless && hitEnd)
+    {
+        PR_ExecuteProgram(hitEnd);
+    }
     pr_global_struct->self  = oldSelf;
     pr_global_struct->other = oldOther;
 }
@@ -300,10 +313,11 @@ void meet(edict_t* player, edict_t* m, float yaw, float theta, float sign, float
                  (tier == 2 ? za::clamp(vr_flat_legsweep_big_chance.value, 0.f, 1.f) : 1.f) *
                  za::min(1.f, mgroups::value(m, mgroups::Param::KdScale)) * za::clamp(paid, 0.f, 1.f);
     }
-    const float     phi    = glm::radians(yaw + theta);
-    const glm::vec3 along  = glm::vec3{-za::sin(phi), za::cos(phi), 0.f} * sign;
-    const float     damage = za::clamp(vr_flat_legsweep_damage.value, 0.f, 50.f);
-    float           result = 0.f;
+    const float     phi       = glm::radians(yaw + theta);
+    const glm::vec3 along     = glm::vec3{-za::sin(phi), za::cos(phi), 0.f} * sign;
+    const float     damage    = za::clamp(vr_flat_legsweep_damage.value, 0.f, 50.f);
+    float           result    = 0.f;
+    const int       woundsWas = progs::woundEventsOn(NUM_FOR_EDICT(m));
     if (chance > 0.f && (chance >= 1.f || srvrandom::draw01(srvrandom::Stream::FlatLegsweep) < chance))
     {
         const Times w = times();
@@ -334,6 +348,7 @@ void meet(edict_t* player, edict_t* m, float yaw, float theta, float sign, float
         hurt(player, m, damage); // (kept its feet, or it can't be knocked down now: the kick to its shins all the same)
     }
     r.contacts++;
+    r.wounds = progs::woundEventsOn(NUM_FOR_EDICT(m)) - woundsWas;
     r.last   = NUM_FOR_EDICT(m);
     r.tier   = tier;
     r.mass   = mass;
@@ -469,6 +484,7 @@ enum class Stage
 struct SeriesResult
 {
     int contacts{0}, downs{0}, tierOk{0}, alongOk{0}, fellOk{0}, chanceOk{0};
+    int wounds{0}; // kicks: the wound events the sweeps' hits sent (a blunt hit: none)
 };
 
 struct SweepTest
@@ -606,6 +622,15 @@ void testEnd()
     const SeriesResult& s = t.results[4];
     testCheck(s.contacts == series[4].tries && s.downs == 0 && s.tierOk == series[4].tries,
               "shamblers are met and never swept down");
+    // kicks (his words 2026-12-03: the leg sweep "should be considered like blunt hits that don't cause bleeding").
+    int wounds = 0, contacts = 0;
+    for (int i = 0; i < seriesCount; i++)
+    {
+        wounds += t.results[i].wounds;
+        contacts += t.results[i].contacts;
+    }
+    Con_Printf("flat_legsweep_test: %d sweeps met their monsters, %d wound events sent by their hits\n", contacts, wounds);
+    testCheck(contacts > 0 && wounds == 0, "the sweep is a blunt hit: no wound, no bleeding on what it meets");
     Con_Printf(
         "flat_legsweep_test: the training dummy: free: %s, %s (result %.0f), lost %.1f, %s; anchored: %s, %s (result %.0f), "
         "lost %.1f\n",
@@ -760,6 +785,7 @@ void judge(SweepTest& t, const edict_t* p)
         res.tierOk += r.tier == wantTier ? 1 : 0;
         res.chanceOk += za::abs(r.chance - wantChance) < 0.001f ? 1 : 0;
         res.alongOk += (sp.leg == 1 ? way > 0.5f : way < -0.5f) ? 1 : 0;
+        res.wounds += r.wounds;
     }
     res.downs += t.down ? 1 : 0;
     res.fellOk += fell ? 1 : 0;

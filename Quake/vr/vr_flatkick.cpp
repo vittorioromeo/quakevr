@@ -37,6 +37,7 @@
 #include "vr_flatlegsweep.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
+#include "vr_engine_server.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
 #include "vr_geom.hpp"
@@ -203,7 +204,13 @@ struct Kick
     // kept off the drawn origin (the leg's way holds to the body as it rises and falls, not to the world's height at the press).
     bool  jump{false};
     float aimRel{0.f};
-    int   cancels{0}; // vrkick2: kicks stopped before their blow (cancelPress: the menu's both sticks)
+    // kicks (his words 2026-12-03: in a jump kick "my leg should be extended for the duration that I'm in the air ... it
+    // should get retracted as I'm touching the ground and if I hit an enemy during any moment where the leg is extended,
+    // that should count as a jump kick and at that point it should retract automatically"; vr_flat_kick_jump_hold): the
+    // jumping kick's leg held at full extension (its clock stopped at the impact: `at` moved on each frame) until the foot
+    // meets something (the game's blow sent then), the ground is under the retraction's time away, or the hold's cap.
+    JumpHold hold;
+    int      cancels{0}; // vrkick2: kicks stopped before their blow (cancelPress: the menu's both sticks)
     bool vr{false}; // vrkick: pressed with a headset on (vr_kick: the right stick's click; vr_stick_up): the view's angles the head's
     bool stomp{false}; // kickstomp: looking down past vr_flat_kick_stomp_pitch at the press: the foot down, not out
                        // (aimRel then the stomp's height off his origin: his floor, or the body stomped)
@@ -2041,6 +2048,193 @@ void init()
     vrInit();                                                // vr_kick, vr_kick_test (vr_vrkick.cpp; vrkick)
 }
 
+namespace
+{
+
+// Units a held jumping kick's foot meets a box past the foot's own radius: across (a gun held out of its box: an
+// armed grunt's, its weapon kicked as a punch strikes it) and up or down.
+constexpr float holdPad   = 16.f;
+constexpr float holdPadUp = 4.f;
+
+// The segment `a`..`b` meets the box `lo`..`hi` (the slabs' test).
+[[nodiscard]] bool segmentMeetsBox(const glm::vec3& a, const glm::vec3& b, const glm::vec3& lo, const glm::vec3& hi)
+{
+    float           t0 = 0.f, t1 = 1.f;
+    const glm::vec3 d = b - a;
+    for (int i = 0; i < 3; i++)
+    {
+        if (za::abs(d[i]) < 1e-6f)
+        {
+            if (a[i] < lo[i] || a[i] > hi[i])
+            {
+                return false;
+            }
+            continue;
+        }
+        float u0 = (lo[i] - a[i]) / d[i];
+        float u1 = (hi[i] - a[i]) / d[i];
+        if (u0 > u1)
+        {
+            const float s = u0;
+            u0            = u1;
+            u1            = s;
+        }
+        t0 = za::max(t0, u0);
+        t1 = za::min(t1, u1);
+        if (t0 > t1)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// kicks: what a held jumping kick's foot meets now (the local server's): a living monster or a damageable box on the
+// foot's path (footPath: the drawn hip to the full extension), its edict number; 0 none (or no server here).
+[[nodiscard]] int holdMeets(const Kick& k)
+{
+    if (!sv.active)
+    {
+        return 0;
+    }
+    const progs::ServerVm vm;
+    const edict_t*        p = progs::localPlayer();
+    if (!p)
+    {
+        return 0;
+    }
+    glm::vec3 from, to;
+    footPath(p, viewYaw(), p->v.origin[2] + k.aimRel, from, to);
+    const float     foot = za::max(0.f, vr_flat_kick_foot_radius.value);
+    const glm::vec3 pad{foot + holdPad, foot + holdPad, foot + holdPadUp};
+    for (int i = 1; i < qcvm->num_edicts; i++)
+    {
+        const edict_t* e = EDICT_NUM(i);
+        if (e->free || e == p)
+        {
+            continue;
+        }
+        const int  solid   = static_cast<int>(e->v.solid);
+        const bool monster = (static_cast<int>(e->v.flags) & FL_MONSTER) != 0;
+        if ((solid != SOLID_BBOX && solid != SOLID_SLIDEBOX) ||
+            (monster ? e->v.health <= 0.f : static_cast<int>(e->v.takedamage) == DAMAGE_NO))
+        {
+            continue;
+        }
+        if (segmentMeetsBox(from, to, geom::vec(e->v.absmin) - pad, geom::vec(e->v.absmax) + pad))
+        {
+            return i;
+        }
+    }
+    return 0;
+}
+
+// kicks: the ground under the player within `lead` seconds of his fall (the local server's hull traced down his fall's
+// way that long), or he is on it.
+[[nodiscard]] bool holdLanding(float lead)
+{
+    if (onGround())
+    {
+        return true;
+    }
+    if (!sv.active)
+    {
+        return false;
+    }
+    const progs::ServerVm vm;
+    edict_t*              p = progs::localPlayer();
+    if (!p || p->v.velocity[2] > 0.f)
+    {
+        return false; // (rising: the ground is not coming)
+    }
+    const float   drop = -p->v.velocity[2] * lead + 0.5f * za::max(0.f, sv_gravity.value) * lead * lead + 1.f;
+    vec3_t        end  = {p->v.origin[0], p->v.origin[1], p->v.origin[2] - drop};
+    const trace_t tr   = SV_Move(p->v.origin, p->v.mins, p->v.maxs, end, MOVE_NOMONSTERS, p);
+    return !tr.allsolid && tr.fraction < 1.f && tr.plane.normal[2] > 0.7f;
+}
+
+// The game told of the kick (its VR_FlatKick, a stomp's VR_FlatStomp: weapons.cpp's impulses), `t` into it.
+void sendBlow(Kick& k, float t)
+{
+    k.sent           = true;
+    k.foot.sentFrame = host_framecount; // (stomp2: the contact's frame, stompFoot())
+    Cbuf_InsertText(k.stomp ? "impulse 114\n" : "impulse 19\n");
+    if (vr_flatplay_debug.value)
+    {
+        Con_Printf("flatkick: the game told (impulse %d) at %.3f s\n", k.stomp ? 114 : 19, t);
+    }
+}
+
+// kicks: a jumping kick at or past its full extension, its leg held out (vr_flat_kick_jump_hold): true while it holds
+// (its clock kept at the impact). Ends on the foot meeting something (the blow sent then), the ground within the
+// retraction's time, the hold's cap; the kick then plays on from its retraction (then the recovery).
+[[nodiscard]] bool holdJump(Kick& k, const Times& w)
+{
+    JumpHold& h   = k.hold;
+    int       end = 0;
+    int       met = 0;
+    if (vr_flat_kick_jump_hold.value == 0.f)
+    {
+        end = 4;
+    }
+    else if ((met = holdMeets(k)) != 0)
+    {
+        end = 1;
+    }
+    else if (holdLanding(w.retract))
+    {
+        end = 2;
+    }
+    else if (h.holding && h.heldFor >= za::clamp(vr_flat_kick_jump_hold_max.value, 0.f, 10.f))
+    {
+        end = 3;
+    }
+    const double rest = static_cast<double>(w.total() - w.impact()); // (the kick's time left after the impact)
+    if (end != 0)
+    {
+        h.holding  = false;
+        h.done     = true;
+        h.end      = end;
+        h.met      = met;
+        h.endAir   = !onGround();
+        h.endFrame = host_framecount;
+        if (end != 4)
+        {
+            // (Let go: the leg comes back at once, the ground kick's hold after its impact skipped.)
+            k.at = vr_gametime - static_cast<double>(w.retractStart());
+        }
+        k.ready = za::max(k.ready, vr_gametime + rest);
+        if (vr_flatplay_debug.value)
+        {
+            Con_Printf("flatkick: the jumping kick's leg held %.2f s (%d frames), let go: %s\n",
+                       h.heldFor,
+                       h.frames,
+                       end == 1   ? "it met something"
+                       : end == 2 ? "the ground near"
+                       : end == 3 ? "held its longest"
+                                  : "off");
+        }
+        return false;
+    }
+    if (!h.holding)
+    {
+        h.holding = true;
+        h.from    = vr_gametime;
+    }
+    h.frames++;
+    h.heldFor = static_cast<float>(vr_gametime - h.from);
+    k.at      = vr_gametime - static_cast<double>(w.impact()); // (the clock held at the full extension)
+    k.ready   = za::max(k.ready, vr_gametime + rest);
+    return true;
+}
+
+} // namespace
+
+const JumpHold& jumpHold()
+{
+    return seatKick().hold;
+}
+
 void press(const char* from)
 {
     Kick& k = st();
@@ -2092,6 +2286,8 @@ void press(const char* from)
     k.foot       = StompFoot{};
     k.jump       = !onGround();                         // (jumpkick: pressed in the air; the whole kick a jumping one)
     k.stomp      = !k.jump && stompWanted(ownView().x); // (kickstomp: looking almost straight down; vrkick: the head)
+    k.hold       = JumpHold{};
+    k.hold.done  = !k.jump; // (kicks: only a jumping kick's leg is held out)
     k.vr         = vr;
     aimAtPress(k);
     k.foot.ground = k.groundN;
@@ -2149,16 +2345,19 @@ void frame(bool on)
         k.foot.swooshDownVolume = za::clamp(vr_flat_kick_stomp_swoosh_down.value, 0.f, 1.f);
         swoosh(k.foot.swooshDownVolume);
     }
+    // kicks: a jumping kick's leg held out through the air; the game told when it lets go (a client of another server,
+    // which cannot ask what the foot meets: at the impact, as a ground kick).
+    if (!k.stomp && !k.hold.done && t >= w.impact() && holdJump(k, w))
+    {
+        if (!k.sent && !sv.active)
+        {
+            sendBlow(k, t);
+        }
+        return;
+    }
     if (!k.sent && t >= w.impact())
     {
-        k.sent           = true;
-        k.foot.sentFrame = host_framecount; // (stomp2: the contact's frame, stompFoot())
-        // (the game's VR_FlatKick, a stomp's VR_FlatStomp: weapons.cpp's impulses)
-        Cbuf_InsertText(k.stomp ? "impulse 114\n" : "impulse 19\n");
-        if (vr_flatplay_debug.value)
-        {
-            Con_Printf("flatkick: the game told (impulse %d) at %.3f s\n", k.stomp ? 114 : 19, t);
-        }
+        sendBlow(k, static_cast<float>(vr_gametime - k.at));
     }
     if (t >= za::max(w.total(), w.impact() + za::clamp(vr_flat_kick_cam_settle.value, 0.02f, 1.f)))
     {
@@ -2496,6 +2695,7 @@ void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::
     k.posedLeg.foot   = foot - hip;
     k.posedLeg.since  = t;
     k.posedLeg.c      = phase().c;
+    k.posedLeg.e      = phase().e;
     k.posedLeg.air    = !onGround();
     k.posedLeg.hipUp  = hip.z - drawnOrigin().z;
     k.stretchMax = za::max(k.stretchMax, za::max(glm::distance(hip, knee) / thigh, glm::distance(knee, foot) / shin));
