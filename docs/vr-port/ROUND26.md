@@ -19721,7 +19721,7 @@ rope" (flatrope could not reproduce it: its walk-ins never took a rope).
 - Tests: climbhands_test.sh 2/0 (vrropes 17/0 with the new case 3: the off hand 3.x units from its palm's place on the
   rope, hanging, new check for every two-handed case; back on the pole at most 0.37 units a frame; vrtesthall 9/0, cases
   renumbered 4-5); `vr_climbhands_test <case> shots` takes a screenshot hanging. flattwohand_test 16/0. Before/after:
-  qvr-kit review/flatspear/flat_rope_spear_before_after.png. Scene flat_rope_spear.
+  review/flatspear/flat_rope_spear_before_after.png; flatprocreload base 61/4 (the same 4 fail without this change: fire x2, magempty_sng, magfire_ng); flatmelee4 9/0; rope_climb_test rope_climb/rope_hands/pole_hands pass; vr_rope_flat_test 13/0. Scene flat_rope_spear.
 
 
 ## Dying armed humanoids hold their gun, fire last shots, then let go (deathgun) (branch agent/deathgun, 2026-12-04)
