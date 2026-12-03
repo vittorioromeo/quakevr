@@ -60,6 +60,11 @@ struct Param
 // The physics side (vr_box3d_ragtool.cpp): what the tool reads of and does to the subject's ragdoll.
 namespace qvr::ragtool::physics
 {
+// (systool, sysaudit Toolgun 13) The hand's spring's holder id in box3d's physgun holds (physgunRagdollGrab): its own,
+// past every client slot (a player's physgun is his slot's: before, the tool's hand was slot 0's and took the first
+// player's physgun spring from him).
+inline constexpr int springHolder = 64;
+
 struct Show
 {
     bool  bones{true};    // each part's frame (red x, green y, blue z) and its bone, pivot to end
