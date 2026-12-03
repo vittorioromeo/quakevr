@@ -1,0 +1,12 @@
+# ad_plasma_rifle: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Arcane Dimensions' enemy-dropped
+# plasma rifle (WID_ADPLASMA, progs/v_gruntgun.mdl#adv2 -> progs/vr_adplasma.mdl, Misc/quakevr/make_adplasma.py):
+# held by an enforcer and a grunt before you, and in your hand (vr_ad_test 75).
+title AD plasma rifle: the new enemy-dropped plasma rifle, held by an enforcer, a grunt and you
+map vrragtriggers
+start 0 0 24 90
+god
+notarget
+spawnarmed monster_vr_enforcer 22 0 110 -32 0 195
+spawnarmed monster_vr_grunt 22 0 110 32 0 165
+cmd vr_ad_test 75
+hint The AD enemy-dropped plasma rifle (one-use version, not the reloadable Plasma Gun), its own low-poly model now: heavy riveted rusty steel receiver with 4 vertical side vents, glowing blue-white plasma cell visible from both sides and top, top carry handle, under-barrel foregrip block with feed pipe, ribbed copper induction coil collar, and 4 copper-tipped emitter prongs framing the glowing blue-white muzzle core. An enforcer and a grunt hold it before you, and it's in your hand too. Fire it to verify muzzle alignment and plasma bolts.
