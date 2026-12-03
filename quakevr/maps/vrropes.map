@@ -643,7 +643,7 @@
 {
 "classname" "vr_rope"
 "origin" "-200 -560 504"
-"rope_length" "420"
+"rope_length" "490"
 }
 // entity 42
 {
