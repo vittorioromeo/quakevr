@@ -20311,3 +20311,45 @@ Stage 3 of "less manual armed-humanoid posing" (1 Natural Arms, 2 Problems/Auto-
 - **Open**: the Rig Studio scenes (rigstudio_problems, rigstudio_posekeys) end "a new game started meanwhile" in runall
   under -flatscreenmode (OK in VR mode). SCNRUNSUM's "failed" count is higher than the FAIL lines (e.g. "3 run|2 failed"
   with 3 OK): a counting bug in vr_scenario.cpp's runall summary.
+
+## kicks: blunt kicks draw no blood; the jump kick's leg held out through the air (branch agent/kicks, 2026-12-04)
+
+His flat-screen notes 2026-12-03 (vrtesthall): kicks, the jump kick and the leg sweep "should be considered like blunt hits
+that don't cause bleeding", stomps still bleed; the jump kick's leg "extended for the duration that I'm in the air",
+retracted as he lands or on a hit.
+
+- **Blunt, bloodless:** the foot's melee hit (`VR_FlatKick_Melee`, vr_melee_bash.cpp) sets `hit_nobleed` for the front
+  kick and the jump kick (also the headset's `vr_kick`: same path) and skips `VR_HitBloodSplash`: no wound event, so no
+  wound, blood stream or splash; the stomp (`flatStompHit`) keeps both. The leg sweep's damage is wrapped in
+  `VR_Hit_BeginBloodless` .. `VR_Hit_End` (game `VR_LegSweep_Down`, the engine's flat sweep `hurt()`; the headset sweep
+  goes through the former). Shoves were already bloodless (`VR_Hit_Bloodless`). Head pops/limb pops by a kick's
+  damage are untouched (gore of a kill, not bleeding).
+- **Jump kick hold** (vr_flatkick.cpp `holdJump`): a kick pressed in the air reaches full extension on its usual
+  timing, then its clock stops there (`k.at` moved on each frame: the drawn leg, the body action other players see and
+  the cooldown all follow) while each frame asks the local server: the foot's path (`footPath`) against the boxes of
+  living monsters and damageable things, padded by the foot's radius plus 16 across / 4 up (a gun held out of an armed
+  grunt's box still counts) -> the blow is sent then (impulse 19: one blow, a jumping one) and the leg comes back at
+  once (straight to the retraction); the player's hull traced down his fall for the retraction's time hitting floor ->
+  let go just before touchdown, the blow sent then (a miss, or a wall in reach); `vr_flat_kick_jump_hold_max` (2 s)
+  caps it. A client of another server can't ask: its blow goes at the full extension, the leg still held till landing.
+  Settings (Debug > Tunables): `vr_flat_kick_jump_hold` 1 (Front Kick: Jumping Leg Held Out; 0 = the old timing),
+  `vr_flat_kick_jump_hold_max` 2. Ground kicks and stomps unchanged. `flatkick::jumpHold()` reports the last hold.
+- **Diagnostics:** `progs::woundEventsOn(num)` (wound events sent per entity this map); `GameReport::footWounds`
+  (flatkick), `flatlegsweep::GameReport::wounds`.
+- **Tests:** `vr_flat_kick_jump_test` 17/0 (new: the ground kick not held; the jumping kick held 19 frames fully out and
+  let go in the air with the ground near, the leg back at once, one blow; a third jumping kick with a grunt put onto the
+  held foot 4 frames in: hold ends on it in the air, one melee hit on its body, 0 wound events; the pose comparison now
+  counts the let-go's one-frame retraction offset as easing). `vr_flat_kick_disarm_test` 60/0 (+ "draws no blood" for
+  ground and jumping body kicks; runs with the hold off: its jumping kicks learn the path at the full extension).
+  `vr_flat_kick_stomp_test` 31/0 (+ the downed grunt's stomp sends a wound event). `vr_flat_legsweep_test` 27/0 (+ 31
+  sweeps, 0 wound events). flatmelee_test 12/0, tunables_test 13/0.
+- **Open:** `vr_flat_kick_tilt_test` 7/6 here with the hold off too (kick 0 times out waiting for the grunt's knockdown):
+  not from this branch as far as seen, not compared on origin/next. The bayonet item (force-grabbed loose bayonet
+  floating off the fist; point-blank flat bayonet stab) was not done: see the next note.
+- **Bayonet (not done, findings):** the loose bayonet (props.txt slot 71) is held In the Palm (grip 2). A force grab's
+  catch goes through `grip::caughtPlace` (vr_grip.cpp: its long axis along the grip channel, the handle's middle at the
+  channel point), then `palmPlace` puts its middle over the channel on the palm's skin as measured from the drawn hand
+  (`HandFrame`, measured each frame in vr_view.cpp) at the catch: likely the open/reaching hand's palm, not the fist's,
+  which is the gap in his screenshot (the knife beside the fist's thumb side). Next step: measure the caught bayonet's
+  middle against the fist's grip channel (a test placing it by force grab in flat mode) and, for a caught handled prop
+  in Palm mode, place the handle in the channel (`handlePlace`) or re-place it once the fist has closed.
