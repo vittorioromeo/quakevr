@@ -62,6 +62,10 @@ Flat-screen: reload the shotgun and the nailgun with R while holding them two-ha
 Flat-screen: with the toolgun (F7) in either hand, the physgun holds a crate; the other hand's fire (right mouse) freezes it in the air, and ALT held with the mouse slides it sideways and lifts it {tags:flatscreen} {test:toolsync_split}
 Flat-screen or VR: in coop, while one player holds a prop with the physgun, another player's physgun, scale or remove on it does nothing; Unfreeze Everything leaves the held prop alone {tags:vr,flatscreen,multiplayer,splitscreen} {test:toolsync_split}
 Flat-screen or VR: as a remote coop client, the physgun turns a held crate with your wrist like the host's does, and grabbing a ladder's rail moves the whole ladder {tags:vr,flatscreen,multiplayer} {test:toolsync_mp}
+Flat-screen or VR: In a game hosted by someone else, turn the flat mantle or the flat rope off in your own settings: it stays off for you while the host's own choice applies only to him. {tags:multiplayer,flatscreen} {test:mp_prefs}
+VR: On someone else's server, slide (the turning stick pulled down while running): your view drops and your body leans into the slide as it does when you host. {tags:vr,multiplayer} {test:mp_predictslide}
+VR: On someone else's server, take fall or lava damage: the blood at the edges of your view comes from all sides, not from one random side. {tags:vr,multiplayer} {test:mp_prefs}
+Flat-screen: Swimming at the surface of a pool, jump at a low ledge or a rope hanging in the water: you mantle onto the ledge or take the rope. {tags:flatscreen} {test:pool_ladder}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
