@@ -18193,10 +18193,14 @@ His words: "The cut end of a rope should look slightly frayed and should look li
 - **Saves:** new entity field `rope_cut` (game_fields.h 4394, a vector: x/y each end's face as its slant in whole
   degrees + where round its end it leans, z cut). A loaded part is `cut` again (climbable only where it hangs: before,
   a hung cut part was climbable everywhere after a load).
-- **Test:** `vr_rope_cut_test` 25/0 (was 17): the axe's sweep now with its blade slanted 30 degrees: the rope above's
+- **Test:** `vr_rope_cut_test` 27/0 (was 17): the axe's sweep now with its blade slanted 30 degrees: the rope above's
   bottom and the loose part's top cut at 30 +-6 (31 measured), facing apart, their other ends not, their entities'
   rope_cut the same; the strung rope's cut: straight, at the hung part's last point; then saved and loaded (save
   `vr_rope_cut_test` in the game folder): the same number of cut ends, 30-degree faces at the same ends, still cut /
   loose. `vr_rope_cut_test shots`: close-ups of both cut ends (hanging, then loose on the floor) before the save.
-- **Open:** a loose part saved lying on the floor loads collapsed to one point (make(): every point clamped to the floor
-  under its origin; pre-existing ropecut behaviour), so its ends aren't seen until something moves it.
+- **Loose parts saved as they lie** (fixed; before, one lying on the floor loaded hung from its first point, every point
+  clamped to the floor under it: squashed into one point). Just before a save's snapshot (host_cmd.c ->
+  `VR_ClimbRopeBeforeSave`, `saveShapes`) each loose cut rope's points go into its entity's new string field
+  `rope_shape` ("x y z" each, tenths; game_fields.h 4397; other ropes' cleared); make() takes them back when all are
+  there (else hangs it as before). Test: after the load the loose part's points within 1 unit of where they were, and
+  the client draws it spread out with its cut end's face (27/0).
