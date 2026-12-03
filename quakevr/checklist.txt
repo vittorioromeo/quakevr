@@ -276,6 +276,8 @@ Flat-screen or VR: shoot armed grunts dead with the shotgun: each falls still ho
 Flat-screen or VR: with last shots at chance 1 (the scene sets it), a dying grunt fires one to four wild shots as it falls, some into the floor or ceiling; they can still hit you or other monsters, and never come from an empty gun or a melee weapon. {tags:vr,flatscreen,enemies} {test:agrunt_deathgun}
 Flat-screen or VR: kill a grunt with a grenade, a headshot or a gibbing blow: it drops its gun at once, as before. {tags:vr,flatscreen,enemies} {test:agrunt_deathgun}
 VR: grab the gun from a dead grunt's hand while it still holds it: it comes into your hand at once. Settings: Combat > Armed Grunts > "Dying With Their Gun". {tags:vr,enemies} {test:agrunt_deathgun}
+Flat-screen or VR: Knock the enforcer off the lip so it hangs by both hands, then shoot one hand: that hand jerks off and it swings on the other; shoot, axe or step on the other hand and it falls; a shot in its body or legs leaves it hanging. {tags:vr,flatscreen,enemies} {test:ledge_hand_hit}
+Flat-screen or VR: A hanger knocked down to one hand doesn't put the knocked-off hand straight back on the lip (about 1.5 s first); a rocket beside its hands drops it at once, and a rocket far across the hall no longer drops other hangers. {tags:vr,flatscreen,enemies} {test:ledge_hand_hit}
 
 [13. VR: Multiplayer and splitscreen]
 ## With a second VR player

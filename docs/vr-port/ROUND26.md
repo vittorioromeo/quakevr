@@ -19868,6 +19868,41 @@ let it go."
 - `quakevr/scenarios/ad_centurion_plasma.txt`: inspection scenario spawning an enforcer and a grunt holding the Centurion's Plasma Gun (`spawnarmed ... 25`) plus one in the player's hand (`vr_ad_test 78`).
 - Verified: `build.sh mp` `built` (`clang-format` + `qvr_checks` + `genguard`); `vr_scenario validate` (`ad_centurion_plasma`: `SCNOK`, 375 files, 0 with errors); `vr_multiview_check` (`100 passed, 0 failed`); `plasma_ball_test.sh mp` (`6 passed, 0 failed`); `ad_world_test.sh mp` (`adworld PASS`); visual verification sheet `scratch/adcenturionmodel_views.png` (caught and fixed dorsal radiator slot orientation, tapered/refined claw tip glow, and added side radiator slots).
 
+## ledgebreak: hits knock a ledge-hanging ragdoll's hands off (agent/ledgebreak, 2026-12-04)
+
+His ask: when a ragdoll grabs a ledge with a hand, a stomp, a shot or a melee hit on that hand loses the grip.
+
+- **Which hits.** Every shot and blow on a ragdoll reaches `box3d::push` with where it landed (VR_ShotPush: hitscan
+  pellets and bullets, nails and other projectiles on touch; the melee's ragdoll push: axe, sword, spear, fists, kicks,
+  swung props; thrown props via vr_ragimpact). `ragactive::struck` now takes that point, the push's way and its impulse:
+  a hand in `Grip::Ledge` lets go when the point is within `vr_ragdoll_active_ledge_hit_radius` (10 units) of the outer
+  half of its forearm (mid-forearm to the hand's end), whichever part push picked, and the impulse is at least
+  `vr_ragdoll_active_ledge_hit_min` (N s; 0 = any hit; a pellet gives ~2.5, a nail 5, an axe at 5 m/s ~7). Other grips
+  (lean, grab, catch) keep the old rule (a hit on any part of that arm). A hit on the upper arm, body or legs no longer
+  drops a ledge hand (it did before: any arm part).
+- **Stomps.** `vr_box3d_ledgebreak.cpp` `ledgeStompFrame` (each physics frame, before the step): a live, non-noclip
+  player whose box is over a holding hand (within the radius, his feet within the radius of its height, not going up
+  faster than 50 u/s) knocks it off, its way down and out from under him. Server-side, so VR, flat and listen clients
+  alike; standing on the lip right over a hand counts as stepping on it.
+- **Explosions.** `blastRagdoll` weakened every active ragdoll on the level for any blast however far (the weaken came
+  before the reach check): now only a body the blast reaches. A reached body still lets go with every hand (the
+  existing "blasted" let-go), which is how explosions near the hands drop it.
+- **After a knock-off.** The hand jerks away along the hit (`vr_ragdoll_active_ledge_hit_jerk` m/s on the forearm),
+  `EnvHand::noGrabUntil` = now + `vr_ragdoll_active_ledge_hit_cooldown` (1.5 s) blocks it in `findLedge` and in a
+  living climb's re-reach (`reReach`, which otherwise put the free hand back on the lip every 0.5 s). With one hand left
+  a living hanger swings on it (and may pull up / re-reach after the cooldown); a dying one hangs out its timer; none
+  left: it falls (the climb's "lost its hold").
+- **Cvars** (vr_cvars.inc, QVR_RULE): `vr_ragdoll_active_ledge_hit` (switch), `_radius`, `_min`, `_cooldown`, `_jerk`;
+  Ragdoll Tool > Shove: five "Ledge:" rows. Debug > Tests: "Test: Knock Hands Off a Ledge" (`vr_ledgebreak_test a`).
+- **Test.** `vr_ledgebreak_test <a|b|c|d>` waits for a ragdoll holding the lip (both hands settled 0.3 s; d: one), hits
+  it through `box3d::push` with VR_ShotPush's pellet/nail numbers and the melee push's (or moves the player's feet onto a
+  hand, or `box3d::blast`), and checks the hands a few frames later. `Misc/quakevr/ragdoll/ledgebreak_test.sh`: living
+  enforcer a/b/c, living ogre a, pull-up enforcer a (the cooldown against re-reach), dying ogre d, dying knight d:
+  19 passed, 0 failed. The grunt hangs by one hand at vrtesthall's lip (its other shoulder out of reach), and dying
+  bodies there seldom get both hands on (one-hand d sequence for them). Strip: `review/ledgebreak/strip_axe_then_nail.png`
+  (both hands; the right knocked off by the axe, swinging on the left; the nail on the left: it falls).
+- Regression: ragtest 42/0, ragdoll_grab 19/0, arena_11 25/0; climb_test 25/3: the death knight never grabs in the
+  batched (undrawn) runs, also with `vr_ragdoll_active_ledge_hit 0`, and passes alone (TB_SLOW=1): not this change.
 ## altammo: armed humanoids spawn with (and pick up) alternative ammo: lava nails, multi rockets and grenades, plasma (branch agent/altammo, 2026-12-04)
 
 His words (2026-12-04): enemies spawning with alternative ammo types and using them, a configurable small chance growing with the
