@@ -9,7 +9,9 @@ pack or Arcane Dimensions map; an `mp coop|dm` line before any `bot passive|acti
 and what is given); lists the scene files no line uses (bench_* are the benchmarks').
 Also the format: no "(agent/", "Test:" / "Test scene:" outside the tag, no scratch/ qvr-agents paths or .sh names, no
 "[ ]" / "- [ ]" prefix, and the section headers in order ([New...] (a ship's unsorted lines), [Failed...] and [0. ...]
-optional, then 1, 2, 3 with no gap or duplicate). Tags (ROUND26.md, "cltags"): the file's "# Tags: a b c" line names
+optional, then 1, 2, 3 with no gap or duplicate). Sessions (cltidy3): every numbered section under a "# Session:
+Flat-screen" or "# Session: VR" line; the Flat-screen session's lines start "Flat-screen:" or "Flat-screen or VR:", the VR
+session's never "Flat-screen:". Tags (ROUND26.md, "cltags"): the file's "# Tags: a b c" line names
 them; every item line has a "{tags:a,b}" just before its {test:} with at least one of them and none other.
 `checklist_tests_check.py --lines <file>` vets only the item lines of a cl_lines file (for cl_insert.py).
 Prints "checklist_tests_check: N passed, M failed" and exits 1 on a failure."""
@@ -117,6 +119,7 @@ BAD_FORMS = [
 ]
 
 
+SESSION_PREFIX = "# Session:"  # (vr_checklist.cpp reads the same line: the menu's Session row)
 TAGS_RE = re.compile(r"\s*\{tags:([^{}]*)\}$")
 
 
@@ -197,12 +200,21 @@ def main():
     known = tag_list(os.path.join(GAME, "checklist.txt"))
     check(bool(known), "the checklist names its tags (a \"# Tags: a b c\" line)")
     per_tag = {t: 0 for t in known}
+    session = ""  # the "# Session: <name>" line above (cltidy3): the flat session's lines are flat or either-mode ones
     for raw in open(os.path.join(GAME, "checklist.txt"), encoding="utf-8-sig"):
         line = raw.strip()
+        if line.startswith(SESSION_PREFIX):
+            session = line[len(SESSION_PREFIX):].strip().lower()
+            check(session in ("flat-screen", "vr"), f"session '{session}': Flat-screen or VR")
         if line and line[0] == "[" and line[-1] == "]":
             headers.append(line)
+            check(session or line.startswith("[New") or line.startswith("[Failed"),
+                  f"section '{line}': not under a \"# Session:\" line")
         if not line or line.startswith("#") or line.startswith("//") or (line[0] == "[" and line[-1] == "]"):
             continue
+        flat = line.startswith("Flat-screen:") or line.startswith("Flat-screen or VR:")
+        check(session != "flat-screen" or flat, f"Flat-screen session: not a Flat-screen line: {line[:80]}")
+        check(session != "vr" or not line.startswith("Flat-screen:"), f"VR session: a Flat-screen line: {line[:80]}")
         for p in line_problems(line, known, need_tags=True):
             check(False, f"{p}: {line[:80]}")
         for t in line_tags(line):

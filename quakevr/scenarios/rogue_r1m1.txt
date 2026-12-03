@@ -1,0 +1,6 @@
+# rogue_r1m1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): Dissolution of Eternity's first map
+title Dissolution of Eternity's first map
+campaign rogue
+map r1m1
+god
+notarget

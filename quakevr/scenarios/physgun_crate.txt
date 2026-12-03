@@ -1,0 +1,9 @@
+# physgun_crate: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a crate to lift with the physgun, a shotgun to switch to
+title Physgun: a crate to lift, freeze and drop, a shotgun in the other hand
+map vrtesthall
+god
+notarget
+give "Toolgun" main
+give "Shotgun" off
+spawn "Wooden Crate" 100 0
+spawn "Wooden Crate" 100 60

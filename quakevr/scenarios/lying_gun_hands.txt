@@ -9,4 +9,6 @@ spawn "Nailgun" 40 0
 spawn "Shotgun" 40 -30
 spawn "Heavy Revolver" 40 -60
 spawn "Bayonet" 30 -45
+cmd give n 100
+cmd give s 40
 hint Without picking them up: strike the super shotgun's barrels from above (it breaks open) and from below (it shuts); grip the nailgun's magazine by its end and draw it out; bring a bayonet to the shotgun's muzzle (it goes on); hold a shell at a lying shotgun's port (it loads). Open the revolver in your hand, drop it, then drop rounds into its open cylinder.

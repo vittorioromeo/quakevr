@@ -1,0 +1,9 @@
+# mp_coop_enforcer: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a coop game: a nailgun bot, an enforcer to kill with your shotgun
+title Coop drops: the bot has the nailgun, you don't; an enforcer to kill
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+give "Shotgun" main
+bot passive 96 60 "Nailgun"
+spawn "Enforcer" 320 0

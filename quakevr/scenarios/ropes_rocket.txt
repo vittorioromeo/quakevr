@@ -1,0 +1,6 @@
+# ropes_rocket: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a rope to walk into with the rocket launcher in both hands
+title Ropes: walk into one with the rocket launcher held two-handed, then jump off
+map vrropes
+god
+notarget
+give "Rocket Launcher" main
