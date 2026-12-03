@@ -1,0 +1,24 @@
+# humscheme_lineup: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The armed humanoids' colours by
+# their weapon's ammo class (ROUND26.md, "nailgrey"; quakevr/humlook.txt): shotgun regular, nails grey, cells blue, rockets
+# red, poison green, flame orange. Grunts in front, enforcers behind them, knights at the back; you notarget, so they wait.
+# The flamethrower and the poison sprayer need Arcane Dimensions mounted.
+title Weapon colours: grunts, enforcers and knights with shotguns, nail weapons, rockets, lightning, flame and poison
+map vrtesthall
+start -100 0 25 0
+god
+notarget
+spawn "Armed Grunt: Shotgun" 170 145 0 180
+spawn "Armed Grunt: Nailgun" 170 87 0 180
+spawn "Armed Grunt: Rocket Launcher" 170 29 0 180
+spawn "Armed Grunt: Thunderbolt" 170 -29 0 180
+spawn "Armed Grunt: Flamethrower" 170 -87 0 180
+spawn "Armed Grunt: Poison Sprayer" 170 -145 0 180
+spawn "Armed Enforcer: Shotgun" 270 120 0 180
+spawn "Armed Enforcer: Nailgun" 270 60 0 180
+spawn "Armed Enforcer: Super Nailgun" 270 0 0 180
+spawn "Armed Enforcer: Rocket Launcher" 270 -60 0 180
+spawn "Armed Enforcer: Thunderbolt" 270 -120 0 180
+spawnarmed monster_vr_knight 6 0 370 60 0 180
+spawnarmed monster_vr_knight 4 0 370 0 0 180
+spawnarmed monster_vr_knight 7 0 370 -60 0 180
+hint Each humanoid's uniform and backpack take its weapon's colour: shotguns as they were, the nailguns gunmetal grey (desaturated, a little darker, not washed out), the rocket launcher red, the thunderbolt blue, the flamethrower orange, the poison sprayer green. Walk round them to see their backpacks: a nail one's pack is grey too. Tune the grey in Debug > Tools > Texture Studio (Weapon Category: Nails; Strength is the desaturation).
