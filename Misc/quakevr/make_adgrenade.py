@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+# make_adgrenade.py -- Arcane Dimensions' grenade soldier's launcher (WID_ADGRENADE, "Grenade Soldier's Launcher",
+# progs/v_gruntgun.mdl#adv1) as a model of its own, built from the author's mockup (review/grenademodel/mockup.webp;
+# Vittorio, 2026-12-04: accepted as it is, with his rules from the rocket launcher's: an empty muzzle, nothing showing
+# through an opening, a small pistol grip under it like the other guns so it poses the same way):
+#   progs/vr_adgrenade.mdl   one mesh, one skin painted here texel by texel in the Quake palette
+# Its normal map is baked from it as our other models' are: python Misc/quakevr/bake_normals.py vr_adgrenade.mdl
+# (progs/vr_adgrenade.mdl_0_norm.png; vr_walltorch.cpp VR_ModelSkinName finds it under "#adv1").
+#
+# The gun: a short, wide octagonal iron barrel with a thick riveted brass ring at its open muzzle (an octagonal bore,
+# dark and empty, closed deep inside), a riveted collar behind it; a wider drum with a red painted band and a riveted
+# ring at its back, a riveted strap under it; a square iron carry handle on top (two arches and a rail); a chamfered
+# rear block with a block on top; the skeleton stock (a riveted arm sloping back from the block, a thin top bar, the
+# butt plate, a lower bar) with a red-brown wrapped grip angled under it; the small pistol grip under the drum's back
+# and a trigger. Low poly, faceted (8-sided lathes, boxes and bars), detail painted (rust, brass, rivets, the band,
+# the wraps).
+#
+# Laid in the AD rifle variants' model space (vr_adgunart.cpp: +x the barrel, +z up, +y the gun's left; the pistol grip
+# about the origin as the burst rifle's is, its bottom about z -4) and packed from the same corner (x -29.9,
+# y -6.170675, z -4.6), so slot 27's weapon settings (shared with the rocket and plasma soldiers' guns: its grip, its
+# muzzle anchor 33.15 0.02 8.08) and the armed humanoids' grips hold it as they held the old recoloured rifle. The
+# corner bounds it: the muzzle ring's flats are 6 from the axis (y >= -6.17).
+#
+# Each part is drawn from the mockup's side view (x 570..1058, y 367..568; the muzzle right) in its pixels: along the
+# barrel KX units a pixel, across it KR (the barrel's width is the corner's; its length the slot's muzzle: the mockup's
+# proportions stretched a little along it, the front barrel 3.8 units longer).
+#
+# Usage: python Misc/quakevr/make_adgrenade.py [--out progs folder] [--skin preview.png]
+
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import genguard  # noqa: E402
+import make_fuelguns as fg  # noqa: E402  (its Build: lathes, rings, boxes, bars on a shelf-packed atlas; its paint)
+from make_fuelguns import edged, hash2, mix, rusty, shade, vnoise  # noqa: E402
+from mdlgen import write_mdl  # noqa: E402
+
+REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
+CORNER = fg.CORNER
+fg.DENSITY = 4.0  # texels a unit (the fuel guns' 3: this one is seen close in the hand)
+fg.SKIN_W = 320
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Paint (make_fuelguns.py's: colours 0..1, `at` the surface's place).
+
+IRON = (0.29, 0.25, 0.22)  # (darker than painted on a screen: Quake's model light brightens a skin up to twice)
+RUST = (0.42, 0.25, 0.14)
+BRASS = (0.62, 0.40, 0.19)
+BRASS_RUST = (0.40, 0.23, 0.12)
+RIVET = (0.80, 0.58, 0.30)
+
+
+class Quantizer(fg.Quantizer):
+    """make_fuelguns.py's, without the olive greens (48..63) and the blues (208..223): rusty iron and brass only ever
+    take the palette's browns, greys and reds."""
+
+    def __init__(self):
+        super().__init__()
+        for k in ("", "y"):
+            self.sets[k] = [i for i in self.sets[k] if not (48 <= i < 64 or 208 <= i < 224)]
+
+
+fg.Quantizer = Quantizer  # (Build.skin's)
+
+
+def rivets(c, at, count, row=0.5, every=2.4):
+    """make_fuelguns.py's rivets, brass: `count` round a band (in its row `row`), or one every `every` units along a
+    face."""
+    D = fg.DENSITY
+    if "theta" in at:
+        u = at["theta"] * count
+        du = (u - round(u)) * (2 * math.pi * at["r"] / count) * D
+        dv = (at["t"] - row) * at["seg"] * D
+    else:
+        u = at["a"] / every
+        du = (u - round(u)) * every * D
+        dv = (at["b"] - at["h"] * row) * D
+    d = du * du + dv * dv
+    if d < 2.0:
+        return shade(RIVET, 1.2 if du + dv < 0 else 0.85)
+    if d < 4.2 and du + dv > 0:
+        return shade(c, 0.45)  # its shadow
+    return c
+RED = (0.62, 0.12, 0.07)
+WRAP = (0.50, 0.22, 0.13)
+WRAP_DARK = (0.20, 0.09, 0.05)
+SOOT = (0.07, 0.06, 0.05)
+
+
+def iron(x, y, seed=1):
+    return rusty(x, y, base=RUST, iron=IRON, seed=seed, redness=0.66)
+
+
+def brass(x, y, seed=6):
+    return rusty(x, y, base=BRASS_RUST, iron=BRASS, seed=seed, red=(0.50, 0.26, 0.12), redness=0.7)
+
+
+def m_iron(x, y, at):
+    return edged(iron(x, y), at)
+
+
+def m_iron_rivets(n, row=0.5, every=2.4):
+    def f(x, y, at):
+        return rivets(edged(iron(x, y, 2), at), at, n, row=row, every=every)
+    return f
+
+
+def m_brass(x, y, at):
+    return edged(brass(x, y), at)
+
+
+def m_brass_rivets(n, row=0.5, every=2.4):
+    def f(x, y, at):
+        return rivets(edged(brass(x, y), at), at, n, row=row, every=every)
+    return f
+
+
+def m_brass_rivets2(every=2.4):
+    """A face's rivets in two rows (the stock's plates)."""
+    def f(x, y, at):
+        c = edged(brass(x, y, 7), at)
+        return rivets(rivets(c, at, 0, row=0.25, every=every), at, 0, row=0.75, every=every)
+    return f
+
+
+def m_drum(red_from, red_to):
+    """The drum: rusty iron, its seams, a red band painted round it from s `red_from` to `red_to` (chipped)."""
+    def f(x, y, at):
+        c = iron(x, y, 3)
+        s = at["s"]
+        if red_from <= s <= red_to:
+            n = vnoise(x / 2.0, y / 2.0, 41)
+            if n > 0.22:  # (chips: the iron under it)
+                c = shade(mix(RED, RUST, 0.25 * vnoise(x / 5.0, y / 5.0, 42)), 0.85 + 0.3 * hash2(x, y, 43))
+            edge = min(s - red_from, red_to - s) * fg.DENSITY
+            if edge < 1.0:
+                c = shade(c, 0.6)
+        # (a dark seam down each facet's edge)
+        th = at["theta"] * 8.0
+        if abs(th - round(th)) * 2 * math.pi * at["r"] / 8.0 * fg.DENSITY < 0.7:
+            c = shade(c, 0.6)
+        return edged(c, at)
+    return f
+
+
+def m_wrap(period):
+    """The red-brown cord wrapped round the stock's grip: bands `period` units apart, a dark gap between them, each
+    lit along its top."""
+    def f(x, y, at):
+        u = (at["s"] / period) % 1.0
+        if u < 0.16:
+            return shade(WRAP_DARK, 0.9 + 0.2 * hash2(x, y, 51))
+        c = mix(WRAP, (0.62, 0.32, 0.18), vnoise(x / 2.0, y / 2.0, 52) * 0.5)
+        k = 1.15 if u < 0.4 else (0.8 if u > 0.85 else 1.0)
+        return shade(c, k * (0.9 + 0.2 * hash2(x, y, 53)))
+    return f
+
+
+def m_bore(x, y, at):
+    """The bore's inside: soot, darkest deep in."""
+    k = 0.8 + 0.3 * vnoise(x / 3.0, y / 3.0, 61)
+    return shade(mix(SOOT, (0.16, 0.11, 0.08), 0.35 * hash2(x, y, 62)), k)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The launcher (the mockup's side view: the pistol grip's middle at x 790 the origin, the barrel's line at y 462).
+
+KX = 0.11  # units a mockup pixel along the barrel
+KR = 0.086  # units a mockup pixel across it
+GX, GY = 790.0, 462.0
+AXIS_Z = 8.08  # the barrel's line (slot 27's muzzle anchor's height)
+MUZZLE_X = 33.25  # the mouth's face (the anchor 0.1 inside it)
+FRONT_PX, BARREL_PX = 1058.0, 937.0  # the muzzle's face, the barrel's back (the barrel stretched between them)
+EXT = MUZZLE_X - (FRONT_PX - GX) * KX
+OCT = math.cos(math.pi / 8)  # an octagon's flats' distance from its axis, its corners' 1
+
+
+def X(px):
+    return (px - GX) * KX + (EXT if px > BARREL_PX + 1 else 0.0)
+
+
+def Z(py):
+    return AXIS_Z - (py - GY) * KR
+
+
+def R(px):
+    return px * KR
+
+
+def F(px):
+    """An octagon's corner radius for its flats `px` mockup pixels from the axis."""
+    return R(px) / OCT
+
+
+def launcher():
+    b = fg.Build()
+    a = (0.0, 0.0, AXIS_Z)
+    ax = (1.0, 0.0, 0.0)
+    S = 8
+    ph = 0.0  # (flats on top, the sides and the bottom)
+
+    def lathe(profile, **kw):
+        b.lathe(a, ax, profile, S, phase=ph, **kw)
+
+    def ring(s0, s1, ri, ro, bev, mat, mat_side):
+        """A collar round the barrel's line (Build.ring's, its flats lined up with the drum's)."""
+        lathe([(s0, ri, mat_side), (s0, ro - bev, mat_side), (s0 + bev, ro, mat), (s1 - bev, ro, mat_side),
+               (s1, ro - bev, mat_side), (s1, ri, None)])
+
+    # The muzzle: the ring (its back face, a bevel, its riveted outside, its riveted face), the bore (its walls back to
+    # a sooty end deep inside: dark, empty).
+    r_ring, r_bore, bev = F(70), F(46), 0.5
+    m0, m1 = X(1022), X(1058)
+    bore_end = X(960)
+    lathe([(m0, F(56), m_brass), (m0, r_ring - bev, m_brass), (m0 + bev, r_ring, m_brass_rivets(16)),
+           (m1 - bev, r_ring, m_brass), (m1, r_ring - bev, m_brass_rivets(16, 0.5)), (m1, r_bore, m_bore),
+           (bore_end, r_bore, m_bore), (bore_end, 0.0, None)])
+    # The barrel, the collar behind it (riveted), the drum's front face out to it.
+    lathe([(X(930), F(56), m_iron), (m0 + 0.1, F(56), None)])
+    ring(X(900), X(937), F(50), F(62), 0.35, m_brass_rivets(12), m_brass)
+    # The drum (its red band), the riveted ring at its back.
+    lathe([(X(790), F(58), m_drum(X(847), X(872))), (X(902), F(58), None)])
+    ring(X(777), X(797), F(50), F(62), 0.35, m_brass_rivets(12), m_brass)
+    # The rear block (chamfered at its back), the block on it.
+    lathe([(X(738), 0.0, m_iron), (X(738), F(40), m_iron), (X(748), F(54), m_iron_rivets(8)), (X(779), F(54), None)])
+    b.abox((X(744), -R(22), Z(424)), (X(772), R(22), Z(398)), [m_iron, m_iron, m_iron_rivets(0, 0.5, 1.6),
+                                                               m_iron_rivets(0, 0.5, 1.6), None, m_iron])
+    # The strap under the drum (riveted), the pistol grip under its back (raked back a little: the burst rifle's
+    # grip's place, about the origin, its bottom at z -4), its trigger.
+    b.abox((X(780), -R(27), Z(528)), (X(902), R(27), Z(506)), [m_brass, m_brass, m_brass_rivets(0, 0.5, 2.2),
+                                                               m_brass_rivets(0, 0.5, 2.2), m_brass, None])
+    gy, gt, gb = 1.25, Z(526), -4.0
+    b.box([(-2.3, -gy, gb), (-2.3, gy, gb), (-1.5, gy, gt), (-1.5, -gy, gt),
+           (0.7, -gy, gb), (0.7, gy, gb), (1.5, gy, gt), (1.5, -gy, gt)],
+          [m_iron, m_iron, m_iron, m_iron, m_brass, None])
+    b.beam((3.6, 0.0, gt - 0.1), (3.1, 0.0, gt - 1.9), 0.3, 0.3, fg.m_dark)
+    # The carry handle: two arches across the gun (their legs on the drum, a bar across their tops) and the rail
+    # between them along its top.
+    top0, top1 = Z(383), Z(367)
+    leg_y0, leg_y1 = R(19), R(29)
+    for cx in (X(791), X(877)):
+        hw = 0.8
+        b.abox((cx - hw, -leg_y1, top0), (cx + hw, leg_y1, top1), m_iron)
+        for sy in (-1, 1):
+            b.abox((cx - hw, sy * leg_y0, Z(400)), (cx + hw, sy * leg_y1, top0), [m_iron, m_iron, m_iron, m_iron, None,
+                                                                              None])
+    b.abox((X(791) + 0.8, -R(10), top0 + 0.15), (X(877) - 0.8, R(10), top1), [None, None, m_iron, m_iron, m_iron,
+                                                                              m_iron_rivets(0, 0.5, 2.0)])
+    # The skeleton stock: the riveted arm sloping back and up from the rear block, the thin bar to the butt's top, the
+    # butt plate, the lower bar from the butt's foot to the wrapped grip's foot.
+    # (the stock as the mockup's, its pixels KR units along too: compact, its bars thick)
+    def XS(px):
+        return X(740) + (px - 740) * KR * 1.05
+
+    side = (0.0, 1.0, 0.0)
+    b.bar((XS(752), 0.0, Z(438)), (XS(676), 0.0, Z(416)), side, R(25), R(22), m_brass_rivets2(1.8))
+    b.bar((XS(684), 0.0, Z(418)), (XS(598), 0.0, Z(430)), side, R(19), R(14), m_brass_rivets(0, 0.5, 2.0))
+    b.bar((XS(586), 0.0, Z(418)), (XS(592), 0.0, Z(538)), side, R(25), 1.9, m_brass_rivets2(1.9))
+    b.bar((XS(596), 0.0, Z(522)), (XS(650), 0.0, Z(552)), side, R(19), R(17), m_brass_rivets(0, 0.5, 2.0))
+    # The wrapped grip (from its foot up into the arm), iron caps at its ends.
+    g0, g1 = (XS(642), 0.0, Z(550)), (XS(714), 0.0, Z(436))
+    d = fg.norm(fg.sub(g1, g0))
+    L = math.sqrt(fg.dot(fg.sub(g1, g0), fg.sub(g1, g0)))
+    rg = R(23)
+    rc = rg * 1.15
+    b.lathe(g0, d, [(0.0, 0.0, m_iron), (0.0, rc, m_iron), (0.9, rc, m_iron), (0.9, rg, m_wrap(1.15)),
+                    (L - 0.9, rg, m_iron), (L - 0.9, rc, m_iron), (L, rc, None)], S, up=(1.0, 0.0, 0.0), phase=ph,
+            dens=1.4)
+    return b, {"muzzle_av": (MUZZLE_X, 0.0, AXIS_Z), "pistol grip": (0.0, 0.0, (gt + gb) / 2),
+               "drum's front, under (off hand)": (X(890), 0.0, Z(528)), "handle": (X(834), 0.0, Z(375))}
+
+
+def main():
+    args = sys.argv[1:]
+    out_dir = os.path.join(REPO, "quakevr", "progs")
+    preview = None
+    if "--out" in args:
+        i = args.index("--out")
+        out_dir = args[i + 1]
+        del args[i:i + 2]
+    if "--skin" in args:
+        i = args.index("--skin")
+        preview = args[i + 1]
+        del args[i:i + 2]
+    path = os.path.join(out_dir, "vr_adgrenade.mdl")
+    guard = genguard.Guard("make_adgrenade.py", [path])
+    b, anchors = launcher()
+    skin, pal = b.skin()
+    write_mdl(path, b.mesh, [skin], "gun", origin=CORNER)
+    lo = [min(v[0][k] for v in b.mesh.verts) for k in range(3)]
+    hi = [max(v[0][k] for v in b.mesh.verts) for k in range(3)]
+    print("%s: %d triangles, %d vertices, skin %dx%d, box %s .. %s" % (
+        os.path.basename(path), len(b.mesh.tris), len(b.mesh.verts), fg.SKIN_W, b.mesh.skin_h,
+        " ".join("%.2f" % v for v in lo), " ".join("%.2f" % v for v in hi)))
+    for k, v in anchors.items():
+        print("  %s %.4f %.4f %.4f" % (k, *v))
+    if preview:
+        from PIL import Image
+        im = Image.new("RGB", (fg.SKIN_W, b.mesh.skin_h))
+        im.putdata([tuple(int(c * 255) for c in pal[i]) for i in skin])
+        im.resize((fg.SKIN_W * 2, b.mesh.skin_h * 2), Image.NEAREST).save(preview)
+    guard.finish()
+
+
+if __name__ == "__main__":
+    main()

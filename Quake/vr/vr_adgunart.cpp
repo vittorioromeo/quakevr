@@ -82,8 +82,11 @@ const glm::vec3 pilotAt{31.2f, 0.f, 5.6f};
 // comes into the fitting at its back (on the tank's line, z 9.1), leaving backwards and a little down.
 // The pyro's flamethrower likewise (review/flamemodel): its hose fitting at its back (z 9.7), its pilot light's pipe
 // along the top of the bell's neck (the model's own flame card there too, the particles flickering over it).
-constexpr const char* plasmaModel = "progs/vr_adplasma.mdl";
-constexpr const char* poisonModel = "progs/vr_poisonsprayer.mdl";
+// The grenade soldier's launcher likewise (Misc/quakevr/make_adgrenade.py, review/grenademodel): its pistol grip about
+// the origin, its open muzzle's face at x 33.25 round the slot's muzzle anchor (33.15 0.02 8.08), its bore empty.
+constexpr const char* plasmaModel  = "progs/vr_adplasma.mdl";
+constexpr const char* grenadeModel = "progs/vr_adgrenade.mdl";
+constexpr const char* poisonModel  = "progs/vr_poisonsprayer.mdl";
 const glm::vec3       poisonInletAt{-6.1f, 0.f, 9.095f};
 const glm::vec3       poisonInletDir{-0.9f, 0.f, -0.44f};
 constexpr const char* flameModel = "progs/vr_flamethrower.mdl";
@@ -1813,6 +1816,8 @@ const char* ownModelFile(const char* name)
 {
     switch (variantOf(name))
     {
+        case Grenade:
+            return grenadeModel;
         case Plasma:
             return plasmaModel;
         case Fumigator:
