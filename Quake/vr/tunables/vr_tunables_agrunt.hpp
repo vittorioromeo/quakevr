@@ -186,6 +186,7 @@ inline constexpr Tunable vr_agrunt_ragfire_first{"vr_agrunt_ragfire_first", "0.5
 inline constexpr Tunable vr_agrunt_ragfire_reload{"vr_agrunt_ragfire_reload", "1", tunableValue("1")};
 inline constexpr Tunable vr_agrunt_ragfire_cone{"vr_agrunt_ragfire_cone", "35", tunableValue("35")};
 inline constexpr Tunable vr_agrunt_ragfire_steer{"vr_agrunt_ragfire_steer", "12", tunableValue("12")};
+inline constexpr Tunable vr_agrunt_ragfire_corr{"vr_agrunt_ragfire_corr", "1", tunableValue("1")};
 inline constexpr Tunable vr_agrunt_ragfire_rate{"vr_agrunt_ragfire_rate", "1", tunableValue("1")};
 inline constexpr Tunable vr_agrunt_ragfire_error{"vr_agrunt_ragfire_error", "5", tunableValue("5")};
 inline constexpr Tunable vr_agrunt_ragfire_aim{"vr_agrunt_ragfire_aim", "0.8", tunableValue("0.8")};
@@ -196,7 +197,7 @@ inline constexpr Tunable vr_agrunt_ragfire_lift{"vr_agrunt_ragfire_lift", "40", 
 inline constexpr Tunable vr_agrunt_ragfire_head{"vr_agrunt_ragfire_head", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_agrunt_ragfire_downmax{"vr_agrunt_ragfire_downmax", "12", tunableValue("12")};
 #else
-extern Tunable tunables[3088]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3092]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_agrunt_second_reach = tunables[81];
 inline constexpr Tunable& vr_agrunt_atk_stand = tunables[82];
 inline constexpr Tunable& vr_agrunt_pose_lod = tunables[365];
@@ -374,15 +375,16 @@ inline constexpr Tunable& vr_agrunt_ragfire_first = tunables[2990];
 inline constexpr Tunable& vr_agrunt_ragfire_reload = tunables[2991];
 inline constexpr Tunable& vr_agrunt_ragfire_cone = tunables[2992];
 inline constexpr Tunable& vr_agrunt_ragfire_steer = tunables[2993];
-inline constexpr Tunable& vr_agrunt_ragfire_rate = tunables[2994];
-inline constexpr Tunable& vr_agrunt_ragfire_error = tunables[2995];
-inline constexpr Tunable& vr_agrunt_ragfire_aim = tunables[2996];
-inline constexpr Tunable& vr_agrunt_ragfire_held = tunables[2997];
-inline constexpr Tunable& vr_agrunt_ragfire_wrist = tunables[2998];
-inline constexpr Tunable& vr_agrunt_ragfire_torso = tunables[2999];
-inline constexpr Tunable& vr_agrunt_ragfire_lift = tunables[3000];
-inline constexpr Tunable& vr_agrunt_ragfire_head = tunables[3015];
-inline constexpr Tunable& vr_agrunt_ragfire_downmax = tunables[3087];
+inline constexpr Tunable& vr_agrunt_ragfire_corr = tunables[2994];
+inline constexpr Tunable& vr_agrunt_ragfire_rate = tunables[2995];
+inline constexpr Tunable& vr_agrunt_ragfire_error = tunables[2996];
+inline constexpr Tunable& vr_agrunt_ragfire_aim = tunables[2997];
+inline constexpr Tunable& vr_agrunt_ragfire_held = tunables[2998];
+inline constexpr Tunable& vr_agrunt_ragfire_wrist = tunables[2999];
+inline constexpr Tunable& vr_agrunt_ragfire_torso = tunables[3000];
+inline constexpr Tunable& vr_agrunt_ragfire_lift = tunables[3001];
+inline constexpr Tunable& vr_agrunt_ragfire_head = tunables[3019];
+inline constexpr Tunable& vr_agrunt_ragfire_downmax = tunables[3091];
 #endif
 
 } // namespace qvr

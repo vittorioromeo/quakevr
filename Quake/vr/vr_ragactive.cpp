@@ -5431,9 +5431,10 @@ void aim(State&           s,
     Aim& a = s.aim;
     if (!a.on)
     {
-        a.from  = now;
-        a.arm   = -1;
-        a.local = glm::vec3{0.f};
+        a.from     = now;
+        a.arm      = -1;
+        a.local    = glm::vec3{0.f};
+        a.followOn = false;
     }
     a.on       = true;
     a.until    = now + static_cast<double>(za::max(hold, 0.f));
@@ -5781,7 +5782,8 @@ void driveJoints(DriveWork& w, State& s, const Parts& p, const Context& c)
         const float most      = s.friction +
                                 k * s.cap[i] * torque * gg.torque * za::max(aimed ? aimArmDrive : liftDrive, goalDrive);
         const float hertz     = za::min(hertzAt1 * gg.hertz * za::sqrt(k) * armDrive, maxHertz * armDrive);
-        const float jointDamping = damping * gg.damping;
+        // (a goal's joint with its own felt damping ratio: raggoals' Goal::damping, the weight below it counted)
+        const float jointDamping = goalBone && s.goals.zeta[i] > 0.f ? s.goals.zeta[i] : damping * gg.damping;
         if (bone.joint == ragdoll::Joint::Ball)
         {
             const glm::quat q = ragpose::clampSwingTwist(ragpose::toJoint(bone, s.target[i]),

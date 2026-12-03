@@ -49,6 +49,8 @@ using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
+constexpr float kCorrNear = 8.0f; // deg: its aim's correction learns fully while its gun is this near its target,
+constexpr float kCorrFar = 20.0f; // ... not at all past this (it lets go of it instead)
 } // namespace
 
 namespace qc
@@ -345,13 +347,22 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	reach = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_aim);
 	// float aimed = 0;
 	aimed = 0.0f;
+	// float c = fw * to;
+	c = qdot (fw, to);
+	// float ang = atan2(vlen(to - fw * c), c) * 57.29578;
+	ang = bi::atan2 (qbi::vlen (to - (fw * c)), c) * 57.2957802f;
 	// if(reach > 0)
 	if (reach > 0.0f)
 	{
 		// vector corr = g.vr_ag_rf_corr + (to - fw) * min(1, VR_AG_RF_CORR_RATE * frametime);
+		// (ragfirespring: its correction learns at vr_agrunt_ragfire_corr per s (was VR_AG_RF_CORR_RATE, 3) and only while
+		// its gun is near its target (within kCorrNear, none past kCorrFar): measured, learning while its arm swung round wound it up and drove the
+		// gun past its aim, then slowly off it (an enforcer's 10 deg drifting to 40 over 2 s); far off, it lets go of it
+		// as fast (a new way to you: the old miss no longer its)
 		v0 = E (g_)->vr_ag_rf_corr;
-		v1 = to - fw;
-		v1 = v1 * qbi::min_ (1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * G->frametime);
+		const float learn = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_agrunt_ragfire_corr.value) * G->frametime);
+		const float nearBy = qbi::min_ (1.0f, qbi::max_ (0.0f, (kCorrFar - ang) / (kCorrFar - kCorrNear))); // (eased: no switch)
+		v1 = (to - fw) * (learn * nearBy) - v0 * (learn * (1.0f - nearBy));
 		corr = v0 + v1;
 		// if(vlen(corr) > VR_AG_RF_CORR_MOST)
 		if (qbi::vlen (corr) > G->VR_MELEE_POMMEL_SWORD_)
@@ -385,10 +396,6 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		                        barrel,
 		                        E (t)->origin + E (t)->view_ofs);
 	}
-	// float c = fw * to;
-	c = qdot (fw, to);
-	// float ang = atan2(vlen(to - fw * c), c) * 57.29578;
-	ang = bi::atan2 (qbi::vlen (to - (fw * c)), c) * 57.2957802f;
 	// vr_ag_rf_ang = ang;
 	G->vr_ag_rf_ang = ang;
 	// vr_ag_rf_ang_at = time;

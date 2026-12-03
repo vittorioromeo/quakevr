@@ -5806,6 +5806,7 @@ vr_agrunt_ragfire_first|2|Tunables|Ragfire: First Shot|Advanced Settings > Debug
 vr_agrunt_ragfire_reload|2|Tunables|Ragfire: Reload Time|Advanced Settings > Debug > Tunables > Ragfire: Reload Time
 vr_agrunt_ragfire_cone|2|Tunables|Ragfire: Cone|Advanced Settings > Debug > Tunables > Ragfire: Cone
 vr_agrunt_ragfire_steer|2|Tunables|Ragfire: Shot Turn|Advanced Settings > Debug > Tunables > Ragfire: Shot Turn
+vr_agrunt_ragfire_corr|2|Tunables|Ragfire: Aim Correction|Advanced Settings > Debug > Tunables > Ragfire: Aim Correction
 vr_agrunt_ragfire_rate|2|Tunables|Ragfire: Fire Rate|Advanced Settings > Debug > Tunables > Ragfire: Fire Rate
 vr_agrunt_ragfire_error|2|Tunables|Ragfire: Aim Error|Advanced Settings > Debug > Tunables > Ragfire: Aim Error
 vr_agrunt_ragfire_aim|2|Tunables|Ragfire: Arm Reach|Advanced Settings > Debug > Tunables > Ragfire: Arm Reach
@@ -5822,6 +5823,9 @@ vr_raggoals_gravity|2|Tunables|Ragfire Goals: Weight Carried|Advanced Settings >
 vr_raggoals_drive|2|Tunables|Ragfire Goals: Drive|Advanced Settings > Debug > Tunables > Ragfire Goals: Drive
 vr_raggoals_gun_gravity|2|Tunables|Ragfire Goals: Gun Weight Carried|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Weight Carried
 vr_raggoals_gun_motor|2|Tunables|Ragfire Goals: Gun Motor|Advanced Settings > Debug > Tunables > Ragfire Goals: Gun Motor
+vr_raggoals_gun_damping|2|Tunables|Ragfire Goals: Downed Aim Damping|Advanced Settings > Debug > Tunables > Ragfire Goals: Downed Aim Damping
+vr_raggoals_gun_follow|2|Tunables|Ragfire Goals: Downed Aim Speed|Advanced Settings > Debug > Tunables > Ragfire Goals: Downed Aim Speed
+vr_raggoals_torso_motor|2|Tunables|Ragfire Goals: Torso Motor|Advanced Settings > Debug > Tunables > Ragfire Goals: Torso Motor
 vr_raggoals_roll|2|Tunables|Ragfire Goals: Roll To Aim|Advanced Settings > Debug > Tunables > Ragfire Goals: Roll To Aim
 vr_raggoals_roll_gain|2|Tunables|Ragfire Goals: Roll Gain|Advanced Settings > Debug > Tunables > Ragfire Goals: Roll Gain
 vr_raggoals_pivot|2|Tunables|Ragfire Goals: Swivel To Aim|Advanced Settings > Debug > Tunables > Ragfire Goals: Swivel To Aim
@@ -7648,6 +7652,7 @@ vr_ar_play_scale|2|Animation Recorder|Scale|Advanced Settings > Debug > Animatio
 |2|Debug - Automation & Self-Tests|Armed Grunts: Reach for a Lying One's Weapon|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Reach for a Lying One's Weapon
 |2|Debug - Automation & Self-Tests|Armed Grunts: Dual Wielder Disarmed|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Dual Wielder Disarmed
 |2|Debug - Automation & Self-Tests|Armed Grunts: Downed One Always Gets Up|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Downed One Always Gets Up
+|2|Debug - Automation & Self-Tests|Armed Grunts: Downed Aim Springiness|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Downed Aim Springiness
 |2|Debug - Automation & Self-Tests|Ogres: Friendly Fire|Advanced Settings > Debug > Automation & Self-Tests > Ogres: Friendly Fire
 |2|Debug - Automation & Self-Tests|Armed Grunts: Friendly Fire|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Friendly Fire
 vr_agrunt_ik_debug|2|Debug - Automation & Self-Tests|Armed Grunts: Grip Distances|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Grip Distances
