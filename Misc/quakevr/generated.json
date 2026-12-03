@@ -1,4 +1,20 @@
 {
+ "Misc/quakevr/models_src/adplasma/adplasma_color.png": {
+  "sha256": "a05566996a5c38e0d8538e846982e1336c534ef68d43acfd08ea92736892c4e4",
+  "by": "make_adplasma.py"
+ },
+ "Misc/quakevr/models_src/adplasma/adplasma_emissive.png": {
+  "sha256": "1bacbfdb0f4dae2c217a2bdfeec4173324468418876bfee275fec55e66c1848a",
+  "by": "make_adplasma.py"
+ },
+ "Misc/quakevr/models_src/adplasma/adplasma_height.png": {
+  "sha256": "ca048894ac3c7b6a64c0e606b1a71a30bfaa4015bd3a121709b407c0a6346a74",
+  "by": "make_adplasma.py"
+ },
+ "Misc/quakevr/models_src/adplasma/adplasma_normal.png": {
+  "sha256": "ef4f828309c94de4e2c9c93b40e839c242b9a544f17bf6a5084bbc8f60f7cadf",
+  "by": "make_adplasma.py"
+ },
  "quakevr/data/beastarmour.txt": {
   "sha256": "ca2165a5a498804b8e537e9e0d6961cb1cf9e4ea964c94584c21dd14344ca0ba",
   "by": "make_beastarmour.py"
@@ -686,6 +702,14 @@
  "quakevr/progs/v_widowmaker.mdl": {
   "by": "widowmaker.blend",
   "source": "Misc/quakevr/models_src/widowmaker/widowmaker.blend"
+ },
+ "quakevr/progs/vr_adplasma.mdl": {
+  "sha256": "973464ff0f6eed8081ad388b9ff33d1bd65ebd3f3dd9f283af36ea290e6ede86",
+  "by": "make_adplasma.py"
+ },
+ "quakevr/progs/vr_adplasma.mdl_0_norm.png": {
+  "sha256": "5b6980fd19b6edd44cda97b7d0656d74c819a02c3391855739c9e2f7f684b243",
+  "by": "make_adplasma.py"
  },
  "quakevr/progs/vr_adrifle_base.mdl": {
   "by": "vr_adrifle_base.blend",

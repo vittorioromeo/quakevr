@@ -30,6 +30,7 @@
 // docs/vr-port/archive/ROUND21.md, "Wall torches you can take").
 
 #include "vr_agarmor.hpp"
+#include "vr_adguns.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_limbmodel.hpp"
@@ -693,10 +694,18 @@ extern "C" byte* VR_DerivedModelFile(const char* name, unsigned int* path_id)
     return out;
 }
 
-// Mod_LoadAllSkins: the name a model's external skins are found by (progs/ogre.mdl_0.tga): the flame's are id's torch's.
+// Mod_LoadAllSkins: the name a model's external skins/normal maps are found by (progs/ogre.mdl_0_norm.png).
 extern "C" const char* VR_ModelSkinName(const char* name)
 {
-    return modelmeta::identifyPath(name) == modelmeta::Id::VrtorchFire ? wallModelName : name;
+    if (modelmeta::identifyPath(name) == modelmeta::Id::VrtorchFire)
+    {
+        return wallModelName;
+    }
+    if (const char* adOwn = qvr::adguns::ownModelFile(name))
+    {
+        return adOwn;
+    }
+    return name;
 }
 
 extern "C" qmodel_t* VR_SharedSkinsSource(const char* name)

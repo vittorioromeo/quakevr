@@ -19136,6 +19136,29 @@ fought on with a melee pickup: far fewer shots.
   grunt now rises elsewhere ("rises through its get-up after 4.7 s"), so the spot is no longer its rise spot: the test
   should stand him on the grunt's own spot (a QC hook), not done.
 - **vr_seat_test: not looked at** (out of budget).
+## staggerbal: staggered humanoids keep their balance (branch agent/staggerbal, 2026-12-04)
+Design and numbers: RAGDOLL_GOALS.md section 6, "Stagger balance". A planted leg's knee is worked from where its hip
+should be (it bears the weight; the beaten grunt's 54% sag at its 2nd step was this), steps put down where they got to
+at the floor's height there, the pin follows the lower foot's floor and lets down for a wide stride, longer carry-sized
+strides, a steady one's stance widening, and its torso counter-lean, level head and wheeling free arms as raggoals goals.
+New tunables (Debug > Ragdoll Tool > Stagger and Balance): Legs Bear Weight (`vr_ragdoll_active_stagger_legs` 1.5),
+Stride (`..._stride` 1.3), Counter-Lean (`..._counterlean` 18), Head Steady (`..._head` 0.5). Readout: the `gait:` line's
+`gap` (vr_knockdown_debug 1). Strips: review/staggerbal/grunt_steady_front_{before,after}.png.
+- ragdoll_stagger backpedal 12/0 (all six monsters; the grunt's beaten case was the old FAIL), steady 12/0, lip 1/0.
+  `saved` (not in the default cases): steady passes, beaten "staggered and fell" fails; both failed on origin/next.
+  "taken" left to testdebt.
+- Second pass (the coordinator's: steps too small, feet sliding, floating): a carried gait (steps timed and sized by the
+  carry, the trailing foot in turn), planted feet anchored at their end, the swing foot carried along its way, the gap
+  measured at the foot's lowest point; a tug keeps its old footing. Stride 17-24 -> 28-34 u, slide 10-19 -> 2.4-4.1 u a
+  step, gap on the step 6.6/9.6 -> 0.3/2.6 u mean (table: RAGDOLL_GOALS.md section 6). Scenes stagger_grunt,
+  stagger_enforcer, stagger_xbow.
+- Tests (second pass): ragdoll_stagger backpedal, steady, rates 12/0, getup 12/0, judo 6/0, lost 1/0; saved 1/1 and taken
+  0/1 (both fail on origin/next; taken is testdebt's). agrunt 0-99: 91/5 in the batch (66, 71 fail alone on origin/next
+  too; 74, 82, 85 pass alone), 100+: 138/3 (203, 232 fail on origin/next too; 258's rocket launcher depth 3.23 u has no
+  stagger in it: its shove-down is the topple, the same number with the new legs and goals off). Arena 20/0. SP twice:
+  the same vr_physics_hash; a listen server: the same outcome and gait.
+- Open: the two-handed gun's off hand letting go and regripping (needs the second grip plumbed into the ragdoll drive);
+  slopes (none on the maps used); the enforcer off the step still has a frame or two of a foot past the lip (14.9 u).
 
 ## Checklist in two sessions, the Session row (branch agent/cltidy3, 2026-12-04)
 
@@ -19196,3 +19219,14 @@ small pistol grip underneath like the other guns'.
   your hand, vr_ad_test 73).
 - Review: review/rocketmodel/compare.png (the mockup's side, front, lying and first-person views beside offline renders,
   the side at the same scale; in-game flat shots), ingame_thirdperson_vr.png, ingame_flat_fp_fire_chase.png.
+## adplasmamodel: AD enemy-dropped plasma rifle model & textures (agent/adplasmamodel, 2026-12-03)
+
+- Added deterministic generator `Misc/quakevr/make_adplasma.py` (tracked via `genguard`) building Arcane Dimensions' one-use enemy-dropped plasma rifle (`WID_ADPLASMA`, `progs/v_gruntgun.mdl#adv2` -> `progs/vr_adplasma.mdl`) from `plasma_mockup.jpg`, leaving the reloadable AD Plasma Gun (`v_plasma.mdl#vr`, slot 35) untouched.
+- Geometry: single mesh, single material, **624 triangles**, **1272 vertices**, clean non-overlapping UVs tightly packed onto **256x256** (`shelf_y=245/256`, **85.3% fill**). Matches every mockup landmark: raked rusty buttplate + stock rods, knurled dark iron pistol grip + trigger, riveted rear collar, open-sided/top glowing blue-white plasma cell bay with crackling electric arcs, top carry handle + rear conduit bar, vented front receiver (4 vertical side slots), stepped under-barrel foregrip + lower feed pipe, 5-ribbed copper induction coil collar, and recessed emitter chamber with glowing central core framed by 4 diagonal copper-tipped prongs.
+- Scale & anchors (`CORNER = (-29.9, -6.170675, -4.6)` matching `v_gruntgun.mdl` / slot 27): box `-15.58 -3.43 -2.64 .. 35.12 3.43 13.38`; muzzle core `(33.44, 0.0, 7.74)` (matches slot 27 `muzzle_av` `33.15, 0.02, 8.08` without moving `#adv0`/`#adv1`), prong tips `(34.94, 0.0, 7.74)`, foregrip `(11.88, 0.0, -0.53)`, pistol grip `(-0.26, 0.0, 0.35)`.
+- Textures (all 256x256 PNG):
+  - `quakevr/progs/vr_adplasma.mdl` (embedded 256x256 Quake-palette skin with fullbright blue-white indices 244/245/246/254).
+  - `quakevr/progs/vr_adplasma.mdl_0_norm.png` (256x256 RGBA: OpenGL tangent-space normal map + height in alpha).
+  - `Misc/quakevr/models_src/adplasma/adplasma_color.png`, `adplasma_emissive.png`, `adplasma_height.png`, `adplasma_normal.png`.
+- Engine wiring: `Quake/vr/vr_adgunart.cpp` (`ownModelFile` + `variantFile` loads `progs/vr_adplasma.mdl` for `Plasma`), `Quake/vr/vr_adguns.hpp` (`ownModelFile`), `Quake/vr/vr_walltorch.cpp` (`VR_ModelSkinName` redirects `#adv2` to `progs/vr_adplasma.mdl` so `vr_adplasma.mdl_0_norm.png` loads in-game). Added `quakevr/scenarios/ad_plasma_rifle.txt`.
+- Verified: `build.sh mp` -> `built` (clang-format + `qvr_checks` pass); `vr_scenario validate` 347 files / 0 with errors; `vr_multiview_check` 100/0; `plasma_ball_test.sh` pass; visual inspection of all 4 texture maps and in-game views (`scratch/adplasmamodel_views.png`) against `plasma_mockup.jpg`.
