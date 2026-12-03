@@ -147,6 +147,8 @@ constexpr Set grabSets[static_cast<int>(GrabKind::Count)] = {
 // words 2026-12-02: "a weird generic sound that sounds like a bouncing ball or trampoline": the stone kick's soft_h).
 constexpr Set plantSet = {{"vr/step_boot1.wav", "vr/step_boot2.wav", "vr/step_boot3.wav", "vr/step_boot4.wav", "vr/step_boot5.wav"}, 5};
 constexpr Set thudSet  = {{"vr/step_thud1.wav", "vr/step_thud2.wav", "vr/step_thud3.wav", "vr/step_thud4.wav", "vr/step_thud5.wav"}, 5};
+// (ropecut) A rope cut by a blade: its fibres ripped (the worn backpack's rip).
+constexpr Set ropeCutSet = {{"vr/pack_rip.wav"}, 1};
 // clang-format on
 
 // How loud each material's recordings play (their loudness is matched by weight in make_physics_sounds.py).
@@ -206,6 +208,7 @@ struct PhyssoundState
     Indices           grabs[static_cast<int>(GrabKind::Count)];
     Indices           plants; // (plantSet, thudSet)
     Indices           thuds;
+    Indices           ropeCuts; // (ropeCutSet)
     za::Vector<Body>  bodies;   // by edict number
     za::Vector<int>   scraping; // the props scraping now
     za::Vector<Hit>   hits;     // this frame's, the hardest per prop
@@ -601,8 +604,9 @@ void precache()
     {
         g = Indices{};
     }
-    state.plants = Indices{};
-    state.thuds  = Indices{};
+    state.plants   = Indices{};
+    state.thuds    = Indices{};
+    state.ropeCuts = Indices{};
     if (!progs::bindings().isVrProgs || sv.state != ss_loading)
     {
         return;
@@ -621,6 +625,7 @@ void precache()
     }
     precacheSet(plantSet, state.plants);
     precacheSet(thudSet, state.thuds);
+    precacheSet(ropeCutSet, state.ropeCuts);
 }
 
 int precacheOne(const char* name)
@@ -1061,6 +1066,16 @@ bool ropeEmit(int rope, const Set& set, Indices& ind, float volume, const glm::v
 }
 
 } // namespace
+
+void ropeCut(int rope, const glm::vec3& at)
+{
+    const float volume = master();
+    if (volume <= 0.f || !sv.active || rope <= 0)
+    {
+        return;
+    }
+    (void)ropeEmit(rope, ropeCutSet, state.ropeCuts, za::min(volume, 1.f), at, jitter());
+}
 
 void ropeGrab(edict_t* player, const glm::vec3& at, int rope, RopeMaterial material)
 {

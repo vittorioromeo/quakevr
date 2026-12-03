@@ -17842,6 +17842,7 @@ release, his ironwail.cfg exec'd, 182 settings changed), the second press's fram
 - **Seen, not changed:** with vr_flat_upscale DLSS (his config) the Scaling rows' dlss::unavailableReason() starts DLSS
   (3 s in the mock) when that page is first built, also by Search or the warm-up, even in a headset session.
 - Tests: savecfg_test.sh 2/0; Misc/quakevr/menu_paths.txt was already stale on origin/next (15 new rows, 0 gone).
+## holdpoint: a gun carried by a hotspot stabs; a stuck weapon gripped anywhere is held there, in and out (branch agent/holdpoint, 2026-12-03)
 
 ## wpnany: a lying gun's magazine knocked out, a bloody dagger stays bloody as a bayonet, rounds back into the pouch (branch agent/wpnany, 2026-12-03)
 
@@ -17875,6 +17876,126 @@ back in the pouch".
   blade from attach::kinds' tip and base) and the embed path to take a prop that is no weapon. The attached dagger's
   blood is not yet checked by a test (vr_test_attachblood is there for one). A holstered gun's magazine is not knocked
   (no entity). Reloading a gun lying on a table (a magazine brought to its well with no hand on the gun) is not done.
+His VR notes (vrtesthall_2026-12-03_01-14-05): "if you're holding it precisely from a hotspot ... it doesn't seem to
+stick"; (01-18-32) "allow the player to unstick ... the weapon from that outer position without jumping automatically
+to the handle"; (01-19-11) "From the exact point where they were holding it while they were unembedding it".
+
+- Cause of (a), not the code path: hotspot carry and free carry are the same carry (FOREGRIP_CARRIED, VR_Melee_FreeLine).
+  The free line ran from the handle to the muzzle anchor (weapondrawnpose 4/5); the bayonet rule makes the far end the
+  blade end, so a hand on the pump (next to the muzzle) struck with an end at the hand: a plain hit. Now a striking
+  attachment's line runs on to its own tip (attachinfo(model, kind, 2)'s forward offset past the muzzle along the line),
+  wherever the gun is held. This also makes the off-grip nailgun stab stick (wpnstate's open item).
+- (b) Grip on a stuck weapon: VR_Embed_Grip marks a hand farther than vr_weapon_grab_anywhere_min from its handle
+  (physics::handAtWeaponHandle: the lying weapon's handle measure, reversed handles included) off its grip
+  (vr_hold_offgrip); it still pulls by the handle's rules (VR_Embed_SetG0 uses the hand's own place). VR only.
+  The view's pin snaps to a grip hotspot only within twohand::gripTakeUnits (its bias no longer counted).
+- (b) Out: VR_Embed_Free asked weapongrabspot, but an embed-holding hand recorded no ground spot (the tracked hand is
+  off the drawn one while pulling): handle. Now updateGroundSpots first records the pinned hold
+  (view_detail::embedPinGroundSpot: anywhere, the weapon as it lies from the hand's pinned pose), so it is carried where
+  the hand held it (the release ease brings hand and weapon to the controller).
+- (c) not done: an embedded gun's magazine is not grabbable yet (the mock has no "mag" on a stuck gun either).
+- Test vr_systems_test 45 (vr_holdpoint_test.cpp; Debug > Systems Tests > Hold Points; vrtesthall): pump and anywhere
+  carry (stab sticks, marked off grip, out still carried, pump 12.6 kept), grab mid (held off its handle, out carried),
+  grab handle (by handle, out by grip): 26/0. propbayonet (23) 36/0. wpnstate (41) 62/1 here and 62/1 on origin/next:
+  there the nailgun off-grip stab fails, here it sticks and the sword off-grip stab after it fails (not traced).
+- Open: the "anywhere" carry came out 3 units off where it held it (12.0 vs 9.0); a palm grip mid-shotgun lands on
+  the pump hotspot (within 5.5 units); the embedded magazine (c).
+## Arm-swing sprint: in the tutorial panels, a leniency, real gunfire only; crouching slows every stick speed (branch agent/armsprint3, 2026-12-03)
+
+His notes (follows "armrun" and "armsprint2"): vrtesthall_2026-12-03_00-50-25 "make this an option that is shown also in the
+tutorial panels ... a general leniency multiplier ... part of the basics"; 00-54-25 "make this not detect grips, only actual
+gunfire ... add an option ... customizable advanced setting"; 00-56-21 "when I was crouching in real life, the movement speed
+was the same as standing up ... check if this is something specific to the Armswing Sprint ... make crouch move slower by
+default and add an option to tweak the speed multiplier".
+- **His values shipped** (his tunables.cfg; Debug > Tunables, Locomotion > Arm-Swing Sprint): Base Speed 0.5 -> 0.3, Ramp Up
+  0.6 -> 0.3 s, Ramp Down 0.8 -> 0.6 s, Least Pump Speed 0.3 -> 0.25 m/s, Least Pump Travel 0.05 -> 0.55 m (its slider now
+  goes to 1 m), Slowest 0.6 -> 0.3 Hz, Fastest 5 -> 8 Hz, Alternation 0.6 -> 0.55, Swing Line Share 0.5 -> 0.35, Pumps to
+  Start 2 -> 1, Grace 0.5 -> 0.6 s.
+- **Tutorial panels**: the "Moving" page (vrtutorial's settings room, vrstart's pavilion: pageTutorialMoving) shows Arm-Swing
+  Sprint and Sprint Leniency (headset only).
+- **Sprint Leniency** `vr_armrun_leniency` (new, archived, default 1, 0.25..4): VR Settings > Locomotion (basic), the
+  tutorial panel and Advanced > Movement > Locomotion. vr_armrun.cpp limits(): at leniency l the least pump speed, travel and
+  swing-line share are divided by l, the slowest swing l times slower and the fastest l times faster, the alternation's margin
+  over one hand alone (0.5) divided by l (never one hand alone), the pumps to start divided by l (at least 1), the grace l
+  times longer. The readout shows it.
+- **Real gunfire only**: the trigger no longer pauses the detector (it was `client::attacking`: any trigger press, a grab
+  with the trigger, the axe). A real shot is the server's QVR_SVC_FIRED for the local player (QC VR_WeaponFired: guns and
+  stream weapons, never melee): vr_weaponfx.cpp parseFired calls `armrun::fired(hand)`. Only with **Firing Stops the
+  Sprint** `vr_armrun_firestop` (new, archived, default 0; Advanced > Movement > Locomotion) a hand that fired in the last
+  0.5 s pauses it ("firing"), as before on shots alone. Holding or grabbing a prop or a melee weapon no longer pauses it
+  (armsprint2's "holding a prop" pause removed): the hand holding it swings as any other (a prop carried in one hand pumps
+  with its arm; one carried in both moves the hands together, which never counts). Climbing, reloading, a held foe and
+  two-handed aiming still pause it. Test: the axe held with the trigger pressed and Firing Stops the Sprint on still
+  sprints (the axe checked still in hand). A held-crate case was tried (impulse 241's test spawn 107 held, and
+  vr_mock_hand_to onto a spawned Wooden Crate) but the mock never ended up holding the crate, so it is not in the test.
+- **Crouching**: not the arm-swing sprint's alone. The crouch slowing (vr_crouch_speed, on) was only a cap, Crouched Speed
+  (`vr_crouch_speed_scale` 0.75) times sv_maxspeed = 240: running was slowed, but the walk (200) and the arm-swing sprint's
+  base (236 at his 0.3; 260 at the old 0.5) are under it, so in every mode walking crouched moved as fast as standing. Now a
+  headset's real crouch also multiplies every speed the stick asks by Crouched Speed (vr_hull.cpp crouchStick, eased with
+  the crouch's share; 1 lying down, the crawl has its own): SV_AirMove scales the wish by `VR_CrouchStickScale` after
+  `VR_CrouchSpeedMax`, and the prediction's rules carry it (`pmove::Rules::crouchStick`, sent with the rules, used on the
+  walking stick in pmove). Crouched: walk 150, arm-swing base 195 (test values 0.5) / 177 (his 0.3), sprint 240. The cap and
+  the stealth AI's quiet cap stay. A flat screen's crouch key keeps the cap alone (unchanged; flatmove_test's headset/flat
+  ratio at a run is the same). Crouched Speed stays on Advanced > Movement > Locomotion, its help says what it does now.
+- **Test** `vr_armrun_test` (run.sh <tree> -Script "map vrtesthall; vr_armrun_test" -QuitOn "armrun test: [0-9]+
+  passed"): now pins its own thresholds and speeds (armsprint2's: his tweaks never move its cases) and puts them back. New
+  cases: small slow swings (1.2 s, 3 cm) stay at the base at leniency 1 and reach the sprint at 2.5; the nailgun firing
+  (impulse 156, 22 shots seen) never stops the sprint with Firing Stops the Sprint off; on, it holds the base, paused
+  "firing"; the trigger held on the axe (impulse 152, no shot) with it on still sprints; his shipped values with a full
+  0.3 m swing sprint; the server's ground speed walking standing 200, crouched for real (the mock head at 0.9 m) 150, the
+  arm-swing base crouched 195 of 260, the sprint crouched 240 of 320. 32 passed, 0 failed.
+- Also run: mp_predict 31/0, flatmove_test.sh 10/0, vr_worldui_map_test nobuttons on vrstart 27/0, crawl_test 17/1 (the
+  known "stick standing" one: it walks 200 at the shipped Default Speed Walk, not this change).
+- menu_paths.txt regenerated (the three new rows).
+- Not judged: real swings and real crouching in a headset. His Least Pump Travel 0.55 m asks for big swings (a hand's travel
+  along the line each half swing); Sprint Leniency 2 halves it.
+
+## Ropes: everything physical pushes them by its shape; blades cut them (experimental) (branch agent/ropes, 2026-12-03)
+
+His VR notes 2026-12-03 01:05-01:09 (vrropes): "your hand, any small prop, big prop weapon body should be able to push the
+rope around like any other physics prop" / "an experimental option on by default that allows the player to cut ropes with
+bladed weapons ... remind me to test it".
+
+- **Pushes by shape (vr_rope_shapes 1).** Before, a rope was pushed only at its points (16 units apart): by bodies' boxes
+  and a 3-unit sphere per hand; a sword, a spear or a small prop passed between two points, and a held weapon or carried
+  thing not at all. Now every Box3D body pushes it along its pieces by its real convex shape (`box3d::ropeTouchers`,
+  vr_box3d_api.cpp: the props, what a hand carries, corpses, chunks, and the hands' reach bodies: the open hand or fist,
+  the held weapon's drawn hull, another player's weapon capsule), and so do the hands' spheres. Each piece against each
+  shape: GJK (`b3ShapeDistance`) for a touch, and a shape cast of the piece from where it stood before the frame's move
+  (`b3ShapeCast`) so a swing faster than the rope is thick carries the piece ahead of it instead of passing through
+  (vr_climbrope_touch.inc `pieceTouch`, `pushPiece`: the push shared by the piece's two points, each taking the body's
+  speed along it). Players' and monsters' boxes push as before. A moving Box3D body near a sleeping rope wakes it.
+  A climber's empty hands still hold rather than push; his weapon pushes other ropes (and cuts his own).
+- **Cutting (vr_rope_cut 1, experimental; vr_rope_cut_speed 150 units/s across the rope).** A held weapon's shape meeting
+  a rope (not a chain or pole) fast enough, with its sharp part, cuts it there: pointed blades (weapons.txt embed 1:
+  swords, dagger, lance) past their Blade From (else the sword kind's 0.27 of the hand-to-tip line), edged ones (embed 2:
+  axes) past 55%, the chainsaw past 30%, a bayonet or attached dagger past 85%; blunt weapons never
+  (vr_climbrope_touch.inc `sharpAt`). The cut (vr_climbrope_cut.inc `cutRope`, after the frame's ropes): the part above
+  keeps the rope's entity, shorter; the part past it gets a new vr_rope entity, hung from the old far end when that was
+  held (a strung rope: it swings down from there; its points turned round so its top is that anchor), else loose (nothing
+  pinned, its entity following its first point). A rip (vr/pack_rip.wav, physsound::ropeCut) and brown particles.
+- **Climbable from its state.** A cut rope's piece is climbable only if the rope is held at one end and the piece hangs
+  within vr_rope_cut_climb_angle (50) of upright under its top (`cutClimbable`, in findGrab): a horizontal rope cut that
+  swings down to hang becomes climbable; one lying on the floor or slanting isn't. A loose part is never climbed.
+  Ropes never cut are as before.
+- **Holding the part that falls.** `climb::ropeSplit` (vr_climb.cpp): a hold past the cut goes with the part: on a hung
+  part his grips move onto it (s counted from its new top) and he rides it next frame (a Tarzan swing: hang under a
+  strung rope, cut behind you); on a loose part the grip lets go and that hand carries the loose rope (its point pinned to
+  the hand while the grip is held). A free hand gripping near a loose rope's point also takes it (`takeLoose`).
+- **Saves:** the cut rope's fields are rewritten (rope_length, no target/rope_end, rope_pinned 0); a loose part has
+  rope_pinned -1 (made loose again on load). Holds and carries are not saved.
+- **vrropes:** a CUT ME rope south-west of the start (-200 -560, 420 long), and the TARZAN gap south-east: two platforms
+  96 high (steps up the west one), a rope strung from the west one (200 -680 170) up to a high anchor over the east one
+  (500 -680 420). Added at the end of the entity list (earlier entities keep their numbers); vr_rope_test's map counts
+  updated (15 ropes, 8 pinned, 4 monkey traverses). Scenario `ropecut`.
+- **Menu:** Climbing: Everything Pushes Ropes, Blades Cut Ropes (Experimental), Rope Cut Speed.
+- **Test:** `vr_rope_cut_test` (vrropes, fast mode, counted frames; made-up blades in `testTouchers` sweep made ropes): a
+  thin blade at 600 u/s pushes a rope ahead without cutting it; a gun as fast pushes and doesn't cut; the axe at 100
+  pushes and doesn't cut; at 600 it cuts at its head, the loose part falls and can't be climbed, the part above can; a
+  level strung rope cut near its start hangs from the far end and swings down 100+ units, then hanging is climbable; one
+  strung just over the floor, cut, isn't climbable where it lies. 17/0.
+- **Open:** the rider handover (climb::ropeSplit) and the loose carry are not covered by an automated test (they need a
+  real climber with the mock hands): his VR test. Chains are never cut (metal). A thrown blade doesn't cut (held only).
 ## floorcal: Floor Calibration (touch the floor) and the Pose Data Recorder (2026-12-03)
 
 His words (vrtesthall 00:59-01:03): "sometimes it feels like the floor offset is not precise. So my feet and my hands are
@@ -18004,3 +18125,19 @@ damage").
   before (the off-grip nailgun and sword stabs, holdpoint's).
 - **Open**: a held stab with a loose bayonet does not embed (VR_Embed_Try takes hand weapons only); the bayonet is a
   prop, not a weapon. props.txt's version was not bumped for the new key (a saved slot 71 keeps its old damage).
+## holdpoint (follow-up): exact carry, test 41's reset, a stuck gun's magazine pulled by hand (branch agent/holdpoint, 2026-12-03)
+
+- Test 41's off-grip sword stab failing on this branch was a test-order knock-on (the nailgun case now sticks, so the
+  sword was dropped from a different hand pose): each wpnstate case now starts from the standing mock hands; 69/0.
+- The anywhere carry was ~3 u off the held point: the pin took the hand's *drawn* pose on its own weapon (a free grip's
+  fit sits ~3 u off the controller). The pole note now keeps the controller too, and the stuck weapon's ground spot is
+  recorded from it: the handle comes out 9.0 / 12.6 u from the hand, as held (test 45 checks within 0.5 u).
+- (c) A gun stuck in a body held by its handle: the view gives that hand the stuck gun's magazine box
+  (vr_view_weapon.cpp embeddedMagazines, hands::State::magBoxEmbedded; the hand's own box, the drawn-offset shifts and
+  the magazine grip spot skip it), so the other, empty hand on it is on HS_MAGAZINE and the mock's `mag` target finds
+  it. Server: VR_Reload_MagFrame's pull runs again inside VR_PropFire's bracket for the other hand's stuck gun (a
+  file-scope re-entry flag skips the frame's top: the eject button, the hits); the grip press on the magazine is not a
+  second hand on the gun (wpnthrow_handtouch_ent_hand); the magazine just pulled is not re-seated at once into that gun
+  as a gun lying about (VR_Reload_PropRound; re-seating goes the in-hand way, VR_Reload_HeldFrame's bracket). Knocking
+  it out by a hit stays wpnany's (VR_Reload_HitFrame). Test 45 case "magazine": 33/0 (the mock's moves made instant
+  for it: vr_mock_hand_glide is timed in real time).

@@ -1483,7 +1483,7 @@ void endView(hands::State& s, const Drawn& d)
         {
             s.grip2H[h] -= drawn[h];
         }
-        if (s.magBoxValid[h])
+        if (s.magBoxValid[h] && !s.magBoxEmbedded[h]) // (not a stuck gun's: holdpoint)
         {
             s.magBox[h][0] -= drawn[h]; // (its attached magazine: grips and hits on it are the tracked hands')
         }

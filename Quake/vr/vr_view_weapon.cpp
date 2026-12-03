@@ -64,6 +64,7 @@
 #include "vr_flycam.hpp"
 #include "vr_geom.hpp"
 #include "vr_nailslide.hpp"
+#include "vr_client.hpp"
 #include "vr_cvars.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "tunables/vr_tunables_misc_r.hpp"
@@ -1403,7 +1404,7 @@ void magazineBox(hands::State& s, int hand, const view::ViewEntity& ve, qmodel_t
 // Whether the empty other hand is on the magazine of the gun in `hand` (hands::State::onMagazine: its hotspot
 // HS_MAGAZINE next frame, gripping there holds it): holding it two-handed, or within Pull Reach of its box and nearer
 // it than the gun's chosen grip (held by its handle) or its handle (carried).
-void magazineHand(hands::State& s, int hand, bool carried)
+void magazineHand(hands::State& s, int hand, bool carried, bool stuck = false)
 {
     const int other = 1 - hand;
     bool      on    = false;
@@ -1413,8 +1414,10 @@ void magazineHand(hands::State& s, int hand, bool carried)
     {
         // (As tracked: the drawn hand and gun are held out of each other, vr_body_collide.)
         const float d = boxDistance(s.magBox[hand],
-                                    s.pos[other] - selfcollide::drawnOffset(other) + selfcollide::drawnOffset(hand));
-        const bool  chosenMag = magSpot()[hand] >= 0 && chosenGrip()[hand] == magSpot()[hand];
+                                    s.pos[other] - selfcollide::drawnOffset(other) +
+                                        (stuck ? glm::vec3{0.f}
+                                               : selfcollide::drawnOffset(hand))); // (a stuck gun: not moved with the drawn hand)
+        const bool chosenMag = magSpot()[hand] >= 0 && chosenGrip()[hand] == magSpot()[hand];
         if (vr_reload_debug.value >= 3.f)
         {
             Con_Printf(
@@ -1426,14 +1429,14 @@ void magazineHand(hands::State& s, int hand, bool carried)
                 chosenGrip()[hand],
                 magSpot()[hand]);
         }
-        if (s.grip2HValid[hand] && chosenMag && twohand::helping(other))
+        if (!stuck && s.grip2HValid[hand] && chosenMag && twohand::helping(other))
         {
             on = true; // (held two-handed by it)
         }
         else if (d <= za::max(vr_reload_pull_reach.value, 0.f))
         {
             on = true;
-            if (s.grip2HValid[hand] && chosenGrip()[hand] >= 0 && !chosenMag)
+            if (!stuck && s.grip2HValid[hand] && chosenGrip()[hand] >= 0 && !chosenMag)
             {
                 on = false; // (nearer the gun's other grip)
             }
@@ -1591,7 +1594,7 @@ void magazineSpot(const WeaponFrame& wf)
     const int       slot    = wf.slot;
     const bool      carried = wf.carried;
     magSpot()[hand]         = -1;
-    if (s.magBoxValid[hand] && !magSlidingOut(hand) && !carried && model && slot >= 0)
+    if (s.magBoxValid[hand] && !s.magBoxEmbedded[hand] && !magSlidingOut(hand) && !carried && model && slot >= 0)
     {
         for (int i = 0; i < weapons::maxHotspots && magSpot()[hand] < 0; i++)
         {
@@ -2077,7 +2080,10 @@ void setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool flo
 
     // Its loading port (a gun held by its handle or carried; vr_reload_mode 3): where a round from the ammo pouch goes in.
     placeLoadPort(wf, portOpen);
-    magazineBox(s, hand, ve, model, floating);
+    if (!s.magBoxEmbedded[hand]) // (holdpoint: a stuck gun's, held by its handle: embeddedMagazines)
+    {
+        magazineBox(s, hand, ve, model, floating);
+    }
 
     if (model && slot >= 0 && !carried) // a carried gun has no aim
     {
@@ -2101,7 +2107,10 @@ void setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool flo
     printGrips(wf, hsFrame);
     placeCarried(wf);
     chooseGrip(wf);
-    magazineHand(s, hand, carried);
+    if (!s.magBoxEmbedded[hand])
+    {
+        magazineHand(s, hand, carried);
+    }
 
     // Just drawn from a holster: eased from its holstered pose into the hand (vr_drawblend.cpp; drawn only, the muzzle
     // and the grips above are its real place).
@@ -2122,6 +2131,52 @@ void setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool flo
 
     // Morphing from the other ammo's model (vr_weapon_morph_time): that one too, where it would be held, going out.
     placeMorph(wf, frame);
+}
+
+// holdpoint (c) (his VR note: an embedded nailgun's magazine should be pullable): the hand holding a gun stuck in a body
+// by its handle has that gun's magazine box, as a gun in the hand has its own (magazineBox: the stuck gun's magazine in,
+// client::EntityVr::noMag), and the other, empty hand on it is on its magazine (magazineHand): it grips and pulls it out
+// as from the gun in the hand (QC VR_Reload_MagFrame through VR_PropFire's bracket). (The mock's
+// "vr_mock_hand_to <hand> mag" finds it there too.)
+void embeddedMagazines()
+{
+    hands::State& s = hands::current();
+    for (int hand = 0; hand < 2; hand++)
+    {
+        const int       stat = cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_EMBEDMAIN : protocol::STAT_QVR_EMBEDOFF];
+        const int       num  = stat > 0 ? embedStatEnt(stat) : 0;
+        const entity_t* e    = num > 0 && num < cl_max_edicts && embedStatHandle(stat) ? &cl_entities[num] : nullptr;
+        const client::EntityVr* net = e ? client::entityVr(num) : nullptr;
+        const MagMount* mount = e && e->model && e->model->type == mod_alias &&
+                                        !(s.magBoxValid[hand] && !s.magBoxEmbedded[hand]) && // (its own gun's: never)
+                                        magazinesShown() && !flatplay::active() && !(net && net->noMag)
+                                    ? magMountFor(e->model)
+                                    : nullptr;
+        MagShape        shape;
+        if (!mount || !magazineShape(*mount, view::viewModel(mount->model), shape))
+        {
+            if (s.magBoxEmbedded[hand])
+            {
+                s.magBoxValid[hand]    = false;
+                s.onMagazine[1 - hand] = false;
+            }
+            s.magBoxEmbedded[hand] = false;
+            continue;
+        }
+        view::ViewEntity gun;
+        gun.ent            = *e;
+        gun.visible        = true;
+        gun.netEntity      = num;
+        glm::vec3(&box)[4] = s.magBox[hand];
+        box[0]             = view::modelPoint(gun, shape.centre);
+        for (int i = 0; i < 3; i++)
+        {
+            box[i + 1] = view::modelPoint(gun, shape.centre + shape.axis[i] * shape.half[i]) - box[0];
+        }
+        s.magBoxValid[hand]    = true;
+        s.magBoxEmbedded[hand] = true;
+        magazineHand(s, hand, false, true);
+    }
 }
 } // namespace view_detail
 

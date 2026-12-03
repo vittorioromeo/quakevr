@@ -3578,6 +3578,11 @@ constexpr float crouchSpeedEaseTime = 0.25f;
 constexpr float crouchSpeedQuiet    = 0.9f;
 float           crouchEye[crouchSlots]{};
 float           crouchSlowShare[crouchSlots]{};
+// A headset's real crouch also scales every speed the stick asks (armsprint3, his note vrtesthall_2026-12-03_00-56-21:
+// "when the player is crouched in real life, then the movement should be a little bit slower"; the cap alone, 0.75 of
+// the run, never slowed the walk or the arm-swing sprint's base): per client, the stick's multiplier crouchSpeedMax left
+// (1 standing .. vr_crouch_speed_scale fully crouched; 1 lying, the crawl's own, and for a flat screen's crouch key).
+float crouchStick[crouchSlots]{}; // seat-shared: the server's, by client slot
 // A flat-screen player (-flatscreenmode: .vr_flatscreen) stands with his eyes at Quake's viewheight, under the tallest
 // crouched box's top, so his eyes cannot say how crouched he is (they slowed him standing: 260 of 320, crouched 240):
 // his crouch key does (updateCrouch's flatscreenCrouch: Left Ctrl, or +flatcrouch, held), and his box kept crouched
@@ -5725,6 +5730,7 @@ void beforeLoad()
         crouchBox[i]       = 0.f; // (each map starts standing)
         crouchEye[i]       = 0.f;
         crouchSlowShare[i] = 0.f;
+        crouchStick[i]     = 1.f;
         crouchFlat[i]      = false;
         crouchFlatHeld[i]  = false;
         crouchFlatProne[i] = false;
@@ -6750,7 +6756,18 @@ float crouchSpeedMax(edict_t* ent, float maxspeed)
                                         physics::crawlStickScale(ent));
         speed += (crawl - speed) * lying;
     }
+    // A headset's real crouch: every speed the stick asks times vr_crouch_speed_scale (eased with the share; not lying:
+    // the crawl has its own), so the walk and the arm-swing sprint's base slow too (crouchStick).
+    crouchStick[num] = crouchFlat[num]
+                           ? 1.f
+                           : 1.f + (za::clamp(vr_crouch_speed_scale.value, 0.2f, 1.f) - 1.f) * share * (1.f - lying);
     return speed;
+}
+
+float crouchStickScale(edict_t* ent)
+{
+    const int num = clientNum(ent);
+    return num >= 1 && num < crouchSlots && crouchStick[num] > 0.f ? crouchStick[num] : 1.f;
 }
 
 } // namespace qvr::hull
@@ -6759,6 +6776,12 @@ float crouchSpeedMax(edict_t* ent, float maxspeed)
 extern "C" float VR_CrouchSpeedMax(edict_t* ent, float maxspeed)
 {
     return qvr::hull::crouchSpeedMax(ent, maxspeed);
+}
+
+// SV_AirMove, after VR_CrouchSpeedMax: a headset's real crouch, the stick's multiplier (qvr::hull::crouchStickScale).
+extern "C" float VR_CrouchStickScale(edict_t* ent)
+{
+    return qvr::hull::crouchStickScale(ent);
 }
 
 extern "C" int VR_HullMoveBox(edict_t* passedict, const float* mins, const float* maxs, float* boxmins, float* boxmaxs)

@@ -21,6 +21,8 @@ extern cvar_t vr_alias_prepass_body;
 extern cvar_t vr_alias_prepass_world;
 extern cvar_t vr_alias_batch_posed;
 extern cvar_t vr_armrun;
+extern cvar_t vr_armrun_leniency;
+extern cvar_t vr_armrun_firestop;
 extern cvar_t vr_autopump_time;
 extern cvar_t vr_autopump_delay;
 extern cvar_t vr_autopump_sound;

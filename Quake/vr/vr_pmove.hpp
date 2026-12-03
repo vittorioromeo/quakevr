@@ -49,8 +49,9 @@ struct Input
 // The server's rules a move runs by (the server's values, sent with each state: the client replays with them).
 struct Rules
 {
-    float maxspeed{320.f}; // sv_maxspeed with stamina, carry, heavy weapon and crouch scales (once a server frame)
-    float stickScale{1.f}; // the stick's scale carrying (VR_CarryMoveScale; the water's below, by each move's level)
+    float maxspeed{320.f};  // sv_maxspeed with stamina, carry, heavy weapon and crouch scales (once a server frame)
+    float stickScale{1.f};  // the stick's scale carrying (VR_CarryMoveScale; the water's below, by each move's level)
+    float crouchStick{1.f}; // a headset's real crouch: the walking stick's multiplier (VR_CrouchStickScale, armsprint3)
     float accelerate{10.f}, friction{4.f}, stopspeed{100.f}, edgefriction{2.f};
     float gravity{800.f}; // sv_gravity times the player's .gravity
     float maxvelocity{2000.f};

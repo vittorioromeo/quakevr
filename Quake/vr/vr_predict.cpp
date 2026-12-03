@@ -470,6 +470,7 @@ void computeRules(edict_t* ent, pmove::Rules& r)
 {
     float maxspeed = sv_maxspeed.value * VR_StaminaSpeedScale(ent) * VR_CarryMoveScale(ent) * VR_HeavyMoveScale(ent);
     r.maxspeed     = VR_CrouchSpeedMax(ent, maxspeed); // (once a server frame: its easing's step, as SV_AirMove)
+    r.crouchStick  = VR_CrouchStickScale(ent);         // (its share's, as SV_AirMove: armsprint3)
     r.stickScale   = VR_CarryMoveScale(ent);
     physics::swimRules(ent, r.shallowStick, r.wadeStick, r.swimStick, r.glide, r.swimMost);
     r.swimMax = sv_maxspeed.value * r.stickScale; // (SV_WaterMove's carrymax)
@@ -1625,7 +1626,7 @@ void parseState()
          {&r.maxspeed,    &r.stickScale,   &r.accelerate,     &r.friction,  &r.stopspeed, &r.edgefriction, &r.gravity,
           &r.maxvelocity, &r.stepsize,     &r.roomscaleScale, &r.jumpSpeed, &r.boxHeight, &r.feetZ,        &r.waistZ,
           &r.eyeZ,        &r.shallowStick, &r.wadeStick,      &r.swimStick, &r.swimMax,   &r.glide,        &r.swimMost,
-          &r.maxsZ,       &r.crawlTop,     &r.crawlFriction,  &r.crawlMost, &r.minsZ})
+          &r.maxsZ,       &r.crawlTop,     &r.crawlFriction,  &r.crawlMost, &r.minsZ,     &r.crouchStick})
     {
         *f = MSG_ReadFloat();
     }
@@ -2752,7 +2753,7 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
          {r.maxspeed,    r.stickScale,   r.accelerate,     r.friction,  r.stopspeed, r.edgefriction, r.gravity,
           r.maxvelocity, r.stepsize,     r.roomscaleScale, r.jumpSpeed, r.boxHeight, r.feetZ,        r.waistZ,
           r.eyeZ,        r.shallowStick, r.wadeStick,      r.swimStick, r.swimMax,   r.glide,        r.swimMost,
-          r.maxsZ,       r.crawlTop,     r.crawlFriction,  r.crawlMost, r.minsZ})
+          r.maxsZ,       r.crawlTop,     r.crawlFriction,  r.crawlMost, r.minsZ,     r.crouchStick})
     {
         MSG_WriteFloat(msg, f);
     }

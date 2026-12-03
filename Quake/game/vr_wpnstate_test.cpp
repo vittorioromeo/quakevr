@@ -259,6 +259,9 @@ void startCase (int i)
 	QCPP_VM ();
 	removeGrunt ();
 	Cbuf_AddText ("-grabmain\nvr_mock_button main secondary 0\nvr_test_handcontact 1 0\n");
+	// holdpoint: each case from the standing pose's hands (place and turn): an off-grip case drops its weapon from the hand,
+	// and where the last case's stab left the hand (stuck in a body or not) changed where and how it fell
+	Cbuf_AddText ("vr_mock_hand main\nvr_mock_hand off\n");
 	if (ws.held && !Ent (ws.held).ed ()->free)
 		game::bi::remove (Ent (ws.held));
 	if (i >= caseCount)

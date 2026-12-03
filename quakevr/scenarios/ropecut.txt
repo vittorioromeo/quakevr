@@ -1,0 +1,10 @@
+# ropecut: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The climbable ropes' hall (vrropes) at
+# its south end: the CUT ME rope ahead to the left, the TARZAN gap ahead to the right (two platforms, a rope strung up
+# from the west one to a high anchor over the east one); an axe in the main hand, a sword in the off hand.
+title Ropes: push them with weapons and props, cut them with a blade, swing across the gap
+map vrropes
+god
+notarget
+give "Axe" main
+give "Knight's Sword" off
+hint Push the ropes with the sword, the axe, a gun, a crate: they move like anything physical. Swing the axe or sword hard through the CUT ME rope: it parts there with a rip; the part above stays climbable, the part below falls loose (grip it to carry it). On the TARZAN rope: hang under it from the west platform, cut it behind you with the other hand and swing across the gap. A slow touch or a blunt weapon (a gun, a hammer) only pushes. Settings: Climbing > Blades Cut Ropes, Rope Cut Speed, Everything Pushes Ropes.

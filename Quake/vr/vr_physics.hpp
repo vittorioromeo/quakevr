@@ -31,6 +31,11 @@ inline constexpr int FL_FORCEGRABBABLE = 1 << 15;
 // updateGroundSpots), not by its handle. No reach beyond the fist's: grips away from the handle stay the player's.
 [[nodiscard]] bool weaponOnHandOnly(edict_t* weapon, edict_t* player, int hand);
 
+// holdpoint: whether `player`'s hand (0 off, 1 main) is at the handle of `weapon` (its origin, or a sword's or dagger's
+// reversed hand point), within vr_weapon_grab_anywhere_min: where a grip takes it by its handle, not where the hand is
+// (a weapon lying about: onWeapon's slack; one stuck in a body: QC VR_Embed_Grip, his VR note vrtesthall_2026-12-03_01-18-24).
+[[nodiscard]] bool handAtWeaponHandle(edict_t* weapon, edict_t* player, int hand);
+
 // Show Disarm Volumes (vr_disarmviz.cpp): handOn's measure of `player`'s fist (hand 0 off, 1 main) on an armed monster's
 // weapon without its grip test: the gap (units; negative sunk in) to its drawn surface, its last places' sweep included
 // (`swept`: only the sweep reaches it), and the allowance a grab takes it within. ZA_FLOAT_MAX: no fist, no surface, or

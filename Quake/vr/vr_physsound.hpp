@@ -99,6 +99,8 @@ enum class RopeMaterial
     WoodPole,
 };
 void ropeGrab(edict_t* player, const glm::vec3& at, int rope, RopeMaterial material);
+// (ropecut) Climbable rope `rope` cut by a blade at `at`: its fibres ripped (heard there).
+void ropeCut(int rope, const glm::vec3& at);
 // (ropes13) A player sliding down climbable rope `rope` (flat play's crouch, vr_climb.cpp): one grain of its material's
 // scrape (a rope's soft one, a wooden pole's wood, a chain's or metal pole's metal) on his own channel, following him;
 // the next one is due ropeSlideGrainGap after. Counted among the rope's sounds (ropeSoundInfo). ropeSlideStop: his

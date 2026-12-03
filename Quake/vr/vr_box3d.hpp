@@ -244,6 +244,31 @@ bool ropeCast(const glm::vec3& from, const glm::vec3& to, float radius, int skip
 // Whether a sphere there overlaps any of them.
 [[nodiscard]] bool ropeOverlaps(const glm::vec3& at, float radius, int skipA, int skipB);
 
+// (ropes push, his VR note 2026-12-03 01:06: "your hand, any small prop, big prop weapon body should be able to push
+// the rope around like any other physics prop") What pushes the climbable ropes (vr_climbrope.cpp) by its real shape:
+// the props (and what a hand carries, the corpses, the chunks) and the hands' reach bodies (the open hand or fist, the
+// held weapon's drawn hull), each of their convex shapes in the box `lo` .. `hi` (units) as it is now: its points
+// (world units, in `points` from `first`), the radius round them, its velocity (units/s at `origin`, and its spin,
+// rad/s: a point p's velocity linear + spin x (p - origin)), its entity (a prop's; 0 none), and for a reach body its
+// player (client + 1) and hand (0 off, 1 main) and whether it is a held weapon. Empty without Box3D's world.
+struct RopeToucher
+{
+    int             first{0}, count{0};
+    float           radius{0.f};
+    glm::vec3       linear{0.f}, spin{0.f}, origin{0.f};
+    int             num{0};
+    int             player{0};
+    int             hand{-1};
+    bool            weapon{false};
+    const qmodel_t* model{nullptr}; // (a held weapon's: its model)
+};
+struct RopeTouchers
+{
+    za::Vector<RopeToucher> list;
+    za::Vector<glm::vec3>   points;
+};
+void ropeTouchers(const glm::vec3& lo, const glm::vec3& hi, RopeTouchers& out);
+
 // A sphere of `radius` cast from `from` to `to` against the body of the entity `num` alone (its drawn shape, as it is
 // turned: a weapon lying about, which its box, round its handle, doesn't hold; a tilted box): the fraction of the way
 // where it first meets it; false if it misses (`hasBody` false: the entity has no prop's or fixture's body).
