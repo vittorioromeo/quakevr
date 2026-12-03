@@ -18599,3 +18599,37 @@ Part B's "Next to fix" list (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md), 
 - Regression set, seeded (`vr_bench_seed 1`) on vrtesthall (56 on e1m1), anchor 1 / 0: vr_systems_test 56 7/0 both,
   23 36/0 both, 41 (wpnstate) 69/0 both, 45 (holdpoint) 33/0 both; vr_embed_test 41 (throwgib) 23/0 both,
   47 (gibthrow) 12/0 / 11/1. Script: scratch/ef3_regress.sh.
+
+## sysprefs: per-player prefs and rules, slide and blood on remote clients (branch agent/sysprefs, 2026-12-04)
+The systems audit's 1.2 items for cvar kinds and the flat entry points (review/sysaudit/REPORT.md; his go-ahead to the
+coordinator's recommendations).
+- **Flat locomotion per player** (A top 5 / Loco 1): `vr_flat_slide`, `vr_flat_mantle` (+ `_reach`, `_height`,
+  `_look`, `_look_max`, `_grunt_delay`, `_time`), `vr_flat_ladder`, `vr_flat_rope` are QVR_PREF, sent in vr_prefs and
+  read by the server for each player through `clientprefs::of(var, player)` (vr_slide.cpp enabledFor, vr_climb.cpp
+  flatMantle/flatLadder/flatRope and their frames). `vr_flat_mantle_fp` (drawing only) is QVR_OWN. The flat tunables
+  (`vr_flat_mantle_*`, `vr_flat_rope_*`, `vr_flat_slide_*`) stay the host's: design constants, no player setting.
+- **Reloading** (B top 8, B Dual 2): `vr_reload_mode*` is a QVR_RULE (the host's way of reloading for everyone; the
+  PropsFrame self=world reads no longer differ). Per player now: `vr_reload_ssg_break`, `vr_reload_front`,
+  `vr_flat_ssg_break`, `vr_flat_mag_eject`, `vr_flat_revolver_eject`, `vr_nailpistol_mag_pull`, `vr_flat_1h_dagger`,
+  `vr_flat_1h_axe`, and (so the pouch's drawing and the server agree) `vr_ammo_pouch_mags_max`, `vr_revolver_shell_pairs`.
+  QC reads are cvar_hget (self the acting player); VR_FlatReload_SsgBreaks and VR_Embed_CanTwoHand read the given
+  player's (clientpref); vr_server.cpp's gun look reads the player's ssg break. mp_test's nail pistol step sets
+  `vr_reload_mode_npistol` on the server now.
+- **vr_agrunt_shot_drawn** (A Armed 2): single player only (svs.maxclients 1); in multiplayer the AI's line.
+- **Headset slide on a client** (A Loco 2): headsetSliding, headsetPose and viewDrop take the slide from the prediction
+  state (`predict::ownSlide`, QVR_SVC_PREDICT's slide bits) when not hosting; the drop no longer resets every frame
+  without sv.active. vr_mp_predict_report prints `view_drop_max`.
+- **Blood direction for world damage** (A Damage 10): QVR_SVC_DAMAGEFROM (63, [coord3]) goes right before svc_damage
+  when the inflictor is the world, the player or his own missile: the player's origin, so the hit has no direction.
+  svc_damage and its view kick are unchanged. vr_blood_info prints `blood last: neutral=N told=N`.
+- **One flat water rule** (A Loco 4): `flatWaterLets` (was flatLadderWater; `vr_flat_ladder_water`, default 1: up to
+  the eyes) gates the flat mantle, ladder and rope alike. Swimming up with the jump held counts as the mantle's jump (its
+  time from the last moment in water). Under water (waterlevel 3) still needs `vr_flat_ladder_water 2`.
+- **Thrown props' damage** (B Thrown 10): new tunable `vr_prop_throw_damage_mult` (0.4, the same as the weapons') for
+  props, boxes and gibs; `vr_weapon_throw_damage_mult` for thrown weapons only (Tunables rows "Thrown Weapons" /
+  "Thrown Props").
+- Tests: `mp_test.py prefs` 16/0 (new: B's flat and reload prefs on the server, A's the defaults; vr_reload_mode no pref;
+  world damage on B neutral and told), `predictslide` 16/0 (view drop 33 units on the dedicated server's client),
+  `vr_flatladder_water_test` 6/0, `vr_flatmantle_test` (see report).
+- Not done (budget): A Loco 9 (climbable capability field), A Loco 11 (wall jumps off big entities); no test of its own
+  for Thrown 10 and Armed 2 (single player unchanged).
