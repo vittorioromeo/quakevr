@@ -208,8 +208,10 @@ void VR_PouchTrig_Frame (game::Ent p)
 		const bool trig = pouchTrigTrigger (p, hand);
 		if (trig && !(bits & prevBit))
 		{
-			const bool starts = mode >= 1.0f && qc::VR_HandGrenade_PouchHandEmpty (p, hand) != 0.0f &&
-			                    !(h == 0 && ((int)p->vrbits0 & vrbits2hAiming));
+			// (sysauditB2: the hand steadying a two-handed weapon is the one whose other hand holds it, either hand: a gun
+			// in the off hand steadied by the main hand no longer starts a take on the main trigger)
+			const bool steadying = ((int)p->vrbits0 & vrbits2hAiming) && (h ? p->weapon2 : p->weapon) != 0.0f;
+			const bool starts = mode >= 1.0f && qc::VR_HandGrenade_PouchHandEmpty (p, hand) != 0.0f && !steadying;
 			p.set (h ? &qfields::vr_pouch_trig_main : &qfields::vr_pouch_trig_off, starts ? G->time : 0.0f);
 		}
 		if (!trig || qc::VR_Carry_Held (p, hand) == G->world)
