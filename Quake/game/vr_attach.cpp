@@ -10,6 +10,7 @@
 #include "gview/vr_attach.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_mpwpnhands.h"
 
 namespace
 {
@@ -468,11 +469,59 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 	// };
 }
 
+// mpwpnhands: VR_Attach_Frame run again with another player's gun on a hand (mpwpnAttachFrame's call): no second look.
+bool attachMpwpnBracketed = false;
+constexpr float attachMpwpnGate = 32.0f; // units from a held gun's muzzle a hand's bayonet, dagger or reach looks at it
+
+// mpwpnhands (his words: "attaching a bayonet to your own gun or to another player's gun"): a hand of `p` with a bayonet
+// (a prop) or a dagger at the muzzle of a gun another player holds that takes it, or empty at one wearing an
+// attachment: VR_Attach_Frame with that gun on `p`'s other hand (put on, taken off: its record's wi_attach). His own
+// gun's muzzle nearer: his own.
+bool mpwpnAttachFrame (Ent p)
+{
+	QCPP_VM ();
+	if (attachMpwpnBracketed || qc::mpwpnActive () || !qc::mpwpnHandsOn () || !((int)E (p)->flags & (int)G->FL_CLIENT_))
+		return false;
+	for (int i = 0; i < 2; i++)
+	{
+		const float h = i ? G->TRUE_ : G->cVR_OffHand;
+		const float g = i ? G->cVR_OffHand : G->TRUE_;
+		const Ent c = qc::VR_Carry_Held (p, h);
+		const float kind = qc::VR_Attach_PropKind (c);
+		const bool dagger = qc::VR_Attach_HeldDagger (p, h) != 0.0f;
+		const bool empty = c == G->world && qc::VRIsHandEmpty (p, h) != 0.0f;
+		if (!kind && !dagger && !empty)
+			continue;
+		const glm::vec3 at = kind     ? E (c)->origin
+		                     : dagger ? qc::VR_Attach_MuzzleOf (p, h)
+		                              : (i ? E (p)->handpos : E (p)->offhandpos);
+		const qc::PlayerGun pg = qc::mpwpnNearest (p, at, attachMpwpnGate, 2);
+		if (pg.q == G->world)
+			continue;
+		const bool fits = kind     ? qc::VR_Attach_CanTake (pg.q, pg.hand, kind) != 0.0f
+		                  : dagger ? qc::VR_Attach_CanTake (pg.q, pg.hand, G->VR_ATT_DAGGER_) != 0.0f
+		                           : qc::VR_Attach_Hand (pg.q, pg.hand) != 0.0f;
+		const bool ownGun = (i ? E (p)->weapon2 : E (p)->weapon) != 0.0f;
+		if (!fits || (ownGun && qbi::vlen (qc::VR_Attach_MuzzleOf (p, g) - at) < pg.dist))
+			continue;
+		{
+			const qc::PlayerGunOnHand on (p, g, pg.q, pg.hand);
+			attachMpwpnBracketed = true;
+			qc::VR_Attach_Frame (p);
+			attachMpwpnBracketed = false;
+		}
+		return true;
+	}
+	return false;
+}
+
 // vr_attach.qc:208
 void VR_Attach_Frame (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attach_Frame);
+	if (!attachMpwpnBracketed && mpwpnAttachFrame (p))
+		return; // (mpwpnhands: a hand at another player's gun this frame)
 	float t4 = F (77551); // (read before written on a path: the VM's slot)
 	float h, g_, kind, along, bit, ternary, dgap, grip, was, ternary_77531, sec, ternary_77533, secWas, ternary_77535,
 	    pull, t2, t3, t6, t7;

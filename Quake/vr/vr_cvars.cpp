@@ -679,6 +679,9 @@ struct ConfigTrack
     // can take a name a stand-in has: Cvar_RegisterVariable refuses it).
     za::Vector<const cvar_t*> sharedNames;
     za::Vector<WrittenValue>  written; // the write under way's changes to `file` (VR_ConfigNoteWrite)
+    // ... and to `here` (VR_ConfigNoteLive: the values as the write was built, kept until its file is in place, which a
+    // Save Default's job does a frame or two later, the settings perhaps changed since: vr_configsave.cpp)
+    za::Vector<WrittenValue> writtenHere;
 };
 ConfigTrack configTrack;
 
@@ -1928,8 +1931,31 @@ extern "C" void VR_ConfigNoteWrite()
     });
 }
 
-// After it is written (it is in place): what the file holds now is this copy's. Not called when the write failed: the
-// tracking then still finds the settings changed since the last write, and the next close writes them again.
+// Host_WriteConfigurationToFile, the game folder's config built (a test scene's settings swapped back): this copy's
+// values now, as `here` will hold them once the file is in place (VR_ConfigWritten): those that differ from it (a name
+// two settings have: each of them, in order, so the last one's ends there, as archivedSettings).
+extern "C" void VR_ConfigNoteLive()
+{
+    using namespace qvr;
+    configTrack.writtenHere.clear();
+    if (!configTrack.on || configTrack.gamedir != com_gamedir)
+    {
+        return;
+    }
+    forEachArchived([](const cvar_t& var, bool)
+    {
+        const auto was    = configTrack.here.find(za::StringView{var.name});
+        const bool shared = !configTrack.sharedNames.empty() && !(firstOfName(var) && lastOfName(var));
+        if (shared || was == configTrack.here.end() || ZA_STRCMP(was->second.cStr(), var.string) != 0)
+        {
+            configTrack.writtenHere.pushBack({za::String{var.name}, za::String{var.string}});
+        }
+    });
+}
+
+// After it is written (it is in place): what the file holds now is this copy's (as noted when it was built:
+// VR_ConfigNoteWrite, VR_ConfigNoteLive). Not called when the write failed: the tracking then still finds the settings
+// changed since the last write, and the next close writes them again.
 extern "C" void VR_ConfigWritten(const char* path)
 {
     using namespace qvr;
@@ -1943,19 +1969,11 @@ extern "C" void VR_ConfigWritten(const char* path)
         configTrack.file[ZA_MOVE(w.name)] = ZA_MOVE(w.value);
     }
     configTrack.written.clear();
-    // (In the settings' order, each one's text assigned: a name two have ends on the last one's, as archivedSettings.)
-    forEachArchived([](const cvar_t& var, bool)
+    for (WrittenValue& w : configTrack.writtenHere) // (in the settings' order: a name two have ends on the last one's)
     {
-        const auto was = configTrack.here.find(za::StringView{var.name});
-        if (was == configTrack.here.end())
-        {
-            configTrack.here.try_emplace(za::String{var.name}, var.string); // (registered since)
-        }
-        else if (ZA_STRCMP(was->second.cStr(), var.string) != 0)
-        {
-            was->second = var.string;
-        }
-    });
+        configTrack.here[ZA_MOVE(w.name)] = ZA_MOVE(w.value);
+    }
+    configTrack.writtenHere.clear();
 }
 
 // Cvar_WriteVariables: a sparse config's line for an archived setting (inSparseConfig).
@@ -1992,7 +2010,7 @@ extern "C" int VR_StandInSet(cvar_s* var, const char* value)
                : 0;
 }
 
-extern "C" void VR_ConfigWriteTables(FILE* f)
+extern "C" void VR_ConfigWriteTables(cfgtext_t* f)
 {
     using namespace qvr;
     za::Vector<const cvar_t*> changed;
@@ -2011,7 +2029,7 @@ extern "C" void VR_ConfigWriteTables(FILE* f)
     });
     for (const cvar_t* var : changed)
     {
-        fprintf(f, "%s \"%s\"\n", var->name, var->string);
+        CfgText_Printf(f, "%s \"%s\"\n", var->name, var->string);
     }
 }
 
