@@ -13,10 +13,11 @@
 namespace qvr::weapons
 {
 
-inline constexpr int numSlots = 58; // (37 the nail pistol, 38 the flare gun, 39 the heavy revolver, 40 its lava look (nplava):
-                                    // AD support's melee weapons from 41, the four monster swords 47-50, the flail 51,
-                                    // the dagger 52; Dwell support's Rotary Shotgun 53, Crystal Lance 54, Rifle 55, the
-                                    // Crystal Lance as a lance 56, the Rotary Shotgun as a gauntlet 57; the spear 58)
+inline constexpr int numSlots = 60; // (37 the nail pistol, 38 the flare gun, 39 the heavy revolver, 40 its lava look
+                                    // (nplava): AD support's melee weapons from 41, the four monster swords 47-50, the
+                                    // flail 51, the dagger 52; Dwell support's Rotary Shotgun 53, Crystal Lance 54,
+                                    // Rifle 55, the Crystal Lance as a lance 56, the Rotary Shotgun as a gauntlet 57;
+                                    // the spear 58; the AD rocket soldier's launcher 59; the AD grenade soldier's launcher 60)
 
 enum class Key : int
 {

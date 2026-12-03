@@ -267,29 +267,32 @@ namespace
 // where the config still holds the zeros of before they shipped (takeBladeShapes59). 60: the shotgun's (slot 1) blade
 // tip his as its own Blade Tip (shipped): a config whose Muzzle offset still holds the tip he dragged there (-0.2229
 // 0.2441 0.4977, which also moved its shots) gets the shipped muzzle back (takeShotgunTip60). 63: the Widowmaker's
-// (slot 34) ammo readout and button on its hand-made model's receiver top (z 11.4, was 10; Misc/quakevr/models_src/widowmaker),
-// where the config still holds the old anchors (takeWidowmakerArt63). 65: the Widowmaker's (slot 34) tracer colour (54
-// had put it on the plasma gun's, 35: undone) and stock pitch his (takeWidowmaker65). 66: the AD death guard's sword
-// (slot 43) the death knight's (41) values as its own, inheriting none (takeGuardSword66). 67: the flare gun's slot
-// (37) at its defaults (takeFlareGun67). 68: the heavy revolver's slot (38) at its defaults (takeRevolver68). 69: his
-// config of 2026-10-26: the Widowmaker's (slot 34) readout place and the nail pistol's (36) cup hotspot (takeHis69). 70:
-// the Widowmaker's (slot 34) cup, hotspot 1, aims by both hands (Two-Handed Aim, hs1_aim2h: his notes 2026-10-26) where
-// the config holds the old 0 (takeWidowmakerCupAim70). 71: the heavy revolver's (slot 38) longer barrel: its muzzle,
-// length, balance and mass (takeRevolverBarrel71). 72: his flare gun and heavy revolver (slots 37, 38): grip poses, cup
-// hotspots, the revolver's Two-Handed (takeHis72). 73: Quake's guns' programmatic recoil, where a full config still
-// holds the old "off" (takeRecoil73). 74: the recoil in cm, degrees and seconds, the old multipliers converted
-// (takeRecoilUnits74). 75: the Thunderbolt's plasma model's new name, v_light_plasma.mdl, for a config's old slot ID
-// (takeLightPlasma75). 76: the grenade launcher's ammo screen housings (slots 5, 13): the glass leans with the plate
-// (takeGlHousing76). 77: the multi-rocket model's ammo screen housing (slot 14): the glass at the rocket launcher's
-// lean (takeMultiRocketHousing77). 78: the lava super nailgun's ammo screen housing (slot 12): the glass in the wedge,
-// slot 4's place (takeLavaSngHousing78). 79: one model per gun (vr_gunvariants.inc): the gun variants' slots (11, 12,
-// 14, 15) only his differences, the rest their gun's; a config's values still those they shipped with to the new
-// defaults (takeGunVariants79). 80: the dagger as a bayonet mounted in its frame (blade forward, guard across): a
-// config's own att2 mounts converted, the blade kept, its guard level (takeDaggerFrame80). 81: every attachment hangs
-// from the gun's mount (mountoffs: mnt_* the mount on the gun, att1_*/att2_* from it past the global vr_attach_<kind>_*
-// offsets): a config's own values converted, a moved mount taking its bayonet and dagger along (takeMountOffsets81). 82:
-// the nail pistol's lava look in slot 39, its ammo button shown on its inner side (takeNailPistolLava82).
-constexpr int settingsVersion = 82;
+// (slot 34) ammo readout and button on its hand-made model's receiver top (z 11.4, was 10;
+// Misc/quakevr/models_src/widowmaker), where the config still holds the old anchors (takeWidowmakerArt63). 65: the
+// Widowmaker's (slot 34) tracer colour (54 had put it on the plasma gun's, 35: undone) and stock pitch his
+// (takeWidowmaker65). 66: the AD death guard's sword (slot 43) the death knight's (41) values as its own, inheriting
+// none (takeGuardSword66). 67: the flare gun's slot (37) at its defaults (takeFlareGun67). 68: the heavy revolver's
+// slot (38) at its defaults (takeRevolver68). 69: his config of 2026-10-26: the Widowmaker's (slot 34) readout place
+// and the nail pistol's (36) cup hotspot (takeHis69). 70: the Widowmaker's (slot 34) cup, hotspot 1, aims by both hands
+// (Two-Handed Aim, hs1_aim2h: his notes 2026-10-26) where the config holds the old 0 (takeWidowmakerCupAim70). 71: the
+// heavy revolver's (slot 38) longer barrel: its muzzle, length, balance and mass (takeRevolverBarrel71). 72: his flare
+// gun and heavy revolver (slots 37, 38): grip poses, cup hotspots, the revolver's Two-Handed (takeHis72). 73: Quake's
+// guns' programmatic recoil, where a full config still holds the old "off" (takeRecoil73). 74: the recoil in cm,
+// degrees and seconds, the old multipliers converted (takeRecoilUnits74). 75: the Thunderbolt's plasma model's new
+// name, v_light_plasma.mdl, for a config's old slot ID (takeLightPlasma75). 76: the grenade launcher's ammo screen
+// housings (slots 5, 13): the glass leans with the plate (takeGlHousing76). 77: the multi-rocket model's ammo screen
+// housing (slot 14): the glass at the rocket launcher's lean (takeMultiRocketHousing77). 78: the lava super nailgun's
+// ammo screen housing (slot 12): the glass in the wedge, slot 4's place (takeLavaSngHousing78). 79: one model per gun
+// (vr_gunvariants.inc): the gun variants' slots (11, 12, 14, 15) only his differences, the rest their gun's; a config's
+// values still those they shipped with to the new defaults (takeGunVariants79). 80: the dagger as a bayonet mounted in
+// its frame (blade forward, guard across): a config's own att2 mounts converted, the blade kept, its guard level
+// (takeDaggerFrame80). 81: every attachment hangs from the gun's mount (mountoffs: mnt_* the mount on the gun,
+// att1_*/att2_* from it past the global vr_attach_<kind>_* offsets): a config's own values converted, a moved mount
+// taking its bayonet and dagger along (takeMountOffsets81). 82: the nail pistol's lava look in slot 39, its ammo button
+// shown on its inner side (takeNailPistolLava82). 83: the rocket soldier's launcher its own slot (58), its own model;
+// slot 27 the grenade and plasma soldiers' guns alone (takeRocketSlot83). 84: the grenade soldier's launcher its own
+// slot (59), its own model; slot 27 the plasma soldier's gun alone (takeGrenadeSlot84).
+constexpr int settingsVersion = 84;
 
 // The AD melee weapons' tips (slots 40-44) before 49.
 constexpr const char* oldAdMeleeTips[] = {"41.5783 -0.0077 82.5216",
@@ -1453,6 +1456,31 @@ void takeNailPistolLava82()
     Con_DPrintf("Weapon settings: the nail pistol's lava look in slot 39, %d of its button's values taken\n", taken);
 }
 
+// 83 (rocketmodel): the rocket soldier's launcher (#adv0) is a model of its own (make_rocketlauncher.py) in a slot of
+// its own (58, new: its defaults); slot 27, shared with it before, keeps the grenade and plasma soldiers' guns, its
+// tuning theirs. A config whose slot 27 still names all three takes the new ID (else slot 27 would claim the launcher).
+void takeRocketSlot83()
+{
+    cvar_t& id = cvarAt(27, Key::ID);
+    if (!ZA_STRCMP(id.string, "progs/v_gruntgun.mdl#adv012"))
+    {
+        Cvar_SetQuick(&id, id.default_string);
+    }
+    resetSlot(58);
+}
+
+// 84 (grenademodel): the grenade soldier's launcher (#adv1) likewise (make_adgrenade.py) in a slot of its own (59, new:
+// its defaults, its muzzle and bayonet mount its model's); slot 27 keeps the plasma soldier's gun alone, its tuning.
+void takeGrenadeSlot84()
+{
+    cvar_t& id = cvarAt(27, Key::ID);
+    if (!ZA_STRCMP(id.string, "progs/v_gruntgun.mdl#adv12") || !ZA_STRCMP(id.string, "progs/v_gruntgun.mdl#adv012"))
+    {
+        Cvar_SetQuick(&id, id.default_string);
+    }
+    resetSlot(59);
+}
+
 // The changes since 1.0.0 (vr_wofs_version 40): each runs once, for a config saved before its version.
 struct Step
 {
@@ -1502,6 +1530,8 @@ constexpr Step steps[] = {
     {80, takeDaggerFrame80},
     {81, takeMountOffsets81},
     {82, takeNailPistolLava82},
+    {83, takeRocketSlot83},
+    {84, takeGrenadeSlot84},
 };
 static_assert(steps[sizeof(steps) / sizeof(steps[0]) - 1].version == settingsVersion);
 

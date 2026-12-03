@@ -459,6 +459,22 @@ struct Stagger
     float                   stepLift{0.f}, liftSum{0.f}, liftMost{0.f}, strideSum{0.f}, glide{0.f};
     za::Array<glm::vec3, 2> footWas{};
     bool                    measured{false};
+    // Its balance (staggerbal, RAGDOLL_GOALS.md "Stagger balance"): each planted leg's reach worked from where its hip
+    // should be (its hip as high over that foot as it stood, less its crouch: hipAt, hipSet), so a sagging hip is
+    // pushed back up by its legs rather than followed; each hip's height over its foot as it stood (hipOver); each
+    // foot's end over the floor as it stood (sole: its steps put it down that high over the floor where they land); its
+    // lower foot as it stood (feetZ0) and the floor's rise under its lower planted foot since, eased (rise: its pin
+    // follows the floor).
+    za::Array<glm::vec3, 2> hipAt{};
+    za::Array<bool, 2>      hipSet{};
+    za::Array<float, 2>     hipOver{}, sole{};
+    float                   feetZ0{0.f}, rise{0.f};
+    float                   drop{0.f};     // m, eased: its pin let down so its best-placed planted leg reaches its foot
+    float                   unsteady{0.f}; // 0..1 eased: how far from steady (its balance goals' share)
+    // ... its planted foot's gap over the floor (m, less its sole; the lower planted foot's, each frame of its
+    // stagger): the gait line's "gap" (mean, most), the floating check.
+    float gapSum{0.f}, gapMost{0.f};
+    int   gapFrames{0};
 };
 
 // A fall (beginFall: a stagger gone over, a shove's knockdown, a throw; vr_ragactive.cpp, "Falls"): the arms braced

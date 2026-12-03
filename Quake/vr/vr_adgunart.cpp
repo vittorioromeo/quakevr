@@ -82,18 +82,25 @@ const glm::vec3 pilotAt{31.2f, 0.f, 5.6f};
 // comes into the fitting at its back (on the tank's line, z 9.1), leaving backwards and a little down.
 // The pyro's flamethrower likewise (review/flamemodel): its hose fitting at its back (z 9.7), its pilot light's pipe
 // along the top of the bell's neck (the model's own flame card there too, the particles flickering over it).
-constexpr const char* poisonModel = "progs/vr_poisonsprayer.mdl";
+// The grenade soldier's launcher likewise (Misc/quakevr/make_adgrenade.py, review/grenademodel): its pistol grip about
+// the origin, its open muzzle's face at x 24.12 (weapons.txt slot 59's muzzle anchor 0.1 inside it), its bore empty.
+constexpr const char* plasmaModel  = "progs/vr_adplasma.mdl";
+constexpr const char* grenadeModel = "progs/vr_adgrenade.mdl";
+constexpr const char* poisonModel  = "progs/vr_poisonsprayer.mdl";
 const glm::vec3       poisonInletAt{-6.1f, 0.f, 9.095f};
 const glm::vec3       poisonInletDir{-0.9f, 0.f, -0.44f};
 constexpr const char* flameModel = "progs/vr_flamethrower.mdl";
 const glm::vec3       flameInletAt{-4.675f, 0.f, 9.69f};
 const glm::vec3       flameInletDir{-0.9f, 0.f, -0.44f};
 const glm::vec3       flamePilotAt{45.22f, 0.f, 8.33f};
+// The rocket soldier's one-use launcher likewise (Misc/quakevr/make_rocketlauncher.py, review/rocketmodel): an open,
+// empty tube on the line z 7.2 from its back bell's mouth (x -15.6: the back-blast) to its muzzle (x 37.36).
+constexpr const char* rocketModel = "progs/vr_rocketlauncher.mdl";
 
 // Each variant's firing feel (vr_adguns.hpp FireFeel), in WID order. Slot 21's recoil (1, 0.12 s; a kick tops out at 2.5)
 // and flash (0.06 s) scaled:
-// the launchers kick hard and long and blast smoke and sparks (the rocket's back-blast out of its exhaust bell, x -5.6
-// z 17.5), the shotgun kicks and flashes wide, the plasma guns kick little, their flashes and lights their colour.
+// the launchers kick hard and long and blast smoke and sparks (the rocket's back-blast out of its back bell's mouth,
+// x -15.6 z 7.2), the shotgun kicks and flashes wide, the plasma guns kick little, their flashes and lights their colour.
 constexpr const char* flashBase      = "progs/vr_muzzleflash.mdl";
 constexpr const char* plasmaFlash    = "progs/vr_muzzleflash.mdl#adf2";
 constexpr const char* centurionFlash = "progs/vr_muzzleflash.mdl#adf5";
@@ -109,7 +116,7 @@ const FireFeel        fireFeels[variantCount] = {
      FireFeel::Rocket,
      glm::vec3{1.f, 0.6f, 0.2f},
      true,
-     glm::vec3{-5.6f, 0.f, 17.5f},
+     glm::vec3{-15.6f, 0.f, 7.2f},
      glm::vec3{-1.f, 0.f, 0.f}},
     {2.f, 2.f, 1.35f, 1.3f, nullptr, glm::vec3{1.f, 0.6f, 0.3f}, 1.2f, FireFeel::Grenade, glm::vec3{1.f, 0.7f, 0.35f}},
     {0.8f, 1.f, 0.9f, 1.f, plasmaFlash, plasmaColour, 1.f, FireFeel::Electric, plasmaColour},
@@ -1808,6 +1815,25 @@ int variantOf(const char* name)
     return v == EliminatorLegacy ? Centurion : v; // (an older save's eliminator's gun: the centurion's, its twin)
 }
 
+const char* ownModelFile(const char* name)
+{
+    switch (variantOf(name))
+    {
+        case Grenade:
+            return grenadeModel;
+        case Plasma:
+            return plasmaModel;
+        case Fumigator:
+            return poisonModel;
+        case Pyro:
+            return flameModel;
+        case Rocket:
+            return rocketModel;
+        default:
+            return nullptr;
+    }
+}
+
 byte* variantFile(const char* name, unsigned int* path_id)
 {
     const int variant = variantOf(name);
@@ -1815,10 +1841,9 @@ byte* variantFile(const char* name, unsigned int* path_id)
     {
         return nullptr;
     }
-    if (variant == Fumigator || variant == Pyro)
+    if (const char* model = ownModelFile(name))
     {
         // (its own model; without it, the old recoloured rifle as below)
-        const char* model = variant == Fumigator ? poisonModel : flameModel;
         if (byte* own = COM_LoadMallocFile(VR_ModelFile(model), path_id))
         {
             Con_DPrintf("AD gun model: %s: %s\n", name, model);

@@ -1,4 +1,20 @@
 {
+ "Misc/quakevr/models_src/adplasma/adplasma_color.png": {
+  "sha256": "a05566996a5c38e0d8538e846982e1336c534ef68d43acfd08ea92736892c4e4",
+  "by": "make_adplasma.py"
+ },
+ "Misc/quakevr/models_src/adplasma/adplasma_emissive.png": {
+  "sha256": "1bacbfdb0f4dae2c217a2bdfeec4173324468418876bfee275fec55e66c1848a",
+  "by": "make_adplasma.py"
+ },
+ "Misc/quakevr/models_src/adplasma/adplasma_height.png": {
+  "sha256": "ca048894ac3c7b6a64c0e606b1a71a30bfaa4015bd3a121709b407c0a6346a74",
+  "by": "make_adplasma.py"
+ },
+ "Misc/quakevr/models_src/adplasma/adplasma_normal.png": {
+  "sha256": "ef4f828309c94de4e2c9c93b40e839c242b9a544f17bf6a5084bbc8f60f7cadf",
+  "by": "make_adplasma.py"
+ },
  "quakevr/data/beastarmour.txt": {
   "sha256": "ca2165a5a498804b8e537e9e0d6961cb1cf9e4ea964c94584c21dd14344ca0ba",
   "by": "make_beastarmour.py"
@@ -687,6 +703,22 @@
   "by": "widowmaker.blend",
   "source": "Misc/quakevr/models_src/widowmaker/widowmaker.blend"
  },
+ "quakevr/progs/vr_adgrenade.mdl": {
+  "sha256": "42c30595629bc8540ce7f3c8b764866a1a81480365c5b90c91af68e95ed9a5eb",
+  "by": "make_adgrenade.py"
+ },
+ "quakevr/progs/vr_adgrenade.mdl_0_norm.png": {
+  "sha256": "d506c59c9380b71c2db2b117c1c4101e65a1832ee61fa9f13b0255173c5c915e",
+  "by": "bake_normals.py"
+ },
+ "quakevr/progs/vr_adplasma.mdl": {
+  "sha256": "973464ff0f6eed8081ad388b9ff33d1bd65ebd3f3dd9f283af36ea290e6ede86",
+  "by": "make_adplasma.py"
+ },
+ "quakevr/progs/vr_adplasma.mdl_0_norm.png": {
+  "sha256": "5b6980fd19b6edd44cda97b7d0656d74c819a02c3391855739c9e2f7f684b243",
+  "by": "make_adplasma.py"
+ },
  "quakevr/progs/vr_adrifle_base.mdl": {
   "by": "vr_adrifle_base.blend",
   "source": "Misc/quakevr/src_models/blend/vr_adrifle_base/vr_adrifle_base.blend"
@@ -1132,7 +1164,7 @@
   "source": "Misc/quakevr/src_models/blend/vr_plank4/vr_plank4.blend"
  },
  "quakevr/progs/vr_poisonsprayer.mdl": {
-  "sha256": "dbafe8a50e230f5763b1087973eeb4ecc6cb075d6864d9517658ccc78cdb866c",
+  "sha256": "45ea8b1bf983f1d80a1b3f049074da61b7d86bc9e45f7810a626735571e7c2ba",
   "by": "make_fuelguns.py"
  },
  "quakevr/progs/vr_pump_on_v_shot.mdl": {
@@ -1314,6 +1346,14 @@
  "quakevr/progs/vr_rock5.mdl_5.png": {
   "by": "vr_rock5.blend",
   "source": "Misc/quakevr/src_models/blend/vr_rock5/vr_rock5.blend"
+ },
+ "quakevr/progs/vr_rocketlauncher.mdl": {
+  "sha256": "9fd06b75771925c9418df89a4fd8d7215bfb76bbb1d4a0aeeffda49f70898ebb",
+  "by": "make_rocketlauncher.py"
+ },
+ "quakevr/progs/vr_rocketlauncher.mdl_0_norm.png": {
+  "sha256": "40e923a24a12ce7cedafb61f4c30637e42f4d25ed7036efe0bb2762b96c86022",
+  "by": "bake_normals.py"
  },
  "quakevr/progs/vr_round_rocket.mdl": {
   "by": "vr_round_rocket.blend",
@@ -2566,5 +2606,9 @@
  "scratch/magfill_new/vr_magwell_on_v_nail2.mdl": {
   "sha256": "13616ed45b3e3a198d8c430b633082779ae2574794144a4e5b3f70634c62fb92",
   "by": "make_mags.py"
+ },
+ "scratch/vr_rocketlauncher.mdl": {
+  "sha256": "00e28a188f9f74207ca48617fb4cd717bae553853c7822daf091b68c1e18c5d1",
+  "by": "make_rocketlauncher.py"
  }
 }

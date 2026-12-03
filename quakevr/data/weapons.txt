@@ -2696,7 +2696,7 @@ weapon 26
     w_heft "0" // toolgun
 }
 
-// slot 27: progs/v_gruntgun.mdl#adv012 (vr_wofs_*_28)
+// slot 27: progs/v_gruntgun.mdl#adv2 (vr_wofs_*_28)
 weapon 27
 {
     hands "3"
@@ -2725,7 +2725,9 @@ weapon 27
     // own (round 22, adnoinherit: they inherited them, InheritFrom 22, until vr_wofs_version 48; an AD weapon inherits from
     // none, so tuning one never moves another) and repeats its anchors. By the AD monster that drops them: the soldiers'
     // three, the enforcers' two, the centurion's, the pyro's, the fumigator's.
-    id "progs/v_gruntgun.mdl#adv012"
+    // (the rocket soldier's launcher, #adv0, shared this slot until vr_wofs_version 83: slot 58 now)
+    // (the grenade soldier's launcher, #adv1, shared this slot until vr_wofs_version 84: slot 59 now)
+    id "progs/v_gruntgun.mdl#adv2"
     // The bayonet's mount (bayomounts, measured from the model as drawn: the burst rifle's (slot 21), its add-ons beside; real size 1 / its Scale)
     att1_ok "1"
     mnt_x "32.85"
@@ -5593,4 +5595,227 @@ weapon 57
     bl_from "0.728"
     shot_pitch "92.5"
     embed "1"
+}
+
+// slot 58: progs/v_gruntgun.mdl#adv0 (vr_wofs_*_59): the AD rocket soldier's one-use launcher, its own model
+// (Misc/quakevr/make_rocketlauncher.py, vr_adgunart.cpp; slot 27's settings until vr_wofs_version 83, the
+// anchors its own: the muzzle at the open tube's front, the off hand on the leather wrap, the bayonet under the
+// muzzle ring)
+weapon 58
+{
+    hands "2"
+    2h_fxd_hp "0.0"
+    2h_fxd_hr "0.0"
+    2h_fxd_hy "0.0"
+    2h_hand_av "2.4953 -3.1017 11.5991"
+    2h_mode "0.0"
+    2h_pitch "6"
+    2h_roll "0.0"
+    2h_x "0.0"
+    2h_y "1.5"
+    2h_yaw "0.0"
+    2h_z "0.0"
+    ch_mode_z "0.0"
+    hand_av "2.4953 -3.1017 11.5991"
+    hand_x "0.0"
+    hand_y "0.0"
+    hand_z "0.0"
+    hide_hand "0.0"
+    // AD support: Arcane Dimensions' armed soldiers' guns (QC vr_ad_enemyguns.qc; vr_wofs_version 43, 45; unused
+    // placeholders before 43): variants of Quake VR's burst rifle (v_gruntgun.mdl, slot 21), each with its own add-ons and
+    // skin, made as they load (vr_adguns.cpp: "progs/v_gruntgun.mdl#adv<n>", n the gun: 0 rocket, 1 grenade, 2 plasma,
+    // 3 defender, 4 eliminator, 5 centurion, 6 pyro, 7 fumigator; a slot's ID "#adv<digits>" names each gun listed:
+    // weapons::slotForModel). The burst rifle's own frame, scale_origin and grip: each slot has slot 21's settings as its
+    // own (round 22, adnoinherit: they inherited them, InheritFrom 22, until vr_wofs_version 48; an AD weapon inherits from
+    // none, so tuning one never moves another) and repeats its anchors. By the AD monster that drops them: the soldiers'
+    // three, the enforcers' two, the centurion's, the pyro's, the fumigator's.
+    id "progs/v_gruntgun.mdl#adv0"
+    // The bayonet's mount (bayomounts, measured from the model as drawn: the burst rifle's (slot 21), its add-ons beside; real size 1 / its Scale)
+    att1_ok "1"
+    mnt_x "35.6"
+    mnt_z "2.56"
+    mnt_size "2.564"
+    // The dagger as a bayonet: the every-gun dagger offset from the mount, then this gun's (bayofix, measured on the
+    // model as drawn: no clipping, 0.2 under the gun, the guard 0.45 behind its front as on the shotgun): the burst rifle's
+    att2_ok "1"
+    att2_z "0.76"
+    muzzle_av "37.36 0 7.2"
+    muzzle_x "0.0"
+    muzzle_y "0.0"
+    muzzle_z "0.0"
+    pitch "-7"
+    roll "0.0"
+    scale "0.39"
+    wpnbtn_av "2.4953 -3.1017 11.5991"
+    wpnbtn_pitch "0.0"
+    wpnbtn_roll "0.0"
+    wpnbtn_x "0.0"
+    wpnbtn_y "0.0"
+    wpnbtn_yaw "0.0"
+    wpnbtn_z "0.0"
+    wpnbtnmode "0.0"
+    wpntxt_av "-1.2426 0.1134 13.5556"
+    wpntxt_pitch "-5.5"
+    wpntxt_roll "0.0"
+    wpntxt_scale "0.4"
+    wpntxt_x "-7.25"
+    wpntxt_y "-0.05"
+    wpntxt_yaw "0.0"
+    wpntxt_z "-2"
+    wpntxtmode "0.0"
+    x "16.2978"
+    y "3.7"
+    yaw "0.0"
+    z "-0.1"
+    hs1_type "1"
+    hs1_x "-6.4220"
+    hs1_y "-1.9701"
+    hs1_z "-0.3880"
+    hs2_type "3"
+    hs2_x "-20.9513"
+    hs2_y "-3.363403"
+    hs2_z "-3.530731"
+    hs1_pitch "-4.15005"
+    hs1_yaw "-33"
+    hs1_roll "-76"
+    hs2_pitch "-0.180617"
+    hs2_yaw "2.989437"
+    hs2_roll "-17.880533"
+    overlap "0.8"
+    hs1_overlap "0.6"
+    hs2_overlap "0.65"
+    hs2_vx "1.1"
+    hs2_vy "-0.6"
+    hol_hip_x "0.2"
+    hol_hip_y "1.6"
+    hol_hip_z "-1.7"
+    hol_hip_yaw "2"
+    hol_upper_x "2.5"
+    hol_upper_y "3"
+    hol_upper_z "-4"
+    hol_upper_yaw "25"
+    hol_upper_roll "15"
+    w_mass "5"
+    w_com "35"
+    w_len "80"
+    fx_kick_cm "4.5"
+    fx_rise_deg "7.5"
+    fx_return_s "0.085"
+    fx_flash "1"
+    fx_tr_chance "3"
+    stock_pitch "10"
+    w_heft "0" // AD soldiers' guns
+    fx_punch "0.640513"
+    fsight_mode "1"
+}
+
+// slot 59: progs/v_gruntgun.mdl#adv1 (vr_wofs_*_60): the AD grenade soldier's launcher, its own model
+// (Misc/quakevr/make_adgrenade.py, vr_adgunart.cpp; slot 27's settings until vr_wofs_version 84, the
+// anchors its own: the muzzle in the open muzzle ring's middle, the bayonet under the ring)
+weapon 59
+{
+    hands "3"
+    2h_fxd_hp "0.0"
+    2h_fxd_hr "0.0"
+    2h_fxd_hy "0.0"
+    2h_hand_av "2.4953 -3.1017 11.5991"
+    2h_mode "0.0"
+    2h_pitch "6"
+    2h_roll "0.0"
+    2h_x "0.0"
+    2h_y "1.5"
+    2h_yaw "0.0"
+    2h_z "0.0"
+    ch_mode_z "0.0"
+    hand_av "2.4953 -3.1017 11.5991"
+    hand_x "0.0"
+    hand_y "0.0"
+    hand_z "0.0"
+    hide_hand "0.0"
+    // AD support: Arcane Dimensions' armed soldiers' guns (QC vr_ad_enemyguns.qc; vr_wofs_version 43, 45; unused
+    // placeholders before 43): variants of Quake VR's burst rifle (v_gruntgun.mdl, slot 21), each with its own add-ons and
+    // skin, made as they load (vr_adguns.cpp: "progs/v_gruntgun.mdl#adv<n>", n the gun: 0 rocket, 1 grenade, 2 plasma,
+    // 3 defender, 4 eliminator, 5 centurion, 6 pyro, 7 fumigator; a slot's ID "#adv<digits>" names each gun listed:
+    // weapons::slotForModel). The burst rifle's own frame, scale_origin and grip: each slot has slot 21's settings as its
+    // own (round 22, adnoinherit: they inherited them, InheritFrom 22, until vr_wofs_version 48; an AD weapon inherits from
+    // none, so tuning one never moves another) and repeats its anchors. By the AD monster that drops them: the soldiers'
+    // three, the enforcers' two, the centurion's, the pyro's, the fumigator's.
+    id "progs/v_gruntgun.mdl#adv1"
+    // The bayonet's mount (bayomounts, measured from the model as drawn: the burst rifle's (slot 21), its add-ons beside; real size 1 / its Scale)
+    att1_ok "1"
+    mnt_x "23.72"
+    mnt_z "1.71"
+    mnt_size "2.564"
+    // The dagger as a bayonet: the every-gun dagger offset from the mount, then this gun's (bayofix, measured on the
+    // model as drawn: no clipping, 0.2 under the gun, the guard 0.45 behind its front as on the shotgun): the burst rifle's
+    att2_ok "1"
+    att2_z "0.76"
+    muzzle_av "24.02 0.0 8.08"
+    muzzle_x "0.0"
+    muzzle_y "0.0"
+    muzzle_z "0.0"
+    pitch "-7"
+    roll "0.0"
+    scale "0.39"
+    wpnbtn_av "2.4953 -3.1017 11.5991"
+    wpnbtn_pitch "0.0"
+    wpnbtn_roll "0.0"
+    wpnbtn_x "0.0"
+    wpnbtn_y "0.0"
+    wpnbtn_yaw "0.0"
+    wpnbtn_z "0.0"
+    wpnbtnmode "0.0"
+    wpntxt_av "-1.2426 0.1134 13.5556"
+    wpntxt_pitch "-5.5"
+    wpntxt_roll "0.0"
+    wpntxt_scale "0.4"
+    wpntxt_x "-7.25"
+    wpntxt_y "-0.05"
+    wpntxt_yaw "0.0"
+    wpntxt_z "-2"
+    wpntxtmode "0.0"
+    x "16.2978"
+    y "3.7"
+    yaw "0.0"
+    z "-0.1"
+    hs1_type "1"
+    hs1_x "-9.4469"
+    hs1_y "-1.895386"
+    hs1_z "-0.075455"
+    hs2_type "3"
+    hs2_x "-20.9513"
+    hs2_y "-3.363403"
+    hs2_z "-3.530731"
+    hs1_pitch "-4.15005"
+    hs1_yaw "-33"
+    hs1_roll "-76"
+    hs2_pitch "-0.180617"
+    hs2_yaw "2.989437"
+    hs2_roll "-17.880533"
+    overlap "0.8"
+    hs1_overlap "0.6"
+    hs2_overlap "0.65"
+    hs2_vx "1.1"
+    hs2_vy "-0.6"
+    hol_hip_x "0.2"
+    hol_hip_y "1.6"
+    hol_hip_z "-1.7"
+    hol_hip_yaw "2"
+    hol_upper_x "2.5"
+    hol_upper_y "3"
+    hol_upper_z "-4"
+    hol_upper_yaw "25"
+    hol_upper_roll "15"
+    w_mass "5"
+    w_com "35"
+    w_len "80"
+    fx_kick_cm "4.5"
+    fx_rise_deg "7.5"
+    fx_return_s "0.085"
+    fx_flash "1"
+    fx_tr_chance "3"
+    stock_pitch "10"
+    w_heft "0" // AD soldiers' guns
+    fx_punch "0.640513"
+    fsight_mode "1"
 }
