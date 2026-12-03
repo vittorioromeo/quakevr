@@ -48,6 +48,9 @@ With a second VR player: you break open your super shotgun and he hits up under 
 [sysaudit2] MP flat client on someone else's server: swimming in deep water shows the swim strokes and sounds {tags:vr} {test:mp_flatswim}
 [sysaudit2] MP: set Grapple haptics low on the client; the grapple's buzz follows the client's own setting {tags:vr} {test:mp_prefs}
 [sysaudit2] Splitscreen VR + desk: each seat's holster zones and magnetic holster button are its own {tags:vr} {test:toolsync_split_test}
+Take a bayonet off a shotgun and hold the loose bayonet in your hand; stab a grunt with it: it stays in him and your hand keeps hold of it; pull back and it comes out in your hand. {tags:vr,weapons} {test:attach_bayonet}
+Throw a loose bayonet into a grunt (or stab one in and let go), then grab it again: your hand holds it stuck in him (it does not jump into your hand while still drawn in him); pull back and it comes out. {tags:vr,weapons} {test:attach_bayonet}
+Pick up a weapon lying on the floor by hand: the hand gives a short buzz as it takes it. {tags:vr,weapons} {test:attach_bayonet}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
