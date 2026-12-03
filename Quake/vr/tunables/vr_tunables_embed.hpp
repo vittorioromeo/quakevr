@@ -124,7 +124,7 @@ inline constexpr Tunable vr_embed_arm_letgo{"vr_embed_arm_letgo", "1", tunableVa
 inline constexpr Tunable vr_embed_handle_free{"vr_embed_handle_free", "1", tunableValue("1")};
 inline constexpr Tunable vr_embed_tether_far{"vr_embed_tether_far", "10", tunableValue("10")};
 #else
-extern Tunable tunables[3088]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3092]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_embed_sword_speed = tunables[2654];
 inline constexpr Tunable& vr_embed_sword_tip = tunables[2655];
 inline constexpr Tunable& vr_embed_sword_angle = tunables[2656];

@@ -506,6 +506,10 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_agrunt_test 259 (vrtesthall): a shotgun grunt knocked down five times: told of you while down, its "
                   "knockdown's think taken, disarmed, its gun hidden, kept down 40 s. It never fires a gun it does not "
                   "hold drawn, and is up on time or by Ragfire: Most Time Down (vr_agrunt_ragfire_downmax)."),
+        command("Armed Grunts: Downed Aim Springiness", "vr_agrunt_test 264")
+            .help("vr_agrunt_test 264 (vrtesthall): a grunt, an enforcer and a crossbow knight on their backs aiming at "
+                  "you: you jump round them (fire held, then firing), then walk round them. Prints each gun's overshoot, "
+                  "swings, settle time and hand bob."),
         command("Ogres: Friendly Fire", "vr_agrunt_test 204")
             .help("vr_agrunt_test 204: ogres far ahead, a friend held still in each one's way: friendly hits and attacks "
                   "careless, careful, and with the friend always in the way (vr_ogre_friendly_care)."),

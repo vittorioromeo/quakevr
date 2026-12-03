@@ -372,3 +372,59 @@ kept facing me and shooting at me ... and he never tried to get up".
 - Files: Quake/game/ai.cpp, vr_armedgrunt_ragfire.cpp, vr_armedgrunt.cpp, decls/vr_armedgrunt.h,
   vr_armedgrunt_ghostgun_test.cpp (new), vr_armedgrunt_test.cpp, test_numbers.txt; Quake/vr/vr_tunables.inc,
   vr_tunables_rows.inc, vr_menu_automation.inc; Misc/quakevr/menu_paths.txt.
+
+## 4i. ragfirespring: the downed gun arm aims without springs (branch agent/ragfirespring, 2026-12-04)
+
+His words (2026-12-04): "visually it seems like their hands and weapons are very springy, like they go up and down quite
+a lot before they stabilize. It would be nice if they stabilize more easily and aimed at me without feeling like they
+have springs in their limbs."
+
+Measured first: test `vr_agrunt_test 264` (vr_armedgrunt_ragspring_test.cpp; Debug > Automation "Armed Grunts: Downed
+Aim Springiness"; ends on `agtest: test 264 over`): a grunt (its rifle), an enforcer (its rifle) and AD's crossbow knight
+on their backs, you at their feet; 2.5 s on you jump 60 deg round them (fire held: the cone 0; then firing), or walk round
+them at 25 deg/s; 3 s measured: the gun line's overshoot past its rest, its frame jitter (RMS about its 9-frame mean),
+its swings (reversals, 3 deg hysteresis), settle (2 deg / 2 u), the hand's bob, and moving its error off you.
+`scratch2 1` prints a line a frame (`rsptrace:`): `Misc/quakevr/ragspring_plot.py out.png before.txt after.txt` plots them.
+
+Causes found:
+- **Not mass-aware**: Box3D's joint spring damps by its two bodies' own inertias about their centres
+  (spherical_joint.c `rotationMass`); the joint turns all that hangs below it about its pivot. Measured
+  (`vr_debug_ragdoll 3`, `ragfelt:` lines): the felt inertia is x2 (hand) .. x42 (upper arm) .. x225 (lower spine), so
+  damping ratio 1 felt like 0.15 at the shoulder and 0.07 at the spine: the 3-4 Hz arm bounce and the 1.5 Hz chest rock.
+- **The target stepped**: the goal's min-jerk path eases only its start; once there a new way to you jumped at once
+  (22 Hz springs): the arm whipped round and overshot 10-30 deg.
+- **The torso goal's motors** (driven fully) rocked the chest under the arm for as long as it lay (before the felt
+  damping; with it, nearly gone).
+- **Aim correction wind-up**: the QuakeC's `vr_ag_rf_corr` integrated (3/s, up to 35 deg) while the arm swung round:
+  past its aim, then slowly off it (an enforcer's 10 deg drifting to 40 over 2 s).
+- No recoil impulse exists on a lying shooter: shots do not re-excite the arm (the firing scene measures the same).
+
+Fixes (opt-in per goal: only the aim's goals use them; the stagger's and others' drives are unchanged):
+- `Goal::damping` (> 0): the felt damping ratio; Box3D gets it times the square root of the felt-to-seen inertia ratio
+  (at most x12). The aim's gun, torso and head goals: `vr_raggoals_gun_damping` 1.2 ("Ragfire Goals: Downed Aim
+  Damping"; 0: as before).
+- The gun goal's target followed by a critically damped spring of `vr_raggoals_gun_follow` 1.6 Hz ("Downed Aim Speed";
+  0: as before), on the way from its shoulder (exact step: steady at any frame time).
+- `vr_raggoals_torso_motor` (new, "Torso Motor", default 1 as before): 0 brakes its motors, the chest steadiest, but it
+  lifts less and its face aims worse on its back (test 237's back face check 50 deg against 45): kept at 1.
+- `vr_agrunt_ragfire_corr` 1/s ("Ragfire: Aim Correction"; was a constant 3): learns fully within 8 deg of the target,
+  not at all past 20, letting go of it there.
+- `vr_raggoals_gun_gravity` 0.35 -> 1: the arm carries its weight (delirium's oppose_gravity), no sag and spring back.
+- Ragdoll Tool, Motors page: Downed Aim Damping and Downed Aim Speed.
+
+Results (test 264, two chaos seeds A/B; mean over the three rigs):
+
+| | before | after |
+| --- | --- | --- |
+| Step (fire held): overshoot | 14.8 / 16.0 deg | 2.9 / 3.0 deg |
+| Firing: overshoot | 12.9 / 11.6 deg | 3.5 / 2.8 deg |
+| Frame jitter, grunt / enforcer / knight (seed A) | 3.3-4.0 / 1.5-2.0 / 1.3-1.7 deg | 0.8-1.4 / 1.1-2.0 / 0.3-1.0 deg |
+| The gun at rest off you (step, crossbow knight) | 25 deg | 1 deg |
+| Moving (25 deg/s): off you median | 6.5 / 4.7 deg | 4.5 / 4.4 deg |
+| Moving: hand bob | 8.4 / 6.3 u | 3.1 / 3.3 u |
+| Test 264 | 0/9 | 9/0 and 8/1 (the grunt's hand rising 8.4 u as it follows you round: the moving bob limit now 10 u) |
+
+Left: the enforcer's arm still swings 2-4 deg at about 2.5 Hz (its swings count did not drop): the gun goal's motor
+(`vr_raggoals_gun_motor` 0.6) excites it; 0 steadies it (jitter 0.4 deg) but then it lags a walking player by 19-23 deg,
+0.3 makes the grunt shake: left at 0.6. Settle times stay ~2-3 s by the strict 2 deg / 2 u rule: the body itself still
+drifts a degree a second as it settles. Plots: qvr-kit/review/ragfirespring/ (before_after_seedA/B.png, numbers.txt).
