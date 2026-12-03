@@ -524,8 +524,8 @@ void toolsWindow()
         helpMarker(
             "vr_agarms_natural: the natural arm solve for every armed humanoid (on: the wrist flexes before the "
             "elbow swings, the elbow goes down and out from where the hand is, the clavicle and a little of the "
-            "chest help a reach; off: the solve before). Toggle it to compare a pose both ways; your keys' elbow "
-            "poles steer either way.");
+            "chest help a reach; off: the older solve). On by default; toggle it off to compare a pose with the "
+            "older solve; your keys' elbow poles steer either way. Not saved: it is on again next launch.");
         ghostsDisplayUi(); // (the IK ghost; the onion skin is the strike timeline's, in the Pose Studio Data window)
     }
     if (ImGui::CollapsingHeader("Aim Target", ImGuiTreeNodeFlags_DefaultOpen))
