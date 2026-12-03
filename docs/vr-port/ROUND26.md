@@ -18872,9 +18872,9 @@ Systems audit part B items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md):
   the kind only) and on WeaponInst_Clone (copies wi_attach, not wi_attach_inst): a new record then.
 - Bots: bot_two_handed reads VR_WeaponHands: a swung weapon with hands 2, a pole weapon, not hands 1; the axe kept by
   name (its key is Pairable: the old list had it two-handed). Same answers as the old list for every weapon id and AD
-  kind with its own model (test 76).
+  kind with its own model (test 79).
 - dw_lance / dw_rotary (slots 55, 56): ammo 4 (the Crystal Lance is Dwell's lightning gun) and 1 (the Rotary, its SSG).
-- Tests: vr_systems_test 76 (vr_sysbayonet_test.cpp, e1m1, synchronous) 9/0; 56 9/0 (seeded); attach_test.sh 55/0.
+- Tests: vr_systems_test 79 (vr_sysbayonet_test.cpp, e1m1, synchronous) 9/0; 56 9/0 (seeded); attach_test.sh 55/0.
 - Open: a bayonet gun's heat isn't drawn (vr_hot_hud is fed for key-heatable weapons only: the engine would glow the
   whole gun; the fitted bayonet's attachment entity needs its own glow in Quake/vr/vr_hotblade.cpp glowOf).
 ## Items and pickups: party loot, one powerup table, walk-over with full hands, flat stow (branch agent/sysitems, 2026-12-04)

@@ -1,4 +1,4 @@
-// vr_sysbayonet_test.cpp -- vr_systems_test 76 (sysbayonet, the systems audit's bayonet items: archive notes in
+// vr_sysbayonet_test.cpp -- vr_systems_test 79 (sysbayonet, the systems audit's bayonet items: archive notes in
 // docs/vr-port/ROUND26.md, "sysbayonet"). Synchronous, e1m1's start (the shotgun in the main hand, the off hand empty):
 //   bot2h     a bot's two-hand bit (VR_Bot_TwoHanded) read from weapons.txt's `hands` key equals the old list's answer for
 //             every weapon id and AD melee kind (pole weapons, the axe, Mjolnir, the chainsaw, the Super Axe, AD's heavy kinds)

@@ -3071,7 +3071,7 @@ void VR_SysWeapTest_Start (); // (vr_sysweap_test.cpp: vr_systems_test 58; C++ o
 void VR_SysWeap2Test_Start (); // (vr_sysweap2_test.cpp: vr_systems_test 76; C++ only, no table line)
 float VR_Bot_TwoHanded (game::Ent); // (frikbot/bot_fight.cpp, sysweap: C++ only, no table line)
 void VR_SysHandsTest_Start (); // (vr_syshands_test.cpp: vr_systems_test 71; C++ only, no table line)
-void VR_SysBayonetTest_Start (); // (vr_sysbayonet_test.cpp: vr_systems_test 76; C++ only, no table line)
+void VR_SysBayonetTest_Start (); // (vr_sysbayonet_test.cpp: vr_systems_test 79; C++ only, no table line)
 void VR_SysHands2Test_Start (float); // (vr_syshands2_test.cpp: vr_systems_test 72-75; C++ only, no table line)
 void VR_SysHands2Test_Frame ();
 void VR_HoldPointTest_Frame ();

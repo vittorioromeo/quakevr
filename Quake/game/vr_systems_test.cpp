@@ -1248,8 +1248,8 @@ void VR_SysTest_Frame ()
 	}
 	// sysbayonet: bots' two hands from weapons.txt hands, heatable keys, the loose bayonet's record through a fit, the
 	// Dwell variants' ammo (vr_sysbayonet_test.cpp: synchronous)
-	// if(ask == 76) // sysbayonet (vr_sysbayonet_test.cpp)
-	if (ask == 76.0f)
+	// if(ask == 79) // sysbayonet (vr_sysbayonet_test.cpp)
+	if (ask == 79.0f)
 	{
 		qc::VR_SysBayonetTest_Start ();
 	}
