@@ -93,6 +93,9 @@ void               sticks(const glm::vec2& off, const glm::vec2& main);
 // physgun's turn), gathered and used on the next frame as the sticks are. True: the adjust takes the mouse (not the
 // spawn tool: its ghost turns with the aim).
 bool flatNudge(float push, float turn);
+// (systool, sysaudit Toolgun 9) Flatscreen play's slide key held while the physgun holds something: the mouse's counts
+// slide the held prop to the side and lift it (units: the headset's other stick). False: nothing held (the view's).
+bool flatSlide(float side, float lift);
 
 // Once a host frame, after the hands (vr_main.cpp): the aim, the tools' work, their lines and texts.
 void frame(const hands::State& s);
@@ -188,6 +191,10 @@ void              setJoint(int joint);
 void              testAim(bool on, const glm::vec3& at);
 void              testTrigger(bool down);
 [[nodiscard]] int physgunHeld();
+// (systool, tests) Whether the seat's physgun holds it as a rigid prop (a remote seat: as the DragStart's reply says),
+// and what the server's physgun hold of client `slot` is (0 none; the server's VM current).
+[[nodiscard]] bool physgunHeldProp();
+[[nodiscard]] int  serverHeld(int slot);
 
 // (toolsync) The tools and the actions each submits (vr_toolact.hpp: its one sync path): toolOps fills `out` (up to
 // `max`) and returns how many; every tool has a row (a static_assert counts them), vr_toolact_check checks each served.

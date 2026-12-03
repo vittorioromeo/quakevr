@@ -10,7 +10,7 @@ struct qgv_vr_systhrow_test
 	int _0[28];
 	game::Ent self; // 28
 	game::Ent other; // 29
-	game::Ent world; // 30
+	int _30[1];
 	float time; // 31
 	int _32[6377];
 	game::Fn barrel_explode; // 6409

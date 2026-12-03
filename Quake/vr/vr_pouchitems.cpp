@@ -20,6 +20,7 @@
 #include "vr_props.hpp"
 #include "vr_view.hpp"
 #include "vr_geom.hpp"
+#include "vr_seat.hpp"
 
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -77,11 +78,18 @@ constexpr MagFoot magFeet[4] = {{"progs/vr_mag_nail.mdl", 2.068f, 1.111f},
 {
     return (kind & 16) ? magFeet[3] : magFeet[za::clamp(kind & 7, 2, 4) - 2];
 }
-// A full magazine's rounds, for kinds 2..4 (QC VR_Reload_PouchMagCount).
+// A full magazine's rounds, for kinds 2..4 (QC VR_Reload_PouchMagCount: the weapon's clip size,
+// WeaponIdToBaseClipSize). The client has no weapons table: the nailgun's, the super nailgun's and the lightning gun's
+// clips (QC VR_WEAPONS[].clip) as constants; vr_systems_test 58 checks them against the server's (roundsPerMag).
+constexpr int     nailgunClip = 24, superNailgunClip = 36, lightningClip = 36;
 [[nodiscard]] int magRounds(int kind)
 {
     // (sysauditB2: the nail pistol's from its magazine size, as QC's VR_NailPistol_MagSize)
-    return (kind & 16) ? za::max(1, static_cast<int>(vr_nailpistol_mag.value + 0.5f)) : (kind & 7) == 2 ? 24 : 36;
+    if (kind & 16)
+    {
+        return za::max(1, static_cast<int>(vr_nailpistol_mag.value + 0.5f));
+    }
+    return (kind & 7) == 2 ? nailgunClip : (kind & 7) == 3 ? superNailgunClip : lightningClip;
 }
 constexpr float magGapY = 0.16f;
 constexpr float magGapX = 0.12f;
@@ -174,7 +182,12 @@ struct Wobble
     Spring    each[most], tilt[most];
     float     k{1.f};
 };
-Wobble wobbleState;
+// sysseat (part A Holsters 4): each seat's own pouch, its own springs (another seat's pouch moved as it does, not as
+// this one does).
+[[nodiscard]] Wobble& wobbleState()
+{
+    return seat::part<Wobble>(seat::current(), seat::Part::PouchWobble);
+}
 
 // How a round is moved: a standing one's top (e0's x, y: it leans about its foot), a lying one's two ends (e0 at p0,
 // e1 at p1: it shifts and tilts); pouch units.
@@ -1399,15 +1412,15 @@ void layoutCheck_f()
     // The cost a frame of 20 shells each on its own spring: the springs stepped (90 fps), the layout, wobbled and kept
     // clear (its rules built again only when the layout changes: that once).
     {
-        const Wobble saved = wobbleState;
-        wobbleState.valid  = true;
-        wobbleState.k      = 1.f;
-        constexpr int reps = 2000;
-        const double  t0   = Sys_DoubleTime();
+        const Wobble saved  = wobbleState();
+        wobbleState().valid = true;
+        wobbleState().k     = 1.f;
+        constexpr int reps  = 2000;
+        const double  t0    = Sys_DoubleTime();
         for (int r = 0; r < reps; r++)
         {
             const float t = static_cast<float>(r) * 0.07f;
-            stepSprings(wobbleState, 1.f / 90.f, glm::vec3{za::sin(t * 1.8f), za::sin(t * 1.1f), za::sin(t * 3.6f)} * 900.f);
+            stepSprings(wobbleState(), 1.f / 90.f, glm::vec3{za::sin(t * 1.8f), za::sin(t * 1.1f), za::sin(t * 3.6f)} * 900.f);
         }
         const double t1 = Sys_DoubleTime();
         for (int r = 0; r < reps; r++)
@@ -1433,8 +1446,8 @@ void layoutCheck_f()
             restCache.pairCount,
             (t3 - t2) * 1e6,
             vr_ammo_pouch_wobble_each.value != 0.f ? 1 : 0);
-        wobbleState = saved;
-        restCache.n = -1;
+        wobbleState() = saved;
+        restCache.n   = -1;
     }
     Con_Printf("pouchlayout: %s\n", bad ? "FAIL" : "OK");
 }
@@ -1456,6 +1469,11 @@ const Shape& shapeOf(int frame)
 float innerCentreX(float depth)
 {
     return 0.5f * (innerBack(depth) + innerFront(depth));
+}
+
+int roundsPerMag(int kind)
+{
+    return magRounds(kind);
 }
 
 int magsShown(int kind, int left)
@@ -1506,7 +1524,7 @@ int layout(int kind, bool variant, int left, Item (&out)[most])
 
 void wobbleStep(const glm::vec3& origin, const glm::mat3& axes, float k)
 {
-    Wobble&     w  = wobbleState;
+    Wobble&     w  = wobbleState();
     const float dt = w.valid ? static_cast<float>(cl.time - w.time) : 0.f;
     w.k            = za::max(k, 1e-3f);
     if (!w.valid || dt < 0.f || dt > 0.25f || glm::distance(origin, w.last) > 40.f)
@@ -1540,7 +1558,7 @@ void wobbleStep(const glm::vec3& origin, const glm::mat3& axes, float k)
 
 glm::vec3 wobble()
 {
-    const Wobble& w        = wobbleState;
+    const Wobble& w        = wobbleState();
     const float   strength = za::clamp(vr_ammo_pouch_wobble.value, 0.f, 3.f);
     if (!w.valid || strength <= 0.f)
     {
@@ -1556,7 +1574,7 @@ int posed(int kind, bool variant, int left, Item (&out)[most], int kind2, bool v
 {
     const bool split = left2 >= 0; // (ammomags: the pouch in halves)
     const int n = split ? layoutSplit(kind, variant, left, kind2, variant2, left2, out) : layout(kind, variant, left, out);
-    const Wobble& w        = wobbleState;
+    const Wobble& w        = wobbleState();
     const float   strength = za::clamp(vr_ammo_pouch_wobble.value, 0.f, 3.f);
     if (n <= 0 || !w.valid || strength <= 0.f)
     {

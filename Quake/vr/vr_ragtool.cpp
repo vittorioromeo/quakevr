@@ -422,6 +422,7 @@ struct Tool
     bool      paused{false};
     int       steps{0}; // frames to run while paused
     bool      holding{false};
+    int       player{0}; // (systool) the acting player's entity: the seat's who ran vr_ragtool (0: the seat's now)
     glm::vec3 hand{0.f}, handGoal{0.f};
     bool      timescaleSet{false};
     bool      flagsSet{false};
@@ -455,9 +456,18 @@ void flatLinesProbe_f()
     return sv.active && svs.maxclients >= 1 && cls.state == ca_connected && cls.signon == SIGNONS;
 }
 
+static_assert(physics::springHolder >= MAX_SCOREBOARD, "the ragdoll tool's spring holder is no client slot's");
+
+// (systool, sysaudit Toolgun 13) The acting player: the seat's who started the tool (before: always player 1).
 [[nodiscard]] edict_t* player()
 {
-    return EDICT_NUM(1);
+    edict_t* const p = tool.player > 0 ? progs::edictAt(tool.player) : nullptr;
+    if (p)
+    {
+        return p;
+    }
+    edict_t* const own = progs::seatPlayer();
+    return own ? own : EDICT_NUM(1);
 }
 
 [[nodiscard]] edict_t* subjectEnt()
@@ -530,7 +540,7 @@ void releaseHand()
 {
     if (tool.holding)
     {
-        box3d::physgunRagdollRelease(0, glm::vec3{0.f});
+        box3d::physgunRagdollRelease(physics::springHolder, glm::vec3{0.f});
     }
     tool.holding = false;
 }
@@ -923,6 +933,14 @@ void start_f()
 {
     tool.on          = true;
     tool.flagStarted = true;
+    tool.player      = 0;
+    for (int i = 0; sv.active && i < svs.maxclients; i++)
+    {
+        if (svs.clients[i].edict && svs.clients[i].edict == progs::seatPlayer())
+        {
+            tool.player = i + 1; // (client i's entity)
+        }
+    }
     listModels();
     const bool here = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "here");
     if (here && inGame())
@@ -1206,7 +1224,7 @@ void serverFrame()
         const float     most = handSpeed * static_cast<float>(host_frametime);
         const float     len  = glm::length(d);
         tool.hand += len > most ? d * (most / len) : d;
-        if (!box3d::physgunRagdollMove(0, tool.hand))
+        if (!box3d::physgunRagdollMove(physics::springHolder, tool.hand))
         {
             tool.holding = false;
         }

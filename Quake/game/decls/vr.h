@@ -218,6 +218,8 @@ float TryAmmoBoxDropRule (game::Ent, game::Ent, float, float, float);
 float TryAmmoBoxDrop (game::Ent, game::Ent, float, float);
 float WeaponIdToItemId (float);
 game::Str WeaponIdToModel (float, float);
+float VR_WeaponHands (game::Str); // (syshands: weapons.txt hands; C++ only, no table line)
+float VR_WeaponMelee (game::Str); // (syshands: weapons.txt melee; C++ only, no table line)
 float WeaponIdToAmmoId (float, float);
 float PlayerHasAmmoForWeapon (game::Ent, float, float);
 float WeaponIdToThrowMult (float);
@@ -2212,6 +2214,7 @@ float VR_PD_ByOn (game::Ent);
 float VR_PD_Can (game::Ent);
 float VR_PD_On (game::Ent, game::Ent);
 game::Ent VR_PD_Holder (game::Ent, float);
+float VR_PD_HoldFactor (game::Ent, float); // (vr_playerdisarm.cpp, sysweap: C++ only, no table line)
 void VR_PD_Meet (game::Ent, glm::vec3, glm::vec3, float);
 void VR_PD_Struck (glm::vec3);
 void VR_PD_Add (game::Ent, float, float, glm::vec3, game::Ent, glm::vec3, game::Str);
@@ -2228,7 +2231,7 @@ float VR_PD_ProjKind (game::Ent, game::Ent);
 float VR_PD_ProjDamage (game::Ent, float);
 void VR_PD_Projectiles (game::Ent);
 void VR_PD_Frame (game::Ent);
-void VR_PD_Blow (game::Ent, game::Ent, float, float, float, float);
+void VR_PD_Blow (game::Ent, game::Ent, float, float, float, float, float bodyBlow = -1.0f); // (sysdmg: bodyBlow 1: a body blow by anyone loosens as a fist; -1: by who struck)
 void VR_PDG_Log (game::Str);
 float VR_PDG_Gap (game::Ent, float, glm::vec3);
 void VR_PDG_End (game::Ent, game::Str);
@@ -2763,6 +2766,8 @@ void VR_AmmoColor_TestFrame ();
 float CU_Run (game::Ent);
 float VR_CU_DamageOurs (game::Ent, game::Ent, game::Ent, float);
 float CU_Damage (game::Ent, game::Ent, game::Ent, float);
+void VR_CU_PostHit (game::Ent, game::Ent, game::Ent, float); // (sysdmg, vr_copper_bridge.cpp; C++ only, no table line)
+int VR_CU_PostHits (); // (its count: the systems test)
 void CU_WorldSpawn (game::Ent);
 void CU_Frame ();
 void CU_SpawnTargets_Think ();
@@ -3043,6 +3048,9 @@ void VR_SysThrowTest_Start (); // (vr_systhrow_test.cpp: vr_systems_test 60; C++
 void VR_BladePropTest_Start (); // (vr_bladeprop_test.cpp: vr_systems_test 56; C++ only, no table line)
 void VR_BladePropTest_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)
+void VR_SysWeapTest_Start (); // (vr_sysweap_test.cpp: vr_systems_test 58; C++ only, no table line)
+float VR_Bot_TwoHanded (game::Ent); // (frikbot/bot_fight.cpp, sysweap: C++ only, no table line)
+void VR_SysHandsTest_Start (); // (vr_syshands_test.cpp: vr_systems_test 71; C++ only, no table line)
 void VR_HoldPointTest_Frame ();
 void VR_MpWpnHandsTest_Start (); // (vr_mpwpnhands_test.cpp: vr_systems_test 47)
 void VR_MpWpnHandsTest_Frame ();

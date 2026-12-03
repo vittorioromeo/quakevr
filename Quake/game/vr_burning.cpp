@@ -11,6 +11,7 @@
 #include "gview/vr_burning.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_dmgflags.h"
 
 namespace
 {
@@ -2337,6 +2338,8 @@ void VR_Burn_Ignite (Ent xVictim, Ent xAttacker, glm::vec3 xAt, glm::vec3 xDir, 
 		f = bi::spawn ().ofs ();
 		// f.classname = "vr_burn";
 		Ent (f).set (&qfields::classname, qstr::vr_burn);
+		// (sysdmg: what its ticks are: VR_Hit_InflictorFlags)
+		Ent (f).set (&qfields::vr_dmgflags, (float)(dmgf::fire | dmgf::dot | dmgf::noImpulse | dmgf::bloodless));
 		// f.enemy = xVictim;
 		Ent (f).set (&qfields::enemy, xVictim);
 		// f.movetype = MOVETYPE_NONE;

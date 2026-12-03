@@ -486,7 +486,7 @@ void spatterTest_f()
     }
     else
     {
-        spatteredNow.clear();
+        clearSpattered();
         spatterFrom(ev, shot ? -1 : saw ? 1 : 0);
         Con_Printf("vr_gore_spatter_test: a %s's blood from %.0f %.0f %.0f\n",
                    shot   ? "shot"

@@ -7434,7 +7434,7 @@ float VR_Reload_PouchMagCount (float xWeapon, float xHave)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_PouchMagCount);
-	float most, each, ternary, ternary_77504;
+	float most, each;
 	// if(xHave <= 0 || !VR_Reload_UsesMag(xWeapon))
 	if (xHave <= 0.0f || !qc::VR_Reload_UsesMag (xWeapon))
 	{
@@ -7443,24 +7443,9 @@ float VR_Reload_PouchMagCount (float xWeapon, float xHave)
 	}
 	// float most = max(1, min(6, floor(cvar_hget(cvarh_vr_ammo_pouch_mags_max))));
 	most = qbi::max_ (1.0f, qbi::min_ (6.0f, qbi::floor (qbi::cvar_hget (G->cvarh_vr_ammo_pouch_mags_max))));
-	// float each = xWeapon == WID_NAILGUN ? 24 : (xWeapon == WID_NAILPISTOL ? 12 : 36); // (vr_pouchitems.cpp magsShown)
-	if (xWeapon == 6.0f)
-	{
-		ternary = 24.0f;
-	}
-	else
-	{
-		if (xWeapon == 29.0f)
-		{
-			ternary_77504 = qc::VR_NailPistol_MagSize (); // (sysauditB2: its magazine's own size, vr_nailpistol_mag)
-		}
-		else
-		{
-			ternary_77504 = 36.0f;
-		}
-		ternary = ternary_77504;
-	}
-	each = ternary;
+	// sysweap (B Reloading 5): a magazine holds the weapon's clip (the nail pistol's vr_nailpistol_mag: sysauditB2) (was:
+	// 24 the nailgun, 36 the others, as literals); vr_pouchitems.cpp magRounds draws the same.
+	each = qbi::max_ (1.0f, qc::WeaponIdToBaseClipSize (xWeapon));
 	// return min(most, floor((xHave + each - 1) / each));
 	return qbi::min_ (most, qbi::floor (((xHave + each) - 1.0f) / each));
 }

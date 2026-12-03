@@ -18,6 +18,7 @@
 #include "decls/vr_wpnholster.h"
 #include "decls/weapons.h"
 #include "gview/vr_carry.h"
+#include "../vr/tunables/vr_tunables_misc_p.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
 
@@ -2548,7 +2549,10 @@ float VR_Thrown_Damage (Ent e, float xSpeed)
 	t0 = QI (((bySpeed * QF (t0)) * own) * curve);
 	t0 = QI (QF (t0) * qc::VR_Thrown_HeavyMult (e, mass));
 	// cvar_hget(cvarh_vr_weapon_throw_damage_mult) * VR_Thrown_2hMult(e);
-	t0 = QI (QF (t0) * qbi::cvar_hget (G->cvarh_vr_weapon_throw_damage_mult));
+	// (sysprefs, part B Thrown 10: a thrown weapon by vr_weapon_throw_damage_mult, a prop, box or gib by its own)
+	t0 = QI (QF (t0) * (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon)
+	                        ? qbi::cvar_hget (G->cvarh_vr_weapon_throw_damage_mult)
+	                        : qvr::vr_prop_throw_damage_mult.value));
 	t0 = QI (QF (t0) * qc::VR_Thrown_2hMult (e));
 	return QF (t0);
 }

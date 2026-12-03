@@ -850,26 +850,8 @@ void VR_AD_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Hit);
-	// if(take <= 0 || !(targ.flags & FL_MONSTER))
-	if (take <= 0.0f || !(float)((int)E (targ)->flags & (int)G->FL_MONSTER_))
-	{
-		// return;
-		return;
-	}
-	// VR_BulletTime_Earn(targ, attacker, take, targ.health + take); // (the health it had: taken already)
-	qc::VR_BulletTime_Earn (targ, attacker, take, E (targ)->health + take);
-	// VR_DamageNumber(targ, inflictor, attacker, take, 0, vr_ad_melee);
-	qc::VR_DamageNumber (targ, inflictor, attacker, take, 0.0f, G->vr_ad_melee);
-	// VR_Gore_Hit(targ, inflictor, attacker, take);
-	qc::VR_Gore_Hit (targ, inflictor, attacker, take);
-	// VR_SmallGib_Hit(targ, inflictor, attacker, take);
-	qc::VR_SmallGib_Hit (targ, inflictor, attacker, take);
-	// VR_Wound_Hit(targ, inflictor, attacker, take);
-	qc::VR_Wound_Hit (targ, inflictor, attacker, take);
-	// VR_HitReact_Hit(targ, inflictor, attacker, take);
-	qc::VR_HitReact_Hit (targ, inflictor, attacker, take);
-	// if(targ.health > 0 && VR_KdTrig_Hit(targ, inflictor, attacker, take))
-	if (E (targ)->health > 0.0f && qc::VR_KdTrig_Hit (targ, inflictor, attacker, take))
+	// (sysdmg: the hooks are the one post-hit's, VR_PostHit (combat.cpp), Copper's too; AD keeps its knockdown's save)
+	if (qc::VR_PostHit (targ, inflictor, attacker, take, G->vr_ad_melee, true) != 0.0f)
 	{
 		// VR_AD_KdSave(targ, inflictor);
 		qc::VR_AD_KdSave (targ, inflictor);

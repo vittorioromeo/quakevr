@@ -80,7 +80,7 @@ inline constexpr Tunable vr_armrun_axis{"vr_armrun_axis", "0.35", tunableValue("
 inline constexpr Tunable vr_armrun_swings{"vr_armrun_swings", "1", tunableValue("1")};
 inline constexpr Tunable vr_armrun_grace{"vr_armrun_grace", "0.6", tunableValue("0.6")};
 #else
-extern Tunable tunables[3084]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3085]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_angvel_local_pitch = tunables[7];
 inline constexpr Tunable& vr_agarms_shoulder = tunables[73];
 inline constexpr Tunable& vr_agarms_clavicle = tunables[74];
@@ -135,22 +135,22 @@ inline constexpr Tunable& vr_ad_widowmaker_shot_pellets = tunables[1437];
 inline constexpr Tunable& vr_ad_widowmaker_refire = tunables[1438];
 inline constexpr Tunable& vr_ad_plasmagun_speed = tunables[1441];
 inline constexpr Tunable& vr_ad_plasma_push = tunables[1442];
-inline constexpr Tunable& vr_anim_smooth_rig_error = tunables[1609];
-inline constexpr Tunable& vr_anim_smooth_rebuild_error = tunables[1610];
-inline constexpr Tunable& vr_anim_smooth_rebuild_blend = tunables[1611];
-inline constexpr Tunable& vr_armour_on_drawn = tunables[1615];
-inline constexpr Tunable& vr_armrun_base = tunables[3041];
-inline constexpr Tunable& vr_armrun_sprint = tunables[3042];
-inline constexpr Tunable& vr_armrun_rampup = tunables[3043];
-inline constexpr Tunable& vr_armrun_rampdown = tunables[3044];
-inline constexpr Tunable& vr_armrun_minspeed = tunables[3045];
-inline constexpr Tunable& vr_armrun_minamp = tunables[3046];
-inline constexpr Tunable& vr_armrun_minhz = tunables[3047];
-inline constexpr Tunable& vr_armrun_maxhz = tunables[3048];
-inline constexpr Tunable& vr_armrun_alt = tunables[3049];
-inline constexpr Tunable& vr_armrun_axis = tunables[3050];
-inline constexpr Tunable& vr_armrun_swings = tunables[3051];
-inline constexpr Tunable& vr_armrun_grace = tunables[3052];
+inline constexpr Tunable& vr_anim_smooth_rig_error = tunables[1610];
+inline constexpr Tunable& vr_anim_smooth_rebuild_error = tunables[1611];
+inline constexpr Tunable& vr_anim_smooth_rebuild_blend = tunables[1612];
+inline constexpr Tunable& vr_armour_on_drawn = tunables[1616];
+inline constexpr Tunable& vr_armrun_base = tunables[3042];
+inline constexpr Tunable& vr_armrun_sprint = tunables[3043];
+inline constexpr Tunable& vr_armrun_rampup = tunables[3044];
+inline constexpr Tunable& vr_armrun_rampdown = tunables[3045];
+inline constexpr Tunable& vr_armrun_minspeed = tunables[3046];
+inline constexpr Tunable& vr_armrun_minamp = tunables[3047];
+inline constexpr Tunable& vr_armrun_minhz = tunables[3048];
+inline constexpr Tunable& vr_armrun_maxhz = tunables[3049];
+inline constexpr Tunable& vr_armrun_alt = tunables[3050];
+inline constexpr Tunable& vr_armrun_axis = tunables[3051];
+inline constexpr Tunable& vr_armrun_swings = tunables[3052];
+inline constexpr Tunable& vr_armrun_grace = tunables[3053];
 #endif
 
 } // namespace qvr
