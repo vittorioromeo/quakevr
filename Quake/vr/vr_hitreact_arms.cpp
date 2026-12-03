@@ -32,6 +32,7 @@
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_hitreact_internal.hpp"
+#include "vr_mem.hpp"
 #include "glm/fwd.hpp"
 #include "tunables/vr_tunables_agrunt.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
@@ -45,6 +46,23 @@ ArmPoses armPoses;
 ArmSeen  armSeen[maxArmPoses]; // seat-shared: a report's record by arm pose slot, like armPoses
 ArmShared armShared[maxArmPoses]; // seat-shared: the frame's pose shared by the seats (vr_agarms_seat_share), like armPoses
 ArmShareCount armShareCount;      // seat-shared: ... its counts (vr_agarms_seat_test)
+
+// The client's state cleared (a map, a load, a disconnect: cl_entities and cl.mtime start over): the armed humanoids'
+// arm poses forgotten. Kept by entity number, the next map's entity of that number found the old one's slot (its
+// matching ent first, whatever its time) and eased from the old pose (testdebt: agrunt 74 in a batch).
+void forgetArmPoses()
+{
+    armPoses = ArmPoses{};
+    for (int i = 0; i < maxArmPoses; i++)
+    {
+        armSeen[i]   = ArmSeen{};
+        armShared[i] = ArmShared{};
+    }
+}
+qvr::mem::Reset armPosesClientStateReset{"hitreact arm poses", // seat-shared: a registration
+                                         qvr::mem::ResetEvent::ClientState,
+                                         qvr::mem::ResetPhase::State,
+                                         &forgetArmPoses};
 
 } // namespace hitreact_detail
 

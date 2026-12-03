@@ -14,6 +14,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
+#include "vr_mem.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -62,6 +63,17 @@ struct AgbodyState
     Upper             uppers[maxUppers];
 };
 AgbodyState agbodyState;
+
+// The client's state cleared (cl_entities and cl.time start over): each entity's upper body forgotten (kept by entity
+// number: the next map's entity of that number took it on; vr_agarms.cpp's clearEnts).
+void clearUppers()
+{
+    for (Upper& u : agbodyState.uppers)
+    {
+        u = Upper{};
+    }
+}
+mem::Reset agbodyClientStateReset{"agbody", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clearUppers}; // seat-shared: a registration
 
 [[nodiscard]] rigpose::Rigid composeR(const rigpose::Rigid& a, const rigpose::Rigid& b)
 {

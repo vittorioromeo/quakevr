@@ -374,6 +374,16 @@ glm::vec3 VR_AGST_AimAt (Ent g_, Ent p)
 	// if(vr_agst_aim == 1)
 	if (G->vr_agst_aim == 1.0f)
 	{
+		// (The forearm the shot meets is the drawn one, disarmhull's hull of the body's forearm vertices: aim at its
+		// middle. The old aim, 0.7 along the guessed grip-to-shoulder line, now lies off the drawn arm: 3 hand hits a
+		// shot, 0.5 along it 0.3; testdebt 3, ROUND26.)
+		// vector m = disarmhull(g, p.vr_ag_left ? 26 : 25, '0 0 0', '0 0 0', 0);
+		v0 = bi::disarmhull (g_, E (p)->vr_ag_left != 0.0f ? 26.0f : 25.0f, glm::vec3 (0.0f), glm::vec3 (0.0f), 0.0f);
+		// if(vlen(m - p.origin) < 48) return m;
+		if (qbi::vlen (v0 - E (p)->origin) < 48.0f)
+		{
+			return v0;
+		}
 		// VR_AGS_HandLine(g, p);
 		qc::VR_AGS_HandLine (g_, p);
 		// return vr_ags_ha + (vr_ags_hb - vr_ags_ha) * 0.7;
@@ -653,7 +663,14 @@ void VR_AGS_TestFrame (float)
 			// VR_Test_VerdictPart("done:");
 			qc::VR_Test_VerdictPart (qstr::done);
 			// VR_Test_Unnest();
-			qc::VR_Test_Unnest ();
+			// QVR (testdebt, 2026-12-04): agshot's checks counted in agtest's tally ("test 52 over: 0 passed, 0
+			// failed" before: Unnest put the outer tally back, its FAIL lines in no verdict)
+			{
+				const float innerPass = G->vr_test_pass, innerFail = G->vr_test_fail;
+				qc::VR_Test_Unnest ();
+				G->vr_test_pass = G->vr_test_pass + innerPass;
+				G->vr_test_fail = G->vr_test_fail + innerFail;
+			}
 			// pl.flags = pl.flags - (pl.flags & FL_NOTARGET);
 			t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (pl).set (&qfields::flags, t0);

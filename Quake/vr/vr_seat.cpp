@@ -1,6 +1,7 @@
 // vr_seat.cpp -- splitscreen seats (vr_seat.hpp; docs/vr-port/SPLITSCREEN.md): the seats, the current one, the
 // `seat` command, and vr_seat_test (two seats' state kept apart).
 #include "vr_seat.hpp"
+#include "vr_progs.hpp"
 #include "q_types.h"
 #include "vid_rect.h"
 #include "client_seat.h"
@@ -694,6 +695,7 @@ void testSysseat()
           "the stab's drawn weapon and the arms' gap read for a seat's own (seat 1's: none drawn, none solved)");
     if (sv.active && svs.maxclients >= 1 && svs.clients[0].active)
     {
+        const progs::ServerVm vm; // (NUM_FOR_EDICT reads the current VM's edicts: the server's, not the client's)
         check(localSeatOf(NUM_FOR_EDICT(svs.clients[serverSlot(0) >= 0 ? serverSlot(0) : 0].edict)) == 0 &&
                   localSeatOf(svs.maxclients + 1) == -1,
               "the host's own player is seat 0's (localSeatOf), no player past the slots");

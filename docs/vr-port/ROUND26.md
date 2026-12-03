@@ -19160,6 +19160,38 @@ Stride (`..._stride` 1.3), Counter-Lean (`..._counterlean` 18), Head Steady (`..
 - Open: the two-handed gun's off hand letting go and regripping (needs the second grip plumbed into the ragdoll drive);
   slopes (none on the maps used); the enforcer off the step still has a frame or two of a foot past the lip (14.9 u).
 
+### testdebt part 2 (2026-12-04)
+
+- **agrunt 74's leak: four real leaks fixed, the test still flips.** Comparing case 1 and case 2 of one batched game
+  (vr_physics_hash, vr_agarms_hash, vr_bench_statehash fields, a creation dump of the ragdoll's drawn bones):
+  - The armed humanoids' client state was kept by entity number past a map: vr_agarms.cpp's Ent and Lod, vr_agbody.cpp's
+    Upper, vr_aglegs.cpp's Ent and Lean, vr_hitreact_arms.cpp's arm poses (ARMPOSE slots: the matching number found
+    first, whatever its time). Each now has a ClientState reset (mem::Reset), so the next map's entity of that number
+    starts fresh. Players could have seen it after a map change or a load: a new grunt eased in from an old one's arms.
+  - The poses' clock (VrMove::poseClock -> .vr_posetime, its readers take differences only) was the process's pose time:
+    a float of a larger time rounds coarser, so the same moves gave other hand speeds (.mh_hdt) by how long the game had
+    run. It now counts from the map's first move (vr_client.cpp poseClockOf, per seat, reset with the client state).
+    A load's first difference can be negative: the melee then falls back to the server's dt, as it does on a wrap.
+  - rig2's latch counted a rig first read during play as "an authored rig's file changed" and reset every armed
+    humanoid's made data at the next spawn: the first map played apart from the ones after it. Only an already
+    latched rig's new generation counts now (Entry::latched).
+  - Left: three 74 runs in one game still give PASS / FAIL 16/21 / PASS, case 2 unchanged by all of the above. Still
+    apart at the map's start: the player's .ammopouchpos/x/y/z, .vr_embed_armpast and .stl_light (client side: the body's
+    hotspots and the light at him). agrunt_74 stays on test_flaky.txt. agrunt 21 passes in the batch (7/0).
+- **ragdoll_stagger "taken": fixed.** `vr_knockdown_test 30` puts the player on a rising monster's riseSpot
+  (vr_box3d_diag_player.cpp); the case uses it in place of the fixed 38 -571 41 the rise no longer chose: "risen, its
+  spot taken: stands 24 units off it", PASS.
+- **agshot (tests 50-59): its checks now count in agtest's tally** (vr_armedgrunt_shot_test.cpp: the nested tally added
+  back after VR_Test_Unnest). That shows a hidden failure: "hand only, the forearm: over 0.2" FAILs in 50-55 (9/1 each);
+  56-59 pass 10/0. Not changed (gameplay; his call).
+- **vr_seat_test with a map loaded:** it crashed (NUM_FOR_EDICT read the client's VM: a ServerVm scope added,
+  vr_seat.cpp). Its 2 failures remain: "seat 4 has none of flat play's / the hands' parts made". With a map loaded, seat 4
+  (never played) has parts 18-21, 23, 27, 33, 34 (FlatPlay on) made: code that loops over all four seats under
+  seat::Scope (139 `Scope ... at(i)` sites) runs flat play's and the hands' per-frame code as seats nobody plays. The
+  rework: those loops over the active seats only (seat::count() / the local seats), or a part lookup that does not
+  make a missing part, site by site; not done here.
+- Tests: agrunt targeted batch (16, 21, 50-59, 74, 75, 93, 97, 99, 200): 50-55 9/1 (the forearm, now counted), the rest
+  pass (74 passed this run); arena 15/15; stagger taken PASS; vr_seat_test 77/2 (was a crash).
 ## Checklist in two sessions, the Session row (branch agent/cltidy3, 2026-12-04)
 
 His ask: a checklist he can run as a flat-screen session and as a VR session, every line easy to test. The sort's
@@ -19187,6 +19219,31 @@ details (counts per section, merged, split, scenes): archive/CHECKLIST_REORG.md,
 - Wired `vr_adtank.cpp` `drawHose` to pass `pattern = h.cord.flat() ? 0 : 4` (applies to carried hoses, world/enemy hoses, and cut stubs while leaving faceted flail chains on pattern 0) and lifted `hoseColour` slightly (`Pyro` `{0.16, 0.10, 0.09}`, `Fumigator` `{0.09, 0.15, 0.09}`) so the matte corrugated ribs and dark crevices read clearly in moody Quake lighting.
 - Verified: `build.sh dagger` `built` (clang-format + `qvr_checks` pass); `vr_multiview_check` 100/0; visual close-up inspection on `vr_scenario enftank` (`hosecorrugate_detail.png`: flamethrower & poison sprayer hoses).
 
+### testdebt part 3 (2026-12-04)
+
+- **agshot's forearm check (tests 50-59): the test's aim was off the arm, the game is fine.** Shots meet a hand where
+  disarmhull's two hulls are (the hand's and the forearm's, made of the drawn body's vertices: ROUND23); the test aimed
+  0.7 along VR_AGS_HandLine, the QC's older guess (the drawn grip towards a shoulder from the row table), which no longer
+  runs along the drawn forearm. Hand only at seed 1, n=200, by the share along that line: 0.2 -> 1.9 hand hits a shot,
+  0.35 -> 0.8, 0.5 -> 0.3, 0.7 -> 3.0 (12% disarmed): pellets on either side of the drawn arm. Not agregress's
+  own-weapon skip (3c08a09a2: it skips only weapons the shooter owns; the check already flipped from 2026-11-30's
+  324f74388 run, before it). The shots on the forearm now aim at the forearm hull's middle (disarmhull 25 / 26, new: as
+  21 / 22, the forearm's): hand only 0.58 (5.5 hand hits a shot), full volumes 0.60, as ROUND22's design (0.62, 6 hits).
+  50-55 failed and 56-59 passed only by which batch state and rolls each run got: all ten run the same cases
+  (VR_AGS_TestFrame ignores its number). The projectile tests' "on the forearm" (VR_AGPJ_AimAt) keeps the old aim (not
+  looked at here).
+- **pose clock (part 2's poseClockOf): melee, leg sweep and mp unharmed.** run_baseline melee group (empty_melee,
+  fist_alert 4/0, melee_phase 7/0), flatmelee 12/0, decap no FAIL, flatpose 19/3 (the view nudges, the crouch's head,
+  the near plane: not the clock), mp suite 89 verdicts: dedicated 2/3 and rules 15/1 (the environment: server.cfg,
+  the rendezvous host, setting kinds), debugviz 8/1 and debugviz_listen 7/1 ("A draws his disarm volumes along the
+  weapon he draws": fails the same with part 2's engine files back at ccb335d2f, so not this branch; it passed 11-29),
+  beastmp 17/2 then 19/0 after the merge.
+- **agrunt 74:** left on test_flaky.txt. The next lead: the player's .ammopouchpos/x/y/z, .vr_embed_armpast and
+  .stl_light differ between case 1 and case 2 at the map's start (client side: the body's hotspots and the light at
+  him); find what keeps them across vr_test_reset and reset them with the client state, then 74 three times in one game.
+- **vr_seat_test with a map:** 77/2 as written up in part 2 (seat 3, the fourth, gets flat play's and the hands' parts
+  made by all-seat loops); the rework not done.
+- Tests (merged origin/next 8b8e47a77): alone 3x: agrunt 21 7/0, 50-59 10/0 each, stagger taken PASS, vr_seat_test 77/2; agrunt targeted batch (16, 21, 50-59, 74, 75, 93, 97, 99, 200) all PASS (74 too); arena 15/15 (arena_6 rerun alone: a run.sh beside it in the same tree shares its log).
 ## rocketmodel: the AD rocket soldier's one-use launcher as its own model, in a weapon slot of its own (branch agent/rocketmodel, 2026-12-04)
 
 His ask: the rocket soldier's launcher (WID_ADROCKET, `progs/v_gruntgun.mdl#adv0`, the burst rifle with add-ons until now)
