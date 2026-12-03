@@ -19235,6 +19235,38 @@ small pistol grip underneath like the other guns'.
 - Engine wiring: `Quake/vr/vr_adgunart.cpp` (`ownModelFile` + `variantFile` loads `progs/vr_adplasma.mdl` for `Plasma`), `Quake/vr/vr_adguns.hpp` (`ownModelFile`), `Quake/vr/vr_walltorch.cpp` (`VR_ModelSkinName` redirects `#adv2` to `progs/vr_adplasma.mdl` so `vr_adplasma.mdl_0_norm.png` loads in-game). Added `quakevr/scenarios/ad_plasma_rifle.txt`.
 - Verified: `build.sh mp` -> `built` (clang-format + `qvr_checks` pass); `vr_scenario validate` 347 files / 0 with errors; `vr_multiview_check` 100/0; `plasma_ball_test.sh` pass; visual inspection of all 4 texture maps and in-game views (`scratch/adplasmamodel_views.png`) against `plasma_mockup.jpg`.
 
+## The grenade soldier's launcher as its own model (branch agent/grenademodel, 2026-12-04)
+
+His ask: AD's grenade soldier's launcher (WID_ADGRENADE, `progs/v_gruntgun.mdl#adv1`, the burst rifle recoloured) built
+from his accepted mockup (review/grenademodel/mockup.webp), with his rocket-mockup rules: an empty muzzle, nothing
+showing through an opening, a small pistol grip under it like the other guns.
+- `Misc/quakevr/make_adgrenade.py` (new; make_fuelguns.py's Build and paint reused, its quantizer without the olive
+  greens and blues): an 8-sided faceted barrel with a thick riveted brass muzzle ring and an octagonal bore closed by a
+  sooty cap deep inside (dark, empty), a riveted collar, a drum with a chipped red band and a riveted back ring, a riveted
+  strap under it, the square carry handle (two arches and a rail), the chamfered rear block with a block on top, the
+  skeleton stock (riveted arm, top bar, butt plate, lower bar) with a red-brown wrapped grip angled under it, the small
+  pistol grip and a trigger. 578 triangles, one 320x392 Quake-palette skin. Normal map: `bake_normals.py vr_adgrenade.mdl`
+  (it is in normalmaps.py's GENERATED list now) -> `quakevr/progs/vr_adgrenade.mdl_0_norm.png`.
+- Its own weapon slot, as rocketmodel's 58: weapons.txt slot 59 (`#adv1`, vr_wofs_*_60; numSlots / weaponSlotCount /
+  weapons_data.py NUM_SLOTS 60), slot 27's values with its own anchors: muzzle_av 24.02 0 8.08 (the open muzzle ring's
+  middle), the bayonet mount mnt_x 23.72 mnt_z 1.71 (under the ring, outside the bore: confirmed in a close eyeshot);
+  slot 27 is `#adv2` (the plasma soldier's gun alone, its values unchanged). vr_wofs_version 84 (takeGrenadeSlot84): a
+  config whose slot 27 still names `#adv12` or `#adv012` takes the new ID; slot 59 starts at its defaults.
+- The mockup's own stubby proportions (KX 0.09 along, KR 0.086 across): the pistol grip about the origin (bottom z -4)
+  as the burst rifle's, the barrel's line z 8.08, the mouth's face x 24.12; packed from the variants' corner, so the
+  muzzle ring's flats are 6 from the axis. The skin has no greys (lit up, they were white specks) and no one-texel pits.
+- `vr_adgunart.cpp` `ownModelFile`: Grenade -> `progs/vr_adgrenade.mdl` (variantFile loads it, VR_ModelSkinName finds its
+  normal map; without the file the old built variant stands in). Scene `quakevr/scenarios/ad_grenade_launcher.txt` (two
+  grunts holding it, in your hand: vr_ad_test 74).
+- Tests: vr_ad_test 70 (e1m1, `vr_mock_hand main 0.25 1.20 -0.40 70 0 0` first) 8/0; humrepl (219) 65/0;
+  flattwohand_test.sh 16/0 (adv1 held two-handed); arena 20/20. `vr_ad_test 81` (`+grabmain; vr_ad_test 81; -grabmain`
+  on e1m1) 7/4 and the same 4 (AD weapons 309-311, 316 "not made", their scope cvars) on origin/next 9c82d472b: not this
+  change. `vr_ad_test 72` has no verdict: it prints each soldier gun's model and numbers.
+- Open: flat play holds it at the slot's x/y/z (shared with VR), low at the right, not centred as in the mockup's
+  first-person view (no flat-only offset per weapon, as rocketmodel noted).
+- Review: review/grenademodel/compare.png (mockup crops beside offline renders: side, top, front, 3/4),
+  ingame_flat_fp_firing.png (the flash and grenade at the muzzle), ingame_vr_fp_mount_muzzle_grunts.png,
+  ingame_vr_side_muzzle_closeup.png, ingame_vr_grunts_bayonet.png.
 ## poisonhosefix: gun-anchored hose corrugation & subtle olive-green metallic tint for poison sprayer (agent/poisonhosefix, 2026-12-03)
 
 - **Hose corrugation anchor** (`Quake/vr/vr_adtank.cpp`): in `drawHose`, reversed `TubeRing::along.w` (`totalLen - r.along.w`) for non-flat hoses before upload so `s = 0` is anchored at the gun inlet fitting instead of the back tank. As the carried hose dynamically pays out/retracts through the hip/shoulder clip (`lenB`), corrugation ridges, grain, and wear stay locked to the hose material near the gun instead of crawling along it.
