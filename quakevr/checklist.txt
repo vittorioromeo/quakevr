@@ -23,6 +23,8 @@ EXPERIMENTAL (Blades Cut Ropes): on the TARZAN rope hang under it from the west 
 VR: put a bayonet on the shotgun, hold it by the pump with the other hand and let go of the grip, then stab a grunt: the bayonet sticks in, and pulling it out you still hold it by the pump (not by the handle). {tags:vr,weapons} {test:attach_bayonet}
 VR: stab a sword or bayonet gun into a grunt and let go, then grab it on the blade or barrel away from the handle: the hand stays where you grabbed (grabbing near the handle still snaps to it), and once pulled out you keep holding it there. {tags:vr,weapons} {test:embed_stab}
 VR: stab the nailgun (bayonet on) into a grunt and keep holding its grip, then grab its magazine with the other hand and pull: the magazine comes out into your hand as from a gun in the hand {tags:vr} {test:attach_bayonet}
+Reloading Mode Simple: fire the shotgun, then press X and push the turning stick up: neither reloads it (there is no reload button in VR any more); bring the gun to a hip holster: it reloads there. With Immersive the shotgun still loads by hand from the ammo pouch. {tags:vr,weapons} {test:vr_simple_reload}
+With an old config that had X bound to reload: after the first start X is unbound (Controller Bindings shows it empty), Turning Stick Up is Nothing or Kick, and every other button keeps its binding. {tags:vr} {test:hub_start}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

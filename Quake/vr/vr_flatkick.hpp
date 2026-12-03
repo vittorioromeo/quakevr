@@ -43,9 +43,9 @@ void press(const char* from);
 // 2026-12-03: "Right stick click"): vr_kick, bound to the right stick's click (RTHUMB) by default.
 // vr_kick (any key's bind), vr_kick_test (Debug > Tests).
 void vrInit();
-// The turning stick pushed straight up from the middle (vr_stick_up): 1 a flick kicks, 2 the main hand's reload held
-// while it is up (+reloadmain, the right stick's click's before the kick); `allowed`: on foot, out of the water, in the
-// game, the stick not aiming a teleport. True while it is held so (its +moveup not sent then).
+// The turning stick pushed straight up from the middle (vr_stick_up): 1 a flick kicks, 0 nothing (an old 2, the main
+// hand's reload, too: noreloadbtn); `allowed`: on foot, out of the water, in the game, the stick not aiming a
+// teleport. True while it is held so (its +moveup not sent then).
 [[nodiscard]] bool vrStickUp(float x, float y, bool allowed);
 // vrkick2: a kick pressed within `seconds` whose blow is not sent yet stops (no blow, no cooldown): the menu's both
 // sticks clicked, the right one's click first (vr_input.cpp menuGestureButton).

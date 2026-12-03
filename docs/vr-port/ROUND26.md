@@ -18064,6 +18064,35 @@ don't think we have ever supported a reload button. Please let me know if that's
   (VRTryReloadWeapon returns unless vr_flatreload_go). So removing the binds would lose only the instant reload of
   Simple/Holsters modes (and per-gun overrides to them).
 
+## No reload button in VR (branch agent/noreloadbtn, 2026-12-03)
+
+His words: "Yes, please remove the reload buttons completely from VR. We want the simple reload mode to basically require
+the players to bring their weapons to their holsters to reload them, and the immersive mode should work as today, so there
+should be no manual reload button whatsoever."
+
+- **Gone:** the `+reloadmain` / `+reloadoff` / `+reloadleft` / `+reloadright` commands (vr_client.cpp; not kept as no-ops:
+  the migration clears their binds), the client's VRBITS0 reload bits 1<<6..1<<9 (never set now; the game's
+  `QVR_VRBITS0_*_RELOADING_` globals stay: the translator folded the numbers 64 and 256 into them all over AD/Copper code),
+  DoHandImpl's "reload bit held -> VRTryReloadWeapon anywhere" (vr_wpnholster.cpp), arm-swing running's "reloading" pause
+  and its test case (vr_armrun.cpp), vr_stick_up's "2 Reload Main Hand" (the default is now 0 Nothing; 1 Kick kept; an
+  old 2 acts as 0), `bind XBUTTON +reloadoff` (vr_bindings.cfg: X is unbound), the keyboard's `n`/`m` reload binds
+  (default.cfg), the bind list's two Reload entries (bindlist.lst), the Controller Bindings screen's "Reload (main hand)"
+  STICK UP row (vr_bindpanel.cpp), SETTINGS.md and PLAYTEST.md's tables.
+- **Modes now:** Simple (2) reloads only with the gun held at a hip holster; All Holsters (1) at any holster; Immersive (3)
+  unchanged (by hand from the ammo pouch; the super shotgun's flick as before). Flat play untouched: its reload key is
+  `vr_flat_key_reload` (vr_flatreload.cpp sets vr_flatreload_go and calls VRTryReloadWeapon itself).
+- **Migration:** bindings version 5 (vr_input.cpp `migrateReloadBinds`): every key still bound to one of the four gone
+  commands is unbound (nothing new assigned), vr_stick_up 2 becomes 0; other binds stay. Runs for configs at versions 3
+  and 4 (after version 3's RTHUMB `+reloadmain` -> `vr_kick`), before vr_bindings.cfg for older ones, and on Restore
+  Controller Bindings.
+- **Swap Face Buttons' test** (vr_button_swap_test) now checks the hand-following with `+flickreloadleft/right` bound to
+  X/RTHUMB for its run (`client::flickReloadHeld`, was `reloadHeld`).
+- **Tests:** reload self-test (vr_reload_test 9; impulse 125) 80/0, three new checks: Simple with the old reload bit held
+  away from a holster reloads nothing, at the left hip it reloads, Immersive's shotgun at the hip stays empty;
+  vr_kick_test 38/0 (shipped X unbound, vr_stick_up ships 0, the stick held up at 0 does nothing, versions 3 and 4
+  migrated: reload binds cleared, stick 2 -> 0, B and his own RTHUMB kept, no reload commands); vr_button_swap_test
+  17/0; vr_armrun_test 31/0; bindlayout_test 3/0; menu_paths.txt regenerated (only origin/next's rope rows were missing).
+  Scene `vr_simple_reload`.
 ## holdpoint (follow-up): exact carry, test 41's reset, a stuck gun's magazine pulled by hand (branch agent/holdpoint, 2026-12-03)
 
 - Test 41's off-grip sword stab failing on this branch was a test-order knock-on (the nailgun case now sticks, so the

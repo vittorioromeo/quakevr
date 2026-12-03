@@ -1332,10 +1332,11 @@ za::Vector<Item> pageDebugReports()
                   "\"flat_kick_jump_test: N passed, M failed\"."),
         command("VR Kick Test", "map vrtesthall; god; notarget; vr_kick_test")
             .help("vr_kick_test (headset): RTHUMB ships bound to vr_kick and an old config's +reloadmain there becomes it; "
-                  "from the right stick's click a front kick with the head level and looking up, a stomp looking down, a "
-                  "jumping kick in a jump, one from the stick flicked up (vr_stick_up 1): each its kind, the body's leg "
-                  "kicking, the game's blow once; the stick held up holds the main hand's reload (vr_stick_up 2); both "
-                  "sticks clicked stop the kick. Ends \"vr_kick_test: N passed, M failed\"."),
+                  "an old config's reload button binds (X +reloadoff) are cleared and vr_stick_up 2 becomes 0, its "
+                  "other binds kept; from the right stick's click a front kick with the head level and looking up, a "
+                  "stomp looking down, a jumping kick in a jump, one from the stick flicked up (vr_stick_up 1): each its "
+                  "kind, the body's leg kicking, the game's blow once; the stick held up at vr_stick_up 0 does nothing; "
+                  "both sticks clicked stop the kick. Ends \"vr_kick_test: N passed, M failed\"."),
         command("Wall Jump Test", "map vrtesthall; god; notarget; vr_walljump_test")
             .help("vr_walljump_test: runs at a wall at 45 and 80 degrees in the air and jumps near it: the way out the bank "
                   "shot's, a little lift, stamina paid, the grunt and the foot's knock sent; then a jump just after leaving "

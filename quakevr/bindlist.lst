@@ -2,8 +2,6 @@
 "+grabmain" "Grab (main hand)"
 "+graboff" "Grab (off hand)"
 "+offhandattack" "Fire (off hand)"
-"+reloadmain" "Reload (main hand)"
-"+reloadoff" "Reload (off hand)"
 "vr_kick" "Kick"
 "+flickreloadright" "Flick reload (right)"
 "+flickreloadleft" "Flick reload (left)"

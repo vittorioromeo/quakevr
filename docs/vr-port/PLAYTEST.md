@@ -40,9 +40,9 @@ left half. `vr_stick_swap 1` swaps only what the sticks do (the right one moves)
 |---|---|---|---|
 | Trigger | `RTRIGGER` | `LTRIGGER` | `+attack` / `+offhandattack` |
 | Grip | `RSHOULDER` | `LSHOULDER` | `+grabmain` / `+graboff` |
-| A / X (primary) | `ABUTTON` | `XBUTTON` | `+jump` / `+reloadoff`; held in the air with the grappling hook in: its unreel (the key still pressed) |
+| A / X (primary) | `ABUTTON` | `XBUTTON` | `+jump` / unbound (no reload button in VR); held in the air with the grappling hook in: its unreel (the key still pressed) |
 | B / Y (secondary) | `BBUTTON` | `YBUTTON` | `impulse 10` / `impulse 12` (next weapon); held with the grappling hook out: its reel, whatever it is bound to |
-| Stick click | `RTHUMB` | `LTHUMB` | `+reloadmain` / `+speed` |
+| Stick click | `RTHUMB` | `LTHUMB` | `vr_kick` / `+speed` |
 | Stick | turn; up/down are `DPAD_UP`/`DPAD_DOWN` (`+moveup`/`+movedown`: swim) | move | |
 | Menu button | Escape (not rebindable) | | |
 
