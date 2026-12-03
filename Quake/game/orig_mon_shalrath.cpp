@@ -956,6 +956,8 @@ void monster_shalrath (Ent self)
 	self.set (&qfields::th_missile, G->shal_attack1);
 	// self.th_vrshove = shal_shove1; // (VR: up close, vr_enemyshove.qc)
 	self.set (&qfields::th_vrshove, G->shal_shove1);
+	// self.vr_eshove_kind = VR_ESHOVE_VORE; // (syshands2: the vore's shove, vr_enemyshove.cpp; was its classname)
+	self.set (&qfields::vr_eshove_kind, 1.0f);
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))

@@ -1,0 +1,12 @@
+# lying_gun_hands: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". sysweap2 (ROUND26.md): one loader
+# for guns nobody holds, every verb on a gun lying on the floor.
+title Guns on the floor: load, break open, pull the magazine, fit a bayonet
+map vrtesthall
+god
+notarget
+spawn "Super Shotgun" 40 30
+spawn "Nailgun" 40 0
+spawn "Shotgun" 40 -30
+spawn "Heavy Revolver" 40 -60
+spawn "Bayonet" 30 -45
+hint Without picking them up: strike the super shotgun's barrels from above (it breaks open) and from below (it shuts); grip the nailgun's magazine by its end and draw it out; bring a bayonet to the shotgun's muzzle (it goes on); hold a shell at a lying shotgun's port (it loads). Open the revolver in your hand, drop it, then drop rounds into its open cylinder.

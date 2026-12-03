@@ -18875,7 +18875,94 @@ Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: A top
   for what it won't stow (Take Mode 1, a grenade).
 - Holsters 3: FreeFor is the one free-holster finder (flat keys and now the walk-over); the headset keeps its
   "holster is not empty" at an occupied holster (his decision).
-- Tests: vr_systems_test 72 (vr_sysitems_test.cpp, synchronous, e1m1) 6/0; vr_pickup_test 19 16/0, 20 6/0;
+- Tests: vr_systems_test 77 (vr_sysitems_test.cpp, synchronous, e1m1) 6/0; vr_systems_test 78 (vr_sysitems_vr_test.cpp, mock VR, e1m1, vr_bench_seed 1: the headset's let-go at each holster with each hand: shells box, pouch magazine, brick, gun at an empty and an occupied holster) 61/0; vr_pickup_test 19 16/0, 20 6/0;
   vr_flatswap_test 6 22/0 (its step 15 now expects the carried brick let go at the holster, not refused).
 - Not done (out of budget): A Props 10 (one VR_Grab_CanTake for VR hands, flat grab and force grab) and A Items 2
   (AD artifacts, item_custom, custom keys and the Tome as hand pickups; AD armour wearable by hand).
+## The rest of the hands items: the guard reads every player, flat swings parried by their line, NPC reload key, the vore's shove a field (branch agent/syshands2, 2026-12-04)
+
+Systems audit 1.2 items left by syshands (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md part A Armed 4, 5, 9, 10 part).
+- **A Armed 4, the wind-up guard (vr_armedgrunt_guard.cpp `VR_AGG_Threat`, read by `VR_AGG_Frame`):** it used to read
+  only the nearest living player, so in coop P2 idling closer hid P1's overhead swing. Now a living player with a hand
+  raised for a wind-up within the guard's reach comes first (the most dangerous kind first, `VR_AGG_Cat`'s lowest, then
+  the nearest); with none raised, the nearest living player as before. The tests are the wind-up read's own (range by
+  kind, `VR_AGG_RaisedHand`), so with one player nothing changes. The per-hand read timers stay the grunt's: two players
+  raising in turn share them (not worth a field).
+- **A Armed 5, flat swings and the directional parry:** nothing to fix in flat-screen play. The flat mode sends
+  QVR_BUTTON_HANDSTRACKED (vr_client.cpp, since 2026-10-13), so `VR_HandLinesKept` is true and `VR_Parry_GuardFrame`
+  records a flat player's weapon line every frame; its button swing poses the hand along the swing, so the line sweeps
+  (25.7 units in the test) and `VR_DRP_PvpApplies` reads a blow from it: a VR defender's directional parry works against a
+  flat attacker. The audit took this from a stale comment in VR_DRP_PvpApplies (fixed). Still none: a desktop client
+  without -flatscreenmode (no posed hands at all, classic weapon code), left as is.
+- **A Armed 9, AI reload time:** weapons.txt key `ag_reload` (vr_weapons.inc `AgReload`; default "0"): seconds the
+  weapon's reload takes an armed NPC at the shipped `vr_agrunt_reload_time` (1.5), scaled with it (x tunable / 1.5; the
+  super shotgun's `vr_agrunt_reload_ssg` then no longer applies to it). Unset on every weapon: the uniform time, nothing
+  changes. Read by the prop's model in the game (vr_armedgrunt.cpp `VR_AG_ReloadTime`) and in the reload pose
+  (vr_builtins_agpose.inc `agReloadTime`, `agReloadShipped`), so both agree. A model shared by several weapon ids (slot
+  27, AD's grunt guns) shares its value. He can set them in weapons.txt (or `vr_wofs_ag_reload_NN` in the console).
+- **A Armed 10 part, the vore's shove:** new field `.vr_eshove_kind` (4398; 0 the soldiers' and the enforcer's shove,
+  1 the vore's), set where the vore's `th_vrshove` is (orig_mon_shalrath.cpp, honey_mon_shalrath.cpp). vr_enemyshove.cpp
+  reads it where it read the classname: shoves while in pain, reaches by its drawn bounds, its own switch, damage and
+  distance (`vr_enemy_shove_vore*`), holds its fire while turning to shove. No new shove behaviour (targets still players
+  only). A vore from a save made before this has kind 0 (shoves as a soldier would) until the map restarts.
+- **Tests (vr_syshands2_test.cpp, vr_systems_test 72-75, each "syshands2: N passed, M failed"):** 72 (any open floor;
+  the axe given, impulse 152) a grunt 36 units ahead, your axe raised overhead and another "player" idling nearer: the
+  guard reads your raise; alone the same; both at rest nothing: 4/0 (before: the second player hid it). 73 the grunt's
+  reload: unset the uniform 1.5 s, the shotgun's `ag_reload` 3: 3 s, unset again 1.5: 3/0. 74 (-flatscreenmode, the axe)
+  `vr_flat_punch main`: hand lines fresh 90 of 90 frames, the line sweeps, read by its line: 3/0. 75 a vore's kind 1, an
+  enforcer's 0, in pain the vore shoves, the enforcer doesn't, the vore set to 0 doesn't: 3/0. Targeted baseline
+  (run_baseline --targeted: agrunt batch incl. 2, 84, 89, 98, arena 1-15) all pass.
+## sysweap2: one loader for guns nobody holds (branch agent/sysweap2, 2026-12-04)
+
+Systems audit part B top 6 / Thrown 11 (review/sysaudit/REPORT.md): every hand verb on a gun lying about (or in flight, or
+stuck and not held) goes through the in-hand code with that gun on the player's other hand for the call (vr_reload.cpp
+FreeGunOnHand; FreeGunPose also puts that hand where the gun lies: its origin, its angles as a hand's, its motion, its
+drawn muzzle), as another player's gun does (PlayerGunOnHand).
+- **Rounds and magazines in a hand**: PropRound's held branch is gone; the hand's frame loads them (reloadFreeSeat,
+  reloadFreeRound). reloadFreeRound takes every gun PropTakes allows (shotguns, revolver, launchers' front rounds), not only
+  wids 4/5/31; reloadFreeSeat takes a magazine at the load port of a model without a magazine box. No room (full, SSG shut,
+  revolver shut): one tap at its port as before. A round loaded this way slides into the gun where it lies
+  (reloadFreeGunOn: LoadInto's collectfx is QVR_CFX_INTO_PROP then). PropRoom/PropTakes stay: the rules both paths read.
+- **Open lying revolver**: a loose round dropped into its open cylinder loads (PropRoom: open = record's wi_rv_open;
+  PropsFrame's port at the crane's 95 degrees, `revolverOpenAngle`). Shut: none, as before.
+- **Lying super shotgun**: a hit from above on its barrels breaks it open (spent shells out, SsgBreak), from below shuts it
+  (reloadFreeSsgFrame beside mpwpnSsgFrame: VR_Reload_SsgHit's rules and cvars). Not the AD Widowmaker.
+- **Magazine pulled by grip**: an empty hand closing on a lying gun's magazine on its outer half (within
+  vr_reload_pull_reach of its box, nearer its base than its well) and drawing back pulls it out (reloadFreePullFrame:
+  MagFrame's pull, kept per player and hand). The nail pistol only with vr_nailpistol_mag_pull. Gripping the gun's body
+  still picks it up.
+- **Bayonet**: a loose bayonet or a dagger brought to a lying gun's muzzle goes on (reloadFreeAttachFrame, client.cpp after
+  VR_Attach_Frame: VR_Attach_Frame bracketed, vr_attach's attachMpwpnBracketed set). Taking one off a lying gun stays a
+  grab of the gun.
+- **Eject**: the physical ones already work on a lying gun (a hit knocks the magazine out: reloadFreeHitFrame; breaking a
+  super shotgun open throws its spent shells). Button and flick ejects stay the holder's (audit item 12).
+- vr_reload_test step 22 (a round held at a lying gun) calls reloadFreeLoad; gunshape_test.sh reads the in-hand log.
+- Tests: vr_systems_test 76 (vr_sysweap2_test.cpp, e1m1, synchronous) 10/0; gunshape_test 24/0; vr_systems_test 47 30/0,
+  43 14/0; attach_test 55/0. Checklist scene lying_gun_hands.
+- Open: the pull is tested synchronously (no handtouch pickup in between); in VR a grip on a magazine's end could still
+  race the gun's pickup if the touch comes first in the frame: try it.
+## sysprefs2: climbable as a capability, wall jumps off big things (branch agent/sysprefs2, 2026-12-04)
+Systems audit 1.2, what sysprefs left (review/sysaudit/REPORT.md A Loco 9, A Loco 11, its gaps).
+- **Climbable is a field** (A Loco 9): new game field `vr_climbable` (4399), set at spawn: 1 a rope (VR_Rope_Setup:
+  vr_rope, vr_chain), 2 a pole (vr_pole), 3 a pole drawn by another entity's model. The engine reads it
+  (`climbrope::climbable(e)`: the field, or the classname for a save from before it): makeNew, readParams (pole =
+  cap >= 2), vr_climb.cpp holdEntity; the game's VR_Rope_Is too. `isRopeClass` stays for classnames with no entity yet
+  (the toolgun's panel, permanent entries). MG's `misc_rope` (a static model, floor to ceiling) now spawns a vr_pole with
+  `vr_climbable 3` and owner the rope, from just under what is over it down to the floor: climbed as a pole (it never
+  moves, like the model), `Params::modelled`: not drawn (QVR_SVC_CLIMBROPE flag 128; the client skips it), no solids
+  (the model's rope never blocked), a rope's sounds (material Rope). Not tried in MG1 itself (not in the test base).
+- **Wall jumps off big solid things** (A Loco 11): `pmove::Body::traceWallJump` (default traceWorld); the server's
+  bodies (EdictBody, ClimbBody) use `walljump::wallTrace`: the nearer of the world/brush trace and a MOVE_NORMAL one
+  whose entity `walljump::kicksOff`: a live player or monster, a solid pole's box (vr_pole_solid), a Box3D prop at
+  least `vr_walljump_prop_mass` (15 kg) and `vr_walljump_prop_size` (24 u high and across). `vr_walljump_entities`
+  (1) switches it. The ledge rule: a body has none (always a wall); a prop or pole must rise over his head as a wall
+  does (`WallMet.top`), else it is a ledge to mantle (a 32-unit crate is). The knock off an entity is the stomp's sound
+  (flesh, or the prop's material). New tunables (Movement > Wall Jumps rows: Off Big Things Too, Prop: Least Mass/Size).
+  A remote client's prediction keeps traceWorld: a wall jump off an entity there comes from the server (a correction).
+- menu_paths.txt regenerated (Thrown Weapons / Thrown Props, the new rows).
+- Tests: `vr_walljump_ent_test` (new, vrtesthall) 8/0: kicksOff for a 40 kg 32-unit crate, mass 1000, entities 0, a
+  live/dead player; a flight at the crate's face wall jumps off it at vr_walljump_ledge 0, none at 16 (a ledge).
+  `vr_walljump_test` 63/0. `vr_climbable_test` (new, any map) 10/0: the four spawns' capability, made and sent, the
+  modelled pole unsolid, rope material, flagged. Both in Debug > Tests.
+- Not done (budget): tests for vr_prop_throw_damage_mult, the flat water mantle/rope in game, the A Armed 2 SP gate on
+  a listen server; the mp_predictslide second-run drop reset.

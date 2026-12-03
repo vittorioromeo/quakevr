@@ -1858,6 +1858,10 @@ za::Vector<Item> pageDebugTests()
             .help("vr_pole_solid_test (map vrropes): each pole's collision boxes on it, a player's box and a shot stopped by them, "
                   "their material (wood, metal), walking under the level pole, the navmesh's obstacles; the chains stopping "
                   "shots, blows and a nail (sparks) while bodies pass them. Prints PASS/FAIL lines."),
+        command("Test What Is Climbable", "vr_climbable_test")
+            .help("vr_climbable_test (any map): a rope, a chain, a pole and a mod's rope's pole (misc_rope's: drawn by its "
+                  "model) spawned over you: each climbable by its capability set at spawn, made by the server and sent to "
+                  "you; the mod's rope's pole unsolid, a rope's sounds, not drawn twice. Ends \"climbable_test: N passed, M failed\"."),
         command("Test Falling Beside a Pole", "vr_climb_stamina 0; vr_pole_fall_test upright")
             .help("vr_pole_fall_test upright (map vrropes; flat-screen play for the jump cases; 'slant' in the console for a slanted pole): "
                   "jumped off a pole with keys held and set beside it in the air; every frame he falls at gravity's pace (no slow slide "

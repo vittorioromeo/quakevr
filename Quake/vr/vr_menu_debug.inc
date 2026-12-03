@@ -1343,6 +1343,10 @@ za::Vector<Item> pageDebugReports()
                   "the wall (one), too late (none), with Wall Jumps off (none) and out of stamina (none); a wall jump toward a "
                   "mantle block mantles onto it (flatscreen). vr_walljump_debug 1 "
                   "prints each wall jump. Ends \"walljump_test: N passed, M failed\"."),
+        command("Wall Jump Off Things Test", "map vrtesthall; god; notarget; vr_walljump_ent_test")
+            .help("vr_walljump_ent_test: a crate put ahead of you; which things a wall jump kicks off (heavy props, live "
+                  "players and monsters, solid poles); a flight at the crate's face jumps off it (Wall Over Head 0) and not "
+                  "at the default (a crate lower than that is a ledge). Ends \"walljump_ent_test: N passed, M failed\"."),
         command("Front Kick Disarm Test", "map vrtesthall; god; notarget; vr_flat_kick_disarm_test")
             .help("vr_flat_kick_disarm_test [runs]: flat-screen, an armed grunt kicked on its weapon (moved onto the foot's "
                   "path), on the ground and in a jump, `runs` times each (3): each kick disarms it as a punch would and still "

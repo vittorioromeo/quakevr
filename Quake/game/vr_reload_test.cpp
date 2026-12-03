@@ -11,6 +11,7 @@
 #include "gview/vr_reload_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_mpwpnhands.h"
 
 #ifdef QVR_TESTS
 
@@ -2114,8 +2115,8 @@ void VR_Reload_TestLying (float xStep)
 		// bprint(sprintf("reload: %s held at the lying %s's load point\n", VR_Reload_Desc(h), g.netname));
 		I (OFS_RETURN) = qc::VR_Reload_Desc (Ent (h)).id ();
 		bi::bprint (bi::sprintf (qstr::reload_s_held_at_the_lying, F (OFS_RETURN), E (g_)->netname.bits ()));
-		// VR_Reload_PropRound(g, h); // (this frame: the carry puts it back in the hand after)
-		qc::VR_Reload_PropRound (Ent (g_), Ent (h));
+		// (sysweap2: a round in a hand loads by the one free-gun loader, the in-hand code with that gun on the other hand)
+		qc::reloadFreeLoad (G->TRUE_, Ent (h));
 		// return;
 		return;
 	}

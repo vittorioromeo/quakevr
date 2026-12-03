@@ -1,4 +1,4 @@
-// vr_sysitems_vr_test.cpp -- vr_systems_test 73 (sysitems: the headset's let-go at a holster, now through VR_Hand_StowAt;
+// vr_sysitems_vr_test.cpp -- vr_systems_test 78 (sysitems: the headset's let-go at a holster, now through VR_Hand_StowAt;
 // notes in docs/vr-port/ROUND26.md, "sysitems"). Synchronous, mock VR, e1m1 start (vr_bench_seed 1). For each hand and
 // each of the six holsters (hip, chest, shoulder; left and right): a carried shells box let go there goes into the pack;
 // a carried magazine let go there goes back (the reserve as before it was taken); a carried brick let go there is

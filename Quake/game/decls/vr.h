@@ -3065,11 +3065,14 @@ void VR_SysThrowTest_Start (); // (vr_systhrow_test.cpp: vr_systems_test 60; C++
 void VR_BladePropTest_Start (); // (vr_bladeprop_test.cpp: vr_systems_test 56; C++ only, no table line)
 void VR_BladePropTest_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)
-void VR_SysItemsVrTest_Start (); // (vr_sysitems_vr_test.cpp: vr_systems_test 73; C++ only, no table line)
-void VR_SysItemsTest_Start (); // (vr_sysitems_test.cpp: vr_systems_test 72; C++ only, no table line)
+void VR_SysItemsVrTest_Start (); // (vr_sysitems_vr_test.cpp: vr_systems_test 78; C++ only, no table line)
+void VR_SysItemsTest_Start (); // (vr_sysitems_test.cpp: vr_systems_test 77; C++ only, no table line)
 void VR_SysWeapTest_Start (); // (vr_sysweap_test.cpp: vr_systems_test 58; C++ only, no table line)
+void VR_SysWeap2Test_Start (); // (vr_sysweap2_test.cpp: vr_systems_test 76; C++ only, no table line)
 float VR_Bot_TwoHanded (game::Ent); // (frikbot/bot_fight.cpp, sysweap: C++ only, no table line)
 void VR_SysHandsTest_Start (); // (vr_syshands_test.cpp: vr_systems_test 71; C++ only, no table line)
+void VR_SysHands2Test_Start (float); // (vr_syshands2_test.cpp: vr_systems_test 72-75; C++ only, no table line)
+void VR_SysHands2Test_Frame ();
 void VR_HoldPointTest_Frame ();
 void VR_MpWpnHandsTest_Start (); // (vr_mpwpnhands_test.cpp: vr_systems_test 47)
 void VR_MpWpnHandsTest_Frame ();

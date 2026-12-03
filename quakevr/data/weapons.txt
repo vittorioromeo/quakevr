@@ -11,6 +11,7 @@ defaults
 {
     hands "0" // How many hands (vr_weapons.inc): 0 any, 1 one hand only, 2 two required, 3 pairable
     melee "0" // 1: swung (flat play's melee stance; a grunt pairs blades with blades)
+    ag_reload "0" // An armed NPC's reload: seconds at vr_agrunt_reload_time 1.5 (scaled with it); 0 the uniform time
     pickup_tier "-2" // Randomized Pickups: the weapon tier of its map pickup (0..3); -1 never swapped; -2 not classified
     2h_fxd_hp "0"
     2h_fxd_hr "0"

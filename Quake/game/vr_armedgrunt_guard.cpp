@@ -634,6 +634,73 @@ float VR_AGG_ReadReach ()
 	return G->vr_agg_reach;
 }
 
+// syshands2 (2026-12-04; part A Armed 4): the player the guard reads. A living player with a hand raised for a wind-up
+// within its reach comes first (the most dangerous kind first, VR_AGG_Cat's lowest, then the nearest), else the nearest
+// living player, as before: in coop, P2 idling closer no longer hides P1's overhead swing. The tests are the wind-up read's
+// own (VR_AGG_Frame's per-hand loop), so with one player nothing changes. Returns world when no player lives; *dist gets the
+// chosen player's flat distance (100000 then).
+static int VR_AGG_Threat (Ent g_, float wup, float* dist)
+{
+	QCPP_VM ();
+	int nearest = G->world.ofs ();
+	float nearD = 100000.0f;
+	int top = G->world.ofs ();
+	float topCat = 100.0f;
+	float topD = 100000.0f;
+	const float reach = (wup != 0.0f) ? qc::VR_AGG_ReadReach () : 0.0f;
+	for (int pl = bi::find (G->world, fld::classname, qstr::player).ofs (); pl;
+	     pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ())
+	{
+		if (!(E (pl)->health > 0.0f))
+		{
+			continue;
+		}
+		glm::vec3 d = E (pl)->origin - E (g_)->origin;
+		d.z = 0.0f;
+		const float dl = qbi::vlen (d);
+		if (dl < nearD)
+		{
+			nearD = dl;
+			nearest = pl;
+		}
+		if ((wup == 0.0f) || (dl > reach))
+		{
+			continue;
+		}
+		for (float h = 0.0f; h < 2.0f; h = h + 1.0f)
+		{
+			const float hc = qc::VR_AGG_Cat (Ent (pl), h);
+			if (hc < 0.0f)
+			{
+				continue;
+			}
+			// (VR_AGG_M_RANGE, as the per-hand loop below spells it)
+			if (dl > qbi::cvar_hget (G->cvarh_vr_agrunt_windup_range) *
+			             qc::VR_AGG_Mult (hc, G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+			{
+				continue;
+			}
+			if (qc::VR_AGG_RaisedHand (g_, Ent (pl), h, qc::VR_AGG_Mult (hc, qk::VR_AGG_M_WINDUP)) == 0.0f)
+			{
+				continue;
+			}
+			if ((hc < topCat) || ((hc == topCat) && (dl < topD)))
+			{
+				topCat = hc;
+				topD = dl;
+				top = pl;
+			}
+		}
+	}
+	if (top)
+	{
+		*dist = topD;
+		return top;
+	}
+	*dist = nearD;
+	return nearest;
+}
+
 // vr_armedgrunt_guard.qc:258
 float VR_AGG_Frame (Ent self, Ent g_)
 {
@@ -643,8 +710,8 @@ float VR_AGG_Frame (Ent self, Ent g_)
 	float t3 = F (87337); // (read before written on a path: the VM's slot)
 	float pre, wup, bestD, th, ternary, cat, ternary_77512, gm, dur, ternary_77515, h, far_, hc, raised, since,
 	    ternary_77521, read, ternary_77523, need, ph, pc, ternary_77527, shoveDown, melee, why, t0;
-	int pl, best, gp;
-	glm::vec3 d;
+	int pl, gp;
+
 	// float pre = cvar_hget(cvarh_vr_agrunt_preparry);
 	pre = qbi::cvar_hget (G->cvarh_vr_agrunt_preparry);
 	// float wup = cvar_hget(cvarh_vr_agrunt_windup_parry);
@@ -674,41 +741,8 @@ float VR_AGG_Frame (Ent self, Ent g_)
 		// return VR_AGG_IDLE;
 		return 0.0f;
 	}
-	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// entity best = world;
-	best = G->world.ofs ();
-	// float bestD = 100000;
-	bestD = 100000.0f;
-	// while(pl)
-	for (;;)
-	{
-		frame.loop ();
-		if (!pl)
-			break;
-		// vector d = pl.origin - g.origin;
-		d = E (pl)->origin - E (g_)->origin;
-		// d_z = 0;
-		d.z = 0.0f;
-		// if(pl.health > 0 && vlen(d) < bestD)
-		t0 = E (pl)->health > 0.0f;
-		if (QI (t0))
-		{
-			t1 = qbi::vlen (d) < bestD;
-		}
-		if (t0 && t1)
-		{
-			// bestD = vlen(d);
-			bestD = qbi::vlen (d);
-			// best = pl;
-			best = pl;
-		}
-		// pl = VR_NextPlayer(pl);
-		pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ();
-	}
-	// }
-	// pl = best;
-	pl = best;
+	// (syshands2: the player who threatens most, VR_AGG_Threat; was the nearest living player)
+	pl = VR_AGG_Threat (g_, wup, &bestD);
 	// if(g.vr_agg_state == VR_AGG_REACTING && time >= g.vr_agg_until)
 	t0 = E (g_)->vr_agg_state == qk::VR_AGG_REACTING;
 	if (QI (t0))
