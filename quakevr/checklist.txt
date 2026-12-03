@@ -59,6 +59,8 @@ VR: switch your nailgun to lava nails, drop it near the unarmed grunt: it picks 
 Flat-screen or VR: toolgun Armed Humanoid page: Alt Ammo On (beside Elite) on a nailgun or rocket launcher grunt spawns it loaded with lava nails or multi rockets, with Elite on too; on a shotgun grunt it reads n/a and spawns plain {tags:vr,flatscreen,enemies} {test:agrunt_altammo}
 Flat-screen: In the Death Studio pick Armed Grunt (Weapon: Shotgun, Last shots: Always) and Cause Nail, press Play: he keeps the gun as he falls and fires a few wild last shots before he lets go; the overlay says "gun kept dying ... last shots N of M". Cause Rocket or Headshot: "gun dropped at once". {tags:flatscreen,enemies} {scene:deathstudio_armed} {test:deathstudio}
 Flat-screen: In the Death Studio's Humanoid list the armed enforcer, the armed knights and (with AD) AD's armed kinds are there too, each with a Weapon list of what it can hold; Last shots Never: none fired, By chance: now and then. {tags:flatscreen,enemies} {scene:deathstudio_armed} {test:deathstudio}
+Flat-screen: in the Rig Studio (vr_rigstudio monster_vr_grunt 4), Display > Natural Arms on: the death knight's Rifle Aim and Chainsaw Carry and the enforcer's Launcher Aim look as good as with it off (if so, Natural Arms can become the default); the knight's and crossbow knight's off hand stays on the Widowmaker while running {tags:flatscreen,enemies} {test:rigstudio_posekeys}
+Flat-screen: in the Rig Studio, Problems > Scan All with Natural Arms off, then on: about 451 -> 345 keys with problems on the shipped keys, and no off hand shown letting go in Carry, Aim or Run with it on {tags:flatscreen,enemies} {test:rigstudio_posekeys}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
