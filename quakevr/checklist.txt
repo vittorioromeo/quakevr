@@ -224,8 +224,8 @@ VR: take a bayonet off the shotgun (or pick a loose one) and throw it point firs
 VR: Hold a sword by its blade near the point and thrust it point first into a grunt: it stabs and sticks; swing the same hold across or pommel first: a pommel blow. {tags:vr,weapons} {test:embed_stab}
 VR: stab a sword or bayonet gun into a grunt and let go, then grab it on the blade or barrel away from the handle: the hand stays where you grabbed (grabbing near the handle still snaps to it), and once pulled out you keep holding it there. {tags:vr,weapons} {test:embed_stab}
 Stab a living grunt with a blade so it stays in him, let go, then grip its handle again with your fist also against his body: the hand takes the blade (held stuck, then pulled out into your hand), never the grunt himself, and pulling back does not suddenly grab and drag the grunt instead. {tags:vr,enemies,weapons} {test:embed_throw}
-VR: Stab a nailgun with a bayonet into a grunt, keep holding its grip and press eject: the magazine comes out as in the hand; a new one goes in from the other hand. {tags:vr,weapons} {test:attach_bayomounts}
-VR: stab the nailgun (bayonet on) into a grunt and keep holding its grip, then grab its magazine with the other hand and pull: the magazine comes out into your hand as from a gun in the hand {tags:vr,weapons} {test:attach_bayomounts}
+VR: Stab a nailgun with a bayonet into a grunt, keep holding its grip and press eject: the magazine comes out as in the hand; a new one goes in from the other hand. {tags:vr,weapons} {test:embed_stab}
+VR: stab the nailgun (bayonet on) into a grunt and keep holding its grip, then grab its magazine with the other hand and pull: the magazine comes out into your hand as from a gun in the hand {tags:vr,weapons} {test:embed_stab}
 ## Dropping blades
 VR: hold a dagger, a sword and a bayonet shotgun over a stone floor and let go from a still hand, first point down, then level: point down, each sticks upright in the floor by its point, all alike; level, each falls and lies flat, none turns point down and sticks; the bayonet shotgun let go off its grip is never caught in the air by your own body. {tags:vr,weapons} {test:embed_drop}
 
