@@ -8,6 +8,7 @@
 #include "gview/vr_wounds.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_dmgflags.h"
 
 namespace
 {
@@ -204,7 +205,6 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	const FnFrame frame (fnum::VR_Wound_Hit);
 	float t2 = F (83838); // (read before written on a path: the VM's slot)
 	float level, ternary, kind, extra, c, ternary_77521, precise, ternary_77523, t0;
-	int m;
 	glm::vec3 mid, surf, org, dir, v0;
 	// if(take > 0 && VR_Hit_Bleeds(inflictor, attacker))
 	if (take > 0.0f && qc::VR_Hit_Bleeds (inflictor, attacker))
@@ -250,7 +250,7 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	t0 = t0 || t2;
 	if (!QI (t0))
 	{
-		t2 = QCPP_SEQ (E (inflictor)->classname, qstr::vr_burn);
+		t2 = (qc::VR_Hit_InflictorFlags (inflictor) & dmgf::dot) != 0; // (sysdmg: damage over time: a burn's ticks)
 	}
 	t0 = t0 || t2;
 	if (!QI (t0))
@@ -319,8 +319,7 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	kind = G->VR_ATT_DAGGER_;
 	// float extra = 0;
 	extra = 0.0f;
-	// string m = inflictor.model;
-	m = E (inflictor)->model.id ();
+	// string m = inflictor.model; (sysdmg: what burns is VR_Hit_InflictorFlags', below)
 	// float c = VR_Hit_Class(inflictor, attacker);
 	c = qc::VR_Hit_Class (inflictor, attacker);
 	// if(VR_Hit_Discharge(inflictor, attacker))
@@ -422,13 +421,8 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 					}
 					else
 					{
-						t0 = QCPP_SEQ (m, qstr::progs_lavaball_mdl);
-						if (!QI (t0))
-						{
-							t2 = QCPP_SEQ (E (inflictor)->classname, qstr::lava_spike);
-						}
-						t0 = t0 || t2;
-						if (t0 || QCPP_SEQ (m, qstr::progs_laser_mdl))
+						// (sysdmg, A Damage 5: what burns by its flags: the laser, the lava ball, a lava nail, a flame)
+						if ((qc::VR_Hit_InflictorFlags (inflictor) & dmgf::fire) != 0)
 						{
 							// kind = QVR_WOUND_BURN;
 							kind = G->AID_LAVA_NAILS_;

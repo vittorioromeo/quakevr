@@ -3049,7 +3049,7 @@ QVR_CVAR(vr_nailpistol_speed, "3530", CVAR_ARCHIVE | QVR_RULE)    // its nails' 
 QVR_CVAR(vr_nail_speed, "2375", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_nailpistol_cooldown, "0.12", CVAR_ARCHIVE | QVR_RULE) // s at least from a shot to the next (each a new pull)
 QVR_CVAR(vr_nailpistol_spread, "0.25", CVAR_ARCHIVE | QVR_RULE)   // degrees its nails stray at most from its aim
-QVR_CVAR(vr_nailpistol_mag_pull, "0", CVAR_ARCHIVE)   // 1: its magazine pulls off by hand as the other guns' (vr_reload_pull_*); 0: only its eject button lets it out (his note 2026-10-29)
+QVR_CVAR(vr_nailpistol_mag_pull, "0", CVAR_ARCHIVE | QVR_PREF)   // 1: its magazine pulls off by hand as the other guns' (vr_reload_pull_*); 0: only its eject button lets it out (his note 2026-10-29)
 // Its slide (vr_nailslide.cpp): back each shot and home again, locked back while the gun is empty; a magazine with
 // rounds put in closes it with a rack (vr/nailpistol_rack.wav). vr_nailpistol_slide_time (held back 0.07 s) retired.
 QVR_CVAR(vr_nailpistol_slide_travel, "1.5", CVAR_ARCHIVE | QVR_RULE) // how far it goes back, in the gun's model units (0..3: progs/v_nailpistol.mdl's frame 1 is 3 back)
@@ -3089,7 +3089,7 @@ QVR_CVAR(vr_revolver_eject_rod, "1", CVAR_ARCHIVE) // out, the other hand pushin
 QVR_CVAR(vr_revolver_eject_rod_reach, "1.1", CVAR_ARCHIVE) // units from the rod's head the other hand pushes it within
 QVR_CVAR(vr_revolver_eject_rod_speed, "0.325", CVAR_ARCHIVE) // m/s back along the cylinder that push must reach
 QVR_CVAR(vr_revolver_spent_first, "1", CVAR_ARCHIVE) // out, an eject (B/Y, the hand's push, the ejector rod) drops only the spent shells while any are in it; the next drops the live ones too (0: all at once)
-QVR_CVAR(vr_revolver_shell_pairs, "1", CVAR_ARCHIVE) // the pouch gives it two slugs taped together, both into two empty chambers at once (one, the other kept in the hand, if only one is empty); a single slug when only one is left or it has one place left (0: one at a time)
+QVR_CVAR(vr_revolver_shell_pairs, "1", CVAR_ARCHIVE | QVR_PREF) // the pouch gives it two slugs taped together, both into two empty chambers at once (one, the other kept in the hand, if only one is empty); a single slug when only one is left or it has one place left (0: one at a time)
 QVR_CVAR(vr_revolver_spin, "1", CVAR_ARCHIVE) // out, the other hand swiping across the cylinder spins it (the chamber that comes next changes)
 QVR_CVAR(vr_revolver_spin_speed, "0.7", CVAR_ARCHIVE) // m/s a swipe must reach across it (configVersion 209: was 0.5, spun by accident while loading)
 QVR_CVAR(vr_revolver_spin_hold, "0.35", CVAR_ARCHIVE) // seconds after the other hand held anything (a shell; one just gone in) before its swipe spins the cylinder
@@ -3425,7 +3425,7 @@ QVR_CVAR(vr_agrunt_upper, "1", CVAR_NONE)           // vr_agarms: 1 armed humano
 QVR_CVAR(vr_agrunt_aim_twist, "0.5", CVAR_NONE)      // ... a gun aimed turns their chest towards its aim by this share of the aim's yaw and pitch off their body's way (at most 25 and 20 degrees; a shot's kick leans it back, a reload turns it towards the off hand); 0 none
 QVR_CVAR(vr_agrunt_upper_hips, "0.3", CVAR_NONE)    // ... their chests turned with their hips by this share of the hips' turn (0 upright as they stand, 1 on the hips as they stand)
 QVR_CVAR(vr_agrunt_upper_breath, "0.8", CVAR_NONE)   // ... their breathing then: the chest's lean either way (degrees)
-QVR_CVAR(vr_agrunt_shot_drawn, "1", CVAR_NONE)      // armed humanoids: 1 a gun's shots leave its muzzle as the arms drew it, along its drawn line (a few degrees off the AI's where an arm can't turn its wrist so far; a listen server's own view, up to 30 degrees): what you see is where they go; 0 the AI's line (before)
+QVR_CVAR(vr_agrunt_shot_drawn, "1", CVAR_NONE)      // armed humanoids: 1 (single player only: in multiplayer the AI's line, sysprefs) a gun's shots leave its muzzle as the arms drew it, along its drawn line (a few degrees off the AI's where an arm can't turn its wrist so far; a listen server's own view, up to 30 degrees): what you see is where they go; 0 the AI's line (before)
 QVR_CVAR(vr_agglitch_ent, "0", CVAR_NONE)          // the glitch finder (vr_agglitch.cpp, test 46): the armed humanoid it measures (an entity number; QC's sweep sets it); 0 none
 QVR_CVAR(vr_agglitch_subject, "", CVAR_NONE)         // ... its subject's label (its kind and weapons: QC's sweep sets it; a change starts a new segment)
 QVR_CVAR(vr_agglitch_state, "", CVAR_NONE)           // ... what it is doing now (aim, fire, reload, run, pain, a strike's kind, pickup: QC's sweep sets it)
@@ -4398,23 +4398,23 @@ QVR_CVAR(vr_jobs_parallel, "1", CVAR_NONE)            // parallelFor (the grasp 
 // 2): the guns that load by hand (the shotgun so far) take rounds from the ammo pouch on the front of the belt, held in the
 // other hand and pushed into the gun's loading port; the others reload at the hip holsters, as 2. Needs Weapon Mode
 // Immersive (vr_holster_mode 0); bots never reload.
-QVR_CVAR(vr_reload_mode, "3", CVAR_ARCHIVE | QVR_PREF)
+QVR_CVAR(vr_reload_mode, "3", CVAR_ARCHIVE | QVR_RULE)
 // Per-weapon reload overrides (Advanced Settings > Weapons > Reloading > Per-Weapon Reload Overrides): the reloading mode of
 // one gun, in vr_reload_mode's values (0 off, 1 all holsters, 2 hip holsters, 3 immersive); -1 (the default) follows
 // vr_reload_mode. Per gun: vr_reload_mode_<shot|sshot|nail|snail|gl|prox|rl|light> (QC VR_Reload_ModeOf; the server's
 // STAT_QVR_RELOADMODE is the highest of the global and these, so the clients draw the pouch and magazines if any gun needs them).
-QVR_CVAR(vr_reload_mode_shot, "-1", CVAR_ARCHIVE | QVR_PREF)
-QVR_CVAR(vr_reload_mode_sshot, "-1", CVAR_ARCHIVE | QVR_PREF)
-QVR_CVAR(vr_reload_mode_nail, "-1", CVAR_ARCHIVE | QVR_PREF)
-QVR_CVAR(vr_reload_mode_snail, "-1", CVAR_ARCHIVE | QVR_PREF)
-QVR_CVAR(vr_reload_mode_gl, "-1", CVAR_ARCHIVE | QVR_PREF)
-QVR_CVAR(vr_reload_mode_prox, "-1", CVAR_ARCHIVE | QVR_PREF)
-QVR_CVAR(vr_reload_mode_rl, "-1", CVAR_ARCHIVE | QVR_PREF)
-QVR_CVAR(vr_reload_mode_light, "-1", CVAR_ARCHIVE | QVR_PREF)
-QVR_CVAR(vr_reload_mode_widow, "-1", CVAR_ARCHIVE | QVR_PREF)    // AD support: the Widowmaker's (the super shotgun with AD's upgrade)
-QVR_CVAR(vr_reload_mode_adplasma, "-1", CVAR_ARCHIVE | QVR_PREF) // AD support: the Plasma Gun's (the thunderbolt with AD's upgrade)
-QVR_CVAR(vr_reload_mode_npistol, "-1", CVAR_ARCHIVE | QVR_PREF)  // the nail pistol's
-QVR_CVAR(vr_reload_mode_revolver, "-1", CVAR_ARCHIVE | QVR_PREF) // the heavy revolver's
+QVR_CVAR(vr_reload_mode_shot, "-1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_reload_mode_sshot, "-1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_reload_mode_nail, "-1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_reload_mode_snail, "-1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_reload_mode_gl, "-1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_reload_mode_prox, "-1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_reload_mode_rl, "-1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_reload_mode_light, "-1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_reload_mode_widow, "-1", CVAR_ARCHIVE | QVR_RULE)    // AD support: the Widowmaker's (the super shotgun with AD's upgrade)
+QVR_CVAR(vr_reload_mode_adplasma, "-1", CVAR_ARCHIVE | QVR_RULE) // AD support: the Plasma Gun's (the thunderbolt with AD's upgrade)
+QVR_CVAR(vr_reload_mode_npistol, "-1", CVAR_ARCHIVE | QVR_RULE)  // the nail pistol's
+QVR_CVAR(vr_reload_mode_revolver, "-1", CVAR_ARCHIVE | QVR_RULE) // the heavy revolver's
 // The ammo pouch (vr_reload_mode 3; QC vr_reload.qc, vr_view.cpp setupAmmoPouch): on the front of the belt between the
 // hip holsters. X forward, units: with the body drawn, the default (0) is on the belly and X moves it from there; Y to
 // the right; Z up (times the height calibration, as the holsters'). Reach: units a hand must be within to be at it (the
@@ -4440,7 +4440,7 @@ QVR_CVAR(vr_ammo_pouch_counter, "0", CVAR_ARCHIVE)
 // how much they sway and jostle as the pouch moves (0 still, 1 as shipped, up to 3). Wobble Test (Debug): the pouch
 // shaken as if walking, headless or standing still.
 QVR_CVAR(vr_ammo_pouch_shells_max, "20", CVAR_ARCHIVE)
-QVR_CVAR(vr_ammo_pouch_mags_max, "6", CVAR_ARCHIVE)
+QVR_CVAR(vr_ammo_pouch_mags_max, "6", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_ammo_pouch_wobble_test, "0", CVAR_NONE)
 QVR_CVAR(vr_ammo_pouch_wobble_each, "1", CVAR_ARCHIVE)      // each round on its own spring (its own frequency, damping, drive; lying ones tilt too), kept clear of the others; 0: one spring for all, as one block
 QVR_CVAR(vr_ammo_pouch_leg_follow, "0.15", CVAR_ARCHIVE) // it rides both thighs' animation (full body: walking), as the hip holsters do (vr_holster_leg_follow): 0 fixed on the belt, 1 all the way
@@ -4510,7 +4510,7 @@ QVR_CVAR(vr_reload_battery_sparks, "14", CVAR_ARCHIVE)  // sparks a thunderbolt 
 QVR_CVAR(vr_reload_battery_smoke_time, "7", CVAR_ARCHIVE) // seconds a spent thunderbolt cell (and a spent lava nails magazine) smokes, taken out empty (held or lying about; 0: never)
 // The super shotgun broken open (phase 2b; vr_reload.qc; vr_view.cpp draws it open: make_ssg_open.py's parts).
 QVR_CVAR(vr_reload_insert_time, "0.13", CVAR_ARCHIVE) // seconds a shell (the super shotgun's pair) let go of at a gun's load point is drawn sliding into it (vr_collectfx.cpp; 0: gone at once). Loaded at once all the same
-QVR_CVAR(vr_reload_ssg_break, "1", CVAR_ARCHIVE)       // with Immersive: its spent shells stay in; broken open (the ways below) it throws them out and loads by hand (0: the flick reloads it as before)
+QVR_CVAR(vr_reload_ssg_break, "1", CVAR_ARCHIVE | QVR_PREF)       // with Immersive: its spent shells stay in; broken open (the ways below) it throws them out and loads by hand (0: the flick reloads it as before)
 QVR_CVAR(vr_reload_ssg_open_angle, "45", CVAR_ARCHIVE) // degrees its barrels drop about the hinge, open (looks only; the load point goes with them)
 QVR_CVAR(vr_ssg_fire_anim_speed, "1.75", CVAR_ARCHIVE) // the super shotgun's firing animation speed (1: id's 0.6 s; 1.75: 0.34 s): it breaks open only once it is over (QC player.qc player_shot_pace)
 // How it opens (each its own switch; opening throws every shell out, spent and live) and closes.
@@ -4554,7 +4554,7 @@ QVR_CVAR(vr_reload_eject_cooldown, "0.35", CVAR_ARCHIVE)
 // butt first into the muzzle (a proximity grenade any way round), held or loose (thrown, or the launcher brought to one
 // lying about), a round at a time up to their magazine; 0: they reload at the hip holsters as before. A rocket or a
 // grenade goes in lying within vr_reload_front_angle degrees of the barrel, its nose out of the muzzle.
-QVR_CVAR(vr_reload_front, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_reload_front, "1", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_reload_front_angle, "40.5", CVAR_ARCHIVE)
 // Pouch reloading (QC vr_reload.qc VR_Reload_PouchFrame; the author's request 2026-10-13: dual-wielded super shotguns with
 // no free hand to fetch shells): a gun brought to the ammo pouch by its load point takes its rounds from it, out of the
@@ -4963,8 +4963,8 @@ QVR_CVAR(vr_flat_grab_preview, "1", CVAR_ARCHIVE)      // flatscreen play: 1 wha
 QVR_CVAR(vr_flat_key_reload, "r XBUTTON", CVAR_ARCHIVE)         // the key that reloads (impulse 55: every hand whose gun's clip has room and whose ammo has rounds; vr_flatreload.cpp, QC vr_flatreload.qc), by its bind name; "" none
 QVR_CVAR(vr_flat_key_ammo, "n XBUTTON_ALT", CVAR_ARCHIVE)           // flat-screen (N; B until 2026-11-25, his words): the key that switches the main hand's weapon to its other ammo (impulse 43, as the headset's weapon button: QC ToggleSecondaryAmmo: the rocket and grenade launchers' multi-rockets and -grenades, the thunderbolt's plasma, the hell knight's sword...; nothing for one without); not with the toolgun in hand (N is its adjust key there), by its bind name; "" none
 QVR_CVAR(vr_flat_key_pull, "h BBUTTON_ALT", CVAR_ARCHIVE)           // flatscreen Grab / Pull key (H; replaces retired vr_flat_key_drop, which merged into B): uses every available empty hand to grab physics props, crates, ragdolls, gibs in front of the player (Toggle by default, or Hold via vr_flat_grab_hold); by its bind name; "" none
-QVR_CVAR(vr_flat_1h_dagger, "1", CVAR_ARCHIVE | QVR_OWN)  // flatgrip3 (his flat item 7, 2026-11-26): flatscreen, a dagger is always held in one hand: no two-handed stance, the free hand never takes its grip, nor joins it stuck in a body (0: as any blade; vr_flatplay.cpp oneHandOnly)
-QVR_CVAR(vr_flat_1h_axe, "1", CVAR_ARCHIVE | QVR_OWN)     // flatgrip3: the same for the axes (the axe, AD's Shadow Axe, MG3's super axe): "2H poses for axes are a bit awkward, I would prefer them to always be held 1H like daggers"
+QVR_CVAR(vr_flat_1h_dagger, "1", CVAR_ARCHIVE | QVR_PREF)  // flatgrip3 (his flat item 7, 2026-11-26): flatscreen, a dagger is always held in one hand: no two-handed stance, the free hand never takes its grip, nor joins it stuck in a body (0: as any blade; vr_flatplay.cpp oneHandOnly)
+QVR_CVAR(vr_flat_1h_axe, "1", CVAR_ARCHIVE | QVR_PREF)     // flatgrip3: the same for the axes (the axe, AD's Shadow Axe, MG3's super axe): "2H poses for axes are a bit awkward, I would prefer them to always be held 1H like daggers"
 QVR_CVAR(vr_flat_overhand_both, "1", CVAR_ARCHIVE | QVR_OWN)  // flatfeedback 2026-11-26 (flatmelee6): flatscreen quick melee (V) with both hands empty: 1 both fists' two-handed overhead blow, raised and brought down together, one hit (vr_flat_overhand_2h_*; the client's own: the move tells the server, .handsynth 256); 0 the one-fist overhand blow (vr_flat_overhand)
 QVR_CVAR(vr_flat_grab_hold, "0", CVAR_ARCHIVE | QVR_OWN)  // flatscreen Grab / Pull key (H, vr_flat_key_pull) mode (his own: the client picks the impulse it sends, the server never reads it): 0 Toggle (default: press to grab, press again to release); 1 Hold (hold to grab and carry, let go to release)
 // The holsters' number keys (his words 2026-11-22; vr_flat_holsters on only: off, 1 .. 7 pick weapons as before; vr_flatplay.cpp
@@ -4989,9 +4989,9 @@ QVR_CVAR(vr_flat_reload, "1", CVAR_ARCHIVE | QVR_RULE)             // flat-scree
 QVR_CVAR(vr_flat_attach_debug, "0", CVAR_NONE)         // 1: the flat-screen Attach key's trip printed step by step (flatattach: ...; vr_flatattach.cpp)
 QVR_CVAR(vr_flat_reload_debug, "0", CVAR_NONE)         // 1: the flat-screen reload's drawn trip printed step by step (flatreload: ...; vr_flatreload.cpp)
 QVR_CVAR(vr_flat_reload_pose, "-1", CVAR_NONE)         // test aid: 0..1 holds the main hand that far on the way to its hip holster, muzzle down, with no reload (-1 off): a hand at the holster that must not reload
-QVR_CVAR(vr_flat_ssg_break, "1", CVAR_ARCHIVE)          // flat-screen play with clips (vr_flat_reload): the super shotgun fired empty breaks open by itself (vr_flat_ssg_break_delay later), its spent shells thrown out, and can't fire until a reload closes it (his words 2026-11-10); 0: as before (its shells out at the hip)
-QVR_CVAR(vr_flat_mag_eject, "1", CVAR_ARCHIVE)          // the same: a magazine gun (nailgun, super nailgun, thunderbolt, nail pistol) fired empty drops its magazine (VR's physical one, vr_flat_mag_eject_delay later); the reload seats a new one at the hip
-QVR_CVAR(vr_flat_revolver_eject, "1", CVAR_ARCHIVE)     // the same: the revolver fired empty swings its cylinder out by itself (vr_flat_revolver_open_delay later), its spent shells thrown out, and dry-clicks out; a reload with shells left swings it out as it starts; home after the rounds go in (vr_flat_reload_close_delay)
+QVR_CVAR(vr_flat_ssg_break, "1", CVAR_ARCHIVE | QVR_PREF)          // flat-screen play with clips (vr_flat_reload): the super shotgun fired empty breaks open by itself (vr_flat_ssg_break_delay later), its spent shells thrown out, and can't fire until a reload closes it (his words 2026-11-10); 0: as before (its shells out at the hip)
+QVR_CVAR(vr_flat_mag_eject, "1", CVAR_ARCHIVE | QVR_PREF)          // the same: a magazine gun (nailgun, super nailgun, thunderbolt, nail pistol) fired empty drops its magazine (VR's physical one, vr_flat_mag_eject_delay later); the reload seats a new one at the hip
+QVR_CVAR(vr_flat_revolver_eject, "1", CVAR_ARCHIVE | QVR_PREF)     // the same: the revolver fired empty swings its cylinder out by itself (vr_flat_revolver_open_delay later), its spent shells thrown out, and dry-clicks out; a reload with shells left swings it out as it starts; home after the rounds go in (vr_flat_reload_close_delay)
 QVR_CVAR(vr_flat_autoreload, "0", CVAR_ARCHIVE | QVR_PREF)        // flat-screen play: 1: a gun whose clip is empty reloads by itself (when its ammo has rounds); 0 (default since 2026-11-09, his call): only R reloads
 QVR_CVAR(vr_flat_proc_reload, "1", CVAR_ARCHIVE | QVR_RULE)       // flat-screen play (flatprocreload, his words 2026-11-28): 1: the shotgun held in one hand, the other empty, reloads as a headset does: the free hand takes taped pairs from the ammo pouch (shown) to its port until it is full (vr_flatprocreload.cpp, QC vr_flatreload.qc; Tunables > Flatscreen > Procedural Reload); 0: the timed trip to the hip (vr_flat_reload_*). Dual wielding: vr_flat_dual_reload. The host's value holds (the server decides, the client follows its bit)
 QVR_CVAR(vr_flat_dual_reload_test_cut, "0", 0)                  // dualreload's tests: the dual reload's step N (1 put, 2 first reload, 3 pause, 4 swap, 5 second reload, 6 pause, 7 draw back, 8 draw the other back) interrupted once as it runs (its reload cancelled as a punch cancels it; a trip or pause as a shot), then back to 0 (QC vr_flatdualreload.qc)
@@ -5065,7 +5065,7 @@ QVR_CVAR(vr_flat_flycam_fast, "3", CVAR_ARCHIVE)        // the fly camera's spee
 QVR_CVAR(vr_flat_lean, "1", CVAR_ARCHIVE)             // flatscreen play: Q / E lean the view, the weapon and the body sideways round a corner (vr_flat_lean_*); 0 off
 QVR_CVAR(vr_flat_lean_toggle, "0", CVAR_ARCHIVE)        // the lean keys: 0 lean while held; 1 a press leans, the next press of the same key (or the other's) stands straight
 QVR_CVAR(vr_flat_lean_mouse, "1", CVAR_ARCHIVE)         // flatscreen play: 1 the mouse (and the stick, the gyro) turn the view along the screen as it is rolled -- leant, strafing, hit -- straight up is up the tilted screen; 0 Quake's yaw and pitch, the roll ignored (vr_flatmove.cpp VR_FlatLookTurn)
-QVR_CVAR(vr_flat_slide, "1", CVAR_ARCHIVE)              // flatscreen play: crouching while running faster than vr_flat_slide_min slides (vr_flat_slide_*; vr_flatmove.cpp); 0 off
+QVR_CVAR(vr_flat_slide, "1", CVAR_ARCHIVE | QVR_PREF)              // flatscreen play: crouching while running faster than vr_flat_slide_min slides (vr_flat_slide_*; vr_flatmove.cpp); 0 off
 QVR_CVAR(vr_slide, "1", CVAR_ARCHIVE)                   // a headset slides too (on by default since his ask, 2026-11-21), the turning stick pulled straight down while running faster than vr_flat_slide_min (the flat slide's own: vr_flat_slide_*; vr_slide.cpp); 0 off (the stick's down is +movedown as ever)
 QVR_CVAR(vr_slide_stick_threshold, "0.85", CVAR_ARCHIVE) // vr_slide: how far down the turning stick must be pulled (0.5..0.99 of its reach), from the middle
 QVR_CVAR(vr_slide_stick_angle, "20", CVAR_ARCHIVE)      // vr_slide: within this many degrees of straight down (5..45; a turn swept round to it never counts)
@@ -5108,16 +5108,16 @@ QVR_CVAR(vr_flat_death_vomit, "1", CVAR_ARCHIVE)        // flatscreen play, dyin
 QVR_CVAR(vr_flat_death_vomit_look, "0", CVAR_ARCHIVE)   // flatscreen play in Vomit Mode on death (vr_deathview.cpp flatView): 0 the view is exactly the ragdoll head's turn, the mouse ignored (the author's note 2026-11-08); 1 the mouse's look added on top of the head's turn (the old behaviour)
 QVR_CVAR(vr_flat_body_height, "1.55", CVAR_ARCHIVE)      // flatscreen play: the body's eye height in metres (1..2.2; vr_units.hpp eyeHeight): the body, its poses and the held weapons are sized to it, not to the headset's Height (vr_height_calibration, kept for VR; the author's decision 2026-11-08)
 QVR_CVAR(vr_flat_eye_from_body, "1", CVAR_ARCHIVE)     // flatscreen play (deskcam, his words 2026-12-01 "Let's try lifting the camera and un-shortening the legs"): 1 the view at the body's own eye height (vr_flat_body_height times the world scale's units, 48.8 at the defaults; flatplay::eyeLift), the legs full length; 0 Quake's fixed 46 over the feet, the body's floor raised and its legs shortened to fit (flatfeet)
-QVR_CVAR(vr_flat_mantle, "1", CVAR_ARCHIVE)             // flatscreen play: 1 mantling (vr_climb.cpp flatMantle): after a jump, the jump key held and the view looking up (vr_flat_mantle_look), a ledge in reach ahead pulls him up onto it -- the headset's mantle (its search for room, its way up and over, its grunt); 0 off
-QVR_CVAR(vr_flat_mantle_reach, "20", CVAR_ARCHIVE)      // flatscreen mantle: units, how far ahead of his box's front a ledge's lip may be (2..64)
-QVR_CVAR(vr_flat_mantle_height, "24", CVAR_ARCHIVE)     // flatscreen mantle: units, the highest a ledge's top may be over his eyes, as he rises in the jump (-32..64; the lowest is vr_climb_min_height over the feet)
-QVR_CVAR(vr_flat_mantle_look, "25", CVAR_ARCHIVE)       // flatscreen mantle: degrees, the least the view must look up (-90..90; 0: level counts, negative: a little down too; 30 his, 2026-11-08, from 5)
-QVR_CVAR(vr_flat_mantle_look_max, "90", CVAR_ARCHIVE)   // flatscreen mantle: degrees, the most the view may look up (over it: no mantle; 90 his, 2026-11-08, from 80)
-QVR_CVAR(vr_flat_mantle_grunt_delay, "0.35", CVAR_ARCHIVE) // flatscreen mantle: seconds after the jump left the ground before the mantle's grunt (vr_climb_mantle_grunt) plays, so the jump's own grunt has ended and it is heard (0..1; 0: as the mantle starts)
-QVR_CVAR(vr_flat_mantle_time, "1", CVAR_ARCHIVE)        // flatscreen mantle: seconds after the jump left the ground that a ledge may still be mantled (the jump key held all along)
-QVR_CVAR(vr_flat_mantle_fp, "1", CVAR_ARCHIVE)          // flatscreen mantle: 1 its body animation in first person too, as in third person (vr_climb.cpp plantBodyShown: the drawn body leant in over the ledge, the forearms down on it, the armed hands and their weapons on it; the camera stays where it was); 0 only in third person (the hands on the lip, an armed one keeping its weapon where it was held, vr_flat_mantle_armed)
-QVR_CVAR(vr_flat_ladder, "1", CVAR_ARCHIVE)             // flatscreen play: 1 ledge ladders (vr_climb.cpp flatLadder): walking forward into a stack of graspable ledges (rungs) takes hold of them, as a headset's hands do; forward climbs hand over hand (looking down or back: down), jump pushes off, the top mantles over; 0 off (tuning: vr_flat_ladder_speed, _look_down, _push, _reach, _water)
-QVR_CVAR(vr_flat_rope,"1", CVAR_ARCHIVE)               // flatscreen play: 1 climbable ropes (vr_climb.cpp flatRope; needs vr_rope_climb): walking or jumping into a rope takes hold of it, both hands on it; looking up or down forward climbs it hand over hand, back climbs down (or the move up / down keys), looking level they pump its swing, the strafe keys always pump (vr_flat_rope_keys, vr_flat_rope_climb_pitch), jump lets go keeping the swing; 0 off (tuning: vr_flat_rope_look, vr_flat_ladder_speed, _reach)
+QVR_CVAR(vr_flat_mantle, "1", CVAR_ARCHIVE | QVR_PREF)             // flatscreen play: 1 mantling (vr_climb.cpp flatMantle): after a jump, the jump key held and the view looking up (vr_flat_mantle_look), a ledge in reach ahead pulls him up onto it -- the headset's mantle (its search for room, its way up and over, its grunt); 0 off
+QVR_CVAR(vr_flat_mantle_reach, "20", CVAR_ARCHIVE | QVR_PREF)      // flatscreen mantle: units, how far ahead of his box's front a ledge's lip may be (2..64)
+QVR_CVAR(vr_flat_mantle_height, "24", CVAR_ARCHIVE | QVR_PREF)     // flatscreen mantle: units, the highest a ledge's top may be over his eyes, as he rises in the jump (-32..64; the lowest is vr_climb_min_height over the feet)
+QVR_CVAR(vr_flat_mantle_look, "25", CVAR_ARCHIVE | QVR_PREF)       // flatscreen mantle: degrees, the least the view must look up (-90..90; 0: level counts, negative: a little down too; 30 his, 2026-11-08, from 5)
+QVR_CVAR(vr_flat_mantle_look_max, "90", CVAR_ARCHIVE | QVR_PREF)   // flatscreen mantle: degrees, the most the view may look up (over it: no mantle; 90 his, 2026-11-08, from 80)
+QVR_CVAR(vr_flat_mantle_grunt_delay, "0.35", CVAR_ARCHIVE | QVR_PREF) // flatscreen mantle: seconds after the jump left the ground before the mantle's grunt (vr_climb_mantle_grunt) plays, so the jump's own grunt has ended and it is heard (0..1; 0: as the mantle starts)
+QVR_CVAR(vr_flat_mantle_time, "1", CVAR_ARCHIVE | QVR_PREF)        // flatscreen mantle: seconds after the jump left the ground that a ledge may still be mantled (the jump key held all along)
+QVR_CVAR(vr_flat_mantle_fp, "1", CVAR_ARCHIVE | QVR_OWN)          // flatscreen mantle: 1 its body animation in first person too, as in third person (vr_climb.cpp plantBodyShown: the drawn body leant in over the ledge, the forearms down on it, the armed hands and their weapons on it; the camera stays where it was); 0 only in third person (the hands on the lip, an armed one keeping its weapon where it was held, vr_flat_mantle_armed)
+QVR_CVAR(vr_flat_ladder, "1", CVAR_ARCHIVE | QVR_PREF)             // flatscreen play: 1 ledge ladders (vr_climb.cpp flatLadder): walking forward into a stack of graspable ledges (rungs) takes hold of them, as a headset's hands do; forward climbs hand over hand (looking down or back: down), jump pushes off, the top mantles over; 0 off (tuning: vr_flat_ladder_speed, _look_down, _push, _reach, _water)
+QVR_CVAR(vr_flat_rope,"1", CVAR_ARCHIVE | QVR_PREF)               // flatscreen play: 1 climbable ropes (vr_climb.cpp flatRope; needs vr_rope_climb): walking or jumping into a rope takes hold of it, both hands on it; looking up or down forward climbs it hand over hand, back climbs down (or the move up / down keys), looking level they pump its swing, the strafe keys always pump (vr_flat_rope_keys, vr_flat_rope_climb_pitch), jump lets go keeping the swing; 0 off (tuning: vr_flat_rope_look, vr_flat_ladder_speed, _reach)
 QVR_CVAR(vr_flat_hud, "1", CVAR_ARCHIVE | QVR_OWN)               // the status bar at hudstyle 1 (vr_flathud.cpp): 1 flatscreen play's own (portrait and health over the ammo bar in the middle, each hand's ammo at its own bottom corner, the bullet time bar); 0 Ironwail's
 // The visor HUD (vr_visor.cpp; archive/ROUND24.md, "Flat-screen visor HUD"): flatscreen play's HUD as a helmet's visor, the wrist
 // gadget's screens in small 3D panels near the view's corners.

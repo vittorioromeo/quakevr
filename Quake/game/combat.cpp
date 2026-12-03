@@ -31,6 +31,8 @@
 #include "gview/combat.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_consts.h"
+#include "vr_dmgflags.h"
 
 namespace
 {
@@ -156,6 +158,13 @@ constexpr int T_RadiusDamage = 733;
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
 {
+// sysdmg: VR_Hit_InflictorFlags' inflictors made before .vr_dmgflags (saves) or by code that does not set it
+constexpr game::StrImm vr_burn {55234}; // "vr_burn"
+constexpr game::StrImm vr_adflame {70654}; // "vr_adflame"
+constexpr game::StrImm proj_flame {67620}; // "proj_flame"
+constexpr game::StrImm lava_spike {55219}; // "lava_spike"
+constexpr game::StrImm progs_laser_mdl {55587}; // "progs/laser.mdl"
+constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
 constexpr game::StrImm a_blast_of_g_s {53768}; // "a blast of %g (%s)"
 constexpr game::StrImm a_blow_landed {53836}; // "a blow landed"
 constexpr game::StrImm ahead {53784}; // ", ahead "
@@ -2813,7 +2822,8 @@ float VR_Hit_Bleeds (Ent inflictor, Ent attacker)
 		F (OFS_RETURN) = qc::VR_Hit_Class (inflictor, attacker);
 		t1 = F (OFS_RETURN) != G->AID_LAVA_NAILS_;
 	}
-	return t0 && t1;
+	// (sysdmg: and not a bloodless inflictor's: the laser's sear, a flame)
+	return t0 && t1 && !(VR_Hit_InflictorFlags (inflictor) & dmgf::bloodless);
 }
 
 // combat.qc:1065
@@ -2900,6 +2910,241 @@ float VR_Hit_BlowKind (Ent inflictor, Ent attacker, float xElse)
 	}
 	// return xElse;
 	return xElse;
+}
+
+// sysdmg (systems audit A Damage 4/5): an inflictor's own flags (dmgf::, vr_dmgflags.h). Its .vr_dmgflags, set where it
+// is made (a burn, AD's flame in a hand); else, for what was made without it (a save from before, AD's and id's code),
+// the same flags by its classname or model. The world's hit (a fall, drowning, lava, slime) is the environment's: no
+// blood, no flinch.
+int VR_Hit_InflictorFlags (Ent inflictor)
+{
+	QCPP_VM ();
+	if (inflictor == G->world)
+	{
+		return dmgf::env | dmgf::bloodless | dmgf::noImpulse;
+	}
+	const int own = (int)E (inflictor)->vr_dmgflags;
+	if (own != 0)
+	{
+		return own;
+	}
+	if (QCPP_SEQ (E (inflictor)->classname, qstr::vr_burn))
+	{
+		return dmgf::fire | dmgf::dot | dmgf::noImpulse | dmgf::bloodless; // a burn's ticks (vr_burning.cpp)
+	}
+	if (QCPP_SEQ (E (inflictor)->classname, qstr::vr_adflame) || QCPP_SEQ (E (inflictor)->classname, qstr::proj_flame))
+	{
+		return dmgf::fire | dmgf::noImpulse | dmgf::bloodless; // AD's flame: a player's, a pyro's
+	}
+	if (QCPP_SEQ (E (inflictor)->model, qstr::progs_laser_mdl))
+	{
+		return dmgf::fire | dmgf::bloodless; // the enforcer's laser sears (a burn wound, no blood spray)
+	}
+	if (QCPP_SEQ (E (inflictor)->model, qstr::progs_lavaball_mdl) || QCPP_SEQ (E (inflictor)->classname, qstr::lava_spike))
+	{
+		return dmgf::fire; // a lava ball, a lava nail: a burn wound (a nail still bleeds)
+	}
+	return 0;
+}
+
+// sysdmg: all of a hit's flags: the inflictor's, its class's (VR_Hit_Class), its kind's (a stuck blade's bleeding)
+int VR_Hit_Flags (Ent inflictor, Ent attacker)
+{
+	QCPP_VM ();
+	int f = VR_Hit_InflictorFlags (inflictor);
+	const float c = VR_Hit_Class (inflictor, attacker);
+	if (c == dmgf::classBlunt)
+	{
+		f |= dmgf::blunt;
+	}
+	else if (c == dmgf::classBlade)
+	{
+		f |= dmgf::blade;
+	}
+	else if (c == dmgf::classPierce)
+	{
+		f |= dmgf::pierce;
+	}
+	else if (c == dmgf::classBlast)
+	{
+		f |= dmgf::blast;
+	}
+	else if (c == dmgf::classBurn)
+	{
+		f |= dmgf::fire;
+	}
+	else if (c == dmgf::classShock)
+	{
+		f |= dmgf::shock;
+	}
+	if (VR_Hit_Discharge (inflictor, attacker) != 0.0f)
+	{
+		f |= dmgf::shock;
+	}
+	if (VR_Hit_Bloodless () != 0.0f)
+	{
+		f |= dmgf::bloodless;
+	}
+	if (G->hit_kind == dmgf::kindBleed)
+	{
+		f |= dmgf::dot | dmgf::noImpulse;
+	}
+	return f;
+}
+
+// sysdmg: a hit that moves nothing: no flinch, no knockdown, no knocked-out gun (the world's, a burn's tick, a stuck
+// blade's bleeding)
+bool VR_Hit_NoImpulse (Ent inflictor)
+{
+	QCPP_VM ();
+	return inflictor == G->world || G->hit_kind == dmgf::kindBleed ||
+	       (VR_Hit_InflictorFlags (inflictor) & dmgf::noImpulse) != 0;
+}
+
+// sysdmg (A Armed 11): a body blow: a monster's own blow on what it struck (a claw, a punch, a butt, a bite, a blade),
+// not its shots, its fire or the shambler's bolt from afar; it loosens a grip as a fist does, whoever struck it
+bool VR_Hit_BodyBlow (Ent targ, Ent inflictor, Ent attacker)
+{
+	QCPP_VM ();
+	if (inflictor != attacker || attacker == G->world || !((int)E (attacker)->flags & (int)qk::FL_MONSTER))
+	{
+		return false;
+	}
+	if (G->hit_kind == dmgf::kindShot || G->hit_kind == dmgf::kindSplash || G->hit_kind == dmgf::kindBleed ||
+	    VR_Hit_Hitscan () != 0.0f)
+	{
+		return false;
+	}
+	if ((VR_Hit_Flags (inflictor, attacker) & (dmgf::fire | dmgf::shock | dmgf::dot | dmgf::blast | dmgf::pierce)) != 0)
+	{
+		return false;
+	}
+	return !(VR_IsShambler (inflictor) != 0.0f && qbi::vlen (E (inflictor)->origin - E (targ)->origin) > 120.0f);
+}
+
+namespace
+{
+constexpr float instigatorCredit = 10.0f; // VR_FLING_CREDIT: how long what you set off counts as yours
+constexpr int instigatorHops = 4; // (a barrel's blast, a crate's fire, a grunt: a chain this long at most)
+constexpr int livingFlags = (int)qk::FL_CLIENT | (int)qk::FL_MONSTER;
+int teethBluntHits = 0; // VR_Teeth_BluntHit's hits on a face (VR_Teeth_BluntHits: the systems test reads it)
+} // namespace
+
+// sysdmg (A Damage 11): who set this off: a thing (a barrel, a crate, a prop) hit or flung lately counts for whoever hit
+// or flung it (.vr_impulse_by, the fling credit's), through a chain; a player or a monster acts for itself
+Ent VR_Instigator (Ent e)
+{
+	QCPP_VM ();
+	for (int i = 0; i < instigatorHops && e && !((int)E (e)->flags & livingFlags); ++i)
+	{
+		const Ent by = E (e)->vr_impulse_by;
+		if (!by || by == e || G->time >= E (e)->vr_impulse_t + instigatorCredit)
+		{
+			break;
+		}
+		e = by;
+	}
+	return e;
+}
+
+// sysdmg: a thing `by` hurt counts for `by`'s instigator a while (a living one only)
+void VR_Instigator_Note (Ent e, Ent by)
+{
+	QCPP_VM ();
+	if (!e || ((int)E (e)->flags & livingFlags))
+	{
+		return;
+	}
+	by = VR_Instigator (by);
+	if (!by || by == e || !((int)E (by)->flags & livingFlags))
+	{
+		return;
+	}
+	e.set (&qfields::vr_impulse_by, by);
+	e.set (&qfields::vr_impulse_t, G->time);
+}
+
+// sysdmg (A top 2 / A Damage 2): the VR damage hooks after another ruleset's damage took `take` off a monster (AD's
+// ad_T_Damage, Copper's cu_T_DamageApply), as T_DamageDeal runs them for ours: bullet time, the damage number, gore,
+// small gibs, wounds, the flinch; the knockdown when asked. Returns TRUE when it knocked it down.
+float VR_PostHit (Ent targ, Ent inflictor, Ent attacker, float take, float isVRMelee, bool knockdowns)
+{
+	QCPP_VM ();
+	if (take <= 0.0f || !((int)E (targ)->flags & (int)qk::FL_MONSTER))
+	{
+		return 0.0f;
+	}
+	qc::VR_BulletTime_Earn (targ, attacker, take, E (targ)->health + take); // (the health it had: taken already)
+	qc::VR_DamageNumber (targ, inflictor, attacker, take, 0.0f, isVRMelee);
+	qc::VR_Gore_Hit (targ, inflictor, attacker, take);
+	qc::VR_SmallGib_Hit (targ, inflictor, attacker, take);
+	qc::VR_Wound_Hit (targ, inflictor, attacker, take);
+	qc::VR_HitReact_Hit (targ, inflictor, attacker, take);
+	return (knockdowns && E (targ)->health > 0.0f && qc::VR_KdTrig_Hit (targ, inflictor, attacker, take) != 0.0f)
+	           ? 1.0f
+	           : 0.0f;
+}
+
+// sysdmg (A Damage 12): one way to kill outright, past T_Damage (a beheading, a neck snap, the room cull): the kill
+// T_DamageDeal's tail makes (the highlight's kill, Killed, its credit), its health at -1 at most
+void T_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
+{
+	QCPP_VM ();
+	if (E (targ)->health > -1.0f)
+	{
+		targ.set (&qfields::health, -1.0f);
+	}
+	const float hlScore = qc::VR_Highlight_Kill (targ, inflictor, attacker, isVRMelee);
+	const game::Str hlWhat = G->vr_hl_what;
+	qc::Killed (targ, attacker);
+	qc::VR_Highlight_Killed (targ, hlScore, hlWhat);
+}
+
+// sysdmg (A Damage 13): a blunt hit on a humanoid's face from anything but your own hand's blow (VR_Teeth_Blow has
+// those): a thrown prop, a grunt's rifle butt, a club: teeth out (vr_teeth_blunt), a choke when it is hard enough
+void VR_Teeth_BluntHit (Ent targ, Ent inflictor, Ent attacker, float take)
+{
+	QCPP_VM ();
+	if (take <= 0.0f || !qbi::cvar_hget (G->cvarh_vr_teeth) || !qbi::cvar_hget (G->cvarh_vr_teeth_blunt) ||
+	    E (targ)->health <= 0.0f || !((int)E (targ)->flags & (int)qk::FL_MONSTER) || inflictor == G->world)
+	{
+		return;
+	}
+	if (G->hit_kind == dmgf::kindMelee && ((int)E (attacker)->flags & (int)qk::FL_CLIENT))
+	{
+		return; // (your hand's blow: VR_Teeth_Blow, by the blow's own contact)
+	}
+	if (!(VR_Hit_Flags (inflictor, attacker) & dmgf::blunt) || qc::VR_Teeth_Humanoid (targ) == 0.0f)
+	{
+		return;
+	}
+	glm::vec3 dir = G->hit_dir;
+	if (qbi::vlen (dir) <= 0.0f)
+	{
+		dir = qbi::vlen (E (inflictor)->velocity) > 0.0f ? E (inflictor)->velocity : E (targ)->origin - E (inflictor)->origin;
+	}
+	if (qbi::vlen (dir) <= 0.0f)
+	{
+		return;
+	}
+	dir = qbi::normalize (dir);
+	const glm::vec3 at = qbi::vlen (G->hit_pos) > 0.0f ? G->hit_pos : E (inflictor)->origin;
+	if (qc::VR_Teeth_OnFace (targ, at, dir) == 0.0f)
+	{
+		return;
+	}
+	const float hard = qc::VR_Decap_BluntHardness (qbi::vlen (E (inflictor)->velocity), take);
+	qc::VR_Teeth_Hard (targ, dir, hard);
+	++teethBluntHits;
+	if (qc::VR_GoreSnd_Mouthed (targ) != 0.0f &&
+	    (hard >= qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_teeth_hardness)) || take >= E (targ)->health))
+	{
+		qc::VR_GoreSnd_Choke (targ, G->vr_teeth_mouth, qbi::min_ (1.0f, 0.6f + 0.4f * hard));
+	}
+}
+int VR_Teeth_BluntHits ()
+{
+	return teethBluntHits;
 }
 
 // combat.qc:1116
@@ -4644,7 +4889,11 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		return G->TRUE_;
 	}
 	// if(targ.classname == "player")
-	if (QCPP_SEQ (E (targ)->classname, qstr::player))
+	// sysdmg (A top 7 / A Damage 1): a player bleeds once a real hit: VR gore's spray (VR_Gore_Hit, below), or with gore
+	// off these splashes; nothing for the environment's (a fall, drowning, lava, slime, a burn's ticks: VR_Hit_Bleeds)
+	// (the screen's flash and the sounds are svc_damage's: unchanged)
+	if (QCPP_SEQ (E (targ)->classname, qstr::player) && qc::VR_Hit_Bleeds (inflictor, attacker) != 0.0f &&
+	    qc::VR_Gore_Bleeds (targ) == 0.0f)
 	{
 		// SpawnBloodSplash(targ.origin, take / 2.0);
 		qc::SpawnBloodSplash (E (targ)->origin, take / 2.0f);
@@ -4667,6 +4916,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	qc::VR_SmallGib_Hit (targ, inflictor, attacker, damage);
 	// VR_Wound_Hit(targ, inflictor, attacker, take); // VR: painted on its model (vr_wounds.qc)
 	qc::VR_Wound_Hit (targ, inflictor, attacker, take);
+	VR_Teeth_BluntHit (targ, inflictor, attacker, take); // sysdmg: a blunt hit on the face from anything (A Damage 13)
 	// if(VR_IsDummy(targ) && !VR_Dummy_Hit(targ, inflictor, attacker, damage, isVRMelee))
 	t0 = qc::VR_IsDummy (targ);
 	t1 = t0 != 0.0f;
@@ -4829,6 +5079,18 @@ float T_DamageImpl (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	float t1 = F (78038); // (read before written on a path: the VM's slot)
 	float oldGibSpeed, r;
 	int t0;
+	// sysdmg (A Damage 11): a chain reaction's hit counts for whoever set it off (a barrel you shot blows up a crate, its
+	// fire burns a grunt: yours: damage scaling, sneak bonus, kill push, highlights, frags), never for its own victim
+	// (your own barrel still hurts you as the barrel's); a thing hurt now counts for its hurter a while (VR_Instigator)
+	if (!((int)E (attacker)->flags & livingFlags))
+	{
+		const Ent by = VR_Instigator (attacker);
+		if (by != targ)
+		{
+			attacker = by;
+		}
+	}
+	VR_Instigator_Note (targ, attacker);
 	// damage = VR_Run_Damage(targ, attacker, damage);
 	damage = qc::VR_Run_Damage (targ, attacker, damage);
 	// if(targ.classname == "func_axe_button" && !MG3_AxeButton_Struck(targ, inflictor, attacker, isVRMelee))
@@ -7117,7 +7379,8 @@ s93663:
 	if ((hand < 0.0f) && (!armsCrossed))
 	{
 		// VR_PD_Blow(targ, attacker, pdHand, damage, pdGap, drp);
-		qc::VR_PD_Blow (targ, attacker, pdHand, damage, pdGap, drp);
+		// (sysdmg, A Armed 11: the blow's kind decides the grip's loosening, not who struck)
+		qc::VR_PD_Blow (targ, attacker, pdHand, damage, pdGap, drp, VR_Hit_BodyBlow (targ, inflictor, attacker) ? 1.0f : 0.0f);
 	}
 	// if(vr_parried)
 	if (G->vr_parried != 0.0f)
@@ -7573,6 +7836,19 @@ s94894:
 	// if(!agp)
 	if (!QI (agp))
 	{
+		// sysdmg (A Damage 14): your blow's credit (a button that only a weapon opens) is what struck: a gun's butt that
+		// gun's, a blade its own; a fist, a kick or a prop in the fist none (they kept the last shot gun's)
+		if ((int)E (attacker)->flags & (int)qk::FL_CLIENT)
+		{
+			if (G->hit_hand >= 0.0f)
+			{
+				qc::VR_DamageCredit_FromHand (attacker, attacker, G->hit_hand);
+			}
+			else if (G->hit_hand == qc::VR_HAND_FOOT)
+			{
+				qc::VR_DamageCredit_SetWeapon (attacker, 0.0f);
+			}
+		}
 		// VR_Teeth_Blow(targ, attacker, damage); // VR: a punch to the face knocks teeth out (vr_teeth.qc)
 		qc::VR_Teeth_Blow (game::self (), targ, attacker, damage);
 		// VR_GoreSnd_FaceBlow(targ, attacker, damage); // VR: a heavy blow to the face: a choke, not a cry (vr_teeth.qc)

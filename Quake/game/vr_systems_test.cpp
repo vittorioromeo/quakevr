@@ -1224,6 +1224,11 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_SysAuditB2Test_Start ();
 	}
+	// if(ask == 58) // sysweap: a steadying hand not free, a bot's two hands, pouch magazines, idle ammo, the disarm's hold (vr_sysweap_test.cpp)
+	if (ask == 58.0f)
+	{
+		qc::VR_SysWeapTest_Start ();
+	}
 	// if(ask == 71) // syshands: every weapon's hands answers from weapons.txt's hands/melee keys (vr_syshands_test.cpp: synchronous)
 	if (ask == 71.0f)
 	{

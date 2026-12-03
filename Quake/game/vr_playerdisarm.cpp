@@ -323,12 +323,36 @@ void VR_PD_Struck (glm::vec3 at)
 }
 
 // vr_playerdisarm.qc:168
+// sysweap (B Dual 6): how firmly `pl` holds the weapon in hand `h` against a PvP disarm, a multiplier of each blow's,
+// shot's and jolt's share, a projectile's chance and a grab's pull: 1 a light gun in one hand; half with the other hand
+// steadying it (the two-hand bit with the other hand empty, or the other hand on it: weaponanygrip); down to half again
+// by its heft (Weapon Weights' Heavy Handling class, 0 light .. 1 the heaviest).
+constexpr float pdSupportedHold = 0.5f; // the share left with the other hand steadying it
+constexpr float pdHeftHold = 0.5f; // the share the heaviest weapon takes off (heft 1)
+float VR_PD_HoldFactor (Ent pl, float h)
+{
+	QCPP_VM ();
+	const float other = h == G->cVR_OffHand ? 1.0f : 0.0f;
+	const float wid = h == G->cVR_OffHand ? pl->weapon2 : pl->weapon;
+	const float flags = h == G->cVR_OffHand ? pl->weaponflags2 : pl->weaponflags;
+	if (wid == 0.0f)
+	{
+		return 1.0f;
+	}
+	const bool otherEmpty = (other == G->cVR_OffHand ? pl->weapon2 : pl->weapon) == 0.0f;
+	constexpr int bits2hAiming = 1 << 5; // QVR_VRBITS0_2H_AIMING
+	const bool supported = otherEmpty && (((int)pl->vrbits0 & bits2hAiming) != 0 || bi::weaponanygrip (pl, other) != 0.0f);
+	const float heft = qbi::max_ (0.0f, qbi::min_ (1.0f, bi::weaponheft (qc::WeaponIdToModel (wid, flags))));
+	return (supported ? pdSupportedHold : 1.0f) * (1.0f - (pdHeftHold * heft));
+}
+
 void VR_PD_Add (Ent pl, float h, float amount, glm::vec3 dir, Ent by, glm::vec3 at, game::Str what)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PD_Add);
 	float t0;
 	int st;
+	amount = amount * qc::VR_PD_HoldFactor (pl, h); // (sysweap: two hands and heft hold it firmer)
 	// if(amount <= 0)
 	if (amount <= 0.0f)
 	{
@@ -580,6 +604,10 @@ void VR_PD_Jolt (Ent pl, float h, float n, glm::vec3 dir, game::Str why)
 	float t8 = F (87401); // (read before written on a path: the VM's slot)
 	float t0;
 	int st, ternary;
+	if (h >= 0.0f)
+	{
+		n = n * qc::VR_PD_HoldFactor (pl, h); // (sysweap: two hands and heft hold it firmer)
+	}
 	// if(n <= 0 || h < 0 || VRIsHandWeaponless(pl, h))
 	t0 = (n <= 0.0f) || (h < 0.0f);
 	if (!QI (t0))
@@ -1133,6 +1161,7 @@ void VR_PD_Projectiles (Ent pl)
 					t0 = f * w;
 					F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_player_disarm_chance);
 					chance = qc::VR_Disarm_ProjChance (dmg, kind, t0, F (OFS_RETURN));
+					chance = chance * qc::VR_PD_HoldFactor (pl, G->vr_pd_hand); // (sysweap: two hands and heft)
 					// float r = random();
 					r = qbi::random ();
 					// vr_pd_hits = vr_pd_hits + 1;
@@ -1368,7 +1397,7 @@ void VR_PD_Frame (Ent pl)
 }
 
 // vr_playerdisarm.qc:595
-void VR_PD_Blow (Ent pl, Ent by, float h, float damage, float gap, float line)
+void VR_PD_Blow (Ent pl, Ent by, float h, float damage, float gap, float line, float bodyBlow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PD_Blow);
@@ -1438,6 +1467,9 @@ void VR_PD_Blow (Ent pl, Ent by, float h, float damage, float gap, float line)
 		{
 			t6 = E (by)->vr_ag;
 			t6 = t6 || E (by)->vr_eshove_striking;
+			// (sysdmg, A Armed 11: or the blow's kind: any monster's body blow, a zombie's swipe as a grunt's punch;
+			// VR_Hit_BodyBlow, decided by the hit, not by who struck)
+			t6 = t6 || bodyBlow > 0.0f;
 		}
 		fist = t5 && t6;
 		// if(!fist && !heavy)

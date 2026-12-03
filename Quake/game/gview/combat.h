@@ -205,7 +205,11 @@ struct qgv_combat
 	float cvarh_vr_push; // 3174
 	int _3175[239];
 	float cvarh_vr_selfshot_damage; // 3414
-	int _3415[279];
+	int _3415[188];
+	float cvarh_vr_teeth; // 3603
+	float cvarh_vr_teeth_blunt; // 3604
+	float cvarh_vr_teeth_hardness; // 3605
+	int _3606[88];
 	float cvarh_vr_throw_kill_push; // 3694
 	int _3695[174];
 	game::Ent vr_fire_prop; // 3869
@@ -372,7 +376,9 @@ struct qgv_combat
 	float vr_decap_how; // 14705
 	int _14706[448];
 	float vr_ar_last_save; // 15154
-	int _15155[3121];
+	int _15155[19];
+	glm::vec3 vr_teeth_mouth; // 15174
+	int _15177[3099];
 	float vr_hl_kills; // 18276
 	float vr_hl_blast_depth; // 18277
 	game::Str vr_hl_what; // 18278

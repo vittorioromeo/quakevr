@@ -12973,8 +12973,6 @@ static const QCppFrameUse uses[] = {
 	{3651, "progs/g_shot0.mdl", 0},
 	{3651, "progs/g_shot.mdl", 0},
 	{3822, "progs/gib1.mdl", 0},
-	{3871, "progs/lavaball.mdl", 0},
-	{3871, "progs/laser.mdl", 0},
 	{3902, "progs/flame2.mdl", 0},
 	{3927, "progs/lspike.mdl", 0},
 	{3936, "progs/s_spike.mdl", 0},

@@ -1479,6 +1479,9 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_HANDIMPACT:
             view::parseHandImpact();
             break;
+        case QVR_SVC_DAMAGEFROM:
+            blood::parseDamageFrom();
+            break; // the next svc_damage's blood point (vr_blood.cpp)
         case QVR_SVC_WALLKICK:
             walljump::parseKick();
             break; // our wall jump: the drawn foot's kick (vr_walljump.cpp)

@@ -18647,6 +18647,116 @@ B top 10 / Embed 3-4, B Dual 13 / A Toolgun 10).
 - Not done: the helper that resets only made parts. The 2 old vr_seat_test failures with a map come mostly from about
   56 seat::Scope loops that run per-seat code for every seat at a map's load (Hands, Held, Net*, Predict, View...),
   plus 13 direct per-seat resets; a helper fixes only the latter, so it is not a small change.
+## Damage systems: flags, Copper hooks, environment blood, chain credit, T_Kill, weapon credit (branch agent/sysdmg, 2026-12-04)
+
+Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md, part A): Damage 1, 2, 4, 5, 11, 12, 13, 14,
+Armed 3, Armed 11, top 6 (partial). No tuning values changed.
+- **Damage flags** (vr_dmgflags.h `dmgf::`: fire, shock, dot, noImpulse, bloodless, blunt, blade, pierce, blast, env).
+  `VR_Hit_InflictorFlags(inflictor)` (combat.cpp): the inflictor's new field `.vr_dmgflags` (set where a burn and AD's
+  flame in a hand are made), else the same by classname/model for what is made without it (vr_burn, vr_adflame,
+  proj_flame, the laser, the lava ball, lava_spike); the world's hit is env + bloodless + noImpulse. `VR_Hit_Flags` adds
+  the class (VR_Hit_Class), the discharge, hit_nobleed, a bleed. `VR_Hit_NoImpulse`: a bleed, the world's, noImpulse.
+  The ~8 `classname == "vr_burn"` damage checks read them: smallgibs (fire class: a pure burn = fire + noImpulse),
+  wounds (no wound per DoT tick; the burn wound by `fire`, was three model strings), hitreact, kdtrig, armedgrunt's
+  hit disarm, wornpack's fire share. vr_cheats/vr_dummy keep theirs (not damage). Visible: AD's pyro flame and a
+  player's AD flamethrower no longer flinch or knock monsters down; the enforcer's laser no longer sprays blood (its
+  burn wound stays); lava nails still bleed.
+- **Teeth from any blunt face hit** (A Damage 13): `VR_Teeth_BluntHit` in T_DamageDeal: a blunt hit (a thrown prop, a
+  grunt's rifle butt, a club) on a humanoid's face from anything but your own hand's blow (VR_Teeth_Blow keeps those):
+  teeth out (vr_teeth + vr_teeth_blunt), the choke past vr_teeth_hardness.
+- **Grip loosening by blow kind** (A Armed 11): `VR_Hit_BodyBlow` (a monster's own blow, not its shots, fire or the
+  shambler's far bolt) goes to VR_PD_Blow (new last argument, default -1: the old rule); a zombie's swipe loosens your
+  grip as a grunt's punch does. (vr_playerdisarm.cpp is sysweap's: one line there.)
+- **Copper gets the VR hooks** (A top 2 / Damage 2): `VR_PostHit` (combat.cpp) is the one post-hit for other
+  rulesets: AD's VR_AD_Hit calls it (plus its knockdown save), Copper's cu_T_Damage calls `VR_CU_PostHit` after
+  cu_T_DamageApply with what it took. A player's hit on a Copper monster is scaled by vr_damage_to_enemies and the
+  sneak attack (CU_Damage), as AD's. No knockdowns for Copper monsters (they run by cu_th_*; a knockdown's recovery runs
+  th_run): decision, revisit if wanted.
+- **No player blood for the environment** (A top 7 / Damage 1): the three SpawnBloodSplash on a player only for a real
+  hit (VR_Hit_Bleeds: not the world's fall, drowning, lava, slime, nor a burn's tick) and only with VR gore off; with
+  gore on VR_Gore_Hit's spray is the one bleed. Screen flash and sounds unchanged.
+- **Chain credit** (A Damage 11): T_DamageImpl: an attacker that is not a player or monster stands for its instigator
+  (`VR_Instigator`: .vr_impulse_by within VR_FLING_CREDIT 10 s, up to 4 hops), never for its own victim (your barrel
+  still hurts you as the barrel's); every non-living thing hurt notes its hurter (`VR_Instigator_Note`). A barrel you
+  shoot blows a grunt up on your account (scaling, sneak, kill push, highlights, frags).
+- **One T_Kill** (A Damage 12): `T_Kill(targ, inflictor, attacker, isVRMelee)`: health -1, the highlight's kill,
+  Killed, its highlight. Beheading (vr_decap.cpp), neck snap (vr_foegrab_throw.cpp) and the ragdoll room cull
+  (vr_knockdown.cpp) use it; the cull credits the monster's enemy (a player or monster: who knocked it down), the world
+  only when it fought none.
+- **Weapon credit** (A Damage 14): WeaponIdToDamageCredit is a table with a row per weapon id (static_assert: 32); the
+  rows that had none (AD's pyro, fumigator, crossbow, the flare gun, the toolgun) credit none, as before. Your melee
+  blow sets your credit from what struck (T_Damage_VRMelee): a gun's butt that gun's, a fist, a kick or a held prop none
+  (they kept the last shot gun's).
+- **Shot disarm by the shot** (A Armed 3): VR_AGS_Shot, VR_AGS_Hit and the projectile scan accept any player's or
+  monster's shot (never the grunt's own): infighting knocks guns out, enemy pellets stop on a held gun.
+- **AD breakables' material** (A top 6, partial): VR_Hit_Metal and VR_MaterialOf take an AD func_breakable's kind
+  (AD_BreakKind) before the shootable-brush-is-metal rule: wood (wood, flesh, custom) is wood (sounds, sparks, burns as
+  wood), metal metal, glass/ceramic/rock/brick stone (there is no glass material).
+- Test: `vr_systems_test 52` (vr_sysaudit_test.cpp, synchronous, e1m1 for the teeth case: any map skips it with a note)
+  18/0: flags, bleed, copper (a synthetic Copper monster: cu_th_pain set; no Copper map in the kit), chain, kill,
+  credit (punch / gun butt through T_Damage_VRMelee), adbreak, teeth. Seen: `vr_agrunt_test 50` 9/1 ("hand only, the
+  forearm: over 0.2") on origin/next too (not this branch).
+- Open: a real Copper map run in VR; a glass material (AD glass breakables sound as stone); the credit column could
+  move into the weapon table proper (weapons.txt is syshands').
+## Systems audit part B: weapon fixes (branch agent/sysweap, 2026-12-04)
+
+Items of C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md part B (no tuning beyond those stated):
+- Dual 3: VR_Hand_Free (vr_wpnforcegrab.cpp): a hand steadying its own weapon (weaponanygrip != 0: its client's
+  twohand::helpKind) is busy unless the caller allows VR_HANDFREE_BUSY or _GUNGRIP: closing on a foregrip never reads as a
+  fresh grab (PvP pull, pickup). helpKind stays 2 for 0.2 s after letting go.
+- Dual 7: bots (frikbot/bot_fight.cpp bot_two_handed) set the two-hand bit for a two-handed weapon (the armed grunts'
+  rule: pole weapons, axe, Mjolnir, chainsaw, Super Axe, AD hammer/mace; weapons.txt 2h_mode not Not Allowed) with the off
+  hand free. Guns stay one-handed for bots (their spread unchanged). syshands' `hands` key should replace the rule.
+- Reloading 5: VR_Reload_PouchMagCount takes WeaponIdToBaseClipSize; the client's magRounds keeps named constants (no
+  weapons table there); pouchitems::roundsPerMag lets test 58 check they agree.
+- Dual 14: weapons.txt key `ammo` (Key::Ammo, AID_* 0..7) drives the idle ammo screen (vr_view_weapon.cpp idleAmmo); the
+  variants' own values by QVR_WEAPON_OWN (slots 11-15, 39). Lava nails, multi-rockets and plasma now show their counts
+  (STAT_QVR_AMMO*); AD's Widowmaker and Plasma Gun, Dwell's Rotary Shotgun and Crystal Lance (slots 34, 35, 52, 53) show
+  theirs. dw_lance and dw_rotary (55, 56) stay "--" (their ammo ids not checked).
+- Dual 6: VR_PD_HoldFactor (vr_playerdisarm.cpp): x0.5 steadied two-handed, x(1 - 0.5 heft); scales VR_PD_Add's share,
+  VR_PD_Jolt's jolts, the projectile chance and the grab's pull (vr_playerdisarm_grab.cpp). A light gun one-handed: 1.
+- top 4: the flat weapon switch (VR_FlatReload_CycleOut/In) does nothing when the gun's reload mode is Immersive
+  (VR_Reload_ImmersiveForInst): the gun keeps its clip in its record. The holster modes keep the switch reload (a gun put
+  away at a holster reloads: their rule). Flat players under Immersive lose the instant switch reload.
+- Dual 5 rest: vr_held.cpp's wall-touch buzz through haptics::pulse.
+- Tests: vr_systems_test 58 (vr_sysweap_test.cpp, e1m1, synchronous) 11/0. Test 56 gained a dagger step that measures the
+  held loose bayonet's stab against the dagger's (213 vs 217: about equal).
+- Open: Embed 15 (props.txt melee_dmg 1 -> 0.47 moved the stab only 213 -> 206: the damage comes from elsewhere, to
+  trace), Embed 12 (heatable), Embed 9 (the bayonet's record through fit), top 6 / Thrown 11 (one free-gun loader): not
+  done (budget).
+## sysprefs: per-player prefs and rules, slide and blood on remote clients (branch agent/sysprefs, 2026-12-04)
+The systems audit's 1.2 items for cvar kinds and the flat entry points (review/sysaudit/REPORT.md; his go-ahead to the
+coordinator's recommendations).
+- **Flat locomotion per player** (A top 5 / Loco 1): `vr_flat_slide`, `vr_flat_mantle` (+ `_reach`, `_height`,
+  `_look`, `_look_max`, `_grunt_delay`, `_time`), `vr_flat_ladder`, `vr_flat_rope` are QVR_PREF, sent in vr_prefs and
+  read by the server for each player through `clientprefs::of(var, player)` (vr_slide.cpp enabledFor, vr_climb.cpp
+  flatMantle/flatLadder/flatRope and their frames). `vr_flat_mantle_fp` (drawing only) is QVR_OWN. The flat tunables
+  (`vr_flat_mantle_*`, `vr_flat_rope_*`, `vr_flat_slide_*`) stay the host's: design constants, no player setting.
+- **Reloading** (B top 8, B Dual 2): `vr_reload_mode*` is a QVR_RULE (the host's way of reloading for everyone; the
+  PropsFrame self=world reads no longer differ). Per player now: `vr_reload_ssg_break`, `vr_reload_front`,
+  `vr_flat_ssg_break`, `vr_flat_mag_eject`, `vr_flat_revolver_eject`, `vr_nailpistol_mag_pull`, `vr_flat_1h_dagger`,
+  `vr_flat_1h_axe`, and (so the pouch's drawing and the server agree) `vr_ammo_pouch_mags_max`, `vr_revolver_shell_pairs`.
+  QC reads are cvar_hget (self the acting player); VR_FlatReload_SsgBreaks and VR_Embed_CanTwoHand read the given
+  player's (clientpref); vr_server.cpp's gun look reads the player's ssg break. mp_test's nail pistol step sets
+  `vr_reload_mode_npistol` on the server now.
+- **vr_agrunt_shot_drawn** (A Armed 2): single player only (svs.maxclients 1); in multiplayer the AI's line.
+- **Headset slide on a client** (A Loco 2): headsetSliding, headsetPose and viewDrop take the slide from the prediction
+  state (`predict::ownSlide`, QVR_SVC_PREDICT's slide bits) when not hosting; the drop no longer resets every frame
+  without sv.active. vr_mp_predict_report prints `view_drop_max`.
+- **Blood direction for world damage** (A Damage 10): QVR_SVC_DAMAGEFROM (63, [coord3]) goes right before svc_damage
+  when the inflictor is the world, the player or his own missile: the player's origin, so the hit has no direction.
+  svc_damage and its view kick are unchanged. vr_blood_info prints `blood last: neutral=N told=N`.
+- **One flat water rule** (A Loco 4): `flatWaterLets` (was flatLadderWater; `vr_flat_ladder_water`, default 1: up to
+  the eyes) gates the flat mantle, ladder and rope alike. Swimming up with the jump held counts as the mantle's jump (its
+  time from the last moment in water). Under water (waterlevel 3) still needs `vr_flat_ladder_water 2`.
+- **Thrown props' damage** (B Thrown 10): new tunable `vr_prop_throw_damage_mult` (0.4, the same as the weapons') for
+  props, boxes and gibs; `vr_weapon_throw_damage_mult` for thrown weapons only (Tunables rows "Thrown Weapons" /
+  "Thrown Props").
+- Tests: `mp_test.py prefs` 16/0 (new: B's flat and reload prefs on the server, A's the defaults; vr_reload_mode no pref;
+  world damage on B neutral and told), `predictslide` 16/0 (view drop 33 units on the dedicated server's client),
+  `vr_flatladder_water_test` 6/0, `vr_flatmantle_test` (see report).
+- Not done (budget): A Loco 9 (climbable capability field), A Loco 11 (wall jumps off big entities); no test of its own
+  for Thrown 10 and Armed 2 (single player unchanged).
 ## systool: the toolgun's server authority, sysaudit Toolgun 2/3/4/5/7/9/13 (branch agent/systool, 2026-12-03)
 
 - Toolgun 2, one holder: `holderOf(num)` (vr_toolgun_physgun.inc) is the server's "who holds this": a player's physgun

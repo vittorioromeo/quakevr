@@ -78,11 +78,18 @@ constexpr MagFoot magFeet[4] = {{"progs/vr_mag_nail.mdl", 2.068f, 1.111f},
 {
     return (kind & 16) ? magFeet[3] : magFeet[za::clamp(kind & 7, 2, 4) - 2];
 }
-// A full magazine's rounds, for kinds 2..4 (QC VR_Reload_PouchMagCount).
+// A full magazine's rounds, for kinds 2..4 (QC VR_Reload_PouchMagCount: the weapon's clip size,
+// WeaponIdToBaseClipSize). The client has no weapons table: the nailgun's, the super nailgun's and the lightning gun's
+// clips (QC VR_WEAPONS[].clip) as constants; vr_systems_test 58 checks them against the server's (roundsPerMag).
+constexpr int     nailgunClip = 24, superNailgunClip = 36, lightningClip = 36;
 [[nodiscard]] int magRounds(int kind)
 {
     // (sysauditB2: the nail pistol's from its magazine size, as QC's VR_NailPistol_MagSize)
-    return (kind & 16) ? za::max(1, static_cast<int>(vr_nailpistol_mag.value + 0.5f)) : (kind & 7) == 2 ? 24 : 36;
+    if (kind & 16)
+    {
+        return za::max(1, static_cast<int>(vr_nailpistol_mag.value + 0.5f));
+    }
+    return (kind & 7) == 2 ? nailgunClip : (kind & 7) == 3 ? superNailgunClip : lightningClip;
 }
 constexpr float magGapY = 0.16f;
 constexpr float magGapX = 0.12f;
@@ -1462,6 +1469,11 @@ const Shape& shapeOf(int frame)
 float innerCentreX(float depth)
 {
     return 0.5f * (innerBack(depth) + innerFront(depth));
+}
+
+int roundsPerMag(int kind)
+{
+    return magRounds(kind);
 }
 
 int magsShown(int kind, int left)

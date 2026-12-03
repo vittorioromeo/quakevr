@@ -62,6 +62,22 @@ Flat-screen: reload the shotgun and the nailgun with R while holding them two-ha
 Flat-screen: with the toolgun (F7) in either hand, the physgun holds a crate; the other hand's fire (right mouse) freezes it in the air, and ALT held with the mouse slides it sideways and lifts it {tags:flatscreen} {test:toolsync_split}
 Flat-screen or VR: in coop, while one player holds a prop with the physgun, another player's physgun, scale or remove on it does nothing; Unfreeze Everything leaves the held prop alone {tags:vr,flatscreen,multiplayer,splitscreen} {test:toolsync_split}
 Flat-screen or VR: as a remote coop client, the physgun turns a held crate with your wrist like the host's does, and grabbing a ladder's rail moves the whole ladder {tags:vr,flatscreen,multiplayer} {test:toolsync_mp}
+Flat-screen or VR: In a game hosted by someone else, turn the flat mantle or the flat rope off in your own settings: it stays off for you while the host's own choice applies only to him. {tags:multiplayer,flatscreen} {test:mp_prefs}
+VR: On someone else's server, slide (the turning stick pulled down while running): your view drops and your body leans into the slide as it does when you host. {tags:vr,multiplayer} {test:mp_predictslide}
+VR: On someone else's server, take fall or lava damage: the blood at the edges of your view comes from all sides, not from one random side. {tags:vr,multiplayer} {test:mp_prefs}
+Flat-screen: Swimming at the surface of a pool, jump at a low ledge or a rope hanging in the water: you mantle onto the ledge or take the rope. {tags:flatscreen} {test:pool_ladder}
+Flat-screen: with Immersive reloading, fire a few nails, switch weapon away and back: the nailgun comes back with the same clip (no free reload); in a holster reload mode it comes back full {tags:flatscreen,weapons} {test:flat_reload}
+VR: holster a lava nailgun, a plasma thunderbolt or an AD Widowmaker: its ammo screen shows your count of its ammo, not "--" {tags:vr,weapons,mods} {test:holster_ammo}
+VR: in deathmatch with a bot holding an axe, it now swings it two-handed (heavier blows); steadying your gun with the off hand makes it harder to knock or pull out of your hands {tags:vr,multiplayer,weapons} {test:mp_disarm}
+Copper maps: shoot and hit monsters: gore, wounds, small gibs, flinches and damage numbers show as in Quake maps, and the enemy damage setting applies. {tags:vr} {test:vr_systems_test 52}
+Fall, drown, stand in lava or slime, or burn: no blood sprays on you (the screen flash and sounds stay); a real hit bleeds once. {tags:vr} {test:vr_systems_test 52}
+Let an enforcer's laser hit a monster: a burn mark, no blood spray. AD flames don't make monsters flinch or fall over. {tags:vr} {test:vr_systems_test 52}
+Shoot an exploding barrel next to a grunt: the kill is yours (highlight, kill push). {tags:vr} {test:vr_systems_test 52}
+Throw a crate or a brick at a grunt's face: teeth can fly out. {tags:vr} {test:vr_systems_test 52}
+Hold a gun and let a zombie or any monster hit you in melee: it can jolt the gun in your hand, as a grunt's punch does. {tags:vr} {test:vr_systems_test 52}
+Get monsters infighting near an armed grunt: a monster's shot can knock the grunt's gun out of its hand. {tags:vr} {test:vr_agrunt_test 50}
+AD: hit a wooden breakable: it sounds and splinters as wood, not metal, and can burn. {tags:vr} {test:vr_systems_test 52}
+Hit a button that only one gun opens with that gun's butt: it opens; a punch after shooting that gun does not. {tags:vr} {test:vr_systems_test 52}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
