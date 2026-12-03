@@ -304,6 +304,7 @@ bool VR_AG_RagFireHolds (game::Ent g, game::Ent p);
 // ghostgun: an armed humanoid down past vr_agrunt_ragfire_downmax gets up (its prop's think, every frame it is down).
 void VR_AG_DownWatch (game::Ent g);
 void VR_AGGG_Frame (); // (vr_armedgrunt_ghostgun_test.cpp: hand-written)
+void VR_AGRS_Frame (); // (vr_armedgrunt_ragspring_test.cpp: hand-written)
 void VR_AGGB_Frame (); // (vr_armedgrunt_gunbody_test.cpp: hand-written)
 void VR_BulletOrigin_Frame (); // (vr_bulletorigin_test.cpp: hand-written)
 void VR_AG_RagFire (game::Ent, game::Ent);

@@ -32,7 +32,9 @@
                   "quakevr/poserec/<date>.txt with your floor, heights and body measurements, to improve lying and "
                   "crouch detection."),
         toggle("Voice Notes", vr_notes)
-            .help("Raise your off hand to your mouth and hold Y to record a note, with a screenshot and where you are; they go to quakevr/notes."),
+            .help("Raise your off hand to your mouth and hold Y to record a note, with a screenshot and where you are; they go to "
+                  "quakevr/notes. On the flat screen (or any keyboard) hold M (Voice note, Key Bindings). Each note says "
+                  "whether it came from VR or the flat screen."),
         open("Cheats and Recording", pageIndex(pageDebugCheats))
             .help("God, noclip, the weapons and powerups; a scene set up for footage: saved and loaded, cleaned of gibs, "
                   "corpses, props, fires and blood, slowed or frozen, the gadget and hands hidden."),
@@ -1989,6 +1991,10 @@ za::Vector<Item> pageDebugReports()
         command("Save Note Context", "vr_note_context")
             .help("vr_note_context: a voice note's context saved now without a sound (quakevr/notes): the .txt (checklist "
                   "item, hands, monsters near, settings changed), the instant replay take, the console's lines, the frame times."),
+        command("Check Voice Note Key", "vr_note_test")
+            .help("vr_note_test (in a map): a voice note recorded by holding M on a test tone (no microphone): the note's "
+                  "files, its mode line (VR or flat-screen), its screenshot without the REC line, nothing fired or moved "
+                  "(console). \"vr_note_test menu\" does it with the menu open. Your settings are put back after."),
         command("Note Replay Cost", "vr_note_replay_stats")
             .help("vr_note_replay_stats: the instant replay's cost a frame, its rows and memory, the console and frame "
                   "rings (Voice Notes on: vr_note_replay, vr_note_replay_seconds)."),

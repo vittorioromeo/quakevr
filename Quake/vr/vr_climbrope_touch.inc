@@ -244,6 +244,16 @@ void pushPiece(Rope& r, za::SizeT j, float t, const glm::vec3& push, const glm::
     {
         from = 0.85f;
     }
+    if (vr_rope_debug.value >= 2.f)
+    {
+        Con_Printf("ropecut: %s hand's blade (slot %d, embed %d, %.0f long) met it %.2f along, sharp from %.2f\n",
+                   hand ? "main" : "off",
+                   slot,
+                   embed,
+                   za::sqrt(len2),
+                   share,
+                   from);
+    }
     return share >= from;
 }
 
@@ -360,6 +370,30 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
     for (const box3d::RopeToucher& tc : ropeTouchersNow.list)
     {
         bool pushes = true;
+        if (vr_rope_debug.value >= 3.f)
+        {
+            float near = 1e9f;
+            for (za::SizeT j = 0; j < n; j++)
+            {
+                for (int i = 0; i < tc.count; i++)
+                {
+                    near = za::min(near,
+                                   glm::distance(r.p[j], ropeTouchersNow.points[static_cast<za::SizeT>(tc.first + i)]));
+                }
+            }
+            Con_Printf("ropetouch: rope %d near %.1f pl %d hand %d wpn %d ent %d n %d at %.0f %.0f %.0f v %.0f\n",
+                       r.self,
+                       near,
+                       tc.player,
+                       tc.hand,
+                       tc.weapon ? 1 : 0,
+                       tc.num,
+                       tc.count,
+                       tc.origin.x,
+                       tc.origin.y,
+                       tc.origin.z,
+                       glm::length(tc.linear));
+        }
         if (tc.player > 0)
         {
             edict_t* pl = EDICT_NUM(tc.player);

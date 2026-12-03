@@ -52,8 +52,14 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 
+#include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Math/Constants.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "menu.h"
+#include "vr_testkit.hpp"
 
 #include "vr_platform.h" // (comInitThread: the meter's device opened on a worker)
 #include <stdio.h>
@@ -80,6 +86,22 @@ bool                byButton  = false;
 double              startTime = 0.0;
 za::Vector<za::I16> samples;
 za::String          baseName; // notes/<map>_<date>_<time>, without the extension
+
+// A note's screenshot is taken on the frame after it begins (Cbuf "screenshot"): until then no indicator is drawn (the
+// flat screen's REC would be in the picture), and the "recording" line waits too (a notify line on the flat screen).
+// (All seat-shared: one microphone, one note at a time, the window's screen.)
+bool          shotPending    = false; // seat-shared: the one note's
+int           shotFrames     = 0;  // seat-shared: frames since the note began (the wait's safety net: shotWaitFrames)
+constexpr int shotWaitFrames = 10; // (a screenshot that never comes, e.g. Steam's own: the indicator back after these)
+za::String    startMessage;        // seat-shared: "VR notes: recording ...", printed once the screenshot is taken
+za::String    lastShot; // seat-shared: the last screenshot's name in the game folder (VR_ScreenshotWrite; vr_note_test)
+bool          viaTone = false; // seat-shared: vr_test_note_tone: the note's samples a test tone, no microphone opened
+long long     toneAt  = 0;     // seat-shared: (its samples so far: the tone's phase)
+// The flat screen's short confirmation after a note ("Voice note saved"), shown until flashUntil (realtime).
+const char*      flashText    = nullptr; // seat-shared: the window's
+double           flashUntil   = 0.0;     // seat-shared: the window's
+constexpr double flashSeconds = 2.0;
+char             indicatorText[48]; // seat-shared: VR_VoiceNoteIndicator's
 
 SDL_AudioDeviceID meter            = 0; // the level meter's own capture device (wantMicLevel)
 int               meterRate        = wantedRate;
@@ -245,6 +267,12 @@ void saveFile(const za::String& path, const za::String& name, const za::String& 
     pendingFiles.pushBack(ZA_MOVE(f));
 }
 
+// Where a note comes from: "VR" (a headset) or "flat-screen" (-flatscreenmode, or the desktop with no headset).
+[[nodiscard]] const char* modeName()
+{
+    return vrActive() ? "VR" : "flat-screen";
+}
+
 [[nodiscard]] const char* modelName(int index)
 {
     return index > 0 && index < MAX_MODELS && cl.model_precache[index] ? cl.model_precache[index]->name : "-";
@@ -276,11 +304,19 @@ void saveContext(const za::String& base, const za::String& when)
     const entity_t&     player = cl_entities[cl.viewentity];
     const hands::State& s      = hands::current();
     za::String          text;
+    text += va("mode: %s\n", modeName()); // (the first line: where the note came from, a headset or the flat screen)
     text += va("time: %s\n", when.cStr());
     text += va("map: %s (%s)\n", cl.mapname, cl.levelname);
     text += va("game time: %.1f s\n", cl.time);
     text += va("position: %.0f %.0f %.0f\n", player.origin[0], player.origin[1], player.origin[2]);
-    text += va("view: pitch %.0f yaw %.0f\n", s.headAngles.x, s.headAngles.y);
+    if (vrActive())
+    {
+        text += va("view: pitch %.0f yaw %.0f\n", s.headAngles.x, s.headAngles.y);
+    }
+    else // (the flat screen's view: the client's angles)
+    {
+        text += va("view: pitch %.0f yaw %.0f roll %.0f\n", cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]);
+    }
     text += va("health: %d  armour: %d  ammo: %d\n", cl.stats[STAT_HEALTH], cl.stats[STAT_ARMOR], cl.stats[STAT_AMMO]);
     text += va("main weapon: %d, %s\n", cl.stats[protocol::STAT_QVR_WEAPON], modelName(cl.stats[STAT_WEAPON]));
     text += va("off weapon: %d, %s\n",
@@ -351,27 +387,40 @@ void settleMeterJobs();
 
 void voicenotesStart(bool fromButton)
 {
-    if (recording || !ensureAudio())
+    const bool tone = vr_test_note_tone.value > 0.f;
+    if (recording || (!tone && !ensureAudio()))
     {
         return;
     }
-    settleMeterJobs(); // (the meter's device opening or closing on a worker: done first)
+    const char* name = nullptr;
+    if (tone)
+    {
+        rate   = wantedRate;
+        toneAt = 0;
+    }
+    else
+    {
+        settleMeterJobs(); // (the meter's device opening or closing on a worker: done first)
 
-    SDL_AudioSpec want{}, have{};
-    want.freq        = wantedRate;
-    want.format      = AUDIO_S16SYS;
-    want.channels    = 1;
-    want.samples     = 1024;
-    const char* name = deviceName();
-    device           = SDL_OpenAudioDevice(name, 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
-    if (!device)
-    {
-        Con_Printf("VR notes: can't open the microphone (%s)\n", SDL_GetError());
-        return;
+        SDL_AudioSpec want{}, have{};
+        want.freq     = wantedRate;
+        want.format   = AUDIO_S16SYS;
+        want.channels = 1;
+        want.samples  = 1024;
+        name          = deviceName();
+        device        = SDL_OpenAudioDevice(name, 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+        if (!device)
+        {
+            Con_Printf("VR notes: can't open the microphone (%s)\n", SDL_GetError());
+            flashText  = "Voice note: no microphone";
+            flashUntil = realtime + flashSeconds;
+            return;
+        }
+        rate = have.freq;
+        SDL_PauseAudioDevice(device, 0);
     }
-    rate = have.freq;
+    viaTone = tone;
     samples.clear();
-    SDL_PauseAudioDevice(device, 0);
 
     za::String when;
     newBase(when);
@@ -383,11 +432,44 @@ void voicenotesStart(bool fromButton)
     startTime = realtime;
     Cbuf_InsertText("screenshot\n"); // (next: a test script's commands wait behind it; its PNG saved on the pool)
     haptics::pulse(HAND_OFF, 0.08f, 0.6f, 120.f);
-    Con_Printf("VR notes: recording from %s\n", name ? name : "the default microphone");
+    shotPending  = true;
+    shotFrames   = 0;
+    flashText    = nullptr;
+    startMessage = va("VR notes: recording from %s (%s)\n",
+                      tone   ? "a test tone"
+                      : name ? name
+                             : "the default microphone",
+                      modeName());
+}
+
+// The note's screenshot taken (or given up on): the indicator may show, the "recording" line printed.
+void shotDone()
+{
+    if (!shotPending)
+    {
+        return;
+    }
+    shotPending = false;
+    if (!startMessage.empty())
+    {
+        Con_Printf("%s", startMessage.cStr());
+        startMessage.clear();
+    }
 }
 
 void take()
 {
+    if (viaTone)
+    {
+        // One game frame of the tone a frame (fast mode: the frames' own time, not the clock's), amplitude 0.25.
+        const int n = za::max(1, static_cast<int>(host_frametime * rate + 0.5));
+        for (int i = 0; i < n; i++, toneAt++)
+        {
+            const double phase = 2.0 * za::piDouble * vr_test_note_tone.value * static_cast<double>(toneAt) / rate;
+            samples.pushBack(static_cast<za::I16>(8192.0 * za::sin(phase)));
+        }
+        return;
+    }
     if (!device)
     {
         return;
@@ -406,18 +488,26 @@ void stop()
         return;
     }
     take();
-    SDL_CloseAudioDevice(device);
+    if (device)
+    {
+        SDL_CloseAudioDevice(device);
+    }
     device    = 0;
     recording = false;
+    viaTone   = false;
+    shotDone(); // (a note let go before its screenshot: its line still printed)
 
     const double seconds = static_cast<double>(samples.size()) / rate;
+    flashUntil           = realtime + flashSeconds;
     if (seconds < minSeconds)
     {
         dropContext(baseName);
         Con_Printf("VR notes: too short, dropped\n");
         haptics::pulse(HAND_OFF, 0.03f, 0.3f, 120.f);
+        flashText = "Voice note too short: dropped";
         return;
     }
+    flashText = "Voice note saved";
     // Saved on the pool (a 3-minute note is 5.8 MB): its message when written (pollFiles).
     saveFile(baseName + ".wav",
              {},
@@ -558,6 +648,24 @@ void noteUp_f()
     }
 }
 
+// +voicenote: the keyboard's hold-to-record key (M by default; Key Bindings, Misc), the flat screen's way to a note (a
+// headset's too). With Voice Notes off it says so and records nothing: the microphone is never opened unasked. (Its key
+// works with a menu open too: Quake/keys.c, Key_IsVoiceNote.) -voicenote: noteUp_f.
+void voiceNoteDown_f()
+{
+    if (vr_notes.value == 0.f)
+    {
+        if (!recording)
+        {
+            Con_Printf("Voice notes are off: Debug > Voice Notes (vr_notes 1)\n");
+            flashText  = "Voice notes are off (Debug > Voice Notes)";
+            flashUntil = realtime + flashSeconds;
+        }
+        return;
+    }
+    voicenotesStart(false);
+}
+
 void devices_f()
 {
     if (!ensureAudio())
@@ -596,15 +704,243 @@ void replayStats_f()
     Con_Printf("NOTESTATS|%s\n", text.cStr());
 }
 
+// The flat screen's line (gl_screen.c SCR_DrawVoiceNote): "REC 0:12" while a note records, then the short confirmation;
+// null in a headset (its own, floating in the view: frame()) and until the note's screenshot is taken.
+[[nodiscard]] const char* indicator()
+{
+    if (vrActive() || shotPending)
+    {
+        return nullptr;
+    }
+    if (recording)
+    {
+        const int seconds = static_cast<int>(
+            static_cast<double>(samples.size()) / rate); // (the sound recorded: fast mode too)
+        q_snprintf(indicatorText, sizeof(indicatorText), "REC %d:%02d  voice note", seconds / 60, seconds % 60);
+        return indicatorText;
+    }
+    return flashText && realtime < flashUntil ? flashText : nullptr;
+}
+
+// ----------------------------------------------------------------------------
+// vr_note_test [menu]: a note recorded with the keyboard's key (Key_Event on M bound to +voicenote, Voice Notes on, a test
+// tone for the microphone), in a map, VR or flat-screen (-flatscreenmode); `menu`: with the main menu open. Checks: the key
+// starts and ends the note, fires and moves nothing while held; the files (.txt with its "mode:" first line matching the
+// mode, map, position, view, skill; .wav over the shortest note; the screenshot); flat: no indicator until the screenshot is
+// taken, REC after it, "Voice note saved" after. Prints `vr_note_test: N passed, M failed` (a give-up: FAIL timed out).
+
+constexpr const char* noteTestName   = "vr_note_test";
+constexpr int         noteTestKey    = 'm';
+constexpr int         noteTestHold   = 90;  // frames held: 1.25 s of the tone at 72 a second (over minSeconds)
+constexpr int         noteTestGiveUp = 900; // frames waiting for the files (safety net)
+
+struct NoteTest
+{
+    int            step   = 0; // 0 idle; 1 the key held; 2 let go, the files being written
+    int            frames = 0;
+    bool           menu   = false;
+    testkit::Tally tally;
+    za::String     oldBind; // the key's binding, put back after
+    float          notes = 0.f, tone = 0.f;
+    glm::vec3      origin{0.f};
+    int            ammo    = 0;
+    bool           started = false, fired = false, moved = false, shownEarly = false, shownRec = false;
+    za::String     base;
+};
+// seat-shared: the test's
+NoteTest noteTest;
+
+[[nodiscard]] bool fileExists(const za::String& path, long* size = nullptr)
+{
+    FILE* f = fopen(path.cStr(), "rb");
+    if (!f)
+    {
+        return false;
+    }
+    if (size)
+    {
+        fseek(f, 0, SEEK_END);
+        *size = ftell(f);
+    }
+    fclose(f);
+    return true;
+}
+
+[[nodiscard]] za::String readFile(const za::String& path)
+{
+    za::String text;
+    FILE*      f = fopen(path.cStr(), "rb");
+    if (f)
+    {
+        char buffer[1024];
+        for (size_t got; (got = fread(buffer, 1, sizeof(buffer), f)) > 0;)
+        {
+            text.append(za::StringView{buffer, got});
+        }
+        fclose(f);
+    }
+    return text;
+}
+
+void noteTestEnd()
+{
+    Key_SetBinding(noteTestKey, noteTest.oldBind.empty() ? nullptr : noteTest.oldBind.cStr());
+    Cvar_SetValueQuick(&vr_notes, noteTest.notes);
+    Cvar_SetValueQuick(&vr_test_note_tone, noteTest.tone);
+    if (noteTest.menu && key_dest == key_menu)
+    {
+        M_ToggleMenu_f(); // (the main menu: closed)
+    }
+    noteTest.step = 0;
+    noteTest.tally.verdict(noteTestName);
+}
+
+void noteTestFrame()
+{
+    NoteTest& t = noteTest;
+    if (t.step == 0)
+    {
+        return;
+    }
+    t.frames++;
+    testkit::Tally& tally = t.tally;
+    if (t.step == 1)
+    {
+        if (recording)
+        {
+            t.started = true;
+            t.base    = baseName;
+        }
+        const seatinput_t* in = CL_SeatInput();
+        t.fired               = t.fired || (in->attack.state & 1);
+        t.moved = t.moved ||
+                  ((in->forward.state | in->back.state | in->moveleft.state | in->moveright.state | in->jump.state) & 1);
+        const entity_t& player = cl_entities[cl.viewentity];
+        t.moved = t.moved || glm::distance(glm::vec3{player.origin[0], player.origin[1], player.origin[2]}, t.origin) > 4.f;
+        if (recording && shotPending && indicator())
+        {
+            t.shownEarly = true;
+        }
+        if (recording && !shotPending && indicator() && !ZA_STRNCMP(indicator(), "REC", 3))
+        {
+            t.shownRec = true;
+        }
+        if (t.frames >= noteTestHold)
+        {
+            Key_Event(noteTestKey, false);
+            t.step   = 2;
+            t.frames = 0;
+        }
+        return;
+    }
+    if (recording || !pendingFiles.empty())
+    {
+        if (t.frames > noteTestGiveUp)
+        {
+            tally.check(false, noteTestName, "timed out (the note still recording, or its files not written)");
+            noteTestEnd();
+        }
+        return;
+    }
+    const bool vr = vrActive();
+    Con_Printf("%s: note %s (%s%s), screenshot %s\n",
+               noteTestName,
+               t.base.cStr(),
+               modeName(),
+               t.menu ? ", the menu open" : "",
+               lastShot.empty() ? "none" : lastShot.cStr());
+    tally.check(t.started, noteTestName, "the key (M, +voicenote) started a note");
+    tally.check(!t.fired, noteTestName, "nothing fired while it was held");
+    tally.check(!t.moved, noteTestName, "nothing moved while it was held");
+    const za::String text = readFile(t.base + ".txt");
+    tally.check(text.startsWith(vr ? "mode: VR\n" : "mode: flat-screen\n"), noteTestName, "the .txt's first line: its mode");
+    tally.check(text.contains("\nmap: ") && text.contains("\nposition: ") && text.contains("\nview: ") &&
+                    text.contains("\nskill: "),
+                noteTestName,
+                "the .txt: map, position, view, skill");
+    long wav = 0;
+    tally.check(fileExists(t.base + ".wav", &wav) && wav > 44 + static_cast<long>(minSeconds * wantedRate * 2),
+                noteTestName,
+                "the .wav saved, longer than the shortest note");
+    tally.check(!lastShot.empty() && fileExists(za::String{com_gamedir} + "/" + lastShot), noteTestName, "the screenshot saved");
+    tally.check(!t.shownEarly, noteTestName, "no indicator before the screenshot was taken");
+    if (!vr)
+    {
+        tally.check(t.shownRec, noteTestName, "flat: REC shown while recording");
+        tally.check(indicator() && !ZA_STRCMP(indicator(), "Voice note saved"),
+                    noteTestName,
+                    "flat: \"Voice note saved\" after");
+    }
+    noteTestEnd();
+}
+
+void noteTest_f()
+{
+    NoteTest& t = noteTest;
+    if (t.step != 0 || recording)
+    {
+        Con_Printf("%s: already running, or a note is being recorded\n", noteTestName);
+        return;
+    }
+    if (cls.state != ca_connected || !cl.worldmodel)
+    {
+        Con_Printf("%s: needs a map\n", noteTestName);
+        testkit::verdict(noteTestName, 0, 1);
+        return;
+    }
+    t         = NoteTest{};
+    t.menu    = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "menu");
+    t.notes   = vr_notes.value;
+    t.tone    = vr_test_note_tone.value;
+    t.oldBind = Key_Seat()->bindings[noteTestKey] ? Key_Seat()->bindings[noteTestKey] : "";
+    Key_SetBinding(noteTestKey, "+voicenote");
+    Cvar_SetValueQuick(&vr_notes, 1.f);
+    Cvar_SetValueQuick(&vr_test_note_tone, 440.f);
+    const entity_t& player = cl_entities[cl.viewentity];
+    t.origin               = glm::vec3{player.origin[0], player.origin[1], player.origin[2]};
+    lastShot.clear();
+    if (t.menu && key_dest != key_menu)
+    {
+        M_ToggleMenu_f();
+    }
+    t.tally.check(!t.menu || key_dest == key_menu, noteTestName, "the menu opened");
+    Con_Printf("%s: key_dest %d, the key %s, bound to %s\n",
+               noteTestName,
+               static_cast<int>(key_dest),
+               Key_Seat()->down[noteTestKey] ? "down" : "up",
+               Key_Seat()->bindings[noteTestKey] ? Key_Seat()->bindings[noteTestKey] : "nothing");
+    Key_Event(noteTestKey, true);
+    t.step = 1;
+}
+
 } // namespace
 
 void init()
 {
     Cmd_AddCommand("+vr_note", noteDown_f);
     Cmd_AddCommand("-vr_note", noteUp_f);
+    Cmd_AddCommand("+voicenote", voiceNoteDown_f);
+    Cmd_AddCommand("-voicenote", noteUp_f);
+    Cmd_AddCommand("vr_note_test", noteTest_f);
     Cmd_AddCommand("vr_note_devices", devices_f);
     Cmd_AddCommand("vr_note_context", context_f);
     Cmd_AddCommand("vr_note_replay_stats", replayStats_f);
+}
+
+void defaultKey()
+{
+    if (vr_note_keys.value >= 1.f)
+    {
+        return;
+    }
+    int        bound = -1;
+    const int  key   = 'm';
+    const auto kb    = Key_Seat()->bindings[key];
+    if (Key_GetKeysForCommand("+voicenote", &bound, 1, KDM_ANY) == 0 && (!kb || !kb[0]))
+    {
+        Key_SetBinding(key, "+voicenote");
+    }
+    Cvar_SetValueQuick(&vr_note_keys, 1.f);
 }
 
 void frame()
@@ -613,8 +949,22 @@ void frame()
     pollFiles(false);
     meterDebug();
     meterFrame();
+    if (shotPending && ++shotFrames > shotWaitFrames)
+    {
+        shotDone();
+    }
+    noteTestFrame();
+    const hands::State& hs = hands::current();
     if (!recording)
     {
+        // A headset's confirmation, where REC was (the flat screen's: indicator()).
+        if (vrActive() && hs.valid && flashText && realtime < flashUntil)
+        {
+            const float     m2u = units::metresToUnits();
+            const glm::vec3 fwd = hands::forward(glm::vec3{0.f, hs.headAngles.y, 0.f});
+            const glm::vec3 at  = hs.head + fwd * (0.7f * m2u) - glm::vec3{0.f, 0.f, 0.28f * m2u};
+            text3d::queue(flashText, at, glm::vec3{0.f, hs.headAngles.y, 0.f}, text3d::Align::Centre, 0.05f);
+        }
         return;
     }
     take();
@@ -625,12 +975,17 @@ void frame()
         return;
     }
 
-    // "REC 0:12", small and low in the view (the hand is at the mouth, right before the eyes).
-    const hands::State& s = hands::current();
-    if (s.valid)
+    // "REC 0:12", small and low in the view (the hand is at the mouth, right before the eyes); not until the note's
+    // screenshot is taken (it would be in the picture). The flat screen's: indicator().
+    const hands::State& s = hs;
+    if (s.valid && vrActive() && !shotPending)
     {
         char text[32];
-        q_snprintf(text, sizeof(text), "REC %d:%02d", static_cast<int>(seconds) / 60, static_cast<int>(seconds) % 60);
+        q_snprintf(text,
+                   sizeof(text),
+                   "REC %d:%02d",
+                   static_cast<int>(samples.size() / rate) / 60,
+                   static_cast<int>(samples.size() / rate) % 60);
         const float     m2u = units::metresToUnits();
         const glm::vec3 fwd = hands::forward(glm::vec3{0.f, s.headAngles.y, 0.f});
         const glm::vec3 at  = s.head + fwd * (0.7f * m2u) - glm::vec3{0.f, 0.f, 0.28f * m2u};
@@ -742,6 +1097,8 @@ void finishWrites()
 extern "C" int VR_ScreenshotWrite(const char* name, unsigned char* rgb, int width, int height)
 {
     using namespace qvr::voicenotes;
+    lastShot = name;
+    shotDone(); // (a note's screenshot: taken, its indicator may show now)
     if (!qvr::jobs::pool())
     {
         return 0; // (written as before, on this thread)
@@ -756,6 +1113,14 @@ extern "C" int VR_ScreenshotWrite(const char* name, unsigned char* rgb, int widt
         return ok != 0;
     });
     return 1;
+}
+
+extern "C" const char* VR_VoiceNoteIndicator(int* recording)
+{
+    using namespace qvr::voicenotes;
+    const char* text = indicator();
+    *recording       = text && !ZA_STRNCMP(text, "REC", 3) ? 1 : 0;
+    return text;
 }
 
 extern "C" int VR_ScreenshotPending(const char* name)
