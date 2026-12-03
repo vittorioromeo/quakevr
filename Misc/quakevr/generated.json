@@ -2375,6 +2375,22 @@
   "sha256": "411193459a70ea611929571f3d88b0f8e4b57552321a99f1722f19fa352c2b70",
   "by": "make_physics_sounds.py"
  },
+ "quakevr/sound/vr/worldui_adjust.wav": {
+  "sha256": "d3fea55397c66880cfd66fc223f5aa96fbd800e388ad07c70f025084472c262d",
+  "by": "make_worldui_sounds.py"
+ },
+ "quakevr/sound/vr/worldui_deny.wav": {
+  "sha256": "bc63678966ae5eb354bce0913648dfe32005709be0e0b77da8f67fbaf79ac694",
+  "by": "make_worldui_sounds.py"
+ },
+ "quakevr/sound/vr/worldui_move.wav": {
+  "sha256": "9bfb70df001929d0d43db2a3cf3b738283cf23af90521e7657622410c467d2c9",
+  "by": "make_worldui_sounds.py"
+ },
+ "quakevr/sound/vr/worldui_select.wav": {
+  "sha256": "a401740097d2d321c094b637c52dc19dceae8f5aa1c7e3386266b906261e1b54",
+  "by": "make_worldui_sounds.py"
+ },
  "quakevr/textures/vr/detail_dirt.png": {
   "sha256": "1966e1942940de39faf4d39830d4be2fc5cabac8d1213db06bd8d94dfa422fbe",
   "by": "make_detail.py"
