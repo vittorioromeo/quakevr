@@ -87,6 +87,8 @@ Flat-screen or VR: blast a crate into a shootable button or AD glass: it hits it
 VR: hold a crate or an explosive barrel over your head with both hands and slam it down on a grunt (not only crates now) {tags:vr,enemies} {test:vr_systems_test 60}
 VR: throw a grabbed grunt hard with both hands: a faster throw sends him further {tags:vr,enemies} {test:vr_systems_test 60}
 VR: drop or throw a magazine: it clacks as it lands (a cell tinks) {tags:vr,weapons} {test:vr_systems_test 60}
+Flat-screen or VR: run and jump at a tall stack of crates, a live monster or another player and press jump as you meet it: you wall jump off it (a single low crate is still a ledge to climb) {tags:vr,flatscreen} {test:vr_walljump_ent_test}
+Flat-screen or VR: in a Dimension of the Machine map, a hanging rope (misc_rope) can be grabbed and climbed like a pole, and is not drawn twice {tags:vr,flatscreen,mods} {test:vr_climbable_test}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
