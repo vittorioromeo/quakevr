@@ -102,6 +102,7 @@ Flat-screen: aim at a key, a powerup or an AD artifact out of walking reach (on 
 Flat-screen: in vrtesthall's pool, swim at the surface into a hanging rope (it is taken), dive and swim into it under water at Ladder In Water: At The Surface (not taken), and swim up at the pool's east wall with jump held looking up (you mantle out onto the floor) {tags:flatscreen} {test:vr_flatwater_test}
 VR: a loose bayonet held in a torch's fire glows and its stab sets a monster alight; fit it on a gun and take it off again: still hot and still bloody {tags:vr,weapons} {test:attach_bayonet}
 Flat-screen or VR: stab a grunt with the loose bayonet held in the hand: about half the dagger's damage {tags:vr,flatscreen,weapons} {test:bladeprop}
+Flat-screen or VR: let an armed grunt with a gun shoot at you from a distance for half a minute: it keeps firing steadily (reloading as it needs) and never drops its gun on its own; only your shots or blows knock it from its hand. {tags:vr,flatscreen,enemies} {test:agrunts_fight}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
