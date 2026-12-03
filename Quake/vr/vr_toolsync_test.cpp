@@ -12,6 +12,8 @@
 //   putaway (sysaudit) seat 1 takes and lifts it again, then its toolgun goes away mid-hold (the server's weapon first):
 //           its DragEnd is still served, the crate falls and is not left pinned
 //   remove  seat 2 removes it (the Remove tool): gone from the server and from both views
+//   leave   (sysaudit2) seat 2 spawns another, lifts it with its physgun and leaves the game mid-hold: the server lets
+//           go of it (toolgun::clientDropped), it falls back down, not pinned
 // Every wait is on its condition (a stage's give-up: FAIL "timed out"). Verdict "toolsync_split_test: N passed, M failed".
 
 #include "vr_api_progs.h"
@@ -57,15 +59,16 @@ constexpr int   settleFrames = 36;   // frames a view's copy is given to follow 
 struct ToolsyncTest
 {
     testkit::Tally tally;
-    bool           on     = false;
-    int            stage  = 0;
-    int            frames = 0;   // frames in this stage
-    int            crate  = 0;   // the crate's entity
-    float          floorZ = 0.f; // its origin's z as spawned
-    float          topZ   = 0.f; // the highest the server had it while held
-    int            served = 0;   // toolact::served(op) before the step
-    glm::vec3      ahead{0.f};   // where seat 2's beam is aimed (below the floor ahead of it: the beam meets the floor)
-} toolsyncTest;                  // seat-shared: a test's own state
+    bool           on         = false;
+    bool           leaveRound = false; // sysaudit2: the second crate's round (seat 2 leaves holding it)
+    int            stage      = 0;
+    int            frames     = 0;   // frames in this stage
+    int            crate      = 0;   // the crate's entity
+    float          floorZ     = 0.f; // its origin's z as spawned
+    float          topZ       = 0.f; // the highest the server had it while held
+    int            served     = 0;   // toolact::served(op) before the step
+    glm::vec3      ahead{0.f}; // where seat 2's beam is aimed (below the floor ahead of it: the beam meets the floor)
+} toolsyncTest;                // seat-shared: a test's own state
 
 bool check(const bool ok, const char* what)
 {
@@ -362,6 +365,12 @@ void stageFrame()
                 t.topZ   = c.z;
             }
             check(true, va("both seats see the crate where the server has it (within %.1f units)", worst));
+            if (t.leaveRound)
+            {
+                seatDo(1, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
+                next(30);
+                return;
+            }
             grabCheck();
             seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
             next(6);
@@ -506,6 +515,60 @@ void stageFrame()
                 return;
             }
             check(true, "gone from both views");
+            if (!t.leaveRound)
+            {
+                // sysaudit2 (leave): seat 2 spawns another, takes it with its physgun and leaves mid-hold
+                t.leaveRound = true;
+                seatDo(1, spawnTool, true, t.ahead, -1);
+                next(3);
+                return;
+            }
+            finish();
+            return;
+        case 30: // seat 2 takes the second crate with its physgun
+            if (t.frames < 10)
+            {
+                return;
+            }
+            t.served = toolact::served(toolact::Op::DragStart);
+            (void)serverCrate(c);
+            seatDo(1, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, 1);
+            next(31);
+            return;
+        case 31:
+            if (t.frames < 3 || toolact::served(toolact::Op::DragStart) <= t.served)
+            {
+                return;
+            }
+            (void)serverCrate(c);
+            t.topZ = t.floorZ;
+            seatDo(1, physgunTool, true, c + glm::vec3{0.f, 0.f, 72.f}, -1);
+            next(32);
+            return;
+        case 32:
+            if (serverCrate(c))
+            {
+                t.topZ = za::max(t.topZ, c.z);
+            }
+            if (t.topZ < t.floorZ + lifted || t.frames < settleFrames)
+            {
+                return;
+            }
+            Cbuf_AddText("seat_leave 2\n"); // (its trigger still held, the crate up on its beam)
+            next(33);
+            return;
+        case 33: // the server let go of it with his leaving: it falls back down (before: pinned in the air for good)
+            if (plays(1) || !serverCrate(c) || c.z > t.floorZ + 4.f || t.frames < settleFrames)
+            {
+                return;
+            }
+            {
+                const progs::ServerVm vm;
+                check(!box3d::isPinned(t.crate),
+                      va("seat 2 left holding a crate up with its physgun: the crate fell back down (z %.1f), not left "
+                         "pinned",
+                         c.z));
+            }
             finish();
             return;
         default:
@@ -530,7 +593,16 @@ void toolsyncTestFrame()
     }
     if (++t.frames > giveUpFrames)
     {
-        check(false, va("timed out (stage %d, crate %d)", t.stage, t.crate));
+        glm::vec3  c{0.f};
+        const bool there = serverCrate(c);
+        check(false,
+              va("timed out (stage %d, crate %d %s at z %.1f, floor %.1f; seat 2 %s)",
+                 t.stage,
+                 t.crate,
+                 there ? "there" : "gone",
+                 c.z,
+                 t.floorZ,
+                 plays(1) ? "plays" : "left"));
         finish();
         return;
     }
