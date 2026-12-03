@@ -18170,3 +18170,44 @@ should be no manual reload button whatsoever."
   as a gun lying about (VR_Reload_PropRound; re-seating goes the in-hand way, VR_Reload_HeldFrame's bracket). Knocking
   it out by a hit stays wpnany's (VR_Reload_HitFrame). Test 45 case "magazine": 33/0 (the mock's moves made instant
   for it: vr_mock_hand_glide is timed in real time).
+## mpwpnhands: other players' hands on the gun in yours, and on your holsters (branch agent/mpwpnhands, 2026-12-03)
+
+His words: "any sort of interaction that requires using your hands on a weapon should also be possible by another
+player" ... "the ability for one player to reach onto another player's holster and grab their guns".
+
+- **One path** (Quake/game/vr_mpwpnhands.h, defined in vr_reload.cpp): `PlayerGunOnHand` puts the gun player Q holds
+  (weapon, flags, record, frame, model; his hand's place, turn, motion, muzzle, magazine box and well as his client
+  sent them) on the acting player P's other hand for one call of the in-hand code, then writes the gun back to Q
+  (flags, record, frame) and P's hand back; Q's ammo counters are redone at once (VR_Reload_AmmoChanged), and
+  VR_Reload_Haptic for P's bracketed hand goes to Q's hand. The state stays in the gun's one record (wi_clip,
+  wi_attach). `mpwpnNearest` finds the gun nearest a point (magazine box, well, muzzle) among the other players.
+- **Audit** (every hands-on interaction with a held gun), now by another player's hand too:
+  1. magazine gripped and pulled out (VR_Reload_MagFrame's pull; `mpwpnPullFrame`, kept on that gun while the grip
+     holds; his hand counts as on the magazine within vr_reload_pull_reach of its box): the magazine into his hand;
+  2. magazine knocked out by a hit, empty hand or a magazine or any prop held (`mpwpnHitFrame`, as wpnany's
+     reloadFreeHitFrame; their hands' motions apart against vr_reload_bump_speed);
+  3. magazine seated, and so the swap: knocked out by a strike with his own magazine, which then seats at the well
+     (`mpwpnSeat` in VR_Reload_HeldFrame, the gate 24 u from Q's well; his own gun's well nearer: his own);
+  4. rounds and shells in: the shotgun's port, an open revolver cylinder, broken-open super shotgun barrels, the
+     launchers' front (VR_Reload_HeldFrame -> LoadInto: the same hook; the shotgun tested);
+  5. a bayonet (prop) or a dagger put on, an attachment taken off by the grip and B/Y (`mpwpnAttachFrame` before
+     VR_Attach_Frame, the gate 32 u from Q's muzzle).
+  Stays the holder's own: the eject button, the super shotgun's break and the revolver's flick (wrist and button
+  actions), the nail pistol's lava switch. Not done: the super shotgun's close by a hit on it (VR_Reload_SsgHit).
+- **Holster grab** (`mpwpnHolsterFrame`, vr_wpnholster.cpp, after the reload hand frames): P's empty hand starting a
+  grip within 12 u of another player's holster place (holsterpos: as his client drew it, B6b; QC's estimate else)
+  with a gun takes it as the owner draws his own: the gun, its flags and its record into P's hand, the holster
+  emptied (both weapon modes). Holstered guns stay unphysical: nothing else looks at them (the hit hooks take guns in
+  hands only).
+- **Rules** (QVR_RULE, archived, on): `vr_mp_weapon_hands` (off: only the holder's hands work a held gun; guns lying
+  about stay free for all), `vr_mp_holster_steal` (multiplayer only). Advanced Settings > Gameplay > Combat, "Multiplayer:
+  Other Players' Hands" after "Disarming: Your Weapon". Server-side only: listen, dedicated, seats (each a client) and
+  prediction alike; a bot holder sends no box or well (no gun drawn), so only players' guns are worked.
+- **Test** `vr_systems_test 47` (vr_mpwpnhands_test.cpp; Debug > Systems Tests; run in `vr_scenario slots 4; coop 1;
+  map vrtesthall`): it adds a bot B, puts his main hand where each case needs it and runs his real per-hand frames
+  with self = B, the rule off (nothing) then on: pull, reload, punch, swap, shell, bayonet on and off, holster (a
+  punch through it: nothing; the grab: B has A's nailgun with its record's 17 rounds, A's holster empty); A's client's
+  own look of the gun (view::ownGunLook, his stats) awaited after each: 26/0. vr_systems_test 43 14/0 (1 SKIP as before).
+- **Not done** (the brief's wpnany leftovers, out of budget): rounds or shells into a LYING shotgun or revolver (it
+  needs the lying gun's load port from its model, like view::lyingMagBox); a held stab with a loose bayonet embedding
+  (VR_Embed_Try takes hand weapons only). No multi-process mp_test.py case (the in-process test checks A's own client).
