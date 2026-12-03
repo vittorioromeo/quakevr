@@ -18659,3 +18659,37 @@ Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: B top
   get synthesized hand lines for the directional parry), A Armed 10 part (the vore's special case as a monster field).
   A Armed 9 (AI reload time = the weapon's own reload duration x the cvar) needs a per-weapon duration the game doesn't
   have (the player's reload is physical in VR and uniform in flat): his numbers or a new weapons.txt key first.
+
+## The rest of the hands items: the guard reads every player, flat swings parried by their line, NPC reload key, the vore's shove a field (branch agent/syshands2, 2026-12-04)
+
+Systems audit 1.2 items left by syshands (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md part A Armed 4, 5, 9, 10 part).
+- **A Armed 4, the wind-up guard (vr_armedgrunt_guard.cpp `VR_AGG_Threat`, read by `VR_AGG_Frame`):** it used to read
+  only the nearest living player, so in coop P2 idling closer hid P1's overhead swing. Now a living player with a hand
+  raised for a wind-up within the guard's reach comes first (the most dangerous kind first, `VR_AGG_Cat`'s lowest, then
+  the nearest); with none raised, the nearest living player as before. The tests are the wind-up read's own (range by
+  kind, `VR_AGG_RaisedHand`), so with one player nothing changes. The per-hand read timers stay the grunt's: two players
+  raising in turn share them (not worth a field).
+- **A Armed 5, flat swings and the directional parry:** nothing to fix in flat-screen play. The flat mode sends
+  QVR_BUTTON_HANDSTRACKED (vr_client.cpp, since 2026-10-13), so `VR_HandLinesKept` is true and `VR_Parry_GuardFrame`
+  records a flat player's weapon line every frame; its button swing poses the hand along the swing, so the line sweeps
+  (25.7 units in the test) and `VR_DRP_PvpApplies` reads a blow from it: a VR defender's directional parry works against a
+  flat attacker. The audit took this from a stale comment in VR_DRP_PvpApplies (fixed). Still none: a desktop client
+  without -flatscreenmode (no posed hands at all, classic weapon code), left as is.
+- **A Armed 9, AI reload time:** weapons.txt key `ag_reload` (vr_weapons.inc `AgReload`; default "0"): seconds the
+  weapon's reload takes an armed NPC at the shipped `vr_agrunt_reload_time` (1.5), scaled with it (x tunable / 1.5; the
+  super shotgun's `vr_agrunt_reload_ssg` then no longer applies to it). Unset on every weapon: the uniform time, nothing
+  changes. Read by the prop's model in the game (vr_armedgrunt.cpp `VR_AG_ReloadTime`) and in the reload pose
+  (vr_builtins_agpose.inc `agReloadTime`, `agReloadShipped`), so both agree. A model shared by several weapon ids (slot
+  27, AD's grunt guns) shares its value. He can set them in weapons.txt (or `vr_wofs_ag_reload_NN` in the console).
+- **A Armed 10 part, the vore's shove:** new field `.vr_eshove_kind` (4398; 0 the soldiers' and the enforcer's shove,
+  1 the vore's), set where the vore's `th_vrshove` is (orig_mon_shalrath.cpp, honey_mon_shalrath.cpp). vr_enemyshove.cpp
+  reads it where it read the classname: shoves while in pain, reaches by its drawn bounds, its own switch, damage and
+  distance (`vr_enemy_shove_vore*`), holds its fire while turning to shove. No new shove behaviour (targets still players
+  only). A vore from a save made before this has kind 0 (shoves as a soldier would) until the map restarts.
+- **Tests (vr_syshands2_test.cpp, vr_systems_test 72-75, each "syshands2: N passed, M failed"):** 72 (any open floor;
+  the axe given, impulse 152) a grunt 36 units ahead, your axe raised overhead and another "player" idling nearer: the
+  guard reads your raise; alone the same; both at rest nothing: 4/0 (before: the second player hid it). 73 the grunt's
+  reload: unset the uniform 1.5 s, the shotgun's `ag_reload` 3: 3 s, unset again 1.5: 3/0. 74 (-flatscreenmode, the axe)
+  `vr_flat_punch main`: hand lines fresh 90 of 90 frames, the line sweeps, read by its line: 3/0. 75 a vore's kind 1, an
+  enforcer's 0, in pain the vore shoves, the enforcer doesn't, the vore set to 0 doesn't: 3/0. Targeted baseline
+  (run_baseline --targeted: agrunt batch incl. 2, 84, 89, 98, arena 1-15) all pass.
