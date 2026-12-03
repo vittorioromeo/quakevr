@@ -488,7 +488,8 @@ struct Stagger
     glm::vec3 gripShift{0.f}; // its gun hand's place eased over by where its grip fell short (m; staggerBalance)
     // Where it brings its gun hand's end and its second grip to regrip (staggerGripPlace: from its gun shoulder, m:
     // ahead, across to its off shoulder, up), picked as it goes back for the grip (gripPlaced).
-    bool      gripPlaced{false};
+    bool  gripPlaced{false};
+    float readyAt{-1.f}; // s into the stagger it was first ready to recover (its regrip may hold it: staggerGripWait)
     glm::vec3 gripHand0{0.f}, gripAt0{0.f};
 };
 

@@ -19547,3 +19547,31 @@ once steady; the enforcer's lip-step slide 5.4 -> ~4 u.
 
 - `Quake/vr/vr_toolgun_panel.cpp` (`spawnGrid`): in the Weapons tab (`section == 2`), non-AD expansion packs (`SoA`, `MG3`, `DoE`, `Dwell`: 3 + 3 + 1 + 2 = 9 items) now share one group/page (page 3) instead of starting 4 separate sparse pages, while base weapons stay on pages 1–2 and Arcane Dimensions still starts on its own page after them.
 - Verified: `build.sh dagger` `built` (`clang-format` + `qvr_checks` pass); `vr_toolgun_panel_dump` on Weapons tab confirms page 3 holds all SoA + MG3 + DoE + Dwell weapons together and AD starts on page 4.
+- Round 2 (unfinished, out of budget):
+  - Batched runs differ: `stagger_test.sh regrip` in a batch gives grunt 8.6 u, enforcer 14.2 u, crossbow knight
+    23.2 u, against 4.9, 11.5 and 4.7 u when each scene runs alone (TB_SLOW=1). Two things it is not:
+    - not drawing: TB_NODRAW=0 gives the same numbers;
+    - not something carried over from an earlier case: the regrip case batched alone, with its grunt run first,
+      differs too ("back at" 1.50 s against 1.46 s).
+    So something in the batch's game process (its clock, its reset) starts each body slightly differently, and the
+    stagger is chaotic. Not found.
+  - Recovery now waits for the off hand: a stagger ready to recover while its off hand is still reaching (more than
+    `staggerGripOn` 0.08 m off the grip) waits up to `staggerGripWait` 0.4 s. Batched, the enforcer then passes
+    (11.6 u). The grunt does not: during the wait it gets unsteady again (0.36 -> 0.49) and lets go a second time,
+    so its last regrip ends 8.6 u off. The crossbow knight does not either: it is aimed, and its off hand stays
+    0.55-0.75 m from the grip (16.7 u). Its aim seems to point where even the nearest hold (0.4 of its arm) leaves
+    the grip out of the off arm's reach.
+  - Debug: `vr_knockdown_debug 3` prints a `regrip:` line each frame: aimed, the gun hand off its goal, the grip off
+    its place, the off hand off the grip, how unsteady it is. `KD=3 stagger_test.sh <tree> regrip` keeps these lines
+    in scratch/stagger_test_regrip_<scene>_<chance>.txt.
+- The enforcer's rig, for him to decide (its hand ends ~11 u off the grip):
+  - In the ragdoll its shoulder pivots are 0.76 m apart. Each arm is 0.51 m and its upper arm's cone limit is
+    30 degrees about its rest direction. As the hands reach in, both upper arms sit at that limit.
+  - Doubling the limit (`vr_ragdoll_limits_arms 2`, 60 degrees) still leaves it 10.3 u off, with the arms at the
+    new limit.
+  - Any of these would let its hands meet on its gun's 0.26 m grip span:
+    - its shoulder joints placed narrower (about 0.6 m apart);
+    - a clavicle bone, so a shoulder can swing forward and in;
+    - a shoulder cone that is wider forward and inward only (an ellipse, coneY), about 60 by 30 degrees, with its
+      rest direction turned forward.
+  - The arm length is not the problem.

@@ -1140,7 +1140,9 @@ constexpr float staggerGripAimNear   = 0.4f;  // ... brought in as near as this 
 constexpr float staggerGripShiftTime = 0.12f; // s: its gun hand eased over by where its grip falls short of its place
 constexpr float staggerGripShiftMost = 0.4f;  // ... at most this many arm's lengths
 constexpr float staggerGripSettle    = 0.05f; // s after regripping before its hand's distance to the grip is measured
-constexpr float staggerWheel         = 1.7f; // Hz: its arms wheeling for its balance (the other arm's a little quicker)
+constexpr float staggerGripOn      = 0.08f; // m: its off hand this near its grip is on it (its recovery waits for that)
+constexpr float staggerGripWait    = 0.4f;  // s: ... at most this long past when it would have recovered
+constexpr float staggerWheel       = 1.7f;  // Hz: its arms wheeling for its balance (the other arm's a little quicker)
 constexpr float staggerUpright     = 8.f; // rad/s per radian its pelvis is pitched off its stance's, steady (turnWhole)
 constexpr float staggerUprightMost = 4.f; // rad/s
 // A tug's body (vr_agrunt_tug_sway, vr_agrunt_tug_flail at 1; his note 2026-11-01 23:07: "move their torso a bit to
@@ -1626,7 +1628,13 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         const float settleMost = za::clamp(vr_ragdoll_active_stagger_settle_time.value, 0.f, staggerMost) / g.pace;
         const bool  settled    = staggerShare(g, t) >= staggerSettleShare && (g.stepLeg < 0 || quick) &&
                                  g.lean < staggerSteady * g.pace && speed < settle;
-        const bool  due        = g.recoverAt > 0.f ? t >= g.recoverAt : settled || t > g.time + settleMost;
+        const bool  ready      = g.recoverAt > 0.f ? t >= g.recoverAt : settled || t > g.time + settleMost;
+        // (A two-handed gun's off hand going back for its grip (staggerGrip): handed back once it is on the grip, or
+        // staggerGripWait past when it would have been: not with the hand still reaching (offhandreach).)
+        g.readyAt           = ready ? (g.readyAt < 0.f ? t : g.readyAt) : -1.f;
+        const bool reaching = g.recoverAt <= 0.f && g.gripSeen && g.gripHeld && g.gripBack >= 0.f &&
+                              (g.gripFrames == 0 || g.gripErrLast > staggerGripOn);
+        const bool due      = ready && (!reaching || t > g.readyAt + staggerGripWait);
         if (due)
         {
             g.outcome = Outcome::Recovered;
@@ -2282,6 +2290,19 @@ void staggerBalance(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         grip.gravity   = 0.6f;
         grip.tolerance = 0.03f;
         setGoal(s, grip, c.now, staggerGoalHold);
+        if (vr_knockdown_debug.value >= 3)
+        {
+            // (vr_knockdown_debug 3: the regrip each frame, metres: its gun hand off its goal, its grip off its place,
+            // its off hand off the grip, how unsteady it is.)
+            Con_Printf("regrip: %d t %.2f aimed %d hand %.3f grip %.3f off %.3f unsteady %.2f\n",
+                       c.num,
+                       t,
+                       aimed ? 1 : 0,
+                       glm::distance(hand, carry.pos),
+                       glm::distance(gripAt, c.secondGripAt),
+                       glm::distance(limbEnd(s, p, offArm), c.secondGripAt),
+                       g.unsteady);
+        }
     }
     // (Its free arms: flung out to its sides and ahead against the shove, wheeling each at its own pace, wider the less
     // steady it is. Its gun arm aimed (ragfire) is the aim's.)
