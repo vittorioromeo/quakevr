@@ -1804,9 +1804,11 @@ void frame(bool on)
         {
             toEnding("the server's reload is over");
         }
-        else if (client::attacking(t.gun))
+        else if (client::attacking(t.gun) && clipOf(t.gun) > 0)
         {
-            cancel("fired", false); // (the server cancels it by the fire button)
+            // (the server cancels it by the fire button, with a round in to fire: an empty clip's held trigger only
+            // clicks, as the server's VR_FlatReload_ProcFrame)
+            cancel("fired", false);
         }
         else if (flatplay::punching(t.free) || flatplay::punching(t.gun) || flatplay::shoving(t.free) ||
                  flatplay::shoving(t.gun))

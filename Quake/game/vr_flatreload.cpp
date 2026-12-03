@@ -1835,8 +1835,11 @@ void VR_FlatReload_ProcFrame (float xHand)
 		return;
 	}
 	// if(VRGetFireButtonPressed(xHand))
+	// QVR (testdebt, 2026-12-04): only with a round in to fire. On an empty clip the held trigger only clicks: it
+	// cancelled the empty clip's auto reload every frame, which began again the next (vr_flat_autoreload 1: holding fire
+	// on an empty gun never reloaded it; flatitems_test case 5 timed out on it).
 	t21 = self->button3 * (xHand == G->cVR_OffHand);
-	if (((self->button0 * (xHand != G->cVR_OffHand)) + t21) != 0.0f)
+	if ((((self->button0 * (xHand != G->cVR_OffHand)) + t21) != 0.0f) && (qc::VRGetEntWeaponClip (G->self, xHand) > 0.0f))
 	{
 		// VR_FlatReload_ProcStop(xHand, FALSE, "fired");
 		qc::VR_FlatReload_ProcStop (xHand, G->cVR_OffHand, qstr::fired);

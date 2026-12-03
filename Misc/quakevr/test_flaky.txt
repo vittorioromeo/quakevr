@@ -17,6 +17,12 @@ agrunt_71
 # Found flaky in the 11-27 sweep (5 unseeded runs): agrunt_66 4/5 (lying, as shipped), agrunt_91 3/5 (raggrab 8/9, 9/10),
 # agrunt_65 1/5 (grab anywhere: an axe at its chest), arena_11 4/5 (humanoids holding the tier-2/3 guns).
 agrunt_65 agrunt_66 agrunt_91 arena_11
+# agrunt_74 (downtug), testdebt 2026-12-04: passes alone and first in a game every time (5 seeds alike); in a batch it
+# flips by what played before it in the same game: 74 three times in one game gave PASS / FAIL 16/21 / PASS 22/23, and
+# 52 then 74 FAIL. The first try's gun already lies ~2 units elsewhere: engine state outlives the map load after an
+# armed grunt's case (not the cvars, the client rand, the map reload itself: a bare map, disconnect, map gives the lone
+# run's numbers). Not found yet (ROUND26.md, "testdebt"). Run logs: 12 FAIL of 33 (11-14..12-03).
+agrunt_74
 # Taken off 2026-11-02: agrunt_47, agrunt_63, agrunt_72 (fixed; 5 identical passes seeded).
 # Taken off 2026-11-03: agrunt_1, agrunt_76, agrunt_86, agarmor_5 (causes found and fixed; 5 identical passes seeded).
 # Taken off 2026-11-03: agrunt_18 (cause found and fixed; 5 identical passes seeded, 24/0 on seeds 1-3).
