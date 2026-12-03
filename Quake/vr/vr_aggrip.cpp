@@ -25,6 +25,7 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -840,6 +841,140 @@ Offset fromRigid(const rigpose::Rigid& r)
     return o;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// rigauto4 (vr_agrunt_grip_handframe): the grips carried into each kind's fist frame (agarms::restFist).
+
+namespace
+{
+
+// The weapon's frame in each hand's fist frame (as a weapon held is to your controller: x its barrel, z up; its place in
+// hand lengths from the fist's middle): the mean of his All Weapons rows over the kinds he tuned (the grunt, the
+// enforcer, the knight, the death knight, AD's death guard; the crossbow knight's are the death guard's), each carried
+// into its kind's fist (vr_agrunt_grip_handframe_report prints these rows and how far each kind's row is from them).
+struct FistRow
+{
+    int   hand;
+    float x, y, z, pitch, yaw, roll;
+};
+// clang-format off
+constexpr FistRow fistGrips[] = {
+    {aggrip::Main, 0.026f, 0.267f, -0.600f, -4.8f, 33.5f, -152.8f},
+    {aggrip::Off, 0.073f, -0.456f, 0.389f, -13.7f, -0.5f, 73.2f},
+};
+// clang-format on
+
+[[nodiscard]] rigpose::Rigid rigidMul(const rigpose::Rigid& a, const rigpose::Rigid& b)
+{
+    return rigpose::Rigid{glm::normalize(a.rot * b.rot), a.pos + a.rot * b.pos};
+}
+
+[[nodiscard]] rigpose::Rigid rigidInv(const rigpose::Rigid& a)
+{
+    const glm::quat r = glm::inverse(a.rot);
+    return rigpose::Rigid{r, -(r * a.pos)};
+}
+
+[[nodiscard]] rigpose::Rigid fistGrip(int hand, float handLen)
+{
+    for (const FistRow& f : fistGrips)
+    {
+        if (f.hand == hand)
+        {
+            return aggrip::toRigid(aggrip::Offset{glm::vec3{f.x, f.y, f.z} * handLen, glm::vec3{f.pitch, f.yaw, f.roll}});
+        }
+    }
+    return rigpose::Rigid{};
+}
+
+// A weapon's first Grip hotspot's turn (the helping hand's there, in the weapon's frame; none: unturned).
+[[nodiscard]] glm::quat hotspotTurn(int slot)
+{
+    for (int i = 0; slot >= 0 && i < weapons::maxHotspots; i++)
+    {
+        const weapons::Hotspot h = weapons::hotspot(slot, i);
+        if (h.type == weapons::HotspotType::Grip)
+        {
+            return aggrip::toRigid(aggrip::Offset{glm::vec3{0.f}, h.angles}).rot;
+        }
+    }
+    return glm::quat{1.f, 0.f, 0.f, 0.f};
+}
+
+// Whether he has a row for the entry: archived, or shipped as its own (not fitted from another kind's).
+[[nodiscard]] bool hasRow(int kind, int slot, int hand)
+{
+    aggripParse();
+    for (int i = 0; i < aggripState.numOver; i++)
+    {
+        const Override& o = aggripState.over[i];
+        if (o.kind == kind && o.slot == slot && o.hand == hand)
+        {
+            return true;
+        }
+    }
+    if (slot == aggrip::allWeapons)
+    {
+        for (const GlobalRow& r : globalDefaults)
+        {
+            if (r.kind == kind && r.hand == hand)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    const char* id = slot >= 0 ? slotId(slot) : nullptr;
+    for (const Row& r : defaults)
+    {
+        if (id && r.kind == kind && r.hand == hand && ZA_STRCMP(r.weapon, id) == 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+} // namespace
+
+bool autoUsed(int kind, int slot, int hand)
+{
+    const int mode = static_cast<int>(vr_agrunt_grip_handframe.value);
+    if (mode <= 0 || kind < 0 || kind >= numKinds)
+    {
+        return false;
+    }
+    return mode >= 2 || (!hasRow(kind, allWeapons, hand) && (slot < 0 || !hasRow(kind, slot, hand)));
+}
+
+rigpose::Rigid autoGrip(int hand, int slot, const rigpose::Rigid& gripInFist, float handLen)
+{
+    if (hand == Second)
+    {
+        // The off hand's grip frame in the second grip's (its point added by the caller): its fist turned as the
+        // hotspot's helping hand is, held as its own weapon would be (the Off row's).
+        return rigidMul(rigpose::Rigid{hotspotTurn(slot), glm::vec3{0.f}},
+                        rigidMul(rigidInv(fistGrip(Off, handLen)), gripInFist));
+    }
+    return rigidMul(rigidInv(gripInFist), fistGrip(hand, handLen));
+}
+
+bool autoOffset(int kind, int slot, int hand, Offset& out)
+{
+    rigpose::Rigid gif;
+    float          len = 1.f;
+    if (!agarms::restFist(kind, hand == Main ? 0 : 1, gif, len))
+    {
+        return false;
+    }
+    rigpose::Rigid a = autoGrip(hand, slot, gif, len);
+    if (slot != allWeapons)
+    {
+        a = rigidMul(rigidInv(toRigid(global(kind, hand))), a); // (a weapon's own entry: on top of the kind's)
+    }
+    out = fromRigid(a);
+    return true;
+}
+
 namespace
 {
 
@@ -1007,10 +1142,143 @@ QVR_DEBUG_CMD void adUnshareTest_f()
     t.verdict("adunshare");
 }
 
+// vr_agrunt_grip_handframe_report (rigauto4): his shipped All Weapons Main and Off rows against the grips carried into
+// each kind's hand frames, for every kind drawn so far. Each row is carried into the kind's fist frame (restFist) and
+// into the old hinge frame (restHand: the wrist to the middle, the elbow's hinge), places in hand lengths; per kind:
+// how far (degrees / units) his row is from no row (the rest weapon's frame), from the mean of the other tuned kinds'
+// rows carried back (hinge, fist: the transfer to a kind he has not tuned), from the grunt's row carried (hinge: the
+// gripFits way; fist), and from the shipped carried grip (fistGrips, what vr_agrunt_grip_handframe draws); then the
+// mean row to paste into fistGrips. Ends with "handframe report: done".
+struct FrameSample
+{
+    bool           ok{false};
+    rigpose::Rigid fist, hinge; // his row's weapon frame in the fist's, the hinge frame's (places in hand lengths)
+    rigpose::Rigid inFist, inHinge;
+    float          len{1.f};
+};
+
+constexpr int tunedKinds = 5; // (the crossbow knight's rows are the death guard's)
+
+[[nodiscard]] float turnApartDeg(const glm::quat& a, const glm::quat& b)
+{
+    const float w = za::clamp(za::abs(glm::dot(glm::normalize(a), glm::normalize(b))), 0.f, 1.f);
+    return 2.f * za::acos(w) * (180.f / 3.14159265f);
+}
+
+[[nodiscard]] rigpose::Rigid meanOf(const FrameSample* s, bool fist, int skip)
+{
+    glm::quat q{0.f, 0.f, 0.f, 0.f};
+    glm::vec3 p{0.f};
+    int       n = 0;
+    glm::quat ref{1.f, 0.f, 0.f, 0.f};
+    for (int k = 0; k < tunedKinds; k++)
+    {
+        if (!s[k].ok || k == skip)
+        {
+            continue;
+        }
+        const rigpose::Rigid& r = fist ? s[k].fist : s[k].hinge;
+        ref                     = n == 0 ? r.rot : ref;
+        const glm::quat a       = glm::dot(ref, r.rot) < 0.f ? -r.rot : r.rot;
+        q                       = glm::quat{q.w + a.w, q.x + a.x, q.y + a.y, q.z + a.z};
+        p += r.pos;
+        n++;
+    }
+    return n == 0 ? rigpose::Rigid{} : rigpose::Rigid{glm::normalize(q), p / static_cast<float>(n)};
+}
+
+[[nodiscard]] rigpose::Rigid scaled(rigpose::Rigid r, float len)
+{
+    r.pos *= len;
+    return r;
+}
+
+void handframeReport_f()
+{
+    for (int hand = aggrip::Main; hand <= aggrip::Off; hand++)
+    {
+        FrameSample s[aggrip::numKinds];
+        for (int k = 0; k < aggrip::numKinds; k++)
+        {
+            glm::quat hn, g;
+            if (!agarms::restFist(k, hand, s[k].inFist, s[k].len) || !agarms::restHand(k, hand, hn, g))
+            {
+                continue;
+            }
+            const rigpose::Rigid row = aggrip::toRigid(aggrip::shipped(k, aggrip::allWeapons, hand));
+            s[k].ok                  = true;
+            s[k].inHinge             = rigpose::Rigid{glm::normalize(glm::inverse(hn) * g), glm::vec3{0.f}};
+            s[k].fist                = scaled(rigidMul(s[k].inFist, row), 1.f / s[k].len);
+            s[k].hinge               = scaled(rigidMul(s[k].inHinge, row), 1.f / s[k].len);
+        }
+        for (int k = 0; k < aggrip::numKinds; k++)
+        {
+            if (!s[k].ok)
+            {
+                Con_Printf("handframe %s %d: not drawn\n", handName(hand), k);
+                continue;
+            }
+            const rigpose::Rigid row = aggrip::toRigid(aggrip::shipped(k, aggrip::allWeapons, hand));
+            const float          L   = s[k].len;
+            const auto           off = [&](const rigpose::Rigid& p, float& deg, float& u)
+            {
+                deg = turnApartDeg(row.rot, p.rot);
+                u   = glm::distance(row.pos, p.pos);
+            };
+            const auto back = [&](const rigpose::Rigid& in, const rigpose::Rigid& c)
+            { return rigidMul(rigidInv(in), scaled(c, L)); };
+            float d[6], u[6];
+            off(rigpose::Rigid{}, d[0], u[0]);
+            off(back(s[k].inHinge, meanOf(s, false, k)), d[1], u[1]);
+            off(back(s[k].inFist, meanOf(s, true, k)), d[2], u[2]);
+            off(back(s[k].inHinge, s[0].ok ? s[0].hinge : rigpose::Rigid{}), d[3], u[3]);
+            off(back(s[k].inFist, s[0].ok ? s[0].fist : rigpose::Rigid{}), d[4], u[4]);
+            off(aggrip::autoGrip(hand, -1, s[k].inFist, L), d[5], u[5]);
+            const aggrip::Offset f = aggrip::fromRigid(s[k].fist);
+            Con_Printf(
+                "handframe %s %d: none %.0f/%.1f hingeMean %.0f/%.1f fistMean %.0f/%.1f hingeGrunt %.0f/%.1f "
+                "fistGrunt %.0f/%.1f auto %.0f/%.1f | inFist %.2f %.2f %.2f %.1f %.1f %.1f len %.2f\n",
+                handName(hand),
+                k,
+                d[0],
+                u[0],
+                d[1],
+                u[1],
+                d[2],
+                u[2],
+                d[3],
+                u[3],
+                d[4],
+                u[4],
+                d[5],
+                u[5],
+                f.pos.x,
+                f.pos.y,
+                f.pos.z,
+                f.angles.x,
+                f.angles.y,
+                f.angles.z,
+                L);
+        }
+        const aggrip::Offset m = aggrip::fromRigid(meanOf(s, true, -1));
+        Con_Printf("handframe %s mean:     {aggrip::%s, %.3ff, %.3ff, %.3ff, %.1ff, %.1ff, %.1ff},\n",
+                   handName(hand),
+                   handName(hand),
+                   m.pos.x,
+                   m.pos.y,
+                   m.pos.z,
+                   m.angles.x,
+                   m.angles.y,
+                   m.angles.z);
+    }
+    Con_Printf("handframe report: done\n");
+}
+
 } // namespace
 
 void registerCommands()
 {
+    Cmd_AddCommand("vr_agrunt_grip_handframe_report", handframeReport_f);
     Cmd_AddCommand("vr_adunshare_test", adUnshareTest_f);
     Cmd_AddCommand("vr_agrunt_grip_dump", dump_f);
     Cmd_AddCommand("vr_agrunt_grip_reset", reset_f);
