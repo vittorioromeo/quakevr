@@ -19529,3 +19529,8 @@ His words: "their hands and weapons are very springy ... go up and down quite a 
   bob walking 8 -> 3 u; old settings 0/9, new 9/0 on two seeds. Plot tool Misc/quakevr/ragspring_plot.py. RAGFIRE.md 4i.
 - Open: the enforcer's arm still swings 2-4 deg at ~2.5 Hz (the gun goal's motor 0.6; 0 steadies it but lags a walking
   player 20 deg).
+
+## toolgunweapmerge: merge toolgun Weapons expansion pages 3-6 into one page (agent/toolgunweapmerge, 2026-12-03)
+
+- `Quake/vr/vr_toolgun_panel.cpp` (`spawnGrid`): in the Weapons tab (`section == 2`), non-AD expansion packs (`SoA`, `MG3`, `DoE`, `Dwell`: 3 + 3 + 1 + 2 = 9 items) now share one group/page (page 3) instead of starting 4 separate sparse pages, while base weapons stay on pages 1–2 and Arcane Dimensions still starts on its own page after them.
+- Verified: `build.sh dagger` `built` (`clang-format` + `qvr_checks` pass); `vr_toolgun_panel_dump` on Weapons tab confirms page 3 holds all SoA + MG3 + DoE + Dwell weapons together and AD starts on page 4.
