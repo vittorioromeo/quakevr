@@ -1,0 +1,9 @@
+# ragflail_ledge: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". A grunt at the test hall
+# platform's lip, its back to the drop, to shove or kick off (ragflail: Airborne Flail).
+title Sent flying: a grunt at the test hall platform's lip, its back to the drop
+map vrtesthall
+start 430 430 216 180
+god
+notarget
+spawn monster_army 140 0
+hint Shove or kick the grunt off the lip: it tumbles a little as it goes over and windmills its arms and kicks its legs all the way down, bracing with its arms only if it lands head first. Debug > Ragdoll Tool > Shove > Launch Spin / Airborne Flail at 0 bring back the old stiff fall.
