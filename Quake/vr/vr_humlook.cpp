@@ -831,6 +831,205 @@ void humDye(const float c[3], const float col[4], const float lt[2], float out[3
     }
 }
 
+// `e`'s (look `look`) masked texels of class `part` (1 clothes, 2 pack) as drawn: its skin's texture read back (an
+// external or retro one too; the mask's texel at its place), their mean colour before and after its instance rows' dye
+// (the shader's on the CPU; the clothes' row for 1, the pack's for 2). Returns how many (0: none, or no mask uploaded).
+int drawnMeans(const entity_t* e, int look, const float rows[4][4], unsigned part, double before[3], double after[3])
+{
+    Skin*                     s   = skinFor(e->model, e->skinnum, keyOf(look));
+    const auto*               hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e->model));
+    const int                 sk  = hdr && e->skinnum >= 0 && e->skinnum < hdr->numskins ? e->skinnum : 0;
+    gltexture_t*              tex = hdr ? hdr->gltextures[sk][0] : nullptr;
+    GLint                     tw = 0, th = 0;
+    za::Vector<unsigned char> px;
+    if (tex)
+    {
+        GL_Bind(GL_TEXTURE0, tex);
+        glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &tw);
+        glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &th);
+        px.resize(static_cast<za::SizeT>(za::max(tw, 0) * za::max(th, 0) * 4), 0);
+        if (px.empty() || !gfx::readTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data(), false))
+        {
+            px.clear();
+        }
+    }
+    const float* col = rows[part == 2u ? 1 : 0];
+    const float  lt[2]{rows[2][part == 2u ? 2 : 0], rows[2][part == 2u ? 3 : 1]};
+    int          n = 0;
+    for (int k = 0; k < 3; k++)
+    {
+        before[k] = after[k] = 0.0;
+    }
+    for (int t = 0; s && !px.empty() && rows[3][0] > 0.f && t < s->w * s->h; t++)
+    {
+        if (classAt(*s, t) != part)
+        {
+            continue;
+        }
+        const int            x = (t % s->w) * tw / s->w, y = (t / s->w) * th / s->h;
+        const unsigned char* p    = &px[static_cast<za::SizeT>((y * tw + x) * 4)];
+        const float          c[3] = {p[0] / 255.f, p[1] / 255.f, p[2] / 255.f};
+        float                d[3];
+        humDye(c, col, lt, d);
+        for (int k = 0; k < 3; k++)
+        {
+            before[k] += c[k];
+            after[k] += d[k];
+        }
+        n++;
+    }
+    for (int k = 0; k < 3 && n > 0; k++)
+    {
+        before[k] /= n;
+        after[k] /= n;
+    }
+    return n;
+}
+
+// The weapon schemes (nailgrey, his 2026-12-04: "shotgun -> regular, nails -> grey, cells -> blue, rockets -> red,
+// poison -> green, flame -> orange"): a category's scheme, and the scheme a part's mean colour reads as after its dye.
+enum Scheme
+{
+    SchemeRegular,
+    SchemeGrey,
+    SchemeRed,
+    SchemeOrange,
+    SchemeGreen,
+    SchemeBlue,
+};
+constexpr const char* schemeNames[] = {"regular", "grey", "red", "orange", "green", "blue"};
+
+Scheme schemeOfCategory(int cat)
+{
+    switch (cat)
+    {
+        case 1:
+            return SchemeRed; // explosive (rockets, grenades)
+        case 2:
+            return SchemeBlue; // energy (cells: lightning, plasma, lasers)
+        case 3:
+            return SchemeOrange; // flame
+        case 4:
+            return SchemeGreen; // poison
+        case 6:
+            return SchemeGrey; // nails
+        default:
+            return SchemeRegular; // shells, melee, its own gun
+    }
+}
+
+// The scheme a dye reads as, by its mean colour before and after: unchanged regular; its saturation well down grey; else
+// the channel whose share of the sum rose most (red: green's share falls more than blue's; orange: blue's falls more).
+Scheme schemeOfDye(const double before[3], const double after[3], double sat[2])
+{
+    double moved = 0.0;
+    for (int k = 0; k < 3; k++)
+    {
+        moved = za::max(moved, za::abs(after[k] - before[k]));
+    }
+    const auto satOf = [](const double* c)
+    {
+        const double hi = za::max(za::max(c[0], c[1]), c[2]), lo = za::min(za::min(c[0], c[1]), c[2]);
+        return hi > 1e-6 ? (hi - lo) / hi : 0.0;
+    };
+    sat[0] = satOf(before);
+    sat[1] = satOf(after);
+    if (moved < 0.01)
+    {
+        return SchemeRegular;
+    }
+    // (grey: under 0.12, a third of what it was. His knights' blue, tint 0.7 at strength 0.43, is a pale blue of 0.17)
+    if (sat[1] < 0.12 && sat[1] < sat[0] * 0.6)
+    {
+        return SchemeGrey;
+    }
+    const double sb = za::max(before[0] + before[1] + before[2], 1e-6), sa = za::max(after[0] + after[1] + after[2], 1e-6);
+    double d[3];
+    for (int k = 0; k < 3; k++)
+    {
+        d[k] = after[k] / sa - before[k] / sb;
+    }
+    if (d[2] >= d[0] && d[2] >= d[1])
+    {
+        return SchemeBlue;
+    }
+    if (d[1] >= d[0])
+    {
+        return SchemeGreen;
+    }
+    return d[1] < d[2] ? SchemeRed : SchemeOrange;
+}
+
+// vr_humlook_schemetest [n]: the weapon schemes as drawn: each of the client's armed humanoids (grunt .. death knight)
+// and worn packs with a look, its clothes' texels (a worn pack's, or the pack in an enforcer's skin: its pack's)
+// through its instance rows against its weapon category's scheme (schemeOfCategory). An elite's clothes are the elite
+// row's (dyetest's): its packs alone. Ends on `humlook schemetest: P passed, F failed` (fewer than n checked: a
+// failure); vr_test_humlook_scheme its failures (vr_humscheme_test.cpp, vr_agrunt_test 276). ROUND26.md, "nailgrey".
+void schemeTest_f()
+{
+    ensureLoaded();
+    const int      want = Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0;
+    testkit::Tally tally;
+    for (int i = 0; i < static_cast<int>(looks.size()) && cl_entities && i < cl_max_edicts; i++)
+    {
+        const int       look = looks[static_cast<za::SizeT>(i)];
+        const entity_t* e    = &cl_entities[i];
+        const int       body = look & (partPack - 1);
+        const int       kind = body / maxCategories, cat = body % maxCategories;
+        if (look <= 0 || !e->model || keyOf(look) < 0 || kind > 3)
+        {
+            continue; // (AD's death guard and crossbow knight: AD's skins, no rows)
+        }
+        float rows[4][4];
+        instanceRows(e, rows);
+        const bool   isPack = (look & partPack) != 0;
+        const Scheme wantS  = schemeOfCategory(cat);
+        for (unsigned part = 1u; part <= 2u; part++)
+        {
+            if ((part == 1u && (isPack || (look & eliteBit))) || (part == 2u && !isPack && kind != 1))
+            {
+                continue; // (a pack's own texels are pack; a body's pack texels: the enforcer's baked pack)
+            }
+            const float strength = rows[part == 2u ? 1 : 0][3];
+            double      before[3], after[3], sat[2] = {};
+            const int   n   = drawnMeans(e, look, rows, part, before, after);
+            Scheme      got = SchemeRegular;
+            if (strength > 0.f)
+            {
+                got = n > 0 ? schemeOfDye(before, after, sat) : SchemeRegular;
+            }
+            const bool ok = got == wantS && (wantS == SchemeRegular || n > 0);
+            tally.check(ok);
+            Con_Printf(
+                "humlook schemetest: %s entity %d (%s %s %s, look %d): want %s, reads %s: %d texels, mean %.3f %.3f "
+                "%.3f -> %.3f %.3f %.3f (saturation %.2f -> %.2f)\n",
+                ok ? "PASS" : "FAIL",
+                i,
+                kindNames[kind],
+                cat < static_cast<int>(countof(categoryNames)) ? categoryNames[cat] : "?",
+                isPack       ? "worn pack"
+                : part == 2u ? "skin's pack"
+                             : "clothes",
+                look,
+                schemeNames[wantS],
+                schemeNames[got],
+                n,
+                n > 0 ? before[0] : 0.0,
+                n > 0 ? before[1] : 0.0,
+                n > 0 ? before[2] : 0.0,
+                n > 0 ? after[0] : 0.0,
+                n > 0 ? after[1] : 0.0,
+                n > 0 ? after[2] : 0.0,
+                sat[0],
+                sat[1]);
+        }
+    }
+    const int checked = tally.passed + tally.failed;
+    tally.check(checked >= want, "humlook schemetest", "fewer parts checked than wanted");
+    tally.verdict("humlook schemetest");
+    Cvar_SetValueQuick(&vr_test_humlook_scheme, static_cast<float>(tally.failed)); // (test 276 reads it)
+}
+
 // vr_humlook_dyetest [n]: each of the client's elites' clothes as drawn (its skin texture's masked texels, read back,
 // through its instance's rows, the shader's dye on the CPU) against its stock skin: the mean colour moved, towards gold
 // (red over blue). Ends on `humlook dyetest: P passed, F failed` (fewer than n elites: a failure each). ROUND26.md,
@@ -850,50 +1049,9 @@ void dyeTest_f()
         }
         float rows[4][4];
         instanceRows(e, rows);
-        const int kind = (look & (partPack - 1)) / maxCategories;
-        Skin*     s    = skinFor(e->model, e->skinnum, keyOf(look));
-        // (the skin as drawn: its texture read back, an external or retro one too; the mask's texel at its place)
-        const auto*               hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e->model));
-        const int                 sk  = hdr && e->skinnum >= 0 && e->skinnum < hdr->numskins ? e->skinnum : 0;
-        gltexture_t*              tex = hdr ? hdr->gltextures[sk][0] : nullptr;
-        GLint                     tw = 0, th = 0;
-        za::Vector<unsigned char> px;
-        if (tex)
-        {
-            GL_Bind(GL_TEXTURE0, tex);
-            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &tw);
-            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &th);
-            px.resize(static_cast<za::SizeT>(za::max(tw, 0) * za::max(th, 0) * 4), 0);
-            if (px.empty() || !gfx::readTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data(), false))
-            {
-                px.clear();
-            }
-        }
-        double before[3] = {}, after[3] = {};
-        int    n = 0;
-        for (int t = 0; s && !px.empty() && rows[3][0] > 0.f && t < s->w * s->h; t++)
-        {
-            if (classAt(*s, t) != 1u)
-            {
-                continue;
-            }
-            const int            x = (t % s->w) * tw / s->w, y = (t / s->w) * th / s->h;
-            const unsigned char* p    = &px[static_cast<za::SizeT>((y * tw + x) * 4)];
-            const float          c[3] = {p[0] / 255.f, p[1] / 255.f, p[2] / 255.f};
-            float                d[3];
-            humDye(c, rows[0], rows[2], d);
-            for (int k = 0; k < 3; k++)
-            {
-                before[k] += c[k];
-                after[k] += d[k];
-            }
-            n++;
-        }
-        for (int k = 0; k < 3 && n > 0; k++)
-        {
-            before[k] /= n;
-            after[k] /= n;
-        }
+        const int kind      = (look & (partPack - 1)) / maxCategories;
+        double    before[3] = {}, after[3] = {};
+        const int n = drawnMeans(e, look, rows, 1u, before, after);
         // (by hue, not lightness: the elite rows darken; each colour's channels' shares of its sum. Gold's blue share
         // is 0.1: the dyed clothes' blue share down by 0.05 or more, red over green)
         const double sb    = za::max(before[0] + before[1] + before[2], 1e-6),
@@ -1540,6 +1698,7 @@ void registerCommands()
     });
     Cmd_AddCommand("vr_humlook_info", info_f);
     Cmd_AddCommand("vr_humlook_dyetest", dyeTest_f);
+    Cmd_AddCommand("vr_humlook_schemetest", schemeTest_f);
     Cmd_AddCommand("vr_humlook_glowtest", glowTest_f);
     Cmd_AddCommand("vr_humlook_fadetest", fadeTest_f);
     studioInit();
