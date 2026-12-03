@@ -26,6 +26,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
+#include "cvar.h"
 #include "../vr/cvars/vr_cvars_agrunt.hpp"
 
 #include <stdio.h>
@@ -222,6 +223,31 @@ namespace qc
 
 DeathGunStats deathgunStats; // (the tests' measures: test 271, vr_armedgrunt_deathgun_test.cpp)
 bool agDyingShot = false; // (a last shot being fired: VR_AG_ShootProp holds none back for a friend in its line)
+// The armed humanoids' tests (vr_agrunt_test) written before deathgun count the weapons falling as one dies: they run
+// with it off, as then (271 sets its own); vr_agrunt_deathgun as it was before the run, -1 not set aside.
+float deathgunKeptForTests = -1.0f;
+
+// vr_agrunt_test `t` begins: deathgun off but for its own test.
+void VR_AG_DeathGunTestsBegin (float t)
+{
+	if (t == 271.0f || deathgunKeptForTests >= 0.0f)
+	{
+		return;
+	}
+	deathgunKeptForTests = qvr::vr_agrunt_deathgun.value;
+	Cvar_SetValueQuick (&qvr::vr_agrunt_deathgun, 0.0f);
+}
+
+// ... it is over: deathgun as it was.
+void VR_AG_DeathGunTestsEnd ()
+{
+	if (deathgunKeptForTests < 0.0f)
+	{
+		return;
+	}
+	Cvar_SetValueQuick (&qvr::vr_agrunt_deathgun, deathgunKeptForTests);
+	deathgunKeptForTests = -1.0f;
+}
 
 // Called by VR_AG_Dying as it dies: TRUE, it holds on to its weapon (not dropped now); FALSE, it drops it at once.
 bool VR_AG_DeathGunBegin (Ent g)

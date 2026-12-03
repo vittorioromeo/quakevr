@@ -323,6 +323,8 @@ extern bool agDyingShot; // a last shot being fired (VR_AG_ShootProp: no friend 
 bool VR_AG_DeathGunBegin (game::Ent g);
 bool VR_AG_DeathGunFrame (game::Ent g, game::Ent p);
 void VR_AG_DeathGunGrab (game::Ent g, game::Ent p, game::Ent pl, float h);
+void VR_AG_DeathGunTestsBegin (float t); // (vr_agrunt_test t begins: deathgun off for the tests before it but 271)
+void VR_AG_DeathGunTestsEnd (); // (... over: as it was)
 void VR_AGDG_Frame (); // (vr_armedgrunt_deathgun_test.cpp: hand-written)
 void VR_AGGG_Frame (); // (vr_armedgrunt_ghostgun_test.cpp: hand-written)
 void VR_AGRS_Frame (); // (vr_armedgrunt_ragspring_test.cpp: hand-written)

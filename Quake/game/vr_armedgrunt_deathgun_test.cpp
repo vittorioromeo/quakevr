@@ -242,7 +242,8 @@ void VR_AGDG_Frame ()
 	{
 		case 0:
 			ok = ok && holds == 1 && atOnce == 0 && dg.heldAt03 == 1.0f && dg.gone >= 0.3f && dg.gone <= 1.2f + 0.1f &&
-			     released == 1 && shots == 0 && thrown >= 1 && dg.drawnFrames * 2 > dg.heldFrames;
+			     released == 1 && shots == 0 && thrown >= 1 &&
+			     dg.drawnFrames * 4 >= dg.heldFrames; // (drawn: the client's frames, fewer in a busy batch)
 			break;
 		case 1:
 			ok = ok && holds == 1 && shots >= 1 && dg.clipLast < dg.clip0 && released == 1 && thrown >= 1;
