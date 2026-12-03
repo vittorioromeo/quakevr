@@ -368,7 +368,12 @@ constexpr za::SizeT maxSamples    = 256;
 // 2026-11-27: "a bit too shallow"; 1.25: 37-100% of it in by speed, a sword's 30-80%).
 [[nodiscard]] float pointLength(edict_t* ent, float drawn)
 {
-    const int kind = attach::kindOfRef(ent, progs::fields().weaponinst);
+    int kind = attach::kindOfRef(ent, progs::fields().weaponinst);
+    if (kind == attach::None) // (sysauditB2: a loose attachment, no weapon slot: the same blade as on a gun, the same share)
+    {
+        const qmodel_t* const loose = modelOf(ent);
+        kind = loose && weapons::slotForModel(loose) < 0 ? attach::kindOfModel(loose) : attach::None;
+    }
     if (kind == attach::Bayonet)
     {
         return drawn * za::max(0.1f, vr_embed_bayonet_depth.value);
@@ -1501,6 +1506,31 @@ int bladeHow(edict_t* ent)
 {
     const Blade* blade = ent && !ent->free ? bladeOf(ent) : nullptr;
     return blade ? blade->how : howNone;
+}
+
+bool sharpAt(edict_t* ent, const glm::vec3& at, glm::vec3& line)
+{
+    const Blade* blade = ent && !ent->free ? bladeOf(ent) : nullptr;
+    if (!blade || (blade->how != howPoint && blade->how != howEdge))
+    {
+        return false;
+    }
+    const glm::mat3 axes  = held::axesFromAngles(ent->v.angles, false);
+    const glm::vec3 org   = vec(ent->v.origin);
+    const auto      world = [&](const glm::vec3& p) { return org + axes * held::drawnModelPoint(ent, p); };
+    const bool      point = blade->how == howPoint;
+    const glm::vec3 a     = world(point ? blade->hand : blade->handle);
+    const glm::vec3 b     = world(point ? blade->tip : blade->head);
+    const glm::vec3 ab    = b - a;
+    const float     len2  = glm::dot(ab, ab);
+    if (len2 < 1.f)
+    {
+        return false;
+    }
+    line              = glm::normalize(ab);
+    const float share = glm::dot(at - a, ab) / len2;
+    const float from  = point ? glm::dot(world(blade->from) - a, ab) / len2 : 0.55f;
+    return share >= from;
 }
 
 bool timeSpin(edict_t* ent, float least, float most, glm::vec3& spin, float& flight, glm::vec3& at)

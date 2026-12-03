@@ -10,6 +10,7 @@
 #include "decls/vr_wpnholster.h"
 #include "decls/weapons.h"
 #include "gview/vr_axestick.h"
+#include "../vr/vr_axestick.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
 
@@ -245,12 +246,23 @@ float VR_Throw_PointFirst (Ent w, Ent xHost)
 	int t0;
 	glm::vec3 rel, line, v0;
 	// if(w.classname != "thrown_weapon" || VR_Attach_Embed(w.model, w.weaponinst) != AXESTICK_POINT)
-	t0 = QI (QCPP_SNE (E (w)->classname, qstr::thrown_weapon));
-	if (!t0)
+	// sysauditB2: a thrown thing that isn't a weapon (the loose bayonet) by the engine's blade: point first along its line
+	// from the hand's end to its tip (axestick::pointLine), as a weapon along its muzzle
+	if (QI (QCPP_SNE (E (w)->classname, qstr::thrown_weapon)))
 	{
-		F (OFS_RETURN) = qc::VR_Attach_Embed (E (w)->model, E (w)->weaponinst);
-		t1 = F (OFS_RETURN) != G->TRUE_;
+		glm::vec3 handEnd, tip;
+		if (qvr::axestick::bladeHow (w.ed ()) != 1 || !qvr::axestick::pointLine (w.ed (), handEnd, tip))
+			return 0.0f;
+		rel = E (w)->velocity - E (xHost)->velocity;
+		line = tip - handEnd;
+		if (qbi::vlen (rel) < 1.0f || qbi::vlen (line) < 1.0f)
+			return 0.0f;
+		const float cosMost = qbi::cos (qbi::cvar_hget (G->cvarh_vr_embed_sword_angle) * 0.0174532924f);
+		return qdot (qbi::normalize (rel), qbi::normalize (line)) >= cosMost ? G->TRUE_ : 0.0f;
 	}
+	F (OFS_RETURN) = qc::VR_Attach_Embed (E (w)->model, E (w)->weaponinst);
+	t1 = F (OFS_RETURN) != G->TRUE_;
+	t0 = 0;
 	if (QF (t0) || t1)
 	{
 		// return FALSE;

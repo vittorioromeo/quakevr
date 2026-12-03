@@ -176,10 +176,10 @@ constexpr float approachUnits = 3.f; // the reach's aim ahead of its place, earl
     const int ent = carriedEnt(h);
     if (ent > 0 && ent < cl.num_entities && cl_entities[ent].model)
     {
-        const attach::KindInfo* const b = attach::info(attach::Bayonet);
-        if (b && q_strcasecmp(cl_entities[ent].model->name, b->model) == 0)
+        // (sysauditB2: the attachment table's one model test, as the engine's stick (looseBlade) reads it)
+        if (const int k = attach::kindOfModel(cl_entities[ent].model); k != attach::None)
         {
-            return attach::Bayonet;
+            return k;
         }
     }
     if (vr_attach_daggers.value != 0.f && flatplay::daggerIn(h) && !(weaponFlags(h) & foregripCarried))

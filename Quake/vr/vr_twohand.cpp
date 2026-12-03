@@ -103,6 +103,9 @@
 
 namespace qvr::twohand
 {
+// (sysauditB2: the "anywhere" index sits just past the last hotspot; raising weapons::maxHotspots must move it)
+static_assert(anywhereSpot == weapons::maxHotspots, "twohand::anywhereSpot must be the index after the last hotspot");
+
 namespace
 {
 
@@ -1550,12 +1553,10 @@ void gripFeedback(const hands::State& s)
         }
         th().gripClickLast[h] = cl.time;
         Con_DPrintf("2h click: %s hand %s\n", h == HAND_MAIN ? "main" : "off", now ? "takes hold" : "lets go");
-        if (now && !vr_disablehaptics.value)
+        if (now)
         {
-            if (Backend* be = backend())
-            {
-                be->haptic(h, 0.03f, 160.f, 0.45f);
-            }
+            // (sysauditB2: the canonical buzz, whose mixed-seat guard keeps a desk seat's grip off the headset's controllers)
+            haptics::pulse(h, 0.03f, 0.45f, 160.f);
         }
         if (vol <= 0.f || cl.viewentity <= 0)
         {

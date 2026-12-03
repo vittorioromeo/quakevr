@@ -4026,6 +4026,13 @@ void VR_Gib_Overkill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 			}
 			t1 = G->vr_throw_bladein || t1;
 		}
+		// sysauditB2: or any thrown blade that went in point first or stuck (a loose bayonet: vr_throw_bladein is set only by
+		// a thrown thing's impact, VR_Throw_PointFirst or its stick), not only a weapon
+		if (!t0)
+		{
+			t1 = G->vr_throw_bladein != 0.0f;
+			t0 = t1;
+		}
 		if (t0 && t1)
 		{
 			// share = cvar_hget(cvarh_vr_gib_overkill_blade);

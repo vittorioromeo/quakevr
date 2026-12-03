@@ -2029,7 +2029,8 @@ void VR_FlatReload_CycleOut (Ent self, float xHand, float xWeapon, float xWeapon
 		return;
 	}
 	// float clip = VR_FlatReload_ClipBack(xHand, xWeapon, xWeaponFlags, FALSE);
-	clip = qc::VR_FlatReload_ClipBack (self, xHand, xWeapon, xWeaponFlags, G->cVR_OffHand);
+	// (sysauditB2: capped: the reserve never past its most; what doesn't fit stays in the gun's clip, its record's)
+	clip = qc::VR_FlatReload_ClipBack (self, xHand, xWeapon, xWeaponFlags, G->TRUE_);
 	// dprint(sprintf("flat reload: %s hand put weapon %g away: %g rounds back into the reserve\n", VR_FlatReload_HandName(xHand),
 	// xWeapon, clip));
 	bi::dprint (

@@ -1016,7 +1016,11 @@ void VR_SolidProp_Impact (float xSpeed)
 				}
 				pop = qc::VR_Dismember_ThrownArm (G->other, G->self, Ent (thrower), dmg);
 				// VR_Decap_Damage(other, self, thrower, dmg, pop);
+				// (sysauditB2: a blade thrown as a prop, the loose bayonet, point first counts as blade-in as a weapon's does,
+				// vr_wpnholster.cpp forcegrabbable_touch)
+				G->vr_throw_bladein = G->vr_throw_bladestuck || qc::VR_Throw_PointFirst (G->self, G->other);
 				qc::VR_Decap_Damage (G->other, G->self, Ent (thrower), dmg, pop);
+				G->vr_throw_bladein = 0.0f;
 				// self.vr_fling_hit = time; // (not hit again as a flung prop as it bounces off: VR_FLING_REHIT)
 				game::self ().set (&qfields::vr_fling_hit, G->time);
 				// self.owner = world; // (as above)

@@ -94,7 +94,10 @@ struct qgv_vr_crates
 	float cvarh_vr_snd_hit_layer; // 3537
 	int _3538[1627];
 	float vr_melee_blunt; // 5165
-	int _5166[75];
+	int _5166[19];
+	float vr_throw_bladein; // 5185
+	float vr_throw_bladestuck; // 5186
+	int _5187[54];
 	float VR_PARRY_ROCK_; // 5241
 	int _5242[272];
 	game::Fn SUB_Null; // 5514

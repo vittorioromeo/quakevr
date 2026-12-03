@@ -236,7 +236,7 @@ void pushPiece(Rope& r, za::SizeT j, float t, const glm::vec3& push, const glm::
     {
         from = 0.55f;
     }
-    else if (ZA_STRSTR(model->name, "chainsaw"))
+    else if (modelmeta::get(model).is(modelmeta::Id::VChainsaw)) // (sysauditB2: by its identity, not its name's text)
     {
         from = 0.3f;
     }
@@ -247,8 +247,10 @@ void pushPiece(Rope& r, za::SizeT j, float t, const glm::vec3& push, const glm::
     return share >= from;
 }
 
-// A held weapon met piece `j` of rope `r` (entity `self`) at `at` (`t` along it) going at `vel`: a cut asked for there if
-// its sharp part met it fast enough across it (vr_rope_cut, vr_rope_cut_speed). A rope's, not a chain's nor a pole's.
+// A held weapon, or a blade on its own (a thrown or carried one: sysauditB2, axestick::sharpAt, its own way fast enough
+// too: one lying about doesn't cut a rope swung into it), met piece `j` of rope `r` (entity `self`) at `at` (`t` along
+// it) going at `vel`: a cut asked for there if its sharp part met it fast enough across it (vr_rope_cut,
+// vr_rope_cut_speed). A rope's, not a chain's nor a pole's.
 void cutCheck(const Rope&               r,
               int                       self,
               za::SizeT                 j,
@@ -273,16 +275,21 @@ void cutCheck(const Rope&               r,
     glm::vec3       rel   = vel - ropeV;
     rel -= dir * glm::dot(rel, dir);
     const float across = glm::length(rel);
+    const float least  = za::max(vr_rope_cut_speed.value, 1.f);
     if (vr_rope_debug.value >= 2.f)
     {
-        Con_Printf("ropecut: rope %d piece %d met by %d's %s hand at %.0f units/s across\n",
+        Con_Printf("ropecut: rope %d piece %d met by %d's %s hand (entity %d) at %.0f units/s across\n",
                    self,
                    static_cast<int>(j),
                    tc.player,
                    tc.hand ? "main" : "off",
+                   tc.num,
                    across);
     }
-    if (across < za::max(vr_rope_cut_speed.value, 1.f) || !sharpAt(tc.player, tc.hand, tc.model, at))
+    glm::vec3  edge{0.f};
+    const bool loose = !tc.weapon;
+    if (across < least || (loose ? tc.num <= 0 || glm::length(vel) < least || !axestick::sharpAt(EDICT_NUM(tc.num), at, edge)
+                                 : !sharpAt(tc.player, tc.hand, tc.model, at)))
     {
         return;
     }
@@ -293,11 +300,15 @@ void cutCheck(const Rope&               r,
             return; // (one cut a rope a frame)
         }
     }
-    // (ropefray) The blade's line, its hand's grip to its tip: the cut face is the plane it swept (its line and its way).
-    const progs::HandFields& hf   = progs::handFields(tc.hand);
-    edict_t*                 pl   = EDICT_NUM(tc.player);
-    const glm::vec3          line = progs::fieldVec(pl, hf.muzzle) - progs::fieldVec(pl, hf.pos);
-    const glm::vec3          edge = glm::length(line) > 1.f ? glm::normalize(line) : glm::vec3{0.f};
+    // (ropefray) The blade's line, its hand's grip to its tip: the cut face is the plane it swept (its line and its
+    // way). A loose blade's: its own (sharpAt's).
+    if (!loose)
+    {
+        const progs::HandFields& hf   = progs::handFields(tc.hand);
+        edict_t*                 pl   = EDICT_NUM(tc.player);
+        const glm::vec3          line = progs::fieldVec(pl, hf.muzzle) - progs::fieldVec(pl, hf.pos);
+        edge                          = glm::length(line) > 1.f ? glm::normalize(line) : glm::vec3{0.f};
+    }
     touchScratch.cuts.pushBack(CutAsk{self, static_cast<int>(j), t, at, vel, tc.player, tc.hand, edge});
 }
 
@@ -384,7 +395,7 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
             }
             const glm::vec3 at  = glm::mix(r.p[j], r.p[j + 1], t);
             const glm::vec3 vel = touchVelocity(tc, at);
-            if (tc.weapon)
+            if (tc.weapon || (tc.player == 0 && tc.num > 0))
             {
                 cutCheck(r, r.self, j, t, at, vel, dt, tc);
             }

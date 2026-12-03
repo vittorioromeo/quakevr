@@ -2381,19 +2381,62 @@ void VR_Carry_Regrip (Ent self, float xHand, Ent xBox)
 	// };
 }
 
+namespace
+{
+// (sysauditB2, part A Props 9) What a thrown thing's tuning is, one lookup by what it is: a thrown weapon's from
+// weapons.txt (w_mass, w_throwdmg, w_throwmin, w_throwcurve), anything else's from props.txt (mass, throw_dmg). A prop has
+// no throw_min / throw_curve keys yet: 1, as before; HeavyBonus 0 (a weapon: no heavy throw's bonus, as before) or 1.
+enum class ThrownKey
+{
+	Mass,
+	Damage,
+	ThrowMin,
+	ThrowCurve,
+	HeavyBonus,
+};
+
+[[nodiscard]] float thrownValue (Ent e, ThrownKey key)
+{
+	QCPP_VM ();
+	if (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon))
+	{
+		switch (key)
+		{
+			case ThrownKey::Mass:
+				return bi::weaponvalue (E (e)->model, qstr::w_mass);
+			case ThrownKey::Damage:
+				return bi::weaponvalue (E (e)->model, qstr::w_throwdmg);
+			case ThrownKey::ThrowMin:
+				return bi::weaponvalue (E (e)->model, qstr::w_throwmin);
+			case ThrownKey::ThrowCurve:
+				return bi::weaponvalue (E (e)->model, qstr::w_throwcurve);
+			case ThrownKey::HeavyBonus:
+				return 0.0f;
+		}
+		return 0.0f;
+	}
+	switch (key)
+	{
+		case ThrownKey::Mass:
+			return bi::propvalue (e, qstr::mass);
+		case ThrownKey::Damage:
+			return bi::propvalue (e, qstr::throw_dmg);
+		case ThrownKey::ThrowMin:
+		case ThrownKey::ThrowCurve:
+		case ThrownKey::HeavyBonus:
+			return 1.0f;
+	}
+	return 1.0f;
+}
+} // namespace
+
 // vr_carry.qc:929
 float VR_Thrown_Mass (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Thrown_Mass);
-	// if(e.classname == "thrown_weapon")
-	if (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon))
-	{
-		// return weaponvalue(e.model, "w_mass");
-		return bi::weaponvalue (E (e)->model, qstr::w_mass);
-	}
-	// return propvalue(e, "mass");
-	return bi::propvalue (e, qstr::mass);
+	// if(e.classname == "thrown_weapon") return weaponvalue(e.model, "w_mass"); return propvalue(e, "mass");
+	return thrownValue (e, ThrownKey::Mass);
 }
 
 // vr_carry.qc:940
@@ -2428,7 +2471,7 @@ float VR_Thrown_HitSpeed (Ent e)
 	float t0;
 	// return throwweight(1, VR_Thrown_Mass(e), VR_Thrown_Own(e, "w_throwmin"));
 	t0 = qc::VR_Thrown_Mass (e);
-	return bi::throwweight (1.0f, t0, qc::VR_Thrown_Own (e, qstr::w_throwmin));
+	return bi::throwweight (1.0f, t0, thrownValue (e, ThrownKey::ThrowMin));
 }
 
 // vr_carry.qc:968
@@ -2441,7 +2484,7 @@ float VR_Thrown_HeavyMult (Ent e, float xMass)
 	// float from = cvar_hget(cvarh_vr_throw_heavy_from);
 	from = qbi::cvar_hget (G->cvarh_vr_throw_heavy_from);
 	// if(e.classname == "thrown_weapon" || from <= 0 || xMass <= from)
-	t0 = QI (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon) || (from <= 0.0f));
+	t0 = QI ((thrownValue (e, ThrownKey::HeavyBonus) == 0.0f) || (from <= 0.0f));
 	if (QF (t0) || (xMass <= from))
 	{
 		// return 1;
@@ -2479,7 +2522,7 @@ float VR_Thrown_Damage (Ent e, float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Thrown_Damage);
-	float dmgSpeed, weapon, own, ternary, mass, curve, bySpeed;
+	float dmgSpeed, own, mass, curve, bySpeed;
 	int t0;
 	// float dmgSpeed = e.throwdmgspeed;
 	dmgSpeed = E (e)->throwdmgspeed;
@@ -2488,26 +2531,15 @@ float VR_Thrown_Damage (Ent e, float xSpeed)
 	{
 		dmgSpeed = 700.0f;
 	}
-	// float weapon = e.classname == "thrown_weapon";
-	weapon = QCPP_SEQ (E (e)->classname, qstr::thrown_weapon);
-	// float own = weapon ? weaponvalue(e.model, "w_throwdmg") : propvalue(e, "throw_dmg");
-	if (weapon != 0.0f)
-	{
-		t0 = QI (bi::weaponvalue (E (e)->model, qstr::w_throwdmg));
-		ternary = QF (t0);
-	}
-	else
-	{
-		ternary = bi::propvalue (e, qstr::throw_dmg);
-	}
-	own = ternary;
+	// float own = weapon ? weaponvalue(e.model, "w_throwdmg") : propvalue(e, "throw_dmg"); (sysauditB2: thrownValue)
+	own = thrownValue (e, ThrownKey::Damage);
 	// float mass = VR_Thrown_Mass(e);
 	mass = qc::VR_Thrown_Mass (e);
 	// float curve = weightdamage(mass);
 	curve = bi::weightdamage (mass);
 	// float bySpeed = throwweight(2, mass, VR_Thrown_Own(e, "w_throwmin"), VR_Thrown_Own(e, "w_throwcurve"), xSpeed, dmgSpeed);
-	t0 = QI (qc::VR_Thrown_Own (e, qstr::w_throwmin));
-	bySpeed = bi::throwweight (2.0f, mass, QF (t0), qc::VR_Thrown_Own (e, qstr::w_throwcurve), xSpeed, dmgSpeed);
+	t0 = QI (thrownValue (e, ThrownKey::ThrowMin));
+	bySpeed = bi::throwweight (2.0f, mass, QF (t0), thrownValue (e, ThrownKey::ThrowCurve), xSpeed, dmgSpeed);
 	// return bySpeed * (GetThrownWeaponBaseDamage(e) + VR_HotBlade_ThrownExtra(e)) * own * curve * VR_Thrown_HeavyMult(e, mass) *
 	t0 = QI (qc::GetThrownWeaponBaseDamage (e));
 	t0 = QI (QF (t0) + qc::VR_HotBlade_ThrownExtra (e));
