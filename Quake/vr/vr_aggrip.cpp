@@ -860,6 +860,7 @@ struct FistRow
 constexpr FistRow fistGrips[] = {
     {aggrip::Main, 0.026f, 0.267f, -0.600f, -4.8f, 33.5f, -152.8f},
     {aggrip::Off, 0.073f, -0.456f, 0.389f, -13.7f, -0.5f, 73.2f},
+    {aggrip::Second, 0.036f, 0.109f, -0.151f, -1.1f, -69.8f, -87.0f}, // (the fist's frame in the second grip's, his Second rows')
 };
 // clang-format on
 
@@ -952,8 +953,7 @@ rigpose::Rigid autoGrip(int hand, int slot, const rigpose::Rigid& gripInFist, fl
     {
         // The off hand's grip frame in the second grip's (its point added by the caller): its fist turned as the
         // hotspot's helping hand is, held as its own weapon would be (the Off row's).
-        return rigidMul(rigpose::Rigid{hotspotTurn(slot), glm::vec3{0.f}},
-                        rigidMul(rigidInv(fistGrip(Off, handLen)), gripInFist));
+        return rigidMul(rigpose::Rigid{hotspotTurn(slot), glm::vec3{0.f}}, rigidMul(fistGrip(Second, handLen), gripInFist));
     }
     return rigidMul(rigidInv(gripInFist), fistGrip(hand, handLen));
 }
@@ -1195,21 +1195,25 @@ constexpr int tunedKinds = 5; // (the crossbow knight's rows are the death guard
 
 void handframeReport_f()
 {
-    for (int hand = aggrip::Main; hand <= aggrip::Off; hand++)
+    for (int hand = aggrip::Main; hand <= aggrip::Second; hand++)
     {
         FrameSample s[aggrip::numKinds];
         for (int k = 0; k < aggrip::numKinds; k++)
         {
             glm::quat hn, g;
-            if (!agarms::restFist(k, hand, s[k].inFist, s[k].len) || !agarms::restHand(k, hand, hn, g))
+            if (!agarms::restFist(k, hand == aggrip::Main ? 0 : 1, s[k].inFist, s[k].len) ||
+                !agarms::restHand(k, hand == aggrip::Main ? 0 : 1, hn, g))
             {
                 continue;
             }
             const rigpose::Rigid row = aggrip::toRigid(aggrip::shipped(k, aggrip::allWeapons, hand));
             s[k].ok                  = true;
             s[k].inHinge             = rigpose::Rigid{glm::normalize(glm::inverse(hn) * g), glm::vec3{0.f}};
-            s[k].fist                = scaled(rigidMul(s[k].inFist, row), 1.f / s[k].len);
-            s[k].hinge               = scaled(rigidMul(s[k].inHinge, row), 1.f / s[k].len);
+            // (Second: the fist's frame in the second grip's, row = that x the grip frame in the fist's)
+            s[k].fist = scaled(hand == aggrip::Second ? rigidMul(row, rigidInv(s[k].inFist)) : rigidMul(s[k].inFist, row),
+                               1.f / s[k].len);
+            s[k].hinge = scaled(hand == aggrip::Second ? rigidMul(row, rigidInv(s[k].inHinge)) : rigidMul(s[k].inHinge, row),
+                                1.f / s[k].len);
         }
         for (int k = 0; k < aggrip::numKinds; k++)
         {
@@ -1226,7 +1230,7 @@ void handframeReport_f()
                 u   = glm::distance(row.pos, p.pos);
             };
             const auto back = [&](const rigpose::Rigid& in, const rigpose::Rigid& c)
-            { return rigidMul(rigidInv(in), scaled(c, L)); };
+            { return hand == aggrip::Second ? rigidMul(scaled(c, L), in) : rigidMul(rigidInv(in), scaled(c, L)); };
             float d[6], u[6];
             off(rigpose::Rigid{}, d[0], u[0]);
             off(back(s[k].inHinge, meanOf(s, false, k)), d[1], u[1]);
