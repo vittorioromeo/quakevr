@@ -18851,6 +18851,96 @@ Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: B top
   get synthesized hand lines for the directional parry), A Armed 10 part (the vore's special case as a monster field).
   A Armed 9 (AI reload time = the weapon's own reload duration x the cvar) needs a per-weapon duration the game doesn't
   have (the player's reload is physical in VR and uniform in flat): his numbers or a new weapons.txt key first.
+
+## Items and pickups: party loot, one powerup table, walk-over with full hands, flat stow (branch agent/sysitems, 2026-12-04)
+
+Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: A top 10, A Items 1/3/4, A Holsters 2/3).
+- Loot is party-aware (vr_weaponutil.cpp): `VR_Loot_Killer()` is damage_attacker when a player, or the player owning
+  what hit (a missile). Enemy drops: the killer's arsenal decides (FindEntPlayerForDrop returns him); with no player
+  killer (infighting, the world) any connected player's (`VR_Loot_Eligible(world, wid, hasOnly)`, every classname
+  "player"). Ammo boxes roll at the first PutClientInServer with no opener, so any connected player decides
+  (including the SSG-or-own rule). Single player: unchanged. A coop partner who joins after the roll is not counted.
+- One powerup table (items.cpp `VR_Powerup_Row/Give/Respawn`, keyed by vr_itemId): pentagram and ring 30 s, 5 min
+  deathmatch wait; quad, envirosuit, lavasuit, Hipnotic's wetsuit and empathy shields 30 s, 60 s wait. The lavasuit
+  shares IID_SUIT with the envirosuit and is told apart by its classname. powerup_touch and HIP_powerup_touch both
+  read it (Rogue's own copy in rogue_newitems.cpp was left).
+- Walking onto a weapon with both hands busy (weapon_touch, body touch): it goes into a free holster
+  (VR_FlatHolster_FreeFor's order, loaded from the reserve as a hand pickup would be; `VR_WeaponTouch_Stow`), else the
+  stock walk-over: its ammo and the weapon owned, the pickup gone (in coop / deathmatch 2 it stays, and owning it
+  stops a second take). An AD upgrade pickup still waits for a free hand (its upgrade goes onto a hand's weapon).
+  Bots already took weapons (their branch drops the hand weapon); unchanged.
+- One stow at a holster (vr_carry.cpp `VR_Hand_StowAt`): the headset's let-go at a holster and flat's holster keys
+  (VR_FlatHolster_Swap, the cycle keys' KeyHandOk) stow a carried thing the same way: a holster pickup into its
+  holster, anything else into the pack, or let go loose there when the pack is full. Flat says "drop it first" only
+  for what it won't stow (Take Mode 1, a grenade).
+- Holsters 3: FreeFor is the one free-holster finder (flat keys and now the walk-over); the headset keeps its
+  "holster is not empty" at an occupied holster (his decision).
+- Tests: vr_systems_test 77 (vr_sysitems_test.cpp, synchronous, e1m1) 6/0; vr_systems_test 78 (vr_sysitems_vr_test.cpp, mock VR, e1m1, vr_bench_seed 1: the headset's let-go at each holster with each hand: shells box, pouch magazine, brick, gun at an empty and an occupied holster) 61/0; vr_pickup_test 19 16/0, 20 6/0;
+  vr_flatswap_test 6 22/0 (its step 15 now expects the carried brick let go at the holster, not refused).
+- Not done (out of budget): A Props 10 (one VR_Grab_CanTake for VR hands, flat grab and force grab) and A Items 2
+  (AD artifacts, item_custom, custom keys and the Tome as hand pickups; AD armour wearable by hand).
+## The rest of the hands items: the guard reads every player, flat swings parried by their line, NPC reload key, the vore's shove a field (branch agent/syshands2, 2026-12-04)
+
+Systems audit 1.2 items left by syshands (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md part A Armed 4, 5, 9, 10 part).
+- **A Armed 4, the wind-up guard (vr_armedgrunt_guard.cpp `VR_AGG_Threat`, read by `VR_AGG_Frame`):** it used to read
+  only the nearest living player, so in coop P2 idling closer hid P1's overhead swing. Now a living player with a hand
+  raised for a wind-up within the guard's reach comes first (the most dangerous kind first, `VR_AGG_Cat`'s lowest, then
+  the nearest); with none raised, the nearest living player as before. The tests are the wind-up read's own (range by
+  kind, `VR_AGG_RaisedHand`), so with one player nothing changes. The per-hand read timers stay the grunt's: two players
+  raising in turn share them (not worth a field).
+- **A Armed 5, flat swings and the directional parry:** nothing to fix in flat-screen play. The flat mode sends
+  QVR_BUTTON_HANDSTRACKED (vr_client.cpp, since 2026-10-13), so `VR_HandLinesKept` is true and `VR_Parry_GuardFrame`
+  records a flat player's weapon line every frame; its button swing poses the hand along the swing, so the line sweeps
+  (25.7 units in the test) and `VR_DRP_PvpApplies` reads a blow from it: a VR defender's directional parry works against a
+  flat attacker. The audit took this from a stale comment in VR_DRP_PvpApplies (fixed). Still none: a desktop client
+  without -flatscreenmode (no posed hands at all, classic weapon code), left as is.
+- **A Armed 9, AI reload time:** weapons.txt key `ag_reload` (vr_weapons.inc `AgReload`; default "0"): seconds the
+  weapon's reload takes an armed NPC at the shipped `vr_agrunt_reload_time` (1.5), scaled with it (x tunable / 1.5; the
+  super shotgun's `vr_agrunt_reload_ssg` then no longer applies to it). Unset on every weapon: the uniform time, nothing
+  changes. Read by the prop's model in the game (vr_armedgrunt.cpp `VR_AG_ReloadTime`) and in the reload pose
+  (vr_builtins_agpose.inc `agReloadTime`, `agReloadShipped`), so both agree. A model shared by several weapon ids (slot
+  27, AD's grunt guns) shares its value. He can set them in weapons.txt (or `vr_wofs_ag_reload_NN` in the console).
+- **A Armed 10 part, the vore's shove:** new field `.vr_eshove_kind` (4398; 0 the soldiers' and the enforcer's shove,
+  1 the vore's), set where the vore's `th_vrshove` is (orig_mon_shalrath.cpp, honey_mon_shalrath.cpp). vr_enemyshove.cpp
+  reads it where it read the classname: shoves while in pain, reaches by its drawn bounds, its own switch, damage and
+  distance (`vr_enemy_shove_vore*`), holds its fire while turning to shove. No new shove behaviour (targets still players
+  only). A vore from a save made before this has kind 0 (shoves as a soldier would) until the map restarts.
+- **Tests (vr_syshands2_test.cpp, vr_systems_test 72-75, each "syshands2: N passed, M failed"):** 72 (any open floor;
+  the axe given, impulse 152) a grunt 36 units ahead, your axe raised overhead and another "player" idling nearer: the
+  guard reads your raise; alone the same; both at rest nothing: 4/0 (before: the second player hid it). 73 the grunt's
+  reload: unset the uniform 1.5 s, the shotgun's `ag_reload` 3: 3 s, unset again 1.5: 3/0. 74 (-flatscreenmode, the axe)
+  `vr_flat_punch main`: hand lines fresh 90 of 90 frames, the line sweeps, read by its line: 3/0. 75 a vore's kind 1, an
+  enforcer's 0, in pain the vore shoves, the enforcer doesn't, the vore set to 0 doesn't: 3/0. Targeted baseline
+  (run_baseline --targeted: agrunt batch incl. 2, 84, 89, 98, arena 1-15) all pass.
+## sysweap2: one loader for guns nobody holds (branch agent/sysweap2, 2026-12-04)
+
+Systems audit part B top 6 / Thrown 11 (review/sysaudit/REPORT.md): every hand verb on a gun lying about (or in flight, or
+stuck and not held) goes through the in-hand code with that gun on the player's other hand for the call (vr_reload.cpp
+FreeGunOnHand; FreeGunPose also puts that hand where the gun lies: its origin, its angles as a hand's, its motion, its
+drawn muzzle), as another player's gun does (PlayerGunOnHand).
+- **Rounds and magazines in a hand**: PropRound's held branch is gone; the hand's frame loads them (reloadFreeSeat,
+  reloadFreeRound). reloadFreeRound takes every gun PropTakes allows (shotguns, revolver, launchers' front rounds), not only
+  wids 4/5/31; reloadFreeSeat takes a magazine at the load port of a model without a magazine box. No room (full, SSG shut,
+  revolver shut): one tap at its port as before. A round loaded this way slides into the gun where it lies
+  (reloadFreeGunOn: LoadInto's collectfx is QVR_CFX_INTO_PROP then). PropRoom/PropTakes stay: the rules both paths read.
+- **Open lying revolver**: a loose round dropped into its open cylinder loads (PropRoom: open = record's wi_rv_open;
+  PropsFrame's port at the crane's 95 degrees, `revolverOpenAngle`). Shut: none, as before.
+- **Lying super shotgun**: a hit from above on its barrels breaks it open (spent shells out, SsgBreak), from below shuts it
+  (reloadFreeSsgFrame beside mpwpnSsgFrame: VR_Reload_SsgHit's rules and cvars). Not the AD Widowmaker.
+- **Magazine pulled by grip**: an empty hand closing on a lying gun's magazine on its outer half (within
+  vr_reload_pull_reach of its box, nearer its base than its well) and drawing back pulls it out (reloadFreePullFrame:
+  MagFrame's pull, kept per player and hand). The nail pistol only with vr_nailpistol_mag_pull. Gripping the gun's body
+  still picks it up.
+- **Bayonet**: a loose bayonet or a dagger brought to a lying gun's muzzle goes on (reloadFreeAttachFrame, client.cpp after
+  VR_Attach_Frame: VR_Attach_Frame bracketed, vr_attach's attachMpwpnBracketed set). Taking one off a lying gun stays a
+  grab of the gun.
+- **Eject**: the physical ones already work on a lying gun (a hit knocks the magazine out: reloadFreeHitFrame; breaking a
+  super shotgun open throws its spent shells). Button and flick ejects stay the holder's (audit item 12).
+- vr_reload_test step 22 (a round held at a lying gun) calls reloadFreeLoad; gunshape_test.sh reads the in-hand log.
+- Tests: vr_systems_test 76 (vr_sysweap2_test.cpp, e1m1, synchronous) 10/0; gunshape_test 24/0; vr_systems_test 47 30/0,
+  43 14/0; attach_test 55/0. Checklist scene lying_gun_hands.
+- Open: the pull is tested synchronously (no handtouch pickup in between); in VR a grip on a magazine's end could still
+  race the gun's pickup if the touch comes first in the frame: try it.
 ## sysprefs2: climbable as a capability, wall jumps off big things (branch agent/sysprefs2, 2026-12-04)
 Systems audit 1.2, what sysprefs left (review/sysaudit/REPORT.md A Loco 9, A Loco 11, its gaps).
 - **Climbable is a field** (A Loco 9): new game field `vr_climbable` (4399), set at spawn: 1 a rope (VR_Rope_Setup:
@@ -18878,14 +18968,14 @@ Systems audit 1.2, what sysprefs left (review/sysaudit/REPORT.md A Loco 9, A Loc
   a listen server; the mp_predictslide second-run drop reset.
 ## systests: the tests sysprefs/sysprefs2 left out (branch agent/systests, 2026-12-04)
 Tests only; no gameplay change (no bug found in the game: the one failure seen was the test's own read).
-- **Throw damage by kind** (B Thrown 10) and **the drawn shot line's gate** (A Armed 2): `vr_systems_test 74`
+- **Throw damage by kind** (B Thrown 10) and **the drawn shot line's gate** (A Armed 2): `vr_systems_test 86`
   (Quake/game/vr_sysprefs_test.cpp; Debug > Systems Tests "Thrown Damage by Kind, Drawn Shot Line Gate"). A thrown
   shotgun and a barrel (marked as VR_Carry_Throw marks a thrown prop) through VR_Thrown_Damage: each multiplier at 2
   doubles its own kind and leaves the other's. Then an armed grunt ahead (VR_AGT_Spawn), waited for until this machine
   drew its gun (weapondrawnpose 30; vr_mock_fast 2 lifted for it), one shot's hand set (VR_AG_SetHand): single player
   counts it on the drawn line and applies the turn (0.55 deg in vrtesthall); a listen server does neither. Verdict
   `sysprefs_test: N passed, M failed`.
-- `mp_test.py sysgate` (new, in its SUITE): A hosts vrtesthall (4 slots) with B joined, runs 74 on A: 4/0 there (the
+- `mp_test.py sysgate` (new, in its SUITE): A hosts vrtesthall (4 slots) with B joined, runs 86 on A: 4/0 there (the
   drawn turn 0.55 available, 0 applied, no shot counted, the hand on the AI's line).
 - **The flat water rule in game** (A Loco 4): `vr_flatwater_test` (vr_flatmove.cpp; flat-screen, vrtesthall; Debug >
   Tests "Flat Water Rope and Mantle Test"; in flatslide_test.sh after the mantle): two ropes hung in the pool
@@ -18897,5 +18987,5 @@ Tests only; no gameplay change (no bug found in the game: the one failure seen w
   `vr_mp_predict_report reset` prints the old counts as it resets, and that line landed in the status read after it;
   the reset is now waited for (echo) before the read. The engine's reset was right. 18/0; one of four runs failed the
   bit-for-bit check by one move (2 of 169 off under its 5% loss, 1.69 allowed): a flake, not this change.
-- Not in the kit's run_baseline CONSOLE list (the kit is outside the tree): `vr_systems_test 74` (vrtesthall, god,
+- Not in the kit's run_baseline CONSOLE list (the kit is outside the tree): `vr_systems_test 86` (vrtesthall, god,
   notarget) and `vr_flatwater_test` (-flatscreenmode) are worth adding there.

@@ -1194,10 +1194,19 @@ void agArmsOne(edict_t* g, edict_t* p, float left, float a, AgV tl) // VR_AGP_Ar
     const float t = agMax(0.01f, ACV(vr_heavy_recoil_time));
     return AF(p, vr_ag_hk) * agMax(0.f, 1.f - (agTime() - AF(p, vr_ag_hk_at)) / t);
 }
-[[nodiscard]] float agReloadTime(edict_t* g) // VR_AG_ReloadTime
+// vr_agrunt_reload_time's shipped default (vr_tunables.inc): weapons.txt's ag_reload is seconds at it (QC VR_AG_ReloadTime too)
+inline constexpr float agReloadShipped = 1.5f;
+[[nodiscard]] float    agReloadTime(edict_t* g) // VR_AG_ReloadTime
 {
     float    t    = agMax(0.02f, ACV(vr_agrunt_reload_time));
     edict_t* prop = AFE(g, vr_ag_prop);
+    // syshands2: the weapon's own (weapons.txt ag_reload: seconds at the shipped 1.5, scaled with the tunable)
+    const int   slot = agHas(prop) ? weapons::slotForName(PR_GetString(prop->v.model)) : -1;
+    const float own  = slot >= 0 ? weapons::value(slot, weapons::Key::AgReload) : 0.f;
+    if (own > 0.f)
+    {
+        return agMax(0.02f, own * t / agReloadShipped);
+    }
     if (agHas(prop) && prop->v.weapon == WID_SUPER_SHOTGUN)
     {
         t = t * agMax(0.05f, ACV(vr_agrunt_reload_ssg));

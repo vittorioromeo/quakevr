@@ -1,4 +1,4 @@
-// vr_sysprefs_test.cpp -- vr_systems_test 74 (systests, 2026-12-04: the tests sysprefs/sysprefs2 left out; archive
+// vr_sysprefs_test.cpp -- vr_systems_test 86 (systests, 2026-12-04: the tests sysprefs/sysprefs2 left out; archive
 // notes in docs/vr-port/ROUND26.md, "systests"). Any map with room ahead of the player (vrtesthall), god and notarget.
 //   throwmult (part B Thrown 10) VR_Thrown_Damage of a thrown shotgun and of a barrel at one speed: each multiplier
 //             scales its own kind only (vr_weapon_throw_damage_mult the weapon, vr_prop_throw_damage_mult the prop).

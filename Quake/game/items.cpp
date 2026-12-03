@@ -2168,6 +2168,21 @@ void bound_other_ammo ()
 	// };
 }
 
+// A weapon walked over with both hands busy (sysaudit A Items 4): into the free holster slot (VR_FlatHolster_FreeFor's
+// index, < 0: none, then nothing: weapon_touch already gave its ammo and the weapon owned), loaded with clip.
+void VR_WeaponTouch_Stow (Ent pickup, Ent p, float wid, float slot, float clip)
+{
+	QCPP_VM ();
+	if (slot < 0.0f)
+	{
+		return;
+	}
+	qc::VR_ADGun_Placed (wid); // (an AD soldier's gun: its model made first)
+	const Ent inst = Ent (qc::WeaponInst_OwnedNew (p.ofs (), wid, QI (qc::WeaponInst_New (clip).bits ())));
+	inst.set (&qfields::wi_dwvar, E (pickup)->vr_dw_var); // (Dwell's variant, as DW_VariantGiven; a plain gun's 0)
+	qc::VRPutWeaponInHolster (p, p, G->TRUE_, qc::VR_FlatHolster_Hotspot (slot), wid, 0.0f, inst);
+}
+
 // items.qc:1060
 void weapon_touch ()
 {
@@ -2213,11 +2228,9 @@ void weapon_touch ()
 		// !VR_Hand_Free(other, cVR_OffHand, VR_HANDFREE_LOCKED))
 		t1 = !qc::VR_Hand_Free (G->other, G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
-	if (t0 && t1)
-	{
-		// return; // (a hand must be free: what the body touches isn't put in a holster or dropped for it)
-		return;
-	}
+	// Both hands busy (sysaudit A Items 4; VR, flat and bots alike): the body still takes it, into a free holster, else
+	// as stock Quake's walk-over (its ammo, the weapon owned); what the hands hold is never put away or dropped for it.
+	const bool bothBusy = t0 && t1;
 	// if(deathmatch == 2 || coop)
 	if ((G->deathmatch == 2.0f) || G->coop)
 	{
@@ -2272,6 +2285,10 @@ void weapon_touch ()
 		// return; // (a variant he doesn't own yet, as Dwell's Crystal Lance with a lightning gun: taken)
 		return;
 	}
+	if (bothBusy && E (G->self)->vr_ad_upgrade != 0.0f)
+	{
+		return; // (an AD upgrade goes onto the weapon in a hand: it waits for a free one)
+	}
 	// ammoId = WeaponIdToAmmoId(weaponId, 0 /* weaponflags ./);
 	ammoId = qc::WeaponIdToAmmoId (weaponId, 0.0f);
 	// if(ammoId != AID_NONE) // AD support: the Shadow Axe's pickup (weapon_upgrade_axe) is an axe: no ammo
@@ -2307,7 +2324,10 @@ void weapon_touch ()
 	{
 		F (OFS_RETURN) = qc::VRIsWeaponReloadingEnabledForWeapon (G->other, weaponId);
 	}
-	if (t0 && F (OFS_RETURN))
+	const bool reloadOn = t0 && F (OFS_RETURN);
+	// (both hands busy: a free holster's slot, or none: then only its ammo, nothing loaded)
+	const float busySlot = bothBusy ? qc::VR_FlatHolster_FreeFor (G->other, G->TRUE_, -1.0f, -1.0f) : -1.0f;
+	if (reloadOn && (!bothBusy || busySlot >= 0.0f))
 	{
 		// clip = max(0, min(WeaponIdToBaseClipSize(weaponId), VR_AmmoUtil_GetAmmoCountByAmmoId(other, ammoId)));
 		t0 = qc::WeaponIdToBaseClipSize (weaponId);
@@ -2323,8 +2343,13 @@ void weapon_touch ()
 	stemp = G->self.ofs ();
 	// self = other;
 	G->self = G->other;
-	// if(touchinghandIsBody)
-	if (touchinghandIsBody != 0.0f)
+	if (bothBusy)
+	{
+		// into the free holster (a Dwell variant keeps its kind on its record), else nothing more: the ammo and the
+		// weapon owned were all he gets (VR_WeaponTouch_Stow)
+		qc::VR_WeaponTouch_Stow (Ent (stemp), G->other, weaponId, busySlot, clip);
+	}
+	else if (touchinghandIsBody != 0.0f)
 	{
 		// if(other.ishuman)
 		if (E (G->other)->ishuman != 0.0f)
@@ -3649,12 +3674,60 @@ void item_sigil (Ent self)
 	// };
 }
 
+// One powerup table (sysaudit A Items 3), keyed by vr_itemId: what a powerup gives its taker (a "_time" field set to 1,
+// a "_finished" field 30 s on) and how long deathmatch waits to put it back. Read by powerup_touch and Hipnotic's
+// HIP_powerup_touch (its wetsuit and empathy shields), so a powerup's answers are the same whichever touch takes it.
+// The lavasuit (Dawn of the Machine) shares the envirosuit's IID_SUIT: its row also names its classname.
+bool VR_Powerup_Row (Ent item, VR_PowerupRow& out)
+{
+	QCPP_VM ();
+	const VR_PowerupRow rows[] = {
+	    // clang-format off
+		{G->FL_CLIENT_,                  0, &qfields::invincible_time, &qfields::invincible_finished, 30.0f, 300.0f}, // IID_INVULNERABILITY
+		{G->AID_PLASMA_,                 0, &qfields::invisible_time,  &qfields::invisible_finished,    30.0f, 300.0f}, // IID_INVISIBILITY
+		{G->MOVETYPE_BOUNCE_,            0, &qfields::super_time,      &qfields::super_damage_finished, 30.0f, 60.0f},  // IID_QUAD
+		{G->QVR_HS_RIGHT_UPPER_HOLSTER_, qstr::item_artifact_lavasuit.id (), &qfields::lavasuit_time, &qfields::lavasuit_finished, 30.0f, 60.0f}, // IID_SUIT, the lavasuit
+		{G->QVR_HS_RIGHT_UPPER_HOLSTER_, 0, &qfields::rad_time,        &qfields::radsuit_finished,      30.0f, 60.0f},  // IID_SUIT
+		{G->IID_WETSUIT_,                0, &qfields::wetsuit_time,    &qfields::wetsuit_finished,      30.0f, 60.0f},  // Hipnotic
+		{G->IID_EMPATHY_SHIELDS_,        0, &qfields::empathy_time,    &qfields::empathy_finished,      30.0f, 60.0f},  // Hipnotic
+	    // clang-format on
+	};
+	for (const VR_PowerupRow& r : rows)
+	{
+		if (E (item)->vr_itemId == r.id && (r.classname == 0 || QCPP_SEQ (E (item)->classname, Str (r.classname))))
+		{
+			out = r;
+			return true;
+		}
+	}
+	return false;
+}
+
+// The taker's effect from the table (nothing for an item without a row).
+void VR_Powerup_Give (Ent item, Ent taker)
+{
+	QCPP_VM ();
+	VR_PowerupRow r;
+	if (VR_Powerup_Row (item, r))
+	{
+		taker.set (r.time, 1.0f);
+		taker.set (r.finished, G->time + r.duration);
+	}
+}
+
+// Deathmatch's wait before the powerup comes back (60 s for an item without a row, as before).
+float VR_Powerup_Respawn (Ent item)
+{
+	QCPP_VM ();
+	VR_PowerupRow r;
+	return VR_Powerup_Row (item, r) ? r.dmRespawn : 60.0f;
+}
+
 // items.qc:1942
 void powerup_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::powerup_touch);
-	float t0;
 	int ternary, t1;
 	// item_taken = TRUE; // (itemTouch: its targets fire)
 	G->item_taken = G->TRUE_;
@@ -3692,24 +3765,9 @@ void powerup_touch ()
 		}
 		else
 		{
-			t0 = QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_invulnerability);
-			if (!QI (t0))
-			{
-				// (self.classname == "item_artifact_invisibility"))
-				t1 = QI (QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_invisibility));
-			}
-			if (t0 || QF (t1))
-			{
-				// self.nextthink = time + 60*5;
-				game::self ().set (&qfields::nextthink, G->time + 300.0f);
-				// else
-				// self.nextthink = time + 60;
-			}
-			else
-			{
-				game::self ().set (&qfields::nextthink, G->time + 60.0f);
-				// self.think = SUB_regen;
-			}
+			// the powerup table's wait (VR_Powerup_Respawn: 5 min for the pentagram and the ring, else 60 s)
+			game::self ().set (&qfields::nextthink, G->time + qc::VR_Powerup_Respawn (G->self));
+			// self.think = SUB_regen;
 			game::self ().set (&qfields::think, G->SUB_regen);
 			// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		}
@@ -3723,46 +3781,8 @@ void powerup_touch ()
 	qc::VR_ItemUtil_EntAddItem (G->other, E (G->self)->vr_itemId);
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
-	// if(self.classname == "item_artifact_envirosuit")
-	if (QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_envirosuit))
-	{
-		// other.rad_time = 1;
-		G->other.set (&qfields::rad_time, 1.0f);
-		// other.radsuit_finished = time + 30;
-		G->other.set (&qfields::radsuit_finished, G->time + 30.0f);
-	}
-	// if(self.classname == "item_artifact_lavasuit") // Dawn of the Machine (vr_mg3_items.qc)
-	if (QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_lavasuit))
-	{
-		// other.lavasuit_time = 1;
-		G->other.set (&qfields::lavasuit_time, 1.0f);
-		// other.lavasuit_finished = time + 30;
-		G->other.set (&qfields::lavasuit_finished, G->time + 30.0f);
-	}
-	// if(self.classname == "item_artifact_invulnerability")
-	if (QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_invulnerability))
-	{
-		// other.invincible_time = 1;
-		G->other.set (&qfields::invincible_time, 1.0f);
-		// other.invincible_finished = time + 30;
-		G->other.set (&qfields::invincible_finished, G->time + 30.0f);
-	}
-	// if(self.classname == "item_artifact_invisibility")
-	if (QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_invisibility))
-	{
-		// other.invisible_time = 1;
-		G->other.set (&qfields::invisible_time, 1.0f);
-		// other.invisible_finished = time + 30;
-		G->other.set (&qfields::invisible_finished, G->time + 30.0f);
-	}
-	// if(self.classname == "item_artifact_super_damage")
-	if (QCPP_SEQ (E (G->self)->classname, qstr::item_artifact_super_damage))
-	{
-		// other.super_time = 1;
-		G->other.set (&qfields::super_time, 1.0f);
-		// other.super_damage_finished = time + 30;
-		G->other.set (&qfields::super_damage_finished, G->time + 30.0f);
-	}
+	// the effect from the powerup table (VR_Powerup_Give: suits, pentagram, ring, quad, lavasuit)
+	qc::VR_Powerup_Give (G->self, G->other);
 	// };
 }
 

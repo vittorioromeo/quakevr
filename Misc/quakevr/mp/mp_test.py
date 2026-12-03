@@ -111,7 +111,7 @@ Tests:
     predictslide (B14) on e1m1, B 150 ms behind each way and 5% lost slides (vr_slide: the turning stick pulled
              down) running north: the slide in his moves, his corrections under a unit; twice, the second ended by a
              jump; at rest where the server has him.
-    sysgate  (systests) A hosts vrtesthall with B joined: vr_systems_test 74 on A, an armed grunt's gun drawn in A's
+    sysgate  (systests) A hosts vrtesthall with B joined: vr_systems_test 86 on A, an armed grunt's gun drawn in A's
              view: no drawn turn on its shot (vr_agrunt_shot_drawn is single player's); the thrown multipliers by kind.
     voice    (B10v) A's voice (a tone in place of his microphone) heard at B: in order through the jitter buffer,
              the tone kept, the delay under 250 ms (+ the added lag); nearer louder, the radio full; his volume,
@@ -8133,7 +8133,7 @@ SLIDE_LOSS = 0.05  # mp_predictslide: B's game packets lost, each way (with PRED
 
 def sysgate(s):
     """(systests; sysprefs, part A Armed 2) vr_agrunt_shot_drawn is single player's: A hosts vrtesthall (a listen
-    server, 4 slots) with B joined; vr_systems_test 74 on A (vr_sysprefs_test.cpp): an armed grunt ahead of A, its gun
+    server, 4 slots) with B joined; vr_systems_test 86 on A (vr_sysprefs_test.cpp): an armed grunt ahead of A, its gun
     drawn in A's view, one shot's hand set: no drawn turn applied, no shot counted on the drawn line (and the thrown
     damage multipliers' checks, each its own kind)."""
     srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1",
@@ -8141,7 +8141,7 @@ def sysgate(s):
     a.cmd("god; notarget")
     b.cmd("god; notarget")
     since = a.mark()
-    a.cmd("vr_systems_test 74")
+    a.cmd("vr_systems_test 86")
     _, line = a.wait(r"sysprefs_test: \d+ passed, \d+ failed", 60, since, "A's sysprefs_test verdict")
     for l in a.lines[since:]:
         if l.startswith("sysprefs_test:"):

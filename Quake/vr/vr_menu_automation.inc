@@ -1029,8 +1029,8 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_systems_test 42, any open floor ahead: a dagger, a sword and the shotgun with its bayonet, each dropped point down from a still hand (all alike: stuck or not by the same point rule), thrown point first at the floor (all stick) and dropped lying flat (none sticks) (the console: bladedrop's verdict)."),
         command("Magazine Out While Running", "vr_systems_test 21")
             .help("vr_systems_test 21, any open floor ahead: the nailgun's magazine let out with you still, then running, flat-screen then VR: the running one flies on with your motion and lands further ahead (the console: magmomtest's verdict)."),
-        command("Thrown Damage by Kind, Drawn Shot Line Gate", "map vrtesthall; god; notarget; vr_systems_test 74")
-            .help("vr_systems_test 74 (vrtesthall): a thrown gun's and a thrown barrel's damage: Thrown Weapons scales the gun only, "
+        command("Thrown Damage by Kind, Drawn Shot Line Gate", "map vrtesthall; god; notarget; vr_systems_test 86")
+            .help("vr_systems_test 86 (vrtesthall): a thrown gun's and a thrown barrel's damage: Thrown Weapons scales the gun only, "
                   "Thrown Props the barrel only; an armed grunt ahead, its gun drawn: one shot's hand takes the drawn line in "
                   "single player, none hosting a multiplayer game with a client joined (mp_test.py sysgate). Ends "
                   "\"sysprefs_test: N passed, M failed\"."),

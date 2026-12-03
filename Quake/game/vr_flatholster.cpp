@@ -180,6 +180,11 @@ void VR_FlatHolster_Swap (float hs, float hand)
 	I (OFS_RETURN) = qc::VR_Carry_Held (G->self, hand).ofs ();
 	if (I (OFS_RETURN) != G->world.ofs ())
 	{
+		// stowed as the headset stows it let go at a holster (VR_Hand_StowAt); refused only what it won't stow
+		if (qc::VR_Hand_StowAt (self, hand, Ent (I (OFS_RETURN))))
+		{
+			return;
+		}
 		// sprint(self, "That hand carries something: drop it first.\n");
 		qc::sprint (G->self, qstr::that_hand_carries_something_drop_it);
 		// dprint(sprintf("flat holsters: holster %g, hand %g: the hand carries something\n", hs, hand));
@@ -711,6 +716,11 @@ float VR_FlatHolster_KeyHandOk (float xHand)
 	I (OFS_RETURN) = qc::VR_Carry_Held (G->self, xHand).ofs ();
 	if (I (OFS_RETURN) != G->world.ofs ())
 	{
+		// stowed (VR_Hand_StowAt): the key's work done
+		if (qc::VR_Hand_StowAt (G->self, xHand, Ent (I (OFS_RETURN))))
+		{
+			return 0.0f;
+		}
 		// sprint(self, "That hand carries something: drop it first.\n");
 		qc::sprint (G->self, qstr::that_hand_carries_something_drop_it);
 		// return FALSE;
