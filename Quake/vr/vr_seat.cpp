@@ -46,6 +46,15 @@
 #include "vr_testkit.hpp"
 #include "vr_throw.hpp"
 #include "vr_visor.hpp"
+#include "vr_playergore.hpp"
+#include "vr_pouchitems.hpp"
+#include "vr_view.hpp"
+#include "progs.h"
+#include "server.h"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_2.hpp"
+#include "cvars/vr_cvars_weapon.hpp"
+#include "cvars/vr_cvars_toolgun.hpp"
 
 
 #include "SDL_gamecontroller.h"
@@ -472,7 +481,12 @@ bool noneMadeFrom(Seat& s, const Part first)
     for (int p = static_cast<int>(first); p < static_cast<int>(Part::Count); ++p)
     {
         const Part part = static_cast<Part>(p);
-        none = none && (s.parts[p].get() == nullptr || part == Part::AvatarSelf || part == Part::SelfCollide);
+        const bool made = s.parts[p].get() != nullptr && part != Part::AvatarSelf && part != Part::SelfCollide;
+        if (made)
+        {
+            Con_Printf("seat_test: seat %d has part %d (vr_seat.hpp's Part) made\n", s.index + 1, p);
+        }
+        none = none && !made;
     }
     return none;
 }
@@ -621,6 +635,75 @@ void testNet()
     check(apart, "the prediction's totals and the snapshots' interpolation: each seat's own part");
 }
 
+// sysseat (the systems audit's per-seat items): the player settings each seat's own (vr_2h_mode, the toolgun's, the
+// grips': the splitopts overlay), the ammo pouch's wobble springs, the blood on you and the arms' let-go each seat's
+// own parts, the server's map from a player to his local seat.
+void testSysseat()
+{
+    Seat& s0 = at(0);
+    Seat& s1 = at(1);
+    check(lookVar(&vr_2h_mode) && lookVar(&vr_toolgun_snap) && lookVar(&vr_toolgun_armed_armor) &&
+              lookVar(&vr_toolgun_brush_grid) && lookVar(&vr_weapon_anygrip_mode) && lookVar(&vr_flat_1h_axe),
+          "the grips' and the toolgun's settings are each seat's own (CVAR_SEATPREF)");
+    const float mode0 = vr_2h_mode.value;
+    const char* other = mode0 == 0.f ? "1" : "0";
+    {
+        const Scope in1(s1);
+        Cvar_Set("vr_2h_mode", other);
+        check(vr_2h_mode.value == Q_atof(other), "vr_2h_mode set as seat 1: seat 1's value while it is current");
+    }
+    check(vr_2h_mode.value == mode0 && Q_atof(lookString(1, &vr_2h_mode)) == Q_atof(other),
+          "seat 0's vr_2h_mode unchanged; seat 1 keeps its own");
+    {
+        const Scope in1(s1);
+        Cvar_SetValue("vr_2h_mode", mode0); // (seat 1's back as seat 0's: the test runs again the same)
+    }
+
+    // The pouch: seat 1's moved (its client's clock on), seat 0's springs as they were.
+    const glm::vec3 wobble0 = pouchitems::wobble();
+    {
+        const Scope     in1(s1);
+        const double    time1 = cl.time;
+        const glm::mat3 axes{1.f};
+        for (int i = 0; i < 4; i++)
+        {
+            cl.time = 100.0 + i / 72.0;
+            pouchitems::wobbleStep(glm::vec3{static_cast<float>(i * i) * 2.f, 0.f, 0.f}, axes, 1.f);
+        }
+        check(glm::length(pouchitems::wobble()) > 0.f, "seat 1's pouch moved: its rounds wobble");
+        cl.time = time1;
+    }
+    check(pouchitems::wobble() == wobble0, "seat 0's pouch's wobble unchanged by seat 1's");
+
+    const auto slot  = [](Seat& s, const Part p) { return s.parts[static_cast<int>(p)].get(); };
+    bool       apart = true;
+    for (const Part p : {Part::PouchWobble})
+    {
+        apart = apart && slot(s0, p) != nullptr && slot(s1, p) != nullptr && slot(s0, p) != slot(s1, p);
+    }
+    {
+        const Scope in1(s1);
+        check(playergore::ownWounds() == 0, "a fresh seat's own player has no wounds dripping");
+    }
+    (void)playergore::ownWounds();
+    apart = apart && slot(s0, Part::PlayerGore) && slot(s1, Part::PlayerGore) &&
+            slot(s0, Part::PlayerGore) != slot(s1, Part::PlayerGore);
+    check(apart, "the pouch's springs and the own player's wounds: each seat's own part");
+    check(&view::drawnWeaponOf(1, 1) != &view::drawnWeaponOf(0, 1) && avatar::embedArmGapCmOf(1, 1) == 0.f &&
+              avatar::embedArmGapCmOf(current().index, 1) == avatar::embedArmGapCm(1),
+          "the stab's drawn weapon and the arms' gap read for a seat's own (seat 1's: none drawn, none solved)");
+    if (sv.active && svs.maxclients >= 1 && svs.clients[0].active)
+    {
+        check(localSeatOf(NUM_FOR_EDICT(svs.clients[serverSlot(0) >= 0 ? serverSlot(0) : 0].edict)) == 0 &&
+                  localSeatOf(svs.maxclients + 1) == -1,
+              "the host's own player is seat 0's (localSeatOf), no player past the slots");
+    }
+    else
+    {
+        check(localSeatOf(1) == -1, "no server: no player is a local seat's (localSeatOf)");
+    }
+}
+
 // vr_seat_test [2]: phase 1's buttons, phase 2's bindings and devices; then (2, queued by the first) the queued binds'
 // seats and the verdict "seat_test: N passed, M failed". No map needed.
 void seatTest_f()
@@ -638,6 +721,7 @@ void seatTest_f()
     testFlat();
     testHands();
     testNet();
+    testSysseat();
 }
 
 } // namespace

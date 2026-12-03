@@ -16,6 +16,7 @@
 #include "gview/vr_kdtrig.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_dmgflags.h"
 
 namespace
 {
@@ -2391,7 +2392,7 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	if (!QI (t0))
 	{
 		// inflictor.classname == "vr_burn" || !VR_KdTrig_Can(targ))
-		t2 = QCPP_SEQ (E (inflictor)->classname, qstr::vr_burn);
+		t2 = qc::VR_Hit_NoImpulse (inflictor); // (sysdmg: by the hit's flags: a burn's tick, AD's flame)
 	}
 	t0 = t0 || t2;
 	if (!QI (t0))

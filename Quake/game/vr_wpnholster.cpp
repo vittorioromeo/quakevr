@@ -561,9 +561,9 @@ void forcegrabbable_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::forcegrabbable_touch);
-	float finalDmg, posDmgType, adjDmg, ternary_77505, pop, wasAlive, t2;
+	float finalDmg, adjDmg, wasAlive, t2;
 	int t1 = I (77513); // (read before written on a path: the VM's slot)
-	int ternary, ternary_77501, ternary_77504, thrower, t0;
+	int ternary, ternary_77504, thrower, t0;
 	glm::vec3 dir, v0;
 	// if(self.owner != world && other == self.owner)
 	t0 = QI (E (G->self)->owner != G->world);
@@ -630,27 +630,21 @@ void forcegrabbable_touch ()
 		t1 = QI (E (G->other)->takedamage);
 		if (QF (t0) && QF (t1))
 		{
-			// VR_SoundVaried(self, CHAN_AUTO, VR_Hit_Metal(other) ? impactsound(VR_MAT_METAL, VR_Hit_BlowKind(self, self.owner, VR_HIT_BLADE), VR_IMPACT_SOUND) : "fisthit.wav
-			t0 = QI (qc::VR_Hit_Metal (G->other) != 0.0f);
-			if (t0)
-			{
-				F (OFS_RETURN) = qc::VR_Hit_BlowKind (G->self, Ent (QI (E (G->self)->owner.bits ())), 6.0f);
-				t0 = QI (bi::impactsound (3.0f, F (OFS_RETURN), 0.0f).bits ());
-				ternary_77501 = t0;
-			}
-			else
-			{
-				ternary_77501 = qstr::fisthit_wav.id ();
-			}
-			qc::VR_SoundVaried (G->self, G->cVR_OffHand, Str (ternary_77501), 1.0f, G->TRUE_);
-			// VR_Blunt_HitLayer(self, CHAN_AUTO, other);
-			qc::VR_Blunt_HitLayer (G->self, G->cVR_OffHand, G->other);
-			// float posDmgType = PositionalDamage(other, self.origin, normalize(self.velocity));
-			posDmgType = qc::PositionalDamage (game::self (), G->other, E (G->self)->origin, qbi::normalize (E (G->self)->velocity));
-			// float adjDmg = finalDmg * PositionalDamageFactor(posDmgType);
-			adjDmg = finalDmg * qc::PositionalDamageFactor (posDmgType);
-			// spawn_touchblood(adjDmg);
-			qc::spawn_touchblood (game::self (), adjDmg);
+			// systhrow (sysauditB top 3): the one strike of a thrown or flung thing, a prop's too (vr_carry.cpp
+			// VR_Thrown_Strike): the zone (head vs body), the target's material (no blood from a crate), its sound, the
+			// dismember and decap rules, and now a stagger by its momentum (a thrown weapon never staggered)
+			// entity thrower = VR_Throw_Thrower(self); // (its owner; past vr_throw_self_grace the player who threw it)
+			thrower = qc::VR_Throw_Thrower (G->self).ofs ();
+			// float wasAlive = other.health > 0 && !other.vr_corpse && !other.vr_corpse_dying;
+			wasAlive = E (G->other)->health > 0.0f && !E (G->other)->vr_corpse && !E (G->other)->vr_corpse_dying;
+			const bool bladeFirst = G->vr_throw_bladestuck != 0.0f || qc::VR_Throw_PointFirst (G->self, G->other) != 0.0f;
+			adjDmg = qc::VR_Thrown_Strike (G->self,
+			                               G->other,
+			                               Ent (thrower),
+			                               finalDmg,
+			                               bladeFirst ? 6.0f : 9.0f, // VR_HIT_BLADE, VR_HIT_BASH
+			                               qc::VR_Thrown_Mass (G->self),
+			                               qbi::vlen (E (G->self)->velocity));
 			// self.netname != "" ? self.netname : self.classname, other.classname, vlen(self.velocity),
 			if (QI (QCPP_SNE (E (G->self)->netname, qstr::empty)))
 			{
@@ -669,53 +663,18 @@ void forcegrabbable_touch ()
 			bi::dprint (
 			    bi::sprintf (qstr::throw_hit_s_into_s_at_2, ternary_77504, E (G->other)->classname.bits (), t0, t1, t2, adjDmg, finalDmg));
 			// dprint(sprintf(" hands %g: x%.2f)\n", self.vr_throw_2h ? 2 : 1, VR_Thrown_2hMult(self)));
-			if (E (G->self)->vr_throw_2h != 0.0f)
-			{
-				ternary_77505 = 2.0f;
-			}
-			else
-			{
-				ternary_77505 = 1.0f;
-			}
-			F (OFS_RETURN) = qc::VR_Thrown_2hMult (G->self);
-			bi::dprint (bi::sprintf (qstr::hands_g_x_2f_nl, ternary_77505, F (OFS_RETURN)));
-			// entity thrower = VR_Throw_Thrower(self); // (its owner; past vr_throw_self_grace the player who threw it)
-			thrower = qc::VR_Throw_Thrower (G->self).ofs ();
+			bi::dprint (bi::sprintf (qstr::hands_g_x_2f_nl,
+			                         E (G->self)->vr_throw_2h != 0.0f ? 2.0f : 1.0f,
+			                         qc::VR_Thrown_2hMult (G->self)));
 			// if(other == thrower)
 			if (G->other.ofs () == thrower)
 			{
-				// self.classname, vlen(self.velocity), time - self.carry_letgo_time, adjDmg));
-				F (OFS_RETURN) = qbi::vlen (E (G->self)->velocity);
 				bi::dprint (bi::sprintf (qstr::throw_s_fell_on_its_thrower,
 				                         E (G->self)->classname.bits (),
-				                         F (OFS_RETURN),
+				                         qbi::vlen (E (G->self)->velocity),
 				                         G->time - E (G->self)->carry_letgo_time,
 				                         adjDmg));
 			}
-			// float pop = VR_Dismember_ThrownArm(other, self, thrower, adjDmg); // VR: a heavy blunt thing at the head pops it if it kills (vr_decap.qc)
-			pop = qc::VR_Dismember_ThrownArm (G->other, G->self, Ent (thrower), adjDmg);
-			// float wasAlive = other.health > 0 && !other.vr_corpse && !other.vr_corpse_dying;
-			t0 = QI (E (G->other)->health > 0.0f);
-			if (t0)
-			{
-				t1 = QI (!E (G->other)->vr_corpse);
-			}
-			t0 = QI (QF (t0) && QF (t1));
-			if (t0)
-			{
-				t1 = QI (!E (G->other)->vr_corpse_dying);
-			}
-			wasAlive = QF (t0) && QF (t1);
-			// vr_throw_bladein = (vr_throw_bladestuck || VR_Throw_PointFirst(self, other));
-			if (!(G->vr_throw_bladestuck != 0.0f))
-			{
-				F (OFS_RETURN) = qc::VR_Throw_PointFirst (G->self, G->other);
-			}
-			G->vr_throw_bladein = G->vr_throw_bladestuck || F (OFS_RETURN);
-			// VR_Decap_Damage(other, self, thrower, adjDmg, pop);
-			qc::VR_Decap_Damage (G->other, G->self, Ent (thrower), adjDmg, pop);
-			// vr_throw_bladein = FALSE;
-			G->vr_throw_bladein = G->cVR_OffHand;
 			// if(wasAlive && (other.health <= 0 || other.vr_corpse || other.vr_corpse_dying))
 			t0 = QI (wasAlive != 0.0f);
 			if (t0)
@@ -2232,7 +2191,7 @@ glm::vec3 VRThrowSpinCapped (glm::vec3 xAVel)
 }
 
 // vr_wpnholster.qc:1038
-glm::vec3 VR_Throw_WeaponVel (float xWeapon, float xWeaponFlags, glm::vec3 xVel, glm::vec3 xFlick, float xHands)
+glm::vec3 VR_Throw_WeaponVel (float xWeapon, float xWeaponFlags, glm::vec3 xVel, glm::vec3 xFlick, float xHands, Ent xInst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Throw_WeaponVel);
@@ -2243,7 +2202,9 @@ glm::vec3 VR_Throw_WeaponVel (float xWeapon, float xWeaponFlags, glm::vec3 xVel,
 	t0 = t0 * qbi::cvar_hget (G->cvarh_vr_throw_weight_influence);
 	weight = 1.0f + t0;
 	// float throwMass = weaponvalue(WeaponIdToModel(xWeapon, xWeaponFlags), "w_mass");
-	throwMass = bi::weaponvalue (Str (QI (qc::WeaponIdToModel (xWeapon, xWeaponFlags).bits ())), qstr::w_mass);
+	// (systhrow, sysauditB Thrown 6: AD_WeaponModel, an upgraded AD weapon's own model's mass: the one it hits with;
+	// xInst its record, world: the base model's, as before)
+	throwMass = bi::weaponvalue (qc::AD_WeaponModel (xWeapon, xWeaponFlags, xInst), qstr::w_mass);
 	// return throwvelocity(xVel, xFlick, throwMass, xHands) * VRMetersToUnits() * weight *
 	v0 = bi::throwvelocity (xVel, xFlick, throwMass, xHands);
 	v0 = v0 * qc::VRMetersToUnits ();
@@ -2252,6 +2213,10 @@ glm::vec3 VR_Throw_WeaponVel (float xWeapon, float xWeaponFlags, glm::vec3 xVel,
 	v0 = v0 * qbi::cvar_hget (G->cvarh_vr_weapon_throw_velocity_mult);
 	return v0;
 }
+glm::vec3 VR_Throw_WeaponVel (float xWeapon, float xWeaponFlags, glm::vec3 xVel, glm::vec3 xFlick, float xHands)
+{
+	return VR_Throw_WeaponVel (xWeapon, xWeaponFlags, xVel, xFlick, xHands, Ent ());
+}
 
 // vr_wpnholster.qc:1052
 void DropWeaponInHandScaled (Ent self, Ent ent, float xHand, float xWeapon, float xWeaponFlags, float xVelScale)
@@ -2259,9 +2224,9 @@ void DropWeaponInHandScaled (Ent self, Ent ent, float xHand, float xWeapon, floa
 	QCPP_VM ();
 	const FnFrame frame (fnum::DropWeaponInHandScaled);
 	float twoHThrowVelMult, throwHands, throwMass, throwGravity, age, sawRuns, gravityScale, spinRate, spinCos, ternary,
-	    spinOff, t4, t5, t9, t13, t17, t18, t19, t26;
+	    spinOff, t4, t5, t17, t18, t19, t26;
 	int inst, thrown;
-	glm::vec3 throwVel, throwFlick, asThrown, throwVelUnits, handNow, origin, throwRot, revAt, carriedAt, v4, v10, v27, v30;
+	glm::vec3 throwVel, throwFlick, asThrown, throwVelUnits, handNow, origin, throwRot, revAt, carriedAt, v27, v30;
 	// if(VRIsHandWeaponless(ent, xHand))
 	t5 = E (ent)->weapon2 * (xHand == G->cVR_OffHand);
 	if ((((E (ent)->weapon * (xHand != G->cVR_OffHand)) + t5) == 0.0f) != 0.0f)
@@ -2285,24 +2250,10 @@ void DropWeaponInHandScaled (Ent self, Ent ent, float xHand, float xWeapon, floa
 	{
 		// twoHThrowVelMult = cvar_hget(cvarh_vr_2h_throw_velocity_mult);
 		twoHThrowVelMult = qbi::cvar_hget (G->cvarh_vr_2h_throw_velocity_mult);
-		// throwVel = VRGetHandThrowVel(xHand) + VRGetHandThrowVel(VRGetOtherHand(xHand));
-		v4 = (self->handthrowvel * float (xHand != G->cVR_OffHand)) +
-		     (self->offhandthrowvel * float (xHand == G->cVR_OffHand));
-		t9 = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
-		throwVel = v4 + ((self->handthrowvel * float (t9 != G->cVR_OffHand)) +
-		                 (self->offhandthrowvel * float (t9 == G->cVR_OffHand)));
-		// throwVel /= 2.0;
-		throwVel = throwVel * 0.5f;
-		// throwVel *= twoHThrowVelMult;
-		throwVel = throwVel * twoHThrowVelMult;
+		// throwVel = (VRGetHandThrowVel(xHand) + VRGetHandThrowVel(VRGetOtherHand(xHand))) / 2 * twoHThrowVelMult;
 		// throwFlick = (VRGetHandThrowFlick(xHand) + VRGetHandThrowFlick(VRGetOtherHand(xHand))) * 0.5 * twoHThrowVelMult;
-		v10 = (self->handthrowflick * float (xHand != G->cVR_OffHand)) +
-		      (self->offhandthrowflick * float (xHand == G->cVR_OffHand));
-		t13 = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
-		throwFlick = ((v10 + ((self->handthrowflick * float (t13 != G->cVR_OffHand)) +
-		                      (self->offhandthrowflick * float (t13 == G->cVR_OffHand)))) *
-		              0.5f) *
-		             twoHThrowVelMult;
+		// (systhrow, sysauditB Thrown 5: the one two-hand throw model, a prop's too: VR_Throw_HandsVel)
+		throwVel = qc::VR_Throw_HandsVel (self, xHand, 2.0f, twoHThrowVelMult, throwFlick);
 		// throwHands = 2;
 		throwHands = 2.0f;
 		// else
@@ -2311,12 +2262,8 @@ void DropWeaponInHandScaled (Ent self, Ent ent, float xHand, float xWeapon, floa
 	else
 	{
 		twoHThrowVelMult = 1.0f;
-		// throwVel = VRGetHandThrowVel(xHand);
-		throwVel = (self->handthrowvel * float (xHand != G->cVR_OffHand)) +
-		           (self->offhandthrowvel * float (xHand == G->cVR_OffHand));
-		// throwFlick = VRGetHandThrowFlick(xHand);
-		throwFlick = (self->handthrowflick * float (xHand != G->cVR_OffHand)) +
-		             (self->offhandthrowflick * float (xHand == G->cVR_OffHand));
+		// throwVel = VRGetHandThrowVel(xHand); throwFlick = VRGetHandThrowFlick(xHand);
+		throwVel = qc::VR_Throw_HandsVel (self, xHand, 1.0f, 1.0f, throwFlick);
 		// wpnstate2: not let go of now (a swap, a disarm, a scripted drop): the hand's own motion, not its last release's
 		if (qc::VR_Throw_Stale (self, xHand) != 0.0f)
 		{
@@ -2325,9 +2272,10 @@ void DropWeaponInHandScaled (Ent self, Ent ent, float xHand, float xWeapon, floa
 		}
 		// float throwMass = weaponvalue(WeaponIdToModel(xWeapon, xWeaponFlags), "w_mass");
 	}
-	throwMass = bi::weaponvalue (Str (QI (qc::WeaponIdToModel (xWeapon, xWeaponFlags).bits ())), qstr::w_mass);
+	// (systhrow, sysauditB Thrown 6: an upgraded AD weapon's own model, the one it flies and hits with: CreateThrownWeapon)
+	throwMass = bi::weaponvalue (qc::AD_WeaponModel (xWeapon, xWeaponFlags, Ent (inst)), qstr::w_mass);
 	// vector asThrown = VR_Throw_WeaponVel(xWeapon, xWeaponFlags, throwVel, throwFlick, throwHands);
-	asThrown = qc::VR_Throw_WeaponVel (xWeapon, xWeaponFlags, throwVel, throwFlick, throwHands);
+	asThrown = qc::VR_Throw_WeaponVel (xWeapon, xWeaponFlags, throwVel, throwFlick, throwHands, Ent (inst));
 	// vector throwVelUnits = asThrown * xVelScale;
 	throwVelUnits = asThrown * xVelScale;
 	// float throwGravity = VR_Throw_Gravity();

@@ -522,12 +522,15 @@ float VR_Knockdown_MakeRoom (Ent xFor)
 				}
 				// alive.health = -1;
 				Ent (alive).set (&qfields::health, -1.0f);
+				// (sysdmg, A Damage 12: the cull's kill counts for whoever it fought, the one that knocked it down (a
+				// player's or a monster's), by T_Kill's tail; the world's only when it fought none)
+				const Ent cullBy = (int)E (E (alive)->enemy)->flags & (8 | 32) ? E (alive)->enemy : G->world;
 				// if(!VR_AD_NeckSnapKilled(alive, world))
-				t0 = qc::VR_AD_NeckSnapKilled (Ent (alive), G->world);
+				t0 = qc::VR_AD_NeckSnapKilled (Ent (alive), cullBy);
 				if (!QI (t0))
 				{
 					// Killed(alive, world);
-					qc::Killed (Ent (alive), G->world);
+					qc::T_Kill (Ent (alive), G->world, cullBy, 0.0f);
 				}
 				// if(alive.modelindex) // (not gone already: its death code may remove it)
 				if (E (alive)->modelindex != 0.0f)

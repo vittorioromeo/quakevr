@@ -10,6 +10,7 @@
 #include "gview/vr_foegrab_throw.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_mgroups.hpp"
 
 namespace
 {
@@ -46,11 +47,6 @@ constexpr game::StrImm its_neck_holds {63923}; // "its neck holds"
 constexpr game::StrImm its_ragdoll_held {63930}; // "its ragdoll held"
 constexpr game::StrImm knocked_down {58549}; // "knocked down"
 constexpr game::StrImm lifted {63920}; // "lifted"
-constexpr game::StrImm monster_scourge {53656}; // "monster_scourge"
-constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
-constexpr game::StrImm monster_slime {56476}; // "monster_slime"
-constexpr game::StrImm monster_super_wrath {53774}; // "monster_super_wrath"
-constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
 constexpr game::StrImm neck_snapped {63922}; // "neck snapped"
 constexpr game::StrImm necksnap_s_s_neck_holds_its {63927}; // "necksnap: %s's neck holds (its monster group's Neck Snap ..."
 constexpr game::StrImm necksnap_s_s_neck_snapped_s {63928}; // "necksnap: %s's neck snapped (%s, %s), %s; killed: %g mons..."
@@ -78,18 +74,12 @@ float VR_FoeGrab_ThrowMassTier (Ent m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_ThrowMassTier);
 	float mass;
-	int c;
 	bool t0;
-	// string c = m.classname;
-	c = E (m)->classname.id ();
-	// if(c == "monster_shalrath" || c == "monster_super_wrath" || c == "monster_tarbaby" || c == "monster_slime" ||
-	t0 = QCPP_SEQ (c, qstr::monster_shalrath) || QCPP_SEQ (c, qstr::monster_super_wrath);
-	t0 = t0 || QCPP_SEQ (c, qstr::monster_tarbaby);
-	t0 = t0 || QCPP_SEQ (c, qstr::monster_slime);
-	// c == "monster_scourge")
-	if (t0 || QCPP_SEQ (c, qstr::monster_scourge))
+	// systhrow (sysauditB Thrown 8): never thrown is the monster's own field, its monster group's Two-Hand Throw
+	// (groups.txt `throw` 0: Vores, Spawns, Wraiths, Machines... ), by mass too; was five classnames here (the
+	// shalrath, super wrath, tarbaby, slime and scourge: all in a never group)
+	if (qvr::mgroups::value (m.ed (), qvr::mgroups::Param::Throw) <= 0.0f)
 	{
-		// return 2;
 		return 2.0f;
 	}
 	// float mass = VR_Grapple_MonsterMass(m);
@@ -112,15 +102,27 @@ float VR_FoeGrab_ThrowMassTier (Ent m)
 	return 2.0f;
 }
 
+// systhrow (sysauditB Thrown 8): a thrown foe's launch towards `xYaw` (decls/vr.h): along the throw at the hands' own speed
+// (xHandSpeed m/s: the engine's two hands, vr_foegrab.cpp throwDown) when faster than vr_foegrab_throw_push, else the push
+// (was the push always), and vr_foegrab_throw_lift up. Uses makevectors.
+glm::vec3 VR_FoeGrab_LaunchVel (float xYaw, float xHandSpeed)
+{
+	QCPP_VM ();
+	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * xYaw);
+	const float push = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_throw_push));
+	const float lift = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_throw_lift));
+	return G->v_forward * qbi::max_ (push, xHandSpeed * qc::VRMetersToUnits ()) + glm::vec3 (0.0f, 0.0f, lift);
+}
+
 // vr_foegrab_throw.qc:40
-float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier)
+float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier, float xHandSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_Throw);
 	float t1 = F (86398); // (read before written on a path: the VM's slot)
 	float tier, ternary, dummy, full, ternary_77506, ternary_77507, left, ternary_77509, share, ternary_77511, result,
 	    ternary_77516, t0;
-	glm::vec3 was, at, v0, v1;
+	glm::vec3 was, at;
 	// float tier = xTier < 0 ? VR_FoeGrab_ThrowMassTier(m) : xTier;
 	if (xTier < 0.0f)
 	{
@@ -230,14 +232,11 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier)
 			}
 			else
 			{
-				bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * xYaw);
 				// vector was = m.velocity;
 				was = E (m)->velocity;
 				// m.velocity = v_forward * max(0, cvar_hget(cvarh_vr_foegrab_throw_push)) +
-				v0 = G->v_forward * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_throw_push));
 				// '0 0 1' * max(0, cvar_hget(cvarh_vr_foegrab_throw_lift));
-				v1 = glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_throw_lift));
-				m.set (&qfields::velocity, v0 + v1);
+				m.set (&qfields::velocity, qc::VR_FoeGrab_LaunchVel (xYaw, xHandSpeed));
 				// result = VR_Knockdown_Start(m) ? 1 : -2;
 				t0 = qc::VR_Knockdown_Start (m) != 0.0f;
 				if (QI (t0))
@@ -652,8 +651,8 @@ float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 			// m.th_die = VR_Decap_ZombieDie; // (its death code gibs it)
 			m.set (&qfields::th_die, G->VR_Decap_ZombieDie);
 		}
-		// Killed(m, self);
-		qc::Killed (m, G->self);
+		// Killed(m, self); (sysdmg, A Damage 12: the kill tail too: T_Kill)
+		qc::T_Kill (m, G->self, G->self, 1.0f);
 	}
 	// m.vr_death_hit = 1; // (its ragdoll, made later standing, collapses)
 	m.set (&qfields::vr_death_hit, 1.0f);
@@ -702,7 +701,7 @@ void VR_FoeGrab_ThrowMassTier ()
 void VR_FoeGrab_Throw ()
 {
 	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FoeGrab_Throw (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
+	F (OFS_RETURN) = qc::VR_FoeGrab_Throw (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
 }
 void VR_FoeGrab_HandOver ()
 {

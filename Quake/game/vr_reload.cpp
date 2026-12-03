@@ -1594,6 +1594,26 @@ void VR_Reload_Impact (Ent self, float xSpeed)
 	const FnFrame frame (fnum::VR_Reload_Impact);
 	float k, t0, t1;
 	int ternary, ternary_77502;
+	// systhrow (sysauditB Reloading 10): a magazine dropped or thrown (not a loose round) sounds as it lands, its kind's
+	// impact (a metal magazine's, a cell's); was silent. Its small damage is a light prop's (ROUND23 "Thrown magazines hit
+	// as light props": VR_Prop_Flung, now the one strike VR_Thrown_Strike), not added here.
+	if (self->vr_ammo_wid != 0.0f && self->vr_ammo_front == 0.0f)
+	{
+		constexpr float soundSpeed = 1.0f; // m/s: a magazine landing slower is silent
+		if (xSpeed < soundSpeed || G->time < self->vr_ammo_tink + 0.12f)
+		{
+			return;
+		}
+		self.set (&qfields::vr_ammo_tink, G->time);
+		// its kind: a cell (plasma, lava: a light tink, a round's) or a metal magazine (bullets, nails: the impact table's
+		// bash on metal, a round's tink if it has none)
+		const bool cell = self->vr_ammo_aid == G->AID_PLASMA_ || self->vr_ammo_aid == G->AID_LAVA_NAILS_;
+		const Str metal = cell ? qstr::empty : bi::impactsound (3.0f, 9.0f, 0.0f); // VR_MAT_METAL, VR_HIT_BASH
+		const Str snd = QCPP_SNE (metal, qstr::empty) ? metal : (cell ? qstr::vr_shell_tink2_wav : qstr::vr_shell_tink1_wav);
+		const float volume = qbi::min_ (1.0f, (0.3f + xSpeed * 0.12f) * qbi::cvar_hget (G->cvarh_vr_reload_volume));
+		qc::sound (self, 0.0f, snd, volume, 1.0f); // CHAN_AUTO, ATTN_NORM
+		return;
+	}
 	// if(self.vr_ammo_wid || self.vr_ammo_front || xSpeed < 0.6 || time < self.vr_ammo_tink + 0.12)
 	t0 = self->vr_ammo_wid;
 	t0 = t0 || self->vr_ammo_front;

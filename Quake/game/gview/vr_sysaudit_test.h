@@ -10,10 +10,19 @@ struct qgv_vr_sysaudit_test
 	int _0[28];
 	game::Ent self; // 28
 	game::Ent other; // 29
-	int _30[4816];
+	game::Ent world; // 30
+	float time; // 31
+	int _32[10];
+	float killed_monsters; // 42
+	int _43[4803];
 	float IsExplosionDamage; // 4846
 	int _4847[257];
 	game::Fn knight_die; // 5104
+	int _5105[409];
+	game::Fn SUB_Null; // 5514
+	int _5515[9659];
+	glm::vec3 vr_teeth_mouth; // 15174
+	glm::vec3 vr_teeth_facing; // 15177
 };
 
 #endif

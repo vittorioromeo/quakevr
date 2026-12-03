@@ -42,6 +42,18 @@ float VR_Hit_Class (game::Ent, game::Ent);
 float VR_Hit_Bleeds (game::Ent, game::Ent);
 float VR_Hit_TargetBleeds (game::Ent);
 float VR_Hit_Statue (game::Ent); // (combat.cpp, sysaudit2; C++ only, no table line)
+// sysdmg (combat.cpp; C++ only, no table lines): what a hit is (dmgf:: flags, vr_dmgflags.h), who it counts for, the
+// one post-hit and the one outright kill
+int VR_Hit_InflictorFlags (game::Ent inflictor);
+int VR_Hit_Flags (game::Ent inflictor, game::Ent attacker);
+bool VR_Hit_NoImpulse (game::Ent inflictor);
+bool VR_Hit_BodyBlow (game::Ent targ, game::Ent inflictor, game::Ent attacker);
+game::Ent VR_Instigator (game::Ent e);
+void VR_Instigator_Note (game::Ent e, game::Ent by);
+float VR_PostHit (game::Ent targ, game::Ent inflictor, game::Ent attacker, float take, float isVRMelee, bool knockdowns);
+void T_Kill (game::Ent targ, game::Ent inflictor, game::Ent attacker, float isVRMelee);
+void VR_Teeth_BluntHit (game::Ent targ, game::Ent inflictor, game::Ent attacker, float take);
+int VR_Teeth_BluntHits (); // (the count of faces it struck: a test reads it)
 float VR_Hit_ShotKind (game::Ent, game::Ent, float);
 float VR_Hit_BlowKind (game::Ent, game::Ent, float);
 float VR_Corpse_Damage (game::Ent, game::Ent, game::Ent, float);

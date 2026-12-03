@@ -26,8 +26,7 @@ struct qgv_vr_armedgrunt_shot
 	float TRUE_; // 617
 	int _618[1];
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _620[13];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	float AID_LAVA_NAILS_; // 634
 	int _635[4];

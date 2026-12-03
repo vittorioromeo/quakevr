@@ -38,6 +38,7 @@
 #include "vr_particles.hpp"
 #include "vr_progs.hpp"
 #include "vr_random.hpp"
+#include "vr_seat.hpp"
 #include "vr_selfshot.hpp"
 #include "vr_testkit.hpp"
 #include "vr_units.hpp"
@@ -63,7 +64,6 @@ struct Pose
     int                frame{-1};
     selfshot::Capsules caps;
 };
-Pose pose;
 
 // Another player's copy's capsules (selfshot::buildCopy), built once a frame for the last one asked.
 struct CopyPose
@@ -79,9 +79,20 @@ CopyPose copyPose;
 
 // Your last four wounds' spots (the drips').
 constexpr int maxWounds = 4;
-Spot          wounds[maxWounds];
-int           woundCount = 0, woundNext = 0;
-float         pending = 0.f; // drops owed
+// sysseat (part A top 9): each seat's own player's: his capsules this frame, his wounds' spots, the drops owed, when
+// his drips last stepped (each splitscreen seat's player bleeds from his own body, as seat 1's does).
+struct You
+{
+    Pose   pose;
+    Spot   wounds[maxWounds];
+    int    woundCount{0}, woundNext{0};
+    float  pending{0.f}; // drops owed
+    double lastTime{-1.0};
+};
+[[nodiscard]] You& you()
+{
+    return seat::part<You>(seat::current(), seat::Part::PlayerGore);
+}
 
 // Another player's (mpopen): his last four wounds' spots on his copy, dripping until `until` (cl.time) at the rate of
 // half his health lost; his health is not known here.
@@ -112,7 +123,6 @@ struct Counters
 Counters counters;
 
 za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds()) ^ 0x9e3779b97f4a7c15ull};
-double               lastTime   = -1.0;
 const qmodel_t*      lastWorld  = nullptr;
 float                testChance = 0.f; // the test's stream chance (0: the tunable's)
 
@@ -123,14 +133,14 @@ float                testChance = 0.f; // the test's stream chance (0: the tunab
 
 [[nodiscard]] const selfshot::Capsules& capsules()
 {
-    if (pose.frame != host_framecount)
+    if (you().pose.frame != host_framecount)
     {
-        pose.frame = host_framecount;
+        you().pose.frame = host_framecount;
         entity_t* own[3]{};
         view::woundTargets(own);
-        pose.caps = selfshot::build(own);
+        you().pose.caps = selfshot::build(own);
     }
-    return pose.caps;
+    return you().pose.caps;
 }
 
 [[nodiscard]] bool isOther(int ent)
@@ -279,27 +289,28 @@ void drip(float dt)
     {
         if (health <= 0 || health >= 100)
         {
-            woundCount = woundNext = 0; // (healed, or dead: a new life starts clean)
+            you().woundCount = you().woundNext = 0; // (healed, or dead: a new life starts clean)
         }
-        pending = 0.f;
+        you().pending = 0.f;
         return;
     }
-    if (woundCount == 0 || !on(Effect::Drips))
+    if (you().woundCount == 0 || !on(Effect::Drips))
     {
-        pending = 0.f;
+        you().pending = 0.f;
         return;
     }
     const float lost  = za::clamp(1.f - static_cast<float>(health) / 100.f, 0.f, 1.f);
     const float least = za::clamp(vr_drips_blood_min.value, 0.f, 1.f);
     const float rate  = za::clamp(vr_drips_blood_rate.value, 0.f, 20.f) *
                         za::clamp(vr_player_gore_drip_rate.value, 0.f, 10.f) * (least + (1.f - least) * lost);
-    pending           = za::min(pending + rate * dt * vrand::range(rng, 0.5f, 1.5f), 3.f);
-    while (pending >= 1.f)
+    you().pending     = za::min(you().pending + rate * dt * vrand::range(rng, 0.5f, 1.5f), 3.f);
+    while (you().pending >= 1.f)
     {
-        pending -= 1.f;
-        const int i = za::min(woundCount - 1, static_cast<int>(vrand::range(rng, 0.f, static_cast<float>(woundCount))));
+        you().pending -= 1.f;
+        const int i = za::min(you().woundCount - 1,
+                              static_cast<int>(vrand::range(rng, 0.f, static_cast<float>(you().woundCount))));
         glm::vec3 at, n;
-        if (!where(wounds[i], at, n))
+        if (!where(you().wounds[i], at, n))
         {
             continue;
         }
@@ -528,7 +539,7 @@ void testStep()
                        "drips while hurt (health %d): %d drops in 3 s (%d spots, %d skipped by the eyes)",
                        cl.stats[STAT_HEALTH],
                        counters.drips - test.at0.drips,
-                       woundCount,
+                       you().woundCount,
                        counters.eyeSkips);
             check(cl.stats[STAT_HEALTH] < 100 && counters.drips - test.at0.drips >= 2, line);
             // By the default (Eye Clearance 0, his 2026-11-10): a splash right at the eyes still makes drops. With a
@@ -553,12 +564,12 @@ void testStep()
             q_strlcpy(saved, vr_player_gore.string, sizeof(saved));
             Cvar_Set("vr_player_gore", "0");
             const Counters c0 = counters;
-            if (woundCount > 0)
+            if (you().woundCount > 0)
             {
                 glm::vec3 at, n;
-                if (where(wounds[0], at, n))
+                if (where(you().wounds[0], at, n))
                 {
-                    onWound(at, n, -n, wounds[0].part, 1, 20);
+                    onWound(at, n, -n, you().wounds[0].part, 1, 20);
                 }
             }
             check(counters.wounds == c0.wounds && counters.streams == c0.streams && counters.splashDrops == c0.splashDrops,
@@ -583,7 +594,7 @@ void playergoreTest_f()
 void info_f()
 {
     Con_Printf(
-        "player gore (vr_player_gore %d: streams %d, drips %d, splash %d): %d wounds bound, %d streams opened (%d "
+        "player gore (vr_player_gore %d: streams %d, drips %d, splash %d): %d you().wounds bound, %d streams opened (%d "
         "pouring), %d splash drops, %d drips, %d near the eyes skipped; %d spots kept\n",
         static_cast<int>(vr_player_gore.value),
         on(Effect::Streams),
@@ -595,21 +606,21 @@ void info_f()
         counters.splashDrops,
         counters.drips,
         counters.eyeSkips,
-        woundCount);
-    for (int i = 0; i < woundCount; i++)
+        you().woundCount);
+    for (int i = 0; i < you().woundCount; i++)
     {
         glm::vec3  at, n;
-        const bool drawn = where(wounds[i], at, n);
+        const bool drawn = where(you().wounds[i], at, n);
         Con_Printf("  spot %d: part %d, along %.2f, offset %.2f %.2f%s\n",
                    i,
-                   wounds[i].part,
-                   static_cast<double>(wounds[i].along),
-                   static_cast<double>(wounds[i].offset.x),
-                   static_cast<double>(wounds[i].offset.y),
+                   you().wounds[i].part,
+                   static_cast<double>(you().wounds[i].along),
+                   static_cast<double>(you().wounds[i].offset.x),
+                   static_cast<double>(you().wounds[i].offset.y),
                    drawn ? "" : " (not drawn)");
     }
     // (mpopen) other players' gore on their copies; one line, the multiplayer checks read it
-    Con_Printf("player gore others: %d wounds bound, %d streams opened (%d pouring), %d drips, %d bleeding\n",
+    Con_Printf("player gore others: %d you().wounds bound, %d streams opened (%d pouring), %d drips, %d bleeding\n",
                counters.otherWounds,
                counters.otherStreams,
                bloodstream::otherStreams(),
@@ -724,9 +735,10 @@ bool nearEyesBy(const glm::vec3& p, float clearM)
     return (flat < clear && p.z > eyes.z - clear) || (flat < 0.6f * mToU() && p.z > eyes.z);
 }
 
-void onWound(const glm::vec3& at, const glm::vec3& n, const glm::vec3& way, int part, int kind, int amount, int ent)
+void onWound(const glm::vec3& at, const glm::vec3& n, const glm::vec3& way, int part, int kind, int amount, int ent, unsigned effects)
 {
-    const bool streams = on(Effect::Streams), drips = on(Effect::Drips), splashes = on(Effect::Splash);
+    const auto wanted  = [&](const Effect e) { return (effects & (1u << static_cast<int>(e))) != 0u && on(e); };
+    const bool streams = wanted(Effect::Streams), drips = wanted(Effect::Drips), splashes = wanted(Effect::Splash);
     if (!streams && !drips && !splashes)
     {
         return;
@@ -756,9 +768,10 @@ void onWound(const glm::vec3& at, const glm::vec3& n, const glm::vec3& way, int 
         }
         else
         {
-            wounds[woundNext] = spot;
-            woundNext         = (woundNext + 1) % maxWounds;
-            woundCount        = za::min(woundCount + 1, maxWounds);
+            You& y                = you();
+            y.wounds[y.woundNext] = spot;
+            y.woundNext           = (y.woundNext + 1) % maxWounds;
+            y.woundCount          = za::min(y.woundCount + 1, maxWounds);
         }
     }
     if (splashes && bleeds)
@@ -791,6 +804,23 @@ int othersBleeding()
     return n;
 }
 
+namespace
+{
+// The current seat's own player's drips stepped by the time since his last (s, 0 the first or after a gap).
+float stepOwn()
+{
+    You&   y   = you();
+    double dtd = y.lastTime < 0.0 ? 0.0 : cl.time - y.lastTime;
+    y.lastTime = cl.time;
+    if (dtd < 0.0 || dtd > 0.25)
+    {
+        dtd = 0.0;
+    }
+    drip(static_cast<float>(dtd));
+    return static_cast<float>(dtd);
+}
+} // namespace
+
 void frame()
 {
     if (cl.worldmodel != lastWorld)
@@ -806,23 +836,37 @@ void frame()
     {
         return;
     }
-    double dtd = lastTime < 0.0 ? 0.0 : cl.time - lastTime;
-    lastTime   = cl.time;
-    if (dtd < 0.0 || dtd > 0.25)
+    const float dt = stepOwn();
+    dripOthers(dt);
+    // sysseat (part A top 9): every other drawn seat's own player's drips, in his seat (his wounds, his health, his
+    // body as drawn there); the drops are the shared particles every tile draws.
+    const int here = seat::current().index;
+    for (int s = 0; s < seat::maxSeats; s++)
     {
-        dtd = 0.0;
+        const clientseat_t* c = s != here && seat::plays(s) ? seat::netIfMade(s) : nullptr;
+        if (c && c->cstatic.signon == SIGNONS && c->cstate.worldmodel && c->cstate.viewentity > 0)
+        {
+            const seat::Scope in(seat::at(s));
+            static_cast<void>(stepOwn());
+        }
     }
-    drip(static_cast<float>(dtd));
-    dripOthers(static_cast<float>(dtd));
+}
+
+int ownWounds()
+{
+    return you().woundCount;
 }
 
 void clear()
 {
-    woundCount = woundNext = 0;
-    pending                = 0.f;
-    lastTime               = -1.0;
-    pose.frame             = -1;
-    copyPose.frame         = -1;
+    for (int s = 0; s < seat::maxSeats; s++)
+    {
+        if (seat::at(s).parts[static_cast<int>(seat::Part::PlayerGore)]) // (every seat's made: a new map)
+        {
+            seat::part<You>(seat::at(s), seat::Part::PlayerGore) = You{};
+        }
+    }
+    copyPose.frame = -1;
     for (Other& o : others)
     {
         o = Other{};

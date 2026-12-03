@@ -1397,7 +1397,7 @@ void VR_PD_Frame (Ent pl)
 }
 
 // vr_playerdisarm.qc:595
-void VR_PD_Blow (Ent pl, Ent by, float h, float damage, float gap, float line)
+void VR_PD_Blow (Ent pl, Ent by, float h, float damage, float gap, float line, float bodyBlow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PD_Blow);
@@ -1467,6 +1467,9 @@ void VR_PD_Blow (Ent pl, Ent by, float h, float damage, float gap, float line)
 		{
 			t6 = E (by)->vr_ag;
 			t6 = t6 || E (by)->vr_eshove_striking;
+			// (sysdmg, A Armed 11: or the blow's kind: any monster's body blow, a zombie's swipe as a grunt's punch;
+			// VR_Hit_BodyBlow, decided by the hit, not by who struck)
+			t6 = t6 || bodyBlow > 0.0f;
 		}
 		fist = t5 && t6;
 		// if(!fist && !heavy)
