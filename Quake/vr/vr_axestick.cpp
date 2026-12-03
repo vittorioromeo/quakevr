@@ -1497,6 +1497,12 @@ bool pointPole(edict_t* ent)
     return blade.how == howPoint && blade.pole;
 }
 
+int bladeHow(edict_t* ent)
+{
+    const Blade* blade = ent && !ent->free ? bladeOf(ent) : nullptr;
+    return blade ? blade->how : howNone;
+}
+
 bool timeSpin(edict_t* ent, float least, float most, glm::vec3& spin, float& flight, glm::vec3& at)
 {
     qmodel_t*   model = modelOf(ent);

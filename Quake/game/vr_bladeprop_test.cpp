@@ -1,0 +1,241 @@
+// vr_bladeprop_test.cpp -- vr_systems_test 56 (sysauditB, ROUND26.md "Systems audit, part B"): a blade carried in the hand
+// as a prop (the loose bayonet, vr_bayonet) stabs, stays in and comes out by the hand weapon's one path (VR_Embed_Blow,
+// _Try, _Free), not only when thrown (wpnany). Any open floor; VR (the mock hand's stab, VR_EH_Blow's states).
+//   stab    the bayonet carried in the main hand, the mock hand's stab into a grunt's chest: it is stuck in him, the hand
+//           holds it stuck (VR_HOLD_EMBED: VR_EH_Blade), no longer carried, he is hurt
+//   pull    the hand pulled back along the stab: it comes out, carried in the hand again (not stuck, not lying)
+// Runs over frames (VR_BladePropTest_Frame, from VR_SysTest_Frame) and ends on its verdict line
+// ("bladeprop: N passed, M failed"). Written on game_ent.h. A test file: built only with the tests (QVR_TESTS).
+#include "game_rt.h"
+#include "decls/vr.h"
+#include "decls/vr_carry.h"
+#include "decls/vr_embed.h"
+#include "decls/vr_util.h"
+#include "gview/vr_bladeprop_test.h"
+#include "game_fields.h"
+#include "game_ent.h"
+#include "common.h"
+#include "console.h"
+#include "cmd.h"
+#include "cvar.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+namespace bi = game::bi;
+using game::Ent;
+using game::Str;
+
+constexpr float giveUp = 10.0f; // s of game time the test may take
+constexpr float stabSpeed = 6.0f; // m/s: the mock hand's stab (propbayonet's)
+constexpr float handMain = 1.0f; // QC cVR_MainHand
+constexpr int flGodNotarget = 64 | 128; // FL_GODMODE | FL_NOTARGET
+constexpr float gruntHealth = 1000.0f; // stabbed, never killed
+constexpr int pullFrames = 216; // frames the pull may take to free it
+constexpr float pullBack = 48.0f; // units the hand pulls back along the stab (holdpoint's)
+
+enum class Step
+{
+	Idle,
+	Waiting, // asked: until your client is in the game
+	Stab, // the mock hand's stab (VR_EH_Blow's states); the bayonet put in the hand as it closes
+	Pull, // pulled back along the stab: until it is free
+};
+
+struct BladePropTest
+{
+	Step step = Step::Idle;
+	float started = 0.0f;
+	int player = 0, bayonet = 0, frames = 0;
+	float flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f;
+};
+BladePropTest bp;
+
+void check (bool ok, const char* what)
+{
+	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
+}
+
+void finish ()
+{
+	QCPP_VM ();
+	const Ent p (bp.player);
+	if (p)
+	{
+		p.set (&qfields::vr_flatscreen, bp.flat0);
+		p.set (&qfields::flags, bp.flags0);
+	}
+	Cvar_SetValue ("vr_hit_stagger", bp.stagger0);
+	Cvar_SetValue ("vr_melee_push", bp.push0);
+	Cvar_SetValue ("vr_embed", bp.embed0);
+	Cbuf_AddText ("-grabmain\nvr_test_handcontact 1 0\nvr_mock_hand_to_absolute 0\n");
+	if (G->vr_et_m != G->world)
+		bi::remove (G->vr_et_m);
+	G->vr_et_m = G->world;
+	const Ent b (bp.bayonet);
+	if (b && !b.ed ()->free)
+	{
+		qc::VR_Carry_Forget (b);
+		bi::remove (b);
+	}
+	G->vr_eh_givecmd = Str ();
+	bp = BladePropTest {};
+	qc::VR_Test_Verdict ();
+}
+
+// the loose bayonet taken into his main hand as carried (as a hand's grip takes one: VR_Carry_Start)
+void giveBayonet ()
+{
+	QCPP_VM ();
+	const Ent p (bp.player);
+	const Ent b = bi::spawn ();
+	const Ent was = G->self;
+	G->self = b;
+	qc::vr_bayonet (b);
+	G->self = was;
+	bi::setorigin (b, p->handpos);
+	qc::VR_Carry_Start (p, handMain, b);
+	bp.bayonet = b.ofs ();
+}
+
+void stabFrame ()
+{
+	QCPP_VM ();
+	const Ent p (bp.player);
+	const float was = G->vr_et_s;
+	const float done = qc::VR_EH_Blow (0.0f, stabSpeed, 0.0f, 0.0f, G->time - G->vr_et_t0);
+	if (was == 0.0f && G->vr_et_m != G->world)
+		G->vr_et_m.set (&qfields::health, gruntHealth);
+	if (was == 1.0f && G->vr_et_s == 2.0f)
+		giveBayonet ();
+	if (done == 0.0f)
+		return;
+	const Ent b (bp.bayonet);
+	const bool alive = b && !b.ed ()->free;
+	const Ent held = qc::VR_EH_Blade (game::self ());
+	const bool carried = alive && qc::VR_Carry_Held (p, handMain) == b;
+	const bool inHim = alive && qc::VR_AxeStick_InMonster (b) != 0.0f;
+	const float hurt = G->vr_et_m != G->world ? gruntHealth - G->vr_et_m->health : 0.0f;
+	Con_Printf ("bladeprop: the carried bayonet stabbed: stuck in him %d, held stuck %d, still carried %d, the grunt hurt %g\n",
+	            inHim,
+	            held == b,
+	            carried,
+	            hurt);
+	check (alive && inHim, "stab: the carried loose bayonet stabbed into a grunt stays in him");
+	check (alive && held == b && !carried, "stab: the hand holds it stuck (an embedded blade), no longer carried");
+	check (hurt > 0.0f, "stab: it hurts him");
+	if (!inHim || held != b)
+	{
+		finish ();
+		return;
+	}
+	bp.frames = 0;
+	bp.step = Step::Pull;
+}
+
+void pullFrame ()
+{
+	QCPP_VM ();
+	const Ent p (bp.player);
+	if (bp.frames == 1)
+		qc::VR_EH_HandTo (p->handpos - G->vr_eh_fw * pullBack, 0.6f);
+	const bool free = qc::VR_EH_Blade (game::self ()).ofs () == 0;
+	if (!free && bp.frames < pullFrames)
+		return;
+	const Ent b (bp.bayonet);
+	const bool alive = b && !b.ed ()->free;
+	const bool carried = alive && qc::VR_Carry_Held (p, handMain) == b;
+	const bool stuck = alive && qc::VR_AxeStick_IsStuck (b) != 0.0f;
+	Con_Printf ("bladeprop: pulled back after %d frames: free %d, stuck %d, carried in the hand %d\n",
+	            bp.frames,
+	            free,
+	            stuck,
+	            carried);
+	check (free && !stuck, "pull: pulled back along the stab, it comes out of him");
+	check (carried, "pull: it comes out carried in the hand, as it went in");
+	finish ();
+}
+
+void begin ()
+{
+	QCPP_VM ();
+	qc::VR_Test_BeginFlags (Str::engine ("bladeprop"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
+	bp.started = G->time; // (the give-up's clock from here)
+	bp.player = Ent (EDICT_TO_PROG (EDICT_NUM (1))).ofs ();
+	const Ent p (bp.player);
+	bp.flat0 = p->vr_flatscreen;
+	bp.flags0 = p->flags;
+	bp.stagger0 = Cvar_VariableValue ("vr_hit_stagger");
+	bp.push0 = Cvar_VariableValue ("vr_melee_push");
+	bp.embed0 = Cvar_VariableValue ("vr_embed");
+	p.set (&qfields::vr_flatscreen, 0.0f);
+	p.set (&qfields::flags, (float)((int)bp.flags0 | flGodNotarget));
+	Cvar_Set ("vr_embed", "1");
+	Cvar_Set ("vr_hit_stagger", "0");
+	Cvar_Set ("vr_melee_push", "0");
+	Cbuf_AddText ("vr_mock_hand_to_absolute 1\n");
+	qc::VRSetHandEmpty (p, handMain);
+	G->vr_eh_home = p->origin;
+	G->vr_eh_givecmd = Str::engine ("echo bladeprop: the bayonet into the hand\n"); // (VR_EH_Blow gives no weapon)
+	G->vr_eh_flags = 0.0f;
+	G->vr_ee_target = G->world;
+	G->vr_eh_ahead = 0.0f;
+	G->vr_eh_down = 0.0f;
+	G->vr_eh_along = 0.0f;
+	G->vr_et_m = G->world;
+	qc::VR_ET_To (0.0f);
+	bp.step = Step::Stab;
+}
+} // namespace
+
+namespace qc
+{
+void VR_BladePropTest_Start ()
+{
+	bp = BladePropTest {};
+	bp.started = game::glob<QG_VIEW> ().time;
+	bp.step = Step::Waiting;
+}
+
+void VR_BladePropTest_Frame ()
+{
+	if (bp.step == Step::Idle)
+		return;
+	QCPP_VM ();
+	if (bp.step == Step::Waiting)
+	{
+		if (svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned)
+		{
+			const Ent was = G->self;
+			G->self = Ent (EDICT_TO_PROG (EDICT_NUM (1)));
+			begin ();
+			G->self = was;
+		}
+		else if (G->time > bp.started + giveUp)
+		{
+			bp = BladePropTest {};
+			Con_Printf ("bladeprop: 0 passed, 1 failed (timed out: no player in the game)\n");
+		}
+		return;
+	}
+	const Ent was = G->self;
+	G->self = Ent (bp.player);
+	qc::VR_PE_HoldStill ();
+	bp.frames++;
+	if (G->time > bp.started + giveUp)
+	{
+		Con_Printf ("bladeprop: timed out at step %d\n", (int)bp.step);
+		check (false, "timed out");
+		G->self = was;
+		finish ();
+		return;
+	}
+	if (bp.step == Step::Stab)
+		stabFrame ();
+	else if (bp.step == Step::Pull)
+		pullFrame ();
+	G->self = was;
+}
+} // namespace qc
+#endif // QVR_TESTS

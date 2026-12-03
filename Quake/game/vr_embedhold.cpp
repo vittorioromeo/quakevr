@@ -15,6 +15,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_physics.hpp"
+#include "../vr/vr_axestick.hpp"
 
 namespace
 {
@@ -178,6 +179,23 @@ using game::SelfScope;
 constexpr int foregripCarried = 2; // QC QVR_WPNFLAG_FOREGRIP_CARRIED: the hand holds its gun anywhere but its grip
 namespace bi = game::bi;
 using game::Str;
+
+// sysauditB (ROUND26 "mpwpnhands", "wpnany (2)": a held stab with a loose bayonet never stayed in): the thing carried in
+// player `p`'s hand `xHand` (no weapon in it) if its model is a blade (axestick::bladeHow: a loose attachment by its kind's
+// numbers; anything the engine gives a blade), else world. It stabs, stays in, is held there and comes out into the hand
+// by the hand weapon's path (VR_Embed_Blow, _Try, _Free): the stuck thing is the prop itself, not a thrown_weapon made
+// from a weapon id.
+Ent bladeProp (Ent p, float xHand)
+{
+	QCPP_VM ();
+	if ((xHand == G->cVR_OffHand ? E (p)->weapon2 : E (p)->weapon) != 0.0f)
+		return G->world;
+	const Ent c = qc::VR_Carry_Held (p, xHand);
+	if (c == G->world || E (c)->carry_player != p || E (c)->carry_2h != 0.0f ||
+	    !ZA_STRCMP (E (c)->classname.c_str (), "thrown_weapon"))
+		return G->world;
+	return qvr::axestick::bladeHow (c.ed ()) > 0 ? c : G->world;
+}
 } // namespace
 
 namespace qc
@@ -996,17 +1014,31 @@ void VR_Embed_Free (Ent e, Str xWhy)
 		// return;
 		return;
 	}
-	// e.vr_grab_by_handle = TRUE;
-	e.set (&qfields::vr_grab_by_handle, offGrip ? 0.0f : G->TRUE_);
 	// entity was = self;
 	was = G->self.ofs ();
-	// revgripKeep = TRUE; // (the grip it was held by: upright or reversed, vr_revgrip.qc)
-	G->revgripKeep = G->TRUE_;
-	// wpnthrow_handtouch_impl(hand, e, p, VRGetEntWeaponPtr(p, hand), VRGetEntWeaponFlagsPtr(p, hand)); // (it leaves self the player)
-	t0 = QF (qc::VRGetEntWeaponPtr (p, hand));
-	qc::wpnthrow_handtouch_impl (hand, e.ofs (), p, QI (t0), QI (QF (qc::VRGetEntWeaponFlagsPtr (p, hand))));
-	// revgripKeep = FALSE;
-	G->revgripKeep = G->cVR_OffHand;
+	if (ZA_STRCMP (E (e)->classname.c_str (), "thrown_weapon"))
+	{
+		// sysauditB: a carried blade that went in (the loose bayonet: VR_Embed_Try's) comes out carried again, as it
+		// went in; the blow's marks below as a weapon's
+		qc::VR_AxeStick_PulledOut (e);
+		qc::VR_AxeStick_Free (e, glm::vec3 (0.0f));
+		const float quiet = G->vr_carry_quiet;
+		G->vr_carry_quiet = G->TRUE_;
+		qc::VR_Carry_Start (Ent (p), hand, e);
+		G->vr_carry_quiet = quiet;
+	}
+	else
+	{
+		// e.vr_grab_by_handle = TRUE;
+		e.set (&qfields::vr_grab_by_handle, offGrip ? 0.0f : G->TRUE_);
+		// revgripKeep = TRUE; // (the grip it was held by: upright or reversed, vr_revgrip.qc)
+		G->revgripKeep = G->TRUE_;
+		// wpnthrow_handtouch_impl(hand, e, p, VRGetEntWeaponPtr(p, hand), VRGetEntWeaponFlagsPtr(p, hand)); // (it leaves self the player)
+		t0 = QF (qc::VRGetEntWeaponPtr (p, hand));
+		qc::wpnthrow_handtouch_impl (hand, e.ofs (), p, QI (t0), QI (QF (qc::VRGetEntWeaponFlagsPtr (p, hand))));
+		// revgripKeep = FALSE;
+		G->revgripKeep = G->cVR_OffHand;
+	}
 	// self = p;
 	G->self = Ent (p);
 	// entity b = VR_Blow(hand);
@@ -3987,14 +4019,20 @@ void VR_Embed_Blow (Ent self, float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec
 	// taken by its barrel or stock, or left carried by its foregrip) stabs and stays in with its blade too; VR_Embed_Try
 	// marks that hand off the grip (vr_hold_offgrip), so the stuck gun never fires from it (VR_PropFire_Held).
 	t15 = ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 0.0f;
-	if (t15)
+	// sysauditB: no weapon, but a blade carried (the loose bayonet): its blade says how (bladeProp)
+	const Ent carried = t15 ? bladeProp (self, xHand) : G->world;
+	if (t15 && carried == G->world)
 	{
 		// return;
 		return;
 	}
 	// float how = DW_LanceHeld(xHand) ? weaponvalue("progs/dw_lance.mdl#vr", "embed") :
-	t12 = qc::DW_LanceHeld (self, xHand) != 0.0f;
-	if (QI (t12))
+	t12 = carried == G->world && qc::DW_LanceHeld (self, xHand) != 0.0f;
+	if (carried != G->world)
+	{
+		ternary = (float)qvr::axestick::bladeHow (carried.ed ());
+	}
+	else if (QI (t12))
 	{
 		t12 = bi::weaponvalue (qstr::progs_dw_lance_mdl_vr, qstr::embed);
 		ternary = t12;
@@ -4183,11 +4221,14 @@ float VR_Embed_Try (float xHand, Ent m, float xModel, glm::vec3 xAt, glm::vec3 x
 	{
 		t1 = E (m)->modelindex != xModel;
 	}
+	// sysauditB: a blade carried in the hand (the loose bayonet) goes in itself (bladeProp)
+	const Ent carried = bladeProp (self, xHand);
 	if (((t0 || t1) || QCPP_SEQ (E (m)->model, G->string_null)) ||
-	    ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 0.0f)
+	    (((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 0.0f &&
+	     carried == G->world))
 	{
 		// VR_Embed_Say(sprintf("NOT STUCK: %s", VRIsHandWeaponless(self, xHand) ? "the hand holds nothing now" : "the blow gibbed it or took its model"));
-		if ((((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 0.0f) != 0.0f)
+		if (!(t0 || t1 || QCPP_SEQ (E (m)->model, G->string_null)))
 		{
 			ternary = qstr::the_hand_holds_nothing_now.id ();
 		}
@@ -4237,6 +4278,37 @@ float VR_Embed_Try (float xHand, Ent m, float xModel, glm::vec3 xAt, glm::vec3 x
 		qc::VR_Embed_Say (Str (QI (bi::sprintf (qstr::not_stuck_the_part_it_went, F (OFS_RETURN)).bits ())));
 		// return 0;
 		return 0.0f;
+	}
+	// sysauditB: the carried blade itself goes in (the engine's blade from its model: axestick looseBlade), as it sticks
+	// when thrown; the hand keeps hold of it stuck (VR_Embed_TakeHand), it comes out into the hand as carried
+	// (VR_Embed_Free). One hand: a carried prop is in one hand only (bladeProp: not carry_2h).
+	if (carried != G->world)
+	{
+		carried.set (&qfields::owner, G->self);
+		carried.set (&qfields::throwhit, G->TRUE_); // (its blow is dealt)
+		carried.set (&qfields::throwdmgspeed, qc::VR_Throw_DmgSpeed ());
+		G->vr_embed_stabbing = G->TRUE_;
+		stuck = bi::embedstick (carried, m, xAt, xVel, xHand);
+		G->vr_embed_stabbing = G->cVR_OffHand;
+		if (stuck <= 0.0f)
+		{
+			G->vr_embed_gap = E (carried)->vr_stick_depth;
+			return stuck; // (still carried: embedstick checks before it sticks anything)
+		}
+		qc::VR_Carry_Forget (carried); // (the hand lets go of it as a carried thing: it holds it stuck below)
+		if (qc::VR_AxeStick_BoneCut (m, E (carried)->vr_stick_bone) != 0.0f)
+		{
+			qc::VR_Embed_Say (Str (QI (bi::sprintf (qstr::not_stuck_the_part_it_went, E (carried)->vr_stick_bone).bits ())));
+			qc::VR_AxeStick_Free (carried, glm::vec3 (0.0f));
+			const float quiet = G->vr_carry_quiet;
+			G->vr_carry_quiet = G->TRUE_;
+			qc::VR_Carry_Start (G->self, xHand, carried); // (back in the hand, as a weapon's record stays the hand's)
+			G->vr_carry_quiet = quiet;
+			return 0.0f;
+		}
+		qc::VR_Embed_TakeHand (carried, G->self, xHand);
+		qc::VR_Embed_Stagger (carried, m, xVel, qbi::vlen (xVel) / qc::VRMetersToUnits ());
+		return 1.0f;
 	}
 	// float wid = VRGetEntWeapon(self, xHand);
 	wid = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
