@@ -760,8 +760,8 @@ bool deathBegan(const Run&, const ragactive::State* s, const char*& detail)
 
 // deathproc's.
 // deaths2: a dying stagger's balance steps taken, given way, his feet on the floor while he stood (both off it under
-// floatMost s: deathfeet); vr_ragdoll_active_proc_stagger 0: the old stumble's steps.
-constexpr float floatMost = 0.1f;
+// floatMost s: deathfeet; the old stumble floated a nail death 0.8-0.9 s); vr_ragdoll_active_proc_stagger 0: its steps.
+constexpr float floatMost = 0.3f;
 
 [[nodiscard]] bool staggeredDown(const ragactive::State& s, int stepsLeast)
 {

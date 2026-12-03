@@ -371,7 +371,7 @@ void beginPoison(State& s, const Parts& p, const DeathInfo& di, double now)
     const glm::vec3 ahead    = level(s.turn * glm::vec3{1.f, 0.f, 0.f});
     const glm::vec3 way      = glm::length(ahead) > 1e-3f ? glm::normalize(ahead) : d.blowDir;
     // (deaths2: staggering on a few slow balance steps, doubled over, then his knees give: no support floating him.)
-    if (beginDyingStagger(s, p, di, way, 3, 0.8f, 0.55f * span, 0.1f, 0.3f, 0.6f * span + 0.3f, now))
+    if (beginDyingStagger(s, p, di, way, 3, 0.5f, 0.55f * span, 0.1f, 0.3f, 0.6f * span + 0.3f, now))
     {
         d.collapseTime = 0.75f * span;
         d.length       = span;
@@ -661,10 +661,10 @@ void twitchFrame(State& s, const Parts& p, const Context& c, float t)
 }
 // The floating measure (deaths2; his note 2026-12-04: "their legs don't seem like they are supporting their body ...
 // floating a bit and toppling while their legs are floating off the floor"): over his first 4 s, the time his pelvis
-// stands upright (over uprightLegs leg lengths above the floor) and of that the time both his feet are off the floor
-// (each foot's end footGapUnits over the floor there, past its sole as he died). vr_debug_ragdoll: a `deathfeet:` line
-// once he is down (or at 4 s); the ragtest's procedural rows check it.
-constexpr float uprightLegs  = 0.7f;
+// is up (over uprightLegs of its height as he died: not down yet) and of that the time both his feet are off the
+// floor (each foot's end footGapUnits over the floor there, past its sole as he died). vr_debug_ragdoll: a `deathfeet:`
+// line once he is down (or at 4 s); the ragtest's procedural rows check it.
+constexpr float uprightLegs = 0.65f; // (his pelvis this share of its height as he died: not down yet; lying is about half)
 constexpr float footGapUnits = 3.f;
 constexpr float footMeasured = 4.f; // s
 
@@ -693,10 +693,17 @@ void footMeasure(State& s, const Parts& p, const Context& c, float t)
             d.sole[i] = za::clamp(gap[i], -0.15f * lenSum, 0.12f * lenSum);
         }
     }
-    const glm::vec3 pelvis  = glmv(b3Body_GetWorldCenter(p.body[0]));
-    const float     legLen  = 0.5f * lenSum;
-    const bool      upright = pelvis.z - floorAt(c, pelvis, 0.3f, pelvis.z - legLen) > uprightLegs * legLen;
-    const float     off     = footGapUnits / p.m2u;
+    const glm::vec3 pelvis = glmv(b3Body_GetWorldCenter(p.body[0]));
+    const float     legLen = 0.5f * lenSum;
+    const float     floor  = c.floorBelow ? c.floorBelow(pelvis, airProbe) : -1e30f;
+    const float     height = floor > -1e29f ? pelvis.z - floor : legLen;
+    d.up0                  = d.up0 > 0.f ? d.up0 : za::max(height, 0.1f); // (as he died: his first frame's)
+    d.upNow                = height / d.up0;
+    (void)legLen;
+    const bool  upright = d.upNow > uprightLegs;
+    const float off     = footGapUnits / p.m2u;
+    d.gapNow[0]         = gap[0] - d.sole[0];
+    d.gapNow[1]         = gap[1] - d.sole[1];
     if (upright && t <= footMeasured)
     {
         d.uprightTime += c.dt;
@@ -713,6 +720,30 @@ void footMeasure(State& s, const Parts& p, const Context& c, float t)
                    d.floatTime,
                    d.uprightTime > 0.f ? 100.f * d.floatTime / d.uprightTime : 0.f);
     }
+}
+// After a dying stagger gives way (deaths2): his weight held up by his legs only while a foot is on the floor (the
+// lower foot within footGapUnits of it, eased out by 3 units more), the stagger's support as he gave way eased off over
+// 0.7 of his collapse: his knees give, he sinks onto his feet and topples; with both feet off the floor nothing holds
+// him up (the old stumble's support floated him).
+void collapseSupport(State& s, const Parts& p, const Context& c, float t)
+{
+    Death& d = s.death;
+    if (!d.staggered || d.gaveAt < 0.0 || d.giveSupport <= 0.f || s.mode != Mode::Dying)
+    {
+        return;
+    }
+    const float since = static_cast<float>(c.now - d.gaveAt);
+    const float span  = 0.7f * za::max(d.collapseTime, 0.2f);
+    if (since > span)
+    {
+        d.giveSupport = 0.f;
+        s.support     = Fade{0.f, 0.f, 0.f, 0.f};
+        return;
+    }
+    const float lower   = za::min(d.gapNow[0], d.gapNow[1]) * p.m2u;
+    const float contact = 1.f - smooth01((lower - footGapUnits) / 3.f);
+    const float up      = d.giveSupport * (1.f - smooth01(since / span)) * contact;
+    s.support           = Fade{up, up, t, t};
 }
 } // namespace
 
@@ -903,6 +934,7 @@ void procFrame(State& s, const Parts& p, const Context& c, float t)
         dyingStaggerEnds(s);
     }
     footMeasure(s, p, c, t);
+    collapseSupport(s, p, c, t);
     if (d.sufferFrom < 0.0)
     {
         staggerFlail(s, p, c, t); // (deaths2: his arms flailing as he staggers to his death, then going down)
@@ -937,10 +969,10 @@ void procFrame(State& s, const Parts& p, const Context& c, float t)
         const glm::vec3 mid = massCentre(p, &vel);
         Con_Printf(
             "deathproc: %d t %.2f middle %.2f m up, %.2f m/s level %.2f up; pin %.2f; legs %.2f (%.2f..%.2f); step %d, "
-            "%d left\n",
+            "%d left; %s, support %.2f, pelvis %.2f of its height, feet %.1f %.1f u over the floor\n",
             c.num,
             t,
-            mid.z - floorAt(c, mid, 0.3f, mid.z),
+            c.floorBelow ? mid.z - c.floorBelow(mid, airProbe) : 0.f,
             glm::length(level(vel)),
             vel.z,
             s.pin.force > 0.f ? fadeAt(s.pin.fade, t) * s.pin.force : 0.f,
@@ -948,7 +980,12 @@ void procFrame(State& s, const Parts& p, const Context& c, float t)
             s.fade[static_cast<za::SizeT>(Channel::Legs)].t0,
             s.fade[static_cast<za::SizeT>(Channel::Legs)].t1,
             d.stepLeg,
-            d.stepsLeft);
+            d.stepsLeft,
+            modeName(s.mode),
+            fadeAt(s.support, t),
+            d.upNow,
+            d.gapNow[0] * p.m2u,
+            d.gapNow[1] * p.m2u);
     }
 }
 
@@ -1004,10 +1041,12 @@ void staggerDies(State& s, const Parts& p, const Context& c, float t, const char
     const float     keep  = fadeAt(s.support, t);
     dyingStaggerEnds(s);
     d.gaveAt = c.now;
-    // (His death's first frame held again (the most upright), his legs giving now: no support floating him, a brief
-    // share of the stagger's eased off so he doesn't drop like a stone; his arms flailing on a moment as he goes.)
+    // (His death's first frame held again (the most upright), his legs giving now: his weight held up only through a
+    // foot on the floor (collapseSupport: his knees giving over the collapse, never floating him); his arms flailing on
+    // a moment as he goes.)
     s.clip           = Clip{d.clipFrame, d.clipFrame, static_cast<float>(d.clipFrame), c.now, 10.f, false};
-    s.support        = Fade{za::min(keep, 0.3f), 0.f, t, t + 0.2f};
+    d.giveSupport    = keep;
+    s.support        = Fade{0.f, 0.f, 0.f, 0.f};
     const float col  = za::max(d.collapseTime, 0.2f);
     const bool  fire = d.blow == static_cast<za::U8>(DeathBlow::Fire);
     setFades(s,

@@ -395,11 +395,15 @@ struct Death
     int    clipFrame{0};
     float  collapseTime{1.f};
     double flailArmsUntil{-1.0};
+    float  giveSupport{0.f}; // the stagger's support as he gave way: eased off over his collapse, through his feet
     // Its feet (deaths2's floating measure, the first 4 s): each foot's end over the floor as he died (m: its sole), the
     // time his pelvis stood upright (over uprightLegs leg lengths) and of that with both feet off the floor (footGap).
     za::Array<float, 2> sole{};
     bool                soleSet{false};
     float               uprightTime{0.f}, floatTime{0.f};
+    za::Array<float, 2> gapNow{};        // m: each foot over the floor past its sole, this frame (the deathproc line)
+    float               upNow{0.f};      // his pelvis over the floor this frame, a share of its height as he died
+    float               up0{0.f};        // m: that height
     bool                footLine{false}; // (its vr_debug_ragdoll line printed)
 };
 
