@@ -46,3 +46,33 @@ static void SCR_DrawTakes (void)
 	Draw_StringEx (x, 4.f, 8.f * s, text);
 }
 
+/*
+==============
+SCR_DrawVoiceNote -- QVR (flatvoice): the flat screen's voice note line, "REC 0:12" with a blinking red light while a
+note records, then "Voice note saved", at the top middle of the screen (vr_voicenotes.cpp)
+==============
+*/
+static void SCR_DrawVoiceNote (void)
+{
+	const float red[3] = {1.f, 0.1f, 0.1f};
+	const float black[3] = {0.f, 0.f, 0.f};
+	int rec = 0;
+	float s, w, x, y, light;
+	const char *text = VR_VoiceNoteIndicator (&rec);
+
+	if (!text)
+		return;
+
+	// (the top middle of the screen, at the console's text scale and a quarter more: clear of the HUD's corners)
+	GL_SetCanvas (CANVAS_DEFAULT);
+	s = 1.25f * (float) vid.guiwidth / (float) vid.conwidth;
+	light = rec ? 12.f * s : 0.f;
+	w = 8.f * s * (float) strlen (text);
+	x = ((float) vid.guiwidth - w + light) * 0.5f;
+	y = 8.f * s;
+	Draw_FillEx (x - light - 4.f * s, y - 4.f * s, w + light + 8.f * s, 16.f * s, black, 0.6f);
+	if (rec && fmod (realtime, 1.0) < 0.7)
+		Draw_FillEx (x - light, y, 8.f * s, 8.f * s, red, 1.f);
+	Draw_StringEx (x, y, 8.f * s, text);
+}
+

@@ -4916,6 +4916,7 @@ static const menukeybind_t default_keybinds[] =
 	{"menu_maps",		"Maps menu",			KDM_ANY},
 	{"menu_options",	"Options menu",			KDM_ANY},
 	{"screenshot",		"Screenshot",			KDM_ANY},
+	{"+voicenote",		"Voice note (hold)",	KDM_KEYBOARD_AND_MOUSE}, // QVR (flatvoice): vr/vr_voicenotes.cpp, with Voice Notes on
 	{"+showscores",		"Show score",			KDM_ANY},
 	{"messagemode",		"Text chat",			KDM_KEYBOARD_AND_MOUSE},
 };
