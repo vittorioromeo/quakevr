@@ -180,7 +180,10 @@ struct qgv_vr_carry
 	int _4860[26];
 	glm::vec3 hit_where; // 4886
 	glm::vec3 hit_whereway; // 4889
-	int _4892[349];
+	int _4892[293];
+	float vr_throw_bladein; // 5185
+	float vr_throw_bladestuck; // 5186
+	int _5187[54];
 	float VR_PARRY_ROCK_; // 5241
 	int _5242[195];
 	game::Fn health_touch; // 5437

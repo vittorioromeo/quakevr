@@ -1224,6 +1224,12 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_SysAuditB2Test_Start ();
 	}
+	// (systhrow: one strike for thrown things, NPC throws, the two-hand throw, foe throws, the slam, magazines)
+	// if(ask == 60) // systhrow (vr_systhrow_test.cpp: synchronous, its own verdict)
+	if (ask == 60.0f)
+	{
+		qc::VR_SysThrowTest_Start ();
+	}
 	// if(ask == 58) // sysweap: a steadying hand not free, a bot's two hands, pouch magazines, idle ammo, the disarm's hold (vr_sysweap_test.cpp)
 	if (ask == 58.0f)
 	{

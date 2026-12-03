@@ -820,9 +820,12 @@ bool startTrace(edict_t* m, const glm::vec3& dir, const char* kind)
 // about the vertical at `twist` rad/s. Knocked down (1), its ragdoll is turned over about its feet towards `dir`, a
 // sweep (box3d::ragdollTopple: vr_foegrab_throw_topple), its feet swept back (_feet_speed), spun with the hands' twist
 // (vr_foegrab_throw_spin); `trace`: its fall printed (ThrowTrace).
-float throwDown(edict_t* player, edict_t* m, const glm::vec3& dir, float twist, bool trace)
+float throwDown(edict_t* player, edict_t* m, const glm::vec3& dir, float twist, bool trace, float handSpeed)
 {
-    const float yaw    = glm::degrees(za::atan2(dir.y, dir.x));
+    const float yaw = glm::degrees(za::atan2(dir.y, dir.x));
+    // The hands' speed (m/s) as the QC's 4th parameter (systhrow, sysauditB Thrown 8: the launch takes the hands' speed
+    // when faster than vr_foegrab_throw_push); foegrabCallQc sets only the first three.
+    G_FLOAT(OFS_PARM3) = za::max(handSpeed, 0.f);
     const float result = foegrabCallQc(bindings().foegrab.Throw, player, m, yaw, throwTier(m), 0.f);
     // His grunt as he throws it (his note vrfiringrange_2026-10-09_10-56; the training dummy's "would be thrown" too).
     const bool grunted = result >= 1.f &&
@@ -2760,7 +2763,7 @@ void throwCheck(int c, const TwoHands& t)
         return;
     }
     const float yaw    = glm::degrees(za::atan2(dir.y, dir.x));
-    const float result = throwDown(player, m, dir, t.spin, debug());
+    const float result = throwDown(player, m, dir, t.spin, debug(), speed);
     if (debug() || dummy)
     {
         Con_Printf("foegrab: both hands turn %s (%d) %.0f deg/s at %.2f m/s, %s (yaw %.0f): %s\n",

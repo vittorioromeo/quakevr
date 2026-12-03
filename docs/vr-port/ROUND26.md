@@ -18600,6 +18600,41 @@ Part B's "Next to fix" list (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md), 
   23 36/0 both, 41 (wpnstate) 69/0 both, 45 (holdpoint) 33/0 both; vr_embed_test 41 (throwgib) 23/0 both,
   47 (gibthrow) 12/0 / 11/1. Script: scratch/ef3_regress.sh.
 
+## Thrown things: one strike, two-hand throws, foe throws, the slam, magazines (branch agent/systhrow, 2026-12-04)
+
+The 1.2 systems-audit items for thrown things (qvr-kit review/sysaudit/REPORT.md: B top 3 / A Props 3, B Thrown 5, 6, 8, 9,
+A Props 5, 11, B Reloading 10). No tuning values changed.
+
+- **One strike** (game/vr_carry.cpp VR_Thrown_Strike, decls/vr_carry.h): every thrown, flung or dropped thing (a weapon's
+  forcegrabbable_touch, a prop's VR_SolidProp_Impact, VR_Prop_Flung) hits the same way: damage zones (PositionalDamage: a
+  brick to the head is a head hit), the target's material for the sound and effect, blood only on a target that bleeds
+  (VR_Hit_TargetBleeds; a crate splinters, a button or AD glass with no material of its own is stone), dismember/decap, and
+  a stagger by its momentum on a living target (real throws never staggered). A weapon strikes as VR_HIT_BLADE when point
+  first (bladestuck / VR_Throw_PointFirst), else VR_HIT_BASH. VR_Thrown_StrikeLast(): the last strike, for tests.
+- **Flung things hit anything that takes damage** (Props 3): buttons, AD glass, breakables, explosive boxes; players still
+  only with vr_prop_impact_players. Was monsters, players and crates.
+- **Two-hand throw** (Thrown 5): VR_Throw_HandsVel(p, hand, hands, mult, flick&): both hands averaged for a weapon and a
+  prop (a prop took the releasing hand alone). The weapon keeps vr_2h_throw_velocity_mult (1.3); a prop x1 (no new tuning).
+- **AD upgraded weapons** (Thrown 6) throw with their own model's w_mass (AD_WeaponModel, as they fly and hit);
+  VR_Throw_WeaponVel takes the record (a 5-argument overload keeps the base model: vr_flatgrenade.cpp's flat throw, not
+  this task's file). No test (needs AD's upgrade data).
+- **Foe throw** (Thrown 8): never thrown by mass is the monster group's Two-Hand Throw 0 (groups.txt; was 5 classnames, all
+  in never groups); with vr_foegrab_throw_by_mass 1 every never group (gremlins, spiders, skull wizards, Others too) is now
+  never thrown. The launch takes the hands' speed when faster than vr_foegrab_throw_push (VR_FoeGrab_LaunchVel; the engine
+  passes the speed as the QC's 4th parameter, vr_foegrab.cpp throwDown).
+- **NPC throws** (Thrown 9): a prop thrown by anyone (VR_Carry_Throw by a monster) hurts what it hits (was a player's
+  throws only); a thing never thrown (carry_thrown 0) keeps its owner as before (a monster's dropped prop).
+- **Slam** (Props 5): any breakable prop (VR_Prop_Kind: wood, explosive, AD breakables; not a gib nor a crate piece) of at
+  least vr_prop_impact_min_mass, not crates only. Flat still has no slam input.
+- **Gun bodies** (Props 11): vr_box3d_ragdoll.cpp heldLoadout hashes every player's weapons, not player 1's, so a seat's,
+  a remote client's or a bot's new gun is prepared ahead (VR_GunPrep_Collect already gathered every player's). No test.
+- **Magazines** (Reloading 10): a dropped or thrown magazine sounds as it lands (a metal magazine: the impact table's bash
+  on metal; a cell: a light tink), louder with speed (VR_Reload_Impact). Its small damage was already there for thrown ones
+  (ROUND23 "thrown magazines hit as light props", now through the strike: 1 damage); dropped ones under 1 kg stay harmless
+  (vr_prop_impact_min_mass).
+- Test: vr_systems_test 60 (vr_systhrow_test.cpp, synchronous, any open floor; map e1m1;wait30;god;vr_carry_slam 1;
+  vr_systems_test 60): 12/0. Rerun: magthrow_test.sh 3/0, vr_embed_test 41 23/0, judo 16/0, agrunt 67-69/74/75/94/209,
+  pickup_mag, mapflameburn pass; ragdoll_stagger the known 2 FAILs (backpedal, "its spot taken": as the baseline).
 ## Per-seat systems: blood on you, the pouch's wobble, stabs and the arm's let-go, player settings (branch agent/sysseat, 2026-12-04)
 
 The systems audit's per-seat items (review/sysaudit/REPORT.md: A top 9 / Damage 9, A Holsters 4 / B Reloading 12,

@@ -913,9 +913,9 @@ void VR_SolidProp_Impact (float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SolidProp_Impact);
-	float approach, speed, dmg, ternary_77505, metal, pop, t0, t2;
+	float approach, speed, dmg, ternary_77505, t0, t2;
 	int t1 = I (77510); // (read before written on a path: the VM's slot)
-	int thrower, ternary, ternary_77507;
+	int thrower, ternary;
 	// float approach = xSpeed * VRMetersToUnits();
 	approach = xSpeed * qc::VRMetersToUnits ();
 	// VR_Prop_Flung(approach, approach - vlen(other.velocity), FALSE);
@@ -928,6 +928,12 @@ void VR_SolidProp_Impact (float xSpeed)
 	if (QI (t0))
 	{
 		t1 = QI (QCPP_SEQ (E (thrower)->classname, qstr::player));
+		// systhrow (sysauditB Thrown 9): any thrower's throw (a monster's, a bot's: VR_Carry_Throw by it), not only a
+		// player's; a thing never thrown (carry_thrown 0) keeps its owner as before (a monster's dropped prop)
+		if (!t1 && thrower != G->world.ofs () && E (G->self)->carry_thrown > 0.0f)
+		{
+			t1 = 1;
+		}
 	}
 	if (t0 && QF (t1))
 	{
@@ -1001,53 +1007,10 @@ void VR_SolidProp_Impact (float xSpeed)
 				                         dmg,
 				                         ternary_77505,
 				                         F (OFS_RETURN)));
-				// float metal = VR_Prop_Metal(self) || VR_Prop_Metal(other);
-				t0 = qc::VR_Prop_Metal (G->self);
-				t1 = QI (t0 != 0.0f);
-				if (!t1)
-				{
-					F (OFS_RETURN) = qc::VR_Prop_Metal (G->other);
-				}
-				metal = t0 || F (OFS_RETURN);
-				// VR_SoundVaried(self, CHAN_AUTO, metal ? impactsound(VR_MAT_METAL, VR_Hit_BlowKind(self, thrower, VR_HIT_BASH), VR_IMPACT_SOUND) : "fisthit.wav", 1, ATTN_NORM);
-				if (metal != 0.0f)
-				{
-					F (OFS_RETURN) = qc::VR_Hit_BlowKind (G->self, Ent (thrower), 9.0f);
-					t0 = bi::impactsound (3.0f, F (OFS_RETURN), 0.0f).bits ();
-					ternary_77507 = QI (t0);
-				}
-				else
-				{
-					ternary_77507 = qstr::fisthit_wav.id ();
-				}
-				qc::VR_SoundVaried (G->self, G->cVR_OffHand, Str (ternary_77507), 1.0f, G->TRUE_);
-				// if(!metal)
-				if (!QI (metal))
-				{
-					// VR_Blunt_HitLayer(self, CHAN_AUTO, other);
-					qc::VR_Blunt_HitLayer (G->self, G->cVR_OffHand, G->other);
-				}
-				// if(VR_Crate_Wooden(other))
-				t0 = qc::VR_Crate_Wooden (G->other) != 0.0f;
-				if (QI (t0))
-				{
-					// VR_ImpactFx(VR_MAT_WOOD, VR_HIT_BASH, other, self.origin, self.velocity, dmg); // (along its flight)
-					qc::VR_ImpactFx (4.0f, 9.0f, G->other, E (G->self)->origin, E (G->self)->velocity, dmg);
-					// else
-					// spawn_touchblood(dmg);
-				}
-				else
-				{
-					qc::spawn_touchblood (game::self (), dmg);
-					// float pop = VR_Dismember_ThrownArm(other, self, thrower, dmg); // VR: a heavy blunt thing at the head pops it if it kills (vr_decap.qc)
-				}
-				pop = qc::VR_Dismember_ThrownArm (G->other, G->self, Ent (thrower), dmg);
-				// VR_Decap_Damage(other, self, thrower, dmg, pop);
-				// (sysauditB2: a blade thrown as a prop, the loose bayonet, point first counts as blade-in as a weapon's does,
-				// vr_wpnholster.cpp forcegrabbable_touch)
-				G->vr_throw_bladein = G->vr_throw_bladestuck || qc::VR_Throw_PointFirst (G->self, G->other);
-				qc::VR_Decap_Damage (G->other, G->self, Ent (thrower), dmg, pop);
-				G->vr_throw_bladein = 0.0f;
+				// systhrow (sysauditB top 3): the one strike, a thrown weapon's too (vr_carry.cpp VR_Thrown_Strike): the
+				// zone (a brick to the head), the material (no blood from a crate), the sound, dismember and decap, and a
+				// stagger by its momentum (a thrown prop never staggered)
+				qc::VR_Thrown_Strike (G->self, G->other, Ent (thrower), dmg, 9.0f, qc::VR_Thrown_Mass (G->self), speed); // VR_HIT_BASH
 				// self.vr_fling_hit = time; // (not hit again as a flung prop as it bounces off: VR_FLING_REHIT)
 				game::self ().set (&qfields::vr_fling_hit, G->time);
 				// self.owner = world; // (as above)
@@ -1076,6 +1039,24 @@ void VR_SolidProp_Impact (float xSpeed)
 	// };
 }
 
+namespace
+{
+// systhrow (sysaudit Props 5): what the overhead slam takes: a crate or barrel as before, or any breakable prop
+// (VR_Prop_Kind: wood, an explosive box, AD's breakables; not a gib nor a crate's piece) heavy enough to hurt as it
+// lands (vr_prop_impact_min_mass). Was crates only (VR_Crate_Is). Flat has no slam input (not asked).
+bool slamCan (Ent e)
+{
+	QCPP_VM ();
+	if (qc::VR_Crate_Is (e) != 0.0f)
+	{
+		return true;
+	}
+	const float kind = qc::VR_Prop_Kind (e);
+	const bool breakable = kind != 0.0f && kind != 1.0f && kind != G->VR_ATT_DAGGER_; // (NONE, GIB, PIECE)
+	return breakable && qc::VR_Thrown_Mass (e) >= qbi::cvar_hget (G->cvarh_vr_prop_impact_min_mass);
+}
+} // namespace
+
 // vr_crates.qc:417
 void VR_Crate_SlamFrame (Ent xBox)
 {
@@ -1089,7 +1070,7 @@ void VR_Crate_SlamFrame (Ent xBox)
 	t0 = !qbi::cvar_hget (G->cvarh_vr_carry_slam);
 	if (!QI (t0))
 	{
-		t4 = !qc::VR_Crate_Is (xBox);
+		t4 = !slamCan (xBox); // (systhrow: any breakable prop heavy enough, not crates only)
 	}
 	t0 = t0 || t4;
 	if (!QI (t0))
@@ -1241,7 +1222,7 @@ void VR_Crate_SlamReleased (Ent xBox, float xHands)
 	t0 = QI (xHands == 2.0f);
 	if (t0)
 	{
-		F (OFS_RETURN) = qc::VR_Crate_Is (xBox);
+		F (OFS_RETURN) = slamCan (xBox) ? 1.0f : 0.0f; // (systhrow: VR_Crate_Is before)
 	}
 	t0 = QI (QF (t0) && F (OFS_RETURN));
 	if (t0)
