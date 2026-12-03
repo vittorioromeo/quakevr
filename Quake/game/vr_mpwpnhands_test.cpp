@@ -148,7 +148,10 @@ void handB (const glm::vec3& at, const glm::vec3& vel, bool grip, bool grabNow, 
 		b.set (&qfields::mainhand_lastreleasetime, G->time - 1.0f);
 	}
 	else if (!grip)
+	{
+		b.set (&qfields::mainhand_lastgrabtime, G->time - 2.0f); // (open a while: no grip begun lately)
 		b.set (&qfields::mainhand_lastreleasetime, G->time - 1.0f);
+	}
 }
 
 // B's per-hand frames with self = B (as a player's frame runs them), as a human player
@@ -525,7 +528,8 @@ int findBot ()
 	for (int i = 2; i <= svs.maxclients; i++)
 	{
 		const edict_t* e = EDICT_NUM (i);
-		if (!e->free && ((int)e->v.flags & 8) && svs.clients[i - 1].active) // FL_CLIENT
+		// (a bot: a player's entity on a client slot of its own, BotConnect's; not an active client)
+		if (!e->free && ((int)e->v.flags & 8) && !ZA_STRCMP (PR_GetString (e->v.classname), "player")) // FL_CLIENT
 			return EDICT_TO_PROG (EDICT_NUM (i));
 	}
 	return 0;
