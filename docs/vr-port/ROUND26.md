@@ -19247,18 +19247,26 @@ showing through an opening, a small pistol grip under it like the other guns.
   skeleton stock (riveted arm, top bar, butt plate, lower bar) with a red-brown wrapped grip angled under it, the small
   pistol grip and a trigger. 578 triangles, one 320x392 Quake-palette skin. Normal map: `bake_normals.py vr_adgrenade.mdl`
   (it is in normalmaps.py's GENERATED list now) -> `quakevr/progs/vr_adgrenade.mdl_0_norm.png`.
-- Fit to the shared slot 27 (`#adv012`, the rocket and plasma soldiers' guns too), nothing in weapons.txt moved: the
-  pistol grip about the origin (bottom z -4) as the burst rifle's, the barrel's line z 8.08 and the mouth's face at
-  x 33.25 round the slot's muzzle anchor (33.15 0.02 8.08); packed from the variants' corner, so the muzzle ring's flats
-  are 6 from the axis. To meet both, the mockup is stretched a little along the barrel (KX 0.11 against KR 0.086 across;
-  the front barrel 3.8 units longer than drawn, the stock at the mockup's own proportions).
+- Its own weapon slot, as rocketmodel's 58: weapons.txt slot 59 (`#adv1`, vr_wofs_*_60; numSlots / weaponSlotCount /
+  weapons_data.py NUM_SLOTS 60), slot 27's values with its own anchors: muzzle_av 24.02 0 8.08 (the open muzzle ring's
+  middle), the bayonet mount mnt_x 23.72 mnt_z 1.71 (under the ring, outside the bore: confirmed in a close eyeshot);
+  slot 27 is `#adv2` (the plasma soldier's gun alone, its values unchanged). vr_wofs_version 84 (takeGrenadeSlot84): a
+  config whose slot 27 still names `#adv12` or `#adv012` takes the new ID; slot 59 starts at its defaults.
+- The mockup's own stubby proportions (KX 0.09 along, KR 0.086 across): the pistol grip about the origin (bottom z -4)
+  as the burst rifle's, the barrel's line z 8.08, the mouth's face x 24.12; packed from the variants' corner, so the
+  muzzle ring's flats are 6 from the axis. The skin has no greys (lit up, they were white specks) and no one-texel pits.
 - `vr_adgunart.cpp` `ownModelFile`: Grenade -> `progs/vr_adgrenade.mdl` (variantFile loads it, VR_ModelSkinName finds its
   normal map; without the file the old built variant stands in). Scene `quakevr/scenarios/ad_grenade_launcher.txt` (two
   grunts holding it, in your hand: vr_ad_test 74).
-- Open: slot 27's bayonet mount (mnt 32.85 / 6.74, the rifle's) is inside this gun's bore: a grunt given a bayonet shows
-  it coming out of the muzzle. Moving it moves the plasma rifle's and the rocket launcher's too: it wants the slot split
-  (the rocketmodel task's) or a per-variant mount.
-- Review: review/grenademodel/compare.png (mockup crops beside offline renders: side, top, front, 3/4), ingame_*.png.
+- Tests: vr_ad_test 70 (e1m1, `vr_mock_hand main 0.25 1.20 -0.40 70 0 0` first) 8/0; humrepl (219) 65/0;
+  flattwohand_test.sh 16/0 (adv1 held two-handed); arena 20/20. `vr_ad_test 81` (`+grabmain; vr_ad_test 81; -grabmain`
+  on e1m1) 7/4 and the same 4 (AD weapons 309-311, 316 "not made", their scope cvars) on origin/next 9c82d472b: not this
+  change. `vr_ad_test 72` has no verdict: it prints each soldier gun's model and numbers.
+- Open: flat play holds it at the slot's x/y/z (shared with VR), low at the right, not centred as in the mockup's
+  first-person view (no flat-only offset per weapon, as rocketmodel noted).
+- Review: review/grenademodel/compare.png (mockup crops beside offline renders: side, top, front, 3/4),
+  ingame_flat_fp_firing.png (the flash and grenade at the muzzle), ingame_vr_fp_mount_muzzle_grunts.png,
+  ingame_vr_side_muzzle_closeup.png, ingame_vr_grunts_bayonet.png.
 ## poisonhosefix: gun-anchored hose corrugation & subtle olive-green metallic tint for poison sprayer (agent/poisonhosefix, 2026-12-03)
 
 - **Hose corrugation anchor** (`Quake/vr/vr_adtank.cpp`): in `drawHose`, reversed `TubeRing::along.w` (`totalLen - r.along.w`) for non-flat hoses before upload so `s = 0` is anchored at the gun inlet fitting instead of the back tank. As the carried hose dynamically pays out/retracts through the hip/shoulder clip (`lenB`), corrugation ridges, grain, and wear stay locked to the hose material near the gun instead of crawling along it.
