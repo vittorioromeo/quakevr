@@ -7,20 +7,29 @@
 # different from the mockup, especially the main body"): the mockup's colours sampled (a dark brown rusty tube mottled
 # grey-brown with dark pits, few distinct bands), its proportions measured (a thick octagonal tube, chunky brass
 # collars standing proud with big rivets, the bell flaring to its full width), a thick ridged leather wrap, a wide flat
-# strap on iron loops and chain links, a bigger dark magazine with a raised riveted frame.
+# strap on iron loops and chain links, a bigger dark magazine with a raised riveted frame. The magazine again (his note,
+# 2026-12-05: "angled like this in view, attached to the riveted rings, and much thicker (it is supposed to be big
+# enough to contain rockets)", the mockup's first-person panel): a deep box parallel to the tube on its right, seated
+# between the two brass collars, which wrap over it.
 #
 # One long octagonal rusty iron tube: a flared bell at the back (open, dark inside), a sleeve and a riveted brass collar
 # in front of it, a wide faded yellow band, a red band with thin yellow edges, a thin iron band in the middle, a narrow
 # red and yellow stripe before the riveted brass front collar, the wrapped leather cord (its ridges real; the front
 # hand's place), the riveted iron muzzle ring round the open, empty bore. A wide leather carry strap over the top, its
 # back end on two chain links from an iron loop on the rear collar, its front end over an iron loop on the front collar.
-# A boxy dark iron magazine on the gun's right side, angled up towards the muzzle as in the mockup, its outer face a
-# closed plate inside a raised riveted frame. The pistol grip (the flamethrower's size and rake), dark, a trigger and
-# guard.
+# A deep, closed, dark iron magazine box on the gun's right side, parallel to the tube (its top edge at the tube's line,
+# as deep out from the tube as two thirds of its width), from the rear brass collar to the front one, each collar's
+# riveted plates wrapping over it; its outer face a closed plate between raised riveted rails. The pistol grip (the
+# flamethrower's size and rake), dark, a trigger and guard.
 #
-# Laid in the AD rifle variants' model space and packed from their corner, as make_fuelguns.py's guns (+x the tube,
-# towards the muzzle; +z up; +y the gun's left; the pistol grip's middle at the origin, its bottom about z -3.9; nothing
-# past x -29.9, y -6.17, z -4.6: the bell's rim, an octagon with flat sides, just inside y -6.17), drawn from the
+# Laid in the AD rifle variants' model space, as make_fuelguns.py's guns (+x the tube, towards the muzzle; +z up; +y the
+# gun's left; the pistol grip's middle at the origin, its bottom about z -3.9), drawn from the
+# mockup's upper side view in its pixels (K units a pixel; the grip's middle at mockup x GX, the tube's line at mockup y
+# CY). The magazine reaches past their packing corner's y (-6.17), so the file is packed from a corner moved out to it
+# and every point moved by (corner - packed corner) (1 - slot 58's Scale), as vr_adweapons.cpp's keepScale: drawn at
+# that Scale about its own corner, every point lands where it would about the AD rifles' corner (slot 58's hand,
+# hotspots and offsets keep their places); the anchors printed are the moved ones. It shares make_fuelguns.py's builder
+# (Build) and soot; its paints are its own, from the mockup's colours, one
 # mockup's upper side view in its pixels (K units a pixel; the grip's middle at mockup x GX, the tube's line at mockup y
 # CY). It shares make_fuelguns.py's builder (Build) and soot; its paints are its own, from the mockup's colours, one
 # skin in the Quake palette. The anchors printed go to quakevr/data/weapons.txt (slot 58) and vr_adgunart.cpp.
@@ -43,6 +52,7 @@ ZA = 7.2  # the tube's line (z)
 SIDES = 8  # the tube and its rings: octagons, a flat facet on top
 PHASE = 0.0  # (Build.lathe: 0 puts a flat facet on top, the sides and the bottom)
 FINE = 2.0  # the collars', the magazine's and the loops' texel density's share (their rivets round)
+SLOT_SCALE = 0.39  # slot 58's Scale (weapons.txt): the corner move's (main)
 
 
 def X(px):
@@ -251,6 +261,21 @@ def m_frame(x, y, at):
     return c
 
 
+def riveted(f, step=2.2, radius=0.45):
+    """A box face's paint `f` with a row of big rivets down its middle, one every `step` units along its long side."""
+    def g(x, y, at):
+        c = f(x, y, at)
+        if "a" in at and at["w"] > 0.5 and at["h"] > 0.5:
+            long_a = at["w"] >= at["h"]
+            along, across = (at["a"], at["b"]) if long_a else (at["b"], at["a"])
+            length, width = (at["w"], at["h"]) if long_a else (at["h"], at["w"])
+            n = max(1, int(length / step))
+            k = min(n - 1, int(along / (length / n)))
+            c = rivet(c[:3], along - (k + 0.5) * length / n, across - width * 0.5, min(radius, width * 0.4)) + c[3:]
+        return c
+    return g
+
+
 def m_grip(x, y, at):
     return lined(mottled(x, y, (0.10, 0.07, 0.05), (0.26, 0.18, 0.12), 61), at)
 
@@ -322,29 +347,36 @@ def rocket():
     for i in range(len(strap) - 1):
         bar(P(*strap[i]), P(*strap[i + 1]), yv, R(17), R(6), brassy(m_strap))
     link((X(1112), 0.0, top_f), (X(1112), 0.0, Z(49)), (1.0, 0.0, 0.0), R(9), R(1.8), m_iron)  # (the front loop)
-    # The magazine on the right side (-y): a dark iron box angled up towards the muzzle (the mockup's: its upper back
-    # corner at (838, 186), 240 pixels long, 86 high, 19.7 degrees), its inner face against the tube's side; its outer
-    # face the closed plate inside a raised riveted frame.
-    ang = math.atan2(77.0, 215.0)
-    u = (math.cos(ang), -math.sin(ang))  # (along it, mockup pixels: y down)
-    n = (math.sin(ang), math.cos(ang))  # (down across it)
-    L, H = 240.0, 86.0
-    p0 = (838.0, 186.0)
+    # The magazine on the right side (-y), as the mockup's first-person panel shows it: a deep dark iron box parallel to
+    # the tube, its top edge just over the tube's line, as deep out from the tube's side as two thirds of the tube's
+    # width, its bottom level with the collars' underside; from inside the rear brass collar to inside the front one,
+    # each collar's riveted brass plates wrapping over its top, outer face and bottom (the bottom plate reaching in to
+    # the collar's underside). Its outer face a closed plate (a seam, a latch) between raised riveted iron rails.
+    def abox(x0, x1, y0, y1, z0, z1, mats):
+        """An axis-aligned box, its faces' materials -x, +x, -y, +y, -z, +z; its corners given z-face first, so that
+        its long faces lie along x in the skin (wide strips, not tall ones: Build.alloc's shelves stay low)."""
+        mx0, mx1, my0, my1, mz0, mz1 = mats
+        b.box([(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+               (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], [mz0, mz1, mx0, mx1, my0, my1])
 
-    def mpt(along, down, y):
-        return (X(p0[0] + u[0] * along + n[0] * down), y, Z(p0[1] + u[1] * along + n[1] * down))
-
-    def mbox(a0, a1, d0, d1, y_in, y_out, mats):
-        b.box([mpt(a0, d0, y_out), mpt(a0, d0, y_in), mpt(a0, d1, y_in), mpt(a0, d1, y_out),
-               mpt(a1, d0, y_out), mpt(a1, d0, y_in), mpt(a1, d1, y_in), mpt(a1, d1, y_out)], mats)
-
-    y_in, y_out, y_frame = -4.2, -5.72, -6.15
+    flat = R(63) * math.cos(math.pi / 8)  # (the tube's flat side)
+    c_flat, c_half = R(74) * math.cos(math.pi / 8), R(74) * math.sin(math.pi / 8)  # (the rear collar's underside)
+    y_in, y_out = -flat + 0.35, -flat - 2.0 * flat * 2.0 / 3.0
+    z_top, z_bot = ZA + 0.3, ZA - c_flat
+    t = R(74) - R(63)  # (the plates stand as proud as the collars)
     sav = fg.DENSITY
+    abox(X(748), X(1131), y_out, y_in, z_bot, z_top, [m_mag, m_mag, None, m_mag, m_mag, m_mag])  # (the skin's room)
     fg.DENSITY = sav * FINE
-    mbox(0.0, L, 0.0, H, y_in, y_out, [m_mag, m_mag, m_plate, m_mag, m_mag, m_mag])
-    e = 11.0  # (the frame's width, pixels)
-    for a0, a1, d0, d1 in ((0.0, L, 0.0, e), (0.0, L, H - e, H), (0.0, e, e, H - e), (L - e, L, e, H - e)):
-        mbox(a0, a1, d0, d1, y_out + 0.02, y_frame, [m_frame, m_frame, m_frame, None, m_frame, m_frame])
+    abox(X(748), X(1131), y_out, y_in, z_bot, z_top, [None, None, m_plate, None, None, None])
+    rail = 0.85
+    for z0, z1 in ((z_top - rail, z_top), (z_bot, z_bot + rail)):
+        abox(X(783), X(1095), y_out - 0.35, y_out + 0.02, z0, z1, [m_frame, m_frame, m_frame, None, m_frame, m_frame])
+    plate, plate_r = brassy(m_brass), brassy(riveted(m_brass, 1.9))
+    for p0, p1 in ((745, 783), (1095, 1134)):
+        x0, x1 = X(p0), X(p1)
+        abox(x0, x1, y_out - t, y_out, z_bot - t, z_top + t, [plate, plate, plate_r, None, plate, plate])
+        abox(x0, x1, y_out, y_in, z_top, z_top + t, [plate, plate, None, plate, None, plate_r])
+        abox(x0, x1, y_out, -c_half, z_bot - t, z_bot, [plate, plate, None, plate, plate_r, plate])
     # The pistol grip under the rear collar (the flamethrower's size and rake), dark; a trigger and its guard.
     gw = R(20)
     z0, z1 = -3.91, 4.2
@@ -363,6 +395,19 @@ def rocket():
     return b, anchors
 
 
+def place(b, anchors):
+    """Past the AD rifles' corner (the magazine's outer face): every point and anchor moved by (corner - lo) (1 - slot
+    58's Scale) and the file packed from lo moved likewise, so that, drawn at that Scale about its own packed corner,
+    every point lands where it would about the AD rifles' corner (vr_adweapons.cpp's keepScale). Returns the packed
+    corner and the move."""
+    lo = [min(min(v[0][k] for v in b.mesh.verts), fg.CORNER[k]) for k in range(3)]
+    move = tuple((fg.CORNER[k] - lo[k]) * (1.0 - SLOT_SCALE) for k in range(3))
+    b.mesh.verts = [(add(p, move), n, uv) for p, n, uv in b.mesh.verts]
+    for k in anchors:
+        anchors[k] = add(anchors[k], move)
+    return tuple(add(lo, move)), move
+
+
 def main():
     args = sys.argv[1:]
     out_dir = os.path.join(fg.REPO, "quakevr", "progs")
@@ -379,7 +424,9 @@ def main():
     guard = genguard.Guard("make_rocketlauncher.py", [path])
     b, anchors = rocket()
     skin, pal = b.skin()
-    write_mdl(path, b.mesh, [skin], "gun", origin=fg.CORNER)
+    corner, move = place(b, anchors)
+    write_mdl(path, b.mesh, [skin], "gun", origin=corner)
+    print("  packed from %s (moved by %s)" % (" ".join("%.4f" % v for v in corner), " ".join("%.4f" % v for v in move)))
     lo = [min(v[0][k] for v in b.mesh.verts) for k in range(3)]
     hi = [max(v[0][k] for v in b.mesh.verts) for k in range(3)]
     print("%s: %d triangles, %d vertices, skin %dx%d, box %s .. %s" % (

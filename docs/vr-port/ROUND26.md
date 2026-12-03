@@ -19302,6 +19302,21 @@ small pistol grip underneath like the other guns'.
   slot 58 to the rocket launcher, 84 slot 59 to the grenade launcher). The skin takes no greys 1..15 any more (as
   make_adgrenade.py's: lit up in game they read as white specks); 0 grey texels, region means unchanged. Tests again:
   flattwohand 16/0, vr_ad_test 70 8/0, humrepl 65/0, adrepl 5/0; compare.png and the in-game shots redone.
+- The magazine again (his note: "angled like this in view, attached to the riveted rings, and much thicker (it is
+  supposed to be big enough to contain rockets)", the mockup's first-person panel): a deep closed box parallel to the
+  tube on its right, from inside the rear brass collar to inside the front one, its top edge 0.3 over the tube's line,
+  6.2 units out from the tube's side (two thirds of its 9.3 width), 5.8 high (its bottom level with the collars'
+  underside); each collar's riveted brass plates wrap over its top, outer face and bottom; its outer face a closed
+  plate (seam, latch) between two riveted iron rails. Its long faces are laid along x in the skin (Build.alloc's shelves
+  stay low: 320x464, under Quake's 480). The box reaches y -11.75, past the AD rifles' packing corner (y -6.17): the
+  file is packed from a corner moved out to it and every point moved y +3.4002 ((corner - lo) (1 - 0.39), slot 58's
+  Scale), as vr_adweapons.cpp's keepScale, so in the hand it draws where it did (hand, hotspots, offsets unchanged).
+  Slot 58's anchors (hand, 2h hand, muzzle, button, ammo text) and its bayonet mount (mnt_y 3.4002) moved with it, the
+  back-blast point too (vr_adgunart.cpp); vr_wofs_version 85 (takeRocketMagazine85) moves a config's own slot 58
+  anchors and mount the same way (checked: old "37.36 0 7.2" and mnt_y 0 become the new defaults). In the world (an
+  enemy's, a dropped one) it sits 3.4 units to its left of where the old one did, unnoticeable. In flat first person
+  the magazine is past the screen's right edge (the gun is held low right); in VR and third person it shows. Tests:
+  flattwohand 16/0, vr_ad_test 70 8/0, humrepl 65/0, adrepl 5/0.
 ## adplasmamodel: AD enemy-dropped plasma rifle model & textures (agent/adplasmamodel, 2026-12-03)
 
 - Added deterministic generator `Misc/quakevr/make_adplasma.py` (tracked via `genguard`) building Arcane Dimensions' one-use enemy-dropped plasma rifle (`WID_ADPLASMA`, `progs/v_gruntgun.mdl#adv2` -> `progs/vr_adplasma.mdl`) from `plasma_mockup.jpg`, leaving the reloadable AD Plasma Gun (`v_plasma.mdl#vr`, slot 35) untouched.
@@ -19367,6 +19382,22 @@ showing through an opening, a small pistol grip under it like the other guns.
 - Review: review/grenademodel/compare.png (mockup crops beside offline renders: side, top, front, 3/4),
   ingame_flat_fp_firing.png (the flash and grenade at the muzzle), ingame_vr_fp_mount_muzzle_grunts.png,
   ingame_vr_side_muzzle_closeup.png, ingame_vr_grunts_bayonet.png.
+- Polish (agent/grenademodel2), his note "too bright and cartoonish, more rugged, slightly less chunky barrel, a bit
+  longer": the paint darker (iron 0.17/0.15/0.13, rust and red rust blotches, grime toward every edge instead of a light
+  line, dark pits; brass dulled; rivets 0.9-texel dark heads); the barrel, its muzzle ring and bore 18% thinner (46, 58,
+  37 mockup pixels to their flats, from 56, 70, 46) and 30 pixels (2.7 units) longer: 25% with the ring, the barrel tube
+  itself 35%. Slot 59: muzzle_av 26.72 0 8.08, mnt_x 26.42, mnt_z 2.742 (the script prints them); vr_wofs_version 86
+  (takeGrenadeBarrel86) moves them where a config still holds the old ones.
+- Two traps found in game, not offline: (1) vr_ao is per vertex, and a lathe span with vertices only at its ends, buried
+  in the collar and the muzzle ring, comes out black over its whole length (the longer, thinner barrel did): the
+  barrel now has vertex rings just outside both. (2) The palette has no dull dark neutral the model may use (greys
+  1..15 light up as specks; make_fuelguns.py's quantizer leaves out 112..207, the pink beiges 168..175 among them, as
+  reading wrong on a model), so rugged here is darker and grimier browns and reds rather than greyer. The top left
+  texel is now 0, so Mod_FloodFillSkin never fills from it. In game the skin still reads about twice as bright as the offline
+  renders (compare.png looks very dark; the in-game shots are the ones to judge).
+- Polish tests: vr_ad_test 70 8/0, humrepl 65/0, flattwohand 16/0, arena (below in the report). Review:
+  compare.png (new), polish_ingame_vr_3rdperson_side_muzzle_grunts.png (held, side with the mount, the muzzle, the
+  grunts), polish_ingame_vr_side_closeup.png, polish_ingame_flat_fp_firing.png.
 ## poisonhosefix: gun-anchored hose corrugation & subtle olive-green metallic tint for poison sprayer (agent/poisonhosefix, 2026-12-03)
 
 - **Hose corrugation anchor** (`Quake/vr/vr_adtank.cpp`): in `drawHose`, reversed `TubeRing::along.w` (`totalLen - r.along.w`) for non-flat hoses before upload so `s = 0` is anchored at the gun inlet fitting instead of the back tank. As the carried hose dynamically pays out/retracts through the hip/shoulder clip (`lenB`), corrugation ridges, grain, and wear stay locked to the hose material near the gun instead of crawling along it.

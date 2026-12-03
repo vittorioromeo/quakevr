@@ -83,7 +83,7 @@ const glm::vec3 pilotAt{31.2f, 0.f, 5.6f};
 // The pyro's flamethrower likewise (review/flamemodel): its hose fitting at its back (z 9.7), its pilot light's pipe
 // along the top of the bell's neck (the model's own flame card there too, the particles flickering over it).
 // The grenade soldier's launcher likewise (Misc/quakevr/make_adgrenade.py, review/grenademodel): its pistol grip about
-// the origin, its open muzzle's face at x 24.12 (weapons.txt slot 59's muzzle anchor 0.1 inside it), its bore empty.
+// the origin, its open muzzle's face at x 26.82 (weapons.txt slot 59's muzzle anchor 0.1 inside it), its bore empty.
 constexpr const char* plasmaModel  = "progs/vr_adplasma.mdl";
 constexpr const char* grenadeModel = "progs/vr_adgrenade.mdl";
 constexpr const char* poisonModel  = "progs/vr_poisonsprayer.mdl";
@@ -94,13 +94,15 @@ const glm::vec3       flameInletAt{-4.675f, 0.f, 9.69f};
 const glm::vec3       flameInletDir{-0.9f, 0.f, -0.44f};
 const glm::vec3       flamePilotAt{45.22f, 0.f, 8.33f};
 // The rocket soldier's one-use launcher likewise (Misc/quakevr/make_rocketlauncher.py, review/rocketmodel): an open,
-// empty tube on the line z 7.2 from its back bell's mouth (x -15.6: the back-blast) to its muzzle (x 37.36).
+// empty tube on the line y 3.4 z 7.2 from its back bell's mouth (x -15.6: the back-blast) to its muzzle (x 37.36). Its
+// deep magazine reaches past the corner: packed from one moved out to it, every point moved y 3.4 (drawn at slot 58's
+// Scale, where it would be about the corner), so its points here are the moved ones.
 constexpr const char* rocketModel = "progs/vr_rocketlauncher.mdl";
 
 // Each variant's firing feel (vr_adguns.hpp FireFeel), in WID order. Slot 21's recoil (1, 0.12 s; a kick tops out at 2.5)
 // and flash (0.06 s) scaled:
 // the launchers kick hard and long and blast smoke and sparks (the rocket's back-blast out of its back bell's mouth,
-// x -15.6 z 7.2), the shotgun kicks and flashes wide, the plasma guns kick little, their flashes and lights their colour.
+// x -15.6 y 3.4 z 7.2), the shotgun kicks and flashes wide, the plasma guns kick little, their flashes and lights their colour.
 constexpr const char* flashBase      = "progs/vr_muzzleflash.mdl";
 constexpr const char* plasmaFlash    = "progs/vr_muzzleflash.mdl#adf2";
 constexpr const char* centurionFlash = "progs/vr_muzzleflash.mdl#adf5";
@@ -116,7 +118,7 @@ const FireFeel        fireFeels[variantCount] = {
      FireFeel::Rocket,
      glm::vec3{1.f, 0.6f, 0.2f},
      true,
-     glm::vec3{-15.6f, 0.f, 7.2f},
+     glm::vec3{-15.6f, 3.4002f, 7.2f},
      glm::vec3{-1.f, 0.f, 0.f}},
     {2.f, 2.f, 1.35f, 1.3f, nullptr, glm::vec3{1.f, 0.6f, 0.3f}, 1.2f, FireFeel::Grenade, glm::vec3{1.f, 0.7f, 0.35f}},
     {0.8f, 1.f, 0.9f, 1.f, plasmaFlash, plasmaColour, 1.f, FireFeel::Electric, plasmaColour},
