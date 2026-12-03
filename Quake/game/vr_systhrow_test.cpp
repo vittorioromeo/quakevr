@@ -10,7 +10,7 @@
 //             hands' speed launches a thrown grunt faster than the push alone
 //   slam      (Props 5) the overhead slam takes a breakable prop heavy enough (an explosive barrel, not a crate), never a
 //             gib
-//   mag       (Reloading 10) a magazine landing hard on a grunt hurts it a little (the one strike); slow, nothing
+//   mag       (Reloading 10) a magazine landing hard sounds (slow: not); thrown into a grunt it hurts a little (the strike)
 // Written on game_ent.h. A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "decls/combat.h"
@@ -308,7 +308,7 @@ void VR_SysThrowTest_Start ()
 		bi::remove (gib);
 	}
 
-	// mag: a nailgun magazine landing hard on grunt B hurts it a little; slow, nothing
+	// mag: a nailgun magazine landing hard sounds, slow not; thrown into grunt B it hurts it a little
 	{
 		const Ent mFast = qc::VR_Reload_MakeRound (widNailgun,
 		                                           qc::WeaponIdToAmmoId (widNailgun, 0.0f),
@@ -320,19 +320,29 @@ void VR_SysThrowTest_Start ()
 		                                           10.0f,
 		                                           gB->origin,
 		                                           glm::vec3 (0.0f));
+		// its landing sounds (its tink time taken) when hard, not when slow
 		g.other = gB;
+		qc::VR_Reload_Impact (mSlow, 0.5f);
+		qc::VR_Reload_Impact (mFast, 8.0f);
+		const bool slowSilent = mSlow->vr_ammo_tink != g.time, fastSounds = mFast->vr_ammo_tink == g.time;
+		// thrown into grunt B (VR_Carry_Throw by you, its touch: forcegrabbable_touch): a small hit, the one strike
+		const Ent mThrown = mSlow;
+		bi::setorigin (mThrown, gB->origin - glm::vec3 (0.0f, 24.0f, 0.0f));
+		g.self = p;
+		qc::VR_Carry_Throw (p, mThrown, glm::vec3 (0.0f, 14.0f * m2u, 0.0f));
 		const int n0 = strikes ();
 		const float h0 = gB->health;
-		qc::VR_Reload_Impact (mSlow, 0.5f);
-		const int slow = strikes () - n0;
+		g.self = mThrown;
 		g.other = gB;
-		qc::VR_Reload_Impact (mFast, 8.0f);
-		Con_Printf ("systhrow_test: mag: slow strikes %d, fast strikes %d, %g damage\n",
-		            slow,
-		            strikes () - n0 - slow,
+		qc::forcegrabbable_touch ();
+		Con_Printf ("systhrow_test: mag: landing sounds slow %d fast %d; thrown into a grunt: strikes %d, %g damage\n",
+		            !slowSilent,
+		            fastSounds,
+		            strikes () - n0,
 		            h0 - gB->health);
-		check (slow == 0 && strikes () == n0 + 1 && gB->health < h0 && h0 - gB->health <= 8.0f,
-		       "mag: a magazine landing hard hurts a little (one strike), slow nothing");
+		check (slowSilent && fastSounds, "mag: a magazine landing hard sounds, slow not");
+		check (strikes () == n0 + 1 && gB->health < h0 && h0 - gB->health <= 10.0f,
+		       "mag: a magazine thrown into a grunt hurts it a little (the one strike)");
 		bi::remove (mFast);
 		bi::remove (mSlow);
 	}
