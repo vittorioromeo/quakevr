@@ -1,0 +1,13 @@
+# rocket_soldier_launcher: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The AD rocket soldier's
+# one-use launcher as its own model (Misc/quakevr/make_rocketlauncher.py, from his mockup, review/rocketmodel): a grunt
+# and AD's rocket soldier holding it before you, the launcher in your hand (vr_ad_test 73).
+# Needs Arcane Dimensions mounted (-game ad) for the AD soldier and the gun.
+title The rocket soldier's launcher: its new model, held by a grunt, a rocket soldier and you
+map vrtesthall
+start 0 300 25 90
+god
+notarget
+spawn "Armed Grunt: AD Rocket Launcher" 110 30 0 200
+spawn "AD Rocket Soldier" 130 -45 0 160
+cmd vr_ad_test 73
+hint The rocket soldier's launcher, its own model now: a long rusty octagonal iron tube with a flared bell at the back, faded yellow and red bands, riveted brass rings, a leather cord wrap at the front and a leather carry strap over the top on a short chain, a closed riveted magazine on its right side and a small pistol grip. A grunt and a rocket soldier hold it before you; it's in your hand too: one hand on the grip, the other on the leather wrap. Look into the muzzle: an open, empty tube. Fire it: the rocket leaves the muzzle, the back-blast comes out of the bell; then it's spent and drops.

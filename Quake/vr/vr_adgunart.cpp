@@ -89,11 +89,14 @@ constexpr const char* flameModel = "progs/vr_flamethrower.mdl";
 const glm::vec3       flameInletAt{-4.675f, 0.f, 9.69f};
 const glm::vec3       flameInletDir{-0.9f, 0.f, -0.44f};
 const glm::vec3       flamePilotAt{45.22f, 0.f, 8.33f};
+// The rocket soldier's one-use launcher likewise (Misc/quakevr/make_rocketlauncher.py, review/rocketmodel): an open,
+// empty tube on the line z 7.2 from its back bell's mouth (x -15.6: the back-blast) to its muzzle (x 37.36).
+constexpr const char* rocketModel = "progs/vr_rocketlauncher.mdl";
 
 // Each variant's firing feel (vr_adguns.hpp FireFeel), in WID order. Slot 21's recoil (1, 0.12 s; a kick tops out at 2.5)
 // and flash (0.06 s) scaled:
-// the launchers kick hard and long and blast smoke and sparks (the rocket's back-blast out of its exhaust bell, x -5.6
-// z 17.5), the shotgun kicks and flashes wide, the plasma guns kick little, their flashes and lights their colour.
+// the launchers kick hard and long and blast smoke and sparks (the rocket's back-blast out of its back bell's mouth,
+// x -15.6 z 7.2), the shotgun kicks and flashes wide, the plasma guns kick little, their flashes and lights their colour.
 constexpr const char* flashBase      = "progs/vr_muzzleflash.mdl";
 constexpr const char* plasmaFlash    = "progs/vr_muzzleflash.mdl#adf2";
 constexpr const char* centurionFlash = "progs/vr_muzzleflash.mdl#adf5";
@@ -109,7 +112,7 @@ const FireFeel        fireFeels[variantCount] = {
      FireFeel::Rocket,
      glm::vec3{1.f, 0.6f, 0.2f},
      true,
-     glm::vec3{-5.6f, 0.f, 17.5f},
+     glm::vec3{-15.6f, 0.f, 7.2f},
      glm::vec3{-1.f, 0.f, 0.f}},
     {2.f, 2.f, 1.35f, 1.3f, nullptr, glm::vec3{1.f, 0.6f, 0.3f}, 1.2f, FireFeel::Grenade, glm::vec3{1.f, 0.7f, 0.35f}},
     {0.8f, 1.f, 0.9f, 1.f, plasmaFlash, plasmaColour, 1.f, FireFeel::Electric, plasmaColour},
@@ -1815,10 +1818,10 @@ byte* variantFile(const char* name, unsigned int* path_id)
     {
         return nullptr;
     }
-    if (variant == Fumigator || variant == Pyro)
+    if (variant == Fumigator || variant == Pyro || variant == Rocket)
     {
         // (its own model; without it, the old recoloured rifle as below)
-        const char* model = variant == Fumigator ? poisonModel : flameModel;
+        const char* model = variant == Fumigator ? poisonModel : variant == Pyro ? flameModel : rocketModel;
         if (byte* own = COM_LoadMallocFile(VR_ModelFile(model), path_id))
         {
             Con_DPrintf("AD gun model: %s: %s\n", name, model);
