@@ -41,7 +41,8 @@ struct Spec
     int       upper[2]{-1, -1}; // the rig's bones, right then left
     int       fore[2]{-1, -1};
     int       chest{-1};
-    glm::quat gunRot{1.f, 0.f, 0.f, 0.f}; // the rest pose's gun (x its barrel, z up): the hands' grip frames' turn
+    glm::quat gunRot{1.f, 0.f, 0.f, 0.f};   // the rest pose's gun (x its barrel, z up): the hands' grip frames' turn
+    glm::vec3 gunRear{0.f}, gunMuzzle{0.f}; // ... its rear and muzzle (a sword's pommel, tip; restFist's held weapon)
     // Each hand's grip frame's turn (right, left): gunRot, or a frame carried from another row's model through the
     // hands' shared vertices (ArmedRig::handFrom: AD's death guard and crossbow knight, one body; adrigs)
     glm::quat gripRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
@@ -265,6 +266,11 @@ bool handSkin(const qmodel_t*               model,
 // from the wrist to the hand's middle, y its elbow's hinge square to that) and its grip frame's turn (the rest
 // weapon's), model space. False: no such kind drawn yet.
 bool restHand(int kind, int side, glm::quat& hand, glm::quat& grip);
+// vr_aggrip_handframe (rigauto4): kind `kind`'s hand `side` closed at rest as a fist: its grip frame (restHand's) in
+// its fist's frame (x from the wrist to the hand's middle, z the fist's hole toward the thumb: the hand's vertices'
+// widest spread square to x, so the forearm's rest twist and the fist's close are in it; y = z x x; both at the hand's
+// middle) and the hand's length (twice wrist to middle, units). False: no such kind drawn yet.
+bool restFist(int kind, int side, rigpose::Rigid& gripInFist, float& handLen);
 
 // vr_agrunt_ik_err with vr_agarms 1: the arm numbers under vr_agrunt_ik_tag.
 void clearErr();

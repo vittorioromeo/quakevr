@@ -20189,3 +20189,53 @@ another's (rescan shows it).
 - Tests: run_baseline arena 1-15 all PASS; per-map way (`scratch/arenafix_ways.sh`: 7, 9, 13, 15 on vrarena, 8 on
   e1m1 with vr_arena 0, the rest on vrtesthall, vr_arena_seed 7, unseeded) 1-15 all pass; 11 unseeded 6/6, 10
   unseeded 32/32; agrunt 271, 276, 277.
+
+## Armed humanoids' grips carried into a fist frame (rigauto4, stage 4 of "less manual armed-humanoid posing")
+
+- **What**: `vr_agrunt_grip_handframe` (0 default, archived). 0: the Grip Editor's rows only (as before). 1: a grip carried
+  into the kind's fist frame wherever the kind has no row for that hand (his rows win; every shipped kind has All
+  Weapons Main, Off and Second rows, so nothing he sees changes: a fallback for a new kind). 2: carried everywhere, rows
+  ignored (to compare). Rig Studio > Grips > **Seed from Hotspot** sets the edited entry to the carried grip (one undo
+  step; a weapon's own entry is laid on its kind's row so the sum is the carried grip). Flat only (POSE_PARITY row).
+- **Fist frame** (`agarms::restFist`, vr_agarms.cpp): x from the wrist to the hand's middle; z the fist's hole: the line
+  of the weapon the hand holds at rest (a blade or a fore-end across the hand: its long axis; a gun's handle: its up),
+  made square to x; a free hand mirrors the other's through the hinge frames. The thumb's side of that line is the one
+  thing neither the weapon nor the hand's vertices told on every model (PCA of the 5-20 hand vertices: no better than
+  the hinge frame; the weapon's tip/top: wrong on the enforcer and the death knight): it is the hinge frame's -z, flipped
+  per model (`fistThumbFlipped`, one bit per row and hand, read off his rows: the same bit for both hands on every model
+  but the crossbow knight's left, whose retargeted arm bones lean the hinge the other way).
+- **Carried grip** (vr_aggrip.cpp `fistGrips`, `autoGrip`): Main/Off = the weapon frame in the fist frame (the mean of his
+  All Weapons rows over the grunt, enforcer, knight, death knight and death guard, places in hand lengths); Second = the
+  fist's frame in the second grip's frame (mean of the Second rows), turned by the weapon's first Grip hotspot's angles
+  (the player's helping hand; until now identity).
+- **Numbers** (`vr_agrunt_grip_handframe_report` after a Problems scan; degrees / units from his row; "LOO" = the mean of
+  the other tuned kinds, the honest transfer to an untuned kind):
+
+  | hand | kind | no row | old hinge frame, LOO | old: grunt's row via hinge (gripFits way) | fist frame, LOO | fist, shipped mean |
+  |---|---|---|---|---|---|---|
+  | Main | grunt | 90/2.9 | 55/1.5 | - | 66/0.9 | 53/0.7 |
+  | Main | enforcer | 58/3.8 | 83/3.1 | 68/1.8 | 22/2.7 | 18/2.2 |
+  | Main | knight | 93/2.4 | 132/5.4 | 112/5.9 | 33/1.8 | 26/1.5 |
+  | Main | death knight | 64/3.4 | 101/2.4 | 100/2.6 | 45/0.9 | 36/0.7 |
+  | Main | death guard | 125/3.3 | 70/3.5 | 85/3.4 | 60/4.0 | 48/3.2 |
+  | Main | crossbow kn. | 125/3.3 | 54/2.8 | 87/3.4 | 50/3.2 | 50/3.2 |
+  | Off | grunt | 103/3.7 | 39/3.3 | - | 22/1.9 | 17/1.5 |
+  | Off | enforcer | 168/2.9 | 118/4.4 | 75/4.2 | 41/1.2 | 33/0.9 |
+  | Off | knight | 125/3.2 | 70/3.3 | 85/4.2 | 61/3.2 | 48/2.6 |
+  | Off | death knight | 172/3.1 | 36/2.3 | 16/1.4 | 49/2.5 | 39/2.0 |
+  | Off | death guard | 33/2.8 | 113/4.3 | 123/6.1 | 25/1.8 | 20/1.5 |
+  | Off | crossbow kn. | 33/2.8 | 14/1.4 | 38/3.0 | 18/1.4 | 18/1.4 |
+  | Second | (6 kinds) | 46,54,151,100,0,40 | 39,48,26,111,98,23 | - | 38,114,132,48,14,33 | 56,90,106,37,10,33 |
+
+  Main/Off: the fist frame halves the transfer error (LOO mean 46 deg Main, 36 Off; the hinge frame 83 and 65); the
+  rest is mostly his rows themselves (barrel 15-60 deg off the hand's axis, tuned on different weapons). Second: no gain
+  (his and the agents' Second rows sit on different weapons, the enforcer's 12 units out on another gun).
+- **Problems scan** (flat, `vr_rigstudio monster_vr_grunt 4; vr_rigstudio_qol scan`, 1087 keys): cvar 0 and 1 identical
+  (289 rows; let go 99, wrist 51, reach 191); cvar 2: 310 rows (let go 143, wrist 49, reach 211). His pose keys were tuned
+  on his grips, so carrying every grip over them is worse; the carried grip is a seed, not a replacement.
+- **Tests**: `vr_agrunt_grip_handframe_test` (after any scene that draws the kinds; the scan's afterscan): the seed lays
+  the carried grip back (All Weapons and a weapon's own), the setting's three modes; 91/0. agrunt targeted batch: known
+  21, 71; 20 (rag corpse shots) and 85 (two grenade launchers' muzzle) failed too: not this change (with the setting at
+  0 gripRigidOf returns before any new code), not checked on origin/next.
+- **Open**: contact sheets (hands on guns, old vs new) not made. A VR Grips-page Seed button. Whether to drop Second's
+  carried rows (no gain) or tune them on one weapon.

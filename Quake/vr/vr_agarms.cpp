@@ -9,6 +9,7 @@
 #include <glm/mat3x3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "sys.h"
@@ -184,6 +185,8 @@ struct Skin
     float             torsoSides{1.f};  // Spec's: its torso proxy's sides from the lower chest (agbody::of)
     float             twistShare{0.5f}; // Spec's: the forearm's share of the hand's twist
     float             wristMore{0.f};   // Spec's: its wrist's extra bend
+    glm::vec3         gunRear{0.f}, gunMuzzle{0.f}; // Spec's: the rest weapon's ends (restFist)
+    glm::quat         gunRot{1.f, 0.f, 0.f, 0.f};   // ... and its turn (a hand's grip turn other than it: carried)
 };
 
 struct Err
@@ -561,6 +564,9 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
     m.torsoSides = spec.torsoSides;
     m.twistShare = spec.twistShare;
     m.wristMore  = spec.wristMore;
+    m.gunRear    = spec.gunRear;
+    m.gunMuzzle  = spec.gunMuzzle;
+    m.gunRot     = spec.gunRot;
     m.c0         = at0(m.chest, rig.bones[m.chest].pivot);
     m.c1         = at0(m.chest, rig.bones[m.chest].end);
     for (int s = 0; s < 2; s++)
@@ -3635,6 +3641,86 @@ bool restHand(int kind, int side, glm::quat& hand, glm::quat& grip)
         const glm::vec3 y  = norm(sd.hinge - x * glm::dot(sd.hinge, x), glm::vec3{0.f, 1.f, 0.f});
         hand               = glm::normalize(glm::quat_cast(glm::mat3{x, y, glm::cross(x, y)}));
         grip               = sd.grip.rot;
+        return true;
+    }
+    return false;
+}
+
+namespace
+{
+// A hand this near its rest weapon's line holds it (units: restFist).
+constexpr float fistHeldApart = 3.f;
+// Per armed rig row (vr_hitreact_internal.hpp armedRigs): its fists' thumbs on the hinge frame's z side (restFist), one
+// bit per model read off his grips (rigauto4: the one sign per kind that brings his Main and Off rows together, the
+// same for both hands on every model: the grunt, the enforcer and the death knight; not the knight, nor AD's two, one
+// body; the crossbow knight's left the other way from the death guard's: his arms' bones retargeted, adrigs2, so its
+// hinge leans the other way). A new model: false, then Rig Studio's Seed from Hotspot shows which way its fist closes.
+constexpr bool fistThumbFlipped[][2] = {{true, true}, {true, true}, {false, false}, {true, true}, {false, false}, {false, true}};
+
+// Hand `side`'s rest frame from its elbow's hinge (restHand's: x from the wrist to the hand's middle, y the hinge
+// square to it), as columns.
+[[nodiscard]] glm::mat3 hingeFrame(const Side& sd)
+{
+    const glm::vec3 x = norm(sd.grip.pos - sd.W, glm::normalize(sd.W - sd.E));
+    const glm::vec3 y = norm(sd.hinge - x * glm::dot(sd.hinge, x), glm::vec3{0.f, 1.f, 0.f});
+    return glm::mat3{x, y, glm::cross(x, y)};
+}
+
+// The fist's hole (toward the thumb, square to the hand's x) of hand `side` of `s` when it holds the rest weapon (or a
+// weapon's frame carried onto it, AD's): a blade or a fore-end across the hand runs through it, the thumb toward its
+// tip or muzzle; a gun's handle runs down through it, the thumb toward its top. False: a free hand.
+[[nodiscard]] bool heldHole(const Skin& s, int side, glm::vec3& hole)
+{
+    const Side&     sd      = s.side[side];
+    const glm::vec3 c       = sd.grip.pos;
+    const glm::vec3 x       = hingeFrame(sd)[0];
+    const glm::vec3 ab      = s.gunMuzzle - s.gunRear;
+    const float     t       = za::clamp(glm::dot(c - s.gunRear, ab) / za::max(glm::dot(ab, ab), 1e-4f), 0.f, 1.f);
+    const bool      carried = za::abs(glm::dot(sd.grip.rot, s.gunRot)) < 0.9999f;
+    if (!carried && glm::distance(c, s.gunRear + ab * t) > fistHeldApart)
+    {
+        return false;
+    }
+    const glm::vec3 gx = sd.grip.rot * glm::vec3{1.f, 0.f, 0.f}, gz = sd.grip.rot * glm::vec3{0.f, 0.f, 1.f};
+    const glm::vec3 a = za::abs(glm::dot(gx, x)) < 0.6f ? gx : gz;
+    hole              = norm(a - x * glm::dot(a, x), glm::vec3{0.f, 0.f, 1.f});
+    return true;
+}
+} // namespace
+
+bool restFist(int kind, int side, rigpose::Rigid& gripInFist, float& handLen)
+{
+    for (const Skin& s : state.skins)
+    {
+        if (s.kind != kind || !s.ok || side < 0 || side > 1)
+        {
+            continue;
+        }
+        const Side&     sd = s.side[side];
+        const glm::mat3 h  = hingeFrame(sd);
+        glm::vec3       hole;
+        if (!heldHole(s, side, hole))
+        {
+            // A free hand: closed as the other is on its weapon, mirrored (its hole in that hand's hinge frame, the
+            // hinge's part turned: both hinges are cross(upper arm, forearm)); neither held: the hinge frame's z.
+            const Side&     o  = s.side[1 - side];
+            const glm::mat3 ho = hingeFrame(o);
+            glm::vec3       other;
+            hole = heldHole(s, 1 - side, other)
+                       ? norm(h[0] * glm::dot(other, ho[0]) - h[1] * glm::dot(other, ho[1]) + h[2] * glm::dot(other, ho[2]),
+                              h[2])
+                       : h[2];
+            hole = norm(hole - h[0] * glm::dot(hole, h[0]), h[2]);
+        }
+        // Its thumb's side of that line: away from the hinge frame's z (the thumb up on a forearm held out ahead from an
+        // elbow below), or toward it on a model whose fist closes the other way round (fistThumbFlipped). (Neither the
+        // weapon's way, toward a blade's tip or a gun's top, nor the hand's vertices' spread told it on every model.)
+        const bool flipped = kind >= 0 && kind < static_cast<int>(sizeof(fistThumbFlipped) / sizeof(fistThumbFlipped[0])) &&
+                             fistThumbFlipped[kind][side];
+        hole              = (glm::dot(hole, h[2]) > 0.f) != flipped ? -hole : hole;
+        const glm::quat f = glm::normalize(glm::quat_cast(glm::mat3{h[0], glm::cross(hole, h[0]), hole}));
+        gripInFist        = rigpose::Rigid{glm::normalize(glm::inverse(f) * sd.grip.rot), glm::vec3{0.f}};
+        handLen           = za::max(1.f, glm::distance(sd.W, sd.end));
         return true;
     }
     return false;
