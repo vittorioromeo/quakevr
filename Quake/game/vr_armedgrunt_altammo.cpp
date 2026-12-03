@@ -24,6 +24,8 @@
 #include "../vr/cvars/vr_cvars_agrunt.hpp"
 #include "../vr/vr_agaltammo.hpp"
 
+#include <math.h>
+
 int qvr::agaltammo::toolgunForce = -1;
 
 namespace
@@ -43,7 +45,12 @@ float SeededRoll (Ent g)
 	QCPP_VM ();
 	const float k1 = G->vr_agr_s1, k2 = G->vr_agr_s2, k3 = G->vr_agr_s3;
 	const float wave = G->vr_ar_hold_roll != 0.0f ? G->ar_wave : 0.0f;
-	qc::VR_AGR_SeedSet (qc::VR_AGR_SeedOf (g, kSeedKind + E (g)->vr_ag_kind + 16.0f * wave));
+	glm::vec3 seed = qc::VR_AGR_SeedOf (g, kSeedKind + E (g)->vr_ag_kind + 16.0f * wave);
+	// (where it stands with its signs too: VR_AGR_SeedOf's is the same at mirrored spots; never its entity number, which
+	// differs from run to run)
+	const glm::vec3 o = E (g)->origin;
+	seed.y = fmodf (seed.y + fabsf (rintf (o.x * 3.0f + o.y * 5.0f + o.z * 11.0f)), 30011.0f);
+	qc::VR_AGR_SeedSet (seed);
 	const float r = qc::VR_AGR_Rand ();
 	G->vr_agr_s1 = k1;
 	G->vr_agr_s2 = k2;
@@ -125,6 +132,11 @@ void VR_AG_AltAmmoRoll (Ent g, float want, float* flags, Ent inst, float want2, 
 		r = SeededRoll (g);
 		if (r >= chance)
 		{
+			Con_DPrintf ("altammo: entity %d (weapon %g) rolled %.3f, not under %.3f: plain\n",
+			             NUM_FOR_EDICT (g.ed ()),
+			             want,
+			             r,
+			             chance);
 			return;
 		}
 	}
