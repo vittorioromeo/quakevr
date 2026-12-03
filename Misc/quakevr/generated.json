@@ -1348,11 +1348,11 @@
   "source": "Misc/quakevr/src_models/blend/vr_rock5/vr_rock5.blend"
  },
  "quakevr/progs/vr_rocketlauncher.mdl": {
-  "sha256": "9fd06b75771925c9418df89a4fd8d7215bfb76bbb1d4a0aeeffda49f70898ebb",
+  "sha256": "57de91c764cf65c985a4967c545e0de960ddd77fab292dc9678ba82a3d9541fb",
   "by": "make_rocketlauncher.py"
  },
  "quakevr/progs/vr_rocketlauncher.mdl_0_norm.png": {
-  "sha256": "40e923a24a12ce7cedafb61f4c30637e42f4d25ed7036efe0bb2762b96c86022",
+  "sha256": "2fe9e6466a522a0e445d839145491dcfbb58bf228be42e53784ba00c8d3ac90e",
   "by": "bake_normals.py"
  },
  "quakevr/progs/vr_round_rocket.mdl": {
@@ -2608,7 +2608,7 @@
   "by": "make_mags.py"
  },
  "scratch/vr_rocketlauncher.mdl": {
-  "sha256": "00e28a188f9f74207ca48617fb4cd717bae553853c7822daf091b68c1e18c5d1",
+  "sha256": "b89266460da8f3d020b7a31b5b252b29eae36ce6973d30d1ded40de1925dd1f0",
   "by": "make_rocketlauncher.py"
  }
 }

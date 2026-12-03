@@ -5633,7 +5633,7 @@ weapon 58
     // The bayonet's mount (bayomounts, measured from the model as drawn: the burst rifle's (slot 21), its add-ons beside; real size 1 / its Scale)
     att1_ok "1"
     mnt_x "35.6"
-    mnt_z "2.56"
+    mnt_z "1.88"
     mnt_size "2.564"
     // The dagger as a bayonet: the every-gun dagger offset from the mount, then this gun's (bayofix, measured on the
     // model as drawn: no clipping, 0.2 under the gun, the guard 0.45 behind its front as on the shotgun): the burst rifle's
@@ -5669,7 +5669,7 @@ weapon 58
     z "-0.1"
     hs1_type "1"
     hs1_x "-6.4220"
-    hs1_y "-1.9701"
+    hs1_y "-1.4530"
     hs1_z "-0.3880"
     hs2_type "3"
     hs2_x "-20.9513"

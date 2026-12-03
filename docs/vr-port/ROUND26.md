@@ -19280,6 +19280,28 @@ small pistol grip underneath like the other guns'.
   vr_ad_test 70 on e1m1 (each AD gun fired at a target) 8/0; run_baseline --targeted: agrunt and arena green but
   agrunt_21 tugsway (passes alone: a flake); suite reload fails 22-23 the same on origin/next 178656551 (the nail
   guns' magazine pulls: not this change).
+- Polish (his note: "it looks very different from the mockup, especially the main body"): the mockup's side view
+  measured (scratch rm_measure.py: silhouette heights per column, flat to flat on an octagon; region colours, mean and
+  darkest/lightest fifths) and the model redrawn to it: the tube thick (corners R 63 px, 117 flat to flat as the
+  mockup's), the bell's mouth as wide as the pack corner allows (y 6.16: 3 % under the mockup's), brass collars proud
+  of the tube (74/70 px) with big rivets (0.45 units, twice the texel density on collars, magazine and loops), the
+  leather wrap seven real ridges, a wide flat strap (2.7 units) on an iron loop and two chain links behind and an iron
+  loop in front, a bigger magazine (240 x 86 px) of dark iron with a raised riveted frame round its closed plate, the
+  grip dark. Paint redone from the samples: smooth mottling (no texel noise), dark pits, rust blotches, few distinct
+  bands (a wide yellow one by the rear collar, a red one with thin yellow edges, a narrow yellow-red-yellow stripe
+  before the front collar). The skin's palette for this gun lets in the warm grey-browns (beige 160..175, the darker
+  skin-tone browns 112..127: the mockup's tube is 0x5f4b3b) and leaves out the olives; brass, paint and leather keep
+  make_fuelguns.py's set (kind "b"). Region means against the mockup's (side render at its scale, mean RGB): tube
+  0.32 0.24 0.18 (0.37 0.29 0.24), wrap 0.30 0.18 0.10 (0.29 0.16 0.09), red 0.38 0.20 0.12 (0.41 0.17 0.13), collars
+  0.41-0.44 (0.42-0.45). 1088 triangles, skin 320x392, its normal map rebaked. Slot 58: the off hand's hotspot on the
+  thicker wrap's side (hs1_y -1.453), the bayonet under the bigger muzzle ring (mnt_z 1.88). The scene has a lying one
+  (spawn "AD Rocket Launcher"). compare.png redone (mockup crops beside renders at the same angle and scale, in-game
+  VR third person, flat first person held and firing, the lying one). Tests again: flattwohand 16/0, vr_ad_test 70
+  8/0, humrepl 65/0 and adrepl 5/0.
+- After grenademodel (slot 59 `#adv1`, slot 27 `#adv2`, vr_wofs_version 84) merged in: both migrations kept (83 hands
+  slot 58 to the rocket launcher, 84 slot 59 to the grenade launcher). The skin takes no greys 1..15 any more (as
+  make_adgrenade.py's: lit up in game they read as white specks); 0 grey texels, region means unchanged. Tests again:
+  flattwohand 16/0, vr_ad_test 70 8/0, humrepl 65/0, adrepl 5/0; compare.png and the in-game shots redone.
 ## adplasmamodel: AD enemy-dropped plasma rifle model & textures (agent/adplasmamodel, 2026-12-03)
 
 - Added deterministic generator `Misc/quakevr/make_adplasma.py` (tracked via `genguard`) building Arcane Dimensions' one-use enemy-dropped plasma rifle (`WID_ADPLASMA`, `progs/v_gruntgun.mdl#adv2` -> `progs/vr_adplasma.mdl`) from `plasma_mockup.jpg`, leaving the reloadable AD Plasma Gun (`v_plasma.mdl#vr`, slot 35) untouched.
