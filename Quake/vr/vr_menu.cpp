@@ -7275,9 +7275,15 @@ void attachHierarchyChecks(const Check& check)
     // His config before 81: the nailgun's mount moved 0.68 left in the bayonet's units, the rest the defaults (as
     // takeMountOffsets81 reads them back from today's: the dagger where today's defaults put it, bayofix's offset in
     // it). (bugsweep2: the file's values before his promoted mount: today's nailgun less the 0.68 he moved it)
+    // (embedfix: with the global dagger offset at its defaults, as a config from before 81 loads with (it has none of
+    // its own) and as the conversion takes them out; the old offset the checks above set gave the dagger 4.07 off.)
+    Cvar_SetQuick(&vr_attach_dagger_x, vr_attach_dagger_x.default_string);
+    Cvar_SetQuick(&vr_attach_dagger_y, vr_attach_dagger_y.default_string);
+    Cvar_SetQuick(&vr_attach_dagger_z, vr_attach_dagger_z.default_string);
+    const glm::vec3     gDef = attach::mount(nail, attach::Dagger).pos; // (today's defaults: where it must end)
     const glm::vec3     moved{0.f, 0.68f * 2.083f, 0.f};
     attach::MountValues a1{glm::vec3{20.f, -1.48f, 2.14f}, glm::vec3{0.f}, 2.083f};
-    attach::MountValues a2{daggerNow(olds[2]) - moved, glm::vec3{0.f}, 2.083f};
+    attach::MountValues a2{gDef - moved, glm::vec3{0.f}, 2.083f};
     attach::MountValues mnt{glm::vec3{0.f, 0.68f, 0.f}, glm::vec3{0.f}, 1.f};
     attach::convertToMountOffsets(a1, a2, mnt);
     const weapons::Key keys[3][7] =
@@ -7311,11 +7317,11 @@ void attachHierarchyChecks(const Check& check)
                rail.y,
                glm::distance(b3.pos, rail),
                moved.y,
-               glm::distance(g3.pos, g0.pos),
+               glm::distance(g3.pos, gDef),
                b3.scale,
                g3.scale);
     check(glm::distance(rail, glm::vec3{20.f, -1.48f, 2.14f} + moved) < 0.01f && glm::distance(b3.pos, rail) < 0.01f &&
-              glm::distance(g3.pos, g0.pos) < 0.01f && za::fabs(b3.scale - 2.083f) < 0.001f &&
+              glm::distance(g3.pos, gDef) < 0.01f && za::fabs(b3.scale - 2.083f) < 0.001f &&
               za::fabs(g3.scale - 2.083f) < 0.001f,
           line);
     Cvar_SetQuick(&vr_attach_dagger_x, vr_attach_dagger_x.default_string);
