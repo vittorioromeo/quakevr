@@ -18599,3 +18599,42 @@ Part B's "Next to fix" list (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md), 
 - Regression set, seeded (`vr_bench_seed 1`) on vrtesthall (56 on e1m1), anchor 1 / 0: vr_systems_test 56 7/0 both,
   23 36/0 both, 41 (wpnstate) 69/0 both, 45 (holdpoint) 33/0 both; vr_embed_test 41 (throwgib) 23/0 both,
   47 (gibthrow) 12/0 / 11/1. Script: scratch/ef3_regress.sh.
+
+## Per-seat systems: blood on you, the pouch's wobble, stabs and the arm's let-go, player settings (branch agent/sysseat, 2026-12-04)
+
+The systems audit's per-seat items (review/sysaudit/REPORT.md: A top 9 / Damage 9, A Holsters 4 / B Reloading 12,
+B top 10 / Embed 3-4, B Dual 13 / A Toolgun 10).
+
+- **Blood on you, every seat** (vr_playergore.cpp, vr_wounds.cpp): the own player's wounds' spots, drips, capsules and
+  drip clock are a seat part (`Part::PlayerGore`). `playergore::frame` steps every drawn seat's own drips in that seat
+  (seat::Scope). `wounds::otherSeats` (the event painted in seats 2-4) now also runs, in the seat: for its own player
+  struck, his own drips and splash (`playergore::onWound(..., effects)`, new bit mask); for a hit near him, the blood
+  thrown onto his body and gear (`spatterFrom`; his body's pooled masks, `otherSeatNow`: the fine masks, the hands'
+  smears, arm marks and owed blood stay seat 1's). Seat 1's copy of a seat 2-4 player keeps only his stream (the
+  streams' memories are shared: a stream is stepped in seat 1's frame), so drips and splash are not doubled. Gib hits
+  are checked for each drawn seat (`Part::WoundsSeat`: its spatters this frame, the gibs flying round it). Not changed:
+  the blood running over the arms (hurtSpread), healing and re-opening (seat 1's, as before).
+- **Pouch wobble** (vr_pouchitems.cpp): the springs are a seat part (`Part::PouchWobble`): a seat's rounds sway with its
+  own pouch.
+- **Stab placement** (vr_axestick.cpp): the hand's stab places the blade by the drawn weapon of the stabbing player's own
+  seat (`seat::localSeatOf(ent.owner)`, `view::drawnWeaponOf/PlaceOf(seat, ...)`); a remote client's or a bot's goes by
+  QC's place (before: the current seat's drawn weapon, whoever stabbed).
+- **Arm-reach let-go** (vr_axestick.cpp calcStats): `.vr_embed_armgap`/`.vr_embed_armpast` from each local seat's own body
+  (`avatar::embedArmGapCmOf/PastCmOf/PastFromOf(seat, hand)`: the live arms when current, else the seat's parked
+  AvatarSelf). A remote client gets `.vr_embed_armgap` from the hand-to-handle distance (cm, his move's hand to the blade's
+  hand point); QC lets go by the rise since the hold began (`vr_hold_gapoff + vr_embed_arm_letgo`), so the rest offset
+  drops out. Bots unchanged (no value written).
+- **Player settings per seat**: the splitopts overlay (vr_seatlook.cpp, CVAR_SEATPREF) already made every QVR_OWN/QVR_PREF
+  setting each seat's own, menus included (a set while a seat is current is its own). vr_weapon_anygrip_mode and
+  vr_flat_1h_* were QVR_OWN already; now also vr_2h_mode and the toolgun's player settings (scale_uniform, turn_axis,
+  move/turn speed, panel and menu placement, laser_size, physgun_wrist, snap, screen, brush_*, armed_* loadout, beast_*,
+  armed_tiles). Not flagged: vr_toolgun_tool/joint (per seat already in vr_toolgun.cpp), range, physgun_ragdoll_force
+  (server physics), permanent (CVAR_NONE: a seat's own would be saved as a seat_look line), permanent_load/_dir.
+- `seat::localSeatOf(ent)` (vr_seatplay.cpp): the local seat whose loopback is server slot ent-1, -1 otherwise.
+- Tests: vr_seat_test testSysseat (the overlay on vr_2h_mode, seat 1's pouch moved and seat 0's not, parts apart,
+  localSeatOf): `map e1m1;vr_seat_test` 77/2. The 2 failures ("seat 3 has none of flat play's / the hands' parts made")
+  are older and appear with a map loaded only (0 failures without): map-load resets elsewhere make every seat's parts
+  (AdCrossbow, AdSpins, AdMotor, GunSfx, HandImpact, AoOccluders, PainKnock, Blood and about 25 earlier ones; the check
+  now prints each part made). A fix is a `seat::` helper that resets only made parts, used by those files.
+  Regression, before = after: vr_player_gore_test 8/0; vr_embed_test 47 12/0, 7 67/12 (same without the change),
+  64 flat 58/5 (same without the change). Not run in game: a splitscreen wound on a seat 2-4 player (no test makes one).
