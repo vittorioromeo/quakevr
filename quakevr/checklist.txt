@@ -23,6 +23,8 @@ Flat-screen: run the "two players in coop" test scene, then start a splitscreen 
 Flat-screen: start the game with two controllers already plugged in: both work in the menus and the join screen without unplugging one (the console says "Gamepad found" if one was missed at start). {tags:flatscreen,splitscreen} {test:split_coop}
 Flat-screen: three players in the Grid layout: the empty fourth quarter is black with "Press A or Start on a controller to join", no leftover picture. {tags:flatscreen,splitscreen} {test:split_coop}
 Flat-screen: four splitscreen players without four controllers: Debug > Splitscreen: Fill to 4 Players (or the console's seat_fill 4) adds pretend players in a local coop or deathmatch game; seat_fill 1 sends them away. {tags:flatscreen,splitscreen} {test:split_coop}
+Flat-screen: draw the shotgun, fire a shot or two, press F7 for the toolgun, then F7 again: the shotgun is back with the rounds it had (not 0), fires, and reloads normally. Try again with a weapon key or a holster key instead of the second F7 {tags:flatscreen,weapons} {test:flat_toolgun}
+Flat-screen or VR: drop a pistol with a few rounds near an unarmed grunt: it picks it up and fires exactly those rounds before its reload animation; kill it and pick the gun up: it has what it had left. Drop an empty gun: a grunt with spare rounds reloads it before its first shot, one with none picks it up, throws it away at once and leaves it alone {tags:vr,flatscreen,enemies,weapons} {test:agrunt_pickup}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
