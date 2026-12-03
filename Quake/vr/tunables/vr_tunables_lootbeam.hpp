@@ -30,27 +30,27 @@ inline constexpr Tunable vr_lootbeam_hue_backpacks{"vr_lootbeam_hue_backpacks", 
 inline constexpr Tunable vr_lootbeam_hue_toolgun{"vr_lootbeam_hue_toolgun", "305", tunableValue("305")};
 inline constexpr Tunable vr_lootbeam_toolgun_length{"vr_lootbeam_toolgun_length", "2", tunableValue("2")};
 #else
-extern Tunable tunables[3092]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_lootbeam_mag_min = tunables[1658];
-inline constexpr Tunable& vr_lootbeam_opacity = tunables[1659];
-inline constexpr Tunable& vr_lootbeam_length = tunables[1660];
-inline constexpr Tunable& vr_lootbeam_thickness = tunables[1661];
-inline constexpr Tunable& vr_lootbeam_saturation = tunables[1662];
-inline constexpr Tunable& vr_lootbeam_fade_in = tunables[1663];
-inline constexpr Tunable& vr_lootbeam_settle = tunables[1664];
-inline constexpr Tunable& vr_lootbeam_near = tunables[1665];
-inline constexpr Tunable& vr_lootbeam_far = tunables[1666];
-inline constexpr Tunable& vr_lootbeam_hue_weapons = tunables[1667];
-inline constexpr Tunable& vr_lootbeam_hue_weapons_empty = tunables[1668];
-inline constexpr Tunable& vr_lootbeam_hue_mags = tunables[1669];
-inline constexpr Tunable& vr_lootbeam_hue_ammo = tunables[1670];
-inline constexpr Tunable& vr_lootbeam_hue_health = tunables[1671];
-inline constexpr Tunable& vr_lootbeam_hue_armor = tunables[1672];
-inline constexpr Tunable& vr_lootbeam_hue_powerups = tunables[1673];
-inline constexpr Tunable& vr_lootbeam_hue_keys = tunables[1674];
-inline constexpr Tunable& vr_lootbeam_hue_backpacks = tunables[1675];
-inline constexpr Tunable& vr_lootbeam_hue_toolgun = tunables[1676];
-inline constexpr Tunable& vr_lootbeam_toolgun_length = tunables[1677];
+extern Tunable tunables[3099]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_lootbeam_mag_min = tunables[1665];
+inline constexpr Tunable& vr_lootbeam_opacity = tunables[1666];
+inline constexpr Tunable& vr_lootbeam_length = tunables[1667];
+inline constexpr Tunable& vr_lootbeam_thickness = tunables[1668];
+inline constexpr Tunable& vr_lootbeam_saturation = tunables[1669];
+inline constexpr Tunable& vr_lootbeam_fade_in = tunables[1670];
+inline constexpr Tunable& vr_lootbeam_settle = tunables[1671];
+inline constexpr Tunable& vr_lootbeam_near = tunables[1672];
+inline constexpr Tunable& vr_lootbeam_far = tunables[1673];
+inline constexpr Tunable& vr_lootbeam_hue_weapons = tunables[1674];
+inline constexpr Tunable& vr_lootbeam_hue_weapons_empty = tunables[1675];
+inline constexpr Tunable& vr_lootbeam_hue_mags = tunables[1676];
+inline constexpr Tunable& vr_lootbeam_hue_ammo = tunables[1677];
+inline constexpr Tunable& vr_lootbeam_hue_health = tunables[1678];
+inline constexpr Tunable& vr_lootbeam_hue_armor = tunables[1679];
+inline constexpr Tunable& vr_lootbeam_hue_powerups = tunables[1680];
+inline constexpr Tunable& vr_lootbeam_hue_keys = tunables[1681];
+inline constexpr Tunable& vr_lootbeam_hue_backpacks = tunables[1682];
+inline constexpr Tunable& vr_lootbeam_hue_toolgun = tunables[1683];
+inline constexpr Tunable& vr_lootbeam_toolgun_length = tunables[1684];
 #endif
 
 } // namespace qvr

@@ -16,6 +16,13 @@ QVR_TUNABLE_SLIDER(vr_compat_muzzle, "Compat Muzzle", 0.0f, 2.0f, 0.1f, "%.1f", 
 QVR_TUNABLE_SLIDER(vr_2h_spread_reduction, "2h Spread Reduction", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "")
 QVR_TUNABLE_SLIDER(vr_2h_cup_stock, "2h Cup Stock", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 10.0f, "")
 QVR_TUNABLE_SLIDER(vr_weaponstudio_fly_speed, "Weapon Studio: Fly Speed", 5.0f, 600.0f, 5.0f, "%.0f u/s", 1.0f, 2400.0f, "How fast the Weapon Studio's camera flies (W A S D, Q E; Shift is 3x this).")
+QVR_TUNABLE_SLIDER(vr_rigqol_small_u, "Rig Studio Problems: Small From (u)", 0.0f, 5.0f, 0.1f, "%.1f u", 0.0f, 20.0f, "A hand out of reach or in the body by less than this is cosmetic in the Problems window (hidden unless Cosmetic is ticked).")
+QVR_TUNABLE_SLIDER(vr_rigqol_big_u, "Rig Studio Problems: Big From (u)", 0.0f, 10.0f, 0.1f, "%.1f u", 0.0f, 40.0f, "A hand out of reach or in the body by this much or more is a big problem in the Problems window (less: small, hidden unless Small is ticked).")
+QVR_TUNABLE_SLIDER(vr_rigqol_small_deg, "Rig Studio Problems: Small From (deg)", 0.0f, 30.0f, 1.0f, "%.0f deg", 0.0f, 90.0f, "A wrist at its limit or the aim off by less than this is cosmetic in the Problems window.")
+QVR_TUNABLE_SLIDER(vr_rigqol_big_deg, "Rig Studio Problems: Big From (deg)", 0.0f, 60.0f, 1.0f, "%.0f deg", 0.0f, 180.0f, "A wrist at its limit or the aim off by this much or more is a big problem in the Problems window.")
+QVR_TUNABLE_SLIDER(vr_rigqol_big_grip, "Rig Studio Problems: Big Grip Slide", 0.0f, 12.0f, 0.5f, "%.1f u", 0.0f, 40.0f, "The off hand slid along its gun this far off its second grip is a big problem in the Problems window (less: small).")
+QVR_TUNABLE_SLIDER(vr_rigqol_fix_most_u, "Rig Studio Auto-Fix: Most Move", 1.0f, 40.0f, 1.0f, "%.0f u", 0.0f, 200.0f, "Auto-Fix puts a key back and says it needs hand work when fixing it would move a part further than this.")
+QVR_TUNABLE_SLIDER(vr_rigqol_fix_most_deg, "Rig Studio Auto-Fix: Most Turn", 1.0f, 120.0f, 1.0f, "%.0f deg", 0.0f, 180.0f, "Auto-Fix puts a key back and says it needs hand work when fixing it would turn a part further than this.")
 
 QVR_TUNABLE_GROUP("Carrying and Throwing > Other")
 QVR_TUNABLE_SLIDER(vr_throw_peak_span, "Throw Peak Span", 0.0f, 0.034f, 0.002f, "%.3f", 0.0f, 0.17f, "")

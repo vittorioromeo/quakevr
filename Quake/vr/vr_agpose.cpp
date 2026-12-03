@@ -2475,6 +2475,19 @@ int editTarget(int c)
     return isClassShared(c) && !hasOverride(kindOf(c), classOf(c), poseOf(c)) ? sharedCode(kindOf(c), poseOf(c)) : c;
 }
 
+int sourceCode(int c)
+{
+    const int t     = editTarget(c);
+    const int rifle = rifleOf(t);
+    const int kind  = kindOf(t);
+    if (rifle < 0 || kind < 0 || kind >= numKinds || shippedFrom[kind] != kind)
+    {
+        return t;
+    }
+    agposeParse();
+    return archived(t) || shippedRowOf(t) >= 0 ? t : rifle;
+}
+
 void makeOverride(int kind, int klass, int pose)
 {
     if (hasOverride(kind, klass, pose) || kind < 0 || kind >= numKinds || !isClass(klass) || !isSharedPose(pose))
@@ -2527,6 +2540,13 @@ bool get(int c, Key& out)
 {
     out = Key{};
     c   = editTarget(c);
+    if (c == agposeState.previewCode && c >= 0)
+    {
+        out = agposeState.previewKey;
+        return true;
+    }
+    // (rigauto2: a gun category with no key of its own takes its rifle's as it is now, its preview and archived key too)
+    c = sourceCode(c);
     if (c == agposeState.previewCode && c >= 0)
     {
         out = agposeState.previewKey;
