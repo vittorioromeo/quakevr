@@ -447,6 +447,8 @@ struct FlatToolgunKeys
     bool fire{false};   // the main hand's fire, last frame, while the toolgun was held
     bool click{false};  // that press went to the panel (its release goes there too)
     bool adjust{false}; // vr_flat_key_toolgun_adjust held, last frame, while the toolgun was held
+    bool freeze{false}; // (systool) the other hand's fire, last frame, while the physgun held something (its freeze)
+    bool slide{false};  // (systool) vr_flat_key_toolgun_slide held, last frame, while the physgun held something
 };
 
 // A seat's flatscreen play (SPLITSCREEN.md, phase 4a): the seat owns it (seat::Part::FlatPlay), the file reads the
@@ -3599,16 +3601,28 @@ void toolgunKeys()
             Con_Printf("flatplay: %s: the toolgun\n", vr_flat_key_toolgun.string);
         }
     }
-    flatTg().key    = key;
-    const bool held = toolgun::heldHand() == HAND_MAIN;
+    flatTg().key = key;
+    // (systool, sysaudit Toolgun 9) The toolgun in either hand: its hand's fire its trigger (before: the main hand's
+    // only, an off-hand toolgun did nothing); the other hand's fire its freeze; the slide key the other stick.
+    const int  gun  = toolgun::heldHand();
+    const bool held = gun >= 0;
+    const int  hand = held ? gun : HAND_MAIN;
     const bool menu = down(vr_flat_key_toolgun_menu);
     if (menu && !flatTg().menu && held)
     {
-        (void)toolgun::button(HAND_MAIN, posing::Button::Secondary, true);
-        (void)toolgun::button(HAND_MAIN, posing::Button::Secondary, false);
+        (void)toolgun::button(hand, posing::Button::Secondary, true);
+        (void)toolgun::button(hand, posing::Button::Secondary, false);
     }
-    flatTg().menu   = menu;
-    const bool fire = held && client::attacking(HAND_MAIN);
+    flatTg().menu     = menu;
+    const bool freeze = held && inGame &&
+                        routeFire((seat::current().input.attack.state & 1) != 0, client::offhandButton()).freeze;
+    if (freeze != flatTg().freeze)
+    {
+        (void)toolgun::button(1 - hand, posing::Button::Trigger, freeze);
+    }
+    flatTg().freeze = freeze;
+    flatTg().slide  = held && toolgun::physgunHeld() != 0 && down(vr_flat_key_toolgun_slide);
+    const bool fire = held && client::attacking(hand);
     if (fire != flatTg().fire)
     {
         if (fire)
@@ -3617,20 +3631,20 @@ void toolgunKeys()
             flatTg().click = toolgun::panel::flatShown() && toolgun::panel::flatClick(true);
             if (!flatTg().click)
             {
-                (void)toolgun::button(HAND_MAIN, posing::Button::Trigger, true);
+                (void)toolgun::button(hand, posing::Button::Trigger, true);
             }
         }
         else
         {
             (void)(za::exchange(flatTg().click, false) ? toolgun::panel::flatClick(false)
-                                                       : toolgun::button(HAND_MAIN, posing::Button::Trigger, false));
+                                                       : toolgun::button(hand, posing::Button::Trigger, false));
         }
     }
     flatTg().fire     = fire;
     const bool adjust = held && down(vr_flat_key_toolgun_adjust);
     if (adjust != flatTg().adjust)
     {
-        (void)toolgun::button(HAND_MAIN, posing::Button::Primary, adjust);
+        (void)toolgun::button(hand, posing::Button::Primary, adjust);
     }
     flatTg().adjust = adjust;
 }
@@ -3717,6 +3731,14 @@ extern "C" int VR_FlatToolgunMouse(int dx, int dy)
     if (toolgun::panel::flatMouse(dx, dy) || flatholster::mouse(dx, dy) || weaponwheel::flatMouse(dx, dy))
     {
         return 1;
+    }
+    // (systool) The slide key held while the physgun holds something: the mouse slides and lifts the held prop.
+    if (flatTg().slide)
+    {
+        return toolgun::flatSlide(static_cast<float>(dx) * vr_flat_toolgun_push_scale.value,
+                                  -static_cast<float>(dy) * vr_flat_toolgun_push_scale.value)
+                   ? 1
+                   : 0;
     }
     if (flatTg().adjust)
     {
@@ -4285,6 +4307,15 @@ FireRoute routeFire(bool lmb, bool rmb)
             r.fire[h] = false;
         }
     }
+    // (systool, sysaudit Toolgun 9) The toolgun's physgun holding something: the other hand's fire is its freeze (the
+    // headset's other trigger: toolgunKeys), not that hand's shot or punch.
+    const int gun = toolgun::heldHand();
+    if (gun >= 0 && toolgun::physgunHeld() != 0)
+    {
+        r.freeze        = r.fire[1 - gun] || (gun == HAND_MAIN && rmb); // (the right button, whatever it drives)
+        r.rmbAims       = r.rmbAims && !r.freeze;
+        r.fire[1 - gun] = false;
+    }
     return r;
 }
 
@@ -4405,18 +4436,9 @@ bool poleParries(int h)
 
 bool meleeIn(int h)
 {
-    switch (heldWid(h))
-    {
-        case WID_AXE:
-        case WID_MJOLNIR:
-        case WID_SWORD:
-        case WID_CHAINSAW:
-        case WID_CROWBAR:
-        case WID_SUPERAXE:
-            return true;
-        default:
-            return false;
-    }
+    // (syshands: weapons.txt's melee key, the headset's and the grunts' answer too; before 2026-12-04 a WID switch:
+    // the axes, the hammers, the swords, the chainsaw, the crowbar.)
+    return h >= 0 && h < HAND_COUNT && weapons::hands(heldIn(h)).melee;
 }
 
 bool swungMelee(int h)
@@ -4431,9 +4453,24 @@ bool oneHandOnly(int h)
     {
         return false;
     }
+    // (syshands: a weapon the headset never lets the other hand join, weapons.txt's hands key, is one-handed here too;
+    // the flat options only add to it.)
+    if (weapons::hands(heldIn(h)).hands == weapons::Hands::OneOnly)
+    {
+        return true;
+    }
     const int wid = heldWid(h);
     return (vr_flat_1h_dagger.value != 0.f && isDagger(h)) ||
            (vr_flat_1h_axe.value != 0.f && (wid == WID_AXE || wid == WID_SUPERAXE));
+}
+
+bool freeHandBusy(int holding, int helping)
+{
+    return punching(helping) || shoving(helping) || flatreload::busy(holding) ||
+           flatgrenade::letsGo(holding, helping) || flatswap::gripBlocked() || flatfgrab::busy(helping) ||
+           flatattach::busy(helping) || (flatprocreload::busy(helping) && !flatprocreload::freesForGrip(helping)) ||
+           flatswim::freesHand() || // (swimming: the free hand swims, vr_flatswim.cpp)
+           flatreload::dualPlan(); // (rsdual: a dual reload's plan, its first trip to its last draw: each gun one-handed)
 }
 
 bool flippedGrip(int h)

@@ -449,13 +449,13 @@ float VR_AGP_TwoHanded (Ent p)
 		// return vr_agh_set != 1; // (a pole weapon in both hands unless its Weapon Holds row says One-Handed)
 		return G->vr_agh_set != 1.0f;
 	}
-	// return h ? (h == 2) : VR_AGP_Heavy(p);
+	// return h ? (h == 2) : VR_AG_Hands(p.weapon, p.weaponflags) == 2; // (syshands: weapons.txt hands, was VR_AGP_Heavy's list)
 	if (h != 0.0f)
 	{
 		ternary = QI (h == 2.0f);
 		return QF (ternary);
 	}
-	ternary = QI (qc::VR_AGP_Heavy (p));
+	ternary = QI (qc::VR_AG_Hands (E (p)->weapon, E (p)->weaponflags) == 2.0f);
 	return QF (ternary);
 }
 
