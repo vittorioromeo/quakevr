@@ -1801,7 +1801,7 @@ void report()
         "lift_max=%.3f pushed=%d lying=%d arms=%d crawl_n=%d slide_n=%d mantle_n=%d hang_n=%d hang_rise=%.2f trans_n=%d trans_max=%.3f "
         "wclimb=%d wclimb_n=%d grapple=%d grapple_n=%d grapple_max=%.3f grapple_off_n=%d grapple_off_max=%.3f "
         "exact_n=%d exact_miss=%d exact_max=%.6f vel_miss=%d exact_held=%d contact_n=%d contact_max=%.3f "
-        "hash_sv=%016llx hash_cl=%016llx seq=%u newest=%u\n",
+        "hash_sv=%016llx hash_cl=%016llx seq=%u newest=%u view_drop_max=%.2f\n",
         vr_net_predict.value != 0.f && netmove::clientUses() ? 1 : 0,
         seatPredict().cp.bits & bitWalked ? 1 : 0,
         seatPredict().cp.states,
@@ -1854,10 +1854,12 @@ void report()
         static_cast<unsigned long long>(seatPredict().cp.hashSv),
         static_cast<unsigned long long>(seatPredict().cp.hashCl),
         seatPredict().cp.seq,
-        netmove::clientNewest());
+        netmove::clientNewest(),
+        slide::viewDropMax());
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(0), "vr_mp_predict_report") && !q_strcasecmp(Cmd_Argv(1), "reset"))
     {
         // (vr_mp_predict_report reset: the counts from here, a test's setup left out; the states read go on)
+        slide::viewDropMaxReset();
         seatPredict().cp.frames = seatPredict().cp.unpredicted = seatPredict().cp.unWalked = seatPredict().cp.corrN =
             seatPredict().cp.flatN = seatPredict().cp.airN = seatPredict().cp.rideN = 0;
         seatPredict().cp.swimN = seatPredict().cp.wjN = seatPredict().cp.landMovingN = seatPredict().cp.pushN =
@@ -1885,6 +1887,18 @@ void init()
         traceLog.seq = Cmd_Argc() > 1 ? static_cast<za::U32>(Q_atoi(Cmd_Argv(1))) : 0u;
         Con_Printf("vr_mp_predict_tracelog: %s\n", traceLog.seq != 0 ? va("move %u", traceLog.seq) : "off");
     });
+}
+
+bool ownSlide(bool& on, bool& airborne)
+{
+    on = airborne = false;
+    if (cls.state != ca_connected || !seatPredict().cp.have)
+    {
+        return false;
+    }
+    on       = seatPredict().cp.slide.on;
+    airborne = seatPredict().cp.slide.airborne;
+    return true;
 }
 
 int waterClimbFrame(edict_t* ent, int hands)

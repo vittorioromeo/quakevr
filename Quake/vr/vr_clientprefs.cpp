@@ -63,20 +63,13 @@ constexpr const char* prefNames[] = {
     "vr_holster_haptics",
     "vr_2h_handoff",
     "vr_ammo_switch_empty_hand",
-    // reloading
-    "vr_reload_mode",
-    "vr_reload_mode_shot",
-    "vr_reload_mode_sshot",
-    "vr_reload_mode_nail",
-    "vr_reload_mode_snail",
-    "vr_reload_mode_gl",
-    "vr_reload_mode_prox",
-    "vr_reload_mode_rl",
-    "vr_reload_mode_light",
-    "vr_reload_mode_widow",
-    "vr_reload_mode_adplasma",
-    "vr_reload_mode_npistol",
-    "vr_reload_mode_revolver",
+    // reloading: how his hands work a gun (sysprefs, part B top 8: were the host's for everyone; vr_reload_mode* is a
+    // server rule now, the game's way of reloading for every player)
+    "vr_reload_ssg_break",
+    "vr_reload_front",
+    "vr_nailpistol_mag_pull",
+    "vr_ammo_pouch_mags_max",
+    "vr_revolver_shell_pairs",
     // grabbing and grenades
     "vr_forcegrab_mode",
     "vr_handgrenade_arm",
@@ -90,6 +83,23 @@ constexpr const char* prefNames[] = {
     "vr_flat_holster_drop_ahead",
     "vr_flat_holsters",
     "vr_flat_saw_autostart",
+    "vr_flat_ssg_break",
+    "vr_flat_mag_eject",
+    "vr_flat_revolver_eject",
+    "vr_flat_1h_dagger",
+    "vr_flat_1h_axe",
+    // flat-screen locomotion the server runs for him (sysprefs, part A top 5: were the host's for everyone; vr_slide.cpp,
+    // vr_climb.cpp read them by clientprefs::of)
+    "vr_flat_slide",
+    "vr_flat_mantle",
+    "vr_flat_mantle_reach",
+    "vr_flat_mantle_height",
+    "vr_flat_mantle_look",
+    "vr_flat_mantle_look_max",
+    "vr_flat_mantle_grunt_delay",
+    "vr_flat_mantle_time",
+    "vr_flat_ladder",
+    "vr_flat_rope",
     // the reverse grip (B3f: the server's choice for him at a grab, vr_heldpose.cpp reverseGrip)
     "vr_revgrip",
     // his link: the most the server sends him a second (B12, vr_netsnap.cpp)
@@ -724,6 +734,11 @@ float value(int pref, const cvar_t* var, const edict_t* player)
         }
     }
     return var ? var->value : 0.f;
+}
+
+float of(const cvar_t& var, const edict_t* player)
+{
+    return value(indexOf(&var), &var, player);
 }
 
 float forQc(int pref, const cvar_t* var)

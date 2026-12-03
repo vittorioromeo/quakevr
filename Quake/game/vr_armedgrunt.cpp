@@ -4293,7 +4293,8 @@ glm::vec3 VR_AG_DrawnMuzzle (Ent p, glm::vec3 dir)
 	// vr_ag_dm_turn = 0;
 	G->vr_ag_dm_turn = 0.0f;
 	// if(cvar_hget(cvarh_vr_agrunt_shot_drawn) && vr_ag_rf_dir == '0 0 0') // (a ragdoll's shot: its own line, VR_AG_RagFire)
-	t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_shot_drawn);
+	t0 = (svs.maxclients <= 1 ? qbi::cvar_hget (G->cvarh_vr_agrunt_shot_drawn)
+	                          : 0.0f) /* (sysprefs, part A Armed 2: single player only, the host's drawn view) */;
 	if (t0 && qveq (G->vr_ag_rf_dir, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		// vector turn = weapondrawnpose(p, 0, 21);
@@ -4348,7 +4349,8 @@ void VR_AG_SetHand (Ent p, glm::vec3 dir)
 	// vector m = VR_AG_DrawnMuzzle(p, dir);
 	m = qc::VR_AG_DrawnMuzzle (p, dir);
 	// if(cvar_hget(cvarh_vr_agrunt_shot_drawn))
-	t0 = QI (qbi::cvar_hget (G->cvarh_vr_agrunt_shot_drawn) != 0.0f);
+	t0 = QI ((svs.maxclients <= 1 ? qbi::cvar_hget (G->cvarh_vr_agrunt_shot_drawn) : 0.0f) /* (sysprefs, part A Armed 2: single player only, the host's drawn view) */ !=
+	         0.0f);
 	if (t0)
 	{
 		// if(vr_ag_dm_turn > 0)

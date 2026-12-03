@@ -343,7 +343,7 @@ float VR_FlatReload_SsgBreaks (Ent self, Ent p, float xHand)
 	t0 = qc::VR_FlatPlay (p);
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_flat_ssg_break);
+		F (OFS_RETURN) = bi::clientpref (p, G->cvarh_vr_flat_ssg_break); // (sysprefs: p's own, self may be another)
 	}
 	t0 = t0 && F (OFS_RETURN);
 	if (QI (t0))
