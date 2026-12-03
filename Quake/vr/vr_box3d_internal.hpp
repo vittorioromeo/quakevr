@@ -1759,6 +1759,9 @@ void                    portalSleepTest_f();    // vr_physics_portal_sleep_test 
 void                    portalSleepTestFrame(); // (its next phase, each server frame)
 void                    gunShapesTest_f();      // vr_physics_gun_shapes_test (vr_box3d_portaltest.cpp)
 void                    gunShapesTestFrame();   // (its next phase, each server frame)
+void                    ledgeStompFrame();      // players' feet on hands holding a ledge (vr_box3d_ledgebreak.cpp)
+void                    ledgeBreakTest_f();     // vr_ledgebreak_test (vr_box3d_ledgebreak.cpp)
+void                    ledgeBreakTestFrame();  // (its next step, each server frame)
 [[nodiscard]] bool      wanted();
 [[nodiscard]] b3BodyId  toolJointBody(int num);
 void                    syncToolJoints();

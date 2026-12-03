@@ -108,6 +108,9 @@ za::Vector<Item> pageDebugAutomation()
             .help("Each armed kind with each outcome from the toolgun's page, spawned, killed, rising (toolgun infected test: N passed, M failed)."),
         command("Armed Humanoids: Elite Test", "vr_toolgun_armed_elite_test")
             .help("Each armed kind from the toolgun's page elite, elite and infected, neither: spawned and looked at (toolgun elite test: N passed, M failed)."),
+        command("Armed Humanoids: Alt Ammo Test", "vr_toolgun_armed_altammo_test")
+            .help("The toolgun's Alt Ammo on a nailgun, rocket launcher and shotgun grunt, with Elite and without: its gun loaded with "
+                  "lava nails or multi rockets, none on the shotgun (toolgun altammo test: N passed, M failed)."),
         command("Armed Humanoids: Preview Test", "vr_toolgun_armed_icons_test")
             .help("Every kind the toolgun's Armed Humanoid page lists has its preview picture, AD's knights too (toolgun armed icons test: N passed, M failed)."),
         command("Jump to Wave 6", "vr_arena_goto 6")
@@ -510,6 +513,11 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_agrunt_test 271 (vrtesthall): a shotgun grunt killed seven ways: an ordinary death (it holds its gun "
                   "a moment, then lets go), with last shots, by an explosion, beheaded, gibbed (dropped at once), its gun "
                   "grabbed from its dead hand, and with Hold Their Gun Dying off (vr_agrunt_deathgun)."),
+        command("Armed Grunts: Alternative Ammo", "vr_agrunt_test 277")
+            .help("vr_agrunt_test 277 (vrtesthall): the chance's skill and wave scaling, then each gun with an alternative "
+                  "ammo spawned loaded with it (chance 1): it fires the lava nails, multi rockets or grenades or plasma, "
+                  "dies and drops the gun still loaded; none at chance 0; an unarmed grunt picks up a lava nailgun as you "
+                  "would drop it and fires lava nails (vr_agrunt_altammo_chance)."),
         command("Armed Grunts: Downed Aim Springiness", "vr_agrunt_test 264")
             .help("vr_agrunt_test 264 (vrtesthall): a grunt, an enforcer and a crossbow knight on their backs aiming at "
                   "you: you jump round them (fire held, then firing), then walk round them. Prints each gun's overshoot, "

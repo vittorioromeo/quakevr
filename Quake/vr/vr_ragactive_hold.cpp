@@ -563,6 +563,11 @@ void climbFrame(State& s, const Parts& p, const Context& c, float L)
         {
             return false;
         }
+        // (A hand knocked off the lip by a hit grabs it again only after vr_ragdoll_active_ledge_hit_cooldown: ledgebreak.)
+        if (c.now < e.hand[B3_IS_NON_NULL(e.hand[0].joint) ? 1 : 0].noGrabUntil)
+        {
+            return false;
+        }
         k.reachAgain = c.now + 0.5;
         k.retries++;
         const int held = B3_IS_NON_NULL(e.hand[0].joint) ? 0 : 1, free = 1 - held;
