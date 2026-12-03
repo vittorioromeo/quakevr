@@ -4332,7 +4332,9 @@ float reloadFreeSeat (float xHand, Ent r)
 		if (!reloadFreeBox (w, box))
 			continue;
 		const float d = qbi::vlen (ref - (box[0] + box[1]));
-		if (d > qc::VR_Reload_PortRadius (E (w)->weapon) + qc::VR_Reload_MagRadius (E (r)->vr_ammo_wid) +
+		// (sysauditB: its own record's well, as the in-hand seat and PropRound read it: an AD variant's not its base gun's)
+		if (d > qc::VR_Reload_PortRadiusOf (p, E (w)->weapon, E (w)->weaponinst) +
+		            qc::VR_Reload_MagRadius (E (r)->vr_ammo_wid) +
 		            qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_reload_reinsert_clearance)))
 			continue;
 		float gone;
@@ -4853,8 +4855,12 @@ void mpwpnSsgFrame (float xHand)
 	const PlayerGun g = mpwpnNearest (p, at, mpwpnBoxGate, 2);
 	if (g.q == G->world || qc::VR_Reload_SsgBreaks (g.q, g.hand) == 0.0f)
 		return;
-	const glm::vec3 rel = (xHand != G->cVR_OffHand ? E (p)->handvel : E (p)->offhandvel) -
-	                      (g.hand != G->cVR_OffHand ? E (g.q)->handvel : E (g.q)->offhandvel);
+	// (sysauditB: each hand's speed with what carries it, as mpwpnHitFrame's: two players on a lift and the floor)
+	const float m2u = qc::VRMetersToUnits ();
+	const glm::vec3 rel = ((xHand != G->cVR_OffHand ? E (p)->handvel : E (p)->offhandvel) +
+	                       qc::VR_Reload_CarrierVel (p.ofs ()) / m2u) -
+	                      ((g.hand != G->cVR_OffHand ? E (g.q)->handvel : E (g.q)->offhandvel) +
+	                       qc::VR_Reload_CarrierVel (g.q.ofs ()) / m2u);
 	if (qbi::vlen (rel) < qbi::min_ (qbi::cvar_hget (G->cvarh_vr_reload_ssg_hit_open_speed),
 	                                 qbi::cvar_hget (G->cvarh_vr_reload_ssg_hit_close_speed)))
 		return; // (no hit this fast: the gun left alone, no bracket)

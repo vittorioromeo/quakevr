@@ -51,6 +51,11 @@ void say(const char* fmt, ...);
 // leniency for spears (vr_throw_point_rev_pole) rather than for blades.
 [[nodiscard]] bool pointPole(edict_t* ent);
 
+// How `ent` sticks as its model says, whatever it is (a weapon by its weapons.txt `embed`, a weapon with its bayonet on, a
+// loose attachment by its kind's numbers): 1 by its point, 2 by its edge, 0 no blade (QC's AXESTICK_POINT, AXESTICK_EDGE).
+// One answer for a blade in a hand, thrown or stuck, weapon or prop (sysauditB: a carried bayonet stabs as the dagger).
+[[nodiscard]] int bladeHow(edict_t* ent);
+
 // A blade just thrown (`ent`, its origin, angles and velocity; `spin` its spin, rad/s, world axes): its arc followed to what
 // it meets (`flight` s later, at `at`), and `spin` set to the spin about the same axis nearest its own (within `least` ..
 // `most` times it) that turns what cuts (an edge's facing, a point's line) round to its way there: it arrives edge or point

@@ -1061,6 +1061,10 @@ float priority_for_thing (Ent thing)
 		{
 			// !VR_WeaponUtil_EntHasWeapon(self, thing.weapon))
 			t1 = !qc::VR_WeaponUtil_EntHasWeapon (G->self, E (thing)->weapon);
+			// sysauditB: not one being pulled by a force grab, held stuck by a hand, stuck, spent or fading: the armed
+			// grunts' rule (their weapon seek); a bot snatched a gun out of a player's force grab or his hand's hold
+			t1 = t1 && E (thing)->fg_state == 0.0f && E (thing)->vr_depleted == 0.0f && E (thing)->vr_drop_fade == 0.0f &&
+			     qc::VR_AxeStick_Kept (thing) == 0.0f && qc::VR_Embed_Held (thing) == 0.0f;
 		}
 		if (t0 && t1)
 		{
