@@ -3661,6 +3661,18 @@ def prefs(s):
     b.cmd(give)
     weapons_held(s, srv, ea, eb, eb, ea, "A Hold, B Sticky")
 
+    # (sysaudit2) The grapple rope's haptics (vr_grapple_haptics, QC VR_Grapple_Haptic's cvar_hget with self the player):
+    # each player's own strength, B 0.25, A the default 1 -- it was the server's own for everyone (never sent).
+    b.cmd("vr_grapple_haptics 0.25")
+    got = {}
+    for _ in range(20):  # (a definite end: at most 20 reports)
+        got = prefs_report(s, srv)
+        if got.get(eb, {}).get("vr_grapple_haptics") == 0.25:
+            break
+    hb, ha = prefs_qc(srv, eb, ea, "vr_grapple_haptics"), prefs_qc(srv, ea, eb, "vr_grapple_haptics")
+    s.check("the grapple's haptics are each player's own (the server's QC read: B 0.25, A the default 1)",
+            hb == 0.25 and ha == 1.0, "B %s, A %s; the server's B: %s" % (hb, ha, got.get(eb)))
+
 
 def schemes_of(inst):
     """vr_coop_markers_report on a client -> {slot (1-based, the entity): scheme name} (its "seat 1 schemes:" line)."""
