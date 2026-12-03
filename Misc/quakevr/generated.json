@@ -1,4 +1,16 @@
 {
+ "Misc/quakevr/models_src/addefender/addefender_color.png": {
+  "sha256": "08d37517da39df7cb566a3226d9f4e921eb12bec17478c124116fbce7b6b4adb",
+  "by": "make_addefender.py"
+ },
+ "Misc/quakevr/models_src/addefender/addefender_height.png": {
+  "sha256": "2ffd3334093f616287bc28f46e3475861c9473f78737d869f189cc301faaa0d5",
+  "by": "make_addefender.py"
+ },
+ "Misc/quakevr/models_src/addefender/addefender_normal.png": {
+  "sha256": "705af611f05e39c17c2adc735b08919cc6ae59c19c5908dd23becbc59e9cc029",
+  "by": "make_addefender.py"
+ },
  "Misc/quakevr/models_src/adplasma/adplasma_color.png": {
   "sha256": "a05566996a5c38e0d8538e846982e1336c534ef68d43acfd08ea92736892c4e4",
   "by": "make_adplasma.py"
@@ -702,6 +714,14 @@
  "quakevr/progs/v_widowmaker.mdl": {
   "by": "widowmaker.blend",
   "source": "Misc/quakevr/models_src/widowmaker/widowmaker.blend"
+ },
+ "quakevr/progs/vr_addefender.mdl": {
+  "sha256": "1baada103beeb919e475f7a5b94e8bba29ffdcbd78476f8e1105b68c99674330",
+  "by": "make_addefender.py"
+ },
+ "quakevr/progs/vr_addefender.mdl_0_norm.png": {
+  "sha256": "0f6d37c89d2aaedb61e4363d23639e5ba90ebefddbfa0f9058859d0edf0fd565",
+  "by": "make_addefender.py"
  },
  "quakevr/progs/vr_adgrenade.mdl": {
   "sha256": "4ac2bbdb571f1e6b4d40f1bdea61d0b7a62d6efe74fd7b1b137469bc8ce366df",

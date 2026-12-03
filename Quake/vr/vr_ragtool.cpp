@@ -285,6 +285,8 @@ const ragtool::Param params[] = {
     {GroupMotors, "vr_ragdoll_joint_friction", "Joint Friction", 0.f, 10.f, 0.1f, "%.1f", false},
     {GroupMotors, "vr_ragdoll_damping", "Body Damping", 0.f, 3.f, 0.05f, "%.2f", false},
     {GroupMotors, "vr_ragdoll_limits", "Joint Limits (All)", 0.25f, 2.f, 0.05f, "%.2f", true},
+    {GroupMotors, "vr_raggoals_gun_damping", "Downed Aim Damping", 0.f, 3.f, 0.05f, "%.2f", false},
+    {GroupMotors, "vr_raggoals_gun_follow", "Downed Aim Speed (Hz)", 0.f, 5.f, 0.1f, "%.1f", false},
     {GroupJoints, "vr_ragdoll_active_hertz_legs", "Legs: Spring", 0.f, 4.f, 0.05f, "%.2fx", false},
     {GroupJoints, "vr_ragdoll_active_damping_legs", "Legs: Damping", 0.f, 4.f, 0.05f, "%.2fx", false},
     {GroupJoints, "vr_ragdoll_active_torque_legs", "Legs: Max Force", 0.f, 4.f, 0.05f, "%.2fx", false},

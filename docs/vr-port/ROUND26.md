@@ -19514,6 +19514,21 @@ turn, no arm or leg motion); they should turn a bit with the blow and flail, mor
   arena 20/0; targeted agrunt batch: only 258 fails (known). climb_test hknight (pull, drop, hit) fails, and fails
   the same on bd93f50f8^1 (before staggerbal): not staggerbal's.
 - Not done (budget): the enforcer's off hand ~20 u short of its second grip, the step-off slide (5.4 u).
+## Downed armed humanoids aim without springy arms (ragfirespring) (branch agent/ragfirespring, 2026-12-04)
+
+His words: "their hands and weapons are very springy ... go up and down quite a lot before they stabilize".
+- Cause (measured, test 264): Box3D's joint springs damp by their two bodies' own inertias, not all that hangs below the
+  joint (x42 at the shoulder, x225 at the spine): ratio 1 felt like 0.07-0.15; the aim's target stepped at once when you
+  moved; the torso goal's motors rocked the chest; the QuakeC aim correction wound up while the arm swung round.
+- Fix (opt-in per goal, the aim's only): `Goal::damping` felt damping (`vr_raggoals_gun_damping` 1.2, "Ragfire Goals:
+  Downed Aim Damping"), the target followed by a critically damped spring (`vr_raggoals_gun_follow` 1.6 Hz, "Downed Aim
+  Speed"), `vr_raggoals_torso_motor` (new, 1 as before: 0 steadier but its face aims worse, test 237), `vr_agrunt_ragfire_corr` 1/s near the target only (was 3 always),
+  `vr_raggoals_gun_gravity` 0.35 -> 1. Rows in Debug > Tunables and the Ragdoll Tool (Motors).
+- Test `vr_agrunt_test 264` (vr_armedgrunt_ragspring_test.cpp, Debug > Automation "Armed Grunts: Downed Aim
+  Springiness", ends on `agtest: test 264 over`): overshoot 15 -> 3 deg, the grunt's frame jitter 3.3 -> 1.3 deg, the hand
+  bob walking 8 -> 3 u; old settings 0/9, new 9/0 on two seeds. Plot tool Misc/quakevr/ragspring_plot.py. RAGFIRE.md 4i.
+- Open: the enforcer's arm still swings 2-4 deg at ~2.5 Hz (the gun goal's motor 0.6; 0 steadies it but lags a walking
+  player 20 deg).
 
 ## toolgunweapmerge: merge toolgun Weapons expansion pages 3-6 into one page (agent/toolgunweapmerge, 2026-12-03)
 
@@ -19547,3 +19562,12 @@ flatscreen, with its screenshot and info.
   `vr_checklist hover N` (test aid): item N as if under the cursor, for a note's `checklist:` line.
 - Review: `qvr-kit/review/flatvoice/` (a flat, a flat-with-menu-and-checklist, a VR and a VR-with-checklist note with
   their screenshots; `flat_sequence_noteshot_rec_saved.png`: the note's shot, REC, saved).
+## addefendermodel: Defender's Shotgun low-poly model (agent/addefendermodel, 2026-12-03)
+
+- `Misc/quakevr/make_addefender.py`: deterministic low-poly model + texture generator (`mdlgen` + `genguard`, updates `Misc/quakevr/generated.json`) for Arcane Dimensions' Defender's Shotgun (`WID_ADDEFENDER`, `progs/v_gruntgun.mdl#adv3`), matching `defender_mockup.jpg` across side, top, front, first-person, and Defender/grunt-held views:
+  - **678 triangles**, 1440 vertices, one mesh, one material, clean non-overlapping **256×256** UVs (`shelf_y=231/256`, 76.6% fill), packed from `CORNER = (-29.9, -6.170675, -4.6)` with muzzle at `(33.155, 0.0, 8.075)` aligning with slot 28's `muzzle_av (33.146, 0.016, 8.078)`.
+  - Silhouette landmarks: side-by-side chunky octagonal rusty iron double barrels with deep dark hollow bores, heavy riveted iron barrel clamp band, under-barrel tube with 5-ribbed leather/wood pump foregrip, bevelled boxed receiver with weathered crimson painted middle band between riveted steel collars, trigger guard + trigger, centered top break-action cocking lever latch with pivot pin, weathered dark wood wrist + angled riveted wrist collar + flared buttstock + chunky riveted steel buttplate.
+  - Outputs: `quakevr/progs/vr_addefender.mdl`, `quakevr/progs/vr_addefender.mdl_0_norm.png` (256×256 RGBA OpenGL tangent-space normal + height in alpha), and source PNGs `Misc/quakevr/models_src/addefender/addefender_{color,height,normal}.png`.
+- `Quake/vr/vr_adgunart.cpp` / `Quake/vr/vr_adguns.hpp`: added `defenderModel = "progs/vr_addefender.mdl"` and wired `adguns::Defender` (`#adv3`) in `ownModelFile` (automatically loading both `vr_addefender.mdl` and `vr_addefender.mdl_0_norm.png`).
+- `quakevr/scenarios/ad_defender_shotgun.txt`: inspection scenario spawning an enforcer and a grunt holding the Defender's Shotgun plus one in the player's hand (`vr_ad_test 76`).
+- Verified: `build.sh mp` `built` (`clang-format` + `qvr_checks` + `genguard`); `vr_scenario validate` (`ad_defender_shotgun`: `SCNOK`, 374 files, 0 with errors); `vr_multiview_check` (`100 passed, 0 failed`); visual verification sheet `scratch/addefendermodel_views.png` (caught and fixed bore-cap intersection, palette pink specks, and non-planar wrist face in-game).
