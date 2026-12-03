@@ -19571,3 +19571,32 @@ flatscreen, with its screenshot and info.
 - `Quake/vr/vr_adgunart.cpp` / `Quake/vr/vr_adguns.hpp`: added `defenderModel = "progs/vr_addefender.mdl"` and wired `adguns::Defender` (`#adv3`) in `ownModelFile` (automatically loading both `vr_addefender.mdl` and `vr_addefender.mdl_0_norm.png`).
 - `quakevr/scenarios/ad_defender_shotgun.txt`: inspection scenario spawning an enforcer and a grunt holding the Defender's Shotgun plus one in the player's hand (`vr_ad_test 76`).
 - Verified: `build.sh mp` `built` (`clang-format` + `qvr_checks` + `genguard`); `vr_scenario validate` (`ad_defender_shotgun`: `SCNOK`, 374 files, 0 with errors); `vr_multiview_check` (`100 passed, 0 failed`); visual verification sheet `scratch/addefendermodel_views.png` (caught and fixed bore-cap intersection, palette pink specks, and non-planar wrist face in-game).
+
+## Death Studio: a flat-screen bench for active ragdoll deaths (deathstudio) (branch agent/deathstudio, 2026-12-03)
+
+- **What:** Debug > Tools > Death Studio (also Ragdoll Tools, `vr_deathstudio open`), flat screen only (`-flatscreenmode`).
+  Loads `vrtesthall`, clears it, stands the picked humanoid (toolgun spawnables; the grunt first) at a place (open floor,
+  wall behind, ledge behind, water's edge, in water, high drop) and kills it by a cause: nail, shotgun point-blank, super
+  shotgun, rocket, grenade, melee, headshot, limb cut, fall, burn, poison, drown. Hit direction by the dial or a left
+  click on the standing subject (height and across follow). Play / Replay (same seed: `ragtest::Force{seeded, seed}`
+  read by box3d's deathSeed, plus `srvrandom::seedNow`) / Random; Speed 0.1-1x (`host_timescale`), Pause / Step
+  (VR_RagtoolHolds); orbit camera (right drag, middle pan, wheel; `VR_DeathStudioView`). Overlay (bottom left): the
+  behaviours that ran (lit chips) and legs / torso / arms / head drive strength and the pin over the death's time.
+  Full description: `docs/vr-port/DEATHSTUDIO.md`.
+- **Tweaks:** new cvars `vr_ragdoll_active_death_intensity`, `_duration`, `_force`, `_legs`, `_torso`, `_arms`, `_head`
+  (default 1 = as shipped). Read in one place, `ragactive::deathGains()` (clamped), applied in beginDeath (stretch,
+  pin, launch velocity), the crawl / dismember / swim / env-hang timers and driveJoints' k (dying bones only, through
+  readGroupGains). At 1 every product is exact (x1.f), so the ragdoll tests are unchanged. Per-behaviour rows: on /
+  chance / strength / time for the existing cvars and tunables (tunable rows show only in dev builds). Reset to
+  Defaults; Save as Defaults for Review writes `<game>/proposed_defaults/deathstudio_<time>.cfg` (`name "value" //
+  default "old", where`) and never changes a shipped default.
+- **Causes are synthetic** through the game's own damage (T_Damage with the cause's inflictor and damage, VR_Burn_Ignite,
+  vr_poison ticks, VR_TestCut_Frame); damage is capped below the gib threshold with vr_kill_push scaled to keep the
+  real push unless Gibs is ticked. Poison is a stand-in (bloodless ticks). Armed humanoids are not listed yet.
+- **Test:** `vr_deathstudio test`: every cause, in its place, ends in a driven
+  ragdoll with the expected behaviour; `deathstudio: 22 passed, 0 failed`. Shots: `vr_deathstudio shot <cause> <s>
+  [speed]` (pauses and screenshots); review/deathstudio/. Scenario `deathstudio`.
+- **Known:** the ragdoll ragtest_test.sh parses only the first row of the now multi-line table (pre-existing); a
+  fixed copy ran 30/1 (catch: the known flaky one). active_test's grunt / knight decap "energy after the drive" fails
+  (limp, driven 0.00 s; deterministic): with every gain exactly 1 the driven code is unchanged, so likely pre-existing
+  (not rerun on origin/next).

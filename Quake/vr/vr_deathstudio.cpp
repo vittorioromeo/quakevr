@@ -108,16 +108,17 @@ namespace
 
 using geom::vec;
 
-constexpr const char* testName    = "deathstudio";
-constexpr const char* hallMap     = "vrtesthall";
-constexpr double      cleanWait   = 0.25; // s: the hall cleared (QC's clean slate), then the subject made
-constexpr double      settleWait  = 0.5;  // s: it stands this long before the blow
-constexpr float       safeDamage  = 22.f; // a blow's damage at most without Gibs (health 1: no gib, a head's 1.5 too)
-constexpr int         historyMost = 1080; // samples (15 s at 72 Hz)
-constexpr int         mostModels  = 64;
-constexpr int         testGiveUp  = 1100; // server frames a test death may take (a safety net: FAIL "timed out")
-constexpr int         testWatch   = 90;   // server frames each test death is watched once its ragdoll is made
-constexpr float       twoPi       = 6.2831853f;
+constexpr const char* testName      = "deathstudio";
+constexpr const char* hallMap       = "vrtesthall";
+constexpr double      cleanWait     = 0.25; // s: the hall cleared (QC's clean slate), then the subject made
+constexpr double      settleWait    = 0.5;  // s: it stands this long before the blow
+constexpr float       safeDamage    = 22.f; // a blow's damage at most without Gibs (health 1: no gib, a head's 1.5 too)
+constexpr int         historyMost   = 1080; // samples (15 s at 72 Hz)
+constexpr int         mostModels    = 64;
+constexpr int         modelNameSize = 48;
+constexpr int         testGiveUp    = 1100; // server frames a test death may take (a safety net: FAIL "timed out")
+constexpr int         testWatch     = 90;   // server frames each test death is watched once its ragdoll is made
+constexpr float       twoPi         = 6.2831853f;
 
 // ---- The places in the test hall (Misc/quakevr/make_vrtesthall_map.py: its floor at z 0, the pool east, the
 // platform north-east) ----
@@ -320,19 +321,21 @@ struct Studio
     bool wantMap{false};
     bool flagsSet{false};
     // The choice.
-    za::Array<int, mostModels> models{}; // toolgun spawnables
-    int                        modelCount{0};
-    bool                       listed{false};
-    int                        model{0};
-    int                        place{PlaceFloor};
-    int                        cause{0};
-    int                        cut{0};
-    int                        motion{0};
-    float                      fromYaw{0.f}; // degrees: the blow comes from his facing turned by this (0 his front)
-    float                      height{0.6f}; // of his height
-    float                      side{0.f};    // across him, -1 his left .. 1 his right (as you face him)
-    bool                       gibs{false};
-    za::U32                    seed{1};
+    za::Array<int, mostModels>                            models{}; // toolgun spawnables
+    za::Array<za::Array<char, modelNameSize>, mostModels> modelNames{};
+    bool                                                  modelPicked{false}; // (the grunt picked once listed)
+    int                                                   modelCount{0};
+    bool                                                  listed{false};
+    int                                                   model{0};
+    int                                                   place{PlaceFloor};
+    int                                                   cause{0};
+    int                                                   cut{0};
+    int                                                   motion{0};
+    float   fromYaw{0.f}; // degrees: the blow comes from his facing turned by this (0 his front)
+    float   height{0.6f}; // of his height
+    float   side{0.f};    // across him, -1 his left .. 1 his right (as you face him)
+    bool    gibs{false};
+    za::U32 seed{1};
     // The run.
     Phase     phase{Phase::Idle};
     double    phaseAt{0.0};
@@ -371,6 +374,10 @@ struct Studio
     testkit::Tally tally;
     int            shot{0}; // 0 none; 1 waiting for its time, 2.. frames paused before its screenshot
     float          shotTime{0.f};
+    int            pendingPlay{-1};     // a play asked for before the hall was loaded
+    bool           expandAll{false};    // every behaviour's settings shown (vr_deathstudio expand: the shots)
+    bool           scrollTweaks{false}; // the window scrolled to the tweaks once
+    int            camPlace{-1};        // the place the camera was last set round
 };
 Studio st; // seat-shared: the Death Studio, one debug tool (as the Reload Studio) on the server's subject
 
@@ -410,13 +417,20 @@ void listModels()
         {
             continue;
         }
+        // (Its label kept: the toolgun's is one buffer, written again by the next call. The grunt first picked.)
+        q_strlcpy(st.modelNames[static_cast<za::SizeT>(st.modelCount)].data(), toolgun::spawnableLabel(i), modelNameSize);
+        if (!st.modelPicked && !ZA_STRCMP(toolgun::spawnableClass(i), "monster_army"))
+        {
+            st.model       = st.modelCount;
+            st.modelPicked = true;
+        }
         st.models[static_cast<za::SizeT>(st.modelCount++)] = i;
     }
 }
 
 [[nodiscard]] const char* modelName(int row)
 {
-    return row >= 0 && row < st.modelCount ? toolgun::spawnableLabel(st.models[static_cast<za::SizeT>(row)]) : "?";
+    return row >= 0 && row < st.modelCount ? st.modelNames[static_cast<za::SizeT>(row)].data() : "?";
 }
 
 [[nodiscard]] const Cause& causeOf(int i)
@@ -757,6 +771,11 @@ void play(int cause)
 {
     if (!inGame() || ZA_STRCMP(sv.name, hallMap) != 0)
     {
+        if (st.open && st.wantMap)
+        {
+            st.pendingPlay = cause; // (played once the hall is loaded)
+            return;
+        }
         Con_Printf("deathstudio: not in the test hall yet (%s)\n", hallMap);
         return;
     }
@@ -795,10 +814,11 @@ void makeSubject()
     st.subject = NUM_FOR_EDICT(e);
     st.phase   = Phase::Settling;
     st.phaseAt = sv.qcvm.time + settleWait;
-    if (!st.haveFocus || st.test != 0)
+    if (!st.haveFocus || st.test != 0 || st.camPlace != st.placeUsed)
     {
+        st.camPlace  = st.placeUsed;
         st.camYaw    = at.yaw + 150.f;
-        st.pan       = glm::vec2{0.f};
+        st.pan       = glm::vec2{st.camDist * 0.3f, 0.f};
         st.haveFocus = false;
     }
 }
@@ -864,6 +884,13 @@ void runFrame()
             return;
         }
         st.wantMap = false;
+        if (st.pendingPlay >= 0)
+        {
+            const int c    = st.pendingPlay;
+            st.pendingPlay = -1;
+            play(c);
+            return;
+        }
     }
     if (ZA_STRCMP(sv.name, hallMap) != 0)
     {
@@ -1225,7 +1252,7 @@ void cameraRows()
     {
         st.camPitch = 12.f;
         st.camDist  = 150.f;
-        st.pan      = glm::vec2{0.f};
+        st.pan      = glm::vec2{st.camDist * 0.3f, 0.f};
         st.camYaw   = places[st.placeUsed].yaw + 150.f;
     }
     ImGui::SameLine();
@@ -1258,6 +1285,10 @@ void tweakRows()
             continue; // (its settings not in this build: a release's tunables, a setting not shipped yet)
         }
         ImGui::PushID(b);
+        if (st.expandAll)
+        {
+            ImGui::SetNextItemOpen(true);
+        }
         if (ImGui::TreeNode(row.name))
         {
             ImGui::TextWrapped("%s", row.help);
@@ -1312,6 +1343,11 @@ void drawWindow()
         section("Death", choiceRows);
         section("Play", transportRows);
         section("View", cameraRows);
+        if (st.scrollTweaks) // (vr_deathstudio expand 1: the tweaks scrolled to the top, for the shots)
+        {
+            ImGui::SetScrollHereY(0.f);
+            st.scrollTweaks = false;
+        }
         section("Tweaks", tweakRows);
     }
     ImGui::End();
@@ -1324,7 +1360,7 @@ void drawOverlay()
     {
         return;
     }
-    ImGui::SetNextWindowPos(ImVec2(16.f, 16.f), ImGuiCond_Always);
+    ImGui::SetNextWindowPos(ImVec2(12.f, ImGui::GetIO().DisplaySize.y - 12.f), ImGuiCond_Always, ImVec2(0.f, 1.f));
     ImGui::SetNextWindowBgAlpha(0.7f);
     constexpr ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
                                        ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing |
@@ -1345,7 +1381,7 @@ void drawOverlay()
         for (int i = 0; i < chipCount; i++)
         {
             const float at = st.seenAt[static_cast<za::SizeT>(i)];
-            if (shownChips % 4 != 0)
+            if (shownChips % 5 != 0)
             {
                 ImGui::SameLine();
             }
@@ -1365,7 +1401,7 @@ void drawOverlay()
         }
         // The chart: each channel's strength (0..1.5) over the death's time.
         const ImVec2 o = ImGui::GetCursorScreenPos();
-        const ImVec2 sz{420.f, 120.f};
+        const ImVec2 sz{380.f, 90.f};
         ImGui::Dummy(sz);
         ImDrawList* dl = ImGui::GetWindowDrawList();
         dl->AddRectFilled(o, ImVec2(o.x + sz.x, o.y + sz.y), IM_COL32(20, 20, 26, 220));
@@ -1845,6 +1881,39 @@ void studio_f()
     {
         st.place = za::clamp(Q_atoi(Cmd_Argv(2)), 0, PlaceCount - 1);
     }
+    else if (!ZA_STRCMP(sub, "expand"))
+    {
+        st.expandAll    = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) != 0 : !st.expandAll;
+        st.scrollTweaks = st.expandAll;
+    }
+    else if (!ZA_STRCMP(sub, "set") && Cmd_Argc() > 3) // (the shots: a setting of the window's)
+    {
+        const float v = static_cast<float>(Q_atof(Cmd_Argv(3)));
+        if (!ZA_STRCMP(Cmd_Argv(2), "from"))
+        {
+            st.fromYaw = v;
+        }
+        else if (!ZA_STRCMP(Cmd_Argv(2), "height"))
+        {
+            st.height = v;
+        }
+        else if (!ZA_STRCMP(Cmd_Argv(2), "dist"))
+        {
+            st.camDist = v;
+        }
+        else if (!ZA_STRCMP(Cmd_Argv(2), "camyaw"))
+        {
+            st.camYaw = v;
+        }
+        else if (!ZA_STRCMP(Cmd_Argv(2), "pitch"))
+        {
+            st.camPitch = v;
+        }
+        else if (!ZA_STRCMP(Cmd_Argv(2), "bones"))
+        {
+            st.showBones = v != 0.f;
+        }
+    }
     else if (!ZA_STRCMP(sub, "save"))
     {
         (void)saveForReview(nullptr);
@@ -1856,7 +1925,7 @@ void studio_f()
     else
     {
         Con_Printf(
-            "vr_deathstudio [open|close|toggle|test|play [cause]|replay|shot <cause> <s> [speed]|place <n>|save|reset]: "
+            "vr_deathstudio [open|close|toggle|test|play [cause]|replay|shot <cause> <s> [speed]|place <n>|expand [0|1]|set <from|height|dist|camyaw|pitch|bones> <v>|save|reset]: "
             "the Death Studio's flat-screen ImGui window\n");
     }
 }
