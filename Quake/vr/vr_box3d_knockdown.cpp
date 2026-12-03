@@ -610,6 +610,77 @@ void startFall(edict_t* ent, RagdollBodies& r, const glm::vec3& dir, za::U32 sla
     }
 }
 
+// ragflail (his note: "their ragdoll is almost completely static ... it should rotate a bit based on the direction of
+// the impact"): `r` sent flying along level `dir` at `speed` m/s (its parts' shared launch) given the blow's turn about
+// its centre of mass, as from a push at its chest's near side, a little to one side (by its number: not every one
+// alike): the angular momentum (hit - centre) x (mass speed dir) over its parts' inertia about their centre (point
+// masses, a little more: a body's own), times vr_ragdoll_active_launch_spin, at most launchSpinMost; added to every
+// part as one rigid turn. Its launch fall's flail (ragactive::launchFall) set to `flail`. Returns the turn (rad/s).
+constexpr float launchSpinMost = 5.2f; // rad/s (300 deg/s)
+
+float launchSpin(RagdollBodies& r, const glm::vec3& dir, float speed, float flail)
+{
+    ragactive::launchFall(r.active, flail);
+    const float k = za::clamp(vr_ragdoll_active_launch_spin.value, 0.f, 3.f);
+    if (k <= 0.f || speed <= 0.f || !r.rig)
+    {
+        return 0.f;
+    }
+    float     mass = 0.f;
+    glm::vec3 com{0.f};
+    int       chest = 0;
+    for (int b = 0; b < r.count; b++)
+    {
+        if (partCut(r, b) || r.rig->bones[b].joint == ragdoll::Joint::Loose)
+        {
+            continue;
+        }
+        const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
+        const float    m    = b3Body_GetMass(body);
+        mass += m;
+        com += glmv(b3Body_GetWorldCenter(body)) * m;
+        chest = r.rig->bones[b].role == modelmeta::BoneRole::Chest ? b : chest;
+    }
+    if (mass <= 0.f)
+    {
+        return 0.f;
+    }
+    com /= mass;
+    glm::mat3 inertia{0.f};
+    for (int b = 0; b < r.count; b++)
+    {
+        if (partCut(r, b) || r.rig->bones[b].joint == ragdoll::Joint::Loose)
+        {
+            continue;
+        }
+        const b3BodyId  body = r.body[static_cast<za::SizeT>(b)];
+        const glm::vec3 rel  = glmv(b3Body_GetWorldCenter(body)) - com;
+        inertia += b3Body_GetMass(body) * (glm::dot(rel, rel) * glm::mat3{1.f} - glm::outerProduct(rel, rel));
+    }
+    inertia += glm::mat3{1.f} * (0.02f * mass);
+    const glm::vec3 side = glm::cross(glm::vec3{0.f, 0.f, 1.f}, dir);
+    const glm::vec3 hit  = glmv(b3Body_GetWorldCenter(r.body[static_cast<za::SizeT>(chest)])) - dir * 0.1f +
+                           side * ((r.num & 1) != 0 ? 0.08f : -0.08f);
+    glm::vec3       w    = glm::inverse(inertia) * glm::cross(hit - com, dir * (mass * speed)) * k;
+    if (glm::length(w) > launchSpinMost)
+    {
+        w *= launchSpinMost / glm::length(w);
+    }
+    for (int b = 0; b < r.count; b++)
+    {
+        if (partCut(r, b))
+        {
+            continue;
+        }
+        const b3BodyId  body = r.body[static_cast<za::SizeT>(b)];
+        const glm::vec3 p    = glmv(b3Body_GetWorldCenter(body));
+        b3Body_SetLinearVelocity(body, b3v(glmv(b3Body_GetLinearVelocity(body)) + glm::cross(w, p - com)));
+        b3Body_SetAngularVelocity(body, b3v(glmv(b3Body_GetAngularVelocity(body)) + w));
+        b3Body_SetAwake(body, true);
+    }
+    return glm::length(w);
+}
+
 // flatgrabhands (his note 2026-11-30: "handslot: mismatch: off hand holds monster_knight, kind 2, its kind 1"): a living
 // monster's ragdoll handed back (handBack: a knight held down past vr_knockdown's longest, risen in the hands; a stagger
 // recovered) lets go of the hands holding it (destroyBody: their grabs), but the players' hand slots (QC vr_carry.qc: the
@@ -1267,13 +1338,16 @@ int ragdollRiseShove(edict_t* ent, const glm::vec3& dir, float push, float stepB
         b3Body_SetLinearVelocity(body, b3v(glmv(b3Body_GetLinearVelocity(body)) + kick * share));
         b3Body_SetAwake(body, true);
     }
+    // (Sent flying: turned by the blow, its limbs flailing: ragflail.)
+    const float spin = launchSpin(r, d, 2.2f * za::clamp(push, 0.2f, 2.f), 0.6f + 0.4f * za::clamp(push, 0.f, 1.f));
     if (vr_knockdown_debug.value || vr_debug_ragdoll.value)
     {
-        Con_Printf("getup: %d shoved rising (push %.2f, %.0f%% up, upright %.2f): back down, falling\n",
+        Con_Printf("getup: %d shoved rising (push %.2f, %.0f%% up, upright %.2f): back down, falling, turned %.0f deg/s\n",
                    r.num,
                    push,
                    done * 100.f,
-                   upright);
+                   upright,
+                   glm::degrees(spin));
     }
     return 1;
 }
@@ -1655,6 +1729,15 @@ bool ragdollShove(edict_t* ent, const glm::vec3& dir, const RagdollShove& p)
                 glm::degrees(p.topple));
         }
         startFall(ent, r, dir, 0u, 0.f, false);
+        // (Sent flying: turned by the blow, its limbs flailing: ragflail. Its turn over the edge is the drive's until
+        // it leans its angle, then free: box3d driveShove.)
+        const float spin = launchSpin(r, dir, d.speed, 1.f);
+        if (vr_knockdown_debug.value || vr_debug_ragdoll.value)
+        {
+            Con_Printf("ragdoll: %d shoved over a ledge: turned %.0f deg/s by the blow\n",
+                       NUM_FOR_EDICT(ent),
+                       glm::degrees(spin));
+        }
         return true;
     }
     // Its parts' middles, masses and launch (metres), how high it stands, its feet (the lowest quarter).

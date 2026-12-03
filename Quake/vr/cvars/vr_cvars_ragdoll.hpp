@@ -43,6 +43,8 @@ extern cvar_t vr_ragdoll_active_stagger_head;
 extern cvar_t vr_ragdoll_active_stagger_regrip;
 extern cvar_t vr_ragdoll_active_stagger_width;
 extern cvar_t vr_ragdoll_active_stagger_widen;
+extern cvar_t vr_ragdoll_active_launch_spin;
+extern cvar_t vr_ragdoll_active_air_flail;
 extern cvar_t vr_ragdoll_active_stagger_arms;
 extern cvar_t vr_ragdoll_active_drown;
 extern cvar_t vr_ragdoll_active_pullup;

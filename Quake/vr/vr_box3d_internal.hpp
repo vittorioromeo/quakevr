@@ -418,6 +418,7 @@ struct RagdollBodies
         float     lag{0.f}; // share of the travel its feet lack as it turns (its top as much ahead), its middle none
         float     maxSpin{0.f};    // rad/s: its turn never faster
         float     rate{0.f};       // rad/s: over a ledge, its turn's (until it has turned `angle`)
+        bool      freed{false};    // over a ledge, leaning `angle`: its turn its own from then (ragflail)
         float     floor{0.f};      // over a ledge: the floor it stood on (metres up): its middle below it, it went over
         float     meanShare{0.5f}; // its parts' mean height share (mass-weighted)
         za::Array<float, ragdoll::maxBones> share{}; // each part's height share at the start (its feet 0, its top 1)

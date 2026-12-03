@@ -19475,3 +19475,42 @@ showing through an opening, a small pistol grip under it like the other guns.
   angular impulse about the centre of mass and an airborne flail; the off hand's reach (enforcer ~20 u short) and the
   step-off slide (5.4 u).
 - Tests: stagger steady, backpedal, lip (MONS 0 8, N 4) 9 PASS 0 FAIL; agrunt 92 22/0 x5 (+2 on the pattern build).
+
+## Sent flying: monsters tumble and flail (branch agent/ragflail, 2026-12-04)
+His note: shoved or kicked while getting up or near a ledge they "send flying" but the ragdoll stays almost static (no
+turn, no arm or leg motion); they should turn a bit with the blow and flail, more when falling from a height.
+- Why it was static: ragdollRiseShove gave every part one velocity (the pelvis 0.6 of it), so almost no turn; a ledge
+  shove's drive (box3d driveShove) turned it to its lean angle and then held it there; beginFall braced the arms at a
+  floor 1 m under the pelvis (a drop: the arms pointing stiffly down) and the "landed" test fired on the pelvis's
+  shallow floor probe or after 1.4 s, airborne or not.
+- Launch Spin (`vr_ragdoll_active_launch_spin` 1, Ragdoll Tool, Shove page): `launchSpin` (vr_box3d_knockdown.cpp)
+  gives the body the blow's turn about its centre of mass: the angular momentum of the launch (mass x speed along the
+  shove) applied at its chest's near side, a little to one side by its entity number, over its parts' inertia (point
+  masses), at most 300 deg/s, added to every part as one rigid turn. Called by the rise shove's fall and the ledge
+  shove (shove or kick). Over a ledge the drive now lets the turn go once it leans its angle (`ShoveDrive::freed`;
+  only the Most Spin cap stays); 0 restores the old hold.
+- Airborne Flail (`vr_ragdoll_active_air_flail` 1, Shove page): in fallFrame (vr_ragactive.cpp, "Airborne flail") the
+  arms windmill about the shoulders (1.5 Hz, the other arm half a turn on) and the legs cycle about the hips (1.9 Hz),
+  as reaches in the torso's frame. Strength: a launch's (ragactive::launchFall, 0.6-1 by the push) at once, held 0.45 s
+  then faded; airborne (its lowest part's middle 0.16 m over the floor looked for 4 m below) 0.45 rising to 1 over
+  0.9 s; eased out 0.3 s after landing into the old flinch and limp. The arms brace instead only when about to land
+  head or arms first (chest no higher than the pelvis, the floor within 0.22 s at its speed down) or once landed.
+  Limbs a hand holds (or a throw's held, slack ones) are left alone. 0: braced as before.
+- Landing now waits for the body to touch down (not while airborne), and the 1.4 s "landed whatever" counts only
+  time on the floor, so a long drop stays a fall until it lands.
+- Debug line (vr_knockdown_debug / vr_debug_ragdoll) on landing: `flight: <n> landed after .. s (.. s airborne), fell
+  .. units, spin .. deg/s (most ..), flail .., limbs .. units about its pelvis` (spin: the pelvis's and chest's turn,
+  mean until landing; limbs: the hands' and feet's path about the pelvis).
+- Numbers (grunt; before = both new cvars 0 on the new exe; scratch script rf_fly.sh):
+  - rise shove (kicked at 87% up): spin 169 -> 252 deg/s mean, limbs 0 -> 76 units, flight 0.39 -> 0.29 s.
+  - shoved off vrtesthall's 192-unit platform: spin 133 -> 172 deg/s (most 297 -> 393), limbs 0 -> 207 units over
+    0.9 s airborne.
+  - kicked off it: spin 121 -> 131 deg/s (most 263 -> 374), limbs 0 -> 182 units.
+  - Strips: review/ragflail/{rise_shove,ledge_shove_fall,ledge_kick}_{before,after,compare}.png (the ledge views
+    are from the platform: the body leaves the frame as it drops).
+- Item 0 (staggerbal check, next bd93f50f8): stagger rates, steady, backpedal, lip, getup, judo, regrip all PASS run
+  alone (two of my runs shared stagger_test's output file and failed spuriously); SP twice the same vr_physics_hash
+  as staggerbal's (655dde658db94bb4 / 7c467b17dbb53ab9), listen server b4c2501321fa7a70 / cadb97a9fc7b0728 as before;
+  arena 20/0; targeted agrunt batch: only 258 fails (known). climb_test hknight (pull, drop, hit) fails, and fails
+  the same on bd93f50f8^1 (before staggerbal): not staggerbal's.
+- Not done (budget): the enforcer's off hand ~20 u short of its second grip, the step-off slide (5.4 u).
