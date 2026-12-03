@@ -349,6 +349,9 @@ QVR_FIELD(vr_limbcut) // the ragdoll bones cut off (bits; QC vr_limbs.qc, archiv
 QVR_FIELD(mdl) // the model an Arcane Dimensions monster takes as it appears (QC defs.qc, ad_monsters.qc): its kind's limbs made as the map loads (vr_limbmodel.cpp prebuild)
 QVR_FIELD(vr_death_hit) // where the blow that killed a monster struck it (QC combat.qc VR_Ragdoll_NoteDeathHit: 1 head, 2 limb, 3 leg, 0 body, -1 unknown): an active death's collapse or held wound (vr_box3d.cpp, vr_ragactive.cpp)
 QVR_FIELD(vr_death_hitpos) // ... and the point, from its origin as it died ('0 0 0' unknown)
+QVR_FIELD(vr_death_kind) // the killing blow's kind (combat.cpp VR_Ragdoll_NoteDeathBlow: 1 shots, 2 nails, 3 explosions, 5/6/9/11 blunt, 7/8 blades, 10 fire, 12 poison, 13 the world's): an active death's procedural reel (vr_ragactive_death.cpp)
+QVR_FIELD(vr_death_dmg) // ... its damage
+QVR_FIELD(vr_death_from) // ... where it came from, from its origin as it died
 QVR_FIELD(vr_deathdoll) // a player's ragdoll body's player (an entity; QC vr_deathdoll.qc) (vr_deathview.cpp: the camera follows its head)
 QVR_FIELD(vr_deathdoll_pushtime) // when a hit's knockback last pushed a player (QC combat.qc T_Damage): close quarters doesn't brake it (vr_closequarters.cpp)
 QVR_FIELD(vr_deathdoll_body) // a dead player's ragdoll body (an entity; QC vr_deathdoll.qc): he is not sent to the others while it is (sv_main.c)

@@ -4009,6 +4009,23 @@ QVR_CVAR(vr_ragdoll_active, "1", CVAR_ARCHIVE | QVR_RULE)        // a dying grun
 QVR_CVAR(vr_ragdoll_active_wound, "0.7", CVAR_ARCHIVE | QVR_RULE)  // the chance a monster killed by a blow to the body or a limb holds the wound with a free hand
 QVR_CVAR(vr_ragdoll_active_crawl, "0.25", CVAR_ARCHIVE | QVR_RULE) // the chance a humanoid lying face down after his death crawls on before going limp
 QVR_CVAR(vr_ragdoll_active_crawl_time, "3", CVAR_ARCHIVE | QVR_RULE) // s: how long he crawls
+// Procedural deaths (deathproc; vr_ragactive_death.cpp, ROUND26.md "deathproc"): the death animation's chance, the reel's
+// force by the killing blow's kind, the airborne flail, the twitches, the fire and poison deaths. The Ragdoll Tool's Death.
+QVR_CVAR(vr_ragdoll_active_baked, "0.2", CVAR_ARCHIVE | QVR_RULE) // the chance his baked death animation drives an active death; else (0: always) a procedural one: reeling from the killing blow's way, stumbling, a hand to the wound, his knees giving, toppling the way it drove him
+QVR_CVAR(vr_ragdoll_active_proc_push, "2.5", CVAR_ARCHIVE | QVR_RULE) // m/s: a procedural death's topple, his chest's push along the blow at force 1 (a point-blank super shotgun's); his pelvis a third
+QVR_CVAR(vr_ragdoll_active_proc_steps, "3", CVAR_ARCHIVE | QVR_RULE) // the most stumbling steps of a procedural death (a light blow's: a nail's); fewer the harder the blow, none at force 1
+QVR_CVAR(vr_ragdoll_active_proc_collapse, "1", CVAR_ARCHIVE | QVR_RULE) // times how long his knees take to give after the steps (a light blow's slower, a heavy one's quick)
+QVR_CVAR(vr_ragdoll_active_proc_light, "0.3", CVAR_ARCHIVE | QVR_RULE) // a procedural death's force from nails, lightning and other small hits (times their damage over 20)
+QVR_CVAR(vr_ragdoll_active_proc_shot, "1", CVAR_ARCHIVE | QVR_RULE) // ... from shotgun pellets (their damage over 50, less with distance: point-blank 64 units, a quarter by 512)
+QVR_CVAR(vr_ragdoll_active_proc_blast, "1.2", CVAR_ARCHIVE | QVR_RULE) // ... from explosions (their damage over 80: the blast's falloff is the distance), launched with spin and the airborne flail
+QVR_CVAR(vr_ragdoll_active_proc_melee, "0.8", CVAR_ARCHIVE | QVR_RULE) // ... from blunt blows, fists, props and bashes (their damage over 40)
+QVR_CVAR(vr_ragdoll_active_proc_blade, "0.4", CVAR_ARCHIVE | QVR_RULE) // ... from blades and the chainsaw (their damage over 40): little push, more stumbling
+QVR_CVAR(vr_ragdoll_active_death_air, "1", CVAR_ARCHIVE | QVR_RULE) // a dying body falling from a height or blown up flails its limbs in the air (times vr_ragdoll_active_air_flail); 0 none
+QVR_CVAR(vr_ragdoll_active_twitch_chance, "0.7", CVAR_ARCHIVE | QVR_RULE) // the chance a body twitches after it settles (not a headshot's, not a gib)
+QVR_CVAR(vr_ragdoll_active_twitch, "3", CVAR_ARCHIVE | QVR_RULE) // how many weakening spasms then (a poisoned body's three more)
+QVR_CVAR(vr_ragdoll_active_twitch_strength, "1", CVAR_ARCHIVE | QVR_RULE) // their strength (the first's; each after it weaker)
+QVR_CVAR(vr_ragdoll_active_fire_death, "1", CVAR_ARCHIVE | QVR_RULE) // burnt to death (a burn's ticks, a pyro's flame): frantic flailing and patting himself as he staggers, then rolling on the floor; its strength and length (0 none)
+QVR_CVAR(vr_ragdoll_active_poison_death, "1", CVAR_ARCHIVE | QVR_RULE) // poisoned to death (the fumigator's poison): doubling over clutching his throat and stomach, convulsing as his knees give; its strength (0 none)
 QVR_CVAR(vr_ragdoll_active_crawl_back, "1", CVAR_ARCHIVE | QVR_RULE) // one to crawl lying on his back: 1 no roll onto his front, a dying cockroach's flail (limbs pawing the air, rocking, weakening) then limp; 0 rolls over and crawls
 QVR_CVAR(vr_ragdoll_active_dismember, "1", CVAR_ARCHIVE | QVR_RULE) // a dying monster losing a limb reacts: his free hand to the stump and a writhe, on one leg a try at keeping his balance before he falls, with no legs a crawl on his arms; 0: as any death
 QVR_CVAR(vr_test_cut, "0", CVAR_NONE)                   // n: a sword's cut at the nearest monster's left arm (1), right arm (2), left leg (3), right leg (4), both legs (5), left forearm (6), left shin (7), head (8): the live one nearest you killed by it, or with n + 10 the dead one nearest you (QC vr_limbs_test.qc VR_TestCut_Frame; the active ragdolls' dismemberment tests)
