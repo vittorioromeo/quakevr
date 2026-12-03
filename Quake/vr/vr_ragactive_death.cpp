@@ -247,8 +247,8 @@ bool beginDyingStagger(
     d.stumble     = false;
     d.stepLeg     = -1;
     d.stepsLeft   = 0;
-    d.woundArm = d.woundArm2                      = -1;            // (his arms flail instead)
-    d.length                                      = g.dieBy + 3.f; // (until he gives way: staggerDies)
+    d.woundArm2   = -1;            // (a hand on his wound, if any, stays there; the other flails: staggerFlail)
+    d.length      = g.dieBy + 3.f; // (until he gives way: staggerDies)
     s.fade[static_cast<za::SizeT>(Channel::Arms)] = Fade{1.f, 1.f, 0.f, 0.f};
     for (Reach& r : s.reach)
     {
@@ -281,7 +281,8 @@ void staggerFlail(State& s, const Parts& p, const Context& c, float t)
             d.flailArmsUntil = -1.0; // (done: his arms let go, once)
             for (int arm = 0; arm < 2; arm++)
             {
-                s.reach[static_cast<za::SizeT>(arm)].weight = 0.f;
+                s.reach[static_cast<za::SizeT>(arm)].weight = arm == d.woundArm ? s.reach[static_cast<za::SizeT>(arm)].weight
+                                                                                : 0.f;
             }
             return;
         }
@@ -299,6 +300,10 @@ void staggerFlail(State& s, const Parts& p, const Context& c, float t)
     for (int arm = 0; arm < 2; arm++)
     {
         Reach& r = s.reach[static_cast<za::SizeT>(arm)];
+        if (arm == d.woundArm)
+        {
+            continue; // (his hand on the wound: deathWound's)
+        }
         if (!limbWhole(s, p, arm))
         {
             r.weight = 0.f;
