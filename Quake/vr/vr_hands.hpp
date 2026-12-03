@@ -127,6 +127,7 @@ struct State
     // Each hand on the magazine of the other hand's gun (within Pull Reach of its box, nearer it than the gun's other
     // grips; or holding it two-handed): its hotspot is body::HS_MAGAZINE from the next frame (twohand::updateHotspots).
     bool onMagazine[2]{false, false};
+    bool magBoxEmbedded[2]{false, false}; // holdpoint: magBox is a stuck gun held by its handle (vr_view_weapon.cpp)
     // Where each hand was (pos) when the view placed the muzzles and ports above, at the end of its render. A move is
     // sent before the frame's render, so it carries them along by how far the hand has gone since (vr_client.cpp
     // handMuzzle): after a map load (the last render was the old map's, or this one's with the player at the world's
