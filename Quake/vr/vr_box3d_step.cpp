@@ -1977,6 +1977,8 @@ extern "C" void VR_PhysicsFrameEnd(void)
         QVR_TRACY_CALL("box3d before standing", beforeStanding());
         QVR_TRACY_CALL("box3d shove bumped", shoveBumped(dt));
         QVR_TRACY_CALL("box3d nudge walked ragdolls", nudgeWalkedRagdolls(dt));
+        QVR_TRACY_CALL("box3d ledge stomps", ledgeStompFrame()); // (feet on a hand holding a ledge: ledgebreak)
+        QVR_TRACY_CALL("box3d ledge break test", ledgeBreakTestFrame());
         QVR_TRACY_CALL("box3d unstick props", unstickProps());
     }
     const double t1          = Sys_DoubleTime();

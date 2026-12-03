@@ -1,0 +1,16 @@
+# agrunt_altammo: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Armed grunts loaded with alternative ammo: lava nails, multi grenades and rockets, plasma (god)
+map vrtesthall
+god
+give "Nailgun" main
+give "Shotgun" off
+cvar vr_agrunt_altammo_chance 1
+cvar vr_agrunt_altammo_max 1
+cvar developer 1
+spawn "Armed Grunt: Nailgun" 220 -120
+spawn "Armed Grunt: Super Nailgun" 220 0
+spawn "Armed Grunt: Grenade Launcher" 360 -120
+spawn "Armed Grunt: Rocket Launcher" 360 120
+spawn "Armed Grunt: Thunderbolt" 220 120
+spawn "Armed Grunt: Fists" 140 -200
+hint (Normal skill or above.) Each gun grunt holds the gun's alternative-ammo model and fires it: lava nails, multi grenades, multi rockets, plasma balls. Kill one and pick up its gun: it is still loaded with that ammo. Switch your nailgun to lava nails and drop it near the unarmed grunt: it picks it up and fires lava nails at you.

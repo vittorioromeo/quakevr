@@ -2202,6 +2202,34 @@ QVR_SLIDER(vr_agrunt_deathgun_wild,
            ext(0.f, 180.f),
            "Its first last shot this far off at most, each next one half again wilder; the muzzle follows its "
            "falling arm, with no aim correction (vr_agrunt_deathgun_wild).")
+QVR_SLIDER(vr_agrunt_altammo_chance,
+           "Alternative Ammo: Chance",
+           0.f,
+           0.3f,
+           0.01f,
+           "%.2f",
+           ext(0.f, 1.f),
+           "The chance on Normal that one whose weapon takes an alternative ammo spawns loaded with it: a nailgun or "
+           "the nail pistol with lava nails, a rocket launcher with multi rockets, a grenade launcher with multi "
+           "grenades, a lightning gun with plasma (the mission packs' ammo where the game has it). None on Easy, twice "
+           "this on Hard, three times on Nightmare. Its dropped gun stays loaded with it (vr_agrunt_altammo_chance).")
+QVR_SLIDER(vr_agrunt_altammo_wave,
+           "Alternative Ammo: Arena Chance a Wave",
+           0.f,
+           0.05f,
+           0.005f,
+           "%.3f",
+           ext(0.f, 1.f),
+           "In the arena the chance grows with the wave instead of the skill: this much a wave, wave 10 ten times it "
+           "(vr_agrunt_altammo_wave).")
+QVR_SLIDER(vr_agrunt_altammo_max,
+           "Alternative Ammo: Most Chance",
+           0.f,
+           1.f,
+           0.05f,
+           "%.2f",
+           ext(0.f, 1.f),
+           "The chance at most, the skill's or the arena wave's (vr_agrunt_altammo_max).")
 QVR_TOGGLE(vr_agrunt_parry,
            "They Parry",
            "One holding a weapon defends against a melee blow as you do: seeing it coming it raises and angles its "

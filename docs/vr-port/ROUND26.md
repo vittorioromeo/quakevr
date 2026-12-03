@@ -19867,3 +19867,174 @@ let it go."
 - `Quake/vr/vr_adgunart.cpp` / `Quake/vr/vr_adguns.hpp`: added `centurionModel = "progs/vr_adcenturion.mdl"` and wired `adguns::Centurion` (`#adv5` / `#adv4`) in `ownModelFile` (automatically loading both `vr_adcenturion.mdl` and `vr_adcenturion.mdl_0_norm.png`).
 - `quakevr/scenarios/ad_centurion_plasma.txt`: inspection scenario spawning an enforcer and a grunt holding the Centurion's Plasma Gun (`spawnarmed ... 25`) plus one in the player's hand (`vr_ad_test 78`).
 - Verified: `build.sh mp` `built` (`clang-format` + `qvr_checks` + `genguard`); `vr_scenario validate` (`ad_centurion_plasma`: `SCNOK`, 375 files, 0 with errors); `vr_multiview_check` (`100 passed, 0 failed`); `plasma_ball_test.sh mp` (`6 passed, 0 failed`); `ad_world_test.sh mp` (`adworld PASS`); visual verification sheet `scratch/adcenturionmodel_views.png` (caught and fixed dorsal radiator slot orientation, tapered/refined claw tip glow, and added side radiator slots).
+
+## ledgebreak: hits knock a ledge-hanging ragdoll's hands off (agent/ledgebreak, 2026-12-04)
+
+His ask: when a ragdoll grabs a ledge with a hand, a stomp, a shot or a melee hit on that hand loses the grip.
+
+- **Which hits.** Every shot and blow on a ragdoll reaches `box3d::push` with where it landed (VR_ShotPush: hitscan
+  pellets and bullets, nails and other projectiles on touch; the melee's ragdoll push: axe, sword, spear, fists, kicks,
+  swung props; thrown props via vr_ragimpact). `ragactive::struck` now takes that point, the push's way and its impulse:
+  a hand in `Grip::Ledge` lets go when the point is within `vr_ragdoll_active_ledge_hit_radius` (10 units) of the outer
+  half of its forearm (mid-forearm to the hand's end), whichever part push picked, and the impulse is at least
+  `vr_ragdoll_active_ledge_hit_min` (N s; 0 = any hit; a pellet gives ~2.5, a nail 5, an axe at 5 m/s ~7). Other grips
+  (lean, grab, catch) keep the old rule (a hit on any part of that arm). A hit on the upper arm, body or legs no longer
+  drops a ledge hand (it did before: any arm part).
+- **Stomps.** `vr_box3d_ledgebreak.cpp` `ledgeStompFrame` (each physics frame, before the step): a live, non-noclip
+  player whose box is over a holding hand (within the radius, his feet within the radius of its height, not going up
+  faster than 50 u/s) knocks it off, its way down and out from under him. Server-side, so VR, flat and listen clients
+  alike; standing on the lip right over a hand counts as stepping on it.
+- **Explosions.** `blastRagdoll` weakened every active ragdoll on the level for any blast however far (the weaken came
+  before the reach check): now only a body the blast reaches. A reached body still lets go with every hand (the
+  existing "blasted" let-go), which is how explosions near the hands drop it.
+- **After a knock-off.** The hand jerks away along the hit (`vr_ragdoll_active_ledge_hit_jerk` m/s on the forearm),
+  `EnvHand::noGrabUntil` = now + `vr_ragdoll_active_ledge_hit_cooldown` (1.5 s) blocks it in `findLedge` and in a
+  living climb's re-reach (`reReach`, which otherwise put the free hand back on the lip every 0.5 s). With one hand left
+  a living hanger swings on it (and may pull up / re-reach after the cooldown); a dying one hangs out its timer; none
+  left: it falls (the climb's "lost its hold").
+- **Cvars** (vr_cvars.inc, QVR_RULE): `vr_ragdoll_active_ledge_hit` (switch), `_radius`, `_min`, `_cooldown`, `_jerk`;
+  Ragdoll Tool > Shove: five "Ledge:" rows. Debug > Tests: "Test: Knock Hands Off a Ledge" (`vr_ledgebreak_test a`).
+- **Test.** `vr_ledgebreak_test <a|b|c|d>` waits for a ragdoll holding the lip (both hands settled 0.3 s; d: one), hits
+  it through `box3d::push` with VR_ShotPush's pellet/nail numbers and the melee push's (or moves the player's feet onto a
+  hand, or `box3d::blast`), and checks the hands a few frames later. `Misc/quakevr/ragdoll/ledgebreak_test.sh`: living
+  enforcer a/b/c, living ogre a, pull-up enforcer a (the cooldown against re-reach), dying ogre d, dying knight d:
+  19 passed, 0 failed. The grunt hangs by one hand at vrtesthall's lip (its other shoulder out of reach), and dying
+  bodies there seldom get both hands on (one-hand d sequence for them). Strip: `review/ledgebreak/strip_axe_then_nail.png`
+  (both hands; the right knocked off by the axe, swinging on the left; the nail on the left: it falls).
+- Regression: ragtest 42/0, ragdoll_grab 19/0, arena_11 25/0; climb_test 25/3: the death knight never grabs in the
+  batched (undrawn) runs, also with `vr_ragdoll_active_ledge_hit 0`, and passes alone (TB_SLOW=1): not this change.
+## altammo: armed humanoids spawn with (and pick up) alternative ammo: lava nails, multi rockets and grenades, plasma (branch agent/altammo, 2026-12-04)
+
+His words (2026-12-04): enemies spawning with alternative ammo types and using them, a configurable small chance growing with the
+skill (or the arena wave), and picking up and using weapons already loaded with alternative ammo (e.g. dropped by a player).
+- **Which**: a weapon record carrying `QVR_WPNFLAG_USE_SECONDARY_AMMO` (the player's own second ammo) where the game has it
+  (`VR_Pack_WeaponFlags`): nailgun, super nailgun, nail pistol -> lava nails; rocket launcher -> multi rockets; grenade
+  launcher -> multi grenades (Quake VR's own: every game); lightning gun -> plasma. Not AD's Plasma Gun upgrade or Dwell's
+  variants (their own shot). No other weapon has a second ammo.
+- **Spawn** (`vr_armedgrunt_altammo.cpp` `VR_AG_AltAmmoRoll`, called in `VR_AM_Spawn` before `VR_AM_ArmAll`: both hands'
+  weapons, a map's own "weaponflags" kept): chance `vr_agrunt_altammo_chance` (0.04) x the skill (Easy 0, Normal 1, Hard 2,
+  Nightmare 3: 4/8/12%), in the arena (`vr_ar_hold_roll`) `vr_agrunt_altammo_wave` (0.01) x the wave instead, at most
+  `vr_agrunt_altammo_max` (0.35). The roll is the replacements' seeded sequence (`VR_AGR_SeedOf`: map, where it stands, its
+  kind, the wave; plus a signed-origin term so mirrored spots differ; never the entity number, which differs run to run),
+  theirs restored and the game's `random()` untouched: same with the seed, SP and MP, and no older test's random stream moves.
+  Combat > Armed Grunts > Loadout rows. `developer 1` prints `altammo:` lines (loaded, or rolled and plain).
+- **Firing** (`VR_AG_ShootProp`): the nailguns' lava nails (`W_FireLavaSpikes`, super lava pairs on the SNG), the nail pistol's
+  (its own fire reads the flags), plasma (`W_FirePlasma`, no beam; never under water as before), multi rockets/grenades as
+  before. Plasma refires once a second (your refire: `VR_AG_FireInterval`) and is kept off itself as a rocket
+  (`VR_AG_BlastSafe` with RL's numbers: plasma bursts). Ranges/dodging otherwise unchanged. The held and dropped gun is the
+  player's alternative model (model2: lava nailgun, multi launcher, plasma LG): the visual tell; the humanoid's dye is by
+  weapon id (unchanged: lava nails dye as nails).
+- **Drops and pickups**: the flag rides the weapon record: reloads keep it, `VR_AG_DropHeld` (death, disarm, deathgun's
+  release) throws it loaded, the player picks up e.g. a lava-nail nailgun. A gun picked up loaded (yours) fires that ammo
+  until spent, then is thrown away as any spent picked-up gun (its pocket has none of that ammo).
+- **Toolgun**: Armed Humanoid page, "Alt Ammo: On/Off" beside Elite (half each; "n/a" for a choice with none, ignored on its
+  spawn). `vr_toolgun_armed_altammo` (own); carried in the Spawn action (`toolact::spawnAltAmmo`, flags bit 9) and handed
+  to QC as `qvr::agaltammo::toolgunForce` around the spawn (vr_agaltammo.hpp): on loads it, off never (no roll). Scenario
+  spawns roll as map spawns.
+- Tests: `vr_agrunt_test 277` (vr_armedgrunt_altammo_test.cpp; Debug > Automation "Armed Grunts: Alternative Ammo"; ends
+  `agtest: test 277 over`): the scaling, each of the six guns at chance 1 loaded, firing its projectile (no plain ones),
+  dropped loaded with that ammo, chance 0 plain, an unarmed grunt picking up a loaded gun and firing it: 9/0 alone and in a
+  batch. `vr_toolgun_armed_altammo_test` (Automation "Armed Humanoids: Alt Ammo Test"): GL and shotgun x Alt Ammo x Elite
+  through the Spawn action: 8/0. Older vr_agrunt_test tests run with the chance 0 (`VR_AG_AltAmmoTestsBegin/End`, as
+  deathgun's). Arena 1-15, judo, teleporter_edges pass; mp_toolsync 20/0, mp_elite 10/0, mp_mapcheck 11/0; mp_armed
+  --listen with chance 1: 19/0. Scene `agrunt_altammo`; strips qvr-kit/review/altammo/.
+- Open: `vr_toolgun_armed_elite_test` 14/4 here (Death Guard and Crossbow Knight resolve to the plain knight without AD's
+  data; their look gets the elite dye the test does not expect): not this change. `menu_paths.txt` needs regenerating for
+  the three new rows.
+- Files: Quake/game/vr_armedgrunt_altammo.cpp, _test.cpp (new), vr_armedgrunt.cpp, vr_armedgrunt_test.cpp,
+  decls/vr_armedgrunt.h, gview/*, test_numbers.txt; Quake/vr/vr_agaltammo.hpp (new), vr_cvars.inc, cvars/*.hpp,
+  vr_menu_rows.inc, vr_menu_gameplay.inc, vr_menu_automation.inc, vr_toolact.hpp, vr_toolgun.cpp, vr_toolgun_pick.inc,
+  vr_toolgun_panel.cpp; quakevr/scenarios/agrunt_altammo.txt.
+
+## Nails grey: the nail-wielding humanoids and their packs gunmetal grey (branch agent/nailgrey, 2026-12-04)
+His ask: a grey desaturated scheme for the nail weapons (mask + desaturation strength), the full mapping shotgun regular,
+nails grey, cells blue, rockets red, poison green, flame orange, for every armed kind.
+- In the existing table (`quakevr/humlook.txt`, `nails` rows for grunt, enforcer, knight, dknight, clothes and pack): the
+  same masks (clothes, pack), a gunmetal grey `0.56 0.58 0.61` with tint 0, so the dye is each texel's lightness in grey:
+  Strength is the desaturation strength, Lightness darkens (0.8-0.9). Clothes 0.85 grunt, 0.80 enforcer, 0.90 knights
+  (their plates read brown below that); packs 0.85. Tuned in the Texture Studio like the others (Weapon Category: Nails;
+  the Strength row's help says it is the desaturation for a grey colour).
+- The mapping (`VR_HUM_Category`, vr_humrepl.cpp, unchanged: one function by weapon id, so the parallel altammo's lava
+  nails stay grey): nailgun, super nailgun, nail pistol nails (AD has no nail weapon); shotgun, super shotgun, AD
+  defender, AD crossbow, revolver shells (regular); launchers, proximity gun, AD rocket/grenade red; thunderbolt, laser
+  cannon, Mjolnir, AD plasma/centurion, the enforcer's laser rifle blue; AD pyro, flare gun orange; AD fumigator green.
+  The grunt's own gun and swords keep the regular look. Elites: clothes the elite row's, the pack keeps the weapon's
+  colour (grey for nails). A humanoid keeps the look it was armed with (`VR_HUM_Look` runs only at arming:
+  VR_AM_Spawn, VR_AGR_Resolve): one that loses or changes its weapon keeps its colours, as before.
+- His knights' blue (tint 0.7, strength 0.43) reads a pale blue (saturation 0.17) close to the new grey (0.07):
+  left as he tuned it; raise its strength in the studio if the two look alike in the headset.
+- Lineup (`vr_ad_test 221`, the studio's Line Up): six, a nailgun last; 58 apart; the pack stand in the gap between the
+  last two.
+- `vr_humlook_schemetest [n]`: each client armed humanoid's clothes and worn pack (and the enforcer's skin pack) as drawn
+  (texture read back, the dye on the CPU) classified (regular, grey, red, orange, green, blue) against its category;
+  `vr_test_humlook_scheme` its failures. Test `vr_agrunt_test 276` (vr_humscheme_test.cpp): every ranged weapon id's
+  category, a row of each kind (grunt, enforcer, knight, death knight) with every nail weapon, both shotguns, GL, RL,
+  LG, flare gun, AD pyro and fumigator, then 4 elites with nail weapons: 54 passed. Screens: review/nailgrey/.
+- Tests run: 276 54/0, 234 5/0, 70 28/0, humrepl_test 65/0, humstudio_picktest 0-3 144/0, arena 1-15 pass; 258 and 71
+  fail as in the other trees' runs today (known).
+## Armed humanoids: a more natural arm solve, behind vr_agarms_natural (branch agent/rigauto1, 2026-12-04)
+
+Stage 1 of 4 of "less manual armed-humanoid posing" (research: kit `review/rigauto/studio_internals.md`,
+`rig_differences.md`). His words: "Sometimes the IK solution today looks unnatural, so that's why I have to tweak it a bit";
+a collarbone and spine share could help.
+
+**vr_agarms_natural** (0 default; Rig Studio Display > Natural Arms, VR Pose Studio Display page `Natural Arms: On/Off`).
+1 changes `solveArmOnce` (`vr_agarms.cpp`, constants `nat*`):
+- the unit costs (shoulder, last place, body) scaled by (16 / the arm's upper + forearm)^2, so the kinds weigh alike;
+- the wrist (forearm off the hand's rest forearm line): free for 15 degrees, then 0.5 x angle^2 (1 x before, unfree), then
+  hard (4 x) past 0.75 of the lesser of its most and a second grip's let-go bend (`vr_agarms_wrist`): the wrist flexes
+  before the elbow swings, and the elbow still turns before the gun is turned back or a grip let go; a second grip is let
+  go 15 degrees later (the free zone);
+- the preferred elbow from where the hand is (chest space): down and out, more out with the hand at shoulder height or
+  above (+0.8) or across the body (+0.6), 60 % less out with it close in (a pistol's, a close hold's), less down when high;
+  its weight 1 (0.5); a key's pole still blends in by its share and still weighs `vr_agarms_pole_key` above share 0.8;
+- the clavicle: as before (lift above 60 degrees, reach ahead beyond 30), plus past a comfortable reach (0.82 of the arm,
+  wholly at the 0.97 reach band, up to 1.5x beyond) it elevates toward a high wrist, protracts toward one ahead or across,
+  retracts toward one behind and depresses toward one far below (those two at most half of `vr_agarms_clavicle_most`).
+- a chest share (`vr_hitreact_skin.cpp` `chestShare`): a two-handed hold (second grip or two targets; not cupped, not with
+  the studio's Arms on Weapons layer) whose grips are beyond 0.9 of each arm turns the chest by the yaw/pitch (at most
+  `vr_agarms_chest_most` 6 degrees, pitch 2/3 of it, 9x9 tries) that leaves the least shortfall (the gun hand's weighed 3x,
+  each degree costing a little), eased over 0.12 s, laid on the chest's bones after the targets are built (the targets
+  stay), and kept for the drawn bones through `agbody::upperShareSet` / `upperNow`.
+With 0 the solve is bit-identical to before (every new term multiplies by exactly 1 or is skipped).
+
+**Measured** (Rig Studio Problems scan, every kind x class x pose x named phase, 1152 keys, shipped defaults; new
+`vr_rigstudio_qol scandump` prints every key's per-hand measures as `rigqol key:` lines; `scratch/rigauto1_compare.py`
+old.log new.log; tables in kit `review/rigauto1/numbers_old_vs_new*.txt`):
+
+| | keys with problems | big (reach/body > 2 u, wrist > 15 deg, grip > 4 u) | reach | body | wrist | off-grip | sum reach miss | sum wrist |
+|---|---|---|---|---|---|---|---|---|
+| old | 464 | 225 | 257 | 52 | 60 | 180 | 1077 u | 1014 deg |
+| natural | 412 | 186 | 212 | 62 | 44 | 163 | 906 u | 809 deg |
+| natural, no chest share | 431 | 208 | 237 | 53 | 47 | 160 | 1001 u | 825 deg |
+| stances (Carry/Aim/Run, 234) old / natural | 66 / 52 | 21 / 19 | 33 / 23 | 11 / 12 | 6 / 3 | 28 / 22 | 48.6 / 33.5 u | |
+| strikes (342) old / natural | 90 / 70 | 35 / 17 | 74 / 54 | 8 / 14 | 12 / 7 | 4 / 3 | | |
+
+Every kind improves (grunt 44 -> 35, enforcer 76 -> 73, knight 76 -> 66, death knight 77 -> 75, AD guard 74 -> 68, AD
+crossbow 117 -> 95). The elbow-off-pole median drops 59 -> 53 degrees, but unkeyed elbows are measured against each solve's
+own preferred way, so only keyed poles compare like for like. 156 keys clearly better, 32 clearly worse (reach +1 u, body
++1 u, wrist +10 deg or grip +1 u). **Stances that regress** (why the default stays 0): death knight Rifle Aim (right
+hand 1.9 u off its goal, from the upper arm cleared out of the torso or the shoulder cone, not reach: its stretch is under
+its most), death knight Chainsaw Carry (reach +1.9), AD crossbow knight Two-Handed Melee Carry (+1.1), and the off hand
+letting go of the Widowmaker in Run on the knight and the AD crossbow knight. Most other regressions are Pickup, Shove,
+Bayonet and a few strike phases. Contact sheets old | new (Rifle hip and shoulder, Pistol, Laser Cannon, Launcher, a
+one-handed Overhead wind-up, a two-handed Diagonal): kit `review/rigauto1/sheet_*.png` (studio command
+`vr_rigstudio_qol shot <class> <pose> <phase> <natural>` queued, `shots` takes each settled Compare grid in turn, then
+prints `rigqol shots: done`; `hold <class> <pose> [phase]` holds one).
+
+**Bugs (item 1).**
+- Saved pose edits (`vr_agpose.cpp`): the cap rose 512 -> 8192, and an edit past it is refused out loud
+  (`Pose keys: ... key N NOT saved`), the old value kept (`set`, make/remove override, copy kind; parse warns too).
+- `fitScale` (engine, keys) vs QC `vr_am_fit_scale` (base pose): both live, for different things. QC's fits the procedural
+  base pose. The engine's fits only keys a kind takes from another kind (`fitKey`: today the knight and the death knight
+  where they have no row of their own; the enforcer's row is read only by the studio's Copy to the other kind). The death
+  knight's 1.15 up was measured for his keys (archive/ROUND23.md); the comment claiming it mirrors QC was wrong and is
+  fixed. Not changed: changing either moves his poses (and research found no scale helps).
+- The AD crossbow knight's QC `vr_am_arm` 13.5 vs his rig's 17.0: the IK already uses the rig's; 13.5 is only the base
+  pose's (the long gun's reach clamp `0.92 * (arm + 2.5)`, the dazzle's scale). Left at 13.5 with a comment: 17.0 would
+  move every crossbow knight pose he tuned. For him: try 17.0 if his crossbow knight's long-gun holds look pulled in.
+
+Files: `vr_agarms.cpp`, `vr_hitreact_skin.cpp`, `vr_agbody.*`, `vr_agpose.cpp`, `vr_rigstudio_qol.cpp`,
+`vr_rigstudio_ui.cpp`, `vr_posebones.cpp`, `vr_cvars.inc` (vr_agarms_* now has its own area header,
+`cvars/vr_cvars_agarms.hpp`), `Quake/game/vr_armedmon.cpp` (comment).
+Open: the stance regressions above (next: look at the cleared/cone miss with `vr_agrunt_ik_debug 6`), then stages 2-4.

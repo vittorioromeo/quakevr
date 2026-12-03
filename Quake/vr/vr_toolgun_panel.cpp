@@ -1256,10 +1256,25 @@ void armedPage(Ui& ui)
             Cvar_SetValueQuick(&vr_toolgun_armed_infected, static_cast<float>(inf));
         }
         // An elite (QC vr_attrs.qc VR_Attr_Toolgun, on each one spawned; with an infection too): lit when on.
-        const bool elite = vr_toolgun_armed_elite.value != 0.f;
-        if (button(ui, Rect{xm + 2.f, 119.f, x1, 131.f}, elite ? "Elite: On" : "Elite: Off", elite))
+        const float xe    = (xm + 2.f + x1) * 0.5f;
+        const bool  elite = vr_toolgun_armed_elite.value != 0.f;
+        if (button(ui, Rect{xm + 2.f, 119.f, xe - 1.f, 131.f}, elite ? "Elite: On" : "Elite: Off", elite))
         {
             Cvar_SetValueQuick(&vr_toolgun_armed_elite, elite ? 0.f : 1.f);
+        }
+        // (altammo) Its weapons loaded with their alternative ammo (QC vr_armedgrunt_altammo.cpp, on each one spawned;
+        // with Elite too): "n/a" for a choice with none (ignored on its spawn), a random weapon may have one.
+        const auto takesAlt = [](int c) { return c == 6 || c == 7 || c == 8 || c == 10 || c == 11 || c == 29; };
+        const bool alt      = vr_toolgun_armed_altammo.value != 0.f;
+        const bool altNone  = code < 0 || (code > 0 && !takesAlt(code) && !(pairs && code2 > 0 && takesAlt(code2)));
+        if (button(ui,
+                   Rect{xe + 1.f, 119.f, x1, 131.f},
+                   altNone ? "Alt Ammo: n/a"
+                   : alt   ? "Alt Ammo: On"
+                           : "Alt Ammo: Off",
+                   alt && !altNone))
+        {
+            Cvar_SetValueQuick(&vr_toolgun_armed_altammo, alt ? 0.f : 1.f);
         }
         if (ui.mode == Mode::Draw && !ps().drop.name[0]) // (none under an open list: the pictures are drawn after it)
         {

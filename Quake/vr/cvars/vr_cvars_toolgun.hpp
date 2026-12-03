@@ -36,6 +36,7 @@ extern cvar_t vr_toolgun_armed_weapon2;
 extern cvar_t vr_toolgun_armed_armor;
 extern cvar_t vr_toolgun_armed_infected;
 extern cvar_t vr_toolgun_armed_elite;
+extern cvar_t vr_toolgun_armed_altammo;
 extern cvar_t vr_toolgun_armed_pieces;
 extern cvar_t vr_toolgun_beast_armor;
 extern cvar_t vr_toolgun_beast_pieces;
