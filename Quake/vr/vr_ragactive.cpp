@@ -2053,7 +2053,20 @@ void staggerBalance(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                             ? za::clamp(0.5f * g.lean / limit + 0.6f * (1.f - staggerShare(g, t)), 0.f, 1.f)
                             : 0.f;
     g.unsteady += (want - g.unsteady) * (1.f - za::exp(-c.dt / 0.12f));
-    if (vr_raggoals.value <= 0.f || g.tug)
+    if (g.tug)
+    {
+        // (A tug over its weapon: its arms' balance goals dropped at once, not left to fade over the hold's start: its
+        // regrip's carry and grip, or a wheeling arm, pulled the held hand from a player's hold, "torn away" (agrunt 92).)
+        for (Goal& goal : s.goals.g)
+        {
+            if (goal.on && goal.what == Effector::Hand && (goal.key == staggerGoalKey || goal.key == staggerGoalKey + 1))
+            {
+                goal.on = false;
+            }
+        }
+        return;
+    }
+    if (vr_raggoals.value <= 0.f)
     {
         return;
     }
