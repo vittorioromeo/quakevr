@@ -322,7 +322,7 @@ void registerLookCommands()
 } // namespace qvr::seat
 
 // keys.c's Key_WriteBindings, after the seats' bindings (the config is written as seat 1: host.c)
-extern "C" void VR_SeatLookWrite(FILE* f)
+extern "C" void VR_SeatLookWrite(cfgtext_t* f)
 {
     using namespace qvr::seat;
     for (int s = 1; s < maxSeats; s++)
@@ -331,7 +331,7 @@ extern "C" void VR_SeatLookWrite(FILE* f)
         {
             if (look.vars[i].own[s])
             {
-                fprintf(f, "seat_look %d %s \"%s\"\n", s + 1, look.vars[i].var->name, lookString(s, look.vars[i].var));
+                CfgText_Printf(f, "seat_look %d %s \"%s\"\n", s + 1, look.vars[i].var->name, lookString(s, look.vars[i].var));
             }
         }
     }

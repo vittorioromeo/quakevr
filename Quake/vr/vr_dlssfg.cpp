@@ -187,7 +187,8 @@ Fg fg; // seat-shared: the one window's frame generation
     return fg.dllMissing;
 }
 
-[[nodiscard]] const char* reason()
+// `full`: DLSS's NGX started to know (frame generation's own use); else a menu row's look, which never starts it
+[[nodiscard]] const char* reason(bool full = true)
 {
     if (force() == 7)
     {
@@ -214,10 +215,11 @@ Fg fg; // seat-shared: the one window's frame generation
         return kNoDll;
     }
 #ifdef QVR_DLSSFG
-    const auto* api = static_cast<const QvrDlssApi*>(dlss::moduleApi());
+    const auto* api = static_cast<const QvrDlssApi*>(dlss::moduleApi(full));
     if (!api)
     {
-        return kNotRunning;
+        const char* why = dlss::unavailableReason(); // (after a start: NGX's refusal, or still starting)
+        return why ? why : kNotRunning;
     }
     if (!fg.availabilityChecked)
     {
@@ -240,6 +242,7 @@ Fg fg; // seat-shared: the one window's frame generation
     }
     return fg.failure[0] ? fg.failure : nullptr;
 #else
+    (void)full;
     return "Windows only.";
 #endif
 }
@@ -454,7 +457,7 @@ void testFrame();
 
 const char* unavailableReason()
 {
-    return reason();
+    return reason(false); // (a menu row's look: never starts NGX)
 }
 
 bool wanted()

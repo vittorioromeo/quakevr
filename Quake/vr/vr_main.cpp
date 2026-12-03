@@ -130,6 +130,7 @@
 #include "vr_highlights.hpp"
 #include "vr_lootbeams.hpp"
 #include "vr_propose_defaults.hpp"
+#include "vr_configsave.hpp"
 #include "vr_input.hpp"
 #include "vr_lines.hpp"
 #include "vr_loading.hpp"
@@ -3513,6 +3514,8 @@ extern "C" void VR_HostFrameEnd()
     qvr::humlook::testFrame();      // vr_humlook_fadetest's steps (vr_humlook.cpp)
     qvr::splitupscale::testFrame(); // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
     qvr::mapinstall::poll();        // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
+    qvr::configsave::poll();        // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)
+    qvr::proposedefaults::frame();  // vr_propose_defaults's review file, once the menu pages are built (a few frames)
     qvr::mpdownload::poll(); // a server's map package: mounted or installed, then joined again (vr_mpdownload.cpp)
     qvr::relight::poll();    // the in-game relighting's light process: its progress, its result (vr_relight.cpp)
     qvr::climbrope::clientFrame(); // the climbable ropes' client-side tests, once the frame is drawn (vr_climbrope.cpp)

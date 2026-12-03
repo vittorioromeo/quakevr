@@ -812,7 +812,7 @@ Writes lines containing "set variable value" for all variables
 with the archive flag set to true.
 ============
 */
-void Cvar_WriteVariables (FILE *f)
+void Cvar_WriteVariables (cfgtext_t *f) // QVR: into the config's text in memory (cfgtext.h)
 {
 	int i;
 
@@ -820,13 +820,13 @@ void Cvar_WriteVariables (FILE *f)
 	Cvar_EnsureSorted (); // QVR: in order first
 	// QVR: a sparse config: the Quake VR settings back to their defaults first, then only those changed from them
 	// (vr_cvars.cpp VR_ConfigSaves; docs/vr-port/CODE_STYLE.md, "Settings and the config")
-	fprintf (f, "vr_config_defaults\n");
+	CfgText_Printf (f, "vr_config_defaults\n");
 	// QVR END
 	for (i = 0; i < cvar_count; i++)
 	{
 		cvar_t *var = cvar_list[i];
 		if ((var->flags & CVAR_ARCHIVE) && VR_ConfigSaves (var)) // QVR
-			fprintf (f, "%s \"%s\"\n", var->name, var->string);
+			CfgText_Printf (f, "%s \"%s\"\n", var->name, var->string);
 	}
 	VR_ConfigWriteTables (f); // QVR: the data tables' values changed from their data files (the weapons', the props')
 }

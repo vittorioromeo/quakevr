@@ -757,7 +757,8 @@ const char* msaaRowsOff()
 
 bool flatDlssOn()
 {
-    return !vrActive() && flatplay::flagGiven() && dlss::chosen(); // (DLSS takes TAA's place: vr_temporal.cpp)
+    // (DLSS takes TAA's place: vr_temporal.cpp; the cheap checks: a row's look never starts NGX)
+    return !vrActive() && flatplay::flagGiven() && dlss::chosen(false);
 }
 
 int aaRowsState()
