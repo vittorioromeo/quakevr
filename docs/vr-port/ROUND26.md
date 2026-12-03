@@ -18852,6 +18852,37 @@ Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: B top
   A Armed 9 (AI reload time = the weapon's own reload duration x the cvar) needs a per-weapon duration the game doesn't
   have (the player's reload is physical in VR and uniform in flat): his numbers or a new weapons.txt key first.
 
+## sysitems2: one set of grab rules; AD's artifacts, keys and armour as hand pickups (branch agent/sysitems2, 2026-12-04)
+
+- **One VR_Grab_CanTake(player, e, how)** (sysaudit A Props 10; vr_wpnforcegrab.cpp, C++ only): how = VR_GRAB_HAND
+  (VR_Carry_Handtouch's gate), VR_GRAB_FLAT (VR_FlatGrab_IsEligible, after its own let-go window) or VR_GRAB_FORCE
+  (VR_Forcegrab_IsEligible). Shared by all: never the world or a thing with no model. Flat and force: never the taker, a
+  thing in a force grab's flight (fg_state), one being tugged out or held stuck, an armed monster's weapon. Where they
+  disagreed (each kept as it was, the row says so in the code):
+  - carried by someone: a VR hand and flat no; force not asked (as before).
+  - a ragdoll: flat with Ragdoll Grab unless both hands hold it; force never; a VR hand by the engine's ragdoll path.
+  - a wall torch: flat always; force VR_WallTorch_ForceGrabbable.
+  - a carry prop: flat by its carry handtouch with Carry on; force by FL_FORCEGRABBABLE and its "forcegrab" prop key,
+    not a depleted enemy gun, a gib only at Grab Gibs 2, not a dropped thing flying over 300 u/s.
+  - a run's refusal: flat before every other row; force after the torch row (a torch keeps its answer).
+  - a VR hand: only "nobody carries it" here; its own .handtouch decides the rest (a stuck thing gripped as stuck, a force
+    grab's catch in flight, a refused one nudged), as before.
+  - **changed**: a touch pickup (VR_Grab_TouchPickup: FL_ITEM with a .handtouch of its own, not a carry thing's, not a
+    weapon pickup in deathmatch/coop): a key, a powerup, health/armour/ammo with Carry off, AD's artifacts and custom
+    pickups, which a VR hand's brush takes, are now the flat grab's too (they were not: "on a ledge, VR only"). The flat
+    grab runs its .handtouch as that hand (VR_FlatGrab_TakePickup): nothing is moved, so a pickup not taken (health at full)
+    stays where it is; taken = gone or the player's items changed (a coop key). Force: still not (no flight to the hand).
+- **AD's hand pickups** (sysaudit A Items 2; vr_ad_items.cpp VR_AD_BackpackRestore): AD's artifact group (the seven
+  artifacts, the Tome), its key group (item_keyx, item_custom) and its armour are VR_PickupObj_Mark'ed (holster, holster,
+  armour) on every restore (a respawn too: AD's restore sets its own touch and think first; the placing 0.3 s on makes it
+  a carry object again). ad_item_touch is their carry_use (VR_Carry_Setup at the placing): AD's own checks (estate,
+  client, notarget, attack_finished) and then ad_touch2, rather than ad_touch2 bare. AD armour is worn by letting go at
+  the chest (vr_wearable). AD's ammo, health and runes are unchanged (touch pickups).
+- Not done: "an AD upgrade pickup no longer needs a free hand": AD's upgrades are weapon pickups (weapon_touch,
+  AD_UpgradeGiven), so Items 4's walk-over rule (agent/sysitems, items.cpp VR_WeaponTouch_Stow, fenced here) covers it
+  once that ships; nothing to change here.
+- Test: vr_systems_test 83 (vr_sysitems2_test.cpp, synchronous; map e1m1;wait30;vr_systems_test 83): 14/0. Scenario
+  sysitems2_pickups (vrtesthall: two AD artifacts and a Quad).
 ## Items and pickups: party loot, one powerup table, walk-over with full hands, flat stow (branch agent/sysitems, 2026-12-04)
 
 Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: A top 10, A Items 1/3/4, A Holsters 2/3).

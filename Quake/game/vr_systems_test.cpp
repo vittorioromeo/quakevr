@@ -1231,6 +1231,12 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_SysThrowTest_Start ();
 	}
+	// (sysitems2: one set of grab rules, the flat grab's touch pickups, AD's hand pickups)
+	// if(ask == 83) // sysitems2 (vr_sysitems2_test.cpp: synchronous, its own verdict)
+	if (ask == 83.0f)
+	{
+		qc::VR_SysItems2Test_Start ();
+	}
 	// if(ask == 58) // sysweap: a steadying hand not free, a bot's two hands, pouch magazines, idle ammo, the disarm's hold (vr_sysweap_test.cpp)
 	if (ask == 58.0f)
 	{

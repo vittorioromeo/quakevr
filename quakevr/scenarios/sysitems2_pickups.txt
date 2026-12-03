@@ -1,0 +1,8 @@
+# sysitems2_pickups: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title AD's artifacts, custom keys and armour as hand pickups; the flat grab takes keys and powerups
+map vrtesthall
+god
+cmd vr_physics_spawn item_artifact_sharp_shooter 64
+cmd vr_physics_spawn item_artifact_jumpboots 96
+cmd vr_physics_spawn item_artifact_super_damage 128
+hint In VR: take the Sharp Shooter and the Jump Boots in a hand (they stay held), hand them over or let go at a holster to collect them. Flat-screen: aim at the Quad and press Grab: it is taken as a VR hand's touch takes it.

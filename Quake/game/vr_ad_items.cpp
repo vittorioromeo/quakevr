@@ -1279,6 +1279,21 @@ float VR_AD_BackpackRestore ()
 		{
 			// self.handtouch = ad_item_touch;
 			self.set (&qfields::handtouch, G->ad_item_touch);
+			// sysitems2 (sysaudit A Items 2): AD's artifacts (the Tome too), custom keys and item_custom (AD's key group)
+			// and AD's armour are hand pickups like ours (VR_PickupObj_Mark: held, holstered, handed over, armour worn at
+			// the chest), ad_item_touch (AD's checks, then ad_touch2) their carry_use (VR_Carry_Setup, at the placing).
+			// Every restore (a respawn too) marks it again: AD's restore sets its own touch and think first.
+			constexpr float cgArmor = 275.0f, cgArtifact = 300.0f, cgKey = 350.0f; // ad_CG_ARMOR, _ARTIFACT, _KEY
+			constexpr float pickupArmour = 1.0f, pickupHolster = 3.0f; // QVR_PICKUPOBJ_ARMOUR, _HOLSTER
+			const float group = self->ad_classgroup;
+			if (group == cgArtifact || group == cgKey)
+			{
+				qc::VR_PickupObj_Mark (self, pickupHolster);
+			}
+			else if (group == cgArmor)
+			{
+				qc::VR_PickupObj_Mark (self, pickupArmour);
+			}
 		}
 		// return FALSE;
 		return 0.0f;

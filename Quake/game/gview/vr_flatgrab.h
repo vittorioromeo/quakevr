@@ -13,10 +13,7 @@ struct qgv_vr_flatgrab
 	game::Ent world; // 30
 	float time; // 31
 	float frametime; // 32
-	int _33[2];
-	float deathmatch; // 35
-	float coop; // 36
-	int _37[22];
+	int _33[26];
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
@@ -47,11 +44,7 @@ struct qgv_vr_flatgrab
 	float cvarh_vr_flat_grab_drag_mass; // 2551
 	int _2552[2];
 	float cvarh_vr_flat_grab_reach; // 2554
-	int _2555[632];
-	float cvarh_vr_ragdoll_grab; // 3187
-	int _3188[2273];
-	game::Fn VR_PickupObj_Handtouch; // 5461
-	int _5462[7];
+	int _2555[2914];
 	game::Fn weapon_touch; // 5469
 	int _5470[671];
 	float forcegrabCatching; // 6141

@@ -1,0 +1,207 @@
+// vr_sysitems2_test.cpp -- vr_systems_test 83 (ROUND26.md, "sysitems2"): the systems audit's grab rules and AD's hand
+// pickups, synchronous (one server frame), its entities removed after. Any map with a player on open floor (e1m1's start).
+//   rules   (A Props 10) one VR_Grab_CanTake for a VR hand, the flat grab and the force grab: a bare key and a bare
+//           Quad (taken by touch, as a VR hand's brush takes them) are the flat grab's, not the force grab's; a barrel is
+//           a VR hand's and the flat grab's until someone carries it; the world and a thing with no model never
+//   flat    the flat grab takes the bare key and the Quad by their touch (gone, the player's items have them); a health
+//           box at full health is not taken and stays where it was
+//   ad      (A Items 2) AD's artifact, key and armour groups become hand pickups (VR_PickupObj_Mark: holster, holster,
+//           armour), ad_item_touch their carry_use once placed (VR_PickupObj_Place: held by its carry, force-grabbable);
+//           AD's ammo group stays a touch pickup
+// Written on game_ent.h. A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "decls/items.h"
+#include "decls/vr.h"
+#include "decls/vr_ad.h"
+#include "decls/vr_carry.h"
+#include "decls/vr_util.h"
+#include "gview/vr_sysitems2_test.h"
+#include "game_fields.h"
+#include "game_ent.h"
+#include "console.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+using game::Ent;
+using game::Str;
+namespace bi = game::bi;
+
+constexpr int itKey1 = 131072; // IT_KEY1
+constexpr int itQuad = 4194304; // IT_QUAD
+constexpr int flItem = 256; // FL_ITEM
+constexpr float solidTrigger = 1.0f;
+
+void check (bool ok, const char* what)
+{
+	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
+}
+
+bool can (Ent p, Ent e, float how)
+{
+	return qc::VR_Grab_CanTake (p, e, how) != 0.0f;
+}
+
+// A Quake item at `at`, spawned as a map's (VR_ITT_Spawn's way): bare until VR_PickupObj_Place's think2 (0.3 s on).
+Ent item (const char* cls, const glm::vec3& at, void (*spawnFn) (Ent))
+{
+	const Ent self0 = game::self ();
+	const Ent it = bi::spawn ();
+	bi::setorigin (it, at);
+	it.set (&qfields::classname, Str::engine (cls));
+	game::glob<QG_VIEW> ().self = it;
+	spawnFn (it);
+	qc::VRPlaceItemNow ();
+	game::glob<QG_VIEW> ().self = self0;
+	return it;
+}
+
+// One of AD's items as ad_item_restore leaves it before VR_AD_BackpackRestore (a stand-in: FL_ITEM, its group, a
+// touch of AD's own, the player model).
+Ent adItem (const glm::vec3& at, float group)
+{
+	QG_VIEW& g = game::glob<QG_VIEW> ();
+	const Ent it = bi::spawn ();
+	it.set (&qfields::classname, Str::engine ("item_sysitems2_ad"));
+	it.set (&qfields::flags, (float)flItem);
+	it.set (&qfields::ad_classgroup, group);
+	it.set (&qfields::ad_touch2, g.SUB_Null);
+	it.set (&qfields::solid, solidTrigger);
+	bi::setmodel (it, Str::engine ("progs/player.mdl"));
+	bi::setsize (it, glm::vec3 (-8.0f), glm::vec3 (8.0f));
+	bi::setorigin (it, at);
+	const Ent self0 = game::self ();
+	g.self = it;
+	qc::VR_AD_BackpackRestore ();
+	g.self = self0;
+	return it;
+}
+} // namespace
+
+namespace qc
+{
+void VR_SysItems2Test_Start ()
+{
+	QG_VIEW& g = game::glob<QG_VIEW> ();
+	qc::VR_Test_BeginFlags (Str::engine ("sysitems2_test"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
+	const Ent p = qc::VR_Player ();
+	if (!p)
+	{
+		check (false, "a player in the game");
+		qc::VR_Test_Verdict ();
+		return;
+	}
+	const glm::vec3 base = p->origin;
+	const float items0 = p->items;
+
+	// rules + flat: a bare key, a bare Quad, a health box, a barrel
+	{
+		const Ent key = item ("item_key1", base + glm::vec3 (64.0f, 0.0f, 0.0f), qc::item_key1);
+		const Ent quad = item ("item_artifact_super_damage",
+		                       base + glm::vec3 (0.0f, 64.0f, 0.0f),
+		                       qc::item_artifact_super_damage);
+		const Ent hp = item ("item_health", base + glm::vec3 (-64.0f, 0.0f, 0.0f), qc::item_health);
+		const Ent bar = bi::spawn ();
+		bi::setorigin (bar, base + glm::vec3 (0.0f, -64.0f, 16.0f));
+		qc::vr_barrel (bar);
+		Con_Printf (
+		    "sysitems2_test: rules: key hand %d flat %d force %d touch %d; quad flat %d force %d; health flat %d; "
+		    "barrel hand %d flat %d touch %d\n",
+		    can (p, key, VR_GRAB_HAND),
+		    can (p, key, VR_GRAB_FLAT),
+		    can (p, key, VR_GRAB_FORCE),
+		    qc::VR_Grab_TouchPickup (key) != 0.0f,
+		    can (p, quad, VR_GRAB_FLAT),
+		    can (p, quad, VR_GRAB_FORCE),
+		    can (p, hp, VR_GRAB_FLAT),
+		    can (p, bar, VR_GRAB_HAND),
+		    can (p, bar, VR_GRAB_FLAT),
+		    qc::VR_Grab_TouchPickup (bar) != 0.0f);
+		check (can (p, key, VR_GRAB_FLAT) && can (p, quad, VR_GRAB_FLAT) && can (p, key, VR_GRAB_HAND),
+		       "rules: a bare key and a bare Quad are the flat grab's (a VR hand takes them by touch)");
+		check (!can (p, key, VR_GRAB_FORCE) && !can (p, quad, VR_GRAB_FORCE), "rules: not the force grab's (no flight)");
+		check (can (p, bar, VR_GRAB_HAND) && can (p, bar, VR_GRAB_FLAT) && qc::VR_Grab_TouchPickup (bar) == 0.0f,
+		       "rules: a barrel is a VR hand's and the flat grab's, by its carry");
+		bar.set (&qfields::carry_player, p);
+		check (!can (p, bar, VR_GRAB_HAND) && !can (p, bar, VR_GRAB_FLAT), "rules: a carried barrel is no one else's");
+		bar.set (&qfields::carry_player, g.world);
+		check (!can (p, g.world, VR_GRAB_FLAT) && !can (p, g.world, VR_GRAB_HAND) && !can (p, g.world, VR_GRAB_FORCE),
+		       "rules: never the world");
+
+		p.set (&qfields::health, 100.0f);
+		const glm::vec3 hpAt = hp->origin;
+		const bool hpTaken = qc::VR_FlatGrab_TakePickup (p, hp, 1.0f) != 0.0f;
+		const bool keyTaken = qc::VR_FlatGrab_TakePickup (p, key, 1.0f) != 0.0f;
+		const bool quadTaken = qc::VR_FlatGrab_TakePickup (p, quad, 0.0f) != 0.0f;
+		Con_Printf ("sysitems2_test: flat: key taken %d (key1 %d), quad taken %d (quad %d), health at full taken %d, moved %g\n",
+		            keyTaken,
+		            ((int)p->items & itKey1) != 0,
+		            quadTaken,
+		            ((int)p->items & itQuad) != 0,
+		            hpTaken,
+		            qbi::vlen (hp->origin - hpAt));
+		check (keyTaken && ((int)p->items & itKey1) != 0, "flat: the flat grab takes a bare key by its touch");
+		check (quadTaken && ((int)p->items & itQuad) != 0, "flat: and a bare Quad");
+		check (!hpTaken && hp->origin == hpAt, "flat: a health box at full health is not taken, and not moved");
+		p.set (&qfields::items, items0);
+		if (key->model.bits ())
+		{
+			bi::remove (key);
+		}
+		if (quad->model.bits ())
+		{
+			bi::remove (quad);
+		}
+		bi::remove (hp);
+		bi::remove (bar);
+	}
+
+	// ad: AD's groups as hand pickups
+	{
+		const bool objects = qbi::cvar_hget (g.cvarh_vr_item_objects) != 0.0f;
+		const bool wear = qbi::cvar_hget (g.cvarh_vr_armor_wear) != 0.0f;
+		const Ent art = adItem (base + glm::vec3 (48.0f, 48.0f, 0.0f), 300.0f); // ad_CG_ARTIFACT
+		const Ent key = adItem (base + glm::vec3 (-48.0f, 48.0f, 0.0f), 350.0f); // ad_CG_KEY
+		const Ent arm = adItem (base + glm::vec3 (48.0f, -48.0f, 0.0f), 275.0f); // ad_CG_ARMOR
+		const Ent ammo = adItem (base + glm::vec3 (-48.0f, -48.0f, 0.0f), 100.0f); // ad_CG_AMMOITEM
+		Con_Printf (
+		    "sysitems2_test: ad: marked artifact %g key %g armour %g ammo %g (objects %d, wear %d); ammo touch "
+		    "pickup %d\n",
+		    art->vr_pickup_obj,
+		    key->vr_pickup_obj,
+		    arm->vr_pickup_obj,
+		    ammo->vr_pickup_obj,
+		    objects,
+		    wear,
+		    qc::VR_Grab_TouchPickup (ammo) != 0.0f);
+		check (art->vr_pickup_obj == (objects ? 3.0f : 0.0f) && key->vr_pickup_obj == (objects ? 3.0f : 0.0f),
+		       "ad: an artifact and a custom key are holster pickups");
+		check (arm->vr_pickup_obj == (wear ? 1.0f : 0.0f), "ad: AD armour is armour worn by hand");
+		check (ammo->vr_pickup_obj == 0.0f && ammo->handtouch == g.ad_item_touch && qc::VR_Grab_TouchPickup (ammo) != 0.0f,
+		       "ad: AD ammo stays a touch pickup (the flat grab's too)");
+		const Ent self0 = game::self ();
+		qc::VR_PickupObj_Place (art);
+		qc::VR_PickupObj_Place (arm);
+		g.self = self0;
+		const bool artHeld = art->handtouch == g.VR_PickupObj_Handtouch && art->carry_use == g.ad_item_touch &&
+		                     ((int)art->flags & (int)g.FL_FORCEGRABBABLE_) != 0;
+		Con_Printf ("sysitems2_test: ad: placed artifact handtouch pickup %d carry_use ad %d forcegrab %d; armour wearable %g\n",
+		            art->handtouch == g.VR_PickupObj_Handtouch,
+		            art->carry_use == g.ad_item_touch,
+		            ((int)art->flags & (int)g.FL_FORCEGRABBABLE_) != 0,
+		            arm->vr_wearable);
+		check (!objects || artHeld, "ad: placed, an artifact is held by its carry, AD's touch its carry_use");
+		check (!wear || arm->vr_wearable != 0.0f, "ad: placed, AD armour is wearable");
+		check (!objects || (can (p, art, VR_GRAB_HAND) && can (p, art, VR_GRAB_FLAT)),
+		       "ad: a VR hand's and the flat grab's");
+		bi::remove (art);
+		bi::remove (key);
+		bi::remove (arm);
+		bi::remove (ammo);
+	}
+	qc::VR_Test_Verdict ();
+}
+} // namespace qc
+
+#endif
