@@ -2240,9 +2240,10 @@ void staggerBalance(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         const glm::vec3 way    = gripAt - handAt;
         // (Its gun arm aimed (ragfire, the crossbow knight's as it staggers): the aim yields the arm to the regrip
         // until the stagger hands back (Aim::yield: its gun goal, priority 1, would hold the gun out along its aim at
-        // 0.95 of its arm, the grip 0.55-0.75 m from its off hand); it aims again after.)
+        // 0.95 of its arm, the grip 0.55-0.75 m from its off hand); it aims again after. Whichever arm the aim has: its
+        // arm is the hand nearest the gun's grip, so the off hand reaching the gun took it for a frame and was led off.)
         const bool aimed = s.aim.on && s.aim.arm == gunArm;
-        s.aim.yield      = s.aim.yield || aimed;
+        s.aim.yield      = s.aim.yield || s.aim.on;
         // (Where its grip still falls short of its place (the wrist's range, a gun fixed on the forearm, the arm's
         // sag): its gun hand's place eased over by it, once its path is run.)
         const Goal* was = goalOf(s, Effector::Gun, static_cast<za::U8>(staggerGoalKey + gunArm));
@@ -5598,7 +5599,9 @@ void driveFrames(DriveWork& w, State& s, const Parts& p, const Context& c)
     {
         fallFrame(s, p, c, t);
     }
-    // (A stagger regripping its two-handed gun this frame (staggerBalance, Aim::yield): its aim's gun goal waits.)
+    // (A stagger regripping its two-handed gun this frame (staggerBalance, Aim::yield): its aim's gun goal waits,
+    // whichever arm it has. Tried: aimFrame skipped too (its arm kept, no wrist): the crossbow knight's regrip ended
+    // 10.7 u off against 5.8 (offhandreach round 3).)
     const bool aimYields = s.aim.yield;
     s.aim.yield          = false;
     if (s.aim.on && s.mode != Mode::Swimming)
@@ -5607,7 +5610,7 @@ void driveFrames(DriveWork& w, State& s, const Parts& p, const Context& c)
         aimFrame(s, p, c); // (its gun arm at its target, vr_agrunt_ragfire: under the guard)
         for (Goal& gg : s.goals.g)
         {
-            if (aimYields && gg.on && gg.key == 0 && gg.priority == 1 && gg.arm == s.aim.arm &&
+            if (aimYields && gg.on && gg.key == 0 && gg.priority == 1 &&
                 (gg.what == Effector::Gun || gg.what == Effector::Hand))
             {
                 gg.on = false; // (aimGoals' gun goal: its key and priority)

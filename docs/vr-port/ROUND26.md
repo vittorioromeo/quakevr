@@ -19590,3 +19590,16 @@ once steady; the enforcer's lip-step slide 5.4 -> ~4 u.
     - a shoulder cone that is wider forward and inward only (an ellipse, coneY), about 60 by 30 degrees, with its
       rest direction turned forward.
   - The arm length is not the problem.
+- Round 3 (offhandreach2, 2026-12-04): batched regrip passes for all three (5 of 5 batches the same numbers):
+  grunt 8.6 -> 1.9 u, crossbow knight 16.7 -> 2.5 u, enforcer 11.6 u (unchanged, its rig's limit).
+  - Crossbow knight: its aim yields its gun arm to the regrip until the stagger hands back, then aims again
+    (`Aim::yield`, set by staggerBalance each frame; in the aim block the aim's gun goal, key 0 priority 1, is dropped
+    and aimGoals skipped). The round-1 `Aim::holdNear` line in vr_raggoals.cpp is reverted: raggoals is untouched.
+  - Grunt: it was not "back on the grip" when it let go a second time. Its steady shove keeps it stepping (9 steps,
+    leaning 20-36 degrees; ready only by the settle time), its regrip began late (1.50 s) and the regrip's own carry
+    tipped it (lean 19 -> 35), unsteady 0.35 -> 0.50, over the let-go line with the hand 0.28 m off. Now, once its
+    backpedal's steps are taken (`stepsMost`, not beaten) it goes back for the grip as soon as it is within the
+    let-go margin (unsteady under regrip + `staggerGripLoose`; the grunt at 1.22 s) and holds on from then; ready to
+    recover (only its hand to wait for), it holds on too. A beaten one is unchanged (its off hand stays off).
+  - Debug: `vr_knockdown_debug 3` adds a per-frame `gripstate:` line (held, unsteady, lean, steps, stepping leg,
+    give-after, carry share, ready time); `KD=3 stagger_test.sh <tree> regrip` keeps it with the `regrip:` lines.
