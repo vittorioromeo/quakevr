@@ -4402,8 +4402,9 @@ void VR_AG_SetHand (Ent p, glm::vec3 dir)
 			t1 = 360.0f * qbi::floor ((e.x + 180.0f) / 360.0f);
 			c.x = 0.0f - (c.x + (e.x - t1));
 			// c_y = c_y + VR_Wrap180(e_y);
-			t3 = 360.0f * qbi::floor ((e.x + 180.0f) / 360.0f);
-			c.y = c.y + (e.x - t3);
+			// QVR (agshotmeasure, 2026-12-04): its own yaw error (the source switch's C++ took e.x, the pitch error's)
+			t3 = 360.0f * qbi::floor ((e.y + 180.0f) / 360.0f);
+			c.y = c.y + (e.y - t3);
 			// c_z = 0;
 			c.z = 0.0f;
 			// makevectors(c);
