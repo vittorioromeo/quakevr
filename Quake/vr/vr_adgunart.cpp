@@ -84,10 +84,11 @@ const glm::vec3 pilotAt{31.2f, 0.f, 5.6f};
 // along the top of the bell's neck (the model's own flame card there too, the particles flickering over it).
 // The grenade soldier's launcher likewise (Misc/quakevr/make_adgrenade.py, review/grenademodel): its pistol grip about
 // the origin, its open muzzle's face at x 26.82 (weapons.txt slot 59's muzzle anchor 0.1 inside it), its bore empty.
-constexpr const char* plasmaModel   = "progs/vr_adplasma.mdl";
-constexpr const char* defenderModel = "progs/vr_addefender.mdl";
-constexpr const char* grenadeModel  = "progs/vr_adgrenade.mdl";
-constexpr const char* poisonModel   = "progs/vr_poisonsprayer.mdl";
+constexpr const char* plasmaModel    = "progs/vr_adplasma.mdl";
+constexpr const char* defenderModel  = "progs/vr_addefender.mdl";
+constexpr const char* centurionModel = "progs/vr_adcenturion.mdl";
+constexpr const char* grenadeModel   = "progs/vr_adgrenade.mdl";
+constexpr const char* poisonModel    = "progs/vr_poisonsprayer.mdl";
 const glm::vec3       poisonInletAt{-6.1f, 0.f, 9.095f};
 const glm::vec3       poisonInletDir{-0.9f, 0.f, -0.44f};
 constexpr const char* flameModel = "progs/vr_flamethrower.mdl";
@@ -1828,6 +1829,8 @@ const char* ownModelFile(const char* name)
             return plasmaModel;
         case Defender:
             return defenderModel;
+        case Centurion:
+            return centurionModel;
         case Fumigator:
             return poisonModel;
         case Pyro:
