@@ -22,6 +22,7 @@ struct Shot
     glm::vec3 m{0.f};           // as fired: its muzzle
     glm::vec3 dir{0.f};         // ... its line
     glm::vec3 at{0.f};          // the AI's aim point (converged only)
+    glm::vec3 straight{0.f};    // the AI's line with no error (vr_ag_shot_straight)
     bool      converged{false}; // the line made from the muzzle to `at` (VR_AG_SetHand's vr_ag_shot_on branch)
     bool      ragdoll{false};   // a ragdoll's shot (VR_AG_RagFire: never turned)
     bool      turned{false};    // the drawn turn applied (vr_ag_dm_turn > 0)

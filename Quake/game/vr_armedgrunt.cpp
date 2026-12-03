@@ -4457,6 +4457,7 @@ void VR_AG_SetHand (Ent p, glm::vec3 dir)
 			s.m0 = E (p)->origin + (dir0 * 16.0f);
 		}
 		s.at = at;
+		s.straight = G->vr_ag_shot_straight;
 		s.converged = G->vr_ag_shot_on && E (G->self)->enemy.bits () && qbi::vlen (at - m) > 8.0f;
 		s.ragdoll = !G->vr_ag_shot_on;
 		s.turned = G->vr_ag_dm_turn > 0.0f && qbi::cvar_hget (G->cvarh_vr_agrunt_shot_drawn) != 0.0f;

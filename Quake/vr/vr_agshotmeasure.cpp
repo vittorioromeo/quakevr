@@ -61,6 +61,10 @@ struct Rec
     float predErr{0.f};       // the fired line off the one predicted for the setting in force (degrees: a check)
     bool  converged{false};
     bool  turnedActual{false};
+    float slip{-1.f};    // the fired line off the one VR_AG_SetHand's QC meant (degrees; -1 not converged)
+    float visFix{-1.f};  // ... that one off the gun as drawn (degrees)
+    float missFix{0.f};  // ... its miss of the target's middle (units)
+    bool  hitFix{false}; // ... reaching it
 };
 
 bool                recording = false; // seat-shared: a measurement of the server's shots
@@ -170,10 +174,10 @@ void dump_f()
     }
     za::String csv =
         "rig,weapon,wid,stance,range,drawn,turn,applies,shift,miss0,miss1,hit0,hit1,gap,vis0,vis1,"
-        "pred_err,converged,turned\n";
+        "pred_err,converged,turned,slip,visfix,missfix,hitfix\n";
     for (const Rec& r : recs)
     {
-        csv += va("%s,%s,%d,%s,%.1f,%d,%.3f,%d,%.2f,%.2f,%.2f,%d,%d,%.2f,%.3f,%.3f,%.3f,%d,%d\n",
+        csv += va("%s,%s,%d,%s,%.1f,%d,%.3f,%d,%.2f,%.2f,%.2f,%d,%d,%.2f,%.3f,%.3f,%.3f,%d,%d,%.3f,%.3f,%.2f,%d\n",
                   r.rig,
                   r.weapon,
                   r.wid,
@@ -192,7 +196,11 @@ void dump_f()
                   r.vis[1],
                   r.predErr,
                   r.converged ? 1 : 0,
-                  r.turnedActual ? 1 : 0);
+                  r.turnedActual ? 1 : 0,
+                  r.slip,
+                  r.visFix,
+                  r.missFix,
+                  r.hitFix ? 1 : 0);
     }
     const bool ok = files::writeText(Cmd_Argv(1), csv.toStringView());
     Con_Printf("agshot: %d shots written to %s%s\n", static_cast<int>(recs.size()), Cmd_Argv(1), ok ? "" : " (FAILED)");
@@ -263,8 +271,10 @@ void note(const Shot& s)
     if (num > 0 && num < cl.num_entities)
     {
         const entity_t& ce = cl_entities[num];
-        moved              = glm::length(geom::vec(ce.msg_origins[0]) - geom::vec(ce.msg_origins[1])) > 0.5f ||
-                             glm::length(geom::vec(ce.currentorigin) - geom::vec(ce.previousorigin)) > 0.5f;
+        // (stepped in the last 0.25 s: a monster's steps come a think apart, 0.1 s; the client's move lerp keeps the last)
+        moved = glm::length(geom::vec(ce.msg_origins[0]) - geom::vec(ce.msg_origins[1])) > 0.5f ||
+                (glm::length(geom::vec(ce.currentorigin) - geom::vec(ce.previousorigin)) > 1.f &&
+                 cl.time - ce.movelerpstart < 0.25);
     }
     r.stance = s.ragdoll ? Ragdoll : s.fallen ? Fallen : moved ? Moving : Standing;
 
@@ -317,6 +327,22 @@ void note(const Shot& s)
     for (int k = 0; k < 2; k++)
     {
         r.vis[k] = hasFw ? degreesApart(d[k], fw) : -1.f;
+    }
+    // the fired line as VR_AG_SetHand's QC meant it: its yaw error its own (the C++ takes the pitch error's for it,
+    // VR_Wrap180(e_y) became e.x at the source switch): the same muzzle, the aim error as aimed (dirAI less straight)
+    if (s.converged && glm::length(s.straight) > 0.f)
+    {
+        const glm::vec2 e0 = yawPitch(s.dirAI), e1 = yawPitch(s.straight);
+        const glm::vec2 err{geom::wrap180(e0.x - e1.x), e0.y - e1.y};
+        const glm::vec3 fix = fromYawPitch(yawPitch(s.at - s.m) + err);
+        r.slip              = degreesApart(fix, s.dir);
+        r.visFix            = hasFw ? degreesApart(fix, fw) : -1.f;
+        if (enemy)
+        {
+            const glm::vec3 lo = geom::vec(enemy->v.absmin), hi = geom::vec(enemy->v.absmax), c = (lo + hi) * 0.5f;
+            r.missFix = glm::length(c - (s.m + fix * za::max(0.f, glm::dot(c - s.m, fix))));
+            r.hitFix  = reaches(shooter, s.m, fix, lo, hi);
+        }
     }
     recs.pushBack(r);
 }
