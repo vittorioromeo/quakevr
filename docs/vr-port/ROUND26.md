@@ -17842,3 +17842,49 @@ release, his ironwail.cfg exec'd, 182 settings changed), the second press's fram
 - **Seen, not changed:** with vr_flat_upscale DLSS (his config) the Scaling rows' dlss::unavailableReason() starts DLSS
   (3 s in the mock) when that page is first built, also by Search or the warm-up, even in a headset session.
 - Tests: savecfg_test.sh 2/0; Misc/quakevr/menu_paths.txt was already stale on origin/next (15 new rows, 0 gone).
+
+## floorcal: Floor Calibration (touch the floor) and the Pose Data Recorder (2026-12-03)
+
+His words (vrtesthall 00:59-01:03): "sometimes it feels like the floor offset is not precise. So my feet and my hands are
+not precisely touching the real life floor"; his follow-up: "maybe the most accurate one would be to actually keep
+holding the controller and putting the tip of the controller on the floor and then pressing the trigger"; and "If it's
+going to be easy and takes just a few seconds, there's no point in making it skippable".
+
+- **Floor Calibration** (`vr_floorcal.cpp`; VR Settings > Height & Floor > Calibrate Floor, `vr_floorcal`): hold a
+  trigger (either hand), touch the floor with that controller in any way, rub or tap it, let go. Each frame of the hold
+  takes the controller's lowest point in the play space: the raw grip pose plus the controller's outline for its
+  interaction profile (`controllerProfile`): Touch Plus (Show Controller's Quest 3 shape: handle box, head ovals; also
+  Vive Focus 3, the Steam Frame), Touch with its ring (Quest 2 / Rift S, Pico 4 / Neo 3, Vive Cosmos), Touch Pro (Touch
+  Plus x1.08), Index (longer handle), the Vive wand (long handle, ring at its end), WMR (big ring). The outlines are
+  approximations from the controllers' sizes, not CAD; an unknown profile is a 3 cm ball 4 cm ahead of the grip and the
+  panel says "approximate". A take's floor: the lowest 5% dropped (spikes), then the samples within 1 cm of the lowest
+  kept that move under 10 cm/s up or down (horizontal rubbing is fine), at least 0.2 s of them, their median. One take
+  when they agree within 5 mm, else another (two within 5 mm: their median; else up to three, the median).
+- Then **confirm**: the new floor applied live, a green 2 m grid on Quake's floor round the head, the panel showing each
+  controller's height over it; A/X hands 0.5 cm lower, B/Y higher, trigger keeps (config saved), grip measures again,
+  the menu button cancels (old value back). B/Y before a take cancels (menu use only).
+- **Formula / decision**: `vr_floor_offset = -24 - floorY * metresToUnits()`: the real floor on Quake's floor, the
+  standing box's bottom. The shipped -22 put a perfect runtime floor 2 units (5 cm at world scale 1.2) over it; after a
+  calibration hands touching the real floor touch the game's. Changing World Scale afterwards leaves the offset in units
+  (calibrate again).
+- **VR Calibration**: the floor is its first step (after the welcome, before the intro and the body poses: the floor
+  moves the heights measured after it), mandatory: no B/Y skip there (`vr_setup_skip` still skips it, a console aid).
+  The menu pauses it; the restart after the menu redoes the floor until it is done, then goes on from the intro. The
+  summary says "Floor: measured". The room's board has no floor line yet (the map would need a recompile).
+- **Pose Data Recorder** (`vr_poserec.cpp`; Debug > Pose Data Recorder, `vr_poserec`, `vr_poserec here` in the current
+  map, `vr_poserec stop`): loads the calibration room (VR Calibration kept from starting there: `setup::holdRoom`), asks
+  14 poses in turn (standing, half squat, deep squat, kneeling, one knee, sitting on the floor, all fours, belly down,
+  belly down head low, belly up, belly up torso raised, left side, right side, bent over); a trigger in position records
+  3 s of game time (head and both controllers, raw tracking, plus the game's head height, crouch ratio and learnt
+  standing height), B/Y skips one, the menu stops. Saved to `quakevr/poserec/<date>_<time>.txt` (header: profile,
+  floor offset, heights, world scale, body calibration measurements). Detection unchanged. The panel follows the head's
+  yaw at eye level: lying on the back it is out of view (the sounds mark each capture's start and end).
+- **Reuse later as "further calibration"**: the pose table and `Flow` (asked in turn, a press, a timed capture) in
+  vr_poserec.cpp do not know the room or the file. To plug into VR Calibration: move `Pose`/`Flow`/`flowText` to a small
+  header, give `Flow` a list of pose indices (e.g. standing, half squat, deep squat) and a capture callback, and add a
+  setup step after the body's that runs it when the player accepts an "optional further calibration" dialog (as the
+  holsters' is asked), its callback deriving the crouch height from the squats' head heights instead of writing a file.
+- Tests (mock, fast frames): `vr_floorcal_test` 65/0 (7 profiles x 4 turns within 3 mm with jitter and spikes, a fast
+  swing refused, two wobbly takes, A/X, menu cancel restores, B/Y skip, VR Calibration's floor step: B/Y ignored, then
+  the intro); `vr_poserec_test` 19/0 (the room, 13 poses + 1 skipped in the file, >= 200 samples each at the head's
+  height, no VR Calibration started).

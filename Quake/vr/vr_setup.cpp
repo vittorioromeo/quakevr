@@ -776,7 +776,12 @@ void flowFrame()
         begin(true);
     }
     // The room entered any other way (the hub's VR Calibration button is "map vrcalibration", a changelevel, the
-    // console): the room is for calibrating only, so the setup starts there too, once per load of it.
+    // console): the room is for calibrating only, so the setup starts there too, once per load of it. A load held by
+    // the Pose Data Recorder counts as started (none after it either).
+    if (flow.holdRoom && inRoom())
+    {
+        flow.roomWorld = worldGeneration();
+    }
     if (flow.step == Step::Idle && !flow.holdRoom && inRoom() && cls.state == ca_connected && cls.signon == SIGNONS &&
         cl.worldmodel && vrActive() && flow.roomWorld != worldGeneration())
     {

@@ -546,8 +546,11 @@ void testEnd()
     {
         return onFloor + 0.3f * static_cast<float>(10 - f) / 10.f;
     }
+    // Clean: a millimetre's jitter frame to frame; Jitter: a slow wobble of 4 mm either way (a hand pressing unevenly,
+    // under 6 cm/s: still touching).
     const float jitter = k == TestTake::Jitter ? 0.004f : 0.001f;
-    float       y      = onFloor + jitter * za::sin(static_cast<float>(f) * 2.3f);
+    const float rate   = k == TestTake::Jitter ? 0.2f : 2.3f;
+    float       y      = onFloor + jitter * za::sin(static_cast<float>(f) * rate);
     if (k == TestTake::Clean && (f == 25 || f == 40))
     {
         y -= 0.03f; // tracking spikes
