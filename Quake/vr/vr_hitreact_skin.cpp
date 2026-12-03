@@ -1,6 +1,7 @@
 // vr_hitreact_skin.cpp -- relinkSkinned: an armed monster's arms posed by its weapons (vr_agarms) and those weapons
 // drawn on its hands. Moved out of vr_hitreact.cpp (see vr_hitreact.hpp); what they share is vr_hitreact_internal.hpp.
 
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -52,6 +53,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sqrt.hpp"
+#include "cvars/vr_cvars_agarms.hpp"
 
 namespace hitreact_detail
 {
@@ -391,6 +393,95 @@ void clearWant(ClearSide&             cs,
         s += (glm::length(n) > 1e-4f ? glm::normalize(n) : glm::vec3{0.f, -1.f, 0.f}) * (d + 0.02f * arm);
     }
     wantS = s;
+}
+
+// vr_agarms_natural (rigauto1): a two-handed hold's chest share. Its grips beyond the arms' comfortable reach
+// (chestComfort of each arm, shoulder to wrist) turn the chest a few degrees toward them (yaw about its up, pitch about
+// its side, through its joint; at most vr_agarms_chest_most, its pitch chestPitch of it): the turn that leaves least
+// beyond reach, each degree costing a little, eased (agbody::upperShare). Laid on the chest and every bone on it (the
+// shoulders with it, so both arms solve on the same chest) after the targets are built (they stay where they are), and
+// kept for the bones drawn (agbody::upperShareSet, upperNow).
+constexpr float chestComfort = 0.9f;  // (the grip a little past the wrist: about natComfort's reach of the wrist)
+constexpr float chestPitch   = 0.67f; // its pitch's most, this share of the yaw's
+constexpr float chestCost = 0.004f; // a turn of the most costs this much (each grip's shortfall: its share of its reach, squared)
+constexpr int chestSteps = 4; // the turns tried: this many each way of each axis
+
+void chestShare(int ent, const ragdoll::Rig& rig, const agarms::Spec& spec, const agarms::Targets& t, rigpose::Rigid* posed)
+{
+    const float most = za::clamp(vr_agarms_chest_most.value, 0.f, 20.f);
+    if (most <= 0.f || t.goal[0] == agarms::Goal::None || t.cup || spec.chest < 0)
+    {
+        return;
+    }
+    glm::vec3 grip[2] = {t.weapon[0].pos, glm::vec3{0.f}};
+    if (t.second)
+    {
+        grip[1] = rigpose::apply(t.weapon[0], t.secondAt.pos);
+    }
+    else if (t.goal[1] != agarms::Goal::None)
+    {
+        grip[1] = t.weapon[1].pos;
+    }
+    else
+    {
+        return; // (one-handed: the chest its own)
+    }
+    const int       chest = spec.chest;
+    const glm::vec3 J     = rigpose::apply(posed[chest], rig.bones[chest].pivot);
+    glm::vec3       sh[2];
+    float           reach[2];
+    for (int s = 0; s < 2; s++)
+    {
+        if (spec.upper[s] < 0 || spec.fore[s] < 0)
+        {
+            return;
+        }
+        const ragdoll::Bone& u = rig.bones[spec.upper[s]];
+        const ragdoll::Bone& f = rig.bones[spec.fore[s]];
+        sh[s]                  = rigpose::apply(posed[spec.upper[s]], u.pivot);
+        reach[s] = za::max(chestComfort * (glm::length(f.pivot - u.pivot) + glm::length(f.end - f.pivot)), 1.f);
+    }
+    const glm::vec3 upAx   = posed[chest].rot * glm::vec3{0.f, 0.f, 1.f};
+    const glm::vec3 sideAx = posed[chest].rot * glm::vec3{0.f, 1.f, 0.f};
+    const auto      turnOf = [&](float yaw, float pitch)
+    { return glm::angleAxis(glm::radians(yaw), upAx) * glm::angleAxis(glm::radians(pitch), sideAx); };
+    const auto cost = [&](float yaw, float pitch)
+    {
+        const glm::quat q = turnOf(yaw, pitch);
+        float           c = chestCost * (yaw * yaw + pitch * pitch) / (most * most);
+        for (int s = 0; s < 2; s++)
+        {
+            const float e = za::max(0.f, glm::length(grip[s] - (J + q * (sh[s] - J))) - reach[s]) / reach[s];
+            c += e * e;
+        }
+        return c;
+    };
+    glm::vec2 want{0.f};
+    float     best = cost(0.f, 0.f);
+    for (int i = -chestSteps; i <= chestSteps; i++)
+    {
+        for (int k = -chestSteps; k <= chestSteps; k++)
+        {
+            const float yaw   = most * static_cast<float>(i) / chestSteps,
+                        pitch = chestPitch * most * static_cast<float>(k) / chestSteps;
+            const float c     = cost(yaw, pitch);
+            if (c < best - 1e-6f)
+            {
+                best = c;
+                want = glm::vec2{yaw, pitch};
+            }
+        }
+    }
+    const glm::vec2 now = agbody::upperShare(ent, want);
+    if (za::abs(now.x) + za::abs(now.y) < 0.01f)
+    {
+        return;
+    }
+    rigpose::Rigid turn;
+    turn.rot = turnOf(now.x, now.y);
+    turn.pos = J - turn.rot * J;
+    layOnChest(rig, chest, turn, posed);
+    agbody::upperShareSet(ent, turn);
 }
 
 // relinkSkinnedBegin's: the correction laid on the hands' targets (about the wrist each would have).
@@ -774,6 +865,10 @@ bool relinkSkinnedBegin(const ArmPose&    s,
         rigseq::adjustTargets(*rig, spec, posed, kicked ? kick : nullptr, t); // (the Rig Studio's arms: the hands on their bones)
     }
     headClearApply(s, t); // (the dazzle shield's weapons out of its drawn head: the last frame's measure)
+    if (uppered && !layerArms && vr_agarms_natural.value != 0.f)
+    {
+        chestShare(s.ent, *rig, spec, t, posed); // (vr_agarms_natural: a two-handed hold's chest share, rigauto1)
+    }
     t.aimHold              = s.cur.shield; // (shielding: its gun hand's aim kept past its wrist's comfort, dazzle6)
     agarms::Placed& placed = w.placed;
     placed                 = agarms::Placed{};

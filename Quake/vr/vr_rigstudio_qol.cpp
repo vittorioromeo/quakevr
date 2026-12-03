@@ -183,9 +183,10 @@ struct Qol
     // Problems
     za::Vector<Row> rows;
     bool            scanning{false};
-    int             scanClassI{0}, scanPoseI{0}, scanPhase{0}, scanWait{0}, scanOnly{-1}, scanCount{0};
-    int             scanPoses[agpose::NumPoses]{};
-    int             scanNp{0};
+    bool scanDump{false}; // (rigauto1: `vr_rigstudio_qol scandump`: every key's measures printed, rigqol key:)
+    int  scanClassI{0}, scanPoseI{0}, scanPhase{0}, scanWait{0}, scanOnly{-1}, scanCount{0};
+    int  scanPoses[agpose::NumPoses]{};
+    int  scanNp{0};
     // Jump to: the pose wanted once the subject holds the kind and class
     int                  jumpKind{-1}, jumpClass{-1}, jumpPose{-1}, jumpPhase{0}, jumpWait{0};
     Modal                modal;
@@ -697,6 +698,32 @@ void scanTick()
             {
                 record(g.kind, klass, q.holdPose, q.holdPhase, rigstudioQolMeasure(g.note, worst, false), worst, false);
                 q.scanCount++;
+                if (q.scanDump)
+                {
+                    // (old vs new solves compared offline: each hand's reach, push, wrist, elbow off its pole and why,
+                    // the IK stretch; the off hand's slide on its second grip, -1 none; vr_agarms_natural)
+                    const agarms::Placed& P = g.note.placed;
+                    Con_Printf(
+                        "rigqol key: %d %d %d %d: reach %.2f %.2f push %.2f %.2f wrist %.1f %.1f pole %.1f %.1f "
+                        "why %d %d grip %.2f stretch %.3f %.3f\n",
+                        g.kind,
+                        klass,
+                        q.holdPose,
+                        q.holdPhase,
+                        static_cast<double>(P.reach[0]),
+                        static_cast<double>(P.reach[1]),
+                        static_cast<double>(P.pushed[0]),
+                        static_cast<double>(P.pushed[1]),
+                        static_cast<double>(P.wrist[0]),
+                        static_cast<double>(P.wrist[1]),
+                        static_cast<double>(P.poleOff[0]),
+                        static_cast<double>(P.poleOff[1]),
+                        P.poleWhy[0],
+                        P.poleWhy[1],
+                        static_cast<double>(g.note.t.second ? worst[4] : -1.f),
+                        static_cast<double>(P.stretch[0]),
+                        static_cast<double>(P.stretch[1]));
+                }
             }
         }
         // (the next key: a strike's three named phases, a stance's one)
@@ -2332,9 +2359,10 @@ void qol_f()
 {
     const char* a   = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     const auto  arg = [](int i) { return Cmd_Argc() > i ? Q_atoi(Cmd_Argv(i)) : 0; };
-    if (!ZA_STRCMP(a, "scan"))
+    if (!ZA_STRCMP(a, "scan") || !ZA_STRCMP(a, "scandump"))
     {
         scanStart(Cmd_Argc() > 2 ? arg(2) : -1);
+        q.scanDump = !ZA_STRCMP(a, "scandump");
     }
     else if (!ZA_STRCMP(a, "autofix"))
     {
