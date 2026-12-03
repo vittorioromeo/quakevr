@@ -31,7 +31,13 @@ struct Force
     bool              grab{false};   // a fall's grab at another made sure (vr_ragdoll_active_grab's chance)
     bool              seeded{false}; // (the Death Studio's Replay) its death's roll `seed`, not the time's
     za::U32           seed{0};
-    double            until{0.0};
+    // A procedural death's killing blow (deathproc): its QC kind (combat.cpp VR_Ragdoll_NoteDeathBlow's; -2: the real
+    // blow's), damage and distance (units); the death animation made sure (1) or none (0; -1 by its chance); twitches sure.
+    int    blowKind{-2};
+    float  blowDmg{0.f}, blowDist{0.f};
+    int    baked{-1};
+    bool   twitch{false};
+    double until{0.0};
 };
 [[nodiscard]] const Force* forced(int num);
 // Edict `num`'s forcing, made or renewed (20 s from now): the Death Studio's (vr_deathstudio.cpp) as the tests' own.

@@ -74,6 +74,7 @@ void VR_Gib_Overkill (game::Ent, game::Ent, game::Ent, float);
 float VR_GibSpeedScale (game::Ent, game::Ent, float);
 void VR_Climb_KnockOff (game::Ent, game::Str);
 void VR_Ragdoll_NoteDeathHit (game::Ent);
+void VR_Ragdoll_NoteDeathBlow (game::Ent targ, game::Ent inflictor, game::Ent attacker, float take); // (deathproc; C++ only, no table line)
 void VR_BulletTime_Earn (game::Ent, game::Ent, float, float);
 void VR_Provoke (game::Ent, game::Ent);
 float T_DamageDeal (game::Ent, game::Ent, game::Ent, float, float);

@@ -19730,6 +19730,59 @@ flatscreen, with its screenshot and info.
   (not rerun on origin/next).
 ## Flat rope climb with the spear: the off hand leaves the pole for the rope (branch agent/flatspear, 2026-12-04)
 
+## deathproc: procedural active deaths, falling flail, twitches, burning and poison deaths (agent/deathproc, 2026-12-04)
+
+His words (2026-12-04): an option to skip the baked death animation or play it by a chance; the generic death procedural
+and active-ragdoll based (holding the wound, stumbling by the last hit's way, then toppling), light hits more stumbling,
+point-blank shotguns far more force, explosions handled; plus the falling flail, twitches, fire and poison deaths.
+
+- **The killing blow** (combat.cpp `VR_Ragdoll_NoteDeathBlow`, called beside `VR_Ragdoll_NoteDeathHit` in T_DamageImpl):
+  new fields `vr_death_kind` (4406: `VR_Corpse_DamageKind`'s 0..11, 12 its own poison (`.vr_adpoison` is the
+  inflictor), 13 the world's), `vr_death_dmg` (4407: what it took), `vr_death_from` (4408: the attacker, or the
+  inflictor's middle, from its origin). vr_box3d_ragdoll.cpp startActiveDeath reads them into `DeathInfo` (`blow`,
+  `blowDmg`, `blowFrom`, `blowDist`); `ragactive::deathBlowOf` groups the kinds (Light: nails, lightning, other; Shot;
+  Blast; Blunt: blunt, fists, props, bash; Blade: blades, chainsaw; Fire; Poison; World).
+- **The choice** (vr_ragactive.cpp beginDeath): `vr_ragdoll_active_baked` (0.2) is the chance his baked death animation
+  drives the death as before; else (and always burnt or poisoned to death) `Death::proc`: the clip holds his death's first
+  frame (the most upright), and vr_ragactive_death.cpp `procBegin` sets the reel. Headshots and beheadings stay a collapse.
+- **The reel** (`procBegin`): force k by kind (`vr_ragdoll_active_proc_light` x dmg/20, `_proc_shot` x dmg/50 x
+  distance (full at 64 units, a quarter by 512), `_proc_blast` x dmg/80, `_proc_melee` x dmg/40, `_proc_blade` x
+  dmg/40); h = smooth((k - 0.35) / 0.65) its heaviness. Steps = `vr_ragdoll_active_proc_steps` x (1 - h) (+1 a blade's;
+  none a blast's), each `0.32 x (1 + 0.35 (1 - h))` s, alternating legs (deathStumble chains them: `stepsLeft`, `stepAt`);
+  the pin carries him along the blow (his own motion added when dying on the move) eased over half the steps' time
+  (`carryTau`), with a stagger's `support` (0.85 x (1 - h) of his weight) so he stays up while stepping; legs fade
+  after the steps over `(0.3 + 0.9 (1 - h)) x vr_ragdoll_active_proc_collapse` s, torso, head and arms later. The kill
+  push's knock on his parts is kept by k (15% a nail's, all a point-blank super shotgun's; none burning or poisoned);
+  his chest is pushed `vr_ragdoll_active_proc_push` x k m/s along the blow (pelvis 35%, arms 60%, legs none): he
+  topples that way. A light body wound: both hands on it (`woundArm2`). A blast: lifted to 2k m/s up (out 2.5k m/s if
+  the blast's own push didn't throw him) and spun about the level axis across the blow (`vr_ragdoll_active_launch_spin`).
+  Measured (nail, `vr_debug_ragdoll 2`'s `deathproc:` lines): upright 1.4 s over 3 steps, down by 1.8 s; point-blank
+  super shotgun: down in under 0.4 s, thrown about 3 m.
+- **Airborne flail** (`airFrame`, every active death but a collapse): his middle over 1.7 leg lengths above the floor
+  and falling faster than 1.5 m/s (a blast's first 1.2 s: 1.2 leg lengths, rising or falling) flails his limbs (ragflail's
+  `flailLimbs`, times `vr_ragdoll_active_air_flail` x `vr_ragdoll_active_death_air`) until near the floor again.
+- **Twitches** (`twitchFrame`): by `vr_ragdoll_active_twitch_chance` (0.7), once his strength is gone and his middle is
+  slower than 0.35 m/s: `vr_ragdoll_active_twitch` (3; a poisoned one 3 more) spasms 0.35..0.95 s apart, each 0.65 of the
+  one before (`_twitch_strength` the first): a limb jolted about a level axis across it, his chest shuddering about
+  his spine. Not a headshot's; no ragdoll is left of a gib. The drive stays on for them (`deathPending`).
+- **Burning** (`beginFire` / `fireFrame`, kind 10: a burn's ticks, AD's flame; `vr_ragdoll_active_fire_death` its
+  strength and length): 1.4 s staggering 4 steps off the blow's way by up to 70 degrees, held up, his arms wheeling wide
+  and slapping in at his chest and head; then on the floor the cockroach flail with its rocking `flailVigour` 1 + 2.5 x
+  strength (rolling) for 2.5 s, weakening.
+- **Poisoned** (`beginPoison` / `poisonFrame`, kind 12; `vr_ragdoll_active_poison_death`): 2 slow steps ahead, his chest
+  folded 52 degrees over his pelvis (a torque between them), a hand at his throat (his head's pivot) and one at his
+  stomach, 3 convulsions (more stronger) jerking the fold deeper; his knees giving over 1.6 s.
+- **Tunables**: every knob above is a plain cvar (vr_cvars.inc, after `vr_ragdoll_active_crawl`), each a row on the
+  Ragdoll Tool's Death page (vr_ragtool.cpp); the Death Studio (deathstudio) can read them.
+- **Tests**: Debug > Tests > Ragdoll Behaviour Tests > Procedural Deaths (vr_ragtest.cpp rows `death_nail`,
+  `death_shotgun`, `death_ssg`, `death_rocket`, `death_grenade`, `death_melee`, `death_fall`, `death_burn`,
+  `death_poison`, `death_twitch`, `death_baked`), each forcing the blow (`ragtest::Force::blowKind/blowDmg/blowDist`,
+  `baked`, `twitch`). ragtest_test.sh had read only one-line rows since the clang-format pass (it tested cut_shin
+  alone); it joins the file first now, so all 43 rows run again.
+- **Strips**: review/deathproc/ (side view, 0.3-0.6 s apart): strip_nail_ssg, strip_shotgun_melee, strip_rocket_grenade,
+  strip_fall, strip_burn_poison, strip_baked1_vs_0.
+- Default chance 0.2 picked from the strips: the procedural reel reads the hit (way and weight) where the baked
+  animation always fell its own way; a fifth keep the animation for variety.
 His flat note: "If I climb a rope while holding a spear/lance, the off-hand stays on the spear instead of grabbing the
 rope" (flatrope could not reproduce it: its walk-ins never took a rope).
 

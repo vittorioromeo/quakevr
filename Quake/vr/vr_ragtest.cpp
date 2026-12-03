@@ -362,6 +362,76 @@ bool fireStumble(edict_t* t, Run& run)
     return kill(t, 1.f);
 }
 
+// deathproc: a procedural death (his death animation none) by a blow of QC kind `kind` (combat.cpp
+// VR_Ragdoll_NoteDeathBlow's), `dmg` damage from `dist` units off (the way from you).
+bool procKill(edict_t* t, Run& run, int kind, float dmg, float dist)
+{
+    ragtest::Force& f = force(run.num);
+    f.blowKind        = kind;
+    f.blowDmg         = dmg;
+    f.blowDist        = dist;
+    f.baked           = 0;
+    return kill(t, 1.f);
+}
+
+bool fireDeathNail(edict_t* t, Run& run)
+{
+    return procKill(t, run, 2, 9.f, 300.f);
+}
+
+bool fireDeathShotgun(edict_t* t, Run& run)
+{
+    return procKill(t, run, 1, 24.f, 48.f);
+}
+
+bool fireDeathSsg(edict_t* t, Run& run)
+{
+    return procKill(t, run, 1, 56.f, 48.f);
+}
+
+bool fireDeathRocket(edict_t* t, Run& run)
+{
+    return procKill(t, run, 3, 100.f, 40.f);
+}
+
+bool fireDeathGrenade(edict_t* t, Run& run)
+{
+    return procKill(t, run, 3, 60.f, 120.f);
+}
+
+bool fireDeathMelee(edict_t* t, Run& run)
+{
+    return procKill(t, run, 5, 40.f, 40.f);
+}
+
+bool fireDeathFall(edict_t* t, Run& run)
+{
+    moveTo(t, vec(t->v.origin) + glm::vec3{0.f, 0.f, 192.f}, t->v.angles[1]);
+    return procKill(t, run, 2, 9.f, 300.f);
+}
+
+bool fireDeathBurn(edict_t* t, Run& run)
+{
+    return procKill(t, run, 10, 5.f, 0.f);
+}
+
+bool fireDeathPoison(edict_t* t, Run& run)
+{
+    return procKill(t, run, 12, 5.f, 0.f);
+}
+
+bool fireDeathTwitch(edict_t* t, Run& run)
+{
+    force(run.num).twitch = true;
+    return procKill(t, run, 2, 9.f, 300.f);
+}
+
+bool fireDeathBaked(edict_t* t, Run& run)
+{
+    force(run.num).baked = 1;
+    return kill(t, 1.f);
+}
+
 // `t` turned away from the first player where it stands (shot in the back then, it falls forwards).
 void turnAway(edict_t* t)
 {
@@ -466,9 +536,10 @@ bool killBody(edict_t* t, Run&)
     return kill(t, 1.f);
 }
 
-bool killNoPush(edict_t* t, Run&)
+bool killNoPush(edict_t* t, Run& run)
 {
     const cvars::Override push{vr_kill_push, 0.f}; // (he topples over the lip by his death animation, as env_test.sh's)
+    force(run.num).baked = 1; // (deathproc: that animation sure, not a procedural reel away from you)
     return kill(t, 1.f);
 }
 
@@ -476,6 +547,7 @@ bool killHardPush(edict_t* t, Run& run)
 {
     // (Thrown forwards: harder, his pelvis not pulled along his death animation's, which may fall back.)
     force(run.num).noPin = true;
+    force(run.num).baked = 1; // (deathproc: the kill push's throw whole, not a procedural reel's share of it)
     const cvars::Override push{vr_kill_push, catchPush};
     return kill(t, 1.f);
 }
@@ -684,6 +756,58 @@ bool deathBegan(const Run&, const ragactive::State* s, const char*& detail)
                                 : d.crawl         ? "to crawl"
                                                   : "his death animation, fading";
     return true;
+}
+
+// deathproc's.
+bool procBegan(const Run&, const ragactive::State* s, const char*& detail)
+{
+    detail = "a procedural death, reeling from the blow";
+    return s && s->death.on && s->death.proc;
+}
+
+bool procLightBegan(const Run&, const ragactive::State* s, const char*& detail)
+{
+    detail = "a procedural death, stumbling on (several steps) from a light blow";
+    return s && s->death.on && s->death.proc && s->death.stumble && s->death.steps + s->death.stepsLeft >= 1 &&
+           s->death.force < 0.5f;
+}
+
+bool procHeavyBegan(const Run&, const ragactive::State* s, const char*& detail)
+{
+    detail = "a procedural death, thrown back at once by a heavy blow (no steps)";
+    return s && s->death.on && s->death.proc && !s->death.stumble && s->death.force >= 0.9f;
+}
+
+bool airBegan(const Run&, const ragactive::State* s, const char*& detail)
+{
+    detail = "flailing in the air as he dies";
+    return s && s->death.on && s->death.airMost > 0.f;
+}
+
+bool twitchBegan(const Run&, const ragactive::State* s, const char*& detail)
+{
+    detail = "twitching once still";
+    return s && s->death.on && s->death.twitched > 0;
+}
+
+bool burnBegan(const Run&, const ragactive::State* s, const char*& detail)
+{
+    detail = "burning: flailed staggering, now rolling on the floor";
+    return s && s->death.on && s->death.sufferFrom >= 0.0 && s->death.flailFrom >= 0.0 &&
+           s->death.blow == static_cast<za::U8>(ragactive::DeathBlow::Fire);
+}
+
+bool poisonBegan(const Run&, const ragactive::State* s, const char*& detail)
+{
+    detail = "poisoned: doubled over, convulsing";
+    return s && s->death.on && s->death.sufferFrom >= 0.0 && s->death.convulsed > 0 &&
+           s->death.blow == static_cast<za::U8>(ragactive::DeathBlow::Poison);
+}
+
+bool bakedBegan(const Run&, const ragactive::State* s, const char*& detail)
+{
+    detail = "his death animation, fading";
+    return s && s->death.on && !s->death.proc && !s->death.collapse;
 }
 
 bool collapseBegan(const Run&, const ragactive::State* s, const char*& detail)
@@ -905,6 +1029,95 @@ const Action actions[] = {
      fireCrawl,
      crawlBegan,
      8.f},
+    {"vr_ragdoll_act death_nail",
+     "Procedural Deaths",
+     "Killed by a Nail",
+     "A procedural death (no death animation) from a nail's light blow 300 units off: he reels, stumbles a few steps "
+     "holding the wound, his knees slowly giving (Gibs and Corpses > Ragdolls; the Ragdoll Tool's Death page).",
+     deaths,
+     fireDeathNail,
+     procLightBegan,
+     3.f},
+    {"vr_ragdoll_act death_shotgun",
+     "Procedural Deaths",
+     "Point-Blank Shotgun",
+     "A procedural death from a point-blank shotgun blast (24 damage, 48 units): pushed back, a step or two, then down.",
+     deaths,
+     fireDeathShotgun,
+     procBegan,
+     3.f},
+    {"vr_ragdoll_act death_ssg",
+     "Procedural Deaths",
+     "Point-Blank Super Shotgun",
+     "A procedural death from a point-blank super shotgun blast (56 damage, 48 units): no steps, thrown back fast and far.",
+     deaths,
+     fireDeathSsg,
+     procHeavyBegan,
+     3.f},
+    {"vr_ragdoll_act death_rocket",
+     "Procedural Deaths",
+     "Rocket",
+     "A procedural death from a rocket's blast (100 damage): launched, tumbling, his limbs flailing in the air.",
+     deaths,
+     fireDeathRocket,
+     airBegan,
+     3.f},
+    {"vr_ragdoll_act death_grenade",
+     "Procedural Deaths",
+     "Grenade",
+     "A procedural death from a grenade's blast farther off (60 damage): launched less, flailing.",
+     deaths,
+     fireDeathGrenade,
+     airBegan,
+     3.f},
+    {"vr_ragdoll_act death_melee",
+     "Procedural Deaths",
+     "Melee Blow",
+     "A procedural death from a hard blunt blow (40 damage, 40 units): knocked back a step, then down.",
+     deaths,
+     fireDeathMelee,
+     procBegan,
+     3.f},
+    {"vr_ragdoll_act death_fall",
+     "Procedural Deaths",
+     "Falling from a Height",
+     "Lifted 192 units and killed: his body falls flailing its limbs (Falling Flail), until it lands.",
+     deaths,
+     fireDeathFall,
+     airBegan,
+     4.f},
+    {"vr_ragdoll_act death_burn",
+     "Procedural Deaths",
+     "Burnt to Death",
+     "Burnt to death: he staggers flailing and slapping at himself, then rolls on the floor (Burning Death).",
+     deaths,
+     fireDeathBurn,
+     burnBegan,
+     5.f},
+    {"vr_ragdoll_act death_poison",
+     "Procedural Deaths",
+     "Poisoned to Death",
+     "Poisoned to death: doubled over clutching his throat and stomach, convulsing as his knees give (Poison Death).",
+     deaths,
+     fireDeathPoison,
+     poisonBegan,
+     3.f},
+    {"vr_ragdoll_act death_twitch",
+     "Procedural Deaths",
+     "Twitching After Death",
+     "A nail's death, Twitch's chance made sure: once his body lies still it twitches a few times, weaker each time.",
+     deaths,
+     fireDeathTwitch,
+     twitchBegan,
+     10.f},
+    {"vr_ragdoll_act death_baked",
+     "Procedural Deaths",
+     "Death Animation",
+     "A body shot with his baked death animation made sure (Death Animation's chance as 1), as before deathproc.",
+     deaths,
+     fireDeathBaked,
+     bakedBegan,
+     3.f},
     {"vr_ragdoll_act cut_arm",
      "Lost Limbs",
      "Arm Cut Off",
