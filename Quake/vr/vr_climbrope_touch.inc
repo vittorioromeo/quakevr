@@ -310,8 +310,16 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
     const float     rad = r.params.thickness * 0.5f;
     glm::vec3       push{0.f};
     float           t = 0.f;
+    // (bugsweep) An empty hand slower than vr_rope_hand_push_speed rests against the rope instead of pushing it: a hand
+    // reaching for a rope pushed it out of its grip's reach along the pieces (rope_climb_test's rope_short: no hand on
+    // it; monkey_jump), where the points alone (vr_rope_shapes 0) let it through.
+    const float handPush = za::max(vr_rope_hand_push_speed.value, 0.f);
     for (const Pusher& hand : scratch.hands)
     {
+        if (glm::length(hand.vel) < handPush)
+        {
+            continue;
+        }
         const float grow = handRadius + glm::length(hand.vel) * dt;
         if (hand.at.x < lo.x - grow || hand.at.x > hi.x + grow || hand.at.y < lo.y - grow || hand.at.y > hi.y + grow ||
             hand.at.z < lo.z - grow || hand.at.z > hi.z + grow)
@@ -344,7 +352,7 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
         if (tc.player > 0)
         {
             edict_t* pl = EDICT_NUM(tc.player);
-            if (!tc.weapon && (vr_rope_hands.value <= 0.f || climb::ropeHands(pl) > 0))
+            if (!tc.weapon && (vr_rope_hands.value <= 0.f || climb::ropeHands(pl) > 0 || glm::length(tc.linear) < handPush))
             {
                 continue;
             }

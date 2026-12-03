@@ -33,6 +33,8 @@ VR: take a bayonet off its gun and throw it point first at a wall and at the flo
 VR: throw a loose bayonet into a grunt: it sticks in him and hurts him (about half what the dagger does); grab it and pull: it comes out {tags:vr,weapons} {test:vr_systems_test 43}
 Flat-screen or VR: cut the CUT ME rope with the axe or the sword, tilting the blade as you swing: both cut ends show a slanted cut face of lighter inner fibres with a few short loose fibres splaying past it that sway as the rope swings; the face leans the way the blade was held. Save and load: the ends still look cut (chains never cut). {tags:vr,flatscreen,weapons} {test:ropecut}
 Flat-screen or VR: lift a crate with the toolgun's physgun, then switch to another weapon while still holding it: the crate drops instead of staying stuck in mid-air. {tags:vr,flatscreen} {test:toolgun_fire}
+VR: on vrropes, reach up slowly for a hanging rope and grip it: the open hand no longer pushes it out of reach (a fast swat still pushes it; Climbing > Rope Hand Push Speed, 120) {tags:vr} {test:ropecut}
+Flat-screen or VR: with the rocket launcher in both hands, walk into a rope, then jump off: the off hand goes back onto the grip with you, not left hanging where the rope was {tags:vr,flatscreen,weapons} {test:ropecut}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

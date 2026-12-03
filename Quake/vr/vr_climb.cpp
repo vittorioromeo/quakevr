@@ -6012,7 +6012,11 @@ struct Pin
     float     inTime{0.06f}; // seconds this hold's ease takes (longer for a hold further from the hand)
     // (climbhands) the hand came onto its first hold off the other hand's weapon's two-handed grip: its ease on, and
     // back off at the end, take vr_climb_2h_release_time (the grip let go and taken again over the same time)
-    bool      fromGrip{false};
+    bool fromGrip{false};
+    // (bugsweep) the body (hands::State::playerOrigin) last frame: a fromGrip hand let go carries its hold with the
+    // body on its way back to the grip (jumped off a rope, the body flies off: the hold left in the world drew the
+    // hand 6 units a frame off the other hand)
+    glm::vec3 body{0.f};
     glm::vec3 offset{0.f};                                  // the looks' offset on the hold (vr_climb_hand_*)
     glm::vec3 fromOut{1.f, 0.f, 0.f}, toOut{1.f, 0.f, 0.f}; // the holds' ways out (the hand's turn on them)
     glm::vec3 fromUp{0.f}, toUp{0.f}; // on a rope: its way up at the hold, as drawn (0: a ledge's hold; ropeTurn)
@@ -7528,10 +7532,20 @@ float qvr::climb::drawnHandStep(const hands::State& s,
         pin.serial = serial;
         pin.along  = za::min(1.f, pin.along + dt / pin.inTime);
         pin.weight = za::min(1.f, pin.weight + dt / pin.inTime);
+        pin.body   = s.playerOrigin;
     }
     else
     {
         // (climbhands: a hand that came off a two-handed grip goes back to it over vr_climb_2h_release_time)
+        if (pin.fromGrip && pin.weight > 0.f)
+        {
+            // (bugsweep) the hold let go goes with the body, not left in the world: off the grip's way back only the
+            // ease moves the hand against the other hand (a jump off a rope moved it 6 units a frame; the ladder's 2)
+            const glm::vec3 moved = s.playerOrigin - pin.body;
+            pin.from += moved;
+            pin.to += moved;
+        }
+        pin.body   = s.playerOrigin;
         pin.weight = za::max(0.f, pin.weight - dt / (pin.fromGrip ? climbGripRelease() : pinOutTime));
         pin.along  = za::min(1.f, pin.along + dt / pinInTime);
     }

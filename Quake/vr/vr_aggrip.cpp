@@ -895,8 +895,8 @@ void adUnshareTweak(testkit::Tally& t, int a, int b)
 
 // vr_adunshare_test (unsharead, 2026-12-03; no map needed): AD's death guard and crossbow knight are two pose kinds
 // with nothing shared: distinct kinds and names, neither following the other's shipped keys nor the knight's (each
-// value its own row: unsharead2); every shipped key, IK
-// stretch and grip of the crossbow knight equal to the death guard's (his copied rows: both start out equal); a
+// value its own row: unsharead2); the shipped keys there (the crossbow knight's keys, IK stretch and grips that differ
+// from the death guard's printed: equal at unsharead's copy, his own tuning since, bugsweep); a
 // tweak of either's key, stretch or grip leaves the other's as it is (both ways); an old vr_agrunt_grips text (no
 // adsplit mark) has its death guard entries copied to the crossbow knight once. Puts the three cvars back; ends on
 // "adunshare: N passed, M failed".
@@ -953,7 +953,9 @@ QVR_DEBUG_CMD void adUnshareTest_f()
             }
         }
     }
-    t.check(differ == 0 && keyed > 0, "adunshare", va("%d of %d codes' shipped keys differ (%d keyed)", differ, codes, keyed));
+    // (bugsweep: "both start out equal" held for unsharead's copied rows only; he has tuned the crossbow knight on its
+    // own since (his promoted rows), so the differences are his, printed, not failed)
+    t.check(keyed > 0, "adunshare", va("the death guard's shipped keys: %d of %d codes keyed", keyed, codes));
     int sdiff = 0, gdiff = 0;
     for (int klass = 0; klass < agpose::NumClasses; klass++)
     {
@@ -967,9 +969,14 @@ QVR_DEBUG_CMD void adUnshareTest_f()
             gdiff += sameOffset(shipped(dg, slot, hand), shipped(xb, slot, hand)) ? 0 : 1;
         }
     }
-    t.check(sdiff == 0, "adunshare", va("%d classes' shipped IK stretch differ", sdiff));
-    t.check(gdiff == 0, "adunshare", va("%d shipped grips differ", gdiff));
-    Con_Printf("adunshare: %d codes, %d keyed, all equal: %s\n", codes, keyed, differ == 0 ? "yes" : "no");
+    Con_Printf(
+        "adunshare: %d codes, %d keyed; the crossbow knight's own (his tuning): %d keys, %d classes' IK stretch, %d "
+        "grips differ from the death guard's\n",
+        codes,
+        keyed,
+        differ,
+        sdiff,
+        gdiff);
     // (a tweak of one leaves the other: both ways)
     const za::String poses{vr_agrunt_poses.string}, grips{vr_agrunt_grips.string}, stretch{vr_agrunt_ik_stretch.string};
     for (int i = 0; i < 2; i++)
