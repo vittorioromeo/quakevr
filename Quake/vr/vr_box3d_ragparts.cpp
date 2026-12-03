@@ -73,10 +73,10 @@ namespace box3d::detail
 // would be (thrown together, the nearer parts harder: it tumbles), if the blast sees its middle.
 void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage)
 {
-    if (r.active.on)
-    {
-        ragactive::weaken(r.active, 0.35f); // (an active death blasted: its muscles mostly gone)
-    }
+    // (An active one blasted: its muscles mostly gone, its hands letting go of what they hold (a ledge's lip too:
+    // ledgebreak). Only one the blast reaches: once every active ragdoll on the level was weakened by any blast,
+    // however far off, a hanger across the map dropping at a rocket's bang.)
+    bool            reached       = false;
     const float     reach         = damage + 40.f;
     constexpr float referenceMass = 6.f; // kg (blast's)
     float           total         = 0.f;
@@ -112,10 +112,15 @@ void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage)
         const float speed = strength *
                             za::min(4.f * points * CLAMP(0.5f, za::sqrt(referenceMass / za::max(total, 1e-3f)), 2.f), 600.f);
         b3Body_ApplyLinearImpulse(body, world->toM(dir * (speed * b3Body_GetMass(body))), b3Body_GetWorldCenter(body), true);
+        reached = true;
         if (vr_debug_ragdoll.value)
         {
             Con_Printf("ragdoll: %d part %d blasted: %.0f points, %.0f u/s\n", r.num, b, points, speed);
         }
+    }
+    if (reached && r.active.on)
+    {
+        ragactive::weaken(r.active, 0.35f);
     }
 }
 

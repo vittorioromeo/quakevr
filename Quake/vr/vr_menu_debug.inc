@@ -1570,6 +1570,8 @@ za::Vector<Item> pageDebugReports()
             .help("vr_ragdoll_aim <part> [units]: turns your view (the flat crosshair) at the middle of the nearest ragdoll's part named so (arm, forearm, thigh, shin, head, chest), standing you that far from it first if given; then H grabs it (flatgrablimb_test.sh)."),
         command("Strike Holding Hands", "vr_ragdoll_env_hit")
             .help("vr_ragdoll_env_hit [speed]: each dying monster's hand holding on to a wall or a ledge struck as a shot strikes it: it lets go (Gibs and Corpses > Ragdoll Settings > Grab Ledges)."),
+        command("Test: Knock Hands Off a Ledge", "vr_ledgebreak_test a")
+            .help("vr_ledgebreak_test <a|b|c|d>: the next monster hanging from a ledge by both hands (knock one off a lip first) is shot in its body (it holds on), on its left hand (that one lets go), then your feet are put on its right hand (it falls); b: an axe blow and a nail, c: a blast, d: one hand is enough. PASS/FAIL lines in the console (ledgebreak_test.sh; Ragdoll Tool > Shove > Ledge rows)."),
         command("Hit the Nearest Monster: Leg", "vr_test_hit 4")
             .help("vr_test_hit <n>: the live monster nearest you struck by a shot of yours (vr_test_hit_damage, never a kill) on its body (1), head (2), an arm (3) or a leg (4): a hit reaction to watch (Gibs and Corpses > Ragdoll Settings, Hit Reactions). vr_test_hit_calm 1: no pain frames, it doesn't turn on you."),
         command("Hit the Nearest Monster: Head", "vr_test_hit 2")
@@ -2292,9 +2294,9 @@ za::Vector<Item> pageTextureStudio()
     za::Vector<Item> items{
         info(textureStudioStatus),
         command("Line Up the Type Ahead", "vr_humstudio_lineup")
-            .help("vr_humstudio_lineup: five of the type below ahead of you, one per category (a shotgun as it is, a rocket "
-                  "launcher, the thunderbolt, a flamethrower, a poison sprayer: AD's guns with AD's data), the last row gone, "
-                  "with the options below."),
+            .help("vr_humstudio_lineup: six of the type below ahead of you, one per scheme (a shotgun as it is, a rocket "
+                  "launcher, the thunderbolt, a flamethrower, a poison sprayer: AD's guns with AD's data; a nailgun, grey), "
+                  "the last row gone, with the options below."),
         toggle("Line Up Without Backpacks", vr_humstudio_nopack)
             .help("vr_humstudio_nopack: the lineup wears no backpacks (they get in the way of the backs and heads; paint a "
                   "pack on its own stand)."),
@@ -2329,8 +2331,8 @@ za::Vector<Item> pageTextureStudio()
                {7.f, "Melee"},
                {8.f, "Its Own Gun"},
                {15.f, "Elite"}})
-            .help("vr_humstudio_cat: the weapon it spawned with (shells, nails, melee and its own gun have no row: give one a "
-                  "strength to make one). Elite: an elite's clothes whatever it holds (its pack keeps its weapon's colour; "
+            .help("vr_humstudio_cat: the weapon it spawned with (nails: grey, a grey colour with Tint 0 whose Strength is "
+                  "the desaturation; shells, melee and its own gun have no row: give one a strength to make one). Elite: an elite's clothes whatever it holds (its pack keeps its weapon's colour; "
                   "the lineup shows the weapons' colours: make one elite with Enemy Attributes on the Tools page)."),
         cycle("Part", vr_humstudio_part, {{0.f, "Clothes"}, {1.f, "Pack"}})
             .help("vr_humstudio_part: its body's clothes, or its pack (its worn backpack, and the pack in an enforcer's skin)."),
@@ -2340,7 +2342,8 @@ za::Vector<Item> pageTextureStudio()
         slider("Blue", vr_humstudio_b, 0.f, 1.f, 0.05f, "%.2f").help("vr_humstudio_b: ..."),
         slider("Strength", vr_humstudio_strength, 0.f, 1.f, 0.05f, "%.2f")
             .help("vr_humstudio_strength: how much of the dye (0: none, the row off). Each texel keeps its own lightness, so "
-                  "its shading stays."),
+                  "its shading stays. With a grey colour (Red = Green = Blue, Tint 0: the Nails rows) it is the "
+                  "desaturation strength, and Lightness darkens or lightens the grey."),
         slider("Lightness", vr_humstudio_light, 0.25f, 2.f, 0.05f, "%.2f")
             .help("vr_humstudio_light: the dyed texels' lightness times this."),
         slider("Tint", vr_humstudio_tint, 0.f, 1.f, 0.05f, "%.2f")

@@ -913,6 +913,7 @@ void startup()
     Cmd_AddCommand("vr_raggoals_check", ragactive::goalsCheck_f);
 
     Cmd_AddCommand("vr_ragdoll_env_hit", ragdollEnvHit_f);
+    Cmd_AddCommand("vr_ledgebreak_test", ledgeBreakTest_f);
     Cmd_AddCommand("vr_ragdoll_aim", ragdollAim_f);
 }
 

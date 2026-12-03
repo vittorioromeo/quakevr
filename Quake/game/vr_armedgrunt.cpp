@@ -4892,6 +4892,10 @@ float VR_AG_BlastSafe (Ent self, Ent p, glm::vec3 dir)
 	glm::vec3 from;
 	// float wid = p.weapon;
 	wid = E (p)->weapon;
+	if (wid == 11.0f && (float)((int)E (p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
+	{
+		wid = 10.0f; // (altammo: plasma bursts on what it hits: kept off it as a rocket's, a straight shot)
+	}
 	// if(VR_AG_Class(wid) != VR_AG_CLASS_EXPLOSIVE || !cvar_hget(cvarh_vr_agrunt_blast_safe))
 	if (qc::VR_AG_Class (wid) != 3.0f || !qbi::cvar_hget (G->cvarh_vr_agrunt_blast_safe))
 	{
@@ -5218,7 +5222,14 @@ void VR_AG_ShootProp (Ent p)
 							{
 								ternary_77519 = 2.3499999f;
 							}
-							qc::W_FireSpikes (h, ternary_77519);
+							if ((float)((int)E (p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
+							{
+								qc::W_FireLavaSpikes (game::self (), h, ternary_77519); // (altammo: lava nails, as yours)
+							}
+							else
+							{
+								qc::W_FireSpikes (h, ternary_77519);
+							}
 							// else if(wid == WID_NAILPISTOL)      { W_FireNailPistol(h); VR_NailPistol_PropShot(p); } // (vr_nailpistol.qc: its slide)
 						}
 						else
@@ -5284,6 +5295,11 @@ void VR_AG_ShootProp (Ent p)
 										qc::VR_AmmoUtil_SetAmmoCountByAmmoId (G->self, aid, pocket);
 										// return; // (it would discharge: never under water)
 										return;
+									}
+									if ((float)((int)E (p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
+									{
+										qc::W_FirePlasma (h); // (altammo: a plasma ball, as yours; no beam)
+										break;
 									}
 									// W_FireLightning(h);
 									qc::W_FireLightning (h);
@@ -5912,6 +5928,10 @@ float VR_AG_FireInterval (Ent self, Ent p)
 	{
 		// return AD_PLASMAGUN_REFIRE;
 		return qk::AD_PLASMAGUN_REFIRE;
+	}
+	if (E (p)->weapon == 11.0f && (float)((int)E (p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
+	{
+		return 1.0f; // (altammo: plasma, a ball a second: your refire, weapons.cpp's W_Attack)
 	}
 	// return 0;
 	return 0.0f;
@@ -8963,6 +8983,8 @@ void VR_AM_Spawn (float kind)
 	G->vr_ag_arm_rolled = pooled && (want2 == 0.0f);
 	// vr_ag_arm_roll = random();
 	G->vr_ag_arm_roll = qbi::random ();
+	// (altammo: its weapons loaded with their alternative ammo by the skill's or the wave's chance, or the toolgun's)
+	qc::VR_AG_AltAmmoRoll (G->self, want, &flags, Ent (inst), want2, &flags2);
 	// VR_AM_ArmAll(want, flags, inst, want2, flags2);
 	qc::VR_AM_ArmAll (want, flags, Ent (inst), want2, flags2);
 	// self.vr_ag_born_ranged = VR_WP_CarriesRanged(self); // (whoever arms it: the toolgun, a wave, a map's "weapon")
