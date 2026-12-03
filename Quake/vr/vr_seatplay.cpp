@@ -741,6 +741,22 @@ int serverSlot(const int s)
     return seatplaySlotOf(s);
 }
 
+int localSeatOf(const int ent)
+{
+    if (ent <= 0 || !sv.active || !svs.clients || ent > svs.maxclients)
+    {
+        return -1;
+    }
+    for (int s = 0; s < maxSeats; s++)
+    {
+        if ((s == 0 || plays(s)) && seatplaySlotOf(s) == ent - 1)
+        {
+            return s;
+        }
+    }
+    return -1;
+}
+
 int joinPad(const int pad)
 {
     const int s = freeSeat();

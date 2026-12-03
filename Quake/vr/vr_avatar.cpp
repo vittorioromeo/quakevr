@@ -3189,6 +3189,32 @@ float embedArmPastCm(int hand)
     return hand == 0 || hand == 1 ? armEase.embedPastCm[hand] : 0.f;
 }
 
+namespace
+{
+// sysseat: seat s's own body's arms: the live ones while it is current, else parked in its part (seatSwitched).
+[[nodiscard]] const ArmEase& armEaseOf(const int s)
+{
+    return s < 0 || s == seat::current().index ? armEase : seat::part<Other>(seat::at(s), seat::Part::AvatarSelf).armEase;
+}
+} // namespace
+
+float embedArmGapCmOf(int seatIndex, int hand)
+{
+    return hand == 0 || hand == 1 ? armEaseOf(seatIndex).embedGapCm[hand] : 0.f;
+}
+
+float embedArmPastCmOf(int seatIndex, int hand)
+{
+    return hand == 0 || hand == 1 ? armEaseOf(seatIndex).embedPastCm[hand] : 0.f;
+}
+
+void embedArmPastFromOf(int seatIndex, int hand, glm::vec3& seen, glm::vec3& eye)
+{
+    const ArmEase& a = armEaseOf(seatIndex);
+    seen             = hand == 0 || hand == 1 ? a.pastSeen[hand] : glm::vec3{0.f};
+    eye              = a.pastEye;
+}
+
 bool embedReachNow(int hand, const glm::vec3& head, glm::vec3& shoulder, float& most)
 {
     if ((hand != 0 && hand != 1) || !armEase.reachValid[hand])
