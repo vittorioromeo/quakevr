@@ -406,6 +406,8 @@ constexpr float chestPitch   = 0.67f; // its pitch's most, this share of the yaw
 constexpr float chestCost = 0.004f; // a turn of the most costs this much (each grip's shortfall: its share of its reach, squared)
 constexpr int   chestSteps     = 4;   // the turns tried: this many each way of each axis
 constexpr float chestGunWeight = 3.f; // the gun hand's shortfall weighed this much more (the weapon follows that hand)
+constexpr float chestLetGo = 1.1f; // a second grip past this share of the off hand's let-go reach: no chest share (rigauto1b)
+constexpr float chestStretchSpare = 0.15f; // ... its reach with this more IK stretch (the solve's base allowance)
 
 void chestShare(int ent, const ragdoll::Rig& rig, const agarms::Spec& spec, const agarms::Targets& t, rigpose::Rigid* posed)
 {
@@ -441,6 +443,15 @@ void chestShare(int ent, const ragdoll::Rig& rig, const agarms::Spec& spec, cons
         const ragdoll::Bone& f = rig.bones[spec.fore[s]];
         sh[s]                  = rigpose::apply(posed[spec.upper[s]], u.pivot);
         reach[s] = za::max(chestComfort * (glm::length(f.pivot - u.pivot) + glm::length(f.end - f.pivot)), 1.f);
+    }
+    // (rigauto1b: a second grip so far that the off hand lets it go however the chest turns, vr_agarms_second of its
+    // arm as far as its IK stretch takes it with some to spare: the hold one-handed, the chest its own; turning toward
+    // it only took the off hand's free place further away)
+    if (t.second &&
+        glm::length(grip[1] - sh[1]) > chestLetGo * za::clamp(vr_agarms_second.value, 0.5f, 2.f) *
+                                           (za::max(t.stretch, 1.f) + chestStretchSpare) * reach[1] / chestComfort)
+    {
+        return;
     }
     const glm::vec3 upAx   = posed[chest].rot * glm::vec3{0.f, 0.f, 1.f};
     const glm::vec3 sideAx = posed[chest].rot * glm::vec3{0.f, 1.f, 0.f};

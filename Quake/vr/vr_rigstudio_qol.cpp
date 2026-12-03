@@ -75,12 +75,17 @@ namespace
 using geom::deg;
 using geom::pi;
 
-constexpr int   gridMax       = 8;
-constexpr float gridGap       = 46.f; // units between the Compare grid's humanoids
-constexpr int   settleFrames  = 24;   // frames a held pose is given before it is measured (the arms' eases)
-constexpr int   captureFrames = 20;   // ... a ghost's key shown before its arms are kept
-constexpr int   fixRounds     = 8;    // Auto-Fix's most rounds
-constexpr float orthoFov      = 10.f; // the ortho view's fov (the engine's least): a telephoto from far off
+constexpr int   gridMax        = 8;
+constexpr float gridGap        = 46.f; // units between the Compare grid's humanoids
+constexpr int   settleFrames   = 24;   // frames a held pose is given before it is measured (the arms' eases)
+constexpr float shotFocusUp    = 4.f;  // the contact sheets' camera: on a humanoid's chest (its origin + this up),
+constexpr float shotDist       = 66.f; // ... this far (its body and gun filling the shot),
+constexpr float shotYaw        = 25.f; // ... from its front this far round (a front three-quarter view),
+constexpr float shotPitch      = 8.f;  // ... a little from above
+constexpr int   scanSettleMost = 96; // ... and the scan's at most, waiting for every second grip to settle (rigauto1b)
+constexpr int   captureFrames  = 20; // ... a ghost's key shown before its arms are kept
+constexpr int   fixRounds      = 8;  // Auto-Fix's most rounds
+constexpr float orthoFov       = 10.f; // the ortho view's fov (the engine's least): a telephoto from far off
 
 // The issues a held pose is measured for (the arms as solved: agarms::Placed's own measures)
 enum IssueBit : unsigned
@@ -189,6 +194,7 @@ struct Qol
     // screenshot in turn, then says "rigqol shots: done")
     int shotSpec[32][4]{};
     int shotN{0}, shotI{-1}, shotWait{0};
+    int shotEnt{-1}, shotFrame{0}; // (rigauto1b: the grid humanoid being shot, the frame its camera was set)
     int scanClassI{0}, scanPoseI{0}, scanPhase{0}, scanWait{0}, scanOnly{-1}, scanCount{0};
     int scanPoses[agpose::NumPoses]{};
     int scanNp{0};
@@ -695,6 +701,18 @@ void scanTick()
         {
             return;
         }
+        // (rigauto1b: and every off hand's second grip settled, out of its dwell and ease: a key measured as it holds,
+        // not a grip still let go from the last key's change; at most scanSettleMost)
+        bool easing = false;
+        for (int i = 0; i < q.gridCount; i++)
+        {
+            const GridEnt& g = q.g[i];
+            easing = easing || (g.noteFrame >= 0 && host_framecount - g.noteFrame <= 5 && g.note.placed.grip2Easing);
+        }
+        if (easing && q.scanWait < scanSettleMost)
+        {
+            return;
+        }
         float worst[numIssues];
         for (int i = 0; i < q.gridCount; i++)
         {
@@ -710,7 +728,7 @@ void scanTick()
                     const agarms::Placed& P = g.note.placed;
                     Con_Printf(
                         "rigqol key: %d %d %d %d: reach %.2f %.2f push %.2f %.2f wrist %.1f %.1f pole %.1f %.1f "
-                        "why %d %d grip %.2f stretch %.3f %.3f\n",
+                        "why %d %d grip %.2f stretch %.3f %.3f limited %.2f %.2f cleared %.2f %.2f grip2 %.2f %.0f\n",
                         g.kind,
                         klass,
                         q.holdPose,
@@ -727,7 +745,13 @@ void scanTick()
                         P.poleWhy[1],
                         static_cast<double>(g.note.t.second ? worst[4] : -1.f),
                         static_cast<double>(P.stretch[0]),
-                        static_cast<double>(P.stretch[1]));
+                        static_cast<double>(P.stretch[1]),
+                        static_cast<double>(P.limited[0]),
+                        static_cast<double>(P.limited[1]),
+                        static_cast<double>(P.cleared[0]),
+                        static_cast<double>(P.cleared[1]),
+                        static_cast<double>(P.grip2Reach),
+                        static_cast<double>(P.grip2Bend));
                 }
             }
         }
@@ -2424,8 +2448,10 @@ void qol_f()
     }
     else if (!ZA_STRCMP(a, "shots"))
     {
-        q.shotI    = 0;
-        q.shotWait = 0;
+        q.shotI     = 0;
+        q.shotWait  = 0;
+        q.shotEnt   = -1;
+        q.shotFrame = 0;
     }
     else if (!ZA_STRCMP(a, "nudge") && Cmd_Argc() > 4)
     {
@@ -2799,8 +2825,41 @@ void shotTick()
         }
         return;
     }
-    Con_Printf("rigqol shot %d: class %d pose %d phase %d natural %d\n", q.shotI, s[0], s[1], s[2], s[3]);
+    // (rigauto1b: one screenshot per grid humanoid, framed on it from its front-left three-quarter, its body and gun
+    // filling the shot; the camera set, then the shot a couple of frames later)
+    if (q.shotFrame == 0)
+    {
+        q.shotFrame = host_framecount;
+    }
+    // (shotEnt -1 the subject, then each grid humanoid)
+    const bool              subj = q.shotEnt < 0;
+    const GridEnt&          g    = q.g[za::max(q.shotEnt, 0)];
+    const int               num  = subj ? st.subject : g.ent;
+    const posestudio::Note& n    = subj ? st.note : g.note;
+    const entity_t*         e    = num > 0 && cl_entities ? &cl_entities[num] : nullptr;
+    st.cam.focus                 = n.space.origin + glm::vec3{0.f, 0.f, shotFocusUp};
+    st.cam.dist                  = shotDist;
+    st.cam.yaw                   = (e ? e->angles[1] : 0.f) + 180.f + shotYaw;
+    st.cam.pitch                 = shotPitch;
+    if (host_framecount - q.shotFrame < 3)
+    {
+        return;
+    }
+    Con_Printf("rigqol shot %d ent %d kind %d: class %d pose %d phase %d natural %d\n",
+               q.shotI,
+               q.shotEnt,
+               subj ? st.subjKind : g.kind,
+               s[0],
+               s[1],
+               s[2],
+               s[3]);
     Cbuf_AddText("screenshot\n");
+    q.shotFrame = 0;
+    if (++q.shotEnt < q.gridCount)
+    {
+        return;
+    }
+    q.shotEnt = -1;
     q.shotI++;
     q.shotWait = 0;
 }

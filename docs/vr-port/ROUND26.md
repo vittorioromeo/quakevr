@@ -20039,6 +20039,52 @@ Files: `vr_agarms.cpp`, `vr_hitreact_skin.cpp`, `vr_agbody.*`, `vr_agpose.cpp`, 
 `cvars/vr_cvars_agarms.hpp`), `Quake/game/vr_armedmon.cpp` (comment).
 Open: the stance regressions above (next: look at the cleared/cone miss with `vr_agrunt_ik_debug 6`), then stages 2-4.
 
+**Follow-up (branch agent/rigauto1b, 2026-12-04): the regressions' causes, fixes, honest scan, contact sheets.**
+- Causes (`vr_rigstudio_qol scandump` now also prints each hand's miss parts `limited`/`cleared` and the off hand's
+  second-grip try `grip2 <reach share> <bend>`; `Placed::limited/cleared/grip2Reach/grip2Bend/grip2Easing`):
+  - The Widowmaker Run let-go (knight, AD crossbow knight) was the scan, not the solve: switching stances spikes the off
+    wrist's bend past the let-go (old and natural alike, up to 140 deg), and the scan measured 24 frames later, inside the
+    grip's 0.5 s dwell + 0.25 s ease. The scan now waits (at most 96 frames) until no grid humanoid's second grip is
+    still in its dwell or ease: with it, letting go in Carry/Aim/Run is 8 keys old, 0 natural.
+  - Death knight Rifle Aim / Chainsaw Carry, AD crossbow knight Two-Handed Melee Carry: `cleared`, the upper arm's skin
+    in the torso (vr_agarms_arm_clear turned the hand off its goal), not reach or cone. The natural costs saw only the
+    bone's line (0.4 of the skin's radius at 0.6 of the upper arm).
+  - Enforcer Launcher Aim (new in the settled scan): the chest share turned toward a second grip 1.5 arms away that the
+    off hand never takes, carrying the left shoulder from the free hand's place (4 u short).
+- Fixes (natural only; with vr_agarms_natural 0 the solve is unchanged):
+  - the upper arm's skin in the cost: its lower half kept 0.8 of its radius out of the torso, the body's cost 3x
+    (`natSkinShare`, `natSkinWeight`);
+  - before vr_agarms_arm_clear turns the hand out, the elbow is chosen again with the inner skin's own vertices weighed
+    (`Limits::skinCost`, `natSkinRetry`); and the turn out is only by what is in past the 0.5 u slack (no 2 u jump);
+  - the hand's whole bend on its forearm (its twist the forearm leaves too, what a second grip's let-go and the wrist's
+    most measure) hard past 0.9 of the let-go's bend (`natBendAt`): the elbow turns before the grip is let go;
+  - no chest share when the second grip is past 1.1x the off hand's let-go reach (`chestLetGo`, vr_hitreact_skin.cpp).
+  Tried and dropped (no effect): the body cost unscaled by arm length; no tuck for a close hand; falling back to the old
+  clavicle or the old solve for a cleared arm (the elbow history kept it in).
+- Scan (settled; every kind x class x pose x named phase, 1152 keys; kit `review/rigauto1b/numbers_old_vs_new.txt`,
+  `rigauto1b_compare.py old.log new.log`):
+
+| | keys with problems (official) | big | reach | body | wrist | off-grip | let go | sum reach | sum wrist |
+|---|---|---|---|---|---|---|---|---|---|
+| old | 451 | 224 | 256 | 52 | 58 | 165 | 59 | 1069 u | 998 deg |
+| natural (rigauto1) | 391 | 181 | 211 | 61 | 42 | 136 | 37 | 905 u | 778 deg |
+| natural (rigauto1b) | 345 | 188 | 154 | 61 | 38 | 132 | 31 | 838 u | 725 deg |
+| stances old / natural | 58 / 36 | 20 / 21 | 31 / 12 | 11 / 12 | 5 / 4 | 21 / 13 | 8 / 0 | 47 / 23 u | |
+| strikes old / natural | 90 / 54 | 35 / 16 | 76 / 37 | | 11 / 6 | | | 197 / 104 u | |
+
+  10 keys clearly worse (rigauto1: 21 on the settled scan), 174 clearly better. Stances still measured worse: death knight
+  Rifle Aim (right hand 2.0 u, cleared: its skin in the torso whatever the elbow), death knight Chainsaw Carry (1.2 u,
+  was 1.9), enforcer Launcher Aim (the free off hand 4 u short of its free place, the launcher's grip out of reach both
+  ways). The others: Melee2 Pickup (AD knights), knight Melee2 Diagonal wind-up, knight Sprayer Bayonet, death knight
+  Sprayer Pickup / Melee2 Backhand blow / Fists Jab follow-through.
+- **Default stays 0**: three stances still measure worse (none visibly in the sheets). For him: Display > Natural Arms on,
+  look at the death knight's Rifle Aim and Chainsaw Carry and the enforcer's Launcher Aim; if they read fine, flip the default.
+- Contact sheets (`vr_rigstudio_qol shot <class> <pose> <phase> <natural>` queued, then `shots`): one screenshot per
+  humanoid (the subject, then the grid), framed on it from 25 deg off its front (`shotYaw`, `shotDist` 66, `shotFocusUp`),
+  each line `rigqol shot N ent E kind K: ...`; kit `review/rigauto1b/rigauto1b_compose.py console.log shotsdir outdir`
+  lays a sheet per stance: a column per kind, old above natural, each cell labelled. Kit `review/rigauto1b/sheet_*.png`:
+  Rifle Carry and Aim, Pistol, Launcher and Laser Cannon Aim, Two-Handed Melee Carry, Chainsaw Carry, Widowmaker Run.
+- Files: `vr_agarms.cpp/.hpp`, `vr_hitreact_skin.cpp`, `vr_rigstudio_qol.cpp`.
 ## Death Studio: armed humanoids, their guns kept dying and last shots (deathstudio2) (branch agent/deathstudio2, 2026-12-03)
 
 - **Subjects:** after the plain monsters, the toolgun's armed kinds (Armed Humanoid page: grunt, enforcer, knight, death
