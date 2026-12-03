@@ -51,6 +51,10 @@ With a second VR player: you break open your super shotgun and he hits up under 
 Take a bayonet off a shotgun and hold the loose bayonet in your hand; stab a grunt with it: it stays in him and your hand keeps hold of it; pull back and it comes out in your hand. {tags:vr,weapons} {test:attach_bayonet}
 Throw a loose bayonet into a grunt (or stab one in and let go), then grab it again: your hand holds it stuck in him (it does not jump into your hand while still drawn in him); pull back and it comes out. {tags:vr,weapons} {test:attach_bayonet}
 Pick up a weapon lying on the floor by hand: the hand gives a short buzz as it takes it. {tags:vr,weapons} {test:attach_bayonet}
+Hold a gun two-handed with the gun in your off hand and pull the main hand's trigger near the ammo pouch: nothing is taken from the pouch while that hand steadies the gun. {tags:vr,weapons,reload} {test:sysauditb2}
+Drop a nailgun at your feet, then reach to the ammo pouch with your empty hands: it gives nailgun magazines, not the last ammo it gave. {tags:vr,weapons,reload} {test:sysauditb2}
+Throw a loose bayonet point first at a grunt: it hits as a blade (sticks, can take a head) as a thrown dagger does. {tags:vr,weapons} {test:sysauditb2}
+Throw an axe or a loose bayonet hard through a hanging climbable rope: it cuts the rope where the blade meets it. {tags:vr,weapons,ropes} {test:sysauditb2}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
