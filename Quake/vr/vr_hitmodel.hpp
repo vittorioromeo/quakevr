@@ -149,7 +149,7 @@ bool anchorFrame(edict_s* ent, int tri, float u, float v, glm::vec3& point, glm:
 
 // (embedfix2) What a blade stuck at triangle `tri` of `ent`'s model follows when the model has a rig (a ragdoll's, a
 // rig's: ragdoll::rigFor): its bone, as three of that bone's own vertices spread across it (`verts`: the nearest to
-// the triangle, the farthest from it, the farthest from their line; only those wholly on the bone when the skin is
+// the triangle, the farthest from it, the farthest from their line; only those mostly on it (3/4) when the skin is
 // blended; not a loose bone, a gun dropped as he dies: the nearest bone of the body). A part of the skeleton turns as
 // the bone does, where one small triangle twists with the skin round it (a flung corpse's carried a blade up to 28
 // units out of it). `at` (optional): the blade's point, in the body: the bone nearest it instead (a point-first blade
