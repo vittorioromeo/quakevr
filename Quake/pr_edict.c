@@ -382,6 +382,28 @@ static ddef_t *ED_FindRulesetKeyField (const char *keyname, ddef_t *ours)
 // QVR: a map key naming a function the progs lacks (Dwell's d2end: "think" "bmodel_vanish", a function of Dwell's own
 // progs) is skipped with a warning, once a name, not a Host_Error that ends the map (DWELL.md 6).
 static char ed_missingfunction[64];
+
+// QVR BEGIN: functions a released build's save can name that the game has since renamed
+// QVR: functions a released build's save can name that the game has since renamed (upgrade11: 1.1.0's saves in 1.2;
+// Misc/quakevr/upgrade11_test.sh). AD's delayed monsters (AD_MonsterPrepare) became every ruleset's (VR_SF_*, Dwell
+// P1b): a 1.1 AD save's monsters still waiting for their trigger lost their "use" and never appeared. The Mjolnir's
+// own pain frames went with its third-person model (f5dd639e1): the plain ones.
+static const struct { const char *from, *to; } ed_renamedfunctions[] = {
+	{"AD_MonsterActivate", "VR_SF_MonsterActivate"},
+	{"AD_MonsterRunStart", "VR_SF_MonsterRunStart"},
+	{"player_hampain1", "player_pain1"}, {"player_hampain2", "player_pain2"}, {"player_hampain3", "player_pain3"},
+	{"player_hampain4", "player_pain4"}, {"player_hampain5", "player_pain5"}, {"player_hampain6", "player_pain6"},
+};
+
+static const char *ED_RenamedFunction (const char *name)
+{
+	size_t i;
+	for (i = 0; i < countof (ed_renamedfunctions); i++)
+		if (!strcmp (name, ed_renamedfunctions[i].from))
+			return ed_renamedfunctions[i].to;
+	return NULL;
+}
+// QVR END
 // QVR END
 
 /*
@@ -1531,6 +1553,15 @@ const char *ED_ParseEdict (const char *data, edict_t *ent)
 			q_snprintf (renamed, sizeof (renamed), "%s%s", VR_Rules_KeyPrefix (), com_token);
 			q_strlcpy (com_token, renamed, sizeof (com_token));
 		}
+		// QVR BEGIN: an older build's save names a function by its old name (ed_renamedfunctions)
+		if ((key->type & ~DEF_SAVEGLOBAL) == ev_function && !ED_FindFunction (com_token) && ED_RenamedFunction (com_token) &&
+			ED_FindFunction (ED_RenamedFunction (com_token)))
+		{
+			// QVR: an older build's save names a function by its old name (ed_renamedfunctions)
+			Con_DPrintf ("save: %s is %s now\n", com_token, ED_RenamedFunction (com_token));
+			q_strlcpy (com_token, ED_RenamedFunction (com_token), sizeof (com_token));
+		}
+		// QVR END
 		if ((key->type & ~DEF_SAVEGLOBAL) == ev_function && !ED_FindFunction (com_token)) // QVR: see ed_missingfunction
 		{
 			if (q_strcasecmp (ed_missingfunction, com_token))
@@ -1791,12 +1822,14 @@ void ED_LoadFromFile (const char *data)
 			continue;
 		}
 
+		// QVR BEGIN: the start-up trace notes a slow spawn function (startupfast)
 		{
 			double spawnstart = Sys_DoubleTime (); // QVR: the start-up trace notes a slow spawn function (startupfast)
 			ED_CallSpawn (ent, func); // QVR: was SV_ReserveSignonSpace and the spawn function's run (ED_CallSpawn: its hooks)
 			if (Sys_DoubleTime () - spawnstart >= 0.02) // QVR
 				VR_StepSlowCommand (va ("spawn %s", PR_GetString (func->s_name)), Sys_DoubleTime () - spawnstart); // QVR
 		}
+		// QVR END
 
 		// QVR BEGIN: a swapped-in kind whose spawn function removed it (its data short of what its probe said: AD's kinds set
 		// their model later, so a missing model is no sign) is refused on this map (QC VR_Run_KindRefused: the monster count as before it) and the
