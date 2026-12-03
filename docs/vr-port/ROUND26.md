@@ -19163,3 +19163,36 @@ details (counts per section, merged, split, scenes): archive/CHECKLIST_REORG.md,
 - Added `Pattern == 4` (`hoseShade`) to the shared procedural tube shader (`Quake/vr/vr_gfx_gl.cpp`, documented in `Quake/vr/vr_gfx.hpp`): annular corrugated bellows ribs along `TubeRing::along.w` (moves with the hose, never slides), distance-anti-aliased via `fwidth(s)`, desktop GL parallax depth (`#ifndef GL_ES`), per-pixel bumped rib bevels, deep crevice AO, rubber micro-grain/wear, and a subtle broad matte sheen (`pow(N·H, 5) * 0.10`) in place of the old glossy `pow(N·H, 16) * 0.45` plastic highlight.
 - Wired `vr_adtank.cpp` `drawHose` to pass `pattern = h.cord.flat() ? 0 : 4` (applies to carried hoses, world/enemy hoses, and cut stubs while leaving faceted flail chains on pattern 0) and lifted `hoseColour` slightly (`Pyro` `{0.16, 0.10, 0.09}`, `Fumigator` `{0.09, 0.15, 0.09}`) so the matte corrugated ribs and dark crevices read clearly in moody Quake lighting.
 - Verified: `build.sh dagger` `built` (clang-format + `qvr_checks` pass); `vr_multiview_check` 100/0; visual close-up inspection on `vr_scenario enftank` (`hosecorrugate_detail.png`: flamethrower & poison sprayer hoses).
+
+## rocketmodel: the AD rocket soldier's one-use launcher as its own model, in a weapon slot of its own (branch agent/rocketmodel, 2026-12-04)
+
+His ask: the rocket soldier's launcher (WID_ADROCKET, `progs/v_gruntgun.mdl#adv0`, the burst rifle with add-ons until now)
+built from ChatGPT's mockup (review/rocketmodel/mockup.webp), keeping its shape, rusty tube, leather strap on top,
+side magazine and its place, rivets and rings and colouring; the magazine fully closed, the muzzle open and empty, a
+small pistol grip underneath like the other guns'.
+- Misc/quakevr/make_rocketlauncher.py (shares make_fuelguns.py's Build and paints) writes
+  quakevr/progs/vr_rocketlauncher.mdl: 694 triangles, skin 320x272, octagonal parts (a flat facet on top, rivets in the
+  facets' middles). Laid from the mockup's upper side view (K 0.08 units a pixel, the grip's middle at mockup x 795,
+  the tube's line z 7.2), in the AD rifle variants' model space and packed from their corner (nothing past y -6.17:
+  the bell's rim is a little less flared than the mockup's for that). Parts: the open flared bell at the back (dark
+  inside, a plug), its sleeve, the riveted brass rear ring, the tube with faded yellow and red bands, a thin iron band,
+  the riveted brass front ring, the leather cord wrap, the riveted muzzle ring round the open, empty bore (its face the
+  rim); the carry strap over the top on a short chain from a lug on the rear ring to an iron loop on the front ring; the
+  closed magazine on the right side, angled up 19.7 degrees towards the muzzle as in the mockup, a riveted plate with a
+  seam and latch on its face, iron bands round its ends; the pistol grip (the flamethrower's size and rake), a trigger
+  and guard. Its normal map baked as our generated models' (normalmaps.py GENERATED; bake_normals.py).
+- vr_adgunart.cpp: variantFile loads it for #adv0 (the built rifle the fallback when the file is missing); the rocket's
+  FireFeel back-blast at the bell's mouth (-15.6 0 7.2, backwards).
+- Its own Weapon Offsets slot: weapons.txt slot 58 (`#adv0`, vr_wofs_*_59; numSlots / weaponSlotCount / NUM_SLOTS 59):
+  slot 27's values copied, hands 2 (VR_AG_Hands' special case for WID 20 gone: the slot answers), muzzle_av at the open
+  tube's front (37.36 0 7.2), the bayonet mount under the muzzle ring (mnt 35.6, 2.56), the off hand's hotspot on the
+  leather wrap's left side (model point 30.3 4.6 6.2: hs1 -6.422 -1.9701 -0.388, the rifle's hand turn). Slot 27 is
+  `#adv12` (the grenade and plasma soldiers' guns), its values unchanged, so their poses don't move. vr_wofs_version 83
+  (takeRocketSlot83): a config whose slot 27 still names `#adv012` takes the new ID; slot 58 to its defaults.
+- Flat first person: the hold is the slot's x/y/z (shared with VR, the rifle's), so the launcher sits as the rifle did,
+  low at the right, the off hand on the wrap; the mockup's shoulder view would need a flat-only offset (none exists per
+  weapon): left for him (Weapon Offsets slot 59 in VR, or a follow-up).
+- Scene quakevr/scenarios/rocket_soldier_launcher.txt (an armed grunt and AD's rocket soldier holding it, the launcher in
+  your hand, vr_ad_test 73).
+- Review: review/rocketmodel/compare.png (the mockup's side, front, lying and first-person views beside offline renders,
+  the side at the same scale; in-game flat shots), ingame_thirdperson_vr.png, ingame_flat_fp_fire_chase.png.

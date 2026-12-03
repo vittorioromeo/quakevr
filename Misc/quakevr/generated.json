@@ -1316,11 +1316,11 @@
   "source": "Misc/quakevr/src_models/blend/vr_rock5/vr_rock5.blend"
  },
  "quakevr/progs/vr_rocketlauncher.mdl": {
-  "sha256": "4d9e92f73448b0bdca8cbace19aa263bee4a13aa595bac529d31dc5c53c1fd72",
+  "sha256": "9fd06b75771925c9418df89a4fd8d7215bfb76bbb1d4a0aeeffda49f70898ebb",
   "by": "make_rocketlauncher.py"
  },
  "quakevr/progs/vr_rocketlauncher.mdl_0_norm.png": {
-  "sha256": "9fbaac8cbf1e16e2a10c186d25808865407dd5480229169461ea8e2c0e6bf251",
+  "sha256": "40e923a24a12ce7cedafb61f4c30637e42f4d25ed7036efe0bb2762b96c86022",
   "by": "bake_normals.py"
  },
  "quakevr/progs/vr_round_rocket.mdl": {

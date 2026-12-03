@@ -79,8 +79,8 @@ def m_tube(x, y, at):
         band, kind = PAINT_RED, ""
     if band is not None:
         wear = vnoise(x / 3.0, y / 3.0, 43) * 0.7 + hash2(x, y, 44) * 0.3
-        if wear < 0.62:  # (worn off: the rust shows through)
-            p = shade(mix(band, c, 0.25 + 0.35 * wear), 0.9 + 0.2 * hash2(x, y, 45))
+        if wear < 0.74:  # (worn off: the rust shows through)
+            p = shade(mix(band, c, 0.12 + 0.3 * wear), 0.9 + 0.2 * hash2(x, y, 45))
             return edged(p + (kind,), at) if kind else edged(p, at)
     return edged(c, at)
 
@@ -198,16 +198,16 @@ def rocket():
     # top to an iron loop standing on the front ring.
     top_rear, top_front = Z(CY - 60), Z(CY - 58)
     b.abox((X(762), -R(6), top_rear - 0.2), (X(780), R(6), top_rear + R(10)), fg.m_iron)
-    chain = [(771, 62), (786, 52), (801, 44), (818, 38)]
+    chain = [(771, 64), (786, 56), (801, 50), (818, 44)]
     for i in range(len(chain) - 1):
         p0, p1 = (X(chain[i][0]), 0.0, Z(chain[i][1])), (X(chain[i + 1][0]), 0.0, Z(chain[i + 1][1]))
         side = (0.0, 1.0, 0.0) if i % 2 == 0 else (0.0, 0.0, 1.0)
         b.bar(p0, p1, side, R(7), R(2.5), fg.m_iron)
-    strap = [(812, 40), (860, 34), (935, 31), (1010, 33), (1062, 39), (1090, 48)]
+    strap = [(812, 46), (860, 41), (935, 39), (1010, 41), (1062, 46), (1090, 53)]
     for i in range(len(strap) - 1):
         p0, p1 = (X(strap[i][0]), 0.0, Z(strap[i][1])), (X(strap[i + 1][0]), 0.0, Z(strap[i + 1][1]))
         b.bar(p0, p1, (0.0, 1.0, 0.0), R(12), R(4), m_strap)
-    b.bar((X(1094), 0.0, top_front - 0.2), (X(1090), 0.0, Z(43)), (0.0, 1.0, 0.0), R(12), R(4), fg.m_iron)
+    b.bar((X(1094), 0.0, top_front - 0.2), (X(1090), 0.0, Z(50)), (0.0, 1.0, 0.0), R(12), R(4), fg.m_iron)
     # The magazine on the right side (-y): a box angled up towards the muzzle (the mockup's: its upper back corner at
     # (840, 190), 228 pixels long, 76 high, 19.7 degrees), its inner face against the tube's side; the riveted plate
     # closing its outer face; iron bands round both ends.
