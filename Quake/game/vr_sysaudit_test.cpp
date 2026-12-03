@@ -5,6 +5,7 @@
 //           and the flag is down once the blast is over (it stayed up when a victim went past T_DamageDeal: AD's, and
 //           the next bullet counted as a blast)
 //   impactsound (sysaudit2) two things hit in one frame each make their impact sound; one hit again that frame not
+//   statue  (sysaudit2) a Rogue stone knight is stone and bleeds for no hit (one rule: VR_Hit_Statue); a knight armour
 // Written on game_ent.h. A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "decls/combat.h"
@@ -87,6 +88,26 @@ void VR_SysAuditTest_Start ()
 	const bool againA = qc::VR_ImpactSound_Due (hitA, 1.0f) != 0.0f;
 	bi::remove (hitA);
 	bi::remove (hitB);
+
+	// statue: Rogue's stone knight (a knight's death, spawnflags 2) bleeds for no hit and is stone to every hit's
+	// effects (it was armour to the nails' blood puffs); a living knight stays armour and bleeds
+	const Ent statue = bi::spawn (), knight = bi::spawn ();
+	const Ent both[2] = {statue, knight};
+	for (const Ent k : both)
+	{
+		k.set (&qfields::classname, Str::engine ("monster_knight"));
+		k.set (&qfields::flags, 32.0f); // FL_MONSTER
+		k.set (&qfields::th_die, game::Fn (g.knight_die));
+		k.set (&qfields::model, Str::engine ("progs/knight.mdl"));
+	}
+	statue.set (&qfields::spawnflags, 2.0f);
+	const float mStatue = qc::VR_MaterialOf (statue), mKnight = qc::VR_MaterialOf (knight);
+	check (mStatue == 1.0f && qc::VR_Material_Fleshy (mStatue) == 0.0f && qc::VR_Hit_TargetBleeds (statue) == 0.0f,
+	       va ("statue: a stone knight is stone (material %g) and bleeds for no hit", mStatue));
+	check (mKnight == 6.0f && qc::VR_Hit_TargetBleeds (knight) != 0.0f,
+	       va ("statue: a living knight is armour (material %g) and bleeds", mKnight));
+	bi::remove (statue);
+	bi::remove (knight);
 	check (soundA && soundB && !againA,
 	       "impactsound: two things hit in one frame each make their sound, the first one hit again that frame not");
 	bi::remove (a);

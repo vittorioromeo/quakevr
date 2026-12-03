@@ -506,6 +506,12 @@ float VR_MaterialOf (Ent e)
 	{
 		return 4.0f;
 	}
+	// (sysaudit2: a statue (Rogue's stone knights) is stone for every hit, as it bleeds for none: VR_Hit_Statue, the one
+	// rule; it was armour here, so nails puffed blood off it)
+	if (qc::VR_Hit_Statue (e) != 0.0f)
+	{
+		return 1.0f; // VR_MAT_STONE
+	}
 	// if(VR_Hit_Armoured(e)) { return VR_MAT_ARMOUR; }
 	t0 = qc::VR_Hit_Armoured (e) != 0.0f;
 	if (QI (t0))

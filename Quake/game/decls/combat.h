@@ -41,6 +41,7 @@ float VR_Corpse_PositionalFactor (game::Ent);
 float VR_Hit_Class (game::Ent, game::Ent);
 float VR_Hit_Bleeds (game::Ent, game::Ent);
 float VR_Hit_TargetBleeds (game::Ent);
+float VR_Hit_Statue (game::Ent); // (combat.cpp, sysaudit2; C++ only, no table line)
 float VR_Hit_ShotKind (game::Ent, game::Ent, float);
 float VR_Hit_BlowKind (game::Ent, game::Ent, float);
 float VR_Corpse_Damage (game::Ent, game::Ent, game::Ent, float);
