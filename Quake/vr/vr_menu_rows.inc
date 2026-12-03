@@ -2153,6 +2153,55 @@ QVR_TOGGLE(vr_agrunt_ragfire,
            "arm reaches towards you, lying it lifts its torso and turns its head to you, and it fires when its muzzle "
            "points near you, slower and less accurate. Never "
            "a big, explosive or melee weapon. Grab its gun to take it (vr_agrunt_ragfire).")
+QVR_TOGGLE(vr_agrunt_deathgun,
+           "Hold Their Gun Dying",
+           "One dying an ordinary death keeps its gun in its hand a while as it falls, then lets go (sooner hitting "
+           "the floor hard). Sudden deaths drop it at once: an explosion, a headshot or beheading, gibbed, its gun "
+           "arm cut off. Grab the gun from a dead hand to take it at once. Off: it drops its gun as it dies "
+           "(vr_agrunt_deathgun).")
+QVR_SLIDER(vr_agrunt_deathgun_hold_min,
+           "Dying Hold: Least Time",
+           0.f,
+           5.f,
+           0.1f,
+           "%.1f s",
+           ext(0.f, 30.f),
+           "Its gun hand holds on at least this long after it dies (vr_agrunt_deathgun_hold_min).")
+QVR_SLIDER(vr_agrunt_deathgun_hold_max,
+           "Dying Hold: Most Time",
+           0.f,
+           5.f,
+           0.1f,
+           "%.1f s",
+           ext(0.f, 30.f),
+           "... and at most this long: a random time between the two (vr_agrunt_deathgun_hold_max).")
+QVR_SLIDER(vr_agrunt_deathgun_shots_chance,
+           "Last Shots: Chance",
+           0.f,
+           1.f,
+           0.05f,
+           "%.2f",
+           ext(0.f, 1.f),
+           "The chance one dying with a loaded gun squeezes off a few last shots as it falls, wildly off its target: "
+           "they can still hurt you or other monsters. Never a melee weapon or an empty gun "
+           "(vr_agrunt_deathgun_shots_chance).")
+QVR_SLIDER(vr_agrunt_deathgun_shots,
+           "Last Shots: Most",
+           1.f,
+           8.f,
+           1.f,
+           "%.0f",
+           ext(1.f, 30.f),
+           "Its last shots: one to this many (vr_agrunt_deathgun_shots).")
+QVR_SLIDER(vr_agrunt_deathgun_wild,
+           "Last Shots: Wildness",
+           0.f,
+           90.f,
+           1.f,
+           "%.0f deg",
+           ext(0.f, 180.f),
+           "Its first last shot this far off at most, each next one half again wilder; the muzzle follows its "
+           "falling arm, with no aim correction (vr_agrunt_deathgun_wild).")
 QVR_TOGGLE(vr_agrunt_parry,
            "They Parry",
            "One holding a weapon defends against a melee blow as you do: seeing it coming it raises and angles its "

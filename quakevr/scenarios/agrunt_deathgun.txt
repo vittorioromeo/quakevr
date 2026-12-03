@@ -1,0 +1,15 @@
+# agrunt_deathgun: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Armed grunts dying with their gun in hand, some firing last shots (god)
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+give "Grenade Launcher" off
+spawn "Armed Grunt: Shotgun" 160 -80
+spawn "Armed Grunt: Shotgun" 160 0
+spawn "Armed Grunt: Nailgun" 160 80
+spawn "Armed Grunt: Shotgun" 320 -120
+spawn "Armed Grunt: Super Nailgun" 320 120
+cvar vr_agrunt_deathgun_shots_chance 1
+cvar developer 1
+hint Shoot them dead one by one: each falls still holding its gun, fires one to four wild last shots, then lets go about a second later. A grenade kill, a headshot or a gib drops the gun at once; grab a gun from a dead hand to take it at once.

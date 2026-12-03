@@ -4616,6 +4616,7 @@ void VR_AGTest_Frame ()
 			qc::VR_Test_VerdictPart (Str (QI (bi::sprintf (qstr::test_g_over, G->vr_agt_running).bits ())));
 			// vr_agt_running = 0;
 			G->vr_agt_running = 0.0f;
+			qc::VR_AG_DeathGunTestsEnd (); // (deathgun as it was: vr_armedgrunt_deathgun.cpp)
 			// if(vr_agt_was_undrawn)
 			if (G->vr_agt_was_undrawn != 0.0f)
 			{
@@ -4634,6 +4635,7 @@ void VR_AGTest_Frame ()
 	}
 	// vr_agt_running = t;
 	G->vr_agt_running = t;
+	qc::VR_AG_DeathGunTestsBegin (t); // (the tests before deathgun count weapons falling as one dies: it off but for 271)
 	// if(!vr_agt_player)
 	if (!G->vr_agt_player)
 	{
@@ -5204,6 +5206,12 @@ void VR_AGTest_Frame ()
 	if (t == 258.0f)
 	{
 		qc::VR_AGGB_Frame ();
+		return;
+	}
+	// else if(t == 271) { VR_AGDG_Frame(); } // (deathgun: a dying grunt holds its gun through an ordinary death, last shots, then lets go; sudden deaths drop it at once: vr_armedgrunt_deathgun_test.cpp)
+	if (t == 271.0f)
+	{
+		qc::VR_AGDG_Frame ();
 		return;
 	}
 	// else if(t == 259) { VR_AGGG_Frame(); } // (ghostgun: a downed grunt fires no weapon it does not hold drawn and always gets up: vr_armedgrunt_ghostgun_test.cpp)

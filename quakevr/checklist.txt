@@ -255,6 +255,10 @@ Watch armed grunts with two weapons: they still pair guns with guns and blades w
 ## Survival Arena
 Play the arena a while: it feels good and each new wave starts without a hitch; note anything to improve. {tags:vr,enemies,arena} {test:arena_run}
 Debug > Tools > Arena Wave Editor: build a wave with an armed grunt, dual axes, red armour and infected with shambler, save it, assign it to Normal and play from wave 1: the panel is readable, laser, stick scrolling and panel keys work. {tags:vr,enemies,arena,tools} {test:vrarena_calm}
+Flat-screen or VR: shoot armed grunts dead with the shotgun: each falls still holding its gun on its hand, lets go about one to two and a half seconds later (or as the gun hits the floor hard), and the dropped gun can be picked up with its ammo as before. {tags:vr,flatscreen,enemies} {test:agrunt_deathgun}
+Flat-screen or VR: with last shots at chance 1 (the scene sets it), a dying grunt fires one to four wild shots as it falls, some into the floor or ceiling; they can still hit you or other monsters, and never come from an empty gun or a melee weapon. {tags:vr,flatscreen,enemies} {test:agrunt_deathgun}
+Flat-screen or VR: kill a grunt with a grenade, a headshot or a gibbing blow: it drops its gun at once, as before. {tags:vr,flatscreen,enemies} {test:agrunt_deathgun}
+VR: grab the gun from a dead grunt's hand while it still holds it: it comes into your hand at once. Settings: Combat > Armed Grunts > "Dying With Their Gun". {tags:vr,enemies} {test:agrunt_deathgun}
 
 [13. VR: Multiplayer and splitscreen]
 ## With a second VR player

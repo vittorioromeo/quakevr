@@ -3381,6 +3381,11 @@ struct qfields
 	float vr_dmgflags; // 4398: sysdmg: what its hits are (dmgf:: flags, vr_dmgflags.h; a burn, AD's flame): VR_Hit_InflictorFlags
 	float vr_climbable; // 4399: sysprefs2 (A Loco 9): the climbing capability, set at spawn: 1 a rope (vr_rope, vr_chain), 2 a pole (vr_pole), 3 a pole drawn by another entity's model (a mod's rope: misc_rope); the engine's ropes are made from these (vr_climbrope.cpp climbable)
 	float vr_eshove_kind; // 4400: syshands2: a shover's kind (0 the soldiers' and the enforcer's, 1 the vore's: vr_enemyshove.cpp)
+	float vr_ag_dg_until; // 4401: deathgun: a dying armed humanoid's gun hand lets go at this time (0: not holding; vr_armedgrunt_deathgun.cpp)
+	float vr_ag_dg_since; // 4402: deathgun: when it died holding its gun
+	float vr_ag_dg_shots; // 4403: deathgun: its last shots still to come
+	float vr_ag_dg_next; // 4404: deathgun: when its next last shot is due
+	float vr_ag_dg_fired; // 4405: deathgun: its last shots so far (each wilder)
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)
