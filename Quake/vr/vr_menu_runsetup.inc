@@ -263,66 +263,17 @@ za::Vector<Item> pageRunSetup()
     return items;
 }
 
-// vrstart's Next Run panel's lines over its rows: what starts it, then the run as picked (runsetup::summary, the
-// difficulty left out: the start map's halls choose it), wrapped at a part's " / " into runSetupHubLines lines of
-// runSetupHubColumns at most (always that many: the panel's size the same whatever is picked; the last one "..." when
-// the summary is longer still).
-constexpr int runSetupHubLines   = 3;
-constexpr int runSetupHubColumns = 28;
-
-const char* runSetupHubLine(int line)
-{
-    if (line == 0)
-    {
-        return "Walk into the portal to start:";
-    }
-    const char* all = runsetup::summary(true, false);
-    if (!all[0])
-    {
-        return line == 1 ? "The standard run" : "";
-    }
-    // Line `line`'s part of the summary: whole parts, as many as fit.
-    const char* p = all;
-    for (int l = 1; l <= runSetupHubLines; l++)
-    {
-        while (*p == ' ' || *p == '/')
-        {
-            p++;
-        }
-        int len = static_cast<int>(strlen(p));
-        if (len > runSetupHubColumns - 4)
-        {
-            int cut = runSetupHubColumns - 4; // (room for " /" or " ...")
-            while (cut > 0 && strncmp(p + cut, " / ", 3) != 0)
-            {
-                cut--;
-            }
-            len = cut > 0 ? cut : runSetupHubColumns - 4;
-        }
-        if (l == line)
-        {
-            const bool more = p[len] != 0 && l == runSetupHubLines;
-            return va("%.*s%s", len, p, more ? " ..." : (p[len] ? " /" : ""));
-        }
-        p += len;
-    }
-    return "";
-}
-
 // The page vrstart's Next Run panel shows (func_vr_worldui "Next Run" left of the hub's teleporter; his words
 // 2026-12-03: the run setup immersive in VR): the Run Setup screen's own rows (runSetupRegistryRows: a choice added to
-// the registry is on both) as the hub's teleporter's screen has them (no Difficulty: the start map's halls), its lines
-// (runSetupHubLine) in place of Start: walking into the portal starts the run (runSetupHubStart). A headset's and a
+// the registry is on both) as the hub's teleporter's screen has them (no Difficulty: the start map's halls), no Start:
+// walking into the portal starts the run (runSetupHubStart). No recap lines over the rows (his words 2026-12-03,
+// runpanel3: "get rid of the recap label under "Next Run", I feel it's redundant"): the rows say it. A headset's and a
 // flat screen's alike (his words 2026-12-03, runpanel2: "enable the new panel in flatscreen mode (not just VR)"): flat
 // play points at it with the view's middle and clicks with attack, as on every world panel.
 za::Vector<Item> pageRunSetupHub()
 {
     runSetup.hubBuiltKey = runsetup::pageKey();
     za::Vector<Item> items;
-    for (int l = 0; l <= runSetupHubLines; l++)
-    {
-        items.pushBack(infoLine(runSetupHubLine, l));
-    }
     runSetupRegistryRows(items, true, true); // (a held row as high as its own: the size kept)
     return items;
 }

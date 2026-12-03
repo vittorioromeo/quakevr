@@ -115,7 +115,10 @@ GATE = dict(x=-1150, y=46)                                                  # th
 # 90 degrees left of the teleporter as one faces it (facing east), used from the portal's step (reach). runpanel2 (his
 # words 2026-12-03: "move it to the platform before the portal, still facing in the same direction"): on the dais, its
 # slab a wing south of the left pillar (that pillar's torch gone to make room), its middle 58 over the portal's floor (its foot clear of the dais)
-RUN_PANEL = dict(x=-1150 - 70, y=46 - 50, z=112 + 16 + 58, width=68, reach=200, menuheight=480)
+# runpanel3 (his words 2026-12-03: "get rid of the recap label ... add more vertical breathing room"): the recap lines
+# gone, menuheight 480 -> 440 spends their room on the rows' spacing (the engine's 640 / menuheight: 1.33 -> 1.45 times
+# Quake's), the panel the same 106 tall (a fit panel: its rows' height times that spacing; 400 would be 117 tall)
+RUN_PANEL = dict(x=-1150 - 70, y=46 - 50, z=112 + 16 + 58, width=68, reach=200, menuheight=440)
 BRIDGE = dict(x0=-868, x1=-436, y=-150, z=112, arch=14, w=96)
 PAVILION = dict(x0=-300, x1=84, y0=-232, y1=40, z=128)
 STAIR2 = dict(cx=84, cy=-96, dx=1, dy=0, zb=56, zt=128, run=16, w=80)
