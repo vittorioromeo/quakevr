@@ -89,6 +89,10 @@ VR: throw a grabbed grunt hard with both hands: a faster throw sends him further
 VR: drop or throw a magazine: it clacks as it lands (a cell tinks) {tags:vr,weapons} {test:vr_systems_test 60}
 Flat-screen or VR: run and jump at a tall stack of crates, a live monster or another player and press jump as you meet it: you wall jump off it (a single low crate is still a ledge to climb) {tags:vr,flatscreen} {test:vr_walljump_ent_test}
 Flat-screen or VR: in a Dimension of the Machine map, a hanging rope (misc_rope) can be grabbed and climbed like a pole, and is not drawn twice {tags:vr,flatscreen,mods} {test:vr_climbable_test}
+VR: with a super shotgun lying on the floor, strike its barrels hard from above: it breaks open (spent shells out); strike them from below: it shuts {tags:vr,weapons} {test:lying_gun_hands}
+VR: grip a lying nailgun's magazine by its end (not the gun's body) and draw back: the magazine comes out into your hand and the gun stays on the floor; gripping the gun's body still picks the gun up {tags:vr,weapons} {test:lying_gun_hands}
+VR: bring a loose bayonet to the muzzle of a shotgun lying on the floor: it snaps on, as on a gun in your hand {tags:vr,weapons} {test:lying_gun_hands}
+VR: open the heavy revolver's cylinder, drop the revolver, then drop rounds into its open cylinder: they load; a shell held at a lying shotgun's port slides in, at a shut super shotgun it taps and stays in your hand {tags:vr,weapons} {test:lying_gun_hands}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
