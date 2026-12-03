@@ -19160,6 +19160,38 @@ Stride (`..._stride` 1.3), Counter-Lean (`..._counterlean` 18), Head Steady (`..
 - Open: the two-handed gun's off hand letting go and regripping (needs the second grip plumbed into the ragdoll drive);
   slopes (none on the maps used); the enforcer off the step still has a frame or two of a foot past the lip (14.9 u).
 
+### testdebt part 2 (2026-12-04)
+
+- **agrunt 74's leak: four real leaks fixed, the test still flips.** Comparing case 1 and case 2 of one batched game
+  (vr_physics_hash, vr_agarms_hash, vr_bench_statehash fields, a creation dump of the ragdoll's drawn bones):
+  - The armed humanoids' client state was kept by entity number past a map: vr_agarms.cpp's Ent and Lod, vr_agbody.cpp's
+    Upper, vr_aglegs.cpp's Ent and Lean, vr_hitreact_arms.cpp's arm poses (ARMPOSE slots: the matching number found
+    first, whatever its time). Each now has a ClientState reset (mem::Reset), so the next map's entity of that number
+    starts fresh. Players could have seen it after a map change or a load: a new grunt eased in from an old one's arms.
+  - The poses' clock (VrMove::poseClock -> .vr_posetime, its readers take differences only) was the process's pose time:
+    a float of a larger time rounds coarser, so the same moves gave other hand speeds (.mh_hdt) by how long the game had
+    run. It now counts from the map's first move (vr_client.cpp poseClockOf, per seat, reset with the client state).
+    A load's first difference can be negative: the melee then falls back to the server's dt, as it does on a wrap.
+  - rig2's latch counted a rig first read during play as "an authored rig's file changed" and reset every armed
+    humanoid's made data at the next spawn: the first map played apart from the ones after it. Only an already
+    latched rig's new generation counts now (Entry::latched).
+  - Left: three 74 runs in one game still give PASS / FAIL 16/21 / PASS, case 2 unchanged by all of the above. Still
+    apart at the map's start: the player's .ammopouchpos/x/y/z, .vr_embed_armpast and .stl_light (client side: the body's
+    hotspots and the light at him). agrunt_74 stays on test_flaky.txt. agrunt 21 passes in the batch (7/0).
+- **ragdoll_stagger "taken": fixed.** `vr_knockdown_test 30` puts the player on a rising monster's riseSpot
+  (vr_box3d_diag_player.cpp); the case uses it in place of the fixed 38 -571 41 the rise no longer chose: "risen, its
+  spot taken: stands 24 units off it", PASS.
+- **agshot (tests 50-59): its checks now count in agtest's tally** (vr_armedgrunt_shot_test.cpp: the nested tally added
+  back after VR_Test_Unnest). That shows a hidden failure: "hand only, the forearm: over 0.2" FAILs in 50-55 (9/1 each);
+  56-59 pass 10/0. Not changed (gameplay; his call).
+- **vr_seat_test with a map loaded:** it crashed (NUM_FOR_EDICT read the client's VM: a ServerVm scope added,
+  vr_seat.cpp). Its 2 failures remain: "seat 4 has none of flat play's / the hands' parts made". With a map loaded, seat 4
+  (never played) has parts 18-21, 23, 27, 33, 34 (FlatPlay on) made: code that loops over all four seats under
+  seat::Scope (139 `Scope ... at(i)` sites) runs flat play's and the hands' per-frame code as seats nobody plays. The
+  rework: those loops over the active seats only (seat::count() / the local seats), or a part lookup that does not
+  make a missing part, site by site; not done here.
+- Tests: agrunt targeted batch (16, 21, 50-59, 74, 75, 93, 97, 99, 200): 50-55 9/1 (the forearm, now counted), the rest
+  pass (74 passed this run); arena 15/15; stagger taken PASS; vr_seat_test 77/2 (was a crash).
 ## Checklist in two sessions, the Session row (branch agent/cltidy3, 2026-12-04)
 
 His ask: a checklist he can run as a flat-screen session and as a VR session, every line easy to test. The sort's
@@ -19187,6 +19219,31 @@ details (counts per section, merged, split, scenes): archive/CHECKLIST_REORG.md,
 - Wired `vr_adtank.cpp` `drawHose` to pass `pattern = h.cord.flat() ? 0 : 4` (applies to carried hoses, world/enemy hoses, and cut stubs while leaving faceted flail chains on pattern 0) and lifted `hoseColour` slightly (`Pyro` `{0.16, 0.10, 0.09}`, `Fumigator` `{0.09, 0.15, 0.09}`) so the matte corrugated ribs and dark crevices read clearly in moody Quake lighting.
 - Verified: `build.sh dagger` `built` (clang-format + `qvr_checks` pass); `vr_multiview_check` 100/0; visual close-up inspection on `vr_scenario enftank` (`hosecorrugate_detail.png`: flamethrower & poison sprayer hoses).
 
+### testdebt part 3 (2026-12-04)
+
+- **agshot's forearm check (tests 50-59): the test's aim was off the arm, the game is fine.** Shots meet a hand where
+  disarmhull's two hulls are (the hand's and the forearm's, made of the drawn body's vertices: ROUND23); the test aimed
+  0.7 along VR_AGS_HandLine, the QC's older guess (the drawn grip towards a shoulder from the row table), which no longer
+  runs along the drawn forearm. Hand only at seed 1, n=200, by the share along that line: 0.2 -> 1.9 hand hits a shot,
+  0.35 -> 0.8, 0.5 -> 0.3, 0.7 -> 3.0 (12% disarmed): pellets on either side of the drawn arm. Not agregress's
+  own-weapon skip (3c08a09a2: it skips only weapons the shooter owns; the check already flipped from 2026-11-30's
+  324f74388 run, before it). The shots on the forearm now aim at the forearm hull's middle (disarmhull 25 / 26, new: as
+  21 / 22, the forearm's): hand only 0.58 (5.5 hand hits a shot), full volumes 0.60, as ROUND22's design (0.62, 6 hits).
+  50-55 failed and 56-59 passed only by which batch state and rolls each run got: all ten run the same cases
+  (VR_AGS_TestFrame ignores its number). The projectile tests' "on the forearm" (VR_AGPJ_AimAt) keeps the old aim (not
+  looked at here).
+- **pose clock (part 2's poseClockOf): melee, leg sweep and mp unharmed.** run_baseline melee group (empty_melee,
+  fist_alert 4/0, melee_phase 7/0), flatmelee 12/0, decap no FAIL, flatpose 19/3 (the view nudges, the crouch's head,
+  the near plane: not the clock), mp suite 89 verdicts: dedicated 2/3 and rules 15/1 (the environment: server.cfg,
+  the rendezvous host, setting kinds), debugviz 8/1 and debugviz_listen 7/1 ("A draws his disarm volumes along the
+  weapon he draws": fails the same with part 2's engine files back at ccb335d2f, so not this branch; it passed 11-29),
+  beastmp 17/2 then 19/0 after the merge.
+- **agrunt 74:** left on test_flaky.txt. The next lead: the player's .ammopouchpos/x/y/z, .vr_embed_armpast and
+  .stl_light differ between case 1 and case 2 at the map's start (client side: the body's hotspots and the light at
+  him); find what keeps them across vr_test_reset and reset them with the client state, then 74 three times in one game.
+- **vr_seat_test with a map:** 77/2 as written up in part 2 (seat 3, the fourth, gets flat play's and the hands' parts
+  made by all-seat loops); the rework not done.
+- Tests (merged origin/next 8b8e47a77): alone 3x: agrunt 21 7/0, 50-59 10/0 each, stagger taken PASS, vr_seat_test 77/2; agrunt targeted batch (16, 21, 50-59, 74, 75, 93, 97, 99, 200) all PASS (74 too); arena 15/15 (arena_6 rerun alone: a run.sh beside it in the same tree shares its log).
 ## rocketmodel: the AD rocket soldier's one-use launcher as its own model, in a weapon slot of its own (branch agent/rocketmodel, 2026-12-04)
 
 His ask: the rocket soldier's launcher (WID_ADROCKET, `progs/v_gruntgun.mdl#adv0`, the burst rifle with add-ons until now)
@@ -19223,6 +19280,28 @@ small pistol grip underneath like the other guns'.
   vr_ad_test 70 on e1m1 (each AD gun fired at a target) 8/0; run_baseline --targeted: agrunt and arena green but
   agrunt_21 tugsway (passes alone: a flake); suite reload fails 22-23 the same on origin/next 178656551 (the nail
   guns' magazine pulls: not this change).
+- Polish (his note: "it looks very different from the mockup, especially the main body"): the mockup's side view
+  measured (scratch rm_measure.py: silhouette heights per column, flat to flat on an octagon; region colours, mean and
+  darkest/lightest fifths) and the model redrawn to it: the tube thick (corners R 63 px, 117 flat to flat as the
+  mockup's), the bell's mouth as wide as the pack corner allows (y 6.16: 3 % under the mockup's), brass collars proud
+  of the tube (74/70 px) with big rivets (0.45 units, twice the texel density on collars, magazine and loops), the
+  leather wrap seven real ridges, a wide flat strap (2.7 units) on an iron loop and two chain links behind and an iron
+  loop in front, a bigger magazine (240 x 86 px) of dark iron with a raised riveted frame round its closed plate, the
+  grip dark. Paint redone from the samples: smooth mottling (no texel noise), dark pits, rust blotches, few distinct
+  bands (a wide yellow one by the rear collar, a red one with thin yellow edges, a narrow yellow-red-yellow stripe
+  before the front collar). The skin's palette for this gun lets in the warm grey-browns (beige 160..175, the darker
+  skin-tone browns 112..127: the mockup's tube is 0x5f4b3b) and leaves out the olives; brass, paint and leather keep
+  make_fuelguns.py's set (kind "b"). Region means against the mockup's (side render at its scale, mean RGB): tube
+  0.32 0.24 0.18 (0.37 0.29 0.24), wrap 0.30 0.18 0.10 (0.29 0.16 0.09), red 0.38 0.20 0.12 (0.41 0.17 0.13), collars
+  0.41-0.44 (0.42-0.45). 1088 triangles, skin 320x392, its normal map rebaked. Slot 58: the off hand's hotspot on the
+  thicker wrap's side (hs1_y -1.453), the bayonet under the bigger muzzle ring (mnt_z 1.88). The scene has a lying one
+  (spawn "AD Rocket Launcher"). compare.png redone (mockup crops beside renders at the same angle and scale, in-game
+  VR third person, flat first person held and firing, the lying one). Tests again: flattwohand 16/0, vr_ad_test 70
+  8/0, humrepl 65/0 and adrepl 5/0.
+- After grenademodel (slot 59 `#adv1`, slot 27 `#adv2`, vr_wofs_version 84) merged in: both migrations kept (83 hands
+  slot 58 to the rocket launcher, 84 slot 59 to the grenade launcher). The skin takes no greys 1..15 any more (as
+  make_adgrenade.py's: lit up in game they read as white specks); 0 grey texels, region means unchanged. Tests again:
+  flattwohand 16/0, vr_ad_test 70 8/0, humrepl 65/0, adrepl 5/0; compare.png and the in-game shots redone.
 ## adplasmamodel: AD enemy-dropped plasma rifle model & textures (agent/adplasmamodel, 2026-12-03)
 
 - Added deterministic generator `Misc/quakevr/make_adplasma.py` (tracked via `genguard`) building Arcane Dimensions' one-use enemy-dropped plasma rifle (`WID_ADPLASMA`, `progs/v_gruntgun.mdl#adv2` -> `progs/vr_adplasma.mdl`) from `plasma_mockup.jpg`, leaving the reloadable AD Plasma Gun (`v_plasma.mdl#vr`, slot 35) untouched.
@@ -19256,6 +19335,38 @@ Design and numbers: RAGDOLL_GOALS.md section 6, "The off hand (third pass)" and 
   - stagger rates, steady, backpedal, lip, getup, judo, regrip: 59 PASS, 0 FAIL.
   - SP twice: the same `vr_physics_hash` (655dde658db94bb4 / 7c467b17dbb53ab9) and the same outcome.
   - Listen server: the same outcome and steps, with a different hash, as before.
+## The grenade soldier's launcher as its own model (branch agent/grenademodel, 2026-12-04)
+
+His ask: AD's grenade soldier's launcher (WID_ADGRENADE, `progs/v_gruntgun.mdl#adv1`, the burst rifle recoloured) built
+from his accepted mockup (review/grenademodel/mockup.webp), with his rocket-mockup rules: an empty muzzle, nothing
+showing through an opening, a small pistol grip under it like the other guns.
+- `Misc/quakevr/make_adgrenade.py` (new; make_fuelguns.py's Build and paint reused, its quantizer without the olive
+  greens and blues): an 8-sided faceted barrel with a thick riveted brass muzzle ring and an octagonal bore closed by a
+  sooty cap deep inside (dark, empty), a riveted collar, a drum with a chipped red band and a riveted back ring, a riveted
+  strap under it, the square carry handle (two arches and a rail), the chamfered rear block with a block on top, the
+  skeleton stock (riveted arm, top bar, butt plate, lower bar) with a red-brown wrapped grip angled under it, the small
+  pistol grip and a trigger. 578 triangles, one 320x392 Quake-palette skin. Normal map: `bake_normals.py vr_adgrenade.mdl`
+  (it is in normalmaps.py's GENERATED list now) -> `quakevr/progs/vr_adgrenade.mdl_0_norm.png`.
+- Its own weapon slot, as rocketmodel's 58: weapons.txt slot 59 (`#adv1`, vr_wofs_*_60; numSlots / weaponSlotCount /
+  weapons_data.py NUM_SLOTS 60), slot 27's values with its own anchors: muzzle_av 24.02 0 8.08 (the open muzzle ring's
+  middle), the bayonet mount mnt_x 23.72 mnt_z 1.71 (under the ring, outside the bore: confirmed in a close eyeshot);
+  slot 27 is `#adv2` (the plasma soldier's gun alone, its values unchanged). vr_wofs_version 84 (takeGrenadeSlot84): a
+  config whose slot 27 still names `#adv12` or `#adv012` takes the new ID; slot 59 starts at its defaults.
+- The mockup's own stubby proportions (KX 0.09 along, KR 0.086 across): the pistol grip about the origin (bottom z -4)
+  as the burst rifle's, the barrel's line z 8.08, the mouth's face x 24.12; packed from the variants' corner, so the
+  muzzle ring's flats are 6 from the axis. The skin has no greys (lit up, they were white specks) and no one-texel pits.
+- `vr_adgunart.cpp` `ownModelFile`: Grenade -> `progs/vr_adgrenade.mdl` (variantFile loads it, VR_ModelSkinName finds its
+  normal map; without the file the old built variant stands in). Scene `quakevr/scenarios/ad_grenade_launcher.txt` (two
+  grunts holding it, in your hand: vr_ad_test 74).
+- Tests: vr_ad_test 70 (e1m1, `vr_mock_hand main 0.25 1.20 -0.40 70 0 0` first) 8/0; humrepl (219) 65/0;
+  flattwohand_test.sh 16/0 (adv1 held two-handed); arena 20/20. `vr_ad_test 81` (`+grabmain; vr_ad_test 81; -grabmain`
+  on e1m1) 7/4 and the same 4 (AD weapons 309-311, 316 "not made", their scope cvars) on origin/next 9c82d472b: not this
+  change. `vr_ad_test 72` has no verdict: it prints each soldier gun's model and numbers.
+- Open: flat play holds it at the slot's x/y/z (shared with VR), low at the right, not centred as in the mockup's
+  first-person view (no flat-only offset per weapon, as rocketmodel noted).
+- Review: review/grenademodel/compare.png (mockup crops beside offline renders: side, top, front, 3/4),
+  ingame_flat_fp_firing.png (the flash and grenade at the muzzle), ingame_vr_fp_mount_muzzle_grunts.png,
+  ingame_vr_side_muzzle_closeup.png, ingame_vr_grunts_bayonet.png.
 ## poisonhosefix: gun-anchored hose corrugation & subtle olive-green metallic tint for poison sprayer (agent/poisonhosefix, 2026-12-03)
 
 - **Hose corrugation anchor** (`Quake/vr/vr_adtank.cpp`): in `drawHose`, reversed `TubeRing::along.w` (`totalLen - r.along.w`) for non-flat hoses before upload so `s = 0` is anchored at the gun inlet fitting instead of the back tank. As the carried hose dynamically pays out/retracts through the hip/shoulder clip (`lenB`), corrugation ridges, grain, and wear stay locked to the hose material near the gun instead of crawling along it.

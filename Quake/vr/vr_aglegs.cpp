@@ -28,6 +28,7 @@
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_geom.hpp"
+#include "vr_mem.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -172,6 +173,21 @@ struct AglegsState
     LeanStats leanStats;
 };
 AglegsState aglegsState;
+
+// The client's state cleared (cl_entities and cl.time start over): each entity's legs and lean forgotten (kept by
+// entity number: the next map's entity of that number took them on; vr_agarms.cpp's clearEnts).
+void clearEnts()
+{
+    for (Ent& e : aglegsState.ents)
+    {
+        e = Ent{};
+    }
+    for (Lean& l : aglegsState.leans)
+    {
+        l = Lean{};
+    }
+}
+mem::Reset aglegsClientStateReset{"aglegs", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clearEnts}; // seat-shared: a registration
 
 [[nodiscard]] glm::vec3 norm(const glm::vec3& v, const glm::vec3& fallback)
 {

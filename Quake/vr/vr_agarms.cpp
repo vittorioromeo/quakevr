@@ -43,6 +43,7 @@
 #include "vr_main.hpp"
 #include "vr_portals.hpp"
 #include "vr_tracy.h"
+#include "vr_mem.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -292,6 +293,22 @@ struct State
     int                msgN{0};
 };
 State state;
+
+// The client's state cleared (a map, a load, a disconnect: cl_entities and cl.time start over): each entity's arms and
+// last solve forgotten. Kept by entity number, the next map's entity of the same number took the old one's on (its
+// grips, eases, solve), so its arms (and a ragdoll made from them) began elsewhere: agrunt 74 in a batch (testdebt).
+void clearEnts()
+{
+    for (Ent& e : state.ents)
+    {
+        e = Ent{};
+    }
+    for (Lod& l : state.lods)
+    {
+        l = Lod{};
+    }
+}
+mem::Reset agarmsClientStateReset{"agarms", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clearEnts}; // seat-shared: a registration
 
 // vr_agarms_hash: `n` bytes at `p` into hash `h` (FNV-1a).
 void hashBytes(unsigned long long& h, const void* p, int n)

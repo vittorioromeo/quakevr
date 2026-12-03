@@ -54,7 +54,10 @@ struct qgv_vr_armedgrunt_shot_test
 	int _2271[1];
 	float cvarh_vr_dmg_super_nail; // 2272
 	float cvarh_vr_dmg_super_shotgun; // 2273
-	int _2274[3242];
+	int _2274[1735];
+	float vr_test_pass; // 4009
+	float vr_test_fail; // 4010
+	int _4011[1505];
 	game::Fn SUB_Remove; // 5516
 	int _5517[6842];
 	game::Fn T_MissileTouch; // 12359

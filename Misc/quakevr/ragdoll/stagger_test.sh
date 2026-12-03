@@ -17,8 +17,8 @@
 #           PASS: its stagger begun again from its saved balance, then recovered or down
 #   getup   knocked down (vr_knockdown_test 0) and up (1): the rise's end and the hand-back's gap (units: the ragdoll's
 #           vertices against the animated frame), with vr_ragdoll_active_getup 1 and 0; PASS: handed back, no error
-#   taken   a grunt knocked down and up, the player stepping onto its rise spot as it rises (setpos TAKEN, its spot on
-#           vrfiringrange): PASS: it stands beside him or slumps ("its spot taken"), never inside him
+#   taken   a grunt knocked down and up, the player stepping onto its rise spot as it rises (vr_knockdown_test 30: put
+#           on its riseSpot): PASS: it stands beside him or slumps ("its spot taken"), never inside him
 #   lost    a grunt knocked down and up, a blast (vr_ragdoll_blast_test 200) beside it as it rises: its get-up lost;
 #           PASS: the lapse waits vr_knockdown_retry before the next rise ("lapsed (1 so far)"), it gets up in the end,
 #           at most 3 rises begun
@@ -132,8 +132,8 @@ for c in $CASES; do
     taken)
         # (No stirring while it lies there: at vr_knockdown_stir_rate 12, his default since 948d2c328, it stirs off the
         # spot TAKEN names and rises elsewhere, nothing in its way.)
-        run "$PRE;vr_knockdown_stir 0;vr_test_spawn 0;vr_test_spawn_dist 80;impulse 241;wait40;vr_knockdown_test 0;wait200;vr_knockdown_test 1;wait40;setpos ${TAKEN:-38 -571 41};wait300;setpos 206 -700 41;wait600;toggleconsole;quit" \
-            "getup|handback|knockdown: monster|no room|rror|CRASH" | grep -v "^$\|^exit" > "$OUT"
+        run "$PRE;vr_knockdown_stir 0;vr_test_spawn 0;vr_test_spawn_dist 80;impulse 241;wait40;vr_knockdown_test 0;wait200;vr_knockdown_test 1;wait40;vr_knockdown_test 30;wait300;setpos 206 -700 41;wait600;toggleconsole;quit" \
+            "getup|handback|knockdown: monster|knockdown test|no room|rror|CRASH" | grep -v "^$\|^exit" > "$OUT"
         grep "spot taken\|rises through its\|no room" "$OUT" | cut -c1-140
         verdict $(grep -q "its spot taken" "$OUT" && ! grep -q "rror\|CRASH" "$OUT" && echo 1 || echo 0) "grunt: its spot taken (beside him or slumps)" ;;
     lost)
