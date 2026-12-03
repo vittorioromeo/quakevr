@@ -19219,6 +19219,10 @@ small pistol grip underneath like the other guns'.
   your hand, vr_ad_test 73).
 - Review: review/rocketmodel/compare.png (the mockup's side, front, lying and first-person views beside offline renders,
   the side at the same scale; in-game flat shots), ingame_thirdperson_vr.png, ingame_flat_fp_fire_chase.png.
+- Tests: flattwohand_test.sh 16/0 (adv0: the free hand on the wrap); humrepl_test.sh (vr_ad_test 219) 65/0, adrepl 5/0;
+  vr_ad_test 70 on e1m1 (each AD gun fired at a target) 8/0; run_baseline --targeted: agrunt and arena green but
+  agrunt_21 tugsway (passes alone: a flake); suite reload fails 22-23 the same on origin/next 178656551 (the nail
+  guns' magazine pulls: not this change).
 ## adplasmamodel: AD enemy-dropped plasma rifle model & textures (agent/adplasmamodel, 2026-12-03)
 
 - Added deterministic generator `Misc/quakevr/make_adplasma.py` (tracked via `genguard`) building Arcane Dimensions' one-use enemy-dropped plasma rifle (`WID_ADPLASMA`, `progs/v_gruntgun.mdl#adv2` -> `progs/vr_adplasma.mdl`) from `plasma_mockup.jpg`, leaving the reloadable AD Plasma Gun (`v_plasma.mdl#vr`, slot 35) untouched.
