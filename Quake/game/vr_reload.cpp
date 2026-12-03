@@ -1591,6 +1591,37 @@ void VR_Reload_Impact (Ent self, float xSpeed)
 	const FnFrame frame (fnum::VR_Reload_Impact);
 	float k, t0, t1;
 	int ternary, ternary_77502;
+	// systhrow (sysauditB Reloading 10): a magazine dropped or thrown (not a loose round) sounds as it lands, its kind's
+	// impact (a metal magazine's, a cell's), and hurts a little what it hits hard (the one strike: VR_Thrown_Strike, no
+	// stagger); was silent and harmless. Its thrower spared for a moment after letting go.
+	if (self->vr_ammo_wid != 0.0f && self->vr_ammo_front == 0.0f)
+	{
+		constexpr float soundSpeed = 1.0f; // m/s: a magazine landing slower is silent
+		constexpr float hurtSpeed = 3.0f; // m/s: and hurts above this
+		constexpr float hurtPerSpeed = 1.5f; // damage per m/s over hurtSpeed
+		constexpr float hurtMost = 8.0f; // a magazine's most damage
+		constexpr float throwerGrace = 0.5f; // s
+		if (xSpeed < soundSpeed || G->time < self->vr_ammo_tink + 0.12f)
+		{
+			return;
+		}
+		self.set (&qfields::vr_ammo_tink, G->time);
+		// its kind: a cell (plasma, lava: a light tink, a round's) or a metal magazine (bullets, nails: the impact table's
+		// bash on metal, a round's tink if it has none)
+		const bool cell = self->vr_ammo_aid == G->AID_PLASMA_ || self->vr_ammo_aid == G->AID_LAVA_NAILS_;
+		const Str metal = cell ? qstr::empty : bi::impactsound (3.0f, 9.0f, 0.0f); // VR_MAT_METAL, VR_HIT_BASH
+		const Str s = QCPP_SNE (metal, qstr::empty) ? metal : (cell ? qstr::vr_shell_tink2_wav : qstr::vr_shell_tink1_wav);
+		const float volume = qbi::min_ (1.0f, (0.3f + xSpeed * 0.12f) * qbi::cvar_hget (G->cvarh_vr_reload_volume));
+		qc::sound (self, 0.0f, s, volume, 1.0f); // CHAN_AUTO, ATTN_NORM
+		const Ent hit = G->other;
+		const bool thrower = hit == self->carry_letgo && G->time < self->carry_letgo_time + throwerGrace;
+		if (xSpeed >= hurtSpeed && hit != G->world && hit->takedamage != 0.0f && !thrower)
+		{
+			const float dmg = qbi::min_ (hurtMost, (xSpeed - hurtSpeed) * hurtPerSpeed + 1.0f);
+			qc::VR_Thrown_Strike (self, hit, self->carry_letgo, dmg, 9.0f, 0.0f, xSpeed * qc::VRMetersToUnits ());
+		}
+		return;
+	}
 	// if(self.vr_ammo_wid || self.vr_ammo_front || xSpeed < 0.6 || time < self.vr_ammo_tink + 0.12)
 	t0 = self->vr_ammo_wid;
 	t0 = t0 || self->vr_ammo_front;

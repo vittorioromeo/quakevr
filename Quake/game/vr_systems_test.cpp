@@ -1224,6 +1224,12 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_SysAuditB2Test_Start ();
 	}
+	// (systhrow: one strike for thrown things, NPC throws, the two-hand throw, foe throws, the slam, magazines)
+	// if(ask == 60) // systhrow (vr_systhrow_test.cpp: synchronous, its own verdict)
+	if (ask == 60.0f)
+	{
+		qc::VR_SysThrowTest_Start ();
+	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))
 	{

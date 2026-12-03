@@ -360,29 +360,33 @@ void pruneRagdollsInside()
     return za::anyOf(world->roomRefused.begin(), world->roomRefused.end(), [&](int n) { return n == num; });
 }
 
-// The first player's weapons in its hands and holsters, as one number (a change: prepareHeldGuns again).
+// Every player's weapons in its hands and holsters (seats, remote clients and bots alike, not only player 1's), as one
+// number (a change: prepareHeldGuns again, which collects every player's guns: VR_GunPrep_Collect).
 [[nodiscard]] int heldLoadout()
 {
-    if (svs.maxclients < 1)
+    const FieldOffsets& f   = fields();
+    unsigned            key = 0; // (unsigned: wraps without overflow)
+    for (int n = 1; n <= svs.maxclients; n++)
     {
-        return 0;
+        edict_t* player = EDICT_NUM(n);
+        if (player->free)
+        {
+            continue;
+        }
+        const int ids[] = {static_cast<int>(player->v.weapon),
+                           static_cast<int>(fieldFloatOr(player, f.weapon2, 0.f)),
+                           static_cast<int>(fieldFloatOr(player, f.holsterweapon0, 0.f)),
+                           static_cast<int>(fieldFloatOr(player, f.holsterweapon1, 0.f)),
+                           static_cast<int>(fieldFloatOr(player, f.holsterweapon2, 0.f)),
+                           static_cast<int>(fieldFloatOr(player, f.holsterweapon3, 0.f)),
+                           static_cast<int>(fieldFloatOr(player, f.holsterweapon4, 0.f)),
+                           static_cast<int>(fieldFloatOr(player, f.holsterweapon5, 0.f))};
+        for (const int id : ids)
+        {
+            key = key * 31u + static_cast<unsigned>(id + 1);
+        }
     }
-    const FieldOffsets& f      = fields();
-    edict_t*            player = EDICT_NUM(1);
-    const int           ids[]  = {static_cast<int>(player->v.weapon),
-                                  static_cast<int>(fieldFloatOr(player, f.weapon2, 0.f)),
-                                  static_cast<int>(fieldFloatOr(player, f.holsterweapon0, 0.f)),
-                                  static_cast<int>(fieldFloatOr(player, f.holsterweapon1, 0.f)),
-                                  static_cast<int>(fieldFloatOr(player, f.holsterweapon2, 0.f)),
-                                  static_cast<int>(fieldFloatOr(player, f.holsterweapon3, 0.f)),
-                                  static_cast<int>(fieldFloatOr(player, f.holsterweapon4, 0.f)),
-                                  static_cast<int>(fieldFloatOr(player, f.holsterweapon5, 0.f))};
-    int                 key    = 0;
-    for (const int id : ids)
-    {
-        key = key * 31 + id + 1;
-    }
-    return key;
+    return static_cast<int>(key);
 }
 
 namespace

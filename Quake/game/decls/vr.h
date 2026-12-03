@@ -1986,7 +1986,8 @@ float VR_KdTrig_TestFling (game::Ent, game::Ent, float);
 void VR_KdTrig_TrialThink ();
 void VR_KdTrig_Frame ();
 float VR_FoeGrab_ThrowMassTier (game::Ent);
-float VR_FoeGrab_Throw (game::Ent, float, float);
+float VR_FoeGrab_Throw (game::Ent, float, float, float = 0.0f); // (systhrow: the hands' speed, m/s)
+glm::vec3 VR_FoeGrab_LaunchVel (float, float); // (systhrow: yaw, the hands' speed m/s; C++ only, no table line)
 float VR_FoeGrab_HandOver (game::Ent, game::Ent, float, float);
 float VR_FoeGrab_Lift (game::Ent, float, float);
 float VR_FoeGrab_BreakFree (game::Ent, float, float);
@@ -3038,6 +3039,7 @@ void VR_WpnAnyTest_Start (); // (vr_wpnany_test.cpp: vr_systems_test 43)
 void VR_WpnAnyTest_Frame ();
 void VR_HoldPointTest_Start (); // (vr_holdpoint_test.cpp: vr_systems_test 45)
 void VR_SysAuditTest_Start (); // (vr_sysaudit_test.cpp: vr_systems_test 52; C++ only, no table line)
+void VR_SysThrowTest_Start (); // (vr_systhrow_test.cpp: vr_systems_test 60; C++ only, no table line)
 void VR_BladePropTest_Start (); // (vr_bladeprop_test.cpp: vr_systems_test 56; C++ only, no table line)
 void VR_BladePropTest_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)
