@@ -18170,3 +18170,27 @@ should be no manual reload button whatsoever."
   as a gun lying about (VR_Reload_PropRound; re-seating goes the in-hand way, VR_Reload_HeldFrame's bracket). Knocking
   it out by a hit stays wpnany's (VR_Reload_HitFrame). Test 45 case "magazine": 33/0 (the mock's moves made instant
   for it: vr_mock_hand_glide is timed in real time).
+## bugsweep: the 1.2.0 list's failing tests, part one (branch agent/bugsweep, 2026-12-03)
+
+- **rope_climb_test rope_short / monkey_jump** (regressed between 8dd3ed7ae and 5caf70723): the ropes merge
+  (3e90472c4, ropepush: `vr_rope_shapes` 1), not the four suspects: an empty hand met the rope along its pieces and pushed
+  it out of the grip's reach while reaching for it (both pass with `vr_rope_shapes 0`). Fix: new `vr_rope_hand_push_speed`
+  (120 units/s; Climbing page "Rope Hand Push Speed", after Everything Pushes Ropes): an empty hand (sphere or reach body,
+  not a weapon) slower than it rests against the rope. rope_climb_test 16 plays pass, rope_pump fails 238-239 of 250 with
+  or without the change and with `vr_rope_shapes 0` (not bisected); vr_rope_cut_test 17/0.
+- **climbhands case 0** (rope, 6.02 u/frame back to the grip): jumping off a rope, the let-go hold stayed in the world while
+  the body flew off. A fromGrip pin now carries its hold with the body (`Pin::body`, vr_climb.cpp): 2.31 rope, 1.77
+  ladder; 17/0.
+- **Permanent test pack "vanishing" near coop starts**: not a bug: the coop player spawns onto the pack and picks it up
+  ("You get 5 cells"). Found instead: `vr_toolgun_permanent_test` (and the Debug menu's "Test Permanent Entities", which
+  sets the folder then starts it) wrote its clean start over the shipped `quakevr/permanent/id1/e1m1.ent` when the map
+  had been loaded before `vr_toolgun_permanent_dir permanent_test` (the file's path is the map load's). Both permanent
+  tests now reload unless the loaded path is the test folder's (`testFolderLoaded`); 73/0, the shipped file untouched.
+- **Tests brought to his values**: crawl_test "stick standing" (>190: Walk's 200 since cl_alwaysrun 0); vr_adunshare_test
+  (the crossbow knight's own tuning printed, not failed: 2 keys, 1 stretch, 1 grip differ) 20/0; agrunt 231 tag 804 (his
+  promoted crossbow knight Second grip turned -40 roll: the shove keys' off hand within 4.5) 247/0.
+- **Already passing on next**: prone_test 32/0.
+- **Not done (budget)**: vr_embed_test 47 (11/1: the grunt's sword and dagger point-first kills leave the tip 34-36 units
+  off the torso 4 frames, one over the test's 3, while the body is flung ~100 units: not traced), attach_test,
+  toolgun_panel_test (its script was removed by cleanup2 7808f1573b; restorable from 7808f1573b^), beaststudio,
+  mp_dm_hostile, the flat_* failures.
