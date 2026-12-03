@@ -82,6 +82,7 @@ const glm::vec3 pilotAt{31.2f, 0.f, 5.6f};
 // comes into the fitting at its back (on the tank's line, z 9.1), leaving backwards and a little down.
 // The pyro's flamethrower likewise (review/flamemodel): its hose fitting at its back (z 9.7), its pilot light's pipe
 // along the top of the bell's neck (the model's own flame card there too, the particles flickering over it).
+constexpr const char* plasmaModel = "progs/vr_adplasma.mdl";
 constexpr const char* poisonModel = "progs/vr_poisonsprayer.mdl";
 const glm::vec3       poisonInletAt{-6.1f, 0.f, 9.095f};
 const glm::vec3       poisonInletDir{-0.9f, 0.f, -0.44f};
@@ -1808,6 +1809,21 @@ int variantOf(const char* name)
     return v == EliminatorLegacy ? Centurion : v; // (an older save's eliminator's gun: the centurion's, its twin)
 }
 
+const char* ownModelFile(const char* name)
+{
+    switch (variantOf(name))
+    {
+        case Plasma:
+            return plasmaModel;
+        case Fumigator:
+            return poisonModel;
+        case Pyro:
+            return flameModel;
+        default:
+            return nullptr;
+    }
+}
+
 byte* variantFile(const char* name, unsigned int* path_id)
 {
     const int variant = variantOf(name);
@@ -1815,10 +1831,9 @@ byte* variantFile(const char* name, unsigned int* path_id)
     {
         return nullptr;
     }
-    if (variant == Fumigator || variant == Pyro)
+    if (const char* model = ownModelFile(name))
     {
         // (its own model; without it, the old recoloured rifle as below)
-        const char* model = variant == Fumigator ? poisonModel : flameModel;
         if (byte* own = COM_LoadMallocFile(VR_ModelFile(model), path_id))
         {
             Con_DPrintf("AD gun model: %s: %s\n", name, model);
