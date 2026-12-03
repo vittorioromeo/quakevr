@@ -324,6 +324,51 @@ vec3 braidShade()
     x *= x;
     return clamp(light * tint * ao + vec3(0.35 * tubeLit.a * x * hh.x), 0.0, 1.0);
 }
+// (hosecorrugate) Pattern 4, a corrugated matte rubber hose: annular bellows ribs placed by the rings' length along it
+// (tubeKey.w: moves with the hose, never slides), bumped per pixel with deep crevice AO, rubber micro-grain/wear, and
+// a subtle broad matte sheen instead of glossy plastic specular.
+vec2 hoseProfile(float f)
+{
+    float x = 2.0 * f - 1.0;
+    float h = sqrt(max(1.0 - x * x, 0.0));
+    return vec2(h, clamp(-2.0 * x / max(h, 0.22), -5.0, 5.0));
+}
+vec3 hoseShade()
+{
+    float r = max(tubeLamp.a, 1e-3);
+    float s = tubeKey.w;
+    float th = atan(worldPos.y, worldPos.x);
+    float pitch = 0.9 * r;
+    float foot = fwidth(s);
+    float ribFade = 1.0 - smoothstep(0.22, 0.60, foot / pitch);
+    float relief = 0.85 * ribFade;
+    float hu = 0.28 * r * relief;
+    vec3 nrm = vec3(cos(th), sin(th), 0.0);
+    vec3 v = normalize(tubeEye - nrm * r);
+#ifndef GL_ES
+    if(relief > 0.0)
+    {
+        float h0 = hoseProfile(fract(s / pitch)).x;
+        float vn = max(dot(v, nrm), 0.35);
+        s -= (v.z / vn) * hu * (1.0 - h0);
+    }
+#endif
+    vec2 hh = hoseProfile(fract(s / pitch));
+    float gv = (hu / pitch) * hh.y;
+    vec3 bent = normalize(nrm - gv * vec3(0.0, 0.0, 1.0));
+    float ao = mix(1.0, 0.24 + 0.76 * smoothstep(0.0, 0.82, hh.x), ribFade);
+    float grainFade = 1.0 - smoothstep(0.15, 0.45, foot / (0.25 * r));
+    float grain = tubeNoise(vec3(nrm.xy * r * 14.0, s * 14.0));
+    float wear = tubeNoise(vec3(nrm.xy * r * 1.4, s * 0.45));
+    float surface = (0.86 + 0.26 * wear) * (1.0 + 0.14 * (grain - 0.5) * grainFade);
+    vec3 crestWear = mix(vec3(1.0), vec3(1.18, 1.15, 1.12), smoothstep(0.65, 1.0, hh.x) * (0.35 + 0.65 * wear) * ribFade);
+    vec3 key = tubeKey.xyz;
+    vec3 light = tubeLit.rgb * max(1.0 + 0.38 * dot(nrm, key) + 0.85 * dot(bent - nrm, key), 0.12) +
+                 tubeLamp.rgb * (0.2 + 0.8 * max(dot(bent, tubeLampDir), 0.0));
+    float nh = max(dot(bent, normalize(key + v)), 0.0);
+    float matte = pow(nh, 5.0) * 0.10 * tubeLit.a * hh.x * (0.7 + 0.3 * wear);
+    return clamp(light * crestWear * surface * ao + vec3(matte), 0.0, 1.0);
+}
 // (ropefray) A cut rope's face (tubeEnd +-1; worldPos.xy across it in radii, tubeKey.w where along the rope) and its
 // loose fibres (2), lit per vertex (`c`): the face's fibre ends speckled, the braid's strands' seams darker (where its
 // grooves meet the face), the skin round its rim darker; a loose fibre a little uneven along it.
@@ -716,6 +761,8 @@ void main()
         result.rgb = cutShade(result.rgb);
     else if(Pattern == 3)
         result.rgb = braidShade();
+    else if(Pattern == 4)
+        result.rgb = hoseShade();
     else if(Pattern != 0)
         result.rgb = clamp(result.rgb * tubePattern(worldPos), 0.0, 1.0);
 #endif
