@@ -56,8 +56,9 @@ At 1 each the death is as it was (the same floats: a multiply by 1).
 
 ## Commands and the test
 
-`vr_deathstudio [open|close|toggle|test|play [cause]|replay|shot <cause> <seconds> [speed]|place <n>|expand [0|1]|set <from|height|dist|camyaw|pitch|bones|weapon|lastshots|armed> <v>|save|reset]`
-(`set armed <k>`: the armed kind k's row, 0 the grunt; `set weapon <code>`; `set lastshots 0|1|2`).
+`vr_deathstudio [open|close|toggle|test|play [cause]|replay|shot <cause> <seconds> [speed]|place <n>|expand [0|1]|set <from|height|dist|camyaw|pitch|bones|weapon|lastshots|armed|cut> <v>|save|reset]`
+(`set armed <k>`: the armed kind k's row, 0 the grunt; `set weapon <code>`; `set lastshots 0|1|2`; `set cut <n>`: the
+Limb cut's cut, 0..7, 7 the head).
 `shot` plays the cause, pauses that long after the blow and takes a screenshot (`deathstudio_shot: taken`).
 
     run.sh <tree> -ExtraArgs "-flatscreenmode" -Script "vr_deathstudio test" -QuitOn "deathstudio: [0-9]+ passed"

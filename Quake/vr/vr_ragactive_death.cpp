@@ -833,7 +833,7 @@ void procBegin(State& s, const Parts& p, const DeathInfo& di, double now)
                               0.3f * glm::length(walked)) *
                              za::clamp(g.force, 0.25f, 4.f);
         const float time   = stepsTime + 0.15f * g.duration;
-        if (beginDyingStagger(s, p, di, way, steps, travel, time, 0.05f + 0.3f * (1.f - h), 0.5f + za::min(k, 1.f), time + 0.5f, now))
+        if (beginDyingStagger(s, p, di, way, steps, travel, time, 0.2f + 0.25f * (1.f - h), 0.5f + za::min(k, 1.f), time + 0.5f, now))
         {
             if (vr_debug_ragdoll.value)
             {

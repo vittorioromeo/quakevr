@@ -2152,6 +2152,10 @@ void studio_f()
         {
             st.lastShots = za::clamp(static_cast<int>(v), 0, 2);
         }
+        else if (!ZA_STRCMP(Cmd_Argv(2), "cut")) // the Limb cut's cut (cutNames: 7 the head; deaths2's strips)
+        {
+            st.cut = za::clamp(static_cast<int>(v), 0, cutCount - 1);
+        }
         else if (!ZA_STRCMP(Cmd_Argv(2), "armed")) // the armed kind `v`'s row (0 the grunt)
         {
             listModels();
@@ -2180,7 +2184,7 @@ void studio_f()
     else
     {
         Con_Printf(
-            "vr_deathstudio [open|close|toggle|test|play [cause]|replay|shot <cause> <s> [speed]|place <n>|expand [0|1]|set <from|height|dist|camyaw|pitch|bones|weapon|lastshots|armed> <v>|save|reset]: "
+            "vr_deathstudio [open|close|toggle|test|play [cause]|replay|shot <cause> <s> [speed]|place <n>|expand [0|1]|set <from|height|dist|camyaw|pitch|bones|weapon|lastshots|armed|cut> <v>|save|reset]: "
             "the Death Studio's flat-screen ImGui window\n");
     }
 }
