@@ -279,6 +279,11 @@ constexpr float  grabHertz     = 8.f;   // the hold's spring (linear; its turn h
 constexpr float  grabLever     = 0.04f; // m: its most torque, the most force at this lever
 constexpr float  grabStuck     = 40.f;  // units: a limb this far from its hand
 constexpr double grabStuckTime = 0.5;   // s: this long is let go of (behind a wall, a door shut on it)
+// A downed one's tug (tugBack): its limb past the hold's let-go this long is torn away; past downTugTear times it, at
+// once. (Its own body, getting up or staggering, swings the held arm about: agrunt 92's held-still hand saw it swing
+// out to 63.2 of 64 units and back on the shipped code, and past 64 on the next build: torn away by a swing.)
+constexpr double downTugStuckTime = 0.2;
+constexpr float  downTugTear      = 1.5f;
 constexpr float handleFollow = 12.f; // 1/s: a blade's handle hold's point on the limb takes the drawn handle's place (what 17)
 
 // A blade's spring's rate (Hz; ragdollTug what 12): Moving: Stiffness, its N per m times Blade Hold Strength (the Hz by
@@ -2342,6 +2347,8 @@ void syncRagdollGrabs(float dt)
         // (A downed one's, tugBack: its body still falling or staggering drags the limb further than a standing one's
         // pinned arm; let go only at the limb grab's own lag, `stuck`.)
         const float tugGo = g.tugBack > 0.f ? za::max(letGo, g.stuck) : letGo;
+        // (A downed one's: torn away once its limb stays past it, or at once far past it: not by one swing of its arm.)
+        const bool downTug = g.tug && g.tugBack > 0.f;
         if (g.blade)
         {
             // (A blade's: how far is the QC's. Its spring's stiffness as tuned now. Staggering, its stance gives way to
@@ -2365,11 +2372,12 @@ void syncRagdollGrabs(float dt)
         }
         else if (glm::distance(held, at) > (g.tug ? tugGo : g.stuck > 0.f ? g.stuck : grabStuck))
         {
-            if (g.farSince < 0.0 && !g.tug)
+            const bool tearNow = g.tug && (!downTug || glm::distance(held, at) > downTugTear * tugGo);
+            if (g.farSince < 0.0 && !tearNow)
             {
                 g.farSince = qcvm->time;
             }
-            else if (g.tug || qcvm->time - g.farSince > grabStuckTime)
+            else if (tearNow || qcvm->time - g.farSince > (downTug ? downTugStuckTime : grabStuckTime))
             {
                 if (vr_debug_ragdoll.value)
                 {
