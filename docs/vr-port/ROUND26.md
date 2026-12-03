@@ -18692,3 +18692,28 @@ Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: B top
   get synthesized hand lines for the directional parry), A Armed 10 part (the vore's special case as a monster field).
   A Armed 9 (AI reload time = the weapon's own reload duration x the cvar) needs a per-weapon duration the game doesn't
   have (the player's reload is physical in VR and uniform in flat): his numbers or a new weapons.txt key first.
+## sysprefs2: climbable as a capability, wall jumps off big things (branch agent/sysprefs2, 2026-12-04)
+Systems audit 1.2, what sysprefs left (review/sysaudit/REPORT.md A Loco 9, A Loco 11, its gaps).
+- **Climbable is a field** (A Loco 9): new game field `vr_climbable` (4398), set at spawn: 1 a rope (VR_Rope_Setup:
+  vr_rope, vr_chain), 2 a pole (vr_pole), 3 a pole drawn by another entity's model. The engine reads it
+  (`climbrope::climbable(e)`: the field, or the classname for a save from before it): makeNew, readParams (pole =
+  cap >= 2), vr_climb.cpp holdEntity; the game's VR_Rope_Is too. `isRopeClass` stays for classnames with no entity yet
+  (the toolgun's panel, permanent entries). MG's `misc_rope` (a static model, floor to ceiling) now spawns a vr_pole with
+  `vr_climbable 3` and owner the rope, from just under what is over it down to the floor: climbed as a pole (it never
+  moves, like the model), `Params::modelled`: not drawn (QVR_SVC_CLIMBROPE flag 128; the client skips it), no solids
+  (the model's rope never blocked), a rope's sounds (material Rope). Not tried in MG1 itself (not in the test base).
+- **Wall jumps off big solid things** (A Loco 11): `pmove::Body::traceWallJump` (default traceWorld); the server's
+  bodies (EdictBody, ClimbBody) use `walljump::wallTrace`: the nearer of the world/brush trace and a MOVE_NORMAL one
+  whose entity `walljump::kicksOff`: a live player or monster, a solid pole's box (vr_pole_solid), a Box3D prop at
+  least `vr_walljump_prop_mass` (15 kg) and `vr_walljump_prop_size` (24 u high and across). `vr_walljump_entities`
+  (1) switches it. The ledge rule: a body has none (always a wall); a prop or pole must rise over his head as a wall
+  does (`WallMet.top`), else it is a ledge to mantle (a 32-unit crate is). The knock off an entity is the stomp's sound
+  (flesh, or the prop's material). New tunables (Movement > Wall Jumps rows: Off Big Things Too, Prop: Least Mass/Size).
+  A remote client's prediction keeps traceWorld: a wall jump off an entity there comes from the server (a correction).
+- menu_paths.txt regenerated (Thrown Weapons / Thrown Props, the new rows).
+- Tests: `vr_walljump_ent_test` (new, vrtesthall) 8/0: kicksOff for a 40 kg 32-unit crate, mass 1000, entities 0, a
+  live/dead player; a flight at the crate's face wall jumps off it at vr_walljump_ledge 0, none at 16 (a ledge).
+  `vr_walljump_test` 63/0. `vr_climbable_test` (new, any map) 10/0: the four spawns' capability, made and sent, the
+  modelled pole unsolid, rope material, flagged. Both in Debug > Tests.
+- Not done (budget): tests for vr_prop_throw_damage_mult, the flat water mantle/rope in game, the A Armed 2 SP gate on
+  a listen server; the mp_predictslide second-run drop reset.
