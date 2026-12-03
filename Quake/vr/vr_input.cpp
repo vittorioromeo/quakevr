@@ -1102,6 +1102,7 @@ void checkBindings_f()
 {
     migrateF10();
     takes::defaultKeys();        // the keyboard's take keys, once, where unbound (vr_takes_keys)
+    voicenotes::defaultKey();    // the keyboard's voice note key (M: +voicenote), once, where unbound (vr_note_keys)
     flatplay::fillPadDefaults(); // a flat-screen gamepad's buttons, once, where the config has none (padflat)
     if (vr_bindings_version.value >= bindingsVersion)
     {

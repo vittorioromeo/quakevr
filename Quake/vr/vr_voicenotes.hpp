@@ -3,7 +3,11 @@
 //
 // Raise the off hand to your mouth, like a radio, and hold its upper face button (Y on Quest
 // controllers) to talk; let go to save. With the hand elsewhere the button does what it is bound to.
-// "+vr_note" does the same from a bound key (the flat screen, a keyboard).
+// "+vr_note" does the same from a bound key (the flat screen, a keyboard). "+voicenote" is the keyboard's
+// hold-to-record key (M by default, bound once where unbound: defaultKey; Key Bindings, Misc): with Voice Notes on, in
+// a headset or on the flat screen (-flatscreenmode), the menu open or closed (Quake/keys.c Key_IsVoiceNote); the flat
+// screen shows "REC" at its top middle (after the note's screenshot) and "Voice note saved" after. Each note's
+// .txt begins with "mode: VR" or "mode: flat-screen". vr_note_test checks it all on a test tone (vr_test_note_tone).
 //
 // Each note is <game dir>/notes/<map>_<date>_<time>.wav (the microphone, 16-bit mono), a .txt
 // beside it with the moment's context (map, position, view, health, armour, ammo, what each hand
@@ -23,6 +27,9 @@ namespace qvr::voicenotes
 {
 
 void init(); // commands
+
+// The keyboard's voice note key (M: +voicenote), once, where unbound and no key has it (vr_note_keys; checkBindings_f).
+void defaultKey();
 
 // Once a frame (VR_BeginFrame): takes the microphone's samples, draws the indicator.
 void frame();
