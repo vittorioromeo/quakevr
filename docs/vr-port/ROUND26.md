@@ -20348,6 +20348,46 @@ His flat-screen notes of 2026-12-03 (brief `menupause`).
 - **Files**: vr_timescale.cpp/.hpp, vr_menupause.cpp/.hpp, vr_flatswim, vr_flatplay (punchClock), vr_menu.cpp,
   vr_menu_settings.inc, vr_menu_internal.hpp, vr_dlss.cpp/.hpp, vr_menuui.cpp/.hpp, vr_worldui.cpp, snd_dma.c,
   vr_api_content.h; review/menupause/ (checklist_sidebar_before.png, checklist_sidebar_labels.png, graphics_rows.png).
+## ropes3: flat rope climb with a blade: its whoosh, the hand on the rope closed, cutting the rope he climbs; MG3's rope (branch agent/ropes3, 2026-12-04)
+
+His flat notes (2026-12-03): no swinging sound with the axe on a rope; the rope hand open; unable to cut the rope he
+climbs; "a Dimension of the Machine level with a rope ... If I press test, nothing happens"; the vrstart lookout ladder's
+hands on the tower's wood; a peg on the lookout for a toolgun rope.
+
+- **No whoosh, no cut (one cause)**: the server's flat climb holds with both hands, the weapon hand too (flat-screen
+  play's climbing hands keep their weapons), so its `QVR_VRBITS0_*HAND_CLIMBING` bit was set: QC took it for a climbing
+  hand (no blows: VR_Melee's `!climbing`, so no `VR_Swish_*` whoosh) and VR_Hand_HeldOff held it off its place (no Box3D
+  reach body: nothing of the axe touched a rope). vr_climb.cpp `flatArmedHand`: a flat climber's hand holding a weapon
+  while the other is empty is not a climbing hand (hideHeldGrips). Both hands armed (vr_climb_free_hand 0): as before.
+- **The open hand**: flatspear's pin lets go of the pole for the rope, so the off hand stopped counting as gripping
+  (view::onFlatPole), and an empty flat hand closes only by its rest's guard, which is relaxed (open) while the other hand
+  holds a weapon (vr_flat_empty_hand_pose 2). vr_view.cpp updateFingerFrames: a flat hand on a climbing hold closes by
+  its drawn share on it (climb::drawnShare), as a headset's climbs with its grip held. The off hand's mean finger curl on
+  the rope: 0.00 before, 0.48 after (view::drawnGripCurl).
+- **Cutting the rope he climbs**: the rope runs down a hand's width in front of his face, beside the crosshair's ray,
+  and an overhead chop comes down along it, never across. vr_flatplay.cpp `ropeSwingAim`: hanging on a rope by the other
+  hand, a weapon's swing is a level side chop at that rope (overheadSwing's top and end: fs().ropeChop/ropeTop/ropeEnd,
+  16 units out on the hand's side to as far across, 8 nearer than the rope, the hand turned level), at the rope's point
+  nearest the crosshair's ray: looking down under the hand (at least 10, at most 30 under it), looking up over it (at
+  most 14: the arm's reach across). Decision (his "decide sensibly"): under the hand he keeps hanging and the end falls;
+  over it he falls holding the part below (cutRope's existing let-go: the holds past the cut carry the loose part). The
+  reach body, a frame behind the strike, met the rope only after it, too slowly to cut (125 units/s, 150 needed):
+  vr_climbrope_touch.inc `riderBlades` sweeps a flat rider's own weapon lines (grip to tip, the server's hand fields, the
+  last frame's to this one's, their far half 3 units round) against his rope, into cutCheck (its speed, sharpAt).
+- **The MG rope (answer to his question)**: it is not Dimension of the Machine (MG1, which has no rope) but Dawn of the
+  Machine (MG3): `misc_rope` in map5 (1168 1008 215, over a deep drop: its floor at -897) and map6 (-528 460 451, floor
+  at 0). MG's own entity (a static rope model, floor to ceiling); sysprefs2 spawns a vr_pole with it (vr_climbable 3,
+  not drawn: the model is the rope), so it climbs as a pole. The line's scene was `ropes` (vrropes, no MG rope): Test
+  loaded our own rope hall, never an MG map. New scene `mg3_rope` (campaign mg3, map6, 40 units west of the rope facing
+  it; placed from the BSP's floor, scratch/ropes3_bspfloor.py; not run: the test base has no MG3). The checklist line
+  should be replaced by cl_lines_ropes3.txt's third.
+- **Tests**: vr_climbhands_test cases 6 and 7 (one a run, vrropes, flat): the axe in the main hand, the off hand drawn on
+  the rope and closed (curl at least 0.45), the swing pitched 25 down cuts under the hand (he hangs), 50 up over it (he
+  falls with the part); climbhands_test.sh checks the whoosh between the case's swing lines (vr_debug_sound_log):
+  climbhands_test.sh 6/0 (vrropes 18/0, vrtesthall 9/0, case 6 6/0 + whoosh, case 7 6/0 + whoosh). flatropecut 5/0,
+  flatmelee4 9/0, vr_rope_flat_test 13/0, vr_rope_hands_test (flat) 12/0. Scene flat_rope_axe.
+- **Not done (budget)**: the vrstart lookout ladder's hands on the tower's wood, and the peg on the lookout for a toolgun
+  rope.
 ## One count of a gun's rounds: the flat toolgun's kept weapon, armed grunts' taken guns (branch agent/ammosync, 2026-12-04)
 
 His notes (2026-12-03, flat): the shotgun out, F7 (toolgun), F7 again (or a holster): the shotgun said 0, a reload's

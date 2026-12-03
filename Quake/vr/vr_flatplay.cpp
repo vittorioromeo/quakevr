@@ -108,6 +108,7 @@
 #include "vr_walljump.hpp"
 #include "vr_flatswim.hpp"
 #include "vr_climb.hpp"
+#include "vr_climbrope.hpp"
 #include "vr_flycam.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_flataimsens.hpp"
@@ -238,6 +239,11 @@ struct FlatState
     // from one pose to the next (a weapon taken, a punch). In the view's frame, so the hands stay locked to the view.
     glm::vec3 local[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     float     hang[2]{0.f, 0.f}; // how far an empty hand has gone to hanging at rest (poseHands)
+    // (ropes3) A weapon's swing hanging on a rope, at that rope (ropeSwingAim): a side chop through it, its windup's
+    // top and its strike's end (world), set each frame of the swing.
+    bool      ropeChop[2]{false, false};
+    glm::vec3 ropeTop[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 ropeEnd[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     float guard[2]{0.f, 0.f}; // that rest's share of the guard (vr_flat_empty_hand_pose: 1 the guard, 0 relaxed), eased
     float crawlHeld[2]{0.f, 0.f}; // crawlarm: how far a hand holding a weapon in one hand joins the crawl (crawlHeldPose), eased
     // The melee parry's guard (vr_flat_parry_*): each hand's linear share of the way into it (0..1; parryShare eases it),
@@ -1378,6 +1384,48 @@ constexpr float         jabThrough = 8.f;
     return org + dir * za::clamp(za::min(hit, reach), 8.f, 96.f);
 }
 
+// (ropes3, his flat note 2026-12-03: "completely unable to cut a rope while I'm climbing it ... I would like to also be
+// able to cut it while I'm climbing it") Hanging on a rope by the other hand, a weapon's overhead swing goes for the
+// rope he hangs on (it passes his face, beside the crosshair's ray, which the swing never met): its point nearest the
+// crosshair's ray, at least ropeCutClear from his hand on it (looking down: under the hand, he goes on hanging from the
+// part above; looking up: over it, he falls holding the part below: vr_climbrope_cut.inc cutRope), at most ropeCutUp
+// over it (the arm reaches no higher across) or ropeCutDown under it.
+// The rope runs down in front of his face and chest, so an overhead chop would come down along it, never across: the
+// swing is a side chop instead (overheadSwing, fs().ropeChop), from ropeChopWide out on the hand's own side to as far
+// across, ropeChopBack nearer than the rope (the blade's head, ahead of the hand, meets it). False: not hanging on a
+// rope by the other hand (the crosshair's point as ever).
+constexpr float ropeCutClear = 10.f; // units along the rope from the other hand's hold, at least
+constexpr float ropeCutUp    = 14.f; // ... at most over it
+constexpr float ropeCutDown  = 30.f; // ... at most under it
+constexpr float ropeChopWide = 16.f; // units the side chop starts out to the hand's side of the rope, and ends across
+constexpr float ropeChopRise = 4.f;  // ... its start over the cut
+constexpr float ropeChopBack = 8.f;  // ... the hand's way nearer than the rope
+[[nodiscard]] bool ropeSwingAim(int h, const hands::State& s, const glm::vec3& aim, glm::vec3& out)
+{
+    const int o = 1 - h;
+    glm::vec3 hold, holdOut, ropeAt, ropeUp;
+    float     thick = 0.f;
+    if (heldIn(h) < 0 || !climb::heldAt(o, hold, holdOut) || !climb::ropeHold(hold) ||
+        !climbrope::clientRopeNearest(hold, 16.f, ropeAt, ropeUp, thick))
+    {
+        return false;
+    }
+    glm::vec3 org, dir;
+    crosshairRay(s, aim, org, dir);
+    // The rope's line (ropeAt + ropeUp x) nearest the ray (org + dir t).
+    const glm::vec3 w  = ropeAt - org;
+    const float     uu = glm::dot(ropeUp, ropeUp), ud = glm::dot(ropeUp, dir), dd = glm::dot(dir, dir);
+    const float     den = uu * dd - ud * ud;
+    float           x   = den > 1e-4f ? (ud * glm::dot(w, dir) - dd * glm::dot(w, ropeUp)) / den : 0.f;
+    if (za::fabs(x) < ropeCutClear)
+    {
+        x = dir.z > 0.f ? ropeCutClear : -ropeCutClear; // (on the hand: over it looking up, else under it)
+    }
+    x   = za::clamp(x, -ropeCutDown, ropeCutUp);
+    out = ropeAt + ropeUp * x;
+    return true;
+}
+
 // A weapon's overhead swing (vr_flat_swing; his notes 2026-11-10, replacing the fist's straight throw for anything
 // held): the hand goes up over the head (vr_flat_swing_raise_fwd / _up / _out: off the eye) with the weapon turned up
 // (vr_flat_swing_raise_pitch, and _raise_yaw / _raise_roll), waits a moment there, and comes down round the shoulder to
@@ -1428,9 +1476,14 @@ constexpr float         jabThrough = 8.f;
     const float raiseOut = offset(set.raiseOut) +
                            (twoFist ? za::clamp(vr_flat_overhand_2h_raise_out.value, -12.f, 12.f) : 0.f);
     const float endOut = offset(set.endOut) + (twoFist ? za::clamp(vr_flat_overhand_2h_end_out.value, -12.f, 12.f) : 0.f);
-    const glm::vec3 top = inReach(eye + up * offset(set.raiseUp) + fwd * offset(set.raiseFwd) + right * (side * raiseOut),
-                                  span * 0.98f);
-    const glm::vec3 toAim  = at - up * offset(set.endDown) + fwd * offset(set.endFwd) + right * (side * endOut) - root;
+    // (ropes3) Hanging on a rope, at that rope: a side chop across it (ropeSwingAim), its own top and end.
+    const bool      chop = !botSwing && fs().ropeChop[h];
+    const glm::vec3 top  = inReach(chop ? fs().ropeTop[h]
+                                        : eye + up * offset(set.raiseUp) + fwd * offset(set.raiseFwd) +
+                                              right * (side * raiseOut),
+                                   span * 0.98f);
+    const glm::vec3 toAim = chop ? fs().ropeEnd[h] - root
+                                 : at - up * offset(set.endDown) + fwd * offset(set.endFwd) + right * (side * endOut) - root;
     const float     aimLen = glm::length(toAim);
     const glm::vec3 end    = root + (aimLen > 0.001f ? toAim / aimLen : fwd) * za::min(span, aimLen);
     const glm::vec3 upTurn{za::clamp(set.raisePitch.value, 0.f, 150.f), angle(set.raiseYaw, 90.f), angle(set.raiseRoll, 90.f)};
@@ -2815,8 +2868,14 @@ void swingPose(hands::State&    s,
     const float side = h == HAND_OFF ? -1.f : 1.f;
     glm::vec3   turn{0.f};
     s.pos[h] = overheadSwing(h, root, s.pos[h], eye, at, fwd, right, up, turn);
+    // (ropes3: the side chop at the rope he hangs on, from the hand turned level whatever the look: ropeSwingAim)
+    glm::vec3 from = s.rot[h];
+    if (fs().ropeChop[h])
+    {
+        from.x = 0.f;
+    }
     s.rot[h] = fs().punchOverhand[h] ? mixedAngles(s.rot[h], turnedHand(aimRot, turn, side), overhandShare(h))
-                                     : turnedHand(s.rot[h], turn, side);
+                                     : turnedHand(from, turn, side);
 }
 
 // Hand `h`'s punch rehearsed as `kind` (noteStrikePath): its state set as that punch's, `at` puts its clock `t` seconds
@@ -6029,7 +6088,20 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         glm::vec3 aimPoint{0.f}; // (and that point itself)
         if (punching(h) || shoving(h))
         {
-            aimPoint           = meleeAimPoint(s, aim, shoulder(s, h) + nudge, punching(h));
+            aimPoint = meleeAimPoint(s, aim, shoulder(s, h) + nudge, punching(h));
+            // (ropes3: a weapon's swing hanging on a rope goes for that rope, a side chop: ropeSwingAim)
+            glm::vec3 ropeCut;
+            fs().ropeChop[h] = punching(h) && fs().punchOverhead[h] && ropeSwingAim(h, s, aim, ropeCut);
+            if (fs().ropeChop[h])
+            {
+                // (level, whatever the look: the rope hangs down)
+                glm::vec3 levelFwd, levelRight, levelUp;
+                hands::angleVectors({0.f, aim.y, 0.f}, levelFwd, levelRight, levelUp);
+                aimPoint        = ropeCut;
+                fs().ropeTop[h] = ropeCut + levelRight * (sideOf * ropeChopWide) + levelUp * ropeChopRise -
+                                  levelFwd * ropeChopBack;
+                fs().ropeEnd[h] = ropeCut - levelRight * (sideOf * ropeChopWide) - levelFwd * ropeChopBack;
+            }
             const glm::vec3 at = aimPoint - (shoulder(s, h) + nudge);
             target             = {glm::dot(at, fwd), glm::dot(at, right), glm::dot(at, up)};
         }
