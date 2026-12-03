@@ -22,6 +22,8 @@
 #include "vr_menuui.hpp"
 #include "vr_setup.hpp"
 #include "vr_testkit.hpp"
+#include "vr_text3d.hpp"
+#include "vr_units.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/String/String.hpp"
@@ -96,7 +98,7 @@ void flowText(const Flow& f, double now, za::String& text)
     }
     else
     {
-        text += "In position: press a trigger.\nB/Y: skip this pose.  Menu: stop.";
+        text += "In position: press a TRIGGER (either hand).\nB/Y: skip this pose.  Menu: stop.";
     }
 }
 
@@ -245,6 +247,22 @@ void press(bool skip)
     f.since     = cl.time;
     ses.data += va("pose %d %s %s\n", f.at + 1, poses[f.at].key, poses[f.at].name);
     menuui::uiSound(menuui::UiSound::Select);
+}
+
+// The panel locked to the head, low in the middle of the view (his note, 2026-12-03: at eye level, as VR Calibration's
+// text, it was out of sight lying on the back or the side, the poses the recorder is for): 0.9 m ahead along the
+// head's look, 0.15 m under it in the head's own up, turned with the head (its roll too).
+void drawHeadText(const za::String& text)
+{
+    const hands::State& s = hands::current();
+    if (!s.valid)
+    {
+        return;
+    }
+    const float m2u = units::metresToUnits();
+    glm::vec3   fwd, right, up;
+    hands::angleVectors(s.headAngles, fwd, right, up);
+    text3d::queueOverlay(text, s.head + fwd * (0.9f * m2u) - up * (0.15f * m2u), s.headAngles, 0.053f);
 }
 
 void capture(double now)
@@ -539,7 +557,7 @@ void frame()
     capture(now);
     za::String text;
     flowText(ses.flow, now, text);
-    setup::drawViewText(text, 0.12f);
+    drawHeadText(text);
     if (flowDone(ses.flow))
     {
         stop(nullptr);
