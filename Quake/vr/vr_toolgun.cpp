@@ -405,7 +405,7 @@ constexpr toolact::Op noOp = toolact::Op::Count;
 constexpr ToolOps toolOpsTable[] = {
     {Tool::Spawn,   {toolact::Op::Spawn, toolact::Op::Pick, noOp, noOp}},
     {Tool::Remove,  {toolact::Op::Remove, noOp, noOp, noOp}},
-    {Tool::Physgun, {toolact::Op::DragStart, toolact::Op::DragMove, toolact::Op::DragEnd, noOp}},
+    {Tool::Physgun, {toolact::Op::DragStart, toolact::Op::DragMove, toolact::Op::DragEnd, toolact::Op::UnfreezeAll}},
     {Tool::Scale,   {toolact::Op::Scale, noOp, noOp, noOp}},
     {Tool::Joint,   {toolact::Op::Joint, toolact::Op::Unjoin, noOp, noOp}},
     {Tool::Brush,   {toolact::Op::BrushCreate, toolact::Op::BrushChange, toolact::Op::BrushRemove, noOp}},
@@ -575,6 +575,7 @@ struct ToolgunState
     glm::vec2 stick[HAND_COUNT]{glm::vec2{0.f}, glm::vec2{0.f}};
     float flatPush{0.f}; // flatscreen play's mouse with the adjust key held since the last frame (flatNudge): units out
     float flatTurn{0.f}; // and degrees turned (the gun stick's x's way)
+    glm::vec2 flatSlide{0.f}; // (systool) and with the slide key held: units to the side and up (flatSlide)
 
     Aim       aim;
     bool      ghost{false};
@@ -1592,6 +1593,16 @@ void sticks(const glm::vec2& off, const glm::vec2& main)
     tg().stick[HAND_MAIN] = main;
 }
 
+bool flatSlide(float side, float lift)
+{
+    if (!tg().drag.num || heldHand() < 0 || key_dest != key_game)
+    {
+        return false;
+    }
+    tg().flatSlide += glm::vec2{side, lift};
+    return true;
+}
+
 bool flatNudge(float push, float turn)
 {
     if (!adjustTakesSticks() || heldHand() < 0 || key_dest != key_game)
@@ -2144,6 +2155,16 @@ void testTrigger(bool down)
 int physgunHeld()
 {
     return tg().drag.num;
+}
+
+bool physgunHeldProp()
+{
+    return tg().drag.num && tg().drag.prop;
+}
+
+int serverHeld(int slot)
+{
+    return slot >= 0 && slot < MAX_SCOREBOARD ? serverDrags[slot].num : 0;
 }
 
 int jointChoice()
@@ -3424,10 +3445,20 @@ void next_f()
     toolgun::setTool((static_cast<int>(currentTool()) + step + count) % count);
 }
 
+// (systool, sysaudit Toolgun 4) The panel's buttons as tool actions: the seat's own (served for its player; a remote
+// client's sent, before: host-only code that did nothing there), or, with no toolgun in the seat's hand, the host's
+// console's (trusted; not hosting: nothing).
+toolact::Result submitOwn(const toolact::Action& a)
+{
+    return toolgun::heldHand() >= 0 || !toolact::hosting() ? toolact::submit(a) : toolact::submitHost(a);
+}
+
+// vr_toolgun_unfreeze_all: every frozen prop falls again, but those a player holds (UnfreezeAll).
 void unfreezeAll_f()
 {
-    Con_Printf("toolgun: unfroze %d props\n", box3d::unpinAll());
-    tg().drag = {};
+    toolact::Action a;
+    a.op = toolact::Op::UnfreezeAll;
+    (void)submitOwn(a);
 }
 
 void unjoinAll_f()
@@ -3435,26 +3466,27 @@ void unjoinAll_f()
     toolact::Action a;
     a.op  = toolact::Op::Unjoin;
     a.num = 0; // (every prop's)
-    (void)toolact::submitHost(a);
+    (void)submitOwn(a);
 }
 
-// vr_toolgun_scale_reset: the aimed prop (or the last scaled) back to its size.
+// vr_toolgun_scale_reset: the aimed prop (or the last scaled) back to its size (a Scale action of 1).
 void scaleReset_f()
 {
-    if (!sv.active)
-    {
-        return;
-    }
-    const progs::ServerVm vm;
-    const int             num = tg().gizmo.num ? tg().gizmo.num : tg().aim.target;
-    if (num <= 0 || num >= qcvm->num_edicts || EDICT_NUM(num)->free)
+    const int num = tg().gizmo.num ? tg().gizmo.num : tg().aim.target;
+    if (num <= 0)
     {
         Con_Printf("toolgun: no prop to reset\n");
         return;
     }
-    const toolact::HostScope host;
-    applyScale(num, glm::vec3{1.f});
-    Con_Printf("toolgun: %d back to its size\n", num);
+    toolact::Action a;
+    a.op                    = toolact::Op::Scale;
+    a.num                   = num;
+    a.a                     = glm::vec3{1.f};
+    const toolact::Result r = submitOwn(a);
+    if (r.ok || r.sent)
+    {
+        Con_Printf("toolgun: %d back to its size%s\n", num, r.sent ? " (asked of the server)" : "");
+    }
 }
 
 // vr_toolgun_status: the tool, the hand, the aim and what is held, pinned and joined (tests).

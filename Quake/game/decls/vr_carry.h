@@ -67,6 +67,22 @@ void VR_Throw_SelfFrame ();
 float VR_Prop_Approach (game::Ent, game::Ent, glm::vec3);
 float VR_Prop_ImpactWeight (float);
 float VR_Prop_Flung (float, float, float);
+// systhrow: the one strike of a thrown, flung or dropped thing (C++ only, no table line): thing, target, by, damage,
+// VR_HIT_BLADE/BASH, mass kg, speed u/s; returns the damage after the zone. The last one's note (the tests').
+float VR_Thrown_Strike (game::Ent, game::Ent, game::Ent, float, float, float, float);
+struct ThrownStrikeNote
+{
+	int targ{0}; // its target's edict offset
+	float zone{0.0f}; // PositionalDamage's region (VR_REGION_HEAD...)
+	float mat{0.0f}; // the material used (a target that never bleeds: stone)
+	float dmg{0.0f};
+	int staggered{0};
+	int count{0}; // strikes so far
+};
+const ThrownStrikeNote& VR_Thrown_StrikeLast ();
+// systhrow (sysauditB Thrown 5): the two-hand throw's hand velocity and flick (both hands averaged, times `mult`) or one
+// hand's (C++ only, no table line): a weapon's and a prop's alike.
+glm::vec3 VR_Throw_HandsVel (game::Ent, float, float, float, glm::vec3&);
 void VR_Carry_Throw (game::Ent, game::Ent, glm::vec3);
 glm::vec3 VR_Carry_ThrowVel (game::Ent, glm::vec3, glm::vec3, float);
 void VR_Carry_Release (float, game::Ent);

@@ -19,9 +19,13 @@ struct qgv_vr_copper_bridge
 	float TRUE_; // 617
 	int _618[2];
 	float FL_CLIENT_; // 620
-	int _621[64];
+	int _621[1];
+	float FL_MONSTER_; // 622
+	int _623[62];
 	float skill; // 685
-	int _686[47040];
+	int _686[1450];
+	float cvarh_vr_damage_to_enemies; // 2136
+	int _2137[45589];
 	game::Ent cu_activator; // 47726
 	int _47727[1];
 	float cu_framecount; // 47728

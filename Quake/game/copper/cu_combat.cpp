@@ -706,7 +706,9 @@ void cu_T_Damage (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_damag
 		return;
 	}
 	// cu_T_DamageApply(cu_targ, cu_inflictor, cu_attacker, cu_damage, cu_dmgtype);
+	const float cuBefore = E (cu_targ)->health; // QVR (sysdmg): what Copper's damage took, for our hooks
 	qc::cu_T_DamageApply (cu_targ, cu_inflictor, cu_attacker, cu_damage, cu_dmgtype);
+	qc::VR_CU_PostHit (cu_targ, cu_inflictor, cu_attacker, cuBefore - E (cu_targ)->health);
 	// cu_targ.cu_customflags = cu_not(cu_targ.cu_customflags, cu_CFL_AXEHITME | cu_CFL_ZAPPED);
 	cu_targ.set (&qfields::cu_customflags, qc::cu_not (E (cu_targ)->cu_customflags, 6.0f));
 	// }

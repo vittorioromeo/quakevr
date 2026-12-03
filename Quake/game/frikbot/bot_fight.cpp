@@ -4,6 +4,7 @@
 #include "decls/frikbot.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
+#include "decls/vr_ad.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_run.h"
 #include "decls/vr_util.h"
@@ -82,10 +83,37 @@ using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
+
+// sysweap (B Dual 7): whether a bot holds its main hand's weapon in both hands: a two-handed weapon (the armed grunts'
+// rule, VR_AGP_TwoHanded/Heavy: a pole weapon, the axe, Mjolnir, the chainsaw, the Super Axe, AD's hammer and mace; its
+// weapons.txt Two-Handed not Not Allowed) and the off hand free for it (no weapon, not punching, not reaching).
+// (syshands' weapons.txt `hands` key, once it lands, is the one answer to read here.)
+constexpr float twoHForbidden = 2.0f; // weapons.txt 2h_mode: Not Allowed (vr_twohand.cpp WPN_2H_FORBIDDEN)
+float bot_two_handed (const Ent self)
+{
+	QCPP_VM ();
+	const float wid = self->weapon, flags = self->weaponflags;
+	if (wid == 0.0f || self->weapon2 != 0.0f || self->vr_botpunch > 0.0f || self->vr_botreach)
+	{
+		return 0.0f;
+	}
+	bool two = qc::VR_PoleWeapon (wid, flags) != 0.0f;
+	two = two || wid == 2.0f || wid == 3.0f || wid == 14.0f || wid == 18.0f; // WID_AXE, WID_MJOLNIR, WID_CHAINSAW, WID_SUPERAXE
+	two = two || (wid == 13.0f && qc::VR_ADMelee_Heavy (qc::VR_ADMelee_Kind (flags)) != 0.0f); // WID_SWORD: AD's heavy kinds
+	return two && bi::weaponvalue (qc::WeaponIdToModel (wid, flags), game::Str::engine ("2h_mode")) != twoHForbidden
+	           ? 1.0f
+	           : 0.0f;
+}
 } // namespace
 
 namespace qc
 {
+
+// sysweap (B Dual 7): bot_two_handed for vr_systems_test 58 (C++ only, no table line)
+float VR_Bot_TwoHanded (Ent self)
+{
+	return bot_two_handed (self);
+}
 
 // frikbot/bot_fight.qc:48
 float ent_is_holding (Ent e, float wid)
@@ -1897,8 +1925,9 @@ void bot_setvrfields ()
 	qc::VRSetMainHandGrabbingBit (G->self, G->TRUE_);
 	// VRSetMainHandPrevGrabbingBit(self, TRUE);
 	qc::VRSetMainHandPrevGrabbingBit (G->self, G->TRUE_);
-	// VRSet2HAiming(self, FALSE);
-	qc::VRSet2HAiming (G->self, G->cVR_OffHand);
+	// sysweap (B Dual 7): the two-hand bit while the main hand holds a two-handed weapon and the off hand is free for it
+	// (no weapon, not punching or reaching): its spread, heavy melee and parry as a player's (was: always cleared).
+	qc::VRSet2HAiming (G->self, bot_two_handed (self));
 	// VRSetOffHandReloadFlickingBit(self, TRUE);
 	qc::VRSetOffHandReloadFlickingBit (G->self, G->TRUE_);
 	// VRSetOffHandPrevReloadFlickingBit(self, TRUE);

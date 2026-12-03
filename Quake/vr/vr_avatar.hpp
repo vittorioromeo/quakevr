@@ -215,6 +215,11 @@ struct ForearmFrame
 [[nodiscard]] float embedArmPastCm(int hand);
 // What embedArmPastCm was measured against: the blade `hand` was on as that frame drew it, and the eye (world).
 void embedArmPastFrom(int hand, glm::vec3& seen, glm::vec3& eye);
+// sysseat (part B Embed 4): the three above for seat `seatIndex`'s own body (its arms as its last frame solved them),
+// whichever seat is current: the server's let-go for each local seat's player (vr_axestick.cpp calcStats).
+[[nodiscard]] float embedArmGapCmOf(int seatIndex, int hand);
+[[nodiscard]] float embedArmPastCmOf(int seatIndex, int hand);
+void                embedArmPastFromOf(int seatIndex, int hand, glm::vec3& seen, glm::vec3& eye);
 // Flat play (embedhold2/embedholdfix): the shoulder of `hand` now (its last solve's place from the head the body was
 // posed under, in player-yaw-local axes, rotated to current yaw at `head`: that head now, the state's with the view's
 // ride, flatplay::bodyRide; ropefix4: not the drawn view's place) and the most the wrist may be from it on the arm

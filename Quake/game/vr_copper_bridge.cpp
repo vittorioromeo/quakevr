@@ -4,6 +4,7 @@
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/copper_cu.h"
+#include "decls/vr_stealth.h"
 #include "gview/vr_copper_bridge.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -44,6 +45,7 @@ constexpr game::StrImm target_lock {75925}; // "target_lock"
 constexpr game::StrImm vr_autosave_now_nl {76143}; // "vr_autosave_now\n"
 } // namespace qstr
 using game::Ent;
+int cuPostHits = 0; // sysdmg: Copper monsters' hits our hooks ran on (VR_CU_PostHits: the systems test reads it)
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -102,10 +104,34 @@ float CU_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 		// return FALSE;
 		return 0.0f;
 	}
+	// (sysdmg: a player's hit on a Copper monster scaled as on ours and AD's: vr_damage_to_enemies, the sneak attack)
+	if (((int)E (attacker)->flags & (int)G->FL_CLIENT_) && ((int)E (targ)->flags & (int)G->FL_MONSTER_))
+	{
+		damage = damage * qbi::cvar_hget (G->cvarh_vr_damage_to_enemies) * qc::VR_Stealth_SneakMult (targ, attacker);
+	}
 	// cu_T_Damage(targ, inflictor, attacker, damage, 0);
 	qc::cu_T_Damage (targ, inflictor, attacker, damage, 0.0f);
 	// return TRUE;
 	return G->TRUE_;
+}
+
+// sysdmg (systems audit A top 2 / A Damage 2): the VR damage hooks after Copper's damage took `take` off its monster
+// (cu_T_Damage), as AD's (VR_AD_Hit): gore, wounds, small gibs, the flinch, damage numbers, bullet time. No knockdown:
+// Copper's monsters run by Copper's cu_th_* (a knockdown's recovery runs th_run). A count for the systems test.
+void VR_CU_PostHit (Ent targ, Ent inflictor, Ent attacker, float take)
+{
+	QCPP_VM ();
+	if (take <= 0.0f || !((int)E (targ)->flags & (int)G->FL_MONSTER_))
+	{
+		return;
+	}
+	qc::VR_PostHit (targ, inflictor, attacker, take, 0.0f, false);
+	++cuPostHits;
+}
+
+int VR_CU_PostHits ()
+{
+	return cuPostHits;
 }
 
 // vr_copper_bridge.qc:46
