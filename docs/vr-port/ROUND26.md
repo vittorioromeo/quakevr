@@ -19261,3 +19261,10 @@ Design and numbers: RAGDOLL_GOALS.md section 6, "The off hand (third pass)" and 
 - **Hose corrugation anchor** (`Quake/vr/vr_adtank.cpp`): in `drawHose`, reversed `TubeRing::along.w` (`totalLen - r.along.w`) for non-flat hoses before upload so `s = 0` is anchored at the gun inlet fitting instead of the back tank. As the carried hose dynamically pays out/retracts through the hip/shoulder clip (`lenB`), corrugation ridges, grain, and wear stay locked to the hose material near the gun instead of crawling along it.
 - **Poison sprayer green metallic/rusty tint** (`Misc/quakevr/make_fuelguns.py` -> `quakevr/progs/vr_poisonsprayer.mdl`, tracked in `generated.json`): added `POISON_IRON` / `POISON_RUST` / `POISON_PATINA` weathered olive-tinted rusty metal materials (`m_poison_iron`, `m_poison_rivets`, `m_poison_dark`, updated `m_bell_poison`) so the poison sprayer keeps its gritty rusty iron look while picking up a subtle chemical olive-green cast matching its green hose/tank and distinct from the flamethrower's reddish rust (flamethrower unchanged).
 - Verified: `build.sh dagger` `built` (`clang-format` + `qvr_checks` pass); visually verified side-by-side on `vr_scenario enftank` (`poisonhosefix_check2.png`).
+  - agrunt batch: 229 pass, 8 fail. 203, 232, 71 and 258 fail on origin/next too; 74 and 21 pass alone.
+  - 91 (raggrab, 7/8 won) fails alone at 178656551 too.
+  - **92 ("held still: kept: torn away") is broken by this pass.** It passes alone at 178656551 and fails alone here.
+    Ruled out: the second-grip lookup (also with regrip 0), the anchor cap, offTheLip, the landing floor and the
+    rise-with-step. Left to check: the landing hold (`staggerLandWait`) and the hip over the lower stance (both run
+    only with bear > 0).
+  - arena: 20/0.
