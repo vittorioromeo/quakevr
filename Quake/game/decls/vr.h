@@ -213,6 +213,22 @@ float VR_WeaponUtil_EntIsEligibleForWeapon (game::Ent, float);
 void VR_WeaponUtil_EntAddWeapon (game::Ent, float);
 void VR_WeaponUtil_EntDelWeapon (game::Ent, float);
 game::Ent FindEntPlayerForDrop ();
+// One powerup table (items.cpp, sysaudit A Items 3; C++ only, no table line).
+struct VR_PowerupRow
+{
+	float id;                       // vr_itemId
+	int classname;                  // a string id when two powerups share an id (the lavasuit), else 0
+	float qfields::* time;           // set to 1
+	float qfields::* finished;       // time + duration
+	float duration;
+	float dmRespawn;
+};
+bool VR_Powerup_Row (game::Ent item, VR_PowerupRow& out);
+void VR_Powerup_Give (game::Ent item, game::Ent taker);
+float VR_Powerup_Respawn (game::Ent item);
+void VR_WeaponTouch_Stow (game::Ent pickup, game::Ent p, float wid, float slot, float clip); // (items.cpp; C++ only)
+game::Ent VR_Loot_Killer (); // (vr_weaponutil.cpp: party-aware loot; C++ only, no table line)
+bool VR_Loot_Eligible (game::Ent decider, float wid, bool hasOnly);
 float TryEnemyDrop (game::Ent, game::Ent, float, float);
 float TryAmmoBoxDropRule (game::Ent, game::Ent, float, float, float);
 float TryAmmoBoxDrop (game::Ent, game::Ent, float, float);
@@ -3043,6 +3059,7 @@ void VR_SysAuditTest_Start (); // (vr_sysaudit_test.cpp: vr_systems_test 52; C++
 void VR_BladePropTest_Start (); // (vr_bladeprop_test.cpp: vr_systems_test 56; C++ only, no table line)
 void VR_BladePropTest_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)
+void VR_SysItemsTest_Start (); // (vr_sysitems_test.cpp: vr_systems_test 72; C++ only, no table line)
 void VR_SysHandsTest_Start (); // (vr_syshands_test.cpp: vr_systems_test 71; C++ only, no table line)
 void VR_HoldPointTest_Frame ();
 void VR_MpWpnHandsTest_Start (); // (vr_mpwpnhands_test.cpp: vr_systems_test 47)

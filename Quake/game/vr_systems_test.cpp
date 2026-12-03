@@ -1229,6 +1229,11 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_SysHandsTest_Start ();
 	}
+	// if(ask == 72) // sysitems: party-aware loot, one powerup table, a weapon walked over with both hands busy (vr_sysitems_test.cpp: synchronous)
+	if (ask == 72.0f)
+	{
+		qc::VR_SysItemsTest_Start ();
+	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))
 	{
