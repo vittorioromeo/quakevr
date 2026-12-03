@@ -8,16 +8,18 @@
 // 114), its kind by the head (vr_flat_kick_stomp_pitch looking down: a stomp) and the ground (in the air: a jumping
 // kick). vrkick2 (his answer 2026-12-03 to "which button should kick in VR by default": "Right stick click"): vr_kick
 // is bound to the right stick's click (RTHUMB, quakevr/vr_bindings.cfg; bindings version 4 moves an old config's
-// +reloadmain there, vr_input.cpp migrateRThumb). The main hand's reload that click held before (+reloadmain: a gun
-// reloaded by the button, one whose reload is not by hand) is the turning stick held straight up on foot (vr_stick_up
-// 2, where its +moveup does nothing); vr_stick_up 1 makes that flick a kick instead.
+// +reloadmain there, vr_input.cpp migrateRThumb). vr_stick_up 1 makes the turning stick flicked straight up on foot
+// (where its +moveup does nothing) a kick too; 0, the default, nothing. (Its 2, the main hand's reload held, is gone
+// with the VR reload buttons: noreloadbtn, his words 2026-12-03 "there should be no manual reload button whatsoever";
+// bindings version 5 turns an old config's 2 into 0 and clears its reload binds, vr_input.cpp migrateReloadBinds.)
 //
-// vr_kick_test (Debug > Tests; headset only): the shipped binding (RTHUMB vr_kick), vr_stick_up's default, an old
-// config's migration (+reloadmain on RTHUMB at bindings version 3 becomes vr_kick; his own bind there stays); then from
-// the right stick's click (vr_mock_button) a front kick with the head level and looking up, a stomp looking down, a
-// jumping kick in a jump (A), and with vr_stick_up 1 one from the stick's flick: each its kind, its leg posed on the
-// drawn body, the game's blow once. The stick held up (vr_stick_up 2) holds the main hand's reload and never kicks;
-// both sticks clicked (the menu) stop the right click's kick before its blow. Ends "vr_kick_test: N passed, M failed".
+// vr_kick_test (Debug > Tests; headset only): the shipped binding (RTHUMB vr_kick, X unbound), vr_stick_up's default,
+// an old config's migration (version 3: +reloadmain on RTHUMB becomes vr_kick, his own bind there stays; versions 3
+// and 4: X's +reloadoff and any key's reload bind cleared, vr_stick_up 2 to 0, his other binds kept); then from the
+// right stick's click (vr_mock_button) a front kick with the head level and looking up, a stomp looking down, a jumping
+// kick in a jump (A), and with vr_stick_up 1 one from the stick's flick: each its kind, its leg posed on the drawn
+// body, the game's blow once. The stick held up at vr_stick_up 0 does nothing (no kick); both sticks clicked (the menu)
+// stop the right click's kick before its blow. Ends "vr_kick_test: N passed, M failed".
 #include "vr_flatkick.hpp"
 #include "q_limits.h"
 #include "cvar_type.h"
@@ -47,28 +49,17 @@ namespace
 
 static constexpr float upCone      = 25.f; // degrees off straight up the push may be
 static constexpr float upThreshold = 0.8f; // of the stick's reach, up, to start it
-static constexpr float upHeld      = 0.5f; // ... held over this (+moveup kept off, the reload held, until it is let go)
+static constexpr float upHeld      = 0.5f; // ... held over this (+moveup kept off until it is let go)
 static constexpr float armedUnder  = 0.3f; // back in the middle: the next push may start it
 static constexpr float radToDeg    = 57.2957795f;
 
-// The push's state: armed back in the middle, held while up; the reload it holds (vr_stick_up 2).
+// The push's state: armed back in the middle, held while up.
 struct StickUp
 {
     bool armed{true};
     bool held{false};
-    bool reloading{false};
 };
 StickUp stickUp; // seat-shared: the headset's turning stick (one headset)
-
-void reloadHold(bool on)
-{
-    StickUp& g = stickUp;
-    if (g.reloading != on)
-    {
-        g.reloading = on;
-        Cbuf_AddText(on ? "+reloadmain\n" : "-reloadmain\n");
-    }
-}
 
 // vr_kick: the kick, from any key's bind (the right stick's click by default) and the console.
 void kick_f()
@@ -79,10 +70,10 @@ void kick_f()
 // vr_kick_test's cases.
 enum class Act
 {
-    Click,  // the right stick's click (RTHUMB vr_kick)
-    Flick,  // the turning stick flicked up (vr_stick_up 1)
-    Reload, // the turning stick held up (vr_stick_up 2): the main hand's reload, no kick
-    Chord   // both sticks clicked, the right first: the menu, the kick stopped
+    Click, // the right stick's click (RTHUMB vr_kick)
+    Flick, // the turning stick flicked up (vr_stick_up 1)
+    Still, // the turning stick held up (vr_stick_up 0): nothing, no kick
+    Chord  // both sticks clicked, the right first: the menu, the kick stopped
 };
 enum class Kind
 {
@@ -102,12 +93,12 @@ const Case           cases[]      = {{"level", 0.f, Kind::Front, Act::Click},
                                      {"looking down", -1.f, Kind::Stomp, Act::Click},
                                      {"in a jump", 0.f, Kind::Jump, Act::Click},
                                      {"the stick flicked up (vr_stick_up 1)", 0.f, Kind::Front, Act::Flick},
-                                     {"the stick held up (vr_stick_up 2)", 0.f, Kind::Front, Act::Reload},
+                                     {"the stick held up (vr_stick_up 0)", 0.f, Kind::Front, Act::Still},
                                      {"both sticks clicked (the menu)", 0.f, Kind::Front, Act::Chord}};
 static constexpr int caseCount    = static_cast<int>(sizeof(cases) / sizeof(cases[0]));
 static constexpr int settleFrames = 8;   // frames on the ground, the kick ready, the head turned, before an input
 static constexpr int giveUp       = 720; // frames any one case may take (10 s of game time)
-static constexpr int holdFrames   = 36;  // frames the reload's hold and the menu are given to show
+static constexpr int holdFrames   = 36;  // frames the still stick's hold and the menu are given to show
 
 enum class Stage
 {
@@ -116,8 +107,8 @@ enum class Stage
     Rise,    // jumped (the jump case): until off the ground
     Press,   // the input sent until the kick runs
     Run,     // the kick running: its kind, its leg
-    Hold,    // the reload case: the stick up, until the reload is held
-    Release, // ... let go, until it is not
+    Hold,    // the still case: the stick up, holdFrames
+    Release, // ... let go, holdFrames: no kick
     Chord,   // the menu case: the second click sent, until the menu is up
     Close,   // ... the menu closed again
     Done
@@ -130,7 +121,9 @@ struct VrTest
     int            c{0};      // the case
     int            frames{0}; // in this stage
     int            total{0};  // in this case
-    float          stickUpWas{2.f};
+    float          stickUpWas{0.f};
+    char           xbuttonWas[128]{};
+    char           nWas[128]{};
     char           rthumbWas[128]{};
     bool           seenJump{false}, seenStomp{false}, legSeen{false}, kicked{false};
     float          chamberMax{0.f};
@@ -162,6 +155,8 @@ void vrTestEnd()
         "vr_mock_button off stickclick 0\nvr_mock_look 0 0\n");
     Cvar_SetValueQuick(&vr_stick_up, vt.stickUpWas);
     Key_SetBinding(K_RTHUMB, vt.rthumbWas);
+    Key_SetBinding(K_XBUTTON, vt.xbuttonWas);
+    Key_SetBinding('n', vt.nWas);
     vt.on    = false;
     vt.stage = Stage::Done;
     vt.tally.verdict("vr_kick_test");
@@ -178,25 +173,51 @@ void nextCase()
         return;
     }
     const Case& k = cases[vt.c];
-    Cvar_SetValueQuick(&vr_stick_up, k.act == Act::Flick ? 1.f : 2.f);
+    Cvar_SetValueQuick(&vr_stick_up, k.act == Act::Flick ? 1.f : 0.f);
     Cbuf_AddText(va("vr_mock_look %g 0\n", casePitch(k)));
 }
 
-// An old config (bindings version 3) picks up the kick on the right stick's click; his own bind there stays.
+// An old config (bindings version 3) picks up the kick on the right stick's click; his own bind there stays. Versions
+// 3 and 4 lose the reload button binds (noreloadbtn: X's +reloadoff, the keyboard's +reloadleft) and vr_stick_up 2, the
+// other binds kept (B's weapon switch, his own RTHUMB).
 void migrationChecks()
 {
     const float version = vr_bindings_version.value;
+    char        bbuttonWas[128];
+    q_strlcpy(bbuttonWas, bindingOf(K_BBUTTON), sizeof(bbuttonWas));
     Key_SetBinding(K_RTHUMB, "+reloadmain");
+    Key_SetBinding(K_XBUTTON, "+reloadoff");
+    Key_SetBinding('n', "+reloadleft");
+    Key_SetBinding(K_BBUTTON, "impulse 10");
+    Cvar_SetValueQuick(&vr_stick_up, 2.f);
     Cvar_SetValueQuick(&vr_bindings_version, 3.f);
     Cmd_ExecuteString("vr_checkbindings", src_command);
-    vrCheck(!q_strcasecmp(bindingOf(K_RTHUMB), "vr_kick") && vr_bindings_version.value == 4.f,
+    vrCheck(!q_strcasecmp(bindingOf(K_RTHUMB), "vr_kick") && vr_bindings_version.value == 5.f,
             va("a version 3 config's RTHUMB +reloadmain becomes vr_kick (now \"%s\", version %g)",
                bindingOf(K_RTHUMB),
                vr_bindings_version.value));
+    vrCheck(!bindingOf(K_XBUTTON)[0] && !bindingOf('n')[0] && vr_stick_up.value == 0.f,
+            va("a version 3 config's reload binds cleared, vr_stick_up 2 to 0 (X \"%s\", n \"%s\", stick up %g)",
+               bindingOf(K_XBUTTON),
+               bindingOf('n'),
+               vr_stick_up.value));
+    vrCheck(!q_strcasecmp(bindingOf(K_BBUTTON), "impulse 10"), "a version 3 config's other binds kept (B)");
     Key_SetBinding(K_RTHUMB, "impulse 10");
-    Cvar_SetValueQuick(&vr_bindings_version, 3.f);
+    Key_SetBinding(K_XBUTTON, "+reloadoff");
+    Cvar_SetValueQuick(&vr_stick_up, 2.f);
+    Cvar_SetValueQuick(&vr_bindings_version, 4.f);
     Cmd_ExecuteString("vr_checkbindings", src_command);
-    vrCheck(!q_strcasecmp(bindingOf(K_RTHUMB), "impulse 10"), "his own RTHUMB bind stays through the migration");
+    vrCheck(!q_strcasecmp(bindingOf(K_RTHUMB), "impulse 10") && !q_strcasecmp(bindingOf(K_BBUTTON), "impulse 10"),
+            "his own RTHUMB bind and B's stay through the migration");
+    vrCheck(!bindingOf(K_XBUTTON)[0] && vr_stick_up.value == 0.f && vr_bindings_version.value == 5.f,
+            va("a version 4 config's X +reloadoff cleared, vr_stick_up 2 to 0 (X \"%s\", stick up %g, version %g)",
+               bindingOf(K_XBUTTON),
+               vr_stick_up.value,
+               vr_bindings_version.value));
+    vrCheck(!Cmd_Exists("+reloadoff") && !Cmd_Exists("+reloadmain") && !Cmd_Exists("+reloadleft") &&
+                !Cmd_Exists("+reloadright"),
+            "no reload button commands in VR");
+    Key_SetBinding(K_BBUTTON, bbuttonWas);
     Cvar_SetValueQuick(&vr_bindings_version, version);
 }
 
@@ -206,11 +227,13 @@ void vrTest_f()
     vt.on         = true;
     vt.stickUpWas = vr_stick_up.value;
     q_strlcpy(vt.rthumbWas, bindingOf(K_RTHUMB), sizeof(vt.rthumbWas));
-    // (The defaults: the right stick's click is the kick, the stick held up the main hand's reload.)
+    q_strlcpy(vt.xbuttonWas, bindingOf(K_XBUTTON), sizeof(vt.xbuttonWas));
+    q_strlcpy(vt.nWas, bindingOf('n'), sizeof(vt.nWas));
+    // (The defaults: the right stick's click is the kick, X unbound, the stick held up nothing.)
     vrCheck(bindsetup::shippedBindingIs(K_RTHUMB, "vr_kick"), "vr_bindings.cfg binds RTHUMB to vr_kick");
+    vrCheck(bindsetup::shippedBindingIs(K_XBUTTON, ""), "vr_bindings.cfg leaves X unbound (no reload button)");
     vrCheck(Cmd_Exists("vr_kick"), "the vr_kick command exists");
-    vrCheck(vr_stick_up.default_string && Q_atof(vr_stick_up.default_string) == 2.f,
-            "vr_stick_up ships as 2 (the main hand's reload)");
+    vrCheck(vr_stick_up.default_string && Q_atof(vr_stick_up.default_string) == 0.f, "vr_stick_up ships as 0 (nothing)");
     migrationChecks();
     Key_SetBinding(K_RTHUMB, "vr_kick"); // (the shipped one, whatever this run's config has)
 }
@@ -298,7 +321,7 @@ void vrStep()
                     break;
                 }
                 sendInput(k);
-                t.stage = k.act == Act::Reload ? Stage::Hold : k.act == Act::Chord ? Stage::Chord : Stage::Press;
+                t.stage = k.act == Act::Still ? Stage::Hold : k.act == Act::Chord ? Stage::Chord : Stage::Press;
             }
             break;
         case Stage::Rise:
@@ -339,9 +362,8 @@ void vrStep()
         }
         case Stage::Hold:
             t.kicked = t.kicked || busy();
-            if (client::reloadHeld(HAND_MAIN) || t.frames >= holdFrames)
+            if (t.frames >= holdFrames)
             {
-                vrCheck(client::reloadHeld(HAND_MAIN), va("%s: the main hand's reload held", k.name));
                 Cbuf_AddText("vr_mock_stick main 0 0\n");
                 t.frames = 0;
                 t.stage  = Stage::Release;
@@ -349,11 +371,10 @@ void vrStep()
             break;
         case Stage::Release:
             t.kicked = t.kicked || busy();
-            if (!client::reloadHeld(HAND_MAIN) || t.frames >= holdFrames)
+            if (t.frames >= holdFrames)
             {
-                vrCheck(!client::reloadHeld(HAND_MAIN), va("%s: let go, the reload let go", k.name));
                 vrCheck(!t.kicked && gameReport().kicks == t.kicksWas, va("%s: no kick", k.name));
-                Con_Printf("vr_kick_test: %s: reload held then let go, kicked %d\n", k.name, t.kicked ? 1 : 0);
+                Con_Printf("vr_kick_test: %s: held up then let go, kicked %d\n", k.name, t.kicked ? 1 : 0);
                 nextCase();
             }
             break;
@@ -406,17 +427,15 @@ bool vrStickUp(float x, float y, bool allowed)
     }
     const float off    = za::atan2(za::abs(x), y) * radToDeg; // degrees off straight up
     const bool  inCone = y > 0.f && off <= upCone;
-    if (!allowed || (action != 1 && action != 2))
+    if (!allowed || action != 1) // (0 nothing; an old config's 2, the reload, too: migrateReloadBinds makes it 0)
     {
         g.held  = false;
         g.armed = g.armed && (len < upHeld || inCone);
-        reloadHold(false);
         return false;
     }
     if (g.held)
     {
         g.held = y > upHeld && off <= upCone + 15.f;
-        reloadHold(g.held && action == 2);
         return g.held;
     }
     if (len > upHeld && !inCone)
@@ -427,11 +446,7 @@ bool vrStickUp(float x, float y, bool allowed)
     {
         g.held  = true;
         g.armed = false;
-        if (action == 1)
-        {
-            press("the turning stick");
-        }
-        reloadHold(action == 2);
+        press("the turning stick");
     }
     return g.held;
 }

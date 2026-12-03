@@ -375,7 +375,7 @@ za::Vector<Item> pageDebugTests()
             .help("vr_armrun_test: the mock's hands (no headset) with the stick forward and Arm-Swing Sprint on: still "
                   "hands give the base speed; swinging in turn (in front, at the sides, by the chest, by the legs, slow, "
                   "fast, grips held) ramps up to the sprint and back after; one hand pumping alone, a one-handed chop, two "
-                  "hands on one weapon, both hands together, slow aiming sweeps and pumping while reloading never lift "
+                  "hands on one weapon, both hands together and slow aiming sweeps never lift "
                   "it. Results on the console."),
         command("Noclip: Flies Where You Look", "vr_noclip_fly_test")
             .help("vr_noclip_fly_test: from where you stand (64 up), noclip and the move pushed at 45 up, 45 down and "

@@ -141,7 +141,6 @@ enum class TestKind
     Rise,   // the motion lifts the speed to the sprint
     Stop,   // the motion stopped: back to the base after the grace, eased
     Stay,   // the motion never lifts it over the base
-    Reload, // the same, paused "reloading"
     Fire,   // the same, paused "firing" (a gun firing with vr_armrun_firestop on)
     Off,    // vr_armrun 0: the plain walk
     Crouch, // the player's ground speed: the stick's, times vr_crouch_speed_scale with the head lowered (armsprint3)
@@ -254,10 +253,6 @@ struct Limits
         if (climb::holding(h))
         {
             return "climbing";
-        }
-        if (client::reloadHeld(h))
-        {
-            return "reloading";
         }
         if (vr_armrun_firestop.value != 0.f && firedLately(h))
         {
@@ -483,7 +478,6 @@ void armrunReport_f()
 //     and half a second;
 //   Stay: never over the base: one hand pumping alone, a one-handed chop (vr_mock_swing), both hands swinging one
 //     weapon, both bobbing together (a two-handed aim), both swinging together at the sides, slow sweeps in turn;
-//   Reload: the pump with the main hand's reload button held: never over the base, paused "reloading";
 //   Off: vr_armrun 0, the hands pumping: the stick asks the plain walk.
 // Ends "armrun test: N passed, M failed".
 constexpr int   testFps          = 72;
@@ -516,7 +510,6 @@ struct TestCase
     bool        one;   // the main hand alone
     float       swing; // vr_mock_swing (0: none)
     bool        swingBoth;
-    bool        reload;
     bool        grip;            // both grips held (weapons in hand)
     float       leniency{1.f};   // vr_armrun_leniency
     int         trigger{0};      // the main hand's trigger held (+attack): 1 a gun that fires, 2 the axe (no shot)
@@ -577,35 +570,34 @@ void testPinSet(const TestPin& p, const char* value)
 
 // clang-format off
 const TestCase testCases[] = {
-    {"still hands: the base speed",                      TestKind::Base,   0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, false},
-    {"pumping in turn in front: up to the sprint",       TestKind::Rise,   0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, false},
-    {"pumping stopped: back to the base",                TestKind::Stop,   0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, false},
-    {"swinging at the sides (arcs from the shoulders)",  TestKind::Rise,   1, 0.8f, 0.18f, 15.f, false, false, 0.f,  false, false, false},
-    {"pumping fists by the chest (mostly up and down)",  TestKind::Rise,   2, 0.6f, 0.1f,  65.f, false, false, 0.f,  false, false, false},
-    {"swinging low by the legs",                         TestKind::Rise,   3, 0.75f,0.12f, 0.f,  false, false, 0.f,  false, false, false},
-    {"slow small swings (lazy jogging arms)",            TestKind::Rise,   1, 1.4f, 0.09f, 10.f, false, false, 0.f,  false, false, false},
-    {"fast swings (a sprint's)",                         TestKind::Rise,   0, 0.4f, 0.15f, 20.f, false, false, 0.f,  false, false, false},
-    {"pumping with both grips held (weapons in hand)",   TestKind::Rise,   0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, true},
-    {"one hand pumping alone",                           TestKind::Stay,   0, 0.7f, 0.2f,  0.f,  false, true,  0.f,  false, false, false},
-    {"one hand swinging (a chop)",                       TestKind::Stay,   0, 0.f,  0.2f,  0.f,  false, false, 0.8f, false, false, false},
-    {"both hands swinging one weapon",                   TestKind::Stay,   0, 0.f,  0.2f,  0.f,  false, false, 0.8f, true,  false, false},
-    {"both hands bobbing together (a two-handed aim)",   TestKind::Stay,   0, 0.7f, 0.2f,  0.f,  true,  false, 0.f,  false, false, false},
-    {"both hands swinging together at the sides",        TestKind::Stay,   1, 0.8f, 0.18f, 15.f, true,  false, 0.f,  false, false, false},
-    {"slow sweeps in turn (aiming about)",               TestKind::Stay,   0, 3.f,  0.15f, 0.f,  false, false, 0.f,  false, false, false},
-    {"pumping while reloading",                          TestKind::Reload, 0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, true,  false},
+    {"still hands: the base speed",                      TestKind::Base,   0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false},
+    {"pumping in turn in front: up to the sprint",       TestKind::Rise,   0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false},
+    {"pumping stopped: back to the base",                TestKind::Stop,   0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false},
+    {"swinging at the sides (arcs from the shoulders)",  TestKind::Rise,   1, 0.8f, 0.18f, 15.f, false, false, 0.f,  false, false},
+    {"pumping fists by the chest (mostly up and down)",  TestKind::Rise,   2, 0.6f, 0.1f,  65.f, false, false, 0.f,  false, false},
+    {"swinging low by the legs",                         TestKind::Rise,   3, 0.75f,0.12f, 0.f,  false, false, 0.f,  false, false},
+    {"slow small swings (lazy jogging arms)",            TestKind::Rise,   1, 1.4f, 0.09f, 10.f, false, false, 0.f,  false, false},
+    {"fast swings (a sprint's)",                         TestKind::Rise,   0, 0.4f, 0.15f, 20.f, false, false, 0.f,  false, false},
+    {"pumping with both grips held (weapons in hand)",   TestKind::Rise,   0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, true},
+    {"one hand pumping alone",                           TestKind::Stay,   0, 0.7f, 0.2f,  0.f,  false, true,  0.f,  false, false},
+    {"one hand swinging (a chop)",                       TestKind::Stay,   0, 0.f,  0.2f,  0.f,  false, false, 0.8f, false, false},
+    {"both hands swinging one weapon",                   TestKind::Stay,   0, 0.f,  0.2f,  0.f,  false, false, 0.8f, true, false},
+    {"both hands bobbing together (a two-handed aim)",   TestKind::Stay,   0, 0.7f, 0.2f,  0.f,  true,  false, 0.f,  false, false},
+    {"both hands swinging together at the sides",        TestKind::Stay,   1, 0.8f, 0.18f, 15.f, true,  false, 0.f,  false, false},
+    {"slow sweeps in turn (aiming about)",               TestKind::Stay,   0, 3.f,  0.15f, 0.f,  false, false, 0.f,  false, false},
     // armsprint3: the leniency (vrtesthall_2026-12-03_00-50-25), real shots only (00-54-25), his shipped values.
-    {"small slow swings at leniency 1: too slow a pump",  TestKind::Stay,   0, 1.2f, 0.03f, 0.f,  false, false, 0.f,  false, false, false},
-    {"the same at Sprint Leniency 2.5: up to the sprint", TestKind::Rise,   0, 1.2f, 0.03f, 0.f,  false, false, 0.f,  false, false, false, 2.5f},
-    {"pumping, the trigger firing the nailgun (Firing Stops the Sprint off)", TestKind::Rise, 0, 0.7f, 0.2f, 0.f, false, false, 0.f, false, false, false, 1.f, 1, false},
-    {"the same, Firing Stops the Sprint on: paused firing", TestKind::Fire, 0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, false, 1.f, 1, true},
-    {"pumping, the trigger held on the axe (no shot), Firing Stops the Sprint on", TestKind::Rise, 0, 0.7f, 0.2f, 0.f, false, false, 0.f, false, false, false, 1.f, 2, true},
-    {"his shipped values: a full running swing (0.3 m)",  TestKind::Rise,   0, 0.7f, 0.3f,  0.f,  false, false, 0.f,  false, false, false, 1.f, 0, false, true},
-    {"vr_armrun 0: the plain walk",                      TestKind::Off,    0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, false},
+    {"small slow swings at leniency 1: too slow a pump",  TestKind::Stay,   0, 1.2f, 0.03f, 0.f,  false, false, 0.f,  false, false},
+    {"the same at Sprint Leniency 2.5: up to the sprint", TestKind::Rise,   0, 1.2f, 0.03f, 0.f,  false, false, 0.f,  false, false, 2.5f},
+    {"pumping, the trigger firing the nailgun (Firing Stops the Sprint off)", TestKind::Rise, 0, 0.7f, 0.2f, 0.f, false, false, 0.f, false, false, 1.f, 1, false},
+    {"the same, Firing Stops the Sprint on: paused firing", TestKind::Fire, 0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 1, true},
+    {"pumping, the trigger held on the axe (no shot), Firing Stops the Sprint on", TestKind::Rise, 0, 0.7f, 0.2f, 0.f, false, false, 0.f, false, false, 1.f, 2, true},
+    {"his shipped values: a full running swing (0.3 m)",  TestKind::Rise,   0, 0.7f, 0.3f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, true},
+    {"vr_armrun 0: the plain walk",                      TestKind::Off,    0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false},
     // armsprint3: crouching for real slows every mode (vrtesthall_2026-12-03_00-56-21): the walk, the base, the sprint.
-    {"walking, standing",                                TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, false, 1.f, 0, false, false, 0.f,  true},
-    {"walking, crouched for real",                       TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, false, 1.f, 0, false, false, 0.9f, true},
-    {"arm-swing base, crouched for real",                TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, false, 1.f, 0, false, false, 0.9f},
-    {"arm-swing sprint, crouched for real",              TestKind::Crouch, 0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, false, 1.f, 0, false, false, 0.9f},
+    {"walking, standing",                                TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.f,  true},
+    {"walking, crouched for real",                       TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.9f, true},
+    {"arm-swing base, crouched for real",                TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.9f},
+    {"arm-swing sprint, crouched for real",              TestKind::Crouch, 0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.9f},
 };
 // clang-format on
 constexpr int testPhases = static_cast<int>(sizeof(testCases) / sizeof(testCases[0]));
@@ -644,7 +636,6 @@ void testMotion(const TestCase& c, bool moving)
     Cvar_SetValueQuick(&vr_mock_armpump_one, c.one ? 1.f : 0.f);
     Cvar_SetValueQuick(&vr_mock_swing, moving ? c.swing : 0.f);
     Cvar_SetValueQuick(&vr_mock_swing_both, c.swingBoth ? 1.f : 0.f);
-    Cbuf_AddText(moving && c.reload ? "+reloadmain\n" : "-reloadmain\n");
     Cbuf_AddText(moving && c.grip ? "+grabmain\n+graboff\n"
                  : c.trigger      ? "+grabmain\n-graboff\n" // (a trigger case's weapon held all through)
                                   : "-grabmain\n-graboff\n");
@@ -980,7 +971,6 @@ void testTick()
             return;
         }
         case TestKind::Stay:
-        case TestKind::Reload:
         case TestKind::Fire:
         case TestKind::Off:
         {
@@ -990,11 +980,6 @@ void testTick()
                 return;
             }
             const float goal = c.kind == TestKind::Off ? d.walk : base;
-            if (c.kind == TestKind::Reload)
-            {
-                testCheck(d.busy && !q_strcasecmp(d.busy, "reloading"),
-                          va("pumping while reloading: paused for %s", d.busy ? d.busy : "nothing"));
-            }
             if (c.kind == TestKind::Fire)
             {
                 testCheck(t.sawFiring, va("%s: paused \"firing\" seen", c.name));
