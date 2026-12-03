@@ -12,6 +12,7 @@
 #include "vr_avatar.hpp"
 #include "vr_body.hpp"
 #include "vr_climb.hpp"
+#include "vr_tunables_api.hpp"
 #include "vr_climbhands_test.hpp"
 #include "vr_flattp.hpp"
 #include "vr_protocol.hpp"
@@ -3755,6 +3756,232 @@ void waterLadderTest_f()
     waterLadderTest.stage = 1;
 }
 
+// vr_flatwater_test (systests, 2026-12-04: sysprefs' one flat water rule, part A Loco 4, in game; maps/vrtesthall.bsp,
+// flat-screen play): two ropes hung in the pool (vr_rope_spawn: from its floor at -128 up; the water's top -8) at
+// x 400, y -300 (A) and y -180 (B). Cases, each set in the water facing east, forward held:
+//   0 under water (waterlevel 3) at vr_flat_ladder_water 1, through rope A: not taken (he passes it under water);
+//   1 the same at vr_flat_ladder_water 2: taken (a jump lets go);
+//   2 swimming at the surface (waterlevel 2) at 1, into rope B: taken (a jump lets go);
+//   3 swimming at the surface at 1 at the pool's east wall (y -370: the hall's floor 8 over the water), looking up 35
+//     degrees, the jump held (swimming up: the mantle's jump): mantled (flatMantles), out onto the hall's floor.
+// Each step waited for (its give-up a safety net: FAIL timed out); the verdict `vr_flatwater_test: N passed, M failed`.
+struct FlatWaterCase
+{
+    const char* name;
+    float       x, y, z;
+    float       water;  // vr_flat_ladder_water for it
+    bool        mantle; // the mantle case (else a rope's)
+    bool        taken;  // a rope's: taken (else passed under water)
+};
+constexpr FlatWaterCase flatWaterCases[] = {
+    {"under water at vr_flat_ladder_water 1: rope not taken", 340.f, -300.f, -80.f, 1.f, false, false},
+    {"under water at vr_flat_ladder_water 2: rope taken", 340.f, -300.f, -80.f, 2.f, false, true},
+    {"swimming at the surface: rope taken", 340.f, -180.f, -18.f, 1.f, false, true},
+    {"swimming at the surface: mantled onto the hall's floor", 500.f, -370.f, -18.f, 1.f, true, true},
+};
+constexpr int         flatWaterCount      = static_cast<int>(sizeof(flatWaterCases) / sizeof(flatWaterCases[0]));
+constexpr const char* flatWaterName       = "vr_flatwater_test";
+constexpr int         flatWaterStepFrames = 72 * 4; // frames a step may take at most
+constexpr float       flatWaterRopeX      = 400.f;
+constexpr float       flatWaterLookUp     = 35.f; // degrees (vr_flat_mantle_look 25)
+
+struct FlatWaterTest
+{
+    int            stage{0}; // 0 off
+    int            frames{0};
+    int            kase{0};
+    int            ropesBefore{0};
+    int            mantlesBefore{0};
+    bool           underAll{true}; // the not-taken case: under water all the way past the rope
+    float          waterWas{1.f};
+    testkit::Tally tally;
+};
+FlatWaterTest flatWaterTest; // seat-shared: a test's state
+
+void flatWaterPass(FlatWaterTest& t, bool ok, const char* line)
+{
+    if (t.tally.check(ok, flatWaterName, line) && ok)
+    {
+        Con_Printf("%s: PASS %s\n", flatWaterName, line);
+    }
+}
+
+void flatWaterTestFrame()
+{
+    FlatWaterTest& t = flatWaterTest;
+    if (t.stage == 0)
+    {
+        return;
+    }
+    progs::ServerVm vm;
+    edict_t*        pl = progs::localPlayer();
+    if (!pl)
+    {
+        return;
+    }
+    t.frames++;
+    const FlatWaterCase& k = flatWaterCases[za::min(t.kase, flatWaterCount - 1)];
+    cl.viewangles[PITCH]   = t.stage == 4 && k.mantle ? -flatWaterLookUp : 0.f;
+    cl.viewangles[YAW]     = 0.f;
+    bool        onRope     = false;
+    const int   ropes      = climb::flatRopes(pl, onRope);
+    bool        mantling   = false;
+    const int   mantles    = climb::flatMantles(pl, mantling);
+    const bool  ground     = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
+    const float feet       = pl->v.origin[2] + pl->v.mins[2];
+    const auto  next       = [&](int stage)
+    {
+        t.stage  = stage;
+        t.frames = 0;
+    };
+    switch (t.stage)
+    {
+        case 1: // on the pool's floor facing east: rope A hung 96 ahead (x 400)
+            waterLadderSet(pl, flatWaterRopeX - 96.f, -128.f - pl->v.mins[2] + 1.f);
+            pl->v.origin[1] = pl->v.oldorigin[1] = -300.f;
+            SV_LinkEdict(pl, false);
+            Cbuf_InsertText("vr_rope_spawn 0 300\n");
+            next(2);
+            return;
+        case 2: // rope B
+            if (t.frames < 3)
+            {
+                return;
+            }
+            waterLadderSet(pl, flatWaterRopeX - 96.f, -128.f - pl->v.mins[2] + 1.f);
+            pl->v.origin[1] = pl->v.oldorigin[1] = -180.f;
+            SV_LinkEdict(pl, false);
+            Cbuf_InsertText("vr_rope_spawn 0 300\n");
+            next(3);
+            return;
+        case 3: // the ropes settled (the first time), each case set
+            if (t.frames < (t.kase == 0 ? 72 : 24))
+            {
+                return;
+            }
+            waterLadderSet(pl, k.x, k.z);
+            pl->v.origin[1] = pl->v.oldorigin[1] = k.y;
+            SV_LinkEdict(pl, false);
+            tunableSet(tunableIndex("vr_flat_ladder_water"), va("%g", k.water));
+            t.ropesBefore   = ropes;
+            t.mantlesBefore = mantles;
+            t.underAll      = true;
+            Cbuf_InsertText(k.mantle ? "+forward\n+jump\n" : "+forward\n");
+            next(4);
+            return;
+        case 4: // the case's outcome
+            if (k.mantle)
+            {
+                if (mantles > t.mantlesBefore)
+                {
+                    flatWaterPass(t, true, va("%s: mantled (feet at %.1f)", k.name, feet));
+                    Cbuf_InsertText("-jump\n");
+                    next(5);
+                }
+                else if (t.frames > flatWaterStepFrames)
+                {
+                    flatWaterPass(t,
+                                  false,
+                                  va("%s: timed out, no mantle (waterlevel %.0f, at %.1f, feet at %.1f)",
+                                     k.name,
+                                     pl->v.waterlevel,
+                                     pl->v.origin[0],
+                                     feet));
+                    Cbuf_InsertText("-forward\n-jump\n");
+                    next(6);
+                }
+                return;
+            }
+            t.underAll = t.underAll && pl->v.waterlevel >= 3.f;
+            if (ropes > t.ropesBefore && onRope)
+            {
+                flatWaterPass(t, k.taken, va("%s: taken (waterlevel %.0f)", k.name, pl->v.waterlevel));
+                Cbuf_InsertText("-forward\n+jump\n");
+                next(6);
+            }
+            else if (!k.taken && pl->v.origin[0] > flatWaterRopeX + 24.f)
+            {
+                flatWaterPass(t,
+                              t.underAll,
+                              va("%s: passed it under water all the way (%d), not taken", k.name, t.underAll ? 1 : 0));
+                Cbuf_InsertText("-forward\n");
+                next(6);
+            }
+            else if (t.frames > flatWaterStepFrames)
+            {
+                flatWaterPass(t,
+                              false,
+                              va("%s: timed out (waterlevel %.0f, at %.1f %.1f)", k.name, pl->v.waterlevel, pl->v.origin[0], feet));
+                Cbuf_InsertText("-forward\n");
+                next(6);
+            }
+            return;
+        case 5: // the mantle: up and over onto the hall's floor
+            if (!mantling && ground && feet > -2.f)
+            {
+                flatWaterPass(t,
+                              true,
+                              va("%s: out onto the floor (feet at %.1f, %.0f past the wall)",
+                                 k.name,
+                                 feet,
+                                 pl->v.origin[0] - 544.f));
+                Cbuf_InsertText("-forward\n");
+                next(6);
+            }
+            else if (t.frames > flatWaterStepFrames)
+            {
+                flatWaterPass(t,
+                              false,
+                              va("%s: timed out climbing out (mantling %d, feet at %.1f)", k.name, mantling ? 1 : 0, feet));
+                Cbuf_InsertText("-forward\n");
+                next(6);
+            }
+            return;
+        case 6: // let go (a jump off a rope), the next case
+            if (t.frames == 2)
+            {
+                Cbuf_InsertText("-jump\n");
+            }
+            if (t.frames < 12 || onRope)
+            {
+                if (t.frames > flatWaterStepFrames)
+                {
+                    flatWaterPass(t, false, va("%s: timed out letting go of the rope", k.name));
+                    onRope = false;
+                }
+                else
+                {
+                    return;
+                }
+            }
+            if (++t.kase >= flatWaterCount)
+            {
+                Cbuf_InsertText("-forward\n-jump\n");
+                tunableSet(tunableIndex("vr_flat_ladder_water"), va("%g", t.waterWas));
+                t.tally.verdict(flatWaterName);
+                t.stage = 0;
+                return;
+            }
+            next(3);
+            return;
+        default:
+            return;
+    }
+}
+
+void flatWaterTest_f()
+{
+    if (!flatplay::active() || !sv.active || q_strcasecmp(sv.name, "vrtesthall"))
+    {
+        Con_Printf("%s: FAIL usage: flat-screen play (-flatscreenmode) in a game you host, map vrtesthall\n", flatWaterName);
+        testkit::verdict(flatWaterName, 0, 1);
+        return;
+    }
+    flatWaterTest          = FlatWaterTest{};
+    flatWaterTest.waterWas = vr_flat_ladder_water.value;
+    flatWaterTest.stage    = 1;
+}
+
 void slideSelftest_f()
 {
     testkit::Tally tally;
@@ -4007,6 +4234,7 @@ void init()
     climbhandstest::init(); // (climbhands: vr_climbhands_test)
     Cmd_AddCommand("vr_rung_grip_test", rungTest_f);
     Cmd_AddCommand("vr_flatladder_water_test", waterLadderTest_f);
+    Cmd_AddCommand("vr_flatwater_test", flatWaterTest_f); // (systests: the flat water rule in game)
     Cmd_AddCommand("vr_flatmove_status", flatmoveStatus_f);
 }
 
@@ -4033,6 +4261,7 @@ void frame(bool on)
         climbhandstest::frame(); // (climbhands: vr_climbhands_test.cpp)
         rungTestFrame();
         waterLadderTestFrame();
+        flatWaterTestFrame();
         slide::poseTestFrame();
     }
 }

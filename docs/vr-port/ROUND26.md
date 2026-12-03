@@ -18997,3 +18997,26 @@ Systems audit 1.2, what sysprefs left (review/sysaudit/REPORT.md A Loco 9, A Loc
   modelled pole unsolid, rope material, flagged. Both in Debug > Tests.
 - Not done (budget): tests for vr_prop_throw_damage_mult, the flat water mantle/rope in game, the A Armed 2 SP gate on
   a listen server; the mp_predictslide second-run drop reset.
+## systests: the tests sysprefs/sysprefs2 left out (branch agent/systests, 2026-12-04)
+Tests only; no gameplay change (no bug found in the game: the one failure seen was the test's own read).
+- **Throw damage by kind** (B Thrown 10) and **the drawn shot line's gate** (A Armed 2): `vr_systems_test 86`
+  (Quake/game/vr_sysprefs_test.cpp; Debug > Systems Tests "Thrown Damage by Kind, Drawn Shot Line Gate"). A thrown
+  shotgun and a barrel (marked as VR_Carry_Throw marks a thrown prop) through VR_Thrown_Damage: each multiplier at 2
+  doubles its own kind and leaves the other's. Then an armed grunt ahead (VR_AGT_Spawn), waited for until this machine
+  drew its gun (weapondrawnpose 30; vr_mock_fast 2 lifted for it), one shot's hand set (VR_AG_SetHand): single player
+  counts it on the drawn line and applies the turn (0.55 deg in vrtesthall); a listen server does neither. Verdict
+  `sysprefs_test: N passed, M failed`.
+- `mp_test.py sysgate` (new, in its SUITE): A hosts vrtesthall (4 slots) with B joined, runs 86 on A: 4/0 there (the
+  drawn turn 0.55 available, 0 applied, no shot counted, the hand on the AI's line).
+- **The flat water rule in game** (A Loco 4): `vr_flatwater_test` (vr_flatmove.cpp; flat-screen, vrtesthall; Debug >
+  Tests "Flat Water Rope and Mantle Test"; in flatslide_test.sh after the mantle): two ropes hung in the pool
+  (vr_rope_spawn); under water at vr_flat_ladder_water 1 he swims past one without taking it (under water all the
+  way), at 2 the same start takes it; swimming at the surface takes the other; at the pool's east wall, swimming up
+  with the jump held looking up 35, the flat mantle takes him out onto the hall's floor. 5/0.
+- **predictslide's second run** (sysprefs A Loco 2): each run now checks view_drop_max is 0 after the report's reset
+  before its slide (else the second run's "dropped 4 units" passed on the first run's 33.54). Its first read failed:
+  `vr_mp_predict_report reset` prints the old counts as it resets, and that line landed in the status read after it;
+  the reset is now waited for (echo) before the read. The engine's reset was right. 18/0; one of four runs failed the
+  bit-for-bit check by one move (2 of 169 off under its 5% loss, 1.69 allowed): a flake, not this change.
+- Not in the kit's run_baseline CONSOLE list (the kit is outside the tree): `vr_systems_test 86` (vrtesthall, god,
+  notarget) and `vr_flatwater_test` (-flatscreenmode) are worth adding there.

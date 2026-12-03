@@ -138,6 +138,13 @@ out=$(tb_run_sh "${N[@]}" -QuitOn "^flatmantle: [0-9]+ passed" -Timeout 120 -Fil
 echo "$out" | grep -a "^flatmantle.*FAIL"
 expect_verdict "$out" "flatmantle" "mantle: after a jump, looking up 35, onto ledges 48..96 high; not 128 or 160, nor looking up only 20"
 check $([ "$(echo "$out" | grep -ac "^flatmantle: PASS lip [0-9]*: hands on the ledge off 1 main 1")" = 4 ] && echo 1 || echo 0) "mantle: both hands empty, both on the ledge at each of the 4 mantles"
+# (systests: sysprefs' one flat water rule in game, vr_flatwater_test) vrtesthall's pool: under water at
+# vr_flat_ladder_water 1 a rope swum past is not taken, at 2 it is; at the surface one is; at the pool's east wall,
+# swimming up looking up, a mantle out onto the hall's floor.
+out=$(tb_run_sh "${N[@]}" -QuitOn "^vr_flatwater_test: [0-9]+ passed" -Timeout 120 -Filter "^vr_flatwater_test" \
+    -Script "map vrtesthall; wait60; god; notarget; vr_flatwater_test; wait30000; toggleconsole; quit" 2>&1)
+echo "$out" | grep -a "^vr_flatwater_test.*FAIL"
+expect_verdict "$out" "vr_flatwater_test" "water: under water at 1 no rope, at 2 the rope; at the surface the rope and the mantle out"
 # (mantleholster, his flat note 2026-12-01: the holsters and pouches slid back off the body as the mantle played) In
 # third person, the body drawn and leant in over the ledge: the hips' holsters and both pouches stay on the drawn pelvis
 # (within 3 units of their standing place in its frame; 18.7 before the fix) at each of the 4 mantles.
