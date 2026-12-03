@@ -4433,6 +4433,15 @@ bool oneHandOnly(int h)
            (vr_flat_1h_axe.value != 0.f && (wid == WID_AXE || wid == WID_SUPERAXE));
 }
 
+bool freeHandBusy(int holding, int helping)
+{
+    return punching(helping) || shoving(helping) || flatreload::busy(holding) ||
+           flatgrenade::letsGo(holding, helping) || flatswap::gripBlocked() || flatfgrab::busy(helping) ||
+           flatattach::busy(helping) || (flatprocreload::busy(helping) && !flatprocreload::freesForGrip(helping)) ||
+           flatswim::freesHand() || // (swimming: the free hand swims, vr_flatswim.cpp)
+           flatreload::dualPlan(); // (rsdual: a dual reload's plan, its first trip to its last draw: each gun one-handed)
+}
+
 bool flippedGrip(int h)
 {
     return h >= 0 && h < HAND_COUNT && revGripShare(h) >= 0.5f;

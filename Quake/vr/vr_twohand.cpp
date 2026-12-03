@@ -476,13 +476,11 @@ void poleTurn(const FreeGrip& g, const RelPose& now, RelPose& on)
 // through E's force grab, the hand pinned on the crowbar's tape while the brick flew to it.
 [[nodiscard]] bool flatLetsGo(int holding, int helping)
 {
-    return flatplay::punching(helping) || flatplay::shoving(helping) || flatreload::busy(holding) ||
-           flatgrenade::letsGo(holding, helping) || flatswap::gripBlocked() || flatfgrab::busy(helping) ||
-           flatattach::busy(helping) || flatprocreload::busy(helping) ||
-           flatswim::freesHand() || // (swimming: vr_flatswim.cpp)
+    // (syshands: flatplay::freeHandBusy is the list, the drawn hand's too: a proc reload's way back, freesForGrip, is
+    // held as it is drawn, on the grip.)
+    return flatplay::freeHandBusy(holding, helping) ||
            (flatplay::active() &&
-            flatplay::oneHandOnly(holding)) || // (flatgrip3: a dagger, an axe, by their options: never two-handed)
-           flatreload::dualPlan(); // (rsdual: a dual reload's plan, its first trip to its last draw: each gun one-handed)
+            flatplay::oneHandOnly(holding)); // (flatgrip3: a dagger, an axe, by their options: never two-handed)
 }
 
 // The Blade hotspot of the weapon of `slot` held as a sword (Two-Handed: Sword) into `out`; false for none.
