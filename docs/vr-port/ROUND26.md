@@ -19169,3 +19169,29 @@ fought on with a melee pickup: far fewer shots.
   make a missing part, site by site; not done here.
 - Tests: agrunt targeted batch (16, 21, 50-59, 74, 75, 93, 97, 99, 200): 50-55 9/1 (the forearm, now counted), the rest
   pass (74 passed this run); arena 15/15; stagger taken PASS; vr_seat_test 77/2 (was a crash).
+## Checklist in two sessions, the Session row (branch agent/cltidy3, 2026-12-04)
+
+His ask: a checklist he can run as a flat-screen session and as a VR session, every line easy to test. The sort's
+details (counts per section, merged, split, scenes): archive/CHECKLIST_REORG.md, "two sessions (cltidy3)".
+
+- **The file:** `# Session: Flat-screen` and `# Session: VR` lines split `quakevr/checklist.txt` (comments to older
+  builds). The Flat-screen session (sections 1-7) holds every "Flat-screen:" and "Flat-screen or VR:" line; the VR
+  session (8-15) the headset-only lines, Quest standalone last. An either-mode line sits once, in the flat session,
+  unless only a headset shows what it checks. [New: not yet sorted] stays first, empty, outside both.
+- **The menu's Session row** (Checklist page, above the Tags row; the flat-screen menu too): one press steps All /
+  Flat-screen / VR; only that session's sections are listed (their counts follow), the tag filter applies on top.
+  Kept in `checklist_sections.txt` ("session flat|vr"). Console: `vr_checklist session all|flat|vr`; the dump prints
+  `CLSESSION|<key>`. Code: vr_checklist.cpp (`itemSessions`, `sessionPick`, `setSession`), vr_menu_checklist.inc.
+- **The check:** `checklist_tests_check.py` fails a numbered section outside a session, a flat-session line without a
+  flat prefix and a "Flat-screen:" line in the VR session.
+- **21 new scenes** (bayonet_throw, throw_props, walljump_ents, mp_dm_axe, ...): every line now loads a real scene;
+  four still cannot put him on the spot (Copper, the Dimension of the Machine rope, a weapon-keyed button, the Rogue
+  statue's place).
+- **Open (kit):** `cl_retire_ticks.py` keys a voice note's age on `git blame` without `-M`, so a voice-noted line that
+  a sort moves gets the sort's time and would be retired by the next ship (here: the ropes hall climb and the nailgun
+  bayonet eject). `git blame -M` finds their old commits: the helper needs `-M` (not changed: it is the kit's).
+## hosecorrugate: corrugated matte rubber look for flamethrower & poison sprayer hoses (agent/hosecorrugate, 2026-12-03)
+
+- Added `Pattern == 4` (`hoseShade`) to the shared procedural tube shader (`Quake/vr/vr_gfx_gl.cpp`, documented in `Quake/vr/vr_gfx.hpp`): annular corrugated bellows ribs along `TubeRing::along.w` (moves with the hose, never slides), distance-anti-aliased via `fwidth(s)`, desktop GL parallax depth (`#ifndef GL_ES`), per-pixel bumped rib bevels, deep crevice AO, rubber micro-grain/wear, and a subtle broad matte sheen (`pow(N·H, 5) * 0.10`) in place of the old glossy `pow(N·H, 16) * 0.45` plastic highlight.
+- Wired `vr_adtank.cpp` `drawHose` to pass `pattern = h.cord.flat() ? 0 : 4` (applies to carried hoses, world/enemy hoses, and cut stubs while leaving faceted flail chains on pattern 0) and lifted `hoseColour` slightly (`Pyro` `{0.16, 0.10, 0.09}`, `Fumigator` `{0.09, 0.15, 0.09}`) so the matte corrugated ribs and dark crevices read clearly in moody Quake lighting.
+- Verified: `build.sh dagger` `built` (clang-format + `qvr_checks` pass); `vr_multiview_check` 100/0; visual close-up inspection on `vr_scenario enftank` (`hosecorrugate_detail.png`: flamethrower & poison sprayer hoses).

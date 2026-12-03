@@ -1,0 +1,13 @@
+# bayonet_throw: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): loose bayonets to throw at the wall, the floor and two grunts, and to stab with
+title Loose bayonets: throw them at the wall, the floor and the grunts, stab with one in the hand
+cvar vr_embed 1
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+spawn "Bayonet" 40 -20
+spawn "Bayonet" 40 -35
+spawn "Bayonet" 40 -50
+spawn "Dagger" 40 20
+spawn "Grunt" 200 -60
+spawn "Grunt" 200 60

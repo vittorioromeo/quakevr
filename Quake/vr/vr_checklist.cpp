@@ -55,6 +55,7 @@ struct ChecklistState
     za::Vector<za::String>                   tagNames; // the tags: the "# Tags:" line's, then any other an item names
     za::Vector<za::U64>                      itemTags; // each item's tags (bit t: tagNames[t])
     za::Vector<za::String>                   itemTagTexts; // and its "{tags:...}" as written ("" none)
+    za::Vector<int>                          itemSessions; // each item's session (0 none, 1 Flat-screen, 2 VR)
     za::Vector<int>                          tagOpens;     // each tag's open items, and its items
     za::Vector<int>                          tagTotals;
     ankerl::unordered_dense::set<za::String> pickedTags; // the tag filter: the tags picked (by name), those gone too
@@ -80,6 +81,7 @@ struct ChecklistState
                               tagNames,
                               itemTags,
                               itemTagTexts,
+                              itemSessions,
                               tagOpens,
                               tagTotals,
                               pickedTags);
@@ -115,14 +117,25 @@ char    lineText[64];
 }
 
 constexpr const char* collapsedPrefix = "collapsed "; // a folds file's lines: one of these, then the section's name
-constexpr za::SizeT   collapsedPrefixLength = 10;
-constexpr const char* expandedPrefix        = "expanded ";
-constexpr za::SizeT   expandedPrefixLength  = 9;
-constexpr const char* tagsPrefix            = "tags "; // and the tag filter's: "tags a,b" (none: no filter)
-constexpr za::SizeT   tagsPrefixLength      = 5;
-constexpr const char* tagListPrefix         = "# Tags:"; // the list's line naming the tags, in the chips' order
-constexpr za::SizeT   tagListPrefixLength   = 7;
-constexpr int         maxTags               = 64; // (an item's tags a U64's bits; any after these ignored)
+constexpr za::SizeT   collapsedPrefixLength   = 10;
+constexpr const char* expandedPrefix          = "expanded ";
+constexpr za::SizeT   expandedPrefixLength    = 9;
+constexpr const char* tagsPrefix              = "tags "; // and the tag filter's: "tags a,b" (none: no filter)
+constexpr za::SizeT   tagsPrefixLength        = 5;
+constexpr const char* tagListPrefix           = "# Tags:"; // the list's line naming the tags, in the chips' order
+constexpr za::SizeT   tagListPrefixLength     = 7;
+constexpr int         maxTags                 = 64;           // (an item's tags a U64's bits; any after these ignored)
+constexpr const char* sessionLinePrefix       = "# Session:"; // the list's line starting a session: Flat-screen or VR
+constexpr za::SizeT   sessionLinePrefixLength = 10;
+constexpr const char* sessionPrefix           = "session "; // the folds file's: "session flat" or "session vr"
+constexpr za::SizeT   sessionPrefixLength     = 8;
+constexpr const char* sessionKeys[]           = {"all", "flat", "vr"}; // (the folds file's words, by session)
+int sessionPick = 0; // seat-shared: the one list's filter, as the tag filter; 0 every item, 1 Flat-screen, 2 VR
+
+[[nodiscard]] bool inSession(za::SizeT item)
+{
+    return sessionPick == 0 || checklistState.itemSessions[item] == sessionPick;
+}
 
 // The tag filter as bits of tagNames (0: none picked, every item shown).
 [[nodiscard]] za::U64 pickedMask();
@@ -290,8 +303,8 @@ void countOpen()
             }
         }
         const int s = checklistState.section[i];
-        if (s >= 0 && (picked == 0 ||
-                       (checklistState.itemTags[i] & picked) != 0)) // (a section's counts: the items the filter shows)
+        if (s >= 0 && (picked == 0 || (checklistState.itemTags[i] & picked) != 0) &&
+            inSession(i)) // (a section's counts: the items the filter shows)
         {
             checklistState.sectionOpens[s] += isOpen;
             checklistState.sectionTotals[s]++;
@@ -314,6 +327,7 @@ void readFolds()
     checklistState.collapsedNames.clear();
     checklistState.expandedNames.clear();
     checklistState.pickedTags.clear();
+    sessionPick = 0;
     za::Vector<za::String> lines;
     if (!readLines(foldsPath(), lines))
     {
@@ -321,7 +335,14 @@ void readFolds()
     }
     for (const za::String& l : lines)
     {
-        if (l.size() > tagsPrefixLength && !ZA_STRNCMP(l.cStr(), tagsPrefix, tagsPrefixLength))
+        if (l.size() > sessionPrefixLength && !ZA_STRNCMP(l.cStr(), sessionPrefix, sessionPrefixLength))
+        {
+            for (int s = 1; s < sessionKinds; s++)
+            {
+                sessionPick = !q_strcasecmp(l.cStr() + sessionPrefixLength, sessionKeys[s]) ? s : sessionPick;
+            }
+        }
+        else if (l.size() > tagsPrefixLength && !ZA_STRNCMP(l.cStr(), tagsPrefix, tagsPrefixLength))
         {
             za::Vector<za::String> names;
             splitNames(l.cStr() + tagsPrefixLength, names);
@@ -351,7 +372,11 @@ void writeFolds()
         return;
     }
     // The tag filter (in the tags' order, then those no longer named), then the folds: in the list's order, then those
-    // no longer listed (as the ticks).
+    // no longer listed (as the ticks). The Session row's pick first.
+    if (sessionPick > 0)
+    {
+        fprintf(f, "%s%s\n", sessionPrefix, sessionKeys[sessionPick]);
+    }
     if (!checklistState.pickedTags.empty())
     {
         za::String picked;
@@ -532,13 +557,22 @@ void readList()
     checklistState.tagNames.clear();
     checklistState.itemTags.clear();
     checklistState.itemTagTexts.clear();
+    checklistState.itemSessions.clear();
 
     za::Vector<za::String> lines;
-    fileFound          = readLines(listPath(), lines);
-    int        current = -1;
+    fileFound             = readLines(listPath(), lines);
+    int        current    = -1;
+    int        sessionNow = 0; // the last "# Session:" line's (1 Flat-screen, 2 VR)
     za::String sub;
     for (const za::String& l : lines)
     {
+        if (l.size() > sessionLinePrefixLength && !ZA_STRNCMP(l.cStr(), sessionLinePrefix, sessionLinePrefixLength))
+        {
+            const za::String name = qvr::strings::trim(
+                l.substrByPosLen(sessionLinePrefixLength, l.size() - sessionLinePrefixLength));
+            sessionNow = !q_strncasecmp(name.cStr(), "flat", 4) ? 1 : !q_strcasecmp(name.cStr(), "vr") ? 2 : 0;
+            continue;
+        }
         if (l.size() > tagListPrefixLength && !ZA_STRNCMP(l.cStr(), tagListPrefix, tagListPrefixLength))
         {
             za::Vector<za::String> names; // "# Tags: a b c": the tags, in the chips' order
@@ -579,6 +613,7 @@ void readList()
         }
         checklistState.itemTags.pushBack(mask);
         checklistState.itemTagTexts.pushBack(ZA_MOVE(tags));
+        checklistState.itemSessions.pushBack(sessionNow);
         checklistState.shown.pushBack(drawable(text));
         checklistState.texts.pushBack(ZA_MOVE(text));
         checklistState.scenarios.pushBack(ZA_MOVE(id));
@@ -800,7 +835,7 @@ void setTagPicked(int tag, bool on)
 
 bool filterActive()
 {
-    return pickedMask() != 0;
+    return pickedMask() != 0 || sessionPick != 0;
 }
 
 bool passesFilter(int item)
@@ -810,7 +845,30 @@ bool passesFilter(int item)
         return false;
     }
     const za::U64 m = pickedMask();
-    return m == 0 || (checklistState.itemTags[item] & m) != 0;
+    return (m == 0 || (checklistState.itemTags[item] & m) != 0) && inSession(static_cast<za::SizeT>(item));
+}
+
+bool tagsPicked()
+{
+    return pickedMask() != 0;
+}
+
+int session()
+{
+    return sessionPick;
+}
+
+void setSession(int s)
+{
+    sessionPick = s >= 0 && s < sessionKinds ? s : 0;
+    writeFolds();
+    countOpen();
+    gen++;
+}
+
+const char* sessionLabel(int s)
+{
+    return s == 1 ? "Flat-screen" : s == 2 ? "VR" : "All";
 }
 
 int filteredCount()
@@ -980,14 +1038,25 @@ void command_f()
         countOpen();
         gen++;
     }
+    else if (Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(1), "session"))
+    {
+        refresh();
+        int s = 0;
+        for (int k = 1; k < sessionKinds; k++)
+        {
+            s = !q_strcasecmp(Cmd_Argv(2), sessionKeys[k]) ? k : s;
+        }
+        setSession(s);
+    }
     else if (Cmd_Argc() >= 2)
     {
         Con_Printf(
             "vr_checklist [reload | tick <n> | pass <n> | fail <n> | test <n> | undo | collapse <s|all> | expand "
-            "<s|all> | folds_default | tags <a,b|none>]: the checklist (quakevr/checklist.txt), read again, item "
-            "n ticked or unticked, passed or failed (again: back to untested), its scenario run, the last press "
-            "undone, section s folded or unfolded in the menu, every fold back to its default, or the menu's tag "
-            "filter set (any of those tags; none: every item)\n");
+            "<s|all> | folds_default | tags <a,b|none> | session <all|flat|vr>]: the checklist "
+            "(quakevr/checklist.txt), read again, item n ticked or unticked, passed or failed (again: back to "
+            "untested), its scenario run, the last press undone, section s folded or unfolded in the menu, every fold "
+            "back to its default, the menu's tag filter set (any of those tags; none: every item), or its Session "
+            "row\n");
         return;
     }
     else
@@ -1001,6 +1070,7 @@ void command_f()
                static_cast<int>(checklistState.sections.size()),
                failed);
     Con_Printf("CLFILTER|%d shown|%s\n", filteredCount(), filterActive() ? "" : "none");
+    Con_Printf("CLSESSION|%s\n", sessionKeys[sessionPick]);
     for (int g = 0; g < tagCount(); g++)
     {
         Con_Printf("CLTAG|%d|%d|%d|%s|%s\n", g, tagOpen(g), tagTotal(g), tagPicked(g) ? "picked" : "-", tagName(g));

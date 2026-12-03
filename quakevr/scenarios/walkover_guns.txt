@@ -1,0 +1,11 @@
+# walkover_guns: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a gun in each hand, guns on the floor to walk onto
+title Walk onto guns with both hands full: holsters fill, then ammo
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+give "Super Shotgun" off
+spawn "Nailgun" 120 0
+spawn "Super Nailgun" 200 0
+spawn "Grenade Launcher" 280 0
+spawn "Nailgun" 360 0
