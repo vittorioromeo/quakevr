@@ -5212,6 +5212,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGGG_Frame ();
 		return;
 	}
+	// else if(t == 264) { VR_AGRS_Frame(); } // (ragfirespring: a downed grunt's, enforcer's and crossbow knight's gun arm: overshoot, swings, settle, hand bob: vr_armedgrunt_ragspring_test.cpp)
+	if (t == 264.0f)
+	{
+		qc::VR_AGRS_Frame ();
+		return;
+	}
 	// else if(t == 247) { VR_BulletOrigin_Frame(); } // (a vanilla grunt's src 10 along its own facing; armed humanoids' shots from their drawn muzzles: vr_bulletorigin_test.cpp)
 	if (t == 247.0f)
 	{

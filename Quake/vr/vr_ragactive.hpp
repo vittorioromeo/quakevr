@@ -571,6 +571,11 @@ struct Aim
     float     torsoWeight{0.f}; // (its torso's: less on its front, none face down)
     za::U32   bodyBones{0u}, neckBones{0u};
     bool viaGoals{false}; // (raggoals: this frame the aim is carried out as goals, vr_raggoals 1; its own drives idle)
+    // (ragfirespring: the gun goal's target, followed: the way from its shoulder to `target` eased by a critically
+    // damped spring of vr_raggoals_gun_follow Hz (world, unit; its turning speed, rad/s): you moving, or its target's
+    // point jumping a frame, no longer yanks the arm round; `followOn` false: not yet, taken as it is.)
+    glm::vec3 follow{0.f}, followVel{0.f};
+    bool      followOn{false};
 };
 
 // ---- Ragdoll goals (vr_raggoals.cpp; docs/vr-port/RAGDOLL_GOALS.md; his words 2026-11-28) ----
@@ -606,8 +611,12 @@ struct Goal
     float     drive{1.f};       // its joints' springs' rate and motor caps times this
     float     gravity{0.f}; // 0..1: the share of the weight below each of its joints it carries (times its strength)
     float     motor{1.f}; // 0..1: its joints' motors driven along its path at this share (0: they brake, springs alone)
-    float     tolerance{0.1f}; // m (Hand) or rad (Torso, Gun's line, Head): reached within this
-    double    until{0.0};      // it lasts until then (each refresh sets it), then fades out over goalFadeOut
+    // > 0: its joints' damping ratio as the arm feels it (ragfirespring): Box3D's spring damps by its two bodies' own
+    // inertias, the joint turns all that hangs below it about its pivot (many times more): the ratio given to Box3D is
+    // this times the square root of their ratio. 0: the joints' own (vr_ragdoll_active_damping), as before.
+    float  damping{0.f};
+    float  tolerance{0.1f}; // m (Hand) or rad (Torso, Gun's line, Head): reached within this
+    double until{0.0};      // it lasts until then (each refresh sets it), then fades out over goalFadeOut
     // (Its path: when it took its bones and where the effector was then, in its chain root's axes.)
     double    from{-1.0};
     glm::vec3 startDir{0.f}, startAim{0.f};
@@ -624,9 +633,10 @@ struct Goal
 };
 struct Goals
 {
-    za::Array<Goal, goalMost>               g{};
-    za::U32                                 owned{0u};    // the bones the goals drive this frame
-    za::Array<float, ragdoll::maxBones>     k{}, drive{}; // their strength and drive this frame (driveJoints)
+    za::Array<Goal, goalMost>           g{};
+    za::U32                             owned{0u};    // the bones the goals drive this frame
+    za::Array<float, ragdoll::maxBones> k{}, drive{}; // their strength and drive this frame (driveJoints)
+    za::Array<float, ragdoll::maxBones> zeta{}; // their springs' damping ratio for Box3D this frame (0: the joints' own)
     za::Array<glm::quat, ragdoll::maxBones> last{}; // each owned joint's target last frame (the motor's feed-forward)
     za::Array<glm::vec3, ragdoll::maxBones> ff{};   // ... its speed, smoothed (rad/s, the parent's axes)
     za::U32                                 lastValid{0u};

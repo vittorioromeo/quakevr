@@ -19514,6 +19514,21 @@ turn, no arm or leg motion); they should turn a bit with the blow and flail, mor
   arena 20/0; targeted agrunt batch: only 258 fails (known). climb_test hknight (pull, drop, hit) fails, and fails
   the same on bd93f50f8^1 (before staggerbal): not staggerbal's.
 - Not done (budget): the enforcer's off hand ~20 u short of its second grip, the step-off slide (5.4 u).
+## Downed armed humanoids aim without springy arms (ragfirespring) (branch agent/ragfirespring, 2026-12-04)
+
+His words: "their hands and weapons are very springy ... go up and down quite a lot before they stabilize".
+- Cause (measured, test 264): Box3D's joint springs damp by their two bodies' own inertias, not all that hangs below the
+  joint (x42 at the shoulder, x225 at the spine): ratio 1 felt like 0.07-0.15; the aim's target stepped at once when you
+  moved; the torso goal's motors rocked the chest; the QuakeC aim correction wound up while the arm swung round.
+- Fix (opt-in per goal, the aim's only): `Goal::damping` felt damping (`vr_raggoals_gun_damping` 1.2, "Ragfire Goals:
+  Downed Aim Damping"), the target followed by a critically damped spring (`vr_raggoals_gun_follow` 1.6 Hz, "Downed Aim
+  Speed"), `vr_raggoals_torso_motor` (new, 1 as before: 0 steadier but its face aims worse, test 237), `vr_agrunt_ragfire_corr` 1/s near the target only (was 3 always),
+  `vr_raggoals_gun_gravity` 0.35 -> 1. Rows in Debug > Tunables and the Ragdoll Tool (Motors).
+- Test `vr_agrunt_test 264` (vr_armedgrunt_ragspring_test.cpp, Debug > Automation "Armed Grunts: Downed Aim
+  Springiness", ends on `agtest: test 264 over`): overshoot 15 -> 3 deg, the grunt's frame jitter 3.3 -> 1.3 deg, the hand
+  bob walking 8 -> 3 u; old settings 0/9, new 9/0 on two seeds. Plot tool Misc/quakevr/ragspring_plot.py. RAGFIRE.md 4i.
+- Open: the enforcer's arm still swings 2-4 deg at ~2.5 Hz (the gun goal's motor 0.6; 0 steadies it but lags a walking
+  player 20 deg).
 
 ## toolgunweapmerge: merge toolgun Weapons expansion pages 3-6 into one page (agent/toolgunweapmerge, 2026-12-03)
 
