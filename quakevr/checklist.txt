@@ -81,6 +81,12 @@ Hit a button that only one gun opens with that gun's butt: it opens; a punch aft
 Flat-screen or VR: with the desk seat joined, get the desk player shot near a grunt: blood drips and splashes from his own body in his tile, spatter lands on his body and gun, and gibs flying into him bloody him too, as they do for the headset player. {tags:splitscreen,multiplayer} {test:mp_coop_flatseat}
 Flat-screen or VR: with the desk seat joined, set Two-Handed Aim and a toolgun setting (snap or the Armed Humanoid loadout) from the desk player's menu: the headset player's values stay as they were, and each keeps his own after a restart. {tags:splitscreen,tools} {test:mp_coop_flatseat}
 Flat-screen or VR: with the desk seat joined, walk both players around: the rounds in each ammo pouch sway with their own player's moves only. {tags:splitscreen} {test:mp_coop_flatseat}
+VR: throw a crate or a brick at a grunt: it hurts and staggers him; at his head it counts as a head hit {tags:vr,weapons,enemies} {test:vr_systems_test 60}
+Flat-screen or VR: throw a gun or an axe into a wooden crate: splinters, no blood {tags:vr,flatscreen,weapons} {test:vr_systems_test 60}
+Flat-screen or VR: blast a crate into a shootable button or AD glass: it hits it (flung props hurt anything that takes damage) {tags:vr,flatscreen,mods} {test:vr_systems_test 60}
+VR: hold a crate or an explosive barrel over your head with both hands and slam it down on a grunt (not only crates now) {tags:vr,enemies} {test:vr_systems_test 60}
+VR: throw a grabbed grunt hard with both hands: a faster throw sends him further {tags:vr,enemies} {test:vr_systems_test 60}
+VR: drop or throw a magazine: it clacks as it lands (a cell tinks) {tags:vr,weapons} {test:vr_systems_test 60}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
