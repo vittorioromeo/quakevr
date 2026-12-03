@@ -13,6 +13,13 @@ QVR_TUNABLE(vr_compat_muzzle, "1") // with another mod's progs, its shots start 
 QVR_TUNABLE(vr_2h_spread_reduction, "0.5")
 QVR_TUNABLE(vr_2h_cup_stock, "1")
 QVR_TUNABLE(vr_weaponstudio_fly_speed, "120") // units a second: the Weapon Studio's camera flown out of his eyes while its window is open (W A S D, Q E; Shift 3x; its orbit and wheel reuse vr_rigstudio_orbit_speed and vr_rigstudio_zoom_speed)
+QVR_TUNABLE(vr_rigqol_small_u, "1") // units: the Rig Studio's Problems: a hand out of reach or in the body by less is cosmetic (hidden unless shown), from this small (rigauto2)
+QVR_TUNABLE(vr_rigqol_big_u, "2") // units: ... and from this a big problem (reach, the body, the barrel through the head)
+QVR_TUNABLE(vr_rigqol_small_deg, "8") // degrees: ... a wrist at its limit or the aim off by less is cosmetic, from this small
+QVR_TUNABLE(vr_rigqol_big_deg, "15") // degrees: ... and from this big
+QVR_TUNABLE(vr_rigqol_big_grip, "4") // units: ... the off hand slid along its gun off its second grip this far is big (less: small)
+QVR_TUNABLE(vr_rigqol_fix_most_u, "24") // units: Auto-Fix gives up on a key (put back, "needs hand work") that would move a part further than this
+QVR_TUNABLE(vr_rigqol_fix_most_deg, "40") // degrees: ... or turn a part further than this
 
 // Carrying and Throwing > Other
 QVR_TUNABLE(vr_throw_peak_span, "0.017")

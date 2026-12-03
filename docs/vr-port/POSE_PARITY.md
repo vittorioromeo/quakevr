@@ -168,9 +168,11 @@ Gap ceiling: 0
 | Controls | menu bar | VR | `button: touch it` the hint text over the panel |
 | Copy | Tools | VR | `Copy` the Display page's (Tools) Copy (the pose clipboard) |
 | Copy Pose | menu bar | VR | `Copy Pose` the Bone page's (Properties) Copy Pose |
+| Cosmetic | Problems | n/a | the flat Problems window's triage (rigauto2): a long sorted list read and filtered at a desk; the VR Problems page keeps its own key's rows, Scan and Auto-Fix This Key (the same miss-vector fix) |
 | Count Entities (console) | menu bar | n/a | a console diagnostic (vr_rigstudio_count) |
 | Dazzle Shield | Pose Studio Data (Dazzle Shield) | VR | `Shield Extra` the Keys page on the Dazzle pose (its parts, its extra) |
 | Default Time | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Default Time` the Strike page's Default Time (a named key on its own place) |
+| Discard | Problems | n/a | the batch Auto-Fix preview's Discard (Fix All Big in View): the flat Problems window's triage (rigauto2): a long sorted list read and filtered at a desk; the VR Problems page keeps its own key's rows, Scan and Auto-Fix This Key (the same miss-vector fix) |
 | Display | Tools | VR | `Display (Tools)` the Display page (Mesh, Colours, Bones, Joints, Names, Proxies, IK) |
 | Dual quaternions | Range of Motion | VR | `Dual Quaternions: ` the Motion page's Dual Quaternions (vr_rig2_dq) |
 | Duplicate | Sequence | VR | `Duplicate` the Sequence page's Duplicate |
@@ -182,6 +184,8 @@ Gap ceiling: 0
 | Every Weapon (the kind's global) | Pose Studio Data | VR | `Every Weapon` the Grips page (and the Pose page's scope) |
 | File | menu bar | VR | `Done` Done keeps (and prints, writes quakevr/proposed_defaults/), Cancel puts back |
 | Fists | menu bar | VR | `Fists` the Subject page's < Right > (Fists first) |
+| Fix | Problems | n/a | a row's Auto-Fix (one key, one undo step): in VR the Problems page's Auto-Fix This Key on the shown key does the same |
+| Fix All Big in View | Problems | n/a | the batch Auto-Fix with its preview and Apply: the flat Problems window's triage (rigauto2): a long sorted list read and filtered at a desk; the VR Problems page keeps its own key's rows, Scan and Auto-Fix This Key (the same miss-vector fix) |
 | Fly Speed | Preferences | n/a | the desk camera: in VR your head and feet are the camera |
 | Follow the Subject | Pose Studio Data | VR | `walk up to an armed grunt` always: the pages edit the subject's own kind, class and pose |
 | Forget | Snapshots | VR | `Forget` the Snapshots page |
@@ -297,6 +301,7 @@ Gap ceiling: 0
 | Show All | Outliner | VR | `Show All` the Bones page's (the Outliner) Show All |
 | Show limits | Range of Motion | VR | `Show Limits: ` the Motion page's Show Limits |
 | Shrink | Tools | VR | `Shrink` the Weights page's Shrink |
+| Small | Problems | n/a | the flat Problems window's triage (rigauto2): a long sorted list read and filtered at a desk; the VR Problems page keeps its own key's rows, Scan and Auto-Fix This Key (the same miss-vector fix) |
 | Smoothing (r_lerpmodels 3) | Tools | VR | `Smoothing` the View page |
 | Snap (Ctrl) | Tools | VR | `placeSteps` the Grips and Keys pages step exact amounts (0.05, 0.25, 1, 5 units; 0.25, 1, 5, 15 degrees) |
 | Snapshots | Snapshots; View menu | VR | `Save New` the Snapshots page (the same file: quakevr/rigstudio_snapshots.txt) |
@@ -317,6 +322,7 @@ Gap ceiling: 0
 | Test on Subject | Sequence | VR | `Test on Subject` the Sequence page's Test on Subject (saves, plays it as QC would) |
 | The model's animations | Timeline | VR | `Animation: %s` the Timeline page's < Source > (the model's animations after the rest pose) |
 | Theme | Preferences | n/a | ImGui's colours |
+| This Class Only | Problems | n/a | Auto-Fix editing the class's own key: the flat Problems window's triage (rigauto2): a long sorted list read and filtered at a desk; the VR Problems page keeps its own key's rows, Scan and Auto-Fix This Key (the same miss-vector fix); in VR the Pose Keys page's Make Override does it by hand |
 | Timeline | Pose Studio Data (a strike: keys, timeline, ghosts); menu bar; Timeline | VR | `Live: ` the strike's Play and the Live tape (Pause, < Frame, Frame >, Loop, Speed); the bone timeline: a gap (Sequence) |
 | Tools | menu bar; Tools | n/a | a window's toggle: its rows are listed under it |
 | Top | menu bar | n/a | the desk camera: in VR your head and feet are the camera |

@@ -16,6 +16,7 @@
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_agarms.hpp" // (rigauto1's contact sheets: vr_agarms_natural)
 #include "cvars/vr_cvars_agrunt.hpp"
+#include "tunables/vr_tunables_misc_r.hpp" // (rigauto2: the Problems' tiers, Auto-Fix's most move: vr_rigqol_*)
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
@@ -84,7 +85,6 @@ constexpr float shotYaw        = 25.f; // ... from its front this far round (a f
 constexpr float shotPitch      = 8.f;  // ... a little from above
 constexpr int   scanSettleMost = 96; // ... and the scan's at most, waiting for every second grip to settle (rigauto1b)
 constexpr int   captureFrames  = 20; // ... a ghost's key shown before its arms are kept
-constexpr int   fixRounds      = 8;  // Auto-Fix's most rounds
 constexpr float orthoFov       = 10.f; // the ortho view's fov (the engine's least): a telephoto from far off
 
 // The issues a held pose is measured for (the arms as solved: agarms::Placed's own measures)
@@ -112,13 +112,98 @@ constexpr const char* issueUnits[numIssues] = {"u", "u", "deg", "deg", "u", "deg
 // (the elbow's pole: off it by 45-140 degrees on every shipped key, its wrist's or shoulder's cost winning: a hint, not
 // a fault; measured and shown in the readout, never listed)
 constexpr float issueAt[numIssues] = {0.5f, 0.5f, 5.f, 1000.f, 2.f, 3.f, 3.5f};
+// The issues Auto-Fix moves a key for (the head's and the aim's are hand work)
+constexpr unsigned fixable = IssueReach | IssuePushed | IssueWrist | IssueGrip;
 
-struct Row
+// The Problems window's triage (rigauto2; ROUND26.md "rigauto2"): each issue's tier by its size (vr_rigqol_* tunables),
+// the small and cosmetic ones hidden unless shown
+enum Tier : int
 {
-    int      kind{0}, klass{0}, pose{0}, phase{0};
+    TierCosmetic = 0,
+    TierSmall    = 1,
+    TierBig      = 2,
+    NumTiers     = 3
+};
+constexpr const char* tierNames[NumTiers] = {"cosmetic", "small", "big"};
+// ... the poses' groups, in its order: the everyday stances, the strikes, the rare poses (a bayonet's thrust, the
+// shove, the pickup, the cast, the dazzle shield)
+enum PoseGroup : int
+{
+    GroupStances = 0,
+    GroupStrikes = 1,
+    GroupRare    = 2,
+    NumGroups    = 3
+};
+constexpr const char* groupNames[NumGroups] = {"stances", "strikes", "rare poses"};
+constexpr int         deathKnight           = 3; // (the one kind that casts: QC VR_AM_HasSpell's row)
+constexpr int         maxHits               = agpose::numClassOrder;
+constexpr int         fixMostRounds         = 6;    // Auto-Fix's most rounds a key
+constexpr float       fixMargin             = 0.3f; // units past a miss Auto-Fix moves a part (the reach band's edge)
+constexpr float       fixTurnMargin         = 2.f;  // degrees past a wrist's turn back
+
+// One class's measure of a key
+struct Hit
+{
+    int      klass{0};
     unsigned flags{0};
     float    worst[numIssues]{};
-    bool     live{false}; // last measured live (else by a scan)
+    bool     letGo{false}; // the off hand let go of its second grip (out of its reach: by design, not a problem)
+    bool     live{false};  // last measured live (else by a scan)
+};
+
+// One row per key edited (agpose::sourceCode: a shared Pickup or Cast, a shared Dazzle Shield, a gun category on its
+// rifle's key listed once), its classes' measures summed
+struct Row
+{
+    int      owner{-1};
+    int      kind{0}, klass{0}, pose{0}, phase{0}; // (klass: the class it is worst in, the one Go jumps to)
+    unsigned flags{0};
+    float    worst[numIssues]{};
+    bool     live{false};
+    bool     letGo{false};
+    int      tier{TierCosmetic};
+    float    size{0.f}; // its worst issue over its big threshold (the order within a tier)
+    Hit      hits[maxHits];
+    int      numHits{0};
+};
+
+// Auto-Fix's keys (rigauto2): each held on the subject, moved by its measured misses round by round until its issues
+// are gone, no better, or the move too big (put back: hand work)
+enum FixStatus : int
+{
+    FixWaiting = 0,
+    FixDone,
+    FixBetter,
+    FixHand,
+    FixNoHold,
+    FixNothing,
+    NumFixStatus
+};
+constexpr const char* fixStatusNames[NumFixStatus] =
+    {"waiting", "fixed", "better, not all", "needs hand work", "never held", "nothing to fix"};
+
+struct FixJob
+{
+    int      owner{-1}, edit{-1}; // the row's key, and the key edited (This Class Only: the class's own)
+    int      kind{0}, klass{0}, pose{0}, phase{0};
+    unsigned before{0}, after{0};
+    float    beforeW[numIssues]{}, afterW[numIssues]{};
+    int      status{FixWaiting};
+    float    moved{0.f}, turned{0.f};
+    int      rounds{0};
+};
+
+struct Fixer
+{
+    za::Vector<FixJob> jobs;
+    int                i{-1};   // the job under way (-1 none)
+    int                step{0}; // 0 holding its key, 1 its rounds
+    int                wait{0};
+    agpose::Key        key0;           // the edited key before the job
+    bool               preview{false}; // a batch: every key put back when done, Apply lays the result on (one undo)
+    bool               ready{false};   // ... done, its results shown until Apply or Discard
+    za::String         before, after;  // vr_agrunt_poses before the batch and after it
+    char               report[220]{};
 };
 
 struct GridEnt
@@ -173,6 +258,8 @@ struct RigstudioQolTest
     int            undoSize{0};
     glm::vec3      pos0{0.f};
     float          fov0{90.f};
+    bool           autofix{false}; // vr_rigstudio_test_autofix (rigauto2), else vr_rigstudio_test_qol
+    agpose::Key    key1;           // (autofix: a second key's start, the Carry's)
 };
 
 struct Qol
@@ -188,13 +275,22 @@ struct Qol
     int     holdSince{0};               // the frame that began
     // Problems
     za::Vector<Row> rows;
-    bool            scanning{false};
+    za::Vector<int> order; // the rows shown, sorted (rebuilt when a row changes)
+    bool            ordered{false};
+    int             fKind{-1}, fClass{-1}, fIssue{-1}, fGroup{-1}; // the filters (-1 all)
+    bool            showSmall{false}, showCosmetic{false}, showLetGo{false};
+    bool classOnly{false}; // Auto-Fix edits the class's own key (a shared key's override, a gun category's own)
+    bool scanning{false};
     bool scanDump{false}; // (rigauto1: `vr_rigstudio_qol scandump`: every key's measures printed, rigqol key:)
     // (rigauto1's contact sheets: `shot <class> <pose> <phase> <natural>` queued, `shots` takes each settled grid's
     // screenshot in turn, then says "rigqol shots: done")
     int shotSpec[32][4]{};
     int shotN{0}, shotI{-1}, shotWait{0};
     int shotEnt{-1}, shotFrame{0}; // (rigauto1b: the grid humanoid being shot, the frame its camera was set)
+    // (rigauto2's `vr_rigstudio_qol measure`: 1 the scan before, 2 Fix All Big kept, 3 the scan after; 0 none)
+    int        measure{0};
+    za::String afterScan,
+        afterFix; // (`vr_rigstudio_qol afterscan <commands>`: run once the next scan ends: its screenshots)
     int scanClassI{0}, scanPoseI{0}, scanPhase{0}, scanWait{0}, scanOnly{-1}, scanCount{0};
     int scanPoses[agpose::NumPoses]{};
     int scanNp{0};
@@ -205,9 +301,7 @@ struct Qol
     za::Vector<NamedSet> sets;
     bool                 setsRead{false};
     char                 setName[64]{"snapshot"};
-    // Auto-Fix
-    int  fixRound{-1}, fixWait{0};
-    char fixReport[200]{};
+    Fixer                fix; // Auto-Fix
     // The views
     bool             ortho{false}, isolate{false};
     bool             keptWorld{false};
@@ -487,9 +581,15 @@ void spawnGrid(int klass)
     return glm::length(p - (a + ab * t));
 }
 
-// What a note's arms say is wrong (each issue's measure in `worst`), the subject's aim too when `aimed`.
-unsigned rigstudioQolMeasure(const posestudio::Note& n, float* worst, bool subject)
+// What a note's arms say is wrong (each issue's measure in `worst`), the subject's aim too when `aimed`; `letGo`: the
+// off hand let go of its second grip (out of reach: the hold's own letting go, by design; rigauto2: told apart, not a
+// problem).
+unsigned rigstudioQolMeasure(const posestudio::Note& n, float* worst, bool subject, bool* letGo = nullptr)
 {
+    if (letGo)
+    {
+        *letGo = n.t.second && !n.placed.held2;
+    }
     for (int i = 0; i < numIssues; i++)
     {
         worst[i] = 0.f;
@@ -507,7 +607,7 @@ unsigned rigstudioQolMeasure(const posestudio::Note& n, float* worst, bool subje
     }
     if (n.t.second)
     {
-        worst[4] = P.held2 ? P.slid : za::max(P.slid, issueAt[4] + 1.f);
+        worst[4] = P.held2 ? P.slid : 0.f; // (let go: `letGo`)
     }
     if (subject && st.aim.on && agpose::isGunClass(st.subjClass) && (st.pdPose == agpose::Aim || st.tool != Tool::PoseKeys))
     {
@@ -535,50 +635,197 @@ unsigned rigstudioQolMeasure(const posestudio::Note& n, float* worst, bool subje
     return flags;
 }
 
-void record(int kind, int klass, int pose, int phase, unsigned flags, const float* worst, bool live)
+// An issue's measure at which it is big (its units: vr_rigqol_big_*).
+[[nodiscard]] float bigAt(int issue)
 {
-    for (za::SizeT i = 0; i < q.rows.size(); i++)
+    return issue == 2 || issue == 5 ? vr_rigqol_big_deg.value
+           : issue == 4             ? vr_rigqol_big_grip.value
+                                    : vr_rigqol_big_u.value;
+}
+
+[[nodiscard]] int tierOf(int issue, float v)
+{
+    if (issue == 6 || v >= bigAt(issue))
     {
-        Row& r = q.rows[i];
-        if (r.kind == kind && r.klass == klass && r.pose == pose && r.phase == phase)
+        return TierBig; // (the barrel through the head: always)
+    }
+    const float smallAt = issue == 2 || issue == 5 ? vr_rigqol_small_deg.value
+                          : issue == 4             ? 0.f
+                                                   : vr_rigqol_small_u.value;
+    return v >= smallAt ? TierSmall : TierCosmetic;
+}
+
+// The worst tier of the issues `flags` says (`size`: the worst measure over its big threshold).
+[[nodiscard]] int tierOfFlags(unsigned flags, const float* worst, float* size)
+{
+    int   t = TierCosmetic;
+    float s = 0.f;
+    for (int i = 0; i < numIssues; i++)
+    {
+        if (flags & (1u << i))
         {
-            if (flags == 0)
-            {
-                q.rows.erase(q.rows.data() + i);
-                return;
-            }
-            r.flags = flags;
-            r.live  = live;
-            for (int k = 0; k < numIssues; k++)
-            {
-                r.worst[k] = worst[k];
-            }
-            return;
+            t = za::max(t, tierOf(i, worst[i]));
+            s = za::max(s, worst[i] / za::max(bigAt(i), 1e-3f));
         }
     }
-    if (flags == 0)
+    if (size)
+    {
+        *size = s;
+    }
+    return t;
+}
+
+[[nodiscard]] int poseGroup(int pose)
+{
+    if (pose == agpose::Carry || pose == agpose::Aim || pose == agpose::Run)
+    {
+        return GroupStances;
+    }
+    return pose == agpose::Pickup || pose == agpose::Cast || pose == agpose::Dazzle || pose == agpose::Shove ||
+                   pose == agpose::Bayonet
+               ? GroupRare
+               : GroupStrikes;
+}
+
+// Whether kind `kind` ever takes pose `pose` (the Cast: only the death knight casts; posesOf gives every class's poses).
+[[nodiscard]] bool kindTakes(int kind, int pose)
+{
+    return pose != agpose::Cast || kind == deathKnight;
+}
+
+// A row's sums from its classes' measures.
+void rowSum(Row& r)
+{
+    r.flags = 0;
+    r.letGo = false;
+    for (int k = 0; k < numIssues; k++)
+    {
+        r.worst[k] = 0.f;
+    }
+    int   best = 0, bestTier = -1;
+    float bestSize = -1.f;
+    for (int i = 0; i < r.numHits; i++)
+    {
+        const Hit& h = r.hits[i];
+        r.flags |= h.flags;
+        r.letGo = r.letGo || h.letGo;
+        for (int k = 0; k < numIssues; k++)
+        {
+            r.worst[k] = h.flags & (1u << k) ? za::max(r.worst[k], h.worst[k]) : r.worst[k];
+        }
+        float     s = 0.f;
+        const int t = h.flags ? tierOfFlags(h.flags, h.worst, &s) : -1;
+        if (t > bestTier || (t == bestTier && s > bestSize))
+        {
+            best     = i;
+            bestTier = t;
+            bestSize = s;
+        }
+    }
+    r.klass   = r.hits[best].klass;
+    r.live    = r.hits[best].live;
+    r.tier    = tierOfFlags(r.flags, r.worst, &r.size);
+    q.ordered = false;
+}
+
+void dropHit(za::SizeT ri, int hi)
+{
+    Row& r     = q.rows[ri];
+    r.hits[hi] = r.hits[--r.numHits];
+    if (r.numHits == 0)
+    {
+        q.rows.erase(q.rows.data() + ri);
+        q.ordered = false;
+        return;
+    }
+    rowSum(r);
+}
+
+// Class `klass`'s measure of kind `kind`'s key (pose, phase) laid on its key's row (made, changed, or dropped when it
+// has none left).
+void record(int kind, int klass, int pose, int phase, unsigned flags, const float* worst, bool live, bool letGo = false)
+{
+    if (!kindTakes(kind, pose))
     {
         return;
     }
-    Row r;
-    r.kind  = kind;
-    r.klass = klass;
-    r.pose  = pose;
-    r.phase = phase;
-    r.flags = flags;
-    r.live  = live;
+    const int  owner = agpose::sourceCode(agpose::code(kind, klass, pose, phase));
+    const bool any   = flags != 0 || letGo;
+    // (the class's measure under another key before: its key since made its own, or put back on the shared one)
+    for (za::SizeT i = q.rows.size(); i-- > 0;)
+    {
+        const Row& r = q.rows[i];
+        if (r.owner != owner && r.kind == kind && r.pose == pose && r.phase == phase)
+        {
+            for (int h = 0; h < r.numHits; h++)
+            {
+                if (r.hits[h].klass == klass)
+                {
+                    dropHit(i, h);
+                    break;
+                }
+            }
+        }
+    }
+    za::SizeT ri = q.rows.size();
+    for (za::SizeT i = 0; i < q.rows.size(); i++)
+    {
+        ri = q.rows[i].owner == owner ? i : ri;
+    }
+    if (ri == q.rows.size())
+    {
+        if (!any)
+        {
+            return;
+        }
+        Row r;
+        r.owner = owner;
+        r.kind  = kind;
+        r.pose  = pose;
+        r.phase = phase;
+        q.rows.pushBack(r);
+    }
+    Row& r  = q.rows[ri];
+    int  hi = -1;
+    for (int h = 0; h < r.numHits; h++)
+    {
+        hi = r.hits[h].klass == klass ? h : hi;
+    }
+    if (!any)
+    {
+        if (hi >= 0)
+        {
+            dropHit(ri, hi);
+        }
+        return;
+    }
+    if (hi < 0)
+    {
+        if (r.numHits >= maxHits)
+        {
+            return;
+        }
+        hi = r.numHits++;
+    }
+    Hit& h  = r.hits[hi];
+    h.klass = klass;
+    h.flags = flags;
+    h.letGo = letGo;
+    h.live  = live;
     for (int k = 0; k < numIssues; k++)
     {
-        r.worst[k] = worst[k];
+        h.worst[k] = worst[k];
     }
-    q.rows.pushBack(r);
+    rowSum(r);
 }
 
+// The row of kind `kind`'s key (class, pose, phase): its key's row.
 [[nodiscard]] const Row* rowOf(int kind, int klass, int pose, int phase)
 {
+    const int owner = agpose::sourceCode(agpose::code(kind, klass, pose, phase));
     for (const Row& r : q.rows)
     {
-        if (r.kind == kind && r.klass == klass && r.pose == pose && r.phase == phase)
+        if (r.owner == owner)
         {
             return &r;
         }
@@ -586,6 +833,177 @@ void record(int kind, int klass, int pose, int phase, unsigned flags, const floa
     return nullptr;
 }
 
+// ... that class's own measure in it (null: none).
+[[nodiscard]] const Hit* hitOf(int kind, int klass, int pose, int phase)
+{
+    const Row* r = rowOf(kind, klass, pose, phase);
+    for (int h = 0; r && h < r->numHits; h++)
+    {
+        if (r->hits[h].klass == klass)
+        {
+            return &r->hits[h];
+        }
+    }
+    return nullptr;
+}
+
+// Whether row `r` is shown: a problem (not only a let go) of a tier shown, through the filters.
+[[nodiscard]] bool filtered(const Row& r)
+{
+    bool inClass = q.fClass < 0;
+    for (int h = 0; h < r.numHits && !inClass; h++)
+    {
+        inClass = r.hits[h].klass == q.fClass;
+    }
+    return inClass && (q.fKind < 0 || r.kind == q.fKind) && (q.fIssue < 0 || (r.flags & (1u << q.fIssue))) &&
+           (q.fGroup < 0 || poseGroup(r.pose) == q.fGroup);
+}
+
+[[nodiscard]] bool shown(const Row& r)
+{
+    return r.flags && filtered(r) &&
+           (r.tier == TierBig || (r.tier == TierSmall && q.showSmall) || (r.tier == TierCosmetic && q.showCosmetic));
+}
+
+// Row a before row b: stances, strikes, rare poses; the bigger tier; the bigger issue; the kind; the key.
+[[nodiscard]] bool rowBefore(const Row& a, const Row& b)
+{
+    const int ga = poseGroup(a.pose), gb = poseGroup(b.pose);
+    if (ga != gb)
+    {
+        return ga < gb;
+    }
+    if (a.tier != b.tier)
+    {
+        return a.tier > b.tier;
+    }
+    if (a.size != b.size)
+    {
+        return a.size > b.size;
+    }
+    return a.kind != b.kind ? a.kind < b.kind : a.owner < b.owner;
+}
+
+void orderRows()
+{
+    if (q.ordered)
+    {
+        return;
+    }
+    q.order.clear();
+    for (za::SizeT i = 0; i < q.rows.size(); i++)
+    {
+        if (!shown(q.rows[i]))
+        {
+            continue;
+        }
+        // (insertion: a scan's rows come mostly in order)
+        q.order.pushBack(static_cast<int>(i));
+        for (za::SizeT j = q.order.size() - 1; j > 0 && rowBefore(q.rows[q.order[j]], q.rows[q.order[j - 1]]); j--)
+        {
+            const int s    = q.order[j];
+            q.order[j]     = q.order[j - 1];
+            q.order[j - 1] = s;
+        }
+    }
+    q.ordered = true;
+}
+
+struct Summary
+{
+    int big[NumGroups]{};
+    int bigAll{0}, small{0}, cosmetic{0}, letGo{0}, keys{0};
+};
+
+// The rows through the filters (every tier), counted.
+[[nodiscard]] Summary summarize()
+{
+    Summary s;
+    for (const Row& r : q.rows)
+    {
+        if (!filtered(r))
+        {
+            continue;
+        }
+        s.letGo += r.letGo ? 1 : 0;
+        if (!r.flags)
+        {
+            continue;
+        }
+        s.keys++;
+        if (r.tier == TierBig)
+        {
+            s.big[poseGroup(r.pose)]++;
+            s.bigAll++;
+        }
+        s.small += r.tier == TierSmall ? 1 : 0;
+        s.cosmetic += r.tier == TierCosmetic ? 1 : 0;
+    }
+    return s;
+}
+
+void summaryText(const Summary& s, char* out, int size)
+{
+    q_snprintf(out,
+               static_cast<size_t>(size),
+               "%d big problem%s: %d in stances, %d in strikes, %d in rare poses; %d small, %d cosmetic; %d key%s let go "
+               "of the second grip (by design, not a problem)",
+               s.bigAll,
+               s.bigAll == 1 ? "" : "s",
+               s.big[GroupStances],
+               s.big[GroupStrikes],
+               s.big[GroupRare],
+               s.small,
+               s.cosmetic,
+               s.letGo,
+               s.letGo == 1 ? "" : "s");
+}
+
+void printSummary(const char* what)
+{
+    const Summary s = summarize();
+    Con_Printf("rigqol summary %s: %d keys, big %d (stances %d, strikes %d, rare %d), small %d, cosmetic %d, let go %d\n",
+               what,
+               s.keys,
+               s.bigAll,
+               s.big[GroupStances],
+               s.big[GroupStrikes],
+               s.big[GroupRare],
+               s.small,
+               s.cosmetic,
+               s.letGo);
+}
+
+// A row's key as the window names it ("Grunt Rifle Aim", "Enforcer Pickup (shared)", "Knight Two-Handed Melee
+// Overhead blow") and the classes it is measured on when not only its own ("; Rifle, Pistol, Sprayer").
+void keyLabel(const Row& r, char* out, int size)
+{
+    const int  oc = agpose::classOf(r.owner);
+    int        n  = 0;
+    const bool ph = agpose::isStrike(r.pose);
+    const bool dz = r.pose == agpose::Dazzle && (oc == agpose::Launcher || oc == agpose::Melee); // (dazzleClass's)
+    if (oc == agpose::sharedClass)
+    {
+        n = q_snprintf(out, static_cast<size_t>(size), "%s %s", agpose::kindTitle(r.kind), agpose::poseTitle(r.kind, oc, r.pose));
+    }
+    else
+    {
+        n = q_snprintf(out,
+                       static_cast<size_t>(size),
+                       "%s %s %s%s%s%s",
+                       agpose::kindTitle(r.kind),
+                       agpose::classTitle(oc),
+                       agpose::poseName(oc, r.pose),
+                       dz ? " (shared)" : "",
+                       ph ? " " : "",
+                       ph ? agpose::phaseName(r.pose, r.phase) : "");
+    }
+    const bool others = r.numHits > 1 || (r.numHits == 1 && r.hits[0].klass != oc);
+    for (int h = 0; others && h < r.numHits && n < size - 24; h++)
+    {
+        n += q_snprintf(out + n, static_cast<size_t>(size - n), "%s%s", h ? ", " : "; on ", agpose::classTitle(r.hits[h].klass));
+    }
+}
 void describe(const Row& r, char* out, int size)
 {
     int n  = 0;
@@ -609,10 +1027,12 @@ void describe(const Row& r, char* out, int size)
 void liveProblems()
 {
     float worst[numIssues];
+    bool  letGo = false;
     if (subjectHoldsKey() && !st.dragging && host_framecount - q.holdSince > settleFrames && q.ghost.capture == 0 &&
-        !q.ghost.ab)
+        !q.ghost.ab && q.fix.i < 0)
     {
-        record(st.subjKind, st.subjClass, st.pdPose, keyPhase(), rigstudioQolMeasure(st.note, worst, true), worst, true);
+        const unsigned f = rigstudioQolMeasure(st.note, worst, true, &letGo);
+        record(st.subjKind, st.subjClass, st.pdPose, keyPhase(), f, worst, true, letGo);
     }
     if (q.scanning || st.tool != Tool::PoseKeys || host_framecount - q.holdSince <= settleFrames)
     {
@@ -625,8 +1045,28 @@ void liveProblems()
         {
             continue;
         }
-        record(g.kind, g.klass, q.holdPose, q.holdPhase, rigstudioQolMeasure(g.note, worst, false), worst, true);
+        const unsigned f = rigstudioQolMeasure(g.note, worst, false, &letGo);
+        record(g.kind, g.klass, q.holdPose, q.holdPhase, f, worst, true, letGo);
     }
+}
+
+// `vr_rigstudio_qol afterscan|afterfix <a,b,c>`'s commands run (once: the next scan's or Auto-Fix's end; the
+// screenshots of review/rigauto2). Split by commas: a run's script line has no semicolons inside a command.
+void runAfter(za::String& after)
+{
+    if (!after.cStr()[0])
+    {
+        return;
+    }
+    char cmds[256];
+    q_strlcpy(cmds, after.cStr(), sizeof(cmds));
+    for (char* c = cmds; *c; c++)
+    {
+        *c = *c == ',' ? ';' : *c;
+    }
+    Cbuf_AddText(cmds);
+    Cbuf_AddText("\n");
+    after = za::String{};
 }
 
 void scanStart(int onlyClass)
@@ -644,6 +1084,7 @@ void scanStart(int onlyClass)
     q.scanWait   = 0;
     q.scanCount  = 0;
     q.rows.clear();
+    q.ordered = false;
     say(onlyClass >= 0 ? va("scanning %s's keys for every kind", agpose::classTitle(onlyClass))
                        : "scanning every kind, class and key");
 }
@@ -652,19 +1093,18 @@ void scanEnd()
 {
     q.scanning = false;
     q.holdPose = -1;
-    say(va("scan: %d keys measured, %d with problems", q.scanCount, static_cast<int>(q.rows.size())));
-    Con_Printf("rigqol scan: %d keys measured, %d with problems\n", q.scanCount, static_cast<int>(q.rows.size()));
-    char text[256];
+    char text[256], key[200];
     for (const Row& r : q.rows)
     {
         describe(r, text, sizeof(text));
-        Con_Printf("rigqol row: %s %s %s %d: %s\n",
-                   agpose::kindName(r.kind),
-                   agpose::classTitle(r.klass),
-                   agpose::poseName(r.klass, r.pose),
-                   r.phase,
-                   text);
+        keyLabel(r, key, sizeof(key));
+        Con_Printf("rigqol row: %s %s: %s%s\n", r.flags ? tierNames[r.tier] : "letgo", key, text, r.letGo ? " (let go)" : "");
     }
+    printSummary("scan");
+    const Summary s = summarize();
+    say(va("scan: %d keys measured, %d keys with problems, %d big", q.scanCount, s.keys, s.bigAll));
+    Con_Printf("rigqol scan: %d keys measured, %d with problems\n", q.scanCount, s.keys);
+    runAfter(q.afterScan);
 }
 
 // One step of a scan a frame: the class's grid spawned (server), each of its keys held, settled, measured.
@@ -719,8 +1159,10 @@ void scanTick()
             const GridEnt& g = q.g[i];
             if (g.noteFrame >= 0 && host_framecount - g.noteFrame <= 5 && g.klass == klass && g.kind >= 0)
             {
-                record(g.kind, klass, q.holdPose, q.holdPhase, rigstudioQolMeasure(g.note, worst, false), worst, false);
-                q.scanCount++;
+                bool           letGo = false;
+                const unsigned f     = rigstudioQolMeasure(g.note, worst, false, &letGo);
+                record(g.kind, klass, q.holdPose, q.holdPhase, f, worst, false, letGo);
+                q.scanCount += kindTakes(g.kind, q.holdPose) ? 1 : 0;
                 if (q.scanDump)
                 {
                     // (old vs new solves compared offline: each hand's reach, push, wrist, elbow off its pole and why,
@@ -1161,73 +1603,163 @@ void modalKeys()
     }
 }
 
-// ---- Auto-Fix ----
+/// ---- Auto-Fix ----
 
-// One round: the key put where its parts were drawn (the arm solve already brought each hand into reach and out of the
-// body), each such hand a margin further towards its shoulder or out from the chest (level); its part (the weapon held,
-// else the hand; the off hand on a second grip the right weapon). False: nothing to move.
-bool fixStepOn(const posestudio::Note& n, int code, int pose)
+// One Auto-Fix round's move (rigauto2): each hand with an issue moved by its own miss as solved. A weapon held on its
+// goal's frame to where the solve drew it (its reach, the body's push and its wrist's turn back are all in that: its
+// Place, and its Turn when the wrist is at its limit), a margin further; the off hand on a second grip by its Grip
+// Place (back along the gun by its slide, towards its shoulder by its reach; never the main gun), else its Left Place;
+// a fist or a bare hand by its reach (towards its shoulder) and push (out from the chest). Returns the most a part
+// moves (units; `turned` its most turn, degrees); `apply`: each part moved on key `code` (one desk edit each), else
+// only measured. 0 and 0: nothing it can move (no issue it fixes, a let go, a wrist on a second grip).
+float fixMove(const posestudio::Note& n, int code, int pose, float& turned, bool apply)
 {
-    const agarms::Placed& P = n.placed;
-    glm::vec3             move[14]{};
-    bool                  any = false;
+    const agarms::Placed&  P = n.placed;
+    const agarms::Targets& T = n.t;
+    struct Move
+    {
+        int       part{-1}, alt{-1};
+        glm::vec3 d{0.f};
+        glm::quat r{1.f, 0.f, 0.f, 0.f};
+    };
+    Move  mv[2];
+    float most = 0.f;
+    turned     = 0.f;
     for (int h = 0; h < 2; h++)
     {
-        const int part = h == 1 && (P.held2 || n.t.second) ? 0 : P.on[h] ? h : 2 + h;
-        glm::vec3 d{0.f};
-        if (P.reach[h] > issueAt[0] * 0.5f)
+        const bool reach = P.reach[h] > issueAt[0], push = P.pushed[h] > issueAt[1], wrist = P.wrist[h] > issueAt[2];
+        const bool second = h == 1 && T.second;
+        if (second && !P.held2)
         {
-            const glm::vec3 toS = P.shoulder[h] - P.hand[h].pos;
-            if (glm::length(toS) > 1e-3f)
-            {
-                d += glm::normalize(toS) * 0.3f; // (the part as drawn: in reach; a margin)
-            }
+            continue; // (let go of its second grip: by design)
         }
-        if (P.pushed[h] > issueAt[1] * 0.5f)
-        {
-            glm::vec3 out = P.hand[h].pos - P.chest.pos;
-            out.z         = 0.f;
-            if (glm::length(out) > 1e-3f)
-            {
-                d += glm::normalize(out) * 0.5f; // (the part as drawn: out of the body; a margin)
-            }
-        }
-        if (d != glm::vec3{0.f})
-        {
-            move[part] += d;
-            any = true;
-        }
-    }
-    if (!any)
-    {
-        return false;
-    }
-    const glm::quat yaw = glm::angleAxis(n.space.yawDeg * deg, glm::vec3{0.f, 0.f, 1.f});
-    for (int part = 0; part < 4; part++)
-    {
-        rigpose::Rigid f;
-        if (move[part] == glm::vec3{0.f} || !posestudio::deskPart(n, part, pose, f) ||
-            !posestudio::deskBegin(n, part, code, pose))
+        const bool slid = second && P.slid > issueAt[4];
+        if (!reach && !push && !wrist && !slid)
         {
             continue;
         }
-        f.pos += yaw * (move[part] * n.space.scale);
+        Move&           m   = mv[h];
+        const glm::vec3 toS = P.shoulder[h] - P.wristAt[h];
+        glm::vec3       out = P.wristAt[h] - P.chest.pos;
+        out.z               = 0.f;
+        const glm::vec3 rv  = reach && glm::length(toS) > 1e-3f ? glm::normalize(toS) * P.reach[h] : glm::vec3{0.f};
+        const glm::vec3 pv  = push && glm::length(out) > 1e-3f ? glm::normalize(out) * P.pushed[h] : glm::vec3{0.f};
+        if (second)
+        {
+            m.part = 12; // (Grip Place; else Left Place)
+            m.alt  = 3;
+            m.d    = rv + pv - (slid ? glm::normalize(P.weapon[0].rot) * glm::vec3{P.slid, 0.f, 0.f} : glm::vec3{0.f});
+        }
+        else if (P.on[h] && T.goal[h] == agarms::Goal::Frame)
+        {
+            m.part = h; // (Right / Left Place and Turn)
+            m.d    = P.weapon[h].pos - T.weapon[h].pos;
+            m.r = wrist ? glm::normalize(glm::normalize(P.weapon[h].rot) * glm::inverse(glm::normalize(T.weapon[h].rot)))
+                        : m.r;
+        }
+        else
+        {
+            m.part = 2 + h; // (a fist's, a bare hand's place)
+            m.d    = rv + pv;
+        }
+        const float len = glm::length(m.d);
+        m.d             = len > 1e-3f ? m.d * ((len + fixMargin) / len) : glm::vec3{0.f};
+        const float ang = 2.f * za::atan2(glm::length(glm::vec3{m.r.x, m.r.y, m.r.z}), za::abs(m.r.w));
+        if (ang > 1e-3f)
+        {
+            const glm::vec3 axis = glm::normalize(glm::vec3{m.r.x, m.r.y, m.r.z}) * (m.r.w < 0.f ? -1.f : 1.f);
+            m.r                  = glm::angleAxis(ang + fixTurnMargin * deg, axis);
+            turned               = za::max(turned, ang / deg + fixTurnMargin);
+        }
+        else
+        {
+            m.r = glm::quat{1.f, 0.f, 0.f, 0.f};
+        }
+        most = za::max(most, glm::length(m.d));
+    }
+    if (!apply)
+    {
+        return most;
+    }
+    const glm::quat yaw = glm::angleAxis(n.space.yawDeg * deg, glm::vec3{0.f, 0.f, 1.f});
+    for (const Move& m : mv)
+    {
+        if (m.part < 0 || (m.d == glm::vec3{0.f} && m.r == glm::quat{1.f, 0.f, 0.f, 0.f}))
+        {
+            continue;
+        }
+        rigpose::Rigid f;
+        int            part = m.part;
+        if (!posestudio::deskPart(n, part, pose, f) || !posestudio::deskBegin(n, part, code, pose))
+        {
+            part = m.alt;
+            if (part < 0 || !posestudio::deskPart(n, part, pose, f) || !posestudio::deskBegin(n, part, code, pose))
+            {
+                continue;
+            }
+        }
+        f.pos += yaw * (m.d * n.space.scale);
+        f.rot = glm::normalize(yaw * m.r * glm::inverse(yaw) * f.rot);
         posestudio::deskDrag(n, f, glm::quat{1.f, 0.f, 0.f, 0.f});
         posestudio::deskEnd(true);
     }
-    return true;
+    return most;
 }
 
-bool fixStep()
+// (the VR Pose Studio's Helpers page: one round)
+bool fixStepOn(const posestudio::Note& n, int code, int pose)
 {
-    return noteFresh() && fixStepOn(st.note, curCode(), st.pdPose);
-}
-
-void fixStart()
-{
-    if (!subjectHoldsKey() || q.fixRound >= 0)
+    float      turned = 0.f;
+    const bool any    = fixMove(n, code, pose, turned, false) > 0.f || turned > 0.f;
+    if (any)
     {
-        say("Auto-Fix: the Pose Keys tool on the subject's own key");
+        (void)fixMove(n, code, pose, turned, true);
+    }
+    return any;
+}
+
+// How bad the issues Auto-Fix moves for are (each over its big threshold, summed).
+[[nodiscard]] float fixScore(unsigned flags, const float* worst)
+{
+    float s = 0.f;
+    for (int i = 0; i < numIssues; i++)
+    {
+        s += (fixable & flags & (1u << i)) ? worst[i] / za::max(bigAt(i), 1e-3f) : 0.f;
+    }
+    return s;
+}
+
+[[nodiscard]] FixJob jobOf(const Row& r)
+{
+    FixJob j;
+    j.owner = r.owner;
+    j.kind  = r.kind;
+    j.klass = r.klass;
+    j.pose  = r.pose;
+    j.phase = r.phase;
+    return j;
+}
+
+[[nodiscard]] FixJob jobOf(int kind, int klass, int pose, int phase)
+{
+    FixJob j;
+    j.owner = agpose::sourceCode(agpose::code(kind, klass, pose, phase));
+    j.kind  = kind;
+    j.klass = klass;
+    j.pose  = pose;
+    j.phase = phase;
+    return j;
+}
+
+// Auto-Fix begun on q.fix.jobs (set): `preview`, a batch whose keys are put back when done (Apply lays the result on,
+// one undo step); else each key kept as fixed (one undo step for them all).
+void fixBegin(bool preview)
+{
+    Fixer& f = q.fix;
+    if (f.i >= 0 || f.jobs.empty())
+    {
+        say(f.i >= 0 ? "Auto-Fix: already under way" : "Auto-Fix: nothing to fix");
+        f.jobs.clear();
         return;
     }
     if (q.ghost.ab)
@@ -1235,47 +1767,331 @@ void fixStart()
         q.ghost.ab = false;
         agpose::clearPreview();
     }
-    pushPoseUndo(agpose::editTarget(curCode()));
-    q.fixRound     = 0;
-    q.fixWait      = 0;
-    q.fixReport[0] = 0;
+    q.fix.ready = false;
+    f.preview   = preview;
+    f.before    = za::String{vr_agrunt_poses.string ? vr_agrunt_poses.string : ""};
+    f.i         = 0;
+    f.step      = 0;
+    f.wait      = 0;
+    f.report[0] = 0;
+    if (!preview)
+    {
+        pushPosesUndo(f.jobs.size() == 1 ? "Auto-Fix" : va("Auto-Fix: %d keys", static_cast<int>(f.jobs.size())));
+    }
+}
+
+// Auto-Fix This Key: the subject's key now.
+void fixStart()
+{
+    if (!subjectHoldsKey() || q.fix.i >= 0)
+    {
+        say("Auto-Fix: the Pose Keys tool on the subject's own key");
+        return;
+    }
+    q.fix.jobs.clear();
+    q.fix.jobs.pushBack(jobOf(st.subjKind, st.subjClass, st.pdPose, keyPhase()));
+    fixBegin(false);
+}
+
+// Fix All Big in View: every big row shown with an issue Auto-Fix moves for, kind by kind and class by class.
+void fixBig(bool preview)
+{
+    if (q.fix.i >= 0)
+    {
+        say("Auto-Fix: already under way");
+        return;
+    }
+    orderRows();
+    q.fix.jobs.clear();
+    for (int i : q.order)
+    {
+        const Row& r = q.rows[i];
+        if (r.tier != TierBig || !(r.flags & fixable))
+        {
+            continue;
+        }
+        const FixJob j = jobOf(r);
+        za::SizeT    k = q.fix.jobs.size();
+        q.fix.jobs.pushBack(j);
+        // (in order of kind, class, pose, phase: the fewest changes of the subject)
+        for (; k > 0; k--)
+        {
+            const FixJob& a = q.fix.jobs[k - 1];
+            if (a.kind < j.kind || (a.kind == j.kind && (a.klass < j.klass || (a.klass == j.klass && a.owner <= j.owner))))
+            {
+                break;
+            }
+            q.fix.jobs[k] = a;
+        }
+        q.fix.jobs[k] = j;
+    }
+    fixBegin(preview);
+}
+
+void fixNext()
+{
+    q.fix.i++;
+    q.fix.step = 0;
+    q.fix.wait = 0;
+}
+
+void fixLabel(const FixJob& j, char* out, int size)
+{
+    q_snprintf(out,
+               static_cast<size_t>(size),
+               "%s %s %s%s%s",
+               agpose::kindTitle(j.kind),
+               agpose::classTitle(j.klass),
+               agpose::poseName(j.klass, j.pose),
+               agpose::isStrike(j.pose) ? " " : "",
+               agpose::isStrike(j.pose) ? agpose::phaseName(j.pose, j.phase) : "");
+}
+
+void fixFinish()
+{
+    Fixer& f = q.fix;
+    int    count[NumFixStatus]{};
+    char   key[160], b[200], a[200];
+    for (const FixJob& j : f.jobs)
+    {
+        count[j.status]++;
+        fixLabel(j, key, sizeof(key));
+        Row rb, ra;
+        rb.flags = j.before;
+        ra.flags = j.after;
+        for (int k = 0; k < numIssues; k++)
+        {
+            rb.worst[k] = j.beforeW[k];
+            ra.worst[k] = j.afterW[k];
+        }
+        describe(rb, b, sizeof(b));
+        describe(ra, a, sizeof(a));
+        Con_Printf("rigqol fix: %s: %s; moved %.1f u, turned %.0f deg, %d round%s; before: %s; after: %s\n",
+                   key,
+                   fixStatusNames[j.status],
+                   static_cast<double>(j.moved),
+                   static_cast<double>(j.turned),
+                   j.rounds,
+                   j.rounds == 1 ? "" : "s",
+                   b[0] ? b : "none",
+                   a[0] ? a : "none");
+    }
+    q_snprintf(f.report,
+               sizeof(f.report),
+               "Auto-Fix: %d key%s: %d fixed, %d better (not all), %d need hand work, %d never held, %d had nothing to fix%s",
+               static_cast<int>(f.jobs.size()),
+               f.jobs.size() == 1 ? "" : "s",
+               count[FixDone],
+               count[FixBetter],
+               count[FixHand],
+               count[FixNoHold],
+               count[FixNothing],
+               f.preview ? " (a preview: Apply keeps it)" : "");
+    say(f.report);
+    Con_Printf("rigqol autofix: %d keys, %d fixed, %d better, %d hand work, %d never held, %d nothing\n",
+               static_cast<int>(f.jobs.size()),
+               count[FixDone],
+               count[FixBetter],
+               count[FixHand],
+               count[FixNoHold],
+               count[FixNothing]);
+    if (f.preview)
+    {
+        // (every key put back; the rows say how they were)
+        f.after = za::String{vr_agrunt_poses.string ? vr_agrunt_poses.string : ""};
+        Cvar_SetQuick(&vr_agrunt_poses, f.before.cStr());
+        for (const FixJob& j : f.jobs)
+        {
+            if (j.status != FixNoHold)
+            {
+                record(j.kind, j.klass, j.pose, j.phase, j.before, j.beforeW, false);
+            }
+        }
+        f.ready = true;
+    }
+    f.i         = -1;
+    q.holdSince = host_framecount;
+    runAfter(q.afterFix);
+}
+
+// The preview's result laid on (one undo step), or dropped.
+void fixApply(bool keep)
+{
+    Fixer& f = q.fix;
+    if (!f.ready)
+    {
+        return;
+    }
+    f.ready = false;
+    if (keep)
+    {
+        pushPosesUndo(va("Auto-Fix: %d keys", static_cast<int>(f.jobs.size())));
+        Cvar_SetQuick(&vr_agrunt_poses, f.after.cStr());
+        for (const FixJob& j : f.jobs)
+        {
+            if (j.status != FixNoHold)
+            {
+                record(j.kind, j.klass, j.pose, j.phase, j.after, j.afterW, false);
+            }
+        }
+    }
+    say(keep ? "Auto-Fix applied (Ctrl+Z undoes it)" : "Auto-Fix discarded");
+    Con_Printf("rigqol autofix: %s\n", keep ? "applied" : "discarded");
+}
+
+void fixStop(const char* why)
+{
+    if (q.fix.i < 0)
+    {
+        return;
+    }
+    while (q.fix.i < static_cast<int>(q.fix.jobs.size()))
+    {
+        q.fix.jobs[q.fix.i].status = q.fix.jobs[q.fix.i].status == FixWaiting ? FixNoHold : q.fix.jobs[q.fix.i].status;
+        q.fix.i++;
+    }
+    say(why);
+    fixFinish();
+}
+
+// `vr_rigstudio_qol measure` (rigauto2): Scan All, its summary; Fix All Big in View kept; Scan All again, its summary;
+// "rigqol measure: done".
+void measureTick()
+{
+    if (q.measure == 1 && !q.scanning)
+    {
+        printSummary("before");
+        q.measure = 2;
+        fixBig(false);
+    }
+    else if (q.measure == 2 && q.fix.i < 0)
+    {
+        q.measure = 3;
+        scanStart(-1);
+    }
+    else if (q.measure == 3 && !q.scanning)
+    {
+        printSummary("after");
+        Con_Printf("rigqol measure: done\n");
+        q.measure = 0;
+    }
 }
 
 void fixTick()
 {
-    if (q.fixRound < 0)
+    Fixer& f = q.fix;
+    if (f.i < 0)
     {
+        return;
+    }
+    if (f.i >= static_cast<int>(f.jobs.size()))
+    {
+        fixFinish();
+        return;
+    }
+    FixJob& j = f.jobs[f.i];
+    if (f.step == 0)
+    {
+        // (the subject made to hold the key: Jump to's way)
+        if (f.wait++ == 0)
+        {
+            jumpTo(j.kind, j.klass, j.pose, j.phase);
+        }
+        const bool held = q.jumpPose < 0 && subjectHoldsKey() && st.subjKind == j.kind && st.subjClass == j.klass &&
+                          st.pdPose == j.pose && keyPhase() == j.phase;
+        if (!held)
+        {
+            if (f.wait > 900)
+            {
+                j.status = FixNoHold;
+                fixNext();
+            }
+            return;
+        }
+        j.edit = j.owner;
+        if (q.classOnly)
+        {
+            // (This Class Only: the class's own key, a shared pose's override made)
+            if (agpose::isSharedPose(j.pose) && !agpose::hasOverride(j.kind, j.klass, j.pose))
+            {
+                agpose::makeOverride(j.kind, j.klass, j.pose);
+            }
+            j.edit = agpose::code(j.kind, j.klass, j.pose, j.phase);
+        }
+        f.key0 = agpose::value(j.edit);
+        f.step = 1;
+        f.wait = 0;
         return;
     }
     if (!subjectHoldsKey())
     {
-        q.fixRound = -1;
-        say("Auto-Fix stopped: the subject no longer holds the key");
+        fixStop("Auto-Fix stopped: the subject no longer holds the key");
         return;
     }
-    if (++q.fixWait < settleFrames)
+    // (and its second grip settled, as the scan measures: rigauto1b's grip2Easing, at most scanSettleMost)
+    if (++f.wait < settleFrames || (st.note.placed.grip2Easing && f.wait < scanSettleMost))
     {
         return;
     }
-    q.fixWait = 0;
-    float          worst[numIssues];
-    const unsigned flags = rigstudioQolMeasure(st.note, worst, true);
-    if (q.fixRound >= fixRounds || !(flags & (IssueReach | IssuePushed)) || !fixStep())
+    f.wait = 0;
+    float          w[numIssues];
+    bool           letGo = false;
+    const unsigned flags = rigstudioQolMeasure(st.note, w, true, &letGo);
+    record(j.kind, j.klass, j.pose, j.phase, flags, w, true, letGo);
+    if (j.rounds == 0)
     {
-        q_snprintf(q.fixReport,
-                   sizeof(q.fixReport),
-                   "Auto-Fix: %d round%s; reach short %.2f, in the body %.2f%s",
-                   q.fixRound,
-                   q.fixRound == 1 ? "" : "s",
-                   static_cast<double>(worst[0]),
-                   static_cast<double>(worst[1]),
-                   flags & (IssueReach | IssuePushed) ? " (not all fixed: a starting point)" : "");
-        say(q.fixReport);
-        Con_Printf("rigqol: %s\n", q.fixReport);
-        q.fixRound = -1;
+        j.before = flags;
+        for (int k = 0; k < numIssues; k++)
+        {
+            j.beforeW[k] = w[k];
+        }
+    }
+    const float prev = j.rounds == 0 ? 1e9f : fixScore(j.after, j.afterW);
+    j.after          = flags;
+    for (int k = 0; k < numIssues; k++)
+    {
+        j.afterW[k] = w[k];
+    }
+    const float s0 = fixScore(j.before, j.beforeW), s = fixScore(flags, w);
+    // (done: nothing left to move for; no better than the round before; the rounds spent)
+    const auto end = [&](bool hand)
+    {
+        j.status = !(flags & fixable)       ? (j.rounds == 0 ? FixNothing : FixDone)
+                   : hand || s >= s0 * 0.9f ? FixHand
+                                            : FixBetter;
+        if (j.status == FixHand && j.rounds > 0)
+        {
+            agpose::set(j.edit, f.key0); // (put back: hand work)
+            j.after = j.before;
+            for (int k = 0; k < numIssues; k++)
+            {
+                j.afterW[k] = j.beforeW[k];
+            }
+        }
+        fixNext();
+    };
+    if (!(flags & fixable) || s > prev * 0.95f || j.rounds >= fixMostRounds)
+    {
+        end(false);
         return;
     }
-    q.fixRound++;
+    float       turned = 0.f;
+    const float moved  = fixMove(st.note, j.edit, j.pose, turned, false);
+    if (moved <= 0.f && turned <= 0.f)
+    {
+        end(j.rounds == 0);
+        return;
+    }
+    if (j.moved + moved > vr_rigqol_fix_most_u.value || j.turned + turned > vr_rigqol_fix_most_deg.value)
+    {
+        end(true); // (the move too big: hand work)
+        return;
+    }
+    (void)fixMove(st.note, j.edit, j.pose, turned, true);
+    j.moved += moved;
+    j.turned += turned;
+    j.rounds++;
+    q.holdSince = host_framecount;
 }
 
 // ---- The ghost ----
@@ -1357,7 +2173,7 @@ void ghostTick()
         }
         return;
     }
-    const bool show = g.ab && g.have && code == g.code && subjectHoldsKey() && !st.dragging && !q.modal.on && q.fixRound < 0;
+    const bool show = g.ab && g.have && code == g.code && subjectHoldsKey() && !st.dragging && !q.modal.on && q.fix.i < 0;
     if (show)
     {
         agpose::setPreview(g.code, g.key);
@@ -1572,16 +2388,17 @@ void problemsWindow()
     {
         return;
     }
-    ImGui::SetNextWindowSize(ImVec2{460.f, 380.f}, ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2{620.f, 460.f}, ImGuiCond_FirstUseEver);
     if (!ImGui::Begin("Problems", &q.showProblems))
     {
         ImGui::End();
         return;
     }
     ImGui::TextWrapped(
-        "Every key (kind, class, pose) with an issue in the arms as solved: a hand out of reach, a hand in the body, "
-        "a wrist or elbow at its limit, the off hand off its grip, the aim off target, the barrel through the head. "
-        "The subject's key (and the Compare grid's) refresh live; Scan All holds every key on every kind.");
+        "One row per key you would edit (a shared or fallback key once, with the classes it is measured on): a hand out "
+        "of reach or in the body, a wrist at its limit, the off hand slid off its grip, the aim off, the barrel through "
+        "the head. Big ones shown, the stances first, then the strikes, then the rare poses. The subject's key refreshes "
+        "live; Scan All holds every key on every kind.");
     if (q.scanning)
     {
         ImGui::Text("scanning %s... (%d keys measured)", agpose::classTitle(agpose::classOrder[q.scanClassI]), q.scanCount);
@@ -1605,54 +2422,233 @@ void problemsWindow()
         if (ImGui::Button("Clear"))
         {
             q.rows.clear();
+            q.ordered = false;
         }
     }
-    if (ImGui::Button("Auto-Fix This Key"))
+    // The filters
+    const bool was[3] = {q.showSmall, q.showCosmetic, q.showLetGo};
+    const int  had[4] = {q.fKind, q.fClass, q.fIssue, q.fGroup};
+    ImGui::SetNextItemWidth(120.f);
+    if (ImGui::BeginCombo("##kind", q.fKind < 0 ? "Every kind" : agpose::kindTitle(q.fKind)))
     {
-        fixStart();
-    }
-    helpMarker(
-        "Moves the key's hands (their weapons) the least it takes for each to reach its goal and to stay out of the body, "
-        "a few rounds, each settled: a starting point, one undo step (Ctrl+Z).");
-    if (q.fixReport[0])
-    {
-        ImGui::TextWrapped("%s", q.fixReport);
-    }
-    ImGui::Separator();
-    if (ImGui::BeginTable("problems", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_Resizable))
-    {
-        ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, 190.f);
-        ImGui::TableSetupColumn("Issues");
-        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 44.f);
-        ImGui::TableHeadersRow();
-        char text[256];
-        for (za::SizeT i = 0; i < q.rows.size(); i++)
+        for (int k = -1; k < agpose::numKinds; k++)
         {
-            const Row r = q.rows[i];
+            if (ImGui::Selectable(k < 0 ? "Every kind" : agpose::kindTitle(k), q.fKind == k))
+            {
+                q.fKind = k;
+            }
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(130.f);
+    if (ImGui::BeginCombo("##class", q.fClass < 0 ? "Every class" : agpose::classTitle(q.fClass)))
+    {
+        for (int i = -1; i < agpose::numClassOrder; i++)
+        {
+            const int c = i < 0 ? -1 : agpose::classOrder[i];
+            if (ImGui::Selectable(c < 0 ? "Every class" : agpose::classTitle(c), q.fClass == c))
+            {
+                q.fClass = c;
+            }
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(140.f);
+    if (ImGui::BeginCombo("##issue", q.fIssue < 0 ? "Every issue" : issueNames[q.fIssue]))
+    {
+        for (int i = -1; i < numIssues; i++)
+        {
+            if (i != 3 && ImGui::Selectable(i < 0 ? "Every issue" : issueNames[i], q.fIssue == i))
+            {
+                q.fIssue = i; // (the elbow's never listed)
+            }
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(110.f);
+    if (ImGui::BeginCombo("##group", q.fGroup < 0 ? "Every pose" : groupNames[q.fGroup]))
+    {
+        for (int g = -1; g < NumGroups; g++)
+        {
+            if (ImGui::Selectable(g < 0 ? "Every pose" : groupNames[g], q.fGroup == g))
+            {
+                q.fGroup = g;
+            }
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::Checkbox("Small", &q.showSmall);
+    helpMarker(
+        "Show the small problems too (a hand off by 1 to 2 units, a wrist 8 to 15 degrees past: Debug > Tunables, "
+        "vr_rigqol_*).");
+    ImGui::SameLine();
+    ImGui::Checkbox("Cosmetic", &q.showCosmetic);
+    ImGui::SameLine();
+    ImGui::Checkbox("Let Go", &q.showLetGo);
+    helpMarker(
+        "The keys whose off hand lets go of the second grip (out of its reach: the hold's own way, not a "
+        "problem), listed apart.");
+    ImGui::SameLine();
+    ImGui::Checkbox("This Class Only", &q.classOnly);
+    helpMarker(
+        "Auto-Fix edits the class's own key (a shared Pickup or Cast gets an override, a gun category its own "
+        "key) instead of the shared or fallback key every class uses.");
+    if (was[0] != q.showSmall || was[1] != q.showCosmetic || was[2] != q.showLetGo || had[0] != q.fKind ||
+        had[1] != q.fClass || had[2] != q.fIssue || had[3] != q.fGroup)
+    {
+        q.ordered = false;
+    }
+    char text[320];
+    summaryText(summarize(), text, sizeof(text));
+    ImGui::TextWrapped("%s", text);
+    // Auto-Fix
+    if (q.fix.i >= 0)
+    {
+        ImGui::Text("Auto-Fix: key %d of %d...",
+                    za::min(q.fix.i + 1, static_cast<int>(q.fix.jobs.size())),
+                    static_cast<int>(q.fix.jobs.size()));
+        ImGui::SameLine();
+        if (ImGui::Button("Stop##fix"))
+        {
+            fixStop("Auto-Fix stopped");
+        }
+    }
+    else
+    {
+        if (ImGui::Button("Fix All Big in View"))
+        {
+            fixBig(true);
+        }
+        helpMarker(
+            "Every big problem shown, each key held and moved by its own miss (the hand's weapon to where it "
+            "reaches, the off hand's grip place, the wrist's turn), round by round. A preview: each key put back "
+            "when done, its numbers before and after shown; Apply keeps them (one undo step). A key that would move "
+            "too far is left as it was: needs hand work.");
+        ImGui::SameLine();
+        if (ImGui::Button("Auto-Fix This Key"))
+        {
+            fixStart();
+        }
+    }
+    if (q.fix.report[0])
+    {
+        ImGui::TextWrapped("%s", q.fix.report);
+    }
+    if (q.fix.ready)
+    {
+        if (ImGui::Button("Apply"))
+        {
+            fixApply(true);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Discard"))
+        {
+            fixApply(false);
+        }
+    }
+    if ((q.fix.ready || q.fix.i >= 0) && !q.fix.jobs.empty() &&
+        ImGui::BeginTable("fixes",
+                          4,
+                          ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_Resizable,
+                          ImVec2{0.f, 140.f}))
+    {
+        ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, 200.f);
+        ImGui::TableSetupColumn("Before");
+        ImGui::TableSetupColumn("After");
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 110.f);
+        ImGui::TableHeadersRow();
+        for (const FixJob& j : q.fix.jobs)
+        {
+            Row rb, ra;
+            rb.flags = j.before;
+            ra.flags = j.after;
+            for (int k = 0; k < numIssues; k++)
+            {
+                rb.worst[k] = j.beforeW[k];
+                ra.worst[k] = j.afterW[k];
+            }
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
-            ImGui::Text("%s %s %s%s%s",
-                        agpose::kindTitle(r.kind),
-                        agpose::classTitle(r.klass),
-                        agpose::poseName(r.klass, r.pose),
-                        agpose::isStrike(r.pose) ? " " : "",
-                        agpose::isStrike(r.pose) ? agpose::phaseName(r.pose, r.phase) : "");
+            fixLabel(j, text, sizeof(text));
+            ImGui::TextUnformatted(text);
             ImGui::TableNextColumn();
-            describe(r, text, sizeof(text));
-            ImGui::TextWrapped("%s%s", text, r.live ? " (live)" : "");
+            describe(rb, text, sizeof(text));
+            ImGui::TextWrapped("%s", j.status == FixWaiting ? "" : text[0] ? text : "none");
             ImGui::TableNextColumn();
-            ImGui::PushID(static_cast<int>(i));
-            if (ImGui::SmallButton("Go"))
-            {
-                jumpTo(r.kind, r.klass, r.pose, r.phase);
-            }
-            ImGui::PopID();
+            describe(ra, text, sizeof(text));
+            ImGui::TextWrapped("%s", j.status == FixWaiting ? "" : text[0] ? text : "none");
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(fixStatusNames[j.status]);
         }
         ImGui::EndTable();
     }
-    if (q.rows.empty())
+    ImGui::Separator();
+    orderRows();
+    if (ImGui::BeginTable("problems", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_Resizable))
     {
-        ImGui::TextDisabled(q.scanning ? "(none yet)" : "(none found)");
+        ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, 230.f);
+        ImGui::TableSetupColumn("Tier", ImGuiTableColumnFlags_WidthFixed, 60.f);
+        ImGui::TableSetupColumn("Issues");
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 70.f);
+        ImGui::TableHeadersRow();
+        const auto line = [&](int i, bool letGoRow)
+        {
+            const Row& r = q.rows[i];
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            keyLabel(r, text, sizeof(text));
+            ImGui::TextWrapped("%s", text);
+            ImGui::TableNextColumn();
+            const ImVec4 c = letGoRow || r.tier == TierCosmetic ? ImVec4{0.6f, 0.6f, 0.6f, 1.f}
+                             : r.tier == TierBig                ? ImVec4{1.f, 0.45f, 0.3f, 1.f}
+                                                                : ImVec4{1.f, 0.85f, 0.4f, 1.f};
+            ImGui::TextColored(c, "%s", letGoRow ? "let go" : tierNames[r.tier]);
+            ImGui::TableNextColumn();
+            describe(r, text, sizeof(text));
+            ImGui::TextWrapped("%s%s%s",
+                               letGoRow ? "the off hand lets go of the second grip" : text,
+                               r.live ? " (live)" : "",
+                               !letGoRow && r.letGo ? " (lets go on some)" : "");
+            ImGui::TableNextColumn();
+            ImGui::PushID(i);
+            const FixJob go = jobOf(r);
+            if (ImGui::SmallButton("Go"))
+            {
+                jumpTo(go.kind, go.klass, go.pose, go.phase);
+            }
+            if (!letGoRow && (r.flags & fixable) && q.fix.i < 0)
+            {
+                ImGui::SameLine();
+                if (ImGui::SmallButton("Fix"))
+                {
+                    q.fix.jobs.clear();
+                    q.fix.jobs.pushBack(go);
+                    fixBegin(false);
+                }
+            }
+            ImGui::PopID();
+        };
+        for (int i : q.order)
+        {
+            line(i, false);
+        }
+        for (za::SizeT i = 0; q.showLetGo && i < q.rows.size(); i++)
+        {
+            if (q.rows[i].letGo && filtered(q.rows[i]))
+            {
+                line(static_cast<int>(i), true);
+            }
+        }
+        ImGui::EndTable();
+    }
+    if (q.order.empty())
+    {
+        ImGui::TextDisabled(q.scanning       ? "(none yet)"
+                            : q.rows.empty() ? "(none found)"
+                                             : "(none shown: see the filters)");
     }
     ImGui::End();
 }
@@ -1838,14 +2834,14 @@ void snapsWindow()
 
 void tcheck(const char* what, bool ok, const char* text)
 {
-    Con_Printf("rigstudio_qol: %s: %s: %s\n", what, text, ok ? "PASS" : "FAIL");
+    Con_Printf("%s: %s: %s: %s\n", q.t.autofix ? "rigstudio_autofix" : "rigstudio_qol", what, text, ok ? "PASS" : "FAIL");
     q.t.c.check(ok);
 }
 
 void tend()
 {
     q.t.phase = -1;
-    q.t.c.verdict("rigstudio_qol");
+    q.t.c.verdict(q.t.autofix ? "rigstudio_autofix" : "rigstudio_qol");
 }
 
 [[nodiscard]] bool sameKey(const agpose::Key& a, int code)
@@ -1906,6 +2902,8 @@ void checkOverlay(char* text, int size, bool& ok)
     ok = n == 2 && worst < 1.f;
 }
 
+void autofixTestTick();
+
 void testTick()
 {
     RigstudioQolTest& t = q.t;
@@ -1923,6 +2921,11 @@ void testTick()
     if (t.wait > 0)
     {
         t.wait--;
+        return;
+    }
+    if (t.autofix)
+    {
+        autofixTestTick();
         return;
     }
     switch (t.phase)
@@ -2100,7 +3103,7 @@ void testTick()
         }
         case 8:
         {
-            if (q.fixRound >= 0)
+            if (q.fix.i >= 0)
             {
                 return;
             }
@@ -2109,11 +3112,11 @@ void testTick()
             q_snprintf(text,
                        sizeof(text),
                        "%s; the key now %.2f forward of before (was 30)",
-                       q.fixReport,
+                       q.fix.report,
                        static_cast<double>(moved));
             const Row* fr = rowOf(st.subjKind, st.subjClass, agpose::Aim, 0); // (Auto-Fix's own issues gone; a grip's may stay)
             tcheck("Auto-Fix: in reach, the least move",
-                   !(fr && (fr->flags & (IssueReach | IssuePushed))) && moved < 30.f && moved > 5.f &&
+                   !(fr && (fr->flags & (IssueReach | IssuePushed))) && moved < 25.f &&
                        st.note.placed.reach[0] < issueAt[0] + 0.1f,
                    text);
             undo();
@@ -2268,6 +3271,292 @@ void rigstudioQolTest_f()
     q.t.phase = 0;
 }
 
+/// ---- vr_rigstudio_test_autofix (rigauto2): the Problems window's triage, Auto-Fix's reach and off-hand fixes, its
+// undo, a batch's preview and Apply ----
+
+[[nodiscard]] bool listed(const Row* r)
+{
+    q.ordered = false;
+    orderRows();
+    for (int i : q.order)
+    {
+        if (&q.rows[i] == r)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void fixOne(int kind, int klass, int pose, int phase)
+{
+    q.fix.jobs.clear();
+    q.fix.jobs.pushBack(jobOf(kind, klass, pose, phase));
+    fixBegin(false);
+}
+
+void autofixTestTick()
+{
+    RigstudioQolTest& t = q.t;
+    char              text[300];
+    const int         aim   = agpose::code(0, agpose::Gun, agpose::Aim, 0);
+    const int         carry = agpose::code(0, agpose::Gun, agpose::Carry, 0);
+    switch (t.phase)
+    {
+        case 0: // the subject a shotgun grunt, the Pose Keys tool in Aim; the triage on measures made by hand
+        {
+            if (!noteFresh() || st.subjClass != agpose::Gun || st.subjKind != 0)
+            {
+                return;
+            }
+            st.tool         = Tool::PoseKeys;
+            st.pdFollow     = true;
+            st.aim.selected = false;
+            st.pdPose       = agpose::Aim;
+            st.pdPart       = 0;
+            q.fKind = q.fClass = q.fIssue = q.fGroup = -1;
+            q.showSmall = q.showCosmetic = q.classOnly = false;
+            q.rows.clear();
+            float w[numIssues]{};
+            w[0] = 3.f;
+            record(0, agpose::Gun, agpose::Cast, 0, IssueReach, w, false);
+            record(deathKnight, agpose::Gun, agpose::Cast, 0, IssueReach, w, false);
+            tcheck("Cast listed only on the death knight",
+                   !rowOf(0, agpose::Gun, agpose::Cast, 0) && rowOf(deathKnight, agpose::Gun, agpose::Cast, 0),
+                   va("%d rows", static_cast<int>(q.rows.size())));
+            record(0, agpose::Gun, agpose::Pickup, 0, IssueReach, w, false);
+            record(0, agpose::Pistol, agpose::Pickup, 0, IssueReach, w, false);
+            const Row* p = rowOf(0, agpose::Gun, agpose::Pickup, 0);
+            tcheck("the shared Pickup: one row, its classes listed",
+                   p && p == rowOf(0, agpose::Pistol, agpose::Pickup, 0) && p->numHits == 2 &&
+                       agpose::classOf(p->owner) == agpose::sharedClass,
+                   va("%d classes in it", p ? p->numHits : 0));
+            int same = 0, own = 0;
+            for (int c : agpose::gunCategories)
+            {
+                if (c != agpose::Gun)
+                {
+                    record(0, c, agpose::Aim, 0, IssueReach, w, false);
+                    (agpose::sourceCode(agpose::code(0, c, agpose::Aim, 0)) == aim ? same : own)++;
+                }
+            }
+            const Row* a = rowOf(0, agpose::Gun, agpose::Aim, 0);
+            tcheck("the gun categories on the rifle's key listed once, in its row",
+                   same == 0 || (a && a->numHits == same),
+                   va("%d on the rifle's Aim, %d their own; the rifle's row %d classes", same, own, a ? a->numHits : 0));
+            float s[numIssues]{};
+            s[0] = 1.5f;
+            record(1, agpose::Gun, agpose::Carry, 0, IssueReach, s, false);
+            const Row* sm     = rowOf(1, agpose::Gun, agpose::Carry, 0);
+            const bool hidden = !listed(sm);
+            q.showSmall       = true;
+            const bool shownS = listed(sm);
+            q.showSmall       = false;
+            tcheck("1.5 u short: small, hidden until Small is ticked",
+                   sm && sm->tier == TierSmall && hidden && shownS,
+                   va("tier %s", sm ? tierNames[sm->tier] : "none"));
+            float z[numIssues]{};
+            record(2, agpose::Gun, agpose::Carry, 0, 0u, z, false, true);
+            const Row*    lg = rowOf(2, agpose::Gun, agpose::Carry, 0);
+            const Summary su = summarize();
+            tcheck("a let go listed apart, not a problem",
+                   lg && lg->letGo && lg->flags == 0 && su.letGo == 1 && !listed(lg),
+                   va("let go %d, keys with problems %d", su.letGo, su.keys));
+            bool sorted = true;
+            for (za::SizeT k = 1; k < q.order.size(); k++)
+            {
+                sorted = sorted && poseGroup(q.rows[q.order[k - 1]].pose) <= poseGroup(q.rows[q.order[k]].pose);
+            }
+            summaryText(su, text, sizeof(text));
+            tcheck("sorted: the stances, the strikes, the rare poses", sorted && q.order.size() >= 3, text);
+            q.rows.clear();
+            q.ordered = false;
+            // A key out of reach: the gun 30 forward
+            t.code        = aim;
+            t.key0        = agpose::value(aim);
+            t.key1        = agpose::value(carry);
+            agpose::Key k = t.key0;
+            k.v[agpose::RPos].x += 30.f;
+            agpose::set(aim, k);
+            q.holdSince = host_framecount;
+            t.wait      = settleFrames * 2;
+            t.phase     = 1;
+            return;
+        }
+        case 1:
+        {
+            const Hit* h = hitOf(0, agpose::Gun, agpose::Aim, 0);
+            tcheck("the key out of reach listed live, big",
+                   h && (h->flags & IssueReach) && h->live && tierOfFlags(h->flags, h->worst, nullptr) == TierBig,
+                   va("reach %.2f", static_cast<double>(h ? h->worst[0] : 0.f)));
+            t.undoSize = static_cast<int>(st.undo.size());
+            fixOne(0, agpose::Gun, agpose::Aim, 0);
+            t.phase = 2;
+            return;
+        }
+        case 2:
+        {
+            if (q.fix.i >= 0 || q.fix.jobs.empty())
+            {
+                return;
+            }
+            const FixJob j     = q.fix.jobs[0];
+            const float  moved = agpose::value(aim).v[agpose::RPos].x - t.key0.v[agpose::RPos].x;
+            q_snprintf(text,
+                       sizeof(text),
+                       "%s, %d rounds, the key now %.2f forward of before (was 30), reach %.2f",
+                       fixStatusNames[j.status],
+                       j.rounds,
+                       static_cast<double>(moved),
+                       static_cast<double>(st.note.placed.reach[0]));
+            tcheck("Auto-Fix: in reach by the miss itself, in few rounds",
+                   j.status == FixDone && j.rounds <= 3 && moved < 25.f && st.note.placed.reach[0] < issueAt[0],
+                   text);
+            undo();
+            tcheck("one undo step puts it back",
+                   za::abs(agpose::value(aim).v[agpose::RPos].x - t.key0.v[agpose::RPos].x - 30.f) < 0.011f &&
+                       static_cast<int>(st.undo.size()) == t.undoSize,
+                   "the key 30 forward again");
+            // The off hand off its grip: the second grip 14 forward along the gun (the hand slid back)
+            agpose::Key g = t.key0;
+            g.v[agpose::GripPos].x += 14.f;
+            agpose::set(aim, g);
+            q.holdSince = host_framecount;
+            t.wait      = settleFrames * 2;
+            t.phase     = 3;
+            return;
+        }
+        case 3:
+        {
+            const Hit* h = hitOf(0, agpose::Gun, agpose::Aim, 0);
+            tcheck("the off hand slid off its grip, listed",
+                   h && (h->flags & IssueGrip),
+                   va("slid %.2f, held %d", static_cast<double>(st.note.placed.slid), st.note.placed.held2 ? 1 : 0));
+            t.undoSize = static_cast<int>(st.undo.size());
+            fixOne(0, agpose::Gun, agpose::Aim, 0);
+            t.phase = 4;
+            return;
+        }
+        case 4:
+        {
+            if (q.fix.i >= 0 || q.fix.jobs.empty())
+            {
+                return;
+            }
+            const FixJob      j  = q.fix.jobs[0];
+            const agpose::Key k  = agpose::value(aim);
+            const float       gx = k.v[agpose::GripPos].x - t.key0.v[agpose::GripPos].x - 14.f;
+            const float       rp = keyDist(k, t.key0, agpose::RPos);
+            q_snprintf(text,
+                       sizeof(text),
+                       "%s, %d rounds; Grip Place moved %.2f along the gun, Right Place %.2f; slid %.2f",
+                       fixStatusNames[j.status],
+                       j.rounds,
+                       static_cast<double>(gx),
+                       static_cast<double>(rp),
+                       static_cast<double>(j.afterW[4]));
+            tcheck("Auto-Fix: the off hand by its Grip Place, the gun left where it was",
+                   (j.status == FixDone || j.status == FixBetter) && gx < -1.f && rp < 0.02f && !(j.after & IssueGrip),
+                   text);
+            undo();
+            tcheck("one undo step puts it back",
+                   za::abs(agpose::value(aim).v[agpose::GripPos].x - t.key0.v[agpose::GripPos].x - 14.f) < 0.011f &&
+                       static_cast<int>(st.undo.size()) == t.undoSize,
+                   "the grip 14 forward again");
+            // A batch: Carry and Aim both out of reach, each held (live rows), then Fix All Big in View's preview
+            agpose::set(aim, t.key0);
+            agpose::Key c = t.key1;
+            c.v[agpose::RPos].x += 30.f;
+            agpose::set(carry, c);
+            q.rows.clear();
+            st.pdPose   = agpose::Carry;
+            q.holdSince = host_framecount;
+            t.wait      = settleFrames * 2;
+            t.phase     = 5;
+            return;
+        }
+        case 5:
+        {
+            agpose::Key a = t.key0;
+            a.v[agpose::RPos].x += 30.f;
+            agpose::set(aim, a);
+            st.pdPose   = agpose::Aim;
+            q.holdSince = host_framecount;
+            t.wait      = settleFrames * 2;
+            t.phase     = 6;
+            return;
+        }
+        case 6:
+        {
+            const Summary su = summarize();
+            tcheck("both keys listed big", su.bigAll == 2, va("%d big", su.bigAll));
+            t.undoSize = static_cast<int>(st.undo.size());
+            fixBig(true);
+            t.phase = 7;
+            return;
+        }
+        case 7:
+        {
+            if (q.fix.i >= 0)
+            {
+                return;
+            }
+            int done = 0;
+            for (const FixJob& j : q.fix.jobs)
+            {
+                done += j.status == FixDone ? 1 : 0;
+            }
+            const float ax = agpose::value(aim).v[agpose::RPos].x - t.key0.v[agpose::RPos].x;
+            const float cx = agpose::value(carry).v[agpose::RPos].x - t.key1.v[agpose::RPos].x;
+            q_snprintf(text,
+                       sizeof(text),
+                       "%d keys, %d fixed; after the preview Aim %.2f and Carry %.2f forward (30 each), undo entries %d (were %d)",
+                       static_cast<int>(q.fix.jobs.size()),
+                       done,
+                       static_cast<double>(ax),
+                       static_cast<double>(cx),
+                       static_cast<int>(st.undo.size()),
+                       t.undoSize);
+            tcheck("Fix All Big in View: both fixed, a preview (each key put back until Apply)",
+                   q.fix.ready && q.fix.jobs.size() == 2 && done == 2 && za::abs(ax - 30.f) < 0.011f &&
+                       za::abs(cx - 30.f) < 0.011f && static_cast<int>(st.undo.size()) == t.undoSize,
+                   text);
+            fixApply(true);
+            const float ax2 = agpose::value(aim).v[agpose::RPos].x - t.key0.v[agpose::RPos].x;
+            const float cx2 = agpose::value(carry).v[agpose::RPos].x - t.key1.v[agpose::RPos].x;
+            tcheck("Apply: both keys fixed, one undo step",
+                   ax2 < 25.f && cx2 < 25.f && static_cast<int>(st.undo.size()) == t.undoSize + 1,
+                   va("Aim %.2f, Carry %.2f forward", static_cast<double>(ax2), static_cast<double>(cx2)));
+            undo();
+            const float ax3 = agpose::value(aim).v[agpose::RPos].x - t.key0.v[agpose::RPos].x;
+            const float cx3 = agpose::value(carry).v[agpose::RPos].x - t.key1.v[agpose::RPos].x;
+            tcheck("one undo puts both back",
+                   za::abs(ax3 - 30.f) < 0.011f && za::abs(cx3 - 30.f) < 0.011f,
+                   va("Aim %.2f, Carry %.2f forward", static_cast<double>(ax3), static_cast<double>(cx3)));
+            agpose::set(aim, t.key0);
+            agpose::set(carry, t.key1);
+            tcheck("the keys put back", sameKey(t.key0, aim) && sameKey(t.key1, carry), "Aim and Carry as they were");
+            tend();
+            return;
+        }
+        default:
+            tend();
+            return;
+    }
+}
+
+void rigstudioAutofixTest_f()
+{
+    if (!st.open)
+    {
+        Con_Printf("rigstudio_autofix: the studio is not open (vr_rigstudio monster_vr_grunt 4)\n");
+        return;
+    }
+    q.t         = RigstudioQolTest{};
+    q.t.autofix = true;
+    q.t.phase   = 0;
+}
+
 // ---- vr_rigstudio_test_classes (rigspear): every kind's every Class picker entry gives its weapon and the subject is
 // posed in it, or says why not (the kind holds no weapon of the class). His words 2026-12-01: "Pole Weapon (Spear)"
 // said the humanoid held none, yet the Subject menu's spear posed it so.
@@ -2397,6 +3686,57 @@ void qol_f()
     {
         fixStart();
     }
+    else if (!ZA_STRCMP(a, "fixbig"))
+    {
+        // (rigauto2: Fix All Big in View; "apply": kept as it goes, one undo step, no preview)
+        fixBig(Cmd_Argc() < 3 || ZA_STRCMP(Cmd_Argv(2), "apply") != 0);
+    }
+    else if (!ZA_STRCMP(a, "apply") || !ZA_STRCMP(a, "discard"))
+    {
+        fixApply(!ZA_STRCMP(a, "apply"));
+    }
+    else if (!ZA_STRCMP(a, "problems"))
+    {
+        q.showProblems = arg(2) != 0;
+    }
+    else if ((!ZA_STRCMP(a, "afterscan") || !ZA_STRCMP(a, "afterfix")) && Cmd_Argc() > 2)
+    {
+        // (every word after it, spaces kept: "a b,c" is the commands "a b" and "c")
+        char cmds[256] = "";
+        for (int i = 2; i < Cmd_Argc(); i++)
+        {
+            q_strlcat(cmds, i > 2 ? " " : "", sizeof(cmds));
+            q_strlcat(cmds, Cmd_Argv(i), sizeof(cmds));
+        }
+        (!ZA_STRCMP(a, "afterscan") ? q.afterScan : q.afterFix) = za::String{cmds};
+    }
+    else if (!ZA_STRCMP(a, "measure"))
+    {
+        q.measure = 1;
+        scanStart(-1);
+    }
+    else if (!ZA_STRCMP(a, "summary"))
+    {
+        printSummary("now");
+    }
+    else if (!ZA_STRCMP(a, "filter") && Cmd_Argc() > 3)
+    {
+        // (kind|class|issue|group <n>, -1 every; small|cosmetic 0|1)
+        const char* w = Cmd_Argv(2);
+        int&        f = !ZA_STRCMP(w, "kind")    ? q.fKind
+                        : !ZA_STRCMP(w, "class") ? q.fClass
+                        : !ZA_STRCMP(w, "issue") ? q.fIssue
+                                                 : q.fGroup;
+        if (!ZA_STRCMP(w, "small") || !ZA_STRCMP(w, "cosmetic"))
+        {
+            (!ZA_STRCMP(w, "small") ? q.showSmall : q.showCosmetic) = arg(3) != 0;
+        }
+        else
+        {
+            f = arg(3);
+        }
+        q.ordered = false;
+    }
     else if (!ZA_STRCMP(a, "ghost"))
     {
         q.ghost.source = za::clamp(arg(2), 0, 3);
@@ -2466,7 +3806,7 @@ void qol_f()
     else
     {
         Con_Printf(
-            "vr_rigstudio_qol scan [class] | scandump [class] | hold <class> <pose> [phase] | autofix | ghost [0 shipped|1 before the edit|2 previous key|3 another kind] | ab | grid 0|1 | "
+            "vr_rigstudio_qol scan [class] | scandump [class] | hold <class> <pose> [phase] | autofix | fixbig [apply] | apply | discard | summary | measure | problems 0|1 | afterscan|afterfix <a,b,c> | filter kind|class|issue|group|small|cosmetic <n> | ghost [0 shipped|1 before the edit|2 previous key|3 another kind] | ab | grid 0|1 | "
             "ortho 0|1 | isolate 0|1 | step kind|class|key <-1|1> | class <n> | nudge x y z | snapshot save|restore <name>\n");
     }
 }
@@ -2887,6 +4227,7 @@ void qolFrame()
     ghostTick();
     fixTick();
     scanTick();
+    measureTick();
     liveProblems();
     applyWorld();
     testTick();
@@ -2985,8 +4326,12 @@ void qolClose()
     q.ghost.ab         = false;
     q.ghost.previewing = false;
     q.scanning         = false;
-    q.fixRound         = -1;
-    q.grid             = false;
+    if (q.fix.i >= 0 && q.fix.preview)
+    {
+        Cvar_SetQuick(&vr_agrunt_poses, q.fix.before.cStr()); // (a preview under way: its keys put back)
+    }
+    q.fix  = Fixer{};
+    q.grid = false;
     removeGrid();
     q.ortho           = false;
     q.isolate         = false;
@@ -3008,6 +4353,7 @@ void qolInit()
 {
     Cmd_AddCommand("vr_rigstudio_qol", qol_f);
     Cmd_AddCommand("vr_rigstudio_test_qol", rigstudioQolTest_f);
+    Cmd_AddCommand("vr_rigstudio_test_autofix", rigstudioAutofixTest_f);
     Cmd_AddCommand("vr_rigstudio_test_classes", classTest_f);
 }
 

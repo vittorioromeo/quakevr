@@ -336,6 +336,10 @@ inline constexpr int         sharedPoses[] = {Pickup, Cast};
 [[nodiscard]] bool hasOverride(int kind, int klass, int pose);
 // The code an edit of code `c` keeps: a class's shared pose with no override the shared key's; any other `c` itself.
 [[nodiscard]] int editTarget(int c);
+// The code whose key code `c` takes now (rigauto2: the Problems window's one row per key, Auto-Fix's edit): editTarget's,
+// and a gun category's with no key of its own (none archived, no shipped row; its kind ships its own rows) its kind's
+// rifle key as it is now (an archived rifle key too, as a ship's promotion would lay it on: get() reads it so).
+[[nodiscard]] int sourceCode(int c);
 // Class `klass`'s key of shared pose `pose` made its own (starting as the shared key is now), or back on the shared key.
 void makeOverride(int kind, int klass, int pose);
 void removeOverride(int kind, int klass, int pose);

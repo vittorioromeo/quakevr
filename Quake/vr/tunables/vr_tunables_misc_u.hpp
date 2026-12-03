@@ -21,18 +21,18 @@ inline constexpr Tunable vr_upper_holster_pitch{"vr_upper_holster_pitch", "40", 
 inline constexpr Tunable vr_upper_holster_yaw{"vr_upper_holster_yaw", "20", tunableValue("20")};
 inline constexpr Tunable vr_upper_holster_roll{"vr_upper_holster_roll", "-60", tunableValue("-60")};
 #else
-extern Tunable tunables[3092]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_upscale_radius = tunables[27];
-inline constexpr Tunable& vr_upscale_sharpen_native = tunables[28];
-inline constexpr Tunable& vr_upper_holster_crouch_x = tunables[174];
-inline constexpr Tunable& vr_upper_holster_crouch_y = tunables[175];
-inline constexpr Tunable& vr_upper_holster_crouch_z = tunables[176];
-inline constexpr Tunable& vr_upper_holster_crouch_pitch = tunables[177];
-inline constexpr Tunable& vr_upper_holster_crouch_yaw = tunables[178];
-inline constexpr Tunable& vr_upper_holster_crouch_roll = tunables[179];
-inline constexpr Tunable& vr_upper_holster_pitch = tunables[547];
-inline constexpr Tunable& vr_upper_holster_yaw = tunables[548];
-inline constexpr Tunable& vr_upper_holster_roll = tunables[549];
+extern Tunable tunables[3099]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_upscale_radius = tunables[34];
+inline constexpr Tunable& vr_upscale_sharpen_native = tunables[35];
+inline constexpr Tunable& vr_upper_holster_crouch_x = tunables[181];
+inline constexpr Tunable& vr_upper_holster_crouch_y = tunables[182];
+inline constexpr Tunable& vr_upper_holster_crouch_z = tunables[183];
+inline constexpr Tunable& vr_upper_holster_crouch_pitch = tunables[184];
+inline constexpr Tunable& vr_upper_holster_crouch_yaw = tunables[185];
+inline constexpr Tunable& vr_upper_holster_crouch_roll = tunables[186];
+inline constexpr Tunable& vr_upper_holster_pitch = tunables[554];
+inline constexpr Tunable& vr_upper_holster_yaw = tunables[555];
+inline constexpr Tunable& vr_upper_holster_roll = tunables[556];
 #endif
 
 } // namespace qvr

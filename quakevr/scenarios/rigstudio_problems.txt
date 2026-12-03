@@ -1,0 +1,10 @@
+# rigstudio_problems: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The Rig Studio's Problems
+# window (rigauto2): one row per key, big ones first, the stances first; Auto-Fix by the miss, Fix All Big's preview.
+title Rig Studio: Problems triage and Auto-Fix on a shotgun grunt
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+cmd vr_rigstudio monster_vr_grunt 4
+cmd vr_rigstudio_qol problems 1
+hint Play with -flatscreenmode. In Problems press Scan All and wait: one row per key, only big ones, the stances first; tick Small, Cosmetic and Let Go to see the rest. Press Fix All Big in View: a before/after table, the keys put back; Apply keeps them, Ctrl+Z undoes them all.
