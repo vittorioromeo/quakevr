@@ -686,7 +686,18 @@ rigpose::Rigid gripRigidOf(const ArmedRig* a, int slot, int hand)
 {
     // (AD's knights: their own kind's (agpose::adKnight, adposekind), shipping none: held as their own rest weapon is,
     // the Grips tab's edits of their kind laid on; before, the knight's edits on their zero default: adrigfix)
-    return gripRigid(armedPoseKind(a), slot, hand);
+    const int kind = armedPoseKind(a);
+    if (aggrip::autoUsed(kind, slot, hand))
+    {
+        // (rigauto4, vr_agrunt_grip_handframe: the weapon's hotspots carried into this row's fist frame)
+        rigpose::Rigid gripInFist;
+        float          handLen = 1.f;
+        if (agarms::restFist(static_cast<int>(a - armedRigs), hand == aggrip::Main ? 0 : 1, gripInFist, handLen))
+        {
+            return aggrip::autoGrip(hand, slot, gripInFist, handLen);
+        }
+    }
+    return gripRigid(kind, slot, hand);
 }
 
 // A pistol carried low (its barrel down past 27 degrees) in one hand: no cup (the other cupping it

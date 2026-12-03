@@ -70,6 +70,18 @@ int dropDefaultEqual();
 [[nodiscard]] rigpose::Rigid toRigid(const Offset& o);
 [[nodiscard]] Offset         fromRigid(const rigpose::Rigid& r);
 
+// rigauto4 (vr_agrunt_grip_handframe): the grips carried from the weapon's hotspots into each kind's fist frame
+// (agarms::restFist: its hand closed at rest, the forearm's rest twist in it). autoUsed: whether the carried grip
+// stands for entry (kind, slot, hand) now (1: he has no row for it, neither its kind's All Weapons one nor the weapon's
+// own; 2: always; 0 never). autoGrip: that grip, for a hand whose grip frame in its fist frame is `gripInFist` and
+// whose hand is `handLen` long: Main/Off the hand's grip frame to its weapon's (as gripRigidOf's); Second the off
+// hand's grip frame in the second grip's frame, turned as weapon `slot`'s first Grip hotspot (the player's helping
+// hand's turn; the caller adds the point). autoOffset: the same as entry (kind, slot, hand)'s offset (a weapon's own:
+// on top of its kind's All Weapons one), the Rig Studio's Seed from Hotspot; false: that kind not drawn yet.
+[[nodiscard]] bool           autoUsed(int kind, int slot, int hand);
+[[nodiscard]] rigpose::Rigid autoGrip(int hand, int slot, const rigpose::Rigid& gripInFist, float handLen);
+[[nodiscard]] bool           autoOffset(int kind, int slot, int hand, Offset& out);
+
 void registerCommands();
 
 } // namespace qvr::aggrip
