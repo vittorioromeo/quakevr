@@ -71,7 +71,7 @@ bad = [l for l in log.splitlines() if re.search(
 check(not bad, "the configs' exec and the saves' loads printed no unknown command, missing function or error", bad)
 
 for kind in ("user", "scrambled"):
-    expect = values(Q + "upg11_%s_expect.txt" % kind)
+    expect = values(Q + "upg11_%s_expect.cfg" % kind)
     got = values(Q + "upg12_%s_full.cfg" % kind)
     want = dict(CHANGED, **USER)  # (the scrambled config was written in the user config's session: its cl_ lines too)
     diffs = []

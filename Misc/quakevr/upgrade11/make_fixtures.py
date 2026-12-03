@@ -33,7 +33,7 @@ with zipfile.ZipFile(os.path.join(here, "fixtures.zip"), "w", zipfile.ZIP_DEFLAT
         z.writestr("upg11_%s.cfg" % kind, cfg)
         loaded = open(os.path.join(src, "upg11_%s_loaded.cfg" % kind), errors="replace").read().splitlines()
         keep = [l for l in loaded if LINE.match(l) and LINE.match(l).group(1) in names]
-        z.writestr("upg11_%s_expect.txt" % kind, "\n".join(keep) + "\n")
+        z.writestr("upg11_%s_expect.cfg" % kind, "\n".join(keep) + "\n")
     for name in ("e1m1", "agrunts", "adcrowd", "adcrucial"):
         z.write(os.path.join(src, "upg11_%s.sav" % name), "upg11_%s.sav" % name)
 print("fixtures.zip: %d bytes" % os.path.getsize(os.path.join(here, "fixtures.zip")))
