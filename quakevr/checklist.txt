@@ -36,6 +36,8 @@ Flat-screen: Open the main menu (Escape), hold M and talk, let go: the note reco
 Flat-screen or VR: Record a voice note in VR (off hand at the mouth, hold Y) and one on the flat screen (hold M): the VR note's .txt begins with "mode: VR", the flat one's with "mode: flat-screen"; in VR the floating REC appears only after the screenshot and "Voice note saved" floats where it was. {tags:vr,flatscreen,recording} {test:start_shotgun}
 Flat-screen: swing the axe at the CUT ME rope from a step or two away (aim at it, the overhead swing): it parts with a slanted cut face; the sword cuts it too from a little further back, a gun only pushes it. {tags:flatscreen,weapons} {test:ropecut}
 Flat-screen: walk into a rope holding the spear: the hand on the pole lets go of it and takes the rope, and goes back onto the pole after you jump off (check the rocket launcher too). {tags:flatscreen,weapons} {test:flat_rope_spear}
+Flat-screen or VR: Shove the armed enforcer with one hand: as it steadies, its off hand goes back onto the front of its laser rifle; its shoulders and arms bend naturally (no arm through its chest, no stretched or torn shoulder skin). {tags:vr,flatscreen,enemies} {test:stagger_enforcer}
+Flat-screen or VR: Shove the armed enforcer over with both hands and watch it lie and get up: its arms fold in front of it without bending past its armour or sweeping through its body. {tags:vr,flatscreen,enemies} {test:stagger_enforcer}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
