@@ -2742,6 +2742,7 @@ static void Host_SavegameRun (void)
 
 	PR_SwitchQCVM (&sv.qcvm);
 	VR_SaveFlashlightState (); // QVR: the flashlight saved
+	VR_ClimbRopeBeforeSave (); // QVR: (ropefray) loose cut ropes saved as they lie
 	SaveData_Fill (&save_data);
 	PR_SwitchQCVM (NULL);
 
