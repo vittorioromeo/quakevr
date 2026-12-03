@@ -19175,3 +19175,28 @@ details (counts per section, merged, split, scenes): archive/CHECKLIST_REORG.md,
   - `Misc/quakevr/models_src/adplasma/adplasma_color.png`, `adplasma_emissive.png`, `adplasma_height.png`, `adplasma_normal.png`.
 - Engine wiring: `Quake/vr/vr_adgunart.cpp` (`ownModelFile` + `variantFile` loads `progs/vr_adplasma.mdl` for `Plasma`), `Quake/vr/vr_adguns.hpp` (`ownModelFile`), `Quake/vr/vr_walltorch.cpp` (`VR_ModelSkinName` redirects `#adv2` to `progs/vr_adplasma.mdl` so `vr_adplasma.mdl_0_norm.png` loads in-game). Added `quakevr/scenarios/ad_plasma_rifle.txt`.
 - Verified: `build.sh mp` -> `built` (clang-format + `qvr_checks` pass); `vr_scenario validate` 347 files / 0 with errors; `vr_multiview_check` 100/0; `plasma_ball_test.sh` pass; visual inspection of all 4 texture maps and in-game views (`scratch/adplasmamodel_views.png`) against `plasma_mockup.jpg`.
+
+## The grenade soldier's launcher as its own model (branch agent/grenademodel, 2026-12-04)
+
+His ask: AD's grenade soldier's launcher (WID_ADGRENADE, `progs/v_gruntgun.mdl#adv1`, the burst rifle recoloured) built
+from his accepted mockup (review/grenademodel/mockup.webp), with his rocket-mockup rules: an empty muzzle, nothing
+showing through an opening, a small pistol grip under it like the other guns.
+- `Misc/quakevr/make_adgrenade.py` (new; make_fuelguns.py's Build and paint reused, its quantizer without the olive
+  greens and blues): an 8-sided faceted barrel with a thick riveted brass muzzle ring and an octagonal bore closed by a
+  sooty cap deep inside (dark, empty), a riveted collar, a drum with a chipped red band and a riveted back ring, a riveted
+  strap under it, the square carry handle (two arches and a rail), the chamfered rear block with a block on top, the
+  skeleton stock (riveted arm, top bar, butt plate, lower bar) with a red-brown wrapped grip angled under it, the small
+  pistol grip and a trigger. 578 triangles, one 320x392 Quake-palette skin. Normal map: `bake_normals.py vr_adgrenade.mdl`
+  (it is in normalmaps.py's GENERATED list now) -> `quakevr/progs/vr_adgrenade.mdl_0_norm.png`.
+- Fit to the shared slot 27 (`#adv012`, the rocket and plasma soldiers' guns too), nothing in weapons.txt moved: the
+  pistol grip about the origin (bottom z -4) as the burst rifle's, the barrel's line z 8.08 and the mouth's face at
+  x 33.25 round the slot's muzzle anchor (33.15 0.02 8.08); packed from the variants' corner, so the muzzle ring's flats
+  are 6 from the axis. To meet both, the mockup is stretched a little along the barrel (KX 0.11 against KR 0.086 across;
+  the front barrel 3.8 units longer than drawn, the stock at the mockup's own proportions).
+- `vr_adgunart.cpp` `ownModelFile`: Grenade -> `progs/vr_adgrenade.mdl` (variantFile loads it, VR_ModelSkinName finds its
+  normal map; without the file the old built variant stands in). Scene `quakevr/scenarios/ad_grenade_launcher.txt` (two
+  grunts holding it, in your hand: vr_ad_test 74).
+- Open: slot 27's bayonet mount (mnt 32.85 / 6.74, the rifle's) is inside this gun's bore: a grunt given a bayonet shows
+  it coming out of the muzzle. Moving it moves the plasma rifle's and the rocket launcher's too: it wants the slot split
+  (the rocketmodel task's) or a per-variant mount.
+- Review: review/grenademodel/compare.png (mockup crops beside offline renders: side, top, front, 3/4), ingame_*.png.
