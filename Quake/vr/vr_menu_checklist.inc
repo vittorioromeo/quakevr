@@ -64,7 +64,7 @@ int  checklistTagsBuilt = -1;    // seat-shared: the menu page's own; checklistT
 {
     char (&text)[48] = readouts.checklistTag;
     const char* fold = checklistTagsOpen ? "[-]" : "[+]";
-    if (!checklist::filterActive())
+    if (!checklist::tagsPicked())
     {
         q_snprintf(text, sizeof(text), "%s Tags: all (%s)", fold, checklistTagsOpen ? "hide" : "pick tags");
         return text;
@@ -142,12 +142,33 @@ void checklistTagPick(int g)
 
 [[nodiscard]] bool checklistClearTagsDim(int)
 {
-    return !checklist::filterActive();
+    return !checklist::tagsPicked();
 }
 
 void checklistClearTags()
 {
     checklist::setTagPicked(-1, false);
+}
+
+// The Session row (ROUND26.md, "cltidy3"): one press steps All, Flat-screen, VR: only that session's sections listed
+// (the list's "# Session:" lines), with the tag filter on top. Kept with the folds (checklist::setSession).
+constexpr const char* checklistSessionRows[checklist::sessionKinds] = {"Session: All", "Session: Flat-screen", "Session: VR"};
+
+[[nodiscard]] const char* checklistSessionRow(int)
+{
+    return checklistSessionRows[checklist::session()];
+}
+
+[[nodiscard]] const char* checklistSessionHelp(int)
+{
+    return "Which test session to list: All, Flat-screen (the flat-screen and either-mode lines, for a session at the "
+           "desk) or VR (the headset-only lines, Quest standalone last). Pick it to step to the next. Kept across "
+           "restarts.";
+}
+
+void checklistSessionPick(int)
+{
+    checklist::setSession((checklist::session() + 1) % checklist::sessionKinds);
 }
 
 [[nodiscard]] const char* checklistLine(int arg)
@@ -402,6 +423,7 @@ void checklistUndo()
         items.pushBack(action("Expand All", checklistExpandAll).help("Unfolds every section."));
     }
     checklistTagsBuilt = checklistTagsOpen ? 1 : 0;
+    items.pushBack(row(checklistSessionRow, checklistSessionHelp, checklistSessionPick, 0, -1));
     if (checklist::tagCount() > 0)
     {
         items.pushBack(row(checklistTagsRow, checklistTagsHelp, checklistTagsToggle, 0, -1));

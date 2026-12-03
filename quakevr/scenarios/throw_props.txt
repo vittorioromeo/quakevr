@@ -1,0 +1,12 @@
+# throw_props: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): crates, a brick, an explosive box, an axe and grunts to throw them at
+title Thrown props: crates, a brick, an explosive box and an axe to throw at grunts
+map vrtesthall
+god
+notarget
+spawn "Wooden Crate" 50 30
+spawn "Brick" 40 -15
+spawn "Explosive Box" 55 -50
+spawn "Axe" 40 10
+spawn "Grunt" 150 0
+spawn "Grunt" 170 80
+spawn "Wooden Crate" 200 -90

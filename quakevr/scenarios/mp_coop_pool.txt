@@ -1,0 +1,7 @@
+# mp_coop_pool: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a coop game at the test hall's pool (the host's half of a swim test)
+title Coop at the pool: you on its west edge, a passive bot beside you
+mp coop
+map vrtesthall
+start 150 -264 40 0
+god
+bot passive 0 64 "Shotgun"

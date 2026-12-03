@@ -1,0 +1,10 @@
+# split_explobox: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy3 (ROUND26.md): a coop game with an explosive box and crates for two splitscreen players
+title Coop: an explosive box and crates ahead, for two splitscreen players (seat_join 1)
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+spawn "Explosive Box" 80 0
+spawn "Wooden Crate" 80 50
+spawn "Wooden Crate" 80 -50
