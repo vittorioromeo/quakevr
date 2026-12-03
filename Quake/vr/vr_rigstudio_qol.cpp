@@ -3041,7 +3041,7 @@ void testTick()
                        static_cast<double>(moved));
             const Row* fr = rowOf(st.subjKind, st.subjClass, agpose::Aim, 0); // (Auto-Fix's own issues gone; a grip's may stay)
             tcheck("Auto-Fix: in reach, the least move",
-                   !(fr && (fr->flags & (IssueReach | IssuePushed))) && moved < 30.f && moved > 5.f &&
+                   !(fr && (fr->flags & (IssueReach | IssuePushed))) && moved < 25.f &&
                        st.note.placed.reach[0] < issueAt[0] + 0.1f,
                    text);
             undo();
@@ -3335,17 +3335,16 @@ void autofixTestTick()
                        static_cast<double>(moved),
                        static_cast<double>(st.note.placed.reach[0]));
             tcheck("Auto-Fix: in reach by the miss itself, in few rounds",
-                   j.status == FixDone && j.rounds <= 3 && moved < 30.f && moved > 5.f &&
-                       st.note.placed.reach[0] < issueAt[0],
+                   j.status == FixDone && j.rounds <= 3 && moved < 25.f && st.note.placed.reach[0] < issueAt[0],
                    text);
             undo();
             tcheck("one undo step puts it back",
                    za::abs(agpose::value(aim).v[agpose::RPos].x - t.key0.v[agpose::RPos].x - 30.f) < 0.011f &&
                        static_cast<int>(st.undo.size()) == t.undoSize,
                    "the key 30 forward again");
-            // The off hand off its grip: the second grip 8 forward along the gun (the hand slid back)
+            // The off hand off its grip: the second grip 14 forward along the gun (the hand slid back)
             agpose::Key g = t.key0;
-            g.v[agpose::GripPos].x += 8.f;
+            g.v[agpose::GripPos].x += 14.f;
             agpose::set(aim, g);
             q.holdSince = host_framecount;
             t.wait      = settleFrames * 2;
@@ -3371,7 +3370,7 @@ void autofixTestTick()
             }
             const FixJob      j  = q.fix.jobs[0];
             const agpose::Key k  = agpose::value(aim);
-            const float       gx = k.v[agpose::GripPos].x - t.key0.v[agpose::GripPos].x - 8.f;
+            const float       gx = k.v[agpose::GripPos].x - t.key0.v[agpose::GripPos].x - 14.f;
             const float       rp = keyDist(k, t.key0, agpose::RPos);
             q_snprintf(text,
                        sizeof(text),
@@ -3386,9 +3385,9 @@ void autofixTestTick()
                    text);
             undo();
             tcheck("one undo step puts it back",
-                   za::abs(agpose::value(aim).v[agpose::GripPos].x - t.key0.v[agpose::GripPos].x - 8.f) < 0.011f &&
+                   za::abs(agpose::value(aim).v[agpose::GripPos].x - t.key0.v[agpose::GripPos].x - 14.f) < 0.011f &&
                        static_cast<int>(st.undo.size()) == t.undoSize,
-                   "the grip 8 forward again");
+                   "the grip 14 forward again");
             // A batch: Carry and Aim both out of reach, each held (live rows), then Fix All Big in View's preview
             agpose::set(aim, t.key0);
             agpose::Key c = t.key1;

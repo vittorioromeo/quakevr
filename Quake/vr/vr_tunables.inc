@@ -18,7 +18,7 @@ QVR_TUNABLE(vr_rigqol_big_u, "2") // units: ... and from this a big problem (rea
 QVR_TUNABLE(vr_rigqol_small_deg, "8") // degrees: ... a wrist at its limit or the aim off by less is cosmetic, from this small
 QVR_TUNABLE(vr_rigqol_big_deg, "15") // degrees: ... and from this big
 QVR_TUNABLE(vr_rigqol_big_grip, "4") // units: ... the off hand slid along its gun off its second grip this far is big (less: small)
-QVR_TUNABLE(vr_rigqol_fix_most_u, "12") // units: Auto-Fix gives up on a key (put back, "needs hand work") that would move a part further than this
+QVR_TUNABLE(vr_rigqol_fix_most_u, "24") // units: Auto-Fix gives up on a key (put back, "needs hand work") that would move a part further than this
 QVR_TUNABLE(vr_rigqol_fix_most_deg, "40") // degrees: ... or turn a part further than this
 
 // Carrying and Throwing > Other

@@ -14,7 +14,7 @@ inline constexpr Tunable vr_rigqol_big_u{"vr_rigqol_big_u", "2", tunableValue("2
 inline constexpr Tunable vr_rigqol_small_deg{"vr_rigqol_small_deg", "8", tunableValue("8")};
 inline constexpr Tunable vr_rigqol_big_deg{"vr_rigqol_big_deg", "15", tunableValue("15")};
 inline constexpr Tunable vr_rigqol_big_grip{"vr_rigqol_big_grip", "4", tunableValue("4")};
-inline constexpr Tunable vr_rigqol_fix_most_u{"vr_rigqol_fix_most_u", "12", tunableValue("12")};
+inline constexpr Tunable vr_rigqol_fix_most_u{"vr_rigqol_fix_most_u", "24", tunableValue("24")};
 inline constexpr Tunable vr_rigqol_fix_most_deg{"vr_rigqol_fix_most_deg", "40", tunableValue("40")};
 inline constexpr Tunable vr_rocket_scale{"vr_rocket_scale", "0.65", tunableValue("0.65")};
 inline constexpr Tunable vr_ragsmash_min_speed{"vr_ragsmash_min_speed", "0", tunableValue("0")};
