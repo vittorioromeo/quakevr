@@ -81,6 +81,7 @@
 #include "vr_view.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Swap.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
@@ -100,6 +101,10 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_api_proto.h"
 #include "vr_api_phys.h"
+#include "vr_attach.hpp"
+#include "vr_blade.hpp"
+#include "vr_weapons.hpp"
+#include <box3d/collision.h>
 
 using namespace qvr;
 
@@ -208,6 +213,14 @@ struct Rope
     bool  asleep{false};
     float stillFor{0.f}; // seconds it has been at rest (slower than sleepSpeed) with nothing on it
     int   restSends{0};  // asleep: the sends left (its last points, then a refresh or two for a lost datagram)
+    // (ropecut, his VR note 2026-12-03 01:07: bladed weapons cut ropes) Cut: climbable only where it hangs
+    // (cutClimbable). Loose: a part cut off with nothing holding it (no point pinned, its entity following its first
+    // point): never climbed, carried by a hand that grips it (carryClient's hand carryHand, at its point carryPoint).
+    bool cut{false};
+    bool loose{false};
+    int  carryClient{-1};
+    int  carryHand{0};
+    int  carryPoint{0};
 };
 
 // (idlecost) The server's ropes this frame, for vr_rope_idle_test and vr_rope_info: stepped, asleep, woken.
@@ -553,7 +566,7 @@ void passSolids(Rope& r)
     pr.stiffness          = stiffness > 0.f ? za::clamp(stiffness, 0.05f, 1.f) : 1.f;
     const float damping   = progs::fieldFloatOr(e, f.rope_damping, 0.f);
     pr.damping            = damping > 0.f ? za::clamp(damping, 0.f, 20.f) : 0.5f;
-    pr.pinned             = progs::fieldFloatOr(e, f.rope_pinned, 0.f) != 0.f;
+    pr.pinned             = progs::fieldFloatOr(e, f.rope_pinned, 0.f) > 0.f; // (ropecut: -1 a loose part, make)
     return pr;
 }
 
@@ -652,6 +665,13 @@ void make(edict_t* e, int num)
             r.pinned[i] = 1;
         }
         r.bottom = end;
+    }
+    // (ropecut) A cut part saved loose (rope_pinned -1): made loose again, nothing holding it (it falls from where it is).
+    if (!pr.pole && !targeted && progs::fieldFloatOr(e, f.rope_pinned, 0.f) < 0.f)
+    {
+        r.loose     = true;
+        r.cut       = true;
+        r.pinned[0] = 0;
     }
     r.prev = r.p;
     r.from = r.p;
@@ -764,10 +784,15 @@ void gatherHands(float dt)
     }
 }
 
-// What meets `r` this frame: the bodies (players, monsters, props: their boxes) and the hands.
-void disturb(Rope& r, float h)
+#include "vr_climbrope_touch.inc"
+
+// What meets `r` this frame: the bodies (players, monsters, props: their boxes) and the hands. (ropepush) With
+// vr_rope_shapes, Box3D's props by their shapes (not their boxes) and the hands, held weapons and carried things along
+// the pieces (touchRope); `dt` the frame.
+void disturb(Rope& r, float h, float dt)
 {
-    const za::SizeT n = r.p.size();
+    const bool      shapes = vr_rope_shapes.value != 0.f;
+    const za::SizeT n      = r.p.size();
     glm::vec3       lo{1e9f}, hi{-1e9f};
     for (const glm::vec3& q : r.p)
     {
@@ -786,9 +811,10 @@ void disturb(Rope& r, float h)
             continue;
         }
         const int solid = static_cast<int>(e->v.solid);
-        if (solid != SOLID_BBOX && solid != SOLID_SLIDEBOX && !box3d::isBox3DProp(num))
+        if ((solid != SOLID_BBOX && solid != SOLID_SLIDEBOX && !box3d::isBox3DProp(num)) ||
+            (shapes && box3d::isBox3DProp(num)))
         {
-            continue;
+            continue; // (ropepush: a Box3D prop by its shape, touchRope)
         }
         if (num <= svs.maxclients && climb::ropeLetGoPass(e, r.self))
         {
@@ -802,6 +828,11 @@ void disturb(Rope& r, float h)
                 pushOutOfBox(r, i, mins, maxs, vel, h);
             }
         }
+    }
+    if (shapes)
+    {
+        touchRope(r, h, dt, lo, hi);
+        return;
     }
     for (const Pusher& hand : scratch.hands)
     {
@@ -859,6 +890,12 @@ void disturb(Rope& r, float h)
     if (r.params.pole)
     {
         return r.solidPass == 0; // (a pole: nothing pushes it; one let through its boxes is near it)
+    }
+    // (ropepush) A Box3D body moving within a frame's reach of it (a small prop thrown between its points), a test's
+    // blade, a carrying hand.
+    if (r.carryClient >= 0 || !testTouchers.list.empty() || (vr_rope_shapes.value != 0.f && touchersMoving(lo, hi)))
+    {
+        return false;
     }
     const float pad = r.params.thickness * 0.5f + 1.f; // (disturb's)
     const float mins[3]{lo.x - pad, lo.y - pad, lo.z - pad}, maxs[3]{hi.x + pad, hi.y + pad, hi.z + pad};
@@ -1401,6 +1438,10 @@ void step(Rope& r, float dt)
     {
         startRider(r, h);
     }
+    // (ropecut) A loose rope carried: the hand's point held at the hand through the steps (from where it was to where
+    // it is now), the rest hanging from it.
+    glm::vec3       carryFrom{0.f}, carryTo{0.f};
+    const za::SizeT carried = carryHold(r, carryFrom, carryTo) ? static_cast<za::SizeT>(r.carryPoint) : n;
     for (int s = 0; s < steps; s++)
     {
         if (r.rider.client >= 0 && r.rider.monkey)
@@ -1411,18 +1452,27 @@ void step(Rope& r, float dt)
         {
             layRider(r, h);
         }
+        if (carried < n)
+        {
+            r.pinned[carried] = 1;
+            r.p[carried]      = glm::mix(carryFrom, carryTo, static_cast<float>(s + 1) / static_cast<float>(steps));
+            r.prev[carried]   = glm::mix(carryFrom, carryTo, static_cast<float>(s) / static_cast<float>(steps));
+        }
         verlet::fall(r.p.data(), r.prev.data(), r.pinned.data(), n, h, r.lastStep, pr.damping, sv_gravity.value);
         r.lastStep = h;
-        r.p[0]     = r.top;
+        if (!r.loose)
+        {
+            r.p[0] = r.top;
+        }
         if (pr.pinned)
         {
             r.p[n - 1] = r.bottom;
         }
         verlet::holdLengths(r.p.data(), r.pinned.data(), n, r.rest.data(), iterations, pr.stiffness);
     }
-    disturb(r, h);
+    disturb(r, h, dt);
     verlet::collide(r.p.data(), r.prev.data(), r.from.data(), r.pinned.data(), n, pr.thickness * 0.5f, 0.6f, nullptr, nullptr, true);
-    for (za::SizeT i = 1; i < n; i++)
+    for (za::SizeT i = r.loose ? 0 : 1; i < n; i++)
     {
         r.pinned[i] = pr.pinned && i + 1 == n ? 1 : 0; // (a rider's laid points: pinned for this frame's steps only)
     }
@@ -7848,6 +7898,8 @@ void smoothInto(const za::Vector<glm::vec3>& p, za::Vector<glm::vec3>& out)
     return b;
 }
 
+#include "vr_climbrope_cut.inc"
+
 } // namespace
 
 namespace qvr::climbrope
@@ -7871,6 +7923,7 @@ void init()
     Cmd_AddCommand("vr_pole_fall_test", fallTest_f);
     Cmd_AddCommand("vr_rope_idle_test", idleTest_f);
     Cmd_AddCommand("vr_rope_wall_test", wallTest_f);
+    Cmd_AddCommand("vr_rope_cut_test", cutTest_f);
 }
 
 void clientFrame()
@@ -8060,6 +8113,10 @@ void serverFrame(bool worldRan)
     {
         idleTestFrame();
     }
+    if (cutTest.stage && worldRan)
+    {
+        cutTestFrame();
+    }
     makeNew();
     if (ropes.empty())
     {
@@ -8074,12 +8131,15 @@ void serverFrame(bool worldRan)
     sleepStats           = SleepStats{};
     const double started = Sys_DoubleTime();
     gatherHands(dt);
+    takeLoose();
+    touchScratch.cuts.clear();
     const bool sleeps = vr_rope_sleep.value != 0.f;
     for (auto& kv : ropes)
     {
         Rope& r = kv.second;
-        // (Its top follows the entity: a rope moved by the toolgun's physgun or a map's mover.)
-        const glm::vec3 top = vecOf(EDICT_NUM(kv.first)->v.origin);
+        // (Its top follows the entity: a rope moved by the toolgun's physgun or a map's mover. A loose one's entity
+        // follows its first point.)
+        const glm::vec3 top = r.loose && !r.p.empty() ? r.p[0] : vecOf(EDICT_NUM(kv.first)->v.origin);
         if (r.rider.client >= 0 && r.rider.frame != host_framecount)
         {
             r.rider = Rider{}; // (let go: the rope swings on as he left it)
@@ -8102,6 +8162,15 @@ void serverFrame(bool worldRan)
         r.self   = kv.first;
         step(r, dt);
         sleepStats.stepped++;
+        if (r.loose && !r.p.empty())
+        {
+            edict_t* e = EDICT_NUM(kv.first);
+            for (int k = 0; k < 3; k++)
+            {
+                e->v.origin[k] = r.p[0][k];
+            }
+            r.top = r.p[0];
+        }
         if (r.params.pole)
         {
             placeSolids(r, kv.first); // (ropes8a: made again where one went; moved with the pole)
@@ -8138,6 +8207,7 @@ void serverFrame(bool worldRan)
         }
         send(kv.first, r);
     }
+    cutRopes(); // (ropecut: after the loop, which a new part's rope would upset)
     sleepStats.ms = (Sys_DoubleTime() - started) * 1000.0;
 }
 
@@ -8335,7 +8405,7 @@ bool findGrab(const glm::vec3& hand, float reach, Grab& out, int only)
             const glm::vec3 at   = a + ab * t;
             const float     dist = glm::distance(hand, at) - r.params.thickness * 0.5f;
             const float     s    = arc + r.rest[j] * t;
-            if (dist <= reach && dist < best && s >= topClear)
+            if (dist <= reach && dist < best && s >= topClear && cutClimbable(r, j))
             {
                 best = dist;
                 out  = Grab{kv.first, s, glm::distance(at, r.top), at, r.params.chain};

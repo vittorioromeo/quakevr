@@ -5983,6 +5983,26 @@ QVR_SLIDER_BYNAME(
     ext(),
     "Over the top of a ledge, how far in from the drop a hand touching the top still holds it (up to how deep the top is). Less: only a hand near the edge grabs.")
 QVR_TOGGLE_BYNAME(vr_climb_slide, "Hands Slide Along Ledges", nullptr)
+QVR_TOGGLE_BYNAME(vr_rope_shapes,
+                  "Everything Pushes Ropes",
+                  "Ropes and chains are pushed by anything physical by its real shape: your hands, the weapon you hold (a "
+                  "sword, a spear, a gun), the things you carry, small and big props, a fast swing too. Off: as before, only "
+                  "bodies, big props and your hands' spheres, at the rope's points.")
+QVR_TOGGLE_BYNAME(
+    vr_rope_cut,
+    "Blades Cut Ropes (Experimental)",
+    "Swing a bladed weapon (axe, sword, dagger, spear, chainsaw, a bayonet) hard through a rope to cut it "
+    "there, with its sharp part; blunt weapons never cut. The part still hanging stays a rope you can climb "
+    "(where it hangs); the part cut off falls loose: grip it to carry it. Hanging from the part that falls, "
+    "you fall or swing with it: cut a strung rope behind you to swing across a gap. Chains and poles don't cut.")
+QVR_SLIDER_BYNAME(vr_rope_cut_speed,
+                  "Rope Cut Speed",
+                  50.f,
+                  600.f,
+                  10.f,
+                  "%.0f units/s",
+                  ext(),
+                  "How fast the blade must cross the rope to cut it (Blades Cut Ropes). Slower, it pushes the rope aside.")
 QVR_TOGGLE_BYNAME(vr_climb_free_hand,
                   "Climbing Needs A Free Hand",
                   "A rope, pole, chain or ladder can only be climbed with a hand free: an empty hand, or the helping hand "

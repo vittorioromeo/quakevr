@@ -15,6 +15,8 @@
 #     100 high (2% slack) and east: a diagonal one (230 down to 90): monkey traverses;
 #   - (ropes8a) south: a level metal pole 88 high on two posts (a monkey traverse); south-east: a slanted wooden pole
 #     from the floor up to a beam (27 degrees off upright: climbed).
+#   - (ropecut) south-west of the start: a rope to cut with a blade; south-east: two platforms with a gap between and a
+#     rope strung up from the west one to a high anchor over the east one (cut it behind you: a Tarzan swing).
 import argparse
 import os
 import shutil
@@ -127,6 +129,19 @@ for x in range(-576, 577, 384):
     for y in range(-576, 577, 384):
         E.append(entity({"classname": "light", "origin": f"{x} {y} {Z1 - 48}", "light": "260", "wait": "0.5",
                          "_color": "1 0.96 0.9"}))
+
+# ---- (ropecut, his VR note 2026-12-03 01:09: "add some test scenarios in the VR Ropes map") After the rest, so the
+# earlier entities keep their numbers. South-west of the start: a rope to cut with a blade (vr_rope_cut); south-east: two
+# platforms 96 high with a gap between, a rope strung up from the west one to a high anchor over the east one: hang
+# under it, cut it behind you, and swing across (Tarzan).
+rope(-200, -560, 420)
+board("CUT ME: swing an axe or a sword\nhard through the rope", -200, -620, 72, 90, "0.35")
+B.append(box(120, -740, 0, 220, -620, 96, WALL, FLOOR))
+B.append(box(440, -740, 0, 540, -620, 96, WALL, FLOOR))
+for k in range(1, 6):  # steps up the west platform's west side, 16 high each
+    B.append(box(120 - 16 * (6 - k), -740, 0, 120 - 16 * (5 - k), -620, 16 * k, WALL, FLOOR))
+strung((200, -680, 170), (500, -680, 420), 0.02)
+board("TARZAN: hang under it from the west platform,\ncut it behind you and swing across the gap", 330, -600, 40, 90, "0.35")
 
 
 def write(path):
