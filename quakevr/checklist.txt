@@ -17,6 +17,12 @@ Flat-screen: in the Rig Studio, Debug > Armed Humanoids: Rig-Derived Base Pose o
 Flat-screen: in the Rig Studio's Compare grid, Debug > Armed Humanoids: Every Kind Posed by the Grunt's Keys on: every kind takes the grunt's poses (a new kind's look with no keys of its own); turn it off again before editing keys {tags:flatscreen,enemies} {test:rigstudio_problems}
 Flat-screen or VR: kick a grunt (front kick, jump kick) and leg-sweep one: no blood spurts, wounds or blood streams on it, only the thud; then stomp it while it lies knocked down: that still bleeds. {tags:vr,flatscreen,enemies} {test:flatkick}
 Flat-screen or VR: jump and kick: the leg stays fully out while you are in the air and comes back just before you land; jump-kick towards a grunt so your foot reaches it mid-air: the kick lands then (a jumping kick's shove) and the leg comes back at once. {tags:vr,flatscreen,enemies} {test:flatkick_jump}
+Flat-screen: in a splitscreen game with DLSS and Frame Generation on, plug in another controller and press A on it: the new player joins and the picture keeps moving for everyone (no frozen screen with the sound going on). Unplug it again: the game goes on. {tags:flatscreen,splitscreen} {test:split_coop}
+Flat-screen: Debug > Splitscreen: Fail the Direct3D 12 Present (with Reflex or DLSS Frame Generation on): the picture keeps moving (GL takes the window back), Reflex and DLSS stay off until a restart. {tags:flatscreen,splitscreen} {test:split_coop}
+Flat-screen: run the "two players in coop" test scene, then start a splitscreen deathmatch on DM1 from Multiplayer > Splitscreen: the players start at different spawns the first time (no telefrags) and the console says deathmatch 1 kept. {tags:flatscreen,splitscreen,multiplayer} {test:split_coop}
+Flat-screen: start the game with two controllers already plugged in: both work in the menus and the join screen without unplugging one (the console says "Gamepad found" if one was missed at start). {tags:flatscreen,splitscreen} {test:split_coop}
+Flat-screen: three players in the Grid layout: the empty fourth quarter is black with "Press A or Start on a controller to join", no leftover picture. {tags:flatscreen,splitscreen} {test:split_coop}
+Flat-screen: four splitscreen players without four controllers: Debug > Splitscreen: Fill to 4 Players (or the console's seat_fill 4) adds pretend players in a local coop or deathmatch game; seat_fill 1 sends them away. {tags:flatscreen,splitscreen} {test:split_coop}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

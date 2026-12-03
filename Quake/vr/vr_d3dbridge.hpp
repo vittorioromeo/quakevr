@@ -65,6 +65,11 @@ void                   waitJob(unsigned job);
 [[nodiscard]] bool     threadRunning();
 // Every job presented and the GPU idle (before shared textures are freed).
 void idle();
+// splitfix: the bridge failed while its swapchain held the window (the device removed): the present thread ended and
+// the swapchain released, so GL's own present shows the frames again. True when it let go now.
+bool               letGo();
+[[nodiscard]] bool letGone();     // it has (since the session's start)
+void               failForTest(); // vr_split_hotplug_test: the bridge failed as by a removed device (its letGo then)
 // The window's size the bridge presents at (resized at the next present when the window changed).
 void windowSize(int& w, int& h);
 

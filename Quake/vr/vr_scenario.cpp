@@ -1657,7 +1657,35 @@ void endBeforeRun()
             interrupted = {state.run.id,
                            za::String{"ended by a new game started meanwhile (a map's button?) before its verdict"}};
         }
+        // splitfix: the game's own rules the new game set since the scene set them (the splitscreen join screen's and
+        // Multiplayer > New Game's deathmatch, coop, skill, queued before its `map`) are the new game's: kept, not put
+        // back to their values from before the scene (his first splitscreen deathmatch after split_coop was a coop 0
+        // deathmatch 0 game: one spawn, everyone telefragged). The scene's vr_ settings all go back as before.
+        za::Vector<Setting> kept;
+        const auto&         set = state.run.cvars;
+        for (int i = 0; i < static_cast<int>(set.size()); i++)
+        {
+            const Setting& c     = set[i];
+            bool           later = false; // (the file's own line after an implied one: the scene's value is the last)
+            for (int j = i + 1; j < static_cast<int>(set.size()) && !later; j++)
+            {
+                later = !q_strcasecmp(set[j].name.cStr(), c.name.cStr());
+            }
+            const cvar_t* var = later ? nullptr : settingByName(c.name.cStr());
+            if (var && q_strncasecmp(var->name, "vr_", 3) != 0 && ZA_STRCMP(var->string, c.value.cStr()) != 0)
+            {
+                kept.pushBack(Setting{c.name, za::String{var->string}});
+            }
+        }
         end();
+        for (const Setting& k : kept)
+        {
+            if (cvar_t* var = settingByName(k.name.cStr()))
+            {
+                Cvar_SetQuick(var, k.value.cStr());
+                Con_Printf("vr_scenario: %s %s kept (the new game's)\n", var->name, var->string);
+            }
+        }
     }
 }
 

@@ -62,6 +62,8 @@ void IN_PadSetUnseated (int k, qboolean unseated);
 void IN_JoyMove (usercmd_t *cmd);
 void IN_MouseMove (usercmd_t *cmd);
 void IN_MockKeyboardKey (int key, qboolean down); // a key event as the keyboard's (an SDL event, IN_SendKeyEvents)
+int IN_PadRescans (void);		// splitfix: controllers found by the once-a-second rescan (their device-added event missed)
+void IN_RescanPadsNow (void);	// splitfix: the rescan at the next IN_Commands (vr_split_hotplug_test)
 // QVR END
 
 //
