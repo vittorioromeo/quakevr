@@ -1613,7 +1613,7 @@ void endView(hands::State& s, const entity_s* const weapon[2], const bool mirror
         {
             s.grip2H[hand] -= moved;
         }
-        if (s.magBoxValid[hand])
+        if (s.magBoxValid[hand] && !s.magBoxEmbedded[hand]) // (not a stuck gun's: holdpoint)
         {
             s.magBox[hand][0] -= moved; // (its attached magazine: grips and hits on it are the tracked hands')
         }

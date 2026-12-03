@@ -17842,6 +17842,32 @@ release, his ironwail.cfg exec'd, 182 settings changed), the second press's fram
 - **Seen, not changed:** with vr_flat_upscale DLSS (his config) the Scaling rows' dlss::unavailableReason() starts DLSS
   (3 s in the mock) when that page is first built, also by Search or the warm-up, even in a headset session.
 - Tests: savecfg_test.sh 2/0; Misc/quakevr/menu_paths.txt was already stale on origin/next (15 new rows, 0 gone).
+## holdpoint: a gun carried by a hotspot stabs; a stuck weapon gripped anywhere is held there, in and out (branch agent/holdpoint, 2026-12-03)
+
+His VR notes (vrtesthall_2026-12-03_01-14-05): "if you're holding it precisely from a hotspot ... it doesn't seem to
+stick"; (01-18-32) "allow the player to unstick ... the weapon from that outer position without jumping automatically
+to the handle"; (01-19-11) "From the exact point where they were holding it while they were unembedding it".
+
+- Cause of (a), not the code path: hotspot carry and free carry are the same carry (FOREGRIP_CARRIED, VR_Melee_FreeLine).
+  The free line ran from the handle to the muzzle anchor (weapondrawnpose 4/5); the bayonet rule makes the far end the
+  blade end, so a hand on the pump (next to the muzzle) struck with an end at the hand: a plain hit. Now a striking
+  attachment's line runs on to its own tip (attachinfo(model, kind, 2)'s forward offset past the muzzle along the line),
+  wherever the gun is held. This also makes the off-grip nailgun stab stick (wpnstate's open item).
+- (b) Grip on a stuck weapon: VR_Embed_Grip marks a hand farther than vr_weapon_grab_anywhere_min from its handle
+  (physics::handAtWeaponHandle: the lying weapon's handle measure, reversed handles included) off its grip
+  (vr_hold_offgrip); it still pulls by the handle's rules (VR_Embed_SetG0 uses the hand's own place). VR only.
+  The view's pin snaps to a grip hotspot only within twohand::gripTakeUnits (its bias no longer counted).
+- (b) Out: VR_Embed_Free asked weapongrabspot, but an embed-holding hand recorded no ground spot (the tracked hand is
+  off the drawn one while pulling): handle. Now updateGroundSpots first records the pinned hold
+  (view_detail::embedPinGroundSpot: anywhere, the weapon as it lies from the hand's pinned pose), so it is carried where
+  the hand held it (the release ease brings hand and weapon to the controller).
+- (c) not done: an embedded gun's magazine is not grabbable yet (the mock has no "mag" on a stuck gun either).
+- Test vr_systems_test 45 (vr_holdpoint_test.cpp; Debug > Systems Tests > Hold Points; vrtesthall): pump and anywhere
+  carry (stab sticks, marked off grip, out still carried, pump 12.6 kept), grab mid (held off its handle, out carried),
+  grab handle (by handle, out by grip): 26/0. propbayonet (23) 36/0. wpnstate (41) 62/1 here and 62/1 on origin/next:
+  there the nailgun off-grip stab fails, here it sticks and the sword off-grip stab after it fails (not traced).
+- Open: the "anywhere" carry came out 3 units off where it held it (12.0 vs 9.0); a palm grip mid-shotgun lands on
+  the pump hotspot (within 5.5 units); the embedded magazine (c).
 ## Arm-swing sprint: in the tutorial panels, a leniency, real gunfire only; crouching slows every stick speed (branch agent/armsprint3, 2026-12-03)
 
 His notes (follows "armrun" and "armsprint2"): vrtesthall_2026-12-03_00-50-25 "make this an option that is shown also in the
@@ -18067,3 +18093,19 @@ should be no manual reload button whatsoever."
   migrated: reload binds cleared, stick 2 -> 0, B and his own RTHUMB kept, no reload commands); vr_button_swap_test
   17/0; vr_armrun_test 31/0; bindlayout_test 3/0; menu_paths.txt regenerated (only origin/next's rope rows were missing).
   Scene `vr_simple_reload`.
+## holdpoint (follow-up): exact carry, test 41's reset, a stuck gun's magazine pulled by hand (branch agent/holdpoint, 2026-12-03)
+
+- Test 41's off-grip sword stab failing on this branch was a test-order knock-on (the nailgun case now sticks, so the
+  sword was dropped from a different hand pose): each wpnstate case now starts from the standing mock hands; 69/0.
+- The anywhere carry was ~3 u off the held point: the pin took the hand's *drawn* pose on its own weapon (a free grip's
+  fit sits ~3 u off the controller). The pole note now keeps the controller too, and the stuck weapon's ground spot is
+  recorded from it: the handle comes out 9.0 / 12.6 u from the hand, as held (test 45 checks within 0.5 u).
+- (c) A gun stuck in a body held by its handle: the view gives that hand the stuck gun's magazine box
+  (vr_view_weapon.cpp embeddedMagazines, hands::State::magBoxEmbedded; the hand's own box, the drawn-offset shifts and
+  the magazine grip spot skip it), so the other, empty hand on it is on HS_MAGAZINE and the mock's `mag` target finds
+  it. Server: VR_Reload_MagFrame's pull runs again inside VR_PropFire's bracket for the other hand's stuck gun (a
+  file-scope re-entry flag skips the frame's top: the eject button, the hits); the grip press on the magazine is not a
+  second hand on the gun (wpnthrow_handtouch_ent_hand); the magazine just pulled is not re-seated at once into that gun
+  as a gun lying about (VR_Reload_PropRound; re-seating goes the in-hand way, VR_Reload_HeldFrame's bracket). Knocking
+  it out by a hit stays wpnany's (VR_Reload_HitFrame). Test 45 case "magazine": 33/0 (the mock's moves made instant
+  for it: vr_mock_hand_glide is timed in real time).

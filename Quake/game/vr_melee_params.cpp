@@ -4010,6 +4010,19 @@ float VR_Melee_FreeLine (Ent p, float xHand, float xThing, glm::vec3 xHandPos)
 	// vector t = xHandPos + v_forward * lt_x + v_right * lt_y + v_up * lt_z;
 	v3 = (xHandPos + (G->v_forward * lt.x)) + (G->v_right * lt.y);
 	t = v3 + (G->v_up * lt.z);
+	// holdpoint (his VR notes vrtesthall_2026-12-03_01-12-04 and 01-14-05: a bayonet gun carried by its pump, a two-hand
+	// hotspot, struck as a plain melee hit): a striking attachment's line runs to its own tip, past the muzzle (the in-hand
+	// line's VR_Attach_TipOf: its tip's offset ahead of the muzzle), not to the muzzle. Held near the muzzle (the pump) the
+	// muzzle is at the hand and the blow had no blade ahead of it; held anywhere else it struck short of the bayonet.
+	{
+		const float attk = qc::VR_Attach_Hand (p, xHand);
+		if (qc::VR_Attach_Strikes (attk) != 0.0f && qbi::vlen (t - g_) > 0.0f)
+		{
+			const glm::vec3 d = bi::attachinfo (qc::VR_Attach_HandModel (p, xHand), attk, 2.0f);
+			if (d.x > 0.0f)
+				t = t + qbi::normalize (t - g_) * d.x;
+		}
+	}
 	// float len = vlen(t - g);
 	len = qbi::vlen (t - g_);
 	// if(len < 2 || len > 120)

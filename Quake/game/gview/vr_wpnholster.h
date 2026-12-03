@@ -49,7 +49,8 @@ struct qgv_vr_wpnholster
 	float IID_WETSUIT_; // 639
 	int _640[36];
 	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[15];
+	float IID_HORN_OF_CONJURING_; // 677
+	int _678[14];
 	float VR_MELEE_JUMP_; // 692
 	int _693[232];
 	float vr_grip_sticky_test; // 925

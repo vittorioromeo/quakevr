@@ -14,6 +14,7 @@
 #include "gview/vr_embedhold.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_physics.hpp"
 
 namespace
 {
@@ -1092,6 +1093,17 @@ float VR_Embed_Grip (Ent e, Ent xPlayer, float xHand)
 	qc::VR_RevGrip_Embed (e, xPlayer, xHand);
 	// VR_Embed_TakeHand(e, xPlayer, xHand);
 	qc::VR_Embed_TakeHand (e, xPlayer, xHand);
+	// holdpoint (his VR notes vrtesthall_2026-12-03_01-17-21 to 01-19-11): a hand gripping it away from its handle (beyond
+	// vr_weapon_grab_anywhere_min: the leniency a weapon lying about is taken by its handle with) holds it where it grips
+	// it, as one that stabbed it in held off its grip (vr_hold_offgrip: the view's pin stays there, VR_Embed_Free carries
+	// it there once out); it pulls by the same rules (the hold's geometry is the hand's own, VR_Embed_SetG0). VR only:
+	// flat play's hands are put on its handle.
+	if ((xHand == G->cVR_OffHand ? E (xPlayer)->vr_hold_kind_off : E (xPlayer)->vr_hold_kind_main) == G->IID_WETSUIT_ &&
+	    !qc::VR_FlatPlay (xPlayer) &&
+	    !qvr::physics::handAtWeaponHandle (e.ed (), xPlayer.ed (), xHand == G->cVR_OffHand ? 0 : 1))
+	{
+		e.set (&qfields::vr_hold_offgrip, (float)((int)E (e)->vr_hold_offgrip | (int)qc::VR_Embed_Bit (xHand)));
+	}
 	// return VR_Hand_Kind(xPlayer, xHand) == VR_HOLD_EMBED;
 	if (xHand == G->cVR_OffHand)
 	{

@@ -7742,6 +7742,7 @@ extern "C" void VR_SetupViewEntities()
         setupRevolverParts();
         setupWorldRevolvers(); // (after the hands': a stuck revolver held is drawn in the hand's parts)
         embeddedLoadPorts();
+        embeddedMagazines(); // (holdpoint: a stuck gun's magazine, held by its handle)
         setupWorldSsgs();
         patchModelFlags();
     }

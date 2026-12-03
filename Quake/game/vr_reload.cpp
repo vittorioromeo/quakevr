@@ -4256,6 +4256,10 @@ float VR_Reload_SnapRate (Ent self, float xHand, float xGunHand, float xStart)
 }
 
 // vr_reload.qc:1896
+// holdpoint (c): VR_Reload_MagFrame's pull, run again for a gun stuck in a body the other hand holds by its handle
+// (VR_PropFire's bracket on that hand): the top of the frame (its button, the hits) already ran.
+bool reloadMagPullBracketed = false;
+
 void VR_Reload_MagFrame (float xHand)
 {
 	QCPP_VM ();
@@ -4275,6 +4279,10 @@ void VR_Reload_MagFrame (float xHand)
 		ternary = 1.0f;
 	}
 	bit = ternary;
+	if (reloadMagPullBracketed)
+	{
+		goto pull;
+	}
 	// float secBit = xHand == cVR_MainHand ? QVR_VRBITS0_MAINHAND_SECONDARY : QVR_VRBITS0_OFFHAND_SECONDARY;
 	if (xHand == G->TRUE_)
 	{
@@ -4333,6 +4341,25 @@ void VR_Reload_MagFrame (float xHand)
 	}
 	// VR_Reload_HitFrame(xHand);
 	qc::VR_Reload_HitFrame (xHand);
+	// holdpoint (c) (his VR note: an embedded nailgun's magazine "should be pullable"): the other hand holding a gun stuck
+	// in a body by its handle: its magazine gripped and pulled out as from the gun in that hand (VR_PropFire's bracket:
+	// the gun's weapon, flags and record on that hand, written back; the view's magazine box is the stuck gun's,
+	// vr_view_weapon.cpp embeddedMagazines). (Knocked out by a hit: VR_Reload_HitFrame, not here.)
+	if (G->vr_fire_prop == G->world && ((int)E (self)->flags & (int)G->FL_CLIENT_))
+	{
+		const float otherHand = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
+		const Ent stuck = qc::VR_PropFire_Held (self, otherHand);
+		if (stuck != G->world)
+		{
+			qc::VR_PropFire_Begin (self, stuck, otherHand);
+			reloadMagPullBracketed = true;
+			qc::VR_Reload_MagFrame (xHand);
+			reloadMagPullBracketed = false;
+			qc::VR_PropFire_End (self, stuck, otherHand);
+			return;
+		}
+	}
+pull:
 	// float gunHand = VRGetOtherHand(xHand);
 	gunHand = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
 	// float grabbing = VR_HandGrabUtil_IsHandGrabbing(self, xHand);
@@ -7794,6 +7821,13 @@ void VR_Reload_PropRound (Ent g_, Ent r)
 		if (QF (t0) || t1)
 		{
 			// return;
+			return;
+		}
+		// holdpoint (c): not the gun stuck in a body the other hand holds by its handle: that hand's gun, loaded as the gun
+		// in the hand (VR_Reload_HeldFrame's bracket); its magazine just pulled out by this hand is not seated back at once
+		if (G->vr_fire_prop == G->world &&
+		    qc::VR_PropFire_Held (Ent (p), (G->cVR_OffHand * (hand != G->cVR_OffHand)) + (hand == G->cVR_OffHand)) == g_)
+		{
 			return;
 		}
 		// d = vlen(VR_Reload_RoundRef(r) - port);
