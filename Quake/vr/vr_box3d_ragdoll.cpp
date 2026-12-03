@@ -840,6 +840,10 @@ void startActiveDeath(edict_t*         ent,
     di.blowDmg  = blowDmg;
     di.blowDist = blowDist;
     di.blowFrom = glm::length(from) > 1e-3f ? glm::normalize(from) * (blowDist / world->m2u) : glm::vec3{0.f};
+    // (deaths2: beheaded or his head popped, a collapse that twitches; a dying stagger's footing as a shove's.)
+    di.headless   = fieldFloatOr(ent, fields().vr_headless, 0.f) != 0.f && rig.head >= 0;
+    di.boxFloor   = (ent->v.origin[2] + ent->v.mins[2]) / world->m2u;
+    di.floorBelow = activeFloorBelow;
     ragactive::beginDeath(r.active, parts, di, qcvm->time);
     if (vr_debug_ragdoll.value)
     {

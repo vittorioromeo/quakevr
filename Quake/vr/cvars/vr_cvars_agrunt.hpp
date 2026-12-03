@@ -61,6 +61,7 @@ extern cvar_t vr_agrunt_deathgun;
 extern cvar_t vr_agrunt_deathgun_hold_min;
 extern cvar_t vr_agrunt_deathgun_hold_max;
 extern cvar_t vr_agrunt_deathgun_shots_chance;
+extern cvar_t vr_agrunt_deathgun_shots_hit;
 extern cvar_t vr_agrunt_deathgun_shots;
 extern cvar_t vr_agrunt_deathgun_wild;
 extern cvar_t vr_agrunt_altammo_chance;

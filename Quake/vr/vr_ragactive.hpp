@@ -387,6 +387,20 @@ struct Death
     float  sufferK{0.f};
     double convulseNext{-1.0};
     int    convulsed{0};
+    // A dying stagger (deaths2; vr_ragdoll_active_proc_stagger): his steps a stagger's (beginStagger, the balance
+    // steps: the stagger's Stagger::dying) until he gives way (`gaveAt`, -1 not yet: staggerDies), his arms flailing
+    // (`flailArmsUntil` past it); then his death's first frame (`clipFrame`) held, his legs giving over `collapseTime` s.
+    bool   staggered{false};
+    double gaveAt{-1.0};
+    int    clipFrame{0};
+    float  collapseTime{1.f};
+    double flailArmsUntil{-1.0};
+    // Its feet (deaths2's floating measure, the first 4 s): each foot's end over the floor as he died (m: its sole), the
+    // time his pelvis stood upright (over uprightLegs leg lengths) and of that with both feet off the floor (footGap).
+    za::Array<float, 2> sole{};
+    bool                soleSet{false};
+    float               uprightTime{0.f}, floatTime{0.f};
+    bool                footLine{false}; // (its vr_debug_ragdoll line printed)
 };
 
 // The killing blow's kind for a procedural death (DeathInfo::blow; combat.cpp VR_Ragdoll_NoteDeathBlow's kinds grouped).
@@ -482,6 +496,10 @@ struct Stagger
     float pace{1.f};       // its StaggerInfo's (an elite's): its settle time divided by it too
     bool  ledge{false};    // a backpedal over a ledge (ragdollBackpedal): gone over, it is carried on past the lip
     float stopShare{-1.f}; // a wall stopped its carry: its pin's anchor goes no further than this share of travel (-1 none)
+    // A dying one's (deaths2: Death::staggered): beaten, it gives way into its death (staggerDies) after giveAfter steps,
+    // by `dieBy` (s, its drive's clock) at the latest, never recovers; its arms are its death's (no wheeling, no goals).
+    bool  dying{false};
+    float dieBy{-1.f};
     // A tug-of-war over its weapon (box3d ragdollTug; QC vr_armedgrunt_play.qc): standing its ground, the arm `tugArm`
     // (Limb; -1 none) pulling its hand (a player's hand holds its weapon) in before its chest at `tugStrength` (a
     // reach's strength, 0..3), the other hand reaching for it too.
@@ -966,6 +984,11 @@ struct DeathInfo
     float     blowDist{0.f};
     int       baked{-1};
     bool      sureTwitch{false};
+    // Beheaded or his head popped as he died (a collapse that twitches once down: deaths2); where his box stood and the
+    // floor under a point (a dying stagger's footing, StaggerInfo's).
+    bool  headless{false};
+    float boxFloor{-1e30f};
+    float (*floorBelow)(const glm::vec3& at, float depth){nullptr};
 };
 void beginDeath(State& s, const Parts& p, const DeathInfo& d, double now);
 
