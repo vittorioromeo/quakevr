@@ -56,6 +56,12 @@ void say(const char* fmt, ...);
 // One answer for a blade in a hand, thrown or stuck, weapon or prop (sysauditB: a carried bayonet stabs as the dagger).
 [[nodiscard]] int bladeHow(edict_t* ent);
 
+// Whether `ent`'s blade (bladeHow's, as it is drawn now) is sharp at `at` (world; a climbable rope's cut, vr_rope_cut):
+// a point past its Blade Start on its line from the hand to its tip, an edge on its head's half (past 55% of the line
+// from its handle's end to its head, as a held axe's). `line`: that line's way (the cut face's, unit). sysauditB2: a
+// thrown or carried blade cuts a rope as one in a hand does.
+[[nodiscard]] bool sharpAt(edict_t* ent, const glm::vec3& at, glm::vec3& line);
+
 // A blade just thrown (`ent`, its origin, angles and velocity; `spin` its spin, rad/s, world axes): its arc followed to what
 // it meets (`flight` s later, at `at`), and `spin` set to the spin about the same axis nearest its own (within `least` ..
 // `most` times it) that turns what cuts (an edge's facing, a point's line) round to its way there: it arrives edge or point

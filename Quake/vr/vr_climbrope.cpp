@@ -102,7 +102,9 @@
 #include "vr_api_proto.h"
 #include "vr_api_phys.h"
 #include "vr_attach.hpp"
+#include "vr_axestick.hpp"
 #include "vr_blade.hpp"
+#include "vr_modelmetadata.hpp"
 #include "vr_weapons.hpp"
 #include <box3d/collision.h>
 
