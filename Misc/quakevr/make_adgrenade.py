@@ -35,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import genguard  # noqa: E402
 import make_fuelguns as fg  # noqa: E402  (its Build: lathes, rings, boxes, bars on a shelf-packed atlas; its paint)
-from make_fuelguns import edged, hash2, mix, rusty, shade, vnoise  # noqa: E402
+from make_fuelguns import edged, hash2, mix, shade, vnoise  # noqa: E402
 from mdlgen import write_mdl  # noqa: E402
 
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -48,19 +48,19 @@ fg.SKIN_W = 320
 
 IRON = (0.29, 0.25, 0.22)  # (darker than painted on a screen: Quake's model light brightens a skin up to twice)
 RUST = (0.42, 0.25, 0.14)
-BRASS = (0.62, 0.40, 0.19)
-BRASS_RUST = (0.40, 0.23, 0.12)
+BRASS = (0.56, 0.39, 0.20)
+BRASS_RUST = (0.38, 0.23, 0.13)
 RIVET = (0.80, 0.58, 0.30)
 
 
 class Quantizer(fg.Quantizer):
-    """make_fuelguns.py's, without the olive greens (48..63) and the blues (208..223): rusty iron and brass only ever
-    take the palette's browns, greys and reds."""
+    """make_fuelguns.py's, without the greys (1..15: lit up they read as white specks), the olive greens (48..63) and
+    the blues (208..223): rusty iron and brass only ever take the palette's browns and reds."""
 
     def __init__(self):
         super().__init__()
         for k in ("", "y"):
-            self.sets[k] = [i for i in self.sets[k] if not (48 <= i < 64 or 208 <= i < 224)]
+            self.sets[k] = [i for i in self.sets[k] if not (i < 16 or 48 <= i < 64 or 208 <= i < 224)]
 
 
 fg.Quantizer = Quantizer  # (Build.skin's)
@@ -84,18 +84,31 @@ def rivets(c, at, count, row=0.5, every=2.4):
     if d < 4.2 and du + dv > 0:
         return shade(c, 0.45)  # its shadow
     return c
+
+
 RED = (0.62, 0.12, 0.07)
 WRAP = (0.50, 0.22, 0.13)
 WRAP_DARK = (0.20, 0.09, 0.05)
 SOOT = (0.07, 0.06, 0.05)
 
 
+def mottled(x, y, base, metal, seed, red, redness):
+    """make_fuelguns.py's rust, its blotches only: no one-texel pits or bright flecks (in the game they read as white
+    specks, the normal map's bake taking them for rivets)."""
+    n = vnoise(x / 6.0, y / 6.0, seed) * 0.6 + vnoise(x / 2.5, y / 2.5, seed + 7) * 0.4
+    c = mix(metal, base, min(1.0, max(0.0, (n - 0.12) * 1.8)))
+    r = vnoise(x / 4.0, y / 4.0, seed + 17)
+    if r > redness:
+        c = mix(c, red, min(1.0, (r - redness) * 4.0))
+    return shade(c, 0.93 + 0.14 * hash2(x, y, seed + 3))
+
+
 def iron(x, y, seed=1):
-    return rusty(x, y, base=RUST, iron=IRON, seed=seed, redness=0.66)
+    return mottled(x, y, RUST, IRON, seed, (0.48, 0.24, 0.13), 0.66)
 
 
 def brass(x, y, seed=6):
-    return rusty(x, y, base=BRASS_RUST, iron=BRASS, seed=seed, red=(0.50, 0.26, 0.12), redness=0.7)
+    return mottled(x, y, BRASS_RUST, BRASS, seed, (0.46, 0.25, 0.12), 0.7)
 
 
 def m_iron(x, y, at):
