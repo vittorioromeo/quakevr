@@ -18851,6 +18851,35 @@ Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: B top
   get synthesized hand lines for the directional parry), A Armed 10 part (the vore's special case as a monster field).
   A Armed 9 (AI reload time = the weapon's own reload duration x the cvar) needs a per-weapon duration the game doesn't
   have (the player's reload is physical in VR and uniform in flat): his numbers or a new weapons.txt key first.
+## sysweap2: one loader for guns nobody holds (branch agent/sysweap2, 2026-12-04)
+
+Systems audit part B top 6 / Thrown 11 (review/sysaudit/REPORT.md): every hand verb on a gun lying about (or in flight, or
+stuck and not held) goes through the in-hand code with that gun on the player's other hand for the call (vr_reload.cpp
+FreeGunOnHand; FreeGunPose also puts that hand where the gun lies: its origin, its angles as a hand's, its motion, its
+drawn muzzle), as another player's gun does (PlayerGunOnHand).
+- **Rounds and magazines in a hand**: PropRound's held branch is gone; the hand's frame loads them (reloadFreeSeat,
+  reloadFreeRound). reloadFreeRound takes every gun PropTakes allows (shotguns, revolver, launchers' front rounds), not only
+  wids 4/5/31; reloadFreeSeat takes a magazine at the load port of a model without a magazine box. No room (full, SSG shut,
+  revolver shut): one tap at its port as before. A round loaded this way slides into the gun where it lies
+  (reloadFreeGunOn: LoadInto's collectfx is QVR_CFX_INTO_PROP then). PropRoom/PropTakes stay: the rules both paths read.
+- **Open lying revolver**: a loose round dropped into its open cylinder loads (PropRoom: open = record's wi_rv_open;
+  PropsFrame's port at the crane's 95 degrees, `revolverOpenAngle`). Shut: none, as before.
+- **Lying super shotgun**: a hit from above on its barrels breaks it open (spent shells out, SsgBreak), from below shuts it
+  (reloadFreeSsgFrame beside mpwpnSsgFrame: VR_Reload_SsgHit's rules and cvars). Not the AD Widowmaker.
+- **Magazine pulled by grip**: an empty hand closing on a lying gun's magazine on its outer half (within
+  vr_reload_pull_reach of its box, nearer its base than its well) and drawing back pulls it out (reloadFreePullFrame:
+  MagFrame's pull, kept per player and hand). The nail pistol only with vr_nailpistol_mag_pull. Gripping the gun's body
+  still picks it up.
+- **Bayonet**: a loose bayonet or a dagger brought to a lying gun's muzzle goes on (reloadFreeAttachFrame, client.cpp after
+  VR_Attach_Frame: VR_Attach_Frame bracketed, vr_attach's attachMpwpnBracketed set). Taking one off a lying gun stays a
+  grab of the gun.
+- **Eject**: the physical ones already work on a lying gun (a hit knocks the magazine out: reloadFreeHitFrame; breaking a
+  super shotgun open throws its spent shells). Button and flick ejects stay the holder's (audit item 12).
+- vr_reload_test step 22 (a round held at a lying gun) calls reloadFreeLoad; gunshape_test.sh reads the in-hand log.
+- Tests: vr_systems_test 76 (vr_sysweap2_test.cpp, e1m1, synchronous) 10/0; gunshape_test 24/0; vr_systems_test 47 30/0,
+  43 14/0; attach_test 55/0. Checklist scene lying_gun_hands.
+- Open: the pull is tested synchronously (no handtouch pickup in between); in VR a grip on a magazine's end could still
+  race the gun's pickup if the touch comes first in the frame: try it.
 ## sysprefs2: climbable as a capability, wall jumps off big things (branch agent/sysprefs2, 2026-12-04)
 Systems audit 1.2, what sysprefs left (review/sysaudit/REPORT.md A Loco 9, A Loco 11, its gaps).
 - **Climbable is a field** (A Loco 9): new game field `vr_climbable` (4399), set at spawn: 1 a rope (VR_Rope_Setup:

@@ -29,6 +29,7 @@
 #include "gview/client.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_mpwpnhands.h"
 
 namespace
 {
@@ -5469,6 +5470,7 @@ void PlayerPostThink ()
 	qc::WeaponInst_OwnedSync (G->self, G->TRUE_);
 	// VR_Attach_Frame(self); // an attachment brought to a gun snaps on; one pulled off (vr_attach.qc)
 	qc::VR_Attach_Frame (G->self);
+	qc::reloadFreeAttachFrame (G->self); // sysweap2: and a bayonet brought to a gun lying about (vr_reload.cpp)
 	// AD_PlayerPostThink(); // AD support: AD's first frame, spawn targets and debuffs in an AD map (vr_ad_bridge.qc)
 	qc::AD_PlayerPostThink ();
 	// VR_RN_PlayerFrame(); // the ruleset's one megahealth rot a player (Copper's: vr_rules_numbers.qc)
