@@ -2507,7 +2507,9 @@ void problemsWindow()
     // Auto-Fix
     if (q.fix.i >= 0)
     {
-        ImGui::Text("Auto-Fix: key %d of %d...", q.fix.i + 1, static_cast<int>(q.fix.jobs.size()));
+        ImGui::Text("Auto-Fix: key %d of %d...",
+                    za::min(q.fix.i + 1, static_cast<int>(q.fix.jobs.size())),
+                    static_cast<int>(q.fix.jobs.size()));
         ImGui::SameLine();
         if (ImGui::Button("Stop##fix"))
         {
@@ -3699,7 +3701,14 @@ void qol_f()
     }
     else if ((!ZA_STRCMP(a, "afterscan") || !ZA_STRCMP(a, "afterfix")) && Cmd_Argc() > 2)
     {
-        (!ZA_STRCMP(a, "afterscan") ? q.afterScan : q.afterFix) = za::String{Cmd_Argv(2)};
+        // (every word after it, spaces kept: "a b,c" is the commands "a b" and "c")
+        char cmds[256] = "";
+        for (int i = 2; i < Cmd_Argc(); i++)
+        {
+            q_strlcat(cmds, i > 2 ? " " : "", sizeof(cmds));
+            q_strlcat(cmds, Cmd_Argv(i), sizeof(cmds));
+        }
+        (!ZA_STRCMP(a, "afterscan") ? q.afterScan : q.afterFix) = za::String{cmds};
     }
     else if (!ZA_STRCMP(a, "measure"))
     {
