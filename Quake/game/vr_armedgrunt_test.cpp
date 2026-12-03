@@ -5206,6 +5206,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGGB_Frame ();
 		return;
 	}
+	// else if(t == 271) { VR_AGDG_Frame(); } // (deathgun: a dying grunt holds its gun through an ordinary death, last shots, then lets go; sudden deaths drop it at once: vr_armedgrunt_deathgun_test.cpp)
+	if (t == 271.0f)
+	{
+		qc::VR_AGDG_Frame ();
+		return;
+	}
 	// else if(t == 259) { VR_AGGG_Frame(); } // (ghostgun: a downed grunt fires no weapon it does not hold drawn and always gets up: vr_armedgrunt_ghostgun_test.cpp)
 	if (t == 259.0f)
 	{

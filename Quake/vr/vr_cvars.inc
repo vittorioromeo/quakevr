@@ -3186,7 +3186,14 @@ QVR_CVAR(vr_agrunt_parry_disarm, "0.3", CVAR_ARCHIVE | QVR_RULE) // the chance y
 // Armed ones firing as ragdolls (on by default since ragfire3, his words 2026-11-28: QC vr_armedgrunt_ragfire.qc;
 // docs/vr-port/RAGFIRE.md).
 QVR_CVAR(vr_agrunt_ragfire, "1", CVAR_ARCHIVE | QVR_RULE) // 1: an armed humanoid staggering, knocked down or held as a ragdoll keeps firing a one-handed gun (shotgun, nailgun, nail pistol, revolver, burst rifle, laser rifle) at its target, its gun arm reaching towards it, slower and less accurate; 0 never (before)
-QVR_CVAR(vr_raggoals, "1", CVAR_ARCHIVE) // 1: an aiming ragdoll's gun, torso and head are goals (raggoals, docs/vr-port/RAGDOLL_GOALS.md: the gun at you above its shoulder in vr_raggoals_gun_time, its torso turned vr_raggoals_torso_angle in vr_raggoals_torso_time, its head facing you in vr_raggoals_head_time); 0 ragfire2/3's own drives
+// Dying with its gun (deathgun, his words 2026-12-04: QC-side vr_armedgrunt_deathgun.cpp; docs/vr-port/ROUND26.md "deathgun").
+QVR_CVAR(vr_agrunt_deathgun, "1", CVAR_ARCHIVE | QVR_RULE)              // 1: an armed humanoid dying an ordinary death keeps its gun in its hand a while, then lets go (sudden deaths drop it at once: an explosion, a headshot or beheading, gibbed, its gun arm cut off); 0 it drops it at once (before)
+QVR_CVAR(vr_agrunt_deathgun_hold_min, "0.8", CVAR_ARCHIVE | QVR_RULE)   // s: its gun hand holds on at least this long after death ...
+QVR_CVAR(vr_agrunt_deathgun_hold_max, "2.5", CVAR_ARCHIVE | QVR_RULE)   // s: ... and at most this long (random between; it lets go sooner hitting the floor hard)
+QVR_CVAR(vr_agrunt_deathgun_shots_chance, "0.35", CVAR_ARCHIVE | QVR_RULE) // the chance a dying one holding a loaded gun squeezes off last shots as it falls (0 never)
+QVR_CVAR(vr_agrunt_deathgun_shots, "4", CVAR_ARCHIVE | QVR_RULE)        // its last shots: 1 to this many (random)
+QVR_CVAR(vr_agrunt_deathgun_wild, "20", CVAR_ARCHIVE | QVR_RULE)        // deg: its first last shot this far off at most, each next one half again wilder; its muzzle follows its falling arm (no aim correction)
+QVR_CVAR(vr_raggoals,"1", CVAR_ARCHIVE) // 1: an aiming ragdoll's gun, torso and head are goals (raggoals, docs/vr-port/RAGDOLL_GOALS.md: the gun at you above its shoulder in vr_raggoals_gun_time, its torso turned vr_raggoals_torso_angle in vr_raggoals_torso_time, its head facing you in vr_raggoals_head_time); 0 ragfire2/3's own drives
 // Armed ones parrying melee blows with their weapon (QC vr_armedgrunt_parry.qc; archive/ROUND22.md "Armed grunts parry").
 QVR_CVAR(vr_agrunt_parry, "1", CVAR_ARCHIVE | QVR_RULE)          // 1: an armed grunt or enforcer holding a weapon parries a melee blow (yours, a monster's) that meets its weapon first
 QVR_CVAR(vr_agrunt_parry_strikes_only, "1", CVAR_ARCHIVE | QVR_RULE) // 1: it raises its parry only for a real strike (a weapon swung at it, a closed fist punching past vr_melee_speed), never for hands near it or reaching; 0: any hand within 30 units

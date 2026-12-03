@@ -2521,6 +2521,11 @@ void VR_AG_PropThink ()
 	}
 	if (t0 || F (OFS_RETURN))
 	{
+		// deathgun: held on its dying hand a while, its last shots, then let go (vr_armedgrunt_deathgun.cpp)
+		if (qc::VR_AG_DeathGunFrame (Ent (g_), G->self))
+		{
+			return;
+		}
 		// if(VR_AG_Freed(g))
 		t0 = qc::VR_AG_Freed (Ent (g_)) != 0.0f;
 		if (QI (t0))
@@ -3535,6 +3540,12 @@ void VR_AG_HandGrab (Ent p, Ent pl, float h)
 	g_ = E (G->self)->owner.ofs ();
 	// self = self0;
 	G->self = Ent (self0);
+	// deathgun: from a dead hand, into yours at once (vr_armedgrunt_deathgun.cpp)
+	if (E (g_)->health <= 0.0f)
+	{
+		qc::VR_AG_DeathGunGrab (Ent (g_), p, pl, h);
+		return;
+	}
 	// if(g.vr_ag_prop2 == p)
 	if (E (g_)->vr_ag_prop2 == p)
 	{
@@ -5058,7 +5069,8 @@ void VR_AG_ShootProp (Ent p)
 	}
 	// if(VR_AG_FriendHold(self.muzzlepos, VR_AG_FriendSpread(wid))) // (its muzzle: VR_AG_SetHand)
 	F (OFS_RETURN) = qc::VR_AG_FriendSpread (wid);
-	t0 = qc::VR_AG_FriendHold (game::self (), E (G->self)->muzzlepos, F (OFS_RETURN)) != 0.0f;
+	t0 = !qc::agDyingShot && qc::VR_AG_FriendHold (game::self (), E (G->self)->muzzlepos, F (OFS_RETURN)) !=
+	                             0.0f; // (deathgun: a last shot holds back for no one)
 	if (QI (t0))
 	{
 		// self.weaponinst = world; // (a friend stepped into its line: this shot held, a step aside)
@@ -8556,16 +8568,32 @@ float VR_AG_Dying ()
 	}
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// VR_EnemyHeld_Scenery(VR_AG_DropHeld(self, v_forward * 25 - v_right * 20 + v_right * (crandom() * 15) + '0 0 70'));
-	v0 = (G->v_forward * 25.0f) - (G->v_right * 20.0f);
-	t0 = qc::crandom () * 15.0f;
-	qc::VR_EnemyHeld_Scenery (
-	    Ent (QI (qc::VR_AG_DropHeld (G->self, (v0 + (G->v_right * t0)) + glm::vec3 (0.0f, 0.0f, 70.0f)).bits ())));
-	// VR_EnemyHeld_Scenery(VR_AG_DropHeld(self, v_forward * 25 + v_right * 20 + v_right * (crandom() * 15) + '0 0 70')); // (its other, if two)
-	v0 = (G->v_forward * 25.0f) + (G->v_right * 20.0f);
-	t0 = qc::crandom () * 15.0f;
-	qc::VR_EnemyHeld_Scenery (
-	    Ent (QI (qc::VR_AG_DropHeld (G->self, (v0 + (G->v_right * t0)) + glm::vec3 (0.0f, 0.0f, 70.0f)).bits ())));
+	// deathgun: an ordinary death holds its weapon a while (vr_armedgrunt_deathgun.cpp); its other, if two, drops now
+	if (qc::VR_AG_DeathGunBegin (self))
+	{
+		if (self->vr_ag_prop2)
+		{
+			qc::VR_AG_Swap (self); // (its other into the first slot: dropped; the held one settles back into it)
+			v0 = (G->v_forward * 25.0f) + (G->v_right * 20.0f);
+			t0 = qc::crandom () * 15.0f;
+			qc::VR_EnemyHeld_Scenery (Ent (
+			    QI (qc::VR_AG_DropHeld (G->self, (v0 + (G->v_right * t0)) + glm::vec3 (0.0f, 0.0f, 70.0f)).bits ())));
+			bi::makevectors (self->angles);
+		}
+	}
+	else
+	{
+		// VR_EnemyHeld_Scenery(VR_AG_DropHeld(self, v_forward * 25 - v_right * 20 + v_right * (crandom() * 15) + '0 0 70'));
+		v0 = (G->v_forward * 25.0f) - (G->v_right * 20.0f);
+		t0 = qc::crandom () * 15.0f;
+		qc::VR_EnemyHeld_Scenery (
+		    Ent (QI (qc::VR_AG_DropHeld (G->self, (v0 + (G->v_right * t0)) + glm::vec3 (0.0f, 0.0f, 70.0f)).bits ())));
+		// VR_EnemyHeld_Scenery(VR_AG_DropHeld(self, v_forward * 25 + v_right * 20 + v_right * (crandom() * 15) + '0 0 70')); // (its other, if two)
+		v0 = (G->v_forward * 25.0f) + (G->v_right * 20.0f);
+		t0 = qc::crandom () * 15.0f;
+		qc::VR_EnemyHeld_Scenery (
+		    Ent (QI (qc::VR_AG_DropHeld (G->self, (v0 + (G->v_right * t0)) + glm::vec3 (0.0f, 0.0f, 70.0f)).bits ())));
+	}
 	// VR_AG_DropMain(self, v_forward * 15 + v_right * (crandom() * 25) + '0 0 60'); // (its own, stowed behind a flare gun)
 	v0 = G->v_forward * 15.0f;
 	t0 = qc::crandom () * 25.0f;
