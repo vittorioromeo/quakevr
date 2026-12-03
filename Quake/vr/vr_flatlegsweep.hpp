@@ -89,6 +89,7 @@ struct GameReport
     float mass{0.f};    // ... its mass (kg)
     float chance{0.f};  // ... its chance to go down
     float damage{0.f};  // ... the damage dealt
+    int   wounds{0};    // ... the wound events its hit sent (kicks: a blunt hit, none)
     float result{0.f}; // ... the sweep's result (foegrab::sweepDown: 1 down, 2 the dummy, -2 it can't be now; 0 kept its feet)
     glm::vec3 along{0.f}; // ... the way the foot went through its legs (level)
     float     angle{0.f}; // ... the foot's angle from his facing there (degrees, left positive)

@@ -474,6 +474,7 @@ namespace
 {
     if (!d3dbridge::running())
     {
+        (void)d3dbridge::letGo(); // (splitfix: failed with the window held: GL's present below shows it again)
         if (!reflex::wanted() || reflex::reason() || !d3dbridge::start())
         {
             return 0;

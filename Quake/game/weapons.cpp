@@ -28,6 +28,7 @@
 #include "gview/weapons.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "console.h"
 #include "../vr/vr_flatlegsweep.hpp"
 
 namespace
@@ -8702,6 +8703,13 @@ void VR_FlatToolgun_Toggle (Ent self)
 		// return; // (a toolgun taken by hand: it stays)
 		return;
 	}
+	// ammosync: a weapon still kept from before (the toolgun left the hand some other way and the kept one found no
+	// place: VR_FlatToolgun_Guard) is never written over: it goes to a holster first, or this press is refused
+	if (self->vr_flattg_on && !qc::VR_FlatToolgun_Stow (self))
+	{
+		Con_DPrintf ("flat toolgun: refused: weapon %g still kept and every holster taken\n", self->vr_flattg_wid);
+		return;
+	}
 	// self.vr_flattg_on = TRUE;
 	self.set (&qfields::vr_flattg_on, G->TRUE_);
 	// self.vr_flattg_wid = self.weapon;
@@ -8722,6 +8730,88 @@ void VR_FlatToolgun_Toggle (Ent self)
 	// dprint(sprintf("flat toolgun: in the main hand (weapon %g kept)\n", self.vr_flattg_wid));
 	bi::dprint (bi::sprintf (qstr::flat_toolgun_in_the_main_hand, self->vr_flattg_wid));
 	// };
+}
+
+// ammosync (2026-12-04): the weapon the flat toolgun (F7) keeps while it is out (.vr_flattg_wid, _flags, _inst) is never
+// lost. Its record is one the server's sweep keeps (vr_server.cpp sweepWeaponInsts: .vr_flattg_inst is among the
+// fields that hold records; before, the record was freed the frame F7 was pressed, and the shotgun came back with a freed
+// record: 0 rounds, a reload that filled nothing, no shot). A weapon key, a flat holster key or the weapon cycle puts the
+// toolgun away first (ImpulseCommands: VR_FlatToolgun_PutAway), the level's end too (SetChangeParms); the toolgun leaving
+// the hand any other way (dropped, thrown, holstered) gives the kept weapon back (VR_FlatToolgun_Guard, each frame).
+
+// the kept weapon into the first empty holster (the toolgun's order: hips, uppers, shoulders); FALSE: every one taken
+float VR_FlatToolgun_Stow (Ent self)
+{
+	QCPP_VM ();
+	if (!self->vr_flattg_on)
+	{
+		return G->TRUE_;
+	}
+	const float order[6] = {G->QVR_HS_RIGHT_HIP_HOLSTER_,
+	                        G->AID_LAVA_NAILS_, // (QVR_HS_LEFT_HIP_HOLSTER)
+	                        G->QVR_HS_RIGHT_UPPER_HOLSTER_,
+	                        G->FL_CLIENT_, // (QVR_HS_LEFT_UPPER_HOLSTER)
+	                        G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
+	                        G->QVR_HS_LEFT_SHOULDER_HOLSTER_};
+	for (const float hs : order)
+	{
+		if (qc::getHolsterWeapon (self, hs) != 0.0f)
+		{
+			continue;
+		}
+		const Ent inst = qc::WeaponInst_Owned (self, self->vr_flattg_wid, self->vr_flattg_inst);
+		qc::VR_FlatHolster_Set (self, hs, self->vr_flattg_wid, self->vr_flattg_flags, inst);
+		Con_DPrintf ("flat toolgun: the kept weapon %g into holster %g\n", self->vr_flattg_wid, hs);
+		self.set (&qfields::vr_flattg_on, 0.0f);
+		self.set (&qfields::vr_flattg_inst, G->world);
+		return G->TRUE_;
+	}
+	return 0.0f;
+}
+
+// the toolgun out (F7): put away, the kept weapon back in the main hand, as F7 again does
+void VR_FlatToolgun_PutAway (Ent self)
+{
+	QCPP_VM ();
+	if (self->vr_flattg_on && self->weapon == 19.0f && self->health > 0.0f)
+	{
+		qc::VR_FlatToolgun_Toggle (self);
+	}
+}
+
+// each frame (PlayerPostThink): the toolgun gone from the main hand by another way than F7: the kept weapon back in the
+// empty hand (or a holster, the hand holding another); dead: forgotten (his weapons go as he does)
+void VR_FlatToolgun_Guard (Ent self)
+{
+	QCPP_VM ();
+	if (!self->vr_flattg_on || self->weapon == 19.0f)
+	{
+		return;
+	}
+	if (self->health <= 0.0f)
+	{
+		self.set (&qfields::vr_flattg_on, 0.0f);
+		self.set (&qfields::vr_flattg_inst, G->world);
+		return;
+	}
+	// (in a headset the toolgun leaves the hand as its grip lets go: a gun put in that open hand would fall too, so the
+	// kept one goes to a holster there; flat-screen, back in the hand)
+	if (self->weapon == 0.0f && !qc::VR_FlatPlay (self) && qc::VR_FlatToolgun_Stow (self))
+	{
+		return;
+	}
+	if (self->weapon == 0.0f)
+	{
+		qc::VRPassEntWeapon (self, G->TRUE_, self->vr_flattg_wid);
+		qc::VRSetEntWeaponFlags (self, G->TRUE_, self->vr_flattg_flags);
+		qc::VRSetEntWeaponInst (self, G->TRUE_, qc::WeaponInst_Owned (self, self->vr_flattg_wid, self->vr_flattg_inst));
+		self.set (&qfields::vr_flattg_on, 0.0f);
+		self.set (&qfields::vr_flattg_inst, G->world);
+		qc::W_SetCurrentAmmo (self);
+		Con_DPrintf ("flat toolgun: gone from the hand: weapon %g back in it\n", self->weapon);
+		return;
+	}
+	qc::VR_FlatToolgun_Stow (self); // (every holster taken: kept until the hand is empty)
 }
 
 // weapons.qc:4800
@@ -8758,6 +8848,18 @@ void ImpulseCommands ()
 		return;
 	}
 #endif
+	// ammosync: the flat toolgun (F7) out: a weapon key (1-8, 225, 226), the weapon cycle (10, 12), a flat holster key
+	// (24-38, 60-79, 81, 86-89) puts it away first: they act on the kept weapon, back in the hand (a key's weapon was a
+	// clone of the toolgun's record, 0 rounds; a holster took the toolgun and the kept weapon was lost)
+	{
+		const float imp = E (G->self)->impulse;
+		if ((imp >= 1.0f && imp <= 8.0f) || imp == 10.0f || imp == 12.0f || imp == 225.0f || imp == 226.0f ||
+		    (imp >= 24.0f && imp <= 38.0f) || (imp >= 60.0f && imp <= 79.0f) || imp == 81.0f ||
+		    (imp >= 86.0f && imp <= 89.0f))
+		{
+			qc::VR_FlatToolgun_PutAway (game::self ());
+		}
+	}
 	// if(VR_FlatHolster_Impulses())
 	t0 = qc::VR_FlatHolster_Impulses () != 0.0f;
 	if (QI (t0))

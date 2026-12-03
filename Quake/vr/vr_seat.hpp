@@ -320,6 +320,9 @@ void              leaveSeat(int s);
 // Phase 10 (vr_splitjoin.cpp): the join screen's commands (menu_splitscreen, vr_split_join_test), its test's step.
 void registerJoinCommands();
 void joinTestFrame();
+// splitfix (vr_splithotplug_test.cpp): vr_split_hotplug_test (controllers plugged in mid-game), its per-frame step.
+void registerHotplugCommands();
+void hotplugTestFrame();
 
 // Phase 7 (vr_seatrender.cpp): vr_seat_render_test (each seat drawn in its tile), its per-frame step (CL_SeatFrame's).
 void registerRenderCommands();
