@@ -22,6 +22,8 @@
 #include "gview/vr_armedgrunt.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "decls/combat.h"
+#include "vr_dmgflags.h"
 
 namespace
 {
@@ -8203,7 +8205,7 @@ void VR_AG_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	}
 	t0 = t0 || t1;
 	t1 = inflictor == G->world;
-	if ((t0 || t1) || QCPP_SEQ (E (inflictor)->classname, qstr::vr_burn))
+	if ((t0 || t1) || (qc::VR_Hit_InflictorFlags (inflictor) & dmgf::noImpulse) != 0) // (sysdmg: was "vr_burn")
 	{
 		// return;
 		return;

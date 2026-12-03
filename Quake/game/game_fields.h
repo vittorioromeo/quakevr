@@ -3378,6 +3378,7 @@ struct qfields
 	float stl_relay; // 4393: hearing: hands the news of its foe passed through to reach it (0: its own senses; vr_stealth_share_hops)
 	glm::vec3 rope_cut; // 4394: ropefray: a cut rope's ends (x its first point's, y its last's: the cut face's slant, 0 not cut; z 1: cut; vr_climbrope_cut.inc)
 	game::Str rope_shape; // 4397: ropefray: a loose cut rope's points when saved ("x y z" each; vr_climbrope_cut.inc VR_ClimbRopeBeforeSave)
+	float vr_dmgflags; // 4398: sysdmg: what its hits are (dmgf:: flags, vr_dmgflags.h; a burn, AD's flame): VR_Hit_InflictorFlags
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)

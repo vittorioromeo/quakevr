@@ -23,8 +23,7 @@ struct qgv_vr_hitreact
 	float FL_MONSTER_; // 622
 	int _623[8];
 	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[4];
-	float AID_PLASMA_; // 636
+	int _632[5];
 	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
 	int _638[56];
 	float VR_GUARD_NEAR_; // 694
@@ -38,9 +37,7 @@ struct qgv_vr_hitreact
 	float cvarh_vr_test_guard; // 3637
 	int _3638[600];
 	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[609];
-	float hit_kind; // 4848
-	int _4849[8];
+	int _4239[618];
 	glm::vec3 hit_dir; // 4857
 	int _4860[3];
 	float hit_zone; // 4863

@@ -8,6 +8,7 @@
 #include "gview/vr_hitreact.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_dmgflags.h"
 
 namespace
 {
@@ -194,8 +195,8 @@ void VR_HitReact_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 		return;
 	}
 	// if(hit_kind == QVR_HITKIND_BLEED || inflictor.classname == "vr_burn" || inflictor == world)
-	t0 = G->hit_kind == G->AID_PLASMA_ || QCPP_SEQ (E (inflictor)->classname, qstr::vr_burn);
-	if (t0 || (inflictor == G->world))
+	// (sysdmg: by the hit's flags: VR_Hit_NoImpulse: a bleed, the world's, a burn's tick, AD's flame)
+	if (qc::VR_Hit_NoImpulse (inflictor))
 	{
 		// return;
 		return;
