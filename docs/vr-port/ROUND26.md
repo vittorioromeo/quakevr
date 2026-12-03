@@ -17974,3 +17974,33 @@ don't think we have ever supported a reload button. Please let me know if that's
   The grappling hook's unreel reads the primary button itself (A/X), not this binding. Flat play ignores it
   (VRTryReloadWeapon returns unless vr_flatreload_go). So removing the binds would lose only the instant reload of
   Simple/Holsters modes (and per-gun overrides to them).
+
+## wpnany (2): the loose bayonet as a makeshift dagger, reloading a gun on a table (branch agent/wpnany, 2026-12-03)
+
+Follow-up to "wpnany" above (the coordinator's list: his note 01:24, "a very basic makeshift dagger that deals lower
+damage").
+
+- **Point first, sticking** (vr_axestick.cpp `looseBlade`): a model with no weapon slot that is an attachment kind
+  (`attach::kindOfModel`: the bayonet) gets a point blade from its kind's tip and base (attach::KindInfo, the bayonet's
+  numbers from ATTACHMENTS.md) and its own throw leniency (`KindInfo::throwPoint`, 2 for the bayonet). Thrown from the
+  hand as a prop it flies point first and sticks in the level (floors, walls) and in bodies through the same engine
+  path as the dagger (`beforeStep`, `AxeStick_Stuck`).
+- **Out again** (the dagger's way): a stuck entity with no think of its own (a prop: only thrown weapons ran QC's
+  `VR_AxeStick_Think`, from `wpnthrow_think`) now runs it from the engine's stuck pass (`serverFrame`, binding
+  `AxeStick_Think`): a hand's tug pulls it out, it falls with its host, its wound bleeds. One path for weapons and props.
+- **Damage** below the dagger's: as a thrown prop's (`VR_Carry_Throw` sets every hard throw's base), with the
+  bayonet's own `throw_dmg "3"` in props.txt (14.7 at 14 m/s against the dagger's 31.8). No new cvar: the per-item
+  number is the props table's.
+- **Reloading a gun not in his hands** (his note 01:20, "reload it while it's on the table"): a magazine brought to the
+  well of a lying (or stuck, or prop-held) gun with its magazine out seats in it (vr_reload.cpp `reloadFreeSeat`, from
+  `VR_Reload_HeldFrame`: the in-hand code with the gun on his other hand for the call, `FreeGunOnHand`, its well the
+  lying magazine box's feed end). Holstered guns are left alone. Rounds into a lying shotgun or revolver are not done
+  (they need the lying gun's load port).
+- **The blood on a mounted dagger** has a test read-out each way (`vr_test_handblood`, `vr_test_attachblood`), but the
+  headless mock's view draws no weapon in the hand (`view::heldWeapon` null: "the main hand holds nothing" even with
+  the start's weapons), so test 43 reports SKIP for it there; it runs where a hand weapon is drawn.
+- Test `vr_systems_test 43`: 14/0 (the lying gun's knock and seat, the metal material, the pouch, the bayonet at the
+  floor, a grunt (embeds, hurts, tugged out), the dagger's damage above it, a wall (sticks, stays)). Test 41: 55/2 as
+  before (the off-grip nailgun and sword stabs, holdpoint's).
+- **Open**: a held stab with a loose bayonet does not embed (VR_Embed_Try takes hand weapons only); the bayonet is a
+  prop, not a weapon. props.txt's version was not bumped for the new key (a saved slot 71 keeps its old damage).

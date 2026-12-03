@@ -14,9 +14,21 @@ struct qgv_vr_wpnany_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[8253];
+	int _62[8];
+	float trace_fraction; // 70
+	glm::vec3 trace_endpos; // 71
+	glm::vec3 trace_plane_normal; // 74
+	int _77[1];
+	game::Ent trace_ent; // 78
+	int _79[538];
+	float TRUE_; // 617
+	int _618[69];
+	float VR_GRAB_GRENADE_POUCH_; // 687
+	int _688[7627];
 	int VR_RELOAD_CLASS_; // 8315
 	int VR_RELOAD_MAGCLASS_; // 8316
+	int _8317[8473];
+	float vr_et_flags; // 16790
 };
 
 #endif

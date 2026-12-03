@@ -18,6 +18,7 @@ extern cvar_t vr_test_modal_answer;
 extern cvar_t vr_test_collect_chamber_off;
 extern cvar_t vr_test_magslide;
 extern cvar_t vr_test_magslide_mode;
+extern cvar_t vr_test_handblood;
 extern cvar_t vr_test_attachblood;
 extern cvar_t vr_test_magslide_frames;
 extern cvar_t vr_test_magslide_first;

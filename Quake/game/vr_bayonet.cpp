@@ -92,7 +92,11 @@ void vr_bayonet (Ent self)
 	// self.owner = world;
 	self.set (&qfields::owner, G->world);
 	// SetThrownWeaponDealDamage(self, FALSE);
-	qc::SetThrownWeaponDealDamage (self, G->cVR_OffHand);
+	// wpnany (his VR note vrtesthall_2026-12-03_01-24-15: "a very basic makeshift dagger that deals lower damage"): a
+	// thrown bayonet hurts as a thrown prop (VR_Carry_Throw, VR_Thrown_Damage: its props.txt throw_dmg, below the
+	// dagger's), point first and sticking as the dagger (the engine's point from its attachment kind: vr_axestick.cpp
+	// looseBlade)
+	qc::SetThrownWeaponDealDamage (self, 1.0f);
 	// SetThrownWeaponDisappearOnHit(self, FALSE);
 	qc::SetThrownWeaponDisappearOnHit (self, G->cVR_OffHand);
 	// VR_Carry_Setup(self); // carried, nudged, thrown; a rigid body (vr_rigid 1)

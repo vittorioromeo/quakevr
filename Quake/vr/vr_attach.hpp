@@ -37,7 +37,14 @@ struct KindInfo
     // zero lays the blade along the barrel with the guard level, and each turns about the blade's own axes.
     glm::vec3 forward;
     glm::vec3 across;
+    // wpnany: loose (its own model, no weapon slot: the bayonet taken off), a pointed blade on its own as the dagger
+    // is, its point its tip, its blade from its base (vr_axestick.cpp looseBlade): how readily it settles point first
+    // in the air (weapons.txt throw_point; the dagger's 2). 0: it is no blade loose.
+    float throwPoint{0.f};
 };
+
+// wpnany: the kind whose own model `model` is (a loose bayonet's progs/bayonet.mdl), None: none.
+[[nodiscard]] int kindOfModel(const qmodel_t* model);
 
 // The kind's data (null: none or unknown).
 [[nodiscard]] const KindInfo* info(int kind);

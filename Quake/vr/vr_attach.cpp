@@ -46,7 +46,8 @@ constexpr KindInfo kinds[Count] = {
      glm::vec3{6.5f, 0.f, -0.82f},
      glm::vec3{1.2f, 0.f, -0.97f},
      glm::vec3{1.f, 0.f, 0.f},
-     glm::vec3{0.f, 1.f, 0.f}},
+     glm::vec3{0.f, 1.f, 0.f},
+     2.f}, // (wpnany: loose, a makeshift dagger: thrown, it settles point first as the dagger does)
     // The dagger (daggerattach): its view model as held, its tip and its blade's root its weapons.txt muzzle_av and
     // wpnbtn_av (slot 51); its origin by its grip. Its frame (flatbayonet): forward its vertices' long axis (handle to
     // tip, in the model's x-z plane: the tip 0.43 off it, the muzzle_av line runs 13 degrees off the handle), across
@@ -416,6 +417,18 @@ bool fromMuzzle(qmodel_t* model, int kind, int what, glm::vec3& out)
     ve.zeroBlend = 1.f;
     out          = view::modelPoint(ve, onGun(m, what == 2 ? k->tip : what == 3 ? k->base : glm::vec3{0.f})) - muzzle;
     return true;
+}
+
+int kindOfModel(const qmodel_t* model)
+{
+    for (int k = None + 1; model && k < Count; k++)
+    {
+        if (kinds[k].model[0] && !ZA_STRCMP(kinds[k].model, model->name))
+        {
+            return k;
+        }
+    }
+    return None;
 }
 
 int kindOfUid(int uid)

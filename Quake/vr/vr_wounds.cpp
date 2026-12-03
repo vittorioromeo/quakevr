@@ -2801,9 +2801,11 @@ void gearFrame()
     }
     if (maskOfWeapon.empty())
     {
-        if (vr_test_attachblood.value != 0.f)
+        const float drawn = held[1] ? 0.f : -1.f; // (-1: the main hand draws no weapon)
+        if (vr_test_attachblood.value != 0.f || vr_test_handblood.value != drawn)
         {
             Cvar_SetValueQuick(&vr_test_attachblood, 0.f);
+            Cvar_SetValueQuick(&vr_test_handblood, drawn);
         }
         return;
     }
@@ -2821,13 +2823,19 @@ void gearFrame()
         Cvar_SetValueQuick(&vr_test_attachblood, static_cast<float>(attachShown));
     }
     // What shows a weapon with a mask: it gets it.
+    int mainShown = held[1] ? 0 : -1; // (-1: the main hand draws no weapon)
     for (int hand = 0; hand < 2; hand++)
     {
         const int weapon = handWeapon(hand);
         if (const auto it = maskOfWeapon.find(weapon); weapon && held[hand] && it != maskOfWeapon.end())
         {
             show(it->second, held[hand]);
+            mainShown = hand == 1 ? weapon : mainShown;
         }
+    }
+    if (vr_test_handblood.value != static_cast<float>(mainShown))
+    {
+        Cvar_SetValueQuick(&vr_test_handblood, static_cast<float>(mainShown));
     }
     // Holstered: the same weapon, the same blood (vr_gore_gear_holstered or not: it only says whether it takes more).
     for (int stat = 0; stat < protocol::numHolsters; stat++)
