@@ -1,0 +1,12 @@
+# ad_centurion_plasma: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Arcane Dimensions'
+# Centurion's Plasma Gun (WID_ADCENTURION, progs/v_gruntgun.mdl#adv5 -> progs/vr_adcenturion.mdl,
+# Misc/quakevr/make_adcenturion.py): held by an enforcer and a grunt before you, and in your hand (vr_ad_test 78).
+title AD Centurion plasma gun: the new plasma cannon, held by an enforcer, a grunt and you
+map vrragtriggers
+start 0 0 24 90
+god
+notarget
+spawnarmed monster_vr_enforcer 25 0 110 -32 0 195
+spawnarmed monster_vr_grunt 25 0 110 32 0 165
+cmd vr_ad_test 78
+hint The AD Centurion's Plasma Gun, its own low-poly model now: 4 curved diagonal bronze emitter claws with glowing pale-blue/white energized inner tips framing a deep dark octagonal bore, front riveted barrel collar with weathered dark crimson band and side stencil runes, slotted 6-vent dorsal radiator spine, 3-bay glowing blue-white plasma core behind 2 riveted dark iron cage straps, under-barrel loop foregrip, curved corrugated conduit hoses, and stepped octagonal rear power housing. An enforcer and a grunt hold it before you, and it's in your hand too. Fire it to verify muzzle alignment and plasma shots.
