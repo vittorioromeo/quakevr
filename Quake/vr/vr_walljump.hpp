@@ -35,6 +35,7 @@
 #include <glm/vec3.hpp>
 
 struct edict_s;
+struct trace_t;
 
 namespace qvr::walljump
 {
@@ -113,6 +114,23 @@ void bankShot(const Tuning& t, const float* inVel, const float* n, const float* 
 // Server: a wall jump by `player` (pmove's EdictBody hook): the stamina paid, the grunt, the foot's knock, his client
 // told. Returns the share of the cost paid.
 float serverKicked(edict_s* player, const Kick& k);
+
+// (sysprefs2, A Loco 11) What a wall's trace met (pmove::Body::traceWallJump).
+struct WallMet
+{
+    bool  entity{false}; // a solid entity (not the world, nor a brush model)
+    bool  body{false};   // ... a monster or a player: no ledge to climb (the ledge rule does not ask)
+    float top{1e9f};     // ... else its top (absmax z): under the ledge rule's line, a ledge to climb, not a wall
+};
+
+// (sysprefs2, A Loco 11) Server: a big solid entity a wall jump kicks off as off a wall (vr_walljump_entities): a live
+// player or monster, a solid pole (vr_pole_solid), a prop at least vr_walljump_prop_mass kg whose box is at least
+// vr_walljump_prop_size units high and across.
+[[nodiscard]] bool kicksOff(edict_s* e);
+
+// (sysprefs2, A Loco 11) Server: `player`'s box from `start` to `end` against the world and the brush models
+// (MOVE_NOMONSTERS), or the nearer entity kicksOff says yes to (MOVE_NORMAL); `met` says which.
+[[nodiscard]] ::trace_t wallTrace(edict_s* player, const float* start, const float* end, WallMet& met);
 
 // Client: QVR_SVC_WALLKICK (his own wall jump: the wall's facing).
 void parseKick();

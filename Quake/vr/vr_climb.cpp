@@ -1725,7 +1725,7 @@ constexpr double noFreeHandHintEvery = 2.0; // (climbhands) seconds between two 
     }
     if (g.rope)
     {
-        return !e->free && climbrope::isRopeClass(PR_GetString(e->v.classname)) ? e : nullptr;
+        return climbrope::climbable(e) ? e : nullptr; // (sysprefs2: the capability)
     }
     return !e->free && static_cast<int>(e->v.solid) == SOLID_BSP && static_cast<int>(e->v.modelindex) == g.entModel
                ? e
@@ -1901,6 +1901,10 @@ struct ClimbBody final : pmove::Body
                         glm::vec3{end[0], end[1], end[2]},
                         MOVE_NOMONSTERS,
                         ent);
+    }
+    trace_t traceWallJump(const float* start, const float* end, walljump::WallMet& met) override
+    {
+        return walljump::wallTrace(ent, start, end, met); // (sysprefs2, A Loco 11)
     }
     bool overDropoff(const float*, float) override
     {

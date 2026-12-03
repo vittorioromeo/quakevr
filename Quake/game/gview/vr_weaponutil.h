@@ -13,7 +13,9 @@ struct qgv_vr_weaponutil
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618
-	int _619[853];
+	int _619[64];
+	game::Ent damage_attacker; // 683
+	int _684[788];
 	float cvarh_vr_ad_plasmagun_cell; // 1472
 	int _1473[14];
 	float cvarh_vr_ad_widowmaker_tube; // 1487

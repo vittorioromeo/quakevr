@@ -41,7 +41,10 @@ struct qgv_items
 	float AID_PLASMA_; // 636
 	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
 	float MOVETYPE_BOUNCE_; // 638
-	int _639[41];
+	float IID_WETSUIT_; // 639
+	int _640[36];
+	float IID_EMPATHY_SHIELDS_; // 676
+	int _677[3];
 	game::Str string_null; // 680
 	int _681[4];
 	float skill; // 685
