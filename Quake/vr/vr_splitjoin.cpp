@@ -42,6 +42,10 @@
 #include "host.h"
 #include "vr_api_host.h"
 #include "vr_testkit.hpp"
+#include "vr_scenario.hpp"
+#include "pr_comp.h"
+#include "progs.h"
+#include "vr_progs.hpp"
 
 #include "SDL_gamecontroller.h"
 
@@ -356,6 +360,7 @@ struct JoinTest
     int            releaseKey    = -1;    // a keyboard key let go after the wait
     int            slot          = -1;    // the leaving seat's server slot
     bool           wasGame       = false; // a game ran when the test started
+    bool           scene         = false; // splitfix: the split_coop scene first (`scene`)
     float yaw = 0.f; // split11: the pad seat's yaw as its holster menu opened (the look stick moves the cursor)
 } joinTest;
 
@@ -439,6 +444,16 @@ void jstage()
             {
                 return;
             }
+            if (t.scene && !(scenario::active() && sv.active && signedOn(0)))
+            {
+                // splitfix: a coop test scene running first (his split_coop): its put-back of coop and deathmatch as
+                // the new game began was the first splitscreen deathmatch's single spawn
+                if (t.frames == 2)
+                {
+                    Cbuf_AddText("vr_scenario split_coop\n");
+                }
+                return;
+            }
             t.wasGame = sv.active; // (the run may start in a map: then Start Game asks first)
             jcheck(inPlay() == 1, va("start: one seat (%s)", sv.active ? va("a game on %s", sv.name) : "no game"));
             for (int k = 0; k <= lastPad; k++)
@@ -503,7 +518,14 @@ void jstage()
             t.wait = 2;
             jnext();
             return;
-        case 6: // a joined pad's Start starts the game
+        case 6:          // a joined pad's Start starts the game
+            if (t.scene) // (over the scene's running game a pad's Start goes back to it: the screen's Start row then)
+            {
+                screen.cursor = RowStart;
+                activate();
+                jnext();
+                return;
+            }
             jpress(lastPad, SDL_CONTROLLER_BUTTON_START);
             jnext();
             return;
@@ -517,6 +539,10 @@ void jstage()
                 return;
             }
             bool all = sv.active && key_dest == key_game;
+            if (t.wasGame) // (the game that ran: its seats signed on there until the new one is up)
+            {
+                all = all && !ZA_STRCMP(sv.name, M_NetLevelName(level())) && sv.state == ss_active;
+            }
             for (int s = 0; s < t.seats; s++)
             {
                 all = all && signedOn(s);
@@ -538,6 +564,31 @@ void jstage()
                 slots = slots && slotOfSeat(s) > 0 && IN_PadSeat(s - 1) == s;
             }
             jcheck(slots, va("each of the %d seats signed on in its own slot, driven by its own pad", t.seats));
+            if (t.dm && sv.active && sv.state == ss_active)
+            {
+                const progs::ServerVm vm; // (the client's frame: the server's edicts)
+                // splitfix: each player at a spawn of his own (one spawn for all: the telefrags of his first try)
+                float closest = 1e9f;
+                bool  alive   = true;
+                for (int a = 0; a < t.seats; a++)
+                {
+                    const int sa = slotOfSeat(a);
+                    alive        = alive && sa >= 0 && EDICT_NUM(sa + 1)->v.health > 0.f;
+                    for (int b = a + 1; b < t.seats && sa >= 0; b++)
+                    {
+                        const int sb = slotOfSeat(b);
+                        if (sb >= 0)
+                        {
+                            vec3_t d;
+                            VectorSubtract(EDICT_NUM(sa + 1)->v.origin, EDICT_NUM(sb + 1)->v.origin, d);
+                            closest = q_min(closest, VectorLength(d));
+                        }
+                    }
+                }
+                jcheck(alive && closest > 64.f,
+                       va("deathmatch: every player alive at a spawn of his own (the closest two %.0f units apart)",
+                          static_cast<double>(closest)));
+            }
             t.wait = 8; // (Start let go meanwhile: no seat menu from it)
             jnext();
             return;
@@ -700,9 +751,13 @@ void joinTest_f()
     joinTest       = JoinTest{};
     joinTest.seats = Cmd_Argc() > 1 ? CLAMP(2, Q_atoi(Cmd_Argv(1)), maxSeats) : 2;
     joinTest.dm    = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "dm");
+    joinTest.scene = Cmd_Argc() > 3 && !ZA_STRCMP(Cmd_Argv(3), "scene");
     joinTest.on    = true;
     screen         = JoinScreen{};
-    Con_Printf("split_join_test: started (%d seats, %s)\n", joinTest.seats, joinTest.dm ? "deathmatch" : "coop");
+    Con_Printf("split_join_test: started (%d seats, %s%s)\n",
+               joinTest.seats,
+               joinTest.dm ? "deathmatch" : "coop",
+               joinTest.scene ? ", after the split_coop scene" : "");
 }
 
 } // namespace
@@ -711,6 +766,7 @@ void registerJoinCommands()
 {
     Cmd_AddCommand("menu_splitscreen", M_Menu_Splitscreen_f);
     Cmd_AddCommand("vr_split_join_test", joinTest_f);
+    registerHotplugCommands(); // (splitfix: vr_split_hotplug_test)
 }
 
 void joinTestFrame()

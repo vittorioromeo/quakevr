@@ -143,7 +143,9 @@ struct qgv_vr_melee_bash
 	float vr_agpar_now; // 4541
 	int _4542[305];
 	float vr_melee_slap; // 4847
-	int _4848[14];
+	int _4848[1];
+	float hit_nobleed; // 4849
+	int _4850[12];
 	float hit_time; // 4862
 	float hit_zone; // 4863
 	int _4864[301];

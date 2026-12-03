@@ -3389,6 +3389,7 @@ struct qfields
 	float vr_death_kind; // 4406: deathproc: the killing blow's kind (VR_Ragdoll_NoteDeathBlow: VR_Corpse_DamageKind's 0..11, 12 poison, 13 the world's; -1 none): an active death's reel (vr_ragactive_death.cpp)
 	float vr_death_dmg; // 4407: deathproc: ... the damage it took
 	glm::vec3 vr_death_from; // 4408: deathproc: ... where it came from (the attacker, or its inflictor's middle), from its origin as it died
+	float vr_ag_spurn; // 4411: ammosync: the id (wi_uid) of the gun an armed humanoid picked up empty, with no rounds for it, and threw away: never taken again
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)
