@@ -6055,7 +6055,10 @@ void setupHand(const hands::State& s, int hand)
                                                       w && w->type == weapons::HotspotType::Cup,
                                                       w ? w->angles : glm::vec3{0.f});
             const glm::quat     from = glm::quat_cast(anglesBasis(handRot)), to = glm::quat_cast(anglesBasis(onGrip));
-            handRot = basisAngles(glm::mat3_cast(glm::slerp(from, to, (pinTurn - realBlend) / (1.f - realBlend))));
+            // (flatspear: by the pin's lead over vr_twohand's hold, handing over to its turn as that comes on; the lead's
+            // share of what was left, (pinTurn - realBlend) / (1 - realBlend), stayed whole up to the hold's last frame and
+            // then dropped, the spear's hand snapping 4 units along the shaft as the grip came back off a rope.)
+            handRot = basisAngles(glm::mat3_cast(glm::slerp(from, to, pinTurn - realBlend)));
         }
     }
     if (lookSpot >= 0)
@@ -6116,8 +6119,11 @@ void setupHand(const hands::State& s, int hand)
     vh().shaftGripped[hand] = false;
     if (own && flatplay::active())
     {
-        glm::vec3   turn{0.f}, move{0.f};
-        const float onPole    = za::max(gripBlend, flatsight::pinShare(hand));
+        glm::vec3 turn{0.f}, move{0.f};
+        // (flatspear, his flat note 2026-12-04: "If I climb a rope while holding a spear/lance, the off-hand stays on the
+        // spear instead of grabbing the rope": the pin's share, unlike gripBlend, was not eased off by the hand's share on
+        // a hold, so the shaft grip below snapped it back onto the pole: off it as the hand is drawn on its hold.)
+        const float onPole    = za::max(gripBlend, flatsight::pinShare(hand) * (1.f - climb::drawnShare(hand)));
         const bool  holdsPole = onPole > 0.f && otherSlot >= 0 && twohand::poleWeapon(otherSlot);
         // (polepose, flatmelee4's flipped grips: the pole held reversed is drawn turned half round about the fist
         // (vr_flat_revgrip_pole_*), and the hand pinned on it, carried with that turn and turned by its own pose below, ended
@@ -6213,7 +6219,11 @@ void setupHand(const hands::State& s, int hand)
     // (poleShaftLine, poleShaftGrip) by the grip's blend: the least turn and move, so its place along the shaft stays
     // the grip's. Drawn only: the aim and the grip go by the controller, the drawn hand off it by a few centimetres as
     // on any grip. Its pose on the pole kept for a stab that sticks (poleGripNote).
-    if (const float poleK = own && !flatplay::active() && freeHelp ? twohand::poleHelpShare(hand) : 0.f; poleK > 0.f)
+    // (flatspear: off the shaft as the hand is drawn on a hold, as flat play's.)
+    if (const float poleK = own && !flatplay::active() && freeHelp
+                                ? twohand::poleHelpShare(hand) * (1.f - climb::drawnShare(hand))
+                                : 0.f;
+        poleK > 0.f)
     {
         view::WeaponMount m;
         const entity_t&   pole = entities().weapon[other].ent;
