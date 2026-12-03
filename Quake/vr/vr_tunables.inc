@@ -1377,7 +1377,7 @@ QVR_TUNABLE(vr_struggle_voice, "1") // its own pain, grunt, sight and idle sound
 QVR_TUNABLE(vr_struggle_voice_gap, "1.8") // s: about this between its cries at full effort (longer as it tires)
 
 // Combat > Knockdowns
-QVR_TUNABLE(vr_knockdown_damage, "3") // the chance times 1 + this times the share of its health it has lost
+QVR_TUNABLE(vr_knockdown_damage, "2") // staggerbal 5: 3 before (his playtest: "too much trouble recovering"); the chance times 1 + this times the share of its health it has lost
 QVR_TUNABLE(vr_knockdown_bash, "1") // and this for a weapon's bash (0: only open-palm shoves)
 QVR_TUNABLE(vr_knockdown_stamina, "1") // how much low stamina cuts the chance: times 1 - this x the share spent (0: no effect)
 QVR_TUNABLE(vr_knockdown_surprise_angle, "70") // degrees: a shove's way within this of where the monster faces is one from behind (0: only an unaware one is surprised)

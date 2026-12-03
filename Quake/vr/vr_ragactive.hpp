@@ -475,6 +475,16 @@ struct Stagger
     // stagger): the gait line's "gap" (mean, most), the floating check.
     float gapSum{0.f}, gapMost{0.f};
     int   gapFrames{0};
+    // Its feet apart aside of its way as each step lands, and as it stood (m; the gait line's width: Step Width).
+    float widthSum{0.f}, widthMost{0.f}, width0{0.f};
+    int   widthN{0};
+    // A two-handed gun's off hand (Context::secondGrip; vr_ragdoll_active_stagger_regrip): on its second grip
+    // (gripHeld) until the stagger flails it off, back on it once steady: when it let go and came back (s into the
+    // stagger; -1 not), and its hand's distance to the grip while back on it (m; the gait line's "grip").
+    bool  gripSeen{false}, gripHeld{true};
+    float gripOff{-1.f}, gripBack{-1.f};
+    float gripErrSum{0.f}, gripErrLast{0.f}, gripReach{0.f};
+    int   gripFrames{0};
 };
 
 // A fall (beginFall: a stagger gone over, a shove's knockdown, a throw; vr_ragactive.cpp, "Falls"): the arms braced
@@ -834,6 +844,11 @@ struct Context
     bool grabSure{false}; // its chance made sure (a test's: vr_ragdoll_act grab)
     // Its struggle in a player's hands (vr_struggle; null: none wanted, a struggle going ends).
     const StruggleInput* struggle{nullptr};
+    // Its held main weapon (vr_box3d_gunbody.cpp): the part its hand is (-1 none), and a two-handed one's second grip
+    // (its first Grip hotspot, or a front handle: view::secondGrip's point) where the gun's box is now (world, metres).
+    int       gunPart{-1};
+    bool      secondGrip{false};
+    glm::vec3 secondGripAt{0.f};
 };
 
 // The drive started on a ragdoll just made (vr_box3d.cpp createRagdoll, its joints made): `joints` each part's

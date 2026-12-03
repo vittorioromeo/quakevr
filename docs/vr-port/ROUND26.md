@@ -19329,6 +19329,27 @@ small pistol grip underneath like the other guns'.
 - Engine wiring: `Quake/vr/vr_adgunart.cpp` (`ownModelFile` + `variantFile` loads `progs/vr_adplasma.mdl` for `Plasma`), `Quake/vr/vr_adguns.hpp` (`ownModelFile`), `Quake/vr/vr_walltorch.cpp` (`VR_ModelSkinName` redirects `#adv2` to `progs/vr_adplasma.mdl` so `vr_adplasma.mdl_0_norm.png` loads in-game). Added `quakevr/scenarios/ad_plasma_rifle.txt`.
 - Verified: `build.sh mp` -> `built` (clang-format + `qvr_checks` pass); `vr_scenario validate` 347 files / 0 with errors; `vr_multiview_check` 100/0; `plasma_ball_test.sh` pass; visual inspection of all 4 texture maps and in-game views (`scratch/adplasmamodel_views.png`) against `plasma_mockup.jpg`.
 
+## staggerbal (third pass): the off hand, stepping down a lip (branch agent/staggerbal, 2026-12-04)
+Design and numbers: RAGDOLL_GOALS.md section 6, "The off hand (third pass)" and "Stepping down a lip (third pass)".
+- agrunt 258 (gunbody: the rocket launcher's fall depth): fails on origin/next before staggerbal too (d3bd9546b: 3.23 u)
+  and at the commit that brought in its fall/lying split, c92c3737cf (gunbody3, 2026-12-02: falling 2.55 u, lying
+  2.54 u), so it has failed since that commit. It is not a stagger case. The kit's runs show it failing since
+  2026-12-01 23:46, with one batched pass.
+- The off hand: the drive is told its main weapon's hand part and a two-handed gun's second grip
+  (`box3d::ragdollSecondGrip`). It lets go as the stagger flails it and goes back for the grip once steady (a Hand
+  goal), with the gun hand carried low ahead. New tunable: Off Hand Regrip (`vr_ragdoll_active_stagger_regrip` 0.4).
+  Test: `stagger_test.sh regrip`. Open: the enforcer's hand ends ~20 u short of its grip (the grip 1.3 of its arm away;
+  the gun arm's carry goal did not bring the gun in), and the grunt's goes back at 1.72 s, just before it recovers.
+- Stepping down a lip: the landing floor is looked for from over the foot (a foot planted in the air below the top);
+  the pin is let down with a step going down; the hip is over the lower stance; a step's end is kept off a lip's edge;
+  a foot still hanging is held going down for up to 0.15 s. The anchor cap goes 3 -> 5 m/s.
+  - Enforcer off the step: gap 2.6/14.9 -> 1.1/4.3 u. Its slide goes 4.0 -> 5.4 u a step: worse.
+  - Grunt off the step: 0.2/1.6 u, slide 2.6.
+  - Level slide: enforcer 3.2, crossbow knight 3.3 u a step. The ~3 u target was not reached by a small change.
+- Tests:
+  - stagger rates, steady, backpedal, lip, getup, judo, regrip: 59 PASS, 0 FAIL.
+  - SP twice: the same `vr_physics_hash` (655dde658db94bb4 / 7c467b17dbb53ab9) and the same outcome.
+  - Listen server: the same outcome and steps, with a different hash, as before.
 ## The grenade soldier's launcher as its own model (branch agent/grenademodel, 2026-12-04)
 
 His ask: AD's grenade soldier's launcher (WID_ADGRENADE, `progs/v_gruntgun.mdl#adv1`, the burst rifle recoloured) built
@@ -19382,3 +19403,75 @@ showing through an opening, a small pistol grip under it like the other guns.
 - **Hose corrugation anchor** (`Quake/vr/vr_adtank.cpp`): in `drawHose`, reversed `TubeRing::along.w` (`totalLen - r.along.w`) for non-flat hoses before upload so `s = 0` is anchored at the gun inlet fitting instead of the back tank. As the carried hose dynamically pays out/retracts through the hip/shoulder clip (`lenB`), corrugation ridges, grain, and wear stay locked to the hose material near the gun instead of crawling along it.
 - **Poison sprayer green metallic/rusty tint** (`Misc/quakevr/make_fuelguns.py` -> `quakevr/progs/vr_poisonsprayer.mdl`, tracked in `generated.json`): added `POISON_IRON` / `POISON_RUST` / `POISON_PATINA` weathered olive-tinted rusty metal materials (`m_poison_iron`, `m_poison_rivets`, `m_poison_dark`, updated `m_bell_poison`) so the poison sprayer keeps its gritty rusty iron look while picking up a subtle chemical olive-green cast matching its green hose/tank and distinct from the flamethrower's reddish rust (flamethrower unchanged).
 - Verified: `build.sh dagger` `built` (`clang-format` + `qvr_checks` pass); visually verified side-by-side on `vr_scenario enftank` (`poisonhosefix_check2.png`).
+  - agrunt batch: 229 pass, 8 fail. 203, 232, 71 and 258 fail on origin/next too; 74 and 21 pass alone.
+  - 91 (raggrab, 7/8 won) fails alone at 178656551 too.
+  - **92 ("held still: kept: torn away") is broken by this pass.** It passes alone at 178656551 and fails alone here.
+    Ruled out: the second-grip lookup (also with regrip 0), the anchor cap, offTheLip, the landing floor and the
+    rise-with-step. Left to check: the landing hold (`staggerLandWait`) and the hip over the lower stance (both run
+    only with bear > 0).
+  - arena: 20/0.
+
+## staggerbal (round 4): agrunt 92 bisect (branch agent/staggerbal, 2026-12-04)
+- agrunt 92's two-handed tug on a downed knight ("two 6": "held still: kept: torn away", or "pulled at 0.6 m/s: torn
+  away after 0.11 s (peak 0 N)") **changes with how the exe is built, not only with what it does**:
+  - Round 3's changes, each behind a `constexpr bool` set true: 22/0, with regrip on and off.
+  - The same code with those flags taken out (the same meaning): 18/1.
+  - Earlier, adding one unused constant flipped a passing build to failing.
+  - A real cause on top of that: the regrip's goals at the stagger's start (carry and grip). Now the off hand's goals
+    act only once it goes back for the grip (gripBack >= 0); before that it wheels as in round 2.
+  - offTheLip leaves a step untouched when it finds no lip, and the pin follows a step down only past a lip's height
+    (`staggerLipHeight` 0.15 of a leg), so level ground acts as before.
+  - A tug drops the arms' balance goals at once.
+  - Likely cause of the build sensitivity: an uninitialised read, or something that depends on addresses, on the
+    tug's path. Not found yet.
+- Not done this round:
+  - The enforcer's off hand still ends ~20 u short of its grip (grunt ~17 u).
+  - The step-off slide is still 5.4 u a step.
+  - He asked for recovery rates, a narrower stance, and flailing/tumbling when sent flying. None of these were started.
+
+## staggerbal (round 5): agrunt 92's cause, recovery, step width (branch agent/staggerbal, 2026-12-04)
+- **agrunt 92 is a margin, not undefined behaviour.** A local build with `-ftrivial-auto-var-init=pattern`
+  (build/win-release-tracy, run by `run.sh -Tracy`; not committed) ran 92 bit-identical to the release build (the same
+  ragtrace, the same FAIL), so no uninitialised local feeds it. A per-frame trace of the downed hold (two 6, the hand
+  held still): the knight's held forearm swings away as its body moves under its stagger's pin, out to 63.2 of the
+  64-unit let-go (`stuck`) on the shipped code (178656551's vr_ragactive.cpp, a pass) and 64.7 on this branch (a fail).
+  A chaotic body at a 1-unit margin: any change to the float work (one constant folded at compile time instead of at run
+  time, round 4's flags) flips it.
+  - Fix (vr_box3d_ragparts.cpp syncRagdollGrabs): a downed one's tug (tugBack) is torn away once its limb stays past the
+    let-go for `downTugStuckTime` (0.2 s), or at once past `downTugTear` (1.5) times it; a standing tug as before.
+  - 92: 22/0 five times alone on release, twice on the pattern build.
+- **Recovery (his "they seem to always topple").** Fresh monsters on level floor, the normal Knockdowns' Chance, 6 each
+  (`scratch/sb2_rates.sh`: one-hand vr_knockdown_test 21, two-hand 22, kick `vr_flat_kick_now` from 44 units).
+  - Steady ones (balance 0.5 or more) recovered every time, in every rig: the stagger's physics never toppled a steady one.
+    Every topple was a beaten one (the roll under its chance: balance under 0.5).
+  - So the topples come from the chance. A hurt monster's chance is times 1 + vr_knockdown_damage x the health it lost:
+    at 3, a half-health grunt went down 2.5 times as often, nearly every shove in a fight.
+  - Changes: One-Handed Shove (`vr_knockdown_onehand`) 1 -> 0.6; `vr_knockdown_damage` 3 -> 2. Two-hand (1.75) and kick
+    (1.75 times two-hand) unchanged, so they topple far more than one hand: a half-health grunt's one-hand shove now
+    has 0.6 x 2/2.5 = 0.48 of its old chance, its kick 0.8.
+  - Table (R recovered / F fell, 6 each; before -> after):
+
+| rig | one hand | two hands | kick |
+|---|---|---|---|
+| armed grunt (stagger_grunt) | 5/1 -> 6/0 | 5/1 -> 5/1 | 0/6 -> 0/6 |
+| enforcer (stagger_enforcer) | 6/0 -> 6/0 | 5/1 -> 5/1 | 3/3 -> 3/3 |
+| AD crossbow knight (stagger_xbow) | 6/0 -> 6/0 | 5/1 -> 5/1 | 5/1 -> 5/1 |
+| stock grunt (vr_test_spawn 0) | 4/2 -> 6/0 | 1/5 -> 3/3 | (no hit from 44 units) |
+| test spawn 8 | 6/0 -> 6/0 | 3/3 -> 4/2 | 4/2 -> 5/1 |
+| test spawn 5 | 6/0 -> 6/0 | 4/2 -> 6/0 | 3/3 -> 3/3 |
+
+  Fresh monsters only (full health: vr_knockdown_damage plays no part). Two-hand and kick moves are the rolls' noise.
+- **Step width (his "they widen their leg spread a bit too much while stepping").** New Ragdoll Tool rows (Stagger):
+  Step Width (`vr_ragdoll_active_stagger_width` 0.8: a step lands this share of the stood stance aside of the hip
+  line, carried gait and catch steps) and Step Widening (`vr_ragdoll_active_stagger_widen` 0.15, the old constant
+  `staggerWiden` 0.5). The gait line prints `width` (feet apart aside of the way as each step lands, mean and most) and
+  the stood width. Steady one-hand shoves, 3 each, old (1, 0.5) -> new:
+  - armed grunt 24.6 -> 21.2 u (most 31.8 -> 26.8; stood 13.4)
+  - enforcer 24.4 -> 20.3 u (most 32.6 -> 27.4; stood 16.8)
+  - crossbow knight 20.1 -> 16.7 u (most 25.4 -> 23.1; stood 15.3)
+  - All recovered, the same steps and strides.
+- Not done this round (budget): "sent flying" (shoved or kicked while getting up or near a ledge: vr_box3d_knockdown.cpp
+  ragdollRiseShove's fall adds one velocity to every part, the pelvis 0.6 of it; beginFall braces the arms) needs an
+  angular impulse about the centre of mass and an airborne flail; the off hand's reach (enforcer ~20 u short) and the
+  step-off slide (5.4 u).
+- Tests: stagger steady, backpedal, lip (MONS 0 8, N 4) 9 PASS 0 FAIL; agrunt 92 22/0 x5 (+2 on the pattern build).

@@ -1664,6 +1664,10 @@ void fitRagdollGuns(RagdollBodies& r, edict_t* ent, const Slot& s);
 // but the hands and forearms) for a living one holding it, unless it has gun shapes (an armed humanoid's hidden gun).
 [[nodiscard]] bool looseMeets(const RagdollBodies& r, int part);
 [[nodiscard]] bool hasGuns(const RagdollBodies& r);
+// Its main weapon's gun shape's hand part (-1 none) and, a two-handed one (no left weapon; view::secondGrip's point, a
+// Grip hotspot or a front handle), where its second grip is by that shape now (world, metres): the stagger's off hand
+// letting go and regripping (ragactive Context::secondGrip). False: none.
+[[nodiscard]] bool ragdollSecondGrip(const RagdollBodies& r, int& part, glm::vec3& at);
 // Part `part`'s box (metres) without its gun shape: the entity's box round its parts (writeRagdoll).
 [[nodiscard]] b3AABB partBox(const RagdollBodies& r, int part);
 [[nodiscard]] int    nearestPart(const RagdollBodies& r, const glm::vec3& at, float& distance);

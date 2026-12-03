@@ -3606,7 +3606,7 @@ QVR_CVAR(vr_corpse_placed, "1", CVAR_ARCHIVE | QVR_RULE)         // a mapper's c
 QVR_CVAR(vr_knockdown, "1", CVAR_ARCHIVE | QVR_RULE)                 // the feature: 0 off (shoves stagger as before)
 QVR_CVAR(vr_knockdown_chance, "0.6", CVAR_ARCHIVE | QVR_RULE)          // every monster's chance times this (testing: 100, every shove)
 // (Each monster group's base chance, vr_knockdown_chance_<group>: quakevr/data/groups.txt, Combat > Monster Groups.)
-QVR_CVAR(vr_knockdown_onehand, "1", CVAR_ARCHIVE | QVR_RULE)         // the chance times this for a one-handed shove,
+QVR_CVAR(vr_knockdown_onehand, "0.6", CVAR_ARCHIVE | QVR_RULE)         // the chance times this for a one-handed shove,
 QVR_CVAR(vr_knockdown_twohand, "1.75", CVAR_ARCHIVE | QVR_RULE)      // and this for a two-handed one
 QVR_CVAR(vr_knockdown_surprise, "1", CVAR_ARCHIVE | QVR_RULE)        // a shove of a monster unaware of you (its enemy not you: asleep, idle, fighting another) or from behind (vr_knockdown_surprise_angle) knocks it down for sure, if its monster group can go down from a shove at all (QC VR_Knockdown_Try); 0: its chance as any
 // Hits that unbalance (QC vr_hitstagger.qc; Combat > Knockdowns, "Hits Unbalance"): a strong throw or melee blow may make
@@ -4026,6 +4026,9 @@ QVR_CVAR(vr_ragdoll_active_stagger_legs, "1.5", CVAR_ARCHIVE) // a backpedalling
 QVR_CVAR(vr_ragdoll_active_stagger_stride, "1.3", CVAR_ARCHIVE) // a backpedal step's longest stride, times three quarters of a leg's length from where its hip will be (its steps sized by the shove's carry)
 QVR_CVAR(vr_ragdoll_active_stagger_counterlean, "18", CVAR_ARCHIVE) // degrees: a backpedalling monster's torso bent against the shove at its least steady (vr_raggoals 1; 0: none)
 QVR_CVAR(vr_ragdoll_active_stagger_head, "0.5", CVAR_ARCHIVE) // a backpedalling monster's head held level, looking ahead: its strength (vr_raggoals 1; 0: none)
+QVR_CVAR(vr_ragdoll_active_stagger_regrip, "0.4", CVAR_ARCHIVE) // a backpedalling monster's two-handed gun: its off hand lets go as the stagger flails it (unsteadiness over this + 0.1) and regrips the second grip once it is steadier than this (vr_raggoals 1; 0: its off hand free and wheeling throughout)
+QVR_CVAR(vr_ragdoll_active_stagger_width, "0.8", CVAR_ARCHIVE) // staggerbal 5 (his playtest: "they widen their leg spread a bit too much while stepping"): a backpedal step lands its foot this share of its stood stance aside of its hip line (1: as it stood)
+QVR_CVAR(vr_ragdoll_active_stagger_widen, "0.15", CVAR_ARCHIVE) // ... and a steady one widens that stance by this much more by its last step (was 0.5)
 QVR_CVAR(vr_ragdoll_active_stagger_arms, "1", CVAR_ARCHIVE) // a backpedalling monster's arms flailing for its balance, times this (0: none)
 QVR_CVAR(vr_ragdoll_active_drown, "1", CVAR_ARCHIVE | QVR_RULE) // with Knockdowns, the chance a grunt, enforcer, knight, death knight, ogre or zombie standing with its head under water, out of breath, struggles as a ragdoll: knocked down, it paddles frantically for the surface, its head up, towards where it can stand, and gets up there (0..1; needs Swim and Flail in Liquids); 0: it drowns standing, as before
 QVR_CVAR(vr_ragdoll_active_pullup, "1", CVAR_ARCHIVE | QVR_RULE) // a knocked-down grunt, enforcer, knight, death knight, ogre or zombie falling past a ledge's lip near a hand grabs it (Grab Ledges on), hangs a moment, then by this chance pulls itself up onto the top (else it drops after its hang, as a dying one); 0: it never grabs
