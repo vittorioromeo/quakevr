@@ -20189,3 +20189,55 @@ another's (rescan shows it).
 - Tests: run_baseline arena 1-15 all PASS; per-map way (`scratch/arenafix_ways.sh`: 7, 9, 13, 15 on vrarena, 8 on
   e1m1 with vr_arena 0, the rest on vrtesthall, vr_arena_seed 7, unseeded) 1-15 all pass; 11 unseeded 6/6, 10
   unseeded 32/32; agrunt 271, 276, 277.
+
+## Armed humanoids: a rig-derived base pose, key carry-over measured (branch agent/rigauto3, 2026-12-04)
+
+Stage 3 of "less manual armed-humanoid posing" (1 Natural Arms, 2 Problems/Auto-Fix shipped; 4 the grip hand frame).
+
+- **`vr_agpose_rigbase` (0 default; Debug > Armed Humanoids: Rig-Derived Base Pose):** the procedural base pose's row
+  constants (`VR_AM_Row`: shoulders, arm, rest grips, `VR_AM_Fit`'s scale and shift) come from each kind's rig2 and
+  mesh instead of the numbers typed per kind (`vr_agrigbase.cpp`): shoulders = the upper arms' pivots; each arm its own
+  reach (the left arm too: `agArmOf` in the native pose, where the left arm used the right's `vr_am_arm`); a rest grip =
+  the grunt's, shoulder-anchored, as a share of that arm's reach, plus a forward clearance (`vr_agpose_rigbase_clear` 1 x
+  the chest's front ahead of the shoulders less the grunt's: death knight +2.2, enforcer +0.7, knight -0.3); the fit =
+  x, z by the arms' mean reach, y by the shoulders' width, the grunt's shoulders' middle onto the kind's. The game's
+  `VR_AM_Row` calls it on every fill (`VR_AM_RigBase`; the grunt's arms now one function, `VR_AM_GruntArms`, its
+  reference); `vr_am_filled` holds the rigbase generation (a toggle refills). Off: every value as before (Problems scan
+  289, the same as rigauto2's). `vr_agpose_rigbase_info` prints the derived rows.
+- **What it found:** the typed rows already are this derivation, to within ~1 unit (the derived fit of the death knight
+  0.96/1.44/0.96 + (2.5, 0, 9.5) against the typed 1/1.44/1 + (0.2, 0, 8.8); the enforcer 0.94/1.30/0.94 against
+  0.85/1.3/0.9). So the rig base draws nearly the same poses (contact sheets: kit `review/rigauto3/sheet_*.png`,
+  typed above, rig base below), and the per-kind differences in his keys are not explained by rig geometry.
+- **Why this route and not `vr_agarms_retarget`:** the retarget moves each weapon hold every frame (damped least
+  squares, 4 rounds) so the elbows bend as a reference arm's would: it changes the drawn pose of every key by a
+  pose-dependent amount, costs solves at run time, and does nothing for the base's reach or clearance. The rig base is
+  computed once per kind, keeps keys as deltas in the same frame, and a migration to it is exact (below).
+- **`vr_agpose_carry` (Debug > Armed Humanoids: Every Kind Posed by the Grunt's Keys; a measure, off):** every kind's
+  key is the grunt's of the same code (`agpose::get`), its RPos/LPos scaled by each arm's reach over the grunt's when the
+  rig base is on. Don't edit keys with it on (an edit would start from the grunt's key).
+- **Carry-over measured** (the scan dump now prints each hand's goal and the key's RPos/LPos; drawn goal of "grunt key
+  carried" against his tuned key, RMS units; kit `review/rigauto3/numbers.txt`): his tuned keys, all kinds 9.16 typed /
+  9.21 rig base; everyday stances (Carry, Aim, Run) 8.96 / 8.50, the death knight's 11.8 / 10.0 (his forward push of
+  the rifle, -10.0 / -7.7 units left), the AD knights' 8.6 / 8.5 and 8.6 / 7.9; the knight and the death guard a bit
+  worse (7.6 / 8.0, 8.0 / 8.9). A clearance gain of 3.5 trims the stances to 8.66 but not the rest. Problems scan
+  (keys with problems of 1087): own keys 289 typed / 295 rig base (unmigrated), natural arms 202 / 191; the grunt's
+  keys on every kind 349 / 338, natural 262 / 247.
+- **Migration, not applied:** `Misc/quakevr/rigbase_migrate.py <kind> old.log new.log out.txt` (two scan dumps, rigbase
+  0 and 1): each key's RPos/LPos plus (old base goal - new base goal), the drawn pose unchanged (the keys' places are
+  added after the base); writes vr_agpose.cpp-format rows (kit `review/rigauto3/migrate_kind<k>.txt`). Key sizes,
+  RMS: grunt 11.01 -> 11.01, enforcer 10.72 -> 10.63, knight 10.36 -> 10.45, death knight 13.27 -> 12.69, death guard
+  11.08 -> 11.43, crossbow knight 11.09 -> 10.95: they barely shrink (the bases are near each other).
+- **Robustness** (`vr_agpose_rigbase_perturb <model> <arm scale> <width scale>`: the kept rig's arms lengthened, the
+  shoulders moved apart, rig2::resetGame; `vr_rig2_reload` restores): the enforcer, shoulders x1.1, arms x1.1 / x0.9.
+  The rig base's hand goals follow (mean 1.4 / 1.7 units, out with the shoulders); the typed base's stay put (0.0). Reach
+  misses (hands over 0.5 u of 384): typed 51 -> 40 (longer arms) / 61 (shorter), rig base 47 -> 45 / 53. The keys
+  themselves stay in units, so a much shorter arm still pushes keyed hands out of reach.
+- **Default stays 0** (not clearly better everywhere: knight and death guard carry-over worse, own keys 289 -> 295
+  without migration). For him: turn it on in the Rig Studio and look at the death knight and the AD knights' stances;
+  if he wants it, ship it together with the migrated rows so his drawn poses don't move.
+- Open: keys normalised by a stored "tuned on" arm length (so keys follow rig edits too); a clearance measured on the
+  pauldrons/forearm path rather than the chest front; AD kinds' meshes are read from AD's pak only when mounted (no
+  front measured otherwise).
+- Files: `Quake/vr/vr_agrigbase.cpp/.hpp` (new), `Quake/game/vr_armedmon.cpp`, `game_rt.h`, `vr_builtins_agpose.inc`,
+  `vr_agpose.cpp` (get: carry), `vr_rigstudio_qol.cpp` (scandump goals), `vr_anchor.cpp/.hpp` (restVertices),
+  `vr_cvars.inc`, `vr_menu_debug.inc`, `Misc/quakevr/rigbase_migrate.py`. His keys and grips untouched.
