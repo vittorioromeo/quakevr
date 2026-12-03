@@ -58,6 +58,10 @@ using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
+// (bugsweep) His promoted crossbow knight Second grip (5d700748e: turned -2.2 -0.5 -40.2, the death guard's unturned)
+// leaves the off hand of the crossbow knight's shove keys (pose 20; tag 804, the laser cannon's first, 3.63) further
+// off its grip than VR_AGAP_TOL: intended, so these keys' off hand gets VR_AGAP_TOL_SECOND's 4.5.
+constexpr float xbowRow = 5.0f, shovePose = 20.0f, xbowShoveOffTol = 4.5f;
 } // namespace
 
 namespace qc
@@ -457,6 +461,10 @@ void VR_AGAP_Frame ()
 				if (!t1)
 				{
 					t5 = take && G->vr_agap_w2;
+					// (bugsweep: the crossbow knight's shove keys, his turned Second grip: xbowShoveOffTol)
+					const bool xbowShove = G->vr_agap_first + G->vr_agap_row == xbowRow &&
+					                       G->vr_agap_pose == shovePose && m.y <= xbowShoveOffTol;
+					t5 = t5 != 0.0f || xbowShove ? 1.0f : 0.0f;
 				}
 				t1 = QI (QF (t1) || t5);
 			}
