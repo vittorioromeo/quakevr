@@ -3036,6 +3036,7 @@ void VR_BladeDropTest_Frame ();
 void VR_WpnAnyTest_Start (); // (vr_wpnany_test.cpp: vr_systems_test 43)
 void VR_WpnAnyTest_Frame ();
 void VR_HoldPointTest_Start (); // (vr_holdpoint_test.cpp: vr_systems_test 45)
+void VR_SysAuditTest_Start (); // (vr_sysaudit_test.cpp: vr_systems_test 52; C++ only, no table line)
 void VR_HoldPointTest_Frame ();
 } // namespace qc
 namespace qct

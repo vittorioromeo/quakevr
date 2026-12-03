@@ -1636,6 +1636,10 @@ void frame(const hands::State& s)
             const progs::ServerVm vm;
             dragEnd(false);
         }
+        else if (tg().drag.num)
+        {
+            dragEnd(false); // (a remote client: its DragEnd sent, else the host kept the prop pinned for good)
+        }
         tg().drag   = {};
         tg().gizmo  = {};
         tg().adjust = tg().trigger = tg().firePressed = tg().freezePressed = false;
