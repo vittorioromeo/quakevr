@@ -19530,11 +19530,139 @@ His words: "their hands and weapons are very springy ... go up and down quite a 
 - Open: the enforcer's arm still swings 2-4 deg at ~2.5 Hz (the gun goal's motor 0.6; 0 steadies it but lags a walking
   player 20 deg).
 
+## offhandreach: the off hand back on the grip (branch agent/offhandreach, 2026-12-04)
+His ask (left open by staggerbal/ragflail): a staggered two-handed humanoid's off hand lands on the gun's second grip
+once steady; the enforcer's lip-step slide 5.4 -> ~4 u.
+- Why it fell short: (1) the gun arm's carry goal aimed its hand at a point ahead of its own shoulder, with the gun's
+  line left as it was, so the grip lay 1.0-1.9 of an off arm from the off shoulder; (2) the crossbow knight aims
+  (ragfire) as it staggers: the aim's goal (priority 1) held its gun arm out at 0.95 of its length, so the carry goal
+  never got the arm's bones; (3) the stance it stood in is no guide: its animation's off hand hangs off the grip (the
+  enforcer's 0.55 m from it).
+- Now (vr_ragactive.cpp staggerBalance, staggerGripPlace): as it goes back for the grip, a place is picked in its
+  shoulders' frame (its chest twists against its hips): the gun's line turned from ahead towards its off side as
+  little as will do, its grip low ahead of its off shoulder and in towards its middle as far as its off arm reaches,
+  its gun hand within its own reach and ahead of its chest. A gun on a hand bone (enforcer, crossbow knight) is turned
+  onto that line by a Gun goal (its old wheeling Hand goal on that arm dropped, it kept the bones); one on the forearm
+  (grunt) follows by a Hand goal. Once its path is run its gun hand is eased towards the off hand
+  (`staggerGripShiftTime` 0.12 s, at most 0.4 of its arm): the off hand's goal pulls the gun arm. Aimed, the aim holds
+  its gun hand nearer (`Aim::holdNear`, one line in raggoals aimGoals: 0.95 -> the share that puts the grip within the
+  off arm's reach, at least 0.4) while it regrips.
+- Numbers (steady one-hand shove, seed 7, its hand off the grip as it recovers; before -> after): grunt 13.3 -> 4.9 u,
+  crossbow knight 23.5 -> 4.7 u, enforcer 19.0 -> 11.5 u.
+- The enforcer's limit: its shoulders are 0.76 m apart on 0.51 m arms and both upper arms sit at their 30-degree cone
+  (OHR diagnostics: gun 29/30, off 29-30/30) as they reach in; with `vr_ragdoll_limits_arms 2` (60 degrees) it still
+  ends 10.3 u off (the arms at their cones again). Getting it closer needs the rig's shoulder (a clavicle, or a wider
+  cone forward) rather than goals.
+- Test: `stagger_test.sh regrip` checks the landing (steady: within 6 u, the enforcer 13) and adds the crossbow
+  knight: 6 PASS. Strips: review/offhandreach/<scene>_regrip.png (shoved, flailing, back on the grip, recovered).
+- Not done: the enforcer's lip-step slide (5.1 u a step now, gap 1.5/5.9). Tried: `staggerLandWait` 0.15 -> 0.08 s:
+  slide 4.8 but gap most 5.9 -> 12.1 (worse); the anchor cap 5 -> 8 m/s: no change (the slide is not the anchor's
+  limit). It needs a per-frame trace of which foot slides and when.
 ## toolgunweapmerge: merge toolgun Weapons expansion pages 3-6 into one page (agent/toolgunweapmerge, 2026-12-03)
 
 - `Quake/vr/vr_toolgun_panel.cpp` (`spawnGrid`): in the Weapons tab (`section == 2`), non-AD expansion packs (`SoA`, `MG3`, `DoE`, `Dwell`: 3 + 3 + 1 + 2 = 9 items) now share one group/page (page 3) instead of starting 4 separate sparse pages, while base weapons stay on pages 1–2 and Arcane Dimensions still starts on its own page after them.
 - Verified: `build.sh dagger` `built` (`clang-format` + `qvr_checks` pass); `vr_toolgun_panel_dump` on Weapons tab confirms page 3 holds all SoA + MG3 + DoE + Dwell weapons together and AD starts on page 4.
+- Round 2 (unfinished, out of budget):
+  - Batched runs differ: `stagger_test.sh regrip` in a batch gives grunt 8.6 u, enforcer 14.2 u, crossbow knight
+    23.2 u, against 4.9, 11.5 and 4.7 u when each scene runs alone (TB_SLOW=1). Two things it is not:
+    - not drawing: TB_NODRAW=0 gives the same numbers;
+    - not something carried over from an earlier case: the regrip case batched alone, with its grunt run first,
+      differs too ("back at" 1.50 s against 1.46 s).
+    So something in the batch's game process (its clock, its reset) starts each body slightly differently, and the
+    stagger is chaotic. Not found.
+  - Recovery now waits for the off hand: a stagger ready to recover while its off hand is still reaching (more than
+    `staggerGripOn` 0.08 m off the grip) waits up to `staggerGripWait` 0.4 s. Batched, the enforcer then passes
+    (11.6 u). The grunt does not: during the wait it gets unsteady again (0.36 -> 0.49) and lets go a second time,
+    so its last regrip ends 8.6 u off. The crossbow knight does not either: it is aimed, and its off hand stays
+    0.55-0.75 m from the grip (16.7 u). Its aim seems to point where even the nearest hold (0.4 of its arm) leaves
+    the grip out of the off arm's reach.
+  - Debug: `vr_knockdown_debug 3` prints a `regrip:` line each frame: aimed, the gun hand off its goal, the grip off
+    its place, the off hand off the grip, how unsteady it is. `KD=3 stagger_test.sh <tree> regrip` keeps these lines
+    in scratch/stagger_test_regrip_<scene>_<chance>.txt.
+- The enforcer's rig, for him to decide (its hand ends ~11 u off the grip):
+  - In the ragdoll its shoulder pivots are 0.76 m apart. Each arm is 0.51 m and its upper arm's cone limit is
+    30 degrees about its rest direction. As the hands reach in, both upper arms sit at that limit.
+  - Doubling the limit (`vr_ragdoll_limits_arms 2`, 60 degrees) still leaves it 10.3 u off, with the arms at the
+    new limit.
+  - Any of these would let its hands meet on its gun's 0.26 m grip span:
+    - its shoulder joints placed narrower (about 0.6 m apart);
+    - a clavicle bone, so a shoulder can swing forward and in;
+    - a shoulder cone that is wider forward and inward only (an ellipse, coneY), about 60 by 30 degrees, with its
+      rest direction turned forward.
+  - The arm length is not the problem.
+- Round 3 (offhandreach2, 2026-12-04): the batched regrip passes for all three (deterministic: the same numbers each
+  batch): grunt 8.6 -> 1.9 u, crossbow knight 16.7 -> 5.8 u (5.9 in the whole stagger batch: under 6, by a hair),
+  enforcer 11.6 u (unchanged, its rig's limit).
+  - Crossbow knight: while it regrips its aim yields (`Aim::yield`, set by staggerBalance each frame): in the aim
+    block the aim's gun goal (key 0, priority 1) is dropped, on whichever arm, and aimGoals skipped; it aims again
+    once the stagger hands back. Whichever arm: aimFrame gives the aim to the hand nearest the gun's grip, and the off
+    hand reaching the gun took it for a frame and was led off (0.30 -> 0.53 m). The round-1 `Aim::holdNear` line in
+    vr_raggoals.cpp is reverted: raggoals is untouched.
+  - The crossbow knight is chaotic here: before ragfirespring merged it ended 1.5-2.5 u off; after, 9.1 (gun arm only
+    yielding), 5.8 (any arm: kept), 10.7 (aimFrame skipped as well), 9.7 (its Gun goal at full strength), 11.0
+    (`staggerGripShiftMost` 0.6). Its gun hand reaches its place but the gun's line stays ~0.45 m (at the grip) off
+    where it was put: the wrist does not turn the long crossbow onto it. A firmer fix: its place (staggerGripPlace)
+    chosen inside its wrist's range, or the arm's way kept inside its shoulder cone as aimGoals does.
+  - stagger_test.sh's last line is now "stagger_test: N passed, M failed": run_baseline counted the old
+    "stagger_test: 0 FAIL" as a failure, so ragdoll_stagger could never be green there.
+  - Tests: ragdoll_stagger batched 3x 62/0; regrip alone 8 batches 6/0; lip 1/0; arena 1-15 PASS; targeted batch:
+    ragdoll_guard 8/0, ragdoll_liquid_active 1/0, agrunt_258 and ragdoll_climb's hknight cases the known fails.
+  - Grunt: it was not "back on the grip" when it let go a second time. Its steady shove keeps it stepping (9 steps,
+    leaning 20-36 degrees; ready only by the settle time), its regrip began late (1.50 s) and the regrip's own carry
+    tipped it (lean 19 -> 35), unsteady 0.35 -> 0.50, over the let-go line with the hand 0.28 m off. Now, once its
+    backpedal's steps are taken (`stepsMost`, not beaten) it goes back for the grip as soon as it is within the
+    let-go margin (unsteady under regrip + `staggerGripLoose`; the grunt at 1.22 s) and holds on from then; ready to
+    recover (only its hand to wait for), it holds on too. A beaten one is unchanged (its off hand stays off).
+  - Debug: `vr_knockdown_debug 3` adds a per-frame `gripstate:` line (held, unsteady, lean, steps, stepping leg,
+    give-after, carry share, ready time); `KD=3 stagger_test.sh <tree> regrip` keeps it with the `regrip:` lines.
 
+## enfrig: the enforcer's hands meet on its two-handed gun (branch agent/enfrig, 2026-12-04)
+His decision ("Yes, change it", after offhandreach's rig write-up): the armed enforcer's ragdoll could not bring its off
+hand onto its gun's second grip (shoulders 0.76 m apart on 0.51 m arms; both upper arms pinned at their 30-degree cone).
+- Change (rig limits only, the smallest that works): both upper arms' swing forward 40 -> 60, in -10 -> -20, twist
+  20 -> 25 (`quakevr/rigs/vrenforcer.rig2.txt` and `enforcer.rig2.txt`, one skeleton; `Misc/quakevr/make_rig2.py`
+  ENFORCER_SKELETON alike). Joint places, bone lengths, weights and the clavicles unchanged. The game's animated arms
+  don't clamp to these limits (vr_rig2_game.cpp `limited(..., false)`), so his grips and poses are untouched; the
+  ragdoll's Box3D cone (round the swing's middle) and the Rig Studio's posing use them.
+- Why these: per-frame swing diagnostics (scratch only) showed both upper arms pressed inward against the cone and the
+  left at its twist limit. Forward 60 alone: 7.7-11 u (in still pinned); in -30 or -40 with forward 50: 8-9.5 u; forward 60 +
+  in -20 + twist 25: ~2 u. Wider (in -40, twist 35) no better; `vr_ragdoll_limits_arms 2` (every arm joint, elbows and
+  wrists too) 7.8-8.1 u.
+- Numbers, the steady stagger regrip (stagger_enforcer, its off hand off the grip once recovered, seeds 7/3/11/19):
+  - with offhandreach (agent/offhandreach 67474608d, its grip placement): 13.0 / 11.4 / 11.8 / 10.8 u -> 2.1 / 2.4 /
+    2.1 / 2.0 u. offhandreach2's enforcer threshold (13 u) can come down to ~4 u once both are in.
+  - origin/next alone (no grip placement: the grip 1.3 of its arm from its shoulder, out of reach): 19.3 -> 15.6 u.
+- Shots: kit review/enfrig/enfrig_{before,after}_stand_stagger_lying_rising.png (standing, a steady shove's stagger, a
+  beaten shove's fall, rising while aiming at you).
+- Tests: stagger_test regrip/steady/getup/taken/lost/judo PASS (saved: a grunt-only Host_Error "First token isn't a
+  brace" on load, the same with origin/next's rigs); judo 16/0, ragdoll_grab 19/0, ragdoll_guard 8/0, ragtest, agarmor_1/5
+  (its limit sweep), rigstudio_posekeys/aim, animsmooth, selfchecks PASS; arena 20/20. agrunt batch 230 PASS; 203
+  (dualdisarm sword), 232 (dazzle crossbow), 21 (tugsway), 71 (drops enforcer: backpacks) fail the same with origin/next's
+  rigs; 59, 91 fail batched only (pass alone, both rigs); 258 known.
+- Not changed: the plain clavicles (a forward clavicle was not needed), the grunt's and other rigs.
+## flatrope: flat-screen swings cut ropes; the spear's off hand on a flat rope climb not fixed yet (branch agent/flatrope, 2026-12-04)
+
+His flat session: "I don't seem to be able to cut ropes in flatscreen mode" and "If I climb a rope while holding a
+spear/lance, the off-hand stays on the spear instead of grabbing the rope".
+
+- Rope cut, three causes: (1) `box3d::ropeTouchers` (vr_box3d_api.cpp) gave the hands' bodies `player` = edict + 1
+  (world->hands is by edict number, already client + 1): `sharpAt` found no player, so no real held blade ever cut a
+  rope, VR or flat (only vr_rope_cut_test's made-up blades, which set the player right). (2) A flat hand holding
+  something pushed the rope with its sphere (vr_climbrope.cpp gatherHands): the flat swing ends where the crosshair meets
+  the rope, so the grip pushed it out of the blade's way; now a flat player's hand that holds something leaves the
+  pushing to what it holds (its Box3D shape). (3) vrropes' CUT ME rope hung to 83 units, over the flat eye (46): now 490
+  long (its end ~14 up; make_vrropes_map.py, map recompiled).
+- The flat overhead swing cuts with the axe from 18-30 units, the sword from 26-30 (nearer, the sword's hilt meets the
+  rope first and pushes it: its swing pose leads with the hilt); the cut face slants ~55 degrees (the flat blade's tilt).
+- vr_rope_debug 2 prints the blade's sharpness check; 3 each toucher of each rope (with its nearest point).
+- Tests: flatropecut_test.sh 5/0 (axe from 22 and 26, sword from 30 cut CUT ME, slanted; a shotgun doesn't);
+  vr_rope_cut_test 27/0, vr_rope_test 16/0, vr_rope_flat_test 13/0, vr_rope_hands_test (flat) 12/0, rope_climb_test.sh
+  rope_climb / rope_hands / rope_short / monkey_drop pass.
+- Spear climb (open): the design already lets a two-handed grip go when the helping hand holds a hold (vr_twohand.cpp
+  helperFree -> held::handEmpty -> climb::holding; vr_climb.cpp Pin::fromGrip). A spear case for vr_climbhands_test
+  (`vr_test_give_wid 13; vr_test_give_flags 11520; impulse 149`, saved as scratch/flatrope/spear_case.diff in the qtune
+  tree) timed out at 400 s and was left out; my own walk-ins never took a spawned rope even with empty hands, so a repro
+  needs vr_climbhands_test's placement. New scene flat_rope_spear (vrropes, the spear in the main hand).
 ## Voice notes on the flat screen: hold M, every note tagged VR or flat-screen (branch agent/flatvoice, 2026-12-04)
 
 His words (2026-12-04): the VR voice notes on the flat screen too, a hold-to-record hotkey, each note tagged VR or
@@ -19623,3 +19751,12 @@ let it go."
   vr_armedgrunt_test.cpp, decls/vr_armedgrunt.h, game_fields.h, game_table.cpp, gview/*, test_numbers.txt;
   Quake/vr/vr_cvars.inc, cvars/vr_cvars_agrunt.hpp, vr_menu_rows.inc, vr_menu_gameplay.inc, vr_menu_automation.inc;
   quakevr/scenarios/agrunt_deathgun.txt.
+## adcenturionmodel: Centurion's Plasma Gun low-poly model (agent/adcenturionmodel, 2026-12-03)
+
+- `Misc/quakevr/make_adcenturion.py`: deterministic low-poly model + texture generator (`mdlgen` + `genguard`, updates `Misc/quakevr/generated.json`) for Arcane Dimensions' Centurion's Plasma Gun (`WID_ADCENTURION`, `progs/v_gruntgun.mdl#adv5`, also used by legacy `#adv4` Eliminator via `variantOf`), matching `centurion_mockup.jpg` across side, top, front, first-person, and Centurion/grunt-held views:
+  - **712 triangles**, 1464 vertices, one mesh, one material, clean non-overlapping **256×256** UVs (`shelf_y=239/256`, 79.1% fill), packed from `CORNER = (-29.9, -6.170675, -4.6)` with muzzle bore at `(30.42, 0.0, 8.08)` and claw tips at `(35.67, 0.0, 8.08)` framing slot 29's `muzzle_av (33.146, 0.016, 8.078)`.
+  - Silhouette landmarks: 4 curved diagonal bronze/copper-rust emitter claws with fullbright glowing pale-blue/white energized inner tips framing a deep dark octagonal cannon bore; front riveted barrel collar with weathered dark crimson accent band and pale chalky stencil/rune side marks; 6-slot dorsal radiator/heat-sink spine + angled rear-top hood; 3-bay segmented fullbright blue-white glowing plasma core divided by 2 heavy riveted dark iron cage straps (visible on both sides and peeking through rear-top); under-barrel loop foregrip guard; curved corrugated top-rear and bottom-rear conduit hoses; heavy stepped octagonal rear power housing + knurled pistol grip at origin.
+  - Outputs: `quakevr/progs/vr_adcenturion.mdl`, `quakevr/progs/vr_adcenturion.mdl_0_norm.png` (256×256 RGBA OpenGL tangent-space normal + height in alpha), and source PNGs `Misc/quakevr/models_src/adcenturion/adcenturion_{color,emissive,height,normal}.png`.
+- `Quake/vr/vr_adgunart.cpp` / `Quake/vr/vr_adguns.hpp`: added `centurionModel = "progs/vr_adcenturion.mdl"` and wired `adguns::Centurion` (`#adv5` / `#adv4`) in `ownModelFile` (automatically loading both `vr_adcenturion.mdl` and `vr_adcenturion.mdl_0_norm.png`).
+- `quakevr/scenarios/ad_centurion_plasma.txt`: inspection scenario spawning an enforcer and a grunt holding the Centurion's Plasma Gun (`spawnarmed ... 25`) plus one in the player's hand (`vr_ad_test 78`).
+- Verified: `build.sh mp` `built` (`clang-format` + `qvr_checks` + `genguard`); `vr_scenario validate` (`ad_centurion_plasma`: `SCNOK`, 375 files, 0 with errors); `vr_multiview_check` (`100 passed, 0 failed`); `plasma_ball_test.sh mp` (`6 passed, 0 failed`); `ad_world_test.sh mp` (`adworld PASS`); visual verification sheet `scratch/adcenturionmodel_views.png` (caught and fixed dorsal radiator slot orientation, tapered/refined claw tip glow, and added side radiator slots).

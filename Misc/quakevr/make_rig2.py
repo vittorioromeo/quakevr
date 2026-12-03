@@ -146,8 +146,8 @@ ENFORCER_SKELETON = [
     dict(name='clavicle_l', parent='chest', joint='ball', pivot=(-5.0, 2.5, 21.5), end=(-5.5, 11.5, 21.0), blend=2.0,
          radius=7.0, fwd=(1, 0, 0), side=(0, 0, 1), sx=(-10, 15), sy=(-5, 15), tw=(-8, 8)),
     dict(name='upperarm_l', parent='clavicle_l', joint='ball', pivot=(-5.5, 11.5, 21.0), end=(-4.0, 13.5, 10.5),
-         blend=3.5, radius=9.0, neutral=(0, 0.17, -1), fwd=(1, 0, 0), side=(0, 1, 0), sx=(-20, 40),
-         sy=(-10, 50), tw=(-20, 20)),
+         blend=3.5, radius=9.0, neutral=(0, 0.17, -1), fwd=(1, 0, 0), side=(0, 1, 0), sx=(-20, 60),
+         sy=(-20, 50), tw=(-25, 25)),  # (enfrig: see upperarm_r)
     dict(name='forearm_l', parent='upperarm_l', joint='hinge', pivot=(-4.0, 13.5, 10.5), end=(5.3, 13.3, 13.0),
          refine=True, blend=1.6, radius=5.5, range=(0, 125)),  # (the inner crease's armour: clean to 135, squeezed
                                                                # under 0.3 of its length past 120)
@@ -156,8 +156,13 @@ ENFORCER_SKELETON = [
     dict(name='clavicle_r', parent='chest', joint='ball', pivot=(-5.0, -3.5, 21.5), end=(-5.5, -12.5, 21.0),
          blend=2.0, radius=7.0, fwd=(1, 0, 0), side=(0, 0, 1), sx=(-10, 15), sy=(-5, 15), tw=(-8, 8)),
     dict(name='upperarm_r', parent='clavicle_r', joint='ball', pivot=(-5.5, -12.5, 21.0), end=(-1.5, -18.5, 14.0),
-         blend=3.5, radius=9.0, neutral=(0, -0.17, -1), fwd=(1, 0, 0), side=(0, -1, 0), sx=(-20, 40),
-         sy=(-10, 50), tw=(-20, 20)),
+         blend=3.5, radius=9.0, neutral=(0, -0.17, -1), fwd=(1, 0, 0), side=(0, -1, 0), sx=(-20, 60),
+         sy=(-20, 50), tw=(-25, 25)),
+    # (enfrig, 2026-12-04, his "Yes, change it": the upper arms' swing forward 40 -> 60, in -10 -> -20 and twist 20 -> 25,
+    # so its two hands meet on a two-handed gun: its shoulders are 0.76 m apart on 0.51 m arms, and the ragdoll's upper
+    # arms sat at their old cone (30 degrees round its middle), the off hand 11-13 units off the gun's second grip; now
+    # ~2. The joints' places and the weights unchanged; the game's animated arms don't clamp to these (the ragdoll and
+    # the Rig Studio's posing do). The rig files' limit fields changed alike, by hand.)
     # (the right wrist at the gauntlet's cuff, 2 units further than the fist's back edge: a forearm of 4.7 and a hand of
     # 5.9 to its grip, against the left's 7.5 and 3.6, left the armed solve's reach short and its elbow unable to fold
     # the grip to the shoulder; stage 2b)

@@ -937,7 +937,12 @@ void gatherHands(float dt)
             HandSeen& seen = handsSeen[c][h];
             const int ofs  = progs::bindings().hands[h].pos;
             if (!client.active || !client.edict || ofs < 0 || client.edict->v.health <= 0.f || vr_rope_hands.value <= 0.f ||
-                climb::ropeHands(client.edict) > 0) // (a climber's hands hold the rope, they don't push it)
+                climb::ropeHands(client.edict) > 0 || // (a climber's hands hold the rope, they don't push it)
+                // (flatrope, his flat note 2026-12-04: "I don't seem to be able to cut ropes in flatscreen mode") A
+                // flat player's hand holding something: what it holds pushes the rope by its own shape (Box3D's reach
+                // body: the drawn weapon; a carried prop's body). The flat swing ends where the crosshair meets the
+                // rope, so its hand's sphere went through it first and pushed it out of the blade's way: no cut.
+                (hull::isFlat(client.edict) && !climb::handFree(client.edict, h, false)))
             {
                 seen.valid = false;
                 continue;
