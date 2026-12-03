@@ -1070,16 +1070,26 @@ constexpr float staggerHoldReach = 0.97f; // of a leg's length: a planted foot w
 constexpr float staggerHoldTime  = 0.03f; // s: its level motion worked off over
 constexpr float staggerLeftBehind = 0.15f; // of a leg's length: a backpedal over a ledge's foot this far behind its hip slides
 // Its balance (staggerbal; docs/vr-port/RAGDOLL_GOALS.md, "Stagger balance"):
-constexpr float  staggerBearReach = 0.95f; // a planted leg's reach when it bears it (from where its hip should be)
-constexpr float  staggerWiden     = 0.5f;  // a steady one's stance this much wider (aside) by the end of its steps
-constexpr float  staggerRiseTime  = 0.08f; // s: its pin following the floor's rise under its feet, eased over
-constexpr float  staggerDropTime  = 0.05f; // s: its pin let down for a wide stride (its legs' reach), eased over
-constexpr float  staggerDropMost  = 0.3f;  // of its pelvis's height: let down that far at most for its stride
-constexpr float  staggerLandNear  = 0.15f; // of a leg's length: a step's foot this near its end is put down there
-constexpr float  staggerGoalHold  = 0.1f;  // s: its balance goals last past each frame's refresh (then fade out)
-constexpr za::U8 staggerGoalKey   = 7;     // its balance goals' key (raggoals: not the aim's)
-constexpr float  staggerWheel     = 1.7f;  // Hz: its arms wheeling for its balance (the other arm's a little quicker)
-constexpr float  staggerUpright   = 8.f; // rad/s per radian its pelvis is pitched off its stance's, steady (turnWhole)
+constexpr float staggerBearReach = 0.95f; // a planted leg's reach when it bears it (from where its hip should be)
+constexpr float staggerWiden     = 0.5f;  // a steady one's stance this much wider (aside) by the end of its steps
+constexpr float staggerRiseTime  = 0.08f; // s: its pin following the floor's rise under its feet, eased over
+constexpr float staggerDropTime  = 0.05f; // s: its pin let down for a wide stride (its legs' reach), eased over
+constexpr float staggerDropMost  = 0.3f;  // of its pelvis's height: let down that far at most for its stride
+constexpr float staggerLandNear  = 0.15f; // of a leg's length: a step's foot this near its end is put down there
+constexpr float staggerGaitSpeed = 0.4f;  // m/s: carried faster, it walks its gait (its feet in turn, keeping up)
+constexpr float staggerGaitReach = 0.45f; // of a leg's length: its hip passes this far (level) each side of a planted foot
+constexpr float  staggerGaitShare    = 0.9f;   // of the time its hip takes to pass over that: its step's time
+constexpr float  staggerGaitQuickest = 0.11f;  // s: its quickest step (a hard shove's first)
+constexpr float  staggerGaitLead     = 0.05f;  // of a leg's length: a step lands this much further on
+constexpr float  staggerAnchorTime   = 0.03f;  // s: a planted foot pulled back onto its place over
+constexpr float  staggerSwingTime    = 0.03f;  // s: a stepping foot pulled onto its way over
+constexpr float  staggerAnchorMost   = 3.f;    // m/s: ... at most
+constexpr float  staggerAnchorSkin   = 0.004f; // m: a planted foot's lowest point this near the floor is on it
+constexpr float  staggerSwingMost    = 12.f;   // m/s: ... at most
+constexpr float  staggerGoalHold     = 0.1f;   // s: its balance goals last past each frame's refresh (then fade out)
+constexpr za::U8 staggerGoalKey      = 7;      // its balance goals' key (raggoals: not the aim's)
+constexpr float  staggerWheel        = 1.7f; // Hz: its arms wheeling for its balance (the other arm's a little quicker)
+constexpr float  staggerUpright = 8.f; // rad/s per radian its pelvis is pitched off its stance's, steady (turnWhole)
 constexpr float  staggerUprightMost = 4.f; // rad/s
 // A tug's body (vr_agrunt_tug_sway, vr_agrunt_tug_flail at 1; his note 2026-11-01 23:07: "move their torso a bit to
 // simulate the tugging and flail the other arm a little bit ... very subtly"):
@@ -1333,7 +1343,8 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         // catch itself.) (A backpedal over a ledge: as many as its way takes.)
         const int stepsCap = g.ledge            ? 1000
                              : g.giveAfter >= 0 ? g.giveAfter
-                                                : g.stepsMost + (g.lean > staggerSteady ? staggerCatchSteps : 0);
+                                                : g.stepsMost + (g.lean > staggerSteady ? staggerCatchSteps : 0) +
+                                                      (staggerCarrySpeed(g, t) > staggerGaitSpeed ? 1000 : 0);
         if (g.stepLeg < 0 && g.steps < stepsCap)
         {
             const float h = za::max(com.z - footZ, 0.1f);
@@ -1353,12 +1364,61 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                                                  0.004f * za::max(g.lean - staggerSteady, 0.f),
                                              staggerStepQuickest,
                                              staggerStepTime);
+            // Carried (staggerbal: its pin's carry or its body faster than staggerGaitSpeed): a gait that keeps up with
+            // it. Its feet in turn, the trailing one stepping as soon as the last step lands, each step's time sized
+            // so its hip passes over the planted foot within its legs' reach (staggerGaitReach each side: the faster
+            // the carry, the quicker the steps), the foot landing where its hip will be plus half the way its hip goes
+            // over it while it is down (a capture step for a steady speed): its stride the carry's speed times its
+            // step's time, at most its reach; the planted feet stay put (staggerFeet's anchor).
+            const float speedNow = glm::length(vel);
+            float       lenSum   = 0.f;
+            int         legsN    = 0;
+            for (int leg = 2; leg < 4; leg++)
+            {
+                lenSum += limbWhole(s, p, leg) ? limbLength(s, p, leg) : 0.f;
+                legsN += limbWhole(s, p, leg) ? 1 : 0;
+            }
+            const float lenMean = legsN > 0 ? lenSum / static_cast<float>(legsN) : 0.f;
+            const float reach = staggerGaitReach * za::clamp(vr_ragdoll_active_stagger_stride.value, 0.3f, 1.6f) * lenMean;
+            const bool carried = legsN == 2 && !g.ledge && speedNow > staggerGaitSpeed && reach > 1e-3f;
+            if (carried)
+            {
+                const float stepT = za::clamp(staggerGaitShare * 2.f * reach / speedNow, staggerGaitQuickest, staggerStepTime);
+                // (The trailing foot: the one farthest behind its hip along its way; the other one if that one just
+                // stepped and the other is behind its hip too.)
+                za::Array<float, 2> behind{};
+                for (int leg = 2; leg < 4; leg++)
+                {
+                    const auto      i   = static_cast<za::SizeT>(leg - 2);
+                    const int       u0  = s.chain[static_cast<za::SizeT>(leg)][0];
+                    const glm::vec3 hip = worldPoint(p, u0, p.rig->bones[u0].pivot);
+                    behind[i]           = -glm::dot(level(g.planted[i] - hip), g.dir);
+                }
+                int leg = behind[0] >= behind[1] ? 2 : 3;
+                if (leg == g.lastLeg && behind[static_cast<za::SizeT>(5 - leg - 2)] > 0.f)
+                {
+                    leg = 5 - leg;
+                }
+                const auto      i       = static_cast<za::SizeT>(leg - 2);
+                const float     len     = limbLength(s, p, leg);
+                const glm::vec3 side    = g.stance[i] - g.dir * glm::dot(g.stance[i], g.dir);
+                const glm::vec3 hipThen = level(pelvis) + vel * stepT;
+                const float     ahead   = za::min(0.5f * speedNow * stepT + staggerGaitLead * len, reach);
+                glm::vec3       to      = hipThen + side * (1.f + widen) + (vel / speedNow) * ahead;
+                const glm::vec3 from    = g.planted[i];
+                to.z       = floorAt(c, glm::vec3{to.x, to.y, from.z}, len, from.z - g.sole[i]) + g.sole[i];
+                g.stepLeg  = leg;
+                g.stepFrom = c.now;
+                g.stepTime = stepT;
+                g.stepA    = from;
+                g.stepB    = to;
+            }
             // (Its feet in turn, as a walk's: the other foot than the last step's when it is near as far off; and a planted
             // foot left far from its hip steps, however its middle goes: the legs carry it, not the pin dragging them.)
             int                 best  = -1;
             float               bestD = 0.f;
             za::Array<float, 2> need{};
-            for (int leg = 2; leg < 4; leg++)
+            for (int leg = 2; leg < 4 && !carried; leg++)
             {
                 const auto i = static_cast<za::SizeT>(leg - 2);
                 if (!limbWhole(s, p, leg))
@@ -1635,6 +1695,21 @@ void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, flo
     }
 }
 
+// A part's point `at` (world) moving now (its body's motion and turn), and the body's motion set so that point moves at
+// `want` (its turn kept): a foot's end held or carried, not its shin's middle (the shin turning about the ankle as the
+// hip passes over it slid the end).
+[[nodiscard]] glm::vec3 endVelocity(const Parts& p, int b, const glm::vec3& at)
+{
+    const glm::vec3 w = glmv(b3Body_GetAngularVelocity(p.body[b]));
+    return glmv(b3Body_GetLinearVelocity(p.body[b])) + glm::cross(w, at - glmv(b3Body_GetWorldCenter(p.body[b])));
+}
+
+void setEndVelocity(const Parts& p, int b, const glm::vec3& at, const glm::vec3& want)
+{
+    const glm::vec3 w = glmv(b3Body_GetAngularVelocity(p.body[b]));
+    b3Body_SetLinearVelocity(p.body[b], b3v(want - glm::cross(w, at - glmv(b3Body_GetWorldCenter(p.body[b])))));
+}
+
 // The feet: planted, or the one stepping lifted along its way.
 void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
 {
@@ -1679,7 +1754,24 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
             const glm::vec3 end = limbEnd(s, p, leg);
             // (A backpedal over a ledge: not one its hip has left behind: it would hold its pelvis back and sit it down.)
             const bool left = g.ledge && glm::dot(level(end - hip), g.dir) < -staggerLeftBehind * len;
-            if (!left && glm::length(g.footAt[i] - hip) < staggerHoldReach * len && end.z - g.footAt[i].z < 0.08f * len)
+            if (!left && bear > 0.f)
+            {
+                // (Anchored (staggerbal): the foot pulled back onto where it was put down, level and down onto the
+                // floor (never pushed into it), until it lifts to step: its hip passes over it, the foot is not dragged
+                // after its hip. The gait's steps come before its hip passes out of its reach.)
+                const glm::vec3 v    = endVelocity(p, lo, end);
+                const glm::vec3 back = (g.footAt[i] - end) / staggerAnchorTime;
+                glm::vec3       want = level(back);
+                const float     wl   = glm::length(want);
+                want                 = wl > staggerAnchorMost ? want * (staggerAnchorMost / wl) : want;
+                // (Down onto the floor: its lowest point over the floor under it (its shapes' box), never into it.)
+                const float floorZ = c.floorBelow ? c.floorBelow(end + glm::vec3{0.f, 0.f, 0.5f * len}, 2.f * len) : -1e30f;
+                const float lift = floorZ > -1e29f ? b3Body_ComputeAABB(p.body[lo]).lowerBound.z - floorZ : 0.f;
+                want.z = lift > staggerAnchorSkin ? za::min(v.z, za::max(-lift / staggerAnchorTime, -staggerAnchorMost))
+                                                  : v.z;
+                setEndVelocity(p, lo, end, want);
+            }
+            else if (!left && glm::length(g.footAt[i] - hip) < staggerHoldReach * len && end.z - g.footAt[i].z < 0.08f * len)
             {
                 const glm::vec3 v = glmv(b3Body_GetLinearVelocity(p.body[lo]));
                 const float     k = 1.f - za::exp(-c.dt / staggerHoldTime);
@@ -1694,19 +1786,33 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
             const float lift = za::clamp(vr_ragdoll_active_stagger_lift.value, 0.f, 0.6f);
             // (Its way's point kept within its stride of where its hip is now (staggerbal): bound for a point out of
             // its reach, the leg went straight at it, its foot dragged low along the floor and never lifted.)
-            glm::vec3       at   = glm::mix(g.stepA, g.stepB, smooth01(u));
             const int       uh   = s.chain[static_cast<za::SizeT>(leg)][0];
             const glm::vec3 hipN = worldPoint(p, uh, p.rig->bones[uh].pivot);
-            const glm::vec3 off  = level(at - hipN);
             const float     most = staggerStride * za::clamp(vr_ragdoll_active_stagger_stride.value, 0.3f, 1.6f) * len;
-            if (glm::length(off) > most)
+            // (Highest a little before mid-swing: a quick step's rise is slower than the legs could follow at its start.)
+            const auto wayAt = [&](float k)
             {
-                at += off * (most / glm::length(off)) - off;
+                glm::vec3       at  = glm::mix(g.stepA, g.stepB, smooth01(k));
+                const glm::vec3 off = level(at - hipN);
+                if (glm::length(off) > most)
+                {
+                    at += off * (most / glm::length(off)) - off;
+                }
+                return at + up * (lift * len * za::sin(3.14159265f * 0.5f * (k + za::sqrt(k))));
+            };
+            r.goal = wayAt(u);
+            if (bear > 0.f && u < 1.f)
+            {
+                // (Its foot carried along its way (staggerbal): the way's own speed and a pull back onto it; the
+                // leg's joints alone lagged a quick step, its foot landing short and low.)
+                const int       lo   = s.chain[static_cast<za::SizeT>(leg)][1];
+                const float     du   = c.dt / za::max(g.stepTime, 0.05f);
+                const glm::vec3 next = wayAt(za::min(u + du, 1.f));
+                glm::vec3 want = (next - r.goal) / za::max(c.dt, 1e-4f) + (r.goal - limbEnd(s, p, leg)) / staggerSwingTime;
+                const float wl = glm::length(want);
+                want           = wl > staggerSwingMost ? want * (staggerSwingMost / wl) : want;
+                setEndVelocity(p, lo, limbEnd(s, p, leg), want);
             }
-            r.goal = at + up * (lift * len *
-                                za::sin(3.14159265f * 0.5f *
-                                        (u + za::sqrt(u)))); // (highest a little before mid-swing: a quick step's rise
-                                                             // is slower than the legs could follow at its start)
             if (u >= 1.f)
             {
                 // (Put down where it got to, on the floor there (its sole over it), not where it was bound: a foot
@@ -1719,6 +1825,13 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
                 g.footAt[i] = glm::vec3{near.x, near.y, floorAt(c, near, 0.5f * len, g.stepB.z - g.sole[i]) + g.sole[i]};
                 g.stepB   = g.footAt[i];
                 g.lastLeg = leg;
+                if (bear > 0.f)
+                {
+                    // (Stopped as it lands: carried on along its way a frame more, it slid off its spot.)
+                    const int       lo = s.chain[static_cast<za::SizeT>(leg)][1];
+                    const glm::vec3 v  = endVelocity(p, lo, end);
+                    setEndVelocity(p, lo, end, glm::vec3{0.f, 0.f, za::min(v.z, 0.f)});
+                }
                 g.strideSum += glm::length(level(limbEnd(s, p, leg) - g.stepA));
                 g.liftSum += g.stepLift;
                 g.liftMost   = za::max(g.liftMost, g.stepLift);
@@ -1763,7 +1876,9 @@ void staggerGround(StaggerWork& w, State& s, const Parts& p, const Context& c)
         {
             const glm::vec3 end = limbEnd(s, p, leg);
             const float     f   = c.floorBelow(end + glm::vec3{0.f, 0.f, 0.5f * len}, 2.f * len);
-            gap                 = f > -1e29f ? za::min(gap, end.z - f - g.sole[i]) : gap;
+            // (Its foot's lowest point (the lower leg's shapes) over the floor under its end: what touches the floor.)
+            const int lo = s.chain[static_cast<za::SizeT>(leg)][1];
+            gap          = f > -1e29f ? za::min(gap, b3Body_ComputeAABB(p.body[lo]).lowerBound.z - f) : gap;
         }
     }
     const float riseTo = feet > 0 ? feetZ - g.feetZ0 : g.rise;
