@@ -24,6 +24,7 @@ struct CutAsk
     glm::vec3 vel{0.f};  // the blade's there (units/s)
     int       player{0}; // client + 1
     int       hand{0};
+    glm::vec3 edge{0.f}; // (ropefray) the blade's line, its grip to its tip (unit; zero: unknown): the cut face's slant
 };
 struct TouchScratch
 {
@@ -292,7 +293,12 @@ void cutCheck(const Rope&               r,
             return; // (one cut a rope a frame)
         }
     }
-    touchScratch.cuts.pushBack(CutAsk{self, static_cast<int>(j), t, at, vel, tc.player, tc.hand});
+    // (ropefray) The blade's line, its hand's grip to its tip: the cut face is the plane it swept (its line and its way).
+    const progs::HandFields& hf   = progs::handFields(tc.hand);
+    edict_t*                 pl   = EDICT_NUM(tc.player);
+    const glm::vec3          line = progs::fieldVec(pl, hf.muzzle) - progs::fieldVec(pl, hf.pos);
+    const glm::vec3          edge = glm::length(line) > 1.f ? glm::normalize(line) : glm::vec3{0.f};
+    touchScratch.cuts.pushBack(CutAsk{self, static_cast<int>(j), t, at, vel, tc.player, tc.hand, edge});
 }
 
 // What touches `r` (its points' box `lo` .. `hi`) this frame pushes it (`h` the last step, `dt` the frame): the hands'
@@ -304,8 +310,16 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
     const float     rad = r.params.thickness * 0.5f;
     glm::vec3       push{0.f};
     float           t = 0.f;
+    // (bugsweep) An empty hand slower than vr_rope_hand_push_speed rests against the rope instead of pushing it: a hand
+    // reaching for a rope pushed it out of its grip's reach along the pieces (rope_climb_test's rope_short: no hand on
+    // it; monkey_jump), where the points alone (vr_rope_shapes 0) let it through.
+    const float handPush = za::max(vr_rope_hand_push_speed.value, 0.f);
     for (const Pusher& hand : scratch.hands)
     {
+        if (glm::length(hand.vel) < handPush)
+        {
+            continue;
+        }
         const float grow = handRadius + glm::length(hand.vel) * dt;
         if (hand.at.x < lo.x - grow || hand.at.x > hi.x + grow || hand.at.y < lo.y - grow || hand.at.y > hi.y + grow ||
             hand.at.z < lo.z - grow || hand.at.z > hi.z + grow)
@@ -338,7 +352,7 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
         if (tc.player > 0)
         {
             edict_t* pl = EDICT_NUM(tc.player);
-            if (!tc.weapon && (vr_rope_hands.value <= 0.f || climb::ropeHands(pl) > 0))
+            if (!tc.weapon && (vr_rope_hands.value <= 0.f || climb::ropeHands(pl) > 0 || glm::length(tc.linear) < handPush))
             {
                 continue;
             }

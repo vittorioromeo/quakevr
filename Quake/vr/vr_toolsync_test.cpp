@@ -7,6 +7,8 @@
 //           seats' views have it where the server has it
 //   physgun seat 1 takes it with the physgun and lifts it (the beam turned up): it rises on the server and in both
 //           views; let go, it falls back down
+//   putaway (sysaudit) seat 1 takes and lifts it again, then its toolgun goes away mid-hold (the server's weapon first):
+//           its DragEnd is still served, the crate falls and is not left pinned
 //   remove  seat 2 removes it (the Remove tool): gone from the server and from both views
 // Every wait is on its condition (a stage's give-up: FAIL "timed out"). Verdict "toolsync_split_test: N passed, M failed".
 
@@ -23,6 +25,7 @@
 #include "console.h"
 #include "client.h"
 #include "vr_progs.hpp"
+#include "vr_box3d.hpp"
 #include "vr_testkit.hpp"
 #include "vr_toolact.hpp"
 #include "vr_toolgun.hpp"
@@ -350,6 +353,61 @@ void stageFrame()
             }
             check(true,
                   va("it fell back down (z %.1f, spawned at %.1f); both views with it (within %.1f units)", c.z, t.floorZ, worst));
+            seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
+            next(20);
+            return;
+        case 20: // sysaudit: seat 1 takes it again and lifts it, then puts the toolgun away while holding it
+            if (t.frames < 10)
+            {
+                return;
+            }
+            (void)serverCrate(c);
+            t.topZ = t.floorZ;
+            seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 8.f}, 1);
+            next(21);
+            return;
+        case 21:
+        {
+            const Scope in(at(0));
+            if (t.frames < 3 || toolgun::physgunHeld() != t.crate)
+            {
+                return;
+            }
+        }
+            (void)serverCrate(c);
+            seatDo(0, physgunTool, true, c + glm::vec3{0.f, 0.f, 72.f}, -1);
+            next(22);
+            return;
+        case 22:
+            if (serverCrate(c))
+            {
+                t.topZ = za::max(t.topZ, c.z);
+            }
+            if (t.topZ < t.floorZ + lifted || t.frames < settleFrames)
+            {
+                return;
+            }
+            t.served = toolact::served(toolact::Op::DragEnd);
+            {
+                // Put away mid-hold, the trigger still held: the server's weapon changes first (as any switch: the
+                // seat's view learns it from the next stats), so its DragEnd comes from a player without the toolgun.
+                const progs::ServerVm vm;
+                playerOf(0)->v.weapon = 0.f; // (WID_FIST)
+            }
+            next(23);
+            return;
+        case 23: // the server let go of it: it falls back down (before: refused, "the player holds no toolgun", pinned)
+            if (holdsToolgun(0) || !serverCrate(c) || c.z > t.floorZ + 4.f || t.frames < settleFrames)
+            {
+                return;
+            }
+            check(toolact::served(toolact::Op::DragEnd) > t.served,
+                  va("toolgun put away mid-hold: its DragEnd served, the crate fell back down (z %.1f)", c.z));
+            {
+                const progs::ServerVm vm;
+                check(!box3d::isPinned(t.crate), "the crate is not left pinned");
+            }
+            seatDo(0, physgunTool, false, glm::vec3{0.f}, 0);
             seatDo(1, removeTool, true, c + glm::vec3{0.f, 0.f, 8.f}, -1);
             next(10);
             return;

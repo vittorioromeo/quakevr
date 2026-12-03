@@ -29795,6 +29795,11 @@ static const QCppField qcpp_fields[] = {
 	{"vr_pouch_trig_main", 4391, 2},
 	{"vr_pouch_trig_off", 4392, 2},
 	{"stl_relay", 4393, 2},
+	{"rope_cut", 4394, 3},
+	{"rope_cut_x", 4394, 2},
+	{"rope_cut_y", 4395, 2},
+	{"rope_cut_z", 4396, 2},
+	{"rope_shape", 4397, 1},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};

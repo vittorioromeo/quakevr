@@ -186,7 +186,9 @@ Result dispatch(const Action& a, edict_t* actor, bool trusted, client_t* from = 
         counters.refused++;
         return {};
     }
-    if (!trusted && !holdsToolgun(actor))
+    // (DragEnd needs no toolgun: a hold is let go of after the gun is put down or its holder died, else the held
+    // prop stayed pinned in the air; serve::dragEnd only ever ends the actor's own hold.)
+    if (!trusted && a.op != Op::DragEnd && !holdsToolgun(actor))
     {
         counters.refused++;
         Con_DPrintf("toolact: %s refused (the player holds no toolgun)\n", entries[op].name);

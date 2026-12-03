@@ -18210,3 +18210,106 @@ Follow-ups to savelag ("Not done", "Seen, not changed" above). Measured in the m
   (now: the write is on its job right after the command, the files hold the changes, the review file names Autosave
   Slots' menu path); config_sparse_test.sh 50/0 (trackedit's failed writes); tunables_test.sh 3/0 + 13/0;
   seat_look_test.sh 19/0. Timings: scratch lo_timing.sh / lo_timing2.sh.
+## bugsweep: the 1.2.0 list's failing tests, part one (branch agent/bugsweep, 2026-12-03)
+
+## Upgrading from 1.1: its config and saves in 1.2 (branch agent/upgrade11, 2026-12-03)
+
+The 1.1.0 release's own files, made by the 1.1.0 build (`git archive v1.1.0`, built with the kit, run headless with the
+mock; `Misc/quakevr/upgrade11/run11.py`, `make_fixtures.py` say how): a player's config (sparse, vr_cfg_version 224,
+bindings 3), the same session's scrambled config (every plain vr_ setting off its default), what 1.1 itself made of
+each (its clamps), and four saves (e1m1 with every weapon; armed grunts mid-fight with crates and shot-out guns; Quake's
+and AD's monsters mid-fight; AD's ad_crucial with 21 delayed monsters). `Misc/quakevr/upgrade11/fixtures.zip` (590 KB).
+
+- `bash Misc/quakevr/upgrade11_test.sh <agent>` (8 checks, ~1 min): the configs executed and migrated as at start
+  (exec, vr_migrate_config, vr_checkbindings): every line's setting as 1.1 held it or as its migration says (224 -> 227:
+  Always Run Vanilla to Run, Angle Limits to the flat Look Up/Down Limit, r_scale to vr_flat_render_scale; bindings 3 ->
+  5: the right stick kicks, the reload binds cleared, F10's old quit the third-person toggle; a flat key list gains its
+  pad button); the binds otherwise kept; each save loaded, played 60 frames and saved again: the player's inventory
+  (items, ammo, health, armour, weapon, holsters), monsters, armed grunts' guns, props and items as in 1.1; AD's
+  waiting monsters still waiting; no unknown command, missing function or error on the console. Checks: check.py.
+- Fixed: a 1.1 AD save's delayed monsters lost their "use" (AD_MonsterActivate became every ruleset's
+  VR_SF_MonsterActivate, Dwell P1b) and never appeared: pr_edict.c ed_renamedfunctions maps the old names (and the
+  Mjolnir's gone pain frames to the plain ones). Every other function a 1.1 progs stores in a field exists in 1.2
+  (the 1.1 progs.dat's value references against game_table.cpp: the rest are test helpers); every field too.
+- Fixed: twelve settings removed since 1.1 printed "Unknown command" from a 1.1 config holding them (the menu Look
+  switches of cleanup1, vr_menu_main_mods, vr_qcexec): in retiredCvars now.
+- Fixed: the 225 migration put Game Messages as Hologram back on whatever the config said (for dev configs a checklist
+  scene had turned off); that scene came after 1.1.0 and 1.2.0-beta1, the released builds at 224, so a released
+  config's 0 is the player's: kept now (his config is past 225 already).
+- Defaults: no personal value of his among the defaults changed since 1.1 (the changes equal to his values are his
+  promoted tuning: flat speed FOV, third-person FOV, tone mapping 2, gaze foveation, the flat keys, the props' slot 72,
+  the weapon offsets). Unchanged since 1.1 and worth a look: vr_height_calibration 1.646099 and the vr_handcal_*
+  values. vr_flat_chest_down (a tunable, 0 in both): his decision pending. His tunables.cfg's vr_armrun_* rows are
+  not promoted (a release has no tunables.cfg).
+- **rope_climb_test rope_short / monkey_jump** (regressed between 8dd3ed7ae and 5caf70723): the ropes merge
+  (3e90472c4, ropepush: `vr_rope_shapes` 1), not the four suspects: an empty hand met the rope along its pieces and pushed
+  it out of the grip's reach while reaching for it (both pass with `vr_rope_shapes 0`). Fix: new `vr_rope_hand_push_speed`
+  (120 units/s; Climbing page "Rope Hand Push Speed", after Everything Pushes Ropes): an empty hand (sphere or reach body,
+  not a weapon) slower than it rests against the rope. rope_climb_test 16 plays pass, rope_pump fails 238-239 of 250 with
+  or without the change and with `vr_rope_shapes 0` (not bisected); vr_rope_cut_test 17/0.
+- **climbhands case 0** (rope, 6.02 u/frame back to the grip): jumping off a rope, the let-go hold stayed in the world while
+  the body flew off. A fromGrip pin now carries its hold with the body (`Pin::body`, vr_climb.cpp): 2.31 rope, 1.77
+  ladder; 17/0.
+- **Permanent test pack "vanishing" near coop starts**: not a bug: the coop player spawns onto the pack and picks it up
+  ("You get 5 cells"). Found instead: `vr_toolgun_permanent_test` (and the Debug menu's "Test Permanent Entities", which
+  sets the folder then starts it) wrote its clean start over the shipped `quakevr/permanent/id1/e1m1.ent` when the map
+  had been loaded before `vr_toolgun_permanent_dir permanent_test` (the file's path is the map load's). Both permanent
+  tests now reload unless the loaded path is the test folder's (`testFolderLoaded`); 73/0, the shipped file untouched.
+- **Tests brought to his values**: crawl_test "stick standing" (>190: Walk's 200 since cl_alwaysrun 0); vr_adunshare_test
+  (the crossbow knight's own tuning printed, not failed: 2 keys, 1 stretch, 1 grip differ) 20/0; agrunt 231 tag 804 (his
+  promoted crossbow knight Second grip turned -40 roll: the shove keys' off hand within 4.5) 247/0.
+- **Already passing on next**: prone_test 32/0.
+- **Not done (budget)**: vr_embed_test 47 (11/1: the grunt's sword and dagger point-first kills leave the tip 34-36 units
+  off the torso 4 frames, one over the test's 3, while the body is flung ~100 units: not traced), attach_test,
+  toolgun_panel_test (its script was removed by cleanup2 7808f1573b; restorable from 7808f1573b^), beaststudio,
+  mp_dm_hostile, the flat_* failures.
+
+## Systems audit, part A: two fixes (branch agent/sysaudit, 2026-12-03)
+
+An immersive-sim style audit of armed humanoids, props/physics, holsters, items, locomotion, damage and the toolgun
+across play modes (the findings and proposals: the audit report the coordinator keeps, review/sysaudit). Fixed here:
+- **Physgun let go on put-away:** a prop held by the physgun when the toolgun is put away or its holder dies falls
+  (before: pinned in mid-air for good). The server switches weapon before the seat's view learns it, so its DragEnd came
+  from a player "holding no toolgun" and was refused; dispatch now serves DragEnd without the toolgun (serve::dragEnd
+  only ends the actor's own hold). A remote client sends that DragEnd too (it was host-only), and a DragStart releases a
+  hold never ended (pinned prop or ragdoll spring) before taking the new one. Remove's QC call runs with `self` the player
+  who fired (was EDICT_NUM(1)). Files: vr_toolact.cpp, vr_toolgun.cpp, vr_toolgun_physgun.inc, vr_toolgun_pick.inc.
+  Test: `vr_toolsync_split_test` stage "putaway" (Misc/quakevr/toolsync_split_test.sh): 13/0. Left: a client that
+  disconnects mid-hold still leaves its prop pinned.
+- **Every victim of a blast is a blast victim:** T_RadiusDamage sets IsExplosionDamage before each victim's T_Damage and
+  clears it after the loop. Before, the first victim's T_DamageDeal cleared it (a trigger_explosion later in the same
+  blast took nothing), and a victim routed past T_DamageDeal (AD's monsters) left it up, so the next bullet counted as a
+  blast (blast gore and wound). Test: `vr_systems_test 52` (vr_sysaudit_test.cpp, synchronous, any map): 2/0.
+## Cut rope ends look cut: a slanted face of lighter fibres and a short fray (branch agent/ropefray, 2026-12-03)
+
+His words: "The cut end of a rope should look slightly frayed and should look like, you know, it was cut by a blade."
+
+- **The face.** A blade's cut (vr_climbrope_cut.inc `cutFace`) is the plane it swept: its line (the hand's grip to its
+  tip, CutAsk::edge, from cutCheck) and its motion; slanted at most 55 degrees from straight across. A stab along the
+  blade, or a cut with no blade (tests' direct cuts): straight. Both parts get it: the part above at its last point, the
+  part past it (facing the other way) at its cut point (its last when turned round to hang from the far end). Ends cut
+  before stay with the part that keeps them (a rope can be cut at both ends). Server: `Rope::face[2]` (world normal out
+  of the rope, zero not cut) carried round with its end's direction each step (`carryFaces`: keeps its slant).
+- **The look (client).** QVR_SVC_CLIMBROPE flags 32/64 (first/last end cut) + the face's normal (3 shorts each). After
+  coil::Cord's rings, `appendCutEnds` (vr_climbrope.cpp) adds to the rope's own tube: the end ring slanted to the face,
+  the face as a disc (lighter, paler inner fibres: speckled fibre ends, the braid's strand seams where its grooves meet
+  the face, a darker skin round the rim), and 6 thin tapering loose fibres splaying past it (0.2-0.5 out, 1.1-2.3 radii
+  long), bent back by the end's smoothed speed and swaying a little on their own. Islands joined by rings of no radius
+  (no pixels); the uncut last end of a cut piece is rounded off. ~30 extra rings an end, no allocation (the scratch),
+  one draw as before. The tube shader (vr_gfx_gl.cpp, desktop and GLES alike): across.w packs the slant, lampDir.w the
+  ring's kind (face +-(10 + radius), fibre 2); the fragment's `cutShade`. Other tubes (chains, cords) set both 0:
+  unchanged. Chains and poles are never cut.
+- **Saves:** new entity field `rope_cut` (game_fields.h 4394, a vector: x/y each end's face as its slant in whole
+  degrees + where round its end it leans, z cut). A loaded part is `cut` again (climbable only where it hangs: before,
+  a hung cut part was climbable everywhere after a load).
+- **Test:** `vr_rope_cut_test` 27/0 (was 17): the axe's sweep now with its blade slanted 30 degrees: the rope above's
+  bottom and the loose part's top cut at 30 +-6 (31 measured), facing apart, their other ends not, their entities'
+  rope_cut the same; the strung rope's cut: straight, at the hung part's last point; then saved and loaded (save
+  `vr_rope_cut_test` in the game folder): the same number of cut ends, 30-degree faces at the same ends, still cut /
+  loose. `vr_rope_cut_test shots`: close-ups of both cut ends (hanging, then loose on the floor) before the save.
+- **Loose parts saved as they lie** (fixed; before, one lying on the floor loaded hung from its first point, every point
+  clamped to the floor under it: squashed into one point). Just before a save's snapshot (host_cmd.c ->
+  `VR_ClimbRopeBeforeSave`, `saveShapes`) each loose cut rope's points go into its entity's new string field
+  `rope_shape` ("x y z" each, tenths; game_fields.h 4397; other ropes' cleared); make() takes them back when all are
+  there (else hangs it as before). Test: after the load the loose part's points within 1 unit of where they were, and
+  the client draws it spread out with its cut end's face (27/0).

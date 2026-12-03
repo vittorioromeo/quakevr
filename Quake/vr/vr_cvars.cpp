@@ -500,13 +500,13 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // are the shipped tables (nothing differed: the archived strings were copies); an archived key or grip equal to its
 // default is dropped (his strings then empty). 225: Game Messages as Hologram back on (vr_messages_hologram 1): the
 // checklist scene vr_center_message turned it off with a "cmd" line, never put back, so the wrist's messages showed as
-// the plain log (his note vrtesthall_2026-11-22_15-36-07). 226 (optfix, OPTIONS_AUDIT.md): Ironwail's Always Run
-// "Vanilla" (cl_alwaysrun 0 with Quake's 400 forward speed) is gone, one Run/Walk row for both modes: such a config
-// runs (cl_alwaysrun 1) at 200, QuakeSpasm's. Angle Limits is gone: a narrower cl_minpitch/cl_maxpitch (Classic's 70
-// up, 80 down) becomes flat play's Look Up/Down Limit, the pitch cvars back to the full 90. 227 (flatscale,
-// OPTIONS_AUDIT.md): Ironwail's r_scale (the window's 3D view at 1/N, pixelated) is gone: the window's own render scale
-// draws it. A config's r_scale N (2 and up) becomes vr_flat_render_scale 1/N (0.25 at least) with the Nearest
-// upscaling, the same look.
+// the plain log (his note vrtesthall_2026-11-22_15-36-07); no longer done since upgrade11: see migrateConfig. 226
+// (optfix, OPTIONS_AUDIT.md): Ironwail's Always Run "Vanilla" (cl_alwaysrun 0 with Quake's 400 forward speed) is gone,
+// one Run/Walk row for both modes: such a config runs (cl_alwaysrun 1) at 200, QuakeSpasm's. Angle Limits is gone: a
+// narrower cl_minpitch/cl_maxpitch (Classic's 70 up, 80 down) becomes flat play's Look Up/Down Limit, the pitch cvars
+// back to the full 90. 227 (flatscale, OPTIONS_AUDIT.md): Ironwail's r_scale (the window's 3D view at 1/N, pixelated)
+// is gone: the window's own render scale draws it. A config's r_scale N (2 and up) becomes vr_flat_render_scale 1/N
+// (0.25 at least) with the Nearest upscaling, the same look.
 constexpr int configVersion = 227;
 // 190: vr_struggle_classes retired for the monster groups' Struggle settings: the value of its line in the config just
 // executed (VR_RetiredCvar keeps it), moved into the groups by mgroups::migrateStruggleClasses if it was custom.
@@ -1099,10 +1099,10 @@ void migrateConfig()
         const int grips = aggrip::dropDefaultEqual();
         Con_DPrintf("VR: armed grunts: %d pose keys and %d grips equal to the shipped ones dropped\n", poses, grips);
     }
-    if (from < 225)
-    {
-        Cvar_SetQuick(&vr_messages_hologram, vr_messages_hologram.default_string);
-    }
+    // (225 put vr_messages_hologram back to 1 whatever the config said, for the dev configs the checklist scene
+    // vr_center_message had turned off. Since upgrade11 (2026-12-03) it no longer does: that scene came after 1.1.0 and
+    // 1.2.0-beta1 (the released builds at 224) and went the same day, so a released config's 0 is the player's own
+    // choice, which the upgrade must keep; the dev configs it was for have all passed 225 by now.)
     if (from < 226)
     {
         if (Cvar_VariableValue("cl_alwaysrun") == 0.f && Cvar_VariableValue("cl_forwardspeed") >= 399.f)
@@ -1693,6 +1693,20 @@ constexpr const char* retiredCvars[] = {
     "vr_runsetup_halls_line", // 1: a "the start map's skill halls" line where Difficulty went
     // 2026-12-01: climbing always on (his VR note vrtutorial_2026-11-30_16-45-05; ROUND26.md "tutpanels").
     "vr_climb", // 0: no holds taken by the hands (climbing off)
+    // 2026-12-03 (upgrade11, Misc/quakevr/upgrade11_test.sh): removed since 1.1.0 without a line here; a 1.1 config
+    // holding one changed printed "Unknown command". Their behaviour is the old default's (nothing to carry over).
+    "vr_menu_big_hl", // cleanup1 (502f2442d): the menu Look switches
+    "vr_menu_big_hl_scale",
+    "vr_menu_flat_shortcuts",
+    "vr_menu_fold",
+    "vr_menu_group_tags",
+    "vr_menu_hl_fit",
+    "vr_menu_icons",
+    "vr_menu_recolor",
+    "vr_menu_vr_style",
+    "vr_runsetup_groups",
+    "vr_menu_main_mods", // optfix (f2f3140e7): the Mods screen and its main menu row
+    "vr_qcexec",         // qcprofile (3269ce885): QuakeC statement counts
 };
 
 // Settings renamed: the old name still reads and sets the new one (Cvar_FindVar asks here when a name is not found):
