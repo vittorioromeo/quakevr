@@ -24,6 +24,10 @@ constexpr int classname = 28;
 namespace qb
 {
 } // namespace qb
+// agregress: the shooter of the shot VR_AGS_Shot is weighing (its entity offset; 0 none), whose own weapons VR_AGS_Meet
+// skips. Since sysdmg (A Armed 3) a monster's shot counts on others' guns (infighting); its shot from its own muzzle met
+// its own gun and hand (near) and loosened them: armed humanoids disarmed themselves within a few shots.
+int agsShotFrom = 0;
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -711,7 +715,7 @@ void VR_AGS_Meet (glm::vec3 a, glm::vec3 b)
 			break;
 		// if(VR_AGS_Held(p))
 		t0 = qc::VR_AGS_Held (Ent (p)) != 0.0f;
-		if (t0)
+		if (t0 && (agsShotFrom == 0 || E (p)->owner.ofs () != agsShotFrom)) // (agregress: never the shooter's own)
 		{
 			// VR_AGS_MeetOne(p.owner, p, a, b);
 			qc::VR_AGS_MeetOne (E (p)->owner, Ent (p), a, b);
@@ -973,6 +977,8 @@ float VR_AGS_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float 
 	tn = G->trace_plane_normal;
 	// float stopped = FALSE;
 	stopped = 0.0f;
+	const int outerShotFrom = agsShotFrom;
+	agsShotFrom = xFrom.ofs (); // (agregress: the meet and the block below skip the shooter's own weapons)
 	// if(blocks)
 	if (blocks != 0.0f)
 	{
@@ -1049,6 +1055,7 @@ float VR_AGS_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float 
 	G->trace_fraction = tf;
 	// trace_plane_normal = tn;
 	G->trace_plane_normal = tn;
+	agsShotFrom = outerShotFrom;
 	// return stopped;
 	return stopped;
 }
@@ -1410,7 +1417,9 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 		next = E (e)->chain.ofs ();
 		// float kind = ((e.owner.flags & FL_CLIENT) && e.vr_ags_by != p && e.velocity != '0 0 0') ? VR_AGS_ProjKind(e) : -1;
 		// (sysdmg, A Armed 3: anyone's missile, a monster's too (infighting), never its own)
-		t0 = (float)((int)E (E (e)->owner)->flags & (8 | 32)) * (E (e)->owner != p);
+		// (agregress: "its own" is its holder g's: p is the weapon prop, never a missile's owner; g's own nails and flares,
+		// leaving its muzzle, shot the gun out of its hand)
+		t0 = (float)((int)E (E (e)->owner)->flags & (8 | 32)) * (E (e)->owner != g_ && E (e)->owner != p);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
