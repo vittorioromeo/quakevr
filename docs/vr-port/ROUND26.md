@@ -18170,6 +18170,7 @@ should be no manual reload button whatsoever."
   as a gun lying about (VR_Reload_PropRound; re-seating goes the in-hand way, VR_Reload_HeldFrame's bracket). Knocking
   it out by a hit stays wpnany's (VR_Reload_HitFrame). Test 45 case "magazine": 33/0 (the mock's moves made instant
   for it: vr_mock_hand_glide is timed in real time).
+## bugsweep: the 1.2.0 list's failing tests, part one (branch agent/bugsweep, 2026-12-03)
 
 ## Upgrading from 1.1: its config and saves in 1.2 (branch agent/upgrade11, 2026-12-03)
 
@@ -18200,6 +18201,45 @@ and AD's monsters mid-fight; AD's ad_crucial with 21 delayed monsters). `Misc/qu
   the weapon offsets). Unchanged since 1.1 and worth a look: vr_height_calibration 1.646099 and the vr_handcal_*
   values. vr_flat_chest_down (a tunable, 0 in both): his decision pending. His tunables.cfg's vr_armrun_* rows are
   not promoted (a release has no tunables.cfg).
+- **rope_climb_test rope_short / monkey_jump** (regressed between 8dd3ed7ae and 5caf70723): the ropes merge
+  (3e90472c4, ropepush: `vr_rope_shapes` 1), not the four suspects: an empty hand met the rope along its pieces and pushed
+  it out of the grip's reach while reaching for it (both pass with `vr_rope_shapes 0`). Fix: new `vr_rope_hand_push_speed`
+  (120 units/s; Climbing page "Rope Hand Push Speed", after Everything Pushes Ropes): an empty hand (sphere or reach body,
+  not a weapon) slower than it rests against the rope. rope_climb_test 16 plays pass, rope_pump fails 238-239 of 250 with
+  or without the change and with `vr_rope_shapes 0` (not bisected); vr_rope_cut_test 17/0.
+- **climbhands case 0** (rope, 6.02 u/frame back to the grip): jumping off a rope, the let-go hold stayed in the world while
+  the body flew off. A fromGrip pin now carries its hold with the body (`Pin::body`, vr_climb.cpp): 2.31 rope, 1.77
+  ladder; 17/0.
+- **Permanent test pack "vanishing" near coop starts**: not a bug: the coop player spawns onto the pack and picks it up
+  ("You get 5 cells"). Found instead: `vr_toolgun_permanent_test` (and the Debug menu's "Test Permanent Entities", which
+  sets the folder then starts it) wrote its clean start over the shipped `quakevr/permanent/id1/e1m1.ent` when the map
+  had been loaded before `vr_toolgun_permanent_dir permanent_test` (the file's path is the map load's). Both permanent
+  tests now reload unless the loaded path is the test folder's (`testFolderLoaded`); 73/0, the shipped file untouched.
+- **Tests brought to his values**: crawl_test "stick standing" (>190: Walk's 200 since cl_alwaysrun 0); vr_adunshare_test
+  (the crossbow knight's own tuning printed, not failed: 2 keys, 1 stretch, 1 grip differ) 20/0; agrunt 231 tag 804 (his
+  promoted crossbow knight Second grip turned -40 roll: the shove keys' off hand within 4.5) 247/0.
+- **Already passing on next**: prone_test 32/0.
+- **Not done (budget)**: vr_embed_test 47 (11/1: the grunt's sword and dagger point-first kills leave the tip 34-36 units
+  off the torso 4 frames, one over the test's 3, while the body is flung ~100 units: not traced), attach_test,
+  toolgun_panel_test (its script was removed by cleanup2 7808f1573b; restorable from 7808f1573b^), beaststudio,
+  mp_dm_hostile, the flat_* failures.
+
+## Systems audit, part A: two fixes (branch agent/sysaudit, 2026-12-03)
+
+An immersive-sim style audit of armed humanoids, props/physics, holsters, items, locomotion, damage and the toolgun
+across play modes (the findings and proposals: the audit report the coordinator keeps, review/sysaudit). Fixed here:
+- **Physgun let go on put-away:** a prop held by the physgun when the toolgun is put away or its holder dies falls
+  (before: pinned in mid-air for good). The server switches weapon before the seat's view learns it, so its DragEnd came
+  from a player "holding no toolgun" and was refused; dispatch now serves DragEnd without the toolgun (serve::dragEnd
+  only ends the actor's own hold). A remote client sends that DragEnd too (it was host-only), and a DragStart releases a
+  hold never ended (pinned prop or ragdoll spring) before taking the new one. Remove's QC call runs with `self` the player
+  who fired (was EDICT_NUM(1)). Files: vr_toolact.cpp, vr_toolgun.cpp, vr_toolgun_physgun.inc, vr_toolgun_pick.inc.
+  Test: `vr_toolsync_split_test` stage "putaway" (Misc/quakevr/toolsync_split_test.sh): 13/0. Left: a client that
+  disconnects mid-hold still leaves its prop pinned.
+- **Every victim of a blast is a blast victim:** T_RadiusDamage sets IsExplosionDamage before each victim's T_Damage and
+  clears it after the loop. Before, the first victim's T_DamageDeal cleared it (a trigger_explosion later in the same
+  blast took nothing), and a victim routed past T_DamageDeal (AD's monsters) left it up, so the next bullet counted as a
+  blast (blast gore and wound). Test: `vr_systems_test 52` (vr_sysaudit_test.cpp, synchronous, any map): 2/0.
 ## Cut rope ends look cut: a slanted face of lighter fibres and a short fray (branch agent/ropefray, 2026-12-03)
 
 His words: "The cut end of a rope should look slightly frayed and should look like, you know, it was cut by a blade."

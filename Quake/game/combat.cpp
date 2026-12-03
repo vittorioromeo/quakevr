@@ -7843,6 +7843,10 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 					{
 						// VR_Hit_BeginAs(QVR_HITKIND_SPLASH, FALSE);
 						qc::VR_Hit_BeginAs (G->QVR_HS_RIGHT_HIP_HOLSTER_, G->cVR_OffHand);
+						// (sysaudit: set for each victim: T_DamageDeal clears it, so a trigger_explosion after the first
+						// victim was never hurt; one routed past T_DamageDeal (AD's) left it set for the next bullet,
+						// which then counted as a blast)
+						G->IsExplosionDamage = 1.0f;
 						// if(VR_IsShambler(head))
 						t0 = qc::VR_IsShambler (Ent (head)) != 0.0f;
 						if (QI (t0))
@@ -7866,6 +7870,7 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 		head = E (head)->chain.ofs ();
 	}
 	// }
+	G->IsExplosionDamage = 0.0f; // (sysaudit: the blast over, nothing after it counts as one)
 	// vr_hl_blast_depth = vr_hl_blast_depth - 1;
 	G->vr_hl_blast_depth = G->vr_hl_blast_depth - 1.0f;
 	// VR_Highlight_Blast(inflictor, attacker, vr_hl_kills - hlKills);

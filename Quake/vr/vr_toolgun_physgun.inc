@@ -290,9 +290,18 @@ qvr::toolact::Result qvr::toolact::serve::dragStart(const Action& a)
         return {};
     }
     edict_t* e = EDICT_NUM(a.num);
-    *sd        = {};
-    sd->num    = a.num;
-    sd->prop   = isRigidProp(e);
+    // A hold this player never let go of (its DragEnd lost): released first, not forgotten pinned or on its spring.
+    if (sd->num && sd->prop && sd->num < qcvm->num_edicts && !EDICT_NUM(sd->num)->free)
+    {
+        box3d::setPinned(sd->num, false);
+    }
+    else if (sd->num && sd->ragdoll)
+    {
+        box3d::physgunRagdollRelease(actorSlot(), glm::vec3{0.f});
+    }
+    *sd      = {};
+    sd->num  = a.num;
+    sd->prop = isRigidProp(e);
     if (sd->prop)
     {
         box3d::setPinned(a.num, true);
