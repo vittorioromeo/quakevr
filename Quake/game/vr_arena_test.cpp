@@ -13616,6 +13616,15 @@ void VR_AT15_Begin ()
 		qc::VR_AT_End ();
 		return;
 	}
+	// arenafix (2026-12-04): its places are vrarena's (the tower tops and the wall walk up at 256, wave 3's supplies
+	// among them); on vrtesthall with vr_arena 1 it ran and failed those two checks: one clear failure instead.
+	if (QCPP_SNE (G->mapname, qstr::vrarena))
+	{
+		qc::VR_AT_Check (0.0f,
+		                 Str (PR_SetEngineString ("test 15 needs vrarena (its tower tops and wall walk), not this map")));
+		qc::VR_AT_End ();
+		return;
+	}
 	// vr_at15_state = 0;
 	G->vr_at15_state = 0.0f;
 	// vr_at15_n = 0;
