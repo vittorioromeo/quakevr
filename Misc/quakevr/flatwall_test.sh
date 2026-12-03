@@ -61,9 +61,10 @@ awk -v l=$LIMIT '$6 > l { printf "    over: w %s yaw %s pitch %s %s %s %.1f cm\n
 # there, a pose the tilt stands up stays in hipfire, and its free hand lets go as hipfire's does. So of the two-handed
 # sighted holds (tilt off, every one sighted), the ones still sighted with the tilt keep the hold, and every other one is
 # a sight that waits. 2026-11-07: of 24 (weapons 8, 9, 10, 12, 16, 28), 6 kept sighted (8, 9, 16 at 45 degrees and
-# looking up), 18 wait; with vr_flat_wall_block_ads 0 all 24 sighted, every hold kept.)
+# looking up), 18 wait; with vr_flat_wall_block_ads 0 all 24 sighted, every hold kept. bugsweep3: the two-handed melee
+# weapons (3, 13, 17: no sights at all, "no") are not sighted holds and are left out; the AD guns (20-25) are counted.)
 read -r kept lost waits other <<<"$(paste -d' ' "$HERE/scratch/flatwall_a_off.txt" "$HERE/scratch/flatwall_a_on.txt" | awk '
-  $4 == "ads" && $5 == "held+hotspot" { if ($14 == "on") { if ($12 == "held+hotspot") k++; else l++ } else if ($14 == "waits") w++; else o++
+  $4 == "ads" && $5 == "held+hotspot" && $7 != "no" { if ($14 == "on") { if ($12 == "held+hotspot") k++; else l++ } else if ($14 == "waits") w++; else o++
     if ($7 != "on") o++ }
   END { printf "%d %d %d %d", k + 0, l + 0, w + 0, o + 0 }')"
 letgo=$(paste -d' ' "$HERE/scratch/flatwall_a_off.txt" "$HERE/scratch/flatwall_a_on.txt" | awk '$4 == "hip" && $5 == "held+hotspot" && $12 == "held" { n++ } END { print n + 0 }')
