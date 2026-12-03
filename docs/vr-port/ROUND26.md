@@ -19699,6 +19699,29 @@ flatscreen, with its screenshot and info.
 - `Quake/vr/vr_adgunart.cpp` / `Quake/vr/vr_adguns.hpp`: added `defenderModel = "progs/vr_addefender.mdl"` and wired `adguns::Defender` (`#adv3`) in `ownModelFile` (automatically loading both `vr_addefender.mdl` and `vr_addefender.mdl_0_norm.png`).
 - `quakevr/scenarios/ad_defender_shotgun.txt`: inspection scenario spawning an enforcer and a grunt holding the Defender's Shotgun plus one in the player's hand (`vr_ad_test 76`).
 - Verified: `build.sh mp` `built` (`clang-format` + `qvr_checks` + `genguard`); `vr_scenario validate` (`ad_defender_shotgun`: `SCNOK`, 374 files, 0 with errors); `vr_multiview_check` (`100 passed, 0 failed`); visual verification sheet `scratch/addefendermodel_views.png` (caught and fixed bore-cap intersection, palette pink specks, and non-planar wrist face in-game).
+## Flat rope climb with the spear: the off hand leaves the pole for the rope (branch agent/flatspear, 2026-12-04)
+
+His flat note: "If I climb a rope while holding a spear/lance, the off-hand stays on the spear instead of grabbing the
+rope" (flatrope could not reproduce it: its walk-ins never took a rope).
+
+- Repro: vr_climbhands_test case 3 (vrropes, flat): the spear (`vr_test_give_wid 13; vr_test_give_flags 11520; impulse 149`)
+  in both hands, walked into the rope as case 0's launcher. The server's climb and climb::drawnShare were right (the off
+  hand "on" the rope), but the drawn off hand was 17.4 units off its hold, on the pole (the launcher: 3.8). The flatrope
+  test diff hung only because its new case shifted the ladder cases' numbers without moving the map split (fixed:
+  firstLadderCase).
+- Causes and fixes: (1) vr_view_hands.cpp's flat pole pose took `onPole = max(gripBlend, flatsight::pinShare)`; gripBlend
+  is eased off by the hand's share on a hold, the pin's share was not, so poleShaftGrip pulled the hand back onto the
+  shaft: the pin's share now times (1 - climb::drawnShare) (and VR's FREE_POLE shaft grip, poleK, the same, as a guard).
+  (2) flatsight's grip pin itself stayed at full while the hand held the rope (11 units off still): gripWanted is now
+  false while climb::holding(helping), so the pin eases off at gripEase and back after (twohand already let go:
+  helperFree). (3) Back onto the pole after the jump the hand snapped 4.2 units along the shaft on the frame vr_twohand's
+  hold came full (it did before the fix too): the pin's turn onto the grip was weighted (pinTurn - realBlend) /
+  (1 - realBlend), whole until the hold's last frame and then dropped; now pinTurn - realBlend, handing over smoothly.
+- Same as other two-handers: the main hand keeps the spear, held one-handed while the off hand climbs (the launcher's way).
+- Tests: climbhands_test.sh 2/0 (vrropes 17/0 with the new case 3: the off hand 3.x units from its palm's place on the
+  rope, hanging, new check for every two-handed case; back on the pole at most 0.37 units a frame; vrtesthall 9/0, cases
+  renumbered 4-5); `vr_climbhands_test <case> shots` takes a screenshot hanging. flattwohand_test 16/0. Before/after:
+  review/flatspear/flat_rope_spear_before_after.png; flatprocreload base 61/4 (the same 4 fail without this change: fire x2, magempty_sng, magfire_ng); flatmelee4 9/0; rope_climb_test rope_climb/rope_hands/pole_hands pass; vr_rope_flat_test 13/0. Scene flat_rope_spear.
 
 
 ## Dying armed humanoids hold their gun, fire last shots, then let go (deathgun) (branch agent/deathgun, 2026-12-04)
