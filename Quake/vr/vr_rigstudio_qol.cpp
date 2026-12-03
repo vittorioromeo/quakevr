@@ -283,10 +283,11 @@ struct Qol
     int shotN{0}, shotI{-1}, shotWait{0};
     // (rigauto2's `vr_rigstudio_qol measure`: 1 the scan before, 2 Fix All Big kept, 3 the scan after; 0 none)
     int        measure{0};
-    za::String afterScan; // (`vr_rigstudio_qol afterscan <commands>`: run once the next scan ends: its screenshots)
-    int        scanClassI{0}, scanPoseI{0}, scanPhase{0}, scanWait{0}, scanOnly{-1}, scanCount{0};
-    int        scanPoses[agpose::NumPoses]{};
-    int        scanNp{0};
+    za::String afterScan,
+        afterFix; // (`vr_rigstudio_qol afterscan <commands>`: run once the next scan ends: its screenshots)
+    int scanClassI{0}, scanPoseI{0}, scanPhase{0}, scanWait{0}, scanOnly{-1}, scanCount{0};
+    int scanPoses[agpose::NumPoses]{};
+    int scanNp{0};
     // Jump to: the pose wanted once the subject holds the kind and class
     int                  jumpKind{-1}, jumpClass{-1}, jumpPose{-1}, jumpPhase{0}, jumpWait{0};
     Modal                modal;
@@ -1043,6 +1044,25 @@ void liveProblems()
     }
 }
 
+// `vr_rigstudio_qol afterscan|afterfix <a,b,c>`'s commands run (once: the next scan's or Auto-Fix's end; the
+// screenshots of review/rigauto2). Split by commas: a run's script line has no semicolons inside a command.
+void runAfter(za::String& after)
+{
+    if (!after.cStr()[0])
+    {
+        return;
+    }
+    char cmds[256];
+    q_strlcpy(cmds, after.cStr(), sizeof(cmds));
+    for (char* c = cmds; *c; c++)
+    {
+        *c = *c == ',' ? ';' : *c;
+    }
+    Cbuf_AddText(cmds);
+    Cbuf_AddText("\n");
+    after = za::String{};
+}
+
 void scanStart(int onlyClass)
 {
     q.grid       = true;
@@ -1078,19 +1098,7 @@ void scanEnd()
     const Summary s = summarize();
     say(va("scan: %d keys measured, %d keys with problems, %d big", q.scanCount, s.keys, s.bigAll));
     Con_Printf("rigqol scan: %d keys measured, %d with problems\n", q.scanCount, s.keys);
-    if (q.afterScan.cStr()[0])
-    {
-        // (its commands split by commas: a run's script line has no semicolons inside a command)
-        char cmds[256];
-        q_strlcpy(cmds, q.afterScan.cStr(), sizeof(cmds));
-        for (char* c = cmds; *c; c++)
-        {
-            *c = *c == ',' ? ';' : *c;
-        }
-        Cbuf_AddText(cmds);
-        Cbuf_AddText("\n");
-        q.afterScan = za::String{};
-    }
+    runAfter(q.afterScan);
 }
 
 // One step of a scan a frame: the class's grid spawned (server), each of its keys held, settled, measured.
@@ -1879,6 +1887,7 @@ void fixFinish()
     }
     f.i         = -1;
     q.holdSince = host_framecount;
+    runAfter(q.afterFix);
 }
 
 // The preview's result laid on (one undo step), or dropped.
@@ -3663,9 +3672,9 @@ void qol_f()
     {
         q.showProblems = arg(2) != 0;
     }
-    else if (!ZA_STRCMP(a, "afterscan") && Cmd_Argc() > 2)
+    else if ((!ZA_STRCMP(a, "afterscan") || !ZA_STRCMP(a, "afterfix")) && Cmd_Argc() > 2)
     {
-        q.afterScan = za::String{Cmd_Argv(2)};
+        (!ZA_STRCMP(a, "afterscan") ? q.afterScan : q.afterFix) = za::String{Cmd_Argv(2)};
     }
     else if (!ZA_STRCMP(a, "measure"))
     {
@@ -3761,7 +3770,7 @@ void qol_f()
     else
     {
         Con_Printf(
-            "vr_rigstudio_qol scan [class] | scandump [class] | hold <class> <pose> [phase] | autofix | fixbig [apply] | apply | discard | summary | measure | problems 0|1 | afterscan <a,b,c> | filter kind|class|issue|group|small|cosmetic <n> | ghost [0 shipped|1 before the edit|2 previous key|3 another kind] | ab | grid 0|1 | "
+            "vr_rigstudio_qol scan [class] | scandump [class] | hold <class> <pose> [phase] | autofix | fixbig [apply] | apply | discard | summary | measure | problems 0|1 | afterscan|afterfix <a,b,c> | filter kind|class|issue|group|small|cosmetic <n> | ghost [0 shipped|1 before the edit|2 previous key|3 another kind] | ab | grid 0|1 | "
             "ortho 0|1 | isolate 0|1 | step kind|class|key <-1|1> | class <n> | nudge x y z | snapshot save|restore <name>\n");
     }
 }
