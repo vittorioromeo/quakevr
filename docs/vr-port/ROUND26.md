@@ -19514,3 +19514,32 @@ turn, no arm or leg motion); they should turn a bit with the blow and flail, mor
   arena 20/0; targeted agrunt batch: only 258 fails (known). climb_test hknight (pull, drop, hit) fails, and fails
   the same on bd93f50f8^1 (before staggerbal): not staggerbal's.
 - Not done (budget): the enforcer's off hand ~20 u short of its second grip, the step-off slide (5.4 u).
+
+## offhandreach: the off hand back on the grip (branch agent/offhandreach, 2026-12-04)
+His ask (left open by staggerbal/ragflail): a staggered two-handed humanoid's off hand lands on the gun's second grip
+once steady; the enforcer's lip-step slide 5.4 -> ~4 u.
+- Why it fell short: (1) the gun arm's carry goal aimed its hand at a point ahead of its own shoulder, with the gun's
+  line left as it was, so the grip lay 1.0-1.9 of an off arm from the off shoulder; (2) the crossbow knight aims
+  (ragfire) as it staggers: the aim's goal (priority 1) held its gun arm out at 0.95 of its length, so the carry goal
+  never got the arm's bones; (3) the stance it stood in is no guide: its animation's off hand hangs off the grip (the
+  enforcer's 0.55 m from it).
+- Now (vr_ragactive.cpp staggerBalance, staggerGripPlace): as it goes back for the grip, a place is picked in its
+  shoulders' frame (its chest twists against its hips): the gun's line turned from ahead towards its off side as
+  little as will do, its grip low ahead of its off shoulder and in towards its middle as far as its off arm reaches,
+  its gun hand within its own reach and ahead of its chest. A gun on a hand bone (enforcer, crossbow knight) is turned
+  onto that line by a Gun goal (its old wheeling Hand goal on that arm dropped, it kept the bones); one on the forearm
+  (grunt) follows by a Hand goal. Once its path is run its gun hand is eased towards the off hand
+  (`staggerGripShiftTime` 0.12 s, at most 0.4 of its arm): the off hand's goal pulls the gun arm. Aimed, the aim holds
+  its gun hand nearer (`Aim::holdNear`, one line in raggoals aimGoals: 0.95 -> the share that puts the grip within the
+  off arm's reach, at least 0.4) while it regrips.
+- Numbers (steady one-hand shove, seed 7, its hand off the grip as it recovers; before -> after): grunt 13.3 -> 4.9 u,
+  crossbow knight 23.5 -> 4.7 u, enforcer 19.0 -> 11.5 u.
+- The enforcer's limit: its shoulders are 0.76 m apart on 0.51 m arms and both upper arms sit at their 30-degree cone
+  (OHR diagnostics: gun 29/30, off 29-30/30) as they reach in; with `vr_ragdoll_limits_arms 2` (60 degrees) it still
+  ends 10.3 u off (the arms at their cones again). Getting it closer needs the rig's shoulder (a clavicle, or a wider
+  cone forward) rather than goals.
+- Test: `stagger_test.sh regrip` checks the landing (steady: within 6 u, the enforcer 13) and adds the crossbow
+  knight: 6 PASS. Strips: review/offhandreach/<scene>_regrip.png (shoved, flailing, back on the grip, recovered).
+- Not done: the enforcer's lip-step slide (5.1 u a step now, gap 1.5/5.9). Tried: `staggerLandWait` 0.15 -> 0.08 s:
+  slide 4.8 but gap most 5.9 -> 12.1 (worse); the anchor cap 5 -> 8 m/s: no change (the slide is not the anchor's
+  limit). It needs a per-frame trace of which foot slides and when.
