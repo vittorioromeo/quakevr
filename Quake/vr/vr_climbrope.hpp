@@ -63,6 +63,9 @@ void shot(const glm::vec3& start, const glm::vec3& end, const glm::vec3& velocit
 
 // Whether `classname` is a rope's (vr_rope, vr_chain) or a climbing pole's (vr_pole, ropes7: a static rope).
 [[nodiscard]] bool isRopeClass(const char* classname);
+// (sysprefs2, A Loco 9) Entity `e` has the climbing capability (its vr_climbable, set at spawn; a save from before it:
+// isRopeClass). The server's VM current.
+[[nodiscard]] bool climbable(edict_t* e);
 
 // Client: rope entity `num`'s points as last received (0: none yet), its top in `top` (vr_toolgun_permanent_loadtest).
 [[nodiscard]] int clientPoints(int num, glm::vec3& top);

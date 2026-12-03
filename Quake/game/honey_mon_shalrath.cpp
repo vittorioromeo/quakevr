@@ -86,6 +86,8 @@ void shalrath_start ()
 		Ent (n).set (&qfields::th_missile, G->shal_attack1);
 		// n.th_vrshove = shal_shove1; // (VR: up close, vr_enemyshove.qc)
 		Ent (n).set (&qfields::th_vrshove, G->shal_shove1);
+		// n.vr_eshove_kind = VR_ESHOVE_VORE; // (syshands2: the vore's shove, vr_enemyshove.cpp; was its classname)
+		Ent (n).set (&qfields::vr_eshove_kind, 1.0f);
 		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{

@@ -368,7 +368,8 @@ float VR_DRP_PvpApplies (Ent g_, float blowhand)
 	// float wid = VRGetEntWeapon(g, blowhand - 1);
 	t4 = blowhand - 1.0f;
 	wid = (E (g_)->weapon * (t4 != G->cVR_OffHand)) + (E (g_)->weapon2 * (t4 == G->cVR_OffHand));
-	// float at = handlineat(g, blowhand - 1, 0); // (kept while his hands are tracked: a flat-screen swing has none)
+	// float at = handlineat(g, blowhand - 1, 0); // (kept while his hands are tracked or posed: VR, bots and flat-screen play,
+	// whose button swings pose the hand along the swing: syshands2, vr_systems_test 74)
 	at = bi::handlineat (g_, blowhand - 1.0f, 0.0f);
 	// if(VR_AG_Class(wid) != VR_AG_CLASS_MELEE || wid == WID_CHAINSAW || at < 0 || time - at > VR_DRP_LOOKBACK ||
 	t4 = qc::VR_AG_Class (wid) != 1.0f;

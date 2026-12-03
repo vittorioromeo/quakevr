@@ -1123,6 +1123,7 @@ void VR_SysTest_Frame ()
 	qc::VR_HoldPointTest_Frame (); // (vr_holdpoint_test.cpp: 45's frames)
 	qc::VR_MpWpnHandsTest_Frame (); // (vr_mpwpnhands_test.cpp: 47's frames)
 	qc::VR_BladePropTest_Frame (); // (vr_bladeprop_test.cpp: 56's frames)
+	qc::VR_SysHands2Test_Frame (); // (vr_syshands2_test.cpp: 72-75's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_systems_test);
 	// if(!ask)
@@ -1241,10 +1242,45 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_SysWeapTest_Start ();
 	}
+	// if(ask == 76) // sysweap2: one loader for guns nobody holds: a lying revolver, super shotgun, magazine, bayonet (vr_sysweap2_test.cpp)
+	if (ask == 76.0f)
+	{
+		qc::VR_SysWeap2Test_Start ();
+	}
 	// if(ask == 71) // syshands: every weapon's hands answers from weapons.txt's hands/melee keys (vr_syshands_test.cpp: synchronous)
 	if (ask == 71.0f)
 	{
 		qc::VR_SysHandsTest_Start ();
+	}
+	// if(ask == 72) // syshands2: the wind-up guard reads the player who threatens most (vr_syshands2_test.cpp)
+	if (ask == 72.0f)
+	{
+		qc::VR_SysHands2Test_Start (72.0f);
+	}
+	// if(ask == 73) // syshands2: an armed NPC's reload time from weapons.txt's ag_reload (vr_syshands2_test.cpp)
+	if (ask == 73.0f)
+	{
+		qc::VR_SysHands2Test_Start (73.0f);
+	}
+	// if(ask == 74) // syshands2: a flat button swing's hand lines read by the directional parry (vr_syshands2_test.cpp)
+	if (ask == 74.0f)
+	{
+		qc::VR_SysHands2Test_Start (74.0f);
+	}
+	// if(ask == 75) // syshands2: the vore's shove kind a field, not its classname (vr_syshands2_test.cpp)
+	if (ask == 75.0f)
+	{
+		qc::VR_SysHands2Test_Start (75.0f);
+	}
+	// if(ask == 77) // sysitems: party-aware loot, one powerup table, a weapon walked over with both hands busy (vr_sysitems_test.cpp: synchronous)
+	if (ask == 77.0f)
+	{
+		qc::VR_SysItemsTest_Start ();
+	}
+	// if(ask == 78) // sysitems: the headset's let-go at a holster through VR_Hand_StowAt (vr_sysitems_vr_test.cpp: synchronous)
+	if (ask == 78.0f)
+	{
+		qc::VR_SysItemsVrTest_Start ();
 	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))
