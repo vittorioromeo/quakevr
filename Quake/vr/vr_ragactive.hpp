@@ -460,10 +460,11 @@ struct Stagger
     za::Array<glm::vec3, 2> footWas{};
     bool                    measured{false};
     // Its balance (staggerbal, RAGDOLL_GOALS.md "Stagger balance"): each planted leg's reach worked from where its hip
-    // should be (its hip as high over that foot as it stood, less its crouch: hipAt, hipSet), so a sagging hip is pushed
-    // back up by its legs rather than followed; each hip's height over its foot as it stood (hipOver); each foot's end
-    // over the floor as it stood (sole: its steps put it down that high over the floor where they land); its feet's
-    // mean height as it stood (feetZ0) and the floor's rise under them since, eased (rise: its pin follows the floor).
+    // should be (its hip as high over that foot as it stood, less its crouch: hipAt, hipSet), so a sagging hip is
+    // pushed back up by its legs rather than followed; each hip's height over its foot as it stood (hipOver); each
+    // foot's end over the floor as it stood (sole: its steps put it down that high over the floor where they land); its
+    // lower foot as it stood (feetZ0) and the floor's rise under its lower planted foot since, eased (rise: its pin
+    // follows the floor).
     za::Array<glm::vec3, 2> hipAt{};
     za::Array<bool, 2>      hipSet{};
     za::Array<float, 2>     hipOver{}, sole{};

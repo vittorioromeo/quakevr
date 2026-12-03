@@ -1737,7 +1737,7 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
 void staggerGround(StaggerWork& w, State& s, const Parts& p, const Context& c)
 {
     Stagger& g     = *w.g;
-    float    feetZ = 0.f, gap = 1e30f, drop = 1e30f;
+    float    feetZ = 1e30f, gap = 1e30f, drop = 1e30f;
     int      feet = 0;
     for (int leg = 2; leg < 4; leg++)
     {
@@ -1746,7 +1746,7 @@ void staggerGround(StaggerWork& w, State& s, const Parts& p, const Context& c)
         {
             continue;
         }
-        feetZ += g.footAt[i].z;
+        feetZ = za::min(feetZ, g.footAt[i].z); // (the lower foot: a foot stepped down a stair lets it down, its other knee bends)
         feet++;
         const float len = limbLength(s, p, leg);
         if (leg != g.stepLeg)
@@ -1766,7 +1766,7 @@ void staggerGround(StaggerWork& w, State& s, const Parts& p, const Context& c)
             gap                 = f > -1e29f ? za::min(gap, end.z - f - g.sole[i]) : gap;
         }
     }
-    const float riseTo = feet > 0 ? feetZ / static_cast<float>(feet) - g.feetZ0 : g.rise;
+    const float riseTo = feet > 0 ? feetZ - g.feetZ0 : g.rise;
     g.rise += (riseTo - g.rise) * (1.f - za::exp(-c.dt / staggerRiseTime));
     // (Its pin let down as far as its best-placed planted leg needs to reach its foot: a wide stride lowers its hips,
     // no hanging from its pin with its feet off the floor. Not lower than staggerDropMost of its height.)
@@ -4555,7 +4555,7 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
         g.lift = glmv(b3Body_GetPosition(p.body[0])) - (s.origin + s.turn * (pos0 * p.k));
     }
     float footZ = 1e30f;
-    float feetZ = 0.f;
+    float feetZ = 1e30f;
     int   feet  = 0;
     for (int leg = 2; leg < 4; leg++)
     {
@@ -4574,11 +4574,11 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
             const float f = info.floorBelow ? info.floorBelow(g.planted[i] + glm::vec3{0.f, 0.f, 0.5f * len}, 1.5f * len)
                                             : -1e30f;
             g.sole[i] = f > -1e29f ? za::clamp(g.planted[i].z - f, -0.3f * len, 0.25f * len) : 0.f;
-            feetZ += g.planted[i].z;
+            feetZ     = za::min(feetZ, g.planted[i].z);
             feet++;
         }
     }
-    g.feetZ0 = feet > 0 ? feetZ / static_cast<float>(feet) : pelvis.z;
+    g.feetZ0 = feet > 0 ? feetZ : pelvis.z;
     g.height = footZ < 1e29f ? za::max(pelvis.z - footZ, 0.1f) : 0.5f;
     // The shove: its pelvis on at the pin's first speed, its top pushed harder (by its height: the feet none).
     const float v0 = 2.f * g.travel / g.time;
