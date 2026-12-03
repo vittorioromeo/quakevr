@@ -67,6 +67,25 @@ bool                           setStandIn(cvar_t* var, const char* value);
 
 [[nodiscard]] float value(int slot, Key key);
 
+// How many hands the weapon of `slot` takes (weapons.txt's `hands` and `melee` keys, vr_weapons.inc; archive notes:
+// docs/vr-port/ROUND26.md, "syshands"): the one answer the headset's two-hand grip (vr_twohand.cpp), flat play
+// (vr_flatplay.cpp oneHandOnly, meleeIn) and, through the same keys, the game code (vr_weaponutil.cpp VR_WeaponHands:
+// a stuck blade's two-hand join, the armed grunts' pairing) read. Two-Handed: Not Allowed (`2h_mode` 2, the Weapon
+// Offsets menu's) counts as OneOnly. No slot: Any, not melee.
+enum class Hands : int
+{
+    Any         = 0, // one hand, a second may help; never one of a grunt's pair (the flare gun, the spear)
+    OneOnly     = 1, // one hand, a second never joins (the empty hand)
+    TwoRequired = 2, // both hands on it, never paired (the rocket launcher, the hammers, the chainsaw)
+    Pairable    = 3, // one hand, a second may help, and a grunt may carry two (guns with guns, blades with blades)
+};
+struct HandsInfo
+{
+    Hands hands = Hands::Any;
+    bool  melee = false; // a blade or a blunt weapon (swung: flat play's melee stance, a grunt pairs it with another)
+};
+[[nodiscard]] HandsInfo hands(int slot);
+
 // A first start (no saved config): its settings are the defaults, of this version (no migration to run on them).
 void markCurrent();
 

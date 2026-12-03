@@ -2316,14 +2316,10 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
     // until it has happened) and E's force grab with it (vr_flatfgrab.cpp: off the grip smoothly, palm out, back after
     // the pull). The same list as twohand's canGrab. A free hand holding anything (a prop, an item, a torch: his note
     // 2026-11-10) never goes to the grip: the gun is held one-handed (emptyHand: no stance either), as dual wielding.
-    st().gripWanted = carryToGrip && !flatplay::punching(st().helping) && !flatplay::shoving(st().helping) &&
-                      !flatreload::busy(st().holding) && !flatgrenade::letsGo(st().holding, st().helping) &&
-                      !flatswap::gripBlocked() && !flatfgrab::busy(st().helping) && !flatattach::busy(st().helping) &&
-                      (!flatprocreload::busy(st().helping) || flatprocreload::freesForGrip(st().helping)) &&
+    // (syshands: the list is flatplay::freeHandBusy, twohand's too.)
+    st().gripWanted = carryToGrip && !flatplay::freeHandBusy(st().holding, st().helping) &&
                       !flatplay::holdsThing(st().helping) &&
-                      flatplay::bladeShare(st().holding) <= 0.f && // (the guard's blade grip takes it: flatplay::bladePin)
-                      !flatswim::freesHand() &&                    // (swimming: the free hand swims, vr_flatswim.cpp)
-                      !flatreload::dualPlan(); // (a dual reload's plan: one-handed till both guns are back, rsdual)
+                      flatplay::bladeShare(st().holding) <= 0.f; // (the guard's blade grip takes it: flatplay::bladePin)
     // A grip no pose carries the free hand to (a melee weapon's hs1 up the handle: the axe's, Mjolnir's, the super axe's;
     // carryToGrip false) that vr_twohand holds anyway, taken at a swing's end: held, the pose is pinned on it as a gun's
     // free hand is (before 2026-11-10 it was left hanging, the hand not drawn on the handle). When it lets go -- E's force
