@@ -613,7 +613,7 @@ void removeTarget(int num, bool quiet)
     (void)permanent::removing(num); // (a permanent one taken out of the map's companion file too)
     box3d::toolForget(num);
     pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(EDICT_NUM(1));
+    pr_global_struct->self = EDICT_TO_PROG(actorPlayer()); // (the player who fired, not player 1)
     G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
     PR_ExecuteProgram(fn);
     if (!quiet)

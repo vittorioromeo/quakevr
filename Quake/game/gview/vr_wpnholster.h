@@ -31,9 +31,7 @@ struct qgv_vr_wpnholster
 	float FL_CLIENT_; // 620
 	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
 	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[1];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
+	int _623[3];
 	float FL_ONGROUND_; // 626
 	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
 	int _628[1];
