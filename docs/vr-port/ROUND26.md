@@ -19136,6 +19136,29 @@ fought on with a melee pickup: far fewer shots.
   grunt now rises elsewhere ("rises through its get-up after 4.7 s"), so the spot is no longer its rise spot: the test
   should stand him on the grunt's own spot (a QC hook), not done.
 - **vr_seat_test: not looked at** (out of budget).
+## staggerbal: staggered humanoids keep their balance (branch agent/staggerbal, 2026-12-04)
+Design and numbers: RAGDOLL_GOALS.md section 6, "Stagger balance". A planted leg's knee is worked from where its hip
+should be (it bears the weight; the beaten grunt's 54% sag at its 2nd step was this), steps put down where they got to
+at the floor's height there, the pin follows the lower foot's floor and lets down for a wide stride, longer carry-sized
+strides, a steady one's stance widening, and its torso counter-lean, level head and wheeling free arms as raggoals goals.
+New tunables (Debug > Ragdoll Tool > Stagger and Balance): Legs Bear Weight (`vr_ragdoll_active_stagger_legs` 1.5),
+Stride (`..._stride` 1.3), Counter-Lean (`..._counterlean` 18), Head Steady (`..._head` 0.5). Readout: the `gait:` line's
+`gap` (vr_knockdown_debug 1). Strips: review/staggerbal/grunt_steady_front_{before,after}.png.
+- ragdoll_stagger backpedal 12/0 (all six monsters; the grunt's beaten case was the old FAIL), steady 12/0, lip 1/0.
+  `saved` (not in the default cases): steady passes, beaten "staggered and fell" fails; both failed on origin/next.
+  "taken" left to testdebt.
+- Second pass (the coordinator's: steps too small, feet sliding, floating): a carried gait (steps timed and sized by the
+  carry, the trailing foot in turn), planted feet anchored at their end, the swing foot carried along its way, the gap
+  measured at the foot's lowest point; a tug keeps its old footing. Stride 17-24 -> 28-34 u, slide 10-19 -> 2.4-4.1 u a
+  step, gap on the step 6.6/9.6 -> 0.3/2.6 u mean (table: RAGDOLL_GOALS.md section 6). Scenes stagger_grunt,
+  stagger_enforcer, stagger_xbow.
+- Tests (second pass): ragdoll_stagger backpedal, steady, rates 12/0, getup 12/0, judo 6/0, lost 1/0; saved 1/1 and taken
+  0/1 (both fail on origin/next; taken is testdebt's). agrunt 0-99: 91/5 in the batch (66, 71 fail alone on origin/next
+  too; 74, 82, 85 pass alone), 100+: 138/3 (203, 232 fail on origin/next too; 258's rocket launcher depth 3.23 u has no
+  stagger in it: its shove-down is the topple, the same number with the new legs and goals off). Arena 20/0. SP twice:
+  the same vr_physics_hash; a listen server: the same outcome and gait.
+- Open: the two-handed gun's off hand letting go and regripping (needs the second grip plumbed into the ragdoll drive);
+  slopes (none on the maps used); the enforcer off the step still has a frame or two of a foot past the lip (14.9 u).
 
 ## Checklist in two sessions, the Session row (branch agent/cltidy3, 2026-12-04)
 
