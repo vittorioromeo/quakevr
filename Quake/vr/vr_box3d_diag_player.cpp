@@ -513,6 +513,27 @@ void knockdownTest_f()
     const progs::ServerVm vm;
     edict_t*              player = progs::playerEdict();
     dfunction_t*          fn     = nullptr;
+    // 30: the player put on the spot a rising one will stand on (its riseSpot: stagger_test's "taken", testdebt;
+    // was a fixed spot, which its rise no longer chose)
+    if (Cmd_Argc() >= 2 && Q_atof(Cmd_Argv(1)) == 30 && world)
+    {
+        for (const RagdollBodies& r : world->ragdolls)
+        {
+            if (r.num > 0 && r.active.on && r.active.rise.on && player)
+            {
+                VectorCopy(r.riseSpot, player->v.origin);
+                SV_LinkEdict(player, false);
+                Con_Printf("knockdown test: the player put on %d's rise spot %.0f %.0f %.0f\n",
+                           r.num,
+                           r.riseSpot.x,
+                           r.riseSpot.y,
+                           r.riseSpot.z);
+                return;
+            }
+        }
+        Con_Printf("knockdown test: no one rising\n");
+        return;
+    }
     if (Cmd_Argc() >= 2 && Q_atof(Cmd_Argv(1)) == 9 && world)
     {
         float angular    = 0.f;

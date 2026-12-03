@@ -147,6 +147,8 @@ using namespace qvr::protocol;
 namespace
 {
 
+[[nodiscard]] float poseClockOf(double poseTime); // (below, by the seat's state it keeps)
+
 // The old engine's particle presets' colour picks (vr_particles 0): a stream of their own, not the C library's rand().
 // seat-shared: a random stream (the old particles' colours)
 za::U32 puffState = 0x9E3779B9u;
@@ -632,9 +634,7 @@ void poseMove(VrMove& move)
     move.vrYaw     = hands::playSpaceYaw();
     move.origin    = hs.playerOrigin;
     move.headPos   = hs.head;
-    move.poseClock = hs.poseTime >= 0.0
-                         ? static_cast<float>(za::fmod(hs.poseTime, static_cast<double>(VR_POSE_CLOCK_WRAP)))
-                         : -1.f;
+    move.poseClock = hs.poseTime >= 0.0 ? poseClockOf(hs.poseTime) : -1.f;
     // The monsters' senses (QC vr_stealth.qc): his lamp as lit and the light on him, as this client sees them.
     move.lampLit = flashlight::beamNow(move.lampLens, move.lampDir, move.lampRange, move.lampCos);
     move.light   = stealth::lightAt(move.origin);
@@ -718,10 +718,29 @@ struct SeatClientEntities // the seat's (seat::Part::ClientEntities; splitscreen
 {
     za::Vector<client::EntityVr>           entityData;
     za::InPlaceVector<const qmodel_t*, 32> lateBrushModels;
+    // The poses' clock's start on this map (poseClockOf): the first move's pose time since the state was cleared.
+    double poseEpoch{0.0};
+    bool   poseEpochSet{false};
 };
 SeatClientEntities& seatClientEnts()
 {
     return qvr::seat::part<SeatClientEntities>(qvr::seat::current(), qvr::seat::Part::ClientEntities);
+}
+
+// The poses' clock a move carries (VrMove::poseClock -> .vr_posetime): seconds since this map's first move (from 1),
+// wrapped at VR_POSE_CLOCK_WRAP. Its readers take differences only (the melee's and the legs' sweep's speeds). Was the
+// pose time itself (the process's clock): a float of a larger time rounds coarser, so the same moves gave other speeds
+// by how long the game had run: a test case after another in one game (testdebt: agrunt 74, its player's ammo pouches
+// and hand speeds already apart at the map's start).
+[[nodiscard]] float poseClockOf(double poseTime)
+{
+    SeatClientEntities& s = seatClientEnts();
+    if (!s.poseEpochSet)
+    {
+        s.poseEpoch    = poseTime;
+        s.poseEpochSet = true;
+    }
+    return static_cast<float>(za::fmod(1.0 + za::max(poseTime - s.poseEpoch, 0.0), static_cast<double>(VR_POSE_CLOCK_WRAP)));
 }
 
 // This file's own state of the map (the entities' VR data, the late brush models, the thrown hands' samples),
@@ -730,6 +749,7 @@ void forgetClientState()
 {
     seatClientEnts().entityData.clear();
     seatClientEnts().lateBrushModels.clear();
+    seatClientEnts().poseEpochSet = false;
     seatThrown().thrownValid[0] = seatThrown().thrownValid[1] = false;
 }
 // seat-shared: the reset hook (it clears the current seat's)

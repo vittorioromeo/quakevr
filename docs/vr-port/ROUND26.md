@@ -19136,3 +19136,36 @@ fought on with a melee pickup: far fewer shots.
   grunt now rises elsewhere ("rises through its get-up after 4.7 s"), so the spot is no longer its rise spot: the test
   should stand him on the grunt's own spot (a QC hook), not done.
 - **vr_seat_test: not looked at** (out of budget).
+
+### testdebt part 2 (2026-12-04)
+
+- **agrunt 74's leak: four real leaks fixed, the test still flips.** Comparing case 1 and case 2 of one batched game
+  (vr_physics_hash, vr_agarms_hash, vr_bench_statehash fields, a creation dump of the ragdoll's drawn bones):
+  - The armed humanoids' client state was kept by entity number past a map: vr_agarms.cpp's Ent and Lod, vr_agbody.cpp's
+    Upper, vr_aglegs.cpp's Ent and Lean, vr_hitreact_arms.cpp's arm poses (ARMPOSE slots: the matching number found
+    first, whatever its time). Each now has a ClientState reset (mem::Reset), so the next map's entity of that number
+    starts fresh. Players could have seen it after a map change or a load: a new grunt eased in from an old one's arms.
+  - The poses' clock (VrMove::poseClock -> .vr_posetime, its readers take differences only) was the process's pose time:
+    a float of a larger time rounds coarser, so the same moves gave other hand speeds (.mh_hdt) by how long the game had
+    run. It now counts from the map's first move (vr_client.cpp poseClockOf, per seat, reset with the client state).
+    A load's first difference can be negative: the melee then falls back to the server's dt, as it does on a wrap.
+  - rig2's latch counted a rig first read during play as "an authored rig's file changed" and reset every armed
+    humanoid's made data at the next spawn: the first map played apart from the ones after it. Only an already
+    latched rig's new generation counts now (Entry::latched).
+  - Left: three 74 runs in one game still give PASS / FAIL 16/21 / PASS, case 2 unchanged by all of the above. Still
+    apart at the map's start: the player's .ammopouchpos/x/y/z, .vr_embed_armpast and .stl_light (client side: the body's
+    hotspots and the light at him). agrunt_74 stays on test_flaky.txt. agrunt 21 passes in the batch (7/0).
+- **ragdoll_stagger "taken": fixed.** `vr_knockdown_test 30` puts the player on a rising monster's riseSpot
+  (vr_box3d_diag_player.cpp); the case uses it in place of the fixed 38 -571 41 the rise no longer chose: "risen, its
+  spot taken: stands 24 units off it", PASS.
+- **agshot (tests 50-59): its checks now count in agtest's tally** (vr_armedgrunt_shot_test.cpp: the nested tally added
+  back after VR_Test_Unnest). That shows a hidden failure: "hand only, the forearm: over 0.2" FAILs in 50-55 (9/1 each);
+  56-59 pass 10/0. Not changed (gameplay; his call).
+- **vr_seat_test with a map loaded:** it crashed (NUM_FOR_EDICT read the client's VM: a ServerVm scope added,
+  vr_seat.cpp). Its 2 failures remain: "seat 4 has none of flat play's / the hands' parts made". With a map loaded, seat 4
+  (never played) has parts 18-21, 23, 27, 33, 34 (FlatPlay on) made: code that loops over all four seats under
+  seat::Scope (139 `Scope ... at(i)` sites) runs flat play's and the hands' per-frame code as seats nobody plays. The
+  rework: those loops over the active seats only (seat::count() / the local seats), or a part lookup that does not
+  make a missing part, site by site; not done here.
+- Tests: agrunt targeted batch (16, 21, 50-59, 74, 75, 93, 97, 99, 200): 50-55 9/1 (the forearm, now counted), the rest
+  pass (74 passed this run); arena 15/15; stagger taken PASS; vr_seat_test 77/2 (was a crash).

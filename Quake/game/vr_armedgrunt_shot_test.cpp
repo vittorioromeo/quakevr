@@ -653,7 +653,14 @@ void VR_AGS_TestFrame (float)
 			// VR_Test_VerdictPart("done:");
 			qc::VR_Test_VerdictPart (qstr::done);
 			// VR_Test_Unnest();
-			qc::VR_Test_Unnest ();
+			// QVR (testdebt, 2026-12-04): agshot's checks counted in agtest's tally ("test 52 over: 0 passed, 0
+			// failed" before: Unnest put the outer tally back, its FAIL lines in no verdict)
+			{
+				const float innerPass = G->vr_test_pass, innerFail = G->vr_test_fail;
+				qc::VR_Test_Unnest ();
+				G->vr_test_pass = G->vr_test_pass + innerPass;
+				G->vr_test_fail = G->vr_test_fail + innerFail;
+			}
 			// pl.flags = pl.flags - (pl.flags & FL_NOTARGET);
 			t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (pl).set (&qfields::flags, t0);
