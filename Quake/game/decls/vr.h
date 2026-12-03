@@ -2211,6 +2211,7 @@ float VR_PD_ByOn (game::Ent);
 float VR_PD_Can (game::Ent);
 float VR_PD_On (game::Ent, game::Ent);
 game::Ent VR_PD_Holder (game::Ent, float);
+float VR_PD_HoldFactor (game::Ent, float); // (vr_playerdisarm.cpp, sysweap: C++ only, no table line)
 void VR_PD_Meet (game::Ent, glm::vec3, glm::vec3, float);
 void VR_PD_Struck (glm::vec3);
 void VR_PD_Add (game::Ent, float, float, glm::vec3, game::Ent, glm::vec3, game::Str);
@@ -3041,6 +3042,8 @@ void VR_SysAuditTest_Start (); // (vr_sysaudit_test.cpp: vr_systems_test 52; C++
 void VR_BladePropTest_Start (); // (vr_bladeprop_test.cpp: vr_systems_test 56; C++ only, no table line)
 void VR_BladePropTest_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)
+void VR_SysWeapTest_Start (); // (vr_sysweap_test.cpp: vr_systems_test 58; C++ only, no table line)
+float VR_Bot_TwoHanded (game::Ent); // (frikbot/bot_fight.cpp, sysweap: C++ only, no table line)
 void VR_HoldPointTest_Frame ();
 void VR_MpWpnHandsTest_Start (); // (vr_mpwpnhands_test.cpp: vr_systems_test 47)
 void VR_MpWpnHandsTest_Frame ();
