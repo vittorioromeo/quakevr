@@ -47,6 +47,8 @@ struct DeathGun
 	float clip0; // its clip at death
 	float clipLast; // ... as last seen held
 	float hp; // its health after the killing hits
+	int heldFrames; // frames its gun was held dead
+	int drawnFrames; // ... of them drawn on its ragdoll's hand (agdrawnframe: the client's)
 	qc::DeathGunStats s0; // deathgunStats at its death
 	float keep[7]; // the cvars as they were
 	char msgs[kMsgs][300];
@@ -150,6 +152,7 @@ void VR_AGDG_Frame ()
 		dg.clip0 = dg.clipLast = E (E (E (g_)->vr_ag_prop)->weaponinst)->wi_clip;
 		dg.heldLast = 0.0f;
 		dg.gone = dg.heldAt03 = -1.0f;
+		dg.heldFrames = dg.drawnFrames = 0;
 		E (g_)->health = 20.0f;
 		if (c == 3)
 			E (g_)->vr_headless = 1.0f;
@@ -183,6 +186,8 @@ void VR_AGDG_Frame ()
 	{
 		dg.heldLast = waited;
 		dg.clipLast = E (E (prop)->weaponinst)->wi_clip;
+		dg.heldFrames++;
+		dg.drawnFrames += bi::agdrawnframe (prop) != 0.0f ? 1 : 0;
 	}
 	else if (dg.gone < 0.0f)
 	{
@@ -219,7 +224,7 @@ void VR_AGDG_Frame ()
 	{
 		case 0:
 			ok = ok && holds == 1 && atOnce == 0 && dg.heldAt03 == 1.0f && dg.gone >= 0.3f && dg.gone <= 1.2f + 0.1f &&
-			     released == 1 && shots == 0 && thrown >= 1;
+			     released == 1 && shots == 0 && thrown >= 1 && dg.drawnFrames * 2 > dg.heldFrames;
 			break;
 		case 1:
 			ok = ok && holds == 1 && shots >= 1 && dg.clipLast < dg.clip0 && released == 1 && thrown >= 1;
@@ -244,7 +249,7 @@ void VR_AGDG_Frame ()
 	snprintf (what,
 	          sizeof dg.msgs[0],
 	          "deathgun: %s: held %.2f s (at 0.3 s %g), gone at %.2f s; holds %d, at once %d, let go %d (%s, held %.2f s), "
-	          "grabbed %d, last shots %d (clip %g -> %g, last %.0f deg off), thrown weapons %d, health %g",
+	          "grabbed %d, last shots %d (clip %g -> %g, last %.0f deg off), thrown weapons %d, health %g, drawn on its hand %d of %d frames",
 	          kNames[c],
 	          dg.heldLast,
 	          dg.heldAt03,
@@ -260,7 +265,9 @@ void VR_AGDG_Frame ()
 	          dg.clipLast,
 	          s.lastOff,
 	          thrown,
-	          dg.hp);
+	          dg.hp,
+	          dg.drawnFrames,
+	          dg.heldFrames);
 	qc::VR_AGT_Check (Str (PR_SetEngineString (what)), ok ? 1.0f : 0.0f);
 	qc::VR_AGT_Remove (g_);
 	G->vr_agt_grunt = G->world;
