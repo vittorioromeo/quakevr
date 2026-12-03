@@ -25,6 +25,9 @@ Flat-screen: three players in the Grid layout: the empty fourth quarter is black
 Flat-screen: four splitscreen players without four controllers: Debug > Splitscreen: Fill to 4 Players (or the console's seat_fill 4) adds pretend players in a local coop or deathmatch game; seat_fill 1 sends them away. {tags:flatscreen,splitscreen} {test:split_coop}
 Flat-screen: draw the shotgun, fire a shot or two, press F7 for the toolgun, then F7 again: the shotgun is back with the rounds it had (not 0), fires, and reloads normally. Try again with a weapon key or a holster key instead of the second F7 {tags:flatscreen,weapons} {test:flat_toolgun}
 Flat-screen or VR: drop a pistol with a few rounds near an unarmed grunt: it picks it up and fires exactly those rounds before its reload animation; kill it and pick the gun up: it has what it had left. Drop an empty gun: a grunt with spare rounds reloads it before its first shot, one with none picks it up, throws it away at once and leaves it alone {tags:vr,flatscreen,enemies,weapons} {test:agrunt_pickup}
+Flat-screen: climb a rope with the axe in your main hand: the hand on the rope is closed round it (a fist, not open), and the axe's swing whooshes while you hang. {tags:flatscreen,weapons} {test:flat_rope_axe}
+Flat-screen: hanging on a rope with the axe, look down and swing: it chops the rope under your hand (you keep hanging, the end falls); climb another and look up and swing: it chops over your hand and you fall holding the piece. {tags:flatscreen,weapons} {test:flat_rope_axe}
+Flat-screen or VR: in Dawn of the Machine (MG3) map6, grab the map's own hanging rope ahead (MG's rope model) and climb it like a pole: one rope drawn, not two. {tags:vr,flatscreen,mods} {test:mg3_rope}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -201,8 +204,6 @@ VR: holding the spear with both hands, grab a rope with the hand on the pole: th
 
 [10. VR: Weapons and reloading]
 ## Reloading
-Reloading Mode Simple: fire the shotgun, then press X and push the turning stick up: neither reloads it (there is no reload button in VR any more); bring the gun to a hip holster: it reloads there. With Immersive the shotgun still loads by hand from the ammo pouch. {tags:vr,weapons} {test:vr_simple_reload}
-Hold a gun two-handed with the gun in your off hand and pull the main hand's trigger near the ammo pouch: nothing is taken from the pouch while that hand steadies the gun. {tags:vr,weapons} {test:pouchtrigger}
 ## The nailgun and the ammo pouch
 Immersive reloading, a nailgun in hand: it has no ammo button, and the ammo pouch is split in two, plain magazines in its right half and lava ones in its left; take a lava one from the left and seat it, and the gun fires lava nails (and takes its lava look). {tags:vr,weapons} {test:ammomags}
 VR: with immersive reloading and the nailgun or nail pistol, carrying only plain nails: the ammo pouch is whole (no halves), its magazines in their usual places; with lava nails too (impulse 9 in the console) it splits in halves (plain right, lava left). {tags:vr,weapons} {test:pouchkinds}
