@@ -974,6 +974,8 @@ struct PoleGripLast
     const qmodel_t* model{nullptr};
     glm::vec3       local{0.f};
     glm::mat3       turn{1.f};
+    glm::vec3       ctlLocal{0.f}; // holdpoint: its controller then (the drawn hand may be off it: a free grip's fit)
+    glm::mat3       ctlTurn{1.f};
 };
 [[nodiscard]] PoleGripLast (&poleGrips())[2]; // the seat's (ViewHands::poleGripLast; split17)
 constexpr double poleGripFresh = 0.25;        // s a pole grip's last pose is good for
@@ -991,7 +993,13 @@ constexpr double poleGripFresh = 0.25;        // s a pole grip's last pose is go
     return true;
 }
 
-void poleGripNote(int hand, const entity_t& pole, bool mirrored, const glm::vec3& pos, const glm::vec3& handRot)
+void poleGripNote(int              hand,
+                  const entity_t&  pole,
+                  bool             mirrored,
+                  const glm::vec3& pos,
+                  const glm::vec3& handRot,
+                  const glm::vec3& ctlPos,
+                  const glm::vec3& ctlRot)
 {
     const glm::mat4 m = grasp::shapeToWorld(pole, mirrored);
     glm::mat3       r;
@@ -1009,11 +1017,18 @@ void poleGripNote(int hand, const entity_t& pole, bool mirrored, const glm::vec3
     poleGrips()[hand] = {vr_gametime,
                          pole.model,
                          glm::vec3{glm::inverse(m) * glm::vec4{pos, 1.f}},
-                         glm::transpose(r) * anglesBasis(handRot)};
+                         glm::transpose(r) * anglesBasis(handRot),
+                         glm::vec3{glm::inverse(m) * glm::vec4{ctlPos, 1.f}},
+                         glm::transpose(r) * anglesBasis(ctlRot)};
 }
 
 // Where `hand`, on the pole weapon `e` (unmirrored: stuck in a body) a moment ago by its pole grip, was drawn on it.
-[[nodiscard]] bool poleGripWas(int hand, const entity_t& e, glm::vec3& pos, glm::mat3& turn)
+[[nodiscard]] bool poleGripWas(int             hand,
+                               const entity_t& e,
+                               glm::vec3&      pos,
+                               glm::mat3&      turn,
+                               glm::vec3*      ctlPos  = nullptr,
+                               glm::mat3*      ctlTurn = nullptr)
 {
     const PoleGripLast& g = poleGrips()[hand];
     glm::mat3           r;
@@ -1028,6 +1043,11 @@ void poleGripNote(int hand, const entity_t& pole, bool mirrored, const glm::vec3
     }
     pos  = glm::vec3{m * glm::vec4{g.local, 1.f}};
     turn = r * g.turn;
+    if (ctlPos && ctlTurn)
+    {
+        *ctlPos  = glm::vec3{m * glm::vec4{g.ctlLocal, 1.f}};
+        *ctlTurn = r * g.ctlTurn;
+    }
     return true;
 }
 
@@ -3402,6 +3422,11 @@ struct EmbedPin
     double    last{-1.0};
     glm::vec3 local{0.f}; // not by its handle, no hotspot: the hand in the blade's axes, as it took hold
     glm::mat3 localTurn{1.f};
+    // holdpoint: its controller in the blade's axes as it took hold (local is where the hand is drawn: a hand that held
+    // the weapon a moment ago is drawn where it was drawn on it, off its controller): what it is carried by once out
+    glm::vec3 ctlLocal{0.f};
+    glm::mat3 ctlLocalTurn{1.f};
+    bool      wasHeld{false}; // local is the hand's drawn pose on its own weapon a moment ago (poleGripWas)
     // Off it (it came out into the hand, or the hand let go): the drawn hand's offset from its controller as it left,
     // eased away over vr_embed_free_ease (his note 2026-11-05: "a smooth transition of both my hand and the axe"; the
     // weapon is drawn in the hand).
@@ -4000,6 +4025,9 @@ void embedPinStep(const hands::State& s, int hand)
             const glm::mat3 turn = glm::transpose(entityTurn(e));
             pin.local            = turn * (s.pos[hand] - glm::vec3{e.origin[0], e.origin[1], e.origin[2]});
             pin.localTurn        = turn * anglesBasis(s.rot[hand]);
+            pin.ctlLocal         = pin.local;
+            pin.ctlLocalTurn     = pin.localTurn;
+            pin.wasHeld          = false;
             pin.spot             = pin.byHandle ? -1 : embedNearestSpot(e, s.pos[hand]);
             // holdpoint (his VR note vrtesthall_2026-12-03_01-18-32: gripped on its blade or another part of it, held
             // "from the exact point"): its grip hotspot only when the hand took it there (within a two-handed grip's
@@ -4019,18 +4047,21 @@ void embedPinStep(const hands::State& s, int hand)
             // moment ago (VR's pole grip: poleGripNote) goes on where it was drawn on it, wholly on it at once (no ease
             // from its controller), not onto its nearest grip hotspot; the shaft grip below (setupHand) keeps it round
             // the shaft there, as held.
-            glm::vec3 wasPos;
-            glm::mat3 wasTurn;
+            glm::vec3 wasPos, wasCtl;
+            glm::mat3 wasTurn, wasCtlTurn;
             // wpnstate (his VR note vrtesthall_2026-12-02_17-36-33: "this should work systematically for all weapons,
             // also the melee weapons"): any weapon the hand held a moment ago off its handle (the server's
             // vr_embed_handle leaves a hand that stabbed it in off its grip, vr_hold_offgrip, off the handle bit), as
             // the pole's shaft (the hand's own weapon's pose: setupHand's note).
-            if (!pin.byHandle && poleGripWas(hand, e, wasPos, wasTurn))
+            if (!pin.byHandle && poleGripWas(hand, e, wasPos, wasTurn, &wasCtl, &wasCtlTurn))
             {
-                pin.local     = turn * (wasPos - glm::vec3{e.origin[0], e.origin[1], e.origin[2]});
-                pin.localTurn = turn * wasTurn;
-                pin.spot      = -1;
-                pin.weight    = 1.f;
+                pin.local        = turn * (wasPos - glm::vec3{e.origin[0], e.origin[1], e.origin[2]});
+                pin.localTurn    = turn * wasTurn;
+                pin.ctlLocal     = turn * (wasCtl - glm::vec3{e.origin[0], e.origin[1], e.origin[2]});
+                pin.ctlLocalTurn = turn * wasCtlTurn;
+                pin.spot         = -1;
+                pin.weight       = 1.f;
+                pin.wasHeld      = true;
                 if (vr_debug_axestick.value >= 1)
                 {
                     Con_Printf("embedpin: hand %d stays where it held the pole's shaft (%.1f units from its controller)\n",
@@ -4131,12 +4162,15 @@ bool embedPinGroundSpot(const hands::State& s, int hand)
     {
         at = glm::vec3{hotspotFrame(e, false) * glm::vec4{weapons::hotspot(slot, pin.spot).pos, 1.f}};
     }
-    const glm::vec3 ctlRot   = basisAngles(turn * pin.localTurn);
+    const glm::vec3 ctl      = origin + turn * pin.ctlLocal;
+    const glm::vec3 ctlRot   = basisAngles(turn * pin.ctlLocalTurn);
     const glm::mat3 fistTurn = anglesBasis(weaponAngleOffsets(weapons::fistSlot(), hand == HAND_OFF));
-    const glm::vec3 handRot  = basisAngles(anglesBasis(ctlRot) * fistTurn);
-    const glm::vec3 o        = weaponAngleOffsets(slot, false);
+    // (drawn: where it is drawn on it; a hand that held the weapon a moment ago, as it was drawn then)
+    const glm::vec3 handRot = pin.wasHeld && pin.spot < 0 ? basisAngles(turn * pin.localTurn)
+                                                          : basisAngles(anglesBasis(ctlRot) * fistTurn);
+    const glm::vec3 o       = weaponAngleOffsets(slot, false);
     const glm::vec3 holderRot{o.x - e.angles[0], e.angles[1] - o.y, e.angles[2] - o.z};
-    twohand::recordGroundSpot(hand, pin.ent, twohand::anywhereSpot, at, ctlRot, origin, holderRot, false, at, handRot);
+    twohand::recordGroundSpot(hand, pin.ent, twohand::anywhereSpot, ctl, ctlRot, origin, holderRot, false, at, handRot);
     return true;
 }
 
@@ -6070,7 +6104,7 @@ void setupHand(const hands::State& s, int hand)
     {
         if (view::WeaponMount m; view::weaponMount(hand, m))
         {
-            poleGripNote(hand, entities().weapon[hand].ent, m.mirrored, pos, handRot);
+            poleGripNote(hand, entities().weapon[hand].ent, m.mirrored, pos, handRot, s.pos[hand], s.rot[hand]);
         }
     }
 
@@ -6199,7 +6233,7 @@ void setupHand(const hands::State& s, int hand)
                 vh().shaftGripped[hand] = true;
                 poleProbeLine[hand]     = {true, on, axis, &pole, m.mirrored};
             }
-            poleGripNote(hand, pole, m.mirrored, pos, handRot);
+            poleGripNote(hand, pole, m.mirrored, pos, handRot, s.pos[hand], s.rot[hand]);
         }
     }
 

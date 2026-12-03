@@ -53,7 +53,7 @@ constexpr int pullFrames = 216; // frames the pull may take to free it
 constexpr float stabReach = 10.0f; // units past the chest the blade's tip is driven (propbayonet's)
 constexpr float stabRun = 36.0f; // units the hand runs up (propbayonet's)
 constexpr float pullBack = 48.0f; // units the hand pulls back along the stab
-constexpr float keptUnits = 4.0f; // the handle's distance from the hand kept within this, carried out
+constexpr float keptUnits = 0.5f; // the handle's distance from the hand kept within this, carried out
 constexpr float offHandleUnits = 6.0f; // a hold off the handle: the handle at least this far from the hand
 
 enum class Kind
@@ -460,7 +460,7 @@ void outFrame ()
 		check (!carried, "out by its handle: in the hand by its grip");
 	else
 		check (carried && from > offHandleUnits &&
-		           (kind () == Kind::GrabMid || qbi::fabs (from - hp.handleFrom) < keptUnits),
+		           ((kind () == Kind::GrabMid && hp.spot >= 0.0f) || qbi::fabs (from - hp.handleFrom) < keptUnits),
 		       "out: still held where the hand held it (carried there, not moved to its handle)");
 	startCase (hp.index + 1);
 }
