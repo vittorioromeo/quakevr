@@ -281,9 +281,12 @@ struct Qol
     // screenshot in turn, then says "rigqol shots: done")
     int shotSpec[32][4]{};
     int shotN{0}, shotI{-1}, shotWait{0};
-    int scanClassI{0}, scanPoseI{0}, scanPhase{0}, scanWait{0}, scanOnly{-1}, scanCount{0};
-    int scanPoses[agpose::NumPoses]{};
-    int scanNp{0};
+    // (rigauto2's `vr_rigstudio_qol measure`: 1 the scan before, 2 Fix All Big kept, 3 the scan after; 0 none)
+    int        measure{0};
+    za::String afterScan; // (`vr_rigstudio_qol afterscan <commands>`: run once the next scan ends: its screenshots)
+    int        scanClassI{0}, scanPoseI{0}, scanPhase{0}, scanWait{0}, scanOnly{-1}, scanCount{0};
+    int        scanPoses[agpose::NumPoses]{};
+    int        scanNp{0};
     // Jump to: the pose wanted once the subject holds the kind and class
     int                  jumpKind{-1}, jumpClass{-1}, jumpPose{-1}, jumpPhase{0}, jumpWait{0};
     Modal                modal;
@@ -1075,6 +1078,19 @@ void scanEnd()
     const Summary s = summarize();
     say(va("scan: %d keys measured, %d keys with problems, %d big", q.scanCount, s.keys, s.bigAll));
     Con_Printf("rigqol scan: %d keys measured, %d with problems\n", q.scanCount, s.keys);
+    if (q.afterScan.cStr()[0])
+    {
+        // (its commands split by commas: a run's script line has no semicolons inside a command)
+        char cmds[256];
+        q_strlcpy(cmds, q.afterScan.cStr(), sizeof(cmds));
+        for (char* c = cmds; *c; c++)
+        {
+            *c = *c == ',' ? ';' : *c;
+        }
+        Cbuf_AddText(cmds);
+        Cbuf_AddText("\n");
+        q.afterScan = za::String{};
+    }
 }
 
 // One step of a scan a frame: the class's grid spawned (server), each of its keys held, settled, measured.
@@ -1903,6 +1919,29 @@ void fixStop(const char* why)
     }
     say(why);
     fixFinish();
+}
+
+// `vr_rigstudio_qol measure` (rigauto2): Scan All, its summary; Fix All Big in View kept; Scan All again, its summary;
+// "rigqol measure: done".
+void measureTick()
+{
+    if (q.measure == 1 && !q.scanning)
+    {
+        printSummary("before");
+        q.measure = 2;
+        fixBig(false);
+    }
+    else if (q.measure == 2 && q.fix.i < 0)
+    {
+        q.measure = 3;
+        scanStart(-1);
+    }
+    else if (q.measure == 3 && !q.scanning)
+    {
+        printSummary("after");
+        Con_Printf("rigqol measure: done\n");
+        q.measure = 0;
+    }
 }
 
 void fixTick()
@@ -3620,6 +3659,19 @@ void qol_f()
     {
         fixApply(!ZA_STRCMP(a, "apply"));
     }
+    else if (!ZA_STRCMP(a, "problems"))
+    {
+        q.showProblems = arg(2) != 0;
+    }
+    else if (!ZA_STRCMP(a, "afterscan") && Cmd_Argc() > 2)
+    {
+        q.afterScan = za::String{Cmd_Argv(2)};
+    }
+    else if (!ZA_STRCMP(a, "measure"))
+    {
+        q.measure = 1;
+        scanStart(-1);
+    }
     else if (!ZA_STRCMP(a, "summary"))
     {
         printSummary("now");
@@ -3709,7 +3761,7 @@ void qol_f()
     else
     {
         Con_Printf(
-            "vr_rigstudio_qol scan [class] | scandump [class] | hold <class> <pose> [phase] | autofix | fixbig [apply] | apply | discard | summary | filter kind|class|issue|group|small|cosmetic <n> | ghost [0 shipped|1 before the edit|2 previous key|3 another kind] | ab | grid 0|1 | "
+            "vr_rigstudio_qol scan [class] | scandump [class] | hold <class> <pose> [phase] | autofix | fixbig [apply] | apply | discard | summary | measure | problems 0|1 | afterscan <a,b,c> | filter kind|class|issue|group|small|cosmetic <n> | ghost [0 shipped|1 before the edit|2 previous key|3 another kind] | ab | grid 0|1 | "
             "ortho 0|1 | isolate 0|1 | step kind|class|key <-1|1> | class <n> | nudge x y z | snapshot save|restore <name>\n");
     }
 }
@@ -4097,6 +4149,7 @@ void qolFrame()
     ghostTick();
     fixTick();
     scanTick();
+    measureTick();
     liveProblems();
     applyWorld();
     testTick();

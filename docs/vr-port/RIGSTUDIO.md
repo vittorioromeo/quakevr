@@ -617,8 +617,27 @@ vr_rigstudio_qol.cpp; his words: "Anything that could speed up the process would
   limit, the off hand off its second grip, the aim off target, the barrel through the head), Go on each (the subject made
   that kind and class, the key picked); the subject's key and the Compare grid's refresh live; Scan All / Scan This Class
   hold every key on every kind (the grid) and list them (`rigqol row:` lines on the console). The elbow's pole is not a
-  fault (45-140 degrees off it on every shipped key), so it is not listed. **Auto-Fix This Key**: the key put where the
-  arm solve drew its parts (in reach, out of the body) plus a margin, a few settled rounds, one undo step.
+  fault (45-140 degrees off it on every shipped key), so it is not listed. Triage (rigauto2): **one row per key you would
+  edit** (`agpose::sourceCode`: a shared Pickup or Cast, a shared Dazzle Shield, a gun category on its rifle's key listed
+  once, with the classes measured on it); the Cast only on the death knight; an off hand that lets go of its second grip
+  (out of reach: the hold's own way) listed apart under **Let Go**, not as a problem; each row **big / small / cosmetic**
+  (Debug > Tunables `vr_rigqol_small_u` 1, `vr_rigqol_big_u` 2 units; `vr_rigqol_small_deg` 8, `vr_rigqol_big_deg` 15;
+  `vr_rigqol_big_grip` 4), only big shown unless **Small** / **Cosmetic** are ticked; sorted stances (Carry, Aim, Run),
+  then strikes, then rare poses (Bayonet, Shove, Pickup, Cast, Dazzle); filters by kind, class, issue, pose group; a
+  summary line ("N big problems: a in stances, b in strikes, c in rare poses; ...").
+  **Auto-Fix** (rigauto2) moves each hand by its own miss as solved: a held weapon to where the solve drew it (its
+  reach, the body's push and, at a wrist's limit, its turn: Right/Left Place and Turn), a 0.3-unit margin further; the
+  off hand on a second grip by its Grip Place (back along the gun by its slide, in by its reach; never the main gun); a
+  fist or bare hand by its reach and push. Rounds of 24 settled frames until its issues are gone, no better, or 6
+  rounds; a move past `vr_rigqol_fix_most_u` 24 units or `vr_rigqol_fix_most_deg` 40 degrees puts the key back ("needs
+  hand work"). It edits the row's key (the shared or fallback one) unless **This Class Only** (a shared pose's override,
+  a gun category's own key). **Fix** on a row and **Auto-Fix This Key**: kept, one undo step. **Fix All Big in View**:
+  every big row shown, a preview (each key put back when done, a before/after table), **Apply** (one undo step) or
+  **Discard**. A gun category with no key of its own now takes its rifle's key as it is (an archived edit too, as the
+  ship's promotion would lay it on). Console: `vr_rigstudio_qol fixbig [apply] | apply | discard | summary | measure
+  | filter <what> <n> | problems 0|1 | afterscan <a,b,c>`; `measure` scans, fixes every big key (kept), scans again and
+  prints `rigqol summary before/after:` then `rigqol measure: done`. Test: `vr_rigstudio_test_autofix` (Debug > Tests >
+  Rig Studio: Problems Triage and Auto-Fix Test; ends on `rigstudio_autofix: N passed, M failed`).
 - **Window > Compare**: every other armed kind in a row beside the subject, each with the class's weapon, held in the same
   key, labelled with its kind and issues.
 - **Window > Ghost**: Capture shows the source's key for a moment and keeps its arms as a faint skeleton over the subject
