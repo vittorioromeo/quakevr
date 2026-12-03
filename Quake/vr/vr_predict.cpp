@@ -349,6 +349,12 @@ struct EdictBody final : pmove::Body
         logTrace("world", start, end, t);
         return t;
     }
+    trace_t traceWallJump(const float* start, const float* end, walljump::WallMet& met) override
+    {
+        const trace_t t = walljump::wallTrace(ent, start, end, met); // (sysprefs2, A Loco 11)
+        logTrace("wall", start, end, t);
+        return t;
+    }
     void waterJumped(const float* movedir) override
     {
         VectorCopy(movedir, ent->v.movedir);

@@ -286,6 +286,14 @@ struct Body
     {
         return trace(start, end);
     }
+    // (sysprefs2, A Loco 11) A wall jump's look for a wall: traceWorld, and on the server also the big solid entities
+    // a wall jump kicks off (walljump::wallTrace). A client's prediction keeps traceWorld (the server's wall jump off
+    // an entity comes in his state).
+    [[nodiscard]] virtual trace_t traceWallJump(const float* start, const float* end, walljump::WallMet& met)
+    {
+        met = walljump::WallMet{};
+        return traceWorld(start, end);
+    }
     // SV_UserFriction's ledge test: the floor drops away ahead.
     [[nodiscard]] virtual bool overDropoff(const float* vel, float speed) = 0;
     // A walkable floor that is not a BSP model (a solid prop: VR_StandsOn).
