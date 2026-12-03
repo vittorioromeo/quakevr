@@ -234,7 +234,7 @@ QVR_CVAR(vr_embed_fire, "1", CVAR_ARCHIVE | QVR_RULE)           // embedfire (hi
 // m times this).
 QVR_CVAR(vr_embed_hold_strength, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_embed_test, "0", CVAR_NONE)              // 1 the embedded blades' test (QC/vr_embed_test.qc; 2, 3, 4 its scenes)
-QVR_CVAR(vr_embed_bone_anchor, "0", CVAR_NONE)      // embedfix2, experimental (off: not yet better on vr_embed_test 47): 1 a blade stuck in a model with a rig follows the bone nearest its point (three of its vertices), not the one triangle
+QVR_CVAR(vr_embed_bone_anchor, "1", CVAR_NONE)      // embedfix3: a blade stuck in a model with a rig follows the body bone nearest its point (three of its vertices; never a loose bone, a dropped gun), re-anchored if its part collapses; 0 the one triangle, as before (vr_embed_test 47: 12/0, 11/1 with 0)
 // Aim assist (QC; on, the author's values, NOTES.md vrfiringrange_2026-09-30_11-25-52): bends a throw by up to vr_throw_assist_strength onto a monster or
 // breakable within vr_throw_assist_cone degrees of it (fully within vr_throw_assist_full), in
 // range and in sight, on a ballistic arc, allowing vr_throw_assist_speed more speed.

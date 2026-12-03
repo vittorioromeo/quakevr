@@ -1845,7 +1845,7 @@ bool boneAnchor(edict_t* ent, int tri, int (&verts)[3], const glm::vec3* at)
             return false;
         }
         const ragdoll::VertWeights& w = blended ? rig->weights[static_cast<za::SizeT>(vi)] : ragdoll::VertWeights{};
-        return !blended || w.n <= 1 || w.w[0] >= 0.999f;
+        return !blended || w.n <= 1 || w.w[0] >= 0.75f;
     };
     int   a = -1, b = -1, c = -1;
     float best = 1e30f;
