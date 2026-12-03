@@ -4292,9 +4292,14 @@ float VR_Reload_SnapRate (Ent self, float xHand, float xGunHand, float xStart)
 // every state, docs/vr-port/WEAPON_STATE.md): its weapon, flags, record and frame (VR_PropFire_Begin/End), and its
 // magazine's box and well (`xBox`, its model's as it lies: weapondrawnpose 65) as the hand's (the view's for a held
 // gun). The hand's own box, port and last release (VR_PropFire_End notes the gun as let go by it) put back after.
+// sysweap2: the gun of the FreeGunOnHand bracket on now (0 none): a round loaded into it slides into that gun where it
+// lies (QVR_CFX_INTO_PROP), not into the view's gun in the hand.
+int reloadFreeGunOn = 0;
+
 struct FreeGunOnHand
 {
 	Ent p {}, w {};
+	int gunOn0 = 0;
 	float hand = 0.0f;
 	bool main_ = false;
 	glm::vec3 b0 {}, bx {}, by {}, bz {}, port {};
@@ -4314,9 +4319,12 @@ struct FreeGunOnHand
 		relFn0 = main_ ? E (p)->vr_pfire_relfn : E (p)->vr_pfire_relfn2;
 		qc::VR_PropFire_Begin (p, w, hand);
 		setBox (xBox[0], xBox[1], xBox[2], xBox[3], xBox[0] + xBox[1]); // (its well: the seated magazine's feed end)
+		gunOn0 = reloadFreeGunOn;
+		reloadFreeGunOn = w.ofs ();
 	}
 	~FreeGunOnHand ()
 	{
+		reloadFreeGunOn = gunOn0;
 		setBox (b0, bx, by, bz, port);
 		qc::VR_PropFire_End (p, w, hand);
 		p.set (main_ ? &qfields::vr_pfire_rel : &qfields::vr_pfire_rel2, rel0);
@@ -4422,6 +4430,28 @@ float reloadFreeRound (float xHand, Ent r)
 		if ((gm ? E (p)->weapon : E (p)->weapon2) != 0.0f && ownPort != glm::vec3 (0.0f) &&
 		    qbi::vlen (ref - ownPort) < qbi::vlen (ref - port))
 			return -1.0f; // (his own gun's port nearer: his)
+		if (qc::VR_Reload_PropRoom (p, w, r) == 0.0f)
+		{
+			// sysweap2: no room (full, a super shotgun shut, the revolver's cylinder in): a tap at its port once, as
+			// PropRound's held branch gave (the round stays in the hand)
+			const float within = qc::VR_Reload_PortRadiusOf (p, wid, E (w)->weaponinst) +
+			                     qc::VR_Reload_MagRadius (E (r)->vr_ammo_wid);
+			if (qbi::vlen (ref - port) > within)
+			{
+				if (E (r)->vr_ammo_tapped == w)
+					r.set (&qfields::vr_ammo_tapped, G->world);
+			}
+			else if (E (r)->vr_ammo_tapped != w)
+			{
+				r.set (&qfields::vr_ammo_tapped, w);
+				qc::VR_Reload_Haptic (p, xHand, 0.06f, 40.0f, 0.6f);
+				qc::VR_Reload_Sound (w, G->cVR_OffHand, qstr::vr_reload_blocked_wav, 1.0f);
+				const Str desc = qc::VR_Reload_Desc (r);
+				qc::VR_Reload_Log (Str (
+				    Str (QI (bi::sprintf (qstr::s_held_at_the_s_lying, desc.bits (), E (w)->netname.bits ()).bits ()))));
+			}
+			return 0.0f;
+		}
 		const glm::vec3 axis = bi::weapondrawnpose (w, k + 1.0f, 66.0f);
 		const glm::vec3 face = bi::weapondrawnpose (w, k + 2.0f, 66.0f);
 		const glm::vec3 box[4] {port, glm::vec3 (0.0f), glm::vec3 (0.0f), glm::vec3 (0.0f)}; // (no magazine: its port the well)
@@ -6818,7 +6848,10 @@ float VR_Reload_LoadInto (float xGunHand, Ent r, float xHeld)
 	if (E (r)->vr_ammo_count <= 0.0f)
 	{
 		// collectfx(xHand, r, QVR_CFX_INTO_GUN, r.modelindex, r.origin, r.angles);
-		bi::collectfx (xHand, r, G->QVR_CFX_INTO_GUN_, E (r)->modelindex, E (r)->origin, E (r)->angles);
+		if (reloadFreeGunOn) // (sysweap2: a gun lying about: the round slides into it where it lies, as PropSlide's)
+			bi::collectfx (xHand, Ent (reloadFreeGunOn), G->QVR_CFX_INTO_PROP_, E (r)->modelindex, E (r)->origin, E (r)->angles);
+		else
+			bi::collectfx (xHand, r, G->QVR_CFX_INTO_GUN_, E (r)->modelindex, E (r)->origin, E (r)->angles);
 		// if(xHeld)
 		if (xHeld != 0.0f)
 		{
@@ -6835,7 +6868,10 @@ float VR_Reload_LoadInto (float xGunHand, Ent r, float xHeld)
 	// VR_Reload_SetModel(r); // (a pair's other shell, still in the fingers, or lying)
 	qc::VR_Reload_SetModel (r);
 	// collectfx(xHand, world, QVR_CFX_INTO_GUN, r.modelindex, r.origin, r.angles);
-	bi::collectfx (xHand, G->world, G->QVR_CFX_INTO_GUN_, E (r)->modelindex, E (r)->origin, E (r)->angles);
+	if (reloadFreeGunOn)
+		bi::collectfx (xHand, Ent (reloadFreeGunOn), G->QVR_CFX_INTO_PROP_, E (r)->modelindex, E (r)->origin, E (r)->angles);
+	else
+		bi::collectfx (xHand, G->world, G->QVR_CFX_INTO_GUN_, E (r)->modelindex, E (r)->origin, E (r)->angles);
 	// return FALSE;
 	return 0.0f;
 }
