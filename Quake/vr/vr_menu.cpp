@@ -3308,6 +3308,40 @@ void mapsEdges(float& left, float& right)
 [[nodiscard]] bool iconRowOn(const Item& item); // (vr_menu_icons.inc: an icon picker's row, its leftmost picture)
 [[nodiscard]] int  iconRowLeft(const Item& item);
 
+// A section header's letters and characters as drawn (menupause, his note 2026-12-03: on the Checklist page "the
+// shortcut sidebar to the left becomes icon only [...] but there is more than enough space"): the checklist's long
+// sub-headings ("## ..." lines, 130 characters) ran far past the content column, and the corner's buttons kept left of
+// them. One wider than the column (vr_menu_column_width, menuui::contentColumn; less its fold arrow each side) shrinks
+// to fit, Quake's 8 pixels at the least, and past that is cut short with "..". (A world panel's: as before.)
+struct HeaderFit
+{
+    int  dim{8};
+    int  len{0};
+    bool cut{false};
+};
+
+[[nodiscard]] HeaderFit headerFit(const Item& item, bool world)
+{
+    HeaderFit f{letterSize(item), item.label ? static_cast<int>(ZA_STRLEN(item.label)) : 0, false};
+    float     x0, x1, y0, y1;
+    if (world || f.len <= 0 || !menuui::contentColumn(x0, x1, y0, y1))
+    {
+        return f;
+    }
+    const int room = static_cast<int>(x1 - x0) - 2 * (f.dim + 10);
+    if (f.dim * f.len <= room)
+    {
+        return f;
+    }
+    f.dim = za::max(8, room / f.len);
+    if (f.dim * f.len > room)
+    {
+        f.len = za::max(4, room / f.dim);
+        f.cut = true;
+    }
+    return f;
+}
+
 [[nodiscard]] int pageRowsLeft()
 {
     if (ui().rowsLeft.page != ui().page || ui().rowsLeft.build != builds[ui().page])
@@ -3317,8 +3351,11 @@ void mapsEdges(float& left, float& right)
         int left            = 0;
         for (const Item& item : menuPages.built[ui().page])
         {
-            const int len = item.label ? static_cast<int>(ZA_STRLEN(item.label)) : 0;
-            const int dim = item.kind == Item::Header || item.look != Item::Normal ? letterSize(item) : 8;
+            const HeaderFit head = item.kind == Item::Header ? headerFit(item, false) : HeaderFit{};
+            const int       len  = item.kind == Item::Header ? head.len
+                                   : item.label              ? static_cast<int>(ZA_STRLEN(item.label))
+                                                             : 0;
+            const int dim = item.kind == Item::Header ? head.dim : item.look != Item::Normal ? letterSize(item) : 8;
             const int x   = item.kind == Item::Header
                                 ? (320 - dim * len) / 2 - dim - 10 // (its fold arrow and bar left of it)
                             : iconRowOn(item) ? iconRowLeft(item)
@@ -5670,13 +5707,14 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     {
         // Its letters (vr_menu_header_scale) from its row's bottom up into the gap above it; the fold's arrow left of
         // them, turned down while open.
-        const int   dim    = letterSize(item);
-        const int   len    = static_cast<int>(ZA_STRLEN(item.label));
-        const int   x      = static_cast<int>(za::round(
+        const HeaderFit head   = headerFit(item, menu::isWorldInstance(drawnInstance)); // (a long one fitted, or cut)
+        const int       dim    = head.dim;
+        const int       len    = head.len;
+        const int       x      = static_cast<int>(za::round(
             (menu::isWorldInstance(drawnInstance) ? worldCentreX : 160.f) - static_cast<float>(dim * len) * 0.5f));
-        const int   ty     = y + fullHeight(item) - dim;
-        const bool  fold   = foldsOn(ui().page);
-        const float arrowX = static_cast<float>(x) - static_cast<float>(dim) * 0.5f - 5.f;
+        const int       ty     = y + fullHeight(item) - dim;
+        const bool      fold   = foldsOn(ui().page);
+        const float     arrowX = static_cast<float>(x) - static_cast<float>(dim) * 0.5f - 5.f;
         if (selected && !drawRowBar(fold ? arrowX - static_cast<float>(dim) * 0.5f - 4.f : x - 4.f,
                                     static_cast<float>(x + dim * len + 4),
                                     ty,
@@ -5691,7 +5729,16 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
                                    static_cast<float>(dim) * 0.32f,
                                    open);
         }
-        M_PrintWhiteEx(x, ty, dim, item.label);
+        if (head.cut)
+        {
+            char shown[512];
+            q_snprintf(shown, sizeof(shown), "%.*s..", za::max(0, za::min(len - 2, 500)), item.label);
+            M_PrintWhiteEx(x, ty, dim, shown);
+        }
+        else
+        {
+            M_PrintWhiteEx(x, ty, dim, item.label);
+        }
         return;
     }
     if (iconRowOn(item))
@@ -7879,6 +7926,17 @@ void qvr::menu::command_f()
                        onList ? "list" : "no list",
                        listCursor,
                        listScroll);
+            if (m_state == m_vr)
+            {
+                // (menupause: what keeps the corner's column off its labels)
+                Con_Printf("menu_vr pos: content left %.0f (rows %d, help %d); corner buttons x %.0f..%.0f, labels %d\n",
+                           menu::contentLeft(),
+                           pageRowsLeft(),
+                           (320 - 8 * helpColumns()) / 2,
+                           menuui::toolbarLeft(),
+                           menuui::toolbarRight(),
+                           menuui::toolbarBeside() ? 1 : 0);
+            }
             // The layout (menu coordinates): the corner's column left of the menu's text, the rows from the top.
             Con_Printf("menu_vr pos: text from x %.0f, buttons to x %.0f (%s), y %.1f\n",
                        menu::contentLeft(),
