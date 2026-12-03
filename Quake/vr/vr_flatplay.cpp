@@ -4405,18 +4405,9 @@ bool poleParries(int h)
 
 bool meleeIn(int h)
 {
-    switch (heldWid(h))
-    {
-        case WID_AXE:
-        case WID_MJOLNIR:
-        case WID_SWORD:
-        case WID_CHAINSAW:
-        case WID_CROWBAR:
-        case WID_SUPERAXE:
-            return true;
-        default:
-            return false;
-    }
+    // (syshands: weapons.txt's melee key, the headset's and the grunts' answer too; before 2026-12-04 a WID switch:
+    // the axes, the hammers, the swords, the chainsaw, the crowbar.)
+    return h >= 0 && h < HAND_COUNT && weapons::hands(heldIn(h)).melee;
 }
 
 bool swungMelee(int h)
@@ -4430,6 +4421,12 @@ bool oneHandOnly(int h)
     if (h < 0 || h >= HAND_COUNT)
     {
         return false;
+    }
+    // (syshands: a weapon the headset never lets the other hand join, weapons.txt's hands key, is one-handed here too;
+    // the flat options only add to it.)
+    if (weapons::hands(heldIn(h)).hands == weapons::Hands::OneOnly)
+    {
+        return true;
     }
     const int wid = heldWid(h);
     return (vr_flat_1h_dagger.value != 0.f && isDagger(h)) ||

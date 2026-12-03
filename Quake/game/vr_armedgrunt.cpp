@@ -2698,28 +2698,42 @@ void VR_AG_PropThink ()
 	// };
 }
 
+// syshands (2026-12-04; part A Armed 6, part B top 7): how many hands a grunt's weapon `wid` takes, weapons.txt's
+// `hands` key read through the weapon's model (VR_WeaponHands: 0 any, 1 one hand only, 2 two required, 3 pairable), the
+// one answer the headset, flat play and a stuck blade read too. Before, three lists here (one-handed, big, dual gun) and
+// a fourth in vr_armedgrunt_pose.qc (VR_AGP_Heavy, the two-handed hold's fallback).
+float VR_AG_Hands (float wid, float flags)
+{
+	if (!((wid >= 0.0f) && (wid <= 31.0f)))
+	{
+		return 0.0f;
+	}
+	// (The rocket soldier's launcher shares its Weapon Offsets slot with the grenade and plasma soldiers' guns, AD's
+	// "progs/v_gruntgun.mdl#adv012": their answer is the slot's, pairable; the launcher's own is two required.)
+	if (wid == 20.0f) // WID_ADROCKET
+	{
+		return 2.0f;
+	}
+	return qc::VR_WeaponHands (qc::WeaponIdToModel (wid, flags));
+}
+
+// Whether a grunt's weapon `wid` is swung (weapons.txt's `melee` key): pairs only with another swung one.
+float VR_AG_Swung (float wid, float flags)
+{
+	if (!((wid >= 0.0f) && (wid <= 31.0f)))
+	{
+		return 0.0f;
+	}
+	return qc::VR_WeaponMelee (qc::WeaponIdToModel (wid, flags));
+}
+
 // vr_armedgrunt.qc:1046
 float VR_AG_OneHanded (float wid, float flags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_OneHanded);
-	float t0;
-	// if(VR_PoleWeapon(wid, flags))
-	t0 = qc::VR_PoleWeapon (wid, flags) != 0.0f;
-	if (QI (t0))
-	{
-		// return FALSE; // (a pole weapon, the spear: both hands on its shaft, never paired)
-		return 0.0f;
-	}
-	// if(wid == WID_SWORD)
-	if (wid == 13.0f)
-	{
-		// return !VR_ADMelee_Heavy(VR_ADMelee_Kind(flags));
-		t0 = !qc::VR_ADMelee_Heavy (qc::VR_ADMelee_Kind (flags));
-		return t0;
-	}
-	// return wid == WID_CROWBAR || wid == WID_AXE;
-	return (wid == 17.0f) || (wid == 2.0f);
+	// (a blade or a club a grunt may carry two of: weapons.txt hands 3, melee 1; the spear, a pole weapon, is any)
+	return (qc::VR_AG_Hands (wid, flags) == 3.0f) && (qc::VR_AG_Swung (wid, flags) != 0.0f);
 }
 
 // vr_armedgrunt.qc:1062
@@ -2727,40 +2741,16 @@ float VR_AG_Big (float wid, float flags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_Big);
-	float t0;
-	// if(wid == WID_SWORD)
-	if (wid == 13.0f)
-	{
-		// return VR_ADMelee_Heavy(VR_ADMelee_Kind(flags));
-		return qc::VR_ADMelee_Heavy (qc::VR_ADMelee_Kind (flags));
-	}
-	// return wid == WID_MJOLNIR || wid == WID_ROCKET_LAUNCHER || wid == WID_ADROCKET || wid == WID_LASER_CANNON ||
-	t0 = (wid == 3.0f) || (wid == 10.0f);
-	t0 = t0 || (wid == 20.0f);
-	t0 = t0 || (wid == 12.0f);
-	// wid == WID_CHAINSAW || wid == WID_SUPERAXE || VR_AG_Stream(wid);
-	t0 = t0 || (wid == 14.0f);
-	t0 = t0 || (wid == 18.0f);
-	if (!QI (t0))
-	{
-		F (OFS_RETURN) = qc::VR_AG_Stream (wid);
-	}
-	return t0 || F (OFS_RETURN);
+	// (both hands on it, never paired: weapons.txt hands 2)
+	return qc::VR_AG_Hands (wid, flags) == 2.0f;
 }
 
 // vr_armedgrunt.qc:1073
 float VR_AG_DualGun (float wid, float flags)
 {
 	const FnFrame frame (fnum::VR_AG_DualGun);
-	float c, t0;
-	bool t1;
-	// float c = VR_AG_Class(wid);
-	c = qc::VR_AG_Class (wid);
-	// return c != VR_AG_CLASS_MELEE && c != VR_AG_CLASS_FISTS && !VR_AG_Big(wid, flags) &&
-	t1 = c != 0.0f;
-	t0 = ((c != 1.0f) && t1) && !qc::VR_AG_Big (wid, flags);
-	// wid != WID_FLAREGUN; // (the flare gun: fired first and thrown away, never one of a pair)
-	return t0 && (wid != 30.0f);
+	// (a gun a grunt may carry two of: weapons.txt hands 3, melee 0; the flare gun, fired first and thrown away, is any)
+	return (qc::VR_AG_Hands (wid, flags) == 3.0f) && (qc::VR_AG_Swung (wid, flags) == 0.0f);
 }
 
 // vr_armedgrunt.qc:1080

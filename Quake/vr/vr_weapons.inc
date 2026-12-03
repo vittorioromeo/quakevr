@@ -606,6 +606,13 @@ QVR_WEAPON_KEY(FlatSightPitch, "fsight_pitch")
 // Randomized Pickups (QC vr_run_pickups.qc): the weapon tier its map pickup is swapped within (0 the shotgun's .. 3 the
 // rocket launcher's); -1 never swapped (melee, tools, the enemies' guns); -2 (the default) not classified: the test fails.
 QVR_WEAPON_KEY(PickupTier, "pickup_tier")
+// How many hands (syshands, 2026-12-04: before, five lists: the flat mode's, the stuck blade's, the grunts'): hands 0
+// any (one hand, a second may help), 1 one hand only (a second never joins; 2h_mode 2 counts as this), 2 two hands
+// required (never one of a grunt's pair), 3 pairable (as any, and a grunt may carry two); melee 1 a swung weapon (flat
+// play's melee stance; a grunt pairs blades with blades, guns with guns). weapons.hpp hands(); QC VR_WeaponHands.
+// New keys: no migration.
+QVR_WEAPON_KEY(Hands, "hands")
+QVR_WEAPON_KEY(Melee, "melee")
 #endif
 
 
