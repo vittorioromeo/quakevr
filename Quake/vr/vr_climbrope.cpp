@@ -773,7 +773,54 @@ void make(edict_t* e, int num)
         r.cut       = true;
         r.pinned[0] = 0;
     }
-    // (ropefray) A cut part's saved cut ends (rope_cut): their faces again, slanted as they were from its ends; and it
+    // (ropefray) A loose part saved as it lay (rope_shape, VR_ClimbRopeBeforeSave: every point): made so again, not
+    // hung from its first point (which squashed one lying on the floor into a point).
+    if (const int shapeOfs = f.rope_shape; r.loose && shapeOfs >= 0 && progs::fieldInt(e, shapeOfs))
+    {
+        const char*     text = PR_GetString(progs::fieldInt(e, shapeOfs));
+        const za::SizeT n    = r.p.size();
+        // Read twice: counted (all its points there, else made hanging as before), then taken.
+        const auto read = [&](bool take)
+        {
+            za::SizeT   k = 0;
+            const char* s = text;
+            glm::vec3   q{0.f};
+            for (; k < n * 3 && s; k++)
+            {
+                while (*s == ' ')
+                {
+                    s++;
+                }
+                if (!*s)
+                {
+                    break;
+                }
+                q[static_cast<int>(k % 3)] = static_cast<float>(Q_atof(s));
+                while (*s && *s != ' ')
+                {
+                    s++;
+                }
+                if (take && k % 3 == 2)
+                {
+                    r.p[k / 3] = q;
+                }
+            }
+            return k;
+        };
+        if (const za::SizeT k = read(false); k == n * 3)
+        {
+            (void)read(true);
+            r.top = r.p[0];
+        }
+        else if (vr_rope_debug.value > 0.f)
+        {
+            Con_Printf("rope: %d's saved shape has %d numbers, not %d: made hanging\n",
+                       num,
+                       static_cast<int>(k),
+                       static_cast<int>(n * 3));
+        }
+    }
+    // (ropefray) A cut part's saved cut ends (rope_cut):their faces again, slanted as they were from its ends; and it
     // is cut (climbable only where it hangs) as it was before the save.
     if (const glm::vec3 cutKey = f.rope_cut >= 0 ? progs::fieldVec(e, f.rope_cut) : glm::vec3{0.f};
         !pr.pole && !pr.chain && cutKey != glm::vec3{0.f})
@@ -9829,4 +9876,13 @@ extern "C" int VR_PoleSolidPasses(edict_t* touch, edict_t* mover)
                  solidInside)
                ? 1
                : 0;
+}
+
+// (ropefray) Before a save's snapshot (host_cmd.c): the loose cut ropes' points into their entities (saveShapes).
+extern "C" void VR_ClimbRopeBeforeSave(void)
+{
+    if (sv.active && progs::bindings().isVrProgs)
+    {
+        saveShapes();
+    }
 }

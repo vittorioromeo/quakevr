@@ -290,6 +290,46 @@ bool cutRope(const CutAsk& c)
     return true;
 }
 
+// (ropefray) Before a save (VR_ClimbRopeBeforeSave): each loose cut rope's points into its entity's rope_shape ("x y z"
+// each, tenths of a unit), so that a load makes it again as it lay (make: shapeOf), its cut ends where they were;
+// other ropes' cleared (made again as before). A new string each save (the map's strings: freed with it).
+void saveShapes()
+{
+    const int ofs = progs::fields().rope_shape;
+    if (ofs < 0)
+    {
+        return;
+    }
+    for (const auto& kv : ropes)
+    {
+        edict_t*    e = EDICT_NUM(kv.first);
+        const Rope& r = kv.second;
+        if (!r.loose || r.p.size() < 2)
+        {
+            progs::fieldInt(e, ofs) = 0;
+            continue;
+        }
+        char      text[maxPieces * 40 + 64];
+        za::SizeT used = 0;
+        text[0]        = '\0';
+        for (za::SizeT i = 0; i < r.p.size() && used + 48 < sizeof(text); i++)
+        {
+            const int n = q_snprintf(text + used,
+                                     sizeof(text) - used,
+                                     "%s%.1f %.1f %.1f",
+                                     i ? " " : "",
+                                     r.p[i].x,
+                                     r.p[i].y,
+                                     r.p[i].z);
+            used += n > 0 ? static_cast<za::SizeT>(n) : 0;
+        }
+        char*     copy = nullptr;
+        const int str  = PR_AllocString(static_cast<int>(used) + 1, &copy);
+        q_strlcpy(copy, text, used + 1);
+        progs::fieldInt(e, ofs) = str;
+    }
+}
+
 // The frame's cuts (touchRope's asks), after every rope was stepped.
 void cutRopes()
 {
@@ -755,6 +795,7 @@ void cutTestFrame()
         case 10: // (ropefray) the game saved and loaded again
             t.cutEnds = cutTestEnds();
             t.worlds  = hopTest.worlds;
+            t.was     = ropeOf(t.lower) ? ropeOf(t.lower)->p : za::Vector<glm::vec3>{}; // (the loose part as it lies)
             Cbuf_AddText("save vr_rope_cut_test\nload vr_rope_cut_test\n");
             next(11);
             break;
@@ -773,9 +814,43 @@ void cutTestFrame()
                 t.tally.check(ropeOf(t.upper)->cut && ropeOf(t.lower)->loose,
                               cutTestName,
                               "loaded: the rope above still cut, the part below still loose");
+                // The loose part as it lay (rope_shape), not hung from its first point (squashed onto the floor).
+                const Rope* lower = ropeOf(t.lower);
+                float       off   = lower->p.size() == t.was.size() && !t.was.empty() ? 0.f : 1e9f;
+                for (za::SizeT i = 0; i < t.was.size() && off < 1e9f; i++)
+                {
+                    off = za::max(off, glm::distance(lower->p[i], t.was[i]));
+                }
+                const float spread = glm::distance(lower->p.front(), lower->p.back());
+                t.tally.check(off <= 1.f && spread > 0.5f * lower->params.length,
+                              cutTestName,
+                              va("loaded: the loose part lies as it lay (its %d points within %.2f of where they were, its "
+                                 "ends %.0f apart, %.0f long)",
+                                 static_cast<int>(lower->p.size()),
+                                 off,
+                                 spread,
+                                 lower->params.length));
+                next(14);
+            }
+            break;
+        case 14: // ... and the client draws it so, its cut end with it
+        {
+            const auto  c      = clientRopes.find(t.lower);
+            const bool  has    = c != clientRopes.end() && c->second.p.size() > 1;
+            const float spread = has ? glm::distance(c->second.p.front(), c->second.p.back()) : 0.f;
+            if (has && c->second.face[0] != glm::vec3{0.f} && spread > 0.f)
+            {
+                const Rope* lower = ropeOf(t.lower);
+                t.tally.check(lower && spread > 0.5f * lower->params.length && c->second.face[1] == glm::vec3{0.f},
+                              cutTestName,
+                              va("loaded: the client draws the loose part spread out (%.0f), its cut end with its face, "
+                                 "%d frames after",
+                                 spread,
+                                 t.frames));
                 cutTestEnd(t);
             }
             break;
+        }
         case 12: // (ropefray, vr_rope_cut_test shots: before the save) the axe's cut: the hanging cut end, then the
                  // loose one on the floor, close up
         case 13:

@@ -450,4 +450,5 @@ QVR_FIELD(rope_style)
 QVR_FIELD(rope_pinned)
 QVR_FIELD(rope_slack)
 QVR_FIELD(rope_end)
-QVR_FIELD(rope_cut) // (ropefray) a cut rope's ends: x its first point's cut face, y its last's (cutCode), z 1 cut
+QVR_FIELD(rope_shape) // (ropefray) a loose cut rope's points as saved ("x y z" each: VR_ClimbRopeBeforeSave)
+QVR_FIELD(rope_cut)// (ropefray) a cut rope's ends: x its first point's cut face, y its last's (cutCode), z 1 cut
