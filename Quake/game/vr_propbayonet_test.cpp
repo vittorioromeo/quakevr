@@ -1,4 +1,5 @@
-// vr_propbayonet_test.cpp -- vr_systems_test 23 (any open floor ahead: propbayonet, his VR note
+// vr_propbayonet_test.cpp -- vr_systems_test 23 (open floor ahead, vrtesthall: on e1m1 the 4th case's gun lands on the start
+// steps out of the mock arm's reach, embedfix3; propbayonet, his VR note
 // vrtutorial_2026-11-30_16-54-49: a gun with a bayonet or dagger on it stabbed into enemies and stayed in only when held by
 // its grip; held anywhere else, as a prop, it should stab and stay in with its blade too, and fire only from its grip).
 //   VR, per case: a gun given with a bayonet on. Held by its grip (VR_EH_Blow's own give): stabbed into a grunt it sticks
