@@ -169,8 +169,6 @@ inline int splashesHeld = 0; // seat-shared: a debug count, frames vr_wounds_spl
 static constexpr double splashHoldStep = 0.03; // a splash not reached this frame: alive at least this much longer
 static constexpr double splashHoldMax  = 0.5;  // ... put off at most this much in all
 
-inline za::Vector<glm::vec3> spatteredNow; // this frame's spatters' centres (a blast's pellets: one)
-
 inline za::Vector<Event> events;
 
 inline int layers = 0; // the pool's (array): masks 0 .. layers - 1 (chunky mode: the last your body's right side)
@@ -215,6 +213,7 @@ void paintOnYou(const za::Vector<Splat>& splats, const glm::vec3& at, float reac
 [[nodiscard]] float     modelRadius(const qmodel_t* m);
 void                    gibStrike(const glm::vec3& at, float r, float amount);
 void                    spatterFrom(const Event& ev, int saw);
+void                    clearSpattered(); // the current seat's spatters this frame forgotten (the test's)
 [[nodiscard]] glm::vec3 thingCentre(const entity_t& e);
 [[nodiscard]] int       ownRes();
 [[nodiscard]] int       bodyRes();

@@ -2689,8 +2689,61 @@ game::Ent FindEntPlayerForDrop ()
 		// return world;
 		return G->world;
 	}
-	// return VR_Player();
+	// The killer when a player did it (party-aware loot, sysaudit A Items 1), else the first player (the party decides:
+	// VR_Loot_Eligible).
+	const game::Ent killer = qc::VR_Loot_Killer ();
+	if (killer != G->world)
+	{
+		return killer;
+	}
 	return bi::find (G->world, fld::classname, qstr::player);
+}
+
+// Party-aware loot (sysaudit A Items 1): the player who killed decides what drops; with none (infighting, the world,
+// a box rolled at spawn) any connected player does. The killer: damage_attacker when a player, or the player owning
+// what hit (a missile, a thrown thing).
+game::Ent VR_Loot_Killer ()
+{
+	QCPP_VM ();
+	const game::Ent a = G->damage_attacker;
+	if (a == G->world)
+	{
+		return G->world;
+	}
+	if (QCPP_SEQ (E (a)->classname, qstr::player))
+	{
+		return a;
+	}
+	const game::Ent o = E (a)->owner;
+	if (o != G->world && QCPP_SEQ (E (o)->classname, qstr::player))
+	{
+		return o;
+	}
+	return G->world;
+}
+
+// decider: a player decides alone; anything else (world) asks every connected player. hasOnly: owns the weapon
+// (VR_WeaponUtil_EntHasWeapon) instead of eligible for it.
+bool VR_Loot_Eligible (game::Ent decider, float wid, bool hasOnly)
+{
+	QCPP_VM ();
+	const auto ok = [wid, hasOnly] (game::Ent p)
+	{
+		return (hasOnly ? qc::VR_WeaponUtil_EntHasWeapon (p, wid) : qc::VR_WeaponUtil_EntIsEligibleForWeapon (p, wid)) !=
+		       0.0f;
+	};
+	if (decider != G->world && QCPP_SEQ (E (decider)->classname, qstr::player))
+	{
+		return ok (decider);
+	}
+	for (game::Ent p = qc::VR_Player (); p != G->world; p = qc::VR_NextPlayer (p))
+	{
+		if (ok (p))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 // vr_weaponutil.qc:108
@@ -2715,8 +2768,9 @@ float TryEnemyDrop (game::Ent entEnemy, game::Ent entPlayer, float xWeapon, floa
 	// float eligible = (VR_WeaponUtil_Impl_GetEnemyDrops() == QVR_ENEMYDROPS_ALWAYS) |
 	F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetEnemyDrops ();
 	t0 = F (OFS_RETURN) == G->TRUE_;
-	// (VR_WeaponUtil_EntIsEligibleForWeapon(entPlayer, xWeapon));
-	eligible = (float)((int)t0 | (int)qc::VR_WeaponUtil_EntIsEligibleForWeapon (entPlayer, xWeapon));
+	// (party-aware: the killer when entPlayer killed, else any connected player; VR_Loot_Eligible)
+	eligible = (float)((int)t0 |
+	                   (int)qc::VR_Loot_Eligible (entPlayer == qc::VR_Loot_Killer () ? entPlayer : G->world, xWeapon, false));
 	// float roll = random(); // (the chance multiplier is ShouldDrop*'s, applied once)
 	roll = qbi::random ();
 	// if(eligible && (roll < xChance))
@@ -2755,8 +2809,8 @@ float TryAmmoBoxDropRule (game::Ent entAmmoBox, game::Ent entPlayer, float xWeap
 	// float eligible = (VR_WeaponUtil_Impl_GetAmmoBoxDrops() == QVR_AMMOBOXDROPS_ALWAYS) |
 	F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetAmmoBoxDrops ();
 	t0 = F (OFS_RETURN) == G->TRUE_;
-	// (VR_WeaponUtil_EntIsEligibleForWeapon(entPlayer, xWeapon));
-	eligible = (float)((int)t0 | (int)qc::VR_WeaponUtil_EntIsEligibleForWeapon (entPlayer, xWeapon));
+	// (party-aware: a box has no opener when it rolls, so any connected player; VR_Loot_Eligible)
+	eligible = (float)((int)t0 | (int)qc::VR_Loot_Eligible (G->world, xWeapon, false));
 	// if(!VR_ARK_Running())
 	t0 = qc::VR_ARK_Running ();
 	if (!QI (t0))
@@ -2777,8 +2831,9 @@ float TryAmmoBoxDropRule (game::Ent entAmmoBox, game::Ent entPlayer, float xWeap
 		{
 			// eligible = VR_WeaponUtil_EntHasWeapon(entPlayer, WID_SUPER_SHOTGUN) |
 			// VR_WeaponUtil_EntHasWeapon(entPlayer, xWeapon);
-			t0 = qc::VR_WeaponUtil_EntHasWeapon (entPlayer, 5.0f);
-			eligible = (float)((int)t0 | (int)qc::VR_WeaponUtil_EntHasWeapon (entPlayer, xWeapon));
+			// (party-aware: anyone connected)
+			eligible = (float)(qc::VR_Loot_Eligible (G->world, 5.0f, true) ||
+			                   qc::VR_Loot_Eligible (G->world, xWeapon, true));
 		}
 		// float roll = random(); // (the chance multiplier is ShouldDrop*'s, applied once)
 	}

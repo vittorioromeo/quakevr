@@ -78,6 +78,25 @@ Hold a gun and let a zombie or any monster hit you in melee: it can jolt the gun
 Get monsters infighting near an armed grunt: a monster's shot can knock the grunt's gun out of its hand. {tags:vr} {test:vr_agrunt_test 50}
 AD: hit a wooden breakable: it sounds and splinters as wood, not metal, and can burn. {tags:vr} {test:vr_systems_test 52}
 Hit a button that only one gun opens with that gun's butt: it opens; a punch after shooting that gun does not. {tags:vr} {test:vr_systems_test 52}
+Flat-screen or VR: with the desk seat joined, get the desk player shot near a grunt: blood drips and splashes from his own body in his tile, spatter lands on his body and gun, and gibs flying into him bloody him too, as they do for the headset player. {tags:splitscreen,multiplayer} {test:mp_coop_flatseat}
+Flat-screen or VR: with the desk seat joined, set Two-Handed Aim and a toolgun setting (snap or the Armed Humanoid loadout) from the desk player's menu: the headset player's values stay as they were, and each keeps his own after a restart. {tags:splitscreen,tools} {test:mp_coop_flatseat}
+Flat-screen or VR: with the desk seat joined, walk both players around: the rounds in each ammo pouch sway with their own player's moves only. {tags:splitscreen} {test:mp_coop_flatseat}
+VR: throw a crate or a brick at a grunt: it hurts and staggers him; at his head it counts as a head hit {tags:vr,weapons,enemies} {test:vr_systems_test 60}
+Flat-screen or VR: throw a gun or an axe into a wooden crate: splinters, no blood {tags:vr,flatscreen,weapons} {test:vr_systems_test 60}
+Flat-screen or VR: blast a crate into a shootable button or AD glass: it hits it (flung props hurt anything that takes damage) {tags:vr,flatscreen,mods} {test:vr_systems_test 60}
+VR: hold a crate or an explosive barrel over your head with both hands and slam it down on a grunt (not only crates now) {tags:vr,enemies} {test:vr_systems_test 60}
+VR: throw a grabbed grunt hard with both hands: a faster throw sends him further {tags:vr,enemies} {test:vr_systems_test 60}
+VR: drop or throw a magazine: it clacks as it lands (a cell tinks) {tags:vr,weapons} {test:vr_systems_test 60}
+Flat-screen or VR: run and jump at a tall stack of crates, a live monster or another player and press jump as you meet it: you wall jump off it (a single low crate is still a ledge to climb) {tags:vr,flatscreen} {test:vr_walljump_ent_test}
+Flat-screen or VR: in a Dimension of the Machine map, a hanging rope (misc_rope) can be grabbed and climbed like a pole, and is not drawn twice {tags:vr,flatscreen,mods} {test:vr_climbable_test}
+VR: with a super shotgun lying on the floor, strike its barrels hard from above: it breaks open (spent shells out); strike them from below: it shuts {tags:vr,weapons} {test:lying_gun_hands}
+VR: grip a lying nailgun's magazine by its end (not the gun's body) and draw back: the magazine comes out into your hand and the gun stays on the floor; gripping the gun's body still picks the gun up {tags:vr,weapons} {test:lying_gun_hands}
+VR: bring a loose bayonet to the muzzle of a shotgun lying on the floor: it snaps on, as on a gun in your hand {tags:vr,weapons} {test:lying_gun_hands}
+VR: open the heavy revolver's cylinder, drop the revolver, then drop rounds into its open cylinder: they load; a shell held at a lying shotgun's port slides in, at a shut super shotgun it taps and stays in your hand {tags:vr,weapons} {test:lying_gun_hands}
+In coop, with your teammate standing closer to an armed grunt than you, wind up an overhead swing at the grunt: it still raises its guard against your swing instead of ignoring you. {tags:vr,enemies,multiplayer} {test:mp_coop_bot}
+Flat-screen or VR: with a gun in each hand, walk onto a nailgun lying on the floor: it goes into a free holster (with every holster full you get its ammo instead, the gun gone) {tags:vr,flatscreen,weapons} {test:sysitems_walkover}
+Flat-screen: carry a box of shells in one hand and press a holster key for that hand: it goes into the pack (no more "drop it first") {tags:flatscreen} {test:sysitems_flatstow}
+Flat-screen or VR: in coop, kill an enforcer with a player who lacks the nailgun while the other has it: the killer's arsenal decides the drop; an enforcer killed by a monster drops by anyone's arsenal {tags:vr,flatscreen,multiplayer} {test:sysitems_loot}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

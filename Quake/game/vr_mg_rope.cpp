@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "decls/vr_mg.h"
+#include "decls/vr.h"
 #include "gview/vr_mg_rope.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -28,6 +29,7 @@ constexpr int misc_rope = 1773;
 namespace qstr
 {
 constexpr game::StrImm misc_rope_segment {55458}; // "misc_rope_segment"
+constexpr game::StrImm vr_pole {53487}; // "vr_pole" (sysprefs2)
 } // namespace qstr
 using game::Ent;
 using game::FnFrame;
@@ -202,6 +204,17 @@ void misc_rope (Ent self)
 	self.set (&qfields::MG_tick, G->MG_misc_rope_tick);
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity (self);
+	// QVR (sysprefs2, A Loco 9): climbable. A pole along it with the climbing capability 3 (the engine's pole, drawn
+	// by this rope's model, a rope's sounds: vr_climbrope.cpp climbable), from just under what is over it down to the
+	// floor, as MG_misc_rope_tick hangs the model; its owner the rope.
+	bi::traceline (self->origin, self->origin + glm::vec3 (0.0f, 0.0f, 4096.0f), G->TRUE_, self);
+	const glm::vec3 top = G->trace_endpos - glm::vec3 (0.0f, 0.0f, 1.0f);
+	const Ent pole = bi::spawn ();
+	pole.set (&qfields::classname, qstr::vr_pole);
+	pole.set (&qfields::vr_climbable, 3.0f);
+	pole.set (&qfields::owner, self);
+	pole.set (&qfields::origin, top);
+	qc::vr_pole (pole);
 	// }
 }
 } // namespace qc

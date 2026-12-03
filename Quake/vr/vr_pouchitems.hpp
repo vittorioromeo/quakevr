@@ -71,7 +71,8 @@ struct Item
 // Once a frame (the pouch placed): its origin and unit axes (world) and world units a pouch unit; the wobble's spring
 // steps by the time since.
 void wobbleStep(const glm::vec3& origin, const glm::mat3& axes, float k);
-// The shared spring's wobble now (pouch units: how far the rounds lag, out, left, up; vr_dumpview).
+// The shared spring's wobble now (pouch units: how far the rounds lag, out, left, up; vr_dumpview). Both: the current
+// seat's pouch (sysseat: each seat's own springs).
 [[nodiscard]] glm::vec3 wobble();
 // The rounds as drawn now: layout's, each moved by the wobble: with vr_ammo_pouch_wobble_each each on its own spring
 // (its own frequency, damping and drive; a lying one also tilts), kept clear of the others and the walls; without, all

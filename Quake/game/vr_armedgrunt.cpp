@@ -761,6 +761,17 @@ float VR_AG_ReloadTime (Ent g_)
 	int t0;
 	// float t = max(0.02, cvar_hget(cvarh_vr_agrunt_reload_time));
 	t = qbi::max_ (0.0199999996f, qbi::cvar_hget (G->cvarh_vr_agrunt_reload_time));
+	// syshands2 (2026-12-04; part A Armed 9): the weapon's own, weapons.txt's ag_reload (seconds at the shipped
+	// vr_agrunt_reload_time, 1.5; scaled with it), read by the prop's model as the reload pose does (vr_builtins_agpose.inc
+	// agReloadTime); 0, every weapon's for now: the uniform time below.
+	if (E (g_)->vr_ag_prop.ofs ())
+	{
+		const float own = bi::weaponvalue (E (E (g_)->vr_ag_prop)->model, game::Str::engine ("ag_reload"));
+		if (own > 0.0f)
+		{
+			return qbi::max_ (0.0199999996f, own * t / 1.5f);
+		}
+	}
 	// if(g.vr_ag_prop && g.vr_ag_prop.weapon == WID_SUPER_SHOTGUN)
 	t0 = E (g_)->vr_ag_prop.ofs ();
 	if (t0)

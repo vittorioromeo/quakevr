@@ -306,6 +306,9 @@ using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 constexpr float pouchLyingReach = 64.0f; // units from him a lying gun's kind is the pouch's (reloadFreeSeat's reach)
+constexpr float revolverOpenAngle = 95.0f; // degrees the heavy revolver's crane swings out when open (vr_revolver.cpp)
+constexpr float freeGunReach = 64.0f; // units from a gun not in his hands (its origin, its muzzle) a hand may work it from
+constexpr float freeAttachGate = 32.0f; // units from a lying gun's muzzle a bayonet or dagger looks at it (vr_attach's gate)
 } // namespace
 
 namespace qc
@@ -1591,6 +1594,26 @@ void VR_Reload_Impact (Ent self, float xSpeed)
 	const FnFrame frame (fnum::VR_Reload_Impact);
 	float k, t0, t1;
 	int ternary, ternary_77502;
+	// systhrow (sysauditB Reloading 10): a magazine dropped or thrown (not a loose round) sounds as it lands, its kind's
+	// impact (a metal magazine's, a cell's); was silent. Its small damage is a light prop's (ROUND23 "Thrown magazines hit
+	// as light props": VR_Prop_Flung, now the one strike VR_Thrown_Strike), not added here.
+	if (self->vr_ammo_wid != 0.0f && self->vr_ammo_front == 0.0f)
+	{
+		constexpr float soundSpeed = 1.0f; // m/s: a magazine landing slower is silent
+		if (xSpeed < soundSpeed || G->time < self->vr_ammo_tink + 0.12f)
+		{
+			return;
+		}
+		self.set (&qfields::vr_ammo_tink, G->time);
+		// its kind: a cell (plasma, lava: a light tink, a round's) or a metal magazine (bullets, nails: the impact table's
+		// bash on metal, a round's tink if it has none)
+		const bool cell = self->vr_ammo_aid == G->AID_PLASMA_ || self->vr_ammo_aid == G->AID_LAVA_NAILS_;
+		const Str metal = cell ? qstr::empty : bi::impactsound (3.0f, 9.0f, 0.0f); // VR_MAT_METAL, VR_HIT_BASH
+		const Str snd = QCPP_SNE (metal, qstr::empty) ? metal : (cell ? qstr::vr_shell_tink2_wav : qstr::vr_shell_tink1_wav);
+		const float volume = qbi::min_ (1.0f, (0.3f + xSpeed * 0.12f) * qbi::cvar_hget (G->cvarh_vr_reload_volume));
+		qc::sound (self, 0.0f, snd, volume, 1.0f); // CHAN_AUTO, ATTN_NORM
+		return;
+	}
 	// if(self.vr_ammo_wid || self.vr_ammo_front || xSpeed < 0.6 || time < self.vr_ammo_tink + 0.12)
 	t0 = self->vr_ammo_wid;
 	t0 = t0 || self->vr_ammo_front;
@@ -4289,9 +4312,14 @@ float VR_Reload_SnapRate (Ent self, float xHand, float xGunHand, float xStart)
 // every state, docs/vr-port/WEAPON_STATE.md): its weapon, flags, record and frame (VR_PropFire_Begin/End), and its
 // magazine's box and well (`xBox`, its model's as it lies: weapondrawnpose 65) as the hand's (the view's for a held
 // gun). The hand's own box, port and last release (VR_PropFire_End notes the gun as let go by it) put back after.
+// sysweap2: the gun of the FreeGunOnHand bracket on now (0 none): a round loaded into it slides into that gun where it
+// lies (QVR_CFX_INTO_PROP), not into the view's gun in the hand.
+int reloadFreeGunOn = 0;
+
 struct FreeGunOnHand
 {
 	Ent p {}, w {};
+	int gunOn0 = 0;
 	float hand = 0.0f;
 	bool main_ = false;
 	glm::vec3 b0 {}, bx {}, by {}, bz {}, port {};
@@ -4311,9 +4339,12 @@ struct FreeGunOnHand
 		relFn0 = main_ ? E (p)->vr_pfire_relfn : E (p)->vr_pfire_relfn2;
 		qc::VR_PropFire_Begin (p, w, hand);
 		setBox (xBox[0], xBox[1], xBox[2], xBox[3], xBox[0] + xBox[1]); // (its well: the seated magazine's feed end)
+		gunOn0 = reloadFreeGunOn;
+		reloadFreeGunOn = w.ofs ();
 	}
 	~FreeGunOnHand ()
 	{
+		reloadFreeGunOn = gunOn0;
 		setBox (b0, bx, by, bz, port);
 		qc::VR_PropFire_End (p, w, hand);
 		p.set (main_ ? &qfields::vr_pfire_rel : &qfields::vr_pfire_rel2, rel0);
@@ -4357,7 +4388,13 @@ float reloadFreeSeat (float xHand, Ent r)
 			continue;
 		glm::vec3 box[4];
 		if (!reloadFreeBox (w, box))
-			continue;
+		{
+			// sysweap2 (one loader): a model with no magazine box takes it at its load port, as PropRound's held branch did
+			box[0] = bi::weapondrawnpose (w, 0.0f, 66.0f);
+			box[1] = box[2] = box[3] = glm::vec3 (0.0f);
+			if (box[0] == glm::vec3 (0.0f))
+				continue;
+		}
 		const float d = qbi::vlen (ref - (box[0] + box[1]));
 		// (sysauditB: its own record's well, as the in-hand seat and PropRound read it: an AD variant's not its base gun's)
 		if (d > qc::VR_Reload_PortRadiusOf (p, E (w)->weapon, E (w)->weaponinst) +
@@ -4394,14 +4431,16 @@ float reloadFreeRound (float xHand, Ent r)
 	for (Ent w = bi::find (G->world, fld::classname, cls); w != G->world; w = bi::find (w, fld::classname, cls))
 	{
 		const float wid = E (w)->weapon;
-		if ((wid != 4.0f && wid != 5.0f && wid != 31.0f) || E (w)->weaponinst == G->world || // (WID_SHOTGUN, _SUPER_, _REVOLVER)
-		    qbi::vlen (E (w)->origin - ref) > 64.0f)
+		// sysweap2 (one loader): every gun taking loose rounds (PropTakes: its ammo, no magazine; a front loader's own), not
+		// only the shotguns and the revolver: the held round PropRound's held branch loaded now comes here
+		if (E (w)->weaponinst == G->world || qbi::vlen (E (w)->origin - ref) > freeGunReach ||
+		    qc::VR_Reload_PropTakes (w, r) == 0.0f)
 			continue;
 		float open = 0.0f;
 		if (wid == 5.0f && ((int)E (w)->weaponflags & 32)) // (QVR_WPNFLAG: broken open)
 			open = qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle);
 		else if (wid == 31.0f && E (E (w)->weaponinst)->wi_rv_open)
-			open = 95.0f; // (its crane swung out: vr_revolver.cpp)
+			open = revolverOpenAngle;
 		const float k = (float)(int)open * 4.0f;
 		const glm::vec3 port = bi::weapondrawnpose (w, k, 66.0f);
 		if (port == glm::vec3 (0.0f) ||
@@ -4411,6 +4450,28 @@ float reloadFreeRound (float xHand, Ent r)
 		if ((gm ? E (p)->weapon : E (p)->weapon2) != 0.0f && ownPort != glm::vec3 (0.0f) &&
 		    qbi::vlen (ref - ownPort) < qbi::vlen (ref - port))
 			return -1.0f; // (his own gun's port nearer: his)
+		if (qc::VR_Reload_PropRoom (p, w, r) == 0.0f)
+		{
+			// sysweap2: no room (full, a super shotgun shut, the revolver's cylinder in): a tap at its port once, as
+			// PropRound's held branch gave (the round stays in the hand)
+			const float within = qc::VR_Reload_PortRadiusOf (p, wid, E (w)->weaponinst) +
+			                     qc::VR_Reload_MagRadius (E (r)->vr_ammo_wid);
+			if (qbi::vlen (ref - port) > within)
+			{
+				if (E (r)->vr_ammo_tapped == w)
+					r.set (&qfields::vr_ammo_tapped, G->world);
+			}
+			else if (E (r)->vr_ammo_tapped != w)
+			{
+				r.set (&qfields::vr_ammo_tapped, w);
+				qc::VR_Reload_Haptic (p, xHand, 0.06f, 40.0f, 0.6f);
+				qc::VR_Reload_Sound (w, G->cVR_OffHand, qstr::vr_reload_blocked_wav, 1.0f);
+				const Str desc = qc::VR_Reload_Desc (r);
+				qc::VR_Reload_Log (Str (
+				    Str (QI (bi::sprintf (qstr::s_held_at_the_s_lying, desc.bits (), E (w)->netname.bits ()).bits ()))));
+			}
+			return 0.0f;
+		}
 		const glm::vec3 axis = bi::weapondrawnpose (w, k + 1.0f, 66.0f);
 		const glm::vec3 face = bi::weapondrawnpose (w, k + 2.0f, 66.0f);
 		const glm::vec3 box[4] {port, glm::vec3 (0.0f), glm::vec3 (0.0f), glm::vec3 (0.0f)}; // (no magazine: its port the well)
@@ -4523,6 +4584,7 @@ void reloadFreeHitFrame (float xHand)
 // holdpoint (c): VR_Reload_MagFrame's pull, run again for a gun stuck in a body the other hand holds by its handle
 // (VR_PropFire's bracket on that hand): the top of the frame (its button, the hits) already ran.
 bool reloadMagPullBracketed = false;
+extern bool attachMpwpnBracketed; // (vr_attach.cpp: VR_Attach_Frame run inside a bracket, no second look)
 
 // mpwpnhands (his words: "any sort of interaction that requires using your hands on a weapon should also be possible by
 // another player"; vr_mpwpnhands.h, docs/vr-port/WEAPON_STATE.md "Other players' hands"): the gun in another player's
@@ -4902,6 +4964,253 @@ void mpwpnSsgFrame (float xHand)
 		qc::VR_Reload_SsgBreak (p, gunHand, Str (G->vr_ssg_hitdesc));
 }
 
+// sysweap2 (one loader for guns nobody holds, systems audit B top 6 / Thrown 11): the gun hand of a FreeGunOnHand bracket
+// put where gun `w` lies for the call: its place (the gun's origin), its angles as a hand's (an entity's pitch the other
+// way: VR_Attach puts a hand's on a prop that way), its motion (m/s, his carrier's taken off as a hand's is) and its muzzle
+// (its model's lying there: weapondrawnpose 6). The in-hand code that measures a hit, a pull or a reach from the gun hand
+// (VR_Reload_SsgHit, VR_Reload_MagFrame's pull, VR_Attach_Frame) reads the lying gun's. Put back after.
+struct FreeGunPose
+{
+	Ent p {};
+	bool main_ = false;
+	glm::vec3 pos {}, rot {}, vel {}, muzzle {};
+	FreeGunPose (Ent xP, Ent w, float xHand) : p (xP)
+	{
+		QCPP_VM ();
+		main_ = xHand != G->cVR_OffHand;
+		pos = main_ ? E (p)->handpos : E (p)->offhandpos;
+		rot = main_ ? E (p)->handrot : E (p)->offhandrot;
+		vel = main_ ? E (p)->handvel : E (p)->offhandvel;
+		muzzle = main_ ? E (p)->muzzlepos : E (p)->offmuzzlepos;
+		const glm::vec3 a = E (w)->angles;
+		set (E (w)->origin,
+		     glm::vec3 (-a.x, a.y, a.z),
+		     (E (w)->velocity - qc::VR_Reload_CarrierVel (p.ofs ())) / qc::VRMetersToUnits (),
+		     bi::weapondrawnpose (w, 0.0f, 6.0f));
+	}
+	~FreeGunPose ()
+	{
+		set (pos, rot, vel, muzzle);
+	}
+	FreeGunPose (const FreeGunPose&) = delete;
+	FreeGunPose& operator= (const FreeGunPose&) = delete;
+	void set (glm::vec3 xPos, glm::vec3 xRot, glm::vec3 xVel, glm::vec3 xMuzzle)
+	{
+		p.set (main_ ? &qfields::handpos : &qfields::offhandpos, xPos);
+		p.set (main_ ? &qfields::handrot : &qfields::offhandrot, xRot);
+		p.set (main_ ? &qfields::handvel : &qfields::offhandvel, xVel);
+		p.set (main_ ? &qfields::muzzlepos : &qfields::offmuzzlepos, xMuzzle);
+	}
+};
+
+// A gun not in `p`'s hands a hand of his may work: a thrown_weapon with its record, not carried by him as a prop nor held
+// stuck in a body by either hand (those are the hand's: VR_PropFire's bracket).
+bool reloadFreeGun (Ent p, Ent w)
+{
+	QCPP_VM ();
+	return E (w)->weaponinst != G->world && w != qc::VR_Carry_Held (p, G->TRUE_) &&
+	       w != qc::VR_Carry_Held (p, G->cVR_OffHand) && w != qc::VR_PropFire_Held (p, G->TRUE_) &&
+	       w != qc::VR_PropFire_Held (p, G->cVR_OffHand);
+}
+
+bool reloadFreeOk (Ent p)
+{
+	QCPP_VM ();
+	return ((int)E (p)->flags & (int)G->FL_CLIENT_) && E (p)->health > 0.0f && G->vr_fire_prop == G->world &&
+	       !mpwpnState.on;
+}
+
+float reloadFreeLoad (float xHand, Ent r)
+{
+	const float seated = reloadFreeSeat (xHand, r);
+	return seated >= 0.0f ? seated : reloadFreeRound (xHand, r);
+}
+
+// `self`'s hand `xHand` (or what it holds) striking the barrels of a super shotgun lying about (or in flight, or stuck):
+// broken open by a hit from above, shut by one from below, as another player's (mpwpnSsgFrame) and his own: the one
+// VR_Reload_SsgHit / SsgBreak / SsgClose with that gun on his other hand (FreeGunOnHand: its weapon, flags, record; its
+// load port, its place, angles, motion and muzzle as it lies: FreeGunPose). Broken open, its spent shells come out as in
+// the hand (SsgBreak). One a frame.
+void reloadFreeSsgFrame (float xHand)
+{
+	QCPP_VM ();
+	const Ent p = game::self ();
+	if (!reloadFreeOk (p))
+		return;
+	const bool main_ = xHand != G->cVR_OffHand;
+	const glm::vec3 at = main_ ? E (p)->handpos : E (p)->offhandpos;
+	const float m2u = qc::VRMetersToUnits ();
+	const glm::vec3 handVel = (main_ ? E (p)->handvel : E (p)->offhandvel) + qc::VR_Reload_CarrierVel (p.ofs ()) / m2u;
+	const float slowest = qbi::min_ (qbi::cvar_hget (G->cvarh_vr_reload_ssg_hit_open_speed),
+	                                 qbi::cvar_hget (G->cvarh_vr_reload_ssg_hit_close_speed));
+	const float gunHand = mpwpnOther (xHand);
+	const Str cls = Str::engine ("thrown_weapon");
+	for (Ent w = bi::find (G->world, fld::classname, cls); w != G->world; w = bi::find (w, fld::classname, cls))
+	{
+		if (E (w)->weapon != 5.0f || !reloadFreeGun (p, w) || qc::AD_Widowmaker (p, E (w)->weaponinst) != 0.0f)
+			continue;
+		const glm::vec3 muzzle = bi::weapondrawnpose (w, 0.0f, 6.0f);
+		if (qbi::vlen (E (w)->origin - at) > freeGunReach && qbi::vlen (muzzle - at) > freeGunReach)
+			continue;
+		if (qbi::vlen (handVel - E (w)->velocity / m2u) < slowest)
+			continue; // (no hit this fast: left alone, no bracket)
+		const bool open = ((int)E (w)->weaponflags & (int)G->FL_MONSTER_) != 0; // (QVR_WPNFLAG_SSG_OPEN)
+		const float k = (float)(int)(open ? qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle) : 0.0f) * 4.0f;
+		const glm::vec3 port = bi::weapondrawnpose (w, k, 66.0f);
+		if (port == glm::vec3 (0.0f))
+			continue; // (its model has no load port: no barrels to hit)
+		const glm::vec3 box[4] {port, glm::vec3 (0.0f), glm::vec3 (0.0f), glm::vec3 (0.0f)};
+		const FreeGunOnHand on (p, w, gunHand, box);
+		const FreeGunPose pose (p, w, gunHand);
+		if (qc::VR_Reload_SsgBreaks (p, gunHand) == 0.0f)
+			return; // (his reloading doesn't break it: Off)
+		if (qc::VR_Reload_SsgIsOpen (p, gunHand) != 0.0f)
+		{
+			if (qbi::cvar_hget (G->cvarh_vr_reload_ssg_close_hit) && qc::VR_Reload_SsgHit (p, gunHand, 1.0f) != 0.0f)
+				qc::VR_Reload_SsgClose (p, gunHand, Str (G->vr_ssg_hitdesc));
+		}
+		else if (qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_hit) && qc::VR_Reload_SsgHit (p, gunHand, -1.0f) != 0.0f)
+			qc::VR_Reload_SsgBreak (p, gunHand, Str (G->vr_ssg_hitdesc));
+		return;
+	}
+}
+
+// A hand gripping the magazine of a gun lying about (VR_Reload_MagFrame's .vr_mag_pull bit for it): which gun, by entity
+// number, per player and hand (0 off, 1 main). Checked each frame against the gun (forgotten when stale).
+int freePulls[mpwpnPullSlots][2];
+
+// `self`'s empty hand gripping the magazine of a gun lying about (within vr_reload_pull_reach of the magazine's box as
+// the model lies, nearer its outer half than the well: the gun itself is taken by its body) and pulling it out:
+// VR_Reload_MagFrame's pull with that gun on his other hand (FreeGunOnHand, FreeGunPose: the pull's "apart" from the
+// gun's place), the magazine into his hand. Kept on that gun while the grip holds. True: this hand's pull frame ran on it.
+bool reloadFreePullFrame (float xHand)
+{
+	QCPP_VM ();
+	const Ent p = game::self ();
+	const int n = NUM_FOR_EDICT (p.ed ());
+	if (n <= 0 || n >= mpwpnPullSlots)
+		return false;
+	int& t = freePulls[n][xHand != G->cVR_OffHand ? 1 : 0];
+	const float bit = xHand == G->TRUE_ ? 2.0f : 1.0f;
+	const float gunHand = mpwpnOther (xHand);
+	if (!reloadFreeOk (p) || !E (p)->ishuman)
+	{
+		t = 0;
+		return false;
+	}
+	const bool main_ = xHand != G->cVR_OffHand;
+	const bool pulling = (int)E (p)->vr_mag_pull & (int)bit;
+	glm::vec3 box[4];
+	if (pulling && t)
+	{
+		const Ent w (t);
+		if (w.ed ()->free || E (w)->classname != Str::engine ("thrown_weapon") || !reloadFreeGun (p, w) ||
+		    ((int)E (w)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) || !reloadFreeBox (w, box))
+		{
+			p.set (&qfields::vr_mag_pull, (float)((int)E (p)->vr_mag_pull & ~(int)bit)); // (gone, or out: let go)
+			t = 0;
+			return true;
+		}
+		{
+			const FreeGunOnHand on (p, w, gunHand, box);
+			const FreeGunPose pose (p, w, gunHand);
+			reloadMagPullBracketed = true;
+			qc::VR_Reload_MagFrame (xHand);
+			reloadMagPullBracketed = false;
+		}
+		if (!((int)E (p)->vr_mag_pull & (int)bit))
+			t = 0;
+		return true;
+	}
+	t = 0;
+	if (pulling || qc::VR_Carry_Held (p, xHand) != G->world || qc::VRIsHandEmpty (p, xHand) == 0.0f ||
+	    qc::VR_HandGrabUtil_StartedHandGrabbing (p, xHand) == 0.0f)
+		return false;
+	const float hs0 = main_ ? E (p)->mainhand_hotspot : E (p)->offhand_hotspot;
+	if (hs0 == G->IID_HORN_OF_CONJURING_ && qc::VR_Reload_MagIn (p, gunHand) != 0.0f)
+		return false; // (his own gun's magazine under the hand: his)
+	const glm::vec3 at = main_ ? E (p)->handpos : E (p)->offhandpos;
+	const float reach = qbi::cvar_hget (G->cvarh_vr_reload_pull_reach);
+	const Str cls = Str::engine ("thrown_weapon");
+	for (Ent w = bi::find (G->world, fld::classname, cls); w != G->world; w = bi::find (w, fld::classname, cls))
+	{
+		if (!reloadFreeGun (p, w) || ((int)E (w)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) ||
+		    !qc::VR_Reload_UsesMag (E (w)->weapon) || qbi::vlen (E (w)->origin - at) > freeGunReach ||
+		    !reloadFreeBox (w, box))
+			continue;
+		if (E (w)->weapon == 29.0f && !qbi::cvar_hget (G->cvarh_vr_nailpistol_mag_pull))
+			continue; // (the nail pistol's magazine pulled only with vr_nailpistol_mag_pull, as in the hand)
+		// (on its outer half: nearer its base than its well, where a hand closing on the gun's body takes the gun)
+		if (reloadBoxDist (box, at) > reach || qbi::vlen (at - (box[0] - box[1])) > qbi::vlen (at - (box[0] + box[1])))
+			continue;
+		{
+			const FreeGunOnHand on (p, w, gunHand, box);
+			const FreeGunPose pose (p, w, gunHand);
+			p.set (main_ ? &qfields::mainhand_hotspot : &qfields::offhand_hotspot, G->IID_HORN_OF_CONJURING_);
+			reloadMagPullBracketed = true;
+			qc::VR_Reload_MagFrame (xHand);
+			reloadMagPullBracketed = false;
+			p.set (main_ ? &qfields::mainhand_hotspot : &qfields::offhand_hotspot, hs0);
+		}
+		if ((int)E (p)->vr_mag_pull & (int)bit)
+			t = w.ofs ();
+		return true;
+	}
+	return false;
+}
+
+// `p`'s hand with a bayonet (a prop) or a dagger at the muzzle of a gun lying about that takes it: VR_Attach_Frame with
+// that gun on his other hand (FreeGunOnHand, FreeGunPose: its muzzle and barrel line as it lies), as another player's
+// (mpwpnAttachFrame): put on (its record's wi_attach). His own gun's muzzle nearer: his own. Taking one off a lying gun
+// stays a grab of the gun (an empty hand closing at its muzzle picks it up). True if it ran.
+bool reloadFreeAttachFrame (Ent p)
+{
+	QCPP_VM ();
+	if (attachMpwpnBracketed || !reloadFreeOk (p))
+		return false;
+	const Str cls = Str::engine ("thrown_weapon");
+	for (int i = 0; i < 2; i++)
+	{
+		const float h = i ? G->TRUE_ : G->cVR_OffHand;
+		const float g = i ? G->cVR_OffHand : G->TRUE_;
+		const Ent c = qc::VR_Carry_Held (p, h);
+		const float kind = qc::VR_Attach_PropKind (c);
+		const bool dagger = qc::VR_Attach_HeldDagger (p, h) != 0.0f;
+		if (!kind && !dagger)
+			continue;
+		const glm::vec3 at = kind ? E (c)->origin : qc::VR_Attach_MuzzleOf (p, h);
+		Ent best = G->world;
+		float bestDist = freeAttachGate;
+		for (Ent w = bi::find (G->world, fld::classname, cls); w != G->world; w = bi::find (w, fld::classname, cls))
+		{
+			if (!reloadFreeGun (p, w) || E (E (w)->weaponinst)->wi_attach)
+				continue;
+			const float d = qbi::vlen (bi::weapondrawnpose (w, 0.0f, 6.0f) - at);
+			if (d <= bestDist)
+			{
+				best = w;
+				bestDist = d;
+			}
+		}
+		if (best == G->world)
+			continue;
+		if ((i ? E (p)->weapon2 : E (p)->weapon) != 0.0f && qbi::vlen (qc::VR_Attach_MuzzleOf (p, g) - at) < bestDist)
+			continue; // (his own gun's muzzle nearer: his)
+		glm::vec3 box[4];
+		if (!reloadFreeBox (best, box))
+			box[0] = box[1] = box[2] = box[3] = glm::vec3 (0.0f);
+		const FreeGunOnHand on (p, best, g, box);
+		const FreeGunPose pose (p, best, g);
+		if (qc::VR_Attach_CanTake (p, g, kind ? kind : G->VR_ATT_DAGGER_) == 0.0f)
+			continue;
+		attachMpwpnBracketed = true;
+		qc::VR_Attach_Frame (p);
+		attachMpwpnBracketed = false;
+		return true;
+	}
+	return false;
+}
+
 // vr_reload.qc:1896
 void VR_Reload_MagFrame (float xHand)
 {
@@ -4987,6 +5296,7 @@ void VR_Reload_MagFrame (float xHand)
 	reloadFreeHitFrame (xHand); // (wpnany: and a gun not in his hands, wherever it is)
 	qc::mpwpnHitFrame (xHand); // (mpwpnhands: and a gun in another player's hands)
 	qc::mpwpnSsgFrame (xHand); // (and another player's super shotgun's barrels: hit open or shut)
+	reloadFreeSsgFrame (xHand); // (sysweap2: and a lying super shotgun's)
 	// holdpoint (c) (his VR note: an embedded nailgun's magazine "should be pullable"): the other hand holding a gun stuck
 	// in a body by its handle: its magazine gripped and pulled out as from the gun in that hand (VR_PropFire's bracket:
 	// the gun's weapon, flags and record on that hand, written back; the view's magazine box is the stuck gun's,
@@ -5006,6 +5316,8 @@ void VR_Reload_MagFrame (float xHand)
 		}
 	}
 	if (qc::mpwpnPullFrame (xHand)) // (mpwpnhands: this hand on the magazine of a gun another player holds)
+		return;
+	if (reloadFreePullFrame (xHand)) // (sysweap2: this hand on the magazine of a gun lying about)
 		return;
 pull:
 	// float gunHand = VRGetOtherHand(xHand);
@@ -6556,7 +6868,10 @@ float VR_Reload_LoadInto (float xGunHand, Ent r, float xHeld)
 	if (E (r)->vr_ammo_count <= 0.0f)
 	{
 		// collectfx(xHand, r, QVR_CFX_INTO_GUN, r.modelindex, r.origin, r.angles);
-		bi::collectfx (xHand, r, G->QVR_CFX_INTO_GUN_, E (r)->modelindex, E (r)->origin, E (r)->angles);
+		if (reloadFreeGunOn) // (sysweap2: a gun lying about: the round slides into it where it lies, as PropSlide's)
+			bi::collectfx (xHand, Ent (reloadFreeGunOn), G->QVR_CFX_INTO_PROP_, E (r)->modelindex, E (r)->origin, E (r)->angles);
+		else
+			bi::collectfx (xHand, r, G->QVR_CFX_INTO_GUN_, E (r)->modelindex, E (r)->origin, E (r)->angles);
 		// if(xHeld)
 		if (xHeld != 0.0f)
 		{
@@ -6573,7 +6888,10 @@ float VR_Reload_LoadInto (float xGunHand, Ent r, float xHeld)
 	// VR_Reload_SetModel(r); // (a pair's other shell, still in the fingers, or lying)
 	qc::VR_Reload_SetModel (r);
 	// collectfx(xHand, world, QVR_CFX_INTO_GUN, r.modelindex, r.origin, r.angles);
-	bi::collectfx (xHand, G->world, G->QVR_CFX_INTO_GUN_, E (r)->modelindex, E (r)->origin, E (r)->angles);
+	if (reloadFreeGunOn)
+		bi::collectfx (xHand, Ent (reloadFreeGunOn), G->QVR_CFX_INTO_PROP_, E (r)->modelindex, E (r)->origin, E (r)->angles);
+	else
+		bi::collectfx (xHand, G->world, G->QVR_CFX_INTO_GUN_, E (r)->modelindex, E (r)->origin, E (r)->angles);
 	// return FALSE;
 	return 0.0f;
 }
@@ -8184,10 +8502,10 @@ float VR_Reload_PropRoom (Ent self, Ent g_, Ent r)
 		// return (g.weaponflags & QVR_WPNFLAG_NOMAG) != 0;
 		return (float)((int)E (g_)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f;
 	}
-	// if(w == WID_REVOLVER)
-	if (w == 31.0f)
+	// sysweap2: the heavy revolver lying shut takes none; lying open (its crane swung out, its record's wi_rv_open) a round
+	// dropped into an empty chamber loads as in the hand
+	if (w == 31.0f && (E (g_)->weaponinst == G->world || !E (E (g_)->weaponinst)->wi_rv_open))
 	{
-		// return FALSE; // (the heavy revolver lies shut: its cylinder swings out in the hand)
 		return 0.0f;
 	}
 	// if(w == WID_SUPER_SHOTGUN && !(g.weaponflags & QVR_WPNFLAG_SSG_OPEN) && !AD_Widowmaker(g.weaponinst))
@@ -8386,8 +8704,8 @@ void VR_Reload_PropRound (Ent g_, Ent r)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_PropRound);
 	float t1 = F (77512); // (read before written on a path: the VM's slot)
-	float radius, within, d, hand, lenient, side;
-	int p, t0;
+	float radius, within, d, lenient, side;
+	int t0;
 	glm::vec3 port, v0;
 	// vector port = g.loadportpos;
 	port = E (g_)->loadportpos;
@@ -8395,100 +8713,11 @@ void VR_Reload_PropRound (Ent g_, Ent r)
 	radius = qc::VR_Reload_PortRadiusOf (game::self (), E (g_)->weapon, E (g_)->weaponinst);
 	// float within = radius + VR_Reload_MagRadius(r.vr_ammo_wid);
 	within = radius + qc::VR_Reload_MagRadius (E (r)->vr_ammo_wid);
-	// if(r.carry_player)
+	// sysweap2 (one loader for guns nobody holds, systems audit B top 6): a round or magazine in a hand is that hand's:
+	// its frame loads it into a gun not in his hands by the in-hand code with that gun on his other hand (VR_Reload_HeldFrame:
+	// reloadFreeSeat, reloadFreeRound; FreeGunOnHand), not here; only a loose one (dropped, thrown) loads by contact below
 	if (E (r)->carry_player)
 	{
-		// entity p = r.carry_player;
-		p = E (r)->carry_player.ofs ();
-		// float hand = -1;
-		hand = -1.0f;
-		// if(VR_Carry_Held(p, cVR_MainHand) == r)
-		t0 = QI (qc::VR_Carry_Held (Ent (p), G->TRUE_) == r);
-		if (t0)
-		{
-			// hand = cVR_MainHand;
-			hand = G->TRUE_;
-			// else if(VR_Carry_Held(p, cVR_OffHand) == r)
-		}
-		else
-		{
-			t0 = QI (qc::VR_Carry_Held (Ent (p), G->cVR_OffHand) == r);
-			if (t0)
-			{
-				// hand = cVR_OffHand;
-				hand = G->cVR_OffHand;
-			}
-			// if(hand < 0 || !p.ishuman || p.health <= 0 || !VR_Reload_PropTakes(g, r))
-		}
-		t0 = QI (hand < 0.0f);
-		if (!t0)
-		{
-			t1 = !E (p)->ishuman;
-		}
-		t0 = QI (QF (t0) || t1);
-		if (!t0)
-		{
-			t1 = E (p)->health <= 0.0f;
-		}
-		t0 = QI (QF (t0) || t1);
-		if (!t0)
-		{
-			t1 = !qc::VR_Reload_PropTakes (g_, r);
-		}
-		if (QF (t0) || t1)
-		{
-			// return;
-			return;
-		}
-		// holdpoint (c): not the gun stuck in a body the other hand holds by its handle: that hand's gun, loaded as the gun
-		// in the hand (VR_Reload_HeldFrame's bracket); its magazine just pulled out by this hand is not seated back at once
-		if (G->vr_fire_prop == G->world &&
-		    qc::VR_PropFire_Held (Ent (p), (G->cVR_OffHand * (hand != G->cVR_OffHand)) + (hand == G->cVR_OffHand)) == g_)
-		{
-			return;
-		}
-		// d = vlen(VR_Reload_RoundRef(r) - port);
-		d = qbi::vlen (qc::VR_Reload_RoundRef (r) - port);
-		// if(d > within)
-		if (d > within)
-		{
-			// if(r.vr_ammo_tapped == g)
-			if (E (r)->vr_ammo_tapped == g_)
-			{
-				// r.vr_ammo_tapped = world;
-				r.set (&qfields::vr_ammo_tapped, G->world);
-			}
-			// return;
-			return;
-		}
-		// if(!VR_Reload_PropRoom(g, r) || !VR_Reload_PropLies(g, r, FALSE))
-		t0 = QI (!qc::VR_Reload_PropRoom (game::self (), g_, r));
-		if (!t0)
-		{
-			t1 = !qc::VR_Reload_PropLies (g_, r, G->cVR_OffHand);
-		}
-		if (QF (t0) || t1)
-		{
-			// if(r.vr_ammo_tapped != g)
-			if (E (r)->vr_ammo_tapped != g_)
-			{
-				// r.vr_ammo_tapped = g;
-				r.set (&qfields::vr_ammo_tapped, g_);
-				// VR_Reload_Haptic(p, hand, 0.06, 40, 0.6);
-				qc::VR_Reload_Haptic (Ent (p), hand, 0.0599999987f, 40.0f, 0.600000024f);
-				// VR_Reload_Sound(g, CHAN_AUTO, "vr/reload_blocked.wav", 1);
-				qc::VR_Reload_Sound (g_, G->cVR_OffHand, qstr::vr_reload_blocked_wav, 1.0f);
-				// "round)", VR_Reload_Desc(r), g.netname));
-				I (OFS_RETURN) = qc::VR_Reload_Desc (r).id ();
-				qc::VR_Reload_Log (Str (Str (
-				    QI (bi::sprintf (qstr::s_held_at_the_s_lying, F (OFS_RETURN), E (g_)->netname.bits ()).bits ()))));
-			}
-			// return;
-			return;
-		}
-		// VR_Reload_IntoProp(g, r, p, hand);
-		qc::VR_Reload_IntoProp (g_, r, Ent (p), hand);
-		// return;
 		return;
 	}
 	// if(!cvar_hget(cvarh_vr_reload_contact) || r.fg_state == 1 ||
@@ -8630,6 +8859,10 @@ void VR_Reload_PropsFrame ()
 			if (QI (t1))
 			{
 				ternary = open;
+			}
+			else if (E (g_)->weapon == 31.0f && E (g_)->weaponinst != G->world && E (E (g_)->weaponinst)->wi_rv_open)
+			{
+				ternary = revolverOpenAngle; // (sysweap2: an open revolver's port its swung-out cylinder's)
 			}
 			else
 			{

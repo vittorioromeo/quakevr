@@ -18600,6 +18600,88 @@ Part B's "Next to fix" list (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md), 
   23 36/0 both, 41 (wpnstate) 69/0 both, 45 (holdpoint) 33/0 both; vr_embed_test 41 (throwgib) 23/0 both,
   47 (gibthrow) 12/0 / 11/1. Script: scratch/ef3_regress.sh.
 
+## Thrown things: one strike, two-hand throws, foe throws, the slam, magazines (branch agent/systhrow, 2026-12-04)
+
+The 1.2 systems-audit items for thrown things (qvr-kit review/sysaudit/REPORT.md: B top 3 / A Props 3, B Thrown 5, 6, 8, 9,
+A Props 5, 11, B Reloading 10). No tuning values changed.
+
+- **One strike** (game/vr_carry.cpp VR_Thrown_Strike, decls/vr_carry.h): every thrown, flung or dropped thing (a weapon's
+  forcegrabbable_touch, a prop's VR_SolidProp_Impact, VR_Prop_Flung) hits the same way: damage zones (PositionalDamage: a
+  brick to the head is a head hit), the target's material for the sound and effect, blood only on a target that bleeds
+  (VR_Hit_TargetBleeds; a crate splinters, a button or AD glass with no material of its own is stone), dismember/decap, and
+  a stagger by its momentum on a living target (real throws never staggered). A weapon strikes as VR_HIT_BLADE when point
+  first (bladestuck / VR_Throw_PointFirst), else VR_HIT_BASH. VR_Thrown_StrikeLast(): the last strike, for tests.
+- **Flung things hit anything that takes damage** (Props 3): buttons, AD glass, breakables, explosive boxes; players still
+  only with vr_prop_impact_players. Was monsters, players and crates.
+- **Two-hand throw** (Thrown 5): VR_Throw_HandsVel(p, hand, hands, mult, flick&): both hands averaged for a weapon and a
+  prop (a prop took the releasing hand alone). The weapon keeps vr_2h_throw_velocity_mult (1.3); a prop x1 (no new tuning).
+- **AD upgraded weapons** (Thrown 6) throw with their own model's w_mass (AD_WeaponModel, as they fly and hit);
+  VR_Throw_WeaponVel takes the record (a 5-argument overload keeps the base model: vr_flatgrenade.cpp's flat throw, not
+  this task's file). No test (needs AD's upgrade data).
+- **Foe throw** (Thrown 8): never thrown by mass is the monster group's Two-Hand Throw 0 (groups.txt; was 5 classnames, all
+  in never groups); with vr_foegrab_throw_by_mass 1 every never group (gremlins, spiders, skull wizards, Others too) is now
+  never thrown. The launch takes the hands' speed when faster than vr_foegrab_throw_push (VR_FoeGrab_LaunchVel; the engine
+  passes the speed as the QC's 4th parameter, vr_foegrab.cpp throwDown).
+- **NPC throws** (Thrown 9): a prop thrown by anyone (VR_Carry_Throw by a monster) hurts what it hits (was a player's
+  throws only); a thing never thrown (carry_thrown 0) keeps its owner as before (a monster's dropped prop).
+- **Slam** (Props 5): any breakable prop (VR_Prop_Kind: wood, explosive, AD breakables; not a gib nor a crate piece) of at
+  least vr_prop_impact_min_mass, not crates only. Flat still has no slam input.
+- **Gun bodies** (Props 11): vr_box3d_ragdoll.cpp heldLoadout hashes every player's weapons, not player 1's, so a seat's,
+  a remote client's or a bot's new gun is prepared ahead (VR_GunPrep_Collect already gathered every player's). No test.
+- **Magazines** (Reloading 10): a dropped or thrown magazine sounds as it lands (a metal magazine: the impact table's bash
+  on metal; a cell: a light tink), louder with speed (VR_Reload_Impact). Its small damage was already there for thrown ones
+  (ROUND23 "thrown magazines hit as light props", now through the strike: 1 damage); dropped ones under 1 kg stay harmless
+  (vr_prop_impact_min_mass).
+- Test: vr_systems_test 60 (vr_systhrow_test.cpp, synchronous, any open floor; map e1m1;wait30;god;vr_carry_slam 1;
+  vr_systems_test 60): 12/0. Rerun: magthrow_test.sh 3/0, vr_embed_test 41 23/0, judo 16/0, agrunt 67-69/74/75/94/209,
+  pickup_mag, mapflameburn pass; ragdoll_stagger the known 2 FAILs (backpedal, "its spot taken": as the baseline).
+## Per-seat systems: blood on you, the pouch's wobble, stabs and the arm's let-go, player settings (branch agent/sysseat, 2026-12-04)
+
+The systems audit's per-seat items (review/sysaudit/REPORT.md: A top 9 / Damage 9, A Holsters 4 / B Reloading 12,
+B top 10 / Embed 3-4, B Dual 13 / A Toolgun 10).
+
+- **Blood on you, every seat** (vr_playergore.cpp, vr_wounds.cpp): the own player's wounds' spots, drips, capsules and
+  drip clock are a seat part (`Part::PlayerGore`). `playergore::frame` steps every drawn seat's own drips in that seat
+  (seat::Scope). `wounds::otherSeats` (the event painted in seats 2-4) now also runs, in the seat: for its own player
+  struck, his own drips and splash (`playergore::onWound(..., effects)`, new bit mask); for a hit near him, the blood
+  thrown onto his body and gear (`spatterFrom`; his body's pooled masks, `otherSeatNow`: the fine masks, the hands'
+  smears, arm marks and owed blood stay seat 1's). Seat 1's copy of a seat 2-4 player keeps only his stream (the
+  streams' memories are shared: a stream is stepped in seat 1's frame), so drips and splash are not doubled. Gib hits
+  are checked for each drawn seat (`Part::WoundsSeat`: its spatters this frame, the gibs flying round it). Not changed:
+  the blood running over the arms (hurtSpread), healing and re-opening (seat 1's, as before).
+- **Pouch wobble** (vr_pouchitems.cpp): the springs are a seat part (`Part::PouchWobble`): a seat's rounds sway with its
+  own pouch.
+- **Stab placement** (vr_axestick.cpp): the hand's stab places the blade by the drawn weapon of the stabbing player's own
+  seat (`seat::localSeatOf(ent.owner)`, `view::drawnWeaponOf/PlaceOf(seat, ...)`); a remote client's or a bot's goes by
+  QC's place (before: the current seat's drawn weapon, whoever stabbed).
+- **Arm-reach let-go** (vr_axestick.cpp calcStats): `.vr_embed_armgap`/`.vr_embed_armpast` from each local seat's own body
+  (`avatar::embedArmGapCmOf/PastCmOf/PastFromOf(seat, hand)`: the live arms when current, else the seat's parked
+  AvatarSelf). A remote client gets `.vr_embed_armgap` from the hand-to-handle distance (cm, his move's hand to the blade's
+  hand point); QC lets go by the rise since the hold began (`vr_hold_gapoff + vr_embed_arm_letgo`), so the rest offset
+  drops out. Bots unchanged (no value written).
+- **Player settings per seat**: the splitopts overlay (vr_seatlook.cpp, CVAR_SEATPREF) already made every QVR_OWN/QVR_PREF
+  setting each seat's own, menus included (a set while a seat is current is its own). vr_weapon_anygrip_mode and
+  vr_flat_1h_* were QVR_OWN already; now also vr_2h_mode and the toolgun's player settings (scale_uniform, turn_axis,
+  move/turn speed, panel and menu placement, laser_size, physgun_wrist, snap, screen, brush_*, armed_* loadout, beast_*,
+  armed_tiles). Not flagged: vr_toolgun_tool/joint (per seat already in vr_toolgun.cpp), range, physgun_ragdoll_force
+  (server physics), permanent (CVAR_NONE: a seat's own would be saved as a seat_look line), permanent_load/_dir.
+- `seat::localSeatOf(ent)` (vr_seatplay.cpp): the local seat whose loopback is server slot ent-1, -1 otherwise.
+- Tests: vr_seat_test testSysseat (the overlay on vr_2h_mode, seat 1's pouch moved and seat 0's not, parts apart,
+  localSeatOf): `map e1m1;vr_seat_test` 77/2. The 2 failures ("seat 3 has none of flat play's / the hands' parts made")
+  are older and appear with a map loaded only (0 failures without): map-load resets elsewhere make every seat's parts
+  (AdCrossbow, AdSpins, AdMotor, GunSfx, HandImpact, AoOccluders, PainKnock, Blood and about 25 earlier ones; the check
+  now prints each part made). A fix is a `seat::` helper that resets only made parts, used by those files.
+  Regression, before = after: vr_player_gore_test 8/0; vr_embed_test 47 12/0, 7 67/12 (same without the change),
+  64 flat 58/5 (same without the change).
+- **vr_seat_blood_test** (vr_seatblood_test.cpp; `bash Misc/quakevr/seat_blood_test.sh <agent>`: four mock seats,
+  coop e1m1 skill 2, -flatscreenmode, seeded) 18/0: seat 2 before the start's grunt takes his real shots and the
+  server-format hits (vr_wounds_test as seat 2: a shot on him, one on the grunt), then the grunt is gibbed beside him:
+  his own wounds drip (3), a hit's blood is thrown onto him (1 spatter), gibs strike him (6); seats 1, 3 and 4
+  unchanged; a hit on seat 1 leaves seat 2's unchanged; the map again forgets every seat's wounds; seat 4 leaves,
+  joins again and bleeds in its own part. No error, no assert. Per-seat counters for it: wounds::seatBloodCounts.
+- Not done: the helper that resets only made parts. The 2 old vr_seat_test failures with a map come mostly from about
+  56 seat::Scope loops that run per-seat code for every seat at a map's load (Hands, Held, Net*, Predict, View...),
+  plus 13 direct per-seat resets; a helper fixes only the latter, so it is not a small change.
 ## Damage systems: flags, Copper hooks, environment blood, chain credit, T_Kill, weapon credit (branch agent/sysdmg, 2026-12-04)
 
 Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md, part A): Damage 1, 2, 4, 5, 11, 12, 13, 14,
@@ -18795,3 +18877,117 @@ Systems audit part B items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md):
 - Tests: vr_systems_test 76 (vr_sysbayonet_test.cpp, e1m1, synchronous) 9/0; 56 9/0 (seeded); attach_test.sh 55/0.
 - Open: a bayonet gun's heat isn't drawn (vr_hot_hud is fed for key-heatable weapons only: the engine would glow the
   whole gun; the fitted bayonet's attachment entity needs its own glow in Quake/vr/vr_hotblade.cpp glowOf).
+## Items and pickups: party loot, one powerup table, walk-over with full hands, flat stow (branch agent/sysitems, 2026-12-04)
+
+Systems audit 1.2 items (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md: A top 10, A Items 1/3/4, A Holsters 2/3).
+- Loot is party-aware (vr_weaponutil.cpp): `VR_Loot_Killer()` is damage_attacker when a player, or the player owning
+  what hit (a missile). Enemy drops: the killer's arsenal decides (FindEntPlayerForDrop returns him); with no player
+  killer (infighting, the world) any connected player's (`VR_Loot_Eligible(world, wid, hasOnly)`, every classname
+  "player"). Ammo boxes roll at the first PutClientInServer with no opener, so any connected player decides
+  (including the SSG-or-own rule). Single player: unchanged. A coop partner who joins after the roll is not counted.
+- One powerup table (items.cpp `VR_Powerup_Row/Give/Respawn`, keyed by vr_itemId): pentagram and ring 30 s, 5 min
+  deathmatch wait; quad, envirosuit, lavasuit, Hipnotic's wetsuit and empathy shields 30 s, 60 s wait. The lavasuit
+  shares IID_SUIT with the envirosuit and is told apart by its classname. powerup_touch and HIP_powerup_touch both
+  read it (Rogue's own copy in rogue_newitems.cpp was left).
+- Walking onto a weapon with both hands busy (weapon_touch, body touch): it goes into a free holster
+  (VR_FlatHolster_FreeFor's order, loaded from the reserve as a hand pickup would be; `VR_WeaponTouch_Stow`), else the
+  stock walk-over: its ammo and the weapon owned, the pickup gone (in coop / deathmatch 2 it stays, and owning it
+  stops a second take). An AD upgrade pickup still waits for a free hand (its upgrade goes onto a hand's weapon).
+  Bots already took weapons (their branch drops the hand weapon); unchanged.
+- One stow at a holster (vr_carry.cpp `VR_Hand_StowAt`): the headset's let-go at a holster and flat's holster keys
+  (VR_FlatHolster_Swap, the cycle keys' KeyHandOk) stow a carried thing the same way: a holster pickup into its
+  holster, anything else into the pack, or let go loose there when the pack is full. Flat says "drop it first" only
+  for what it won't stow (Take Mode 1, a grenade).
+- Holsters 3: FreeFor is the one free-holster finder (flat keys and now the walk-over); the headset keeps its
+  "holster is not empty" at an occupied holster (his decision).
+- Tests: vr_systems_test 77 (vr_sysitems_test.cpp, synchronous, e1m1) 6/0; vr_systems_test 78 (vr_sysitems_vr_test.cpp, mock VR, e1m1, vr_bench_seed 1: the headset's let-go at each holster with each hand: shells box, pouch magazine, brick, gun at an empty and an occupied holster) 61/0; vr_pickup_test 19 16/0, 20 6/0;
+  vr_flatswap_test 6 22/0 (its step 15 now expects the carried brick let go at the holster, not refused).
+- Not done (out of budget): A Props 10 (one VR_Grab_CanTake for VR hands, flat grab and force grab) and A Items 2
+  (AD artifacts, item_custom, custom keys and the Tome as hand pickups; AD armour wearable by hand).
+## The rest of the hands items: the guard reads every player, flat swings parried by their line, NPC reload key, the vore's shove a field (branch agent/syshands2, 2026-12-04)
+
+Systems audit 1.2 items left by syshands (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md part A Armed 4, 5, 9, 10 part).
+- **A Armed 4, the wind-up guard (vr_armedgrunt_guard.cpp `VR_AGG_Threat`, read by `VR_AGG_Frame`):** it used to read
+  only the nearest living player, so in coop P2 idling closer hid P1's overhead swing. Now a living player with a hand
+  raised for a wind-up within the guard's reach comes first (the most dangerous kind first, `VR_AGG_Cat`'s lowest, then
+  the nearest); with none raised, the nearest living player as before. The tests are the wind-up read's own (range by
+  kind, `VR_AGG_RaisedHand`), so with one player nothing changes. The per-hand read timers stay the grunt's: two players
+  raising in turn share them (not worth a field).
+- **A Armed 5, flat swings and the directional parry:** nothing to fix in flat-screen play. The flat mode sends
+  QVR_BUTTON_HANDSTRACKED (vr_client.cpp, since 2026-10-13), so `VR_HandLinesKept` is true and `VR_Parry_GuardFrame`
+  records a flat player's weapon line every frame; its button swing poses the hand along the swing, so the line sweeps
+  (25.7 units in the test) and `VR_DRP_PvpApplies` reads a blow from it: a VR defender's directional parry works against a
+  flat attacker. The audit took this from a stale comment in VR_DRP_PvpApplies (fixed). Still none: a desktop client
+  without -flatscreenmode (no posed hands at all, classic weapon code), left as is.
+- **A Armed 9, AI reload time:** weapons.txt key `ag_reload` (vr_weapons.inc `AgReload`; default "0"): seconds the
+  weapon's reload takes an armed NPC at the shipped `vr_agrunt_reload_time` (1.5), scaled with it (x tunable / 1.5; the
+  super shotgun's `vr_agrunt_reload_ssg` then no longer applies to it). Unset on every weapon: the uniform time, nothing
+  changes. Read by the prop's model in the game (vr_armedgrunt.cpp `VR_AG_ReloadTime`) and in the reload pose
+  (vr_builtins_agpose.inc `agReloadTime`, `agReloadShipped`), so both agree. A model shared by several weapon ids (slot
+  27, AD's grunt guns) shares its value. He can set them in weapons.txt (or `vr_wofs_ag_reload_NN` in the console).
+- **A Armed 10 part, the vore's shove:** new field `.vr_eshove_kind` (4398; 0 the soldiers' and the enforcer's shove,
+  1 the vore's), set where the vore's `th_vrshove` is (orig_mon_shalrath.cpp, honey_mon_shalrath.cpp). vr_enemyshove.cpp
+  reads it where it read the classname: shoves while in pain, reaches by its drawn bounds, its own switch, damage and
+  distance (`vr_enemy_shove_vore*`), holds its fire while turning to shove. No new shove behaviour (targets still players
+  only). A vore from a save made before this has kind 0 (shoves as a soldier would) until the map restarts.
+- **Tests (vr_syshands2_test.cpp, vr_systems_test 72-75, each "syshands2: N passed, M failed"):** 72 (any open floor;
+  the axe given, impulse 152) a grunt 36 units ahead, your axe raised overhead and another "player" idling nearer: the
+  guard reads your raise; alone the same; both at rest nothing: 4/0 (before: the second player hid it). 73 the grunt's
+  reload: unset the uniform 1.5 s, the shotgun's `ag_reload` 3: 3 s, unset again 1.5: 3/0. 74 (-flatscreenmode, the axe)
+  `vr_flat_punch main`: hand lines fresh 90 of 90 frames, the line sweeps, read by its line: 3/0. 75 a vore's kind 1, an
+  enforcer's 0, in pain the vore shoves, the enforcer doesn't, the vore set to 0 doesn't: 3/0. Targeted baseline
+  (run_baseline --targeted: agrunt batch incl. 2, 84, 89, 98, arena 1-15) all pass.
+## sysweap2: one loader for guns nobody holds (branch agent/sysweap2, 2026-12-04)
+
+Systems audit part B top 6 / Thrown 11 (review/sysaudit/REPORT.md): every hand verb on a gun lying about (or in flight, or
+stuck and not held) goes through the in-hand code with that gun on the player's other hand for the call (vr_reload.cpp
+FreeGunOnHand; FreeGunPose also puts that hand where the gun lies: its origin, its angles as a hand's, its motion, its
+drawn muzzle), as another player's gun does (PlayerGunOnHand).
+- **Rounds and magazines in a hand**: PropRound's held branch is gone; the hand's frame loads them (reloadFreeSeat,
+  reloadFreeRound). reloadFreeRound takes every gun PropTakes allows (shotguns, revolver, launchers' front rounds), not only
+  wids 4/5/31; reloadFreeSeat takes a magazine at the load port of a model without a magazine box. No room (full, SSG shut,
+  revolver shut): one tap at its port as before. A round loaded this way slides into the gun where it lies
+  (reloadFreeGunOn: LoadInto's collectfx is QVR_CFX_INTO_PROP then). PropRoom/PropTakes stay: the rules both paths read.
+- **Open lying revolver**: a loose round dropped into its open cylinder loads (PropRoom: open = record's wi_rv_open;
+  PropsFrame's port at the crane's 95 degrees, `revolverOpenAngle`). Shut: none, as before.
+- **Lying super shotgun**: a hit from above on its barrels breaks it open (spent shells out, SsgBreak), from below shuts it
+  (reloadFreeSsgFrame beside mpwpnSsgFrame: VR_Reload_SsgHit's rules and cvars). Not the AD Widowmaker.
+- **Magazine pulled by grip**: an empty hand closing on a lying gun's magazine on its outer half (within
+  vr_reload_pull_reach of its box, nearer its base than its well) and drawing back pulls it out (reloadFreePullFrame:
+  MagFrame's pull, kept per player and hand). The nail pistol only with vr_nailpistol_mag_pull. Gripping the gun's body
+  still picks it up.
+- **Bayonet**: a loose bayonet or a dagger brought to a lying gun's muzzle goes on (reloadFreeAttachFrame, client.cpp after
+  VR_Attach_Frame: VR_Attach_Frame bracketed, vr_attach's attachMpwpnBracketed set). Taking one off a lying gun stays a
+  grab of the gun.
+- **Eject**: the physical ones already work on a lying gun (a hit knocks the magazine out: reloadFreeHitFrame; breaking a
+  super shotgun open throws its spent shells). Button and flick ejects stay the holder's (audit item 12).
+- vr_reload_test step 22 (a round held at a lying gun) calls reloadFreeLoad; gunshape_test.sh reads the in-hand log.
+- Tests: vr_systems_test 76 (vr_sysweap2_test.cpp, e1m1, synchronous) 10/0; gunshape_test 24/0; vr_systems_test 47 30/0,
+  43 14/0; attach_test 55/0. Checklist scene lying_gun_hands.
+- Open: the pull is tested synchronously (no handtouch pickup in between); in VR a grip on a magazine's end could still
+  race the gun's pickup if the touch comes first in the frame: try it.
+## sysprefs2: climbable as a capability, wall jumps off big things (branch agent/sysprefs2, 2026-12-04)
+Systems audit 1.2, what sysprefs left (review/sysaudit/REPORT.md A Loco 9, A Loco 11, its gaps).
+- **Climbable is a field** (A Loco 9): new game field `vr_climbable` (4399), set at spawn: 1 a rope (VR_Rope_Setup:
+  vr_rope, vr_chain), 2 a pole (vr_pole), 3 a pole drawn by another entity's model. The engine reads it
+  (`climbrope::climbable(e)`: the field, or the classname for a save from before it): makeNew, readParams (pole =
+  cap >= 2), vr_climb.cpp holdEntity; the game's VR_Rope_Is too. `isRopeClass` stays for classnames with no entity yet
+  (the toolgun's panel, permanent entries). MG's `misc_rope` (a static model, floor to ceiling) now spawns a vr_pole with
+  `vr_climbable 3` and owner the rope, from just under what is over it down to the floor: climbed as a pole (it never
+  moves, like the model), `Params::modelled`: not drawn (QVR_SVC_CLIMBROPE flag 128; the client skips it), no solids
+  (the model's rope never blocked), a rope's sounds (material Rope). Not tried in MG1 itself (not in the test base).
+- **Wall jumps off big solid things** (A Loco 11): `pmove::Body::traceWallJump` (default traceWorld); the server's
+  bodies (EdictBody, ClimbBody) use `walljump::wallTrace`: the nearer of the world/brush trace and a MOVE_NORMAL one
+  whose entity `walljump::kicksOff`: a live player or monster, a solid pole's box (vr_pole_solid), a Box3D prop at
+  least `vr_walljump_prop_mass` (15 kg) and `vr_walljump_prop_size` (24 u high and across). `vr_walljump_entities`
+  (1) switches it. The ledge rule: a body has none (always a wall); a prop or pole must rise over his head as a wall
+  does (`WallMet.top`), else it is a ledge to mantle (a 32-unit crate is). The knock off an entity is the stomp's sound
+  (flesh, or the prop's material). New tunables (Movement > Wall Jumps rows: Off Big Things Too, Prop: Least Mass/Size).
+  A remote client's prediction keeps traceWorld: a wall jump off an entity there comes from the server (a correction).
+- menu_paths.txt regenerated (Thrown Weapons / Thrown Props, the new rows).
+- Tests: `vr_walljump_ent_test` (new, vrtesthall) 8/0: kicksOff for a 40 kg 32-unit crate, mass 1000, entities 0, a
+  live/dead player; a flight at the crate's face wall jumps off it at vr_walljump_ledge 0, none at 16 (a ledge).
+  `vr_walljump_test` 63/0. `vr_climbable_test` (new, any map) 10/0: the four spawns' capability, made and sent, the
+  modelled pole unsolid, rope material, flagged. Both in Debug > Tests.
+- Not done (budget): tests for vr_prop_throw_damage_mult, the flat water mantle/rope in game, the A Armed 2 SP gate on
+  a listen server; the mp_predictslide second-run drop reset.

@@ -59,12 +59,12 @@ lying() { # <gun> <mode: toss side held> [open]
         side) S="$S;vr_reload_test 24;impulse 125;wait40";;
         held) S="$S;+grabmain;vr_mock_button main grip 1;wait10;vr_reload_test 22;impulse 125;wait5;vr_reload_test 22;impulse 125;wait3";;
     esac
-    tb_run_sh -Script "$S;vr_reload_test 23;impulse 125;toggleconsole;quit" -Filter "^reload: (.*lying about|lying)" 2>&1
+    tb_run_sh -Script "$S;vr_reload_test 23;impulse 125;toggleconsole;quit" -Filter "^reload: (.*lying about|lying|[0-9]+ into the gun \(hand|a magazine of [0-9]+ seated \(hand)" 2>&1
 }
 for row in "154 toss shotgun" "156 toss nailgun" "161 toss thunderbolt" "155 toss super_shotgun open" "158 toss grenade_launcher" "154 held shotgun" "157 held super_nailgun" "160 held rocket_launcher"; do
     set -- $row; name=${3//_/ }
     log=$(lying $1 $2 $4)
-    check $(echo "$log" | grep -qE "(into|seated in) the .* lying about \((a loose round by contact|from a hand)\)" && echo 1 || echo 0) "lying $name: a round $([ $2 = toss ] && echo tossed into its opening || echo held at its load point) goes in ($(echo "$log" | grep -oE "(its magazine [0-9]+ of [0-9]+|it holds [0-9]+)" | head -1))"
+    check $(echo "$log" | grep -qE "(into|seated in) the .* lying about \((a loose round by contact|from a hand)\)|[0-9]+ into the gun \(hand|a magazine of [0-9]+ seated \(hand" && echo 1 || echo 0) "lying $name: a round $([ $2 = toss ] && echo tossed into its opening || echo held at its load point) goes in ($(echo "$log" | grep -oE "(its magazine [0-9]+ of [0-9]+|it holds [0-9]+|the gun holds [0-9]+)" | head -1))"
 done
 log=$(lying 154 side)
 check $(! echo "$log" | grep -q "into the" && echo 1 || echo 0) "lying shotgun: a shell lying sideways at its opening stays out"
@@ -90,11 +90,11 @@ else echo "(4. the Box3D step's timings: QVR_TEST_TIMINGS=1)"; fi
 S="$BASE;impulse 154;wait3;vr_test_weaponinst 7;impulse 120;wait3;give s 30;vr_mock_hand main 0.25 1.1 -0.3 0 0 0;vr_mock_hand off -0.15 1.0 -0.40 80 0 0;wait10;vr_reload_test 5;impulse 125;wait2;vr_reload_test 20;impulse 125;wait120;vr_debug_collect_fx 1;+grabmain;vr_mock_button main grip 1;wait10;vr_reload_test 22;impulse 125;wait5;vr_reload_test 22;impulse 125;wait150"
 # (Single shells, vr_reload_shell_pairs 0, and the taped pair, the 1.1 default: both go in at once.)
 lying() { # <pairs 0/1> <shells in>
-log=$(tb_run_sh -Script "vr_reload_shell_pairs $1;$S;toggleconsole;quit" -Filter "^reload: [0-9] into the Shotgun lying|^collect fx|^world gun" 2>&1)
+log=$(tb_run_sh -Script "vr_reload_shell_pairs $1;$S;toggleconsole;quit" -Filter "^reload: [0-9] into the (Shotgun lying|gun \(hand)|^collect fx|^world gun" 2>&1)
 gun=$(echo "$log" | grep -m1 "into hotspot 241" | sed -E 's/.*\(entity ([0-9]+),.*/\1/')
 first=$(echo "$log" | grep -m1 "in gun $gun (lying) t 0.00" | sed -E 's/.* t 0.00, ([0-9.]+) off its port.*/\1/')
 last=$(echo "$log" | grep "in gun $gun (lying)" | tail -1 | sed -E 's/.* t ([0-9.]+), ([0-9.]+) off its port.*/\1 \2/')
-check $( (echo "$log" | grep -q "^reload: $2 into the Shotgun lying about (from a hand)" && echo "$log" | grep -qE "collect fx: progs/vr_shell_[a-z_]*\.mdl gone in" && awk -v f="$first" -v l="$last" 'BEGIN { split(l, x, " "); print (f != "" && f < 1 && x[1] > 0.9 && x[2] > 2.5) ? 1 : 0 }') || echo 0) "pairs $1: the lying shotgun: $2 in, the shell slides in from its port ($first units off) into its tube (t, units: $last)"
+check $( (echo "$log" | grep -qE "^reload: $2 into the (Shotgun lying about \(from a hand\)|gun \(hand)" && echo "$log" | grep -qE "collect fx: progs/vr_shell_[a-z_]*\.mdl gone in" && awk -v f="$first" -v l="$last" 'BEGIN { split(l, x, " "); print (f != "" && f < 1 && x[1] > 0.9 && x[2] > 2.5) ? 1 : 0 }') || echo 0) "pairs $1: the lying shotgun: $2 in, the shell slides in from its port ($first units off) into its tube (t, units: $last)"
 screens=$(echo "$log" | grep "^world gun $gun " | sed -E 's/.*its screen "([^"]*)".*/\1/' | sort -u | tr '\n' ' ')
 # (Its empty screen, 0, is sampled only if a report falls before the load: under load it may not.)
 check $( ([ "$screens" = "0 $2 " ] || [ "$screens" = "$2 " ]) && echo 1 || echo 0) "pairs $1: the lying shotgun's screen: its clip alone ($screens)"

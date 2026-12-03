@@ -213,6 +213,23 @@ float VR_WeaponUtil_EntIsEligibleForWeapon (game::Ent, float);
 void VR_WeaponUtil_EntAddWeapon (game::Ent, float);
 void VR_WeaponUtil_EntDelWeapon (game::Ent, float);
 game::Ent FindEntPlayerForDrop ();
+// One powerup table (items.cpp, sysaudit A Items 3; C++ only, no table line).
+struct VR_PowerupRow
+{
+	float id;                       // vr_itemId
+	int classname;                  // a string id when two powerups share an id (the lavasuit), else 0
+	float qfields::* time;           // set to 1
+	float qfields::* finished;       // time + duration
+	float duration;
+	float dmRespawn;
+};
+bool VR_Powerup_Row (game::Ent item, VR_PowerupRow& out);
+void VR_Powerup_Give (game::Ent item, game::Ent taker);
+float VR_Powerup_Respawn (game::Ent item);
+void VR_WeaponTouch_Stow (game::Ent pickup, game::Ent p, float wid, float slot, float clip); // (items.cpp; C++ only)
+bool VR_Hand_StowAt (game::Ent p, float xHand, game::Ent box); // (vr_carry.cpp; C++ only)
+game::Ent VR_Loot_Killer (); // (vr_weaponutil.cpp: party-aware loot; C++ only, no table line)
+bool VR_Loot_Eligible (game::Ent decider, float wid, bool hasOnly);
 float TryEnemyDrop (game::Ent, game::Ent, float, float);
 float TryAmmoBoxDropRule (game::Ent, game::Ent, float, float, float);
 float TryAmmoBoxDrop (game::Ent, game::Ent, float, float);
@@ -1988,7 +2005,8 @@ float VR_KdTrig_TestFling (game::Ent, game::Ent, float);
 void VR_KdTrig_TrialThink ();
 void VR_KdTrig_Frame ();
 float VR_FoeGrab_ThrowMassTier (game::Ent);
-float VR_FoeGrab_Throw (game::Ent, float, float);
+float VR_FoeGrab_Throw (game::Ent, float, float, float = 0.0f); // (systhrow: the hands' speed, m/s)
+glm::vec3 VR_FoeGrab_LaunchVel (float, float); // (systhrow: yaw, the hands' speed m/s; C++ only, no table line)
 float VR_FoeGrab_HandOver (game::Ent, game::Ent, float, float);
 float VR_FoeGrab_Lift (game::Ent, float, float);
 float VR_FoeGrab_BreakFree (game::Ent, float, float);
@@ -3043,13 +3061,19 @@ void VR_WpnAnyTest_Start (); // (vr_wpnany_test.cpp: vr_systems_test 43)
 void VR_WpnAnyTest_Frame ();
 void VR_HoldPointTest_Start (); // (vr_holdpoint_test.cpp: vr_systems_test 45)
 void VR_SysAuditTest_Start (); // (vr_sysaudit_test.cpp: vr_systems_test 52; C++ only, no table line)
+void VR_SysThrowTest_Start (); // (vr_systhrow_test.cpp: vr_systems_test 60; C++ only, no table line)
 void VR_BladePropTest_Start (); // (vr_bladeprop_test.cpp: vr_systems_test 56; C++ only, no table line)
 void VR_BladePropTest_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)
+void VR_SysItemsVrTest_Start (); // (vr_sysitems_vr_test.cpp: vr_systems_test 78; C++ only, no table line)
+void VR_SysItemsTest_Start (); // (vr_sysitems_test.cpp: vr_systems_test 77; C++ only, no table line)
 void VR_SysWeapTest_Start (); // (vr_sysweap_test.cpp: vr_systems_test 58; C++ only, no table line)
+void VR_SysWeap2Test_Start (); // (vr_sysweap2_test.cpp: vr_systems_test 76; C++ only, no table line)
 float VR_Bot_TwoHanded (game::Ent); // (frikbot/bot_fight.cpp, sysweap: C++ only, no table line)
 void VR_SysHandsTest_Start (); // (vr_syshands_test.cpp: vr_systems_test 71; C++ only, no table line)
 void VR_SysBayonetTest_Start (); // (vr_sysbayonet_test.cpp: vr_systems_test 76; C++ only, no table line)
+void VR_SysHands2Test_Start (float); // (vr_syshands2_test.cpp: vr_systems_test 72-75; C++ only, no table line)
+void VR_SysHands2Test_Frame ();
 void VR_HoldPointTest_Frame ();
 void VR_MpWpnHandsTest_Start (); // (vr_mpwpnhands_test.cpp: vr_systems_test 47)
 void VR_MpWpnHandsTest_Frame ();

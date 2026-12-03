@@ -59,6 +59,11 @@ void VR_Rope_Setup (Ent self, float chain)
 	self.set (&qfields::modelindex, 0.0f);
 	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, G->TRUE_);
+	// (sysprefs2, A Loco 9) The climbing capability (a rope; vr_pole's spawn makes it a pole), unless the caller's.
+	if (self->vr_climbable == 0.0f)
+	{
+		self.set (&qfields::vr_climbable, 1.0f);
+	}
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// };
@@ -110,6 +115,11 @@ void vr_pole (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_pole);
+	// (sysprefs2, A Loco 9) a pole's capability (3 kept: a mod's rope's pole, drawn by its model)
+	if (self->vr_climbable != 3.0f)
+	{
+		self.set (&qfields::vr_climbable, 2.0f);
+	}
 	// VR_Rope_Setup(0);
 	qc::VR_Rope_Setup (self, 0.0f);
 	// };

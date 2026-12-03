@@ -1,6 +1,7 @@
 # weapon_state (Misc/quakevr/weapon_state_check.py): the game files that write a weapon record's state
 # (.set (&qfields::wi_...)) and how often; reviewed: each acts on the weapon's own record, in every mode.
 buttons.cpp 4
+items.cpp 1
 vr_ad_bridge.cpp 3
 vr_ad_enemyguns.cpp 2
 vr_armedgrunt.cpp 8

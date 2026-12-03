@@ -55,7 +55,6 @@ constexpr game::StrImm lands {53852}; // "lands"
 constexpr game::StrImm meleearc_s_shove_0f_deg_off {55922}; // "meleearc: %s shove %.0f deg off (cone %.0f, %.0f units, r..."
 constexpr game::StrImm misses {53853}; // "misses"
 constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
-constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
 constexpr game::StrImm off_the_floor {55918}; // "off the floor"
 constexpr game::StrImm parried {55928}; // " (parried)"
 constexpr game::StrImm parried_crossed_arms {55929}; // " (parried, crossed arms)"
@@ -68,6 +67,11 @@ using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
+// syshands2 (2026-12-04; part A Armed 10): a shover's kind, its .vr_eshove_kind (set where its th_vrshove is: the
+// vore's spawns, orig_mon_shalrath.cpp and honey_mon_shalrath.cpp). Before, the vore was told by its classname.
+// 0 the soldiers' and the enforcer's shove; VR_ESHOVE_VORE the vore's: shoves while in pain, reaches by its drawn
+// bounds, its own switch (vr_enemy_shove_vore), damage and distance, holds its fire while it turns to shove.
+constexpr float eshoveVore = 1.0f; // VR_ESHOVE_VORE
 } // namespace
 
 namespace qc
@@ -100,11 +104,11 @@ float VR_EnemyShove_Ready (Ent m)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		// (time >= m.pain_finished || m.classname == "monster_shalrath") && !m.charmed;
+		// (time >= m.pain_finished || m.vr_eshove_kind == VR_ESHOVE_VORE) && !m.charmed;
 		t1 = G->time >= E (m)->pain_finished;
 		if (!QI (t1))
 		{
-			t2 = QI (QCPP_SEQ (E (m)->classname, qstr::monster_shalrath));
+			t2 = QI ((E (m)->vr_eshove_kind == eshoveVore));
 		}
 		t1 = t1 || QF (t2);
 	}
@@ -129,8 +133,8 @@ float VR_EnemyShove_Reach (Ent m)
 	// radius = max(radius, max(fabs(m.mins_y), fabs(m.maxs_y)));
 	t0 = qbi::fabs (E (m)->mins.y);
 	radius = qbi::max_ (radius, qbi::max_ (t0, qbi::fabs (E (m)->maxs.y)));
-	// if(m.classname == "monster_shalrath")
-	if (QCPP_SEQ (E (m)->classname, qstr::monster_shalrath))
+	// if(m.vr_eshove_kind == VR_ESHOVE_VORE)
+	if (E (m)->vr_eshove_kind == eshoveVore)
 	{
 		// vector lo = drawnbounds(m, 0);
 		lo = bi::drawnbounds (m, 0.0f);
@@ -280,8 +284,8 @@ float VR_EnemyShove_Check ()
 	t0 = !qbi::cvar_hget (G->cvarh_vr_enemy_shove);
 	if (!QI (t0))
 	{
-		// (self.classname == "monster_shalrath" && !cvar_hget(cvarh_vr_enemy_shove_vore)))
-		t1 = QCPP_SEQ (E (G->self)->classname, qstr::monster_shalrath) && !qbi::cvar_hget (G->cvarh_vr_enemy_shove_vore);
+		// (self.vr_eshove_kind == VR_ESHOVE_VORE && !cvar_hget(cvarh_vr_enemy_shove_vore)))
+		t1 = (E (G->self)->vr_eshove_kind == eshoveVore) && !qbi::cvar_hget (G->cvarh_vr_enemy_shove_vore);
 	}
 	if (t0 || t1)
 	{
@@ -320,8 +324,8 @@ float VR_EnemyShove_Check ()
 	}
 	if (t0 || t1)
 	{
-		// vr_eshove_holdfire = ((self.classname == "monster_shalrath") && (time >= self.vr_eshove_next) &&
-		t0 = QCPP_SEQ (E (G->self)->classname, qstr::monster_shalrath);
+		// vr_eshove_holdfire = ((self.vr_eshove_kind == VR_ESHOVE_VORE) && (time >= self.vr_eshove_next) &&
+		t0 = (E (G->self)->vr_eshove_kind == eshoveVore);
 		if (QI (t0))
 		{
 			t1 = G->time >= E (G->self)->vr_eshove_next;
@@ -399,8 +403,8 @@ float VR_EnemyShove_Check ()
 			// return TRUE;
 			return G->TRUE_;
 		}
-		// vr_eshove_holdfire = ((self.classname == "monster_shalrath") && (self.enemy == p)); // (turns, then shoves)
-		t0 = QCPP_SEQ (E (G->self)->classname, qstr::monster_shalrath);
+		// vr_eshove_holdfire = ((self.vr_eshove_kind == VR_ESHOVE_VORE) && (self.enemy == p)); // (turns, then shoves)
+		t0 = (E (G->self)->vr_eshove_kind == eshoveVore);
 		if (QI (t0))
 		{
 			t1 = E (G->self)->enemy.ofs () == p;
@@ -608,8 +612,8 @@ void VR_EnemyShove_Hit ()
 	}
 	// float enforcer = self.classname == "monster_enforcer";
 	enforcer = QCPP_SEQ (E (G->self)->classname, qstr::monster_enforcer);
-	// float vore = self.classname == "monster_shalrath";
-	vore = QCPP_SEQ (E (G->self)->classname, qstr::monster_shalrath);
+	// float vore = self.vr_eshove_kind == VR_ESHOVE_VORE;
+	vore = (E (G->self)->vr_eshove_kind == eshoveVore);
 	// float dmg = cvar_hget(cvarh_vr_enemy_shove_damage) *
 	// (enforcer ? max(0, cvar_hget(cvarh_vr_enemy_shove_enforcer_damage)) :
 	t1 = qbi::cvar_hget (G->cvarh_vr_enemy_shove_damage);
