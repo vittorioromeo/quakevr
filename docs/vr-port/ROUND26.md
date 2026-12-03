@@ -18637,7 +18637,16 @@ B top 10 / Embed 3-4, B Dual 13 / A Toolgun 10).
   (AdCrossbow, AdSpins, AdMotor, GunSfx, HandImpact, AoOccluders, PainKnock, Blood and about 25 earlier ones; the check
   now prints each part made). A fix is a `seat::` helper that resets only made parts, used by those files.
   Regression, before = after: vr_player_gore_test 8/0; vr_embed_test 47 12/0, 7 67/12 (same without the change),
-  64 flat 58/5 (same without the change). Not run in game: a splitscreen wound on a seat 2-4 player (no test makes one).
+  64 flat 58/5 (same without the change).
+- **vr_seat_blood_test** (vr_seatblood_test.cpp; `bash Misc/quakevr/seat_blood_test.sh <agent>`: four mock seats,
+  coop e1m1 skill 2, -flatscreenmode, seeded) 18/0: seat 2 before the start's grunt takes his real shots and the
+  server-format hits (vr_wounds_test as seat 2: a shot on him, one on the grunt), then the grunt is gibbed beside him:
+  his own wounds drip (3), a hit's blood is thrown onto him (1 spatter), gibs strike him (6); seats 1, 3 and 4
+  unchanged; a hit on seat 1 leaves seat 2's unchanged; the map again forgets every seat's wounds; seat 4 leaves,
+  joins again and bleeds in its own part. No error, no assert. Per-seat counters for it: wounds::seatBloodCounts.
+- Not done: the helper that resets only made parts. The 2 old vr_seat_test failures with a map come mostly from about
+  56 seat::Scope loops that run per-seat code for every seat at a map's load (Hands, Held, Net*, Predict, View...),
+  plus 13 direct per-seat resets; a helper fixes only the latter, so it is not a small change.
 ## systool: the toolgun's server authority, sysaudit Toolgun 2/3/4/5/7/9/13 (branch agent/systool, 2026-12-03)
 
 - Toolgun 2, one holder: `holderOf(num)` (vr_toolgun_physgun.inc) is the server's "who holds this": a player's physgun

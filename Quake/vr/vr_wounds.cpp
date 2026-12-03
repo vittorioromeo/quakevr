@@ -143,6 +143,7 @@ struct SeatBlood
 {
     za::Vector<glm::vec3>                      spattered;
     ankerl::unordered_dense::map<int, GibSeen> gibsSeen;
+    int spatters{0}, gibHits{0}; // (the tests': spatters and gib strikes painted onto him, all told)
 };
 [[nodiscard]] SeatBlood& seatBlood()
 {
@@ -3457,6 +3458,7 @@ void spatterFrom(const Event& ev, int saw)
         paintOnYou(splats, at, reach, true);
     }
     seatBlood().spattered.pushBack(at);
+    seatBlood().spatters++;
     if (vr_wounds_debug.value)
     {
         Con_Printf("wounds: spatter from kind %d (%d) at %.0f %.0f %.0f: hand %d %.0f units, eyes %.0f\n",
@@ -3530,6 +3532,7 @@ void gibContacts(double now)
             if (glm::distance(at, closestOnSegment(at, c.a, c.b)) < c.r + r)
             {
                 g.struck = now;
+                seatBlood().gibHits++;
                 gibStrike(at, r, vr_gore_spatter_gibs.value * za::clamp(r / 3.f, 0.5f, 1.5f));
                 if (vr_wounds_debug.value)
                 {
@@ -4099,6 +4102,17 @@ void frame()
                     static_cast<int>(received),
                     (t2 - t1) * 1000.0,
                     10);
+    }
+}
+
+void seatBloodCounts(const int s, int& spatters, int& gibHits)
+{
+    spatters = gibHits = 0;
+    if (s >= 0 && s < seat::maxSeats && seat::at(s).parts[static_cast<int>(seat::Part::WoundsSeat)])
+    {
+        const SeatBlood& b = seat::part<SeatBlood>(seat::at(s), seat::Part::WoundsSeat);
+        spatters           = b.spatters;
+        gibHits            = b.gibHits;
     }
 }
 

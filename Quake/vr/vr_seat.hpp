@@ -247,6 +247,8 @@ void deskFrame();     // (vr_seatplay.cpp) once a host frame: the desk seat join
 [[nodiscard]] int serverSlot(int s);       // (vr_seatplay.cpp) the server slot seat s's loopback has (-1: none)
 void              registerMixedCommands(); // (vr_seatmixed_test.cpp) vr_seat_mixed_test
 void              mixedTestFrame();        // its per-frame step (CL_SeatFrame's)
+void              registerBloodTest();     // (vr_seatblood_test.cpp) vr_seat_blood_test (sysseat)
+void              bloodTestFrame();        // its per-frame step (the seats' test frame, vr_seatplay.cpp)
 
 // split11: a controller seat's binds for flat play on the buttons no flat key has (the triggers, A): each button's
 // command, given where seat 1's copied bindings leave the button unbound or as default.cfg has it (`stock`); the
