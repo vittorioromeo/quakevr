@@ -19699,6 +19699,7 @@ flatscreen, with its screenshot and info.
 - `Quake/vr/vr_adgunart.cpp` / `Quake/vr/vr_adguns.hpp`: added `defenderModel = "progs/vr_addefender.mdl"` and wired `adguns::Defender` (`#adv3`) in `ownModelFile` (automatically loading both `vr_addefender.mdl` and `vr_addefender.mdl_0_norm.png`).
 - `quakevr/scenarios/ad_defender_shotgun.txt`: inspection scenario spawning an enforcer and a grunt holding the Defender's Shotgun plus one in the player's hand (`vr_ad_test 76`).
 - Verified: `build.sh mp` `built` (`clang-format` + `qvr_checks` + `genguard`); `vr_scenario validate` (`ad_defender_shotgun`: `SCNOK`, 374 files, 0 with errors); `vr_multiview_check` (`100 passed, 0 failed`); visual verification sheet `scratch/addefendermodel_views.png` (caught and fixed bore-cap intersection, palette pink specks, and non-planar wrist face in-game).
+## Flat rope climb with the spear: the off hand leaves the pole for the rope (branch agent/flatspear, 2026-12-04)
 
 ## deathproc: procedural active deaths, falling flail, twitches, burning and poison deaths (agent/deathproc, 2026-12-04)
 
@@ -19707,8 +19708,8 @@ and active-ragdoll based (holding the wound, stumbling by the last hit's way, th
 point-blank shotguns far more force, explosions handled; plus the falling flail, twitches, fire and poison deaths.
 
 - **The killing blow** (combat.cpp `VR_Ragdoll_NoteDeathBlow`, called beside `VR_Ragdoll_NoteDeathHit` in T_DamageImpl):
-  new fields `vr_death_kind` (4401: `VR_Corpse_DamageKind`'s 0..11, 12 its own poison (`.vr_adpoison` is the
-  inflictor), 13 the world's), `vr_death_dmg` (4402: what it took), `vr_death_from` (4403: the attacker, or the
+  new fields `vr_death_kind` (4406: `VR_Corpse_DamageKind`'s 0..11, 12 its own poison (`.vr_adpoison` is the
+  inflictor), 13 the world's), `vr_death_dmg` (4407: what it took), `vr_death_from` (4408: the attacker, or the
   inflictor's middle, from its origin). vr_box3d_ragdoll.cpp startActiveDeath reads them into `DeathInfo` (`blow`,
   `blowDmg`, `blowFrom`, `blowDist`); `ragactive::deathBlowOf` groups the kinds (Light: nails, lightning, other; Shot;
   Blast; Blunt: blunt, fists, props, bash; Blade: blades, chainsaw; Fire; Poison; World).
@@ -19753,6 +19754,79 @@ point-blank shotguns far more force, explosions handled; plus the falling flail,
   strip_fall, strip_burn_poison, strip_baked1_vs_0.
 - Default chance 0.2 picked from the strips: the procedural reel reads the hit (way and weight) where the baked
   animation always fell its own way; a fifth keep the animation for variety.
+His flat note: "If I climb a rope while holding a spear/lance, the off-hand stays on the spear instead of grabbing the
+rope" (flatrope could not reproduce it: its walk-ins never took a rope).
+
+- Repro: vr_climbhands_test case 3 (vrropes, flat): the spear (`vr_test_give_wid 13; vr_test_give_flags 11520; impulse 149`)
+  in both hands, walked into the rope as case 0's launcher. The server's climb and climb::drawnShare were right (the off
+  hand "on" the rope), but the drawn off hand was 17.4 units off its hold, on the pole (the launcher: 3.8). The flatrope
+  test diff hung only because its new case shifted the ladder cases' numbers without moving the map split (fixed:
+  firstLadderCase).
+- Causes and fixes: (1) vr_view_hands.cpp's flat pole pose took `onPole = max(gripBlend, flatsight::pinShare)`; gripBlend
+  is eased off by the hand's share on a hold, the pin's share was not, so poleShaftGrip pulled the hand back onto the
+  shaft: the pin's share now times (1 - climb::drawnShare) (and VR's FREE_POLE shaft grip, poleK, the same, as a guard).
+  (2) flatsight's grip pin itself stayed at full while the hand held the rope (11 units off still): gripWanted is now
+  false while climb::holding(helping), so the pin eases off at gripEase and back after (twohand already let go:
+  helperFree). (3) Back onto the pole after the jump the hand snapped 4.2 units along the shaft on the frame vr_twohand's
+  hold came full (it did before the fix too): the pin's turn onto the grip was weighted (pinTurn - realBlend) /
+  (1 - realBlend), whole until the hold's last frame and then dropped; now pinTurn - realBlend, handing over smoothly.
+- Same as other two-handers: the main hand keeps the spear, held one-handed while the off hand climbs (the launcher's way).
+- Tests: climbhands_test.sh 2/0 (vrropes 17/0 with the new case 3: the off hand 3.x units from its palm's place on the
+  rope, hanging, new check for every two-handed case; back on the pole at most 0.37 units a frame; vrtesthall 9/0, cases
+  renumbered 4-5); `vr_climbhands_test <case> shots` takes a screenshot hanging. flattwohand_test 16/0. Before/after:
+  review/flatspear/flat_rope_spear_before_after.png; flatprocreload base 61/4 (the same 4 fail without this change: fire x2, magempty_sng, magfire_ng); flatmelee4 9/0; rope_climb_test rope_climb/rope_hands/pole_hands pass; vr_rope_flat_test 13/0. Scene flat_rope_spear.
+
+
+## Dying armed humanoids hold their gun, fire last shots, then let go (deathgun) (branch agent/deathgun, 2026-12-04)
+
+His words (2026-12-04): "enemies immediately drop their weapon upon death, I think that should only happen for specific
+sudden deaths (e.g. hand/arm dismemberment, explosion death, gibbing). For the other deaths they should probably hold onto
+the gun for a bit, maybe fire a few final shots (even if wildly off the target, they're desperate and just firing), then
+let it go."
+
+- **Hold:** `VR_AG_Dying` (vr_armedgrunt.cpp) asks `VR_AG_DeathGunBegin` (new vr_armedgrunt_deathgun.cpp) before its drop.
+  An ordinary death keeps `.vr_ag_prop` (owner, `VR_AG_EF_HELD`): its think (`VR_AG_PropThink`) no longer removes it
+  while its holder is dead but calls `VR_AG_DeathGunFrame`, which places it on the dying ragdoll's hand
+  (`VR_AG_PlaceProp` -> `VR_AG_RagProp`, as a knocked-down one's: drawn on the hand by the client) for
+  `vr_agrunt_deathgun_hold_min`..`_max` s (0.8-2.5, random), then lets go through `VR_AG_DropHeld` (the thrown weapon of
+  every drop: pickup, physics, its clip; `VR_EnemyHeld_Scenery` as before) with the hand's speed (at most 600 u/s). Sooner:
+  the gun hits the floor hard (a frame losing 260 u/s moving down, past 0.3 s, last shots done), its gun hand cut off
+  (`ragdolllimbs(g, 2)` holds its part, `.vr_ag_rb`), gibbed (`ThrowHead`: `HeadThink`/bounce), no ragdoll 0.5 s on, its
+  body freed. Its spare rounds go into its pockets at death (its pack drops before its hand lets go, as before).
+- **Sudden deaths drop at once** (`SuddenWhy`): inside a blast (`vr_hl_blast_depth`: `T_RadiusDamage`; `IsExplosionDamage`
+  is cleared by `T_DamageDeal` before `th_die`, so not that), a headshot or beheading (`.vr_death_hit` 1 or `.vr_headless`:
+  the same test that makes the ragdoll collapse; decision: a headshot is sudden, the body has no strength to hold), its
+  gun arm already cut off, a tug over it, held still (studios), fists, `vr_agrunt_deathgun 0`. A gib holds for one frame
+  (army_die gibs after `VR_AG_Dying`) and lets go on the next. A killing hit that knocks the gun out (shot disarm, a
+  thrown thing on it) still does.
+- **Two weapons:** the off hand's weapon drops at once (swapped into the first slot, dropped; the held one settles back).
+  The dying ragdoll holds no second grip (the off hand's regrip is a stagger's only), so a two-handed gun's off hand has
+  already let go; the wound hold (vr_ragactive.cpp, untouched) may take it.
+- **Grab:** a hand grabbing the gun from a dead hand (`VR_AG_HandGrab` -> `VR_AG_DeathGunGrab`) takes it at once (Yank's
+  catch, no clatter or grunt).
+- **Last shots:** with `vr_agrunt_deathgun_shots_chance` (0.35) a dying one holding a loaded gun (not melee, fists, the
+  grapple or the tool gun; a replacement's own gun counts) fires 1..`vr_agrunt_deathgun_shots` (4): the first 0.15-0.5 s
+  after death, then every 0.12-0.42 s; its hold lasts past them. Each: the barrel's way on the falling hand
+  (`VR_AG_DrawnFrame`), pulled 1/2, 1/3, 1/4... towards its killer (`.enemy`, set by `Killed`), then off by up to
+  `vr_agrunt_deathgun_wild` (20) deg, half again wilder each shot; no aim drive on the ragdoll. Fired by `VR_AG_ShootProp`
+  (its clip spent, its damage on its account, `vr_ag_rf_dir`), without the friend hold (`qc::agDyingShot`): it can hit
+  you or other monsters. A blast too near it still holds back (`VR_AG_BlastSafe`).
+- Settings (plain cvars, `CVAR_ARCHIVE | QVR_RULE`, server side: SP and MP the same, the game's random): Combat > Armed
+  Grunts > "Dying With Their Gun": `vr_agrunt_deathgun` 1, `_hold_min` 0.8, `_hold_max` 2.5, `_shots_chance` 0.35,
+  `_shots` 4, `_wild` 20. Fields `.vr_ag_dg_until/_since/_shots/_next/_fired` (game_fields.h 4401-4405, saved).
+  `developer 1` prints `deathgun: ...` lines (held, at once and why, last shots, let go and why).
+- Test `vr_agrunt_test 271` (vr_armedgrunt_deathgun_test.cpp, ends on `agtest: test 271 over`; Debug > Automation >
+  "Armed Grunts: Dying With Their Gun"): an ordinary death (held, drawn on the dead hand most frames, let go in time, a
+  thrown weapon), last shots (fired, clip spent, let go after), grabbed from the dead hand, its gun arm cut off
+  (`VR_Limb_Cut` at the forearm: let go at once), an explosion, beheaded, gibbed, off: 8 passed 0 failed. Strips:
+  qvr-kit/review/deathgun/ (ordinary_death, lastshots_grab_armcut, explosion_beheaded_gib). Scene `agrunt_deathgun`.
+- Open: a corpse-held gun is not knocked away by later blows (a corpse takes no damage; debris hits only the living
+  disarm); a headshot holding on could be a setting if he wants it; `menu_paths.txt` needs regenerating from a log
+  (menu_paths.py) for the new rows.
+- Files: Quake/game/vr_armedgrunt_deathgun.cpp (new), vr_armedgrunt_deathgun_test.cpp (new), vr_armedgrunt.cpp,
+  vr_armedgrunt_test.cpp, decls/vr_armedgrunt.h, game_fields.h, game_table.cpp, gview/*, test_numbers.txt;
+  Quake/vr/vr_cvars.inc, cvars/vr_cvars_agrunt.hpp, vr_menu_rows.inc, vr_menu_gameplay.inc, vr_menu_automation.inc;
+  quakevr/scenarios/agrunt_deathgun.txt.
 ## adcenturionmodel: Centurion's Plasma Gun low-poly model (agent/adcenturionmodel, 2026-12-03)
 
 - `Misc/quakevr/make_adcenturion.py`: deterministic low-poly model + texture generator (`mdlgen` + `genguard`, updates `Misc/quakevr/generated.json`) for Arcane Dimensions' Centurion's Plasma Gun (`WID_ADCENTURION`, `progs/v_gruntgun.mdl#adv5`, also used by legacy `#adv4` Eliminator via `variantOf`), matching `centurion_mockup.jpg` across side, top, front, first-person, and Centurion/grunt-held views:

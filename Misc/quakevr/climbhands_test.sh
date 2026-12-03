@@ -4,7 +4,8 @@
 # fromGrip): headless, fast mode, -flatscreenmode. Two runs, each ending on its verdict line (-QuitOn):
 #   vrropes     the launcher in both hands walked into a rope: the off hand off the grip onto it over
 #               vr_climb_2h_release_time, smoothly, and back onto the grip after the jump off; a shotgun in each hand:
-#               no climb (vr_climb_free_hand); the same with vr_climb_free_hand 0: climbs.
+#               no climb (vr_climb_free_hand); the same with vr_climb_free_hand 0: climbs; (flatspear) the spear in
+#               both hands: the off hand off the pole onto the rope (drawn on it), back onto the pole smoothly after.
 #   vrtesthall  its brush ladder: a shotgun in each hand: no climb; the launcher in both hands: climbs, the off hand off
 #               the grip onto its rung and back.
 # Prints "climbhands_test: N passed, M failed".
