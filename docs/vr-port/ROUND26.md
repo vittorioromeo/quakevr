@@ -18170,3 +18170,20 @@ should be no manual reload button whatsoever."
   as a gun lying about (VR_Reload_PropRound; re-seating goes the in-hand way, VR_Reload_HeldFrame's bracket). Knocking
   it out by a hit stays wpnany's (VR_Reload_HitFrame). Test 45 case "magazine": 33/0 (the mock's moves made instant
   for it: vr_mock_hand_glide is timed in real time).
+
+## Systems audit, part A: two fixes (branch agent/sysaudit, 2026-12-03)
+
+An immersive-sim style audit of armed humanoids, props/physics, holsters, items, locomotion, damage and the toolgun
+across play modes (the findings and proposals: the audit report the coordinator keeps, review/sysaudit). Fixed here:
+- **Physgun let go on put-away:** a prop held by the physgun when the toolgun is put away or its holder dies falls
+  (before: pinned in mid-air for good). The server switches weapon before the seat's view learns it, so its DragEnd came
+  from a player "holding no toolgun" and was refused; dispatch now serves DragEnd without the toolgun (serve::dragEnd
+  only ends the actor's own hold). A remote client sends that DragEnd too (it was host-only), and a DragStart releases a
+  hold never ended (pinned prop or ragdoll spring) before taking the new one. Remove's QC call runs with `self` the player
+  who fired (was EDICT_NUM(1)). Files: vr_toolact.cpp, vr_toolgun.cpp, vr_toolgun_physgun.inc, vr_toolgun_pick.inc.
+  Test: `vr_toolsync_split_test` stage "putaway" (Misc/quakevr/toolsync_split_test.sh): 13/0. Left: a client that
+  disconnects mid-hold still leaves its prop pinned.
+- **Every victim of a blast is a blast victim:** T_RadiusDamage sets IsExplosionDamage before each victim's T_Damage and
+  clears it after the loop. Before, the first victim's T_DamageDeal cleared it (a trigger_explosion later in the same
+  blast took nothing), and a victim routed past T_DamageDeal (AD's monsters) left it up, so the next bullet counted as a
+  blast (blast gore and wound). Test: `vr_systems_test 52` (vr_sysaudit_test.cpp, synchronous, any map): 2/0.
