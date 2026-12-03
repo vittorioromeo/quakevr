@@ -3,6 +3,9 @@
 // and, a few seconds after the player appears, calibrates step by step, the instructions floating in front of the eyes:
 //
 //  0. A welcome in the middle of the view for a few seconds (a start; not the restart after the menu).
+//  F. Floor: Floor Calibration (vr_floorcal.hpp), a held controller touching the floor; first, as the floor moves the
+//     heights measured after it; it can't be skipped (the author, 2026-12-03). The menu pauses it; once done, a restart
+//     after the menu goes on from the intro.
 //  1. Height: standing tall and still: vr_height_calibration, as Options > Set Height Now; with Position: Seated,
 //     sitting up straight: vr_seated_height instead (vr_seated.hpp), the standing height left as it is.
 //  2. Body: Body Calibration's poses (vr_bodycal.hpp; seated without its first), applied at once when the poses agree;
@@ -46,6 +49,10 @@ void frame();
 
 // Whether the setup is running (a step or its summary shown).
 [[nodiscard]] bool running();
+// The step now ("idle", "welcome", "floor", "intro", "height", "body", ...): tests.
+[[nodiscard]] const char* stepName();
+// Whether a recorder that took the calibration room for itself (vr_poserec) keeps the setup from starting there.
+void holdRoom(bool hold);
 // Whether it waits on Body Calibration's page for the menu to close (paused, or the body's result not trusted): Back
 // from that page and `togglemenu` then close the menu at once, as the menu button does (one press goes on).
 [[nodiscard]] bool waitsOnMenu();

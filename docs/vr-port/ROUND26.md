@@ -17887,3 +17887,103 @@ default and add an option to tweak the speed multiplier".
 - menu_paths.txt regenerated (the three new rows).
 - Not judged: real swings and real crouching in a headset. His Least Pump Travel 0.55 m asks for big swings (a hand's travel
   along the line each half swing); Sprint Leniency 2 halves it.
+
+## floorcal: Floor Calibration (touch the floor) and the Pose Data Recorder (2026-12-03)
+
+His words (vrtesthall 00:59-01:03): "sometimes it feels like the floor offset is not precise. So my feet and my hands are
+not precisely touching the real life floor"; his follow-up: "maybe the most accurate one would be to actually keep
+holding the controller and putting the tip of the controller on the floor and then pressing the trigger"; and "If it's
+going to be easy and takes just a few seconds, there's no point in making it skippable".
+
+- **Floor Calibration** (`vr_floorcal.cpp`; VR Settings > Height & Floor > Calibrate Floor, `vr_floorcal`): hold a
+  trigger (either hand), touch the floor with that controller in any way, rub or tap it, let go. Each frame of the hold
+  takes the controller's lowest point in the play space: the raw grip pose plus the controller's outline for its
+  interaction profile (`controllerProfile`): Touch Plus (Show Controller's Quest 3 shape: handle box, head ovals; also
+  Vive Focus 3, the Steam Frame), Touch with its ring (Quest 2 / Rift S, Pico 4 / Neo 3, Vive Cosmos), Touch Pro (Touch
+  Plus x1.08), Index (longer handle), the Vive wand (long handle, ring at its end), WMR (big ring). The outlines are
+  approximations from the controllers' sizes, not CAD; an unknown profile is a 3 cm ball 4 cm ahead of the grip and the
+  panel says "approximate". A take's floor: the lowest 5% dropped (spikes), then the samples within 1 cm of the lowest
+  kept that move under 10 cm/s up or down (horizontal rubbing is fine), at least 0.2 s of them, their median. One take
+  when they agree within 5 mm, else another (two within 5 mm: their median; else up to three, the median).
+- Then **confirm**: the new floor applied live, a green 2 m grid on Quake's floor round the head, the panel showing each
+  controller's height over it; A/X hands 0.5 cm lower, B/Y higher, trigger keeps (config saved), grip measures again,
+  the menu button cancels (old value back). B/Y before a take cancels (menu use only).
+- **Formula / decision**: `vr_floor_offset = -24 - floorY * metresToUnits()`: the real floor on Quake's floor, the
+  standing box's bottom. The shipped -22 put a perfect runtime floor 2 units (5 cm at world scale 1.2) over it; after a
+  calibration hands touching the real floor touch the game's. Changing World Scale afterwards leaves the offset in units
+  (calibrate again).
+- **VR Calibration**: the floor is its first step (after the welcome, before the intro and the body poses: the floor
+  moves the heights measured after it), mandatory: no B/Y skip there (`vr_setup_skip` still skips it, a console aid).
+  The menu pauses it; the restart after the menu redoes the floor until it is done, then goes on from the intro. The
+  summary says "Floor: measured". The room's board has no floor line yet (the map would need a recompile).
+- **Pose Data Recorder** (`vr_poserec.cpp`; Debug > Pose Data Recorder, `vr_poserec`, `vr_poserec here` in the current
+  map, `vr_poserec stop`): loads the calibration room (VR Calibration kept from starting there: `setup::holdRoom`), asks
+  14 poses in turn (standing, half squat, deep squat, kneeling, one knee, sitting on the floor, all fours, belly down,
+  belly down head low, belly up, belly up torso raised, left side, right side, bent over); a trigger in position records
+  3 s of game time (head and both controllers, raw tracking, plus the game's head height, crouch ratio and learnt
+  standing height), B/Y skips one, the menu stops. Saved to `quakevr/poserec/<date>_<time>.txt` (header: profile,
+  floor offset, heights, world scale, body calibration measurements). Detection unchanged. The panel follows the head's
+  yaw at eye level: lying on the back it is out of view (the sounds mark each capture's start and end).
+- **Reuse later as "further calibration"**: the pose table and `Flow` (asked in turn, a press, a timed capture) in
+  vr_poserec.cpp do not know the room or the file. To plug into VR Calibration: move `Pose`/`Flow`/`flowText` to a small
+  header, give `Flow` a list of pose indices (e.g. standing, half squat, deep squat) and a capture callback, and add a
+  setup step after the body's that runs it when the player accepts an "optional further calibration" dialog (as the
+  holsters' is asked), its callback deriving the crouch height from the squats' head heights instead of writing a file.
+- Tests (mock, fast frames): `vr_floorcal_test` 65/0 (7 profiles x 4 turns within 3 mm with jitter and spikes, a fast
+  swing refused, two wobbly takes, A/X, menu cancel restores, B/Y skip, VR Calibration's floor step: B/Y ignored, then
+  the intro); `vr_poserec_test` 19/0 (the room, 13 poses + 1 skipped in the file, >= 200 samples each at the head's
+  height, no VR Calibration started).
+## runpanel3: the Next Run panel without its recap lines, its rows spaced out (branch agent/runpanel3, 2026-12-03)
+
+His words: "get rid of the recap label under "Next Run", I feel it's redundant, and either add more vertical breathing
+room to the layout elements (e.g. line height) or make the slab and panel a bit shorter so that they fit better".
+- **Recap gone:** pageRunSetupHub no longer has "Walk into the portal to start:" and the three summary lines
+  (runSetupHubLine and its constants removed; vr_menu_runsetup.inc). The title, then the rows.
+- **Breathing room:** the cramping was the tall panel's own trade (menuui::spacingSetting: a world panel's spacing is
+  640 / menuheight so its letters stay as sharp): Next Run's menuheight 480 -> 440 (vrstart_gen.py RUN_PANEL) spends the
+  four lines' room on the rows: 1.33 -> 1.45 times Quake's (the gap between rows about a third bigger), the panel the
+  same 68 x 106.6 (was 106.5), so its slab, place and facing are unchanged. Measured: the page's rows are 362 menu
+  pixels; below a menuheight of about 400 they no longer all fit, and 400 (spacing 1.6) would make the panel 117 tall.
+  Making it shorter instead would have kept the same crowding. vrstart recompiled (final).
+- **vr_worldui_map_test:** its pointer scan now steps 0.01 of a face (was 0.03, coarser than a tall panel's rows: it met
+  Next Run's last row at its foot and clicked below it) and clicks where it first met the row.
+- **Test** vr_runpanel_test: the summary check dropped; a new check: the rows' spacing (face shape over view shape)
+  above 1.4 and the panel under 108 tall. Scene vrstart_runpanel's hint and the Debug > Tools help updated.
+- Tests: vr_runpanel_test VR 18/0, flat 18/0; vr_worldui_map_test nobuttons on vrstart VR 27/0, flat 27/0;
+  vrtutorial (VR) 26/0; vr_runsetup_screen_test 54/0, vr_runsetup_test 91/0.
+- Review images: qvr-kit/review/runpanel3/ (runpanel3_vr.png, runpanel3_flat.png: face on, close up from the step,
+  from the step's right).
+## The Controller Bindings screen inside the menu's content column; what the VR reload buttons do (branch agent/vrbinds, 2026-12-03)
+
+His notes (12-03 00:39): "the setup bindings page for the VR controllers, it is not centered and exceeds the boundaries of
+the center region where the menu screen contents are supposed to be. So please center it, maybe tweak the layout so
+everything fits in there properly. [...] please check that does also fit the boundaries of the center region". (00:40): "I
+don't think we have ever supported a reload button. Please let me know if that's wrong."
+
+- **The layout:** the Controller Bindings screen (vr_bindsetup.cpp drawScreen) laid out across the whole canvas, its left
+  edge pushed right of the corner's buttons, so it stood off-centre and past the VR menu style's content column (the
+  centre region, vr_menu_column_width 640, the two thin lines). It now lays out within the column, 8 inside its edges as
+  the menus' lists (VR_MenuBounds' columnInset), centred on it, as wide as the narrower side's room allows (at least 200).
+  The labels' columns (min(170, 27%)) and the pictures fit as before; every page's labels stay readable. A seat's own
+  tile (splitscreen) is unchanged. Gamepad pages are the same screen, so they fit too; Options > Controls (the keyboard's
+  list, Ironwail's) was already inside the column (VR_MenuBounds): checked on the screenshots, unchanged.
+- **Test:** `vr_bindsetup_layout_test` (a page a frame, stepped from drawScreen): every controller's page (20, all but the
+  keyboard) checked within the column, centred on it (within 4), and on the canvas: its labels, title, model arrows, hint
+  and buttons. `Misc/quakevr/bindlayout_test.sh <agent>` runs it in the headset and flat (-flatscreenmode), then takes
+  screenshots (SHOTS=0 skips them). 60/0 headset, 60/0 flat; flatpad_test.sh 4/0 (the screen's swaps, reset, pad cursor).
+  Screenshots: qvr-kit/review/vrbinds/ (vr_*.png, flat_*.png: Quest 3, Xbox pad, the keyboard list).
+- **The VR reload buttons (not changed; for him to decide):** X (`bind XBUTTON +reloadoff`) and the turning stick held
+  straight up on foot (`vr_stick_up 2`: `+reloadmain`) set VRBITS0_OFFHAND/MAINHAND_RELOADING. The game reads them in one
+  place, vr_wpnholster DoHandImpl: while held, with a gun in that hand (not one carried by its foregrip), every
+  frame VRTryReloadWeapon: an instant reload where the hand is (clip topped up from the reserve, reload1.wav, a haptic
+  pulse; the super shotgun's spent shells thrown out), with no holster trip. It does that only when the gun's reload mode
+  (vr_reload_mode, or vr_reload_mode_<gun>) is Holsters (1) or Simple (2); Disabled (0): nothing. With the shipped
+  Immersive (3), every vanilla gun is hand-loaded (VR_Reload_ManualForInst: shotgun, the nailguns, lightning gun, nail
+  pistol, revolver; GL/prox/RL with vr_reload_front 1; SSG with vr_reload_ssg_break 1 or the Widowmaker): the button does
+  nothing on any of them (vr_reload_test checks "immersive: no holster or button reload for the shotgun / nailgun"). It
+  never opens the revolver's cylinder or ejects a magazine (that is the eject button, VRBITS0_*_SECONDARY), never starts
+  the holster ("bring it to the hip") reload, and nothing in AD reads it (AD's uses of the names are the translator's
+  folded numbers). The engine's only other use: either hand's reload held pauses arm-swing running (vr_armrun "reloading").
+  The grappling hook's unreel reads the primary button itself (A/X), not this binding. Flat play ignores it
+  (VRTryReloadWeapon returns unless vr_flatreload_go). So removing the binds would lose only the instant reload of
+  Simple/Holsters modes (and per-gun overrides to them).

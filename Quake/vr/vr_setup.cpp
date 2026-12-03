@@ -5,6 +5,7 @@
 #include "vr_menuui.hpp"
 #include "vr_setup.hpp"
 #include "vr_bodycal.hpp"
+#include "vr_floorcal.hpp"
 #include "vr_config.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -383,6 +384,7 @@ enum class Step
 {
     Idle,
     Welcome,    // the welcome, before the steps (a start: not a restart after the menu)
+    Floor,      // Floor Calibration running (vr_floorcal.hpp): first, can't be skipped
     Intro,      // a few seconds to stand in place (or set Position to Seated)
     Height,     // standing tall and still
     Body,       // Body Calibration running
@@ -413,8 +415,11 @@ struct Flow
     bool             counted{false};
     glm::vec3        anchor{0.f}; // the head's place since it last moved (tracking metres)
     double           anchorAt{0.0};
-    const char*      body{""};      // the summary's line: how the body step ended
-    float            ghostYaw{0.f}; // where the head looked as the step began: the height step's ghost stands there
+    const char*      body{""};         // the summary's line: how the body step ended
+    const char*      floor{""};        // ... and the floor step
+    bool             floorDone{false}; // the floor step over in this run (a restart after the menu: the intro)
+    bool             holdRoom{false};  // vr_poserec has the room: no setup starting there
+    float            ghostYaw{0.f};    // where the head looked as the step began: the height step's ghost stands there
     // vr_setup_debug: the ghost (stickman) from its first frame shown in this run to the summary
     bool ghostSeen{false};
     int  ghostShown{0};
@@ -457,6 +462,8 @@ void appendGold(za::String& out, const char* s)
             return "idle";
         case Step::Welcome:
             return "welcome";
+        case Step::Floor:
+            return "floor";
         case Step::Intro:
             return "intro";
         case Step::Height:
@@ -529,7 +536,20 @@ void menuOpened()
         "menu closes\n");
 }
 
-// `welcome`: a start (the room loaded, vr_setup here): the welcome first; a restart (the menu closed): the steps.
+// The floor step (Floor Calibration, its own panel); if it can't start, the intro.
+void startFloor()
+{
+    enter(Step::Floor);
+    if (!floorcal::start(-1, true))
+    {
+        flow.floorDone = true;
+        flow.floor     = "Floor: not measured";
+        enter(Step::Intro);
+    }
+}
+
+// `welcome`: a start (the room loaded, vr_setup here): the welcome first; a restart (the menu closed): the steps (the
+// floor's, until it is done).
 void begin(bool welcome)
 {
     flow.world = worldGeneration();
@@ -539,8 +559,21 @@ void begin(bool welcome)
         flow.ghostSeen   = false;
         flow.ghostShown  = 0;
         flow.ghostHidden = 0;
+        flow.floorDone   = false;
+        flow.floor       = "Floor: not measured";
     }
-    enter(welcome ? Step::Welcome : Step::Intro);
+    if (welcome)
+    {
+        enter(Step::Welcome);
+    }
+    else if (!flow.floorDone)
+    {
+        startFloor();
+    }
+    else
+    {
+        enter(Step::Intro);
+    }
     Con_Printf(inRoom() ? "VR Calibration: starting (body); the menu button pauses it\n"
                         : "VR Calibration: starting (body); the menu button stops it\n");
 }
@@ -743,9 +776,14 @@ void flowFrame()
         begin(true);
     }
     // The room entered any other way (the hub's VR Calibration button is "map vrcalibration", a changelevel, the
-    // console): the room is for calibrating only, so the setup starts there too, once per load of it.
-    if (flow.step == Step::Idle && inRoom() && cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel &&
-        vrActive() && flow.roomWorld != worldGeneration())
+    // console): the room is for calibrating only, so the setup starts there too, once per load of it. A load held by
+    // the Pose Data Recorder counts as started (none after it either).
+    if (flow.holdRoom && inRoom())
+    {
+        flow.roomWorld = worldGeneration();
+    }
+    if (flow.step == Step::Idle && !flow.holdRoom && inRoom() && cls.state == ca_connected && cls.signon == SIGNONS &&
+        cl.worldmodel && vrActive() && flow.roomWorld != worldGeneration())
     {
         flow.roomWorld = worldGeneration();
         begin(true);
@@ -800,6 +838,21 @@ void flowFrame()
         afterBody();
         return;
     }
+    if (flow.step == Step::Floor)
+    {
+        if (floorcal::active())
+        {
+            return; // its own panel
+        }
+        if (key_dest == key_menu || floorcal::lastOutcome() == floorcal::Outcome::Cancelled)
+        {
+            menuOpened(); // paused: the floor again when the menu closes
+            return;
+        }
+        flow.floorDone = true;
+        flow.floor     = floorcal::lastOutcome() == floorcal::Outcome::Measured ? "Floor: measured" : "Floor: skipped";
+        enter(Step::Intro);
+    }
     if (key_dest == key_menu && flow.step != Step::Done)
     {
         menuOpened();
@@ -810,15 +863,19 @@ void flowFrame()
     text.clear();
     if (flow.step == Step::Welcome && now - flow.start >= welcomeSeconds)
     {
-        enter(Step::Intro);
+        startFloor();
+        if (flow.step == Step::Floor)
+        {
+            return;
+        }
     }
     if (flow.step == Step::Welcome)
     {
         // The author, 2026-10-10: the calibration started too abruptly. In the middle of the view, a few seconds.
         appendGold(text, "WELCOME TO QUAKE VR: UNLEASHED!");
         text +=
-            "\n\nWe will shortly begin the calibration.\nYou will be asked to pose and make\ncertain movements to "
-            "calibrate your body.";
+            "\n\nWe will shortly begin the calibration.\nFirst the floor: touch it with a controller.\nThen you will be "
+            "asked to pose and make\ncertain movements to calibrate your body.";
         drawText(text, 0.f);
         return;
     }
@@ -859,7 +916,7 @@ void flowFrame()
         {
             appendGold(text, "DONE");
             // The height as the body step left it (its first pose measures it again).
-            text += va("\nHeight: eyes at %.2f m\n%s\n\n", vr_height_calibration.value, flow.body);
+            text += va("\nHeight: eyes at %.2f m\n%s\n%s\n\n", vr_height_calibration.value, flow.floor, flow.body);
             if (inRoom())
             {
                 // Where its doorway leads: the tutorial at a first start (QC changelevel_touch), else the hub.
@@ -946,7 +1003,10 @@ void skip_f()
     switch (flow.step)
     {
         case Step::Welcome:
-            enter(Step::Intro);
+            startFloor();
+            break;
+        case Step::Floor:
+            floorcal::skip(); // (a console command, for tests: the players' step can't be skipped)
             break;
         case Step::Intro:
             afterIntro();
@@ -1136,6 +1196,16 @@ void frame()
 bool running()
 {
     return flow.step != Step::Idle;
+}
+
+const char* stepName()
+{
+    return stepName(flow.step);
+}
+
+void holdRoom(bool hold)
+{
+    flow.holdRoom = hold;
 }
 
 bool waitsOnMenu()
