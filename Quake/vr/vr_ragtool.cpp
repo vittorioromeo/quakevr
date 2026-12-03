@@ -5,6 +5,7 @@
 // the console lists and the presets follow.
 
 #include "vr_ragtool.hpp"
+#include "vr_deathstudio.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -1373,8 +1374,9 @@ extern "C" void VR_RagtoolOverlay(void)
 {
     // (Show Disarm Volumes', Show Directional Parry's lines too; and Show Melee Arcs', Show Aim Cones' and Show Melee
     // Blades': queued by the view in flatscreen play as in a headset's, drawn by none, his report 2026-11-25.)
-    const bool debugLines = tool.on || disarmviz::on() || dirparryviz::on() || vr_enemy_melee_arc_show.value != 0.f ||
-                            vr_enemy_aim_show.value != 0.f || vr_debug_melee_blades.value != 0.f ||
+    const bool debugLines = tool.on || qvr::deathstudio::linesOn() || disarmviz::on() || dirparryviz::on() ||
+                            vr_enemy_melee_arc_show.value != 0.f || vr_enemy_aim_show.value != 0.f ||
+                            vr_debug_melee_blades.value != 0.f ||
                             flatkick::spotShown(); // (kickspot: Show Front Kick Spot's)
     if (!debugLines || vrActive())
     {
@@ -1390,6 +1392,10 @@ extern "C" void VR_RagtoolOverlay(void)
 // Host_ServerFrame: nonzero while the tool holds the game still (paused, no step left to run).
 extern "C" int VR_RagtoolHolds(void)
 {
+    if (qvr::deathstudio::holds())
+    {
+        return 1; // (the Death Studio's pause: its steps run)
+    }
     if (!tool.on || !tool.paused)
     {
         return 0;

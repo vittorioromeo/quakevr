@@ -23,6 +23,7 @@
 #include "vr_armourdata.hpp"
 #include "vr_armourstudio.hpp"
 #include "vr_reloadstudio.hpp"
+#include "vr_deathstudio.hpp"
 #include "vr_dazzletest.hpp"
 #include "vr_restocktest.hpp"
 #include "vr_humlook.hpp"
@@ -2884,6 +2885,7 @@ extern "C" void VR_Shutdown()
     waveeditor::shutdown();
     armourstudio::windowShutdown(); // (its ImGui window closed, the input grab given back)
     reloadstudio::shutdown();       // (likewise)
+    deathstudio::shutdown();        // (likewise)
     dazzletest::shutdown();   // (a running Dazzle Shield test stopped: its subject removed, the pose keys put back)
     weaponstudio::shutdown(); // (its window closed, its preview humanoid let go)
     rigstudio::shutdown();    // (the studio closed: its settings put back; ImGui let go, the GL context still there)
@@ -3079,6 +3081,7 @@ extern "C" void VR_BeginFrame()
         ragtool::clientFrame();      // -ragtool: the ragdoll tool started once the game is up (vr_ragtool.cpp)
         armourstudio::windowFrame(); // vr_armourstudio_window: its ImGui window (first: it closes when another tool opens)
         reloadstudio::frame(); // vr_reloadstudio: the procedural reloads' keyframes (vr_reloadstudio.cpp; closes when another tool opens)
+        deathstudio::frame(); // vr_deathstudio: the humanoids' deaths (vr_deathstudio.cpp; closes when another tool opens)
         restocktest::frame(); // vr_restock_test: its check once its game time has passed (vr_restocktest.cpp)
         dazzletest::frame(); // vr_rigstudio_test_dazzle, _dazzlesweep: a running Dazzle Shield test's step (vr_dazzletest.cpp; headless)
         rigstudio::clientFrame();  // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)

@@ -535,9 +535,10 @@ void procBegin(State& s, const Parts& p, const DeathInfo& di, double now)
     {
         dir = level(s.turn * glm::vec3{-1.f, 0.f, 0.f});
     }
-    d.blowDir     = glm::length(dir) > 1e-4f ? glm::normalize(dir) : glm::vec3{1.f, 0.f, 0.f};
-    const float k = blowForce(di);
-    d.force       = k;
+    d.blowDir          = glm::length(dir) > 1e-4f ? glm::normalize(dir) : glm::vec3{1.f, 0.f, 0.f};
+    const DeathGains g = deathGains(); // (the Death Studio's Force and Duration; 1: as shipped)
+    const float      k = blowForce(di) * g.force;
+    d.force            = k;
     // The kill's knock (vr_kill_push: his parts' motion past his own) kept by the blow's force (a nail's barely: he
     // stumbles; none for a burn or a poison: he struggles where he stood).
     const bool  suffers = di.blow == DeathBlow::Fire || di.blow == DeathBlow::Poison;
@@ -566,10 +567,11 @@ void procBegin(State& s, const Parts& p, const DeathInfo& di, double now)
         int         steps = static_cast<int>(static_cast<float>(most) * (1.f - h) + 0.5f);
         steps += di.blow == DeathBlow::Blade && steps > 0 ? 1 : 0;
         steps                 = di.blow == DeathBlow::Blast || di.blow == DeathBlow::World ? 0 : steps;
-        const float dur       = procStepTime * (1.f + 0.35f * (1.f - h));
+        const float dur       = procStepTime * (1.f + 0.35f * (1.f - h)) * g.duration;
         const float stepsTime = steps > 0 ? static_cast<float>(steps) * dur : 0.f;
-        const float collapse  = (0.3f + 0.9f * (1.f - h)) * za::clamp(vr_ragdoll_active_proc_collapse.value, 0.2f, 3.f);
-        const float D         = stepsTime + collapse;
+        const float collapse = (0.3f + 0.9f * (1.f - h)) * za::clamp(vr_ragdoll_active_proc_collapse.value, 0.2f, 3.f) *
+                               g.duration;
+        const float D        = stepsTime + collapse;
         // (Dying on the move (beginDeath's stumble): his own motion carried on with the blow's.)
         const glm::vec3 walked = d.stumble ? level(d.walk) : glm::vec3{0.f};
         const glm::vec3 carry  = walked + d.blowDir * (0.6f + 0.8f * za::min(k, 1.5f));

@@ -947,10 +947,10 @@ void deathCrawl(DeathWork& w, State& s, const Parts& p, const Context& c, float 
         if (d.flailFrom < 0.0 && d.rollFrom < 0.0 && !prone && down && vr_ragdoll_active_crawl_back.value != 0.f &&
             glm::dot(front, up) > 0.2f)
         {
-            d.flailFrom                                    = c.now;
-            d.flailUntil                                   = c.now + za::max(vr_ragdoll_active_crawl_time.value, 0.5f);
-            const float end                                = static_cast<float>(d.flailUntil - s.begun);
-            const float from                               = static_cast<float>(c.now - s.begun);
+            d.flailFrom      = c.now;
+            d.flailUntil     = c.now + za::max(vr_ragdoll_active_crawl_time.value * deathGains().duration, 0.5f);
+            const float end  = static_cast<float>(d.flailUntil - s.begun);
+            const float from = static_cast<float>(c.now - s.begun);
             s.fade[static_cast<za::SizeT>(Channel::Arms)]  = Fade{0.9f, 0.f, from, end};
             s.fade[static_cast<za::SizeT>(Channel::Legs)]  = Fade{0.8f, 0.f, from, end};
             s.fade[static_cast<za::SizeT>(Channel::Torso)] = Fade{0.5f, 0.f, from, end};
@@ -1004,7 +1004,7 @@ void deathCrawl(DeathWork& w, State& s, const Parts& p, const Context& c, float 
             d.crawlDir      = glm::length(level) > 1e-3f ? glm::vec3{glm::normalize(level), 0.f}
                                                          : glm::vec3{front.x, front.y, 0.f};
             d.crawlFrom     = c.now;
-            d.crawlUntil    = c.now + za::max(vr_ragdoll_active_crawl_time.value, 0.5f);
+            d.crawlUntil    = c.now + za::max(vr_ragdoll_active_crawl_time.value * deathGains().duration, 0.5f);
             d.crawlArm      = 0;
             d.strokeFrom    = c.now;
             d.pulling       = false;
@@ -1081,7 +1081,7 @@ void deathCrawl(DeathWork& w, State& s, const Parts& p, const Context& c, float 
         r.goal                = d.planted;
         const glm::vec3 v     = glmv(b3Body_GetLinearVelocity(p.body[0]));
         const float     along = glm::dot(v, d.crawlDir);
-        const float     most  = za::max(vr_ragdoll_active_crawl_force.value, 0.f) * s.totalMass * c.gravity;
+        const float most = za::max(vr_ragdoll_active_crawl_force.value, 0.f) * deathGains().force * s.totalMass * c.gravity;
         // (Enough to drag him over the floor, most of his weight on it: its friction, then the rest to crawlSpeed.)
         const float f = grabbed || along >= crawlSpeed
                             ? 0.f
@@ -3413,7 +3413,7 @@ int findLedge(State& s, const Parts& p, const Context& c, const glm::vec3& pelvi
     }
     const ledges::Edge& E    = map.edges[static_cast<za::SizeT>(bestEdge)];
     const float         hold = 0.45f + 1.2f * roll(e.seed, 31u);
-    const float         hang = za::max(vr_ragdoll_active_env_hang.value, 0.1f) * hold;
+    const float         hang = za::max(vr_ragdoll_active_env_hang.value, 0.1f) * hold * deathGains().duration;
     for (const int arm : {bestArm, 1 - bestArm})
     {
         EnvHand& h = e.hand[static_cast<za::SizeT>(arm)];
@@ -4877,6 +4877,34 @@ float fadeAt(const Fade& f, float t)
     return f.from + (f.to - f.from) * smooth01((t - f.t0) / za::max(f.t1 - f.t0, 1e-4f));
 }
 
+DeathGains deathGains()
+{
+    DeathGains g;
+    g.intensity  = za::clamp(vr_ragdoll_active_death_intensity.value, 0.f, 3.f);
+    g.duration   = za::clamp(vr_ragdoll_active_death_duration.value, 0.2f, 5.f);
+    g.force      = za::clamp(vr_ragdoll_active_death_force.value, 0.f, 4.f);
+    g.channel[0] = za::clamp(vr_ragdoll_active_death_legs.value, 0.f, 3.f);
+    g.channel[1] = za::clamp(vr_ragdoll_active_death_torso.value, 0.f, 3.f);
+    g.channel[2] = za::clamp(vr_ragdoll_active_death_arms.value, 0.f, 3.f);
+    g.channel[3] = za::clamp(vr_ragdoll_active_death_head.value, 0.f, 3.f);
+    return g;
+}
+
+float deathChannel(const State& s, Channel ch, double now)
+{
+    if (!s.on || !s.death.on)
+    {
+        return 0.f;
+    }
+    const auto       i = static_cast<za::SizeT>(ch);
+    const DeathGains g = deathGains();
+    const float      t = static_cast<float>(now - s.begun);
+    return za::clamp(s.base * fadeAt(s.fade[i], t) * g.intensity * g.channel[i] *
+                         za::clamp(vr_ragdoll_active_strength.value, 0.f, 3.f),
+                     0.f,
+                     3.f);
+}
+
 void begin(State&           s,
            const Parts&     p,
            const qmodel_t*  model,
@@ -4996,10 +5024,21 @@ void beginDeath(State& s, const Parts& p, const DeathInfo& di, double now)
     d        = Death{};
     d.on     = true;
     setMode(s, Mode::Dying);
-    d.collapse        = di.collapse;
-    const int   first = rig.deathFirst[di.death], last = rig.deathLast[di.death];
-    const float stretch = za::clamp(vr_ragdoll_active_fade.value, 0.1f, 5.f);
-    d.length            = za::max(static_cast<float>(last) - di.frame + 1.f, 2.f) * 0.1f * stretch;
+    d.collapse             = di.collapse;
+    const DeathGains g     = deathGains(); // (the Death Studio's multipliers: 1 each, as it was)
+    const int        first = rig.deathFirst[di.death], last = rig.deathLast[di.death];
+    const float      stretch = za::clamp(vr_ragdoll_active_fade.value, 0.1f, 5.f) * g.duration;
+    if (g.force != 1.f) // (the blow's throw: his parts' motion as his drive begins)
+    {
+        for (int b = 0; b < p.count; b++)
+        {
+            if (!cut(p, b))
+            {
+                b3Body_SetLinearVelocity(p.body[b], b3MulSV(g.force, b3Body_GetLinearVelocity(p.body[b])));
+            }
+        }
+    }
+    d.length = za::max(static_cast<float>(last) - di.frame + 1.f, 2.f) * 0.1f * stretch;
     s.clip = Clip{first, last, za::clamp(di.frame, static_cast<float>(first), static_cast<float>(last)), now, 10.f, false};
     // A procedural death (deathproc, vr_ragactive_death.cpp procBegin): his death animation's chance missed (or burnt
     // or poisoned to death): the frame he went limp in held, the reel from the blow its own.
@@ -5024,8 +5063,8 @@ void beginDeath(State& s, const Parts& p, const DeathInfo& di, double now)
     {
         return; // (a headshot, beheaded: no pin, no stumble, no wound, no crawl)
     }
-    const float pin     = za::max(di.noPin ? 0.f : vr_ragdoll_active_pin.value, 0.f);
-    const float pinTime = za::max(vr_ragdoll_active_pin_time.value, 0.05f);
+    const float pin     = za::max(di.noPin ? 0.f : vr_ragdoll_active_pin.value, 0.f) * g.force;
+    const float pinTime = za::max(vr_ragdoll_active_pin_time.value, 0.05f) * g.duration;
     s.pin.force         = pin;
     s.pin.fade          = Fade{1.f, 0.f, 0.f, pinTime};
     // Dying on the move: carried on a moment (the pin, stronger and longer, its anchor going on with his motion), the
@@ -5035,7 +5074,7 @@ void beginDeath(State& s, const Parts& p, const DeathInfo& di, double now)
     {
         d.stumble                                     = true;
         d.walk                                        = glm::vec3{di.walk.x, di.walk.y, 0.f};
-        s.pin.force                                   = za::max(pin, 0.8f);
+        s.pin.force                                   = za::max(pin, 0.8f * g.force);
         s.pin.fade                                    = Fade{1.f, 0.f, 0.25f, 0.25f + za::max(pinTime, 0.4f)};
         s.fade[static_cast<za::SizeT>(Channel::Legs)] = Fade{1.f, 0.f, stepTime, stepTime + 0.5f * D};
         const glm::vec3 dir                           = glm::normalize(d.walk);
@@ -5549,11 +5588,17 @@ const GroupGainCvars groupGainCvars[channelCount] = {
 struct GroupGainsNow
 {
     za::Array<GroupGains, channelCount> of{};
+    za::Array<float, channelCount>      death{1.f, 1.f, 1.f, 1.f}; // a dying channel's strength gain (deathGains)
 };
 GroupGainsNow groupGainsNow;
 
 void readGroupGains()
 {
+    const DeathGains g = deathGains();
+    for (int ch = 0; ch < channelCount; ch++)
+    {
+        groupGainsNow.death[static_cast<za::SizeT>(ch)] = g.intensity * g.channel[static_cast<za::SizeT>(ch)];
+    }
     for (int ch = 0; ch < channelCount; ch++)
     {
         const GroupGainCvars& v                      = groupGainCvars[ch];
@@ -5816,9 +5861,11 @@ void driveJoints(DriveWork& w, State& s, const Parts& p, const Context& c)
             k = za::max(k, za::clamp(bk, 0.f, 1.f) * za::min(1.f, (neck ? s.aim.bodyWeight : s.aim.torsoWeight) * 2.f));
         }
         // (A landed fall's joint the concussed stirring moves is its: measured, the fading drive held it to a tenth.)
-        k                 = (s.yield & (1u << b)) != 0u ? 0.f : za::clamp(k * global * s.partScale[i], 0.f, 3.f);
-        const float was   = s.strength[i];
-        s.strength[i]     = k;
+        // (Dying: the Death Studio's gains, its intensity and its channel's: 1 each, as it was.)
+        const float dying = s.death.on ? groupGainsNow.death[static_cast<za::SizeT>(channelOf(bone))] : 1.f;
+        k               = (s.yield & (1u << b)) != 0u ? 0.f : za::clamp(k * global * s.partScale[i] * dying, 0.f, 3.f);
+        const float was = s.strength[i];
+        s.strength[i]   = k;
         const b3JointId j = s.joint[i];
         if (k < 0.005f)
         {
