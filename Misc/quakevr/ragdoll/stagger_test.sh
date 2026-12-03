@@ -26,7 +26,7 @@
 #           when hurt): the throw trace's summary and when it landed; PASS: it landed
 #   regrip  the armed grunt's, enforcer's and crossbow knight's scenes (stagger_grunt, _enforcer, _xbow) shoved steady and
 #           beaten: PASS: steady, its off hand lets go as it staggers and lands back on the grip once steady (within 6
-#           units; the enforcer 13); beaten, it lets go and stays off (staggerbal, offhandreach: ROUND26.md)
+#           units; the enforcer 4); beaten, it lets go and stays off (staggerbal, offhandreach: ROUND26.md)
 #   cost    6 grunts shoved at once (--exclusive): the drive's ms a frame and the physics step's, stagger 1 and 0
 AGENT=${1:?worktree name}; shift
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
@@ -156,10 +156,10 @@ for c in $CASES; do
         # A two-handed gun's off hand (staggerbal; vr_ragdoll_active_stagger_regrip): the armed grunt's and enforcer's
         # scenes, shoved steady (one hand, Chance 0.01) and beaten (two hands, 100): the gait's "grip" line.
         # Steady, its hand must land on the grip by the time it recovers (offhandreach, ROUND26.md): within 6 units for
-        # the grunt and the crossbow knight; the enforcer within 13 (its shoulders 0.76 m apart on 0.51 m arms, each
-        # upper arm at its 30-degree cone: its hands cannot meet closer; it was 19-20 units).
+        # the grunt and the crossbow knight; the enforcer within 4 (13 before enfrig widened its shoulder cones: it lands
+        # ~2 units off now; it was 19-20 units).
         for who in stagger_grunt stagger_enforcer stagger_xbow; do
-            most=6; [ $who = stagger_enforcer ] && most=13
+            most=6; [ $who = stagger_enforcer ] && most=4
             for k in "0.01 21" "100 22"; do
                 set -- $k
                 run "sv_random_seed ${SEED:-7};vr_scenario $who;wait60;developer 1;vr_knockdown_debug ${KD:-1};vr_knockdown_surprise 0;vr_knockdown_chance $1;wait10;vr_knockdown_test $2;wait300;vr_knockdown_test 20;toggleconsole;quit" \
