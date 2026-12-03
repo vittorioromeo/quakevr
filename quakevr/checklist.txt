@@ -30,6 +30,7 @@ Flat-screen or VR: shove or kick a grunt off a high ledge: it tumbles a little a
 Toolgun > Spawn > Weapons: check page 3 — the SoA, MG3, DoE, and Dwell weapons (Mjolnir, Proximity Gun, Laser Cannon, Super Axe, Bloody Shotguns, Phantom Sword, Rotary Shotgun, Crystal Lance) are now merged onto a single page instead of 4 separate sparse pages, with Arcane Dimensions starting on page 4. {tags:vr} {test:hub_start}
 Flat-screen or VR: knock an armed grunt or enforcer onto its back, then step sideways round it: its gun arm comes round to you smoothly and stops on you, without bouncing up and down or swinging past {tags:vr,flatscreen,enemies} {test:agrunt_ragfire}
 Flat-screen or VR: walk slowly round a downed armed humanoid while it fires at you: its gun follows you steadily, no shaking hand or springy wrist between shots (Debug > Tunables "Ragfire Goals: Downed Aim Damping" / "Downed Aim Speed" to compare) {tags:vr,flatscreen,enemies} {test:agrunt_ragfire}
+Flat-screen or VR: inspect the new AD Defender's Shotgun in your hand and held by the enforcer and grunt ahead of you (side-by-side octagonal barrels with hollow bores, riveted clamp band, ribbed pump foregrip, weathered crimson receiver band, centered top cocking lever latch, wooden stock with riveted wrist collar and steel buttplate), and fire it to check muzzle flash alignment. {tags:vr,flatscreen} {test:ad_defender_shotgun}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
