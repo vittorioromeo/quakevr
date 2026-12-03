@@ -55,7 +55,7 @@ shoves() { # shoves <monster> <mode> <extra> <want: any|R|F>
         S="$S;setpos ${5:-$SPOT};vr_test_spawn $1;vr_test_spawn_dist 60;impulse 241;wait40;vr_knockdown_test $2;wait200;vr_knockdown_test 20"
     done
     run "$S;toggleconsole;quit" "stagger, balance|fell at|recovered at|rror|CRASH" \
-        | grep -o "balance [0-9.]*\|fell at\|recovered at\|"gait|rror|CRASH|regrip:|gripstate:" | grep -o "grip: .*|regrip: .*|gripstate: .*|rror.*|CRASH.*"\|CRASH.*" | sed 's/balance //; s/fell at/F/; s/recovered at/R/' \
+        | grep -o "balance [0-9.]*\|fell at\|recovered at\|rror.*\|CRASH.*" | sed 's/balance //; s/fell at/F/; s/recovered at/R/' \
         | awk -v m=$1 -v k=$2 '/^F/ { f++ } /^R/ { r++ } /rror|CRASH/ { e++ } { s = s " " $0 } END { printf "monster %s mode %s: fell %d, recovered %d, errors %d |%s\n", m, k, f, r, e, s }' \
         > "$OUT"
     cat "$OUT"
