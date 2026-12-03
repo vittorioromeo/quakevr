@@ -1380,7 +1380,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
             }
             const float lenMean = legsN > 0 ? lenSum / static_cast<float>(legsN) : 0.f;
             const float reach = staggerGaitReach * za::clamp(vr_ragdoll_active_stagger_stride.value, 0.3f, 1.6f) * lenMean;
-            const bool carried = legsN == 2 && !g.ledge && speedNow > staggerGaitSpeed && reach > 1e-3f;
+            const bool carried = legsN == 2 && !g.ledge && !g.tug && speedNow > staggerGaitSpeed && reach > 1e-3f;
             if (carried)
             {
                 const float stepT = za::clamp(staggerGaitShare * 2.f * reach / speedNow, staggerGaitQuickest, staggerStepTime);
@@ -1729,7 +1729,8 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
         // straight legs alone had it on stilts. Out of its leg's reach the reach is a straight leg, as the clip's.)
         // (Bearing it (staggerbal): a planted leg's reach from where its hip should be, Stagger::hipAt, at the stance's
         // strength (vr_ragdoll_active_stagger_legs) and nearly all of its reach: its knee straightens against a sag.)
-        const float bear = za::clamp(vr_ragdoll_active_stagger_legs.value, 0.f, 3.f);
+        // (Not in a tug over its weapon: it stands its ground as it did, its grip's break force measured so.)
+        const float bear = g.tug ? 0.f : za::clamp(vr_ragdoll_active_stagger_legs.value, 0.f, 3.f);
         g.hipSet[i]      = false;
         r.weight         = leg == g.stepLeg ? 1.f : bear > 0.f ? staggerBearReach : staggerPlant;
         r.strength       = za::max(1.f, bear);
@@ -1885,7 +1886,7 @@ void staggerGround(StaggerWork& w, State& s, const Parts& p, const Context& c)
     g.rise += (riseTo - g.rise) * (1.f - za::exp(-c.dt / staggerRiseTime));
     // (Its pin let down as far as its best-placed planted leg needs to reach its foot: a wide stride lowers its hips,
     // no hanging from its pin with its feet off the floor. Not lower than staggerDropMost of its height.)
-    const float dropTo = drop < 1e29f && vr_ragdoll_active_stagger_legs.value > 0.f
+    const float dropTo = drop < 1e29f && !g.tug && vr_ragdoll_active_stagger_legs.value > 0.f
                              ? za::min(drop, staggerDropMost * g.height)
                              : 0.f;
     g.drop += (dropTo - g.drop) * (1.f - za::exp(-c.dt / staggerDropTime));
