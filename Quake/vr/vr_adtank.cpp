@@ -1290,11 +1290,20 @@ void drawHose(Hose& h, bool cloned, const glm::mat4& mirror)
         const double        t0 = Sys_DoubleTime();
         const hands::State& s  = hands::current();
         const bool built       = h.cord.build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), adtankScratch.rings, h.sides);
-        h.hoseRings            = built ? gfx::uploadTube(adtankScratch.rings) : gfx::TubeBatch{};
-        h.hoseMirror           = built && cloned ? (reflect(adtankScratch.rings, mirror, adtankScratch.mirrored),
-                                                    gfx::uploadTube(adtankScratch.mirrored))
-                                                 : gfx::TubeBatch{};
-        buildCost              = buildCost * 0.9 + (Sys_DoubleTime() - t0) * 0.1;
+        if (built && !h.cord.flat() && !adtankScratch.rings.empty())
+        {
+            // Anchor corrugation at the gun inlet (last ring) so paying out through the clip never slides the ridges.
+            const float totalLen = adtankScratch.rings.back().along.w;
+            for (gfx::TubeRing& r : adtankScratch.rings)
+            {
+                r.along.w = totalLen - r.along.w;
+            }
+        }
+        h.hoseRings  = built ? gfx::uploadTube(adtankScratch.rings) : gfx::TubeBatch{};
+        h.hoseMirror = built && cloned ? (reflect(adtankScratch.rings, mirror, adtankScratch.mirrored),
+                                          gfx::uploadTube(adtankScratch.mirrored))
+                                       : gfx::TubeBatch{};
+        buildCost    = buildCost * 0.9 + (Sys_DoubleTime() - t0) * 0.1;
     }
     QVR_GPU_PROFILE("ad hoses draw");
     const glm::vec3 albedo = h.cord.albedo();

@@ -177,6 +177,29 @@ def m_dark(x, y, at):
     return edged(rusty(x, y, base=(0.26, 0.18, 0.12), iron=(0.2, 0.19, 0.18), seed=4), at)
 
 
+# Poison sprayer's metal: weathered olive-tinted iron with chemical patina and muted rust (consistent with its green
+# hose and tank, distinct from the flamethrower's reddish-orange rust).
+POISON_IRON = (0.24, 0.31, 0.15)
+POISON_RUST = (0.27, 0.31, 0.11)
+POISON_PATINA = (0.35, 0.27, 0.12)
+
+
+def m_poison_iron(x, y, at):
+    return edged(rusty(x, y, base=POISON_RUST, iron=POISON_IRON, seed=1, red=POISON_PATINA, redness=0.68), at)
+
+
+def m_poison_rivets(n, every=2.6):
+    """Riveted weathered-green iron for the poison sprayer."""
+    def f(x, y, at):
+        return rivets(edged(rusty(x, y, base=POISON_RUST, iron=POISON_IRON, seed=2, red=POISON_PATINA, redness=0.68), at),
+                      at, n, every=every)
+    return f
+
+
+def m_poison_dark(x, y, at):
+    return edged(rusty(x, y, base=(0.18, 0.21, 0.13), iron=(0.14, 0.18, 0.13), seed=4, red=POISON_PATINA, redness=0.78), at)
+
+
 def m_soot(x, y, at):
     return shade(mix(SOOT, (0.2, 0.15, 0.1), vnoise(x / 3.0, y / 3.0, 61)), 0.9 + 0.2 * hash2(x, y, 62))
 
@@ -210,7 +233,7 @@ def m_holed(base, rows, round_, size=0.62, row0=0.0, row1=1.0, stagger=True):
 
 
 def m_bell_poison(x, y, at):
-    return edged(rusty(x, y, base=RUST_RED, iron=(0.44, 0.32, 0.18), seed=8), at)
+    return edged(rusty(x, y, base=POISON_RUST, iron=(0.24, 0.32, 0.14), seed=8, red=POISON_PATINA, redness=0.68), at)
 
 
 def m_mouth(ring_holes, ring_at, hole):
@@ -620,47 +643,47 @@ def poison():
     ax = (1.0, 0.0, 0.0)
     S = 12
     # The back: the hose's fitting (the back tank's hose comes in there), the rear block (a chamfered octagon).
-    b.lathe(a, ax, [(X(648), 0.0, m_dark), (X(648), R(23), m_iron), (X(676), R(23), m_dark),
-                    (X(676), R(29), m_iron_rivets(10)), (X(702), R(29), None)], 8)
-    b.lathe(a, ax, [(X(700), 0.0, m_iron), (X(700), R(48), m_iron), (X(709), R(61), m_iron_rivets(8)),
-                    (X(781), R(61), m_iron), (X(790), R(48), m_iron), (X(790), 0.0, None)], 8)
+    b.lathe(a, ax, [(X(648), 0.0, m_poison_dark), (X(648), R(23), m_poison_iron), (X(676), R(23), m_poison_dark),
+                    (X(676), R(29), m_poison_rivets(10)), (X(702), R(29), None)], 8)
+    b.lathe(a, ax, [(X(700), 0.0, m_poison_iron), (X(700), R(48), m_poison_iron), (X(709), R(61), m_poison_rivets(8)),
+                    (X(781), R(61), m_poison_iron), (X(790), R(48), m_poison_iron), (X(790), 0.0, None)], 8)
     # The neck into the cage, the cage's riveted rings, the glass tube between them.
-    b.lathe(a, ax, [(X(788), R(40), m_dark), (X(838), R(40), None)], 8)
-    b.ring(a, ax, X(834), X(860), R(44), R(58), R(4), S, m_iron_rivets(10), m_iron)
+    b.lathe(a, ax, [(X(788), R(40), m_poison_dark), (X(838), R(40), None)], 8)
+    b.ring(a, ax, X(834), X(860), R(44), R(58), R(4), S, m_poison_rivets(10), m_poison_iron)
     b.lathe(a, ax, [(X(858), R(47), m_glass(-0.05)), (X(1035), R(47), None)], 16)
-    b.ring(a, ax, X(1033), X(1060), R(44), R(58), R(4), S, m_iron_rivets(10), m_iron)
+    b.ring(a, ax, X(1033), X(1060), R(44), R(58), R(4), S, m_poison_rivets(10), m_poison_iron)
     # Forward: a neck, a collar block, the three rings of the ribbed collar, the flared bell (holed), its mouth.
-    b.lathe(a, ax, [(X(1058), R(31), m_dark), (X(1222), R(31), None)], 8)
-    b.ring(a, ax, X(1093), X(1137), R(30), R(46), R(4), S, m_iron_rivets(10), m_iron)
+    b.lathe(a, ax, [(X(1058), R(31), m_poison_dark), (X(1222), R(31), None)], 8)
+    b.ring(a, ax, X(1093), X(1137), R(30), R(46), R(4), S, m_poison_rivets(10), m_poison_iron)
     for x0 in (1150, 1173, 1196):
-        b.ring(a, ax, X(x0), X(x0 + 21), R(30), R(48), 0.0, S, m_iron)
+        b.ring(a, ax, X(x0), X(x0 + 21), R(30), R(48), 0.0, S, m_poison_iron)
     holed = m_holed(m_bell_poison, 3, 10, 0.6, 0.12, 0.92)
-    b.lathe(a, ax, [(X(1216), R(31), holed), (X(1330), R(54), m_iron), (X(1328), R(48), None)], S, dens=2.0)
+    b.lathe(a, ax, [(X(1216), R(31), holed), (X(1330), R(54), m_poison_iron), (X(1328), R(48), None)], S, dens=2.0)
     b.lathe(a, ax, [(X(1328), R(50), m_soot), (X(1220), R(28), None)], S)  # (its inside, seen through its holes)
     b.lathe(a, ax, [(X(1310), 0.0, m_mouth(7, R(26), R(8))), (X(1310), R(49), None)], S, dens=2.0)
     b.lathe(a, ax, [(X(1300), 0.0, m_soot), (X(1300), R(46), None)], S)  # (behind its holes: dark)
     # The cage's straps along the glass's top and bottom; the rail under it from the rear block to the front lug.
-    b.abox((X(858), -R(7), Z(165 - 47) - R(3)), (X(1035), R(7), Z(165 - 47) + R(8)), m_iron_rivets(1))
-    b.abox((X(786), -R(9), Z(224)), (X(1040), R(9), Z(165 + 44)), m_iron_rivets(1, 3.2))
+    b.abox((X(858), -R(7), Z(165 - 47) - R(3)), (X(1035), R(7), Z(165 - 47) + R(8)), m_poison_rivets(1))
+    b.abox((X(786), -R(9), Z(224)), (X(1040), R(9), Z(165 + 44)), m_poison_rivets(1, 3.2))
     # The front lug hanging under the front ring (the off hand's hold), a brace up to the collar.
-    b.abox((X(1028), -R(14), Z(244)), (X(1054), R(14), Z(206)), m_iron_rivets(1, 2.0))
-    b.beam((X(1052), 0.0, Z(236)), (X(1102), 0.0, Z(204)), R(9), R(7), m_iron)
+    b.abox((X(1028), -R(14), Z(244)), (X(1054), R(14), Z(206)), m_poison_rivets(1, 2.0))
+    b.beam((X(1052), 0.0, Z(236)), (X(1102), 0.0, Z(204)), R(9), R(7), m_poison_iron)
     # The top rail: the rear riser on the block, the rail, the valve's block on the glass, the brace down to the collar.
-    b.abox((X(728), -R(14), Z(104)), (X(778), R(14), Z(36)), m_iron_rivets(1))
-    b.abox((X(722), -R(11), Z(96)), (X(1066), R(11), Z(77)), m_iron_rivets(1, 3.0))
-    b.abox((X(960), -R(13), Z(122)), (X(1006), R(13), Z(72)), m_iron_rivets(1))
-    b.beam((X(1058), 0.0, Z(86)), (X(1114), 0.0, Z(136)), R(10), R(9), m_iron)
+    b.abox((X(728), -R(14), Z(104)), (X(778), R(14), Z(36)), m_poison_rivets(1))
+    b.abox((X(722), -R(11), Z(96)), (X(1066), R(11), Z(77)), m_poison_rivets(1, 3.0))
+    b.abox((X(960), -R(13), Z(122)), (X(1006), R(13), Z(72)), m_poison_rivets(1))
+    b.beam((X(1058), 0.0, Z(86)), (X(1114), 0.0, Z(136)), R(10), R(9), m_poison_iron)
     # The pressure gauge on the rail (its dial on both sides), the valve's stem and its red wheel lying flat on top.
     b.gauge((X(846), 0.0, Z(68)), R(34), R(30), m_dial(0.8))
-    b.lathe((X(984), 0.0, Z(76)), (0.0, 0.0, 1.0), [(0.0, R(9), m_iron), (Z(30) - Z(76), R(9), None)], 8,
+    b.lathe((X(984), 0.0, Z(76)), (0.0, 0.0, 1.0), [(0.0, R(9), m_poison_iron), (Z(30) - Z(76), R(9), None)], 8,
             up=(1.0, 0.0, 0.0))
     b.wheel((X(984), 0.0, Z(30)), (0.0, 0.0, 1.0), R(50), R(9), 6, m_red, (1.0, 0.0, 0.0))
     # The pistol grip under the rear block, raked back; a trigger ahead of it.
     gw = R(20)
     b.box([(X(683), -gw, Z(318)), (X(683), gw, Z(318)), (X(700), gw, Z(226)), (X(700), -gw, Z(226)),
            (X(737), -gw, Z(318)), (X(737), gw, Z(318)), (X(757), gw, Z(226)), (X(757), -gw, Z(226))],
-          [m_dark, m_dark, m_iron, m_iron, m_dark, m_dark])
-    b.beam((X(770), 0.0, Z(228)), (X(764), 0.0, Z(252)), R(4), R(4), m_dark)
+          [m_poison_dark, m_poison_dark, m_poison_iron, m_poison_iron, m_poison_dark, m_poison_dark])
+    b.beam((X(770), 0.0, Z(228)), (X(764), 0.0, Z(252)), R(4), R(4), m_poison_dark)
     return b, {"muzzle_av": (X(1310), 0.0, za), "hose inlet": (X(648), 0.0, za),
                "front lug (off hand)": (X(1041), 0.0, Z(244))}
 

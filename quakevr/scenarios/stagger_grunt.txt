@@ -1,0 +1,10 @@
+# stagger_grunt: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". A shoved armed humanoid keeping
+# its balance (staggerbal; docs/vr-port/RAGDOLL_GOALS.md, "Stagger balance"): an armed grunt on the firing range's
+# level floor, the range's step behind you.
+title Stagger balance: an armed grunt to shove or kick
+map vrfiringrange
+start 316 -556 56 180
+god
+notarget
+spawnarmed monster_vr_grunt 2 0 60 0
+hint Shove it (one hand, then two) or kick it: it backpedals on its legs, long lifted steps, its feet planted (no sliding, no floating), its torso bent towards you, its free arm wheeling; a beaten one takes 3-4 steps, then goes down.
