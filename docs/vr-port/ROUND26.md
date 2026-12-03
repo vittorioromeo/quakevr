@@ -18599,3 +18599,36 @@ Part B's "Next to fix" list (C:/OHWorkspace/qvr-kit/review/sysaudit/REPORT.md), 
 - Regression set, seeded (`vr_bench_seed 1`) on vrtesthall (56 on e1m1), anchor 1 / 0: vr_systems_test 56 7/0 both,
   23 36/0 both, 41 (wpnstate) 69/0 both, 45 (holdpoint) 33/0 both; vr_embed_test 41 (throwgib) 23/0 both,
   47 (gibthrow) 12/0 / 11/1. Script: scratch/ef3_regress.sh.
+
+## The armed humanoids' shots against their guns' drawn lines: measured (branch agent/agshotmeasure, 2026-12-04)
+
+A measurement for audit item A Armed 2 (`vr_agrunt_shot_drawn`, QC `VR_AG_DrawnMuzzle`); no gameplay change. Full
+report: `C:/OHWorkspace/qvr-kit/review/agshot/REPORT.md` (the coordinator's copy of the worker's message).
+
+- Tool: `vr_agshot_start` / `vr_agshot_stop` / `vr_agshot_dump <file.csv>` / `vr_agshot_report`
+  (`Quake/vr/vr_agshotmeasure.cpp`, hooked at the end of `VR_AG_SetHand`, guarded by recording: reads the game, changes
+  nothing). Each shot as fired and as the other setting would fire it from the same moment: the raw drawn turn (past the
+  30-degree cap too), the muzzle shift, both lines' miss of the target's middle, whether each reaches the target's box
+  with nothing of the world before it, the lines apart at the target, each line off the drawn gun's entity forward, and
+  a check that the fired line matches the one predicted for the setting in force (0.000 deg on every shot).
+- Fights: `python Misc/quakevr/agshot_measure.py run <outdir> <label> <scenario> <seed> [cvar=value ...]`
+  (range24: 24 armed humanoids at 160..910 units on vrfiringrange, guns only; solo: one grunt at 600; adrigs: AD's death
+  guard and crossbow knight rows), over vr_agrunt_test 235's 30 s census; `table <csv...>` and `same <a> <b>` print the
+  tables. 902 shots (seeds 1-3, both settings).
+- Findings: the drawn turn is 0.8 deg mean, 1.3 p95, 9.1 max; never past the cap, never "not drawn" on the listen
+  host (out of view too: the arms' unseen LOD tier still solves every 6 frames, inside the 0.15 s window); the muzzle moves
+  4.1 units mean (8.3 p95, 10.2 max). The shot is converged on the aim point from the muzzle afterwards
+  (`VR_AG_SetHand`'s `vr_ag_shot_on` branch), so the turn's direction is thrown away and only the muzzle shift stays:
+  the two settings' lines are 0.15 units apart at the player (0.36 p95, 1.7 max) and change whether a shot reaches him in
+  2 of 902 shots. Between viewers: 72 vs 90 Hz frames give the same game (cvar 0, one grunt) and per-shot turns 0.1 deg
+  apart (0.4-0.5 p95, 0.8 max); the arms' LOD on/off: identical turns. A dedicated server never draws: always the AI's
+  line.
+- Found on the way (not fixed: measurement only): `VR_AG_SetHand`'s convergence takes the pitch error as the yaw error
+  (`Quake/game/vr_armedgrunt.cpp`, QC `c_y = c_y + VR_Wrap180(e_y)` became `e.x` at the source switch, 6a0e2e265a; the
+  only such slip a scan of Quake/game finds). Its effect: 2.0 deg mean (5.0 p95) off the meant line; reach rate 84% as fired
+  vs 82% as meant. And a listen server's game reads the host's drawing in other places even with the cvar at 0 (24-fight
+  runs: arms LOD, frame rate or lerp each change the game hash; likely the held-weapon hit frame `agdrawnframe`).
+- Files: `Quake/vr/vr_agshotmeasure.{hpp,cpp}`, the hook in `Quake/game/vr_armedgrunt.cpp` (VR_AG_SetHand's end), the
+  commands registered from `agarms` (`vr_agarms.cpp`), `Misc/quakevr/agshot_measure.py`. Not in the Debug menu (a
+  console measurement, not a test aid). Open: knights and death knights from the pool never fired a gun in these fights
+  (melee picks); no shots past 700 units (they close in); hip1m1 (not in this base) gave no fight.
