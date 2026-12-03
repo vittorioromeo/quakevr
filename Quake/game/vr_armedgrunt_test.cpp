@@ -5222,6 +5222,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGAA_Frame ();
 		return;
 	}
+	// else if(t == 278) { VR_AGAS_Frame(); } // (ammosync: the flat toolgun's kept weapon keeps its rounds; a gun's rounds are its record's for an armed grunt too: vr_ammosync_test.cpp)
+	if (t == 278.0f)
+	{
+		qc::VR_AGAS_Frame ();
+		return;
+	}
 	// else if(t == 276) { VR_HUMS_Frame(); } // (nailgrey: every armed humanoid's recolour by its weapon's ammo class, drawn: vr_humscheme_test.cpp)
 	if (t == 276.0f)
 	{
