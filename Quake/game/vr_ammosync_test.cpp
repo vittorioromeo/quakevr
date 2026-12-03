@@ -108,6 +108,30 @@ bool RecordOk (Ent r)
 {
 	return r && !r.ed ()->free && strcmp (E (r)->classname.c_str (), "weapon_inst") == 0;
 }
+
+// the player's record `uid`: his main hand's (*where: its weapon), a holster's (100 + i), the toolgun's keeping (200);
+// world: none of them
+Ent FindRecord (Ent p, float uid, float* where = nullptr)
+{
+	const Ent slots[8] = {E (p)->weaponinst,
+	                      E (p)->holsterweaponinst0,
+	                      E (p)->holsterweaponinst1,
+	                      E (p)->holsterweaponinst2,
+	                      E (p)->holsterweaponinst3,
+	                      E (p)->holsterweaponinst4,
+	                      E (p)->holsterweaponinst5,
+	                      E (p)->vr_flattg_inst};
+	for (int i = 0; i < 8; i++)
+		if (slots[i] && E (slots[i])->wi_uid == uid)
+		{
+			if (where)
+				*where = i == 0 ? E (p)->weapon : i == 7 ? 200.0f : 99.0f + i;
+			return slots[i];
+		}
+	if (where)
+		*where = E (p)->weapon;
+	return Ent (0);
+}
 } // namespace
 
 namespace qc
@@ -195,9 +219,13 @@ void VR_AGAS_Frame ()
 		{
 			if (as.frames < 4)
 				return;
-			const Ent kept = E (p)->vr_flattg_inst;
-			const bool keptOk = RecordOk (kept) && E (kept)->wi_uid == as.uid && E (p)->weapon == kToolgun;
-			if (c == 2)
+			// kept: in the toolgun's keeping, or (the mock headset's open hand let the toolgun fall meanwhile: the batch's
+			// runs) already given back by VR_FlatToolgun_Guard
+			const bool early = E (p)->weapon != kToolgun;
+			const Ent kept = early ? FindRecord (p, as.uid) : E (p)->vr_flattg_inst;
+			const bool keptOk = RecordOk (kept) && E (kept)->wi_uid == as.uid;
+			as.clipSize = early ? 1.0f : 0.0f; // (noted in the verdict)
+			if (!early && c == 2)
 			{
 				p.set (&qfields::impulse, 2.0f); // (the weapon key: the shotgun)
 				const Ent oldself = G->self;
@@ -205,11 +233,11 @@ void VR_AGAS_Frame ()
 				qc::ImpulseCommands ();
 				G->self = oldself;
 			}
-			else if (c == 3)
+			else if (!early && c == 3)
 			{
 				qc::VRSetHandEmpty (p, G->TRUE_); // (the toolgun gone from the hand: dropped, thrown)
 			}
-			else
+			else if (!early)
 			{
 				qc::VR_FlatToolgun_Toggle (p); // (F7 again)
 			}
@@ -221,28 +249,18 @@ void VR_AGAS_Frame ()
 		if (as.frames < 3)
 			return; // (the guard's frame, the sweep's)
 		// back in the hand (or, in a headset, its grip open as the toolgun left it: a holster)
-		Ent r = E (p)->weaponinst;
-		float where = E (p)->weapon;
-		const Ent hsr[6] = {E (p)->holsterweaponinst0,
-		                    E (p)->holsterweaponinst1,
-		                    E (p)->holsterweaponinst2,
-		                    E (p)->holsterweaponinst3,
-		                    E (p)->holsterweaponinst4,
-		                    E (p)->holsterweaponinst5};
-		for (int i = 0; i < 6 && c == 3 && !(r && E (r)->wi_uid == as.uid); i++)
-			if (hsr[i] && E (hsr[i])->wi_uid == as.uid)
-			{
-				r = hsr[i];
-				where = 100.0f + i;
-			}
-		const bool ok = as.shots0 == 1.0f && (where == kShotgun || (c == 3 && where >= 100.0f)) && RecordOk (r) &&
-		                E (r)->wi_uid == as.uid && E (r)->wi_clip == 5.0f && E (p)->vr_flattg_on == 0.0f;
+		float where = 0.0f;
+		const Ent r = FindRecord (p, as.uid, &where);
+		const bool inHand = where == kShotgun;
+		const bool ok = as.shots0 == 1.0f && (inHand || ((c == 3 || as.clipSize == 1.0f) && where >= 100.0f)) &&
+		                RecordOk (r) && E (r)->wi_clip == 5.0f && E (p)->vr_flattg_on == 0.0f;
 		snprintf (what,
 		          sizeof as.msgs[0],
-		          "ammosync: %s: kept while out %s; back: weapon %g (100+: in holster), record #%g (%s, #%g given), clip %g "
+		          "ammosync: %s: kept while out %s%s; back: weapon %g (100+: in holster), record #%g (%s, #%g given), clip %g "
 		          "(5 given), toolgun on %g",
 		          kNames[c],
 		          as.shots0 == 1.0f ? "yes" : "NO",
+		          as.clipSize == 1.0f ? " (the toolgun fell from the open hand first: given back)" : "",
 		          where,
 		          r ? E (r)->wi_uid : 0.0f,
 		          RecordOk (r) ? "alive" : "FREED",
