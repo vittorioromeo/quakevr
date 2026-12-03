@@ -18170,6 +18170,87 @@ should be no manual reload button whatsoever."
   as a gun lying about (VR_Reload_PropRound; re-seating goes the in-hand way, VR_Reload_HeldFrame's bracket). Knocking
   it out by a hit stays wpnany's (VR_Reload_HitFrame). Test 45 case "magazine": 33/0 (the mock's moves made instant
   for it: vr_mock_hand_glide is timed in real time).
+## mpwpnhands: other players' hands on the gun in yours, and on your holsters (branch agent/mpwpnhands, 2026-12-03)
+
+His words: "any sort of interaction that requires using your hands on a weapon should also be possible by another
+player" ... "the ability for one player to reach onto another player's holster and grab their guns".
+
+- **One path** (Quake/game/vr_mpwpnhands.h, defined in vr_reload.cpp): `PlayerGunOnHand` puts the gun player Q holds
+  (weapon, flags, record, frame, model; his hand's place, turn, motion, muzzle, magazine box and well as his client
+  sent them) on the acting player P's other hand for one call of the in-hand code, then writes the gun back to Q
+  (flags, record, frame) and P's hand back; Q's ammo counters are redone at once (VR_Reload_AmmoChanged), and
+  VR_Reload_Haptic for P's bracketed hand goes to Q's hand. The state stays in the gun's one record (wi_clip,
+  wi_attach). `mpwpnNearest` finds the gun nearest a point (magazine box, well, muzzle) among the other players.
+- **Audit** (every hands-on interaction with a held gun), now by another player's hand too:
+  1. magazine gripped and pulled out (VR_Reload_MagFrame's pull; `mpwpnPullFrame`, kept on that gun while the grip
+     holds; his hand counts as on the magazine within vr_reload_pull_reach of its box): the magazine into his hand;
+  2. magazine knocked out by a hit, empty hand or a magazine or any prop held (`mpwpnHitFrame`, as wpnany's
+     reloadFreeHitFrame; their hands' motions apart against vr_reload_bump_speed);
+  3. magazine seated, and so the swap: knocked out by a strike with his own magazine, which then seats at the well
+     (`mpwpnSeat` in VR_Reload_HeldFrame, the gate 24 u from Q's well; his own gun's well nearer: his own);
+  4. rounds and shells in: the shotgun's port, an open revolver cylinder, broken-open super shotgun barrels, the
+     launchers' front (VR_Reload_HeldFrame -> LoadInto: the same hook; the shotgun tested);
+  5. a bayonet (prop) or a dagger put on, an attachment taken off by the grip and B/Y (`mpwpnAttachFrame` before
+     VR_Attach_Frame, the gate 32 u from Q's muzzle).
+  Stays the holder's own: the eject button, the super shotgun's break and the revolver's flick (wrist and button
+  actions), the nail pistol's lava switch. Not done: the super shotgun's close by a hit on it (VR_Reload_SsgHit).
+- **Holster grab** (`mpwpnHolsterFrame`, vr_wpnholster.cpp, after the reload hand frames): P's empty hand starting a
+  grip within 12 u of another player's holster place (holsterpos: as his client drew it, B6b; QC's estimate else)
+  with a gun takes it as the owner draws his own: the gun, its flags and its record into P's hand, the holster
+  emptied (both weapon modes). Holstered guns stay unphysical: nothing else looks at them (the hit hooks take guns in
+  hands only).
+- **Rules** (QVR_RULE, archived, on): `vr_mp_weapon_hands` (off: only the holder's hands work a held gun; guns lying
+  about stay free for all), `vr_mp_holster_steal` (multiplayer only). Advanced Settings > Gameplay > Combat, "Multiplayer:
+  Other Players' Hands" after "Disarming: Your Weapon". Server-side only: listen, dedicated, seats (each a client) and
+  prediction alike; a bot holder sends no box or well (no gun drawn), so only players' guns are worked.
+- **Test** `vr_systems_test 47` (vr_mpwpnhands_test.cpp; Debug > Systems Tests; run in `vr_scenario slots 4; coop 1;
+  map vrtesthall`): it adds a bot B, puts his main hand where each case needs it and runs his real per-hand frames
+  with self = B, the rule off (nothing) then on: pull, reload, punch, swap, shell, bayonet on and off, holster (a
+  punch through it: nothing; the grab: B has A's nailgun with its record's 17 rounds, A's holster empty); A's client's
+  own look of the gun (view::ownGunLook, his stats) awaited after each: 26/0. vr_systems_test 43 14/0 (1 SKIP as before).
+- **Not done** (the brief's wpnany leftovers, out of budget): rounds or shells into a LYING shotgun or revolver (it
+  needs the lying gun's load port from its model, like view::lyingMagBox); a held stab with a loose bayonet embedding
+  (VR_Embed_Try takes hand weapons only). No multi-process mp_test.py case (the in-process test checks A's own client).
+
+## leftovers1203: menu rows never start DLSS; Save Default's disk write on a job; the console's save warmed (branch agent/leftovers1203, 2026-12-03)
+
+Follow-ups to savelag ("Not done", "Seen, not changed" above). Measured in the mock, no-LTO release, low-impact mode:
+
+| what | before | after |
+|---|---|---|
+| Search's index with Upscaling DLSS, headset session (every page built) | 312 ms (NGX started) | 53 ms (as with DLSS off: 51-55) |
+| `vr_propose_defaults` / Debug > Save My Settings, first use: the command's frame | 41 ms | 4 ms |
+| ... its review file, a frame later once the pages are built (~12 frames of ~1 ms) | (in the 41) | 4.1 ms |
+| later uses: the command's frame / the review file's | 9-10 ms | 4 ms / 2.6-2.8 ms |
+
+- **DLSS:** `dlss::unavailableReason()` (the Scaling rows' help) asked with the cheap checks only (`reason(false)`: never
+  `dlssStart`); `dlssfg::unavailableReason()` likewise (`reason(false)`, `dlss::moduleApi(false)`: the module's table only
+  once NGX was started elsewhere); the Scaling page's `flatDlssOn` uses `dlss::chosen(false)`. Flat-screen rendering
+  (`dlss::active()`) still starts NGX; its refusal then shows in the rows. `vr_dlss_started` prints whether NGX's start
+  was tried. Not changed: Reflex's row (`reflex::unavailableReason`) still loads nvapi64.dll and calls NvAPI_Initialize
+  the first time (fast; no 3 s).
+- **The config's write:** its writers (Key_WriteBindings, Key_SeatWriteBindings, writeSeatPadKeys, VR_SeatLookWrite,
+  Cvar_WriteVariables, VR_ConfigWriteTables) write into a text in memory (`cfgtext_t`, Quake/cfgtext.h, `CfgText_Printf`:
+  the same format strings), and vr_configsave.cpp writes it whole through `<file>.tmp` + the replace (text mode: the same
+  bytes as fprintf wrote). tunables.cfg builds its text the same way (vr_tunables.cpp). At once for quit, a game change,
+  writeconfig; for a Save Default (`configsave::saveSoon`: the corner button, vr_propose_defaults) on a job, its results
+  taken on the main thread (`configsave::poll` in VR_HostFrameEnd, or `configsave::wait`): only then "Wrote ironwail.cfg.",
+  "Saved your settings to disk: ..." and the tracking (VR_ConfigWritten). The tracking's `here` values are noted when the
+  text is built (VR_ConfigNoteLive, after the test scene's settings are swapped back, as VR_ConfigWritten read them),
+  so a setting changed while the job runs still counts as changed. tunables.cfg is marked clean when queued, dirty
+  again if its write fails. Host_WriteConfiguration / Host_WriteConfigurationToFile wait for a save under way first
+  (`VR_ConfigSaveWait(1)`: quit, writeconfig, another save), a game change waits for its write (`VR_ConfigSaveWait(0)`).
+  Still on the main thread: the merge with another copy's changes (reads the file: 1.3-2.5 ms) and the text's build.
+- **vr_propose_defaults (console, Debug > Save My Settings):** saves at once (as above), then its review file follows once
+  the menu pages its paths walk are built, 1 ms of them a frame (menu::warmSettingPaths, as the corner button's armed
+  warm-up; 600 frames at most), or at once on quit / another save. The corner button still writes its review file in the
+  press's frame (its pages warmed while armed): 4 + ~2.7 ms.
+- **Fixed:** menu::forEachSettingPath (savelag) gathered its rows into a shadowed inner list and reported none: every
+  proposal row said "not in the menus". Now named again (checked by savecfg_test).
+- Tests: dlssrows_test.sh 1/0 (new: `dlss_started: 0` after Search's index with DLSS chosen); savecfg_test.sh 3/0
+  (now: the write is on its job right after the command, the files hold the changes, the review file names Autosave
+  Slots' menu path); config_sparse_test.sh 50/0 (trackedit's failed writes); tunables_test.sh 3/0 + 13/0;
+  seat_look_test.sh 19/0. Timings: scratch lo_timing.sh / lo_timing2.sh.
 ## bugsweep: the 1.2.0 list's failing tests, part one (branch agent/bugsweep, 2026-12-03)
 
 ## Upgrading from 1.1: its config and saves in 1.2 (branch agent/upgrade11, 2026-12-03)
@@ -18273,3 +18354,53 @@ His words: "The cut end of a rope should look slightly frayed and should look li
   `rope_shape` ("x y z" each, tenths; game_fields.h 4397; other ropes' cleared); make() takes them back when all are
   there (else hangs it as before). Test: after the load the loose part's points within 1 unit of where they were, and
   the client draws it spread out with its cut end's face (27/0).
+
+
+## mpwpnhands, second pass: the super shotgun shut by another player, rounds into a lying gun (branch agent/mpwpnhands, 2026-12-03)
+
+- **Reload self-test "no verdict within 500 s": not a hang.** `vr_reload_test 9` only sets the test's mode; `impulse 125`
+  starts it (reload_test.sh: `map e1m1;wait60;developer 1;vr_reload_debug 1;vr_reload_test 9;impulse 125`). Run that way
+  it ends at once with `reload: 80 passed, 0 failed` on a clean origin/next (57e2496f7) and on this branch alike; without
+  the impulse it never prints a verdict on either.
+- **The super shotgun shut (or broken open) by another player's hit** (qc::mpwpnSsgFrame, vr_reload.cpp, after
+  mpwpnHitFrame): his hand (empty or holding anything) moving fast enough under the barrels of the super shotgun in A's
+  hand, by the same VR_Reload_SsgHit test as A's own other hand, inside the PlayerGunOnHand bracket: VR_Reload_SsgClose /
+  VR_Reload_SsgBreak on A's gun, A's record and stats updated. vr_mp_weapon_hands off: nothing.
+- **Rounds and shells into a LYING shotgun, super shotgun or heavy revolver** (wpnany leftover; reloadFreeRound,
+  vr_reload.cpp): a round held at the load port of such a gun lying about (or stuck, a thrown_weapon) loads through the
+  in-hand path (VR_Reload_HeldFrame -> LoadInto) with that gun on his other hand for the call (FreeGunOnHand), its port,
+  axis and face its model's as it lies: new `weapondrawnpose(w, open*4 + part, 66)` (view::lyingLoadPort, as lyingMagBox
+  does for the magazine box; part 0 place, 1 axis, 2 face; the super shotgun's break or the revolver's swung crane by its
+  own state). His own gun's port nearer wins.
+- **Not done:** a held stab with a loose bayonet (a prop) embedding like the dagger: VR_Embed_Try builds the stuck
+  weapon from the hand's weapon id, and a carried prop has none; it needs a "bayonet as a weapon" embed path (the
+  thrown loose bayonet already sticks: wpnany). The mp_test.py multi-process case (dedicated server and two clients:
+  a magazine pull and the holster grab) is not written: the mock clients have no way yet to aim a hand at another
+  player's gun across processes, and the server would need a report command; the in-process test checks A's client.
+- Test: vr_systems_test 47 (two new cases: the super shotgun hit off then on; a shell brought to a lying shotgun's
+  port): 30 passed, 0 failed.
+## bugsweep2: the 1.2.0 list's failing tests, part two (branch agent/bugsweep2, 2026-12-03)
+
+All test-side (no gameplay code changed):
+- **attach_test** (79 and 84 were 3 failures each, attachmenu 3): the dropped gun rolls 50-280 units, out of the mock's
+  reach: the player now steps up to it on every try, whatever is attached (was the dagger's first try only). The stuck super
+  shotgun's B came while its shot was still animating (the prop's own frame 5: "still firing: not opened", as in play):
+  B now waits for the prop's frame 0 (1.5 s give-up). attachmenu's table had the nailgun mount from before his 11-28
+  promotion (273a7e151: mnt_y -1.48 -> -0.0636): updated, 2 of 3 fixed. Still failing: "his moved nailgun mount (before
+  81) converted": the converted dagger is 4.07 off today's default (the conversion is relative to today's file, which now
+  already holds his move; not solved). attach 27/0, attachdagger 27/0, attachmenu 19/1.
+- **toolgun_panel_test** restored (cleanup2 removed it as named only in docs; TOOLGUN.md still documents it): its stick
+  presses came 3 frames (42 ms) after the release, inside `vr_stick_click_debounce` (80 ms; fixed frames step realtime
+  1/72 s), so they were dropped as bounces ("Remove" every press): now 8 frames apart. The More page grew: the Panel Size
+  slider is at y 230..246 (was 180). PASS.
+- **rope_pump** (238 of 250): the pump is full at the run's move (vr_climb.cpp `pumpFullMove` 400); since the Walk default
+  (cl_alwaysrun 0) the forward key alone pumps half. The play now holds +speed: 6/0. Making a full walk stick pump fully
+  (`pumpFullMove` 200) was tried and dropped: rope_hands and chain_hands then fail their hand and wrist smoothness limits
+  (palm jitter 4.03, wrist bend 86): his call (below).
+- **mp_dm_hostile**: passes (`vr_scenario runall quit mp_dm_hostile`: SCNRUN OK, the bot active and armed).
+- **Open:** beaststudio 46/1 ("the back half moved 2.352" for an offset of 2; its part frame's scale is 1; cause not
+  found). vr_embed_test 47 11/1 (a killed grunt's point-first blade 34-36 units off the torso for 4 frames, one over the
+  test's 3, while the body flies about 100 units; not traced). The flat_* failures not reached.
+- **His call:** should a full stick at Walk pump a rope's swing fully? Today it pumps half (run pumps fully); full at
+  Walk needs the hands' rope smoothing checked at the stronger swing.
+- Note: a vr_beaststudio_test run rewrites the tracked quakevr/data/armour_beasttest.txt (restored here, not committed).

@@ -34,5 +34,7 @@ extern cvar_t vr_mp_lockstep;
 extern cvar_t vr_mp_lockstep_until;
 extern cvar_t vr_mp_lockstep_ahead;
 extern cvar_t vr_mp_lockstep_movelog;
+extern cvar_t vr_mp_weapon_hands;
+extern cvar_t vr_mp_holster_steal;
 
 } // namespace qvr

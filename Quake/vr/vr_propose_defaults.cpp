@@ -29,6 +29,7 @@
 #include "Zancle/Vocabulary/Span.hpp"
 #include <stdlib.h>
 #include <time.h>
+#include "vr_configsave.hpp"
 
 namespace qvr::proposedefaults
 {
@@ -160,19 +161,10 @@ constexpr const char* debugParts[] =
     return out;
 }
 
-void propose_f()
+// The config and tunables.cfg on disk (or not): told once the save's job is done (vr_configsave.cpp).
+void savedToDisk(bool ok)
 {
-    za::String path;
-    (void)write(path);
-}
-
-} // namespace
-
-int write(za::String& path)
-{
-    // First the config and tunables.cfg, as quit writes them (Host_WriteConfiguration, the one path): his changes kept
-    // on disk right away, should the game crash before he quits.
-    if (Host_WriteConfiguration())
+    if (ok)
     {
 #ifdef QVR_RELEASE
         Con_Printf("Saved your settings to disk: %s\n", CONFIG_NAME);
@@ -187,7 +179,70 @@ int write(za::String& path)
             "Your settings were not saved to disk (-noconfigwrite, the config not loaded, or a write "
             "failed)\n");
     }
+}
 
+// First the config and tunables.cfg, as quit writes them (Host_WriteConfiguration, the one path): his changes kept on
+// disk right away, should the game crash before he quits. Built now, their disk work on a job (leftovers1203: ~7 ms off
+// the main thread; configsave::saveSoon), the line saying so once it is done.
+void saveSettings()
+{
+    configsave::saveSoon(savedToDisk);
+}
+
+// vr_propose_defaults (the console; Debug > Save My Settings as Defaults runs it): the settings saved at once, the
+// review file once the menu pages its paths walk are built, about a millisecond of them a frame (frame(); as the corner
+// button's armed warm-up: the first use in a session built them all in one frame, ~40 ms, leftovers1203). Written at
+// once by finish() (quit, a game change, another save).
+struct PendingProposal
+{
+    bool on{false};
+    int  frames{0}; // frames warmed so far
+};
+PendingProposal  pendingProposal;             // seat-shared: the one review file
+constexpr double proposalWarmSeconds = 0.001; // a frame's share of page building
+constexpr int    proposalWarmFrames  = 600;   // (a safety net: written then, whatever is built)
+
+void propose_f()
+{
+    saveSettings();
+    pendingProposal.on     = true;
+    pendingProposal.frames = 0;
+}
+
+} // namespace
+
+int write(za::String& path)
+{
+    saveSettings();
+    return writeProposal(path);
+}
+
+void frame()
+{
+    if (pendingProposal.on &&
+        (menu::warmSettingPaths(proposalWarmSeconds) || ++pendingProposal.frames >= proposalWarmFrames))
+    {
+        finish();
+    }
+}
+
+void finish()
+{
+    if (!pendingProposal.on)
+    {
+        return;
+    }
+    pendingProposal.on = false;
+    za::String   path;
+    const double start = Sys_DoubleTime();
+    (void)writeProposal(path);
+    Con_DPrintf("vr_propose_defaults: the review file in %.1f ms, after %d frames of pages built ahead\n",
+                (Sys_DoubleTime() - start) * 1000.0,
+                pendingProposal.frames);
+}
+
+int writeProposal(za::String& path)
+{
     za::Vector<Row> rows;
     // The cvars, then the data tables' values (no cvars: weapons.txt's and props.txt's stand-ins, by their old names).
     za::Vector<const cvar_t*> vars;

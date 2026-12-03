@@ -270,6 +270,17 @@ void bareShade(const entity_t* e, float lightdir[4], float ambient[6][4]);
 // along its well). False: the model takes no magazine. The server's knock-out of a lying gun's magazine (QC
 // weapondrawnpose 65..68, VR_Reload_FreeHitFrame).
 [[nodiscard]] bool lyingMagBox(qmodel_t* model, const glm::vec3& origin, const glm::vec3& angles, glm::vec3 (&box)[4]);
+// The load port of weapon `model` lying at `origin`, `angles` (its first frame; `open` its super shotgun's break or
+// heavy revolver's crane swing, degrees): its place, its axis (in), its face (world). False: the model has none. The
+// server's rounds into a lying shotgun or revolver (QC weapondrawnpose 66, reloadFreeRound).
+[[nodiscard]] bool lyingLoadPort(
+    qmodel_t*        model,
+    const glm::vec3& origin,
+    const glm::vec3& angles,
+    float            open,
+    glm::vec3&       at,
+    glm::vec3&       axis,
+    glm::vec3&       face);
 
 // wpnany: the attachments drawn now (the hands' guns', the holsters', the lying guns'), at most `max`: each one's entity
 // in `out` and its gun's record id in `gunUid` (vr_wounds.cpp: a dagger on a gun shows its own blood). Their count.

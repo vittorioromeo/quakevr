@@ -979,6 +979,9 @@ void ikStretchReset()
         row(opt::vr_player_disarm_reach),
         row(opt::vr_player_disarm_slip),
         row(opt::vr_player_disarm_sound),
+        header("Multiplayer: Other Players' Hands"), // (mpwpnhands: the host's rules)
+        row(opt::vr_mp_weapon_hands),
+        row(opt::vr_mp_holster_steal),
         header("Their Hands"),
         row(opt::vr_agrunt_ik),
         open("Grip Editor", pageIndex(pageArmedGrips))

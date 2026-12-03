@@ -18,6 +18,7 @@
 #include "vr_alloccount.hpp"
 #include "vr_api_client.h"
 #include "vr_config.hpp"
+#include "vr_configsave.hpp"
 #include "q_version.h"
 #include "sys.h"
 #include "common.h"
@@ -397,6 +398,7 @@ void dumpFull(const char* name)
 // (savecfg_test.sh: the menu's Save Default wrote the config and tunables.cfg before any quit).
 void hasLine()
 {
+    configsave::wait(); // (a Save Default's write still on its job: done first, as any reader of the files)
     za::String  text;
     const char* name = Cmd_Argv(2);
     if (!configTest.tally.check(files::readText(va("%s/%s", com_gamedir, name), text), testName, va("%s not read", name)))
@@ -591,6 +593,10 @@ void configDiagTest_f()
     else if (!ZA_STRCMP(step, "hasline") && Cmd_Argc() >= 5)
     {
         hasLine();
+    }
+    else if (!ZA_STRCMP(step, "savepending")) // (savecfg_test.sh: right after vr_propose_defaults, its disk work on a job)
+    {
+        expect(configsave::pending(), "a Save Default's config write runs on its job (not done in the command)");
     }
     else if (!ZA_STRCMP(step, "checkfile") && *arg)
     {

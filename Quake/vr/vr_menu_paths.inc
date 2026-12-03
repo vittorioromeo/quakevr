@@ -115,13 +115,6 @@ void qvr::menu::forEachSettingPath(za::FunctionRef<void(const cvar_t& var, const
     {
         const SettingPathsWalk walk;
         (void)walkPageTree(tree);
-        struct Found
-        {
-            const cvar_t* var;
-            int           page;
-            za::String    label;
-        };
-        za::Vector<Found> found;
         for (int q = 0; q < tree.queued; q++)
         {
             const int p = tree.queue[q];

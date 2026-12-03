@@ -2207,6 +2207,36 @@ bool lyingMagBox(qmodel_t* model, const glm::vec3& origin, const glm::vec3& angl
     return true;
 }
 
+bool lyingLoadPort(qmodel_t*        model,
+                   const glm::vec3& origin,
+                   const glm::vec3& angles,
+                   float            open,
+                   glm::vec3&       at,
+                   glm::vec3&       axis,
+                   glm::vec3&       face)
+{
+    glm::vec3 p, a, f;
+    if (!model || model->type != mod_alias || !modelLoadPort(model, open, p, a, f))
+    {
+        return false;
+    }
+    ViewEntity gun; // (drawn as a weapon lying there is: lyingMagBox's)
+    gun.ent.model = model;
+    gun.ent.scale = ENTSCALE_DEFAULT;
+    gun.visible   = true;
+    for (int i = 0; i < 3; i++)
+    {
+        gun.ent.origin[i] = origin[i];
+        gun.ent.angles[i] = angles[i];
+    }
+    at                  = modelPoint(gun, p);
+    const glm::vec3 way = modelPoint(gun, p + a) - at;
+    const glm::vec3 out = modelPoint(gun, p + f) - at;
+    axis                = glm::length(way) > 1e-4f ? glm::normalize(way) : glm::vec3{0.f};
+    face                = glm::length(out) > 1e-4f ? glm::normalize(out) : glm::vec3{0.f};
+    return true;
+}
+
 int attachmentsDrawn(entity_t* out[], int gunUid[], int max)
 {
     int        n   = 0;
