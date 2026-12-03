@@ -2371,8 +2371,8 @@ float VR_Embed_CanTwoHand (Ent e)
 		// return FALSE;
 		return 0.0f;
 	}
-	// return weaponvalue(e.model, "2h_mode") != 2;
-	t0 = bi::weaponvalue (E (e)->model, qstr::n2h_mode) != 2.0f;
+	// return VR_WeaponHands(e.model) != 1; // (syshands: weapons.txt hands, one hand only; Not Allowed counts as it)
+	t0 = qc::VR_WeaponHands (E (e)->model) != 1.0f;
 	return t0;
 }
 
