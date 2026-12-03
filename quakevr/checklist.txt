@@ -13,6 +13,7 @@
 Flat-screen or VR: at Menu Detail Developer, press the menu's Save Default button twice, the first time since starting the game: no lag spike on either press, the button says "Saved N", and the console names the config and the proposal file. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen: open the Rig Studio on the AD Crossbow Knight (Subject menu) with the rest pose shown: his head looks straight ahead and his hips, chest and feet face forward like the AD Death Guard's, his arms where they were; his poses and taunt still hold their weapons as before. {tags:flatscreen,enemies,mods} {test:pose_lineup}
 Flat-screen or VR: in vrstart, on the platform before the teleporter turn left: the Next Run panel stands there on a stone slab (the left pillar's torch is gone); change a row with the laser and trigger in a headset, or aim at it and attack on a flat screen, then walk into the teleporter: the run starts with those choices, no Run Setup screen. Check the dais still looks well lit without that torch. {tags:vr,flatscreen} {test:vrstart_runpanel}
+Flat-screen or VR: in vrstart, turn left on the teleporter's step: the Next Run panel has no recap lines under its title any more, and its rows (toggles, icon rows, section headers) sit a little further apart than before, the panel the same size on its slab. {tags:vr,flatscreen} {test:vrstart_runpanel}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
@@ -63,6 +64,7 @@ Quest standalone, Standalone graphics preset: hack a grunt with the axe a few ti
 ## Console and keyboards
 VR: open the console (the menu's Console button or ~): it shows in the menus' colours with the prompt row, the scroll bar and the bar of buttons along its bottom, inside the middle zone the menus use (clear of the shortcut bar), filling that zone's height and width, its text as large as the menus' and the floating keyboard under it; the laser still presses its buttons and drags its bottom edge (the height is kept for the headset apart from the flat screen's). {tags:vr,menus} {test:vrconsole}
 ## Checklist
+Flat-screen or VR: open Options > Controller Bindings for your controllers, then for a gamepad (the arrows by its name), then Options > Controls: each page sits centred between the menu's two thin column lines, nothing past them, every label readable. {tags:vr,flatscreen,menus} {test:hub_start}
 
 [4. VR body, locomotion and climbing]
 ## Kicks
@@ -87,20 +89,15 @@ VR: Swing the heavy revolver's cylinder out (eject), then holster it: it stays s
 [6. Melee, bayonets and embedded blades]
 ## Bayonets: guns stuck in a body
 VR: hold a bayonet shotgun by its pump only, stab a dummy so it sticks: the hand stays on the pump, not on the grip; pull it out: it comes back held by the pump {tags:vr,weapons} {test:attach_bayonet}
-VR: stab the heavy revolver with a bayonet into a dummy, press eject (opens), eject again, load a shell into the open cylinder with the other hand, let go: the cylinder stays open and shows the shell {tags:vr,weapons} {test:attach_bayonet}
 ## Stabbing and sticking
 VR: Hold a sword by its blade near the point and thrust it point first into a grunt: it stabs and sticks; swing the same hold across or pommel first: a pommel blow. {tags:vr,weapons} {test:embed_stab}
 VR: Stab a nailgun with a bayonet into a grunt, keep holding its grip and press eject: the magazine comes out as in the hand; a new one goes in from the other hand. {tags:vr,weapons} {test:embed_stab}
-VR: Stab with a gun, let go, then pick up a different weapon from the floor with that hand full: the old one drops at your hand, not flung across the room. {tags:vr,weapons} {test:embed_stab}
 ## Dropping and catching blades
 VR: hold a dagger, a sword and a bayonet shotgun over a stone floor and let go from a still hand, first point down, then level: point down, each sticks upright in the floor by its point, all alike; level, each falls and lies flat, none turns point down and sticks; the bayonet shotgun let go off its grip is never caught in the air by your own body. {tags:vr,weapons} {test:embed_drop}
-VR: force grab a loose bayonet from the table and catch it, several times from different angles: it lands in the fist by its handle, the blade out past the thumb, never floating off the hand. {tags:vr,weapons} {test:tutorial_bayonets}
 
 [7. Armed humanoids, ragdolls and physics]
 ## Ragdolls
 ## Armed humanoids
-VR: grab a knocked-down sword grunt's sword as it rolls to get up and pull: its arm follows smoothly, the sword comes out within a second {tags:vr,enemies,weapons} {test:agrunt_92}
-VR: A revolver grunt knocked onto its back swings its gun round and shoots at you within a second or two, not into the floor {tags:vr,enemies} {test:agrunt_ragfire}
 
 [8. Arcane Dimensions]
 ## Monsters

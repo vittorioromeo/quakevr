@@ -13,7 +13,7 @@
 // how near in units it is used from (a big panel's: the larger of it and vr_worldui_reach), `menuheight` (optional) its
 // page's height in menu pixels (a tall panel's: more rows; its rows less spaced, its letters as sharp: menuui::
 // setWorldHeight). A page whose rows are all
-// one mode's (vrOnly) has no panel in the other (vrstart's Next Run: the headset's only). Tests: vr_worldui_dump,
+// one mode's (vrOnly) has no panel in the other. Tests: vr_worldui_dump,
 // vr_worldui_point (a mock pointer), vr_worldui_add (one in front of you), vr_worldui_test, vr_runpanel_test.
 
 #pragma once
