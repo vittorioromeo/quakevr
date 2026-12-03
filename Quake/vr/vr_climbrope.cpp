@@ -1764,7 +1764,8 @@ void testFrame()
                            targeted,
                            poles,
                            monkeys);
-                testCheck(count >= 13 && chains >= 3 && targeted >= 7 && poles == 4 && monkeys == 3, what);
+                // (ropecut: the CUT ME rope and the TARZAN rope, strung up: a monkey traverse)
+                testCheck(count >= 15 && chains >= 3 && targeted >= 8 && poles == 4 && monkeys == 4, what);
             }
             next(3);
             break;
