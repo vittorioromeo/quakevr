@@ -216,6 +216,8 @@ Take the headset off during a single player game for a few seconds, then put it 
 On a Steam Frame (or streaming to one), the controllers get their own buttons: A and B on the right, the left d-pad's down and up as X and Y, the left view button or the right menu button opens the menu. {tags:vr,menus} {test:hub_start}
 ## Menus, console and bindings
 VR: open the console (the menu's Console button or ~): it shows in the menus' colours with the prompt row, the scroll bar and the bar of buttons along its bottom, inside the middle zone the menus use (clear of the shortcut bar), filling that zone's height and width, its text as large as the menus' and the floating keyboard under it; the laser still presses its buttons and drags its bottom edge (the height is kept for the headset apart from the flat screen's). {tags:vr,menus} {test:vrconsole}
+Flat-screen or VR: in VR open VR Settings > Display and Graphics: no V-Sync or Frame Rate Limit rows (even with "Flat only: Grey"), and Search for "v-sync" finds nothing; take the headset off and play flat: both rows are back with your old values. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: set Frame Rate Limit to 30 or 60 in flat play, then play in VR at 90 or 120 Hz: the game runs smoothly at the headset's rate and enemies, doors and lifts move at normal speed. {tags:vr,flatscreen} {test:hub_start}
 
 [9. VR: Body, locomotion and climbing]
 ## Arm-Swing Sprint
