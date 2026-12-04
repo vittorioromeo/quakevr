@@ -67,6 +67,8 @@ extern cvar_t vr_map_liquid_alpha;
 extern cvar_t vr_map_seed;
 extern cvar_t vr_monster_health;
 extern cvar_t vr_monster_health_debug;
+extern cvar_t vr_monster_head_aim;
+extern cvar_t vr_monster_head_aim_debug;
 extern cvar_t vr_model_collide;
 extern cvar_t vr_model_collide_rest;
 extern cvar_t vr_maps_index_url;

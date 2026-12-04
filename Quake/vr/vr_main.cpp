@@ -116,6 +116,7 @@
 #include "vr_blowline.hpp"
 #include "vr_dirparryviz.hpp"
 #include "vr_hitreact.hpp"
+#include "vr_headaim.hpp"
 #include "vr_backend.hpp"
 #include "vr_throw.hpp"
 #include "vr_client.hpp"
@@ -2590,6 +2591,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_cache_info", diskcache::info_f); // the derived-data cache (vr_diskcache.cpp)
     warmup::registerCommands();
     hitreact::registerCommands();
+    headaim::registerCommands();
     dirparryviz::registerCommands();
     blowline::registerCommands();
     temporal::registerCommands();  // vr_temporal_error (vr_temporal.cpp)

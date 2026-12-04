@@ -43,6 +43,7 @@
 #include "Zancle/Base/Strchr.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_hitreact.hpp"
+#include "vr_headaim.hpp"
 #include "vr_mem.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_render.hpp"
@@ -828,6 +829,16 @@ void liveAll()
                 {
                     posed[b] = F[b];
                 }
+            }
+        }
+        // Its head turned to its target as it fires (vr_headaim.cpp: soldier.mdl's, enforcer.mdl's), under the kicks.
+        if (headaim::wanted(e))
+        {
+            rigpose::Rigid aim[ragdoll::maxBones];
+            const bool     aimed = headaim::turn(e, *rig, posed, aim);
+            for (int b = 0; aimed && b < rig->numBones; b++)
+            {
+                posed[b] = compose(aim[b], posed[b]);
             }
         }
         rigpose::Rigid kick[ragdoll::maxBones];

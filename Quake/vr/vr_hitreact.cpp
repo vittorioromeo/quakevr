@@ -6,6 +6,7 @@
 #include "vr_mdldequant.hpp"
 #include "vr_testkit.hpp"
 #include "vr_hitreact.hpp"
+#include "vr_headaim.hpp"
 #include "vr_hitreact_internal.hpp"
 #include "glm/fwd.hpp"
 #include "vr_client.hpp"
@@ -2159,14 +2160,25 @@ bool armsWantedAs(const entity_t* e, const qmodel_t* model)
 
 bool bonesWanted(const entity_t* e)
 {
-    return (vr_hit_react.value == 1.f && reacting(e)) || armsWanted(e);
+    return (vr_hit_react.value == 1.f && reacting(e)) || armsWanted(e) || headaim::wanted(e);
 }
 
 bool boneTurns(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid* posed, rigpose::Rigid* out)
 {
     if (!armedRigOf(e->model))
     {
-        return reacting(e) && boneKicks(e, rig, posed, out);
+        if (!headaim::wanted(e))
+        {
+            return reacting(e) && boneKicks(e, rig, posed, out);
+        }
+        // (its head turned to its target as it fires (vr_headaim.cpp), under any kick)
+        const bool kicked = vr_hit_react.value == 1.f && reacting(e) && boneKicks(e, rig, posed, out);
+        for (int b = 0; b < rig.numBones && !kicked; b++)
+        {
+            out[b] = rigpose::Rigid{};
+        }
+        const bool aimed = headaim::turn(e, rig, posed, out);
+        return kicked || aimed;
     }
     // vr_agarms: the arms are the skin's (its rows after these: kickInstance); the bones only kicked.
     const bool kicked = reacting(e) && boneKicks(e, rig, posed, out);
