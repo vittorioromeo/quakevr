@@ -21046,6 +21046,30 @@ uplighting, flickering torches/braziers, cool high girder rim light, and subtle 
   rope/chain/pole entities on server & client; live dagger slash cut Beat 3 doorway ropes cleanly; all 5 beats visually
   inspected in `scratch/vrropesdemo_views.png`.
 
+## The lookout's doorway: the rope beam on a door frame, onto the deck with no mantle (branch agent/lookout2, 2026-12-04)
+
+Follow-up to "The lookout" above. His words after trying it (2026-12-04): a wooden doorway frame on top of the tower at
+the rope's entry, the outward pole on top of it, so the rope is climbed all the way up and a jump lands on the deck
+without a mantle.
+- **Map** (vrstart_gen.py build_tower, `DOOR_OPEN` 88, `DOOR_HALF` 30): two square posts (8 thick) on the deck at the
+  west railing's gap (x 1080, y -770 +-30: a 52 wide opening), a lintel on them (underside 404, 10 thick), and the rope
+  beam through the lintel (its underside flush with the lintel's, 404; x 1052..1096), standing `ROPE_BEAM_OUT` 20 out of
+  the deck's west side as before. The old joist end under the deck is gone. A standing box (56) walks through the 88
+  opening with 32 to spare. Banner: "Toolgun: rope 352+ from the door beam." Recompiled final (holes: the same 2 as
+  before, 0 missing-face hits).
+- **Rope length**: the beam's underside is 347 over the ground under its end (56): the default Length 256 hangs short
+  (its top in the air at 321), 352 (the slider's next step past 347) reaches (its end at 56.8). The scene
+  vrstart_lookout_rope sets `cvar vr_rope_spawn_length 352`; the default is unchanged. A Two-Point Rope strung from the
+  beam's underside to the ground is the same toolgunStrung as before (not re-tested).
+- **Climbed**: flat, the rope's top leaves the feet at 348 (the head at the beam), 32 over the deck (316); a jump looking
+  ahead with forward held lands on the deck through the doorway (at x 1109), no mantle. VR (the mock hands), hand over
+  hand to feet 328, a jump looking east (vr_rope_jump_push) lands at x 1126 on the deck, no hold taken.
+- **Tests**: vr_lookout_test: the default length's shortfall printed, Length 352 set (put back at the end), the jump step
+  now fails on any mantle; `vr_lookout_test vr <play>` (new): a headset run, the play rope_plays.py `lookout()`
+  (lookout_climb.txt: 24 alternating pulls); the test stops it once the feet are 12 over the deck and jumps
+  (`hands::setServerYaw(0)` faces the play space east; vr_flatmove.cpp now calls lookouttest::frame() in both modes).
+  flatladder_test.sh runs both: 7/0 (lookoutrope 5/0 flat, 5/0 VR). Screenshots
+  qvr-kit/review/lookout2/lookout2_views.png (from the ground, the doorway from the deck, the side).
 ## blades3 (agent/blades, continued): flat V's loose bayonet sticks; tests 45/56 read again (PARTIAL)
 
 - Tests 45 and 56 (item 0): the failures blades2 noted were mostly the run's own. A script ending in `wait90000` puts

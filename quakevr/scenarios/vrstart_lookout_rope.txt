@@ -1,10 +1,12 @@
 # vrstart_lookout_rope: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". lookout (ROUND26.md):
-# vrstart's lookout's rope beam (vrstart_gen.py build_tower: out of the deck's west side, a gap in the railing at it).
-# You stand west of the tower facing it, the toolgun in the main hand. Test: vr_lookout_test (flat).
-title Hub: a toolgun rope from the lookout's beam
+# vrstart's lookout's rope beam (vrstart_gen.py build_tower; lookout2: on a doorway frame on the deck at the west
+# railing's gap, its underside 404). You stand west of the tower facing it, the toolgun in the main hand, the Rope
+# Settings' Length 352 (the default 256 hangs short of the beam). Test: vr_lookout_test (flat), vr_lookout_test vr <play>.
+title Hub: a toolgun rope from the lookout's doorway beam
 map vrstart
 start 1000 -770 80 0
 god
 notarget
 give "Toolgun" main
-hint Ahead, a short beam sticks out of the lookout's side under its deck. Toolgun, Spawn > Props > Ropes > Rope: aim at the ground under the beam's end and place it: it hangs from the beam to the ground. Climb it (flat: walk into it, look up, forward; VR: hand over hand), then onto the deck through the railing's gap (flat: jump off the rope's top looking up, jump held: you mantle; VR: grab the deck's edge).
+cvar vr_rope_spawn_length 352
+hint Ahead, on the lookout's deck, a wooden doorway with a beam on top sticking out over the edge. Toolgun, Spawn > Props > Ropes > Rope (Length 352, set for you): aim at the ground under the beam's end and place it: it hangs from the beam to the ground. Climb it to the top (flat: walk into it, look up, forward; VR: hand over hand): your feet end up over the deck. Jump off it looking ahead (flat: forward held) and you land on the deck through the doorway, no mantle.
