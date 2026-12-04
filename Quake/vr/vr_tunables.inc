@@ -3158,6 +3158,7 @@ QVR_TUNABLE(vr_embed_move_twohand, "2.5") // times that force with both hands on
 QVR_TUNABLE(vr_melee_body_speed, "1") // of your body's speed towards what you hit, how much a melee blow's or a punch's speed gets for hitting and sticking
 QVR_TUNABLE(vr_melee_body_damage, "0.25") // ... and for its damage
 QVR_TUNABLE(vr_melee_body_min_part, "0.5") // a blade's blow that lands only for your body's speed counts on this outer share of the blade (0 any part)
+QVR_TUNABLE(vr_melee_momentum_floor, "360") // u/s: a held blade carried at least this fast relative to what it meets (a rocket jump, a rope's swing, a fall, a leaping monster; a run is 320) strikes as a swing of that speed: whole damage, beheads and cuts limbs; slower, the body speed above only hits and sticks (0: never)
 QVR_TUNABLE(vr_embed_move_sword_force, "400") // N a sword barely in moves a body with at most, one hand, Skewer 1
 QVR_TUNABLE(vr_embed_move_sword_force_deep, "1500") // ... in as far as it goes
 QVR_TUNABLE(vr_embed_move_give, "0.4") // 1/s: how readily a staggering body's stance gives way (its mass over this: N for each m/s it is moved at)

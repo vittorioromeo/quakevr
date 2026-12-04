@@ -68,6 +68,8 @@ float VR_PlayerTime ();
 glm::vec3 VR_Melee_TurnVel (glm::vec3, glm::vec3, float);
 float VR_Melee_Track (game::Ent, float, game::Ent);
 glm::vec3 VR_Melee_PointVel (game::Ent, float);
+glm::vec3 VR_Melee_MomentumOf (game::Ent);
+void VR_Melee_MomentumLog (float);
 float VR_Blow_Strikable (game::Ent, game::Ent);
 float VR_Blow_StrikesAsWall (game::Ent);
 game::Str VR_Melee_Way (game::Ent, game::Ent, glm::vec3, float);

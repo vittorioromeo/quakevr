@@ -40,37 +40,37 @@ inline constexpr Tunable vr_grass_mottle{"vr_grass_mottle", "0.3", tunableValue(
 inline constexpr Tunable vr_grass_speckle{"vr_grass_speckle", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_grass_texel{"vr_grass_texel", "0.4", tunableValue("0.4")};
 #else
-extern Tunable tunables[3163]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_grass_bend = tunables[3133];
-inline constexpr Tunable& vr_grass_bend_max = tunables[3134];
-inline constexpr Tunable& vr_grass_bend_player = tunables[3135];
-inline constexpr Tunable& vr_grass_bend_monster = tunables[3136];
-inline constexpr Tunable& vr_grass_bend_prop = tunables[3137];
-inline constexpr Tunable& vr_grass_bend_projectile = tunables[3138];
-inline constexpr Tunable& vr_grass_recover = tunables[3139];
-inline constexpr Tunable& vr_grass_spring = tunables[3140];
-inline constexpr Tunable& vr_grass_bend_root = tunables[3141];
-inline constexpr Tunable& vr_grass_crush = tunables[3142];
-inline constexpr Tunable& vr_grass_crush_radius = tunables[3143];
-inline constexpr Tunable& vr_grass_blast = tunables[3144];
-inline constexpr Tunable& vr_grass_blast_radius = tunables[3145];
-inline constexpr Tunable& vr_grass_blast_time = tunables[3146];
-inline constexpr Tunable& vr_grass_gust = tunables[3147];
-inline constexpr Tunable& vr_grass_blade_width = tunables[3148];
-inline constexpr Tunable& vr_grass_blade_min = tunables[3149];
-inline constexpr Tunable& vr_grass_blade_max = tunables[3150];
-inline constexpr Tunable& vr_grass_lean = tunables[3151];
-inline constexpr Tunable& vr_grass_clump = tunables[3152];
-inline constexpr Tunable& vr_grass_spacing = tunables[3153];
-inline constexpr Tunable& vr_grass_bare = tunables[3154];
-inline constexpr Tunable& vr_grass_desat = tunables[3155];
-inline constexpr Tunable& vr_grass_bright = tunables[3156];
-inline constexpr Tunable& vr_grass_tip = tunables[3157];
-inline constexpr Tunable& vr_grass_root = tunables[3158];
-inline constexpr Tunable& vr_grass_floor_mix = tunables[3159];
-inline constexpr Tunable& vr_grass_mottle = tunables[3160];
-inline constexpr Tunable& vr_grass_speckle = tunables[3161];
-inline constexpr Tunable& vr_grass_texel = tunables[3162];
+extern Tunable tunables[3164]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_grass_bend = tunables[3134];
+inline constexpr Tunable& vr_grass_bend_max = tunables[3135];
+inline constexpr Tunable& vr_grass_bend_player = tunables[3136];
+inline constexpr Tunable& vr_grass_bend_monster = tunables[3137];
+inline constexpr Tunable& vr_grass_bend_prop = tunables[3138];
+inline constexpr Tunable& vr_grass_bend_projectile = tunables[3139];
+inline constexpr Tunable& vr_grass_recover = tunables[3140];
+inline constexpr Tunable& vr_grass_spring = tunables[3141];
+inline constexpr Tunable& vr_grass_bend_root = tunables[3142];
+inline constexpr Tunable& vr_grass_crush = tunables[3143];
+inline constexpr Tunable& vr_grass_crush_radius = tunables[3144];
+inline constexpr Tunable& vr_grass_blast = tunables[3145];
+inline constexpr Tunable& vr_grass_blast_radius = tunables[3146];
+inline constexpr Tunable& vr_grass_blast_time = tunables[3147];
+inline constexpr Tunable& vr_grass_gust = tunables[3148];
+inline constexpr Tunable& vr_grass_blade_width = tunables[3149];
+inline constexpr Tunable& vr_grass_blade_min = tunables[3150];
+inline constexpr Tunable& vr_grass_blade_max = tunables[3151];
+inline constexpr Tunable& vr_grass_lean = tunables[3152];
+inline constexpr Tunable& vr_grass_clump = tunables[3153];
+inline constexpr Tunable& vr_grass_spacing = tunables[3154];
+inline constexpr Tunable& vr_grass_bare = tunables[3155];
+inline constexpr Tunable& vr_grass_desat = tunables[3156];
+inline constexpr Tunable& vr_grass_bright = tunables[3157];
+inline constexpr Tunable& vr_grass_tip = tunables[3158];
+inline constexpr Tunable& vr_grass_root = tunables[3159];
+inline constexpr Tunable& vr_grass_floor_mix = tunables[3160];
+inline constexpr Tunable& vr_grass_mottle = tunables[3161];
+inline constexpr Tunable& vr_grass_speckle = tunables[3162];
+inline constexpr Tunable& vr_grass_texel = tunables[3163];
 #endif
 
 } // namespace qvr

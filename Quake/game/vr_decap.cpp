@@ -1495,6 +1495,9 @@ float VR_Decap_Slash (Ent self, float xHand, glm::vec3 xAt, float xLive)
 		// vector vp = VR_Melee_PointVel(b, min(1, f));
 	}
 	vp = qc::VR_Melee_PointVel (Ent (b), qbi::min_ (1.0f, f));
+	// momentummelee: a blow landed this frame by momentum (a rocket jump, a rope's swing, a fall, a leaping monster
+	// met: VR_Melee_DecideOn) cuts at the blade's speed relative to the target, the hand's own and that together
+	vp = vp + qc::VR_Melee_MomentumOf (Ent (b));
 	// float speed = vlen(vp);
 	speed = qbi::vlen (vp);
 	// if(no == "" && how != QVR_DECAP_SAW)
@@ -2033,6 +2036,9 @@ float VR_Decap_Judge (Ent self, Ent targ, float xHand)
 	f = qdot (at - E (b)->mh_grip, line) / (len * len);
 	// vector vp = VR_Melee_PointVel(b, min(1, f));
 	vp = qc::VR_Melee_PointVel (Ent (b), qbi::min_ (1.0f, f));
+	// momentummelee: a blow landed this frame by momentum (a rocket jump, a rope's swing, a fall, a leaping monster
+	// met: VR_Melee_DecideOn) cuts at the blade's speed relative to the target, the hand's own and that together
+	vp = vp + qc::VR_Melee_MomentumOf (Ent (b));
 	// float speed = vlen(vp);
 	speed = qbi::vlen (vp);
 	// vector axis = normalize(b.mh_rfar - b.mh_rgrip);
