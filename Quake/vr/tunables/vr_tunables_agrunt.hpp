@@ -160,9 +160,9 @@ inline constexpr Tunable vr_agrunt_shove_close{"vr_agrunt_shove_close", "24", tu
 inline constexpr Tunable vr_agrunt_armor_crack_volume{"vr_agrunt_armor_crack_volume", "2.5", tunableValue("2.5")};
 inline constexpr Tunable vr_agrunt_armor_crack_attn{"vr_agrunt_armor_crack_attn", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_agrunt_dazzle{"vr_agrunt_dazzle", "1", tunableValue("1")};
-inline constexpr Tunable vr_agrunt_dazzle_cone{"vr_agrunt_dazzle_cone", "12", tunableValue("12")};
-inline constexpr Tunable vr_agrunt_dazzle_near{"vr_agrunt_dazzle_near", "160", tunableValue("160")};
-inline constexpr Tunable vr_agrunt_dazzle_range{"vr_agrunt_dazzle_range", "560", tunableValue("560")};
+inline constexpr Tunable vr_agrunt_dazzle_cone{"vr_agrunt_dazzle_cone", "11", tunableValue("11")};
+inline constexpr Tunable vr_agrunt_dazzle_near{"vr_agrunt_dazzle_near", "144", tunableValue("144")};
+inline constexpr Tunable vr_agrunt_dazzle_range{"vr_agrunt_dazzle_range", "464", tunableValue("464")};
 inline constexpr Tunable vr_agrunt_dazzle_dark{"vr_agrunt_dazzle_dark", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_agrunt_dazzle_build{"vr_agrunt_dazzle_build", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_agrunt_dazzle_fade{"vr_agrunt_dazzle_fade", "1.5", tunableValue("1.5")};
