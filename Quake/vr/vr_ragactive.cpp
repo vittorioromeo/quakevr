@@ -1225,10 +1225,47 @@ constexpr float tugFlailHz  = 1.1f;  // Hz: ... its pace (noise: three sines out
            (1.f - smooth01((t - end) / 0.35f));
 }
 
+// Its shoulders' width (m, level; stancefix: its feet's spread is that times vr_ragdoll_active_stagger_spread): its
+// arms' roots' joints apart, or with an arm cut off its hips' apart times shoulderPerHip, or a third of a leg.
+constexpr float     shoulderPerHip = 2.f;
+[[nodiscard]] float staggerShoulders(const State& s, const Parts& p)
+{
+    const auto rootAt = [&](int limb)
+    {
+        const int u = s.chain[static_cast<za::SizeT>(limb)][0];
+        return worldPoint(p, u, p.rig->bones[u].pivot);
+    };
+    if (limbWhole(s, p, 0) && limbWhole(s, p, 1))
+    {
+        return glm::length(level(rootAt(0) - rootAt(1)));
+    }
+    if (limbWhole(s, p, 2) && limbWhole(s, p, 3))
+    {
+        return shoulderPerHip * glm::length(level(rootAt(2) - rootAt(3)));
+    }
+    return limbWhole(s, p, 2) ? limbLength(s, p, 2) / 3.f : limbWhole(s, p, 3) ? limbLength(s, p, 3) / 3.f : 0.f;
+}
+
+// A step's end kept within its spread of the planted foot (level; stancefix): drawn in towards that foot.
+[[nodiscard]] glm::vec3 staggerWithinSpread(const Stagger& g, const glm::vec3& to, const glm::vec3& planted)
+{
+    const glm::vec3 off = level(to - planted);
+    const float     l   = glm::length(off);
+    if (g.spreadMost <= 1e-3f || l <= g.spreadMost)
+    {
+        return to;
+    }
+    return to - off * (1.f - g.spreadMost / l);
+}
+
 // Its walk measured a frame (Stagger's measures): the knees' bend, the planted feet's slide, the stepping foot's lift,
-// the hands about the shoulders.
+// the hands about the shoulders, its feet's spread.
 void staggerMeasure(Stagger& g, const State& s, const Parts& p, float t)
 {
+    if (limbWhole(s, p, 2) && limbWhole(s, p, 3))
+    {
+        g.spreadSeen = za::max(g.spreadSeen, glm::length(level(limbEnd(s, p, 2) - limbEnd(s, p, 3))));
+    }
     for (int limb = 0; limb < 4; limb++)
     {
         if (!limbWhole(s, p, limb))
@@ -1311,6 +1348,13 @@ void staggerGaitLine(const Stagger& g, const Parts& p, int num)
         g.widthSum / static_cast<float>(za::max(g.widthN, 1)) * m,
         g.widthMost * m,
         g.width0 * m);
+    // (Its feet's spread (stancefix): the most they were apart, level, in its shoulders' widths; its limit.)
+    Con_Printf("gaitspread: %d %.1f u, %.2f shoulders of %.1f u, limit %.1f u\n",
+               num,
+               g.spreadSeen * m,
+               g.spreadSeen / za::max(g.shoulders, 1e-4f),
+               g.shoulders * m,
+               g.spreadMost * m);
     if (g.gripSeen)
     {
         // (A two-handed gun's off hand: when it let go and regripped (s; -1 not), its hand's end to the grip since.)
@@ -1490,8 +1534,11 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                 legsN += limbWhole(s, p, leg) ? 1 : 0;
             }
             const float lenMean = legsN > 0 ? lenSum / static_cast<float>(legsN) : 0.f;
-            const float reach = staggerGaitReach * za::clamp(vr_ragdoll_active_stagger_stride.value, 0.3f, 1.6f) * lenMean;
-            const bool carried = legsN == 2 && !g.ledge && !g.tug && speedNow > staggerGaitSpeed && reach > 1e-3f;
+            // (Its hip passing at most half its feet's spread each side of a planted foot (stancefix): quicker, shorter
+            // steps under it, its feet never wider apart than that.)
+            const float reachLeg = staggerGaitReach * za::clamp(vr_ragdoll_active_stagger_stride.value, 0.3f, 1.6f) * lenMean;
+            const float reach   = g.spreadMost > 1e-3f ? za::min(reachLeg, 0.5f * g.spreadMost) : reachLeg;
+            const bool  carried = legsN == 2 && !g.ledge && !g.tug && speedNow > staggerGaitSpeed && reach > 1e-3f;
             if (carried)
             {
                 const float stepT = za::clamp(staggerGaitShare * 2.f * reach / speedNow, staggerGaitQuickest, staggerStepTime);
@@ -1516,6 +1563,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                 const glm::vec3 hipThen = level(pelvis) + vel * stepT;
                 const float     ahead   = za::min(0.5f * speedNow * stepT + staggerGaitLead * len, reach);
                 glm::vec3       to      = hipThen + side * (width + widen) + (vel / speedNow) * ahead;
+                to                      = staggerWithinSpread(g, to, g.planted[1 - i]);
                 const glm::vec3 from    = g.planted[i];
                 to.z       = floorAt(c, glm::vec3{to.x, to.y, from.z}, len, from.z - g.sole[i]) + g.sole[i];
                 to         = offTheLip(c, from, to, staggerLipClear * len, g.sole[i]);
@@ -1543,7 +1591,19 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                 const glm::vec3 hip    = worldPoint(p, s.chain[i + 2][0], p.rig->bones[s.chain[i + 2][0]].pivot);
                 const float fromHip = glm::length(level(g.planted[i] - hip)) / za::max(staggerReachStep * len, 1e-3f);
                 need[i]             = za::max(d / za::max(atStep, 1e-3f), fromHip);
-                const float score   = need[i] > 1.f ? need[i] * (leg == g.lastLeg ? 0.7f : 1.f) : 0.f;
+                // (Its feet farther apart than its spread (stancefix): the one farther from where its middle comes to
+                // rest steps in under it, a sidestep's trailing foot brought in.)
+                if (g.spreadMost > 1e-3f && limbWhole(s, p, 5 - leg))
+                {
+                    const za::SizeT o     = 1 - i;
+                    const float     apart = glm::length(level(g.planted[i] - g.planted[o]));
+                    const float     dO    = glm::length(level(g.planted[o] - (then + g.stance[o])));
+                    if (apart > g.spreadMost && d >= dO)
+                    {
+                        need[i] = za::max(need[i], apart / g.spreadMost + 0.01f);
+                    }
+                }
+                const float score = need[i] > 1.f ? need[i] * (leg == g.lastLeg ? 0.7f : 1.f) : 0.f;
                 if (score > bestD)
                 {
                     bestD = score;
@@ -1568,6 +1628,11 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                 if (offL > most)
                 {
                     to = hipThen + off * (most / offL);
+                }
+                // (And within its spread of its other, planted foot (stancefix): no splits.)
+                if (limbWhole(s, p, 5 - best))
+                {
+                    to = staggerWithinSpread(g, to, g.planted[1 - i]);
                 }
                 // (As high over the floor there as it is here: a foot's end may lie below its sole, the ogre's 8 units.)
                 const glm::vec3 from = g.planted[i];
@@ -5318,10 +5383,13 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
         }
         g.lift = glmv(b3Body_GetPosition(p.body[0])) - (s.origin + s.turn * (pos0 * p.k));
     }
-    float footZ = 1e30f;
-    float feetZ = 1e30f;
-    int   feet  = 0;
-    g.width0    = za::abs(glm::dot(limbEnd(s, p, 2) - limbEnd(s, p, 3), glm::vec3{-g.dir.y, g.dir.x, 0.f}));
+    float footZ  = 1e30f;
+    float feetZ  = 1e30f;
+    int   feet   = 0;
+    g.width0     = za::abs(glm::dot(limbEnd(s, p, 2) - limbEnd(s, p, 3), glm::vec3{-g.dir.y, g.dir.x, 0.f}));
+    g.shoulders  = staggerShoulders(s, p);
+    g.spreadMost = za::clamp(vr_ragdoll_active_stagger_spread.value, 0.f, 3.f) * g.shoulders;
+    g.spreadSeen = 0.f;
     for (int leg = 2; leg < 4; leg++)
     {
         const auto i = static_cast<za::SizeT>(leg - 2);

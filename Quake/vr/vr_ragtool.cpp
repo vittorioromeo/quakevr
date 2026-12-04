@@ -324,6 +324,7 @@ const ragtool::Param params[] = {
     {GroupStagger, "vr_ragdoll_active_stagger_regrip", "Off Hand Regrip", 0.f, 0.8f, 0.05f, "%.2f", false},
     {GroupStagger, "vr_ragdoll_active_stagger_width", "Step Width", 0.4f, 1.2f, 0.05f, "%.2f", false},
     {GroupStagger, "vr_ragdoll_active_stagger_widen", "Step Widening", 0.f, 0.6f, 0.05f, "%.2f", false},
+    {GroupStagger, "vr_ragdoll_active_stagger_spread", "Feet Apart (shoulders)", 0.f, 2.5f, 0.05f, "%.2f", false},
     {GroupStagger, "vr_ragdoll_active_balance_time", "Balance Time (s)", 0.f, 4.f, 0.05f, "%.2f", false},
     {GroupStagger, "vr_ragdoll_active_balance_lean", "Balance Lean (deg)", 0.f, 45.f, 1.f, "%.0f", false},
     {GroupShove, "vr_knockdown_chance", "Knockdown Chance", 0.f, 1.f, 0.05f, "%.2f", false},
