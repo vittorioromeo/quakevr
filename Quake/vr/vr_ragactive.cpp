@@ -1447,9 +1447,11 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         // A step: the foot farthest from its stance under its middle's capture point (where its middle comes to rest
         // over a base: its level motion times the square root of its height over g, ahead of it). (Beaten, its steps
         // taken: no more, it gives way below. Steady, its backpedal's steps taken and still leaning: a few more to
-        // catch itself.) (A backpedal over a ledge: as many as its way takes.)
+        // catch itself.) (A backpedal over a ledge: as many as its way takes.) (Beaten and its travel over: none more
+        // either, so it gives way as this step lands: a new step begun here, before that check below, kept it stepping
+        // until it recovered mid-step, a short carry's (a stagger begun again in a loaded game: no push) never falling.)
         const int stepsCap = g.ledge            ? 1000
-                             : g.giveAfter >= 0 ? g.giveAfter
+                             : g.giveAfter >= 0 ? (t > g.time ? g.steps : g.giveAfter)
                                                 : g.stepsMost + (g.lean > staggerSteady ? staggerCatchSteps : 0) +
                                                       (staggerCarrySpeed(g, t) > staggerGaitSpeed ? 1000 : 0);
         if (g.stepLeg < 0 && g.steps < stepsCap)
