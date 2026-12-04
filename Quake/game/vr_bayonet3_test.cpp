@@ -67,6 +67,7 @@ struct Bayonet3Test
 {
 	Step step = Step::Idle;
 	float started = 0.0f, stepStart = 0.0f;
+	int probeFrame = -1; // thrustpose: frames since scratch2's case's blow was pressed (-1: none probed)
 	int player = 0, bayonet = 0, grunt = 0, frames = 0;
 	float flags0 = 0.0f, gravity0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f;
 	float hand = 1.0f; // the hand that took it
@@ -584,6 +585,8 @@ void stabSpawn ()
 	const int k = stabKind ();
 	const bool lmb = k == kindLmb || k == kindDaggerLmb || k == kindSwordLmb || k == kindAxeLmb;
 	Cbuf_AddText (lmb ? "vr_flat_punch main\n" : "vr_flat_punch v\n");
+	if (static_cast<int> (Cvar_VariableValue ("scratch2")) == bt.stabCase + 1)
+		bt.probeFrame = 0;
 	to (Step::StabBlow);
 }
 
@@ -730,6 +733,14 @@ void VR_Bayonet3Test_Frame ()
 	G->self = Ent (bt.player);
 	qc::VR_PE_HoldStill ();
 	bt.frames++;
+	// (thrustpose: scratch2 N, case N - 1's arms as drawn every 3 frames of its blow, through its way back:
+	// vr_flat_pose_probe's "flatpose: fK" lines)
+	if (bt.probeFrame >= 0)
+	{
+		if (bt.probeFrame % 3 == 0)
+			Cbuf_AddText (va ("vr_flat_pose_probe f%d\n", bt.probeFrame));
+		bt.probeFrame = bt.probeFrame < 51 ? bt.probeFrame + 1 : -1;
+	}
 	if (G->time > bt.stepStart + giveUp)
 	{
 		Con_Printf ("bayonet3: timed out at step %d (case %d)\n", (int)bt.step, bt.stabCase);

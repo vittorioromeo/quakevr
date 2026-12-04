@@ -47,6 +47,7 @@ Flat-screen: pick up a loose bayonet (E or H) and press V at a grunt right besid
 ## New gun models
 ## The physgun
 ## The toolgun
+Flat-screen: with the bayonet off and in your hand (or the bayonet shotgun), press V: Debug > Tunables > Flatscreen, Blade Thrust Elbow Out (try 30) swings the elbow out of the screen's middle and Blade Thrust Path Out / Up / Pitch / Yaw bow the hand's way out, while the thrust still ends on the crosshair. {tags:flatscreen,weapons} {test:bayonet_throw}
 
 [4. Flat-screen: Movement, swimming and ropes]
 ## Swimming
