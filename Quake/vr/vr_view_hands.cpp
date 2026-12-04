@@ -47,6 +47,7 @@
 #include "vr_body.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
+#include "vr_climbrope.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_foegrab.hpp"
@@ -5582,7 +5583,9 @@ void ropeHeld(int hand, Held& held)
 {
     glm::vec3 at, up;
     float     thick = 0.f, w = 0.f;
-    if (!cl.worldmodel || !climb::gripLine(hand, at, up, thick, w) || w < 0.5f)
+    // (ropephys2: a loose rope you carry wrapped as a climbed one, drawn through the fist: climbrope::carriedLine)
+    const bool climbed = climb::gripLine(hand, at, up, thick, w) && w >= 0.5f;
+    if (!cl.worldmodel || (!climbed && !climbrope::carriedLine(hand, at, up, thick)))
     {
         return;
     }

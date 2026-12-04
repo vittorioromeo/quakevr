@@ -27,6 +27,8 @@
 #   regrip  the armed grunt's, enforcer's and crossbow knight's scenes (stagger_grunt, _enforcer, _xbow) shoved steady and
 #           beaten: PASS: steady, its off hand lets go as it staggers and lands back on the grip once steady (within 6
 #           units; the enforcer 4); beaten, it lets go and stays off (staggerbal, offhandreach: ROUND26.md)
+#   spread  each monster and the armed scenes shoved steady and beaten: PASS: its feet at most its limit (2 units
+#           over) apart from its first step on (gaitspread; stancefix: ROUND26.md), recovered or fell as asked
 #   cost    6 grunts shoved at once (--exclusive): the drive's ms a frame and the physics step's, stagger 1 and 0
 AGENT=${1:?worktree name}; shift
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
@@ -34,7 +36,7 @@ export TB_NODRAW=${TB_NODRAW-1} # (batched frames not drawn: no check here reads
 # (The body: tb_main plays its runs as batches, testbatch.sh; TB_SLOW=1: each alone by run.sh, as before.)
 tb_body() {
 TREE=C:/OHWorkspace/qvr-agents/$AGENT
-CASES=${*:-rates steady backpedal getup taken lost judo regrip cost}
+CASES=${*:-rates steady backpedal getup taken lost judo regrip spread cost}
 MONS=${MONS:-0 8 5 6 1 2}
 N=${N:-8}
 SPOT=${SPOT:-316 -556 56 0 180 0} # (the range's start, facing down it: its grunts on the level floor)
@@ -162,7 +164,7 @@ for c in $CASES; do
             most=6; [ $who = stagger_enforcer ] && most=4
             for k in "0.01 21" "100 22"; do
                 set -- $k
-                run "sv_random_seed ${SEED:-7};vr_scenario $who;wait60;developer 1;vr_knockdown_debug ${KD:-1};vr_knockdown_surprise 0;vr_knockdown_chance $1;wait10;vr_knockdown_test $2;wait300;vr_knockdown_test 20;toggleconsole;quit" \
+                run "sv_random_seed ${SEED:-7};vr_scenario $who;wait60;developer 1;vr_knockdown_debug ${KD:-1};vr_knockdown_surprise 0;vr_knockdown_chance $1${EXTRA:+;$EXTRA};wait10;vr_knockdown_test $2;wait300;vr_knockdown_test 20;toggleconsole;quit" \
                     "gait|rror|CRASH|regrip:|gripstate:" | grep -o "gripstate: .*\|grip: .*\|regrip: .*\|rror.*\|CRASH.*" > "$OUT"
                 [ -n "$KD" ] && cp "$OUT" "$TREE/scratch/stagger_test_regrip_${who}_$1.txt" # (KD=3: the regrip's per-frame lines kept)
                 echo "$who chance $1: $(head -1 "$OUT")"
@@ -178,6 +180,37 @@ for c in $CASES; do
                 fi
                 grep -q "rror\|CRASH" "$OUT" && ok=0
                 verdict $ok "$what"
+            done
+        done ;;
+    spread)
+        # Its feet's spread (stancefix, his VR note "their legs still get way too far apart [...] doing the splits"):
+        # each monster (twice) and the armed scenes (once) shoved steady and beaten, the gait's "gaitspread" line: PASS:
+        # its feet never further apart than its limit (vr_ragdoll_active_stagger_spread shoulders, at most a leg) and 2
+        # units, from its first step on, and it recovered (steady) or fell (beaten).
+        for who in $MONS stagger_grunt stagger_enforcer stagger_xbow; do
+            for k in 0.01 100; do
+                case $who in
+                stagger_*)
+                    n0=1
+                    S="sv_random_seed ${SEED:-7};vr_scenario $who;wait60;developer 1;vr_knockdown_debug 1;vr_knockdown_surprise 0;vr_knockdown_chance $k;wait10;vr_knockdown_test 21;wait300" ;;
+                *)
+                    n0=2
+                    S="$PRE;vr_knockdown_chance $k"
+                    for i in 1 2; do
+                        S="$S;setpos $SPOT;vr_test_spawn $who;vr_test_spawn_dist 60;impulse 241;wait40;vr_knockdown_test 21;wait300;vr_knockdown_test 20"
+                    done ;;
+                esac
+                run "$S;toggleconsole;quit" "gaitspread:|stagger: [0-9]+ (fell|recovered)|rror|CRASH" \
+                    | grep -o "gaitspread: .*\|stagger: [0-9]* \(fell\|recovered\)\|rror.*\|CRASH.*" > "$OUT"
+                want=$([ "$k" = 100 ] && echo fell || echo recovered)
+                n=$(grep -c "gaitspread:" "$OUT")
+                got=$(grep -c "stagger: [0-9]* $want" "$OUT")
+                # (gaitspread: <num> <most> u, <x> shoulders of <w> u, limit <limit> u, ...: the most over its limit)
+                worst=$(grep "gaitspread:" "$OUT" | awk '{ d = $3 - $11; if (NR == 1 || d > w) { w = d; s = $3; l = $11 } } END { printf "%.1f %s %s", w, s, l }')
+                echo "$who chance $k: $n staggers, $got $want; the widest $(echo $worst | cut -d' ' -f2) units apart (limit $(echo $worst | cut -d' ' -f3))"
+                ok=$(awk -v n=$n -v n0=$n0 -v g=$got -v w="$worst" 'BEGIN { split(w, a, " "); print (n == n0 && g == n0 && a[1] <= 2) ? 1 : 0 }')
+                grep -q "rror\|CRASH" "$OUT" && ok=0
+                verdict $ok "$who chance $k: its feet within its limit and 2 units, $want"
             done
         done ;;
     cost)

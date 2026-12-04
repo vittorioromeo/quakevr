@@ -102,6 +102,13 @@ public:
     // Instead of update: the line given, its nodes `p[0 .. n - 1]` (world, at least 2) simulated elsewhere (the
     // magnetic holsters' tether, vr_verlet.hpp: any number of them), drawn in `style`. (update after it starts afresh.)
     void shape(const glm::vec3* p, za::SizeT n, const Style& style);
+    // (ropephys) After shape: each node's place along the cord (units, `n` of them, one a node) for a braid's pattern
+    // (TubeRing::along's w), instead of the curve's length to it: the braid stays on the rope's material as its pieces
+    // bend, bunch or stretch. Ignored unless one a node.
+    void alongNodes(const float* along, za::SizeT n)
+    {
+        nodeAlong_.assignRange(along, along + n);
+    }
 
     // Not drawn this frame: starts afresh when drawn again.
     void hide()
@@ -173,6 +180,7 @@ private:
     bool                  valid_{false};
     double                time_{0.0};
     za::Vector<glm::vec3> pos_, vel_;
+    za::Vector<float>     nodeAlong_; // (ropephys: alongNodes)
     glm::vec3             lastA_{0.f}, lastB_{0.f};
     mutable int           rings_{0};
     mutable int           links_{0};

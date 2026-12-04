@@ -125,6 +125,10 @@ STAIR2 = dict(cx=84, cy=-96, dx=1, dy=0, zb=56, zt=128, run=16, w=80)
 RANGE = dict(x0=300, x1=1500, y0=-250, y1=170, z=56, line=470)
 TOWER = dict(x=1160, y=-770, z=56, half=88, deck=260)
 ROPE_BEAM_OUT = 20  # how far the lookout's rope beam stands out of its deck's west side
+# (lookout2, his words 2026-12-04: a wooden doorway frame on the deck at the west railing's gap, the rope beam on top of
+# it, so a rope climbed all the way up leaves the feet over the deck: a step or jump forward onto it, no mantle)
+DOOR_OPEN = 88  # the doorway's opening over the deck (the lintel's and the beam's underside: 404, the deck 316)
+DOOR_HALF = 30  # its posts' middles either side of the gap's middle (the opening 52 wide between them)
 
 
 def stair_info(st):
@@ -1162,10 +1166,17 @@ def build_tower(mw):
         if rz > top - 16:
             break
         out.append(box(cx - 21, ly + 2, rz - 4, cx + 21, ly + 7, rz, wood("log", (1, 0, 0))))
-    # the rope beam (west; his flat note 2026-12-03): a joist's end out of the deck's side, a toolgun rope hung from its
-    # underside (Spawn > Props > Ropes > Rope, placed on the ground under it, or a Two-Point Rope) reaches the ground
+    # the doorway and the rope beam (west; his flat note 2026-12-03, lookout2 2026-12-04): two posts and a lintel on the
+    # deck at the railing's gap, a beam through the lintel (its underside flush with the lintel's: no head bump walking
+    # through) standing ROPE_BEAM_OUT out of the deck's side. A toolgun rope hung from its underside (Spawn > Props >
+    # Ropes > Rope, Length 352 or more, placed on the ground under its end; or a Two-Point Rope) reaches the ground; its
+    # top leaves the feet over the deck: a step or jump forward through the doorway onto it.
+    dx, lz = cx - pr, top + DOOR_OPEN
+    for sy in (-DOOR_HALF, DOOR_HALF):
+        post(out, dx, cy + sy, top - 3, lz + 10, 4)
+    out.append(box(dx - 5, cy - DOOR_HALF - 8, lz, dx + 5, cy + DOOR_HALF + 8, lz + 10, wood("beam", (0, 1, 0))))
     px, py = cx - h - ROPE_BEAM_OUT, cy
-    out.append(box(px, py - 5, top - 13, cx - pr + 5, py + 5, top - 3, wood("beam", (1, 0, 0))))
+    out.append(box(px, py - 5, lz, dx + 16, py + 5, lz + 12, wood("beam", (1, 0, 0))))
     # the diving board (south), on two braces
     out.append(box(cx - 16, cy - h - 170, top - 4, cx + 16, cy - h, top, wood("plank", (0, 1, 0))))
     out.append(box(cx - 14, cy - h - 170, top - 10, cx + 14, cy - h, top - 4, wood("beam", (0, 1, 0))))
@@ -1711,7 +1722,7 @@ def build_entities(mw):
     # ---- the lookout tower
     banner(mw, N.join(["THE LOOKOUT", "Climb the ladder: grip a rung with", "an empty hand, pull yourself up."]),
            tw["x"] - 70, tw["y"] + tw["half"] + 60, tw["z"] + 80, 90, "0.28")
-    banner(mw, N.join(["From the top: dive into deep water.", "Toolgun: hang a rope from the west beam.",
+    banner(mw, N.join(["From the top: dive into deep water.", "Toolgun: rope 352+ from the door beam.",
                        "Climbing: {menu:Climbing}"]),
            tw["x"] - 70, tw["y"] + tw["half"] + 60, tw["z"] + 56, 90, "0.25")
     tip(mw, "vs2_ladder", "Grip a rung with an empty hand and pull" + N + "down to climb. Let go to drop.",

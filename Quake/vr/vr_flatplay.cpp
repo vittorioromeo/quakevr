@@ -54,6 +54,7 @@
 #include "cmd.h"
 #include "progs.h"
 #include "console.h"
+#include "vr_trace.hpp"
 #include "vid.h"
 #include "render.h"
 #include "client.h"
@@ -1363,7 +1364,28 @@ constexpr float         dualProneTurnMost = 45.f;
 // end. `lunge` (bayonet4, a weapon's or a prop's swing: swingLunge): what the crosshair hits beyond the arm's reach,
 // but no further than `lunge` past it, is gone for all the same, vr_flat_melee_bite into it (the blow leans into it: an
 // enemy right beside him stood past the fist's reach, his box's width, and the blade's end swung short of his body).
-constexpr float         jabThrough = 8.f;
+constexpr float jabThrough = 8.f;
+
+// bayonet6 (his flat test 2026-12-04: the training dummy "goes through unregistered"): the crosshair's ray can pass a
+// body close by without touching its model (level over the dummy's shoulders from behind, beside a head), so a blade
+// blow's lean (meleeAimPoint's `lunge`) found nothing to lean to and the swing ended short of it, at the arm's reach.
+// How far along the ray (`org`, `dir`) the middle of the monster whose box the ray meets within `most` units lies (at
+// least where the ray enters it; at most `most`); -1 for none (no monster's box, or not hosting: no entities to meet).
+[[nodiscard]] float bodyAlong(const glm::vec3& org, const glm::vec3& dir, float most)
+{
+    const za::Optional<trace_t> tr = worldtrace::move(org, glm::vec3{0.f}, glm::vec3{0.f}, org + dir * most, MOVE_NORMAL);
+    const edict_t* e = tr ? tr->ent : nullptr;
+    if (!tr || tr->fraction >= 1.f || e == nullptr || e->free || !(static_cast<int>(e->v.flags) & FL_MONSTER) ||
+        e->v.takedamage == 0.f)
+    {
+        return -1.f;
+    }
+    const glm::vec3 mid{(e->v.absmin[0] + e->v.absmax[0]) * 0.5f,
+                        (e->v.absmin[1] + e->v.absmax[1]) * 0.5f,
+                        (e->v.absmin[2] + e->v.absmax[2]) * 0.5f};
+    return za::min(most, za::max(tr->fraction * most, glm::dot(mid - org, dir)));
+}
+
 [[nodiscard]] glm::vec3 meleeAimPoint(
     const hands::State& s,
     const glm::vec3&    aim,
@@ -1396,11 +1418,14 @@ constexpr float         jabThrough = 8.f;
     {
         // (what the blade's end reaches from there: `tipLen`, the weapon's or the loose blade's beyond the fist)
         const float leaned = reachOf(span + lunge);
-        if (hit <= leaned + za::max(0.f, tipLen))
+        const float most   = leaned + za::max(0.f, tipLen);
+        // (bayonet6: the ray past a body's model, through its box: its middle, bodyAlong)
+        const float on = hit <= most ? hit : bodyAlong(org, dir, most);
+        if (on >= 0.f && on <= most)
         {
             // (`bite` -1: vr_flat_melee_bite; a loose blade's swing its own, swingBite)
             const float into = za::clamp(bite >= 0.f ? bite : vr_flat_melee_bite.value, 0.f, 16.f);
-            return org + dir * za::clamp(za::min(hit + into, leaned), 8.f, 96.f);
+            return org + dir * za::clamp(za::min(on + into, leaned), 8.f, 96.f);
         }
     }
     return org + dir * za::clamp(za::min(hit, reach), 8.f, 96.f);
@@ -2527,8 +2552,20 @@ bool bladePropLocal(int h, glm::vec3& local, glm::vec3* tip)
         }
         tip = held::axesFromAngles(&s.rot[h][0], true) * local;
     }
-    const glm::vec3 end = thrustHandAt(s.pos[h], way, out, h, root, right, up);
-    const float     gap = glm::dot(flatsight::crosshairHit(s, aim) - end, way) - za::max(0.f, glm::dot(tip, way));
+    const glm::vec3 end      = thrustHandAt(s.pos[h], way, out, h, root, right, up);
+    const float     tipAlong = za::max(0.f, glm::dot(tip, way));
+    float           gap      = glm::dot(flatsight::crosshairHit(s, aim) - end, way) - tipAlong;
+    if (gap > most)
+    {
+        // (bayonet6: the ray past a body's model, through its box: bodyAlong; the dummy's back 8 units off)
+        glm::vec3 org, dir;
+        crosshairRay(s, aim, org, dir);
+        const float body = bodyAlong(org, dir, glm::dot(end - org, dir) + tipAlong + most);
+        if (body >= 0.f)
+        {
+            gap = glm::dot(org + dir * body - end, way) - tipAlong;
+        }
+    }
     if (gap <= 0.f || gap > most)
     {
         return 0.f;

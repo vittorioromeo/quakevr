@@ -333,21 +333,31 @@ void solveArm(Goal&                                    g,
     const bool      lined    = hand >= 0 && (g.bones & (1u << hand)) != 0u && glm::length(g.local) > 0.5f;
     const glm::quat root     = bodyRot(p, ch.root);
     const glm::vec3 shoulder = worldPoint(p, u, p.rig->bones[u].pivot);
-    const glm::vec3 end0     = limbEnd(s, p, g.arm);
-    const glm::vec3 line     = lined ? bodyRot(p, hand) * g.local : glm::vec3{0.f};
+    // (Its end: the hand's, or a Hand goal's point on the forearm (onPoint: a forearm gun's second grip, stancefix).)
+    const bool      pointed = g.what == Effector::Hand && g.onPoint;
+    const glm::vec3 tip     = pointed ? g.point : p.rig->bones[lo].end;
+    const glm::vec3 end0    = worldPoint(p, lo, tip);
+    const glm::vec3 line    = lined ? bodyRot(p, hand) * g.local : glm::vec3{0.f};
+    // (A Hand goal with a line: one fixed on the forearm (the armed grunt's gun on his forearm, stancefix), in the
+    // lower bone's axes, its arm swivelled about its shoulder-to-hand way to turn it towards `look` from `pos`.)
+    const bool      fore     = g.what == Effector::Hand && glm::length(g.local) > 0.5f;
+    const glm::vec3 foreLine = fore ? bodyRot(p, lo) * g.local : glm::vec3{0.f};
     if (start)
     {
         const glm::vec3 rel = glm::inverse(root) * (end0 - shoulder);
         g.startDir          = unitOr(rel, glm::vec3{1.f, 0.f, 0.f});
         g.startLen          = glm::length(rel);
-        g.startAim          = lined ? glm::inverse(root) * line : glm::vec3{0.f};
+        g.startAim          = lined ? glm::inverse(root) * line : fore ? glm::inverse(root) * foreLine : glm::vec3{0.f};
     }
     // The hand's place: by direction (turned) and distance (eased) from the shoulder: no straight line through the body.
-    const float     most   = 0.98f * limbLength(s, p, g.arm);
-    const glm::vec3 endRel = glm::inverse(root) * (g.pos - shoulder);
-    const glm::vec3 dir    = slerpDir(g.startDir, unitOr(endRel, g.startDir), g.path);
-    const float     len    = za::min(glm::mix(g.startLen, glm::length(endRel), g.path), most);
-    const glm::vec3 goal   = shoulder + root * (dir * len);
+    const ragdoll::Bone& U0   = p.rig->bones[u];
+    const ragdoll::Bone& L0   = p.rig->bones[lo];
+    const float          most = pointed ? 0.98f * p.k * (glm::length(L0.pivot - U0.pivot) + glm::length(tip - L0.pivot))
+                                        : 0.98f * limbLength(s, p, g.arm);
+    const glm::vec3      endRel = glm::inverse(root) * (g.pos - shoulder);
+    const glm::vec3      dir    = slerpDir(g.startDir, unitOr(endRel, g.startDir), g.path);
+    const float          len    = za::min(glm::mix(g.startLen, glm::length(endRel), g.path), most);
+    const glm::vec3      goal   = shoulder + root * (dir * len);
     if ((g.bones & ((1u << u) | (1u << lo))) == ((1u << u) | (1u << lo)))
     {
         Reach&      r   = s.reach[arm];
@@ -355,8 +365,42 @@ void solveArm(Goal&                                    g,
         r.goal          = goal;
         r.weight        = g.weight;
         r.strength      = g.strength;
+        r.end           = tip;
+        r.endSet        = pointed;
         reachTargets(s, p, g.arm, target);
         r = was;
+        if (fore)
+        {
+            // (The reach as it will be (its upper bone, then the forearm on it), swivelled about the way from its
+            // shoulder to its hand's goal: the hand stays, the forearm's line turns about that way towards the path's
+            // direction, by the least turn that brings the two most in line.)
+            const auto      ui   = static_cast<za::SizeT>(u);
+            const glm::quat qp   = bodyRot(p, p.rig->bones[u].parent);
+            const glm::quat quP  = qp * target[ui];
+            const glm::vec3 axis = unitOr(goal - shoulder, glm::vec3{1.f, 0.f, 0.f});
+            const glm::vec3 to   = unitOr(g.look - g.pos, foreLine);
+            const glm::vec3 want = root * slerpDir(unitOr(g.startAim, foreLine), glm::inverse(root) * to, g.path);
+            const glm::vec3 lnP  = quP * target[static_cast<za::SizeT>(lo)] * g.local;
+            const glm::vec3 a    = lnP - axis * glm::dot(lnP, axis);
+            const glm::vec3 b    = want - axis * glm::dot(want, axis);
+            if (glm::length(a) > 1e-3f && glm::length(b) > 1e-3f)
+            {
+                const float turn = za::atan2(glm::dot(axis, glm::cross(a, b)), glm::dot(a, b));
+                target[ui]       = glm::normalize(glm::inverse(qp) * (glm::angleAxis(turn * g.weight, axis) * quP));
+                if (vr_debug_ragdoll.value >= 2.f)
+                {
+                    // (the swivel each frame: its turn, the line's angle off its want before it and the least it could
+                    // be (the line's cone about the way to the hand), the line now off its want, the two cones)
+                    Con_Printf("foreline: turn %.0f off %.0f least %.0f now %.0f cone %.0f want %.0f\n",
+                               glm::degrees(turn),
+                               glm::degrees(angleOf(lnP, want)),
+                               glm::degrees(za::abs(angleOf(lnP, axis) - angleOf(want, axis))),
+                               glm::degrees(angleOf(foreLine, want)),
+                               glm::degrees(angleOf(lnP, axis)),
+                               glm::degrees(angleOf(want, axis)));
+                }
+            }
+        }
     }
     if (!lined)
     {

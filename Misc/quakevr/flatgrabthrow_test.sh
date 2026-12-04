@@ -36,15 +36,18 @@ check $([ -n "$DROP_V" ] && [ "$DROP_V" -lt 120 ] && echo 1 || echo 0) "weapon t
 check $(grep -aq 'flatkeys: held main - .* wpn 0 0' "$L" && echo 1 || echo 0) "weapon tap B: hand is empty after tap drop"
 check $([ -n "$THROW_V" ] && [ "$THROW_V" -gt 300 ] && echo 1 || echo 0) "weapon hold B: throws axe at full speed (${THROW_V:-none} u/s)"
 
+# (Crates 28 units ahead are looked at 28 degrees down: since deskcam's flat eye at the body's eye height (12-01: 24.9 units
+# over the origin, was 19.9) a 20-degree crosshair grazed the crate's far top corner, 1.65 m away, past the 1.25 m reach:
+# "nothing grabbable in reach". At 28 it meets the top 1.13 m away, as the old eye did at 20 (the drags hold alike). testdebt4.)
 # 2. H drags a crate by its surface with 2 empty hands, moves/pulls it while walking, releases in Toggle mode, re-grabs & throws with Hold B;
 #    then grabs with 1 empty hand while main hand holds an axe; then Hold mode (vr_flat_grab_hold 1) grab & release.
-run crate "$BASE; vr_flat_grab_hold 0; setpos 0 -200 25 20 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait20; \
+run crate "$BASE; vr_flat_grab_hold 0; setpos 0 -200 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait20; \
     echo flatgrabthrow: t2h_grab; $HD; wait3; $HU; wait20; vr_flatkeys_test 4; vr_flatgrenade_report; vr_ragdoll_hand_probe; wait5; \
     echo flatgrabthrow: t2h_walk; +back; wait35; -back; wait10; vr_flatkeys_test 4; wait5; \
     echo flatgrabthrow: t2h_rel; $HD; wait3; $HU; wait15; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; \
-    echo flatgrabthrow: t2h_throw; setpos 0 -80 25 20 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait20; $HD; wait3; $HU; wait20; setpos 0 -80 25 -6 90 0; noclip 0; wait5; $BD; wait85; $BU; wait60; vr_flatkeys_test 4; wait5; \
-    echo flatgrabthrow: onehand; setpos 160 -200 25 20 90 0; noclip 0; wait5; impulse 152; wait15; vr_physics_spawn vr_crate 28; wait20; $HD; wait3; $HU; wait25; vr_flatkeys_test 4; wait5; $HD; wait3; $HU; wait15; vr_flatkeys_test 4; wait5; impulse 47; wait10; \
-    echo flatgrabthrow: holdmode; vr_flat_grab_hold 1; setpos -160 -200 25 20 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait20; $HD; wait25; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; $HU; wait20; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; vr_flat_grab_hold 0"
+    echo flatgrabthrow: t2h_throw; setpos 0 -80 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait20; $HD; wait3; $HU; wait20; setpos 0 -80 25 -6 90 0; noclip 0; wait5; $BD; wait85; $BU; wait60; vr_flatkeys_test 4; wait5; \
+    echo flatgrabthrow: onehand; setpos 160 -200 25 28 90 0; noclip 0; wait5; impulse 152; wait15; vr_physics_spawn vr_crate 28; wait20; $HD; wait3; $HU; wait25; vr_flatkeys_test 4; wait5; $HD; wait3; $HU; wait15; vr_flatkeys_test 4; wait5; impulse 47; wait10; \
+    echo flatgrabthrow: holdmode; vr_flat_grab_hold 1; setpos -160 -200 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait20; $HD; wait25; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; $HU; wait20; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; vr_flat_grab_hold 0"
 L=$S/crate.log
 check $(grep -aq 'flatgrabthrow: crate done' "$L" && echo 1 || echo 0) "crate: run completed"
 check $(grep -aq 'flat grab: drags vr_crate (40 kg) by its surface with both hands' "$L" && echo 1 || echo 0) "crate 2H: H drags the crate by its surface with both empty hands"
@@ -111,10 +114,10 @@ check $(awk '/flatgrabthrow: far/{a=1} a && /flatkeys: held main - .* off - .* g
 #    turning sharply away from a held crate lets go (too steep). (flatkeys 4: $6 the held prop's y, $14 the grab bits, $20 my y.)
 K="vr_flatkeys_test 4; wait1"
 run push "$BASE; vr_flat_grab_hold 0; \
-    echo flatgrabthrow: pgrab; setpos 0 -200 25 20 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait25; $HD; wait3; $HU; wait30; $K; \
+    echo flatgrabthrow: pgrab; setpos 0 -200 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait25; $HD; wait3; $HU; wait30; $K; \
     echo flatgrabthrow: pfwd; +forward; wait21; $K; wait7; $K; -forward; wait10; \
     echo flatgrabthrow: pback; +back; wait35; -back; wait10; $K; $HD; wait3; $HU; wait5; \
-    echo flatgrabthrow: pturn; setpos 120 -200 25 20 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait25; $HD; wait3; $HU; wait30; $K; setpos 120 -200 25 20 190 0; noclip 0; wait5; $K; \
+    echo flatgrabthrow: pturn; setpos 120 -200 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait25; $HD; wait3; $HU; wait30; $K; setpos 120 -200 25 20 190 0; noclip 0; wait5; $K; \
     echo flatgrabthrow: pheavy; setpos -100 -200 25 20 90 0; noclip 0; wait5; vr_physics_spawn misc_explobox 28; wait25; $HD; wait3; $HU; wait30; $K; +speed; +forward; wait20; -forward; -speed; wait5; $K"
 L=$S/push.log
 seg() { awk -v a="flatgrabthrow: $1" -v b="flatgrabthrow: $2" 'index($0, a) == 1 {f=1; next} b != "flatgrabthrow: " && index($0, b) == 1 {exit} f' "$L"; }
@@ -142,7 +145,7 @@ check $(seg pheavy | awk '/flatkeys: held/{n++; if(n == 2 && /grab 0/) f=1} END{
 #    the hold lets go, and a ragdoll held while backing away then left behind: the hold-arm probe (vr_hold_arm_probe) has
 #    every frame a hand is drawn on it, the wrist past its arm's reach (0) and the hand pulled in to it at full stretch.
 run far "$BASE; vr_flat_grab_hold 0; \
-    echo flatgrabthrow: fcrate; setpos 0 -200 25 20 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait25; $HD; wait3; $HU; wait30; \
+    echo flatgrabthrow: fcrate; setpos 0 -200 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait25; $HD; wait3; $HU; wait30; \
     vr_hold_arm_probe 1; vr_flat_grab_drag_force 100; +back; wait90; -back; wait10; vr_hold_arm_probe report; vr_flat_grab_drag_force 4000; \
     echo flatgrabthrow: frag; setpos 200 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_army 48; wait20; vr_mock_key mouse5 down; wait4; vr_mock_key mouse5 up; wait20; \
     setpos 200 -175 25 22 90 0; noclip 0; wait5; $HD; wait3; $HU; wait25; vr_hold_arm_probe 1; +back; wait60; -back; wait5; setpos 200 -300 25 22 90 0; noclip 0; wait10; vr_hold_arm_probe report"

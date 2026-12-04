@@ -24,11 +24,19 @@ sized from its thickness). Both through a Catmull-Rom curve over the points (fou
 
 ## What pushes it
 
-- **Hands:** each player's hands (a 3-unit sphere round each, `vr_rope_hands` 1): a point inside is put out to its
-  surface and takes the hand's speed along the way out (its speed from its move since the last frame; a jump over
-  1000 units/s, a teleport, counts as still).
-- **Bodies:** players, monsters (`SOLID_BBOX` / `SOLID_SLIDEBOX`) and the physics props (`box3d::isBox3DProp`): a point in
-  a box (grown by the rope's thickness) is put out along its shortest way and takes the box's speed along it.
+- **One contact model (ropephys, 2026-12-04):** everything meets a rope at its drawn surface (its thickness' half) plus
+  `touchSkin` (0.25 units), at any speed (no least hand speed; `vr_rope_hand_push_speed` retired), by its real shape
+  along the pieces (`pieceTouch`): the weapons by their drawn hulls (the reference: no skin, as before), the hands by
+  their Box3D reach bodies (the open hand's or fist's box), a 1.5-unit sphere only for a hand without one.
+- **Hands:** each player's hands (`vr_rope_hands` 1), as above; a climber's hands hold it, they don't push it. A point
+  pushed takes the hand's speed along the way out (a jump over 1000 units/s, a teleport, counts as still).
+- **Bodies:** a player by his upright capsule (`vr_box3d_player_radius`, 15 cm: not his 32-unit box), along the pieces;
+  monsters (`SOLID_BBOX` / `SOLID_SLIDEBOX`) and the physics props without shapes (`box3d::isBox3DProp`): a point in a
+  box (grown by the rope's thickness) is put out along its shortest way and takes the box's speed along it.
+- **Loose (cut) pieces** keep their length when pushed (each piece within 2% of its rest, `verlet::limitPieces`); the
+  braid is drawn on each piece's rest (`braidNodes`), not the curve's length. A grip takes one in the fist's middle
+  (`carrySeat`, measured on the drawn hand's grip channel by `vr_rope_touch_test`). Blades always cut ropes
+  (`vr_rope_cut` retired; `vr_rope_cut_speed` stays).
 - **Explosions:** T_RadiusDamage's `physicsblast` (the props' push) kicks every point within damage + 40 units, away from
   the blast, damage x 4 x (1 - distance / reach) units/s, times 5 / mass (0.25..2: a heavy chain moves less).
 - **Shots:** the shot push (`physicsshot`, weapons.qc VR_ShotPush) kicks the first piece each rope's shot line crosses

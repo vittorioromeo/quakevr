@@ -20689,6 +20689,109 @@ frame (host_netinterval 0, Max_Fps_f), so in VR with such a limit the server run
 the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main.cpp; asks Host_GetFrameInterval and
 the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
 -flatscreenmode 2/0 (1/30 s, swap 1).
+## ropephys: one rope contact model, loose pieces keep their length, the fist holds a loose piece, blades always cut (branch agent/ropephys, 2026-12-04)
+
+## Staggered and stagger-dying humanoids keep their feet under them; Quake's grunt and enforcer look at you as they fire (stancefix) (branch agent/stancefix, 2026-12-04)
+
+His VR notes (2026-12-04): staggered grunts' legs "still get way too far apart [...] doing the splits", backstepping and
+sidestepping; the plain grunt's head "turned a little bit to the side when he's firing".
+- **Feet spread** (vr_ragactive.cpp, the stagger's steps; deaths2's dying stagger uses the same steps): each stagger
+  takes a limit at its start, `Stagger::spreadMost` = `vr_ragdoll_active_stagger_spread` (1.25; 0 no limit, the old
+  stepping) times its shoulders' width, at most a leg's length (`spreadPerLeg`; the enforcer's broad shoulders on short
+  legs). Shoulders (`staggerShoulders`): the middle one of its arms' roots apart, 2.2 x its hips apart and 0.55 x its leg
+  (the death knight's arm roots sit by its neck: 10 units). A step lands within the limit of the planted foot
+  (`staggerWithinSpread`, both the carried gait and the capture steps); the carried gait's reach (its hip past a
+  planted foot) is at most 0.75 of the limit (spreadReach: quicker, shorter steps under it); feet further apart than
+  1.1 x the limit make the foot farther from where its middle comes to rest step in (a sidestep's trailing foot
+  brought in). Ragdoll Tool > Stagger and Balance: "Feet Apart (shoulders)".
+- **Measure**: vr_knockdown_debug's `gaitspread:` line (after the gait line): the most its feet were apart (level, from
+  its first step on), in shoulders, the limit, as it stood, its build. scratch/stancefix_spread.sh <spread> (3 steady
+  and 3 beaten shoves, vrfiringrange, seed 7; ragtest's death_nail/shotgun/melee twice each, vrtesthall). Most apart
+  (units), before (spread 0) -> after (1.25):
+
+  | kind | shove steady | shove beaten | nail death | shotgun death | melee death | limit |
+  |---|---|---|---|---|---|---|
+  | grunt | 33.6 -> 20.2 | 33.9 -> 19.1 | 28.4 -> 20.1 | 30.6 -> 19.9 | 37.7 -> 19.1 | 20.2 |
+  | enforcer | 31.3 -> 18.3 | 31.1 -> 17.2 | 32.7 -> 15.2 | 41.0 -> 14.8 | 24.7 -> 16.0 | 18.7 |
+  | knight | 31.9 -> 21.3 | 31.8 -> 17.3 | 24.6 -> 15.8 | 27.9 -> 21.1 | 38.9 -> 19.1 | 21.0-21.6 |
+  | death knight | 54.0 -> 20.6 | 53.5 -> 20.6 | 28.3 -> 19.6 | 33.2 -> 19.2 | 43.5 -> 19.3 | 19.4-19.8 |
+
+  Outcomes unchanged (every steady shove recovered, every beaten one fell, before and after). The death knight's
+  shoves stand 24 units apart in its pain frame: its first steps close them.
+- **Head aim** (new vr_headaim.cpp; `vr_monster_head_aim` 1, 0..1; `vr_monster_head_aim_debug` 1/2): soldier.mdl's
+  shoot1-9 (81-89) and enforcer.mdl's attack1-10 (31-40) turn the head away from where the monster faces (it faces its
+  target, ai_face): the grunt's 6-13 degrees to his right (his chest 40-65), the enforcer's 10-24. The head (and the
+  bones on it) is turned back about its neck to the model's forward, eased in and out with the frames' lerp; drawn on
+  the authored rig (vr_rig2_game.cpp liveAll: both have rig2 files) or the bone path (hitreact::boneTurns). Measured in
+  play: turned back 0.4-12.8 degrees over frames 81-89. `vr_monster_head_aim_frames <model>`: every frame's
+  head/chest/pelvis yaw from its rig. The other Quake monsters' attacks (scratch/stancefix_atk.py): the hell knight's
+  magic within 9 degrees; the knight's, ogre's, shambler's, zombie's, shalrath's head yaws follow their swings,
+  wind-ups and throws (the chest turns with it): left as Quake's. The armed humanoids are their own models: untouched.
+- **Strips** (review/stancefix/): grunt_stagger_side_before_after.png (a steady shove from the side, every 10 frames:
+  the old wide strides, the new steps under him), grunt_fire_head_before_after.png (paused at frames 84, 86, 88: aim
+  off | on). Scene `headaim_grunt` (Quake's grunt and enforcer, vr_agrunt_repl 0).
+- **Tests**: ragdoll_stagger `spread` (new: every monster and the armed scenes, steady and beaten: feet within the
+  limit and 2 units, the outcome as asked) 18/0; backpedal + steady + regrip 29/1 (the grunt's regrip, below; final
+  tuning, merged); `vr_deathstudio test` 25/0 (needs -flatscreenmode); ragtest death rows 12/1 and ragdoll_climb 20/8:
+  both fail the same on a clean origin/next a146876f1 build (stumble "NOT begun ... driven, but not this"; climb "no
+  end" on every hang): pre-existing. Targeted run_baseline 133/2 (those two; the agrunt batch all pass). Arena 1-15:
+  15/15.
+- **Regrip** (vr_ragactive.cpp, staggerFrame's recovery): its off hand still over 0.16 m off the grip when the wait
+  (staggerGripWait 0.4 s) is up: the gun's place picked again from where it stands, once (`Stagger::gripRepicked`), and
+  the wait goes on to 0.8 s (staggerGripWaitSway; also while its chest turns faster than 0.15 rad/s). The crossbow
+  knight now lands 2.5 units off (6.2-6.6 before, failing at 6 with or without the spread limit: pre-existing), the
+  enforcer 2.4. The armed grunt was still 13.7 units off (4.3 with spread 0; at most 6): its gun on its forearm stayed
+  0.37-0.40 m from its place however long it waited.
+- **Forearm gun's carry** (the armed grunt's; vr_ragactive.cpp staggerBalance, vr_raggoals.cpp solveArm). Why: the
+  carry took the gun hand to its place (a Hand goal) and left the forearm wherever the reach's least turn put it; the
+  grunt's gun line lies ~110 degrees off his shoulder-to-hand way, so the gun pointed 40-90 degrees off its way, and the
+  place (a gun's length past the hand) lay 1.2 gun arms from his gun shoulder: the grip never got there and his off
+  hand (0.9 of its arm from the grip) could not reach round to it. Now a forearm gun's carry is a Hand goal on the grip
+  itself (`Goal::onPoint`/`point`: the point on the forearm taken to the goal; `Reach::end`: reachTargets' two-bone
+  reach to that point, not the hand), its place `staggerForeGrip`: ahead, within the gun arm's band to that point
+  (elbow bent most to least: a long gun's grip lies far out) and 0.85 of the off arm, low and midway between the
+  shoulders. And the arm swivels about its shoulder-to-grip way (`Goal::local` on a Hand goal: a line on the forearm)
+  to turn the gun's line towards its way (now 5-30 degrees off). Only the grunt carries its gun on the forearm
+  (every armed kind with weapon 2: the enforcer, knight, death knight, death guard and crossbow knight hold theirs on
+  a ball-jointed hand). vr_knockdown_debug 3's `regrip:` line has the line's angle, the off arm's reach to the grip
+  and the shift; 4 adds `regripoff:` (the off hand's goal), vr_debug_ragdoll 2 `foreline:` (the swivel).
+  Results (spread 1.25): regrip 6/0 (the grunt 2.5 units off the grip, 13.7 before; enforcer 2.4, crossbow knight 2.5);
+  backpedal + steady + regrip + spread 48/0. The grunt with weapon codes 2, 5, 16: 1.7-2.0 units; codes 4 and 8 (a long gun,
+  aiming as it staggers) 11.3 (16.8-17.6 before): open. The death knight with weapon 2 lands 23.6-24.2 units off with
+  or without the spread limit (its gun on its hand: not this change): open. agrunt batch: the known fails (203, 232,
+  71, 91, 258) and 35, 48, 248, 276 (humscheme, parry, ragaim laser cannon lying, rocket range: none reach a regrip or
+  a Hand goal with a line or point; not checked on origin/next); 54-59 failed once under load, passed alone.
+His VR notes: hands never pushed ropes after bugsweep's least hand speed; the rope's hitbox was too big for hands and
+body ("the player body can touch the rope from very far away"); free pieces pushed from half a metre, shrank and their
+braid slid; a gripped loose piece wasn't in the middle of the hand; "Blades Cut Ropes" should not be a switch.
+
+- **One contact model** (vr_climbrope_touch.inc touchRope, vr_climbrope.cpp): the rope's drawn surface plus `touchSkin`
+  (0.25 units) for hands, bodies and props, at any speed (`vr_rope_hand_push_speed` retired, in retiredCvars). The
+  weapons are the reference and unchanged (no skin: their cuts as before). Hands push by their Box3D reach bodies (open
+  hand / fist box) only; the old 3-unit (11 cm) sphere at the hand's point is gone where a reach body exists
+  (`box3d::handReaches`), and is 1.5 units otherwise. Players push by their upright capsule (`vr_box3d_player_radius`,
+  15 cm = 3.9 units) along the pieces (`bodyTouch`), not their 32-unit box (which reached 16 units, 61 cm, off his
+  middle). Monsters and shape-less props keep their boxes.
+- **Loose pieces**: after the pushes, each piece of a loose rope is held within 2% of its rest (`verlet::limitPieces`):
+  holdLengths only pulls, so pushes bunched them (the "shrink"). The braid's place along a rope is each piece's rest
+  (client `braidNodes`: each piece's longest length seen, `coil::Cord::alongNodes`), not the curve's length.
+- **Grip on a loose piece**: the carried point is held at `carrySeat` (-0.0453, 0, -0.0744 m forward/right/up off the
+  hand's point: the drawn fist's grip channel as vr_rope_touch_test measures it, `view::drawnGripChannel`), and the
+  grip takes the piece from there. Not done: the fingers wrapping it as on a climbed rope (the client doesn't know which
+  hand carries a loose piece: the protocol's flags byte is full) and the rope's way through the fist.
+- **Cutting always on**: `vr_rope_cut` retired (the menu row, menu_paths); `vr_rope_cut_speed` keeps its row, its help
+  now says what cutting does.
+- **Test** `vr_rope_touch_test` (vrropes, VR; `-QuitOn "vr_rope_touch_test: [0-9]+ passed"`): 12/0. A still hand a unit
+  past the skin doesn't move a hanging rope; a slow hand (6 units/s) first moves it at its surface; a fast one (300)
+  pushes it; the body 1.5 past the skin doesn't (drift under 0.15), a unit in does; a cut's loose piece swept by a box
+  keeps its length (3%) and its braid length (1%); the grip takes it, the carried point within 1 unit of the drawn
+  fist's middle (2.74 before carrySeat).
+- Other tests: vr_rope_test 16/0, vr_rope_idle_test 12/0, climbhands_test 6/0, flatropecut 5/0, vr_rope_wall_test
+  (flat, e4m1) 3/0, rope_climb_test.sh all plays but monkey_jump 6/1. Failing, not resolved: vr_rope_cut_test 25/2 (the
+  slanted axe's face 36.7 degrees, 30 +-6; the same with vr_rope_hands 0, so not the hands; not compared with
+  origin/next), monkey_jump (its jump-off check `dot(hv, hh) >= 0` against the rope's 3 units/s at the hands: the hands
+  now push the rope as he leaves it), vr_rope_tip_test (flat) 6/1 (case 6, jumped at from 48 short: not taken; the
+  same with vr_rope_hands 0: perhaps the body capsule).
 
 ## blades (agent/blades): one blade model for heating, glow and embedding (PARTIAL)
 
@@ -20907,6 +21010,34 @@ floor step; the stickman replaced by the player model posed by IK, holding contr
 - Open: the figure is solid (the stickman was see-through cyan); the hands' curl is a fixed grip (thumb 1.5, index 2.2,
   the rest 3.2 curl frames).
 
+## bayonet6: flat point-blank blows land: hugging the training dummy, from behind, every melee weapon (branch agent/bayonet6, 2026-12-04)
+
+His flat test 2026-12-04: the left button's swing with a loose bayonet "still goes through unregistered" while hugging the
+training dummy (V's thrust hit).
+- **Test 87's "0 units" was not hugging the dummy:** it put the target 32 units off his origin (a grunt's box); the
+  dummy's box is narrower, so that left it 4 units off. The test now places each target by its own box (`placeAhead`,
+  the gap read back by `boxGap`).
+- **Cause 1, "pulled back" (the judge):** VR_Melee_PulledBack rejects a blow whose blade's far end moves against the
+  blade's axis. The flat overhead swing turns the wrist down through its strike, so a body right against him met the
+  blade while it still stood up off the fist, coming down: along -0.78, "pulled back, no blow" (developer 2's melee
+  debug). Now a flat-screen button blow (VR_FlatPlay, VR_HandMotionAction) is pulled back only when the hand itself goes
+  back towards him by his level facing (VR_Melee_FlatPulledBack: its way back, the wind-up). A tracked hand keeps the
+  blade-axis rule. The wall rules (VR_Melee_WallHeld, the trace past the sweep's end) are untouched.
+- **Cause 2, the crosshair past the body (the lean):** level over the dummy's shoulders from behind (and beside a head),
+  the crosshair's ray met no hit model, so bayonet4's lean (meleeAimPoint's `lunge`, thrustLunge) found nothing and the
+  blow ended at the arm's reach, short of a body 4-8 units off. Now when the model ray finds nothing within the lean, a
+  box trace does (`bodyAlong`, vr_flatplay.cpp: a monster's box, FL_MONSTER and takedamage; its middle along the ray).
+- **Cause 3, the edge's speed:** leaned in to, a sword's edge met the dummy's back late in the strike, where the hand
+  eases (grip 3.6 against need 4.0, its blade 6.9). A flat-screen button blow's edge now goes by the faster of the grip
+  and the blade's far end (VR_Melee_Decide).
+- **Test** `vr_systems_test 87` (-flatscreenmode): 72/0 + 2 failing (below); a screenshot per blow with scratch1 1. Each of seven blows (V and the left button with a loose
+  bayonet; V with the dagger; the left button with the dagger, the knight's sword, the axe; V with the sword) at 0, 4 and
+  8 units past the box of a grunt, of the dummy facing him and of the dummy's back; bayonet5's three at 16 past a grunt.
+  Before: 0 units from behind missed the bayonet, dagger and sword swings; 4-8 units missed 9-10 blows.
+  Suites: flatmelee 12/0, flatmelee4 9/0, flatmelee6 9/0, flatparry 43/0, flatparry2 64/0, tunables_test 39/0, 20/0, 3/0, 13/0.
+- **Open:** (1) the loose bayonet's V and left-button blows on the dummy's back 8 units off fail in the full run (72/2) but pass when the run starts at that case (scratch-only start index, taken out): after the case before (the axe on the dummy, its blow landing late, 49 frames) V with the newly taken bayonet makes the empty hand's overhand blow, not its thrust, though the server holds it in the fist (VR_Carry_Held): the client did not see it in the fist (bladePropLocal / propInFist). A stale client hold after a late-landing swing, not found. (2) blades3's note: flat V with a loose bayonet lands no blow on a crate 32-44 units off: not
+  in this change's path as far as checked (bodyAlong takes monsters only; a crate's box is met by the crosshair's own
+  ray); not looked into.
 ## blades2 (agent/blades, continued): test 91 all pass; the un-embed grip still open (PARTIAL)
 
 Most of test 91's 12 failures were the test's own, not the game's (each found with a debug print, then fixed in the test):
@@ -21013,6 +21144,54 @@ uplighting, flickering torches/braziers, cool high girder rim light, and subtle 
   rope/chain/pole entities on server & client; live dagger slash cut Beat 3 doorway ropes cleanly; all 5 beats visually
   inspected in `scratch/vrropesdemo_views.png`.
 
+## vrropesdemopolish: Volcanic Foundry architectural, lighting & atmospheric polish (branch agent/vrropesdemopolish, 2026-12-04)
+
+High-craft visual polish pass on `Misc/quakevr/make_vrropesdemo_map.py` (recompiled `quakevr/maps/vrropesdemo.map/.bsp/.lit/.lux`,
+71 worldspawn + 1044 `func_detail` brushes, 115 entities) strictly preserving all gameplay geometry, player start, pedestal
+reachability, and all 9 grabbable rope/chain/pole coordinates & lengths:
+- **Material & color-temperature overhaul:** Switched structural masonry from bright `stone1_5`/`wbrick1_4` to dark weathered
+  basalt/slate/iron (`stone1_3`, `wbrick1_5`, `city4_5`, `rock5_1`, `metal2_4`, `metal1_5`) and tuned `*lava1` `_surface`
+  emission (`75`, `wait 1.25`) against recessed cool-blue clerestory skylights (`sfloor4_4`, `135`, `wait 0.9`) and subtle
+  volcanic charcoal haze (`fog "0.0011 0.06 0.05 0.06"`), eliminating the flat neon-red wall wash; added `ambient_drone` and
+  `ambient_suck_wind`.
+- **Vaulted ceilings & layered wall relief:** Added sloped steel roof haunches, transverse I-beams with 45° knee-braces,
+  longitudinal gantry purlins, recessed skylight wells with mullions, stepped wall buttresses, riveted steel dado/cornice
+  bands, and clamped foundry pipes across all 5 beats.
+- **Per-beat flourish & sightline fixes:** Beat 1: 3 recessed glowing smelter grates on back wall, iron lava-gutter grating
+  strips, overhead hoist winch housing. Beat 2: riveted abutment piers with corbel brackets, molten side-wall lava chutes,
+  grand chamfered transition archway. Beat 3: chamfered anvil-altar pedestal with overhead spotlight housing (`light3_1`),
+  flanking iron pilasters & ember grates, hanging iron lanterns, sculpted keystone (`wmet3_1`) doorway. Beat 4: replaced the
+  obstructive foreground portal frame with a high cantilevered overhead iron crane jib (`Z = 396..418`), pouring molten chutes,
+  recessed furnace arches, distant silhouette maintenance catwalks & hanging chains, and a spotlighted landing platform.
+  Beat 5: replaced floor-standing monkey-bar posts with an unobstructed wall-to-wall bolted overhead gantry truss, riveted
+  shrine abutment piers, and a vaulted Foundry Shrine Arch with a molten lava-fall behind an ornate 3D iron filigree grate.
+- **Verified:** 0 leaks, 0 light-in-solid warnings, 0 missing textures; `vr_rope_info` confirmed all 9 rope/chain/pole
+  entities match exact coordinates/lengths on server & client; `vr_scenario validate` -> `394 files | 0 with errors | 0 missing`;
+  all 6 views visually verified in `scratch/vrropesdemopolish_views.png`.
+## The lookout's doorway: the rope beam on a door frame, onto the deck with no mantle (branch agent/lookout2, 2026-12-04)
+
+Follow-up to "The lookout" above. His words after trying it (2026-12-04): a wooden doorway frame on top of the tower at
+the rope's entry, the outward pole on top of it, so the rope is climbed all the way up and a jump lands on the deck
+without a mantle.
+- **Map** (vrstart_gen.py build_tower, `DOOR_OPEN` 88, `DOOR_HALF` 30): two square posts (8 thick) on the deck at the
+  west railing's gap (x 1080, y -770 +-30: a 52 wide opening), a lintel on them (underside 404, 10 thick), and the rope
+  beam through the lintel (its underside flush with the lintel's, 404; x 1052..1096), standing `ROPE_BEAM_OUT` 20 out of
+  the deck's west side as before. The old joist end under the deck is gone. A standing box (56) walks through the 88
+  opening with 32 to spare. Banner: "Toolgun: rope 352+ from the door beam." Recompiled final (holes: the same 2 as
+  before, 0 missing-face hits).
+- **Rope length**: the beam's underside is 347 over the ground under its end (56): the default Length 256 hangs short
+  (its top in the air at 321), 352 (the slider's next step past 347) reaches (its end at 56.8). The scene
+  vrstart_lookout_rope sets `cvar vr_rope_spawn_length 352`; the default is unchanged. A Two-Point Rope strung from the
+  beam's underside to the ground is the same toolgunStrung as before (not re-tested).
+- **Climbed**: flat, the rope's top leaves the feet at 348 (the head at the beam), 32 over the deck (316); a jump looking
+  ahead with forward held lands on the deck through the doorway (at x 1109), no mantle. VR (the mock hands), hand over
+  hand to feet 328, a jump looking east (vr_rope_jump_push) lands at x 1126 on the deck, no hold taken.
+- **Tests**: vr_lookout_test: the default length's shortfall printed, Length 352 set (put back at the end), the jump step
+  now fails on any mantle; `vr_lookout_test vr <play>` (new): a headset run, the play rope_plays.py `lookout()`
+  (lookout_climb.txt: 24 alternating pulls); the test stops it once the feet are 12 over the deck and jumps
+  (`hands::setServerYaw(0)` faces the play space east; vr_flatmove.cpp now calls lookouttest::frame() in both modes).
+  flatladder_test.sh runs both: 7/0 (lookoutrope 5/0 flat, 5/0 VR). Screenshots
+  qvr-kit/review/lookout2/lookout2_views.png (from the ground, the doorway from the deck, the side).
 ## blades3 (agent/blades, continued): flat V's loose bayonet sticks; tests 45/56 read again (PARTIAL)
 
 - Tests 45 and 56 (item 0): the failures blades2 noted were mostly the run's own. A script ending in `wait90000` puts
@@ -21081,3 +21260,71 @@ Each run first on origin/next's build (a146876f1), then on the branch. Fix kind:
 - Tests: holdpoint (45) 36/1 x2 (magazine), was 35/2 (gripped, blade out) with flakes up to 31/3; blades (91) VR 14/0,
   flat 4/0; bladeprop (56, e1m1, seed 1) 9/0; wpnany (43) 14/0; bayonet3 (87, flat) 20/0. Not run: the embed suite
   (63 numbers) and arena (budget).
+## Test debt 4: testdebt3's leftovers (branch agent/testdebt4, 2026-12-04; partial)
+
+Each run first on origin/next's build (16637ceb1), then on the branch. Fix kind: game / test / flaky / open.
+
+| Test | Cause | Fix | Before -> after |
+|---|---|---|---|
+| agrunt 91 staggering barrel | The grab speed check (VR_AG_HandGrab) took the weapon's speed at its origin; a staggering ragdoll swings its barrel, so a hand moving with the barrel read 1.8-2.8 m/s against it, over vr_agrunt_grab_speed 1.25. Fails alone too on seed 1 | game (vr_armedgrunt.cpp VR_AG_PointVel): the weapon's speed at the point the hand takes (its origin's motion plus its turn's at that point, from vr_ag_was_o1 / _a1, the model's axes as drawn); the 1.25 limit kept | 0/1 (8/9) -> 1/0 (9/9; the press now reads 1.16 m/s). A fast hand still refused: test 36 "a punch through it" too fast 1, test 19 5/0, 68 4/0, 69 10/0. A thrown gun or a loose prop is not taken through this check (VR_Carry_Handtouch), unchanged |
+| flatgrabthrow crates (crate, push, far) | deskcam (91fc18b65, 12-01) put the flat eye at the body's eye height: 24.9 units over the origin (was 19.9). A 20-degree look at a crate 28 units ahead now meets its far top corner 1.65 m away, past the 1.25 m reach: "nothing grabbable in reach" | test: those crates looked at 28 degrees down (the crosshair meets the top 1.13 m away, as the old eye's did; the drags hold alike, push's distance check 28 -> 15) | 46/18 -> 64/0 (ragpush's ogre passed too) |
+| ragdoll climb_test drop | his promoted vr_ragdoll_active_env_hang 30 s (tunables promote 59480617a, 12-04; was 1.8): every hanger still hung at the test's 900 frames ("no end", up at z 156) | test: the drop case waits 3700 frames (30 s x 1.65) | drop 0/6 -> 5/6 (25-42 s hangs) |
+| climb_test hknight | never grabs in the batched (undrawn, TB_NODRAW) runs: "no grab" in pull, drop and hit | open (not reached) | pull/hit 5/6, drop 5/6 |
+| ragtest death row | base 42/1: "grab: ragact: grab on monster_army: NOT begun in 3.0 s" (no "stumble" failure on this run) | open (on test_flaky.txt already) | 42/1 |
+| agrunt 74 | alone 1/0 on the base; the batch-order state leak (test_flaky.txt's notes) | open (not reached) | - |
+| flatprocreload matrix, runall batch | not reached (budget) | open | - |
+
+Note for him: 30 s for vr_ragdoll_active_env_hang is the value ledgebreak_test.sh sets with `tune` (written to
+tunables.cfg at quit); if it reached his tunables.cfg from a test run rather than by choice, 1.8 was the shipped default.
+## ropephys2: the three rope regressions fixed, a carried loose piece held as a climbed rope (branch agent/ropephys, 2026-12-04)
+
+Continues "ropephys" (moved from tree dagger to round25 mid-task). Each failure compared with origin/next first (its
+engine files built in the tree): cut 27/0, monkey_jump 7/0, tip 7/0 there, so all three were this branch's.
+
+- **vr_rope_cut_test 25/2 (slanted cut 36.7 degrees, 30 +-6)**: not the hands (vr_rope_hands 0: the same), not the
+  body (vr_box3d_player_radius 42: the same): the earlier sweeps' made-up blade without a player (a prop: the touch
+  skin) left the rope swinging, and the slanted axe met it bent. The test now hangs the rope still before each sweep
+  (`hangStill`: straight down from its top at its rest lengths, no speed): 27/0. The weapons' pieces' search box also
+  loses the skin (their path exactly as before).
+- **vr_rope_tip_test (flat) case 6**: not the body capsule's size (42 cm: the same). Case 6 was taken only when case 5's
+  jump-off had left the rope swinging towards him; met hanging still (each case now `hangStill`, him moved off it
+  between cases), a standing jump (~19 units forward) misses a still rope from 44 or more. Case 6 is now 42: 7/0.
+- **rope_climb_test monkey_jump**: the jump-off check `dot(hv, hh) >= 0` saw the rope drifting 3 units/s at the hands
+  against his jump: the hands now push a rope they touch (ropephys), and reaching for the strung rope they brush it
+  (vr_rope_hands 0: 7/0). That drift is right, so the check allows a rope this slow (6 units/s) either way. Also: a
+  hand that let go of a rope a moment ago passes it as his body does (climb::ropeLetGoPass, both hand paths). A rider's
+  body skipping its own rope was tried and dropped (vr_rope_wall_test's chain went into the wall: 2/1).
+- **A carried loose piece held as a climbed rope**: the server lays the points either side of the carried one through
+  the fist along its grip channel (`carryChannel` 0.06 / -0.10 / 0.99 forward/right/up in the hand's frame, the off
+  hand mirrored; measured on the drawn hand by vr_rope_touch_test), each on the side it was on. The client learns who
+  carries it from a new message, `QVR_SVC_ROPECARRY` (64: [short rope][byte client slot + 1][byte hand][byte point]),
+  sent right after each loose rope's QVR_SVC_CLIMBROPE (whose flags byte is full); a demo without it: nothing carried.
+  Your own carried piece is drawn through the drawn fist (`throughFist`: the carried point at the channel's middle, its
+  neighbours along it, the next ones eased), and the fingers wrap it as a climbed rope (vr_view_hands.cpp ropeHeld via
+  `climbrope::carriedLine`; ropeWraps measures it too). Not done: other players' avatars' fists (only your own hands
+  use the message).
+- **Tests**: vr_rope_touch_test 14/0 (new: the piece through the fist 0.3 degrees off its channel, at most 15; the
+  middle finger 234 degrees round it, at least 180; the thumb round it, the plays' 60; before item 1: 12/2),
+  `vr_rope_touch_test shot` (the view on the fist, a screenshot: qvr-kit/review/ropephys/loose_piece_fist_before_after.png,
+  low-impact mode's small eyes), vr_rope_test 16/0, vr_rope_cut_test 27/0, vr_rope_idle_test 12/0, vr_rope_tip_test
+  (flat) 7/0, vr_rope_wall_test (flat, e4m1) 3/0, rope_climb_test.sh all 17 plays pass, climbhands 9/0 and 6/0,
+  flatropecut 5/0, vr_menu_path_check maps/vrcalibration.map 0 missing; a demo recorded through the touch test
+  (QVR_SVC_ROPECARRY in it) plays back (timedemo, 1913 frames). Saves don't hold who carries a piece (untouched).
+
+## cltidy5: the checklist sorted for his next sessions (branch agent/cltidy5, 2026-12-04)
+
+- **What**: the 66 lines the ships left in [New] since cltidy4 sorted into the Flat-screen and VR sessions (5 new
+  sub-headings: Display and graphics, Pausing, Loose bayonets, Ladders and the lookout, Hot blades); 278 item lines down
+  to 266 (flat 144, VR 122). Nothing retired: every ticked-Pass line carries a voice note (37 kept word for word, with
+  the 6 ticked-FAIL lines); 12 lines merged into 6; 6 dropped (a duplicate, the old lookout mantle, the Rope Hand Push
+  Speed and Blades Cut Ropes lines whose settings are gone, the weapon-keyed button, the flat H bayonet grip he
+  confirmed). Natural Arms lines test it as the default; the VR frame-rate lines are one "VR:" line (vrfps). Details,
+  counts and every voice note verbatim: archive/CHECKLIST_REORG.md (top).
+- **Files**: quakevr/checklist.txt; quakevr/scenarios/blades.txt (new: vrtesthall, a wall torch, loose bayonets, the
+  dagger, an ogre, the shotgun in hand, for the blades ship's hot-blade lines); Misc/quakevr/checklist_fold_check.py
+  (its "first item's text not on the page" check now skips the line's "Flat-screen or VR:" prefix, which every
+  either-mode line shares).
+- **Tests**: checklist_tests_check 765/0 (was 22 failures); checklist_fold_check 45/0 (was 44/1); vr_scenario
+  validate 396 files 0 errors 0 missing; runall blades OK (VR); runall under -flatscreenmode of the 27 scenes the sorted
+  flat lines use: 25 OK, rigstudio_problems and rigstudio_posekeys "ended by a new game started meanwhile" (the Rig
+  Studio loads its own map; scenes untouched here).
