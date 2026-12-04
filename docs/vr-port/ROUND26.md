@@ -21821,3 +21821,26 @@ His note (start map, flat): Create Server showed "room service off", so no port 
 - Tests: mp_test nat 20/0 (new: off by setting, not found, silent service; the existing reachable / not reachable / old
   service cases unchanged). Flat screenshots of the page (off; on with a service not found): scratch/roomsvc_menu_crop.png.
 - For him: his own config still has vr_mp_room 0 -- turn Room Codes On on the Create Server page once (it is saved).
+
+
+## rvrope: the external review's rope, verlet, tube-shader and menu findings verified (branch agent/rvrope, 2026-12-04)
+
+| Finding | Verdict | Evidence | Fix | Test |
+|---|---|---|---|---|
+| M4 serverReset: testTouchers | CONFIRMED | a rope test cut short by a map change (its stage reset, its blades not) left its made-up blades in every frame's touchers: `vr_climbrope.cpp` sleep check (`!testTouchers.list.empty()`) kept every rope awake, and they could cut on the next map | cleared in serverReset | vr_rope_cut_test 27/0 (spans a save/load), vr_rope_touch_test 14/0 |
+| M4 bladeWas | PARTLY | riderBlades only sweeps when the last line is from the frame before (`time - at < 0.1`, time later): only a new world whose clock lands within 0.1 s after the old line's could sweep across maps (rare, not "huge velocity on any reload"); cleared anyway | cleared in serverReset | as above |
+| M4 cutsDone | PARTLY | its comment said "since the map loaded"; tests count deltas and vr_rope_cut_test compares across its save/load, so it stays a running count | comment fixed | - |
+| M4 carryGripWas | REFUTED | takeLoose rewrites it every frame for every slot; clearing it would turn a grip held through the load into a new press | none (comment in serverReset) | - |
+| M5 ghost pieceMost ratchet | CONFIRMED | ghostSag always gives 25 points, so braidNodes kept the longest piece seen: after a long span, a short strung chain/rope preview had its braid nodes/links spaced for the long one | setGhost clears pieceMost (the real ropes keep the ratchet) | build; flat_toolgun line for him |
+| L1 cutRope carry/edict | CONFIRMED (unlikely path) | the carry moved to the part before spawnClass; a failed spawn dropped the held loose rope; a failed re-lookup left the new edict | carry moved after the re-lookup; ED_Free on re-lookup failure | vr_rope_cut_test 27/0, vr_rope_wall_test vrropesdemo_cut 4/0 |
+| P2 metal pole / chain shader noise | PARTLY | metalPoleShade recomputed m0's 3 noises (33 -> 30 per desktop fragment, 21 -> 18 GLES). The "height-only helper" part: refuted, the height needs every noise (crust uses the rust mask, chain h uses all 4), so it would save no noise calls; the chain had no repeat | metalPoleSample hands back its noise; the tint reuses m0's | pixel diff vrropesdemo (2048 mock eyes): poles 0 changed pixels (the only diffs: the flame sprites and lava glow), chain 0; rope draw GPU 0.012 -> 0.009 ms/frame (poles), chain 0.019-0.040 either way: within noise (low-impact mode: his game was running). GLES path not testable on desktop (same code outside `#ifndef GL_ES`) |
+| P4 verlet collide traces | PROFILED, no change | 8 long ropes (20-33 points, 3 chains) all swinging and on the floor in vrropes, pushed every 2 s: the server's "climbable ropes" 0.55 ms/frame avg, 0.91 max (low-impact mode: idle priority, 8 CPUs; ~4% of a 72 Hz frame). No output-identical cut found worth the risk | - | - |
+| C1 dead Pattern==2 in tubePattern | CONFIRMED | the only call is after `Pattern == 2` went to metalPoleShade | removed | same pixels (above) |
+| C1 unused inletDir (vr_adgunart.cpp) | CONFIRMED | never read | removed (its value kept in the comment) | build |
+| C2 pushOut / pushOutSeg | CONFIRMED | identical lambdas | one, before the point loop | rope tests above |
+| C2 drawOpaque build block twice | CONFIRMED | culled and non-culled paths built the same way | buildRope() | rope tests; chain pixels identical |
+| C2 monsterHunting manual VM switch | CONFIRMED | progs::ServerVm does the same, a null current VM included (68abeb4fa's crash) | uses ServerVm | VR mock: ui_live_preview 1, e1m1, Options and VR pages open 2 s each: no crash |
+
+- mp_ropes (mp_test suite --only mp_ropes) fails 7/2 ("B sees them swing after the server's push": the pushed ropes stop
+  within ~20 units on the floor) on clean origin/next too: not from this branch; worth a look (BACKLOG).
+- Files: Quake/vr/vr_climbrope.cpp, vr_climbrope_cut.inc, vr_verlet.cpp, vr_gfx_gl.cpp, vr_menuui.cpp, vr_adgunart.cpp.
