@@ -3669,7 +3669,7 @@ float VR_Melee_Thing (Ent p, float xHand)
 			// its edge slashes, as the dagger's (the parts, the kind, the cuts); its line stays the carried thing's
 			// (VR_Melee_Line: a sword with no weapon in the hand), its damage the carried thing's (W_FistMelee).
 			// vrblade (his "Yes, do VR too", 2026-12-04): VR too. Its pommel's touch never reads as a stab there
-			// (VR_Melee_Decide: carriedBladeVR), its VR stab's damage W_FistMelee's carriedBladeStabVR (test 56, 92).
+			// (VR_Melee_Decide: carriedBladeVR), its VR stab's damage W_FistMelee's vr_melee_carried_blade_stab (test 56, 92).
 			if (qvr::axestick::bladeHow (Ent (I (OFS_RETURN)).ed ()) > 0)
 				return G->TRUE_; // VR_MTHING_SWORD
 			// return VR_MTHING_CLUB;

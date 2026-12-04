@@ -16,6 +16,7 @@
 #include "decls/vr_carry.h"
 #include "decls/vr_grapple.h"
 #include "decls/vr_melee.h"
+#include "../vr/tunables/vr_tunables_misc_m.hpp"
 #include "decls/vr_mg3.h"
 #include "decls/vr_mg3_shub.h"
 #include "decls/vr_mg3_supershambler.h"
@@ -406,9 +407,6 @@ using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
-// vrblade: the share of the fist's blow a carried blade's (the loose bayonet's) VR stab deals: its stab about half the
-// dagger's same stab, as its throw is (14.7 vs 31.8: test 56's 0.36-0.56)
-constexpr float carriedBladeStabVR = 0.67f;
 } // namespace
 
 namespace qc
@@ -3491,7 +3489,7 @@ void W_FistMelee (float xHand)
 	// throw is (test 56, 92); its slash stays the fist's blow's (about 0.6 of the dagger's slash)
 	else if (bladeHeld && qc::VR_FlatPlay (G->self) == 0.0f && E (qc::VR_Blow (G->self, xHand))->mh_kind == G->TRUE_)
 	{
-		xdmg = xdmg * carriedBladeStabVR;
+		xdmg = xdmg * qvr::vr_melee_carried_blade_stab.value; // (a tunable: Combat > Other)
 	}
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 16, 8))
 	t0 = qc::VRDoMeleeAttackTracelineFor (game::self (), xHand, 16.0f, 8.0f);

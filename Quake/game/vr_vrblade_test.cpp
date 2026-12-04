@@ -71,11 +71,13 @@ constexpr float speeds[] {4.5f, 5.0f, 5.5f, 6.0f, 6.5f, 7.0f, 4.5f, 5.5f, 6.5f, 
 constexpr float offs[] {0.0f, 6.0f, -6.0f, 10.0f, -10.0f, 3.0f, -3.0f, 8.0f, -8.0f, 0.0f};
 constexpr float stepAway = 400.0f; // units a sweep's target steps ahead while the hand jumps to the sweep's start
 constexpr int routeWait = 4;
+constexpr int embedWait = 36; // frames a stab may take to go in after its move ends (test 87's)
 constexpr float atStart = 4.0f; // units: the hand at a move's start (VR_EH_Blow's own)
 constexpr float atStartWait = 1.5f; // s a move waits at most for the hand at its start (VR_EH_Blow's own) // frames after that jump the target is back
 constexpr int perSet = 10;
 constexpr int daggerSet = 4;
 constexpr int pommelSet = 4;
+constexpr int daggerFirst = 4 * perSet + pommelSet; // the dagger's first stab's case
 
 struct Tally
 {
@@ -103,10 +105,13 @@ struct VRBladeTest
 	float blows0 = 0.0f, before = 0.0f;
 	int routeFrames = 0; // a sweep's jump to its start: frames since it (the target out of its way)
 	glm::vec3 stoodAt {0.0f};
+	int afterFrames = 0; // frames since the move ended, a stab not yet stuck
 	bool caught = false; // the case's first blow read (its kind, part, thing)
 	float kind = -1.0f, thing = -1.0f;
 	char part[48] = {};
-	Case cases[2 * perSet * 2 + 2 * daggerSet + pommelSet] = {};
+	Case cases[2 * perSet * 2 + perSet + daggerSet + pommelSet] = {};
+	bool bayStuck[perSet] = {}, dagStuck[perSet] = {}; // the grunt thrusts stuck, case by case
+
 	Tally bayStab, baySlash, pommel, dagStab, dagSlash;
 	int pommelStabs = 0;
 };
@@ -128,8 +133,8 @@ void buildCases ()
 			vt.cases[n++] = {Blade::Bayonet, Move::Slash, d == 1, speeds[i], 0.0f};
 	for (int i = 0; i < pommelSet; ++i)
 		vt.cases[n++] = {Blade::Bayonet, Move::Pommel, false, speeds[i * 2], 180.0f + offs[i]};
-	for (int i = 0; i < daggerSet; ++i)
-		vt.cases[n++] = {Blade::Dagger, Move::Stab, false, speeds[i * 2], offs[i]};
+	for (int i = 0; i < perSet; ++i) // (the loose bayonet's grunt thrusts, one for one: which stick for the dagger)
+		vt.cases[n++] = {Blade::Dagger, Move::Stab, false, speeds[i], offs[i]};
 	for (int i = 0; i < daggerSet; ++i)
 		vt.cases[n++] = {Blade::Dagger, Move::Slash, false, speeds[i * 2], 0.0f};
 	vt.total = n;
@@ -218,6 +223,18 @@ void verdict ()
 	check (s.asKind == stabs, what);
 	q_snprintf (what, sizeof (what), "stab: it sticks (%d of %d, at least 95%%)", s.stuck, stabs);
 	check (static_cast<float> (s.stuck) >= stabStickNeed * static_cast<float> (stabs), what);
+	int dagOnly = 0, dagN = 0;
+	for (int k = 0; k < perSet; ++k)
+	{
+		dagN += vt.dagStuck[k];
+		dagOnly += vt.dagStuck[k] && !vt.bayStuck[k];
+	}
+	q_snprintf (what,
+	            sizeof (what),
+	            "stab: every grunt thrust the dagger sticks with, the loose bayonet sticks too (%d of %d missed)",
+	            dagOnly,
+	            dagN);
+	check (dagOnly == 0, what);
 	q_snprintf (what, sizeof (what), "stab: read as a blade, not a club (%d of %d)", s.swordThing, s.blows);
 	check (s.blows > 0 && s.swordThing == s.blows, what);
 	// (read out, not checked: VR_EH_Blow's sweep is no clean slash for any blade: the dagger's own sweeps read as stabs
@@ -262,6 +279,7 @@ void startCase (int i)
 	vt.caseStart = G->time;
 	vt.caught = false;
 	vt.routeFrames = 0;
+	vt.afterFrames = 0;
 	vt.kind = vt.thing = -1.0f;
 	vt.part[0] = 0;
 	vt.before = 0.0f;
@@ -356,8 +374,6 @@ void blowFrame ()
 		vt.before = G->vr_et_m->health;
 	if (done == 0.0f && G->time < vt.caseStart + caseGiveUp)
 		return;
-	const Ent m = G->vr_et_m;
-	const float hurt = m != G->world && vt.caught ? vt.before - m->health : 0.0f;
 	bool stuck = false;
 	if (c.blade == Blade::Bayonet)
 	{
@@ -366,6 +382,12 @@ void blowFrame ()
 	}
 	else
 		stuck = qc::VR_EH_Blade (p).ofs () != 0;
+	// (the blade goes in a few frames after its blow, VR_Embed_Wait: VR_EH_Blow's move may end first. A stab's sticking
+	// read up to embedWait frames on, as test 87's.)
+	if (!stuck && vt.caught && c.move == Move::Stab && ++vt.afterFrames < embedWait)
+		return;
+	const Ent m = G->vr_et_m;
+	const float hurt = m != G->world && vt.caught ? vt.before - m->health : 0.0f;
 	static constexpr const char* bladeNames[] {"loose bayonet", "dagger"};
 	static constexpr const char* moveNames[] {"stab", "slash", "hilt-first thrust"};
 	Con_Printf ("vrblade: %d %s %s at a %s, %.1f m/s, turned %g: blow %d (kind %g, thing %g, %s), stuck %d, hurt %g%s\n",
@@ -407,6 +429,12 @@ void blowFrame ()
 		vt.pommelStabs++;
 	if (stuck)
 		t->stuck++;
+	if (c.move == Move::Stab && !c.dummy)
+	{
+		const int k = c.blade == Blade::Bayonet ? vt.index : vt.index - daggerFirst;
+		if (k >= 0 && k < perSet)
+			(c.blade == Blade::Bayonet ? vt.bayStuck : vt.dagStuck)[k] = stuck;
+	}
 	startCase (vt.index + 1);
 }
 

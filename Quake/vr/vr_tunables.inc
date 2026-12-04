@@ -161,6 +161,7 @@ QVR_TUNABLE(vr_ragimpact_crush_mass, "50") // kg of you counted behind your feet
 QVR_TUNABLE(vr_decap_pop_projectile, "0.5") // any other projectile's kill at the head or a limb (a nail, a spike, AD's crossbow bolt, a lump of flesh; every game's: QC VR_Proj_Begin) pops it at this chance, as a laser bolt's (0: never; explosives pop by their blast, vr_limbs_blast_chance)
 
 // Combat > Other
+QVR_TUNABLE(vr_melee_carried_blade_stab, "0.75") // share of the fist's blow a blade carried in the hand (the loose bayonet) deals as a VR stab by its tip (its slash stays the fist's blow; flat play's blows untouched): about half the dagger's same stab, as its throw is
 QVR_TUNABLE(vr_parry_muzzle_angle, "45") // degrees: a weapon whose far end (a gun's muzzle, a blade's tip) points within this of the attacker doesn't parry
 
 // Carrying and Throwing > Other
