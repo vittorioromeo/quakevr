@@ -480,6 +480,7 @@ void Cord::shape(const glm::vec3* p, za::SizeT n, const Style& style)
     }
     pos_.assignRange(p, p + n);
     vel_.clear();
+    nodeAlong_.clear();
     valid_    = true;
     time_     = vr_gametime;
     lastA_    = p[0];
@@ -707,7 +708,18 @@ bool Cord::build(const glm::vec3&           eye,
         mid[r]               = c + radial[r] * (coilRadius * narrow * narrow * (3.f - 2.f * narrow));
 
         gfx::TubeRing& ring = out[r];
-        const float    w    = u * 2.f;
+        // (ropephys) The braid's place along it: the nodes' own (alongNodes), between them by the curve's share.
+        float braidAt = s;
+        if (nodeAlong_.size() == pos_.size() && segs > 0)
+        {
+            const za::SizeT per = static_cast<za::SizeT>(perSegment);
+            const za::SizeT k   = za::min(seg / per, static_cast<za::SizeT>(segs - 1));
+            const float     a0 = along[k * per], a1 = along[(k + 1) * per];
+            const float     g = za::clamp((s - a0) / za::max(a1 - a0, 1e-6f), 0.f, 1.f);
+            braidAt           = nodeAlong_[k] + (nodeAlong_[k + 1] - nodeAlong_[k]) * g;
+        }
+        ring.along    = glm::vec4{0.f, 0.f, 0.f, braidAt};
+        const float w = u * 2.f;
         const glm::vec3 ambient = w < 1.f ? glm::mix(lightAt[0], lightAt[1], w) : glm::mix(lightAt[1], lightAt[2], w - 1.f);
         ring.ambient = glm::vec4{ambient, 0.f};
         glm::vec3       from;
@@ -724,7 +736,7 @@ bool Cord::build(const glm::vec3&           eye,
         e                 = glm::length(e) > 1e-6f ? glm::normalize(e) : anyPerpendicular(t);
         out[r].mid        = glm::vec4{mid[r], wire};
         out[r].across     = glm::vec4{e, 0.f};
-        out[r].along      = glm::vec4{t, static_cast<float>(r) / rings * length}; // (w: the braid's place along it)
+        out[r].along      = glm::vec4{t, out[r].along.w}; // (w: the braid's place along it, set above)
     }
     sides = sidesAt;
     return true;

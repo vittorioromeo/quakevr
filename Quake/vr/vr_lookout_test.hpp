@@ -9,7 +9,7 @@ namespace qvr::lookouttest
 // Registers vr_lookout_test.
 void init();
 
-// A client frame of flat-screen play (vr_flatmove.cpp frame): the test's step, if it runs.
+// A client frame (vr_flatmove.cpp frame, flat-screen play or a headset's): the test's step, if it runs.
 void frame();
 
 } // namespace qvr::lookouttest

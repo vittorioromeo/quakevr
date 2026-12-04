@@ -54,12 +54,21 @@ out=$(tb_run_sh "${F[@]}" -QuitOn "^flatladder: [0-9]+ passed" -Timeout 180 -Fil
 echo "$out" | grep -a "^flatladder: \(PASS\|FAIL\)"
 expect_verdict "$out" "flatladder" "vrstart's lookout ladder: up and over, down from the top, down looking down, push off; every hold on a rung"
 
-# vrstart's lookout's rope beam (lookout): a toolgun rope under its end hangs from it to the ground, is taken, climbed,
-# and a jump off its top mantles, walked on onto the deck (vr_lookout_test).
+# vrstart's lookout's rope beam (lookout; lookout2: on a doorway frame on the deck): a toolgun rope (Length 352) under
+# its end hangs from it to the ground, is taken, climbed to its top (the feet over the deck), and a jump off it looking
+# ahead lands on the deck through the doorway, no mantle (vr_lookout_test). Then the same with a headset (the mock
+# hands' play, rope_plays.py lookout_climb.txt): hand over hand up it, a jump onto the deck.
 out=$(tb_run_sh "${F[@]}" -QuitOn "^lookoutrope: [0-9]+ passed" -Timeout 120 -Filter "^lookoutrope" \
     -Script "$HS; vr_lookout_test; wait9000; toggleconsole; quit" 2>&1)
 echo "$out" | grep -a "^lookoutrope: \(PASS\|FAIL\)"
-expect_verdict "$out" "lookoutrope" "vrstart's lookout: a toolgun rope from its beam to the ground, climbed, onto the deck"
+expect_verdict "$out" "lookoutrope" "vrstart's lookout: a toolgun rope from its doorway beam to the ground, climbed, a jump onto the deck"
+
+PLAYS=C:/OHWorkspace/qvr-agents/$AGENT/scratch/climb
+python "$(dirname "$0")/climb/rope_plays.py" "$PLAYS" > /dev/null
+out=$(tb_run_sh -QuitOn "^lookoutrope: [0-9]+ passed" -Timeout 180 -Filter "^lookoutrope" \
+    -Script "$HS; vr_lookout_test vr \"$PLAYS/lookout_climb.txt\"; wait9000; toggleconsole; quit" 2>&1)
+echo "$out" | grep -a "^lookoutrope: \(PASS\|FAIL\)"
+expect_verdict "$out" "lookoutrope" "vrstart's lookout (VR, the mock hands): the rope climbed hand over hand, a jump onto the deck"
 verdict
 }
 tb_main "$AGENT" tb_body

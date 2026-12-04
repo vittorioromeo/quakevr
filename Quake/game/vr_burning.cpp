@@ -174,6 +174,27 @@ using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
+
+// blades (his VR note 2026-12-04: "My hand always gets burned first"): a flame's touch `got` (parts | 256 x the deepest
+// part's bit) on player `p` without the hand parts `offBit` and `mainBit` whose blade is in a fire while the hand itself is
+// not (VR_HotBlade_HandGuarded); the deepest then the lowest part left. 0: nothing left.
+float guardHands (Ent p, float got, int offBit, int mainBit)
+{
+	QCPP_VM ();
+	const int was = static_cast<int> (got) & 255;
+	int parts = was, deep = static_cast<int> (got) >> 8;
+	if (offBit && (parts & offBit) && qc::VR_HotBlade_HandGuarded (p, G->cVR_OffHand))
+		parts &= ~offBit;
+	if (mainBit && (parts & mainBit) && qc::VR_HotBlade_HandGuarded (p, G->TRUE_))
+		parts &= ~mainBit;
+	if (parts == was)
+		return got;
+	if (!parts)
+		return 0.0f;
+	if (!(deep & parts))
+		deep = parts & -parts;
+	return static_cast<float> (parts | (deep << 8));
+}
 } // namespace
 
 namespace qc
@@ -2793,6 +2814,8 @@ void VR_Burn_OnYou (Ent t, float dt)
 	}
 	// float got = torchflametouch(t);
 	got = bi::torchflametouch (t);
+	// (blades: the other hand's blade in the torch's flame, that hand not: it is spared; bit 2 the other hand)
+	got = guardHands (Ent (p), got, hand == G->TRUE_ ? 2 : 0, hand == G->TRUE_ ? 0 : 2);
 	// float deep = floor(got / 256); // (the deepest contact's bit, but the holding hand's)
 	deep = qbi::floor (got / 256.0f);
 	// float parts = got - deep * 256;
@@ -3086,6 +3109,7 @@ void VR_Burn_MapContact (Ent p, Ent source, glm::vec3 o, float kind)
 		// got = mapflametouch(p, a, b, r, 15);
 		got = bi::mapflametouch (p, a, b, r, 15.0f);
 	}
+	got = guardHands (p, got, 1, 2); // (blades: a hand whose blade is in the flame, the hand itself not, is spared)
 	// float deep = floor(got / 256);
 	deep = qbi::floor (got / 256.0f);
 	// if(!got)

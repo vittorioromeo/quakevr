@@ -6,6 +6,7 @@
 #include "decls/vr_melee.h"
 #include "decls/vr_carry.h"
 #include "gview/vr_hotblade.h"
+#include "../vr/vr_axestick.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
 
@@ -74,6 +75,7 @@ namespace bi = game::bi;
 // a bayonet on it. The heat is on a record (wi_heat, wi_heat_at, wi_hot_end): a weapon's own, a bayonet's (the loose
 // bayonet's .weaponinst, kept on the gun as .wi_attach_inst while it is fitted: vr_attach.cpp), whatever holds it.
 constexpr float attBayonet = 1.0f; // VR_ATT_BAYONET (vr_attach.qc)
+constexpr float attDagger = 2.0f; // VR_ATT_DAGGER: the dagger put on a gun as its bayonet (daggerattach)
 
 bool keyHeatable (game::Str model)
 {
@@ -85,22 +87,152 @@ bool propHeatable (Ent e)
 	return e && bi::propvalue (e, game::Str::engine ("heatable")) != 0.0f;
 }
 
-// Whether a weapon `wid` (`flags`, record `r`) can be heated: its key, or a bayonet on it.
+// blades: a blade on the gun whose record is `r` (the bayonet, or the dagger as its bayonet): it is what heats.
+bool bladeOnGun (Ent r)
+{
+	QCPP_VM ();
+	return r && r != G->world && (E (r)->wi_attach == attBayonet || E (r)->wi_attach == attDagger);
+}
+
+// Whether a weapon `wid` (`flags`, record `r`) can be heated: its key, or a bayonet (or a dagger) on it.
 bool heatableRec (float wid, float flags, Ent r)
 {
 	QCPP_VM ();
 	if (keyHeatable (qc::WeaponIdToModel (wid, flags)))
 		return true;
-	return r && r != G->world && E (r)->wi_attach == attBayonet;
+	return bladeOnGun (r);
 }
 
-// The record that holds the heat of the weapon whose record is `r`: a fitted bayonet's own record, else `r`.
+// The record that holds the heat of the weapon whose record is `r`: a fitted bayonet's (or dagger's) own record, else
+// `r` (blades: the dagger keeps its heat on and off the gun, as the bayonet does).
 Ent heatRecord (Ent r)
 {
 	QCPP_VM ();
-	if (r && r != G->world && E (r)->wi_attach == attBayonet && E (r)->wi_attach_inst != G->world)
+	if (bladeOnGun (r) && E (r)->wi_attach_inst != G->world)
 		return E (r)->wi_attach_inst;
 	return r;
+}
+
+// blades (his VR note 2026-12-04: "any sort of bladed weapon [...] whether they are in prop form, [...] or I put them on a
+// fire and leave them there, or I hold them in my hand and I put them on a torch, or I hold a torch in my hand and a weapon
+// in the other"): the one heat model. A blade's metal is a few points (axestick::metalPoints: its tip, its blade's middle,
+// its start; an axe's edge), wherever the blade is: in a hand, carried as a prop, lying, stuck, on a gun. Any of them in
+// water quenches it; any of them in a fire (a map flame, a torch held or lying, lava, a lava ball, a flame prop, a burning
+// thing's flames, a flamethrower's) heats it, on its record.
+constexpr int metalMost = 6;
+struct Metal
+{
+	glm::vec3 at[metalMost] {};
+	int n = 0;
+};
+
+// The metal of entity `e`'s blade (a lying or thrown weapon, a carried or lying loose bayonet), else its middle.
+Metal metalOf (Ent e)
+{
+	Metal m;
+	m.n = qvr::axestick::metalPoints (e.ed (), m.at, metalMost);
+	if (m.n == 0)
+	{
+		m.at[0] = (E (e)->absmin + E (e)->absmax) * 0.5f;
+		m.n = 1;
+	}
+	return m;
+}
+
+constexpr float flameNear = 10.0f; // units from a burning thing's flame, a flamethrower's, the metal heats
+constexpr const char* flameClasses[] {"vr_burn_flame", "vr_adflame", "vr_tankflame", "proj_flame"};
+constexpr const char* flameNames[] {"a burning thing's flame", "a flamethrower's flame", "a flamethrower's flame", "a flame"};
+
+// The fire any of `m`'s points is in (VR_HotBlade_FireAt's, then the flames of things burning and of flamethrowers),
+// "" none; `at` where. `wet`: one is in water or slime (quenched: no fire then).
+game::Str fireAtMetal (const Metal& m, bool& wet, glm::vec3& at)
+{
+	QCPP_VM ();
+	wet = false;
+	for (int i = 0; i < m.n; i++)
+	{
+		const float c = bi::pointcontents (m.at[i]);
+		if (c == G->CONTENT_WATER_ || c == G->CONTENT_SLIME_)
+		{
+			wet = true;
+			at = m.at[i];
+			return qstr::empty;
+		}
+	}
+	for (int i = 0; i < m.n; i++)
+	{
+		const game::Str f = qc::VR_HotBlade_FireAt (m.at[i]);
+		if (!QCPP_SEQ (f, qstr::empty))
+		{
+			at = m.at[i];
+			return f;
+		}
+	}
+	for (int k = 0; k < static_cast<int> (sizeof flameClasses / sizeof flameClasses[0]); k++)
+	{
+		for (Ent f = bi::find (G->world, fld::classname, game::Str::engine (flameClasses[k])); f;
+		     f = bi::find (f, fld::classname, game::Str::engine (flameClasses[k])))
+		{
+			for (int i = 0; i < m.n; i++)
+			{
+				if (qbi::vlen (E (f)->origin - m.at[i]) < flameNear)
+				{
+					at = m.at[i];
+					return game::Str::engine (flameNames[k]);
+				}
+			}
+		}
+	}
+	return qstr::empty;
+}
+
+// blades: when each player's hand last had its blade in a fire (VR_HotBlade_HandTick): the burns of map flames and of a
+// torch in the other hand leave that hand alone a moment while it isn't in the fire itself (VR_HotBlade_HandGuarded).
+// Server state, not saved (a moment's).
+constexpr float guardFor = 0.3f; // s after the blade was last found in a fire
+constexpr int guardPlayers = 256;
+float bladeInFireAt[guardPlayers][2] {};
+
+void noteInFire (Ent p, float xHand)
+{
+	QCPP_VM ();
+	const int num = p.ofs () != 0 ? NUM_FOR_EDICT (p.ed ()) : 0;
+	if (num > 0 && num < guardPlayers)
+		bladeInFireAt[num][xHand == G->cVR_OffHand ? 0 : 1] = G->time;
+}
+
+// blades: a blade no hand holds (`t`: a lying, thrown or stuck weapon, a loose bayonet), its heat on record `r`, heated a
+// tick (VR_HOT_TICK) when its metal is in a fire, as one held there is (VR_HotBlade_HandTick's build-up); water quenches it
+// in VR_HotBlade_Lying's glow pass.
+void lyingHeat (Ent t, Ent r, float vol)
+{
+	QCPP_VM ();
+	bool wet = false;
+	glm::vec3 at (0.0f);
+	const game::Str fire = fireAtMetal (metalOf (t), wet, at);
+	if (wet || QCPP_SEQ (fire, qstr::empty))
+		return;
+	if (G->time < E (r)->wi_hot_end)
+	{
+		qc::VR_HotBlade_Heat (r); // (kept full while it is in the fire)
+		return;
+	}
+	const float heatTime = qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_hotblade_heat_time));
+	const float h = qc::VR_HotBlade_BuildUp (r) + G->VR_MELEE_RELOAD_FROM_ / heatTime;
+	if (h >= 1.0f)
+	{
+		qc::VR_HotBlade_Heat (r);
+		bi::dprint (bi::sprintf (game::Str::engine ("hotblade: a blade lying in %s incandescent\n"), fire.bits ()));
+		if (vol > 0.0f)
+			qc::sound (t, G->cVR_OffHand, qstr::vr_blade_hot_wav, vol, G->TRUE_);
+		bi::particle2 (at, glm::vec3 (0.0f, 0.0f, 30.0f), G->AID_LAVA_NAILS_, 10.0f);
+		return;
+	}
+	if (E (r)->wi_heat <= 0.0f)
+		bi::dprint (bi::sprintf (game::Str::engine ("hotblade: a blade lying in %s heating\n"), fire.bits ()));
+	r.set (&qfields::wi_heat, h);
+	r.set (&qfields::wi_heat_at, G->time);
+	G->vr_hot_any_until = qbi::max_ (G->vr_hot_any_until, G->time + heatTime + G->VR_BLADE_FROM_CLUB_);
 }
 
 // A carried heatable prop's record in `p`'s hand (the loose bayonet's .weaponinst), else world.
@@ -418,11 +550,9 @@ void VR_HotBlade_Lying ()
 	int t, r;
 	glm::vec3 mid;
 	// if(time < vr_hot_lying_next || (time > vr_hot_any_until + 2 * VR_HOT_TICK && vr_hot_any_until > 0))
+	// (blades: every tick, hot or not: a cold blade lying in a fire heats; the find loops are over blades alone)
 	t0 = G->time < G->vr_hot_lying_next;
-	if (!QI (t0))
-	{
-		t1 = (G->time > (G->vr_hot_any_until + 0.200000003f)) && (G->vr_hot_any_until > 0.0f);
-	}
+	t1 = 0.0f;
 	if (t0 || t1)
 	{
 		// return;
@@ -450,6 +580,10 @@ void VR_HotBlade_Lying ()
 		r = heatRecord (E (t)->weaponinst).ofs ();
 		// float g = VR_HotBlade_Heatable(t.weapon) ? VR_HotBlade_Glow(r) : 0;
 		t0 = heatableRec (E (t)->weapon, E (t)->weaponflags, E (t)->weaponinst) ? 1.0f : 0.0f;
+		if (QI (t0) && r != G->world.ofs ())
+		{
+			lyingHeat (Ent (t), Ent (r), vol); // (blades: lying, thrown, stuck in a fire: it heats)
+		}
 		if (QI (t0))
 		{
 			t0 = qc::VR_HotBlade_Glow (Ent (r));
@@ -506,6 +640,8 @@ void VR_HotBlade_Lying ()
 	{
 		frame.loop ();
 		const Ent br = E (b)->weaponinst;
+		if (br != G->world && E (b)->carry_player == G->world)
+			lyingHeat (b, br, vol); // (blades: one carried heats in its hand's tick, VR_HotBlade_HandTick)
 		const float bg = br != G->world ? qc::VR_HotBlade_Glow (br) : 0.0f;
 		b.set (&qfields::vr_hot_glow, bg);
 		if (bg <= 0.0f || !qbi::cvar_hget (G->cvarh_vr_hotblade_quench))
@@ -559,7 +695,22 @@ void VR_HotBlade_HandTick (Ent self, float xHand, float dt)
 			// (a bayonet on the gun without its own record: an older save's, a level's carry-over: one made now)
 			Ent (r).set (&qfields::wi_attach_inst, qc::WeaponInst_New (0.0f));
 		}
-		at = qc::VR_Attach_MuzzleOf (self, xHand);
+		// blades: the attachment's metal (its tip, its blade's start and middle, where the gun holds it), not only the
+		// muzzle: a bayonet's tip in the torch heats it as a held dagger's does
+		Metal m;
+		const float kind = E (Ent (r))->wi_attach;
+		m.at[0] = qc::VR_Attach_HandPoint (self, xHand, kind, 2.0f);
+		m.at[1] = qc::VR_Attach_HandPoint (self, xHand, kind, 3.0f);
+		m.at[2] = (m.at[0] + m.at[1]) * 0.5f;
+		m.n = 3;
+		if (qveq (m.at[0], glm::vec3 (0.0f)))
+		{
+			m.at[0] = qc::VR_Attach_MuzzleOf (self, xHand);
+			m.n = 1;
+		}
+		bool w = false;
+		fire = fireAtMetal (m, w, at).id ();
+		wet = w ? G->TRUE_ : 0.0f;
 		r = heatRecord (Ent (r)).ofs ();
 	}
 	else if (r == G->world.ofs () || !keyHeatable (qc::WeaponIdToModel (wid, flags)))
@@ -569,18 +720,17 @@ void VR_HotBlade_HandTick (Ent self, float xHand, float dt)
 		{
 			return;
 		}
-		const Ent carried = qc::VR_Carry_Held (self, xHand);
-		at = (E (carried)->absmin + E (carried)->absmax) * 0.5f;
+		// blades: a carried blade's metal (the loose bayonet's tip, its blade), not its middle: in the palm its middle is
+		// by the fist, and the hand burned before the blade heated (his VR note 2026-12-04)
+		bool w = false;
+		fire = fireAtMetal (metalOf (qc::VR_Carry_Held (self, xHand)), w, at).id ();
+		wet = w ? G->TRUE_ : 0.0f;
 		r = cr.ofs ();
 	}
 	else
 	{
 		goto edges;
 	}
-	// (one point, `at`: in water, or in a fire)
-	c = bi::pointcontents (at);
-	wet = (c == G->CONTENT_WATER_) || (c == G->CONTENT_SLIME_) ? G->TRUE_ : 0.0f;
-	fire = wet != 0.0f ? qstr::empty.id () : qc::VR_HotBlade_FireAt (at).id ();
 	goto heat;
 edges:
 	// entity b = VR_Blow(xHand);
@@ -699,6 +849,7 @@ heat:
 		// return;
 		return;
 	}
+	noteInFire (self, xHand); // (blades: the hand spared a moment while its blade is in the fire and it isn't)
 	// if(time < r.wi_hot_end)
 	if (G->time < E (r)->wi_hot_end)
 	{
@@ -815,35 +966,35 @@ void VR_HotBlade_Hud (Ent self)
 	// float hud = 0;
 	hud = 0.0f;
 	// if(VR_HotBlade_Heatable(self.weapon2))
-	t0 = qc::VR_HotBlade_Heatable (self->weapon2) != 0.0f;
-	if (QI (t0))
+	// (blades: every hand's and holster's weapon by its heat record: a gun's fitted bayonet or dagger glows too, the
+	// client drawing it on the attachment, vr/vr_hotblade.cpp glowOf; a record never heated is cold)
+	if (heatableRec (self->weapon2, self->weaponflags2, self->weaponinst2))
 	{
 		// hud = VR_HotBlade_Level(self.weaponinst2, 255);
-		hud = qc::VR_HotBlade_Level (self->weaponinst2, 255.0f);
+		hud = qc::VR_HotBlade_Level (heatRecord (self->weaponinst2), 255.0f);
 	}
 	// if(VR_HotBlade_Heatable(self.weapon))
-	t0 = qc::VR_HotBlade_Heatable (self->weapon) != 0.0f;
-	if (QI (t0))
+	if (heatableRec (self->weapon, self->weaponflags, self->weaponinst))
 	{
 		// hud = hud + 256 * VR_HotBlade_Level(self.weaponinst, 255);
-		t0 = 256.0f * qc::VR_HotBlade_Level (self->weaponinst, 255.0f);
+		t0 = 256.0f * qc::VR_HotBlade_Level (heatRecord (self->weaponinst), 255.0f);
 		hud = hud + t0;
 	}
 	// self.vr_hot_hud = hud;
 	self.set (&qfields::vr_hot_hud, hud);
 	// self.vr_hot_hud2 = VR_HotBlade_Level(self.holsterweaponinst0, 15) + 16 * VR_HotBlade_Level(self.holsterweaponinst1, 15) +
-	t0 = qc::VR_HotBlade_Level (self->holsterweaponinst0, 15.0f);
-	t1 = 16.0f * qc::VR_HotBlade_Level (self->holsterweaponinst1, 15.0f);
+	t0 = qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst0), 15.0f);
+	t1 = 16.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst1), 15.0f);
 	t0 = t0 + t1;
 	// 256 * VR_HotBlade_Level(self.holsterweaponinst2, 15) + 4096 * VR_HotBlade_Level(self.holsterweaponinst3, 15) +
-	t1 = 256.0f * qc::VR_HotBlade_Level (self->holsterweaponinst2, 15.0f);
+	t1 = 256.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst2), 15.0f);
 	t0 = t0 + t1;
-	t1 = 4096.0f * qc::VR_HotBlade_Level (self->holsterweaponinst3, 15.0f);
+	t1 = 4096.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst3), 15.0f);
 	t0 = t0 + t1;
 	// 65536 * VR_HotBlade_Level(self.holsterweaponinst4, 15) + 1048576 * VR_HotBlade_Level(self.holsterweaponinst5, 15);
-	t1 = 65536.0f * qc::VR_HotBlade_Level (self->holsterweaponinst4, 15.0f);
+	t1 = 65536.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst4), 15.0f);
 	t0 = t0 + t1;
-	t1 = 1048576.0f * qc::VR_HotBlade_Level (self->holsterweaponinst5, 15.0f);
+	t1 = 1048576.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst5), 15.0f);
 	t0 = t0 + t1;
 	self.set (&qfields::vr_hot_hud2, t0);
 	// };
@@ -906,6 +1057,36 @@ void VR_HotBlade_Frame (Ent self)
 	// VR_HotBlade_Hud();
 	qc::VR_HotBlade_Hud (self);
 	// };
+}
+
+// blades (his VR note 2026-12-04: "My hand always gets burned first and the bayonet doesn't seem to react to the fire"):
+// whether a flame touching `p`'s hand `xHand` leaves it alone now: its blade was in a fire within guardFor (its hand
+// tick found it there) and the hand itself is not in one (VR_HotBlade_FireAt at the hand: the same fire the blade's
+// metal is tested by). vr_burning.cpp's map flames and a torch in the other hand ask.
+float VR_HotBlade_HandGuarded (Ent p, float xHand)
+{
+	QCPP_VM ();
+	const int num = p.ofs () != 0 ? NUM_FOR_EDICT (p.ed ()) : 0;
+	if (num <= 0 || num >= guardPlayers || !qbi::cvar_hget (G->cvarh_vr_hotblade))
+		return 0.0f;
+	const float at = bladeInFireAt[num][xHand == G->cVR_OffHand ? 0 : 1];
+	if (at <= 0.0f || G->time < at || G->time > at + guardFor)
+		return 0.0f;
+	// (in the fire itself: the hand's point and every point handDeep units round it level are; FireAt's flames are
+	// generous, a short blade's fist by its edge counted in)
+	const glm::vec3 hand = xHand == G->cVR_OffHand ? E (p)->offhandpos : E (p)->handpos;
+	constexpr float handDeep = 3.0f;
+	const glm::vec3 round[] {glm::vec3 (0.0f),
+	                         glm::vec3 (handDeep, 0.0f, 0.0f),
+	                         glm::vec3 (-handDeep, 0.0f, 0.0f),
+	                         glm::vec3 (0.0f, handDeep, 0.0f),
+	                         glm::vec3 (0.0f, -handDeep, 0.0f)};
+	for (const glm::vec3& d : round)
+	{
+		if (QCPP_SEQ (qc::VR_HotBlade_FireAt (hand + d), qstr::empty))
+			return 1.0f; // (not deep in it: spared)
+	}
+	return 0.0f;
 }
 
 // vr_hotblade.qc:394
