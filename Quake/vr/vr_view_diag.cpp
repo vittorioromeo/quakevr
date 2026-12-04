@@ -1524,6 +1524,31 @@ bool drawnGripChannel(int hand, glm::vec3& centre, glm::vec3& dir)
     return true;
 }
 
+bool drawnGrip(int hand, DrawnGrip& out)
+{
+    if ((hand != 0 && hand != 1) || !rigHands()[hand].drawn)
+    {
+        return false;
+    }
+    const RigHand& rh = rigHands()[hand];
+    static_assert(handrig::FingerCount == 5 && handrig::jointsPerFinger == 3);
+    for (int f = 0; f < handrig::FingerCount; f++)
+    {
+        for (int j = 0; j < handrig::jointsPerFinger; j++)
+        {
+            out.curl[f][j] = rh.pose.curl[f][j];
+        }
+    }
+    out.thumb = rh.pose.metacarpal;
+    out.held  = rh.held.shape != nullptr;
+    if (out.held)
+    {
+        out.heldAt = glm::vec3{rh.held.toWorld[3]};
+        out.heldUp = glm::normalize(glm::vec3{rh.held.toWorld[2]});
+    }
+    return true;
+}
+
 bool drawnHandSurface(int hand, za::Vector<glm::vec4>& out, za::Vector<HandPart>* parts)
 {
     out.clear();
