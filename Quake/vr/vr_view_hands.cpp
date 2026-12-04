@@ -6613,7 +6613,7 @@ struct SubjectHands
     glm::mat3        wholeTurn[2]{glm::mat3{1.f}, glm::mat3{1.f}};
 };
 // seat-shared: each player's, by player (not a seat's)
-SubjectHands subjectHands[MAX_SCOREBOARD + 1];
+SubjectHands subjectHands[view::demoHandsKey + 1]; // (and the calibration figure's: vr_caldemo.cpp)
 
 // The local player's state and `o`'s exchanged (the same call puts them back).
 void swapSubject(SubjectHands& o)
@@ -6646,7 +6646,7 @@ void view::solveHands(int                player,
                       const VrDrawnHand* placed)
 {
     out[0] = out[1] = VrDrawnHand{};
-    if (player < 1 || player > MAX_SCOREBOARD)
+    if (player < 1 || player > view::demoHandsKey)
     {
         return;
     }

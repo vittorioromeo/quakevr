@@ -31,6 +31,11 @@
                   "trigger, hold it 3 seconds (B/Y skips one, the menu stops). The head and both controllers go to "
                   "quakevr/poserec/<date>.txt with your floor, heights and body measurements, to improve lying and "
                   "crouch detection."),
+        command("Calibration Figure: Floor", "vr_caldemo floor")
+            .help("vr_caldemo floor (a debugging tool): the calibration's demonstration figure (your body holding "
+                  "controllers) in front of you, showing Floor Calibration's touch in a loop; vr_caldemo stand, 0..6 (Body "
+                  "Calibration's poses) or off from the console. The next button hides it."),
+        command("Calibration Figure: Off", "vr_caldemo off").help("Hides the calibration figure the button above showed."),
         toggle("Voice Notes", vr_notes)
             .help("Raise your off hand to your mouth and hold Y to record a note, with a screenshot and where you are; they go to "
                   "quakevr/notes. On the flat screen (or any keyboard) hold M (Voice note, Key Bindings). Each note says "
