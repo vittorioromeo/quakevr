@@ -107,6 +107,7 @@ struct TiltTest
     glm::vec3      home{0.f};  // where he started (each kick's grunt spawned from there)
     float          homeYaw{0.f};
     float          shareWas{0.4f};
+    float          stompWas{0.f};
     Result         results[6];
     testkit::Tally tally;
 };
@@ -314,7 +315,7 @@ void finish()
     check(a.legSeen && za::abs(a.legYaw) < 10.f, "the tilted kick's leg still goes straight ahead");
     check(j.jump && j.tilt > 0.f, "the jumping kick looking down is tilted down too");
     Con_Printf("flat_kick_tilt_test: jumping kick at the downed grunt: hits %d\n", j.hits);
-    Cbuf_AddText(va("vr_flat_orbit\nvr_flat_kick_tilt_share %g\n", t.shareWas));
+    Cbuf_AddText(va("vr_flat_orbit\nvr_flat_kick_tilt_share %g\nvr_flat_kick_stomp_pitch %g\n", t.shareWas, t.stompWas));
     t.tally.verdict("flat_kick_tilt_test");
     t.on = false;
 }
@@ -545,6 +546,10 @@ void tiltTest_f()
     tt.on       = true;
     tt.shots    = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
     tt.shareWas = vr_flat_kick_tilt_share.value;
+    tt.stompWas = vr_flat_kick_stomp_pitch.value;
+    // (testdebt2: the front kick's tilt measured: looking down at a downed grunt past vr_flat_kick_stomp_pitch is a
+    // stomp since kickstomp (no kick counted: kick 0 timed out), so no stomp for the test's run, put back at its end)
+    Cbuf_AddText("vr_flat_kick_stomp_pitch 90\n");
     Con_Printf("flat_kick_tilt_test: started\n");
 }
 

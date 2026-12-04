@@ -781,14 +781,16 @@ void netHands(VrDrawnHand out[2]);
 // (`model`: model_precache indices, 0 an empty hand; `frame`), written as netHands writes yours (world). His own
 // drawing state (his hands' fit eased from frame to frame) is kept per player entity `player`, swapped in for it.
 // `placed` (may be null): each hand's weapon where the server placed it (its avatar's weaponOrigin, weaponAngles with
-// weaponBit: placeHeld's, bots3), drawn there and the hand fitted to it.
-void solveHands(int                player,
-                const glm::vec3    pos[2],
-                const glm::vec3    rot[2],
-                const int          model[2],
-                const int          frame[2],
-                VrDrawnHand        out[2],
-                const VrDrawnHand* placed = nullptr);
+// weaponBit: placeHeld's, bots3), drawn there and the hand fitted to it. `player` may also be demoHandsKey: the
+// calibration's demonstration figure's hands (vr_caldemo.cpp; no player's).
+inline constexpr int demoHandsKey = MAX_SCOREBOARD + 1;
+void                 solveHands(int                player,
+                                const glm::vec3    pos[2],
+                                const glm::vec3    rot[2],
+                                const int          model[2],
+                                const int          frame[2],
+                                VrDrawnHand        out[2],
+                                const VrDrawnHand* placed = nullptr);
 // The weapon `model` in another player's hand `hand` (0 off: drawn mirrored, 1 main) at `pos`, `rot` (world; the hands'
 // angles), placed as setupWeapon places another's (the weapon's angle and model offsets, no reverse grip, no carry):
 // its entity's origin and angles (the pitch as entities have it), its muzzle and its hotspots (world; a blade hotspot's

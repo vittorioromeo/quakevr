@@ -145,6 +145,7 @@
 #include "vr_meleeshow.hpp"
 #include "vr_nailslide.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_caldemo.hpp"
 #include "vr_seat.hpp"
 #include "vr_seated.hpp"
 #include "vr_ragtool.hpp"
@@ -5824,6 +5825,11 @@ int viewLookOf(const entity_t* e, SkinLook& look)
     {
         look = ownLook();
         return kind;
+    }
+    if (const int demo = caldemo::lookKind(e))
+    {
+        look = ownLook(); // (the calibration figure: your own body)
+        return demo;
     }
     return mpavatar::lookOf(e, look); // (another player's hands and body: his own look)
 }
