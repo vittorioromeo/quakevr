@@ -40,4 +40,7 @@ void registerCommands();
 // Casings in the world (vr_memstats).
 [[nodiscard]] int liveCount();
 
+// propguns2: casings thrown out of guns not in a hand (a revolver prop's ejector) since the game started (test 88).
+[[nodiscard]] int gunCasingsThrown();
+
 } // namespace qvr::shells
