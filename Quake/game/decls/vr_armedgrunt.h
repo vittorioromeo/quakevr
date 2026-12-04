@@ -331,11 +331,16 @@ struct AgAmmoSyncStats
 {
 	int reloadFirst; // guns taken up empty, reloaded first (rounds for them)
 	int spurned; // ... thrown away at once (none)
+	int dropKnown; // agdrop: guns an armed humanoid let go of empty, with nothing to load them with (it knows)
+	int witnessKnown; // ... monsters in sight of such a drop (they know too)
 };
 extern AgAmmoSyncStats agAmmoSyncStats;
 void VR_AG_TakeDone (game::Ent g); // (a take's last frame: reload first, throw away, or on)
-float VR_AG_Spurned (game::Ent g, game::Ent w); // (w: a weapon lying whose record g threw away empty: never taken again)
+float VR_AG_Spurned (game::Ent g, game::Ent w); // (w: a weapon lying whose record g knows empty: not taken while so)
+void VR_AG_SpurnNote (game::Ent g, game::Ent inst); // (agdrop: g knows the gun of record inst empty)
+void VR_AG_SpurnDrop (game::Ent g, game::Ent p); // (agdrop: g drops its held p empty: it and monsters in sight know)
 void VR_AGAS_Frame (); // (vr_ammosync_test.cpp: hand-written, vr_agrunt_test 278)
+void VR_AGDrop_Frame (); // (vr_agdrop_test.cpp: hand-written, vr_agrunt_test 279)
 // altammo (vr_armedgrunt_altammo.cpp): an armed humanoid spawning with its weapon's alternative ammo by a chance.
 struct AltAmmoStats
 {
