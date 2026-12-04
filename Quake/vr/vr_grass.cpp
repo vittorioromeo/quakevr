@@ -34,6 +34,8 @@
 #include "vr_box3d.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_geom.hpp"
+#include "vr_main.hpp"
+#include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
 
@@ -119,22 +121,42 @@ struct RawEmitter
     float     dist2{0.f};
 };
 
+// A matched texture's tally for vr_grass_info (the names the scan matched, with their surface and blade counts).
+struct MatchedTexture
+{
+    const texture_t* tex{nullptr};
+    za::U32          surfaces{0};
+    za::U32          blades{0};
+    bool             underwaterOnly{false};
+};
+
 struct GrassState
 {
-    GLuint                 vbo{0};
-    za::Vector<GrassChunk> chunks;
-    za::U32                totalInstances{0};
-    za::U32                underwaterInstances{0};
-    za::U32                matchedSurfaces{0};
-    za::U32                rejectedSlopeSurfaces{0};
-    glm::vec3              sampleLandPos{0.f};
-    glm::vec3              sampleWaterPos{0.f};
-    bool                   hasLandSample{false};
-    bool                   hasWaterSample{false};
-    double                 lastBuildMs{0.0};
-    const qmodel_t*        builtModel{nullptr};
-    float                  builtDensity{-1.f};
-    za::String             builtMapName;
+    GLuint                     vbo{0};
+    int                        liveBuffers{0}; // GL buffers made minus deleted (vr_grass_test: never above 1)
+    za::Vector<GrassChunk>     chunks;
+    za::U32                    totalInstances{0};
+    za::U32                    underwaterInstances{0};
+    za::U32                    matchedSurfaces{0};
+    za::U32                    rejectedSlopeSurfaces{0};
+    za::Vector<MatchedTexture> matchedTextures;
+    glm::vec3                  sampleLandPos{0.f};
+    glm::vec3                  sampleWaterPos{0.f};
+    bool                       hasLandSample{false};
+    bool                       hasWaterSample{false};
+    double                     lastBuildMs{0.0};
+    const qmodel_t*            builtModel{nullptr};
+    int                        builtWorldGen{-1};
+    float                      builtDensity{-1.f};
+    za::String                 builtMapName;
+    int                        builds{0};
+
+    // vr_grass_test: the built blades kept on the CPU (with their surface) while a test runs, to check each one.
+    bool                      keepCpuCopy{false};
+    za::Vector<GrassInstance> cpuInstances;
+    za::Vector<int>           cpuSurfaces;
+    za::Vector<RawEmitter>    emitters;     // this frame's bend emitters (kept: no allocation a frame)
+    za::U32                   drawCalls{0}; // grass::draw calls that reached the draw (vr_grass_test: none while off)
 
     za::Array<Impulse, MAX_IMPULSES> impulses{};
     int                              impulseCount{0};
@@ -423,8 +445,15 @@ void releaseGpuBuffers()
     {
         GL_DeleteBuffersFunc(1, &state.vbo);
         state.vbo = 0;
+        --state.liveBuffers;
     }
     state.chunks.clear();
+    state.chunks.shrinkToFit();
+    state.matchedTextures.clear();
+    state.cpuInstances.clear();
+    state.cpuSurfaces.clear();
+    state.lastDrawnChunks       = 0;
+    state.lastDrawnInstances    = 0;
     state.totalInstances        = 0;
     state.underwaterInstances   = 0;
     state.matchedSurfaces       = 0;
@@ -457,8 +486,10 @@ void buildForWorld(const qmodel_t* model)
 
     const float density = za::clamp(vr_grass_density.value, 0.2f, 2.5f);
     state.builtModel    = model;
+    state.builtWorldGen = worldGeneration();
     state.builtDensity  = density;
     state.builtMapName  = (model && model->name[0]) ? za::String{model->name} : za::String{};
+    ++state.builds;
 
     if (!model || model->type != mod_brush || !model->surfaces || model->numsurfaces <= 0)
     {
@@ -472,12 +503,16 @@ void buildForWorld(const qmodel_t* model)
         int         surfIdx{0};
         SurfaceKind kind{SurfaceKind::None};
         float       area{0.f};
+        int         texSlot{-1}; // its state.matchedTextures entry
     };
     za::Vector<CandidateSurface> candidates;
     za::Vector<glm::vec3>        poly;
     double                       totalWeightedArea = 0.0;
 
-    for (int i = 0; i < model->numsurfaces; ++i)
+    // The world's own faces only (not its brush entities': doors, lifts and func_walls move or vanish).
+    const int firstSurf = za::max(model->firstmodelsurface, 0);
+    const int lastSurf  = za::min(firstSurf + model->nummodelsurfaces, model->numsurfaces);
+    for (int i = firstSurf; i < lastSurf; ++i)
     {
         const msurface_t* surf = &model->surfaces[i];
         if (surf->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWTILED | SURF_DRAWBACKGROUND))
@@ -520,7 +555,22 @@ void buildForWorld(const qmodel_t* model)
         }
         const float weight = (kind == SurfaceKind::UnderwaterOnly) ? UNDERWATER_SEABED_DENSITY_SCALE : 1.f;
         totalWeightedArea += static_cast<double>(area) * static_cast<double>(weight);
-        candidates.pushBack(CandidateSurface{i, kind, area});
+        int texSlot = -1;
+        for (za::SizeT m = 0; m < state.matchedTextures.size(); ++m)
+        {
+            if (state.matchedTextures[m].tex == tx)
+            {
+                texSlot = static_cast<int>(m);
+                break;
+            }
+        }
+        if (texSlot < 0)
+        {
+            texSlot = static_cast<int>(state.matchedTextures.size());
+            state.matchedTextures.pushBack(MatchedTexture{tx, 0, 0, kind == SurfaceKind::UnderwaterOnly});
+        }
+        ++state.matchedTextures[static_cast<za::SizeT>(texSlot)].surfaces;
+        candidates.pushBack(CandidateSurface{i, kind, area, texSlot});
     }
 
     state.matchedSurfaces = static_cast<za::U32>(candidates.size());
@@ -536,9 +586,14 @@ void buildForWorld(const qmodel_t* model)
                                      : 1.f;
 
     // Pass 2: deterministically scatter blades across eligible floor triangles and bucket into 256x256 XY chunks.
-    ankerl::unordered_dense::map<ChunkKey, za::Vector<GrassInstance>, ChunkKeyHash> buckets;
-    za::U32                                                                         generated  = 0;
-    za::U32                                                                         underwater = 0;
+    struct BuiltBlade
+    {
+        GrassInstance inst;
+        int           surf{0};
+    };
+    ankerl::unordered_dense::map<ChunkKey, za::Vector<BuiltBlade>, ChunkKeyHash> buckets;
+    za::U32                                                                      generated  = 0;
+    za::U32                                                                      underwater = 0;
 
     for (const CandidateSurface& cand : candidates)
     {
@@ -668,7 +723,8 @@ void buildForWorld(const qmodel_t* model)
                     static_cast<za::I32>(za::floor(pos.x / CHUNK_SIZE)),
                     static_cast<za::I32>(za::floor(pos.y / CHUNK_SIZE)),
                 };
-                buckets[ck].pushBack(inst);
+                buckets[ck].pushBack(BuiltBlade{inst, cand.surfIdx});
+                ++state.matchedTextures[static_cast<za::SizeT>(cand.texSlot)].blades;
                 ++generated;
                 if (isWater)
                 {
@@ -710,18 +766,25 @@ void buildForWorld(const qmodel_t* model)
         chunk.count = static_cast<za::U32>(list.size());
         chunk.mins  = glm::vec3{1e9f};
         chunk.maxs  = glm::vec3{-1e9f};
-        for (const GrassInstance& inst : list)
+        for (const BuiltBlade& blade : list)
         {
-            const glm::vec3 p{inst.posHeight.x, inst.posHeight.y, inst.posHeight.z};
-            const float     pad = inst.posHeight.w * 2.0f + 8.f;
-            chunk.mins          = glm::min(chunk.mins, p - glm::vec3{pad, pad, 4.f});
-            chunk.maxs          = glm::max(chunk.maxs, p + glm::vec3{pad, pad, pad});
+            const GrassInstance& inst = blade.inst;
+            const glm::vec3      p{inst.posHeight.x, inst.posHeight.y, inst.posHeight.z};
+            // (the tallest blade, height x2 at vr_grass_height 2, bent over: its reach)
+            const float pad = inst.posHeight.w * 2.0f + 8.f;
+            chunk.mins      = glm::min(chunk.mins, p - glm::vec3{pad, pad, 4.f});
+            chunk.maxs      = glm::max(chunk.maxs, p + glm::vec3{pad, pad, pad});
             packed.pushBack(inst);
+            if (state.keepCpuCopy)
+            {
+                state.cpuSurfaces.pushBack(blade.surf);
+            }
         }
         state.chunks.pushBack(chunk);
     }
 
     GL_GenBuffersFunc(1, &state.vbo);
+    ++state.liveBuffers;
     GL_BindBuffer(GL_ARRAY_BUFFER, state.vbo);
     GL_BufferDataFunc(GL_ARRAY_BUFFER,
                       static_cast<GLsizeiptr>(packed.size() * sizeof(GrassInstance)),
@@ -732,6 +795,10 @@ void buildForWorld(const qmodel_t* model)
     state.totalInstances      = static_cast<za::U32>(packed.size());
     state.underwaterInstances = underwater;
     state.lastBuildMs         = (Sys_DoubleTime() - t0) * 1000.0;
+    if (state.keepCpuCopy)
+    {
+        state.cpuInstances = static_cast<za::Vector<GrassInstance>&&>(packed);
+    }
 
     Con_DPrintf("vr_grass: built %u instances (%u underwater) across %zu chunks from %u surfaces (%u steep/wall rejected) in %.1f ms\n",
                 state.totalInstances,
@@ -810,10 +877,10 @@ void updateFrameUbo()
     ubo.params2   = glm::vec4{0.f, interact ? 1.f : 0.f, 0.f, 0.f};
 
     // Collect nearest active bend emitters (players, monsters, projectiles, Box3D props, ragdoll limbs, wake trail)
-    za::Vector<RawEmitter> emitters;
+    za::Vector<RawEmitter>& emitters = state.emitters;
+    emitters.clear();
     if (interact)
     {
-        emitters.reserve(96);
         auto pushEmitter = [&](const glm::vec3& pos, const glm::vec3& vel, float radius, float strength)
         {
             const glm::vec3 d  = pos - camPos;
@@ -966,13 +1033,14 @@ void updateFrameUbo()
 void info_f()
 {
     Con_Printf(
-        "vr_grass_info: enabled=%d map=%s chunks=%zu instances=%u (underwater=%u) surfaces=%u (slope_rejected=%u) "
-        "build=%.2fms emitters=%d impulses=%d last_draw=%d chunks / %u instances (%.3fms)\n",
+        "vr_grass_info: enabled=%d map=%s chunks=%zu instances=%u (underwater=%u) vbo_bytes=%zu surfaces=%u "
+        "(slope_rejected=%u) build=%.2fms emitters=%d impulses=%d last_draw=%d chunks / %u instances (%.3fms)\n",
         vr_grass.value != 0.f ? 1 : 0,
         state.builtMapName.empty() ? "<none>" : state.builtMapName.cStr(),
         static_cast<size_t>(state.chunks.size()),
         state.totalInstances,
         state.underwaterInstances,
+        static_cast<size_t>(state.vbo ? state.totalInstances * sizeof(GrassInstance) : 0),
         state.matchedSurfaces,
         state.rejectedSlopeSurfaces,
         state.lastBuildMs,
@@ -981,6 +1049,14 @@ void info_f()
         state.lastDrawnChunks,
         state.lastDrawnInstances,
         state.lastDrawMs);
+    for (const MatchedTexture& m : state.matchedTextures)
+    {
+        Con_Printf("vr_grass_info:   texture %s: %u surfaces, %u blades%s\n",
+                   m.tex ? m.tex->name : "?",
+                   m.surfaces,
+                   m.blades,
+                   m.underwaterOnly ? " (underwater only)" : "");
+    }
     if (state.hasLandSample)
     {
         Con_Printf("vr_grass_info: sample_land=(%.0f %.0f %.0f)\n",
@@ -997,80 +1073,448 @@ void info_f()
     }
 }
 
-void test_f()
+// The shader's interactive bend (grass_vertex_shader's emitter and impulse loops) on the CPU, from this frame's
+// uniform block: vr_grass_test checks the blades by the player bend and the far ones do not.
+[[nodiscard]] float smoothstep01(const float e0, const float e1, const float x)
 {
-    testkit::Tally tally;
+    const float t = za::clamp((x - e0) / (e1 - e0), 0.f, 1.f);
+    return t * t * (3.f - 2.f * t);
+}
 
-    // 1. Shader program compiled
-    tally.check(glprogs.grass != 0, "grass shader program created (glprogs.grass != 0)");
-
-    // 2. Texture classification rules (land grass, underwater floor, strict exclusions)
-    tally.check(classifyTextureName("ground1_6") == SurfaceKind::LandGrass, "ground1_6 classified as LandGrass");
-    tally.check(classifyTextureName("moss_floor01") == SurfaceKind::LandGrass, "moss_floor01 classified as LandGrass");
-    tally.check(classifyTextureName("grass_meadow") == SurfaceKind::LandGrass, "grass_meadow classified as LandGrass");
-    tally.check(classifyTextureName("sand_bed") == SurfaceKind::UnderwaterOnly, "sand_bed classified as UnderwaterOnly");
-    tally.check(classifyTextureName("metal1_1") == SurfaceKind::None, "metal1_1 excluded");
-    tally.check(classifyTextureName("*water0") == SurfaceKind::None, "*water0 excluded");
-    tally.check(classifyTextureName("trigger") == SurfaceKind::None, "trigger excluded");
-    tally.check(classifyTextureName("clip") == SurfaceKind::None, "clip excluded");
-
-    // 3. World build & slope exclusion verification
-    if (cl.worldmodel)
+[[nodiscard]] float interactiveBend(const glm::vec3& root, const bool withImpulses)
+{
+    const GrassUbo& u = state.ubo;
+    glm::vec2       bend{0.f};
+    const int       numEmitters = static_cast<int>(u.params1.z + 0.5f);
+    for (int i = 0; i < numEmitters; ++i)
     {
-        if (state.builtModel != cl.worldmodel)
+        const glm::vec4 er  = u.emitterPosRad[i];
+        const glm::vec3 d   = root - glm::vec3{er};
+        const float     rad = er.w;
+        if (d.z > rad * 1.1f || d.z < -rad * 1.6f)
         {
-            buildForWorld(cl.worldmodel);
+            continue;
         }
-        tally.check(state.builtModel == cl.worldmodel, "built for active cl.worldmodel");
-        tally.check(state.lastBuildMs < 500.0, va("build time reasonable (%.1f ms)", state.lastBuildMs));
+        const float distXY = glm::length(glm::vec2{d});
+        if (distXY >= rad)
+        {
+            continue;
+        }
+        const float     falloff = 1.f - smoothstep01(0.f, rad, distXY);
+        const glm::vec2 dir     = distXY > 0.01f ? glm::vec2{d} / distXY : glm::vec2{1.f, 0.f};
+        bend += dir * (falloff * u.emitterVelStr[i].w * 1.55f);
+    }
+    const int numImpulses = withImpulses ? static_cast<int>(u.params1.w + 0.5f) : 0;
+    for (int i = 0; i < numImpulses; ++i)
+    {
+        const glm::vec4 ip = u.impulsePosRad[i];
+        const glm::vec4 ii = u.impulseInfo[i];
+        const glm::vec3 d  = root - glm::vec3{ip};
+        if (za::fabs(d.z) > ii.x * 0.85f)
+        {
+            continue;
+        }
+        const float distXY = glm::length(glm::vec2{d});
+        if (distXY > ii.x)
+        {
+            continue;
+        }
+        const float     ring = 1.f - smoothstep01(0.f, ii.z, za::fabs(distXY - ip.w));
+        const float     env  = 1.f - smoothstep01(0.f, ii.x, distXY);
+        const glm::vec2 dir  = distXY > 0.01f ? glm::vec2{d} / distXY : glm::vec2{1.f, 0.f};
+        bend += dir * (ring * env * ii.y * 1.85f * 0.5f); // (the spring's minimum, 0.5)
+    }
+    return glm::length(bend);
+}
 
-        // Verify zero grass blades exist on steep/vertical surfaces (normal.z < MIN_FLOOR_NORMAL_Z)
-        bool allNormalsValid = true;
-        if (state.matchedSurfaces > 0)
+// vr_grass_test / vr_grass_scan: a sequence of maps, each step run once its map is in and drawn a few frames.
+enum class TestKind : za::U8
+{
+    None,
+    Test,
+    Scan,
+};
+
+enum class TestPhase : za::U8
+{
+    LoadMap, // the map command sent: waiting for the signon and a few drawn frames
+    Placed,  // (grass map) setpos onto a blade: waiting for the player there
+    Blast,   // (grass map) an impulse at the feet: checked next frame
+    TurnOff, // vr_grass 0: waiting two frames
+    TurnOn,  // vr_grass 1: waiting for the rebuild
+    Done,
+};
+
+constexpr int TEST_SETTLE_FRAMES = 4;    // drawn frames after the signon before a map's checks (the prewarm, a draw)
+constexpr int TEST_GIVE_UP       = 3000; // frames any one step may wait (a safety net: reported as "timed out")
+
+struct GrassTest
+{
+    TestKind               kind{TestKind::None};
+    TestPhase              phase{TestPhase::LoadMap};
+    za::Vector<za::String> maps;
+    za::Vector<za::U8>     expectGrass;
+    za::SizeT              mapIdx{0};
+    int                    frames{0};  // frames this step has waited
+    int                    settled{0}; // frames drawn in game since the step's condition began to hold
+    testkit::Tally         tally;
+    za::U32                firstGrassCount{0};
+    glm::vec3              target{0.f};
+    float                  savedGrass{1.f};
+};
+
+// seat-shared: one test at a time, the local game's (it loads maps).
+GrassTest grassTest;
+
+constexpr const char* TEST_NAME = "vr_grass_test";
+
+void testCheck(const bool ok, const char* what)
+{
+    grassTest.tally.check(ok, TEST_NAME, what);
+    if (ok)
+    {
+        Con_Printf("%s: PASS %s\n", TEST_NAME, what);
+    }
+}
+
+void testStartMap()
+{
+    grassTest.phase   = TestPhase::LoadMap;
+    grassTest.frames  = 0;
+    grassTest.settled = 0;
+    Cbuf_AddText(va("map %s\n", grassTest.maps[grassTest.mapIdx].cStr()));
+}
+
+void testFinish()
+{
+    state.keepCpuCopy = false;
+    state.cpuInstances.clear();
+    state.cpuSurfaces.clear();
+    if (grassTest.kind == TestKind::Test)
+    {
+        grassTest.tally.verdict(TEST_NAME);
+    }
+    else
+    {
+        Con_Printf("vr_grass_scan: done, %d maps\n", static_cast<int>(grassTest.maps.size()));
+    }
+    grassTest.kind  = TestKind::None;
+    grassTest.phase = TestPhase::Done;
+}
+
+// Every built blade checked against the rules of the scan: a world face, a floor (normal.z >= MIN_FLOOR_NORMAL_Z) of a
+// matched texture, never sky or liquid, its root's leaf not solid, lava, slime or sky; kelp exactly where it is water.
+void testCheckBlades(const char* map)
+{
+    const qmodel_t* model    = cl.worldmodel;
+    za::U32         notWorld = 0, steep = 0, badTex = 0, badLeaf = 0, kelpMismatch = 0;
+    for (za::SizeT i = 0; i < state.cpuInstances.size(); ++i)
+    {
+        const GrassInstance& inst = state.cpuInstances[i];
+        const int            si   = state.cpuSurfaces[i];
+        if (si < model->firstmodelsurface || si >= model->firstmodelsurface + model->nummodelsurfaces)
         {
-            tally.check(state.totalInstances > 0,
-                        va("generated %u grass instances on matched surfaces", state.totalInstances));
-            tally.check(state.vbo != 0, "GPU instance VBO allocated");
-            tally.check(!state.chunks.empty(),
-                        va("packed into %zu spatial chunks", static_cast<size_t>(state.chunks.size())));
+            ++notWorld;
+            continue;
         }
-        // Double-check every matched surface's outward normal against MIN_FLOOR_NORMAL_Z
-        for (int i = 0; i < cl.worldmodel->numsurfaces; ++i)
+        const msurface_t* surf = &model->surfaces[si];
+        if (surfaceOutwardNormal(surf).z < MIN_FLOOR_NORMAL_Z || inst.normYaw.z < MIN_FLOOR_NORMAL_Z)
         {
-            const msurface_t* s = &cl.worldmodel->surfaces[i];
-            if (!s->plane || !surfaceTexture(cl.worldmodel, s))
-            {
-                continue;
-            }
-            const glm::vec3 n = surfaceOutwardNormal(s);
-            if (n.z < MIN_FLOOR_NORMAL_Z && (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB)) == 0)
-            {
-                // Slope filter rejects this surface; verify our filter condition holds strictly.
-                if (!(n.z < MIN_FLOOR_NORMAL_Z))
-                {
-                    allNormalsValid = false;
-                }
-            }
+            ++steep;
         }
-        tally.check(allNormalsValid, "floor slope filter strictly rejects normal.z < 0.70");
+        const texture_t* tx = surfaceTexture(model, surf);
+        if (!tx || (surf->flags & (SURF_DRAWSKY | SURF_DRAWTURB)) || tx->type == TEXTYPE_SKY ||
+            TEXTYPE_ISLIQUID(tx->type) || classifyTextureName(tx->name) == SurfaceKind::None)
+        {
+            ++badTex;
+        }
+        vec3_t         probe{inst.posHeight.x + inst.normYaw.x * 2.35f,
+                             inst.posHeight.y + inst.normYaw.y * 2.35f,
+                             inst.posHeight.z + inst.normYaw.z * 2.35f};
+        const mleaf_t* leaf = Mod_PointInLeaf(probe, const_cast<qmodel_t*>(model));
+        const int      c    = leaf ? leaf->contents : CONTENTS_SOLID;
+        if (c == CONTENTS_SOLID || c == CONTENTS_LAVA || c == CONTENTS_SLIME || c == CONTENTS_SKY)
+        {
+            ++badLeaf;
+        }
+        if ((inst.lightTint.a < 0.f) != (c == CONTENTS_WATER))
+        {
+            ++kelpMismatch;
+        }
+    }
+    testCheck(notWorld == 0, va("%s: every blade on a world face (%u on a brush entity's)", map, notWorld));
+    testCheck(steep == 0, va("%s: no blade on a wall or steep slope (%u)", map, steep));
+    testCheck(badTex == 0, va("%s: no blade on sky, liquid or an unmatched texture (%u)", map, badTex));
+    testCheck(badLeaf == 0, va("%s: no blade rooted in solid, lava, slime or sky (%u)", map, badLeaf));
+    testCheck(kelpMismatch == 0, va("%s: kelp exactly on the submerged blades (%u mismatched)", map, kelpMismatch));
+}
+
+void testMapReady()
+{
+    const char* map = grassTest.maps[grassTest.mapIdx].cStr();
+    if (grassTest.kind == TestKind::Scan)
+    {
+        info_f();
+        Con_Printf("vr_grass_scan: %s instances=%u underwater=%u textures=%d\n",
+                   map,
+                   state.totalInstances,
+                   state.underwaterInstances,
+                   static_cast<int>(state.matchedTextures.size()));
+        ++grassTest.mapIdx;
+        if (grassTest.mapIdx >= grassTest.maps.size())
+        {
+            testFinish();
+            return;
+        }
+        testStartMap();
+        return;
     }
 
-    // 4. Impulse & emitter UBO pipeline
-    const int       beforeImp = state.impulseCount;
-    const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    addImpulse(camPos, 180.f, 1.8f);
-    tally.check(state.impulseCount >= beforeImp && state.impulseCount > 0, "addImpulse registers radial blast shockwave");
-    updateFrameUbo();
-    tally.check(state.lastActiveImpulses > 0 || vr_grass_interact.value == 0.f, "active impulse uploaded to GrassUBO");
+    testCheck(state.liveBuffers <= 1, va("%s: at most one grass buffer alive (%d)", map, state.liveBuffers));
+    if (!grassTest.expectGrass[grassTest.mapIdx])
+    {
+        testCheck(state.totalInstances == 0 && state.vbo == 0,
+                  va("%s: no grass and no buffer on a map without grassy floors (%u blades)", map, state.totalInstances));
+        ++grassTest.mapIdx;
+        testStartMap();
+        return;
+    }
 
-    // 5. OpenGL error check
-    const GLenum err = glGetError();
-    tally.check(err == GL_NO_ERROR, va("0 GL errors (got 0x%x)", static_cast<unsigned>(err)));
+    testCheck(state.totalInstances > 0 && state.vbo != 0,
+              va("%s: grass built (%u blades, %u underwater, %d textures)",
+                 map,
+                 state.totalInstances,
+                 state.underwaterInstances,
+                 static_cast<int>(state.matchedTextures.size())));
+    testCheck(state.cpuInstances.size() == state.totalInstances,
+              va("%s: the blades kept for the checks (%zu)", map, static_cast<size_t>(state.cpuInstances.size())));
+    if (grassTest.firstGrassCount == 0)
+    {
+        grassTest.firstGrassCount = state.totalInstances;
+    }
+    else
+    {
+        testCheck(state.totalInstances == grassTest.firstGrassCount,
+                  va("%s again: the same blades (%u, first %u)", map, state.totalInstances, grassTest.firstGrassCount));
+    }
+    testCheckBlades(map);
 
-    tally.verdict("vr_grass_test");
+    if (!state.hasLandSample)
+    {
+        testCheck(false, va("%s: a land blade to stand on", map));
+        ++grassTest.mapIdx;
+        testStartMap();
+        return;
+    }
+    // Stand on the first land blade (the player's origin is 24 above its feet).
+    grassTest.target = state.sampleLandPos;
+    Cbuf_AddText(va("setpos %.1f %.1f %.1f\n", grassTest.target.x, grassTest.target.y, grassTest.target.z + 25.f));
+    grassTest.phase   = TestPhase::Placed;
+    grassTest.frames  = 0;
+    grassTest.settled = 0;
+}
+
+// The grass blade nearest `p` among the kept ones, and one at least `minDist` away (in the plane): their roots.
+void nearAndFarBlades(const glm::vec3& p, const float minDist, glm::vec3& nearRoot, glm::vec3& farRoot, bool& hasFar)
+{
+    float best = 1e30f;
+    hasFar     = false;
+    for (const GrassInstance& inst : state.cpuInstances)
+    {
+        const glm::vec3 r{inst.posHeight};
+        const glm::vec2 d{r.x - p.x, r.y - p.y};
+        const float     d2 = glm::dot(d, d);
+        if (d2 < best && za::fabs(r.z - p.z) < 16.f)
+        {
+            best     = d2;
+            nearRoot = r;
+        }
+        if (!hasFar && d2 > minDist * minDist && d2 < (minDist + 400.f) * (minDist + 400.f))
+        {
+            farRoot = r;
+            hasFar  = true;
+        }
+    }
+}
+
+void testPlaced()
+{
+    const char*     map = grassTest.maps[grassTest.mapIdx].cStr();
+    const entity_t& pe  = cl_entities[cl.viewentity];
+    const glm::vec3 feet{pe.origin[0], pe.origin[1], pe.origin[2] - 24.f};
+    testCheck(glm::length(glm::vec2{feet - grassTest.target}) < 48.f,
+              va("%s: the player stands in the grass (%.0f %.0f %.0f)", map, feet.x, feet.y, feet.z));
+    testCheck(state.lastDrawnInstances > 0,
+              va("%s: grass drawn around the player (%d chunks, %u blades)", map, state.lastDrawnChunks, state.lastDrawnInstances));
+    glm::vec3 nearRoot{0.f}, farRoot{0.f};
+    bool      hasFar = false;
+    nearAndFarBlades(feet, 200.f, nearRoot, farRoot, hasFar);
+    const float nearBend = interactiveBend(nearRoot, false);
+    testCheck(state.lastActiveEmitters > 0 && nearBend > 0.3f,
+              va("%s: the blade at the feet bends (%.2f, %d emitters)", map, nearBend, state.lastActiveEmitters));
+    if (hasFar)
+    {
+        const float farBend = interactiveBend(farRoot, false);
+        testCheck(farBend < 0.05f, va("%s: a blade 200+ away does not (%.2f)", map, farBend));
+    }
+    // A rocket's blast at the feet: its ring bends the blades it reaches.
+    addImpulse(feet, 180.f, 1.8f);
+    grassTest.phase  = TestPhase::Blast;
+    grassTest.frames = 0;
+}
+
+void testBlast()
+{
+    const char* map = grassTest.maps[grassTest.mapIdx].cStr();
+    testCheck(state.lastActiveImpulses > 0, va("%s: the blast's ring uploaded (%d)", map, state.lastActiveImpulses));
+    // A point on the ring now (its radius in impulsePosRad.w) bends outward.
+    const glm::vec4 ip = state.ubo.impulsePosRad[0];
+    const glm::vec3 onRing{ip.x + za::max(ip.w, 1.f), ip.y, ip.z};
+    const float     ringBend = state.lastActiveImpulses > 0 ? interactiveBend(onRing, true) : 0.f;
+    testCheck(ringBend > 0.5f, va("%s: grass on the blast's ring bends (%.2f at %.0f)", map, ringBend, ip.w));
+
+    ++grassTest.mapIdx;
+    if (grassTest.mapIdx < grassTest.maps.size())
+    {
+        testStartMap();
+        return;
+    }
+    // Last: turned off, nothing kept; on again, the same grass.
+    grassTest.savedGrass = vr_grass.value;
+    Cvar_SetValueQuick(&vr_grass, 0.f);
+    grassTest.phase   = TestPhase::TurnOff;
+    grassTest.frames  = 0;
+    grassTest.settled = 0;
+}
+
+void test_f()
+{
+    if (grassTest.kind != TestKind::None)
+    {
+        Con_Printf("%s: already running\n", TEST_NAME);
+        return;
+    }
+    const bool scan = !q_strcasecmp(Cmd_Argv(0), "vr_grass_scan");
+    grassTest       = GrassTest{};
+    grassTest.kind  = scan ? TestKind::Scan : TestKind::Test;
+    if (scan)
+    {
+        for (int i = 1; i < Cmd_Argc(); ++i)
+        {
+            grassTest.maps.pushBack(za::String{Cmd_Argv(i)});
+            grassTest.expectGrass.pushBack(1);
+        }
+        if (grassTest.maps.empty())
+        {
+            Con_Printf("usage: vr_grass_scan <map> [map...]: each map's matched textures and blades\n");
+            grassTest.kind = TestKind::None;
+            return;
+        }
+    }
+    else
+    {
+        // vr_grass_test [grassy map] [map without grass]: grassy, plain, grassy again (three map changes), then off/on.
+        const char* grassy = Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3";
+        const char* plain  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "start";
+        grassTest.maps.pushBack(za::String{grassy});
+        grassTest.expectGrass.pushBack(1);
+        grassTest.maps.pushBack(za::String{plain});
+        grassTest.expectGrass.pushBack(0);
+        grassTest.maps.pushBack(za::String{grassy});
+        grassTest.expectGrass.pushBack(1);
+
+        // The texture rules on their own.
+        testCheck(glprogs.grass != 0, "the grass program built");
+        testCheck(classifyTextureName("grass1") == SurfaceKind::LandGrass, "grass1: grass");
+        testCheck(classifyTextureName("moss_floor01") == SurfaceKind::LandGrass, "moss_floor01: grass");
+        testCheck(classifyTextureName("sand_bed") == SurfaceKind::UnderwaterOnly, "sand_bed: under water only");
+        testCheck(classifyTextureName("metal1_1") == SurfaceKind::None, "metal1_1: none");
+        testCheck(classifyTextureName("*water0") == SurfaceKind::None, "*water0: none");
+        testCheck(classifyTextureName("sky1") == SurfaceKind::None, "sky1: none");
+        testCheck(classifyTextureName("clip") == SurfaceKind::None, "clip: none");
+        if (vr_grass.value == 0.f)
+        {
+            Cvar_SetValueQuick(&vr_grass, 1.f);
+        }
+    }
+    state.keepCpuCopy = true;
+    testStartMap();
 }
 
 } // namespace
+
+void testFrame()
+{
+    if (grassTest.kind == TestKind::None)
+    {
+        return;
+    }
+    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel;
+    if (++grassTest.frames > TEST_GIVE_UP)
+    {
+        if (grassTest.kind == TestKind::Test)
+        {
+            testCheck(false,
+                      va("step %d of map %d timed out", static_cast<int>(grassTest.phase), static_cast<int>(grassTest.mapIdx)));
+        }
+        testFinish();
+        return;
+    }
+    switch (grassTest.phase)
+    {
+        case TestPhase::LoadMap:
+        {
+            const bool onMap  = inGame && !q_strcasecmp(cl.mapname, grassTest.maps[grassTest.mapIdx].cStr()) &&
+                                state.builtWorldGen == worldGeneration();
+            grassTest.settled = onMap ? grassTest.settled + 1 : 0;
+            if (grassTest.settled >= TEST_SETTLE_FRAMES)
+            {
+                testMapReady();
+            }
+            break;
+        }
+        case TestPhase::Placed:
+        {
+            const entity_t& pe = cl_entities[cl.viewentity];
+            const glm::vec2 d{pe.origin[0] - grassTest.target.x, pe.origin[1] - grassTest.target.y};
+            grassTest.settled = (inGame && glm::dot(d, d) < 48.f * 48.f) ? grassTest.settled + 1 : 0;
+            if (grassTest.settled >= TEST_SETTLE_FRAMES)
+            {
+                testPlaced();
+            }
+            break;
+        }
+        case TestPhase::Blast:
+            if (grassTest.frames >= 2) // (the next drawn frame's uniform block holds the blast)
+            {
+                testBlast();
+            }
+            break;
+        case TestPhase::TurnOff:
+            if (++grassTest.settled >= 2)
+            {
+                testCheck(state.vbo == 0 && state.liveBuffers == 0 && state.chunks.empty() && state.totalInstances == 0,
+                          va("vr_grass 0: nothing kept (%d buffers, %u blades)", state.liveBuffers, state.totalInstances));
+                Cvar_SetValueQuick(&vr_grass, grassTest.savedGrass != 0.f ? grassTest.savedGrass : 1.f);
+                grassTest.phase   = TestPhase::TurnOn;
+                grassTest.frames  = 0;
+                grassTest.settled = 0;
+            }
+            break;
+        case TestPhase::TurnOn:
+            if (state.vbo && ++grassTest.settled >= 2)
+            {
+                testCheck(state.totalInstances == grassTest.firstGrassCount && state.liveBuffers == 1,
+                          va("vr_grass 1: the same grass again (%u blades, %d buffers)",
+                             state.totalInstances,
+                             state.liveBuffers));
+                testFinish();
+            }
+            break;
+        case TestPhase::Done:
+            break;
+    }
+}
 
 void init()
 {
@@ -1080,7 +1524,8 @@ void init()
     }
     state.commandsRegistered = true;
     Cmd_AddCommand("vr_grass_info", info_f);
-    Cmd_AddCommand("vr_grass_test", test_f);
+    Cmd_AddCommand("vr_grass_test", test_f); // vr_grass_test [grassy map] [map without grass]
+    Cmd_AddCommand("vr_grass_scan", test_f); // vr_grass_scan <map...>: each map's matched textures and blades
 }
 
 void prepare()
@@ -1089,8 +1534,9 @@ void prepare()
     if (vr_grass.value == 0.f)
     {
         releaseGpuBuffers();
-        state.builtModel   = nullptr;
-        state.builtDensity = -1.f;
+        state.builtModel    = nullptr;
+        state.builtWorldGen = -1;
+        state.builtDensity  = -1.f;
         return;
     }
     buildForWorld(cl.worldmodel);
@@ -1099,24 +1545,32 @@ void prepare()
 void shutdown()
 {
     releaseGpuBuffers();
-    state.builtModel   = nullptr;
-    state.builtDensity = -1.f;
-    state.impulseCount = 0;
+    state.builtModel    = nullptr;
+    state.builtWorldGen = -1;
+    state.builtDensity  = -1.f;
+    state.impulseCount  = 0;
     for (TrailPoint& tp : state.trail)
     {
         tp.active = false;
     }
 }
 
-void onClientClearState()
+namespace
+{
+// The client's state cleared (a new map, a disconnect): the blasts and the wake trail belong to the old one.
+void clientReset()
 {
     state.impulseCount = 0;
     for (TrailPoint& tp : state.trail)
     {
         tp.active = false;
     }
-    state.uboFrame = -1;
+    state.uboFrame       = -1;
+    state.lastUpdateTime = 0.0;
 }
+// seat-shared: a registration, not state.
+mem::Reset clientStateReset{"grass", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+} // namespace
 
 void addImpulse(const glm::vec3& pos, float radius, float strength)
 {
@@ -1155,19 +1609,29 @@ void draw()
 {
     if (vr_grass.value == 0.f || !cl.worldmodel || !glprogs.grass)
     {
+        if (state.vbo || state.builtModel)
+        {
+            // Off: nothing kept (its buffer freed now, not at the next map).
+            releaseGpuBuffers();
+            state.builtModel    = nullptr;
+            state.builtWorldGen = -1;
+        }
         return;
     }
-    // Single-pass stereo: draw in the multiview pass (phase 1) or normal pass (phase 0), not duplicated in phase 2.
-    if (VR_StereoSinglePhase() == 2)
+    // Single-pass stereo: the multiview pass draws only the ported passes (STEREO.md); the grass is drawn in each
+    // eye's own view after it (phase 2), as every scene effect not ported.
+    if (VR_StereoSinglePhase() == 1)
     {
         return;
     }
 
     const float wantedDensity = za::clamp(vr_grass_density.value, 0.2f, 2.5f);
-    if (state.builtModel != cl.worldmodel || za::fabs(state.builtDensity - wantedDensity) > 0.01f)
+    if (state.builtModel != cl.worldmodel || state.builtWorldGen != worldGeneration() ||
+        za::fabs(state.builtDensity - wantedDensity) > 0.01f)
     {
         buildForWorld(cl.worldmodel);
     }
+    ++state.drawCalls;
 
     if (!state.vbo || state.chunks.empty())
     {

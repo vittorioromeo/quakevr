@@ -25,8 +25,8 @@ void prepare();
 // Releases GPU buffers (called on video shutdown / renderer teardown).
 void shutdown();
 
-// Clears transient impulses/trail and map state (called on client disconnect / clear state).
-void onClientClearState();
+// vr_grass_test / vr_grass_scan: their steps, once a host frame (VR_Frame).
+void testFrame();
 
 // Draws visible grass chunks in the opaque scene pass (VR_DrawSceneOpaque).
 void draw();
