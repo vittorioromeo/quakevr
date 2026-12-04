@@ -5815,26 +5815,11 @@ namespace
 }
 
 // (vrfps: asked from Host_AdvanceTime, where no QC VM is current: EDICT_NUM read through a null qcvm and crashed with
-// the menu open in VR; the server's VM made current for it, the one before put back.)
+// the menu open in VR; the server's VM made current for it, the one before put back, none included: progs::ServerVm.)
 [[nodiscard]] bool monsterHunting()
 {
-    qcvm_t* const old = qcvm;
-    if (old == &sv.qcvm)
-    {
-        return monsterHuntingIn();
-    }
-    if (old)
-    {
-        PR_SwitchQCVM(nullptr);
-    }
-    PR_SwitchQCVM(&sv.qcvm);
-    const bool hunting = monsterHuntingIn();
-    PR_SwitchQCVM(nullptr);
-    if (old)
-    {
-        PR_SwitchQCVM(old);
-    }
-    return hunting;
+    const progs::ServerVm vm;
+    return monsterHuntingIn();
 }
 
 } // namespace

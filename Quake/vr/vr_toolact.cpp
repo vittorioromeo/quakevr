@@ -28,8 +28,10 @@
 #include "vr_toolgun.hpp"
 #include "vr_weapon_ids.h"
 
+#include "Zancle/Base/Assert.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strpbrk.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/String/String.hpp"
@@ -110,66 +112,89 @@ struct Counters
 // seat-shared: the process's counters (the tests, vr_toolact_stats)
 Counters counters;
 
-constexpr int numberCount = 28 + settingsCount; // (the numbers on the wire, in this order: numbers())
+// The numbers on the wire, in this order: numbers(): num, num2, kind, flags; a, b, c, d; value, value2, weaponFlags,
+// distance, range; armour; seat; settings.
+constexpr int numberCount = 4 + 4 * 3 + 5 + static_cast<int>(sizeof(Action::armour) / sizeof(float)) + 1 + settingsCount;
+static_assert(numberCount == 28 + settingsCount, "the wire's numbers changed: numbers() and fromNumbers() too");
 
-void numbers(const Action& a, float (&out)[numberCount])
+// (review C3) numbers() and fromNumbers() each return how many they wrote or read, numberCount (vr_toolact_check
+// checks it): an Action field added to them and not to numberCount is caught, never written or read past the array.
+int numbers(const Action& a, float (&out)[numberCount])
 {
-    int n    = 0;
-    out[n++] = static_cast<float>(a.num);
-    out[n++] = static_cast<float>(a.num2);
-    out[n++] = static_cast<float>(a.kind);
-    out[n++] = static_cast<float>(a.flags);
+    int        n   = 0;
+    const auto put = [&out, &n](float f)
+    {
+        if (n < numberCount)
+        {
+            out[n] = f;
+        }
+        n++;
+    };
+    put(static_cast<float>(a.num));
+    put(static_cast<float>(a.num2));
+    put(static_cast<float>(a.kind));
+    put(static_cast<float>(a.flags));
     for (const glm::vec3* v : {&a.a, &a.b, &a.c, &a.d})
     {
         for (int k = 0; k < 3; k++)
         {
-            out[n++] = (*v)[k];
+            put((*v)[k]);
         }
     }
-    out[n++] = a.value;
-    out[n++] = a.value2;
-    out[n++] = a.weaponFlags;
-    out[n++] = a.distance;
-    out[n++] = a.range;
+    put(a.value);
+    put(a.value2);
+    put(a.weaponFlags);
+    put(a.distance);
+    put(a.range);
     for (const float f : a.armour)
     {
-        out[n++] = f;
+        put(f);
     }
-    out[n++] = static_cast<float>(a.seat);
+    put(static_cast<float>(a.seat));
     for (const float f : a.settings)
     {
-        out[n++] = f;
+        put(f);
     }
+    ZA_ASSERT(n == numberCount);
+    return n;
 }
 
-void fromNumbers(Action& a, const float (&in)[numberCount])
+int fromNumbers(Action& a, const float (&in)[numberCount])
 {
-    int n   = 0;
-    a.num   = static_cast<int>(in[n++]);
-    a.num2  = static_cast<int>(in[n++]);
-    a.kind  = static_cast<int>(in[n++]);
-    a.flags = static_cast<int>(in[n++]);
+    int        n   = 0;
+    const auto get = [&in, &n]
+    {
+        const float f = n < numberCount ? in[n] : 0.f;
+        n++;
+        return f;
+    };
+    a.num   = static_cast<int>(get());
+    a.num2  = static_cast<int>(get());
+    a.kind  = static_cast<int>(get());
+    a.flags = static_cast<int>(get());
     for (glm::vec3* v : {&a.a, &a.b, &a.c, &a.d})
     {
         for (int k = 0; k < 3; k++)
         {
-            (*v)[k] = in[n++];
+            (*v)[k] = get();
         }
     }
-    a.value       = in[n++];
-    a.value2      = in[n++];
-    a.weaponFlags = in[n++];
-    a.distance    = in[n++];
-    a.range       = in[n++];
+    a.value       = get();
+    a.value2      = get();
+    a.weaponFlags = get();
+    a.distance    = get();
+    a.range       = get();
     for (float& f : a.armour)
     {
-        f = in[n++];
+        f = get();
     }
-    a.seat = static_cast<int>(in[n++]);
+    a.seat = static_cast<int>(get());
     for (float& f : a.settings)
     {
-        f = in[n++];
+        f = get();
     }
+    ZA_ASSERT(n == numberCount);
+    return n;
 }
 
 [[nodiscard]] bool holdsToolgun(edict_t* p)
@@ -214,7 +239,16 @@ Result dispatch(const Action& a, edict_t* actor, bool trusted, client_t* from = 
     return r;
 }
 
-// The action as a client command (`command`: a reply's server command; false: it does not fit in `size`).
+// (review M9) A text the wire can carry in quotes: no quote (the console's tokens have no escape: it ended the
+// argument, the rest became new ones) and no line break (a reply is a stufftext: a new command on the client, `;` after
+// a quote too). Refused, never altered: an entity's class or model changed would be another one.
+[[nodiscard]] bool wireSafe(const char* t)
+{
+    return !ZA_STRPBRK(t, "\"\n\r");
+}
+
+// The action as a client command (`command`: a reply's server command; false: it does not fit in `size`, or a text the
+// wire can't carry: wireSafe).
 bool wireText(const Action& a, char* out, int size, const char* command = "vr_toolact")
 {
     float v[numberCount];
@@ -232,7 +266,15 @@ bool wireText(const Action& a, char* out, int size, const char* command = "vr_to
     }
     for (const char* t : {a.classname, a.model, a.key, a.key2})
     {
+        if (!wireSafe(t))
+        {
+            return false;
+        }
         strings::appendf(s, " \"%s\"", t);
+    }
+    if (!wireSafe(a.blob))
+    {
+        return false;
     }
     if (a.blob[0])
     {
@@ -251,7 +293,8 @@ bool send(const Action& a)
     char text[blobSize + 512];
     if (!wireText(a, text, sizeof(text)) || ZA_STRLEN(a.blob) > 1000)
     {
-        Con_Printf("toolact: %s too large to send\n", entries[static_cast<int>(a.op)].name);
+        Con_Printf("toolact: %s too large to send (or a text with a quote or a line break)\n",
+                   entries[static_cast<int>(a.op)].name);
         return false;
     }
     client::forwardCommand(text);
@@ -280,8 +323,10 @@ void copyArg(char* dst, za::SizeT size, int arg)
             a.op = entries[i].op;
         }
     }
+    // (review M9) More arguments than its texts (4, a box's 5th): a text's quote broke the tokens (an older client or
+    // server's, or a forged one): refused, not read shifted.
     const int used = Q_atoi(Cmd_Argv(2));
-    if (a.op == Op::Count || used < 0 || used > numberCount || Cmd_Argc() < 3 + used + 4)
+    if (a.op == Op::Count || used < 0 || used > numberCount || Cmd_Argc() < 3 + used + 4 || Cmd_Argc() > 3 + used + 5)
     {
         return false;
     }
@@ -407,6 +452,33 @@ QVR_DEBUG_CMD void check_f()
                  !ZA_STRCMP(b.classname, a.classname) && !ZA_STRCMP(b.key2, a.key2) && !b.model[0];
             v.check(ok, name, va("%s does not go over the wire whole (%s)", entries[i].name, command));
         }
+    }
+    // (review C3) Every field on the wire counted: numbers() and fromNumbers() write and read numberCount, no more.
+    {
+        Action a;
+        float  nums[numberCount]{};
+        v.check(numbers(a, nums) == numberCount && fromNumbers(a, nums) == numberCount,
+                name,
+                "numbers()/fromNumbers() drifted from numberCount (an Action field added to one, not the count)");
+    }
+    // (review M9) A text with a quote or a line break is not sent (a stufftext's injection), and a command whose texts'
+    // quotes broke its tokens (an argument too many) is refused.
+    for (const char* bad : {"monster_army\" ; quit ; \"", "progs/a.mdl\nquit"})
+    {
+        Action a;
+        a.op = Op::Pick;
+        q_strlcpy(a.model, bad, sizeof(a.model));
+        char text[blobSize + 512];
+        v.check(!wireText(a, text, sizeof(text), "vr_toolact_reply"),
+                name,
+                va("a text with a quote or line break went on the wire (%s)", bad));
+    }
+    {
+        Cmd_TokenizeString("vr_toolact pick 1 17 \"vr_crate\" \"\" \"\" \"\" \"box\" \"extra\"");
+        Action b;
+        v.check(!fromArgs(b), name, "a command with an argument too many (a broken quote) was read");
+        Cmd_TokenizeString("vr_toolact pick 1 17 \"vr_crate\" \"\" \"\" \"\" \"box\"");
+        v.check(fromArgs(b) && b.num == 17 && !ZA_STRCMP(b.blob, "box"), name, "a command with its box was refused");
     }
     // The ops that answer (a query) have their seat's handler; the rest change the game and answer nothing.
     v.check(entries[static_cast<int>(Op::Pick)].reply != nullptr, name, "the Pick answers no seat");

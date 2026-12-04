@@ -343,6 +343,7 @@ void stepFrame()
             }
             check(d3dbridge::letGone() && !d3dbridge::running(),
                   "the D3D12 present failed: it let the window go (GL presents it again)");
+            check(d3dbridge::windowReplaced(), "GL presents into a new window (the old one held a flip swapchain)");
             check(drawn() >= kRunFrames, va("after the failure the frames keep coming (%d drawn)", drawn()));
             go(Step::Fill);
             return;

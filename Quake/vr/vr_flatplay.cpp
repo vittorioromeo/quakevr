@@ -2329,6 +2329,34 @@ struct ThrustPart
     return twohand::poleWeapon(heldIn(h)) ? 0.f : thrustShare(h);
 }
 
+// thrustpose (his flat note 2026-12-04, "the current path that the hand takes is a bit too centered"): how far a
+// one-handed thrust's path offsets (vr_flat_thrust_1h_path_*) are in at its clock `t` (0..1): the way from the rest to
+// the strike's end runs 0 .. 1/2 over the windup, 1/2 held, 1/2 .. 1 over the strike, 1 held, back to 0 over the way
+// back; the bow is sin(pi * that): 0 at the rest and at the strike's end (the target stays), most at the windup's hold.
+[[nodiscard]] float thrustPathBow(int h, double t)
+{
+    const ThrustTimes w = thrustTimesOf(h);
+    double            k = t;
+    float             q = 1.f;
+    if (k < w.wind)
+    {
+        q = 0.5f * slide(k, 0.0, w.wind);
+    }
+    else if ((k -= w.wind) < w.hold)
+    {
+        q = 0.5f;
+    }
+    else if ((k -= w.hold) < w.strike)
+    {
+        q = 0.5f + 0.5f * slide(k, 0.0, w.strike);
+    }
+    else if ((k -= w.strike) >= w.dwell)
+    {
+        q = 1.f - slide(k - w.dwell, 0.0, w.back);
+    }
+    return za::sin(glm::pi<float>() * za::clamp(q, 0.f, 1.f));
+}
+
 // A weapon held with its grip flipped (QVR_WPNFLAG_REVGRIP), by its family (flatmelee4, his words 2026-11-25): its hand's
 // place (the view's ahead / up / out), its turn about the fist (on the game hand for blades so swings/thrusts/throws match,
 // drawn only for pole weapons so the Lance's beam keeps to the crosshair) and its thrust's stab down, per family.
@@ -2650,7 +2678,8 @@ void thrustPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& 
         way = wantWay;
     }
     // (bayonet4: a blade's thrust at what stands past its reach leans on into it, by the strike's share: thrustLunge)
-    float lunge = 0.f;
+    float      lunge = 0.f;
+    ThrustPart at    = p; // (with a one-handed thrust's path offsets: thrustPathBow)
     if (!pole && !rev)
     {
         const ThrustTimes tw    = thrustTimesOf(h);
@@ -2659,9 +2688,17 @@ void thrustPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& 
         const float       span  = end.along - wound.along;
         const float       share = span > 0.001f ? za::clamp((p.along - wound.along) / span, 0.f, 1.f) : 0.f;
         lunge                   = share > 0.f ? share * thrustLunge(s, h, way, end, root, right, up, aim) : 0.f;
+        // (thrustpose: the path bowed out / up and the blade turned on the way, 0 at the strike's end: the target stays)
+        if (const float bow = thrustPathBow(h, t); bow > 0.f)
+        {
+            at.out += bow * za::clamp(vr_flat_thrust_1h_path_out.value, -20.f, 20.f);
+            at.up += bow * za::clamp(vr_flat_thrust_1h_path_up.value, -20.f, 20.f);
+            at.pitch += bow * za::clamp(vr_flat_thrust_1h_path_pitch.value, -45.f, 45.f);
+            at.yaw += bow * za::clamp(vr_flat_thrust_1h_path_yaw.value, -45.f, 45.f);
+        }
     }
-    s.pos[h]             = thrustHandAt(s.pos[h], way, p, h, root, right, up, lunge);
-    const glm::mat3 turn = poleTurn(way, p.pitch, p.yaw, side);
+    s.pos[h]             = thrustHandAt(s.pos[h], way, at, h, root, right, up, lunge);
+    const glm::mat3 turn = poleTurn(way, at.pitch, at.yaw, side);
     s.rot[h]             = turnedBy(turn, s.rot[h]);
     fs().thrustWay[h]    = glm::normalize(turn * way);
     if (p.roll != 0.f)
@@ -4832,6 +4869,20 @@ float thrustOutShare(int h)
                                ? vr_flat_revgrip_thrust_reach
                                : (twohand::poleWeapon(heldIn(h)) ? vr_flat_thrust_reach : vr_flat_thrust_1h_reach);
     return za::clamp(thrustAlong(h) / za::max(za::clamp(reach.value, -30.f, 40.f), 1.f), 0.f, 1.f);
+}
+
+float thrustElbowOut(int h)
+{
+    if (!active() || bot != nullptr || h < 0 || h >= HAND_COUNT || vr_flat_thrust_1h_elbow_out.value == 0.f)
+    {
+        return 0.f;
+    }
+    const int slot = heldIn(h);
+    if (twohand::poleWeapon(slot) || fs().punchRevGrip[h] || revGripShare(h) >= 0.5f || !thrustsWith(slot, h))
+    {
+        return 0.f;
+    }
+    return thrustShare(h) * za::clamp(vr_flat_thrust_1h_elbow_out.value, -60.f, 60.f);
 }
 
 float bayonetDrive2H(int h)

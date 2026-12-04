@@ -52,7 +52,7 @@ char traits (Ent probe, float wid, float flags)
 	t |= qc::VR_AG_DualGun (wid, flags) != 0.0f ? 4 : 0;
 	t |= qc::VR_AG_Pairable (wid, flags) != 0.0f ? 8 : 0;
 	t |= qc::VR_AG_Swung (wid, flags) != 0.0f ? 16 : 0;
-	t |= qc::VR_Embed_CanTwoHand (probe) != 0.0f ? 32 : 0;
+	t |= qc::VR_Embed_CanTwoHand (probe, probe) != 0.0f ? 32 : 0;
 	t |= qc::VR_AG_Hands (wid, flags) == 1.0f ? 64 : 0;
 	return static_cast<char> ('0' + t);
 }

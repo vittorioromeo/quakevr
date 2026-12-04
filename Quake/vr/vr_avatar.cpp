@@ -1747,6 +1747,20 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     {
         pole = glm::mix(pole, way * glm::length(pole), flatElbow);
     }
+    // thrustpose (his flat note 2026-12-04: the elbow "too close to the center and obscures the camera"): a flat
+    // one-handed thrust swings the elbow out about the shoulder-to-wrist line by vr_flat_thrust_1h_elbow_out (the hand
+    // and its target stay): the pole turned that far about that line, the way that takes it towards the arm's side.
+    if (easeWrists && !posingOther() && localFlat())
+    {
+        const float     swing = flatplay::thrustElbowOut(side == 0 ? HAND_OFF : HAND_MAIN);
+        const glm::vec3 line  = safeNormalize(ikWrist - u.pos, cFwd);
+        const glm::vec3 off   = pole - line * glm::dot(pole, line);
+        if (swing != 0.f && glm::length(off) > 1e-4f)
+        {
+            const float outward = glm::dot(glm::cross(line, off), lateral) >= 0.f ? 1.f : -1.f;
+            pole                = glm::angleAxis(glm::radians(swing) * outward, line) * pole;
+        }
+    }
     // Lying down (BodyPitch::lying; vr_prone_elbow_out): the elbows out to the sides and down to the floor, as a person
     // aiming lying on his front plants them. The pole above is the chest's: turned forward with the laid trunk, its
     // back (the tuck's, the elbow's own) points up, which stood a sighted gun's elbow up past the head, over the view

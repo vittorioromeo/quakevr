@@ -676,7 +676,16 @@ constexpr float footMeasured = 4.f; // s
 void footMeasure(State& s, const Parts& p, const Context& c, float t)
 {
     Death& d = s.death;
-    if (!d.proc || t > footMeasured + 0.5f || !limbWhole(s, p, 2) || !limbWhole(s, p, 3) || s.mode == Mode::Swimming)
+    if (!d.proc || s.mode == Mode::Swimming)
+    {
+        return;
+    }
+    // (rvrag L3: collapseSupport reads the feet's gaps while his knees give: kept fresh for it past the measure's 4.5 s
+    // and with a leg lost (no foot there: off the floor); the measure itself as before, both legs whole.)
+    const bool whole[2] = {limbWhole(s, p, 2), limbWhole(s, p, 3)};
+    const bool measure  = t <= footMeasured + 0.5f && whole[0] && whole[1];
+    const bool support  = d.staggered && d.gaveAt >= 0.0 && d.giveSupport > 0.f && s.mode == Mode::Dying;
+    if (!measure && !support)
     {
         return;
     }
@@ -684,11 +693,22 @@ void footMeasure(State& s, const Parts& p, const Context& c, float t)
     float               lenSum = 0.f;
     for (int leg = 2; leg < 4; leg++)
     {
-        const auto      i    = static_cast<za::SizeT>(leg - 2);
+        const auto i = static_cast<za::SizeT>(leg - 2);
+        if (!whole[i])
+        {
+            gap[i] = 1e6f; // (m: no foot)
+            continue;
+        }
         const float     len  = limbLength(s, p, leg);
         const glm::vec3 foot = limbEnd(s, p, leg);
         gap[i]               = foot.z - floorAt(c, foot, 0.5f * len, foot.z);
         lenSum += len;
+    }
+    if (!measure)
+    {
+        d.gapNow[0] = gap[0] - d.sole[0];
+        d.gapNow[1] = gap[1] - d.sole[1];
+        return;
     }
     if (!d.soleSet)
     {

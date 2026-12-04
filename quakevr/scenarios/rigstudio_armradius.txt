@@ -1,0 +1,9 @@
+# rigstudio_armradius: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The Rig Studio on a knight
+# with a shotgun (armradius: vr_agarms_arm_radius 2, every kind's upper arm radius corrected).
+title Rig Studio: the knight's aiming elbow with the corrected arm radius
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+cmd vr_rigstudio monster_vr_knight 4
+hint Play with -flatscreenmode. Pose Keys on Aim: the right elbow follows its pole. Debug > Rig Studio "Compare Arm Radius 1 and 2" prints each elbow under the old setting (1) and the new (2).

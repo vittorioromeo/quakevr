@@ -193,6 +193,8 @@ void              setJoint(int joint);
 // (toolsync2) The sync tests' (vr_toolgun_test_aim, _trigger; vr_toolsync_test.cpp, mp_test toolsync): the current seat's
 // beam turned to `at` (on) or its hand's again; its trigger pressed or let go as its hand's button; what its physgun holds.
 void              testAim(bool on, const glm::vec3& at);
+void              testAimWobble(float units); // (review H2) the test aim swaying up and down this far each way
+void              testAimDropout(int frames); // (review H3) no aim for that many frames: a hand's tracking lost
 void              testTrigger(bool down);
 [[nodiscard]] int physgunHeld();
 // (systool, tests) Whether the seat's physgun holds it as a rigid prop (a remote seat: as the DragStart's reply says),

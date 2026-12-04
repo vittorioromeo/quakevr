@@ -2788,6 +2788,15 @@ QVR_TUNABLE(vr_flat_melee_lunge, "16") // flatscreen: a blade's blow (a melee we
 QVR_TUNABLE(vr_flat_melee_bite, "6") // and goes this far into it (units)
 QVR_TUNABLE(vr_flat_melee_prop_lunge, "24") // flatscreen: a loose blade's swing (the bayonet taken off, held by its handle) leans this far past the arm's reach instead (its point stands up off the fist: it comes down on him later in the swing; units)
 QVR_TUNABLE(vr_flat_melee_prop_bite, "12") // and goes this far into it (units)
+// (thrustpose, his flat note 2026-12-04: "the elbow gets a little bit too close to the center and obscures the camera ... The
+// target should be the same, it's just that the current path that the hand takes is a bit too centered.") A one-handed
+// thrust's path (a loose blade, a bayonet gun, a sword, a dagger), not its target: eased in and out, 0 at the rest and at
+// the strike's end, most at the windup's hold; the elbow's swivel held from the windup through the strike.
+QVR_TUNABLE(vr_flat_thrust_1h_path_out, "0") // the hand's path bowed this far out to its own side on the way (units; negative in)
+QVR_TUNABLE(vr_flat_thrust_1h_path_up, "0") // and this far up (units; negative down)
+QVR_TUNABLE(vr_flat_thrust_1h_path_pitch, "0") // the blade's point turned up on the way (degrees; negative down)
+QVR_TUNABLE(vr_flat_thrust_1h_path_yaw, "0") // and in towards the middle (degrees; negative out)
+QVR_TUNABLE(vr_flat_thrust_1h_elbow_out, "0") // the elbow swung out about the shoulder-to-wrist line through the thrust (degrees; negative in)
 // (flatmelee4, his words 2026-11-25: "the windup should go further back"; its own offsets, turn and times, not the pole's.)
 QVR_TUNABLE(vr_flat_thrust_1h_wind_back, "16") // its windup draws the fist this far back along the blade (units; 8 until 2026-11-25)
 QVR_TUNABLE(vr_flat_thrust_1h_wind_up, "3") // and up (units; negative down; 2 until 2026-11-25)
@@ -3341,9 +3350,9 @@ QVR_TUNABLE(vr_flat_xhair_melee_mass, "3") // the weapon weight (kg) the kick is
 QVR_TUNABLE(vr_flat_xhair_melee_fist, "0.5") // a bare fist's (or a prop's) blow: this share of the kick
 QVR_TUNABLE(vr_flat_xhair_melee_decay, "0.15") // and back in over this (seconds: its time constant; 63% of the way back)
 QVR_TUNABLE(vr_agrunt_dazzle, "1") // armed humanoids blinded by a flashlight pointed straight at their face (VR, flat-screen, coop: each player's lamp as his client lit it; QC vr_armedgrunt_dazzle.qc): a dazzle that builds and fades, the off hand raised before the eyes, worse shots; 0 off
-QVR_TUNABLE(vr_agrunt_dazzle_cone, "12") // ... degrees off the beam's axis at its eyes it still counts (full within 0.4 of this, none past it)
-QVR_TUNABLE(vr_agrunt_dazzle_near, "160") // ... units: full strength this near the lens
-QVR_TUNABLE(vr_agrunt_dazzle_range, "560") // ... units: none this far (or past the lamp's own reach), falling off from vr_agrunt_dazzle_near
+QVR_TUNABLE(vr_agrunt_dazzle_cone, "11") // ... degrees off the beam's axis at its eyes it still counts (full within 0.4 of this, none past it)
+QVR_TUNABLE(vr_agrunt_dazzle_near, "144") // ... units: full strength this near the lens
+QVR_TUNABLE(vr_agrunt_dazzle_range, "464") // ... units: none this far (or past the lamp's own reach), falling off from vr_agrunt_dazzle_near
 QVR_TUNABLE(vr_agrunt_dazzle_dark, "0.5") // ... darker places count more: up to this much more in the dark (none where the light on its face is 160 or more)
 QVR_TUNABLE(vr_agrunt_dazzle_build, "0.5") // ... seconds a full beam on its eyes takes to dazzle it fully
 QVR_TUNABLE(vr_agrunt_dazzle_fade, "1.5") // ... seconds a full dazzle takes to fade once the beam is off its eyes
