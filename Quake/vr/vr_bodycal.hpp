@@ -29,6 +29,7 @@
 
 #include <glm/vec3.hpp>
 #include "vr_hands.hpp"
+#include "vr_caldemo.hpp"
 
 namespace qvr::bodycal
 {
@@ -48,6 +49,10 @@ void drawStandingGhost(float yaw);
 void setGhostYaw(float yaw);
 // The host frame (host_framecount) a ghost was last drawn in: VR Calibration's trace (vr_setup_debug).
 [[nodiscard]] int ghostFrame();
+// The ghost is the demonstration figure (vr_caldemo.hpp: your body model holding controllers; the stickman only where
+// it can't be drawn). Step `step`'s pose at `t` seconds into it (false: no such step): vr_caldemo's.
+[[nodiscard]] int  demoSteps();
+[[nodiscard]] bool demoPose(int step, float t, caldemo::Pose& out);
 
 enum class Phase
 {

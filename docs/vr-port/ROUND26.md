@@ -20689,3 +20689,42 @@ frame (host_netinterval 0, Max_Fps_f), so in VR with such a limit the server run
 the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main.cpp; asks Host_GetFrameInterval and
 the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
 -flatscreenmode 2/0 (1/30 s, swap 1).
+
+## calibux: the calibration room's front cleared, Floor Calibration's wording and demonstration, the demonstration figure is your body holding controllers (branch agent/calibux, 2026-12-04)
+
+His notes (map vrcalibration, 2026-12-04): the room's world text in front made the calibration's words hard to read, with
+trivia (the blood edge sizes); hold the trigger *before* reaching the floor was not said; a stickman demonstration of the
+floor step; the stickman replaced by the player model posed by IK, holding controllers.
+
+- **Room** (Misc/quakevr/make_vrcalibration_map.py, map rebuilt with --compile): the board and its frame moved from the
+  north wall (ahead of the player) to the east wall (his right), its words cut to the title, one line, and where Height,
+  Body and Hands are in the menus (Seated, Look and Blood edge sizes dropped). Boards split so no worldtext value
+  passes qbsp's 127 characters. `vr_menu_path_check maps/vrcalibration.map`: 3 found, 0 missing.
+- **Floor Calibration** (vr_floorcal.cpp drawPanel; vr_setup.cpp's welcome): "1. Squeeze a trigger and keep holding it.
+  2. Still holding it, touch the floor with that controller. 3. Rub or tap the floor a moment, then let go of the
+  trigger." Its demonstration: caldemo::floorDemo (7 s loop: trigger squeezed standing at 0.6 s, crouch 1-2.6 s, the
+  controller to the floor in front, rubbing 2.7-4.4 s, let go at 4.5 s, up by 6.2 s), facing you from where you looked as
+  the step began (Session::demoYaw); hidden while confirming (the grid).
+- **The figure** (vr_caldemo.cpp/.hpp, new): your own body model (avatar::bodyBuild, your look via viewLookOf) posed by
+  avatar::poseOther under its own key (avatar::demoKey, after the doll slots: firstDollSlot is now a named constant),
+  jointed hands placed from two controller poses by view::solveHands (key view::demoHandsKey = MAX_SCOREBOARD + 1;
+  subjectHands sized for it), curled round the handle, and progs/vrcontroller.mdl in each (Misc/quakevr/make_vrcontroller.py:
+  Show Controller's shapes, a model unit a centimetre, scaled by ViewEntity::scale; skin 1 the trigger lit red, plus a red
+  glow point while held). Drawn from VR_AddMpAvatars; its hands' bones through VR_AliasBonePoses (caldemo::bonePoses), the
+  left controller and hand mirrored through VR_AliasMirrored and the per-axis scale through caldemo::find. Mirror-facing
+  like the stickman: the hand on your left is its right. Body Calibration's ghost (drawGhost -> ghostPose: the stickman's
+  arm directions, a controller at each hand pointing along it) and VR Calibration's standing figure use it; the stickman
+  lines stay only where it can't be drawn (no body or hand model).
+- Debug > Calibration Figure: Floor / Off (`vr_caldemo <off|stand|floor|0..6> [seconds]`: the figure in front of you,
+  optionally held at a time; screenshots).
+- **Pose recordings**: his take analysed in qvr-kit/review/calibux/poserec_analysis.md: the floor offset right within
+  0.5 cm, deep squat at 0.51 of the eye height (the crouch ratio saturates at 0.50: fits him), every lying pose under
+  vr_prone_eye (0.57 m at his scale), sitting and the deep squat over it; kneeling vs squatting, sitting vs deep squat and
+  bent over vs crouched can't be told by the head height. An optional squat calibration would change the crouch by ~2% for
+  him: not added (the head-pitch cue for bent over is the better next step).
+- Tests: `vr_caldemo_test` (12 cases: standing, the floor demo at 0.3/2/3.3/5 s, the seven body poses; the body posed with
+  its head at the pose's, each arm reaching its hand, the hands at their controllers, the trigger lit only while held, the
+  controller at the floor and the pelvis low while rubbing; "caldemo_test: N passed, M failed", 94/0), vr_floorcal_test
+  65/0, mp_test suite --only mp_deathbody 40/0 (the doll slots' keys).
+- Open: the figure is solid (the stickman was see-through cyan); the hands' curl is a fixed grip (thumb 1.5, index 2.2,
+  the rest 3.2 curl frames).
