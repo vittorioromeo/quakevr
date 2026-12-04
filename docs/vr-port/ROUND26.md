@@ -21491,6 +21491,11 @@ static."
 
 ## bayonet7: his config's axe sat in the loose bayonet's slot: no handle, no tip (branch agent/bayonet7, 2026-12-04; item 2 PARTIAL)
 
+**0) DONE (bayonet7b):** 45 VR 36/1 (magazine, as on origin/next), 45 flat 0/8 = origin/next's (a VR-only test); 91 VR
+14/0, flat 4/0; 87 flat 113/0; embed suite: vr_embed_test 1 53-56/5-8 = origin/next's 55/6 (the same flaky set), flatthrust
+8/0. The 7 migrated values (Grip Mode and its six Grip X..Roll) equal slot 71's shipped ones; the axe moved to 79 had taken
+the bayonet's shipped tuning (mass, tip, heat): fixed (bayonet7b below).
+
 His flat notes vrtesthall_2026-12-04_10-37-35 (a force-grabbed bayonet held off the hand) and 10-38-30 (stabs read as punches).
 - **Cause (both notes):** his ironwail.cfg has held-object slot lines from before the loose bayonet shipped: `vr_prop_id_72
   "progs/v_axe.mdl"` (claimed by a hand while slot 71 was free) and the bayonet in `vr_prop_id_80` with only grip/grip_yaw/grip_z.
@@ -21641,3 +21646,26 @@ Follows "Flat arms nearer the centre" (flatposecheck): his Body Calibration (12-
   - Anchored per-link arc-length + deterministic per-link seed (`linkSeed + linkArc[j]`, scaled by wire radius) in `TubeRing::along.w` in `vr_coil.cpp:buildChain` so textures stay 100% locked to each individual chain link with zero world-space swimming.
   - Added per-pixel `chainShade()` + `chainSample()` (shared across all `coil::Cord` chains: `vr_chain`, flail, holster, flashlight, cell cord) with forged wrought-iron hammer facets, deep corrosion pits, crusty mottled rust modulated by per-link `tubeWear` (`g.ambient.w` rust / `g.lamp.w` grime), beveled square-bar edges, strong tangent-space normal bump, crevice AO, roughness/specular contrast, and 2-step desktop GL parallax (`#ifndef GL_ES`).
 - **Tests**: `vr_multiview_check` (on `vrropesdemo`) 100/0 (99/99 twins built, 60 ported); `vr_rope_wall_test vrropesdemo` 3/0; `vr_rope_wall_test vrropesdemo_cut` 4/0; visual close-up + medium shots verified in `scratch/polechainmat_views.png`.
+## bayonet7b: a held blade's blow is the blade's, never the fist's punch (branch agent/bayonet7, 2026-12-04)
+
+His flat note vrtesthall_2026-12-04_10-38-30 ("like getting registered as a punch"); brief item 2 of bayonet7.
+- **Cause:** a carried thing with a tip (the loose bayonet) was VR_MTHING_CLUB: V's thrust a "jab with the head's top", the
+  left button's a club's swing, both dealt by W_FistMelee (the fist's thud, VR_Blunt_HitLayer, fisthit). The embed came
+  after, from the carried blade's own touch (VR_Embed_Blow).
+- **Fix:** VR_Melee_Thing: in flat play a carried thing with an engine blade (axestick::bladeHow) is VR_MTHING_SWORD (a
+  stab with the tip, the left button's a slash, as the dagger's); its line stays the carried thing's (VR_Melee_ShapeOf,
+  VR_Melee_Line: a sword with no weapon in the hand = carriedBlade), its damage the carried thing's (W_FistMelee's
+  VR_Carry_PunchMult; VR_Corpse_BlowDamage the club's base). W_FistMelee with a blade carried (any mode): W_SwordMelee's hit
+  sound, no blunt layer. VR keeps the club's reading (decision): as a sword its held stab was judged on first touch by the
+  hilt, early: test 56's stab 0.35 of the dagger's (its tuning wants 0.36-0.56) or not stuck.
+- **Fist line:** the punch's line is vr_melee_fist_from/to (-0.34 0.50 -1.00 to -0.41 0.77 -4.22, width 0.29): the knuckle
+  row; with a blade carried the blade's line is used, not the fist's.
+- **Measure (test 87, flat):** V's stab was read the frame it hurt; the blade goes in a few frames later (VR_Embed_Wait):
+  bayonet7's "6 of 10" was that. Now it waits up to 36 frames, and reads the blow's thing. Added V with the bayonet
+  shotgun. Before: blade blows 46 of 66 as blades (all 20 loose-bayonet blows a club's), V's stabs stuck 38 of 38, 169/20.
+  After: 66 of 66, 38 of 38, 189/0. Flat V hurt unchanged (loose bayonet 15/13/10 avg); the left button's now a slash
+  (9.5/8/6, was 15/6.7/10).
+- **Migration (0):** moveSquatter's squatter takes only the values off the shipped slot's defaults (his axe no longer
+  carries the loose bayonet's mass 0.45, tip and heat into slot 79).
+- Tests after the merge: 87 flat 189/0; 56 9/0; 91 VR 14/0, flat 4/0; 45 VR 36/1 (magazine, known); vr_embed_test 1 56/5
+  (origin/next 55/6); flatthrust 8/0.
