@@ -20940,6 +20940,34 @@ floor step; the stickman replaced by the player model posed by IK, holding contr
 - Open: the figure is solid (the stickman was see-through cyan); the hands' curl is a fixed grip (thumb 1.5, index 2.2,
   the rest 3.2 curl frames).
 
+## bayonet6: flat point-blank blows land: hugging the training dummy, from behind, every melee weapon (branch agent/bayonet6, 2026-12-04)
+
+His flat test 2026-12-04: the left button's swing with a loose bayonet "still goes through unregistered" while hugging the
+training dummy (V's thrust hit).
+- **Test 87's "0 units" was not hugging the dummy:** it put the target 32 units off his origin (a grunt's box); the
+  dummy's box is narrower, so that left it 4 units off. The test now places each target by its own box (`placeAhead`,
+  the gap read back by `boxGap`).
+- **Cause 1, "pulled back" (the judge):** VR_Melee_PulledBack rejects a blow whose blade's far end moves against the
+  blade's axis. The flat overhead swing turns the wrist down through its strike, so a body right against him met the
+  blade while it still stood up off the fist, coming down: along -0.78, "pulled back, no blow" (developer 2's melee
+  debug). Now a flat-screen button blow (VR_FlatPlay, VR_HandMotionAction) is pulled back only when the hand itself goes
+  back towards him by his level facing (VR_Melee_FlatPulledBack: its way back, the wind-up). A tracked hand keeps the
+  blade-axis rule. The wall rules (VR_Melee_WallHeld, the trace past the sweep's end) are untouched.
+- **Cause 2, the crosshair past the body (the lean):** level over the dummy's shoulders from behind (and beside a head),
+  the crosshair's ray met no hit model, so bayonet4's lean (meleeAimPoint's `lunge`, thrustLunge) found nothing and the
+  blow ended at the arm's reach, short of a body 4-8 units off. Now when the model ray finds nothing within the lean, a
+  box trace does (`bodyAlong`, vr_flatplay.cpp: a monster's box, FL_MONSTER and takedamage; its middle along the ray).
+- **Cause 3, the edge's speed:** leaned in to, a sword's edge met the dummy's back late in the strike, where the hand
+  eases (grip 3.6 against need 4.0, its blade 6.9). A flat-screen button blow's edge now goes by the faster of the grip
+  and the blade's far end (VR_Melee_Decide).
+- **Test** `vr_systems_test 87` (-flatscreenmode): 72/0 + 2 failing (below); a screenshot per blow with scratch1 1. Each of seven blows (V and the left button with a loose
+  bayonet; V with the dagger; the left button with the dagger, the knight's sword, the axe; V with the sword) at 0, 4 and
+  8 units past the box of a grunt, of the dummy facing him and of the dummy's back; bayonet5's three at 16 past a grunt.
+  Before: 0 units from behind missed the bayonet, dagger and sword swings; 4-8 units missed 9-10 blows.
+  Suites: flatmelee 12/0, flatmelee4 9/0, flatmelee6 9/0, flatparry 43/0, flatparry2 64/0, tunables_test 39/0, 20/0, 3/0, 13/0.
+- **Open:** (1) the loose bayonet's V and left-button blows on the dummy's back 8 units off fail in the full run (72/2) but pass when the run starts at that case (scratch-only start index, taken out): after the case before (the axe on the dummy, its blow landing late, 49 frames) V with the newly taken bayonet makes the empty hand's overhand blow, not its thrust, though the server holds it in the fist (VR_Carry_Held): the client did not see it in the fist (bladePropLocal / propInFist). A stale client hold after a late-landing swing, not found. (2) blades3's note: flat V with a loose bayonet lands no blow on a crate 32-44 units off: not
+  in this change's path as far as checked (bodyAlong takes monsters only; a crate's box is met by the crosshair's own
+  ray); not looked into.
 ## blades2 (agent/blades, continued): test 91 all pass; the un-embed grip still open (PARTIAL)
 
 Most of test 91's 12 failures were the test's own, not the game's (each found with a debug print, then fixed in the test):
