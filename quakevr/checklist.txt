@@ -39,6 +39,11 @@ Flat-screen or VR: Kill grunts with a nailgun and a shotgun (not point-blank sup
 Flat-screen or VR: Kill armed grunts with nails or shotgun pellets: most of the time they fire a few wild last shots while flailing as they stagger and fall {tags:vr,flatscreen,enemies,weapons} {test:deathstudio_armed}
 Flat-screen or VR: Burn a grunt to death: he staggers away from the flames on his feet, arms flailing wildly, then kicks and rolls on the floor; poison one: a few staggering steps doubled over, then he collapses (no floating) {tags:vr,flatscreen,enemies} {test:deathstudio}
 Flat-screen or VR: Behead a grunt or pop his head: once his body lies still it twitches a few weakening times {tags:vr,flatscreen,enemies} {test:deathstudio}
+Flat-screen or VR: slide (or in VR shoulder-charge) into the grunt at the platform's lip; it goes over the edge turning and flailing, as a kick sends it {tags:flatscreen,vr,enemies} {test:ragflail_ledge}
+Flat-screen or VR: wall jump off the single low crate and off the crate stack; both kick you off (before, crates never worked in flat) {tags:flatscreen,vr} {test:walljump_ents}
+Flat-screen or VR: wall jump off the ogre; you kick off it and it staggers or is pushed back (rarely knocked over) {tags:flatscreen,vr,enemies} {test:walljump_ents}
+Flat-screen or VR: the wall jump sounds like a short dull thump on walls and crates, with a soft body thud on the ogre {tags:flatscreen,vr} {test:walljump_ents}
+Flat-screen or VR: on load the crates stand on the floor, none floating {tags:flatscreen,vr} {test:walljump_ents}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
