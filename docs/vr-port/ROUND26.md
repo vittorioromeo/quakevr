@@ -20657,3 +20657,46 @@ frame (host_netinterval 0, Max_Fps_f), so in VR with such a limit the server run
 the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main.cpp; asks Host_GetFrameInterval and
 the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
 -flatscreenmode 2/0 (1/30 s, swap 1).
+
+## Staggered and stagger-dying humanoids keep their feet under them; Quake's grunt and enforcer look at you as they fire (stancefix) (branch agent/stancefix, 2026-12-04)
+
+His VR notes (2026-12-04): staggered grunts' legs "still get way too far apart [...] doing the splits", backstepping and
+sidestepping; the plain grunt's head "turned a little bit to the side when he's firing".
+- **Feet spread** (vr_ragactive.cpp, the stagger's steps; deaths2's dying stagger uses the same steps): each stagger
+  takes a limit at its start, `Stagger::spreadMost` = `vr_ragdoll_active_stagger_spread` (1.25; 0 no limit, the old
+  stepping) times its shoulders' width, at most a leg's length (`spreadPerLeg`; the enforcer's broad shoulders on short
+  legs). Shoulders (`staggerShoulders`): the middle one of its arms' roots apart, 2.2 x its hips apart and 0.55 x its leg
+  (the death knight's arm roots sit by its neck: 10 units). A step lands within the limit of the planted foot
+  (`staggerWithinSpread`, both the carried gait and the capture steps); the carried gait's reach (its hip past a planted foot) is at most
+  0.75 of the limit (spreadReach: quicker, shorter steps under it); feet already further apart make the foot farther
+  from where its middle comes
+  to rest step in, past 1.1 x the limit (a sidestep's trailing foot brought in). Ragdoll Tool > Stagger and
+  Balance: "Feet Apart (shoulders)".
+- **Measure**: vr_knockdown_debug's `gaitspread:` line (after the gait line): the most its feet were apart (level, from
+  its first step on), in shoulders, the limit, as it stood, its build. scratch/stancefix_spread.sh <spread> (3 steady
+  and 3 beaten shoves, vrfiringrange, seed 7; ragtest's death_nail/shotgun/melee twice each, vrtesthall). Most apart
+  (units), before (spread 0) -> after (1.25):
+
+  | kind | shove steady | shove beaten | nail death | shotgun death | melee death | limit |
+  |---|---|---|---|---|---|---|
+  | grunt | 33.6 -> 20.2 | 33.9 -> 19.1 | 28.4 -> 20.1 | 30.6 -> 19.9 | 37.7 -> 19.1 | 20.2 |
+  | enforcer | 31.3 -> 18.3 | 31.1 -> 17.2 | 32.7 -> 15.2 | 41.0 -> 14.8 | 24.7 -> 16.0 | 18.7 |
+  | knight | 31.9 -> 21.3 | 31.8 -> 17.3 | 24.6 -> 15.8 | 27.9 -> 21.1 | 38.9 -> 19.1 | 21.0-21.6 |
+  | death knight | 54.0 -> 20.6 | 53.5 -> 20.6 | 28.3 -> 19.6 | 33.2 -> 19.2 | 43.5 -> 19.3 | 19.4-19.8 |
+
+  Outcomes unchanged (every steady shove recovered, every beaten one fell, before and after). The death knight's
+  shoves stand 24 units apart in its pain frame: its first steps close them.
+- **Head aim** (new vr_headaim.cpp; `vr_monster_head_aim` 1, 0..1; `vr_monster_head_aim_debug` 1/2): soldier.mdl's
+  shoot1-9 (81-89) and enforcer.mdl's attack1-10 (31-40) turn the head away from where the monster faces (it faces its
+  target, ai_face): the grunt's 6-13 degrees to his right (his chest 40-65), the enforcer's 10-24. The head (and the
+  bones on it) is turned back about its neck to the model's forward, eased in and out with the frames' lerp; drawn on
+  the authored rig (vr_rig2_game.cpp liveAll: both have rig2 files) or the bone path (hitreact::boneTurns). Measured in
+  play: turned back 0.4-12.8 degrees over frames 81-89. `vr_monster_head_aim_frames <model>`: every frame's
+  head/chest/pelvis yaw from its rig. The other Quake monsters' attacks (scratch/stancefix_atk.py): the hell knight's
+  magic within 9 degrees; the knight's, ogre's, shambler's, zombie's, shalrath's head yaws follow their swings,
+  wind-ups and throws (the chest turns with it): left as Quake's. The armed humanoids are their own models: untouched.
+- **Strips** (review/stancefix/): grunt_stagger_side_before_after.png (a steady shove from the side, every 10 frames:
+  the old wide strides, the new steps under him), grunt_fire_head_before_after.png (paused at frames 84, 86, 88: aim
+  off | on). Scene `headaim_grunt` (Quake's grunt and enforcer, vr_agrunt_repl 0).
+- **Tests**: ragdoll_stagger `spread` (new: every monster and the armed scenes, steady and beaten: feet within the
+  limit and 2 units, the outcome as asked) 18/0; backpedal + steady 24/0; RESULTS_PLACEHOLDER
