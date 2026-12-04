@@ -21449,3 +21449,26 @@ the wall".
   - `verlet::collide`: safe corner `pushOut`, `startsolid` recovery from previous neighbor, and 2-pass segment-corner resolution that snaps unpinned endpoints onto the clear face when the normal push is blocked by a slab.
   - `startRider` clamps initial `rd.bob` with `bobStopped(rd, low)`; `layRider` computes `aim` before clearing `rd.wrapped` and runs a laid-segment clearance fallback for any solid intersection `wrapPivot` didn't resolve.
 - **Tests**: `vr_rope_wall_test vrropesdemo` 3/0 (0.00 u max over 1677 frames, 0 solid points, `wrapped=1` under catwalk); `vr_rope_wall_test e4m1` 3/0 (0.00 u / 1443 frames); `vr_rope_wall_test e1m1` 3/0 (0.00 u / 1679 frames); `vr_rope_touch_test` 14/0; `vr_lookout_test` 5/0; `vr_rope_flat_test` 11/2 (pre-existing on `origin/next`, identical with `vr_rope_wrap 0`). Screenshot: `scratch/ropecollidefix_check.png`.
+## Flat-screen play poses the default body, never the VR Body Calibration (branch agent/flatdefarms, 2026-12-04)
+
+Follows "Flat arms nearer the centre" (flatposecheck): his Body Calibration (12-04 00:29) had moved the flat hands and guns
+~1.8 u nearer the centre. His decision (2026-12-04): "Flat uses defaults".
+
+- **What**: in flat-screen play (flatplay::active: -flatscreenmode, or the desk seat beside a headset) the body's arms are
+  the default body's: the model's arm bones times Arm Length (vr_body_arm_length, not a calibration value) at the flat
+  body's height (vr_flat_body_height, which already replaced vr_height_calibration there), shoulders 4 cm in front of
+  the chest, rising 25 and swinging 20 degrees, no tweaks. First and third person, the stomp and kicks, melee, reloads,
+  the climbing hands' reach (bodycal::armLengthMetres/shoulderShift), and the body other players see (vr_mpavatar's arms
+  fields come from ownArms). VR keeps the calibration; a VR player's body as others see it is unchanged.
+- **How**: vr_bodycal.cpp's posing readers (measuredArmCm, armTweakCm, shoulderOffset, shoulderRise, shoulderSwing, and
+  ownArms, armLengthMetres, shoulderShift, current() built from them) give the defaults while flatplay::active(), asked
+  per call, so switching modes in one run gives each its own. The cvars, his saved values, calibrated() and the Arms
+  page's text (settingArmCm) are untouched; the calibration's fit runs only in a headset.
+- **Proof** (vr_flat_pose_probe, vrtesthall, rest with the axe, shotgun, super shotgun, nailgun, rocket launcher, and a
+  stomp at 6/12/18/30 frames; scratch/fda_measure.sh): with only his vr_bodycal_* lines exec'd (fda_cal.cfg) against
+  the same cvars reset (fda_def.cfg): flat 0 of 165 points differ by more than 0.01 u; the VR mock 48 of 132 differ
+  (each shoulder 2.19 u in with his calibration). Flat shotgun hand back at 4.56 u right of the eye (2.5 with his
+  calibration before this change).
+- Flat arm suites (no calibration in the test configs, so the same values as before): flatmelee 12/0, flat_feet 16/0,
+  climbhands 6/0, flatprocreload base 67/0, flatthrust 7/1 (the Dwell Crystal Lance run, vr_embed_test 59: attached 2H
+  on equip, stuck depth 0; untouched by this change, whose readers give identical values uncalibrated).
