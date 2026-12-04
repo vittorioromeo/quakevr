@@ -55,7 +55,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden b2831c88f440b8b2: 768 keys, 71 IK stretch rows
+// pose_golden 150f10f42f2b9b23: 768 keys, 71 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -721,7 +721,7 @@ constexpr ShippedRow shipped[] = {
     // knight, a rifle, Idle / Carry
     {201000, {10.12f, 2.43f, 7.36f, -23.8f, -9.f, 49.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.99f, 0.56f, -1.07f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, -0.86f, -1.82f, -1.06f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a rifle, Aim
-    {201010, {11.85f, 7.46f, 12.16f, 15.9f, 3.6f, -2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.48f, 0.78f, -0.39f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, -3.87f, -2.03f, -1.3f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {201010, {11.85f, 7.46f, 12.16f, 15.9f, 3.7f, -2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.48f, 0.78f, -0.39f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, -3.87f, -2.03f, -1.3f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a rifle, Run
     {201020, {-0.58f, 1.89f, 3.45f, 5.3f, -10.1f, -17.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.9f, 0.f, -0.58f, 0.f, 0.f, 0.f}},
     // knight, a rifle, Dazzle Shield
