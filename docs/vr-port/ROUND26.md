@@ -22453,3 +22453,6 @@ moving and turning.
   curl change at most 0.05, the thumb's base 0.5 degrees, the way never turned round). `vr_rope_touch_test shot` also
   takes screenshots walking, mid-turn and after the snap. New `view::drawnGrip` (vr_view_diag.cpp: the drawn curls, the
   thumb's turn, the held shape's axis). vr_rope_cut_test 27/0; rope_climb_test.sh all 17 plays pass.
+## monkeybars3 (2026-12-04): Beat 5 monkey bars another 20% closer
+- The twin poles in vrropesdemo Beat 5 moved from X = +-18 to +-14.4: gap 36 -> 28.8 units (-20%); size, length (Y 2152..2424), z and the platforms are unchanged, so the first and last bar reach is as before. Generator `make_vrropesdemo_map.py` (poles and their gantry mounts), map recompiled; the Tarzan test's grab placement in `vr_climbrope_cut.inc` moved to x 14.4. `vr_rope_info` in game: ent 32/33 at x -14.4 / 14.4.
+- Not proven: `vr_rope_wall_test vrropesdemo_tarzan` (flat 1/3: "cut Beat 4 rope" fails) and `_swing` (VR "took rope"; flat landing 1702) fail the same on the unchanged map (origin/next c26a31eac), so they cannot show the jump-off or the grab here; the jump-off at the lower platform lies away from the bars (X unchanged). No screenshot of the bars (a noclip walk missed them).
