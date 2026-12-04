@@ -1,0 +1,10 @@
+# flat_grenade_wall: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". grenwall (ROUND26.md): the
+# flat quick grenade (G) held at a wall is pushed back like a held gun (vr_flatgrenade.cpp offWall). Self-test:
+# flathands_test.sh grenwall.
+title Flat-screen quick grenade held against a wall
+map vrtesthall
+start -400 -400 25 -90
+god
+notarget
+cmd give r 20
+hint Play with -flatscreenmode. The south wall is ahead. G, walk into the wall, then turn to face it at a slant: the grenade and the hand stay out of the wall; arm it (fire) and throw it there: it leaves from in front of the wall at full speed.

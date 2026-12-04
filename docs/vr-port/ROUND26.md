@@ -22799,3 +22799,18 @@ the agent's report.
   - **A hybrid candidate only (not done):** PBRnxt height for low-res (64-128px) stone, brick and rock miptex. Under
     PBRify's normal it would break the normal/height agreement, and id1's own stock keeps procedural relief anyway. Not
     worth pursuing without a headset A/B.
+## cltidy6: the evening's checklist lines sorted (branch agent/cltidy6, 2026-12-04)
+
+His words: "Tidy up and reorganize the checklist please." quakevr/checklist.txt: 176 item lines (24 in [New]) down to
+170 (Flat-screen session 72, VR session 98); details, counts per section and the summary for him at the top of
+archive/CHECKLIST_REORG.md, every original line's fate in the tree's scratch/cltidy6_table.txt.
+- Sorted the 24 [New] lines (several VR lines sat under "# Session: Flat-screen"), left the empty sub-headings out,
+  split both multiplayer sections by scene, moved the desk seat's two lines to the VR session (it needs a headset host).
+- Retired the old Direct3D 12 Present fail on his word ("it works now"); the two lying-down fails and the 16
+  voice-noted lines stay word for word. 3 superseded lines dropped, 4 merged into 2.
+- New scenes: guns_side_by_side, flat_grenade_wall, vrropesdemo_bars (the two missing ones checklist_tests_check
+  reported, and the monkey bars).
+- rigstudio scenes under -flatscreenmode: `vr_rigstudio <kind>` inside a running scene that is already on
+  vr_rigstudio_map keeps that map (vr_rigstudio.cpp open_f) instead of loading it again, which ended the scene ("a new
+  game started meanwhile"). Outside a scene it still loads the room fresh.
+- Checks: checklist_tests_check 493/0, fold check 45/0, `vr_scenario validate` 0 errors, runall flat 7/0 and VR 12/0.
