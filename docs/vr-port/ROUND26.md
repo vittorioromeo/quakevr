@@ -22460,7 +22460,7 @@ show the same icons as the bindings page and the bindings reminder, for consiste
 - **Tests**: Misc/quakevr/ctrlicons_test.sh 6/0 (vr_ctrlicons_test 25/0 in VR: the ids' files on a Quest 3 and an
   Index, none on a pad or keyboard, the layout's room and places, vr_ctrlicons 0, unknown and broken tokens, icons
   drawn in Floor Calibration's overlay and the tutorial board's image; 21/0 flat: the text alone; screenshots
-  scratch/ctrlicons/vr.png, crops.png); vr_msgtokens_test VR 3/0, flat 12/0; vr_floorcal_test (below).
+  scratch/ctrlicons/vr.png, crops.png); vr_msgtokens_test VR 3/0, flat 12/0; vr_floorcal_test 65/0 (in vrcalibration).
 - Open: on the CRT boards the glyph is monochrome phosphor and small; the stick glyph reads as a round blob at a
   distance. In flat with a pad the VR words have no pad icon (deliberate: flat play binds differently).
 ## ropehand: a carried rope piece held still in the middle of the fist walking and turning (branch agent/ropehand, 2026-12-04)
