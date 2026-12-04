@@ -13,6 +13,7 @@
 #include "vr_agpose.hpp"
 #include "vr_attach.hpp"
 #include "vr_box3d.hpp"
+#include "vr_scenario.hpp"
 #include "cvars/vr_cvars_agarms.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
@@ -688,7 +689,10 @@ void open_f()
     st.aim.placed = false; // (ahead of the subject where it stands)
     keepSettings();
     imgui::setTheme(static_cast<int>(vr_rigstudio_theme.value));
-    if (here && inGame())
+    // cltidy6: a checklist scene already on the studio's room (`map vrtesthall`, then `cmd vr_rigstudio <kind>`) keeps
+    // its fresh map: the reload ended the scene under -flatscreenmode ("a new game started meanwhile").
+    const bool sceneOnRoom = scenario::active() && inGame() && !q_strcasecmp(sv.name, vr_rigstudio_map.string);
+    if ((here || sceneOnRoom) && inGame())
     {
         st.wantMap = false;
     }
