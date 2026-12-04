@@ -20705,6 +20705,33 @@ Each run on origin/next 053b6262a's build first, then on the branch. Fix kind: g
 | agrunt 91 raggrab | 8/9: "staggering barrel: nothing after 0.31 s, its weapon held" (and "staggering hand: up again before the press, 1.21 s on", a no-state that doesn't count) | open | 0/1 |
 | flatprocreload all | On this busy machine 257/48: every launcher (gl/px/rl, "no end"), the revolver matrix (NOT CLOSED), fire x2, magempty_sng, magfire_ng | open: not investigated (out of budget) | 257/48 |
 | climb_test hknight batched, agrunt 74 | not looked at | open | - |
+## Standing speed, split-pouch magazines, quiet running arms (branch agent/pouchspeed, 2026-12-04)
+
+His notes vrtesthall_2026-12-04_00-39-08, vrtutorial_2026-12-04_00-40-48, vrtesthall_2026-12-04_00-57-11.
+- **Standing speed** ("the base speed got slower and slower ... maybe the crouch one is being applied to the standing
+  speed"): no setting lingered (his cfg: cl_forwardspeed 200, cl_alwaysrun 1; the scenes put vr_armrun back). The
+  crouch slowing (vr_crouch_speed, armsprint3's crouchStick on every speed) starts under the tallest crouched box's
+  top, 52 units over the feet; his eyes (vr_height_calibration 1.5558, vr_floor_offset -24.45 after his floor
+  calibration) stand at 48.5: half crouched upright, so lowering Crouched Speed to 0.5 slowed him standing (his
+  replays: 260 of 320 in normal mode, read as Arm-Swing Sprint's base). Now the slowing starts no higher than his own
+  standing eyes less 0.1 m (vr_hull.cpp crouchSpeedStandTop: the server's calibration, as .vr_stand). Open: his
+  crouched *box* still picks the 52 box standing (box height, not speed); a remote MP player's reference is the host's
+  calibration (as .vr_stand).
+- **Running arms make no melee sound**: qvr::armrun::runningArms (the local headset player, the stick moving, Arm-Swing
+  Sprint on, a good pump within the chain gap or the hands alternating past its threshold) silences VR_Melee_Whoosh
+  (and its monster waking) and VR_Swish_Frame's soft swish (vr_melee_bash.cpp). A one-hand punch (alternation 0.5) or
+  any swing standing still is untouched. armrun::noteSpeed(0) each move the stick is idle (the speed was stale).
+- **Split pouch rejected the gun's magazine**: not the split. His holster_ammo scene (impulse 9) fills every reserve
+  and gives the guns loaded, so the magazine he pulled out did not fit (VR_Reload_RefundFits: "the pouch is full",
+  carry's full-up cue); later reserves had room. Now VR_Reload_Refund takes a gun magazine *held by his hand* while the
+  reserve is at most full (over the most by that magazine at most); a second, a loose shell, a magazine falling in
+  (pouch catch, test 44 "reserve full: falls past") or touched lying keep the most.
+- **Weapon-keyed button line**: func_button "items" (FL_SPECIFICDAMAGE; buttons.cpp, only outside the MG campaign);
+  no map we ship, nor id1/hipnotic/rogue/ad's paks, has one: the checklist line should be dropped.
+- **Tests**: vr_armrun_test 47/0 (new: his calibration standing walk/base at full speed, crouched slowed; no swish in
+  any running case; a fast one-hand punch swishes); vr_reload_test 56 pouchkinds 16/0 (full reserves, split: nails and
+  cells magazines back, lying/second/shell refused); Misc/quakevr/reload/pouchback_test.sh (mock end to end, impulse 9,
+  pulled magazine into the lava half: in, nails 224); pouchcatch 7/0, ammomags PASS.
 ## calibux: the calibration room's front cleared, Floor Calibration's wording and demonstration, the demonstration figure is your body holding controllers (branch agent/calibux, 2026-12-04)
 
 His notes (map vrcalibration, 2026-12-04): the room's world text in front made the calibration's words hard to read, with
