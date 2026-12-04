@@ -258,7 +258,7 @@ void shapePoints(Shape shape, F&& use)
 {
     if (samples.size() < 4)
     {
-        ses.message = "Too short: hold the trigger while you touch the floor.";
+        ses.message = "Too short: hold the {btn:trigger}trigger while you touch the floor.";
         return false;
     }
     za::Vector<float> ys;
@@ -406,9 +406,9 @@ void drawPanel(const TrackingState& t, Shape shape)
         // (the author, 2026-12-04: "You have to hold the trigger before getting to the floor. So that should be
         // explicitly mentioned"; the figure in front shows it: caldemo::Demo::Floor)
         text +=
-            "1. Squeeze a trigger and keep holding it.\n"
+            "1. Squeeze a {btn:trigger}trigger and keep holding it.\n"
             "2. Still holding it, touch the floor with\n   that controller (tip, ring or side).\n"
-            "3. Rub or tap the floor a moment,\n   then let go of the trigger.\n\n";
+            "3. Rub or tap the floor a moment,\n   then let go of the {btn:trigger}trigger.\n\n";
         if (ses.hand >= 0)
         {
             text += va("touching... %.1f cm over the floor now\n",
@@ -445,8 +445,9 @@ void drawPanel(const TrackingState& t, Shape shape)
             text += "(Unknown controller: approximate.)\n";
         }
         text +=
-            va("\nA/X: hands 0.5 cm lower   B/Y: higher (%+.1f cm)\nTrigger: keep   Grip: measure again\n"
-               "Menu: %s (the floor as it was)",
+            va("\n{btn:a}A/{btn:x}X: hands 0.5 cm lower\n{btn:b}B/{btn:y}Y: higher (%+.1f cm)\n"
+               "{btn:trigger}Trigger: keep   {btn:grip}Grip: measure again\n"
+               "{btn:menu}Menu: %s (the floor as it was)",
                static_cast<double>(-ses.fine * 100.f),
                leave);
     }

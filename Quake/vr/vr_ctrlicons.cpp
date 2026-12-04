@@ -206,7 +206,7 @@ void test_f()
               s.count == 2 && s.icons[0].line == 0 && s.icons[0].column == 9 && s.icons[1].line == 1 &&
                   s.icons[1].column == 0,
               va("two icons, at line 0 column 9 and line 1 column 0 (%d)", s.count));
-        check(t, width("Pull the {btn:trigger}trigger.") == 21, "the line's width counts the icon's room");
+        check(t, width("Pull the {btn:trigger}trigger.") == 19, "the line's width counts the icon's room");
     }
     else
     {

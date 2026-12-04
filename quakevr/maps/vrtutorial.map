@@ -28865,7 +28865,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "634 416 100"
-"worldtext" "LESSON 1: MOVING\n\nMOVE: left thumbstick.\nTURN: right thumbstick.\nOr simply turn your head and body.\n\nFollow the yellow arrows.\n\nTo run, hold the left thumbstick down.{flat}LESSON 1: MOVING\n\nMOVE: {key:+forward} {key:+moveleft} {key:+back} {key:+moveright}.\nTURN: the mouse.\n\nFollow the yellow arrows.\n\nTo run, hold {key:+speed}."
+"worldtext" "LESSON 1: MOVING\n\nMOVE: {btn:stick_l}left thumbstick.\nTURN: {btn:stick_r}right thumbstick.\nOr simply turn your head and body.\n\nFollow the yellow arrows.\n\nTo run, hold the {btn:click_l}left thumbstick down.{flat}LESSON 1: MOVING\n\nMOVE: {key:+forward} {key:+moveleft} {key:+back} {key:+moveright}.\nTURN: the mouse.\n\nFollow the yellow arrows.\n\nTo run, hold {key:+speed}."
 "worldtext_halign" "1"
 "worldtext_scale" "0.32"
 "angle" "180"
@@ -28875,7 +28875,7 @@
 "classname" "func_vr_tip"
 "origin" "220 256 60"
 "tipname" "t2_move"
-"message" "Push the left stick to walk.\nPush the right stick sideways to turn.{flat}Walk with {key:+forward} {key:+moveleft} {key:+back} {key:+moveright};\nturn with the mouse."
+"message" "Push the {btn:stick_l}left stick to walk.\nPush the {btn:stick_r}right stick sideways to turn.{flat}Walk with {key:+forward} {key:+moveleft} {key:+back} {key:+moveright};\nturn with the mouse."
 "distance" "253"
 }
 // entity 59
@@ -28921,7 +28921,7 @@
 "classname" "func_vr_tip"
 "origin" "700 256 60"
 "tipname" "t2_turn"
-"message" "The hall bends: turn with the right stick\n(or turn your body) to follow it.{flat}The hall bends: turn with the mouse\nto follow it."
+"message" "The hall bends: turn with the {btn:stick_r}right stick\n(or turn your body) to follow it.{flat}The hall bends: turn with the mouse\nto follow it."
 "distance" "184"
 }
 // entity 65
@@ -29200,7 +29200,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "2380 956 120"
-"worldtext" "LESSON 3: JUMPING AND CLIMBING\n\nJUMP: press A (the right controller).\nOr jump for real: you jump in the game.\nJump the low barriers.{flat}LESSON 3: JUMPING AND CLIMBING\n\nJUMP: press {key:+jump}.\nJump the low barriers."
+"worldtext" "LESSON 3: JUMPING AND CLIMBING\n\nJUMP: press {btn:a}A (the right controller).\nOr jump for real: you jump in the game.\nJump the low barriers.{flat}LESSON 3: JUMPING AND CLIMBING\n\nJUMP: press {key:+jump}.\nJump the low barriers."
 "worldtext_halign" "1"
 "worldtext_scale" "0.32"
 "angle" "270"
@@ -29209,7 +29209,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "2956 840 112"
-"worldtext" "CLIMB: grip a rung or a ledge with an empty hand\nand pull yourself up, hand over hand.\nPull up at the top to climb onto it.{flat}CLIMB: walk into the rungs: forward\nclimbs, back climbs down.\nAt the top you climb onto it."
+"worldtext" "CLIMB: {btn:grip}grip a rung or a ledge with an empty hand\nand pull yourself up, hand over hand.\nPull up at the top to climb onto it.{flat}CLIMB: walk into the rungs: forward\nclimbs, back climbs down.\nAt the top you climb onto it."
 "worldtext_halign" "1"
 "worldtext_scale" "0.28"
 "angle" "180"
@@ -29228,7 +29228,7 @@
 "classname" "func_vr_tip"
 "origin" "2500 704 56"
 "tipname" "t2_jump"
-"message" "Press A, or jump for real, to jump.\nJump over the yellow barriers.{flat}Press {key:+jump} to jump.\nJump over the yellow barriers."
+"message" "Press {btn:a}A, or jump for real, to jump.\nJump over the yellow barriers.{flat}Press {key:+jump} to jump.\nJump over the yellow barriers."
 "distance" "253"
 }
 // entity 98
@@ -29236,7 +29236,7 @@
 "classname" "func_vr_tip"
 "origin" "2944 704 70"
 "tipname" "t2_climb"
-"message" "Grip a rung with an empty hand, pull\ndown; grip the next one with the other.{flat}Walk into the rungs to climb them;\nback (or look down) climbs down."
+"message" "{btn:grip}Grip a rung with an empty hand, pull\ndown; {btn:grip}grip the next one with the other.{flat}Walk into the rungs to climb them;\nback (or look down) climbs down."
 "distance" "173"
 }
 // entity 99
@@ -29244,7 +29244,7 @@
 "classname" "func_vr_tip"
 "origin" "3144 704 216"
 "tipname" "t2_catch"
-"message" "Jump, reach up and grip the edge\nas you rise: then pull yourself up.{flat}Jump, hold {key:+jump} and look up at the\nedge: you pull yourself up onto it."
+"message" "Jump, reach up and {btn:grip}grip the edge\nas you rise: then pull yourself up.{flat}Jump, hold {key:+jump} and look up at the\nedge: you pull yourself up onto it."
 "distance" "184"
 }
 // entity 100
@@ -29322,7 +29322,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "3760 956 406"
-"worldtext" "LESSON 4: SWIMMING\n\nDive in, swim down into the passage,\nround the corner and up into the next room.\n\nImmersive: stroke with your arms.\n\nVanilla: the stick moves you where you look;\nA swims up.{flat}LESSON 4: SWIMMING\n\nDive in, swim down into the passage,\nround the corner and up into the next room.\n\nSwim where you look;\n{key:+jump} held swims up."
+"worldtext" "LESSON 4: SWIMMING\n\nDive in, swim down into the passage,\nround the corner and up into the next room.\n\nImmersive: stroke with your arms.\n\nVanilla: the {btn:stick_l}stick moves you where you look;\nA swims up.{flat}LESSON 4: SWIMMING\n\nDive in, swim down into the passage,\nround the corner and up into the next room.\n\nSwim where you look;\n{key:+jump} held swims up."
 "worldtext_halign" "1"
 "worldtext_scale" "0.28"
 "angle" "270"
@@ -29332,7 +29332,7 @@
 "classname" "func_vr_tip"
 "origin" "3760 930 320"
 "tipname" "t2_swim"
-"message" "Immersive swimming: pull your arms\nthrough the water like a breast stroke.\nVanilla (on the panel): the stick instead.{flat}Swim where you look with the move\nkeys; hold {key:+jump} to rise."
+"message" "Immersive swimming: pull your arms\nthrough the water like a breast stroke.\nVanilla (on the panel): the {btn:stick_l}stick instead.{flat}Swim where you look with the move\nkeys; hold {key:+jump} to rise."
 "distance" "230"
 }
 // entity 111
@@ -29388,7 +29388,7 @@
 "classname" "func_vr_tip"
 "origin" "4160 1184 286"
 "tipname" "t2_out"
-"message" "Climb out: grip the edge and pull,\nor swim to the steps.{flat}Climb out: swim at the edge\nand jump, or swim to the steps."
+"message" "Climb out: {btn:grip}grip the edge and pull,\nor swim to the steps.{flat}Climb out: swim at the edge\nand jump, or swim to the steps."
 "distance" "230"
 }
 // entity 118
@@ -29518,7 +29518,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "4544 1468 -24"
-"worldtext" "LESSON 5: HEALING\n\nHealth kits mend you. Grip one and hold it\nto your body, or put it in a holster:\nat your hips, over your shoulders.{flat}LESSON 5: HEALING\n\nHealth kits mend you:\nwalk over one to use it."
+"worldtext" "LESSON 5: HEALING\n\nHealth kits mend you. {btn:grip}Grip one and hold it\nto your body, or put it in a holster:\nat your hips, over your shoulders.{flat}LESSON 5: HEALING\n\nHealth kits mend you:\nwalk over one to use it."
 "worldtext_halign" "1"
 "worldtext_scale" "0.28"
 "angle" "270"
@@ -29527,7 +29527,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "4940 1064 -64"
-"worldtext" "GRAB: close your hand round it.\n\nFORCE GRAB: point at something far,\nhold the trigger and flick your hand back;\ngrip as it reaches you to catch it.\n\nCOLLECT: put it in a holster, your pouch,\nor over your shoulder into your pack.{flat}FORCE GRAB: point at something far\nand press {key:vr_flat_key_grab}: it flies to you.\nA kit or a box is taken at once.\n\nDROP: {key:vr_flat_key_throw} lets go of what you hold."
+"worldtext" "GRAB: close your hand round it.\n\nFORCE GRAB: point at something far,\nhold the {btn:trigger}trigger and flick your hand back;\n{btn:grip}grip as it reaches you to catch it.\n\nCOLLECT: put it in a holster, your pouch,\nor over your shoulder into your pack.{flat}FORCE GRAB: point at something far\nand press {key:vr_flat_key_grab}: it flies to you.\nA kit or a box is taken at once.\n\nDROP: {key:vr_flat_key_throw} lets go of what you hold."
 "worldtext_halign" "1"
 "worldtext_scale" "0.28"
 "angle" "180"
@@ -29537,7 +29537,7 @@
 "classname" "func_vr_tip"
 "origin" "4544 1380 -74"
 "tipname" "t2_health"
-"message" "You are hurt. Take a health kit:\ngrip it, then hold it to your belly\nor a holster.{flat}You are hurt. Walk over a health\nkit to use it."
+"message" "You are hurt. Take a health kit:\n{btn:grip}grip it, then hold it to your belly\nor a holster.{flat}You are hurt. Walk over a health\nkit to use it."
 "distance" "230"
 }
 // entity 137
@@ -29545,7 +29545,7 @@
 "classname" "func_vr_tip"
 "origin" "4880 1400 -68"
 "tipname" "t2_forcegrab"
-"message" "Point at the kit on the shelf, hold\nthe trigger and flick your hand back:\nit flies to you. Grip as it arrives.{flat}Point at the kit on the shelf and\npress {key:vr_flat_key_grab}: it flies to you."
+"message" "Point at the kit on the shelf, hold\nthe {btn:trigger}trigger and flick your hand back:\nit flies to you. {btn:grip}Grip as it arrives.{flat}Point at the kit on the shelf and\npress {key:vr_flat_key_grab}: it flies to you."
 "distance" "253"
 }
 // entity 138
@@ -29675,7 +29675,7 @@
 "classname" "func_vr_tip"
 "origin" "5216 1300 -84"
 "tipname" "t2_punch"
-"message" "Make a fist (grip and trigger)\nand punch the crate until it breaks.{flat}Press {key:vr_flat_key_punch} (or {key:+attack}) to punch;\nbreak the crate."
+"message" "Make a fist ({btn:grip}grip and {btn:trigger}trigger)\nand punch the crate until it breaks.{flat}Press {key:vr_flat_key_punch} (or {key:+attack}) to punch;\nbreak the crate."
 "distance" "230"
 }
 // entity 150
@@ -29683,7 +29683,7 @@
 "classname" "func_vr_tip"
 "origin" "5216 1320 -104"
 "tipname" "t2_key"
-"message" "A keycard! Grip it, then hold it\nto a holster to keep it.{flat}A keycard! Walk over it\nto keep it."
+"message" "A keycard! {btn:grip}Grip it, then hold it\nto a holster to keep it.{flat}A keycard! Walk over it\nto keep it."
 "distance" "345"
 "targetname" "r6_crate"
 "spawnflags" "8"
@@ -29897,7 +29897,7 @@
 "classname" "func_vr_tip"
 "origin" "5216 640 -104"
 "tipname" "t2_rifle"
-"message" "Take its rifle: grip it by its handle,\naim, pull the trigger. Its magazine is all\nit has: it can't be reloaded.{flat}Take its rifle: walk over it or press\n{key:vr_flat_key_grab} at it; {key:+attack} fires. Its magazine\nis all it has: it can't be reloaded."
+"message" "Take its rifle: {btn:grip}grip it by its handle,\naim, pull the {btn:trigger}trigger. Its magazine is all\nit has: it can't be reloaded.{flat}Take its rifle: walk over it or press\n{key:vr_flat_key_grab} at it; {key:+attack} fires. Its magazine\nis all it has: it can't be reloaded."
 "distance" "575"
 "targetname" "r7_dead"
 "spawnflags" "8"
@@ -30336,7 +30336,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "5216 -540 36"
-"worldtext" "LESSON 8: WEAPONS\n\nTake the shotgun from the bench: grip it.\nLoad shells: take one from the pouch at\nyour belly, push it into the gun's port.\nDestroy every target to go on.{flat}LESSON 8: WEAPONS\n\nTake the shotgun from the bench:\npress {key:vr_flat_key_grab} at it.\nReload with {key:vr_flat_key_reload}.\nDestroy every target to go on."
+"worldtext" "LESSON 8: WEAPONS\n\nTake the shotgun from the bench: {btn:grip}grip it.\nLoad shells: take one from the pouch at\nyour belly, push it into the gun's port.\nDestroy every target to go on.{flat}LESSON 8: WEAPONS\n\nTake the shotgun from the bench:\npress {key:vr_flat_key_grab} at it.\nReload with {key:vr_flat_key_reload}.\nDestroy every target to go on."
 "worldtext_halign" "1"
 "worldtext_scale" "1"
 "angle" "90"
@@ -30345,7 +30345,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "4928 396 6"
-"worldtext" "HOLSTERS: let go of a gun at your hip\nor shoulder to put it away; grip there\nto draw it again.{flat}HOLSTERS: {key:vr_flat_key_holster_right} puts the gun away,\n{key:vr_flat_key_cycle_right} draws the next one;\n{key:vr_flat_key_holster_menu} held: the holster menu."
+"worldtext" "HOLSTERS: let go of a gun at your hip\nor shoulder to put it away; {btn:grip}grip there\nto draw it again.{flat}HOLSTERS: {key:vr_flat_key_holster_right} puts the gun away,\n{key:vr_flat_key_cycle_right} draws the next one;\n{key:vr_flat_key_holster_menu} held: the holster menu."
 "worldtext_halign" "1"
 "worldtext_scale" "0.25"
 "angle" "270"
@@ -30354,7 +30354,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "5504 396 6"
-"worldtext" "TWO HANDS: grip the gun's front with\nyour other hand to steady it. Virtual\nstock: hold it to your shoulder.{flat}TWO HANDS: your free hand steadies\nthe gun by itself.\nAIM: hold {key:+offhandattack} for the sights."
+"worldtext" "TWO HANDS: {btn:grip_l}grip the gun's front with\nyour other hand to steady it. Virtual\nstock: hold it to your shoulder.{flat}TWO HANDS: your free hand steadies\nthe gun by itself.\nAIM: hold {key:+offhandattack} for the sights."
 "worldtext_halign" "1"
 "worldtext_scale" "0.25"
 "angle" "270"
@@ -30364,7 +30364,7 @@
 "classname" "func_vr_tip"
 "origin" "4880 350 -74"
 "tipname" "t2_shotgun"
-"message" "Grip the shotgun to take it.{flat}Press {key:vr_flat_key_grab} at the shotgun\nto take it."
+"message" "{btn:grip}Grip the shotgun to take it.{flat}Press {key:vr_flat_key_grab} at the shotgun\nto take it."
 "distance" "184"
 }
 // entity 213
@@ -30372,7 +30372,7 @@
 "classname" "func_vr_tip"
 "origin" "5008 350 -74"
 "tipname" "t2_shells"
-"message" "Shells: grip the box and hold it to\na holster (or your belly): they go\nto your ammo pouch.{flat}Shells: walk over the box (or press\n{key:vr_flat_key_grab} at it): they go to your ammo."
+"message" "Shells: {btn:grip}grip the box and hold it to\na holster (or your belly): they go\nto your ammo pouch.{flat}Shells: walk over the box (or press\n{key:vr_flat_key_grab} at it): they go to your ammo."
 "distance" "184"
 }
 // entity 214
@@ -30380,7 +30380,7 @@
 "classname" "func_vr_tip"
 "origin" "5216 260 -84"
 "tipname" "t2_reload"
-"message" "To load: with your other hand grip at\nyour belly pouch for a shell, then push it\ninto the port under the gun.{flat}To load: press {key:vr_flat_key_reload}."
+"message" "To load: with your other hand {btn:grip_l}grip at\nyour belly pouch for a shell, then push it\ninto the port under the gun.{flat}To load: press {key:vr_flat_key_reload}."
 "distance" "230"
 }
 // entity 215
@@ -30449,7 +30449,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "4640 164 -24"
-"worldtext" "LESSON 9: DARKNESS\n\nYour flashlight hangs on your torso:\ngrip it; pull the trigger to switch\nit on or off.\n\nHold it to your temple\n(helmet) or to a gun in your other hand\nand release: it clips on.\n\nPress B/Y to unclip it from guns.{flat}LESSON 9: DARKNESS\n\nYour flashlight is at your temple:\n{key:vr_flat_key_flashlight} switches it on or off."
+"worldtext" "LESSON 9: DARKNESS\n\nYour flashlight hangs on your torso:\n{btn:grip}grip it; pull the {btn:trigger}trigger to switch\nit on or off.\n\nHold it to your temple\n(helmet) or to a gun in your other hand\nand release: it clips on.\n\nPress {btn:b}B/{btn:y}Y to unclip it from guns.{flat}LESSON 9: DARKNESS\n\nYour flashlight is at your temple:\n{key:vr_flat_key_flashlight} switches it on or off."
 "worldtext_halign" "1"
 "worldtext_scale" "0.28"
 "angle" "90"
@@ -30459,7 +30459,7 @@
 "classname" "func_vr_tip"
 "origin" "4640 200 -84"
 "tipname" "t2_torch"
-"message" "Take your flashlight: grip it on your torso\n(its side: on the panel), trigger\nto switch it on.{flat}It's dark: press {key:vr_flat_key_flashlight}\nto switch on your flashlight."
+"message" "Take your flashlight: {btn:grip}grip it on your torso\n(its side: on the panel), {btn:trigger}trigger\nto switch it on.{flat}It's dark: press {key:vr_flat_key_flashlight}\nto switch on your flashlight."
 "distance" "230"
 "targetname" "r9v_in"
 "spawnflags" "8"
@@ -30514,7 +30514,7 @@
 "classname" "func_vr_tip"
 "origin" "4400 200 -84"
 "tipname" "t2_flip"
-"message" "Press B or Y with the flashlight in hand\nto flip it round in your fist.{flat}{key:vr_flat_key_flashlight} switches your flashlight\non and off."
+"message" "Press {btn:b}B or {btn:y}Y with the flashlight in hand\nto flip it round in your fist.{flat}{key:vr_flat_key_flashlight} switches your flashlight\non and off."
 "distance" "184"
 "targetname" "r9_in"
 "spawnflags" "8"
@@ -30524,7 +30524,7 @@
 "classname" "func_vr_tip"
 "origin" "4136 -260 -84"
 "tipname" "t2_clipgun"
-"message" "Hold the flashlight to a gun in your other\nhand and press B or Y: it clips on.{flat}Your flashlight lights where you\nlook: aim where you shoot."
+"message" "Hold the flashlight to a gun in your other\nhand and press {btn:b}B or {btn:y}Y: it clips on.{flat}Your flashlight lights where you\nlook: aim where you shoot."
 "distance" "184"
 }
 // entity 227
@@ -30532,7 +30532,7 @@
 "classname" "func_vr_tip"
 "origin" "3880 260 -84"
 "tipname" "t2_cliphead"
-"message" "Hold it to your temple and press B or Y:\na head torch, both hands free.{flat}Your flashlight is at your temple:\nboth hands stay free."
+"message" "Hold it to your temple and press {btn:b}B or {btn:y}Y:\na head torch, both hands free.{flat}Your flashlight is at your temple:\nboth hands stay free."
 "distance" "184"
 }
 // entity 228
@@ -30692,7 +30692,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "2928 -348 16"
-"worldtext" "LESSON 10: THROWING\n\nThe button is out of reach behind the bars.\nThrow a rock or a brick at it:\ngrip, swing, let go.{flat}LESSON 10: THROWING\n\nThe button is out of reach behind the bars.\nThrow a rock or a brick at it:\n{key:vr_flat_key_grab} to take one, hold {key:vr_flat_key_throw}, let go."
+"worldtext" "LESSON 10: THROWING\n\nThe button is out of reach behind the bars.\nThrow a rock or a brick at it:\n{btn:grip}grip, swing, let go.{flat}LESSON 10: THROWING\n\nThe button is out of reach behind the bars.\nThrow a rock or a brick at it:\n{key:vr_flat_key_grab} to take one, hold {key:vr_flat_key_throw}, let go."
 "worldtext_halign" "1"
 "worldtext_scale" "0.3"
 "angle" "90"
@@ -30702,7 +30702,7 @@
 "classname" "func_vr_tip"
 "origin" "2800 -260 -74"
 "tipname" "t2_throw"
-"message" "Grip a rock, swing your arm and let go\nas it comes forward. Hit the button.{flat}Take a rock ({key:vr_flat_key_grab} at it). Hold {key:vr_flat_key_throw}\nand let go to throw: hit the button."
+"message" "{btn:grip}Grip a rock, swing your arm and let go\nas it comes forward. Hit the button.{flat}Take a rock ({key:vr_flat_key_grab} at it). Hold {key:vr_flat_key_throw}\nand let go to throw: hit the button."
 "distance" "230"
 }
 // entity 245
@@ -30728,7 +30728,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "3264 -348 -24"
-"worldtext" "GRENADES\nWith rockets in your pack, reach behind you:\nthe pouch on your lower back gives a grenade.\nTrigger pulls the pin; throw it.\nOr drop one, pin in, where they will come:\na trap you can shoot to set off. No launcher needed.{flat}GRENADES\nWith rockets in your pack, press {key:vr_flat_key_grenade}:\na grenade in a free hand. {key:+attack} arms it;\nhold to wind up, let go to throw."
+"worldtext" "GRENADES\nWith rockets in your pack, reach behind you:\nthe pouch on your lower back gives a grenade.\n{btn:trigger}Trigger pulls the pin; throw it.\nOr drop one, pin in, where they will come:\na trap you can shoot to set off. No launcher needed.{flat}GRENADES\nWith rockets in your pack, press {key:vr_flat_key_grenade}:\na grenade in a free hand. {key:+attack} arms it;\nhold to wind up, let go to throw."
 "worldtext_halign" "1"
 "worldtext_scale" "0.26"
 "angle" "90"
@@ -30973,7 +30973,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "2164 -192 -26"
-"worldtext" "LESSON 11: FIRE\n\nTake a torch off the wall: grip it.\nSet the crates alight and watch it spread.\nEnemies burn too. So do you: careful!{flat}LESSON 11: FIRE\n\nTake a torch off the wall:\npress {key:vr_flat_key_grab} at it.\nSet the crates alight and watch it spread.\nEnemies burn too. So do you: careful!"
+"worldtext" "LESSON 11: FIRE\n\nTake a torch off the wall: {btn:grip}grip it.\nSet the crates alight and watch it spread.\nEnemies burn too. So do you: careful!{flat}LESSON 11: FIRE\n\nTake a torch off the wall:\npress {key:vr_flat_key_grab} at it.\nSet the crates alight and watch it spread.\nEnemies burn too. So do you: careful!"
 "worldtext_halign" "1"
 "worldtext_scale" "0.3"
 "angle" "0"
@@ -30983,7 +30983,7 @@
 "classname" "func_vr_tip"
 "origin" "2272 -264 -80"
 "tipname" "t2_torch_take"
-"message" "Grip a torch and pull it off the wall.{flat}Press {key:vr_flat_key_grab} at a torch\nto take it off the wall."
+"message" "{btn:grip}Grip a torch and pull it off the wall.{flat}Press {key:vr_flat_key_grab} at a torch\nto take it off the wall."
 "distance" "184"
 }
 // entity 278
@@ -31887,7 +31887,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "2320 -372 6"
-"worldtext" "LESSON 13: BASH AND BAT\n\nBASH: hold a weapon level across (a guard)\nand push forward hard. An open hand shoves.\nShove the enemy off the bridge!\nOr disarm it: grip its axe and pull.\n\nBAT: press for a spike, swing through it.\nPress for a grenade: catch it, throw it back.{flat}LESSON 13: BASH AND BAT\n\nSHOVE: {key:vr_flat_key_shove} pushes an open hand out.\nShove the enemy off the bridge!\n\nBAT: press for a spike, swing through it.\nPress for a grenade: get clear!"
+"worldtext" "LESSON 13: BASH AND BAT\n\nBASH: hold a weapon level across (a guard)\nand push forward hard. An open hand shoves.\nShove the enemy off the bridge!\nOr disarm it: {btn:grip}grip its axe and pull.\n\nBAT: press for a spike, swing through it.\nPress for a grenade: catch it, throw it back.{flat}LESSON 13: BASH AND BAT\n\nSHOVE: {key:vr_flat_key_shove} pushes an open hand out.\nShove the enemy off the bridge!\n\nBAT: press for a spike, swing through it.\nPress for a grenade: get clear!"
 "worldtext_halign" "1"
 "worldtext_scale" "0.28"
 "angle" "270"
@@ -31905,7 +31905,7 @@
 "classname" "func_vr_tip"
 "origin" "2400 -624 -104"
 "tipname" "t3_disarm"
-"message" "Disarm it: grip its axe and pull hard.\nIt holds on: a tug of war.{flat}It holds an axe: shove it off\nthe bridge, or beat it."
+"message" "Disarm it: {btn:grip}grip its axe and pull hard.\nIt holds on: a tug of war.{flat}It holds an axe: shove it off\nthe bridge, or beat it."
 "distance" "345"
 "targetname" "r13_spawn"
 "spawnflags" "8"
@@ -32116,7 +32116,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "2272 -1404 -4"
-"worldtext" "LESSON 14: ROPES\n\nGrip the rope with both hands\nand step off: you hang on it.\nPull down to climb, push up to slide.\nPush the stick to swing it higher,\nthen jump to let go and fly across.\n\nFall in? The ladder brings you back up.{flat}LESSON 14: ROPES\n\nWalk or jump into the rope: you hang on.\nForward climbs, back slides down.\nThe strafe keys swing it higher;\n{key:+jump} lets go: you fly across.\n\nFall in? The ladder brings you back up."
+"worldtext" "LESSON 14: ROPES\n\n{btn:grip}Grip the rope with both hands\nand step off: you hang on it.\nPull down to climb, push up to slide.\nPush the {btn:stick_l}stick to swing it higher,\nthen jump to let go and fly across.\n\nFall in? The ladder brings you back up.{flat}LESSON 14: ROPES\n\nWalk or jump into the rope: you hang on.\nForward climbs, back slides down.\nThe strafe keys swing it higher;\n{key:+jump} lets go: you fly across.\n\nFall in? The ladder brings you back up."
 "worldtext_halign" "1"
 "worldtext_scale" "0.3"
 "angle" "90"
@@ -32126,7 +32126,7 @@
 "classname" "func_vr_tip"
 "origin" "2080 -1104 -84"
 "tipname" "t3_rope"
-"message" "Grip the rope, step off the edge, push\nthe stick to swing, then jump.{flat}Jump into the rope, swing it with\n{key:+moveleft} {key:+moveright}, then {key:+jump} to let go."
+"message" "{btn:grip}Grip the rope, step off the edge, push\nthe {btn:stick_l}stick to swing, then jump.{flat}Jump into the rope, swing it with\n{key:+moveleft} {key:+moveright}, then {key:+jump} to let go."
 "distance" "173"
 }
 // entity 400
@@ -32165,7 +32165,7 @@
 "classname" "func_vr_tip"
 "origin" "5216 720 -94"
 "tipname" "t2_disarm"
-"message" "Or disarm it: grip its rifle while it\nlives and pull hard.{flat}Its rifle drops when it dies:\ntake it then."
+"message" "Or disarm it: {btn:grip}grip its rifle while it\nlives and pull hard.{flat}Its rifle drops when it dies:\ntake it then."
 "distance" "299"
 "targetname" "r7_spawn"
 "spawnflags" "8"
@@ -32446,7 +32446,7 @@
 "classname" "func_vr_tip"
 "origin" "520 256 60"
 "tipname" "t1_menu"
-"message" "The menu: the menu button,\nor click both sticks together.{flat}The menu: press {key:togglemenu}."
+"message" "The menu: the {btn:menu}menu button,\nor click both sticks ({btn:click_l}{btn:click_r}) together.{flat}The menu: press {key:togglemenu}."
 "distance" "184"
 }
 // entity 434
@@ -32567,7 +32567,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "1760 -812 -32"
-"worldtext" "LESSON 12: BLADES\n\nSwing the edge hard: it cuts.\nThrust the point: it sticks in.\nGrip the handle again to pull it out.\n\nB (Y on the off hand) turns the blade\npoint down: a reverse grip.\n\nThrow an axe into the target to go on.{flat}LESSON 12: BLADES\n\nTake a blade: {key:vr_flat_key_grab} at it.\n{key:+attack} swings: the edge cuts,\nthe point sticks in.\n\n{key:vr_flat_key_ammo}: the dagger point down.\n\nTHROW: hold {key:vr_flat_key_throw}, let go.\nThrow an axe into the target to go on."
+"worldtext" "LESSON 12: BLADES\n\nSwing the edge hard: it cuts.\nThrust the point: it sticks in.\n{btn:grip}Grip the handle again to pull it out.\n\n{btn:b}B ({btn:y}Y on the off hand) turns the blade\npoint down: a reverse grip.\n\nThrow an axe into the target to go on.{flat}LESSON 12: BLADES\n\nTake a blade: {key:vr_flat_key_grab} at it.\n{key:+attack} swings: the edge cuts,\nthe point sticks in.\n\n{key:vr_flat_key_ammo}: the dagger point down.\n\nTHROW: hold {key:vr_flat_key_throw}, let go.\nThrow an axe into the target to go on."
 "worldtext_halign" "1"
 "worldtext_scale" "0.3"
 "angle" "90"
@@ -32585,7 +32585,7 @@
 "classname" "func_vr_tip"
 "origin" "1920 -520 -84"
 "tipname" "t3_stab"
-"message" "Thrust the point in: it sticks.\nGrip the handle again to pull it out.{flat}A point that sticks in stays there:\nforce-grab it ({key:vr_flat_key_grab}) to pull it out."
+"message" "Thrust the point in: it sticks.\n{btn:grip}Grip the handle again to pull it out.{flat}A point that sticks in stays there:\nforce-grab it ({key:vr_flat_key_grab}) to pull it out."
 "distance" "126"
 }
 // entity 450
@@ -32593,7 +32593,7 @@
 "classname" "func_vr_tip"
 "origin" "1710 -512 -104"
 "tipname" "t3_reverse"
-"message" "B (Y on the off hand) turns the dagger\npoint down, for stabbing down.{flat}{key:vr_flat_key_ammo} turns the dagger point down,\nfor stabbing down."
+"message" "{btn:b}B ({btn:y}Y on the off hand) turns the dagger\npoint down, for stabbing down.{flat}{key:vr_flat_key_ammo} turns the dagger point down,\nfor stabbing down."
 "distance" "173"
 "target" "r12_dagger"
 "spawnflags" "20"
@@ -32604,7 +32604,7 @@
 "classname" "func_vr_tip"
 "origin" "1920 -690 -84"
 "tipname" "t3_axe"
-"message" "Throw the axe at the target: swing and\nlet go. Grip it to pull it back out.{flat}Throw the axe at the target: hold {key:vr_flat_key_throw}\nand let go. {key:vr_flat_key_grab} pulls it back out."
+"message" "Throw the axe at the target: swing and\nlet go. {btn:grip}Grip it to pull it back out.{flat}Throw the axe at the target: hold {key:vr_flat_key_throw}\nand let go. {key:vr_flat_key_grab} pulls it back out."
 "distance" "184"
 }
 // entity 452
@@ -32687,7 +32687,7 @@
 {
 "classname" "func_worldtext_banner"
 "origin" "2172 -672 -28"
-"worldtext" "BAYONETS\n\nHold a bayonet to the front of a gun,\npointing the way the gun points:\nit snaps on. Daggers go on the shotguns.\n\nStab with it: it sticks in, and the gun\nstill fires.\n\nTAKE IT OFF: grip it with your free hand\nand press B (Y on the off hand).{flat}BAYONETS\n\nHold a gun and a bayonet (or a dagger),\none in each hand, and press {key:vr_flat_key_attach}:\nit goes on the gun. Daggers go on the shotguns.\n\nStab with it ({key:vr_flat_key_punch}): it sticks in,\nand the gun still fires.\n\nTAKE IT OFF: your other hand empty,\npress {key:vr_flat_key_attach}."
+"worldtext" "BAYONETS\n\nHold a bayonet to the front of a gun,\npointing the way the gun points:\nit snaps on. Daggers go on the shotguns.\n\nStab with it: it sticks in, and the gun\nstill fires.\n\nTAKE IT OFF: {btn:grip_l}grip it with your free hand\nand press {btn:b}B ({btn:y}Y on the off hand).{flat}BAYONETS\n\nHold a gun and a bayonet (or a dagger),\none in each hand, and press {key:vr_flat_key_attach}:\nit goes on the gun. Daggers go on the shotguns.\n\nStab with it ({key:vr_flat_key_punch}): it sticks in,\nand the gun still fires.\n\nTAKE IT OFF: your other hand empty,\npress {key:vr_flat_key_attach}."
 "worldtext_halign" "1"
 "worldtext_scale" "0.28"
 "angle" "180"

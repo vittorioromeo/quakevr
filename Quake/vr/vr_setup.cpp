@@ -876,8 +876,8 @@ void flowFrame()
         // The author, 2026-10-10: the calibration started too abruptly. In the middle of the view, a few seconds.
         appendGold(text, "WELCOME TO QUAKE VR: UNLEASHED!");
         text +=
-            "\n\nWe will shortly begin the calibration.\nFirst the floor: hold a trigger, then touch\nthe floor with "
-            "that controller.\nThen you will be "
+            "\n\nWe will shortly begin the calibration.\nFirst the floor: hold a {btn:trigger}trigger,\nthen touch the "
+            "floor with that controller.\nThen you will be "
             "asked to pose and make\ncertain movements to calibrate your body.";
         drawText(text, 0.f);
         return;
