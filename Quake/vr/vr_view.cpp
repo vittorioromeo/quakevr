@@ -791,10 +791,15 @@ double              rvPrinted        = -1.0;   // (setupRevolverParts' debug pri
 }
 
 // How far a super shotgun in the world (lying, thrown, carried as a prop) is drawn broken open, by its networked state:
-// its barrels' angle (setupWorldSsgs), the one its bayonet and the bayonet's mount ride on (0 shut).
-[[nodiscard]] float worldSsgOpen(const client::EntityVr* net)
+// its barrels' angle (setupWorldSsgs), the one its bayonet and the bayonet's mount ride on (0 shut). propguns3: a super
+// shotgun's only: U_QVR_SSGOPEN also says a heavy revolver is swung out (its chambers' byte), and a revolver's points
+// turned down about the super shotgun's hinge put its mount 3.09 units off its barrel in vr_attach_report's gap (and
+// its load path as propGun gives it).
+[[nodiscard]] float worldSsgOpen(const client::EntityVr* net, const qmodel_t* model)
 {
-    return net && net->ssgOpen && ssgBreaks() ? CLAMP(0.f, vr_reload_ssg_open_angle.value, 80.f) : 0.f;
+    return net && net->ssgOpen && ssgBreaks() && model && modelmeta::is(model, modelmeta::Id::VShot2)
+               ? CLAMP(0.f, vr_reload_ssg_open_angle.value, 80.f)
+               : 0.f;
 }
 
 // A point (or a direction) of the super shotgun's model turned down `deg` degrees about its hinge, as its barrels are.
@@ -3464,6 +3469,7 @@ struct AttachSeen
     // (holsterattach) Units between its drawn mount and the gun's mount as the gun is drawn: on its open barrels' part,
     // else on the gun (a lying super shotgun's turned down `deg` with its barrels); -1 none measured.
     float gap{-1.f};
+    int   frame{0}; // (propguns3) the gun's entity frame as drawn
 };
 struct AttachSeenList
 {
@@ -3499,6 +3505,7 @@ void noteAttachSeen(const char*                  where,
     {
         AttachSeen& a = attachSeen().list[attachSeen().count++];
         a = AttachSeen{where, ent, kind, gun.ent.model, glm::vec3{out.ent.origin[0], out.ent.origin[1], out.ent.origin[2]}};
+        a.frame                 = gun.ent.frame;
         const int          slot = gun.ent.model ? qvr::weapons::slotForModel(gun.ent.model) : -1;
         qvr::attach::Mount m    = qvr::attach::mount(slot, kind);
         if (where && !ZA_STRNCMP(where, "rail", 4))
@@ -3569,7 +3576,7 @@ void setupWorldRails()
         gun.visible   = true;
         gun.netEntity = numbered ? static_cast<int>(e - cl_entities) : 0;
         // (propguns2: a super shotgun lying open carries its mount down with its barrels, as its bayonet)
-        const float open = worldSsgOpen(net);
+        const float open = worldSsgOpen(net, e->model);
         (void)view::placeRail(out, gun, net ? attach::kindOfUid(net->weaponUid) : attach::None, -1, open);
         noteAttachSeen("rail_world", gun.netEntity, 0, out, gun, nullptr, open);
     }
@@ -3667,7 +3674,7 @@ void setupWorldRails()
         gun.visible   = true;
         gun.netEntity = static_cast<int>(e - cl_entities);
         // (holsterattach: a super shotgun lying open, drawn so by setupWorldSsgs: carried down with its barrels)
-        const float open = worldSsgOpen(net);
+        const float open = worldSsgOpen(net, e->model);
         (void)view::placeAttachment(entities().worldAttach[i], gun, kind, -1, open);
         noteAttachSeen("lying", gun.netEntity, kind, entities().worldAttach[i], gun, nullptr, open);
     }
@@ -5248,7 +5255,7 @@ bool propGun(int num, ViewEntity& out, float& ssgOpen)
     out.ent                     = e;
     out.visible                 = true;
     out.netEntity               = num; // (drawn with its networked scale and offset: setupMagazines' guns lying about)
-    ssgOpen                     = worldSsgOpen(net);
+    ssgOpen                     = worldSsgOpen(net, e.model);
     return true;
 }
 
@@ -7984,7 +7991,7 @@ void qvr::view::printDrawnAttachments()
     {
         const AttachSeen& a = attachSeen().list[i];
         // (holsterattach: gap, its mount's distance from the gun's as drawn: AttachSeen::gap)
-        Con_Printf("attach_drawn: where=%s ent=%d kind=%d gun=%s at=%.1f %.1f %.1f gap=%.2f\n",
+        Con_Printf("attach_drawn: where=%s ent=%d kind=%d gun=%s at=%.1f %.1f %.1f gap=%.2f frame=%d\n",
                    a.where,
                    a.ent,
                    a.kind,
@@ -7992,7 +7999,22 @@ void qvr::view::printDrawnAttachments()
                    a.at.x,
                    a.at.y,
                    a.at.z,
-                   a.gap);
+                   a.gap,
+                   a.frame);
     }
     Con_Printf("attach_report: %d drawn\n", n);
+}
+
+float qvr::view::drawnAttachGap(const char* where, int ent)
+{
+    const int n = attachSeen().frame >= host_framecount - 1 ? attachSeen().count : 0;
+    for (int i = 0; i < n; i++)
+    {
+        const AttachSeen& a = attachSeen().list[i];
+        if (a.ent == ent && !ZA_STRCMP(a.where, where))
+        {
+            return a.gap;
+        }
+    }
+    return -2.f;
 }
