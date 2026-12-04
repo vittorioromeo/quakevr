@@ -307,6 +307,29 @@ void PF_weapondrawnpose()
         progs::returnVec(!has ? glm::vec3{0.f} : part == 0 ? at : part == 1 ? axis : face);
         return;
     }
+    if (what == 67)
+    {
+        // weapondrawnpose(e, part, 67) (propguns): the attachment on the gun `e` lying at its origin and angles, its parts
+        // posed as its state has them (held::propOpen: the open super shotgun's bayonet on its barrels): part 0 its tip, 1
+        // its mount (world); '0 0 0': none fits. As its Box3D piece and its stick point have it (held::posedMountPoint).
+        const int                     part  = za::clamp(static_cast<int>(G_FLOAT(OFS_PARM1)), 0, 1);
+        const int                     index = static_cast<int>(player->v.modelindex);
+        qmodel_t*                     model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+        const int                     kind  = attach::kindOfRef(player, progs::fields().weaponinst);
+        const attach::KindInfo* const info  = attach::info(kind);
+        const attach::Mount m = model && model->type == mod_alias ? attach::mount(weapons::slotForModel(model), kind)
+                                                                  : attach::Mount{};
+        if (!info || !m.fits)
+        {
+            progs::returnVec(glm::vec3{0.f});
+            return;
+        }
+        const glm::vec3 local = held::posedMountPoint(model,
+                                                      held::propOpen(player),
+                                                      attach::onGun(m, part == 0 ? info->tip : glm::vec3{0.f}));
+        progs::returnVec(view::lyingModelPoint(model, geom::vec(player->v.origin), geom::vec(player->v.angles), local));
+        return;
+    }
     if (what == 21 || what == 22)
     {
         // weapondrawnpose(p, 0, 21): an armed humanoid's held weapon `p` as the arms drew it lately (this listen server's
