@@ -20,6 +20,8 @@ Flat-screen: after a Body Calibration in VR, play flat-screen: the hands, guns a
 Flat-screen or VR: drop a nail pistol with a few shots left near an unarmed grunt: it fires them, throws the empty pistol away and never picks it up again while it is empty (nor does the grunt that saw it); an empty pistol you put down it picks up once, then throws away; reloaded, it is taken again. {tags:vr,flatscreen,enemies,weapons} {test:agrunt_emptydrop}
 Flat-screen: jump and kick in the air: the leg stays out longer now and starts back only about 12 units over the floor; change Debug > Tunables > Flatscreen "Front Kick: Jumping Retract Height" (lower keeps it out longer) and check the leg follows it. {tags:flatscreen} {test:flatkick_jump}
 Flat-screen: jump kick held out, seen in third person and looking down at your own leg (try both legs with Front Kick leg): the foot's toes turn a little toward the middle, but the ankle is not bent inward; the sole stays square with the shin. {tags:flatscreen} {test:flatkick_jump}
+Flat-screen or VR: wall jump off the ogre several times, also jumping high so your feet hit its head and while it attacks you: every kick makes it react (a stagger, its pain flinch or a short shove back), never nothing {tags:vr,flatscreen,enemies} {test:walljump_ents}
+Flat-screen or VR: wall jump off the stack of crates a few times: each kick shoves the crate your foot hits, and after two or three kicks the top crate tips or falls off; a kick off the single low crate pushes it {tags:vr,flatscreen} {test:walljump_ents}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
