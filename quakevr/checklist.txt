@@ -14,17 +14,7 @@
 # Session: Flat-screen
 VR: stab a gun or sword into a grunt and let go, then grip it halfway along (near his chest): the hand takes the stuck weapon, not the grunt's body (he is not dragged) {tags:vr,weapons,enemies} {test:holdpoint}
 VR: stab the knight's sword into a grunt, let go, grip it up its blade and pull it out: the sword stays in the hand where you gripped it, the hand on the blade (not beside it) {tags:vr,weapons} {test:holdpoint}
-Flat-screen: wall jump off a wall (third person, vr_flat_tp 1): see a small puff of greyish-brown dust where the kicking foot hits the wall, drifting off it and settling within a second; never a bullet puff or smoke {tags:flatscreen} {test:walljump}
 VR: wall jump off a wall (look down at your body's legs): see a small puff of dust where the kicking foot hits the wall, at the sole, drifting off it and settling {tags:vr} {test:walljump}
-Flat-screen: after a Body Calibration in VR, play flat-screen: the hands, guns and stomping arms sit where they did before calibrating (flat play always uses the default body); back in the headset, your calibration still shapes the arms. {tags:flatscreen,vr} {test:flatkick}
-Flat-screen or VR: drop a nail pistol with a few shots left near an unarmed grunt: it fires them, throws the empty pistol away and never picks it up again while it is empty (nor does the grunt that saw it); an empty pistol you put down it picks up once, then throws away; reloaded, it is taken again. {tags:vr,flatscreen,enemies,weapons} {test:agrunt_emptydrop}
-Flat-screen: jump and kick in the air: the leg stays out longer now and starts back only about 12 units over the floor; change Debug > Tunables > Flatscreen "Front Kick: Jumping Retract Height" (lower keeps it out longer) and check the leg follows it. {tags:flatscreen} {test:flatkick_jump}
-Flat-screen: jump kick held out, seen in third person and looking down at your own leg (try both legs with Front Kick leg): the foot's toes turn a little toward the middle, but the ankle is not bent inward; the sole stays square with the shin. {tags:flatscreen} {test:flatkick_jump}
-Flat-screen or VR: wall jump off the ogre several times, also jumping high so your feet hit its head and while it attacks you: every kick makes it react (a stagger, its pain flinch or a short shove back), never nothing {tags:vr,flatscreen,enemies} {test:walljump_ents}
-Flat-screen or VR: wall jump off the stack of crates a few times: each kick shoves the crate your foot hits, and after two or three kicks the top crate tips or falls off; a kick off the single low crate pushes it {tags:vr,flatscreen} {test:walljump_ents}
-Flat-screen: cut the Beat 4 Tarzan rope while climbing it in vrropesdemo, swing down and jump off onto the lower platform, then grab one of the Beat 5 monkey bars — the Tarzan swing works and no previously cut rope stays carried by or visually attached to either hand. {tags:flatscreen} {test:vrropesdemo}
-Flat-screen or VR: with your own config (not a fresh one), force grab a loose bayonet (flat-screen: mouse 4) a few times from different sides: it lands in the fist by its handle every time, blade up past the index finger, no gap between the handle and the fingers; then stab the training dummy with it (flat-screen: V): the dummy board names a loose blade's jab, not a punch. {tags:vr,flatscreen,weapons} {test:bayonet_throw}
-Flat-screen: pick up a loose bayonet (E or H) and press V at a grunt, then at the training dummy, near and from a step away: each thrust sounds like a blade (not the fist's thud) and the bayonet stays in; the left button's swing with it is a slash that cuts, not a punch {tags:flatscreen,weapons} {test:bayonet3}
 VR: hold a loose bayonet and stab a grunt point first: it sticks in him; sweep it across him: it cuts (blood, a blade's sound); thrust it with the blade turned back along your arm: only a weak blunt knock, never a stab. {tags:vr,weapons} {test:blades}
 
 [1. Flat-screen: Installer and start-up]
@@ -120,7 +110,6 @@ Flat-screen or VR: with Natural Arms now on by default, walk along the armed hum
 
 [7. Flat-screen: Multiplayer and splitscreen]
 ## Hosting and joining
-Flat-screen or VR: open Multiplayer: Join Game and Host Game open their page directly (no IPX / TCP/IP page), no 'untested' note. {tags:vr,flatscreen,menus,multiplayer} {test:mp_coop_bot}
 Flat-screen or VR: Multiplayer > Host Game says whether your port 26000 is reachable (and shows the net HUD while hosting); forward UDP 26000 on your router and host again: it reads reachable. {tags:vr,flatscreen,multiplayer} {test:mp_coop_bot}
 Flat-screen: start mp_local.ps1 (Misc/quakevr/mp): the host and the joining game open side by side, centred on the screen. {tags:flatscreen,multiplayer} {test:mp_coop_bot}
 Flat-screen or VR: Co-op on vrtesthall (one start): a second local seat and a remote client spawn beside the start, the host not telefragged {tags:multiplayer,splitscreen,vr,flatscreen} {test:coop_spawn}
@@ -161,12 +150,8 @@ Flat-screen or VR: in coop, kill an enforcer with a player who lacks the nailgun
 ## Splitscreen and the desk seat
 Flat-screen: four splitscreen players start in four different hues (player 1's, then a quarter of the colour wheel apart), so their markers are told apart; each player can change his own on Colours or HUD, Haptics and Sound. {tags:flatscreen,splitscreen} {test:split_coop}
 Flat-screen: in a two-player splitscreen game, let one player get hurt: only that player's hands flinch; the other player's hands stay still. {tags:flatscreen,splitscreen} {test:split_coop}
-Flat-screen: run the "two players in coop" test scene, then start a splitscreen deathmatch on DM1 from Multiplayer > Splitscreen: the players start at different spawns the first time (no telefrags) and the console says deathmatch 1 kept. {tags:flatscreen,splitscreen,multiplayer} {test:split_coop}
 Flat-screen: start the game with two controllers already plugged in: both work in the menus and the join screen without unplugging one (the console says "Gamepad found" if one was missed at start). {tags:flatscreen,splitscreen} {test:split_coop}
-Flat-screen: three players in the Grid layout: the empty fourth quarter is black with "Press A or Start on a controller to join", no leftover picture. {tags:flatscreen,splitscreen} {test:split_coop}
-Flat-screen: in a splitscreen game with DLSS and Frame Generation on, plug in another controller and press A on it: the new player joins and the picture keeps moving for everyone (no frozen screen with the sound going on). Unplug it again: the game goes on. {tags:flatscreen,splitscreen} {test:split_coop}
 Flat-screen: Debug > Splitscreen: Fail the Direct3D 12 Present (with Reflex or DLSS Frame Generation on): the picture keeps moving (GL takes the window back), Reflex and DLSS stay off until a restart. {tags:flatscreen,splitscreen} {test:split_coop}
-Flat-screen: splitscreen (seat_join 1): give both seats the toolgun (impulse 169 each); seat 1 on Spawn, seat 2 on the Physgun at once (each its own tool); seat 2 spawns a crate, seat 1 picks it up with the physgun and drops it, seat 2 removes it: each change shows in both views {tags:flatscreen,splitscreen} {test:toolsync_split}
 Flat-screen or VR: with the desk seat joined, get the desk player shot near a grunt: blood drips and splashes from his own body in his tile, spatter lands on his body and gun, and gibs flying into him bloody him too, as they do for the headset player. {tags:splitscreen,multiplayer} {test:mp_coop_flatseat}
 Flat-screen or VR: with the desk seat joined, walk both players around: the rounds in each ammo pouch sway with their own player's moves only. {tags:splitscreen} {test:mp_coop_flatseat}
 
