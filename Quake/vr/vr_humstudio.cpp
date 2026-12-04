@@ -767,8 +767,11 @@ bool pickCase(const char* what, int num, int tri, const glm::vec3& from, const g
         }
         st.strokeUndone      = false;
         const int undoBefore = static_cast<int>(st.undo.size());
-        const int changed    = brush(*want, st.brushTexels, ClassNever);
-        const int steps      = static_cast<int>(st.undo.size()) - undoBefore;
+        // (never, or clothes where the texel is painted never already: the shipped masks' faces and bare arms)
+        const bool alreadyNever = wantTexel >= 0 && wantTexel < static_cast<int>(want->paint.size()) &&
+                                  want->paint[static_cast<za::SizeT>(wantTexel)] == ClassNever;
+        const int  changed      = brush(*want, st.brushTexels, alreadyNever ? ClassClothes : ClassNever);
+        const int  steps        = static_cast<int>(st.undo.size()) - undoBefore;
         undo_f();
         const bool same     = want->paint.size() == before.size() &&
                               ZA_MEMCMP(want->paint.data(), before.data(), before.size()) == 0;

@@ -21767,7 +21767,85 @@ The coordinator's follow-up to "vrblade" (test 92 was 6/1: 18 of 20 stabs stuck)
 - **Regressions**: 56 9/0, 87 flat 189/0, 91 VR 14/0, 91 flat 4/0, flatthrust 8/0; 45 VR 36/1 (magazine: its known fail,
   as on origin/next in bayonet7); vr_embed_test 1 53/8 (bayonet7 measured origin/next at 55/6 and called 53-56 / 5-8 its
   flaky set; the fails are swords and corpses, not on the carried-blade path this changes).
+## d3dfail: the picture keeps moving after the Direct3D 12 present fails (branch agent/d3dfail, 2026-12-04)
 
+His flat test 2026-12-04 15:22 failed the checklist line "Debug > Splitscreen: Fail the Direct3D 12 Present": "the
+graphics got stuck and never recovered". Reproduced on this machine's RTX card (DLSS Quality, frame generation 1,
+Reflex 2), single player and splitscreen alike: splitfix's `letGo` released the flip swapchain and GL presented again,
+but the window's picture stayed on the last flipped image (the game itself ran on: host_framecount kept counting).
+
+- **A new window** (`gl_vidsdl.c` `VID_ReplaceWindow`, called by `vr_d3dbridge.cpp` `letGo`): a window that once held a
+  DXGI flip swapchain never shows GL's SwapBuffers again, even after the swapchain's release. GL's context moves to a new
+  SDL window with the old one's size, place, border, fullscreen state (its display mode), title, visibility and focus
+  (shown without activation if it had none); the old window goes, the mouse's relative mode is applied again, vsync
+  set again, the ImGui SDL backend follows (`imgui::windowReplaced`). GL's objects stay (same context); the window icon
+  is the class's. The bridge stays failed: Reflex, DLSS and frame generation off until a restart. The window may blink
+  once. Console: "GL presents into a new window (N ms: the thread and queues, the swapchain, the window)".
+- **The 5 s stall**: releasing the swapchain with presents still queued held the main thread ~5.2 s (before the fix too:
+  the picture still for 5 s); both queues are flushed first now (`flushQueue`, which gives up after 5 s; a removed
+  device's fences complete at once): letGo takes 30-110 ms.
+- `vr_d3dbridge_check` prints a state line first: `frame, running, let go, new window, reflex, dlss, fg`.
+- Proof (`Misc/quakevr/d3dfail_capture.py`: PrintWindow(PW_RENDERFULLCONTENT) of the visible window every 0.5 s beside a
+  `run.sh -Visible -RealTime` run, the view turning): before, single player: the window's hash the same for all 10 s
+  after the failure (frozen) and a 5.4 s capture gap; after, single and 2-seat split: a new hash every capture (mean diff
+  6-30), no gap. Headless: `Misc/quakevr/d3dfail_test.sh <agent>` (single and split: let go, new window, Reflex/DLSS/FG
+  off, frames +120, letGo under 1 s): 10/0. The split_coop scene + seat_fill 2 + the fail: new window, frames go on.
+- `split_hotplug_test.sh` times out at step 4 (WaitSeat: the virtual controller's A doesn't join) in both its DLSS and
+  plain-GL runs, before reaching the failure step; the GL run never touches this code: not this change's (not chased).
+## adtexmask: AD's death guard and crossbow knight start from the grunt's colouring (branch agent/adtexmask, 2026-12-04)
+
+His note (2026-12-04): the Texture Studio's colouring for AD's death guard and crossbow knight was blank; copy the grunt's
+settings and start a mask that leaves the skin and colours their parts, as a starting point to refine.
+
+- **What changed for him:** both now take their weapon's colour like the grunt (rockets red, thunderbolt blue, flame
+  orange, poison green, nails grey, elite gold): armour, cloth, leather and gauntlets dyed; faces and bare forearms left.
+  Debug > Tools > Texture Studio, Type Death Guard (AD) / Crossbow Knight (AD), edits them as before.
+- **Data only (quakevr/):** humlook.txt: the 12 `grunt` rows copied as `dguard` and `dcrossbow` (no other kind touched).
+  humlook_masks.txt: `rows dguard clothes 1 10` (the grunt's rows: AD's browns and tans), `rows dcrossbow clothes 1 10 12`
+  (12: its chainmail's highlights); `skinrows` for the variant skins (death guard skin 1 and crossbow skin 2, the blue
+  ones: 0 1 2 10 13; the poison crossbow knight, skin 1: 1 3 5 10 12, and its armour's row-7 tint painted clothes, row 7
+  being the flesh row); `paint ... never` on every skin: the face opening (texels x 56-79, y 16-31 of the 320x160 skin)
+  and the bare forearms (where row 7 is dense on the base skins, grown 2 texels; scratch/adtexmask_skin.py). Lines in
+  `vr_humstudio_save`'s order: a save round trip leaves both files the same. Gauntlets are dyed (leather/metal, not
+  skin); paint them never in the studio if he wants them left. Crossbow skin 2 (the death guard's blue skin on the
+  crossbow mesh) is probably unused by AD; it got the blue rows and the face/arm paint all the same.
+- **Studio test fix:** `vr_humstudio_picktest`'s stroke painted never and wanted a change: on texels the shipped masks
+  paint never (the AD forearms) it changed nothing and failed; it now paints clothes there (vr_humstudio.cpp pickCase).
+- **Scene:** `ad_knights_colours` (vrtesthall): six death guards, six crossbow knights, shotgun/nailgun/rocket
+  launcher/thunderbolt/flamethrower/poison sprayer.
+- **Tests:** `vr_humstudio_picktest 4 5` (map start) 60/0 (was 55/5 with the new masks before the fix), stock kinds 120/0;
+  `vr_humstudio_check 2` on the scene: 3 masks, 0 on flesh, 0 dyeing nothing, PASS; `vr_humstudio_save` round trip: no
+  diff; humrepl_test.sh 65/0 (adrepl 5/0); `vr_scenario validate`: ad_knights_colours OK. Shots: scratch/adtexmask_shots_crop.png
+  (undyed as before, dyed, the studio's mask view), scratch/adtexmask/sim_full.png (each skin flat, undyed and as masked).
+
+## The crossbow knight's right elbow comes down in his aiming poses (branch agent/xbowelbow, 2026-12-04)
+
+- **His note** (2026-12-04 15:04): the AD crossbow knight's right elbow stays far up in the aiming poses and the Rig Studio
+  could not push it down, RoM relaxed or not. His Aim key already had the right elbow pole pushed hard down (ElbowR
+  -1.7 1.36 -4.76): the solve ignored it.
+- **Cause** (a rig-scan bug, not his data): the arm skin's upper arm radius (vr_agarms.cpp skinOf, `Side::armR`) averaged
+  every arm vertex projecting onto the upper arm's lower half. The crossbow knight's right arm is bent to 64 degrees at
+  rest (holding his crossbow), so its forearm and hand lay beside the upper arm and were measured as its skin: radius
+  10.3 units (its left 3.1, the death guard's 2.0). The natural solve keeps that skin out of the torso (natSkinShare,
+  natSkinWeight): with 10 units it is always in, and the body cost (97 with the elbow on its pole, 39 where it went)
+  beat the pole's (13): the elbow stayed 102 degrees off its pole, why = body. `vr_agrunt_ik_debug 7` (new) prints this:
+  each arm's elbow height over its shoulder, where its pole would put it, and the six costs at both places.
+- **Fix**: the radius counts only vertices nearer the upper arm's bone than the forearm's (crossbow knight right 2.6).
+  `vr_agarms_arm_radius` (default 1): the corrected radius for AD's knights (rows 4 and 5), the measure as before for
+  every other kind, so no other kind's pose moves (death guard: 2.0 either way); 2 corrects every kind (the enforcer's
+  right 6.0 -> 3.0 and the knight's 4.8 -> 2.4 are the same bug, smaller: their poses would move, so left to him); 0 the
+  old everywhere. `vr_agarms_info` prints both radii and the one used. His keys and grips untouched.
+- **Numbers** (Aim key, rifle class, studio): right elbow over its shoulder -1.14 units, 102 deg off its pole before;
+  -5.91, 46 deg after (his pole alone would put it at -6.00). With the pole cleared it sits at -2.19: his push now moves
+  it 3.7 units. Grunt, enforcer, death knight, death guard: each elbow's height and pole angle identical under radius
+  0 and 1 (vr_agrunt_ik_debug 7). Screenshots: kit review/xbowelbow/ (crossbow_elbow_old_top_new_bottom.png, front and
+  side; others_radius0_vs_1.png).
+- **Tests**: new `vr_rigstudio_test_xbowelbow` (flat: `vr_rigstudio monster_vr_dcrossbow; vr_rigstudio_test_xbowelbow`;
+  Debug > Rig Studio "Test the Crossbow Knight's Elbow"; ends on `rigstudio xbowelbow: N passed, M failed`): as shipped,
+  no pole, the old radius, as shipped again; key and setting put back: 9/0. `vr_agrunt_test 231` 247/0;
+  `vr_rigstudio_test_posekeys` 14/0.
+- **Open**: solveArmOnce's skin retry (`lim.skinCost`) adds its cost to `t.body` and the next line overwrites `t.body`,
+  so the retry's inner-skin cost never counts: a separate bug, left (fixing it moves every kind's retried poses).
 ## thrustpose: tunables for the flat one-handed thrust's path, not its target (branch agent/thrustpose, 2026-12-04)
 
 His flat note (2026-12-04 14:29): "the elbow gets a little bit too close to the center and obscures the camera ... The target

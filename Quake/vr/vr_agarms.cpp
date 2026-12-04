@@ -157,11 +157,13 @@ struct Side
     za::Vector<int> hand;                       // ... wholly its hand's
     za::Vector<int> edges;                      // its triangles' edges (vertex pairs): the stretch measured
     glm::vec3       K{0.f};                     // its clavicle's pivot (rest; vr_agarms_clavicle)
-    float           armR{0.f};                  // its upper arm's skin's radius about its bone (units)
-    za::Vector<int> upper;   // its upper arm's skin below the joint (the torso's measure, vr_agglitch)
-    za::Vector<int> upperIn; // ... its inner side: the few nearest the chest's line (vr_agarms_arm_clear)
-    za::Vector<int> shEdges; // ... the edges about its shoulder (vertex pairs: its stretch measured)
-    za::Vector<int> part[3]; // armPart's: its hand, its forearm, its upper arm's top
+    float           armR{0.f};                  // its upper arm's skin's radius about its bone (units; skinRadius)
+    float           armRBent{0.f};              // ... measured as before xbowelbow (a forearm folded beside it counted)
+    bool            adKnight{false}; // (its model AD's death guard or crossbow knight: vr_agarms_arm_radius 1)
+    za::Vector<int> upper;           // its upper arm's skin below the joint (the torso's measure, vr_agglitch)
+    za::Vector<int> upperIn;         // ... its inner side: the few nearest the chest's line (vr_agarms_arm_clear)
+    za::Vector<int> shEdges;         // ... the edges about its shoulder (vertex pairs: its stretch measured)
+    za::Vector<int> part[3];         // armPart's: its hand, its forearm, its upper arm's top
 };
 
 struct Skin
@@ -925,17 +927,25 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
     {
         Side& sd   = m.side[s];
         sd.K       = between + (sd.S - between) * clavicleAt;
-        float rSum = 0.f;
-        int   rN   = 0;
+        float rSum = 0.f, bentSum = 0.f;
+        int   rN = 0, bentN = 0;
         for (const int v : sd.verts)
         {
             const glm::vec3& p = m.rest[static_cast<za::SizeT>(v)];
             float            t = 0.f;
             const float      d = segmentDistance(p, sd.S, sd.E, &t);
+            // (xbowelbow: the upper arm's own skin, not a forearm or hand folded back beside it: a rest arm bent sharply,
+            // AD's crossbow knight's right, had its forearm's vertices measured as the upper arm's, radius 10.3 units for
+            // 2.6, and the natural solve's skin cost held its elbow far up whatever its pole; armBent the measure as it was)
             if (t > 0.5f && t < 0.9f)
             {
-                rSum += d;
-                rN++;
+                bentSum += d;
+                bentN++;
+                if (d <= segmentDistance(p, sd.E, sd.W))
+                {
+                    rSum += d;
+                    rN++;
+                }
             }
             if (t > 0.25f && bodyShare(m.row[static_cast<za::SizeT>(v)]) < 0.5f &&
                 m.row[static_cast<za::SizeT>(v)].x - 1.f - 4.f * static_cast<float>(s) < 1.f)
@@ -943,7 +953,9 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
                 sd.upper.pushBack(v);
             }
         }
-        sd.armR = rN > 0 ? rSum / static_cast<float>(rN) : 0.3f * sd.Lu;
+        sd.armR     = rN > 0 ? rSum / static_cast<float>(rN) : 0.3f * sd.Lu;
+        sd.armRBent = bentN > 0 ? bentSum / static_cast<float>(bentN) : 0.3f * sd.Lu;
+        sd.adKnight = spec.kind == agpose::adKnight || spec.kind == agpose::adCrossbow; // (QC rows 4 and 5: agpose.hpp)
         // (the inner side: the upper arm's vertices nearest the chest's line, at most 8)
         za::Vector<int> byIn = sd.upper;
         for (za::SizeT i = 0; i < byIn.size(); i++)
@@ -1279,6 +1291,10 @@ struct ArmOut
     float     cleared{0.f}; // ... its wrist turned out of it (units)
     glm::vec3 W{0.f};       // its wrist as solved
     float     stretch{1.f}; // the IK stretch used (Limits::stretchMost: its upper arm and forearm lengthened by it)
+    // (vr_agrunt_ik_debug 7: the elbow's costs where it went and on its pole (wrist, pole, shoulder, last place, body,
+    // limit), the elbow's height over its shoulder on the chest's up at each (units))
+    float dbgAt[6]{}, dbgPole[6]{};
+    float dbgUpAt{0.f}, dbgUpPole{0.f};
 };
 
 // The robust solve's limits each frame (archive/ROUND22.md, "Armed humanoids in motion"): the body's proxies the elbow keeps out
@@ -1301,6 +1317,7 @@ struct Limits
     // (the settings the solve reads, taken when a Limits is made, on the main thread: a solve on a job thread reads no
     // cvar, vr_agarms_jobs)
     float poleKey{vr_agarms_pole_key.value};
+    int   armRadius{static_cast<int>(vr_agarms_arm_radius.value)};
     float wristMost{vr_agarms_wrist_most.value};
     float second{vr_agarms_second.value};
     float wrist{vr_agarms_wrist.value};
@@ -1317,6 +1334,13 @@ struct Limits
     // weapon stays on its target past the wrist's most by this share (vr_agrunt_dazzle_aim_wrist).
     float gunSoft{0.f};
 };
+
+// The upper arm's skin radius the solve keeps off the body (vr_agarms_arm_radius: its own skin's for AD's knights, or
+// for every kind with 2; the measure as before xbowelbow else).
+[[nodiscard]] float skinRadius(const Side& sd, const Limits& lim)
+{
+    return lim.armRadius >= 2 || (lim.armRadius == 1 && sd.adKnight) ? sd.armR : sd.armRBent;
+}
 
 // The shoulder's cone's axis now (model space): its range's middle on clavicle turn `kq`.
 [[nodiscard]] glm::vec3 coneAxisNow(int s, const glm::quat& kq)
@@ -1516,6 +1540,7 @@ ArmOut solveArmOnce(const Side&      sd,
     // the upper arm from the rest's carried along the shortest arc onto it, as shoulderPast's swing-twist, cheaper)
     const glm::vec3 uK = o.K.rot * glm::normalize(sd.E - sd.S), hK = o.K.rot * sd.hinge;
     const float     coneCos = za::cos(lim.cone), twistCos = za::cos(lim.twistMost);
+    const float     armR  = skinRadius(sd, lim);
     const auto      terms = [&](float phi)
     {
         Terms           t{};
@@ -1581,14 +1606,14 @@ ArmOut solveArmOnce(const Side&      sd,
             // bone's line: its middle kept some of its radius out of the torso)
             float dep = agbody::depth(*lim.body, E, bodyClear);
             dep       = za::max(dep, agbody::depth(*lim.body, (E + W1) * 0.5f, bodyClear));
-            dep       = za::max(dep, agbody::depth(*lim.body, S1 + (E - S1) * 0.6f, armClearShare * sd.armR));
+            dep       = za::max(dep, agbody::depth(*lim.body, S1 + (E - S1) * 0.6f, armClearShare * armR));
             float bw  = bodyWeight * unit2;
             if (lim.natural)
             {
                 // (rigauto1b: the upper arm's skin, not only its bone's line, kept out: its lower half most of its
                 // radius clear, weighed natSkinWeight times)
-                dep = za::max(dep, agbody::depth(*lim.body, S1 + (E - S1) * 0.5f, natSkinShare * sd.armR));
-                dep = za::max(dep, agbody::depth(*lim.body, S1 + (E - S1) * 0.75f, natSkinShare * sd.armR));
+                dep = za::max(dep, agbody::depth(*lim.body, S1 + (E - S1) * 0.5f, natSkinShare * armR));
+                dep = za::max(dep, agbody::depth(*lim.body, S1 + (E - S1) * 0.75f, natSkinShare * armR));
                 bw *= natSkinWeight;
             }
             if (lim.skinCost && lim.rest)
@@ -1670,6 +1695,19 @@ ArmOut solveArmOnce(const Side&      sd,
                     : t.shoulder >= t.wrist && t.shoulder > 0.f
                         ? agarms::LimitShoulder
                         : agarms::LimitWrist;
+        if (lim.debug >= 7.f)
+        {
+            const Terms tp    = terms(0.f); // (phi 0: e1, the pole's own way across the reach)
+            const float at[6] = {t.wrist, t.pole, t.shoulder, t.prev, t.body, t.limit};
+            const float po[6] = {tp.wrist, tp.pole, tp.shoulder, tp.prev, tp.body, tp.limit};
+            for (int i = 0; i < 6; i++)
+            {
+                o.dbgAt[i]   = at[i];
+                o.dbgPole[i] = po[i];
+            }
+            o.dbgUpAt   = glm::dot(E1 - S1, chestUp);
+            o.dbgUpPole = glm::dot(C + rho * e1 - S1, chestUp);
+        }
     }
     // The bones: the upper arm and the forearm turned onto their lines about the elbow's hinge (its rest hinge to now's),
     // the forearm twisted towards the hand by its model's twist share (Spec::twistShare: the rest at the wrist).
@@ -1704,7 +1742,8 @@ ArmOut solveArmOnce(const Side&      sd,
         o.turned         = o.bend - bendMost;
     }
     if (lim.body && lim.clearWrist && lim.rest &&
-        agbody::depth(*lim.body, S1 + (E1 - S1) * 0.6f, sd.armR + armClearSlack) > 0.f) // (its bone's middle near the body)
+        agbody::depth(*lim.body, S1 + (E1 - S1) * 0.6f, skinRadius(sd, lim) + armClearSlack) >
+            0.f) // (its bone's middle near the body)
     {
         // (vr_agarms_arm_clear: how far the chosen upper arm's skin is still in the torso, and the way out: solveArm;
         // its inner side's few vertices, those nearest the chest's line at rest)
@@ -3156,6 +3195,41 @@ bool solveFinish(SolveJob& j, Placed& result)
         }
     }
     hashPlaced(out, j.num);
+    if (j.lim.debug >= 7.f && host_framecount % 36 == 0)
+    {
+        // vr_agrunt_ik_debug 7 (xbowelbow): each arm's elbow, where it went against its pole's own way: why it is held
+        for (int s = 0; s < 2; s++)
+        {
+            const ArmOut&   a  = arms[s];
+            const glm::vec3 pc = glm::inverse(C.rot) * t.pole[s];
+            Con_Printf(
+                "agarms elbow: %d %s side %d up %.2f (on its pole %.2f) off %.0f why %d pole %.2f %.2f %.2f | at w %.2f "
+                "p %.2f sh %.2f pr %.2f b %.2f l %.2f | pole w %.2f p %.2f sh %.2f pr %.2f b %.2f l %.2f | retarget %.2f\n",
+                num,
+                e->model ? e->model->name : "?",
+                s,
+                a.dbgUpAt,
+                a.dbgUpPole,
+                a.poleOff,
+                a.poleWhy,
+                pc.x,
+                pc.y,
+                pc.z,
+                a.dbgAt[0],
+                a.dbgAt[1],
+                a.dbgAt[2],
+                a.dbgAt[3],
+                a.dbgAt[4],
+                a.dbgAt[5],
+                a.dbgPole[0],
+                a.dbgPole[1],
+                a.dbgPole[2],
+                a.dbgPole[3],
+                a.dbgPole[4],
+                a.dbgPole[5],
+                out.retargetMoved);
+        }
+    }
     return true;
 }
 
@@ -3923,7 +3997,7 @@ void info_f()
                 }
                 Con_Printf(
                     "  %s at rest in the body: elbow %.1f, forearm %.1f, wrist %.1f, grip %.1f, upper arm's skin %.1f units; "
-                    "clavicle %.1f %.1f %.1f, upper arm radius %.1f, %d cap edges\n",
+                    "clavicle %.1f %.1f %.1f, upper arm radius %.1f (counting a folded forearm %.1f; used %.1f), %d cap edges\n",
                     s == 0 ? "right" : "left",
                     agbody::depth(q, sd.E, 0.f),
                     agbody::depth(q, (sd.E + sd.W) * 0.5f, 0.f),
@@ -3934,6 +4008,8 @@ void info_f()
                     sd.K.y,
                     sd.K.z,
                     sd.armR,
+                    sd.armRBent,
+                    skinRadius(sd, Limits{}),
                     static_cast<int>(sd.shEdges.size() / 2));
             }
         }
