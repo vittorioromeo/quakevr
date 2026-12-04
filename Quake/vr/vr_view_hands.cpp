@@ -2517,13 +2517,38 @@ void traceGrasp(int hand, const RigHand& rh, const view::ViewEntity& ve, const g
     }
 }
 
-void setupRigHand(int              hand,
-                  const glm::vec3& pos,
-                  const glm::vec3& handRot,
-                  bool             mirrored,
-                  bool             hide,
-                  const Held&      held,
-                  const glm::mat4& motion)
+// (ropehand, his VR note 2026-12-04: walking or turning with a carried rope, "the hand pose gets out of sync with the
+// rope and it gets into a weird, unnatural pose") A carried loose rope is drawn through the fist's grip channel as the
+// hand is drawn (climbrope::shownOf); what the fingers wrap is put there too, in the hand's own frame as placed this
+// frame. ropeHeld took the rope as drawn at the frame's start, through the fist's last place: a frame's walk (0.8
+// units), smooth turn (2.2) or snap turn (19) off the hand, so the fingers were solved afresh every frame round a rope
+// that wasn't in them (their curls jumping up to 0.6 a frame). Now the same place in the hand every frame: the grip is
+// solved once and kept.
+void carriedInFist(const handrig::Pose& pose, const glm::mat4& rigToWorld, Held& held)
+{
+    glm::vec3 cp, cd;
+    float     radius = 0.f;
+    if (!grasp::gripChannel(pose, cp, cd, radius))
+    {
+        return;
+    }
+    const glm::mat3 m{rigToWorld};
+    const glm::vec3 up = m * cd;
+    glm::vec3       x  = m * glm::vec3{0.f, 1.f, 0.f}; // (the palm's normal, square to the channel: fixed in the hand)
+    x -= up * (glm::dot(x, up) / za::fmax(glm::dot(up, up), 1e-12f));
+    if (glm::length(up) < 1e-6f || glm::length(x) < 1e-6f)
+    {
+        return;
+    }
+    const glm::vec3 z = glm::normalize(up);
+    x                 = glm::normalize(x);
+    held.toWorld      = glm::mat4{glm::vec4{x, 0.f},
+                                  glm::vec4{glm::cross(z, x), 0.f},
+                                  glm::vec4{z, 0.f},
+                                  rigToWorld * glm::vec4{cp, 1.f}};
+}
+
+void setupRigHand(int hand, const glm::vec3& pos, const glm::vec3& handRot, bool mirrored, bool hide, Held held, const glm::mat4& motion)
 {
     QVR_PROFILE("rig hand");
     RigHand& rh           = rigHands()[hand];
@@ -2549,6 +2574,10 @@ void setupRigHand(int              hand,
 
     view::ViewEntity& ve         = entities().hand[hand];
     const glm::mat4   rigToWorld = rigPlacement(hand, pos, handRot, mirrored, &ve);
+    if (held.ropeCarried)
+    {
+        carriedInFist(rh.pose, rigToWorld, held); // (ropehand: the rope where the fist is now)
+    }
 
     // The fingers: the controller's curls (as the six models'), or wrapping what the hand holds, or set by hand (the
     // weapon's or the hotspot's Fingers: Manual: no solve).
@@ -5634,6 +5663,7 @@ void ropeHeld(int hand, Held& held)
     held.thumbAround       = thin || thickStyle == 2;
     held.thumbAlong        = !thin && thickStyle == 1;
     held.ropeThick         = thick;
+    held.ropeCarried       = !climbed;
     held.overlap           = 0.f; // (ropes8e: the fingers stop on its surface, not vr_hand_fit_overlap into it)
     held.toWorld = glm::mat4{glm::vec4{x, 0.f}, glm::vec4{glm::cross(up, x), 0.f}, glm::vec4{up, 0.f}, glm::vec4{at, 1.f}};
 }

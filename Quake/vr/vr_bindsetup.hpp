@@ -91,6 +91,12 @@ struct PanelPictures
 // Its buttons into `out` (up to max): how many.
 [[nodiscard]] int panelButtons(Model m, PanelPictures& pictures, PanelButton* out, int max);
 
+// ctrlicons (vr_ctrlicons.hpp): the glyph (a qpic_t, as PanelButton's) of a text's control name `id` ("trigger_l",
+// "grip", "a", "click_r", "stick_l", "menu": vr_ctrlicons.hpp lists them) on VR controller `m`, the same file the
+// panels and this screen show for that button; nullptr for a gamepad, the keyboard, an unknown name or a button the
+// controller lacks. `glyphName` (optional): its file's name ("" none).
+[[nodiscard]] const void* buttonGlyph(Model m, const char* id, const char** glyphName = nullptr);
+
 void registerCommands();
 
 } // namespace qvr::bindsetup

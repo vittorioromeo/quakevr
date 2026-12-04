@@ -851,6 +851,18 @@ void AD_RulesTest (float request, Ent p)
 		qc::VR_HUM_Overlay (p);
 		return;
 	}
+	// if(request == 237) { VR_HUM_HeadPair(p); return; } // adhead: an armed Death Guard and Crossbow Knight before the player
+	if (request == 237.0f)
+	{
+		qc::VR_HUM_HeadPair (p);
+		return;
+	}
+	// if(request == 238) { VR_HUM_HeadPairCut(p); return; } // adhead: they beheaded, their heads AD's own (adhead_shots.sh)
+	if (request == 238.0f)
+	{
+		qc::VR_HUM_HeadPairCut (p);
+		return;
+	}
 	// if(request == 209) { VR_RN_Test(p); return; } // the ruleset's numbers through our touches: vr_rules_test.qc
 	if (request == 209.0f)
 	{

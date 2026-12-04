@@ -111,7 +111,7 @@ void flowText(const Flow& f, double now, za::String& text)
     }
     else
     {
-        text += "In position: press a TRIGGER (either hand).\nB/Y: skip this pose.  Menu: stop.";
+        text += "In position: press a {btn:trigger}TRIGGER (either hand).\n{btn:b}B/{btn:y}Y: skip this pose.  {btn:menu}Menu: stop.";
     }
 }
 
