@@ -9,6 +9,9 @@
 //   - "grab mid": stabbed in by its grip, let go; the main hand grips it halfway between its handle and the wound: the
 //     hand holds it there (marked off its grip, the view's pin where it took it, not by its handle); pulled out, carried
 //     there. "grab handle": gripped by its handle: held by it, pulled out by its grip (not carried).
+//   - "sword grab blade" (blades): the knight's sword stabbed in by its grip, gripped up its blade (0.35 of its drawn
+//     length: ~15 units from its handle): out, the hand drawn as far along it from its handle as when its grip closed
+//     (blades4: measured at the press; the body, and the blade in it, sway after).
 // Runs over frames (VR_HoldPointTest_Frame, from VR_SysTest_Frame) and ends on its verdict line
 // "holdpoint: N passed, M failed"; a case's give-up after giveUp seconds of game time is a FAIL "timed out".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
