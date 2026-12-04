@@ -20312,6 +20312,33 @@ Stage 3 of "less manual armed-humanoid posing" (1 Natural Arms, 2 Problems/Auto-
   under -flatscreenmode (OK in VR mode). SCNRUNSUM's "failed" count is higher than the FAIL lines (e.g. "3 run|2 failed"
   with 3 OK): a counting bug in vr_scenario.cpp's runall summary.
 
+## Impacts: slide/charge launches, wall jumps off crates and enemies, the wall-jump sound (impacts, 2026-12-04)
+
+- **Slide or shoulder charge into an enemy takes a shove's knock** (`vr_kdtrig_tackle_shove`, default 1; 0: the old
+  topple). VR_KdTrig_Bump's TACKLE kind (the flat slide's VR_KdTrig_SlideCharge and the VR VR_KdTrig_Tackle) first asks
+  `VR_Knockdown_Tackle` (vr_knockdown.cpp): the launch reaching a ledge (VR_Knockdown_Ledge plus SureRoll, the
+  backpedal zone as VR_Knockdown_Try's) goes over at once through `ragdollshovetopple(...,1,...)`: box3d's ledge branch,
+  launchSpin, ragactive::launchFall (flail). Otherwise its roll under the chance staggers it first (VR_Knockdown_Stagger,
+  the shove's balance rule); a roll over the chance falls back to the old kdtrig topple path. "Hard enough to launch" is
+  read as "the launch reaches a ledge"; flat ground is stagger-first, no extra spin.
+- **Wall jumps off crates** never worked in flat (nor in VR on low ones): pmove's wallJumpStep took any prop whose top
+  was under his feet plus the ledge height as a ledge to climb, so every crate. Now a prop counts as a ledge only if its
+  top is under his feet plus `vr_walljump_prop_ledge` (default 8; 128: only far taller props kick).
+- **Wall jumps off a live enemy shove it** (`vr_walljump_enemy_shove`, default 1, the shove's strength): walljump's
+  serverKicked calls `qvr::walljump::gameShove` (vr_melee_bash.cpp): VR_Bash_Hit as a one-handed shove (QVR_HITKIND_SHOVE)
+  along the kick: its damage (5-7), push and knockdown roll (a stagger, rarely a topple).
+- **Sound**: `vr/wallkick1..4.wav`, synthesized by `Misc/quakevr/make_wallkick_sounds.py` (pure Python, seeded: a 0.16 s
+  dull thump, falling 150->80 Hz body, low-passed knock, a gritty tick). physsound::wallKick plays it (plus the wood or
+  metal impact on those); `wallKickOff` for props and enemies (enemies add the soft body impact).
+- **Floating crates at load**: not reproduced. `vr_walljump_rest_test` (Debug menu, "Crates At Rest On Load Test") loads
+  walljump_ents and follows every box3d prop as it appears: server and client-drawn heights 0.0 over rest, nothing moving
+  in the last 0.5 s, in fast mode, real time, and with the map preloaded. Suspects left: a layout from his own save, or a
+  crate on something removed while bodies sleep.
+- **Tests**: walljump_ent_test 12/0 (crate kicks at prop_ledge 0 and default; none at 128; the grunt shoved: moved 66,
+  knocked); walljump_test 66/0 flat, 63/0 headset; walljump_rest_test 18/0; flatslide_hit_test 2 (new: a slide into
+  ragflail_ledge's grunt at the lip: fell 205, launched 1, flail 1, spin 363 deg/s; FAILs with vr_kdtrig_tackle_shove 0),
+  0 and 1 2/0 each (in flatslide_test.sh). Not run: ragdoll_stagger, ragtest, arena, a VR charge test (the VR charge
+  shares VR_KdTrig_Bump's path), strips.
 ## Dying humanoids step on a shove's balance steps, flail, then their legs give; beheaded ones twitch (deaths2) (branch agent/deaths2, 2026-12-04)
 
 His flat-screen notes (2026-12-04): nail/shotgun deaths "floating a bit and toppling while their legs are floating off

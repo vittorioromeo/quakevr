@@ -391,6 +391,9 @@ struct PropDragHold
 
 // Ragdolls (vr_ragdoll; vr_box3d.cpp, "Ragdolls"). Whether edict `num` is one.
 [[nodiscard]] bool isRagdoll(int num);
+// (impacts' tests) Edict `num`'s driven ragdoll's fall (its last or now: ragactive's): its launch (0..1: a shove's or
+// kick's send off, ragflail), its flail at most (0..1) and its torso's turn at most (rad/s). False: none driven.
+bool ragdollFallStats(int num, float& launched, float& flail, float& spin);
 // The ragdoll tests (vr_ragtest.cpp, vr_ragdoll_act): whether `ent` is of a kind whose ragdoll is driven (vr_ragdoll_active's
 // classes: grunts, enforcers, knights, death knights, ogres, zombies); edict `num`'s ragdoll's drive (null: no ragdoll).
 [[nodiscard]] bool activeKind(const edict_t* ent);

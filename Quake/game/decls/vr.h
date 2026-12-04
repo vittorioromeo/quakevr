@@ -1969,6 +1969,7 @@ float VR_Knockdown_Ledge (game::Ent);
 float VR_Knockdown_Stagger (game::Ent, glm::vec3, float, float);
 float VR_Knockdown_LedgeBackpedal (game::Ent, glm::vec3, float);
 float VR_Knockdown_Try (game::Ent, glm::vec3, float, float, float);
+float VR_Knockdown_Tackle (game::Ent, glm::vec3, float, float, float, float);
 float VR_Knockdown_GetUpShove (game::Ent, glm::vec3, float);
 void VR_Knockdown_WhyNot (game::Ent, game::Ent);
 void VR_Knockdown_Test (float);
