@@ -23087,3 +23087,30 @@ Now (Quake/game/vr_melee.cpp, vr_decap.cpp):
   vr_grass_test 53/6 on origin/next, not from this work: the promoted grass tunables (0ec2f6284: vr_grass_crush 84->60,
   bend, spring, root) make its "nearly flat" and smoothness checks fail; with the old values it is 59/0.
 - Open: teleporters_test.sh chase still uses the setpos (with 3 to 8 seeded tries); it could walk through the same way.
+
+## momentummelee (2): checks against origin/next, a rope's swing, the live scenarios (branch agent/momentummelee, 2026-12-05)
+
+- Same failures on clean origin/next (0899c458c, built detached in the same tree): vr_embed_test 23: branch 36/2
+  (case 41 stuck; case 45 the body goes round with the wrist, 34 degrees of 20), next 37/1 (case 41). vr_embed_test 11:
+  branch 120/15, next 120/15; the same 13 (cases 8, 37, 41, the x0.35 / dragging / fist-run-into / damage checks) plus
+  one each: branch "two hands: a grunt comes up on the blade 6 of 16", next "case 36: 66% settled". Case 45 and those
+  two alternate (physics-settling cases); none touches the carry. Decap suite (decap_test.sh) and limbs_test.sh, branch
+  vs next: every melee line identical (sword/axe slashes behead the same monsters, the stab / pommel / slow slash
+  don't, the sword cuts a limb); the differences are gun head-pop rolls and small-gib counts (random), and the slow
+  slash's damage (grunt left at -28 vs -22).
+- A rope's swing never counted: the climb moves your body by its origin with velocity 0, so the carry
+  (VR_Reload_CarrierVel) read nothing while you swung, and VR_Melee_Track's jump guard could drop a fast swing's frames.
+  Now vr_melee.cpp's bodyCarry adds the rope's velocity at your lowest hand (climbrope::riding) to both.
+- vr_systems_test 95 (vr_momentum_test.cpp, `momentumlive`, vrtesthall): real physics, the mock hand held still in the
+  room (its aim steered once, then no more hand commands). Rocket jump: a run (320) plus a rocket's knockback (the
+  explosion beside and below you, T_RadiusDamage 120, half to yourself) launches you at 710 u/s; a dry pass finds where
+  the point goes, a fresh 30-health grunt stands there: contact at 645 u/s, the blow by momentum at 18.4-20.5 m/s:
+  beheaded (health -1, headless 1). Snap turn (vr_snap_turn 45, the turning stick): the point jumps 55 units into a grunt
+  placed where the dry pass's landed: no blow, no damage. Fall: the blade steered point down (-0.05 0.44 -0.90), you
+  dropped from 330 units with the point over the grunt's middle: no blade contact yet (FAIL 2 of 3): the point is only 17
+  below your origin (7 above your feet) and you land 54 units beside him; the grunt took 200 from something else (a
+  landing stomp?). The landing check passes (standing, not inside him). 4/2.
+- Not done (budget): the fall case's geometry (the point must reach below your feet, or you land on him: next step is
+  printing the point's offset at his top, then holding the hand lower/further out); a live rope swing (riding needs the
+  VR climb's off-hand grab of a rope: vr_rope_climb_test's machinery; the fix above is covered only by reading
+  climbrope::riding, not by a run). vr_systems_test 94 8/0 after the merge.
