@@ -21821,3 +21821,20 @@ His note (start map, flat): Create Server showed "room service off", so no port 
 - Tests: mp_test nat 20/0 (new: off by setting, not found, silent service; the existing reachable / not reachable / old
   service cases unchanged). Flat screenshots of the page (off; on with a service not found): scratch/roomsvc_menu_crop.png.
 - For him: his own config still has vr_mp_room 0 -- turn Room Codes On on the Create Server page once (it is saved).
+## rvweap: review findings M7, M8, L5, P1, C1/C2 (weapons, reload, embed, view) verified (branch agent/rvweap, 2026-12-04)
+
+The external review of 2026-12-04 (kit scratch/fb1127n/review_gemini_1204.md), checked against origin/next.
+
+| Finding | Verdict | Evidence | Fix | Test |
+|---|---|---|---|---|
+| M7 VR_Embed_CanTwoHand passes the stuck weapon to clientpref | CONFIRMED | clientprefs::value: a non-client edict has no slot, so the host's own vr_flat_1h_dagger / vr_flat_1h_axe answered for every joiner in MP (single player: the same value either way) | `VR_Embed_CanTwoHand (e, p)`: the joining player's prefs (VR_Embed_FlatOtherCanJoin passes its p) | syshands (vr_systems_test 71) 3/0; no MP repro (code path) |
+| M8 reloadFreeRound returns on the first full/shut gun within 24 u; SsgFrame/RevolverFrame return after the first gun in reach | CONFIRMED | sysweap2 +3 cases, before the fix: loadBeside, ssgBeside, revolverBeside each failed when the wrong gun came first in find order (passed the other way round) | the nearest port (round), barrels segment (SSG hit) or cylinder (revolver) is the one worked; a tie keeps the first | sysweap2 (76) 10/3 before, 13/0 after; propguns (88) 11/0 |
+| L5a reloadFreeRevolverSpin excludes only the first player's held revolver | CONFIRMED (code path) | it runs once a server frame from whichever player's frame comes first and skipped only that player's VR_PropFire_Held: a second player's stuck revolver held by its handle also stepped in his VR_Revolver_HandFrame, so twice a frame | skip the gun its holder (.vr_hold_player) holds by its handle | propguns 11/0 |
+| L5b 1-frame stale magBoxEmbedded when pulling a stuck gun out | CONFIRMED (minor) | setupWeapon reads last frame's flag; embeddedMagazines (after the weapons) clears it, so the frame the gun comes into the hand has no magazine box | setupWeapon clears the flag when STAT_QVR_EMBED* no longer says held by its handle | holdpoint (45) vrtesthall 36/1: the "magazine" case fails the same with and without this change (open on origin/next, see holdpoint notes above) |
+| P1 7-10 linear thrown_weapon scans per player per frame | PARTLY: the count is right, "linear" is not | find() on .classname goes through the edict index (vr_edictindex.cpp: a bitset step, not a walk). Measured (temporary counter in PFC_find, not committed; 720-frame windows, one VR player): 7.2 scans a frame; `start` with 1 thrown_weapon: 14 find calls, 2.4-3.0 us a frame; with 9: 67-72 calls, 4.6-4.8 us a frame (timer overhead included; low-impact run) | none (a few us against a 13.9 ms frame) | - |
+| C1 duplicate `#include "vr_client.hpp"` (vr_view_weapon.cpp) | CONFIRMED | lines 67 and 80 | removed | build |
+| C2 revolver chamber bit-unpacking twice (vr_view.cpp) | CONFIRMED | setupHolsterRevolvers, setupWorldRevolvers | `rvOpenBits(chambers, clip)` | build; propguns 11/0 |
+
+- Files: Quake/game/vr_reload.cpp (reloadFreeRound, reloadFreeSsgFrame, reloadFreeRevolverFrame, reloadFreeRevolverSpin,
+  reloadSegDist), Quake/game/vr_embedhold.cpp, Quake/vr/vr_view_weapon.cpp, Quake/vr/vr_view.cpp; test
+  Quake/game/vr_sysweap2_test.cpp (loadBeside, ssgBeside, revolverBeside).
