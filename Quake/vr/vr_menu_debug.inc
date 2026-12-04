@@ -1372,6 +1372,16 @@ za::Vector<Item> pageDebugReports()
             .help("vr_walljump_rest_test: the wall jump scene loaded; every crate and prop of the level watched 2 s from "
                   "its load: none starts (or is drawn) floating over where it comes to rest, none still moving. Ends "
                   "\"walljump_rest_test: N passed, M failed\"."),
+        command("Wall Jump Off Enemies Reaction Test", "map vrtesthall; god; notarget; vr_walljump_react_test")
+            .help("vr_walljump_react_test: a grunt, enforcer, dog, knight, ogre, fiend, death knight, shambler and zombie "
+                  "made ahead of you in turn, each standing, walking and attacking, and kicked high (your waist over its "
+                  "head); a wall jump off each must make it react (pain, a stagger, a shove back). Its CASE lines say how. "
+                  "Arguments: first and last case (0-35). Ends \"walljump_react_test: N passed, M failed\"."),
+        command("Wall Jump Pushes Crates Test", "map vrtesthall; god; notarget; vr_walljump_prop_test")
+            .help("vr_walljump_prop_test: a stack of three crates and a single one ahead of you; wall jumps off the stack's "
+                  "middle crate shift it and topple the top one within 4 kicks (not on the first); one off the single crate "
+                  "pushes it. Its PROPKICK lines give each crate's move and tilt. Ends \"walljump_prop_test: N passed, M "
+                  "failed\"."),
         command("Flat Water Rope and Mantle Test", "map vrtesthall; god; notarget; vr_flatwater_test")
             .help("vr_flatwater_test (flat-screen): two ropes hung in the pool; under water at Ladder In Water: At The "
                   "Surface a rope is not taken (swum past), at Under Water Too it is; swimming at the surface one is; at the "

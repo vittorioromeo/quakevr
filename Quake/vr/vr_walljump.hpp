@@ -118,8 +118,22 @@ float serverKicked(edict_s* player, const Kick& k);
 
 // (impacts) Server, the game's (vr_melee_bash.cpp): the player (`playerOfs`, an edict's prog offset) kicked off the
 // live monster `monsterOfs` at `at` along `dir` (into it): a one-handed shove on it, its push and damage times
-// `strength` (vr_walljump_enemy_shove): a stagger, rarely a fall.
-void gameShove(int playerOfs, int monsterOfs, const glm::vec3& at, const glm::vec3& dir, float strength);
+// `strength` (vr_walljump_enemy_shove): a stagger, rarely a fall. (wallreact) With `react` (vr_walljump_enemy_react) a
+// shove that neither started its pain animation nor knocked it (a pain roll under 5-7 damage: a fiend's, a death
+// knight's, a shambler's; a zombie's under 9) is followed by its pain animation (its pain called again, harder each
+// time until it plays), else a steady ragdoll stagger, else a short shove back. Returns the reaction's React bits.
+enum React : int
+{
+    reactPain    = 1,  // its pain animation began (the shove's own)
+    reactKnock   = 2,  // a knockdown began (a ragdoll stagger, a topple)
+    reactFlinch  = 4,  // (react) its pain animation, called again
+    reactStagger = 8,  // (react) a steady ragdoll stagger
+    reactPush    = 16, // (react) a short shove back only
+};
+int gameShove(int playerOfs, int monsterOfs, const glm::vec3& at, const glm::vec3& dir, float strength, bool react);
+// (wallreact) vr_walljump_react_test's: the monster `monsterOfs` put into a state, the game's: 1 walking (its th_walk),
+// 2 attacking the player `playerOfs` (its th_melee, else its th_missile); anything else: left standing.
+void gameTestState(int monsterOfs, int playerOfs, int state);
 
 // (sysprefs2, A Loco 11) What a wall's trace met (pmove::Body::traceWallJump).
 struct WallMet

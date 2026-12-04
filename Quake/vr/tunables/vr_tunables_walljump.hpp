@@ -40,12 +40,14 @@ inline constexpr Tunable vr_walljump_prop_mass{"vr_walljump_prop_mass", "15", tu
 inline constexpr Tunable vr_walljump_prop_size{"vr_walljump_prop_size", "24", tunableValue("24")};
 inline constexpr Tunable vr_walljump_prop_ledge{"vr_walljump_prop_ledge", "8", tunableValue("8")};
 inline constexpr Tunable vr_walljump_enemy_shove{"vr_walljump_enemy_shove", "1", tunableValue("1")};
+inline constexpr Tunable vr_walljump_enemy_react{"vr_walljump_enemy_react", "1", tunableValue("1")};
+inline constexpr Tunable vr_walljump_prop_push{"vr_walljump_prop_push", "1", tunableValue("1")};
 inline constexpr Tunable vr_walljump_dust_count{"vr_walljump_dust_count", "8", tunableValue("8")};
 inline constexpr Tunable vr_walljump_dust_size{"vr_walljump_dust_size", "1", tunableValue("1")};
 inline constexpr Tunable vr_walljump_dust_speed{"vr_walljump_dust_speed", "28", tunableValue("28")};
 inline constexpr Tunable vr_walljump_dust_life{"vr_walljump_dust_life", "0.7", tunableValue("0.7")};
 #else
-extern Tunable tunables[3112]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3114]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_walljump_window = tunables[3076];
 inline constexpr Tunable& vr_walljump_reach = tunables[3077];
 inline constexpr Tunable& vr_walljump_cooldown = tunables[3078];
@@ -77,10 +79,12 @@ inline constexpr Tunable& vr_walljump_prop_mass = tunables[3103];
 inline constexpr Tunable& vr_walljump_prop_size = tunables[3104];
 inline constexpr Tunable& vr_walljump_prop_ledge = tunables[3105];
 inline constexpr Tunable& vr_walljump_enemy_shove = tunables[3106];
-inline constexpr Tunable& vr_walljump_dust_count = tunables[3107];
-inline constexpr Tunable& vr_walljump_dust_size = tunables[3108];
-inline constexpr Tunable& vr_walljump_dust_speed = tunables[3109];
-inline constexpr Tunable& vr_walljump_dust_life = tunables[3110];
+inline constexpr Tunable& vr_walljump_enemy_react = tunables[3107];
+inline constexpr Tunable& vr_walljump_prop_push = tunables[3108];
+inline constexpr Tunable& vr_walljump_dust_count = tunables[3109];
+inline constexpr Tunable& vr_walljump_dust_size = tunables[3110];
+inline constexpr Tunable& vr_walljump_dust_speed = tunables[3111];
+inline constexpr Tunable& vr_walljump_dust_life = tunables[3112];
 #endif
 
 } // namespace qvr
