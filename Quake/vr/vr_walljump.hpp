@@ -146,7 +146,13 @@ void parseKick();
 [[nodiscard]] bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& target, glm::vec3& kneeDir, float& stretch);
 // The kicking foot's sole to the wall: the toes' way `toes` and the share; 0: none.
 [[nodiscard]] float footToes(int side, glm::vec3& toes);
-void                init();      // vr_walljump_test, vr_walljump_debug's prints
-void                testFrame(); // vr_walljump_test's step, once a frame
+// (walljumpdust) The kicking foot as drawn (the poser's, after its solve: `foot` the foot's joint, world), every
+// body's: a puff of dust waiting for this body's kick is made at its sole once it meets the wall.
+void footPosed(int side, const glm::vec3& foot);
+// (walljumpdust) Client: QVR_SVC_PARTICLE2's Preset::WallDust (the server's point on the wall's face, the wall's
+// facing, the motes and the kicker packed): the puff waits for the kicker's drawn foot (footPosed), else is made there.
+void dustMessage(const glm::vec3& org, const glm::vec3& dir, int packed);
+void init();      // vr_walljump_test, vr_walljump_debug's prints
+void testFrame(); // vr_walljump_test's step, and the puffs of dust waiting, once a frame
 
 } // namespace qvr::walljump

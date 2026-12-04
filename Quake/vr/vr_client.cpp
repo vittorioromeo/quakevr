@@ -797,6 +797,11 @@ void parseParticle2()
 
     const glm::vec3 o{org[0], org[1], org[2]};
     const glm::vec3 d{dir[0], dir[1], dir[2]};
+    if (preset == Preset::WallDust)
+    {
+        walljump::dustMessage(o, d, count); // (walljumpdust: its count packs the kicker; at his drawn foot's sole)
+        return;
+    }
     if (gore::event(o, d, static_cast<int>(preset), count) || decals::meleeEvent(o, d, static_cast<int>(preset), count))
     {
         return; // the gore's (vr_gore.cpp), a melee blow's mark (vr_decals.cpp): marks only
@@ -890,6 +895,8 @@ void parseParticle2()
         case Preset::TankCloud:
             puff(56 + static_cast<int>(vrand::xorshift32(puffState) & 7u), count * 3);
             break; // (the greens)
+        case Preset::WallDust:
+            break; // (walljump::dustMessage's, above: its own fallback)
         default:
             puff(73, count);
             break;

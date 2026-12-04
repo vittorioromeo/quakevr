@@ -965,6 +965,9 @@ bool spawn(const glm::vec3& org, const glm::vec3& dir, Preset preset, int count)
         case Preset::TankCloud:
             tankCloud(org, dir, count);
             break;
+        case Preset::WallDust: // (walljumpdust; `count` the motes: walljump::dustMessage unpacks the message's)
+            wallDust(org, glm::length(dir) > 0.01f ? glm::normalize(dir) : glm::vec3{0.f, 0.f, 1.f}, count);
+            break;
         default:
             blood(org, dir, count);
             break;

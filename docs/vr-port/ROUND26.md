@@ -21403,3 +21403,49 @@ frame (right, up, forward units from the eye), "flatpose:" lines.
 - No change made. To get the old placement back: Body Calibration's Undo (vr_bodycal_undo), or recalibrate.
   Open question for him: should flat-screen play follow the VR Body Calibration's shoulders at all (a setting could
   keep the flat arms on the defaults).
+## walljumpdust: a small puff of dust where the kicking foot hits the wall (branch agent/walljumpdust, 2026-12-04)
+
+His words (2026-12-04): "Please add a small puff of dust when walljumping, the puff should originate where the foot hits
+the wall".
+
+- **What**: every wall jump (VR and flat, off the world, a brush model or a kicksOff entity) makes a small puff of
+  greyish-brown dust on the wall's face where the kicking foot meets it: a few soft motes drifting out along the wall's
+  facing, slowing fast and settling, gone in about 0.7 s, and a grain or two of grit falling (particles::wallDust,
+  vr_particles_trails.cpp; Quake's brown dots with vr_particles 0).
+- **Everyone sees it, no new svc**: the server (walljump::serverKicked) sends QVR_SVC_PARTICLE2 with a new engine preset
+  `Preset::WallDust` (appended after TankCloud; no QC define) on sv.datagram (unreliable like every puff), at its guess
+  of the foot on the wall (footOnWall: a body's hip a leg's length over his box's feet, 4 u to the side nearer the wall,
+  vr_walljump_leg_height of the leg under it, traced into the wall; the kicked entity's face when it was one). The
+  message's `count` packs the motes (low 6 bits) and the kicker's entity (the rest); `dir` is the wall's facing.
+- **At the drawn foot**: each client (walljump::dustMessage) holds the puff until that kicker's drawn kicking foot meets
+  the wall (walljump::footPosed, called by the poser for every body after the leg's solve: your own and other players'
+  copies alike, pose_sync-clean) and makes it at that foot's sole on the wall's face; no foot drawn by the moment it
+  would meet the wall (0.04 s after the kick), it is made at the server's point (dustFrame, once a frame).
+- **The leg now really reaches the wall**: before, the foot took 0.12 s to come out (vr_walljump_leg_out 0.3), by when
+  he had flown 20-30 u off the wall, so it kicked the air. Now vr_walljump_leg_out 0.1 (out in 0.04 s, back over 0.36 s)
+  and a new vr_walljump_leg_stretch 1.35: a wall past the leg's reach, the thigh and shin lengthen up to that to plant
+  the foot on it (as the flat kick's vr_flat_kick_stretch does), eased with the kick.
+- **Tunables** (Tunables > Movement > Wall Jumps): vr_walljump_dust_count 8 (0 off; the host's, for everyone),
+  vr_walljump_dust_size 1 (size and spread), vr_walljump_dust_speed 28 u/s, vr_walljump_dust_life 0.7 s;
+  vr_walljump_leg_stretch 1.35. vr_walljump_debug 1 prints each puff's origin, its distance off the wall and the drawn
+  foot's planted point; 3 also takes a screenshot 0.15 s after each puff.
+- **Tests**: vr_walljump_test judges each kicking case's puff (exactly one made, under 2 u off the wall's face by a
+  trace, within 6 u of the drawn foot's sole); a final Drain stage waits for the last case's puff. Flat
+  (-flatscreenmode) 84/0, VR mock 81/0: 1.5 u from the sole and 0.00-0.03 u off the wall in every case but "just after
+  leaving" (pressed 0.12 s after being pushed off: he is ~45 u out, past even the stretched leg; there the puff is the
+  sole's nearest point on the wall, 0.0 u along it, 12-17 u off it, and the test checks along the wall only).
+  vr_walljump_ent_test 12/0 (the crate's and the grunt's puffs on their faces; the drawn foot there is 4-9 u short of a
+  prop's face: leg() traces the world only).
+- **Open**: the leg's own trace ignores entities, so off a crate or a monster the foot stops short of its face (the puff
+  is on the face). Other players' puffs use the server's guess when their body is not drawn.
+## ropecollidefix: systemic world collision for climbed ropes and chains (branch agent/ropecollidefix, 2026-12-04)
+
+- **Root causes** (reproduced on `vrropesdemo` Beat 1 before fix: 486/486 frames with a segment in solid, up to 19.2 u through the catwalk slab and 5.0 u on the ridden line):
+  1. Embedded/flush top anchor (`vrropesdemo` Beat 1 `vr_chain` at `0 136 438` sits 4 u inside `winch_housing` drum `z=434..444`; toolgun/mapper anchors flush on ceilings/beams hit the same `startsolid`): `clearLine(r.top, aim)` and `wrapPivot` always failed on `tr.startsolid`, completely disabling wrapping (`rd.wrapped` stayed 0) and segment-0 collision.
+  2. Free tail segments straddling a ledge/wall corner in `verlet::collide`: when `p[i]` and `p[i+1]` sat on opposite sides of the catwalk slab (`z=208..224`), pushing `p[i+1]` along `nrm` through the slab failed `trace(p[j], to).fraction >= 1`, leaving the segment stabbed up to 19.2 u through solid; blind `endPos + nrm * rad` in corners could also push points into adjacent solid.
+  3. Rider edge cases: `startRider` could initialize `rd.bob` inside the floor/wall when grabbing low; `layRider` cleared `rd.wrapped` before computing `aim` and had no fallback for multi-edge/corner/railing grazes on pinned laid segments.
+- **Fix** (`Quake/vr/vr_climbrope.cpp`, `Quake/vr/vr_verlet.cpp`):
+  - `Rope::anchor` (`updateAnchor`): computes the clear exit point just outside any flush/embedded anchor brush (`r.anchor == r.top` when already clear) and uses it in `clearLine`, `wrapPivot`, `layRider`, and segment-0 `verlet::collide`.
+  - `verlet::collide`: safe corner `pushOut`, `startsolid` recovery from previous neighbor, and 2-pass segment-corner resolution that snaps unpinned endpoints onto the clear face when the normal push is blocked by a slab.
+  - `startRider` clamps initial `rd.bob` with `bobStopped(rd, low)`; `layRider` computes `aim` before clearing `rd.wrapped` and runs a laid-segment clearance fallback for any solid intersection `wrapPivot` didn't resolve.
+- **Tests**: `vr_rope_wall_test vrropesdemo` 3/0 (0.00 u max over 1677 frames, 0 solid points, `wrapped=1` under catwalk); `vr_rope_wall_test e4m1` 3/0 (0.00 u / 1443 frames); `vr_rope_wall_test e1m1` 3/0 (0.00 u / 1679 frames); `vr_rope_touch_test` 14/0; `vr_lookout_test` 5/0; `vr_rope_flat_test` 11/2 (pre-existing on `origin/next`, identical with `vr_rope_wrap 0`). Screenshot: `scratch/ropecollidefix_check.png`.

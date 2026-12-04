@@ -794,6 +794,10 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         {
             flatkick::legPosed(side, t.pos, knee, f.pos, a, l);
         }
+        else
+        {
+            walljump::footPosed(side, f.pos); // (walljumpdust: the puff of dust at this foot's sole)
+        }
     }
     f.rot = basis(footFwd * toe.x + footLeft * toe.y + UP * toe.z, UP);
     if (swim > 1e-3f)
