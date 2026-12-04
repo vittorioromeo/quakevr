@@ -14,6 +14,8 @@
 # Session: Flat-screen
 VR: stab a gun or sword into a grunt and let go, then grip it halfway along (near his chest): the hand takes the stuck weapon, not the grunt's body (he is not dragged) {tags:vr,weapons,enemies} {test:holdpoint}
 VR: stab the knight's sword into a grunt, let go, grip it up its blade and pull it out: the sword stays in the hand where you gripped it, the hand on the blade (not beside it) {tags:vr,weapons} {test:holdpoint}
+Flat-screen: wall jump off a wall (third person, vr_flat_tp 1): see a small puff of greyish-brown dust where the kicking foot hits the wall, drifting off it and settling within a second; never a bullet puff or smoke {tags:flatscreen} {test:walljump}
+VR: wall jump off a wall (look down at your body's legs): see a small puff of dust where the kicking foot hits the wall, at the sole, drifting off it and settling {tags:vr} {test:walljump}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

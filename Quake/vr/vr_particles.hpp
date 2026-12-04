@@ -90,7 +90,12 @@ enum class Preset : int
     // TankCloud: `count` big puffs of the poison cloud, a green smoke slowly billowing and churning low over the ground.
     TankFire,
     TankSmoke,
-    TankCloud
+    TankCloud,
+    // (walljumpdust) A wall jump's foot on the wall (the server's, walljump::serverKicked; vr_walljump.cpp's
+    // dustMessage reads it before anything else): a small puff of greyish-brown dust on the wall's face at `org`,
+    // drifting out along `dir` (the wall's facing). `count` packs the motes (its low 6 bits) and the kicker's entity
+    // (the rest), so that a client drawing his kicking foot puts the puff at that foot's sole.
+    WallDust
 };
 
 // Spawns a preset's particles (count scaled by vr_particle_mult); false if they are off, for the

@@ -1361,8 +1361,8 @@ za::Vector<Item> pageDebugReports()
             .help("vr_walljump_test: runs at a wall at 45 and 80 degrees in the air and jumps near it: the way out the bank "
                   "shot's, a little lift, stamina paid, the grunt and the foot's knock sent; then a jump just after leaving "
                   "the wall (one), too late (none), with Wall Jumps off (none) and out of stamina (none); a wall jump toward a "
-                  "mantle block mantles onto it (flatscreen). vr_walljump_debug 1 "
-                  "prints each wall jump. Ends \"walljump_test: N passed, M failed\"."),
+                  "mantle block mantles onto it (flatscreen); each kick's puff of dust on the wall at the drawn foot's "
+                  "sole. vr_walljump_debug 1 prints each wall jump and puff (3: a screenshot of each puff). Ends \"walljump_test: N passed, M failed\"."),
         command("Wall Jump Off Things Test", "map vrtesthall; god; notarget; vr_walljump_ent_test")
             .help("vr_walljump_ent_test: a crate put ahead of you; which things a wall jump kicks off (heavy props, live "
                   "players and monsters, solid poles); flights at the crate's face jump off it (Wall Over Head 0, and the "

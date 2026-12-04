@@ -21361,6 +21361,41 @@ engine files built in the tree): cut 27/0, monkey_jump 7/0, tip 7/0 there, so al
   flat lines use: 25 OK, rigstudio_problems and rigstudio_posekeys "ended by a new game started meanwhile" (the Rig
   Studio loads its own map; scenes untouched here).
 
+## walljumpdust: a small puff of dust where the kicking foot hits the wall (branch agent/walljumpdust, 2026-12-04)
+
+His words (2026-12-04): "Please add a small puff of dust when walljumping, the puff should originate where the foot hits
+the wall".
+
+- **What**: every wall jump (VR and flat, off the world, a brush model or a kicksOff entity) makes a small puff of
+  greyish-brown dust on the wall's face where the kicking foot meets it: a few soft motes drifting out along the wall's
+  facing, slowing fast and settling, gone in about 0.7 s, and a grain or two of grit falling (particles::wallDust,
+  vr_particles_trails.cpp; Quake's brown dots with vr_particles 0).
+- **Everyone sees it, no new svc**: the server (walljump::serverKicked) sends QVR_SVC_PARTICLE2 with a new engine preset
+  `Preset::WallDust` (appended after TankCloud; no QC define) on sv.datagram (unreliable like every puff), at its guess
+  of the foot on the wall (footOnWall: a body's hip a leg's length over his box's feet, 4 u to the side nearer the wall,
+  vr_walljump_leg_height of the leg under it, traced into the wall; the kicked entity's face when it was one). The
+  message's `count` packs the motes (low 6 bits) and the kicker's entity (the rest); `dir` is the wall's facing.
+- **At the drawn foot**: each client (walljump::dustMessage) holds the puff until that kicker's drawn kicking foot meets
+  the wall (walljump::footPosed, called by the poser for every body after the leg's solve: your own and other players'
+  copies alike, pose_sync-clean) and makes it at that foot's sole on the wall's face; no foot drawn by the moment it
+  would meet the wall (0.04 s after the kick), it is made at the server's point (dustFrame, once a frame).
+- **The leg now really reaches the wall**: before, the foot took 0.12 s to come out (vr_walljump_leg_out 0.3), by when
+  he had flown 20-30 u off the wall, so it kicked the air. Now vr_walljump_leg_out 0.1 (out in 0.04 s, back over 0.36 s)
+  and a new vr_walljump_leg_stretch 1.35: a wall past the leg's reach, the thigh and shin lengthen up to that to plant
+  the foot on it (as the flat kick's vr_flat_kick_stretch does), eased with the kick.
+- **Tunables** (Tunables > Movement > Wall Jumps): vr_walljump_dust_count 8 (0 off; the host's, for everyone),
+  vr_walljump_dust_size 1 (size and spread), vr_walljump_dust_speed 28 u/s, vr_walljump_dust_life 0.7 s;
+  vr_walljump_leg_stretch 1.35. vr_walljump_debug 1 prints each puff's origin, its distance off the wall and the drawn
+  foot's planted point; 3 also takes a screenshot 0.15 s after each puff.
+- **Tests**: vr_walljump_test judges each kicking case's puff (exactly one made, under 2 u off the wall's face by a
+  trace, within 6 u of the drawn foot's sole); a final Drain stage waits for the last case's puff. Flat
+  (-flatscreenmode) 84/0, VR mock 81/0: 1.5 u from the sole and 0.00-0.03 u off the wall in every case but "just after
+  leaving" (pressed 0.12 s after being pushed off: he is ~45 u out, past even the stretched leg; there the puff is the
+  sole's nearest point on the wall, 0.0 u along it, 12-17 u off it, and the test checks along the wall only).
+  vr_walljump_ent_test 12/0 (the crate's and the grunt's puffs on their faces; the drawn foot there is 4-9 u short of a
+  prop's face: leg() traces the world only).
+- **Open**: the leg's own trace ignores entities, so off a crate or a monster the foot stops short of its face (the puff
+  is on the face). Other players' puffs use the server's guess when their body is not drawn.
 ## ropecollidefix: systemic world collision for climbed ropes and chains (branch agent/ropecollidefix, 2026-12-04)
 
 - **Root causes** (reproduced on `vrropesdemo` Beat 1 before fix: 486/486 frames with a segment in solid, up to 19.2 u through the catwalk slab and 5.0 u on the ridden line):

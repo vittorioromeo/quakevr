@@ -22,7 +22,9 @@
 #include "vr_tunables_api.hpp"
 #include "vr_climb.hpp"
 #include "vr_hull.hpp"
+#include "vr_particles.hpp"
 #include "vr_physsound.hpp"
+#include "render.h"
 #include "vr_seat.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
@@ -63,8 +65,37 @@ struct Report
     int         clientKicks{0}; // QVR_SVC_WALLKICK read by the client
     int         offEntity{0};   // (sysprefs2, A Loco 11) the last one's entity kicked off (kicksOff; 0: a wall)
     int         shoved{0};      // (impacts) ... the live monster it shoved (0: none)
+    // (walljumpdust) The puffs of dust: the server's last point sent, the client's puffs made.
+    glm::vec3 dustSent{0.f};
+    int       dusts{0};      // puffs made (the client's)
+    glm::vec3 dustAt{0.f};   // the last one's origin
+    glm::vec3 dustFoot{0.f}; // ... the drawn foot's planted point (dustFromFoot)
+    bool      dustFromFoot{false};
+    glm::vec3 dustN{0.f};     // ... the wall's facing
+    float     dustWall{-1.f}; // ... its distance to the wall's face (a trace's; -1: none found)
 };
 Report report; // seat-shared: the server's wall jumps (and the client's count of its kicks): the tests read it
+
+// (walljumpdust) A puff of dust come from the server, waiting for its kicker's drawn foot to meet the wall (footPosed)
+// or, none drawn, for the time the foot would (dustFrame): then made there (makeDust).
+constexpr int dustEntShift  = 6; // WallDust's count: the motes in the low 6 bits, the kicker's entity over them
+constexpr int dustMotesMask = (1 << dustEntShift) - 1;
+struct Dust
+{
+    int       ent{-1};  // the kicker (-1: a free slot)
+    double    at{0.0};  // cl.time it came
+    glm::vec3 org{0.f}; // the server's point (on the wall's face at his foot's height, about)
+    glm::vec3 n{0.f};   // the wall's facing
+    int       motes{0};
+    bool      drawn{false};   // a drawn foot seen kicking for it
+    bool      planted{false}; // ... at the wall now: make it there
+    glm::vec3 foot{0.f};      // ... the drawn foot (the sole's joint) as it met the wall
+};
+constexpr int maxDusts = 8;
+Dust          dusts[maxDusts]; // seat-shared: the puffs waiting (any kicker's)
+// vr_walljump_debug 3: a screenshot this long after each puff is made (its look, for the tests' pictures).
+constexpr double dustShotDelay = 0.15;
+double           dustShotAt    = -1.0; // seat-shared: cl.time of the next (-1: none)
 
 // The drawn foot's kick (the client's: parseKick, leg()).
 struct LegKick
@@ -177,6 +208,7 @@ enum class Stage
     Find,
     Settle,
     Fly,
+    Drain, // (walljumpdust) after the last case: its puff of dust awaited
     Done
 };
 
@@ -222,6 +254,9 @@ struct WalljumpTest
     bool           airPress{false}; // (Mantle, Water) a press of jump sent with him in the air
     bool           out{false};      // (Mantle, Water) landed on top (the block, the pool's floor round it)
     bool           wasClimbing{false};
+    int            dustsWas{0};    // (walljumpdust) the client's puffs made before the case
+    bool           dustDue{false}; // ... the case ended with a wall jump: its puff to judge
+    int            dustCase{0};    // ... that case
 };
 WalljumpTest test; // seat-shared: vr_walljump_test's state (one test, the host's player)
 
@@ -919,6 +954,60 @@ void footCheck()
           va("upright: the foot planted on the wall (%.2f off it; %.1f allowed, never behind)", off, gap + 2.f));
 }
 
+// (walljumpdust) The last case's puff of dust (when it ended with a wall jump): exactly one made, on the wall's face
+// (under 2 units off it) and at the drawn kicking foot's sole (within 6 units of it).
+constexpr int dustWait = 72; // frames the last case's puff may take to come (it is made within the kick's 0.4 s)
+void          dustJudge()
+{
+    WalljumpTest& t    = test;
+    const int     made = report.dusts - t.dustsWas;
+    t.dustsWas         = report.dusts;
+    if (!t.dustDue)
+    {
+        return;
+    }
+    t.dustDue        = false;
+    const char* name = caseName(t.dustCase);
+    if (vr_walljump_dust_count.value < 1.f)
+    {
+        Con_Printf("walljump_test: %s: vr_walljump_dust_count 0: no puff to check\n", name);
+        return;
+    }
+    if (!check(made == 1, va("%s: a puff of dust where the foot hit the wall (%d made)", name, made)))
+    {
+        return;
+    }
+    check(report.dustWall >= 0.f && report.dustWall < 2.f,
+          va("%s: the puff on the wall's face (%.2f u off it)", name, report.dustWall));
+    // (just after leaving: he is past even the stretched leg's reach of the wall, the foot kicks at the air: the puff
+    // is the sole's nearest point on the wall, within 6 units of it along the wall)
+    const glm::vec3 apart    = report.dustAt - report.dustFoot;
+    const float     off      = za::fabs(glm::dot(apart, report.dustN));
+    const float     along    = glm::length(apart - report.dustN * glm::dot(apart, report.dustN));
+    const bool      outReach = static_cast<Case>(t.dustCase) == Case::After;
+    const float     fromFoot = glm::length(apart);
+    check(report.dustFromFoot && (outReach ? along < 6.f : fromFoot < 6.f),
+          va("%s: the puff at the drawn foot's sole (%s, %.1f u from it: %.1f along the wall, %.1f off it%s)",
+             name,
+             report.dustFromFoot ? "its foot drawn" : "no foot drawn",
+             report.dustFromFoot ? fromFoot : -1.f,
+             along,
+             off,
+             outReach ? "; out of the leg's reach: along it only" : ""));
+}
+
+// One case over: judged (its puff of dust once made: dustJudge), on to the next; after the last, Stage::Drain.
+void caseOver(edict_t* p, Case c)
+{
+    WalljumpTest& t = test;
+    judge(p, c, t.kicked);
+    t.dustDue  = t.kicked;
+    t.dustCase = t.caseNum;
+    t.caseNum++;
+    t.stage  = t.caseNum >= static_cast<int>(Case::Count) ? Stage::Drain : Stage::Settle;
+    t.frames = 0;
+}
+
 // One frame of the test; true: done.
 [[nodiscard]] bool stepTest(edict_t* p)
 {
@@ -975,6 +1064,7 @@ void footCheck()
                     t.frames = 0;
                     return t.caseNum >= static_cast<int>(Case::Count);
                 }
+                dustJudge(); // (walljumpdust: the last case's puff, made by now: a second at least since its kick)
                 t.kicksWas       = report.kicks;
                 t.clientKicksWas = report.clientKicks;
                 walljumpPlace(p, c);
@@ -1007,13 +1097,7 @@ void footCheck()
             {
                 if (playerFly(p))
                 {
-                    judge(p, c, t.kicked);
-                    if (++t.caseNum >= static_cast<int>(Case::Count))
-                    {
-                        return true;
-                    }
-                    t.stage  = Stage::Settle;
-                    t.frames = 0;
+                    caseOver(p, c);
                 }
                 break;
             }
@@ -1021,13 +1105,7 @@ void footCheck()
             {
                 if (c == Case::MantleAfter ? afterFly(p) : climbOutFly(p, c))
                 {
-                    judge(p, c, t.kicked);
-                    if (++t.caseNum >= static_cast<int>(Case::Count))
-                    {
-                        return true;
-                    }
-                    t.stage  = Stage::Settle;
-                    t.frames = 0;
+                    caseOver(p, c);
                 }
                 break;
             }
@@ -1066,13 +1144,14 @@ void footCheck()
                 {
                     footCheck();
                 }
-                judge(p, c, t.kicked);
-                if (++t.caseNum >= static_cast<int>(Case::Count))
-                {
-                    return true;
-                }
-                t.stage  = Stage::Settle;
-                t.frames = 0;
+                caseOver(p, c);
+            }
+            break;
+        case Stage::Drain: // (walljumpdust) the last case's puff of dust: made, or never coming
+            if (!t.dustDue || report.dusts != t.dustsWas || t.frames > dustWait)
+            {
+                dustJudge();
+                return true;
             }
             break;
         case Stage::Done:
@@ -1234,6 +1313,34 @@ trace_t wallTrace(edict_t* player, const float* start, const float* end, WallMet
     return all;
 }
 
+namespace
+{
+// (walljumpdust) The server's guess at the drawn kicking foot on the wall (it knows no body; leg() is the drawn one's):
+// a body's hip a leg's length over his box's feet, off his middle to the side nearer the wall, the foot
+// vr_walljump_leg_height of the leg under it; a line from there into the wall finds its face (the kicked entity's when
+// it was one). No face there (a wall that ends above his feet): the knock's point at the foot's height.
+constexpr float bodyLeg = 36.f; // units: a body's leg, thigh and shin (footCheck's)
+constexpr float hipSide = 4.f;  // units: a hip off the body's middle
+
+[[nodiscard]] glm::vec3 footOnWall(edict_t* ent, const glm::vec3& n, bool offEnt, const glm::vec3& at)
+{
+    const float     yaw = glm::radians(ent->v.angles[YAW]);
+    const glm::vec3 left{-za::sin(yaw), za::cos(yaw), 0.f};
+    const glm::vec3 side  = glm::dot(-n, left) >= 0.f ? left : -left; // (parseKick's leg: the one nearer the wall)
+    const float     hipZ  = ent->v.origin[2] + ent->v.mins[2] + bodyLeg;
+    const float     footZ = hipZ - za::clamp(vr_walljump_leg_height.value, 0.f, 1.f) * bodyLeg;
+    const glm::vec3 from  = glm::vec3{ent->v.origin[0], ent->v.origin[1], footZ} + side * hipSide;
+    const glm::vec3 to    = from - n * 64.f;
+    vec3_t          s{from.x, from.y, from.z}, e{to.x, to.y, to.z};
+    const trace_t   tr = SV_Move(s, vec3_origin, vec3_origin, e, offEnt ? MOVE_NORMAL : MOVE_NOMONSTERS, ent);
+    if (!tr.startsolid && !tr.allsolid && tr.fraction < 1.f)
+    {
+        return glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
+    }
+    return glm::vec3{at.x, at.y, footZ};
+}
+} // namespace
+
 float serverKicked(edict_t* ent, const Kick& k)
 {
     // The stamina (the melee's pool, QuakeC's).
@@ -1271,6 +1378,20 @@ float serverKicked(edict_t* ent, const Kick& k)
     {
         gameShove(EDICT_TO_PROG(ent), EDICT_TO_PROG(any.ent), at, -k.normal, enemyShove);
         report.shoved = NUM_FOR_EDICT(any.ent);
+    }
+    // (walljumpdust) A small puff of dust where his foot meets the wall, for everyone (QVR_SVC_PARTICLE2's WallDust,
+    // unreliable like any puff; a client drawing his kicking foot moves it to that foot's sole: dustMessage).
+    const int dustCount = static_cast<int>(za::clamp(vr_walljump_dust_count.value, 0.f, 63.f));
+    if (dustCount > 0)
+    {
+        const glm::vec3 dust   = footOnWall(ent, k.normal, offEnt, at);
+        const float     org[3] = {dust.x, dust.y, dust.z};
+        const float     dir[3] = {k.normal.x, k.normal.y, 0.f};
+        progs::sendParticle2(org,
+                             dir,
+                             static_cast<int>(particles::Preset::WallDust),
+                             dustCount | (NUM_FOR_EDICT(ent) << dustEntShift));
+        report.dustSent = dust;
     }
     // His client's drawn foot.
     const int slot = progs::clientSlot(ent);
@@ -1348,22 +1469,27 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
     // (walljump3, his words 2026-12-02: "The animated leg often penetrates the wall") A line from the hip out past the
     // foot finds the wall's face: the foot plants on it, vr_walljump_leg_gap off it, never through it (a wall short of
     // the foot, or just past it, alike).
-    const float     gap    = za::clamp(vr_walljump_leg_gap.value, 0.f, 16.f);
-    const glm::vec3 way    = foot - hip;
-    const float     wayLen = glm::length(way);
+    // (walljumpdust) A wall past the reach (a kick pressed just after leaving it, or he is already flying off it) is
+    // still met: the line goes on to vr_walljump_leg_stretch of the way, the leg lengthening to plant the foot there.
+    const float     gap      = za::clamp(vr_walljump_leg_gap.value, 0.f, 16.f);
+    const float     most     = za::clamp(vr_walljump_leg_stretch.value, 1.f, 2.f);
+    const glm::vec3 way      = foot - hip;
+    const float     wayLen   = glm::length(way);
+    float           lengthen = 1.f;
     if (wayLen > 1e-3f)
     {
-        const trace_t tr = worldtrace::world(hip, hip + way * ((wayLen + gap + 2.f) / wayLen));
+        const trace_t tr = worldtrace::world(hip, hip + way * ((wayLen * most + gap + 2.f) / wayLen));
         if (!tr.startsolid && !tr.allsolid && tr.fraction < 1.f)
         {
-            foot = worldtrace::endPos(tr) + worldtrace::normal(tr) * gap;
+            foot     = worldtrace::endPos(tr) + worldtrace::normal(tr) * gap;
+            lengthen = za::clamp(glm::length(foot - hip) / za::max(len, 1e-3f), 1.f, most);
         }
     }
     target                = target + (foot - target) * w;
     const glm::vec3 knee  = glm::normalize(-legKick.normal * 0.6f + glm::vec3{0.f, 0.f, 0.8f});
     const glm::vec3 mixed = kneeDir + (knee - kneeDir) * w;
     kneeDir               = glm::length(mixed) > 1e-4f ? glm::normalize(mixed) : knee;
-    stretch               = za::max(stretch, 1.f);
+    stretch               = za::max(stretch, 1.f + (lengthen - 1.f) * w);
     return true;
 }
 
@@ -1375,6 +1501,152 @@ float footToes(int side, glm::vec3& toes)
     }
     toes = glm::vec3{0.f, 0.f, 1.f}; // (the sole flat on the wall, the toes up)
     return legShare();
+}
+
+namespace
+{
+// (walljumpdust) The kick's moment the drawn foot is out at the wall (leg(): its share at its peak), in s after the kick.
+[[nodiscard]] float footMeetsWall()
+{
+    return za::clamp(vr_walljump_leg_time.value, 0.05f, 2.f) * za::clamp(vr_walljump_leg_out.value, 0.05f, 0.95f);
+}
+
+// The puff made: at the drawn foot's sole on the wall's face (a short line from the foot into the wall; else the foot
+// put on the server's plane), or at the server's point.
+void makeDust(Dust& d)
+{
+    glm::vec3 org = d.org;
+    if (d.planted)
+    {
+        const float   gap = za::clamp(vr_walljump_leg_gap.value, 0.f, 16.f);
+        const trace_t tr  = worldtrace::world(d.foot + d.n * 4.f, d.foot - d.n * (gap + 12.f));
+        const bool    hit = !tr.startsolid && !tr.allsolid && tr.fraction < 1.f &&
+                            za::fabs(glm::dot(worldtrace::endPos(tr) - d.org, d.n)) < 8.f;
+        org               = hit ? worldtrace::endPos(tr) : d.foot - d.n * glm::dot(d.foot - d.org, d.n);
+    }
+    const trace_t face = worldtrace::world(org + d.n * 4.f, org - d.n * 8.f);
+    report.dustWall = !face.startsolid && face.fraction < 1.f ? za::fabs(glm::dot(org - worldtrace::endPos(face), d.n)) : -1.f;
+    report.dustAt       = org;
+    report.dustFoot     = d.foot;
+    report.dustFromFoot = d.planted;
+    report.dustN        = d.n;
+    report.dusts++;
+    if (!particles::spawn(org, d.n, particles::Preset::WallDust, d.motes))
+    {
+        vec3_t o{org.x, org.y, org.z}, dir{d.n.x, d.n.y, d.n.z};
+        R_RunParticleEffect(o, dir, 16 + (report.dusts & 3), d.motes); // (Quake's dots: the palette's browns)
+    }
+    if (vr_walljump_debug.value != 0.f)
+    {
+        Con_Printf("walljump: dust (%d motes) at %.1f %.1f %.1f, %.2f off the wall; %s %.1f %.1f %.1f, %.1f u from it\n",
+                   d.motes,
+                   org.x,
+                   org.y,
+                   org.z,
+                   report.dustWall,
+                   d.planted ? "the drawn foot planted at" : "no drawn foot: the server's point, the foot's guess",
+                   d.planted ? d.foot.x : d.org.x,
+                   d.planted ? d.foot.y : d.org.y,
+                   d.planted ? d.foot.z : d.org.z,
+                   glm::length(org - (d.planted ? d.foot : d.org)));
+    }
+    d = Dust{};
+}
+
+// Once a frame (the client's): the puffs whose foot met the wall made; one drawn foot never planting by the kick's end,
+// or none drawn by the moment it would meet the wall, made at the server's point.
+void dustFrame()
+{
+    const float meet  = footMeetsWall();
+    const float total = za::clamp(vr_walljump_leg_time.value, 0.05f, 2.f);
+    for (Dust& d : dusts)
+    {
+        if (d.ent < 0)
+        {
+            continue;
+        }
+        const float since = static_cast<float>(cl.time - d.at);
+        if (since < 0.f) // (a new map's clock)
+        {
+            d = Dust{};
+            continue;
+        }
+        if (d.planted || since > (d.drawn ? total : meet + 2.f / 72.f))
+        {
+            makeDust(d);
+            dustShotAt = vr_walljump_debug.value >= 3.f ? cl.time + dustShotDelay : -1.0;
+        }
+    }
+    if (dustShotAt >= 0.0 && cl.time >= dustShotAt) // (vr_walljump_debug 3: the puff's look, a screenshot)
+    {
+        dustShotAt = -1.0;
+        Cbuf_AddText("screenshot\n");
+    }
+}
+} // namespace
+
+void dustMessage(const glm::vec3& org, const glm::vec3& dir, int packed)
+{
+    const int motes = packed & dustMotesMask;
+    if (motes <= 0 || glm::length(dir) < 0.1f)
+    {
+        return;
+    }
+    // A slot: the kicker's own (a kick before not made yet: made now), else a free one, else the oldest.
+    const int ent  = packed >> dustEntShift;
+    Dust*     slot = nullptr;
+    for (Dust& d : dusts)
+    {
+        if (d.ent == ent)
+        {
+            makeDust(d);
+            slot = &d;
+            break;
+        }
+    }
+    for (Dust& d : dusts)
+    {
+        slot = slot ? slot : (d.ent < 0 ? &d : nullptr);
+    }
+    if (!slot)
+    {
+        slot = &dusts[0];
+        for (Dust& d : dusts)
+        {
+            slot = d.at < slot->at ? &d : slot;
+        }
+        makeDust(*slot);
+    }
+    slot->ent   = ent;
+    slot->at    = cl.time;
+    slot->org   = org;
+    slot->n     = glm::normalize(glm::vec3{dir.x, dir.y, dir.z});
+    slot->motes = motes;
+}
+
+void footPosed(int side, const glm::vec3& foot)
+{
+    const LegKick& legKick = lk();
+    if (side != legKick.side)
+    {
+        return;
+    }
+    const bodyaction::Actor* o   = bodyaction::posingOther();
+    const int                ent = o ? o->player : cl.viewentity;
+    for (Dust& d : dusts)
+    {
+        // (this puff's kick: begun at most a moment before the puff came, or after it)
+        if (d.ent != ent || d.planted || legKick.at < d.at - 0.25)
+        {
+            continue;
+        }
+        d.drawn = true;
+        if (static_cast<float>(cl.time - legKick.at) >= footMeetsWall() - 0.5f / 72.f)
+        {
+            d.planted = true;
+            d.foot    = foot;
+        }
+    }
 }
 
 // ---- vr_walljump_ent_test (sysprefs2, A Loco 11) ---------------------------------------------------------------
@@ -1852,6 +2124,7 @@ bool action(bodyaction::State& out)
 
 void testFrame()
 {
+    dustFrame(); // (walljumpdust: the puffs waiting for their foot; not a test's, but the frame's hook here)
     if (restTest.on && sv.active && cls.signon == SIGNONS)
     {
         progs::ServerVm serverVm;
