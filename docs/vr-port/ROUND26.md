@@ -22409,3 +22409,20 @@ other hand, "the rope gets sort of stopped in midair or its momentum gets blocke
   vrropesdemo 5/0, vrropesdemo_cut 4/0, vrropesdemo_tarzan 7/0 (flat); vr_rope_cut_test 27/0; rope_climb_test.sh all
   17 plays pass; mp_predict 31/0. vr_rope_touch_test 19/1 ("his body doesn't push it from 7.2 off its axis", moved
   0.207): the same without the fix (hangMaxCarry 0), so not this change.
+
+## ropetouchreg: vr_rope_touch_test 19/1 was the test's start, not a regression (branch agent/ropetouchreg, 2026-12-04)
+
+tarzanvr (and chainlinkanchor before it) saw vr_rope_touch_test 19/1: "his body doesn't push it from 7.2 off its axis",
+moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/1 run straight after `map vrropes`, and
+20/0 after `wait10` (origin/next alike); no bisect was needed.
+
+- **Cause**: run straight after `map`, the player is still in the air (z 24.85, not on the ground; standing 24.03) when
+  stage 1 takes his height (`t.start`). Stage 5 watches the rope's points within his capsule's height (-24..+32); 0.8
+  higher, that window took in a point just over his head that drifts 0.21 as the rope wakes after rest. The body never
+  touched it: the rope's motion was identical, to the thousandth, with him at either height.
+- **Fix** (the test only, vr_climbrope_touchtest.inc): stage 1 waits until he stands (FL_ONGROUND; FAIL "he never
+  landed" after 2 s), so his height is always the standing one. The bar (0.15) is unchanged.
+- **Open**: the rope at rest wakes and drifts ~0.3 units in half a second with nothing touching it (stage 5's whole rope;
+  its lower points on the floor); the check's window keeps it out, but it is real.
+- **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
+  rope_climb_test.sh RTR_CLIMB. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
