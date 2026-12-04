@@ -506,8 +506,10 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // narrower cl_minpitch/cl_maxpitch (Classic's 70 up, 80 down) becomes flat play's Look Up/Down Limit, the pitch cvars
 // back to the full 90. 227 (flatscale, OPTIONS_AUDIT.md): Ironwail's r_scale (the window's 3D view at 1/N, pixelated)
 // is gone: the window's own render scale draws it. A config's r_scale N (2 and up) becomes vr_flat_render_scale 1/N
-// (0.25 at least) with the Nearest upscaling, the same look.
-constexpr int configVersion = 227;
+// (0.25 at least) with the Nearest upscaling, the same look. 228 (bayonet7): a held object's shipped slot that another
+// model claimed while it was free moves that model away, every slot (props::takeShippedSlots; his config's axe sat in
+// the loose bayonet's, which then had no handle and no tip).
+constexpr int configVersion = 228;
 // 190: vr_struggle_classes retired for the monster groups' Struggle settings: the value of its line in the config just
 // executed (VR_RetiredCvar keeps it), moved into the groups by mgroups::migrateStruggleClasses if it was custom.
 za::String retiredStruggleClasses;

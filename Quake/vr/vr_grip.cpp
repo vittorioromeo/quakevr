@@ -836,4 +836,53 @@ bool serverPlace(int num, Place& out)
     return true;
 }
 
+bool handleEnds(edict_t* e, glm::vec3& from, glm::vec3& to)
+{
+    const qmodel_t* model = e ? modelOf(e) : nullptr;
+    const int       slot  = model ? props::slotForModel(model) : -1;
+    if (slot < 0)
+    {
+        return false;
+    }
+    const Settings s = settingsOf(slot, false);
+    if (s.handleFrom == s.handleTo)
+    {
+        return false;
+    }
+    Prop prop;
+    prop.slot = slot;
+    if (held::drawnVertices(e, prop.vertices) && !prop.vertices.empty())
+    {
+        prop.lo = glm::vec3{1e9f};
+        prop.hi = glm::vec3{-1e9f};
+        for (const glm::vec3& v : prop.vertices)
+        {
+            prop.lo = glm::min(prop.lo, v);
+            prop.hi = glm::max(prop.hi, v);
+        }
+    }
+    else
+    {
+        prop.lo = geom::vec(e->v.mins);
+        prop.hi = geom::vec(e->v.maxs);
+    }
+    const Handle hd = handleOf(prop, s);
+    from            = middleOf(prop);
+    to              = from;
+    from[hd.k]      = hd.from;
+    to[hd.k]        = hd.to;
+    return true;
+}
+
+bool serverTakeFrame(int num, HandFrame& out)
+{
+    const auto it = heldProps.find(num);
+    if (it == heldProps.end())
+    {
+        return false;
+    }
+    out = it->second.frame;
+    return true;
+}
+
 } // namespace qvr::grip

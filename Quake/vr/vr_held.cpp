@@ -3577,9 +3577,16 @@ void carryCheck();
 // The last vr_carry_check's drawn fist gaps (cm; 999 nothing held), by hand (0 off, 1 main): lastCarryCheckGap.
 float carryCheckGaps[2]{999.f, 999.f}; // seat-shared: a local game's test read-out (vr_carry_check measures EDICT 1)
 
+float carryCheckHandles[2]{999.f, 999.f}; // seat-shared: the same check's handle gaps (lastCarryCheckHandle)
+
 float lastCarryCheckGap(int h)
 {
     return h == 0 || h == 1 ? carryCheckGaps[h] : 999.f;
+}
+
+float lastCarryCheckHandle(int h)
+{
+    return h == 0 || h == 1 ? carryCheckHandles[h] : 999.f;
 }
 
 void carryCheck_f()
@@ -3624,6 +3631,7 @@ void carryCheck()
     int      count    = 0;
     edict_t* player   = EDICT_NUM(1);
     carryCheckGaps[0] = carryCheckGaps[1] = 999.f;
+    carryCheckHandles[0] = carryCheckHandles[1] = 999.f;
     for (int h = 1; h >= 0; h--)
     {
         const int ent      = cl.stats[h == 1 ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
@@ -3708,6 +3716,33 @@ void carryCheck()
         const bool  havePhys = fistContact(ed, spheres, 64.f * m2u, physGap);
         const float gap      = haveDrawn ? drawnGap.gap / m2u * 100.f : 999.f;
         carryCheckGaps[h]    = gap;
+        if (glm::vec3 a, b; grip::handleEnds(ed, a, b))
+        {
+            // bayonet7 (his flat note vrtesthall_2026-12-04_10-37-35: a force-grabbed bayonet held off the hand): the drawn
+            // handle against the drawn fist's grip channel point (the hand's frame now, and as the server took it with).
+            const glm::mat3       handAxes = axesFromAngles(&angles[0], true);
+            const grip::HandFrame now      = grip::handFrame(h, h == 0, true);
+            grip::HandFrame       took     = now;
+            const bool            kept     = grip::serverTakeFrame(ent, took);
+            const glm::vec3       p0 = drawnPos + drawnRot * a, p1 = drawnPos + drawnRot * b;
+            const auto            off = [&](const glm::vec3& cpLocal)
+            {
+                const glm::vec3 cp = pos + handAxes * cpLocal;
+                const float t = za::clamp(glm::dot(cp - p0, p1 - p0) / za::max(glm::dot(p1 - p0, p1 - p0), 1e-6f), 0.f, 1.f);
+                return glm::distance(cp, p0 + (p1 - p0) * t) / m2u * 100.f;
+            };
+            const float handle   = off(now.channelPoint);
+            carryCheckHandles[h] = handle;
+            Con_Printf(
+                "carry check: %s hand's handle %.2f cm from the drawn grip channel's point (%.2f from the one taken "
+                "with%s; the two %.2f cm apart), along it %.2f\n",
+                h == 1 ? "main" : "off",
+                handle,
+                off(took.channelPoint),
+                kept ? "" : ", none kept",
+                glm::distance(now.channelPoint, took.channelPoint) / m2u * 100.f,
+                glm::dot(glm::normalize(p1 - p0), glm::normalize(handAxes * now.channelDir)));
+        }
         Con_Printf(
             "carry check: %s hand holds %d (%s%s): in the hand, drawn %.2f cm %.1f deg off the physical; fist gap drawn "
             "%.2f cm, physical %.2f cm; in the world %.2f cm apart (the controller %.2f cm off the server's hand)\n",

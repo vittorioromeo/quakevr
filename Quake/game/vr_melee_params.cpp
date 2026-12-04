@@ -11,6 +11,7 @@
 #include "gview/vr_melee_params.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_axestick.hpp"
 
 namespace
 {
@@ -150,6 +151,14 @@ using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
+
+// bayonet7b: thing `xThing` of player `p`'s hand `xHand` a blade carried in it (VR_Melee_Thing's sword with no weapon in
+// the hand: the loose bayonet), whose line is the carried thing's, as a club's.
+bool carriedBlade (Ent p, float xHand, float xThing)
+{
+	QCPP_VM ();
+	return xThing == G->TRUE_ && (xHand == G->cVR_OffHand ? E (p)->weapon2 : E (p)->weapon) == 0.0f;
+}
 } // namespace
 
 namespace qc
@@ -3655,6 +3664,16 @@ float VR_Melee_Thing (Ent p, float xHand)
 		I (OFS_RETURN) = qc::VR_Melee_ClubOf (p, xHand).ofs ();
 		if (I (OFS_RETURN) != G->world.ofs ())
 		{
+			// bayonet7b (his flat note vrtesthall_2026-12-04_10-38-30: a stab "registered as a punch"): a carried thing with
+			// a blade (the loose bayonet: axestick::bladeHow, as VR_Embed_Blow's bladeProp) is a blade: its point stabs,
+			// its edge slashes, as the dagger's (the parts, the kind, the cuts); its line stays the carried thing's
+			// (VR_Melee_Line: a sword with no weapon in the hand), its damage the carried thing's (W_FistMelee).
+			// Flat play only: a VR stab's carried blade read as a blade is judged on first touch by any part along its
+			// line (the hilt's too), early in the thrust: test 56's held stab dealt 0.35 of the dagger's (its tuning,
+			// 0.46, is the club's reading) or did not stick; VR keeps the club's reading, with the blade's sound and no
+			// punch's thud (W_FistMelee).
+			if (qc::VR_FlatPlay (p) != 0.0f && qvr::axestick::bladeHow (Ent (I (OFS_RETURN)).ed ()) > 0)
+				return G->TRUE_; // VR_MTHING_SWORD
 			// return VR_MTHING_CLUB;
 			return G->AID_LAVA_NAILS_;
 		}
@@ -3869,7 +3888,7 @@ void VR_Melee_ShapeOf (Ent p, float xHand, float xThing)
 		return;
 	}
 	// if(xThing == VR_MTHING_NONE || xThing == VR_MTHING_CLUB)
-	if ((xThing == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (xThing == G->AID_LAVA_NAILS_))
+	if ((xThing == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (xThing == G->AID_LAVA_NAILS_) || carriedBlade (p, xHand, xThing))
 	{
 		// return;
 		return;
@@ -4275,7 +4294,7 @@ float VR_Melee_Line (Ent p, float xHand, float xThing)
 		return G->TRUE_;
 	}
 	// if(xThing == VR_MTHING_CLUB)
-	if (xThing == G->AID_LAVA_NAILS_)
+	if (xThing == G->AID_LAVA_NAILS_ || carriedBlade (p, xHand, xThing))
 	{
 		// entity c = VR_Melee_ClubOf(p, xHand);
 		c = qc::VR_Melee_ClubOf (p, xHand).ofs ();

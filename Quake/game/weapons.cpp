@@ -30,6 +30,7 @@
 #include "game_ent.h"
 #include "console.h"
 #include "../vr/vr_flatlegsweep.hpp"
+#include "../vr/vr_axestick.hpp"
 
 namespace
 {
@@ -904,7 +905,7 @@ float VR_Corpse_BlowDamage (Ent self, float xHand, float xSpeed, float xThing)
 		base = qbi::cvar_hget (G->cvarh_vr_dmg_fist);
 		// else if(xThing == VR_MTHING_SWORD)
 	}
-	else if (xThing == G->TRUE_)
+	else if (xThing == G->TRUE_ && wid != 0.0f) // (no weapon: a carried blade's, as a carried club's below: bayonet7b)
 	{
 		// base = 20 * cvar_hget(cvarh_vr_sword_damage_mult) * VR_SwordKind_DamageMult(VRGetEntWeaponFlags(self, xHand));
 		t4 = 20.0f * qbi::cvar_hget (G->cvarh_vr_sword_damage_mult);
@@ -917,7 +918,7 @@ float VR_Corpse_BlowDamage (Ent self, float xHand, float xSpeed, float xThing)
 		base = qbi::cvar_hget (G->cvarh_vr_crowbar_damage);
 		// else if(xThing == VR_MTHING_CLUB) { base = cvar_hget(cvarh_vr_walltorch_damage); }
 	}
-	else if (xThing == G->AID_LAVA_NAILS_)
+	else if (xThing == G->AID_LAVA_NAILS_ || xThing == G->TRUE_)
 	{
 		base = qbi::cvar_hget (G->cvarh_vr_walltorch_damage);
 		// else if(wid == WID_AXE) { base = cvar_hget(cvarh_vr_dmg_axe) * AD_AxeScale(xHand); }
@@ -3472,6 +3473,10 @@ void W_FistMelee (float xHand)
 	}
 	// entity held = VR_Carry_Held(self, xHand);
 	held = qc::VR_Carry_Held (G->self, xHand).ofs ();
+	// bayonet7b (his flat note vrtesthall_2026-12-04_10-38-30: "it's like getting registered as a punch"): a blade carried
+	// in the fist (the loose bayonet; VR_Melee_Thing reads it as a blade) strikes as a blade: a blade's hit sound on him,
+	// no punch's thud (VR_Blunt_HitLayer); its blow's damage stays the carried thing's (VR_Carry_PunchMult below).
+	const bool bladeHeld = held != G->world.ofs () && qvr::axestick::bladeHow (Ent (held).ed ()) > 0;
 	// if(held != world && (!VRHandsTracked(self) || !self.ishuman))
 	if (held != G->world.ofs () &&
 	    (!(!(!(float)((int)E (G->self)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_))) || !E (G->self)->ishuman))
@@ -3500,6 +3505,15 @@ void W_FistMelee (float xHand)
 		// playedsound = TRUE;
 		playedsound = G->TRUE_;
 		// else if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
+	}
+	else if (bladeHeld && ((E (G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) +
+	                       (E (G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)
+	{
+		// (bayonet7b: the carried blade's: W_SwordMelee's sound, no blunt layer)
+		t18 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
+		const Str hitSound = qc::VR_Melee_HitSoundOn (game::self (), G->trace_ent, qstr::knight_sword2_wav, G->TRUE_);
+		qc::VR_SoundVaried (G->self, t18, hitSound, 1.0f, G->TRUE_);
+		playedsound = G->TRUE_;
 	}
 	else if (((E (G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) +
 	          (E (G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)

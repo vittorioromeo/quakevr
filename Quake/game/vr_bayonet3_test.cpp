@@ -14,6 +14,7 @@
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_embed.h"
+#include "decls/vr_melee.h"
 #include "decls/vr_util.h"
 #include "decls/weapons.h"
 #include "game_fields.h"
@@ -24,6 +25,8 @@
 #include "cmd.h"
 #include "cvar.h"
 #include "../vr/vr_held.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include <glm/trigonometric.hpp>
 #include "../vr/vr_srvrandom.hpp"
 
 #ifdef QVR_TESTS
@@ -57,6 +60,7 @@ enum class Step
 	TakeRead,
 	StabSpawn, // a grunt spawned ahead: counted frames to settle
 	StabBlow, // the blow asked: until he is hurt or the frames run out
+	StabStick, // bayonet7b: the blow landed: until its blade is in him or stickFrames run out
 };
 
 struct Bayonet3Test
@@ -70,12 +74,45 @@ struct Bayonet3Test
 	int stabCase = 0; // stabCaseAt's index
 	float h0 = 0.0f, blows0 = 0.0f;
 	int grabCase = 0; // 0 floating where he looks, 1 lying on the floor ahead
+	float yaw0 = 0.0f; // his view's yaw at the start (bayonet7's sweep: each grab laid out from it)
+	bool turned = false; // (the sweep: the view turned while this one flies)
+	// bayonet7b: the landed blow's thing (VR_Blow's mh_thing), its hurt and frames; the counts over the cases
+	float thing = -1.0f, hurt = 0.0f;
+	int blowAt = 0;
+	int bladeBlows = 0, bladeOk = 0, stabs = 0, stabsStuck = 0;
 };
 constexpr float lookDown = 35.0f; // degrees: his view down at the lying one
 constexpr float floorAhead = 64.0f; // units ahead the lying one is put (under the view's ray at 35 degrees down)
 constexpr int floorSettle = 36; // frames for it to land and his view to turn
-constexpr int grabCaseH = 2, grabCount = 3; // bayonet5: the third grab H's (impulse 96), of one lying in the hand's reach
+constexpr int grabCaseH = 2, grabFixed = 3; // bayonet5: the third grab H's (impulse 96), of one lying in the hand's reach
 constexpr float lookDownH = 62.0f, floorAheadH = 20.0f; // (within vr_flat_grab_reach, 0.7 m, level from the eye: its ray on it)
+// bayonet7 (his flat note vrtesthall_2026-12-04_10-37-35: a force-grabbed bayonet held off the hand): more force grabs of
+// one lying on the floor, from other distances and sides, lying turned any way (and upside down), into either hand (the
+// main holding the shotgun, as his scenario gives it), the view turned while it flies; each one's drawn handle within
+// handleTolerance of the drawn fist's grip channel (vr_carry_check's handle gap)
+struct GrabSweep
+{
+	float ahead, side, yaw, roll;
+	bool off; // the main hand holding the shotgun: the off hand catches
+	float turn; // degrees the view turns while it flies
+};
+constexpr GrabSweep grabSweep[] {
+    {56.0f, 0.0f, 0.0f, 0.0f, false, 0.0f},
+    {64.0f, 20.0f, 90.0f, 0.0f, false, 0.0f},
+    {76.0f, -24.0f, 180.0f, 0.0f, false, 25.0f},
+    {88.0f, 10.0f, 270.0f, 180.0f, false, -25.0f},
+    {60.0f, -16.0f, 45.0f, 180.0f, false, 40.0f},
+    {80.0f, 30.0f, 135.0f, 0.0f, false, -40.0f},
+    {56.0f, 0.0f, 0.0f, 0.0f, true, 0.0f},
+    {64.0f, -20.0f, 90.0f, 0.0f, true, 0.0f},
+    {76.0f, 24.0f, 180.0f, 180.0f, true, 25.0f},
+    {88.0f, -10.0f, 270.0f, 0.0f, true, -25.0f},
+    {60.0f, 16.0f, 225.0f, 180.0f, true, 40.0f},
+    {80.0f, -30.0f, 315.0f, 0.0f, true, -40.0f},
+};
+constexpr int grabCount = grabFixed + (int)(sizeof (grabSweep) / sizeof (grabSweep[0]));
+constexpr float handleTolerance = 1.0f; // cm: the drawn handle off the drawn fist's grip channel point
+constexpr float widShotgun = 4.0f; // WID_SHOTGUN
 Bayonet3Test bt;
 
 // the blows: the loose bayonet by V and by the left button, the dagger by V (the yardstick: a weapon's blow); bayonet6:
@@ -89,6 +126,7 @@ enum Kind
 	kindSwordLmb,
 	kindSwordV,
 	kindAxeLmb,
+	kindGunV, // bayonet7b: the shotgun with its bayonet on, V
 	kindCount
 };
 constexpr const char* kindNames[kindCount] {"V's loose bayonet stab",
@@ -97,7 +135,22 @@ constexpr const char* kindNames[kindCount] {"V's loose bayonet stab",
                                             "the left button's dagger swing",
                                             "the left button's sword swing",
                                             "V's sword stab",
-                                            "the left button's axe swing"};
+                                            "the left button's axe swing",
+                                            "V's bayonet shotgun stab"};
+// bayonet7b: a blow of these is a blade's (the blow's thing VR_MTHING_SWORD: never the fist's punch nor a club's jab);
+// V's of these a stab that sticks in him (counted over the cases: at least stabStuckShare of them)
+constexpr bool bladeKind (int k)
+{
+	return k != kindAxeLmb;
+}
+constexpr bool stabKindSticks (int k)
+{
+	return k == kindV || k == kindDagger || k == kindSwordV || k == kindGunV;
+}
+constexpr float mthingSword = 1.0f; // VR_MTHING_SWORD
+constexpr int stickFrames = 36; // frames after the blow lands for its blade to go in (VR_Embed_Wait's tries)
+constexpr float stabStuckShare = 0.95f;
+constexpr float attBayonet = 1.0f; // VR_ATT_BAYONET
 constexpr float widSword = 13.0f; // WID_SWORD (the dagger: VR_DG_Flags; the knight's sword: flags 0)
 constexpr float widAxe = 2.0f; // WID_AXE
 
@@ -270,6 +323,7 @@ void begin ()
 	bt.player = Ent (EDICT_TO_PROG (EDICT_NUM (1))).ofs ();
 	const Ent p (bt.player);
 	bt.flags0 = p->flags;
+	bt.yaw0 = p->v_angle.y;
 	bt.gravity0 = Cvar_VariableValue ("sv_gravity");
 	bt.stagger0 = Cvar_VariableValue ("vr_hit_stagger");
 	bt.push0 = Cvar_VariableValue ("vr_melee_push");
@@ -292,6 +346,40 @@ void grabPlace ()
 		if (bt.frames == 1)
 			qc::VR_FFX_LookAt (p, newBayonet ());
 		if (bt.frames == 3)
+		{
+			Cbuf_AddText ("vr_flat_fg_press\n");
+			to (Step::GrabFly);
+		}
+		return;
+	}
+	if (bt.grabCase >= grabFixed)
+	{
+		// (bayonet7: the sweep's: lying ahead and to a side, turned, the crosshair put on it once it has landed)
+		const GrabSweep& g = grabSweep[bt.grabCase - grabFixed];
+		if (bt.frames == 1)
+		{
+			Cvar_SetValue ("sv_gravity", bt.gravity0);
+			bt.turned = false;
+			if (g.off)
+				qc::VR_EH_Give (p, widShotgun, 0.0f);
+			p.set (&qfields::angles, glm::vec3 (lookDown, bt.yaw0, 0.0f));
+			p.set (&qfields::fixangle, 1.0f);
+			bi::makevectors (glm::vec3 (0.0f, bt.yaw0, 0.0f));
+			const Ent b = newBayonet ();
+			bi::setorigin (b, p->origin + G->v_forward * g.ahead + G->v_right * g.side + glm::vec3 (0.0f, 0.0f, -20.0f));
+			b.set (&qfields::angles, glm::vec3 (0.0f, bt.yaw0 + g.yaw, g.roll));
+		}
+		if (bt.frames == floorSettle - 8)
+		{
+			// (landed: the crosshair on its middle, his view turned onto it)
+			const Ent b (bt.bayonet);
+			const glm::vec3 d = b->origin + (b->mins + b->maxs) * 0.5f - qc::VRGetHeadPos (p);
+			const float yaw = glm::degrees (za::atan2 (d.y, d.x));
+			const float pitch = glm::degrees (za::atan2 (-d.z, za::sqrt (d.x * d.x + d.y * d.y)));
+			p.set (&qfields::angles, glm::vec3 (pitch, yaw, 0.0f));
+			p.set (&qfields::fixangle, 1.0f);
+		}
+		if (bt.frames == floorSettle)
 		{
 			Cbuf_AddText ("vr_flat_fg_press\n");
 			to (Step::GrabFly);
@@ -324,6 +412,14 @@ void grabFly ()
 	QCPP_VM ();
 	const Ent p (bt.player);
 	const Ent b (bt.bayonet);
+	if (bt.grabCase >= grabFixed && !bt.turned && grabSweep[bt.grabCase - grabFixed].turn != 0.0f &&
+	    glm::dot (b->velocity, b->velocity) > 50.0f * 50.0f)
+	{
+		// (bayonet7: his view turned once it flies, as his mouse does; not before: the grab goes where the crosshair is)
+		bt.turned = true;
+		p.set (&qfields::angles, glm::vec3 (p->v_angle.x, p->v_angle.y + grabSweep[bt.grabCase - grabFixed].turn, 0.0f));
+		p.set (&qfields::fixangle, 1.0f);
+	}
 	if (qc::VR_Carry_Held (p, handMain) == b)
 		bt.hand = handMain;
 	else if (qc::VR_Carry_Held (p, handOff) == b)
@@ -352,13 +448,42 @@ void grabRead ()
 	const Ent b (bt.bayonet);
 	const bool held = qc::VR_Carry_Held (p, bt.hand) == b;
 	bt.grabGap = qvr::held::lastCarryCheckGap (bt.hand == handMain ? 1 : 0);
+	const float handle = qvr::held::lastCarryCheckHandle (bt.hand == handMain ? 1 : 0);
 	const char* what = bt.grabCase == 0           ? "floating"
 	                   : bt.grabCase == grabCaseH ? "lying on the floor, H"
 	                                              : "lying on the floor";
+	if (bt.grabCase >= grabFixed)
+	{
+		const GrabSweep& g = grabSweep[bt.grabCase - grabFixed];
+		what = va ("lying %g ahead %g aside turned %g/%g, %s hand, the view turned %g",
+		           g.ahead,
+		           g.side,
+		           g.yaw,
+		           g.roll,
+		           g.off ? "off" : "main",
+		           g.turn);
+	}
 	const char* how = bt.grabCase == grabCaseH ? "H-grabbed" : "force-grabbed";
-	Con_Printf ("bayonet3: %s (%s): held %d, fist gap %.2f cm\n", how, what, held, bt.grabGap);
+	Con_Printf ("bayonet3: %s (%s): held %d, fist gap %.2f cm, handle %.2f cm off the grip\n", how, what, held, bt.grabGap, handle);
+	Con_Printf ("bayonet3: angles: bayonet %.1f %.1f %.1f at %.1f %.1f %.1f off him, him %.1f %.1f, view %.1f %.1f\n",
+	            b->angles.x,
+	            b->angles.y,
+	            b->angles.z,
+	            b->origin.x - p->origin.x,
+	            b->origin.y - p->origin.y,
+	            b->origin.z - p->origin.z,
+	            p->angles.x,
+	            p->angles.y,
+	            p->v_angle.x,
+	            p->v_angle.y);
 	check (held, va ("grab: the %s bayonet (%s) stays in the hand", how, what));
 	check (bt.grabGap <= gapTolerance, va ("grab: the fist closes on the %s bayonet (%s; within 1 cm)", how, what));
+	check (handle <= handleTolerance, va ("grab: the %s bayonet's handle in the fist (%s; within 1 cm)", how, what));
+	if (bt.grabCase >= grabFixed && grabSweep[bt.grabCase - grabFixed].off)
+	{
+		qc::VRSetHandEmpty (p, handMain);
+		qc::W_SetCurrentAmmoFor (p, handMain);
+	}
 	if (bt.grabCase == grabCaseH)
 	{
 		// (bayonet5: H's grab let go of, as H again would)
@@ -374,7 +499,7 @@ void grabRead ()
 		return;
 	}
 	// the plain take next: the same kind of bayonet put in the main hand as a grip takes one
-	p.set (&qfields::angles, glm::vec3 (0.0f, p->v_angle.y, 0.0f));
+	p.set (&qfields::angles, glm::vec3 (0.0f, bt.yaw0, 0.0f));
 	p.set (&qfields::fixangle, 1.0f);
 	const Ent nb = newBayonet ();
 	bi::setorigin (nb, p->handpos);
@@ -418,6 +543,18 @@ void stabSpawn ()
 			qc::VR_EH_Give (p, widSword, 0.0f);
 		else if (k == kindAxeLmb)
 			qc::VR_EH_Give (p, widAxe, 0.0f);
+		else if (k == kindGunV)
+		{
+			// (the shotgun with its bayonet on, as test 45 gives it)
+			qc::VRSetEntWeapon (p, handMain, widShotgun);
+			qc::VRSetEntWeaponFlags (p, handMain, 0.0f);
+			qc::VRSetEntWeaponInst (p, handMain, qc::WeaponInst_New (0.0f));
+			const Ent rec (qc::VRGetEntWeaponInst (p, handMain));
+			rec.set (&qfields::wi_attach, attBayonet);
+			p.set (&qfields::weaponmodel, qc::VR_Attach_HandModel (p, handMain));
+			p.set (&qfields::ammo_shells, 50.0f);
+			qc::W_SetCurrentAmmoFor (p, handMain);
+		}
 		else
 		{
 			const Ent nb = newBayonet ();
@@ -472,24 +609,84 @@ void stabBlow ()
 		Cbuf_AddText ("screenshot\n"); // (the blow at its strike's end: the review strip)
 	if (!(blows > 0.0f && hurt > 0.0f) && bt.frames < blowFrames)
 		return;
+	// (bayonet7b: the blow's thing as it landed; its blade given stickFrames more to go in: VR_Embed_Wait tries again as
+	// it comes on, so the stuck read the moment it hurt missed most that went in a few frames later)
+	bt.hurt = hurt;
+	bt.blowAt = bt.frames;
+	bt.thing = blows > 0.0f ? qc::VR_Blow (p, handMain)->mh_thing : -1.0f;
+	to (Step::StabStick);
+}
+
+// anything stuck in the world (the loose bayonet, a stabbed weapon: removeStuck's)
+bool anyStuck ()
+{
+	QCPP_VM ();
+	for (int i = 2; i < qcvm->num_edicts; i++)
+	{
+		edict_t* ed = EDICT_NUM (i);
+		if (!ed->free && qc::VR_AxeStick_IsStuck (Ent (EDICT_TO_PROG (ed))) != 0.0f)
+			return true;
+	}
+	return false;
+}
+
+void stabStick ()
+{
+	QCPP_VM ();
+	const Ent m (bt.grunt);
+	const bool alive = bt.grunt && !m.ed ()->free;
+	const int k = stabKind ();
+	const bool landed = bt.hurt > 0.0f && bt.thing >= 0.0f;
+	const bool stuck = anyStuck ();
+	if (landed && !stuck && bt.frames < stickFrames)
+		return;
 	const StabCase c = stabNow ();
 	const char* who = targetNames[c.target];
 	const float gap = alive ? boxGap (m) : -1.0f;
-	const char* how = kindNames[stabKind ()];
-	Con_Printf ("bayonet3: %s, %s %.1f units past his box (placed at %g): hurt %g after %d frames, %g melee blows\n",
-	            how,
-	            who,
-	            gap,
-	            c.gap,
-	            hurt,
-	            bt.frames,
-	            G->vr_melee_blows - bt.blows0);
+	const char* how = kindNames[k];
+	Con_Printf (
+	    "bayonet3: %s, %s %.1f units past his box (placed at %g): hurt %g after %d frames, %g melee blows, stuck %d "
+	    "(%d frames on), thing %g\n",
+	    how,
+	    who,
+	    gap,
+	    c.gap,
+	    bt.hurt,
+	    bt.blowAt,
+	    G->vr_melee_blows - bt.blows0,
+	    stuck ? 1 : 0,
+	    bt.frames,
+	    bt.thing);
 	// (bayonet4: checked 0 to 16 units: V's thrust with the loose bayonet and with the dagger, the left button's swing
 	// with the loose bayonet; bayonet5: the swing at 16 too, its whole arc leaning in to him, vr_flat_melee_lunge;
 	// bayonet6: every melee weapon's swing, and the training dummy, point-blank)
-	check (hurt > 0.0f && blows > 0.0f,
-	       va ("stab: %s lands a melee blow that hurts %s %g units past his box", how, who, c.gap));
+	check (landed, va ("stab: %s lands a melee blow that hurts %s %g units past his box", how, who, c.gap));
+	// bayonet7b (his flat note vrtesthall_2026-12-04_10-38-30): a blade's blow is the blade's, never the fist's punch
+	if (bladeKind (k))
+	{
+		bt.bladeBlows++;
+		bt.bladeOk += bt.thing == mthingSword ? 1 : 0;
+		check (bt.thing == mthingSword,
+		       va ("stab: %s at %s %g units past his box strikes as a blade (thing %g)", how, who, c.gap, bt.thing));
+	}
+	if (stabKindSticks (k))
+	{
+		bt.stabs++;
+		bt.stabsStuck += stuck ? 1 : 0;
+	}
 	bt.stabCase++;
+	if (bt.stabCase >= stabCount)
+	{
+		Con_Printf ("bayonet3: blade blows %d of %d struck as blades; V's stabs stuck %d of %d\n",
+		            bt.bladeOk,
+		            bt.bladeBlows,
+		            bt.stabsStuck,
+		            bt.stabs);
+		check (bt.stabsStuck >= stabStuckShare * bt.stabs,
+		       va ("stab: V's stabs (loose bayonet, dagger, sword, bayonet shotgun) stick, %d of %d (at least 95%%)",
+		           bt.stabsStuck,
+		           bt.stabs));
+	}
 	if (bt.stabCase >= stabCount)
 	{
 		finish ();
@@ -566,6 +763,9 @@ void VR_Bayonet3Test_Frame ()
 			break;
 		case Step::StabBlow:
 			stabBlow ();
+			break;
+		case Step::StabStick:
+			stabStick ();
 			break;
 		default:
 			break;
