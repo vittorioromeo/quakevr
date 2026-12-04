@@ -54,7 +54,7 @@ inline constexpr Tunable vr_prone_back_pitch{"vr_prone_back_pitch", "55", tunabl
 inline constexpr Tunable vr_prone_back_clear_pitch{"vr_prone_back_clear_pitch", "70", tunableValue("70")};
 inline constexpr Tunable vr_prone_back_settle{"vr_prone_back_settle", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[3101]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3103]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_parallax_depth_distance = tunables[68];
 inline constexpr Tunable& vr_posestudio_reach = tunables[90];
 inline constexpr Tunable& vr_player_stepsize = tunables[114];

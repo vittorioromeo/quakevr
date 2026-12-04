@@ -44,6 +44,7 @@
 #include "world.h"
 #include "keys.h"
 #include "host.h"
+#include "vr_protocol.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_api_host.h"
@@ -802,6 +803,20 @@ void world_f()
                static_cast<unsigned>(styles));
 }
 
+// (ammosync2) vr_mp_clip: this client's own main-hand weapon as the server tells it (STAT_QVR_WEAPONUID / _WEAPONCLIP):
+// "mp_clip: uid=N clip=N" (mp_test.py ammosync: a gun passed between players keeps its count on the taker's client too)
+void clip_f()
+{
+    if (!signedOn())
+    {
+        Con_Printf("mp_clip: not connected\n");
+        return;
+    }
+    Con_Printf("mp_clip: uid=%d clip=%d\n",
+               cl.stats[qvr::protocol::STAT_QVR_WEAPONUID],
+               cl.stats[qvr::protocol::STAT_QVR_WEAPONCLIP]);
+}
+
 // (B13) vr_mp_edicts: the server's edicts in use and the most common classnames ("mp_edicts: used=N of M top: class=n
 // ..."): what piles up in a long game (mp_soak).
 void edicts_f()
@@ -1144,6 +1159,7 @@ extern "C" void VR_MpTestInit(void)
     Cmd_AddCommand("vr_mp_after", after_f);   // (B13)
     Cmd_AddCommand("vr_mp_edicts", edicts_f); // (B13)
     Cmd_AddCommand("vr_mp_status", mptestStatus_f);
+    Cmd_AddCommand("vr_mp_clip", clip_f);   // (ammosync2)
     Cmd_AddCommand("vr_mp_world", world_f); // (B15)
     Cmd_AddCommand("vr_mp_trace", trace_f);
     Cmd_AddCommand("vr_mp_legtrace", legTrace_f); // (mpbodysync)

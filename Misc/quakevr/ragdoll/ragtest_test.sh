@@ -38,7 +38,7 @@ while IFS='|' read -r name label; do
     *) at="setpos -150 0 24 0 90 0;vr_test_spawn_dist 110" ;;
     esac
     wait=360
-    case $name in crawl|getup|death_twitch) wait=700 ;; esac
+    case $name in crawl|getup|death_twitch|death_behead) wait=700 ;; esac
     # (A catch needs a death animation that falls forwards: about half the grunt's; three tries, one must catch.)
     tries=1
     [ "$name" = catch ] && tries=3

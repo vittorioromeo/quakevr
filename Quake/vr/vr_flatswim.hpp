@@ -35,6 +35,11 @@ void poseHand(hands::State& s, int h, const glm::vec3& aim, const glm::vec3& sho
 // (vr_flat_swim_cup; vr_view.cpp's finger curls): its share of the stroke; 0 for a hand holding something.
 [[nodiscard]] float openShare(int h);
 
+// The stroke's cycle (its phase) and the stroke sounds played so far (menupause's test: both stand while the game is
+// paused).
+[[nodiscard]] float strokePhase();
+[[nodiscard]] int   strokeSoundCount();
+
 // A map's load: the stroke sounds precached (the client's; vr_flat_swim_sound).
 void prepare();
 

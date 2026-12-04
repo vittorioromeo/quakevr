@@ -880,7 +880,9 @@ extern int                         itemCollectionPageMode;
 // (dlssopts, his words 2026-12-01 item 1) The antialiasing rows another one leaves without effect, dimmed with why:
 // Antialiasing (MSAA) under TAA or DLSS (msaaRowsOff: the reason or null); TAA, TAA Sharpening and Render Scale under
 // flat DLSS (flatDlssOn; the upscaler's Sharpening stays: dlsssharpen sharpens DLSS's output). aaRowsState: both as
-// bits, a page built for others built again.
+// bits, a page built for others built again. (menupause, his notes 2026-12-03) Also the upscaler's choice (DLSS Mode
+// dimmed unless Upscaling is DLSS) and Frame Generation running (NVIDIA Reflex dimmed while it does): a row they dim
+// follows them at once, not only once the menu is opened again.
 [[nodiscard]] const char*      msaaRowsOff();
 [[nodiscard]] bool             flatDlssOn();
 [[nodiscard]] int              aaRowsState();

@@ -1577,9 +1577,12 @@ void wallJumpStep(Body& b, const Input& in, const Rules& r, bool onground, MoveN
         {
             continue; // (the wall he last jumped off: once a wall an airtime)
         }
-        if (t.ledge > 0.f && wm.entity && !wm.body && wm.top < b.origin[2] + r.maxsZ + za::clamp(t.ledge, 0.f, 128.f))
+        if (wm.entity && !wm.body && wm.top < b.origin[2] + r.minsZ + za::clamp(t.propLedge, 0.f, 128.f))
         {
-            continue; // (sysprefs2: a prop or a pole under the ledge rule's line: a ledge to climb; a body has none)
+            // (impacts, his words 2026-12-04: "I don't seem to be able to wall jump off of crates at all": the walls'
+            // rule, its top over his head, made every crate a ledge. A prop or a pole is a wall where its top is
+            // propLedge over his feet: his foot meets its side; lower, he steps onto it. A body has no top.)
+            continue;
         }
         if (t.ledge > 0.f && !wm.entity)
         {

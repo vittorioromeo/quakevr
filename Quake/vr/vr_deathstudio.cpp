@@ -282,7 +282,8 @@ const Behaviour behaviours[] = {
     {"Blow forces", {{{Knob::Strength, "vr_ragdoll_active_proc_light", "Nails, small hits", 0.f, 3.f, "%.2f"}, {Knob::Strength, "vr_ragdoll_active_proc_shot", "Shotgun pellets", 0.f, 3.f, "%.2f"}, {Knob::Strength, "vr_ragdoll_active_proc_blast", "Explosions", 0.f, 3.f, "%.2f"}, {Knob::Strength, "vr_ragdoll_active_proc_melee", "Blunt blows", 0.f, 3.f, "%.2f"}}}, "A procedural death's force by the killing blow's kind (blades: vr_ragdoll_active_proc_blade)."},
     {"Twitches", {{{Knob::Chance, "vr_ragdoll_active_twitch_chance", "Chance", 0.f, 1.f, "%.2f"}, {Knob::Strength, "vr_ragdoll_active_twitch", "Spasms", 0.f, 12.f, "%.0f"}, {Knob::Strength, "vr_ragdoll_active_twitch_strength", "Strength", 0.f, 3.f, "%.2f"}}}, "Settled, the body may twitch a few weakening times (not a headshot's)."},
     {"Gun kept (armed)", {{{Knob::Toggle, "vr_agrunt_deathgun", "On", 0.f, 1.f, nullptr}, {Knob::Time, "vr_agrunt_deathgun_hold_min", "Holds at least (s)", 0.f, 5.f, "%.1f s"}, {Knob::Time, "vr_agrunt_deathgun_hold_max", "Holds at most (s)", 0.f, 8.f, "%.1f s"}}}, "An armed humanoid's ordinary death: his gun stays in his hand a while, then he lets go (sudden deaths drop it at once). Armed humanoids only: not among the studio's subjects yet."},
-    {"Last shots (armed)", {{{Knob::Chance, "vr_agrunt_deathgun_shots_chance", "Chance", 0.f, 1.f, "%.2f"}, {Knob::Strength, "vr_agrunt_deathgun_shots", "Shots (most)", 1.f, 10.f, "%.0f"}, {Knob::Strength, "vr_agrunt_deathgun_wild", "Wild (deg)", 0.f, 60.f, "%.0f"}}}, "Dying with a loaded gun he may squeeze off a few last shots as he falls, ever wilder. Armed humanoids only."},
+    {"Last shots (armed)", {{{Knob::Chance, "vr_agrunt_deathgun_shots_chance", "Chance", 0.f, 1.f, "%.2f"}, {Knob::Strength, "vr_agrunt_deathgun_shots", "Shots (most)", 1.f, 10.f, "%.0f"}, {Knob::Strength, "vr_agrunt_deathgun_wild", "Wild (deg)", 0.f, 60.f, "%.0f"}, {Knob::Strength, "vr_agrunt_deathgun_shots_hit", "Shots/nails (x chance)", 0.f, 4.f, "%.2fx"}}}, "Dying with a loaded gun he may squeeze off a few last shots as he falls, ever wilder (killed by shotgun pellets, nails or lightning: the chance times Shots/nails, at most 1). Armed humanoids only."},
+    {"Dying stagger", {{{Knob::Toggle, "vr_ragdoll_active_proc_stagger", "On", 0.f, 1.f, nullptr}, {Knob::Strength, "vr_ragdoll_active_death_flail", "Arms flail", 0.f, 2.f, "%.2fx"}}}, "A procedural death's steps (a burning or poisoned one's too) are a shove's balance steps away from the blow, his feet on the floor, his arms flailing; then his legs give. Off: the old stumble, held up as he stepped."},
 };
 // clang-format on
 constexpr int behaviourCount = static_cast<int>(sizeof(behaviours) / sizeof(behaviours[0]));
@@ -2151,6 +2152,10 @@ void studio_f()
         {
             st.lastShots = za::clamp(static_cast<int>(v), 0, 2);
         }
+        else if (!ZA_STRCMP(Cmd_Argv(2), "cut")) // the Limb cut's cut (cutNames: 7 the head; deaths2's strips)
+        {
+            st.cut = za::clamp(static_cast<int>(v), 0, cutCount - 1);
+        }
         else if (!ZA_STRCMP(Cmd_Argv(2), "armed")) // the armed kind `v`'s row (0 the grunt)
         {
             listModels();
@@ -2179,7 +2184,7 @@ void studio_f()
     else
     {
         Con_Printf(
-            "vr_deathstudio [open|close|toggle|test|play [cause]|replay|shot <cause> <s> [speed]|place <n>|expand [0|1]|set <from|height|dist|camyaw|pitch|bones|weapon|lastshots|armed> <v>|save|reset]: "
+            "vr_deathstudio [open|close|toggle|test|play [cause]|replay|shot <cause> <s> [speed]|place <n>|expand [0|1]|set <from|height|dist|camyaw|pitch|bones|weapon|lastshots|armed|cut> <v>|save|reset]: "
             "the Death Studio's flat-screen ImGui window\n");
     }
 }

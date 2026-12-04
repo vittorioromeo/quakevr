@@ -72,13 +72,17 @@ void frameEnd();
 void grab(edict_t* player, const glm::vec3& at, edict_t* holdEnt);
 
 // A wall jump's foot (vr_walljump.cpp): `player` kicked off the wall facing `normal` at `at` (world units, on its face)
-// of brush entity `wallEnt` (nullptr: the world): a boot planted hard (a heavy step's) with the heavy knock of what the
-// wall is made of (the texture under the foot: wood, metal, stone), always solid (walljump3: never the soft impacts,
-// "a bouncing ball or trampoline"), `volume` loud (before vr_physsound). Its material's name ("" none played); `played`
-// the sounds sent.
+// of brush entity `wallEnt` (nullptr: the world): a sole's short dull impact on a hard wall (impacts: no longer the
+// boot's heavy step, "a heavy step of a shambler or an ogre"), on wood or metal with a lighter knock of it (the texture
+// under the foot), always solid (walljump3: never the soft impacts, "a bouncing ball or trampoline"), `volume` loud
+// (before vr_physsound). Its material's name ("" none played); `played` the sounds sent.
 const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played);
-// (walljump3's test) The recordings a wall kick on `material` ("wood", "metal", "stone") picks from: the plant's and
-// the knock's sets' first files; false: no such material.
+// (impacts) A wall jump off a big solid entity `target` (a live monster or player, a crate, a pole): wallKick's short
+// dull impact, softer, over a body's soft thud or a prop's own material's knock. Its material's name ("body" for one
+// that is no prop); `played` the sounds sent.
+const char* wallKickOff(edict_t* player, const glm::vec3& at, edict_t* target, float volume, int& played);
+// (walljump3's test; impacts) The recordings a wall kick on `material` ("wood", "metal", "stone") picks from: the dull
+// impact's and the knock's sets' first files (stone: the impact alone, both); false: no such material.
 [[nodiscard]] bool wallKickSets(const char* material, const char*& plant, const char*& knock);
 
 // A flat stomp's foot (stomp3, vr_melee_bash.cpp VR_FlatStomp): `player` stamped down at `at` (world units) on `target`

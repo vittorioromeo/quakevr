@@ -4,6 +4,7 @@
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
+#include "vr_box3d.hpp"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -152,7 +153,8 @@ struct SlideTest
     int            refusalsWas{0};
 };
 
-// vr_flatslide_hit_test <0|1>: a slide into a crate (0) or a grunt (1) in vrtesthall's open south-west.
+// vr_flatslide_hit_test <0|1|2>: a slide into a crate (0) or a grunt (1) in vrtesthall's open south-west, or a
+// grunt at the platform's lip (2: impacts).
 struct SlideHitTest
 {
     int            phase{0};
@@ -163,6 +165,10 @@ struct SlideHitTest
     int            target{0}; // the crate's or the grunt's edict number
     glm::vec3      from{0.f}; // its place before
     int            startsWas{0};
+    bool           driven{false}; // (impacts, 2) its ragdoll's fall seen: launched, flail and spin at their most
+    float          launched{0.f};
+    float          flail{0.f};
+    float          spin{0.f};
 };
 
 struct LeanTest
@@ -866,18 +872,30 @@ void slideHitTestFrame()
         t.phaseAt = now;
         t.frames  = 0;
     };
-    constexpr float startX = -580.f, laneY = -440.f, crouchX = -520.f, aheadX = -380.f;
-    char            line[256];
+    // (impacts) 2: on vrtesthall's platform (x 288..640, top 192), running west at a grunt at its lip, its back to the
+    // drop: its slide's charge sends it over as a shove does (VR_Knockdown_Tackle: turning, flailing).
+    const bool  lip     = t.which == 2;
+    const float way     = lip ? -1.f : 1.f;
+    const float startX  = lip ? 520.f : -580.f;
+    const float laneY   = lip ? 430.f : -440.f;
+    const float crouchX = lip ? 460.f : -520.f;
+    const float aheadX  = lip ? 312.f : -380.f;
+    const float floorZ  = lip ? 216.f : 24.f;
+    const float yaw     = lip ? 180.f : 0.f;
+    char        line[256];
     if (inPhase > 6.0 && t.phase != 99)
     {
         q_snprintf(line,
                    sizeof(line),
-                   "timed out (step %d: speed %.0f, ground %d, sliding %d, slides %d)",
+                   "timed out (step %d: speed %.0f, ground %d, sliding %d, slides %d; him at %.0f %.0f %.0f)",
                    t.phase,
                    speed,
                    ground ? 1 : 0,
                    s.on ? 1 : 0,
-                   s.starts);
+                   s.starts,
+                   pl->v.origin[0],
+                   pl->v.origin[1],
+                   pl->v.origin[2]);
         testCheck(t.tally, tag, false, line);
         Cbuf_InsertText("-forward\n-flatcrouch\n");
         next(99);
@@ -888,30 +906,31 @@ void slideHitTestFrame()
             Cbuf_InsertText("-forward\n-flatcrouch\n");
             pl->v.origin[0]   = startX;
             pl->v.origin[1]   = laneY;
-            pl->v.origin[2]   = 24.f;
+            pl->v.origin[2]   = floorZ;
             pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
             SV_LinkEdict(pl, false);
-            cl.viewangles[YAW]   = 0.f;
+            cl.viewangles[YAW]   = yaw;
             cl.viewangles[PITCH] = 0.f;
             next(2);
             break;
         case 2: // settled: the target ahead
-            cl.viewangles[YAW] = 0.f;
+            cl.viewangles[YAW] = yaw;
             if (++t.frames > 10 && ground)
             {
                 q_snprintf(line,
                            sizeof(line),
                            t.which == 0
                                ? "vr_physics_spawn vr_crate %.0f\n"
-                               : "vr_kdtrig_test_x %.0f; vr_kdtrig_test_y %.0f; vr_kdtrig_test_z 24; vr_kdtrig_test 20\n",
+                               : "vr_kdtrig_test_x %.0f; vr_kdtrig_test_y %.0f; vr_kdtrig_test_z %.0f; vr_kdtrig_test 20\n",
                            t.which == 0 ? aheadX - pl->v.origin[0] : aheadX,
-                           laneY);
+                           laneY,
+                           floorZ);
                 Cbuf_InsertText(line);
                 next(3);
             }
             break;
         case 3: // it stands (half a second: the crate settles on the floor), found: run
-            cl.viewangles[YAW] = 0.f;
+            cl.viewangles[YAW] = yaw;
             if (++t.frames == 36)
             {
                 const char* klass = t.which == 0 ? "vr_crate" : "monster_army";
@@ -941,15 +960,33 @@ void slideHitTestFrame()
             }
             break;
         case 4: // at speed, past the mark: crouch
-            cl.viewangles[YAW] = 0.f;
-            if (ground && speed > 300.f && pl->v.origin[0] > crouchX)
+            cl.viewangles[YAW] = yaw;
+            if (lip && ground && speed < 320.f)
+            {
+                // (Up there his run keeps to 200 u/s: a run's 320 given, as on the floor, for the slide's charge.)
+                pl->v.velocity[0] = way * 320.f;
+                pl->v.velocity[1] = 0.f;
+            }
+            if (ground && speed > 300.f && pl->v.origin[0] * way > crouchX * way)
             {
                 Cbuf_InsertText("+flatcrouch\n");
                 next(5);
             }
             break;
         case 5: // the slide met it; a second for it to go (its push, its fall)
-            cl.viewangles[YAW] = 0.f;
+            cl.viewangles[YAW] = yaw;
+            if (lip)
+            {
+                // (impacts) Its fall's numbers at their most while its ragdoll is driven (a long drop may end it first).
+                float launched = 0.f, flail = 0.f, spin = 0.f;
+                if (box3d::ragdollFallStats(t.target, launched, flail, spin))
+                {
+                    t.driven   = true;
+                    t.launched = za::max(t.launched, launched);
+                    t.flail    = za::max(t.flail, flail);
+                    t.spin     = za::max(t.spin, spin);
+                }
+            }
             if (++t.frames == 72 + 72)
             {
                 edict_t*        e = EDICT_NUM(t.target);
@@ -974,7 +1011,25 @@ void slideHitTestFrame()
                                "the grunt slid into is knocked (down %.0f, back %.1f units; down or 16 back asked)",
                                down,
                                moved.x);
-                    testCheck(t.tally, tag, !e->free && (down > 0.f || moved.x >= 16.f), line);
+                    testCheck(t.tally, tag, !e->free && (down > 0.f || moved.x * way >= 16.f), line);
+                    if (lip)
+                    {
+                        // (impacts) Over the lip as a shove sends one: launched (its flail at once), turned.
+                        const bool  driven   = t.driven;
+                        const float launched = t.launched, flail = t.flail, spin = t.spin;
+                        q_snprintf(line,
+                                   sizeof(line),
+                                   "over the lip: it fell %.0f units (64 asked), launched %.2f, flail %.2f, spin %.0f deg/s "
+                                   "(a shove's launch: launched and turning 60 deg/s or more asked)",
+                                   t.from.z - at.z,
+                                   launched,
+                                   flail,
+                                   glm::degrees(spin));
+                        testCheck(t.tally,
+                                  tag,
+                                  driven && t.from.z - at.z >= 64.f && launched > 0.f && glm::degrees(spin) >= 60.f,
+                                  line);
+                    }
                 }
                 Cbuf_InsertText("-forward\n-flatcrouch\n");
                 next(99);
@@ -4123,7 +4178,7 @@ void slideHitTest_f()
     }
     flatmoveClient.slideHitTest       = SlideHitTest{};
     flatmoveClient.slideHitTest.phase = 1;
-    flatmoveClient.slideHitTest.which = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0 ? 1 : 0;
+    flatmoveClient.slideHitTest.which = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, 2) : 0;
     progs::ServerVm vm;
     flatmoveClient.slideHitTest.phaseAt = qcvm->time;
 }
@@ -4293,7 +4348,7 @@ void init()
     Cmd_AddCommand("-flatleanright", leanRightUp_f);
     Cmd_AddCommand("vr_flatslide_selftest", slideSelftest_f);
     Cmd_AddCommand("vr_flatslide_test", slideTest_f);
-    Cmd_AddCommand("vr_flatslide_hit_test", slideHitTest_f); // (0 a crate, 1 a grunt)
+    Cmd_AddCommand("vr_flatslide_hit_test", slideHitTest_f); // (0 a crate, 1 a grunt, 2 a grunt at a lip)
     Cmd_AddCommand("vr_flatslide_rough_test", roughTest_f);
     Cmd_AddCommand("vr_flatslide_ramp_test", rampTest_f);
     Cmd_AddCommand("vr_flatlean_test", leanTest_f);

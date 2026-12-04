@@ -62,11 +62,11 @@ echo "$out" | grep -a "^flatslide.*\(FAIL\|passed\)"
 expect_verdict "$out" "flatslide_selftest" "slide: the step on flat, downhill and uphill floors"
 expect_verdict "$out" "flatslide" "slide: started from a run, its length, into a crouch, no prone mid-slide, its stamina, the jump keeps the speed, too tired no slide"
 
-for HIT in 0 1; do
+for HIT in 0 1 2; do
     out=$(tb_run_sh "${N[@]}" -QuitOn "^flatslide_hit: [0-9]+ passed" -Timeout 120 -Filter "^flatslide_hit" \
         -Script "$H; vr_flatslide_hit_test $HIT; wait3000; toggleconsole; quit" 2>&1)
     echo "$out" | grep -a "^flatslide_hit.*FAIL"
-    expect_verdict "$out" "flatslide_hit" "slide into $([ $HIT = 0 ] && echo "a crate: pushed on and aside" || echo "a grunt: knocked")"
+    expect_verdict "$out" "flatslide_hit" "slide into $([ $HIT = 0 ] && echo "a crate: pushed on and aside" || echo "a grunt: knocked (2: at a lip, launched and spinning)")"
 done
 
 out=$(tb_run_sh "${N[@]}" -QuitOn "^flatslide_rough: [0-9]+ passed" -Timeout 120 -Filter "^flatslide_rough" \

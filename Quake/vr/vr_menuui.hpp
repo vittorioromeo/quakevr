@@ -45,6 +45,11 @@ inline void uiSound(const UiSound kind)
 {
     S_LocalSound(uiSoundPath(kind));
 }
+// (menupause) The world UI panels' own sounds (S_LocalSound's VR_MenuLocalSound: the menu's moves, presses, steps and
+// refusals made while a world panel is the menu acted on play sound/vr/worldui_*.wav, a terminal's clicks and beeps,
+// make_worldui_sounds.py): how many played so far, and the last one's path (vr_worldui_test).
+[[nodiscard]] int         worldSoundsPlayed();
+[[nodiscard]] const char* worldSoundLast();
 
 // Where a flat screen's banner (vr_menubrand.cpp, M_DrawPlaque) was last drawn, menu x and y (x1 < x0: not drawn).
 void bannerRect(float& x0, float& x1, float& y0, float& y1);

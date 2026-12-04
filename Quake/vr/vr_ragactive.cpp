@@ -1601,7 +1601,9 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         g.farSince        = g.lean > 2.f * limit ? (g.farSince < 0.f ? t : g.farSince) : -1.f;
         const bool tooFar = g.farSince >= 0.f && t - g.farSince >= staggerFar;
         // Beaten: it gives way once its steps are taken (or its travel is over first), as a step lands.
-        const bool gives = g.giveAfter >= 0 && g.stepLeg < 0 && (g.steps >= g.giveAfter || t > g.time);
+        // (A dying one's (deaths2): by dieBy at the latest, mid-step or not.)
+        const bool gives = (g.giveAfter >= 0 && g.stepLeg < 0 && (g.steps >= g.giveAfter || t > g.time)) ||
+                           (g.dying && g.dieBy > 0.f && t > g.dieBy);
         // (Over on its lean only far past its limit, or a while past it: a beaten one goes on its steps' count, a
         // steady one takes catch steps; or sagging.)
         const bool tips = g.giveAfter >= 0 ? tooFar : (g.over >= 0.f && t - g.over >= staggerCatch * 3.f) || tooFar;
@@ -1650,6 +1652,12 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                     glm::dot(level(com - support), glm::cross(up, g.dir)) * p.m2u);
                 staggerGaitLine(g, p, c.num);
             }
+            if (g.dying)
+            {
+                // (Dying: his death's collapse, no knockdown's fall: his legs give where his steps left him.)
+                staggerDies(s, p, c, t, offEdge ? "no floor under him" : gives ? "his steps taken" : "tipped over");
+                return false;
+            }
             beginFall(s, p, g.dir, 0u, 0.f, false, c.now);
             return false;
         }
@@ -1672,7 +1680,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         const bool reaching = g.recoverAt <= 0.f && g.gripSeen && g.gripHeld && g.gripBack >= 0.f &&
                               (g.gripFrames == 0 || g.gripErrLast > staggerGripOn);
         const bool due      = ready && (!reaching || t > g.readyAt + staggerGripWait);
-        if (due)
+        if (due && !g.dying) // (a dying one never recovers: it gives way above)
         {
             g.outcome = Outcome::Recovered;
             g.decided = c.now;
@@ -1761,7 +1769,11 @@ void staggerTugSway(StaggerWork& w, const Context& c, float t)
 // mirror's), flapping a little; the more the less steady it is.
 void staggerArms(StaggerWork& w, State& s, const Parts& p, const Context& c, float t)
 {
-    Stagger&        g     = *w.g;
+    Stagger& g = *w.g;
+    if (g.dying)
+    {
+        return; // (a dying one's arms are his death's: vr_ragactive_death.cpp's flail, a burning one's, a poisoned one's)
+    }
     glm::vec3&      up    = w.up;
     const glm::vec3 ahead = -g.dir;
     const glm::vec3 left  = s.turn * glm::vec3{0.f, 1.f, 0.f};
@@ -2202,7 +2214,7 @@ void staggerBalance(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         }
         return;
     }
-    if (vr_raggoals.value <= 0.f)
+    if (vr_raggoals.value <= 0.f || g.dying) // (a dying one: no counter-lean, level head or wheeling: his death's own)
     {
         return;
     }
@@ -5688,6 +5700,10 @@ void driveFrames(DriveWork& w, State& s, const Parts& p, const Context& c)
     float&                                   t    = w.t;
     ClipPose&                                pose = w.pose;
     za::Array<glm::vec3, ragdoll::maxBones>& spin = w.spin;
+    if (s.dismember.on && s.mode == Mode::Stagger && s.stagger.dying)
+    {
+        staggerDies(s, p, c, t, "a limb cut off"); // (deaths2: his collapse, then the dismemberment's reaction)
+    }
     if (s.dismember.on && knockdown(s.mode))
     {
         s.stagger.on = false;
