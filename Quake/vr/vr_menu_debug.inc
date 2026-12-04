@@ -31,6 +31,10 @@
                   "trigger, hold it 3 seconds (B/Y skips one, the menu stops). The head and both controllers go to "
                   "quakevr/poserec/<date>.txt with your floor, heights and body measurements, to improve lying and "
                   "crouch detection."),
+        command("Pose Data Recorder: On the Back", "vr_poserec back")
+            .help("vr_poserec back (liedown2): the Pose Data Recorder's short list for lying on your back: face up "
+                  "with your hands on your chest, then a sit-up held at three heights (head and shoulders up looking at "
+                  "your belt, halfway, nearly up), 3 seconds each; the same file."),
         command("Calibration Figure: Floor", "vr_caldemo floor")
             .help("vr_caldemo floor (a debugging tool): the calibration's demonstration figure (your body holding "
                   "controllers) in front of you, showing Floor Calibration's touch in a loop; vr_caldemo stand, 0..6 (Body "
