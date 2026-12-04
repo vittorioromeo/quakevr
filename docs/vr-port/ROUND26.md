@@ -22425,4 +22425,4 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
 - **Open**: the rope at rest wakes and drifts ~0.3 units in half a second with nothing touching it (stage 5's whole rope;
   its lower points on the floor); the check's window keeps it out, but it is real.
 - **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
-  rope_climb_test.sh RTR_CLIMB. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
+  rope_climb_test.sh all 17 plays pass. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
