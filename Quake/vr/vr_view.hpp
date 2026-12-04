@@ -361,6 +361,9 @@ bool embedPinProbe(int hand, bool& on, bool& byHandle, int& spot);
 // entity as drawn (for its model space), `swing` its crane's swing (degrees) and `chamber`'s point as revolverChamber
 // gives a hand's (`back` along the bore from the cylinder's back face). False if it is not drawn so.
 bool worldRevolverChamber(int ent, int chamber, float back, ViewEntity& gun, float& swing, glm::vec3& at);
+// propguns3 (tests): the gap vr_attach_report prints for the attachment or mount drawn last frame at `where`
+// ("rail_world", "lying", "rail_hand_main"...) of entity `ent`: units off its point on the gun as drawn; -2 not drawn.
+[[nodiscard]] float drawnAttachGap(const char* where, int ent);
 
 // A gun model's loading port in its model space (frame 0; +x forward, +y left, +z up), moved by its Load Point offsets:
 // its point, the way a round goes in (a unit vector) and its opening's outward way (one), the super shotgun's turned

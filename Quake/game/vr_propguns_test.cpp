@@ -33,6 +33,7 @@
 #include "vr_mpwpnhands.h"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/vr_shells.hpp"
+#include "../vr/vr_view.hpp"
 
 #ifdef QVR_TESTS
 
@@ -436,8 +437,26 @@ void drawnFrame ()
 	const glm::vec3 d = bi::weapondrawnpose (Ent (pg.open), 0.0f, 62.0f);
 	const int casings = qvr::shells::gunCasingsThrown () - pg.casings0;
 	const bool drawn = d.z == 1.0f && (int)d.y == pg.live;
-	if (!(drawn && casings >= 1) && pg.frames < drawnFrames)
+	// propguns3: the bayonet's mount drawn on its point on each gun (the open revolver drawn in its parts), the open super
+	// shotgun's bayonet on its barrels (vr_attach_report's gaps; -2 not drawn)
+	const float gapOpen = qvr::view::drawnAttachGap ("rail_world", NUM_FOR_EDICT (Ent (pg.open).ed ()));
+	const float gapShut = qvr::view::drawnAttachGap ("rail_world", NUM_FOR_EDICT (Ent (pg.shut).ed ()));
+	const float gapSsg = qvr::view::drawnAttachGap ("rail_world", NUM_FOR_EDICT (Ent (pg.ssg).ed ()));
+	const float gapBay = qvr::view::drawnAttachGap ("lying", NUM_FOR_EDICT (Ent (pg.ssg).ed ()));
+	const bool gaps = gapOpen >= 0.0f && gapShut >= 0.0f && gapSsg >= 0.0f && gapBay >= 0.0f;
+	if (!(drawn && casings >= 1 && gaps) && pg.frames < drawnFrames)
 		return;
+	Con_Printf (
+	    "propguns: mounts: the bayonet's mount %.2f units off its point on the open revolver, %.2f on the shut one, "
+	    "%.2f on the open super shotgun (its bayonet %.2f)\n",
+	    gapOpen,
+	    gapShut,
+	    gapSsg,
+	    gapBay);
+	check (gapOpen >= 0.0f && gapOpen < 0.1f && gapShut >= 0.0f && gapShut < 0.1f,
+	       "mount: the bayonet's mount on the open lying revolver (drawn in its parts) and the shut one on its barrel");
+	check (gapSsg >= 0.0f && gapSsg < 0.1f && gapBay >= 0.0f && gapBay < 0.1f,
+	       "mount: the open super shotgun prop's mount and bayonet on its open barrels");
 	Con_Printf (
 	    "propguns: drawn: after %d frames the open lying revolver drawn with %g shells (%d loaded, swung %.0f); "
 	    "%d spent casings thrown out of it\n",

@@ -27,6 +27,7 @@ VR: During VR Calibration the demonstration figure stands still just in front of
 VR: Body Calibration's figure does each pose exactly: arms fully straight in Arms Up, Forward, T-Pose and the big circles, upper arms still and only the forearms waving in Elbows Still, only the hands bending in Wrists, and its shoulders look as wide as its body. {tags:vr} {test:vrcalibration}
 VR: on vrropes, cut a rope and pick up the loose piece in your fist, then walk with the thumbstick and turn (smooth and snap): the piece stays in your hand, no lag behind it {tags:vr} {test:vr_rope_touch_test}
 VR: on vrropesdemo, the metal poles over the lava trench look less blue than before but still blue-tinted (Metal Pole Blue Tint, vr_rope_pole_blue 0.5; 1 is the old look) {tags:vr,flatscreen} {test:vrropesdemo}
+VR: Open the heavy revolver's cylinder and drop it (also hold it by the barrel in the other hand): the small ring of the bayonet's mount stays on the barrel, with or without a bayonet on, open and shut. {tags:vr,weapons} {test:prop_guns}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

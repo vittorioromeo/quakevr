@@ -22255,6 +22255,24 @@ gap, the averaged alternation), so every blow in that time was silent.
   after the pumping stopped, an axe chop: 6, 4 and 3 sounds heard while the running arms still counted; before the fix
   none could be); melee_phase_test 7/7 (vr_armrun is 0 by default: melee without it is unchanged).
 
+## propguns3: the open lying revolver's mount gap was the super shotgun's hinge turn (branch agent/propguns3, 2026-12-04)
+
+Follow-up to propguns2: vr_attach_report gave the bayonet's mount on an open revolver lying about a 3.09-unit gap (the
+shut one 0.00), which looked like the super shotgun's floating ring again.
+
+- **Cause.** U_QVR_SSGOPEN means two things: a super shotgun broken open, and (wpnstate) a heavy revolver swung out, with
+  its chambers' byte. `worldSsgOpen` (vr_view.cpp) read only the flag, so an open revolver got the super shotgun's open
+  angle. placeRail and placeAttachment ignored it (ssgCarry turns a super shotgun only), so the mount and a bayonet were
+  drawn on the barrel. But noteAttachSeen turned the revolver's mount point down about the super shotgun's hinge
+  (ssgTurnWorld), so the 3.09 gap was in the measurement. propGun also handed that angle to the revolver's load path.
+  Checked and ruled out: the muzzle anchor's frame (the gun's frame 0, its anchor shift 0.00 with a stale-pose reset
+  tried and backed out).
+- **Fix.** `worldSsgOpen(net, model)`: the angle for a super shotgun's model only (setupWorldRails, the lying
+  attachments, propGun).
+- vr_attach_report lines end in `frame=` (the gun entity's frame); `view::drawnAttachGap(where, ent)` (tests) reads a gap.
+- **Test**: `vr_systems_test 88` 19/0 (new: mount: the open and shut revolvers' mounts 0.00 / 0.00, which failed before
+  this fix with 3.09; the open super shotgun's mount and bayonet 0.00 / 0.00). syshands (71) 3/0. A revolver in the hand
+  never had the turn: its rail gap has no hinge angle (rail_hand_*); not run in VR.
 ## ropevr2: a carried rope piece kept in the fist walking and turning; the metal pole less blue (branch agent/ropevr2, 2026-12-04)
 
 His VR notes 2026-12-04 a) and c). b) (the VR Tarzan swing after the cut losing its momentum) is NOT done: out of budget
