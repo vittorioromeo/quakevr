@@ -39,7 +39,7 @@ inline constexpr Tunable vr_stealth_noise_rooms{"vr_stealth_noise_rooms", "0.3",
 inline constexpr Tunable vr_stealth_share_hops{"vr_stealth_share_hops", "1", tunableValue("1")};
 inline constexpr Tunable vr_stealth_share_fight{"vr_stealth_share_fight", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3126]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3127]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_stealth_meter_time = tunables[1362];
 inline constexpr Tunable& vr_stealth_meter_decay = tunables[1363];
 inline constexpr Tunable& vr_stealth_glimpse = tunables[1364];
@@ -64,11 +64,11 @@ inline constexpr Tunable& vr_stealth_torch = tunables[1382];
 inline constexpr Tunable& vr_stealth_corpses = tunables[1383];
 inline constexpr Tunable& vr_stealth_scout_time = tunables[2867];
 inline constexpr Tunable& vr_stealth_hunt_clue = tunables[2868];
-inline constexpr Tunable& vr_stealth_ambush_hear = tunables[3083];
-inline constexpr Tunable& vr_stealth_noise_corners = tunables[3084];
-inline constexpr Tunable& vr_stealth_noise_rooms = tunables[3085];
-inline constexpr Tunable& vr_stealth_share_hops = tunables[3086];
-inline constexpr Tunable& vr_stealth_share_fight = tunables[3087];
+inline constexpr Tunable& vr_stealth_ambush_hear = tunables[3084];
+inline constexpr Tunable& vr_stealth_noise_corners = tunables[3085];
+inline constexpr Tunable& vr_stealth_noise_rooms = tunables[3086];
+inline constexpr Tunable& vr_stealth_share_hops = tunables[3087];
+inline constexpr Tunable& vr_stealth_share_fight = tunables[3088];
 #endif
 
 } // namespace qvr

@@ -53,8 +53,9 @@ inline constexpr Tunable vr_prone_back_rise_eye{"vr_prone_back_rise_eye", "26", 
 inline constexpr Tunable vr_prone_back_pitch{"vr_prone_back_pitch", "55", tunableValue("55")};
 inline constexpr Tunable vr_prone_back_clear_pitch{"vr_prone_back_clear_pitch", "70", tunableValue("70")};
 inline constexpr Tunable vr_prone_back_settle{"vr_prone_back_settle", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_prone_back_hip_floor{"vr_prone_back_hip_floor", "3.5", tunableValue("3.5")};
 #else
-extern Tunable tunables[3126]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3127]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_parallax_depth_distance = tunables[68];
 inline constexpr Tunable& vr_posestudio_reach = tunables[90];
 inline constexpr Tunable& vr_player_stepsize = tunables[115];
@@ -99,6 +100,7 @@ inline constexpr Tunable& vr_prone_back_rise_eye = tunables[3067];
 inline constexpr Tunable& vr_prone_back_pitch = tunables[3068];
 inline constexpr Tunable& vr_prone_back_clear_pitch = tunables[3069];
 inline constexpr Tunable& vr_prone_back_settle = tunables[3070];
+inline constexpr Tunable& vr_prone_back_hip_floor = tunables[3071];
 #endif
 
 } // namespace qvr

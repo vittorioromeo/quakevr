@@ -173,8 +173,10 @@ void gearChecks(const Body& b, const hands::State& s, const char* name)
     const glm::vec3 feet{za::cos(yaw), za::sin(yaw), 0.f};
     const glm::vec3 pelvis      = b.bones[Pelvis].pos;
     const float     pelvisAlong = glm::dot(pelvis - s.head, feet) / m2u;
-    check(pelvisAlong > 0.25f && (pelvis.z - floor) / m2u < 0.35f,
-          "%s: the drawn pelvis %.2f m along the body from the head towards the feet (> 0.25), %.2f m over the floor (< 0.35)",
+    // (> 0.15 since liedown2: the pitch now hangs the trunk from the neck as drawn under a nodded head, so the mock's
+    // 0.60 m raise looking 30 down sits the trunk up about 60 degrees from the hips, the pelvis 0.23 m along; 0.30 before.)
+    check(pelvisAlong > 0.15f && (pelvis.z - floor) / m2u < 0.35f,
+          "%s: the drawn pelvis %.2f m along the body from the head towards the feet (> 0.15), %.2f m over the floor (< 0.35)",
           name,
           pelvisAlong,
           (pelvis.z - floor) / m2u);

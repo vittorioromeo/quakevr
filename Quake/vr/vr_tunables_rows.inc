@@ -3404,6 +3404,7 @@ QVR_TUNABLE_SLIDER(vr_prone_back_rise_eye, "Get Up Height", 0.0f, 40.0f, 1.0f, "
 QVR_TUNABLE_SLIDER(vr_prone_back_pitch, "Looking Up Says Back", 20.0f, 89.0f, 1.0f, "%.0f deg", 10.0f, 89.0f, "Lying down, your head looking up past this says you lie on your back (vr_prone_back_pitch).")
 QVR_TUNABLE_SLIDER(vr_prone_back_clear_pitch, "Face Down Ends Back", 20.0f, 89.0f, 1.0f, "%.0f deg", 10.0f, 89.0f, "Lying down, your head looking down past this (rolled onto your belly) ends lying on your back (vr_prone_back_clear_pitch).")
 QVR_TUNABLE_SLIDER(vr_prone_back_settle, "Settle Time", 0.0f, 3.0f, 0.1f, "%.1f s", 0.0f, 5.0f, "Lying down this long before the back's higher get-up height holds (vr_prone_back_settle).")
+QVR_TUNABLE_SLIDER(vr_prone_back_hip_floor, "Hips Over the Floor", 0.0f, 8.0f, 0.25f, "%.2f u", 0.0f, 10.0f, "Lying on your back in a headset, how high the hips (the pelvis joint) rest over the floor: the trunk lies flat or rises from them as a sit-up (vr_prone_back_hip_floor).")
 QVR_TUNABLE_GROUP("Locomotion > Arm-Swing Sprint")
 QVR_TUNABLE_SLIDER(vr_armrun_base, "Base Speed", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "Arm-Swing Sprint: the moving stick's top speed without swinging, between the walk (0) and the run (1) (vr_armrun_base).")
 QVR_TUNABLE_SLIDER(vr_armrun_sprint, "Sprint Speed", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The top speed while swinging the arms: 0 the walk, 1 the run (the most the server gives) (vr_armrun_sprint).")
