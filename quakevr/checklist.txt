@@ -17,6 +17,7 @@ VR: stab the knight's sword into a grunt, let go, grip it up its blade and pull 
 VR: wall jump off a wall (look down at your body's legs): see a small puff of dust where the kicking foot hits the wall, at the sole, drifting off it and settling {tags:vr} {test:walljump}
 VR: hold a loose bayonet and stab a grunt point first: it sticks in him; sweep it across him: it cuts (blood, a blade's sound); thrust it with the blade turned back along your arm: only a weak blunt knock, never a stab. {tags:vr,weapons} {test:blades}
 Flat-screen or VR: Multiplayer > Create Server has a Room Codes row (On / Off: IP address only); with it Off, the port line under the level reads "not checked (Room Codes are off: turn them on to check)"; turn it On after Begin Game and within a few seconds the line says whether your port is reachable (or names the room service that wasn't found or didn't answer), and a room code appears. {tags:vr,flatscreen,multiplayer} {test:hub_start}
+Flat-screen or VR: Texture Studio: the death guard and crossbow knight start from the grunt's colouring, skin untouched: in their scene each takes its weapon's colour (nailgun grey, rockets red, thunderbolt blue, flame orange, poison green) on armour, cloth, leather and gauntlets, while faces and bare forearms stay as they are; Debug > Tools > Texture Studio (Type: Death Guard (AD) or Crossbow Knight (AD)) shows and edits their masks. {tags:vr,flatscreen,enemies,mods} {test:ad_knights_colours}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

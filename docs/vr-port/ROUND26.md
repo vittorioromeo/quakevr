@@ -21767,6 +21767,31 @@ The coordinator's follow-up to "vrblade" (test 92 was 6/1: 18 of 20 stabs stuck)
 - **Regressions**: 56 9/0, 87 flat 189/0, 91 VR 14/0, 91 flat 4/0, flatthrust 8/0; 45 VR 36/1 (magazine: its known fail,
   as on origin/next in bayonet7); vr_embed_test 1 53/8 (bayonet7 measured origin/next at 55/6 and called 53-56 / 5-8 its
   flaky set; the fails are swords and corpses, not on the carried-blade path this changes).
+## adtexmask: AD's death guard and crossbow knight start from the grunt's colouring (branch agent/adtexmask, 2026-12-04)
+
+His note (2026-12-04): the Texture Studio's colouring for AD's death guard and crossbow knight was blank; copy the grunt's
+settings and start a mask that leaves the skin and colours their parts, as a starting point to refine.
+
+- **What changed for him:** both now take their weapon's colour like the grunt (rockets red, thunderbolt blue, flame
+  orange, poison green, nails grey, elite gold): armour, cloth, leather and gauntlets dyed; faces and bare forearms left.
+  Debug > Tools > Texture Studio, Type Death Guard (AD) / Crossbow Knight (AD), edits them as before.
+- **Data only (quakevr/):** humlook.txt: the 12 `grunt` rows copied as `dguard` and `dcrossbow` (no other kind touched).
+  humlook_masks.txt: `rows dguard clothes 1 10` (the grunt's rows: AD's browns and tans), `rows dcrossbow clothes 1 10 12`
+  (12: its chainmail's highlights); `skinrows` for the variant skins (death guard skin 1 and crossbow skin 2, the blue
+  ones: 0 1 2 10 13; the poison crossbow knight, skin 1: 1 3 5 10 12, and its armour's row-7 tint painted clothes, row 7
+  being the flesh row); `paint ... never` on every skin: the face opening (texels x 56-79, y 16-31 of the 320x160 skin)
+  and the bare forearms (where row 7 is dense on the base skins, grown 2 texels; scratch/adtexmask_skin.py). Lines in
+  `vr_humstudio_save`'s order: a save round trip leaves both files the same. Gauntlets are dyed (leather/metal, not
+  skin); paint them never in the studio if he wants them left. Crossbow skin 2 (the death guard's blue skin on the
+  crossbow mesh) is probably unused by AD; it got the blue rows and the face/arm paint all the same.
+- **Studio test fix:** `vr_humstudio_picktest`'s stroke painted never and wanted a change: on texels the shipped masks
+  paint never (the AD forearms) it changed nothing and failed; it now paints clothes there (vr_humstudio.cpp pickCase).
+- **Scene:** `ad_knights_colours` (vrtesthall): six death guards, six crossbow knights, shotgun/nailgun/rocket
+  launcher/thunderbolt/flamethrower/poison sprayer.
+- **Tests:** `vr_humstudio_picktest 4 5` (map start) 60/0 (was 55/5 with the new masks before the fix), stock kinds 120/0;
+  `vr_humstudio_check 2` on the scene: 3 masks, 0 on flesh, 0 dyeing nothing, PASS; `vr_humstudio_save` round trip: no
+  diff; humrepl_test.sh 65/0 (adrepl 5/0); `vr_scenario validate`: ad_knights_colours OK. Shots: scratch/adtexmask_shots_crop.png
+  (undyed as before, dyed, the studio's mask view), scratch/adtexmask/sim_full.png (each skin flat, undyed and as masked).
 
 ## The crossbow knight's right elbow comes down in his aiming poses (branch agent/xbowelbow, 2026-12-04)
 
