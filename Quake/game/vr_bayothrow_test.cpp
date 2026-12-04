@@ -5,7 +5,7 @@
 // hand (the loose bayonet carried, VR_Carry_Start; the dagger held, VR_EH_Give) and let go by the game's own release:
 //   VR    the mock hand swung through the throw (vr_mock_hand_to each frame, the held blade aimed along it), the grip let
 //         go at its end: the client's throw estimate, VR_Carry_Release / the weapon's throw, Box3D's flight
-//   flat  (-flatscreenmode) the view aimed at the target, the throw key held (impulse 39) and let go (impulse 40):
+//   flat  (-flatscreenmode) the view aimed at the target, the throw key (B) held and let go (vr_mock_key):
 //         VR_FlatThrow_Throw
 // at four targets: a grunt's chest 128 units ahead (it goes in him, he is hurt), the wall ahead from 120 units, the
 // floor 72 units ahead, a wooden crate 96 units ahead (stuck in it, carried as it is moved). Each blade, each target,
@@ -58,7 +58,8 @@ constexpr float crateShift = 24.0f; // units the crate is moved sideways with th
 constexpr float throwGain = 1.45f; // a throw leaves about this much faster than the hand let go (measured: both blades)
 constexpr float speeds[perSet] {6.0f, 7.0f, 8.0f, 9.0f, 7.5f, 6.5f}; // m/s: the VR throw leaves at
 constexpr float sideOffs[perSet] {0.0f, 3.0f, -3.0f, 0.0f, 5.0f, -5.0f}; // units the aim is off the target's middle
-constexpr float charges[perSet] {0.25f, 0.4f, 0.55f, 0.7f, 0.35f, 0.6f}; // s the flat throw key is held
+constexpr float flatAimDown = 0.1f; // the flat view aimed under the target by this much of its distance
+constexpr float charges[perSet] {0.3f, 0.5f, 0.7f, 1.0f, 0.4f, 0.85f}; // s the flat throw key is held
 
 enum class Blade
 {
@@ -257,7 +258,7 @@ void giveBlade (Blade blade)
 	bi::setorigin (b, p->handpos);
 	// (taken by its handle with its point along the hand's aim, as a knife is picked up to throw: the grip keeps the
 	// turn it was taken at about the palm)
-	bi::makevectors (p->handrot);
+	bi::makevectors (bt.flat ? glm::vec3 (0.0f, p->v_angle.y, 0.0f) : p->handrot); // (flat: his facing, the hand drawn in front)
 	glm::vec3 a = qc::VR_AxeStick_Angles (G->v_forward, G->v_up);
 	a.x = -a.x; // (a prop's angles as drawn: an alias model's pitch is Quake's other way round)
 	b.set (&qfields::angles, a);
@@ -366,16 +367,16 @@ void setupFrame ()
 	bt.aimAt = aimPoint (bt.index);
 	if (bt.flat)
 	{
-		// the view at the target (a little over it: the throw's drop over the distance), the key held
+		// the view at the target (a little under it: the flat throw leaves rising), the key held
 		const glm::vec3 eye = p->origin + p->view_ofs;
 		glm::vec3 d = bt.aimAt - eye;
 		const float dist = qbi::vlen (d);
-		d.z += dist * 0.12f;
+		d.z -= dist * flatAimDown; // (the flat throw lifts its own arc: VR_FlatThrow_Up)
 		const glm::vec3 ang = bi::vectoangles (d);
 		char cmd[200];
 		q_snprintf (cmd,
 		            sizeof (cmd),
-		            "setpos %g %g %g %g %g 0\nimpulse 39\n",
+		            "setpos %g %g %g %g %g 0\nvr_mock_key b down\n",
 		            p->origin.x,
 		            p->origin.y,
 		            p->origin.z,
@@ -418,7 +419,7 @@ void swingFrame ()
 	{
 		const int hold = static_cast<int> (charges[shotOf (bt.index)] * 72.0f);
 		if (bt.frames == hold)
-			Cbuf_AddText ("impulse 40\n");
+			Cbuf_AddText ("vr_mock_key b up\n");
 		if (bt.frames < hold + 1)
 			return;
 	}
