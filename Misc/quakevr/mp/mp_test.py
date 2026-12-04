@@ -177,6 +177,9 @@ Tests:
     meleearcs  (mparcs, 2026-11-27) Show Melee Arcs on a remote client: a listen host A on vrtesthall, B turns the
              option on; A's vr_agrunt_test 216 has an armed sword grunt swing at A: B's client draws its swing trail
              (frames and segments, QVR_SVC_MELEEARC) whatever A's option says; B's option off: the server stops sending.
+    ammosync (ammosync2, 2026-12-04) a gun's rounds passed between players: a listen host A on vrtesthall, B joined;
+             A's vr_agrunt_test 278 with its MP cases 7-8 (B's pistol with 5 rounds dropped, A takes it: 5; A drops it, a
+             grunt takes it, fires, dies, B takes what it left): 10 passed; B's own client shows that record and count.
     beastmp  (beastmp, 2026-11-28) the beasts' armour on a remote client: a listen host A on vrtesthall, its QC
              (vr_agarmor_test 25) puts an ogre and a scrag in full yellow armour before A; B (remote: his own drawing
              of their bodies) draws every piece the server's mask says and their leather; 26 breaks the ogre's left
@@ -5010,6 +5013,46 @@ def meleearcs(s):
         if not wanted:
             break
     s.check("B's option off: the server stops sending them (remote wanted 0)", wanted == 0, "remote wanted %d" % wanted)
+
+
+def ammosync(s):
+    """(ammosync2, his notes 2026-12-03: "the ammunition count should be consistent when the gun is passed between the
+    player, the enemy or even between players") A listen host A on vrtesthall, B (a remote client) joined (a gun the
+    server puts in a hand by its handtouch stays there with the mock's grip open). A's vr_agrunt_test 278 runs its
+    MP cases too (Quake/game/vr_ammosync_test.cpp 7-8): B's nail pistol with 5 rounds dropped and taken by A (his, the same
+    record, 5); A drops it, a grunt with nails takes it, fires its 5, reloads, fires, is killed and drops it with what is
+    left; B takes it (the same record, that count). Then B's own client: his main hand's record id and rounds as the
+    server sends them (STAT_QVR_WEAPONUID/CLIP, vr_mp_clip) are that record and count."""
+    srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1",
+                             first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
+    a.cmd("god")
+    # (B's main grip held: the pistol the server gives him stays in his hand until the test drops it; with it open his
+    # hand let it fall at once in the suite's run. A's grip: the test's own, by localcmd)
+    b.cmd("god; notarget; vr_mock_button main grip 1")
+    put_at(srv, b, eb, ARMED_B, 90)
+    since = srv.mark()
+    srv.cmd("vr_agrunt_test 278")
+    _, over = srv.wait(r"test 278 over", 240, since, "vr_agrunt_test 278's end")
+    lines = [l.strip() for l in srv.lines[since:] if l.startswith("ammosync:") or "agtest: " in l]
+    fails = [l for l in lines if "FAIL" in l]
+    s.note("A's vr_agrunt_test 278: %s" % over.strip())
+    # (10 checks: cases 0-7 one each, case 8 two: the grunt's drop and B's take)
+    s.check("A's test 278 with the MP cases: 10 passed, 0 failed (player to player, player to grunt to player)",
+            re.search(r": 10 passed, 0 failed", over) is not None, "; ".join(fails) or over.strip())
+    held = srv.find(r"mp ammosync: B holds #", since)
+    m = re.search(r"#(-?[\d.]+) clip (-?[\d.]+)", held[1] if held else "")
+    want = (int(float(m.group(1))), int(float(m.group(2)))) if m else None
+    seen = None
+    for _ in range(30):  # (a definite end: at most 30 reads)
+        mark = b.mark()
+        b.cmd("vr_mp_clip")
+        _, l = b.wait(r"^mp_clip: ", 10, mark, "B's vr_mp_clip")
+        f = fields(l)
+        seen = (int(f.get("uid", -1)), int(f.get("clip", -1)))
+        if seen == want:
+            break
+    s.check("B's own client: his main hand's record and rounds as the server has them (the gun the grunt dropped)",
+            want is not None and want[1] >= 0 and seen == want, "server: %s; B's client: %s" % (want, seen))
 
 
 def beast_drawn(inst):
@@ -12284,6 +12327,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             botgrab(s)
         elif test == "mp_meleearcs":
             meleearcs(s)
+        elif test == "mp_ammosync":
+            ammosync(s)
         elif test == "mp_coopspawn":
             coopspawn(s)
         elif test == "mp_beastmp":
@@ -12400,6 +12445,7 @@ SUITE = [
     ("mp_botrevolver", ()),
     ("mp_debugviz", ()),
     ("mp_meleearcs", ()),
+    ("mp_ammosync", ()),
     ("mp_coopspawn", ()),
     ("mp_beastmp", ()),
     ("mp_debugviz_listen", ()),
@@ -12432,7 +12478,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop"])
+    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -12505,7 +12551,7 @@ def main_run(args):
     if args.test == "coop":
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop"):
+                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)

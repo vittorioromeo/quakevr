@@ -20591,6 +20591,31 @@ retracted as he lands or on a hit.
   which is the gap in his screenshot (the knife beside the fist's thumb side). Next step: measure the caught bayonet's
   middle against the fist's grip channel (a test placing it by force grab in flat mode) and, for a caught handled prop
   in Palm mode, place the handle in the channel (`handlePlace`) or re-place it once the fist has closed.
+## ammosync2: a gun's count between players, test 278 proving the sweep fix (branch agent/ammosync2, 2026-12-04)
+
+Follow-up to "One count of a gun's rounds" (agent/ammosync) above.
+- **Reload suite** (run_baseline `suite --only ^reload$` on origin/next e59c82d98, ammosync in): 93 passed, 23 failed, the
+  known 22-23 (all the nail guns' magazine pulls, the part-used magazine put back, Release Seated Magazine: the same list
+  as before ammosync). Nothing new: no fix needed.
+- **Test 278 against the sweep fix**: with `vr_flattg_inst` taken out of vr_server.cpp's sweep, only case 0 failed (record
+  FREED): in cases 1-3 the mock headset's open main hand let the toolgun fall at once and VR_FlatToolgun_Guard gave the
+  shotgun back (to a holster) before the sweep ran with it kept. The test now holds the mock's main grip through the
+  toolgun cases (`vr_mock_button main grip 1` by localcmd, 8 frames before case 0; let go at case 4): with the fix
+  reverted all 4 toolgun cases fail (3 passed, 4 failed), with it 7/0, and none takes the "fell from the open hand"
+  path any more.
+- **Two players** (test 278's cases 7-8, run only when a second player is there; alone it ends after case 6 as before,
+  "ammosync: no second player"): 7, B's nail pistol with 5 rounds dropped (DropWeaponInHand), A takes it by its
+  handtouch (VR_ADWeapons_Take, what a hand's grip calls): A's, the same record, 5; 8, A drops it, it is put by a grunt
+  with nails, which takes it, fires its 5, reloads, fires, is killed and drops it with what is left (11 of 12); B takes
+  it: the same record, that count (two checks: 10 in all with a second player). B notarget and god for the cases.
+  `mp_test.py ammosync` (in the suite): a listen host A on vrtesthall, B remote; A's test 278 "10 passed, 0 failed",
+  then B's own client: `vr_mp_clip` (vr_mptest.cpp: this client's STAT_QVR_WEAPONUID / _WEAPONCLIP, "mp_clip: uid=N
+  clip=N") equals the server's "mp ammosync: B holds #uid clip n" (16, 11 = 16, 11). The mock's open grips let a gun
+  given by the server fall at once (the suite's first run: B's pistol gone before the drop): B's main grip is held by the
+  harness, A's by the test (localcmd, from case 7); a gun already let fall counts as dropped (DropMain finds it lying).
+- **MP weapon cases** (`suite --only`): held 15/0, wpnsync 19/0, wpnsync_flat 19/0, pickup 10/0, weaponwheel 9/0,
+  holstersync 16/0, ammosync 7/0, disarm 37/2 then 40/0 alone (the "use" part's nailgun: B's main weapon 6 only on the
+  15th report under load, its magazine eject unseen: a timing flake, not ammosync).
 ## bayonet3: the flat loose bayonet's hold after a force grab and its point-blank blows, measured (branch agent/bayonet3, 2026-12-04; partial)
 
 His flat note vrtesthall_2026-12-03_23-40-45: a force-grabbed loose bayonet "sometimes" held floating beside the fist; flat

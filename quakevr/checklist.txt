@@ -44,6 +44,7 @@ Flat-screen or VR: wall jump off the single low crate and off the crate stack; b
 Flat-screen or VR: wall jump off the ogre; you kick off it and it staggers or is pushed back (rarely knocked over) {tags:flatscreen,vr,enemies} {test:walljump_ents}
 Flat-screen or VR: the wall jump sounds like a short dull thump on walls and crates, with a soft body thud on the ogre {tags:flatscreen,vr} {test:walljump_ents}
 Flat-screen or VR: on load the crates stand on the floor, none floating {tags:flatscreen,vr} {test:walljump_ents}
+Flat-screen or VR: in a two-player coop game, fire a few rounds from a gun and drop it; the other player picks it up and his HUD shows the same rounds left. Drop it by a grunt, let it fire, kill it and have the other player pick the gun up: it has what the grunt left in it {tags:vr,flatscreen,multiplayer,weapons} {test:mp_coop_guns}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
