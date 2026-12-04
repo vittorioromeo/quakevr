@@ -50,6 +50,9 @@ Flat-screen or VR: in the start hub, a short beam sticks out of the lookout's we
 VR: In the calibration room the front wall is clear of text (the board with where each calibration is in the menus is now on the wall to your right, short: no blood edge sizes); the calibration's own words in front read cleanly. {tags:vr} {test:vrcalibration}
 VR: Floor calibration's panel says to squeeze and keep holding a trigger first, then touch the floor while still holding it; a figure in front of you (your own body, holding controllers) shows it in a loop: its trigger glows red while held, it crouches, touches the floor with that controller, rubs, lets go and stands. {tags:vr} {test:vrcalibration}
 VR: Body calibration's demonstration is your own body model (your build, skin and gloves) holding two controllers instead of the stickman: each pose (arms down, T-pose, forward, up, circles, elbows, wrists) shown by it as in a mirror, its arms reaching its hands. {tags:vr} {test:vrcalibration}
+VR: lower Crouched Speed (Advanced Settings > Movement > Locomotion), stand upright and push the stick fully: you still move at your full running speed, with Arm-Swing Sprint off and at its base speed with it on; only crouching for real slows you. {tags:vr} {test:vr_armrun}
+VR: with Arm-Swing Sprint on, run with the stick while swinging your arms in turn: no punch whoosh or slap sound plays; stop moving and punch or slap the air: the whoosh plays as before. {tags:vr,body} {test:vr_armrun}
+VR: with the nailgun and the thunderbolt in hand (every reserve full, the pouch split in halves), pull a gun's magazine out and put it back in the pouch: it goes in at once with no full-up sound; a second extra magazine is refused. {tags:vr,weapons} {test:holster_ammo}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
