@@ -7,6 +7,7 @@
 #include <glm/vec4.hpp>
 #include <glm/geometric.hpp>
 #include <glm/gtc/constants.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "client.h"
 #include "cmd.h"
 #include "console.h"
@@ -56,6 +57,12 @@ struct Figure
     glm::vec3        triggerAt[2]{}; // ... and its trigger (lit: a glow there too, seen from afar)
     bool             triggerLit[2]{};
     avatar::HandPose wrists[2]; // its hands as drawn (remoteHandPose)
+    // Its arms as last posed (Pose::arms: where the next frame's wrists go), in the pose's frame (metres of the
+    // modelled body, as Pose's), by hand ([HAND_OFF] the figure's left: the one on your right).
+    bool      armsKnown{false};
+    glm::vec3 shoulder[2]{};
+    float     upperLen[2]{0.29f, 0.29f}, foreLen[2]{0.26f, 0.26f};
+    glm::vec3 upperAsked[2]{}, foreAsked[2]{}; // the pose's ways for them, world (the test's)
 };
 Figure fig; // seat-shared: one figure, the first seat's view
 
@@ -86,6 +93,18 @@ Command command; // seat-shared
     const glm::vec3 up{0.f, 0.f, 1.f};
     const glm::vec3 ref = za::abs(point.z) > 0.9f ? glm::vec3{point.z > 0.f ? -1.f : 1.f, 0.f, 0.f} : up;
     return glm::normalize(ref - point * glm::dot(ref, point));
+}
+
+// The least turn taking unit `from` to unit `to`.
+[[nodiscard]] glm::quat turnBetween(const glm::vec3& from, const glm::vec3& to)
+{
+    const glm::vec3 axis = glm::cross(from, to);
+    const float     c    = za::clamp(glm::dot(from, to), -1.f, 1.f);
+    if (glm::length(axis) < 1e-6f)
+    {
+        return glm::quat{1.f, 0.f, 0.f, 0.f}; // (the same way; a half turn never asked here)
+    }
+    return glm::angleAxis(glm::acos(c), glm::normalize(axis));
 }
 
 // A held trigger's glow on the figure as last drawn (the lit skin alone is a few pixels from where you stand). Lines
@@ -222,47 +241,92 @@ bool pose()
     const Pose& p   = fig.pose;
 
     // Its controllers: the one on your left is the figure's right (its main hand: HAND_OFF is the left controller).
-    glm::vec3 pos[2], rot[2];
+    // Each one's grip, pointing way and top's way (world).
+    glm::vec3  pos[2], point[2], top[2], wristAt[2];
+    const bool exact = p.arms && fig.armsKnown;
     for (int side = 0; side < 2; side++)
     {
-        const int h   = side == 0 ? HAND_MAIN : HAND_OFF;
-        pos[h]        = at(p.grip[side]);
-        rot[h]        = hands::anglesFromVectors(dir(p.point[side]), dir(p.up[side]));
-        fig.gripAt[h] = pos[h];
-    }
-    const int   noModel[2]{0, 0}, noFrame[2]{0, 0};
-    VrDrawnHand drawn[2];
-    view::solveHands(view::demoHandsKey, pos, rot, noModel, noFrame, drawn, nullptr);
-    // Its fingers round the controller's handle, the index on the trigger.
-    for (VrDrawnHand& d : drawn)
-    {
-        d.flags &= static_cast<za::U8>(~(VrDrawnHand::weaponBit | VrDrawnHand::weaponMirrorBit));
-        for (int f = 0; f < VrDrawnHand::fingers; f++)
+        const int h       = side == 0 ? HAND_MAIN : HAND_OFF;
+        point[h]          = dir(p.point[side]);
+        top[h]            = dir(p.up[side]);
+        fig.upperAsked[h] = dir(p.upper[side]);
+        fig.foreAsked[h]  = dir(p.fore[side]);
+        if (exact)
         {
-            for (int j = 0; j < VrDrawnHand::joints; j++)
-            {
-                d.curl[f][j] = f == 0 ? 1.5f : f == 1 ? 2.2f : 3.2f;
-            }
+            // The wrist at the end of the arm as asked, from its shoulder as last posed (the grip a first guess)
+            wristAt[h] = at(fig.shoulder[h] + p.upper[side] * fig.upperLen[h] + p.fore[side] * fig.foreLen[h]);
+            pos[h]     = wristAt[h] + point[h] * (0.08f * k * m2u);
+        }
+        else
+        {
+            pos[h] = at(p.grip[side]);
         }
     }
-    if (!(drawn[0].flags & VrDrawnHand::handBit) || !(drawn[1].flags & VrDrawnHand::handBit))
+    const auto placeHands = [&]
+    {
+        glm::vec3 rot[2];
+        for (int h = 0; h < 2; h++)
+        {
+            rot[h] = hands::anglesFromVectors(point[h], top[h]);
+        }
+        const int   noModel[2]{0, 0}, noFrame[2]{0, 0};
+        VrDrawnHand drawn[2];
+        view::solveHands(view::demoHandsKey, pos, rot, noModel, noFrame, drawn, nullptr);
+        // Its fingers round the controller's handle, the index on the trigger.
+        for (VrDrawnHand& d : drawn)
+        {
+            d.flags &= static_cast<za::U8>(~(VrDrawnHand::weaponBit | VrDrawnHand::weaponMirrorBit));
+            for (int f = 0; f < VrDrawnHand::fingers; f++)
+            {
+                for (int j = 0; j < VrDrawnHand::joints; j++)
+                {
+                    d.curl[f][j] = f == 0 ? 1.5f : f == 1 ? 2.2f : 3.2f;
+                }
+            }
+        }
+        if (!(drawn[0].flags & VrDrawnHand::handBit) || !(drawn[1].flags & VrDrawnHand::handBit))
+        {
+            return false;
+        }
+        VrDrawnHolsters none;
+        view::HandsDraw in;
+        in.hands    = drawn;
+        in.holsters = &none;
+        view::HandsEntities out;
+        out.hand     = fig.hand;
+        out.weapon   = fig.weapon;
+        out.holster  = fig.holster;
+        out.bones[0] = fig.bones[0];
+        out.bones[1] = fig.bones[1];
+        view::drawHands(in, out);
+        return fig.hand[0].visible && fig.hand[1].visible;
+    };
+    if (!placeHands())
     {
         return false;
     }
-    VrDrawnHolsters none;
-    view::HandsDraw in;
-    in.hands    = drawn;
-    in.holsters = &none;
-    view::HandsEntities out;
-    out.hand     = fig.hand;
-    out.weapon   = fig.weapon;
-    out.holster  = fig.holster;
-    out.bones[0] = fig.bones[0];
-    out.bones[1] = fig.bones[1];
-    view::drawHands(in, out);
-    if (!fig.hand[0].visible || !fig.hand[1].visible)
+    if (exact)
     {
-        return false;
+        // The hand is rigid on its controller: turned so the hand (not the controller) points as asked, and moved so
+        // its wrist is where the arm ends (calibux2: the wrist circles moved the forearms and elbows with the hand).
+        for (int h = 0; h < 2; h++)
+        {
+            avatar::HandPose hp;
+            view::remoteHandPose(fig.hand[h], hp);
+            const glm::quat q = turnBetween(glm::length(hp.forward) > 0.5f ? glm::normalize(hp.forward) : point[h],
+                                            point[h]);
+            pos[h]            = wristAt[h] - q * (hp.wrist - pos[h]);
+            top[h]            = q * top[h];
+            point[h]          = q * point[h];
+        }
+        if (!placeHands())
+        {
+            return false;
+        }
+    }
+    for (int h = 0; h < 2; h++)
+    {
+        fig.gripAt[h] = pos[h];
     }
 
     // The head and the body under it, posed by your body's own code from the hands as drawn.
@@ -284,6 +348,14 @@ bool pose()
     who.metresToUnits = m2u;
     who.eyeHeight     = units::eyeHeight();
     who.arms          = bodycal::ownArms();
+    // (calibux2, the author 2026-12-04: "its shoulders are not wide enough": never narrower than the body model's own,
+    // whatever a calibration measured; your arms' lengths kept)
+    who.arms.shoulderOffset.z = za::max(who.arms.shoulderOffset.z, bodycal::defaultArms().shoulderOffset.z);
+    who.exactArms             = p.arms;
+    for (int side = 0; side < 2; side++)
+    {
+        who.upperWay[side == 0 ? HAND_MAIN : HAND_OFF] = dir(p.upper[side]);
+    }
     view::BodyDraw b;
     b.shown  = true;
     b.player = avatar::demoKey;
@@ -301,13 +373,29 @@ bool pose()
     {
         return false;
     }
+    // Its arms as posed: the next frame's wrists at the ends of its own (Pose::arms).
+    if (avatar::Skeleton sk; p.arms && avatar::otherSkeleton(avatar::demoKey, sk))
+    {
+        const auto local = [&](const glm::vec3& w)
+        {
+            const glm::vec3 d = (w - centre) / (k * m2u);
+            return glm::vec3{-glm::dot(d, fwd), glm::dot(d, left), d.z};
+        };
+        for (int h = 0; h < 2; h++)
+        {
+            fig.shoulder[h] = local(sk.shoulder[h]);
+            fig.upperLen[h] = glm::distance(sk.elbow[h], sk.shoulder[h]) / (k * m2u);
+            fig.foreLen[h]  = glm::distance(sk.wrist[h], sk.elbow[h]) / (k * m2u);
+        }
+        fig.armsKnown = true;
+    }
 
     // The controllers in the hands (the left one mirrored: its stick on the thumb's side), a model unit a centimetre.
     qmodel_t* model = view::viewModel(controllerModel);
     for (int h = 0; h < 2; h++)
     {
         const int         side = h == HAND_MAIN ? 0 : 1;
-        const glm::vec3   a    = hands::anglesFromVectors(dir(p.point[side]), dir(p.up[side]));
+        const glm::vec3   a    = hands::anglesFromVectors(point[h], top[h]);
         view::ViewEntity& c    = fig.controller[h];
         entity_t&         e    = c.ent;
         if (model != c.lastModel)
@@ -331,7 +419,7 @@ bool pose()
         c.visible  = true;
         // (the trigger in the model: 2.2 cm along the handle, 3.2 under it; make_vrcontroller.py)
         fig.triggerLit[h] = p.trigger[side];
-        fig.triggerAt[h]  = pos[h] + (dir(p.point[side]) * 2.2f - dir(p.up[side]) * 3.2f) * (m2u * 0.01f);
+        fig.triggerAt[h]  = pos[h] + (point[h] * 2.2f - top[h] * 3.2f) * (m2u * 0.01f);
     }
     fig.wrists[HAND_OFF]  = poses[HAND_OFF];
     fig.wrists[HAND_MAIN] = poses[HAND_MAIN];
@@ -346,24 +434,82 @@ bool pose()
 
 struct TestCase
 {
-    int   demo; // as the command's
-    float t;    // seconds into it
+    int   demo;  // as the command's
+    float t;     // seconds into it
+    float sweep; // > 0: a motion swept from t over this many seconds across sweepFrames frames, its arms measured each
 };
+// (demo 2.. Body Calibration's poses: 2 Stand, 3 T-Pose, 4 Forward, 5 Up, 6 Circles, 7 Elbows, 8 Wrists)
 constexpr TestCase testCases[] =
-    {{0, 0.f}, {1, 0.3f}, {1, 2.f}, {1, 3.3f}, {1, 5.f}, {2, 0.f}, {3, 0.f}, {4, 0.f}, {5, 0.f}, {6, 1.f}, {7, 1.f}, {8, 1.f}};
-constexpr int testCount  = static_cast<int>(sizeof(testCases) / sizeof(testCases[0]));
-constexpr int testFrames = 8; // frames each case is shown before it is checked (the feet and eases settle)
+    {{0, 0.f, 0.f},
+     {1, 0.3f, 0.f},
+     {1, 2.f, 0.f},
+     {1, 3.3f, 0.f},
+     {1, 5.f, 0.f},
+     {2, 0.f, 0.f},
+     {3, 0.f, 0.f},
+     {4, 0.f, 0.f},
+     {5, 0.f, 0.f},
+     {6, 1.f, 0.f},
+     {7, 1.f, 0.f},
+     {8, 1.f, 0.f},
+     {6, 0.f, 2.6f},
+     {7, 0.f, 3.1f},
+     {8, 0.f, 2.7f}};
+constexpr int testCount   = static_cast<int>(sizeof(testCases) / sizeof(testCases[0]));
+constexpr int testFrames  = 8;  // frames each case is shown before it is checked (the feet and eases settle)
+constexpr int sweepFrames = 48; // a motion's frames after those
+
+// A motion case's arms over its frames, by hand: the first frame's ways, how far each part turned from them at most,
+// and the most the elbow bent.
+struct Sweep
+{
+    bool      started{false};
+    glm::vec3 upper0[2]{}, fore0[2]{}, hand0[2]{};
+    float     upperMoved{0.f}, foreMoved{0.f}, handMoved{0.f}, bentMost{0.f};
+};
 
 struct Test
 {
     bool           running{false};
     int            index{0};
     int            frames{0};
+    Sweep          sweep;
     testkit::Tally tally;
 };
 Test test; // seat-shared
 
 constexpr const char* testName = "caldemo_test";
+
+[[nodiscard]] float degreesBetween(const glm::vec3& a, const glm::vec3& b)
+{
+    return glm::degrees(glm::acos(za::clamp(glm::dot(glm::normalize(a), glm::normalize(b)), -1.f, 1.f)));
+}
+
+// A motion case's frame: its arms measured.
+void testSample()
+{
+    avatar::Skeleton k;
+    if (fig.drawnFrame != host_framecount || !avatar::otherSkeleton(avatar::demoKey, k))
+    {
+        return;
+    }
+    Sweep& w = test.sweep;
+    for (int h = 0; h < 2; h++)
+    {
+        const glm::vec3 upper = k.elbow[h] - k.shoulder[h], fore = k.wrist[h] - k.elbow[h], hand = k.handAxis[h];
+        if (!w.started)
+        {
+            w.upper0[h] = upper;
+            w.fore0[h]  = fore;
+            w.hand0[h]  = hand;
+        }
+        w.upperMoved = za::max(w.upperMoved, degreesBetween(upper, w.upper0[h]));
+        w.foreMoved  = za::max(w.foreMoved, degreesBetween(fore, w.fore0[h]));
+        w.handMoved  = za::max(w.handMoved, degreesBetween(hand, w.hand0[h]));
+        w.bentMost   = za::max(w.bentMost, degreesBetween(upper, fore));
+    }
+    w.started = true;
+}
 
 void testCheck()
 {
@@ -372,7 +518,14 @@ void testCheck()
     char            what[128];
     const auto      check = [&](bool ok, const char* name)
     {
-        q_snprintf(what, sizeof(what), "case %d (demo %d at %.1f s): %s", test.index, c.demo, static_cast<double>(c.t), name);
+        q_snprintf(what,
+                   sizeof(what),
+                   "case %d (demo %d at %.1f s%s): %s",
+                   test.index,
+                   c.demo,
+                   static_cast<double>(c.t),
+                   c.sweep > 0.f ? ", moving" : "",
+                   name);
         test.tally.check(ok, testName, what);
     };
     avatar::Skeleton k;
@@ -406,15 +559,66 @@ void testCheck()
             check(k.pelvis.z - fig.floor.z < 0.75f * m2u, "it crouches to the floor");
         }
     }
-    Con_Printf("caldemo case %d: demo %d t=%.1f head %.2f m wrists %.3f %.3f m skin %d %d\n",
-               test.index,
-               c.demo,
-               static_cast<double>(c.t),
-               static_cast<double>((fig.head.z - fig.floor.z) / m2u),
-               static_cast<double>(glm::distance(k.wrist[0], fig.wrists[0].wrist) / m2u),
-               static_cast<double>(glm::distance(k.wrist[1], fig.wrists[1].wrist) / m2u),
-               fig.controller[0].ent.skinnum,
-               fig.controller[1].ent.skinnum);
+    // calibux2: Body Calibration's poses exactly as asked: each upper arm and forearm along the pose's ways (straight
+    // arms straight), the wrist where the hand is.
+    float upperOff = 0.f, foreOff = 0.f, wristGap = 0.f;
+    if (c.demo >= 2)
+    {
+        for (int h = 0; h < 2; h++)
+        {
+            upperOff = za::max(upperOff, degreesBetween(k.elbow[h] - k.shoulder[h], fig.upperAsked[h]));
+            foreOff  = za::max(foreOff, degreesBetween(k.wrist[h] - k.elbow[h], fig.foreAsked[h]));
+            wristGap = za::max(wristGap, glm::distance(k.wrist[h], fig.wrists[h].wrist) / m2u);
+        }
+        check(upperOff < 3.f, "each upper arm along the pose's");
+        check(foreOff < 3.f, "each forearm along the pose's");
+        check(wristGap < 0.01f, "each arm's wrist at its hand's (within a centimetre)");
+    }
+    const Sweep& w = test.sweep;
+    if (c.sweep > 0.f)
+    {
+        if (c.demo == 6)
+        {
+            check(w.bentMost < 3.f, "the arm circles' elbows straight all round");
+            check(w.upperMoved > 20.f, "the arm circles move the arms");
+        }
+        else
+        {
+            check(w.upperMoved < 2.f, "the upper arms still");
+            if (c.demo == 7)
+            {
+                check(w.foreMoved > 30.f, "the forearms wave about the elbows");
+            }
+            else
+            {
+                check(w.foreMoved < 2.f, "the forearms still");
+                check(w.handMoved > 25.f, "the hands bend at the wrists");
+            }
+        }
+        Con_Printf("caldemo motion demo %d: upper arm moved %.2f deg, forearm %.2f, hand %.2f; elbow bent at most %.2f\n",
+                   c.demo,
+                   static_cast<double>(w.upperMoved),
+                   static_cast<double>(w.foreMoved),
+                   static_cast<double>(w.handMoved),
+                   static_cast<double>(w.bentMost));
+    }
+    avatar::Skeleton own;
+    const float      ownWidth = avatar::skeleton(own) ? glm::distance(own.shoulder[0], own.shoulder[1]) / m2u : 0.f;
+    Con_Printf(
+        "caldemo case %d: demo %d t=%.1f head %.2f m wrists %.3f %.3f m skin %d %d; upper off %.2f fore off %.2f "
+        "deg; shoulders %.3f m apart (your body's %.3f)\n",
+        test.index,
+        c.demo,
+        static_cast<double>(c.t),
+        static_cast<double>((fig.head.z - fig.floor.z) / m2u),
+        static_cast<double>(glm::distance(k.wrist[0], fig.wrists[0].wrist) / m2u),
+        static_cast<double>(glm::distance(k.wrist[1], fig.wrists[1].wrist) / m2u),
+        fig.controller[0].ent.skinnum,
+        fig.controller[1].ent.skinnum,
+        static_cast<double>(upperOff),
+        static_cast<double>(foreOff),
+        static_cast<double>(glm::distance(k.shoulder[0], k.shoulder[1]) / m2u),
+        static_cast<double>(ownWidth));
 }
 
 void testStep()
@@ -430,10 +634,10 @@ void testStep()
         test.tally.verdict(testName);
         return;
     }
-    const TestCase& c = testCases[test.index];
-    command.demo      = c.demo;
-    command.hold      = -1.f;
-    command.start     = realtime - static_cast<double>(c.t); // (held at its time: each frame re-set)
+    const TestCase& c    = testCases[test.index];
+    const int       past = za::max(0, test.frames - testFrames);
+    command.demo         = c.demo;
+    command.hold         = c.t + c.sweep * static_cast<float>(past) / static_cast<float>(sweepFrames);
     test.frames++;
 }
 
@@ -487,12 +691,21 @@ void addEntities()
     }
     hideAll();
     const bool drawn = cls.state == ca_connected && host_framecount - fig.askedFrame <= 1 && pose();
-    // (the test's check after the case's frames, on the figure as posed this frame)
-    if (test.running && test.frames >= testFrames)
+    // (the test's check after the case's frames, on the figure as posed this frame; a motion's frames measured first)
+    if (test.running && test.index < testCount)
     {
-        testCheck();
-        test.index++;
-        test.frames = 0;
+        const bool sweeps = testCases[test.index].sweep > 0.f;
+        if (sweeps && test.frames > testFrames)
+        {
+            testSample();
+        }
+        if (test.frames >= testFrames + (sweeps ? sweepFrames : 0))
+        {
+            testCheck();
+            test.index++;
+            test.frames = 0;
+            test.sweep  = Sweep{};
+        }
     }
     if (!drawn)
     {

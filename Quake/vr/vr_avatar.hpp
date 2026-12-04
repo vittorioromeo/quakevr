@@ -358,6 +358,12 @@ struct Subject
     // flatanimsync: his body action (the kick, the stomp, the leg sweep, the wall kick) as his own client poses it:
     // posed by the same code as yours (bodyaction::posingOther while poseOther runs).
     bodyaction::State action;
+    // calibux2: the calibration's demonstration figure (vr_caldemo.cpp; the author, 2026-12-04: "If the arms have to be
+    // straight, they should be straight"): each upper arm exactly along upperWay (world; [0] the left arm, [1] the
+    // right), the elbow there at the bone's length and the forearm on to the wrist, the clavicle turned as for a
+    // straight arm that way (an arm hanging from it never shrugs it), no stretch, soft reach, tuck, spread or wrist ease.
+    bool      exactArms{false};
+    glm::vec3 upperWay[2]{glm::vec3{0.f, 0.f, -1.f}, glm::vec3{0.f, 0.f, -1.f}};
 };
 // The keys of the other bodies' state (poseOther and the lookups below): a player's entity (1 .. MAX_SCOREBOARD), or a
 // doll slot past them (firstDollSlot .. demoKey - 1): a dead player's body drawn as his while his living copy

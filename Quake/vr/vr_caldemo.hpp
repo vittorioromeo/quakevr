@@ -37,6 +37,12 @@ struct Pose
     glm::vec3 point[2]{glm::vec3{0.f, 0.f, -1.f}, glm::vec3{0.f, 0.f, -1.f}};           // where each controller points
     glm::vec3 up[2]{glm::vec3{1.f, 0.f, 0.f}, glm::vec3{1.f, 0.f, 0.f}};                // ... and its top's way
     bool      trigger[2]{false, false};                                                 // its trigger held (lit)
+    // Body Calibration's poses (calibux2): each arm exactly so, from the body's own shoulders at its own bones' lengths
+    // (avatar::Subject::exactArms): the upper arm along `upper`, the forearm along `fore`, the hand along `point` (its
+    // controller placed to put the hand's wrist there; the grips above only the first frame's guess).
+    bool      arms{false};
+    glm::vec3 upper[2]{glm::vec3{0.f, 0.f, -1.f}, glm::vec3{0.f, 0.f, -1.f}};
+    glm::vec3 fore[2]{glm::vec3{0.f, 0.f, -1.f}, glm::vec3{0.f, 0.f, -1.f}};
 };
 
 // The figure shown this frame `metres` ahead of where `yaw` looks from `s` (the head), on the floor under it, in pose
