@@ -206,6 +206,11 @@ struct GrassState
     double                           lastUpdateTime{0.0};
     double                           lastTrailSampleTime{0.0};
 
+    // vr_grass_walk: an unseen walker crossing the grass ahead of you (a player's bend and wake), to watch the bend
+    glm::vec3 walkerPos{0.f};
+    glm::vec3 walkerVel{0.f};
+    float     walkerLeft{0.f}; // seconds it walks on (0: none)
+
     int      uboFrame{-1};
     GrassUbo ubo{};
     int      lastActiveEmitters{0};
@@ -1111,6 +1116,19 @@ void updateFrameUbo()
             }
         }
 
+        // vr_grass_walk's walker: a player's bend and wake crossing the view
+        if (state.walkerLeft > 0.f)
+        {
+            state.walkerLeft -= dt;
+            state.walkerPos += state.walkerVel * dt;
+            const float rad = za::clamp(vr_grass_bend_player.value, 0.f, 256.f);
+            pushEmitter(state.walkerPos, state.walkerVel, rad, 1.0f);
+            if (sampleTrail)
+            {
+                pushTrailSample(state.walkerPos, state.walkerVel, rad * 0.85f);
+            }
+        }
+
         // Visible client entities: monsters, remote players, low-flying projectiles (rockets, grenades, nails, plasma)
         for (int i = 0; i < cl_numvisedicts; ++i)
         {
@@ -1935,11 +1953,31 @@ void blast_f()
         return;
     }
     const entity_t& pe     = cl_entities[cl.viewentity];
-    const float     yaw    = cl.viewangles[YAW] * (3.14159265f / 180.f);
+    const float     yaw    = r_refdef.viewangles[YAW] * (3.14159265f / 180.f); // (the eyes' view)
     const float     radius = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 180.f;
     const glm::vec3 at{pe.origin[0] + za::cos(yaw) * 96.f, pe.origin[1] + za::sin(yaw) * 96.f, pe.origin[2] - 24.f};
     addImpulse(at, radius, 1.8f);
     Con_Printf("vr_grass_blast: a ring of %.0f at (%.0f %.0f %.0f)\n", radius, at.x, at.y, at.z);
+}
+
+// vr_grass_walk [speed]: an unseen walker crosses the grass 80 ahead of you, left to right (160 units at 160 u/s by
+// default): its bend and the wake springing back behind it, seen from aside (Debug menu).
+void walk_f()
+{
+    if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    {
+        return;
+    }
+    const entity_t& pe = cl_entities[cl.viewentity];
+    const float yaw = r_refdef.viewangles[YAW] * (3.14159265f / 180.f); // (the eyes' view: VR looks round with the head)
+    const float     speed = Cmd_Argc() > 1 ? za::clamp(static_cast<float>(Q_atof(Cmd_Argv(1))), 10.f, 1000.f) : 160.f;
+    const glm::vec2 fwd{za::cos(yaw), za::sin(yaw)};
+    const glm::vec2 right{fwd.y, -fwd.x};
+    const glm::vec2 start = glm::vec2{pe.origin[0], pe.origin[1]} + fwd * 80.f - right * 80.f;
+    state.walkerPos       = glm::vec3{start, pe.origin[2] - 20.f};
+    state.walkerVel       = glm::vec3{right * speed, 0.f};
+    state.walkerLeft      = 160.f / speed;
+    Con_Printf("vr_grass_walk: a walker crosses 80 ahead at %.0f u/s\n", speed);
 }
 
 void goto_f()
@@ -1968,6 +2006,7 @@ void init()
     Cmd_AddCommand("vr_grass_test", test_f);   // vr_grass_test [grassy map] [map without grass]
     Cmd_AddCommand("vr_grass_scan", test_f);   // vr_grass_scan <map...>: each map's matched textures and blades
     Cmd_AddCommand("vr_grass_blast", blast_f); // vr_grass_blast [radius]: a blast's ring 96 ahead of you
+    Cmd_AddCommand("vr_grass_walk", walk_f);   // vr_grass_walk [speed]: a walker crossing the grass ahead of you
     Cmd_AddCommand("vr_grass_probe", probe_f); // vr_grass_probe [draws]: the next draws' GPU counters printed
 }
 
@@ -2016,6 +2055,7 @@ void clientReset()
     }
     state.uboFrame       = -1;
     state.lastUpdateTime = 0.0;
+    state.walkerLeft     = 0.f;
 }
 // seat-shared: a registration, not state.
 mem::Reset clientStateReset{"grass", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
