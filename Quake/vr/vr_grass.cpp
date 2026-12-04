@@ -90,6 +90,9 @@ constexpr double TRAIL_SAMPLE = 1.0 / 15.0;
 constexpr float TRAIL_MIN_STRENGTH = 0.004f;
 // Your body's footprint (units round your origin) for the crush (a player's hull: 16 each way).
 constexpr float PLAYER_FOOTPRINT = 16.f;
+// A crushing body's bottom rising this fast (units/s) is lifting off the grass (a jump, a crate picked up or tossed):
+// it leaves a crush point where it stood (grasslift). Under it, settling and bobbing props.
+constexpr float LIFT_SPEED = 40.f;
 
 // vr_grass_probe's GPU counters: vertex shader runs, triangles, fragment shader runs (GL 4.6 /
 // ARB_pipeline_statistics_query), samples kept. OpenGL ES has none of the first three and only "any samples
@@ -171,6 +174,19 @@ struct RawEmitter
     float     crush{0.f};
 };
 
+// A body crushing the grass in a frame (grasslift): matched to the next frame's, so one that rises off the grass or is
+// gone leaves a crush point where it was (the spring-back a wake has).
+struct CrushTrack
+{
+    glm::vec3 pos{0.f}; // (its bottom)
+    glm::vec3 vel{0.f};
+    float     radius{16.f};
+    float     footprint{0.f};
+    float     dist2{0.f};     // (squared distance from the view)
+    bool      rising{false};  // its bottom rising faster than LIFT_SPEED (its crush already left behind)
+    bool      matched{false}; // (the next frame's: found again)
+};
+
 // A matched texture's tally for vr_grass_info (the names the scan matched, with their surface and blade counts).
 struct MatchedTexture
 {
@@ -208,7 +224,11 @@ struct GrassState
     bool                      keepCpuCopy{false};
     za::Vector<GrassInstance> cpuInstances;
     za::Vector<int>           cpuSurfaces;
-    za::Vector<RawEmitter>    emitters;     // this frame's bend emitters (kept: no allocation a frame)
+    za::Vector<RawEmitter>    emitters;  // this frame's bend emitters (kept: no allocation a frame)
+    za::Vector<CrushTrack>    crushPrev; // last frame's crushing bodies, and this frame's (grasslift; kept)
+    za::Vector<CrushTrack>    crushNow;
+    za::U32                   crushPoints{0}; // crush points left by lifted or removed bodies (vr_grass_info, tests)
+    bool                      liftPointsOff{false}; // vr_grass_lift ... off: none left (as before grasslift)
     za::U32                   drawCalls{0}; // grass::draw calls that reached the draw (vr_grass_test: none while off)
 
     za::Array<Impulse, MAX_IMPULSES> impulses{};
@@ -1055,6 +1075,89 @@ void pushTrailSample(const glm::vec3& pos, const glm::vec3& vel, float radius, f
     state.trailCursor = (state.trailCursor + 1) % MAX_TRAIL;
 }
 
+// A body that crushed the grass has lifted off it or is gone: a crush point where it stood (as a wake point: the crush
+// held, springing back over vr_grass_recover with vr_grass_spring's swing), if that is over the grass.
+void leaveCrushPoint(const CrushTrack& c)
+{
+    for (const GrassChunk& ch : state.chunks)
+    {
+        const float m = c.footprint;
+        if (c.pos.x > ch.mins.x - m && c.pos.x < ch.maxs.x + m && c.pos.y > ch.mins.y - m && c.pos.y < ch.maxs.y + m &&
+            c.pos.z > ch.mins.z - 16.f && c.pos.z < ch.maxs.z + 16.f)
+        {
+            pushTrailSample(c.pos, glm::vec3{c.vel.x, c.vel.y, 0.f}, c.radius * 0.85f, c.footprint);
+            ++state.crushPoints;
+            return;
+        }
+    }
+}
+
+// grasslift: only horizontal movers leave wake points, so grass crushed by something that lifted straight up or was
+// removed while still (a jump, a crate picked up, a gib or an item gone) stood up within a frame or two. Last frame's
+// crushing bodies are matched to this frame's (the nearest within its footprint and its move): one that began to rise,
+// or is gone, leaves a crush point where it was. (Nothing crushing: nothing done.)
+void releaseLiftedCrushes(const za::Vector<RawEmitter>& emitters, const za::SizeT liveCount, const float dt, const float drawnDist2)
+{
+    za::Vector<CrushTrack>& now  = state.crushNow;
+    za::Vector<CrushTrack>& prev = state.crushPrev;
+    now.clear();
+    for (za::SizeT i = 0; i < liveCount; ++i)
+    {
+        const RawEmitter& e = emitters[i];
+        if (e.footprint > 0.f)
+        {
+            now.pushBack(CrushTrack{e.pos, e.vel, e.radius, e.footprint, e.dist2, false, false});
+        }
+    }
+    if (now.empty() && prev.empty())
+    {
+        return;
+    }
+    const float zReach = 16.f + 600.f * dt; // (a frame's rise or fall at most)
+    for (CrushTrack& c : now)
+    {
+        const float reach  = za::max(c.footprint, 8.f) + glm::length(glm::vec2{c.vel}) * dt + 8.f;
+        CrushTrack* best   = nullptr;
+        float       bestD2 = reach * reach;
+        for (CrushTrack& p : prev)
+        {
+            const glm::vec2 d{c.pos - p.pos};
+            const float     d2 = glm::dot(d, d);
+            if (!p.matched && d2 < bestD2 && za::fabs(c.pos.z - p.pos.z) < zReach)
+            {
+                best   = &p;
+                bestD2 = d2;
+            }
+        }
+        if (best == nullptr)
+        {
+            continue; // (new: nothing it crushed yet)
+        }
+        best->matched = true;
+        c.rising      = c.pos.z - best->pos.z > LIFT_SPEED * dt;
+        if (c.rising && !best->rising)
+        {
+            if (!state.liftPointsOff)
+            {
+                leaveCrushPoint(*best); // (where it stood, the frame before it rose)
+            }
+        }
+    }
+    for (const CrushTrack& p : prev)
+    {
+        // (one only gone out of the drawn distance was not removed)
+        if (!p.matched && !p.rising && p.dist2 < drawnDist2 && !state.liftPointsOff)
+        {
+            leaveCrushPoint(p);
+        }
+    }
+    prev.clear();
+    for (const CrushTrack& c : now)
+    {
+        prev.pushBack(c);
+    }
+}
+
 void updateFrameUbo()
 {
     const double now = cl.time > 0.0 ? cl.time : realtime;
@@ -1133,6 +1236,10 @@ void updateFrameUbo()
     // Collect nearest active bend emitters (players, monsters, projectiles, Box3D props, ragdoll limbs, wake trail)
     za::Vector<RawEmitter>& emitters = state.emitters;
     emitters.clear();
+    if (!interact)
+    {
+        state.crushPrev.clear(); // (turned on again: nothing remembered from before)
+    }
     if (interact)
     {
         // (pos: the thing's bottom; footprint: what it crushes under it, 0 nothing)
@@ -1263,6 +1370,9 @@ void updateFrameUbo()
                 pushTrailSample(bottom, vel, radius * 0.85f, foot);
             }
         });
+
+        // Bodies lifted off the grass or gone since the last frame: their crush springs back too (grasslift)
+        releaseLiftedCrushes(emitters, emitters.size(), dt, maxDist * maxDist);
 
         // Elastic recovery trail points: eased out over vr_grass_recover, swinging past upright by vr_grass_spring (a
         // negative strength bends the blade back toward where the thing was). A new one's bend fades in over a sample's
@@ -1628,6 +1738,191 @@ void startTrace(const float speed, const float offset, const bool print)
     grassTrace.active = true;
 }
 
+// vr_grass_lift: a blade crushed by you or a crate, then the crush lifted straight up or removed (grasslift): its
+// angle every frame from the lift till it stands, and how fast it rose (before grasslift: up within a frame or two).
+enum class LiftKind : za::U8
+{
+    None,
+    Jump,   // you, standing on the grass, jump on the spot (the blade 6 ahead of your middle)
+    Crate,  // a crate dropped 64 ahead, once still, tossed straight up (vr_physics_fling, 400 u/s up)
+    Remove, // the same crate, once still, removed (vr_scene_clean props: as a gib or a ragdoll removed)
+};
+
+constexpr int   LIFT_HOLD_FRAMES = 8;
+constexpr int   LIFT_JUMP_HOLD = 12; // frames the jump is held             // frames the crush has held before the lift
+constexpr float LIFT_CRUSHED   = 60.f;          // degrees: the blade counts as crushed
+constexpr float LIFT_UP        = 30.f;          // degrees: the blade counts as standing again
+constexpr int   LIFT_MARKS[4]  = {2, 4, 8, 16}; // frames after the lift its angle is reported
+// vr_grass_test: the share of its crush a lifted blade keeps 4 frames after the lift (a wake's spring-back: most of it)
+constexpr float LIFT_HELD_SHARE = 0.6f;
+
+struct GrassLift
+{
+    LiftKind  kind{LiftKind::None};
+    bool      print{true};
+    bool      lifted{false}; // the lift sent (else: waiting for the crush to hold)
+    int       held{0};       // (not lifted) frames the crush has held
+    int       frames{0};     // frames since the lift
+    glm::vec3 root{0.f};
+    bool      hasRoot{false};
+    float     crushed{0.f}; // degrees: the angle just before the lift
+    float     marks[4]{};   // degrees: at LIFT_MARKS frames after it
+    int       upAfter{-1};  // frames after the lift till under LIFT_UP (-1: never)
+    float     least{90.f};
+    float     prev{0.f};
+    float     prevStep{0.f};
+    float     mostJolt{0.f};
+    float     tail{0.f}; // seconds since the lift
+    za::U32   pointsBefore{0};
+    bool      done{false};
+};
+
+// seat-shared: a debug trace of the shared grass.
+GrassLift grassLift;
+
+[[nodiscard]] const char* liftName(const LiftKind k)
+{
+    return k == LiftKind::Jump ? "jump" : k == LiftKind::Crate ? "crate" : "remove";
+}
+
+// The crate's root (nearest still body with a footprint within 160 of your feet): false while none lies still.
+[[nodiscard]] bool liftCrateRoot(glm::vec3& root)
+{
+    const entity_t& pe = cl_entities[cl.viewentity];
+    const glm::vec3 feet{pe.origin[0], pe.origin[1], pe.origin[2] - 24.f};
+    bool            found = false, still = false;
+    glm::vec3       bottom{0.f};
+    float           best = 1e30f;
+    box3d::forEachNearbyBody(feet,
+                             160.f,
+                             [&](const glm::vec3& pos, float, const glm::vec3& vel, float footprint, float halfHeight)
+    {
+        const float d2 = glm::dot(glm::vec2{pos - feet}, glm::vec2{pos - feet});
+        if (footprint > 8.f && d2 < best)
+        {
+            best   = d2;
+            found  = true;
+            still  = glm::length(vel) < 2.f;
+            bottom = glm::vec3{pos.x, pos.y, pos.z - halfHeight};
+        }
+    });
+    // (on the floor you stand on: its root there)
+    root = glm::vec3{bottom.x, bottom.y, za::fabs(bottom.z - feet.z) < 24.f ? feet.z : bottom.z};
+    return found && still;
+}
+
+void startLift(const LiftKind kind, const bool print, const bool off)
+{
+    grassLift           = GrassLift{};
+    grassLift.kind      = kind;
+    grassLift.print     = print;
+    state.liftPointsOff = off;
+    if (kind != LiftKind::Jump && !liftCrateRoot(grassLift.root))
+    {
+        Cbuf_AddText("vr_physics_spawn vr_crate 64\n"); // (none lying here yet)
+    }
+}
+
+// The traced blade's root before the lift (you: 6 ahead of your middle; else the crate's): false while it has none.
+[[nodiscard]] bool liftRoot(const LiftKind kind, glm::vec3& root)
+{
+    if (kind != LiftKind::Jump)
+    {
+        return liftCrateRoot(root);
+    }
+    if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    {
+        return false;
+    }
+    const entity_t& pe  = cl_entities[cl.viewentity];
+    const float     yaw = r_refdef.viewangles[YAW] * (3.14159265f / 180.f);
+    root = glm::vec3{pe.origin[0] + za::cos(yaw) * 6.f, pe.origin[1] + za::sin(yaw) * 6.f, pe.origin[2] - 24.f};
+    return true;
+}
+
+// Each frame's uniform block: wait for the crush to hold, lift it, then trace the blade till it stands.
+void liftStep(const float dt)
+{
+    GrassLift& l = grassLift;
+    if (l.kind == LiftKind::None || l.done)
+    {
+        return;
+    }
+    if (!l.lifted)
+    {
+        l.hasRoot     = liftRoot(l.kind, l.root);
+        const float a = l.hasRoot ? bladeAngleAt(l.root, TRACE_HEIGHT) : 0.f;
+        l.held        = a > LIFT_CRUSHED ? l.held + 1 : 0;
+        if (l.held >= LIFT_HOLD_FRAMES)
+        {
+            l.lifted       = true;
+            l.crushed      = a;
+            l.prev         = a;
+            l.pointsBefore = state.crushPoints;
+            Cbuf_AddText(l.kind == LiftKind::Jump    ? "+jump\n"
+                         : l.kind == LiftKind::Crate ? "vr_physics_fling vr_crate 0 0 400\n"
+                                                     : "vr_scene_clean props\n");
+            if (l.print)
+            {
+                Con_Printf("vr_grass_lift: %s, the blade at %.0f %.0f %.0f crushed at %.1f deg\n",
+                           liftName(l.kind),
+                           l.root.x,
+                           l.root.y,
+                           l.root.z,
+                           a);
+            }
+        }
+        return;
+    }
+    // (held a while: one jump all the same, landing long after)
+    if (l.kind == LiftKind::Jump && l.frames == LIFT_JUMP_HOLD)
+    {
+        Cbuf_AddText("-jump\n");
+    }
+    ++l.frames;
+    l.tail += dt;
+    const float a    = bladeAngleAt(l.root, TRACE_HEIGHT);
+    const float step = a - l.prev;
+    if (l.frames > 1)
+    {
+        l.mostJolt = za::max(l.mostJolt, za::fabs(step - l.prevStep));
+    }
+    l.prevStep = step;
+    l.prev     = a;
+    l.least    = za::min(l.least, a);
+    for (int i = 0; i < 4; ++i)
+    {
+        l.marks[i] = l.frames == LIFT_MARKS[i] ? a : l.marks[i];
+    }
+    if (l.upAfter < 0 && a < LIFT_UP)
+    {
+        l.upAfter = l.frames;
+    }
+    if (l.print)
+    {
+        Con_Printf("vr_grass_lift: %d %.2f\n", l.frames, a);
+    }
+    if (l.tail > za::clamp(vr_grass_recover.value, 0.05f, 20.f) + 0.2f)
+    {
+        l.done              = true;
+        state.liftPointsOff = false;
+        Con_Printf(
+            "vr_grass_lift: done (%s), crushed %.1f deg; after the lift %.1f %.1f %.1f %.1f deg at 2/4/8/16 "
+            "frames, under %.0f deg after %d frames, least %.1f deg, most jolt %.2f deg, %u crush points left\n",
+            liftName(l.kind),
+            l.crushed,
+            l.marks[0],
+            l.marks[1],
+            l.marks[2],
+            l.marks[3],
+            LIFT_UP,
+            l.upAfter,
+            l.least,
+            l.mostJolt,
+            state.crushPoints - l.pointsBefore);
+    }
+}
+
 // vr_grass_test / vr_grass_scan: a sequence of maps, each step run once its map is in and drawn a few frames.
 enum class TestKind : za::U8
 {
@@ -1643,6 +1938,7 @@ enum class TestPhase : za::U8
     Blast,     // (grass map) an impulse at the feet: checked next frame
     Walk,      // (last grass map) vr_grass_trace's walker passing a blade: its bend each frame, till it stands again
     Crate,     // (last grass map) a crate dropped ahead: waiting for it to lie still on the grass
+    Lift,      // (last grass map) the crate tossed straight up: the blade under it traced till it springs back
     TurnOff,   // vr_grass 0: waiting two frames
     TurnOn,    // vr_grass 1: waiting for the rebuild
     Shape,     // vr_grass_clump 3 (a tunable, live): waiting for the rebuild
@@ -1668,6 +1964,7 @@ struct GrassTest
     int                    buildsBefore{0}; // state.builds when a shape tunable was changed
     float     savedClump{0.f}; // vr_grass_clump before the test changed it (and whether it was off default)
     bool      clumpChanged{false};
+    bool      liftOff{false}; // (vr_grass_test ... off: the lifts without crush points, as before grasslift: fails)
     glm::vec3 target{0.f};
     float     savedGrass{1.f};
     int       stillFrames{0}; // (Crate) frames the crate has lain still
@@ -2015,6 +2312,42 @@ void testCrate()
               va("a crate on the grass presses the blade under it nearly flat (%.1f deg; its bottom %.1f over the floor)",
                  crushed,
                  bottom.z - rootZ));
+    // Then the crate tossed straight up off the grass, then (landed and still) removed (grasslift). (Your jump: by hand,
+    // vr_grass_lift jump: the test's setpos leaves you in noclip, and walking again put you back at the map's start.)
+    startLift(LiftKind::Crate, true, grassTest.liftOff);
+    grassTest.phase  = TestPhase::Lift;
+    grassTest.frames = 0;
+}
+
+// A crush lifted (the crate tossed straight up, your jump, the crate removed): the blade under it springs back as a
+// wake does, smoothly, from a crush point left where it was (before grasslift it rose within a frame or two).
+void testLifted()
+{
+    const GrassLift& l      = grassLift;
+    const char*      what   = l.kind == LiftKind::Jump    ? "you jump on the spot"
+                              : l.kind == LiftKind::Crate ? "a crate tossed straight up"
+                                                          : "a crate removed";
+    const za::U32    points = state.crushPoints - l.pointsBefore;
+    testCheck(l.crushed > LIFT_CRUSHED && points > 0 && l.marks[1] > l.crushed * LIFT_HELD_SHARE &&
+                  (l.upAfter < 0 || l.upAfter > LIFT_MARKS[1]),
+              va("%s off the grass: the crushed blade springs back from a crush point, not up at once (%.1f deg crushed; "
+                 "%.1f / %.1f / %.1f deg 2/4/8 frames after; under %.0f deg after %d frames; %u crush points)",
+                 what,
+                 l.crushed,
+                 l.marks[0],
+                 l.marks[1],
+                 l.marks[2],
+                 LIFT_UP,
+                 l.upAfter,
+                 points));
+    testCheck(l.mostJolt < TRACE_MOST_JOLT,
+              va("%s: the blade springs back smoothly (most jolt %.2f deg)", what, l.mostJolt));
+    if (l.kind != LiftKind::Remove)
+    {
+        startLift(LiftKind::Remove, true, grassTest.liftOff);
+        grassTest.frames = 0;
+        return;
+    }
     // Last: turned off, nothing kept; on again, the same grass.
     grassTest.savedGrass = vr_grass.value;
     Cvar_SetValueQuick(&vr_grass, 0.f);
@@ -2049,9 +2382,11 @@ void test_f()
     }
     else
     {
-        // vr_grass_test [grassy map] [map without grass]: grassy, plain, grassy again (three map changes), then off/on.
+        // vr_grass_test [grassy map] [map without grass] [off]: grassy, plain, grassy again (three map changes), then
+        // off/on. `off`: the lifts without the crush points they leave (as before grasslift: their checks fail).
         const char* grassy = Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3";
         const char* plain  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "e1m7"; // (start has kelp)
+        grassTest.liftOff  = Cmd_Argc() > 3 && !q_strcasecmp(Cmd_Argv(3), "off");
         grassTest.maps.pushBack(za::String{grassy});
         grassTest.expectGrass.pushBack(1);
         grassTest.maps.pushBack(za::String{plain});
@@ -2191,6 +2526,12 @@ void testFrame()
         case TestPhase::Crate:
             testCrate();
             break;
+        case TestPhase::Lift:
+            if (grassLift.done)
+            {
+                testLifted();
+            }
+            break;
         case TestPhase::TurnOff:
             if (++grassTest.settled >= 2)
             {
@@ -2329,6 +2670,30 @@ void trace_f()
     startTrace(speed, offset, true);
 }
 
+// vr_grass_lift <jump | crate | remove> [off]: a blade crushed under you (jump: you jump on the spot) or under a crate
+// dropped 64 ahead (crate: tossed straight up; remove: removed, as a gib or a ragdoll), its angle printed every frame
+// from the lift till it stands, then how fast it rose. `off`: without the crush points lifted bodies leave (as before
+// grasslift: up within a frame or two). (Debug menu.)
+void lift_f()
+{
+    if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities || Cmd_Argc() < 2)
+    {
+        Con_Printf("usage: vr_grass_lift <jump | crate | remove> [off]\n");
+        return;
+    }
+    const char*    what = Cmd_Argv(1);
+    const LiftKind kind = !q_strcasecmp(what, "jump")     ? LiftKind::Jump
+                          : !q_strcasecmp(what, "crate")  ? LiftKind::Crate
+                          : !q_strcasecmp(what, "remove") ? LiftKind::Remove
+                                                          : LiftKind::None;
+    if (kind == LiftKind::None)
+    {
+        Con_Printf("usage: vr_grass_lift <jump | crate | remove> [off]\n");
+        return;
+    }
+    startLift(kind, true, Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "off"));
+}
+
 void goto_f()
 {
     const bool water = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "water");
@@ -2358,6 +2723,7 @@ void init()
     Cmd_AddCommand("vr_grass_walk", walk_f);   // vr_grass_walk [speed]: a walker crossing the grass ahead of you
     Cmd_AddCommand("vr_grass_probe", probe_f); // vr_grass_probe [draws]: the next draws' GPU counters printed
     Cmd_AddCommand("vr_grass_trace", trace_f); // vr_grass_trace [speed] [offset]: a blade's bend each frame
+    Cmd_AddCommand("vr_grass_lift", lift_f);   // vr_grass_lift <jump | crate | remove> [off]: a crush lifted
 }
 
 void prepare()
@@ -2407,6 +2773,7 @@ void clientReset()
     state.lastUpdateTime      = 0.0;
     state.lastTrailSampleTime = 0.0;
     state.walkerLeft          = 0.f;
+    state.crushPrev.clear();
 }
 // seat-shared: a registration, not state.
 mem::Reset clientStateReset{"grass", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
@@ -2489,6 +2856,7 @@ void draw()
         const double before = state.lastUpdateTime;
         updateFrameUbo();
         traceStep(static_cast<float>(state.lastUpdateTime - before));
+        liftStep(static_cast<float>(state.lastUpdateTime - before));
     }
 
     GLuint  uboBuf = 0;
