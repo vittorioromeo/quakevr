@@ -1158,9 +1158,14 @@ go throws it.
   (`_follow_*`); `_up_time`, `_wind_time`, `_follow_time`, `_back_time` their eases. The off hand leaves a weapon's grip
   while busy (`vr_flatsight.cpp` `gripWanted`, `vr_twohand.cpp` `canGrab`; the stance is one-handed meanwhile) and eases
   from the follow-through straight back onto it.
+- **Against the walls** (grenwall, his words 2026-12-04): a hand in any of these places (and the guiding hand) goes back
+  towards its shoulder until it and what it holds as drawn (the grenade, a gun on the throw key) are `vr_flat_wall_margin`
+  off the walls seen from the eyes (`handpose::gunBack`, a held gun's stop), at once; the game's pose too, so a throw
+  leaves from there (`releaseShift` likewise). Gun Against Walls off (`vr_flat_gun_collide 0`): none.
+  `vr_flat_grenade_debug 2` prints each push (`flatgrenwall:`).
 - Toggle: `vr_flat_grenade` (Locomotion > Desktop Screen Play: Quick Grenade (G), Quick Grenade Fire Button).
   `vr_flat_grenade_debug 1` prints the drawn places (`flatgren:`), developer 1 the game's steps (`flat grenade:`);
-  `vr_flatgrenade_report`. Test: `Misc/quakevr/flathands_test.sh` (gren2h, grenempty, grendual).
+  `vr_flatgrenade_report`. Test: `Misc/quakevr/flathands_test.sh` (gren2h, grenempty, grendual, grenwall).
 
 ## The throw key
 
