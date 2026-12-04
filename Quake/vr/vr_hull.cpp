@@ -42,6 +42,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_hull.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_prone.hpp"
@@ -50,6 +51,7 @@
 #include "tunables/vr_tunables_misc_p.hpp"
 #include "vr_files.hpp"
 #include "vr_slide.hpp"
+#include "vr_units.hpp"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
 #include "vr_physics.hpp"
@@ -3576,6 +3578,12 @@ float           crouchBox[crouchSlots]{};
 constexpr float crouchSpeedBand     = 8.f;
 constexpr float crouchSpeedEaseTime = 0.25f;
 constexpr float crouchSpeedQuiet    = 0.9f;
+// pouchspeed (his notes vrtesthall_2026-12-04_00-39-08, vrtutorial_2026-12-04_00-40-48: "the base speed got slower and
+// slower ... maybe the crouch one is being applied to the standing speed"): the slowing starts no higher than his own
+// standing eyes (vr_height_calibration over the floor vr_floor_offset puts under his box's origin, as .vr_stand reads
+// them) less this, in metres. His eyes at 1.56 m and his floor calibrated stood at 48.5 units over his feet, under the
+// tallest crouched box's top (52): half crouched standing upright, 0.78 of every speed at Crouched Speed 0.5.
+constexpr float crouchSpeedStandMargin = 0.1f;
 float           crouchEye[crouchSlots]{};
 float           crouchSlowShare[crouchSlots]{};
 // A headset's real crouch also scales every speed the stick asks (armsprint3, his note vrtesthall_2026-12-03_00-56-21:
@@ -6707,6 +6715,22 @@ float localEyeCap()
     return top > 0.f ? za::max(0.f, top - headroom) : -1.f;
 }
 
+namespace
+{
+// His standing eyes over his feet less crouchSpeedStandMargin (crouchSpeedMax's slowing starts under it): the server's
+// calibration, as .vr_stand takes it (vr_server.cpp; a remote headset player's too, as there). No calibration: none.
+[[nodiscard]] float crouchSpeedStandTop(const edict_t* ent)
+{
+    const float perMetre = units::metresToUnits();
+    const float standing = units::eyeHeight() * perMetre;
+    if (standing <= 0.f)
+    {
+        return 1e9f;
+    }
+    return standing + vr_floor_offset.value - ent->v.mins[2] - crouchSpeedStandMargin * perMetre;
+}
+} // namespace
+
 float crouchSpeedMax(edict_t* ent, float maxspeed)
 {
     const int num = clientNum(ent);
@@ -6728,8 +6752,10 @@ float crouchSpeedMax(edict_t* ent, float maxspeed)
     }
     else if (vr_crouch_speed.value != 0.f && crouchEye[num] > 0.f)
     {
+        // (pouchspeed: never over his own standing eyes less crouchSpeedStandMargin -- a shorter player's, or after a
+        // floor calibration, stood under the tallest crouched box's top and was slowed standing upright.)
         float       levels[maxCrouchLevels];
-        const float top = levels[crouchLevels(sv.worldmodel, levels) - 1];
+        const float top = za::min(levels[crouchLevels(sv.worldmodel, levels) - 1], crouchSpeedStandTop(ent));
         want            = za::clamp((top - crouchEye[num]) / crouchSpeedBand, 0.f, 1.f);
     }
     float&      share = crouchSlowShare[num];
