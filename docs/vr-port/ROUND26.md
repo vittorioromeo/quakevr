@@ -21799,3 +21799,25 @@ should be the same, it's just that the current path that the hand takes is a bit
 - **Test aid:** test 87 (`map vrtesthall; wait5; vr_systems_test 87`, -flatscreenmode) with `scratch2 N` prints
   "flatpose: fK" lines for case N-1 (frames 0-51 after its press: hand point, shoulder, elbow, wrist in the view frame).
 - **Tests:** test 87 flat 189/0 (defaults), flatthrust_test (see the report).
+## Port check: "room service off" explained, a Room Codes row (branch agent/roomsvc, 2026-12-04)
+
+His note (start map, flat): Create Server showed "room service off", so no port check.
+- **Cause: his setting, not the service.** His quakevr/ironwail.cfg has `vr_mp_room "0"` (the shipped default is 1). The
+  port check rides on the room code registration, so with room codes off it never runs, and the page said only "unknown
+  (room service off)". Most likely source: `Misc/quakevr/mp/mp_local.ps1` starts its host with `+vr_mp_room 0` (no
+  -Room) and, unlike its joining game, without -noconfigwrite, so the value was saved into the real config on quit
+  (Steam's quakevr/ is a link to his checkout's). Nothing else in the tree writes it.
+- **The service is up**: two read-only JOINs for a code no room has (scratch/roomsvc_probe.py) to vittorioromeo.com:26100
+  (185.52.0.107) got NOROOM in about 45 ms, as version 2 and as version 3 (so it does the port check).
+- **Fixes**: Create Server has a **Room Codes** row (On / "Off: IP address only"; toggles vr_mp_room, works live while
+  hosting: RoomHostTick registers or stops at once). The port line says what happened: "not checked (Room Codes are off:
+  turn them on to check; vr_mp_room 0)", "not checked (no room service set: vr_mp_rendezvous is empty)", "unknown (the
+  room service X was not found: no internet, or a wrong vr_mp_rendezvous)" (new NET_PORTCHECK_NOTFOUND; a failed lookup
+  read "does not answer" before), "unknown (the room service X does not answer: try again later)". The net HUD's brief
+  for off reads "not checked". vr_mp_roomcode's "No room code:" says "was not found" when it wasn't. mp_local.ps1's host
+  now runs with -noconfigwrite too.
+- Files: Quake/menu.c (row 10 of the Host Game page, y 136), Quake/net.h, Quake/vr/iw/net_dgrm_rooms.c,
+  Misc/quakevr/mp/mp_local.ps1, Misc/quakevr/mp/mp_test.py (nat).
+- Tests: mp_test nat 20/0 (new: off by setting, not found, silent service; the existing reachable / not reachable / old
+  service cases unchanged). Flat screenshots of the page (off; on with a service not found): scratch/roomsvc_menu_crop.png.
+- For him: his own config still has vr_mp_room 0 -- turn Room Codes On on the Create Server page once (it is saved).

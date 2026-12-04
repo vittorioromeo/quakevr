@@ -9,7 +9,8 @@
 #   powershell -File Misc/quakevr/mp/mp_local.ps1 -Room                    the host gets a room code (Host Game page; vr_mp_roomcode)
 #
 # -BaseDir: the Quake folder (id1, and quakevr/ or a link to it); default the Steam one. -Exe: default this checkout's
-# newest build (release-lto or release preset). The joining game writes no config (-noconfigwrite) and opens no microphone.
+# newest build (release-lto or release preset). Neither game writes its config (-noconfigwrite: a test leaves your settings
+# as they were); the joining game opens no microphone.
 # Each game reads commands appended to its inbox file (printed at the end): e.g. "impulse 100" adds a bot on the host;
 # close the windows as usual when done. The two windows sit side by side (-windowpos), centred on the main screen.
 param(
@@ -67,7 +68,9 @@ if ($total -gt $area.Width) { Write-Host "note: two $Width-wide windows are wide
 if (-not $Room) { $common += @("-ip", "127.0.0.1") }
 $common += $ExtraArgs
 $modeArgs = if ($Mode -eq "dm") { @("+coop", "0", "+deathmatch", "1") } else { @("+deathmatch", "0", "+coop", "1") }
-$hostArgs = $common + @("-windowpos", $hostX, $posY, "-port", $Port, "-cmdinbox", "`"$inbox`"",
+# (roomsvc, 2026-12-04) the host writes no config either: its "+vr_mp_room 0" (and -window/-width) were saved into
+# the real quakevr/ironwail.cfg on quit, and his own games then showed "room service off" with no room codes
+$hostArgs = $common + @("-windowpos", $hostX, $posY, "-port", $Port, "-noconfigwrite", "-cmdinbox", "`"$inbox`"",
     "+vr_mp_room", $(if ($Room) { "1" } else { "0" }), "+maxplayers", "4", "+skill", $Skill) + $modeArgs
 if ($Melee) { $hostArgs += @("+vr_run_meleeonly", "1", "+vr_bot_parry_chance", "100") }
 $hostArgs += @("+map", $Map)
