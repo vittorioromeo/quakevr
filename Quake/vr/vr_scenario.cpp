@@ -816,7 +816,9 @@ void restoreSettings()
 constexpr const char* leakNotToggles[] =
     {"vr_run_seed", "vr_blood_tally", "vr_handedness", "vr_gore_preset", "vr_menu_", "vr_agrunt_grip_", "vr_armourstudio_", "vr_humstudio_"};
 
-void restoreLeaks()
+// The leaked toggles: printed and put back (restore), or only counted (runall's verdict, before it prints its line: a
+// leak fails the scene on its own SCNRUN line, so SCNRUNSUM's "failed" matches the FAIL lines).
+int checkLeaks(const bool restore)
 {
     int leaked = 0;
     for (const testbatch::CvarSnapshot::Saved& v : state.before.saved())
@@ -832,19 +834,29 @@ void restoreLeaks()
         {
             toggle = toggle && q_strncasecmp(var->name, prefix, static_cast<int>(ZA_STRLEN(prefix))) != 0;
         }
+        for (const testbatch::CvarSnapshot::Saved& own : state.saved.saved())
+        {
+            toggle = toggle && own.var != var; // (its `cvar` lines: put back by restoreSettings, not a leak)
+        }
         if (!toggle)
         {
             continue;
         }
-        Con_Printf("SCNLEAK|%s|%s|%s|%s (put back)\n", state.run.id.cStr(), var->name, v.value.cStr(), var->string);
-        Cvar_SetQuick(var, v.value.cStr());
         leaked++;
+        if (restore)
+        {
+            Con_Printf("SCNLEAK|%s|%s|%s|%s (put back)\n", state.run.id.cStr(), var->name, v.value.cStr(), var->string);
+            Cvar_SetQuick(var, v.value.cStr());
+        }
     }
+    return leaked;
+}
+
+// (runall counted a leak at its verdict already: a scene that failed or was skipped before it isn't failed twice)
+void restoreLeaks()
+{
+    checkLeaks(true);
     state.before.clear();
-    if (leaked > 0 && runAll)
-    {
-        runAllFailed++;
-    }
 }
 
 void end()
@@ -1878,6 +1890,10 @@ void frame()
         if (!held)
         {
             state.notes.pushBack(za::String{"a given weapon left its hand"});
+        }
+        if (const int leaked = checkLeaks(false); leaked > 0)
+        {
+            state.notes.pushBack(za::String{va("left %d test setting(s) changed (SCNLEAK lines follow)", leaked)});
         }
         const bool ok = state.notes.empty() && sv.active; // (a QC error ends the server)
         runAllFailed += ok ? 0 : 1;
