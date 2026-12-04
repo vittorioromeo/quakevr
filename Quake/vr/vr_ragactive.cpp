@@ -1177,9 +1177,12 @@ constexpr float staggerGripPitch     = 10.f;  // degrees: ... its gun's line rai
 constexpr float staggerGripShiftTime = 0.12f; // s: its gun hand eased over by where its grip falls short of its place
 constexpr float staggerGripShiftMost = 0.4f;  // ... at most this many arm's lengths
 constexpr float staggerGripSettle    = 0.05f; // s after regripping before its hand's distance to the grip is measured
-constexpr float staggerGripOn      = 0.08f; // m: its off hand this near its grip is on it (its recovery waits for that)
-constexpr float staggerGripWait    = 0.4f;  // s: ... at most this long past when it would have recovered
-constexpr float staggerWheel       = 1.7f;  // Hz: its arms wheeling for its balance (the other arm's a little quicker)
+constexpr float staggerGripOn   = 0.08f;    // m: its off hand this near its grip is on it (its recovery waits for that)
+constexpr float staggerGripWait = 0.4f;     // s: ... at most this long past when it would have recovered
+constexpr float staggerGripWaitSway = 0.8f; // s: ... or this long while its torso still sways (stancefix)
+constexpr float staggerGripSway     = 0.15f; // rad/s: its chest turning faster than this sways
+constexpr float staggerGripFar      = 0.16f; // m: its off hand this far off the grip then: the gun's place picked again
+constexpr float staggerWheel        = 1.7f;  // Hz: its arms wheeling for its balance (the other arm's a little quicker)
 constexpr float staggerUpright     = 8.f; // rad/s per radian its pelvis is pitched off its stance's, steady (turnWhole)
 constexpr float staggerUprightMost = 4.f; // rad/s
 // A tug's body (vr_agrunt_tug_sway, vr_agrunt_tug_flail at 1; his note 2026-11-01 23:07: "move their torso a bit to
@@ -1771,7 +1774,20 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         g.readyAt           = ready ? (g.readyAt < 0.f ? t : g.readyAt) : -1.f;
         const bool reaching = g.recoverAt <= 0.f && g.gripSeen && g.gripHeld && g.gripBack >= 0.f &&
                               (g.gripFrames == 0 || g.gripErrLast > staggerGripOn);
-        const bool due      = ready && (!reaching || t > g.readyAt + staggerGripWait);
+        // (Its hand still far off the grip when its wait is up (stancefix: its narrower steps leave it standing
+        // otherwise than the place it picked for the gun as it went back for it): the gun's place picked again from
+        // where it stands now, once, and the hand's wait goes on to staggerGripWaitSway, or while its torso still
+        // sways.)
+        if (reaching && g.readyAt >= 0.f && t > g.readyAt + staggerGripWait && !g.gripRepicked &&
+            g.gripErrLast > staggerGripFar)
+        {
+            g.gripRepicked = true;
+            g.gripPlaced   = false;
+            g.gripShift    = glm::vec3{0.f};
+        }
+        const float sway = glm::length(glmv(b3Body_GetAngularVelocity(p.body[chestOf(p)])));
+        const float wait = g.gripRepicked || sway > staggerGripSway ? staggerGripWaitSway : staggerGripWait;
+        const bool  due  = ready && (!reaching || t > g.readyAt + wait);
         if (due && !g.dying) // (a dying one never recovers: it gives way above)
         {
             g.outcome = Outcome::Recovered;
