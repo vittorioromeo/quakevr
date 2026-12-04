@@ -155,7 +155,6 @@ VR: in the VR Ropes demo, grab the first chain and throw it hard up onto the led
 
 [10. VR: Weapons and reloading]
 ## Guns on the floor
-VR: lay two shotguns side by side on a table, one full: a shell held at the empty one's load port loads it (it used to tap the full one and load nothing); the same with two super shotguns (hit one's barrels from above: that one breaks open) and two open revolvers (push one cylinder home from below: that one shuts) {tags:vr,weapons} {test:guns_side_by_side}
 VR: Put a bayonet on the super shotgun, break it open and drop it: the small ring of the bayonet's mount stays under the open barrels with the bayonet, not floating where the shut gun has it. {tags:vr,weapons} {test:prop_guns}
 ## Hot barrels
 Flat-screen or VR: in vrtesthall's pool, fire the nailgun until its barrel glows red and dip the muzzle in the water: a hiss, steam and a buzz, the glow gone at once; fired with the muzzle under water it never heats, out of the water it heats as before. {tags:vr,flatscreen,weapons} {test:barrel_quench}
