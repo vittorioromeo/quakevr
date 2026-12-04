@@ -45,8 +45,16 @@ void frame();
 // is the local headset player swinging his arms in turn as in running now, the stick moving him with the sprint on --
 // a good pump within the chain's gap, or the hands' motion alternating past the sprint's threshold -- so the melee's
 // whoosh and swish keep quiet (vr_melee_bash.cpp). A punch (one hand: alternation 0.5) or a swing standing still is
-// never this. Remote players' arms are their own clients' (false).
+// never this. Remote players' arms are their own clients' (false). (sprintsnd: also the hands mirroring each other this
+// move, armsInTurn's test: the very first swing, before a pump is judged.)
 [[nodiscard]] bool runningArms(const struct edict_s* player);
+// sprintsnd (his note 2026-12-04: "if I'm swinging my arms to punch, even if I was running a split second ago, then it
+// should play the punching and slapping sound"): runningArms, and the two hands moving in turn this very move (the
+// slower at least half the faster's speed, the two well apart: the sprint's mirrored pump, not one hand's blow). A
+// stroke at attack speed (the whoosh, a soft swish that reached it) is quiet only then; a punch, a slap or a weapon's
+// swing while sprinting, or just after, sounds (the other hand still or slow). Below attack speed, runningArms alone
+// keeps the soft swish quiet. Hits always sound (VR_Swish_Blow and the hit sounds are never gated).
+[[nodiscard]] bool armsInTurn(const struct edict_s* player);
 // The melee's swish or whoosh played for `player` (vr_melee_bash.cpp VR_Swish_Play): vr_armrun_test counts the local
 // player's.
 void noteSwish(const struct edict_s* player);

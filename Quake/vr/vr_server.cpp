@@ -3634,6 +3634,34 @@ void sendEject(edict_t* player, int hand, int kind, int count, int flags, float 
     }
 }
 
+void sendEjectGun(edict_t* gun, int kind, int count, int flags, float delay)
+{
+    if (count <= 0 || !gun || gun->free || !sv.worldmodel)
+    {
+        return;
+    }
+    for (int i = 0; i < svs.maxclients; ++i)
+    {
+        const client_t& c = svs.clients[i];
+        if (!c.active || !c.spawned || !c.edict || !SV_VisibleToClient(c.edict, gun, sv.worldmodel))
+        {
+            continue;
+        }
+        if (sizebuf_t* msg = clientMessage(c.edict))
+        {
+            // (EJECTOTHER's layout; an entity past the players' is a gun: an older client ignores it)
+            MSG_WriteByte(msg, svc_quakevr);
+            MSG_WriteByte(msg, QVR_SVC_EJECTOTHER);
+            MSG_WriteShort(msg, NUM_FOR_EDICT(gun));
+            MSG_WriteByte(msg, 0);
+            MSG_WriteByte(msg, kind);
+            MSG_WriteByte(msg, CLAMP(0, count, 255));
+            MSG_WriteByte(msg, flags);
+            MSG_WriteByte(msg, CLAMP(0, static_cast<int>(delay * 100.f + 0.5f), 255));
+        }
+    }
+}
+
 void sendViewMessage(edict_t* player, const char* text, float seconds, bool arena)
 {
     sizebuf_t* msg = clientMessage(player);

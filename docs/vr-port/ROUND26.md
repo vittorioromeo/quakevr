@@ -22157,3 +22157,58 @@ a black screen in front again (the auxiliary text staying on the right); the fig
   walk 1.02 m: it moved 0.000 m and turned 0.0), vr_floorcal_test 65/0, mp_avatarcal 10/0.
 - Open: in the room the figure stands 4.1 m away (his "just in front of the black panel"); closer means moving FIG_Y in
   the map script (the board stays). Outside the room the words still float below the eyes, over the figure's chest.
+## propguns2: an open super shotgun prop's bayonet mount on its barrels; a revolver prop's spent casings and loaded rounds (branch agent/propguns2, 2026-12-04)
+
+His VR notes 2026-12-04 17:14, 17:17, 17:48 (vrtesthall_2026-12-04_17-13-59, _17-48-18): the ring marking the bayonet's
+mount on a broken-open super shotgun prop floated where the shut gun has it (the bayonet itself followed the barrels,
+propguns); a revolver prop's ejector threw out only its live rounds, not its spent shells; rounds loaded into an emptied
+revolver prop counted but its cylinder stayed drawn empty.
+
+- **Mount ring.** setupWorldRails (vr_view.cpp: the mounts on guns lying about, in flight, stuck, carried as props) passed
+  no open angle to placeRail: now `worldSsgOpen(net)` (the one angle setupWorldSsgs, the lying bayonet and propGun use),
+  so placeOnMount carries it down with the barrels (ssgCarry) as the bayonet. `vr_attach_report`'s rail lines now have
+  a gap too (the mount's own point, railMount; turned with the barrels for a lying open super shotgun).
+- **Spent casings.** VR_Revolver_Eject skipped the casings under the free-gun bracket (no gun in the hand to throw them
+  from). Now `server::sendEjectGun` sends QVR_SVC_EJECTOTHER with the gun's entity (past the players': an older client
+  ignores it) to every client that sees the gun; the client (vr_shells.cpp, Pending::gun) throws them out of its
+  chambers as setupWorldRevolvers draws it swung out (`view::worldRevolverChamber`: its crane's swing, its cylinder's
+  turn), the hand's revolver path otherwise (the ejector's stroke, kind 1, pushed flag). None if the gun isn't drawn
+  swung out on that client (out of sight; past maxWorldRevolvers).
+- **Loaded rounds drawn.** A round in a hand already went into a chamber (reloadFreeRound -> VR_Revolver_LoadInto). A
+  loose round dropped into the open cylinder (VR_Reload_PropRound -> VR_Reload_IntoProp) raised only .wi_clip: the
+  chambers (.wi_rv, which every view draws: revolverRecordByte) stayed empty. Now it fills empty chambers
+  (VR_Revolver_Sync to the new count, at most the empty ones) and PropRoom wants an empty chamber (as the hand's).
+- **Every action, prop vs hand** (test 88): close (push home), spin, eject (spent first, then live; casings), load one
+  held, a pair held (vr_revolver_shell_pairs), one dropped, one held into a revolver carried as a prop: count and
+  chambers agree each time and the view draws them.
+- **Test**: `vr_systems_test 88` 17/0 (was 11/0): new load (4 cases) and drawn (2): "held one: clip 1, 1 in chambers;
+  held pair: 3, 3; dropped in: 4, 4; carried as a prop: 5, 5", "drawn with 5 shells (5 loaded, swung 95); 1 spent
+  casings thrown out of it" (1 frame after loading). Before (by the code): dropped in 4 count / 3 in chambers, 0
+  casings. `vr_test_propguns_shots 1` (test-only cvar) ends it with two screenshots and `vr_attach_report` (open, then the
+  super shotgun shut and the revolver emptied): the super shotgun's mount and bayonet at one point both times, the mount
+  5.5 units apart open vs shut (rail gap 0.00). Shots (low-impact run, low-res mock eyes): scratch only.
+  sysweap2 (76), syshands (71): see the report.
+- **Open**: the open lying revolver's own mount reports a 3.09-unit gap in vr_attach_report (the shut one 0.00):
+  probably its muzzle-anchor shift for the entity's frame while its parts draw frame 0; not checked in VR.
+- Files: Quake/vr/vr_view.cpp (worldSsgOpen, setupWorldRails, noteAttachSeen, worldRevolverChamber), vr_shells.cpp,
+  vr_server.cpp/.hpp (sendEjectGun), vr_protocol.hpp; Quake/game/vr_revolver.cpp, vr_reload.cpp
+  (IntoProp, PropRoom), vr_propguns_test.cpp.
+## sprintsnd: a blow while arm-swing sprinting sounds (branch agent/sprintsnd, 2026-12-04)
+
+His VR note (2026-12-04 17:26): with Arm-Swing Sprint on, a punch or melee swing while sprinting made no sound either; only
+the sprint's own arm swings should be quiet. pouchspeed's gate muted VR_Melee_Whoosh and VR_Swish_Frame's soft swish
+whenever qvr::armrun::runningArms held, and that holds for the whole sprint and its ramp down (intensity > 0, the chain
+gap, the averaged alternation), so every blow in that time was silent.
+- **Now** (vr_melee_bash.cpp, vr_armrun.cpp): the detector keeps this move's hand velocities (head-relative, body frame);
+  `armrun::armsInTurn` = runningArms and the two hands mirroring each other right now (the slower at least half the
+  faster's speed, at least 120 degrees apart, the faster over 0.3 m/s: mirrorShare / mirrorCos / mirrorLeast). The
+  whoosh (attack speed: a punch, slap or weapon stroke) is quiet only then. The soft swish is quiet with the running arms
+  only below attack speed (its peak under 1, the landing speed) or mirrored. runningArms also counts the hands
+  mirroring now (the very first swing, before a pump is judged, made one soft swish). Hits were never gated
+  (VR_Swish_Blow from a landing, the hit sounds). `developer 1` prints "armrun: a melee sound: running arms, in turn,
+  hands m/s, cos" for each melee sound of the local player.
+- **Limit**: a fast one-two (jab and cross with the other hand pulling back as fast) while the stick moves with the
+  sprint on can read as running arms and stay quiet.
+- **Tests**: vr_armrun_test 60/0 (new Punch cases: 5 s sprinting with no melee sound, then a punch at once, a punch 0.3 s
+  after the pumping stopped, an axe chop: 6, 4 and 3 sounds heard while the running arms still counted; before the fix
+  none could be); melee_phase_test 7/7 (vr_armrun is 0 by default: melee without it is unchanged).
