@@ -1532,9 +1532,10 @@ constexpr float ropeChopBack = 8.f;  // ... the hand's way nearer than the rope
     const glm::vec3 toAim = chop ? fs().ropeEnd[h] - root
                                  : at - up * offset(set.endDown) + fwd * offset(set.endFwd) + right * (side * endOut) - root;
     const float aimLen = glm::length(toAim);
-    // (bayonet4: leaning on past the arm's reach to what the crosshair is on, as the aim point does: swingLunge)
-    const glm::vec3 end = root + (aimLen > 0.001f ? toAim / aimLen : fwd) *
-                                     za::min(span + (chop ? 0.f : swingLunge(h)), aimLen);
+    // (bayonet4: leaning on past the arm's reach to what the crosshair is on, only as far as the aim point itself went
+    // past it: meleeAimPoint's lean, swingLunge; a nearer blow ends within the arm as before)
+    const float     lean = chop ? 0.f : za::clamp(glm::length(at - root) - span, 0.f, swingLunge(h));
+    const glm::vec3 end  = root + (aimLen > 0.001f ? toAim / aimLen : fwd) * za::min(span + lean, aimLen);
     const glm::vec3 upTurn{za::clamp(set.raisePitch.value, 0.f, 150.f), angle(set.raiseYaw, 90.f), angle(set.raiseRoll, 90.f)};
     // The strike turns the wrist to vr_flat_swing_end_pitch, whatever the hand holds: that is the blow. A melee
     // weapon's haft stands up the hand, not along the aim as a gun's barrel does, so at that angle its head is still

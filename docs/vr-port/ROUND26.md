@@ -20632,3 +20632,36 @@ frame (host_netinterval 0, Max_Fps_f), so in VR with such a limit the server run
 the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main.cpp; asks Host_GetFrameInterval and
 the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
 -flatscreenmode 2/0 (1/30 s, swap 1).
+
+## bayonet4: flat V thrusts a loose bayonet; flat blade blows lean into what stands past the arm's reach (branch agent/bayonet4, 2026-12-04; partial)
+
+His flat note vrtesthall_2026-12-03_23-40-45 (scenario bayonet_throw): blows with a bayonet on an enemy right beside him
+"just go through"; a force-grabbed bayonet sometimes held floating.
+
+- **Why a carried blade's flat thrust struck nothing:** the thrust's pose (thrustPose) ran before the rest pose, and a
+  prop in the fist always rests in the guard (`hangs`: propInFist), which put the hand back each frame: the blade turned
+  but the fist never went out. Now a loose blade's thrust is posed after the guard (`propThrust`, as the prop's swing
+  already was). `thrustsWith(-1, h)` is true for a carried attachment kind with a point (`bladePropLocal`: the bayonet
+  taken off; bayonet3's set-aside attempt, finished), so V thrusts it (vr_flat_thrust_blades); the left button keeps
+  the overhead swing. The server judges it as the carried club it is (VR_Melee_ClubOf: a jab/stab with the head's top).
+- **"Run to run" misses were the test's:** bayonet3's test gave the dagger with the grunt already in front, so the
+  dagger stuck in him from the hand's rest, and the next case's grunt then took no blow (same hand path, same server
+  state, measured frame by frame; it moved with the case order, not with V or the button). Test 87 now gives the
+  weapon first, puts the grunt there 72 frames later, and removes anything left stuck (`removeStuck`).
+- **Reach (the real point-blank limit):** a flat blow ended at the arm's reach (~21.5 u from the eye) plus the blade
+  (the bayonet's 6.5 u): a grunt's body 8-16 u past his box stood beyond it. Now a blade's blow leans on past the
+  reach to what the crosshair is on, `vr_flat_melee_lunge` (16 u; Debug > Tunables, Blade Blow Lunge; 0 = as before),
+  `vr_flat_melee_bite` (6 u into it): the swing's aim point and end (`meleeAimPoint`'s `lunge`/`tipLen`, `swingLunge`,
+  `swingTip`, overheadSwing's end) and a one-handed or loose blade's thrust (`thrustLunge`: the point's gap to the
+  crosshair's hit past the thrust's end, by the strike's share; thrustHandAt's reach). Only when what the crosshair hits
+  is within that lean: a blow at nothing or far away is the arm's. Fists, bots, pole weapons, flipped grips unchanged.
+  The drawn arm stretches for the lean (as vr_flat_thrust_arm_stretch does).
+- **Test** `vr_systems_test 87` (`map vrtesthall; vr_systems_test 87`, -flatscreenmode): 17/0 + 1 INFO. V's loose
+  bayonet thrust, the left button's swing and V's dagger thrust each checked at 0, 4, 8 and 16 u past his box; the
+  swing at 16 read out only (misses).
+- **Open:** (1) the swing at 16 u: it leans in to 39 u but its blade comes down already inside his head's hitbox
+  (VR_Melee_StartsIn: a blow whose segment starts inside a hitmodel part is not one) and lands nothing; the swing's
+  path for a lean (start its strike lower, or a lean only in the strike's second half) is the next step. (2) The
+  floating hold (item 2) not done: his replay is the bayonet_throw scenario (bayonets lying 40 u ahead, "1 given" is the
+  shotgun), so the bayonet came off the floor by H's flat grab (flathold2: small props in the hand) or E's force grab;
+  the H path (not a catch: no grip::caughtPlace) is the likely one, unmeasured.
