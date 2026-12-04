@@ -75,6 +75,9 @@ VR: in the start hub, on the lookout's deck a wooden doorway stands at the west 
 Flat-screen: in the start hub, hang a toolgun rope from the beam on top of the lookout's west doorway (Rope Length 352, set by the scene), walk into it, look up and hold forward to climb to the top, then jump looking ahead with forward held: you land on the deck through the doorway, no mantle. {tags:flatscreen} {test:vrstart_lookout_rope}
 Flat-screen: walk right up against the training dummy, from the front and from behind, and swing the axe with the left mouse button while touching it: every swing lands (the dummy's board shows the hit), and so does one from a step back. {tags:flatscreen,weapons} {test:flat_legsweep_dummy}
 Flat-screen: take a lying bayonet (H), walk up to the training dummy until you touch it and hit it with the left mouse button and with V, from the front and from its back: each blow registers on its board instead of passing through it. {tags:flatscreen,weapons} {test:bayonet_throw}
+Flat-screen or VR: Shove or kick the armed grunt a few times, steady and hard: as he backpedals or sidesteps his feet stay about shoulder width apart, the trailing foot coming back under him, never in the splits. {tags:vr,flatscreen,enemies} {test:stagger_grunt}
+Flat-screen or VR: Kill a grunt with nails or the shotgun so he staggers before falling: his balance steps stay narrow too, no splits as he goes down. {tags:vr,flatscreen,enemies} {test:stagger_trio}
+Flat-screen or VR: Let Quake's own grunt and enforcer shoot at you: each looks straight at you while he fires, not off to his side. {tags:vr,flatscreen,enemies} {test:headaim_grunt}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
