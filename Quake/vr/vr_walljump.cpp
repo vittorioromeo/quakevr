@@ -93,6 +93,9 @@ struct Dust
 };
 constexpr int maxDusts = 8;
 Dust          dusts[maxDusts]; // seat-shared: the puffs waiting (any kicker's)
+// vr_walljump_debug 3: a screenshot this long after each puff is made (its look, for the tests' pictures).
+constexpr double dustShotDelay = 0.15;
+double           dustShotAt    = -1.0; // seat-shared: cl.time of the next (-1: none)
 
 // The drawn foot's kick (the client's: parseKick, leg()).
 struct LegKick
@@ -1571,7 +1574,13 @@ void dustFrame()
         if (d.planted || since > (d.drawn ? total : meet + 2.f / 72.f))
         {
             makeDust(d);
+            dustShotAt = vr_walljump_debug.value >= 3.f ? cl.time + dustShotDelay : -1.0;
         }
+    }
+    if (dustShotAt >= 0.0 && cl.time >= dustShotAt) // (vr_walljump_debug 3: the puff's look, a screenshot)
+    {
+        dustShotAt = -1.0;
+        Cbuf_AddText("screenshot\n");
     }
 }
 } // namespace

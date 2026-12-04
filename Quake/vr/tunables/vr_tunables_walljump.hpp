@@ -40,7 +40,7 @@ inline constexpr Tunable vr_walljump_prop_mass{"vr_walljump_prop_mass", "15", tu
 inline constexpr Tunable vr_walljump_prop_size{"vr_walljump_prop_size", "24", tunableValue("24")};
 inline constexpr Tunable vr_walljump_prop_ledge{"vr_walljump_prop_ledge", "8", tunableValue("8")};
 inline constexpr Tunable vr_walljump_enemy_shove{"vr_walljump_enemy_shove", "1", tunableValue("1")};
-inline constexpr Tunable vr_walljump_dust_count{"vr_walljump_dust_count", "6", tunableValue("6")};
+inline constexpr Tunable vr_walljump_dust_count{"vr_walljump_dust_count", "8", tunableValue("8")};
 inline constexpr Tunable vr_walljump_dust_size{"vr_walljump_dust_size", "1", tunableValue("1")};
 inline constexpr Tunable vr_walljump_dust_speed{"vr_walljump_dust_speed", "28", tunableValue("28")};
 inline constexpr Tunable vr_walljump_dust_life{"vr_walljump_dust_life", "0.7", tunableValue("0.7")};

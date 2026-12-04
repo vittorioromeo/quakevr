@@ -3508,7 +3508,7 @@ QVR_TUNABLE(vr_walljump_prop_mass, "15") // kg: a prop (a crate, a barrel) this 
 QVR_TUNABLE(vr_walljump_prop_size, "24") // units: ... and its box at least this high and this wide each way
 QVR_TUNABLE(vr_walljump_prop_ledge, "8") // units: a prop counts as a wall where its top is at least this far over his feet (impacts, his words 2026-12-04: "I don't seem to be able to wall jump off of crates at all"; the world's Wall Over Head rule made every crate a ledge); 128: only one far taller than him
 QVR_TUNABLE(vr_walljump_enemy_shove, "1") // a wall jump off a live monster shoves it as a one-handed shove does, times this (impacts, his words: "slightly pushed back or slightly staggered ... the same effect as a one-handed shove"); 0: none
-QVR_TUNABLE(vr_walljump_dust_count, "6") // walljumpdust (his words 2026-12-04: "a small puff of dust when walljumping ... where the foot hits the wall"): the puff's motes (the host's: it sends them); 0: none
+QVR_TUNABLE(vr_walljump_dust_count, "8") // walljumpdust (his words 2026-12-04: "a small puff of dust when walljumping ... where the foot hits the wall"): the puff's motes (the host's: it sends them); 0: none
 QVR_TUNABLE(vr_walljump_dust_size, "1") // the puff's motes' size and how far round the foot they start, times this
 QVR_TUNABLE(vr_walljump_dust_speed, "28") // units/s: the puff's drift out of the wall (along its facing), slowing and settling
 QVR_TUNABLE(vr_walljump_dust_life, "0.7") // s: the puff's motes last about this long, fading

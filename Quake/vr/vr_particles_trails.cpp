@@ -207,13 +207,13 @@ void wallDust(const glm::vec3& org, const glm::vec3& n, int count)
     {
         p.cell           = CellSmoke;
         const float g    = vrand::range(rng, 0.8f, 1.05f);
-        p.color          = glm::vec4{0.6f * g, 0.54f * g, 0.45f * g, vrand::range(rng, 0.35f, 0.55f)};
+        p.color          = glm::vec4{0.7f * g, 0.62f * g, 0.5f * g, vrand::range(rng, 0.5f, 0.7f)};
         const float each = life * vrand::range(rng, 0.7f, 1.3f);
         p.die            = cl.time + each;
-        p.scale          = vrand::range(rng, 0.9f, 1.5f) * size;
+        p.scale          = vrand::range(rng, 3.f, 4.5f) * size;
         p.type           = Custom;
         p.fade           = -p.color.a / each;
-        p.grow           = vrand::range(rng, 2.f, 3.5f) * size;
+        p.grow           = vrand::range(rng, 6.f, 9.f) * size;
         p.drag           = 4.f;
         p.spin           = vrand::range(rng, -1.f, 1.f);
         p.acc            = gravity(0.04f); // (settling)
