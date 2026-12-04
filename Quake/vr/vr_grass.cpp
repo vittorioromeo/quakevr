@@ -221,6 +221,9 @@ struct GrassState
     za::U32                    landBlades{0};
     za::String                 builtMapName;
     int                        builds{0};
+    float                      capScale{1.f};         // the build's density cap (MAX_INSTANCES over the expected)
+    float                      capScaleAllFaces{1.f}; // (the cap as counted before grassdense: dry seabed faces too)
+    float                      landArea{0.f};
 
     // vr_grass_test: the built blades kept on the CPU (with their surface) while a test runs, to check each one.
     bool                      keepCpuCopy{false};
@@ -677,6 +680,8 @@ void buildForWorld(const qmodel_t* model)
     za::Vector<CandidateSurface> candidates;
     za::Vector<glm::vec3>        poly;
     double                       totalWeightedArea = 0.0;
+    double                       allWeightedArea   = 0.0; // (as the cap counted before: dry seabed faces too)
+    double                       landArea          = 0.0; // (turf textures' faces: the build line's blades per area)
 
     // The world's own faces only (not its brush entities': doors, lifts and func_walls move or vanish).
     const int firstSurf = za::max(model->firstmodelsurface, 0);
@@ -722,8 +727,25 @@ void buildForWorld(const qmodel_t* model)
         {
             continue;
         }
+        // (seabed textures grow only under water: their dry faces are left out of the cap's area. Counted, vrstart's
+        // dry rock faces cut every texture's density on it: his note 2026-12-05)
+        bool wet = kind != SurfaceKind::UnderwaterOnly;
+        if (!wet)
+        {
+            glm::vec3 mid{0.f};
+            for (const glm::vec3& pv : poly)
+            {
+                mid += pv;
+            }
+            mid /= static_cast<float>(poly.size());
+            vec3_t         probe{mid.x + n.x * 2.f, mid.y + n.y * 2.f, mid.z + n.z * 2.f};
+            const mleaf_t* leaf = Mod_PointInLeaf(probe, const_cast<qmodel_t*>(model));
+            wet                 = leaf && leaf->contents == CONTENTS_WATER;
+        }
         const float weight = (kind == SurfaceKind::UnderwaterOnly) ? UNDERWATER_SEABED_DENSITY_SCALE : 1.f;
-        totalWeightedArea += static_cast<double>(area) * static_cast<double>(weight);
+        totalWeightedArea += wet ? static_cast<double>(area) * static_cast<double>(weight) : 0.0;
+        allWeightedArea += static_cast<double>(area) * static_cast<double>(weight);
+        landArea += kind == SurfaceKind::LandGrass ? static_cast<double>(area) : 0.0;
         int texSlot = -1;
         for (za::SizeT m = 0; m < state.matchedTextures.size(); ++m)
         {
@@ -764,8 +786,14 @@ void buildForWorld(const qmodel_t* model)
                                              ? static_cast<float>(static_cast<double>(MAX_INSTANCES) / expectedTotal)
                                              : 1.f;
     state.builtShape                   = shape;
-    state.landTufts                    = 0;
-    state.landBlades                   = 0;
+    state.capScale                     = capScale;
+    state.capScaleAllFaces             = static_cast<float>(
+        za::min(1.0,
+                static_cast<double>(MAX_INSTANCES) /
+                    za::max(allWeightedArea * static_cast<double>(tuftsPerArea * clump), 1.0)));
+    state.landArea   = static_cast<float>(landArea);
+    state.landTufts  = 0;
+    state.landBlades = 0;
 
     // Pass 2: deterministically scatter tufts across eligible floor triangles, their blades bucketed into 256x256 XY
     // chunks.
@@ -1048,6 +1076,13 @@ void buildForWorld(const qmodel_t* model)
         state.cpuInstances = static_cast<za::Vector<GrassInstance>&&>(packed);
     }
 
+    Con_DPrintf("vr_grass: cap %.3f (counting dry seabed faces: %.3f), land turf %u tufts %u blades on %.0f sq u: %.4f a sq u\n",
+                state.capScale,
+                state.capScaleAllFaces,
+                state.landTufts,
+                state.landBlades,
+                state.landArea,
+                state.landArea > 0.f ? static_cast<float>(state.landBlades) / state.landArea : 0.f);
     Con_DPrintf("vr_grass: built %u instances (%u underwater) across %zu chunks from %u surfaces (%u steep/wall rejected) in %.1f ms\n",
                 state.totalInstances,
                 state.underwaterInstances,
