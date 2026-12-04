@@ -52,7 +52,13 @@ struct qgv_vr_humrepl_test
 	float cvarh_vr_agrunt_repl_variants; // 1727
 	int _1728[1073];
 	float cvarh_vr_humlook_known; // 2801
-	int _2802[33812];
+	int _2802[2314];
+	game::Str vr_corpse_head; // 5116
+	int _5117[9593];
+	game::Ent vr_decap_lasthead; // 14710
+	int _14711[71];
+	game::Ent vr_gore_test_only; // 14782
+	int _14783[21831];
 	game::Str vr_am_model; // 36614
 	int _36615[171];
 	float vr_ag_dec_wid; // 36786

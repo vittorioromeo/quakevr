@@ -9068,6 +9068,11 @@ void VR_AM_Spawn (float kind)
 	G->vr_am_spawning = 0.0f;
 	// precache_model(mdl);
 	bi::precache_model (Str (mdl));
+	// (adhead: an armed AD knight's own head, its gibbing's and decapitation's: VR_AM_HeadOf)
+	if (QCPP_SNE (qc::VR_AM_RowHead (kind), qstr::empty))
+	{
+		bi::precache_model (qc::VR_AM_RowHead (kind));
+	}
 	// precache_sound("weapons/lock4.wav");
 	bi::precache_sound (qstr::weapons_lock4_wav);
 	// precache_sound("weapons/pkup.wav");
