@@ -69,6 +69,8 @@ constexpr int MAX_EMITTERS      = 64;
 constexpr int MAX_IMPULSES      = 16;
 constexpr int GRASS_MAX_DLIGHTS = 16;
 constexpr int MAX_TRAIL         = 48;
+// The local player's bend around the feet (units): the grass parts around you and your wake springs back.
+constexpr float PLAYER_BEND_RADIUS = 36.f;
 
 // vr_grass_probe's GPU counters (GL 4.6 / ARB_pipeline_statistics_query; the PC's debug aid, not on GLES).
 constexpr GLenum PROBE_VERTEX_INVOCATIONS   = 0x82F0;
@@ -981,15 +983,19 @@ void updateFrameUbo()
         }
 
         // Local player body at feet level
-        if (cl.viewentity > 0 && cl.viewentity < cl.num_entities)
+        const bool hasPlayer = cl.viewentity > 0 && cl.viewentity < cl.num_entities;
+        glm::vec3  playerFeet{0.f};
+        if (hasPlayer)
         {
             const entity_t& pe = cl_entities[cl.viewentity];
             const glm::vec3 p{pe.origin[0], pe.origin[1], pe.origin[2] - 20.f};
+            playerFeet = glm::vec3{pe.origin[0], pe.origin[1], pe.origin[2] - 24.f};
             const glm::vec3 v{cl.velocity[0], cl.velocity[1], cl.velocity[2]};
-            pushEmitter(p, v, 24.f, 1.0f);
+            // (36: past the body's 16 so the parting is seen looking down, not only under your own feet)
+            pushEmitter(p, v, PLAYER_BEND_RADIUS, 1.0f);
             if (sampleTrail && (v.x * v.x + v.y * v.y) > 400.f)
             {
-                pushTrailSample(p, v, 20.f);
+                pushTrailSample(p, v, PLAYER_BEND_RADIUS * 0.85f);
             }
         }
 
@@ -1019,6 +1025,13 @@ void updateFrameUbo()
             const float rad = za::clamp(za::max(ext.x, ext.y) + 8.f, 14.f, 44.f);
             // Bias z toward the entity's feet/bottom
             const glm::vec3 footPos{p.x, p.y, p.z + e->model->mins[2] * 0.65f};
+            // You, your body and what you hold and wear (hands, weapons, holsters: by you, at or above your feet)
+            // are the player's bend: as more emitters they took the nearest slots and pushed against it.
+            const glm::vec2 fromYou{footPos.x - playerFeet.x, footPos.y - playerFeet.y};
+            if (hasPlayer && glm::dot(fromYou, fromYou) < 48.f * 48.f && footPos.z > playerFeet.z - 8.f)
+            {
+                continue;
+            }
             pushEmitter(footPos, v, rad, 1.0f);
             if (sampleTrail && (v.x * v.x + v.y * v.y) > 900.f)
             {
@@ -1131,6 +1144,16 @@ void info_f()
         state.lastDrawnChunks,
         state.lastDrawnInstances,
         state.lastDrawMs);
+    if (state.lastActiveEmitters > 0)
+    {
+        const glm::vec4 e = state.ubo.emitterPosRad[0];
+        Con_Printf("vr_grass_info: nearest bend emitter (%.0f %.0f %.0f) radius %.0f strength %.2f\n",
+                   e.x,
+                   e.y,
+                   e.z,
+                   e.w,
+                   state.ubo.emitterVelStr[0].w);
+    }
     for (const MatchedTexture& m : state.matchedTextures)
     {
         Con_Printf("vr_grass_info:   texture %s: %u surfaces, %u blades%s\n",
@@ -1182,7 +1205,7 @@ void info_f()
         {
             continue;
         }
-        const float     falloff = 1.f - smoothstep01(0.f, rad, distXY);
+        const float     falloff = 1.f - smoothstep01(rad * 0.5f, rad, distXY);
         const glm::vec2 dir     = distXY > 0.01f ? glm::vec2{d} / distXY : glm::vec2{1.f, 0.f};
         bend += dir * (falloff * u.emitterVelStr[i].w * 1.55f);
     }
@@ -1398,7 +1421,23 @@ void testMapReady()
     grassTest.settled = 0;
 }
 
-// The grass blade nearest `p` among the kept ones, and one at least `minDist` away (in the plane): their roots.
+// A root inside this frame's bend emitters (a rock, prop or monster on it): not a blade far from every bend.
+[[nodiscard]] bool underEmitter(const glm::vec3& root)
+{
+    for (int i = 0; i < state.lastActiveEmitters; ++i)
+    {
+        const glm::vec4 e = state.ubo.emitterPosRad[i];
+        const glm::vec2 d{root.x - e.x, root.y - e.y};
+        if (glm::dot(d, d) < e.w * e.w)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The grass blade nearest `p` among the kept ones, and one at least `minDist` away (in the plane) with no bend
+// emitter on it: their roots.
 void nearAndFarBlades(const glm::vec3& p, const float minDist, glm::vec3& nearRoot, glm::vec3& farRoot, bool& hasFar)
 {
     float best = 1e30f;
@@ -1413,7 +1452,7 @@ void nearAndFarBlades(const glm::vec3& p, const float minDist, glm::vec3& nearRo
             best     = d2;
             nearRoot = r;
         }
-        if (!hasFar && d2 > minDist * minDist && d2 < (minDist + 400.f) * (minDist + 400.f))
+        if (!hasFar && d2 > minDist * minDist && d2 < (minDist + 400.f) * (minDist + 400.f) && !underEmitter(r))
         {
             farRoot = r;
             hasFar  = true;
@@ -1445,7 +1484,30 @@ void testPlaced()
     if (hasFar)
     {
         const float farBend = interactiveBend(farRoot, false);
-        testCheck(farBend < 0.05f, va("%s: a blade 200+ away does not (%.2f)", map, farBend));
+        // (on failure: the emitter nearest the far blade, what bends it)
+        glm::vec4 nearest{0.f};
+        float     best = 1e30f;
+        for (int i = 0; i < state.lastActiveEmitters; ++i)
+        {
+            const glm::vec4 e  = state.ubo.emitterPosRad[i];
+            const float     d2 = glm::dot(glm::vec3{e} - farRoot, glm::vec3{e} - farRoot);
+            if (d2 < best)
+            {
+                best    = d2;
+                nearest = e;
+            }
+        }
+        testCheck(farBend < 0.05f,
+                  va("%s: a blade 200+ away does not (%.2f at %.0f %.0f %.0f; nearest emitter %.0f %.0f %.0f r %.0f)",
+                     map,
+                     farBend,
+                     farRoot.x,
+                     farRoot.y,
+                     farRoot.z,
+                     nearest.x,
+                     nearest.y,
+                     nearest.z,
+                     nearest.w));
     }
     // A rocket's blast at the feet: its ring bends the blades it reaches.
     addImpulse(feet, 180.f, 1.8f);
