@@ -20730,16 +20730,20 @@ sidestepping; the plain grunt's head "turned a little bit to the side when he's 
   the old wide strides, the new steps under him), grunt_fire_head_before_after.png (paused at frames 84, 86, 88: aim
   off | on). Scene `headaim_grunt` (Quake's grunt and enforcer, vr_agrunt_repl 0).
 - **Tests**: ragdoll_stagger `spread` (new: every monster and the armed scenes, steady and beaten: feet within the
-  limit and 2 units, the outcome as asked) 20/0 with regrip (final tuning); backpedal + steady 24/0 (first tuning);
-  `vr_deathstudio test` 25/0 (needs -flatscreenmode); ragtest death rows 12/1 (stumble "NOT begun ... driven, but not
-  this": its death.stumble flag is set at the death's start, before any stagger step: not this change, not checked on
-  origin/next); targeted run_baseline 133/2 (agrunt batch all pass; ragdoll_climb 20/8 "no end": hanging and pulling
-  up, not the stagger's steps, not checked on origin/next). Arena not run.
-- **Open: regrip** (ragdoll_stagger regrip, steady): the off hand back on the two-handed gun once steady lands further
-  off its grip with the narrower steps: the armed grunt 13.8 units (4.3 with spread 0; at most 6), the crossbow knight
-  6.6 (6.2 with spread 0: it fails at 6 either way); the enforcer passes (3.4). A narrower base sways the torso more as
-  it recovers and the regrip's wait (staggerGripWait 0.4 s) runs out first. Options: a longer wait, a wider last
-  (catching) step, or the threshold.
+  limit and 2 units, the outcome as asked) 18/0; backpedal + steady + regrip 29/1 (the grunt's regrip, below; final
+  tuning, merged); `vr_deathstudio test` 25/0 (needs -flatscreenmode); ragtest death rows 12/1 and ragdoll_climb 20/8:
+  both fail the same on a clean origin/next a146876f1 build (stumble "NOT begun ... driven, but not this"; climb "no
+  end" on every hang): pre-existing. Targeted run_baseline 133/2 (those two; the agrunt batch all pass). Arena 1-15:
+  15/15.
+- **Regrip** (vr_ragactive.cpp, staggerFrame's recovery): its off hand still over 0.16 m off the grip when the wait
+  (staggerGripWait 0.4 s) is up: the gun's place picked again from where it stands, once (`Stagger::gripRepicked`), and
+  the wait goes on to 0.8 s (staggerGripWaitSway; also while its chest turns faster than 0.15 rad/s). The crossbow
+  knight now lands 2.5 units off (6.2-6.6 before, failing at 6 with or without the spread limit: pre-existing), the
+  enforcer 2.4. **Open: the armed grunt** still 13.7 units off (4.3 with spread 0; at most 6): its gun on its forearm
+  stays 0.37-0.40 m from its place however long it waits or wherever the place is picked again (its gun hand 0.15 m
+  off its goal; KD=3 trace: scratch-side `regrip:` lines), so neither the wait nor the re-pick reaches it: the forearm
+  gun's orientation in the narrower stance's last pose, to look at in the carry goal (Effector::Hand for a gun on the
+  forearm) rather than the stepping.
 ## propguns: guns with moving parts as props (branch agent/propguns, 2026-12-04)
 
 His VR notes 2026-12-04: an open super shotgun prop's bayonet stayed where the shut gun has it; an open revolver prop
