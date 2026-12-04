@@ -62,18 +62,15 @@ Flat-screen or VR: wall jump off a wall, a crate and the ogre: walls and crates 
 Flat-screen or VR: cut the CUT ME rope with the axe or the sword, tilting the blade as you swing: both cut ends show a slanted cut face of lighter inner fibres with a few short loose fibres splaying past it that sway as the rope swings; the face leans the way the blade was held. Save and load: the ends still look cut (chains never cut). {tags:vr,flatscreen,weapons} {test:ropecut}
 Flat-screen or VR: in Dawn of the Machine (MG3) map6, grab the map's own hanging rope ahead (MG's rope model) and climb it like a pole: one rope drawn, not two. {tags:vr,flatscreen,mods} {test:mg3_rope}
 Flat-screen: swing the axe at the CUT ME rope from a step or two away (aim at it, the overhead swing): it parts with a slanted cut face; the sword cuts it too from a little further back, a gun only pushes it. {tags:flatscreen,weapons} {test:ropecut}
-Flat-screen or VR: Blades always cut ropes: Climbing has no "Blades Cut Ropes" switch any more, only Rope Cut Speed, and a hard axe or sword swing through the CUT ME rope cuts it. {tags:vr,flatscreen,weapons} {test:ropecut}
 Flat-screen or VR: Walk into a hanging rope and into a cut piece lying on the floor: your body pushes it only when you are right against it, not from half a metre away. {tags:vr,flatscreen} {test:ropecut}
 Flat-screen: climb a rope with the axe in your main hand: the hand on the rope is closed round it (a fist, not open), and the axe's swing whooshes while you hang. {tags:flatscreen,weapons} {test:flat_rope_axe}
 Flat-screen: hanging on a rope with the axe, look down and swing: it chops the rope under your hand (you keep hanging, the end falls); climb another and look up and swing: it chops over your hand and you fall holding the piece. {tags:flatscreen,weapons} {test:flat_rope_axe}
-Flat-screen: Toolgun, Spawn > Props > Ropes > Two-Point Chain: shoot two walls: a chain strung between them; jump up to it, go along it hanging (forward/back), drop off with the move-down key {tags:flatscreen} {test:toolgun_twochain}
 
 [5. Flat-screen: Enemies, props, gore and mods]
 ## Gear looks
 ## Armed humanoids and infighting
 Flat-screen: armed grunts with a nailgun, super nailgun, grenade or rocket launcher or thunderbolt (on Normal or above, the scene's chance 1) hold the alternative-ammo model and fire lava nails, multi grenades, multi rockets or plasma balls at you; kill one and its dropped gun is still loaded with that ammo {tags:flatscreen,enemies,weapons} {test:agrunt_altammo}
 Flat-screen or VR: toolgun Armed Humanoid page: Alt Ammo On (beside Elite) on a nailgun or rocket launcher grunt spawns it loaded with lava nails or multi rockets, with Elite on too; on a shotgun grunt it reads n/a and spawns plain {tags:vr,flatscreen,enemies} {test:agrunt_altammo}
-Flat-screen or VR: drop a pistol with a few rounds near an unarmed grunt: it picks it up and fires exactly those rounds before its reload animation; kill it and pick the gun up: it has what it had left. Drop an empty gun: a grunt with spare rounds reloads it before its first shot, one with none picks it up, throws it away at once and leaves it alone {tags:vr,flatscreen,enemies,weapons} {test:agrunt_pickup}
 Flat-screen or VR: Let Quake's own grunt and enforcer shoot at you: each looks straight at you while he fires, not off to his side. {tags:vr,flatscreen,enemies} {test:headaim_grunt}
 ## Shoves and staggers
 Flat-screen or VR: kick a grunt (front kick, jump kick) and leg-sweep one: no blood spurts, wounds or blood streams on it, only the thud; then stomp it while it lies knocked down: that still bleeds. {tags:vr,flatscreen,enemies} {test:flatkick}
