@@ -3542,3 +3542,30 @@ QVR_TUNABLE(vr_walljump_dust_size, "1") // the puff's motes' size and how far ro
 QVR_TUNABLE(vr_walljump_dust_speed, "28") // units/s: the puff's drift out of the wall (along its facing), slowing and settling
 QVR_TUNABLE(vr_walljump_dust_life, "0.7") // s: the puff's motes last about this long, fading
 QVR_TUNABLE(vr_agrunt_ragfire_downmax, "12") // s: an armed humanoid down this long (since it fell) stops firing and gets up, its get-up forced whatever kept it down (its knockdown think lost; ghostgun); a hand holding it excepted; 0 no limit
+QVR_TUNABLE(vr_grass_bend, "1.55") // grass (vr_grass.cpp): how far a thing in the grass bends the blades round it (radians of bend at its middle, before vr_grass_bend_max)
+QVR_TUNABLE(vr_grass_bend_max, "95") // degrees a blade's tip turns at most (its whole length curving, more toward the tip); past 90 a flattened blade droops
+QVR_TUNABLE(vr_grass_bend_player, "36") // units: the bend round your own feet (full inside half of it)
+QVR_TUNABLE(vr_grass_bend_monster, "1") // monsters, other players and items lying in the grass: their bend's reach, times their size's (8 units past their box, 14..44)
+QVR_TUNABLE(vr_grass_bend_prop, "1") // physics props, corpses and ragdoll limbs: their bend's reach, times their size's
+QVR_TUNABLE(vr_grass_bend_projectile, "20") // units: a rocket, grenade, nail or other shot low over the grass bends this far round it
+QVR_TUNABLE(vr_grass_recover, "1.8") // s: the grass something walked through takes to stand up again (its wake)
+QVR_TUNABLE(vr_grass_spring, "0.3") // springiness standing up again after a wake or a blast: the overshoot's share (0: eases back, 1: wobbles past upright)
+QVR_TUNABLE(vr_grass_blast, "1") // a blast's push on the grass, times its own (rockets, grenades: its strength)
+QVR_TUNABLE(vr_grass_blast_radius, "1") // a blast's ring of flattened grass, times its own radius
+QVR_TUNABLE(vr_grass_blast_time, "1.4") // s: the blast's ring goes out and the grass it flattened springs back in this time
+QVR_TUNABLE(vr_grass_gust, "1") // the wind's gusts' speed, times (vr_grass_wind: their strength)
+QVR_TUNABLE(vr_grass_blade_width, "5") // units: a blade's width at its widest (each 0.75..1.25 times; pointed tip)
+QVR_TUNABLE(vr_grass_blade_min, "7") // units: the shortest tuft's height (vr_grass_height scales both)
+QVR_TUNABLE(vr_grass_blade_max, "20") // units: the tallest tuft's height (most are short; each blade 0.6..1 of its tuft's)
+QVR_TUNABLE(vr_grass_lean, "1") // how far the blades splay out of their tuft and droop, times
+QVR_TUNABLE(vr_grass_clump, "7") // blades a tuft has on average (0.6..1.4 times; kelp under half)
+QVR_TUNABLE(vr_grass_spacing, "18") // units between tufts on average at vr_grass_density 1 (density: tufts per area)
+QVR_TUNABLE(vr_grass_bare, "0.3") // bare patches between the tufts: the share of the floor left bare (0: tufts everywhere)
+QVR_TUNABLE(vr_grass_desat, "0") // colour: the blades' colour washed out toward grey by this share (after the floor's own colour is mixed in)
+QVR_TUNABLE(vr_grass_bright, "1.7") // colour: the blades' brightness, times (lit by the floor's lightmap and dynamic lights)
+QVR_TUNABLE(vr_grass_tip, "1.25") // colour: a blade's tip this bright, times its middle's
+QVR_TUNABLE(vr_grass_root, "0.45") // colour: a blade's root this bright, times its middle's (dark roots)
+QVR_TUNABLE(vr_grass_floor_mix, "0.15") // colour: the floor's own colour under the tuft mixed in by this share (the rest: the olive, khaki and straw palette)
+QVR_TUNABLE(vr_grass_mottle, "0.35") // texture: each texel's brightness varies by this much (the blocky dithered look)
+QVR_TUNABLE(vr_grass_speckle, "0.12") // texture: the share of texels that are dark specks
+QVR_TUNABLE(vr_grass_texel, "1") // units: a blade texture's texel (bigger: chunkier pixels; 0 smooth)
