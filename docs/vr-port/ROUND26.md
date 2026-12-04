@@ -22067,3 +22067,15 @@ Follows xbowelbow's open item; his pick (2026-12-04): "Fix it".
   retry free of the elbow's history (not tried).
 - **Tests**: vr_rigstudio_test_xbowelbow 8/1 (above), _armradius (knight) 5/0, _posekeys 14/0, _skinretry (crossbow
   knight) 5/0 and 3/0 every other kind per setting; vr_agrunt_test 231 247/0 (both settings), 45 passes (both).
+- **Follow-up (coordinator: no ship at xbowelbow 8/1; try a retry free of the elbow's history)**: the retry now searches
+  without the elbow's last place (no cost for leaving it, no vr_agarms_elbow_rate), so a pose has one resting place.
+  It does not reach the target: the retry's cost has its single lowest point at the skin-clear raised elbow, so the
+  crossbow knight's Aim key rests at -3.04 units over the shoulder, 84 deg off his pole, from any start (xbowelbow 6/3
+  under 1). Taking the lower total cost of both starts would also land there (it is the global lowest point). Without the
+  rate limit the elbow also jumps when the retry clears: test 231 under 1, crossbow knight right moved in 1216 frames,
+  1.28 units on average, 9.35 most; death guard left 12.5 most. **Default now 0** (the old path exactly; the fix is kept
+  behind `vr_agarms_skin_retry 1`, the history-free version). For him: 1 keeps the upper arm's skin out of the torso and
+  the hand on its grip, but raises the crossbow knight's aiming elbow; getting both would need a weaker retry skin weight
+  (natSkinRetry) or a pole-limited retry: a tuning call.
+- Tests (default 0, after merging origin/next): vr_rigstudio_test_xbowelbow 9/0, _armradius (knight) 5/0, _posekeys 14/0,
+  _skinretry (crossbow knight) 5/0; vr_agrunt_test 231 247/0 (both settings), 45 passes.
