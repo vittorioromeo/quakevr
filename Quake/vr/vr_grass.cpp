@@ -297,10 +297,43 @@ enum class SurfaceKind : za::U8
     // Primary land grass / moss / turf / earth textures across id1, Hipnotic, Rogue, AD, Copper, Dwell, Quoth, Honey.
     // (Not "vine": id's vine1_2 is a wall texture; its rare floor faces looked like stray grass on stone.)
     static constexpr const char* kLandGrass[] = {
-        "grass",     "moss",   "turf",    "ground1_1", "ground1_2", "ground1_5", "ground1_6", "ground1_7", "ground1_8",
-        "earth",     "meadow", "foliage", "clover",    "fern",      "soil",      "mud",       "swamp",     "bog",
-        "overgrown", "dirt",   "sod",     "lawn",      "weed",      "hedge",     "bush",      "forest",    "jungle",
-        "peat",      "loam",   "leaf",    "leaves",    "lichen",    "briar",     "ground",
+        "grass",
+        "moss",
+        "turf",
+        "ground1_1",
+        "ground1_2",
+        "ground1_5",
+        "ground1_6",
+        "ground1_7",
+        "ground1_8",
+        "earth",
+        "meadow",
+        "foliage",
+        "clover",
+        "fern",
+        "soil",
+        "mud",
+        "swamp",
+        "bog",
+        "overgrown",
+        "dirt",
+        "sod",
+        "lawn",
+        "weed",
+        "hedge",
+        "bush",
+        "forest",
+        "jungle",
+        "peat",
+        "loam",
+        "leaf",
+        "leaves",
+        "lichen",
+        "briar",
+        "ground",
+        // (the wizard set's copies of ground1_*: wgrnd1_5/6/8, AD's wgrnd_blend2; AD's rtex080 is a grass texture)
+        "wgrnd",
+        "rtex080",
     };
     for (const char* kw : kLandGrass)
     {
@@ -1755,6 +1788,7 @@ void test_f()
         testCheck(glprogs.grass != 0, "the grass program built");
         testCheck(classifyTextureName("grass1") == SurfaceKind::LandGrass, "grass1: grass");
         testCheck(classifyTextureName("moss_floor01") == SurfaceKind::LandGrass, "moss_floor01: grass");
+        testCheck(classifyTextureName("wgrnd1_6") == SurfaceKind::LandGrass, "wgrnd1_6 (e1m4's mossy ground): grass");
         testCheck(classifyTextureName("sand_bed") == SurfaceKind::UnderwaterOnly, "sand_bed: under water only");
         testCheck(classifyTextureName("metal1_1") == SurfaceKind::None, "metal1_1: none");
         testCheck(classifyTextureName("*water0") == SurfaceKind::None, "*water0: none");
