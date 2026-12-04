@@ -22157,6 +22157,48 @@ a black screen in front again (the auxiliary text staying on the right); the fig
   walk 1.02 m: it moved 0.000 m and turned 0.0), vr_floorcal_test 65/0, mp_avatarcal 10/0.
 - Open: in the room the figure stands 4.1 m away (his "just in front of the black panel"); closer means moving FIG_Y in
   the map script (the board stays). Outside the room the words still float below the eyes, over the figure's chest.
+## skinretry2: the natural solve's skin retry tuned and on by default (branch agent/skinretry2, 2026-12-04)
+
+Follows skinretry (his words 2026-12-04: "Please tune it if it doesn't cause other problems").
+- **What changed** (`vr_agarms_skin_retry 1`, now the default; solveArmCore, vr_agarms.cpp): the retry's inner-skin
+  cost weighed `vr_agarms_skin_retry_weight` (3; skinretry's natSkinRetry 10) times bodyWeight and its pole
+  `vr_agarms_skin_retry_pole` (20) times natPole more, both eased in over `vr_agarms_skin_retry_ease` (2) units of the
+  first solve's skin in past the slack and over `vr_agarms_skin_retry_time` (0.5 s) in and out (a pose that puts the
+  skin in at once, or takes it out, still eases: each arm's share kept in Ent::retryShare, its step in Limits). The
+  retry keeps the elbow's rate limit (vr_agarms_elbow_rate) but not its last place's cost (Limits::noPrevCost: one
+  resting place per pose, not two by history as skinretry's first try had), its elbow is kept whatever its depth, and
+  the hand's turn out is solved with the same costs (no switch between two solves as it clears). Tunables page rows
+  "Arms IK: Skin Retry Weight/Pole/Ease/Time". `0` the old path exactly; `2` skinretry's history-free retry, to compare.
+- **Tools**: `vr_agarms_retry_stats` (with `every N`) also prints per arm `step e N X on N X all X jump e X all X` (the
+  elbow's step a frame in chest space at the retry's starts/stops, while it runs, every frame; "jump": the retry's own
+  move vs the old path solved from the same history, its change from the last solve: the jump with the pose's own
+  motion left out) and `skin A/B most C/D hand E/F (n)` (the fired frames' upper-arm skin left in the torso and the
+  hand's turn out off its grip, this setting's / the old path's).
+- **Before / after** (scratch `skinretry2_*`; "before" = skinretry as shipped behind 1, now `2`):
+
+  | check | before (skinretry, 2) | after (1, tuned) |
+  |---|---|---|
+  | vr_rigstudio_test_xbowelbow | 6/3, Aim elbow -3.04, 84 deg off pole | 9/0, -5.90, 46 deg (0: -5.93, 46) |
+  | _armradius (knight 4) / _posekeys (grunt 4) | 5/0 / 14/0 | 5/0 / 14/0 |
+  | _skinretry, 10 subjects (xbow, dguard, grunt/enforcer/knight/hknight 4 and 13) | 5/0 each | 5/0 each |
+  | test 231 | 247/0 | 247/0 |
+  | 231 retry's jump at starts/stops: xbow R, xbow L, dguard R, dguard L | 9.14, 9.41, 11.48, 12.50 | 0.93, -, 0.00, 0.00 |
+  | 45 (sets 1-17) jump at starts/stops: grunt R, L | 7.47, 9.30 | 0.05, 0.69 |
+  | skin in torso where it fires, avg new/old: xbow R; grunt L | - | 0.87/0.92; 0.73/0.73 |
+  | hand's turn out off its grip, avg new/old: xbow R; grunt L; grunt R | - | 0.85/0.89; 0.51/0.67; 0.36/0.34 |
+
+  The raw elbow step at the retry's starts/stops is dominated by 231's key switches (0: dguard R 6.94, xbow R 3.74;
+  1: 6.94, 2.47). The deepest cases are unchanged (most 4.74 / 3.99 either way): the pole keeps the elbow and the
+  hand's turn out clears them, as with 0. Studio: crossbow knight Aim right elbow 0.07 from 0 (hand identical, clear
+  0.90 either way); death guard, enforcer, death knight, knight 4 identical; grunt 4/13 and knight 13 within 0.10 units
+  (hand) / 0.04 (elbow), the retry firing in none of their settling frames (settle history: 21 vs 13 frames).
+  Sheet: kit review/skinretry2/crossbow_aim_v2_v1_v0.png (rows 2, 1, 0; left Aim as shipped, right the old radius).
+- **Sweep** (xbowelbow Aim elbow, ease 1, no time ease): weight 10 pole 0 -3.97 (never still), 5 -4.05, 2 -5.00,
+  1 -5.48, 0.5 -5.71; pole 2 barely helps (w5 -4.25); w2 p10 -5.75, w3 p20 -5.88, w1 p5 -5.83. Without the time ease
+  every weight left a 1.17 jump at a start (a key switch putting the skin in at once); w3 p20 with time 0.25 still
+  1.17, with 0.5 0.93; w1 p5 e2 t0.25 0.53 but a smaller gain (grunt L hand 0.63/0.71).
+- Open: grunt right's hand turns out 0.02 more on average over 22 frames of test 45 (noise level). Raising
+  _weight raises the crossbow knight's Aim elbow again (the skin-clear place is above).
 ## propguns2: an open super shotgun prop's bayonet mount on its barrels; a revolver prop's spent casings and loaded rounds (branch agent/propguns2, 2026-12-04)
 
 His VR notes 2026-12-04 17:14, 17:17, 17:48 (vrtesthall_2026-12-04_17-13-59, _17-48-18): the ring marking the bayonet's
