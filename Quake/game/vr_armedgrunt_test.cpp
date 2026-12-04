@@ -5228,6 +5228,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGAS_Frame ();
 		return;
 	}
+	// else if(t == 279) { VR_AGDrop_Frame(); } // (agdrop: a gun an armed humanoid threw away empty, never taken again while so: vr_agdrop_test.cpp)
+	if (t == 279.0f)
+	{
+		qc::VR_AGDrop_Frame ();
+		return;
+	}
 	// else if(t == 276) { VR_HUMS_Frame(); } // (nailgrey: every armed humanoid's recolour by its weapon's ammo class, drawn: vr_humscheme_test.cpp)
 	if (t == 276.0f)
 	{
