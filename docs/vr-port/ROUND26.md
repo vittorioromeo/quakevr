@@ -22451,3 +22451,50 @@ burst (VR_Corpse_Parts: th_die knight_die) and the gib death (knight_die's Throw
   The gib death's head is not pinned by a test (an armed monster's death runs after the damage frame); it takes the same
   VR_AM_HeadOf.
 - **Open**: the thrown head keeps skin 0, as every decapitated head did (not checked against a skinned body).
+## ropehand: a carried rope piece held still in the middle of the fist walking and turning (branch agent/ropehand, 2026-12-04)
+
+His VR note (2026-12-04 20:01, vrropes): the cut rope in the hand follows the stick's moves and turns (ropevr2), but
+"the hand pose gets out of sync with the rope ... weird fingers twitching or the thumb going in an unnatural position",
+moving and turning.
+
+- **Cause**: the fingers wrap a cylinder laid along the carried rope (vr_view_hands.cpp ropeHeld, through
+  climbrope::carriedLine). It is asked for when the frame's grip is chosen (heldBy), before the hand is placed, so the rope
+  it took was through the fist's LAST place (shownOf's throughFist reads view::drawnGripChannel, last frame's): the
+  cylinder sat a frame's walk, turn or snap off the hand, and the grasp solved the fingers afresh every frame round a rope
+  that wasn't in them. The rope itself is drawn later in the frame, through the fist as placed: the two disagreed.
+  Measured (vr_rope_touch_test stage 9, the mock walking 72 frames, turning smoothly 72, one 45-degree snap):
+  the drawn rope off the axis the fingers wrapped 0.83 units walking, 2.21 turning, 19.03 after the snap; a joint's curl
+  jumping up to 0.27 a frame walking and 0.59 after the snap, the thumb's 0.31 / 0.88, the thumb's base 3.3 degrees.
+  The rope's way through the fist never turned round (no re-pick: 0 flips in every phase).
+- **Fix**: a carried rope's held cylinder is placed in setupRigHand once the hand is placed (`carriedInFist`): on the
+  grip channel (grasp::gripChannel of the hand's pose, the same line shownOf draws the rope through) in the hand's own
+  frame (its x the palm's normal), so it is the same place in the hand every frame and the grasp's solve is kept
+  (sameGrasp). `Held::ropeCarried` marks it (ropeHeld, not climbed). Climbed ropes and poles unchanged (ropeGrip moves the
+  hand onto them; their cylinder is the rope's).
+- **After**: the rope 0.00 off the axis the fingers wrap in all four phases; every curl and the thumb's base 0.000 / 0.00
+  a frame (the grip solved once and kept).
+- **Test**: vr_rope_touch_test 24/0 (4 new checks, one per phase: the rope at most 0.25 off the wrapped axis, a frame's
+  curl change at most 0.05, the thumb's base 0.5 degrees, the way never turned round). `vr_rope_touch_test shot` also
+  takes screenshots walking, mid-turn and after the snap. New `view::drawnGrip` (vr_view_diag.cpp: the drawn curls, the
+  thumb's turn, the held shape's axis). vr_rope_cut_test 27/0; rope_climb_test.sh all 17 plays pass.
+## quench2: hot barrels quenched in water (branch `agent/quench2`, his VR note 2026-12-04 19:50)
+
+- **What**: with Barrel Heat on (`vr_gunfx_heat`, default 1), a held gun's muzzle going into water or slime (a current
+  is water; lava quenches nothing) quenches its barrel as a hot blade is quenched (QC VR_HotBlade_HandTick): if it was
+  glowing (heat over 0.15) one hiss (`vr/blade_quench.wav` at `vr_hotblade_sound`), the blade's steam (BigSmoke 6,
+  Smoke 4) and a 0.25 s 90 Hz buzz, all scaled 0.4..1 by the glow's share; the heat then falls full to cold in 0.25 s
+  (`kQuenchSeconds`) and no wisps smoke under water. Once per dip (`HandState::wet`, the muzzle's state last frame).
+  A shot with the muzzle under water adds no heat (yours, and other players' barrels as drawn here). `vr_gunfx_heat` 0:
+  nothing changes. Code: Quake/vr/vr_gunfx.cpp `muzzleWet`, `quenchAt`, `heatEffects(..., wet)`, `handFrame`.
+- **Not covered**: dropped/lying guns (their barrel heat is not kept once out of the hand, so they never glow); other
+  players' barrels are not quenched as they go under (their heat is only stepped at their shots); the muzzle wisps and
+  after-smoke of the shot itself still draw under water, as before.
+- **Debug**: `vr_debug_gunfx 1` adds `gunfx quench hand H wid W heat X vol V`; `vr_debug_gunfx 2` prints the muzzle's
+  point and wet state every frame.
+- **Test**: `Misc/quakevr/barrelquench_test.py <agent> [--flat]` (vrtesthall, the pool): 9/0 VR mock and 9/0 flat:
+  nailgun +0.1 a shot dry; dunked at 0.8 one quench (vol 0.86), cold 0.25 s after its last shot; 51 nails under water
+  all heat 0, no second quench; dry again +0.1 a shot; a 0.35 shotgun barrel's quench quieter (0.54); Barrel Heat off
+  no quench. gunfx_test wisps 8/0, player 16/0. Checklist scene `barrel_quench`.
+## monkeybars3 (2026-12-04): Beat 5 monkey bars another 20% closer
+- The twin poles in vrropesdemo Beat 5 moved from X = +-18 to +-14.4: gap 36 -> 28.8 units (-20%); size, length (Y 2152..2424), z and the platforms are unchanged, so the first and last bar reach is as before. Generator `make_vrropesdemo_map.py` (poles and their gantry mounts), map recompiled; the Tarzan test's grab placement in `vr_climbrope_cut.inc` moved to x 14.4. `vr_rope_info` in game: ent 32/33 at x -14.4 / 14.4.
+- Not proven: `vr_rope_wall_test vrropesdemo_tarzan` (flat 1/3: "cut Beat 4 rope" fails) and `_swing` (VR "took rope"; flat landing 1702) fail the same on the unchanged map (origin/next c26a31eac), so they cannot show the jump-off or the grab here; the jump-off at the lower platform lies away from the bars (X unchanged). No screenshot of the bars (a noclip walk missed them).

@@ -24,6 +24,7 @@ VR: on vrropes, cut a rope and pick up the loose piece in your fist, then walk w
 VR: lie down flat on your back (face up) with your hands resting on the floor at your sides, and look along your body (or at yourself in the spectator view): the drawn torso and legs lie flat on the floor, not rolled onto a side, the knees not raised. {tags:vr} {test:vr_prone_roll}
 VR: lying on your back, do a slow sit-up (head and shoulders up, then curl up halfway and hold): the drawn torso rises from the hips by about your own angle, the hips stay on the floor where they were and the legs flat; you stay lying down (never a crouch) and your hands find the hip holsters and the ammo pouch. Lie back: the torso goes flat again. Sit up fully or stand up: you get up as before. {tags:vr,weapons} {test:vr_prone_roll}
 VR: In vrropesdemo's Beat 4, hang from the high rope with one hand, cut it behind you with the other, and let the swing carry you: the rope should swing down and up the far side as smoothly and as fast as on the flat screen (nothing stopping it in mid-air), and a jump off past the bottom should land you across the chasm where the flat screen does. {tags:vr} {test:vrropesdemo}
+monkeybars3: in vrropesdemo (the VR Ropes demo) the monkey bars at the end are 20% closer (29 units apart, were 36): grab both at once, jump off the lower platform onto the first bar, traverse to the end platform. {tags:vr}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -159,6 +160,7 @@ VR: lie down flat on your back (face up), then raise your head and shoulders to 
 VR: Reach slowly for a hanging rope or chain with an empty hand: it moves only when your hand model actually touches it (no minimum speed), a little, and you can still grip it while it sways. {tags:vr} {test:ropecut}
 Flat-screen or VR: play through the Volcanic Foundry ropes showcase (vertical chain climb, lava-gap chain swing, dagger pickup to cut the backlit doorway ropes, high horizontal rope mid-climb Tarzan cut down to the lower chasm platform, and twin parallel metal monkey bars to the finale shrine). {tags:vr,flatscreen} {test:vrropesdemo}
 Metal poles and chains look like weathered Quake iron: metal poles render as dark rusty blue-steel with welded pipe collars, pitting, and strong bump/parallax relief, and chains render with rugged rusty forged-iron surface detail and strong bump/parallax relief locked to each link without swimming. {tags:vr} {test:vrropesdemo}
+Cut the CUT ME rope with the axe, grab the loose piece and hold it, then walk with the thumbstick, smooth-turn and snap-turn: the rope stays in the middle of the fist and the fingers and thumb keep the same closed grip, with no twitching or the thumb jumping out. {tags:vr} {test:ropecut}
 
 [10. VR: Weapons and reloading]
 ## Reloading
@@ -168,6 +170,7 @@ Metal poles and chains look like weathered Quake iron: metal poles render as dar
 ## Guns on the floor
 VR: Put a bayonet on the super shotgun, break it open and drop it: the bayonet stays on the open barrels (drawn and when it lands or stabs by its point), not where the shut gun has it. {tags:vr,weapons} {test:prop_guns}
 ## Items in the hand
+Flat-screen or VR: in vrtesthall's pool, fire the nailgun until its barrel glows red and dip the muzzle in the water: a hiss, steam and a buzz, the glow gone at once; fired with the muzzle under water it never heats, out of the water it heats as before. {tags:vr,flatscreen,weapons} {test:barrel_quench}
 
 [11. VR: Melee, bayonets and embedded blades]
 ## Bayonets on guns

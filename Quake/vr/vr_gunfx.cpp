@@ -11,6 +11,9 @@
 #include "cvars/vr_cvars_gunfx.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_misc_n.hpp"
+#include "tunables/vr_tunables_misc_h.hpp"
+#include "vr_backend.hpp"
+#include "q_sound.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
@@ -49,6 +52,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
@@ -205,7 +209,8 @@ struct HandState
     float     exhaust{0.f};   // a rocket launcher's exhaust still smoking, seconds
     float     ventOwed{0.f};  // (their puffs owed, fractions carried)
     double    lastFrame{-1.0};
-    int       wid{-1}; // the gun's weapon id, its muzzle last placed (a gun leaving the hand smoking: LooseGun)
+    bool      wet{false}; // quench2: its muzzle in water or slime at its last frame (a quench once per dip: quenchAt)
+    int       wid{-1};    // the gun's weapon id, its muzzle last placed (a gun leaving the hand smoking: LooseGun)
     glm::vec3 muzzle{0.f};
 };
 // split19: each seat's (seat::Part::GunFx): your hands' shots due and barrels' heat.
@@ -1003,18 +1008,71 @@ void coolOther(OtherHeat& o)
            za::clamp((heat - kHeatGlowFrom) / (1.f - kHeatGlowFrom), 0.f, 1.f);
 }
 
+// quench2 (his VR note 2026-12-04): a barrel dipped in water or slime (not lava) is quenched as a hot blade is (QC
+// vr_hotblade.qc VR_HotBlade_HandTick): it cools full to cold in kQuenchSeconds, and if it was glowing (over
+// kHeatGlowFrom) it hisses (vr/blade_quench.wav at vr_hotblade_sound), steams and buzzes the hand once as it goes in,
+// all scaled by how hot it was; a shot with its muzzle under adds no heat. Only with Barrel Heat (vr_gunfx_heat) on.
+constexpr float kQuenchSeconds = 0.25f;
+
+// Whether the muzzle at `at` is in water or slime (a current is water; lava quenches nothing).
+[[nodiscard]] bool muzzleWet(const glm::vec3& at)
+{
+    if (!on(vr_gunfx_heat))
+    {
+        return false;
+    }
+    const int c = worldtrace::liquidKind(worldtrace::liquidContents(at, true));
+    return c == CONTENTS_WATER || c == CONTENTS_SLIME;
+}
+
+// The quench of hand `hand`'s barrel at heat `heat` going under at `at`: its hiss, steam and buzz (the blade's: QC
+// VR_HotBlade_HandTick), scaled by its glow's share; nothing for a barrel not glowing.
+void quenchAt(const glm::vec3& at, int hand, int wid, float heat)
+{
+    if (heat <= kHeatGlowFrom)
+    {
+        return;
+    }
+    const float share = za::clamp((heat - kHeatGlowFrom) / (1.f - kHeatGlowFrom), 0.f, 1.f);
+    const float scale = 0.4f + 0.6f * share;
+    const float vol   = za::clamp(vr_hotblade_sound.value, 0.f, 1.f) * scale;
+    if (vr_debug_gunfx.value)
+    {
+        Con_Printf("gunfx quench hand %d wid %d heat %.3f vol %.2f\n", hand, wid, heat, vol);
+    }
+    if (vol > 0.f)
+    {
+        if (sfx_t* sfx = S_PrecacheSound("vr/blade_quench.wav")) // (the server's precache: already loaded)
+        {
+            vec3_t org{at.x, at.y, at.z};
+            S_StartSound(cl.viewentity, 0, sfx, org, vol, 1.f); // (any channel, ATTN_NORM)
+        }
+    }
+    particles::spawn(at + glm::vec3{0.f, 0.f, 4.f},
+                     glm::vec3{0.f, 0.f, 40.f},
+                     particles::Preset::BigSmoke,
+                     static_cast<int>(za::round(6.f * scale))); // steam
+    particles::spawn(at + glm::vec3{0.f, 0.f, 2.f},
+                     glm::vec3{0.f, 0.f, 20.f},
+                     particles::Preset::Smoke,
+                     static_cast<int>(za::round(4.f * scale)));
+    haptics::pulse(hand, 0.25f, 0.35f * scale, 90.f);
+}
+
 // The barrel's heat (`dt` seconds since the last frame): it cools; a hot barrel smokes in thin wisps (not an energy
 // gun: no smoke). Its glow is the metal's own, drawn with the gun (barrelGlow: vr_hotblade.cpp, the incandescent
 // blades' glow on the barrel's part of the model, and its light).
-void heatEffects(HandState& h, const Muzzle& m, GunfxKind kind, int slot, int hand, int wid, float dt)
+// quench2 (his VR note 2026-12-04): a barrel in water or slime (`wet`) cools full to cold in kQuenchSeconds instead.
+void heatEffects(HandState& h, const Muzzle& m, GunfxKind kind, int slot, int hand, int wid, float dt, bool wet)
 {
     const bool wasHot = h.heat > 0.f;
-    h.heat            = heatCool(h.heat, kind, slot, static_cast<float>(cl.time - h.lastShot), dt);
+    h.heat            = wet ? za::max(0.f, h.heat - dt / kQuenchSeconds)
+                            : heatCool(h.heat, kind, slot, static_cast<float>(cl.time - h.lastShot), dt);
     if (wasHot && h.heat <= 0.f && vr_debug_gunfx.value)
     {
         Con_Printf("gunfx heat cold hand %d wid %d after %.3f s peak %.3f\n", hand, wid, cl.time - h.lastShot, h.peak);
     }
-    if (h.heat <= 0.f || !on(vr_gunfx_heat))
+    if (h.heat <= 0.f || wet || !on(vr_gunfx_heat))
     {
         h.wisps = 0.f;
         return;
@@ -1518,6 +1576,7 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
         h.wisps   = 0.f;
         h.vent    = 0.f;
         h.exhaust = 0.f;
+        h.wet     = false;
         h.slot    = slot;
     }
     const bool due = h.due;
@@ -1551,6 +1610,17 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
     }
     h.wid    = wid;
     h.muzzle = m.at;
+    // quench2: the muzzle going under quenches a glowing barrel once (its heat then falls to cold: heatEffects).
+    const bool wet = muzzleWet(m.at);
+    if (vr_debug_gunfx.value >= 2.f)
+    {
+        Con_Printf("gunfx muzzle hand %d wid %d at %.0f %.0f %.0f wet %d\n", hand, wid, m.at.x, m.at.y, m.at.z, wet);
+    }
+    if (wet && !h.wet && on(vr_gunfx))
+    {
+        quenchAt(m.at, hand, wid, h.heat);
+    }
+    h.wet = wet;
     if (due && on(vr_gunfx))
     {
         // An AD gun's own burst (vr_weaponfx.cpp adGunBurst) made its sparks and backblast already.
@@ -1559,7 +1629,10 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
         // The shotgun, the super shotgun and the Widowmaker throw their casings out of their ports (vr_shells.cpp).
         const bool ports = wid == WID_SHOTGUN || wid == WID_SUPER_SHOTGUN;
         shot(wid, m, hand, adBurst, ports, slot);
-        h.heat     = za::min(h.heat + heatShot(kind, slot), 1.f);
+        if (!wet) // (quench2: a shot under water heats nothing)
+        {
+            h.heat = za::min(h.heat + heatShot(kind, slot), 1.f);
+        }
         h.peak     = h.heat;
         h.lastShot = cl.time;
         if (vr_debug_gunfx.value)
@@ -1578,7 +1651,7 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
     if (on(vr_gunfx))
     {
         const muzzlewisps::Gun gun = wispGun(m, wid, slot);
-        heatEffects(h, m, kind, slot, hand, wid, dt);
+        heatEffects(h, m, kind, slot, hand, wid, dt, wet);
         afterSmoke(h, m, wid, dt);
         muzzlewisps::handFrame(hand, gun, due);
     }
@@ -1623,8 +1696,11 @@ void otherFired(int ent, const view::ViewEntity& w, int slot, int hand)
             o      = OtherHeat{};
             o.slot = slot;
         }
-        o.kind     = kindOf(wid);
-        o.heat     = za::min(o.heat + heatShot(o.kind, slot), 1.f);
+        o.kind = kindOf(wid);
+        if (!muzzleWet(m.at)) // (quench2: as yours, a shot under water heats nothing)
+        {
+            o.heat = za::min(o.heat + heatShot(o.kind, slot), 1.f);
+        }
         o.lastShot = o.lastCool = cl.time;
     }
     m.gunLength      = 1.1f * units::metresToUnits();
