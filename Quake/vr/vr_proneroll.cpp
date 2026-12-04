@@ -45,6 +45,10 @@ constexpr float NECK_MID = 20.f;
 // The hands' offset (metres) square to the body's length that counts fully, and how far past the arm's reach they fade.
 constexpr float HANDS_FULL = 0.15f;
 constexpr float HANDS_FADE = 0.25f;
+// liedown2: the hands' mean height over the floor (metres) from which their offset under the head starts to count
+// (under it they rest on the floor), and over which all of it does.
+constexpr float HANDS_REST_LOW  = 0.18f;
+constexpr float HANDS_REST_HIGH = 0.33f;
 // Lying down's share: its ease (seconds).
 constexpr float SHARE_TIME = 0.25f;
 
@@ -281,9 +285,21 @@ float update(const hands::State& s, float headBodyYaw, float dt)
     local.lying   = lyingNow(s);
     glm::vec3 fwd, right, upv;
     hands::angleVectors(s.headAngles, fwd, right, upv);
-    const glm::vec3 hands = (s.pos[0] + s.pos[1]) * 0.5f - s.head;
-    const float     arm   = 0.85f * units::metresToUnits();
-    const float     known = local.filter.axisYaw;
+    glm::vec3   hands = (s.pos[0] + s.pos[1]) * 0.5f - s.head;
+    const float arm   = 0.85f * units::metresToUnits();
+    // liedown2 (his take, belly up: the hands resting on the floor at his sides, 0.13 m over it, under the eyes' 0.24
+    // -- the back of the head holds the eyes up): hands resting on the floor do not say the belly is down, however far
+    // under the eyes they are. Their offset's downward part counts from HANDS_REST_LOW over the floor, all of it from
+    // HANDS_REST_HIGH; the rest of it as before. (It read 24 degrees off the back, the drawn body rolled towards a
+    // side: "my torso is a little bit tilted towards the ceiling", the far hip and leg lifted.)
+    if (hands.z < 0.f)
+    {
+        const float m2u   = units::metresToUnits();
+        const float floor = s.head.z - s.headHeight * m2u;
+        const float over  = ((s.pos[0].z + s.pos[1].z) * 0.5f - floor) / m2u;
+        hands.z *= za::clamp((over - HANDS_REST_LOW) / (HANDS_REST_HIGH - HANDS_REST_LOW), 0.f, 1.f);
+    }
+    const float known = local.filter.axisYaw;
     // lieback: on the back as the head says (looked up at the ceiling while lying), the server's latch's twin
     // (vr_hull.cpp proneBackUpdate): the body's line keeps its way as the head and shoulders come up off the floor.
     const float pitch = s.headAngles.x; // (down +)

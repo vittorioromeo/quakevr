@@ -28,6 +28,9 @@ VR: Body Calibration's figure does each pose exactly: arms fully straight in Arm
 VR: on vrropes, cut a rope and pick up the loose piece in your fist, then walk with the thumbstick and turn (smooth and snap): the piece stays in your hand, no lag behind it {tags:vr} {test:vr_rope_touch_test}
 VR: on vrropesdemo, the metal poles over the lava trench look less blue than before but still blue-tinted (Metal Pole Blue Tint, vr_rope_pole_blue 0.5; 1 is the old look) {tags:vr,flatscreen} {test:vrropesdemo}
 VR: Open the heavy revolver's cylinder and drop it (also hold it by the barrel in the other hand): the small ring of the bayonet's mount stays on the barrel, with or without a bayonet on, open and shut. {tags:vr,weapons} {test:prop_guns}
+VR: lie down flat on your back (face up) with your hands resting on the floor at your sides, and look along your body (or at yourself in the spectator view): the drawn torso and legs lie flat on the floor, not rolled onto a side, the knees not raised. {tags:vr} {test:vr_prone_roll}
+VR: lying on your back, do a slow sit-up (head and shoulders up, then curl up halfway and hold): the drawn torso rises from the hips by about your own angle, the hips stay on the floor where they were and the legs flat; you stay lying down (never a crouch) and your hands find the hip holsters and the ammo pouch. Lie back: the torso goes flat again. Sit up fully or stand up: you get up as before. {tags:vr,weapons} {test:vr_prone_roll}
+VR: Debug > Pose Data Recorder: On the Back: four poses (hands on the chest, head up looking at your belt, halfway up, nearly up), 3 seconds each; the file lands in quakevr/poserec. {tags:vr,recording} {test:hub_start}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

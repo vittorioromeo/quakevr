@@ -20,6 +20,7 @@
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "tunables/vr_tunables_flat.hpp"
+#include "tunables/vr_tunables_misc_p.hpp"
 #include "vr_climb.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -52,6 +53,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Asin.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -402,6 +404,7 @@ void init()
     initLie();
     initRoll();
     initLieback();
+    initSitup();
     initGaitTest();
     proneroll::init();
 }
@@ -428,6 +431,15 @@ glm::mat3 bodyLeanRollTurn(const Body& b)
         return glm::mat3{1.f};
     }
     return glm::mat3_cast(glm::angleAxis(glm::radians(roll), b.fwd));
+}
+
+float backShare()
+{
+    if (posingOther())
+    {
+        return 0.f;
+    }
+    return za::max(0.f, -za::cos(glm::radians(proneroll::drawnRoll())));
 }
 
 void updateBodyPitch(const hands::State& s, float dt)
@@ -491,17 +503,33 @@ void updateBodyPitch(const hands::State& s, float dt)
     {
         eyeOverBox = s.head.z - (pl->v.origin[2] + pl->v.mins[2]);
     }
-    const float neckOverFloor = eyeOverBox - vr_body_eye_up.value * m2w;
+    float neckOverFloor = eyeOverBox - vr_body_eye_up.value * m2w;
+    // liedown2: a headset's own body, the neck under the eye as solveTorso hangs the trunk from it (standingTop: the
+    // head's own forward and up), so the pitch that rests the hips on the floor is the drawn trunk's. (With the upright
+    // head's drop, a head nodded down to look along the body on the back stood the drawn neck 1.5 units over the one
+    // the pitch was for, the hips off the floor and the sit-up's trunk lower than his.)
+    if (!posingOther() && !localFlat())
+    {
+        glm::vec3 hf, hr, hu;
+        hands::angleVectors(s.headAngles, hf, hr, hu);
+        neckOverFloor = eyeOverBox - (hf.z * vr_body_eye_forward.value + hu.z * vr_body_eye_up.value) * m2w;
+    }
+    // On the back (proneroll's drawn roll): the hips rest vr_prone_back_hip_floor over the floor, the trunk flat or
+    // raised from them as a sit-up; the lying share full down to a 5 degree pitch (a sit-up past 45 degrees pitches the
+    // trunk under 30, which took the crouched pose back in by the rest: "never a crouch").
+    const float back = backShare();
     if (lying && !swimming)
     {
         // The hips down to vr_prone_hip_floor over the floor (flat-screen, from the neck vr_flat_prone_neck_drop lower).
-        const float drop = neckOverFloor - (posingOther() ? 0.f : flatplay::proneNeckDrop()) -
-                           CLAMP(0.f, vr_prone_hip_floor.value, 10.f);
-        p.target         = pronePitchTarget(vr_prone_body_angle.value, drop, torso, vr_body_torso_back.value * m2w);
-        p.source         = PitchSource::Prone;
-        p.easeTime       = CLAMP(0.1f, vr_prone_body_time.value, 3.f);
-        p.lyingFrom      = 1.f;
-        p.lyingAngle     = za::max(30.f, p.target);
+        const float hipFloor = glm::mix(CLAMP(0.f, vr_prone_hip_floor.value, 10.f),
+                                        CLAMP(0.f, vr_prone_back_hip_floor.value, 10.f),
+                                        back);
+        const float drop     = neckOverFloor - (posingOther() ? 0.f : flatplay::proneNeckDrop()) - hipFloor;
+        p.target             = pronePitchTarget(vr_prone_body_angle.value, drop, torso, vr_body_torso_back.value * m2w);
+        p.source             = PitchSource::Prone;
+        p.easeTime           = CLAMP(0.1f, vr_prone_body_time.value, 3.f);
+        p.lyingFrom          = 1.f;
+        p.lyingAngle         = za::max(glm::mix(30.f, 5.f, back), p.target);
     }
     else if (swimming)
     {

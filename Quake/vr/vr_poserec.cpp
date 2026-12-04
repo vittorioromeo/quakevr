@@ -59,14 +59,27 @@ constexpr Pose poses[] = {
     {"side_left", "On your left side", "Lie on your left side."},
     {"side_right", "On your right side", "Lie on your right side."},
     {"bent_over", "Bent over", "Stand and bend forward,\nhands at your knees."},
+    // liedown2: `vr_poserec back`, lying on the back and a sit-up (ROUND26.md, "liedown2").
+    {"back_hands_chest", "Back, hands on chest", "Lie on your back, face up,\nhands resting on your chest."},
+    {"situp_look", "Sit-up: head up", "On your back, lift your head\nand shoulders, chin to chest,\nlooking at your belt."},
+    {"situp_half", "Sit-up: halfway", "Curl up halfway as in a sit-up,\nhands reaching to your knees."},
+    {"situp_high", "Sit-up: nearly up", "Curl up as far as you can\nwithout sitting up straight."},
 };
-constexpr int    poseCount      = static_cast<int>(sizeof(poses) / sizeof(poses[0]));
+constexpr int poseCount = static_cast<int>(sizeof(poses) / sizeof(poses[0]));
+constexpr int fullCount = 14; // the full list (vr_poserec); the rest is vr_poserec back's
+// The list asked: its first pose and how many (vr_poserec: the full list; vr_poserec back: the back's).
+struct Order
+{
+    int first{0};
+    int count{fullCount};
+};
+Order            order; // seat-shared: one headset's
 constexpr double captureSeconds = 3.0;
 
 // The flow: each pose asked in turn; a press starts its capture (captureSeconds of game time); B/Y skips it.
 struct Flow
 {
-    int    at{-1}; // the pose asked (-1: none; poseCount: all done)
+    int    at{-1}; // the pose asked, in the list (order; -1: none; order.count: all done)
     bool   capturing{false};
     double since{0.0};
     int    captured{0};
@@ -75,7 +88,7 @@ struct Flow
 
 [[nodiscard]] bool flowDone(const Flow& f)
 {
-    return f.at >= poseCount;
+    return f.at >= order.count;
 }
 
 // The panel's text for the flow now.
@@ -90,8 +103,8 @@ void flowText(const Flow& f, double now, za::String& text)
         text += "\n\nDone. Thank you!";
         return;
     }
-    const Pose& p = poses[f.at];
-    text += va("  %d/%d\n%s\n%s\n\n", f.at + 1, poseCount, p.name, p.how);
+    const Pose& p = poses[order.first + f.at];
+    text += va("  %d/%d\n%s\n%s\n\n", f.at + 1, order.count, p.name, p.how);
     if (f.capturing)
     {
         text += va("RECORDING: hold the pose  %.1f s", captureSeconds - (now - f.since));
@@ -224,7 +237,7 @@ void begin()
     ses.flow.at = 0;
     header();
     Cbuf_AddText("-attack\n-offhandattack\n");
-    Con_Printf("vr_poserec: %d poses; press a trigger in each\n", poseCount);
+    Con_Printf("vr_poserec: %d poses; press a trigger in each\n", order.count);
 }
 
 // A press: the pose's capture starts (or, B/Y, it is skipped).
@@ -237,15 +250,16 @@ void press(bool skip)
     }
     if (skip)
     {
-        ses.data += va("skipped %s\n", poses[f.at].key);
+        ses.data += va("skipped %s\n", poses[order.first + f.at].key);
         f.skipped++;
         f.at++;
         menuui::uiSound(menuui::UiSound::Adjust);
         return;
     }
-    f.capturing = true;
-    f.since     = cl.time;
-    ses.data += va("pose %d %s %s\n", f.at + 1, poses[f.at].key, poses[f.at].name);
+    f.capturing   = true;
+    f.since       = cl.time;
+    const Pose& p = poses[order.first + f.at];
+    ses.data += va("pose %d %s %s\n", f.at + 1, p.key, p.name);
     menuui::uiSound(menuui::UiSound::Select);
 }
 
@@ -362,10 +376,10 @@ void testCheckFile()
         }
     }
     fclose(f);
-    T.tally.check(posesSeen == poseCount - 1 && skips == 1,
+    T.tally.check(posesSeen == fullCount - 1 && skips == 1,
                   testName,
-                  va("%d poses and %d skipped in the file, not %d and 1", posesSeen, skips, poseCount - 1));
-    for (int i = 0; i < poseCount; i++)
+                  va("%d poses and %d skipped in the file, not %d and 1", posesSeen, skips, fullCount - 1));
+    for (int i = 0; i < fullCount; i++)
     {
         if (i == testSkip)
         {
@@ -460,6 +474,10 @@ void poserec_f()
         return;
     }
     stop(nullptr);
+    // (vr_poserec [here] [back]: back, the short list for lying on the back and a sit-up; liedown2)
+    const bool back = (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "back")) ||
+                      (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "back"));
+    order           = back ? Order{fullCount, poseCount - fullCount} : Order{};
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "here"))
     {
         if (cls.state != ca_connected || !sv.active)
@@ -489,7 +507,7 @@ void test_f()
     }
     test       = Test{};
     test.phase = 0;
-    Con_Printf("%s: %d poses\n", testName, poseCount);
+    Con_Printf("%s: %d poses\n", testName, fullCount);
     Cbuf_InsertText("vr_poserec\n");
 }
 
