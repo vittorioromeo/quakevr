@@ -25,6 +25,7 @@ Flat-screen or VR: wall jump off the stack of crates a few times: each kick shov
 Flat-screen: cut the Beat 4 Tarzan rope while climbing it in vrropesdemo, swing down and jump off onto the lower platform, then grab one of the Beat 5 monkey bars — the Tarzan swing works and no previously cut rope stays carried by or visually attached to either hand. {tags:flatscreen} {test:vrropesdemo}
 Flat-screen or VR: with your own config (not a fresh one), force grab a loose bayonet (flat-screen: mouse 4) a few times from different sides: it lands in the fist by its handle every time, blade up past the index finger, no gap between the handle and the fingers; then stab the training dummy with it (flat-screen: V): the dummy board names a loose blade's jab, not a punch. {tags:vr,flatscreen,weapons} {test:bayonet_throw}
 Flat-screen: pick up a loose bayonet (E or H) and press V at a grunt, then at the training dummy, near and from a step away: each thrust sounds like a blade (not the fist's thud) and the bayonet stays in; the left button's swing with it is a slash that cuts, not a punch {tags:flatscreen,weapons} {test:bayonet3}
+VR: hold a loose bayonet and stab a grunt point first: it sticks in him; sweep it across him: it cuts (blood, a blade's sound); thrust it with the blade turned back along your arm: only a weak blunt knock, never a stab. {tags:vr,weapons} {test:blades}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
