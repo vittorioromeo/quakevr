@@ -3338,6 +3338,7 @@ struct FlatTest
     bool poseShots{false};
     bool toolgun{
         false}; // (tworope) `vr_rope_flat_test strung|strungpole toolgun`: strung by toolgunStrung (the two-point tiles')
+    bool  strungChain{false}; // (twochain) `vr_rope_flat_test strungchain [toolgun]`: the strung run on a chain
     bool  wall{false}; // (ropes8e) `vr_rope_flat_test wall`: vr_flat_rope 0, walked into the pole: stopped by its boxes
     float flatRopeWas{1.f};           // (ropes8e) vr_flat_rope before it (put back at the end)
     glm::vec3 wallDir{1.f, 0.f, 0.f}; // (ropes8e) the way he walks into it (level)
@@ -4549,7 +4550,11 @@ void flatTestFrame()
         {
             const float high = t.pole ? flatPoleHeight : flatStrungHeight;
             const glm::vec3 a = flatTestRope + glm::vec3{-200.f, 0.f, high}, b = flatTestRope + glm::vec3{200.f, 0.f, high};
-            edict_t* e = box3d::spawnClass(t.pole ? "vr_pole" : "vr_rope", a, glm::vec3{0.f});
+            edict_t* e = box3d::spawnClass(t.pole          ? "vr_pole"
+                                           : t.strungChain ? "vr_chain"
+                                                           : "vr_rope",
+                                           a,
+                                           glm::vec3{0.f});
             if (!e)
             {
                 t.tally.check(false, flatTestName, "the rope made");
@@ -5067,13 +5072,15 @@ void flatTest_f()
         flatTest.flatRopeWas = vr_flat_rope.value;
         Cvar_SetValueQuick(&vr_flat_rope, 0.f);
     }
-    flatTest.shots     = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shots");
-    flatTest.poseShots = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "pose");
-    flatTest.toolgun   = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(Cmd_Argc() - 1), "toolgun");
-    flatTest.chain     = !ZA_STRCMP(mode, "chain");
-    flatTest.stage = !ZA_STRCMP(mode, "strung") || !ZA_STRCMP(mode, "strungpole") || flatTest.side || flatTest.crouchDrop
-                         ? 20
-                         : 1;
+    flatTest.shots       = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shots");
+    flatTest.poseShots   = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "pose");
+    flatTest.toolgun     = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(Cmd_Argc() - 1), "toolgun");
+    flatTest.chain       = !ZA_STRCMP(mode, "chain");
+    flatTest.strungChain = !ZA_STRCMP(mode, "strungchain");
+    flatTest.stage       = !ZA_STRCMP(mode, "strung") || !ZA_STRCMP(mode, "strungpole") || flatTest.strungChain ||
+                                   flatTest.side || flatTest.crouchDrop
+                               ? 20
+                               : 1;
     // (ropeclimb3c) the posed hands checked every frame on it (flatPoseSample) in the hand-over-hand runs
     // (not with `pose`: the frame drawn after each screenshot poses the arms off the rope, the shot's hitch; the shots wait it out)
     flatTest.bar        = flatTest.stage == 20; // (ropeclimb3d)

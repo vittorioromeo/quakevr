@@ -6,7 +6,7 @@
 #         another tile; the map loaded again: both back from the companion file, then removed
 #   flat  the same in flat-screen play (-flatscreenmode; +attack the trigger)
 #   climb the ropes strung as the two-point tiles string them (climbrope::toolgunStrung), climbed and hung from:
-#         flat-screen `vr_rope_flat_test strung toolgun` and `strungpole toolgun` (jumped up to, a monkey traverse along
+#         flat-screen `vr_rope_flat_test strung toolgun`, `strungpole toolgun` and (twochain) `strungchain toolgun` (jumped up to, a monkey traverse along
 #         it, dropped from) and the mock headset's monkey_drop and pole_monkey plays (climb/rope_climb_test.sh's)
 # Each run ends on its verdict line; the summary prints them.
 AGENT=${1:?agent}; shift
@@ -32,7 +32,7 @@ for mode in $MODES; do
             -Filter "$T: [0-9]+ passed|$T: FAIL" -QuitOn "$T: [0-9]+ passed" -Timeout 180
         ;;
     climb)
-        for m in strung strungpole; do
+        for m in strung strungpole strungchain; do
             bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Script "vr_rope_spawn_slack 0.02;map vrropes;vr_rope_flat_test $m toolgun" \
                 -Filter "vr_rope_flat_test" -QuitOn "vr_rope_flat_test: [0-9]+ passed" -Timeout 120 |
                 grep "vr_rope_flat_test: \(FAIL\|PASS\|[0-9]* passed\)"
