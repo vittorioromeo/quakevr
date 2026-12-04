@@ -12,6 +12,10 @@
 [New: not yet sorted]
 
 # Session: Flat-screen
+Flat-screen or VR: walk through the grass and watch the blades beside your path (or Debug > Grass: Walker Crossing from aside): they bend and spring back smoothly every frame, no stepping or "low fps" look; a pushed blade leans over from its root, not only its tip. {tags:vr,flatscreen} {test:grass_e1m1}
+Flat-screen or VR: stand still in the grass and look down: the tufts under your feet lie nearly flat, splayed out from their roots (not through the floor); walk off and they spring back up (Tunables > Graphics > Grass: Crush Flatness / Crush Radius / Bend From the Root). {tags:vr,flatscreen} {test:grass_e1m4}
+Flat-screen or VR: look at the crate standing on the grass: the grass under it lies nearly flat and the blades round its edge bend away; a monster standing or a body lying in the grass presses it flat too. {tags:vr,flatscreen} {test:grass_e1m4}
+Flat-screen or VR: e1m4's mossy rock floor (the wizard set's ground) now grows grass tufts like e1m1's ground; the vine-covered floor under the water still does not. {tags:vr,flatscreen} {test:grass_e1m4}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
