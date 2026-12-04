@@ -19,6 +19,7 @@
 #include "decls/weapons.h"
 #include "gview/vr_carry.h"
 #include "../vr/tunables/vr_tunables_misc_p.hpp"
+#include "../vr/vr_axestick.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
 
@@ -3602,7 +3603,14 @@ void VR_Carry_Throw (Ent self, Ent xBox, glm::vec3 v)
 	// if(vlen(v) > VR_THROW_MISSILE_SPEED * VR_Thrown_Lenient(xBox))
 	t0 = QI (qbi::vlen (v));
 	F (OFS_RETURN) = qc::VR_Thrown_Lenient (xBox);
-	if (QF (t0) > (G->VR_THROW_MISSILE_SPEED_ * F (OFS_RETURN)))
+	const bool missile = QF (t0) > (G->VR_THROW_MISSILE_SPEED_ * F (OFS_RETURN));
+	// bayothrow (his VR note 2026-12-04 17:11: a thrown loose bayonet stuck in nothing): a blade carried as a prop (an
+	// engine blade: the loose bayonet) is thrown as a weapon is (CreateThrownWeapon): its thrower's however fast it
+	// leaves the hand, so its point may stick (vr_axestick.cpp beforeStep looks only at a player's throws; under
+	// VR_THROW_MISSILE_SPEED, 6.4 m/s, it was the world's and never looked at, a dagger thrown alike sticking) and its
+	// hits hurt by their speed. The missile speed starts only its grace sparing the thrower, as a weapon's.
+	const bool blade = !missile && qbi::vlen (v) > 0.0f && qvr::axestick::bladeHow (xBox.ed ()) > 0;
+	if (missile || blade)
 	{
 		// xBox.throwhit = QVR_THROWHIT_NEVER_HIT;
 		xBox.set (&qfields::throwhit, 0.0f);
@@ -3631,7 +3639,10 @@ void VR_Carry_Throw (Ent self, Ent xBox, glm::vec3 v)
 		// xBox.vr_letgo_fall = 0;
 		xBox.set (&qfields::vr_letgo_fall, 0.0f);
 		// VR_Throw_SelfStart(xBox, self); // (it spares you only for vr_throw_self_grace)
-		qc::VR_Throw_SelfStart (xBox, self);
+		if (missile)
+			qc::VR_Throw_SelfStart (xBox, self);
+		else
+			xBox.set (&qfields::vr_throw_self, 0.0f);
 		// };
 		return;
 	}
