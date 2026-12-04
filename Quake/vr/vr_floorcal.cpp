@@ -398,9 +398,11 @@ void drawPanel(const TrackingState& t, Shape shape)
     const char* leave = ses.inSetup ? "pause" : "cancel";
     if (!ses.confirming)
     {
-        text +=
-            "Hold a trigger and touch the floor\nwith that controller (tip, ring or side).\nRub or tap it a moment, "
-            "then let go.\n\n";
+        // (the author, 2026-12-04: "You have to hold the trigger before getting to the floor. So that should be
+        // explicitly mentioned"; the figure in front shows it: caldemo::Demo::Floor)
+        text += "1. Squeeze a trigger and keep holding it.\n"
+                "2. Still holding it, touch the floor with\n   that controller (tip, ring or side).\n"
+                "3. Rub or tap the floor a moment,\n   then let go of the trigger.\n\n";
         if (ses.hand >= 0)
         {
             text += va("touching... %.1f cm over the floor now\n",
