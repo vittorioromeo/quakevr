@@ -2762,6 +2762,211 @@ void testElbow_f()
     etest.phase = 0;
 }
 
+// vr_rigstudio_test_armradius (armradius; any armed subject: vr_rigstudio monster_vr_enforcer): what
+// vr_agarms_arm_radius moves on the subject: held in its Aim key then its Carry key (those its class has), each with
+// the setting 1 (AD's knights' upper arm radius corrected only) then 2 (every kind's: the default since armradius),
+// both arms' elbows measured once still (12 frames under 0.02 units, at most 600): each elbow over its shoulder in the
+// chest's space (x forward, y left, z up), off its pole, its hand's reach miss, the torso clearance and the IK stretch;
+// a screenshot at each. Then each pose's change per arm (1 -> 2). The keys and the setting put back exactly. Ends on
+// "rigstudio armradius: N passed, M failed".
+struct ArmRadiusTest
+{
+    int         phase{-1}; // -1 off; 0 waits for the subject; 1 a step settling
+    int         step{0}, steps{0};
+    int         pose[4]{}, radius[4]{};
+    int         code[2]{-1, -1};
+    agpose::Key key0[2];
+    float       radius0{2.f};
+    int         frames{0}, still{0};
+    bool        have{false};
+    glm::vec3   last[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3   elbow[4][2]{};
+    float       pole[4][2]{};
+    int         passed{0}, failed{0};
+};
+ArmRadiusTest artest; // seat-shared: a flat-screen studio test (the studio opens in no seat but the first)
+
+void arCheck(const char* what, bool ok, const char* text)
+{
+    Con_Printf("rigstudio armradius: %s: %s: %s\n", what, text, ok ? "PASS" : "FAIL");
+    (ok ? artest.passed : artest.failed)++;
+}
+
+[[nodiscard]] glm::vec3 elbowInChest(int s)
+{
+    const agarms::Placed& P = st.note.placed;
+    return glm::inverse(glm::normalize(P.chest.rot)) * (P.elbow[s] - P.shoulder[s]);
+}
+
+void arBegin(int i)
+{
+    st.pdPose = artest.pose[i];
+    Cvar_SetValueQuick(&vr_agarms_arm_radius, static_cast<float>(artest.radius[i]));
+    artest.step   = i;
+    artest.phase  = 1;
+    artest.frames = artest.still = 0;
+    artest.have                  = false;
+}
+
+void armRadiusTestTick()
+{
+    if (artest.phase < 0 || !st.open)
+    {
+        return;
+    }
+    if (artest.phase == 0)
+    {
+        if (!noteNow() || st.subjKind < 0 || st.subjClass < 0)
+        {
+            if (++artest.frames > 900)
+            {
+                arCheck("subject", false, "no armed subject");
+                qvr::testkit::verdict("rigstudio armradius", artest.passed, artest.failed);
+                artest.phase = -1;
+            }
+            return;
+        }
+        if (st.tool != Tool::PoseKeys || st.lastTool != Tool::PoseKeys || !st.aim.on)
+        {
+            st.tool         = Tool::PoseKeys;
+            st.pdFollow     = true;
+            st.aim.on       = true;
+            st.aim.selected = false;
+            st.pdPose       = agpose::Aim;
+            return;
+        }
+        int       poses[agpose::NumPoses];
+        const int np      = agpose::posesOf(st.subjClass, poses, agpose::NumPoses);
+        const int want[2] = {agpose::Aim, agpose::Carry};
+        artest.steps      = 0;
+        for (int w = 0; w < 2; w++)
+        {
+            bool has = false;
+            for (int i = 0; i < np; i++)
+            {
+                has = has || poses[i] == want[w];
+            }
+            artest.code[w] = has ? agpose::code(st.subjKind, st.subjClass, want[w], 0) : -1;
+            if (has)
+            {
+                artest.key0[w] = agpose::value(artest.code[w]);
+                for (int r = 1; r <= 2; r++)
+                {
+                    artest.pose[artest.steps]   = want[w];
+                    artest.radius[artest.steps] = r;
+                    artest.steps++;
+                }
+            }
+        }
+        artest.radius0 = vr_agarms_arm_radius.value;
+        Con_Printf("rigstudio armradius: subject %s, %s\n", agpose::kindName(st.subjKind), agpose::className(st.subjClass));
+        Cbuf_AddText("vr_agarms_info\n");
+        if (artest.steps == 0)
+        {
+            arCheck("poses", false, "its class has no Aim or Carry key");
+            qvr::testkit::verdict("rigstudio armradius", artest.passed, artest.failed);
+            artest.phase = -1;
+            return;
+        }
+        arBegin(0);
+        return;
+    }
+    if (!noteNow())
+    {
+        return;
+    }
+    const glm::vec3 p[2] = {elbowInChest(0), elbowInChest(1)};
+    artest.frames++;
+    const bool steady = artest.have && glm::length(p[0] - artest.last[0]) <= 0.02f &&
+                        glm::length(p[1] - artest.last[1]) <= 0.02f;
+    artest.still      = steady ? artest.still + 1 : 0;
+    artest.last[0]    = p[0];
+    artest.last[1]    = p[1];
+    artest.have       = true;
+    if (artest.still < 12 && artest.frames <= 600)
+    {
+        return;
+    }
+    const int             i = artest.step;
+    const agarms::Placed& P = st.note.placed;
+    for (int s = 0; s < 2; s++)
+    {
+        artest.elbow[i][s] = p[s];
+        artest.pole[i][s]  = P.poleOff[s];
+    }
+    char text[400];
+    q_snprintf(text,
+               sizeof(text),
+               "R elbow (%.2f %.2f %.2f) %.0f deg off its pole, reach %.2f clear %.2f stretch %.3f | L elbow (%.2f %.2f %.2f) "
+               "%.0f deg, reach %.2f clear %.2f stretch %.3f | still after %d frames",
+               p[0].x,
+               p[0].y,
+               p[0].z,
+               P.poleOff[0],
+               P.reach[0],
+               P.cleared[0],
+               P.stretch[0],
+               p[1].x,
+               p[1].y,
+               p[1].z,
+               P.poleOff[1],
+               P.reach[1],
+               P.cleared[1],
+               P.stretch[1],
+               artest.frames);
+    char what[80];
+    q_snprintf(what, sizeof(what), "%s, radius %d", artest.pose[i] == agpose::Aim ? "Aim" : "Carry", artest.radius[i]);
+    arCheck(what, artest.frames <= 600, text);
+    Cbuf_AddText("screenshot\n");
+    if (i + 1 < artest.steps)
+    {
+        arBegin(i + 1);
+        return;
+    }
+    for (int j = 0; j + 1 < artest.steps; j += 2)
+    {
+        for (int s = 0; s < 2; s++)
+        {
+            const glm::vec3 d = artest.elbow[j + 1][s] - artest.elbow[j][s];
+            Con_Printf("rigstudio armradius: %s %s %s elbow 1 -> 2: moved %.2f (x %+.2f y %+.2f z %+.2f), pole %.0f -> %.0f deg\n",
+                       agpose::kindName(st.subjKind),
+                       artest.pose[j] == agpose::Aim ? "Aim" : "Carry",
+                       s == 0 ? "right" : "left",
+                       glm::length(d),
+                       d.x,
+                       d.y,
+                       d.z,
+                       artest.pole[j][s],
+                       artest.pole[j + 1][s]);
+        }
+    }
+    Cvar_SetValueQuick(&vr_agarms_arm_radius, artest.radius0);
+    bool same = vr_agarms_arm_radius.value == artest.radius0;
+    for (int w = 0; w < 2; w++)
+    {
+        if (artest.code[w] >= 0)
+        {
+            const agpose::Key k = agpose::value(artest.code[w]);
+            same                = same && !ZA_MEMCMP(&k, &artest.key0[w], sizeof(k));
+        }
+    }
+    arCheck("the keys and the setting as they were", same, "Aim's and Carry's keys and vr_agarms_arm_radius untouched");
+    qvr::testkit::verdict("rigstudio armradius", artest.passed, artest.failed);
+    artest.phase = -1;
+}
+
+void testArmRadius_f()
+{
+    if (!st.open)
+    {
+        Con_Printf("rigstudio armradius: the studio is not open (flat-screen only: -flatscreenmode)\n");
+        qvr::testkit::verdict("rigstudio armradius", 0, 1);
+        return;
+    }
+    artest       = ArmRadiusTest{};
+    artest.phase = 0;
+}
+
 struct OffModesStep
 {
     int pose;
@@ -4638,6 +4843,7 @@ void init()
     Cmd_AddCommand("vr_rigstudio_test_posekeys", testPoseKeys_f);
     Cmd_AddCommand("vr_rigstudio_test_offhand", testOffHand_f);
     Cmd_AddCommand("vr_rigstudio_test_xbowelbow", testElbow_f);
+    Cmd_AddCommand("vr_rigstudio_test_armradius", testArmRadius_f);
     Cmd_AddCommand("vr_rigstudio_test_offmodes", testOffModes_f);
     Cmd_AddCommand("vr_rigstudio_test_stretch", testStretch_f);
     Cmd_AddCommand("vr_rigstudio_test_typing", testTyping_f);
@@ -4901,6 +5107,7 @@ void clientFrame()
     pkTestTick();
     offTestTick();
     elbowTestTick();
+    armRadiusTestTick();
     offModesTestTick();
     stretchTestTick();
     typingTestTick();
