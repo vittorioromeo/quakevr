@@ -925,6 +925,12 @@ za::Vector<Item> pageDebugTests()
             .help("vr_flatladder_test (-flatscreenmode only; loads vrtutorial): its lesson 3 rung ladder walked into and "
                   "climbed over the top, backed onto from its top and climbed down, down looking down, pushed off with "
                   "jump; and a plain wall, single ledges and stairs walked into: no ladder (flatladder: lines and a verdict)."),
+        command("Flat Lookout Ladder", "map vrstart; wait60; vr_flatladder_test")
+            .help("vr_flatladder_test on vrstart (-flatscreenmode only): the lookout's ladder up and over, down from its "
+                  "top, down looking down, pushed off: every hand hold on a rung, never the tower's beams behind it."),
+        command("Flat Lookout Rope", "map vrstart; wait60; vr_lookout_test")
+            .help("vr_lookout_test (-flatscreenmode only; loads vrstart): a toolgun rope under the lookout's beam hangs "
+                  "from it to the ground; walked into, climbed, jumped off its top onto the deck (lookoutrope: verdict)."),
         command("Flat Ledges", "vr_flatmove_test 9")
             .help("vr_flatmove_test 9 (-flatscreenmode only, floating at the surface): the spots within 512 units where "
                   "Quake's jump out of the water lifts you, with the yaw that faces the ledge (flatmove: ledge lines)."),
