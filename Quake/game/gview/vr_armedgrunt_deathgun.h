@@ -17,11 +17,25 @@ struct qgv_vr_armedgrunt_deathgun
 	int _62[554];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
-	int _618[4060];
+	int _618[15];
+	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
+	int _634[274];
+	float cVR_Forcegrab_AfterFoe; // 908
+	int _909[572];
+	float cvarh_vr_ad_widowmaker_refire; // 1481
+	int _1482[1034];
+	float cvarh_vr_flaregun_cooldown; // 2516
+	int _2517[518];
+	float cvarh_vr_nailpistol_cooldown; // 3035
+	int _3036[314];
+	float cvarh_vr_revolver_cooldown; // 3350
+	int _3351[1327];
 	glm::vec3 vr_ag_rf_dir; // 4678
 	int _4681[1460];
 	float forcegrabCatching; // 6141
-	int _6142[5907];
+	int _6142[349];
+	float VR_BASH_GAP_; // 6491
+	int _6492[5557];
 	game::Fn HeadThink; // 12049
 	int _12050[6227];
 	float vr_hl_blast_depth; // 18277

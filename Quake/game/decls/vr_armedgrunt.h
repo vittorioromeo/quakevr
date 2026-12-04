@@ -317,6 +317,13 @@ struct DeathGunStats
 	float lastOff; // deg the last last shot was off its killer
 	float mostOff; // deg the wildest
 	char lastWhy[64]; // why the last drop at once, or the last let-go
+	// deathrof: its gun's refire kept
+	int gaps; // last shots fired after an earlier shot of the same gun (a gap measured)
+	int tooFast; // ... sooner than its gun's refire after it
+	int slowed; // last shots put off to its gun's refire (deathgun's random gap alone, as before, sooner)
+	float leastRatio; // the shortest gap measured over its gun's refire (0 none yet)
+	float lastRefire; // s: the last last shot's gun's refire
+	int capped; // holds whose last shots were cut to the rounds in its clip
 };
 extern DeathGunStats deathgunStats;
 extern bool agDyingShot; // a last shot being fired (VR_AG_ShootProp: no friend hold)

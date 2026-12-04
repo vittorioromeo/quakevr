@@ -12,13 +12,15 @@
 // With vr_agrunt_deathgun_shots_chance it squeezes off 1..vr_agrunt_deathgun_shots last shots as it falls: its gun's own
 // shot (VR_AG_ShootProp, its clip spent, its damage on its account as any), its muzzle where its falling arm points
 // pulled part way to its killer (less each shot), then off by up to vr_agrunt_deathgun_wild deg (half again wilder each
-// shot). No aim drive on the ragdoll (no correction), no friend hold (desperate: it hits other monsters too).
+// shot). No aim drive on the ragdoll (no correction), no friend hold (desperate: it hits other monsters too). Never
+// faster than its gun fires in your hand, never more than its clip holds (deathrof: Refire, ShotGap).
 // A second weapon in its other hand drops at once (the off hand lets go first: the dying ragdoll holds no second grip).
 // Server-side, from the game's random: the same in SP and MP, the same with the seed.
 #include "game_rt.h"
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
+#include "decls/vr_ad.h"
 #include "decls/vr.h"
 #include "decls/vr_wpnholster.h"
 #include "decls/weapons.h"
@@ -92,6 +94,83 @@ const char* SuddenWhy (Ent g, Ent p)
 		return "held still";
 	}
 	return nullptr;
+}
+
+// deathrof (his words 2026-12-04: "I still like the random shots and I like that they have inconsistent firing rates, but
+// they should not exceed the maximum firing rate of the weapon. They should still respect the rules of the weapon."):
+// the least time from a shot of its gun to the next, as the same gun's in your hand (weapons.cpp's attack_finished for
+// it, no rune; the nailguns', thunderbolt's and laser cannon's frames 0.1 s; the burst rifle's rounds at most its
+// rounds a cycle).
+float Refire (Ent g, Ent p)
+{
+	QCPP_VM ();
+	const float wid = E (p)->weapon;
+	const float iv = qc::VR_AG_FireInterval (g, p); // (the plasma gun's; the thunderbolt's plasma balls)
+	if (iv > 0.0f)
+	{
+		return iv;
+	}
+	switch ((int)wid)
+	{
+		case 4: // WID_SHOTGUN
+			return 0.5f;
+		case 5: // WID_SUPER_SHOTGUN (AD's widowmaker its own)
+			return qc::AD_Widowmaker (g, E (p)->weaponinst) != 0.0f
+			           ? qbi::max_ (0.02f, qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_refire))
+			           : 0.7f;
+		case 6: // WID_NAILGUN
+		case 7: // WID_SUPER_NAILGUN
+		case 11: // WID_LIGHTNING
+		case 12: // WID_LASER_CANNON
+			return 0.1f;
+		case 8: // WID_GRENADE_LAUNCHER
+		case 9: // WID_PROXIMITY_GUN
+			return 0.6f;
+		case 10: // WID_ROCKET_LAUNCHER
+			return 0.8f;
+		case 15: // WID_GRUNTGUN: VR_BURST_ROUNDS rounds VR_BURST_INTERVAL apart, a burst each VR_BURST_CYCLE
+			return qbi::max_ (G->VR_BASH_GAP_,
+			                  G->cVR_Forcegrab_AfterFoe / qbi::max_ (1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+		case 16: // WID_ENFRIFLE
+			return 0.3f;
+		case 29: // WID_NAILPISTOL
+			return qbi::max_ (0.02f, qbi::cvar_hget (G->cvarh_vr_nailpistol_cooldown));
+		case 30: // WID_FLAREGUN
+			return qbi::max_ (0.05f, qbi::cvar_hget (G->cvarh_vr_flaregun_cooldown));
+		case 31: // WID_REVOLVER
+			return qbi::max_ (0.05f, qbi::cvar_hget (G->cvarh_vr_revolver_cooldown));
+		default:
+			break;
+	}
+	if (wid >= 20.0f && wid <= 28.0f) // (AD's soldiers' guns: their refire, a stream's rate)
+	{
+		const char* const what = qc::VR_AG_Stream (wid) != 0.0f ? "rate" : "refire";
+		return qbi::max_ (0.05f, qc::VR_ADGun_Value (wid, game::Str::engine (what)));
+	}
+	return kShotGap;
+}
+
+// s from a last shot to its next: its gun's refire (deathgun's kShotGap if that is longer) plus up to kShotGapSpread at
+// random (its uneven pace kept: before deathrof kShotGap plus the same random, sooner than a slow gun's refire). `more`:
+// a shot to come (deathgunStats.slowed counts only those).
+float ShotGap (Ent g, Ent p, bool more)
+{
+	QCPP_VM ();
+	const float r = qbi::random () * kShotGapSpread;
+	const float rf = Refire (g, p);
+	if (more && kShotGap + r < rf - 0.001f)
+	{
+		qc::deathgunStats.slowed++;
+	}
+	return qbi::max_ (kShotGap, rf) + r;
+}
+
+// Its first last shot: no sooner than its gun's refire after the gun's last shot as it lived (.vr_ag_kick_at).
+float FirstShotAt (Ent g, Ent p, float at)
+{
+	QCPP_VM ();
+	const float last = E (p)->vr_ag_kick_at;
+	return last > 0.0f ? qbi::max_ (at, last + Refire (g, p)) : at;
 }
 
 // Its weapon fires its last shots (not a melee weapon, the grapple or the tool gun; loaded, or a replacement's own).
@@ -175,6 +254,10 @@ void LastShot (Ent g, Ent p)
 	const float i = E (g)->vr_ag_dg_fired;
 	const float w = 0.5f / (1.0f + i); // (its killer's pull: half at first, less each shot)
 	glm::vec3 dir = qbi::normalize (fw * (1.0f - w) + to * w);
+	if (qbi::vlen (dir) < 0.5f) // (its arm pointing right away from its killer, the first shot's half pull: zero, which
+	{ // VR_AG_ShootProp takes for no direction and aims at its target: its arm's own instead)
+		dir = fw;
+	}
 	const float wild = qbi::max_ (0.0f, qvr::vr_agrunt_deathgun_wild.value) * (1.0f + 0.5f * i);
 	if (wild > 0.0f)
 	{
@@ -185,6 +268,7 @@ void LastShot (Ent g, Ent p)
 		dir = G->v_forward;
 	}
 	const float before = G->vr_ag_shots_fired;
+	const float lastAt = E (p)->vr_ag_kick_at; // (its gun's last shot: deathrof's measure)
 	const Ent oldself = G->self;
 	G->vr_ag_rf_dir = dir;
 	G->self = g;
@@ -195,11 +279,23 @@ void LastShot (Ent g, Ent p)
 	G->vr_ag_rf_dir = glm::vec3 (0.0f);
 	g.set (&qfields::vr_ag_dg_fired, i + 1.0f);
 	g.set (&qfields::vr_ag_dg_shots, E (g)->vr_ag_dg_shots - 1.0f);
-	g.set (&qfields::vr_ag_dg_next, G->time + kShotGap + qbi::random () * kShotGapSpread);
+	g.set (&qfields::vr_ag_dg_next, G->time + ShotGap (g, p, E (g)->vr_ag_dg_shots > 0.0f && Shoots (p)));
 	const float dc = qdot (dir, to);
 	const float off = bi::atan2 (qbi::vlen (dir - to * dc), dc) * 57.2957802f;
 	if (G->vr_ag_shots_fired > before)
 	{
+		const float rf = Refire (g, p);
+		qc::deathgunStats.lastRefire = rf;
+		if (lastAt > 0.0f && rf > 0.0f)
+		{
+			const float ratio = (G->time - lastAt) / rf;
+			qc::deathgunStats.gaps++;
+			qc::deathgunStats.tooFast += ratio < 0.99f ? 1 : 0; // (a frame's float rounding aside)
+			if (qc::deathgunStats.leastRatio <= 0.0f || ratio < qc::deathgunStats.leastRatio)
+			{
+				qc::deathgunStats.leastRatio = ratio;
+			}
+		}
 		qc::deathgunStats.shots++;
 		qc::deathgunStats.lastOff = off;
 		qc::deathgunStats.mostOff = qbi::max_ (qc::deathgunStats.mostOff, off);
@@ -290,9 +386,18 @@ bool VR_AG_DeathGunBegin (Ent g)
 	{
 		const float most = qbi::max_ (1.0f, qbi::floor (qvr::vr_agrunt_deathgun_shots.value));
 		shots = qbi::min_ (most, 1.0f + qbi::floor (qbi::random () * most));
-		const float first = G->time + kFirstShot + qbi::random () * kFirstSpread;
+		// (deathrof: never more than its clip holds; the super shotgun's shot two shells, as yours, a flamer's two rounds)
+		const float perShot = E (p)->weapon == 5.0f || qc::VR_AG_Stream (E (p)->weapon) != 0.0f ? 2.0f : 1.0f;
+		const float inClip = qbi::max_ (1.0f, qbi::floor (E (E (p)->weaponinst)->wi_clip / perShot));
+		if (E (p)->vr_ag_native == 0.0f && shots > inClip)
+		{
+			shots = inClip;
+			deathgunStats.capped++;
+		}
+		const float first = FirstShotAt (g, p, G->time + kFirstShot + qbi::random () * kFirstSpread);
 		g.set (&qfields::vr_ag_dg_next, first);
-		until = qbi::max_ (until, first + shots * (kShotGap + kShotGapSpread) + 0.1f); // (its shots before it lets go)
+		const float gap = qbi::max_ (kShotGap, Refire (g, p)) + kShotGapSpread; // (ShotGap's longest)
+		until = qbi::max_ (until, first + shots * gap + 0.1f); // (its shots before it lets go)
 	}
 	g.set (&qfields::vr_ag_dg_since, G->time);
 	g.set (&qfields::vr_ag_dg_until, until);
