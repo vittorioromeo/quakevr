@@ -21074,6 +21074,30 @@ uplighting, flickering torches/braziers, cool high girder rim light, and subtle 
   rope/chain/pole entities on server & client; live dagger slash cut Beat 3 doorway ropes cleanly; all 5 beats visually
   inspected in `scratch/vrropesdemo_views.png`.
 
+## vrropesdemopolish: Volcanic Foundry architectural, lighting & atmospheric polish (branch agent/vrropesdemopolish, 2026-12-04)
+
+High-craft visual polish pass on `Misc/quakevr/make_vrropesdemo_map.py` (recompiled `quakevr/maps/vrropesdemo.map/.bsp/.lit/.lux`,
+71 worldspawn + 1044 `func_detail` brushes, 115 entities) strictly preserving all gameplay geometry, player start, pedestal
+reachability, and all 9 grabbable rope/chain/pole coordinates & lengths:
+- **Material & color-temperature overhaul:** Switched structural masonry from bright `stone1_5`/`wbrick1_4` to dark weathered
+  basalt/slate/iron (`stone1_3`, `wbrick1_5`, `city4_5`, `rock5_1`, `metal2_4`, `metal1_5`) and tuned `*lava1` `_surface`
+  emission (`75`, `wait 1.25`) against recessed cool-blue clerestory skylights (`sfloor4_4`, `135`, `wait 0.9`) and subtle
+  volcanic charcoal haze (`fog "0.0011 0.06 0.05 0.06"`), eliminating the flat neon-red wall wash; added `ambient_drone` and
+  `ambient_suck_wind`.
+- **Vaulted ceilings & layered wall relief:** Added sloped steel roof haunches, transverse I-beams with 45° knee-braces,
+  longitudinal gantry purlins, recessed skylight wells with mullions, stepped wall buttresses, riveted steel dado/cornice
+  bands, and clamped foundry pipes across all 5 beats.
+- **Per-beat flourish & sightline fixes:** Beat 1: 3 recessed glowing smelter grates on back wall, iron lava-gutter grating
+  strips, overhead hoist winch housing. Beat 2: riveted abutment piers with corbel brackets, molten side-wall lava chutes,
+  grand chamfered transition archway. Beat 3: chamfered anvil-altar pedestal with overhead spotlight housing (`light3_1`),
+  flanking iron pilasters & ember grates, hanging iron lanterns, sculpted keystone (`wmet3_1`) doorway. Beat 4: replaced the
+  obstructive foreground portal frame with a high cantilevered overhead iron crane jib (`Z = 396..418`), pouring molten chutes,
+  recessed furnace arches, distant silhouette maintenance catwalks & hanging chains, and a spotlighted landing platform.
+  Beat 5: replaced floor-standing monkey-bar posts with an unobstructed wall-to-wall bolted overhead gantry truss, riveted
+  shrine abutment piers, and a vaulted Foundry Shrine Arch with a molten lava-fall behind an ornate 3D iron filigree grate.
+- **Verified:** 0 leaks, 0 light-in-solid warnings, 0 missing textures; `vr_rope_info` confirmed all 9 rope/chain/pole
+  entities match exact coordinates/lengths on server & client; `vr_scenario validate` -> `394 files | 0 with errors | 0 missing`;
+  all 6 views visually verified in `scratch/vrropesdemopolish_views.png`.
 ## The lookout's doorway: the rope beam on a door frame, onto the deck with no mantle (branch agent/lookout2, 2026-12-04)
 
 Follow-up to "The lookout" above. His words after trying it (2026-12-04): a wooden doorway frame on top of the tower at

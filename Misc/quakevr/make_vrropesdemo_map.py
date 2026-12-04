@@ -10,17 +10,17 @@
 #   1. Lower Foundry Chamber (z = 0) -> vertical iron vr_chain climb through an open gantry shaft
 #      up to the upper foundry catwalk (z = 224).
 #   2. Lava Gap Momentum Swing: 208-unit lava pit (z = 64) crossed via a hanging vr_chain anchored
-#      to an overhead steel I-beam girder (y = 408, z = 504, length 272).
+#      to an overhead steel I-beam girder & hoist housing (y = 408, z = 504, length 272).
 #   3. Dagger Pedestal + Backlit Rope-Cordoned Archway: weapon_dagger resting on a spotlighted iron
-#      anvil pedestal, facing a heavy iron foundry archway cordoned off by 4 taut two-point vr_ropes
-#      (anchored wall-to-wall with info_notnull targets) silhouetted against the glowing chasm beyond.
+#      anvil-altar pedestal, facing a heavy iron foundry archway cordoned off by 4 taut two-point
+#      vr_ropes (anchored wall-to-wall with info_notnull targets) silhouetted against the glowing chasm.
 #   4. Hero Smelter Chasm: cantilevered upper overlook (z = 224) over a massive lava abyss (z = -384)
 #      facing a lower landing platform (z = -128, a lethal 352-unit drop). A high horizontal two-point
 #      vr_rope (y = 944..1408, z = 312, 2.5% slack) lets the player monkey-traverse out, cut behind
 #      themselves with the dagger, and Tarzan-swing gracefully onto the lower platform unharmed.
 #   5. Final Lava Trench: twin parallel horizontal metal vr_poles (x = +-23, 46 apart, 86 above floor)
-#      mounted in iron portal brackets, monkey-barring across a final lava trench to a brazier-lit
-#      foundry shrine.
+#      suspended from an overhead bolted industrial gantry, monkey-barring across a final lava trench
+#      to a grand vaulted Foundry Shrine overlook.
 
 import argparse
 import itertools
@@ -60,19 +60,35 @@ def wad_sizes():
 
 TEXSIZE = wad_sizes()
 
-# Volcanic Foundry palette (100% official Quake 1 textures)
-WALL_BRICK = "wbrick1_4"    # 64x64: dark volcanic foundry brick/stone walls
-WALL_STONE = "stone1_5"     # 64x64: heavy lower smelter chasm stonework
-WALL_COP = "cop1_1"         # 64x64: heavy dark copper-iron wall panels
-METAL_PLATE = "metal1_1"    # 64x64: classic riveted Quake bronze-iron plates
-METAL_ALT = "metal1_2"      # 64x64: riveted iron plate variation
-METAL_DARK = "metal2_1"     # 64x64: dark studded iron (pillars, braziers, brackets)
+# Volcanic Foundry palette (100% official Quake 1 textures, dark weathered iron & basalt)
+WALL_BASALT = "stone1_3"    # 64x64: dark obsidian/basalt foundry stonework (avoids neon red wash)
+WALL_BRICK = "wbrick1_5"    # 64x64: dark weathered volcanic foundry brick
+WALL_SLATE = "city4_5"      # 64x64: dark slate-charcoal masonry
+WALL_ROCK = "rock5_1"       # 64x64: dark heavy chasm masonry
+WALL_COP = "cop1_1"         # 64x64: dark patinated copper-iron panels
+METAL_BOLT = "metal2_4"     # 64x64: dark bolted foundry iron plates
+METAL_RIVET = "metal1_4"    # 64x64: dark riveted bronze-iron plates
+METAL_STEEL = "metal1_5"    # 64x64: cool slate-blue riveted steel trim/panels
+METAL_STEEL2 = "metal1_6"   # 64x64: cool weathered steel plates
+METAL_STUD = "metal2_6"     # 64x64: dark studded iron (brackets, pipes, piers)
+METAL_DARK = "metal2_7"     # 64x64: very dark wrought iron (grates, suspension rods)
 GIRDER = "mmetal1_1"        # 64x64: heavy dark iron girders & steel I-beams
-TRIM = "metal1_3"           # 64x64: riveted iron trim & railings
+GIRDER_ALT = "mmetal1_2"    # 64x64: dark riveted beam web
+PIPE_TEX = "mmetal1_3"      # 64x64: dark corrugated vertical iron / industrial conduits
+TRIM = "metal1_3"           # 64x64: dark riveted iron trim & railings
+GRATE_WALL = "cop4_3"       # 64x64: iron furnace bars over ember glow
+SHRINE_KEY = "wmet3_1"      # 64x64: sculpted dark steel Quake foundry keystone motif
+SHRINE_FRIEZE = "metal4_2"  # 64x64: carved iron cornice frieze
 PLAT_SIDE = "plat_side1"    # 64x16: crisp industrial catwalk edge trim
-FLOOR_PLATE = "plat_top1"   # 64x64: industrial steel catwalk floor
-FLOOR_DARK = "sfloor4_2"    # 64x64: foundry floor plates
-CEIL = "ceiling5"           # 64x64: dark vaulted industrial ceiling
+FLOOR_PLATE = "plat_top2"   # 64x64: moody dark industrial steel catwalk floor
+FLOOR_HERO = "plat_top1"    # 64x64: crisp accent walkway center strip
+FLOOR_DARK = "sfloor4_2"    # 64x64: dark foundry floor plates
+FLOOR_MET = "metflor1_2"    # 64x64: heavy bolted iron dais floor
+CEIL_DARK = "mmetal1_7"     # 64x64: dark industrial ceiling deck
+CEIL_COFFER = "metal5_4"    # 64x64: dark scaled iron vault coffer
+SKYLIGHT = "sfloor4_4"      # 64x64: cool frosted foundry clerestory skylight glass
+VENT_LIGHT = "tlight05"     # 64x64: cool steel-blue overhead foundry vent fixture
+SPOT_LIGHT = "light3_1"     # 64x64: iron recessed spotlight housing
 LAVA = "*lava1"             # 64x64: glowing molten smelter lava
 
 
@@ -188,132 +204,341 @@ def entity(keys, brushes=()):
 
 
 # Common Tex instances
+T_BASALT = Tex(WALL_BASALT)
 T_BRICK = Tex(WALL_BRICK)
-T_STONE = Tex(WALL_STONE)
+T_SLATE = Tex(WALL_SLATE)
+T_ROCK = Tex(WALL_ROCK)
 T_COP = Tex(WALL_COP)
-T_METAL = Tex(METAL_PLATE)
-T_METAL_ALT = Tex(METAL_ALT)
+T_BOLT = Tex(METAL_BOLT)
+T_RIVET = Tex(METAL_RIVET)
+T_STEEL = Tex(METAL_STEEL)
+T_STEEL2 = Tex(METAL_STEEL2)
+T_STUD = Tex(METAL_STUD)
 T_DARK = Tex(METAL_DARK)
 T_GIRDER = Tex(GIRDER)
+T_GIRDER_ALT = Tex(GIRDER_ALT)
+T_PIPE = Tex(PIPE_TEX)
 T_TRIM = Tex(TRIM)
+T_GRATE_WALL = Tex(GRATE_WALL)
+T_SHRINE_KEY = Tex(SHRINE_KEY, "fit")
+T_SHRINE_FRIEZE = Tex(SHRINE_FRIEZE, "fitv")
 T_PSIDE = Tex(PLAT_SIDE, "fitv")
 T_FLOOR = Tex(FLOOR_PLATE)
+T_FLOOR_HERO = Tex(FLOOR_HERO)
 T_FLOOR_DARK = Tex(FLOOR_DARK)
-T_CEIL = Tex(CEIL)
+T_FLOOR_MET = Tex(FLOOR_MET)
+T_CEIL = Tex(CEIL_DARK)
+T_COFFER = Tex(CEIL_COFFER)
+T_SKY = Tex(SKYLIGHT, "fit")
+T_VENT = Tex(VENT_LIGHT, "fit")
+T_SPOT = Tex(SPOT_LIGHT, "fit")
 T_LAVA = Tex(LAVA)
 
-B = []  # worldspawn brushes
+B = []  # worldspawn structural sealing brushes
+D = []  # func_detail architectural & industrial relief (fast vis, crisp lightmap shadows)
 E = []  # entities
 
 
-# ---- architectural building blocks
+# ---- architectural & industrial foundry helpers
+
+def add_light(x, y, z, val, color, wait=1.0, **extra):
+    d = {"classname": "light", "origin": f"{fmt(x)} {fmt(y)} {fmt(z)}",
+         "light": str(int(val)), "wait": fmt(wait), "_color": color}
+    for k, v in extra.items():
+        d[k] = str(v)
+    E.append(entity(d))
+
 
 def i_beam_x(x0, x1, y, z0, height=32, flange_w=24, web_w=10, flange_h=6):
     """Horizontal steel I-beam spanning X from x0 to x1, centered on y, bottom at z0."""
-    B.append(box(x0, y - flange_w / 2, z0, x1, y + flange_w / 2, z0 + flange_h, T_GIRDER))
-    B.append(box(x0, y - web_w / 2, z0 + flange_h, x1, y + web_w / 2, z0 + height - flange_h, T_DARK))
-    B.append(box(x0, y - flange_w / 2, z0 + height - flange_h, x1, y + flange_w / 2, z0 + height, T_GIRDER))
+    D.append(box(x0, y - flange_w / 2, z0, x1, y + flange_w / 2, z0 + flange_h, T_GIRDER))
+    D.append(box(x0, y - web_w / 2, z0 + flange_h, x1, y + web_w / 2, z0 + height - flange_h, T_DARK))
+    D.append(box(x0, y - flange_w / 2, z0 + height - flange_h, x1, y + flange_w / 2, z0 + height, T_GIRDER))
 
 
-def anchor_bracket(x, y, z_top, drop=12):
-    """Riveted iron mounting bracket hanging down from an overhead girder to z_top - drop."""
-    B.append(box(x - 14, y - 14, z_top - 4, x + 14, y + 14, z_top, T_TRIM))
-    B.append(box(x - 8, y - 8, z_top - drop, x + 8, y + 8, z_top - 4, T_DARK))
+def i_beam_y(x, y0, y1, z0, height=24, flange_w=18, web_w=8, flange_h=5):
+    """Longitudinal steel I-beam / gantry purlin spanning Y from y0 to y1."""
+    D.append(box(x - flange_w / 2, y0, z0, x + flange_w / 2, y1, z0 + flange_h, T_GIRDER))
+    D.append(box(x - web_w / 2, y0, z0 + flange_h, x + web_w / 2, y1, z0 + height - flange_h, T_DARK))
+    D.append(box(x - flange_w / 2, y0, z0 + height - flange_h, x + flange_w / 2, y1, z0 + height, T_GIRDER))
+
+
+def knee_brace_x(x_wall, side_sign, y, z_beam, reach=48, drop=48, half_y=6):
+    """45-degree angled iron knee-brace supporting a transverse roof truss from a side wall."""
+    x_in = x_wall + side_sign * reach
+    xs = [x_wall, x_wall, x_in, x_in - side_sign * 14]
+    zs = [z_beam - drop, z_beam - drop + 18, z_beam, z_beam]
+    verts = []
+    for x, z in zip(xs, zs):
+        verts.append((x, y - half_y, z))
+        verts.append((x, y + half_y, z))
+    D.append(brush(verts, T_GIRDER, T_STEEL, T_DARK))
+
+
+def vault_haunch_y(x_wall, side_sign, y0, y1, z_ceil, width=56, drop=56):
+    """Continuous sloped steel roof haunch along a side wall to turn flat ceilings into industrial vaults."""
+    x_in = x_wall + side_sign * width
+    verts = [
+        (x_wall, y0, z_ceil), (x_wall, y1, z_ceil),
+        (x_in, y0, z_ceil), (x_in, y1, z_ceil),
+        (x_wall, y0, z_ceil - drop), (x_wall, y1, z_ceil - drop),
+    ]
+    D.append(brush(verts, T_COFFER, T_CEIL, T_COFFER))
+    # Riveted steel cornice rail along the lower edge of the haunch
+    cx0, cx1 = (x_wall, x_wall + 12) if side_sign > 0 else (x_wall - 12, x_wall)
+    D.append(box(cx0, y0, z_ceil - drop - 10, cx1, y1, z_ceil - drop, T_STEEL, T_TRIM, T_TRIM))
+
+
+def skylight_bay(cx, y0, y1, z_ceil, half_w=52, recess=14, cool_light=220, wait=0.65):
+    """Recessed overhead foundry clerestory skylight with steel frame, mullions, and cool slate-blue downlight."""
+    # Outer dark iron frame projecting down from z_ceil
+    frame_z0 = z_ceil - recess
+    D.append(box(cx - half_w - 8, y0 - 8, frame_z0, cx - half_w, y1 + 8, z_ceil, T_DARK, T_STEEL, T_STEEL))
+    D.append(box(cx + half_w, y0 - 8, frame_z0, cx + half_w + 8, y1 + 8, z_ceil, T_DARK, T_STEEL, T_STEEL))
+    D.append(box(cx - half_w, y0 - 8, frame_z0, cx + half_w, y0, z_ceil, T_DARK, T_STEEL, T_STEEL))
+    D.append(box(cx - half_w, y1, frame_z0, cx + half_w, y1 + 8, z_ceil, T_DARK, T_STEEL, T_STEEL))
+    # Glowing skylight glass panel tucked near top of frame
+    D.append(box(cx - half_w, y0, z_ceil - 4, cx + half_w, y1, z_ceil, T_DARK, T_DARK, T_SKY))
+    # Cross mullions so it reads as an industrial clerestory vent
+    D.append(box(cx - 3, y0, frame_z0 + 2, cx + 3, y1, z_ceil - 4, T_DARK))
+    mid_y = (y0 + y1) / 2
+    D.append(box(cx - half_w, mid_y - 3, frame_z0 + 2, cx + half_w, mid_y + 3, z_ceil - 4, T_DARK))
+    if cool_light > 0:
+        add_light(cx, mid_y, frame_z0 - 24, cool_light, C_COOL, wait=wait)
+
+
+def winch_housing(x, y, z_beam_bot, drop=10):
+    """Detailed industrial iron hoist winch & pulley cheek housing mounted on an overhead I-beam."""
+    # Mounting plate & side cheek flanges
+    D.append(box(x - 22, y - 16, z_beam_bot - 4, x + 22, y + 16, z_beam_bot, T_STEEL, T_TRIM, T_TRIM))
+    for sx in (-16, 16):
+        D.append(box(x + sx - 4, y - 14, z_beam_bot - drop - 10, x + sx + 4, y + 14, z_beam_bot - 4, T_BOLT, T_TRIM, T_TRIM))
+    # Winch drum + axle pin
+    D.append(box(x - 12, y - 10, z_beam_bot - drop - 4, x + 12, y + 10, z_beam_bot - 4, T_PIPE, T_DARK, T_DARK))
+    # Compact central anchor clevis right at z_beam_bot - drop
+    D.append(box(x - 6, y - 6, z_beam_bot - drop, x + 6, y + 6, z_beam_bot - 4, T_DARK))
 
 
 def pillar(x, y, z0, z1, half=16):
-    """Stepped foundry iron pillar with base plinth and top capital."""
-    B.append(box(x - half - 4, y - half - 4, z0, x + half + 4, y + half + 4, z0 + 16, T_DARK, T_TRIM))
-    B.append(box(x - half, y - half, z0 + 16, x + half, y + half, z1 - 16, T_METAL))
-    B.append(box(x - half - 4, y - half - 4, z1 - 16, x + half + 4, y + half + 4, z1, T_DARK, T_TRIM))
+    """Stepped foundry iron pillar with layered plinth base, cool steel collar, and corbelled capital."""
+    D.append(box(x - half - 6, y - half - 6, z0, x + half + 6, y + half + 6, z0 + 12, T_DARK, T_TRIM))
+    D.append(box(x - half - 3, y - half - 3, z0 + 12, x + half + 3, y + half + 3, z0 + 24, T_STEEL, T_TRIM))
+    D.append(box(x - half, y - half, z0 + 24, x + half, y + half, z1 - 24, T_BOLT))
+    # Mid-height riveted iron collar band
+    zm = (z0 + z1) // 2
+    if z1 - z0 > 120:
+        D.append(box(x - half - 2, y - half - 2, zm - 6, x + half + 2, y + half + 2, zm + 6, T_STEEL))
+    D.append(box(x - half - 3, y - half - 3, z1 - 24, x + half + 3, y + half + 3, z1 - 12, T_STEEL, T_TRIM))
+    D.append(box(x - half - 6, y - half - 6, z1 - 12, x + half + 6, y + half + 6, z1, T_DARK, T_TRIM))
 
 
-def wall_rib(x_wall, side_sign, y, z0, z1, depth=16, half_y=12):
-    """Vertical iron buttress rib projecting inward from a wall at x_wall (side_sign: +1 right, -1 left)."""
-    x0 = x_wall if side_sign > 0 else x_wall - depth
-    x1 = x_wall + depth if side_sign > 0 else x_wall
-    B.append(box(x0, y - half_y, z0, x1, y + half_y, z1, T_GIRDER, T_TRIM, T_TRIM))
+def wall_buttress(x_wall, side_sign, y, z0, z1, depth=18, half_y=12):
+    """Stepped vertical iron buttress pilaster projecting inward from x_wall (side_sign: +1 west->east, -1 east->west)."""
+    def xspan(d):
+        return (x_wall, x_wall + d) if side_sign > 0 else (x_wall - d, x_wall)
+    # Wide stepped base plinth
+    bx0, bx1 = xspan(depth + 6)
+    D.append(box(bx0, y - half_y - 4, z0, bx1, y + half_y + 4, z0 + 24, T_DARK, T_STEEL))
+    # Main buttress shaft
+    sx0, sx1 = xspan(depth)
+    D.append(box(sx0, y - half_y, z0 + 24, sx1, y + half_y, z1 - 24, T_GIRDER, T_TRIM, T_TRIM))
+    # Recessed cool-steel face strip
+    fx0, fx1 = (x_wall + depth - 2, x_wall + depth + 2) if side_sign > 0 else (x_wall - depth - 2, x_wall - depth + 2)
+    D.append(box(fx0, y - half_y // 2, z0 + 36, fx1, y + half_y // 2, z1 - 36, T_STEEL))
+    # Capital corbel
+    cx0, cx1 = xspan(depth + 6)
+    D.append(box(cx0, y - half_y - 4, z1 - 24, cx1, y + half_y + 4, z1, T_DARK, T_STEEL, T_TRIM))
 
 
-def brazier(x, y, z_floor, light_val=300):
-    """Stepped iron/stone firebowl with a flickering Quake large flame and warm glow."""
-    B.append(box(x - 16, y - 16, z_floor, x + 16, y + 16, z_floor + 8, T_DARK, T_TRIM))
-    B.append(box(x - 12, y - 12, z_floor + 8, x + 12, y + 12, z_floor + 24, T_BRICK))
-    B.append(box(x - 16, y - 16, z_floor + 24, x + 16, y + 16, z_floor + 32, T_TRIM, T_DARK))
+def wall_band_y(x_wall, side_sign, y0, y1, z0, z1, depth=6, tex=T_STEEL):
+    """Horizontal dado or cornice relief trim running along Y on a side wall."""
+    x0, x1 = (x_wall, x_wall + depth) if side_sign > 0 else (x_wall - depth, x_wall)
+    D.append(box(x0, y0, z0, x1, y1, z1, tex, T_TRIM, T_DARK))
+
+
+def wall_pipe_y(x_wall, side_sign, y0, y1, z, radius=5, clamp_step=96):
+    """Horizontal industrial foundry pipe/conduit running along Y with periodic iron clamp collars."""
+    xc = x_wall + side_sign * (radius + 4)
+    D.append(box(xc - radius, y0, z - radius, xc + radius, y1, z + radius, T_PIPE, T_STUD, T_DARK))
+    y = y0 + clamp_step // 2
+    while y < y1 - 16:
+        cx0 = min(x_wall, xc - radius - 2)
+        cx1 = max(x_wall, xc + radius + 2)
+        D.append(box(cx0, y - 4, z - radius - 2, cx1, y + 4, z + radius + 2, T_DARK, T_STEEL, T_DARK))
+        y += clamp_step
+
+
+def furnace_grate_y(y_face, face_sign, x0, x1, z0, z1, depth=18, bars=5, lava=True):
+    """Recessed glowing smelter furnace alcove on a Y-facing wall (face_sign: -1 faces south, +1 faces north)."""
+    # Backing lava slab or glowing grate inside the alcove (leaves >=6 units clear behind bars for _surface light)
+    if face_sign < 0:
+        ly0, ly1 = y_face + depth - 6, y_face + depth
+        fy0, fy1 = y_face, y_face + depth
+        by0, by1 = y_face + 1, y_face + 5
+    else:
+        ly0, ly1 = y_face - depth, y_face - depth + 6
+        fy0, fy1 = y_face - depth, y_face
+        by0, by1 = y_face - 5, y_face - 1
+    # Heavy bolted iron frame around alcove
+    D.append(box(x0 - 10, fy0, z0, x0, fy1, z1, T_BOLT, T_TRIM, T_TRIM))
+    D.append(box(x1, fy0, z0, x1 + 10, fy1, z1, T_BOLT, T_TRIM, T_TRIM))
+    D.append(box(x0 - 12, fy0, z1, x1 + 12, fy1, z1 + 14, T_GIRDER, T_STEEL, T_TRIM))
+    D.append(box(x0 - 12, fy0, z0 - 8, x1 + 12, fy1, z0, T_DARK, T_STEEL, T_DARK))
+    # Glowing core
+    B.append(box(x0, ly0, z0, x1, ly1, z1, T_LAVA if lava else T_GRATE_WALL))
+    # Physical 3D iron grate bars in front of the glow
+    span = x1 - x0
+    for i in range(1, bars + 1):
+        bx = x0 + round(span * i / (bars + 1))
+        D.append(box(bx - 3, by0, z0, bx + 3, by1, z1, T_DARK))
+    # Horizontal cross-bar across grate
+    zm = (z0 + z1) // 2
+    D.append(box(x0, by0, zm - 3, x1, by1, zm + 3, T_DARK))
+
+
+def furnace_grate_x(x_wall, side_sign, y0, y1, z0, z1, bars=4):
+    """Wall-mounted recessed furnace exhaust grate on a West/East wall (side_sign: +1 west wall, -1 east wall)."""
+    d_frame = 16
+    if side_sign > 0:
+        fx0, fx1 = x_wall, x_wall + d_frame
+        lx0, lx1 = x_wall, x_wall + 4
+        bx0, bx1 = x_wall + 10, x_wall + 14
+    else:
+        fx0, fx1 = x_wall - d_frame, x_wall
+        lx0, lx1 = x_wall - 4, x_wall
+        bx0, bx1 = x_wall - 14, x_wall - 10
+    D.append(box(fx0, y0 - 10, z0, fx1, y0, z1, T_BOLT, T_TRIM, T_TRIM))
+    D.append(box(fx0, y1, z0, fx1, y1 + 10, z1, T_BOLT, T_TRIM, T_TRIM))
+    D.append(box(fx0, y0 - 12, z1, fx1, y1 + 12, z1 + 12, T_GIRDER, T_STEEL, T_TRIM))
+    D.append(box(fx0, y0 - 12, z0 - 8, fx1, y1 + 12, z0, T_DARK, T_STEEL, T_DARK))
+    B.append(box(lx0, y0, z0, lx1, y1, z1, T_LAVA))
+    span = y1 - y0
+    for i in range(1, bars + 1):
+        by = y0 + round(span * i / (bars + 1))
+        D.append(box(bx0, by - 3, z0, bx1, by + 3, z1, T_DARK))
+    zm = (z0 + z1) // 2
+    D.append(box(bx0, y0, zm - 3, bx1, y1, zm + 3, T_DARK))
+
+
+def lava_spout_x(x_wall, side_sign, y, z_spout, z_lava, spout_reach=28, pour_w=16):
+    """Industrial iron molten-metal trough pouring a glowing vertical lava stream from a side wall."""
+    # Iron chute hood & trough projecting out from the wall
+    if side_sign > 0:
+        hx0, hx1 = x_wall, x_wall + spout_reach
+        px0, px1 = x_wall + spout_reach - 14, x_wall + spout_reach - 2
+    else:
+        hx0, hx1 = x_wall - spout_reach, x_wall
+        px0, px1 = x_wall - spout_reach + 2, x_wall - spout_reach + 14
+    hw = pour_w // 2
+    # Heavy bolted spout housing (top hood + side cheeks + lip)
+    D.append(box(hx0, y - hw - 8, z_spout + 8, hx1 + side_sign * 4 if side_sign > 0 else hx1, y + hw + 8, z_spout + 24, T_BOLT, T_STEEL, T_DARK))
+    D.append(box(hx0, y - hw - 8, z_spout - 6, hx1, y - hw, z_spout + 8, T_GIRDER))
+    D.append(box(hx0, y + hw, z_spout - 6, hx1, y + hw + 8, z_spout + 8, T_GIRDER))
+    D.append(box(hx0, y - hw - 6, z_spout - 10, hx1, y + hw + 6, z_spout - 4, T_DARK))
+    # Glowing molten stream falling into the lava pool
+    B.append(box(px0, y - hw + 2, z_lava, px1, y + hw - 2, z_spout + 4, T_LAVA))
+
+
+def brazier(x, y, z_floor, light_val=260):
+    """Stepped dark-iron firebowl with cool steel collar, flickering Quake flame, and warm golden glow."""
+    D.append(box(x - 18, y - 18, z_floor, x + 18, y + 18, z_floor + 6, T_DARK, T_STEEL))
+    D.append(box(x - 14, y - 14, z_floor + 6, x + 14, y + 14, z_floor + 12, T_BOLT, T_TRIM))
+    D.append(box(x - 10, y - 10, z_floor + 12, x + 10, y + 10, z_floor + 24, T_BASALT))
+    D.append(box(x - 16, y - 16, z_floor + 24, x + 16, y + 16, z_floor + 32, T_TRIM, T_DARK))
+    # Four corner iron prongs on the firebowl rim
+    for dx in (-14, 14):
+        for dy in (-14, 14):
+            D.append(box(x + dx - 2, y + dy - 2, z_floor + 32, x + dx + 2, y + dy + 2, z_floor + 38, T_DARK))
     E.append(entity({"classname": "light_flame_large_yellow", "origin": f"{x} {y} {z_floor + 44}",
                      "light": str(light_val)}))
-    E.append(entity({"classname": "light", "origin": f"{x} {y} {z_floor + 60}",
-                     "light": str(int(light_val * 0.9)), "wait": "1.1", "_color": "1 0.52 0.16"}))
+    E.append(entity({"classname": "light", "origin": f"{x} {y} {z_floor + 62}",
+                     "light": str(int(light_val * 0.85)), "wait": "1.2", "_color": C_FIRE}))
 
 
-def wall_torch(x, y, z, x_wall, side_sign, light_val=240):
+def wall_torch(x, y, z, x_wall, side_sign, light_val=200):
     """Iron sconce bracket + Quake small wall torch."""
     x0 = min(x, x_wall)
     x1 = max(x, x_wall)
     if x1 - x0 >= 2:
-        B.append(box(x0, y - 4, z - 12, x1, y + 4, z - 4, T_DARK))
+        D.append(box(x0, y - 4, z - 12, x1, y + 4, z - 4, T_DARK))
+        D.append(box(x_wall - 2 if side_sign < 0 else x_wall, y - 8, z - 18,
+                     x_wall if side_sign < 0 else x_wall + 2, y + 8, z + 2, T_STEEL))
     E.append(entity({"classname": "light_torch_small_walltorch", "origin": f"{x} {y} {z}",
                      "light": str(light_val)}))
     E.append(entity({"classname": "light", "origin": f"{x + side_sign * 14} {y} {z + 6}",
-                     "light": str(int(light_val * 0.85)), "wait": "1.2", "_color": "1 0.58 0.2"}))
+                     "light": str(int(light_val * 0.8)), "wait": "1.25", "_color": C_FIRE}))
+
+
+def hanging_lantern(x, y, z_ceil, z_lantern, light_val=160):
+    """Decorative iron foundry lantern suspended from the ceiling by a slender iron rod."""
+    D.append(box(x - 2, y - 2, z_lantern + 18, x + 2, y + 2, z_ceil, T_DARK))
+    D.append(box(x - 10, y - 10, z_lantern + 14, x + 10, y + 10, z_lantern + 18, T_BOLT, T_STEEL))
+    D.append(box(x - 8, y - 8, z_lantern - 10, x + 8, y + 8, z_lantern - 6, T_BOLT, T_DARK))
+    for dx in (-7, 7):
+        for dy in (-7, 7):
+            D.append(box(x + dx - 1, y + dy - 1, z_lantern - 6, x + dx + 1, y + dy + 1, z_lantern + 14, T_DARK))
+    E.append(entity({"classname": "light_flame_small_yellow", "origin": f"{x} {y} {z_lantern + 4}",
+                     "light": str(light_val)}))
 
 
 def railing_y(x, y0, y1, z_floor, height=34):
     """Industrial iron catwalk railing running along Y."""
-    B.append(box(x - 4, y0, z_floor, x + 4, y1, z_floor + 6, T_DARK, T_TRIM))  # kick curb
-    B.append(box(x - 3, y0, z_floor + height - 4, x + 3, y1, z_floor + height, T_TRIM))  # top rail
-    B.append(box(x - 2, y0, z_floor + height // 2 - 2, x + 2, y1, z_floor + height // 2 + 2, T_DARK))  # mid rail
+    D.append(box(x - 4, y0, z_floor, x + 4, y1, z_floor + 6, T_DARK, T_STEEL))
+    D.append(box(x - 3, y0, z_floor + height - 4, x + 3, y1, z_floor + height, T_TRIM))
+    D.append(box(x - 2, y0, z_floor + height // 2 - 2, x + 2, y1, z_floor + height // 2 + 2, T_DARK))
     span = y1 - y0
     steps = max(2, int(round(span / 64)))
     for i in range(steps + 1):
         py = y0 + round(span * i / steps)
-        B.append(box(x - 4, py - 3, z_floor, x + 4, py + 3, z_floor + height, T_GIRDER))
+        D.append(box(x - 4, py - 3, z_floor, x + 4, py + 3, z_floor + height, T_GIRDER))
 
 
 def railing_x(x0, x1, y, z_floor, height=34):
     """Industrial iron catwalk railing running along X."""
-    B.append(box(x0, y - 4, z_floor, x1, y + 4, z_floor + 6, T_DARK, T_TRIM))
-    B.append(box(x0, y - 3, z_floor + height - 4, x1, y + 3, z_floor + height, T_TRIM))
-    B.append(box(x0, y - 2, z_floor + height // 2 - 2, x1, y + 2, z_floor + height // 2 + 2, T_DARK))
+    D.append(box(x0, y - 4, z_floor, x1, y + 4, z_floor + 6, T_DARK, T_STEEL))
+    D.append(box(x0, y - 3, z_floor + height - 4, x1, y + 3, z_floor + height, T_TRIM))
+    D.append(box(x0, y - 2, z_floor + height // 2 - 2, x1, y + 2, z_floor + height // 2 + 2, T_DARK))
     for px in (x0 + 3, x1 - 3):
-        B.append(box(px - 3, y - 4, z_floor, px + 3, y + 4, z_floor + height, T_GIRDER))
+        D.append(box(px - 3, y - 4, z_floor, px + 3, y + 4, z_floor + height, T_GIRDER))
 
 
-def add_light(x, y, z, val, color, wait=1.0):
-    E.append(entity({"classname": "light", "origin": f"{x} {y} {z}", "light": str(val),
-                     "wait": fmt(wait), "_color": color}))
-
-
-# Colors
-C_LAVA = "1 0.32 0.08"
-C_WARM = "1 0.62 0.24"
-C_SPOT = "1 0.85 0.55"
-C_COOL = "0.42 0.62 0.88"
+# Color palette: strong warm amber-orange vs. cool steel-blue contrast (NO neon red wash!)
+C_LAVA = "1 0.40 0.10"
+C_FIRE = "1 0.62 0.22"
+C_SPOT = "1 0.88 0.62"
+C_COOL = "0.42 0.68 1.0"
+C_STEEL = "0.55 0.74 0.94"
 
 
 # ==============================================================================
 # BEAT 1: LOWER FOUNDRY CHAMBER -> VERTICAL CHAIN CLIMB (Y = -192 .. 320)
 # ==============================================================================
-# Outer shell for Beat 1 (X in -224..224, Y in -192..320, Z in -16..544)
+# Watertight outer shell for Beat 1 (X in -224..224, Y in -192..320, Z in -16..544)
 T = 32
-B.append(box(-224 - T, -192 - T, -16 - T, 224 + T, 320 + T, -16, T_STONE))  # sub-floor
-B.append(box(-224 - T, -192 - T, 544, 224 + T, 320 + T, 544 + T, T_CEIL))   # high ceiling
+B.append(box(-224 - T, -192 - T, -16 - T, 224 + T, 320 + T, -16, T_BASALT))  # sub-floor
+B.append(box(-224 - T, -192 - T, 544, 224 + T, 320 + T, 544 + T, T_CEIL))    # high roof shell
 B.append(box(-224 - T, -192 - T, -16, -224, 320, 544, T_BRICK))              # west wall
 B.append(box(224, -192 - T, -16, 224 + T, 320, 544, T_BRICK))                # east wall
-B.append(box(-224, -192 - T, -16, 224, -192, 544, T_BRICK))                  # south end wall
+B.append(box(-224, -192 - T, -16, 224, -192, 544, T_BASALT))                 # south end wall
 
-# Main lower floor (z = 0) with recessed glowing lava gutters along X = +-176..224
-B.append(box(-176, -192, -16, 176, 320, 0, T_METAL, T_FLOOR_DARK))
+# Main lower floor (z = 0) with crisp central steel walkway strip and recessed lava gutters
+B.append(box(-176, -192, -16, 176, 320, 0, T_BOLT, T_FLOOR_DARK))
+# Flush hero walkway inlay (slightly raised 0-conflict inset? No, keep floor strictly z=0 by splitting floor!)
+# Actually keep the single floor box z=-16..0 solid and clean; add low 2-unit bolted iron edge runners at X=+-56
 for sx in (-1, 1):
     gx0, gx1 = (-224, -176) if sx < 0 else (176, 224)
     B.append(box(gx0, -192, -16, gx1, 320, -4, T_LAVA))
-    # Iron curb separating floor from lava gutter
+    # Riveted iron curb separating floor from lava drainage channel
     cx = -176 if sx < 0 else 168
-    B.append(box(cx, -192, 0, cx + 8, 160, 8, T_TRIM))
+    D.append(box(cx, -192, 0, cx + 8, 256, 8, T_STEEL, T_TRIM))
+    # Partial iron grating strips bridging the lava drainage gutters every 48 units
+    for gy in range(-144, 240, 48):
+        D.append(box(gx0 + 4, gy - 6, 0, gx1 - 4, gy + 6, 3, T_DARK, T_STUD))
 
-# Lower ceiling overhang above spawn (Y = -192..0, z = 208..224) for industrial compression
+# Lower ceiling overhang above spawn (Y = -192..0, z = 208..224) with underside coffers
 B.append(box(-224, -192, 208, 224, 0, 224, T_PSIDE, T_FLOOR, T_CEIL))
 i_beam_x(-224, 224, 0, 184, height=24, flange_w=20)
+i_beam_x(-224, 224, -96, 192, height=16, flange_w=16)
 # Side mezzanine ledges flanking the vertical shaft (X = +-160..224, Y = 0..160, z = 208..224)
 for sx in (-1, 1):
     mx0, mx1 = (-224, -160) if sx < 0 else (160, 224)
@@ -321,28 +546,49 @@ for sx in (-1, 1):
 
 # Upper foundry catwalk / Beat 1 landing & Beat 2 launch deck (Y = 160..320, z = 208..224)
 B.append(box(-224, 160, 208, 224, 320, 224, T_PSIDE, T_FLOOR, T_CEIL))
-# Heavy iron support columns holding up the upper deck
+# Heavy stepped iron support columns holding up the upper deck
 for px in (-144, 144):
     pillar(px, 176, 0, 208, half=16)
     pillar(px, 0, 0, 208, half=16)
-# Back lower wall behind the columns under the upper deck (Y = 256..320, z = 0..208) with recessed furnace alcove
-B.append(box(-224, 272, 0, -96, 320, 208, T_STONE))
-B.append(box(96, 272, 0, 224, 320, 208, T_STONE))
-B.append(box(-96, 296, 0, 96, 320, 208, T_STONE))
-B.append(box(-88, 272, 0, 88, 296, 12, T_LAVA))          # glowing smelter lava trough below the deck
-B.append(box(-96, 264, 0, 96, 272, 16, T_DARK, T_TRIM))  # iron curb in front of smelter trough
 
-# Wall ribs & overhead roof trusses in Beat 1
-for ry in (-128, -32, 64, 160, 256):
-    wall_rib(-224, 1, ry, 0, 544)
-    wall_rib(224, -1, ry, 0, 544)
-for gy in (-64, 256):
-    i_beam_x(-224, 224, gy, 504, height=36)
+# Back lower wall behind the columns under the upper deck (Y = 272..320, z = 0..208)
+# Dark basalt with 3 recessed glowing smelter furnace grates + iron trim bands (replaces flat red wall!)
+B.append(box(-224, 272, 0, 224, 320, 208, T_BASALT))
+# Horizontal dado & cornice iron trim bands across back wall
+D.append(box(-224, 266, 144, 224, 272, 158, T_STEEL, T_TRIM, T_DARK))
+D.append(box(-224, 266, 192, 224, 272, 208, T_GIRDER, T_TRIM, T_DARK))
+# Central wide smelter furnace grate + two flanking furnace alcoves projecting slightly forward at Y=272
+furnace_grate_y(254, -1, -64, 64, 18, 128, depth=18, bars=6, lava=True)
+furnace_grate_y(254, -1, -132, -88, 24, 118, depth=18, bars=3, lava=True)
+furnace_grate_y(254, -1, 88, 132, 24, 118, depth=18, bars=3, lava=True)
+# Vertical iron exhaust pipes flanking the central furnace
+for px in (-76, 76):
+    D.append(box(px - 5, 258, 0, px + 5, 270, 208, T_PIPE, T_DARK, T_DARK))
 
-# Beat 1 Hero Chain Girder + Bracket (Y = 136, z = 448..480)
-i_beam_x(-224, 224, 136, 448, height=32, flange_w=28)
-anchor_bracket(0, 136, 448, drop=10)
-# Beat 1 Vertical Iron Chain: hangs from z = 438 down to z = 34 (length 404), 24 units in front of catwalk edge Y = 160
+# Beat 1 Side Wall Architectural Relief: stepped buttresses, dado/cornice bands, horizontal pipes
+for sx, xw in ((1, -224), (-1, 224)):
+    wall_band_y(xw, sx, -192, 320, 128, 140, depth=6, tex=T_STEEL)
+    wall_band_y(xw, sx, -192, 320, 344, 358, depth=8, tex=T_STEEL)
+    wall_pipe_y(xw, sx, -192, 320, 162, radius=5, clamp_step=96)
+    wall_pipe_y(xw, sx, -192, 320, 384, radius=6, clamp_step=96)
+    vault_haunch_y(xw, sx, -192, 320, 544, width=52, drop=52)
+    for ry in (-128, -32, 64, 160, 256):
+        wall_buttress(xw, sx, ry, 0, 492, depth=18, half_y=12)
+
+# Vaulted Overhead Roof Trusses, Knee-Braces, Gantry Purlins, and Cool Skylight Wells in Beat 1
+for gy in (-64, 136, 256):
+    z_truss = 448 if gy == 136 else 492
+    i_beam_x(-224, 224, gy, z_truss, height=32, flange_w=28)
+    knee_brace_x(-224, 1, gy, z_truss, reach=48, drop=48)
+    knee_brace_x(224, -1, gy, z_truss, reach=48, drop=48)
+for gx in (-96, 96):
+    i_beam_y(gx, -192, 320, 512, height=20, flange_w=16)
+skylight_bay(0, 16, 112, 544, half_w=54, recess=14, cool_light=230, wait=0.65)
+skylight_bay(0, 168, 240, 544, half_w=54, recess=14, cool_light=210, wait=0.65)
+
+# Beat 1 Hero Chain Winch/Pulley Housing (Y = 136, z = 448..480)
+winch_housing(0, 136, 448, drop=10)
+# Beat 1 Vertical Iron Chain: EXACT gameplay coords (z = 438, length 404)
 E.append(entity({
     "classname": "vr_chain",
     "origin": "0 136 438",
@@ -359,46 +605,62 @@ railing_y(160, 164, 316, 224)
 railing_x(-160, -88, 316, 224)
 railing_x(88, 160, 316, 224)
 
-# Beat 1 Player Spawn + Lighting (warm torches & lava below, beacon brazier up on catwalk, cool rim up high)
+# Beat 1 Player Spawn + Lighting + Ambient Audio
 E.append(entity({"classname": "info_player_start", "origin": "0 -112 26", "angle": "90"}))
-wall_torch(-210, -80, 92, -224, 1, 220)
-wall_torch(210, -80, 92, 224, -1, 220)
-wall_torch(-210, 80, 92, -224, 1, 220)
-wall_torch(210, 80, 92, 224, -1, 220)
-brazier(-104, 216, 224, 280)
-brazier(104, 216, 224, 280)
-add_light(0, 136, 360, 240, C_COOL, wait=0.7)  # cool rim light silhouetting the vertical chain
-add_light(0, 248, 72, 260, C_LAVA, wait=0.75)  # fiery smelter backlight behind the lower chain!
-add_light(0, -48, 152, 160, C_WARM, wait=0.9)  # spawn room fill
+E.append(entity({"classname": "ambient_drone", "origin": "0 64 128"}))
+wall_torch(-210, -80, 92, -224, 1, 210)
+wall_torch(210, -80, 92, 224, -1, 210)
+wall_torch(-210, 80, 92, -224, 1, 210)
+wall_torch(210, 80, 92, 224, -1, 210)
+brazier(-104, 216, 224, 290)
+brazier(104, 216, 224, 290)
+add_light(0, 112, 376, 300, C_COOL, wait=0.55)   # crisp cool skylight rim on upper chain, winch & catwalk
+add_light(0, 80, 176, 210, C_STEEL, wait=0.75)   # cool steel shaft fill so vertical chain gleams
+add_light(0, 224, 80, 260, C_LAVA, wait=0.85)    # rich warm smelter glow from the 3 back furnaces
+add_light(0, -48, 128, 200, C_FIRE, wait=0.85)   # warm spawn-floor & column fill
+add_light(0, 232, 340, 220, C_COOL, wait=0.65)   # upper catwalk vault & rafter rim light
 
 
 # ==============================================================================
 # BEAT 2: LAVA GAP MOMENTUM SWING (Y = 320 .. 528)
 # ==============================================================================
 # Outer shell for Beat 2 (X in -256..256, Y in 320..528, Z in 48..544)
-B.append(box(-256 - T, 320 - T, 48 - T, 256 + T, 528 + T, 48, T_STONE))   # pit subfloor
-B.append(box(-256 - T, 320 - T, 544, 256 + T, 528 + T, 544 + T, T_CEIL))  # ceiling
-B.append(box(-256 - T, 320 - T, 48, -256, 528 + T, 544, T_BRICK))         # west wall
-B.append(box(256, 320 - T, 48, 256 + T, 528 + T, 544, T_BRICK))           # east wall
+B.append(box(-256 - T, 320 - T, 48 - T, 256 + T, 528 + T, 48, T_BASALT))   # pit subfloor
+B.append(box(-256 - T, 320 - T, 544, 256 + T, 528 + T, 544 + T, T_CEIL))   # high roof shell
+B.append(box(-256 - T, 320 - T, 48, -256, 528 + T, 544, T_BASALT))         # west wall
+B.append(box(256, 320 - T, 48, 256 + T, 528 + T, 544, T_BASALT))           # east wall
 
 # Transition bulkheads sealing Beat 1 (X +-224) to Beat 2 (X +-256) at Y = 320
-B.append(box(-256, 288, -16, -224, 320, 544, T_METAL))
-B.append(box(224, 288, -16, 256, 320, 544, T_METAL))
-# Vertical cliff face beneath Beat 1's launch edge (Y = 288..320, z = -16..208: seals lower chamber & lava gutters!)
-B.append(box(-256, 288, -16, 256, 320, 208, T_STONE))
+B.append(box(-256, 288, -16, -224, 320, 544, T_BOLT))
+B.append(box(224, 288, -16, 256, 320, 544, T_BOLT))
+# Vertical cliff face beneath Beat 1's launch edge (seals lower chamber & lava gutters)
+B.append(box(-256, 288, -16, 256, 320, 208, T_BASALT))
 
 # Glowing lava pit across Beat 2 (z = 48..64)
 B.append(box(-256, 320, 48, 256, 528, 64, T_LAVA))
 
-# Side iron ribs & lava sluice accents on Beat 2 walls
-for ry in (368, 424, 480):
-    wall_rib(-256, 1, ry, 64, 544)
-    wall_rib(256, -1, ry, 64, 544)
+# Beat 2 Side Wall Relief: buttresses, pipes, molten lava spill spouts, vaulted ceiling haunches
+for sx, xw in ((1, -256), (-1, 256)):
+    wall_band_y(xw, sx, 320, 528, 212, 226, depth=8, tex=T_STEEL)
+    wall_band_y(xw, sx, 320, 528, 368, 382, depth=8, tex=T_STEEL)
+    wall_pipe_y(xw, sx, 320, 528, 404, radius=6, clamp_step=96)
+    vault_haunch_y(xw, sx, 320, 528, 544, width=60, drop=60)
+    for ry in (352, 496):
+        wall_buttress(xw, sx, ry, 64, 484, depth=20, half_y=14)
+    # Molten lava spill spouts pouring from iron side-wall chutes into the trench!
+    lava_spout_x(xw, sx, 424, z_spout=184, z_lava=64, spout_reach=26, pour_w=18)
 
-# Beat 2 Overhead Steel Girder + Bracket (Y = 408, z = 504..536)
+# Beat 2 Overhead Crane Boom / Hoist Housing + Roof Trusses + Cool Skylight
 i_beam_x(-256, 256, 408, 504, height=32, flange_w=28)
-anchor_bracket(0, 408, 504, drop=10)
-# Beat 2 Swinging Chain: 88 units past launch edge (Y=320), 120 before far landing (Y=528), bottom at z = 222
+knee_brace_x(-256, 1, 408, 504, reach=56, drop=56)
+knee_brace_x(256, -1, 408, 504, reach=56, drop=56)
+for gx in (-112, 112):
+    i_beam_y(gx, 320, 528, 512, height=20, flange_w=16)
+skylight_bay(0, 336, 388, 544, half_w=64, recess=14, cool_light=180, wait=0.65)
+skylight_bay(0, 428, 488, 544, half_w=64, recess=14, cool_light=180, wait=0.65)
+winch_housing(0, 408, 504, drop=10)
+
+# Beat 2 Swinging Chain: EXACT gameplay coords (0 408 494, length 272)
 E.append(entity({
     "classname": "vr_chain",
     "origin": "0 408 494",
@@ -407,28 +669,56 @@ E.append(entity({
     "rope_mass": "20",
 }))
 
-# Beat 2 Lighting: fiery lava uplight + cool overhead girder rim light
-add_light(0, 424, 144, 320, C_LAVA, wait=0.7)
-add_light(-128, 424, 144, 220, C_LAVA, wait=0.8)
-add_light(128, 424, 144, 220, C_LAVA, wait=0.8)
-add_light(0, 408, 430, 300, C_COOL, wait=0.55)
-wall_torch(-242, 396, 280, -256, 1, 220)
-wall_torch(242, 396, 280, 256, -1, 220)
+# Beat 2 Far Abutment Wall (Y = 528, Z = 64..208): heavy riveted abutment piers & recessed furnace arches
+# Replaces the old flat red brick cliff!
+for ax in (-192, -64, 64, 192):
+    D.append(box(ax - 18, 510, 64, ax + 18, 528, 208, T_BOLT, T_STEEL, T_DARK))
+    # Corbelled steel bracket under the Beat 3 catwalk overhang
+    D.append(brush([
+        (ax - 14, 510, 176), (ax + 14, 510, 176),
+        (ax - 14, 510, 208), (ax + 14, 510, 208),
+        (ax - 14, 496, 208), (ax + 14, 496, 208),
+    ], T_GIRDER, T_STEEL, T_DARK))
+# Horizontal iron abutment beam along top of cliff
+D.append(box(-256, 514, 196, 256, 528, 208, T_STEEL, T_TRIM, T_DARK))
+# Recessed furnace grates tucked between the abutment piers below the deck
+furnace_grate_y(520, -1, -38, 38, 86, 168, depth=8, bars=4, lava=False)
+
+# Grand Framed Transition Archway at Y = 528 welcoming the player into Beat 3 (Z = 224..544)
+for sx in (-1, 1):
+    px0, px1 = (-224, -196) if sx < 0 else (196, 224)
+    D.append(box(px0, 516, 224, px1, 544, 464, T_BOLT, T_STEEL, T_DARK))
+D.append(box(-224, 516, 464, 224, 544, 496, T_GIRDER, T_STEEL, T_DARK))
+# 45-degree chamfered arch gussets in top corners of the Beat 2->3 portal
+D.append(brush([(-196, 518, 412), (-196, 542, 412), (-196, 518, 464), (-196, 542, 464),
+                (-144, 518, 464), (-144, 542, 464)], T_DARK, T_STEEL, T_DARK))
+D.append(brush([(196, 518, 412), (196, 542, 412), (196, 518, 464), (196, 542, 464),
+                (144, 518, 464), (144, 542, 464)], T_DARK, T_STEEL, T_DARK))
+
+# Beat 2 Lighting & Ambient Audio
+E.append(entity({"classname": "ambient_suck_wind", "origin": "0 424 192"}))
+add_light(0, 424, 136, 280, C_LAVA, wait=0.85)
+add_light(-152, 424, 144, 210, C_LAVA, wait=0.95)
+add_light(152, 424, 144, 210, C_LAVA, wait=0.95)
+add_light(0, 476, 152, 180, C_FIRE, wait=0.95)   # highlights the riveted abutment piers & corbels
+add_light(0, 408, 424, 300, C_COOL, wait=0.55)
+wall_torch(-242, 384, 288, -256, 1, 200)
+wall_torch(242, 384, 288, 256, -1, 200)
 
 
 # ==============================================================================
 # BEAT 3: DAGGER PEDESTAL + BACKLIT ROPE-CORDONED ARCHWAY (Y = 528 .. 832)
 # ==============================================================================
 # Outer shell for Beat 3 (X in -224..224, Y in 528..832, Z in 208..544)
-B.append(box(-224 - T, 528, 208 - T, 224 + T, 832, 208, T_STONE))      # subfloor
-B.append(box(-224 - T, 528, 544, 224 + T, 832, 544 + T, T_CEIL))       # ceiling
-B.append(box(-224 - T, 528, 208, -224, 832, 544, T_BRICK))             # west wall
-B.append(box(224, 528, 208, 224 + T, 832, 544, T_BRICK))               # east wall
+B.append(box(-224 - T, 528, 208 - T, 224 + T, 832, 208, T_BASALT))      # subfloor
+B.append(box(-224 - T, 528, 544, 224 + T, 832, 544 + T, T_CEIL))        # high roof shell
+B.append(box(-224 - T, 528, 208, -224, 832, 544, T_SLATE))              # west wall
+B.append(box(224, 528, 208, 224 + T, 832, 544, T_SLATE))                # east wall
 
 # Transition bulkheads sealing Beat 2 (X +-256, z 48) to Beat 3 (X +-224, z 224) at Y = 528
-B.append(box(-256, 528, 48, -224, 560, 544, T_METAL))
-B.append(box(224, 528, 48, 256, 560, 544, T_METAL))
-B.append(box(-256, 528, 48, 256, 560, 208, T_STONE))  # far cliff of Beat 2 lava pit
+B.append(box(-256, 528, 48, -224, 560, 544, T_BOLT))
+B.append(box(224, 528, 48, 256, 560, 544, T_BOLT))
+B.append(box(-256, 528, 48, 256, 560, 208, T_BASALT))  # far cliff of Beat 2 lava pit
 
 # Beat 3 Foundry Floor (Y = 528..832, z = 208..224)
 B.append(box(-224, 528, 208, 224, 832, 224, T_PSIDE, T_FLOOR, T_CEIL))
@@ -436,50 +726,100 @@ B.append(box(-224, 528, 208, 224, 832, 224, T_PSIDE, T_FLOOR, T_CEIL))
 # Flanking railings & braziers on Beat 3 landing edge
 railing_x(-224, -96, 532, 224)
 railing_x(96, 224, 532, 224)
-brazier(-128, 576, 224, 260)
-brazier(128, 576, 224, 260)
+brazier(-128, 576, 224, 230)
+brazier(128, 576, 224, 230)
 
-# Wall ribs & ceiling beams in Beat 3
-for ry in (592, 688, 768):
-    wall_rib(-224, 1, ry, 224, 544)
-    wall_rib(224, -1, ry, 224, 544)
-i_beam_x(-224, 224, 640, 504, height=36)
-i_beam_x(-224, 224, 752, 504, height=36)
+# Beat 3 Side Wall Relief, Vaulted Ceiling, Trusses & Hanging Iron Lanterns
+for sx, xw in ((1, -224), (-1, 224)):
+    wall_band_y(xw, sx, 528, 800, 224, 240, depth=6, tex=T_DARK)
+    wall_band_y(xw, sx, 528, 800, 368, 382, depth=8, tex=T_STEEL)
+    wall_pipe_y(xw, sx, 528, 800, 412, radius=5, clamp_step=96)
+    vault_haunch_y(xw, sx, 528, 800, 544, width=52, drop=52)
+    for ry in (592, 688, 768):
+        wall_buttress(xw, sx, ry, 224, 492, depth=18, half_y=12)
+for gy in (600, 728):
+    i_beam_x(-224, 224, gy, 492, height=32, flange_w=24)
+    knee_brace_x(-224, 1, gy, 492, reach=44, drop=44)
+    knee_brace_x(224, -1, gy, 492, reach=44, drop=44)
+for gx in (-96, 96):
+    i_beam_y(gx, 528, 800, 512, height=20, flange_w=16)
+skylight_bay(0, 544, 592, 544, half_w=48, recess=12, cool_light=150, wait=0.75)
+skylight_bay(0, 736, 788, 544, half_w=48, recess=12, cool_light=130, wait=0.8)
+# Hanging decorative iron lanterns flanking the pedestal hall (high & wide)
+hanging_lantern(-152, 648, 512, 364, light_val=130)
+hanging_lantern(152, 648, 512, 364, light_val=130)
 
-# Hero Dagger Anvil Pedestal (centered at X = 0, Y = 648, top at z = 260: waist height)
+# Hero Dagger Anvil-Altar Pedestal (centered at X = 0, Y = 648, EXACT top at z = 260)
 PX, PY = 0, 648
-B.append(box(PX - 24, PY - 24, 224, PX + 24, PY + 24, 232, T_DARK, T_TRIM))
-B.append(box(PX - 14, PY - 14, 232, PX + 14, PY + 14, 256, T_METAL))
-B.append(box(PX - 20, PY - 20, 256, PX + 20, PY + 20, 260, T_TRIM, T_DARK))
-# Grabbable Quake VR Dagger resting on the pedestal (angled diagonally for crisp silhouette)
+# Octagonal/chamfered stepped dark-iron base plinth
+D.append(prism([(PX - 28, PY - 20), (PX - 20, PY - 28), (PX + 20, PY - 28), (PX + 28, PY - 20),
+                (PX + 28, PY + 20), (PX + 20, PY + 28), (PX - 20, PY + 28), (PX - 28, PY + 20)],
+               224, 232, T_DARK, T_STEEL))
+# Riveted bronze-iron tapered mid-column + cool steel collar
+D.append(box(PX - 16, PY - 16, 232, PX + 16, PY + 16, 240, T_BOLT, T_TRIM))
+D.append(box(PX - 12, PY - 12, 240, PX + 12, PY + 12, 252, T_STEEL))
+# Anvil-shaped tabletop (wider along X with chamfered horns, top strictly z = 260)
+D.append(prism([(PX - 24, PY - 16), (PX - 18, PY - 22), (PX + 18, PY - 22), (PX + 24, PY - 16),
+                (PX + 24, PY + 16), (PX + 18, PY + 22), (PX - 18, PY + 22), (PX - 24, PY + 16)],
+               252, 260, T_TRIM, T_FLOOR_MET))
+# Corner rivet studs on the pedestal base
+for dx in (-22, 22):
+    for dy in (-22, 22):
+        D.append(box(PX + dx - 3, PY + dy - 3, 224, PX + dx + 3, PY + dy + 3, 234, T_STUD))
+
+# Grabbable Quake VR Dagger resting on the pedestal (EXACT coords)
 E.append(entity({
     "classname": "weapon_dagger",
     "origin": f"{PX} {PY} 268",
     "angle": "45",
 }))
-# Dedicated spotlight above the dagger pedestal so the blade gleams
-add_light(PX, PY, 352, 300, C_SPOT, wait=1.2)
+# Overhead iron spotlight housing directly above the dagger pedestal
+D.append(box(PX - 20, PY - 20, 520, PX + 20, PY + 20, 544, T_DARK, T_DARK, T_SPOT))
+add_light(PX, PY, 360, 290, C_SPOT, wait=1.3)
 
-# Heavy Iron Foundry Archway Wall at Y = 800..832 separating Beat 3 from the Beat 4 Smelter Chasm
-# Opening: X in -64..64 (128 wide), Z in 224..368 (144 tall) with chamfered top corners
-B.append(box(-384 - T, 800, -400 - T, -64, 832, 608 + T, T_BRICK))  # west pier + chasm seal
-B.append(box(64, 800, -400 - T, 384 + T, 832, 608 + T, T_BRICK))    # east pier + chasm seal
-B.append(box(-64, 800, 368, 64, 832, 608 + T, T_BRICK))             # header wall above arch
-B.append(box(-64, 800, -400 - T, 64, 832, 208, T_STONE))            # solid rock cliff below arch
+# Heavy Iron Foundry Archway Wall at Y = 800..832 separating Beat 3 from Beat 4
+# Opening: X in -64..64 (128 wide), Z in 224..368 (144 tall)
+B.append(box(-384 - T, 800, -400 - T, -64, 832, 608 + T, T_BASALT))  # west pier + chasm seal
+B.append(box(64, 800, -400 - T, 384 + T, 832, 608 + T, T_BASALT))    # east pier + chasm seal
+B.append(box(-64, 800, 368, 64, 832, 608 + T, T_BASALT))             # header wall above arch
+B.append(box(-64, 800, -400 - T, 64, 832, 208, T_BASALT))            # solid rock cliff below arch
 
-# Riveted iron archway casing (jambs, header, chamfered corner gussets)
+# Rich Layered Architectural Relief on Beat 3's North Wall (Y = 800, facing south)
+# Horizontal dado & cornice trim bands breaking up the wall
+D.append(box(-224, 792, 224, -84, 800, 242, T_DARK, T_STEEL))
+D.append(box(84, 792, 224, 224, 800, 242, T_DARK, T_STEEL))
+D.append(box(-224, 790, 384, 224, 800, 400, T_STEEL, T_TRIM, T_DARK))
+D.append(box(-224, 792, 464, 224, 800, 480, T_GIRDER, T_STEEL, T_DARK))
+# Flanking vertical iron pilasters + recessed ember-grate panels on left & right of doorway
 for sx in (-1, 1):
-    jx0, jx1 = (-80, -64) if sx < 0 else (64, 80)
-    B.append(box(jx0, 792, 224, jx1, 840, 368, T_METAL_ALT, T_TRIM, T_TRIM))
-B.append(box(-80, 792, 368, 80, 840, 384, T_GIRDER, T_TRIM, T_TRIM))
-# 45-degree iron arch corner gussets inside the top corners
-B.append(brush([(-64, 800, 344), (-64, 832, 344), (-64, 800, 368), (-64, 832, 368),
-                (-40, 800, 368), (-40, 832, 368)], T_DARK))
-B.append(brush([(64, 800, 344), (64, 832, 344), (64, 800, 368), (64, 832, 368),
-                (40, 800, 368), (40, 832, 368)], T_DARK))
+    # Inner & outer pilasters framing side wall bays
+    for px in (sx * 100, sx * 196):
+        D.append(box(px - 10, 788, 224, px + 10, 800, 480, T_BOLT, T_STEEL, T_DARK))
+    # Recessed decorative furnace vent grates flanking the doorway
+    gx0, gx1 = (-174, -122) if sx < 0 else (122, 174)
+    D.append(box(gx0 - 6, 792, 260, gx1 + 6, 800, 356, T_DARK))
+    D.append(box(gx0, 794, 266, gx1, 800, 350, T_GRATE_WALL))
+    # Vertical iron bars over the vent panel
+    for bx in (gx0 + 14, (gx0 + gx1) // 2, gx1 - 14):
+        D.append(box(bx - 2, 790, 266, bx + 2, 795, 350, T_DARK))
 
-# 4 Taut Two-Point Ropes Cordoning Off the Archway (Y = 816, wall-to-wall with info_notnull targets)
-# Silhouetted crisply against the fiery orange Beat 4 smelter chasm directly behind!
+# Riveted Heavy Bolted Iron Archway Casing (jambs, double-stepped lintel, keystone, corner gussets)
+for sx in (-1, 1):
+    jx0, jx1 = (-84, -64) if sx < 0 else (64, 84)
+    D.append(box(jx0, 788, 224, jx1, 842, 368, T_BOLT, T_STEEL, T_TRIM))
+    # Inner steel reveal flange
+    rx0, rx1 = (-70, -64) if sx < 0 else (64, 70)
+    D.append(box(rx0, 786, 224, rx1, 844, 368, T_STEEL))
+D.append(box(-92, 784, 368, 92, 846, 392, T_GIRDER, T_STEEL, T_TRIM))
+# Sculpted keystone block centered above the doorway
+D.append(box(-24, 780, 368, 24, 848, 416, T_SHRINE_KEY, T_STEEL, T_DARK))
+# 45-degree iron arch corner gussets inside the top corners
+D.append(brush([(-64, 800, 344), (-64, 832, 344), (-64, 800, 368), (-64, 832, 368),
+                (-40, 800, 368), (-40, 832, 368)], T_DARK, T_STEEL, T_DARK))
+D.append(brush([(64, 800, 344), (64, 832, 344), (64, 800, 368), (64, 832, 368),
+                (40, 800, 368), (40, 832, 368)], T_DARK, T_STEEL, T_DARK))
+
+# 4 Taut Two-Point Ropes Cordoning Off the Archway (EXACT gameplay coords)
 CORDON_ROPES = [
     ("cordon_hi",  (-64, 816, 322), (64, 816, 322)),   # upper horizontal
     ("cordon_lo",  (-64, 816, 266), (64, 816, 266)),   # lower horizontal
@@ -487,10 +827,8 @@ CORDON_ROPES = [
     ("cordon_x2",  (-64, 816, 248), (64, 816, 340)),   # diagonal bottom-left -> top-right
 ]
 for idx, (tname, p0, p1) in enumerate(CORDON_ROPES):
-    # Small iron anchor ring plates on the archway jambs
     for px, py, pz in (p0, p1):
-        rx0 = px - 2 if px < 0 else px - 2
-        B.append(box(px - 2, py - 4, pz - 4, px + 2, py + 4, pz + 4, T_TRIM))
+        D.append(box(px - 2, py - 4, pz - 4, px + 2, py + 4, pz + 4, T_STEEL))
     E.append(entity({
         "classname": "vr_rope",
         "origin": f"{p0[0]} {p0[1]} {p0[2]}",
@@ -504,80 +842,109 @@ for idx, (tname, p0, p1) in enumerate(CORDON_ROPES):
         "origin": f"{p1[0]} {p1[1]} {p1[2]}",
     }))
 
-# Beat 3 Lighting: cool dim foreground + warm torches flanking the pedestal so the backlit archway POPS
+# Beat 3 Lighting & Ambient Audio: cool moody foreground + warm pedestal spotlight + flaming backlight
+E.append(entity({"classname": "ambient_drone", "origin": "0 648 320"}))
 wall_torch(-210, 648, 304, -224, 1, 200)
 wall_torch(210, 648, 304, 224, -1, 200)
-add_light(0, 680, 440, 170, C_COOL, wait=0.75)
+add_light(0, 680, 444, 210, C_COOL, wait=0.65)
+add_light(-148, 760, 312, 150, C_FIRE, wait=1.1)  # subtle warm rim on west doorway bay & grate
+add_light(148, 760, 312, 150, C_FIRE, wait=1.1)   # subtle warm rim on east doorway bay & grate
 
 
 # ==============================================================================
 # BEAT 4: HERO SMELTER CHASM -- HIGH HORIZONTAL ROPE -> MID-CLIMB CUT TARZAN SWING
 # (Y = 832 .. 1600, X = -384 .. 384, Z = -400 .. 608)
 # ==============================================================================
-# Grand cavernous outer shell
-B.append(box(-384 - T, 832 - T, -400 - T, 384 + T, 1600 + T, -400, T_STONE))  # abyss floor
-B.append(box(-384 - T, 832 - T, 608, 384 + T, 1600 + T, 608 + T, T_CEIL))     # vaulted roof
-B.append(box(-384 - T, 832, -400, -384, 1600, 608, T_STONE))                  # west chasm wall
-B.append(box(384, 832, -400, 384 + T, 1600, 608, T_STONE))                    # east chasm wall
+# Grand cavernous outer shell (dark basalt & volcanic masonry -- NO flat red walls!)
+B.append(box(-384 - T, 832 - T, -400 - T, 384 + T, 1600 + T, -400, T_BASALT))  # abyss floor
+B.append(box(-384 - T, 832 - T, 608, 384 + T, 1600 + T, 608 + T, T_CEIL))      # high roof shell
+B.append(box(-384 - T, 832, -400, -384, 1600, 608, T_ROCK))                    # west chasm wall
+B.append(box(384, 832, -400, 384 + T, 1600, 608, T_ROCK))                      # east chasm wall
 
 # Massive molten lava sea far below (z = -400..-384)
 B.append(box(-384, 832, -400, 384, 1600, -384, T_LAVA))
 
-# Giant industrial iron buttresses along the cavernous chasm walls + glowing vertical lava chutes
-for ry in (928, 1088, 1248, 1408, 1536):
-    wall_rib(-384, 1, ry, -384, 608, depth=28, half_y=18)
-    wall_rib(384, -1, ry, -384, 608, depth=28, half_y=18)
-# Glowing lava pours recessed between the chasm buttresses (pure visual drama + warm rim!)
-for sy in (1008, 1328):
-    for sx in (-1, 1):
-        lx0, lx1 = (-384, -372) if sx < 0 else (372, 384)
-        B.append(box(lx0, sy - 20, -384, lx1, sy + 20, 128, T_LAVA))
-        # Iron chute hood at top of lava pour
-        hx0, hx1 = (-384, -356) if sx < 0 else (356, 384)
-        B.append(box(hx0, sy - 28, 128, hx1, sy + 28, 152, T_DARK, T_TRIM))
+# Monumental Chasm Side Walls: giant iron buttresses, horizontal steel bands, foundry pipes,
+# pouring molten lava chutes, recessed furnace arches, and distant silhouette catwalks!
+for sx, xw in ((1, -384), (-1, 384)):
+    # Horizontal structural steel belt bands & heavy industrial pipes across the chasm walls
+    wall_band_y(xw, sx, 832, 1600, -144, -124, depth=12, tex=T_STEEL)
+    wall_band_y(xw, sx, 832, 1600, 148, 168, depth=12, tex=T_STEEL)
+    wall_band_y(xw, sx, 832, 1600, 412, 432, depth=14, tex=T_GIRDER)
+    wall_pipe_y(xw, sx, 832, 1600, 200, radius=10, clamp_step=128)
+    wall_pipe_y(xw, sx, 832, 1600, 240, radius=8, clamp_step=128)
+    vault_haunch_y(xw, sx, 832, 1600, 608, width=84, drop=84)
+    # Massive stepped iron buttresses spanning the full height of the cavern
+    for ry in (928, 1088, 1248, 1408, 1536):
+        wall_buttress(xw, sx, ry, -384, 524, depth=28, half_y=18)
+    # Pouring molten metal chutes from iron troughs into the lava sea
+    for sy in (1008, 1328):
+        lava_spout_x(xw, sx, sy, z_spout=128, z_lava=-384, spout_reach=32, pour_w=24)
+    # Recessed glowing furnace exhaust arches in the mid-bay (Y = 1168)
+    furnace_grate_x(xw, sx, 1136, 1200, -24, 96, bars=4)
+    # Distant high-altitude silhouette maintenance catwalk & decorative hanging chains (far outside player reach!)
+    cx0, cx1 = (-360, -296) if sx > 0 else (296, 360)
+    D.append(box(cx0, 864, 412, cx1, 1568, 424, T_PSIDE, T_FLOOR_DARK, T_DARK))
+    rx = -298 if sx > 0 else 298
+    D.append(box(rx - 2, 864, 452, rx + 2, 1568, 456, T_DARK))
+    for py in range(896, 1568, 96):
+        D.append(box(rx - 2, py - 2, 424, rx + 2, py + 2, 456, T_DARK))
+    # Distant decorative hanging iron chains (visual silhouettes, way out at X = +-280, Z = 260..560)
+    for dy in (1024, 1280):
+        hx = -276 if sx > 0 else 276
+        D.append(box(hx - 3, dy - 3, 260, hx + 3, dy + 3, 560, T_DARK))
+        D.append(box(hx - 10, dy - 10, 248, hx + 10, dy + 10, 264, T_BOLT, T_STEEL))
 
-# Overhead cathedral-scale steel roof trusses
+# Cathedral-scale Vaulted Steel Roof Trusses, Knee-Braces, Purlins & Cool Clerestory Skylights
 for gy in (960, 1184, 1408, 1536):
     i_beam_x(-384, 384, gy, 560, height=44, flange_w=32, web_w=12, flange_h=8)
+    knee_brace_x(-384, 1, gy, 560, reach=72, drop=72, half_y=8)
+    knee_brace_x(384, -1, gy, 560, reach=72, drop=72, half_y=8)
+for gx in (-160, 160):
+    i_beam_y(gx, 832, 1600, 568, height=28, flange_w=20)
+skylight_bay(0, 992, 1152, 608, half_w=84, recess=16, cool_light=280, wait=0.55)
+skylight_bay(0, 1216, 1376, 608, half_w=84, recess=16, cool_light=260, wait=0.55)
 
-# Upper Overlook Cantilevered Deck (Y = 832..960, X = -128..128, floor top z = 224)
+# Upper Overlook Cantilevered Deck (Y = 832..960, X = -128..128, EXACT floor top z = 224)
 B.append(box(-128, 832, 208, 128, 960, 224, T_PSIDE, T_FLOOR, T_CEIL))
 # Angled steel support struts under the overlook
 for sx in (-96, 96):
-    B.append(brush([
+    D.append(brush([
         (sx - 12, 832, 112), (sx + 12, 832, 112),
         (sx - 12, 832, 144), (sx + 12, 832, 144),
         (sx - 12, 944, 208), (sx + 12, 944, 208),
         (sx - 12, 912, 208), (sx + 12, 912, 208),
     ], T_GIRDER))
-# Overlook side railings + torches
+# Overlook side railings + braziers (completely open panoramic chasm sightline!)
 railing_y(-124, 836, 956, 224)
 railing_y(124, 836, 956, 224)
-brazier(-96, 928, 224, 280)
-brazier(96, 928, 224, 280)
+brazier(-96, 928, 224, 240)
+brazier(96, 928, 224, 240)
 
-# Near Anchor Portal Frame at Upper Overlook (Y = 944, high beam at z = 340..364 for open chasm sightline)
-# Posts sit wide at X = +-112 so the player walks cleanly between them!
-for sx in (-112, 112):
-    B.append(box(sx - 10, 934, 224, sx + 10, 954, 364, T_GIRDER))
-i_beam_x(-122, 122, 944, 340, height=24, flange_w=20, web_w=8, flange_h=5)
-# Slim iron drop-hanger down to the rope anchor at z = 312
-B.append(box(-6, 938, 312, 6, 950, 340, T_DARK, T_TRIM, T_TRIM))
+# SLEEK NEAR ROPE ANCHOR: High cantilevered overhead crane jib mounted above the archway (Z = 396..420)
+# Completely out of the player's foreground view! No blocky portal posts blocking the camera!
+# Wall mounting plate on the north chasm wall at Y = 832, Z = 388..436
+D.append(box(-28, 832, 388, 28, 844, 436, T_BOLT, T_STEEL, T_DARK))
+# Cantilevered steel jib boom extending cleanly from Y = 832 to Y = 956 high overhead at Z = 396..418
+D.append(box(-10, 832, 396, 10, 956, 418, T_GIRDER, T_STEEL, T_DARK))
+# Diagonal top tension tie-rod from wall (Y = 832, Z = 476) down to jib tip (Y = 944, Z = 418)
+D.append(brush([
+    (-5, 832, 468), (5, 832, 468), (-5, 832, 480), (5, 832, 480),
+    (-5, 944, 418), (5, 944, 418), (-5, 944, 408), (5, 944, 408),
+], T_DARK, T_STEEL, T_DARK))
+# Slim iron pulley bracket & drop clevis down to the exact rope anchor (0, 944, 312)
+D.append(box(-12, 934, 386, 12, 954, 396, T_STEEL, T_TRIM, T_DARK))
+D.append(box(-4, 940, 312, 4, 948, 386, T_DARK))
+D.append(box(-7, 937, 310, 7, 951, 320, T_BOLT, T_STEEL, T_DARK))
 
-# Far Anchor High Cross-Girder over Lower Landing Platform (Y = 1408, z = 320..356, bracket at z = 312)
+# Far Anchor High Cross-Girder over Lower Landing Platform (Y = 1408, z = 320..356, winch at z = 312)
 i_beam_x(-384, 384, 1408, 320, height=36, flange_w=28, web_w=10, flange_h=6)
-anchor_bracket(0, 1408, 320, drop=8)
+winch_housing(0, 1408, 320, drop=8)
 # Vertical iron suspension rods connecting the far anchor girder up to the roof truss at z = 560
 for sx in (-192, 192):
-    B.append(box(sx - 8, 1400, 356, sx + 8, 1416, 560, T_DARK))
+    D.append(box(sx - 6, 1402, 356, sx + 6, 1414, 560, T_DARK))
 
-# BEAT 4 HERO HORIZONTAL TWO-POINT ROPE (Y = 944..1408, Z = 312, 2.5% slack)
-# Pendulum math:
-#   Upper overlook floor z = 224 (rope 88 units overhead: effortless grab).
-#   Lower platform floor z = -128 (352-unit lethal drop; front edge at Y = 1344, spans to Y = 1600).
-#   Far anchor at (0, 1408, 312). Cut anywhere in Y = 1040..1150 -> radius R = 260..368:
-#   lowest point of arc at Y = 1408 puts feet at z = -119..-25, sweeping gracefully over z = -128
-#   with zero fall damage and clear of both the cliff lip (Y = 1344) and lava (z = -384)!
+# BEAT 4 HERO HORIZONTAL TWO-POINT ROPE: EXACT gameplay coords (0 944 312 -> 0 1408 312)
 E.append(entity({
     "classname": "vr_rope",
     "origin": "0 944 312",
@@ -586,64 +953,94 @@ E.append(entity({
     "rope_thickness": "2",
 }))
 
-# Lower Foundry Landing Platform (Y = 1344..1600, X = -176..176, floor top z = -128)
-B.append(box(-176, 1344, -144, 176, 1600, -128, T_PSIDE, T_FLOOR, T_CEIL))
+# Lower Foundry Landing Platform (Y = 1344..1600, X = -176..176, EXACT floor top z = -128)
+B.append(box(-176, 1344, -144, 176, 1600, -128, T_PSIDE, T_FLOOR_HERO, T_CEIL))
 # Massive industrial iron piers supporting the lower platform down into the lava sea
 for px in (-144, 0, 144):
     for py in (1376, 1568):
         pillar(px, py, -384, -144, half=20)
+# Cross-bracing beam connecting the front piers under the landing deck
+i_beam_x(-160, 160, 1376, -172, height=28, flange_w=22)
 # Side railings & welcoming beacon braziers on the lower landing platform
 railing_y(-172, 1348, 1596, -128)
 railing_y(172, 1348, 1596, -128)
 railing_x(-172, -88, 1596, -128)
 railing_x(88, 172, 1596, -128)
-brazier(-136, 1384, -128, 340)
-brazier(136, 1384, -128, 340)
-brazier(-136, 1552, -128, 280)
-brazier(136, 1552, -128, 280)
+brazier(-136, 1384, -128, 300)
+brazier(136, 1384, -128, 300)
+brazier(-136, 1552, -128, 250)
+brazier(136, 1552, -128, 250)
 
-# Beat 4 Dramatic Smelter Chasm Lighting:
-# Warm fiery orange-red uplighting from the lava chasm (also backlights Beat 3's archway!)
-add_light(0, 900, 290, 340, C_LAVA, wait=0.75)       # warm backlight right behind Beat 3 archway!
-add_light(0, 1140, -180, 480, C_LAVA, wait=0.55)     # huge chasm lava glow
-add_light(-220, 1140, -120, 340, C_LAVA, wait=0.65)
-add_light(220, 1140, -120, 340, C_LAVA, wait=0.65)
-add_light(0, 1460, -40, 260, C_WARM, wait=0.8)       # highlight the lower landing platform clearly
-# Cool slate-blue rim light high up near the trusses so the horizontal rope silhouettes crisply!
-add_light(0, 1120, 450, 320, C_COOL, wait=0.55)
-add_light(0, 1408, 450, 280, C_COOL, wait=0.6)
+# Beat 4 Dramatic Smelter Chasm Lighting & Ambient Wind
+E.append(entity({"classname": "ambient_suck_wind", "origin": "0 1160 160"}))
+# Warm fiery backlight behind Beat 3 archway (makes the 4 doorway ropes pop!)
+add_light(0, 896, 296, 320, C_LAVA, wait=0.8)
+# Deep volcanic abyss lava glow + pouring lava chute highlights along both chasm walls
+add_light(0, 1140, -180, 440, C_LAVA, wait=0.6)
+add_light(-220, 1140, -120, 300, C_LAVA, wait=0.7)
+add_light(220, 1140, -120, 300, C_LAVA, wait=0.7)
+for sy in (1008, 1328):
+    for sx in (-1, 1):
+        add_light(sx * 310, sy, 64, 240, C_LAVA, wait=0.75)   # molten chute glow on chasm buttresses
+        add_light(sx * 310, sy, -160, 220, C_LAVA, wait=0.8)
+# Focused warm spotlight on the lower landing platform so the Tarzan target pops unmistakably!
+add_light(0, 1456, 36, 400, C_SPOT, wait=0.75)
+add_light(0, 1456, -48, 220, C_FIRE, wait=0.95)
+# Cool slate-blue rim light high up near the cathedral trusses & catwalks
+add_light(0, 1080, 468, 380, C_COOL, wait=0.45)
+add_light(0, 1360, 468, 340, C_COOL, wait=0.5)
+add_light(-220, 1184, 340, 240, C_STEEL, wait=0.55)
+add_light(220, 1184, 340, 240, C_STEEL, wait=0.55)
 
 
 # ==============================================================================
 # BEAT 5: FINAL LAVA TRENCH -- TWIN PARALLEL HORIZONTAL METAL POLES (MONKEY BARS)
-# + FINALE FOUNDRY SHRINE (Y = 1600 .. 2112, X = -256 .. 256, Z = -304 .. 320)
+# + GRAND VAULTED FOUNDRY SHRINE (Y = 1600 .. 2112, X = -256 .. 256, Z = -304 .. 320)
 # ==============================================================================
 # Portal bulkhead sealing Beat 4 (X +-384, Z -400..608) to Beat 5 (X +-256, Z -304..320) at Y = 1600
-B.append(box(-384 - T, 1600, -400 - T, -256, 1632, 608 + T, T_BRICK))  # west cheek
-B.append(box(256, 1600, -400 - T, 384 + T, 1632, 608 + T, T_BRICK))    # east cheek
-B.append(box(-256, 1600, 320, 256, 1632, 608 + T, T_BRICK))            # high header
-B.append(box(-256, 1600, -400 - T, 256, 1632, -288, T_STONE))          # low step up to trench lava
+B.append(box(-384 - T, 1600, -400 - T, -256, 1632, 608 + T, T_BASALT))  # west cheek
+B.append(box(256, 1600, -400 - T, 384 + T, 1632, 608 + T, T_BASALT))    # east cheek
+B.append(box(-256, 1600, 320, 256, 1632, 608 + T, T_BASALT))            # high header
+B.append(box(-256, 1600, -400 - T, 256, 1632, -288, T_BASALT))          # low step up to trench lava
+# Framed iron portal arch transitioning from Beat 4 into Beat 5
+for sx in (-1, 1):
+    px0, px1 = (-256, -232) if sx < 0 else (232, 256)
+    D.append(box(px0, 1590, -128, px1, 1636, 292, T_BOLT, T_STEEL, T_DARK))
+D.append(box(-256, 1590, 292, 256, 1636, 320, T_GIRDER, T_STEEL, T_DARK))
 
 # Outer shell for Beat 5 (X in -256..256, Y in 1600..2112, Z in -304..320)
-B.append(box(-256 - T, 1600, -304 - T, 256 + T, 2112 + T, -304, T_STONE))  # subfloor
-B.append(box(-256 - T, 1600, 320, 256 + T, 2112 + T, 320 + T, T_CEIL))     # ceiling
-B.append(box(-256 - T, 1600, -304, -256, 2112 + T, 320, T_BRICK))          # west wall
-B.append(box(256, 1600, -304, 256 + T, 2112 + T, 320, T_BRICK))            # east wall
-B.append(box(-256, 2112, -304, 256, 2112 + T, 320, T_BRICK))               # north finale end wall
+B.append(box(-256 - T, 1600, -304 - T, 256 + T, 2112 + T, -304, T_BASALT))  # subfloor
+B.append(box(-256 - T, 1600, 320, 256 + T, 2112 + T, 320 + T, T_CEIL))      # high roof shell
+B.append(box(-256 - T, 1600, -304, -256, 2112 + T, 320, T_SLATE))           # west wall
+B.append(box(256, 1600, -304, 256 + T, 2112 + T, 320, T_SLATE))             # east wall
+B.append(box(-256, 2112, -304, 256, 2112 + T, 320, T_BASALT))               # north finale end wall
 
 # Final Lava Trench (Y = 1600..1840, 240 wide, lava surface z = -288)
 B.append(box(-256, 1600, -304, 256, 1840, -288, T_LAVA))
 
-# Wall ribs & overhead trusses in Beat 5
-for ry in (1664, 1776, 1904, 2032):
-    wall_rib(-256, 1, ry, -288, 320)
-    wall_rib(256, -1, ry, -288, 320)
-for gy in (1720, 1920, 2048):
-    i_beam_x(-256, 256, gy, 280, height=36)
+# Beat 5 Side Wall Relief, Glowing Furnace Exhausts & Vaulted Steel Roof
+for sx, xw in ((1, -256), (-1, 256)):
+    wall_band_y(xw, sx, 1600, 2112, -128, -114, depth=8, tex=T_STEEL)
+    wall_band_y(xw, sx, 1600, 2112, 136, 150, depth=8, tex=T_STEEL)
+    wall_pipe_y(xw, sx, 1600, 2112, 176, radius=6, clamp_step=96)
+    vault_haunch_y(xw, sx, 1600, 2112, 320, width=56, drop=56)
+    for ry in (1664, 1776, 1904, 2032):
+        wall_buttress(xw, sx, ry, -288, 264, depth=18, half_y=12)
+    # Glowing furnace exhaust grates flanking the lava trench
+    furnace_grate_x(xw, sx, 1688, 1752, -216, -136, bars=3)
 
-# Twin Parallel Horizontal Metal Poles (Monkey Bars):
-# X = -23 and X = +23 (46 units apart: shoulder-width!), Z = -42 (86 units above floor z = -128)
-# Spanning Y = 1584..1856 (16 units over each edge for effortless grab & dismount)
+# Overhead Roof Trusses, Knee-Braces, Purlins & Cool Clerestory Skylights in Beat 5
+for gy in (1720, 1920, 2048):
+    i_beam_x(-256, 256, gy, 272, height=32, flange_w=24)
+    knee_brace_x(-256, 1, gy, 272, reach=48, drop=48)
+    knee_brace_x(256, -1, gy, 272, reach=48, drop=48)
+for gx in (-108, 108):
+    i_beam_y(gx, 1600, 2112, 288, height=20, flange_w=16)
+skylight_bay(0, 1636, 1700, 320, half_w=64, recess=14, cool_light=160, wait=0.65)
+skylight_bay(0, 1740, 1804, 320, half_w=64, recess=14, cool_light=160, wait=0.65)
+skylight_bay(0, 1944, 2032, 320, half_w=56, recess=14, cool_light=200, wait=0.65)
+
+# Twin Parallel Horizontal Metal Poles (Monkey Bars): EXACT gameplay coords!
 POLE_Z = -42
 POLE_Y0, POLE_Y1 = 1584, 1856
 for px in (-23, 23):
@@ -655,60 +1052,117 @@ for px in (-23, 23):
         "rope_thickness": "3",
     }))
 
-# Sleek Iron End-Bracket Portal Frames holding both monkey bars cleanly on each side
-# Wide side posts (X = +-68) + high crossbar (z = POLE_Z + 32) + slim hanger rods leave both poles unobstructed!
+# SLEEK OVERHEAD BOLTED INDUSTRIAL GANTRY RIG suspending the monkey bars (NO foreground floor posts!)
+# Twin transverse steel gantry beams spanning wall-to-wall high above eye level (Z = 64..92)
 for by in (POLE_Y0 - 4, POLE_Y1 + 4):
-    for sx in (-68, 68):
-        B.append(box(sx - 6, by - 6, -128, sx + 6, by + 6, POLE_Z + 44, T_GIRDER))
-    # High overhead crossbar well above eye level
-    B.append(box(-74, by - 6, POLE_Z + 32, 74, by + 6, POLE_Z + 44, T_DARK, T_TRIM))
-    # Slender vertical iron hanger rods & compact end sockets gripping each pole
+    i_beam_x(-256, 256, by, 64, height=28, flange_w=20, web_w=8, flange_h=5)
+    knee_brace_x(-256, 1, by, 64, reach=44, drop=44, half_y=6)
+    knee_brace_x(256, -1, by, 64, reach=44, drop=44, half_y=6)
+    # Vertical suspension rods up to roof purlins at Z = 288
+    for sx in (-108, 108):
+        D.append(box(sx - 4, by - 4, 92, sx + 4, by + 4, 288, T_DARK))
+    # Slender vertical hanger rods & compact bolted clamp sockets gripping each pole
     for px in (-23, 23):
-        B.append(box(px - 2, by - 2, POLE_Z + 3, px + 2, by + 2, POLE_Z + 32, T_DARK))
-        B.append(box(px - 4, by - 4, POLE_Z - 3, px + 4, by + 4, POLE_Z + 3, T_TRIM))
+        D.append(box(px - 3, by - 3, POLE_Z + 3, px + 3, by + 3, 64, T_DARK, T_STEEL, T_DARK))
+        D.append(box(px - 5, by - 5, POLE_Z - 4, px + 5, by + 5, POLE_Z + 4, T_BOLT, T_STEEL, T_DARK))
+# Longitudinal overhead gantry side-rails linking the two transverse beams at X = +-76, Z = 72..86
+for sx in (-76, 76):
+    D.append(box(sx - 5, POLE_Y0 - 8, 72, sx + 5, POLE_Y1 + 8, 86, T_GIRDER, T_STEEL, T_DARK))
 
-# Finale Foundry Shrine / Exit Gantry Platform (Y = 1840..2112, X = -192..192, floor top z = -128)
+# Finale Foundry Shrine / Overlook Platform (Y = 1840..2112, X = -192..192, EXACT floor top z = -128)
 B.append(box(-192, 1840, -144, 192, 2112, -128, T_PSIDE, T_FLOOR, T_CEIL))
-# Sub-platform stone cliff wall sealing the north side of the lava trench
-B.append(box(-256, 1840, -304, 256, 2112, -144, T_STONE))
-# Side lava gutters flanking the finale platform (X = +-192..256)
+# Sub-platform dark basalt cliff wall sealing the north side of the lava trench
+B.append(box(-256, 1840, -304, 256, 2112, -144, T_BASALT))
+# Riveted iron abutment piers & corbels beneath the Finale Shrine deck (replaces flat red wall!)
+for ax in (-160, -64, 64, 160):
+    D.append(box(ax - 16, 1824, -288, ax + 16, 1840, -144, T_BOLT, T_STEEL, T_DARK))
+    D.append(brush([
+        (ax - 12, 1824, -172), (ax + 12, 1824, -172),
+        (ax - 12, 1824, -144), (ax + 12, 1824, -144),
+        (ax - 12, 1810, -144), (ax + 12, 1810, -144),
+    ], T_GIRDER, T_STEEL, T_DARK))
+D.append(box(-256, 1828, -156, 256, 1840, -144, T_STEEL, T_TRIM, T_DARK))
+
+# Side lava gutters flanking the finale platform (X = +-192..256) with iron grating strips
 for sx in (-1, 1):
     gx0, gx1 = (-256, -192) if sx < 0 else (192, 256)
     B.append(box(gx0, 1840, -144, gx1, 2112, -132, T_LAVA))
+    for gy in range(1872, 2096, 48):
+        D.append(box(gx0 + 4, gy - 6, -127, gx1 - 4, gy + 6, -124, T_DARK, T_STUD))
 railing_y(-188, 1844, 2108, -128)
 railing_y(188, 1844, 2108, -128)
 
-# Monumental Foundry Shrine Backdrop & Triumphal Iron Arch at the north end (Y = 2048..2112)
-# Raised dais steps
-B.append(box(-128, 1968, -128, 128, 2112, -120, T_DARK, T_FLOOR_DARK))
-B.append(box(-96, 2000, -120, 96, 2112, -112, T_TRIM, T_FLOOR_DARK))
-# Twin heavy iron shrine pillars + arch lintel
-pillar(-88, 2048, -112, 112, half=18)
-pillar(88, 2048, -112, 112, half=18)
-B.append(box(-112, 2028, 112, 112, 2072, 144, T_GIRDER, T_TRIM, T_TRIM))
-# Glowing recessed forge hearth in the north wall behind the shrine arch
-B.append(box(-56, 2096, -112, 56, 2112, 96, T_LAVA))
-# Twin large flame braziers flanking the finale shrine
-brazier(-128, 1920, -128, 340)
-brazier(128, 1920, -128, 340)
+# ==============================================================================
+# GRAND VAULTED FOUNDRY SHRINE & LAVA-FALL CENTERPIECE (Y = 1968 .. 2112)
+# ==============================================================================
+# Stepped iron-trimmed dais
+B.append(box(-136, 1968, -128, 136, 2112, -120, T_STEEL, T_FLOOR_MET))
+B.append(box(-104, 2000, -120, 104, 2112, -112, T_BOLT, T_FLOOR_MET))
 
-# Beat 5 Lighting: warm lava uplight under monkey bars + cool overhead rim + dramatic shrine glow
-add_light(0, 1720, -180, 340, C_LAVA, wait=0.65)
-add_light(0, 1720, 160, 220, C_COOL, wait=0.7)
-add_light(0, 2020, 48, 280, C_WARM, wait=0.8)
-add_light(0, 2020, 220, 200, C_COOL, wait=0.7)
-wall_torch(-242, 1720, -24, -256, 1, 220)
-wall_torch(242, 1720, -24, 256, -1, 220)
+# Twin monumental shrine columns + vaulted chamfered triumphal arch + sculpted frieze & keystone
+pillar(-92, 2048, -112, 120, half=20)
+pillar(92, 2048, -112, 120, half=20)
+# Outer stepped flanking pilasters tying the shrine into the north wall
+for sx in (-160, 160):
+    D.append(box(sx - 16, 2080, -128, sx + 16, 2112, 240, T_BOLT, T_STEEL, T_DARK))
+# Heavy arched shrine entablature & carved Quake frieze
+D.append(box(-124, 2024, 120, 124, 2076, 152, T_SHRINE_FRIEZE, T_STEEL, T_DARK))
+D.append(box(-132, 2020, 152, 132, 2080, 168, T_GIRDER, T_STEEL, T_DARK))
+# Sculpted keystone crest at top center of shrine arch
+D.append(box(-28, 2016, 116, 28, 2082, 176, T_SHRINE_KEY, T_STEEL, T_DARK))
+# Chamfered inner arch gussets framing the glowing lava-fall
+D.append(brush([(-72, 2032, 76), (-72, 2064, 76), (-72, 2032, 120), (-72, 2064, 120),
+                (-28, 2032, 120), (-28, 2064, 120)], T_DARK, T_STEEL, T_DARK))
+D.append(brush([(72, 2032, 76), (72, 2064, 76), (72, 2032, 120), (72, 2064, 120),
+                (28, 2032, 120), (28, 2064, 120)], T_DARK, T_STEEL, T_DARK))
 
-# Global surface light emission from all *lava1 brushes (smooth realistic foundry bounce!)
+# Glowing Molten Lava-Fall Centerpiece recessed in north wall behind an ornate 3D iron filigree grate!
+B.append(box(-64, 2096, -112, 64, 2112, 128, T_LAVA))
+# Deep iron firebox surround
+D.append(box(-74, 2084, -112, -64, 2112, 128, T_DARK, T_STEEL))
+D.append(box(64, 2084, -112, 74, 2112, 128, T_DARK, T_STEEL))
+D.append(box(-76, 2080, -112, 76, 2112, -96, T_BOLT, T_STEEL))
+# Ornate 3D iron filigree grate bars (vertical mullions + horizontal transoms + central foundry emblem)
+for bx in (-44, -22, 0, 22, 44):
+    D.append(box(bx - 3, 2080, -96, bx + 3, 2086, 120, T_DARK))
+for bz in (-48, 0, 48, 96):
+    D.append(box(-64, 2080, bz - 3, 64, 2086, bz + 3, T_DARK))
+# Central iron medallion in the middle of the lava-fall grate
+D.append(prism([(-18, 2076), (18, 2076), (18, 2086), (-18, 2086)], -14, 14, T_BOLT, T_STEEL, T_DARK))
+
+# Dual flaming braziers flanking the finale shrine dais
+brazier(-128, 1920, -128, 300)
+brazier(128, 1920, -128, 300)
+
+# Beat 5 Lighting & Ambient Audio
+E.append(entity({"classname": "ambient_drone", "origin": "0 1984 32"}))
+add_light(0, 1720, -184, 280, C_LAVA, wait=0.8)
+add_light(0, 1720, 176, 290, C_COOL, wait=0.55)
+add_light(0, 2016, 40, 290, C_SPOT, wait=0.85)
+add_light(0, 2016, 216, 250, C_COOL, wait=0.6)
+wall_torch(-242, 1720, -24, -256, 1, 210)
+wall_torch(242, 1720, -24, 256, -1, 210)
+
+# Controlled global surface emission from *lava1 (rich molten bounce WITHOUT neon red wall wash!)
 E.append(entity({
     "classname": "light",
     "_surface": LAVA,
-    "light": "135",
-    "wait": "1.1",
+    "light": "75",
+    "wait": "1.25",
     "_color": C_LAVA,
-    "_surface_offset": "6",
+    "_surface_offset": "3",
     "origin": "0 1120 -320",
+}))
+
+# Cool emission from recessed skylight glass panels so vaulted ceiling coffers & trusses glow crisply
+E.append(entity({
+    "classname": "light",
+    "_surface": SKYLIGHT,
+    "light": "135",
+    "wait": "0.9",
+    "_color": C_COOL,
+    "_surface_offset": "3",
+    "origin": "0 1120 560",
 }))
 
 
@@ -728,14 +1182,19 @@ def write(path):
             '"worldtype" "0"\n'
             '"sounds" "7"\n'
             '"light" "18"\n'
-            '"fog" "0.0012 0.14 0.08 0.05"\n'
+            '"fog" "0.0011 0.06 0.05 0.06"\n'
             '"_vr_debris" "0"\n'
             '"_vr_crates" "0"\n'
             '"_qvr_prelit" "1"\n'
         )
         f.write("\n".join(B) + "\n}\n")
-        for i, e in enumerate(E):
-            f.write(f"// entity {i + 1}\n{e}\n")
+        ent_idx = 1
+        if D:
+            f.write(f"// entity {ent_idx}\n" + entity({"classname": "func_detail"}, D) + "\n")
+            ent_idx += 1
+        for e in E:
+            f.write(f"// entity {ent_idx}\n{e}\n")
+            ent_idx += 1
 
 
 def compile_map(tools, work):
@@ -767,7 +1226,7 @@ def main():
     parser.add_argument("--work", default=os.path.join(ROOT, "scratch", NAME + "_build"))
     args = parser.parse_args()
     write(OUT)
-    print(f"wrote {OUT}: {len(B)} brushes, {len(E)} entities")
+    print(f"wrote {OUT}: {len(B)} worldspawn brushes, {len(D)} func_detail brushes, {len(E)} entities")
     if args.compile:
         compile_map(args.tools, args.work)
 
