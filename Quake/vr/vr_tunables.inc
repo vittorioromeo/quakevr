@@ -2784,6 +2784,8 @@ QVR_TUNABLE(vr_flat_thrust_1h_reach, "14") // a one-handed blade's thrust ends t
 // (bayonet4, his flat note vrtesthall_2026-12-03_23-40-45: blade blows on an enemy right beside him "just go through")
 QVR_TUNABLE(vr_flat_melee_lunge, "16") // flatscreen: a blade's blow (a melee weapon's or a loose blade's swing, a one-handed thrust) leans on past the arm's reach to what the crosshair is on, up to this far (units; 0: the arm's reach only)
 QVR_TUNABLE(vr_flat_melee_bite, "6") // and goes this far into it (units)
+QVR_TUNABLE(vr_flat_melee_prop_lunge, "24") // flatscreen: a loose blade's swing (the bayonet taken off, held by its handle) leans this far past the arm's reach instead (its point stands up off the fist: it comes down on him later in the swing; units)
+QVR_TUNABLE(vr_flat_melee_prop_bite, "12") // and goes this far into it (units)
 // (flatmelee4, his words 2026-11-25: "the windup should go further back"; its own offsets, turn and times, not the pole's.)
 QVR_TUNABLE(vr_flat_thrust_1h_wind_back, "16") // its windup draws the fist this far back along the blade (units; 8 until 2026-11-25)
 QVR_TUNABLE(vr_flat_thrust_1h_wind_up, "3") // and up (units; negative down; 2 until 2026-11-25)

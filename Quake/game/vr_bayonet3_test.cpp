@@ -74,6 +74,8 @@ struct Bayonet3Test
 constexpr float lookDown = 35.0f; // degrees: his view down at the lying one
 constexpr float floorAhead = 64.0f; // units ahead the lying one is put (under the view's ray at 35 degrees down)
 constexpr int floorSettle = 36; // frames for it to land and his view to turn
+constexpr int grabCaseH = 2, grabCount = 3; // bayonet5: the third grab H's (impulse 96), of one lying in the hand's reach
+constexpr float lookDownH = 62.0f, floorAheadH = 20.0f; // (within vr_flat_grab_reach, 0.7 m, level from the eye: its ray on it)
 Bayonet3Test bt;
 
 // each distance's blows: the loose bayonet by V and by the left button, the dagger by V (the yardstick: a weapon's blow)
@@ -196,19 +198,23 @@ void grabPlace ()
 		}
 		return;
 	}
-	// (the second: lying on the floor ahead, as his were, looked down at: fixangle turns his view onto it)
+	// (the second: lying on the floor ahead, as his were, looked down at: fixangle turns his view onto it; bayonet5, the
+	// third: one lying within the hand's reach taken by H's grab, impulse 96: his take, the checklist's "H")
+	const bool byH = bt.grabCase == grabCaseH;
 	if (bt.frames == 1)
 	{
 		Cvar_SetValue ("sv_gravity", bt.gravity0);
-		p.set (&qfields::angles, glm::vec3 (lookDown, p->v_angle.y, 0.0f));
+		p.set (&qfields::angles, glm::vec3 (byH ? lookDownH : lookDown, p->v_angle.y, 0.0f));
 		p.set (&qfields::fixangle, 1.0f);
 		bi::makevectors (glm::vec3 (0.0f, p->v_angle.y, 0.0f));
 		const Ent b = newBayonet ();
-		bi::setorigin (b, p->origin + G->v_forward * floorAhead + glm::vec3 (0.0f, 0.0f, -20.0f));
+		bi::setorigin (b, p->origin + G->v_forward * (byH ? floorAheadH : floorAhead) + glm::vec3 (0.0f, 0.0f, -20.0f));
 	}
+	if (byH && bt.frames == floorSettle - 8)
+		qc::VR_FFX_LookAt (p, Ent (bt.bayonet)); // (landed: the crosshair on it, H's ray)
 	if (bt.frames == floorSettle)
 	{
-		Cbuf_AddText ("vr_flat_fg_press\n");
+		Cbuf_AddText (byH ? "impulse 96\n" : "vr_flat_fg_press\n");
 		to (Step::GrabFly);
 	}
 }
@@ -246,14 +252,23 @@ void grabRead ()
 	const Ent b (bt.bayonet);
 	const bool held = qc::VR_Carry_Held (p, bt.hand) == b;
 	bt.grabGap = qvr::held::lastCarryCheckGap (bt.hand == handMain ? 1 : 0);
-	const char* what = bt.grabCase == 0 ? "floating" : "lying on the floor";
-	Con_Printf ("bayonet3: force grabbed (%s): held %d, fist gap %.2f cm\n", what, held, bt.grabGap);
-	check (held, va ("grab: the force-grabbed bayonet (%s) stays in the hand", what));
-	check (bt.grabGap <= gapTolerance, va ("grab: the fist closes on the force-grabbed bayonet (%s; within 1 cm)", what));
+	const char* what = bt.grabCase == 0           ? "floating"
+	                   : bt.grabCase == grabCaseH ? "lying on the floor, H"
+	                                              : "lying on the floor";
+	const char* how = bt.grabCase == grabCaseH ? "H-grabbed" : "force-grabbed";
+	Con_Printf ("bayonet3: %s (%s): held %d, fist gap %.2f cm\n", how, what, held, bt.grabGap);
+	check (held, va ("grab: the %s bayonet (%s) stays in the hand", how, what));
+	check (bt.grabGap <= gapTolerance, va ("grab: the fist closes on the %s bayonet (%s; within 1 cm)", how, what));
+	if (bt.grabCase == grabCaseH)
+	{
+		// (bayonet5: H's grab let go of, as H again would)
+		const game::SelfScope selfScope {p};
+		qc::VR_FlatGrab_ReleaseAll ();
+	}
 	removeEnt (bt.bayonet);
 	qc::VRSetHandEmpty (p, handMain);
 	qc::VRSetHandEmpty (p, handOff);
-	if (++bt.grabCase < 2)
+	if (++bt.grabCase < grabCount)
 	{
 		to (Step::GrabPlace);
 		return;

@@ -1371,7 +1371,8 @@ constexpr float         jabThrough = 8.f;
     bool                armReach,
     const glm::vec3*    jabFrom = nullptr,
     float               lunge   = 0.f,
-    float               tipLen  = 0.f)
+    float               tipLen  = 0.f,
+    float               bite    = -1.f)
 {
     glm::vec3 org, dir;
     crosshairRay(s, aim, org, dir);
@@ -1397,8 +1398,9 @@ constexpr float         jabThrough = 8.f;
         const float leaned = reachOf(span + lunge);
         if (hit <= leaned + za::max(0.f, tipLen))
         {
-            const float bite = za::clamp(vr_flat_melee_bite.value, 0.f, 16.f);
-            return org + dir * za::clamp(za::min(hit + bite, leaned), 8.f, 96.f);
+            // (`bite` -1: vr_flat_melee_bite; a loose blade's swing its own, swingBite)
+            const float into = za::clamp(bite >= 0.f ? bite : vr_flat_melee_bite.value, 0.f, 16.f);
+            return org + dir * za::clamp(za::min(hit + into, leaned), 8.f, 96.f);
         }
     }
     return org + dir * za::clamp(za::min(hit, reach), 8.f, 96.f);
@@ -1421,7 +1423,17 @@ constexpr float         jabThrough = 8.f;
     const bool blades = slot >= 0 ? (meleeIn(h) || static_cast<int>(weapons::value(slot, weapons::Key::Embed)) == 1) &&
                                         !twohand::poleWeapon(slot) && !poleParries(h)
                                   : bladePropLocal(h, blade);
-    return blades ? za::clamp(vr_flat_melee_lunge.value, 0.f, 32.f) : 0.f;
+    // (bayonet5: a loose blade's own, vr_flat_melee_prop_lunge: held by its handle, its point up off the fist, it comes
+    // down on him later in the swing, and 16 units past his box struck nothing at the weapons' lean)
+    return !blades ? 0.f : za::clamp(slot >= 0 ? vr_flat_melee_lunge.value : vr_flat_melee_prop_lunge.value, 0.f, 32.f);
+}
+
+// bayonet5: how far hand `h`'s leaned swing goes into what the crosshair is on (meleeAimPoint's `bite`): a loose
+// blade's vr_flat_melee_prop_bite; -1 for anything else (vr_flat_melee_bite).
+[[nodiscard]] float swingBite(int h)
+{
+    glm::vec3 blade{0.f};
+    return bot == nullptr && heldIn(h) < 0 && bladePropLocal(h, blade) ? vr_flat_melee_prop_bite.value : -1.f;
 }
 
 // bayonet4: how far hand `h`'s weapon or loose blade reaches past the fist (its point, as last placed: flatsight's
@@ -3138,7 +3150,7 @@ void noteStrikePath(const hands::State& s,
         from               = static_cast<double>(w.wind + w.top);
         len                = static_cast<double>(w.strike);
     }
-    const glm::vec3 at   = meleeAimPoint(s, aim, root, true, nullptr, swingLunge(h), swingTip(h));
+    const glm::vec3 at   = meleeAimPoint(s, aim, root, true, nullptr, swingLunge(h), swingTip(h), swingBite(h));
     hands::State    c    = s;
     const int       last = strikePathMost - 1;
     for (int i = 0; i <= last; i++)
@@ -6251,7 +6263,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         glm::vec3 aimPoint{0.f}; // (and that point itself)
         if (punching(h) || shoving(h))
         {
-            aimPoint = meleeAimPoint(s, aim, shoulder(s, h) + nudge, punching(h), nullptr, swingLunge(h), swingTip(h));
+            aimPoint = meleeAimPoint(s, aim, shoulder(s, h) + nudge, punching(h), nullptr, swingLunge(h), swingTip(h), swingBite(h));
             // (ropes3: a weapon's swing hanging on a rope goes for that rope, a side chop: ropeSwingAim)
             glm::vec3 ropeCut;
             fs().ropeChop[h] = punching(h) && fs().punchOverhead[h] && ropeSwingAim(h, s, aim, ropeCut);
