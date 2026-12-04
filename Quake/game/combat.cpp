@@ -2179,7 +2179,7 @@ float VR_Corpse_Parts (Ent e)
 		{
 			ternary = qstr::progs_h_hellkn_mdl.id ();
 		}
-		G->vr_corpse_head = game::Str (ternary);
+		G->vr_corpse_head = qc::VR_AM_HeadOf (e, game::Str (ternary)); // (adhead: an armed AD knight's own head)
 		// vr_corpse_healthh = e.th_die == knight_die ? cvarh_vr_corpse_health_knight : cvarh_vr_corpse_health_hellknight;
 		if (E (e)->th_die == G->knight_die)
 		{

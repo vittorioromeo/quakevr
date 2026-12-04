@@ -12924,6 +12924,8 @@ static const QCppFrameUse uses[] = {
 	{3368, "progs/h_mega.mdl", 0},
 	{3368, "progs/h_knight.mdl", 0},
 	{3368, "progs/h_hellkn.mdl", 0},
+	{3368, "progs/h_dguard.mdl", 0},
+	{3368, "progs/h_dcrossbow.mdl", 0},
 	{3368, "progs/h_ogre.mdl", 0},
 	{3399, nullptr, 6929},
 	{3465, "progs/soldier.mdl", 0},

@@ -134,7 +134,9 @@ struct qgv_vr_arena
 	float ad_CINECAM_ANGLEBLEND; // 24234
 	int _24235[516];
 	float ad_PARTICLE_STYLE_SRING; // 24751
-	int _24752[11862];
+	int _24752[11858];
+	float vr_am_kind; // 36610
+	int _36611[3];
 	game::Str vr_am_model; // 36614
 	int _36615[167];
 	float VR_AG_CODE_SHADOWAXE_; // 36782
