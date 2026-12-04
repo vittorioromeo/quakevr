@@ -128,8 +128,9 @@ constexpr float handRadius = 1.5f;
 constexpr float touchSkin         = 0.25f;
 constexpr float looseLengthShare  = 0.02f; // (ropephys) of its rest a loose piece's pieces stay within when pushed
 constexpr int   looseLengthRounds = 4;     // ... the passes holding them so (verlet::limitPieces)
-constexpr float shotReach         = 2.f;   // units beyond the rope's thickness a shot pushes it from
-constexpr float maxKick           = 400.f; // units/s a shot gives a point at most
+constexpr float chainShortShare = 0.03f; // (chainbunch) of its rest a hung chain's piece may be shorter (links in a heap)
+constexpr float shotReach = 2.f;         // units beyond the rope's thickness a shot pushes it from
+constexpr float maxKick   = 400.f;       // units/s a shot gives a point at most
 constexpr float chainHitGrow = 1.f; // (ropes8c) units beyond a chain's thickness its links stop a shot, a nail or a blow
 constexpr float maxHandSpeed  = 1000.f; // units/s a hand's speed counts at most (a teleport: none)
 constexpr int   flagChain     = 1;      // QVR_SVC_CLIMBROPE's flags: drawn as a chain
@@ -261,6 +262,8 @@ SleepStats sleepStats; // seat-shared: the server's, this frame
 
 // seat-shared: the server's ropes
 ankerl::unordered_dense::map<int, Rope> ropes;
+// (chainbunch) vr_chain_gap_test off: a hung chain's pieces left to bunch as before the fix (its "before" run)
+bool chainGapOff = false; // seat-shared: the server's ropes'
 
 // The players' hands as last seen (their speed: the move since), [client][0 off, 1 main].
 struct HandSeen
@@ -1852,6 +1855,14 @@ void step(Rope& r, float dt)
         // held within looseLengthShare of its rest, longer or shorter (no speed from it).
         verlet::limitPieces(r.p.data(), r.prev.data(), r.pinned.data(), n, r.rest.data(), looseLengthShare, looseLengthRounds);
     }
+    else if (pr.chain && !pr.pole && !chainGapOff)
+    {
+        // (chainbunch, his VR note 2026-12-04: the demo's chain thrown onto the ledge above "some of the chain links get
+        // closer to each other and get stuck in that position") A hung chain's links don't go into each other: dropped
+        // in a heap on a floor its pieces stayed bunched (holdLengths only pulls, friction held them). Each piece kept
+        // no shorter than chainShortShare under its rest (no speed from it; how far it stretches is left as it was).
+        verlet::limitPieces(r.p.data(), r.prev.data(), r.pinned.data(), n, r.rest.data(), chainShortShare, 1e6f, looseLengthRounds);
+    }
     const bool useAnchor = !r.loose && r.anchor != r.top;
     if (useAnchor)
     {
@@ -2453,6 +2464,49 @@ void info_f()
             r.top.x,
             r.top.y,
             r.top.z);
+        // (chainbunch) Its pieces' lengths against their rest: the shortest and longest share, and where.
+        if (r.p.size() >= 2 && !r.params.pole)
+        {
+            float     lo = 1e9f, hi = 0.f;
+            za::SizeT loAt = 0, hiAt = 0;
+            for (za::SizeT j = 0; j + 1 < r.p.size(); j++)
+            {
+                const float share = glm::distance(r.p[j], r.p[j + 1]) / za::max(r.rest[j], 1e-3f);
+                if (share < lo)
+                {
+                    lo   = share;
+                    loAt = j;
+                }
+                if (share > hi)
+                {
+                    hi   = share;
+                    hiAt = j;
+                }
+            }
+            Con_Printf("rope_gap: ent=%d rest=%.2f min=%.3f@%d max=%.3f@%d speed=%.2f jostle=%.2f\n",
+                       kv.first,
+                       r.rest[0],
+                       lo,
+                       static_cast<int>(loAt),
+                       hi,
+                       static_cast<int>(hiAt),
+                       r.speed,
+                       r.jostle);
+            // vr_rope_info <ent>: that one's points and pieces too.
+            if (Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) == kv.first)
+            {
+                for (za::SizeT j = 0; j < r.p.size(); j++)
+                {
+                    Con_Printf("rope_pt: %d %.1f %.1f %.1f piece=%.3f%s\n",
+                               static_cast<int>(j),
+                               r.p[j].x,
+                               r.p[j].y,
+                               r.p[j].z,
+                               j + 1 < r.p.size() ? glm::distance(r.p[j], r.p[j + 1]) / za::max(r.rest[j], 1e-3f) : 0.f,
+                               r.pinned[j] ? " pinned" : "");
+                }
+            }
+        }
         if (!r.solids.empty())
         {
             // (ropes8d) a pole's boxes and who passes them (passSolids: the owner, every climber on it; mp_test.py pole)
@@ -8273,6 +8327,199 @@ void wallTestFrame()
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_chain_gap_test [off] (chainbunch, his VR note 2026-12-04: the vrropesdemo chain, thrown into the walls and floors
+// above, "some of the chain links get closer to each other and get stuck in that position"; map vrropesdemo): (1) its
+// Beat 1 chain laid as a throw left it before the fix, its last 8 links bunched on the ledge above (pieces down to 0.16
+// of their rest), (2) a chain hung 96 ahead of him from the ceiling, 3 times the drop long (its points under the floor
+// heaped on one spot). Each let go 5 s, then watched 1 s: its pieces no shorter than chainGapShort of their rest, none
+// longer than chainGapLong, its links not knocking (jostle under chainGapJostle: no jitter). `off`: the fix left out
+// (the before run: both FAIL). Ends on `vr_chain_gap_test: N passed, M failed`; a give-up after 10 s waiting a safety net.
+constexpr const char* chainGapName   = "vr_chain_gap_test";
+constexpr float       chainGapShort  = 0.95f;
+constexpr float       chainGapLong   = 1.05f;
+constexpr float       chainGapJostle = 20.f;
+constexpr int         chainGapSettle = 72 * 5;
+constexpr int         chainGapWatch  = 72;
+constexpr int         chainGapGiveUp = 72 * 10;
+// clang-format off
+constexpr glm::vec3 chainGapLedge[] = { // (its points as the throw left them before the fix: vr_rope_info 7)
+    {0.0f, 136.0f, 438.0f},   {1.3f, 136.7f, 421.9f},   {2.8f, 137.4f, 405.8f},   {4.3f, 138.1f, 389.7f},
+    {6.0f, 138.9f, 373.6f},   {7.9f, 139.9f, 357.6f},   {9.9f, 140.9f, 341.6f},   {12.3f, 142.0f, 325.6f},
+    {14.9f, 143.2f, 309.7f},  {18.0f, 144.7f, 293.9f},  {21.6f, 146.5f, 278.2f},  {26.1f, 148.6f, 262.8f},
+    {31.9f, 151.5f, 248.0f},  {40.0f, 155.3f, 234.5f},  {51.9f, 160.9f, 225.3f},  {66.6f, 167.7f, 225.3f},
+    {80.9f, 175.4f, 225.3f},  {95.0f, 183.3f, 225.3f},  {109.5f, 190.4f, 225.3f}, {121.5f, 187.3f, 225.3f},
+    {118.8f, 187.1f, 225.3f}, {123.3f, 196.7f, 225.3f}, {123.3f, 206.1f, 225.3f}, {125.1f, 211.0f, 225.3f},
+    {126.4f, 221.0f, 225.3f}, {123.3f, 209.3f, 225.3f}};
+// clang-format on
+
+struct ChainGapTest
+{
+    int            stage{0}; // 0 off, 1 the ledge chain, 2 the heap spawned, 3 the heap chain
+    int            frames{0};
+    int            rope{0};
+    glm::vec3      at{0.f}; // (the heap) its top's spot, as vr_rope_spawn hangs it
+    float          shortest{1e9f}, longest{0.f}, jostle{0.f};
+    testkit::Tally tally;
+};
+ChainGapTest chainGapTest; // seat-shared: a test's state
+
+void chainGapEnd(ChainGapTest& t, const char* timedOut)
+{
+    if (timedOut)
+    {
+        t.tally.check(false, chainGapName, va("timed out: %s", timedOut));
+    }
+    chainGapOff = false;
+    t.stage     = 0;
+    t.tally.verdict(chainGapName);
+}
+
+// Watching rope t.rope: let go chainGapSettle frames, then its pieces and links over chainGapWatch frames, checked.
+// True when done.
+bool chainGapWatchRope(ChainGapTest& t, const char* what)
+{
+    const Rope* r = ropeOf(t.rope);
+    if (!r)
+    {
+        t.tally.check(false, chainGapName, va("%s: the chain gone", what));
+        return true;
+    }
+    if (t.frames <= chainGapSettle)
+    {
+        return false;
+    }
+    for (za::SizeT j = 0; j + 1 < r->p.size(); j++)
+    {
+        const float share = glm::distance(r->p[j], r->p[j + 1]) / za::max(r->rest[j], 1e-3f);
+        t.shortest        = za::min(t.shortest, share);
+        t.longest         = za::max(t.longest, share);
+    }
+    t.jostle = za::max(t.jostle, r->jostle);
+    if (t.frames < chainGapSettle + chainGapWatch)
+    {
+        return false;
+    }
+    const bool ok = t.shortest >= chainGapShort && t.longest <= chainGapLong && t.jostle < chainGapJostle;
+    const char* line = va("%s: its pieces %.3f .. %.3f of their rest (%.2f .. %.2f), jostle %.2f (under %.0f), speed %.1f",
+                          what,
+                          t.shortest,
+                          t.longest,
+                          chainGapShort,
+                          chainGapLong,
+                          t.jostle,
+                          chainGapJostle,
+                          r->speed);
+    t.tally.check(ok, chainGapName, line);
+    if (ok)
+    {
+        Con_Printf("%s: PASS %s\n", chainGapName, line);
+    }
+    return true;
+}
+
+void chainGapFrame()
+{
+    ChainGapTest& t = chainGapTest;
+    t.frames++;
+    if (t.stage == 1 && t.rope == 0)
+    {
+        for (auto& kv : ropes)
+        {
+            Rope& r = kv.second;
+            if (r.params.chain && !r.loose && r.p.size() == sizeof(chainGapLedge) / sizeof(chainGapLedge[0]) &&
+                glm::distance(r.top, chainGapLedge[0]) < 1.f)
+            {
+                t.rope = kv.first;
+                for (za::SizeT i = 0; i < r.p.size(); i++)
+                {
+                    r.p[i] = r.prev[i] = r.from[i] = chainGapLedge[i];
+                }
+                r.asleep   = false;
+                r.stillFor = 0.f;
+                t.frames   = 0;
+                Con_Printf("%s: the Beat 1 chain %d laid bunched on the ledge%s\n",
+                           chainGapName,
+                           t.rope,
+                           chainGapOff ? " (fix off)" : "");
+                return;
+            }
+        }
+        if (t.frames > chainGapGiveUp)
+        {
+            t.tally.check(false, chainGapName, "vrropesdemo's Beat 1 chain (26 points, top 0 136 438) found");
+            chainGapEnd(t, nullptr);
+        }
+        return;
+    }
+    if (t.stage == 1)
+    {
+        if (chainGapWatchRope(t, "the ledge chain"))
+        {
+            edict_t* player = nullptr;
+            for (int c = 0; c < svs.maxclients && !player; c++)
+            {
+                player = svs.clients[c].active ? svs.clients[c].edict : nullptr;
+            }
+            if (!player)
+            {
+                chainGapEnd(t, "no player for the heap");
+                return;
+            }
+            const float yaw    = glm::radians(player->v.angles[1]);
+            t.at               = vecOf(player->v.origin) + glm::vec3{za::cos(yaw) * 96.f, za::sin(yaw) * 96.f, 0.f};
+            const trace_t up   = worldtrace::serverLine(t.at, t.at + glm::vec3{0.f, 0.f, 4096.f}, nullptr);
+            const trace_t dn   = worldtrace::serverLine(t.at, t.at - glm::vec3{0.f, 0.f, 4096.f}, nullptr);
+            const float   drop = up.endpos[2] - dn.endpos[2];
+            Cbuf_AddText(va("vr_rope_spawn 1 %.0f\n", za::clamp(drop * 3.f, 64.f, 2048.f)));
+            Con_Printf("%s: a chain %.0f long hung where the drop is %.0f\n",
+                       chainGapName,
+                       za::clamp(drop * 3.f, 64.f, 2048.f),
+                       drop);
+            t = ChainGapTest{2, 0, 0, t.at, 1e9f, 0.f, 0.f, t.tally};
+        }
+        return;
+    }
+    if (t.stage == 2)
+    {
+        for (const auto& kv : ropes)
+        {
+            const Rope& r = kv.second;
+            if (r.params.chain && glm::distance(glm::vec2{r.top}, glm::vec2{t.at}) < 2.f)
+            {
+                t.rope   = kv.first;
+                t.stage  = 3;
+                t.frames = 0;
+                return;
+            }
+        }
+        if (t.frames > chainGapGiveUp)
+        {
+            t.tally.check(false, chainGapName, "the heap chain made");
+            chainGapEnd(t, nullptr);
+        }
+        return;
+    }
+    if (t.stage == 3 && chainGapWatchRope(t, "the heaped chain"))
+    {
+        chainGapEnd(t, nullptr);
+    }
+}
+
+void chainGapTest_f()
+{
+    chainGapTest = ChainGapTest{};
+    chainGapOff  = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "off");
+    if (!sv.active)
+    {
+        Con_Printf("%s: FAIL no game running (map vrropesdemo first)\n", chainGapName);
+        testkit::verdict(chainGapName, 0, 1);
+        chainGapOff = false;
+        return;
+    }
+    chainGapTest.stage = 1;
+}
+
 void startCutSettleTest();
 void resetCutSettleTest();
 void startTarzanCarryTest(bool shot);
@@ -8946,6 +9193,7 @@ void init()
     Cmd_AddCommand("vr_climbable_test", climbableTest_f); // Debug > Tests (sysprefs2)
     Cmd_AddCommand("vr_rope_idle_test", idleTest_f);
     Cmd_AddCommand("vr_rope_wall_test", wallTest_f);
+    Cmd_AddCommand("vr_chain_gap_test", chainGapTest_f);
     Cmd_AddCommand("vr_rope_cut_test", cutTest_f);
     Cmd_AddCommand("vr_rope_touch_test", touchTest_f); // (ropephys)
 }
@@ -9149,6 +9397,10 @@ void serverFrame(bool worldRan)
     if (wallTest.stage && worldRan)
     {
         wallTestFrame();
+    }
+    if (chainGapTest.stage && worldRan)
+    {
+        chainGapFrame();
     }
     if (cutSettleTest.stage && worldRan)
     {

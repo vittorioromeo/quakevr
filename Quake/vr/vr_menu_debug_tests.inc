@@ -1864,6 +1864,12 @@ za::Vector<Item> pageDebugTests()
                   "with one hand, cut behind you, the swing down measured (the body's speed, the rope's at the hand), let "
                   "go by a jump once risen past the bottom; the swing keeps its momentum (VR as the flat screen) and you land "
                   "across the chasm. Ends on a `vr_rope_wall_test: N passed, M failed` line."),
+        command("Test a Chain's Link Spacing (vrropesdemo)", "vr_chain_gap_test")
+            .help("vr_chain_gap_test (map vrropesdemo): Beat 1's chain laid with its last links bunched on the ledge above "
+                  "(as a throw left it), then a chain three times the drop long hung ahead of you (a heap on the floor); "
+                  "after 5 s each link is at least 95% of its spacing apart and the links lie still. "
+                  "`vr_chain_gap_test off`: the same without the fix (both fail). Ends on a `vr_chain_gap_test: N passed, "
+                  "M failed` line."),
         toggle("Chains Bend Round Edges", vr_rope_wrap)
             .help("vr_rope_wrap: a climber's rope or chain bends round the world's edge between its top and him (a hole's rim, "
                   "a ledge's lip) and he swings round it. Off: it hangs straight from its top to his hands, through the edge."),

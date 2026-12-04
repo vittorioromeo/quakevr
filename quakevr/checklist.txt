@@ -167,6 +167,7 @@ VR: Reach slowly for a hanging rope or chain with an empty hand: it moves only w
 Flat-screen or VR: play through the Volcanic Foundry ropes showcase (vertical chain climb, lava-gap chain swing, dagger pickup to cut the backlit doorway ropes, high horizontal rope mid-climb Tarzan cut down to the lower chasm platform, and twin parallel metal monkey bars to the finale shrine). {tags:vr,flatscreen} {test:vrropesdemo}
 Metal poles and chains look like weathered Quake iron: metal poles render as dark rusty blue-steel with welded pipe collars, pitting, and strong bump/parallax relief, and chains render with rugged rusty forged-iron surface detail and strong bump/parallax relief locked to each link without swimming. {tags:vr} {test:vrropesdemo}
 Cut the CUT ME rope with the axe, grab the loose piece and hold it, then walk with the thumbstick, smooth-turn and snap-turn: the rope stays in the middle of the fist and the fingers and thumb keep the same closed grip, with no twitching or the thumb jumping out. {tags:vr} {test:ropecut}
+VR: in the VR Ropes demo, grab the first chain and throw it hard up onto the ledge and walls above: once it lands and settles, its links lie apart at their normal spacing (a zig-zag heap where it piles up), never bunched into each other along the chain, and they lie still without jitter. {tags:vr} {test:vrropesdemo}
 
 [10. VR: Weapons and reloading]
 ## Reloading

@@ -80,6 +80,11 @@ bool keepWithin(const glm::vec3& at, glm::vec3& q, glm::vec3& prevQ, float lo, f
 
 void limitPieces(glm::vec3* p, glm::vec3* prev, const char* pinned, za::SizeT n, const float* rest, float share, int rounds)
 {
+    limitPieces(p, prev, pinned, n, rest, share, share, rounds);
+}
+
+void limitPieces(glm::vec3* p, glm::vec3* prev, const char* pinned, za::SizeT n, const float* rest, float shorter, float longer, int rounds)
+{
     if (n < 3)
     {
         return;
@@ -96,7 +101,7 @@ void limitPieces(glm::vec3* p, glm::vec3* prev, const char* pinned, za::SizeT n,
         {
             if (!pinned[j - 1])
             {
-                moved = keepWithin(p[j], p[j - 1], prev[j - 1], rest[j - 1] * (1.f - share), rest[j - 1] * (1.f + share), -way) ||
+                moved = keepWithin(p[j], p[j - 1], prev[j - 1], rest[j - 1] * (1.f - shorter), rest[j - 1] * (1.f + longer), -way) ||
                         moved;
             }
         }
@@ -104,7 +109,7 @@ void limitPieces(glm::vec3* p, glm::vec3* prev, const char* pinned, za::SizeT n,
         {
             if (!pinned[j + 1])
             {
-                moved = keepWithin(p[j], p[j + 1], prev[j + 1], rest[j] * (1.f - share), rest[j] * (1.f + share), way) ||
+                moved = keepWithin(p[j], p[j + 1], prev[j + 1], rest[j] * (1.f - shorter), rest[j] * (1.f + longer), way) ||
                         moved;
             }
         }
