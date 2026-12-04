@@ -15,6 +15,7 @@
 #include "vr_climb.hpp"
 #include "vr_tunables_api.hpp"
 #include "vr_climbhands_test.hpp"
+#include "vr_lookout_test.hpp"
 #include "vr_flattp.hpp"
 #include "vr_protocol.hpp"
 #include "cvars/vr_cvars_climb.hpp"
@@ -72,6 +73,7 @@
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
@@ -297,6 +299,10 @@ struct LadderTest
     bool sideSeen{false}; // Side: where he was 60 over the ladder's foot: off its middle, his box's front past its face
     float sideOff{0.f}, sideFront{0.f};
     bool  sideBlocked{false}; // and no room further out (a clip, a mover in front of the ladder)
+    // (lookout) A case with its rungs given (LadderCase::rung0): every grip's hold while on the ladder on one of them.
+    int   holdFrames{0}; // hand-frames checked
+    int   holdsOff{0};   // of them, off every rung
+    float offZ{0.f}, offAlong{0.f};
 };
 
 // vr_flatslide_rough_test (maps/vrtesthall.bsp): slides up its stairs and its ramp, then curves with A alone and D
@@ -2926,6 +2932,9 @@ struct LadderCase
     bool        free{};    // the ladder stands free (non-solid): climbed down, he ends anywhere within 36 of its line
     float       mid{0.f};  // Side: the ladder's middle across its width (along the look's right: sin, -cos of yaw)
     float       face{0.f}; // and its bars' near face along the look (as `line`): his box's front no further
+    // (lookout) Its rungs, for the holds' check (0: none): the lowest's top, the step to the next, the highest's top, and
+    // how far behind `line` their backs are along the look; across the look, `mid` its middle, `half` the rungs' half.
+    float rung0{0.f}, rungStep{0.f}, rungLast{0.f}, rungDeep{0.f}, half{0.f};
 };
 constexpr LadderCase ladderCases[] = {
     {"the tutorial ladder, up and over the top", LadderKind::Up, 2933.f, 704.f, 24.f, 0.f, -1e9f, 0.f, 156.f, 2951.f},
@@ -3045,6 +3054,20 @@ constexpr LadderCase hallLadderCases[] = {
     {"vrtesthall's brush ladder, vr_flat_ladder 0: no climb", LadderKind::None, 464.f, 270.f, 24.f, 90.f, -1e9f},
 };
 
+// vrstart's lookout (Misc/quakevr/maps/vrstart_gen.py build_tower; his flat note 2026-12-03: the hands took the tower's
+// wood behind the ladder): its ladder on the tower's north face, rungs x 1139..1181, y -680..-675, tops 72..292 every
+// 20; the deck's top 316; the tower's ring beams and cross braces 6 units behind the rungs. Every hold on a rung.
+// clang-format off
+constexpr LadderCase lookoutLadderCases[] = {
+    {"vrstart's lookout ladder, up and over the top", LadderKind::Up, 1160.f, -640.f, 80.f, 270.f, -1e9f, 56.f, 316.f, 675.f, false, -1160.f, 0.f, 72.f, 20.f, 292.f, 5.f, 21.f},
+    {"vrstart's lookout ladder, down from its top", LadderKind::Down, 1160.f, -706.f, 340.f, 270.f, -1e9f, 56.f, 316.f, 675.f, false, -1160.f, 0.f, 72.f, 20.f, 292.f, 5.f, 21.f},
+    {"vrstart's lookout ladder, down looking down", LadderKind::LookDown, 1160.f, -640.f, 80.f, 270.f, -1e9f, 56.f, 316.f, 675.f, false, -1160.f, 0.f, 72.f, 20.f, 292.f, 5.f, 21.f},
+    {"vrstart's lookout ladder, jump pushes off", LadderKind::PushOff, 1160.f, -640.f, 80.f, 270.f, -1e9f, 56.f, 316.f, 675.f, false, -1160.f, 0.f, 72.f, 20.f, 292.f, 5.f, 21.f},
+    // (Alone only, with vr_flat_ladder 0: walked into, no climb.)
+    {"vrstart's lookout ladder, vr_flat_ladder 0: no climb", LadderKind::None, 1160.f, -640.f, 80.f, 270.f, -1e9f},
+};
+// clang-format on
+
 struct LadderMap
 {
     const char*       map;
@@ -3057,6 +3080,7 @@ constexpr LadderMap ladderMaps[] = {
     {"ad_test3", adLadderCases, static_cast<int>(sizeof(adLadderCases) / sizeof(adLadderCases[0]))},
     {"ad_e1m1", adE1m1LadderCases, static_cast<int>(sizeof(adE1m1LadderCases) / sizeof(adE1m1LadderCases[0]))},
     {"vrtesthall", hallLadderCases, static_cast<int>(sizeof(hallLadderCases) / sizeof(hallLadderCases[0]))},
+    {"vrstart", lookoutLadderCases, static_cast<int>(sizeof(lookoutLadderCases) / sizeof(lookoutLadderCases[0]))},
 };
 
 [[nodiscard]] const LadderMap* ladderMapNow()
@@ -3178,6 +3202,7 @@ void ladderTestFrame()
                 t.minFeet = t.maxFeet = feet;
                 t.turned              = false;
                 t.sideSeen            = false;
+                t.holdFrames = t.holdsOff = 0;
                 Cbuf_InsertText(k.kind == LadderKind::Down       ? "+back\n"
                                 : k.kind == LadderKind::Fallback ? "+jump\n"
                                 : k.kind == LadderKind::Side     ? "+forward\n+moveright\n"
@@ -3196,6 +3221,38 @@ void ladderTestFrame()
                 const int serial = (bits >> 2) & 4095;
                 t.serials += t.lastSerial >= 0 && serial != t.lastSerial ? 1 : 0;
                 t.lastSerial = serial;
+                // (lookout) Each grip on one of the case's rungs: its top within 2.5 of one, along the look between the
+                // rungs' front and back (2 either side), across within their length.
+                const float yr = glm::radians(k.yaw);
+                for (int h = 0; h < 2 && k.rungStep > 0.f; h++)
+                {
+                    glm::vec3 at{0.f};
+                    if (!climb::gripHold(pl, h, at))
+                    {
+                        continue;
+                    }
+                    const float along  = at.x * za::cos(yr) + at.y * za::sin(yr) - k.line;
+                    const float across = at.x * za::sin(yr) - at.y * za::cos(yr) - k.mid;
+                    const float steps  = za::floor((at.z - k.rung0) / k.rungStep + 0.5f);
+                    const float rungZ  = za::clamp(k.rung0 + steps * k.rungStep, k.rung0, k.rungLast);
+                    // (Or on the top's lip, lowered onto it off its top: flatLadderMount's top hand.)
+                    const bool lip = za::abs(at.z - k.top - 1.f) <= 2.5f && along >= -2.f && along <= k.rungDeep + 12.f;
+                    const bool on = (lip || (za::abs(at.z - rungZ) <= 2.5f && along >= -2.f && along <= k.rungDeep + 2.f)) &&
+                                    za::abs(across) <= k.half + 1.f;
+                    t.holdFrames++;
+                    if (!on && t.holdsOff++ == 0)
+                    {
+                        t.offZ     = at.z;
+                        t.offAlong = along;
+                        Con_Printf("flatladder: %s hand off the rungs: hold (%.1f %.1f %.1f), %.1f along, %.1f across\n",
+                                   h ? "main" : "off",
+                                   at.x,
+                                   at.y,
+                                   at.z,
+                                   along,
+                                   across);
+                    }
+                }
             }
             t.mantled          = t.mantled || mantling;
             t.minFeet          = za::min(t.minFeet, feet);
@@ -3330,6 +3387,20 @@ void ladderTestFrame()
                                t.minFeet,
                                t.maxFeet);
                     break;
+            }
+            if (done && k.rungStep > 0.f)
+            {
+                // (lookout) Its rungs given: every grip's hold while on the ladder on one of them.
+                ok              = ok && t.holdFrames > 0 && t.holdsOff == 0;
+                const size_t at = Q_strlen(line);
+                q_snprintf(line + at,
+                           sizeof(line) - at,
+                           t.holdsOff ? "; %d of %d hand-frames off the rungs (first at %.1f high, %.1f along)"
+                                      : "; %d of %d hand-frames off the rungs",
+                           t.holdsOff,
+                           t.holdFrames,
+                           t.offZ,
+                           t.offAlong);
             }
             if (done)
             {
@@ -4287,6 +4358,7 @@ void init()
     Cmd_AddCommand("vr_flatmantle_test", mantleTest_f);
     Cmd_AddCommand("vr_flatladder_test", ladderTest_f);
     climbhandstest::init(); // (climbhands: vr_climbhands_test)
+    lookouttest::init();    // (lookout: vr_lookout_test)
     Cmd_AddCommand("vr_rung_grip_test", rungTest_f);
     Cmd_AddCommand("vr_flatladder_water_test", waterLadderTest_f);
     Cmd_AddCommand("vr_flatwater_test", flatWaterTest_f); // (systests: the flat water rule in game)
@@ -4314,6 +4386,7 @@ void frame(bool on)
         mantleTestFrame();
         ladderTestFrame();
         climbhandstest::frame(); // (climbhands: vr_climbhands_test.cpp)
+        lookouttest::frame();    // (lookout: vr_lookout_test.cpp)
         rungTestFrame();
         waterLadderTestFrame();
         flatWaterTestFrame();
