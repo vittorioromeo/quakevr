@@ -248,27 +248,19 @@ VR: take a bayonet off the shotgun (or pick a loose one) and throw it point firs
 ## Stabbing and sticking
 VR: Hold a sword by its blade near the point and thrust it point first into a grunt: it stabs and sticks; swing the same hold across or pommel first: a pommel blow. {tags:vr,weapons} {test:embed_stab}
 VR: stab a sword or bayonet gun into a grunt and let go, then grab it on the blade or barrel away from the handle: the hand stays where you grabbed (grabbing near the handle still snaps to it), and once pulled out you keep holding it there. {tags:vr,weapons} {test:embed_stab}
-Stab a living grunt with a blade so it stays in him, let go, then grip its handle again with your fist also against his body: the hand takes the blade (held stuck, then pulled out into your hand), never the grunt himself, and pulling back does not suddenly grab and drag the grunt instead. {tags:vr,enemies,weapons} {test:embed_throw}
 VR: Stab a nailgun with a bayonet into a grunt, keep holding its grip and press eject: the magazine comes out as in the hand; a new one goes in from the other hand. {tags:vr,weapons} {test:embed_stab}
-VR: stab the nailgun (bayonet on) into a grunt and keep holding its grip, then grab its magazine with the other hand and pull: the magazine comes out into your hand as from a gun in the hand {tags:vr,weapons} {test:embed_stab}
 ## Dropping blades
 VR: hold a dagger, a sword and a bayonet shotgun over a stone floor and let go from a still hand, first point down, then level: point down, each sticks upright in the floor by its point, all alike; level, each falls and lies flat, none turns point down and sticks; the bayonet shotgun let go off its grip is never caught in the air by your own body. {tags:vr,weapons} {test:embed_drop}
 
 [12. VR: Enemies, props and gore]
 ## Throwing props and grunts
 VR: throw a crate or the brick at a grunt: it hurts and staggers him; thrown at his face it counts as a head hit and teeth can fly out. {tags:vr,weapons,enemies} {test:throw_props}
-VR: hold a crate or an explosive barrel over your head with both hands and slam it down on a grunt (not only crates now) {tags:vr,enemies} {test:throw_props}
-VR: throw a grabbed grunt hard with both hands: a faster throw sends him further {tags:vr,enemies} {test:grunts_to_throw}
 ## Shoving grunts
-VR: Shove the armed grunt one-handed, then two-handed: it backpedals on its legs with long, lifted steps, each planted foot staying put (no sliding, no hovering), its torso bending back towards you, its free arm wheeling; a beaten one takes 3-4 steps, then goes down. {tags:vr,enemies} {test:stagger_grunt}
 ## Hits on you
-Hold a gun and let a zombie or any monster hit you in melee: it can jolt the gun in your hand, as a grunt's punch does. {tags:vr} {test:pd_jolts}
 VR: find a button that only one gun opens (a weapon-keyed button; no scene puts you at one) and hit it with that gun's butt: it opens; a punch after shooting that gun does not. {tags:vr,weapons} {test:hub_start}
 ## Armed humanoids
 Watch armed grunts with two weapons: they still pair guns with guns and blades with blades, never a rocket launcher, chainsaw or hammer, and a lone shotgun is still held in both hands. {tags:vr} {test:agrunt_dual_guns}
 VR: Walk round the weapon-colour lineup: each nail humanoid's backpack is grey too, and the knights' grey plates read as steel next to their pale blue thunderbolt colour (if the two look alike, say so) {tags:vr,enemies} {test:humscheme_lineup}
-VR: switch your nailgun to lava nails, drop it near the unarmed grunt: it picks it up and fires lava nails at you until the clip is spent {tags:vr,enemies,weapons} {test:agrunt_altammo}
-VR: grab the gun from a dead grunt's hand while it still holds it: it comes into your hand at once. Settings: Combat > Armed Grunts > "Dying With Their Gun". {tags:vr,enemies} {test:agrunt_deathgun}
 ## Survival Arena
 Play the arena a while: it feels good and each new wave starts without a hitch; note anything to improve. {tags:vr,enemies,arena} {test:arena_run}
 Debug > Tools > Arena Wave Editor: build a wave with an armed grunt, dual axes, red armour and infected with shambler, save it, assign it to Normal and play from wave 1: the panel is readable, laser, stick scrolling and panel keys work. {tags:vr,enemies,arena,tools} {test:vrarena_calm}
