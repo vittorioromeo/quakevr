@@ -6274,8 +6274,8 @@ void M_Menu_GameOptions_f (void)
 }
 
 
-int gameoptions_cursor_table[] = {40, 56, 64, 72, 80, 88, 96, 112, 120};
-#define	NUM_GAMEOPTIONS	9
+int gameoptions_cursor_table[] = {40, 56, 64, 72, 80, 88, 96, 112, 120, 136}; // QVR: (roomsvc) + Room Codes
+#define	NUM_GAMEOPTIONS	10
 int		gameoptions_cursor;
 
 void M_GameOptions_Draw (void)
@@ -6379,7 +6379,11 @@ void M_GameOptions_Draw (void)
 		M_Print (160, 128, levels[episodes[startepisode].firstLevel + startlevel].name);
 	}
 
-	// QVR BEGIN: (B23) hosting with a room code (net_dgrm.c): the code players join by, and how to copy it
+	// QVR BEGIN: (roomsvc, 2026-12-04) the room code setting (vr_mp_room): off, the port check can't run either (his
+	// "room service off" with no way to turn it on from the menu)
+	M_Print (0, 136, "       Room Codes");
+	M_Print (160, 136, Cvar_VariableValue ("vr_mp_room") ? "On" : "Off: IP address only");
+	// QVR: (B23) hosting with a room code (net_dgrm.c): the code players join by, and how to copy it
 	if (sv.active && NET_RoomCode ()[0])
 	{
 		M_Print (0, 184, "       Room Code");
@@ -6507,6 +6511,12 @@ void M_NetStart_Change (int dir)
 		if (startlevel >= count)
 			startlevel = 0;
 		break;
+
+	// QVR BEGIN: (roomsvc) room codes on/off (a hosted game registers or stops at once: net_dgrm.c RoomHostTick)
+	case 9:
+		Cvar_Set ("vr_mp_room", Cvar_VariableValue ("vr_mp_room") ? "0" : "1");
+		break;
+	// QVR END
 	}
 }
 

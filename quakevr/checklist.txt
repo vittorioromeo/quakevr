@@ -16,6 +16,7 @@ VR: stab a gun or sword into a grunt and let go, then grip it halfway along (nea
 VR: stab the knight's sword into a grunt, let go, grip it up its blade and pull it out: the sword stays in the hand where you gripped it, the hand on the blade (not beside it) {tags:vr,weapons} {test:holdpoint}
 VR: wall jump off a wall (look down at your body's legs): see a small puff of dust where the kicking foot hits the wall, at the sole, drifting off it and settling {tags:vr} {test:walljump}
 VR: hold a loose bayonet and stab a grunt point first: it sticks in him; sweep it across him: it cuts (blood, a blade's sound); thrust it with the blade turned back along your arm: only a weak blunt knock, never a stab. {tags:vr,weapons} {test:blades}
+Flat-screen or VR: Multiplayer > Create Server has a Room Codes row (On / Off: IP address only); with it Off, the port line under the level reads "not checked (Room Codes are off: turn them on to check)"; turn it On after Begin Game and within a few seconds the line says whether your port is reachable (or names the room service that wasn't found or didn't answer), and a room code appears. {tags:vr,flatscreen,multiplayer} {test:hub_start}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
