@@ -22123,3 +22123,33 @@ Follows xbowelbow's open item; his pick (2026-12-04): "Fix it".
   (natSkinRetry) or a pole-limited retry: a tuning call.
 - Tests (default 0, after merging origin/next): vr_rigstudio_test_xbowelbow 9/0, _armradius (knight) 5/0, _posekeys 14/0,
   _skinretry (crossbow knight) 5/0; vr_agrunt_test 231 247/0 (both settings), 45 passes.
+
+## bayothrow: a thrown loose bayonet sticks as a thrown dagger does (branch agent/bayothrow, 2026-12-04)
+
+His VR note (2026-12-04 17:11): a loose bayonet stabbed sticks, thrown it sticks in nothing (enemies, walls, props).
+- **Cause (VR and flat):** VR_Carry_Throw made a thrown prop its thrower's only over VR_THROW_MISSILE_SPEED times its
+  leniency (250 u/s, 6.4 m/s for the 0.45 kg bayonet); slower it was the world's, and vr_axestick.cpp beforeStep looks
+  only at a player's throws: never looked at, it bounced. A dagger is always its thrower's (CreateThrownWeapon). Tests 43
+  and 91 launch it synthetically at 8 m/s, so they never saw it. Measured with the real hand throw (test 93, below,
+  before the fix): VR the loose bayonet stuck 5 of 24 (grunt 2, wall 1, floor 1, crate 1), the dagger 17 of 24.
+- **Fix (vr_carry.cpp VR_Carry_Throw):** a blade carried as a prop (an engine blade: axestick::bladeHow > 0, the loose
+  bayonet) is thrown as a weapon is: its thrower's at any speed (owner, throw damage set up); the missile speed only
+  starts its grace sparing the thrower (VR_Throw_SelfStart), as a weapon's. Other props unchanged.
+- **Flat (vr_flatgrenade.cpp VR_FlatThrow_Throw):** a carried prop left the flat hand as held, and the flat hand holds
+  the bayonet point down and back (its point 123 degrees off the aim): it flew handle first, the throw's end-over-end
+  spin turning its point away (floor 0 of 6, the dagger 4). A blade prop now leaves with its point along the throw's turn
+  (`rot`, the angles a thrown weapon gets), as the dagger does.
+- **Test `vr_systems_test 93`** (vr_bayothrow_test.cpp, vrtesthall; Debug > Systems Tests, "Loose Bayonet Thrown From the
+  Hand"; ends on "bayothrow: N passed, M failed"): the loose bayonet (carried, VR_Carry_Start, taken point along the
+  hand's aim) and the dagger (held, VR_EH_Give) thrown by the game's own release, 6 each at a grunt's chest 128 u ahead
+  (its AI held: no walking, no taking up a lying dagger), the wall ahead from 120 u, the floor 72 u ahead and a crate
+  96 u ahead (moved 24 u with the blade in it: it must follow). VR: the mock hand swung 8 frames along the throw
+  (vr_mock_hand_to, absolute) and the grip let go (launch 6-9 m/s; a throw leaves 1.45 times the hand's speed, both
+  blades); flat (-flatscreenmode): the view aimed, the B key held 0.3-1 s (vr_mock_key). Checks: per target the bayonet
+  sticks at least as often as the dagger less one; in the grunt it is in him and hurts him; in the crate it is carried;
+  >= 75% of its throws stick. After: VR bayonet 24 of 24 (dagger 19-20 of 24), flat 23 of 24 (dagger 13 of 24): 7/0 both.
+- Found on the way (not changed): the shipped In the Palm grip keeps the turn the bayonet was taken at about the palm, so a
+  bayonet taken point back is held and thrown point back (a player picks it up as he means to throw it); the dagger
+  misses the crate in about half its throws in both modes (its own rule, the control only).
+- Regressions: 91 VR 14/0, flat 4/0; 87 flat 189/0; 43 14/0; 42 13/0; vr_embed_test 1 55/6 (origin/next's known flaky set:
+  swords and corpses).
