@@ -14,6 +14,7 @@
 # Session: Flat-screen
 VR: lay two shotguns side by side on a table, one full: a shell held at the empty one's load port loads it (it used to tap the full one and load nothing); the same with two super shotguns (hit one's barrels from above: that one breaks open) and two open revolvers (push one cylinder home from below: that one shuts) {tags:vr,weapons} {test:sysweap2}
 Flat-screen: Rig Studio on AD's crossbow knight, Pose Keys on Aim: the right elbow still sits well below the shoulder (the skin retry is off by default); Debug > Rig Studio "Compare the Skin Retry Off and On" prints each elbow, hand and how often the elbow's second try fired with vr_agarms_skin_retry 0 and 1 (1 raises that elbow). {tags:flatscreen,enemies,tools} {test:rigstudio_armradius}
+Flat-screen: hold a grenade (G) and walk into a wall, then face it at a slant: the grenade and the hand stay out of the wall, pushed back towards you like a held gun; arm and throw it there: it leaves from in front of the wall at full speed {tags:flatscreen,weapons} {test:grenwall}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
