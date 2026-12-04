@@ -24,6 +24,8 @@ Flat-screen: with DLSS Frame Generation or Reflex on, in a splitscreen game and 
 Flat-screen or VR: Joined to someone else's co-op game (not hosting), hold a crate with the toolgun's physgun for 5 seconds while waving it around, then let go: it follows your beam the whole time and falls at once when you let go, instead of staying stuck in the air. {tags:vr,flatscreen,multiplayer} {test:mp_coop_passive}
 VR: lay two shotguns side by side on a table, one full: a shell held at the empty one's load port loads it (it used to tap the full one and load nothing); the same with two super shotguns (hit one's barrels from above: that one breaks open) and two open revolvers (push one cylinder home from below: that one shuts) {tags:vr,weapons} {test:sysweap2}
 Flat-screen or VR: with the toolgun's rope tool set to a strung chain, aim a long span then a short one: the preview's links stay evenly spaced on the short span (not bunched or overlapping). {tags:vr,flatscreen} {test:flat_toolgun}
+VR: blow up grunts right beside you and stand among the gibs: a gib flying into you bloodies you once, and one lying still against your legs no longer keeps painting blood onto you every frame {tags:vr,enemies} {test:quest_gore_close}
+Flat-screen: Death Studio, cause Poison, press Play: the grunt dies a poison death (doubled over, convulsing with Poison Death on) instead of a plain light death {tags:flatscreen,enemies} {test:deathstudio}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

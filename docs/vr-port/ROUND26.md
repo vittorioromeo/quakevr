@@ -21899,6 +21899,22 @@ His note (start map, flat): Create Server showed "room service off", so no port 
 - Tests: mp_test nat 20/0 (new: off by setting, not found, silent service; the existing reachable / not reachable / old
   service cases unchanged). Flat screenshots of the page (off; on with a service not found): scratch/roomsvc_menu_crop.png.
 - For him: his own config still has vr_mp_room 0 -- turn Room Codes On on the Create Server page once (it is saved).
+## rvrag: review findings verified (wounds, ragdolls, deaths, wall jumps, rig) (branch agent/rvrag, 2026-12-04)
+
+External review of 3e39498f7..106c0df57 (kit scratch/fb1127n/review_gemini_1204.md), my share: H1, M6, L2, L3, P3, P5.
+4 confirmed and fixed, 1 partly (left as is), 1 confirmed but not changed.
+
+| Finding | Verdict | Evidence | Fix | Test |
+|---|---|---|---|---|
+| H1 gibsSeen wiped per frame | CONFIRMED | wounds frame() called clearSeatBlood() every frame, which cleared gibsSeen too: each gib "first seen" every frame (speed 1e9, 0.75 s cooldown reset). A gib lying still against you: 72 strikes a second | clearSeatBlood(gibs): the per-frame call keeps the gibs seen, resetGear forgets them (6ea0c96b8) | new `vr_gore_gibrest_test` / Misc/quakevr/gib_rest_test.sh (a still gib at your middle, strikes counted over 72 fixed frames): before 72 in the second (1/1), after 0 (2/0) |
+| M6 Death Studio Poison never Poison | CONFIRMED | poisonTick's vr_poison inflictor was never the subject's .vr_adpoison, so VR_Ragdoll_NoteDeathBlow fell back to VR_Corpse_DamageKind: kind 0 (light) | poisonTick sets .vr_adpoison to its inflictor for the tick and restores it (new QVR_FIELD vr_adpoison; no game reader runs inside T_Damage) (1aa57f7dd) | `vr_deathstudio test` gains "poison: the killing blow a poison's": before kind 0 FAIL, after 12; 25/1 (the 1: "the window open, ImGui wanted", fails the same before my change in the hidden test window) |
+| L2 kickedByBox gated on react | CONFIRMED | with vr_walljump_enemy_react 0 a wall jump off a crate under his waist line found nothing: no prop push (vr_walljump_prop_push on), knock and dust in the air; the jump itself still happened | the box search runs when react or prop push is on; it takes a Box3D prop without react, a monster only with it (react 1: unchanged) (1e796246c) | `vr_walljump_prop_test` gains a low kick at the single crate with react 0: before FAIL "off 0, pushed 0", after pushed, moved 5.4; 14/0 |
+| L3 collapseSupport stale gapNow | CONFIRMED (minor) | footMeasure updated gapNow only for t <= 4.5 s with both legs whole; a collapse past that, or a leg cut off during it, read a frozen foot contact (support still fades out over 0.7 x collapse) | footMeasure also updates the gaps while collapseSupport needs them; a lost leg reads as no foot; the 4 s measure itself unchanged (82b2141bd) | ragtest death rows 10/0 (body, poison, twitch, behead, leg, shotgun, nail, fall, head, arm), deathstudio 25/1 (as above) |
+| P3 deathPending keeps islands awake ~10-12 s | PARTLY, not changed | the 8 s bound only applies to a body that never settles (moving, so awake anyway); a still body twitches at once and pending ends after its twitches: the death_twitch row (vr_debug_ragdoll probe, per-second) pending ended at 5-6 s. But its island stayed awake for 27 s+ for another reason: driveWeight's `any` stays 1 with mode dying, left 0 twitches, support 0: that death drive never ends (all its drive work each frame). A wake rule letting it sleep between twitches measured no gain (any dominated), so it was dropped (behaviour kept identical) | none | follow-up: why a finished death drive keeps `any` (driveJoints/driveReaches) and never calls end() |
+| P5 reachPose solves both | CONFIRMED, not changed | measureRig solves pistol() then twoHand(); but the Solver's random search seed is shared, so skipping pistol() would change the two-hand pose; and it is a cold path (Rig Studio's `rigstudio rom reach`, one call a press) | none (brief: only if no side effect) | - |
+
+- For him: stand among fresh gibs (VR): you get bloodied once by each, no longer painted every frame by one lying against
+  you. Death Studio Poison now dies as a poison death.
 ## armradius: every kind's upper arm radius corrected by default (branch agent/armradius, 2026-12-04)
 
 Follows "The crossbow knight's right elbow comes down in his aiming poses" (xbowelbow). His pick (2026-12-04): "Every kind".

@@ -149,7 +149,10 @@ struct SeatBlood
 {
     return seat::part<SeatBlood>(seat::current(), seat::Part::WoundsSeat);
 }
-void clearSeatBlood()
+// Every seat's: this frame's spatters forgotten (each frame), and with `gibs` the gibs seen round him too (a new map:
+// resetGear). (rvrag H1: the gibs seen are kept from frame to frame: their speed and their last strike's cooldown are
+// read from them; forgotten each frame, a gib lying still against him struck him every frame.)
+void clearSeatBlood(const bool gibs)
 {
     for (int i = 0; i < seat::maxSeats; i++)
     {
@@ -159,7 +162,10 @@ void clearSeatBlood()
         }
         SeatBlood& b = seat::part<SeatBlood>(seat::at(i), seat::Part::WoundsSeat);
         b.spattered.clear();
-        b.gibsSeen.clear();
+        if (gibs)
+        {
+            b.gibsSeen.clear();
+        }
     }
 }
 bool otherSeatNow = false; // seat-shared: painting for a seat 2-4's own player (otherSeats): its own body's pooled masks
@@ -218,7 +224,7 @@ namespace
 void resetGear()
 {
     maskOfWeapon.clear();
-    clearSeatBlood();
+    clearSeatBlood(true);
     splashes.clear();
     for (OwedBlood& o : owedBlood)
     {
@@ -4041,7 +4047,7 @@ void frame()
         return;
     }
     optionsChanged();
-    clearSeatBlood();
+    clearSeatBlood(false);
     {
         QVR_PROFILE("wounds entities"); // (questspikes: the parts timed apart, for the hitch log)
         gearFrame();                    // (before checkEntities: a hand's weapon let go keeps its blood)

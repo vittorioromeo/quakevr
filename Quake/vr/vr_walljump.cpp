@@ -1401,13 +1401,19 @@ float serverKicked(edict_t* ent, const Kick& k)
                           ? any.ent
                           : nullptr;
     glm::vec3 boxAt{0.f};
-    report.byBox = false;
-    if (!kicked && react)
+    report.byBox         = false;
+    const float propPush = za::clamp(vr_walljump_prop_push.value, 0.f, 4.f);
+    if (!kicked && (react || propPush > 0.f))
     {
         // (wallreact: his "some wall jumps of enemies absolutely do nothing": the waist line passed over a dog's or a
-        // grunt's head when he kicked high, so no shove, no body thud.)
-        kicked       = kickedByBox(ent, k.normal, boxAt);
-        report.byBox = kicked != nullptr;
+        // grunt's head when he kicked high, so no shove, no body thud.) A low prop (a crate's top under the waist line)
+        // is found so too with vr_walljump_enemy_react 0, for vr_walljump_prop_push (rvrag L2); a monster only with it.
+        edict_t* const box = kickedByBox(ent, k.normal, boxAt);
+        if (box && (react || box3d::isBox3DProp(NUM_FOR_EDICT(box))))
+        {
+            kicked       = box;
+            report.byBox = true;
+        }
     }
     const bool      offEnt  = kicked != nullptr;
     const trace_t   tr      = offEnt ? any : SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NOMONSTERS, ent);
@@ -1438,12 +1444,11 @@ float serverKicked(edict_t* ent, const Kick& k)
     // wall jumps should result in them toppling"): the prop his foot meets (else the one kicked) pushed at the foot's
     // point along the kick: its point given propKickShare of his speed into it (propKickLeast at least), times
     // vr_walljump_prop_push, against his weight (box3d::push: a heavy prop takes little; never into what holds it).
-    report.propPushed    = 0;
-    const float propPush = za::clamp(vr_walljump_prop_push.value, 0.f, 4.f);
-    edict_t*    prop     = footEnt && NUM_FOR_EDICT(footEnt) > 0 && box3d::isBox3DProp(NUM_FOR_EDICT(footEnt)) ? footEnt
-                           : offEnt && box3d::isBox3DProp(NUM_FOR_EDICT(kicked))
-                               ? kicked
-                               : nullptr;
+    report.propPushed = 0;
+    edict_t* prop     = footEnt && NUM_FOR_EDICT(footEnt) > 0 && box3d::isBox3DProp(NUM_FOR_EDICT(footEnt)) ? footEnt
+                        : offEnt && box3d::isBox3DProp(NUM_FOR_EDICT(kicked))
+                            ? kicked
+                            : nullptr;
     if (prop && propPush > 0.f)
     {
         const glm::vec3 point = prop == footEnt ? dust : at;
@@ -2123,6 +2128,7 @@ struct ReactTest
     int            reaction{0};
     bool           byBox{false};
     int            reacted{0};
+    float          reactWas{-1.f}; // (prop test) vr_walljump_enemy_react before the low kick (-1: not changed)
     testkit::Tally tally;
 };
 ReactTest reactTest; // seat-shared: vr_walljump_react_test's / vr_walljump_prop_test's state (the host's player)
@@ -2431,7 +2437,10 @@ void flightDebug(const edict_t* p, const edict_t* m)
             const float midZ = (target->v.absmin[2] + target->v.absmax[2]) * 0.5f;
             if (single)
             {
-                reactFly(p, target, za::max(midZ, target->v.absmin[2] - p->v.mins[2] + 6.f), 212.f);
+                // (The low kick: his waist over its top, his box's lower part meeting it.)
+                const float z = t.kase > propKicksMost ? target->v.absmax[2] + 10.f
+                                                       : za::max(midZ, target->v.absmin[2] - p->v.mins[2] + 6.f);
+                reactFly(p, target, z, 212.f);
                 return false;
             }
             // (The stack's outermost face toward him: his box clear of a crate under the kicked one.)
@@ -2546,6 +2555,16 @@ void flightDebug(const edict_t* p, const edict_t* m)
                     kickMoved = moved;
                 }
             }
+            if (single && t.kase > propKicksMost)
+            {
+                reactCheck(t.reaction == t.crates[3] && kickMoved >= propMoveLeast,
+                           va("enemy react 0: a low kick (his waist over its top) still pushes the single crate (rvrag "
+                              "L2; pushed %d, moved %.1f, tilt %.1f)",
+                              t.reaction,
+                              topMoved,
+                              topTilt));
+                return true;
+            }
             if (single)
             {
                 reactCheck(t.reaction == t.crates[3] && kickMoved >= propSlideLeast,
@@ -2553,7 +2572,15 @@ void flightDebug(const edict_t* p, const edict_t* m)
                               t.reaction,
                               topMoved,
                               topTilt));
-                return true;
+                // (Then the low kick at it, vr_walljump_enemy_react 0: the prop found by his box all the same.)
+                t.kase++;
+                t.reactWas = vr_walljump_enemy_react.value;
+                setTunable("vr_walljump_enemy_react", 0.f);
+                reactHome(p);
+                t.stage  = 0;
+                t.still  = 0;
+                t.frames = 0;
+                return false;
             }
             // (The top crate's whole drop since it was settled: off the stack.)
             const edict_t* top     = c[2];
@@ -2799,6 +2826,10 @@ void testFrame()
         if (edict_t* p = testPlayer(); p && (reactTest.props ? propStep(p) : reactStep(p)))
         {
             Cbuf_AddText("-jump\nvr_stamina_set 1\n");
+            if (reactTest.reactWas >= 0.f)
+            {
+                setTunable("vr_walljump_enemy_react", reactTest.reactWas);
+            }
             if (!reactTest.props)
             {
                 Con_Printf("walljump_react_test: %d of %d cases reacted\n", reactTest.reacted, reactCases);

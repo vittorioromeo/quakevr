@@ -796,10 +796,22 @@ void poisonTick()
     glm::vec3             at{0.f}, dir{0.f};
     aimOn(t, 0.6f, at, dir);
     edict_t* const inf = makeInflictor(c.inflictor, vec(t->v.origin));
+    // Its poison for the tick (rvrag M6): the killing blow is known as a poison's by the subject's .vr_adpoison being
+    // the inflictor (VR_Ragdoll_NoteDeathBlow, as AD's poison ticks); put back after it.
+    const int fPoison = progs::fields().vr_adpoison;
+    const int was     = fPoison >= 0 ? progs::fieldInt(t, fPoison) : 0;
+    if (fPoison >= 0)
+    {
+        progs::fieldInt(t, fPoison) = EDICT_TO_PROG(inf);
+    }
     hitEnd();
     hitBloodless(at, dir);
     damage(t, inf, EDICT_NUM(0), c.damage);
     hitEnd();
+    if (fPoison >= 0 && !t->free)
+    {
+        progs::fieldInt(t, fPoison) = was;
+    }
     ED_Free(inf);
     st.ticks++;
     st.phaseAt = sv.qcvm.time + 0.4;
@@ -1856,6 +1868,18 @@ void testFrame()
                            st.testFrames > testGiveUp ? 1 : 0);
                 const bool ok = st.died && st.ragdolled && st.historyN > 0;
                 t.check(ok, testName, what);
+                if (c.how == How::Poison) // (rvrag M6: its ticks' inflictor the subject's poison: a poison's death)
+                {
+                    const progs::ServerVm vm;
+                    edict_t* const        s    = subjectEnt();
+                    const float           kind = s ? progs::fieldFloatOr(s, progs::fields().vr_death_kind, -1.f) : -1.f;
+                    char                  blow[96];
+                    q_snprintf(blow,
+                               sizeof(blow),
+                               "poison: the killing blow a poison's (kind %.0f, want 12)",
+                               static_cast<double>(kind));
+                    t.check(kind == 12.f, testName, blow);
+                }
                 int ran = 0;
                 for (const float s : st.seenAt)
                 {
