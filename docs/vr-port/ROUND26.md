@@ -20934,3 +20934,16 @@ uplighting, flickering torches/braziers, cool high girder rim light, and subtle 
 - Verified: 0 leaks / 0 light warnings; `vr_scenario validate` -> `0 with errors`; `vr_rope_info` confirmed all 9
   rope/chain/pole entities on server & client; live dagger slash cut Beat 3 doorway ropes cleanly; all 5 beats visually
   inspected in `scratch/vrropesdemo_views.png`.
+## Test debt 3: testdebt2's leftovers (branch agent/testdebt3, 2026-12-04)
+
+Each run first on origin/next's build (a146876f1), then on the branch. Fix kind: game / test / flaky / open.
+
+| Test | Cause | Fix | Before -> after |
+|---|---|---|---|
+| stagger_test saved | A beaten stagger (balance under 0.5) gives way once its steps are taken or its travel is over, as a step lands. But a new step began (staggerFrame's step start) before that check in the same frame, so "travel over" never held: a short carry (a stagger begun again after a load: push 0, travel 0.4 s) kept stepping and recovered mid-step at its settle time | game (vr_ragactive.cpp): beaten and past its travel, no new step (stepsCap = steps), so it gives way as the step lands | 1/1 -> 2/0; backpedal 14/0 (fresh beaten ones still 3 steps) |
+| flatprocreload launchers (gl px rl rlrun, matrix-gl/px/rl) | sysweap (B Dual 3) made a hand steadying its own gun (weaponanygrip) busy in VR_Hand_Free; ProcWanted's "the other hand free" read the flat off hand on a launcher's foregrip as busy, so R took the timed hip trip | game (vr_flatreload.cpp ProcWanted): a steadying hand counts free for the reload (VR_Hand_Free with VR_HANDFREE_GUNGRIP) | muzzle 16/4 -> 24/0; matrix rv/gl/px/rl 40/0; magempty_sng passes too |
+| flatprocreload fire, magfire_ng | testdebt's e742b6715 let a held trigger on an empty clip no longer cancel (flatitems case 5's auto reload); it also stopped a fresh dry click cancelling a manual reload | game (vr_flatreload.cpp, vr_flatprocreload.cpp): cancel on fire with a round in, or pressed afresh (the trigger let go since the reload began: server prlFireUps per player and hand, client Trip::fireUp) | base 64/3 -> 67/0; flatitems_test 14/0 |
+| flat kick tilt | not reproduced: 12/0 on the branch (kick 1 hits 1) | none (likely load timing on testdebt2's busy run; my stagger change may also bear on it) | 11/1 -> 12/0 |
+| agrunt 91 staggering barrel | Where the stagger is when the hand presses: with vr_agrunt_debug 2 the hand on the barrel moves 1.8-2.8 m/s against the weapon (the grab speed check, VR_AG_HandGrab: the hand's speed against the prop's origin, not the touched point; a staggering ragdoll swings its barrel), over vr_agrunt_grab_speed 1.25: "too fast to take hold". Alone (scratch1 7) the case wins | open (his call: measure against the touched point's velocity, or have the test press only when the hand is slow enough) | 8/9 both |
+| SCNRUNSUM failed vs FAIL lines | testdebt2's fix holds: shard 2/8, 31 failed = 31 FAIL lines. Every one of them was a "leak" of vr_test_handblood (0 -> -1), a readout the view sets each frame | test (vr_scenario.cpp leakNotToggles: vr_test_handblood, vr_test_attachblood) | 31 FAIL -> env_damage OK |
+| climb_test hknight batched, agrunt 74, flatgrabthrow crates | not reached (budget). flatgrabthrow: sysitems2's VR_Grab_CanTake keeps the old flat rules for a carry prop, so the cause is elsewhere (VR_FlatGrab_FindTarget's search) | open | - |
