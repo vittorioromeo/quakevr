@@ -1103,15 +1103,10 @@ float VR_Attr_TestOne (Ent e, float xElite, float xRow)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		// dyed == (xElite && VR_AM_Resolve(e.vr_ag_kind) < VR_AM_DGUARD) &&
-		// (testdebt2: the kind as it spawns: AD's Death Guard and Crossbow Knight are plain knights without AD's data,
-		// dyed as the others)
-		t1 = xElite != 0.0f;
-		if (QI (t1))
-		{
-			t1 = qc::VR_AM_Resolve (E (e)->vr_ag_kind) < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-		}
-		t1 = dyed == (xElite && t1);
+		// (e.vr_ag_kind >= VR_AM_DGUARD || dyed == xElite) &&
+		// (testdebt2: AD's Death Guard and Crossbow Knight: their dye not checked. Without AD's bodies (a base with no
+		// AD data) they are dyed knights' looks (kind * 16), with them AD's own: it depends on the base, not the choice)
+		t1 = E (e)->vr_ag_kind >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || dyed == (xElite != 0.0f);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))

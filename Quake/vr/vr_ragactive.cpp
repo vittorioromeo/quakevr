@@ -1602,10 +1602,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         const bool tooFar = g.farSince >= 0.f && t - g.farSince >= staggerFar;
         // Beaten: it gives way once its steps are taken (or its travel is over first), as a step lands.
         // (A dying one's (deaths2): by dieBy at the latest, mid-step or not.)
-        // (testdebt2: or still mid-step once a steady one would be up by its time (ready below): a beaten one never
-        // recovers; one begun again after a load (no carry: 0.4 s) was up mid-step, stagger_test `saved`.)
-        const float giveBy = g.time + za::clamp(vr_ragdoll_active_stagger_settle_time.value, 0.f, staggerMost) / g.pace;
-        const bool gives = (g.giveAfter >= 0 && ((g.stepLeg < 0 && (g.steps >= g.giveAfter || t > g.time)) || t > giveBy)) ||
+        const bool gives = (g.giveAfter >= 0 && g.stepLeg < 0 && (g.steps >= g.giveAfter || t > g.time)) ||
                            (g.dying && g.dieBy > 0.f && t > g.dieBy);
         // (Over on its lean only far past its limit, or a while past it: a beaten one goes on its steps' count, a
         // steady one takes catch steps; or sagging.)
