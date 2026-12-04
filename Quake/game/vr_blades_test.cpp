@@ -80,7 +80,6 @@ enum class Step
 	Waiting, // asked: until your client is in the game
 	ThrowSettle, // a target spawned ahead: counted frames, then the throw
 	ThrowFly, // until it sticks or the frames run out
-	StabSettle, // a dummy spawned ahead for the stab: counted frames
 	Stab, // the mock hand's stab (VR_EH_Blow's states); the bayonet put in the hand as it closes
 	HeatSettle, // the blade given or put down: counted frames, then the flame at its tip
 	Heating, // until it is incandescent
@@ -199,6 +198,7 @@ void dummyNow ()
 	const Ent m (bt.target);
 	const Ent was = G->self;
 	G->self = m;
+	m.set (&qfields::vr_dummy_angles, m->angles); // (as vr_dummy's spawn keeps its facing: him, not yaw 0 side on)
 	qc::VR_Dummy_Setup (0.0f);
 	qc::vr_dummy_start (m);
 	G->self = was;
@@ -212,13 +212,14 @@ void startThrow (int i)
 	emptyHands ();
 	if (i >= throwCount)
 	{
+		// the stab: VR_EH_Blow's own grunt (54 units ahead, as test 56's), made a training dummy as soon as it stands there
 		removeEnt (bt.target);
 		G->vr_ee_target = G->world;
+		G->vr_et_m = G->world;
 		qc::VR_ET_To (0.0f);
 		bt.frames = 0;
 		bt.stepStart = G->time;
-		spawnTarget (54.0f); // (where VR_EH_Blow's own grunt stands)
-		bt.step = Step::StabSettle;
+		bt.step = Step::Stab;
 		return;
 	}
 	bt.index = i;
@@ -248,6 +249,7 @@ void throwSettleFrame ()
 	go = qbi::normalize (go);
 	// thrown by him, point first: its tip (+x in its model) along the throw (wpnany's)
 	const Ent b = newBayonet (chest - go * throws[bt.index].from);
+	bi::setorigin (b, chest - go * throws[bt.index].from); // (vr_bayonet lays it on the floor below: in the air again)
 	glm::vec3 a = qc::VR_AxeStick_Angles (go, glm::vec3 (0.0f, 0.0f, 1.0f));
 	a.x = -a.x; // (a prop's angles as drawn: an alias model's pitch is Quake's other way round)
 	b.set (&qfields::angles, a);
@@ -297,23 +299,6 @@ void giveBayonet ()
 	bt.blade = b.ofs ();
 }
 
-void stabSettleFrame ()
-{
-	QCPP_VM ();
-	if (++bt.frames < settleFrames)
-		return;
-	if (bt.frames == settleFrames)
-	{
-		dummyNow ();
-		return;
-	}
-	G->vr_ee_target = Ent (bt.target); // (VR_EH_Blow's target: the dummy, not a grunt of its own)
-	qc::VR_ET_To (0.0f);
-	bt.frames = 0;
-	bt.stepStart = G->time;
-	bt.step = Step::Stab;
-}
-
 void startHeat (int i);
 
 void stabFrame ()
@@ -322,6 +307,11 @@ void stabFrame ()
 	const Ent p (bt.player);
 	const float was = G->vr_et_s;
 	const float done = qc::VR_EH_Blow (0.0f, stabSpeed, 0.0f, 0.0f, G->time - G->vr_et_t0);
+	if (!bt.target && G->vr_et_m != G->world)
+	{
+		bt.target = G->vr_et_m.ofs (); // (VR_EH_Blow made its grunt: a training dummy of him)
+		dummyNow ();
+	}
 	if (was == 1.0f && G->vr_et_s == 2.0f)
 		giveBayonet ();
 	if (done == 0.0f)
@@ -340,6 +330,7 @@ void stabFrame ()
 	       "stab: the carried loose bayonet stabbed into a training dummy sticks in it");
 	check (held, "stab: the hand holds it stuck (a blade's stab, not a punch)");
 	G->vr_ee_target = G->world;
+	G->vr_eh_ahead = 0.0f;
 	removeEnt (bt.target);
 	G->vr_et_m = G->world;
 	startHeat (0);
@@ -594,8 +585,6 @@ void VR_BladesTest_Frame ()
 		throwSettleFrame ();
 	else if (bt.step == Step::ThrowFly)
 		throwFlyFrame ();
-	else if (bt.step == Step::StabSettle)
-		stabSettleFrame ();
 	else if (bt.step == Step::Stab)
 		stabFrame ();
 	else if (bt.step == Step::HeatSettle)
