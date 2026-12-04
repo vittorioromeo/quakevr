@@ -20657,3 +20657,48 @@ frame (host_netinterval 0, Max_Fps_f), so in VR with such a limit the server run
 the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main.cpp; asks Host_GetFrameInterval and
 the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
 -flatscreenmode 2/0 (1/30 s, swap 1).
+
+## propguns: guns with moving parts as props (branch agent/propguns, 2026-12-04)
+
+His VR notes 2026-12-04: an open super shotgun prop's bayonet stayed where the shut gun has it; an open revolver prop
+went through walls by its cylinder, and a hand could not push its cylinder home, spin it or press its ejector rod
+("figure out why those interactions only work when the revolver is held in the player's hand").
+
+- **Why only in the hand.** Three things read the gun in a hand only. (1) The pose: a prop's Box3D shape is its model's
+  frame (drawnVertices), its bayonet piece and stick point the shut gun's mount; only the drawing knew the parts
+  (setupSsgParts, setupRevolverParts, ssgCarry). (2) The revolver's hand work (VR_Revolver_OtherHand) runs from the gun
+  hand's frame (VR_Revolver_HandFrame -> ReloadFrame) on that hand's record, its load port and axis as the view sends
+  them for the gun in that hand; nothing ran it for a revolver lying about or carried as a prop (the super shotgun's hit
+  and the rounds already had their free-gun path, sysweap2's FreeGunOnHand). (3) A prop's spin: VR_Revolver_SpinStep
+  ran only in a hand frame.
+- **One pose table.** `view::gunParts(model, open)` (vr_view.cpp, the drawing's own constants): the super shotgun's
+  frame and barrels (turned about the hinge, the barrels carrying the attachment mount), the revolver's frame, crane and
+  cylinder (about the crane's pivot). `held::propOpen(ent)` reads a prop's state server side (QVR_WPNFLAG_SSG_OPEN; the
+  revolver's record .wi_rv_open, wherever it is). `held::drawnPosedVertices` puts the parts' models together posed;
+  `held::posedMountPoint` moves a mount point with its part.
+- **Collision.** addPropShapes (vr_box3d_props.cpp) makes a gun prop open its hull and convex pieces from the posed
+  parts (posedPropHull, posedKey: cached per pose; the pieces' disk cache keys by the triangles); the body is made again
+  when the pose changes (Slot::open, stale). Lying, thrown and carried-as-a-prop (Kind::Held) bodies alike.
+- **Bayonet.** drawnAttachmentVertices (its Box3D piece) and vr_axestick's attachBlade (the stick point; its cache keyed
+  by the pose) on the barrels as posed. The drawing already carried it (placeAttachment's ssgCarry).
+- **Hand work.** `reloadFreeRevolverFrame` (vr_reload.cpp, from VR_Reload_MagFrame beside reloadFreeSsgFrame): a
+  hand near the swung-out cylinder of a revolver not in his hands (lying, in flight, stuck and let go, carried as a prop
+  by the other hand; not one this hand carries, not one held by its handle: that is VR_PropFire's bracket) runs the one
+  VR_Revolver_OtherHand with that gun on the other hand (FreeGunOnHand, FreeGunPose, its load port, axis and face from
+  weapondrawnpose 66 with the crane out). A prop isn't mirrored: VR_Revolver_Frame and the spin's sense skip the off
+  hand's mirroring under the bracket (`reloadFreeGunOnNow`). `reloadFreeRevolverSpin`: once a server frame, the free
+  revolvers' spins run down (SpinStep) where they lie.
+- **Weapons with parts, checked.** Super shotgun (break), heavy revolver (crane, cylinder): done here. The magazine guns'
+  magazine: already its own body piece (seatedMagazine). The shotgun's auto pump, the nail pistol's slide, the
+  revolver's hammer: move only while fired or worked in a hand; a prop rests in the model's pose. AD's Widowmaker and
+  Dwell's rotary don't break open.
+- **Test**: `vr_systems_test 88` (vr_propguns_test.cpp; Debug > Automation > Guns With Parts As Props), 11/0: the open
+  revolver's body has its swung-out cylinder (0.00 units off; the shut one's 1.06, control), the open super shotgun's
+  bayonet mount turned 5.5 units with the barrels (7.38 from their port open and shut), its tip on the body; push home
+  (a still hand doesn't), ejector rod (spent first, then live, as in the hand), push home carried as a prop by the
+  other hand, a swipe spins it and it runs down where it lies (83 frames, the chambers turned). Scene `prop_guns`.
+- **Open**: a free revolver's spent shells: the client's casings come out of the gun drawn in a hand (QVR_SVC_EJECT),
+  so none for a prop (its chambers empty, nothing falls; the super shotgun's free break already threw them from the
+  hand's gun); a drawn spin on a lying revolver shows as chambers stepping (U_QVR_SSGOPEN carries the chambers, not the
+  sub-chamber turn); another player's revolver (mpwpnhands) has no cylinder bracket yet; a gun carried by its barrel
+  with QVR_WPNFLAG_FOREGRIP_CARRIED is the hand's gun (the in-hand code), not checked by test 88.
