@@ -88,6 +88,11 @@ struct Blow
     int      kicksBy{0};              // the game's kicks (VR_FlatKick) through it
     int      footMelee{0};            // ... the foot's melee hits on a body through it
     int      footWounds{0};           // ... the wound events the last one sent
+    // jumpkick2: the foot's ankle through the hold (Posed::ankleRoll / ankleTurn): frames seen, the largest sideways
+    // bend (either way), the turn about the shin (its mean).
+    int   ankleN{0};
+    float rollMax{0.f};
+    float turnSum{0.f};
 };
 
 struct JumpTest
@@ -347,6 +352,15 @@ void finish()
             b->kicksBy,
             b->footMelee,
             b->footWounds);
+        Con_Printf(
+            "flat_kick_jump_test: %s kick: let go %.1f u over the ground falling %.0f u/s; ankle %d frames held: "
+            "bent sideways %.1f deg at most, turned about the shin %.1f deg\n",
+            name,
+            b->hold.endHeight,
+            b->hold.endFall,
+            b->ankleN,
+            b->rollMax,
+            b->ankleN > 0 ? b->turnSum / static_cast<float>(b->ankleN) : 0.f);
     }
     check(g.hold.frames == 0 && g.hold.end == 0, "the ground kick's leg is not held out (its own timing)");
     check(j.hold.end == 2 && j.hold.frames >= heldLeast && j.hold.endAir,
@@ -487,6 +501,12 @@ void takeShots(JumpTest& t, float since)
                 {
                     b.heldSeen++;
                     b.heldOut += p.e >= 0.999f ? 1 : 0;
+                    if (p.ankleSeen)
+                    {
+                        b.ankleN++;
+                        b.rollMax = za::abs(p.ankleRoll) > za::abs(b.rollMax) ? p.ankleRoll : b.rollMax;
+                        b.turnSum += p.ankleTurn;
+                    }
                 }
                 if (h.done && h.endFrame >= 0 && b.afterE < 0.f && host_framecount - h.endFrame >= letGoFrames && seen)
                 {
@@ -520,9 +540,9 @@ void takeShots(JumpTest& t, float since)
                 {
                     return true;
                 }
-                if (t.kick == firstShot)
+                if (t.kick == hitKick)
                 {
-                    restoreJumpRows(); // (the shots: his jumping kick as he tuned it)
+                    restoreJumpRows(); // (the hit kick and the shots: his jumping kick as he tuned it; jumpkick2: its ankle)
                 }
                 t.stage  = Stage::Settle;
                 t.frames = 0;

@@ -2153,6 +2153,28 @@ constexpr float holdPadUp = 4.f;
     return !tr.allsolid && tr.fraction < 1.f && tr.plane.normal[2] > 0.7f;
 }
 
+// jumpkick2: units from the player's feet down to the ground (his hull traced 512 down), -1 none that near (or no
+// server here); `fall` his fall's speed (+ down).
+[[nodiscard]] float groundBelow(float& fall)
+{
+    fall = 0.f;
+    if (!sv.active)
+    {
+        return -1.f;
+    }
+    const progs::ServerVm vm;
+    edict_t*              p = progs::localPlayer();
+    if (!p)
+    {
+        return -1.f;
+    }
+    constexpr float reach = 512.f;
+    fall                  = -p->v.velocity[2];
+    vec3_t        end     = {p->v.origin[0], p->v.origin[1], p->v.origin[2] - reach};
+    const trace_t tr      = SV_Move(p->v.origin, p->v.mins, p->v.maxs, end, MOVE_NOMONSTERS, p);
+    return tr.allsolid || tr.fraction >= 1.f ? -1.f : tr.fraction * reach;
+}
+
 // The game told of the kick (its VR_FlatKick, a stomp's VR_FlatStomp: weapons.cpp's impulses), `t` into it.
 void sendBlow(Kick& k, float t)
 {
@@ -2192,12 +2214,13 @@ void sendBlow(Kick& k, float t)
     const double rest = static_cast<double>(w.total() - w.impact()); // (the kick's time left after the impact)
     if (end != 0)
     {
-        h.holding  = false;
-        h.done     = true;
-        h.end      = end;
-        h.met      = met;
-        h.endAir   = !onGround();
-        h.endFrame = host_framecount;
+        h.holding   = false;
+        h.done      = true;
+        h.end       = end;
+        h.met       = met;
+        h.endAir    = !onGround();
+        h.endFrame  = host_framecount;
+        h.endHeight = groundBelow(h.endFall);
         if (end != 4)
         {
             // (Let go: the leg comes back at once, the ground kick's hold after its impact skipped.)
@@ -2206,13 +2229,17 @@ void sendBlow(Kick& k, float t)
         k.ready = za::max(k.ready, vr_gametime + rest);
         if (vr_flatplay_debug.value)
         {
-            Con_Printf("flatkick: the jumping kick's leg held %.2f s (%d frames), let go: %s\n",
-                       h.heldFor,
-                       h.frames,
-                       end == 1   ? "it met something"
-                       : end == 2 ? "the ground near"
-                       : end == 3 ? "held its longest"
-                                  : "off");
+            Con_Printf(
+                "flatkick: the jumping kick's leg held %.2f s (%d frames), %.1f u over the ground falling %.0f u/s, "
+                "let go: %s\n",
+                h.heldFor,
+                h.frames,
+                h.endHeight,
+                h.endFall,
+                end == 1   ? "it met something"
+                : end == 2 ? "the ground near"
+                : end == 3 ? "held its longest"
+                           : "off");
         }
         return false;
     }
@@ -2277,18 +2304,19 @@ void press(const char* from)
     k.ready       = vr_gametime + za::max(za::clamp(vr_flat_kick_cooldown.value, 0.f, 5.f), w.total());
     k.side        = vr_flat_kick_leg.value != 0.f ? 1 : 0;
     k.kicks++;
-    k.kneeRise   = 0.f;
-    k.bendMin    = 1e9f;
-    k.stretchMax = 0.f;
-    k.footSeen   = false;
-    k.extended   = false;
-    k.posedSeen  = false;
-    k.foot       = StompFoot{};
-    k.jump       = !onGround();                         // (jumpkick: pressed in the air; the whole kick a jumping one)
-    k.stomp      = !k.jump && stompWanted(ownView().x); // (kickstomp: looking almost straight down; vrkick: the head)
-    k.hold       = JumpHold{};
-    k.hold.done  = !k.jump; // (kicks: only a jumping kick's leg is held out)
-    k.vr         = vr;
+    k.kneeRise           = 0.f;
+    k.bendMin            = 1e9f;
+    k.stretchMax         = 0.f;
+    k.footSeen           = false;
+    k.extended           = false;
+    k.posedSeen          = false;
+    k.posedLeg.ankleSeen = false;
+    k.foot               = StompFoot{};
+    k.jump               = !onGround();                // (jumpkick: pressed in the air; the whole kick a jumping one)
+    k.stomp     = !k.jump && stompWanted(ownView().x); // (kickstomp: looking almost straight down; vrkick: the head)
+    k.hold      = JumpHold{};
+    k.hold.done = !k.jump; // (kicks: only a jumping kick's leg is held out)
+    k.vr        = vr;
     aimAtPress(k);
     k.foot.ground = k.groundN;
     spotPrint(from); // (kickspot: vr_flat_kick_debug)
@@ -2805,7 +2833,15 @@ float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes)
     return onGround * glm::mat3_cast(q) * flatLevel;
 }
 
-void footTurn(int side, const glm::vec3& toe, glm::mat3& rot)
+// jumpkick2: the shin's side axis (the shin basis' y, signed to the world's left side of the kick's level frame).
+[[nodiscard]] glm::vec3 shinSide(const glm::mat3& shin)
+{
+    const glm::vec3 fwd = levelFwdOf(viewYaw());
+    const glm::vec3 left{-fwd.y, fwd.x, 0.f};
+    return glm::dot(shin[1], left) >= 0.f ? shin[1] : -shin[1];
+}
+
+void footTurn(int side, const glm::vec3& toe, const glm::mat3& shin, glm::mat3& rot)
 {
     const Kick& k = st();
     if (k.running && k.stomp && side == k.side)
@@ -2831,9 +2867,28 @@ void footTurn(int side, const glm::vec3& toe, glm::mat3& rot)
     rot = glm::mat3_cast(yaw * pitch * roll) * rot;
 }
 
-void footPosed(int side, const glm::vec3& toe, const glm::mat3& rot, const glm::vec3& pos)
+void footPosed(int side, const glm::vec3& toe, const glm::mat3& shin, const glm::mat3& rot, const glm::vec3& pos)
 {
     Kick& k = st();
+    if (k.running && k.jump && side == k.side)
+    {
+        // jumpkick2: the drawn foot's side axis against the shin: out of the plane square to the shin is a sideways
+        // bend at the ankle (the roll he saw, "the foot should not be bent inwards"), about the shin a turn.
+        const float inSign = side == 0 ? -1.f : 1.f; // (+ about the kick's forward: the right leg's toes to its left)
+        const glm::vec3 along = shin[0];
+        const glm::vec3 sSide = shinSide(shin);
+        const glm::vec3 fSide = glm::dot(rot[1], sSide) >= 0.f ? rot[1] : -rot[1];
+        const glm::vec3 flat  = fSide - along * glm::dot(fSide, along);
+        k.posedLeg.ankleSeen  = true;
+        // (the sole turned in: the foot's side axis tipped towards the toes' end of the shin... signed so + is the
+        // inward bend, the other leg's way)
+        k.posedLeg.ankleRoll = -inSign * glm::degrees(za::asin(za::clamp(glm::dot(fSide, along), -1.f, 1.f)));
+        k.posedLeg.ankleTurn = glm::length(flat) > 1e-4f
+                                   ? -inSign *
+                                         glm::degrees(za::atan2(glm::dot(glm::cross(sSide, glm::normalize(flat)), along),
+                                                                glm::dot(sSide, glm::normalize(flat))))
+                                   : 0.f;
+    }
     if (!k.running || !k.stomp || side != k.side)
     {
         return;
