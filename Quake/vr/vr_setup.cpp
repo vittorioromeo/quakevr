@@ -5,6 +5,7 @@
 #include "vr_menuui.hpp"
 #include "vr_setup.hpp"
 #include "vr_bodycal.hpp"
+#include "vr_caldemo.hpp"
 #include "vr_floorcal.hpp"
 #include "vr_config.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
@@ -1136,10 +1137,11 @@ void drawViewText(za::StringView text, float drop)
     {
         return;
     }
-    const float     m2u     = units::metresToUnits();
-    const float     yaw     = viewTextYaw(s);
-    const glm::vec3 fwd     = hands::forward(glm::vec3{0.f, yaw, 0.f});
-    const glm::vec3 at      = s.head + fwd * (0.9f * m2u) - glm::vec3{0.f, 0.f, drop * m2u};
+    const float     m2u = units::metresToUnits();
+    const float     yaw = viewTextYaw(s);
+    const glm::vec3 fwd = hands::forward(glm::vec3{0.f, yaw, 0.f});
+    // (calibux2: in the calibration room above the figure, before the front board)
+    const glm::vec3 at      = s.head + fwd * (0.9f * m2u) - glm::vec3{0.f, 0.f, caldemo::textDrop(drop) * m2u};
     za::String&     wrapped = setupScratch.wrapped;
     wrapLines(text, viewTextColumns, wrapped);
     text3d::queueOverlay(wrapped, at, glm::vec3{0.f, yaw, 0.f}, viewTextScale);
