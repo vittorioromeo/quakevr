@@ -67,7 +67,7 @@ Flat-screen or VR: take a loose bayonet in the free hand (flat-screen: H) and st
 Flat-screen or VR: run and jump at a tall stack of crates, a live monster or another player and press jump as you meet it: you wall jump off it (a single low crate is still a ledge to climb) {tags:vr,flatscreen} {test:walljump_ents}
 ## Ropes
 Flat-screen or VR: cut the CUT ME rope with the axe or the sword, tilting the blade as you swing: both cut ends show a slanted cut face of lighter inner fibres with a few short loose fibres splaying past it that sway as the rope swings; the face leans the way the blade was held. Save and load: the ends still look cut (chains never cut). {tags:vr,flatscreen,weapons} {test:ropecut}
-Flat-screen or VR: in a Dimension of the Machine map with a hanging rope (misc_rope; Select Campaign), grab it and climb it like a pole: it is drawn once, not twice (the scene loads vrropes' own ropes to compare). {tags:vr,flatscreen,mods} {test:ropes}
+Flat-screen or VR: in Dawn of the Machine (MG3) map6, grab the map's own hanging rope ahead (MG's rope model) and climb it like a pole: one rope drawn, not two. {tags:vr,flatscreen,mods} {test:mg3_rope}
 Flat-screen: swing the axe at the CUT ME rope from a step or two away (aim at it, the overhead swing): it parts with a slanted cut face; the sword cuts it too from a little further back, a gun only pushes it. {tags:flatscreen,weapons} {test:ropecut}
 
 [5. Flat-screen: Enemies, props, gore and mods]
