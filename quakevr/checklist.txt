@@ -231,6 +231,7 @@ VR: in the ropes hall climb a rope, a chain and a pole hand over hand: no grunt 
 VR: on vrropes, reach up slowly for a hanging rope and grip it: the open hand no longer pushes it out of reach (a fast swat still pushes it; Climbing > Rope Hand Push Speed, 120) {tags:vr} {test:ropecut}
 EXPERIMENTAL, on by default (Climbing > Blades Cut Ropes): swing the axe or sword hard through the CUT ME rope: it parts at the hit with a rip and fibres, the part above stays climbable, the part below falls loose and you can grip it to carry it; a slow touch or a gun only pushes. Test it and decide whether to keep it on. {tags:vr,weapons} {test:ropecut}
 VR: holding the spear with both hands, grab a rope with the hand on the pole: that hand grips the rope, not the spear's shaft, and takes the pole again after you let go. {tags:vr,weapons} {test:flat_rope_spear}
+Flat-screen or VR: play through the Volcanic Foundry ropes showcase (vertical chain climb, lava-gap chain swing, dagger pickup to cut the backlit doorway ropes, high horizontal rope mid-climb Tarzan cut down to the lower chasm platform, and twin parallel metal monkey bars to the finale shrine). {tags:vr,flatscreen} {test:vrropesdemo}
 
 [10. VR: Weapons and reloading]
 ## Reloading
