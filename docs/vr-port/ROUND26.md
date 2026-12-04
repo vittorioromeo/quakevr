@@ -21792,3 +21792,57 @@ settings and start a mask that leaves the skin and colours their parts, as a sta
   `vr_humstudio_check 2` on the scene: 3 masks, 0 on flesh, 0 dyeing nothing, PASS; `vr_humstudio_save` round trip: no
   diff; humrepl_test.sh 65/0 (adrepl 5/0); `vr_scenario validate`: ad_knights_colours OK. Shots: scratch/adtexmask_shots_crop.png
   (undyed as before, dyed, the studio's mask view), scratch/adtexmask/sim_full.png (each skin flat, undyed and as masked).
+
+## thrustpose: tunables for the flat one-handed thrust's path, not its target (branch agent/thrustpose, 2026-12-04)
+
+His flat note (2026-12-04 14:29): "the elbow gets a little bit too close to the center and obscures the camera ... The target
+should be the same, it's just that the current path that the hand takes is a bit too centered."
+- **What:** five tunables, Debug > Tunables > Flatscreen beside Blade Blow Lunge / Loose Blade Swing Bite, for V's one-handed
+  thrust (a loose blade, the bayonet gun, a sword, a dagger; not a pole weapon's, not a flipped grip's). All 0 by default:
+  today's look exactly.
+  - `vr_flat_thrust_1h_path_out` / `_path_up` (Blade Thrust Path Out / Up, units; negative in / down): the hand's path bowed
+    out to its own side / up on the way. `_path_pitch` / `_path_yaw` (degrees): the blade's point turned up / in on the way.
+    All by `thrustPathBow` (vr_flatplay.cpp): sin(pi q), q running 0 .. 1/2 over the windup, 1/2 held, 1/2 .. 1 over the
+    strike, 1 held, back to 0 over the way back: 0 at the rest and at the strike's end (the aimed point stays), most at the
+    windup's hold. Added to thrustPose's ThrustPart (so thrustHandAt's arm-reach clamp still holds).
+  - `vr_flat_thrust_1h_elbow_out` (Blade Thrust Elbow Out, degrees; negative in): the arm's IK pole turned that far about the
+    shoulder-to-wrist line, towards the arm's side, by thrustShare (in over the windup, held through the strike, out over the
+    way back): the elbow swings, the hand and its target stay (flatplay::thrustElbowOut, vr_avatar.cpp after the support
+    elbow's flatsight::elbowPole).
+- **Measured** (test 87 with `scratch2 N`: case N-1's right arm through its blow, `vr_flat_pose_probe` every 3 frames; the
+  elbow's screen place as x, y in -1 .. 1 of the half width / height, fov 90; on screen means |y| <= 1):
+  - Loose bayonet V, 16 u past the grunt (case 73), defaults: the elbow on screen through the dwell and the way back at
+    x 0.28 .. 0.58, y -0.29 .. -0.96 (frames 30-39: 0.50/-0.96, 0.31/-0.72, 0.28/-0.36, 0.42/-0.29): inside the centre third's
+    column (|x| < 1/3) at 33-36. Elbow Out 30: 0.62/-0.89, 0.55/-0.65, 0.59/-0.33, 0.93/-0.18: never inside it. The hand
+    unchanged (<= 0.03 u every frame).
+  - Path Out 4 + Path Pitch 10: the hand 4.0 u out at the windup's hold, 0.00 u off at the strike's end and its hold
+    (frames 24-30), back to 0 at the rest.
+  - The bayonet shotgun V (case 8, gap 0): defaults' elbow already at x >= 0.63 on screen; Elbow Out 30 + Path Out 4: x >= 0.77;
+    its hand at the strike's end 0.42-0.60 u off (its blow and stick timing), < 1 u.
+- **Suggested (not shipped, he tunes it):** `vr_flat_thrust_1h_elbow_out 30` (the elbow out of the screen's centre third),
+  optionally `vr_flat_thrust_1h_path_out 4`.
+- **Test aid:** test 87 (`map vrtesthall; wait5; vr_systems_test 87`, -flatscreenmode) with `scratch2 N` prints
+  "flatpose: fK" lines for case N-1 (frames 0-51 after its press: hand point, shoulder, elbow, wrist in the view frame).
+- **Tests:** test 87 flat 189/0 (defaults), flatthrust_test (see the report).
+## Port check: "room service off" explained, a Room Codes row (branch agent/roomsvc, 2026-12-04)
+
+His note (start map, flat): Create Server showed "room service off", so no port check.
+- **Cause: his setting, not the service.** His quakevr/ironwail.cfg has `vr_mp_room "0"` (the shipped default is 1). The
+  port check rides on the room code registration, so with room codes off it never runs, and the page said only "unknown
+  (room service off)". Most likely source: `Misc/quakevr/mp/mp_local.ps1` starts its host with `+vr_mp_room 0` (no
+  -Room) and, unlike its joining game, without -noconfigwrite, so the value was saved into the real config on quit
+  (Steam's quakevr/ is a link to his checkout's). Nothing else in the tree writes it.
+- **The service is up**: two read-only JOINs for a code no room has (scratch/roomsvc_probe.py) to vittorioromeo.com:26100
+  (185.52.0.107) got NOROOM in about 45 ms, as version 2 and as version 3 (so it does the port check).
+- **Fixes**: Create Server has a **Room Codes** row (On / "Off: IP address only"; toggles vr_mp_room, works live while
+  hosting: RoomHostTick registers or stops at once). The port line says what happened: "not checked (Room Codes are off:
+  turn them on to check; vr_mp_room 0)", "not checked (no room service set: vr_mp_rendezvous is empty)", "unknown (the
+  room service X was not found: no internet, or a wrong vr_mp_rendezvous)" (new NET_PORTCHECK_NOTFOUND; a failed lookup
+  read "does not answer" before), "unknown (the room service X does not answer: try again later)". The net HUD's brief
+  for off reads "not checked". vr_mp_roomcode's "No room code:" says "was not found" when it wasn't. mp_local.ps1's host
+  now runs with -noconfigwrite too.
+- Files: Quake/menu.c (row 10 of the Host Game page, y 136), Quake/net.h, Quake/vr/iw/net_dgrm_rooms.c,
+  Misc/quakevr/mp/mp_local.ps1, Misc/quakevr/mp/mp_test.py (nat).
+- Tests: mp_test nat 20/0 (new: off by setting, not found, silent service; the existing reachable / not reachable / old
+  service cases unchanged). Flat screenshots of the page (off; on with a service not found): scratch/roomsvc_menu_crop.png.
+- For him: his own config still has vr_mp_room 0 -- turn Room Codes On on the Create Server page once (it is saved).

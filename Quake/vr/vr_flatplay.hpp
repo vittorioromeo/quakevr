@@ -200,6 +200,11 @@ inline constexpr int strikePathMost = 13;
 // How far out it is now, 0 (the pose, or drawn back) .. 1 (vr_flat_thrust_reach): the arms' IK stretch eases in by it
 // (vr_flat_thrust_arm_stretch, vr_avatar.cpp armStretchNow).
 [[nodiscard]] float thrustOutShare(int h);
+// thrustpose: how far (degrees) hand `h`'s elbow swings out about its shoulder-to-wrist line now: a one-handed thrust's
+// vr_flat_thrust_1h_elbow_out (a loose blade, a bayonet gun, a sword, a dagger; not a pole's, not a flipped grip's) by
+// its thrustShare (in over the windup, held through the strike, out over the way back); 0 otherwise (vr_avatar.cpp's
+// arm pole).
+[[nodiscard]] float thrustElbowOut(int h);
 // How far the other hand on the pole is moved back along it from its place by hand `h`'s thrust now (units; negative
 // forward): drawn back, by the whole draw (it stays put, the pole sliding back through it); thrust out, by
 // vr_flat_thrust_off_slide times thrustOutShare (it rides with the pole, sliding back along it). Any pole weapon held
