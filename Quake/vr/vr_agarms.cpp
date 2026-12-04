@@ -231,6 +231,10 @@ struct Ent
     rigpose::Rigid clav[2]; // each clavicle as drawn (rest -> now; vr_agarms_clavicle: the chest's when none)
     glm::vec3      elbow[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // the last elbows (chest space, from the shoulder)
     bool           haveElbow[2]{false, false};
+    // (vr_agarms_retry_stats, skinretry2: each elbow's step from its last solve (-1 none), whether its skin retry fired
+    // last solve, and whether that changed this solve)
+    float          elbowStep[2]{-1.f, -1.f};
+    bool           retryOn[2]{false, false}, retryEdge[2]{false, false};
     rigpose::Rigid left; // the off hand's grip frame wanted, eased (its goal changing)
     bool           haveLeft{false};
     bool           held2{false}; // vr_agarms_second_hold: the second grip held (its hysteresis),
@@ -299,6 +303,10 @@ struct RetryTally
     // the wrist's most)
     int   moved[2]{0, 0};
     float elbowSum[2]{0.f, 0.f}, elbowMost[2]{0.f, 0.f}, wristMost[2]{0.f, 0.f};
+    // (skinretry2: the elbow's step from its last solve (chest space, units): the frames the retry started or stopped
+    // firing, those it fired, every frame; each's most)
+    int   edges[2]{0, 0}, onN[2]{0, 0};
+    float edgeMost[2]{0.f, 0.f}, onMost[2]{0.f, 0.f}, allMost[2]{0.f, 0.f};
 };
 
 struct State
@@ -363,6 +371,21 @@ void retryPrint()
                         static_cast<double>(rt.elbowSum[s] / static_cast<float>(rt.moved[s])),
                         static_cast<double>(rt.elbowMost[s]),
                         static_cast<double>(rt.wristMost[s]));
+                }
+                if (rt.edges[s] > 0 || rt.onN[s] > 0)
+                {
+                    // (skinretry2: the elbow's step a frame (chest space) where the retry starts or stops, while it
+                    // runs, and every frame: a jump shows as the first two well over the last's usual)
+                    Con_Printf(
+                        "agarms retry: %s %s: elbow step a frame: at the retry's starts/stops %d, most %.2f; "
+                        "while it runs %d, most %.2f; every frame most %.2f\n",
+                        state.skins[i].model->name,
+                        s == 0 ? "right" : "left",
+                        rt.edges[s],
+                        static_cast<double>(rt.edgeMost[s]),
+                        rt.onN[s],
+                        static_cast<double>(rt.onMost[s]),
+                        static_cast<double>(rt.allMost[s]));
                 }
             }
         }
@@ -3184,7 +3207,11 @@ void solveCore(SolveJob& j)
         st->bones[3 * s + 2] = arms[s].H;
         st->chest            = C;
         st->clav[s]          = arms[s].K;
-        st->elbow[s]         = glm::inverse(C.rot) * (arms[s].elbow - arms[s].S);
+        const glm::vec3 eNow = glm::inverse(C.rot) * (arms[s].elbow - arms[s].S);
+        st->elbowStep[s]     = st->haveElbow[s] ? glm::length(eNow - st->elbow[s]) : -1.f;
+        st->retryEdge[s]     = (arms[s].skinRetry > 0) != st->retryOn[s];
+        st->retryOn[s]       = arms[s].skinRetry > 0;
+        st->elbow[s]         = eNow;
         st->haveElbow[s]     = true;
         st->drawnRel[s]      = compose(inverse(C), arms[s].H);
         st->haveDrawn[s]     = true;
@@ -3283,6 +3310,21 @@ bool solveFinish(SolveJob& j, Placed& result)
                 rt.elbowSum[s] += arms[s].retryElbowMoved;
                 rt.elbowMost[s] = za::max(rt.elbowMost[s], arms[s].retryElbowMoved);
                 rt.wristMost[s] = za::max(rt.wristMost[s], arms[s].retryWristMoved);
+            }
+            const float step = st->elbowStep[s];
+            if (step >= 0.f)
+            {
+                rt.allMost[s] = za::max(rt.allMost[s], step);
+                if (st->retryEdge[s])
+                {
+                    rt.edges[s]++;
+                    rt.edgeMost[s] = za::max(rt.edgeMost[s], step);
+                }
+                if (st->retryOn[s])
+                {
+                    rt.onN[s]++;
+                    rt.onMost[s] = za::max(rt.onMost[s], step);
+                }
             }
         }
         if (state.retryEvery > 0 && host_framecount % state.retryEvery == 0 && state.retryPrinted != host_framecount)
