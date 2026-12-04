@@ -20748,8 +20748,9 @@ Follow-up of "bayonet4" (same branch, not shipped yet).
   point", fail on origin/next too).
 - **Test** `vr_systems_test 87`: 20/0 (the swing at 16 u checked; a third grab: H's take of a bayonet lying in reach,
   impulse 96). `scratch1 1` strip: review/bayonet5/bayonet5_strip.png. flatthrust_test 7/1 (the Lance, as origin/next),
-  flatmelee5 24/0, flatmelee 12/0, flatmelee4 9/0, flatmelee6 9/0, flatparry 43/0, flatparry2 64/0. flatgrabthrow 44/20:
-  every crate/ogre case finds "nothing grabbable in reach" (target finding, untouched here; not checked on origin/next).
+  flatmelee5 24/0, flatmelee 12/0, flatmelee4 9/0, flatmelee6 9/0, flatparry 43/0, flatparry2 64/0. flatgrabthrow: pre-existing failures, run one after the other on clean origin/next (e565cc950) 44/20 and on this
+  branch 46/18: the same crate cases, all "nothing grabbable in reach"; the two ragpush (dead ogre) checks failed on
+  origin/next and on an earlier branch run, so they vary from run to run. None are new.
 - **Open:** the swing's landing depends on the lean (bite 0 misses at 0-8 u too): fragile, by the judge's "pulled back"
   rule for a point standing up off the fist.
 ## Test debt 2: unowned failing tests (testdebt2, 2026-12-04)
