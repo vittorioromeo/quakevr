@@ -22467,3 +22467,193 @@ my head a little bit in a sit-up-like motion".
   view: a continuous take (Options > Advanced > Motion Recorder, or `vr_motion_record liedown`, then `vr_motion_stop`) of: lie down on
   the back from standing, look at the ceiling 3 s, tilt the head to look at the torso 3 s, back, then the slow sit-up;
   that shows whether the drawn roll leaves the back on the way, which held poses cannot.
+## calibpanels: the calibration room's side boards as world menu panels, Calibrations on the right, Calibration Settings on the left (branch agent/calibpanels, 2026-12-04)
+
+His VR note (2026-12-04 19:59): the right board's text replaced by an interactive world menu with what it named (quick access
+to the height setup, the hand calibration...), bespoke for the room; on the left a panel with other calibration options worth
+tweaking there.
+- **Map** (make_vrcalibration_map.py, rebuilt with --compile): the east board's texts went; both side walls carry a black board
+  in a frame as the front one (104 x 120, z 16..136, its face 6 out over the wainscot), a func_vr_worldui in front of each
+  (CAL_PANELS; clip fit, reach 220: the walls are 160 from the spot, over vr_worldui_reach's 128). East (his right):
+  "Calibrations", 96 wide; west (his left): "Calibration Settings", 92 wide (92 x 114). The front board, its title and the
+  figure as calibux2 left them. No {menu:...} line left on a board (`vr_menu_path_check maps/vrcalibration.map`: 0 found,
+  0 missing).
+- **Calibrations** (vr_menu_settings.inc pageCalRoomActions; command rows running `vr_calroom <what>`, vr_setup.cpp): Whole
+  Calibration Again (the room's setup from its welcome), Height Setup (the setup's height step alone: get ready, countdown,
+  hold still, "got it", back to the room; seated: the seated height; Flow::heightOnly), Floor Calibration (vr_floorcal's),
+  Body Calibration (bodycal::start with its page as the return page: the result opens there to Apply, as the menu's Start),
+  Hand/Gun Calibration (the menu opened at that page; close it to come back), Holster Setup. A running room setup is stopped
+  quietly first (the panel's choice wins); a pose capture, a floor measure or Holster Setup open: refused with a line.
+- **Calibration Settings** (pageCalRoomSettings), applied at once: Position (standing/seated), Height, Floor Offset,
+  Handedness; Arms and Shoulders: Upper Arm, Forearm, Shoulders Wider/Higher/Back (the tweaks over Body Calibration's);
+  Hands: Show Controller, Hand Forward/Inward/Up/Pitch/Yaw/Roll (both hands mirrored), Reset Hand Offsets. Chosen: the
+  calibration's own values whose effect shows while standing in the room (the figure, your arms, the hands on the
+  controllers); not world scale or the guns' offsets (Hand/Gun Calibration's page has them). No defaults changed.
+- Both pages are the headset's (pageModeTags VrOnly): on a flat screen no panel shows (the room's calibration is the
+  headset's). World panels have no touch (poke) input: laser (headset) only, as everywhere.
+- **Test** `vr_calroom_test` (vr_worldui.cpp; scene vrcalibration_panels): both panels found, inside their boards, on the side
+  walls clear of the figure and the front board, met by a laser from the spot; each Calibrations row clicked with the mock
+  pointer starts its flow and is ended as a player would, back to the room (the game's keys, nothing running; Body's page
+  reopened on the way; the height step runs to its end and sets the height); Calibration Settings' rows found, a click on Hand
+  Forward's bar moves the drawn hand at once and redraws the panel, a click on Position steps it (all put back). VR mock 36/0,
+  flat 2/0. Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script "map vrcalibration;wait10;vr_calroom_test" -Filter
+  calroom -QuitOn "calroom_test: [0-9]+ passed"`. Also vr_worldui_map_test Calibrations "Calibration Settings" 13/0,
+  vr_caldemo_test 170/0.
+- Open: the right panel sits in its board's middle (6 rows), the board below it empty; the panels are 4 m off: readable in
+  the mock's eyes, worth his look in the headset (wider panels or nearer boards if small).
+
+## chainbunch: a chain's links no longer stay bunched after it hits the world (branch agent/chainbunch, 2026-12-04)
+
+His VR note (2026-12-04 20:09): the VR Ropes demo's first chain, after hitting the walls and floors above, "some of the
+chain links get closer to each other and get stuck in that position".
+
+- **Cause**: a hung rope's pieces are only ever pulled back to their rest (`verlet::holdLengths`: a rope pulls, it
+  doesn't push), so links that land in a heap on a floor or ledge stay at whatever spacing the landing left, friction
+  holds them, and the rope then falls asleep that way. Reproduced with `vr_rope_push 0 900 600` then `900 0 900`: the
+  Beat 1 chain landed on the winch housing's top (z 225) with its last 8 links bunched (pieces 0.16 .. 0.76 of their
+  rest), unchanged 8 s later. A chain hung longer than its drop is the same from the start: its points under the floor
+  are all laid on one spot (pieces 0). Loose cut pieces already had the fix (ropephys: `verlet::limitPieces`).
+- **Fix** (vr_climbrope.cpp step, vr_verlet): a hung chain's pieces kept no shorter than `chainShortShare` (3%) under
+  their rest after each frame's steps, by `verlet::limitPieces` (a new overload with separate shorter/longer shares; the
+  longer side left open, so how far a chain stretches is unchanged). The move gives no speed (prev moved with it), so
+  a heap spreads into a zig-zag of links at 0.97 and then lies still (speed 0, jostle 0, asleep). Ropes (not chains),
+  poles and loose pieces are unchanged.
+- **Measured** (vr_rope_info's new `rope_gap:` line, `vr_rope_info <ent>` adds each point): before, the ledge heap
+  0.162 .. 1.005 for good; after, 0.970 .. 1.007, still. During a hard throw the shortest piece can dip (0.87 in flight,
+  a wall contact after the limit) and is back within a few frames.
+- **Test** `vr_chain_gap_test [off]` (map vrropesdemo; `-QuitOn "vr_chain_gap_test: [0-9]+ passed"`): the Beat 1
+  chain laid as the throw left it (bunched on the ledge), then a chain 3x its drop long hung ahead of him (a heap on the
+  floor); 5 s, then 1 s watched: pieces 0.95 .. 1.05 of rest, jostle under 20. After 2/0 (0.970 .. 1.018, jostle 13
+  while it spreads; heap 0.963 .. 1.001, jostle 0); `off` (the fix left out) 0/2 (0.168, 0.000). Debug > Tests: "Test a
+  Chain's Link Spacing (vrropesdemo)".
+- **Other tests**: vr_rope_touch_test 20/0, vr_rope_cut_test 27/0, vr_rope_test 16/0, vr_rope_wall_test vrropesdemo
+  (flat) 5/0 (in VR it stops at stage 3, "taken in the air": a flat-screen walk-into grab, VR has no such grab).
+## ctrlicons: texts that name a control show its button's icon, the bindings reminder's (branch agent/ctrlicons, 2026-12-04)
+
+His VR note (2026-12-04 19:56): the calibration's tooltips and the tutorials' world texts that ask you to press a control
+show the same icons as the bindings page and the bindings reminder, for consistency and a visual cue.
+- **Token** (vr_ctrlicons.hpp/.cpp): `{btn:<id>}` just before the control's word ("pull the {btn:trigger}trigger") is
+  drawn as that button's glyph on the controller in use, 2 characters wide (the icon 1.4 characters square, centred on
+  its line), the word kept. Ids: trigger(_l/_r), grip(_l/_r), a, b, x, y, menu, click_l/_r (stick pressed),
+  stick(_l/_r) (stick pushed: drawn_stick, no art has its own), stick_up/_down. The glyph is bindsetup::buttonGlyph:
+  the art table's file for that button (gfx/vr/glyphs, the Controller Bindings screen's and the reminders'); the
+  controller is bindpanel::headsetModel (vr_bindpanel_device forces one, else detected), so the icons always match
+  the reminder. A hand without the button: the other hand's; a pad, the keyboard, an unknown id, a missing file:
+  none.
+- **Fallback**: no icon (also `vr_ctrlicons 0`, new, archived, default 1; flat play with keyboard or pad, whose flat
+  bindings differ from the VR words) drops the token: the text reads exactly as before. Renderers without icons drop it
+  too: the plain world texts (vr_worldtext_crt 0), the tips' gadget hologram, centre prints (VR_ExpandMessageTokens).
+  msgtokens' `{flat}`/`{key:}` are untouched (the flat wordings have no `{btn:}`).
+- **Renderers** (vr_text3d.cpp): the CRT board and tip-screen images (drawBoardImage: draw2D::qpic, the glyph in the
+  text's phosphor, cached images redrawn when the controller or vr_ctrlicons changes: ctrlicons::signature folded into
+  the font style key) and the overlay texts (layoutOverlay: a textured quad per icon, gfx::picTexture /
+  Draw_PicTexnum, drawn after the text in drawOverlay). Widths, centring and setup's 44-column wrap (wrapLines keeps
+  a token whole) count an icon's 2 columns. The calibration room's right panel (calibpanels' menu) can use the token as
+  is.
+- **Texts converted**: Floor Calibration (squeeze/let go of the trigger, "Too short" message, the confirm lines A/X,
+  B/Y, Trigger, Grip, Menu: now one per line), VR Calibration's welcome (hold a trigger), the pose recorder's prompt;
+  the tutorial (vrtutorial_gen.py, map recompiled, final preset): LESSON 1 (sticks, stick click), t2_move, t2_turn,
+  jump (A), climbing (grip), swimming (stick), healing and force grab (grip, trigger), punch, keycard, rifle, shotgun,
+  shells, reload, two hands, flashlight (grip, trigger, B/Y), throwing, grenades (trigger), torch, blades (grip,
+  B/Y), bayonets, disarm, ropes (grip, stick), menu (menu button, both stick clicks). Not converted: the test hall's
+  boards (make_vrtesthall_map.py), the menus' help texts.
+- **Debug menu** (Controller Bindings' rows): Control Icons in Texts: On / Off; Control Icons Test.
+- **Tests**: Misc/quakevr/ctrlicons_test.sh 6/0 (vr_ctrlicons_test 25/0 in VR: the ids' files on a Quest 3 and an
+  Index, none on a pad or keyboard, the layout's room and places, vr_ctrlicons 0, unknown and broken tokens, icons
+  drawn in Floor Calibration's overlay and the tutorial board's image; 21/0 flat: the text alone; screenshots
+  scratch/ctrlicons/vr.png, crops.png); vr_msgtokens_test VR 3/0, flat 12/0; vr_floorcal_test 65/0 (in vrcalibration).
+- Open: on the CRT boards the glyph is monochrome phosphor and small; the stick glyph reads as a round blob at a
+  distance. In flat with a pad the VR words have no pad icon (deliberate: flat play binds differently).
+## adhead: AD's armed knights throw AD's own heads (branch agent/adhead, 2026-12-04)
+
+His question (VR, 2026-12-04): beheading the armed Crossbow Knight or Death Guard throws the normal knight's head; AD's or
+ours? **Ours.** AD's own spawns set `ad_headmdl` to their own heads (ad_mon_dcrossbow.qc: `progs/h_dcrossbow.mdl`;
+ad_mon_dguard.qc: `progs/h_dguard.mdl`, "Large head"), and AD's ThrowHead throws that. Our armed replacements
+(VR_HUM_Replace, monster_vr_dguard/dcrossbow) become `monster_knight` with knight_die, drawn with AD's bodies
+(vrdguard.mdl, vrdcrossbow.mdl), so the decapitation table (VR_Decap_HeadModel: classname monster_knight), the corpse
+burst (VR_Corpse_Parts: th_die knight_die) and the gib death (knight_die's ThrowHead) all fell back to h_knight.
+
+- **Fix**: `VR_AM_RowHead(kind)` / `VR_AM_HeadOf(e, dflt)` (vr_armedmon.cpp): an armed monster of row VR_AM_DGUARD or
+  VR_AM_DCROSSBOW throws AD's head; any other monster its default. Used by VR_Decap_HeadModel, VR_Corpse_Parts and
+  knight_die's ThrowHead; the head is precached in VR_AM_Spawn and the arena's preset precache. Without AD's data the
+  rows resolve to the knight (VR_AM_Resolve) and keep h_knight. VR_GoreSnd_Mouthed counts the two heads as the
+  knight's (the choke sound kept).
+- **Audit** (armed AD humanoids, AD's head, ours before -> after): Crossbow Knight h_dcrossbow, h_knight -> h_dcrossbow;
+  Death Guard h_dguard, h_knight -> h_dguard; rocket/grenade/plasma soldiers h_soldier, h_guard (unchanged: drawn as our
+  grunt, vrgrunt.mdl); defender/eliminator h_enforcer, pyro/fumigator h_pyro, all h_mega (unchanged: drawn as our
+  enforcer). Unreplaced AD monsters (vr_ad_mon) already threw AD's own ad_headmdl.
+- **Tests**: vr_ad_test 219 (humrepl_test.sh) checks each variant's decapitation and corpse-burst head: 83/0.
+  vr_ad_test 237 (the pair before the player, parry off, armour stripped) + 238 (each beheaded as vr_decap_test 1;
+  `adheadpair: N passed, M failed`): Misc/quakevr/adhead_shots.sh, 2/0 (before the fix 0/2, both h_knight).
+  The gib death's head is not pinned by a test (an armed monster's death runs after the damage frame); it takes the same
+  VR_AM_HeadOf.
+- **Open**: the thrown head keeps skin 0, as every decapitated head did (not checked against a skinned body).
+## ropehand: a carried rope piece held still in the middle of the fist walking and turning (branch agent/ropehand, 2026-12-04)
+
+His VR note (2026-12-04 20:01, vrropes): the cut rope in the hand follows the stick's moves and turns (ropevr2), but
+"the hand pose gets out of sync with the rope ... weird fingers twitching or the thumb going in an unnatural position",
+moving and turning.
+
+- **Cause**: the fingers wrap a cylinder laid along the carried rope (vr_view_hands.cpp ropeHeld, through
+  climbrope::carriedLine). It is asked for when the frame's grip is chosen (heldBy), before the hand is placed, so the rope
+  it took was through the fist's LAST place (shownOf's throughFist reads view::drawnGripChannel, last frame's): the
+  cylinder sat a frame's walk, turn or snap off the hand, and the grasp solved the fingers afresh every frame round a rope
+  that wasn't in them. The rope itself is drawn later in the frame, through the fist as placed: the two disagreed.
+  Measured (vr_rope_touch_test stage 9, the mock walking 72 frames, turning smoothly 72, one 45-degree snap):
+  the drawn rope off the axis the fingers wrapped 0.83 units walking, 2.21 turning, 19.03 after the snap; a joint's curl
+  jumping up to 0.27 a frame walking and 0.59 after the snap, the thumb's 0.31 / 0.88, the thumb's base 3.3 degrees.
+  The rope's way through the fist never turned round (no re-pick: 0 flips in every phase).
+- **Fix**: a carried rope's held cylinder is placed in setupRigHand once the hand is placed (`carriedInFist`): on the
+  grip channel (grasp::gripChannel of the hand's pose, the same line shownOf draws the rope through) in the hand's own
+  frame (its x the palm's normal), so it is the same place in the hand every frame and the grasp's solve is kept
+  (sameGrasp). `Held::ropeCarried` marks it (ropeHeld, not climbed). Climbed ropes and poles unchanged (ropeGrip moves the
+  hand onto them; their cylinder is the rope's).
+- **After**: the rope 0.00 off the axis the fingers wrap in all four phases; every curl and the thumb's base 0.000 / 0.00
+  a frame (the grip solved once and kept).
+- **Test**: vr_rope_touch_test 24/0 (4 new checks, one per phase: the rope at most 0.25 off the wrapped axis, a frame's
+  curl change at most 0.05, the thumb's base 0.5 degrees, the way never turned round). `vr_rope_touch_test shot` also
+  takes screenshots walking, mid-turn and after the snap. New `view::drawnGrip` (vr_view_diag.cpp: the drawn curls, the
+  thumb's turn, the held shape's axis). vr_rope_cut_test 27/0; rope_climb_test.sh all 17 plays pass.
+## quench2: hot barrels quenched in water (branch `agent/quench2`, his VR note 2026-12-04 19:50)
+
+- **What**: with Barrel Heat on (`vr_gunfx_heat`, default 1), a held gun's muzzle going into water or slime (a current
+  is water; lava quenches nothing) quenches its barrel as a hot blade is quenched (QC VR_HotBlade_HandTick): if it was
+  glowing (heat over 0.15) one hiss (`vr/blade_quench.wav` at `vr_hotblade_sound`), the blade's steam (BigSmoke 6,
+  Smoke 4) and a 0.25 s 90 Hz buzz, all scaled 0.4..1 by the glow's share; the heat then falls full to cold in 0.25 s
+  (`kQuenchSeconds`) and no wisps smoke under water. Once per dip (`HandState::wet`, the muzzle's state last frame).
+  A shot with the muzzle under water adds no heat (yours, and other players' barrels as drawn here). `vr_gunfx_heat` 0:
+  nothing changes. Code: Quake/vr/vr_gunfx.cpp `muzzleWet`, `quenchAt`, `heatEffects(..., wet)`, `handFrame`.
+- **Not covered**: dropped/lying guns (their barrel heat is not kept once out of the hand, so they never glow); other
+  players' barrels are not quenched as they go under (their heat is only stepped at their shots); the muzzle wisps and
+  after-smoke of the shot itself still draw under water, as before.
+- **Debug**: `vr_debug_gunfx 1` adds `gunfx quench hand H wid W heat X vol V`; `vr_debug_gunfx 2` prints the muzzle's
+  point and wet state every frame.
+- **Test**: `Misc/quakevr/barrelquench_test.py <agent> [--flat]` (vrtesthall, the pool): 9/0 VR mock and 9/0 flat:
+  nailgun +0.1 a shot dry; dunked at 0.8 one quench (vol 0.86), cold 0.25 s after its last shot; 51 nails under water
+  all heat 0, no second quench; dry again +0.1 a shot; a 0.35 shotgun barrel's quench quieter (0.54); Barrel Heat off
+  no quench. gunfx_test wisps 8/0, player 16/0. Checklist scene `barrel_quench`.
+## monkeybars3 (2026-12-04): Beat 5 monkey bars another 20% closer
+- The twin poles in vrropesdemo Beat 5 moved from X = +-18 to +-14.4: gap 36 -> 28.8 units (-20%); size, length (Y 2152..2424), z and the platforms are unchanged, so the first and last bar reach is as before. Generator `make_vrropesdemo_map.py` (poles and their gantry mounts), map recompiled; the Tarzan test's grab placement in `vr_climbrope_cut.inc` moved to x 14.4. `vr_rope_info` in game: ent 32/33 at x -14.4 / 14.4.
+- Not proven: `vr_rope_wall_test vrropesdemo_tarzan` (flat 1/3: "cut Beat 4 rope" fails) and `_swing` (VR "took rope"; flat landing 1702) fail the same on the unchanged map (origin/next c26a31eac), so they cannot show the jump-off or the grab here; the jump-off at the lower platform lies away from the bars (X unchanged). No screenshot of the bars (a noclip walk missed them).
+
+## ropedemoreg: the Tarzan tests' inputs no longer wait behind a script's waits (branch agent/ropedemoreg, 2026-12-04)
+
+monkeybars3 saw `vr_rope_wall_test vrropesdemo_tarzan` flat 1/3 ("cut Beat 4 rope") and `vrropesdemo_swing` VR
+"took Beat 4's rope" / flat landing Y ~1700 on origin/next. Not a regression: origin/next (99094c912) passes all three
+(7/0, 6/0, 6/0) run the usual way (`map vrropesdemo;wait10;vr_rope_wall_test ...` with `-QuitOn`, or straight after
+`map`); no bisect was needed (ae3e2a153..next changed only vr_rope_touch_test, the checklist and Beat 5's bars).
+
+- **Cause**: monkeybars3's scripts ended `vr_rope_wall_test ...;wait3000;toggleconsole;quit`. run.sh writes a script as
+  autoexec.cfg with each wait a line of its own, so the tests' inputs, queued with Cbuf_AddText (+forward, +attack,
+  +jump, the dagger's give, the mock hand), ran after those 3000 waits: the dagger never swung (no cut), the jump never
+  came, and in VR the grip's bind (`+graboff`, LSHOULDER, added by Key_Event at the end of the command text) never took
+  the rope. Reproduced exactly with that shape on next.
+- **Fix** (the tests only, vr_climbrope_cut.inc): `sendNow` runs a test's input lines at once (Cmd_ExecuteString, as
+  the box3d and floorcal tests do); the VR swing test sends `+graboff`/`-graboff` with its mock grip, as
+  crate_grip_test.sh does (the bind itself still queues behind the waits). The run's numbers are unchanged (flat landed
+  Y 2439.7, VR 2427.2 z 116). Bars and geometry unchanged.
+- **Open**: any script-driven mock test's grip or button bind still runs only after the script's queued waits (vr_input.cpp
+  keyEvent puts controller binds first only for vr_motion_play). Putting them first for the mock backend too would match
+  the headset, but changes every script that leans on the current order: not done here.
+- **Tests**: vrropesdemo_tarzan flat 7/0, vrropesdemo_swing flat 6/0 and VR 6/0, three runs each, and also with the
+  trailing wait3000 (before the fix 1/3, 5/1, 1/1); vr_rope_touch_test 24/0, vr_rope_cut_test 27/0, rope_climb_test.sh all 11 plays pass (after merging origin/next 6f0e5199f).

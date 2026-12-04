@@ -160,6 +160,8 @@ constexpr game::StrImm pommel {54509}; // "pommel"
 constexpr game::StrImm popped {57770}; // "popped"
 constexpr game::StrImm progs_h_demon_mdl {53708}; // "progs/h_demon.mdl"
 constexpr game::StrImm progs_h_dog_mdl {53707}; // "progs/h_dog.mdl"
+constexpr game::StrImm progs_h_dcrossbow_mdl {68892}; // "progs/h_dcrossbow.mdl"
+constexpr game::StrImm progs_h_dguard_mdl {68952}; // "progs/h_dguard.mdl"
 constexpr game::StrImm progs_h_grem_mdl {53718}; // "progs/h_grem.mdl"
 constexpr game::StrImm progs_h_guard_mdl {53705}; // "progs/h_guard.mdl"
 constexpr game::StrImm progs_h_hellkn_mdl {53710}; // "progs/h_hellkn.mdl"
@@ -1022,7 +1024,8 @@ Str VR_Decap_HeadModel (Ent e)
 	// if(c == "monster_knight")        { return "progs/h_knight.mdl"; }
 	if (QCPP_SEQ (c, qstr::monster_knight))
 	{
-		return qstr::progs_h_knight_mdl;
+		// (adhead: an armed AD knight, a knight to the game, throws its own head: the Death Guard's, the Crossbow Knight's)
+		return qc::VR_AM_HeadOf (e, qstr::progs_h_knight_mdl);
 	}
 	// if(c == "monster_ogre" || c == "monster_ogre_marksman") { return "progs/h_ogre.mdl"; }
 	if (QCPP_SEQ (c, qstr::monster_ogre) || QCPP_SEQ (c, qstr::monster_ogre_marksman))
@@ -2300,6 +2303,8 @@ float VR_GoreSnd_Mouthed (Ent e)
 	t0 = QCPP_SEQ (h, qstr::progs_h_guard_mdl) || QCPP_SEQ (h, qstr::progs_h_mega_mdl);
 	t0 = t0 || QCPP_SEQ (h, qstr::progs_h_knight_mdl);
 	t0 = t0 || QCPP_SEQ (h, qstr::progs_h_hellkn_mdl);
+	// (adhead: AD's helmeted knights' heads as the knight's: the Death Guard's, the Crossbow Knight's)
+	t0 = t0 || QCPP_SEQ (h, qstr::progs_h_dguard_mdl) || QCPP_SEQ (h, qstr::progs_h_dcrossbow_mdl);
 	// h == "progs/h_ogre.mdl";
 	return t0 || QCPP_SEQ (h, qstr::progs_h_ogre_mdl);
 }

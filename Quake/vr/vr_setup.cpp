@@ -6,6 +6,7 @@
 #include "vr_setup.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_caldemo.hpp"
+#include "vr_ctrlicons.hpp"
 #include "vr_floorcal.hpp"
 #include "vr_config.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
@@ -416,11 +417,12 @@ struct Flow
     bool             counted{false};
     glm::vec3        anchor{0.f}; // the head's place since it last moved (tracking metres)
     double           anchorAt{0.0};
-    const char*      body{""};         // the summary's line: how the body step ended
-    const char*      floor{""};        // ... and the floor step
-    bool             floorDone{false}; // the floor step over in this run (a restart after the menu: the intro)
-    bool             holdRoom{false};  // vr_poserec has the room: no setup starting there
-    float            ghostYaw{0.f};    // where the head looked as the step began: the height step's ghost stands there
+    const char*      body{""};          // the summary's line: how the body step ended
+    const char*      floor{""};         // ... and the floor step
+    bool             floorDone{false};  // the floor step over in this run (a restart after the menu: the intro)
+    bool             holdRoom{false};   // vr_poserec has the room: no setup starting there
+    bool             heightOnly{false}; // the height step alone (the room's Calibrations panel: vr_calroom height)
+    float            ghostYaw{0.f};     // where the head looked as the step began: the height step's ghost stands there
     // vr_setup_debug: the ghost (stickman) from its first frame shown in this run to the summary
     bool ghostSeen{false};
     int  ghostShown{0};
@@ -512,7 +514,8 @@ void stop(const char* why)
     {
         return;
     }
-    flow.step = Step::Idle;
+    flow.step       = Step::Idle;
+    flow.heightOnly = false;
     if (why)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
@@ -525,7 +528,7 @@ void stop(const char* why)
 // (`vr_setup here`) it stops.
 void menuOpened()
 {
-    if (!inRoom())
+    if (!inRoom() || flow.heightOnly)
     {
         stop("the menu");
         return;
@@ -553,8 +556,9 @@ void startFloor()
 // floor's, until it is done).
 void begin(bool welcome)
 {
-    flow.world = worldGeneration();
-    flow.body  = "Body: skipped";
+    flow.world      = worldGeneration();
+    flow.body       = "Body: skipped";
+    flow.heightOnly = false;
     if (welcome)
     {
         flow.ghostSeen   = false;
@@ -711,7 +715,13 @@ void heightFrame(double now, za::String& text)
     if (flow.got)
     {
         text += "got it";
-        if (now - flow.gotAt >= gotItSeconds)
+        if (now - flow.gotAt >= gotItSeconds && flow.heightOnly)
+        {
+            flow.step       = Step::Idle; // (the panel's height alone: back to the room)
+            flow.heightOnly = false;
+            Con_Printf("VR Calibration: height step done\n");
+        }
+        else if (now - flow.gotAt >= gotItSeconds)
         {
             startBody();
         }
@@ -875,8 +885,8 @@ void flowFrame()
         // The author, 2026-10-10: the calibration started too abruptly. In the middle of the view, a few seconds.
         appendGold(text, "WELCOME TO QUAKE VR: UNLEASHED!");
         text +=
-            "\n\nWe will shortly begin the calibration.\nFirst the floor: hold a trigger, then touch\nthe floor with "
-            "that controller.\nThen you will be "
+            "\n\nWe will shortly begin the calibration.\nFirst the floor: hold a {btn:trigger}trigger,\nthen touch the "
+            "floor with that controller.\nThen you will be "
             "asked to pose and make\ncertain movements to calibrate your body.";
         drawText(text, 0.f);
         return;
@@ -1040,6 +1050,68 @@ void stop_f()
     stop("vr_setup_stop");
 }
 
+// vr_calroom <setup | height | floor | body | hands | holsters>: the calibration room's Calibrations panel's buttons
+// (calibpanels, his VR note 2026-12-04: "quick access to the height setup, the hand calibration and so on, as a world
+// UI menu"; vr_menu_settings.inc pageCalRoomActions). Each starts what the menus (or the room's own setup) start:
+// setup, the whole room's calibration from its welcome; height, the setup's height step alone (get ready, a countdown,
+// hold still; seated: the seated height); floor, Floor Calibration; body, Body Calibration (its page reopened with the
+// result to Apply, as the menu's Start); hands, the menu at Hand/Gun Calibration; holsters, Holster Setup. The room's
+// setup running (its welcome, intro, a height step, its summary) stops first: the panel's choice wins. A pose being
+// taken, a floor being measured or Holster Setup open: refused (the menu button ends them).
+void calroom_f()
+{
+    const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    if (cls.state != ca_connected || !sv.active || !vrActive())
+    {
+        Con_Printf("vr_calroom: in a game, with the headset\n");
+        return;
+    }
+    if (bodycal::phase() == bodycal::Phase::Capturing || floorcal::active() || holstersetup::active())
+    {
+        Con_Printf("vr_calroom: a calibration is running: finish it first (the menu button stops it)\n");
+        return;
+    }
+    const bool known = !q_strcasecmp(what, "setup") || !q_strcasecmp(what, "height") || !q_strcasecmp(what, "floor") ||
+                       !q_strcasecmp(what, "body") || !q_strcasecmp(what, "hands") || !q_strcasecmp(what, "holsters");
+    if (!known)
+    {
+        Con_Printf("vr_calroom <setup | height | floor | body | hands | holsters>\n");
+        return;
+    }
+    if (flow.step != Step::Idle)
+    {
+        flow.step       = Step::Idle; // (quietly: the panel's choice follows)
+        flow.heightOnly = false;
+    }
+    Con_Printf("vr_calroom: %s\n", what);
+    if (!q_strcasecmp(what, "setup"))
+    {
+        begin(true);
+    }
+    else if (!q_strcasecmp(what, "height"))
+    {
+        flow.world = worldGeneration();
+        enter(Step::Height);
+        flow.heightOnly = true;
+    }
+    else if (!q_strcasecmp(what, "floor"))
+    {
+        (void)floorcal::start(-1, false);
+    }
+    else if (!q_strcasecmp(what, "body"))
+    {
+        (void)bodycal::start(menu::bodyCalibrationPage());
+    }
+    else if (!q_strcasecmp(what, "hands"))
+    {
+        menu::reopen(menu::pageByTitle("Hand/Gun Calibration"));
+    }
+    else
+    {
+        (void)holstersetup::start(-1);
+    }
+}
+
 } // namespace
 
 namespace
@@ -1059,8 +1131,18 @@ void wrapLines(za::StringView text, za::SizeT columns, za::String& out)
     out.clear();
     za::SizeT lineStart = 0; // in out
     za::SizeT lastSpace = noSpace;
-    for (const char c : text)
+    // (ctrlicons: a control's icon token kept whole, as wide as its icon is drawn)
+    const auto lineWidth = [&out, &lineStart] { return ctrlicons::width(za::StringView{out}.substrByPosLen(lineStart)); };
+    for (za::SizeT i = 0; i < text.size(); i++)
     {
+        const char      c     = text[i];
+        const za::SizeT token = ctrlicons::tokenAt(text, i);
+        if (token > 0)
+        {
+            out += text.substrByPosLen(i, token);
+            i += token - 1;
+            continue;
+        }
         if (c == '\n')
         {
             out += c;
@@ -1068,7 +1150,7 @@ void wrapLines(za::StringView text, za::SizeT columns, za::String& out)
             lastSpace = noSpace;
             continue;
         }
-        if (out.size() - lineStart >= columns)
+        if (lineWidth() >= columns)
         {
             if ((c & 0x7f) == ' ') // (a space just past the line: the break, in its place)
             {
@@ -1169,6 +1251,7 @@ void init()
     Cmd_AddCommand("vr_setup_option", option_f);
     Cmd_AddCommand("vr_setup_skip", skip_f);
     Cmd_AddCommand("vr_setup_stop", stop_f);
+    Cmd_AddCommand("vr_calroom", calroom_f);
     Cmd_AddCommand("vr_menu_path_check", menu::pathCheck_f);
     Cmd_AddCommand("vr_menu_dump", menu::dump_f);
     Cmd_AddCommand("vr_menu_dump_paths", menu::dumpPaths_f);
