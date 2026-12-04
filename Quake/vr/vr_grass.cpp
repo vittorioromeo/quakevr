@@ -16,6 +16,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 
 #include <glm/geometric.hpp>
@@ -172,6 +173,7 @@ struct RawEmitter
     float     dist2{0.f};
     float     footprint{0.f}; // the crush: the root inside it (0: crushes nothing), and how much (< 0: past upright)
     float     crush{0.f};
+    bool      live{true}; // a body now (not a wake point): its crush is kept first (vr_grass_crush_slots)
 };
 
 // A body crushing the grass in a frame (grasslift): matched to the next frame's, so one that rises off the grass or is
@@ -1244,7 +1246,7 @@ void updateFrameUbo()
     {
         // (pos: the thing's bottom; footprint: what it crushes under it, 0 nothing)
         auto pushEmitter =
-            [&](const glm::vec3& pos, const glm::vec3& vel, float radius, float strength, float footprint, float crush)
+            [&](const glm::vec3& pos, const glm::vec3& vel, float radius, float strength, float footprint, float crush, bool live = true)
         {
             const glm::vec3 d  = pos - camPos;
             const float     d2 = glm::dot(d, d);
@@ -1252,7 +1254,7 @@ void updateFrameUbo()
             {
                 return;
             }
-            emitters.pushBack(RawEmitter{pos, vel, radius, strength, d2, footprint, crush});
+            emitters.pushBack(RawEmitter{pos, vel, radius, strength, d2, footprint, crush, live});
         };
 
         // (a new map's clock starts again: a sample time ahead of it is the old map's)
@@ -1391,13 +1393,49 @@ void updateFrameUbo()
             const float str    = back * 0.72f * fadeIn;
             if (za::fabs(str) > TRAIL_MIN_STRENGTH || (tp.footprint > 0.f && za::fabs(back) > TRAIL_MIN_STRENGTH))
             {
-                pushEmitter(tp.pos, tp.vel, tp.radius, str, tp.footprint, back);
+                pushEmitter(tp.pos, tp.vel, tp.radius, str, tp.footprint, back, false);
             }
         }
 
+        // Crushing bodies keep their crush out to the crush range, fading over its outer quarter (no pop as you walk
+        // away). Over MAX_EMITTERS, the nearest crushing bodies take up to vr_grass_crush_slots slots before the rest
+        // (the nearest wake points, bends and shots): walking away from a ragdoll, your own wake points (up to 64 by
+        // you) were nearer than its limbs and took every slot, so its grass stood up at once (his note 2026-12-05).
+        const float crushRange = za::clamp(vr_grass_crush_distance.value, 64.f, 4000.f);
+        for (za::SizeT i = 0; i < emitters.size(); ++i)
+        {
+            RawEmitter& e = emitters[i];
+            if (e.footprint <= 0.f)
+            {
+                continue;
+            }
+            const float d    = za::sqrt(e.dist2);
+            const float fade = 1.f - smoothstepTo1((d - crushRange * 0.75f) / (crushRange * 0.25f));
+            e.crush *= fade;
+            if (fade <= 0.f)
+            {
+                e.footprint = 0.f; // (out of the crush range: a bend only)
+            }
+        }
         if (emitters.size() > static_cast<za::SizeT>(MAX_EMITTERS))
         {
+            const float crushSlots = za::clamp(vr_grass_crush_slots.value, 0.f, static_cast<float>(MAX_EMITTERS));
+            // (live crushing bodies first by distance, then everything else by distance)
             za::quickSort(emitters.begin(), emitters.end(), [](const RawEmitter& a, const RawEmitter& b) {
+                return a.dist2 < b.dist2;
+            });
+            za::SizeT taken = 0;
+            for (za::SizeT i = 0; i < emitters.size() && taken < static_cast<za::SizeT>(crushSlots); ++i)
+            {
+                if (emitters[i].footprint > 0.f && emitters[i].live)
+                {
+                    const RawEmitter keep = emitters[i]; // (the crushers kept in order: i only grows past taken)
+                    emitters[i]           = emitters[taken];
+                    emitters[taken]       = keep;
+                    ++taken;
+                }
+            }
+            za::quickSort(emitters.begin() + taken, emitters.end(), [](const RawEmitter& a, const RawEmitter& b) {
                 return a.dist2 < b.dist2;
             });
         }

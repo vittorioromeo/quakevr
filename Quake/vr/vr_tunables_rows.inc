@@ -3481,6 +3481,8 @@ QVR_TUNABLE_SLIDER(vr_grass_spring, "Bend: Springiness", 0.0f, 1.0f, 0.05f, "%.2
 QVR_TUNABLE_SLIDER(vr_grass_bend_root, "Bend: From the Root", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The push's share at a blade's root: it leans over from the ground, the rest curving on up (0: only the tip droops).")
 QVR_TUNABLE_SLIDER(vr_grass_crush, "Crush: Flatness", 0.0f, 88.0f, 1.0f, "%.0f deg", 0.0f, 88.0f, "Degrees from upright a blade lies under something on it (you, a monster, a crate, a body); 0: no crush.")
 QVR_TUNABLE_SLIDER(vr_grass_crush_radius, "Crush: Radius", 0.0f, 3.0f, 0.05f, "%.2fx", 0.0f, 4.0f, "What a body crushes under it, times its half width (you: 16 units).")
+QVR_TUNABLE_SLIDER(vr_grass_crush_distance, "Crush: Distance", 200.0f, 2400.0f, 50.0f, "%.0f u", 64.0f, 4000.0f, "A body crushes the grass under it out to this far from you, fading over the outer quarter (no pop walking away).")
+QVR_TUNABLE_SLIDER(vr_grass_crush_slots, "Crush: Slots", 0.0f, 64.0f, 1.0f, "%.0f", 0.0f, 64.0f, "Of the 64 bend slots, kept for the nearest bodies crushing the grass (a ragdoll's limbs) before wake points and other bends.")
 QVR_TUNABLE_SLIDER(vr_grass_blast, "Blast: Strength", 0.0f, 3.0f, 0.05f, "%.2fx", 0.0f, 6.0f, "A blast's push on the grass, times its own.")
 QVR_TUNABLE_SLIDER(vr_grass_blast_radius, "Blast: Radius", 0.25f, 3.0f, 0.05f, "%.2fx", 0.1f, 6.0f, "A blast's ring of flattened grass, times its own radius.")
 QVR_TUNABLE_SLIDER(vr_grass_blast_time, "Blast: Time", 0.2f, 5.0f, 0.1f, "%.1f s", 0.1f, 20.0f, "The ring goes out and the grass it flattened springs back in this time.")
