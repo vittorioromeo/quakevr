@@ -7,6 +7,7 @@
 #include <glm/vec4.hpp>
 #include <glm/geometric.hpp>
 #include <glm/gtc/constants.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "client.h"
 #include "cmd.h"
 #include "console.h"
@@ -18,6 +19,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "vr_avatar.hpp"
 #include "vr_bodycal.hpp"
@@ -56,8 +58,34 @@ struct Figure
     glm::vec3        triggerAt[2]{}; // ... and its trigger (lit: a glow there too, seen from afar)
     bool             triggerLit[2]{};
     avatar::HandPose wrists[2]; // its hands as drawn (remoteHandPose)
+    // Its arms as last posed (Pose::arms: where the next frame's wrists go), in the pose's frame (metres of the
+    // modelled body, as Pose's), by hand ([HAND_OFF] the figure's left: the one on your right).
+    bool      armsKnown{false};
+    glm::vec3 shoulder[2]{};
+    float     upperLen[2]{0.29f, 0.29f}, foreLen[2]{0.26f, 0.26f};
+    glm::vec3 upperAsked[2]{}, foreAsked[2]{}; // the pose's ways for them, world (the test's)
+    // Where it stands (calibux2: anchor): fixed in the world from when it is first shown.
+    bool      anchored{false};
+    bool      reanchor{false};   // (the vr_caldemo command or its test begun: placed afresh)
+    bool      ignoreSpot{false}; // (the test's: placed as anywhere but the calibration room)
+    double    anchorSeen{-1.0};  // realtime it was last asked for
+    glm::vec3 centre{0.f};       // the floor point under its middle
+    float     facing{0.f};       // the yaw it faces you from (it faces the other way: a mirror)
+    float     zOff{0.f};         // its entity origin over that floor (the viewer's, as placed)
 };
-Figure fig; // seat-shared: one figure, the first seat's view
+
+// The calibration room's place for the figure (the map's "_caldemo" point: make_vrcalibration_map.py), read off the
+// map's entities once a map.
+struct Spot
+{
+    const qmodel_t* readFor{nullptr};
+    const char*     readEnts{nullptr};
+    bool            found{false};
+    glm::vec3       origin{0.f};
+    float           angle{0.f}; // the way it faces
+};
+Spot   spot; // seat-shared (the client's map)
+Figure fig;  // seat-shared: one figure, the first seat's view
 
 // The vr_caldemo command's demonstration (-1 none; 0 standing, 1 the floor, 2.. Body Calibration's step - 2).
 struct Command
@@ -88,6 +116,18 @@ Command command; // seat-shared
     return glm::normalize(ref - point * glm::dot(ref, point));
 }
 
+// The least turn taking unit `from` to unit `to`.
+[[nodiscard]] glm::quat turnBetween(const glm::vec3& from, const glm::vec3& to)
+{
+    const glm::vec3 axis = glm::cross(from, to);
+    const float     c    = za::clamp(glm::dot(from, to), -1.f, 1.f);
+    if (glm::length(axis) < 1e-6f)
+    {
+        return glm::quat{1.f, 0.f, 0.f, 0.f}; // (the same way; a half turn never asked here)
+    }
+    return glm::angleAxis(glm::acos(c), glm::normalize(axis));
+}
+
 // A held trigger's glow on the figure as last drawn (the lit skin alone is a few pixels from where you stand). Lines
 // are queued with the texts (show, from the calibrations' frames).
 void glow()
@@ -105,7 +145,71 @@ void glow()
     }
 }
 
+const Spot& mapSpot()
+{
+    const char* ents = cl.worldmodel ? cl.worldmodel->entities : nullptr;
+    if (spot.readFor == cl.worldmodel && spot.readEnts == ents)
+    {
+        return spot;
+    }
+    spot             = Spot{};
+    spot.readFor     = cl.worldmodel;
+    spot.readEnts    = ents;
+    const char* data = ents;
+    while (data && !spot.found)
+    {
+        data = COM_Parse(data);
+        if (!data || com_token[0] != '{')
+        {
+            break;
+        }
+        bool      ours = false;
+        glm::vec3 origin{0.f};
+        float     angle = 0.f;
+        while (data)
+        {
+            data = COM_Parse(data);
+            if (!data || com_token[0] == '}')
+            {
+                break;
+            }
+            char key[64];
+            q_strlcpy(key, com_token, sizeof(key));
+            data = COM_Parse(data);
+            if (!data)
+            {
+                break;
+            }
+            if (!q_strcasecmp(key, "_caldemo"))
+            {
+                ours = true;
+            }
+            else if (!q_strcasecmp(key, "origin"))
+            {
+                (void)sscanf(com_token, "%f %f %f", &origin.x, &origin.y, &origin.z);
+            }
+            else if (!q_strcasecmp(key, "angle"))
+            {
+                angle = static_cast<float>(Q_atof(com_token));
+            }
+        }
+        if (ours)
+        {
+            spot.found  = true;
+            spot.origin = origin;
+            spot.angle  = angle;
+        }
+    }
+    return spot;
+}
+
 } // namespace
+
+float textDrop(float drop)
+{
+    constexpr float roomTextRise = 0.14f; // (9 degrees up at 0.9 m: the words' block clear of the figure's head)
+    return mapSpot().found ? -roomTextRise : drop;
+}
 
 Pose standing()
 {
@@ -205,75 +309,152 @@ void hideAll()
     }
 }
 
-// The figure posed from `fig` and drawn: false if it can't be.
-bool pose()
+constexpr double anchorGapSeconds = 0.3; // unseen this long: placed afresh where it is next shown
+
+// Where the figure stands (calibux2, the author 2026-12-04: "I would also prefer the VR calibration dummy to stay still
+// in place and not move along with the player"): fixed in the world when it is first shown (unseen for
+// anchorGapSeconds, or the vr_caldemo command begun), aheadMetres in front of where the viewer looked then, on the
+// floor under him; in the calibration room at its place there (just in front of the front board, facing the calibration
+// spot), whatever the player does.
+void anchor()
 {
     const hands::State& v   = fig.viewer;
     const float         m2u = units::metresToUnits();
-    const float         k   = units::bodyScale();
-    const glm::vec3     fwd = hands::forward(glm::vec3{0.f, fig.yaw, 0.f});
-    const glm::vec3     left{-fwd.y, fwd.x, 0.f};
-    const glm::vec3     up{0.f, 0.f, 1.f};
     const glm::vec3     floor{v.head.x, v.head.y, v.head.z - v.headHeight * m2u};
-    const glm::vec3     centre = floor + fwd * (aheadMetres * m2u);
+    const Spot&         sp     = mapSpot();
+    const bool          afresh = !fig.anchored || fig.reanchor || realtime < fig.anchorSeen ||
+                                 realtime - fig.anchorSeen > anchorGapSeconds;
+    fig.anchorSeen             = realtime;
+    if (!afresh)
+    {
+        return;
+    }
+    if (sp.found && !fig.ignoreSpot)
+    {
+        fig.centre = sp.origin;
+        fig.facing = sp.angle + 180.f;
+    }
+    else
+    {
+        fig.facing = fig.yaw;
+        fig.centre = floor + hands::forward(glm::vec3{0.f, fig.yaw, 0.f}) * (aheadMetres * m2u);
+    }
+    fig.zOff     = za::clamp(v.playerOrigin.z - floor.z, 0.f, 64.f);
+    fig.anchored = true;
+    fig.reanchor = false;
+}
+
+// The figure posed from `fig` and drawn: false if it can't be.
+bool pose()
+{
+    const float     m2u = units::metresToUnits();
+    const float     k   = units::bodyScale();
+    const glm::vec3 fwd = hands::forward(glm::vec3{0.f, fig.facing, 0.f});
+    const glm::vec3 left{-fwd.y, fwd.x, 0.f};
+    const glm::vec3 up{0.f, 0.f, 1.f};
+    const glm::vec3 centre = fig.centre; // (where it was placed: anchor)
     // Your body's frame as a mirror shows it (the stickman's).
     const auto  at  = [&](const glm::vec3& p) { return centre + (-fwd * p.x + left * p.y + up * p.z) * (k * m2u); };
     const auto  dir = [&](const glm::vec3& d) { return glm::normalize(-fwd * d.x + left * d.y + up * d.z); };
     const Pose& p   = fig.pose;
 
     // Its controllers: the one on your left is the figure's right (its main hand: HAND_OFF is the left controller).
-    glm::vec3 pos[2], rot[2];
+    // Each one's grip, pointing way and top's way (world).
+    glm::vec3  pos[2], point[2], top[2], wristAt[2];
+    const bool exact = p.arms && fig.armsKnown;
     for (int side = 0; side < 2; side++)
     {
-        const int h   = side == 0 ? HAND_MAIN : HAND_OFF;
-        pos[h]        = at(p.grip[side]);
-        rot[h]        = hands::anglesFromVectors(dir(p.point[side]), dir(p.up[side]));
-        fig.gripAt[h] = pos[h];
-    }
-    const int   noModel[2]{0, 0}, noFrame[2]{0, 0};
-    VrDrawnHand drawn[2];
-    view::solveHands(view::demoHandsKey, pos, rot, noModel, noFrame, drawn, nullptr);
-    // Its fingers round the controller's handle, the index on the trigger.
-    for (VrDrawnHand& d : drawn)
-    {
-        d.flags &= static_cast<za::U8>(~(VrDrawnHand::weaponBit | VrDrawnHand::weaponMirrorBit));
-        for (int f = 0; f < VrDrawnHand::fingers; f++)
+        const int h       = side == 0 ? HAND_MAIN : HAND_OFF;
+        point[h]          = dir(p.point[side]);
+        top[h]            = dir(p.up[side]);
+        fig.upperAsked[h] = dir(p.upper[side]);
+        fig.foreAsked[h]  = dir(p.fore[side]);
+        if (exact)
         {
-            for (int j = 0; j < VrDrawnHand::joints; j++)
-            {
-                d.curl[f][j] = f == 0 ? 1.5f : f == 1 ? 2.2f : 3.2f;
-            }
+            // The wrist at the end of the arm as asked, from its shoulder as last posed (the grip a first guess)
+            wristAt[h] = at(fig.shoulder[h] + p.upper[side] * fig.upperLen[h] + p.fore[side] * fig.foreLen[h]);
+            pos[h]     = wristAt[h] + point[h] * (0.08f * k * m2u);
+        }
+        else
+        {
+            pos[h] = at(p.grip[side]);
         }
     }
-    if (!(drawn[0].flags & VrDrawnHand::handBit) || !(drawn[1].flags & VrDrawnHand::handBit))
+    const auto placeHands = [&]
+    {
+        glm::vec3 rot[2];
+        for (int h = 0; h < 2; h++)
+        {
+            rot[h] = hands::anglesFromVectors(point[h], top[h]);
+        }
+        const int   noModel[2]{0, 0}, noFrame[2]{0, 0};
+        VrDrawnHand drawn[2];
+        view::solveHands(view::demoHandsKey, pos, rot, noModel, noFrame, drawn, nullptr);
+        // Its fingers round the controller's handle, the index on the trigger.
+        for (VrDrawnHand& d : drawn)
+        {
+            d.flags &= static_cast<za::U8>(~(VrDrawnHand::weaponBit | VrDrawnHand::weaponMirrorBit));
+            for (int f = 0; f < VrDrawnHand::fingers; f++)
+            {
+                for (int j = 0; j < VrDrawnHand::joints; j++)
+                {
+                    d.curl[f][j] = f == 0 ? 1.5f : f == 1 ? 2.2f : 3.2f;
+                }
+            }
+        }
+        if (!(drawn[0].flags & VrDrawnHand::handBit) || !(drawn[1].flags & VrDrawnHand::handBit))
+        {
+            return false;
+        }
+        VrDrawnHolsters none;
+        view::HandsDraw in;
+        in.hands    = drawn;
+        in.holsters = &none;
+        view::HandsEntities out;
+        out.hand     = fig.hand;
+        out.weapon   = fig.weapon;
+        out.holster  = fig.holster;
+        out.bones[0] = fig.bones[0];
+        out.bones[1] = fig.bones[1];
+        view::drawHands(in, out);
+        return fig.hand[0].visible && fig.hand[1].visible;
+    };
+    if (!placeHands())
     {
         return false;
     }
-    VrDrawnHolsters none;
-    view::HandsDraw in;
-    in.hands    = drawn;
-    in.holsters = &none;
-    view::HandsEntities out;
-    out.hand     = fig.hand;
-    out.weapon   = fig.weapon;
-    out.holster  = fig.holster;
-    out.bones[0] = fig.bones[0];
-    out.bones[1] = fig.bones[1];
-    view::drawHands(in, out);
-    if (!fig.hand[0].visible || !fig.hand[1].visible)
+    if (exact)
     {
-        return false;
+        // The hand is rigid on its controller: turned so the hand (not the controller) points as asked, and moved so
+        // its wrist is where the arm ends (calibux2: the wrist circles moved the forearms and elbows with the hand).
+        for (int h = 0; h < 2; h++)
+        {
+            avatar::HandPose hp;
+            view::remoteHandPose(fig.hand[h], hp);
+            const glm::quat q = turnBetween(glm::length(hp.forward) > 0.5f ? glm::normalize(hp.forward) : point[h],
+                                            point[h]);
+            pos[h]            = wristAt[h] - q * (hp.wrist - pos[h]);
+            top[h]            = q * top[h];
+            point[h]          = q * point[h];
+        }
+        if (!placeHands())
+        {
+            return false;
+        }
+    }
+    for (int h = 0; h < 2; h++)
+    {
+        fig.gripAt[h] = pos[h];
     }
 
     // The head and the body under it, posed by your body's own code from the hands as drawn.
     hands::State s;
     s.valid          = true;
     s.head           = at(p.eye);
-    s.headAngles     = glm::vec3{p.pitch, fig.yaw + 180.f, 0.f};
-    const float zOff = za::clamp(v.playerOrigin.z - floor.z, 0.f, 64.f);
-    s.playerOrigin   = glm::vec3{centre.x, centre.y, centre.z + zOff};
+    s.headAngles     = glm::vec3{p.pitch, fig.facing + 180.f, 0.f};
+    s.playerOrigin   = glm::vec3{centre.x, centre.y, centre.z + fig.zOff};
     s.lean           = glm::vec3{s.head.x - centre.x, s.head.y - centre.y, 0.f};
-    s.bodyYaw        = fig.yaw + 180.f;
+    s.bodyYaw        = fig.facing + 180.f;
     s.standingHeight = units::eyeHeight();
     s.headHeight     = p.eye.z * k;
     s.crouchRatio    = s.headHeight > 0.f ? za::clamp(s.standingHeight / s.headHeight - 1.f, 0.f, 1.f) : 0.f;
@@ -284,6 +465,14 @@ bool pose()
     who.metresToUnits = m2u;
     who.eyeHeight     = units::eyeHeight();
     who.arms          = bodycal::ownArms();
+    // (calibux2, the author 2026-12-04: "its shoulders are not wide enough": never narrower than the body model's own,
+    // whatever a calibration measured; your arms' lengths kept)
+    who.arms.shoulderOffset.z = za::max(who.arms.shoulderOffset.z, bodycal::defaultArms().shoulderOffset.z);
+    who.exactArms             = p.arms;
+    for (int side = 0; side < 2; side++)
+    {
+        who.upperWay[side == 0 ? HAND_MAIN : HAND_OFF] = dir(p.upper[side]);
+    }
     view::BodyDraw b;
     b.shown  = true;
     b.player = avatar::demoKey;
@@ -301,13 +490,29 @@ bool pose()
     {
         return false;
     }
+    // Its arms as posed: the next frame's wrists at the ends of its own (Pose::arms).
+    if (avatar::Skeleton sk; p.arms && avatar::otherSkeleton(avatar::demoKey, sk))
+    {
+        const auto local = [&](const glm::vec3& w)
+        {
+            const glm::vec3 d = (w - centre) / (k * m2u);
+            return glm::vec3{-glm::dot(d, fwd), glm::dot(d, left), d.z};
+        };
+        for (int h = 0; h < 2; h++)
+        {
+            fig.shoulder[h] = local(sk.shoulder[h]);
+            fig.upperLen[h] = glm::distance(sk.elbow[h], sk.shoulder[h]) / (k * m2u);
+            fig.foreLen[h]  = glm::distance(sk.wrist[h], sk.elbow[h]) / (k * m2u);
+        }
+        fig.armsKnown = true;
+    }
 
     // The controllers in the hands (the left one mirrored: its stick on the thumb's side), a model unit a centimetre.
     qmodel_t* model = view::viewModel(controllerModel);
     for (int h = 0; h < 2; h++)
     {
         const int         side = h == HAND_MAIN ? 0 : 1;
-        const glm::vec3   a    = hands::anglesFromVectors(dir(p.point[side]), dir(p.up[side]));
+        const glm::vec3   a    = hands::anglesFromVectors(point[h], top[h]);
         view::ViewEntity& c    = fig.controller[h];
         entity_t&         e    = c.ent;
         if (model != c.lastModel)
@@ -331,7 +536,7 @@ bool pose()
         c.visible  = true;
         // (the trigger in the model: 2.2 cm along the handle, 3.2 under it; make_vrcontroller.py)
         fig.triggerLit[h] = p.trigger[side];
-        fig.triggerAt[h]  = pos[h] + (dir(p.point[side]) * 2.2f - dir(p.up[side]) * 3.2f) * (m2u * 0.01f);
+        fig.triggerAt[h]  = pos[h] + (point[h] * 2.2f - top[h] * 3.2f) * (m2u * 0.01f);
     }
     fig.wrists[HAND_OFF]  = poses[HAND_OFF];
     fig.wrists[HAND_MAIN] = poses[HAND_MAIN];
@@ -346,24 +551,88 @@ bool pose()
 
 struct TestCase
 {
-    int   demo; // as the command's
-    float t;    // seconds into it
+    int   demo;  // as the command's
+    float t;     // seconds into it
+    float sweep; // > 0: a motion swept from t over this many seconds across sweepFrames frames, its arms measured each
 };
+// (demo 2.. Body Calibration's poses: 2 Stand, 3 T-Pose, 4 Forward, 5 Up, 6 Circles, 7 Elbows, 8 Wrists)
 constexpr TestCase testCases[] =
-    {{0, 0.f}, {1, 0.3f}, {1, 2.f}, {1, 3.3f}, {1, 5.f}, {2, 0.f}, {3, 0.f}, {4, 0.f}, {5, 0.f}, {6, 1.f}, {7, 1.f}, {8, 1.f}};
-constexpr int testCount  = static_cast<int>(sizeof(testCases) / sizeof(testCases[0]));
-constexpr int testFrames = 8; // frames each case is shown before it is checked (the feet and eases settle)
+    {{0, 0.f, 0.f},
+     {1, 0.3f, 0.f},
+     {1, 2.f, 0.f},
+     {1, 3.3f, 0.f},
+     {1, 5.f, 0.f},
+     {2, 0.f, 0.f},
+     {3, 0.f, 0.f},
+     {4, 0.f, 0.f},
+     {5, 0.f, 0.f},
+     {6, 1.f, 0.f},
+     {7, 1.f, 0.f},
+     {8, 1.f, 0.f},
+     {6, 0.f, 2.6f},
+     {7, 0.f, 3.1f},
+     {8, 0.f, 2.7f}};
+constexpr int testCount   = static_cast<int>(sizeof(testCases) / sizeof(testCases[0]));
+constexpr int testFrames  = 8;  // frames each case is shown before it is checked (the feet and eases settle)
+constexpr int sweepFrames = 48; // a motion's frames after those
+
+// A motion case's arms over its frames, by hand: the first frame's ways, how far each part turned from them at most,
+// and the most the elbow bent.
+struct Sweep
+{
+    bool      started{false};
+    glm::vec3 upper0[2]{}, fore0[2]{}, hand0[2]{};
+    float     upperMoved{0.f}, foreMoved{0.f}, handMoved{0.f}, bentMost{0.f};
+};
 
 struct Test
 {
     bool           running{false};
     int            index{0};
     int            frames{0};
+    Sweep          sweep;
     testkit::Tally tally;
+    // After the cases (calibux2): the figure placed in front of you as anywhere but the room (Figure::ignoreSpot), then
+    // you turn 90 degrees and walk over a metre; it stays where it was.
+    int       stage{0};
+    int       stageFrames{0};
+    glm::vec3 centre0{0.f}, origin0{0.f};
+    float     facing0{0.f}, yaw0{0.f};
 };
 Test test; // seat-shared
 
 constexpr const char* testName = "caldemo_test";
+
+[[nodiscard]] float degreesBetween(const glm::vec3& a, const glm::vec3& b)
+{
+    return glm::degrees(glm::acos(za::clamp(glm::dot(glm::normalize(a), glm::normalize(b)), -1.f, 1.f)));
+}
+
+// A motion case's frame: its arms measured.
+void testSample()
+{
+    avatar::Skeleton k;
+    if (fig.drawnFrame != host_framecount || !avatar::otherSkeleton(avatar::demoKey, k))
+    {
+        return;
+    }
+    Sweep& w = test.sweep;
+    for (int h = 0; h < 2; h++)
+    {
+        const glm::vec3 upper = k.elbow[h] - k.shoulder[h], fore = k.wrist[h] - k.elbow[h], hand = k.handAxis[h];
+        if (!w.started)
+        {
+            w.upper0[h] = upper;
+            w.fore0[h]  = fore;
+            w.hand0[h]  = hand;
+        }
+        w.upperMoved = za::max(w.upperMoved, degreesBetween(upper, w.upper0[h]));
+        w.foreMoved  = za::max(w.foreMoved, degreesBetween(fore, w.fore0[h]));
+        w.handMoved  = za::max(w.handMoved, degreesBetween(hand, w.hand0[h]));
+        w.bentMost   = za::max(w.bentMost, degreesBetween(upper, fore));
+    }
+    w.started = true;
+}
 
 void testCheck()
 {
@@ -372,7 +641,14 @@ void testCheck()
     char            what[128];
     const auto      check = [&](bool ok, const char* name)
     {
-        q_snprintf(what, sizeof(what), "case %d (demo %d at %.1f s): %s", test.index, c.demo, static_cast<double>(c.t), name);
+        q_snprintf(what,
+                   sizeof(what),
+                   "case %d (demo %d at %.1f s%s): %s",
+                   test.index,
+                   c.demo,
+                   static_cast<double>(c.t),
+                   c.sweep > 0.f ? ", moving" : "",
+                   name);
         test.tally.check(ok, testName, what);
     };
     avatar::Skeleton k;
@@ -385,6 +661,10 @@ void testCheck()
     check(fig.hand[0].visible && fig.hand[1].visible && fig.controller[0].visible && fig.controller[1].visible,
           "both hands and controllers drawn");
     check(glm::distance(k.headJoint, fig.head) < 0.3f * m2u, "its head under the pose's eyes");
+    if (mapSpot().found)
+    {
+        check(glm::distance(fig.centre, mapSpot().origin) < 0.5f, "it stands at the room's place for it");
+    }
     for (int h = 0; h < 2; h++)
     {
         const float gap = glm::distance(k.wrist[h], fig.wrists[h].wrist);
@@ -406,15 +686,152 @@ void testCheck()
             check(k.pelvis.z - fig.floor.z < 0.75f * m2u, "it crouches to the floor");
         }
     }
-    Con_Printf("caldemo case %d: demo %d t=%.1f head %.2f m wrists %.3f %.3f m skin %d %d\n",
-               test.index,
-               c.demo,
-               static_cast<double>(c.t),
-               static_cast<double>((fig.head.z - fig.floor.z) / m2u),
-               static_cast<double>(glm::distance(k.wrist[0], fig.wrists[0].wrist) / m2u),
-               static_cast<double>(glm::distance(k.wrist[1], fig.wrists[1].wrist) / m2u),
-               fig.controller[0].ent.skinnum,
-               fig.controller[1].ent.skinnum);
+    // calibux2: Body Calibration's poses exactly as asked: each upper arm and forearm along the pose's ways (straight
+    // arms straight), the wrist where the hand is.
+    float upperOff = 0.f, foreOff = 0.f, wristGap = 0.f;
+    if (c.demo >= 2)
+    {
+        for (int h = 0; h < 2; h++)
+        {
+            upperOff = za::max(upperOff, degreesBetween(k.elbow[h] - k.shoulder[h], fig.upperAsked[h]));
+            foreOff  = za::max(foreOff, degreesBetween(k.wrist[h] - k.elbow[h], fig.foreAsked[h]));
+            wristGap = za::max(wristGap, glm::distance(k.wrist[h], fig.wrists[h].wrist) / m2u);
+        }
+        check(upperOff < 3.f, "each upper arm along the pose's");
+        check(foreOff < 3.f, "each forearm along the pose's");
+        check(wristGap < 0.01f, "each arm's wrist at its hand's (within a centimetre)");
+    }
+    const Sweep& w = test.sweep;
+    if (c.sweep > 0.f)
+    {
+        if (c.demo == 6)
+        {
+            check(w.bentMost < 3.f, "the arm circles' elbows straight all round");
+            check(w.upperMoved > 20.f, "the arm circles move the arms");
+        }
+        else
+        {
+            check(w.upperMoved < 2.f, "the upper arms still");
+            if (c.demo == 7)
+            {
+                check(w.foreMoved > 30.f, "the forearms wave about the elbows");
+            }
+            else
+            {
+                check(w.foreMoved < 2.f, "the forearms still");
+                check(w.handMoved > 25.f, "the hands bend at the wrists");
+            }
+        }
+        Con_Printf("caldemo motion demo %d: upper arm moved %.2f deg, forearm %.2f, hand %.2f; elbow bent at most %.2f\n",
+                   c.demo,
+                   static_cast<double>(w.upperMoved),
+                   static_cast<double>(w.foreMoved),
+                   static_cast<double>(w.handMoved),
+                   static_cast<double>(w.bentMost));
+    }
+    avatar::Skeleton own;
+    const float      ownWidth = avatar::skeleton(own) ? glm::distance(own.shoulder[0], own.shoulder[1]) / m2u : 0.f;
+    Con_Printf(
+        "caldemo case %d: demo %d t=%.1f head %.2f m wrists %.3f %.3f m skin %d %d; upper off %.2f fore off %.2f "
+        "deg; shoulders %.3f m apart (your body's %.3f)\n",
+        test.index,
+        c.demo,
+        static_cast<double>(c.t),
+        static_cast<double>((fig.head.z - fig.floor.z) / m2u),
+        static_cast<double>(glm::distance(k.wrist[0], fig.wrists[0].wrist) / m2u),
+        static_cast<double>(glm::distance(k.wrist[1], fig.wrists[1].wrist) / m2u),
+        fig.controller[0].ent.skinnum,
+        fig.controller[1].ent.skinnum,
+        static_cast<double>(upperOff),
+        static_cast<double>(foreOff),
+        static_cast<double>(glm::distance(k.shoulder[0], k.shoulder[1]) / m2u),
+        static_cast<double>(ownWidth));
+}
+
+constexpr int staticGiveUpFrames = 1200; // (a stage taking longer: FAIL "timed out")
+
+// The figure fixed in the world (calibux2): shown standing in front of you as anywhere but the room, you turn 90
+// degrees and walk over a metre (vr_mock_turn_to, vr_mock_walk_to); it stays where it was, facing as it did. Then the
+// verdict.
+void testStatic()
+{
+    const hands::State& s   = hands::current();
+    const float         m2u = units::metresToUnits();
+    command.demo            = 2; // (Stand)
+    command.hold            = 0.f;
+    test.stageFrames++;
+    const auto finish = [&]
+    {
+        Cbuf_AddText("vr_mock_walk_to off\n");
+        fig.ignoreSpot = false;
+        test.running   = false;
+        command.demo   = -1;
+        test.tally.verdict(testName);
+    };
+    if (test.stageFrames > staticGiveUpFrames)
+    {
+        test.tally.check(false, testName, va("the static figure's stage %d: timed out", test.stage));
+        finish();
+        return;
+    }
+    const auto horizontal = [](const glm::vec3& a, const glm::vec3& b)
+    { return glm::length(glm::vec2{a.x - b.x, a.y - b.y}); };
+    switch (test.stage)
+    {
+        case 0: // placed afresh in front of you, as anywhere but the room
+            fig.ignoreSpot   = true;
+            fig.reanchor     = true;
+            command.yaw      = s.headAngles.y;
+            test.stage       = 1;
+            test.stageFrames = 0;
+            break;
+        case 1: // (its frames settle) where it stands; turn left 90
+            if (test.stageFrames < testFrames || fig.drawnFrame != host_framecount - 1)
+            {
+                break;
+            }
+            test.centre0     = fig.centre;
+            test.facing0     = fig.facing;
+            test.origin0     = s.playerOrigin;
+            test.yaw0        = s.headAngles.y;
+            test.stage       = 2;
+            test.stageFrames = 0;
+            Cbuf_AddText(va("vr_mock_turn_to %.1f\n", static_cast<double>(test.yaw0 + 90.f)));
+            break;
+        case 2: // turned: walk 1.5 m that way
+            if (za::abs(za::remainder(s.headAngles.y - (test.yaw0 + 90.f), 360.f)) > 4.f)
+            {
+                break;
+            }
+            {
+                const glm::vec3 to = s.playerOrigin + hands::forward(glm::vec3{0.f, test.yaw0 + 90.f, 0.f}) * (1.5f * m2u);
+                Cbuf_AddText(va("vr_mock_walk_to %.1f %.1f 8\n", static_cast<double>(to.x), static_cast<double>(to.y)));
+            }
+            test.stage       = 3;
+            test.stageFrames = 0;
+            break;
+        default: // over a metre walked: it hasn't moved
+        {
+            const float moved = horizontal(s.playerOrigin, test.origin0) / m2u;
+            if (moved < 1.f || fig.drawnFrame != host_framecount - 1)
+            {
+                break;
+            }
+            const float turned = za::abs(za::remainder(s.headAngles.y - test.yaw0, 360.f));
+            const float drift  = glm::distance(fig.centre, test.centre0) / m2u;
+            const float spun   = za::abs(za::remainder(fig.facing - test.facing0, 360.f));
+            test.tally.check(turned > 80.f, testName, "the static figure: you turned 90 degrees");
+            test.tally.check(drift < 0.005f, testName, "the static figure stays where it was placed");
+            test.tally.check(spun < 0.5f, testName, "the static figure faces as it did");
+            Con_Printf("caldemo static: you walked %.2f m and turned %.1f deg; the figure moved %.3f m and turned %.1f deg\n",
+                       static_cast<double>(moved),
+                       static_cast<double>(turned),
+                       static_cast<double>(drift),
+                       static_cast<double>(spun));
+            finish();
+            break;
+        }
+    }
 }
 
 void testStep()
@@ -425,15 +842,13 @@ void testStep()
     }
     if (test.index >= testCount)
     {
-        test.running = false;
-        command.demo = -1;
-        test.tally.verdict(testName);
+        testStatic();
         return;
     }
-    const TestCase& c = testCases[test.index];
-    command.demo      = c.demo;
-    command.hold      = -1.f;
-    command.start     = realtime - static_cast<double>(c.t); // (held at its time: each frame re-set)
+    const TestCase& c    = testCases[test.index];
+    const int       past = za::max(0, test.frames - testFrames);
+    command.demo         = c.demo;
+    command.hold         = c.t + c.sweep * static_cast<float>(past) / static_cast<float>(sweepFrames);
     test.frames++;
 }
 
@@ -449,6 +864,7 @@ void test_f()
     test         = Test{};
     test.running = true;
     command.yaw  = s.headAngles.y;
+    fig.reanchor = true;
 }
 
 void command_f()
@@ -471,6 +887,7 @@ void command_f()
                                              : 2 + za::clamp(Q_atoi(a), 0, bodycal::demoSteps() - 1);
     command.start = realtime;
     command.yaw   = hands::current().headAngles.y;
+    fig.reanchor  = true; // (in front of you again)
 }
 
 } // namespace
@@ -486,13 +903,27 @@ void addEntities()
         fig.yaw        = command.yaw;
     }
     hideAll();
-    const bool drawn = cls.state == ca_connected && host_framecount - fig.askedFrame <= 1 && pose();
-    // (the test's check after the case's frames, on the figure as posed this frame)
-    if (test.running && test.frames >= testFrames)
+    const bool asked = cls.state == ca_connected && host_framecount - fig.askedFrame <= 1;
+    if (asked)
     {
-        testCheck();
-        test.index++;
-        test.frames = 0;
+        anchor();
+    }
+    const bool drawn = asked && pose();
+    // (the test's check after the case's frames, on the figure as posed this frame; a motion's frames measured first)
+    if (test.running && test.index < testCount)
+    {
+        const bool sweeps = testCases[test.index].sweep > 0.f;
+        if (sweeps && test.frames > testFrames)
+        {
+            testSample();
+        }
+        if (test.frames >= testFrames + (sweeps ? sweepFrames : 0))
+        {
+            testCheck();
+            test.index++;
+            test.frames = 0;
+            test.sweep  = Sweep{};
+        }
     }
     if (!drawn)
     {
